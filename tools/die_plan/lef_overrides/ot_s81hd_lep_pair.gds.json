@@ -1,0 +1,11 @@
+{
+ "master": "ot_s81hd_lep_pair",
+ "empty_cells": [
+  "ot_sram_1r1w2c_256x64_m1",
+  "ot_sram_1r1w2c_32x64_m1"
+ ],
+ "dbu": 0.00025,
+ "pin_shapes_to_drawing": 2498,
+ "db": "/srv/opentallas-scratch2/claude/HEAD-C/pair/6_final.odb",
+ "gds": "/srv/opentallas-scratch2/claude/HEAD-C/pair/ot_s81hd_lep_pair.gds"
+}

@@ -8,7 +8,7 @@
                (retire3 rule), whole-tree delete; df before / after per tree in the log; stops at --target GB free.  Dry unless --apply.
 usage: auto_retire.py --kit-wave kw.json --state kw_state.json --markers m.json --store-ids ids.txt --guard-module G --list L --log LOG.jsonl
                       [--root kw45] [--target 350] [--apply]"""
-import argparse, glob, hashlib, importlib.util, json, os, re, shutil, sys, time
+import argparse, glob, hashlib, importlib.util, json, os, re, shutil, subprocess, sys, time
 
 DIE_PREFIX = (("src_kv_", "qwen_kvsys"), ("src_qc_", "qwen_compute"), ("src_head_", "s81_head"), ("src_s81_", "s81"), ("src_hbm_", "hbm"))
 
@@ -394,6 +394,16 @@ def name_hit(path, posts):
     return any(re.search(re.escape(c) + r"(?![A-Za-z0-9_.-])", posts) for c in (path, os.path.basename(path)))
 
 
+def remove_tree(path, rootrm=None):
+    """Delete an approved tree. DISK 12-01: docker / copy-back jobs leave root-owned dirs; rmtree(ignore_errors) left them, so the pass FAILED the same trees
+    every 30 min (203 FAILED in one epyc2 pass, root disk at 95 %). Fall back to ot-delete's root removal (real path under a scratch claude root only)."""
+    subprocess.run(["find", path, "-type", "d", "-exec", "chmod", "u+w", "{}", "+"], check=False, capture_output=True)
+    shutil.rmtree(path, ignore_errors=True)
+    real = os.path.realpath(path)
+    if os.path.lexists(path) and not os.path.islink(path) and os.path.isdir(real) and re.match(r"^(/srv/opentallas-scratch[0-9]*|/home/ubuntu/scratch-root)/claude/[^/]+/.", real):
+        (rootrm or (lambda q: subprocess.run(["sudo", "-n", "rm", "-rf", "--one-file-system", "--", q], capture_output=True, text=True, timeout=7200)))(real)
+
+
 def run(root, cfg, texts, ids, refuse, log, target_gb, apply=False, delete=None, free=None, posts="", live=None, deadline=None):
     texts = live_reference_texts(cfg, texts)
     free = free or (lambda: free_gb(root))
@@ -428,7 +438,7 @@ def run(root, cfg, texts, ids, refuse, log, target_gb, apply=False, delete=None,
         else:
             b = free()
             rec["manifest"] = manifest(t)
-            (delete or (lambda p: (os.system("find " + p + " -type d -exec chmod u+w {} +"), shutil.rmtree(p, ignore_errors=True))))(t)
+            (delete or remove_tree)(t)
             rec.update(result="DELETED" if not os.path.exists(t) else "FAILED", free_before=round(b, 1), free_after=round(free(), 1))
         log(rec); res.append(rec)
     return res
@@ -546,7 +556,7 @@ def run_lanes(claude, ids, refuse, log, target_gb, apply=False, delete=None, fre
         else:
             b = free()
             rec["manifest"] = manifest(p)
-            (delete or (lambda q: (os.system("find " + q + " -type d -exec chmod u+w {} +"), shutil.rmtree(q, ignore_errors=True))))(p)
+            (delete or remove_tree)(p)
             rec.update(result="DELETED" if not os.path.exists(p) else "FAILED", free_before=round(b, 1), free_after=round(free(), 1))
             if rec["result"] == "DELETED": gone.append(p)
         log(rec); res.append(rec)

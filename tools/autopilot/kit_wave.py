@@ -1693,16 +1693,17 @@ def die_env_stale(d, item, sp):
 def flow_regen(AP, cfg, st, notices):
     """WAVE-RECIPE-1 11-14 (FABLE-WAVE-REVIEW FIX 5, COORD-approved: kits still carry gates the owner deleted -- hold stop 28,
     repair time cap 12 -- and miss today's die flow defaults): a RUNNING attempt of the current event whose kit is STALE (a
-    die_gen_env default changed since its spec, or the die src_sha moved on) and whose work has not started (its ot-run stage
-    never admitted, no PLACE progress) is stopped by its exact unit names and relaunched this tick as a fresh kit (RETRY-INFRA,
-    no attempt charged), like an unstarted RESTAGE.  An admitted / running stage is never touched; kits past place keep
+    die_gen_env default changed since its spec, or the die src_sha moved on) and whose work has not started (job_started: no
+    stage ran, no live log, no PLACE service) is stopped by its exact unit names and relaunched this tick as a fresh kit (RETRY-INFRA,
+    no attempt charged), like an unstarted RESTAGE.  A started job is never touched (OWNER 11-30: it finishes on its pinned runtime; a kit that can
+    never sign off is named in cfg unsignable_jobs); kits past place keep
     their run (FIX 2's kill_pin / resume handles those).  Option flow_regen (die > global) false = off;
     flow_regen_max_per_tick (default 400).  -> rows regenerated
     RT-RECAPTURE 11-29 (COORD; TOOL-MULTIVT: kits captured before an rt promotion build without the new tool defaults, multi-VT / stagebal / regdup / eco2 /
     tap_assign): in the tick that first runs on a promoted rt (the content of its kit tools, tools_content_key, changed since the last tick), every unstarted
     RUNNING attempt of the current event whose spec names another rt is re-captured the same way (stopped by its exact units, relaunched this tick with a
     fresh spec and env; no attempt charged), whatever the per-tick cap.  Prelint / never-launched rows have no spec: their launch captures the new rt and
-    env.  Running (admitted or past place), ROUTE-HELD, enqueued, signed, held and pinned (flow_refresh_pin) rows are never touched.  One RT-RECAPTURE line
+    env.  Started (job_started), ROUTE-HELD, enqueued, signed, held and pinned (flow_refresh_pin) rows are never touched.  One RT-RECAPTURE line
     per promotion with the counts."""
     cap, n = int(cfg.get("flow_regen_max_per_tick", 400)), 0
     promo = rt_promotion(st)
@@ -1766,7 +1767,7 @@ def _flow_regen_body(AP, cfg, st, notices, cap, n, promo, cur_rt, rc):
                 why = why + [f"rt {str(sp['tools_sha'])[:10]}->{cur_rt[:10]} (RT-RECAPTURE)"]
             if not why:
                 continue
-            if volume_started(r) or heavy_progress(r):
+            if job_started(r):      # OWNER 11-30: only cancel old jobs that can never sign off; a started job finishes on its pinned runtime
                 if _rt_old:
                     rc["started_kept"] += 1
                 continue
@@ -23052,6 +23053,19 @@ def volume_started(rec):
         return bool(lives) and ADMITTED in lives[-1].read_text(errors="replace")
     except OSError:
         return True                                     # unreadable -> treat as running (never cancel blind)
+
+
+def job_started(rec):
+    """True once the attempt's job has executed anything: a KW_STAGE line in unit.log, a stage live log or a PLACE service.
+    Unreadable counts as started (never stop blind)."""
+    try:
+        d = Path(rec["dir"])
+        if (d / "place_service.json").exists() or next(d.glob("*.live.log"), None) is not None:
+            return True
+        u = d / "unit.log"
+        return u.exists() and re.search(r"^KW_STAGE", u.read_text(errors="replace"), re.M) is not None
+    except (OSError, KeyError, TypeError):
+        return True
 
 
 KEEP_STAGES = ("place",)        # KW-FIX-35-H 11-08: an attempt past one of these keeps its host (restage / volume cancel)

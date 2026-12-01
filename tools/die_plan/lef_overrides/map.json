@@ -40,5 +40,11 @@
   "sha256": "892df89f87fd133ec733c2d2e0b9e3cce74f3ec84612bde7ad29c0afdcb343f5",
   "md5": "4bb5e30cd1bf0ecfa8e7a4ae9ae13132",
   "source": "HEAD-C 11-30 C-MERGED-DRC (hd_host_e demoted: 585 real-GDS markers): the plan view and the 11-21 M7 correction carry M6 OBS from another build (20397 rects vs 9842 in the signed core ODB sha 63bb24d399d3), so the parent routed over core metal it could not see. This is the ABSTRACT-EXACT v4 form (receipt ot_s81hd_he_epc.splice.json: M5-M7 OBS from the bloat-0 export of that ODB, pin stacks as PIN, pins_without_access [], pin_eol {}) plus porous_views access windows on M5-M7 (exact metal near every signal pin; the pin_access probe fails DRT-0073 without them, PASS with them, macroNoAp 0), published with the core's real GDS (ot_s81hd_he_epc.gds.gz) so the kit's merged-GDS DRC gate runs on it. Netlist, Liberty, LEC untouched."
+ },
+ "ot_s81hd_lep_pair.lef": {
+  "base_sha256": "a18a0f164d454448f20737f6bdddce0c7a6f0d19434f80ac69a33c72a2d9ee89",
+  "sha256": "a18a0f164d454448f20737f6bdddce0c7a6f0d19434f80ac69a33c72a2d9ee89",
+  "md5": "140e3b3a33cb5133b77d7c5194f816c4",
+  "source": "HEAD-C 12-01: the LEF is byte-identical to the plan view vE28s_1122; this row only publishes the core's real GDS beside it (ot_s81hd_lep_pair.gds.gz, from the signed pair database sha256 44c8f27e422f, SIGNED 11-22 17:06 = the view's source_signoff), without which the merged-GDS DRC gate of every kit binding this exact-abstract view ends ERROR. Netlist, Liberty, LEF untouched."
  }
 }

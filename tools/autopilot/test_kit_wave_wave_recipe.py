@@ -154,11 +154,9 @@ class FlowRegenTest(unittest.TestCase):
         self.st["items"][f"s81|{item}"] = r
         return r
 
-    def run_regen(self, started=False, progress=""):
+    def run_regen(self):
         AP = mock.Mock(DRY=False)
-        with mock.patch.object(K, "volume_started", lambda r: started), \
-                mock.patch.object(K, "heavy_progress", lambda r: progress), \
-                mock.patch.object(K, "stop_reason", lambda *a: ""), \
+        with mock.patch.object(K, "stop_reason", lambda *a: ""), \
                 mock.patch.object(K, "counted_now", lambda *a, **k: False):
             return K.flow_regen(AP, self.cfg, self.st, {}), AP
 
@@ -175,11 +173,16 @@ class FlowRegenTest(unittest.TestCase):
         self.row("t_own", {"OT_HOLD_STOP_PS": "-1000000", "OT_GRT_ALLOW_CONGESTION": "0"})   # item_env wins: not stale
         self.assertEqual(self.run_regen()[0], 0)
 
-    def test_started_or_progressed_kit_is_never_touched(self):
-        r = self.row("t_old", {})
-        self.assertEqual(self.run_regen(started=True)[0], 0)
-        self.assertEqual(self.run_regen(progress="place")[0], 0)
-        self.assertEqual(r["status"], "RUNNING")
+    def test_a_job_that_executed_anything_is_never_touched(self):
+        started = (("unit.log", "KW_STAGE gen 12:00:00 :: cmd\n"), ("kit_rtl.live.log", "ot-run: waiting for memory\n"),
+                   ("place_service.json", "{}"))
+        for n, (name, text) in enumerate(started):
+            r = self.row(f"t_{n}", {})
+            (Path(r["dir"]) / name).write_text(text)
+        n, AP = self.run_regen()
+        self.assertEqual(n, 0)
+        AP.sh.assert_not_called()
+        self.assertEqual({r["status"] for r in self.st["items"].values()}, {"RUNNING"})
 
     def test_src_bump_is_stale_but_a_kill_pin_is_not(self):
         cur = {"OT_HOLD_STOP_PS": "-1000000", "OT_GRT_ALLOW_CONGESTION": "1"}
