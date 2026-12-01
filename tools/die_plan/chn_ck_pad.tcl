@@ -3,10 +3,10 @@
 # (library setup 310 ps), so they pass only while their clock insertion is not much later than the macro clock pin's. CTS
 # balances them into their own placement taps: post-CTS TT -68..-182 ps on the S81 serdes types. u_chn is the only hard
 # load that needs a later clock and its pin sits at the end of its own branch, so this step delays only that pin: buffers are
-# inserted between the pin and its net until the worst lockup path reaches OT_CHN_PAD_TARGET (-15 ps), never letting a setup
+# inserted between the pin and its net until the worst lockup path reaches OT_CHN_PAD_TARGET (-30 ps; legalisation then gains about +20), never letting a setup
 # path launched by u_chn fall below OT_CHN_PAD_FROM_FLOOR (-10 ps) or a hold path into u_chn below OT_CHN_PAD_HOLD_FLOOR
 # (-40 ps, left to the later data-side hold repair). Netlist logic, flops and cycles are unchanged (measured post-CTS on
-# serdes__t13 / t14: lockup -75 -> +8 with 4 buffers, -182 -> -67 with 6; from-macro setup stays positive).
+# serdes__t13 / t14: lockup -75 -> +8 with 4 buffers, -182 -> +13 with 11; from-macro setup +12 / +45, into-macro hold +92 / -56).
 if {![info exists ::env(OT_S81_CHN_CK_PAD)] || $::env(OT_S81_CHN_CK_PAD) ne "1"} { return }
 proc ot_chn_env {name def} { if {[info exists ::env($name)] && $::env($name) ne ""} { return $::env($name) }; return $def }
 proc ot_chn_worst {args} {
@@ -21,7 +21,7 @@ proc ot_chn_worst {args} {
   return $w
 }
 proc ot_chn_ck_pad {} {
-  set target [ot_chn_env OT_CHN_PAD_TARGET -15]; set from_floor [ot_chn_env OT_CHN_PAD_FROM_FLOOR -10]
+  set target [ot_chn_env OT_CHN_PAD_TARGET -30]; set from_floor [ot_chn_env OT_CHN_PAD_FROM_FLOOR -10]
   set hold_floor [ot_chn_env OT_CHN_PAD_HOLD_FLOOR -40]; set max [ot_chn_env OT_CHN_PAD_MAX 14]
   set blk [ord::get_db_block]
   set chn {}
