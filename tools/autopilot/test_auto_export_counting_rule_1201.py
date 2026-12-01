@@ -1,0 +1,75 @@
+"""OWNER 11-29 counting rule drives the export: metadata-only NOT SIGNED records export with no lane step; measured defects never do."""
+import json, os, sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import auto_export as AE  # noqa: E402
+import merged_drc_queue as Q  # noqa: E402
+import type_status as TS  # noqa: E402
+
+
+def rec(verdict="NOT SIGNED", reasons=("probe_through: FAIL probe kit",), checks=None, **kw):
+    ch = dict(setup_tt=dict(verdict="PASS", wns_ps=-9.4), hold_ff=dict(verdict="PASS", wns_ps=7.2), drc=dict(verdict="PASS", count=0))
+    ch.update(checks or {})
+    r = dict(profile="minimal", verdict=verdict, reasons=list(reasons), checks=ch)
+    r.update(kw)
+    return r
+
+
+def test_metadata_only_records_pass():
+    assert AE.metadata_only_pass(rec())
+    assert AE.metadata_only_pass(rec(reasons=["merged_gds_drc: NOT RUN (exact-abstract view bound)"]))
+    assert AE.metadata_only_pass(rec("LOCAL_PASS_NEEDS_PARENT", [], dict(hold_ff=dict(verdict="PASS", wns_ps=-50, port_only_needs_parent=True))))
+    assert AE.metadata_only_pass(rec(reasons=["hold_ff: FAIL input ports"], checks=dict(hold_ff=dict(verdict="FAIL", wns_ps=-80)),
+                                     internal_hold=dict(complete=True, violators=0)))
+
+
+def test_measured_defects_and_unmeasured_gates_are_refused():
+    assert not AE.metadata_only_pass(rec(checks=dict(drv=dict(verdict="FAIL"))))
+    assert not AE.metadata_only_pass(rec(reasons=["drv: FAIL 3 slew"]))
+    assert not AE.metadata_only_pass(rec(reasons=["merged_gds_drc: FAIL 5 markers"]))
+    assert not AE.metadata_only_pass(rec(checks=dict(setup_tt=dict(wns_ps=-43))))
+    assert not AE.metadata_only_pass(rec(checks=dict(drc=dict(count=2))))
+    assert not AE.metadata_only_pass(rec(checks=dict(drc={})))
+    assert not AE.metadata_only_pass(rec(internal_hold=dict(complete=True, violators=3)))
+    assert not AE.metadata_only_pass(rec(profile="full"))
+    assert not AE.metadata_only_pass(rec(reasons=[]))
+    assert not AE.metadata_only_pass(rec("SMELL-MIDSTAGE"))
+
+
+def test_build_host_probe_carries_the_same_rule():
+    assert "def metadata_only_pass(rec):" in AE.PROBE
+    compile(AE.PROBE, "probe", "exec")
+
+
+def test_enqueue_spools_a_metadata_only_record(tmp_path):
+    so = tmp_path / "kit" / "signoff" / "signoff.json"
+    so.parent.mkdir(parents=True)
+    so.write_text(json.dumps(rec()))
+    assert AE.enqueue(str(so), spool=str(tmp_path / "spool"))
+    so.write_text(json.dumps(rec(checks=dict(drc=dict(count=1)))))
+    assert AE.enqueue(str(so), spool=str(tmp_path / "spool")) is None
+
+
+def test_partition_element_is_the_plan_type_not_the_module():
+    u = dict(signoff="/srv/x/claude/HEAD-C/eco/x1/signoff/signoff.json", name="dp_hd_lep0N_w", top="hd_lep0N_w_part", hint={})
+    assert AE.infer(u, [])[1] == "hd_lep0N_w"
+
+
+def test_merged_drc_records_run_in_parallel_and_never_twice(tmp_path, monkeypatch):
+    monkeypatch.setattr(Q, "STATE", tmp_path)
+    units = [dict(die="s81", element="e%d" % i, odb_sha="%d" % i * 8) for i in range(3)]
+    ran, pub = [], []
+    held = Q.claim(Q.name_of(units[0]))
+    n = Q.run_pending(units, units, 6, one=lambda u, a: ran.append(u["element"]) or {"verdict": "PASS"}, pub=lambda r: pub.append(r))
+    held.close()
+    assert n == 2 and sorted(ran) == ["e1", "e2"] and len(pub) == 2
+
+
+def test_type_status_names_the_merged_drc_wait():
+    s = dict(record="r1", generated="2026-12-01T00:30:20-08:00", macro_libs=["/k/ot_nhb_zh_ff.lib"])
+    need = lambda r: True
+    assert TS.export_wait(s, {}, [], need)[0] == "export"
+    stage, why = TS.export_wait(s, {"r1": "el"}, [], need)
+    assert stage == "merged-drc" and why.startswith("merged DRC pending")
+    assert "UNVERIFIABLE" in TS.export_wait(s, {"r1": "el"}, [["o", "r1", "-", "d", "el", "UNVERIFIABLE", "no core GDS"]], need)[1]
+    assert TS.export_wait(s, {"r1": "el"}, [["o", "r1", "-", "d", "el", "PASS", ""]], need)[0] == "count"

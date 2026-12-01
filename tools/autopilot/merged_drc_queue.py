@@ -192,11 +192,6 @@ def main(argv=None):
     ap.add_argument("--results", help="publish: build-host dir holding <die>__<element>__<sha8>/record.json")
     a = ap.parse_args(argv)
     STATE.mkdir(parents=True, exist_ok=True)
-    lock = open(STATE / "lock", "w")
-    try:
-        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    except OSError:
-        return 0
     units = exports()
     if a.cmd == "publish":
         got = []
@@ -217,12 +212,43 @@ def main(argv=None):
             print(name_of(u), " ".join(G.mgd_hard_macros(u["signoff"])))
         print("pending", len(todo))
         return 0
-    for u in todo[: a.max]:
-        rec = run_one(u, units)
-        print(time.strftime("%H:%M"), name_of(u), rec and rec.get("verdict"), flush=True)
-        if rec and rec.get("verdict") != "ERROR":
-            print(publish([(u, rec)]))
+    run_pending(todo, units, a.max)
     return 0
+
+
+def claim(name):
+    """one lock file per record -> the open handle, or None while another run holds it"""
+    lock = open(STATE / ("lock-" + name), "w")
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        lock.close()
+        return None
+    return lock
+
+
+def run_pending(todo, units, most, one=None, pub=None):
+    """start up to `most` unclaimed records at once (ot-run admits them by memory); verdicts publish one at a time"""
+    import threading
+    one, pub, serial, threads = one or run_one, pub or publish, threading.Lock(), []
+
+    def work(u, lock):
+        with lock:
+            rec = one(u, units)
+            print(time.strftime("%H:%M"), name_of(u), rec and rec.get("verdict"), flush=True)
+            if rec and rec.get("verdict") != "ERROR":
+                with serial:
+                    print(pub([(u, rec)]))
+    for u in todo:
+        if len(threads) >= most:
+            break
+        lock = claim(name_of(u))
+        if lock:
+            threads.append(threading.Thread(target=work, args=(u, lock)))
+            threads[-1].start()
+    for t in threads:
+        t.join()
+    return len(threads)
 
 
 if __name__ == "__main__":

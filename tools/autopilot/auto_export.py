@@ -35,7 +35,7 @@ Never modifies or deletes an existing archive file: new units only, <unit>.parti
   auto_export.py rtx-pull [--hub intel2]                                        (rtx-pro)
   auto_export.py view-packs                                                     (hub; started by finish(), one at a time)
 """
-import argparse, collections, datetime, fcntl, hashlib, json, os, re, shlex, shutil, socket, subprocess, sys, time
+import argparse, collections, datetime, fcntl, hashlib, inspect, json, os, re, shlex, shutil, socket, subprocess, sys, time
 
 HOME = os.path.expanduser('~')
 STATE = os.environ.get('OT_AUTO_EXPORT_STATE', os.path.join(HOME, '.local/state/ot-auto-export'))
@@ -90,6 +90,48 @@ def r_minimal_measured(rec):
     return ''
 
 
+def metadata_only_pass(rec):
+    """OWNER 11-29 counting rule: True when a minimal-profile record that is not SIGNED passes every measured gate (TT setup >= -42 ps, internal FF
+    hold clean, route DRC 0, all three measured) and every failed or open item is metadata only (probe-through, port hold / parent check, LEC, clock
+    census not run, merged-layout DRC not run: the counter gates that one).  Any other FAIL is a measured defect and keeps the record out.
+    The same text runs on the build hosts (embedded in PROBE), so no percent formatting here."""
+    if rec.get("profile") != "minimal" or rec.get("verdict") not in ("NOT SIGNED", "NOT_SIGNED", "LOCAL_PASS_NEEDS_PARENT"):
+        return False
+    ch = rec.get("checks") or {}
+    def num(x):
+        try:
+            x = float(x)
+        except (TypeError, ValueError):
+            return None
+        return x if abs(x) < 1e6 else None
+    def get(name):
+        return ch.get(name) if isinstance(ch.get(name), dict) else {}
+    tt, ff = num(get("setup_tt").get("wns_ps")), num(get("hold_ff").get("wns_ps"))
+    drc = num(get("drc").get("count"))
+    if drc is None:
+        drc = num((rec.get("route") or {}).get("drc"))
+    ih = rec.get("internal_hold") or {}
+    if ih.get("complete"):
+        internal = ih.get("violators") == 0
+    else:
+        internal = ff is not None and (ff >= 0.0 or (get("hold_ff").get("verdict") == "PASS" and get("hold_ff").get("port_only_needs_parent") is True))
+    if tt is None or tt < -42.0 or drc != 0.0 or not internal:
+        return False
+    metadata = ("probe_through", "io_hold_parent", "lec")
+    judged = ("setup_tt", "hold_ff")                       # judged by their numbers above
+    for name, c in ch.items():
+        v = c.get("verdict") if isinstance(c, dict) else None
+        if v == "FAIL" and name not in metadata + judged:
+            return False
+    for reason in rec.get("reasons") or []:
+        name, _, rest = str(reason).partition(":")
+        name = name.strip()
+        if name in metadata + judged or (name in ("clock", "merged_gds_drc") and rest.strip().startswith("NOT RUN")):
+            continue
+        return False
+    return bool(rec.get("reasons")) or rec.get("verdict") == "LOCAL_PASS_NEEDS_PARENT"
+
+
 def ff_text(u):
     """FF hold figure of a unit for INDEX / post lines; a negative figure that is port-start only says so (FF is the hold slack, input-port starts included)"""
     ff = u.get('ff')
@@ -114,7 +156,7 @@ def enqueue(signoff, rec=None, die=None, element=None, kind=None, spool=None):
         return None
     raw = open(signoff, 'rb').read()
     rec = rec if rec is not None else json.loads(raw)
-    if not r_minimal_pass(rec):
+    if not (r_minimal_pass(rec) or metadata_only_pass(rec)):
         return None
     sha = hashlib.sha256(raw).hexdigest()
     spool = spool or os.environ.get('OT_AUTO_EXPORT_SPOOL') or os.path.join(HOME, SPOOL_REL)
@@ -139,6 +181,7 @@ import glob, hashlib, json, os, re, socket, sys, time
 def private_report(signoff):
     report = os.path.dirname(os.path.realpath(signoff))
     return any(os.path.isfile(os.path.join(d, "DO_NOT_COUNT")) for d in (report, os.path.dirname(report)))
+#METADATA_ONLY_PASS#
 mode, arg = sys.argv[1], json.loads(sys.argv[2])
 HOME = os.path.expanduser("~"); SPOOL = os.path.join(HOME, %(spool)r)
 CACHE = os.path.join(HOME, ".local/state/ot-auto-export/sha_cache.json")
@@ -261,9 +304,10 @@ def unit(so, hint=None, counted=False):
              rec_host=rec.get("host"), profile=rec.get("profile"), verdict=rec.get("verdict"), hint=hint or {})
     if not counted and (os.path.basename(so) == "diagnostic_signoff.json" or diagnostic_signoff(so, o["record"])):
         o["err"] = "diagnostic sign-off receipt"; return o
-    if not counted and not (rec.get("profile") == "minimal" and rec.get("verdict") == "SIGNED"):
+    by_rule = metadata_only_pass(rec)     # OWNER 11-29: passes the counting rule, verdict string is metadata
+    if not counted and not by_rule and not (rec.get("profile") == "minimal" and rec.get("verdict") == "SIGNED"):
         o["err"] = "not R-MINIMAL SIGNED"; return o
-    _why = r_minimal_measured(rec)
+    _why = "" if by_rule else r_minimal_measured(rec)
     if _why:
         o["err"] = "R-MINIMAL measured: " + _why; return o     # SHARED-GATES 11-29 (2.25): never exported as signed
     if rec.get("host") and rec.get("host") != HN:
@@ -396,6 +440,8 @@ def unit(so, hint=None, counted=False):
     ff = ((rec.get("checks") or {}).get("hold_ff") or {}).get("wns_ps")
     o.update(probe=bool(rec.get("probe")))
     cls, why = known_defect(rec, sod, inp.get("kit"), dbd, lambda p: sha(p, {})[0])
+    if cls and by_rule and not counted:
+        o["err"] = "known defect {}: {}".format(cls, why[:200]); return o     # never exported on the counting rule with a measured defect
     if cls:
         o.update(known_defect=cls, defect_evidence=why[:400])
     o.update(odb=os.path.realpath(odb), odb_size=os.path.getsize(odb), odb_mtime=os.path.getmtime(odb), files=files,
@@ -435,7 +481,7 @@ elif mode == "scan":
         if not so or TESTY.search(rel): continue
         try:
             with open(so, "rb") as f: head = f.read()
-            if b'"minimal"' not in head or b'"SIGNED"' not in head: continue
+            if b'"minimal"' not in head: continue
         except OSError: continue
         u = unit(so)
         if "err" not in u: print(json.dumps(u), flush=True)
@@ -534,6 +580,7 @@ elif mode == "rmspool":
             os.unlink(os.path.join(SPOOL, f))
     print("{}")
 ''' % dict(spool=SPOOL_REL)
+PROBE = PROBE.replace('#METADATA_ONLY_PASS#', inspect.getsource(metadata_only_pass), 1)
 ROOTS = ['/srv/opentallas-scratch/claude', '/srv/opentallas-scratch2/claude', '/srv/opentallas-scratch3/claude']
 
 
@@ -615,7 +662,10 @@ def infer(u, rows):
     w = (re.search(r'/kit-wave/([a-z0-9_]+)/[^/]+/items/([^/]+)/', u['signoff'])
          or re.search(r'/kit-wave/([a-z0-9_]+)/[^/]+/private/[^/]+/(.+?)_\d{10}/', u['signoff'])
          or re.search(r'/autopilot/closed/([a-z0-9_]+)/(.+?)__[0-9a-f]{10}/', u['signoff']))
-    el = hint.get('element') or (w and w.group(2)) or u.get('top') or u.get('name') or 'unknown'
+    # a partition sign-off is named dp_<plan type>; its netlist top may be the plan module (hd_lep0N_w_part for type hd_lep0N_w, 12-01)
+    part = str(u.get('name') or '')
+    part = part[3:] if part.startswith('dp_') else ''
+    el = hint.get('element') or (w and w.group(2)) or part or u.get('top') or u.get('name') or 'unknown'
     el = re.sub(r'[^A-Za-z0-9_.-]', '_', el)
     by_el = collections.Counter((r[0], r[2]) for r in rows if r[1] == el and r[0] in DIES)
     kind = hint.get('kind') or (by_el.most_common(1)[0][0][1] if by_el else ('c' if re.search(r'core', u['signoff']) else 't'))

@@ -14,6 +14,7 @@ A value it cannot determine is 'unknown'.  Class rows and lane claims are never 
 import argparse
 import base64
 import glob
+import hashlib
 import json
 import os
 import re
@@ -70,7 +71,14 @@ def _signoff(path):
     internal = hold is not None
     if hold is None:
         hold = (ch.get("hold_ff") or {}).get("wns_ps")
-    return {"path": path, "t": _mtime(path), "verdict": d.get("verdict"), "setup": (ch.get("setup_tt") or {}).get("wns_ps"),
+    try:
+        with open(path, "rb") as f:
+            record = hashlib.sha256(f.read()).hexdigest()
+    except OSError:
+        record = ""
+    libs = sorted({str(x) for c in (d.get("corners") or {}).values() if isinstance(c, dict) for x in c.get("macro_libs") or []})
+    return {"record": record, "generated": d.get("generated"), "macro_libs": libs,
+            "path": path, "t": _mtime(path), "verdict": d.get("verdict"), "setup": (ch.get("setup_tt") or {}).get("wns_ps"),
             "hold": hold, "internal": internal, "drc": (d.get("route") or {}).get("drc"), "probe": bool(d.get("probe")),
             "reasons": [str(r)[:160] for r in (d.get("reasons") or [])[:4]]}
 
@@ -405,7 +413,24 @@ def choose(kits, current, now):
     return max(pool, key=lambda k: (RANK[k["stage"]], plan_of(k, current)[1], so(k), k["t"]))
 
 
-def classify(kits, current, running, hold, wave, now, index_hit, cancelled=None):
+def export_wait(s, exported, verdicts, needs_mgd):
+    """why a passing record is not counted yet -> (blocker stage, text).  exported = {record sha: element} of the AGIdock INDEX,
+    verdicts = rows of lanes/MERGED-DRC.tsv, needs_mgd = merged_drc_gate.mgd_needed"""
+    el = (exported or {}).get(s.get("record"))
+    if el is None:
+        return "export", "not exported to the AGIdock index"
+    record = {"generated": s.get("generated"), "corners": {"ff": {"macro_libs": s.get("macro_libs") or []}}}
+    if needs_mgd and needs_mgd(record):
+        rows = [r for r in verdicts or [] if len(r) > 5 and r[1] == s.get("record")]
+        if not any(r[5] == "PASS" for r in rows) or any(r[5] == "FAIL" for r in rows):
+            if not rows:
+                return "merged-drc", "merged DRC pending (exported as %s)" % el
+            v = rows[-1]
+            return "merged-drc", "merged DRC %s (exported as %s)%s" % (v[5], el, ": " + v[6][:120] if len(v) > 6 and v[6] else "")
+    return "count", "exported as %s; waits for the next count (signed-store ingest) or its name does not match this type" % el
+
+
+def classify(kits, current, running, hold, wave, now, index_hit, cancelled=None, exports=None):
     """-> dict of the evidence / cause columns of one type.  kits = probe dicts, running = [(host, dir, stage)], hold = reason or '',
     wave = latest kit_wave_state row or None, cancelled = CANCEL-DESIGN-FAIL evidence {host: text} of this type"""
     r = {"stage": "none", "ev": None, "cause_class": "", "cause": "", "blocker_stage": ""}
@@ -420,10 +445,12 @@ def classify(kits, current, running, hold, wave, now, index_hit, cancelled=None)
             k = max(ok, key=lambda k: k["so"]["t"])
             s = k["so"]
             why = "; record says %s%s" % (s.get("verdict"), ": " + s["reasons"][0][:90] if s.get("reasons") else "") if s.get("verdict") != "SIGNED" else ""
-            r.update(ev=k, stage="signoff", blocker_stage="export", cause_class="PASS-NOT-COUNTED",
+            blocker, waits = export_wait(s, *(exports or ({}, [], None)))
+            if blocker == "export" and index_hit:
+                waits = "name is in the AGIdock index only on another block/plan"
+            r.update(ev=k, stage="signoff", blocker_stage=blocker, cause_class="PASS-NOT-COUNTED",
                      cause="passes (setup %s, internal hold %s, DRC 0%s) but not counted: %s%s" % (
-                         num(s["setup"]), num(s["hold"]), ", probe kit" if s.get("probe") else "",
-                         "name is in the AGIdock index only on another block/plan" if index_hit else "not exported to the AGIdock index", why))
+                         num(s["setup"]), num(s["hold"]), ", probe kit" if s.get("probe") else "", waits, why))
             return r
         if ev.get("so"):
             c = signoff_cause(ev["so"])
@@ -557,6 +584,23 @@ def load_universe(here, coord, state_dir):
     return rows, cache
 
 
+def export_state(here, coord, state_dir):
+    """-> (exported {record sha: element}, MERGED-DRC rows, mgd_needed or None) for export_wait"""
+    index = (_json(os.path.join(state_dir, "agidock_archive_index.json")) or {}).get("agidock_index_tsv") or ""
+    exported = {f[3]: f[1] for f in (ln.split("\t") for ln in index.splitlines()[1:]) if len(f) > 3 and f[3]}
+    try:
+        with open(os.path.join(coord, "lanes/MERGED-DRC.tsv")) as fh:
+            verdicts = [ln.rstrip("\n").split("\t") for ln in fh if not ln.startswith("#")]
+    except OSError:
+        verdicts = []
+    sys.path.insert(0, here)
+    try:
+        from merged_drc_gate import mgd_needed
+    except ImportError:
+        mgd_needed = None
+    return exported, verdicts, mgd_needed
+
+
 def build(coord, state_dir, here, now=None, hosts=HOSTS):
     now = now or time.time()
     rows, _ = load_universe(here, coord, state_dir)
@@ -611,6 +655,7 @@ def build(coord, state_dir, here, now=None, hosts=HOSTS):
         if len(f) >= 3 and f[1].strip() == "HOLD" and ":" in f[0]:
             h, _, p = f[0].strip().partition(":")
             held_dirs.append((h, p.rstrip("/") + "/", f[2]))
+    exports = export_state(here, coord, state_dir)
     out = []
     for r in todo:
         die, name = r["die"], r["type"]
@@ -623,7 +668,7 @@ def build(coord, state_dir, here, now=None, hosts=HOSTS):
         hold = next((str(holds[n]) for n in [name] + sorted(r["names"]) if n in holds), "")
         w = next((wave[(die, n)][1] for n in [name] + sorted(r["match"]) if (die, n) in wave), None)
         canc = next((cancelled[(die, n)] for n in [name] + sorted(r["match"]) if (die, n) in cancelled), None)
-        c = apply_holds(classify(mine, current, run, hold, w, now, r["index_hit"], canc), r.get("defect"), held_dirs)
+        c = apply_holds(classify(mine, current, run, hold, w, now, r["index_hit"], canc, exports), r.get("defect"), held_dirs)
         if die == "hbm" and d.get("parked"):
             c["cause"] += " [HBM parked by owner]"
         ev = c["ev"]

@@ -1,3 +1,4 @@
 die	archived_element	element	reason
 s81_head	hd_tile_htr_eco1124	hd_tile	HEAD-TILE-RESIGN 11-24: hold-ECO re-sign of hd_tile (ODB 417e624cd713) exported under its record name; INDEX is append-only
 s81_head	hd_lep0N_w_part	hd_lep0N_w	HEAD-C 12-01: eco2 VT-swap sign-off of hd_lep0N_w (ODB fbf33a8593b6) exported under its design name hd_lep0N_w_part; INDEX is append-only
+s81_head	hd_lep0N_part	hd_lep0N	RECORDS 12-01: exported under the plan module name (netlist top); the plan type is the element
