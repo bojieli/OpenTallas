@@ -1,5 +1,4 @@
 hour	launches	fail_pre_pr	fail_pre_pr_by_class	fail_in_pr	fail_in_pr_by_stage	passes	preflight_refused	breakers_open
-2026-11-28 22	7	0		0		2	0	
 2026-11-28 23	114	2	2x UNCLASSIFIED[design:<id>]: unclassified failure @<id> (see log): bind: ERROR kit-rtl <id>: core clock <id>: ex	5	5x place	0	0	
 2026-11-29 00	7	0		32	32x place	0	0	
 2026-11-29 01	5	0		0		5	0	
@@ -31,8 +30,9 @@ hour	launches	fail_pre_pr	fail_pre_pr_by_class	fail_in_pr	fail_in_pr_by_stage	pa
 2026-11-30 11	0	0		0		1	0	
 2026-11-30 19	1	0		0		0	0	
 2026-11-30 21	113	5	4x PLAN[design:gen]: core view has no recipe / unambiguous port map in the plan @gen: CORE_VIEW FAIL <id>@<H>: N ; 1x FLOW[<id>]: KIT_NOT_SELF_CONTAINED: kit recipe must copy the file into the kit at staging @gen: <P>	0		1	0	
+2026-11-30 22	94	0		15	15x place	27	0	
 
-# SKEW 2026-11-30 22:07 closure of tools/die_plan/gen.py, tools/die_plan/gen_phys.py, tools/die_plan/bind.py = 407 modules vs origin/main
+# SKEW 2026-11-30 23:07 closure of tools/die_plan/gen.py, tools/die_plan/gen_phys.py, tools/die_plan/bind.py = 407 modules vs origin/main
 die	host	tree	n_differ_from_main	modules
 hbm	epyc7	/srv/opentallas-scratch2/claude/kw45/src_hbm_main_d6b0b70323	410	tools/die_bind_unread_manifest.py tools/die_plan/abstract_cutout.py tools/die_plan/abstract_detail.py tools/die_plan/abstract_exact.py tools/die_plan/added_tap_recentre.py tools/die_plan/adv_bitscycle.py tools/die_plan/adv_bus_channel.py tools/die_plan/adv_clk_land_obs.py tools/die_plan/adv_fence_geom.py tools/die_plan/adv_fpconv.py tools/die_plan/adv_fpconv2.py tools/die_plan/adv_ft_outside.py tools/die_plan/adv_geom_static.py tools/die_plan/adv_ist_price.py tools/die_plan/adv_phase_bind.py tools/die_plan/adv_reset_names.py tools/die_plan/adv_route_demand.py tools/die_plan/adv_seatgap.py tools/die_plan/adv_site_collide.py tools/die_plan/adv_site_in_macro.py ...
 hbm	epyc2	/srv/opentallas-scratch2/claude/kw45/src_hbm_main_d6b0b70323	411	tools/die_bind_unread_manifest.py tools/die_plan/abstract_cutout.py tools/die_plan/abstract_detail.py tools/die_plan/abstract_exact.py tools/die_plan/added_tap_recentre.py tools/die_plan/adv_bitscycle.py tools/die_plan/adv_bus_channel.py tools/die_plan/adv_clk_land_obs.py tools/die_plan/adv_fence_geom.py tools/die_plan/adv_fpconv.py tools/die_plan/adv_fpconv2.py tools/die_plan/adv_ft_outside.py tools/die_plan/adv_geom_static.py tools/die_plan/adv_ist_price.py tools/die_plan/adv_phase_bind.py tools/die_plan/adv_reset_names.py tools/die_plan/adv_route_demand.py tools/die_plan/adv_seatgap.py tools/die_plan/adv_site_collide.py tools/die_plan/adv_site_in_macro.py ...
@@ -85,26 +85,34 @@ die	name	kind	state	note
 
 # NOPROG-DRIFT installed ~/.local/lib/noprog vs origin/main tools/autopilot
 host	file	state
+intel2	detach.py	MISSING
 intel2	noprog_watchdog.py	SAME
 intel2	noprog_stage.py	SAME
+intel1	detach.py	MISSING
 intel1	noprog_watchdog.py	SAME
 intel1	noprog_stage.py	SAME
+epyc2	detach.py	MISSING
 epyc2	noprog_watchdog.py	SAME
 epyc2	noprog_stage.py	SAME
+epyc7	detach.py	MISSING
 epyc7	noprog_watchdog.py	SAME
 epyc7	noprog_stage.py	SAME
+epyc8	detach.py	MISSING
 epyc8	noprog_watchdog.py	SAME
 epyc8	noprog_stage.py	SAME
+epyc9	detach.py	MISSING
 epyc9	noprog_watchdog.py	SAME
 epyc9	noprog_stage.py	SAME
+epyc10	detach.py	MISSING
 epyc10	noprog_watchdog.py	SAME
 epyc10	noprog_stage.py	SAME
+epyc13	detach.py	MISSING
 epyc13	noprog_watchdog.py	SAME
 epyc13	noprog_stage.py	SAME
 
 # OT-RUN-DRIFT installed backend vs origin/main tools/fleet/ot-run
 host	backend	state	differing_lines
-tolerant-swine	/srv/opentallas-scratch2/claude/rt/11f6dea6835c/tools/fleet/ot-run	SAME	0
+tolerant-swine	/srv/opentallas-scratch2/claude/rt/d5b160bc419d/tools/fleet/ot-run	SAME	0
 
 # HOSTNAME-RESOLUTION (ot-run needs the host's own name to resolve; fix = append '127.0.1.1 <name>' to /etc/hosts, backup first)
 host	hostname	ips	ok
