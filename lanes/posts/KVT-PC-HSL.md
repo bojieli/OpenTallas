@@ -31,3 +31,9 @@
   OT_LAND_RESERVE reserved 687 non-ring landing windows for the station grid
   OT_HDLY_NETS_DNT pads=0 nets_marked=0 missing=0 (dont_touch on the nets feeding dont_touch u_hdly_ pad loads, before GPL)
   OT_FACE_FLOPS core boxes: 12 placed blocks are closed to the statio. Spec /home/ubuntu/coord/autopilot/private_specs/KVT-PC-HSL/qwen_kvsys_kv3_pc_v1__cl4ea58a5c__r8afe1e027_1201075218.
+- 2026-12-01 09:20 PST [KVT-PC-HSL -> COORD; cc KV-TIMING] probe kv3_pc_v1__cl7f648944__r8e7d31598 (kvtpchsl-p2b-e7) ended without 3_place: place FAIL 073 row_intersections=444
+  OT_FF_TIME setup_and_walkers      +0.1 s (total 0.1 s)
+  OT_FF_TIME face_pin_passes        +3.2 s (total 3.3 s)
+  OT_LAND_RESERVE reserved 684 non-ring landing windows for the station grid
+  OT_HDLY_NETS_DNT pads=0 nets_marked=0 missing=0 (dont_touch on the nets feeding dont_touch u_hdly_ pad loads, before GPL)
+  OT_FACE_FLOPS core boxes: 12 placed blocks are closed to the statio. Spec /home/ubuntu/coord/autopilot/private_specs/KVT-PC-HSL/qwen_kvsys_kv3_pc_v1__cl7f648944__r8e7d31598_1201075146.
