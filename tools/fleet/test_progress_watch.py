@@ -137,6 +137,7 @@ class Rules(unittest.TestCase):
             "a": {"die": "s81", "item": "signed", "event": "E", "q_status": "SIGNED"},
             "b": {"die": "s81", "item": "deferred", "event": "E", "retire": "resign-defer"}}}))
         st = P.load_state(d)
+        self.assertEqual(st["eligible"], {"s81": 1})
         out = [f for f in P.detect([], D(2026, 11, 19, 10, 30), st) if f["cls"] == "STUCK-STATE"]
         self.assertEqual(len(out), 1); self.assertIn("1 current-plan row", out[0]["text"]); self.assertIn("stuck", out[0]["text"])
 
