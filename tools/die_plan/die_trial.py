@@ -557,6 +557,69 @@ def snap_track_y(v, rails=(2.16, 0.24, 0.06)):
     return t
 
 
+# DIE-INTEG-1201 --tap-pins-pg-clear: the die clock's top ports (root + tap stand-ins for the partition's M7 clock pin)
+# go on M8, 2W wide, clear of the die M8 PG stripes by the 5-track clock footprint.  The legacy form (0.04 x 0.32 on M9 at
+# the pin's x) ignores the die M9 PG: HEAD 10,419 of 14,177 and KV 14,172 of 21,043 tap ports lie under a 12.96-um M9
+# stripe, i.e. on PG metal of the same layer.  M8 is the layer over the M7 pin; its stripes are narrow.
+TAP_PIN_PG_CLEAR = False
+TAP_PIN_W_UM = 2 * 0.04                                  # 2W (NDR_TRACKS comment: 2W2S + shields)
+TAP_PIN_LEN_UM = 0.32
+TAP_PIN_PG_GAP_UM = (NDR_TRACKS * 0.08 - TAP_PIN_W_UM) / 2     # footprint edge: 0.16 um
+
+
+def die_m8_stripes(P):
+    """sorted (y0, y1, x0, x1) of every die M8 PG stripe: the die grid (pg_stripes) and the grids of die.pg.domains"""
+    out = [(b, d, a, c) for L, a, b, c, d in pg_stripes(P) if L == "M8"]
+    for dom in (P.die.get("pg", {}).get("domains") or []):
+        rx0, ry0, rx1, ry1 = dom["rect_um"]
+        for g in dom.get("grid", []):
+            if g["layer"] != "M8":
+                continue
+            k = max(1, len(g.get("nets", ["VDD", "VSS"])))
+            pos = ry0 + g["offset_um"]
+            while pos < ry1:
+                for j in range(k):
+                    c = pos + j * g["pitch_um"] / k
+                    if c - g["width_um"] / 2 < ry1:
+                        out.append((c - g["width_um"] / 2, min(ry1, c + g["width_um"] / 2), rx0, rx1))
+                pos += g["pitch_um"]
+    return sorted(out)
+
+
+def tap_pin_pg_clear(stripes, x, y, track=(0.04, 0.08), width=TAP_PIN_W_UM, length=TAP_PIN_LEN_UM,
+                     gap=TAP_PIN_PG_GAP_UM, search_um=20.0):
+    """(x, y) of the M8 clock port nearest the wanted point: x unchanged, y on the M8 track nearest y whose width-wide
+    metal keeps `gap` from every stripe of `stripes` (die_m8_stripes) that spans the port's x range"""
+    offset, pitch = track
+    near = [(a, b) for a, b, p, q in stripes
+            if p < x + length / 2 and q > x - length / 2 and b > y - search_um - 2 and a < y + search_um + 2]
+    k0 = round((y - offset) / pitch)
+    for n in range(int(search_um / pitch) + 1):
+        for k in sorted({k0 + n, k0 - n}, key=lambda k: (abs(offset + k * pitch - y), k)):
+            c = offset + k * pitch
+            if all(c + width / 2 + gap <= a + 1e-9 or c - width / 2 - gap >= b - 1e-9 for a, b in near):
+                return x, round(c, 4)
+    raise ValueError(f"--tap-pins-pg-clear: no PG-free M8 track within {search_um} um of ({x}, {y})")
+
+
+def clock_port_lines(P, root_xy, tap_ports):
+    """the place_pin lines of the die clock's top ports (root first)"""
+    ports = [("root", *root_xy)] + [(tp, x, y) for tp, x, y, *_ in tap_ports]
+    out = []
+    if TAP_PIN_PG_CLEAR:
+        stripes = die_m8_stripes(P)
+        for tp, x, y in ports:
+            x, y = tap_pin_pg_clear(stripes, snap_track(x), y)
+            out.append(f"place_pin -pin_name {tp} -layer M8 -location {{{x:.3f} {y:.3f}}} "
+                       f"-pin_size {{{TAP_PIN_LEN_UM:g} {TAP_PIN_W_UM:g}}}")
+        return out
+    for i, (tp, x, y) in enumerate(ports):
+        if i and TAP_PIN_SNAP:    # DIE-ROUTE-ABS-1: on-track terminal (M9 x track, M8 y track) -> no off-track M8 jog / min step
+            x, y = snap_track(x), snap_track_y(y)
+        out.append(f"place_pin -pin_name {tp} -layer M9 -location {{{x:.3f} {y:.3f}}} -pin_size {{0.04 0.32}}")
+    return out
+
+
 def fixed_ft_rects(t):
     """Union explicit fixed FT cell envelopes into contiguous column rectangles.
 
@@ -4800,13 +4863,8 @@ def clock_kit(P, out, leaf_um, rep_um, full_depth=False, site_legal=False, site_
            "read_verilog /work/clock/ctree.v", "link_design ctree",
            f"initialize_floorplan -die_area {{0 0 {gen_phys._um(P.W)} {gen_phys._um(P.H)}}} -core_area {{0 0 {gen_phys._um(P.W)} {gen_phys._um(P.H)}}} -site asap7sc7p5t",
            "source /work/clock/make_tracks.tcl"]
-    sz9 = "{0.04 0.32}"
     root = nodes[0]
-    tcl.append(f"place_pin -pin_name root -layer M9 -location {{{root['x']:.3f} {root['y']:.3f}}} -pin_size {sz9}")
-    for tp, x, y, *_ in tap_ports:
-        if TAP_PIN_SNAP:      # DIE-ROUTE-ABS-1: on-track terminal (M9 x track, M8 y track) -> no off-track M8 jog / min step
-            x, y = snap_track(x), snap_track_y(y)
-        tcl.append(f"place_pin -pin_name {tp} -layer M9 -location {{{x:.3f} {y:.3f}}} -pin_size {sz9}")
+    tcl += clock_port_lines(P, (root["x"], root["y"]), tap_ports)
     for inst, x, y in place:
         tcl.append(f"place_inst -name {inst} -location {{{max(0.0, x):.3f} {max(0.0, y):.3f}}} -status PLACED")
     tcl += [f"set_wire_rc -signal -resistance {wire_r:.6e} -capacitance {wire_c:.6e}",
@@ -7490,6 +7548,10 @@ def main(argv=None):
     k.add_argument("--snap-tap-pins", action="store_true",
                    help="DIE-ROUTE-ABS-1: place the die clock tap terminals on the M9 x / M8 y track grid (removes the "
                         "off-track 7 nm M8 min-step stubs at every tap)")
+    k.add_argument("--tap-pins-pg-clear", action="store_true",
+                   help="DIE-INTEG-1201: die clock root / tap ports on M8 (2W), each on the track nearest its point that "
+                        "clears the die M8 PG stripes by the 5-track clock footprint (legacy: M9 0.04 pins at the pin x, "
+                        "which may lie under a die M9 PG stripe)")
     k.add_argument("--island-margin-um", type=float, default=ISLAND_MARGIN_UM)
     k.add_argument("--reset-infra", action=argparse.BooleanOptionalAction, default=None,
                    help="Export native registered reset output pins and real neighbor wavefront nets; raw reset "
@@ -7704,6 +7766,7 @@ def main(argv=None):
     if a.cmd == "kit":
         globals()["BAND_SHARE_FORM"] = a.band_share_form
         globals()["TAP_PIN_SNAP"] = a.snap_tap_pins
+        globals()["TAP_PIN_PG_CLEAR"] = a.tap_pins_pg_clear
         globals()["STAMPED_TREE_JSON"] = a.tree_json
         if a.bay_maps:
             import clock_free_bays
