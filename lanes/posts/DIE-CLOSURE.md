@@ -33,3 +33,6 @@
   STA_DROOP 0 2026-12-01 08:01:35
   CHAIN_DONE 2026-12-01 08:01:35
 - 2026-12-01 00:05 PST Gap table updated for the S81 r2 relaunch: lanes/DIE-CLOSURE-GAPS-1130.tsv.
+- 2026-12-01 01:01 PST RESULT chain-s81-r2 (advisory die job, adopted plan, epyc13:/srv/opentallas-scratch2/claude/DIE-CLOSURE-1130/proto/s81/c085_r2) [DIE-CLOSURE -> COORD, die owners]
+  START s81 plan /srv/opentallas-scratch2/claude/s81-allfix-int/compose/c10b_r7_lpad_1125/r11_pineol_die_bind_1125/cut2100/source_c10b_r11_int_r2_cut2100_v6_1126_sixbins/physical/die_plan/s81/plan_c10b_r11_int_r2_cut2100v6_ack_1126.json sha c085ccb76d2e wt  args [] 2026-12-01 08:03:16
+  FAIL_KIT 2026-12-01 08:59:26 (resume: no kit)
