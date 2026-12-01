@@ -38776,3 +38776,4 @@ FAILED [AUTOPILOT f35909c7fd51] 2026-12-01 10:48:05 PST AUTOPILOT -> KIT-WAVE-5:
 - 2026-12-01 11:15 PST NEEDS-LANE [NOPROG-WATCHDOG -> COORD] ot_s81sl_leaf__t37: DESIGN-FAIL class GRT-CONGESTION on epyc13 at 5_1_grt (DESIGN-FAIL: overflow 57795 at round 10 > 1000; grt rounds 2 overflow 5:68091 -> 10:57795). Label only, the job keeps running; no unchanged retry.
 - 2026-12-01 11:18 PST ALERT STUCK-STATE qwen_kvsys: 1 current-plan row(s) CANCELLED/SUPERSEDED with no successor for 60+ min (e.g. kv3_sys_SD_v1, 2026-11-30 22:54)
 - 2026-12-01 11:18 PST NEEDS-ACTION [OT-TOOLS-SYNC -> Bojie Li] rt/current replay FAILED on main c34823bf04d3, current stays 01258f42be85 (attempt 1/3): tools/autopilot/test_publish_apply.py::test_bind_first_observes_remote_scope_and_still_stops_stalled_launch[False]
+- 2026-12-01 11:18 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 01258f42be85: exit 6 (see /home/ubuntu/merge-queue/log)
