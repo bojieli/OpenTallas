@@ -5862,7 +5862,7 @@
     "/srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_pcstrap_1126",
     "/srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100d_1126"
    ],
-   "pilot_item": "kv3_hg_v1",
+   "pilot_item": "kv3_sys_c",
    "prev_gen_hosts_fleetopsr1116d": [
     "epyc10"
    ],
