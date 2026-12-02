@@ -229,6 +229,8 @@ def gating_counts(cmp):
 def apply_witness(cmp, out, parent_sha):
     """S81-MDRC 12-01: SHORT markers proven SAME-PIN landings (merged_net_witness.py: parent net == core net == the instance pin's net on both sides; digest-bound to this parent DEF
     and this marker file) are reported as same_pin_landings and do not gate.  No valid witness file = unchanged.  Every other marker, foreign or unresolved, keeps gating."""
+    if os.environ.get("OT_MDRC_NET_WITNESS") != "1":      # OFF by default (COORD 12-01: the judge that decides what counts changes only with owner approval)
+        return cmp
     try:
         import merged_net_witness as NW
     except ImportError:

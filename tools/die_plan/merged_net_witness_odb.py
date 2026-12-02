@@ -145,7 +145,7 @@ def main():
     parent = block_of(os.environ["NW_PARENT_ODB"])
     insts = collections.defaultdict(list)
     for i in parent.getInsts():
-        o = ORIENT.get(i.getOrient().getString())
+        o = ORIENT.get(str(i.getOrient()))
         mst = i.getMaster()
         insts[mst.getName()].append((i, o, i.getLocation(), mst.getWidth(), mst.getHeight()))
     rows = []

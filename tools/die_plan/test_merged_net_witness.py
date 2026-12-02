@@ -4,6 +4,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import pytest
 import merged_gds_drc as M
 import merged_net_witness as NW
 
@@ -83,4 +84,16 @@ def test_no_witness_file_is_unchanged(tmp_path):
     out.mkdir()
     (out / "new_markers.jsonl").write_text("")
     rows = [row(["pn"], ["cn"], GOOD)]
+    assert M.judge(M.apply_witness(cmp_for(rows), out, "A"), {})["verdict"] == "FAIL"
+
+
+@pytest.fixture(autouse=True)
+def _on(monkeypatch, request):
+    if "default_off" not in request.node.name:
+        monkeypatch.setenv("OT_MDRC_NET_WITNESS", "1")
+
+
+def test_default_off_witness_never_changes_the_judge(tmp_path):
+    rows = [row(["pn"], ["cn"], GOOD)]
+    out = _out(tmp_path, rows)
     assert M.judge(M.apply_witness(cmp_for(rows), out, "A"), {})["verdict"] == "FAIL"
