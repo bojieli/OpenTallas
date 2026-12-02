@@ -1,0 +1,1 @@
+- 2026-12-01 20:27 PST DIED [PLACE-F] ot-run oth-ubuntu-2374117-1796185479 on dear-crayfish: rc=143 after 188 s, ended 20:27:37, log /srv/opentallas-scratch2/claude/PLACE-F/otrun_A.log, cmd: --hosts epyc2 --mem 64 --threads 8 --disk 5 --priority die --dir /srv/opentallas-scratch2/claude/PLACE-F -- ./probe.sh A | class=CANCEL cause=SIGTERM (rc 143): cancelled or unit stopped
