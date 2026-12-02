@@ -784,6 +784,62 @@ def type_delta(tn, t, sv, D, reach=REACH_UM, local_taps=False, sites=True, stage
     rep["relay_split"] = rs_split
     rep["relay_sites"] = len(rs_sites)
     rep["added_reset_cycles"] = max([r["D"] for r in rep["relay_depth"]] + [rep.get("added_reset_cycles_nested", 0)], default=0)
+    return per_copy_audit(G, t, reach, rep)
+
+
+def per_copy_audit(G, t, reach, rep):
+    """FINAL per-copy check (COORD 12-01, hop rule on every copy): after the plan delta, the distance from each relay flop COPY
+    (relay_split clone or the flop itself, at its relay_sites seat or placed XY) to each flop / macro it drives, and from
+    each entry source to its entry copy (groups without a relay_depth row), judged against --reach.  Independent of the
+    group centre the seating works from, so a leg the seating missed (snap, legalise, clone assignment) is counted."""
+    sites = t.get("relay_sites") or {}
+    clone = {}
+    for s_ in t.get("relay_split") or []:
+        for c_ in s_["clones"]:
+            for k_ in c_["sinks"]:
+                clone[(s_["flop"], k_)] = c_["name"]
+    by_name = {nm: c for c, nm in G.name.items()}
+
+    def pos(nm):
+        if nm in sites:
+            return tuple(sites[nm])
+        c = by_name.get(nm)
+        return G.xy(c) if c is not None else None
+    staged = " ".join(r.get("note", "") for r in rep.get("relay_depth", []))
+    n, over = 0, []
+    for g, cells in local_groups(G).items():
+        cs = set(cells)
+        for c in cells:
+            for s in G.fanout([c]):
+                if s == c:
+                    continue
+                drv = clone.get((G.name[c], G.name[s]), G.name[c])
+                a, b = pos(drv), (pos(G.name[s]) if s in cs else G.sxy(s))
+                if a is None or b is None:
+                    continue
+                n += 1
+                d = l1(a, b)
+                if d > reach + 1e-6:
+                    over.append(dict(group=g, driver=drv, sink=G.name[s], um=round(d, 1)))
+        if g in staged:
+            continue
+        ents = [c for c in cells if not any(c in G.fanout([o]) for o in cells if o != c)]
+        for r in G.sources(ents or cells):
+            if r[0] != "i" or TREE_CELL.match(G.name[r[1]]) or r[1] in cs:
+                continue
+            for c in ents or cells:
+                a, b = pos(G.name[r[1]]), pos(G.name[c])
+                if a is None or b is None:
+                    continue
+                n += 1
+                d = l1(a, b)
+                if d > reach + 1e-6:
+                    over.append(dict(group=g, driver=G.name[r[1]], sink=G.name[c], um=round(d, 1), entry=True))
+    over.sort(key=lambda x: -x["um"])
+    rep["per_copy"] = dict(checked=n, over=len(over), worst=over[:12])
+    if len(over) > rep["legs_over_after"]:
+        rep["per_copy"]["counted_before_audit"] = rep["legs_over_after"]
+        rep["legs_over_after"] = len(over)
     return rep
 
 

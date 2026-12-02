@@ -622,3 +622,22 @@ def test_local_tap_over_a_blockage_is_moved_to_a_legal_site(monkeypatch):
     q = RLP.legal_tap(t, (50.0, 59.0))
     assert q[1] > 60.0 and abs(q[0] - 50.0) + abs(q[1] - 59.0) <= 2.2
     assert RLP.legal_tap({}, (1.0, 2.0)) == [1.0, 2.0]
+
+
+def test_per_copy_audit_counts_every_copy_not_the_group_centre(tmp_path):
+    """COORD 12-01: the 405 um hop rule applies to every relay copy.  The final audit measures each relay copy (clone or
+    flop) to each flop it drives from the final seats, so a copy the seating could not bring within reach is counted."""
+    D = split_design(tmp_path)
+    t = plan_type()
+    rep = RLP.type_delta("y", t, SPLIT_BOUND, D, reach=300)
+    assert rep["per_copy"]["checked"] > 0 and rep["per_copy"]["over"] == 0 and rep["legs_over_after"] == 0
+    # a top-pin fed first stage is never split: its two far sinks are 900 um apart, one copy cannot reach both
+    g = "u_bound.u_u_lep.u.u_rstr"
+    cells = [("S", f"{g}.sync_q[0]$_DFF_PN0_", 500, 30),
+             ("S", "u_bound.u_u_lep.u.a[0]$_DFF_PN0_", 50, 50), ("S", "u_bound.u_u_lep.u.b[0]$_DFF_PN0_", 950, 950)]
+    D2 = dump(tmp_path, cells, [("arst_n", "p0", ["i0"]), ("q", "i0", ["i1", "i2"])], pins=[(0, "arst_n", 500, 0)])
+    t2 = plan_type()
+    rep2 = RLP.type_delta("y", t2, SPLIT_BOUND, D2, reach=405)
+    pc = rep2["per_copy"]
+    assert pc["over"] >= 1 and pc["worst"][0]["um"] > 405
+    assert rep2["legs_over_after"] >= pc["over"]
