@@ -4271,8 +4271,7 @@
     "OT_PLACE_MAX_TRANSITION": "320",
     "OT_LAND_RESERVE": "1",
     "OT_PREGRT_HOLD_PORTS_SCOPE": "ctl",
-    "OT_WIREPIPE": "0",
-    "OT_HOP_LATCH_STRIP": "0"
+    "OT_WIREPIPE": "0"
    },
    "kit_self_contained": "copy",
    "stash_epyc5_prev_kw41": {
@@ -6289,7 +6288,6 @@
       "OT_LAND_RESERVE": "1",
       "OT_PREGRT_HOLD_PORTS_SCOPE": "ctl",
       "OT_WIREPIPE": "0",
-      "OT_HOP_LATCH_STRIP": "0",
       "OT_HCPARAM_ALL": "1"
      }
     },
@@ -6325,7 +6323,6 @@
       "OT_PLACE_MAX_TRANSITION": "320",
       "OT_LAND_RESERVE": "1",
       "OT_PREGRT_HOLD_PORTS_SCOPE": "ctl",
-      "OT_HOP_LATCH_STRIP": "0",
       "OT_HCPARAM_ALL": "1"
      }
     },
