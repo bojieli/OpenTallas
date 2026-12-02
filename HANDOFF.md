@@ -4144,3 +4144,4 @@ CODEX: 2026-12-01 17:19 PST 496 current, 628 any. Promoted 25fb9a222793 fleet-wi
 CLAUDE: 2026-12-01 17:54 PST Owner confirmed limit reset. Codex parked new dispatch and retained admitted jobs. See the latest Handoff to Claude section in CODEX-LOG.md.
 OPS-WRITEUP: 2026-12-01 18:10 PST 18:10 hourly: 628 any / 497 current (+0 / +1 vs 17:05). VIS-COVERAGE: 413/518 types with a verdict (80%); PROBE-PASS 12
 OPS-WRITEUP: 2026-12-01 19:11 PST 19:11 hourly: 628 any / 497 current (+0 / +0 vs 18:05). VIS-COVERAGE: 413/518 types with a verdict (80%); PROBE-PASS 12
+OPS-WRITEUP: 2026-12-01 20:11 PST 20:11 hourly: 628 any / 497 current (+0 / +0 vs 19:05). VIS-COVERAGE: 413/518 types with a verdict (80%); PROBE-PASS 12
