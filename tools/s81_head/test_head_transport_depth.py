@@ -72,6 +72,15 @@ class Phases(unittest.TestCase):
         b, s, o = self._bind(d_hi=200.0)
         self.assertEqual(M.phases(types.SimpleNamespace(bind=b, stages=s, out=o)), 0)
 
+    def test_orphan_bind_part_without_region_is_skipped(self):
+        import json, types
+        b, s, o = self._bind(d_hi=200.0)
+        bd = json.load(open(b))
+        bd["parts"]["st:orphan"] = dict(region=None)
+        json.dump(bd, open(b, "w"))
+        self.assertEqual(M.phases(types.SimpleNamespace(bind=b, stages=s, out=o)), 0)
+        self.assertNotIn("clk_region_st:orphan", json.load(open(o))["clocks"])
+
     def test_tb_phased_clock_drive(self):
         ph = dict(period_ps=833.0, clocks={"clk_region_a": 416.5})
         tb = M.tb_text({}, NON_ANSI_TOP.replace("lk_x_pma_rck", "a_pma_rck"), 1700, 64, ph)

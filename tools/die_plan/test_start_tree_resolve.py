@@ -122,3 +122,13 @@ def test_raw_span_over_settle_refused():
     R.reset_feed(tree, R.Placer([('grid', 'g', (0, -50, 5000, 50))]))
     with pytest.raises(R.ResolveError, match='raw reset span'):
         R.manifest(tree, stages(), 0, cyc)
+
+
+def test_bench_parts_drops_stale_virtual_stage_parts():
+    Rg = {"st:h": {}, "st:h@a": {}, "pa": {}}
+    side = {"st:h": {"region": "st:h"}, "st:old": {"region": "st:old"}, "pa": {"region": "pa"},
+            "rl": {"region": "pa", "role": "relay", "src": "pa"}}
+    got = R.bench_parts(side, Rg)
+    assert "st:old" not in got
+    assert got["rl"] == {"region": "pa"} and got["pa"] == {"region": "pa"} and got["st:h@a"] == {"region": "st:h@a"}
+    assert all(v["region"] is not None for v in got.values())
