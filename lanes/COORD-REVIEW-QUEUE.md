@@ -42816,3 +42816,4 @@ FAILED [AUTOPILOT 67d1e69cd204] 2026-12-02 00:56:20 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-02 01:05 PST HOST-DOWN epyc13 since 12-02 08:59 UTC: timeout
 - 2026-12-02 01:06 PST HOST-UP epyc13 after 6 min
 - 2026-12-02 01:06 PST ALERT STUCK-STATE qwen_kvsys: 7 current-plan row(s) CANCELLED/SUPERSEDED with no successor for 60+ min (e.g. kv3_head_eighth_e2__v022fbf675862, 2026-12-01 19:11)
+- 2026-12-02 01:06 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> FABLE-KV-PV-CLKRST; cc FP-CONVERGE-KV] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): KV v8 PLACE-GP 72h05m epyc9:/srv/opentallas-scratch2/claude/FABLE-KV-PV-CLKRST/v8/vis_review/place-gp-1129-0100PST
