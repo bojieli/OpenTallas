@@ -115,7 +115,7 @@ if __name__ == "__main__":
 
 
 class Guard(unittest.TestCase):
-    def load(self, *, isolate_prune=True):
+    def load(self, *, isolate_prune=False):
         loader = importlib.machinery.SourceFileLoader("ots", P)
         m = importlib.util.module_from_spec(importlib.util.spec_from_loader("ots", loader)); loader.exec_module(m)
         # The synthetic snapshots have only the test-supplied references.
@@ -162,7 +162,7 @@ class Guard(unittest.TestCase):
         self.assertIn("auto dedupe is off", src)
 
     def test_prune_keeps_newest_current_protected_and_named(self):
-        m = self.load(); names = ["%012x" % i for i in range(1, 9)]
+        m = self.load(isolate_prune=True); names = ["%012x" % i for i in range(1, 9)]
         m.live_reference_text = lambda *a, **k: ""      # RT-HOST-DATA-1124: isolate from the test host's live refs (6.800000000000001 in a job json names "%012x" % 1)
         d = self.mk(names)
         gone = m.prune_snapshots(d, keep=3, protect=(names[1],), text="x " + names[2] + " y")
@@ -171,7 +171,7 @@ class Guard(unittest.TestCase):
         self.assertFalse((d / f"{names[0]}.manifest.json").exists())
 
     def test_prune_keeps_pins_specs_and_recent_launches_clean_aggr_r3(self):
-        m = self.load(); names = ["%012x" % ((0x9e3779b97f4a * (i + 3)) % 2**48) for i in range(1, 9)]
+        m = self.load(isolate_prune=True); names = ["%012x" % ((0x9e3779b97f4a * (i + 3)) % 2**48) for i in range(1, 9)]
         d = self.mk(names)
         m.recent_launch_text = lambda *a, **k: ""
         text = '{"tools_sha": "%s7777"}\n gen_tools_pin: %s\n' % (names[0], names[3][:9])
@@ -187,7 +187,7 @@ class Guard(unittest.TestCase):
         self.assertEqual(self.load().private_spec_text(roots=[sp], now=10**12), "")
 
     def test_pins_live_names_keep_rt_and_fail_open(self):
-        m = self.load(); names = ["%012x" % ((0x9e3779b97f4a * (i + 3)) % 2**48) for i in range(1, 9)]
+        m = self.load(isolate_prune=True); names = ["%012x" % ((0x9e3779b97f4a * (i + 3)) % 2**48) for i in range(1, 9)]
         d = self.mk(names)
         m.live_reference_text = lambda *a, **k: ""
         co = pathlib.Path(tempfile.mkdtemp()); (co / "autopilot").mkdir()
@@ -218,7 +218,7 @@ class Guard(unittest.TestCase):
         self.assertEqual(m.pins_live_text(roots=[co]), m.RT_PINS_UNREADABLE)
 
     def test_staged_permit_names_keep_rt(self):
-        m = self.load(); names = ["%012x" % ((0x9e3779b97f4a * (i + 3)) % 2**48) for i in range(1, 9)]
+        m = self.load(isolate_prune=True); names = ["%012x" % ((0x9e3779b97f4a * (i + 3)) % 2**48) for i in range(1, 9)]
         d = self.mk(names)
         m.recent_launch_text = lambda *a, **k: ""
         sp = pathlib.Path(tempfile.mkdtemp())
@@ -231,7 +231,7 @@ class Guard(unittest.TestCase):
         self.assertNotIn(names[5], gone)
 
     def test_prune_off_and_in_use_untouched(self):
-        m = self.load(); names = ["%012x" % i for i in range(1, 6)]
+        m = self.load(isolate_prune=True); names = ["%012x" % i for i in range(1, 6)]
         m.live_reference_text = lambda: ""
         d = self.mk(names)
         self.assertEqual(m.prune_snapshots(d, keep=0, text=""), [])
@@ -241,7 +241,7 @@ class Guard(unittest.TestCase):
 
     def test_prune_skips_while_the_same_root_is_locked(self):
         import fcntl
-        m = self.load()
+        m = self.load(isolate_prune=True)
         m.live_reference_text = lambda *a, **k: ""      # RT-HOST-DATA-1124: isolate from the test host's live refs (6.800000000000001 in a job json names "%012x" % 1)
         names = ["%012x" % i for i in range(1, 6)]
         d = self.mk(names)
@@ -295,7 +295,7 @@ class Guard(unittest.TestCase):
 
 class InstalledDiff(unittest.TestCase):
     def test_a_live_only_copy_that_differs_is_an_alert_a_symlinked_one_is_not(self):
-        m = Guard.load(Guard(), isolate_prune=False)
+        m = Guard.load(Guard())
         import types
         def runner(cmd, **kw):
             return types.SimpleNamespace(stdout=json.dumps({"/usr/local/bin/ot-heavy": "DIFF ot-heavy", "/srv/x/rt/abc/tools/fleet/ot-run": "DIFF ot-run", "/usr/local/bin/ot-ok": "OK"}) + "\n")
@@ -304,7 +304,7 @@ class InstalledDiff(unittest.TestCase):
         self.assertTrue(all("/usr/local/bin/ot-heavy differs" in l for l in out), out)
 
     def test_in_step_is_empty(self):
-        m = Guard.load(Guard(), isolate_prune=False)
+        m = Guard.load(Guard())
         import types
         out = m.installed_diffs({"tools/fleet/ot-heavy": "aa"}, hosts=["h1"], runner=lambda c, **k: types.SimpleNamespace(stdout=json.dumps({"/usr/local/bin/ot-heavy": "OK"}) + "\n"))
         self.assertEqual(out, [])
@@ -335,7 +335,7 @@ class HostPrune(unittest.TestCase):
 
 class SyncAlert(unittest.TestCase):
     def load(self):
-        return Guard.load(Guard(), isolate_prune=False)
+        return Guard.load(Guard())
 
     def test_first_failure_posts_at_once_repeats_hourly_changes_post_and_recovery_posts_once(self):
         m = self.load(); sf = tempfile.mktemp(); posted = []
@@ -369,7 +369,7 @@ class SyncAlert(unittest.TestCase):
 
 class PruneRefs(unittest.TestCase):
     def load(self):
-        return Guard.load(Guard(), isolate_prune=False)
+        return Guard.load(Guard())
 
     def fake_proc(self, procs):
         d = tempfile.mkdtemp()
@@ -402,7 +402,7 @@ class PruneRefs(unittest.TestCase):
 
 
 def test_sync_checks_updated_hosts_but_not_deliberate_low_disk_skips(tmp_path):
-    m = Guard.load(Guard(), isolate_prune=False)
+    m = Guard.load(Guard())
     full = "a" * 40
     name = full[:12]
     m.RT = tmp_path
@@ -532,7 +532,7 @@ def test_latest_rollout_releases_hub_during_old_host_fanout(tmp_path):
     from concurrent.futures import ThreadPoolExecutor
     from threading import Event
 
-    m = Guard.load(Guard(), isolate_prune=False)
+    m = Guard.load(Guard())
     older, newer = "a" * 40, "b" * 40
     main, active, worker = [older], [""], [""]
     smoked = []
@@ -633,7 +633,7 @@ def test_latest_rollout_releases_hub_during_old_host_fanout(tmp_path):
 def test_current_delivery_refuses_host_downgrade_and_pin_loss(tmp_path):
     from subprocess import run
 
-    m = Guard.load(Guard(), isolate_prune=False)
+    m = Guard.load(Guard())
     m.RT = tmp_path
     older, wanted, newer = ("a" * 12, "b" * 12, "c" * 12)
     active = [wanted]
@@ -694,7 +694,7 @@ def test_superseded_success_and_failure_do_not_touch_newer_alert(tmp_path):
     from concurrent.futures import ThreadPoolExecutor
     from threading import Event
 
-    m = Guard.load(Guard(), isolate_prune=False)
+    m = Guard.load(Guard())
     m.RT = tmp_path
     m.MQ = tmp_path / "mq"
     m.log = lambda _: None
@@ -733,7 +733,7 @@ def test_later_resolution_failure_supersedes_old_alert_result(tmp_path):
     from functools import partial
     from threading import Event
 
-    m = Guard.load(Guard(), isolate_prune=False)
+    m = Guard.load(Guard())
     m.RT = tmp_path
     m.MQ = tmp_path / "mq"
     m.log = lambda _: None
@@ -764,7 +764,7 @@ def test_later_resolution_failure_supersedes_old_alert_result(tmp_path):
 
 
 def test_follower_does_not_revert_a_newer_main_for_an_older_red(tmp_path):
-    m = Guard.load(Guard(), isolate_prune=False)
+    m = Guard.load(Guard())
     older, newer = "a" * 40, "b" * 40
     revisions = iter((older, newer))
     m.RT = tmp_path
