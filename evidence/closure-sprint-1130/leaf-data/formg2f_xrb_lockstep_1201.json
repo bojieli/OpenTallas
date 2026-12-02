@@ -1,0 +1,29 @@
+{
+  "candidate": "FormG2f base ec415ad387f3, integrated row awaiting stock whole-die gate",
+  "row_plan_sha256": "daf7cdbe4f743bd9292f9c1f2179113761a663cba92afef3f4b586e7936535d6",
+  "row_xswpre_and_xrb_type_count": 80,
+  "candidate_vp_source": "epyc8:/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2f_base_1201/rtl/dsrom_sys/s81_dv/slice/ot_s81sl_vp.sv",
+  "candidate_vp_source_sha256": "f34ffd60b924d11d688ea8548e8015d251e68f23aa9eabc1ee34e82588f12d5e",
+  "fixture": "rt/a7b85d871691/tools/die_plan/fixtures/s81_vp_xr/tb_vpw_xrb.sv",
+  "fixture_sha256": "fe2f1d25078e274a242156d8e378f56d97ba005215a69440fa0692d3a1a951c4",
+  "simulator": "Icarus Verilog 11.0 stable, iverilog -g2012 then vvp -n",
+  "scope": "Stock standalone VPW XRB=0 versus XRB=1 cycle equivalence, plus detected one-bit data and control mutants. No whole-leaf physical or signoff claim.",
+  "mutations": {
+    "data_mutant": "One copied hs_d flop input XOR 1",
+    "control_mutant": "One copied x_wa flop input XOR 1"
+  },
+  "runs": {
+    "unmodified": {
+      "sha256": "1c36966c89bf9705d9b3c9963f71c2d09285434a2cdd02619118a465f1de4725",
+      "stdout": "XRB_EQ checked 19996 cycles, 19078 with a write, mismatches 0\nXRB_EQ PASS\n"
+    },
+    "data_mutant": {
+      "sha256": "25579758567522ef3e3621d5defaadd5ed25bac7f2bac21d720a81cbe18e0457",
+      "stdout": "MISMATCH cycle 6 wv 11/11 wd0 6457edc86457edc86457edc86457edc8/6457edc86457edc86457edc86457edc9\nMISMATCH cycle 9 wv 11/11 wd0 fedf72fdfedf72fdfedf72fdfedf72fd/fedf72fdfedf72fdfedf72fdfedf72fc\nMISMATCH cycle 11 wv 11/11 wd0 e3c530c7e3c530c7e3c530c7e3c530c7/e3c530c7e3c530c7e3c530c7e3c530c7\nMISMATCH cycle 14 wv 11/11 wd0 b98c4273b98c4273b98c4273b98c4273/b98c4273b98c4273b98c4273b98c4273\nXRB_EQ checked 19996 cycles, 19078 with a write, mismatches 4924\nXRB_EQ FAIL\n"
+    },
+    "control_mutant": {
+      "sha256": "1b812a29f3eaade01fd266e828c5dd21583230a24668711f95c083eac62a2a20",
+      "stdout": "MISMATCH cycle 7 wv 11/11 wd0 7bf8fdf77bf8fdf77bf8fdf77bf8fdf7/7bf8fdf77bf8fdf77bf8fdf77bf8fdf7\nMISMATCH cycle 8 wv 11/11 wd0 076fcf0e076fcf0e076fcf0e076fcf0e/076fcf0e076fcf0e076fcf0e076fcf0e\nMISMATCH cycle 12 wv 10/11 wd0 00000000000000000000000000000000/3c03ff783c03ff783c03ff783c03ff78\nMISMATCH cycle 13 wv 11/11 wd0 e2e574c5e2e574c5e2e574c5e2e574c5/e2e574c5e2e574c5e2e574c5e2e574c5\nXRB_EQ checked 19996 cycles, 19078 with a write, mismatches 7500\nXRB_EQ FAIL\n"
+    }
+  }
+}
