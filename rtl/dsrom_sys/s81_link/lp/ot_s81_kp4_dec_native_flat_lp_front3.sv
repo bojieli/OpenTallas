@@ -153,7 +153,13 @@ face_am_parts
     ot_pl_pad #(.W(1), .N(1)) u_face_q_unc (.ck(ck_out), .d(face_q_unc), .q(q_unc));   // region out, t = 6
     ot_pl_pad #(.W(((4) - (0) + 1)), .N(1)) u_face_q_nerr (.ck(ck_out), .d(face_q_nerr), .q(q_nerr));   // region out, t = 6
     ot_pl_pad #(.W(((7) - (0) + 1)), .N(1)) u_face_q_seq (.ck(ck_out), .d(face_q_seq), .q(q_seq));   // region out, t = 6
+`ifdef OT_S81_SERDES_INCORE_STN
+    // S81-ROWS-R2/SERDES 12-01 (opt-in OT_S81_SERDES_INCORE_STN): the lock face is two stages (+1 rck on the status lock bit only):
+    // serdes__t3/t4 placed leg u_face_lock.q -> col lk_s (601 / 773 um) gets a station.  lock feeds only the clk-domain lk_s synchroniser.
+    ot_pl_pad #(.W(1), .N(2)) u_face_lock (.ck(ck_syn), .d(face_lock), .q(lock));   // region syn, t = 0 (+1 STN)
+`else
     ot_pl_pad #(.W(1), .N(1)) u_face_lock (.ck(ck_syn), .d(face_lock), .q(lock));   // region syn, t = 0
+`endif
     ot_pl_pad #(.W(((31) - (0) + 1)), .N(1)) u_face_n_corr (.ck(ck_chn), .d(face_n_corr), .q(n_corr));   // region chn, t = 3
     ot_pl_pad #(.W(((31) - (0) + 1)), .N(1)) u_face_n_unc (.ck(ck_chn), .d(face_n_unc), .q(n_unc));   // region chn, t = 3
     ot_pl_pad #(.W(((31) - (0) + 1)), .N(1)) u_face_n_relock (.ck(ck_syn), .d(face_n_relock), .q(n_relock));   // region syn, t = 0
