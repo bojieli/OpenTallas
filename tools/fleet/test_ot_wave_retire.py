@@ -80,5 +80,22 @@ class T(unittest.TestCase):
         self.assertEqual(r, 3); self.assertTrue(os.path.isdir(a))
 
 
+class R(unittest.TestCase):
+    def test_emit_refs_exact_and_filters(self):
+        hc = tempfile.mkdtemp()
+        for d in ("lanes/posts", "lanes/handoff", "autopilot/private_specs"):
+            os.makedirs(os.path.join(hc, d))
+        item = "kw43-wave-1109n/runs/s81/kit-wave/s81/p1/items/a"
+        w = lambda rel, txt, age=0: (open(os.path.join(hc, rel), "w").write(txt), os.utime(os.path.join(hc, rel), (time.time() - age, time.time() - age)))
+        w("lanes/posts/X.md", "see " + item + "/gen/x done\n")
+        w("lanes/posts/OLD.md", "kw43-wave-1109n/runs/s81/kit-wave/s81/p1/items/old\n", age=3 * 86400)
+        w("lanes/CENSUS.tsv", "x\n")
+        w("lanes/posts/TYPE-STATUS.md", "kw43-wave-1109n/runs/s81/kit-wave/s81/p1/items/census\n")
+        w("lanes/posts/BIG.md", "\n".join("kw43-wave-1109n/runs/s81/kit-wave/s81/p1/items/b%d" % i for i in range(250)))
+        w("autopilot/private_specs/spec.json", "kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/P/private/FAM/u1/logs\n")
+        got = W.emit_refs(hc)
+        self.assertEqual(got, sorted([item, "kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/P/private/FAM/u1"]))
+
+
 if __name__ == "__main__":
     unittest.main()
