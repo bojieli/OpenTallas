@@ -144,6 +144,15 @@
     "quiet": [
      "_1939_"
     ]
+   },
+   {
+    "inst": "host__qkd_hr_cdc_ci",
+    "prefix": "u_rx__",
+    "side": "read",
+    "stages": 1,
+    "quiet": [
+     "_1934_"
+    ]
    }
   ],
   "reset_relays": [
@@ -192,7 +201,7 @@
   ]
  },
  "source_sha256": "3b1b89ee3a90cd5856cefb33c1de4aa72c42ca3f7bfd67bdf74acfa5073e633a",
- "parent_sha256": "ac9d5f348fb6f9eb85240a6f15b4472e7b34ef9b349bf3edfe07556306cbbb4a",
+ "parent_sha256": "61c322393d8f5232fc856cf1a9937e4a47f4bf207b746ad3becd76961396d68c",
  "rows": [
   {
    "kind": "station",
@@ -851,6 +860,26 @@
    ],
    "quiet": [
     "_1939_"
+   ],
+   "precompute": ""
+  },
+  {
+   "kind": "fifo_pipe",
+   "inst": "host__qkd_hr_cdc_ci",
+   "prefix": "u_rx__",
+   "side": "read",
+   "width": 256,
+   "stages": 1,
+   "min_latency_cycles": 1,
+   "clk": "ck_qm_core",
+   "rst": "\\g_mu.u_rank.g_mu.u_qm.u_rsi.reset_pipe [1]",
+   "nets": [
+    "\\g_mu.u_rank.g_mu.u_qm.rx_pop",
+    "\\g_mu.u_rank.g_mu.u_qm.rx_head",
+    "\\g_mu.u_rank.g_mu.u_qm.rx_empty"
+   ],
+   "quiet": [
+    "_1934_"
    ],
    "precompute": ""
   },

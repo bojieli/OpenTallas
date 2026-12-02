@@ -47,6 +47,9 @@ module qkd_host_root_admission_obsx_bo1_c45 #(
   wire kvhw_fpr_ox_rd, kvhw_fpr_ox_rempty, kvhw_fpr_ox_b_full;
   wire [288:0] kvhw_fpr_ox_rdata;
   wire kvhw_fpr_ox_all_empty;
+  wire kvhw_fpr_rx_rd, kvhw_fpr_rx_rempty, kvhw_fpr_rx_b_full;
+  wire [255:0] kvhw_fpr_rx_rdata;
+  wire kvhw_fpr_rx_all_empty;
   wire kvhw_rr_host_rst_n_raw;
   wire kvhw_rr_host_rst_n_m0;
   wire kvhw_rr_host_rst_n_m1;
@@ -10150,7 +10153,7 @@ module qkd_host_root_admission_obsx_bo1_c45 #(
   assign _1931_ = _1930_ && _1978_;
   assign _1932_ = _1931_ && _1979_;
   assign _1933_ = _1932_ && _1899_;
-  assign _1934_ = _1933_ && \g_mu.u_rank.g_mu.u_qm.rx_empty ;
+  assign _1934_ = _1933_ && kvhw_fpr_rx_all_empty;
   assign _1935_ = _1934_ && \g_mu.u_rank.g_mu.u_qm.rx_empty ;
   assign _1936_ = _1935_ && _1980_;
   assign _1937_ = _1936_ && _1981_;
@@ -10494,9 +10497,9 @@ module qkd_host_root_admission_obsx_bo1_c45 #(
     .u_ox__wr(kvhw_fpw_ox_wr),
     .u_ox__wrst_n(\g_mu.u_rank.g_mu.u_qm.u_rsi.reset_pipe [1]),
     .u_rx__ovf(\g_mu.u_rank.g_mu.u_qm.rx_ovf ),
-    .u_rx__rd(\g_mu.u_rank.g_mu.u_qm.rx_pop ),
-    .u_rx__rdata(\g_mu.u_rank.g_mu.u_qm.rx_head ),
-    .u_rx__rempty(\g_mu.u_rank.g_mu.u_qm.rx_empty ),
+    .u_rx__rd(kvhw_fpr_rx_rd),
+    .u_rx__rdata(kvhw_fpr_rx_rdata),
+    .u_rx__rempty(kvhw_fpr_rx_rempty),
     .u_rx__rrst_n(\g_mu.u_rank.g_mu.u_qm.u_rsi.reset_pipe [1]),
     .u_rx__wdata(\g_mu.u_rank.g_mu.u_qm.ird_q ),
     .u_rx__wr(\g_mu.u_rank.g_mu.u_qm.irv_q ),
@@ -12114,6 +12117,9 @@ module qkd_host_root_admission_obsx_bo1_c45 #(
   assign kvhw_fpr_ox_rd = !kvhw_fpr_ox_b_full;
   kvhw_fifo2 #(.W(289)) u_kvhw_fpr_ox_b (.clk(ck_qm_core), .rst_n(\g_mu.u_rank.g_mu.u_qm.u_rsc.reset_pipe [1] ), .wr(!kvhw_fpr_ox_rempty), .d(kvhw_fpr_ox_rdata), .full(kvhw_fpr_ox_b_full), .ready(), .rd(\g_mu.u_rank.g_mu.u_qm.ox_pop ), .empty(\g_mu.u_rank.g_mu.u_qm.ox_empty ), .q(\g_mu.u_rank.g_mu.u_qm.ox_head ));
   assign kvhw_fpr_ox_all_empty = \g_mu.u_rank.g_mu.u_qm.ox_empty  && kvhw_fpr_ox_rempty;
+  assign kvhw_fpr_rx_rd = !kvhw_fpr_rx_b_full;
+  kvhw_fifo2 #(.W(256)) u_kvhw_fpr_rx_b (.clk(ck_qm_core), .rst_n(\g_mu.u_rank.g_mu.u_qm.u_rsi.reset_pipe [1] ), .wr(!kvhw_fpr_rx_rempty), .d(kvhw_fpr_rx_rdata), .full(kvhw_fpr_rx_b_full), .ready(), .rd(\g_mu.u_rank.g_mu.u_qm.rx_pop ), .empty(\g_mu.u_rank.g_mu.u_qm.rx_empty ), .q(\g_mu.u_rank.g_mu.u_qm.rx_head ));
+  assign kvhw_fpr_rx_all_empty = \g_mu.u_rank.g_mu.u_qm.rx_empty  && kvhw_fpr_rx_rempty;
   // KVT-HUBWI reset relay host_rst_n: release through 3 flops, assertion asynchronous
   kvhw_rflop u_kvhw_rr_host_rst_n_m0 (.clk(ck_csr), .arst_n(kvhw_rr_host_rst_n_raw), .d(kvhw_rr_host_rst_n_raw), .q(kvhw_rr_host_rst_n_m0));
   kvhw_rflop u_kvhw_rr_host_rst_n_m1 (.clk(ck_csr), .arst_n(kvhw_rr_host_rst_n_m0), .d(kvhw_rr_host_rst_n_m0), .q(kvhw_rr_host_rst_n_m1));

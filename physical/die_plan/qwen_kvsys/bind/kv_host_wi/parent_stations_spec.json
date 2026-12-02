@@ -142,6 +142,15 @@
    "quiet": [
     "_1939_"
    ]
+  },
+  {
+   "inst": "host__qkd_hr_cdc_ci",
+   "prefix": "u_rx__",
+   "side": "read",
+   "stages": 1,
+   "quiet": [
+    "_1934_"
+   ]
   }
  ],
  "reset_relays": [
