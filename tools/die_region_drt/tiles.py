@@ -872,8 +872,14 @@ def host_work(a):
         for f in r:
             m(f'rmdir {out}/claims/{f}')
         print('reclaimed', len(r))
+    eligible = set(man['tiles'])
+    if a.only:
+        requested = set(a.only.split(','))
+        if not requested <= eligible:
+            raise ValueError(f'Unknown planned tiles: {sorted(requested - eligible)}')
+        eligible = requested
     order = m(f'cd {out} && ls -S t*/region.odb').stdout.split()
-    order = [p.split('/')[0] for p in order if p.split('/')[0] in set(man['tiles'])]          # heaviest first
+    order = [p.split('/')[0] for p in order if p.split('/')[0] in eligible]  # heaviest first
     stats = collections.Counter()
 
     def one(job):
@@ -1017,6 +1023,7 @@ def main(argv=None):
     w = sub.add_parser('work')
     w.add_argument('--dir', type=Path, required=True)
     w.add_argument('--master', default='', help='ssh host that holds the tile directories (empty: this host)')
+    w.add_argument('--only', default='', help='comma-separated ready cohort in the shared claim queue')
     w.add_argument('--jobs', type=int, default=4)
     w.add_argument('--attempts', type=int, default=2, help='passes over the queue (a failed tile is claimed again)')
     w.add_argument('--retries', type=int, default=0)
