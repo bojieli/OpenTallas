@@ -34,11 +34,11 @@ proc sta::sta_to_db_pin {p} {
 proc it:reg {m} { return [dict get {getInst inst getNet net getMTerm mt} $m] }
 proc it:macro {m} { return [dict get {getInst minst getNet net getMTerm mt} $m] }
 proc inst {m} { return [dict get {getMaster mst getLocation {2000 4000}} $m] }
-proc minst {m} { return [dict get {getMaster mmst} $m] }
+proc minst {m} { return [dict get {getMaster mmst getLocation {2000 4000}} $m] }
 proc mst {m} { return [dict get {isBlock 0 isSequential 1} $m] }
 proc mmst {m} { return [dict get {isBlock 1 isSequential 0} $m] }
 proc net {m} { return SIGNAL }
-proc mt {m} { return [dict get {getSigType SIGNAL getName D} $m] }
+proc mt {m} { return [dict get {getSigType SIGNAL getName D getIoType INPUT} $m] }
 proc ord::dbu_to_microns {v} { expr {$v / 1000.0} }
 proc insert_buffer {args} { lappend ::ins $args }
 """
@@ -65,20 +65,21 @@ def test_count_is_computed_from_the_slack_and_capped_by_tt_headroom(tmp_path):
                                ("d/D", -5, 30, "reg"),          # no headroom -> left to the in-flow repair
                                ("e/D", 0, "-", "reg"),          # no setup path: unlimited
                                ("f/D", -300, 1000, "reg"),      # clamped at 4
-                               ("m/A", -50, 500, "macro"),      # macro pin: skipped
+                               ("m/A", -50, 500, "macro"),      # macro input pin: padded (S1-HOLD-BLOCK), 2 cells
                                ("p", -50, 500, "port"),         # port: skipped
                                ("r/RN", -50, 500, "async"),     # async: skipped
                                ("ok/D", 25, 10, "reg")], 20)    # above the margin: not a target
     assert plan["a/D"][2] == "3" and plan["b/D"][2] == "1" and plan["e/D"][2] == "1"
     assert plan["c/D"][2:] == ["1", "setup_cut"] and plan["d/D"][2:] == ["0", "setup_blocked"]
     assert plan["f/D"][2:] == ["4", "clamped 4"]
-    assert not {"m/A", "p", "r/RN", "ok/D"} & set(plan)
-    assert "N 10" in out
+    assert plan["m/A"][2] == "2"
+    assert not {"p", "r/RN", "ok/D"} & set(plan)
+    assert "N 12" in out
     ins = [x for x in out if x.startswith("INS")]
-    assert len(ins) == 10 and all(x.endswith(" 2.0 4.0") for x in ins)
+    assert len(ins) == 12 and all(x.endswith(" 2.0 4.0") for x in ins)
     assert ins[0].startswith("INS HB4xp67_ASAP7_75t_R f/D")           # worst endpoint first
     s = next(x for x in out if x.startswith("OT_HOLD_PAD t"))
-    assert "ends 6 padded 5 cells 10" in s and "setup_blocked 1 setup_cut 1 clamped 1" in s and "skipped_nonreg 3" in s
+    assert "ends 7 padded 6 cells 12" in s and "setup_blocked 1 setup_cut 1 clamped 1" in s and "skipped_nonreg 2" in s
 
 
 def test_budget_and_env_knobs(tmp_path):
@@ -175,3 +176,8 @@ def test_refresh_is_fail_safe(tmp_path):
     assert PG.refresh(kd).startswith("left:") and (kd / "pregrt_ff_hold.tcl").read_text() == "set pg_auto -1\n"
     (kd / "pregrt_ff_hold.tcl").write_text("no auto line\n")
     assert PG.refresh(kd).startswith("left: no 'set pg_auto'")
+
+
+def test_block_input_pin_pad_can_be_switched_off(tmp_path):
+    out, plan = run(tmp_path, [("m/A", -50, 500, "macro"), ("a/D", -10, 500, "reg")], 20, "set ::env(OT_HOLD_PAD_BLOCK) 0\n")
+    assert "m/A" not in plan and "a/D" in plan

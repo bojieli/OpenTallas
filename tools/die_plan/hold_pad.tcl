@@ -84,7 +84,11 @@ proc ot_hold_pad {tag margin {budget 0} {dir ""}} {
     set it [sta::sta_to_db_pin $pin]
     if {$it eq "NULL" || $it eq ""} { incr skip; continue }
     set inst [$it getInst]; set m [$inst getMaster]
-    if {[$m isBlock] || ![$m isSequential] || [$it getNet] eq "NULL" || [[$it getNet] getSigType] eq "CLOCK"} { incr skip; continue }
+    # S1-HOLD-BLOCK 12-01: a hold end on a hard-macro INPUT signal pin (e.g. col_h9_r1 u_view u_c -> u_ha cross-tap pairs, 381 ends
+    # -18 ps that the reg-only filter skipped as nonreg) is padded like a flop D pin; OT_HOLD_PAD_BLOCK=0 restores the old skip.
+    set blkend 0
+    if {[$m isBlock] && [ot_hp_env OT_HOLD_PAD_BLOCK 1] != 0 && [[$it getMTerm] getIoType] eq "INPUT" && [[$it getMTerm] getSigType] eq "SIGNAL"} { set blkend 1 }
+    if {(!$blkend && ([$m isBlock] || ![$m isSequential])) || [$it getNet] eq "NULL" || [[$it getNet] getSigType] eq "CLOCK"} { incr skip; continue }
     set mt [$it getMTerm]
     if {[$mt getSigType] in {RESET SCAN CLOCK} || [regexp {^(SETN|RESETN|SN|RN|SET|RESET|CLR|PRE)$} [$mt getName]]} { incr skip; continue }
     set end [list $s $pin $it [get_full_name $pin]]
@@ -145,6 +149,8 @@ proc ot_hold_pad {tag margin {budget 0} {dir ""}} {
     puts $fp "$en\t[format %.2f $s]\t$st\t$n\t$note"
     if {$n <= 0} continue
     set loc [[$it getInst] getLocation]
+    # a macro pin pads next to the PIN, not at the macro origin (S1-HOLD-BLOCK)
+    if {[[[$it getInst] getMaster] isBlock]} { catch { set bb [$it getBBox]; set loc [list [expr {([$bb xMin] + [$bb xMax]) / 2}] [expr {([$bb yMin] + [$bb yMax]) / 2}]] } }
     set xy [list [ord::dbu_to_microns [lindex $loc 0]] [ord::dbu_to_microns [lindex $loc 1]]]
     for {set j 0} {$j < $n} {incr j} {
       insert_buffer -buffer_cell $cell -load_pins [list $pin] -location $xy -buffer_name hold_pad_${tag}_${k}_$j
