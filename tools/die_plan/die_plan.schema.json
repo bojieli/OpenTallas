@@ -915,6 +915,68 @@
            "maxItems": 4
           }
          },
+         "core_band_bumps": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+           "origin_um",
+           "counts",
+           "pitch_um",
+           "rects_um"
+          ],
+          "properties": {
+           "origin_um": {
+            "type": "array",
+            "items": {
+             "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2
+           },
+           "counts": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+             "type": "integer",
+             "minimum": 1
+            }
+           },
+           "pitch_um": {
+            "type": "number",
+            "exclusiveMinimum": 0
+           },
+           "first_net": {
+            "enum": [
+             "VDD",
+             "VSS"
+            ]
+           },
+           "rects_um": {
+            "type": "array",
+            "items": {
+             "type": "array",
+             "items": {
+              "type": "number"
+             },
+             "minItems": 4,
+             "maxItems": 4
+            },
+            "minItems": 1
+           },
+           "exclude_um": {
+            "type": "array",
+            "items": {
+             "type": "array",
+             "items": {
+              "type": "number"
+             },
+             "minItems": 4,
+             "maxItems": 4
+            }
+           }
+          }
+         },
          "core_edge_bumps": {
           "enum": [
            "relocate",
@@ -8434,15 +8496,34 @@
       "items": {
        "type": "object",
        "required": [
-        "inst",
         "bbox_um",
         "kind"
+       ],
+       "oneOf": [
+        {
+         "required": [
+          "inst"
+         ]
+        },
+        {
+         "required": [
+          "insts"
+         ]
+        }
        ],
        "additionalProperties": false,
        "properties": {
         "inst": {
          "type": "string",
          "minLength": 1
+        },
+        "insts": {
+         "type": "array",
+         "minItems": 1,
+         "items": {
+          "type": "string",
+          "minLength": 1
+         }
         },
         "bbox_um": {
          "type": "array",
