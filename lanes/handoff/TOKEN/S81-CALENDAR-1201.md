@@ -1,0 +1,7 @@
+# S81 frame calendar continuation
+
+FormG2e+CRS4 866fe34574fb exact native readback found 473 misaligned Q station groups and 212 misaligned BF groups across all 72 frames. The repaired six-band F3 d91eac6daad0c scoped strict bind passed. Its native source readback produced 24 aligned Q groups and six aligned BF groups, with 7,248 exact West/East input pairs per frame. The uncompensated current plan is the failing control. The repair adds 4,243 bit-cycles on 4,039 inputs across the six bands.
+
+The archived 206-type plan row 9be42441aeda applies to the normalized FormG2f candidate 967a68f91314. It adds 1,725 relay rows and replaces 690 previous rows, with zero overlaps against the exact active plan inputs. The ten-row G2f composition changes the frame relay locations on 16 types. The measured FI lanes and frame timing inputs match.
+
+epyc8 user service token-formg2f-calendar-1201 waits for the exact live sealed G2f plan, whole READY gate, and current runtime agreement. It repeats identity checks after fleet admission, then runs one private stock row gate. The follow-on requires all 864 Q and 228 BF station groups to match exact reference arrival functions across the 72 frames. It prices stage changes from the emitted RTL and writes a candidate pipeline digest for the compiler. The compiler must still consume that digest on its actual schedule before acknowledgement. No plan, wave, media, or route changes are authorized by this receipt.
