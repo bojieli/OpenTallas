@@ -27,6 +27,13 @@
 //   the AM compare, p_v and the word one more time (am_a / pv_a / pd_a) before am_ok / pv / x0, so am_ok is a free register
 //   between the face and the FSM and the wire is cut in two.  Every output (x_q, k_*, lock, n_relock) moves +1 cycle together:
 //   the tile is the AMPIPE=0 tile delayed by one clock (bench tb_s81_kp4_dsyn_ampipe.sv).
+// STN (opt-in, default 0 = unchanged; define OT_S81_SERDES_INCORE_STN sets 1; S81-ROWS-R2/SERDES 12-01, COORD: latency cycles
+//   pre-approved): in-core pipeline stations for the placed NEED-STATION legs of serdes__t3/t4 (pd_a -> x0 828 um, am_a -> am_ok
+//   1417 um, x0 -> x1 794 um).  Two uniform stages: (1) a second input register stage am_b / pv_b / pd_b between the
+//   AMPIPE stage and am_ok / pv / x0; (2) a station x0m / am_ok2 / pv2 between x0 / am_ok / pv and the FSM + x1.  Both delay
+//   the whole stream (word AND alignment flags AND FSM) so every output (x_q, k_*, lock, n_relock) moves +2 clocks together:
+//   the tile is the STN=0 tile delayed by exactly two clocks (bench tb_s81_kp4_dsyn_stn.sv); the word delay tile and the
+//   key-equation back tile see x_q and k_* with the SAME relative timing, so ot_s81_kp4_ddly DD / ot_s81_kp4_dchn do not change.
 // ---------------------------------------------------------------------------------------------------------------
 module ot_s81_kp4_dsyn #(parameter integer MUT = 0, parameter integer NBM = 3, parameter integer BMTHC = 0, parameter integer PIN_X = 0,
     parameter integer SPCYC = 0,
@@ -39,6 +46,11 @@ module ot_s81_kp4_dsyn #(parameter integer MUT = 0, parameter integer NBM = 3, p
     parameter integer AMPIPE = 1
 `else
     parameter integer AMPIPE = 0
+`endif
+`ifdef OT_S81_SERDES_INCORE_STN
+    , parameter integer STN = 1
+`else
+    , parameter integer STN = 0
 `endif
     ) (
     input  wire          clk,
@@ -73,46 +85,76 @@ module ot_s81_kp4_dsyn #(parameter integer MUT = 0, parameter integer NBM = 3, p
 `else
     wire       am_now = p_v && (pop12(amx) <= 2);
 `endif
-    wire         am_in, pv_in;
-    wire [543:0] pd_in;
+    wire         am_in, pv_in, am_s0, pv_s0;
+    wire [543:0] pd_in, pd_s0;
     generate if (AMPIPE != 0) begin : g_ampipe
         (* keep *) reg am_a;
         reg pv_a;
         reg [543:0] pd_a;
         always @(posedge clk) begin am_a <= am_now; pv_a <= p_v; pd_a <= p_d; end
-        assign am_in = am_a; assign pv_in = pv_a; assign pd_in = pd_a;
+        assign am_s0 = am_a; assign pv_s0 = pv_a; assign pd_s0 = pd_a;
     end else begin : g_amdirect
-        assign am_in = am_now; assign pv_in = p_v; assign pd_in = p_d;
+        assign am_s0 = am_now; assign pv_s0 = p_v; assign pd_s0 = p_d;
+    end endgenerate
+    generate if (STN != 0) begin : g_stn_in
+        (* keep *) reg am_b;
+        (* keep *) reg pv_b;
+        (* keep = 1, dont_touch = 1 *) reg [543:0] pd_b;
+`ifdef STN_MUT_WORD
+        always @(posedge clk) begin am_b <= am_s0; pv_b <= pv_s0; pd_b <= pd_s0 ^ (544'd1 << 100); end   // bench mutant: bit 100 inverted
+`else
+        always @(posedge clk) begin am_b <= am_s0; pv_b <= pv_s0; pd_b <= pd_s0; end
+`endif
+        assign am_in = am_b; assign pv_in = pv_b; assign pd_in = pd_b;
+    end else begin : g_stn_in0
+        assign am_in = am_s0; assign pv_in = pv_s0; assign pd_in = pd_s0;
     end endgenerate
     always @(posedge clk) begin am_ok <= am_in; pv <= pv_in; end
+    // STN station between x0 / am_ok / pv and the FSM + x1: the three move together (x0m is aligned with am_ok2 / pv2)
+    wire         am_f, pv_f;
+    wire [543:0] x0w;
+    reg  [543:0] x0, x2;
+    generate if (STN != 0) begin : g_stn_mid
+        (* keep = 1, dont_touch = 1 *) reg [543:0] x0m;
+        (* keep *) reg am_ok2;
+        (* keep *) reg pv2;
+        always @(posedge clk) begin x0m <= x0; pv2 <= pv; end
+`ifdef STN_MUT_FSM
+        always @(posedge clk) am_ok2 <= am_in;                    // bench mutant: the AM flag is one stage ahead of its word
+`else
+        always @(posedge clk) am_ok2 <= am_ok;
+`endif
+        assign x0w = x0m; assign am_f = am_ok2; assign pv_f = pv2;
+    end else begin : g_stn_mid0
+        assign x0w = x0; assign am_f = am_ok; assign pv_f = pv;
+    end endgenerate
     reg  [3:0] wc;
     reg        cand;
     reg  [1:0] miss;
-    wire       acq  = !lock && pv && cand && wc == 4'd9 && am_ok;           // word 0 of the first locked frame
-    wire       drop = lock && pv && wc == 4'd0 && !am_ok && miss == 2'd3;  // 4th bad AM: frame dropped
-    wire [9:0] xsel = acq ? 10'd1 : ((lock && pv && !drop) ? (10'd1 << wc) : 10'd0);
+    wire       acq  = !lock && pv_f && cand && wc == 4'd9 && am_f;           // word 0 of the first locked frame
+    wire       drop = lock && pv_f && wc == 4'd0 && !am_f && miss == 2'd3;  // 4th bad AM: frame dropped
+    wire [9:0] xsel = acq ? 10'd1 : ((lock && pv_f && !drop) ? (10'd1 << wc) : 10'd0);
     always @(posedge clk)
         if (!rs_n[0]) begin lock <= 1'b0; cand <= 1'b0; wc <= 0; miss <= 0; n_relock <= 0; end
-        else if (!pv) begin
+        else if (!pv_f) begin
             if (lock) begin lock <= 1'b0; cand <= 1'b0; wc <= 0; miss <= 0; end
         end else if (!lock) begin
             if (cand && wc == 4'd9) begin
-                if (am_ok) begin lock <= 1'b1; wc <= 4'd1; n_relock <= n_relock + 1; end
+                if (am_f) begin lock <= 1'b1; wc <= 4'd1; n_relock <= n_relock + 1; end
                 else begin cand <= 1'b0; wc <= 0; end
             end else if (cand) wc <= wc + 1'b1;
-            else if (am_ok) begin cand <= 1'b1; wc <= 4'd0; end
+            else if (am_f) begin cand <= 1'b1; wc <= 4'd0; end
         end else begin
             if (wc == 4'd0) begin
-                if (am_ok) miss <= 0;
+                if (am_f) miss <= 0;
                 else if (miss == 2'd3) begin lock <= 1'b0; cand <= 1'b0; miss <= 0; end
                 else miss <= miss + 1'b1;
             end
             wc <= (wc == 4'd9) ? 4'd0 : wc + 1'b1;
         end
-    reg  [543:0] x0, x2;
     (* keep = 1, dont_touch = 1 *) reg [543:0] x1; // internal syndrome/word history apart from optional face copy
     (* keep *) reg [9:0] xs [0:NRS-1];   // one-hot index of the word in x1 (zero = none)
-    always @(posedge clk) begin x0 <= pd_in; x1 <= x0; x2 <= x1; end
+    always @(posedge clk) begin x0 <= pd_in; x1 <= x0w; x2 <= x1; end
     always @(posedge clk)
         if (!rs_n[0]) for (i = 0; i < NRS; i = i + 1) xs[i] <= 10'd0;
         else for (i = 0; i < NRS; i = i + 1) xs[i] <= xsel;
@@ -346,14 +388,14 @@ module ot_s81_kp4_dsyn #(parameter integer MUT = 0, parameter integer NBM = 3, p
         (* keep = 1, dont_touch = 1, face_keep = 1 *) reg [543:0] x_face;
         if (XPIPE1 != 0) begin : g_mid
             (* keep = 1, dont_touch = 1 *) reg [543:0] x_mid;
-            always @(posedge clk) x_mid <= x0;
+            always @(posedge clk) x_mid <= x0w;
             always @(posedge clk) x_face <= x_mid;
         end else begin : g_direct
         (* keep = 1, dont_touch = 1, face_keep = 1 *) always @(posedge clk)
 `ifdef RCKRF_MUT_XFACE_DELAY
             x_face <= x1;
 `else
-            x_face <= x0;
+            x_face <= x0w;
 `endif
         end
         assign x_q = x_face;

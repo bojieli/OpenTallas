@@ -18,11 +18,21 @@ module ot_pdie_pma_reset_hold #(parameter integer HOLD_EDGES = 64) (
     (* async_reg = "true" *) reg [1:0] rst_sync;
     reg [CW-1:0] count;
     initial if (HOLD_EDGES < 1) $error("HOLD_EDGES must be positive");
+`ifdef OT_S81_SERDES_INCORE_STN
+    // S81-ROWS-R2/SERDES 12-01 (opt-in OT_S81_SERDES_INCORE_STN, default off = netlist unchanged): one kept local release stage between the
+    // die reset relay and the rst_sync clears (serdes__t3/t4 placed leg u_rrl_* -> u_hold.rst_sync, 724 / 946 um).  Assertion is still
+    // asynchronous (rst_n low clears rst_q and, through it, rst_sync); release is one pma_rck edge later: core_rst_n rises on rck edge
+    // HOLD_EDGES + 3 when rst_n is the last authority (boot +1 rck edge, mission latency 0).
+    wire rst_n_s;
+    ot_pdie_pma_release_chain #(.STAGES(1)) u_stn_rst (.rst_n(rst_n), .pma_rck(pma_rck), .released_n(rst_n_s));
+`else
+    wire rst_n_s = rst_n;
+`endif
     always @(posedge pma_rck or negedge pma_lock)
         if (!pma_lock) lock_sync <= 2'b00;
         else lock_sync <= {lock_sync[0], 1'b1};
-    always @(posedge pma_rck or negedge rst_n)
-        if (!rst_n) rst_sync <= 2'b00;
+    always @(posedge pma_rck or negedge rst_n_s)
+        if (!rst_n_s) rst_sync <= 2'b00;
         else rst_sync <= {rst_sync[0], 1'b1};
     wire permit = lock_sync[1] && rst_sync[1];     // synchronised release, asynchronous assert (flop clear)
     always @(posedge pma_rck or negedge permit)
