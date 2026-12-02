@@ -48,7 +48,9 @@ import sys
 import time
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
+# This path is sent to remote suite commands as {qual}. A hub snapshot can
+# live on a different mount than the same snapshot on the build hosts.
+HERE = Path(__file__).absolute().parent
 SUITE = HERE / "flow_suite.json"
 PROBES = HERE / "probes"
 SCRATCH_RE = re.compile(r"^/srv/opentallas-scratch[0-9]*/claude/")

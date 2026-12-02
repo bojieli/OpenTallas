@@ -6,19 +6,39 @@ import importlib.util
 import json
 import os
 import pathlib
+import shutil
 import tempfile
 import unittest
+from unittest import mock
 
 HERE = pathlib.Path(__file__).resolve().parent
 P = str(HERE / "ot-tools-sync")
 
 
-def load():
-    ld = importlib.machinery.SourceFileLoader("ot_tools_sync_rel", P)
+def load(path=P):
+    ld = importlib.machinery.SourceFileLoader("ot_tools_sync_rel", str(path))
     spec = importlib.util.spec_from_loader("ot_tools_sync_rel", ld)
     m = importlib.util.module_from_spec(spec)
     ld.exec_module(m)
     return m
+
+
+def test_default_qualifier_pins_canonical_active_runtime(tmp_path):
+    rt = tmp_path / "fleet-runtime"
+    rt.mkdir()
+    active = rt / "0123456789ab"
+    data = tmp_path / "hub-only-storage"
+    (data / "tools/fleet").mkdir(parents=True)
+    shutil.copyfile(P, data / "tools/fleet/ot-tools-sync")
+    active.symlink_to(data, target_is_directory=True)
+    current = rt / "current"
+    current.symlink_to(active.name, target_is_directory=True)
+
+    with mock.patch.dict(os.environ, {"OT_RT_ROOT": str(rt)}):
+        os.environ.pop("OT_RT_QUALIFIER", None)
+        loaded = load(current / "tools/fleet/ot-tools-sync")
+
+    assert loaded.QUALIFIER == active / "tools/release/rt_qualify.py"
 
 
 class Gate(unittest.TestCase):

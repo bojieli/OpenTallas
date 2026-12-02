@@ -2223,7 +2223,12 @@ def catchup_locked(hosts=None, state=None, now_fn=time.time, host_cur=None, fn=N
 # flip (measurement); gated = flip only a promotable verdict.  A manual `sync --sha` stays ungated (operator action, logged in history.log).
 RELEASE_ENV = os.environ.get("OT_RT_RELEASE", "shadow")
 RELEASE_ACTIVE = ContextVar("release_active", default=False)     # set by follow and the merge hook
-QUALIFIER = Path(os.environ.get("OT_RT_QUALIFIER", Path(__file__).resolve().parents[1] / "release" / "rt_qualify.py"))
+# Pin the active SHA without resolving the per-SHA data symlink. The hub
+# may store its copy on a different mount than the build hosts.
+qualifier_snapshot = Path(__file__).absolute().parents[2]
+if qualifier_snapshot == RT / "current" and qualifier_snapshot.is_symlink():
+    qualifier_snapshot = RT / os.readlink(qualifier_snapshot)
+QUALIFIER = Path(os.environ.get("OT_RT_QUALIFIER", qualifier_snapshot / "tools" / "release" / "rt_qualify.py"))
 QUALIFY_TIER = "full"
 QUALIFY_INFRA_RETRIES = int(os.environ.get("OT_RT_QUALIFY_INFRA_RETRIES", "2"))
 QUALIFY_MAX_S = int(os.environ.get("OT_RT_QUALIFY_MAX_S", "5400"))          # the whole qualification, copy included (a timeout retry may double a die check)

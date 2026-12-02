@@ -113,6 +113,8 @@ def test_prune_keeps_fresh_marker_and_drops_stale(monkeypatch, tmp_path):
     (rt / f"{names[1]}.materialized").write_text("x")             # stale: pruned
     old = time.time() - 100 * 3600
     os.utime(rt / f"{names[1]}.materialized", (old, old))
+    monkeypatch.setattr(m, "refs_text", lambda *args, **kwargs: "")
+    monkeypatch.setattr(m, "live_reference_text", lambda *args, **kwargs: "")
     gone = m.prune_snapshots(rt, keep=3, text="", rm=lambda d: None)
     assert names[0] not in gone and names[1] in gone
 

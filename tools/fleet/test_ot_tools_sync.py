@@ -115,9 +115,13 @@ if __name__ == "__main__":
 
 
 class Guard(unittest.TestCase):
-    def load(self):
+    def load(self, *, isolate_prune=False):
         loader = importlib.machinery.SourceFileLoader("ots", P)
         m = importlib.util.module_from_spec(importlib.util.spec_from_loader("ots", loader)); loader.exec_module(m)
+        # The synthetic snapshots have only the test-supplied references.
+        if isolate_prune:
+            m.refs_text = lambda *args, **kwargs: ""
+            m.live_reference_text = lambda *args, **kwargs: ""
         return m
 
     def mk(self, names):
@@ -158,7 +162,7 @@ class Guard(unittest.TestCase):
         self.assertIn("auto dedupe is off", src)
 
     def test_prune_keeps_newest_current_protected_and_named(self):
-        m = self.load(); names = ["%012x" % i for i in range(1, 9)]
+        m = self.load(isolate_prune=True); names = ["%012x" % i for i in range(1, 9)]
         m.live_reference_text = lambda *a, **k: ""      # RT-HOST-DATA-1124: isolate from the test host's live refs (6.800000000000001 in a job json names "%012x" % 1)
         d = self.mk(names)
         gone = m.prune_snapshots(d, keep=3, protect=(names[1],), text="x " + names[2] + " y")
@@ -167,7 +171,7 @@ class Guard(unittest.TestCase):
         self.assertFalse((d / f"{names[0]}.manifest.json").exists())
 
     def test_prune_keeps_pins_specs_and_recent_launches_clean_aggr_r3(self):
-        m = self.load(); names = ["%012x" % ((0x9e3779b97f4a * (i + 3)) % 2**48) for i in range(1, 9)]
+        m = self.load(isolate_prune=True); names = ["%012x" % ((0x9e3779b97f4a * (i + 3)) % 2**48) for i in range(1, 9)]
         d = self.mk(names)
         m.recent_launch_text = lambda *a, **k: ""
         text = '{"tools_sha": "%s7777"}\n gen_tools_pin: %s\n' % (names[0], names[3][:9])
@@ -183,7 +187,7 @@ class Guard(unittest.TestCase):
         self.assertEqual(self.load().private_spec_text(roots=[sp], now=10**12), "")
 
     def test_pins_live_names_keep_rt_and_fail_open(self):
-        m = self.load(); names = ["%012x" % ((0x9e3779b97f4a * (i + 3)) % 2**48) for i in range(1, 9)]
+        m = self.load(isolate_prune=True); names = ["%012x" % ((0x9e3779b97f4a * (i + 3)) % 2**48) for i in range(1, 9)]
         d = self.mk(names)
         m.live_reference_text = lambda *a, **k: ""
         co = pathlib.Path(tempfile.mkdtemp()); (co / "autopilot").mkdir()
@@ -214,7 +218,7 @@ class Guard(unittest.TestCase):
         self.assertEqual(m.pins_live_text(roots=[co]), m.RT_PINS_UNREADABLE)
 
     def test_staged_permit_names_keep_rt(self):
-        m = self.load(); names = ["%012x" % ((0x9e3779b97f4a * (i + 3)) % 2**48) for i in range(1, 9)]
+        m = self.load(isolate_prune=True); names = ["%012x" % ((0x9e3779b97f4a * (i + 3)) % 2**48) for i in range(1, 9)]
         d = self.mk(names)
         m.recent_launch_text = lambda *a, **k: ""
         sp = pathlib.Path(tempfile.mkdtemp())
@@ -227,7 +231,7 @@ class Guard(unittest.TestCase):
         self.assertNotIn(names[5], gone)
 
     def test_prune_off_and_in_use_untouched(self):
-        m = self.load(); names = ["%012x" % i for i in range(1, 6)]
+        m = self.load(isolate_prune=True); names = ["%012x" % i for i in range(1, 6)]
         m.live_reference_text = lambda: ""
         d = self.mk(names)
         self.assertEqual(m.prune_snapshots(d, keep=0, text=""), [])
@@ -237,7 +241,7 @@ class Guard(unittest.TestCase):
 
     def test_prune_skips_while_the_same_root_is_locked(self):
         import fcntl
-        m = self.load()
+        m = self.load(isolate_prune=True)
         m.live_reference_text = lambda *a, **k: ""      # RT-HOST-DATA-1124: isolate from the test host's live refs (6.800000000000001 in a job json names "%012x" % 1)
         names = ["%012x" % i for i in range(1, 6)]
         d = self.mk(names)
@@ -315,7 +319,14 @@ class HostPrune(unittest.TestCase):
         for i, n in enumerate(names):
             (d / n).mkdir(); os.utime(d / n, (1000 + i, 1000 + i))
         os.symlink(names[-1], d / "current")
-        env = dict(os.environ, OT_RT_ROOT=str(d), OT_RT_KEEP="2", MQ_HOME=str(d / "mq"), OT_RT_HOSTS="", MQ_COORD=str(d / "coord"))
+        tools = d / "fixture-bin"
+        tools.mkdir()
+        docker = tools / "docker"
+        docker.write_text('#!/bin/sh\n[ "$1" = ps ]\n')
+        docker.chmod(0o755)
+        env = dict(os.environ, OT_RT_ROOT=str(d), OT_RT_KEEP="2", MQ_HOME=str(d / "mq"),
+                   OT_RT_HOSTS="", MQ_COORD=str(d / "coord"), OT_RT_KIT_ROOTS=str(d / "fixture-kits"),
+                   PATH=str(tools) + os.pathsep + os.environ["PATH"])
         r = subprocess.run([sys.executable, "-I", P, "prune"], input="pinned " + names[0], env=env, capture_output=True, text=True, timeout=120)
         self.assertEqual(r.returncode, 0, r.stderr)
         left = sorted(x.name for x in d.iterdir() if x.is_dir() and not x.is_symlink() and len(x.name) == 12)
@@ -383,6 +394,7 @@ class PruneRefs(unittest.TestCase):
         os.symlink(names[-1], d / "current")
         sc = tempfile.mktemp(suffix=".sh"); open(sc, "w").write("run /srv/x/rt/%s/tools/z\n" % names[1])
         m.live_reference_text = lambda *a, **k: "bash " + sc + " " + open(sc).read()
+        m.refs_text = lambda *args, **kwargs: ""
         gone = m.prune_snapshots(d, keep=1, text="")
         self.assertNotIn(names[1], gone)                                          # named by the launch script body
         self.assertEqual({n for n in names[-3:]} & set(gone), set())               # OT_RT_KEEP=1 still keeps the newest three

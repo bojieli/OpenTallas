@@ -82,6 +82,7 @@ def test_unreadable_keeps_everything(monkeypatch, tmp_path):
         d = rt / ("%012x" % (0xabc000 + i)); d.mkdir(parents=True); os.utime(d, (1000 + i, 1000 + i))
     os.symlink("%012x" % 0xabc005, rt / "current")
     monkeypatch.setattr(m, "live_reference_text", lambda *a, **k: "")
+    monkeypatch.setattr(m, "refs_text", lambda *args, **kwargs: "")
     assert m.prune_snapshots(rt, keep=3, text=m.RT_PINS_UNREADABLE) == []
 
 
