@@ -278,8 +278,8 @@
    "live_claim_h": 0.25,
    "pilot_mode": "queue",
    "hold_items": {
-    "kv3_hub_C": "hub_C KV-HUB private kit (epyc9 kvhub-hub-C-b-1130) progressing: floorplan done, 3_3 global place report at 06:55 (each report stage takes 2-3 h on this type): no place verdict yet, no wave duplicate. owner=KV-INT-R4 eta=2026-12-01 14:00",
-    "kv3_hub_Wo": "MEASURED BLOCKER hub_Wo: private place probe 12-01 (rt 428d73d41b4, epyc7 kv3_hub_Wo_1130234632) legal but TT post-DP setup -1456 ps (TNS -629 ns): o_astk_WN ctl_ap output-pin registers 2.1 ns of buffering from the port; a rebuild on the same form repeats it. Release with a form that seats those registers at their pins. owner=KV-INT-R4 eta=2026-12-01 12:00"
+    "kv3_hub_C": "hub_C KV-HUB private kit (epyc9 kvhub-hub-C-b-1130) progressing: floorplan done, 3_3 global place report at 06:55 (each report stage takes 2-3 h on this type): no place verdict yet, no wave duplicate. owner=KV-PUB eta=2026-12-01 23:00 [HOLDS-R2 12-01 18:45 PST re-own from stopped lane KV-INT-R4 (was eta 2026-12-01 14:00): private KV-HUB kit running epyc9 3_5_place_dp, hold prevents a duplicate wave kit; release when its place verdict lands]",
+    "kv3_hub_Wo": "MEASURED BLOCKER hub_Wo: private place probe 12-01 (rt 428d73d41b4, epyc7 kv3_hub_Wo_1130234632) legal but TT post-DP setup -1456 ps (TNS -629 ns): o_astk_WN ctl_ap output-pin registers 2.1 ns of buffering from the port; a rebuild on the same form repeats it. Release with a form that seats those registers at their pins. owner=KV-PUB eta=2026-12-02 12:00 [HOLDS-R2 12-01 18:45 PST re-own from stopped lane KV-INT-R4 (was eta 2026-12-01 12:00): measured blocker kept; ROW-READY gateC set (KVT-HUBWO 11:11, post-place -299) waits C3 apply; tap_landing_seam span fix be3ac4a7118 merged, needs rt promotion then CTS probe]"
    },
    "work_root": "/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave",
    "retry_fix": {
