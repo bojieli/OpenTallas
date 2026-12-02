@@ -25,5 +25,14 @@ class T(unittest.TestCase):
             for m in re.finditer(r'negedge (rn_q\d+)\)\s*if \(!(rn_q\d+)\)', code):
                 self.assertEqual(m.group(1), m.group(2), f)
 
+    def test_sq_split(self):
+        for f in FILES:
+            code = '\n'.join(l.split('//')[0] for l in (D / f).read_text().split('\n'))
+            self.assertIn('KV-HG-SQSPLIT', (D / f).read_text(), f)
+            self.assertNotRegex(code, r'\bsq_q\b', f)     # the single 5-bit sq_q fan-out is gone
+            self.assertNotRegex(code, r'(?<![\w.])[SQ](?![\w(])', f)  # no module-wide S / Q wires left (declared copies are S<k>/Q<k>)
+            self.assertGreaterEqual(len(re.findall(r'\(\* keep \*\) reg \[\d:0\] sq_q\d', code)), 8, f)
+            self.assertIn('qsel_q', code, f)
+
 if __name__ == '__main__':
     unittest.main()
