@@ -1,4 +1,4 @@
 # LAUNCH-GATE-RULES.tsv: advisory launch-gate rules and their measured hit rate (kit_wave, hourly). status PROVEN blocks a full launch;
 # promotion: >= 4 flagged and unflagged types, flagged fail rate >= 0.5 and >= 2x unflagged.  A *-HAND status is kept as written.
 rule	status	flagged_n	flagged_fail	unflagged_n	unflagged_fail	updated
-FP:NOT-CLEAN	ADVISORY	0	0	0	0	2026-12-01 20:24
+FP:NOT-CLEAN	ADVISORY	0	0	0	0	2026-12-01 20:26
