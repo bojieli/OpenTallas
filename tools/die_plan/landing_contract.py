@@ -234,7 +234,7 @@ def _start_tree_check(P,st,pinmap,uses,errors,side):
     want={START_PIN_IN:"in",START_PIN_OUT:"out",RAW_RESET_PIN_OUT:"out"}
     edge_used={k for k,v in uses.items() if v}
     raw_cache={};raw_outputs={}
-    seen=set();declared=set();net_parts={};n_ok=0
+    seen=set();declared=set();net_parts={};net_pins={};n_ok=0
 
     def pin_ok(pn,pin,what):
         if pn not in P.parts:
@@ -268,9 +268,13 @@ def _start_tree_check(P,st,pinmap,uses,errors,side):
         if (pn,pin) in declared:
             bad(f"use {pn}.{pin}: on more than one stage net (one start wire per pin)");continue
         net_parts.setdefault(nt,set()).add(pn)
+        net_pins.setdefault(nt,set()).add(pin)
         declared.add((pn,pin));uses[(pn,pin)]=uses.get((pn,pin),0)+1
         n_ok+=1
     for nt,ps in sorted(net_parts.items()):
+        # HEADSTART v3 (12-01): one physical START provider output may feed several capture inputs of one die origin
+        # (host_e/host_w share b4256/start_o, route_pair_not_one_bound_net); the provider contract above proves the single source
+        if len(ps)>1 and nt.startswith("pst_") and "provider" in st and net_pins.get(nt)=={START_PIN_IN}:continue
         if len(ps)!=1:bad(f"stage net {nt} on {len(ps)} partitions {sorted(ps)[:3]} (want one {'origin' if nt.startswith('pst_') else 'launch partition'})")
     opened=set()
     for o in st.get("open") or []:
