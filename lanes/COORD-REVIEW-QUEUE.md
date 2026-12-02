@@ -43422,3 +43422,4 @@ FAILED [AUTOPILOT fe01e552bd5d] 2026-12-02 03:12:42 PST AUTOPILOT -> KIT-WAVE-3:
   NO-PROGRESS epyc10 svc_lo_dsdv_svc_rs__t3 3_5_place_dp stage 10.6 h job 14.3 h: no new meaningful log line for 10.6 h; last: [INFO DPL-1101] Legalizing using diamond search.
   NO-PROGRESS epyc7 kv_c0d7 drt stage 7.3 h job 7.3 h: no new meaningful log line for 6.7 h; last: [INFO DRT-0195] Start 0th optimization iteration.
   NO-PROGRESS epyc9 s81_c085 drt stage 7.3 h job 7.3 h: no new meaningful log line for 6.9 h; last: [INFO DRT-0195] Start 0th optimization iteration.
+- 2026-12-02 03:23 PST RESULT [S81-SVC] svc_lo_dsdv_svc_rs__t6 formG2e private route kit run-item rc=0; epyc10:/srv/opentallas-scratch2/claude/S81-SVC/formg2e-route-1201/svc_lo_dsdv_svc_rs__t6
