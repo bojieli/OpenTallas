@@ -13,7 +13,7 @@ import odb
 
 OUT = Path(os.environ["NW_OUT"])
 GRID = 40000                      # 10 um in 0.25 nm units
-LAYERS = {"SHORT.M4": "M4", "SHORT.M5": "M5"}
+LAYERS = {"SHORT.M4": "M4", "SHORT.M5": "M5", "SHORT.M6": "M6", "SHORT.M7": "M7"}
 ORIENT = {"R0": "N", "MY": "FN", "MX": "FS", "R180": "S"}
 
 
@@ -44,7 +44,7 @@ def owners(block, queries, bterm_shapes):
         return names[k]
 
     def add(net, layer, a, b, c, d, kind):
-        if layer not in ("M4", "M5"):
+        if layer not in ("M4", "M5", "M6", "M7"):
             return
         a, b, c, d = a * 4, b * 4, c * 4, d * 4
         seen = set()

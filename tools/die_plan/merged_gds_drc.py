@@ -431,6 +431,11 @@ def core_odbs(cores):
             continue
         if db and str(db).endswith(".odb") and os.path.isfile(db):
             got[m] = db
+    extra = os.environ.get("OT_MDRC_CORE_ODB_MAP")        # json {master: signed core odb} for cores whose .gds.json carries no db path
+    if extra and os.path.isfile(extra):
+        for m, db in json.loads(Path(extra).read_text()).items():
+            if os.path.isfile(db) and m in {c for c, _ in cores}:
+                got.setdefault(m, db)
     return got
 
 
