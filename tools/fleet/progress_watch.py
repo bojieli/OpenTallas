@@ -402,8 +402,10 @@ def load_state(coord):
                 r["_terminal"] = "1"
     except (OSError, ValueError):
         pass
-    # eligible = current-plan rows that were cancelled/superseded and are waiting for a relaunch (not in flight, LINT, WAIT-*, held)
+    # Eligible cancelled rows are waiting for a relaunch. Signed and deferred rows are terminal.
     for r in st["rows"]:
+        if r.get("_terminal"):
+            continue
         holds = launch_holds.get(r.get("die"), {})
         item = r.get("item") or ""
         held = next((reason for pat, reason in holds.items() if fnmatch.fnmatchcase(item, pat)), None)
