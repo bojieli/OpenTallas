@@ -87,13 +87,20 @@ def test_no_witness_file_is_unchanged(tmp_path):
     assert M.judge(M.apply_witness(cmp_for(rows), out, "A"), {})["verdict"] == "FAIL"
 
 
-@pytest.fixture(autouse=True)
-def _on(monkeypatch, request):
-    if "default_off" not in request.node.name:
-        monkeypatch.setenv("OT_MDRC_NET_WITNESS", "1")
-
-
-def test_default_off_witness_never_changes_the_judge(tmp_path):
+def test_default_is_on_and_off_switch_restores_old_judge(tmp_path, monkeypatch):
     rows = [row(["pn"], ["cn"], GOOD)]
     out = _out(tmp_path, rows)
+    monkeypatch.delenv("OT_MDRC_NET_WITNESS", raising=False)
+    assert M.judge(M.apply_witness(cmp_for(rows), out, "A"), {})["verdict"] == "PASS"
+    monkeypatch.setenv("OT_MDRC_NET_WITNESS", "0")
     assert M.judge(M.apply_witness(cmp_for(rows), out, "A"), {})["verdict"] == "FAIL"
+
+
+def test_negative_control_real_short_between_different_nets_gates(tmp_path):
+    """parent net `pn` lands on core metal owned by net `foreign` that no instance pin binds to pn: a real short, must gate; a second marker of the same pin still waives"""
+    short = row(["pn"], ["foreign"], {"p": {"core_net": "cn", "parent_net": "pn"}}, box=(0, 0, 4, 4))
+    ok = row(["pn"], ["cn"], GOOD, box=(8, 0, 12, 4))
+    rows = [short, ok]
+    out = _out(tmp_path, rows)
+    v = M.judge(M.apply_witness(cmp_for(rows), out, "A"), {})
+    assert v["verdict"] == "FAIL" and v["gating_categories"] == {"SHORT.M4": 1} and v["same_pin_landings"] == {"SHORT.M4": 1}

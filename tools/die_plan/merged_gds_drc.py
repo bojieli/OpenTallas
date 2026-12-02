@@ -229,7 +229,7 @@ def gating_counts(cmp):
 def apply_witness(cmp, out, parent_sha):
     """S81-MDRC 12-01: SHORT markers proven SAME-PIN landings (merged_net_witness.py: parent net == core net == the instance pin's net on both sides; digest-bound to this parent DEF
     and this marker file) are reported as same_pin_landings and do not gate.  No valid witness file = unchanged.  Every other marker, foreign or unresolved, keeps gating."""
-    if os.environ.get("OT_MDRC_NET_WITNESS") != "1":      # OFF by default (COORD 12-01: the judge that decides what counts changes only with owner approval)
+    if os.environ.get("OT_MDRC_NET_WITNESS") == "0":      # OWNER 12-01 approved the same-pin waiver: ON by default, OT_MDRC_NET_WITNESS=0 is the off switch
         return cmp
     try:
         import merged_net_witness as NW
@@ -416,7 +416,41 @@ def _run(a, out, cores):
         print(json.dumps(v))
         return 2
     (out / "run_complete").write_text("OT_MGD_DONE\n")        # N3: _verdict judges only a run that finished
+    _net_witness(a, out, cores)
     return verdict(a)
+
+
+def core_odbs(cores):
+    """{master: signed core ODB} from each core GDS's <gds>.gds.json (core_gds writes db=...); only ODBs that exist on this host"""
+    got = {}
+    for m, g in cores:
+        meta = Path(str(g) + ".json")
+        try:
+            db = json.loads(meta.read_text()).get("db")
+        except (OSError, ValueError):
+            continue
+        if db and str(db).endswith(".odb") and os.path.isfile(db):
+            got[m] = db
+    return got
+
+
+def _net_witness(a, out, cores):
+    """OWNER 12-01: same-pin landing witness for SHORT markers (merged_net_witness.py).  Best effort: any failure leaves the markers gating."""
+    (out / "net_witness.json").unlink(missing_ok=True)
+    if os.environ.get("OT_MDRC_NET_WITNESS") == "0":
+        return
+    try:
+        if not any('"category":"SHORT.' in ln for ln in (out / "new_markers.jsonl").open()):
+            return
+        import merged_net_witness as NW
+        dbs = core_odbs(cores)
+        if not dbs:
+            return
+        ns = argparse.Namespace(out=str(out), parent_def=a.parent_def, lef=list(a.lef), core=["%s=%s" % kv for kv in dbs.items()],
+                                image=a.image, mem_gb=a.mem_gb, local=a.local)
+        NW.run(ns)
+    except Exception as exc:  # noqa: BLE001
+        print("NET-WITNESS skipped: %r" % (exc,))
 
 
 def verdict(a):

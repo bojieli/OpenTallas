@@ -85,29 +85,41 @@ def load_valid(out, parent_def_sha):
 
 
 def run(a):
+    """a: out, parent_def, lef [paths], core [MASTER=odb], image, mem_gb, local (already inside the ORFS image: no docker)"""
     out = Path(a.out).resolve()
-    lefs = STD_LEFS + ["/lefs/%s" % os.path.basename(l) for l in a.lef]
+    for stale in ("net_witness.json", "net_ownership.json", "witness_parent.odb"):
+        (out / stale).unlink(missing_ok=True)
     cores = {}
     for c in a.core:
         m, _, p = c.partition("=")
         cores[m] = os.path.realpath(p)
-    mounts = ["-v", "%s:/out" % out, "-v", "%s:/tool:ro" % HERE, "-v", "%s:/pdef:ro" % os.path.dirname(os.path.realpath(a.parent_def))]
     lefdir = out / "witness_lefs"
     lefdir.mkdir(exist_ok=True)
     for l in a.lef:
         (lefdir / os.path.basename(l)).write_bytes(Path(l).read_bytes())
-    mounts += ["-v", "%s:/lefs:ro" % lefdir]
-    cmap = {}
+    local = bool(getattr(a, "local", False))
+    if local:
+        T, LD, PD, O = str(HERE), str(lefdir), os.path.dirname(os.path.realpath(a.parent_def)), str(out)
+        cdir = {m: p for m, p in cores.items()}
+    else:
+        T, LD, PD, O = "/tool", "/lefs", "/pdef", "/out"
+        cdir = {}
+    mounts = ["-v", "%s:/out" % out, "-v", "%s:/tool:ro" % HERE, "-v", "%s:/pdef:ro" % os.path.dirname(os.path.realpath(a.parent_def)), "-v", "%s:/lefs:ro" % lefdir]
     for i, (m, p) in enumerate(sorted(cores.items())):
-        mounts += ["-v", "%s:/core%d:ro" % (os.path.dirname(p), i)]
-        cmap[m] = "/core%d/%s" % (i, os.path.basename(p))
-    tcl = "\n".join(["read_lef %s" % l for l in lefs] + ["read_def /pdef/%s" % os.path.basename(a.parent_def), "write_db /out/witness_parent.odb"])
+        if not local:
+            mounts += ["-v", "%s:/core%d:ro" % (os.path.dirname(p), i)]
+            cdir[m] = "/core%d/%s" % (i, os.path.basename(p))
+    lefs = STD_LEFS + ["%s/%s" % (LD, os.path.basename(l)) for l in a.lef]
+    tcl = "\n".join(["read_lef %s" % l for l in lefs] + ["read_def %s/%s" % (PD, os.path.basename(a.parent_def)), "write_db %s/witness_parent.odb" % O])
     (out / "witness_parent.tcl").write_text(tcl + "\n")
-    sh = ["set -e", "cd /out", "%s -no_init -exit /out/witness_parent.tcl > /out/witness_parent.log 2>&1" % OPENROAD,
-          "NW_OUT=/out NW_PARENT_ODB=/out/witness_parent.odb NW_CORES=%s %s -python -no_init -exit /tool/merged_net_witness_odb.py > /out/witness.log 2>&1" % (shlex.quote(json.dumps(cmap)), OPENROAD),
-          "echo OT_NW_DONE"]
+    sh = ["set -e", "cd %s" % O, "%s -no_init -exit %s/witness_parent.tcl > %s/witness_parent.log 2>&1" % (OPENROAD, O, O),
+          "NW_OUT=%s NW_PARENT_ODB=%s/witness_parent.odb NW_CORES=%s %s -python -no_init -exit %s/merged_net_witness_odb.py > %s/witness.log 2>&1"
+          % (O, O, shlex.quote(json.dumps(cdir)), OPENROAD, T, O), "echo OT_NW_DONE"]
     (out / "witness_run.sh").write_text("\n".join(sh) + "\n")
-    cmd = ["docker", "run", "--rm", "--memory", "%dg" % a.mem_gb, "--user", "%d:%d" % (os.getuid(), os.getgid()), *mounts, a.image, "bash", "/out/witness_run.sh"]
+    if local:
+        cmd = ["bash", str(out / "witness_run.sh")]
+    else:
+        cmd = ["docker", "run", "--rm", "--memory", "%dg" % a.mem_gb, "--user", "%d:%d" % (os.getuid(), os.getgid()), *mounts, a.image, "bash", "/out/witness_run.sh"]
     with open(out / "witness_run.log", "w") as fh:
         rc = subprocess.call(cmd, stdout=fh, stderr=subprocess.STDOUT)
     if rc or "OT_NW_DONE" not in (out / "witness_run.log").read_text():
@@ -129,6 +141,7 @@ def main(argv=None):
     r.add_argument("--core", action="append", default=[], help="MASTER=signed core 6_final.odb")
     r.add_argument("--image", default="openroad/orfs:asap7lock")
     r.add_argument("--mem-gb", type=int, default=56)
+    r.add_argument("--local", action="store_true")
     a = ap.parse_args(argv)
     return run(a)
 
