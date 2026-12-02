@@ -429,6 +429,9 @@ def core_odbs(cores):
     """{master: signed core ODB} from each core GDS's <gds>.gds.json (core_gds writes db=...); only ODBs that exist on this host"""
     got = {}
     for m, g in cores:
+        if str(g).endswith(".odb") and os.path.isfile(g):      # COREGDS-R2: merged_drc_record passes the signed core ODB itself (no <gds>.json beside it)
+            got[m] = str(g)
+            continue
         meta = Path(str(g) + ".json")
         try:
             db = json.loads(meta.read_text()).get("db")

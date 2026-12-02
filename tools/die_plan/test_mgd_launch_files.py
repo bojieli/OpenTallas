@@ -50,6 +50,14 @@ class WitnessOrder(unittest.TestCase):
         self.assertLess(ver_src.index("_net_witness("), ver_src.index("apply_witness("))
 
 
+class CoreOdbs(unittest.TestCase):
+    def test_signed_odb_passed_directly_is_used(self):
+        d = Path(tempfile.mkdtemp())
+        (d / "c.odb").write_text("x")
+        self.assertEqual(M.core_odbs([("m", str(d / "c.odb"))]), {"m": str(d / "c.odb")})
+        self.assertEqual(M.core_odbs([("m", str(d / "missing.odb"))]), {})
+
+
 class LoudWitness(unittest.TestCase):
     def _out(self, short=True):
         d = Path(tempfile.mkdtemp())
