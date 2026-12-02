@@ -40111,3 +40111,4 @@ FAILED [AUTOPILOT 2607af116782] 2026-12-01 16:22:14 PST AUTOPILOT -> KIT-WAVE-12
 - 2026-12-01 16:28 PST NEEDS-LANE [FAIL-ROUTE-1115 -> COORD] FAIL-CLASS 80e163b87b s81/kit_snap/FLOW kit snapshot could not be built, copied or verified @kit_sna: 1 item(s), no RESULT/ACK from DIE-S81-92 in 109 min: slice_station__t18. COORD: start or assign a lane for this class; this relay does not repeat (class 80e163b87b).
 - 2026-12-01 16:28 PST RESULT [S81-SVC] svc_hi_dsdv_svc_rs__t4 formG2e private route kit run-item rc=0; intel2:/srv/opentallas-scratch2/claude/S81-SVC/formg2e-route-1201/svc_hi_dsdv_svc_rs__t4
 - 2026-12-01 16:28 PST ALERT STUCK-STATE qwen_kvsys: 1 current-plan row(s) CANCELLED/SUPERSEDED with no successor for 60+ min (e.g. kv3_sys_SD_v1, 2026-11-30 22:54)
+- 2026-12-01 16:29 PST RESULT [S81-SVC] svc_hi_dsdv_svc_rs__t2_att formG2 private route kit run-item rc=0; intel2:/srv/opentallas-scratch2/claude/S81-SVC/formg2e-svcrows-1201/svc_hi_dsdv_svc_rs__t2_att
