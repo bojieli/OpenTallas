@@ -1,6 +1,6 @@
 {
   "source_stage": "reviewed_3_place_not_current_adopted_plan",
-  "source_plan": "c085ccb76d",
+  "source_plan": "fa7c901fc95423335ee91ccb63812fb6df5588478bafb307b925d967e4accefa",
   "stage_checkpoint_sha256": "871bba5f9b4fc76772b8e99b8c7535b19c2035f877fa2e8bd14881780d625b78",
   "runtime_analysis": "a7b85d871691",
   "target_current_plan": "866fe34574fb",
@@ -325,7 +325,43 @@
       ],
       "tested": 19187,
       "physical_limits": "180um seat belt plus macro halo, fixed ODB source and target, ignores clock, routing, bit order; max 10um grid"
+    },
+    "per_bit_station_search": {
+      "qualification": "Heuristic centre samples with a 5 um macro clearance. Occupancy, real sites, epoch, route RC and placement blockages are unproven. An unresolved bit is outside the sampled solutions, not necessarily infeasible.",
+      "grid_pitch_um": 8.64,
+      "observed_payload_paths": 1102,
+      "unattributed_payload_bits": [
+        0,
+        566
+      ],
+      "trials": [
+        {
+          "additional_stages": 2,
+          "target_um": 382,
+          "found": 1016,
+          "unresolved": 86,
+          "peak_shared_coarse_neighborhood": 89
+        },
+        {
+          "additional_stages": 2,
+          "target_um": 404,
+          "found": 1043,
+          "unresolved": 59,
+          "peak_shared_coarse_neighborhood": 103
+        },
+        {
+          "additional_stages": 3,
+          "target_um": 382,
+          "found": 1097,
+          "unresolved": 5,
+          "peak_shared_coarse_neighborhood": 107
+        }
+      ],
+      "raw_evidence": "epyc10:/srv/opentallas-scratch2/claude/S81-DSDVDENS-CL1130/xcensus-1201/"
     }
   },
-  "script_source": "epyc10:/srv/opentallas-scratch2/claude/S81-DSDVDENS-CL1130/xcensus-1201"
+  "script_source": "epyc10:/srv/opentallas-scratch2/claude/S81-DSDVDENS-CL1130/xcensus-1201",
+  "work_event": "c085ccb76d",
+  "source_manifest": "938708552c51b5725b75807fe1e912893f7df1a255f07b82e20896c50cab59ca",
+  "kit_runtime": "b7d798867af601147699e86c8092debd632bd7c9"
 }
