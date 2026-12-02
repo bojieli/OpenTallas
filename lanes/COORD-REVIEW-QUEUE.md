@@ -41982,3 +41982,4 @@ FAILED [AUTOPILOT 0c9b2539a3ca] 2026-12-01 21:37:28 PST AUTOPILOT -> KIT-WAVE-3:
   [redirect] FP-CONVERGE-S81 -> S81-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-01 21:40 PST WAIT-STATE [KIT-WAVE -> S81-INT-R3] WAIT-VISUAL s81/svc_hi_dsdv_svc_rs__t4_att: missing lanes/GEOM-REVIEW.md GOOD / OK / ISSUES-ACCEPT verdict line for s81/svc_hi_dsdv_svc_rs__t4_att; reviewer lane S81-INT-R3 (fallback INT-R3); reason: WAIT-VISUAL: view the placement and record a GEOM VERDICT with kit=epyc7:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/866fe34574/items/svc_hi_dsdv_svc_rs__t4_att/attempt_3/gen/svc_hi_dsdv_svc_rs__t4_att
 - 2026-12-01 21:43 PST RESULT [S81-SVC] svc_hi_dsdv_svc_rs__t6_rs formG2e private route kit run-item rc=0; intel2:/srv/opentallas-scratch2/claude/S81-SVC/formg2e-route-1201/svc_hi_dsdv_svc_rs__t6_rs
+- 2026-12-01 21:43 PST HOST-DOWN hub since 12-02 05:41 UTC: rc 255
