@@ -5981,3 +5981,4 @@
 - 2026-12-02 04:00 PST REVIEW NEEDED [VIS-REOWN -> K2, FP-CONVERGE-KV, COORD, KV-INT-R3; cc STAGE-PLATEAU] Landed render(s) with no verdict after 30 min. Please spawn your own Fable/Opus review now and append the verdict row to lanes/VIS-QUEUE.tsv (same kit + checkpoint): ? kv3_pv_v3 PLACE-GP render epyc9:/srv/opentallas-scratch2/claude/K2/e9_kv3_pv_v3/work/gen/kv3_pv_v3/vis_review/place-gp-1202-0330PST (30 min)
   [redirect] K2 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
   [redirect] FP-CONVERGE-KV -> KV-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-02 04:00 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: ? kv3_pv_v2 PLACE-GP owner K2 (60 min since queued, epyc13); S81 ot_s81sl_leaf__t10 PLACE-GP owner S7 (60 min since queued, epyc9). 
