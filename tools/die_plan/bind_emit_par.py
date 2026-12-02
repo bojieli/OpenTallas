@@ -44,6 +44,37 @@ DEFAULT_J = "auto"         # proven byte-identical to the serial loop on KV D27d
 WORKER_FRAC = 0.8          # a worker's private (dirtied) memory per byte of the parent's RSS: KV D27d3 ~6 GB per 8 GB parent
 
 
+# BIND-MEM-1201 (OWNER 12-01: bind uses 48-96 workers): measured on the S81 formG2f bind (403 types, J=10, 27 chunks, emit wall 1488 s): a worker
+# dirties 0.6-1.75 GB (median 0.78 GB) while it emits its types; the ~19 GB "private" per worker is made by the DELTA that walks the whole state
+# against the snapshot (refcount writes copy the parent's pages), a 10-45 s burst at the end of the chunk.  So memory needs
+# slots * WORKER_FRAC * rss + J * WORKER_PRE_FRAC * rss, not J * WORKER_FRAC * rss: the deltas queue on DELTA_SLOTS flock slots (a worker holds its
+# slot until it exits and frees its pages).  Scheduling only: the parent merges chunk results in sorted type order exactly as before.
+DELTA_SLOTS = 6            # OT_BIND_EMIT_DELTA_SLOTS (0 = every worker may delta at once, the old memory model)
+WORKER_PRE_FRAC = 0.15     # a worker's private memory per byte of parent RSS before its delta (measured max 1.75 GB on a ~25 GB parent)
+
+
+def delta_slots():
+    try:
+        return max(0, int(os.environ.get("OT_BIND_EMIT_DELTA_SLOTS", str(DELTA_SLOTS))))
+    except ValueError:
+        return DELTA_SLOTS
+
+
+def _acquire_delta_slot(dirpath, n):
+    """block until one of n flock slots in dirpath is ours; held until the process exits (its pages are freed then) -> seconds waited"""
+    import fcntl
+    t0 = time.time()
+    fds = [os.open(os.path.join(dirpath, f"delta{i}.lock"), os.O_CREAT | os.O_RDWR, 0o644) for i in range(n)]
+    while True:
+        for fd in fds:
+            try:
+                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                return round(time.time() - t0, 2)
+            except OSError:
+                pass
+        time.sleep(0.05)
+
+
 def _mem_limit_bytes():
     """-> the tightest memory limit over this process's cgroup (v2 memory.max up the tree) and MemAvailable + own RSS"""
     lims = []
@@ -91,7 +122,12 @@ def mem_jobs(rss=None, limit=None):
     limit = _mem_limit_bytes() if limit is None else limit
     if not rss or not limit:
         return 8
-    return max(1, int((limit - 1.1 * rss) // (WORKER_FRAC * rss)))
+    old = max(1, int((limit - 1.1 * rss) // (WORKER_FRAC * rss)))
+    k = delta_slots()
+    if not k:
+        return old
+    new = int((limit - 1.1 * rss - k * WORKER_FRAC * rss) // (WORKER_PRE_FRAC * rss))
+    return max(old, new)
 
 
 def positive_int(value):
@@ -581,6 +617,8 @@ def _child(B, chunk, out, res_path, log_path, snap=None, kd=None):
         if kd is None:
             kd = kinds(snap)
         priv0 = _private_mb()
+        k = delta_slots()
+        wait_s = _acquire_delta_slot(os.path.dirname(res_path) or ".", k) if k else 0.0
         prof = {}
         pdir = os.environ.get("OT_BIND_EMIT_DELTA_PROF")    # diagnosis: a cProfile of each chunk's delta in this directory
         try:
@@ -603,7 +641,7 @@ def _child(B, chunk, out, res_path, log_path, snap=None, kd=None):
                 res["exc_text"] = tb
         priv = _private_mb()
         crec = dict(types=[r["type"] for r in recs], wall_s=round(time.time() - t0, 2), snap_s=round(t_snap, 2),
-                    delta_s=round(time.time() - t1, 2), private_mb=priv, private_mb_pre_delta=priv0,
+                    delta_s=round(time.time() - t1 - wait_s, 2), delta_wait_s=wait_s, private_mb=priv, private_mb_pre_delta=priv0,
                     delta_top=sorted(([k, round(v, 2)] for k, v in prof.items() if v >= 0.05), key=lambda x: -x[1])[:12])
         for r in recs:
             r["private_mb"] = priv
@@ -704,6 +742,8 @@ def make_chunks(order, j, est, per_job=None):
     of about equal estimated cost (est: type -> seconds), about per_job runs per worker.  One worker runs one run in sorted order, as the
     serial loop does, and pays one delta; runs stay consecutive so the parent still applies every change in sorted type order."""
     per_job = chunks_per_job() if per_job is None else per_job
+    if per_job and j > 12 and delta_slots() and "OT_BIND_EMIT_CHUNKS" not in os.environ:
+        per_job = 1          # every chunk pays one ~47 s delta (S81), queued on the slots: at J > 12 one chunk per worker
     if per_job <= 0 or len(order) <= j:
         return [[kv] for kv in order]
     n = min(len(order), j * per_job)

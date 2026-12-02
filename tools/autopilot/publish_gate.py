@@ -536,7 +536,7 @@ def topology_jobs(environ=None, ncpu=None):
         return str(env["OT_PUBGATE_TOPOLOGY_JOBS"])
     t = env.get("OT_HEAVY_THREADS") or env.get("OT_RUN_THREADS") or ""
     n = int(t) if t.isdigit() else (ncpu or os.cpu_count() or 8) // 4
-    return str(min(32, max(8, n)))
+    return str(min(48, max(8, n)))
 
 
 def topology_check(tree, plan, asbuilt, bind_out, work, dp, topology_base=None):
@@ -895,7 +895,7 @@ def _admit_static_host(source, work, requested, wait, *args):
         return subprocess.run(command, env=env).returncode
 
 
-STATIC_FORWARD_ENV = ("OT_PRE_GENDRY_TIMEOUT_S", "OT_PRE_GENDRY_J", "OT_PRE_GENDRY_REUSE", "OT_PRE_KIT_RTL_MODE", "OT_PRE_KIT_RTL_SCRIPT")
+STATIC_FORWARD_ENV = ("OT_PRE_GENDRY_SAMPLE", "OT_PRE_GENDRY_TIMEOUT_S", "OT_PRE_GENDRY_J", "OT_PRE_GENDRY_REUSE", "OT_PRE_KIT_RTL_MODE", "OT_PRE_KIT_RTL_SCRIPT")
 
 
 def static_kit_rtl_env(cfgd):
@@ -916,10 +916,16 @@ def static_remote(host, work_dir, tree, plan, asbuilt, plan_sha256, runner=subpr
     # PRE knobs the caller set, plus the candidate's script-mode kit_rtl (extra_env): the gate host has no kit_wave.json
     fwd = {k: os.environ[k] for k in STATIC_FORWARD_ENV if os.environ.get(k, "").strip()}
     fwd = dict(dict(extra_env or {}), **fwd)
+    # FAST-PUBLISH (OWNER 12-01): a gate that blocks generates ONE changed type per family; the rest is report-only (wave kits are the real
+    # per-type check).  --full (after-apply background run and the die-closure gate) generates every type.  $OT_PUBGATE_FAST=0: always every type.
+    if not full and os.environ.get("OT_PUBGATE_FAST", "1") != "0":
+        fwd.setdefault("OT_PRE_GENDRY_SAMPLE", "family")
+    elif full:
+        fwd.pop("OT_PRE_GENDRY_SAMPLE", None)
     fwd_env = "".join(f"{k}={q(str(v))} " for k, v in sorted(fwd.items()))
     _rs = str(os.environ.get("OT_RESETPUB_SOLVE", "")).strip()     # an explicit caller value (1 or 0) is forwarded; unset = the PRE default
     reset_solve = f"OT_RESETPUB_SOLVE={_rs} " if _rs in ("0", "1") else ""
-    threads = int(os.environ.get("OT_PUBGATE_PRE_THREADS", "32"))
+    threads = int(os.environ.get("OT_PUBGATE_PRE_THREADS", "48"))
     if threads < 1:
         raise ValueError("OT_PUBGATE_PRE_THREADS must be positive")
     launch = ("import os, subprocess, sys, tempfile\nfrom pathlib import Path\n" + inspect.getsource(_admit_static_host)
