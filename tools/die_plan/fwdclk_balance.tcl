@@ -165,7 +165,7 @@ proc ot_fwb_export_names {block recs} {
       # to the port and closes a loop in the exported netlist.
       set stem "ot_fwb_src_$tag"
       set name $stem
-      for {set suffix 1} {[$block findNet $name] ne "NULL"} {incr suffix} {
+      for {set suffix 1} {[$block findNet $name] ne "NULL" || [$block findBTerm $name] ne "NULL"} {incr suffix} {
         set name "${stem}_$suffix"
       }
       $source setDoNotTouch 0
