@@ -92,7 +92,10 @@ def test_opt_out_restores_the_plain_path():
 def test_dispatch_routes_only_start_tags_to_the_start_grow():  # KVHG-FACEGROW: incl. writer-face
     assert ("elseif {[string match {reader-start:*} $tag] || [string match {writer-start:*} $tag] || "
             "[string match {writer-face:*} $tag]} "
-            "{ cland_avoid_rings $prefix {cland_put_start $i $rect $tag} } else { cland_put $i $rect $tag }") in TCL
+            "{ cland_avoid_rings $prefix {cland_put_start $i $rect $tag} } "
+            # S81-ROWS-R2 12-01: reader-start-origin takes the status grow (OT_CLAND_ORIGIN_GROW=0 restores the plain path)
+            "elseif {$tag eq \"reader-start-origin\" && !([info exists ::env(OT_CLAND_ORIGIN_GROW)] && $::env(OT_CLAND_ORIGIN_GROW) eq \"0\")} "
+            "{ cland_avoid_rings $prefix {cland_put_grow $i $rect $tag origin} } else { cland_put $i $rect $tag }") in TCL
     assert "if {$coll} { cland_put_collector $i $rect $tag } elseif {$tag eq \"local-reset\"}" in TCL
 
 

@@ -1098,6 +1098,18 @@ def _collector_window(tn, t, node, xy):
     g = 2.16 * COLLECTOR_GROW_MAX
     if _rows_reachable(t, [x - g, y - g, x + g, y + g]):
         return rect
+    # S81-ROWS-R2 12-01 (S81 leaf t35 3_3 'BAND FAIL u_cland_collect_rst_root_n (collector:rst_root_n): 6 cells, reserve need 2.2 um2,
+    # band area 18.7 um2'): the collector tree root is the pad entry and lies OUTSIDE the outline (t35 root 1629.12, -4.35 on a
+    # 1442.88 x 1226.88 die, 186 um past the E edge; 26 S81 leaf/kv types carry an out-of-die root).  The window x32 grow cannot reach
+    # the die from there, and _clear_of_hard_cores returns a window that touches no core as is.  A window that is not inside the outline
+    # moves to the nearest window inside the 4.32 um outline edge band, then clears the cores; a window inside the outline is unchanged.
+    W, H = (t or {}).get('outline_um', (float('inf'), float('inf')))
+    edge = 4.32
+    if W != float('inf') and (rect[0] < 0.0 or rect[1] < 0.0 or rect[2] > W or rect[3] > H):
+        w, h = rect[2] - rect[0], rect[3] - rect[1]
+        x0 = min(max(rect[0], edge), W - edge - w)
+        y0 = min(max(rect[1], edge), H - edge - h)
+        rect = [round(x0, 5), round(y0, 5), round(x0 + w, 5), round(y0 + h, 5)]
     try:
         return _clear_of_hard_cores(t, rect)
     except ValueError:

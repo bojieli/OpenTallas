@@ -123,3 +123,13 @@ def test_kw43_mutant_plain_window_is_inside_the_macro():
     t = _reset_plan(dict(VSW, origin_um=[423.36, 656.64]), 'rst_rl_189', [541.08, 766.8]).types['t']
     g = 2.16 * LP.COLLECTOR_GROW_MAX
     assert not LP._rows_reachable(t, [541.08 - g, 766.8 - g, 541.08 + g, 766.8 + g])
+
+
+def test_root_outside_outline_moves_inside_edge_band():
+    # S81-ROWS-R2 12-01 t35: collector tree root (1629.12, -4.352) is 186 um past the E edge of a 1442.88 x 1226.88 die
+    t = _plan([]).types['t']
+    rect = LP._collector_window('t', t, 'rst_root_n', [1629.12, -4.352])
+    assert rect[0] >= 4.32 and rect[1] >= 4.32 and rect[2] <= 1442.88 - 4.32 and rect[3] <= 1226.88 - 4.32
+    assert (rect[2] - rect[0], rect[3] - rect[1]) == (pytest.approx(4.32), pytest.approx(4.32))
+    # a root only just outside (t17 -21.6 um, grow reaches the die) keeps the plain window
+    assert LP._collector_window('t', t, 'r', [1421.76, -21.632]) == pytest.approx([1419.6, -23.792, 1423.92, -19.472])

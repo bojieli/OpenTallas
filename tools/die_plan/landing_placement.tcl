@@ -445,6 +445,10 @@ proc cland_put_grow {i rect tag kind} {
 # denied the grow to every START window of a face pin; the test is now that the window touches the core (the status rule).
 # Windows on a hard macro were moved out at plan time (landing_place.py, 0b305f2395) before this runs.
 # OT_CLAND_START_GROW=0 restores the plain path for every START window.
+# S81-ROWS-R2 12-01 (S81 ot_s81sl_leaf__t72 3_3 'BAND FAIL (reader-start-origin) of the origin band: 20 cells, reserve need 6.8 um2, band area 223.9 um2'):
+# the 17.3 x 13 um origin band on the E face (1422..1439.5, 132..145) is covered by FIRM face flops of ft0_o/ft1_o/ft9_o (1108 cells in 40 x 25 um),
+# the ft0_i ring and 37 collector/raw-copy groups stacked on one xy, so the plain band had no site.  The origin-home flops take the status/START
+# grow (x1 = the plain scan, then x2..x32 about the same centre); a band that fits is unchanged.  OT_CLAND_ORIGIN_GROW=0 restores the plain path.
 proc cland_put_start {i rect tag} {
  global ff_x0 ff_y0 ff_x1 ff_y1 ff_dbu
  lassign $rect ax ay bx by
@@ -2146,7 +2150,7 @@ foreach spec $cland_groups {
   # plan geometry describes, so it had no site for the relay Q.  It takes the same START grow (x1 = the plain scan).
   # KW43 LAND-RESERVE (opt-in OT_LAND_RESERVE=1): a literal local reset window grows like local-reset; the dispatch below is unchanged
  if {!$coll && $tag eq "literal-local-reset" && [info exists ::env(OT_LAND_RESERVE)] && $::env(OT_LAND_RESERVE) eq "1"} { cland_avoid_rings $prefix {cland_put_grow $i $rect $tag literal-reset}; incr hit; continue }
- if {$coll} { cland_put_collector $i $rect $tag } elseif {$tag eq "local-reset"} { cland_avoid_rings $prefix {cland_put_grow $i $rect $tag local-reset} } elseif {[string match {reader-start:*} $tag] || [string match {writer-start:*} $tag] || [string match {writer-face:*} $tag]} { cland_avoid_rings $prefix {cland_put_start $i $rect $tag} } else { cland_put $i $rect $tag };incr hit
+ if {$coll} { cland_put_collector $i $rect $tag } elseif {$tag eq "local-reset"} { cland_avoid_rings $prefix {cland_put_grow $i $rect $tag local-reset} } elseif {[string match {reader-start:*} $tag] || [string match {writer-start:*} $tag] || [string match {writer-face:*} $tag]} { cland_avoid_rings $prefix {cland_put_start $i $rect $tag} } elseif {$tag eq "reader-start-origin" && !([info exists ::env(OT_CLAND_ORIGIN_GROW)] && $::env(OT_CLAND_ORIGIN_GROW) eq "0")} { cland_avoid_rings $prefix {cland_put_grow $i $rect $tag origin} } else { cland_put $i $rect $tag };incr hit
  }
  # FAM-QC-HCST: an origin-home group names u_cland_rstart_rx, whose Q is unread under landing_relay_start_copy + share_trunk,
  # so synthesis may have removed the flop on binds made before its keep: nothing to home, not an error.
