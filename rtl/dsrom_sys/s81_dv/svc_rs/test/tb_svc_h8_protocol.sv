@@ -54,6 +54,7 @@ module tb_svc_h8_protocol;
  end
 endmodule
 module ot_hdc_v41x_attn_s #(
+    parameter integer SRX = 0, parameter [1023:0] SRXT = 1024'd0,
     parameter integer H = 16,          // heads per die
     parameter integer D = 512,         // head_dim
     parameter integer TD = 64,         // tile width (dims per q.k beat / rows per p.v block)
