@@ -35,3 +35,21 @@ def test_add_applies_boxes_first_and_grt_post_checks_crossings():
     body = t[t.index("proc ot_obsgc_add {} {"):]
     assert body.index("ot_obsgc_block_boxes") < body.index("OT_OBS_GCELL_CAP 1")
     assert "macro_cross_check.tcl" in (HERE / "grt_post.tcl").read_text()
+
+
+def test_box_knobs_are_exported_only_when_requested(monkeypatch):
+    import gen_phys
+
+    knobs = {
+        "OT_GRT_BLOCK_BOXES": "162.880 646.912 165.120 648.320",
+        "OT_GRT_BLOCK_LAYERS": "M2 M3 M4 M5 M6 M7",
+    }
+    for key in knobs:
+        monkeypatch.delenv(key, raising=False)
+    defaults = gen_phys.gen_knob_cfg([])
+    assert not any(key in line for key in knobs for line in defaults)
+    for key, value in knobs.items():
+        monkeypatch.setenv(key, value)
+    exports = gen_phys.gen_knob_cfg([])
+    for key, value in knobs.items():
+        assert f"export {key} = {value}" in exports
