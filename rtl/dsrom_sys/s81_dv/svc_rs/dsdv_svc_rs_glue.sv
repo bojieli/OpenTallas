@@ -1,3 +1,9 @@
+`ifndef OT_SVC_SETAP_D
+`define OT_SVC_SETAP_D 0
+`endif
+`ifndef OT_SVC_PTAP_D
+`define OT_SVC_PTAP_D 0
+`endif
 `timescale 1ns/1ps
 // PL-SVC (10-18): the glue children of dsdv_svc_rs_f (moved unchanged out of dsdv_svc_rs_c; see dsdv_svc_rs_f.sv)
 // ---------------------------------------------------------------------------------------------------------------------
@@ -247,21 +253,38 @@ module dsdv_svc_rs_se (
     wire [15:0] t_row = t_tag[19:4]; wire [3:0] t_m = t_tag[3:0];
     wire [2:0] t_n = 3'(t_m[0]) + 3'(t_m[1]) + 3'(t_m[2]) + 3'(t_m[3]);
     wire t_last = (t_row[3:2] == 2'd3) || (32'(t_row) + 32'(t_n) >= 32'(tjob));
+    wire t_vs0 = t_v;
+    // SVC-SE-TAP (S10-SVC 12-01): the beat is qualified here, at the tap, then SETAP plain stages carry it to the assembler
+    localparam integer SETAP = `OT_SVC_SETAP_D;
+    wire [140*(SETAP+1)-1:0] tq_c;
+    assign tq_c[139:0] = {t_vs0, t_last, t_row[3:2], t_m, t_f & t_m, t_y};
+    generate for (genvar gs = 0; gs < SETAP; gs++) begin : g_setap
+        reg v; reg [138:0] d;
+        always @(posedge ck or negedge rn) if (!rn) v <= 1'b0; else v <= tq_c[140*gs + 139];
+        always @(posedge ck) d <= tq_c[140*gs +: 139];
+        assign tq_c[140*(gs+1) +: 140] = {v, d};
+    end endgenerate
+    wire t_vq = tq_c[140*SETAP + 139];
+    wire tq_last = tq_c[140*SETAP + 138];
+    wire [1:0] tq_q = tq_c[140*SETAP + 136 +: 2];
+    wire [3:0] tq_m = tq_c[140*SETAP + 132 +: 4];
+    wire [3:0] tq_fm = tq_c[140*SETAP + 128 +: 4];
+    wire [127:0] tq_y = tq_c[140*SETAP +: 128];
     reg [511:0] se_nxt;
     always @(*) begin
         se_nxt = se_acc;
-        for (int i = 0; i < 4; i++) if (t_m[i]) se_nxt[32 * (4 * t_row[3:2] + i) +: 32] = t_y[32*i +: 32];
-            else se_nxt[32 * (4 * t_row[3:2] + i) +: 32] = 32'd0;
+        for (int i = 0; i < 4; i++) if (tq_m[i]) se_nxt[32 * (4 * tq_q + i) +: 32] = tq_y[32*i +: 32];
+            else se_nxt[32 * (4 * tq_q + i) +: 32] = 32'd0;
     end
     always @(posedge ck) begin
-        if (t_v) se_acc <= t_last ? 512'd0 : se_nxt;
-        if (t_v && t_last) se_d <= se_nxt;
+        if (t_vq) se_acc <= tq_last ? 512'd0 : se_nxt;
+        if (t_vq && tq_last) se_d <= se_nxt;
     end
     always @(posedge ck or negedge rn)
         if (!rn) begin se_v <= 1'b0; se_flag <= 1'b0; end
         else begin
-            se_v <= t_v && t_last;
-            if (go) se_flag <= 1'b0; else if (t_v && |(t_f & t_m)) se_flag <= 1'b1;
+            se_v <= t_vq && tq_last;
+            if (go) se_flag <= 1'b0; else if (t_vq && |tq_fm) se_flag <= 1'b1;
         end
     assign r_v = se_v || sm_rv;
     assign r_p = se_v ? 1'b0 : sm_rp;

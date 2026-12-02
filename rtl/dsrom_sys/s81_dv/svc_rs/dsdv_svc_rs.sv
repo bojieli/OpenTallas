@@ -1,3 +1,9 @@
+`ifndef OT_SVC_SETAP_D
+`define OT_SVC_SETAP_D 0
+`endif
+`ifndef OT_SVC_PTAP_D
+`define OT_SVC_PTAP_D 0
+`endif
 `timescale 1ns/1ps
 `ifndef OT_SVC_HV
 // S81-SVCRS R5 (11-08): heads per svc engine pass; -DOT_SVC_H8 builds the half-width (8-head, two-pass) slice
@@ -284,23 +290,39 @@ module dsdv_svc_rs_c #(
     wire [15:0] t_row = t_tag[19:4]; wire [3:0] t_m = t_tag[3:0];
     wire [2:0] t_n = 3'(t_m[0]) + 3'(t_m[1]) + 3'(t_m[2]) + 3'(t_m[3]);
     wire t_last = (t_row[3:2] == 2'd3) || (32'(t_row) + 32'(t_n) >= 32'(tjob));
+    wire hsel = !P2 || tile[3] == a_hb;               // R5: this slice's SM head g = tile is in the running pass
+    wire t_vs0 = t_v && !pwin && hsel;                // P-window tap beats are P, not scores
+    // SVC-SE-TAP (S10-SVC 12-01): the beat is qualified here, at the tap, then SETAP plain stages carry it to the assembler
+    localparam integer SETAP = `OT_SVC_SETAP_D;
+    wire [140*(SETAP+1)-1:0] tq_c;
+    assign tq_c[139:0] = {t_vs0, t_last, t_row[3:2], t_m, t_f & t_m, t_y};
+    generate for (genvar gs = 0; gs < SETAP; gs++) begin : g_setap
+        reg v; reg [138:0] d;
+        always @(posedge ck or negedge rn) if (!rn) v <= 1'b0; else v <= tq_c[140*gs + 139];
+        always @(posedge ck) d <= tq_c[140*gs +: 139];
+        assign tq_c[140*(gs+1) +: 140] = {v, d};
+    end endgenerate
+    wire t_vs = tq_c[140*SETAP + 139];
+    wire tq_last = tq_c[140*SETAP + 138];
+    wire [1:0] tq_q = tq_c[140*SETAP + 136 +: 2];
+    wire [3:0] tq_m = tq_c[140*SETAP + 132 +: 4];
+    wire [3:0] tq_fm = tq_c[140*SETAP + 128 +: 4];
+    wire [127:0] tq_y = tq_c[140*SETAP +: 128];
     reg [511:0] se_nxt;
     always @(*) begin
         se_nxt = se_acc;
-        for (int i = 0; i < 4; i++) if (t_m[i]) se_nxt[32 * (4 * t_row[3:2] + i) +: 32] = t_y[32*i +: 32];
-            else se_nxt[32 * (4 * t_row[3:2] + i) +: 32] = 32'd0;
+        for (int i = 0; i < 4; i++) if (tq_m[i]) se_nxt[32 * (4 * tq_q + i) +: 32] = tq_y[32*i +: 32];
+            else se_nxt[32 * (4 * tq_q + i) +: 32] = 32'd0;
     end
-    wire hsel = !P2 || tile[3] == a_hb;               // R5: this slice's SM head g = tile is in the running pass
-    wire t_vs = t_v && !pwin && hsel;                 // P-window tap beats are P, not scores
     always @(posedge ck) begin
-        if (t_vs) se_acc <= t_last ? 512'd0 : se_nxt;
-        if (t_vs && t_last) se_d <= se_nxt;
+        if (t_vs) se_acc <= tq_last ? 512'd0 : se_nxt;
+        if (t_vs && tq_last) se_d <= se_nxt;
     end
     always @(posedge ck or negedge rn)
         if (!rn) begin se_v <= 1'b0; se_flag <= 1'b0; end
         else begin
-            se_v <= t_vs && t_last;
-            if (go) se_flag <= 1'b0; else if (t_vs && |(t_f & t_m)) se_flag <= 1'b1;
+            se_v <= t_vs && tq_last;
+            if (go) se_flag <= 1'b0; else if (t_vs && |tq_fm) se_flag <= 1'b1;
         end
 
     // ------------------------------------------------------------------ SM head (S81U-2: smq tap + hardened smh)
@@ -411,7 +433,21 @@ module dsdv_svc_rs_c #(
         for (int l = 0; l < 4*H; l++) if (b[4*H + 32*l +: 16] != 16'h0000) bad_beat = 1'b1;
     endfunction
     wire [9:0] pn = P2 ? (tjob + 10'd3) >> 2 : (tjob + 10'd1) >> 1;   // words of the job's PV frame
-    wire rtp = rt_v && pwin;
+    wire rtp0 = rt_v && pwin;
+    // SVC-SE-TAP (S10-SVC 12-01): the P beat is reduced here, at the tap (valid, BF16 check, pbeat), then PTAP plain stages
+    localparam integer PTAP = `OT_SVC_PTAP_D;
+    localparam integer PQW = 64*H + 2;
+    wire [PQW*(PTAP+1)-1:0] pq_c;
+    assign pq_c[PQW-1:0] = {rtp0, bad_beat(rt_d), pbeat(rt_d)};
+    generate for (genvar gp = 0; gp < PTAP; gp++) begin : g_ptap
+        reg v; reg [PQW-2:0] d;
+        always @(posedge ck or negedge rn) if (!rn) v <= 1'b0; else v <= pq_c[PQW*gp + PQW-1];
+        always @(posedge ck) d <= pq_c[PQW*gp +: PQW-1];
+        assign pq_c[PQW*(gp+1) +: PQW] = {v, d};
+    end endgenerate
+    wire rtp = pq_c[PQW*PTAP + PQW-1];
+    wire pq_bad = pq_c[PQW*PTAP + PQW-2];
+    wire [64*H-1:0] pq_b = pq_c[PQW*PTAP +: 64*H];
     reg [1:0] pph; reg phd; reg [9:0] pwc; reg pp_v; reg [512:0] pp_d; reg [64*H-1:0] phold;
     always @(posedge ck or negedge rn)
         if (!rn) begin sek <= 1'b0; pb_n <= 6'd0; pk <= 8'd0; pl_v <= 1'b0; pph <= 2'd0; phd <= 1'b0; pwc <= 10'd0; pp_v <= 1'b0; p_f <= 1'b0; end
@@ -432,14 +468,14 @@ module dsdv_svc_rs_c #(
             else if (P2) begin
                 // R5 H 8: one PV word a beat, emitted the cycle after the beat (header on the first beat)
                 if (rtp) begin
-                    if (bad_beat(rt_d)) p_f <= 1'b1;
+                    if (pq_bad) p_f <= 1'b1;
                     if (!phd) begin pp_v <= 1'b1; phd <= 1'b1; pph <= 2'd1; end
                     else if (pph == 2'd0) pph <= 2'd1;
                     else p_f <= 1'b1;                                               // off the 2-cycle cadence
                 end else if (pph == 2'd1) begin pp_v <= pwc < pn; pwc <= pwc + 1'b1; pph <= 2'd0; end
             end
             else if (rtp) begin
-                if (bad_beat(rt_d)) p_f <= 1'b1;                                    // a lane that is not an exact BF16
+                if (pq_bad) p_f <= 1'b1;                                    // a lane that is not an exact BF16
                 if (!phd) begin pp_v <= 1'b1; phd <= 1'b1; pph <= 2'd1; end         // header
                 else if (pph == 2'd2) begin pp_v <= pwc < pn; pwc <= pwc + 1'b1; pph <= 2'd1; end
                 else p_f <= 1'b1;                                                   // off the 2-cycle cadence
@@ -448,7 +484,7 @@ module dsdv_svc_rs_c #(
             if (pinj && hst[0]) p_f <= 1'b1;                                        // an injected word on a host q word
         end
     always @(posedge ck) begin
-        if (rtp) phold <= pbeat(rt_d);
+        if (rtp) phold <= pq_b;
         if (rtp && !phd) pp_d <= {1'b0, 4'd5, 1'b0, 4'b0001, tagj, 3'd0, 12'(pn), 480'd0};
         else if (pph == 2'd1 || P2) pp_d <= {1'b0, phold[511:0]};
         else pp_d <= {1'b0, phold[64*H-1 -: 512]};
