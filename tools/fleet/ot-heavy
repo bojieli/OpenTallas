@@ -94,6 +94,21 @@ if [ "${OT_HEAVY_IO:-}" = bulk ]; then _iobulk=1
 elif [ "${OT_HEAVY_IO:-}" != none ] && [ -f "$_IOG" ] && timeout 20 python3 -I "$_IOG" --is-bulk -- "$@" 2>/dev/null; then _iobulk=1; fi
 while :; do
   [ -f "${OT_HEAVY_CONF:-/etc/ot-heavy.conf}" ] && . "${OT_HEAVY_CONF:-/etc/ot-heavy.conf}"   # v5: every attempt, so a headroom change reaches queued waiters
+  # PLANLOCK_1201 (COORD 12-01 20:3x, lane FLEET-R2): the admission lock is a plain flock, and every queued non-die waiter takes it for a full gate
+  # evaluation (reconcile --gate, seconds under load) every 20 s.  With 56 waiters on epyc13 a plan / die job (admitted at once, no gate) still needed
+  # 216 s just to win the lock (KV-PUB row6 gate).  A die / plan job now announces itself with a lockwant.die.<pid> marker (touched every attempt,
+  # ignored when older than 90 s, removed once it holds the lock) and non-die waiters stand back until no fresh marker exists.  They are only
+  # deferred, never refused: a marker lives for one lock attempt.  OT_HEAVY_PLAN_LOCK_FIRST=0 turns it off.
+  _want="$D/lockwant.die.$$"
+  if [ "${OT_HEAVY_PLAN_LOCK_FIRST:-1}" != 0 ]; then
+    if [ "$_dieclass" = 1 ]; then : > "$_want" 2>/dev/null
+    elif [ -n "$(find "$D" -maxdepth 1 -name 'lockwant.die.*' -newermt '-90 seconds' -print -quit 2>/dev/null)" ]; then
+      if [[ "$MAXWAIT" =~ ^[0-9]+$ ]] && [ "$(( $(date +%s) - T0 ))" -ge "$MAXWAIT" ]; then
+        echo "ot-heavy: NOT RUN: a plan / die job holds the admission queue on $(hostname) within ${MAXWAIT} s" >&2; exit 75
+      fi
+      sleep 1; continue
+    fi
+  fi
   if ! ot_heavy_admit_lock; then
     if [[ "$MAXWAIT" =~ ^[0-9]+$ ]] && [ "$(( $(date +%s) - T0 ))" -ge "$MAXWAIT" ]; then
       echo "ot-heavy: NOT RUN: admission lock busy on $(hostname) within ${MAXWAIT} s" >&2
@@ -104,6 +119,7 @@ while :; do
     sleep 1
     continue
   fi
+  rm -f "$_want" 2>/dev/null   # PLANLOCK_1201: this job holds the lock now
   # v8: the gate decides (class size of the request, charge of every running unit, the 25 % rule, the real floor)
   _thread_cap_factor=$(ot_heavy_thread_cap_factor)  # re-evaluate after this attempt reads host config
   [ "${OT_HEAVY_DIECLASS:-1}" = 0 ] && _dieclass=0

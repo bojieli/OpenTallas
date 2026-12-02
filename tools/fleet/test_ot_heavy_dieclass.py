@@ -190,3 +190,47 @@ def test_die_cap_is_the_measured_admitted_peak():
     assert R.die_cap(96, "run.sh:bind", hist, floor=192, total=1007) == 325         # 1.25 x the completed peak: admitted larger
     assert R.die_cap(150, "ot-heavy-exit:x", hist, floor=192, total=1007) == 192    # generic wrapper class: no measurement
     assert R.die_cap(2000, "?", hist, floor=192, total=1007) == 943                 # never above RAM - 64
+
+
+class PlanLockFirst(_H):
+    """PLANLOCK_1201: non-die waiters stand back while a die / plan job waits for the admission lock."""
+    def setUp(self):
+        super().setUp()
+        self.h.rec.write_text('#!/bin/bash\n[ "$1" = --is-die ] && { [ -n "${DIE_TEST:-}" ]; exit; }; [ "$1" = --is-plan ] && exit 1; '
+                              'echo "OK 4 cls | need 4, available 100 GB"\n')
+
+    def marker(self, age_s=0):
+        st = self.d / "state"; st.mkdir(exist_ok=True)
+        m = st / "lockwant.die.99999"; m.write_text("")
+        if age_s:
+            t = os.stat(m).st_mtime - age_s; os.utime(m, (t, t))
+        return m
+
+    def test_fresh_die_marker_defers_a_type_job(self):
+        self.marker()
+        r, a = self.h.run_("1", maxwait="2")
+        self.assertIsNone(a, r.stderr); self.assertEqual(r.returncode, 75)
+
+    def test_stale_marker_is_ignored(self):
+        self.marker(age_s=300)
+        r, a = self.h.run_("1")
+        self.assertIsNotNone(a, r.stderr)
+
+    def test_die_job_is_not_deferred_by_a_marker_and_clears_its_own(self):
+        self.marker()
+        os.environ["DIE_TEST"] = "1"
+        try:
+            r, a = self.h.run_("500", mem="400")
+        finally:
+            os.environ.pop("DIE_TEST", None)
+        self.assertIsNotNone(a, r.stderr)
+        self.assertEqual([p.name for p in (self.d / "state").glob("lockwant.die.*") if p.name != "lockwant.die.99999"], [])
+
+    def test_switch_off(self):
+        self.marker(); self.conf("OT_HEAVY_PLAN_LOCK_FIRST=0\n")
+        os.environ["OT_HEAVY_PLAN_LOCK_FIRST"] = "0"
+        try:
+            r, a = self.h.run_("1")
+        finally:
+            os.environ.pop("OT_HEAVY_PLAN_LOCK_FIRST", None)
+        self.assertIsNotNone(a, r.stderr)
