@@ -43980,3 +43980,4 @@ FAILED [AUTOPILOT eae1f4b4b91c] 2026-12-02 05:19:30 PST AUTOPILOT -> KIT-WAVE-3:
   NO-PROGRESS epyc7 kv_c0d7 drt stage 9.3 h job 9.3 h: no new meaningful log line for 8.7 h; last: [INFO DRT-0195] Start 0th optimization iteration.
   NO-PROGRESS epyc9 s81_c085 drt stage 9.3 h job 9.3 h: no new meaningful log line for 8.9 h; last: [INFO DRT-0195] Start 0th optimization iteration.
 - 2026-12-02 05:23 PST ALERT STUCK-STATE qwen_compute: 1 current-plan row(s) CANCELLED/SUPERSEDED with no successor for 60+ min (e.g. sle_su_l1__cl5ea486db, 2026-12-01 15:17)
+- 2026-12-02 05:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + s81 owner] s81/col_h9_r2__t1__clc9ad8f7e__pv81a5dbf4 signed but not counted for 2.2 h: missing gate merged-GDS DRC (retired record col_h9_r2__t1__clc9ad8f7e__pv81a5dbf4: MERGED-DRC-PENDING (no full merged-layout DRC PASS yet)); table lanes/UNCOUNTED-SIGNED.md
