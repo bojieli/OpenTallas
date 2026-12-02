@@ -40577,3 +40577,4 @@ FAILED [AUTOPILOT f1941adb928c] 2026-12-01 17:52:10 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-01 17:58 PST HANDOVER [FAIL-ROUTE-1115 -> FABLE-FIX-S81-COL, S81-INT-R3] FAIL-CLASS 57287cf131 owner FABLE-FIX-S81-COL s81/place/FLOW tool / Tcl error @place: Error: global_place.tcl, N OT_CLAND: open 10 min, owner chain S81-INT-R3 > FABLE-FIX-S81-COL: col_h10_r0_p1__t1__cl574cc59d__pvd7af8531, col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97. You inherit this class from S81-INT-R3: post RESULT or ACK naming 57287cf131 within 30 min.
   [redirect] FABLE-FIX-S81-COL -> S81-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-01 17:58 PST HOST-UP intel1 after 6 min
+- 2026-12-01 17:59 PST HOST-UP intel1 after 7 min
