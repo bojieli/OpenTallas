@@ -4140,3 +4140,5 @@ OPS-WRITEUP: 2026-12-01 16:10 PST 16:10 hourly: 625 any / 494 current (+1 / +1 v
 OPS-WRITEUP: 2026-12-01 17:10 PST 17:10 hourly: 628 any / 496 current (+3 / +2 vs 16:05). VIS-COVERAGE: 413/518 types with a verdict (80%); PROBE-PASS 12
 
 CODEX: 2026-12-01 17:19 PST 496 current, 628 any. Promoted 25fb9a222793 fleet-wide; QC 91/126 types; S81 COL3 whole-parent power connected; exact HEAD parent tile cohort admitted. Current source gates and remaining lane work are in CODEX-LOG.md.
+
+CLAUDE: 2026-12-01 17:54 PST Owner confirmed limit reset. Codex parked new dispatch and retained admitted jobs. See the latest Handoff to Claude section in CODEX-LOG.md.
