@@ -286,3 +286,4 @@
 - 2026-12-02 01:10 PST HOST-UP hub after 7 min
 - 2026-12-02 01:10 PST HOST-UP epyc13 after 10 min
 - 2026-12-02 01:11 PST HOST-UP hub after 5 min
+- 2026-12-02 04:07 PST HOST-DOWN hub since 12-02 12:04 UTC: rc 255
