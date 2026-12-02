@@ -64,8 +64,10 @@ def test_host_data_copy_lands_on_the_data_disk_and_rt_name_is_a_symlink(tmp_path
     assert ok and rs.endswith(f"h2:{rt}/.{name}.partial/") and not any("ln -sfn" in c and ".lnk" in c for c in cmds)
 
 
-def test_prune_removes_a_symlinked_version_and_its_data_dir(tmp_path):
+def test_prune_removes_a_symlinked_version_and_its_data_dir(tmp_path, monkeypatch):
     m = load()
+    monkeypatch.setattr(m, "refs_text", lambda *args, **kwargs: "")
+    monkeypatch.setattr(m, "live_reference_text", lambda *args, **kwargs: "")
     rt, data = tmp_path / "rt", tmp_path / "data"
     rt.mkdir(); data.mkdir()
     import uuid; names = sorted(uuid.uuid4().hex[:12] for _ in range(14))
@@ -149,8 +151,10 @@ def test_host_links_shell_really_makes_both_links(tmp_path):
     assert not [p for p in os.listdir(rt) if p.startswith(".")]
 
 
-def test_prune_also_drops_the_data_disk_manifest(tmp_path):
+def test_prune_also_drops_the_data_disk_manifest(tmp_path, monkeypatch):
     m = load()
+    monkeypatch.setattr(m, "refs_text", lambda *args, **kwargs: "")
+    monkeypatch.setattr(m, "live_reference_text", lambda *args, **kwargs: "")
     rt, data = tmp_path / "rt", tmp_path / "data"
     rt.mkdir(); data.mkdir()
     import uuid; names = sorted(uuid.uuid4().hex[:12] for _ in range(m.MIN_KEEP + 3))

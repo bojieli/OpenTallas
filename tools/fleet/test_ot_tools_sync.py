@@ -118,6 +118,9 @@ class Guard(unittest.TestCase):
     def load(self):
         loader = importlib.machinery.SourceFileLoader("ots", P)
         m = importlib.util.module_from_spec(importlib.util.spec_from_loader("ots", loader)); loader.exec_module(m)
+        # The synthetic snapshots have only the test-supplied references.
+        m.refs_text = lambda *args, **kwargs: ""
+        m.live_reference_text = lambda *args, **kwargs: ""
         return m
 
     def mk(self, names):
@@ -383,6 +386,7 @@ class PruneRefs(unittest.TestCase):
         os.symlink(names[-1], d / "current")
         sc = tempfile.mktemp(suffix=".sh"); open(sc, "w").write("run /srv/x/rt/%s/tools/z\n" % names[1])
         m.live_reference_text = lambda *a, **k: "bash " + sc + " " + open(sc).read()
+        m.refs_text = lambda *args, **kwargs: ""
         gone = m.prune_snapshots(d, keep=1, text="")
         self.assertNotIn(names[1], gone)                                          # named by the launch script body
         self.assertEqual({n for n in names[-3:]} & set(gone), set())               # OT_RT_KEEP=1 still keeps the newest three
