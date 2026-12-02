@@ -36,6 +36,8 @@
 // QC-TIMING-COLL 12-01 timing copies (all opt-in, off by default, every one 0 added cycles; coll_core GRT -383.88 ps):
 //   OT_TP8S_ODSEL  (needs ODPRE) one output-mux select register per 32 bits instead of tfv_q[slice] -> 128 bits
 //   OT_TP8S_WDSEL  one S-ring/SerDes write-data select register pair (tcv, gd) per 32 bits instead of per 128
+//   OT_TP8S_WDMUX  (needs WDSEL) the three SerDes face registers get their own write-data mux copies and select pairs;
+//                  w_d then feeds only the S-ring write-data register (0 added cycles)
 //   OT_TP8S_RDQREG P/R ring: macro read issued one cycle earlier, registered per bank on the macro clock before the
 //                  bank select (needs OFF >= 4): macro clk->Q drives one flop, same word in the same cycle
 //   OT_TP8S_REDREP the package-fold red_in valid is a 2-flop copy per fold slice, fed from the token one stage early
@@ -335,6 +337,26 @@ module ot_coll_tp8_static #(
         assign w_d[gr*32 +: 32] = tcv_w[gr] ? pf_w[gr*32 +: 32] : (gd_w[gr] ? hi_q[gr*32 +: 32] : lo_q[gr*32 +: 32]);
 `endif
     end endgenerate
+`ifdef OT_TP8S_WDMUX
+    // QC-PUB-COLL: w_d above feeds only the S-ring write-data register.  Each SerDes face register gets its own copy of the
+    // 2:1 / 3:1 mux with its own select pair per 32 bits, so no mux output drives a far consumer (the single shared mux
+    // sat between the S ring and the three faces: its output wire cost ~570 ps, s_wd[*] -> s_wd_q -152 ps / qdata -104 ps).
+    // Identical D inputs and distinct IDs: the copies carry the same value every cycle, 0 added cycles.
+    wire [3*FW-1:0] w_df;
+    genvar gx;
+    generate for (gx = 0; gx < 3; gx = gx + 1) begin : g_wdf
+        for (gr = 0; gr < NS*4; gr = gr + 1) begin : g_b
+            wire tcv_x, gd_x;
+            ot_coll_rep_reg #(.W(1), .ID(200 + gx*NS*4 + gr), .RST(1)) u_tcv (.clk(clk), .rst_n(rs_p), .d(tbc[TBW*(DBC-1)-1]), .q(tcv_x));
+            ot_coll_rep_reg #(.W(1), .ID(264 + gx*NS*4 + gr), .RST(1)) u_gd (.clk(clk), .rst_n(rs_p), .d(gk_next[2]), .q(gd_x));
+`ifdef OT_TP8S_MUT_GATHER
+            assign w_df[gx*FW + gr*32 +: 32] = tcv_x ? pf_w[gr*32 +: 32] : (!gd_x ? hi_q[gr*32 +: 32] : lo_q[gr*32 +: 32]);
+`else
+            assign w_df[gx*FW + gr*32 +: 32] = tcv_x ? pf_w[gr*32 +: 32] : (gd_x ? hi_q[gr*32 +: 32] : lo_q[gr*32 +: 32]);
+`endif
+        end
+    end endgenerate
+`endif
 `else
     wire [NS-1:0] tcv_r, gd_r;
     generate for (gr = 0; gr < NS; gr = gr + 1) begin : g_wd
@@ -356,7 +378,13 @@ module ot_coll_tp8_static #(
     genvar gj;
     generate for (gj = 0; gj < 3; gj = gj + 1) begin : g_sxo
         (* keep_hierarchy = 1 *) ot_coll_static_sx_reg #(.W(PW),.FACE(gj)) u_face (
-            .clk(clk),.rst_n(rs_s),.dv(w_send),.data({w_t,w_mode,w_l,w_d}),
+            .clk(clk),.rst_n(rs_s),.dv(w_send),.data({w_t,w_mode,w_l,
+`ifdef OT_TP8S_WDMUX
+                w_df[gj*FW +: FW]
+`else
+                w_d
+`endif
+                }),
             .qv(sx_valid[gj]),.qdata(sx_rec[gj*PW +: PW]));
     end endgenerate
     // peer send slots per SerDes port: reduce = the same owned words (equal die-in-package parity); gather = the

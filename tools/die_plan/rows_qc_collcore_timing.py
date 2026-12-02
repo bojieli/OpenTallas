@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""QC-TIMING-COLL row C-COLLCORE-TIMING v3 (coll_core, base r002k/r002l), 0 added data cycles (face-codec CRC fault report +1).
+"""QC-PUB-COLL row C-COLLCORE-TIMING v4 (= v3 + OT_TP8S_WDMUX: per-face write-data mux copies, unseated)
+QC-TIMING-COLL row C-COLLCORE-TIMING v3 (coll_core, base r002k/r002l), 0 added data cycles (face-codec CRC fault report +1).
 
 Needs the RTL of main with the opt-in defines OT_TP8S_ODSEL / WDSEL / RDQREG / REDREP / PEREP / PFNAN in
 rtl/rom/ot_coll_tp8_static.sv, and OT_QFD_FACE_TCOPY / OT_QFD_FACE_RXPIPE in the face-codec RTL.  The row
@@ -20,7 +21,7 @@ raw = json.loads(Path(src).read_text())
 t = raw["partition_types"]["coll_core"]
 rs = t["relay_sites"]
 P = "u_io_collective_u_io_u_collective.u_coll."
-NEW = ["OT_TP8S_ODSEL", "OT_TP8S_WDSEL", "OT_TP8S_RDQREG", "OT_TP8S_REDREP", "OT_TP8S_PEREP", "OT_TP8S_PFNAN",
+NEW = ["OT_TP8S_ODSEL", "OT_TP8S_WDSEL", "OT_TP8S_WDMUX", "OT_TP8S_RDQREG", "OT_TP8S_REDREP", "OT_TP8S_PEREP", "OT_TP8S_PFNAN",
        "OT_TP8S_RED2PRE", "OT_QFD_FACE_TCOPY", "OT_QFD_FACE_RXPIPE"]
 vd = t["verilog_defines"]
 assert "OT_TP8S_INLOCK" in vd and not set(NEW) & set(vd), ("conflict: defines", vd)

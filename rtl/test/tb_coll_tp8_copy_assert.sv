@@ -30,3 +30,17 @@ endmodule
 bind ot_coll_tp8_static ot_tp8s_copy_assert #(.NS(NS), .FW(FW)) u_copy_assert (
     .clk(clk), .rs_p(rs_p), .rs_s(rs_s), .red_q(red_q), .red_s(red_s), .red2(red2), .red2_s(red2_s),
     .ps_v(ps_v), .ps_e(ps_e), .ps_sum(ps_sum), .pe_any(pe_any), .pf_w(pf_w));
+`ifdef OT_TP8S_WDMUX
+// QC-PUB-COLL 12-01: the three SerDes-face write-data mux copies equal the S-ring write-data mux, every cycle.
+module ot_tp8s_wdmux_assert #(parameter integer FW = 512) (
+    input wire clk, rs_p, input wire [FW-1:0] w_d, input wire [3*FW-1:0] w_df);
+    integer n = 0, g;
+    always @(negedge clk) if (rs_p) begin
+        for (g = 0; g < 3; g = g + 1)
+            if (w_df[g*FW +: FW] !== w_d) $fatal(1, "TP8S_WDMUX face %0d copy differs t=%0t", g, $time);
+        if (w_d !== {FW{1'b0}}) n = n + 1;
+    end
+    final $display("TP8S_WDMUX checked nonzero=%0d", n);
+endmodule
+bind ot_coll_tp8_static ot_tp8s_wdmux_assert #(.FW(FW)) u_wdmux_assert (.clk(clk), .rs_p(rs_p), .w_d(w_d), .w_df(w_df));
+`endif
