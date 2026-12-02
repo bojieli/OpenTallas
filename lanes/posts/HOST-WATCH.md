@@ -192,3 +192,5 @@
 - 2026-12-01 17:59 PST HOST-UP intel1 after 7 min
 - 2026-12-01 17:59 PST HOST-UP intel1 after 7 min
 - 2026-12-01 17:59 PST HOST-UP intel1 after 8 min
+- 2026-12-01 18:00 PST HOST-UP intel1 after 8 min
+- 2026-12-01 18:00 PST HOST-UP intel1 after 8 min
