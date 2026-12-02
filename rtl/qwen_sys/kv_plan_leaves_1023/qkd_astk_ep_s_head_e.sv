@@ -51,8 +51,22 @@ module qkd_astk_ep_s_head_e #(
     localparam integer EXM4 = (EXM01 > EXM23) ? EXM01 : EXM23;
     localparam integer EXM = (EX_PAD > EXM4) ? EX_PAD : EXM4;   // the padded EX round trip (HG-SPLIT)
     localparam integer DT = 2 + XL + 1 + ((`KVD_STMUT == 6) ? 0 : EXM);   // sequence word -> SRAM -> xa -> ex -> the xe pin flop (+ EXM)
-    (* keep *) reg rn_q;
-    always @(posedge ck) rn_q <= rst_n;
+    // KV-HG-RNSPLIT 12-01 (K3, v1p2 -266 ps): one reset flop per reset site instead of one rn_q for the whole module.
+    // rn_q fanned 426 RESETN pins over a ~1.6 mm detour (u_ep.rn_q -> xo[0] RESETN, built/direct 6.05).  Each rn_q<k> is fed by
+    // rst_n with the same one-cycle latency as rn_q (no function change); the placer seats it at its own sites.  The two EX-pad sites (EX_PAD > 0 only) share rn_q1; the old rn_q is gone.
+    (* keep *) reg rn_q1;   always @(posedge ck) rn_q1 <= rst_n;
+    (* keep *) reg rn_q4;   always @(posedge ck) rn_q4 <= rst_n;
+    (* keep *) reg rn_q5;   always @(posedge ck) rn_q5 <= rst_n;
+    (* keep *) reg rn_q6;   always @(posedge ck) rn_q6 <= rst_n;
+    (* keep *) reg rn_q7;   always @(posedge ck) rn_q7 <= rst_n;
+    (* keep *) reg rn_q8;   always @(posedge ck) rn_q8 <= rst_n;
+    (* keep *) reg rn_q9;   always @(posedge ck) rn_q9 <= rst_n;
+    (* keep *) reg rn_q10;   always @(posedge ck) rn_q10 <= rst_n;
+    (* keep *) reg rn_q11;   always @(posedge ck) rn_q11 <= rst_n;
+    (* keep *) reg rn_q12;   always @(posedge ck) rn_q12 <= rst_n;
+    (* keep *) reg rn_q13;   always @(posedge ck) rn_q13 <= rst_n;
+    (* keep *) reg rn_q14;   always @(posedge ck) rn_q14 <= rst_n;
+    (* keep *) reg rn_q15;   always @(posedge ck) rn_q15 <= rst_n;
     localparam integer STATIC_SCHEDULE = 1, HEADS = 1;
     wire [424:0] so_x = {sf, 12'd0, so};               // so[423:412] (node beats, k / v done) are not read
     (* keep *) reg [4:0] sq_q;
@@ -75,8 +89,8 @@ module qkd_astk_ep_s_head_e #(
     (* keep *) reg [7:0]   eqc_p;                      // the four leaves' {fault, v} (pin flops)
     wire [135:0] eq;                                   // lane k behind EXM - EX_ADDk pad stages (HG-SPLIT)
     wire [7:0]   eqc;
-    always @(posedge ck or negedge rn_q)
-        if (!rn_q) begin so_q[0] <= 1'b0; so_q[13] <= 1'b0; so_q[424] <= 1'b0; qq[0] <= 1'b0; qq[15] <= 1'b0; qq[536:534] <= 3'd0; xq[10:0] <= 11'd0;
+    always @(posedge ck or negedge rn_q1)
+        if (!rn_q1) begin so_q[0] <= 1'b0; so_q[13] <= 1'b0; so_q[424] <= 1'b0; qq[0] <= 1'b0; qq[15] <= 1'b0; qq[536:534] <= 3'd0; xq[10:0] <= 11'd0;
                          zq[1:0] <= 2'b00; rq[0] <= 1'b0; eqc_p <= 8'd0; end
         else begin so_q[0] <= so[0]; so_q[13] <= so[13]; so_q[424] <= so_x[424]; qq[0] <= qi_x[0]; qq[15] <= qi_x[15]; qq[536:534] <= qi_x[536:534];
                    xq[10:0] <= xi[10:0]; zq[1:0] <= zi[1:0]; rq[0] <= ri[0];
@@ -97,10 +111,10 @@ module qkd_astk_ep_s_head_e #(
             (* keep *) reg [2*P-1:0]  pc;                  // {fault, v} stages (reset, like eqc)
             if (P == 1) begin : g_1
                 always @(posedge ck) pq <= eq_p[34*gl + 2 +: 32];
-                always @(posedge ck or negedge rn_q) if (!rn_q) pc <= 2'd0; else pc <= eqc_p[2*gl +: 2];
+                always @(posedge ck or negedge rn_q1) if (!rn_q1) pc <= 2'd0; else pc <= eqc_p[2*gl +: 2];
             end else begin : g_n
                 always @(posedge ck) pq <= {pq[32*P-33:0], eq_p[34*gl + 2 +: 32]};
-                always @(posedge ck or negedge rn_q) if (!rn_q) pc <= {(2*P){1'b0}}; else pc <= {pc[2*P-3:0], eqc_p[2*gl +: 2]};
+                always @(posedge ck or negedge rn_q1) if (!rn_q1) pc <= {(2*P){1'b0}}; else pc <= {pc[2*P-3:0], eqc_p[2*gl +: 2]};
             end
             assign eq[34*gl +: 34] = {pq[32*P-1 -: 32], pc[2*P-1 -: 2]};
             assign eqc[2*gl +: 2] = pc[2*P-1 -: 2];
@@ -111,8 +125,8 @@ module qkd_astk_ep_s_head_e #(
     // Compiler ages are measured in edges AFTER the local start edge.
     reg [15:0] schedule_age;
     reg schedule_active;
-    always @(posedge ck or negedge rn_q)
-        if (!rn_q) begin schedule_age<=0; schedule_active<=0; end
+    always @(posedge ck or negedge rn_q4)
+        if (!rn_q4) begin schedule_age<=0; schedule_active<=0; end
         else if (start) begin schedule_age<=0; schedule_active<=1; end
         else if (schedule_active && schedule_age!=16'hffff) schedule_age<=schedule_age+1'b1;
 
@@ -147,11 +161,11 @@ module qkd_astk_ep_s_head_e #(
     wire static_trigger = schedule_active && schedule_age == exp_age-16'd1;
     wire trig = STATIC_SCHEDULE ? static_trigger : (quiet && ((Q == 3'd0) ? (!a_busy && go[a_sg] && !gone[a_sg]) : tokd[5]));
     reg  [DT-1:0] tb_sr;
-    always @(posedge ck or negedge rn_q) if (!rn_q) tb_sr <= {DT{1'b0}}; else tb_sr <= start ? {DT{1'b0}} : {tb_sr[DT-2:0], trig};
+    always @(posedge ck or negedge rn_q5) if (!rn_q5) tb_sr <= {DT{1'b0}}; else tb_sr <= start ? {DT{1'b0}} : {tb_sr[DT-2:0], trig};
     wire         trig_b = tb_sr[DT-1];
-    qkd_astk_seq_s u_sa (.ck(ck), .rn(rn_q), .start(start), .trig(trig), .T(T), .S(S), .v(a_v), .g(a_g), .gam(a_gam), .k(a_k),
+    qkd_astk_seq_s u_sa (.ck(ck), .rn(rn_q6), .start(start), .trig(trig), .T(T), .S(S), .v(a_v), .g(a_g), .gam(a_gam), .k(a_k),
                        .klst(a_kl), .busy(a_busy), .sg_o(a_sg));
-    qkd_astk_seq_s u_sb (.ck(ck), .rn(rn_q), .start(start), .trig(trig_b), .T(T), .S(S), .v(b_v), .g(b_g), .gam(b_gam), .k(b_k),
+    qkd_astk_seq_s u_sb (.ck(ck), .rn(rn_q7), .start(start), .trig(trig_b), .T(T), .S(S), .v(b_v), .g(b_g), .gam(b_gam), .k(b_k),
                        .klst(b_kl), .busy(b_busy), .sg_o(b_sg));
     // ---- score memory (this engine's positions j = Q), the read towards the exp datapath -------------------------------
     // two 256 x 128 macros, one a pass g (a pass is written by the K pass and read by its exp pass: never both), {k, gam}
@@ -168,8 +182,8 @@ module qkd_astk_ep_s_head_e #(
     wire [127:0] sc_rd = sc_rg ? sc_q1 : sc_q0;
     reg          a_v1, a_g1, a_p1;
     wire         a_pos = {1'b0, a_k, S, a_gam, Q} < T;
-    always @(posedge ck or negedge rn_q)
-        if (!rn_q) begin a_v1 <= 1'b0; xa[0] <= 1'b0; xa[66] <= 1'b0; xa[132] <= 1'b0; xa[198] <= 1'b0; end
+    always @(posedge ck or negedge rn_q8)
+        if (!rn_q8) begin a_v1 <= 1'b0; xa[0] <= 1'b0; xa[66] <= 1'b0; xa[132] <= 1'b0; xa[198] <= 1'b0; end
         else begin a_v1 <= a_v; xa[0] <= a_v1; xa[66] <= a_v1; xa[132] <= a_v1; xa[198] <= a_v1; end
     always @(posedge ck) begin a_g1 <= a_g; a_p1 <= a_pos; end
     genvar gx;
@@ -194,7 +208,7 @@ module qkd_astk_ep_s_head_e #(
         eb_q <= {bf16(e[127:96]), bf16(e[95:64]), bf16(e[63:32]), bf16(e[31:0])};
         bp_q <= b_pos; row_in_q <= first ? 512'd0 : zq[650:139]; tag_q <= {b_gam, b_k, b_g};
     end
-    always @(posedge ck or negedge rn_q) if (!rn_q) jv_q <= 1'b0; else jv_q <= b_v;
+    always @(posedge ck or negedge rn_q9) if (!rn_q9) jv_q <= 1'b0; else jv_q <= b_v;
     wire [63:0]  e16 = bp_q ? eb_q : 64'd0;
     wire [511:0] row_in = row_in_q;
     wire [511:0] row_m;
@@ -203,7 +217,7 @@ module qkd_astk_ep_s_head_e #(
         assign row_m[64*gj +: 64] = (Q == gj) ? e16 : row_in[64*gj +: 64];
     end endgenerate
     wire [520:0] jd;
-    ot_hdc_delay #(.W(521), .D(ADD_LAT - 1 - ((`KVD_STMUT == 4) ? 1 : 0))) u_row (.clk(ck), .rst_n(rn_q), .d({row_m, tag_q}), .q(jd));
+    ot_hdc_delay #(.W(521), .D(ADD_LAT - 1 - ((`KVD_STMUT == 4) ? 1 : 0))) u_row (.clk(ck), .rst_n(rn_q10), .d({row_m, tag_q}), .q(jd));
     wire [127:0] sum;
     wire [3:0]   sv_, se;
     genvar h;
@@ -211,7 +225,7 @@ module qkd_astk_ep_s_head_e #(
         wire [1:0] err;
         reg [31:0] ja_q, jb_q;
         always @(posedge ck) begin ja_q <= first ? 32'd0 : zq[11 + 32*h +: 32]; jb_q <= b_pos ? e[32*h +: 32] : 32'd0; end
-        ot_hdc_fp32_add_lat_nr #(.LAT(ADD_LAT)) u_chain (.clk(ck), .rst_n(rn_q), .valid_in(jv_q), .a(ja_q), .b(jb_q),
+        ot_hdc_fp32_add_lat_nr #(.LAT(ADD_LAT)) u_chain (.clk(ck), .rst_n(rn_q11), .valid_in(jv_q), .a(ja_q), .b(jb_q),
             .y(sum[32*h +: 32]), .err(err), .valid_out(sv_[h]));
         assign se[h] = sv_[h] && err != 2'd0;
     end endgenerate
@@ -245,8 +259,8 @@ module qkd_astk_ep_s_head_e #(
     wire [63:0]  e_rd = (jq == 3'd0) ? e_row[0 +: 64] : (jq == 3'd1) ? e_row[64 +: 64] : (jq == 3'd2) ? e_row[128 +: 64] :
                         (jq == 3'd3) ? e_row[192 +: 64] : (jq == 3'd4) ? e_row[256 +: 64] : (jq == 3'd5) ? e_row[320 +: 64] :
                         (jq == 3'd6) ? e_row[384 +: 64] : e_row[448 +: 64];
-    always @(posedge ck or negedge rn_q)
-        if (!rn_q) begin mc0 <= 3'd0; mc1 <= 3'd0; cyc8 <= 3'd0; xd <= 4'd0; gone <= 2'b00; tokd <= 6'd0; tok1 <= 1'b0; f <= 1'b0;
+    always @(posedge ck or negedge rn_q12)
+        if (!rn_q12) begin mc0 <= 3'd0; mc1 <= 3'd0; cyc8 <= 3'd0; xd <= 4'd0; gone <= 2'b00; tokd <= 6'd0; tok1 <= 1'b0; f <= 1'b0;
                          zo_tok <= 1'b0; st_d <= 1'b0; stl <= 8'd0; end
         else begin
             cyc8 <= cyc8 + 3'd1;
@@ -268,14 +282,14 @@ module qkd_astk_ep_s_head_e #(
     // ---- the engine's inputs ---------------------------------------------------------------------------------------------
     reg  [31:0]  xdq;
     integer b_;
-    always @(posedge ck or negedge rn_q)
-        if (!rn_q) xdq <= 32'd0;
+    always @(posedge ck or negedge rn_q13)
+        if (!rn_q13) xdq <= 32'd0;
         else for (b_ = 0; b_ < 32; b_ = b_ + 1) xdq[b_] <= (b_[2:0] == Q) && xd[b_[4:3]];
     // every engine input from its own register at the pin; the e word is registered behind the SRAM (KVD_ERL 3)
     (* keep *) reg [568:0] sio;
     always @(posedge ck) begin e_rdq <= e_rd; sio[17:1] <= {cyc8, qq[14:1]}; sio[536:19] <= qq[533:16]; end
-    always @(posedge ck or negedge rn_q)
-        if (!rn_q) begin sio[0] <= 1'b0; sio[18] <= 1'b0; sio[568:537] <= 32'd0; end
+    always @(posedge ck or negedge rn_q14)
+        if (!rn_q14) begin sio[0] <= 1'b0; sio[18] <= 1'b0; sio[568:537] <= 32'd0; end
         else begin sio[0] <= qq[0]; sio[18] <= qq[15]; sio[568:537] <= xdq; end
     assign si = {e_rdq, sio[568:0]};
     // ---- return chain: score count, running maximum, fault ----------------------------------------------------------------
@@ -301,8 +315,8 @@ module qkd_astk_ep_s_head_e #(
             xo[11 + 32*(4*g_ + h_) +: 32] <= (la[g_] && (!xq[9 + g_] || lm_gt[4*g_ + h_])) ? lm[32*(4*g_ + h_) +: 32]
                                                                                           : xq[11 + 32*(4*g_ + h_) +: 32];
     end
-    always @(posedge ck or negedge rn_q)
-        if (!rn_q) xo[10:0] <= 11'd0;
+    always @(posedge ck or negedge rn_q15)
+        if (!rn_q15) xo[10:0] <= 11'd0;
         else begin
             xo[0] <= xq[0] | so_q[424] | e_f | f | se_f;
             xo[4:1] <= xq[4:1] + {3'd0, sc_v && !sc_a[11]};
@@ -311,7 +325,7 @@ module qkd_astk_ep_s_head_e #(
         end
 `ifdef KVD_AKDBG
     always @(posedge ck) begin
-        if (rn_q && j_bad) $display("AKDBG %m t=%0t join: b_v=%b e_v=%b%b%b%b zq.v=%b tags %h vs %h", $time, b_v, eqc[0], eqc[2], eqc[4], eqc[6], zq[0], zq[10:2], {b_gam, b_k, b_g});
+        if (rn_q1 && j_bad) $display("AKDBG %m t=%0t join: b_v=%b e_v=%b%b%b%b zq.v=%b tags %h vs %h", $time, b_v, eqc[0], eqc[2], eqc[4], eqc[6], zq[0], zq[10:2], {b_gam, b_k, b_g});
         if (|se) $display("AKDBG %m t=%0t chunk adder error", $time);
         if (trig && a_busy) $display("AKDBG %m t=%0t trigger while busy", $time);
         if (so_q[424]) $display("AKDBG %m t=%0t ENGINE fault", $time);
