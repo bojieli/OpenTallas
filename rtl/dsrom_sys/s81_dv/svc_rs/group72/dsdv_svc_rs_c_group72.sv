@@ -309,7 +309,7 @@ module dsdv_svc_rs_c_group72 #(
     wire rtp0 = rt_v && pwin;
     // SVC-SE-TAP (S10-SVC 12-01): the P beat is reduced here, at the tap (valid, BF16 check, pbeat), then PTAP plain stages
     localparam integer PTAP = `OT_SVC_PTAP_D;
-    localparam integer PQW = 64*H + 2;
+    localparam integer PQW = 1024 + 2;
     wire [PQW*(PTAP+1)-1:0] pq_c;
     assign pq_c[PQW-1:0] = {rtp0, bad_beat(rt_d), pbeat(rt_d)};
     generate for (genvar gp = 0; gp < PTAP; gp++) begin : g_ptap
@@ -320,7 +320,7 @@ module dsdv_svc_rs_c_group72 #(
     end endgenerate
     wire rtp = pq_c[PQW*PTAP + PQW-1];
     wire pq_bad = pq_c[PQW*PTAP + PQW-2];
-    wire [64*H-1:0] pq_b = pq_c[PQW*PTAP +: 64*H];
+    wire [1024-1:0] pq_b = pq_c[PQW*PTAP +: 1024];
 `endif
     reg [1:0] pph; reg phd; reg [9:0] pwc; reg pp_v; reg [512:0] pp_d; reg [1023:0] phold;
     always @(posedge ck or negedge rn)
