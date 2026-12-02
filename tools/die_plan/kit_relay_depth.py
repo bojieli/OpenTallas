@@ -6,7 +6,7 @@ relay_depth rows that bind run never saw.  Until now those rows were dropped wit
 
 apply(btxt, tn, rows, leaf_id) -> (btxt, receipt):
   * a row whose stages are already in the bound text (bind emitted them: u_y_xd_<sink>_<port>_* for a sink row, a
-    u_y_xd_* stage fed by w_<source>_<port> for a source row) is left alone and counted "bound";
+    u_y_xd_* stage fed by w_<source>_<port> or its declared alignment delay for a source row) is left alone and counted "bound";
   * a SINK row (side "sink") is applied here: D single-stage ot_dp_dly instances u_y_xd_<sink>_<port>_k<row>_<s> (the
     bind's relay-named form, so relay_mid / relay_sites treat them as relay stages) in front of bits [lo, hi] of the
     sink instance's input port, on the bound module's clk; the cycles are DECLARED in the receipt (kit_relay_depth.json);
@@ -60,6 +60,28 @@ def _width(btxt, expr):
     return None
 
 
+def _bound_source_stage(btxt, source, depth):
+    """Recognize the new relay after an emitted source or its existing alignment pipe."""
+    source = re.escape(source)
+    first_stage = r"\bu_y_xd_\w*\s*\(\s*\.clk\(clk\),\s*\.d\(\{?[^)]*\b"
+    if re.search(first_stage + rf"w_{source}\b", btxt):
+        return True
+
+    # The intra-partition alignment pipe is emitted before relay_depth by bind.
+    # Its packed output can feed several width-split relay groups with different sink names.
+    alignment = re.compile(
+        rf"\bot_dp_dly\s*#\(\.W\(\d+\),\s*\.D\((?P<delay>[1-9]\d*)\)\)\s+"
+        rf"u_(?P<out>d(?P=delay)_{source})\s*\(\.clk\(clk\),\s*"
+        rf"\.d\(w_{source}\),\s*\.q\((?P=out)\)\);"
+    )
+    for pipe in alignment.finditer(btxt):
+        feed = re.escape(pipe.group("out"))
+        if re.search(first_stage + rf"{feed}\b[^)]*\),\s*\.q\([^)]*\)\);[ \t]*"
+                     rf"// relay_depth: stage 1/{depth}\b", btxt):
+            return True
+    return False
+
+
 def apply(btxt, tn, rows, leaf_id, sv_id):
     rows = list(rows or [])
     if not rows:
@@ -70,8 +92,7 @@ def apply(btxt, tn, rows, leaf_id, sv_id):
         name = _row_name(r)
         sid, port, D = sv_id(r["inst"]), r.get("port", "i" if r.get("side") == "sink" else "o"), int(r["D"])
         if r.get("side") != "sink":
-            fed = re.search(rf"u_y_xd_\w*\s*\(\s*\.clk\(clk\),\s*\.d\(\{{?[^)]*\bw_{re.escape(sid)}_{re.escape(port)}\b", btxt)
-            if not fed:
+            if not _bound_source_stage(btxt, sv_id(f"{sid}_{port}"), D):
                 raise ValueError(f"relay_depth {tn}: row {name} (source side, D {D}) is not in the bound module and kit-rtl "
                                  "cannot add a source-side stage: re-run bind.py on this plan")
             rec["rows"].append(dict(row=name, D=D, how="bound"))
