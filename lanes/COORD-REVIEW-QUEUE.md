@@ -40531,3 +40531,4 @@ FAILED [AUTOPILOT a94ad0c1f434] 2026-12-01 17:38:01 PST AUTOPILOT -> KIT-WAVE-12
 - 2026-12-01 17:50 PST REVIEW NEEDED [VIS-REOWN -> KVT-PVRST, FP-CONVERGE-KV, COORD, KV-INT-R3; cc STAGE-PLATEAU] Landed render(s) with no verdict after 30 min. Please spawn your own Fable/Opus review now and append the verdict row to lanes/VIS-QUEUE.tsv (same kit + checkpoint): ? kit PLACE-GP render epyc13:/srv/opentallas-scratch2/claude/KVT-PVRST/ctl3_kv3_pve_prefresh/kit/vis_review/place-gp-1201-1700PST (35 min)
   [redirect] KVT-PVRST -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
   [redirect] FP-CONVERGE-KV -> KV-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-01 17:50 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: S81 slice_station__t51 PLACE-GP owner kw43-wave-1109n (65 min since queued, epyc9). 
