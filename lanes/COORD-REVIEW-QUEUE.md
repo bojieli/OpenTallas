@@ -43739,3 +43739,4 @@ FAILED [AUTOPILOT bda8ae88feaa] 2026-12-02 04:18:28 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-02 04:33 PST ALERT [HOLDGEN-1115 -> COORD, WAVE-HOLDS-1115] hold audit {'HOLD-LEAK': 2}: HOLD-LEAK s81/j7-lep-j8-1122 x1: record j7-lep-j8-1122 key dsdv_slice_lepw_mus_LP__t2 (launched; hold_items does not carry it) items dsdv_slice_lepw_mus_LP__t2; HOLD-LEAK s81/j7-serdes-no-start-1122 x1: record j7-serdes-no-start-1122 key serdes__t16 (launched; hold_items does not carry it) items serdes__t16
 - 2026-12-02 04:33 PST HOST-UP hub after 28 min
 - 2026-12-02 04:33 PST HOST-DOWN hub since 12-02 12:32 UTC: rc 255
+- 2026-12-02 04:38 PST HOST-UP hub after 6 min

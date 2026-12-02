@@ -291,3 +291,4 @@
 - 2026-12-02 04:16 PST HOST-UP hub after 5 min
 - 2026-12-02 04:33 PST HOST-UP hub after 28 min
 - 2026-12-02 04:33 PST HOST-DOWN hub since 12-02 12:32 UTC: rc 255
+- 2026-12-02 04:38 PST HOST-UP hub after 6 min
