@@ -117,7 +117,7 @@ proc ot_fwb_insert {block bm ain aout r} {
     while {[$block findInst "ot_fwb_${tag}_$k"] ne "NULL" || [$block findNet "ot_fwb_n_${tag}_$k"] ne "NULL"} { incr k }
     set b [odb::dbInst_create $block $bm "ot_fwb_${tag}_$k"]
     if {$b eq "NULL"} { error "OT_FWB: cannot create buffer on $port" }
-    if {![dict exists $::ot_fwb_orig $port]} { dict set ::ot_fwb_orig $port [list $bt $old [$old isDoNotTouch]] }
+    if {![dict exists $::ot_fwb_orig $port]} { dict set ::ot_fwb_orig $port [list $bt $old [$old isDoNotTouch] [$old getName]] }
     lappend ::ot_fwb_objs $b
     $b setLocation [expr {int($px)}] [expr {int($py)}]
     $b setPlacementStatus PLACED
@@ -154,12 +154,57 @@ proc ot_fwb_remove_last {r} {
   }
   return $r
 }
+proc ot_fwb_export_bus_names {block} {
+  set names {}
+  foreach getter {getBTerms getNets} {
+    foreach object [$block $getter] {
+      set name [$object getName]
+      if {[string match {ot_fwb_src_*} $name] && [regexp {^(.+?)(\[-?[0-9]+\])+$} $name -> base]} {
+        dict set names $base 1
+      }
+    }
+  }
+  return $names
+}
+proc ot_fwb_export_names {block recs} {
+  foreach r $recs {
+    dict with r {
+      if {$n == 0} continue
+      lassign [dict get $::ot_fwb_orig $port] _ source dt old_name
+      if {$old_name ne $port || [$bt getNet] eq $source} continue
+      # The BTerm moved to the last buffer net. If the upstream net still
+      # has the output port's name, write_verilog aliases the buffer input
+      # to the port and closes a loop in the exported netlist.
+      if {![info exists bus_names]} { set bus_names [ot_fwb_export_bus_names $block] }
+      set stem "ot_fwb_src_$tag"
+      set name $stem
+      for {set suffix 1} {
+        [dict exists $bus_names $name] || [$block findNet $name] ne "NULL"
+        || [$block findBTerm $name] ne "NULL" || [$block findInst $name] ne "NULL"
+      } {incr suffix} {
+        set name "${stem}_$suffix"
+      }
+      $source setDoNotTouch 0
+      try {
+        $source rename $name
+        if {[$source getName] ne $name} { error "cannot rename source net $old_name to $name" }
+      } finally {
+        $source setDoNotTouch $dt
+      }
+      puts "OT_FWB EXPORT $port source net $name"
+    }
+  }
+}
 proc ot_fwb_rollback {block} {
   # undo every edit of this run: each touched port back on its original net, every inserted buffer and net destroyed
   set nb 0
   dict for {port pair} $::ot_fwb_orig {
-    lassign $pair bt old dt
+    lassign $pair bt old dt name
     $old setDoNotTouch 0
+    if {[$old getName] ne $name} {
+      $old rename $name
+      if {[$old getName] ne $name} { error "cannot restore source net $name" }
+    }
     $bt disconnect
     $bt connect $old
     $old setDoNotTouch $dt
@@ -292,6 +337,7 @@ proc ot_fwb_run {} {
       }
     }
   }
+  ot_fwb_export_names $block $recs
   puts "OT_FWB SUMMARY ports=$nr padded=$padded in_target=$inwin outside=$left window_fail=$wfail rounds=$round hi=$hi lo=$lo win=\[$wlo,$whi\]"
 }
 if {![info exists ::ot_fwb_lib_only]} {
