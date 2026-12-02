@@ -241,3 +241,4 @@
 - 2026-12-01 21:57 PST HOST-DOWN hub since 12-02 05:53 UTC: Timeout, server 185.8.106.226 not responding.
 - 2026-12-01 22:12 PST HOST-DOWN intel2 since 12-02 06:07 UTC: Timeout, server 185.8.106.226 not responding.
 - 2026-12-01 22:16 PST HOST-UP intel2 after 8 min
+- 2026-12-01 22:17 PST HOST-UP hub after 23 min
