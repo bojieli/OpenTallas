@@ -280,3 +280,13 @@ def test_drop_list_path_with_fnmatch_specials_names_itself():
     assert not CDG.intended("DROP", "partition_types.su_c.clock.taps[name=clk_t4]",
                             [("DROP", CDG.literal_pat("partition_types.su_c.clock.taps[name=clk_t3]"))])
     assert CDG.intended("DROP", "partition_types.su_c.clock.taps[name=clk_t4]", [("DROP", "partition_types.su_c.clock.taps*")])
+
+
+def test_plan_drop_pats_reads_adopted_row_drop_lists(tmp_path):
+    import compose_drop_guard as CDG
+    plan = tmp_path / "plan_event.json"
+    plan.write_text("{}")
+    (tmp_path / "plan_row_X.json.drop_list").write_text("DROP partition_types.t.clock.relays[[]name=r1[]].tap  # derived\n")
+    pats = CDG.plan_drop_pats({}, plan)
+    assert CDG.intended("DROP", "partition_types.t.clock.relays[name=r1].tap", pats)
+    assert not CDG.intended("DROP", "partition_types.t.clock.other", pats)

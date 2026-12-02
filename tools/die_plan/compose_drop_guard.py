@@ -349,8 +349,15 @@ def plan_drop_pats(new, plan_path=None):
         pats += load_drop_list_lines([str(x) for x in v])
     if plan_path:
         cands = [str(plan_path) + s for s in (".drop_list", ".drop_list.txt")] + [os.path.join(os.path.dirname(str(plan_path)), "compose_drop_list.txt")]
+        # KV-PUB 12-01 (KV C3 gate: 394 COMPOSEDROP on the HG notch row's regenerated collector taps): an adopted row plan keeps the
+        # drops it declared in plan_row_*.json.drop_list beside it in the same plan dir; a hand-composed event (not row_compose) that
+        # adopts such a row carries them, so the baseline compare names them as intended instead of failing the whole publication
+        import glob
+        cands += sorted(glob.glob(os.path.join(os.path.dirname(str(plan_path)), "plan_row_*.json.drop_list")))
+        seen = set()
         for fp in cands:
-            if os.path.isfile(fp):
+            if fp not in seen and os.path.isfile(fp):
+                seen.add(fp)
                 pats += load_drop_list(fp)
     return pats
 
