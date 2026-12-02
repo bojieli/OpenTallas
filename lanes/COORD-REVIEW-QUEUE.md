@@ -46747,3 +46747,4 @@ FAILED [AUTOPILOT ffd11ad39ab6] 2026-12-02 15:09:35 PST AUTOPILOT -> KIT-WAVE-3:
   [redirect] FLOW-OPS-R2 -> FLOW-OPS-R3 (stood down; chain FLOW-OPS-R2 > FLOW-OPS-R3)
   [filed under] FLOW-OPS-R3: FLOW-OPS-R2 stood down (chain FLOW-OPS-R2 > FLOW-OPS-R3)
 - 2026-12-02 15:17 PST VERDICT [VIS-REVIEW -> Q2, QC-INT-R3] coll_core private kit coll_core_1202080635 (odb 7aa71834f4cb): GOOD (legal, open aisles, no cells on macros; 11 NEED-STATION / 721 bits >405 um advisory); visual_review.json written in Q2/qwen_compute_coll_core_1202080712.
+- 2026-12-02 15:17 PST VERDICT [VIS-REVIEW -> Q2] coll_core_1202080635 GOOD: visual_review.json written in Q2/qwen_compute_coll_core_1202080712; hold_items.coll_core can be released.
