@@ -42682,3 +42682,4 @@ FAILED [AUTOPILOT f7ea43c69930] 2026-12-01 23:35:50 PST AUTOPILOT -> KIT-WAVE-3:
   - epyc10 pid 3211864 135 h lane QC-INT-R2-SUC (last post 124 h ago): bash -c until grep -q "ot-run: RAN" /srv/opentallas-scratch2/claude/QC-INT-R2-SUC/w/gate.otrun.log; do sleep 3
   - epyc10 pid 3326488 134 h lane QC-INT-R2-SUC (last post 124 h ago): bash -c until grep -q "ot-run: RAN" /srv/opentallas-scratch2/claude/QC-INT-R2-SUC/w/run4.log; do sleep 5; done
   - epyc10 pid 3683219 134 h lane QC-INT-R2-TOOLS (last post 126 h ago): bash -c cd /srv/opentallas-scratch2/claude/QC-INT-R2-TOOLS/wt && until grep -q "^rc=" /srv/opentallas-scratch2
+- 2026-12-02 00:17 PST HOST-UP hub after 155 min
