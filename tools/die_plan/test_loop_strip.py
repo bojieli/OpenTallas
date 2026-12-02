@@ -193,7 +193,7 @@ def _gen(tmp_path):
     return gen_phys
 
 
-@pytest.mark.parametrize("die,env,on", [("qwen_kvsys", None, True), ("qwen_kvsys", "0", False), ("s81", None, False), ("s81", "1", True)])
+@pytest.mark.parametrize("die,env,on", [("qwen_kvsys", None, True), ("qwen_kvsys", "0", False), ("s81", None, True), ("s81", "0", False), ("s81", "1", True), ("qwen_kvsys", "1", True), ("hbm", None, False), ("hbm", "1", True)])
 def test_default_die_and_env_switch(tmp_path, monkeypatch, die, env, on):
     monkeypatch.delenv("OT_LOOP_STRIP", raising=False)
     if env is not None:
@@ -201,7 +201,7 @@ def test_default_die_and_env_switch(tmp_path, monkeypatch, die, env, on):
     _gen(tmp_path).install_loop_strip(tmp_path, die)
     assert (tmp_path / "loop_strip.tcl").is_file() == on
     assert ("ot_loop_strip preplace" in (tmp_path / "face_flops_release.tcl").read_text()) == on
-    assert ("OT_STAGEBAL_UNCHAIN_TREE = 1" in (tmp_path / "config.mk").read_text()) == (die == "qwen_kvsys")
+    assert ("OT_STAGEBAL_UNCHAIN_TREE = 1" in (tmp_path / "config.mk").read_text()) == (die in ("qwen_kvsys", "s81"))
 
 
 def test_install_appends_last_and_once(tmp_path, monkeypatch):

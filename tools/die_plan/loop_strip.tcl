@@ -10,7 +10,7 @@
 # number, BUF master): plan-seated and RTL cells are never candidates.  Optional macro guard (off by default): a run whose two L
 # routes both cross more than OT_LOOP_STRIP_MACRO_UM of hard macro is kept.  The ECO verification below covers real detours; the
 # 100 um guard kept 211 of 248 loops on kv3_hg 4_cts (final TT -261 against -188 ps) and 1,725 on kv3_pc_v1 (TNS -523k / -380k).
-# Kits: installed for gen_phys LOOP_STRIP_DIES (qwen_kvsys) or gen env OT_LOOP_STRIP=1.
+# Kits: installed for gen_phys LOOP_STRIP_DIES (qwen_kvsys, s81) or gen env OT_LOOP_STRIP=1.
 # Env: OT_LOOP_STRIP (0 = off), OT_LOOP_STRIP_EXCESS_UM (200), OT_LOOP_STRIP_SLACK_PS (-42), OT_LOOP_STRIP_PATHS (20000),
 # OT_LOOP_STRIP_MACRO_UM (0 = no macro guard), OT_LOOP_STRIP_REPAIR (1; 0 = remove only), OT_LOOP_STRIP_TOL_PS (1),
 # OT_LOOP_STRIP_TRIALS (4).

@@ -73,9 +73,9 @@ ot_loop_strip preplace
 """
 
 
-# default-on dies of the two stranded-repeater steps: where they are measured (kv3_pve / kv3_hg replays 12-01).  Another die turns
+# default-on dies of the two stranded-repeater steps: where they are measured (qwen_kvsys: kv3_pve / kv3_hg replays 12-01; s81 leaf t45 post-place -117 ps stranded repeater chains after the stage balancer, 12-02).  Another die turns
 # them on with the gen env (OT_LOOP_STRIP=1, OT_STAGEBAL_UNCHAIN_TREE=1) and joins this list after its TOOL-AB comparison.
-LOOP_STRIP_DIES = ("qwen_kvsys",)
+LOOP_STRIP_DIES = ("qwen_kvsys", "s81")
 
 
 def install_loop_strip(kd, die):
