@@ -306,7 +306,10 @@ class DestForkLock:
             os.chmod(self.dir, 0o1777)
         except OSError:
             pass
-        fd = os.open(os.path.join(self.dir, "destfork.lock"), os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o666)
+        fds = []
+        for i in range(self._slots()):
+            fds.append(os.open(os.path.join(self.dir, "destfork.lock" if i == 0 else f"destfork.lock.{i}"), os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o666))
+        fd = fds[0]
         # P-FORK-QUEUE-TIMEOUT (COORD 11-29): a FIFO queue.  Every waiter holds a ticket; only the head ticket tries the lock, so a newcomer
         # cannot jump the queue.  The wait bound counts only the time at the head (how long the one fork ahead has held the host); a move
         # up the queue restarts it, so a queued fork never dies of the queue length.  The position is re-printed every 5 min.
@@ -320,19 +323,25 @@ class DestForkLock:
                         os.chmod(qd, 0o1777)
                     except OSError:
                         pass
-                    self.ticket = os.path.join(qd, f"{time.time_ns()}-{os.getpid()}")
+                    self.ticket = os.path.join(qd, f"{self._prio()}{time.time_ns()}-{os.getpid()}")
                     open(self.ticket, "w").close()
                 names = self._queue()
                 mine = os.path.basename(self.ticket)
                 pos = names.index(mine) + 1 if mine in names else 1
                 if pos == 1:
-                    try:
-                        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-                        self.fd = fd
+                    for k, cand_fd in enumerate(fds):
+                        if k and not self._extra_ok():
+                            break
+                        try:
+                            fcntl.flock(cand_fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                        except OSError:
+                            continue
+                        self.fd = cand_fd
+                        for other in fds:
+                            if other != cand_fd:
+                                os.close(other)
                         self._drop_ticket()
                         return self
-                    except OSError:
-                        pass
                     t_head = t_head or time.time()
                     if time.time() - t_head > self.wait_s:
                         raise Busy(f"TREE-FORK NOT-RUN on {socket.gethostname()}: the fork ahead held the destination host for "
@@ -345,9 +354,38 @@ class DestForkLock:
                     last, said = pos, time.time()
                 time.sleep(self.poll_s)
         except BaseException:
-            os.close(fd)
+            for f in fds:
+                try:
+                    os.close(f)
+                except OSError:
+                    pass
             self._drop_ticket()
             raise
+
+    @staticmethod
+    def _prio():
+        """FORKLOCK_1201 (COORD 12-01): a plan / die class fork (OT_HEAVY_PRIO plan|die, the gate and bind jobs) is served before bulk forks:
+        its ticket sorts first.  A bulk fork already holding the lock is never interrupted."""
+        return "0" if os.environ.get("OT_HEAVY_PRIO", "") in ("plan", "die") else "1"
+
+    def _slots(self):
+        """FORKLOCK_1201: OT_TREE_FORK_PARALLEL forks per destination host (default 2); the second and later slots are only used while the host's
+        io pressure (some avg60) is under OT_TREE_FORK_IO_SOME (default 20) or the waiting fork is plan class.  The per-fork disk guard is unchanged."""
+        try:
+            return max(1, int(os.environ.get("OT_TREE_FORK_PARALLEL", "2")))
+        except ValueError:
+            return 2
+
+    def _extra_ok(self):
+        if self._prio() == "0":
+            return True
+        try:
+            lim = float(os.environ.get("OT_TREE_FORK_IO_SOME", "20"))
+            with open(os.environ.get("OT_TREE_FORK_PSI_IO", "/proc/pressure/io")) as f:
+                some = float(f.readline().split("avg60=")[1].split()[0])
+            return some < lim
+        except (OSError, ValueError, IndexError):
+            return True
 
     def _drop_ticket(self):
         if self.ticket:

@@ -29,6 +29,7 @@ def _iso(tmp_path, monkeypatch):
     monkeypatch.setenv("OT_TREE_FORK_GUARD_GB", "150")
     monkeypatch.setenv("OT_TREE_FORK_GUARD_PCT", "10")
     monkeypatch.delenv("OT_EVENT_TREE_ROOTS", raising=False)
+    monkeypatch.setenv("OT_TREE_FORK_PARALLEL", "1")      # the serial tests below; FORKLOCK_1201 sets 2 itself
 
 
 def test_guard_refuses_when_free_minus_tree_below_floor(tmp_path, monkeypatch):
@@ -163,3 +164,31 @@ def test_queue_is_fifo_and_only_head_time_counts(tmp_path):
     b.join(5)
     assert order == ["a", "b"]
     assert any("position 2 of 2" in m for m in msgs)
+
+
+def test_plan_fork_is_served_before_a_bulk_fork_and_two_forks_run_together(tmp_path, monkeypatch):
+    """FORKLOCK_1201: plan-class tickets sort first; a second slot opens while io pressure is low; a third waits."""
+    monkeypatch.setattr(TF, "COPY_LOCK_DIR", str(tmp_path / "locks"))
+    psi = tmp_path / "psi"; psi.write_text("some avg10=0.00 avg60=1.00 avg300=0.00 total=1\n")
+    monkeypatch.setenv("OT_TREE_FORK_PSI_IO", str(psi))
+    monkeypatch.setenv("OT_TREE_FORK_PARALLEL", "2")
+    a, b = TF.DestForkLock(poll_s=0.05, wait_s=2, out=lambda *_: None), TF.DestForkLock(poll_s=0.05, wait_s=2, out=lambda *_: None)
+    a.__enter__(); b.__enter__()                         # two slots: both enter at once
+    assert a.fd != b.fd
+    c = TF.DestForkLock(poll_s=0.05, wait_s=0.3, out=lambda *_: None)
+    with pytest.raises(TF.Busy):
+        c.__enter__()                                    # both slots busy
+    psi.write_text("some avg10=0.00 avg60=60.00 avg300=0.00 total=1\n")
+    a.__exit__(); b.__exit__()
+    d1 = TF.DestForkLock(poll_s=0.05, wait_s=2, out=lambda *_: None); d1.__enter__()
+    d2 = TF.DestForkLock(poll_s=0.05, wait_s=0.3, out=lambda *_: None)
+    with pytest.raises(TF.Busy):
+        d2.__enter__()                                   # high io pressure: the second slot stays shut for a bulk fork
+    monkeypatch.setenv("OT_HEAVY_PRIO", "plan")
+    d3 = TF.DestForkLock(poll_s=0.05, wait_s=2, out=lambda *_: None); d3.__enter__()   # plan class may use it
+    assert d3.ticket is None and d3.fd is not None
+    d1.__exit__(); d3.__exit__()
+    monkeypatch.delenv("OT_HEAVY_PRIO")
+    assert TF.DestForkLock._prio() == "1"
+    monkeypatch.setenv("OT_HEAVY_PRIO", "plan")
+    assert TF.DestForkLock._prio() == "0" and "0" < "1"
