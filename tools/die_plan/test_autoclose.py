@@ -252,6 +252,27 @@ def test_bus_bundle():
     eco = ac.solve(g, pj, ac.mkopts())
     assert len(eco['cuts']) == 8 and eco['lag'] == {'q': 1}, eco['stats']
 
+def test_margin_guard_band():
+    # target_ps > 0 is a guard band: every segment of a cut path must end with slack >= target, not only a filter
+    def chain():
+        b = Bld()
+        for i in range(8):
+            x = b.node('d[%d]' % i, 'in'); b1 = gate(b, 'b1_%d' % i, 'buf', [x], 100); b2 = gate(b, 'b2_%d' % i, 'buf', [b1], 100); b3 = gate(b, 'b3_%d' % i, 'buf', [b2], 100)
+            o = b.node('q[%d]' % i, 'out'); b.conn(b3, o, 'I')
+        return b.g()
+    g = chain(); pj = mini_sta(g, 345); assert len(pj['paths']) == 8
+    e0 = ac.solve(g, pj, ac.mkopts())
+    assert e0['lag'] == {'q': 1}, e0['lag']
+    pj2 = dict(pj); pj2['target_ps'] = 70.0; pj2['paths'] = [dict(p, slack=p['slack']) for p in pj['paths']]
+    e1 = ac.solve(g, pj2, ac.mkopts())
+    # a single register can no longer give every segment slack >= 70 ps: no one-flop cut is accepted for these paths
+    assert not e1['cuts'] and e1['skipped'], (len(e1['cuts']), e1['stats'])
+    # window arithmetic: the same path has a window without the margin, none with it
+    p0 = dict(slack=-140.0, points=[dict(arr=a) for a in (0, 100, 200, 300, 400)])
+    assert ac.compute_window(p0, 260, 60, 100)[:2] == (2, 2)
+    w = ac.compute_window(p0, 260 - 70, 60, 100, None, 70.0)
+    assert w[:2] != (2, 2) or w[2] is not None, w
+
 def test_budget_and_pad():
     b = Bld(); clk = b.node('clk', 'in'); x = b.node('x', 'in'); f0 = flop(b, 'f0', x, clk)
     b1 = gate(b, 'b1', 'buf', [f0], 100); b0 = gate(b, 'b0', 'buf', [b1], 100); b2 = gate(b, 'b2', 'buf', [b0], 100)

@@ -28,6 +28,7 @@ import argparse, copy, gzip, json, os, re, sys, time
 from array import array
 from collections import Counter
 
+NO_CUT = set()         # net names the apply side could not take a register on (solve --no-cut-nets FILE): rigid like the P2 nets
 INF = 10 ** 8          # finite INF; every flow < INF is checked
 ACL = 'acl_'
 
@@ -295,11 +296,11 @@ def maxflow(n, s, t, fu, fv, fc, use_scipy=None):
     return dinic(n, s, t, fu, fv, fc)
 
 # ------------------------------------------------------------------ windows
-def compute_window(path, Pp, clk2q, min_gain, win_ps=None):
+def compute_window(path, Pp, clk2q, min_gain, win_ps=None, margin=0.0):
     """returns (i0,i1,None) or (None,None,class). nets i0..i1 = indices of path points whose output net may take the flop"""
     pts = path['points']; m = len(pts) - 1
     if m < 1: return None, None, 'ARC-BOUND'
-    arr = [p['arr'] for p in pts]; B1 = arr[m] + path['slack']; B2 = Pp - clk2q
+    arr = [p['arr'] for p in pts]; B1 = arr[m] + path['slack'] - margin; B2 = Pp - clk2q   # margin: guard band (Pp is already reduced by it)
     feas = [i for i in range(m) if arr[i] <= B1 and arr[m] - arr[i] <= B2]
     if feas:
         if win_ps:
@@ -439,7 +440,7 @@ def lane_requests(M, pj, status, Pp, clk2q, o=None):
     out.sort(key=lambda r: r['worst_slack'])
     return out
 
-def port_decomp(p, Pp, ideal=False):
+def port_decomp(p, Pp, ideal=False, margin=0.0):
     """judge a port-start path by data delay relative to its launch clock, never by absolute arrival.
     cls: PORT-IN (cuttable; shift = launch latency to subtract), PORT-IN-BUDGET (in_delay alone exceeds the budget),
     CLK-LATENCY (would pass with capture_clk == launch_clk: the miss is a clock-latency difference of this frame).
@@ -448,7 +449,7 @@ def port_decomp(p, Pp, ideal=False):
     indel = p.get('in_delay'); d = dict(launch_clk=launch, capture_clk=cap, skew_ps=cap - launch, inferred=False, shift=0.0)
     if indel is None and launch: indel = arr0 - launch
     if launch or cap:
-        if p['slack'] - cap + launch >= 0:
+        if p['slack'] - cap + launch >= margin:
             d.update(cls='CLK-LATENCY', in_delay_ps=indel, frame_artefact_suspect=bool(ideal)); return d
     if indel is None:
         d['inferred'] = True
@@ -485,8 +486,9 @@ def forbidden_nets(M, latch_cut):
     latch_cut=False: any net whose launch cone starts at, or whose capture side ends at, a falling-phase element.
     latch_cut=True: only nets that feed a falling-phase element (latch/neg -> posedge nets stay cuttable)."""
     kind = M['kind']; N0 = M['N0']; nets = M['g']['nets']; idx = M['idx']
+    nocut = {j for j, net in enumerate(nets) if NO_CUT and net.get('name') in NO_CUT and M['nsrc'][j] >= 0}
     neg = [bool(M['latch'][i] or M['clkinv'][i]) for i in range(N0)]
-    if not any(neg): return set()
+    if not any(neg): return nocut
     din = _data_in(M); dout = _data_out(M); ln = set(); cn = set(); q = [i for i in range(N0) if neg[i]]
     st = list(q)
     while st:
@@ -513,7 +515,7 @@ def forbidden_nets(M, latch_cut):
                 w = idx[sk[0]]
                 if neg[w] or (kind[w] == 'comb' and w in cn): cneg = True; break
         if cneg or (lneg and not latch_cut): fb.add(j)
-    return fb
+    return fb | nocut
 
 def _check_layer(C, T, baseA):
     """P7: a unit layer must be forward-closed (no T->S data edge) and must not contain S-pinned components"""
@@ -631,7 +633,7 @@ def _solve1(g, pj, o=None, budget=None, state=None, it=None, price=64, unc=60, s
     ccomp = C['ccomp']; nc = C['nc']; nsrc, ns, ev, esn, erole = M['nsrc'], M['ns'], M['ev'], M['esn'], M['erole']
     nodes = g['nodes']; nets = g['nets']; kind = M['kind']
     lag0 = (state or {}).get('lag', {}); it = it if it is not None else (state or {}).get('iter', 0) + 1
-    period = pj.get('period_ps', 1000); Pp = period - unc - setup; target = pj.get('target_ps', 0)
+    period = pj.get('period_ps', 1000); target = pj.get('target_ps', 0); margin = max(0.0, float(target or 0)); Pp = period - unc - setup - margin   # target_ps > 0: guard band, every segment must end with slack >= target
     # bundles
     outb = {}
     for (k, b), i in M['first'].items():
@@ -678,11 +680,11 @@ def _solve1(g, pj, o=None, budget=None, state=None, it=None, price=64, unc=60, s
         lc_, cc_ = p.get('launch_clk') or 0.0, p.get('capture_clk') or 0.0
         if M['kind'][ei] == 'out' and p.get('out_delay') is not None and p['out_delay'] > Pp_i:
             rec(i, 'PORT-OUT-BUDGET', 'output delay %.0f ps alone exceeds the budget %.0f ps' % (p['out_delay'], Pp_i), out_delay_ps=p['out_delay'], launch_clk=lc_, capture_clk=cc_); continue
-        if M['kind'][si] != 'in' and pj.get('ideal_clocks') and (lc_ or cc_) and p['slack'] - cc_ + lc_ >= 0 and o.get('clk_latency', 'skip') != 'cut':
+        if M['kind'][si] != 'in' and pj.get('ideal_clocks') and (lc_ or cc_) and p['slack'] - cc_ + lc_ >= margin and o.get('clk_latency', 'skip') != 'cut':
             rec(i, 'CLK-LATENCY', 'passes with capture_clk == launch_clk: the miss is the clock-latency difference of this ideal-clock frame',
                 launch_clk=lc_, capture_clk=cc_, skew_ps=cc_ - lc_, inferred=False, frame_artefact_suspect=True); continue
         if M['kind'][si] == 'in':
-            dd = port_decomp(p, Pp_i, bool(pj.get('ideal_clocks')))
+            dd = port_decomp(p, Pp_i, bool(pj.get('ideal_clocks')), margin)
             ex = {k: v for k, v in dd.items() if k not in ('cls', 'shift')}
             if dd['cls'] == 'CLK-LATENCY' and o.get('clk_latency', 'skip') != 'cut':
                 rec(i, 'CLK-LATENCY', 'miss is the launch/capture clock latency difference of this frame (not cuttable)', port=nodes[si].get('name'), **ex)
@@ -698,7 +700,7 @@ def _solve1(g, pj, o=None, budget=None, state=None, it=None, price=64, unc=60, s
             if any(esn[e] == ei and erole[e] == 1 for e in range(ns[jl], ns[jl + 1])) and o.get('recovery', 'skip') != 'cut':
                 rec(i, 'RECOVERY', 'areset capture pin'); continue
         if force_port: i0 = i1 = 0; cls = None; portcut[i] = M['nbund'].get(si) or nodes[si].get('name')
-        else: i0, i1, cls = compute_window(pw, Pp_i, clk2q, min_gain, win_ps)
+        else: i0, i1, cls = compute_window(pw, Pp_i, clk2q, min_gain, win_ps, margin)
         if cls:
             t_, k_, d_, an_ = arc_split(pw, nodes, M['idx'])
             if t_ == 'wire' and o.get('arc_wire'):
@@ -1352,22 +1354,22 @@ def cert(before, after, state, verbose=True):
 # ------------------------------------------------------------------ classify
 def classify(g, pj, o=None, unc=60, setup=25, clk2q=60, min_gain=100):
     o = o or mkopts(); M = build_model(g, o); C = condense(M); cc = C['ccomp']; latch_ok = o.get('latch', 'skip') == 'cut'
-    period = pj.get('period_ps', 1000); Pp = period - unc - setup; target = pj.get('target_ps', 0); out = []
+    period = pj.get('period_ps', 1000); target = pj.get('target_ps', 0); margin = max(0.0, float(target or 0)); Pp = period - unc - setup - margin; out = []
     nodes = g['nodes']; idx = M['idx']; nsrc, ns, esn, erole, ev = M['nsrc'], M['ns'], M['esn'], M['erole'], M['ev']
     for i, p in enumerate(pj['paths']):
         if p['slack'] >= target: continue
         pts = p['points']; si = idx[pts[0]['node']]; ei = idx[pts[-1]['node']]; kd = M['kind']
         cls = None
         if (M['latch'][si] or M['latch'][ei]) and not latch_ok: cls = 'LATCH-START' if M['latch'][si] else 'LATCH-END'
-        elif kd[si] == 'in': cls = port_decomp(p, Pp, bool(pj.get('ideal_clocks')))['cls']
+        elif kd[si] == 'in': cls = port_decomp(p, Pp, bool(pj.get('ideal_clocks')), margin)['cls']
         elif kd[ei] == 'out' and p.get('out_delay') is not None and p['out_delay'] > Pp: cls = 'PORT-OUT-BUDGET'
-        elif pj.get('ideal_clocks') and (p.get('launch_clk') or p.get('capture_clk')) and p['slack'] - (p.get('capture_clk') or 0) + (p.get('launch_clk') or 0) >= 0: cls = 'CLK-LATENCY'
+        elif pj.get('ideal_clocks') and (p.get('launch_clk') or p.get('capture_clk')) and p['slack'] - (p.get('capture_clk') or 0) + (p.get('launch_clk') or 0) >= margin: cls = 'CLK-LATENCY'
         elif kd[ei] == 'out': cls = 'PORT-OUT'
         else:
             jl = M['netpos'].get(pts[-2]['net']) if len(pts) > 1 else None
             if jl is not None and nsrc[jl] >= 0 and any(esn[e] == ei and erole[e] == 1 for e in range(ns[jl], ns[jl + 1])): cls = 'RECOVERY'
         if cls is None:
-            i0, i1, c2 = compute_window(p, Pp, clk2q, min_gain)
+            i0, i1, c2 = compute_window(p, Pp, clk2q, min_gain, None, margin)
             if c2 == 'ARC-BOUND':
                 t_, k_, d_, an_ = arc_split(p, nodes, idx); cls = 'ARC-WIRE' if t_ == 'wire' else 'ARC-CELL'
             if c2 is None:
@@ -1412,7 +1414,7 @@ def main(argv=None):
     s.add_argument('--min-gain-ps', type=float, default=100); s.add_argument('--max-flops-per-path', type=int, help='default 64; 0 = unlimited')
     s.add_argument('--lanes'); s.add_argument('--lane-mode', choices=['off', 'declared', 'auto']); s.add_argument('--lane-price', type=int, default=16)
     s.add_argument('--path-cost', type=int, default=16); s.add_argument('--lane-widen', type=int, default=4)
-    s.add_argument('--no-scipy', action='store_true'); common(s)
+    s.add_argument('--no-scipy', action='store_true'); s.add_argument('--no-cut-nets', help='file of net names (one per line) that must not take a register'); common(s)
     a = sp.add_parser('apply-graph'); a.add_argument('graph'); a.add_argument('eco'); a.add_argument('--out', required=True)
     m = sp.add_parser('merge'); m.add_argument('state'); m.add_argument('eco')
     pd = sp.add_parser('pad'); pd.add_argument('graph'); pd.add_argument('state'); pd.add_argument('--budget', required=True); pd.add_argument('--out', required=True)
@@ -1428,6 +1430,8 @@ def main(argv=None):
                       latch_frac=A.latch_budget_frac, arc_wire=A.arc_wire or fr, port_in=A.port_in or ('cut' if fr else 'skip'), clk_latency=A.clk_latency or 'skip')
     if A.cmd == 'solve':
         g = load_json(A.graph); pj = load_json(A.paths)
+        if A.no_cut_nets and os.path.exists(A.no_cut_nets):
+            with open(A.no_cut_nets) as fh: NO_CUT.update(l.strip() for l in fh if l.strip())
         st = load_json(A.state) if A.state and os.path.exists(A.state) else None
         bud = load_json(A.budget) if A.budget else None
         fr = A.profile == 'free'

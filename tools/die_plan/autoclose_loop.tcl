@@ -15,7 +15,8 @@ set acl_extra [acl_env ACL_SOLVE_ARGS ""]
 set acl_prev {}; set acl_hold0 [acl_hold before $acl_out]
 set acl_nocut_ok [expr {![catch {exec {*}$acl_py solve -h} hh] && [string match {*--no-cut-nets*} $hh]}]
 set acl_nocut_file $acl_out/uncut_nets.txt
-set acl_retries 0; set acl_exit 0; set acl_redo 0
+catch {file delete $acl_nocut_file}
+set acl_retries 0; set acl_exit 0; set acl_redo 0; set acl_unc 0
 proc acl_finish_graph {} { upvar acl_out acl_out acl_iter acl_iter; set fg [open $acl_out/final_graph.txt w]; puts $fg graph_$acl_iter.json; close $fg }
 while {1} {
  if {!$acl_redo} {
@@ -52,7 +53,8 @@ while {1} {
   if {$ncut == 0} { puts "ACL no new cut at iter $acl_iter"; break }
   acl_grt_begin
   odb::dbDatabase_beginEco $blk0
-  lassign [acl_apply $acl_out/eco_$acl_iter.json $acl_iter] fl made sk nets cl
+  if {[catch {acl_apply $acl_out/eco_$acl_iter.json $acl_iter} ares]} { puts "ACL apply ERROR: $ares\n$::errorInfo"; exit 4 }
+  lassign $ares fl made sk nets cl
   odb::dbDatabase_endEco $blk0
   acl_grt_end
   if {$sk > 0 || $made == 0} {
@@ -60,7 +62,7 @@ while {1} {
     odb::dbDatabase_undoEco $blk0
     acl_estimate
     puts "ACL layer $acl_iter NOT applied ($sk cut(s) failed, see $acl_nocut_file): undone, state not merged"
-    if {$acl_nocut_ok && $acl_retries < 3} { incr acl_retries; set acl_redo 1; continue }
+    if {$acl_nocut_ok && $acl_retries < 8} { incr acl_retries; set acl_redo 1; continue }
     puts "ACL solver has no --no-cut-nets: stopping"; set acl_exit 3; break
   }
   set acl_lastflops $fl; set acl_lastcells $cl
@@ -70,11 +72,18 @@ while {1} {
   acl_estimate
   catch { acl_clk_spread [dict get $d iter] } e; if {$e ne ""} { puts "ACL CLKSPREAD error: $e" }
   # no repair between iterations: the certificate compares exact connectivity of the first and the last graph
+  if {$::acl_reach_fail} {
+    puts "ACL iter $acl_iter CLOCK-REACH-FAIL: acl.odb stays uncertified"
+    puts $acl_tsv "$acl_iter\tCLOCK-REACH-FAIL\t-\t-\t$acl_flops\t$acl_cells\t$acl_lb\t0"
+    set fh [open $acl_out/CLOCK-REACH-FAIL w]; puts $fh "iter $acl_iter"; close $fh
+    set acl_exit 5; set acl_unc 1
+    break
+  }
   incr acl_iter
 }
 acl_finish_graph
 # the certifiable DB is the one the final graph describes
-if {[acl_env ACL_WRITE 1] eq "1"} { ord::write_db $acl_out/acl.odb }
+if {[acl_env ACL_WRITE 1] eq "1"} { ord::write_db $acl_out/[expr {$acl_unc ? "acl.UNCERTIFIED.odb" : "acl.odb"}] }
 acl_estimate
 acl_hold after $acl_out
 acl_sdc_exceptions [expr {[info exists ::ot_pp_sdc] && [file isfile $::ot_pp_sdc] ? $::ot_pp_sdc : "/work/constraint.sdc"}] $acl_out/sdc_exceptions.txt

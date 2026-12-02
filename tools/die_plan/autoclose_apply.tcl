@@ -64,10 +64,78 @@ proc acl_leaf_drv {net} {
   dict set ::acl_leafdrv $key $r
   return $r
 }
+# ---- (a)/(b) clock reach ----
+proc acl_reach_dist {} { set e [acl_env ACL_REACH_DIST ""]; if {$e ne ""} { return $e }; return [acl_leaf_dist] }
+# Manhattan distance (um) from x,y to the nearest free-running leaf of clock root `root` that a new leaf buffer can be copied from (a plain
+# buffer / inverter driver).  A leaf without room is still a reach anchor: the new leaf buffer hangs on that leaf's parent net, so only
+# the distance to a leaf matters here, not its fill (the fill is handled by the clustering of acl_assign_clocks).
+proc acl_leaf_room_dist {root x y stages cap} {
+  set bd 1e30
+  foreach l $::acl_leaves {
+    lassign $l ln lx ly n lroot
+    if {$lroot ne $root} continue
+    if {[lindex [acl_clk_info $ln] 1]} continue
+    set d [expr {abs($lx - $x) + abs($ly - $y)}]
+    if {$d < $bd && [llength [acl_leaf_drv $ln]]} { set bd $d }
+  }
+  return $bd
+}
+# (a) a flop site farther than the distance limit from every leaf with room moves along the cut net (driver -> centroid of the T sinks)
+# to the point nearest to such a leaf.  plan items carry geo = {drvx drvy sinkx sinky} as element 10.  Returns the plan with new x,y.
+proc acl_move_sites {plan} {
+  set ::acl_leaves {}; set ::acl_leaf_add [dict create]; set ::acl_leafdrv [dict create]
+  acl_leaf_index
+  set cap [acl_leaf_cap]; set dist [acl_leaf_dist]
+  set out {}; set nmv 0; set nfar 0
+  foreach pl $plan {
+    lassign $pl k c net clkinst clkpin clknet x y mv stages geo
+    set root [acl_clock_root $clknet]
+    set d0 [acl_leaf_room_dist $root $x $y $stages $cap]
+    if {$d0 > $dist} {
+      incr nfar
+      if {[llength $geo] == 4} {
+        lassign $geo dx dy sx sy
+        set bd $d0; set bx $x; set by $y
+        for {set i 0} {$i <= 20} {incr i} {
+          set t [expr {$i / 20.0}]
+          set px [expr {$dx + ($sx - $dx) * $t}]; set py [expr {$dy + ($sy - $dy) * $t}]
+          set d [acl_leaf_room_dist $root $px $py $stages $cap]
+          if {$d < $bd - 1e-9} { set bd $d; set bx $px; set by $py }
+        }
+        if {$bx != $x || $by != $y} {
+          incr nmv
+          if {$nmv <= 40} { puts [format "ACL clock reach: flop site of %s moved (%.1f,%.1f) -> (%.1f,%.1f) along the cut net, nearest leaf with room %.1f -> %.1f um (limit %s)" [dict get $c name] $x $y $bx $by $d0 $bd $dist] }
+          set x $bx; set y $by
+        }
+      }
+    }
+    lappend out [list $k $c $net $clkinst $clkpin $clknet $x $y $mv $stages $geo]
+  }
+  puts "ACL clock reach: $nfar of [llength $plan] flop sites farther than $dist um from a leaf of their clock root, $nmv moved (first 40 logged)"
+  return $out
+}
+# nearest pin of a net to x,y: {dist x y}
+proc acl_nearest_pin {net x y} {
+  set blk [ord::get_db_block]; set dbu [expr {double([$blk getDbUnitsPerMicron])}]
+  set bd 1e30; set bx $x; set by $y
+  foreach it [$net getITerms] {
+    if {[string match acl_ck_* [[$it getInst] getName]]} continue   ;# pins of earlier new leaves / repeaters hang on the net via long branches: never an anchor
+    lassign [$it getAvgXY] ok px py
+    if {!$ok} continue
+    set px [expr {$px / $dbu}]; set py [expr {$py / $dbu}]
+    set d [expr {abs($px - $x) + abs($py - $y)}]
+    if {$d < $bd} { set bd $d; set bx $px; set by $py }
+  }
+  return [list $bd $bx $by]
+}
+
 # assign a clock net to every planned cut: nearest leaf of the same root that is free-running, within the distance limit and
 # with room under the cap (existing sinks + new); else queue it for a new leaf buffer.  Returns {assign clusters failed}
 #   assign: dict idx -> net object | cluster id (integer); clusters: list of {template_drv parentnet cx cy members}
+proc acl_root_family {root} { regsub {_t[0-9]+$} $root {} f; return $f }
+set acl_ntapfb 0
 proc acl_assign_clocks {plan} {
+  set ::acl_ntapfb 0
   set ::acl_leaves {}; set ::acl_leaf_add [dict create]; set ::acl_leafdrv [dict create]
   acl_leaf_index
   set cap [acl_leaf_cap]; set dist [acl_leaf_dist]
@@ -75,7 +143,7 @@ proc acl_assign_clocks {plan} {
   set idx -1
   foreach pl $plan {
     incr idx
-    lassign $pl k c net clkinst clkpin clknet x y mv stages
+    lassign $pl k c net clkinst clkpin clknet x y mv stages geo
     set root [acl_clock_root $clknet]
     set best ""; set bd 1e30; set tmpl ""; set td 1e30
     foreach l $::acl_leaves {
@@ -86,6 +154,23 @@ proc acl_assign_clocks {plan} {
       if {$d < $td && [llength [acl_leaf_drv $ln]]} { set td $d; set tmpl $ln }
       set extra [expr {[dict exists $::acl_leaf_add $ln] ? [dict get $::acl_leaf_add $ln] : 0}]
       if {$d <= $dist && $n + $extra + $stages <= $cap && $d < $bd} { set bd $d; set best $ln }
+    }
+    # ACL_TAP_FALLBACK=1: the tap (clock port clk_t<N>) of this flop has no leaf within reach: take the nearest leaf of another tap of the
+    # same clock family (clk_t7 -> clk_t<M>; taps are balanced to one latency window) when that is closer than the own tree by more than
+    # ACL_TAP_PENALTY um (default 100); a chain of repeaters on the own tap costs ~40 ps per 60 um
+    if {$best eq "" && $td > $dist && [acl_env ACL_TAP_FALLBACK 0] eq "1"} {
+      set fam [acl_root_family $root]; set td2 1e30; set tmpl2 ""; set bd2 1e30; set best2 ""
+      foreach l $::acl_leaves {
+        lassign $l ln lx ly n lroot
+        if {$lroot eq $root || [acl_root_family $lroot] ne $fam} continue
+        if {[lindex [acl_clk_info $ln] 1]} continue
+        set d [expr {abs($lx - $x) + abs($ly - $y)}]
+        if {$d < $td2 && [llength [acl_leaf_drv $ln]]} { set td2 $d; set tmpl2 $ln }
+        set extra [expr {[dict exists $::acl_leaf_add $ln] ? [dict get $::acl_leaf_add $ln] : 0}]
+        if {$d <= $dist && $n + $extra + $stages <= $cap && $d < $bd2} { set bd2 $d; set best2 $ln }
+      }
+      if {$best2 ne ""} { set best $best2; incr ::acl_ntapfb }
+      if {$best eq "" && $tmpl2 ne "" && $td2 + [acl_env ACL_TAP_PENALTY 100] < $td} { set tmpl $tmpl2; incr ::acl_ntapfb }
     }
     if {$best ne ""} { dict incr ::acl_leaf_add $best $stages; dict set assign $idx $best; continue }
     if {$tmpl eq ""} { lappend failed [list [dict get $c name] "no leaf clock buffer of root $root to copy"]; continue }
@@ -107,6 +192,13 @@ proc acl_assign_clocks {plan} {
       foreach w $mem { lappend ids [lindex $w 0]; set cx [expr {$cx + [lindex $w 1]}]; set cy [expr {$cy + [lindex $w 2]}] }
       set cx [expr {$cx / [llength $mem]}]; set cy [expr {$cy / [llength $mem]}]
       set cid [llength $clusters]
+      # reach budget: a cluster whose parent net is more than ACL_REACH_MAXREP repeater hops of the distance limit away from its centre is
+      # not attached by a chain: its cuts fail (all-or-nothing) and the solver re-solves without those nets (--no-cut-nets)
+      set qd [lindex [acl_nearest_pin [lindex [acl_leaf_drv $stm] 2] $cx $cy] 0]
+      set nneed [expr {int(ceil($qd / [acl_reach_dist])) - 1}]
+      if {$nneed > [acl_env ACL_REACH_MAXREP 6]} {
+        foreach id $ids { lappend failed [list [dict get [lindex [lindex $plan $id] 1] name] [format "clock reach: parent net %s is %.0f um from the flop site (%d repeaters needed, limit %s)" $pn $qd $nneed [acl_env ACL_REACH_MAXREP 6]]] }
+      }
       lappend clusters [list $stm $pn $cx $cy $ids $sum]
       foreach w $mem { dict set assign [lindex $w 0] $cid }
       set rem [lmap w $rem {if {[lsearch -exact $ids [lindex $w 0]] >= 0} continue; set w}]
@@ -114,34 +206,83 @@ proc acl_assign_clocks {plan} {
   }
   return [list $assign $clusters $failed]
 }
-# F1(d): clock arrival (ps, max rise) at the CLK pins of the new flops vs the other sinks of the same clock nets (min / median / max)
+# F1(d)+(c): clock arrival (ps, max rise) at the CLK pins of the new flops vs the other (non-acl) sinks of the same clock net, or, for a new
+# acl_ck leaf, of the template leaf net it was copied from (::acl_ckref).  Per-flop outliers (> reference max + ACL_OUTLIER_PS, default 100)
+# are logged as ACL CLKOUTLIER; any outlier > ACL_OUTLIER_FAIL_PS (300) sets ::acl_reach_fail (the loop then stops: CLOCK-REACH-FAIL).
+set acl_reach_fail 0
+set acl_ckref [dict create]
+proc acl_glob_esc {nm} { return [string map {\\ \\\\ [ \\[ ] \\] * \\* ? \\?} $nm] }
+proc acl_net_clkpins {nm} {
+  # {pinname arrival} for every */CLK pin of the net
+  set r {}
+  set no [get_nets -quiet [acl_glob_esc $nm]]
+  if {$no eq ""} { return $r }
+  foreach pin [get_pins -of_objects $no] {
+    set pn [get_full_name $pin]
+    if {![string match */CLK $pn]} continue
+    set a [get_property $pin arrival_max_rise]
+    if {![string is double -strict $a]} continue
+    lappend r [list $pn $a]
+  }
+  return $r
+}
 proc acl_clk_spread {iter} {
+  set ::acl_reach_fail 0
   if {[acl_env ACL_SPREAD 1] ne "1"} return
   set blk [ord::get_db_block]
-  set mine {}; set nb {}; set seen [dict create]; set t0 [clock seconds]; set maxn [acl_env ACL_SPREAD_N 60]
+  set t0 [clock seconds]; set tmax [acl_env ACL_SPREAD_SEC 900]
+  set oth [acl_env ACL_OUTLIER_PS 100]; set ofail [acl_env ACL_OUTLIER_FAIL_PS 300]
+  set bynet [dict create]
   foreach f [$blk getInsts] {
-    if {[dict size $seen] >= $maxn || [clock seconds] - $t0 > 120} break
     set nm [$f getName]
-    if {![string match acl_${iter}_* $nm] || [string match *_i $nm] || [string match acl_ck_* $nm]} continue
-    foreach it [$f getITerms] { if {[acl_isclk $it]} {
-      set n [$it getNet]; if {$n eq "NULL" || [dict exists $seen [$n getName]]} continue
-      dict set seen [$n getName] 1
-      if {[catch {
-        foreach pin [get_pins -of_objects [get_nets [$n getName]]] {
-          set pn [get_full_name $pin]
-          if {![string match */CLK $pn]} continue
-          set a [get_property $pin arrival_max_rise]
-          if {![string is double -strict $a]} continue
-          if {[string match acl_* $pn]} { lappend mine $a } else { lappend nb $a }
-        }
-      } e]} { puts "ACL CLKSPREAD error: $e"; break }
+    if {![string match acl_${iter}_* $nm] || [string match *_i $nm] || [string match acl_ck* $nm]} continue
+    foreach it [$f getITerms] { if {[acl_isclk $it] && [$it isInputSignal]} {
+      set n [$it getNet]; if {$n ne "NULL"} { dict lappend bynet [$n getName] $nm }
     } }
+  }
+  set mine {}; set nb {}; set outl {}; set noref {}; set refmax [dict create]; set nnet 0; set trunc 0
+  dict for {nn flops} $bynet {
+    if {[clock seconds] - $t0 > $tmax} { set trunc 1; break }
+    incr nnet
+    if {[catch {
+      set own [acl_net_clkpins $nn]
+      set rn $nn; if {[dict exists $::acl_ckref $nn]} { set rn [dict get $::acl_ckref $nn] }
+      if {$rn eq $nn} { set refpins $own } else { set refpins [acl_net_clkpins $rn] }
+      set rm ""
+      foreach p $refpins { lassign $p pn a; if {[string match acl_* $pn]} continue; lappend nb $a; if {$rm eq "" || $a > $rm} { set rm $a } }
+      foreach p $own {
+        lassign $p pn a
+        if {![string match acl_${iter}_* $pn]} continue
+        lappend mine $a
+        if {$rm eq ""} { lappend noref [list [string range $pn 0 end-4] $nn $a]; continue }
+        if {$a > $rm + $oth} { lappend outl [list [string range $pn 0 end-4] $nn $a $rm [expr {$a - $rm}]] }
+      }
+    } e]} { puts "ACL CLKSPREAD error: $e"; break }
   }
   foreach {lab l} [list acl_flops $mine neighbours $nb] {
     if {![llength $l]} { puts "ACL CLKSPREAD iter $iter $lab: n/a"; continue }
     set s [lsort -real $l]
-    puts [format "ACL CLKSPREAD iter %s %s: n %d min %.1f median %.1f max %.1f ps (%d clock nets sampled)" $iter $lab [llength $s] [lindex $s 0] [lindex $s [expr {[llength $s]/2}]] [lindex $s end] [dict size $seen]]
+    puts [format "ACL CLKSPREAD iter %s %s: n %d min %.1f median %.1f max %.1f ps (%d clock nets sampled%s)" $iter $lab [llength $s] [lindex $s 0] [lindex $s [expr {[llength $s]/2}]] [lindex $s end] $nnet [expr {$trunc ? ", TRUNCATED by time guard" : ""}]]
   }
+  # flops whose own / template net has no non-acl sink to compare with: judged against the largest neighbour arrival of all sampled nets
+  if {[llength $noref]} {
+    set gmax [lindex [lsort -real $nb] end]
+    if {$gmax ne ""} {
+      foreach r $noref { lassign $r fn nn a; if {$a > $gmax + $oth} { lappend outl [list $fn $nn $a $gmax [expr {$a - $gmax}]] } }
+    }
+    puts "ACL CLKSPREAD iter $iter: [llength $noref] acl flops had no same-net neighbour, compared with the global neighbour max [format %.1f $gmax] ps"
+  }
+  set outl [lsort -real -decreasing -index 4 $outl]
+  set worst 0.0; set nbig 0; set i 0
+  foreach o $outl {
+    lassign $o fn nn a rm d
+    if {$d > $worst} { set worst $d }
+    if {$d > $ofail} { incr nbig }
+    if {$i < 300} { puts [format "ACL CLKOUTLIER iter %s flop %s clock_net %s arrival %.1f neighbour_max %.1f delta +%.1f ps" $iter $fn $nn $a $rm $d] }
+    incr i
+  }
+  puts "ACL CLKOUTLIERS iter $iter: [llength $outl] flops > +$oth ps over neighbours, $nbig > +$ofail ps, worst +[format %.1f $worst] ps"
+  if {$nbig > 0} { set ::acl_reach_fail 1; puts "ACL CLOCK-REACH-FAIL iter $iter: $nbig acl flops arrive > +$ofail ps after their neighbours (worst +[format %.1f $worst] ps)" }
 }
 proc acl_clock_net {x y orig} {
   set mode [acl_env ACL_CLK auto]
@@ -252,10 +393,19 @@ proc acl_apply {ecofile iter} {
     }
     if {$bad eq "" && ![llength $mv]} { set bad "no T sinks" }
     if {$bad ne ""} { lappend ::acl_failed [list $nm $bad]; continue }
-    lappend plan [list $k $c $net $clkinst $clkpin $clknet $x $y $mv $stages]
+    set geo {}
+    set drvn [lindex [dict get $c drv] 0]
+    if {![lindex $::acl_isport $drvn]} {
+      lassign [acl_node_xy $drvn] gdx gdy
+      set sxs 0.0; set sys 0.0; set ns 0
+      foreach m $mv { lassign $m o isb; if {$isb} continue
+        lassign [[$o getInst] getLocation] la lb; set sxs [expr {$sxs + $la / $dbu}]; set sys [expr {$sys + $lb / $dbu}]; incr ns }
+      if {$ns} { set geo [list $gdx $gdy [expr {$sxs / $ns}] [expr {$sys / $ns}]] }
+    }
+    lappend plan [list $k $c $net $clkinst $clkpin $clknet $x $y $mv $stages $geo]
   }
   if {[llength $::acl_failed]} {
-    set fo [open [acl_env ACL_OUT /out]/uncut_nets.txt w]
+    set fo [open [acl_env ACL_OUT /out]/uncut_nets.txt a]
     foreach f $::acl_failed { puts $fo [lindex $f 0]; puts "ACL FAILED cut [lindex $f 0]: [lindex $f 1]" }
     close $fo
     puts "ACL apply iter $iter: [llength $::acl_failed] of [llength [dict get $d cuts]] cuts cannot be applied: nothing edited"
@@ -265,9 +415,10 @@ proc acl_apply {ecofile iter} {
   set legacy [expr {[acl_env ACL_CLK auto] eq "same" || ([acl_env ACL_CLK auto] eq "auto" && [acl_env OT_POSTPLACE_WORST 0] eq "1")}]
   set assign [dict create]; set clusters {}
   if {!$legacy} {
+    set plan [acl_move_sites $plan]
     lassign [acl_assign_clocks $plan] assign clusters cfail
     if {[llength $cfail]} {
-      set fo [open [acl_env ACL_OUT /out]/uncut_nets.txt w]
+      set fo [open [acl_env ACL_OUT /out]/uncut_nets.txt a]
       foreach f $cfail { puts $fo [lindex $f 0]; puts "ACL FAILED cut [lindex $f 0]: [lindex $f 1]" }
       close $fo
       set ::acl_failed $cfail
@@ -275,31 +426,61 @@ proc acl_apply {ecofile iter} {
     }
   }
   # new leaf buffers (same master as the nearest leaf buffer, same parent net => same insertion delay to first order)
-  set ckcells 0; set cknets {}
+  set ckcells 0; set cknets {}; set ::acl_nchain 0; set ::acl_nrep 0
   set n 0
   foreach cl $clusters {
     lassign $cl tm pn cx cy ids sum
     set tdrv [acl_leaf_drv $tm]
     lassign $tdrv tinst tmaster tparent tinpin tout
     set bname "acl_ck_${iter}_$n"
+    # (b) reach: the new leaf must not hang on a parent net stretched over more than the distance limit: repeater chain from the parent net
+    set reach [acl_reach_dist]
+    lassign [acl_nearest_pin $tparent $cx $cy] qd qx qy
+    set parent_use $tparent; set nrep 0
+    if {$qd > $reach} {
+      set nrep [expr {int(ceil($qd / $reach)) - 1}]
+      if {[regexp {^(INV|CKINV)} [$tmaster getName]] && ($nrep % 2)} { incr nrep }   ;# an inverting template: even chain keeps the polarity
+      set prev $tparent
+      for {set r 1} {$r <= $nrep} {incr r} {
+        set rname "acl_ck_r_${iter}_${n}_$r"
+        set ri [odb::dbInst_create $blk $tmaster $rname]
+        set rn [odb::dbNet_create $blk ${rname}_n]
+        foreach bit [$ri getITerms] {
+          if {[$bit getSigType] eq "POWER" || [$bit getSigType] eq "GROUND"} continue
+          if {[[$bit getMTerm] getIoType] eq "OUTPUT"} { $bit connect $rn } else { $bit connect $prev }
+        }
+        $rn setSigType CLOCK
+        set rx [expr {$qx + ($cx - $qx) * $r / double($nrep + 1)}]; set ry [expr {$qy + ($cy - $qy) * $r / double($nrep + 1)}]
+        $ri setLocation [expr {int($rx * $dbu - [$tmaster getWidth] / 2)}] [expr {int($ry * $dbu - [$tmaster getHeight] / 2)}]; $ri setPlacementStatus PLACED
+        dict set ::acl_ckref [$rn getName] [$tm getName]
+        incr ckcells
+        set prev $rn
+      }
+      set parent_use $prev
+      incr ::acl_nchain; incr ::acl_nrep $nrep
+      puts [format "ACL clock reach: leaf %s parent %s nearest pin %.1f um (limit %s): chain of %d x %s from the parent net" $bname [$tparent getName] $qd $reach $nrep [$tmaster getName]]
+    }
     set bi [odb::dbInst_create $blk $tmaster $bname]
     set bn [odb::dbNet_create $blk ${bname}_n]
     foreach bit [$bi getITerms] {
       if {[$bit getSigType] eq "POWER" || [$bit getSigType] eq "GROUND"} continue
-      if {[[$bit getMTerm] getIoType] eq "OUTPUT"} { $bit connect $bn } else { $bit connect $tparent }
+      if {[[$bit getMTerm] getIoType] eq "OUTPUT"} { $bit connect $bn } else { $bit connect $parent_use }
     }
     $bn setSigType CLOCK
     set bw [$tmaster getWidth]; set bh [$tmaster getHeight]
     $bi setLocation [expr {int($cx * $dbu - $bw / 2)}] [expr {int($cy * $dbu - $bh / 2)}]; $bi setPlacementStatus PLACED
+    dict set ::acl_ckref [$bn getName] [$tm getName]
     lappend cknets $bn; incr ckcells
     puts "ACL clock leaf $bname [$tmaster getName] parent [$tparent getName] sinks $sum at [format %.1f $cx] [format %.1f $cy] (template leaf [$tm getName])"
     incr n
   }
+  if {$::acl_ntapfb} { puts "ACL clock reach: $::acl_ntapfb flop sites / new leaves took a leaf of another tap of the same clock family (ACL_TAP_FALLBACK)" }
+  puts "ACL clock reach: $::acl_nchain of [llength $clusters] new leaves needed a repeater chain ($::acl_nrep repeaters)"
   set made 0; set flops 0; set cells 0; set nets {}
   set pidx -1
   foreach pl $plan {
     incr pidx
-    lassign $pl k c net clkinst clkpin clknet x y mv stages
+    lassign $pl k c net clkinst clkpin clknet x y mv stages geo
     if {!$legacy} {
       set a [dict get $assign $pidx]
       if {[string is integer -strict $a]} { set clknet_use [lindex $cknets $a] } else { set clknet_use $a }
