@@ -15,6 +15,7 @@ the metal along the seams for different-net spacing: stitching is not assumed cl
 import argparse
 import bisect
 import collections
+import hashlib
 import json
 import os
 import re
@@ -278,6 +279,63 @@ def routable(net):
 THIN_UM = 3.0            # a seam crossing whose guide reaches less than this to either side is "thin" (two gcells)
 
 
+def cache_master_obstructions(master, orient, layers):
+    """Copy oriented local OBS coordinates once, outside SWIG's per-instance loop."""
+    w, h = master.getWidth(), master.getHeight()
+    transform = {
+        'R0': lambda x, y: (x, y),
+        'MY': lambda x, y: (w - x, y),
+        'MX': lambda x, y: (x, h - y),
+        'R180': lambda x, y: (w - x, h - y),
+        'R90': lambda x, y: (h - y, x),
+        'R270': lambda x, y: (y, w - x),
+        'MXR90': lambda x, y: (y, x),
+        'MYR90': lambda x, y: (h - y, w - x),
+    }[orient]
+    rows = []
+    for box in master.getObstructions():
+        layer = box.getTechLayer()
+        if layer is None or layer.getName() not in layers:
+            continue
+        ax, ay = transform(box.xMin(), box.yMin())
+        bx, by = transform(box.xMax(), box.yMax())
+        rows.append((layer.getName(), min(ax, bx), min(ay, by), max(ax, bx), max(ay, by)))
+    if not rows:
+        return rows, ()
+    bounds = (min(r[1] for r in rows), min(r[2] for r in rows),
+              max(r[3] for r in rows), max(r[4] for r in rows))
+    return rows, bounds
+
+
+def add_master_seam_blocks(inst, xs, ys, layers, band, cache, blocked):
+    """Project only cached rectangles within the same stock seam band."""
+    bounds = inst.getBBox()
+    origin_x, origin_y = bounds.xMin(), bounds.yMin()
+    master = inst.getMaster()
+    orient = str(inst.getOrient())
+    key = master.getLib().getId(), master.getId(), orient
+    if key not in cache:
+        cache[key] = cache_master_obstructions(master, orient, layers)
+    rows, extent = cache[key]
+    if not rows:
+        return
+    x0, y0, x1, y1 = extent
+    first_x = max(1, bisect.bisect_left(xs, origin_x + x0 - band))
+    last_x = min(len(xs) - 1, bisect.bisect_right(xs, origin_x + x1 + band))
+    first_y = max(1, bisect.bisect_left(ys, origin_y + y0 - band))
+    last_y = min(len(ys) - 1, bisect.bisect_right(ys, origin_y + y1 + band))
+    for seam in xs[first_x:last_x]:
+        local = seam - origin_x
+        for layer, ax, ay, bx, by in rows:
+            if ax - band <= local <= bx + band:
+                blocked[0, seam, layer].append((ay + origin_y, by + origin_y))
+    for seam in ys[first_y:last_y]:
+        local = seam - origin_y
+        for layer, ax, ay, bx, by in rows:
+            if ay - band <= local <= by + band:
+                blocked[1, seam, layer].append((ax + origin_x, bx + origin_x))
+
+
 def plan_seams(block, layers, xs, ys, thin_um=THIN_UM, deep_first=True):
     """(terms {tile: {net: [[edge, layer, track]]}}, seams [[net, axis, seam, layer, track]], stats, tiles with work,
     thin [[net, axis, seam, layer, track, depth_dbu]]): the terminals placed on a thin crossing (class THIN-SEAM-GUIDE:
@@ -334,23 +392,13 @@ def plan_seams(block, layers, xs, ys, thin_um=THIN_UM, deep_first=True):
     for o in block.getObstructions():
         b = o.getBBox()
         add(b.getTechLayer().getName(), (b.xMin(), b.yMin(), b.xMax(), b.yMax()))
+    obstruction_cache = {}
     for i in block.getInsts():
         b = i.getBBox()
         if all(not (b.xMin() - band <= s <= b.xMax() + band) for s in xs[1:-1]) and \
                 all(not (b.yMin() - band <= s <= b.yMax() + band) for s in ys[1:-1]):
             continue
-        m = i.getMaster()
-        w, h, o = m.getWidth(), m.getHeight(), str(i.getOrient())
-        for ob in m.getObstructions():
-            if ob.getTechLayer() is None:
-                continue
-
-            def f(x, y):
-                return {'R0': (x, y), 'MY': (w - x, y), 'MX': (x, h - y), 'R180': (w - x, h - y), 'R90': (h - y, x),
-                        'R270': (y, w - x), 'MXR90': (y, x), 'MYR90': (h - y, w - x)}[o]
-            (ax, ay), (cx, cy) = f(ob.xMin(), ob.yMin()), f(ob.xMax(), ob.yMax())
-            add(ob.getTechLayer().getName(), (b.xMin() + min(ax, cx), b.yMin() + min(ay, cy),
-                                              b.xMin() + max(ax, cx), b.yMin() + max(ay, cy)))
+        add_master_seam_blocks(i, xs, ys, layers, band, obstruction_cache, blk)
         for it in i.getITerms():
             for layer, box in pin_boxes(it):
                 add(layer, box)
@@ -411,6 +459,29 @@ puts OT_FLOW_DONE
 """
 
 
+def terms_from_seams(seams, xs, ys):
+    """Recover the exact paired terminal map from a saved seam allocation."""
+    terms = collections.defaultdict(lambda: collections.defaultdict(list))
+    x_index = {coord: i for i, coord in enumerate(xs[1:-1], 1)}
+    y_index = {coord: i for i, coord in enumerate(ys[1:-1], 1)}
+    for net, axis, coord, layer, track in seams:
+        if axis == 0:
+            i, j = x_index[coord], bisect.bisect_right(ys, track) - 1
+            if not 0 <= j < len(ys) - 1 or track in ys:
+                raise ValueError(f"Invalid vertical seam track for {net}: {track}")
+            terms[i - 1, j][net].append(["E", layer, track])
+            terms[i, j][net].append(["W", layer, track])
+        elif axis == 1:
+            i, j = bisect.bisect_right(xs, track) - 1, y_index[coord]
+            if not 0 <= i < len(xs) - 1 or track in xs:
+                raise ValueError(f"Invalid horizontal seam track for {net}: {track}")
+            terms[i, j - 1][net].append(["N", layer, track])
+            terms[i, j][net].append(["S", layer, track])
+        else:
+            raise ValueError(f"Invalid seam axis for {net}: {axis}")
+    return terms
+
+
 def plan():
     """DRD_TILES=json: load the checkpoint once, plan the seams, cut every tile in a forked child"""
     import odb
@@ -433,20 +504,36 @@ def plan():
     xs, bx = clear_seams(xs, [(b.xMin() - pad, b.xMax() + pad) for b in cells], 10 * dbu)
     ys, by = clear_seams(ys, [(b.yMin() - pad, b.yMax() + pad) for b in cells], 10 * dbu)
     print('DRD_SEAM_LINES through a clock cell: x', bx, 'y', by, flush=True)
-    terms, seams, st, work, thin = plan_seams(block, layers, xs, ys, cfg.get('thin_um', THIN_UM),
-                                              not cfg.get('legacy_seams'))
+    if cfg.get('reuse_plan'):
+        previous = Path(cfg['reuse_plan'])
+        saved = json.loads((previous / 'tiles.json').read_text())
+        if any(saved[k] != v for k, v in (('xs', xs), ('ys', ys), ('dbu', dbu),
+                                          ('ckpt', cfg['ckpt']), ('clock_ndr', cfg['clock_ndr']),
+                                          ('region', cfg.get('region')))):
+            raise ValueError('Saved seam allocation does not match the selected checkpoint, grid, or region')
+        seams = json.loads((previous / 'seams.json').read_text())
+        thin = json.loads((previous / 'thin_crossings.json').read_text())
+        terms = terms_from_seams(seams, xs, ys)
+        st = saved['stats']
+        pick = [tuple(map(int, name[1:].split('_'))) for name in saved['tiles']]
+        tiles_with_work = saved['tiles_with_work']
+        print('DRD_SEAM_REUSE', len(seams), 'terminals pairs', flush=True)
+    else:
+        terms, seams, st, work, thin = plan_seams(block, layers, xs, ys, cfg.get('thin_um', THIN_UM),
+                                                  not cfg.get('legacy_seams'))
+        st['thin_nets'] = len({t[0] for t in thin})
+        pick = [t for t in work if xs[t[0]] < rx1 and xs[t[0] + 1] > rx0 and ys[t[1]] < ry1 and ys[t[1] + 1] > ry0]
+        tiles_with_work = len(work)
     (out / 'thin_crossings.json').write_text(json.dumps(thin))
-    st['thin_nets'] = len({t[0] for t in thin})
     if cfg.get('check_only'):
         print('DRD_THIN', json.dumps(st), flush=True)
         return
     st['seam_lines_through_cells'] = bx + by
-    pick = [t for t in work if xs[t[0]] < rx1 and xs[t[0] + 1] > rx0 and ys[t[1]] < ry1 and ys[t[1] + 1] > ry0]
     man = dict(ckpt=cfg['ckpt'], clock_ndr=cfg['clock_ndr'], dbu=dbu, xs=xs, ys=ys, region=cfg.get('region'),
-               stats=st, tiles=[f't{i}_{j}' for i, j in pick], tiles_with_work=len(work))
+               stats=st, tiles=[f't{i}_{j}' for i, j in pick], tiles_with_work=tiles_with_work)
     (out / 'seams.json').write_text(json.dumps([s for s in seams]))
     (out / 'tiles.json').write_text(json.dumps(man, indent=1))
-    print('DRD_SEAMS', json.dumps(st), 'tiles', len(pick), '/', len(work), flush=True)
+    print('DRD_SEAMS', json.dumps(st), 'tiles', len(pick), '/', tiles_with_work, flush=True)
     running, failed = {}, []
 
     def reap():
@@ -684,10 +771,11 @@ def merge():
 
 
 # ------------------------------------------------------------------------------------------------------------ host
-def docker(a, name, vols, cmd, mem, cpus, env=()):
+def docker(a, name, vols, cmd, mem, cpus, env=(), user=None):
     v = ' '.join(f'-v {x}' for x in vols)
     e = ' '.join(f'-e {x}' for x in env)
-    return (f'docker run --rm --name {name} --cpus={cpus} --memory={mem}g {e} {v} {a.image} bash -lc '
+    u = f'--user {user} ' if user else ''
+    return (f'docker run --rm --name {name} --cpus={cpus} --memory={mem}g {u}{e} {v} {a.image} bash -lc '
             f'"source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1; {cmd}; rc=\\$?; chmod -R a+rwX /work; exit \\$rc"')
 
 
@@ -695,20 +783,50 @@ def tag(d):
     return re.sub(r'[^A-Za-z0-9_.-]', '_', f'tiles_{d.parent.name}_{d.name}')
 
 
+def file_sha256(path):
+    digest = hashlib.sha256()
+    with path.open('rb') as stream:
+        for chunk in iter(lambda: stream.read(8 * 1024**2), b''):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
 def host_plan(a):
     out, ck = a.out.resolve(), a.ckpt.resolve()
     out.mkdir(parents=True, exist_ok=True)
     here = Path(__file__).resolve().parent
+    reuse = a.reuse_plan.resolve() if a.reuse_plan else None
+    mounts = [f'{out}:/work', f'{ck.parent}:/ck:ro']
+    ck_sha = file_sha256(ck)
+    if reuse:
+        if reuse == out:
+            raise ValueError('Seam replay needs a fresh output directory')
+        prior = json.loads((reuse / 'run.json').read_text())
+        if (Path(prior['ckpt']).resolve() != ck or prior['gcell_um'] != a.gcell
+                or prior.get('ckpt_sha256') != ck_sha):
+            raise ValueError('Saved seam allocation has a different checkpoint or routing grid')
+        saved_config = reuse / 'plan.json'
+        if not saved_config.is_file():
+            raise ValueError('Saved seam allocation requires the original plan.json allocator settings')
+        saved_policy = json.loads(saved_config.read_text())
+        for name in ('legacy_seams', 'thin_um'):
+            if name not in saved_policy:
+                raise ValueError(f'Saved seam allocation is missing allocator option {name}')
+            if saved_policy[name] != getattr(a, name):
+                raise ValueError(f'Saved seam allocation has a different allocator option {name}')
+        mounts.append(f'{reuse}:/reuse:ro')
     for f in ('tiles.py', 'region_drt.py', 'drc_classify.py', 'min_edge.py'):
         (out / f).write_text((here / f).read_text())
     (out / 'plan.json').write_text(json.dumps(dict(
         ckpt='/ck/' + ck.name, out='/work', tile_um=a.tile_um, offset_um=a.offset_um, jobs=a.jobs, threads=a.threads,
         drt_iters=a.drt_iters, clock_ndr=a.clock_ndr, region=[float(v) for v in a.region.split(',')] if a.region else None,
-        check_only=a.check_only, legacy_seams=a.legacy_seams, thin_um=a.thin_um)))
-    (out / 'run.json').write_text(json.dumps(dict(ckpt=str(ck), image=a.image, gcell_um=a.gcell)))
-    cmd = docker(a, tag(out) + '_plan', [f'{out}:/work', f'{ck.parent}:/ck:ro'],
+        check_only=a.check_only, legacy_seams=a.legacy_seams, thin_um=a.thin_um,
+        reuse_plan='/reuse' if reuse else None)))
+    (out / 'run.json').write_text(json.dumps(dict(ckpt=str(ck), ckpt_sha256=ck_sha, image=a.image, gcell_um=a.gcell)))
+    cmd = docker(a, tag(out) + '_plan', mounts,
                  'cd /work && openroad -python -exit /work/tiles.py > /work/plan.log 2>&1', a.mem, a.jobs,
-                 ('DRD_TILES=/work/plan.json', f'DRD_GCELL_UM={a.gcell}'))
+                 ('DRD_TILES=/work/plan.json', f'DRD_GCELL_UM={a.gcell}'),
+                 user=f'{os.getuid()}:{os.getgid()}')
     sys.exit(subprocess.run(cmd, shell=True).returncode)
 
 
@@ -765,8 +883,14 @@ def host_work(a):
         for f in r:
             m(f'rmdir {out}/claims/{f}')
         print('reclaimed', len(r))
+    eligible = set(man['tiles'])
+    if a.only:
+        requested = set(a.only.split(','))
+        if not requested <= eligible:
+            raise ValueError(f'Unknown planned tiles: {sorted(requested - eligible)}')
+        eligible = requested
     order = m(f'cd {out} && ls -S t*/region.odb').stdout.split()
-    order = [p.split('/')[0] for p in order if p.split('/')[0] in set(man['tiles'])]          # heaviest first
+    order = [p.split('/')[0] for p in order if p.split('/')[0] in eligible]  # heaviest first
     stats = collections.Counter()
 
     def one(job):
@@ -896,6 +1020,7 @@ def main(argv=None):
     p.add_argument('--gcell', type=float, default=1.35, help='router gcell (um); README table')
     p.add_argument('--check-only', action='store_true', help='plan the seams only and write thin_crossings.json '
                    '(class THIN-SEAM-GUIDE: terminals whose guide reaches < --thin-um to a side of the seam); no tiles are cut')
+    p.add_argument('--reuse-plan', type=Path, help='cut using an existing allocation from the exact checkpoint')
     p.add_argument('--legacy-seams', action='store_true', help='old crossing order (count the class a plan would have)')
     p.add_argument('--thin-um', type=float, default=THIN_UM)
     p.add_argument('--clock-ndr', default='footprint', help=R.NDR_HELP)
@@ -909,6 +1034,7 @@ def main(argv=None):
     w = sub.add_parser('work')
     w.add_argument('--dir', type=Path, required=True)
     w.add_argument('--master', default='', help='ssh host that holds the tile directories (empty: this host)')
+    w.add_argument('--only', default='', help='comma-separated ready cohort in the shared claim queue')
     w.add_argument('--jobs', type=int, default=4)
     w.add_argument('--attempts', type=int, default=2, help='passes over the queue (a failed tile is claimed again)')
     w.add_argument('--retries', type=int, default=0)

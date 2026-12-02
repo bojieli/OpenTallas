@@ -125,3 +125,90 @@ def test_a_crossing_that_only_straddles_the_seam_comes_last():
     assert info[(0, 0), (1, 0), 'M4', 100, 200] == 10 and info[(0, 0), (1, 0), 'M8', 500, 600] == 900
     assert T.seam_edges(boxes, xs, ys)[(0, 0), (1, 0)] == [('M4', 100, 200), ('M8', 500, 600)]      # old order: first
     assert T.crossing_depth(boxes, 'M8', 0, 1000, 500, 600) == 900 and T.crossing_depth(boxes, 'M7', 0, 1000, 0, 9) == 0
+
+
+def test_replay_pairs_keep_exact_seats_and_edge_signs():
+    plan = T.terms_from_seams(
+        [["one", 0, 100, "M4", 177], ["two", 1, 200, "M5", 133]],
+        [0, 100, 200], [0, 200, 400],
+    )
+    assert dict(plan[(0, 0)]) == {"one": [["E", "M4", 177]]}
+    assert dict(plan[(1, 0)]) == {"one": [["W", "M4", 177]], "two": [["N", "M5", 133]]}
+    assert dict(plan[(1, 1)]) == {"two": [["S", "M5", 133]]}
+
+
+def test_cached_master_obstructions_match_reflected_seam_geometry():
+    from collections import defaultdict
+    from unittest.mock import Mock
+
+    master = Mock()
+    master.getWidth.return_value = 30
+    master.getHeight.return_value = 40
+    master.getId.return_value = 1
+    master.getLib.return_value.getId.return_value = 3
+    shape = Mock()
+    shape.getTechLayer.return_value.getName.return_value = "M7"
+    shape.xMin.return_value = 2
+    shape.xMax.return_value = 8
+    shape.yMin.return_value = 4
+    shape.yMax.return_value = 10
+    master.getObstructions.return_value = [shape]
+    inst = Mock()
+    inst.getMaster.return_value = master
+    inst.getOrient.return_value = "MY"
+    inst.getBBox.return_value.xMin.return_value = 100
+    inst.getBBox.return_value.yMin.return_value = 200
+    blocked = defaultdict(list)
+    cache = {}
+    for _ in range(2):
+        T.add_master_seam_blocks(inst, [0, 121, 200], [0, 211, 300], {"M7"}, 1, cache, blocked)
+    assert dict(blocked) == {(0, 121, "M7"): [(204, 210)] * 2,
+                             (1, 211, "M7"): [(122, 128)] * 2}
+    master.getObstructions.assert_called_once()
+
+
+def test_reuse_requires_original_allocator_policy(tmp_path, monkeypatch):
+    import json
+    from types import SimpleNamespace
+
+    import pytest
+
+    checkpoint = tmp_path / "checkpoint.odb"
+    checkpoint.write_bytes(b"test checkpoint")
+    saved = tmp_path / "saved"
+    saved.mkdir()
+    (saved / "run.json").write_text(json.dumps({
+        "ckpt": str(checkpoint),
+        "ckpt_sha256": T.file_sha256(checkpoint),
+        "gcell_um": 1.35,
+    }))
+    launches = []
+    monkeypatch.setattr(T.subprocess, "run", lambda *args, **kwargs:
+                        launches.append(args[0]) or SimpleNamespace(returncode=0))
+    command = ["plan", "--ckpt", str(checkpoint), "--out", str(tmp_path / "output")]
+    replay = command + ["--reuse-plan", str(saved)]
+    saved_config = saved / "plan.json"
+    with pytest.raises(ValueError, match="original plan.json"):
+        T.main(replay)
+    saved_config.write_text(json.dumps({"legacy_seams": False}))
+    with pytest.raises(ValueError, match="missing allocator option thin_um"):
+        T.main(replay)
+    saved_config.write_text(json.dumps({"legacy_seams": False, "thin_um": T.THIN_UM}))
+    with pytest.raises(ValueError, match="different allocator option legacy_seams"):
+        T.main(replay + ["--legacy-seams"])
+    with pytest.raises(ValueError, match="different allocator option thin_um"):
+        T.main(replay + ["--thin-um", "1.5"])
+    assert launches == []
+
+    with pytest.raises(SystemExit) as exc:
+        T.main(replay)
+    assert exc.value.code == 0
+    assert f"-v {saved}:/reuse:ro" in launches[-1]
+
+    saved_config.unlink()
+    with pytest.raises(SystemExit) as exc:
+        T.main(command)
+    assert exc.value.code == 0
+    assert ":/reuse:ro" not in launches[-1]
+    config = json.loads((tmp_path / "output" / "plan.json").read_text())
+    assert config["legacy_seams"] is False and config["thin_um"] == T.THIN_UM
