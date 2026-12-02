@@ -903,6 +903,20 @@ def verify(tree, cyc, A, D):
                 part_edges_not_clean=len(dirty), part_edges_not_clean_rows=dirty), n, got
 
 
+def bench_parts(side_parts, R):
+    """bind `parts`: every tree region, plus the sidecar parts.  A sidecar `st:` part that is not a region of the new tree is a stale
+    virtual stage of the replaced tree (it has no region and no port): carrying it left parts[q]['region'] None and broke the
+    transport bench phases (KeyError None, +10 form 12-01).  Drop it."""
+    parts = {x: dict(region=x) for x in R}
+    for q, p in side_parts.items():
+        if q.startswith("st:") and q not in R:
+            continue
+        parts.setdefault(q, dict(region=p["region"] if p["region"] in R else p.get("src")))
+        if p.get("role") == "relay":
+            parts[q] = dict(region=p["src"])
+    return parts
+
+
 def bench_bind(side, tree, cyc, n, got, crossings=None):
     """minimal opentallas bind JSON for head_transport_depth phases (per-edge d from the same arrivals)"""
     R, SP = {}, {}
@@ -920,11 +934,7 @@ def bench_bind(side, tree, cyc, n, got, crossings=None):
         for q in u.parts:
             R[q] = dict(parent=x, tree_port=start_pid(x, q), n_nominal=got[q], virtual=False)
             SP[start_pid(x, q)] = dict(src=x, dst=q, d_ps=round(arr_part(q) - a, 3))
-    parts = {x: dict(region=x) for x in R}
-    for q, p in side["count_aligned"].get("parts", {}).items():
-        parts.setdefault(q, dict(region=p["region"] if p["region"] in R else p.get("src")))
-        if p.get("role") == "relay":
-            parts[q] = dict(region=p["src"])
+    parts = bench_parts(side["count_aligned"].get("parts", {}), R)
     ports = {}
     rows = {r["port"]: r for r in side["ports"]}
     r0 = tree.N[tree.order()[0]]

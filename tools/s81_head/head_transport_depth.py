@@ -456,7 +456,10 @@ def phases(args):
         clocks[s['clock_port']] = ph[s['region']] - lo
         for r in s.get('reset_relays', ()):  # die reset relay flops of a stage (start_tree_resolve): the stage's phase
             clocks['t_st_%s__clk' % r['id']] = ph[s['region']] - lo
+    used = {v['src_part'] for v in bd['ports'].values()} | {v['dst_part'] for v in bd['ports'].values()}
     for pn, pv in bd['parts'].items():
+        if pv['region'] is None and pn not in used:  # orphan bind part (no region, no port): no clock to model
+            continue
         clocks['clk_region_' + pn] = ph[pv['region']] - lo
     for k, v in bd['ports'].items():
         ra, rb = bd['parts'][v['src_part']]['region'], bd['parts'][v['dst_part']]['region']
