@@ -91,7 +91,7 @@ for inst, x, y in A.move_core:
             sys.exit(f"REFUSED --move-core {inst}: overlaps {o['inst']}")
     for g in t.get("placement_guides") or []:
         if hit(r, g["bbox_um"]):
-            sys.exit(f"REFUSED --move-core {inst}: covers guide {g['inst']}")
+            sys.exit(f"REFUSED --move-core {inst}: covers guide {g.get('inst') or g.get('insts')}")
     pushed = 0
     for k, v in (t.get("relay_sites") or {}).items():
         if r[0] < v[0] < r[2] and r[1] < v[1] < r[3]:

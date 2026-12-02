@@ -2677,10 +2677,12 @@ _PT["placement_guides"] = {
     "type": "array",
     "items": {
         "type": "object",
-        "required": ["inst", "bbox_um", "kind"],
+        "required": ["bbox_um", "kind"],
+        "oneOf": [{"required": ["inst"]}, {"required": ["insts"]}],  # insts: exact flat-bus ODB names (region_guide.from_plan)
         "additionalProperties": False,
         "properties": {
             "inst": {"type": "string", "minLength": 1},
+            "insts": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
             "bbox_um": {"type": "array", "items": {"type": "number"}, "minItems": 4, "maxItems": 4},
             "kind": {"enum": ["soft_region"]},
             "note": {"type": "string"},

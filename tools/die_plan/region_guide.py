@@ -344,10 +344,10 @@ def from_plan(plan, type_name, prefix="u_bound."):
             raise SystemExit(f"placement guide {g.get('inst')}: kind {g.get('kind')} unsupported (soft_region only)")
         b = [float(v) for v in g["bbox_um"]]
         if not (0 <= b[0] < b[2] <= w and 0 <= b[1] < b[3] <= h):
-            raise SystemExit(f"placement guide {g['inst']}: box {b} outside the {w:g}x{h:g} outline")
+            raise SystemExit(f"placement guide {g.get('inst') or g.get('insts')}: box {b} outside the {w:g}x{h:g} outline")
         for o in boxes:
             if b[0] < o[2] and o[0] < b[2] and b[1] < o[3] and o[1] < b[3]:
-                raise SystemExit(f"placement guide {g['inst']}: overlaps another guide")
+                raise SystemExit(f"placement guide {g.get('inst') or g.get('insts')}: overlaps another guide")
         boxes.append(b)
         if g.get("insts"):
             # S81-SERDES 12-01: exact flat-bus register names (no '.*' suffix: a bus flop name has no trailing hierarchy dot)

@@ -146,7 +146,7 @@ def build(plan, tn, D, fill=0.15, min_dist=200.0, macro_frac=0.35, insts_re=None
         taken.append(b)
         rep["guides"].append(dict(inst=inst, bbox_um=b, anchor_um=[round(ax, 1), round(ay, 1)], placed_median_um=[round(mx, 1), round(my, 1)],
                                   dist_um=round(dist, 1), cell_area_um2=round(area), side_um=round(b[2] - b[0], 1)))
-    old = [g for g in t.get("placement_guides") or [] if g["inst"] not in {g_["inst"] for g_ in rep["guides"]}]
+    old = [g for g in t.get("placement_guides") or [] if g.get("inst") not in {g_["inst"] for g_ in rep["guides"]}]
     new = [dict(inst=g["inst"], bbox_um=g["bbox_um"], kind="soft_region",
                 note=f"C-LEG405 guide_homes: anchor {g['anchor_um']}, placed median {g['placed_median_um']} ({g['dist_um']} um away), fill {fill}")
            for g in rep["guides"]]
