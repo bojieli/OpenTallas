@@ -226,3 +226,4 @@
 - 2026-12-01 20:57 PST HOST-UP hub after 6 min
 - 2026-12-01 21:06 PST HOST-DOWN hub since 12-02 05:03 UTC: Timeout, server 185.8.106.226 not responding.
 - 2026-12-01 21:09 PST HOST-UP hub after 5 min
+- 2026-12-01 21:13 PST HOST-DOWN hub since 12-02 05:11 UTC: Connection to 185.8.106.226 port 22 timed out
