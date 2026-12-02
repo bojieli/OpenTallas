@@ -274,3 +274,10 @@ uses the existing intruder pin mechanism at the exact pin coordinates. During
 merge, the checkpoint's actual partition pin is the terminal checked by the
 connectivity audit. The `--port` option limits a diagnostic to named leaf
 ports. Verify the merged physical drops and DRC before using routed RC.
+
+For extracted clock timing, use `clock_native_arrivals.tcl` with the native
+merged ODB, its SPEF, and the analysis corner's root SDC and partition Liberty
+models. Give it the exact original tap, partition, input pin and provider net
+in `NATIVE_BINDINGS_TSV`. The script reads the physical ITerm's early and late
+arrivals on both edges. Each row must have an explicit binding and routed net.
+Check the merged connectivity report before using any measured endpoint.
