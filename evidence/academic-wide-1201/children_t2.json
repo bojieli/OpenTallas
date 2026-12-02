@@ -1,0 +1,845 @@
+{
+  "markers": [
+    {
+      "tile": "t6_9",
+      "cell": "tW4o5",
+      "net": "ck_n16414",
+      "layer": "M5",
+      "rule": "Metal Spacing",
+      "global_um": [
+        4206.108,
+        5996.196,
+        4206.132,
+        5996.257
+      ],
+      "local_um": [
+        373.068,
+        328.356,
+        373.092,
+        328.417
+      ],
+      "t2_abstract_obs": 0,
+      "truthful_obs_at_marker": 1,
+      "truthful_obs_within_120nm": 1,
+      "signed_raw_metal_in_marker": {
+        "signal": 0,
+        "pg": 0,
+        "macro": 0,
+        "pin": 0
+      },
+      "signed_raw_metal_within_120nm": {
+        "signal": 0,
+        "pg": 0,
+        "macro": 0,
+        "pin": 0
+      },
+      "signed_raw_metal_overlapping_route_shapes": {
+        "signal": 0,
+        "pg": 0,
+        "macro": 0,
+        "pin": 0
+      },
+      "routed_shapes_touching_marker": 0,
+      "nearby_children": []
+    },
+    {
+      "tile": "t6_12",
+      "cell": "tW3o5",
+      "net": "ck_n14188",
+      "layer": "M4",
+      "rule": "Metal Spacing",
+      "global_um": [
+        4206.433,
+        7750.068,
+        4206.7,
+        7750.116
+      ],
+      "local_um": [
+        372.5,
+        8.628,
+        372.767,
+        8.676
+      ],
+      "t2_abstract_obs": 0,
+      "truthful_obs_at_marker": 2,
+      "truthful_obs_within_120nm": 2,
+      "signed_raw_metal_in_marker": {
+        "signal": 0,
+        "pg": 0,
+        "macro": 1,
+        "pin": 0
+      },
+      "signed_raw_metal_within_120nm": {
+        "signal": 0,
+        "pg": 0,
+        "macro": 1,
+        "pin": 0
+      },
+      "signed_raw_metal_overlapping_route_shapes": {
+        "signal": 0,
+        "pg": 0,
+        "macro": 0,
+        "pin": 0
+      },
+      "routed_shapes_touching_marker": 0,
+      "nearby_children": [
+        {
+          "instance": "u_core.u_b.g_cv.u_eA1",
+          "master": "ot_s81hd_elemA_cv",
+          "feature": "OBS",
+          "exact_overlap": true,
+          "shape_um": [
+            371.556,
+            8.292,
+            691.236,
+            327.972
+          ]
+        }
+      ]
+    },
+    {
+      "tile": "t6_12",
+      "cell": "tW3o5",
+      "net": "ck_n14188",
+      "layer": "M5",
+      "rule": "Metal Spacing",
+      "global_um": [
+        4206.444,
+        7750.079,
+        4206.468,
+        7750.116
+      ],
+      "local_um": [
+        372.732,
+        8.639,
+        372.756,
+        8.676
+      ],
+      "t2_abstract_obs": 0,
+      "truthful_obs_at_marker": 2,
+      "truthful_obs_within_120nm": 2,
+      "signed_raw_metal_in_marker": {
+        "signal": 0,
+        "pg": 0,
+        "macro": 1,
+        "pin": 0
+      },
+      "signed_raw_metal_within_120nm": {
+        "signal": 0,
+        "pg": 0,
+        "macro": 1,
+        "pin": 0
+      },
+      "signed_raw_metal_overlapping_route_shapes": {
+        "signal": 0,
+        "pg": 0,
+        "macro": 0,
+        "pin": 0
+      },
+      "routed_shapes_touching_marker": 0,
+      "nearby_children": [
+        {
+          "instance": "u_core.u_b.g_cv.u_eA1",
+          "master": "ot_s81hd_elemA_cv",
+          "feature": "OBS",
+          "exact_overlap": true,
+          "shape_um": [
+            371.556,
+            8.292,
+            691.236,
+            327.972
+          ]
+        }
+      ]
+    },
+    {
+      "tile": "t6_13",
+      "cell": "tW3o5",
+      "net": "ck_rn14195_0",
+      "layer": "M5",
+      "rule": "Metal Spacing",
+      "global_um": [
+        4190.748,
+        8069.796,
+        4190.772,
+        8069.857
+      ],
+      "local_um": [
+        388.428,
+        328.356,
+        388.452,
+        328.417
+      ],
+      "t2_abstract_obs": 0,
+      "truthful_obs_at_marker": 1,
+      "truthful_obs_within_120nm": 1,
+      "signed_raw_metal_in_marker": {
+        "signal": 0,
+        "pg": 0,
+        "macro": 0,
+        "pin": 0
+      },
+      "signed_raw_metal_within_120nm": {
+        "signal": 0,
+        "pg": 0,
+        "macro": 0,
+        "pin": 0
+      },
+      "signed_raw_metal_overlapping_route_shapes": {
+        "signal": 0,
+        "pg": 0,
+        "macro": 0,
+        "pin": 0
+      },
+      "routed_shapes_touching_marker": 0,
+      "nearby_children": []
+    },
+    {
+      "tile": "t6_16",
+      "cell": "tW2o5",
+      "net": "ck_n15471",
+      "layer": "M5",
+      "rule": "Metal Spacing",
+      "global_um": [
+        4206.108,
+        10143.396,
+        4206.132,
+        10143.457
+      ],
+      "local_um": [
+        373.068,
+        328.356,
+        373.092,
+        328.417
+      ],
+      "t2_abstract_obs": 0,
+      "truthful_obs_at_marker": 1,
+      "truthful_obs_within_120nm": 1,
+      "signed_raw_metal_in_marker": {
+        "signal": 0,
+        "pg": 0,
+        "macro": 0,
+        "pin": 0
+      },
+      "signed_raw_metal_within_120nm": {
+        "signal": 0,
+        "pg": 0,
+        "macro": 0,
+        "pin": 0
+      },
+      "signed_raw_metal_overlapping_route_shapes": {
+        "signal": 0,
+        "pg": 0,
+        "macro": 0,
+        "pin": 0
+      },
+      "routed_shapes_touching_marker": 0,
+      "nearby_children": []
+    },
+    {
+      "tile": "t7_12",
+      "cell": "tW3o5",
+      "net": "ck_n14188",
+      "layer": "M4",
+      "rule": "Metal Spacing",
+      "global_um": [
+        4206.7,
+        7750.068,
+        4206.959,
+        7750.116
+      ],
+      "local_um": [
+        372.241,
+        8.628,
+        372.5,
+        8.676
+      ],
+      "t2_abstract_obs": 0,
+      "truthful_obs_at_marker": 2,
+      "truthful_obs_within_120nm": 2,
+      "signed_raw_metal_in_marker": {
+        "signal": 0,
+        "pg": 0,
+        "macro": 1,
+        "pin": 0
+      },
+      "signed_raw_metal_within_120nm": {
+        "signal": 0,
+        "pg": 0,
+        "macro": 1,
+        "pin": 0
+      },
+      "signed_raw_metal_overlapping_route_shapes": {
+        "signal": 0,
+        "pg": 0,
+        "macro": 0,
+        "pin": 0
+      },
+      "routed_shapes_touching_marker": 0,
+      "nearby_children": [
+        {
+          "instance": "u_core.u_b.g_cv.u_eA1",
+          "master": "ot_s81hd_elemA_cv",
+          "feature": "OBS",
+          "exact_overlap": true,
+          "shape_um": [
+            371.556,
+            8.292,
+            691.236,
+            327.972
+          ]
+        }
+      ]
+    },
+    {
+      "tile": "t7_12",
+      "cell": "tW3o5",
+      "net": "ck_n14188",
+      "layer": "M5",
+      "rule": "Metal Spacing",
+      "global_um": [
+        4206.924,
+        7750.079,
+        4206.948,
+        7750.116
+      ],
+      "local_um": [
+        372.252,
+        8.639,
+        372.276,
+        8.676
+      ],
+      "t2_abstract_obs": 0,
+      "truthful_obs_at_marker": 2,
+      "truthful_obs_within_120nm": 2,
+      "signed_raw_metal_in_marker": {
+        "signal": 0,
+        "pg": 0,
+        "macro": 1,
+        "pin": 0
+      },
+      "signed_raw_metal_within_120nm": {
+        "signal": 0,
+        "pg": 0,
+        "macro": 1,
+        "pin": 0
+      },
+      "signed_raw_metal_overlapping_route_shapes": {
+        "signal": 0,
+        "pg": 0,
+        "macro": 0,
+        "pin": 0
+      },
+      "routed_shapes_touching_marker": 0,
+      "nearby_children": [
+        {
+          "instance": "u_core.u_b.g_cv.u_eA1",
+          "master": "ot_s81hd_elemA_cv",
+          "feature": "OBS",
+          "exact_overlap": true,
+          "shape_um": [
+            371.556,
+            8.292,
+            691.236,
+            327.972
+          ]
+        }
+      ]
+    },
+    {
+      "tile": "t7_18",
+      "cell": "tW2o4",
+      "net": "ck_n12737",
+      "layer": "M4",
+      "rule": "Metal Spacing",
+      "global_um": [
+        4804.369,
+        10807.236,
+        4804.604,
+        10807.29
+      ],
+      "local_um": [
+        491.716,
+        992.196,
+        491.951,
+        992.25
+      ],
+      "t2_abstract_obs": 0,
+      "truthful_obs_at_marker": 2,
+      "truthful_obs_within_120nm": 2,
+      "signed_raw_metal_in_marker": {
+        "signal": 0,
+        "pg": 0,
+        "macro": 1,
+        "pin": 0
+      },
+      "signed_raw_metal_within_120nm": {
+        "signal": 0,
+        "pg": 0,
+        "macro": 1,
+        "pin": 0
+      },
+      "signed_raw_metal_overlapping_route_shapes": {
+        "signal": 0,
+        "pg": 0,
+        "macro": 0,
+        "pin": 0
+      },
+      "routed_shapes_touching_marker": 0,
+      "nearby_children": [
+        {
+          "instance": "u_core.u_b.g_cvb.u_eB",
+          "master": "ot_s81hd_elemB_cv",
+          "feature": "OBS",
+          "exact_overlap": true,
+          "shape_um": [
+            207.372,
+            734.028,
+            492.492,
+            1014.851
+          ]
+        }
+      ]
+    },
+    {
+      "tile": "t8_18",
+      "cell": "tW2o4",
+      "net": "ck_n12737",
+      "layer": "M4",
+      "rule": "Metal Spacing",
+      "global_um": [
+        4804.604,
+        10807.236,
+        4804.841,
+        10807.29
+      ],
+      "local_um": [
+        491.479,
+        992.196,
+        491.716,
+        992.25
+      ],
+      "t2_abstract_obs": 0,
+      "truthful_obs_at_marker": 2,
+      "truthful_obs_within_120nm": 2,
+      "signed_raw_metal_in_marker": {
+        "signal": 0,
+        "pg": 0,
+        "macro": 1,
+        "pin": 0
+      },
+      "signed_raw_metal_within_120nm": {
+        "signal": 0,
+        "pg": 0,
+        "macro": 1,
+        "pin": 0
+      },
+      "signed_raw_metal_overlapping_route_shapes": {
+        "signal": 0,
+        "pg": 0,
+        "macro": 0,
+        "pin": 0
+      },
+      "routed_shapes_touching_marker": 0,
+      "nearby_children": [
+        {
+          "instance": "u_core.u_b.g_cvb.u_eB",
+          "master": "ot_s81hd_elemB_cv",
+          "feature": "OBS",
+          "exact_overlap": true,
+          "shape_um": [
+            207.372,
+            734.028,
+            492.492,
+            1014.851
+          ]
+        }
+      ]
+    },
+    {
+      "tile": "t12_19",
+      "cell": "tW1o0",
+      "net": "ck_rn100_0",
+      "layer": "M5",
+      "rule": "Metal Spacing",
+      "global_um": [
+        7793.244,
+        12004.933,
+        7793.292,
+        12005.18
+      ],
+      "local_um": [
+        371.508,
+        116.293,
+        371.556,
+        116.54
+      ],
+      "t2_abstract_obs": 0,
+      "truthful_obs_at_marker": 2,
+      "truthful_obs_within_120nm": 2,
+      "signed_raw_metal_in_marker": {
+        "signal": 0,
+        "pg": 0,
+        "macro": 0,
+        "pin": 0
+      },
+      "signed_raw_metal_within_120nm": {
+        "signal": 0,
+        "pg": 0,
+        "macro": 1,
+        "pin": 0
+      },
+      "signed_raw_metal_overlapping_route_shapes": {
+        "signal": 0,
+        "pg": 0,
+        "macro": 0,
+        "pin": 0
+      },
+      "routed_shapes_touching_marker": 0,
+      "nearby_children": [
+        {
+          "instance": "u_core.u_b.g_cv.u_eA1",
+          "master": "ot_s81hd_elemA_cv",
+          "feature": "OBS",
+          "exact_overlap": false,
+          "shape_um": [
+            371.556,
+            8.292,
+            691.236,
+            327.972
+          ]
+        }
+      ]
+    },
+    {
+      "tile": "t12_20",
+      "cell": "tW1o0",
+      "net": "ck_rn100_0",
+      "layer": "M5",
+      "rule": "Metal Spacing",
+      "global_um": [
+        7793.244,
+        12005.18,
+        7793.292,
+        12005.499
+      ],
+      "local_um": [
+        371.508,
+        116.54,
+        371.556,
+        116.859
+      ],
+      "t2_abstract_obs": 0,
+      "truthful_obs_at_marker": 2,
+      "truthful_obs_within_120nm": 2,
+      "signed_raw_metal_in_marker": {
+        "signal": 0,
+        "pg": 0,
+        "macro": 0,
+        "pin": 0
+      },
+      "signed_raw_metal_within_120nm": {
+        "signal": 0,
+        "pg": 0,
+        "macro": 1,
+        "pin": 0
+      },
+      "signed_raw_metal_overlapping_route_shapes": {
+        "signal": 0,
+        "pg": 0,
+        "macro": 0,
+        "pin": 0
+      },
+      "routed_shapes_touching_marker": 0,
+      "nearby_children": [
+        {
+          "instance": "u_core.u_b.g_cv.u_eA1",
+          "master": "ot_s81hd_elemA_cv",
+          "feature": "OBS",
+          "exact_overlap": false,
+          "shape_um": [
+            371.556,
+            8.292,
+            691.236,
+            327.972
+          ]
+        }
+      ]
+    },
+    {
+      "tile": "t16_12",
+      "cell": "tE3o0",
+      "net": "ck_rn1907_0",
+      "layer": "M4",
+      "rule": "Metal Spacing",
+      "global_um": [
+        9918.719,
+        7805.292,
+        9918.756,
+        7805.316
+      ],
+      "local_um": [
+        371.519,
+        63.852,
+        371.556,
+        63.876
+      ],
+      "t2_abstract_obs": 0,
+      "truthful_obs_at_marker": 2,
+      "truthful_obs_within_120nm": 2,
+      "signed_raw_metal_in_marker": {
+        "signal": 0,
+        "pg": 0,
+        "macro": 0,
+        "pin": 0
+      },
+      "signed_raw_metal_within_120nm": {
+        "signal": 0,
+        "pg": 0,
+        "macro": 1,
+        "pin": 0
+      },
+      "signed_raw_metal_overlapping_route_shapes": {
+        "signal": 0,
+        "pg": 0,
+        "macro": 0,
+        "pin": 0
+      },
+      "routed_shapes_touching_marker": 0,
+      "nearby_children": [
+        {
+          "instance": "u_core.u_b.g_cv.u_eA1",
+          "master": "ot_s81hd_elemA_cv",
+          "feature": "OBS",
+          "exact_overlap": false,
+          "shape_um": [
+            371.556,
+            8.292,
+            691.236,
+            327.972
+          ]
+        }
+      ]
+    },
+    {
+      "tile": "t16_12",
+      "cell": "tE3o0",
+      "net": "ck_rn1907_0",
+      "layer": "M5",
+      "rule": "Metal Spacing",
+      "global_um": [
+        9918.708,
+        7805.281,
+        9918.756,
+        7805.53
+      ],
+      "local_um": [
+        371.508,
+        63.841,
+        371.556,
+        64.09
+      ],
+      "t2_abstract_obs": 0,
+      "truthful_obs_at_marker": 2,
+      "truthful_obs_within_120nm": 2,
+      "signed_raw_metal_in_marker": {
+        "signal": 0,
+        "pg": 0,
+        "macro": 0,
+        "pin": 0
+      },
+      "signed_raw_metal_within_120nm": {
+        "signal": 0,
+        "pg": 0,
+        "macro": 1,
+        "pin": 0
+      },
+      "signed_raw_metal_overlapping_route_shapes": {
+        "signal": 0,
+        "pg": 0,
+        "macro": 0,
+        "pin": 0
+      },
+      "routed_shapes_touching_marker": 0,
+      "nearby_children": [
+        {
+          "instance": "u_core.u_b.g_cv.u_eA1",
+          "master": "ot_s81hd_elemA_cv",
+          "feature": "OBS",
+          "exact_overlap": false,
+          "shape_um": [
+            371.556,
+            8.292,
+            691.236,
+            327.972
+          ]
+        }
+      ]
+    },
+    {
+      "tile": "t16_13",
+      "cell": "tE3o0",
+      "net": "ck_rn1907_0",
+      "layer": "M4",
+      "rule": "Metal Spacing",
+      "global_um": [
+        9918.719,
+        7805.724,
+        9918.756,
+        7805.748
+      ],
+      "local_um": [
+        371.519,
+        64.284,
+        371.556,
+        64.308
+      ],
+      "t2_abstract_obs": 0,
+      "truthful_obs_at_marker": 2,
+      "truthful_obs_within_120nm": 2,
+      "signed_raw_metal_in_marker": {
+        "signal": 0,
+        "pg": 0,
+        "macro": 0,
+        "pin": 0
+      },
+      "signed_raw_metal_within_120nm": {
+        "signal": 0,
+        "pg": 0,
+        "macro": 1,
+        "pin": 0
+      },
+      "signed_raw_metal_overlapping_route_shapes": {
+        "signal": 0,
+        "pg": 0,
+        "macro": 0,
+        "pin": 0
+      },
+      "routed_shapes_touching_marker": 0,
+      "nearby_children": [
+        {
+          "instance": "u_core.u_b.g_cv.u_eA1",
+          "master": "ot_s81hd_elemA_cv",
+          "feature": "OBS",
+          "exact_overlap": false,
+          "shape_um": [
+            371.556,
+            8.292,
+            691.236,
+            327.972
+          ]
+        }
+      ]
+    },
+    {
+      "tile": "t16_13",
+      "cell": "tE3o0",
+      "net": "ck_rn1907_0",
+      "layer": "M5",
+      "rule": "Metal Spacing",
+      "global_um": [
+        9918.708,
+        7805.53,
+        9918.756,
+        7805.759
+      ],
+      "local_um": [
+        371.508,
+        64.09,
+        371.556,
+        64.319
+      ],
+      "t2_abstract_obs": 0,
+      "truthful_obs_at_marker": 2,
+      "truthful_obs_within_120nm": 2,
+      "signed_raw_metal_in_marker": {
+        "signal": 0,
+        "pg": 0,
+        "macro": 0,
+        "pin": 0
+      },
+      "signed_raw_metal_within_120nm": {
+        "signal": 0,
+        "pg": 0,
+        "macro": 1,
+        "pin": 0
+      },
+      "signed_raw_metal_overlapping_route_shapes": {
+        "signal": 0,
+        "pg": 0,
+        "macro": 0,
+        "pin": 0
+      },
+      "routed_shapes_touching_marker": 0,
+      "nearby_children": [
+        {
+          "instance": "u_core.u_b.g_cv.u_eA1",
+          "master": "ot_s81hd_elemA_cv",
+          "feature": "OBS",
+          "exact_overlap": false,
+          "shape_um": [
+            371.556,
+            8.292,
+            691.236,
+            327.972
+          ]
+        }
+      ]
+    },
+    {
+      "tile": "t16_20",
+      "cell": "tE1o0",
+      "net": "ck_rn92_0",
+      "layer": "M5",
+      "rule": "Metal Spacing",
+      "global_um": [
+        9918.708,
+        12005.18,
+        9918.756,
+        12005.563
+      ],
+      "local_um": [
+        371.508,
+        116.54,
+        371.556,
+        116.923
+      ],
+      "t2_abstract_obs": 0,
+      "truthful_obs_at_marker": 2,
+      "truthful_obs_within_120nm": 2,
+      "signed_raw_metal_in_marker": {
+        "signal": 0,
+        "pg": 0,
+        "macro": 0,
+        "pin": 0
+      },
+      "signed_raw_metal_within_120nm": {
+        "signal": 0,
+        "pg": 0,
+        "macro": 1,
+        "pin": 0
+      },
+      "signed_raw_metal_overlapping_route_shapes": {
+        "signal": 0,
+        "pg": 0,
+        "macro": 0,
+        "pin": 0
+      },
+      "routed_shapes_touching_marker": 0,
+      "nearby_children": [
+        {
+          "instance": "u_core.u_b.g_cv.u_eA1",
+          "master": "ot_s81hd_elemA_cv",
+          "feature": "OBS",
+          "exact_overlap": false,
+          "shape_um": [
+            371.556,
+            8.292,
+            691.236,
+            327.972
+          ]
+        }
+      ]
+    }
+  ]
+}
