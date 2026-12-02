@@ -571,6 +571,31 @@ def selftest(a):
     return 0 if ok else 1
 
 
+def pack_dirs():
+    """COREGDS-R2: shared core-GDS packs (<master>__<sha256(view LEF)[:12]>.gds + .gds.json), one per host; OT_CORE_GDS_PACK = ':' list"""
+    env = os.environ.get("OT_CORE_GDS_PACK")
+    if env:
+        return [Path(x) for x in env.split(":") if x]
+    import glob
+    return [Path(x) for x in sorted(glob.glob("/srv/opentallas-scratch*/claude/COREGDS-PACK"))]
+
+
+def core_gds_of(lef):
+    """the real core layout of a bound view: <view>.gds beside the LEF, else the pack entry of exactly this LEF's bytes
+    (master + sha256 prefix, so a stale/other view never matches).  -> Path or None"""
+    g = Path(lef).with_suffix(".gds")
+    if g.is_file():
+        return g
+    try:
+        key = "%s__%s.gds" % (macro_name(lef), sha256_file(lef)[:12])
+    except OSError:
+        return None
+    for d in pack_dirs():
+        if (d / key).is_file():
+            return d / key
+    return None
+
+
 def kit_plan(kit):
     """-> dict(required, gated views, cores [(master, gds)], lefs, allow_empty, parent_def, design) for a kit dir"""
     kit = Path(kit)
@@ -579,8 +604,8 @@ def kit_plan(kit):
     cores, empty = [], []
     for l in lefs:
         m = macro_name(l)
-        g = Path(l).with_suffix(".gds")
-        if g.is_file():
+        g = core_gds_of(l)
+        if g is not None:
             cores.append((m, str(g)))
             empty += [re.escape(c) for c in nested_memories(g)]
         else:
@@ -622,7 +647,7 @@ def kit_run(a):
     if not kp["required"]:
         (out / "verdict.json").write_text(json.dumps(dict(verdict="NOT-REQUIRED", **kp), indent=1))
         return 0
-    miss = [Path(g).name for g in kp["gated"] if not Path(g).with_suffix(".gds").is_file()]
+    miss = [Path(g).name for g in kp["gated"] if core_gds_of(g) is None]
     if miss or not kp["parent_def"] or not kp["design"]:
         v = dict(verdict="ERROR", problems=["exact-abstract view without its core GDS: %s" % miss] if miss else
                  ["no 6_final.def / DESIGN_NAME in the kit"], **kp)
@@ -670,7 +695,9 @@ def core_gds(a):
         return 2
     os.replace(work / "core.gds", out)
     meta = json.loads((work / "core.gds.json").read_text())
-    meta.update(db=src, gds=str(out))
+    meta.update(db=src, gds=str(out), db_sha256=sha256_file(src))
+    if getattr(a, "view_lef", None):
+        meta.update(view_lef=os.path.realpath(a.view_lef), view_lef_sha256=sha256_file(a.view_lef))
     out.with_suffix(".gds.json").write_text(json.dumps(meta, indent=1))
     print("CORE-GDS %s %s empty %s" % (a.master, out, meta.get("empty_cells")))
     return 0
@@ -728,6 +755,7 @@ def main(argv=None):
     c.add_argument("--master", required=True)
     c.add_argument("--lef", action="append", default=[], help="LEFs of macros inside the core (SRAM ...)")
     c.add_argument("--out", required=True)
+    c.add_argument("--view-lef", help="the bound exact-abstract view this core GDS is for (its sha256 goes into .gds.json)")
     c.add_argument("--image", default="openroad/orfs:asap7lock")
     c.add_argument("--mem-gb", type=int, default=32)
     k = sub.add_parser("kit")

@@ -37,7 +37,7 @@ CORE_STORE = Path(os.environ.get("MDRC_CORE_STORE", "/home/ubuntu/mdrc-core-stor
 STATE = Path(os.environ.get("MDRC_STATE", str(Path.home() / ".local/state/ot-merged-drc")))
 SSH = ["ssh", "-o", "BatchMode=yes", "-o", "ControlPath=none", "-o", "ConnectTimeout=20"]
 TOOLS = ("merged_drc_record.py", "mdrc_extract.py", "merged_gds_drc.py", "merged_gds_drc_pya.py", "abstract_exact.py",
-         "abstract_detail.py", "kvpc_exact_m45.py")
+         "abstract_detail.py", "kvpc_exact_m45.py", "merged_net_witness.py", "merged_net_witness_odb.py")
 
 
 def sh(host, cmd, stdin=None, timeout=900):
@@ -63,12 +63,48 @@ def exports(export=EXPORT):
     return out
 
 
+RETRYABLE = ("UNVERIFIABLE", "ERROR")
+
+
+def retry_ready(u, rows, units):
+    """COREGDS-R2: a record whose only rows are UNVERIFIABLE/ERROR is retried once a core candidate exists for a master the row
+    named missing (the core store / exports gained it); a record with no row at all is always ready."""
+    mine = [r for r in rows if r[0] == u["odb_sha"] or (u["record"] and r[1] == u["record"])]
+    if not mine:
+        return True
+    named = set()
+    for r in mine:
+        mm = re.search(r"no matching core layout for ([^:]+):", r[6] if len(r) > 6 else "")
+        if mm:
+            named |= {x.strip() for x in mm.group(1).split(",") if x.strip()}
+        elif r[5] == "ERROR":
+            return False                      # an ERROR is retried by hand (cause unknown), not by the loop
+    if not named:
+        return False
+    cands = sorted(core_exports(units, set(G.mgd_hard_macros(u["signoff"]))))
+    try:
+        tried = json.loads((STATE / ("tried-" + u["odb_sha"][:16])).read_text())
+    except (OSError, ValueError):
+        tried = None
+    if tried is None:
+        return any(c.rsplit("__", 1)[0] in named for c in cands)
+    return cands != tried                          # the candidate set changed since the last attempt
+
+
+def note_tried(u, units):
+    """remember which core candidates the last run saw, so an unchanged set is not re-run every cycle"""
+    STATE.mkdir(parents=True, exist_ok=True)
+    (STATE / ("tried-" + u["odb_sha"][:16])).write_text(json.dumps(sorted(core_exports(units, set(G.mgd_hard_macros(u["signoff"]))))))
+
+
 def pending(units, rows, since=G.SINCE):
     """units that need a merged DRC and have no verdict row yet; one per ODB"""
-    have = {x for r in rows for x in (r[0], r[1]) if x}
+    have = {x for r in rows if r[5] not in RETRYABLE for x in (r[0], r[1]) if x}
     out, seen = [], set()
     for u in units:
         if not G.mgd_needed(u["signoff"], since) or u["odb_sha"] in have or (u["record"] and u["record"] in have):
+            continue
+        if not retry_ready(u, rows, units):
             continue
         if u["odb_sha"] not in seen:
             seen.add(u["odb_sha"])
@@ -175,10 +211,11 @@ def run_one(u, units):
         sh(HOST, "cat > %s/tool/%s" % (WORK, t), src.read_text())
     base = "%s/rec/%s" % (WORK, name)
     dfile = "6_final.def.zst" if os.path.isfile(os.path.join(u["dir"], "6_final.def.zst")) else "6_final.def"
-    cmd = ("cd / && ot-run --mem 70 --threads 8 --hosts %s --dir %s -- python3 -I %s/tool/merged_drc_record.py --odb %s/6_final.odb "
+    cmd = ("cd / && ot-run --mem 70 --threads 8 --hosts %s --dir %s -- env OT_MDRC_NET_WITNESS=1 python3 -I %s/tool/merged_drc_record.py --odb %s/6_final.odb "
            "--def %s/%s --cores %s/core --core-cache %s/out/cores --out %s/out/drc/%s"
            % (HOST, WORK, WORK, base, base, dfile, WORK, WORK, WORK, name))
     subprocess.run(SSH + [HUB, cmd], timeout=6 * 3600)
+    note_tried(u, units)
     try:
         return json.loads(sh(HOST, "cat %s/out/drc/%s/record.json" % (WORK, name)))
     except (subprocess.CalledProcessError, ValueError):
