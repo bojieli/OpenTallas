@@ -183,3 +183,4 @@
 - 2026-12-01 17:24 PST HOST-DOWN epyc7 since 12-02 01:22 UTC: timeout
 - 2026-12-01 17:27 PST HOST-UP epyc7 after 5 min
 - 2026-12-01 17:27 PST HOST-UP epyc7 after 5 min
+- 2026-12-01 17:53 PST HOST-DOWN intel1 since 12-02 01:51 UTC: Connection closed by 185.8.107.41 port 22
