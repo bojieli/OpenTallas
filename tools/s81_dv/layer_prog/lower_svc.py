@@ -116,6 +116,32 @@ SO_ORDER = [g for k in range(8) for g in (k, k + 8)]   # operand frames E / W in
 # P beats read pbuf from PIO+75 (2 edges/beat) -> PIO0 270 FAIL (P read before the first e row), 285 PASS; the PV frame
 # reaches the owners PIO+90 (W) / +85 (E) -> P_ARR 60 FAIL (PO before the frame: fault 00104000), 70 PASS.  Tight = 285 / 70.
 PIO0, P_ARR, P_PO_M, PIO_EARLY = 285, 70, 8, 150
+# S10-SVC / S81-SVC-J9 (12-01) uniform attention-cut depth K (rtl `OT_SVC_ATT_K on EVERY svc slice; K = 1 + KA + KR makes a plain
+# slice equal to a hi4 cut slice).  K extra relay edges on each way of u_att: the P frame returns on the dn stream (out K + in K
+# in share time): P_ARR + 2K; the P.V leaves GO / the pv lane K late again: PV_LAT + 2K; the SOT write window follows the operand
+# rows q -> att -> sm_r*: SOT_W_LAT + 2K.  PIO and KPV do not move (jcs / pio_o / scores are out-lanes delayed together).  Default
+# K = 0 = unchanged; composes additively with every SERVICE_TIMING profile.  Env OT_SVC_ATT_K or lower_svc --svc-cut-k N.
+SVC_ATT_K = 0
+def set_att_k(k):
+    """move P_ARR / PV_LAT / SOT_W_LAT to cut depth k (idempotent: relative to the depth already applied)"""
+    global SVC_ATT_K, P_ARR, PV_LAT, SOT_W_LAT
+    d = 2 * (int(k) - SVC_ATT_K)
+    P_ARR += d; PV_LAT += d; SOT_W_LAT += d; SVC_ATT_K = int(k)
+set_att_k(int(os.environ.get('OT_SVC_ATT_K', '0')))
+# S10-SVC (12-02) SE-tap / P-tap stages (rtl `OT_SVC_SETAP_D / `OT_SVC_PTAP_D, dsdv_svc_rs g_setap / g_ptap, uniform on all slices).
+# P-tap D: the P word path (rt_d -> pbeat -> phold -> pp_v) leaves D edges later, so the P frame reaches the owners D later: P_ARR + D
+# (P_ARR is tight: 60 FAIL / 70 PASS).  SE-tap D: se_v / the SM e rows leave D edges later; the P read (pfire at jcs == pio + 2 pk) only
+# needs the beat's e row in pbuf (p_f otherwise), and the closing profiles carry PIO 297 against the tight 285, so no PIO move is
+# applied by default (PIO_SE_MOVE, default 0, is the knob if a profile has less margin).  Env OT_SVC_SETAP_D / OT_SVC_PTAP_D / OT_SVC_PIO_SE_MOVE.
+SVC_SETAP_D = SVC_PTAP_D = 0
+PIO_TAP = 0
+def set_tap_dates(se_d, p_d, pio_se_move=0):
+    """move P_ARR with the P-tap depth (and PIO by pio_se_move per SE-tap edge); idempotent relative to what is applied"""
+    global SVC_SETAP_D, SVC_PTAP_D, P_ARR, PIO_TAP
+    P_ARR += int(p_d) - SVC_PTAP_D
+    PIO_TAP = int(pio_se_move) * int(se_d)
+    SVC_SETAP_D, SVC_PTAP_D = int(se_d), int(p_d)
+set_tap_dates(int(os.environ.get('OT_SVC_SETAP_D', '0')), int(os.environ.get('OT_SVC_PTAP_D', '0')), int(os.environ.get('OT_SVC_PIO_SE_MOVE', '0')))
 # Profiles select compiler dates, never arithmetic. The closing profile is
 # calibrated on the complete H16/D512/T128 ALLQ+SMT service programme.
 SERVICE_TIMING = {
@@ -678,7 +704,7 @@ class Job:
                     # on-die P: PIO after the SM's last e row (measured), the PV frame reaches the owners P_ARR after
                     # PIO, one word a cycle.  MUTANT 'pio_early': the GO frame's PIO PIO_EARLY cycles early, PO / PVO
                     # unchanged (the first P beats find no e row in pbuf: sticky slice fault)
-                    pio = pio_for(self.timing["pio"], T) + self.pio_extra
+                    pio = pio_for(self.timing["pio"], T) + self.pio_extra + PIO_TAP
                     pvs = pio
                     po = pio + P_ARR + -(-n // 2) + P_PO_M
                     if self.mutant == 'pio_early':
@@ -726,7 +752,7 @@ class Job:
         P.V: 8 ceil(T / 32) feed steps + KPV as H16; MORE = 1 but on the last pass."""
         T = self.T
         npw = -(-T // H8_P_ROWS)
-        pio = pio_for(self.timing["pio"], T) + self.pio_extra
+        pio = pio_for(self.timing["pio"], T) + self.pio_extra + PIO_TAP
         pvs = pio
         lag = h8_p_feed_lag(npw)
         po = pio + P_ARR + lag + P_PO_M
@@ -1336,6 +1362,10 @@ def main(argv=None):
     ap.add_argument('--out', required=True)
     ap.add_argument('--sched', default=None, help='schedule.json of dv_layer_compile (else the L0 priced defaults)')
     ap.add_argument('--tag', type=lambda x: int(x, 0), default=0)
+    ap.add_argument('--svc-setap-d', type=int, default=None, help='SE-tap depth (rtl -DOT_SVC_SETAP_D); see set_tap_dates')
+    ap.add_argument('--svc-ptap-d', type=int, default=None, help='P-tap depth (rtl -DOT_SVC_PTAP_D): P_ARR + D')
+    ap.add_argument('--svc-cut-k', type=int, default=None,
+                    help='uniform attention-cut depth K on all 16 slices (rtl -DOT_SVC_ATT_K=K): P_ARR / PV_LAT / SOT_W_LAT + 2K; default env OT_SVC_ATT_K else 0')
     ap.add_argument('--timing-profile', choices=tuple(SERVICE_TIMING), default='legacy_fg3')
     ap.add_argument('--compressed-only', action='store_true', help='compressed layer: base + selection mutants only')
     ap.add_argument('--pio-safe', type=int, default=0, help='also emit base_safe with PIO this many edges later')
@@ -1350,6 +1380,10 @@ def main(argv=None):
                          '(run_svc_bench.sh builds PV_IDENTITY=1, whose launch check faults without an owner); '
                          "'none' lowers the identity-off images for a PV_IDENTITY=0 build")
     a = ap.parse_args(argv)
+    if a.svc_cut_k is not None:
+        set_att_k(a.svc_cut_k)
+    if a.svc_setap_d is not None or a.svc_ptap_d is not None:
+        set_tap_dates(SVC_SETAP_D if a.svc_setap_d is None else a.svc_setap_d, SVC_PTAP_D if a.svc_ptap_d is None else a.svc_ptap_d)
     owner_epoch = None if a.owner_epoch == 'none' else int(a.owner_epoch)
     sched = json.loads(Path(a.sched).read_text()) if a.sched else None
     die = None

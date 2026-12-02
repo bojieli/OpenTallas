@@ -152,14 +152,72 @@ module dsdv_svc_rs_attw #(parameter integer MUT = 0, parameter integer DIE_ID = 
     end else begin : g_tx4
         assign {tx_i3, tx_i2, tx_i1, tx_i0} = txi; assign txo = {tx_o3, tx_o2, tx_o1, tx_o0};
     end endgenerate
+    // SVC-ATT-K (S10-SVC 12-01): uniform extra depth around u_att on a slice without the dsdv_svc_att_cut wrapper.  `OT_SVC_ATT_K plain
+    // relay stages (default 0 = none, logic as before) on every registered in-lane (the cs capture -> u_att) and the same count on
+    // every registered out-lane of u_att; the HBM page-cache lanes stay unregistered.  K = 1 + KA + KR makes the slice equal to a hi4
+    // cut slice at (KA, KR) (wrapper capture reg + KA + KR each way; apply_cutdepth.py).  Valid / control bits reset, data fields do
+    // not; plain flop vectors in generate-for loops, no register arrays.
+`ifdef OT_SVC_ATT_K
+    localparam integer AK_K = `OT_SVC_ATT_K;
+`else
+    localparam integer AK_K = 0;
+`endif
+    wire ak_l_v;
+    wire [H*132+20-1:0] ak_l_d;
+    wire ak_pv_ov;
+    wire [513-1:0] ak_pv_od;
+    wire ak_sm_st;
+    wire [4-1:0] ak_sm_kind;
+    wire [8-1:0] ak_sm_jid;
+    wire ak_sm_rv;
+    wire ak_sm_rp;
+    wire [3-1:0] ak_sm_rj;
+    wire [512-1:0] ak_sm_rd;
+    wire ak_go_o;
+    wire [10-1:0] ak_tjob_o;
+    wire ak_done;
+    wire [8-1:0] ak_tagj;
+    wire [2-1:0] ak_hcr;
+    wire [2-1:0] ak_hack;
+    wire ak_fault;
+    wire [32-1:0] ak_a_fc;
+    localparam integer AK_DW = (H*132+20) + 1025;               // data fields {l_d, pv_od, sm_rd}: no reset
+    localparam integer AK_CW = 77;                       // control fields (valid, tags, fault, pio / pvo / jc, stack): reset
+    wire [AK_CW-1:0] ak_cx = {ak_l_v, ak_pv_ov, ak_sm_st, ak_sm_kind, ak_sm_jid, ak_sm_rv, ak_sm_rp, ak_sm_rj, ak_go_o, ak_tjob_o, ak_done, ak_tagj, ak_hcr, ak_hack, ak_fault, ak_a_fc};
+    wire [AK_CW-1:0] ak_cs_o;
+    assign {l_v, pv_ov, sm_st, sm_kind, sm_jid, sm_rv, sm_rp, sm_rj, go_o, tjob_o, done, tagj, hcr, hack, fault, a_fc} = ak_cs_o;
+    wire [AK_DW-1:0] ak_dx = {ak_l_d, ak_pv_od, ak_sm_rd};
+    wire [AK_DW-1:0] ak_ds_o;
+    assign {l_d, pv_od, sm_rd} = ak_ds_o;
+    wire [804:0] ak_cs;
+    wire [(AK_K+1)*805-1:0] ak_ic;
+    wire [(AK_K+1)*AK_CW-1:0] ak_oc;
+    wire [(AK_K+1)*AK_DW-1:0] ak_od;
+    assign ak_ic[804:0] = cs; assign ak_oc[AK_CW-1:0] = ak_cx; assign ak_od[AK_DW-1:0] = ak_dx;
+    genvar ak_g;
+    generate
+        for (ak_g = 1; ak_g <= AK_K; ak_g = ak_g + 1) begin : g_attk
+            reg [804:0] u_attk_i;
+            reg [AK_CW-1:0] u_attk_oc;
+            reg [AK_DW-1:0] u_attk_od;
+            always @(posedge ck or negedge rn) if (!rn) begin u_attk_i[0] <= 1'b0; u_attk_i[513] <= 1'b0; u_attk_oc <= '0; end
+                else begin u_attk_i[0] <= ak_ic[(ak_g-1)*805]; u_attk_i[513] <= ak_ic[(ak_g-1)*805 + 513]; u_attk_oc <= ak_oc[(ak_g-1)*AK_CW +: AK_CW]; end
+            always @(posedge ck) begin
+                u_attk_i[512:1] <= ak_ic[(ak_g-1)*805 + 1 +: 512]; u_attk_i[804:514] <= ak_ic[(ak_g-1)*805 + 514 +: 291];
+                u_attk_od <= ak_od[(ak_g-1)*AK_DW +: AK_DW];
+            end
+            assign ak_ic[ak_g*805 +: 805] = u_attk_i; assign ak_oc[ak_g*AK_CW +: AK_CW] = u_attk_oc; assign ak_od[ak_g*AK_DW +: AK_DW] = u_attk_od;
+        end
+    endgenerate
+    assign ak_cs = ak_ic[AK_K*805 +: 805]; assign ak_cs_o = ak_oc[AK_K*AK_CW +: AK_CW]; assign ak_ds_o = ak_od[AK_K*AK_DW +: AK_DW];
     dsdv_svc_att_nt1 #(.MUT(MUT), .DIE_ID(DIE_ID), .ST(ST), .SRAM_MACRO(SRAM_MACRO != 0), .PMEM(PMEM), .TEXT(TEXT), .TLX(TLX),
                    .TXD(TXD), .NTP(NTP)) u_att (
         .clk(ck), .rst_n(rn), .sid(sid), .tile(tile), .gd(gd), .pvs(pvs), .root(ROOT != 0),
-        .q_v(cs[0]), .q_d(cs[512:1]), .hw_v(cs[513]), .hw_d(cs[804:514]),
+        .q_v(ak_cs[0]), .q_d(ak_cs[512:1]), .hw_v(ak_cs[513]), .hw_d(ak_cs[804:514]),
         .qrq(qrq), .qrk(qrk), .qwd(qwd), .qrv(qrv), .qr_data(qr_data), .qr_tag(qr_tag), .qr_beat(qr_beat),
-        .l_v(l_v), .l_d(l_d), .pv_ov(pv_ov), .pv_od(pv_od),
-        .sm_st(sm_st), .sm_kind(sm_kind), .sm_jid(sm_jid), .sm_rv(sm_rv), .sm_rp(sm_rp), .sm_rj(sm_rj), .sm_rd(sm_rd),
-        .go_o(go_o), .tjob_o(tjob_o), .done(done), .tagj(tagj), .hcr(hcr), .hack(hack), .fault(fault), .fault_code(a_fc),
+        .l_v(ak_l_v), .l_d(ak_l_d), .pv_ov(ak_pv_ov), .pv_od(ak_pv_od),
+        .sm_st(ak_sm_st), .sm_kind(ak_sm_kind), .sm_jid(ak_sm_jid), .sm_rv(ak_sm_rv), .sm_rp(ak_sm_rp), .sm_rj(ak_sm_rj), .sm_rd(ak_sm_rd),
+        .go_o(ak_go_o), .tjob_o(ak_tjob_o), .done(ak_done), .tagj(ak_tagj), .hcr(ak_hcr), .hack(ak_hack), .fault(ak_fault), .fault_code(ak_a_fc),
         .tx_i(txi), .tx_o(txo));
 endmodule
 
@@ -224,14 +282,76 @@ module dsdv_svc_rs_attw1 #(parameter integer MUT = 0, parameter integer DIE_ID =
     generate if (NTX != 1) begin : g_bad
         initial $error("dsdv_svc_rs_attw1: NTP must be 1");
     end endgenerate
+    // SVC-ATT-K (S10-SVC 12-01): uniform extra depth around u_att on a slice without the dsdv_svc_att_cut wrapper.  `OT_SVC_ATT_K plain
+    // relay stages (default 0 = none, logic as before) on every registered in-lane (the cs capture -> u_att) and the same count on
+    // every registered out-lane of u_att; the HBM page-cache lanes stay unregistered.  K = 1 + KA + KR makes the slice equal to a hi4
+    // cut slice at (KA, KR) (wrapper capture reg + KA + KR each way; apply_cutdepth.py).  Valid / control bits reset, data fields do
+    // not; plain flop vectors in generate-for loops, no register arrays.
+`ifdef OT_SVC_ATT_K
+    localparam integer AK_K = `OT_SVC_ATT_K;
+`else
+    localparam integer AK_K = 0;
+`endif
+    wire ak_l_v;
+    wire [H*132+20-1:0] ak_l_d;
+    wire ak_pv_ov;
+    wire [513-1:0] ak_pv_od;
+    wire ak_sm_st;
+    wire [4-1:0] ak_sm_kind;
+    wire [8-1:0] ak_sm_jid;
+    wire ak_sm_rv;
+    wire ak_sm_rp;
+    wire [3-1:0] ak_sm_rj;
+    wire [512-1:0] ak_sm_rd;
+    wire ak_go_o;
+    wire [10-1:0] ak_tjob_o;
+    wire ak_done;
+    wire [8-1:0] ak_tagj;
+    wire [2-1:0] ak_hcr;
+    wire [2-1:0] ak_hack;
+    wire ak_fault;
+    wire [32-1:0] ak_a_fc;
+    wire [16-1:0] ak_pio_o;
+    wire [16-1:0] ak_pvo_o;
+    wire [16-1:0] ak_jc_o;
+    wire [2-1:0] ak_st_o;
+    localparam integer AK_DW = (H*132+20) + 1025;               // data fields {l_d, pv_od, sm_rd}: no reset
+    localparam integer AK_CW = 127;                       // control fields (valid, tags, fault, pio / pvo / jc, stack): reset
+    wire [AK_CW-1:0] ak_cx = {ak_l_v, ak_pv_ov, ak_sm_st, ak_sm_kind, ak_sm_jid, ak_sm_rv, ak_sm_rp, ak_sm_rj, ak_go_o, ak_tjob_o, ak_done, ak_tagj, ak_hcr, ak_hack, ak_fault, ak_a_fc, ak_pio_o, ak_pvo_o, ak_jc_o, ak_st_o};
+    wire [AK_CW-1:0] ak_cs_o;
+    assign {l_v, pv_ov, sm_st, sm_kind, sm_jid, sm_rv, sm_rp, sm_rj, go_o, tjob_o, done, tagj, hcr, hack, fault, a_fc, pio_o, pvo_o, jc_o, st_o} = ak_cs_o;
+    wire [AK_DW-1:0] ak_dx = {ak_l_d, ak_pv_od, ak_sm_rd};
+    wire [AK_DW-1:0] ak_ds_o;
+    assign {l_d, pv_od, sm_rd} = ak_ds_o;
+    wire [804:0] ak_cs;
+    wire [(AK_K+1)*805-1:0] ak_ic;
+    wire [(AK_K+1)*AK_CW-1:0] ak_oc;
+    wire [(AK_K+1)*AK_DW-1:0] ak_od;
+    assign ak_ic[804:0] = cs; assign ak_oc[AK_CW-1:0] = ak_cx; assign ak_od[AK_DW-1:0] = ak_dx;
+    genvar ak_g;
+    generate
+        for (ak_g = 1; ak_g <= AK_K; ak_g = ak_g + 1) begin : g_attk
+            reg [804:0] u_attk_i;
+            reg [AK_CW-1:0] u_attk_oc;
+            reg [AK_DW-1:0] u_attk_od;
+            always @(posedge ck or negedge rn) if (!rn) begin u_attk_i[0] <= 1'b0; u_attk_i[513] <= 1'b0; u_attk_oc <= '0; end
+                else begin u_attk_i[0] <= ak_ic[(ak_g-1)*805]; u_attk_i[513] <= ak_ic[(ak_g-1)*805 + 513]; u_attk_oc <= ak_oc[(ak_g-1)*AK_CW +: AK_CW]; end
+            always @(posedge ck) begin
+                u_attk_i[512:1] <= ak_ic[(ak_g-1)*805 + 1 +: 512]; u_attk_i[804:514] <= ak_ic[(ak_g-1)*805 + 514 +: 291];
+                u_attk_od <= ak_od[(ak_g-1)*AK_DW +: AK_DW];
+            end
+            assign ak_ic[ak_g*805 +: 805] = u_attk_i; assign ak_oc[ak_g*AK_CW +: AK_CW] = u_attk_oc; assign ak_od[ak_g*AK_DW +: AK_DW] = u_attk_od;
+        end
+    endgenerate
+    assign ak_cs = ak_ic[AK_K*805 +: 805]; assign ak_cs_o = ak_oc[AK_K*AK_CW +: AK_CW]; assign ak_ds_o = ak_od[AK_K*AK_DW +: AK_DW];
     dsdv_svc_att_nt1 #(.MUT(MUT), .DIE_ID(DIE_ID), .ST(ST), .SRAM_MACRO(SRAM_MACRO != 0), .PMEM(PMEM), .TEXT(TEXT), .TLX(TLX),
                    .TXD(TXD), .NTP(NTP)) u_att (
         .clk(ck), .rst_n(rn), .sid(sid), .tile(tile), .gd(gd), .pvs(pvs), .root(ROOT != 0),
-        .q_v(cs[0]), .q_d(cs[512:1]), .hw_v(cs[513]), .hw_d(cs[804:514]),
+        .q_v(ak_cs[0]), .q_d(ak_cs[512:1]), .hw_v(ak_cs[513]), .hw_d(ak_cs[804:514]),
         .qrq(qrq), .qrk(qrk), .qwd(qwd), .qrv(qrv), .qr_data(qr_data), .qr_tag(qr_tag), .qr_beat(qr_beat),
-        .l_v(l_v), .l_d(l_d), .pv_ov(pv_ov), .pv_od(pv_od),
-        .sm_st(sm_st), .sm_kind(sm_kind), .sm_jid(sm_jid), .sm_rv(sm_rv), .sm_rp(sm_rp), .sm_rj(sm_rj), .sm_rd(sm_rd),
-        .go_o(go_o), .tjob_o(tjob_o), .done(done), .tagj(tagj), .hcr(hcr), .hack(hack), .fault(fault), .fault_code(a_fc), .pio_o(pio_o), .pvo_o(pvo_o), .jc_o(jc_o), .st_o(st_o),
+        .l_v(ak_l_v), .l_d(ak_l_d), .pv_ov(ak_pv_ov), .pv_od(ak_pv_od),
+        .sm_st(ak_sm_st), .sm_kind(ak_sm_kind), .sm_jid(ak_sm_jid), .sm_rv(ak_sm_rv), .sm_rp(ak_sm_rp), .sm_rj(ak_sm_rj), .sm_rd(ak_sm_rd),
+        .go_o(ak_go_o), .tjob_o(ak_tjob_o), .done(ak_done), .tagj(ak_tagj), .hcr(ak_hcr), .hack(ak_hack), .fault(ak_fault), .fault_code(ak_a_fc), .pio_o(ak_pio_o), .pvo_o(ak_pvo_o), .jc_o(ak_jc_o), .st_o(ak_st_o),
         .tx_i(txi), .tx_o(txo));
 endmodule
 
