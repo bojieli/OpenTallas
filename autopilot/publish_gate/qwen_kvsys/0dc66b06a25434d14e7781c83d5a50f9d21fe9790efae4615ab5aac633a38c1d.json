@@ -1,12 +1,9 @@
 {
  "advisory": [
-  "foreign_tree",
-  "pre_g0"
+  "foreign_tree"
  ],
  "band_base": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130/physical/die_plan/qwen_kvsys/plan_of_record/plan_C2_LOCKUP_CLOSEGATE.json",
- "blocking": [
-  "pre_g0"
- ],
+ "blocking": [],
  "checks": {
   "apply_guard": {
    "derived": true,
@@ -77,11 +74,11 @@
    "proof_kind": "published-gen",
    "rc": 0,
    "result": "DRY-PASS",
-   "result_sha256": "c5c90af96777dc7eebb05b85b947d99ca336f47ed8e331ae20451ec77033fcdf",
+   "result_sha256": "90eba14a0b39f7ad854f3b7ac34ce9b1d78e077b150fea16e05b78ed1d0e248a",
    "spec_sha256": "78c2e08e0ea10aabc1c5f9fdce1c5f583c0da6152bb3ef1cb156d721a8f58672",
    "spec_src": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_c3_pub_current_1201",
    "stage": "preflight",
-   "unit_log_sha256": "7858179d3e5931a685560c5a8f8022fa0fd870b4b50524197cff0a7a955b5792",
+   "unit_log_sha256": "9f769210bf3a5fc6a2cf8ec119bc92cc4a70945d497bc4b9a4e088fa667ec1c6",
    "verdict": "PASS"
   },
   "foreign_tree": {
@@ -1215,20 +1212,8 @@
     "verdict": "PASS"
    },
    "g0_rc": 0,
-   "g0_report": "/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/pubgate/g0-d9_8e674/g0_report.json",
-   "pre_failure": {
-    "finding_count": 7,
-    "findings": [
-     "FAIL COMPOSEDROP 394 plan paths the baseline carries are missing (compose_drop_guard.py; --drop-list names intended drops)",
-     "FAIL COMPOSEDROP DROP partition_types.kv3_hg_v1p3__r81da466fe.clock x73: partition_types.kv3_hg_v1p3__r81da466fe.clock.landing_contract.collector_tree.relays[name=u_rrl_218].tap, partition_types.kv3_hg_v1p3__r81da466fe.clock.landing_contract.collector_tree.relays[name=u_rrl_219].tap, partition_types.kv3_hg_v1p3__r81da466fe.clock.landing_contract.collector_tree.relays[name=u_rrl_220].tap",
-     "FAIL COMPOSEDROP DROP partition_types.kv3_hg_v1p3__r838481cd7.clock x73: partition_types.kv3_hg_v1p3__r838481cd7.clock.landing_contract.collector_tree.relays[name=u_rrl_218].tap, partition_types.kv3_hg_v1p3__r838481cd7.clock.landing_contract.collector_tree.relays[name=u_rrl_219].tap, partition_types.kv3_hg_v1p3__r838481cd7.clock.landing_contract.collector_tree.relays[name=u_rrl_220].tap",
-     "FAIL COMPOSEDROP DROP partition_types.kv3_hg_v1p3__r8c662a835.clock x73: partition_types.kv3_hg_v1p3__r8c662a835.clock.landing_contract.collector_tree.relays[name=u_rrl_218].tap, partition_types.kv3_hg_v1p3__r8c662a835.clock.landing_contract.collector_tree.relays[name=u_rrl_219].tap, partition_types.kv3_hg_v1p3__r8c662a835.clock.landing_contract.collector_tree.relays[name=u_rrl_220].tap",
-     "FAIL COMPOSEDROP DROP partition_types.kv3_hg_v1p4.clock x63: partition_types.kv3_hg_v1p4.clock.landing_contract.collector_tree.relays[name=u_rrl_280].tap, partition_types.kv3_hg_v1p4.clock.landing_contract.collector_tree.relays[name=u_rrl_281].tap, partition_types.kv3_hg_v1p4.clock.landing_contract.collector_tree.relays[name=u_rrl_282].tap"
-    ],
-    "host": "epyc13",
-    "record": "/srv/opentallas-scratch2/claude/.cache/pre-record/99793e6e91e33e8c/a623443964173961.json"
-   },
-   "pre_rc": 1,
+   "g0_report": "/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/pubgate/g0-flm6ixo0/g0_report.json",
+   "pre_rc": 0,
    "pre_time": null,
    "report_only": {
     "lines": [],
@@ -1236,13 +1221,13 @@
    },
    "reset_solved": false,
    "seconds": {
-    "g0": 553.9,
-    "pre": 577.2
+    "g0": 317.2,
+    "pre": 349.5
    },
    "tail": "PRE: not blocking; routed timing decides)\nTAP-LIMIT-INFO kv3_io_cor: grid+explicit tap clk_t47 load=0/1500, radius=0/200.0, empty=True (info: not blocking; routed timing decides)\nTAP-LIMIT-INFO kv3_io_ft: grid+explicit tap clk_t34 load=0/1500, radius=0/200.0, empty=True (info: not blocking; routed timing decides)\nTAP-LIMIT-INFO kv3_io_ft_v1: grid+explicit tap clk_t35 load=0/1500, radius=0/200.0, empty=True (info: not blocking; routed timing decides)\nTAP-LIMIT-INFO kv3_pc__cl254f2e73__r872e39b5a: grid+explicit tap clk_t76 load=0/1200, radius=0/200.0, empty=True (info: not blocking; routed timing decides)\nTAP-LIMIT-INFO kv3_pc__cl254f2e73__r8b421e514: grid+explicit tap clk_t76 load=0/1200, radius=0/200.0, empty=True (info: not blocking; routed timing decides)\nTAP-LIMIT-INFO kv3_sys_c: grid+explicit tap clk_t107 load=0/1200, radius=0/200.0, empty=True (info: not blocking; routed timing decides)\n\nG0: not blocking; routed timing decides)\nTAP-LIMIT-INFO kv3_io_cor: grid+explicit tap clk_t47 load=0/1500, radius=0/200.0, empty=True (info: not blocking; routed timing decides)\nTAP-LIMIT-INFO kv3_io_ft: grid+explicit tap clk_t34 load=0/1500, radius=0/200.0, empty=True (info: not blocking; routed timing decides)\nTAP-LIMIT-INFO kv3_io_ft_v1: grid+explicit tap clk_t35 load=0/1500, radius=0/200.0, empty=True (info: not blocking; routed timing decides)\nTAP-LIMIT-INFO kv3_pc__cl254f2e73__r872e39b5a: grid+explicit tap clk_t76 load=0/1200, radius=0/200.0, empty=True (info: not blocking; routed timing decides)\nTAP-LIMIT-INFO kv3_pc__cl254f2e73__r8b421e514: grid+explicit tap clk_t76 load=0/1200, radius=0/200.0, empty=True (info: not blocking; routed timing decides)\nTAP-LIMIT-INFO kv3_sys_c: grid+explicit tap clk_t107 load=0/1200, radius=0/200.0, empty=True (info: not blocking; routed timing decides)\n",
    "tools": "rt",
    "tools_dir": "/srv/opentallas-scratch2/claude/rt/131e41cf26b4/tools/die_plan",
-   "verdict": "FAIL"
+   "verdict": "PASS"
   },
   "schema": {
    "rc": 0,
@@ -1253,12 +1238,12 @@
    "failed": [],
    "held_preexisting": [],
    "kit_rtl_unverified": [],
-   "n_cached": 0,
+   "n_cached": 93,
    "n_failed": 0,
    "n_pass": 93,
    "n_types": 93,
    "result": "/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/pubgate/topology_dry.json",
-   "seconds": 440.6,
+   "seconds": 2.7,
    "types_failed": [],
    "verdict": "PASS",
    "why": ""
@@ -1275,7 +1260,7 @@
    "/srv/opentallas-scratch2/claude/kv-int-r4/c3/gate-current/bind/asbuilt_manifest_injected.json"
   ]
  },
- "gate_s": 1886.9,
+ "gate_s": 921.7,
  "hosts": [
   "epyc13",
   "epyc10",
@@ -1290,7 +1275,7 @@
  "peer_abi_peers": {
   "qwen_compute": [
    "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002m_1201_ttclk",
-   "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002m_1201_ttclk_bind"
+   "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002m_1201_ttclk_bind_1201182029"
   ],
   "s81": [
    "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2e_crs4_1201",
@@ -1308,8 +1293,8 @@
  "record_file": "/home/ubuntu/coord/autopilot/publish_gate/qwen_kvsys/0dc66b06a25434d14e7781c83d5a50f9d21fe9790efae4615ab5aac633a38c1d.json",
  "rows_proofs": [],
  "schema": "opentallas.publish_gate.v1",
- "static_s": 844.8,
- "t": 1796177605.0641515,
+ "static_s": 474.8,
+ "t": 1796179762.63386,
  "topology_baseline": {
   "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126_ace5b3.json",
   "bind_out": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_bind_0f577ea58aef_1201/_postbind/out",
@@ -1317,5 +1302,5 @@
   "tree": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130"
  },
  "tree": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_c3_pub_current_1201",
- "verdict": "FAIL"
+ "verdict": "PASS"
 }
