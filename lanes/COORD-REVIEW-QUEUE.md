@@ -43741,3 +43741,5 @@ FAILED [AUTOPILOT bda8ae88feaa] 2026-12-02 04:18:28 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-02 04:33 PST HOST-DOWN hub since 12-02 12:32 UTC: rc 255
 - 2026-12-02 04:38 PST HOST-UP hub after 6 min
 - 2026-12-02 04:44 PST HOST-DOWN hub since 12-02 12:42 UTC: rc 255
+- 2026-12-02 04:45 PST GRT-FLAT watchdog cancelled 1 wave attempt(s) (class PLAN design:grt_flat_overflow): s81/col_h9_r0_p3__t1__cl31d0dc4b@2 21.0 GB
+  [filed under] FLEET-WATCH-R8: FLEET-WATCH-2000 stood down (chain FLEET-WATCH-2000 > FLEET-WATCH-R3 > FLEET-WATCH-R8)
