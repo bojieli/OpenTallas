@@ -43199,3 +43199,4 @@ FAILED [AUTOPILOT 514632715407] 2026-12-02 02:07:11 PST AUTOPILOT -> KIT-WAVE-1:
   NO-PROGRESS epyc10 svc_lo_dsdv_svc_rs__t4 3_5_place_dp stage 9.9 h job 13.3 h: no new meaningful log line for 9.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
   NO-PROGRESS intel2 svc_hi_dsdv_svc_rs__t6 3_5_place_dp stage 9.6 h job 12.7 h: no new meaningful log line for 9.6 h; last: [INFO DPL-1101] Legalizing using diamond search.
   NO-PROGRESS epyc10 svc_lo_dsdv_svc_rs__t3 3_5_place_dp stage 9.6 h job 13.3 h: no new meaningful log line for 9.6 h; last: [INFO DPL-1101] Legalizing using diamond search.
+- 2026-12-02 02:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + s81 owner] s81/col_h9_r2__t1__cl774acf45__pv858fb2ba signed but not counted for 2.2 h: missing gate merged-GDS DRC (retired record col_h9_r2__t1__cl774acf45__pv858fb2ba: MERGED-DRC-PENDING (no full merged-layout DRC PASS yet)); table lanes/UNCOUNTED-SIGNED.md
