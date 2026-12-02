@@ -5501,13 +5501,19 @@ def _json(text):
         return None
 
 
+def is_otrun_client(args):
+    """RECORDS-R2 12-01: an ot-run client is any `[python3] <path>/ot-run <options>` process, whatever option comes first (--die, --hosts, --priority, --mem ...); the old
+    `ot-run --mem ` pattern missed every client that put another option first, so its items showed 'no live job' in OWNERS.tsv.  ssh/bash wrappers that only mention ot-run are not clients."""
+    return bool(re.match(r"^(\S*python3?\s+(-\S+\s+)*)?(\S*/)?ot-run\s+-", args))
+
+
 def hub_otrun_clients():
     """live ot-run clients on the hub (every ot-run client runs here) -> [(pid, elapsed_s, args)]"""
     rc, out, _ = sh(["ps", "-eo", "pid=,etimes=,args="], timeout=60)
     res = []
     for line in out.splitlines():
         f = line.split(None, 2)
-        if len(f) == 3 and f[0].isdigit() and re.search(r"(^|/)ot-run --mem ", f[2]) and "--status" not in f[2]:
+        if len(f) == 3 and f[0].isdigit() and is_otrun_client(f[2]) and "--status" not in f[2]:
             res.append((int(f[0]), int(f[1]) if f[1].isdigit() else 0, f[2]))
     return res
 
