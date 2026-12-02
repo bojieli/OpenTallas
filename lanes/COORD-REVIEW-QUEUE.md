@@ -42683,3 +42683,5 @@ FAILED [AUTOPILOT f7ea43c69930] 2026-12-01 23:35:50 PST AUTOPILOT -> KIT-WAVE-3:
   - epyc10 pid 3326488 134 h lane QC-INT-R2-SUC (last post 124 h ago): bash -c until grep -q "ot-run: RAN" /srv/opentallas-scratch2/claude/QC-INT-R2-SUC/w/run4.log; do sleep 5; done
   - epyc10 pid 3683219 134 h lane QC-INT-R2-TOOLS (last post 126 h ago): bash -c cd /srv/opentallas-scratch2/claude/QC-INT-R2-TOOLS/wt && until grep -q "^rc=" /srv/opentallas-scratch2
 - 2026-12-02 00:17 PST HOST-UP hub after 155 min
+- 2026-12-02 00:17 PST NOTICE [FLEET-WATCH-1015 -> KV-HGHI, KV-INT-R3] UNSIGNABLE watchdog (owner rule 11-20, >3 h and measured unable to sign): 1 job(s): epyc8 oth-ubuntu-2365530-1796146319 kv3_hg_v1p5 (5_1_grt.tmp.log latest setup WNS -584.34 ps (< -300, gate TT >= -42); job age 14.7 h > 3 h; 28 GB, listed since 00:16). Each is cancelled by ot-run --cancel <unit> 30 min after this post unless KV-HGHI posts 'KEEP <unit> <why>' (bash ~/coord/bin/post.sh KV-HGHI "KEEP oth-... why").
+  [redirect] KV-HGHI -> KV-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
