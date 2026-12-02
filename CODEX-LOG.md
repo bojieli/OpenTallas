@@ -15308,3 +15308,5 @@ Before cutover, 72/72 sampled materialized current-plan wave rows had preflight,
 - Token telemetry and physical ingress /root/token_takeover, with KV owning production PCC-B1 pins. Preserve exact R2 token and current bind artifacts; collect current S81 compensation reads.
 
 Coordinator changes: retired obsolete J7 column alert record through stock config e91ac3dcc74; all 115 real S81 holds including exact column PG were retained. Promoted runtime enforces viewed placement for all active-die current types. Exact KV PC visual stop records 66405b0ea5c0; KV resolved AM seat direction from adopted RTL f58c863f2e87. Restored established PV CTS recipe after exact EST-0104 under 24bdf1ca8d8; notified C3 owner. No owner question pending at this checkpoint.
+
+- 2026-12-01 16:08 PST Exact rendered-placement review re-enabled for newly admitted automated routes on intel2 via the two temporary zzzzzz-codex-viewed-route-1201.conf drop-ins for autopilot and autopilot-aux. Remove those two takeover files at handback. Existing admitted work retained. HEAD progress watcher approved at 6a03e8e9e96b after exact 15/15 tests.
