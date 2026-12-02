@@ -264,3 +264,4 @@
 - 2026-12-02 00:23 PST HOST-UP hub after 7 min
 - 2026-12-02 00:32 PST HOST-DOWN hub since 12-02 08:30 UTC: rc 255
 - 2026-12-02 00:36 PST HOST-UP hub after 5 min
+- 2026-12-02 00:41 PST HOST-DOWN hub since 12-02 08:37 UTC: Timeout, server 185.8.106.226 not responding.
