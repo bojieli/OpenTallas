@@ -1,0 +1,1 @@
+- 2026-12-01 16:23 PST DONE [academic-wide-1201] ot-run oth-ubuntu-1887462-1796170776 on renewed-glider: rc=0 after 237 s, ended 00:23:20, log /srv/opentallas-scratch2/claude/academic-wide-1201/head_r21_native/prepare.log, cmd: --priority die --mem 12 --threads 2 --disk 30 --hosts epyc9 --dir /srv/opentallas-scratch2/claude/academic-wide-1201/head_r21_native -- bash
