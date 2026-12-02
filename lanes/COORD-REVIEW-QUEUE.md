@@ -40785,3 +40785,4 @@ FAILED [AUTOPILOT abb3b68a0693] 2026-12-01 18:26:17 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-01 18:35 PST HOST-UP epyc13 after 7 min
 - 2026-12-01 18:35 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 0770aba07e65: RuntimeError: /srv/opentallas-scratch2/claude/rt: 69 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - 2026-12-01 18:36 PST HOST-UP epyc13 after 8 min
+- 2026-12-01 18:36 PST KIT-SCAN hourly [PRECHECK-1119 -> COORD, die owners] outgoing-giraffe: s81: 1 kits; FOLD 0; placed scans OK 1, FAILED 0; legs>405 in 1 of 1 (worst slice_station__t26 247: u_ft_ft0_o_3/q -> u_ft_ft0_o_4/q 308.6 um); tap skew>=100 ps in 0. Estimator; detail /home/ubuntu/.local/state/precheck-kit-scan.
