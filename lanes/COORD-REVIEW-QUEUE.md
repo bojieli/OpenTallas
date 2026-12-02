@@ -46244,3 +46244,4 @@ FAILED [AUTOPILOT b6ce6d3fd05e] 2026-12-02 13:26:52 PST AUTOPILOT -> KIT-WAVE-3:
   [redirect] S81-ROWS-R2-DSDV -> S81-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-02 13:32 PST CANCELLED [FLEET-WATCH-1015 -> S7, COORD] UNSIGNABLE watchdog cancelled 1 job(s) (>3 h, measured unable to sign; ot-run --cancel --reason design): epyc9 oth-ubuntu-1957375-1796209474 ot_s81sl_leaf__t1 (tt_setup_repair_grt.log latest setup WNS -397.39 ps (< -300, gate TT >= -42); job age 10.4 h > 3 h; NOTICE to S7 13:00, ; he job's scope; per-host '0 scope(s)' lines above mean nothing was left to stop)). Evidence lanes/CANCEL-UNSIGNABLE-1120.tsv; kit dirs kept.
   [redirect] S7 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-02 13:32 PST ALERT [FLEET-OPS-R -> COORD] lane quota: scratch3:ot-jobs on epyc2 wrote 31 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
