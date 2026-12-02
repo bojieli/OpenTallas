@@ -208,6 +208,46 @@ def _call(host, argv, timeout):
     return p, ""
 
 
+ALT_LOAD_GATE = 1.3      # a check moves to an alternate host only when its own host runs above this load1/cores
+
+
+def pick_host(c, call=None):
+    """per-check alternate host (FLEET-R2 12-01: the qualifier's 27 die probes queued behind 55 waiters on epyc13 and timed out into INFRA).
+    A die/command check that lists "alt_hosts" runs on the least loaded of {host}+alt_hosts, but only on hosts where every input path
+    named in its command exists, and only when its own host is over ALT_LOAD_GATE (or cannot run it).  -> the check, possibly with host and
+    "--hosts <host>" replaced; never raises."""
+    alts = c.get("alt_hosts") or []
+    host = c.get("host") or ""
+    if not alts or not host or c.get("kind") not in ("die", "command"):
+        return c
+    call = call or _call
+    cmd = c.get("cmd")
+    text = cmd if isinstance(cmd, str) else " ".join(cmd or [])
+    need = sorted({p.rstrip("),;") for p in re.findall(r"/srv/opentallas-scratch2/claude/[^\s'\"]+", text)
+                   if "{work}" not in p and "/rt-qualify/work" not in p})
+    probe = 'read l _ < /proc/loadavg; echo LOAD $l $(nproc); for p in "$@"; do test -e "$p" || echo MISSING $p; done'
+    ratio = {}
+    for h in [host] + [a for a in alts if a != host]:
+        try:
+            p, _ = call(h, ["bash", "-c", probe, "_"] + need, 60)
+        except Exception:
+            continue
+        out = (p.stdout if p is not None else "") or ""
+        m = re.search(r"^LOAD (\S+) (\d+)", out, re.M)
+        if m and "MISSING" not in out:
+            ratio[h] = float(m[1]) / max(1, int(m[2]))
+    if not ratio:
+        return c
+    best = min(ratio, key=ratio.get)
+    home = ratio.get(host, float("inf"))
+    if best == host or not (home > ALT_LOAD_GATE) or ratio[best] > home - 0.2:
+        return c
+    c2 = dict(c, host=best, moved_from=host)
+    rep = lambda x: x.replace(f"--hosts {host}", f"--hosts {best}")
+    c2["cmd"] = rep(cmd) if isinstance(cmd, str) else [rep(x) for x in cmd]
+    return c2
+
+
 def run_probe(check, rt, work, timeout, ref=""):
     """-> {status PASS|FAIL|INFRA|TIMEOUT, detail, data}; the probe is the QUALIFIER's script, run against the rt's code ({ref}: the
     reference snapshot, for probes with a differential part)"""
@@ -477,6 +517,7 @@ def qualify(cand, ref, suite=None, tier="full", only=None, jobs=8, work=None, wa
         t = time.time()
         timeout = int(c.get("timeout_s", 900))
         ck = __import__("hashlib").sha256(json.dumps(c, sort_keys=True).encode()).hexdigest()[:16]
+        c = pick_host(c)
         res = {"id": c["id"], "kind": c["kind"], "die": c.get("die", ""), "host": c.get("host", ""), "check_key": ck}
         cached = ref_seen.get(c["id"]) if ref_seen.get(c["id"], {}).get("check_key") == ck else None
         runner = {"probe": run_probe, "die": run_die, "command": run_command}[c["kind"]]

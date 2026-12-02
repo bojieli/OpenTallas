@@ -521,3 +521,30 @@ def test_default_on_push_check_judges_only_the_pushed_delta(tmp_path):
     assert D.push_check(r, c3, c4)
     c5 = commit("tools/release/flips/z.json", '{"id": "z", "knob": "OT_Z", "tool_ab": {"exempt": "test"}}')
     assert D.push_check(r, c3, c5) == []
+
+
+def test_pick_host_moves_an_overloaded_die_check_to_an_idle_host_that_has_the_inputs():
+    import types
+    state = {"epyc13": ("210 1 1", True), "epyc7": ("40 1 1", True), "epyc2": ("5 1 1", False)}
+
+    def call(host, argv, timeout):
+        load, ok = state[host][0].split()[0], state[host][1]
+        nproc = 96
+        out = f"LOAD {load} {nproc}\n" + ("" if ok else "MISSING /x\n")
+        return types.SimpleNamespace(stdout=out, stderr="", tool_rc=0), ""
+    c = {"id": "G0:x", "kind": "die", "host": "epyc13", "alt_hosts": ["epyc7", "epyc2"],
+         "cmd": "ot-run --crit --hosts epyc13 --dir {work} -- bash p.sh /srv/opentallas-scratch2/claude/kw45/snap"}
+    m = Q.pick_host(c, call)
+    assert m["host"] == "epyc7" and "--hosts epyc7" in m["cmd"] and "--hosts epyc13" not in m["cmd"] and m["moved_from"] == "epyc13"
+    # epyc2 is idlest but lacks the input: never chosen
+    state["epyc13"] = ("50 1 1", True)          # home under the load gate: stay
+    assert Q.pick_host(c, call) is c
+    state["epyc13"] = ("210 1 1", True); state["epyc7"] = ("200 1 1", True)      # no real gain: stay
+    assert Q.pick_host(c, call) is c
+    assert Q.pick_host({"id": "p", "kind": "probe", "host": "epyc13", "alt_hosts": ["epyc7"]}, call)["host"] == "epyc13"
+
+
+def test_die_checks_pass_the_load_cap_and_name_alternates():
+    for c in Q.load_suite()["checks"]:
+        if c["kind"] == "die" and c.get("host"):
+            assert "ot-run --crit --priority plan" in c["cmd"] and c["alt_hosts"] and c["host"] not in c["alt_hosts"]
