@@ -1614,6 +1614,15 @@ proc rs_key {nm} {
   regsub {^(u_(?:y|lk)_xd_.*)_k([0-9]+)_([0-9]+)([.]|$)} $k {\1_\2_\3\4} k
   return $k
 }
+# RS-KEY-PREFIX (S6 12-02): the dump names carry the bound prefix (u_bound.u_y_xd_x_d_k0_3.q), and rs_key's u_y_xd_ rename is
+# anchored at the name start, so the renamed key was never built for them: every stage flop of a relay_depth row missed its
+# relay_split row (t55 flop:u_y_xd_lpad_leafdn_i0_d_0_3.q missing, 5 clones never made, SEAT-MISS 10 of 67).  Candidate keys of
+# one instance name: rs_key of the full name, its prefix-stripped form (as before), and rs_key of the prefix-stripped name.
+proc rs_keys {nm} {
+  set a [rs_key $nm]
+  set b [rs_key [regsub {^[^./]*[./]} $nm {}]]
+  return [lsort -unique [list $a [regsub {^[^./]*[./]} $a {}] $b]]
+}
 # S81-CLASSCOPY 11-24 (relay_split[].unbuffer, opt-in per row): the fan-out BUF tree synthesis put on the flop hides the sinks,
 # so every non-inverting BUF load (not fixed / dont_touch, no port on its net) is dissolved first (its loads re-hung on the
 # flop's net), and a listed sink behind an INV load gets a copy of that INV on the clone (same polarity; 0 cycles).
@@ -1640,8 +1649,7 @@ proc rs_split_all {rows} {
   set by [dict create]; set dup [dict create]; set byf [dict create]; set dupf [dict create]
   foreach i [$ff_blk getInsts] {
     set isff [string match "*DFF*" [[$i getMaster] getName]]
-    set k [rs_key [$i getName]]
-    foreach c [lsort -unique [list $k [regsub {^[^./]*[./]} $k {}]]] {
+    foreach c [rs_keys [$i getName]] {
       set a [string map {/ .} $c]
       if {[dict exists $by $a]} { dict set dup $a 1 } else { dict set by $a $i }
       if {$isff} { if {[dict exists $byf $a]} { dict set dupf $a 1 } else { dict set byf $a $i } }
@@ -1713,7 +1721,9 @@ proc rs_split_all {rows} {
         $cc setLocation [lindex $loc 0] [lindex $loc 1]; $cc setPlacementStatus PLACED
         incr j
       }
-      foreach c [lsort -unique [list [string map {/ .} $ck] [string map {/ .} [regsub {^[^./]*[./]} [rs_key $cn] {}]]]] {
+      set ckeys [list [string map {/ .} $ck]]
+      foreach x [rs_keys $cn] { lappend ckeys [string map {/ .} [regsub {^[^./]*[./]} $x {}]] [string map {/ .} $x] }
+      foreach c [lsort -unique $ckeys] {
         dict set by $c $cf; dict set byf $c $cf
       }
       incr nc; set icp [dict create]
