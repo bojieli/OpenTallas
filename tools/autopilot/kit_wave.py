@@ -10295,6 +10295,20 @@ def resolve_tree_inputs(cfg, die, item, sp, tree, host=None, bind_out=None, rt=N
     if rt:                                               # explicit --rt: must fit the bind's generators
         f = private_rt_fields(rt, rt_root=rt_root)
         diff = stamp_diff(stamp, rt_generator_hashes(f["tools_rt"]))
+        if diff and plan:
+            # KV-PUB 12-01: SEMANTIC-TOOLSKEW-1122 for a private --rt too: a generator hash difference alone is not a refusal when this rt's own
+            # reset solve reproduces the tree the bind consumed (bind_tool_stamp check --plan --type); a tool-only probe (CTS of an old place
+            # on a newer tap tool) no longer needs a 30-min rebind for a kit-applied generator
+            _tsk = os.path.join(str(f["tools_rt"]), "tools/die_plan/bind_tool_stamp.py")
+            try:
+                if os.path.isfile(_tsk) and "semantic_replay" in open(_tsk).read():
+                    _r = subprocess.run([sys.executable, "-I", _tsk, "check", "--bind-out", str(chosen), "--tools", str(f["tools_rt"]),
+                                         "--plan", str(plan), "--type", str(item)], capture_output=True, text=True, timeout=1800)
+                    if _r.returncode == 0:
+                        rec["rt_from"] = "explicit --rt (semantic toolskew accept)"
+                        diff = []
+            except Exception:
+                pass
         if diff:
             hit = rt_for_stamp(stamp, rt_root)
             raise ValueError(f"private-spec: --rt {rt} does not fit the bind {chosen}: reset / relay generators differ ({', '.join(diff[:6])}); "
