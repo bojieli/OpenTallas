@@ -1,0 +1,39 @@
+{
+  "name": "t5 XS4 split-reduction output banks",
+  "scope": "One private prototype for dsdv_slice_c1x_C__t5 on current FormG2f source. Pin count and fixed cycle contract preserved.",
+  "staging": "epyc8:/srv/opentallas-scratch2/claude/S81-DSDVDENS-XOUT-1201",
+  "source_path": "rtl/dsrom_sys/s81_dv/slice/ot_s81sl_xs4.sv",
+  "source_base_sha256": "2710712dd9d163b93f222e09db23ae89fb675e25454d2fc45981d149d97aa75c",
+  "source_candidate_sha256": "22a7eef0452ee74d3669815a689c49b2eefb8eb5477785ca68b9d5d977e5a73c",
+  "draft_ops_sha256": "6e5f997a8fa86c2035bda8c5980ce0905635dfa59e0ee0a18ec9fb5c564e660a",
+  "geometry_sha256": "371f154e7cf90888094e55ad152fdca67801171afa3b5cc357bc46ccb4bf3c67",
+  "geometry_model": {
+    "old_placed_odb_sha256": "871bba5f9b4fc76772b8e99b8c7535b19c2035f877fa2e8bd14881780d625b78",
+    "seats": 591,
+    "max_center_hop_um": 557.469,
+    "allowance_um": 17.28,
+    "over_580_after_allowance": 0,
+    "limitations": "Approximate predecessor pin positions from macro bounding boxes. No extracted delay, track usage, post-synth membership, or cell row legality established."
+  },
+  "native": {
+    "cases": 21,
+    "cycles": 37406,
+    "valid": 8847,
+    "passed": true,
+    "positive_log_sha256": "48be2efb64fd8baa1192ec559b108ba0107645aa50821712814cb1b0377d9313",
+    "mutant_negative_log_sha256": "9096a127a83b94542309ef7ec0bc8261f3d7a055abdfb6bedacddd40fef3d111",
+    "first_mutant_result": "XS4_CASE L0_near_s5 FAIL expected=PASS ok=0 :: XS4_EQUIV cycles=1710 events=331 legal=1 expfault=0 inj=0 injt=0 rstat=0 valid=411 bf=84 qnz=320 ref_fault_at=-1 mismatches=1708 fault_mismatches=0 post_fault_mismatches=0 first_bad=3",
+    "define_disabled": "Byte-identical Verilator preprocessed text when blanks are ignored",
+    "bench_basis": "Stock XS4 legal programs, fault injections, near/far/random sequences, and reset scenarios wired to exact same-cycle current XS4 reference."
+  },
+  "gross_extra_stage_3_flops": 4608,
+  "dry_gate": {
+    "source_sha256": "22a7eef0452ee74d3669815a689c49b2eefb8eb5477785ca68b9d5d977e5a73c",
+    "plan_row_ops": 2,
+    "old_place_regions_preserved": 1,
+    "new_exact_fences": 591,
+    "runtime": "a7b85d871691",
+    "dry_render": "PASS",
+    "admission": "pending current FormG2f adoption and exact native mapped seat membership"
+  }
+}
