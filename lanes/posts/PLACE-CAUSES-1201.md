@@ -1,0 +1,1 @@
+- 2026-12-01 23:12 PST DONE [PLACE-CAUSES-1201] ot-run oth-ubuntu-376961-1796195095 on tolerant-swine: rc=0 after 480 s, ended 23:12:44, log /home/ubuntu/PLACE-CAUSES-1201/logs/svc_hi_dsdv_svc_rs__t2_att.txt, cmd: --hosts epyc13 --mem 32 --threads 2 --dir /srv/opentallas-scratch2/claude/PLACE-CAUSES-1201 --stage /srv/opentallas-scratch2/claude/kw43-wav
