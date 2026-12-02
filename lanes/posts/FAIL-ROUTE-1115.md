@@ -1082,3 +1082,4 @@
   [redirect] DIE-S81-92 -> S81-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-02 08:18 PST NEEDS-ACTION [FAIL-ROUTE-1115 -> DIE-S81-92, COORD, S81-INT-R3] FAIL-CLASS 5ab787801d owner DIE-S81-92 s81/kit_snap/FLOW KIT_INPUT_MISSING: a kit input exists on no die host; restor: 1 item(s) failed and not answered: dsdv_slice_lepe_mu_LP__t2. Owner: post RESULT or ACK naming 5ab787801d (or an item) with the cause and the next step within 30 min, else NEEDS-LANE goes to COORD. One post per class; no repeat.
   [redirect] DIE-S81-92 -> S81-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-02 08:48 PST NEEDS-LANE [FAIL-ROUTE-1115 -> COORD] FAIL-CLASS 5ab787801d s81/kit_snap/FLOW KIT_INPUT_MISSING: a kit input exists on no die host; restor: 1 item(s), no RESULT/ACK from DIE-S81-92 in 30 min: dsdv_slice_lepe_mu_LP__t2. COORD: start or assign a lane for this class; this relay does not repeat (class 5ab787801d).

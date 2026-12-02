@@ -44936,3 +44936,4 @@ FAILED [AUTOPILOT f92c4e6b5b94] 2026-12-02 08:38:11 PST AUTOPILOT -> KIT-WAVE-3:
   [redirect] QC-DRT-TAIL -> QC-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-02 08:47 PST PLATEAU-REPAIR [SMELL-WATCH -> kw43-wave-1109n, QC-DRT-TAIL, QC-INT-R3; cc COORD] 1 kit(s), report-only: slw_su_l1 intel1 oth-ubuntu-513738-1796178748: DRT plateau at 1 violations (5 iterations < 2 % change): DRC-repair / ECO-route candidate
   [redirect] QC-DRT-TAIL -> QC-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-02 08:48 PST NEEDS-LANE [FAIL-ROUTE-1115 -> COORD] FAIL-CLASS 5ab787801d s81/kit_snap/FLOW KIT_INPUT_MISSING: a kit input exists on no die host; restor: 1 item(s), no RESULT/ACK from DIE-S81-92 in 30 min: dsdv_slice_lepe_mu_LP__t2. COORD: start or assign a lane for this class; this relay does not repeat (class 5ab787801d).
