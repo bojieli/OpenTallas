@@ -1,1 +1,2 @@
 - 2026-12-01 19:10 PST DONE [RECORDS-R2] ot-push-main otpush-tolerant-swine-1066926 on tolerant-swine: rc=0 after 35 s, ended 19:10:29, log none, cmd: ot-push-main 
+- 2026-12-01 19:19 PST DIED [RECORDS-R2] ot-push-main otpush-tolerant-swine-1886654 on tolerant-swine: rc=3 after 76 s, ended 19:19:25, log /srv/opentallas-scratch3/claude/RECORDS-R2/push2.log, cmd: ot-push-main  | class=PUSH-CONFLICT cause=REBASE CONFLICT on main f0bb382bb6f in: | ot-push-main: rc 3: REBASE CONFLICT on main f0bb382bb6f in:
