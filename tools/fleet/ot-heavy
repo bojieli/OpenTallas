@@ -363,7 +363,9 @@ while :; do
       # DIEUNCAP_1201 (OWNER 12-01 20:05: "remove the memory cap for full-die detailed routing"): per-job exemption, only for the full-die detailed-route
       # job class (region_drt full / its run.sh) with OT_DIE_MEM_UNCAPPED=1: the container cap becomes host RAM - 48 GB (still -999, so it stays killable
       # by its own cap).  Every other die job keeps the DIECAP_1201 cap.  The job must also reserve the host (--mem ~ all RAM) so no neighbour is admitted.
-      if [ "${OT_DIE_MEM_UNCAPPED:-0}" = 1 ]; then
+      # the flag is read from ot-heavy's env or from the command itself (ot-run does not forward env: `-- env OT_DIE_MEM_UNCAPPED=1 bash <run>/run.sh`)
+      _unc="${OT_DIE_MEM_UNCAPPED:-0}"; case "$*" in *OT_DIE_MEM_UNCAPPED=1*) _unc=1;; esac
+      if [ "$_unc" = 1 ]; then
         case "$*" in *region_drt*|*/run.sh*|*" run.sh"*)
           _tot=$(awk '/^MemTotal:/{printf "%d", $2/1048576}' /proc/meminfo)
           [ "${_tot:-0}" -gt 100 ] && _dc=$((_tot - 48)) && echo "ot-heavy: DIEUNCAP_1201 full-die detailed route exempt from the die cap: container limit ${_dc}G (host ${_tot}G - 48G), host $(hostname)" >&2;;

@@ -7,7 +7,7 @@ sys.path.insert(0, str(HERE.parent / 'die_region_drt'))
 
 def test_ot_heavy_exemption_is_gated():
     s = (HERE / 'ot-heavy').read_text()
-    assert 'DIEUNCAP_1201' in s and 'OT_DIE_MEM_UNCAPPED:-0}" = 1' in s
+    assert 'DIEUNCAP_1201' in s and 'OT_DIE_MEM_UNCAPPED:-0}"' in s and '*OT_DIE_MEM_UNCAPPED=1*' in s
     assert re.search(r'\*region_drt\*\|\*/run\.sh\*', s)           # only the full-die DRT job class
     assert '_tot - 48' in s
     assert s.index('DIEUNCAP_1201') < s.index('export OT_HEAVY_DIE_CAP_GB="$_dc"')
