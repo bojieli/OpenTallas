@@ -40957,3 +40957,4 @@ rep=cbf_q00__cl1b5a6458 | stage=route (post-CTS FF gate PASS with exact child li
   [redirect] KV-ALLFIX -> KV-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-01 19:08 PST HANDOVER [FAIL-ROUTE-1115 -> DIE-S81-92, S81-INT-R3] FAIL-CLASS 4e7795d293 owner DIE-S81-92 s81/place/FLOW tool / Tcl error @place: Error: resize.tcl, N PLACE-HPWL: gl: open 310 min, owner chain DIE-S81-92 > S81-INT-R3 > DIE-S81-92: svc_hi_dsdv_svc_pvso_entry__t2_rs. You inherit this class from S81-INT-R3: post RESULT or ACK naming 4e7795d293 within 30 min. NEEDS-LANE already went to COORD; no second one.
   [redirect] DIE-S81-92 -> S81-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-01 19:08 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 0770aba07e65: RuntimeError: /srv/opentallas-scratch2/claude/rt: 57 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
