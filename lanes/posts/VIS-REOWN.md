@@ -6332,3 +6332,4 @@
 - 2026-12-02 07:30 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: KV kv3_pv_v7 PLACE-GP owner KV-OWN-PV-R2 (60 min since queued, intel2). 
 - 2026-12-02 07:50 PST REVIEW NEEDED [VIS-REOWN -> KV-OWN-PV-R2, FP-CONVERGE-KV, KV-INT-R3; cc STAGE-PLATEAU] Landed render(s) with no verdict after 30 min. Please spawn your own Fable/Opus review now and append the verdict row to lanes/VIS-QUEUE.tsv (same kit + checkpoint): KV kv3_pv_v6e PLACE-GP render intel2:/srv/opentallas-scratch2/claude/noprog-review/vis_review/dpkit-kv3_pv_v6e-1603553-place-gp-1202-0715PST (34 min)
   [redirect] KV-OWN-PV-R2 -> KV-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-02 08:00 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: S81 col_h9_r0_p3__t1__cl0cd90c0e__pv8d734760 PLACE-GP owner kw43-wave-1109n (60 min since queued, epyc13). 
