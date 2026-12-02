@@ -22,6 +22,23 @@
 # group moves only (no per-bit snap); destination density cap; moved cells become PLACED; failure -> STAGEBAL_FAILED.
 set ::sb_kind_re {^(st[0-9]+|lst[0-9]+|st0_explicit|hl|relay|rank|cst:.*|ist:.*|relay_mid)$}
 proc sb_env {n d} { if {[info exists ::env($n)] && $::env($n) ne ""} { return $::env($n) }; return $d }
+proc sb_mem_gb {} {
+  set gb 0.0
+  foreach f {/sys/fs/cgroup/memory.max /sys/fs/cgroup/memory/memory.limit_in_bytes} {
+    if {![catch {set fh [open $f r]}]} { set v [string trim [read $fh]]; close $fh
+      if {[string is double -strict $v] && $v < 1e13} { set gb [expr {$v / 1073741824.0}]; break } }
+  }
+  if {$gb <= 0 && ![catch {set fh [open /proc/meminfo r]}]} {
+    while {[gets $fh l] >= 0} { if {[regexp {^MemAvailable:\s+(\d+) kB} $l -> kb]} { set gb [expr {$kb / 1048576.0}]; break } }
+    close $fh
+  }
+  return $gb
+}
+proc sb_default_cap {} {
+  set per [sb_env OT_STAGEBAL_CELLS_PER_GB 12000]
+  set c [expr {int([sb_mem_gb] * $per)}]
+  return [expr {$c > 400000 ? $c : 400000}]
+}
 proc sb_is_buf {inst} {
   set m [[$inst getMaster] getName]
   return [expr {[string match "BUF*" $m] || [string match "INV*" $m] || [string match "HB*" $m]}]
@@ -320,7 +337,10 @@ proc stage_balance_run {} {
   # COORD 506f8ff: the balancer adds no cells (coordinates only), but the legs it re-shapes are re-buffered by repair_design; a
   # design already at the 400k OpenROAD cell cap (less OT_STAGEBAL_CELL_HEADROOM, default 2 %) skips the step with a log line.
   set ncell [llength [$blk getInsts]]
-  set ccap [sb_env OT_STAGEBAL_CELL_CAP 400000]
+  # K1b 12-01 (PLACE-CAUSES): the fixed 400000 default silently skipped every kv3_pc_v1 / hub_Wi kit (423k-425k cells).  The default
+  # now scales with the memory the run holds: max(400000, GB x OT_STAGEBAL_CELLS_PER_GB (12000)), GB = cgroup limit else MemAvailable.
+  # An explicit OT_STAGEBAL_CELL_CAP still wins.
+  set ccap [sb_env OT_STAGEBAL_CELL_CAP [sb_default_cap]]
   set clim [expr {int($ccap * (1.0 - [sb_env OT_STAGEBAL_CELL_HEADROOM 0.02]))}]
   if {$ncell > $clim} {
     puts "STAGEBAL SKIP cell-cap: $ncell cells > $clim (cap $ccap less headroom); stage balancer not run, DB unchanged"

@@ -49,7 +49,7 @@ def test_non_kit_wave_kit_unchanged(tmp_path):
 
 
 def test_cap_knobs_copied():
-    assert {"OT_STAGEBAL_CELL_CAP", "OT_STAGEBAL_CELL_HEADROOM"} <= set(G.STAGE_BALANCE_KNOBS)
+    assert {"OT_STAGEBAL_CELL_CAP", "OT_STAGEBAL_CELL_HEADROOM", "OT_STAGEBAL_CELLS_PER_GB"} <= set(G.STAGE_BALANCE_KNOBS)
 
 
 TCL = r"""
@@ -75,3 +75,14 @@ def test_cell_cap_guard(tmp_path, n, skip):
     out = subprocess.run(["tclsh", str(f), str(n)], capture_output=True, text=True, timeout=60).stdout
     assert ("STAGEBAL SKIP cell-cap" in out) is skip
     assert ("RAN-PAST-GUARD" in out) is (not skip)
+
+
+@pytest.mark.skipif(not shutil.which("tclsh"), reason="tclsh")
+def test_default_cap_scales_with_memory(tmp_path):
+    src = (HERE / "stage_balance.tcl").read_text()
+    procs = src[src.index("proc sb_env "):src.index("proc sb_is_buf ")]
+    f = tmp_path / "c.tcl"
+    f.write_text(procs + "\nputs CAP=[sb_default_cap]\nset ::env(OT_STAGEBAL_CELLS_PER_GB) 1000000000\nputs BIG=[sb_default_cap]\n")
+    out = subprocess.run(["tclsh", str(f)], capture_output=True, text=True, timeout=60).stdout
+    cap = int(out.split("CAP=")[1].split()[0]); big = int(out.split("BIG=")[1].split()[0])
+    assert cap >= 400000 and big > cap

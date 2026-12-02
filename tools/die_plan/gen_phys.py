@@ -10272,7 +10272,7 @@ STAGE_BALANCE_KNOBS = ("OT_STAGEBAL_PS_PER_UM", "OT_STAGEBAL_AUTO", "OT_STAGEBAL
                        "OT_STAGEBAL_HALO_UM", "OT_STAGEBAL_DEPTH", "OT_STAGEBAL_FANOUT_CAP",
                        "OT_STAGEBAL_AUTO_MAX_MOVE_UM", "OT_STAGEBAL_MAX_UTIL", "OT_STAGEBAL_T0_PS", "OT_STAGEBAL_FREEZE_RE",
                        "OT_STAGEBAL_DRIVER", "OT_STAGEBAL_DRIVER_PORT_RE",   # C-PV-SOFTSEAT driver seeding (sb_drivers)
-                       "OT_STAGEBAL_CELL_CAP", "OT_STAGEBAL_CELL_HEADROOM",
+                       "OT_STAGEBAL_CELL_CAP", "OT_STAGEBAL_CELL_HEADROOM", "OT_STAGEBAL_CELLS_PER_GB",
                        "OT_STAGEBAL_UNCHAIN", "OT_STAGEBAL_UNCHAIN_MIN_UM")  # 400k OpenROAD cell cap guard (stage_balance_run)
 # COORD ruling 506f8ff (11-29): the stage balancer is the DEFAULT for every kit-wave kit (public and private: kit-wave only
 # generates types that are not signed off, so signed types are never touched) on all dies.  Applied only when the gen env leaves
