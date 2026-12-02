@@ -9,3 +9,4 @@
 - 2026-12-01 22:17 PST DONE [S81-ROWS-R2] ot-run oth-ubuntu-3060302-1796191925 on mighty-parakeet: rc=0 after 383 s, ended 06:17:52, log none, cmd: --crit --mem 24 --threads 4 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/S81-ROWS-R2/S6 -- python3 -I /srv/opentallas-scratch2/claud
 - 2026-12-01 22:27 PST DONE [S81-ROWS-R2] ot-push-main otpush-mighty-parakeet-3479283 on mighty-parakeet: rc=0 after 148 s, ended 06:27:02, log none, cmd: ot-push-main 
 - 2026-12-02 00:41 PST DONE [S81-ROWS-R2] ot-push-main otpush-mighty-parakeet-2966955 on mighty-parakeet: rc=0 after 209 s, ended 08:41:34, log none, cmd: ot-push-main 
+- 2026-12-02 01:39 PST DONE [S81-ROWS-R2] ot-run oth-ubuntu-278476-1796204238 on mighty-parakeet: rc=0 after 149 s, ended 09:39:38, log /srv/opentallas-scratch2/claude/S81-ROWS-R2/LEAF/t45fix/q.out, cmd: --hosts epyc13 --priority die --mem 8 --threads 2 --disk 1 --dir /srv/opentallas-scratch2/claude/S81-ROWS-R2/LEAF/t45fix -- bash /srv/openta
