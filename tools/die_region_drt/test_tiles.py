@@ -135,3 +135,33 @@ def test_replay_pairs_keep_exact_seats_and_edge_signs():
     assert dict(plan[(0, 0)]) == {"one": [["E", "M4", 177]]}
     assert dict(plan[(1, 0)]) == {"one": [["W", "M4", 177]], "two": [["N", "M5", 133]]}
     assert dict(plan[(1, 1)]) == {"two": [["S", "M5", 133]]}
+
+
+def test_cached_master_obstructions_match_reflected_seam_geometry():
+    from collections import defaultdict
+    from unittest.mock import Mock
+
+    master = Mock()
+    master.getWidth.return_value = 30
+    master.getHeight.return_value = 40
+    master.getId.return_value = 1
+    master.getLib.return_value.getId.return_value = 3
+    shape = Mock()
+    shape.getTechLayer.return_value.getName.return_value = "M7"
+    shape.xMin.return_value = 2
+    shape.xMax.return_value = 8
+    shape.yMin.return_value = 4
+    shape.yMax.return_value = 10
+    master.getObstructions.return_value = [shape]
+    inst = Mock()
+    inst.getMaster.return_value = master
+    inst.getOrient.return_value = "MY"
+    inst.getBBox.return_value.xMin.return_value = 100
+    inst.getBBox.return_value.yMin.return_value = 200
+    blocked = defaultdict(list)
+    cache = {}
+    for _ in range(2):
+        T.add_master_seam_blocks(inst, [0, 121, 200], [0, 211, 300], {"M7"}, 1, cache, blocked)
+    assert dict(blocked) == {(0, 121, "M7"): [(204, 210)] * 2,
+                             (1, 211, "M7"): [(122, 128)] * 2}
+    master.getObstructions.assert_called_once()

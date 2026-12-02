@@ -279,6 +279,63 @@ def routable(net):
 THIN_UM = 3.0            # a seam crossing whose guide reaches less than this to either side is "thin" (two gcells)
 
 
+def cache_master_obstructions(master, orient, layers):
+    """Copy oriented local OBS coordinates once, outside SWIG's per-instance loop."""
+    w, h = master.getWidth(), master.getHeight()
+    transform = {
+        'R0': lambda x, y: (x, y),
+        'MY': lambda x, y: (w - x, y),
+        'MX': lambda x, y: (x, h - y),
+        'R180': lambda x, y: (w - x, h - y),
+        'R90': lambda x, y: (h - y, x),
+        'R270': lambda x, y: (y, w - x),
+        'MXR90': lambda x, y: (y, x),
+        'MYR90': lambda x, y: (h - y, w - x),
+    }[orient]
+    rows = []
+    for box in master.getObstructions():
+        layer = box.getTechLayer()
+        if layer is None or layer.getName() not in layers:
+            continue
+        ax, ay = transform(box.xMin(), box.yMin())
+        bx, by = transform(box.xMax(), box.yMax())
+        rows.append((layer.getName(), min(ax, bx), min(ay, by), max(ax, bx), max(ay, by)))
+    if not rows:
+        return rows, ()
+    bounds = (min(r[1] for r in rows), min(r[2] for r in rows),
+              max(r[3] for r in rows), max(r[4] for r in rows))
+    return rows, bounds
+
+
+def add_master_seam_blocks(inst, xs, ys, layers, band, cache, blocked):
+    """Project only cached rectangles within the same stock seam band."""
+    bounds = inst.getBBox()
+    origin_x, origin_y = bounds.xMin(), bounds.yMin()
+    master = inst.getMaster()
+    orient = str(inst.getOrient())
+    key = master.getLib().getId(), master.getId(), orient
+    if key not in cache:
+        cache[key] = cache_master_obstructions(master, orient, layers)
+    rows, extent = cache[key]
+    if not rows:
+        return
+    x0, y0, x1, y1 = extent
+    first_x = max(1, bisect.bisect_left(xs, origin_x + x0 - band))
+    last_x = min(len(xs) - 1, bisect.bisect_right(xs, origin_x + x1 + band))
+    first_y = max(1, bisect.bisect_left(ys, origin_y + y0 - band))
+    last_y = min(len(ys) - 1, bisect.bisect_right(ys, origin_y + y1 + band))
+    for seam in xs[first_x:last_x]:
+        local = seam - origin_x
+        for layer, ax, ay, bx, by in rows:
+            if ax - band <= local <= bx + band:
+                blocked[0, seam, layer].append((ay + origin_y, by + origin_y))
+    for seam in ys[first_y:last_y]:
+        local = seam - origin_y
+        for layer, ax, ay, bx, by in rows:
+            if ay - band <= local <= by + band:
+                blocked[1, seam, layer].append((ax + origin_x, bx + origin_x))
+
+
 def plan_seams(block, layers, xs, ys, thin_um=THIN_UM, deep_first=True):
     """(terms {tile: {net: [[edge, layer, track]]}}, seams [[net, axis, seam, layer, track]], stats, tiles with work,
     thin [[net, axis, seam, layer, track, depth_dbu]]): the terminals placed on a thin crossing (class THIN-SEAM-GUIDE:
@@ -335,23 +392,13 @@ def plan_seams(block, layers, xs, ys, thin_um=THIN_UM, deep_first=True):
     for o in block.getObstructions():
         b = o.getBBox()
         add(b.getTechLayer().getName(), (b.xMin(), b.yMin(), b.xMax(), b.yMax()))
+    obstruction_cache = {}
     for i in block.getInsts():
         b = i.getBBox()
         if all(not (b.xMin() - band <= s <= b.xMax() + band) for s in xs[1:-1]) and \
                 all(not (b.yMin() - band <= s <= b.yMax() + band) for s in ys[1:-1]):
             continue
-        m = i.getMaster()
-        w, h, o = m.getWidth(), m.getHeight(), str(i.getOrient())
-        for ob in m.getObstructions():
-            if ob.getTechLayer() is None:
-                continue
-
-            def f(x, y):
-                return {'R0': (x, y), 'MY': (w - x, y), 'MX': (x, h - y), 'R180': (w - x, h - y), 'R90': (h - y, x),
-                        'R270': (y, w - x), 'MXR90': (y, x), 'MYR90': (h - y, w - x)}[o]
-            (ax, ay), (cx, cy) = f(ob.xMin(), ob.yMin()), f(ob.xMax(), ob.yMax())
-            add(ob.getTechLayer().getName(), (b.xMin() + min(ax, cx), b.yMin() + min(ay, cy),
-                                              b.xMin() + max(ax, cx), b.yMin() + max(ay, cy)))
+        add_master_seam_blocks(i, xs, ys, layers, band, obstruction_cache, blk)
         for it in i.getITerms():
             for layer, box in pin_boxes(it):
                 add(layer, box)
