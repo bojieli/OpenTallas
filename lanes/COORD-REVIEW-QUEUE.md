@@ -46829,3 +46829,4 @@ FAILED [AUTOPILOT 4af7ff2d824e] 2026-12-02 15:48:51 PST AUTOPILOT -> KIT-WAVE-3:
 - Open: hbm_o0 stations in an 8.64 um macro slot (fallback variant with +1 cycle exists, not gated); 8 stored clock.taps under macros. Kit tree rebuilt on epyc8 by link-dest (plan sha equal). t2 place-only (balancer on) launching there.
 - Kit env note: on rt 820044107d13 item_env OT_STAGEBAL keys are refused (ENV-PROVENANCE stale private spec); use private-spec --ab KEY=VAL --why. First verified balancer kit: row 1 t4 on epyc8 (row1-place-1202w3). No place result yet from any balancer kit.
 - Pack: gate3_t2t4 READY (receipt sha256 7a8d018904e0), hi8 bind running.
+- 2026-12-02 15:53 PST RESULT [S81-SVC] svc_lo_dsdv_svc_rs__t3 formG2e private route kit run-item rc=0; epyc10:/srv/opentallas-scratch2/claude/S81-SVC/formg2e-route-1201/svc_lo_dsdv_svc_rs__t3
