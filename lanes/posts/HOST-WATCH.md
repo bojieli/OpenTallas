@@ -257,3 +257,4 @@
 - 2026-12-01 23:42 PST HOST-UP hub after 5 min
 - 2026-12-01 23:47 PST HOST-DOWN hub since 12-02 07:44 UTC: rc 255
 - 2026-12-01 23:55 PST HOST-UP hub after 10 min
+- 2026-12-02 00:08 PST HOST-DOWN hub since 12-02 08:06 UTC: Connection to 185.8.106.226 port 22 timed out
