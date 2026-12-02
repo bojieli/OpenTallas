@@ -46764,3 +46764,4 @@ FAILED [AUTOPILOT eef4e8e54db4] 2026-12-02 15:19:44 PST AUTOPILOT -> KIT-WAVE-12
   NO-PROGRESS epyc7 kv_c0d7 drt stage 19.3 h job 19.3 h: no new meaningful log line for 18.7 h; last: [INFO DRT-0195] Start 0th optimization iteration.
   NO-PROGRESS epyc9 s81_c085 drt stage 19.3 h job 19.3 h: no new meaningful log line for 18.9 h; last: [INFO DRT-0195] Start 0th optimization iteration.
   NO-PROGRESS epyc8 work signoff stage 1.2 h job 1.2 h: empty log, cpu idle (hung)
+- 2026-12-02 15:22 PST WAIT-STATE [KIT-WAVE -> S81-INT-R3] WAIT-STRUCTURE s81/col_h10_r0_p4__t1__pvcc166a6d: missing the receipt named in the hold text; reviewer lane S81-INT-R3 (fallback INT-R3); reason: WAIT-STRUCTURE: route hold col3-pg-omission-866fe34574-1201: S81-BIND: same selected COL3 LEF 636e126ac57e has two PG grids omitted in each exact current generated kit. Release each exact affected parent after repaired native floorplan PDN 
