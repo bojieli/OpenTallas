@@ -231,9 +231,14 @@ def apply_witness(cmp, out, parent_sha):
     and this marker file) are reported as same_pin_landings and do not gate.  No valid witness file = unchanged.  Every other marker, foreign or unresolved, keeps gating."""
     if os.environ.get("OT_MDRC_NET_WITNESS") == "0":      # OWNER 12-01 approved the same-pin waiver: ON by default, OT_MDRC_NET_WITNESS=0 is the off switch
         return cmp
+    err = Path(out) / "net_witness_error.json"
+    if err.is_file():                                     # COREGDS-R2: a witness step that crashed is an ERROR, never a silent "skipped"
+        raise RuntimeError("same-pin witness failed (OT_MDRC_NET_WITNESS=0 turns it off): %s" % err.read_text()[:600])
     try:
         import merged_net_witness as NW
-    except ImportError:
+    except ImportError as exc:
+        if _short_markers(out):
+            raise RuntimeError("same-pin witness modules missing next to merged_gds_drc.py (%r); launch path must copy MGD_TOOL_FILES" % (exc,))
         return cmp
     keys = NW.load_valid(out, parent_sha)
     per = cmp.get("per_category")
@@ -442,6 +447,7 @@ def core_odbs(cores):
 def _net_witness(a, out, cores):
     """OWNER 12-01: same-pin landing witness for SHORT markers (merged_net_witness.py).  Best effort: any failure leaves the markers gating."""
     (out / "net_witness.json").unlink(missing_ok=True)
+    (out / "net_witness_error.json").unlink(missing_ok=True)
     if os.environ.get("OT_MDRC_NET_WITNESS") == "0":
         return
     try:
@@ -453,9 +459,12 @@ def _net_witness(a, out, cores):
             return
         ns = argparse.Namespace(out=str(out), parent_def=a.parent_def, lef=list(a.lef), core=["%s=%s" % kv for kv in dbs.items()],
                                 image=a.image, mem_gb=a.mem_gb, local=a.local)
-        NW.run(ns)
-    except Exception as exc:  # noqa: BLE001
-        print("NET-WITNESS skipped: %r" % (exc,))
+        if NW.run(ns) not in (0, None) or not (out / "net_witness.json").is_file():
+            raise RuntimeError("witness run failed, see %s/witness_run.log" % out)
+    except Exception as exc:  # noqa: BLE001   COREGDS-R2: LOUD - recorded, judged as ERROR by apply_witness
+        import traceback
+        (out / "net_witness_error.json").write_text(json.dumps(dict(error=repr(exc), traceback=traceback.format_exc()[-1500:]), indent=1))
+        print("NET-WITNESS FAILED (verdict becomes ERROR): %r" % (exc,))
 
 
 def verdict(a):
@@ -569,6 +578,20 @@ def selftest(a):
     (out / "selftest.json").write_text(json.dumps(res, indent=1))
     print(json.dumps(res))
     return 0 if ok else 1
+
+
+# COREGDS-R2: every file merged_gds_drc.py needs beside it when it is launched from a kit / ECO dir / queue host; every launch path must copy
+# ALL of them (test_mgd_launch_files.py checks the copy lists).  apply_witness / _net_witness import the two merged_net_witness modules.
+MGD_TOOL_FILES = ("abstract_exact.py", "abstract_detail.py", "kvpc_exact_m45.py", "merged_gds_drc.py", "merged_gds_drc_pya.py",
+                  "merged_net_witness.py", "merged_net_witness_odb.py")
+
+
+def _short_markers(out):
+    try:
+        with (Path(out) / "new_markers.jsonl").open() as fh:
+            return any('"category":"SHORT.' in ln for ln in fh)
+    except OSError:
+        return False
 
 
 def pack_dirs():

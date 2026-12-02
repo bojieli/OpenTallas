@@ -102,7 +102,8 @@ def finish_sh(d, cpus, mem, image, dk):
 
 # the kit copies gen_phys gives every kit for its post-route abstract / merged-GDS DRC step (merged_gds_drc imports
 # abstract_exact)
-MGD_FILES = ("abstract_exact.py", "abstract_detail.py", "kvpc_exact_m45.py", "merged_gds_drc.py", "merged_gds_drc_pya.py")
+MGD_FILES = ("abstract_exact.py", "abstract_detail.py", "kvpc_exact_m45.py", "merged_gds_drc.py", "merged_gds_drc_pya.py",
+             "merged_net_witness.py", "merged_net_witness_odb.py")   # COREGDS-R2: the witness modules too (h10 pv0c1de895 "skipped")
 
 
 def mgd_sh(d, so, cpus, mem, image, dk):
