@@ -203,14 +203,18 @@ proc ot_obsgc_box_regions {spec gc eps u} {
   return $out
 }
 proc ot_obsgc_block_boxes {} {
-  set spec [ot_obsgc_env OT_GRT_BLOCK_BOXES ""]
-  if {$spec eq ""} return
+  # The kit generator discovers direct environment reads for config.mk.
+  if {![info exists ::env(OT_GRT_BLOCK_BOXES)] || $::env(OT_GRT_BLOCK_BOXES) eq ""} return
+  set spec $::env(OT_GRT_BLOCK_BOXES)
   set tech [ord::get_db_tech]; set u [$tech getDbUnitsPerMicron]
   set die [[ord::get_db_block] getDieArea]
   set gcum [ot_obsgc_env OT_OBS_GCELL_UM [ot_obsgc_env OT_PGCAP_GCELL_UM 0.57]]
   set gc [expr {int(round($gcum * $u))}]
   set eps [ot_obsgc_env OT_OBS_GCELL_EPS_DBU 10]
-  set layers [ot_obsgc_env OT_GRT_BLOCK_LAYERS {M2 M3 M4 M5 M6 M7}]
+  set layers {M2 M3 M4 M5 M6 M7}
+  if {[info exists ::env(OT_GRT_BLOCK_LAYERS)] && $::env(OT_GRT_BLOCK_LAYERS) ne ""} {
+    set layers $::env(OT_GRT_BLOCK_LAYERS)
+  }
   set n 0
   foreach r [ot_obsgc_box_regions $spec $gc $eps $u] {
     lassign $r x0 y0 x1 y1
