@@ -40872,3 +40872,22 @@ FAILED [AUTOPILOT 2e050d6175aa] 2026-12-01 18:52:09 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-01 19:00 PST [KVT-PC-HSL -> KV-TIMING, KV-INT-R3; cc COORD, KV-INT-R3, KV-INT-R4] RESULT probe kv3_pc_v1__cl7f648944__r8e7d31598 row v3, post-place census (ideal clock): PC_WNS -278.08 TNS -56247.65 || B1: no path in report; B2: worst -82, n<-42 15, n<-300 0; B3: no path in report; B4: worst -278, n<-42 3, n<-300 0; F: no path in report; idpc: no path in report; hsl_other: no path in report; slg_bcdc: worst -125, n<-42 93, n<-300 0; to_d1: no path in report; other: worst -274, n<-42 36, n<-300 0 (u_bound.u_y_xd_kvpc3_i_next_0_1.q[10] -> u_bound.u_kvpc3); port: worst -173, n<-42 275, n<-300 0;  || covered = every class >= -300 here (and a path to -42 after CTS). OT_PLACE_REGION_BETWEEN pchsl_hsl0: 6340 members + 14342 cells on member-to-member paths joined the group;OT_PLACE_REGION_BETWEEN pchsl_hsl1: 6342 members + 14295 cells on member-to-member paths joined the group;OT_PLACE_REGION_BETWEEN pchsl_hsl2: 6342 members + 14063 cells on member-to-member paths joined the group;OT_PLACE_REGION_BETWEEN pchsl_hsl3: 6342 members + 14299 cells on member-to-member paths joined the group;
   [redirect] KV-TIMING -> KV-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-01 19:00 PST NOTICE [NOPROG-WATCHDOG -> S81-COLROUTE-HOPS] NO-PROGRESS on your own kit /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/formg2e_colfix1/private/S81-COLROUTE-HOPS/col_h10_r1__t1__cl95b37463__pv69c7e9a6_1201194209/gen/col_h10_r1__t1__cl95b37463__pv69c7e9a6 (epyc8 oth-ubuntu-1284481-1796157540 pregrt_ff_hold, job 6.3 h): repair_TNS best 311.531 vs 311.531 before window: < 2 % in 2 h; repair_TNS best 311.531 last 311.531 rows 1 | before-window best 311.531, window best 311.531. Not cancelled (lane-own kit, COORD 11-22): cancel it yourself with ot-run --cancel <unit> if it cannot sign, or post KEEP oth-ubuntu-1284481-1796157540 <why>.
+rep col_h10_r2__t1__cl1f5d6c2a__pvf1512c16 | stage detailed route (DRT groups 70000, post-CTS gate TT/FF done, GRT overflow 0) | blocker none yet (STAGE-CAP keep Errno 1 warnings only, not fatal) | fix none | next: wait route end -> merged-DRC/hold/sign-off/export; if C-HIDDEN-MACRO-SHORT at route, apply structural fix with S81-CRS4 | job epyc2 /srv/opentallas-scratch3/claude/ot-jobs/col_h10_r2__t1__cl1f5d6c2a__pvf1512c16-route-dear-crayfish-1153265-1796159415 (KIT-WAVE owned, adopted not duplicated), epyc2 scratch2 82% full
+# CLOSURE-DRILL (COORD lane, started 2026-12-01 ~19:10 PST)
+Method: one closest unsigned rep per family driven end to end as a private kit; adopt live kits, no duplicates. Each sub-lane keeps its row in lanes/posts/CLOSURE-DRILL-<LANE>.md (rep | stage | last blocker | fix | next | job).
+Disk at launch (scratch2 avail/use): intel1 97G 98%, epyc2 155G 82%, epyc7 330G 96%, epyc8 215G 98%, epyc9 371G 95%, epyc10 248G 97%, epyc13 173G 98%.
+| lane | rep (start) | stage at start | last blocker | fix | next |
+|---|---|---|---|---|---|
+| S81-COLH9R2 | col_h9_r2__t1__cl774acf45__pvea45273b | routed, setup +9.7, DRC 0 | sign-off record missing (STRUCT-STOP 17:26) | - | resume sign-off |
+| S81-COLH10R2 | col_h10_r2__t1__cl1f5d6c2a__pvf1512c16 | grt (epyc2 hat_gate_after_FF) | running | - | route |
+| S81-COLH10R1 | col_h10_r1__t1__cl95b37463__pv69c7e9a6 | signoff | TT setup -147, FF hold -3 | - | tt_setup_repair live |
+| S81-COLH9R0P | col_h9_r0_p5__t1__pvc93af856 / p4 pv91095415 | grt | DRC 1997 unfinished | - | pick closest |
+| S81-LEAF | ot_s81sl_leaf__t24__cl81374cd8 | 5_2_route epyc2 | running | - | adopt |
+| S81-DSDV-SVC | dsdv_slice_lepe_nh_mus_LP__t1 | 5_2_route epyc2 | running; ck_k view gap | - | adopt, then svc |
+| S81-SERDES | serdes__t13 | signoff | TT setup -132.7 | - | re-place live |
+| KV-PC | closest kv3_pc* | place/cts | - | - | pick |
+| KV-PV | kv3_pv_v4ne | grt tt_setup_repair | overflow 153k | - | assess |
+| KV-HGI | kv3_hgi_v2__cl2862d491 | 5_2_route epyc9 | running | - | adopt, then hg/hub |
+| QC-CB | cbn_q00__cld7bf7197 (or cbf_q11) | grt | overflow 352 | - | pick |
+| QC-SU-COLL | sle_st_a_v1__cl989804f6__cl18eece69, then sle_su_c, coll_core | 5_2_route epyc2 | FF hold -14 | - | adopt |
+- 2026-12-01 19:01 PST STATUS adopted live job in 5_2 detailed route
