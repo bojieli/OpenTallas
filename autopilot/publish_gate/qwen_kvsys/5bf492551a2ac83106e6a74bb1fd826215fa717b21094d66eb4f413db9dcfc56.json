@@ -1,0 +1,55 @@
+{
+ "checks": {
+  "contained": {
+   "findings": [],
+   "verdict": "PASS"
+  },
+  "dry_gen": {
+   "dir": "/srv/opentallas-scratch2/claude/tools-converge/ffkhg2/d19_publish_work_kv3_pc_v1__cl23f6a148/qwen_kvsys/5bf492551a2a/kv3_pc_v1__cl23f6a148",
+   "gen_host": "epyc10",
+   "item": "kv3_pc_v1__cl23f6a148",
+   "kind": "type",
+   "origin": "/srv/opentallas-scratch2/claude/tools-converge/ffkhg2/d19_publish_work_kv3_pc_v1__cl23f6a148/qwen_kvsys/5bf492551a2a/kv3_pc_v1__cl23f6a148/published_gen_origin.json",
+   "origin_sha256": "dca4b25179a3993d2d3148cbf6f18a993e8efbade4f149daf024999821b170c9",
+   "published_gen_import_declined": "dry GEN did not finish",
+   "rc": 1,
+   "result": "FAIL",
+   "spec_sha256": "2d0f2c7a11a41639f6a7d40d9f15c0ee44b5bf53b7f71e69c448225ee3d7a20c",
+   "spec_src": "/srv/opentallas-scratch2/claude/kw45/src_kv_pin_eb1e73448bd0_hg6_c4a90079_d19",
+   "stage": "kit_rtl",
+   "verdict": "FAIL",
+   "why": "stage kit_rtl: bind: ERROR kit-rtl kv3_pc_v1__cl23f6a148: leaf modules without a source ['qkd_kvs_pcc', 'qkd_kvs_pcf']"
+  },
+  "hashes": {
+   "findings": [],
+   "plan_sha256": "c4a90079c00570a6cac1292727c8b2ddac580e18a7249dc60c8ddb056b399db8",
+   "verdict": "PASS",
+   "views": 59
+  },
+  "pre_g0": {
+   "basis": "Fresh actual D19 PRE/G0; reused exact original receipt, no duplicate sweep",
+   "g0_rc": 0,
+   "g0_report": "/srv/opentallas-scratch2/claude/fable-fix-kv-hg2/d19gate/g0/g0_report.json",
+   "pre_rc": 0,
+   "tail": "START 2026-11-17T17:57:11Z tree /srv/opentallas-scratch2/claude/kw45/src_kv_pin_eb1e73448bd0_hg6_c4a90079_d19 plan c4a90079c005 r8 ad024d0bb7d3 manifest 5bf492551a2a\nRC_PRE 0 PLAN-GATE-PRE PASS tree=/srv/opentallas-scratch2/claude/kw45/src_kv_pin_eb1e73448bd0_hg6_c4a90079_d19 plan=/srv/opentallas-scratch2/claude/kw45/src_kv_pin_eb1e73448bd0_hg6_c4a90079_d19/physical/die_pl\nRC_BIND 0 {\"partitions\": 160, \"types\": 56, \"crossings\": 2545, \"crossing_bits\": 429530, \"errors\": 0, \"unbound\": 0, \"tied\": 0, \"undriven\": 0, \"multiply_bound\": 0, \"straps\": 3094, \"plan_driven\": 1935}\nBIND_ERRORS 0 {} [] crossings 2545 bits 429530\nR8_RECHECK changed 0\nRC_R8CHECK 1 R8 FAIL {\"groups\": 3001, \"groups_unequal\": 64, \"inversions\": 2, \"landed_bundles\": 0, \"landed_over_margin\": 0, \"replica_sets\": 234, \"replica_unequal\": 0, \"types_conflicting\": 6, \"replica_mode\": \"type\", \"bus_mode\": \"leaf\", \"async_skipped\": 6477, \"depth_source\": \"landing file\"}\nR8_VS_D16_DIFF_LINES 0\nRC_LATCHECK 0 LANE_ASBUILT {\"lanes\": 2404, \"passed\": 2404, \"failed\": 0, \"unobserved\": 0, \"delta\": {}, \"classes\": {}, \"verdict\": \"PASS\", \"bind_dir\": \"/srv/opentallas-scratch2/claude/fable-fix-kv-hg2/d19gate/bind\", \"plan\": \"physical/die_plan/qwen_kvsys/plan_of_record/plan_c.json\", \"pricing\": \"as-bound\", \"bound_pric\nRC_G0 0 G0 PASS: 0 errors, 0 pending-view, 2396 warnings; 56 types / 160 partitions (21 in near-duplicate groups); worst cut {'ratio': 0.1629, 'at': 'vertical@6750'}, worst partition segment {'ratio': 0.5195,\n{\n \"verdict\": \"PASS\",\n \"severity\": null,\n \"checked_bits\": 580,\n \"errors\": [],\n \"reason\": null\n}\n\nALL_DONE\n",
+   "verdict": "PASS"
+  },
+  "schema": {
+   "rc": 0,
+   "tail": "/srv/opentallas-scratch2/claude/kw45/src_kv_pin_eb1e73448bd0_hg6_c4a90079_d19/physical/die_plan/qwen_kvsys/plan_of_record/plan_c.json: PASS (0 errors)\n",
+   "verdict": "PASS"
+  }
+ },
+ "die": "qwen_kvsys",
+ "hosts": [
+  "epyc10"
+ ],
+ "item": "kv3_pc_v1__cl23f6a148",
+ "manifest_hash": "5bf492551a2ac83106e6a74bb1fd826215fa717b21094d66eb4f413db9dcfc56",
+ "plan": "/srv/opentallas-scratch2/claude/kw45/src_kv_pin_eb1e73448bd0_hg6_c4a90079_d19/physical/die_plan/qwen_kvsys/plan_of_record/plan_c.json",
+ "plan_sha256": "c4a90079c00570a6cac1292727c8b2ddac580e18a7249dc60c8ddb056b399db8",
+ "schema": "opentallas.publish_gate.v1",
+ "t": 1794943397.2201414,
+ "tree": "/srv/opentallas-scratch2/claude/kw45/src_kv_pin_eb1e73448bd0_hg6_c4a90079_d19",
+ "verdict": "FAIL"
+}
