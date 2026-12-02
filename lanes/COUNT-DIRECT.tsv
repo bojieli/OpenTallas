@@ -39,3 +39,4 @@ epyc8	/srv/opentallas-scratch2/claude/s81-svc-split-1119/build/trx_xoff8_h259/si
 epyc8	/srv/opentallas-scratch2/claude/s81-svc-split-1119/build/trx_xoff16_h259/signoff/signoff.json
 epyc8	/srv/opentallas-scratch2/claude/s81-svc-split-1119/build/trx_xoff24_h259/signoff/signoff.json
 epyc2	/srv/opentallas-scratch3/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/s29q103S4Q9N46R6V4/private/QC-STA-HOLD/slw_st_a_v1__clfc5867a6__pvf82a6c28_1125003449/gen/slw_st_a_v1__clfc5867a6__pvf82a6c28/eco2_nearmiss/x1/signoff/signoff.json
+epyc8	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/formg2hp_own_1130/private/S81-OWNERLESS/iqf__t1_1130225423/gen/iqf__t1/eco2_20261201_192242_3247479/x1/signoff/signoff.json
