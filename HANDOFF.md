@@ -4136,3 +4136,4 @@ OPS-WRITEUP: 2026-12-01 14:11 PST 14:11 hourly: 624 any / 493 current (+0 / +0 v
 OPS-WRITEUP: 2026-12-01 15:10 PST 15:10 hourly: 624 any / 493 current (+0 / +0 vs 14:05). VIS-COVERAGE: 413/518 types with a verdict (80%); PROBE-PASS 12
 
 CODEX: 2026-12-01 15:57 PST Took every live OpenTallas workstream; S81 next source and QC r002m gating, KV C3/PC/corridor and reviewed STREET recovery active, HEAD physical and archive arms independent, parent seams measured, kit-store release and hub space recovery in progress. See CODEX-LOG.md and lanes/CODEX.md.
+OPS-WRITEUP: 2026-12-01 16:10 PST 16:10 hourly: 625 any / 494 current (+1 / +1 vs 15:05). VIS-COVERAGE: 413/518 types with a verdict (80%); PROBE-PASS 12
