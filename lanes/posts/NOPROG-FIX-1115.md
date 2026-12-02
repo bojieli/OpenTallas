@@ -1095,3 +1095,11 @@
   NO-PROGRESS epyc10 svc_lo_dsdv_svc_rs__t4 3_5_place_dp stage 8.9 h job 12.3 h: no new meaningful log line for 8.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
   NO-PROGRESS intel2 svc_hi_dsdv_svc_rs__t6 3_5_place_dp stage 8.6 h job 11.7 h: no new meaningful log line for 8.6 h; last: [INFO DPL-1101] Legalizing using diamond search.
   NO-PROGRESS epyc10 svc_lo_dsdv_svc_rs__t3 3_5_place_dp stage 8.6 h job 12.3 h: no new meaningful log line for 8.6 h; last: [INFO DPL-1101] Legalizing using diamond search.
+- 2026-12-02 02:22 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-02 02:22 PST: 299 running jobs, PROGRESSING 275, PLATEAU 8, SLOW 9, NO-PROGRESS 7 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS intel1 kv_c0d7 STATUS stage 24.6 h job 24.6 h: no new meaningful log line for 15.6 h; last: 2026-12-01 11:45:22 PST done
+  NO-PROGRESS epyc8 svc_lo_dsdv_svc_rs_w__t1 3_5_place_dp stage 13.4 h job 16.6 h: no new meaningful log line for 13.3 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS intel2 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 10.4 h job 12.9 h: no new meaningful log line for 10.4 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 svc_lo_dsdv_svc_rs__t5 3_5_place_dp stage 9.9 h job 13.2 h: no new meaningful log line for 9.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 svc_lo_dsdv_svc_rs__t4 3_5_place_dp stage 9.9 h job 13.3 h: no new meaningful log line for 9.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS intel2 svc_hi_dsdv_svc_rs__t6 3_5_place_dp stage 9.6 h job 12.7 h: no new meaningful log line for 9.6 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 svc_lo_dsdv_svc_rs__t3 3_5_place_dp stage 9.6 h job 13.3 h: no new meaningful log line for 9.6 h; last: [INFO DPL-1101] Legalizing using diamond search.
