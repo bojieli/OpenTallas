@@ -46773,3 +46773,4 @@ FAILED [AUTOPILOT eef4e8e54db4] 2026-12-02 15:19:44 PST AUTOPILOT -> KIT-WAVE-12
   qctsuc-p3-place-1201b (CB lane, epyc13, cl19, r002l g3 gate) already ended: place AUTO-GEOM FAIL, unit inactive; superseded by gate e11/c1 for su_c.
 - 2026-12-02 15:25 PST KIT-SCAN hourly [PRECHECK-1119 -> COORD, die owners] loved-redfish: s81: 2 kits; FOLD 0; placed scans OK 2, FAILED 0; legs>405 in 2 of 2 (worst col_h9_r1__t1__cl49d7a23e__pve3f8a86c 8087: u_u_t5_payload -> u_u_y_x2_N_0.u.o 507.3 um); tap skew>=100 ps in 1. Estimator; detail /home/ubuntu/.local/state/precheck-kit-scan.
 - 2026-12-02 15:26 PST ALERT STUCK-STATE qwen_kvsys: 7 current-plan row(s) CANCELLED/SUPERSEDED with no successor for 60+ min (e.g. kv3_head_eighth_e2__v022fbf675862, 2026-12-01 19:11)
+- 2026-12-02 15:28 PST HOST-DOWN hub since 12-02 23:24 UTC: Timeout, server 185.8.106.226 not responding.
