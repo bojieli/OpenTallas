@@ -43979,3 +43979,4 @@ FAILED [AUTOPILOT eae1f4b4b91c] 2026-12-02 05:19:30 PST AUTOPILOT -> KIT-WAVE-3:
   NO-PROGRESS epyc10 svc_lo_dsdv_svc_rs__t3 3_5_place_dp stage 12.6 h job 16.3 h: no new meaningful log line for 12.6 h; last: [INFO DPL-1101] Legalizing using diamond search.
   NO-PROGRESS epyc7 kv_c0d7 drt stage 9.3 h job 9.3 h: no new meaningful log line for 8.7 h; last: [INFO DRT-0195] Start 0th optimization iteration.
   NO-PROGRESS epyc9 s81_c085 drt stage 9.3 h job 9.3 h: no new meaningful log line for 8.9 h; last: [INFO DRT-0195] Start 0th optimization iteration.
+- 2026-12-02 05:23 PST ALERT STUCK-STATE qwen_compute: 1 current-plan row(s) CANCELLED/SUPERSEDED with no successor for 60+ min (e.g. sle_su_l1__cl5ea486db, 2026-12-01 15:17)
