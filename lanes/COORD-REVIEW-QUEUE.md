@@ -41977,3 +41977,4 @@ FAILED [AUTOPILOT 0c9b2539a3ca] 2026-12-01 21:37:28 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-01 21:37 PST HOST-DOWN hub since 12-02 05:29 UTC: rc 255
 - 2026-12-01 21:38 PST HOST-UP hub after 8 min
 - 2026-12-01 21:39 PST HOST-DOWN hub since 12-02 05:36 UTC: Connection to 185.8.106.226 port 22 timed out
+- 2026-12-01 21:40 PST AUTO-EXPORT qwen_compute/sle_hc0__cl929603c0__cl4baa7c9c__pv1c2f9baa__pv48712631 (spool epyc7:/srv/opentallas-scratch2/claude/autopilot/closed/qwen_compute/sle_hc0__cl929603c0__cl4baa7c9c__pv1c2f9baa__pv48712631__eb1e73448b/kit/signoff/signoff.json) RTX-FULL-AGI-META qwen_compute/sle_hc0__cl929603c0__cl4baa7c9c__pv1c2f9baa__pv48712631__ax_e105111a9e (full record rtx-pro, metadata+display AGIdock), ODB sha e105111a9e51, record 6482948e9250, TT 13.95 FF -219.87 (hold, input-port starts only; internal >= 0), INDEX rows on both
