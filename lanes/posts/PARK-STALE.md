@@ -25,3 +25,4 @@
 - 2026-12-01 19:17 PST PARK-STALE 0 stale: all parked/held owners live and ETAs current
 - 2026-12-02 07:17 PST PARK-STALE 10 stale: qwen_compute:coll_core owner QC-PUB (dead); qwen_compute:coll_s owner QC-PUB (dead); qwen_compute:coll_ucie owner QC-PUB (dead); qwen_compute:glue owner QC-PUB (dead); qwen_compute:phy_serdes_b owner QC-PUB (dead); qwen_compute:sle_fe_v2 owner QC-PUB (dead); qwen_compute:sle_hc1__cl22c1ff36__pve230954c owner QC-PUB (dead); qwen_compute:sle_hc1__cl7d360508__pv77c16c8a owner QC-PUB (dead); qwen_compute:slw_hc2__cl6bcaba89 owner QC-PUB (dead); qwen_compute:slw_sc_v2 owner QC-PUB (dead)
 - 2026-12-02 08:17 PST PARK-STALE 1 stale: qwen_compute:cbn_q11__cl5cc92dfe owner QC-CBN (dead)
+- 2026-12-02 11:17 PST PARK-STALE 3 stale: qwen_compute:cbn_q11__cl5cc92dfe owner QC-CBN (dead); qwen_kvsys:kv3_hub_C owner KV-PUB (ETA +12h); s81:col_h10_r2__t1__clac068e56 owner S81-COL-R2 (dead)
