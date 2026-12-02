@@ -42293,3 +42293,4 @@ FAILED [AUTOPILOT 05b554239138] 2026-12-01 23:08:44 PST AUTOPILOT -> KIT-WAVE-3:
   [redirect] KV-OWN-RSTREACH -> KV-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-01 23:09 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> KVT-HUBWI, COORD; cc FP-CONVERGE-KV] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): KV kv3_hub_Wi PLACE-GP 2h50m epyc13:/srv/opentallas-scratch2/claude/KVT-HUBWI/probe5/work/gen/kv3_hub_Wi/vis_review/place-gp-1201-2000PST
   [redirect] KVT-HUBWI -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-01 23:09 PST ALERT STUCK-STATE qwen_compute: 2 current-plan row(s) CANCELLED/SUPERSEDED with no successor for 60+ min (e.g. cbf_q00__cl870de686, 2026-12-01 02:08)
