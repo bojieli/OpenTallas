@@ -12014,6 +12014,9 @@
     },
     "serdes__*": {
      "OT_CTS_NO_NDR": "1"
+    },
+    "svc_hi_dsdv_svc_pvso_entry__t2_rs": {
+     "OT_GPL_OVERFLOW": "0.3"
     }
    },
    "note_work_root_1105": "KW-FIX-9 01:0x COORD disk ruling: epyc4 scratch2 109 GB; new attempts go to scratch3 via symlink at this scratch2 path on epyc4, ordinary dir on other hosts. Back to scratch2 at >=250 GB; stop new epyc4 attempts at root 540.",
