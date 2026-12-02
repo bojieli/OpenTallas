@@ -1,0 +1,128 @@
+{
+  "utc": "2026-12-02T00:11:02.005092+00:00",
+  "plan": "fa7c901fc95423335ee91ccb63812fb6df5588478bafb307b925d967e4accefa",
+  "runtime": "b7d798867af601147699e86c8092debd632bd7c9",
+  "wrappers": [
+    {
+      "unit": "s81-dsdv-xr-grt-dsdv_slice_c1x_C__t1.service",
+      "spec": "/srv/opentallas-scratch2/claude/S81-DSDVDENS-CL1130/pilot/dsdv_slice_c1x_C__t1/spec.json",
+      "work": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/S81-DSDVDENS/dsdv_slice_c1x_C__t1_1201143110",
+      "placed_image": true,
+      "placed_geometry": true,
+      "result": "/srv/opentallas-scratch2/claude/S81-DSDVDENS-CL1130/pilot/dsdv_slice_c1x_C__t1/result.json"
+    },
+    {
+      "unit": "s81-dsdv-xr-grt-dsdv_slice_c1x_C__t10.service",
+      "spec": "/srv/opentallas-scratch2/claude/S81-DSDVDENS-CL1130/pilot/dsdv_slice_c1x_C__t10/spec.json",
+      "work": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/S81-DSDVDENS/dsdv_slice_c1x_C__t10_1201141902",
+      "placed_image": true,
+      "placed_geometry": true,
+      "result": "/srv/opentallas-scratch2/claude/S81-DSDVDENS-CL1130/pilot/dsdv_slice_c1x_C__t10/result.json"
+    },
+    {
+      "unit": "s81-dsdv-xr-grt-dsdv_slice_c1x_C__t3.service",
+      "spec": "/srv/opentallas-scratch2/claude/S81-DSDVDENS-CL1130/pilot/dsdv_slice_c1x_C__t3/spec.json",
+      "work": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/S81-DSDVDENS/dsdv_slice_c1x_C__t3_1201143235",
+      "placed_image": true,
+      "placed_geometry": true,
+      "result": "/srv/opentallas-scratch2/claude/S81-DSDVDENS-CL1130/pilot/dsdv_slice_c1x_C__t3/result.json"
+    },
+    {
+      "unit": "s81-dsdv-xr-grt-dsdv_slice_c1x_C__t4.service",
+      "spec": "/srv/opentallas-scratch2/claude/S81-DSDVDENS-CL1130/pilot/dsdv_slice_c1x_C__t4/spec.json",
+      "work": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/S81-DSDVDENS/dsdv_slice_c1x_C__t4_1201143407",
+      "placed_image": true,
+      "placed_geometry": true,
+      "result": "/srv/opentallas-scratch2/claude/S81-DSDVDENS-CL1130/pilot/dsdv_slice_c1x_C__t4/result.json"
+    },
+    {
+      "unit": "s81-dsdv-xr-grt-dsdv_slice_c1x_C__t5.service",
+      "spec": "/srv/opentallas-scratch2/claude/S81-DSDVDENS-CL1130/pilot/dsdv_slice_c1x_C__t5/spec.json",
+      "work": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/S81-DSDVDENS/dsdv_slice_c1x_C__t5_1201142945",
+      "placed_image": true,
+      "placed_geometry": true,
+      "result": "/srv/opentallas-scratch2/claude/S81-DSDVDENS-CL1130/pilot/dsdv_slice_c1x_C__t5/result.json"
+    },
+    {
+      "unit": "s81-dsdv-xr-grt-dsdv_slice_c1x_C__t6.service",
+      "spec": "/srv/opentallas-scratch2/claude/S81-DSDVDENS-CL1130/pilot/dsdv_slice_c1x_C__t6/spec.json",
+      "work": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/S81-DSDVDENS/dsdv_slice_c1x_C__t6_1201171552",
+      "placed_image": false,
+      "placed_geometry": false,
+      "result": "/srv/opentallas-scratch2/claude/S81-DSDVDENS-CL1130/pilot/dsdv_slice_c1x_C__t6/result.json"
+    },
+    {
+      "unit": "s81-dsdv-xr-grt-dsdv_slice_c1x_C__t7.service",
+      "spec": "/srv/opentallas-scratch2/claude/S81-DSDVDENS-CL1130/pilot/dsdv_slice_c1x_C__t7/spec.json",
+      "work": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/S81-DSDVDENS/dsdv_slice_c1x_C__t7_1201143712",
+      "placed_image": true,
+      "placed_geometry": true,
+      "result": "/srv/opentallas-scratch2/claude/S81-DSDVDENS-CL1130/pilot/dsdv_slice_c1x_C__t7/result.json"
+    },
+    {
+      "unit": "s81-dsdv-xr-grt-dsdv_slice_c1x_C__t8.service",
+      "spec": "/srv/opentallas-scratch2/claude/S81-DSDVDENS-CL1130/pilot/dsdv_slice_c1x_C__t8/spec.json",
+      "work": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/S81-DSDVDENS/dsdv_slice_c1x_C__t8_1201143846",
+      "placed_image": true,
+      "placed_geometry": true,
+      "result": "/srv/opentallas-scratch2/claude/S81-DSDVDENS-CL1130/pilot/dsdv_slice_c1x_C__t8/result.json"
+    },
+    {
+      "unit": "s81-dsdv-xr-grt-dsdv_slice_c1x_C__t9.service",
+      "spec": "/srv/opentallas-scratch2/claude/S81-DSDVDENS-CL1130/pilot/dsdv_slice_c1x_C__t9/spec.json",
+      "work": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/S81-DSDVDENS/dsdv_slice_c1x_C__t9_1201144014",
+      "placed_image": true,
+      "placed_geometry": true,
+      "result": "/srv/opentallas-scratch2/claude/S81-DSDVDENS-CL1130/pilot/dsdv_slice_c1x_C__t9/result.json"
+    },
+    {
+      "unit": "s81-dsdv-xr-grt-dsdv_slice_lepe_mu_C__t1.service",
+      "spec": "/srv/opentallas-scratch2/claude/S81-DSDVDENS-CL1130/pilot/dsdv_slice_lepe_mu_C__t1/spec.json",
+      "work": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/S81-DSDVDENS/dsdv_slice_lepe_mu_C__t1_1201171703",
+      "placed_image": false,
+      "placed_geometry": false,
+      "result": "/srv/opentallas-scratch2/claude/S81-DSDVDENS-CL1130/pilot/dsdv_slice_lepe_mu_C__t1/result.json"
+    },
+    {
+      "unit": "s81-dsdv-xr-grt-dsdv_slice_lepw_mu_C__t1.service",
+      "spec": "/srv/opentallas-scratch2/claude/S81-DSDVDENS-CL1130/pilot/dsdv_slice_lepw_mu_C__t1/spec.json",
+      "work": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/S81-DSDVDENS/dsdv_slice_lepw_mu_C__t1_1201142616",
+      "placed_image": true,
+      "placed_geometry": true,
+      "result": "/srv/opentallas-scratch2/claude/S81-DSDVDENS-CL1130/pilot/dsdv_slice_lepw_mu_C__t1/result.json"
+    },
+    {
+      "unit": "s81-dsdv-xr-grt-dsdv_slice_lepw_mus_C__t1.service",
+      "spec": "/srv/opentallas-scratch2/claude/S81-DSDVDENS-CL1130/pilot/dsdv_slice_lepw_mus_C__t1/spec.json",
+      "work": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/S81-DSDVDENS/dsdv_slice_lepw_mus_C__t1_1201142745",
+      "placed_image": true,
+      "placed_geometry": true,
+      "result": "/srv/opentallas-scratch2/claude/S81-DSDVDENS-CL1130/pilot/dsdv_slice_lepw_mus_C__t1/result.json"
+    }
+  ],
+  "heavy_scopes": [
+    "oth-ubuntu-171056-1796166960.scope",
+    "oth-ubuntu-2207599-1796162514.scope",
+    "oth-ubuntu-2244656-1796162585.scope",
+    "oth-ubuntu-2370696-1796154230.scope",
+    "oth-ubuntu-2528290-1796163179.scope",
+    "oth-ubuntu-26475-1796166669.scope",
+    "oth-ubuntu-2670947-1796154755.scope",
+    "oth-ubuntu-2754590-1796163566.scope",
+    "oth-ubuntu-2927370-1796163903.scope",
+    "oth-ubuntu-3019950-1796164108.scope",
+    "oth-ubuntu-3548837-1796165105.scope",
+    "oth-ubuntu-3754241-1796165504.scope"
+  ],
+  "reason": "Superseded G2c diagnostic runs. Preserve local result, ODB and geometry files.",
+  "containers_requiring_additional_stop": [
+    {
+      "id": "f020e65080ef75fcd97cdbdb0df5099b62f73c04ccee80dbdd926c31b0cdcac4",
+      "name": "/dpkit-dsdv_slice_c1x_C__t8-26717"
+    }
+  ],
+  "active_after": [],
+  "verified_utc": "2026-12-02T00:12:12.931048+00:00",
+  "final_recheck_utc": "2026-12-02T00:13:06.785851+00:00",
+  "final_recheck": "No matching controllers or live DSDV Docker names. Last transient scope oth-ubuntu-26475-1796166669 was inactive/dead with no cgroup."
+}
