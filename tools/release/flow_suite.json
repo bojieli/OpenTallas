@@ -57,9 +57,14 @@
    "tier": "full",
    "host": "epyc13",
    "timeout_s": 1500,
-   "cmd": "cd / && test -d /srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126 -a -d /srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126_postbind_1127090641 -a -d /srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126_bind_1127093611 || { echo INFRA-INPUT-MISSING; exit 255; }; mkdir -p {work}/rtl && python3 -I {rt}/tools/fleet/ot-run --priority plan --mem 8 --threads 4 --hosts epyc13 --dir {work} -- python3 -I {rt}/tools/die_plan/bind.py kit-rtl /srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126/physical/die_plan/qwen_compute/plan_of_record/zz_qc_forms_e_next_1126.json --out /srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126_bind_1127093611 --asbuilt /srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126_postbind_1127090641/physical/die_plan/qwen_compute/qc_start_1106/runtime/asbuilt_c1p_1125.json --type glue --src-tree /srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126 --kit {work}/rtl && test -s {work}/rtl/bind.f -o -n \"$(ls {work}/rtl)\" && echo KIT-RTL-OK",
+   "cmd": "cd / && test -d /srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126 -a -d /srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126_postbind_1127090641 -a -d /srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126_bind_1127093611 || { echo INFRA-INPUT-MISSING; exit 255; }; mkdir -p {work}/rtl && python3 -I {rt}/tools/fleet/ot-run --crit --priority plan --mem 8 --threads 4 --hosts epyc13 --dir {work} -- python3 -I {rt}/tools/die_plan/bind.py kit-rtl /srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126/physical/die_plan/qwen_compute/plan_of_record/zz_qc_forms_e_next_1126.json --out /srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126_bind_1127093611 --asbuilt /srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126_postbind_1127090641/physical/die_plan/qwen_compute/qc_start_1106/runtime/asbuilt_c1p_1125.json --type glue --src-tree /srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_join_2100_77f2_1126 --kit {work}/rtl && test -s {work}/rtl/bind.f -o -n \"$(ls {work}/rtl)\" && echo KIT-RTL-OK",
    "pass_marker": "^KIT-RTL-OK$",
-   "class": "kit_rtl of a 77f2 type whose as-built lives in the publish_apply post-bind copy, on the bind host (P-KIT-REBASE-POSTBIND, real stage)"
+   "class": "kit_rtl of a 77f2 type whose as-built lives in the publish_apply post-bind copy, on the bind host (P-KIT-REBASE-POSTBIND, real stage)",
+   "alt_hosts": [
+    "epyc7",
+    "epyc2",
+    "epyc10"
+   ]
   },
   {
    "id": "LEC:s81:slice_station__t12",
@@ -69,7 +74,12 @@
    "timeout_s": 1800,
    "cmd": "cd / && test -s /srv/opentallas-scratch2/claude/rt-qualify/inputs/lec_t12/kit2/run/results/asap7/dp_slice_station__t12/base/6_final.v || { echo INFRA-INPUT-MISSING; exit 255; }; mkdir -p {work} && python3 -I {rt}/tools/fleet/ot-run --mem 8 --threads 4 --hosts epyc2 --dir {work} --stage /srv/opentallas-scratch2/claude/rt-qualify/inputs/lec_t12/kit2 -- env OT_LEC_SUPERSET_VEC=1 python3 -I {rt}/tools/die_plan/lec.py /srv/opentallas-scratch2/claude/rt-qualify/inputs/lec_t12/kit2 --netlist /srv/opentallas-scratch2/claude/rt-qualify/inputs/lec_t12/kit2/run/results/asap7/dp_slice_station__t12/base/6_final.v --out {work} --mem 8 --jobs 4",
    "pass_marker": "LEC EQUIVALENT",
-   "class": "routed LEC of a signed-off S81 type (6950 compare points), frozen lean kit"
+   "class": "routed LEC of a signed-off S81 type (6950 compare points), frozen lean kit",
+   "alt_hosts": [
+    "epyc7",
+    "epyc10",
+    "epyc13"
+   ]
   },
   {
    "id": "PRE:s81_head:live-w12",

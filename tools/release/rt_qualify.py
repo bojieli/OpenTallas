@@ -543,6 +543,11 @@ def qualify(cand, ref, suite=None, tier="full", only=None, jobs=8, work=None, wa
             c = home
             res["host"] = c.get("host", "")
             res["cand"], rres = pair(c)
+        if c is home and any(str((x or {}).get("detail", "")).startswith("transport failed") for x in (res["cand"], rres)):
+            # one retry of an ssh transport failure (epyc13 at load 250 resets banner exchanges: 317b3b79d071 KITRTL INFRA) before it can be INFRA
+            time.sleep(20)
+            res["retried_transport"] = True
+            res["cand"], rres = pair(c)
         if rres is not None:
             res["ref"] = rres
         elif cached:

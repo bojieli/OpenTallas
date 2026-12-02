@@ -579,3 +579,26 @@ def test_pick_host_needs_the_runtime_on_the_alternate():
                                      stderr="", tool_rc=0), ""
     c = {"id": "G0:x", "kind": "die", "host": "epyc13", "alt_hosts": ["epyc7", "epyc2"], "cmd": "ot-run --hosts epyc13 -- bash p.sh"}
     assert Q.pick_host(c, call, need_rt=("/rt/cand",))["host"] == "epyc2"
+
+
+def test_transport_failure_is_retried_once_on_the_home_host(tmp_path, monkeypatch):
+    calls = []
+
+    def runner(c, rt, work, timeout, ref=""):
+        calls.append(Path(rt).name)
+        if len([x for x in calls if x == "cand"]) == 1 and Path(rt).name == "cand":
+            return {"status": "INFRA", "detail": "transport failed (rc 255): kex_exchange_identification"}
+        return {"status": "PASS", "rc": 0, "fails": {}, "warns": {}}
+    monkeypatch.setattr(Q, "run_die", runner)
+    monkeypatch.setattr(Q.time, "sleep", lambda s: None)
+    monkeypatch.setattr(Q, "clean_remote", lambda host, wd: None)
+    suite = tmp_path / "s.json"
+    suite.write_text(json.dumps({"id": "t", "checks": [{"id": "PRE:x", "kind": "die", "die": "x", "host": "epyc13", "timeout_s": 10, "cmd": "true"}]}))
+    (tmp_path / "cand").mkdir(); (tmp_path / "ref").mkdir()
+    q = Q.qualify(tmp_path / "cand", tmp_path / "ref", suite, work=tmp_path / "w", self_check=False)
+    assert q["verdict"] == "GREEN" and q["checks"][0].get("retried_transport") is True
+
+
+def test_command_checks_pinned_to_epyc13_can_move():
+    c = {x["id"]: x for x in Q.load_suite()["checks"]}["KITRTL:qwen_compute:glue"]
+    assert "ot-run --crit --priority plan" in c["cmd"] and c["alt_hosts"] and "epyc13" not in c["alt_hosts"]
