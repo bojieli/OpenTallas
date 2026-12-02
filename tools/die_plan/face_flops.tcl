@@ -1375,7 +1375,8 @@ if {[info exists ::env(OT_S81_SSTN_M5_BLOCK)] && $::env(OT_S81_SSTN_M5_BLOCK) eq
 #      routability inflation +1692 / +1525 %, GPL-0305 after 1 h 12 m).  Timing-driven mode is KEPT (FLOW-21 canary
 #      11-01: dropping it too on S81 hd_turn_a, util 0.095 %, moved TT pinreg insertion 247 -> 236 ps, sign-off TT
 #      setup -3.8 -> -36.4 ps, FF hold endpoints 109 -> 220).  A sparse call that still diverges takes the FALLBACK.
-#      OT_GPL_SPARSE_UTIL=0 disables the rule.
+#      OT_GPL_SPARSE_UTIL=0 disables the rule.  S81 leaves (ot_s81sl_leaf__* / ot_s81sl_kv_leaf__*): gen_phys.gpl_sparse_util_cfg exports 0 by default
+#      (routability-driven GPL on at any utilisation, 12-02); OT_GPL_SPARSE_UTIL=<n> in the gen env (n > 0) restores the rule at n.
 #      KV-101/PC 11-13: default 0.02 -> 0.05.  Between 2 and 5 % routability mode does not end in GPL-0305; it fails
 #      silently: the routability loop cannot reach its target (GPL-0089, reverts to the minimum-congestion snapshot), the
 #      Nesterov run then spreads the cells (HPWL x5-6 in ~150 iterations at overflow 0.24 -> 0.20), and the second
@@ -1428,8 +1429,12 @@ proc ot_gpl_sparse_util {blk} {
 proc ot_gpl_sparse {} {
  set thr 0.05
  if {[info exists ::env(OT_GPL_SPARSE_UTIL)] && $::env(OT_GPL_SPARSE_UTIL) ne ""} { set thr $::env(OT_GPL_SPARSE_UTIL) }
- if {$thr <= 0} { puts "OT_GPL_SPARSE off (OT_GPL_SPARSE_UTIL=$thr)"; return 0 }
  set u [ot_gpl_sparse_util [ord::get_db_block]]
+ if {$thr <= 0} {
+  puts "OT_GPL_SPARSE off (OT_GPL_SPARSE_UTIL=$thr)"
+  puts [format "OT_GPL_SPARSE movable util %.3f %% (rule off: routability-driven GPL stays on)" [expr {100.0*$u}]]
+  return 0
+ }
  if {$u < $thr} {
   puts [format "OT_GPL_SPARSE movable util %.3f %% < %.3f %%: routability-driven GPL off, timing-driven kept" [expr {100.0*$u}] [expr {100.0*$thr}]]
   return 1

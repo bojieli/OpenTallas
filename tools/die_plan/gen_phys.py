@@ -9380,6 +9380,7 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
     cfg += install_gp_noconverge_gate(kd, cfg, P.name)
     cfg += install_place_regions(kd, P.types[tn].get("place_regions"))
     cfg += gpl_sparse_overflow_cfg(P.name, tn)
+    cfg += gpl_sparse_util_cfg(P.name, tn)
     cfg += gpl_sparse_spread_cfg()
     if skip_ir:
         # opt-in gen.py phys --skip-kit-ir (CODEX-LOG 10-24 root practice): ORFS 6_report's per-kit PDNSim (PSM) IR
@@ -10593,6 +10594,30 @@ def gpl_sparse_overflow_cfg(die=None, tn=None):
     v = gpl_sparse_overflow(die, tn)
     return [f"# SPARSE EXIT (FABLE-FIX-S81-STRIP): a sparse kit leaves global placement at overflow {v:g}, before the die-scale drift",
             f"export OT_GPL_SPARSE_OVERFLOW = {v:g}"] if v else []
+
+
+GPL_ROUTE_LEAF_RE = re.compile(r"^ot_s81sl_(kv_)?leaf__")
+
+
+def gpl_sparse_util_cfg(die=None, tn=None, env=None):
+    """ROUTABILITY-DRIVEN GPL BY DEFAULT FOR S81 LEAVES (S81-ROWS-R2/LEAF 12-02): face_flops.tcl drops routability-driven global placement
+    for a kit whose movable utilisation is under OT_GPL_SPARSE_UTIL (default 5 %).  Every S81 leaf (movable util 0.7 %) took that branch, so no
+    congestion feedback ran and t70 / t35 / kv_leaf t4 placed a 0.93-density cell pile beside an SRAM bank (GRT-0116, overflow 2203).  For die s81
+    types ot_s81sl_leaf__* / ot_s81sl_kv_leaf__* config.mk now exports OT_GPL_SPARSE_UTIL = 0 (rule off, routability-driven GPL on whatever the
+    utilisation; the GPL-0305 plain retry stays).  The gen env OT_GPL_SPARSE_UTIL=<n> overrides: n > 0 restores the sparse rule at n (old
+    behaviour with n = 0.05), 0 keeps the new default.  Other dies and types: no line (byte-identical)."""
+    env = os.environ if env is None else env
+    if str(die or "") != "s81" or not GPL_ROUTE_LEAF_RE.match(str(tn or "")):
+        return []
+    v = str(env.get("OT_GPL_SPARSE_UTIL", "")).strip() or "0"
+    try:
+        r = float(v)
+    except ValueError:
+        raise ValueError(f"OT_GPL_SPARSE_UTIL must be a number >= 0 (0 = routability-driven GPL on), got {v!r}") from None
+    if not 0 <= r < float("inf"):
+        raise ValueError(f"OT_GPL_SPARSE_UTIL must be a number >= 0 (0 = routability-driven GPL on), got {v!r}")
+    return ["# S81 LEAF (S81-ROWS-R2/LEAF): routability-driven GPL on whatever the movable utilisation (OT_GPL_SPARSE_UTIL = n > 0 restores the sparse rule)",
+            f"export OT_GPL_SPARSE_UTIL = {v}"]
 
 
 def gpl_sparse_spread_cfg(env=None):

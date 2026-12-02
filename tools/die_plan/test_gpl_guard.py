@@ -136,6 +136,20 @@ def test_switches_disable_each_rule():
 
 
 @needs_tcl
+def test_rule_off_still_logs_util_and_keeps_routability_on():
+    """S81 leaves export OT_GPL_SPARSE_UTIL=0: routability-driven GPL stays on at any util (0.5 % here), the util line is still logged for
+    place_log_gate / adv_gpl_td, the GPL-0305 plain retry stays; =0.05 restores the sparse rule (routability off, timing kept)."""
+    insts = [("PLACED", 100, 50, 0, 0, 0)]                                                  # 0.5 %
+    out = _run(insts, env="set ::env(OT_GPL_SPARSE_UTIL) 0")
+    assert "OT_GPL_SPARSE off" in out and "OT_GPL_SPARSE movable util 0.500 % (rule off" in out, out
+    assert f"CALL 1: {ARGS}\n" in out and "RC=0 RES=done CALLS=1 RD=1 TD=1" in out, out
+    out = _run(insts, "diverge_modal", env="set ::env(OT_GPL_SPARSE_UTIL) 0")
+    assert "OT_GPL_FALLBACK GPL-0305" in out and f"CALL 2: {PLAIN}\n" in out, out
+    out = _run(insts, env="set ::env(OT_GPL_SPARSE_UTIL) 0.05")
+    assert "routability-driven GPL off" in out and "RC=0 RES=done CALLS=1 RD=0 TD=1" in out, out
+
+
+@needs_tcl
 def test_firm_outside_core_and_movable_macro_ignored():
     out = _run([("FIRM", 500, 1000, 2000, 0, 0), ("UNPLACED", 900, 900, 0, 0, 1), ("PLACED", 100, 100, 0, 0, 0)])
     assert re.search(r"movable util 1\.000 %", out) and "RD=0 TD=1" in out, out

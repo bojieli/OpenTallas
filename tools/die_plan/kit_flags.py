@@ -31,6 +31,12 @@ KIT_FLAGS = {
         "budgets": (), "config": "OT_REGDUP", "consumer": "regdup.tcl",   # knobs RD_CAP / RD_RADIUS / RD_FANOUT / RD_BBOX_UM / RD_REFUSE_RE
         # sourced first in pre_cts.tcl: register duplication before clock taps / TritonCTS; merge record /work/regdup.merge.json
         "default": "off (kit byte-identical to pre-regdup); opted in: export OT_REGDUP = 1 + pre_cts.tcl hook"},
+    "OT_GPL_SPARSE_UTIL": {
+        "set": "DEFAULT 0 (rule off: routability-driven GPL on at any utilisation) for die s81 types ot_s81sl_leaf__* / ot_s81sl_kv_leaf__* "
+               "(gen_phys.gpl_sparse_util_cfg, 12-02); gen env / item_env OT_GPL_SPARSE_UTIL=<n> with n > 0 restores the sparse rule at n; "
+               "other dies and types: not exported, face_flops.tcl default 0.05",
+        "budgets": (), "config": "OT_GPL_SPARSE_UTIL", "consumer": "face_flops.tcl",
+        "default": "0 on s81 leaf / kv_leaf types (routability-driven GPL on); 0.05 elsewhere (kit byte-identical)"},
     "OT_GPL_SPARSE_DENSITY": {
         "set": "opt-in: kit-wave item_env or a private-spec --ab (gen_phys.gpl_sparse_spread_cfg)",
         "budgets": (), "config": "OT_GPL_SPARSE_DENSITY", "consumer": "face_flops.tcl", "default": "unset (density unchanged)"},
