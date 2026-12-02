@@ -81,3 +81,15 @@ def test_prescreen_drops_rejudged_not_signed_and_lec_not_eq_keeps_unreadable():
     assert u.prescreen(row, read=lambda p: _j.dumps({"verdict": "SIGNED", "lec": "EQ"}))[0] is True
     assert u.prescreen(row, read=lambda p: (_ for _ in ()).throw(OSError("no")))[0] is True
     assert u.prescreen({"evidence": "no path here"})[0] is True
+
+
+def test_retired_strap_evidence_alias_row_is_flagged():
+    cache = {"plans": {"h/p": {"die": "s81_head", "plan_types": ["hd_lep0N_w", "hd_mesh"], "signed_types": {"hd_mesh": ["x"]}}},
+             "retired_records": [{"name": "dp_hd_lep0N_w", "retired_type": "hd_lep0N_w", "generated": "2026-12-01T00:30:20-08:00",
+                                  "retired": "STRAP-EVIDENCE no count_strap_evidence.json read for kit epyc13:/k"},
+                                 {"name": "dp_hd_mesh", "retired": "STRAP-EVIDENCE x"}]}
+    rows = US.rows_from_retired(cache)
+    assert [(r["die"], r["name"], r["gate"][:5]) for r in rows] == [("s81_head", "hd_lep0N_w", "strap")] and rows[0]["t"]
+    alias = US.alias_map("s81_head\thd_lep0N_w_part\thd_lep0N_w\tnote\n")
+    cache["retired_records"][0].pop("retired_type"); cache["retired_records"][0]["name"] = "hd_lep0N_w_part"
+    assert len(US.rows_from_retired(cache, alias)) == 1

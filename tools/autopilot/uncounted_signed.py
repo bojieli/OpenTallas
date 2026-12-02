@@ -6,6 +6,7 @@ Sources (read-only):
   * lanes/COUNT-REVOKED.tsv rows whose reason starts PENDING-<GATE> (PENDING-LEC -> gate LEC, PENDING-VISUAL -> visual, ...)
   * the release-tree cache: plans[*].pending_archive_types / pending_archive_cores -> gate "archive key" (no AGIdock archive / INDEX row), or
     "flow tag" when the record is SIGNED-NO-TAG (provenance)
+  * the cache retired_records of a plan type that no record credits, retired by the strap-evidence / merged-DRC gate (COUNT-ALIAS names folded)
   * the auto-export spool items set aside (spool/failed/*.reason, F9) that are not canary / test runs -> gate "export"
 Not alerted (LEC-AUTOFILL 11-25): a PENDING row whose die/type the release-tree cache credits from another record (the revoked
 sha was replaced, e.g. "replaces revoked c7ce90ba4af9"), and a set-aside spool item whose record the export ledger has since
@@ -98,6 +99,60 @@ def rows_from_cache(cache):
                 ts = [t for t in (_path_epoch(str(e)) for e in evs) if t]
                 out.append(dict(die=die, name=name, gate=gate, evidence=txt[:200], t=min(ts) if ts else None))
     return out
+
+
+RETIRED_GATES = (("STRAP-EVIDENCE", "strap evidence (bind tie audit)"), ("MERGED-DRC-PENDING", "merged-GDS DRC"))
+
+
+def alias_map(text):
+    """COUNT-ALIAS.tsv rows: die <tab> exported name <tab> plan name  ->  {(die, exported name): plan name}"""
+    out = {}
+    for ln in (text or "").splitlines():
+        f = ln.split("\t")
+        if len(f) >= 3 and not ln.startswith("#"):
+            out[(f[0], f[1])] = f[2]
+    return out
+
+
+def _epoch(text):
+    try:
+        import datetime
+        d = datetime.datetime.fromisoformat(str(text).replace("Z", "+00:00"))
+        return d.timestamp() if d.tzinfo else time.mktime(d.timetuple())
+    except ValueError:
+        return None
+
+
+def rows_from_retired(cache, aliases=None):
+    """UNCOUNTED-SIGNED blind spot (hd_lep0N_w, 12-01: SIGNED + merged DRC PASS, exported under the alias hd_lep0N_w_part, any-plan counted but held out of
+    the current count for 17 h with 'None' reported): the record sits in cache retired_records, retired by the strap-evidence or merged-DRC gate, a
+    type the cache does not list as pending.  A record whose name (after the COUNT-ALIAS fold) is a plan type that no record of the plan credits is
+    a signed row waiting on that gate."""
+    aliases = aliases or {}
+    plans = (cache or {}).get("plans") or {}
+    where = {}                                       # type -> (die, counted?)
+    for ent in plans.values():
+        die = ent.get("die")
+        got = set(ent.get("signed_types") or {}) | set(ent.get("signed_designs") or {}) | set(ent.get("signed_cores") or {})
+        for t in ent.get("plan_types") or []:
+            where[(die, t)] = where.get((die, t), False) or t in got
+    rows, seen = [], set()
+    for r in (cache or {}).get("retired_records") or []:
+        why = str(r.get("retired") or "")
+        gate = next((g for k, g in RETIRED_GATES if why.startswith(k)), None)
+        if not gate:
+            continue
+        name = re.sub(r"^(dp_|s81p_)", "", str(r.get("retired_type") or r.get("name") or ""))
+        for (die, t), counted in where.items():
+            if counted or not (t == name or aliases.get((die, name)) == t or t + "_part" == name):
+                continue
+            k = (die, t, gate)
+            if k in seen:
+                continue
+            seen.add(k)
+            rows.append(dict(die=die, name=t, gate=gate, evidence=f"retired record {name}: {why}"[:200], t=_epoch(r.get("generated"))))
+    strap = {(r["die"], r["name"]) for r in rows if r["gate"].startswith("strap")}
+    return [r for r in rows if r["gate"].startswith("strap") or (r["die"], r["name"]) not in strap]   # one gate per type: the later one is moot
 
 
 def rows_from_spool(d=SPOOL_FAILED, done=()):
@@ -201,6 +256,10 @@ def main(argv=None):
     except OSError:
         pass
     rows += rows_from_cache(cache)
+    try:
+        rows += rows_from_retired(cache, alias_map((coord / "lanes/COUNT-ALIAS.tsv").read_text()))
+    except OSError:
+        rows += rows_from_retired(cache)
     try:
         done = done_records(json.loads(LEDGER.read_text()))
     except (OSError, ValueError):
