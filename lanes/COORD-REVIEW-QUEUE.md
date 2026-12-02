@@ -40409,3 +40409,4 @@ FAILED [AUTOPILOT fe2c6cb4d9fa] 2026-12-01 17:15:40 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-01 17:19 PST STATE tools sync recovered after 170 min (rt/current 25fb9a222793)
 - 2026-12-01 17:20 PST REVIEW NEEDED [VIS-REOWN -> kw43-wave-1109n, FP-CONVERGE-S81, S81-INT-R3; cc STAGE-PLATEAU] Landed render(s) with no verdict after 30 min. Please spawn your own Fable/Opus review now and append the verdict row to lanes/VIS-QUEUE.tsv (same kit + checkpoint): S81 slice_station__t51 PLACE-GP render epyc9:/srv/opentallas-scratch2/claude/noprog-review/vis_review/dpkit-slice_station__t51-1348787-place-gp-1201-1645PST (35 min)
   [redirect] FP-CONVERGE-S81 -> S81-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-01 17:20 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: ? kv3_pve PLACE-GP owner KVT-PVRST (65 min since queued, epyc13). 
