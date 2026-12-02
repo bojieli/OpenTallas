@@ -56,6 +56,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+GITROOT = __import__("os").environ.get("OT_GITROOT", str(ROOT))   # S81-SCHED-R2: git history source for the LP schedule revision (source root is not a git repo)
 sys.path[:0] = [str(ROOT / 'tools/die_plan'), str(ROOT / 'tools/s81_dv/layer_prog')]
 import bind_elab  # noqa: E402
 
@@ -96,10 +97,10 @@ def lp_schedule_rev(m):
     predates the newest commit and the validation archive did not hold its sources."""
     path = LP_SCHED.format(m=m)
     want = (sroot() / path).read_bytes()
-    revs = subprocess.run(['git', '-C', str(ROOT), 'log', '--format=%H', '--', path],
+    revs = subprocess.run(['git', '-C', GITROOT, 'log', '--format=%H', '--', path],
                           capture_output=True, text=True, check=True).stdout.split()
     for rev in revs:
-        got = subprocess.run(['git', '-C', str(ROOT), 'show', f'{rev}:{path}'], capture_output=True, check=False)
+        got = subprocess.run(['git', '-C', GITROOT, 'show', f'{rev}:{path}'], capture_output=True, check=False)
         if got.returncode == 0 and got.stdout == want:
             return rev
     raise ValueError(f'no ROOT revision holds the selected LP schedule {path} (source root {sroot()})')
@@ -204,7 +205,7 @@ def endpoint_stubs(bb_files, idx, prefer, out, traced_files):
     parameter overrides BAKED in as defaults (slang empty black boxes size ports from the module defaults, e.g. elem
     pv [NB-1:0] = 1 bit at default NB 1 vs 2 bits at the frame's NB(2)).  Every instance of one master must carry the
     same non-string overrides (INSTANCE-like string selectors excluded: no port width depends on them), else FAIL."""
-    names, txt, baked = [], ['`timescale 1ns/1ps'], {}
+    names, txt, baked = [], ['`timescale 1ns/1ps', '`ifdef OT_S81_CFG7_RDX', '`define OT_S81_CFG7_RDX_V 1', '`else', '`define OT_S81_CFG7_RDX_V 0', '`endif'], {}
     texts = [bind_elab._strip(Path(f).read_text(errors='replace')) for f in traced_files]
     for f in bb_files:
         t = bind_elab._strip(Path(f).read_text(errors='replace'))
@@ -230,7 +231,9 @@ def endpoint_stubs(bb_files, idx, prefer, out, traced_files):
             for k, v in (sets.pop() if sets else ()):
                 h, cnt = re.subn(r'(parameter\s+(?:integer\s+|int\s+|bit\s+|logic\s+)?(?:\[[^\]]*\]\s*)?'
                                  + re.escape(k) + r'\s*=\s*)([^,)\n]+)', lambda mm: mm.group(1) + v, h, count=1)
-                assert cnt == 1, ('override of an undeclared header parameter', n, k)
+                if cnt == 0 and k in dict(hp) and not re.search(r'\b' + re.escape(k) + r'\b', h):
+                    continue   # S81-SCHED-R2: hardened (as-built) param the old LP validation revision does not declare
+                assert cnt == 1, ('override of an undeclared header parameter', n, k, )
                 baked.setdefault(n, {})[k] = v
             if n.startswith('ot_rom_') and not re.search(r'\bINSTANCE\b', h):
                 # an older macro black box without the image-selector string parameter that frames pass (no port
@@ -352,6 +355,11 @@ def relay_depth_extra(rows, master):
     return out
 
 
+RD_ROWS = []   # [(type, row)] relay_depth rows of the traced frame (main, --schedule-relay-depth)
+RD_ON = [False]
+RD_INTERNAL = []   # relay_depth rows inside end-point black boxes (element-local, not scheduled)
+
+
 def relay_depth_index(mod, extra):
     """-> (net bit -> D, bit -> [(cell-name prefix, D)], (cell, port, bit index) -> D) of relay_depth_extra() on a traced frame.
     A relay row delays every load of the relay's o net; a sink row on a flattened station delays the port's bits into the
@@ -371,6 +379,17 @@ def relay_depth_index(mod, extra):
         for (leaf, port, side, lo, hi), d in rows.items():
             p = paths.get((band, leaf))
             if p is None:
+                # S81-SCHED-R2: a row on a sub-instance INSIDE an end-point black box (the ROM input stage of an element,
+                # FAM-S81-COL lever 1) is element-local timing, not a frame link: skip it, but only when a leading part of the
+                # leaf name resolves to a black-box end point; anything else still raises.
+                parts_l, q = leaf.split('_'), None
+                for n_ in range(len(parts_l) - 1, 1, -1):
+                    q = paths.get((band, '_'.join(parts_l[:n_])))
+                    if q is not None:
+                        break
+                if q is not None and q in cn_of:
+                    RD_INTERNAL.append(f'{band}.{leaf}.{port}')
+                    continue
                 raise ValueError(f'relay_depth row {band}.{leaf}.{port}: no such instance in the traced frame')
             if p in cn_of:                               # an end point (black box): the stages sit at its pin
                 if side != 'sink':
@@ -586,7 +605,8 @@ def measure(yjs, top, seam_extra=None, rd_extra=None):
         if p['direction'] == 'output' and pn in ('xo', 'ret'):
             s = set()
             for b in p['bits']:
-                s |= labels.get(b, set()) if isinstance(b, int) else set()
+                # relay_depth stages on the net that drives the frame output port (RD_NET is live inside measure)
+                s |= {(lab, d + RD_NET.get(b, 0)) for lab, d in labels.get(b, set())} if isinstance(b, int) else set()
             res['links'][f'->{pn}'] = sorted(s)
     return res
 
@@ -817,8 +837,16 @@ def schedule(meas_v, meas_t, meas_ab, lp_sched, plan_map, master, var, src_sha, 
         if not ok:
             fails.append(link)
     if var == 'x':
+        # with --schedule-relay-depth the plan declares the xo source relay stages (relay_depth rows u_y_xo*_1, side
+        # source): the link is the static plan_map edges + that depth; all xo rows must agree.
+        xo_d = sorted({int(r_.get('D', 0)) for _, r_ in RD_ROWS
+                       if re.search(r'u_y_xo\d+_\d+$', r_['inst']) and r_.get('side') == 'source'}) if RD_ON[0] else []
+        if len(xo_d) > 1:
+            raise ValueError(f'xo relay_depth source rows disagree: {xo_d}')
         prow('x_i0 -> xo_o0', sorted({x[1] for x in meas_ab['links'].get('->xo', []) if x[0] == 'x'}),
-             [le['x_i0_to_xo_o0']], f'{PLAN_MAP.format(m=master)} latency_edges.x_i0_to_xo_o0', '->xo')
+             [le['x_i0_to_xo_o0'] + (xo_d[0] if xo_d else 0)],
+             f'{PLAN_MAP.format(m=master)} latency_edges.x_i0_to_xo_o0' + (f' + relay_depth xo source rows ({xo_d[0]:+d})' if xo_d else ''),
+             '->xo')
     lanes = plan_lanes(master, frame_parts)
     for k, v in sorted(meas_ab['links'].items()):
         mm = re.fullmatch(r'fint (r\d)->(r\d)', k)
@@ -851,7 +879,7 @@ def archive(rev, dest):
     """the RTL + macro trees at `rev` (the LP schedule's own revision) for the tracer validation"""
     if not (dest / '.done').is_file():
         dest.mkdir(parents=True, exist_ok=True)
-        ar = subprocess.run(['git', '-C', str(ROOT), 'archive', rev, 'rtl', 'physical/asap7_memory_macros_v2'],
+        ar = subprocess.run(['git', '-C', GITROOT, 'archive', rev, 'rtl', 'physical/asap7_memory_macros_v2'],
                             capture_output=True, check=True).stdout
         subprocess.run(['tar', '-x', '-C', str(dest)], input=ar, check=True)
         (dest / '.done').write_text(rev + '\n')
@@ -956,6 +984,8 @@ def main():
     selected_json, selected_variants = selected_station_variants(selected_json, ab_top, ab, die_text, HARD_PARAMS(), a.frame_instance)
     (work / f'{ab_top}.selected.json').write_text(json.dumps(selected_json))
     rd_extra = relay_depth_extra(rd_rows, m) if (a.schedule_relay_depth and bound is not None and rd_rows) else None
+    RD_ROWS[:] = rd_rows if rd_extra else []
+    RD_ON[0] = bool(rd_extra)
     meas_ab = measure(selected_json, ab_top, dict(SEAM_EXTRA) or None, rd_extra)
     RD_NET.clear()
     RD_PIN.clear()
@@ -998,6 +1028,8 @@ def main():
         sched['bound_plan'] = bound
     if a.source_root is not None:
         sched['source_root'] = str(sroot())
+    if RD_INTERNAL:
+        sched['relay_depth_internal_skipped'] = sorted(set(RD_INTERNAL))
     fails += pf
     if bound is not None and bound['relay_depth_rows'] and not bound.get('relay_depth_scheduled'):
         fails.append(f"RELAY_DEPTH_UNSCHEDULED {bound['relay_depth_rows']} relay_depth rows (+{bound['relay_depth_cycles']} "
