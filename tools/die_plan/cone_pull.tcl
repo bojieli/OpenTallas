@@ -10,7 +10,7 @@
 # signoff).  Knobs: OT_CONEPULL_ROUNDS (3), OT_CONEPULL_STEP (0.5 of the way to the midpoint per round), OT_CONEPULL_PATHS (2000 worst
 # endpoints read per round), OT_CONEPULL_MIN_EXCESS_UM (150: path length minus end-to-end Manhattan distance), OT_CONEPULL_MAX_MOVE_UM (600
 # cumulative per cell), OT_CONEPULL_MAX_CELLS (20000 moved per round), OT_CONEPULL_OUT (default RESULTS_DIR).
-# Never moves: macros, FIRM / LOCKED / dont_touch cells, PLACE-REGION members, clock cells, flops (the end flops are the anchors).
+# Never moves: cells on a net with a macro pin or a port, macros, FIRM / LOCKED / dont_touch cells, PLACE-REGION members, clock cells, flops (the end flops are the anchors).
 proc cp_env {n d} { if {[info exists ::env($n)] && $::env($n) ne ""} { return $::env($n) }; return $d }
 proc cp_um {v} { return [expr {double($v) / $::cp_dbu}] }
 proc cp_center {inst} {
@@ -55,6 +55,14 @@ proc cp_movable {inst} {
   set m [$inst getMaster]
   if {[$m isBlock] || [string match "*DFF*" [$m getName]] || [string match "*DLL*" [$m getName]] || [string match "*DHL*" [$m getName]]} { return 0 }
   if {[$inst isDoNotTouch] || [$inst getPlacementStatus] ne "PLACED" || [$inst getRegion] ne "NULL"} { return 0 }
+  # a cell with a hard-macro pin on any of its nets is pulled by a fixed far pin the path list does not show (S81 c1x_C__t9: an AO21 feeding SRAM
+  # r_addr_in moved 320 um toward a flop line and the macro leg lost): it stays where GPL put it
+  foreach it [$inst getITerms] {
+    set n [$it getNet]
+    if {$n eq "NULL" || [$n getSigType] ne "SIGNAL"} continue
+    foreach o [$n getITerms] { if {[[[$o getInst] getMaster] isBlock]} { return 0 } }
+    if {[llength [$n getBTerms]]} { return 0 }
+  }
   # clock network cells
   foreach it [$inst getITerms] { if {[$it getNet] ne "NULL" && [$it getSigType] eq "CLOCK"} { return 0 } }
   return 1
@@ -75,6 +83,18 @@ proc cp_slack {p} {
 # -> {wns tns} in ps (UI time units)
 proc cp_wns_tns {} {
   return [list [sta::time_sta_ui [sta::worst_slack_cmd max]] [sta::time_sta_ui [sta::total_negative_slack_cmd max]]]
+}
+# worst slack of the cell's output pin: every path through the cell passes it, so a cell moved for one path that is hurt by the move on ANOTHER
+# path (a macro / port pin pulling the other way) shows here
+proc cp_cell_slack {inst} {
+  set w ""
+  foreach it [$inst getITerms] {
+    if {![$it isOutputSignal]} continue
+    set p [cp_sta_pin [$inst getName] [[$it getMTerm] getName]]
+    set s [cp_slack $p]
+    if {$s ne "" && ($w eq "" || $s < $w)} { set w $s }
+  }
+  return $w
 }
 proc cp_est {} { estimate_parasitics -placement }
 proc conepull_run {} {
@@ -104,13 +124,17 @@ proc conepull_run {} {
     foreach rec $recs {
       lassign $rec sl s e inter L D
       if {$L - $D < $minx} continue
-      set mv {}
-      foreach i $inter { if {[cp_movable $i] && ![dict exists $claimed [$i getName]]} { lappend mv $i } }
+      set mv {}; set fr {}
+      set ni [llength $inter]; set k 0
+      foreach i $inter {
+        incr k
+        if {[cp_movable $i] && ![dict exists $claimed [$i getName]]} { lappend mv $i; lappend fr [expr {double($k) / ($ni + 1)}] }
+      }
       if {![llength $mv]} continue
       incr ncand
       if {[dict size $claimed] + [llength $mv] > $maxc} break
       foreach i $mv { dict set claimed [$i getName] 1 }
-      lappend groups [list $sl $s $e $mv $L $D]
+      lappend groups [list $sl $s $e $mv $L $D $fr]
     }
     if {![llength $groups]} { puts "CONEPULL round $r: no displaced cone (paths [llength $recs])"; break }
     if {$mode eq "report"} {
@@ -122,15 +146,15 @@ proc conepull_run {} {
     set undo {}
     set gundo {}
     foreach g $groups {
-      lassign $g sl s e mv L D
+      lassign $g sl s e mv L D fr
       set cs [cp_center $s]; set ce [cp_center $e]
-      set tx [expr {([lindex $cs 0] + [lindex $ce 0]) / 2.0}]; set ty [expr {([lindex $cs 1] + [lindex $ce 1]) / 2.0}]
-      set cx 0.0; set cy 0.0
-      foreach i $mv { set c [cp_center $i]; set cx [expr {$cx + [lindex $c 0]}]; set cy [expr {$cy + [lindex $c 1]}] }
-      set cx [expr {$cx / [llength $mv]}]; set cy [expr {$cy / [llength $mv]}]
-      set dx [expr {$step * ($tx - $cx)}]; set dy [expr {$step * ($ty - $cy)}]
-      set gu {}
-      foreach i $mv {
+      set gu {}; set sdx 0.0; set sdy 0.0
+      foreach i $mv f $fr {
+        # the k-th of n interior cells goes k/(n+1) of the way from the start flop to the end flop
+        set c [cp_center $i]
+        set tx [expr {[lindex $cs 0] + $f * ([lindex $ce 0] - [lindex $cs 0])}]; set ty [expr {[lindex $cs 1] + $f * ([lindex $ce 1] - [lindex $cs 1])}]
+        set dx [expr {$step * ($tx - [lindex $c 0])}]; set dy [expr {$step * ($ty - [lindex $c 1])}]
+        set sdx [expr {$sdx + abs($dx)}]; set sdy [expr {$sdy + abs($dy)}]
         set nm [$i getName]
         set b [$i getBBox]
         set ox [$b xMin]; set oy [$b yMin]
@@ -140,36 +164,44 @@ proc conepull_run {} {
         if {abs($nx - $x0) + abs($ny - $y0) > $maxm * $::cp_dbu} continue
         set core [$blk getCoreArea]
         if {$nx < [$core xMin] || $ny < [$core yMin] || $nx + ([$b xMax] - [$b xMin]) > [$core xMax] || $ny + ([$b yMax] - [$b yMin]) > [$core yMax]} continue
-        lappend gu [list $i $ox $oy $x0 $y0]
+        lappend gu [list $i $ox $oy $x0 $y0 [cp_cell_slack $i]]
         $i setLocation $nx $ny
         dict set moved $nm [list $x0 $y0]
       }
-      lappend gundo [list $g $gu [list [expr {$dx / $::cp_dbu}] [expr {$dy / $::cp_dbu}]]]
+      lappend gundo [list $g $gu [list [expr {$sdx / $::cp_dbu / [llength $mv]}] [expr {$sdy / $::cp_dbu / [llength $mv]}]]]
     }
     cp_est
     lassign [cp_wns_tns] w1 t1
     # a cone whose own end point got worse goes back
-    set nrev 0
+    set nrev 0; set ncrev 0
     set grows {}
     foreach gu $gundo {
       lassign $gu g cells dxy
-      lassign $g sl s e mv L D
+      lassign $g sl s e mv L D fr
       set p [cp_sta_pin [$e getName] D]
       if {$p eq ""} continue
       set sa [cp_slack $p]
       set rv 0
       if {$sa ne "" && $sa < $sl - 1.0} {
-        foreach c $cells { lassign $c i ox oy x0 y0; $i setLocation $ox $oy }
+        foreach c $cells { lassign $c i ox oy x0 y0 bs; $i setLocation $ox $oy }
         incr nrev; set rv 1
+      } else {
+        # a cell whose own worst path (through any endpoint, macro pins included) got worse goes back alone
+        foreach c $cells {
+          lassign $c i ox oy x0 y0 bs
+          if {$bs eq ""} continue
+          set ca [cp_cell_slack $i]
+          if {$ca ne "" && $ca < $bs - 1.0} { $i setLocation $ox $oy; incr ncrev }
+        }
       }
       lappend grows [list $r [$s getName] [$e getName] [llength $mv] [format %.0f $L] [format %.0f $D] [format %.0f [lindex $dxy 0]] [format %.0f [lindex $dxy 1]] [format %.1f $sl] $sa $rv]
     }
-    if {$nrev} { cp_est; lassign [cp_wns_tns] w1 t1 }
+    if {$nrev || $ncrev} { cp_est; lassign [cp_wns_tns] w1 t1 }
     set gf [open [file join $odir cone_pull_groups.tsv] a]; foreach gr $grows { puts $gf [join $gr "\t"] }; close $gf
-    puts "CONEPULL round $r: [llength $groups] cones ([dict size $claimed] cells), $nrev reverted, wns $w0 -> $w1, tns $t0s -> $t1"
+    puts "CONEPULL round $r: [llength $groups] cones ([dict size $claimed] cells), $nrev cones + $ncrev cells reverted, wns $w0 -> $w1, tns $t0s -> $t1"
     if {$w1 < $w0 - 2.0 || $t1 < $t0s} {
       # the round hurt the measured design: undo it all and stop
-      foreach gu $gundo { foreach c [lindex $gu 1] { lassign $c i ox oy x0 y0; $i setLocation $ox $oy } }
+      foreach gu $gundo { foreach c [lindex $gu 1] { lassign $c i ox oy x0 y0 bs; $i setLocation $ox $oy } }
       cp_est
       lassign [cp_wns_tns] w1 t1
       puts "CONEPULL round $r REJECTED (worse): restored, wns $w1 tns $t1"
