@@ -1,0 +1,11 @@
+{
+ "id": "ot-pubgate-pre-threads-1201",
+ "knob": "OT_PUBGATE_PRE_THREADS",
+ "to": "48",
+ "owner": "GENPAR",
+ "lane": "FLEET-R2",
+ "what": "publication PRE worker threads (publish_gate.py), 32 -> 48",
+ "evidence": {
+  "bind_byte_compare": "scheduling and admission only, no output change (GENPAR 12-01, same measurement as flips/pubgate-fast-1201.json): scoped S81 formG2f bind (45 of 403 types, same plan and as-built) on epyc8 with the old worker count J=6 and with J=3 plus delta slots: all 94 native-glue .sv and every type RTL file identical, sorted-unique bind.f identical, bind_report.json identical apart from run ids. The knob only sets how much memory / how many workers the already-gated publication step is admitted with; no flow tool setting, netlist, placement or route changes."
+ }
+}
