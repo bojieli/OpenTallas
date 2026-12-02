@@ -1,0 +1,71 @@
+{
+ "die": "qwen_kvsys",
+ "prior": {
+  "src": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130",
+  "event": "KV-A5t9-g6v6r3-c2100g-c2-lockup-1130",
+  "plan": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130/physical/die_plan/qwen_kvsys/plan_of_record/plan_C2_LOCKUP_CLOSEGATE.json",
+  "plan_sha256": "c0d7e4edb5e93ef141f007d536ac906e77906e2ce0b764c028aeedbb648c6c38",
+  "kit_rtl": {
+   "mode": "bind",
+   "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_c3_pub_current_1201/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126_ace5b3.json",
+   "bind_out": "/srv/opentallas-scratch2/claude/kv-int-r4/c3/gate-current/bind",
+   "note": "C2+LOCKUP plan c0d7e4edb5e9, whole-die strict bind on rt 0f577ea58aef (12-01)"
+  }
+ },
+ "marker": {
+  "die": "qwen_kvsys",
+  "tree": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_c3_pub_current_1201",
+  "manifest_hash": "0dc66b06a25434d14e7781c83d5a50f9d21fe9790efae4615ab5aac633a38c1d",
+  "main_sha": "dd297e399df541db0560340b9a1d0b91bccbdaf1",
+  "plan": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_c3_pub_current_1201/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-INT-R4-C3.json",
+  "plan_sha256": "99793e6e91e33e8c48f0658d798e04aa6d0aa7be16c4d70da0742e43de3b3814",
+  "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_c3_pub_current_1201/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126_ace5b3.json",
+  "bind_out": "/srv/opentallas-scratch2/claude/kv-int-r4/c3/gate-current/bind",
+  "hosts": [
+   "epyc10",
+   "epyc8",
+   "intel1",
+   "epyc7",
+   "epyc9",
+   "epyc13",
+   "intel2"
+  ],
+  "smoke": "PASS",
+  "smoke_detail": "Strict a7b85d871691 C3 row gate, native 25fb9a222793 bind compatibility clean. Independent promoted publish gate required.",
+  "config": {
+   "event": "KV-A5t9-g6v6r3-c2100h-c3-1201",
+   "pilot_item": "kv3_sys_c",
+   "review_before_route": {
+    "event": "KV-A5t9-g6v6r3-c2100h-c3-1201",
+    "items": [
+     "kv3_hgi",
+     "kv3_hgi_v7",
+     "kv3_pv_v1n",
+     "kv3_hgi_v6"
+    ],
+    "all_items": true,
+    "required": true
+   },
+   "tools_sha": "25fb9a222793"
+  },
+  "src_manifest_sha": "0dc66b06a25434d14e7781c83d5a50f9d21fe9790efae4615ab5aac633a38c1d",
+  "status": "ADOPTED reviewed tuple",
+  "written_by": "root-authorized lane atomic apply"
+ },
+ "published_gen_import": {
+  "status": "NORMAL-GEN",
+  "why": "generation arguments/environment or semantic spec differs"
+ },
+ "pilot": {
+  "item": "kv3_sys_c",
+  "hold_added": false,
+  "retired": [],
+  "release": "gen_pilot:qwen_kvsys:0dc66b06a254"
+ },
+ "guard": "/home/ubuntu/coord/autopilot/tree_checks/a3679c9b2e1ab90d785fbf05b3ef3b0779c8eeb02a7e5f774b8b71906476f276/result.json",
+ "candidate": "/srv/opentallas-scratch2/claude/kv-int-r4/c3/marker-current.json",
+ "optimistic": false,
+ "warnings": [
+  "APPLY-KEPT tools_sha: the die follows rt/current (was 'current'); the candidate seal rt 25fb9a222793 is kept as tools_sha_sealed (config.tools_sha_pin true pins it)"
+ ]
+}

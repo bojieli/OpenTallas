@@ -1,10 +1,12 @@
 {
  "die": "qwen_kvsys",
- "tree": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130",
+ "tree": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_c3_pub_current_1201",
+ "manifest_hash": "0dc66b06a25434d14e7781c83d5a50f9d21fe9790efae4615ab5aac633a38c1d",
  "main_sha": "dd297e399df541db0560340b9a1d0b91bccbdaf1",
- "manifest_hash": "b35088b5cabd65fe7d225768aa182e1cedb25db29bf0fc963f90452c87c23a1e",
- "src_manifest_sha": "b35088b5cabd65fe7d225768aa182e1cedb25db29bf0fc963f90452c87c23a1e",
- "tools_sha": "11f6dea6835c",
+ "plan": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_c3_pub_current_1201/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-INT-R4-C3.json",
+ "plan_sha256": "99793e6e91e33e8c48f0658d798e04aa6d0aa7be16c4d70da0742e43de3b3814",
+ "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_c3_pub_current_1201/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126_ace5b3.json",
+ "bind_out": "/srv/opentallas-scratch2/claude/kv-int-r4/c3/gate-current/bind",
  "hosts": [
   "epyc10",
   "epyc8",
@@ -14,47 +16,13 @@
   "epyc13",
   "intel2"
  ],
- "plan": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130/physical/die_plan/qwen_kvsys/plan_of_record/plan_C2_LOCKUP_CLOSEGATE.json",
- "plan_sha256": "c0d7e4edb5e93ef141f007d536ac906e77906e2ce0b764c028aeedbb648c6c38",
- "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126_ace5b3.json",
- "asbuilt_sha256": "814c99039c0b0aa39ef0c4171c81d33672be45a543a80efa196df8f84b743e36",
- "sidecar": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130/physical/die_plan/qwen_kvsys/plan_of_record/sidecar_a5t9_g6_static_io_pc_pv_1126.json",
- "sidecar_sha256": "82644e3e3c3ca3b37a2bfc26c8451aa1064e14b559db29a67da5f54182135b3b",
  "smoke": "PASS",
- "smoke_detail": "Strict whole-die bind and 2746-lane LATCHECK on promoted 11f6dea6835c; exact seal enrolled on all retained hosts.",
- "band_base": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130/physical/die_plan/qwen_kvsys/plan_of_record/plan_a5t9_g6v6r3_c2100f_core8n_1127.json",
+ "smoke_detail": "Strict a7b85d871691 C3 row gate, native 25fb9a222793 bind compatibility clean. Independent promoted publish gate required.",
  "config": {
-  "event": "KV-A5t9-g6v6r3-c2100g-c2-lockup-1130",
-  "plan_event": "KV-A5t9-g6v6r3-c2100g-c2-lockup-1130",
-  "tools_sha": "9cd17f1bc9fc",
-  "tools_from_rt": true,
-  "tools_refresh": false,
-  "gen_host": "epyc10",
-  "gen_hosts": [
-   "epyc10",
-   "epyc8",
-   "intel1",
-   "epyc7",
-   "epyc9",
-   "epyc13",
-   "intel2"
-  ],
-  "gen_args": [
-   "--hold-ff-margin",
-   "0",
-   "--clock-landing",
-   "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130/physical/die_plan/qwen_kvsys/plan_of_record/sidecar_a5t9_g6_static_io_pc_pv_1126.json"
-  ],
-  "kit_rtl": {
-   "mode": "bind",
-   "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126_ace5b3.json",
-   "note": "C2+LOCKUP close-gate plan and exact 9cd whole-die bind",
-   "bind_out": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130210956/_postbind/out"
-  },
-  "only_items": "plan",
-  "only_items_regen": false,
+  "event": "KV-A5t9-g6v6r3-c2100h-c3-1201",
+  "pilot_item": "kv3_sys_c",
   "review_before_route": {
-   "event": "KV-A5t9-g6v6r3-c2100g-c2-lockup-1130",
+   "event": "KV-A5t9-g6v6r3-c2100h-c3-1201",
    "items": [
     "kv3_hgi",
     "kv3_hgi_v7",
@@ -64,20 +32,9 @@
    "all_items": true,
    "required": true
   },
-  "auto_visual_review_skip": [],
-  "bind_copy_of_record": [
-   "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130210956",
-   "/srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100f_core8n_1127_postbind_1129211930",
-   "/srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100f_core8n_1127_postbind_1128200824",
-   "/srv/opentallas-scratch2/claude/kv-int-r2/pub/kv_a5t9_g6v6r3_c2100d_1126_postbind_1126150600"
-  ]
+  "tools_sha": "25fb9a222793"
  },
- "die_gen_env": {
-  "OT_SIGNED_VIEW_SHA": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130/physical/die_plan/qwen_kvsys/plan_of_record/signed_view_sha_kv.json",
-  "OT_WIREPIPE": "0"
- },
- "remap_base": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130/physical/die_plan/qwen_kvsys/plan_of_record/plan_a5t9_g6v6r3_c2100g_c2_1130.json",
- "bind_out": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130_postbind_1130210956/_postbind/out",
+ "src_manifest_sha": "0dc66b06a25434d14e7781c83d5a50f9d21fe9790efae4615ab5aac633a38c1d",
  "status": "ADOPTED reviewed tuple",
  "written_by": "root-authorized lane atomic apply"
 }
