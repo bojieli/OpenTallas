@@ -1,8 +1,18 @@
+// SVC-SE-TAP (S10-SVC 12-02): the tap stages exist only when a depth is given (-DOT_SVC_SETAP_D=n and / or -DOT_SVC_PTAP_D=n);
+// with neither define the preprocessed text of this file is the pre-patch text (inert by construction).
+`ifdef OT_SVC_SETAP_D
+`define OT_SVC_TAPS
+`endif
+`ifdef OT_SVC_PTAP_D
+`define OT_SVC_TAPS
+`endif
+`ifdef OT_SVC_TAPS
 `ifndef OT_SVC_SETAP_D
 `define OT_SVC_SETAP_D 0
 `endif
 `ifndef OT_SVC_PTAP_D
 `define OT_SVC_PTAP_D 0
+`endif
 `endif
 `timescale 1ns/1ps
 // PL-SVC (10-18): the glue children of dsdv_svc_rs_f (moved unchanged out of dsdv_svc_rs_c; see dsdv_svc_rs_f.sv)
@@ -253,6 +263,7 @@ module dsdv_svc_rs_se (
     wire [15:0] t_row = t_tag[19:4]; wire [3:0] t_m = t_tag[3:0];
     wire [2:0] t_n = 3'(t_m[0]) + 3'(t_m[1]) + 3'(t_m[2]) + 3'(t_m[3]);
     wire t_last = (t_row[3:2] == 2'd3) || (32'(t_row) + 32'(t_n) >= 32'(tjob));
+`ifdef OT_SVC_TAPS
     wire t_vs0 = t_v;
     // SVC-SE-TAP (S10-SVC 12-01): the beat is qualified here, at the tap, then SETAP plain stages carry it to the assembler
     localparam integer SETAP = `OT_SVC_SETAP_D;
@@ -270,21 +281,37 @@ module dsdv_svc_rs_se (
     wire [3:0] tq_m = tq_c[140*SETAP + 132 +: 4];
     wire [3:0] tq_fm = tq_c[140*SETAP + 128 +: 4];
     wire [127:0] tq_y = tq_c[140*SETAP +: 128];
+`endif
     reg [511:0] se_nxt;
     always @(*) begin
         se_nxt = se_acc;
+`ifndef OT_SVC_TAPS
+        for (int i = 0; i < 4; i++) if (t_m[i]) se_nxt[32 * (4 * t_row[3:2] + i) +: 32] = t_y[32*i +: 32];
+            else se_nxt[32 * (4 * t_row[3:2] + i) +: 32] = 32'd0;
+`else
         for (int i = 0; i < 4; i++) if (tq_m[i]) se_nxt[32 * (4 * tq_q + i) +: 32] = tq_y[32*i +: 32];
             else se_nxt[32 * (4 * tq_q + i) +: 32] = 32'd0;
+`endif
     end
     always @(posedge ck) begin
+`ifndef OT_SVC_TAPS
+        if (t_v) se_acc <= t_last ? 512'd0 : se_nxt;
+        if (t_v && t_last) se_d <= se_nxt;
+`else
         if (t_vq) se_acc <= tq_last ? 512'd0 : se_nxt;
         if (t_vq && tq_last) se_d <= se_nxt;
+`endif
     end
     always @(posedge ck or negedge rn)
         if (!rn) begin se_v <= 1'b0; se_flag <= 1'b0; end
         else begin
+`ifndef OT_SVC_TAPS
+            se_v <= t_v && t_last;
+            if (go) se_flag <= 1'b0; else if (t_v && |(t_f & t_m)) se_flag <= 1'b1;
+`else
             se_v <= t_vq && tq_last;
             if (go) se_flag <= 1'b0; else if (t_vq && |tq_fm) se_flag <= 1'b1;
+`endif
         end
     assign r_v = se_v || sm_rv;
     assign r_p = se_v ? 1'b0 : sm_rp;

@@ -1,8 +1,18 @@
+// SVC-SE-TAP (S10-SVC 12-02): the tap stages exist only when a depth is given (-DOT_SVC_SETAP_D=n and / or -DOT_SVC_PTAP_D=n);
+// with neither define the preprocessed text of this file is the pre-patch text (inert by construction).
+`ifdef OT_SVC_SETAP_D
+`define OT_SVC_TAPS
+`endif
+`ifdef OT_SVC_PTAP_D
+`define OT_SVC_TAPS
+`endif
+`ifdef OT_SVC_TAPS
 `ifndef OT_SVC_SETAP_D
 `define OT_SVC_SETAP_D 0
 `endif
 `ifndef OT_SVC_PTAP_D
 `define OT_SVC_PTAP_D 0
+`endif
 `endif
 `timescale 1ns/1ps
 `ifndef OT_SVC_HV
@@ -290,6 +300,7 @@ module dsdv_svc_rs_c #(
     wire [15:0] t_row = t_tag[19:4]; wire [3:0] t_m = t_tag[3:0];
     wire [2:0] t_n = 3'(t_m[0]) + 3'(t_m[1]) + 3'(t_m[2]) + 3'(t_m[3]);
     wire t_last = (t_row[3:2] == 2'd3) || (32'(t_row) + 32'(t_n) >= 32'(tjob));
+`ifdef OT_SVC_TAPS
     wire hsel = !P2 || tile[3] == a_hb;               // R5: this slice's SM head g = tile is in the running pass
     wire t_vs0 = t_v && !pwin && hsel;                // P-window tap beats are P, not scores
     // SVC-SE-TAP (S10-SVC 12-01): the beat is qualified here, at the tap, then SETAP plain stages carry it to the assembler
@@ -308,21 +319,41 @@ module dsdv_svc_rs_c #(
     wire [3:0] tq_m = tq_c[140*SETAP + 132 +: 4];
     wire [3:0] tq_fm = tq_c[140*SETAP + 128 +: 4];
     wire [127:0] tq_y = tq_c[140*SETAP +: 128];
+`endif
     reg [511:0] se_nxt;
     always @(*) begin
         se_nxt = se_acc;
+`ifndef OT_SVC_TAPS
+        for (int i = 0; i < 4; i++) if (t_m[i]) se_nxt[32 * (4 * t_row[3:2] + i) +: 32] = t_y[32*i +: 32];
+            else se_nxt[32 * (4 * t_row[3:2] + i) +: 32] = 32'd0;
+`else
         for (int i = 0; i < 4; i++) if (tq_m[i]) se_nxt[32 * (4 * tq_q + i) +: 32] = tq_y[32*i +: 32];
             else se_nxt[32 * (4 * tq_q + i) +: 32] = 32'd0;
+`endif
     end
+`ifndef OT_SVC_TAPS
+    wire hsel = !P2 || tile[3] == a_hb;               // R5: this slice's SM head g = tile is in the running pass
+    wire t_vs = t_v && !pwin && hsel;                 // P-window tap beats are P, not scores
+`endif
     always @(posedge ck) begin
+`ifndef OT_SVC_TAPS
+        if (t_vs) se_acc <= t_last ? 512'd0 : se_nxt;
+        if (t_vs && t_last) se_d <= se_nxt;
+`else
         if (t_vs) se_acc <= tq_last ? 512'd0 : se_nxt;
         if (t_vs && tq_last) se_d <= se_nxt;
+`endif
     end
     always @(posedge ck or negedge rn)
         if (!rn) begin se_v <= 1'b0; se_flag <= 1'b0; end
         else begin
+`ifndef OT_SVC_TAPS
+            se_v <= t_vs && t_last;
+            if (go) se_flag <= 1'b0; else if (t_vs && |(t_f & t_m)) se_flag <= 1'b1;
+`else
             se_v <= t_vs && tq_last;
             if (go) se_flag <= 1'b0; else if (t_vs && |tq_fm) se_flag <= 1'b1;
+`endif
         end
 
     // ------------------------------------------------------------------ SM head (S81U-2: smq tap + hardened smh)
@@ -433,6 +464,9 @@ module dsdv_svc_rs_c #(
         for (int l = 0; l < 4*H; l++) if (b[4*H + 32*l +: 16] != 16'h0000) bad_beat = 1'b1;
     endfunction
     wire [9:0] pn = P2 ? (tjob + 10'd3) >> 2 : (tjob + 10'd1) >> 1;   // words of the job's PV frame
+`ifndef OT_SVC_TAPS
+    wire rtp = rt_v && pwin;
+`else
     wire rtp0 = rt_v && pwin;
     // SVC-SE-TAP (S10-SVC 12-01): the P beat is reduced here, at the tap (valid, BF16 check, pbeat), then PTAP plain stages
     localparam integer PTAP = `OT_SVC_PTAP_D;
@@ -448,6 +482,7 @@ module dsdv_svc_rs_c #(
     wire rtp = pq_c[PQW*PTAP + PQW-1];
     wire pq_bad = pq_c[PQW*PTAP + PQW-2];
     wire [64*H-1:0] pq_b = pq_c[PQW*PTAP +: 64*H];
+`endif
     reg [1:0] pph; reg phd; reg [9:0] pwc; reg pp_v; reg [512:0] pp_d; reg [64*H-1:0] phold;
     always @(posedge ck or negedge rn)
         if (!rn) begin sek <= 1'b0; pb_n <= 6'd0; pk <= 8'd0; pl_v <= 1'b0; pph <= 2'd0; phd <= 1'b0; pwc <= 10'd0; pp_v <= 1'b0; p_f <= 1'b0; end
@@ -468,14 +503,22 @@ module dsdv_svc_rs_c #(
             else if (P2) begin
                 // R5 H 8: one PV word a beat, emitted the cycle after the beat (header on the first beat)
                 if (rtp) begin
+`ifndef OT_SVC_TAPS
+                    if (bad_beat(rt_d)) p_f <= 1'b1;
+`else
                     if (pq_bad) p_f <= 1'b1;
+`endif
                     if (!phd) begin pp_v <= 1'b1; phd <= 1'b1; pph <= 2'd1; end
                     else if (pph == 2'd0) pph <= 2'd1;
                     else p_f <= 1'b1;                                               // off the 2-cycle cadence
                 end else if (pph == 2'd1) begin pp_v <= pwc < pn; pwc <= pwc + 1'b1; pph <= 2'd0; end
             end
             else if (rtp) begin
+`ifndef OT_SVC_TAPS
+                if (bad_beat(rt_d)) p_f <= 1'b1;                                    // a lane that is not an exact BF16
+`else
                 if (pq_bad) p_f <= 1'b1;                                    // a lane that is not an exact BF16
+`endif
                 if (!phd) begin pp_v <= 1'b1; phd <= 1'b1; pph <= 2'd1; end         // header
                 else if (pph == 2'd2) begin pp_v <= pwc < pn; pwc <= pwc + 1'b1; pph <= 2'd1; end
                 else p_f <= 1'b1;                                                   // off the 2-cycle cadence
@@ -484,7 +527,11 @@ module dsdv_svc_rs_c #(
             if (pinj && hst[0]) p_f <= 1'b1;                                        // an injected word on a host q word
         end
     always @(posedge ck) begin
+`ifndef OT_SVC_TAPS
+        if (rtp) phold <= pbeat(rt_d);
+`else
         if (rtp) phold <= pq_b;
+`endif
         if (rtp && !phd) pp_d <= {1'b0, 4'd5, 1'b0, 4'b0001, tagj, 3'd0, 12'(pn), 480'd0};
         else if (pph == 2'd1 || P2) pp_d <= {1'b0, phold[511:0]};
         else pp_d <= {1'b0, phold[64*H-1 -: 512]};
