@@ -10284,10 +10284,23 @@ STAGE_BALANCE_KNOBS = ("OT_STAGEBAL_PS_PER_UM", "OT_STAGEBAL_AUTO", "OT_STAGEBAL
 STAGE_BALANCE_DEFAULT = {"OT_STAGEBAL": "move", "OT_STAGEBAL_AUTO": "1", "OT_STAGEBAL_PS_PER_UM": "0.62"}
 
 
+def wave_profile(kd, env):
+    """WAVEPROFILE_1202 (COORD URGENT 12-02, S10): the wave defaults (stage balancer, cone pull) were conditioned on '/kit-wave/' in the kit dir
+    path, so a private kit built from a --work dir elsewhere (S10's row1-place-1202/<type>/kit) silently ran WITHOUT them.  A kit is a wave-profile
+    kit when its dir is under /kit-wave/, OR kit_wave.py run-item built it (it exports OT_KIT_WAVE=1 into every kit gen shell, wave and private-spec
+    alike), OR OT_WAVE_PROFILE=1 says so explicitly; OT_WAVE_PROFILE=0 turns the profile off.  gen_phys run by hand with none of these
+    (closure / signed trees) stays unchanged."""
+    v = str(env.get("OT_WAVE_PROFILE", "")).strip().lower()
+    if v in ("0", "off", "no", "false"):
+        return False
+    return (v in ("1", "on", "yes", "true") or str(env.get("OT_KIT_WAVE", "")).strip() == "1"
+            or "/kit-wave/" in str(Path(kd).resolve()) + "/")
+
+
 def stage_balance_env(kd, env):
     """the effective OT_STAGEBAL* env of kit dir kd: env itself, or env + STAGE_BALANCE_DEFAULT for a kit-wave kit whose gen env
     leaves OT_STAGEBAL unset"""
-    if env.get("OT_STAGEBAL", "").strip() or "/kit-wave/" not in str(Path(kd).resolve()) + "/":
+    if env.get("OT_STAGEBAL", "").strip() or not wave_profile(kd, env):
         return env
     return {**env, **{k: v for k, v in STAGE_BALANCE_DEFAULT.items() if not env.get(k, "").strip()}}
 
@@ -10342,7 +10355,7 @@ CONE_PULL_DEFAULT = {}   # opt-in (gen env OT_CONEPULL=report|move); default fli
 def cone_pull_env(kd, env):
     """the effective OT_CONEPULL* env of kit dir kd: env itself, or env + CONE_PULL_DEFAULT for a kit-wave kit whose gen env leaves
     OT_CONEPULL unset"""
-    if env.get("OT_CONEPULL", "").strip() or "/kit-wave/" not in str(Path(kd).resolve()) + "/":
+    if env.get("OT_CONEPULL", "").strip() or not wave_profile(kd, env):
         return env
     return {**env, **{k: v for k, v in CONE_PULL_DEFAULT.items() if not env.get(k, "").strip()}}
 
