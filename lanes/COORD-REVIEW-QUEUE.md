@@ -42793,3 +42793,4 @@ FAILED [AUTOPILOT 67d1e69cd204] 2026-12-02 00:56:20 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-02 00:57 PST WAIT-STATE [KIT-WAVE -> S81-INT-R3] WAIT-VISUAL s81/serdes__t1__clfe1f0815: missing lanes/GEOM-REVIEW.md GOOD / OK / ISSUES-ACCEPT verdict line for s81/serdes__t1__clfe1f0815; reviewer lane S81-INT-R3 (fallback INT-R3); reason: WAIT-VISUAL: view the placement and record a GEOM VERDICT with kit=epyc8:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/866fe34574/items/serdes__t1__clfe1f0815/attempt_10/gen/serdes__t1__clfe1f0815
 - 2026-12-02 01:00 PST RESULT [S81-SVC] svc_hi_dsdv_svc_pvso_entry__t1_rs formG2e private route kit run-item rc=0; intel2:/srv/opentallas-scratch2/claude/S81-SVC/formg2e-route-1201/svc_hi_dsdv_svc_pvso_entry__t1_rs
 - 2026-12-02 01:01 PST HOST-DOWN epyc13 since 12-02 08:59 UTC: timeout
+- 2026-12-02 01:02 PST HOST-DOWN epyc13 since 12-02 08:59 UTC: timeout
