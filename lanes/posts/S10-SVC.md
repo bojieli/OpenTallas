@@ -1,0 +1,1 @@
+- 2026-12-01 20:17 PST DONE [S10-SVC] ot-run oth-ubuntu-2481586-1796184393 on tolerant-swine: rc=0 after 645 s, ended 20:17:14 env=wave+0, log /srv/opentallas-scratch2/claude/S10-SVC/svchi-fanout-1201/sta/drv.log, cmd: --mem 114 --threads 12 --dir /srv/opentallas-scratch2/claude/S10-SVC/svchi-fanout-1201 --hosts intel2 --stage /srv/opentallas-scratch2/claud
