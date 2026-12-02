@@ -1,0 +1,9 @@
+# HEAD ROOT88 compiler source receipt
+
+The staged patch adds explicit source selection to tools/s81_dv/layer_prog/head_root_boot.py and retains the existing W10 selection. It compares the manifest digest and selected plan hash, checks the sealed source/sidecar and full source gates, reads the emitted ROOT88 clock/reset connection, and verifies complete receiver/START coverage with START-pad and swapped-data controls.
+
+The exact W14a-derived START v2 candidate f5c45f98ba84 is a source fixture. Its native bench checked 333 composed receiver paths and 358 START origins. The source reports four additional boot cycles and zero steady cycles. The HOST START abut short and off-bay flops still prevent adopting that candidate. All physical START/HOST/PMA and mission authority fields remain held.
+
+On epyc13 unit oth-ubuntu-4114327-1796172028, promoted a7b85d871691 tools plus the sealed W14a source successfully emitted both original native A/B compiler jobs with unchanged payload bytes. Seven explicit identity, coverage, or authority control cases were rejected. Caller-supplied START dates also failed to confer launch authority. The first attempt lacked the design RTL because it pointed directly at the tools-only runtime. The successful run used the stock runtime/source assembly.
+
+The archive includes the source patch, receipt builder, exact v2 fixture and terminal compiler gate. To exercise a fresh v3 receipt, provide the final source plan, sidecar, emitted START stage JSON and RTL, resolver report, full form gate summary, nominal bench stdout, START-pad control stdout and data bit-swap control stdout under the nine names in SOURCE_RECEIPT_FILES. Build a manifest with make_source_receipt.py using the explicit selected v3 plan hash and read the resulting booking input. When relocating the immutable v2 fixture, adjust only the selection's bundle_root. The manifest hashes the actual fixture bytes.
