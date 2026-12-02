@@ -848,3 +848,4 @@
 - 2026-12-02 06:24 PST ALERT NO-ADVANCE qwen_kvsys: 1 item(s) with 2+ attempts in 6 h ending on the same failing stage with an unchanged input digest (kv3_pv_v6 x2@gen_lint)
 - 2026-12-02 06:24 PST ALERT STUCK-STATE qwen_compute: 2 current-plan row(s) CANCELLED/SUPERSEDED with no successor for 60+ min (e.g. sle_su_l1__cl5ea486db, 2026-12-01 15:17)
 - 2026-12-02 07:04 PST ALERT NO-PROGRESS qwen_kvsys: 9 candidate rows before launch checks, 0 KIT-WAVE LAUNCH for 69 min (last 05:55) and 0 private-spec launches for 60 min (last 05:48 ot-run K6-KVOTHER kv3_sys_c); 2 hold(s): 0 without eta, 1 overdue, next eta 12-02 12:00
+- 2026-12-02 07:15 PST ALERT STUCK-STATE qwen_kvsys: 7 current-plan row(s) CANCELLED/SUPERSEDED with no successor for 60+ min (e.g. kv3_head_eighth_e2__v022fbf675862, 2026-12-01 19:11)
