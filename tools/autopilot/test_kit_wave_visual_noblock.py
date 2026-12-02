@@ -185,6 +185,35 @@ def test_current_explicit_route_hold_survives_visual_good_and_stops_off(verdict)
     assert K.route_hold_reason(cfg, row) is None
 
 
+@pytest.mark.parametrize("takeover", [False, True])
+def test_plan_route_hold_follows_adopted_attempt_without_changing_review(monkeypatch, verdict, takeover):
+    if takeover:
+        monkeypatch.setenv("AP_REQUIRE_VIEWED_WAVE_ROUTE", "1")
+    else:
+        monkeypatch.delenv("AP_REQUIRE_VIEWED_WAVE_ROUTE", raising=False)
+    hold = {"id": "known-pg", "route": True, "plan_sha": "p", "items": ["t1"],
+            "release": [], "reason": "repair exact PG continuity", "owner": "S81"}
+    die = {"event": "J", "plan_sha256": "p", "hold_records": [hold]}
+    cfg = {"stops_off": True, "dies": {"s81": die}}
+    row = dict(ROW, event="old", event_adopted="J")
+
+    assert K.required_route_review(cfg, row) is takeover
+    if takeover:
+        assert K._route_hold_reason(cfg, row).startswith("WAIT-VISUAL")
+        verdict["v"] = "BAD"
+        assert K._route_hold_reason(cfg, row).startswith("WAIT-FORM")
+    verdict["v"] = "GOOD"
+    assert K._route_hold_reason(cfg, row) == "WAIT-STRUCTURE: route hold known-pg: repair exact PG continuity"
+
+    assert K._route_hold_reason(cfg, dict(row, event_adopted="older")) is None
+    assert K._route_hold_reason(cfg, dict(row, event_adopted=None)) is None
+    assert K._route_hold_reason(cfg, dict(row, kind="core")) is None
+    assert K._route_hold_reason(cfg, dict(row, item="unrelated")) is None
+    for change in ({"plan_sha": "retired"}, {"plan_sha": ""}, {"release": ["proof:PG"]}, {"migrated": True}):
+        die["hold_records"] = [dict(hold, **change)]
+        assert K._route_hold_reason(cfg, row) is None
+
+
 def test_scoped_route_record_is_authorable_under_stops_off():
     import kit_wave_edit as KWE
     orig = {"stops_off": True, "dies": {"s81": {"event": "J", "plan_sha256": "p"}}}

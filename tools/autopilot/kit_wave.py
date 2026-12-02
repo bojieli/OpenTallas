@@ -22210,11 +22210,12 @@ def strict_wave_route_review(die):
             and die in ("s81", "s81_head", "qwen_compute", "qwen_kvsys"))
 
 
-def current_wave_type(cfg, rec):
+def current_wave_type(cfg, rec, *, include_adopted=False):
     die = rec.get("die")
     d = (cfg.get("dies") or {}).get(die) or {}
-    return (die in PPV.ACTIVE_DIES and (rec.get("kind") or "type") == "type"
-            and bool(d.get("event")) and d["event"] == rec.get("event"))
+    event = d.get("event")
+    return (die in PPV.ACTIVE_DIES and (rec.get("kind") or "type") == "type" and bool(event)
+            and (event == rec.get("event") or (include_adopted and event == rec.get("event_adopted"))))
 
 
 def required_route_review(cfg, rec):
@@ -22227,8 +22228,8 @@ def required_route_review(cfg, rec):
 
 
 def explicit_route_hold(cfg, rec):
-    """A viewed placement cannot release a current typed structural route hold."""
-    if not current_wave_type(cfg, rec):
+    """A current typed structural route hold also covers compatible attempts carried by rekey_adopted."""
+    if not current_wave_type(cfg, rec, include_adopted=True):
         return None
     import hold_records as HR
     d = cfg["dies"][rec["die"]]
@@ -22293,8 +22294,9 @@ def route_hold_reason(cfg, rec):
 
 
 def _route_hold_reason(cfg, rec):
-    """An optional die-owned hold on new ROUTE submissions, never on an admitted unit."""
-    if required_route_review(cfg, rec):
+    """A die-owned hold on new ROUTE submissions, never on an admitted unit."""
+    review_required = required_route_review(cfg, rec)
+    if review_required:
         if why := required_route_hold(cfg, rec):
             return why
         rec.pop("visual_pending", None)
@@ -22308,6 +22310,8 @@ def _route_hold_reason(cfg, rec):
             if not visual_advisory(rec) and not auto_geom_passed(rec):
                 return f"WAIT-VISUAL: record a GEOM VERDICT for this attempt with kit={kit or '<host:/kit/path>'}"
             rec["visual_pending"] = f"WAIT-VISUAL (advisory): record a GEOM VERDICT for this attempt with kit={kit or '<host:/kit/path>'}"
+    if not review_required and (why := explicit_route_hold(cfg, rec)):
+        return why
     if FG.stops_off_die(cfg, rec.get("die")):      # OWNER 11-18 (hbm excluded): owner-review route holds (route_hold_items, WAIT-VISUAL / WAIT-FORM) hold nothing; visual review is advisory
         return None
     d = (cfg.get("dies") or {}).get(rec["die"]) or {}
