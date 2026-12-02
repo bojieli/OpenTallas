@@ -548,3 +548,34 @@ def test_die_checks_pass_the_load_cap_and_name_alternates():
     for c in Q.load_suite()["checks"]:
         if c["kind"] == "die" and c.get("host"):
             assert "ot-run --crit --priority plan" in c["cmd"] and c["alt_hosts"] and c["host"] not in c["alt_hosts"]
+
+
+def test_alternate_host_that_cannot_take_the_job_falls_back_to_the_home_host(tmp_path, monkeypatch):
+    """880d394b2993 SELF-SUITE went INFRA: the alternate was draining / lacked the rt.  The check must run on its own host then."""
+    seen = []
+
+    def runner(c, rt, work, timeout, ref=""):
+        seen.append(c["host"])
+        if c["host"] == "epyc7":
+            return {"status": "INFRA", "rc": 78, "detail": "NOT-RUN every requested host is draining"}
+        return {"status": "PASS", "rc": 0, "fails": {}, "warns": {}}
+    monkeypatch.setattr(Q, "run_die", runner)
+    monkeypatch.setattr(Q, "clean_remote", lambda host, wd: None)
+    monkeypatch.setattr(Q, "pick_host", lambda c, call=None, need_rt=(): dict(c, host="epyc7", moved_from=c["host"]))
+    suite = tmp_path / "s.json"
+    suite.write_text(json.dumps({"id": "t", "checks": [{"id": "PRE:x", "kind": "die", "die": "x", "host": "epyc13", "alt_hosts": ["epyc7"],
+                                                         "timeout_s": 10, "cmd": "true"}]}))
+    (tmp_path / "cand").mkdir(); (tmp_path / "ref").mkdir()
+    q = Q.qualify(tmp_path / "cand", tmp_path / "ref", suite, work=tmp_path / "w", self_check=False)
+    assert q["verdict"] == "GREEN" and "epyc13" in seen and q["checks"][0]["host"] == "epyc13" and "moved_failed" in q["checks"][0]
+
+
+def test_pick_host_needs_the_runtime_on_the_alternate():
+    import types
+
+    def call(host, argv, timeout):
+        miss = host == "epyc7" and "/rt/cand" in " ".join(argv)
+        return types.SimpleNamespace(stdout=("LOAD 5 96\n" if host != "epyc13" else "LOAD 300 96\n") + ("MISSING /rt/cand\n" if miss else ""),
+                                     stderr="", tool_rc=0), ""
+    c = {"id": "G0:x", "kind": "die", "host": "epyc13", "alt_hosts": ["epyc7", "epyc2"], "cmd": "ot-run --hosts epyc13 -- bash p.sh"}
+    assert Q.pick_host(c, call, need_rt=("/rt/cand",))["host"] == "epyc2"
