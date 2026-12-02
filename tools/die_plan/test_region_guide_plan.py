@@ -77,3 +77,15 @@ def test_kit_wave_cmd_uses_plan_guides(tmp_path):
     sp2 = dict(sp, item="plain")
     out = subprocess.run(["bash", "-c", "".join(K.region_guide_cmd(sp2, False)[:1]) + "echo ARGS"], cwd=tmp_path, capture_output=True, text=True).stdout
     assert "KW_REGION_GUIDE none" in out
+
+
+def test_insts_list_selects_exact_flat_bus_names_without_glob_suffix():
+    """S81-SERDES 12-01: optional per-guide `insts` = exact ODB names under the prefix; no '.*' appended; legacy `inst` unchanged."""
+    names = ["u_core.u_dec.u_syn.g_ampipe.pd_a\\[412\\]$_DFF_P_", "u_core.u_dec.u_syn.x0\\[412\\]$_DFF_P_"]
+    plan = {"partition_types": {"t": {"outline_um": [1000.0, 1000.0], "placement_guides": [
+        {"inst": "u_core.u_enc", "bbox_um": [0.0, 0.0, 100.0, 100.0], "kind": "soft_region"},
+        {"inst": "pair", "insts": names, "bbox_um": [200.0, 200.0, 260.0, 220.0], "kind": "soft_region"}]}}}
+    s = RG.from_plan(plan, "t")
+    assert s["regions"][0]["inst_glob"] == ["u_bound.u_core.u_enc.*"] and s["regions"][0]["insts"] == []
+    r = s["regions"][1]
+    assert r["insts"] == ["u_bound." + n for n in names] and r["inst_glob"] == []

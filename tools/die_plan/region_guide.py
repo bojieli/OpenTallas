@@ -349,7 +349,11 @@ def from_plan(plan, type_name, prefix="u_bound."):
             if b[0] < o[2] and o[0] < b[2] and b[1] < o[3] and o[1] < b[3]:
                 raise SystemExit(f"placement guide {g['inst']}: overlaps another guide")
         boxes.append(b)
-        regions.append(dict(name=f"ot_rg_pg_{i}", box_um=[round(v, 4) for v in b], insts=[], inst_glob=[prefix + g["inst"] + ".*"]))
+        if g.get("insts"):
+            # S81-SERDES 12-01: exact flat-bus register names (no '.*' suffix: a bus flop name has no trailing hierarchy dot)
+            regions.append(dict(name=f"ot_rg_pg_{i}", box_um=[round(v, 4) for v in b], insts=[prefix + n for n in g["insts"]], inst_glob=[]))
+        else:
+            regions.append(dict(name=f"ot_rg_pg_{i}", box_um=[round(v, 4) for v in b], insts=[], inst_glob=[prefix + g["inst"] + ".*"]))
     return dict(schema=SCHEMA, source=dict(kind="plan_placement_guides", type=type_name), die_um=[0.0, 0.0, w, h],
                 core_um=[0.0, 0.0, w, h], regions=regions, class_d=False)
 
