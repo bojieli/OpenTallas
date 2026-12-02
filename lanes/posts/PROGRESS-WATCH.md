@@ -855,3 +855,4 @@
 - 2026-12-02 08:26 PST ALERT STUCK-STATE qwen_compute: 2 current-plan row(s) CANCELLED/SUPERSEDED with no successor for 60+ min (e.g. sle_su_l1__cl5ea486db, 2026-12-01 15:17)
 - 2026-12-02 09:17 PST ALERT STUCK-STATE qwen_kvsys: 7 current-plan row(s) CANCELLED/SUPERSEDED with no successor for 60+ min (e.g. kv3_head_eighth_e2__v022fbf675862, 2026-12-01 19:11)
 - 2026-12-02 09:30 PST ALERT STUCK-STATE qwen_compute: 2 current-plan row(s) CANCELLED/SUPERSEDED with no successor for 60+ min (e.g. sle_su_l1__cl5ea486db, 2026-12-01 15:17)
+- 2026-12-02 10:21 PST ALERT STUCK-STATE qwen_kvsys: 7 current-plan row(s) CANCELLED/SUPERSEDED with no successor for 60+ min (e.g. kv3_head_eighth_e2__v022fbf675862, 2026-12-01 19:11)
