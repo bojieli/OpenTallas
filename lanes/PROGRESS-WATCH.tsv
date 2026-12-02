@@ -883,3 +883,4 @@ time	die	class	state	posted	text
 2026-12-02 13:34:58	qwen_compute	STUCK-STATE	alert	yes	STUCK-STATE qwen_compute: 2 current-plan row(s) CANCELLED/SUPERSEDED with no successor for 60+ min (e.g. sle_su_l1__cl5ea486db, 2026-12-01 15:17)
 2026-12-02 14:25:24	qwen_kvsys	STUCK-STATE	alert	yes	STUCK-STATE qwen_kvsys: 7 current-plan row(s) CANCELLED/SUPERSEDED with no successor for 60+ min (e.g. kv3_head_eighth_e2__v022fbf675862, 2026-12-01 19:11)
 2026-12-02 14:35:42	qwen_compute	STUCK-STATE	alert	yes	STUCK-STATE qwen_compute: 2 current-plan row(s) CANCELLED/SUPERSEDED with no successor for 60+ min (e.g. sle_su_l1__cl5ea486db, 2026-12-01 15:17)
+2026-12-02 15:26:03	qwen_kvsys	STUCK-STATE	alert	yes	STUCK-STATE qwen_kvsys: 7 current-plan row(s) CANCELLED/SUPERSEDED with no successor for 60+ min (e.g. kv3_head_eighth_e2__v022fbf675862, 2026-12-01 19:11)
