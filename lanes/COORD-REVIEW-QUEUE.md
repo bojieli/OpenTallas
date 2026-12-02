@@ -42446,3 +42446,14 @@ FAILED [AUTOPILOT f4056fab58b6] 2026-12-01 23:13:10 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-01 23:23 PST ALERT [HOLDGEN-1115 -> COORD, WAVE-HOLDS-1115] hold audit {'HOLD-LEAK': 2}: HOLD-LEAK s81/j7-serdes-no-start-1122 x1: record j7-serdes-no-start-1122 key serdes__t12 (launched; hold_items does not carry it) items serdes__t12; HOLD-LEAK s81/j7-serdes-no-start-1122 x1: record j7-serdes-no-start-1122 key serdes__t3 (launched; hold_items does not carry it) items serdes__t3
 - 2026-12-01 23:25 PST AUTO-EXPORT s81/slice_station__t26 (spool epyc8:/srv/opentallas-scratch2/claude/autopilot/closed/s81/slice_station__t26__3c913dbdfb/kit/signoff/signoff.json) RTX-FULL-AGI-META s81/slice_station__t26__ax_302c490acc (full record rtx-pro, metadata+display AGIdock), ODB sha 302c490acc00, record 03ee7cc4dba9, TT 143.75 FF -69.98 (hold, input-port starts only; internal >= 0), INDEX rows on both
 - 2026-12-01 23:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + qwen_compute owner] qwen_compute/sle_st_a_v1__cl989804f6__cl18eece69 signed but not counted for 2.6 h: missing gate merged-GDS DRC (retired record sle_st_a_v1__cl989804f6__cl18eece69: MERGED-DRC-PENDING (no full merged-layout DRC PASS yet)); table lanes/UNCOUNTED-SIGNED.md
+## DISK-R2 2026-12-01 kw43-wave-1109n/1109 runs cleanup (pass 2, 7-day/INDEX rule)
+host | deleted | GB freed | scratch2 free now | skipped: guard / signed-noindex / young
+intel1 | 34 | 21.6 | 142 G | 60 / 312 / 1380
+epyc9 | 3315 | 444 | 508 G | 3487 / 436 / 1239
+epyc10 | 2600 | 1024 | 1.1 T | 3113 / 512 / 1480
+epyc8 | 2900 | 852 | 973 G | 3288 / 494 / 1886
+epyc2 | 2569 | 610 | 161 G | 3075 / 336 / 726
+epyc7 | 2378 | 833 | 1004 G | 2484 / 368 / 1830
+Total ~3.8 TB. HBM items and signed-without-INDEX items untouched (list: lanes/SIGNED-NO-INDEX-1201.tsv, RECORDS-R2 holds). Pass 3 (3-day rule for unsigned/NOT SIGNED/SMELL, skip hub-referenced items) running; intel1 done +4.2 GB (1100 skipped as hub-referenced), others in progress. Next: kw45 snapshots, old src_*, finished gate/fork trees.
+Proposal (not applied): delete private-kit work dirs 48 h after their signoff is exported or verdict is NOT SIGNED; stop reusing one wave dir for months of plans; auto-retire items with verdict NOT SIGNED older than 3 d.
+- 2026-12-01 23:29 PST DIED [AUTOCLOSE] ot-push-main otpush-renewed-glider-2992598 on renewed-glider: rc=2 after 1 s, ended 07:29:00, log none, cmd: ot-push-main  | class=PUSH-REFUSED cause=ot-push-main rc 2, no log line
