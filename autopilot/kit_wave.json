@@ -45600,7 +45600,9 @@
     "slw_su_l0__cl76fb247e": "owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]",
     "sle_hc2__clcc5e3e61": "owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-30 RESIGN-DEFER, OWNER any-plan count: already signed; r002i re-sign deferred to last]",
     "sle_su_l1__clc6d66f5b": "owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-30 RESIGN-DEFER, OWNER any-plan count: already signed; r002i re-sign deferred to last]",
-    "slw_hc0__cl1bc59e1c": "owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-30 RESIGN-DEFER, OWNER any-plan count: already signed; r002i re-sign deferred to last]"
+    "slw_hc0__cl1bc59e1c": "owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-30 RESIGN-DEFER, OWNER any-plan count: already signed; r002i re-sign deferred to last]",
+    "coll_core": "owner=QC-INT-R3 eta=2026-12-02 10:00 exact public a2 BAD d8aafbbd1de carried from r002l. Repeated west-bank channel overflow and over-reach. Release for corrected block after exact phased v3 GRT/capacity and fresh visual review.",
+    "cbn_q11__cl5cc92dfe": "owner=QC-INT-R3 eta=2026-12-02 10:00 exact public a9 BAD e74c9d1f72e5 carried from r002l. D6 1401 bits beyond cycle reach. Release for guarded D6 reseat with fresh accepted physical geometry, preserving six ranks."
    },
    "work_root": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave",
    "plan_note": "QC explicitly approved combined d90/event1131_fixed override. Preserve all existing37 exact SU/CB/cap holds and existing prototype gates; no new die-clock/current START freeze PASS asserted. Original5271/profile3_pad sources/jobs untouched. This source/recipe is pre-D13; do not mix with later no-patch recipes.",
