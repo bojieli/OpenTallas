@@ -1014,3 +1014,10 @@
   NO-PROGRESS epyc10 qc_7b32 drt stage 12.3 h job 12.3 h: no new meaningful log line for 12.0 h; last: [INFO DRT-0195] Start 0th optimization iteration.
 - 2026-12-01 16:22 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-01 16:22 PST: 286 running jobs, PROGRESSING 267, PLATEAU 5, SLOW 13, NO-PROGRESS 1 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
   NO-PROGRESS epyc10 qc_7b32 drt stage 13.3 h job 13.3 h: no new meaningful log line for 13.0 h; last: [INFO DRT-0195] Start 0th optimization iteration.
+- 2026-12-01 17:22 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-01 17:22 PST: 335 running jobs, PROGRESSING 313, PLATEAU 3, SLOW 13, NO-PROGRESS 6 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc10 qc_7b32 drt stage 14.3 h job 14.3 h: no new meaningful log line for 14.0 h; last: [INFO DRT-0195] Start 0th optimization iteration.
+  NO-PROGRESS intel2 svc_hi_dsdv_svc_rs__t3_rs 3_5_place_dp stage 6.9 h job 7.7 h: no new meaningful log line for 6.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS intel2 svc_hi_dsdv_svc_rs__t6_rs 3_5_place_dp stage 6.5 h job 7.6 h: no new meaningful log line for 6.5 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS intel2 svc_hi_dsdv_svc_rs__t5 3_5_place_dp stage 6.5 h job 7.7 h: no new meaningful log line for 6.5 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc9 kv3_hub_C 3_5_place_dp stage 6.4 h job 17.3 h: no new meaningful log line for 6.4 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS intel2 svc_hi_dsdv_svc_pvso_entry__t1_rs 3_5_place_dp stage 6.3 h job 7.7 h: no new meaningful log line for 6.3 h; last: [INFO DPL-1101] Legalizing using diamond search.
