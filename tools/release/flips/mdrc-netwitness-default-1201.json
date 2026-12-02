@@ -1,0 +1,7 @@
+{
+ "id": "mdrc-netwitness-default-1201",
+ "knob": "OT_MDRC_NET_WITNESS",
+ "to": "1",
+ "owner": "S81-MDRC",
+ "exempt": "judge-only: changes no physical result (no DEF/ODB/GDS is touched); OWNER approved the same-pin waiver 12-01 (typed to COORD); foreign/mixed/unresolved SHORT markers still gate; 13 unit tests incl. negative controls; 40/40 sampled witnessed markers lie inside the same-named LEF PIN rect"
+}
