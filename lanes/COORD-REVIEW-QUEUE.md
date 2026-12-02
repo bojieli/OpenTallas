@@ -40782,3 +40782,4 @@ FAILED [AUTOPILOT abb3b68a0693] 2026-12-01 18:26:17 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-01 18:33 PST RESULT [S81-SVC] svc_hi_dsdv_svc_rs__t4_att formG2 private route kit run-item rc=0; intel2:/srv/opentallas-scratch2/claude/S81-SVC/formg2e-svcrows-1201/svc_hi_dsdv_svc_rs__t4_att
 - 2026-12-01 18:34 PST HOST-UP epyc13 after 6 min
 - 2026-12-01 18:35 PST AUTO-EXPORT qwen_compute/sle_hc2__cl9c4c4509__cl3edce1b8 (spool epyc9:/srv/opentallas-scratch2/claude/autopilot/closed/qwen_compute/sle_hc2__cl9c4c4509__cl3edce1b8__eb1e73448b/kit/signoff/signoff.json) RTX-FULL-AGI-META qwen_compute/sle_hc2__cl9c4c4509__cl3edce1b8__ax_be2d9999a7 (full record rtx-pro, metadata+display AGIdock), ODB sha be2d9999a714, record eee9ead94789, TT 48.37 FF -98.69 (hold, input-port starts only; internal >= 0), INDEX rows on both
+- 2026-12-01 18:35 PST HOST-UP epyc13 after 7 min
