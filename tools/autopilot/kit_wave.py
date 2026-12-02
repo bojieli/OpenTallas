@@ -22741,7 +22741,8 @@ def auto_visual_review_step(AP, cfg, st):
     # every row the route gate can hold for a viewed placement is reviewed: required_route_review also covers current-event types of a die
     # with no (or a stale-event) review_before_route policy, which otherwise waited for a human reviewer forever (HEAD, after an adopt)
     AVR.auto_review_pass(cfg, st, lambda c, r: review_before_route(c, r) or required_route_review(c, r), review_kit_location, log=AP.log)
-    AVR.private_review_pass(cfg, st, log=AP.log)       # private kits: the measured verdict and the controller resume (OWNER 12-01)
+    AVR.private_review_pass(cfg, st, log=AP.log)
+    AVR.sample_request_pass(cfg, st, log=AP.log)       # explicit ACCEPT / HELD / NODATA answer to every wave sample GEOM REQ       # private kits: the measured verdict and the controller resume (OWNER 12-01)
 
 
 def _retry_enqueue_body(AP, cfg, st, notices):
