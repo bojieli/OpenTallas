@@ -154,6 +154,18 @@ proc ot_fwb_remove_last {r} {
   }
   return $r
 }
+proc ot_fwb_export_bus_names {block} {
+  set names {}
+  foreach getter {getBTerms getNets} {
+    foreach object [$block $getter] {
+      set name [$object getName]
+      if {[string match {ot_fwb_src_*} $name] && [regexp {^(.+?)(\[-?[0-9]+\])+$} $name -> base]} {
+        dict set names $base 1
+      }
+    }
+  }
+  return $names
+}
 proc ot_fwb_export_names {block recs} {
   foreach r $recs {
     dict with r {
@@ -163,9 +175,13 @@ proc ot_fwb_export_names {block recs} {
       # The BTerm moved to the last buffer net. If the upstream net still
       # has the output port's name, write_verilog aliases the buffer input
       # to the port and closes a loop in the exported netlist.
+      if {![info exists bus_names]} { set bus_names [ot_fwb_export_bus_names $block] }
       set stem "ot_fwb_src_$tag"
       set name $stem
-      for {set suffix 1} {[$block findNet $name] ne "NULL" || [$block findBTerm $name] ne "NULL"} {incr suffix} {
+      for {set suffix 1} {
+        [dict exists $bus_names $name] || [$block findNet $name] ne "NULL"
+        || [$block findBTerm $name] ne "NULL" || [$block findInst $name] ne "NULL"
+      } {incr suffix} {
         set name "${stem}_$suffix"
       }
       $source setDoNotTouch 0

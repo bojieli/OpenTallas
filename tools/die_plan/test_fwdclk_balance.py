@@ -95,7 +95,10 @@ proc mockdo {o cmd a} {
     isDoNotTouch { return $::st($o,dt) }
     setDoNotTouch { set ::st($o,dt) [lindex $a 0] }
     findITerm { set it "${o}_[lindex $a 0]"; if {![info exists ::st($it,net)]} { set ::st($it,net) ""; proc $it {cmd args} "mockdo $it \$cmd \$args" }; return $it }
-    findInst - findNet { return [expr {[info exists ::names([lindex $a 0])] ? "X" : "NULL"}] }
+    findInst { return [expr {[info exists ::inst_names([lindex $a 0])] ? "X" : "NULL"}] }
+    findNet { return [expr {[info exists ::names([lindex $a 0])] ? "X" : "NULL"}] }
+    getNets { return [expr {[info exists ::net_objects] ? $::net_objects : {}}] }
+    getBTerms { return [expr {[info exists ::port_objects] ? $::port_objects : {}}] }
     findBTerm { return [expr {[info exists ::port_names([lindex $a 0])] ? "X" : "NULL"}] }
     default { return "" }
   }
@@ -140,6 +143,13 @@ set port [dict get $r port]
 set ::st($orig,name) $port
 set ::names(ot_fwb_src_fclk_out_x_0_) 1
 set ::port_names(ot_fwb_src_fclk_out_x_0__1) 1
+set ::inst_names(ot_fwb_src_fclk_out_x_0__2) 1
+set vector_net [mkobj dbNet]
+set ::st($vector_net,name) {ot_fwb_src_fclk_out_x_0__3[7]}
+set vector_port [mkobj bterm]
+set ::st($vector_port,name) {ot_fwb_src_fclk_out_x_0__4[1]}
+set ::net_objects [list $vector_net]
+set ::port_objects [list $vector_port]
 ot_fwb_export_names $blk [list $r]
 puts [expr {[$orig getName] eq $port}]
 set r [ot_fwb_insert $blk BUF A Y $r]
@@ -152,14 +162,14 @@ puts [ot_fwb_rollback $blk]
 puts [expr {[$orig getName] eq $port && [$bt getNet] eq $orig && [$orig isDoNotTouch]}]
 """)
     assert out == [
-        "1", "OT_FWB", "EXPORT", "fclk_out_x[0]", "source", "net", "ot_fwb_src_fclk_out_x_0__2",
-        "ot_fwb_src_fclk_out_x_0__2", "1", "1", "1", "1",
+        "1", "OT_FWB", "EXPORT", "fclk_out_x[0]", "source", "net", "ot_fwb_src_fclk_out_x_0__5",
+        "ot_fwb_src_fclk_out_x_0__5", "1", "1", "1", "1",
     ]
 
 
 def test_rerun_names_are_unique():
     out = tcl(MOCK + r"""
-set ::names(ot_fwb_fclk_out_x_0__0) 1
+set ::inst_names(ot_fwb_fclk_out_x_0__0) 1
 set ::names(ot_fwb_n_fclk_out_x_0__1) 1
 set r [ot_fwb_insert $blk BUF A Y $r]
 puts [lsort [array names ::names ot_fwb_*_2]]
