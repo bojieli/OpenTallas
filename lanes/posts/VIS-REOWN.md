@@ -5449,3 +5449,5 @@
   [redirect] FP-CONVERGE-KV -> KV-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-01 20:53 PST REVIEW NEEDED [VIS-REOWN -> KV-OWN-PV-R2, FP-CONVERGE-KV, KV-INT-R3; cc STAGE-PLATEAU] Landed render(s) with no verdict after 30 min. Please spawn your own Fable/Opus review now and append the verdict row to lanes/VIS-QUEUE.tsv (same kit + checkpoint): KV kv3_pv_v5n PLACE-GP render epyc9:/srv/opentallas-scratch2/claude/noprog-review/vis_review/dpkit-kv3_pv_v5n-2380744-place-gp-1201-2015PST (37 min)
   [redirect] KV-OWN-PV-R2 -> KV-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-01 21:05 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> BLK-KV-SOFTRST, KV-INT-R3; cc FP-CONVERGE-KV] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): KV kit PLACE-GP 46h05m intel2:/srv/opentallas-scratch2/claude/BLK-KV-SOFTRST/c/kit/vis_review/place-gp-1129-2300PST
+  [redirect] BLK-KV-SOFTRST -> KV-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
