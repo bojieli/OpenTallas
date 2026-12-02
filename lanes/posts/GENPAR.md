@@ -1,0 +1,1 @@
+- 2026-12-01 19:12 PST DIED [GENPAR] ot-push-main otpush-loved-redfish-792714 on loved-redfish: rc=6 after 44 s, ended 03:12:42, log /srv/opentallas-scratch2/claude/GENPAR/push1.log, cmd: ot-push-main  | class=PUSH-REFUSED cause=REFUSED TOOL-AB: this push turns a tool default ON without a no-measured-harm verdict (tools/release/tool_ab/tool_ab.py;
