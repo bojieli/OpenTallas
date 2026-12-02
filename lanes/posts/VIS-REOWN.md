@@ -6071,3 +6071,4 @@
 - 2026-12-02 04:31 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: ? kv3_pv_v3 PLACE-GP owner K2 (60 min since queued, epyc9). 
 - 2026-12-02 04:50 PST REVIEW NEEDED [VIS-REOWN -> QC-ALLFIX, FP-CONVERGE-QC, QC-INT-R3; cc STAGE-PLATEAU] Landed render(s) with no verdict after 30 min. Please spawn your own Fable/Opus review now and append the verdict row to lanes/VIS-QUEUE.tsv (same kit + checkpoint): QC work GRT render intel2:/srv/opentallas-scratch2/claude/noprog-review/vis_review/so_3866083_ff_75318-grt-1202-0415PST (35 min)
   [redirect] QC-ALLFIX -> QC-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-02 04:50 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: QC work PLACE-GP owner QC-ALLFIX (65 min since queued, intel2). 
