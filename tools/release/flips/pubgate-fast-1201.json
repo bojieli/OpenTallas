@@ -3,7 +3,12 @@
  "knob": "OT_PUBGATE_FAST (tools/autopilot/publish_gate.py static_remote: on unless 0)",
  "from": "unset: the blocking publish gate generated every changed type dry",
  "to": "on: the blocking gate generates one changed type per family (OT_PRE_GENDRY_SAMPLE=family); the rest is WARN GENDRY-SAMPLED, report-only; --full generates every type",
- "tool_ab": {"exempt": "publish gate scheduling only (OWNER 12-01 fast publish): which types the dry generation check runs on before an apply; no generated file, netlist, placement or route changes"},
+ "tool_ab": {
+  "exempt": "publish gate scheduling only (OWNER 12-01 fast publish): which types the dry generation check runs on before an apply; no generated file, netlist, placement or route changes"
+ },
  "owner": "GENPAR",
- "lane": "GENPAR"
+ "lane": "GENPAR",
+ "evidence": {
+  "bind_byte_compare": "scheduling only, no output change: scoped S81 formG2f bind (45 of 403 types, same plan and as-built) on epyc8, A old code J=6, B patched J=3 with 3 delta slots, C old code J=3 (cmp/outA outB outC). All 94 native-glue .sv and every type RTL file identical; sorted-unique bind.f identical in A, B, C; bind_report.json identical after dropping run ids / context hashes (only strict_src differs for B, which ran the tools from another path). bind.f line order and duplicate listing counts of shared glue files differ between any two runs, including old code against old code at the same J (B vs C), so they are not an effect of the slots."
+ }
 }

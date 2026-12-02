@@ -362,7 +362,10 @@ def cmd_derive(a):
 # publish) and the bind died (ModuleNotFoundError, its tools path was gone).  The copy is a SIBLING of the published tree whose .link-base names it
 # (src_manifest.linked_children: the shared inodes are accounted, the published tree still verifies --ro).  Every shared file stays read-only, so an
 # in-place write fails instead of reaching the tree; the bind and LATCHECK write only under <copy>/_postbind/ (fresh files).
-POSTBIND_MEM = int(os.environ.get("OT_POSTBIND_MEM", "96"))
+# BIND-MEM-1201 (OWNER 12-01: bind up to 96 threads at plan priority): the post-apply bind's emit pool is sized from this unit's memory
+# (bind_emit_par.mem_jobs: parent RSS ~25-60 GB + 6 delta slots + ~0.15 x RSS per worker); 96 GB left it at 1-2 workers.  Die cap = 1.2 x this.
+POSTBIND_MEM = int(os.environ.get("OT_POSTBIND_MEM", "320"))
+POSTBIND_THREADS = int(os.environ.get("OT_POSTBIND_THREADS", "96"))
 POSTBIND_DIR = "_postbind"
 
 
@@ -595,7 +598,7 @@ def start_postbind(C, obj, lane, die, run=subprocess.run, host="", stamp=None, l
             f"grep -q '^POSTBIND_COPY ' {q(str(log))}; }} || "
             f"{{ reason=$(grep -m1 '^POSTBIND_PARALLEL_REQUIRED ' {q(str(log))}) || reason='the bind copy could not be made'; "
             f"bash {q(str(Path(C) / 'bin/post.sh'))} {q(lane)} \"POST-APPLY-BIND [{lane} -> COORD] {die} on {s['host']}: $reason (log {log})\"; exit 3; }}\n"
-            f"{q(str(otrun))} --mem {POSTBIND_MEM} --threads 48 --hosts {q(s['host'])} --priority plan --plan-job bind --dir {q(s['copy'])} --stage {q(s['copy'])} "
+            f"{q(str(otrun))} --mem {POSTBIND_MEM} --threads {POSTBIND_THREADS} --hosts {q(s['host'])} --priority plan --plan-job bind --dir {q(s['copy'])} --stage {q(s['copy'])} "
             f"--stage {q(s['tree'])} -- bash {q(s['copy'] + '/' + POSTBIND_DIR + '/run.sh')} >> {q(str(log))} 2>&1; rc=$?\n"
             f"r=$(grep -E '^(ELAB|BIND|LATCHECK)_RC=' {q(str(log))} | tr '\\n' ' ')\n"
             f"if [ $rc = 0 ]; then v=PASS; else v=\"FAIL (rc $rc): run {fail}\"; fi\n"
@@ -819,7 +822,7 @@ def bind_first(C, obj, lane, die, run=subprocess.run, host="", stamp=None, log_d
     q = shlex.quote
     otrun = HERE.parent / "fleet" / "ot-run"
     body = (f"cd /; {{ ssh -o ConnectTimeout=20 -o BatchMode=yes -o ControlPath=none {q(s['host'])} 'bash -s' < {q(str(prep))} > {q(str(log))} 2>&1 && grep -q '^POSTBIND_COPY ' {q(str(log))}; }} || exit 3\n"
-            f"{q(str(otrun))} --mem {POSTBIND_MEM} --threads 48 --hosts {q(s['host'])} --priority plan --plan-job bind --dir {q(s['copy'])} --stage {q(s['copy'])} "
+            f"{q(str(otrun))} --mem {POSTBIND_MEM} --threads {POSTBIND_THREADS} --hosts {q(s['host'])} --priority plan --plan-job bind --dir {q(s['copy'])} --stage {q(s['copy'])} "
             f"--stage {q(s['tree'])} -- bash {q(s['copy'] + '/' + POSTBIND_DIR + '/run.sh')} >> {q(str(log))} 2>&1 &\n"
             + postbind_wait_sh(s, log))
     r = run(["bash", "-c", body], capture_output=True, text=True, timeout=None)
