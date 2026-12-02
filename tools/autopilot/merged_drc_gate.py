@@ -47,8 +47,7 @@ def mgd_needed(record, since="2026-11-30T09:30:00"):
     return generated >= cutoff and bool(mgd_hard_macros(record))
 
 
-def load_passed(path):
-    """-> set of identities (odb sha, record sha, host:signoff_dir/) with a PASS and no later FAIL of the same ODB"""
+def _rows(path):
     rows = []
     try:
         with open(path) as fh:
@@ -57,15 +56,46 @@ def load_passed(path):
                 if len(f) >= 6 and not line.startswith("#"):
                     rows.append(f)
     except OSError:
-        return set()
-    failed = {f[0] for f in rows if f[5] == "FAIL" and f[0]}
-    out = set()
+        pass
+    return rows
+
+
+def latest_verdicts(rows):
+    """COREGDS-R2 (COORD 12-01): the LATEST decisive verdict per ODB wins (the ledger is append-only, so file order is time order).
+    A FAIL from a tool older than the in-tool witness fix (3904d958155) is superseded by any newer PASS/FAIL row of the same ODB; UNVERIFIABLE /
+    ERROR rows decide nothing.  Optional 9th column = the tool sha that judged the row (informative).  -> {odb_sha: row}"""
+    last = {}
     for f in rows:
-        if f[5] == "PASS" and f[0] not in failed:
+        if f[5] in ("PASS", "FAIL") and f[0]:
+            last[f[0]] = f
+    return last
+
+
+def load_passed(path):
+    """-> set of identities (odb sha, record sha, host:signoff_dir/) whose LATEST decisive verdict is PASS"""
+    out = set()
+    for f in latest_verdicts(_rows(path)).values():
+        if f[5] == "PASS":
             out.update(x for x in (f[0], f[1]) if x)
             if ":" in f[2]:
                 out.add(f[2].rstrip("/") + "/")
     return out
+
+
+def hold_key(where, die, element):
+    """the COUNT-DO-NOT-COUNT key the queue writes for a FAIL (host:dir/, or INDEX:die/element/ for an export without a host dir)"""
+    return (where.rstrip("/") if where and where != "-" else "INDEX:%s/%s" % (die, element)) + "/"
+
+
+def superseded_holds(path):
+    """-> set of hold keys whose every ODB now has a LATEST verdict PASS (a KNOWN-DEFECT[C-MERGED-DRC] HOLD on such a key no longer holds;
+    the HOLD row itself is never edited)"""
+    rows = _rows(path)
+    latest = latest_verdicts(rows)
+    by_key = {}
+    for f in latest.values():
+        by_key.setdefault(hold_key(f[2], f[3], f[4]), []).append(f[5])
+    return {k for k, v in by_key.items() if v and all(x == "PASS" for x in v)}
 
 
 def passed(identities, done):

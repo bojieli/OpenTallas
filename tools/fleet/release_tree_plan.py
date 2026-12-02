@@ -560,16 +560,31 @@ def split_revoked(recs, rows, sha=rec_netlist_sha):
 COUNT_DNC = pathlib.Path(__file__).resolve().parent.parent / 'lanes' / 'COUNT-DO-NOT-COUNT.tsv'
 
 
+def _mdrc_superseded(dnc_path):
+    """COREGDS-R2: hold keys whose every record now has a LATEST merged-DRC verdict PASS (lanes/MERGED-DRC.tsv beside the DNC file)"""
+    try:
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("_mdrc_gate", pathlib.Path(__file__).resolve().parent.parent / 'autopilot' / 'merged_drc_gate.py')
+        m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+        return m.superseded_holds(pathlib.Path(dnc_path).parent / m.VERDICTS.rsplit('/', 1)[-1])
+    except Exception:
+        return set()
+
+
 def dnc_rows(path=None):
     try: lines = pathlib.Path(path or COUNT_DNC).read_text().splitlines()
     except Exception: return []
+    sup = _mdrc_superseded(path or COUNT_DNC)
     out = []
     for ln in lines:
         if not ln.strip() or ln.startswith('#'): continue
         f = [x.strip() for x in ln.split('\t')]
         if len(f) >= 2 and ':' in f[0]:
             h, _, d = f[0].partition(':')
-            out.append(dict(host=h, dir=d.rstrip('/') + '/', state=f[1], reason=f[2] if len(f) > 2 else '', date=f[3] if len(f) > 3 else ''))
+            st = f[1]
+            if st == 'HOLD' and 'KNOWN-DEFECT[C-MERGED-DRC]' in ln and (h + ':' + d.rstrip('/') + '/') in sup:
+                st = 'CLEARED-SUPERSEDED'          # newer merged-DRC PASS of the same record(s); the row itself stays
+            out.append(dict(host=h, dir=d.rstrip('/') + '/', state=st, reason=f[2] if len(f) > 2 else '', date=f[3] if len(f) > 3 else ''))
     return out
 
 

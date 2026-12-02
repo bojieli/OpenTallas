@@ -67,9 +67,12 @@ def dnc_held_units(coord, index_lines, ledger=None):
     record ids that are held: a HOLD dir covers any copy of the record (signed-store aliases, the INDEX src, the export ledger entry).
     Nothing is deleted; a PENDING / CLEARED row holds nothing."""
     holds = []
+    sup = merged_drc_gate.superseded_holds(Path(coord) / "lanes" / merged_drc_gate.VERDICTS)
     try:
         for ln in (Path(coord) / "lanes" / "COUNT-DO-NOT-COUNT.tsv").read_text().splitlines():
             f = ln.split("\t")
+            if "KNOWN-DEFECT[C-MERGED-DRC]" in ln and f[0].strip().rstrip("/") + "/" in sup:
+                continue                    # COREGDS-R2: the LATEST merged-DRC verdict of that record is PASS
             if not ln.startswith("#") and len(f) >= 2 and f[1].strip() == "HOLD" and ":" in f[0]:
                 h, _, d = f[0].strip().partition(":")
                 holds.append((h, d.rstrip("/") + "/"))
@@ -170,9 +173,12 @@ def stop_rows(coord):
                 rev.append((f[1], f[2]))
     except OSError:
         pass
+    sup = merged_drc_gate.superseded_holds(Path(coord) / "lanes" / merged_drc_gate.VERDICTS)
     try:
         for ln in (Path(coord) / "lanes" / "COUNT-DO-NOT-COUNT.tsv").read_text().splitlines():
             f = ln.split("\t")
+            if "KNOWN-DEFECT[C-MERGED-DRC]" in ln and f[0].strip().rstrip("/") + "/" in sup:
+                continue
             if not ln.startswith("#") and len(f) >= 2 and f[1].strip() == "HOLD":
                 hold.append(f[0].strip())
     except OSError:

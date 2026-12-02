@@ -149,7 +149,8 @@ def row_of(u, record, date):
     verdict = record.get("verdict")
     verdict = {"NA": "PASS", "STATIC": "ERROR"}.get(verdict, verdict)
     detail = re.sub(r"\s+", " ", str(record.get("why") or ""))[:500]
-    return [u["odb_sha"], u["record"], u["where"], u["die"], u["element"], verdict, detail, date]
+    tool = str(((record.get("mgd") or {}).get("tool_sha256")) or "")[:12]       # which merged_gds_drc.py judged it
+    return [u["odb_sha"], u["record"], u["where"], u["die"], u["element"], verdict, detail, date, tool]
 
 
 def dnc_line(u, record, date):
