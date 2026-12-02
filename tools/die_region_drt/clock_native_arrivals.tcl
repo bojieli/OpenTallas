@@ -40,8 +40,10 @@ close $file
 if {![llength $resolved]} { error "No native clock terminals to measure" }
 
 # Initialize the timing graph explicitly before querying pin properties.
-set root [get_ports root]
-if {[llength $root] != 1} { error "Missing stock die clock root" }
+set source_name root
+if {[info exists ::env(NATIVE_CLOCK_SOURCE)]} { set source_name $::env(NATIVE_CLOCK_SOURCE) }
+set root [get_ports $source_name]
+if {[llength $root] != 1} { error "Missing clock source $source_name" }
 report_checks -from $root -to [lindex [lindex $resolved 0] 3] \
     -path_delay min_max -group_path_count 1 -unconstrained
 set file [open $::env(NATIVE_ARRIVALS_OUT) w]
