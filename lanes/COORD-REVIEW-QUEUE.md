@@ -45384,3 +45384,4 @@ FAILED [AUTOPILOT d0df29dade8c] 2026-12-02 10:05:38 PST AUTOPILOT -> KIT-WAVE-3:
   NO-PROGRESS epyc10 svc_lo_dsdv_svc_rs__t3 3_5_place_dp stage 17.6 h job 21.3 h: no new meaningful log line for 17.6 h; last: [INFO DPL-1101] Legalizing using diamond search.
   NO-PROGRESS epyc7 kv_c0d7 drt stage 14.3 h job 14.3 h: no new meaningful log line for 13.7 h; last: [INFO DRT-0195] Start 0th optimization iteration.
   NO-PROGRESS epyc9 s81_c085 drt stage 14.3 h job 14.3 h: no new meaningful log line for 13.9 h; last: [INFO DRT-0195] Start 0th optimization iteration.
+- 2026-12-02 10:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + qwen_compute owner] qwen_compute/cbx_q10__cl94a12200_h signed but not counted for 2.6 h: missing gate merged-GDS DRC (retired record cbx_q10__cl94a12200_h: MERGED-DRC-PENDING (no full merged-layout DRC PASS yet)); table lanes/UNCOUNTED-SIGNED.md
