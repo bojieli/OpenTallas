@@ -1,0 +1,38 @@
+{
+ "advisory": [
+  "gate"
+ ],
+ "blocking": [
+  "schema",
+  "pre_g0",
+  "hashes",
+  "contained",
+  "dry_gen",
+  "gate"
+ ],
+ "checks": {
+  "gate": {
+   "verdict": "FAIL",
+   "why": "AssertionError: exact current normal source guard is not ready"
+  }
+ },
+ "die": "qwen_kvsys",
+ "hosts": [
+  "epyc10",
+  "epyc8",
+  "intel1",
+  "epyc7",
+  "epyc9",
+  "epyc13",
+  "intel2"
+ ],
+ "manifest_hash": "0dc66b06a25434d14e7781c83d5a50f9d21fe9790efae4615ab5aac633a38c1d",
+ "plan": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_c3_pub_current_1201/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-INT-R4-C3.json",
+ "plan_sha256": "99793e6e91e33e8c48f0658d798e04aa6d0aa7be16c4d70da0742e43de3b3814",
+ "policy": "slim-1129",
+ "record_file": "/home/ubuntu/coord/autopilot/publish_gate/qwen_kvsys/0dc66b06a25434d14e7781c83d5a50f9d21fe9790efae4615ab5aac633a38c1d.json",
+ "schema": "opentallas.publish_gate.v1",
+ "t": 1796175250.5504336,
+ "tree": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_c3_pub_current_1201",
+ "verdict": "FAIL"
+}
