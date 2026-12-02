@@ -421,7 +421,7 @@ def _run(a, out, cores):
         print(json.dumps(v))
         return 2
     (out / "run_complete").write_text("OT_MGD_DONE\n")        # N3: _verdict judges only a run that finished
-    _net_witness(a, out, cores)
+    a._witness_cores = cores        # COREGDS-R2: new_markers.jsonl is written by window_compare INSIDE _verdict, so the witness runs there
     return verdict(a)
 
 
@@ -500,6 +500,8 @@ def _verdict(a, out):
         except (OSError, ValueError, KeyError, ElementTree.ParseError) as exc:
             v = dict(verdict="ERROR", problems=[f"Incomplete flat-window evidence: {exc}"])
         else:
+            if getattr(a, "_witness_cores", None) is not None:
+                _net_witness(a, out, a._witness_cores)        # needs the new_markers.jsonl just written; it used to run BEFORE it existed and was always "skipped"
             if (out / "run_meta.json").is_file():
                 cmp = apply_witness(cmp, out, json.loads((out / "run_meta.json").read_text()).get("parent_def_sha256"))
             (out / "compare_windows.json").write_text(json.dumps(cmp, indent=1))

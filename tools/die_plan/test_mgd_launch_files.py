@@ -41,6 +41,15 @@ class LaunchFiles(unittest.TestCase):
             self.assertTrue((HERE / f).is_file(), f)
 
 
+class WitnessOrder(unittest.TestCase):
+    def test_witness_runs_after_markers_are_written(self):
+        import inspect
+        run_src, ver_src = inspect.getsource(M.run), inspect.getsource(M._verdict)
+        self.assertNotIn("_net_witness(", run_src)            # new_markers.jsonl does not exist yet there
+        self.assertLess(ver_src.index("window_compare("), ver_src.index("_net_witness("))
+        self.assertLess(ver_src.index("_net_witness("), ver_src.index("apply_witness("))
+
+
 class LoudWitness(unittest.TestCase):
     def _out(self, short=True):
         d = Path(tempfile.mkdtemp())
