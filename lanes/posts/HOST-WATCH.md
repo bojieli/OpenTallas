@@ -207,3 +207,4 @@
 - 2026-12-01 18:36 PST HOST-UP epyc13 after 8 min
 - 2026-12-01 20:13 PST HOST-DOWN hub since 12-02 04:10 UTC: Connection closed by 185.8.106.226 port 22
 - 2026-12-01 20:19 PST HOST-UP hub after 8 min
+- 2026-12-01 20:19 PST HOST-DOWN epyc13 since 12-02 04:17 UTC: timeout
