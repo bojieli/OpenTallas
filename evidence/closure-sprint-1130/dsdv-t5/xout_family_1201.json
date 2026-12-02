@@ -1,0 +1,727 @@
+{
+  "diagnostic_only": true,
+  "source_plan": "fa7c901fc954",
+  "missing": [
+    "dsdv_slice_c1x_C__t6",
+    "dsdv_slice_lepe_mu_C__t1",
+    "dsdv_slice_lepe_nh_mus_C__t1"
+  ],
+  "placed_scans": [
+    {
+      "type": "dsdv_slice_c1x_C__t1",
+      "source": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/S81-DSDVDENS/dsdv_slice_c1x_C__t1_1201143110/geom/placed_scan.json",
+      "scan_sha256": "7b45afa12a7103963075dd27b890885a918b06b6c2b24ac5c6780ae4f8322977",
+      "xout": [
+        {
+          "src": "u_bound.u_u_s_1S_u_lp_u_xg.u_s.xw_d",
+          "end": "u_bound.u_bout_x_o0",
+          "cls": "NEED-STATION",
+          "bits": 1102,
+          "over_reach": 604,
+          "over_cycle": 13,
+          "max_um": 646,
+          "mean_um": 401,
+          "max_bufs": 6,
+          "est_ps": 801,
+          "row": "none"
+        }
+      ],
+      "upstream": [],
+      "top": [
+        {
+          "src": "u_bound.u_bin_leafup_i1",
+          "end": "u_bound.u_lpad_leafup_i1.q",
+          "cls": "NEED-STATION",
+          "bits": 668,
+          "over_reach": 668,
+          "over_cycle": 668,
+          "max_um": 852,
+          "mean_um": 753,
+          "max_bufs": 7,
+          "est_ps": 1056,
+          "row": "5/261um"
+        },
+        {
+          "src": "u_bound.u_u_s_1S_u_lp_u_xf_u_x.dl_d",
+          "end": "u_bound.g_u_s_1S_u_lp_u_xf_driver_g_cp_3_g_dlv_e_d_r",
+          "cls": "NEED-STATION",
+          "bits": 320,
+          "over_reach": 320,
+          "over_cycle": 320,
+          "max_um": 1454,
+          "mean_um": 1266,
+          "max_bufs": 10,
+          "est_ps": 1803,
+          "row": "none"
+        },
+        {
+          "src": "u_bound.u_u_s_1S_u_lp_u_xf_u_x.dl_d",
+          "end": "u_bound.g_u_s_1S_u_lp_u_xf_driver_g_cp_2_g_dlv_e_d_r",
+          "cls": "NEED-STATION",
+          "bits": 320,
+          "over_reach": 320,
+          "over_cycle": 320,
+          "max_um": 1355,
+          "mean_um": 1246,
+          "max_bufs": 10,
+          "est_ps": 1680,
+          "row": "none"
+        }
+      ]
+    },
+    {
+      "type": "dsdv_slice_c1x_C__t10",
+      "source": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/S81-DSDVDENS/dsdv_slice_c1x_C__t10_1201141902/geom/placed_scan.json",
+      "scan_sha256": "870014748bc7999e002f8b155c9502ec8edbc8eb5ebc622aa575041bd6631934",
+      "xout": [
+        {
+          "src": "u_bound.u_u_s_1N_u_lp_u_xg.u_s.xw_d",
+          "end": "u_bound.u_bout_x_o0",
+          "cls": "NEED-STATION",
+          "bits": 1102,
+          "over_reach": 993,
+          "over_cycle": 25,
+          "max_um": 732,
+          "mean_um": 448,
+          "max_bufs": 6,
+          "est_ps": 908,
+          "row": "none"
+        }
+      ],
+      "upstream": [],
+      "top": [
+        {
+          "src": "u_bound.u_bin_xring_i0",
+          "end": "u_bound.u_lpad_xring_i0.r",
+          "cls": "NEED-STATION",
+          "bits": 1104,
+          "over_reach": 1104,
+          "over_cycle": 1104,
+          "max_um": 988,
+          "mean_um": 872,
+          "max_bufs": 9,
+          "est_ps": 1225,
+          "row": "2/323um"
+        },
+        {
+          "src": "u_bound.g_u_s_1N_u_lp_u_xf_driver_g_cp_3_g_dlv_e_d_r",
+          "end": "u_bound.u_u_s_1N_u_lp_u_xf_g_cp_3_u_e",
+          "cls": "NEED-STATION",
+          "bits": 480,
+          "over_reach": 480,
+          "over_cycle": 480,
+          "max_um": 1089,
+          "mean_um": 1064,
+          "max_bufs": 10,
+          "est_ps": 1350,
+          "row": "none"
+        },
+        {
+          "src": "u_bound.g_u_s_1N_u_lp_u_xf_driver_g_cp_2_g_dlv_e_d_r",
+          "end": "u_bound.u_u_s_1N_u_lp_u_xf_g_cp_2_u_e",
+          "cls": "NEED-STATION",
+          "bits": 480,
+          "over_reach": 480,
+          "over_cycle": 480,
+          "max_um": 901,
+          "mean_um": 876,
+          "max_bufs": 9,
+          "est_ps": 1117,
+          "row": "none"
+        }
+      ]
+    },
+    {
+      "type": "dsdv_slice_c1x_C__t3",
+      "source": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/S81-DSDVDENS/dsdv_slice_c1x_C__t3_1201143235/geom/placed_scan.json",
+      "scan_sha256": "e7ecd73768fa5f55a3dd9f0b339ea4bd0fc6eebf5cd0468dd63d460ba4cc9e08",
+      "xout": [
+        {
+          "src": "u_bound.u_u_s_2S_u_lp_u_xg.u_s.xw_d",
+          "end": "u_bound.u_bout_x_o0",
+          "cls": "NEED-STATION",
+          "bits": 1102,
+          "over_reach": 413,
+          "over_cycle": 100,
+          "max_um": 876,
+          "mean_um": 391,
+          "max_bufs": 7,
+          "est_ps": 1086,
+          "row": "none"
+        }
+      ],
+      "upstream": [
+        {
+          "src": "u_bound.u_u_s_2S_u_lp_u_xg.u_s.xw_l",
+          "end": "u_bound.u_u_s_2S_u_lp_u_xg.u_s.xw_d",
+          "cls": "REACH",
+          "bits": 1101,
+          "over_reach": 86,
+          "over_cycle": 0,
+          "max_um": 575,
+          "mean_um": 211,
+          "max_bufs": 6,
+          "est_ps": 713,
+          "row": "none"
+        }
+      ],
+      "top": [
+        {
+          "src": "u_bound.u_bin_leafup_i0",
+          "end": "u_bound.u_lpad_leafup_i0.q",
+          "cls": "NEED-STATION",
+          "bits": 668,
+          "over_reach": 668,
+          "over_cycle": 662,
+          "max_um": 788,
+          "mean_um": 672,
+          "max_bufs": 7,
+          "est_ps": 977,
+          "row": "5/275um"
+        },
+        {
+          "src": "u_bound.u_lpad_leafup_i1.q",
+          "end": "u_bound.u_d1_u_s_2S_u_lp_27_Y.q",
+          "cls": "NEED-STATION",
+          "bits": 667,
+          "over_reach": 395,
+          "over_cycle": 390,
+          "max_um": 976,
+          "mean_um": 564,
+          "max_bufs": 9,
+          "est_ps": 1211,
+          "row": "4/292um"
+        },
+        {
+          "src": "u_bound.u_u_s_2S_u_lp_u_xf_u_x.dl_d",
+          "end": "u_bound.g_u_s_2S_u_lp_u_xf_driver_g_cp_3_g_dlv_e_d_r",
+          "cls": "NEED-STATION",
+          "bits": 320,
+          "over_reach": 320,
+          "over_cycle": 320,
+          "max_um": 1203,
+          "mean_um": 1035,
+          "max_bufs": 9,
+          "est_ps": 1492,
+          "row": "none"
+        }
+      ]
+    },
+    {
+      "type": "dsdv_slice_c1x_C__t4",
+      "source": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/S81-DSDVDENS/dsdv_slice_c1x_C__t4_1201143407/geom/placed_scan.json",
+      "scan_sha256": "f56d2a675efff3a85f7278d5cc5928507a559082b39c303451040028a4c37c78",
+      "xout": [
+        {
+          "src": "u_bound.u_u_s_2N_u_lp_u_xg.u_s.xw_d",
+          "end": "u_bound.u_bout_x_o0",
+          "cls": "NEED-STATION",
+          "bits": 1102,
+          "over_reach": 335,
+          "over_cycle": 80,
+          "max_um": 1035,
+          "mean_um": 334,
+          "max_bufs": 8,
+          "est_ps": 1284,
+          "row": "none"
+        }
+      ],
+      "upstream": [
+        {
+          "src": "u_bound.u_u_s_2N_u_lp_u_xg.u_s.xw_l",
+          "end": "u_bound.u_u_s_2N_u_lp_u_xg.u_s.xw_d",
+          "cls": "NEED-STATION",
+          "bits": 1101,
+          "over_reach": 954,
+          "over_cycle": 920,
+          "max_um": 1305,
+          "mean_um": 740,
+          "max_bufs": 11,
+          "est_ps": 1618,
+          "row": "none"
+        }
+      ],
+      "top": [
+        {
+          "src": "u_bound.u_u_s_2N_u_lp_u_xg.u_r.g_d",
+          "end": "u_bound.u_u_s_2N_u_lp_u_xr",
+          "cls": "NEED-STATION",
+          "bits": 1727,
+          "over_reach": 1727,
+          "over_cycle": 1727,
+          "max_um": 874,
+          "mean_um": 851,
+          "max_bufs": 9,
+          "est_ps": 1084,
+          "row": "none"
+        },
+        {
+          "src": "u_bound.u_u_s_2N_u_lp_u_xr",
+          "end": "u_bound.u_u_s_2N_u_lp_u_xg.u_r.ci",
+          "cls": "NEED-STATION",
+          "bits": 1076,
+          "over_reach": 1076,
+          "over_cycle": 1076,
+          "max_um": 891,
+          "mean_um": 828,
+          "max_bufs": 12,
+          "est_ps": 1105,
+          "row": "none"
+        },
+        {
+          "src": "u_bound.u_u_s_2N_u_lp_u_xg.u_s.xw_l",
+          "end": "u_bound.u_u_s_2N_u_lp_u_xg.u_s.xw_d",
+          "cls": "NEED-STATION",
+          "bits": 1101,
+          "over_reach": 954,
+          "over_cycle": 920,
+          "max_um": 1305,
+          "mean_um": 740,
+          "max_bufs": 11,
+          "est_ps": 1618,
+          "row": "none"
+        }
+      ]
+    },
+    {
+      "type": "dsdv_slice_c1x_C__t5",
+      "source": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/S81-DSDVDENS/dsdv_slice_c1x_C__t5_1201142945/geom/placed_scan.json",
+      "scan_sha256": "905de35c5860554f87237838dac586a54290d8989a5f1f53ad029e3f9cafe852",
+      "xout": [
+        {
+          "src": "u_bound.u_u_s_4N_u_lp_u_xg.u_s.xw_d",
+          "end": "u_bound.u_bout_x_o0",
+          "cls": "NEED-STATION",
+          "bits": 1102,
+          "over_reach": 1022,
+          "over_cycle": 961,
+          "max_um": 1112,
+          "mean_um": 761,
+          "max_bufs": 9,
+          "est_ps": 1379,
+          "row": "none"
+        }
+      ],
+      "upstream": [
+        {
+          "src": "u_bound.u_u_s_4N_u_lp_u_xg.u_s.xw_l",
+          "end": "u_bound.u_u_s_4N_u_lp_u_xg.u_s.xw_d",
+          "cls": "NEED-STATION",
+          "bits": 1101,
+          "over_reach": 23,
+          "over_cycle": 2,
+          "max_um": 678,
+          "mean_um": 172,
+          "max_bufs": 6,
+          "est_ps": 841,
+          "row": "none"
+        }
+      ],
+      "top": [
+        {
+          "src": "u_bound.u_u_s_4N_u_lp_u_xg.u_s.xw_d",
+          "end": "u_bound.u_bout_x_o0",
+          "cls": "NEED-STATION",
+          "bits": 1102,
+          "over_reach": 1022,
+          "over_cycle": 961,
+          "max_um": 1112,
+          "mean_um": 761,
+          "max_bufs": 9,
+          "est_ps": 1379,
+          "row": "none"
+        },
+        {
+          "src": "u_bound.u_bin_leafup_i2",
+          "end": "u_bound.u_lpad_leafup_i2.q",
+          "cls": "NEED-STATION",
+          "bits": 668,
+          "over_reach": 668,
+          "over_cycle": 668,
+          "max_um": 882,
+          "mean_um": 770,
+          "max_bufs": 7,
+          "est_ps": 1094,
+          "row": "5/276um"
+        },
+        {
+          "src": "u_bound.u_lpad_leafup_i2.q",
+          "end": "u_bound.u_d1_u_s_4N_u_lp_25_Y.q",
+          "cls": "NEED-STATION",
+          "bits": 667,
+          "over_reach": 371,
+          "over_cycle": 345,
+          "max_um": 895,
+          "mean_um": 520,
+          "max_bufs": 8,
+          "est_ps": 1109,
+          "row": "5/276um"
+        }
+      ]
+    },
+    {
+      "type": "dsdv_slice_c1x_C__t7",
+      "source": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/S81-DSDVDENS/dsdv_slice_c1x_C__t7_1201143712/geom/placed_scan.json",
+      "scan_sha256": "bb83a7083da86775c60d621f77fc617d2994d1165485a7b4914d00736762c44c",
+      "xout": [
+        {
+          "src": "u_bound.u_u_s_5N_u_lp_u_xg.u_s.xw_d",
+          "end": "u_bound.u_bout_x_o0",
+          "cls": "NEED-STATION",
+          "bits": 1102,
+          "over_reach": 1044,
+          "over_cycle": 984,
+          "max_um": 986,
+          "mean_um": 757,
+          "max_bufs": 9,
+          "est_ps": 1222,
+          "row": "none"
+        }
+      ],
+      "upstream": [
+        {
+          "src": "u_bound.u_u_s_5N_u_lp_u_xg.u_s.xw_l",
+          "end": "u_bound.u_u_s_5N_u_lp_u_xg.u_s.xw_d",
+          "cls": "REACH",
+          "bits": 1101,
+          "over_reach": 1,
+          "over_cycle": 0,
+          "max_um": 454,
+          "mean_um": 22,
+          "max_bufs": 4,
+          "est_ps": 563,
+          "row": "none"
+        }
+      ],
+      "top": [
+        {
+          "src": "u_bound.u_u_s_5N_u_lp_u_xg.u_r.g_d",
+          "end": "u_bound.u_u_s_5N_u_lp_u_xg.u_s.gd_a",
+          "cls": "NEED-STATION",
+          "bits": 2751,
+          "over_reach": 1846,
+          "over_cycle": 1384,
+          "max_um": 800,
+          "mean_um": 501,
+          "max_bufs": 6,
+          "est_ps": 993,
+          "row": "none"
+        },
+        {
+          "src": "u_bound.u_ist_xring_o0_0",
+          "end": "u_bound.u_bout_xring_o0",
+          "cls": "NEED-STATION",
+          "bits": 1104,
+          "over_reach": 1104,
+          "over_cycle": 1104,
+          "max_um": 1188,
+          "mean_um": 1069,
+          "max_bufs": 9,
+          "est_ps": 1474,
+          "row": "1/305um"
+        },
+        {
+          "src": "u_bound.u_u_s_5N_u_lp_u_xg.u_s.xw_d",
+          "end": "u_bound.u_bout_x_o1",
+          "cls": "NEED-STATION",
+          "bits": 1102,
+          "over_reach": 1076,
+          "over_cycle": 1067,
+          "max_um": 1225,
+          "mean_um": 999,
+          "max_bufs": 10,
+          "est_ps": 1519,
+          "row": "none"
+        }
+      ]
+    },
+    {
+      "type": "dsdv_slice_c1x_C__t8",
+      "source": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/S81-DSDVDENS/dsdv_slice_c1x_C__t8_1201143846/geom/placed_scan.json",
+      "scan_sha256": "437a241cc9680335fda6022bd386d02f85076354591a0a2c1c72d1ae72552745",
+      "xout": [
+        {
+          "src": "u_bound.u_u_s_6S_u_lp_u_xg.u_s.xw_d",
+          "end": "u_bound.u_bout_x_o0",
+          "cls": "REACH",
+          "bits": 1102,
+          "over_reach": 123,
+          "over_cycle": 0,
+          "max_um": 556,
+          "mean_um": 289,
+          "max_bufs": 5,
+          "est_ps": 689,
+          "row": "none"
+        }
+      ],
+      "upstream": [],
+      "top": [
+        {
+          "src": "u_bound.u_bin_leafup_i1",
+          "end": "u_bound.u_lpad_leafup_i1.r",
+          "cls": "NEED-STATION",
+          "bits": 668,
+          "over_reach": 668,
+          "over_cycle": 328,
+          "max_um": 678,
+          "mean_um": 580,
+          "max_bufs": 6,
+          "est_ps": 840,
+          "row": "4/293um"
+        },
+        {
+          "src": "u_bound.u_u_s_6S_u_lp_u_xf_u_x.dl_d",
+          "end": "u_bound.g_u_s_6S_u_lp_u_xf_driver_g_cp_3_g_dlv_e_d_r",
+          "cls": "NEED-STATION",
+          "bits": 320,
+          "over_reach": 320,
+          "over_cycle": 320,
+          "max_um": 1010,
+          "mean_um": 902,
+          "max_bufs": 8,
+          "est_ps": 1252,
+          "row": "none"
+        },
+        {
+          "src": "u_bound.u_u_s_6S_u_lp_u_xf_u_x.dl_d",
+          "end": "u_bound.g_u_s_6S_u_lp_u_xf_driver_g_cp_2_g_dlv_e_d_r",
+          "cls": "NEED-STATION",
+          "bits": 320,
+          "over_reach": 320,
+          "over_cycle": 320,
+          "max_um": 970,
+          "mean_um": 859,
+          "max_bufs": 8,
+          "est_ps": 1203,
+          "row": "none"
+        }
+      ]
+    },
+    {
+      "type": "dsdv_slice_c1x_C__t9",
+      "source": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/S81-DSDVDENS/dsdv_slice_c1x_C__t9_1201144014/geom/placed_scan.json",
+      "scan_sha256": "d66cf092c23dc82f89e35450a8118a5dc5d4682478381cc5de22a8f39be3aedd",
+      "xout": [
+        {
+          "src": "u_bound.u_u_s_6N_u_lp_u_xg.u_s.xw_d",
+          "end": "u_bound.u_bout_x_o0",
+          "cls": "NEED-STATION",
+          "bits": 1102,
+          "over_reach": 1010,
+          "over_cycle": 901,
+          "max_um": 1056,
+          "mean_um": 699,
+          "max_bufs": 8,
+          "est_ps": 1309,
+          "row": "none"
+        }
+      ],
+      "upstream": [],
+      "top": [
+        {
+          "src": "u_bound.u_u_s_6N_u_lp_u_xg.u_s.xw_d",
+          "end": "u_bound.u_bout_x_o0",
+          "cls": "NEED-STATION",
+          "bits": 1102,
+          "over_reach": 1010,
+          "over_cycle": 901,
+          "max_um": 1056,
+          "mean_um": 699,
+          "max_bufs": 8,
+          "est_ps": 1309,
+          "row": "none"
+        },
+        {
+          "src": "u_bound.u_ist_xring_o0_1",
+          "end": "u_bound.u_bout_xring_o0",
+          "cls": "NEED-STATION",
+          "bits": 1104,
+          "over_reach": 1104,
+          "over_cycle": 849,
+          "max_um": 785,
+          "mean_um": 646,
+          "max_bufs": 7,
+          "est_ps": 973,
+          "row": "2/288um"
+        },
+        {
+          "src": "u_bound.u_lpad_leafup_i1.q",
+          "end": "u_bound.u_d1_u_s_6N_u_lp_27_Y.q",
+          "cls": "NEED-STATION",
+          "bits": 667,
+          "over_reach": 390,
+          "over_cycle": 382,
+          "max_um": 1007,
+          "mean_um": 510,
+          "max_bufs": 9,
+          "est_ps": 1249,
+          "row": "4/264um"
+        }
+      ]
+    },
+    {
+      "type": "dsdv_slice_lepw_mu_C__t1",
+      "source": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/S81-DSDVDENS/dsdv_slice_lepw_mu_C__t1_1201142616/geom/placed_scan.json",
+      "scan_sha256": "fdab6880f9bc29ca067ed505e07c508af047282b9193b79e8dc283977c0873fc",
+      "xout": [
+        {
+          "src": "u_bound.u_u_s_0N_u_sl_u_xg.u_s.xw_d",
+          "end": "u_bound.u_bout_x_o0",
+          "cls": "NEED-STATION",
+          "bits": 1102,
+          "over_reach": 254,
+          "over_cycle": 3,
+          "max_um": 610,
+          "mean_um": 294,
+          "max_bufs": 5,
+          "est_ps": 757,
+          "row": "none"
+        }
+      ],
+      "upstream": [],
+      "top": [
+        {
+          "src": "u_bound.u_ist_xring_o0_1",
+          "end": "u_bound.u_bout_xring_o0",
+          "cls": "NEED-STATION",
+          "bits": 1104,
+          "over_reach": 1104,
+          "over_cycle": 853,
+          "max_um": 785,
+          "mean_um": 646,
+          "max_bufs": 7,
+          "est_ps": 974,
+          "row": "2/293um"
+        },
+        {
+          "src": "u_bound.u_bin_leafup_i0",
+          "end": "u_bound.u_lpad_leafup_i0.q",
+          "cls": "NEED-STATION",
+          "bits": 668,
+          "over_reach": 668,
+          "over_cycle": 668,
+          "max_um": 814,
+          "mean_um": 713,
+          "max_bufs": 7,
+          "est_ps": 1009,
+          "row": "3/382um"
+        },
+        {
+          "src": "u_bound.u_bin_leafup_i1",
+          "end": "u_bound.u_lpad_leafup_i1.r",
+          "cls": "NEED-STATION",
+          "bits": 668,
+          "over_reach": 668,
+          "over_cycle": 667,
+          "max_um": 833,
+          "mean_um": 710,
+          "max_bufs": 7,
+          "est_ps": 1032,
+          "row": "4/368um"
+        }
+      ]
+    },
+    {
+      "type": "dsdv_slice_lepw_mus_C__t1",
+      "source": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/S81-DSDVDENS/dsdv_slice_lepw_mus_C__t1_1201142745/geom/placed_scan.json",
+      "scan_sha256": "37503bf6b94397aba40fbf8157531bf40fb6e393013f4857d6ea2bf7298790d5",
+      "xout": [
+        {
+          "src": "u_bound.u_u_s_0S_u_sl_u_xg.u_s.xw_d",
+          "end": "u_bound.u_bout_x_o0",
+          "cls": "NEED-STATION",
+          "bits": 1102,
+          "over_reach": 1038,
+          "over_cycle": 587,
+          "max_um": 873,
+          "mean_um": 589,
+          "max_bufs": 7,
+          "est_ps": 1083,
+          "row": "none"
+        }
+      ],
+      "upstream": [],
+      "top": [
+        {
+          "src": "u_bound.u_bin_lepk_i0",
+          "end": "u_bound.u_u_s_0S_u_sl_u_xg.u_r.iw",
+          "cls": "NEED-STATION",
+          "bits": 1104,
+          "over_reach": 1104,
+          "over_cycle": 1104,
+          "max_um": 920,
+          "mean_um": 754,
+          "max_bufs": 8,
+          "est_ps": 1141,
+          "row": "none"
+        },
+        {
+          "src": "u_bound.u_u_s_0S_u_sl_u_xg.u_s.xw_d",
+          "end": "u_bound.u_bout_x_o1",
+          "cls": "NEED-STATION",
+          "bits": 1102,
+          "over_reach": 1034,
+          "over_cycle": 916,
+          "max_um": 958,
+          "mean_um": 663,
+          "max_bufs": 8,
+          "est_ps": 1188,
+          "row": "none"
+        },
+        {
+          "src": "u_bound.u_u_s_0S_u_sl_u_xg.u_s.xw_d",
+          "end": "u_bound.u_bout_x_o0",
+          "cls": "NEED-STATION",
+          "bits": 1102,
+          "over_reach": 1038,
+          "over_cycle": 587,
+          "max_um": 873,
+          "mean_um": 589,
+          "max_bufs": 7,
+          "est_ps": 1083,
+          "row": "none"
+        }
+      ]
+    }
+  ],
+  "candidate_form": "FormG2f, final guarded merge apply_9.json, still under whole-die gate",
+  "highest_severity_x_o0_contracts": [
+    {
+      "type": "dsdv_slice_c1x_C__t5",
+      "instance": "s_4N_C",
+      "width": 1104,
+      "face": "S",
+      "lane": "x_E3_out",
+      "fixed_cycles": 2,
+      "over_580_um": 961
+    },
+    {
+      "type": "dsdv_slice_c1x_C__t7",
+      "instance": "s_5N_C",
+      "width": 1104,
+      "face": "N",
+      "lane": "x_E4_in",
+      "fixed_cycles": 1,
+      "over_580_um": 984
+    },
+    {
+      "type": "dsdv_slice_c1x_C__t9",
+      "instance": "s_6N_C",
+      "width": 1104,
+      "face": "S",
+      "lane": "x_E3_in",
+      "fixed_cycles": 1,
+      "over_580_um": 901
+    },
+    {
+      "type": "dsdv_slice_lepw_mus_C__t1",
+      "instance": "s_0S_C",
+      "width": 1104,
+      "face": "S",
+      "lane": "x_W0_in",
+      "fixed_cycles": 1,
+      "over_580_um": 587
+    }
+  ],
+  "next_design_gate": "Separate north versus south placement corridor cases. First prove the existing source logic and capture can move or be retimed while the fixed cycle budgets stay invariant. Any added stage requires a full lane cycle reallocation and at least 1105 payload and epoch registers per stage before other control state. No unconditional station insertion."
+}
