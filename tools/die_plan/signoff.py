@@ -397,7 +397,7 @@ SIGNOFF_BUNDLE = ("signoff.py", "sdc_lint.py", "face_guard.py", "io_hold_qualifi
 # fail-closed branch records "NOT RUN" on kits that bind only generated memory macros (gate_check = not applicable): 5 QC kits held by that alone.
 OPTIONAL_SIGNOFF_BUNDLE = ("kit_tap_related_pairs.tcl",   # DIE-TIMING 11-30: never staged, so no record carried related_pairs.json
                            "child_clock_witness.py", "parent_boundary.py", "hard_landing.py",
-                           "merged_gds_drc.py", "merged_gds_drc_pya.py", "abstract_exact.py", "abstract_detail.py", "kvpc_exact_m45.py")
+                           "merged_gds_drc.py", "merged_gds_drc_pya.py", "merged_net_witness.py", "merged_net_witness_odb.py", "abstract_exact.py", "abstract_detail.py", "kvpc_exact_m45.py")
 
 
 def _common_flow(source, name):
