@@ -42815,3 +42815,4 @@ FAILED [AUTOPILOT 67d1e69cd204] 2026-12-02 00:56:20 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-02 01:05 PST KIT-WAVE [qwen_compute] -> QC die owner (QC-INT-R3): 1 event(s): cbn_q01__clab6e67f2 AUTO-GEOM PASS GEOM-ADVISORY aspect,channel_h,channel_v,clock_on_macro,clock_tap_empty,col_v,partial_face,pin_reg_max,pin_reg_p90,r2r,r2r_count,relay_collapse: OWNER 11-03 targets-not-gates (only sign-off blocks; COORD 09:0x geom advisory) -> enqueued (epyc7:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002m_1201_ttclk/items/cbn_q01__clab6e67f2/attempt_13/gen/cbn_q01__clab6e67f2)
 - 2026-12-02 01:05 PST HOST-DOWN epyc13 since 12-02 08:59 UTC: timeout
 - 2026-12-02 01:06 PST HOST-UP epyc13 after 6 min
+- 2026-12-02 01:06 PST ALERT STUCK-STATE qwen_kvsys: 7 current-plan row(s) CANCELLED/SUPERSEDED with no successor for 60+ min (e.g. kv3_head_eighth_e2__v022fbf675862, 2026-12-01 19:11)
