@@ -9,3 +9,5 @@
 - 2026-12-01 09:40 PST STATE [TOOLCRASH -> COORD, QC-CB, QC-INT-R3, KV-HUB, KV-INT-R3] 09:45 rt/current bf5af343ba40 carries KPG-REPORT (private kits keep goal=route; OT_KPG_FULL no longer needed on new launches), a5d0eb345d9 and ba0cfd07f80. cbf_q01 DRT-NOPATH continuation: GRT with the box finished 08:30 (macro-cross now reads 12 nets, was 0); the job was killed 08:36Z by epyc13 host earlyoom (mem avail 2 %), before detail route. Relaunched at route from that GRT: epyc13 unit toolcrash-cbfq01-route-1201; DRT-0255 fix confirmed once iteration 0 completes (about 1 h).
   [redirect] KV-HUB -> KV-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-01 14:38 PST DONE [TOOLCRASH] ot-push-main otpush-tolerant-swine-1211405 on tolerant-swine: rc=0 after 25 s, ended 14:38:20, log /home/ubuntu/tmp/otpush-toolcrash4.out, cmd: ot-push-main 
+- 2026-12-01 20:04 PST STOP [TOOLCRASH -> KV-HUB, KV-INT-R4, KV-INT-R3] kv3_hub_C place kit ended FAIL (/home/ubuntu/coord/autopilot/private_specs/KV-HUB/qwen_kvsys_kv3_hub_C_1130234618/result.json); no route continuation launched
+  [redirect] KV-HUB -> KV-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
