@@ -840,3 +840,4 @@
 - 2026-12-02 03:19 PST ALERT SELF-STOP qwen_kvsys: 1 job(s) stopped by the wave 32 s after its own REAP-REVIVE (latest kv3_hgi_v3@1 at 03:13:36: superseded by attempt 2 of the same item (further progress))
 - 2026-12-02 03:19 PST ALERT STUCK-STATE qwen_compute: 2 current-plan row(s) CANCELLED/SUPERSEDED with no successor for 60+ min (e.g. cbf_q00__cl870de686, 2026-12-01 02:08)
 - 2026-12-02 03:49 PST ALERT [PROGRESS-WATCH -> COORD] TICK-DEAD: no autopilot TICK-TIMES line since 03:22:36 (27 min; no launch or classify meanwhile) running tick started 03:25:31, last mark 'after admit_new'. Look: systemctl --user status autopilot.service; autopilot/tick_stack.log
+- 2026-12-02 04:11 PST ALERT STUCK-STATE qwen_kvsys: 7 current-plan row(s) CANCELLED/SUPERSEDED with no successor for 60+ min (e.g. kv3_head_eighth_e2__v022fbf675862, 2026-12-01 19:11)
