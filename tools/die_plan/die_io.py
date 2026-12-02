@@ -654,7 +654,7 @@ def check_pg_domains(P, R):
                 R.err("pg_domain", f"pg domain {d['name']}: esd_um {e} outside the domain rect")
         for n in d["io"]:
             for e in (io.get(n) or {}).get("bump_exclude_um") or []:
-                if not any(inside(e, x) for x in bx):
+                if inside(e, d["bumps"]["rect_um"]) and not any(inside(e, x) for x in bx):
                     R.err("pg_domain", f"pg domain {d['name']}: io window {n} bump_exclude_um {e} not in the domain's "
                           f"bumps.exclude_um (power bumps in the die-corner stress zone)")
         mac = body["rect_um"] if body else d.get("phy_macro_um")
@@ -680,6 +680,14 @@ def check_pg_domains(P, R):
             if tgt and a < tgt - 1e-6:
                 R.warn("pg_domain", f"pg domain {d['name']}: PHY macro {a:.2f} mm2 < target {tgt:g} mm2 (PHY_SHORT: the "
                        "partition's ft / bus strips leave too little shoreline area; re-lay the type's windows)")
+        cb = d.get("core_band_bumps")
+        if cb:
+            for q in cb["rects_um"]:
+                pn = next((io[n].get("part") for n in d["io"] if n in io), None)
+                if pn in P.parts and not inside(q, P.rect(pn)):
+                    R.err("pg_domain", f"pg domain {d['name']}: core_band_bumps rect {q} leaves its serdes partition")
+                if q[0] < r[2] - 0.01 and q[2] > r[0] + 0.01 and q[1] < r[3] - 0.01 and q[3] > r[1] + 0.01:
+                    R.err("pg_domain", f"pg domain {d['name']}: core_band_bumps rect {q} overlaps the domain rect (two supplies)")
         for g in d["grid"]:
             if die_layers and g["layer"] not in die_layers:
                 R.err("pg_domain", f"pg domain {d['name']}: strap layer {g['layer']} not a die layer {sorted(die_layers)}")

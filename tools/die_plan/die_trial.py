@@ -6231,10 +6231,36 @@ def bump_grid(P, io, pitch=None, size=60.0, pads=False):
                    (x+half > r[0] and x-half < r[2] and y+half > r[1] and y-half < r[3]) for r in keep):
                 continue
             out.append(("VDD" if (i + j) % 2 == 0 else "VSS", round(x, 3), round(y, 3)))
+    out = out + band_core_bumps(P)   # S81-LINKCLK: core bumps reassigned from a fitted VDDPHY domain's freed band
     if cfg.get("fields"):
         out = _field_bumps(P, cfg, out, keep, (x0, y0))
         return out if pads else [b[:3] for b in out]
     return [b + (cfg["pad_um"],) for b in out] if pads else out
+
+
+def band_core_bumps(P):
+    """Core VDD/VSS bumps of die.pg.domains[].core_band_bumps (S81-LINKCLK 12-02).  A VDDPHY domain fitted to its PHY body
+    frees a band of the serdes partition that holds core logic and SRAMs; the domain's old bump rows inside that band keep
+    their sites but power the core.  core_band_bumps = {origin_um, counts, pitch_um, first_net (net of site 0,0; parity
+    alternates as phy_bumps.sites), rects_um (band, die frame), exclude_um (optional)}.  Sites sit inside the die IO
+    window on purpose (the lattice is the domain's own, signal sites keep their own pitch).  -> [(net, x, y)]."""
+    out = []
+    for d in (P.die.get("pg", {}) or {}).get("domains", []) or []:
+        c = d.get("core_band_bumps")
+        if not c:
+            continue
+        (ox, oy), (nx, ny), p = c["origin_um"], c["counts"], c["pitch_um"]
+        first = c.get("first_net", "VDD")
+        other = "VSS" if first == "VDD" else "VDD"
+        for i in range(nx):
+            for j in range(ny):
+                x, y = ox + i * p, oy + j * p
+                if not any(r[0] <= x <= r[2] and r[1] <= y <= r[3] for r in c["rects_um"]):
+                    continue
+                if any(r[0] <= x <= r[2] and r[1] <= y <= r[3] for r in c.get("exclude_um", [])):
+                    continue
+                out.append((first if (i + j) % 2 == 0 else other, round(x, 3), round(y, 3)))
+    return out
 
 
 def _field_bumps(P, cfg, base, keep, origin):

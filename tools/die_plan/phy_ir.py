@@ -112,6 +112,7 @@ def make(plan, domain, out, density):
     local['die']['channels'] = []
     local['die']['io'] = []
     local['die']['pg']['grid'] = pg['grid']
+    local['die']['pg']['domains'] = []   # single-supply vehicle: the other domains (die frame) split the window into ot_pg_* regions and islanded the loads
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
     lp = out/'domain_plan.json'
