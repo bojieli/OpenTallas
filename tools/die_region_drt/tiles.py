@@ -771,10 +771,11 @@ def merge():
 
 
 # ------------------------------------------------------------------------------------------------------------ host
-def docker(a, name, vols, cmd, mem, cpus, env=()):
+def docker(a, name, vols, cmd, mem, cpus, env=(), user=None):
     v = ' '.join(f'-v {x}' for x in vols)
     e = ' '.join(f'-e {x}' for x in env)
-    return (f'docker run --rm --name {name} --cpus={cpus} --memory={mem}g {e} {v} {a.image} bash -lc '
+    u = f'--user {user} ' if user else ''
+    return (f'docker run --rm --name {name} --cpus={cpus} --memory={mem}g {u}{e} {v} {a.image} bash -lc '
             f'"source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1; {cmd}; rc=\\$?; chmod -R a+rwX /work; exit \\$rc"')
 
 
@@ -815,7 +816,8 @@ def host_plan(a):
     (out / 'run.json').write_text(json.dumps(dict(ckpt=str(ck), ckpt_sha256=ck_sha, image=a.image, gcell_um=a.gcell)))
     cmd = docker(a, tag(out) + '_plan', mounts,
                  'cd /work && openroad -python -exit /work/tiles.py > /work/plan.log 2>&1', a.mem, a.jobs,
-                 ('DRD_TILES=/work/plan.json', f'DRD_GCELL_UM={a.gcell}'))
+                 ('DRD_TILES=/work/plan.json', f'DRD_GCELL_UM={a.gcell}'),
+                 user=f'{os.getuid()}:{os.getgid()}')
     sys.exit(subprocess.run(cmd, shell=True).returncode)
 
 
