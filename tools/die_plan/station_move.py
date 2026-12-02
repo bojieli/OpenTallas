@@ -8,6 +8,7 @@ one type it rewrites, together:
   regs_um / stations        the station sites (type frame) and count;
   bit_sites_um              pattern j follows station j by the station's own delta (new stations take the nearest old
                             station's pattern, re-centred on the new site);
+  reset.bank_taps           (bank u_ft_<slot>_o_<k> = station k; on a LANDED slot = the station at regs_um[k + 1], last = out face)
   reset.bank_taps           the slot's sinks re-derived: a station whose site did not move keeps its tap; a moved / new station
                             goes to the NEAREST plan reset-tree tap with room (bank_reset_delta rule: <= LEAF_MAX, <= REACH_UM);
                             removed stations leave; u_ft_<slot>_o_<k> renumbered with the new order;
@@ -169,12 +170,22 @@ def _reseat_entry(t, tn, slot, new_sites, taps_fn, raw, rec, follow_pins=True):
         load = {r["tap"]: len(r["sinks"]) for r in bt}
         leaf_max, reach = _limits()
         taps = None
-        for j, q in enumerate(new):
-            inst = f"{pre}{j}"
-            keep = old_tap.get(m[j]) if m[j] is not None else None
+        # bank k of a LANDED ft slot sits on regs_um[k + 1], its last bank is the out-face register (station_xref.bank_site_index;
+        # LANDED-BANK-OFF1 12-02: naming the bank of regs_um[j] o_<j> retapped the bank one station late on S81 eng__t1 ft0)
+        import station_xref as SX
+        landed = kind == "ft" and SX.ft_landed(t, slot)
+        old_bank = {SX.bank_site_index(landed, b, len(old)): b for b in range(len(old))}      # old regs_um index -> old bank
+        for b in range(len(new)):
+            inst = f"{pre}{b}"
+            j = SX.bank_site_index(landed, b, len(new))
+            if j is None:                                 # landed out-face register: never moves, keeps the old last bank's tap
+                q, keep = None, old_tap.get(len(old) - 1)
+            else:
+                q = new[j]
+                keep = old_tap.get(old_bank.get(m[j])) if m[j] is not None else None
             if keep is not None:
                 tap = keep
-            elif not old_tap:
+            elif not old_tap or q is None:
                 continue                                  # the slot had no bank rows: nothing derived to update
             else:
                 if taps is None:

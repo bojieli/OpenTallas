@@ -273,3 +273,47 @@ def test_regen_schedule_receipt_and_pkg(tmp_path, monkeypatch):
     old["inputs"]["landed_sidecar_sha256"] = "1" * 64; rc.write_text(json.dumps(old))
     with pytest.raises(SM.MoveError, match="landed-sidecar"):
         SM.regen_schedule(raw, tmp_path / "plan.json", rc)
+
+
+# ---- LANDED-BANK-OFF1 12-02 (S13-ENG2): on a landed slot bank k sits on regs_um[k + 1], the last bank on the out face ----------
+
+def landed_plan():
+    raw = plan()
+    t = raw["partition_types"]["T"]
+    t["clock"]["landing_contract"]["bands"] = {"ft4_i": {"rect_um": [900.0, 50.0, 990.0, 150.0]}}
+    # real bank sites: o_0 x=700 (tap 2), o_1 x=400 (tap 3), o_2 x=100 (tap 4), o_3 = W-face register (tap 4)
+    t["reset"]["bank_taps"] = [{"tap": 2, "sinks": ["u_ft_ft4_o_0"]}, {"tap": 3, "sinks": ["u_ft_ft4_o_1"]},
+                               {"tap": 4, "sinks": ["u_ft_ft4_o_2", "u_ft_ft4_o_3"]}]
+    return raw
+
+
+def _tap(raw, inst):
+    return next(r["tap"] for r in raw["partition_types"]["T"]["reset"]["bank_taps"] if inst in r["sinks"])
+
+
+def test_landed_slot_move_retaps_the_bank_on_the_moved_site():
+    base = landed_plan(); raw = landed_plan()
+    rec = run(raw, [{"op": "move", "type": "T", "slot": "ft4", "from": [400.0, 100.0], "to": [660.0, 100.0]}])
+    assert [b["inst"] for b in rec["bank"]] == ["u_ft_ft4_o_1"]              # regs_um[2] carries bank o_1, not o_2
+    assert [_tap(raw, f"u_ft_ft4_o_{k}") for k in range(4)] == [2, 2, 4, 4]
+    w, c = own(raw, base)
+    assert c["BANKFOLLOW"] == 0, w
+
+
+def test_landed_slot_remove_renumbers_banks_by_site():
+    base = landed_plan(); raw = landed_plan()
+    run(raw, [{"op": "remove", "type": "T", "slot": "ft4", "at": [400.0, 100.0]}])
+    assert [_tap(raw, f"u_ft_ft4_o_{k}") for k in range(3)] == [2, 4, 4]     # o_0 x=700, o_1 = old o_2 x=100, o_2 = out face
+    w, c = own(raw, base)
+    assert c["BANKSINK"] == 0 and c["BANKFOLLOW"] == 0, w
+
+
+def test_xref_bankfollow_landed_slot_names_the_real_bank():
+    base = landed_plan(); raw = landed_plan()
+    raw["partition_types"]["T"]["ft_slots"][0]["regs_um"][2] = [660.0, 100.0]
+    w, c = own(raw, base)
+    assert c["BANKFOLLOW"] == 1 and "u_ft_ft4_o_1 moved" in next(x for x in w if "BANKFOLLOW" in x)
+    bt = raw["partition_types"]["T"]["reset"]["bank_taps"]                   # o_1 re-derived, o_2 (unmoved, x=100) keeps tap 4
+    bt[:] = [{"tap": 2, "sinks": ["u_ft_ft4_o_0", "u_ft_ft4_o_1"]}, {"tap": 4, "sinks": ["u_ft_ft4_o_2", "u_ft_ft4_o_3"]}]
+    w, c = own(raw, base)
+    assert c["BANKFOLLOW"] == 0, w

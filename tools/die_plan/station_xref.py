@@ -60,16 +60,35 @@ def _ptypes(raw):
     return raw.get("partition_types") or {}
 
 
+def ft_landed(t, slot):
+    """True when ft slot `slot` lands on a clock landing ring (the bank_reset_delta.ft_landed predicate, kept import-free here)."""
+    return f"{slot}_i" in ((((t.get("clock") or {}).get("landing_contract") or {}).get("bands")) or {})
+
+
+def bank_site_index(landed, k, n):
+    """regs_um index of the site bank u_ft_<slot>_o_<k> of an n-station slot sits on (bank_reset_delta.ft_station_xy, the
+    face_flops.tcl placement).  UNLANDED: k.  LANDED (LANDED-BANK-OFF1 12-02, S13-ENG2: S81 eng__t1 ft0, placed u_ft_ft0_o_k flops on
+    bit_sites_um[k] = regs_um[k + 1]): the ring takes the in-face role, so bank k sits on regs_um[k + 1] and the last bank is the
+    out-face register, which is no regs_um site (None)."""
+    if not landed:
+        return k
+    return k + 1 if k < n - 1 else None
+
+
 def station_sites(t):
-    """{bank inst name: (x, y)} of every planned station of type t (type frame): ft slot station k = regs_um[k] (when the plan has
-    one site per station), internal station u_ist_<bus>_<k> = internal_stations[conn bus:<bus>].regs_um[k]."""
+    """{bank inst name: (x, y)} of every planned station of type t (type frame): ft slot bank k = regs_um[bank_site_index] (when
+    the plan has one site per station; a landed slot's out-face bank has no regs_um site and is left out), internal station
+    u_ist_<bus>_<k> = internal_stations[conn bus:<bus>].regs_um[k]."""
     out = {}
     for s in t.get("ft_slots") or []:
         regs = s.get("regs_um") or []
         n = int(s.get("stations", 1) or 1)
         if len(regs) == n:
-            for k, r in enumerate(regs):
-                out[f"u_ft_{s['name']}_o_{k}"] = (float(r[0]), float(r[1]))
+            landed = ft_landed(t, s.get("name"))
+            for k in range(n):
+                j = bank_site_index(landed, k, n)
+                if j is not None:
+                    out[f"u_ft_{s['name']}_o_{k}"] = (float(regs[j][0]), float(regs[j][1]))
     for e in t.get("internal_stations") or []:
         c = str(e.get("conn") or "")
         if c.startswith("bus:"):
