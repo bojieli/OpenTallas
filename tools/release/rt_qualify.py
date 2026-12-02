@@ -211,7 +211,7 @@ def _call(host, argv, timeout):
 ALT_LOAD_GATE = 1.3      # a check moves to an alternate host only when its own host runs above this load1/cores
 
 
-def pick_host(c, call=None):
+def pick_host(c, call=None, need_rt=()):
     """per-check alternate host (FLEET-R2 12-01: the qualifier's 27 die probes queued behind 55 waiters on epyc13 and timed out into INFRA).
     A die/command check that lists "alt_hosts" runs on the least loaded of {host}+alt_hosts, but only on hosts where every input path
     named in its command exists, and only when its own host is over ALT_LOAD_GATE (or cannot run it).  -> the check, possibly with host and
@@ -224,7 +224,8 @@ def pick_host(c, call=None):
     cmd = c.get("cmd")
     text = cmd if isinstance(cmd, str) else " ".join(cmd or [])
     need = sorted({p.rstrip("),;") for p in re.findall(r"/srv/opentallas-scratch2/claude/[^\s'\"]+", text)
-                   if "{work}" not in p and "/rt-qualify/work" not in p})
+                   if "{work}" not in p and "/rt-qualify/work" not in p} | {str(r) for r in need_rt if r})
+    # the candidate and reference rt must exist on the alternate host too (880d394b2993 SELF-SUITE: ot-run missing on epyc9)
     probe = 'read l _ < /proc/loadavg; echo LOAD $l $(nproc); for p in "$@"; do test -e "$p" || echo MISSING $p; done'
     ratio = {}
     for h in [host] + [a for a in alts if a != host]:
@@ -517,7 +518,10 @@ def qualify(cand, ref, suite=None, tier="full", only=None, jobs=8, work=None, wa
         t = time.time()
         timeout = int(c.get("timeout_s", 900))
         ck = __import__("hashlib").sha256(json.dumps(c, sort_keys=True).encode()).hexdigest()[:16]
-        c = pick_host(c)
+        rtc = c.get("rt_on_host", "{rt}").replace("{rt}", str(cand))
+        rtr = c.get("rt_on_host", "{rt}").replace("{rt}", str(ref)) if ref else ""
+        home = c
+        c = pick_host(c, need_rt=(rtc, rtr))
         res = {"id": c["id"], "kind": c["kind"], "die": c.get("die", ""), "host": c.get("host", ""), "check_key": ck}
         cached = ref_seen.get(c["id"]) if ref_seen.get(c["id"], {}).get("check_key") == ck else None
         runner = {"probe": run_probe, "die": run_die, "command": run_command}[c["kind"]]
@@ -526,17 +530,23 @@ def qualify(cand, ref, suite=None, tier="full", only=None, jobs=8, work=None, wa
         # name: the SELF-SUITE subprocess starts in the same second as the main run, and both wrote LEC:s81:slice_station__t12 into one work dir
         # (rt 2797a86203fc: "Unexpected EOF in JSON file", SHARED-GATES 11-29)
         wd = (Path(c.get("work_root", REMOTE_WORK)) / cand.name / f"{cid}-{int(t0)}-{os.getpid()}") if c.get("host") else (work / f"{cid}-{int(t0)}-{os.getpid()}")
-        rtc = c.get("rt_on_host", "{rt}").replace("{rt}", str(cand))
-        rtr = c.get("rt_on_host", "{rt}").replace("{rt}", str(ref)) if ref else ""
-        with CF.ThreadPoolExecutor(max_workers=2) as two:      # candidate and reference side by side over the same inputs
-            fc = two.submit(runner, c, rtc, str(wd / "cand"), timeout, ref=rtr)
-            fr = two.submit(runner, c, rtr, str(wd / "ref"), timeout) \
-                if ref and not cached and (c["kind"] == "die" or c.get("with_ref", c["kind"] == "probe")) else None
-            res["cand"] = fc.result()
-            if fr is not None:
-                res["ref"] = fr.result()
-            elif cached:
-                res["ref"] = dict(cached["cand"], cached_from=refq.get("cand"))
+        def pair(cc):
+            with CF.ThreadPoolExecutor(max_workers=2) as two:      # candidate and reference side by side over the same inputs
+                fc = two.submit(runner, cc, rtc, str(wd / "cand"), timeout, ref=rtr)
+                fr = two.submit(runner, cc, rtr, str(wd / "ref"), timeout) \
+                    if ref and not cached and (cc["kind"] == "die" or cc.get("with_ref", cc["kind"] == "probe")) else None
+                return fc.result(), (fr.result() if fr is not None else None)
+        res["cand"], rres = pair(c)
+        if c is not home and any((x or {}).get("status") in ("INFRA", "CRASH") for x in (res["cand"], rres)):
+            # an alternate host that cannot take the job (draining, rt missing) is never the verdict: run it on its own host
+            res["moved_failed"] = {"host": c.get("host"), "cand": res["cand"].get("detail", "")[:200]}
+            c = home
+            res["host"] = c.get("host", "")
+            res["cand"], rres = pair(c)
+        if rres is not None:
+            res["ref"] = rres
+        elif cached:
+            res["ref"] = dict(cached["cand"], cached_from=refq.get("cand"))
         w = next((v for k, v in wv.items() if fnmatch.fnmatch(c["id"], k)), None)
         res["state"], res["note"] = judge_check(c, res["cand"], res.get("ref"), cover, w, notes, c["id"] in ref_pass)
         if res["state"] == "RED" and res["cand"].get("status") == "TIMEOUT" and (res.get("ref") or {}).get("status") not in (None, "TIMEOUT", "INFRA"):

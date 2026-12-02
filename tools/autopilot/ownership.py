@@ -551,6 +551,23 @@ def _clause_verdict(line, start, keys, M):
     return w.pop() if len(w) == 1 else None
 
 
+LIVE_PRIVATE = re.compile(r"/private/([A-Za-z0-9][A-Za-z0-9_.-]*)/")
+LIVE_CLAUDE = re.compile(r"/claude/([A-Za-z0-9][A-Za-z0-9_.-]*)(?:/|\s|$)")
+
+
+def live_lane(args, lanes=None):
+    """RECORDS-R2 12-01: the lane a live ot-run client belongs to -- the private kit's lane (.../private/<LANE>/<type>_<ts>/...), else the scratch
+    dir named after a known lane (.../claude/<LANE>/...).  A live client then gives its item an owner instead of only 'a live job'."""
+    m = LIVE_PRIVATE.search(args)
+    if m:
+        return current_lane(m.group(1))
+    known = set(lanes or ())
+    for m in LIVE_CLAUDE.finditer(args):
+        if m.group(1) in known:
+            return current_lane(m.group(1))
+    return ""
+
+
 def build(inp, now=None):
     """inp: plans {die: plan json}, cache, proto {die: {geom: {name: json}, g2: {...}}}, jobs [autopilot jobs],
     trows [review/structural rows: t, id, die, type, lane, file, cls, review_dir], geom_text, lane_texts {LANE: text},
@@ -608,8 +625,12 @@ def build(inp, now=None):
         kind = "probe" if PROBE_ARGS.search(args) else ("route" if re.search(r" (route|finish)\b", args) else "build")
         m = re.search(r"--dir (\S+)", args)
         where = m.group(1) if m else args[:80]
-        for k in M.text(where if m else args):
-            E[k]["live"].append((f"ot-run pid {pid} {where[-70:]}", "", kind))
+        lane = live_lane(args, inp.get("lane_texts"))
+        ks = M.text(where) if m else set()
+        if not ks:                                        # --dir is a lane root (.../claude/PLACE-CAUSES-1201): the item is named in --stage / the command
+            ks = M.text(args)
+        for k in ks:
+            E[k]["live"].append((f"ot-run pid {pid} {where[-70:]}", lane, kind))
     for r in inp.get("trows") or []:
         for k in keys_for(r.get("type", ""), r.get("die")):
             E[k]["events"].append((r["t"] or now, "RUN", f"{r['file']} {r['id']} {r.get('cls', '')} {r.get('review_dir', '')}".strip()))

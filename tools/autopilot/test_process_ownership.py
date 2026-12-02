@@ -34,5 +34,23 @@ class ProcessOwnershipTest(unittest.TestCase):
             self.assertEqual(A.hub_procs('/srv/opentallas-scratch2/claude/example'), [])
 
 
+class LiveClientTest(unittest.TestCase):
+    def test_client_detection_accepts_any_first_option(self):
+        py = 'python3 /srv/opentallas-scratch2/claude/rt/0770aba07e65/tools/fleet/ot-run '
+        for opts in ('--mem 64 --threads 8', '--die --mem 96', '--hosts epyc13 --mem 32', '--priority die --hosts epyc8 --mem 80'):
+            self.assertTrue(A.is_otrun_client(py + opts + ' -- bash x'), opts)
+        self.assertTrue(A.is_otrun_client('/usr/bin/python3 /home/ubuntu/.local/bin/ot-run --mem 64 -- x'))
+        self.assertFalse(A.is_otrun_client('ssh -n epyc13 cd / && ot-run --mem 4 -- x'))
+        self.assertFalse(A.is_otrun_client('bash -c ot-run --mem 4'))
+
+    def test_live_lane_from_private_kit_and_lane_dir(self):
+        import ownership as O
+        a = 'ot-run --mem 8 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/x/private/S81-FORMG2/slice_station__t5_1130/gen/slice_station__t5'
+        self.assertEqual(O.live_lane(a), O.current_lane('S81-FORMG2'))
+        b = 'ot-run --mem 8 --dir /srv/opentallas-scratch2/claude/MERGED-DRC/out'
+        self.assertEqual(O.live_lane(b, {'MERGED-DRC': ''}), 'MERGED-DRC')
+        self.assertEqual(O.live_lane(b, {}), '')
+
+
 if __name__ == '__main__':
     unittest.main()
