@@ -1852,3 +1852,5 @@
 - 2026-12-02 13:48 PST PLATEAU-REPAIR [SMELL-WATCH -> S81-CRS4, QC-DRT-TAIL, S81-INT-R3, QC-INT-R3; cc COORD] 1 kit(s), report-only: col_h10_r2__t1 epyc13 oth-ubuntu-3359772-1796119058: DRT plateau at 4 violations (5 iterations < 2 % change): DRC-repair / ECO-route candidate
   [redirect] S81-CRS4 -> S81-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
   [redirect] QC-DRT-TAIL -> QC-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-02 13:49 PST PLATEAU-REPAIR [SMELL-WATCH -> S81-SERDES, QC-DRT-TAIL, QC-INT-R3; cc COORD] 1 kit(s), report-only: serdes__t13 epyc9 dpkit-serdes__t13-170965: DRT plateau at 4 violations (5 iterations < 2 % change): DRC-repair / ECO-route candidate
+  [redirect] QC-DRT-TAIL -> QC-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
