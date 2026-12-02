@@ -1,0 +1,334 @@
+{
+  "adopted_plan": "866fe34574fb",
+  "forward_plan": "967a68f91314",
+  "adopted_current_status": "All eight were prelint cell-count advisories in the latest queried wave table, no exact current physical signoff.",
+  "types": {
+    "ot_s81sl_kv_leaf__t4": {
+      "latest_specialized": "v2 epyc13 kit_snap failed SQLite database locked",
+      "retained": "prior combined placement exists; subsequent CTS restart refused earliest changed place"
+    },
+    "ot_s81sl_leaf__t11": {
+      "latest_specialized": "v2 epyc13 kit_snap failed SQLite database locked",
+      "retained": "prior combined placement pass; subsequent CTS restart refused earliest changed place"
+    },
+    "ot_s81sl_leaf__t25__cl55642d17": {
+      "latest_specialized": "combined private CTS restart refused earliest changed place",
+      "retained": "combined prior placed checkpoint; historic GRT watchdog congestion"
+    },
+    "ot_s81sl_leaf__t39": {
+      "latest_specialized": "combined epyc10 GRT refused 17626 overflow",
+      "retained": "3_place and 4_cts ODB and route report recovered; independent stage-0 data-bank proposal"
+    },
+    "ot_s81sl_leaf__t42": {
+      "latest_specialized": "combined epyc13 GRT setup WNS -51.7026 ps, one hold violation",
+      "retained": "older wait-visual classification stale relative to completed 5_1_grt checkpoint"
+    },
+    "ot_s81sl_leaf__t53__clb66fa5cb": {
+      "latest_specialized": "combined private CTS restart refused earliest changed place",
+      "retained": "prior combined placement pass"
+    },
+    "ot_s81sl_leaf__t58": {
+      "latest_specialized": "combined epyc10 CTS resume refused",
+      "retained": "prior 3_place checkpoint, historic FT over-core congestion"
+    },
+    "dsdv_slice_c1x_C__t4": {
+      "latest_specialized": "G2c private chain_probe placed; predecessor diagnostic retired",
+      "retained": "c085 wave old gen clock-contract blocker, current composed internal station rows changed"
+    }
+  },
+  "staging": "epyc10:/srv/opentallas-scratch2/claude/S81-LEAFBCAST/corridor_1201/t39/",
+  "hotspot": {
+    "bounds_um": [
+      900,
+      300,
+      1100,
+      600
+    ],
+    "GRT_total_overflow": 17626,
+    "hotspot_overflow": 16485,
+    "native_net_names_matched": 17307,
+    "weighted_units_touching_VP_station": 6548.546931,
+    "weighted_units_touching_reset_class": 11.801533,
+    "method": "Each marker contributes its overflow split equally among listed net occurrences. A stock OpenDB read of the staged 4_cts checkpoint resolved net names and followed BUFFER/INV boundaries. Association is measured; causality remains to be tested."
+  },
+  "proposal": {
+    "type": "ot_s81sl_leaf__t39",
+    "selected_lanes": [
+      1,
+      10,
+      11,
+      7,
+      0,
+      4,
+      13,
+      3,
+      8,
+      14,
+      15,
+      6,
+      9,
+      2
+    ],
+    "native_rows_preserved": 103,
+    "planned_hotspot_peak_stage0_flops_10um_y_before": 528,
+    "planned_hotspot_peak_stage0_flops_10um_y_after": 371,
+    "old_y_bins": {
+      "30": 57,
+      "32": 257,
+      "35": 514,
+      "38": 16,
+      "39": 498,
+      "41": 40,
+      "42": 425,
+      "43": 306,
+      "45": 224,
+      "46": 290,
+      "47": 215,
+      "48": 528,
+      "49": 28,
+      "56": 257
+    },
+    "new_y_bins": {
+      "30": 103,
+      "31": 50,
+      "32": 65,
+      "33": 140,
+      "34": 160,
+      "35": 114,
+      "36": 117,
+      "37": 173,
+      "38": 117,
+      "39": 124,
+      "40": 180,
+      "41": 243,
+      "42": 173,
+      "43": 198,
+      "44": 246,
+      "45": 211,
+      "46": 371,
+      "47": 347,
+      "48": 215,
+      "49": 51,
+      "54": 43,
+      "55": 56,
+      "56": 63,
+      "57": 54,
+      "58": 41
+    },
+    "banks": [
+      {
+        "bank": "g_u_lf1_u_vp_g_ln_1_u_cst_hi_gd_s_0_u",
+        "width": 256,
+        "valid_seat_preserved": [
+          986.58,
+          435.24
+        ],
+        "before_measured_span_y_um": 9.18,
+        "after_proposed_span_y_um": 45.9,
+        "max_data_displacement_um": 18.9,
+        "before_peak_flops_5um_y": 151,
+        "after_peak_flops_5um_y": 34
+      },
+      {
+        "bank": "g_u_lf1_u_vp_g_ln_10_u_cst_hi_gd_s_0_u",
+        "width": 256,
+        "valid_seat_preserved": [
+          961.956,
+          432.54
+        ],
+        "before_measured_span_y_um": 9.72,
+        "after_proposed_span_y_um": 47.52,
+        "max_data_displacement_um": 20.088,
+        "before_peak_flops_5um_y": 138,
+        "after_peak_flops_5um_y": 33
+      },
+      {
+        "bank": "g_u_lf1_u_vp_g_ln_11_u_cst_hi_gd_s_0_u",
+        "width": 256,
+        "valid_seat_preserved": [
+          987.66,
+          397.44
+        ],
+        "before_measured_span_y_um": 10.26,
+        "after_proposed_span_y_um": 51.3,
+        "max_data_displacement_um": 21.276,
+        "before_peak_flops_5um_y": 132,
+        "after_peak_flops_5um_y": 32
+      },
+      {
+        "bank": "g_u_lf1_u_vp_g_ln_7_u_cst_hi_gd_s_0_u",
+        "width": 256,
+        "valid_seat_preserved": [
+          994.356,
+          426.06
+        ],
+        "before_measured_span_y_um": 9.18,
+        "after_proposed_span_y_um": 45.9,
+        "max_data_displacement_um": 19.008,
+        "before_peak_flops_5um_y": 148,
+        "after_peak_flops_5um_y": 32
+      },
+      {
+        "bank": "g_u_lf1_u_vp_g_ln_0_u_cst_hi_gd_s_0_u",
+        "width": 256,
+        "valid_seat_preserved": [
+          1024.11,
+          479.79
+        ],
+        "before_measured_span_y_um": 9.18,
+        "after_proposed_span_y_um": 36.45,
+        "max_data_displacement_um": 17.604,
+        "before_peak_flops_5um_y": 145,
+        "after_peak_flops_5um_y": 51
+      },
+      {
+        "bank": "g_u_lf1_u_vp_g_ln_4_u_cst_hi_gd_s_0_u",
+        "width": 256,
+        "valid_seat_preserved": [
+          962.118,
+          328.32
+        ],
+        "before_measured_span_y_um": 9.18,
+        "after_proposed_span_y_um": 45.9,
+        "max_data_displacement_um": 19.386,
+        "before_peak_flops_5um_y": 136,
+        "after_peak_flops_5um_y": 35
+      },
+      {
+        "bank": "g_u_lf1_u_vp_g_ln_13_u_cst_hi_gd_s_0_u",
+        "width": 256,
+        "valid_seat_preserved": [
+          960.876,
+          396.63
+        ],
+        "before_measured_span_y_um": 9.45,
+        "after_proposed_span_y_um": 47.52,
+        "max_data_displacement_um": 19.926,
+        "before_peak_flops_5um_y": 141,
+        "after_peak_flops_5um_y": 38
+      },
+      {
+        "bank": "g_u_lf1_u_vp_g_ln_3_u_cst_hi_gd_s_0_u",
+        "width": 256,
+        "valid_seat_preserved": [
+          1027.08,
+          489.24
+        ],
+        "before_measured_span_y_um": 9.18,
+        "after_proposed_span_y_um": 28.89,
+        "max_data_displacement_um": 24.03,
+        "before_peak_flops_5um_y": 141,
+        "after_peak_flops_5um_y": 49
+      },
+      {
+        "bank": "g_u_lf1_u_vp_g_ln_8_u_cst_hi_gd_s_0_u",
+        "width": 256,
+        "valid_seat_preserved": [
+          1010.556,
+          488.16
+        ],
+        "before_measured_span_y_um": 9.72,
+        "after_proposed_span_y_um": 29.16,
+        "max_data_displacement_um": 22.356,
+        "before_peak_flops_5um_y": 127,
+        "after_peak_flops_5um_y": 48
+      },
+      {
+        "bank": "g_u_lf1_u_vp_g_ln_14_u_cst_hi_gd_s_0_u",
+        "width": 256,
+        "valid_seat_preserved": [
+          979.884,
+          357.75
+        ],
+        "before_measured_span_y_um": 9.18,
+        "after_proposed_span_y_um": 45.9,
+        "max_data_displacement_um": 19.17,
+        "before_peak_flops_5um_y": 134,
+        "after_peak_flops_5um_y": 34
+      },
+      {
+        "bank": "g_u_lf1_u_vp_g_ln_15_u_cst_hi_gd_s_0_u",
+        "width": 256,
+        "valid_seat_preserved": [
+          960.876,
+          357.48
+        ],
+        "before_measured_span_y_um": 9.18,
+        "after_proposed_span_y_um": 45.9,
+        "max_data_displacement_um": 19.278,
+        "before_peak_flops_5um_y": 136,
+        "after_peak_flops_5um_y": 34
+      },
+      {
+        "bank": "g_u_lf1_u_vp_g_ln_6_u_cst_hi_gd_s_0_u",
+        "width": 256,
+        "valid_seat_preserved": [
+          961.038,
+          460.89
+        ],
+        "before_measured_span_y_um": 9.72,
+        "after_proposed_span_y_um": 48.6,
+        "max_data_displacement_um": 19.926,
+        "before_peak_flops_5um_y": 142,
+        "after_peak_flops_5um_y": 36
+      },
+      {
+        "bank": "g_u_lf1_u_vp_g_ln_9_u_cst_hi_gd_s_0_u",
+        "width": 256,
+        "valid_seat_preserved": [
+          986.04,
+          465.75
+        ],
+        "before_measured_span_y_um": 9.18,
+        "after_proposed_span_y_um": 45.63,
+        "max_data_displacement_um": 19.116,
+        "before_peak_flops_5um_y": 149,
+        "after_peak_flops_5um_y": 32
+      },
+      {
+        "bank": "g_u_lf1_u_vp_g_ln_2_u_cst_hi_gd_s_0_u",
+        "width": 256,
+        "valid_seat_preserved": [
+          962.118,
+          567.81
+        ],
+        "before_measured_span_y_um": 9.45,
+        "after_proposed_span_y_um": 47.25,
+        "max_data_displacement_um": 21.168,
+        "before_peak_flops_5um_y": 130,
+        "after_peak_flops_5um_y": 39
+      }
+    ],
+    "fixed_other_cells": 5973,
+    "unmodified_reserved_plan_sites": 5741,
+    "blocked_macro_regions": 6,
+    "hotspot_10um_square_peak_before": 257,
+    "hotspot_10um_square_peak_after": 122
+  },
+  "path_screen": {
+    "mode": "Measured placed-netlist connectivity and coordinates, hypothetical movement. Transparent-buffer paths and nearest macro boundary. No RC/detailed route claim.",
+    "geometry_sha256": "9cbd1c8eed9918a40f66f2bd1da66ab6476469b005244f69beca96844594bb92",
+    "moved_payload_flops": 3584,
+    "mapped_data_paths": 7168,
+    "observable_sources": 3584,
+    "worst_leg_before_um": 424.49400000000014,
+    "worst_leg_after_um": 423.198,
+    "new_over_405": 0,
+    "old_over_405": 22,
+    "after_over_405": 17,
+    "new_over_580": 0,
+    "old_over_580": 0,
+    "after_over_580": 0
+  },
+  "stock_bank_preparation": {
+    "type": "ot_s81sl_leaf__t39",
+    "operations_applied": 14,
+    "stale": 0,
+    "native_banks": 103,
+    "native_binding": "historical layered retained t39, normalized generator proof, current physical keys equal",
+    "bound_sha256": "6f2c982bf09f20d0aa78679e0109f573d3e27f6a4e3410fb08bb94e6175cb97b",
+    "stock_runtime": "a7b85d871691",
+    "emitted_place_hook": "/srv/opentallas-scratch2/claude/S81-LEAFBCAST/corridor_1201/t39/soft_cs_candidate.tcl",
+    "sta_or_route": "pending exact latest physical trial"
+  }
+}
