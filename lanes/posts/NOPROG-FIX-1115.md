@@ -1113,3 +1113,13 @@
   NO-PROGRESS epyc10 svc_lo_dsdv_svc_rs__t3 3_5_place_dp stage 10.6 h job 14.3 h: no new meaningful log line for 10.6 h; last: [INFO DPL-1101] Legalizing using diamond search.
   NO-PROGRESS epyc7 kv_c0d7 drt stage 7.3 h job 7.3 h: no new meaningful log line for 6.7 h; last: [INFO DRT-0195] Start 0th optimization iteration.
   NO-PROGRESS epyc9 s81_c085 drt stage 7.3 h job 7.3 h: no new meaningful log line for 6.9 h; last: [INFO DRT-0195] Start 0th optimization iteration.
+- 2026-12-02 04:22 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-02 04:22 PST: 293 running jobs, PROGRESSING 270, PLATEAU 7, SLOW 7, NO-PROGRESS 9 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS intel1 kv_c0d7 STATUS stage 26.6 h job 26.6 h: no new meaningful log line for 17.6 h; last: 2026-12-01 11:45:22 PST done
+  NO-PROGRESS epyc8 svc_lo_dsdv_svc_rs_w__t1 3_5_place_dp stage 15.4 h job 18.6 h: no new meaningful log line for 15.3 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS intel2 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 12.4 h job 14.9 h: no new meaningful log line for 12.4 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 svc_lo_dsdv_svc_rs__t5 3_5_place_dp stage 11.9 h job 15.2 h: no new meaningful log line for 11.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 svc_lo_dsdv_svc_rs__t4 3_5_place_dp stage 11.9 h job 15.3 h: no new meaningful log line for 11.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS intel2 svc_hi_dsdv_svc_rs__t6 3_5_place_dp stage 11.6 h job 14.7 h: no new meaningful log line for 11.6 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 svc_lo_dsdv_svc_rs__t3 3_5_place_dp stage 11.6 h job 15.3 h: no new meaningful log line for 11.6 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc7 kv_c0d7 drt stage 8.3 h job 8.3 h: no new meaningful log line for 7.7 h; last: [INFO DRT-0195] Start 0th optimization iteration.
+  NO-PROGRESS epyc9 s81_c085 drt stage 8.3 h job 8.3 h: no new meaningful log line for 7.9 h; last: [INFO DRT-0195] Start 0th optimization iteration.
