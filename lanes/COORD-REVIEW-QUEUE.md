@@ -42798,3 +42798,4 @@ FAILED [AUTOPILOT 67d1e69cd204] 2026-12-02 00:56:20 PST AUTOPILOT -> KIT-WAVE-3:
   [redirect] KV-HGHI -> KV-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-02 01:03 PST HOST-DOWN epyc13 since 12-02 08:59 UTC: timeout
 - 2026-12-02 01:03 PST CANCELLED [FLEET-WATCH-1015 -> S81-SERDES] UNSIGNABLE watchdog cancelled 1 job(s) (>3 h, measured unable to sign; ot-run --cancel --reason design): intel2 oth-ubuntu-1999140-1796171682 serdes__t13 (GRT overflow flat: overflow 21416 at iteration 20 -> 21233 at iteration 25: flat for 5 iterations; job age 8.4 h; NOTICE; he job's scope; per-host '0 scope(s)' lines above mean nothing was left to stop)). Evidence lanes/CANCEL-UNSIGNABLE-1120.tsv; kit dirs kept.
+- 2026-12-02 01:04 PST HOST-DOWN epyc13 since 12-02 08:59 UTC: timeout
