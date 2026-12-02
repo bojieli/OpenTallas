@@ -1,0 +1,5 @@
+{"id": "stagebal-cellcap-1201", "knob": "OT_STAGEBAL_CELL_CAP", "to": "max(400000, container GB x OT_STAGEBAL_CELLS_PER_GB=12000)", "owner": "K1b",
+ "tests": "tools/die_plan/test_stage_balance_default.py 10 passed (cap guard with explicit cap, new default_cap scaling test) in worktree K1b/wt on intel2",
+ "smoke": {"die": "qwen_kvsys", "type": "kv3_pc_v1__cl7f648944__r8e7d31598", "stage": "place", "crash": false,
+           "evidence": "native stage_balance_report.sh replay of the patched stage_balance.tcl on the saved 3_place.odb of the 424k-cell kit KVT-PC-HSL/..._1201141833, no explicit cap, 80 GB container: no STAGEBAL SKIP cell-cap; balancer ran, 1964 flops moved, groups_fail 3658->3601, STAGEBAL_REPORT_DONE, exit 0 (ot-run oth-ubuntu-3907808-1796186676, epyc13:/srv/opentallas-scratch2/claude/K1b-sbr.log)"},
+ "tool_ab": {"exempt": "only lifts the cell-count skip guard of the balancer that is already the kit-wave default (COORD 506f8ff); knob values unchanged for kits under the old cap"}}
