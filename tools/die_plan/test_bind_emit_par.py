@@ -261,8 +261,9 @@ def test_allocated_cpus_respects_fleet_lease(monkeypatch):
     assert EP.allocated_cpus({"OT_HEAVY_THREADS": "junk", "OT_RUN_THREADS": "2"}) <= 2
 
 
-def test_mem_jobs():
+def test_mem_jobs(monkeypatch):
     G = 1 << 30
+    monkeypatch.setenv("OT_BIND_EMIT_DELTA_SLOTS", "0")        # the old model; the slot model is tested in test_bind_emit_slots.py
     assert EP.mem_jobs(rss=8 * G, limit=110 * G) == 15                 # KV: 8 GB parent, ot-run --mem 110
     assert EP.mem_jobs(rss=8 * G, limit=24 * G) == 2
     assert EP.mem_jobs(rss=8 * G, limit=9 * G) == 1

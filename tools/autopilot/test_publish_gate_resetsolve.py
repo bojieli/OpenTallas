@@ -19,8 +19,9 @@ def test_mirror_matches_pre():
 
 
 def _cmd(monkeypatch, env):
-    for k in ("OT_RESETPUB_SOLVE",):
+    for k in ("OT_RESETPUB_SOLVE", "OT_PRE_GENDRY_SAMPLE"):
         monkeypatch.delenv(k, raising=False)
+    monkeypatch.setenv("OT_PUBGATE_FAST", "0")          # the knob under test here is the reset solve; fast mode is tested below
     for k, v in env.items():
         monkeypatch.setenv(k, v)
     seen = {}
@@ -39,3 +40,17 @@ def test_forward_explicit_only(monkeypatch):
     assert _cmd(monkeypatch, {}).startswith("python3 -I -c ")
     assert _cmd(monkeypatch, {"OT_RESETPUB_SOLVE": "1"}).startswith("OT_RESETPUB_SOLVE=1 python3 -I -c ")
     assert _cmd(monkeypatch, {"OT_RESETPUB_SOLVE": "0"}).startswith("OT_RESETPUB_SOLVE=0 python3 -I -c ")
+
+
+def test_fast_mode_samples_gendry(monkeypatch):
+    monkeypatch.delenv("OT_RESETPUB_SOLVE", raising=False)
+    monkeypatch.delenv("OT_PRE_GENDRY_SAMPLE", raising=False)
+    monkeypatch.delenv("OT_PUBGATE_FAST", raising=False)
+    seen = []
+
+    class R:
+        returncode, stdout, stderr = 0, "", ""
+    for full in (False, True):
+        PG.static_remote("localhost", "/tmp/w", "/t", QC, "", "0" * 64, runner=lambda argv, **kw: seen.append(argv[-1]) or R(), full=full)
+    assert seen[0].startswith("OT_PRE_GENDRY_SAMPLE=family python3 -I -c ")      # blocking gate: one type per family
+    assert seen[1].startswith("python3 -I -c ")                                  # --full: every type
