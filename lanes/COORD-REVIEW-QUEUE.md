@@ -40784,3 +40784,4 @@ FAILED [AUTOPILOT abb3b68a0693] 2026-12-01 18:26:17 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-01 18:35 PST AUTO-EXPORT qwen_compute/sle_hc2__cl9c4c4509__cl3edce1b8 (spool epyc9:/srv/opentallas-scratch2/claude/autopilot/closed/qwen_compute/sle_hc2__cl9c4c4509__cl3edce1b8__eb1e73448b/kit/signoff/signoff.json) RTX-FULL-AGI-META qwen_compute/sle_hc2__cl9c4c4509__cl3edce1b8__ax_be2d9999a7 (full record rtx-pro, metadata+display AGIdock), ODB sha be2d9999a714, record eee9ead94789, TT 48.37 FF -98.69 (hold, input-port starts only; internal >= 0), INDEX rows on both
 - 2026-12-01 18:35 PST HOST-UP epyc13 after 7 min
 - 2026-12-01 18:35 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 0770aba07e65: RuntimeError: /srv/opentallas-scratch2/claude/rt: 69 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
+- 2026-12-01 18:36 PST HOST-UP epyc13 after 8 min
