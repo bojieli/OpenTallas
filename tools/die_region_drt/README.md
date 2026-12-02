@@ -251,3 +251,26 @@ Windows never overlap.
    V`; S81: `libs_<c>.txt` lists + `latency_<c>.tcl` with `set_clock_latency V [get_pins ...]`); both are accepted.
 
 Results: `results/physical/die_region_drt_1012/`.
+
+### Native partition clock endpoints
+
+The combined clock/signal GRT can preserve synthetic die boundary terminals for
+the existing clock arrival readout. A detailed-route packet can instead use
+the actual partition input pins. Prepare a separate checkpoint from the same
+kit's clock tree and GRT database:
+
+```sh
+openroad -exit -python tools/die_region_drt/clock_native_bind.py \
+  --checkpoint ckpt_grt.odb --clock-tree kit/clock/tree.json \
+  --output ckpt_native.odb --bindings native-clock-bindings.json
+```
+
+Pass `ckpt_native.odb` as the input to the stock tile planner and merge. The
+tool retains the clock cells, leaf net names, established upper-layer guides
+and die-owned tap wiring. It replaces the partition tap stand-ins with native
+M7 inputs on the existing leaf nets and adds local M7 access guides. The stock
+router selects access points, vias and drop metal. A cut through a partition
+uses the existing intruder pin mechanism at the exact pin coordinates. During
+merge, the checkpoint's actual partition pin is the terminal checked by the
+connectivity audit. The `--port` option limits a diagnostic to named leaf
+ports. Verify the merged physical drops and DRC before using routed RC.
