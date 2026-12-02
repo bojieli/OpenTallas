@@ -44,3 +44,24 @@ def test_cal_pin_edges_adds_the_extra_and_component_keeps_two():
 def test_logical_port_rows_count():
     rows = [dict(inst=f'kvpc{q}', port='i_grp', side='sink', bits=[0, 127], D=1) for q in range(4)]
     assert P.plan_pc_group_extra(_plan({'kv3_pc_x': {'relay_depth': rows}})) == 1
+
+
+def test_priced_extra_group_stage_costs_zero_token_cycles():
+    """KV-TIMING-R2 12-01 exact price (compile_all, die profile, plan D=0 vs D=1 on the group port): the extra o_pc register stage
+    moves the K-go calendar event one edge earlier (kgo_event 267 -> 266) and costs 0 core edges per token: stage_end, lead_k/lead_v,
+    ring margins, the attention window and the boot image sizes are unchanged. (emb_fill FAIL margin -158 is a pre-existing main result, identical at D=0 and D=1.)"""
+    try:
+        ages = json.loads((P.ROOT / P.AGES).read_text())
+        res = {}
+        for d in (0, 1):
+            pr = P.profile('die', ages)
+            pr['cal_pin_edges'] = P.CAL_PIN_EDGES + d
+            res[d] = P.compile_all(pr, 0x0b0b, None)
+    except FileNotFoundError as e:
+        pytest.skip(f'compile inputs not checked out: {e}')
+    a, b = res[0], res[1]
+    assert b['leads']['kgo_event'] == a['leads']['kgo_event'] - 1
+    for k in ('k', 'v', 'start_lead', 'law'):
+        assert b['leads'][k] == a['leads'][k]
+    assert b['layer']['rows'][0]['roots'] == a['layer']['rows'][0]['roots']   # stage1 roots incl. stage_end
+    assert b['attention'] == a['attention']
