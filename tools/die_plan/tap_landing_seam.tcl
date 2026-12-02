@@ -8,7 +8,24 @@
 # capture sinks (u_bin_<k>/...) are both on tap nets, all of them go to ONE tap: the tap nearest their centroid that carries
 # NO hard clock pin, preferring one with room under the cap within the radius.  A landing already on one hard-free tap is
 # left alone.  Clock pins only; no data, reset or cell change.  Moved pins are pinned against later cap passes.
+# KV-PUB 12-01 (hub_Wo/Eo post-CTS skew, KV-TIMING-R2 census): with the plan sink region rule on (clock.tap_span_um ->
+# OT_TAP_SPAN_UM > 0) a landing only joins a tap whose non-macro sink box stays within W + H <= span (or does not grow).
+# The seam used to take the nearest hard-free tap at ANY distance, which put 330 + 185 sinks into clk_t216 (2189 um box, tap
+# insertion 1297 ps vs 250 target).  No tap fits: the landing is left where it is (WARN SPAN), never moved across the die.
 namespace eval ::ot_landing_seam {
+ proc box_grow {box x y} {
+  if {$box eq {}} { return [list $x $y $x $y] }
+  lassign $box x0 y0 x1 y1
+  list [expr {min($x0,$x)}] [expr {min($y0,$y)}] [expr {max($x1,$x)}] [expr {max($y1,$y)}]
+ }
+ proc box_fits {box pts span} {
+  if {$span <= 0} { return 1 }
+  set nb $box
+  foreach p $pts { set nb [box_grow $nb [lindex $p 0] [lindex $p 1]] }
+  if {$nb eq $box} { return 1 }
+  lassign $nb x0 y0 x1 y1
+  expr {($x1 - $x0) + ($y1 - $y0) <= $span}
+ }
  proc run {} {
   global ct_taps ct_pinned ct_group_owned
   set blk [ord::get_db_block]
@@ -17,6 +34,9 @@ namespace eval ::ot_landing_seam {
   set rad_um [expr {[info exists ::env(OT_TAP_REASSIGN_UM)] && $::env(OT_TAP_REASSIGN_UM) ne "" ? $::env(OT_TAP_REASSIGN_UM) : 200.0}]
   if {[info exists ::env(OT_TAP_SEAM_RADIUS_UM)] && $::env(OT_TAP_SEAM_RADIUS_UM) ne ""} { set rad_um $::env(OT_TAP_SEAM_RADIUS_UM) }
   set rad [expr {$rad_um*$dbu}]
+  set span 0
+  if {[info exists ::env(OT_TAP_SPAN_UM)] && [string is double -strict $::env(OT_TAP_SPAN_UM)] && $::env(OT_TAP_SPAN_UM) > 0} { set span [expr {$::env(OT_TAP_SPAN_UM)*$dbu}] }
+  set tbox {}
   set tapxy {}; set tapnet {}; set load {}; set hard {}; set grp {}; set side {}
   foreach tp $ct_taps {
    set net [lindex $tp 1]; set nm [$net getName]
@@ -26,6 +46,7 @@ namespace eval ::ot_landing_seam {
     dict incr load $nm
     set inst [$it getInst]
     if {![catch {[$inst getMaster] isBlock} hb] && $hb eq "1"} { dict set hard $nm 1; continue }
+    if {$span > 0} { lassign [$inst getLocation] bx by; dict set tbox $nm [box_grow [expr {[dict exists $tbox $nm] ? [dict get $tbox $nm] : {}}] $bx $by] }
     if {[[$it getMTerm] getName] ni {CLK CLKN CK CKN}} continue
     set iname [$inst getName]
     if {[regexp {(?:^|[/.])u_cland_([A-Za-z0-9_]+)/} $iname -> k]} { dict lappend grp $k $it; dict set side $k,c 1 } \
@@ -46,16 +67,20 @@ namespace eval ::ot_landing_seam {
    set cx [expr {$sx / $n}]; set cy [expr {$sy / $n}]
    if {[dict size $own] == 1 && ![dict exists $hard [lindex [dict keys $own] 0]]} { incr nok; continue }
    # best = nearest hard-free tap with room within the radius; else nearest hard-free within the radius; else nearest hard-free
+   set gpts {}
+   if {$span > 0} { foreach it $its { lappend gpts [[$it getInst] getLocation] } }
    set best ""; set bd 0; set bclass 9
    dict for {nm xy} $tapxy {
     if {[dict exists $hard $nm] || [lindex $xy 0] eq ""} continue
+    if {$span > 0 && ![box_fits [expr {[dict exists $tbox $nm] ? [dict get $tbox $nm] : {}}] $gpts $span]} continue
     set d [expr {abs($cx - [lindex $xy 0]) + abs($cy - [lindex $xy 1])}]
     set mine [expr {[dict exists $own $nm] ? [dict get $own $nm] : 0}]
     set room [expr {[dict get $load $nm] - $mine + $n <= $cap}]
     set cl [expr {$d <= $rad ? ($room ? 0 : 1) : 2}]
     if {$best eq "" || $cl < $bclass || ($cl == $bclass && $d < $bd)} { set best $nm; set bd $d; set bclass $cl }
    }
-   if {$best eq ""} { puts "OT_TAP_LANDING_SEAM WARN $k: no hard-free tap"; incr nwarn; continue }
+   if {$best eq ""} { puts "OT_TAP_LANDING_SEAM WARN $k: no hard-free tap[expr {$span > 0 ? { within the sink span (SPAN, landing left in place)} : {}}]"; incr nwarn; continue }
+   if {$span > 0} { foreach p $gpts { dict set tbox $best [box_grow [expr {[dict exists $tbox $best] ? [dict get $tbox $best] : {}}] [lindex $p 0] [lindex $p 1]] } }
    if {$bclass > 0} { incr nwarn }
    set bnet [dict get $tapnet $best]; set mv 0
    foreach it $its {

@@ -85,6 +85,18 @@ def test_full_tap_prefers_room():
     assert [nets[f'ck{i}'] for i in range(2, 7)] == ['tC'] * 5
 
 
+def test_span_rule_keeps_landing_out_of_a_far_tap():
+    # tB box (x 60..80) plus the landing (x 10..80) is 70 wide: over a 50 um span the landing stays on its taps (WARN SPAN)
+    out, nets = run('set ::env(OT_TAP_LANDING_SEAM) 1\nset ::env(OT_TAP_SPAN_UM) 50')
+    assert nets['ck2'] == 'tA' and nets['ck3'] == 'tB' and nets['ck5'] == 'tA'
+    assert 'SPAN, landing left in place' in out
+
+
+def test_span_rule_wide_enough_moves_as_before():
+    out, nets = run('set ::env(OT_TAP_LANDING_SEAM) 1\nset ::env(OT_TAP_SPAN_UM) 200')
+    assert [nets[f'ck{i}'] for i in range(2, 7)] == ['tB'] * 5
+
+
 def test_typed_order_opt_in_exports_only_the_selected_dependency():
     from gen_phys import tap_landing_seam_exports
 
