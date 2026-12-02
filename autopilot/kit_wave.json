@@ -38517,6 +38517,23 @@
      "release_proof": "exact repaired parent PDN and visual route review",
      "no_expiry": true,
      "renewed_at": 1796170675.5157104
+    },
+    {
+     "id": "crs4-hidden-macro-short-866fe34574-pv11b6518d",
+     "plan_sha": "866fe34574fb4f11e6ecfa3997f710edacf7a73c2e4ddc35cbe6b6d3203fba11",
+     "items": [
+      "col_h9_r2__t1__cl774acf45__pv11b6518d"
+     ],
+     "route": true,
+     "release": [],
+     "owner": "S81-BIND",
+     "cause": "C-HIDDEN-MACRO-SHORT: exact packed CRS4 representative adds 1661 M4/M5 hard-core markers with signed child GDS",
+     "reason": "S81-BIND: exact representative has real M4/M5 hard-core shorts/spacing and zero new parent-only markers. Preserve the route hold pending corrected truthful hard-core metal/OBS and exact merged parent DRC evidence.",
+     "evidence": "epyc13:/srv/opentallas-scratch2/claude/S81-CRS4/core-gds-inputs-1201/merged_rep_proof/merged_gds_drc/verdict.json",
+     "evidence_sha256": "4a80e4320a83644cd6436d41686bdd464d063fc4d05632178a12803c88efe75c",
+     "release_proof": "exact repaired parent route, signed real child GDS, zero hard-core and outside DRC markers, and renewed viewed geometry",
+     "no_expiry": true,
+     "renewed_at": 1796175207.6239133
     }
    ],
    "planned_events": [
