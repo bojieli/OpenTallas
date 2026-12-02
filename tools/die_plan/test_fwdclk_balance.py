@@ -77,11 +77,19 @@ MOCK = r"""
 namespace eval odb {}
 set ::log {}
 set ::cnt 0
-proc mkobj {kind} { incr ::cnt; set o "o${::cnt}_$kind"; set ::st($o,net) ""; set ::st($o,dt) 0; set ::alive($o) 1
+proc mkobj {kind} { incr ::cnt; set o "o${::cnt}_$kind"; set ::st($o,net) ""; set ::st($o,dt) 0; set ::st($o,name) ""; set ::alive($o) 1
   proc $o {cmd args} "mockdo $o \$cmd \$args"; return $o }
 proc mockdo {o cmd a} {
   switch -- $cmd {
     getNet { return $::st($o,net) }
+    getName { return $::st($o,name) }
+    rename {
+      set new [lindex $a 0]
+      if {$::st($o,dt) || [info exists ::names($new)]} { return 0 }
+      set ::st($o,name) $new
+      set ::names($new) 1
+      return 1
+    }
     connect { set ::st($o,net) [lindex $a 0] }
     disconnect { set ::st($o,net) "" }
     isDoNotTouch { return $::st($o,dt) }
@@ -123,6 +131,28 @@ puts [llength [array names ::alive *_dbInst]]
 """)
     # 2 inserts chain port <- b1 <- b2; drop restores b1; rollback destroys b1 and puts the port back on its own net, dont_touch kept
     assert out == ["1", "1", "1", "2", "1", "1", "1", "0"]
+
+
+def test_padded_output_keeps_distinct_export_name_and_rollback():
+    out = tcl(MOCK + r"""
+set port [dict get $r port]
+set ::st($orig,name) $port
+set ::names(ot_fwb_src_fclk_out_x_0_) 1
+ot_fwb_export_names $blk [list $r]
+puts [expr {[$orig getName] eq $port}]
+set r [ot_fwb_insert $blk BUF A Y $r]
+set leaf [$bt getNet]
+ot_fwb_export_names $blk [list $r]
+puts [$orig getName]
+puts [expr {[$bt getNet] eq $leaf && [[lindex [dict get $r made] 0]_A getNet] eq $orig}]
+puts [$orig isDoNotTouch]
+puts [ot_fwb_rollback $blk]
+puts [expr {[$orig getName] eq $port && [$bt getNet] eq $orig && [$orig isDoNotTouch]}]
+""")
+    assert out == [
+        "1", "OT_FWB", "EXPORT", "fclk_out_x[0]", "source", "net", "ot_fwb_src_fclk_out_x_0__1",
+        "ot_fwb_src_fclk_out_x_0__1", "1", "1", "1", "1",
+    ]
 
 
 def test_rerun_names_are_unique():
