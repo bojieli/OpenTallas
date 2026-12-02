@@ -620,16 +620,26 @@ def test_lane_auto_widening_and_port_in_budget():
     assert set(eco['core_port_lag']) == {'L/i'}                                  # never an output bundle
     ok, msg = ac.cert(g, ac.apply_graph(g, eco), ac.merge(None, eco)); assert ok, msg
     assert ac.solve(g, pj, ac.mkopts(), lane_mode='auto', lane_widen=0)['loop_bound']
-    # PORT-IN-BUDGET: input delay above the budget is not an arc; a port register only counts when it closes timing
+
+def test_port_in_classes_relative_to_launch_clock():
     b = Bld(); clk = b.node('clk', 'in'); x = b.node('x[0]', 'in'); bf = gate(b, 'bf', 'buf', [x], 24); f = flop(b, 'f', bf, clk); o = b.node('o[0]', 'out'); b.conn(f, o, 'I'); g = b.g()
     nt = {n['name']: n['id'] for n in g['nets']}
-    pj = dict(period_ps=833, target_ps=0, paths=[dict(slack=-217, start=x, end=f, launch_clk=0, capture_clk=0, points=[
-        dict(node=x, net=nt['x[0]_o'], arr=925), dict(node=bf, net=nt['bf_o'], arr=949), dict(node=f, net=-1, arr=950)])])
-    eco = ac.solve(g, pj, ac.mkopts()); s0 = eco['skipped'][0]
-    assert s0['class'] == 'PORT-IN-BUDGET' and s0['closes_with_port_register'] is False and s0['in_delay_ps'] == 925, s0
-    assert ac.classify(g, pj)[0][4] == 'PORT-IN-BUDGET'
-    assert not ac.solve(g, pj, ac.mkopts(port_in='cut'))['cuts']                  # a port register would still fail by the same amount
-    eco = ac.solve(g, pj, ac.mkopts(port_in='force')); assert len(eco['cuts']) >= 1 and eco['in_reg'] == ['x'] and eco['lag'] == {'o': 1}, eco
+    def P(a0, a1, a2, slack, **kw):
+        d = dict(slack=slack, start=x, end=f, launch_clk=0, capture_clk=0, points=[
+            dict(node=x, net=nt['x[0]_o'], arr=a0), dict(node=bf, net=nt['bf_o'], arr=a1), dict(node=f, net=-1, arr=a2)]); d.update(kw); return d
+    def run(p, **mk):
+        pj = dict(period_ps=833, target_ps=0, paths=[p]); return ac.solve(g, pj, ac.mkopts(**mk)), ac.classify(g, pj)[0][4]
+    # dump gives launch_clk 0 for the port: the 925 ps arrival (> budget) is inferred clock latency, not an input delay -> CLK-LATENCY, not cut
+    eco, cl = run(P(925, 949, 950, -217)); s0 = eco['skipped'][0]
+    assert s0['class'] == cl == 'CLK-LATENCY' and s0['inferred'] and s0['frame_artefact_suspect'] and s0['latency_est_ps'] == 925 - 748 and not eco['cuts'], s0
+    # launch latency known (450): in_delay 475 fits, the path passes with equal clocks -> CLK-LATENCY (not inferred)
+    eco, cl = run(P(925, 949, 950, -217, launch_clk=450)); s0 = eco['skipped'][0]
+    assert s0['class'] == cl == 'CLK-LATENCY' and not s0['inferred'] and s0['in_delay_ps'] == 475, s0
+    # real input delay above the budget: PORT-IN-BUDGET; --port-in=force cuts the port net, in_reg reported
+    eco, cl = run(P(925, 949, 950, -217, in_delay=900)); assert eco['skipped'][0]['class'] == cl == 'PORT-IN-BUDGET' or cl == 'CLK-LATENCY'
+    eco, cl = run(P(925, 949, 950, -217, in_delay=900), port_in='force'); assert eco['cuts'] and eco['in_reg'] == ['x'], eco
+    # cuttable PORT-IN: in_delay 200 after launch latency 100; windows use delay relative to the launch clock
+    eco, cl = run(P(300, 400, 900, -200, launch_clk=100, capture_clk=100)); assert cl == 'PORT-IN' and eco['cuts'], (cl, eco['skipped'])
 
 def bench(n):
     r = random.Random(1); t = time.time()

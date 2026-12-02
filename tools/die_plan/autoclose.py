@@ -41,7 +41,7 @@ def dump_json(o, p):
     with op(p, 'wt') as f:
         json.dump(o, f)
 
-DEF_OPTS = dict(port_in='skip', reset_free=False, static_re=None, elastic_re=None, bundle_re=None, bundles=None,
+DEF_OPTS = dict(port_in='skip', clk_latency='skip', reset_free=False, static_re=None, elastic_re=None, bundle_re=None, bundles=None,
                 async_re=None, recovery='skip', latch='skip', latch_frac=0.5, arc_wire=False,
                 lane_keys=None, lane_groups=None)
 
@@ -439,6 +439,27 @@ def lane_requests(M, pj, status, Pp, clk2q, o=None):
     out.sort(key=lambda r: r['worst_slack'])
     return out
 
+def port_decomp(p, Pp, ideal=False):
+    """judge a port-start path by data delay relative to its launch clock, never by absolute arrival.
+    cls: PORT-IN (cuttable; shift = launch latency to subtract), PORT-IN-BUDGET (in_delay alone exceeds the budget),
+    CLK-LATENCY (would pass with capture_clk == launch_clk: the miss is a clock-latency difference of this frame).
+    The dump gives launch_clk 0 for port starts when the clocks are ideal: then the latency is unknown (inferred=True)."""
+    pts = p['points']; arr0 = pts[0]['arr']; launch = p.get('launch_clk') or 0.0; cap = p.get('capture_clk') or 0.0
+    indel = p.get('in_delay'); d = dict(launch_clk=launch, capture_clk=cap, skew_ps=cap - launch, inferred=False, shift=0.0)
+    if indel is None and launch: indel = arr0 - launch
+    if launch or cap:
+        if p['slack'] - cap + launch >= 0:
+            d.update(cls='CLK-LATENCY', in_delay_ps=indel, frame_artefact_suspect=bool(ideal)); return d
+    if indel is None:
+        d['inferred'] = True
+        if arr0 > Pp:       # an input delay above the period is not plausible: the excess is clock latency of this frame
+            d.update(cls='CLK-LATENCY', in_delay_ps=None, latency_est_ps=arr0 - Pp, frame_artefact_suspect=True); return d
+        indel = arr0
+    d['in_delay_ps'] = indel
+    if indel > Pp: d['cls'] = 'PORT-IN-BUDGET'
+    else: d['cls'] = 'PORT-IN'; d['shift'] = launch
+    return d
+
 def arc_split(p, nodes, idx):
     """over-budget arc of a path that has no feasible window: ('wire', k, delay, node) when it is the last (pure net) arc, else ('cell', k, delay, node)"""
     pts = p['points']; m = len(pts) - 1; arr = [q['arr'] for q in pts]
@@ -633,7 +654,7 @@ def _solve1(g, pj, o=None, budget=None, state=None, it=None, price=64, unc=60, s
     skipped = []; loop_bound = []; deferred = []; accepted = []
     markA = bytearray(baseA); markT = bytearray(nc)
     paths = sorted([(p['slack'], i) for i, p in enumerate(pj['paths']) if p['slack'] < target])[:maxp]
-    wirecut = {}; latch_sum = {}; arc_cell = []; portcut = {}; port_budget = []
+    wirecut = {}; latch_sum = {}; arc_cell = []; portcut = {}
     def rec(i, cls, reason='', **extra):
         p = pj['paths'][i]
         skipped.append(dict(path=i, start=p.get('start'), end=p.get('end'), slack=p['slack'], cls=cls, reason=reason))
@@ -653,26 +674,29 @@ def _solve1(g, pj, o=None, budget=None, state=None, it=None, price=64, unc=60, s
                 continue
             Pp_i = o.get('latch_frac', 0.5) * period - unc - setup
         if len(pts) < 2: rec(i, 'ARC-CELL', 'single point', inst=nodes[si].get('name'), master=nodes[si].get('master')); continue
+        pw = p; force_port = False
+        if M['kind'][si] == 'in':
+            dd = port_decomp(p, Pp_i, bool(pj.get('ideal_clocks')))
+            ex = {k: v for k, v in dd.items() if k not in ('cls', 'shift')}
+            if dd['cls'] == 'CLK-LATENCY' and o.get('clk_latency', 'skip') != 'cut':
+                rec(i, 'CLK-LATENCY', 'miss is the launch/capture clock latency difference of this frame (not cuttable)', port=nodes[si].get('name'), **ex)
+                continue
+            if dd['cls'] == 'PORT-IN-BUDGET':
+                if o.get('port_in', 'skip') != 'force':
+                    rec(i, 'PORT-IN-BUDGET', 'input delay %.0f ps alone exceeds the budget %.0f ps' % (dd['in_delay_ps'], Pp_i), port=nodes[si].get('name'), **ex); continue
+                force_port = True
+            if dd.get('shift'):
+                pw = dict(p); pw['points'] = [dict(q, arr=q['arr'] - dd['shift']) for q in pts]
         jl = M['netpos'].get(pts[-2]['net'])
         if jl is not None and nsrc[jl] >= 0:
             if any(esn[e] == ei and erole[e] == 1 for e in range(ns[jl], ns[jl + 1])) and o.get('recovery', 'skip') != 'cut':
                 rec(i, 'RECOVERY', 'areset capture pin'); continue
-        i0, i1, cls = compute_window(p, Pp_i, clk2q, min_gain, win_ps)
+        if force_port: i0 = i1 = 0; cls = None; portcut[i] = M['nbund'].get(si) or nodes[si].get('name')
+        else: i0, i1, cls = compute_window(pw, Pp_i, clk2q, min_gain, win_ps)
         if cls:
-            t_, k_, d_, an_ = arc_split(p, nodes, M['idx'])
+            t_, k_, d_, an_ = arc_split(pw, nodes, M['idx'])
             if t_ == 'wire' and o.get('arc_wire'):
                 i0 = i1 = k_ - 1; wirecut[i] = k_ - 1
-            elif t_ == 'cell' and k_ == 0 and M['kind'][si] == 'in':
-                # the input port itself arrives (set_input_delay) later than the budget: not an arc; a register at the port (cut on the port net)
-                # only closes timing when the arrival at the port is within the budget, otherwise the port register fails by the same amount
-                closes = pts[0]['arr'] <= Pp_i
-                if o.get('port_in', 'skip') == 'force' or (o.get('port_in', 'skip') == 'cut' and closes):
-                    i0 = i1 = 0; portcut[i] = M['nbund'].get(si) or nodes[si].get('name')
-                else:
-                    rec(i, 'PORT-IN-BUDGET', 'input arrival %.0f ps at the port exceeds the budget %.0f ps (input delay): %s' % (
-                        pts[0]['arr'], Pp_i, 'a port register would close it' if closes else 'a port register cannot close it'),
-                        port=nodes[si].get('name'), in_delay_ps=pts[0]['arr'], budget_ps=Pp_i, closes_with_port_register=closes)
-                    port_budget.append(i); continue
             else:
                 nd = nodes[an_]
                 rec(i, 'ARC-WIRE' if t_ == 'wire' else 'ARC-CELL', 'over-budget arc %.0f ps into %s' % (d_, nd.get('name')),
@@ -1305,7 +1329,7 @@ def classify(g, pj, o=None, unc=60, setup=25, clk2q=60, min_gain=100):
         pts = p['points']; si = idx[pts[0]['node']]; ei = idx[pts[-1]['node']]; kd = M['kind']
         cls = None
         if (M['latch'][si] or M['latch'][ei]) and not latch_ok: cls = 'LATCH-START' if M['latch'][si] else 'LATCH-END'
-        elif kd[si] == 'in': cls = 'PORT-IN-BUDGET' if pts[0]['arr'] > Pp else 'PORT-IN'
+        elif kd[si] == 'in': cls = port_decomp(p, Pp, bool(pj.get('ideal_clocks')))['cls']
         elif kd[ei] == 'out': cls = 'PORT-OUT'
         else:
             jl = M['netpos'].get(pts[-2]['net']) if len(pts) > 1 else None
@@ -1345,7 +1369,8 @@ def main(argv=None):
         p.add_argument('--reset-free', action='store_true'); p.add_argument('--static-re'); p.add_argument('--elastic-re')
         p.add_argument('--bundle-re'); p.add_argument('--bundles'); p.add_argument('--async-re'); p.add_argument('--recovery', choices=['skip', 'cut'])
         p.add_argument('--latch', choices=['skip', 'cut']); p.add_argument('--latch-budget-frac', type=float, default=0.5)
-        p.add_argument('--port-in', choices=['skip', 'cut', 'force'], help='PORT-IN-BUDGET: cut on the port net when a port register closes (cut) or always (force)')
+        p.add_argument('--port-in', choices=['skip', 'cut', 'force'], help='force: also cut PORT-IN-BUDGET paths on the port net')
+        p.add_argument('--clk-latency', choices=['skip', 'cut'], help='cut CLK-LATENCY paths anyway (default skip)')
         p.add_argument('--arc-wire', action='store_true', help='allow a cut ON the net of an over-budget wire arc (mid-wire flop)')
         p.add_argument('--profile', choices=['free'], help='free: recovery=cut latch=cut arc-wire no FANIN-WIDE drop lag-price 1 lanes auto')
     s = sp.add_parser('solve'); s.add_argument('graph'); s.add_argument('paths'); s.add_argument('--out', required=True)
@@ -1368,7 +1393,7 @@ def main(argv=None):
         fr = getattr(A, 'profile', None) == 'free'
         return mkopts(reset_free=A.reset_free, static_re=A.static_re, elastic_re=A.elastic_re, bundle_re=A.bundle_re, bundles=bj,
                       async_re=A.async_re, recovery=A.recovery or ('cut' if fr else 'skip'), latch=A.latch or ('cut' if fr else 'skip'),
-                      latch_frac=A.latch_budget_frac, arc_wire=A.arc_wire or fr, port_in=A.port_in or ('cut' if fr else 'skip'))
+                      latch_frac=A.latch_budget_frac, arc_wire=A.arc_wire or fr, port_in=A.port_in or ('cut' if fr else 'skip'), clk_latency=A.clk_latency or 'skip')
     if A.cmd == 'solve':
         g = load_json(A.graph); pj = load_json(A.paths)
         st = load_json(A.state) if A.state and os.path.exists(A.state) else None
