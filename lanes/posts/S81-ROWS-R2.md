@@ -7,3 +7,4 @@
 - 2026-12-01 22:01 PST DONE [S81-ROWS-R2] ot-run oth-ubuntu-2509165-1796191049 on mighty-parakeet: rc=0 after 188 s, ended 06:00:31, log none, cmd: --crit --mem 8 --threads 4 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/S81-ROWS-R2/S6 -- python3 -I /srv/opentallas-scratch2/claude
 - 2026-12-01 22:05 PST DONE [S81-ROWS-R2] ot-push-main otpush-renewed-glider-123838 on renewed-glider: rc=0 after 29 s, ended 06:05:29, log none, cmd: ot-push-main 
 - 2026-12-01 22:17 PST DONE [S81-ROWS-R2] ot-run oth-ubuntu-3060302-1796191925 on mighty-parakeet: rc=0 after 383 s, ended 06:17:52, log none, cmd: --crit --mem 24 --threads 4 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/S81-ROWS-R2/S6 -- python3 -I /srv/opentallas-scratch2/claud
+- 2026-12-01 22:27 PST DONE [S81-ROWS-R2] ot-push-main otpush-mighty-parakeet-3479283 on mighty-parakeet: rc=0 after 148 s, ended 06:27:02, log none, cmd: ot-push-main 
