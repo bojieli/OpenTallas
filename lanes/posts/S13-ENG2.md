@@ -1,1 +1,2 @@
 - 2026-12-02 15:43 PST DIED [S13-ENG2] ot-push-main otpush-tolerant-swine-3946181 on tolerant-swine: rc=4 after 11 s, ended 15:43:32, log none, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
+- 2026-12-02 15:44 PST DONE [S13-ENG2] ot-push-main otpush-tolerant-swine-3958934 on tolerant-swine: rc=0 after 34 s, ended 15:44:40, log none, cmd: ot-push-main 
