@@ -16,3 +16,4 @@
 - 2026-12-02 02:41 PST DIED [S81-ROWS-R2] ot-run oth-ubuntu-1606031-1796208104 on mighty-parakeet: rc=4 after 8 s, ended 10:41:47, log none, cmd: --crit --mem 8 --threads 2 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/S81-ROWS-R2/S6/wt/tools/die_plan -- python3 -m pytest -q -p  | class=NO-PATTERN cause=rc 4 after 8 s, no log
 - 2026-12-02 02:45 PST DONE [S81-ROWS-R2] ot-push-main otpush-mighty-parakeet-1641211 on mighty-parakeet: rc=0 after 124 s, ended 10:45:46, log none, cmd: ot-push-main 
 - 2026-12-02 12:43 PST DONE [S81-ROWS-R2] ot-push-main otpush-dear-crayfish-1211658 on dear-crayfish: rc=0 after 0 s, ended 12:43:18, log none, cmd: ot-push-main --help
+- 2026-12-02 12:43 PST DONE [S81-ROWS-R2] ot-push-main otpush-dear-crayfish-1213449 on dear-crayfish: rc=0 after 35 s, ended 12:43:56, log none, cmd: ot-push-main 
