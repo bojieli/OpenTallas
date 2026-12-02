@@ -42458,3 +42458,4 @@ Total ~3.8 TB. HBM items and signed-without-INDEX items untouched (list: lanes/S
 Proposal (not applied): delete private-kit work dirs 48 h after their signoff is exported or verdict is NOT SIGNED; stop reusing one wave dir for months of plans; auto-retire items with verdict NOT SIGNED older than 3 d.
 - 2026-12-01 23:29 PST DIED [AUTOCLOSE] ot-push-main otpush-renewed-glider-2992598 on renewed-glider: rc=2 after 1 s, ended 07:29:00, log none, cmd: ot-push-main  | class=PUSH-REFUSED cause=ot-push-main rc 2, no log line
 - 2026-12-01 23:29 PST HOST-DOWN hub since 12-02 07:27 UTC: rc 255
+- 2026-12-01 23:31 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: ? kv3_pv_v5 PLACE-GP owner KVT-PVRELAY (61 min since queued, epyc13). 
