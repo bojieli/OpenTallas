@@ -47,3 +47,20 @@
 - 2026-12-02 04:43 PST DONE [AUTOCLOSE] ot-run oth-ubuntu-538443-1796214834 on renewed-glider: rc=0 after 549 s, ended 12:42:59, log /srv/opentallas-scratch2/claude/AUTOCLOSE/run/c3.out, cmd: --crit --threads 4 --mem 64 --hosts epyc9 --dir /srv/opentallas-scratch2/claude/AUTOCLOSE -- bash /srv/opentallas-scratch2/claude/AUTOCLOSE/
 - 2026-12-02 07:56 PST DONE [AUTOCLOSE] ot-run oth-ubuntu-779882-1796215425 on renewed-glider: rc=0 after 11584 s, ended 15:56:45, log /srv/opentallas-scratch2/claude/AUTOCLOSE/r3/chain_m.out, cmd: --crit --threads 4 --mem 24 --hosts epyc9 --dir /srv/opentallas-scratch2/claude/AUTOCLOSE -- bash /srv/opentallas-scratch2/claude/AUTOCLOSE/
 - 2026-12-02 07:59 PST DONE [AUTOCLOSE] ot-push-main otpush-renewed-glider-1492043 on renewed-glider: rc=0 after 47 s, ended 15:59:20, log /srv/opentallas-scratch2/claude/AUTOCLOSE/push4.log, cmd: ot-push-main 
+
+## RESULTS-3 (12-02, measured through kit CTS + GRT) - supersedes earlier numbers
+Tool on main 9cb6272a6497 (tools/die_plan/autoclose*.py/.tcl/.sh, 37+7 tests). Opt-in, standalone, no kit hook.
+Supported mode: insert registers AFTER PLACEMENT (ACL_POST=1), then the kit's own CTS/repair/GRT. Insertion after CTS or GRT is NOT usable (clock reach: ~40 ps per clock repeater, flops 100-890 um from their clock; flagged CLOCK-REACH-FAIL, DB left uncertified).
+
+Column col_h9_r0_p6__t1__pv0012ba28 (TT setup WNS/TNS ps; all measured, epyc9 AUTOCLOSE/r3/col_base, col_acl, col_m):
+| arm | flops | post-CTS before repair | post-CTS after repair | post-GRT est. after repair | FF hold gate |
+| base | 0 | -137.09/-14,791 | -137.09/-8,970 | -338.84/-56,351 | PASS -55.04 |
+| inserted, target -42 | 50 (2 lanes) | -94.75/-14,522 | -19.41/-606 | -153.27/-48,907 | PASS -67.34 |
+| inserted, margin +320 | 3,442 (90 lanes n=1, all undeclared) | -193.83/-61,593 | -18.52/-1,384 | -89.78/-32,038 | PASS -67.34 |
+Both inserted arms cert PASS. None reaches the -42 ps sign-off gate after GRT. Routed degradation on this type (post-place minus post-GRT slack, same pairs): median 240, max 317 ps. Left under the margin: 4,690 paths single macro access arcs (ARC-CELL), 2,913 loops through hard cores; routed worst paths of the first arm are 28-cell reg-to-reg logic, none on an inserted flop.
+
+KV kv3_pv_v4: post-place (cert PASS, --latch cut) 761 -> 94 failing, TNS -84,820 -> -13,310, 4,882 flops. Inserted arm through kit CTS: -212.90/-72,240 -> -167.56/-63,749 after repair; GRT gate estimate -230.92 FAIL. Base arm not run yet: no comparison.
+
+Census (first-layer post-place PREDICTIONS, 142 of 148 types; epyc9 AUTOCLOSE/CENSUS.md, LANES.md): close inside type / with lane cuts / free profile only / residue / none failing: S81 2/19/33/14/4, KV 1/1/29/23/0, QC 0/2/10/3/0. Residue = standard-cell loops (S81 7,719 endpoints, KV 6,676, QC 28). Given the column, "closes" here means at post-place only.
+
+Status: NOT ready for volume use. Lanes the tool cuts are undeclared in the plans (autoclose_rows.py gives REPORT entries, 0 rows on svc_hi t2/t4): plan owners must grant them before any kit can sign off with the inserted registers.
