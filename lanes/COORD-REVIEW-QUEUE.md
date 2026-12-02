@@ -41984,3 +41984,4 @@ FAILED [AUTOPILOT 0c9b2539a3ca] 2026-12-01 21:37:28 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-01 21:43 PST RESULT [S81-SVC] svc_hi_dsdv_svc_rs__t6_rs formG2e private route kit run-item rc=0; intel2:/srv/opentallas-scratch2/claude/S81-SVC/formg2e-route-1201/svc_hi_dsdv_svc_rs__t6_rs
 - 2026-12-01 21:43 PST HOST-DOWN hub since 12-02 05:41 UTC: rc 255
 - 2026-12-01 21:45 PST HOST-DOWN intel2 since 12-02 05:42 UTC: Timeout, server 185.8.106.226 not responding.
+- 2026-12-01 21:46 PST KIT WATCH: kitwait ended without launching the kit (see intel2 ~/tmp/s81-lepw-chan/kit/spec.log) [-> COORD, S81-ALLFIX-INT]
