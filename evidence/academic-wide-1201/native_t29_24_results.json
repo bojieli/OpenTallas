@@ -1,0 +1,230 @@
+{
+  "tile_router_drc": 0,
+  "bindings": [
+    {
+      "port": "t_turnE0a__clk",
+      "net": "ck_n29301",
+      "part": "turnE0a",
+      "pin": "clk",
+      "native_boxes": [
+        [
+          "M7",
+          [
+            17475472,
+            14518048,
+            17475504,
+            14518816
+          ]
+        ]
+      ],
+      "old_standin_removed": true,
+      "native_pin_represented_in_cut": true,
+      "connected_terminal_components": 1,
+      "all_terminals_attached": true,
+      "m7_shapes_touching_pin": 1,
+      "routed_layer_shape_counts": {
+        "M7": 2,
+        "M6": 3,
+        "M5": 4,
+        "M4": 4,
+        "M3": 3,
+        "M1": 1,
+        "M2": 3
+      },
+      "m7_m8_vias": [],
+      "local_extracted_rc": {
+        "total_capacitance_ff": 0.0512706,
+        "sum_segment_resistance_ohm": 14.16209
+      }
+    },
+    {
+      "port": "t_turnE0a__clk_t4",
+      "net": "ck_qn29306_t_turnE0a__clk_t4",
+      "part": "turnE0a",
+      "pin": "clk_t4",
+      "native_boxes": [
+        [
+          "M7",
+          [
+            17559696,
+            14669280,
+            17559728,
+            14670048
+          ]
+        ]
+      ],
+      "old_standin_removed": true,
+      "native_pin_represented_in_cut": true,
+      "connected_terminal_components": 1,
+      "all_terminals_attached": true,
+      "m7_shapes_touching_pin": 1,
+      "routed_layer_shape_counts": {
+        "M7": 5,
+        "M8": 3,
+        "M6": 3,
+        "M5": 4,
+        "M4": 4,
+        "M3": 3,
+        "M1": 1,
+        "M2": 3
+      },
+      "m7_m8_vias": [
+        {
+          "name": "OT_DIECK_NDR_VIA78",
+          "center_dbu": [
+            17559712,
+            14669240
+          ]
+        },
+        {
+          "name": "OT_DIECK_NDR_VIA78",
+          "center_dbu": [
+            17560800,
+            14669240
+          ]
+        }
+      ],
+      "local_extracted_rc": {
+        "total_capacitance_ff": 0.11824799999999999,
+        "sum_segment_resistance_ohm": 19.19839
+      }
+    },
+    {
+      "port": "t_turnE0a__clk_t5",
+      "net": "ck_qn29305_t_turnE0a__clk_t5",
+      "part": "turnE0a",
+      "pin": "clk_t5",
+      "native_boxes": [
+        [
+          "M7",
+          [
+            17462480,
+            14701664,
+            17462512,
+            14702432
+          ]
+        ]
+      ],
+      "old_standin_removed": true,
+      "native_pin_represented_in_cut": true,
+      "connected_terminal_components": 1,
+      "all_terminals_attached": true,
+      "m7_shapes_touching_pin": 2,
+      "routed_layer_shape_counts": {
+        "M7": 5,
+        "M8": 3,
+        "M6": 3,
+        "M5": 4,
+        "M4": 4,
+        "M3": 3,
+        "M1": 1,
+        "M2": 3
+      },
+      "m7_m8_vias": [
+        {
+          "name": "OT_DIECK_NDR_VIA78",
+          "center_dbu": [
+            17462496,
+            14701640
+          ]
+        },
+        {
+          "name": "OT_DIECK_NDR_VIA78",
+          "center_dbu": [
+            17463584,
+            14701640
+          ]
+        }
+      ],
+      "local_extracted_rc": {
+        "total_capacitance_ff": 0.12712800000000002,
+        "sum_segment_resistance_ohm": 19.988889999999998
+      }
+    },
+    {
+      "port": "t_turnE0a__clk_t6",
+      "net": "ck_qn29307_t_turnE0a__clk_t6",
+      "part": "turnE0a",
+      "pin": "clk_t6",
+      "native_boxes": [
+        [
+          "M7",
+          [
+            17527312,
+            14981344,
+            17527344,
+            14982112
+          ]
+        ]
+      ],
+      "old_standin_removed": true,
+      "native_pin_represented_in_cut": true,
+      "connected_terminal_components": 1,
+      "all_terminals_attached": true,
+      "m7_shapes_touching_pin": 2,
+      "routed_layer_shape_counts": {
+        "M7": 5,
+        "M8": 3,
+        "M6": 4,
+        "M5": 4,
+        "M4": 4,
+        "M3": 3,
+        "M1": 1,
+        "M2": 3
+      },
+      "m7_m8_vias": [
+        {
+          "name": "OT_DIECK_NDR_VIA78",
+          "center_dbu": [
+            17527328,
+            14981320
+          ]
+        },
+        {
+          "name": "OT_DIECK_NDR_VIA78",
+          "center_dbu": [
+            17528416,
+            14981320
+          ]
+        }
+      ],
+      "local_extracted_rc": {
+        "total_capacitance_ff": 0.118501,
+        "sum_segment_resistance_ohm": 20.75689
+      }
+    }
+  ],
+  "tree_input_validation": {
+    "covered": 14176,
+    "by_master": {
+      "ot_s81hd_spn_wshim_tx": 48,
+      "ot_s81hd_spn_eshim_tx": 24,
+      "ot_s81hd_spn_strip": 245,
+      "ot_s81hd_spn_eshim_rx": 30,
+      "ot_s81hd_spn_wshim_rx": 102,
+      "ot_s81hd_tile_p": 11352,
+      "ot_s81hd_spn_end_strip": 68,
+      "ot_s81hd_host_w_ep": 84,
+      "ot_s81hd_host_e_ep": 45,
+      "ot_s81hd_host_nstrip": 9,
+      "ot_s81hd_ctl": 64,
+      "ot_s81hd_ctl_nstrip": 24,
+      "ot_s81hd_ctl_estrip": 4,
+      "ot_s81hd_serdes": 912,
+      "ot_s81hd_st_k5": 36,
+      "ot_s81hd_st_m": 21,
+      "hd_lep0N_w_part": 91,
+      "ot_s81hd_lep0N": 220,
+      "ot_s81hd_mesh_estrip": 12,
+      "ot_s81hd_mesh_ep": 345,
+      "ot_s81hd_st_n4": 31,
+      "ot_s81hd_st_str": 84,
+      "ot_s81hd_st_n3_transit": 15,
+      "ot_s81hd_st_n3_turn": 22,
+      "ot_s81hd_st_turn": 144,
+      "ot_s81hd_turn_b": 60,
+      "ot_s81hd_turn_a": 84
+    },
+    "faults": []
+  }
+}
