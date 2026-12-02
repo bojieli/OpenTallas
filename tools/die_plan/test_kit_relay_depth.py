@@ -88,6 +88,26 @@ def test_rows_the_bind_already_emitted_are_left_alone():
     assert txt == pre and rec["applied"] == 0 and rec["bound"] == 2
 
 
+@pytest.mark.parametrize("change", ["", "other_source", "wrong_depth"])
+def test_source_row_after_existing_alignment_pipe(change):
+    pipe = """    ot_dp_dly #(.W(4), .D(1)) u_d1_u_lep_v (.clk(clk), .d(w_u_lep_v), .q(d1_u_lep_v));
+    ot_dp_dly #(.W(2), .D(1)) u_y_xd_ps_group_c_0_0 (.clk(clk), .d({d1_u_lep_v[3], d1_u_lep_v[0]}), .q(c));  // relay_depth: stage 1/1 DECLARED on bits 0..1
+    ot_dp_dly #(.W(2), .D(1)) u_y_xd_ps_group_f_0_0 (.clk(clk), .d(d1_u_lep_v[2:1]), .q(f));  // relay_depth: stage 1/1 DECLARED on bits 0..1
+"""
+    row = {"inst": "u_lep", "port": "v", "D": 1}
+    if change == "other_source":
+        pipe = pipe.replace(".d(w_u_lep_v)", ".d(w_other_v)")
+    elif change == "wrong_depth":
+        row["D"] = 2
+    text = BOUND.replace("    assign o", pipe + "    assign o")
+    if change:
+        with pytest.raises(ValueError, match="row u_lep.v"):
+            KRD.apply(text, "t", [row], leaf, bind.sv_id)
+    else:
+        bound, report = KRD.apply(text, "t", [row], leaf, bind.sv_id)
+        assert bound == text and report["bound"] == 1 and report["applied"] == 0
+
+
 def test_bound_chain_of_a_double_underscore_port_is_left_alone():
     # merged hard-core native pin k_zn__rst_n: the bind names its chain with the collapsed id (k_zn_rst_n)
     pre = BOUND.replace("    assign o", "    ot_dp_dly #(.W(1), .D(1)) u_y_xd_u_lnl0_k_zn_rst_n_0_0 (.clk(clk), .d(w_u_lep_li0_r), .q(x));\n"
