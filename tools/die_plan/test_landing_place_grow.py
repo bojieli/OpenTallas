@@ -115,3 +115,18 @@ def test_free_writer_face_window_is_unchanged():
 
 def test_writer_face_band_bound_skipped_like_start():
     assert ("[string match {writer-start:*} $tag]\n     || [string match {writer-face:*} $tag]) && [cland_start_grows $rect])") in TCL
+
+
+@needs_tcl
+def test_edge_touching_window_grows_s81_t46():
+    """S81-ROWS-R2 12-02 (t46 ft0_i_4 / ft3_i_4): plan window 2.16 um outside the core top only TOUCHES the core; it takes the grow."""
+    out = _run(0, 0, win="17.84 10.8 22.16 15.12")
+    assert "LOC" in out, out
+    out = _run(0, 100000, win="17.84 10.8 22.16 15.12")      # core all taken: fails closed after x32
+    assert "ERR OT_CLAND no legal" in out, out
+    out = _run(0, 0, win="17.84 10.9 22.16 15.22")            # clear of the core: unchanged, no grow
+    assert "grow" not in out, out
+
+
+def test_band_bound_skip_uses_the_touching_window_test():
+    assert "$bx*$ff_dbu >= $ff_x0-1 && $ax*$ff_dbu <= $ff_x1+1" in TCL

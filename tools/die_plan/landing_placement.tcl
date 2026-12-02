@@ -453,7 +453,7 @@ proc cland_put_start {i rect tag} {
  global ff_x0 ff_y0 ff_x1 ff_y1 ff_dbu
  lassign $rect ax ay bx by
  if {!([info exists ::env(OT_CLAND_START_GROW)] && $::env(OT_CLAND_START_GROW) eq "0") &&
-     $bx*$ff_dbu > $ff_x0 && $ax*$ff_dbu < $ff_x1 && $by*$ff_dbu > $ff_y0 && $ay*$ff_dbu < $ff_y1} {
+     $bx*$ff_dbu >= $ff_x0-1 && $ax*$ff_dbu <= $ff_x1+1 && $by*$ff_dbu >= $ff_y0-1 && $ay*$ff_dbu <= $ff_y1+1} {
   cland_put_grow $i $rect $tag start
  } else { cland_put $i $rect $tag }
 }
@@ -1739,9 +1739,12 @@ proc cland_place_ff {prefix rect tag} {
 proc cland_start_grows {rect} {
  global ff_x0 ff_y0 ff_x1 ff_y1 ff_dbu
  lassign $rect ax ay bx by
- set x [expr {($ax+$bx)/2.0*$ff_dbu}]; set y [expr {($ay+$by)/2.0*$ff_dbu}]
+ # S81-ROWS-R2 12-02 (S81 leaf t46 ft0_i_4 / ft3_i_4, 3_3 BAND FAIL ratio 1.23 / 1.36): the plan window of a START relay
+ # on the die edge is centred 2.16 um outside the core (y 1224.72, core top 1222.56), so it only TOUCHES the core: the old
+ # centre-in-core test (and the strict overlap test of cland_put_start) denied the grow and the 4.32 um window held 18.7 um2
+ # for a 23-25 um2 reserve.  A window that touches the core (1 dbu tolerance) takes the grow, as cland_put_start does.
  return [expr {!([info exists ::env(OT_CLAND_START_GROW)] && $::env(OT_CLAND_START_GROW) eq "0") &&
-     $x >= $ff_x0-1 && $x <= $ff_x1+1 && $y >= $ff_y0-1 && $y <= $ff_y1+1}]
+     $bx*$ff_dbu >= $ff_x0-1 && $ax*$ff_dbu <= $ff_x1+1 && $by*$ff_dbu >= $ff_y0-1 && $ay*$ff_dbu <= $ff_y1+1}]
 }
 # DIE-KV-97 11-10 (KV kv3_pv_v1 / kv3_pv_v1n a8..a11, v6n: 3_3 "... (writer-start:ft7_o): 3 cells reserve 1.2 um2 > band
 # upper bound 0.0 um2, checked before placement"): up to 35 reader/writer START bands share ONE 4.32-um window
