@@ -29,6 +29,7 @@ epyc10:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s8
 epyc10:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF6/items/hd_mesh_e/attempt_4/gen/hd_mesh_e	NO-VERDICT			2026-12-02
 epyc13:/srv/opentallas-scratch2/claude/NEARMISS-1130/slw_fw_v3/eco_r/x1	VERIFIED	7b32cc67155f001d4c29f38ce91c7fe493920f73f63d40013ad2c30d6c49eac5		2026-12-02
 epyc13:/srv/opentallas-scratch2/claude/QC-FW/west_a6_finish/eco2_r/x1	VERIFIED	7b32cc67155f001d4c29f38ce91c7fe493920f73f63d40013ad2c30d6c49eac5		2026-12-02
+epyc13:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002m_1201_ttclk/items/tt_ctlm/gen/tt_ctlm	VERIFIED	081d10e994109a459388bc7f66ba8314880c4a02752213583052a647e1b05c50		2026-12-02
 epyc13:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/866fe34574/items/slice_station__t18/attempt_6/gen/slice_station__t18	VERIFIED	866fe34574fb4f11e6ecfa3997f710edacf7a73c2e4ddc35cbe6b6d3203fba11		2026-12-02
 epyc13:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/866fe34574/items/slice_station__t24__cl64811a5d/attempt_6/gen/slice_station__t24__cl64811a5d	VERIFIED	866fe34574fb4f11e6ecfa3997f710edacf7a73c2e4ddc35cbe6b6d3203fba11		2026-12-02
 epyc13:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/866fe34574/items/slice_station__t24__cl66b71008/attempt_5/gen/slice_station__t24__cl66b71008	VERIFIED	866fe34574fb4f11e6ecfa3997f710edacf7a73c2e4ddc35cbe6b6d3203fba11		2026-12-02
