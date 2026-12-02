@@ -44033,3 +44033,5 @@ FAILED [AUTOPILOT 0867d11ef215] 2026-12-02 05:42:21 PST AUTOPILOT -> KIT-WAVE-3:
   [redirect] S81-COL-R2 -> S81-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-02 05:45 PST NOTICE [FLEET-WATCH-1015 -> KV-HGHI, KV-INT-R3] UNSIGNABLE watchdog (owner rule 11-20, >3 h and measured unable to sign): 1 job(s): epyc8 oth-ubuntu-2355881-1796146310 kv3_hg_v1__r889141819 (5_1_grt.tmp.log latest setup WNS -396.32 ps (< -300, gate TT >= -42); job age 20.2 h > 3 h; 29 GB, listed since 05:45). Each is cancelled by ot-run --cancel <unit> 30 min after this post unless KV-HGHI posts 'KEEP <unit> <why>' (bash ~/coord/bin/post.sh KV-HGHI "KEEP oth-... why").
   [redirect] KV-HGHI -> KV-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-02 05:46 PST GRT-FLAT watchdog cancelled 1 wave attempt(s) (class PLAN design:grt_flat_overflow): s81/col_h9_r0_p3__t1__cl0cd90c0e__pv4cfde03b@2 20.0 GB
+  [filed under] FLEET-WATCH-R8: FLEET-WATCH-2000 stood down (chain FLEET-WATCH-2000 > FLEET-WATCH-R3 > FLEET-WATCH-R8)
