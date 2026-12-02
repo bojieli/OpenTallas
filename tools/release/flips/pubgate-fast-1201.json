@@ -1,0 +1,9 @@
+{
+ "id": "pubgate-fast-1201",
+ "knob": "OT_PUBGATE_FAST (tools/autopilot/publish_gate.py static_remote: on unless 0)",
+ "from": "unset: the blocking publish gate generated every changed type dry",
+ "to": "on: the blocking gate generates one changed type per family (OT_PRE_GENDRY_SAMPLE=family); the rest is WARN GENDRY-SAMPLED, report-only; --full generates every type",
+ "tool_ab": {"exempt": "publish gate scheduling only (OWNER 12-01 fast publish): which types the dry generation check runs on before an apply; no generated file, netlist, placement or route changes"},
+ "owner": "GENPAR",
+ "lane": "GENPAR"
+}
