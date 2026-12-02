@@ -12,5 +12,6 @@ if len(regs) - len(keep) not in (0, 1):
     raise SystemExit("guard: several lp_xf_driver regions")
 t["place_regions"] = keep
 json.dump(d, open(dst, "w"), indent=1, ensure_ascii=False)
-json.dump({"removed": len(regs) - len(keep), "left": [r.get("name") for r in keep]}, open(rep, "w"))
+json.dump({"removed": len(regs) - len(keep), "left": [r.get("name") for r in keep],
+           "intended_drops": ["partition_types.dsdv_slice_lepe_nh_mus_C__t1.place_regions[name=lp_xf_driver]"] if len(regs) != len(keep) else []}, open(rep, "w"))
 print("removed", len(regs) - len(keep), "left", [r.get("name") for r in keep])
