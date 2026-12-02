@@ -675,6 +675,12 @@ def _solve1(g, pj, o=None, budget=None, state=None, it=None, price=64, unc=60, s
             Pp_i = o.get('latch_frac', 0.5) * period - unc - setup
         if len(pts) < 2: rec(i, 'ARC-CELL', 'single point', inst=nodes[si].get('name'), master=nodes[si].get('master')); continue
         pw = p; force_port = False
+        lc_, cc_ = p.get('launch_clk') or 0.0, p.get('capture_clk') or 0.0
+        if M['kind'][ei] == 'out' and p.get('out_delay') is not None and p['out_delay'] > Pp_i:
+            rec(i, 'PORT-OUT-BUDGET', 'output delay %.0f ps alone exceeds the budget %.0f ps' % (p['out_delay'], Pp_i), out_delay_ps=p['out_delay'], launch_clk=lc_, capture_clk=cc_); continue
+        if M['kind'][si] != 'in' and pj.get('ideal_clocks') and (lc_ or cc_) and p['slack'] - cc_ + lc_ >= 0 and o.get('clk_latency', 'skip') != 'cut':
+            rec(i, 'CLK-LATENCY', 'passes with capture_clk == launch_clk: the miss is the clock-latency difference of this ideal-clock frame',
+                launch_clk=lc_, capture_clk=cc_, skew_ps=cc_ - lc_, inferred=False, frame_artefact_suspect=True); continue
         if M['kind'][si] == 'in':
             dd = port_decomp(p, Pp_i, bool(pj.get('ideal_clocks')))
             ex = {k: v for k, v in dd.items() if k not in ('cls', 'shift')}
@@ -1173,14 +1179,38 @@ def cert(before, after, state, verbose=True):
     for i, n in enumerate(names): nm2i.setdefault(n, i)
     bn = {n['name'] for n in before['nodes']}
     an = {n['id']: n for n in after['nodes']}
-    acl = {i for i, n in an.items() if n['name'].startswith(ACL)}
-    rest = {n['name'] for i, n in an.items() if i not in acl}
+    ck = {i for i, n in an.items() if n['name'].startswith(ACL + 'ck_')}          # clock leaf buffers of the apply side: not registers, not data cells
+    acl = {i for i, n in an.items() if n['name'].startswith(ACL) and i not in ck}
+    rest = {n['name'] for i, n in an.items() if i not in acl and i not in ck}
     if rest != bn:
         d = sorted(rest ^ bn)[:3]; return False, 'FAIL node sets differ: %s' % d
     warn = []
+    drv_of = {}; in_of = {}
+    for net in after['nets']:
+        if net.get('drv'): drv_of[net['id']] = net['drv'][0]
+        for sk in net['sinks']: in_of.setdefault(sk[0], []).append((net, sk))
+    for i in ck:
+        n = an[i]
+        if n.get('kind') != 'comb': return False, 'FAIL clock buffer %s is not a comb cell' % n['name']
+        for net in after['nets']:
+            if net.get('drv') and net['drv'][0] == i:
+                bad = [sk for sk in net['sinks'] if sk[2] != 'clk']
+                if bad: return False, 'FAIL clock buffer %s drives a data-role sink %s' % (n['name'], bad[0][:2])
+        if any(sk[2] != 'clk' for net_, sk in in_of.get(i, ())): return False, 'FAIL clock buffer %s has a non-clock input' % n['name']
+        cur = i; par = master_parity(n.get('master')); ok_root = False
+        if par is None: return False, 'FAIL clock buffer %s: unknown master %s' % (n['name'], n.get('master'))
+        for _ in range(64):                       # own input: a clock net whose root is a port, even inversion, no gating on the way
+            ins = [net_ for net_, sk in in_of.get(cur, ()) if sk[2] == 'clk']
+            if len(ins) != 1 or ins[0].get('drv') is None: break
+            d = an[ins[0]['drv'][0]]
+            if d['kind'] in ('in', 'inout'): ok_root = True; break
+            pm = master_parity(d.get('master'))
+            if d['kind'] != 'comb' or pm is None: break
+            par ^= pm; cur = d['id']
+        if not ok_root or par: return False, 'FAIL clock buffer %s: input is not a port-rooted even-inversion clock net' % n['name']
     bm = {n['name']: n.get('master') for n in before['nodes']}        # P4: masters of all non-acl nodes unchanged
     for i, n in an.items():
-        if i not in acl and bm.get(n['name']) != n.get('master'): return False, 'FAIL master of %s changed %s -> %s' % (n['name'], bm.get(n['name']), n.get('master'))
+        if i not in acl and i not in ck and bm.get(n['name']) != n.get('master'): return False, 'FAIL master of %s changed %s -> %s' % (n['name'], bm.get(n['name']), n.get('master'))
     clk_of_ = {}
     for net in after['nets']:
         for s in net['sinks']:
@@ -1232,7 +1262,7 @@ def cert(before, after, state, verbose=True):
                 if guard > 10000: return None
             if par and any(sk[0] not in acl for sk in net['sinks']): perr.append('FAIL odd inversion parity on chain into %s' % net.get('name'))
             for s in net['sinks']:
-                if strip and s[0] in acl: continue
+                if strip and (s[0] in acl or s[0] in ck): continue
                 cs[(gn[dd[0]]['name'], dd[1], gn[s[0]]['name'], s[1], s[2], k, nn.get('name'))] += 1
         return cs
     cb = key_set(before, False); ca = key_set(after, True)
@@ -1330,6 +1360,8 @@ def classify(g, pj, o=None, unc=60, setup=25, clk2q=60, min_gain=100):
         cls = None
         if (M['latch'][si] or M['latch'][ei]) and not latch_ok: cls = 'LATCH-START' if M['latch'][si] else 'LATCH-END'
         elif kd[si] == 'in': cls = port_decomp(p, Pp, bool(pj.get('ideal_clocks')))['cls']
+        elif kd[ei] == 'out' and p.get('out_delay') is not None and p['out_delay'] > Pp: cls = 'PORT-OUT-BUDGET'
+        elif pj.get('ideal_clocks') and (p.get('launch_clk') or p.get('capture_clk')) and p['slack'] - (p.get('capture_clk') or 0) + (p.get('launch_clk') or 0) >= 0: cls = 'CLK-LATENCY'
         elif kd[ei] == 'out': cls = 'PORT-OUT'
         else:
             jl = M['netpos'].get(pts[-2]['net']) if len(pts) > 1 else None

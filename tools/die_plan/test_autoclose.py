@@ -641,6 +641,40 @@ def test_port_in_classes_relative_to_launch_clock():
     # cuttable PORT-IN: in_delay 200 after launch latency 100; windows use delay relative to the launch clock
     eco, cl = run(P(300, 400, 900, -200, launch_clk=100, capture_clk=100)); assert cl == 'PORT-IN' and eco['cuts'], (cl, eco['skipped'])
 
+
+def test_cert_clock_leaf_buffers():
+    g0, after, st, fl, inv = _pair_graph(); assert ac.cert(g0, after, st)[0]
+    clknet = next(n for n in after['nets'] if any(sk[0] == fl['id'] and sk[2] == 'clk' for sk in n['sinks']))
+    def with_ck(root_master='BUFx4_ASAP7_75t_R', data_sink=False, inv_parent=False):
+        a = copy.deepcopy(after); nid = max(n['id'] for n in a['nodes']) + 1; netid = max(n['id'] for n in a['nets']) + 1
+        a['nodes'].append(dict(id=nid, name='acl_ck_1_0', kind='comb', master=root_master))
+        cn = next(n for n in a['nets'] if n['id'] == clknet['id']); cn['sinks'] = [sk for sk in cn['sinks'] if sk[0] != fl['id']] + [[nid, 'A', 'clk']]
+        sinks = [[fl['id'], 'CK', 'clk']] + ([[inv['id'], 'A', 'data']] if data_sink else [])
+        a['nets'].append(dict(id=netid, name='acl_ck_1_0_o', drv=[nid, 'Y'], sinks=sinks)); return a
+    assert ac.cert(g0, with_ck(), st)[0], ac.cert(g0, with_ck(), st)             # not a register, not a data cell
+    ok, msg = ac.cert(g0, with_ck(data_sink=True), st); assert not ok and 'data-role sink' in msg, msg
+    ok, msg = ac.cert(g0, with_ck(root_master='INVx2_ASAP7_75t_R'), st); assert not ok and 'even-inversion' in msg, msg
+
+def test_ideal_clock_fields_and_out_delay():
+    b = Bld(); clk = b.node('clk', 'in'); x = b.node('x', 'in'); f1 = flop(b, 'f1', x, clk); g1 = gate(b, 'g1', 'buf', [f1], 300); f2 = flop(b, 'f2', g1, clk)
+    o = b.node('o[0]', 'out'); b.conn(f2, o, 'I'); g = b.g(); nt = {n['name']: n['id'] for n in g['nets']}
+    def P(**kw):
+        d = dict(slack=-60, start=f1, end=f2, launch_clk=0, capture_clk=0, points=[dict(node=f1, net=nt['f1_o'], arr=60 + kw.get('launch_clk', 0)),
+                 dict(node=g1, net=nt['g1_o'], arr=360 + kw.get('launch_clk', 0)), dict(node=f2, net=-1, arr=360 + kw.get('launch_clk', 0))]); d.update(kw); return d
+    def run(p, ideal):
+        pj = dict(period_ps=833, target_ps=0, paths=[p]); 
+        if ideal: pj['ideal_clocks'] = 1
+        return ac.solve(g, pj, ac.mkopts()), ac.classify(g, pj)[0][4]
+    # capture clock 100 ps earlier than launch: with equal clocks it passes. ideal-clock frame -> CLK-LATENCY (fields present: not inferred), not cut
+    eco, cl = run(P(slack=-60, launch_clk=120, capture_clk=20), True); s0 = eco['skipped'][0]
+    assert s0['class'] == cl == 'CLK-LATENCY' and s0['inferred'] is False and s0['skew_ps'] == -100 and not eco['cuts'], s0
+    # real propagated clocks (no ideal flag): not CLK-LATENCY, the path is cut like any other
+    eco, cl = run(P(slack=-60, launch_clk=120, capture_clk=20), False); assert cl != 'CLK-LATENCY' and not eco['skipped'], (cl, eco['skipped'])
+    # output delay above the budget
+    pj = dict(period_ps=833, target_ps=0, paths=[dict(slack=-50, start=f2, end=o, launch_clk=0, capture_clk=0, out_delay=800, points=[
+        dict(node=f2, net=nt['f2_o'], arr=60), dict(node=o, net=-1, arr=100)])])
+    assert ac.solve(g, pj, ac.mkopts())['skipped'][0]['class'] == ac.classify(g, pj)[0][4] == 'PORT-OUT-BUDGET'
+
 def bench(n):
     r = random.Random(1); t = time.time()
     nodes = []; nets = []; nin = 20

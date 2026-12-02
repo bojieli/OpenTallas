@@ -66,7 +66,9 @@ while {1} {
   set acl_lastflops $fl; set acl_lastcells $cl
   incr acl_flops $fl; incr acl_cells $cl
   set acl_pending $acl_out/eco_$acl_iter.json
+  if {[acl_env ACL_CKREPAIR 0] eq "1"} { catch { repair_clock_nets } e; puts "ACL repair_clock_nets: $e" }
   acl_estimate
+  catch { acl_clk_spread [dict get $d iter] } e; if {$e ne ""} { puts "ACL CLKSPREAD error: $e" }
   # no repair between iterations: the certificate compares exact connectivity of the first and the last graph
   incr acl_iter
 }

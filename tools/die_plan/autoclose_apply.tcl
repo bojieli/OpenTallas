@@ -30,7 +30,7 @@ proc acl_leaf_index {} {
     if {![info exists ::acl_clknet($net)]} continue
     set n 0; set sx 0.0; set sy 0.0
     foreach it [$net getITerms] {
-      if {![$it isClocked]} continue
+      if {![acl_isclk $it]} continue
       lassign [$it getAvgXY] ok x y
       if {!$ok} continue
       set sx [expr {$sx + $x / $dbu}]; set sy [expr {$sy + $y / $dbu}]; incr n
@@ -38,6 +38,110 @@ proc acl_leaf_index {} {
     if {$n} { lappend ::acl_leaves [list $net [expr {$sx / $n}] [expr {$sy / $n}] $n [acl_clock_root $net]] }
   }
   puts "ACL clock leaves [llength $::acl_leaves]"
+}
+
+# ---- F1: clock attach of the new flops (leaf cap + distance limit, new leaf buffer when no leaf has room) ----
+set acl_cfg_txt ""
+proc acl_cfg {re default} {
+  if {$::acl_cfg_txt eq ""} { set ::acl_cfg_txt " "; catch { set f [open /work/config.mk]; set ::acl_cfg_txt [read $f]; close $f } }
+  if {[regexp $re $::acl_cfg_txt -> v]} { return $v }
+  return $default
+}
+proc acl_leaf_cap {} { set e [acl_env ACL_LEAF_CAP ""]; if {$e ne ""} { return $e }; return [acl_cfg {sink_clustering_size\s+(\d+)} 24] }
+proc acl_leaf_dist {} { set e [acl_env ACL_LEAF_DIST ""]; if {$e ne ""} { return $e }; return [acl_cfg {sink_clustering_max_diameter\s+(\d+)} 60] }
+set acl_leafdrv [dict create]
+# driver of a leaf net: {inst master parentnet} when it is a plain buffer / inverter, else {}
+proc acl_leaf_drv {net} {
+  set key [$net getName]
+  if {[dict exists $::acl_leafdrv $key]} { return [dict get $::acl_leafdrv $key] }
+  set r {}
+  foreach it [$net getITerms] { if {[$it isOutputSignal]} {
+    set i [$it getInst]; set mn [[$i getMaster] getName]
+    if {[regexp {^(BUF|CKBUF|CLKBUF|HB|INV|CKINV)} $mn]} {
+      foreach i2 [$i getITerms] { if {[$i2 isInputSignal] && [$i2 getSigType] eq "SIGNAL"} { set pn [$i2 getNet]; if {$pn ne "NULL"} { set r [list $i [$i getMaster] $pn [[$i2 getMTerm] getName] [$it getMTerm]] }; break } }
+    }
+    break } }
+  dict set ::acl_leafdrv $key $r
+  return $r
+}
+# assign a clock net to every planned cut: nearest leaf of the same root that is free-running, within the distance limit and
+# with room under the cap (existing sinks + new); else queue it for a new leaf buffer.  Returns {assign clusters failed}
+#   assign: dict idx -> net object | cluster id (integer); clusters: list of {template_drv parentnet cx cy members}
+proc acl_assign_clocks {plan} {
+  set ::acl_leaves {}; set ::acl_leaf_add [dict create]; set ::acl_leafdrv [dict create]
+  acl_leaf_index
+  set cap [acl_leaf_cap]; set dist [acl_leaf_dist]
+  set assign [dict create]; set waiting {}; set failed {}
+  set idx -1
+  foreach pl $plan {
+    incr idx
+    lassign $pl k c net clkinst clkpin clknet x y mv stages
+    set root [acl_clock_root $clknet]
+    set best ""; set bd 1e30; set tmpl ""; set td 1e30
+    foreach l $::acl_leaves {
+      lassign $l ln lx ly n lroot
+      if {$lroot ne $root} continue
+      if {[lindex [acl_clk_info $ln] 1]} continue
+      set d [expr {abs($lx - $x) + abs($ly - $y)}]
+      if {$d < $td && [llength [acl_leaf_drv $ln]]} { set td $d; set tmpl $ln }
+      set extra [expr {[dict exists $::acl_leaf_add $ln] ? [dict get $::acl_leaf_add $ln] : 0}]
+      if {$d <= $dist && $n + $extra + $stages <= $cap && $d < $bd} { set bd $d; set best $ln }
+    }
+    if {$best ne ""} { dict incr ::acl_leaf_add $best $stages; dict set assign $idx $best; continue }
+    if {$tmpl eq ""} { lappend failed [list [dict get $c name] "no leaf clock buffer of root $root to copy"]; continue }
+    lappend waiting [list $idx $x $y $stages $tmpl]
+  }
+  # cluster the waiting flops by parent net of the template leaf's buffer, capacity cap, diameter dist
+  set groups [dict create]
+  foreach w $waiting { lassign $w idx x y st tm; set pn [[lindex [acl_leaf_drv $tm] 2] getName]; dict lappend groups $pn $w }
+  set clusters {}
+  dict for {pn ws} $groups {
+    set rem [lsort -real -index 1 $ws]
+    while {[llength $rem]} {
+      set seed [lindex $rem 0]; lassign $seed sidx sx sy sst stm
+      set cand {}
+      foreach w [lrange $rem 1 end] { lassign $w widx wx wy wst wtm; set d [expr {abs($wx - $sx) + abs($wy - $sy)}]; if {$d <= $dist} { lappend cand [list $d $w] } }
+      set mem [list $seed]; set sum $sst
+      foreach cw [lsort -real -index 0 $cand] { set w [lindex $cw 1]; if {$sum + [lindex $w 3] <= $cap} { lappend mem $w; incr sum [lindex $w 3] } }
+      set ids {}; set cx 0.0; set cy 0.0
+      foreach w $mem { lappend ids [lindex $w 0]; set cx [expr {$cx + [lindex $w 1]}]; set cy [expr {$cy + [lindex $w 2]}] }
+      set cx [expr {$cx / [llength $mem]}]; set cy [expr {$cy / [llength $mem]}]
+      set cid [llength $clusters]
+      lappend clusters [list $stm $pn $cx $cy $ids $sum]
+      foreach w $mem { dict set assign [lindex $w 0] $cid }
+      set rem [lmap w $rem {if {[lsearch -exact $ids [lindex $w 0]] >= 0} continue; set w}]
+    }
+  }
+  return [list $assign $clusters $failed]
+}
+# F1(d): clock arrival (ps, max rise) at the CLK pins of the new flops vs the other sinks of the same clock nets (min / median / max)
+proc acl_clk_spread {iter} {
+  if {[acl_env ACL_SPREAD 1] ne "1"} return
+  set blk [ord::get_db_block]
+  set mine {}; set nb {}; set seen [dict create]; set t0 [clock seconds]; set maxn [acl_env ACL_SPREAD_N 60]
+  foreach f [$blk getInsts] {
+    if {[dict size $seen] >= $maxn || [clock seconds] - $t0 > 120} break
+    set nm [$f getName]
+    if {![string match acl_${iter}_* $nm] || [string match *_i $nm] || [string match acl_ck_* $nm]} continue
+    foreach it [$f getITerms] { if {[acl_isclk $it]} {
+      set n [$it getNet]; if {$n eq "NULL" || [dict exists $seen [$n getName]]} continue
+      dict set seen [$n getName] 1
+      if {[catch {
+        foreach pin [get_pins -of_objects [get_nets [$n getName]]] {
+          set pn [get_full_name $pin]
+          if {![string match */CLK $pn]} continue
+          set a [get_property $pin arrival_max_rise]
+          if {![string is double -strict $a]} continue
+          if {[string match acl_* $pn]} { lappend mine $a } else { lappend nb $a }
+        }
+      } e]} { puts "ACL CLKSPREAD error: $e"; break }
+    } }
+  }
+  foreach {lab l} [list acl_flops $mine neighbours $nb] {
+    if {![llength $l]} { puts "ACL CLKSPREAD iter $iter $lab: n/a"; continue }
+    set s [lsort -real $l]
+    puts [format "ACL CLKSPREAD iter %s %s: n %d min %.1f median %.1f max %.1f ps (%d clock nets sampled)" $iter $lab [llength $s] [lindex $s 0] [lindex $s [expr {[llength $s]/2}]] [lindex $s end] [dict size $seen]]
+  }
 }
 proc acl_clock_net {x y orig} {
   set mode [acl_env ACL_CLK auto]
@@ -157,9 +261,49 @@ proc acl_apply {ecofile iter} {
     puts "ACL apply iter $iter: [llength $::acl_failed] of [llength [dict get $d cuts]] cuts cannot be applied: nothing edited"
     return [list 0 0 [llength $::acl_failed] {} 0]
   }
+  # F1: clock attach plan (legacy single-net mode for ideal-clock post-place sessions)
+  set legacy [expr {[acl_env ACL_CLK auto] eq "same" || ([acl_env ACL_CLK auto] eq "auto" && [acl_env OT_POSTPLACE_WORST 0] eq "1")}]
+  set assign [dict create]; set clusters {}
+  if {!$legacy} {
+    lassign [acl_assign_clocks $plan] assign clusters cfail
+    if {[llength $cfail]} {
+      set fo [open [acl_env ACL_OUT /out]/uncut_nets.txt w]
+      foreach f $cfail { puts $fo [lindex $f 0]; puts "ACL FAILED cut [lindex $f 0]: [lindex $f 1]" }
+      close $fo
+      set ::acl_failed $cfail
+      return [list 0 0 [llength $cfail] {} 0]
+    }
+  }
+  # new leaf buffers (same master as the nearest leaf buffer, same parent net => same insertion delay to first order)
+  set ckcells 0; set cknets {}
+  set n 0
+  foreach cl $clusters {
+    lassign $cl tm pn cx cy ids sum
+    set tdrv [acl_leaf_drv $tm]
+    lassign $tdrv tinst tmaster tparent tinpin tout
+    set bname "acl_ck_${iter}_$n"
+    set bi [odb::dbInst_create $blk $tmaster $bname]
+    set bn [odb::dbNet_create $blk ${bname}_n]
+    foreach bit [$bi getITerms] {
+      if {[$bit getSigType] eq "POWER" || [$bit getSigType] eq "GROUND"} continue
+      if {[[$bit getMTerm] getIoType] eq "OUTPUT"} { $bit connect $bn } else { $bit connect $tparent }
+    }
+    $bn setSigType CLOCK
+    set bw [$tmaster getWidth]; set bh [$tmaster getHeight]
+    $bi setLocation [expr {int($cx * $dbu - $bw / 2)}] [expr {int($cy * $dbu - $bh / 2)}]; $bi setPlacementStatus PLACED
+    lappend cknets $bn; incr ckcells
+    puts "ACL clock leaf $bname [$tmaster getName] parent [$tparent getName] sinks $sum at [format %.1f $cx] [format %.1f $cy] (template leaf [$tm getName])"
+    incr n
+  }
   set made 0; set flops 0; set cells 0; set nets {}
+  set pidx -1
   foreach pl $plan {
+    incr pidx
     lassign $pl k c net clkinst clkpin clknet x y mv stages
+    if {!$legacy} {
+      set a [dict get $assign $pidx]
+      if {[string is integer -strict $a]} { set clknet_use [lindex $cknets $a] } else { set clknet_use $a }
+    } else { set clknet_use $clknet }
     set nm [dict get $c name]
     set fm [acl_pick_flop $clkinst]
     set w [$fm getWidth]; set h [$fm getHeight]
@@ -172,7 +316,7 @@ proc acl_apply {ecofile iter} {
         set mt [$it getMTerm]; set mn [$mt getName]
         if {[$it getSigType] eq "POWER" || [$it getSigType] eq "GROUND"} continue   ;# the CLK pin has sigtype CLOCK: must be wired
         if {[$mt getIoType] eq "OUTPUT"} { set qpin $it; continue }
-        if {$mn eq "D"} { $it connect $din } elseif {$mn eq $clkpin || [$it isClocked]} { $it connect [acl_clock_net $x $y $clknet] } elseif {[regexp {^(SET|RESET)N$} $mn]} { $it connect [acl_tiehi] }
+        if {$mn eq "D"} { $it connect $din } elseif {$mn eq $clkpin || [acl_isclk $it]} { $it connect $clknet_use } elseif {[regexp {^(SET|RESET)N$} $mn]} { $it connect [acl_tiehi] }
       }
       set q [odb::dbNet_create $blk ${fname}_q]; $qpin connect $q
       $f setLocation [expr {int($x * $dbu - $w / 2)}] [expr {int($y * $dbu - $h / 2)}]; $f setPlacementStatus PLACED

@@ -193,30 +193,33 @@ proc acl_dump {dir iter {nograph 0}} {
   set period 0
   foreach c [all_clocks] { if {[llength [get_property $c sources]]} { set period [lindex [get_property $c period] 0]; break } }
   sta::redirect_file_begin $dir/rep_$iter.txt
-  report_checks -path_delay max -group_path_count $npath -endpoint_path_count 1 -slack_max $target -format full -fields {input_pins} -digits 2
+  report_checks -path_delay max -group_path_count $npath -endpoint_path_count 1 -slack_max $target -format full_clock_expanded -fields {input_pins} -digits 2
   sta::redirect_file_end
   set rf [open $dir/rep_$iter.txt]
   set ph [open $dir/paths_$iter.json w]
   fconfigure $ph -buffering full -buffersize 4000000
   set doms {}
   foreach c [all_clocks] { catch { lappend doms [format {"%s":%s} [acl_js [get_property $c name]] [lindex [get_property $c period] 0]] } }
-  puts $ph "\{\"period_ps\":$period,\"domains\":\{[join $doms ,]\},\"target_ps\":$target,\"wns\":$w,\"tns\":$t,\"paths\":\["
-  set np 0; set cur {}; set phase 0; set pts {}; set lastin {}; set launch 0.0; set capt 0.0; set slack {}; set sp {}; set ep {}; set startnode -1
+  puts $ph "\{\"period_ps\":$period,\"domains\":\{[join $doms ,]\},\"target_ps\":$target,\"ideal_clocks\":[expr {[acl_env OT_POSTPLACE_WORST 0] eq "1" ? 1 : 0}],\"wns\":$w,\"tns\":$t,\"paths\":\["
+  set np 0; set cur {}; set started 0; set ledge 0.0; set cedge 0.0; set clkseen 0; set indel null; set outdel null; set phase 0; set pts {}; set lastin {}; set launch 0.0; set capt 0.0; set slack {}; set sp {}; set ep {}; set startnode -1
   set flush {
     if {$cur ne {} && $slack ne {} && [llength $pts]} {
       set pj {}
       foreach p $pts { lassign $p nd net arr; lassign [lindex $::acl_xy $nd] px py; lappend pj [format {{"node":%d,"net":%d,"arr":%s,"x":%.2f,"y":%.2f}} $nd $net $arr $px $py] }
-      puts -nonewline $ph [format {%s{"slack":%s,"start":%d,"end":%d,"end_role":"%s","launch_clk":%s,"capture_clk":%s,"points":[%s]}} [expr {$np ? ",\n" : ""}] $slack [lindex $pts 0 0] [lindex $pts end 0] $erole $launch $capt [join $pj ","]]
+      puts -nonewline $ph [format {%s{"slack":%s,"start":%d,"end":%d,"end_role":"%s","launch_clk":%s,"capture_clk":%s,"in_delay":%s,"out_delay":%s,"points":[%s]}} [expr {$np ? ",\n" : ""}] $slack [lindex $pts 0 0] [lindex $pts end 0] $erole $launch $capt $indel $outdel [join $pj ","]]
       incr np
     }
   }
   while {[gets $rf line] >= 0} {
     if {[regexp {^\s*Startpoint:} $line]} {
       eval $flush
-      set cur 1; set phase 0; set pts {}; set lastin {}; set launch 0.0; set capt 0.0; set slack {}; set lastkind none; set erole data
+      set cur 1; set started 0; set ledge 0.0; set cedge 0.0; set clkseen 0; set indel null; set outdel null; set phase 0; set pts {}; set lastin {}; set launch 0.0; set capt 0.0; set slack {}; set lastkind none; set erole data
       continue
     }
     if {$cur eq {}} continue
+    if {[regexp {^\s*([-+0-9.eE]+)\s+([-+0-9.eE]+)\s+clock \S+ \((?:rise|fall) edge\)} $line -> ed0 edt]} { if {$phase == 0} { set ledge $edt } else { set cedge $edt }; continue }
+    if {[regexp {^\s*([-+0-9.eE]+)\s+[-+0-9.eE]+\s+[\^v]?\s*input external delay} $line -> d]} { set indel $d; set started 1; set pts {}; continue }
+    if {[regexp {^\s*([-+0-9.eE]+)\s+[-+0-9.eE]+\s+[\^v]?\s*output external delay} $line -> d]} { set outdel $d; continue }
     if {[regexp {clock network delay \(\w+\)\s+([-+0-9.eE]+)} $line -> d]} { if {$phase == 0} { set launch $d } else { set capt $d }; continue }
     if {[string match "*data arrival time*" $line]} {
       if {$phase == 0} {
@@ -227,9 +230,24 @@ proc acl_dump {dir iter {nograph 0}} {
       continue
     }
     if {[regexp {^\s*([-+0-9.eE]+)\s+slack \((?:MET|VIOLATED)\)} $line -> s]} { set slack $s; continue }
-    if {$phase != 0} continue
     if {![regexp {^\s*((?:[-+0-9.eE]+\s+)+)[\^v]\s+(\S+)\s+\(([^)]+)\)} $line -> nums pin kind]} continue
     set arr [lindex $nums end]
+    if {$phase != 0} {
+      if {$kind ne "in" && $kind ne "out"} {
+        set it [ot_postplace_db_iterm $blk $pin]
+        if {$it ne "NULL" && [acl_isclk $it] && ![[$it getInst] isBlock]} { set capt [expr {$arr - $cedge}] }
+        if {$it ne "NULL" && [acl_isclk $it] && [[$it getInst] isBlock]} { set capt [expr {$arr - $cedge}] }
+      }
+      continue
+    }
+    if {!$started} {
+      # clock network lines of the launch path: keep only the launch CLK pin time (= launch clock arrival)
+      if {$kind ne "in" && $kind ne "out"} {
+        set it [ot_postplace_db_iterm $blk $pin]
+        if {$it ne "NULL" && [acl_isclk $it]} { set launch [expr {$arr - $ledge}]; set started 1; set pts {}; set lastkind clk; set clkseen 1 }
+      }
+      continue
+    }
     if {$kind eq "in" || $kind eq "out"} {
       set bt [ot_postplace_db_terminal $blk findBTerm $pin]
       if {$bt eq "NULL" || ![info exists ::acl_id($bt)]} { set lastkind skip; continue }
