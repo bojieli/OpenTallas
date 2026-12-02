@@ -9798,6 +9798,7 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
         reset_relay_full(kd / "rtl")
     install_reset_chain_spread(kd, t)
     install_stage_balance(kd)   # TOOL-STAGEBAL: default move for kit-wave kits (COORD 506f8ff); OT_STAGEBAL=0|off|report|move
+    install_cone_pull(kd)       # TOOL-CONEPULL (PLACE-F): default move for kit-wave kits; OT_CONEPULL=0|off|report|move
     install_stn_reach(kd)   # TOOLPLACE-BOUNDED 11-29: hop-length check; OT_TOOLPLACE_BOUND_UM projects (after the stage balancer)
     install_tap_assign(kd)      # TOOL-TAPASSIGN 11-28, opt-in gen env OT_TAP_ASSIGN=report|apply
     if "frame_data_reseat" in t:
@@ -10325,6 +10326,48 @@ def install_stage_balance(kd, env=None):
                 raise SystemExit(f"{k_}: refused value {v_!r}")
             lines.append(f"export {k_} = {v_}")
     (kd / "config.mk").write_text(mk + "\n".join(lines) + "\n")
+    return True
+
+
+# PLACE-F 12-01 (class "logic cone displaced from its endpoint flops", PLACE-CAUSES-1201 f-logic): cone_pull.tcl moves the interior cells
+# of a failing flop-to-flop path whose logic went out and back toward the midpoint of its two flops, after GPL and before repair_design.
+# Opt-in: gen env OT_CONEPULL=report|move (0|off = none).  PLACE-F probes: kv3_pc r825eb3cd0 post-place WNS -502 -> -399 ps, TNS -552k -> -280k
+# (6000-endpoint census); S81 c1x_C__t9 WNS -280 -> -298 ps, TNS flat (neutral, 453 moves): default flip waits for tool_ab.
+CONE_PULL_KNOBS = ("OT_CONEPULL_ROUNDS", "OT_CONEPULL_STEP", "OT_CONEPULL_PATHS", "OT_CONEPULL_MIN_EXCESS_UM",
+                   "OT_CONEPULL_MAX_MOVE_UM", "OT_CONEPULL_MAX_CELLS")
+CONE_PULL_DEFAULT = {}   # opt-in (gen env OT_CONEPULL=report|move); default flip needs the tool_ab no-harm verdict (tools/release/tool_ab)
+
+
+def cone_pull_env(kd, env):
+    """the effective OT_CONEPULL* env of kit dir kd: env itself, or env + CONE_PULL_DEFAULT for a kit-wave kit whose gen env leaves
+    OT_CONEPULL unset"""
+    if env.get("OT_CONEPULL", "").strip() or "/kit-wave/" not in str(Path(kd).resolve()) + "/":
+        return env
+    return {**env, **{k: v for k, v in CONE_PULL_DEFAULT.items() if not env.get(k, "").strip()}}
+
+
+def install_cone_pull(kd, env=None):
+    """TOOL-CONEPULL (PLACE-F 12-01): cone_pull.tcl chained on the kit's PRE_RESIZE hook behind the stage balancer.  Coordinates only,
+    no netlist change.  Returns True when installed."""
+    env = cone_pull_env(kd, os.environ if env is None else env)
+    mode = env.get("OT_CONEPULL", "").strip()
+    if mode in ("", "0", "off"):
+        return False
+    if mode not in ("report", "move"):
+        raise SystemExit(f"OT_CONEPULL must be report or move, got {mode!r}")
+    kd = Path(kd)
+    shutil.copyfile(Path(__file__).with_name("cone_pull.tcl"), kd / "cone_pull.tcl")
+    cfg = (kd / "config.mk").read_text().rstrip("\n").split("\n")
+    cfg += stage_hook_lines(cfg, kd, "PRE_RESIZE_TCL", ["cone_pull.tcl"], "pre_resize_conepull_chain.tcl")
+    cfg.append("# TOOL-CONEPULL 12-01: displaced logic cones pulled toward their end flops after GPL (cone_pull.tcl; report = DB unchanged)")
+    cfg.append(f"export OT_CONEPULL = {mode}")
+    for k_ in CONE_PULL_KNOBS:
+        v_ = env.get(k_, "").strip()
+        if v_:
+            if not re.fullmatch(r"[0-9.]+", v_):
+                raise SystemExit(f"{k_}: refused value {v_!r}")
+            cfg.append(f"export {k_} = {v_}")
+    (kd / "config.mk").write_text("\n".join(cfg) + "\n")
     return True
 
 
