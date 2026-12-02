@@ -1772,7 +1772,8 @@ def full(a):
 set -u
 cd $(dirname $(readlink -f $0))
 S() {{ echo "$(date '+%F %T %Z') $*" >> STATUS.log; }}
-D() {{ docker run --rm --name drdfull_{n}_$1 --memory={a.mem}g --memory-swap={a.mem}g --cpus=$2 "${{@:3}}"; }}
+# OT_DIE_MEM_UNCAPPED=1 (owner 12-01, DIEUNCAP_1201): no per-container limit here; the ot-heavy shim applies host RAM - 48 GB.
+D() {{ local m="--memory={a.mem}g --memory-swap={a.mem}g"; [ "${{OT_DIE_MEM_UNCAPPED:-0}}" = 1 ] && m=; docker run --rm --name drdfull_{n}_$1 $m --cpus=$2 "${{@:3}}"; }}
 S start
 if [ ! -s ck/ckpt_grt.odb ]; then
   D ck 8 -e CORNER={a.corner} -e LIBDIR={NLDM} -v {kit}:/work:ro -v $(pwd)/ck:/out {a.image} bash -lc "source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1; openroad -no_init -threads 8 -exit /out/combo.tcl > /out/combo.log 2>&1; rc=\\$?; chmod -R a+rwX /out; exit \\$rc"

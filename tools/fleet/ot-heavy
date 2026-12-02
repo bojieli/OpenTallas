@@ -360,6 +360,15 @@ while :; do
     if [ "$_dieclass" = 1 ]; then
       _dc=$(DIE_CAP_FLOOR_GB="${DIE_CAP_FLOOR_GB:-192}" timeout -k 2 20 /usr/local/bin/ot-heavy-reconcile --die-cap "$MEM" -- "$@" 2>/dev/null)
       case "$_dc" in ''|*[!0-9]*) _dc=$(awk -v m="$MEM" -v f="${DIE_CAP_FLOOR_GB:-192}" 'BEGIN{printf "%d", (m > f ? m : f) + 0.999}');; esac
+      # DIEUNCAP_1201 (OWNER 12-01 20:05: "remove the memory cap for full-die detailed routing"): per-job exemption, only for the full-die detailed-route
+      # job class (region_drt full / its run.sh) with OT_DIE_MEM_UNCAPPED=1: the container cap becomes host RAM - 48 GB (still -999, so it stays killable
+      # by its own cap).  Every other die job keeps the DIECAP_1201 cap.  The job must also reserve the host (--mem ~ all RAM) so no neighbour is admitted.
+      if [ "${OT_DIE_MEM_UNCAPPED:-0}" = 1 ]; then
+        case "$*" in *region_drt*|*/run.sh*|*" run.sh"*)
+          _tot=$(awk '/^MemTotal:/{printf "%d", $2/1048576}' /proc/meminfo)
+          [ "${_tot:-0}" -gt 100 ] && _dc=$((_tot - 48)) && echo "ot-heavy: DIEUNCAP_1201 full-die detailed route exempt from the die cap: container limit ${_dc}G (host ${_tot}G - 48G), host $(hostname)" >&2;;
+        esac
+      fi
       export OT_HEAVY_DIE_CAP_GB="$_dc"
       echo "ot-heavy: die class: container memory cap ${_dc}G (--mem ${MEM}G)" >&2
     fi
