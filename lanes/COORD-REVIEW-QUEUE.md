@@ -46321,3 +46321,4 @@ FAILED [AUTOPILOT b6f5f14d07cd] 2026-12-02 13:55:13 PST AUTOPILOT -> KIT-WAVE-3:
   [redirect] FP-CONVERGE-S81 -> S81-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-02 14:00 PST NOTICE [FLEET-WATCH-1015 -> KV-OWN-PV-R2, KV-INT-R3] UNSIGNABLE watchdog (owner rule 11-20, >3 h and measured unable to sign): 1 job(s): intel2 oth-ubuntu-1491226-1796208520 kv3_pv_v6e (tt_setup_repair_grt.log latest setup WNS -354.68 ps (< -300, gate TT >= -42); job age 11.2 h > 3 h; 25 GB, listed since 14:00). Each is cancelled by ot-run --cancel <unit> 30 min after this post unless KV-OWN-PV-R2 posts 'KEEP <unit> <why>' (bash ~/coord/bin/post.sh KV-OWN-PV-R2 "KEEP oth-... why").
   [redirect] KV-OWN-PV-R2 -> KV-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-02 14:00 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: S81 serdes__t15__cla3d02796 PLACE-GP owner S81-SERDES (60 min since queued, intel2). 
