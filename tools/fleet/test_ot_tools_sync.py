@@ -318,7 +318,14 @@ class HostPrune(unittest.TestCase):
         for i, n in enumerate(names):
             (d / n).mkdir(); os.utime(d / n, (1000 + i, 1000 + i))
         os.symlink(names[-1], d / "current")
-        env = dict(os.environ, OT_RT_ROOT=str(d), OT_RT_KEEP="2", MQ_HOME=str(d / "mq"), OT_RT_HOSTS="", MQ_COORD=str(d / "coord"))
+        tools = d / "fixture-bin"
+        tools.mkdir()
+        docker = tools / "docker"
+        docker.write_text('#!/bin/sh\n[ "$1" = ps ]\n')
+        docker.chmod(0o755)
+        env = dict(os.environ, OT_RT_ROOT=str(d), OT_RT_KEEP="2", MQ_HOME=str(d / "mq"),
+                   OT_RT_HOSTS="", MQ_COORD=str(d / "coord"), OT_RT_KIT_ROOTS=str(d / "fixture-kits"),
+                   PATH=str(tools) + os.pathsep + os.environ["PATH"])
         r = subprocess.run([sys.executable, "-I", P, "prune"], input="pinned " + names[0], env=env, capture_output=True, text=True, timeout=120)
         self.assertEqual(r.returncode, 0, r.stderr)
         left = sorted(x.name for x in d.iterdir() if x.is_dir() and not x.is_symlink() and len(x.name) == 12)
