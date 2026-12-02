@@ -7,6 +7,7 @@ Mutants are made from THIS checkout's own modules (autopilot.py, bind.py, plan_v
 """
 import json
 import os
+import runpy
 import shutil
 import stat
 import subprocess
@@ -132,6 +133,16 @@ def test_waivers_need_owner_reason_and_an_expiry_within_48h(tmp_path):
                                          {"check": "C", "reason": "r", "expires": soon},
                                          {"check": "D", "owner": "L", "reason": "r", "expires": "2999-01-01T00:00:00+00:00"}]}))
     assert list(Q.waivers(w)) == ["A"]
+
+
+def test_qualifier_retains_canonical_snapshot_path(tmp_path):
+    data = tmp_path / "hub-only-storage"
+    data.mkdir()
+    shutil.copy2(Q.__file__, data / "rt_qualify.py")
+    alias = tmp_path / "fleet-runtime"
+    alias.symlink_to(data, target_is_directory=True)
+    scope = runpy.run_path(str(alias / "rt_qualify.py"))
+    assert scope["HERE"] == alias
 
 
 def test_suite_file_is_valid():
