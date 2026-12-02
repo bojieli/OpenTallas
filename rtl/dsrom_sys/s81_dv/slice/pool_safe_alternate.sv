@@ -1184,7 +1184,8 @@ endmodule
 // edge (2), per-lane response valid / role registers; four reset leaves for the control groups.
 // =====================================================================================================================
 module ot_s81sl_cmp_pool #(
-    parameter integer LM = 7, LA = 6, MUT = 0
+    parameter integer LM = 7, LA = 6, MUT = 0,
+    parameter integer HARD = 0  // The safe pool has only the soft lanes.
 ) (
     input  wire         clk,
     input  wire         rst_n,
@@ -1206,6 +1207,10 @@ module ot_s81sl_cmp_pool #(
     output wire [255:0] dbg_y32,
     output wire [15:0]  dbg_age
 );
+    generate if (HARD != 0) begin : g_unsupported_hard_lanes
+        initial $error("pool_safe_alternate only supports HARD=0");
+    end endgenerate
+
     localparam integer DE = 7 * LM + 8 * LA + 6;
     localparam integer DD = 35;
     localparam integer TP0 = 2 + LA + DE + 1 + LA + DD;
