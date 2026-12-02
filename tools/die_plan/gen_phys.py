@@ -8783,7 +8783,7 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
     dlk_cfg = dly_lockup_cfg(P.budgets, tn)
     if dlk_cfg:
         import kit_dly_lockup as _DLK
-        dlk_rec = _DLK.apply_kit(kd / "rtl", core_types={mod for _i, mod, *_r in macros}, **dlk_cfg)
+        dlk_rec = _DLK.apply_kit(kd / "rtl", core_types={mod for _i, mod, *_r in macros}, module=t.get("module"), **dlk_cfg)
         (kd / "dly_lockup.json").write_text(json.dumps(dict(cfg=dlk_cfg, files=dlk_rec), indent=1) + "\n")
         print(f"gen phys: type {tn}: OT_DLY_LOCKUP {json.dumps(dlk_rec)}")
     # LOCKUP-STATION-1130 (station_rule.py, plan clock.zl_lockup): launch-side lockup latches u_fl_* on the type's measured

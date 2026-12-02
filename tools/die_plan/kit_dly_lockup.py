@@ -230,15 +230,21 @@ def apply(txt, seg=8, inst_re=DEFAULT_RE, cores=(), core_re=None, guard=None, ta
     return txt[:hdr_end] + body, lat, stats
 
 
-def apply_kit(rtl_dir, seg=8, tail_groups=0, core_types=(), cores=(), unchain=True, pad_min_stations=0, inst_seg=None, core_re=None):
+def apply_kit(rtl_dir, seg=8, tail_groups=0, core_types=(), cores=(), unchain=True, pad_min_stations=0, inst_seg=None, core_re=None, module=None):
     """gen_phys entry (budgets.r_dly_lockup): the post-pass on every staged *_bound.sv of the kit that instantiates a delay cell.
     inst_seg gives smaller segment limits for exact bound instance names, retaining the type default for all other lines.
     core_re (plan key out_latch_re, LANDFACE 11-29): instances whose name fullmatches it read like a hard core, so a delay line
     they read gets the out latch u_fl_<base>_o; e.g. u_pc_nk_u_t_0_0_n_a, the FIRM core-pin pipe register: without the latch the last
     segment joins that anchor and sits on the core pins (cbn_q00 u_t00 n_a: 3,084 pad flops on a 5.1 pins/um window).
-    Returns {file: stats}; writes each file in place (tmp + rename)."""
+    module (S6 12-02, QC cbf_q01 / cbf_q01_s2: dly_lockup.json files {} and 13,382 of 25,490 plan seat keys SEAT-MISS): a kit whose staged
+    bound RTL is not named *_bound.sv (the QC native bind: qfd_qc_cb_f_q01.sv + qfd_qc_cb_f_q01__cbf_q01_coreclk.sv) got no pass at all,
+    while link_sites seated the segments (u_d10_..._sg0 / _sg1).  With the type's top module name and no *_bound.sv file, the files
+    <module>.sv and <module>__*.sv are the bound RTL.  Returns {file: stats}; writes each file in place (tmp + rename)."""
     out = {}
-    for f in sorted(Path(rtl_dir).glob("*_bound.sv")):
+    files = sorted(Path(rtl_dir).glob("*_bound.sv"))
+    if not files and module:
+        files = sorted(f for f in Path(rtl_dir).glob(f"{module}*.sv") if f.stem == module or f.stem.startswith(module + "__"))
+    for f in files:
         src = f.read_text()
         if "ot_dp_dly" not in src:
             continue

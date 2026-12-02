@@ -313,3 +313,20 @@ def test_exact_instance_segment_limit_keeps_other_lines_on_default():
     assert list(map(int, d17)) == [2] * 8 + [1]
     assert list(map(int, peer)) == [7, 7, 6]
     assert stats["stages"] == run()[2]["stages"]
+
+
+def test_apply_kit_takes_the_type_module_files_when_no_bound_sv_exists(tmp_path):
+    """S6 12-02, QC cbf_q01 / cbf_q01_s2: the staged bound RTL is qfd_qc_cb_f_q01.sv (+ __<type>_coreclk.sv), no *_bound.sv: the pass
+    skipped every line (dly_lockup.json files {}) while the plan seated the _sg segments (13,382 of 25,490 keys SEAT-MISS)."""
+    (tmp_path / "qfd_x.sv").write_text(RTL)
+    (tmp_path / "qfd_x__t_coreclk.sv").write_text(RTL)
+    (tmp_path / "qfd_xy.sv").write_text(RTL)                    # another module sharing the prefix: never touched
+    (tmp_path / "ot_dp_dly_cnt.sv").write_text(RTL)             # a library file: never touched
+    assert dl.apply_kit(tmp_path, core_types={"core"}) == {}    # no module given: as before, nothing to do
+    rec = dl.apply_kit(tmp_path, core_types={"core"}, module="qfd_x")
+    assert sorted(rec) == ["qfd_x.sv", "qfd_x__t_coreclk.sv"]
+    assert "u_pd20_x_0_t_25_sg0" in (tmp_path / "qfd_x.sv").read_text() and "_sg0" in (tmp_path / "qfd_x__t_coreclk.sv").read_text()
+    assert (tmp_path / "qfd_xy.sv").read_text() == RTL and (tmp_path / "ot_dp_dly_cnt.sv").read_text() == RTL
+    (tmp_path / "top_bound.sv").write_text(RTL)                 # a *_bound.sv file wins: the old selection
+    (tmp_path / "qfd_x.sv").write_text(RTL)
+    assert list(dl.apply_kit(tmp_path, core_types={"core"}, module="qfd_x")) == ["top_bound.sv"]
