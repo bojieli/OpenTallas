@@ -115,12 +115,13 @@ if __name__ == "__main__":
 
 
 class Guard(unittest.TestCase):
-    def load(self):
+    def load(self, *, isolate_prune=True):
         loader = importlib.machinery.SourceFileLoader("ots", P)
         m = importlib.util.module_from_spec(importlib.util.spec_from_loader("ots", loader)); loader.exec_module(m)
         # The synthetic snapshots have only the test-supplied references.
-        m.refs_text = lambda *args, **kwargs: ""
-        m.live_reference_text = lambda *args, **kwargs: ""
+        if isolate_prune:
+            m.refs_text = lambda *args, **kwargs: ""
+            m.live_reference_text = lambda *args, **kwargs: ""
         return m
 
     def mk(self, names):
@@ -294,7 +295,7 @@ class Guard(unittest.TestCase):
 
 class InstalledDiff(unittest.TestCase):
     def test_a_live_only_copy_that_differs_is_an_alert_a_symlinked_one_is_not(self):
-        m = Guard.load(Guard())
+        m = Guard.load(Guard(), isolate_prune=False)
         import types
         def runner(cmd, **kw):
             return types.SimpleNamespace(stdout=json.dumps({"/usr/local/bin/ot-heavy": "DIFF ot-heavy", "/srv/x/rt/abc/tools/fleet/ot-run": "DIFF ot-run", "/usr/local/bin/ot-ok": "OK"}) + "\n")
@@ -303,7 +304,7 @@ class InstalledDiff(unittest.TestCase):
         self.assertTrue(all("/usr/local/bin/ot-heavy differs" in l for l in out), out)
 
     def test_in_step_is_empty(self):
-        m = Guard.load(Guard())
+        m = Guard.load(Guard(), isolate_prune=False)
         import types
         out = m.installed_diffs({"tools/fleet/ot-heavy": "aa"}, hosts=["h1"], runner=lambda c, **k: types.SimpleNamespace(stdout=json.dumps({"/usr/local/bin/ot-heavy": "OK"}) + "\n"))
         self.assertEqual(out, [])
@@ -334,7 +335,7 @@ class HostPrune(unittest.TestCase):
 
 class SyncAlert(unittest.TestCase):
     def load(self):
-        return Guard.load(Guard())
+        return Guard.load(Guard(), isolate_prune=False)
 
     def test_first_failure_posts_at_once_repeats_hourly_changes_post_and_recovery_posts_once(self):
         m = self.load(); sf = tempfile.mktemp(); posted = []
@@ -368,7 +369,7 @@ class SyncAlert(unittest.TestCase):
 
 class PruneRefs(unittest.TestCase):
     def load(self):
-        return Guard.load(Guard())
+        return Guard.load(Guard(), isolate_prune=False)
 
     def fake_proc(self, procs):
         d = tempfile.mkdtemp()
@@ -401,7 +402,7 @@ class PruneRefs(unittest.TestCase):
 
 
 def test_sync_checks_updated_hosts_but_not_deliberate_low_disk_skips(tmp_path):
-    m = Guard.load(Guard())
+    m = Guard.load(Guard(), isolate_prune=False)
     full = "a" * 40
     name = full[:12]
     m.RT = tmp_path
@@ -531,7 +532,7 @@ def test_latest_rollout_releases_hub_during_old_host_fanout(tmp_path):
     from concurrent.futures import ThreadPoolExecutor
     from threading import Event
 
-    m = Guard.load(Guard())
+    m = Guard.load(Guard(), isolate_prune=False)
     older, newer = "a" * 40, "b" * 40
     main, active, worker = [older], [""], [""]
     smoked = []
@@ -632,7 +633,7 @@ def test_latest_rollout_releases_hub_during_old_host_fanout(tmp_path):
 def test_current_delivery_refuses_host_downgrade_and_pin_loss(tmp_path):
     from subprocess import run
 
-    m = Guard.load(Guard())
+    m = Guard.load(Guard(), isolate_prune=False)
     m.RT = tmp_path
     older, wanted, newer = ("a" * 12, "b" * 12, "c" * 12)
     active = [wanted]
@@ -693,7 +694,7 @@ def test_superseded_success_and_failure_do_not_touch_newer_alert(tmp_path):
     from concurrent.futures import ThreadPoolExecutor
     from threading import Event
 
-    m = Guard.load(Guard())
+    m = Guard.load(Guard(), isolate_prune=False)
     m.RT = tmp_path
     m.MQ = tmp_path / "mq"
     m.log = lambda _: None
@@ -732,7 +733,7 @@ def test_later_resolution_failure_supersedes_old_alert_result(tmp_path):
     from functools import partial
     from threading import Event
 
-    m = Guard.load(Guard())
+    m = Guard.load(Guard(), isolate_prune=False)
     m.RT = tmp_path
     m.MQ = tmp_path / "mq"
     m.log = lambda _: None
@@ -763,7 +764,7 @@ def test_later_resolution_failure_supersedes_old_alert_result(tmp_path):
 
 
 def test_follower_does_not_revert_a_newer_main_for_an_older_red(tmp_path):
-    m = Guard.load(Guard())
+    m = Guard.load(Guard(), isolate_prune=False)
     older, newer = "a" * 40, "b" * 40
     revisions = iter((older, newer))
     m.RT = tmp_path
