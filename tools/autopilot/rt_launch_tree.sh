@@ -18,17 +18,30 @@ stamp_matches() {
   [ -f "$marker" ] && [ ! -L "$marker" ] || return 1
   python3 -I - "$marker" "$S" "$RT" "$PR" "$PIN_ARGS" <<'PY'
 import json
+import os
 from pathlib import Path
 import sys
+
+# STAMPSHA_1201 (COORD 12-01, lane FLEET-R2): an rt snapshot is immutable and named by its sha (rt/<sha12>), so the same runtime is the same
+# runtime under scratch2/claude/rt/<sha> and scratch3/claude/rt-data/<sha>.  Compare the runtime (and pin runtime) by that name and the die tree by
+# its resolved path, not by the path string a lane happened to spell; the old path-string compare made every shared launch tree stamped by another
+# lane "incompatible" (K2, kv_c3_pub_current_1201@0770aba07e65, 12-01).
+def rtid(p):
+    return os.path.basename(p.rstrip("/")) if p else ""
+
+
+def real(p):
+    return os.path.realpath(p) if p else ""
+
 
 marker, src, rt, pin_rt, pin_args = sys.argv[1:]
 try:
     stamp = json.loads(Path(marker).read_text())
     pins = dict(pair.split("=", 1) for pair in pin_args.replace(",", " ").split())
-    actual = (stamp.get("src"), stamp.get("rt"), stamp.get("pin_rt", ""), stamp.get("pins", {}))
-except (OSError, ValueError, AttributeError):
+    actual = (real(stamp.get("src")), rtid(stamp.get("rt")), rtid(stamp.get("pin_rt", "")), stamp.get("pins", {}))
+except (OSError, ValueError, AttributeError, TypeError):
     sys.exit(1)
-sys.exit(actual != (src, rt, pin_rt, pins))
+sys.exit(actual != (real(src), rtid(rt), rtid(pin_rt), pins))
 PY
 }
 stamp_matches "$L" && exit 0

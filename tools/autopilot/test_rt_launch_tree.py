@@ -119,3 +119,26 @@ def test_script_has_no_recursive_file_chmod():
     text = Path(__file__).with_name("rt_launch_tree.sh").read_text()
     code = [ln for ln in text.splitlines() if not ln.lstrip().startswith("#")]
     assert not any("chmod -R" in ln.split("#")[0] for ln in code)
+
+
+def test_stamp_compares_the_runtime_by_sha_not_by_path(tmp_path):
+    """STAMPSHA_1201: the same rt/<sha> spelled under another mount reuses the tree; a different sha is still refused"""
+    source = tmp_path / "source"
+    (source / "tools").mkdir(parents=True)
+    rt_a = tmp_path / "scratch2" / "rt" / "0770aba07e65"
+    rt_b = tmp_path / "scratch3" / "rt-data" / "0770aba07e65"
+    rt_c = tmp_path / "scratch3" / "rt-data" / "2e170cb11dd1"
+    for rt in (rt_a, rt_b, rt_c):
+        (rt / "tools").mkdir(parents=True)
+        (rt / "tools/clock.py").write_text("# tool\n")
+    target = tmp_path / "launch"
+    assert launch(source, rt_a, target).returncode == 0
+    stamp = target / ".rt_launch_ok"
+    before = stamp.stat().st_mtime_ns
+    result = launch(source, rt_b, target)                 # same sha, other path: reused
+    assert result.returncode == 0, result.stderr
+    assert stamp.stat().st_mtime_ns == before
+    link = tmp_path / "source_alias"; link.symlink_to(source)
+    assert launch(link, rt_b, target).returncode == 0     # same die tree through a symlink: reused
+    result = launch(source, rt_c, target)                 # another sha: still refused
+    assert result.returncode == 97 and "incompatible launch stamp" in result.stderr
