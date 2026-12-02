@@ -51,6 +51,16 @@ KIT_FLAGS = {
                "pass through",
         "budgets": (), "config": "OT_FWDCLK_BALANCE", "consumer": "cts_post.tcl",   # -> fwdclk_balance.tcl
         "default": "on (export OT_FWDCLK_BALANCE = 1 + cts_post.tcl hook); OT_FWDCLK_BALANCE=0 -> no export branch balance"},
+    "OT_LOOP_STRIP": {
+        "set": "DEFAULT ON for dies in gen_phys.LOOP_STRIP_DIES (qwen_kvsys, s81); elsewhere opt-in: gen env / item_env OT_LOOP_STRIP=1; "
+               "OT_LOOP_STRIP=0 turns it off.  A default die also gets export OT_STAGEBAL_UNCHAIN_TREE = 1 (stage_balance.tcl fan-out untree)",
+        "budgets": (), "config": "OT_LOOP_STRIP", "consumer": "loop_strip.tcl",
+        "default": "on for qwen_kvsys and s81 (loop_strip.tcl + face_flops_release.tcl hook); off elsewhere (kit byte-identical)"},
+    "OT_RELAY_KEEP": {
+        "set": "OPT-IN (KVT-REPLKEEP 12-01): kit-wave item_env OT_RELAY_KEEP = 1 / 0 / module names, or plan relay_keep (plan-level or "
+               "partition_types[t]); env wins (gen_phys.relay_keep_modules)",
+        "budgets": (), "config": "OT_RELAY_KEEP", "consumer": "replica_keep.py",
+        "default": "off (no relay stage registers added to OT_KEEP_WIRES; kit byte-identical)"},
 }
 
 # generator keys that predate the registry (frozen 11-27): a NEW key is not added here, it gets a KIT_FLAGS entry.
