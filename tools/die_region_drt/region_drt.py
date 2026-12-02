@@ -1502,6 +1502,20 @@ def cut(db=None, reg=None):
     for i in block.getInsts():
         m = i.getMaster().getName()
         out['kept_masters'][m] = out['kept_masters'].get(m, 0) + 1
+    # masters no kept instance uses (S81: 403 abstract masters = ~400 MB of every tile database; none is needed to route
+    # a tile).  Their LEF is still in the kit, the die checkpoint is untouched.
+    pruned = 0
+    if os.environ.get('DRD_KEEP_MASTERS') != '1':
+        used = set(out['kept_masters'])
+        for lib in block.getDataBase().getLibs():
+            for m in list(lib.getMasters()):
+                if m.getName() not in used:
+                    try:
+                        odb.dbMaster.destroy(m)
+                        pruned += 1
+                    except Exception as e:      # a master the database still needs stays
+                        print('DRD master kept', m.getName(), e, flush=True)
+    out['masters_pruned'] = pruned
     Path(os.environ['DRD_OUT'] + '.json').write_text(json.dumps(out, indent=1))
     odb.write_db(block.getDataBase(), os.environ['DRD_OUT'])
     print('DRD_CUT_DONE', json.dumps({k: v for k, v in out.items() if k not in ('hard_bodies', 'intruders')}))

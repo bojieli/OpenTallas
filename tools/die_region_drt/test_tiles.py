@@ -125,3 +125,13 @@ def test_a_crossing_that_only_straddles_the_seam_comes_last():
     assert info[(0, 0), (1, 0), 'M4', 100, 200] == 10 and info[(0, 0), (1, 0), 'M8', 500, 600] == 900
     assert T.seam_edges(boxes, xs, ys)[(0, 0), (1, 0)] == [('M4', 100, 200), ('M8', 500, 600)]      # old order: first
     assert T.crossing_depth(boxes, 'M8', 0, 1000, 500, 600) == 900 and T.crossing_depth(boxes, 'M7', 0, 1000, 0, 9) == 0
+
+
+def test_replay_pairs_keep_exact_seats_and_edge_signs():
+    plan = T.terms_from_seams(
+        [["one", 0, 100, "M4", 177], ["two", 1, 200, "M5", 133]],
+        [0, 100, 200], [0, 200, 400],
+    )
+    assert dict(plan[(0, 0)]) == {"one": [["E", "M4", 177]]}
+    assert dict(plan[(1, 0)]) == {"one": [["W", "M4", 177]], "two": [["N", "M5", 133]]}
+    assert dict(plan[(1, 1)]) == {"two": [["S", "M5", 133]]}

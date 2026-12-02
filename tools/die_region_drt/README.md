@@ -281,3 +281,13 @@ models. Give it the exact original tap, partition, input pin and provider net
 in `NATIVE_BINDINGS_TSV`. The script reads the physical ITerm's early and late
 arrivals on both edges. Each row must have an explicit binding and routed net.
 Check the merged connectivity report before using any measured endpoint.
+
+A planned seam allocation can be reused for a recut with `tiles.py plan
+--reuse-plan SAVED_PLAN --out FRESH_DIR`. Supply the original checkpoint,
+region and grid options. Replay verifies the checkpoint digest and grid
+before recovering the paired terminal positions from `seams.json`. It
+runs the normal cut on those positions. Cropped checkpoints keep the
+masters used by their local instances. The die checkpoint and the
+intruder-pin and obstruction shapes already copied into the cut are
+unchanged. Set `DRD_KEEP_MASTERS=1` inside the cut for a diagnostic that
+requires the unused masters.
