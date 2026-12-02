@@ -200,6 +200,8 @@ def test_cli_writes_out_and_receipt(tmp_path, monkeypatch):
     src = tmp_path / "p.json"; src.write_text(json.dumps(plan(), indent=1))
     ops = tmp_path / "ops.json"; ops.write_text(json.dumps([{"op": "remove", "type": "T", "slot": "ft4", "at": [400.0, 100.0]}]))
     out = tmp_path / "o.json"; rc_ = tmp_path / "r.json"
+    import gen  # noqa: F401  the CLI's regen step imports gen: bind its real schema BEFORE the fake one (else the fake stays in gen.S
+    import latpkg_check  # noqa: F401  for the regen_derived tests below, which then fail in a whole-file run)
     monkeypatch.setitem(sys.modules, "schema", types.SimpleNamespace(Plan=lambda raw, *a: types.SimpleNamespace(lanes={})))
     assert SM.main([str(src), str(out), "--ops", str(ops), "--receipt", str(rc_)]) == 0
     assert json.loads(out.read_text())["partition_types"]["T"]["ft_slots"][0]["stations"] == 3
