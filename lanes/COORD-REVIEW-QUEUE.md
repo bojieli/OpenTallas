@@ -46495,3 +46495,10 @@ FAILED [AUTOPILOT df44d6a2a64e] 2026-12-02 14:15:05 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-02 14:19 PST KIT-WAVE [qwen_kvsys] -> KV die owner (KV-102): 1 event(s): kv3_pv_v3 LAUNCHED (kw-qwenkv-kv3pvv3-7-49811)
 - 2026-12-02 14:20 PST REVIEW NEEDED [VIS-REOWN -> kw43-wave-1109n, FP-CONVERGE-S81, S81-INT-R3; cc STAGE-PLATEAU] Landed render(s) with no verdict after 30 min. Please spawn your own Fable/Opus review now and append the verdict row to lanes/VIS-QUEUE.tsv (same kit + checkpoint): S81 col_h9_r2__t1__clce45cab5__pvb3f647ea PLACE-GP render epyc9:/srv/opentallas-scratch2/claude/noprog-review/vis_review/dpkit-col_h9_r2__t1__clce45cab5__pvb3f64-place-gp-1202-1345PST (35 min)
   [redirect] FP-CONVERGE-S81 -> S81-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-02 14:22 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-02 14:22 PST: 256 running jobs, PROGRESSING 224, PLATEAU 11, SLOW 15, NO-PROGRESS 6 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS intel1 kv_c0d7 STATUS stage 36.6 h job 36.6 h: no new meaningful log line for 26.6 h; last: 2026-12-01 11:45:22 PST done
+  NO-PROGRESS intel2 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 22.4 h job 24.9 h: no new meaningful log line for 22.4 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS intel2 svc_hi_dsdv_svc_rs__t6 3_5_place_dp stage 21.6 h job 24.7 h: no new meaningful log line for 21.6 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 svc_lo_dsdv_svc_rs__t3 3_5_place_dp stage 21.6 h job 25.3 h: no new meaningful log line for 21.6 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc7 kv_c0d7 drt stage 18.3 h job 18.3 h: no new meaningful log line for 17.7 h; last: [INFO DRT-0195] Start 0th optimization iteration.
+  NO-PROGRESS epyc9 s81_c085 drt stage 18.3 h job 18.3 h: no new meaningful log line for 17.9 h; last: [INFO DRT-0195] Start 0th optimization iteration.
