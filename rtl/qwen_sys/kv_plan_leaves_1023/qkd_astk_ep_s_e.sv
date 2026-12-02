@@ -63,10 +63,30 @@ module qkd_astk_ep_s_e #(
     (* keep *) reg rn_q15;   always @(posedge ck) rn_q15 <= rst_n;
     localparam integer STATIC_SCHEDULE = 1, HEADS = 1;
     wire [424:0] so_x = {sf, 12'd0, so};               // so[423:412] (node beats, k / v done) are not read
-    (* keep *) reg [4:0] sq_q;
-    always @(posedge ck) sq_q <= sq;
-    wire [1:0] S = sq_q[4:3];
-    wire [2:0] Q = sq_q[2:0];
+    // KV-HG-SQSPLIT 12-01 (K3): sq_q (5-bit strip row register) fed 10 consumers (a_pos/b_pos comparators, the row-slot mux,
+    // xdq, r_me, tb_q, trig/first, the two seq units) through one 1.5 mm buffer tree (post-place -310..-540 ps on
+    // kv3_hg_v1p4/v1p6/v1p3__r8c662a835).  One keep copy of just the bits it reads per consumer, each fed by sq with the same
+    // one-cycle latency as the old sq_q (no function change).
+    (* keep *) reg [2:0] sq_q0;   always @(posedge ck) sq_q0 <= sq[2:0];
+    wire [2:0] Q0 = sq_q0;
+    (* keep *) reg [1:0] sq_q1;   always @(posedge ck) sq_q1 <= sq[4:3];
+    wire [1:0] S1 = sq_q1;
+    (* keep *) reg [1:0] sq_q2;   always @(posedge ck) sq_q2 <= sq[4:3];
+    wire [1:0] S2 = sq_q2;
+    (* keep *) reg [4:0] sq_q3;   always @(posedge ck) sq_q3 <= sq[4:0];
+    wire [1:0] S3 = sq_q3[4:3];   wire [2:0] Q3 = sq_q3[2:0];
+    (* keep *) reg [4:0] sq_q4;   always @(posedge ck) sq_q4 <= sq[4:0];
+    wire [1:0] S4 = sq_q4[4:3];   wire [2:0] Q4 = sq_q4[2:0];
+    (* keep *) reg [2:0] sq_q5;   always @(posedge ck) sq_q5 <= sq[2:0];
+    wire [2:0] Q5 = sq_q5;
+    (* keep *) reg [7:0] qsel_q;   // one-hot Q decode, one flop per row slot (each drives 64 muxes)
+    always @(posedge ck) qsel_q <= 8'd1 << sq[2:0];
+    (* keep *) reg [2:0] sq_q7;   always @(posedge ck) sq_q7 <= sq[2:0];
+    wire [2:0] Q7 = sq_q7;
+    (* keep *) reg [1:0] sq_q8;   always @(posedge ck) sq_q8 <= sq[4:3];
+    wire [1:0] S8 = sq_q8;
+    (* keep *) reg [7:0] qsel2_q;  // the same decode for the xdq engine inputs
+    always @(posedge ck) qsel2_q <= 8'd1 << sq[2:0];
     // ---- pin flops -----------------------------------------------------------------------------------------------------
     (* keep *) reg [424:0] so_q;            // [423:412] unused (no flops)
     (* keep *) reg [571:0] qq;
@@ -147,13 +167,13 @@ module qkd_astk_ep_s_e #(
     always @(posedge ck) if (start) exp_age <= cal_exp_q + {8'd0, eo_q};
     wire cal_bad = STATIC_SCHEDULE && schedule_active && exp_age <= 16'(DT+16);
     wire static_trigger = schedule_active && schedule_age == exp_age-16'd1;
-    wire trig = STATIC_SCHEDULE ? static_trigger : (quiet && ((Q == 3'd0) ? (!a_busy && go[a_sg] && !gone[a_sg]) : tokd[5]));
+    wire trig = STATIC_SCHEDULE ? static_trigger : (quiet && ((Q0 == 3'd0) ? (!a_busy && go[a_sg] && !gone[a_sg]) : tokd[5]));
     reg  [DT-1:0] tb_sr;
     always @(posedge ck or negedge rn_q5) if (!rn_q5) tb_sr <= {DT{1'b0}}; else tb_sr <= start ? {DT{1'b0}} : {tb_sr[DT-2:0], trig};
     wire         trig_b = tb_sr[DT-1];
-    qkd_astk_seq_s u_sa (.ck(ck), .rn(rn_q6), .start(start), .trig(trig), .T(T), .S(S), .v(a_v), .g(a_g), .gam(a_gam), .k(a_k),
+    qkd_astk_seq_s u_sa (.ck(ck), .rn(rn_q6), .start(start), .trig(trig), .T(T), .S(S1), .v(a_v), .g(a_g), .gam(a_gam), .k(a_k),
                        .klst(a_kl), .busy(a_busy), .sg_o(a_sg));
-    qkd_astk_seq_s u_sb (.ck(ck), .rn(rn_q7), .start(start), .trig(trig_b), .T(T), .S(S), .v(b_v), .g(b_g), .gam(b_gam), .k(b_k),
+    qkd_astk_seq_s u_sb (.ck(ck), .rn(rn_q7), .start(start), .trig(trig_b), .T(T), .S(S2), .v(b_v), .g(b_g), .gam(b_gam), .k(b_k),
                        .klst(b_kl), .busy(b_busy), .sg_o(b_sg));
     // ---- score memory (this engine's positions j = Q), the read towards the exp datapath -------------------------------
     // two 256 x 128 macros, one a pass g (a pass is written by the K pass and read by its exp pass: never both), {k, gam}
@@ -169,7 +189,7 @@ module qkd_astk_ep_s_e #(
         .rr_en(2'b00), .rr_addr(16'd0), .cr_en(2'b00), .cr_sel(14'd0));
     wire [127:0] sc_rd = sc_rg ? sc_q1 : sc_q0;
     reg          a_v1, a_g1, a_p1;
-    wire         a_pos = {1'b0, a_k, S, a_gam, Q} < T;
+    wire         a_pos = {1'b0, a_k, S3, a_gam, Q3} < T;
     always @(posedge ck or negedge rn_q8)
         if (!rn_q8) begin a_v1 <= 1'b0; xa[0] <= 1'b0; xa[66] <= 1'b0; xa[132] <= 1'b0; xa[198] <= 1'b0; end
         else begin a_v1 <= a_v; xa[0] <= a_v1; xa[66] <= a_v1; xa[132] <= a_v1; xa[198] <= a_v1; end
@@ -182,8 +202,8 @@ module qkd_astk_ep_s_e #(
     function automatic [15:0] bf16(input [31:0] x);
         bf16 = x[31:16] + ((x[15] && (x[14:0] != 15'd0 || x[16])) ? 16'd1 : 16'd0);
     endfunction
-    wire         b_pos = {1'b0, b_k, S, b_gam, Q} < T;
-    wire         first = Q == 3'd0;
+    wire         b_pos = {1'b0, b_k, S4, b_gam, Q4} < T;
+    wire         first = Q5 == 3'd0;
     wire [127:0] e = {eq[135:104], eq[101:70], eq[67:36], eq[33:2]};
     wire         e_v = eqc[0];
     wire         e_f = eqc[1] | eqc[3] | eqc[5] | eqc[7];
@@ -202,7 +222,7 @@ module qkd_astk_ep_s_e #(
     wire [511:0] row_m;
     genvar gj;
     generate for (gj = 0; gj < 8; gj = gj + 1) begin : g_slot
-        assign row_m[64*gj +: 64] = (Q == gj) ? e16 : row_in[64*gj +: 64];
+        assign row_m[64*gj +: 64] = qsel_q[gj] ? e16 : row_in[64*gj +: 64];
     end endgenerate
     wire [520:0] jd;
     ot_hdc_delay #(.W(521), .D(ADD_LAT - 1 - ((`KVD_STMUT == 4) ? 1 : 0))) u_row (.clk(ck), .rst_n(rn_q10), .d({row_m, tag_q}), .q(jd));
@@ -221,9 +241,9 @@ module qkd_astk_ep_s_e #(
     wire         se_f = (|se) && !st_d;              // ST3: the adder error at its original edge
     wire         j_bad = quiet && ((b_v != e_v) || (eqc[2] != e_v) || (eqc[4] != e_v) || (eqc[6] != e_v) || (!first && (b_v != zq[0] || (b_v && {zq[10:7], zq[6:3], zq[2]} != {b_gam, b_k, b_g}))));
     // ---- e rows: this engine's groups (gam = Q, Q + 8), one 512-b row a chunk --------------------------------------------
-    wire         r_me = rq[0] && rq[8:6] == Q && quiet;
+    wire         r_me = rq[0] && rq[8:6] == Q7 && quiet;
     reg  [13:0]  tb_q;                                 // ST3: T - 1 - S x 128 (command-static), registered
-    always @(posedge ck) tb_q <= T - 14'd1 - {5'd0, S, 7'd0};
+    always @(posedge ck) tb_q <= T - 14'd1 - {5'd0, S8, 7'd0};
     wire [13:0]  rkb = tb_q - {6'd0, rq[9:6], 3'd0};
     wire [511:0] e_row;
     reg  [2:0]   jq;
@@ -272,7 +292,7 @@ module qkd_astk_ep_s_e #(
     integer b_;
     always @(posedge ck or negedge rn_q13)
         if (!rn_q13) xdq <= 32'd0;
-        else for (b_ = 0; b_ < 32; b_ = b_ + 1) xdq[b_] <= (b_[2:0] == Q) && xd[b_[4:3]];
+        else for (b_ = 0; b_ < 32; b_ = b_ + 1) xdq[b_] <= qsel2_q[b_[2:0]] && xd[b_[4:3]];
     // every engine input from its own register at the pin; the e word is registered behind the SRAM (KVD_ERL 3)
     (* keep *) reg [568:0] sio;
     always @(posedge ck) begin e_rdq <= e_rd; sio[17:1] <= {cyc8, qq[14:1]}; sio[536:19] <= qq[533:16]; end
