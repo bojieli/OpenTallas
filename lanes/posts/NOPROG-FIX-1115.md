@@ -1021,3 +1021,13 @@
   NO-PROGRESS intel2 svc_hi_dsdv_svc_rs__t5 3_5_place_dp stage 6.5 h job 7.7 h: no new meaningful log line for 6.5 h; last: [INFO DPL-1101] Legalizing using diamond search.
   NO-PROGRESS epyc9 kv3_hub_C 3_5_place_dp stage 6.4 h job 17.3 h: no new meaningful log line for 6.4 h; last: [INFO DPL-1101] Legalizing using diamond search.
   NO-PROGRESS intel2 svc_hi_dsdv_svc_pvso_entry__t1_rs 3_5_place_dp stage 6.3 h job 7.7 h: no new meaningful log line for 6.3 h; last: [INFO DPL-1101] Legalizing using diamond search.
+- 2026-12-01 18:22 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-01 18:22 PST: 290 running jobs, PROGRESSING 270, PLATEAU 1, SLOW 10, NO-PROGRESS 9 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS intel1 kv_c0d7 STATUS stage 16.6 h job 16.6 h: no new meaningful log line for 7.6 h; last: 2026-12-01 11:45:22 PST done
+  NO-PROGRESS intel2 svc_hi_dsdv_svc_rs__t3_rs 3_5_place_dp stage 7.9 h job 8.7 h: no new meaningful log line for 7.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS intel2 svc_hi_dsdv_svc_rs__t6_rs 3_5_place_dp stage 7.5 h job 8.6 h: no new meaningful log line for 7.5 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS intel2 svc_hi_dsdv_svc_rs__t5 3_5_place_dp stage 7.5 h job 8.7 h: no new meaningful log line for 7.5 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc9 kv3_hub_C 3_5_place_dp stage 7.4 h job 18.3 h: no new meaningful log line for 7.4 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS intel2 svc_hi_dsdv_svc_pvso_entry__t1_rs 3_5_place_dp stage 7.3 h job 8.7 h: no new meaningful log line for 7.3 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS intel2 svc_hi_dsdv_svc_pvso_entry__t2_rs 3_5_place_dp stage 7.0 h job 8.7 h: no new meaningful log line for 7.0 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc9 work signoff stage 1.3 h job 1.3 h: empty log, cpu idle (hung)
+  NO-PROGRESS epyc9 work signoff stage 1.3 h job 1.3 h: empty log, cpu idle (hung)
