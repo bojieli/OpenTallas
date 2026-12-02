@@ -40891,3 +40891,5 @@ Disk at launch (scratch2 avail/use): intel1 97G 98%, epyc2 155G 82%, epyc7 330G 
 | QC-CB | cbn_q00__cld7bf7197 (or cbf_q11) | grt | overflow 352 | - | pick |
 | QC-SU-COLL | sle_st_a_v1__cl989804f6__cl18eece69, then sle_su_c, coll_core | 5_2_route epyc2 | FF hold -14 | - | adopt |
 - 2026-12-01 19:01 PST STATUS adopted live job in 5_2 detailed route
+- 2026-12-01 19:00 PST CANCELLED [FLEET-WATCH-1015 -> KV-OWN-PV-R2, KV-INT-R3] DESIGN-FAIL watchdog (LAUNCH-GUARD 11-23; STAGE-PLATEAU 11-25 DRT-PLATEAU / HOLD-STALL): 1 container unit(s) measured unable to sign (GRT failed, DRT plateau or flat pregrt_ff_hold TNS) intel2 oth-ubuntu-3631354-1796125694 kv3_pv_v8 5_1_grt 15.2 h [DESIGN-FAIL GRT-LABEL] (GRT-LABEL DESIGN-FAIL: overflow 40165 at round 10 > 1000; overflow 38318 -> 40165, no 2 % fall in 3.3 h; grt rounds 2 overflow 5:49599 -> 10:40165; 22.8 GB; me/ubuntu/.local/bin/kit_wave.py': [Errno 2] No such file or directory). Evidence lanes/CANCEL-DESIGN-FAIL.tsv; kit dirs kept; no unchanged retry.
+  [redirect] KV-OWN-PV-R2 -> KV-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
