@@ -42457,3 +42457,4 @@ epyc7 | 2378 | 833 | 1004 G | 2484 / 368 / 1830
 Total ~3.8 TB. HBM items and signed-without-INDEX items untouched (list: lanes/SIGNED-NO-INDEX-1201.tsv, RECORDS-R2 holds). Pass 3 (3-day rule for unsigned/NOT SIGNED/SMELL, skip hub-referenced items) running; intel1 done +4.2 GB (1100 skipped as hub-referenced), others in progress. Next: kw45 snapshots, old src_*, finished gate/fork trees.
 Proposal (not applied): delete private-kit work dirs 48 h after their signoff is exported or verdict is NOT SIGNED; stop reusing one wave dir for months of plans; auto-retire items with verdict NOT SIGNED older than 3 d.
 - 2026-12-01 23:29 PST DIED [AUTOCLOSE] ot-push-main otpush-renewed-glider-2992598 on renewed-glider: rc=2 after 1 s, ended 07:29:00, log none, cmd: ot-push-main  | class=PUSH-REFUSED cause=ot-push-main rc 2, no log line
+- 2026-12-01 23:29 PST HOST-DOWN hub since 12-02 07:27 UTC: rc 255
