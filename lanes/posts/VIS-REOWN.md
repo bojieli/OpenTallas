@@ -5259,3 +5259,5 @@
   [redirect] KV-OWN-RSTREACH -> KV-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-01 18:09 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> KVT-PVRELAY, COORD; cc FP-CONVERGE-KV] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): KV kv3_pv_v4n PLACE-GP 10h20m intel2:/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100g-c2-lockup-1130/items/kv3_pv_v4n/attempt_2/gen/kv3_pv_v4n/vis_review/place-gp-1201-0745PST
   [redirect] KVT-PVRELAY -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-01 18:09 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> KVT-PVRST, COORD; cc FP-CONVERGE-KV] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): KV kv3_pve PLACE-GP 1h50m epyc13:/srv/opentallas-scratch2/claude/KVT-PVRST/ctl2_kv3_pve/work/gen/kv3_pve/vis_review/place-gp-1201-1615PST
+  [redirect] KVT-PVRST -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
