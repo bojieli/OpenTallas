@@ -226,6 +226,31 @@ def gating_counts(cmp):
     return sum(cats.values()), cats
 
 
+def apply_witness(cmp, out, parent_sha):
+    """S81-MDRC 12-01: SHORT markers proven SAME-PIN landings (merged_net_witness.py: parent net == core net == the instance pin's net on both sides; digest-bound to this parent DEF
+    and this marker file) are reported as same_pin_landings and do not gate.  No valid witness file = unchanged.  Every other marker, foreign or unresolved, keeps gating."""
+    try:
+        import merged_net_witness as NW
+    except ImportError:
+        return cmp
+    keys = NW.load_valid(out, parent_sha)
+    per = cmp.get("per_category")
+    if not keys or not isinstance(per, dict):
+        return cmp
+    n = {}
+    for ln in (Path(out) / "new_markers.jsonl").open():
+        m = json.loads(ln)
+        if m.get("zone") == GATING_ZONE and (m["category"], tuple(m["bbox_dbu"]), m["window"]) in keys:
+            n[m["category"]] = n.get(m["category"], 0) + m.get("count", 1)
+    for cat, k in n.items():
+        z = per.get(cat) or {}
+        z[GATING_ZONE] = z.get(GATING_ZONE, 0) - k
+        per[cat] = z
+    cmp["new_hardcore"] = cmp.get("new_hardcore", 0) - sum(n.values())
+    cmp["same_pin_landings"] = n
+    return cmp
+
+
 def judge(cmp, cells, hier=None):
     """-> verdict dict from compare.json (flat windows) + parent_cells.json; hier = the report-only hierarchical compare, if it was run"""
     problems = []
@@ -238,6 +263,8 @@ def judge(cmp, cells, hier=None):
              new_parent=cmp.get("new_parent", 0), new_unchecked=cmp.get("new_unchecked", 0), merged_markers=cmp.get("merged_markers"),
              hard_cores=sorted(cells.get("filled", {})),
              empty_allowed=sorted({r["master"] for r in cells.get("empty_allowed", [])}))
+    if cmp.get("same_pin_landings"):
+        v["same_pin_landings"] = cmp["same_pin_landings"]
     if cmp.get("mode") != FLAT_MODE:
         v["verdict"] = "FAIL" if problems else "NOT-FLAT"      # a hierarchical-only compare never passes
     if hier:
@@ -423,6 +450,8 @@ def _verdict(a, out):
         except (OSError, ValueError, KeyError, ElementTree.ParseError) as exc:
             v = dict(verdict="ERROR", problems=[f"Incomplete flat-window evidence: {exc}"])
         else:
+            if (out / "run_meta.json").is_file():
+                cmp = apply_witness(cmp, out, json.loads((out / "run_meta.json").read_text()).get("parent_def_sha256"))
             (out / "compare_windows.json").write_text(json.dumps(cmp, indent=1))
             v = judge(cmp, cells, hier)
     else:
