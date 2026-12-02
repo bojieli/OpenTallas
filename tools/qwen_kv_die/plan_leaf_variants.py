@@ -552,8 +552,8 @@ def outputs():
 # (a regeneration would silently drop the hand feature); their benches / run.sh entries stay generated.  To take one
 # back: port the feature into variant() and remove it here.
 HAND_MAINTAINED = {
-    f'{OUT}/qkd_astk_ep_s_e.sv': 'dd943b93a3 HG-SPLIT 11-03: EX join EX_ADD0..3 / EX_PAD pad stages, DT += EXM (default 0 = generated netlist)',
-    f'{OUT}/qkd_astk_ep_s_head_e.sv': 'dd943b93a3 HG-SPLIT 11-03: EX join EX_ADD0..3 / EX_PAD pad stages, DT += EXM (default 0 = generated netlist)',
+    f'{OUT}/qkd_astk_ep_s_e.sv': 'dd943b93a3 HG-SPLIT 11-03: EX join EX_ADD0..3 / EX_PAD pad stages, DT += EXM (default 0 = generated netlist); KV-HG-RNSPLIT 12-01: one keep reset flop per reset site (replaces the module-wide rn_q)',
+    f'{OUT}/qkd_astk_ep_s_head_e.sv': 'dd943b93a3 HG-SPLIT 11-03: EX join EX_ADD0..3 / EX_PAD pad stages, DT += EXM (default 0 = generated netlist); KV-HG-RNSPLIT 12-01: one keep reset flop per reset site (replaces the module-wide rn_q)',
 }
 
 
