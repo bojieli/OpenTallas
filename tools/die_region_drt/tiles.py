@@ -805,6 +805,15 @@ def host_plan(a):
         if (Path(prior['ckpt']).resolve() != ck or prior['gcell_um'] != a.gcell
                 or prior.get('ckpt_sha256') != ck_sha):
             raise ValueError('Saved seam allocation has a different checkpoint or routing grid')
+        saved_config = reuse / 'plan.json'
+        if not saved_config.is_file():
+            raise ValueError('Saved seam allocation requires the original plan.json allocator settings')
+        saved_policy = json.loads(saved_config.read_text())
+        for name in ('legacy_seams', 'thin_um'):
+            if name not in saved_policy:
+                raise ValueError(f'Saved seam allocation is missing allocator option {name}')
+            if saved_policy[name] != getattr(a, name):
+                raise ValueError(f'Saved seam allocation has a different allocator option {name}')
         mounts.append(f'{reuse}:/reuse:ro')
     for f in ('tiles.py', 'region_drt.py', 'drc_classify.py', 'min_edge.py'):
         (out / f).write_text((here / f).read_text())

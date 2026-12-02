@@ -165,3 +165,50 @@ def test_cached_master_obstructions_match_reflected_seam_geometry():
     assert dict(blocked) == {(0, 121, "M7"): [(204, 210)] * 2,
                              (1, 211, "M7"): [(122, 128)] * 2}
     master.getObstructions.assert_called_once()
+
+
+def test_reuse_requires_original_allocator_policy(tmp_path, monkeypatch):
+    import json
+    from types import SimpleNamespace
+
+    import pytest
+
+    checkpoint = tmp_path / "checkpoint.odb"
+    checkpoint.write_bytes(b"test checkpoint")
+    saved = tmp_path / "saved"
+    saved.mkdir()
+    (saved / "run.json").write_text(json.dumps({
+        "ckpt": str(checkpoint),
+        "ckpt_sha256": T.file_sha256(checkpoint),
+        "gcell_um": 1.35,
+    }))
+    launches = []
+    monkeypatch.setattr(T.subprocess, "run", lambda *args, **kwargs:
+                        launches.append(args[0]) or SimpleNamespace(returncode=0))
+    command = ["plan", "--ckpt", str(checkpoint), "--out", str(tmp_path / "output")]
+    replay = command + ["--reuse-plan", str(saved)]
+    saved_config = saved / "plan.json"
+    with pytest.raises(ValueError, match="original plan.json"):
+        T.main(replay)
+    saved_config.write_text(json.dumps({"legacy_seams": False}))
+    with pytest.raises(ValueError, match="missing allocator option thin_um"):
+        T.main(replay)
+    saved_config.write_text(json.dumps({"legacy_seams": False, "thin_um": T.THIN_UM}))
+    with pytest.raises(ValueError, match="different allocator option legacy_seams"):
+        T.main(replay + ["--legacy-seams"])
+    with pytest.raises(ValueError, match="different allocator option thin_um"):
+        T.main(replay + ["--thin-um", "1.5"])
+    assert launches == []
+
+    with pytest.raises(SystemExit) as exc:
+        T.main(replay)
+    assert exc.value.code == 0
+    assert f"-v {saved}:/reuse:ro" in launches[-1]
+
+    saved_config.unlink()
+    with pytest.raises(SystemExit) as exc:
+        T.main(command)
+    assert exc.value.code == 0
+    assert ":/reuse:ro" not in launches[-1]
+    config = json.loads((tmp_path / "output" / "plan.json").read_text())
+    assert config["legacy_seams"] is False and config["thin_um"] == T.THIN_UM
