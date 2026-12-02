@@ -99,3 +99,9 @@ def test_hand_launched_kit_takes_its_die_from_the_plans(tmp_path, monkeypatch):
 def test_a_drive_limit_failure_is_informational():
     r = rec(reasons=["drv: FAIL"], checks=dict(drv=dict(verdict="FAIL", failing=dict(tt=dict(slew=2.0, cap=0.0)))))
     assert AE.metadata_only_pass(r) and r["verdict"] == "NOT SIGNED"
+
+
+def test_netlist_alias_advisory_fail_is_metadata_unless_a_reason():
+    ch = dict(netlist_alias=dict(verdict="FAIL", problems=2))
+    assert AE.metadata_only_pass(rec(reasons=["merged_gds_drc: NOT RUN (exact-abstract view bound)"], checks=ch))
+    assert not AE.metadata_only_pass(rec(reasons=["netlist_alias: FAIL 2"], checks=ch))

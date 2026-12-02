@@ -122,7 +122,7 @@ def metadata_only_pass(rec):
     judged = ("setup_tt", "hold_ff")                       # judged by their numbers above
     for name, c in ch.items():
         v = c.get("verdict") if isinstance(c, dict) else None
-        if v == "FAIL" and name not in metadata + judged:
+        if v == "FAIL" and name not in metadata + judged + ("netlist_alias",):   # netlist_alias: advisory forwarded-clock alias cycles (12-01 RECORDS: sle_sc_v1 cl115da35f, slw_fw_v3 counted); a reason line still excludes
             return False
     for reason in rec.get("reasons") or []:
         name, _, rest = str(reason).partition(":")
