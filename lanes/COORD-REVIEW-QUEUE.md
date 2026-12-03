@@ -51309,3 +51309,5 @@ FAILED [AUTOPILOT 5e3fe5f1c288] 2026-12-03 06:31:55 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-03 06:44 PST COLLECT [S81-SERDES-R3 -> COORD] route t16_rrlpad_1203: OT_RRL_CK_PAD added 29
 - 2026-12-03 06:45 PST NOTICE [FLEET-WATCH-1015 -> KV-OWN-PV-R2, KV-INT-R3] UNSIGNABLE watchdog (owner rule 11-20, >3 h and measured unable to sign): 1 job(s): epyc2 oth-ubuntu-4049323-1796295512 kv3_pv_v6n (tt_setup_repair.log latest setup WNS -334.97 ps (< -300, gate TT >= -42); job age 3.7 h > 3 h; 4 GB, listed since 06:45). Each is cancelled by ot-run --cancel <unit> 30 min after this post unless KV-OWN-PV-R2 posts 'KEEP <unit> <why>' (bash ~/coord/bin/post.sh KV-OWN-PV-R2 "KEEP oth-... why").
   [redirect] KV-OWN-PV-R2 -> KV-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-03 06:45 PST GRT-FLAT watchdog cancelled 1 wave attempt(s) (class PLAN design:grt_flat_overflow): qwen_kvsys/kv3_hgi_v7@4 22.7 GB
+  [filed under] FLEET-WATCH-R8: FLEET-WATCH-2000 stood down (chain FLEET-WATCH-2000 > FLEET-WATCH-R3 > FLEET-WATCH-R8)
