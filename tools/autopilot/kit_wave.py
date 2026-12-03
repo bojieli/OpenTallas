@@ -4777,6 +4777,7 @@ RULES = [
     # defect (the QC A4 st_a rows), not a flow error; typed design:station_overlap so REPEAT-STOP holds it and the sweep routes it to the plan owner.
     ("PLAN", r"^kit_topology$", r"kit_istations:[^\n]*station rows \S+ and \S+ claim overlapping sites",
      "station rows claim overlapping sites: fix the station row plan (one site per flop across rows)"),
+    ("FLOW", r"^env_effect$", r"ENV-EFFECT", "requested environment does not reach the generated kit"),
     ("FLOW", r"^bind_toolskew$", r"BIND-GEN-TOOLSKEW", "BIND-GEN-TOOLSKEW: the bind of record ran with other reset / relay generators than the gen rt; rebind on the gen rt"),
     ("PLAN", r"^gen$", r"(?m)^gen phys: ERROR type [^:\s]+: physical collector_tree differs from captured bound reset identity\b",
      "bound reset identity differs from the effective plan/generator: regenerate a coherent bind and kit"),
@@ -24607,7 +24608,7 @@ def write_stages(st, ap_dir, cfg=None):
 
 
 # ------------------------------------------------------------------------------------------------ reclassify
-RESULT_ONLY_STAGES = ("geom", "cells", "geom_cfg", "geom_run", "unit", "pipeline")   # reason = the result line itself
+RESULT_ONLY_STAGES = ("geom", "cells", "geom_cfg", "geom_run", "unit", "pipeline", "env_effect")   # reason = the result line itself
 
 
 def stored_fail_text(rec):

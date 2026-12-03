@@ -94,6 +94,19 @@ class Reasons(unittest.TestCase):
 
 
 class Reclassify(unittest.TestCase):
+    def test_env_effect_uses_the_result_not_the_config_dump(self):
+        tail = ("LAUNCH-REFUSED (kit not routed): ENV-EFFECT "
+                "OT_GPL_SPARSE_UTIL='0.10' requested but config.mk contains <absent>")
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d)
+            (path / "result.json").write_text(json.dumps({"stage": "env_effect", "tail": tail}))
+            (path / "env_effect.log").write_text("ENV_EFFECT_CONFIG_BEGIN\nexport OT_SIGNOFF_SDC_SHA = abc\n")
+            stage, text = KW.stored_fail_text({"dir": d, "stage": "env_effect"})
+            cls, why = KW.classify(stage, text)
+        self.assertEqual(cls, "FLOW")
+        self.assertIn("OT_GPL_SPARSE_UTIL='0.10'", why)
+        self.assertNotIn("OT_SIGNOFF_SDC_SHA", text)
+
     def _state(self, t):
         d = Path(t, "kit_wave", "s81_x_b1", "a1")
         d.mkdir(parents=True)
