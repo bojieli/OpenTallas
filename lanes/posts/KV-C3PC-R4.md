@@ -1,0 +1,1 @@
+- 2026-12-03 07:21 PST DONE [KV-C3PC-R4] ot-run oth-ubuntu-1795826-1796310957 on loved-redfish: rc=0 after 336 s, ended 15:21:25, log /srv/opentallas-scratch2/claude/KV-C3PC-R4/rst/otrun.log, cmd: --mem 24 --threads 4 --disk 3 --hosts epyc7 --priority die --dir /srv/opentallas-scratch2/claude/KV-C3PC-R4/rst -- bash ./rep.sh
