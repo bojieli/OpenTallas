@@ -49320,3 +49320,4 @@ FAILED [AUTOPILOT 20da9b7ca9b1] 2026-12-03 00:08:57 PST AUTOPILOT -> KIT-WAVE-3:
   NO-PROGRESS epyc7 kv_c0d7 drt stage 28.3 h job 28.3 h: no new meaningful log line for 27.7 h; last: [INFO DRT-0195] Start 0th optimization iteration.
   NO-PROGRESS epyc9 s81_c085 drt stage 28.3 h job 28.3 h: no new meaningful log line for 20.0 h; last: elapsed time = 24:05:24, memory = 115066.14 (MB).
   NO-PROGRESS epyc8 svc_hi_dsdv_svc_rs__t4 3_5_place_dp stage 6.4 h job 7.7 h: no new meaningful log line for 6.3 h; last: [INFO DPL-1101] Legalizing using diamond search.
+- 2026-12-03 00:22 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc13: ot-run backend check failed
