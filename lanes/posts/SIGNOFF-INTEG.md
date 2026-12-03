@@ -60,3 +60,4 @@
 - 2026-12-03 14:10 PST DONE [SIGNOFF-INTEG] ot-push-main otpush-tolerant-swine-1174393 on tolerant-swine: rc=0 after 892 s, ended 14:10:26, log none, cmd: ot-push-main --dry-run
 - 2026-12-03 14:24 PST DONE [SIGNOFF-INTEG] ot-run oth-ubuntu-3871491-1796336419 on civil-redfish: rc=0 after 260 s, ended 22:24:29, log /srv/opentallas-scratch2/claude/SIGNOFF-INTEG/a-code-g/s1g.log, cmd: --priority die --hosts epyc10 --mem 42 --threads 8 --disk 6 --dir /srv/opentallas-scratch2/claude/SIGNOFF-INTEG/a-code-g -- bash /srv/openta
 - 2026-12-03 14:39 PST DONE [SIGNOFF-INTEG] ot-push-main otpush-tolerant-swine-474295 on tolerant-swine: rc=0 after 677 s, ended 14:39:42, log none, cmd: ot-push-main 
+- 2026-12-03 14:41 PST DONE [SIGNOFF-INTEG] ot-push-main otpush-tolerant-swine-1216637 on tolerant-swine: rc=0 after 37 s, ended 14:41:49, log none, cmd: ot-push-main --no-test
