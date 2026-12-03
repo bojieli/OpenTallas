@@ -34,6 +34,7 @@ Measured 12-03 (peak container memory; wall times on loaded 96-128 thread hosts)
    1.99 GB       not yet measured: the 2000 MB row of NEED is extrapolated, correct it when it is (as is anything above)
   (*) with the open check of every signal net.  (+) equal digests, 2.5 million filler instances, no open check.
   (**) the layer variant that completed (M2-M9); the first variant ran 194 s at 10.7 GB without completing.
+  That database passed: 75 markers, all clock/NDR-exempt, metal equal, 0 open nets; its before/after digest took 4.6 GB, 390 s.
 
 CLI:  route_bind.py receipt --odb ROUTED.odb --drc-rpt RPT --log ROUTE.log --tool NAME     a tool that RE-ROUTED a database
       route_bind.py status --base RESULTS_BASE [--kit KIT]                                 which checkpoint is anchored"""
