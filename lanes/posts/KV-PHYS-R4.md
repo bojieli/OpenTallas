@@ -33,3 +33,4 @@
   [filed under] KV-PHYS-R4: KV-PHYS-R3 stood down (chain KV-PHYS-R3 > KV-PHYS-R4)
 - 2026-12-03 13:03 PST DONE [KV-PHYS-R3] ot-run oth-ubuntu-1083997-1796331769 on renewed-glider: rc=0 after 6987 s, ended 21:03:31, log /home/ubuntu/coord/autopilot/private_specs/KV-PHYS-R3/qwen_kvsys_kv3_io_cor_v1_1203190612/kit_rtl.live.log, cmd: --mem 8 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100i-c3row6-12
   [filed under] KV-PHYS-R4: KV-PHYS-R3 stood down (chain KV-PHYS-R3 > KV-PHYS-R4)
+- 2026-12-03 13:47 PST DONE [KV-PHYS-R4] ot-run oth-ubuntu-913294-1796321652 on tolerant-swine: rc=0 after 12843 s, ended 13:47:47, log /srv/opentallas-scratch2/claude/hub-coord/autopilot/private_specs/KV-PHYS-R4/qwen_kvsys_kv3_hub_Eo_1203062425/chain_a1.live.log, cmd: --mem 48 --threads 8 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100h-c3-1201/
