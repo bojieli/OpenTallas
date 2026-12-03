@@ -68,3 +68,8 @@ Status: NOT ready for volume use. Lanes the tool cuts are undeclared in the plan
 
 ## CORRECTION to RESULTS-3 (12-03 03:40)
 The KV line "GRT gate estimate -230.92 FAIL" is NOT a result of the inserted arm: that gate file is dated 12-01 and came with the copied production kit (un-inserted, older run). The inserted KV arm has no post-GRT figure yet (in the kit's post-GRT setup repair since 12-02 23:41). Valid KV numbers: post-place 761 -> 94 failing (cert PASS); inserted post-CTS -212.90 -> -167.56 after kit repair. KV base arm started in parallel on epyc13 (AUTOCLOSE/r3k/kv_base). Column numbers stand.
+
+## KV kv3_pv_v4 measured so far (12-03 06:55 UTC), with sources
+- Inserted arm (epyc9 AUTOCLOSE/r3/kv_acl, place DB sha 54dd55187922 = certified run/p12/acl.odb, 4,882 flops): post-CTS TT setup -212.90/-72,240 -> -167.56/-63,749 after kit repair; post-GRT -311.29/-113,222 (kit repair made it -612.48, kit restored the pre-repair DB). Source tt_setup_keep.log, mtime 12-03 04:20:08 UTC. Final GRT gate json not written yet.
+- Base arm (epyc13 AUTOCLOSE/r3k/kv_base): post-CTS -258.08/-70,535 -> -205.14/-64,532 after kit repair. Post-GRT not in yet.
+- No routed KV comparison until the base arm finishes GRT. The -230.92 figure stays retracted (12-01 production kit).
