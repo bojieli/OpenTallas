@@ -49086,3 +49086,4 @@ FAILED [AUTOPILOT 195627a5ada2] 2026-12-02 23:16:41 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-02 23:25 PST HOST-UP hub after 9 min
 - 2026-12-02 23:30 PST REVIEW NEEDED [VIS-REOWN -> KV-GEOM-STUCK, FP-CONVERGE-KV, KV-INT-R3; cc STAGE-PLATEAU] Landed render(s) with no verdict after 30 min. Please spawn your own Fable/Opus review now and append the verdict row to lanes/VIS-QUEUE.tsv (same kit + checkpoint): KV kv3_pv_v12 PLACE-GP render epyc13:/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100h-c3-1201/items/kv3_pv_v12/gen/kv3_pv_v12/vis_review/place-gp-1202-2300PST (30 min)
   [redirect] KV-GEOM-STUCK -> KV-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-02 23:30 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: S81 slice_station__t22 PLACE-GP owner kw43-wave-1109n (60 min since queued, epyc13). 
