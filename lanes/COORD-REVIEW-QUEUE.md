@@ -50775,3 +50775,40 @@ failing endpoints MACRO-loop, hold -7.4): control = its signed-off-style STA as 
   - epyc8 pid 258975 164 h lane kv-int-r2 (last post 145 h ago): bash -c until grep -q "RAN on\|NOT RUN\|NOT COMPLETED" /srv/opentallas-scratch2/claude/kv-int-r2/pv-v6/g1/gate
   - epyc10 pid 3211864 164 h lane QC-INT-R2-SUC (last post 153 h ago): bash -c until grep -q "ot-run: RAN" /srv/opentallas-scratch2/claude/QC-INT-R2-SUC/w/gate.otrun.log; do sleep 3
   - epyc10 pid 3326488 164 h lane QC-INT-R2-SUC (last post 153 h ago): bash -c until grep -q "ot-run: RAN" /srv/opentallas-scratch2/claude/QC-INT-R2-SUC/w/run4.log; do sleep 5; done
+## 2. Measured classification (12-03 ~05:13 PST hub clock). Tool ~/TIMING-FUNDAMENTAL/tool/loop_census.py, data ~/TIMING-FUNDAMENTAL/{lc,lc_late}
+Method: worst <=500 failing endpoints (< -42 ps, TT, kit's own session) per type; start/end kind from the stage DB; "loop" =
+start and end in one strongly connected component of the instance graph. Two sets, counted separately (they overlap in types):
+ A = 52 place-stage DBs of the PLACE-CAUSES set (42 others: DB gone), 18,097 endpoints (ideal clocks: PORT is mostly artifact).
+ B = 43 of the 50 SETUP rows whose furthest stage is cts/grt/signoff (3 signoff, 21 grt, 19 cts), 15,058 endpoints.
+ Not covered: 7 of 50 late rows (kit gone / no result base), 42 place DBs, all HBM (parked), types still RUNNING.
+| class | A place | B late | types where it is the worst path (B) |
+| PORT (type port start/end) | 6,328 35.0% | 3,815 25.3% (3,279 of them kv3_hub_Wi) | 1 |
+| RESET (recovery / reset pin) | 1,071 5.9% | 1,006 6.7% | 4 |
+| MACRO-ff (starts/ends on hard core or memory pin, no cycle) | 3,075 17.0% | 3,755 24.9% | 11 |
+| MACRO-loop (same, and a cycle exists IF the core is treated as in->out transparent: upper bound) | 2,435 13.5% | 1,458 9.7% | 6 |
+| LATCH-ff (hop/lockup latch start, half-cycle) | 509 2.8% | 870 5.8% | 1 |
+| LOOP standard-cell only (k=1 / 2 / 3+) | 28 0.15% (2/16/10) | 9 0.06% (2/2/5) | 0 |
+| FF but a cycle exists through a core | 300 1.7% | 71 0.5% | 0 |
+| FF feed-forward flop->flop | 4,351 24.0% | 4,074 27.1% | 19 |
+Clock-gate endpoints: 0. Cycles needed, from the measured slack (C = 1 + ceil((-42 - slack)/833)): set B: 15,007 of 15,058
+endpoints need exactly one more cycle, 50 need two, 1 needs three; by type 39 of 42 close with +1, 41 with +2, worst
+kv3_hub_Wi -1728 (C=4). Set A: 44 of 50 types +1, worst svc_hi -2611 (C=5).
+Falsifier check of section 1: standard-cell loops are 0.06-0.15% of failing endpoints (prediction held: loops are not the
+problem). The prediction "loops are small" FAILED for the macro class: every MACRO-loop endpoint in set B sits in one large
+component (>5,000 instances) that closes through hard cores. Whether those are real recurrences needs the cores' internal
+in->out register depth; my graph treats a core as transparent, so 9.7-13.5% is an upper bound, not a count of true loops.
+## 5. Running since 12-03 05:17 PST (hub clock) (three sonnet sub-lanes; results will be appended here)
+- FALSIFIER on col_h9_r0_p4__t1__cl8ef405e8__pv91095415 (epyc8, outputs epyc8:/srv/opentallas-scratch2/claude/TIMING-FUNDAMENTAL/fals,
+  hub ~/TIMING-FUNDAMENTAL/fals/RESULT.md): C0 control = kit's own TT setup + FF hold sign-off sessions on the routed DB;
+  arm A = same DB/SPEF + 2-cycle exception on the xa arcs only; arm B = tick flop + clock gate on the receiving bank as an ECO
+  on a private DB copy, re-route, same STA. Kit is read-only.
+- DEPTH: real input->output register depth of the hard cores behind the MACRO-loop class (hub ~/TIMING-FUNDAMENTAL/depth/RESULT.md).
+- PRICE + EXACTNESS: what lane xa is, who consumes it, conditions for a 2-cycle lane or +1 stage to be exact; tok/s price of
+  C=2/3 per block class from tools/uarch_model.py; whether independent contexts exist.
+Note found while preparing (measured, pc/<type>/paths.tsv path 0): the worst arc of this type launches INSIDE a signed hard core
+(ot_s81_sstn_base566 xa, clk->q arrival 612 ps) and has one 337 ps unbuffered routed segment; the launch flop cannot be given
+an enable without re-hardening the core, so an arc-level phase enable can act on the capture side only, and the 2-cycle
+reading is exact only if the lane's source is scheduled to hold each value two cycles. That is the exactness question for arm A/B.
+- 2026-12-03 05:17 PST PLATEAU-ACT [PLATEAU-ACT -> S81-ALLFIX-INT, S81-INT-R3; cc COORD] hand to DRC repair / ECO-route: 1 kit(s): col_h9_r0_p2__t1 epyc7 oth-ubuntu-3273771-1796218036: DRT flat but low (1 violations, best fell 0.0 % (< 5 %) over the last 18 iterations (3.1 h)): ECO-route AT DRT END on the final 5_2_route.odb (none exists before), not now; ECO-HANDOFF (report-only, auto at <= 20 violations): would arm QC-DRT-ECO waiter.sh col_h9_r0_p2__t1 /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/866fe34574/items/col_h9_r0_p2__t1__cl9f71e63d__pva4376595/attempt_3/gen/col_h9_r0_p2__t1__cl9f71e63d__pva4376595 epyc7; ECO stops after ONE attempt gaining < 5 % (P-ECO-NO-GAIN) and the type returns to the die integrator as a structural row. Evidence lanes/PLATEAU-ACT.tsv.
+  [redirect] S81-ALLFIX-INT -> S81-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-03 05:17 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> S81-SVC; cc FP-CONVERGE-S81] 2 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): S81 svc_hi_dsdv_svc_rs__t6 PLACE-GP 14h05m intel2:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/formg2esvcrows_1201/private/S81-SVC/svc_hi_dsdv_svc_rs__t6_1201120833/gen/svc_hi_dsdv_svc_rs__t6/vis_review/place-gp-1202-1500PST | S81 svc_hi_dsdv_svc_rs__t1 PLACE-GP 13h05m intel2:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/formg2esvcrows_1201/private/S81-SVC/svc_hi_dsdv_svc_rs__t1_1201120804/gen/svc_hi_dsdv_svc_rs__t1/vis_review/place-gp-1202-1600PST
