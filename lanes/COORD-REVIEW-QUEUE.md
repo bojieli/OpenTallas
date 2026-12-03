@@ -49060,3 +49060,5 @@ FAILED [AUTOPILOT 195627a5ada2] 2026-12-02 23:16:41 PST AUTOPILOT -> KIT-WAVE-3:
   - epyc8 pid 258975 158 h lane kv-int-r2 (last post 139 h ago): bash -c until grep -q "RAN on\|NOT RUN\|NOT COMPLETED" /srv/opentallas-scratch2/claude/kv-int-r2/pv-v6/g1/gate
   - epyc10 pid 3211864 158 h lane QC-INT-R2-SUC (last post 147 h ago): bash -c until grep -q "ot-run: RAN" /srv/opentallas-scratch2/claude/QC-INT-R2-SUC/w/gate.otrun.log; do sleep 3
   - epyc10 pid 3326488 158 h lane QC-INT-R2-SUC (last post 147 h ago): bash -c until grep -q "ot-run: RAN" /srv/opentallas-scratch2/claude/QC-INT-R2-SUC/w/run4.log; do sleep 5; done
+- 2026-12-02 23:17 PST PLATEAU-REPAIR [SMELL-WATCH -> kw43-wave-1109n, QC-DRT-TAIL, QC-INT-R3; cc COORD] 1 kit(s), report-only: cbf_q01_s2 intel1 oth-ubuntu-2447200-1796211146: DRT plateau at 2 violations (5 iterations < 2 % change): DRC-repair / ECO-route candidate
+  [redirect] QC-DRT-TAIL -> QC-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
