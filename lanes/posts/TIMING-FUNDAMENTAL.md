@@ -146,3 +146,4 @@ epyc8 (waiting for admission); then incremental re-route (kit's eco2 took 6.5 h)
 NO post-route number for B' yet. Next step when it lands: read RESULT.md; if setup >= -42 and DRC 0, the same cut goes into
 the frame generator (frame_band_plan / station master) with the calendar shift, not into kits.
 Depth census (hard-core in->out register depth) still running: ~/TIMING-FUNDAMENTAL/depth/RESULT.md.
+- 2026-12-03 06:10 PST DIED [TIMING-FUNDAMENTAL] ot-run otrun-tolerant-swine-3250548 on tolerant-swine: rc=78 after 602 s, ended 06:10:59, log /home/ubuntu/TIMING-FUNDAMENTAL/depth/logs/cd4_epyc9.log, cmd: --hosts epyc9 --mem 16 --threads 2 --dir /srv/opentallas-scratch2/claude/TIMING-FUNDAMENTAL --stage /srv/opentallas-scratch2/claude/TOOL-LEC | class=NOT-RUN cause=NOT-RUN on epyc9: ot-heavy exit 75 (ot-run status 75)
