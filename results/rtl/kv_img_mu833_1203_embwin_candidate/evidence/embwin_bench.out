@@ -1,0 +1,68 @@
+{
+ "schema": "opentallas.qwen.mu_embwin_bench.v1",
+ "verdict": "PASS",
+ "fails": [],
+ "frame": {
+  "F": 2,
+  "H": 586878,
+  "starts": [
+   2003,
+   4006,
+   6009
+  ]
+ },
+ "user_a": {
+  "user": 1,
+  "unit_start": 5265,
+  "wait": [
+   0,
+   1627
+  ],
+  "read_at": 1635,
+  "matrix_go_at": 1650,
+  "row_arrivals": [
+   1556,
+   1628
+  ],
+  "result_writes": 16
+ },
+ "user_b": {
+  "user": 0,
+  "matrix_go_at": 1367,
+  "busy": [
+   1367,
+   1412
+  ],
+  "result_writes": 16,
+  "row_words_during_busy": 0
+ },
+ "matrix_op_edges": {
+  "A": 45,
+  "B": 45
+ },
+ "overlap_stream": {
+  "b_go": 1521,
+  "b_edges": 125,
+  "row_words_during_b_busy": 73,
+  "b_result_writes": 16,
+  "fails": []
+ },
+ "mutants": {
+  "mut_me_overlap": [
+   "B matrix results differ from the solo run (0 vs 16 writes)",
+   "argmax differs: [('1', 17, '4347fe78')] vs [('1', 17, '4347fe78'), ('1', 16, '4205c420')]"
+  ],
+  "mut_me_overlap_drain": [
+   "argmax differs: [('1', 17, '4347fe78')] vs [('1', 17, '4347fe78'), ('1', 16, '4205c420')]"
+  ],
+  "mut_emb_overlap": [
+   "fault [(1588, 'PFAULT')]"
+  ],
+  "mut_old_image": [
+   "fault [(9, 'PFAULT')]",
+   "A row read back != source (72 reads)",
+   "A scale read != source"
+  ]
+ }
+}
+MU_EMBWIN_PASS
