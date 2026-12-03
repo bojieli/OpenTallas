@@ -71,7 +71,7 @@ def command(a):
         # the layer above the outer half of every face pin; the same keepout file removes it after detail route.
         i = cmd.index('PRE_GLOBAL_ROUTE=physical/abi3/v41x_karb_repair_buffer_cap.tcl')
         cmd[i] = 'PRE_GLOBAL_ROUTE=physical/redesign_ds/coll_split/pin_access_pregrt.tcl'
-        cmd += ['--step-tcl', 'POST_DETAIL_ROUTE=physical/hbm_accel_die_views/stations/bench/stn_pin_keepout.tcl',
+        cmd += ['--step-tcl', 'POST_DETAIL_ROUTE=physical/common_flow/stn_pin_keepout_postdrt.tcl',
                 '--orfs-var', 'OT_PK_ABOVE_ONLY=1', '--orfs-var', 'OT_PK_FRAC=0.5']
     if a.block == 'front' and a.pinlat:
         cmd += ['--param', f'PINLAT={a.pinlat}']
