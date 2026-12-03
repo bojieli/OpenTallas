@@ -53047,3 +53047,5 @@ FAILED [AUTOPILOT 7128a0229427] 2026-12-03 12:44:47 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-03 12:57 PST HOST-DOWN epyc13 since 12-03 20:55 UTC: timeout
 - 2026-12-03 12:58 PST REVIEW [KV-PUB-R5] kv3_hg_v1p6 GOOD recorded on request fde3c1e970fa (odb 5795f3383997): zo_d1/eq->u_efault.fault -139, 85 ps unrepaired wire + slow AND5, repairable
 - 2026-12-03 13:00 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: S81 col_h9_r2__t1__clce45cab5__pvfd79e8b6 GRT owner kw43-wave-1109n (60 min since queued, intel2). 
+- 2026-12-03 13:00 PST NOTICE [FLEET-WATCH-1015 -> KV-ALLFIX, KV-INT-R3] UNSIGNABLE watchdog (owner rule 11-20, >3 h and measured unable to sign): 1 job(s): epyc10 oth-ubuntu-516374-1796283565 kv3_hg_v1p3__r81da466fe (5_1_grt.log latest setup WNS -629.22 ps (< -300, gate TT >= -42); job age 13.3 h > 3 h; 2 GB, listed since 13:00). Each is cancelled by ot-run --cancel <unit> 30 min after this post unless KV-ALLFIX posts 'KEEP <unit> <why>' (bash ~/coord/bin/post.sh KV-ALLFIX "KEEP oth-... why").
+  [redirect] KV-ALLFIX -> KV-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
