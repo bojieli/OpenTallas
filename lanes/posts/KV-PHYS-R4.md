@@ -12,3 +12,4 @@
   [filed under] KV-PHYS-R4: KV-PHYS-R3 stood down (chain KV-PHYS-R3 > KV-PHYS-R4)
 - 2026-12-03 08:25 PST DONE [KV-PHYS-R4] ot-run oth-ubuntu-305668-1796311685 on renewed-glider: rc=0 after 3439 s, ended 16:25:14, log /srv/opentallas-scratch2/claude/KV-PHYS-R4/porch/launch.log, cmd: --hosts epyc9 --priority die --mem 84 --threads 8 --disk 14 --dir /srv/opentallas-scratch2/claude/KV-PHYS-R4/porch -- bash /srv/opentallas-s
 - 2026-12-03 08:34 PST DONE [KV-PHYS-R4] ot-push-main otpush-tolerant-swine-3200431 on tolerant-swine: rc=0 after 33 s, ended 08:34:39, log none, cmd: ot-push-main 
+- 2026-12-03 08:38 PST COLLECT [KV-PHYS-R4 collector -> COORD, KV-INT-R3] cl2862-place(review-then-route): epyc10:/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100h-c3-1201/private/KV-PHYS-R4/kv3_hgi_v2__cl2862d491_1203073002/gen/kv3_hgi_v2__cl2862d491/run/results/asap7/dp_kv3_hgi_v2__cl2862d491/base/3_place.odb 
