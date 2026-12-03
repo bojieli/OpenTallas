@@ -16,16 +16,19 @@ FILES = ('rtl/hdc/nearhbm/ot_qwen_tp8_pv_wide_ctl_tbf_vrow_phase.sv',
 source, destination, receipt = map(Path, sys.argv[1:4])
 here = Path(__file__).resolve().parent
 plan = json.loads(source.read_text())
-tree = destination.resolve()
-while not (tree / 'rtl/hdc/nearhbm/ot_qwen_tp8_pv_wide_ctl_tbf.sv').exists():
-    if tree == tree.parent:
-        raise SystemExit('no die tree above the destination plan')
-    tree = tree.parent
+# row_gate: destination = GATE/work/apply_N.json, the forked die tree = GATE/tree; applied by hand: under the tree
+tree = next((t for t in (destination.resolve().parents[1] / 'tree', *destination.resolve().parents)
+             if (t / 'rtl/hdc/nearhbm/ot_qwen_tp8_pv_wide_ctl_tbf.sv').exists()), None)
+if tree is None:
+    raise SystemExit('no die tree beside or above the destination plan')
 for rel in FILES:
     src, dst = here / Path(rel).name, tree / rel
     if dst.exists() and dst.read_bytes() != src.read_bytes():
         raise SystemExit(f'{rel} exists with other content')
     if not dst.exists():
+        mode = dst.parent.stat().st_mode
+        if not mode & 0o200:                       # a sealed source mounted copy-on-write keeps its read-only modes
+            dst.parent.chmod(mode | 0o200)
         shutil.copyfile(src, dst)
 contents = {c['inst']: c for c in plan['partition_types']['kv3_hub_C']['contents']}
 rows = []
