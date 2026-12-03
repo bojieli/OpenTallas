@@ -48020,3 +48020,4 @@ FAILED [AUTOPILOT c53920525cdb] 2026-12-02 19:49:41 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-02 19:50 PST NEEDS-LANE [UNCLASSIFIED -> QC-INT-R3] qwen_compute/slw_st_a_v2__cl9f076a5c@1: unclassified failure @env_effect (see log): export OT_SIGNOFF_SDC_SHA = e35e7875dcd8b51f | no rule names this error; classify it (kit_wave.py classify-fail --die qwen_compute --item slw_st_a_v2__cl9f076a5c --class ...) or fix the check to print OT_CLASS:
 - 2026-12-02 19:50 PST ALERT NO-ADVANCE qwen_kvsys: 1 item(s) with 2+ attempts in 6 h ending on the same failing stage with an unchanged input digest (kv3_hub_Wi x2@place)
 - 2026-12-02 19:52 PST HOST-DOWN epyc13 since 12-03 03:50 UTC: timeout
+- 2026-12-02 19:53 PST HOST-DOWN epyc13 since 12-03 03:50 UTC: timeout
