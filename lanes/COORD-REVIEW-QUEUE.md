@@ -52166,3 +52166,5 @@ FAILED [AUTOPILOT 4089858cec18] 2026-12-03 09:35:35 PST AUTOPILOT -> KIT-WAVE-12
 - 2026-12-03 09:35 PST COLLECT [S81-SERDES-R3 -> COORD] route t16_rrlpad_1203: Total        415114104        444378            0.11%             0 /  0 /  0
 - 2026-12-03 09:39 PST KIT-SCAN hourly [PRECHECK-1119 -> COORD, die owners] loved-redfish: ?: 1 kits; FOLD 0; placed scans OK 1, FAILED 0; legs>405 in 1 of 1 (worst col_h9_r2__t1__cl774acf45__pve3ab90e7 6339: u_u_t8_payload -> u_y_xd_u_e13_xb_data_N_0.q 467.7 um); tap skew>=100 ps in 0. Estimator; detail /home/ubuntu/.local/state/precheck-kit-scan.
 - 2026-12-03 09:42 PST DIED [S81-NNCORE] ot-run oth-ubuntu-2002256-1796319091 on mighty-parakeet: rc=1 after 659 s, ended 17:42:24, log /srv/opentallas-scratch2/claude/S81-NNCORE/lld/x4.otrun.log, cmd: --priority die --hosts epyc13 --mem 24 --threads 8 --disk 1 --dir /srv/opentallas-scratch2/claude/S81-NNCORE -- bash /srv/opentallas-scratch | class=NO-PATTERN cause=rc 1 after 659 s; the log holds only ot-run lines (the command wrote its output to its own files)
+- 2026-12-03 09:44 PST COLLECT t15-localvld-place: ot-run: -> epyc8
+active
