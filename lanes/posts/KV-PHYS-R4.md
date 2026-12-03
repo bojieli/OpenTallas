@@ -31,3 +31,5 @@
   [filed under] KV-PHYS-R4: KV-PHYS-R3 stood down (chain KV-PHYS-R3 > KV-PHYS-R4)
 - 2026-12-03 12:11 PST DIED [KV-PHYS-R3] ot-run otrun-renewed-glider-35350 on renewed-glider: rc=78 after 3 s, ended 20:11:14, log /home/ubuntu/coord/autopilot/private_specs/KV-PHYS-R3/qwen_kvsys_kv3_pv_v4n_1203170252/place_auto_geom.live.log, cmd: --strict-host --mem 24 --threads 4 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c | class=RAIL-KILL cause=NOT-RUN no host qualifies (epyc9: scratch disk /srv/opentallas-scratch has 46 GB free < floor 50 GB (the root 
   [filed under] KV-PHYS-R4: KV-PHYS-R3 stood down (chain KV-PHYS-R3 > KV-PHYS-R4)
+- 2026-12-03 13:03 PST DONE [KV-PHYS-R3] ot-run oth-ubuntu-1083997-1796331769 on renewed-glider: rc=0 after 6987 s, ended 21:03:31, log /home/ubuntu/coord/autopilot/private_specs/KV-PHYS-R3/qwen_kvsys_kv3_io_cor_v1_1203190612/kit_rtl.live.log, cmd: --mem 8 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100i-c3row6-12
+  [filed under] KV-PHYS-R4: KV-PHYS-R3 stood down (chain KV-PHYS-R3 > KV-PHYS-R4)
