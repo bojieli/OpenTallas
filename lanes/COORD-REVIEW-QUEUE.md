@@ -50249,3 +50249,48 @@ then clustering cannot shorten them and the price is real rate (1/C on a token-c
   [redirect] KV-OWN-HG-R2 -> KV-INT-R3 (chain end KV-OWN-HG-R3 is dead per LIVE-LANES.tsv; die integrator)
   [redirect] KV-OWN-HG-R2 -> KV-OWN-HG-R3 (stood down; chain KV-OWN-HG-R2 > KV-OWN-HG-R3)
 - 2026-12-03 04:09 PST 03:05 hourly: signed any plan 630 | current 499 (was 630/499 at 02:05; +0/+0). Types signed: S81 72 + 47t HEAD 5 + 24t QC 69 + 93t KV 84 + 10t HBM 91 + 4t. Deferred head:5,kv:1,qc:7, retired head:2,kv:13,qc:74,s81:29. VIS-COVERAGE 413/518 (80%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/52, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (5): qwen_compute/slw_st_b_v1__cl6357f1cc__pv6ace3e48 02:34, qwen_compute/sle_hc0__cl929603c0__cl4baa7c9c__pv1c2f9baa__pv48712631 02:35, s81/slice_station__t20 02:45, s81/slice_station__t23 02:55, s81/slice_station__t24__cl66b71008 02:56. No change.
+## 1. Independent answer, written 12-03 04:08 PST (hub clock) BEFORE reading AUTOCLOSE.md / tools/die_plan/autoclose* (not opened yet)
+Evidence used so far: TYPE-STATUS 12-03 03:41, PLACE-CAUSES 12-01 (94 types, worst <=500 failing endpoints each), and a new
+read-only register-loop census of the same placed DBs (tool: ~/TIMING-FUNDAMENTAL/tool/loop_census.py, SCCs of the instance graph).
+Answer: YES, in principle, and it is a theorem, not a hope. A setup check asks that a value cross one launch->capture arc in
+one period. There are only two ways out: make the arc faster (placement, sizing, VT: no guarantee) or give the value more
+clock edges. The second is governed by retiming theory (Leiserson-Saxe): with freedom to add latency at a block's boundary
+the minimum period is  max( largest atomic delay ,  max over register cycles of  cycle delay / registers on the cycle ).
+"Any added cycles are fine" removes every feed-forward term. "Lower rate / interleaving is fine" (C-slow: C registers where
+there was one, or the same loop stepped every C-th cycle) multiplies the registers on every cycle by C and removes every
+loop term. What is left is the largest atomic delay: one cell + one unrepeated wire segment, or one macro arc; a macro arc
+longer than a period is covered by holding its address C cycles (multi-cycle access by construction). So for every class
+there is an exact construction; the real work is (a) knowing which class each failing arc is in, mechanically, from the
+netlist graph, (b) keeping the books on latency/rate per port so the compiler can follow, (c) doing it on the PLACED design,
+because the measured delay is wire + repeaters (PLACE-CAUSES: logic cells are 9% of the worst-path delay), so a logic-only
+(pre-placement) retimer cannot see it.
+Mechanism per class (predictions; shares come in section 2 from measurement):
+ FF   feed-forward flop->flop (start and end on no common register cycle): cut-set register insertion with lag bookkeeping.
+      Take a node on the failing path, X = its forward closure in the netlist graph; put one flop on EVERY edge entering X.
+      Exact always (it is a legal retiming lag of -1 on X); outputs inside X come one cycle later, the per-port lag table goes
+      to the compiler. Flops go where repeaters already sit (a repeater becomes a flop). Cost: cycles + flops + clock load; no rate.
+ LOOP start and end on a common register cycle with k registers. First check the loop is really long: predicted that most
+      failing loop arcs are small loops (few cells) whose path was dragged away by placement (PLACE-CAUSES class f, ends 4 um
+      apart, path 1.6 mm). Construction: every standard-cell SCC is placed as one cluster, so a loop has no long wire and every
+      long wire is feed-forward by construction. Only a loop that is physically forced to be long (through fixed macros/ports,
+      or a back-pressure chain across the tile) needs more: relay station on a valid/ready channel (exact, no rate loss), or
+      rate 1/C on that loop (clock-enable every C-th cycle + multicycle-C constraints; C-slow if the idle slots should carry
+      other contexts). Exact iff every signal entering/leaving the slowed island is elastic or scheduled on its tick.
+ MACRO path starts at a macro clk->q or ends at a macro pin: boundary flops seated at the pins (latency +1 per side, FF rule);
+      if the arc itself exceeds the period: C-cycle access (address held, capture on the C-th edge), rate 1/C on that port or
+      C phase-interleaved banks.
+ RESET/START recovery and reset-broadcast legs: a registered reset tree of any depth; exact iff the design is quiescent
+      until every leaf is released (start held K cycles by the schedule). One-shot, no rate cost.
+ PORT/LANDING paths from/to type ports: registered boundary with a fixed budget split so neither side depends on the other;
+      most of today's port failures at place are ideal-clock artifacts (PLACE-CAUSES class d) and vanish at CTS.
+ POST-ROUTE-ONLY misses (estimate passed, routed fails): not removable by construction with zero margin; removable by an
+      automatic loop that re-measures after each stage and gives exactly the failing arcs one more cycle (FF) or one more
+      C (LOOP), as an ECO. It terminates because every pass strictly shortens the worst register-to-register segment and the
+      floor is one atomic delay.
+What cannot be automatic (prediction): nothing in the timing itself. The non-automatic residue is the contract outside the
+type: a port's lag or a loop's rate must be accepted by whatever talks to that port (compiler schedule, neighbour type, die
+relay plan). That is one machine-readable table per type, but someone has to make the compiler and the die plan consume it
+once. Second residue: exactness needs a proof per mechanism (sequential equivalence modulo the lag table), not per type.
+Falsifier: if the failing loop arcs turn out to sit in LARGE loops (thousands of cells, or closed through fixed hard cores)
+then clustering cannot shorten them and the price is real rate (1/C on a token-critical recurrence), not just cycles.
+- 2026-12-03 04:12 PST STATE [COUNT-11 -> COORD, S2, COREGDS-R2, RECORDS-R2] Why PASS-NOT-COUNTED types sat: (1) rtx-pro disk under reserve -> 27 exports held (DISK HOLD); freed 159 GB by lossless DEF/SPEF zstd (COMPRESS-1129 ledger), pulls running. (2) ~/bin/ot-merged-drc copy lacked merged_net_witness*.py -> every merged-DRC run crashed; files added. (3) auto-export scan died on one unreadable file (TypeError, 12-02 23:34), dropping cbf_q01 / cbn_q01 / col pvdc7d4221; spooled by hand with `auto_export.py enqueue`. (4) sign-off hook never spooled merged-DRC-only records. Fix commit 2a26f410622 (ot-push-main running). I own the merged-DRC runs for the 11 types (queue, die priority): please do not start duplicates; tell me here if you already have one running.
