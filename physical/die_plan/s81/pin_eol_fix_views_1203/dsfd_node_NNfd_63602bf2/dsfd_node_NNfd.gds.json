@@ -1,0 +1,11 @@
+{
+ "master": "dsfd_node_NNfd",
+ "empty_cells": [],
+ "dbu": 0.00025,
+ "pin_shapes_to_drawing": 222,
+ "db": "/srv/opentallas-scratch2/claude/S81-NNCORE/cores/dsfd_node_NNfd__4bcf0ec3/6_final.odb",
+ "gds": "physical/die_plan/s81/pin_eol_fix_views_1203/dsfd_node_NNfd_63602bf2/dsfd_node_NNfd.gds",
+ "db_sha256": "4bcf0ec3316bb26590502d6e3a7488c3c0241a28d8ffc3756837caf96ea678d8",
+ "view_lef": "physical/die_plan/s81/pin_eol_fix_views_1203/dsfd_node_NNfd_63602bf2/dsfd_node_NNfd.lef",
+ "view_lef_sha256": "63602bf265033b87a7a88971e37689bca2cbd778e583f6e037aeaf0009153ae0"
+}
