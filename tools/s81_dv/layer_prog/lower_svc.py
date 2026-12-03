@@ -142,6 +142,21 @@ def set_tap_dates(se_d, p_d, pio_se_move=0):
     PIO_TAP = int(pio_se_move) * int(se_d)
     SVC_SETAP_D, SVC_PTAP_D = int(se_d), int(p_d)
 set_tap_dates(int(os.environ.get('OT_SVC_SETAP_D', '0')), int(os.environ.get('OT_SVC_PTAP_D', '0')), int(os.environ.get('OT_SVC_PIO_SE_MOVE', '0')))
+# S10-SVC UATT-LOOP (12-02) attention loop relief (rtl `OT_SVC_ATT_LOOPX, dsdv_svc_att).  L1: the P-feed enable is issued LX_PE_N
+# cycles ahead and relayed, so the GO word needs PO >= LX_PE_N + 1 (rtl fault 31).  L5 / L6 / L1 / L2 move no date.  Off by
+# default (SVC_LX_PE_N = 0: no rule).  Env OT_SVC_ATT_LOOPX=1 (OT_SVC_LX_PE_N, default 3) or lower_svc --svc-loopx.
+SVC_LX_PE_N = 0
+def set_loopx(pe_n):
+    """pe_n = the rtl LX_PE_N of a LOOPX build, 0 = LOOPX off"""
+    global SVC_LX_PE_N
+    if int(pe_n) != 0 and int(pe_n) < 2:
+        raise ValueError('OT_SVC_LX_PE_N must be >= 2')
+    SVC_LX_PE_N = int(pe_n)
+def check_loopx_po(po):
+    if SVC_LX_PE_N and po < SVC_LX_PE_N + 1:
+        raise ValueError(f'LOOPX: GO PO {po} < PE_N + 1 = {SVC_LX_PE_N + 1}')
+    return po
+set_loopx(int(os.environ.get('OT_SVC_LX_PE_N', '3')) if os.environ.get('OT_SVC_ATT_LOOPX', '0') == '1' else 0)
 # Profiles select compiler dates, never arithmetic. The closing profile is
 # calibrated on the complete H16/D512/T128 ALLQ+SMT service programme.
 SERVICE_TIMING = {
@@ -712,6 +727,7 @@ class Job:
                 else:
                     pvs = max(-(-5 * T // 4) + PVS0, t_exp - go)
                     po = pvs + -(-n // 2) + -(-n // 250) + 4
+                check_loopx_po(po)
                 pvo = po + 8 * -(-T // 32) + self.timing["kpv"]
                 ws = [hdr(13, 0, self.tag, spec=(po & 0xFFFF) | ((pvo & 0xFFFF) << 16) | ((pio & 0xFFFF) << 32))]
                 self.pio = pio
@@ -755,7 +771,7 @@ class Job:
         pio = pio_for(self.timing["pio"], T) + self.pio_extra + PIO_TAP
         pvs = pio
         lag = h8_p_feed_lag(npw)
-        po = pio + P_ARR + lag + P_PO_M
+        po = check_loopx_po(pio + P_ARR + lag + P_PO_M)
         if self.mutant == 'pio_early':
             pio -= PIO_EARLY
         pvo = po + 8 * -(-T // 32) + self.timing["kpv"]
@@ -1366,6 +1382,7 @@ def main(argv=None):
     ap.add_argument('--svc-ptap-d', type=int, default=None, help='P-tap depth (rtl -DOT_SVC_PTAP_D): P_ARR + D')
     ap.add_argument('--svc-cut-k', type=int, default=None,
                     help='uniform attention-cut depth K on all 16 slices (rtl -DOT_SVC_ATT_K=K): P_ARR / PV_LAT / SOT_W_LAT + 2K; default env OT_SVC_ATT_K else 0')
+    ap.add_argument('--svc-loopx', action='store_true', help='rtl -DOT_SVC_ATT_LOOPX build: apply its compiler rules (see set_loopx)')
     ap.add_argument('--timing-profile', choices=tuple(SERVICE_TIMING), default='legacy_fg3')
     ap.add_argument('--compressed-only', action='store_true', help='compressed layer: base + selection mutants only')
     ap.add_argument('--pio-safe', type=int, default=0, help='also emit base_safe with PIO this many edges later')
@@ -1382,6 +1399,8 @@ def main(argv=None):
     a = ap.parse_args(argv)
     if a.svc_cut_k is not None:
         set_att_k(a.svc_cut_k)
+    if a.svc_loopx and not SVC_LX_PE_N:
+        set_loopx(3)
     if a.svc_setap_d is not None or a.svc_ptap_d is not None:
         set_tap_dates(SVC_SETAP_D if a.svc_setap_d is None else a.svc_setap_d, SVC_PTAP_D if a.svc_ptap_d is None else a.svc_ptap_d)
     owner_epoch = None if a.owner_epoch == 'none' else int(a.owner_epoch)
