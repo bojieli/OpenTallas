@@ -38562,14 +38562,12 @@
       "col_h9_r0_p3__t1__cl8ce97bcb__pv625eef47",
       "col_h9_r0_p3__t1__cl8ce97bcb__pvc11684b5",
       "col_h9_r0_p3__t1__cl8ce97bcb__pvd2159f4a",
-      "col_h9_r0_p4__t1__cl8ef405e8__pv775e5cef",
       "col_h9_r0_p4__t1__cl8ef405e8__pv89bf360c",
       "col_h9_r0_p4__t1__cl8ef405e8__pv91095415",
       "col_h9_r0_p4__t1__clcb2fbfe8__pv3544fb31",
       "col_h9_r0_p4__t1__clcb2fbfe8__pvec137455",
       "col_h9_r0_p5__t1__pv5c8f2166",
       "col_h9_r0_p5__t1__pv8995e794",
-      "col_h9_r0_p5__t1__pvb22875c0",
       "col_h9_r0_p5__t1__pvbca8d846",
       "col_h9_r0_p5__t1__pvc1b82625",
       "col_h9_r0_p5__t1__pvc93af856",
@@ -38713,6 +38711,22 @@
        "native_audit": "epyc13:/srv/opentallas-scratch2/claude/S81-G2G-R3/col3pg_audit/driver.log",
        "audit_sha256": "f09bc3944f6552664ae25886bed1937044d1de5411a4b762f3a2198ac5d7730b",
        "visual": "62a3a8c0439"
+      },
+      {
+       "item": "col_h9_r0_p4__t1__cl8ef405e8__pv775e5cef",
+       "attempt": 2,
+       "kit": "epyc7:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/485bc8164f/items/col_h9_r0_p4__t1__cl8ef405e8__pv775e5cef/attempt_2/gen/col_h9_r0_p4__t1__cl8ef405e8__pv775e5cef",
+       "native_audit": "epyc7:/srv/opentallas-scratch2/claude/S81-G2G-R3/col3pg_audit/driver.log",
+       "audit_sha256": "2839610e82360a3b1a7c444f9a95e78e0c64364b497c86b5a560b171285e14fe",
+       "visual": "6a681f2e76e"
+      },
+      {
+       "item": "col_h9_r0_p5__t1__pvb22875c0",
+       "attempt": 1,
+       "kit": "epyc7:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/485bc8164f/items/col_h9_r0_p5__t1__pvb22875c0/gen/col_h9_r0_p5__t1__pvb22875c0",
+       "native_audit": "epyc7:/srv/opentallas-scratch2/claude/S81-G2G-R3/col3pg_audit/driver.log",
+       "audit_sha256": "2839610e82360a3b1a7c444f9a95e78e0c64364b497c86b5a560b171285e14fe",
+       "visual": "6a681f2e76e"
       }
      ]
     },
