@@ -171,7 +171,12 @@ def entry_of(path, names, read, master, geometry=True):
             e["odb"].setdefault(d, []).append(basis)
     for f in ([master + ".odb.sha"] + (["odb.sha"] if len(masters_here) == 1 else [])):
         if f in names:
-            add((read(f).decode().split() or [""])[0], f)
+            words = read(f).decode("utf-8", "replace").lower().split() or [""]
+            # <master>.odb.sha is a per-LEF statement, read as the kit gate reads it: it must name these LEF bytes
+            if f == master + ".odb.sha" and words[1:2] != [e["lef_sha256"]]:
+                e["problems"].append("%s does not name these LEF bytes" % f)
+                continue
+            add(words[0], f)
     if master + ".gds.json" in names:
         g = _json(read, master + ".gds.json")
         if g.get("view_lef_sha256") == e["lef_sha256"]:
@@ -321,7 +326,8 @@ def _joined(mine):
     for e in mine:
         capsule = [d for d, why in e["odb"].items() if any(w.startswith("PROVENANCE.json sha256") for w in why)]
         if capsule and len(e["odb"]) == 1 and len(str(e.get("signoff_sha256") or "")) == 64:
-            records[e["signoff_sha256"]] = capsule[0]
+            records.setdefault(e["signoff_sha256"], set()).add(capsule[0])
+    records = {k: v.pop() for k, v in records.items() if len(v) == 1}        # capsules that disagree join nothing
     out = []
     for e in mine:
         if e.get("geom_only"):
@@ -491,7 +497,8 @@ def geometry_entries(path, data, masters):
         doc = json.loads(data)
     except ValueError:
         return []
-    if doc.get("schema") != GEOM_SCHEMA or doc.get("master") not in masters:
+    if (not isinstance(doc, dict) or doc.get("schema") != GEOM_SCHEMA or doc.get("master") not in masters
+            or not isinstance(doc.get("lefs") or {}, dict)):
         return []
     return [dict(master=doc["master"], dir=path, lef_sha256=k, geom=v, lib_sha256={}, odb={}, signoff_sha256=None, problems=[],
                  geom_only=True) for k, v in sorted((doc.get("lefs") or {}).items()) if HEX.match(k) and v]
@@ -551,10 +558,24 @@ def entries_for(masters, root=None, store=None, registry=None):
     return with_store(entries, masters, store)
 
 
+_STORE_SCANS = {}
+
+
+def scan_store_once(store, masters):
+    """scan_store, once per master per process (a kit generator writes many kits from one store of thousands of records)"""
+    root = os.path.realpath(os.path.expanduser(store))
+    todo = sorted(m for m in set(masters) if (root, m) not in _STORE_SCANS)
+    if todo:
+        found = scan_store(root, set(todo))
+        for m in todo:
+            _STORE_SCANS[(root, m)] = [e for e in found if e["master"] == m]
+    return [dict(e, odb={d: list(why) for d, why in e["odb"].items()}) for m in sorted(set(masters)) for e in _STORE_SCANS[(root, m)]]
+
+
 def with_store(entries, masters, store):
     if store and os.path.isdir(os.path.expanduser(store)):
         resolve_store(entries, store)
-        entries += scan_store(store, set(masters))
+        entries += scan_store_once(store, masters)
     return entries
 
 

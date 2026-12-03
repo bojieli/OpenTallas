@@ -72,7 +72,7 @@ def name_core_databases(kd, core_views, base):
     if os.environ.get("OT_VIEW_TREE_SCAN") == "1":
         have = {os.path.realpath(e["dir"]) for e in entries}
         entries += [e for e in VS.scan_root(str(base), masters) if os.path.realpath(os.path.join(str(base), e["dir"])) not in have]
-    entries = VS.with_store(entries, masters, os.environ.get("OT_VIEW_STORE", "~/coord/signed-store"))
+    entries = VS.with_store(entries, masters, os.environ.get("OT_VIEW_STORE", "~/coord/signed-store"))   # store scan memoised
     if os.environ.get("OT_VIEW_SOURCES"):
         entries += [e for e in VS.load(os.environ["OT_VIEW_SOURCES"]) if e["master"] in masters]
     out = {}

@@ -525,11 +525,15 @@ def classify(u, runs, registry):
         seen = {(r["static"].get(m) or {}).get("core_odb_sha256") or (r["static"].get(m) or {}).get("judged_odb_sha256") for r in runs}
         s = runs[-1]["static"].get(m) or {}
         judged = seen.pop() if len(seen) == 1 else None
-        res = VS.resolve(m, registry, libs.get(m), runs[-1].get("geom", {}).get(m) or s.get("view_geom"))
+        geom = runs[-1].get("geom", {}).get(m) or s.get("view_geom")
+        res = VS.resolve(m, registry, libs.get(m), geom)
         if not res["odb"]:
             per[m] = ["UNPROVEN", judged or "", res["why"]]
         elif not judged:
             per[m] = ["UNPROVEN", "", "the judged core database is not known by content (view: %s)" % res["odb"]]
+        elif res["odb"] != judged and not geom:
+            per[m] = ["UNPROVEN", judged, "the run stored no view geometry: Liberty bytes alone (naming %s) do not prove another build"
+                      % res["odb"]]
         else:
             per[m] = ["EXACT" if res["odb"] == judged else "NONEXACT", judged, res["odb"]]
     kinds = {v[0] for v in per.values()}
