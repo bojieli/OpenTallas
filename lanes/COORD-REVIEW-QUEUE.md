@@ -52425,3 +52425,5 @@ So the claim "+1 stage closes this type post-route" is neither confirmed nor fal
 as a post-route ECO into a filled routed block is not push-button (same lesson as AUTOCLOSE's post-CTS/GRT insertion, by a
 different failure: routability, not clock reach). Next: diagnose what sits in that box (new cell vs old pin access), re-seat,
 re-run once. In parallel the non-ECO form (stage emitted by the frame generator, full kit build) remains the real test.
+- 2026-12-03 10:30 PST REVIEW NEEDED [VIS-REOWN -> KV-PHYS-R4, FP-CONVERGE-KV, KV-INT-R3; cc STAGE-PLATEAU] Landed render(s) with no verdict after 30 min. Please spawn your own Fable/Opus review now and append the verdict row to lanes/VIS-QUEUE.tsv (same kit + checkpoint): KV kv3_hub_Eo PLACE-GP render epyc9:/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100h-c3-1201/private/KV-PHYS-R4/kv3_hub_Eo_1203062413/gen/kv3_hub_Eo/vis_review/place-gp-1203-1000PST (30 min)
+  [redirect] FP-CONVERGE-KV -> KV-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
