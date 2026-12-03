@@ -38578,7 +38578,6 @@
       "col_h9_r1__t1__cl49d7a23e__pv0a45e191",
       "col_h9_r1__t1__cl49d7a23e__pv2f96c04f",
       "col_h9_r1__t1__cl49d7a23e__pv70f04488",
-      "col_h9_r1__t1__cl49d7a23e__pv9a5bd576",
       "col_h9_r1__t1__cl49d7a23e__pvac06e607",
       "col_h9_r1__t1__cl49d7a23e__pvf0f1ccb2",
       "col_h9_r2__t1__cl774acf45__pvf8d9f9e5",
@@ -38593,8 +38592,6 @@
       "col_h9_r2__t1__clce45cab5__pv4754d912",
       "col_h9_r2__t1__clce45cab5__pvb7e88dd2",
       "col_h9_r2__t1__clce45cab5__pvd60e699f",
-      "col_h9_r2__t1__clce45cab5__pv467913cc",
-      "col_h9_r2__t1__clce45cab5__pvfd79e8b6",
       "col_h10_r2__t1__cl99efd374__pv9ae398c2",
       "col_h9_r2__t1__cl774acf45__pvea45273b",
       "col_h9_r2__t1__cl774acf45__pv11b6518d"
@@ -38654,6 +38651,32 @@
        "item": "col_h9_r2__t1__cl774acf45__pv11b6518d",
        "file": "intel2:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/0b299b0993/items/col_h9_r2__t1__cl774acf45__pv11b6518d/attempt_3/gen/col_h9_r2__t1__cl774acf45__pv11b6518d/pdn.tcl",
        "sha256": "6de90eebbf6c279a229d84498d10b1bdbb614ede3c325fde689fbb90dd98bd9c"
+      }
+     ],
+     "proved_exact_releases": [
+      {
+       "item": "col_h9_r1__t1__cl49d7a23e__pv9a5bd576",
+       "attempt": 2,
+       "kit": "epyc8:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/485bc8164f/items/col_h9_r1__t1__cl49d7a23e__pv9a5bd576/attempt_2/gen/col_h9_r1__t1__cl49d7a23e__pv9a5bd576",
+       "native_audit": "epyc8:/srv/opentallas-scratch2/claude/S81-INT-R3/formG/col3pg_1203_audit/driver.log",
+       "audit_sha256": "bf281bffdd60235c9c5ddaa2136e739e00ad4fc4e1b47d5f69c0d9b23960750b",
+       "visual": "459fa7aa8884"
+      },
+      {
+       "item": "col_h9_r2__t1__clce45cab5__pv467913cc",
+       "attempt": 1,
+       "kit": "epyc8:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/485bc8164f/items/col_h9_r2__t1__clce45cab5__pv467913cc/gen/col_h9_r2__t1__clce45cab5__pv467913cc",
+       "native_audit": "epyc8:/srv/opentallas-scratch2/claude/S81-INT-R3/formG/col3pg_1203_audit/driver.log",
+       "audit_sha256": "bf281bffdd60235c9c5ddaa2136e739e00ad4fc4e1b47d5f69c0d9b23960750b",
+       "visual": "459fa7aa8884"
+      },
+      {
+       "item": "col_h9_r2__t1__clce45cab5__pvfd79e8b6",
+       "attempt": 1,
+       "kit": "epyc13:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/485bc8164f/items/col_h9_r2__t1__clce45cab5__pvfd79e8b6/gen/col_h9_r2__t1__clce45cab5__pvfd79e8b6",
+       "native_audit": "epyc13:/srv/opentallas-scratch2/claude/S81-INT-R3/formG/col3pg_1203_audit/driver.log",
+       "audit_sha256": "ad5e44afba6ce9c0d05b3ec42efa5292e2e0b18815394b68c160cbe26f47a708",
+       "visual": "459fa7aa8884"
       }
      ]
     },
