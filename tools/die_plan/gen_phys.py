@@ -21,6 +21,7 @@ no standard cells besides the die top's own (none), PDN = die.pg grid on M8/M9 s
 routing of the clock spine and the abutment nets only, then a die STA script over the partitions' routed netlists +
 SPEF (sta_die.tcl): timing paths through the face boundary flops.
 """
+import bisect
 import hashlib as _hashlib
 import gzip
 import json
@@ -6638,8 +6639,24 @@ def _lef_text(lef):
     return _LEF_TEXT[k]
 
 
+_PG_LAYERS = {}
+
+
+def _lef_key(lef):
+    st = Path(lef).stat()
+    return (str(lef), st.st_mtime_ns, st.st_size)
+
+
 def macro_pg_pin_layers(lef):
-    """{'VDD': {layers}, 'VSS': {layers}} of a macro LEF (PIN VDD / PIN VSS PORT geometry; missing pin -> empty)."""
+    """{'VDD': {layers}, 'VSS': {layers}} of a macro LEF (PIN VDD / PIN VSS PORT geometry; missing pin -> empty).
+    Cached per file: G0 asks per placed instance (S81: 23.5k) over views of several MB."""
+    k = _lef_key(lef)
+    if k not in _PG_LAYERS:
+        _PG_LAYERS[k] = _scan_pg_pin_layers(lef)
+    return _PG_LAYERS[k]
+
+
+def _scan_pg_pin_layers(lef):
     text = _lef_text(lef)
     out = {}
     for pin in ("VDD", "VSS"):
@@ -6664,8 +6681,18 @@ def core_pg_connect_layer(lef):
     return pick["VDD"], CORE_PG_UP[pick["VDD"]]
 
 
+_OBS_LAYERS = {}
+
+
 def macro_obs_layers(lef):
     """set of routing layers named in the macro LEF OBS sections."""
+    k = _lef_key(lef)
+    if k not in _OBS_LAYERS:
+        _OBS_LAYERS[k] = _scan_obs_layers(lef)
+    return _OBS_LAYERS[k]
+
+
+def _scan_obs_layers(lef):
     text = _lef_text(lef)
     out = set()
     for blk in re.findall(r"\bOBS\b(.*?)\bEND\b", text, re.S):
@@ -6673,14 +6700,165 @@ def macro_obs_layers(lef):
     return out
 
 
-def core_pg_landing(lef, strict=True):
-    """core_pg_connect_layer, plus (implicit default-on only) ValueError when the view obstructs the tile layer above
-    its PG pins: a buried-PG view (e.g. M5 PG under an M6/M7 OBS) cannot take the via and would fail pdngen with
-    PDN-0006, so the implicit default skips it instead of breaking a kit that never opted in."""
+# PG-CORECONN-4 12-03 (PG-AUDIT: QC cbx_q10 b7fa00fc 4/4 hard macros with 0 supply pins viad; S81 COL3 0/46 rails):
+# PG-CORECONN-2 skipped, with only a pdn.tcl comment, every view whose OBS merely NAMED the strap layer above its PG
+# pins.  Hardened abstracts carry thousands of small OBS shapes there (COL3, S81 xrt: landable), so the kit PDN landed
+# no via on them.  Every placed macro with a connect layer now gets its macro grid, and whether the grid can LAND is
+# judged from geometry at the placement (core_pg_unreached): some views (qfd_tile_n[kl], qkd_hr_phy_adp) carry the
+# child's own strap-layer PG as OBS exactly on the tile strap phase, so every tile strap is cut over every pin and the
+# grid lands no via at all; a view with a blanket OBS likewise.  Such a hard core is a generation error, never a skip.
+_OBS_RECTS = {}
+CORE_PG_VIA_RUN_UM = 0.096         # least run of a pin under a tile strap for a via (pin shorter: the whole pin)
+CORE_PG_OBS_SPACE_UM = 0.024       # strap-layer OBS this close beside the pin cuts the strap
+
+
+def macro_obs_rects(lef):
+    """{layer: [(x0, y0, x1, y1)] sorted} of the macro LEF OBS RECT / POLYGON shapes (rectilinear polygons are cut
+    into horizontal slabs).  Cached like _lef_text."""
+    text = _lef_text(lef)
+    st = Path(lef).stat()
+    k = (str(lef), st.st_mtime_ns, st.st_size)
+    if k not in _OBS_RECTS:
+        out = {}
+        for blk in re.findall(r"^\s*OBS\b(.*?)^\s*END\s*$", text, re.S | re.M):
+            lay = None
+            for m in re.finditer(r"\b(LAYER|RECT|POLYGON)\b([^;]*);", blk):
+                if m[1] == "LAYER":
+                    lay = m[2].split()[0]
+                    continue
+                nums = _lef_nums(m[2])
+                if lay is None:
+                    continue
+                if m[1] == "RECT":
+                    out.setdefault(lay, []).append(tuple(nums[:4]))
+                else:
+                    out.setdefault(lay, []).extend(_polygon_slabs(list(zip(nums[0::2], nums[1::2]))))
+        _OBS_RECTS[k] = {l: sorted(v) for l, v in out.items()}
+    return _OBS_RECTS[k]
+
+
+def _lef_nums(s):
+    return [float(v) for v in re.sub(r"\bMASK\s+\d+", " ", s).split() if re.match(r"^-?[\d.]+$", v)]
+
+
+def _polygon_slabs(pts):
+    """rectilinear polygon -> disjoint (x0, y0, x1, y1) horizontal slabs (even-odd rule)."""
+    edges = [(a, b) for a, b in zip(pts, pts[1:] + pts[:1]) if a[0] == b[0] and a[1] != b[1]]
+    ys = sorted({p[1] for p in pts})
+    out = []
+    for y0, y1 in zip(ys, ys[1:]):
+        xs = sorted(a[0] for a, b in edges if min(a[1], b[1]) <= y0 and max(a[1], b[1]) >= y1)
+        out += [(x0, y0, x1, y1) for x0, x1 in zip(xs[0::2], xs[1::2])]
+    return out
+
+
+def macro_pg_pin_rects(lef, pin, layer):
+    """[(x0, y0, x1, y1)] of PIN `pin` PORT RECTs on `layer`."""
+    block = re.search(r"\bPIN\s+" + pin + r"\b(.*?)\bEND\s+" + pin + r"\b", _lef_text(lef), re.S)
+    out, lay = [], None
+    for m in re.finditer(r"\b(LAYER|RECT)\b([^;]*);", block[1] if block else ""):
+        if m[1] == "LAYER":
+            lay = m[2].split()[0]
+        elif lay == layer:
+            out.append(tuple(_lef_nums(m[2])[:4]))
+    return out
+
+
+def pg_top_stripes(pdn):
+    """{layer: (width, spacing, pitch, offset)} of the tile (top) grid straps of a pdn.tcl text."""
+    return {m[1]: tuple(map(float, m.groups()[1:])) for m in re.finditer(
+        r"^add_pdn_stripe -grid \{top\} -layer \{(M[567])\} -width \{([\d.]+)\} -spacing \{([\d.]+)\} "
+        r"-pitch \{([\d.]+)\} -offset \{([\d.]+)\}", pdn, re.M)}
+
+
+_PG_REACH = {}
+
+
+def core_pg_reach(lef, x, y, orient, core_ll, stripes):
+    """{supply: (pin shapes a tile strap can via, pin shapes)} of a macro placed at (x, y, orient) (type frame) on the
+    connect layer of core_pg_connect_layer: a pin shape counts when some strap of ITS net (pdngen: VSS at core origin
+    + offset + k x pitch, VDD one width + spacing after it) crosses it over >= CORE_PG_VIA_RUN_UM where no OBS of the
+    strap layer lies on or within CORE_PG_OBS_SPACE_UM beside the crossing.  M6 straps are horizontal, M5 / M7
+    vertical.  None = the tile grid has no strap on that layer in this text (not judged)."""
     lo, hi = core_pg_connect_layer(lef)
-    if not strict and hi in macro_obs_layers(lef):
-        raise ValueError(f"{lef}: {lo} PG pins buried under OBS on {hi}; no landing for core_pg_connect")
-    return lo, hi
+    if hi not in stripes:
+        return None
+    w, s, pitch, off = stripes[hi]
+    horiz = hi == "M6"
+    org = core_ll[1] if horiz else core_ll[0]
+    at = y if horiz else x
+    st = Path(lef).stat()
+    key = (str(lef), st.st_mtime_ns, st.st_size, orient, round((at - org - off) % pitch, 3), w, s, pitch)
+    if key in _PG_REACH:
+        return _PG_REACH[key]
+    size = re.search(r"\bSIZE\s+([\d.]+)\s+BY\s+([\d.]+)", _lef_text(lef))
+    W, H = float(size[1]), float(size[2])
+    fx, fy = orient in ("MY", "R180", "FN", "S"), orient in ("MX", "R180", "FS", "S")
+    obs = macro_obs_rects(lef).get(hi, [])
+    xs = [r[0] for r in obs]
+    widest = max((r[2] - r[0] for r in obs), default=0.0)
+    sp = CORE_PG_OBS_SPACE_UM
+    out = {}
+    for net, shift in (("VDD", w + s), ("VSS", 0.0)):
+        got = 0
+        shapes = macro_pg_pin_rects(lef, net, lo)
+        for a, b, c, d in shapes:
+            u0, u1 = ((H - d, H - b) if fy else (b, d)) if horiz else ((W - c, W - a) if fx else (a, c))
+            u0, u1 = at + u0, at + u1                          # pin extent across the straps, type frame
+            first = org + off + shift
+            k = math.floor((u0 - first - w) / pitch)
+            while first + k * pitch - w / 2 < u1:
+                s0, s1 = max(u0, first + k * pitch - w / 2), min(u1, first + k * pitch + w / 2)
+                k += 1
+                if s1 - s0 < min(CORE_PG_VIA_RUN_UM, u1 - u0) - 1e-6:
+                    continue
+                v0, v1 = s0 - at, s1 - at                      # back to the LEF frame
+                if horiz:
+                    q = (a - sp, H - v1 if fy else v0, c + sp, H - v0 if fy else v1)
+                else:
+                    q = (W - v1 if fx else v0, b - sp, W - v0 if fx else v1, d + sp)
+                near = obs[bisect.bisect_left(xs, q[0] - widest):bisect.bisect_right(xs, q[2])]
+                if not any(r[0] < q[2] - 1e-6 and r[2] > q[0] + 1e-6 and r[1] < q[3] - 1e-6 and r[3] > q[1] + 1e-6
+                           for r in near):
+                    got += 1
+                    break
+        out[net] = (got, len(shapes))
+    _PG_REACH[key] = out
+    return out
+
+
+def core_pg_unreached(pdn, macros, core_ll, root=None, exclude=(), published=()):
+    """([(inst, strap_layer, supplies)] dead, [(inst, text)] partial) of the placed non-PHY, non-published macros
+    against the tile straps of the pdn.tcl text: dead = some supply with NO pin shape any strap can via (the macro grid
+    lands nothing: unpowered); partial = some shapes only (reported; sign-off pg_connectivity judges the routed DB)."""
+    import cores as C
+    stripes = pg_top_stripes(pdn)
+    dead, partial = [], []
+    for inst, _mod, lef, _lib, x, y, orient in macros:
+        if inst in exclude or inst in published:
+            continue
+        path = C.resolve(lef, root)
+        try:
+            if core_pg_mode(path)[0] != "grid":
+                continue
+        except ValueError:
+            continue                                       # no connect layer: core_pg_grids / core_pg_unconnected raise
+        got = core_pg_reach(path, x, y, orient, core_ll, stripes)
+        if got is None:
+            continue
+        hi = core_pg_connect_layer(path)[1]
+        nets = [n for n, (k, tot) in sorted(got.items()) if tot and k == 0]
+        if nets:
+            dead.append((inst, hi, "/".join(nets)))
+        elif any(k < tot for k, tot in got.values()):
+            partial.append((inst, ", ".join(f"{n} {k}/{tot}" for n, (k, tot) in sorted(got.items()))))
+    return dead, partial
+
+
+def core_pg_landing(lef, strict=True):
+    """core_pg_connect_layer.  Whether the grid can land there depends on the placement against the tile strap phase
+    (core_pg_unreached).  `strict` is kept for the callers' signature (PG-CORECONN-4: no OBS-layer-name skip)."""
+    return core_pg_connect_layer(lef)
 
 
 # PG-CORECONN-3 11-03 (DIE-S81-51, COORD GO 18:44): hierarchical PG publish for M7-top views.  M7 is the tile's top
@@ -6829,19 +7007,20 @@ def core_pg_on(P, tn):
 
 
 def _core_pg_strict(P, tn):
-    """explicit core_pg_connect: true keeps the hard error on a macro LEF without landable PG geometry; the implicit
-    default skips such a macro with a pdn.tcl comment (its view must be regenerated with PG pins)."""
+    """explicit core_pg_connect: true.  Since PG-CORECONN-4 a macro without landable PG geometry is a hard error either
+    way (its view must be regenerated with reachable PG pins); kept for the callers' signature."""
     return P.types[tn].get("core_pg_connect") is True
 
 
 def core_pg_grids(P, tn, macros, root=None, exclude=()):
     """pdn.tcl lines of an opt-in type (core_pg_connect): one CORE macro grid per PG pin layer over the type's placed
     macros (hard_cores + hardened contents, minus `exclude` = PHY-domain macros), add_pdn_connect pin layer -> tile
-    strap layer.  [] when not opted in or the type places no macro."""
+    strap layer.  [] when switched off or the type places no macro.  ValueError (all offenders listed) when a macro's
+    supply pins cannot be reached by any connect rule (PG-CORECONN-4: never a skip)."""
     if not core_pg_on(P, tn):
         return []
     import cores as C
-    groups, skipped, published = {}, [], []
+    groups, unreachable, published = {}, [], []
     halo = core_pg_halos(P, tn)
     for inst, _mod, lef, *_ in macros:
         if inst in exclude:
@@ -6849,18 +7028,17 @@ def core_pg_grids(P, tn, macros, root=None, exclude=()):
         try:
             mode = core_pg_mode(C.resolve(lef, root), _core_pg_strict(P, tn))
         except ValueError as ex:
-            if _core_pg_strict(P, tn):
-                raise
-            skipped.append((inst, str(ex)))
+            unreachable.append(f"{inst}: {ex}")
             continue
         if mode[0] == "publish":
             published.append(inst)
         else:
             groups.setdefault(mode[1:] + (halo.get(inst, 0.0),), []).append(inst)
-    t = [f"# PG-CORECONN-2 (default-on): macro {i} skipped, view has no landable PG geometry: {e[:200]}"
-         for i, e in skipped]
-    t += [f"# PG-CORECONN-3: macro {i} M7 PG straps published as tile VDD/VSS pins (pg_publish.tcl); die M8 lands them"
-          for i in published]
+    if unreachable:
+        raise ValueError(f"type {tn}: {len(unreachable)} hard-core macro(s) whose supply pins no connect rule reaches "
+                         "(regenerate the view with reachable PG pins): " + "; ".join(unreachable[:4]))
+    t = [f"# PG-CORECONN-3: macro {i} M7 PG straps published as tile VDD/VSS pins (pg_publish.tcl); die M8 lands them"
+         for i in published]
     for (lo, hi, h), insts in sorted(groups.items(), key=lambda kv: (int(kv[0][0][1:]), kv[0][2])):
         g = f"core_pg_{lo}" if not h else f"core_pg_{lo}_h{round(h * 1000)}"
         hs = "0" if not h else _fmt_um(h)
@@ -6894,7 +7072,8 @@ def core_pg_halos(P, tn):
 def core_pg_unconnected(pdn, macros, root=None, exclude=(), strict=True, published=()):
     """[(inst, pin_layer, tile_layer)] placed non-PHY macros of `macros` that no macro grid of the pdn.tcl text lands
     (no define_pdn_grid -macro whose -instances matches the instance with an add_pdn_connect on its LEF PG layer to
-    the strap layer above).  [] = every macro PG pin layer is connected."""
+    the strap layer above), a macro whose pins no rule can reach included.  [] = every macro PG pin layer is
+    connected."""
     import cores as C
     grids, conns = {}, {}
     for m in re.finditer(r"define_pdn_grid -macro -name \{(\S+?)\} -instances \{(.*)\} -voltage_domains", pdn):
@@ -6907,10 +7086,11 @@ def core_pg_unconnected(pdn, macros, root=None, exclude=(), strict=True, publish
             continue
         try:
             mode = core_pg_mode(C.resolve(lef, root), strict)
-        except ValueError:
+        except ValueError as ex:
             if strict:
                 raise
-            continue      # implicit default-on: unlandable view already listed as a pdn.tcl comment
+            bad.append((inst, "unreachable", str(ex)))
+            continue
         if mode[0] == "publish":      # PG-CORECONN-3: landed by the die M8 grid iff pg_publish.tcl publishes it
             if inst not in published:
                 bad.append((inst, mode[1], "die M8 (not published)"))
@@ -8958,13 +9138,24 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
         if cg:
             pdn += "\n".join(cg) + "\n"
     pg_pub = core_pg_published(P, tn, macros, root, exclude={i for d in phy_doms for i in d[4]})
-    if core_pg_on(P, tn):
-        bad = core_pg_unconnected(pdn, macros, root, exclude={i for d in phy_doms for i in d[4]},
-                                  strict=_core_pg_strict(P, tn), published=set(pg_pub))
-        if bad:
-            raise ValueError(f"type {tn}: core_pg_connect leaves macro PG pins unconnected: {bad[:4]}")
+    # PG-CORECONN-4: judged for every kit with placed macros, core_pg_connect: false included (a hard core without a
+    # PG grid is unpowered; PHY-domain macros are landed by their region's macro grid)
+    bad = core_pg_unconnected(pdn, macros, root, exclude={i for d in phy_doms for i in d[4]},
+                              strict=_core_pg_strict(P, tn), published=set(pg_pub))
+    if bad:
+        raise ValueError(f"type {tn}: core_pg_connect leaves macro PG pins unconnected: {bad[:4]}")
     if pg_die_phase_on():
         pdn = pdn_die_phase(pdn, kit_core_area(t))
+    # PG-CORECONN-4: the final tile straps against every placed macro's supply pins: a hard core no strap can via is
+    # unpowered -> generation error (PHY-domain macros: their region grid; published M7 views: the die M8 grid)
+    dead, partial = core_pg_unreached(pdn, macros, kit_core_area(t)[:2], root,
+                                      exclude={i for d in phy_doms for i in d[4]}, published=set(pg_pub))
+    if dead:
+        raise ValueError(f"type {tn}: {len(dead)} hard core(s) whose supply pins no tile strap reaches at their placement "
+                         "(the view's strap-layer OBS cuts every strap over them; regenerate the view with reachable PG "
+                         "pins): " + "; ".join(f"{i} {n} under {h}" for i, h, n in dead[:6]))
+    for i, txt in partial[:20]:
+        print(f"gen phys: WARN OT_PG_PARTIAL type {tn}: {i}: only some PG pin shapes can be viad ({txt})", flush=True)
     if os.environ.get("OT_S81_SVC_LIVE_SITES") == "1":
         import s81_svc_live_sites
         pdn = s81_svc_live_sites.wrap_pdn(tn, pdn, enabled=True)

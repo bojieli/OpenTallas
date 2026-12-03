@@ -111,17 +111,79 @@ def _runs(cycles):
     return [tuple(r) for r in out]
 
 
+# KV-CAL-C 12-03 (opt-in, p["emb_wait"], default absent = every window unchanged): the token's embedding wait.  On the
+# bound pair image the token run (link calendar segment 1) sends the embedding row first and the compute die starts L0
+# (face T calendar: stage 1 at program.layers[0].start) only after the embedding window.  So a token's first unit is
+# [wait: no compute-die op of this user] + the L0 programme.  The as-built model instead stretches qkv by the window and
+# centres the matrix-unit booking across it (1627 edges of "me" with no matrix command behind them).  With emb_wait the
+# compute-die windows sit after the wait, and what the wait really holds gets its own reservations:
+#   emb.row  the single embedding path (KV kvs_emb row_tx / ctx_start: one staged row, a new owner while it is open is a
+#            fault; compute qfd_embedding_word_provider: one resident row), from the unit start to the end of the L0
+#            rmsnorm1 + qkv group (no earlier release of the compute row is proven);
+#   d2d_q / d2d_o  the link slots of the token run inside the window, from the bound link calendar (emb_wait_from_link);
+#   kv.es    the KV die's per-PC HBM es face: the token's embedding reads and the static KV writer share it
+#            (qkd_static_kv_pc_es_merge: both valid on one edge = sticky fault) and only the single-user slots are
+#            proven disjoint, so the fetch (context record .. last row send) excludes every other user's KV writer
+#            [writer_start, expected_quiet) (mu_opcal.kv_lp_windows).  Other users' KV attention against the fetch is
+#            not a reservation: check_kv_embedding_fetch refuses a frame that has it (or the writer) inside a fetch.
+#            The as-built F = 5 frame has neither.
+EMB_ROW = "emb.row"
+KV_ES = "kv.es"
+
+
+def emb_wait_edges(p):
+    """the validated embedding wait of p (0 = opt-in absent)"""
+    ew = p.get("emb_wait")
+    if ew is None:
+        return 0
+    w = ew.get("edges")
+    if type(w) is not int or w <= 0 or w != p["l0_extra"]:
+        raise ScheduleError(f"emb_wait edges {w!r} must equal the layer-0 excess l0_extra {p['l0_extra']} (the token run's "
+                            "embedding window); any other split of the L0 excess is not proven idle")
+    for r in ("d2d_q", "d2d_o"):
+        iv = ew.get(r)
+        if not iv or any(not 0 <= a < b <= w for a, b in iv):
+            raise ScheduleError(f"emb_wait {r}: the link slots held inside [0, {w}) are required (never under-book)")
+    es = ew.get("kv_es")
+    if not es or not 0 <= es[0] < es[1] <= w:
+        raise ScheduleError(f"emb_wait kv_es: the embedding fetch's hold of the KV PC es face is required (never under-book)")
+    return w
+
+
+def emb_wait_from_link(cal):
+    """p["emb_wait"] from a compiled link calendar (tools/qwen_split/d2d_link_calendar.py program profile calendar.json):
+    edges = the L0 start of the token run (= the embedding window), d2d_q / d2d_o = every compute / KV send slot of the
+    token run (segment 1) before it; the embedding row (header + 64 words, kinds 8 / 6 / 7, KV port 2) must be there and
+    must have left the compute end's receive pipe by the L0 start"""
+    prog = cal["program"]
+    w = prog["layers"][0]["start"]
+    if prog["embed"]["start"] != 0 or prog["embed"]["cycles"] != w:
+        raise ScheduleError(f"link calendar: L0 start {w} is not the end of the embedding window {prog['embed']}")
+    m = [x for x in cal["messages"] if x["seg"] == 1 and x["cyc"] < w]
+    row = [x for x in m if x["src"] == "K" and x["tx_port"] == 2 and x["kind"] in (6, 7, 8)]
+    if len([x for x in row if x["kind"] == 8]) != 1 or len([x for x in row if x["kind"] != 8]) < 64:
+        raise ScheduleError("link calendar: the token run's embedding row is not inside the embedding window")
+    if max(x["rx_out"] for x in row) > w:
+        raise ScheduleError("link calendar: the embedding row lands after the L0 start")
+
+    def runs(src):
+        return _runs(sorted({x["cyc"] for x in m if x["src"] == src}))
+    es = (min(x["cyc"] for x in m if x["src"] == "K"), max(x["cyc"] for x in row) + 1)
+    return dict(edges=w, d2d_q=runs("C"), d2d_o=runs("K"), kv_es=es)
+
+
 def layer_block(p, l0=False):
     """windows of one layer of one user, offsets from its layer start: {resource: [(a, b)]}, and the block length"""
-    w, t, ops = {}, 0, {}
     extra = p["l0_extra"] if l0 else 0
+    wait = emb_wait_edges(p) if l0 else 0                          # opt-in: the L0 excess is a wait, not qkv time
+    w, t, ops = {}, wait, {}
 
     def add(r, a, b):
         w.setdefault(r, []).append((a, b))
     for op, unit, n, busy in LAYER_WINDOWS:
         priced = n
         n = p.get("op_latency", {}).get(op, n)                     # opt-in (KV-CAL-B): the pair link calendar's op windows
-        if op == "qkv":
+        if op == "qkv" and not wait:
             n += extra                                             # L0 cold KV fill rides the compute-die front
             busy += extra
             priced += extra
@@ -149,6 +211,14 @@ def layer_block(p, l0=False):
                 for a, b in iv:
                     add(r, a, b)
         t += n
+    if wait:
+        w.setdefault(EMB_ROW, []).append((0, ops["qkv"][1]))
+        w.setdefault(KV_ES, []).append(tuple(p["emb_wait"]["kv_es"]))
+        for r in ("d2d_q", "d2d_o"):
+            w.setdefault(r, []).extend(tuple(x) for x in p["emb_wait"][r])
+            w[r].sort()
+        for r, iv in p["emb_wait"].get("hold", {}).items():         # extra holds (sensitivity runs only)
+            w[r] = sorted(w.get(r, []) + [tuple(x) for x in iv])
     for r, iv in p.get("seg_windows", {}).get("layer", {}).items():    # opt-in (MU-ADOPT-TOK): command-plane edges
         for a, b in iv:                                                # of the RTL layer segment (cmd / done / start)
             add(r, a, b)
@@ -188,6 +258,8 @@ def head_blocks(p):
 def layer_ops(p, l0=False):
     """the layer split into its programme ops: [(op, {resource: [(a, b)]} relative to the op start, op length)].
     The last op absorbs the layer slack (period - programme), so op lengths sum to the layer period."""
+    if l0 and p.get("emb_wait") is not None:
+        raise ScheduleError("emb_wait: only the layer / op-group frame (mu_opcal) models the embedding wait")
     blk = layer_block(p, l0)
     out = []
     names = [o for o, _, _, _ in LAYER_WINDOWS]
@@ -777,6 +849,25 @@ def check_kv_programme(rows, gaps, starts, period=None):
     return dict(events=sum(len(v) for v in ev.values()), event_cycles=len(ev), service_windows=len(win), collisions=0)
 
 
+def check_kv_embedding_fetch(rows, gaps, starts, period, es):
+    """KV-CAL-C (opt-in emb_wait frames), on the KV programme's own event set: inside a token's embedding fetch
+    [stage-1 begin + es[0], + es[1]) no OTHER user has KV attention [attention_issue, attention_run + KV_ATT_END] or its
+    KV writer [writer_start, expected_quiet) (neither is proven to share the HBM PCs with the embedding reads under
+    multi-user playback).  Raises ScheduleError; returns the number of fetches checked."""
+    _, _, _, _, begins = kv_programme_events(rows, gaps, starts, period, detail=True)
+    busy = []
+    for u, _, s, b in begins:
+        r = rows[s - 1]
+        busy.append((b + r["attention_issue"], b + r["attention_run"] + KV_ATT_END + 1, u, "attention"))
+        busy.append((b + r["writer_start"], b + r["expected_quiet"], u, "writer"))
+    fetches = [(b + es[0], es[1] - es[0], u) for u, _, s, b in begins if s == 1]
+    for a, n, u in fetches:
+        for x, y, v, what in busy:
+            if v != u and ((x - a) % period < n or (a - x) % period < y - x):
+                raise ScheduleError(f"user {v} KV {what} [{x}, {y}) inside user {u}'s embedding fetch from {a} for {n}")
+    return len(fetches)
+
+
 def kv_ownership_roots_mu(rows, gaps):
     """target 3 under MU (qkd_static_kv_ownership_calendar_mu, MU-KV-PROG): every go (a user's stage-1 start) re-arms
     the window, so leave / deadline are the maximum over users of go -> stage-36 expected_quiet + 1 and go -> token end
@@ -821,7 +912,7 @@ def kv_frame_starts(cal):
     return {u: [t["start"] for t in ts] for u, ts in kv_stage_tokens(cal).items()}
 
 
-def kv_frame_params(rows):
+def kv_frame_params(rows, emb_wait=None):
     """the calendar on the KV die's own stage frame: layer period = the image's stage length (stages 2..36), L0 extra =
     stage 1's excess (the link-calendar token path; mu_calendar SOURCED layer_period 6,886 is the composed estimate);
     the KV layer programme's edges reserved as resource kv.lp (mu_opcal.kv_lp_windows: begin, roots, done of every
@@ -832,35 +923,41 @@ def kv_frame_params(rows):
     cycle; the image's launches are legal at user 0's phases only, 219 of 768 shifts a stage are legal), and
     the latency user's token padded to a multiple of 768 (token_pad, as the single-user image's 249,600)
     TOK-QK-MUFS 10-25: the 768 is the two-clock beat cycle; quantum and pad follow kv_beat_cycle() (1 on the common
-    833 ps clock, where every begin is phase-legal)"""
+    833 ps clock, where every begin is phase-legal)
+    emb_wait (KV-CAL-C, opt-in, None = unchanged): emb_wait_from_link of the bound link calendar (see EMB_ROW)"""
     lp = rows[1]["stage_end"]
     p = dict(layer_period=lp, l0_extra=rows[0]["stage_end"] - lp, kv_lp_rows=rows, kv_service=kv_attention_window(rows[1]),
              kv_phase_quantum=kv_beat_cycle())
+    if emb_wait is not None:
+        p["emb_wait"] = emb_wait
     from . import mu_opcal as O
     t0 = single_user_period(dict(SOURCED, users=KV_USERS, occupancy="measured", head_chunks=8, head_tok_ofs=O.EMB_T, **p))
     p["token_pad"] = (-t0) % p["kv_phase_quantum"]
     return p
 
 
-def kv_frame_of_record(rows, F=KV_FRAME_F, starts=KV_FRAME_STARTS, filler_tokens=None):
+def kv_frame_of_record(rows, F=KV_FRAME_F, starts=KV_FRAME_STARTS, filler_tokens=None, emb_wait=None):
     """compile the periodic frame (mu_opcal.compile_frame) on the KV image's stage frame and its KV GAP table;
     check_kv_programme on the frame"""
     from . import mu_opcal as O
-    cal = O.compile_frame(F, p=kv_frame_params(rows), starts=list(starts) if starts else None, filler_tokens=filler_tokens)
+    cal = O.compile_frame(F, p=kv_frame_params(rows, emb_wait), starts=list(starts) if starts else None,
+                          filler_tokens=filler_tokens)
     gaps, per_user = kv_gap_table(cal)
     st = kv_frame_starts(cal)
     chk = check_kv_programme(rows, gaps, st, cal["H"])
+    if emb_wait is not None:
+        check_kv_embedding_fetch(rows, gaps, st, cal["H"], emb_wait["kv_es"])
     return cal, gaps, st, chk, per_user
 
 
-def kv_frame_search(rows, F=KV_FRAME_F, seed=1, tries=400, spread=3000, filler_tokens=None):
+def kv_frame_search(rows, F=KV_FRAME_F, seed=1, tries=400, spread=3000, filler_tokens=None, emb_wait=None):
     """seeded search of filler first starts around round(k P / 4) whose frame passes kv_gap_table + check_kv_programme.
     KV-PROG17 10-20: F >= 3 with filler_tokens 1 = one filler token a frame, filler k starting in latency token k-1
     (the fillers never overlap each other: u0 + one filler at a time, the r16 STATUS-tail frame)"""
     import random
     from . import mu_opcal as O
     rnd = random.Random(seed)
-    fp = kv_frame_params(rows)
+    fp = kv_frame_params(rows, emb_wait)
     base = [round(k * fp["layer_period"] / KV_USERS) for k in range(1, KV_USERS)]
     if filler_tokens == 1 and F >= KV_USERS - 1:
         T = single_user_period(dict(SOURCED, users=KV_USERS, occupancy="measured", head_chunks=8, head_tok_ofs=O.EMB_T, **fp))
@@ -871,6 +968,8 @@ def kv_frame_search(rows, F=KV_FRAME_F, seed=1, tries=400, spread=3000, filler_t
             cal = O.compile_frame(F, p=fp, starts=st, filler_tokens=filler_tokens)
             gaps, _ = kv_gap_table(cal)
             check_kv_programme(rows, gaps, kv_frame_starts(cal), cal["H"])
+            if emb_wait is not None:
+                check_kv_embedding_fetch(rows, gaps, kv_frame_starts(cal), cal["H"], emb_wait["kv_es"])
         except ScheduleError:
             continue
         return st, cal
