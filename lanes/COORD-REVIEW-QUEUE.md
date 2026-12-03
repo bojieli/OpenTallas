@@ -49803,3 +49803,4 @@ FAILED [AUTOPILOT bc1f41632e55] 2026-12-03 02:35:47 PST AUTOPILOT -> KIT-WAVE-12
 - 2026-12-03 02:36 PST NEEDS-ACTION [REPEAT-STOP -> KV-102, COORD] qwen_kvsys/kv3_hg_v1__r8dffc461a BLOCKED-PLAN: STRUCTURAL / PLAN verdict: plan fix, no unchanged retry (first failure); fingerprint place|PLAN|PLAN: FAIL_POSTPLACE PLACE-SETUP-STOP wns -N.N ps < -N ps (TT, post-place; routing cannot close it) ; the wave launches it again only when one of its own inputs changes (plan block, the files its failing stage read) or a line `unblock kv3_hg_v1__r8dffc461a place` (or `*`) names it
 - 2026-12-03 02:36 PST HOST-UP epyc13 after 9 min
 - 2026-12-03 02:36 PST HOST-UP intel1 after 0 min
+- 2026-12-03 02:38 PST HOST-UP epyc13 after 10 min
