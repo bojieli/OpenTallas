@@ -32,8 +32,8 @@ def record(tmp_path, monkeypatch, builds, source=SHA_B):
     parent.mkdir()
     (parent / "6_final.odb").write_bytes(b"parent")
     (parent / "6_final.def").write_text("DEF")
-    (parent / "signoff.json").write_text(json.dumps(dict(corners=dict(tt=dict(clock_endpoint_coverage=dict(
-        models=[dict(master=MASTER, liberty_sha256="1" * 64)]))))))
+    (parent / "signoff.json").write_text(json.dumps(dict(corners={c: dict(clock_endpoint_coverage=dict(
+        models=[dict(master=MASTER, liberty_sha256=h * 64)])) for c, h in (("tt", "1"), ("ff", "5"))})))
 
     def extract(odb, out, mem_gb=48):
         out = Path(out)
@@ -52,7 +52,7 @@ def record(tmp_path, monkeypatch, builds, source=SHA_B):
         (out / "verdict.json").write_text(json.dumps(dict(verdict="PASS", core_sha256=got, core_db_sha256=got)))
         return 0
 
-    registry = [dict(master=MASTER, dir="physical/views/b", lef_sha256="2" * 64, geom=None, lib_sha256=dict(tt="1" * 64),
+    registry = [dict(master=MASTER, dir="physical/views/b", lef_sha256="2" * 64, geom=None, lib_sha256=dict(tt="1" * 64, ff="5" * 64),
                      odb={source: ["odb.sha"]} if source else {})]
     monkeypatch.setattr(R, "extract", extract)
     monkeypatch.setattr(R.subprocess, "call", mgd)
@@ -157,15 +157,46 @@ def test_geometry_key_of_a_committed_lef_equals_the_dumped_view():
 
 def test_resolve_libraries_shared_by_two_builds_need_the_geometry():
     import view_sources as VS
-    e = lambda geom, odb: dict(master="m", dir=geom, lef_sha256=geom, geom=geom, lib_sha256=dict(tt="t"), odb=odb)
+    libs = dict(tt="t", ff="f")
+    e = lambda geom, odb: dict(master="m", dir=geom, lef_sha256=geom, geom=geom, lib_sha256=dict(libs), odb=odb)
     reg = [e("g1", {SHA_A: ["odb.sha"]}), e("g2", {SHA_B: ["receipt"]})]          # repaired build with byte-identical libs
-    assert VS.resolve("m", reg, dict(tt="t"), "g2")["odb"] == SHA_B
-    assert VS.resolve("m", reg, dict(tt="t"), "spliced")["odb"] is None             # ambiguous: no pick
-    assert VS.resolve("m", reg[:1], dict(tt="t"), "spliced")["odb"] == SHA_A
-    assert VS.resolve("m", reg[:1] + [e("g3", {})], dict(tt="t"), "g3")["odb"] is None   # the consumed view records none
-    assert VS.resolve("m", reg[:1], dict(tt="other"), "g1")["odb"] is None          # other libraries: another view
+    assert VS.resolve("m", reg, libs, "g2")["odb"] == SHA_B
+    assert VS.resolve("m", reg, libs, "spliced")["odb"] is None                     # ambiguous: no pick
+    got = VS.resolve("m", reg[:1], libs, "spliced")
+    assert got["odb"] == SHA_A and got["match"] == "lib-digest TT+FF"
+    got = VS.resolve("m", reg[:1] + [e("g3", {})], libs, "g3")                      # the equal view records none, the build's export does
+    assert got["odb"] == SHA_A and got["match"].startswith("lib-digest")
+    assert VS.resolve("m", reg[:1], dict(tt="t"), "spliced")["odb"] is None         # TT alone does not identify
+    assert VS.resolve("m", reg[:1], dict(tt="t", ff="other"), "g1")["odb"] is None  # other libraries: another view
     assert VS.resolve("m", reg[:1] + [e("g1", {})], None, "g1")["odb"] is None      # geometry alone, one equal view undigested
-    assert VS.possible("m", reg, dict(tt="t")) == sorted([SHA_A, SHA_B])
+    assert VS.possible("m", reg, libs) == sorted([SHA_A, SHA_B])
+    store = dict(e("signed-store:x", {SHA_B: ["signed-store export"]}), geom=None, lef_sha256=None, store=True)
+    assert VS.resolve("m", reg[:1] + [store], libs, "spliced")["odb"] == SHA_A      # committed views are asked first
+    assert VS.resolve("m", [e("g3", {}), store], libs, "g3")["odb"] == SHA_B
+
+
+def test_scan_reads_release_capsules_and_the_signed_store(tmp_path):
+    import gzip
+    import view_sources as VS
+    lef = "MACRO m\n SIZE 1 BY 1 ;\nEND m\n"
+    d = tmp_path / "results" / "capsule"
+    d.mkdir(parents=True)
+    (d / "m.lef").write_text(lef)
+    (d / "PROVENANCE.json").write_text(json.dumps(dict(sha256={"6_final.odb": SHA_A, "m.lef": sha(lef.encode()),
+                                                                "m_tc.lib": "1" * 64, "m_BC.lib": "2" * 64})))
+    got = VS.scan_root(str(tmp_path), ["m"])[0]
+    assert list(got["odb"]) == [SHA_A] and got["lib_sha256"] == dict(tt="1" * 64, ff="2" * 64)
+    rid = "ab" + "0" * 62
+    store = tmp_path / "store" / "records" / "ab"
+    store.mkdir(parents=True)
+    files = [["k/base/6_final.odb", 1, SHA_B], ["k/views/m_tt.lib", 1, "3" * 64], ["k/views/m_ff.lib", 1, "4" * 64],
+             ["k/macros/m_tt.lib", 1, "9" * 64], ["x/repo/physical/v/m_tt.lib", 1, "8" * 64]]
+    with gzip.open(store / (rid + ".json.gz"), "wt") as fh:
+        json.dump(dict(id=rid, top="m", files=files), fh)
+    out = VS.scan_store(str(tmp_path / "store"), {"m"})
+    assert [(x["lib_sha256"], list(x["odb"])) for x in out] == [(dict(tt="3" * 64, ff="4" * 64), [SHA_B])]
+    view = dict(master="m", odb={}, signoff_sha256=rid[:12])
+    assert list(VS.resolve_store([view], str(tmp_path / "store"))[0]["odb"]) == [SHA_B]
 
 
 def test_scan_reads_every_digest_form(tmp_path):

@@ -45,6 +45,7 @@ WORK = os.environ.get("MDRC_WORK", "/srv/opentallas-scratch3/claude/MERGED-DRC")
 HUB = os.environ.get("MDRC_HUB", "intel2")
 VIEW_REPO = os.environ.get("MDRC_VIEW_REPO", "/srv/opentallas-scratch2/git/OpenTallas.git")      # on HUB
 VIEW_REV = os.environ.get("MDRC_VIEW_REV", "main")
+VIEW_STORE = os.environ.get("MDRC_VIEW_STORE", "~/coord/signed-store")                            # on HUB; '' = not asked
 # VIEWS-DRC 12-01: producer databases of bound views that are no signed export of their own (an unsigned child, or a view rebuilt after the
 # child's export): <store>/<master>__<sha8>/6_final.odb, offered to merged_drc_record beside the exports (selected there by digest only)
 CORE_STORE = Path(os.environ.get("MDRC_CORE_STORE", "/home/ubuntu/mdrc-core-store"))
@@ -94,6 +95,8 @@ def view_registry(masters, units):
         if VIEW_REPO:
             cmd = "python3 -I - scan --git %s --rev %s --masters %s" % (shlex.quote(VIEW_REPO), shlex.quote(VIEW_REV),
                                                                          shlex.quote(",".join(todo)))
+            if VIEW_STORE:
+                cmd += " --store %s" % shlex.quote(VIEW_STORE)
             found = json.loads(sh(HUB, cmd, tool_src("view_sources.py").read_text()))["entries"]
         for extra in filter(None, os.environ.get("MDRC_VIEW_SOURCES", "").split(":")):
             found += [e for e in VS.load(extra) if e["master"] in todo]

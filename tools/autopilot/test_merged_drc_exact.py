@@ -15,8 +15,9 @@ NEED, JUDGED = "b" * 64, "a" * 64
 
 
 def unit(odb, element="col"):
-    sig = {"generated": NEW, "corners": {"tt": {"macro_libs": ["/k/macros/ot_core_tt.lib"],
-                                                "clock_endpoint_coverage": {"models": [{"master": "ot_core", "liberty_sha256": "1" * 64}]}}}}
+    sig = {"generated": NEW, "corners": {c: {"macro_libs": ["/k/macros/ot_core_%s.lib" % c],
+                                             "clock_endpoint_coverage": {"models": [{"master": "ot_core", "liberty_sha256": h * 64}]}}
+                                         for c, h in (("tt", "1"), ("ff", "5"))}}
     return dict(die="s81", element=element, odb_sha=odb, record="rec" + odb, where="h:/x/" + odb, signoff=sig, dir="/nonexistent")
 
 
@@ -31,7 +32,7 @@ def ledger(tmp_path, rows):
 
 
 def registry(masters, units):
-    return [dict(master="ot_core", dir="physical/v", lef_sha256="2" * 64, geom="g", lib_sha256={"tt": "1" * 64}, odb={NEED: ["odb.sha"]})]
+    return [dict(master="ot_core", dir="physical/v", lef_sha256="2" * 64, geom="g", lib_sha256={"tt": "1" * 64, "ff": "5" * 64}, odb={NEED: ["odb.sha"]})]
 
 
 def test_e_old_pass_of_a_non_exact_run_becomes_pending_and_fail_is_untouched(tmp_path, monkeypatch):

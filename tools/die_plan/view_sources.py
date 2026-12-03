@@ -12,16 +12,23 @@ the source database sha256 recorded by the view directory:
   [<master>.]provenance.json export.signoff_sha256, or signoff.json   the child's sign-off record sha (resolved to the
                                                           database sha through the signed-export index: record -> sha256)
   gates.json          id "export-view:<record sha prefix>"   (same resolution)
+  PROVENANCE.json     sha256["6_final.odb"] beside sha256[<master>.lef] = this LEF (a release capsule of the build)
+and, with --store, the signed-record store: a core record's own exported views (LEF/Liberty outside any repository or macros
+copy) with its one 6_final.odb, and the record a view directory's sign-off names.
 
-A parent is tied to a view directory by what it consumed: the sha256 of the Liberty files its sign-off record names and the
-geometry of the master as the router saw it (dumped from the parent database; a kit may splice exact OBS into the LEF, so the
-geometry decides only when it equals a committed view; libraries alone must otherwise name one database).  Nothing here
-selects by pin metal.  A view without a source digest is recorded as such; add <master>.odb.sha beside it (with evidence) to
-make it checkable.
+A parent is tied to a view by what it consumed: the sha256 of the Liberty files its sign-off record names and the geometry of
+the master as the router saw it (dumped from the parent database).  Order of identification, the one used is recorded:
+(1) a view with these libraries whose LEF bytes / geometry are the consumed ones and which names a database;
+(2) "lib-digest": TT AND FF Liberty bytes equal those of exports naming exactly one database (a kit may splice exact OBS into
+the LEF, or the consumed view's own directory records nothing);
+committed views are asked before the store.  Nothing here selects by pin metal.  A view without a source digest is recorded as
+such; add <master>.odb.sha beside it (with evidence) to make it checkable.
 
-  view_sources.py scan (--root DIR | --git REPO --rev REV) --masters A,B,... [--out FILE]
+  view_sources.py scan (--root DIR | --git REPO --rev REV) --masters A,B,... [--store DIR] [--out FILE]
 """
 import argparse
+import glob
+import gzip
 import hashlib
 import json
 import os
@@ -32,7 +39,8 @@ from pathlib import Path
 
 SCHEMA = "opentallas.view_sources.v1"
 HEX = re.compile(r"^[0-9a-f]{64}$")
-SCAN_DIRS = ("physical",)
+SCAN_DIRS = ("physical", "results")
+LIB_NAMES = dict(tt=("%s_tt.lib", "%s_tc.lib"), ff=("%s_ff.lib", "%s_BC.lib"), ss=("%s_ss.lib",))
 
 
 def sha(data):
@@ -137,9 +145,11 @@ def entry_of(path, names, read, master):
     lef = read(master + ".lef")
     e = dict(master=master, dir=path, lef_sha256=sha(lef), geom=geom_of_lef(lef.decode("utf-8", "replace"), master), lib_sha256={},
              odb={}, signoff_sha256=None, problems=[])
-    for c in ("tt", "ff", "ss"):
-        if "%s_%s.lib" % (master, c) in names:
-            e["lib_sha256"][c] = sha(read("%s_%s.lib" % (master, c)))
+    for c, forms in LIB_NAMES.items():
+        for f in (x % master for x in forms):
+            if f in names:
+                e["lib_sha256"][c] = sha(read(f))
+                break
     masters_here = [x[:-4] for x in names if x.endswith(".lef")]
 
     def add(digest, basis):
@@ -157,6 +167,14 @@ def entry_of(path, names, read, master):
         r = _json(read, f)
         if r.get("master") in (None, master) and e["lef_sha256"] in ((r.get("files") or {}).get(master + ".lef"), r.get("lef_sha256")):
             add((r.get("source_db") or {}).get("sha256"), f)
+    if "PROVENANCE.json" in names:
+        table = _json(read, "PROVENANCE.json").get("sha256")
+        if isinstance(table, dict) and table.get(master + ".lef") == e["lef_sha256"]:
+            add(table.get("6_final.odb"), "PROVENANCE.json sha256[6_final.odb]")
+            for c, forms in LIB_NAMES.items():
+                for f in (x % master for x in forms):
+                    if table.get(f):
+                        e["lib_sha256"].setdefault(c, table[f])
     for f in (master + ".provenance.json", "provenance.json"):
         if f not in names:
             continue
@@ -181,6 +199,60 @@ def entry_of(path, names, read, master):
     return e
 
 
+def _record_odb(record):
+    """the one routed database of a signed-store record, or None"""
+    got = {f[2] for f in record.get("files") or [] if len(f) > 2 and os.path.basename(f[0]) == "6_final.odb"}
+    return got.pop() if len(got) == 1 else None
+
+
+def scan_store(store, masters):
+    """entries of the views each core record of the signed-record store exported beside its own database"""
+    out = []
+    for path in sorted(glob.glob(os.path.join(os.path.expanduser(store), "records", "*", "*.json.gz"))):
+        try:
+            with gzip.open(path, "rt") as fh:
+                text = fh.read()
+            if not any('"%s"' % m in text for m in masters):
+                continue
+            r = json.loads(text)
+        except (OSError, EOFError, ValueError):
+            continue
+        m, odb = r.get("top"), _record_odb(r)
+        if m not in masters or not odb:
+            continue
+        dirs = {}
+        for f in r.get("files") or []:
+            d, _, name = str(f[0]).rpartition("/")
+            if len(f) > 2 and not re.search(r"(^|/)(macros|repo|physical|results/die_[^/]*)(/|$)", d):   # copies of other builds' views
+                dirs.setdefault(d, {})[name] = f[2]
+        for d, files in sorted(dirs.items()):
+            libs = {c: files[x % m] for c, forms in LIB_NAMES.items() for x in forms if x % m in files}
+            if libs:
+                rid = str(r.get("id") or os.path.basename(path))
+                out.append(dict(master=m, dir="signed-store:%s/%s" % (rid[:12], d[-80:]), lef_sha256=files.get(m + ".lef"), geom=None,
+                                lib_sha256=libs, odb={odb: ["signed-store export %s" % rid[:12]]}, signoff_sha256=None,
+                                problems=[], store=True))
+    return out
+
+
+def resolve_store(entries, store):
+    """the database of each view directory's child sign-off record, looked up in the signed-record store"""
+    for e in entries:
+        s = e.get("signoff_sha256")
+        if e["odb"] or not s:
+            continue
+        hit = set()
+        for path in glob.glob(os.path.join(os.path.expanduser(store), "records", s[:2], s + "*.json.gz")):
+            try:
+                with gzip.open(path, "rt") as fh:
+                    hit.add(_record_odb(json.load(fh)))
+            except (OSError, EOFError, ValueError):
+                continue
+        if len(hit) == 1 and None not in hit:
+            e["odb"][hit.pop()] = ["signed-store record"]
+    return entries
+
+
 def resolve_index(entries, record_odb):
     """add the database sha of each entry's child sign-off record; record_odb = {record sha256: odb sha256} (signed-export index)"""
     for e in entries:
@@ -201,38 +273,59 @@ def _libs_match(entry, libsha):
 
 
 def resolve(master, entries, libsha=None, geom=None, lef_sha=None):
-    """-> dict(odb=sha256 or None, why, views=[dirs], basis=[...], candidates=[sha...]) : the database the consumed view was cut
-    from.  libsha = {corner: sha256} the parent consumed; geom = geometry key (or a callable returning it) of the consumed LEF;
-    lef_sha = sha256 of its bytes when they are at hand.  odb is set only when the evidence names exactly one database."""
+    """-> dict(odb=sha256 or None, why, views=[dirs], basis=[...], match, candidates=[sha...]) : the database the consumed view
+    was cut from.  libsha = {corner: sha256} the parent consumed; geom = geometry key (or a callable returning it) of the
+    consumed LEF; lef_sha = sha256 of its bytes when they are at hand.  odb is set only when the evidence names exactly one
+    database.  Committed views are asked first, the signed-record store (entries with store=True) only if they name none."""
     mine = [e for e in entries if e["master"] == master]
-    libsha = libsha or {}
+    memo = []
+
+    def key():
+        if not memo:
+            memo.append(geom() if callable(geom) else geom)
+        return memo[0]
+    first = _resolve(master, [e for e in mine if not e.get("store")], libsha or {}, None if geom is None else key, lef_sha)
+    if first["odb"] or first["candidates"] or not any(e.get("store") for e in mine):
+        return first
+    second = _resolve(master, mine, libsha or {}, None if geom is None else key, lef_sha)
+    return second if second["odb"] or second["candidates"] else first
+
+
+def _digests(entries):
+    return sorted({d for e in entries for d in e["odb"]})
+
+
+def _resolve(master, mine, libsha, geom, lef_sha):
     libs = [e for e in mine if _libs_match(e, libsha)] if libsha.get("tt") else mine
+    # lib-digest identification needs both corners' bytes
+    full = [e for e in libs if libsha.get("tt") and libsha.get("ff") and e["lib_sha256"].get("ff") == libsha["ff"]]
     same = [e for e in libs if lef_sha and e["lef_sha256"] == lef_sha]
     # a spliced kit LEF can be very large: its geometry is computed only when the libraries alone do not name one database
-    settled = bool(libsha.get("tt")) and all(e["odb"] for e in libs) and len({d for e in libs for d in e["odb"]}) == 1
+    settled = bool(full) and all(e["odb"] for e in libs) and len(_digests(libs)) == 1
     if not same and geom is not None and libs and not settled:
-        g = geom() if callable(geom) else geom
+        g = geom()
         same = [e for e in libs if g and e["geom"] == g]
-    if same:
+    undigested = False
+    if same and _digests(same) and (libsha.get("tt") or all(e["odb"] for e in same)):
         use, how = same, "view bytes/geometry%s" % (" + Liberty" if libsha.get("tt") else "")
-    elif libsha.get("tt"):
-        use, how = libs, "Liberty sha256"
+    elif full and _digests(full):
+        use, how = full, "lib-digest TT+FF" + (" (the equal view records no digest)" if same else "")
     else:
-        use, how = [], ""
-    digests = sorted({d for e in use for d in e["odb"]})
-    if not libsha.get("tt") and any(not e["odb"] for e in use):
-        digests, undigested = digests, True          # geometry alone: an equal view with no digest may be another build
-    else:
-        undigested = False
+        use, how = same or (libs if libsha.get("tt") else []), ""
+        undigested = bool(same) and not libsha.get("tt")      # geometry alone: an equal view with no digest may be another build
+    digests = _digests(use)
     out = dict(odb=None, why="", views=sorted(e["dir"] for e in use)[:8], basis=sorted({b for e in use for v in e["odb"].values() for b in v}),
                match=how, candidates=digests)
     if not use:
-        out["why"] = "bound view of %s is not among the committed views (no source-DB digest)" % master
+        out["why"] = "bound view of %s is not among the known views (no source-DB digest)" % master
     elif not digests:
         out["why"] = "view carries no source-DB digest (%s)" % ", ".join(out["views"][:3])
     elif len(digests) > 1 or undigested:
         out["why"] = "view source database is ambiguous (%s%s)" % (", ".join(d[:16] for d in digests),
                                                                ", and equal views without a digest" if undigested else "")
+    elif not how:
+        out["why"] = "view of %s not identified: neither its geometry nor both TT and FF Liberty bytes match a view naming %s" % (
+            master, digests[0][:16])
     else:
         out["odb"] = digests[0]
     return out
@@ -303,6 +396,7 @@ def main(argv=None):
     ap.add_argument("--git")
     ap.add_argument("--rev", default="main")
     ap.add_argument("--masters", required=True)
+    ap.add_argument("--store", help="the signed-record store (its core records and child sign-off records)")
     ap.add_argument("--out")
     a = ap.parse_args(argv)
     masters = [x for x in a.masters.split(",") if x]
@@ -310,6 +404,9 @@ def main(argv=None):
         entries, commit = scan_git(a.git, a.rev, masters)
     else:
         entries, commit = scan_root(a.root, masters), None
+    if a.store:
+        resolve_store(entries, a.store)
+        entries += scan_store(a.store, set(masters))
     text = json.dumps(dict(schema=SCHEMA, commit=commit, masters=masters, entries=entries))
     if a.out:
         Path(a.out).write_text(text)
