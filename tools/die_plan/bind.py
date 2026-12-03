@@ -7384,6 +7384,14 @@ def cmd_bind(a):
     write_r8_all(out, B)                         # R8-ALL-MEMBERS (--r8-keep-going / non-strict): the full list too
     rep["errors"], rep["n_errors"] = B.errors[:2000], len(B.errors)
     _fresh_write_text(out / "bus_groups.json", json.dumps(bg, indent=0))
+    # SVC-SCHED/GATE: the static svc score exchange needs every node's operands in the same cycle on the BOUND lanes.
+    # Recorded on every S81 bind; a bind error only with asbuilt svc_arrival_gate = "block" (row_gate blocks svc rows).
+    if raw["die"]["name"] == "s81":
+        import svc_arrival_check as SAC
+        rep["svc_arrival"], _svc_errs = SAC.bind_check(out, B.base, B.ab)
+        B.errors.extend(_svc_errs)
+        rep["errors"], rep["n_errors"] = B.errors[:2000], len(B.errors)
+        print(f"bind: svc arrival {rep['svc_arrival']}", flush=True)
     # LOCAL-RESET-RAW-1: landing_local_resets raw names re-picked on this bind's relay set (clock_landings._local_resets); the plan
     # write-back is local_reset_writeback.py PLAN bind_local_reset_rederived.json OUT.  No re-pick = no file.
     _lr = getattr(getattr(B, "clock_landings", None), "local_reset_rederived", None)
