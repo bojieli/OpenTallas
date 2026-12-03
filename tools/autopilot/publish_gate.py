@@ -859,7 +859,11 @@ def _admit_static_host(source, work, requested, wait, *args):
     """Run on the tree's host, inside an existing lease or an ordinary new scope."""
     work = Path(work)
     work.mkdir(parents=True, exist_ok=True)
-    threads = min(int(requested), len(os.sched_getaffinity(0)))
+    # FLEET-R3 12-03: the die-class PRE is admitted at once, so its 48-worker pools landed on a busy host whatever its load
+    # (epyc8 96 cores: 1-minute load 90 -> 250+, 5-minute 400, every waiting CTS stage held by the load cap).  Still admitted
+    # at once, but the pools take only the idle cores, never fewer than 16.
+    ncpu = len(os.sched_getaffinity(0))
+    threads = min(int(requested), ncpu, max(16, ncpu - int(os.getloadavg()[0])))
     env = os.environ.copy()
     fleet_state = Path("/var/tmp/ot-heavy")
     parent = env.get("OT_HEAVY_UNIT", "")
