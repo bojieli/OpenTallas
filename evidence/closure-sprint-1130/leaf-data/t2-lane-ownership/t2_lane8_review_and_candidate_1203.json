@@ -1,0 +1,77 @@
+{
+  "type": "ot_s81sl_leaf__t2",
+  "scope": "One current lane 8, three existing stages; estimated geometric legs, not route proof.",
+  "plan_sha256": "485bc8164fe851f05091c6643c3edce7a3d90722c0289d553af5d191c2300894",
+  "native_body_sha256": "6d823018b2ab6bdaf20c3692b9fe471868dd8de4b82b0ce152c16460bf41f4be",
+  "runtime": "d3d1cd6b98bf",
+  "native_emission_banks": 52,
+  "flop_seats_new": 771,
+  "native_preservation_new_stages": 3,
+  "valid_seats_unchanged": {
+    "0": [
+      1339.038,
+      957.15
+    ],
+    "1": [
+      1340.334,
+      959.85
+    ],
+    "2": [
+      1341.198,
+      961.47
+    ]
+  },
+  "traced_lane_payload_bits": 256,
+  "max_modeled_hop_um_by_stage": [
+    376.70399999999995,
+    242.24400000000014,
+    141.966,
+    24.570000000000164
+  ],
+  "over_405_by_stage": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "note": "First physical use requires generated netlist proof of local ownership, exact seat occupancy and rendered review.",
+  "exact_placed_receiver_pin_max_leg_um": 178.19100000000003,
+  "exact_placed_receiver_pin_over_405": 0,
+  "native_pins_tsv_sha256": "5a394c7a16b36b3e6154ae458660d71f795e557c606037f012768309c70f3451",
+  "visual": {
+    "kit_event": "485bc8164f",
+    "kit_host": "epyc8",
+    "placed_odb_sha256": "c634c3555b04f21acc1228aed6abae036cd3a14f9051d76b1faff385bf725dcb",
+    "auto_geom_png_sha256": "65c980e1b8ed511ebfce78570e149ad2d61f6b4cf36368754b096731cfe0ea8c",
+    "verdict": "BAD",
+    "data_paths_over_580": 314,
+    "report_setup_ps": -470.86,
+    "stock_worst_slew_ps": 1941.79,
+    "stock_class": "SLEW-LIMITED"
+  },
+  "mapped_foreign_lane_data_pins": {
+    "ot_s81sl_leaf__t2": 2048,
+    "ot_s81sl_kv_leaf__t5": 2464,
+    "ot_s81sl_leaf__t30": 0
+  },
+  "deepest_authored_hi_stage_bank_coverage": {
+    "ot_s81sl_kv_leaf__t1": 4,
+    "ot_s81sl_kv_leaf__t2": 0,
+    "ot_s81sl_kv_leaf__t3": 5,
+    "ot_s81sl_kv_leaf__t4": 4,
+    "ot_s81sl_kv_leaf__t5": 6,
+    "ot_s81sl_leaf__t1": 7,
+    "ot_s81sl_leaf__t2": 8,
+    "ot_s81sl_leaf__t3": 8,
+    "ot_s81sl_leaf__t4": 9,
+    "ot_s81sl_leaf__t5": 14,
+    "other_70_leaf_types": 16
+  },
+  "t39_bank_spread": {
+    "guarded_adopted_rebase": "14/14, zero stale",
+    "runtime": "d3d1cd6b98bf",
+    "active_exact_kit": "none found",
+    "scope": "Fully declared native lane banks, separate route congestion issue."
+  },
+  "stage_path": "epyc8:/srv/opentallas-scratch2/claude/S81-LEAFBCAST/t2-lane-ownership-1203"
+}
