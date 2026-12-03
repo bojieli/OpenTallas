@@ -107,7 +107,28 @@ def heads8(res):
         if ro.get('srh') == 8: ro['shalf'] = 0
     return r
 
-def roles(tree, nodepos, nr, fx, link_extra=0):
+FACE_STEP = {f: (DIRS[f][1] * 2 + DIRS[f][0]) for f in FACES}       # sid delta to the neighbour on face f
+LAT_SCHEMA = 'opentallas.s81.svc_sched_lat.v1'
+
+class MissingLane(Exception):
+    pass
+
+def load_lat(path):
+    """S81 SVC-SCHED: the bound plan's latency table (svc_sched_from_bind.py), or None without --lat."""
+    path = path or os.environ.get('OT_SVC_SCHED_LAT')
+    if not path: return None
+    d = json.load(open(path))
+    if d.get('schema') != LAT_SCHEMA: raise SystemExit(f'{path}: schema is not {LAT_SCHEMA}')
+    return d
+
+def edge_delta(lat, cls, a, b):
+    """extra register stages of the directed slice link a -> b of lane class cls over the 5-edge hop; no table = 0.
+    A link the table does not list is an error (a missing lane is never read as zero)."""
+    if lat is None: return 0
+    try: return int(lat['edges'][cls][f'{a}>{b}']['delta'])
+    except KeyError: raise MissingLane(f'latency table has no {cls} lane {a}>{b}')
+
+def roles(tree, nodepos, nr, fx, link_extra=0, lat=None):
     rootk, pos, edges, paths = build(tree, nodepos)
     T_IN = 1 + nr                                  # in pin flop + relays -> centre
     T_OUT = 1 + nr + 1                             # centre xbar register + relays + out pin flop
@@ -156,16 +177,17 @@ def roles(tree, nodepos, nr, fx, link_extra=0):
     sizes(tree)
     # timing: centre times with leaves injected at offset 0, then per-slice offsets that align every node
     hop = T_OUT + T_IN + link_extra
-    def plen(ch, par):
+    def plat(ch, par):                             # gather latency child centre -> parent centre
         for (c2, p2, _), path in zip(edges, paths):
-            if c2 == ch and p2 == par: return len(path)
+            if c2 == ch and p2 == par:
+                return sum(hop + edge_delta(lat, 'gather', sid(c), sid(c) + FACE_STEP[f]) for c, f in path)
     offs = {}
     def tim(n):                                    # returns (time at centre of result, {leaf: offset})
         if isinstance(n, int): return 1, {n: 0}
         key, a, b = n
         ka = a if isinstance(a, int) else a[0]; kb = b if isinstance(b, int) else b[0]
         ta, oa = tim(a); tb, ob = tim(b)
-        ta += plen(ka, key) * hop; tb += plen(kb, key) * hop
+        ta += plat(ka, key); tb += plat(kb, key)
         t = max(ta, tb)
         for o, tt in ((oa, ta), (ob, tb)):
             for l in o: o[l] += t - tt
@@ -195,21 +217,36 @@ def svh(res, name):
     L.append(f'localparam integer {name.upper()}_ROOT = {res["root"]}, {name.upper()}_TROOT = {res["t_root"]};')
     return '\n'.join(L) + '\n'
 
+def sx_words(text):
+    return [l.split('//')[0].strip() for l in text.splitlines() if "44'h" in l]
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--nr', type=int, default=1); ap.add_argument('--fx', type=int, default=5)
     ap.add_argument('--root', default=os.path.join(os.path.dirname(__file__), '..', '..', '..'))
     ap.add_argument('--link-extra', type=int, default=0)
     ap.add_argument('--heads', type=int, default=16, choices=(16, 8))   # S81-SVCRS R5: 8 = the H 8 ROMs (*_h8.svh)
+    ap.add_argument('--lat', help='svc_sched_lat.json of a bound plan (or env OT_SVC_SCHED_LAT); needs --out')
+    ap.add_argument('--out', help='write every output into this directory instead of the tree')
     a = ap.parse_args()
-    base = roles(balanced(0, 15), NODE, a.nr, a.fx, a.link_extra)
+    lat = load_lat(a.lat)
+    if lat is not None and not a.out: raise SystemExit('a plan-specific ROM needs --out (it never replaces the tree headers)')
+    base = roles(balanced(0, 15), NODE, a.nr, a.fx, a.link_extra, lat)
     mnode = dict(NODE); mnode[(0, 2)] = mnode.pop((2, 3))
-    mut = roles(mut_order(), mnode, a.nr, a.fx, a.link_extra)
-    if a.heads == 8: base, mut = heads8(base), heads8(mut)
+    try:
+        mut = roles(mut_order(), mnode, a.nr, a.fx, a.link_extra, lat)
+    except MissingLane as e:                       # the mutant tree (bench control) can use links the die has not
+        print(f'mut_order ROM not written: {e}'); mut = None
+    if lat is not None:                            # the lane selects carry no timing: they must not move
+        for t, n, r in ((balanced(0, 15), NODE, base), (mut_order(), mnode, mut)):
+            if r is not None:
+                assert sx_words(svh(roles(t, n, a.nr, a.fx, a.link_extra), 'sx_role')) == sx_words(svh(r, 'sx_role'))
+    if a.heads == 8: base, mut = heads8(base), mut and heads8(mut)
     rd = os.path.join(a.root, 'rtl/dsrom_sys/s81_dv/svc_rs'); od = os.path.join(a.root, 'results/arch/s81_dv_1016/svc_rs')
+    if a.out: rd = od = a.out
     os.makedirs(rd, exist_ok=True); os.makedirs(od, exist_ok=True)
     suffix = ('_group72' if a.link_extra else '') + ('_h8' if a.heads == 8 else '')
     open(os.path.join(rd, f'dsdv_svc_sx_roles{suffix}.svh'), 'w').write(svh(base, 'sx_role'))
-    open(os.path.join(rd, f'dsdv_svc_sx_roles_mut_order{suffix}.svh'), 'w').write(svh(mut, 'sx_role'))
+    if mut: open(os.path.join(rd, f'dsdv_svc_sx_roles_mut_order{suffix}.svh'), 'w').write(svh(mut, 'sx_role'))
     loads = {}
     for p in base['paths']:
         for s, f in p['hops']: loads[f'{s}{f}'] = loads.get(f'{s}{f}', 0) + 1
@@ -218,7 +255,10 @@ def main():
                t_root_cycles=base['t_root'], hop_cycles=base['hop'], max_directed_link_load=max(loads.values()),
                link_hops=sum(loads.values()), max_leaf_offset=max(r.get('off', 0) for r in base['roles'].values()),
                paths=base['paths'], roles={s: {k: v for k, v in r.items()} for s, r in base['roles'].items()})
-    rec['link_extra_edges'] = a.link_extra
+    if a.link_extra: rec['link_extra_edges'] = a.link_extra   # absent in the committed uniform-hop embed.json
+    if lat is not None:
+        rec.update(plan_sha256=lat['plan_sha256'], bus_groups_sha256=lat['bus_groups_sha256'],
+                   hypothetical=lat['hypothetical'])
     json.dump(rec, open(os.path.join(od, f'embed{suffix}.json'), 'w'), indent=1, default=str)
     print(json.dumps({k: rec[k] for k in ('root_slice', 'spare_slices', 't_root_cycles', 'hop_cycles',
                                          'max_directed_link_load', 'link_hops', 'max_leaf_offset')}))
