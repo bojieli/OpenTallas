@@ -31,3 +31,8 @@ PGCHK INSTS total=3173712 macros=75 macros_without_supply_pin=0 open_macro_suppl
 [WARNING PSM-0039] Unconnected instance u_bound.u_u_e13e.u_view.u_c/VDD at location (821.700um, 1058.412um).
 [ERROR PSM-0069] Check connectivity failed on VDD.
 PGCHK PSM net=VDD mode=bterm rc=1 msg=PSM-0069
+[WARNING PSM-0039] Unconnected instance u_bound.u_u_e13w.u_view.u_c/VSS at location (362.892um, 1058.412um).
+[WARNING PSM-0039] Unconnected instance u_bound.u_u_e13e.u_view.u_c/VSS at location (821.892um, 1058.412um).
+[ERROR PSM-0069] Check connectivity failed on VSS.
+PGCHK PSM net=VSS mode=bterm rc=1 msg=PSM-0069
+PGCHK VERDICT FAIL psm_VDD_unconnected,psm_VSS_unconnected

@@ -65,7 +65,8 @@ def pg_reasons(rec):
 # ---- (i) failing control --------------------------------------------------------------------------------------------
 def test_real_unpowered_column_is_fail():
     r = PGC.parse(UNPOWERED, 0)
-    assert r["verdict"] == "FAIL" and "psm_VDD_unconnected" in r["reason"]
+    assert r["verdict"] == "FAIL" and r["reason"].startswith("psm_VDD_unconnected, psm_VSS_unconnected; first u_bound")
+    assert r["tcl_verdict"] == "FAIL" and r["errors"] == []
     # the logical census of that DB is clean: only the physical check sees the unpowered COL3 macros
     assert r["open_macro_supply_iterms"] == 0 and r["open_stdcell_supply_iterms"] == 0 and r["macros"] == 75
     assert any("u_u_e13w.u_view.u_c/VDD" in x for x in r["unconnected_instances"])
