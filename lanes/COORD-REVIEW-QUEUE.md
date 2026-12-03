@@ -49567,3 +49567,4 @@ FAILED [AUTOPILOT c2a67b4d5243] 2026-12-03 01:20:43 PST AUTOPILOT -> KIT-WAVE-1:
 - OLD-BASE PLACE PROBE [S10-SVC helper, 12-03, COORD-authorized] row 1+3+3b t2 on base 866fe34574fb (live 485bc8164fe8), epyc8 row13b-place-1202/..._old866d. Old base, probe only, never counted/sign-off; scripts not to be reused.
   Asserts replaced: live-plan-path and base==live-plan sha -> base == sha of the old 866fe plan file; as-built == live -> == old as-built file sha (8eb3da3c). Kept READY, bind errors 0. rt pinned 820044107d13; --ab OT_SIGNED_VIEW_SHA.
   Earlier tries: old866, old866b failed ENV-PROVENANCE (no output); old866c stopped by S10-SVC in error (no DB).
+- 2026-12-03 01:44 PST ALERT [PROGRESS-WATCH -> COORD] TICK-DEAD: no autopilot TICK-TIMES line since 01:15:16 (29 min; no launch or classify meanwhile) running tick started 01:20:08, last mark 'after poll_running'. Look: systemctl --user status autopilot.service; autopilot/tick_stack.log
