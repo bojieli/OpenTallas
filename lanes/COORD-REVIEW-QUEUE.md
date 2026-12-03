@@ -47282,3 +47282,9 @@ All on base plan 866fe34574fb; "live" = as-built asbuilt_formg2e_crs4_lgate_1201
 - PAIR4 vs rows 1/2 on rs__t2_att: no key clash (rows write stations and lane cycles only). Open: OT_S81C_TILE_STAGE against the hi4 pack and the LOOPX engine stage; bind ignores per-type defines.
 - Kit evidence: every svc_hi place result so far is NO-BALANCER (t2 row 1: -1727 ps, auto-geom FAIL). Balancer-on kits (rt 820044107d13, --ab keys): row 1 t4 (config.mk verified), t2, t4_att, t5_att, five more; row 1+2 t4, t2; row 1+3 t2; A2/B arms. None placed yet. East fence and PAIR4: no kit exists.
 - S81-ROWS-R2 row S81-LANDING-LOCALS-R6 (plan dad17a176b75) is svc_lo/t47 only, outside this table.
+- 2026-12-02 17:22 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-02 17:22 PST: 264 running jobs, PROGRESSING 235, PLATEAU 10, SLOW 14, NO-PROGRESS 5 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS intel1 kv_c0d7 STATUS stage 39.6 h job 39.6 h: no new meaningful log line for 29.6 h; last: 2026-12-01 11:45:22 PST done
+  NO-PROGRESS intel2 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 25.4 h job 27.9 h: no new meaningful log line for 25.4 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS intel2 svc_hi_dsdv_svc_rs__t6 3_5_place_dp stage 24.6 h job 27.7 h: no new meaningful log line for 24.6 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc7 kv_c0d7 drt stage 21.3 h job 21.3 h: no new meaningful log line for 20.7 h; last: [INFO DRT-0195] Start 0th optimization iteration.
+  NO-PROGRESS epyc9 s81_c085 drt stage 21.3 h job 21.3 h: no new meaningful log line for 20.9 h; last: [INFO DRT-0195] Start 0th optimization iteration.
