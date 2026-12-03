@@ -322,7 +322,8 @@ def judge(rec, die=None):
     port_only = ff is not None and ff >= HOLD_MIN_PS and boundary_ff is not None and boundary_ff < HOLD_MIN_PS
     reasons = []
     if gates["drc"] != "PASS":
-        reasons.append(f"drc: {gates['drc']}" + ("" if drc is None else f" {drc}"))
+        why = (((rec.get("checks") or {}).get("drc") or {}) if isinstance((rec.get("checks") or {}).get("drc"), dict) else {}).get("reason")
+        reasons.append(f"drc: {gates['drc']}" + ("" if drc is None else f" {drc}") + (f" ({why})" if why else ""))
     if pprob:
         reasons.append(f"setup_tt: FAIL period: {pprob}")
     elif gates["setup_tt"] != "PASS":

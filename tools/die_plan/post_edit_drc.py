@@ -8,6 +8,9 @@ compared with zero: it marks same-net line ends on solid merged metal that the r
 right after detailed_route in the same session).  So the seed and the edited database are both checked and the ADDED markers are written
 into the run's route record, which the sign-off then fails on.
 
+Since SIGNOFF-INTEG A (12-03) the sign-off runs the same comparison by itself on every database it signs (route_bind.py), so no
+editing tool has to call this; it remains for checking an edit early.  With a router-anchored seed it also leaves a receipt.
+
   python3 -I post_edit_drc.py --seed SEED.odb --edited EDITED.odb --run-dir KIT/run [--image IMG] [--threads 8] [--mem 32]
 exit 0 = no added marker, 1 = added markers (written into KIT/run), other = the check did not run."""
 import argparse, collections, json, os, re, shutil, subprocess, sys, tempfile
@@ -51,6 +54,20 @@ def record(run, entries):
         p.write_text(json.dumps(m, indent=2) + "\n")
 
 
+def receipt(seed, edited, run, added):
+    """when SEED is the router's own checkpoint (route_bind.find_seed), name the edited bytes beside them for the sign-off"""
+    import route_bind as RB
+    s, _ = RB.find_seed(os.path.dirname(os.path.abspath(seed)), None)
+    logs = list(Path(run).glob("logs/asap7/*/base/5_2_route.json"))
+    if not s or s["sha256"] != RB.sha256(seed) or len(logs) != 1:
+        print("POST_EDIT_DRC no receipt: the seed is not an anchored router checkpoint (sign-off will judge the edited DB itself)")
+        return None
+    drc = int(json.loads(logs[0].read_text()).get("detailedroute__route__drc_errors", 0))     # record() has added the new markers
+    return RB.add_receipt(os.path.dirname(os.path.abspath(edited)), dict(kind="post_edit", odb=os.path.basename(edited),
+                          odb_sha256=RB.sha256(edited), state="RECHECKED", drc=drc, added=added, tool="post_edit_drc.py",
+                          how="check_drc seed %s vs edited: %d added" % (s["sha256"][:12], added)))
+
+
 def check(odb, image, threads, mem):
     with tempfile.TemporaryDirectory(dir=os.path.dirname(os.path.abspath(odb))) as d:
         (Path(d) / "c.tcl").write_text("read_db /d/%s\ndrt::check_drc -output_file /w/c.rpt\n" % os.path.basename(odb))
@@ -75,6 +92,7 @@ def main(argv=None):
     print("POST_EDIT_DRC seed", sum(drc_markers(seed).values()), "edited", sum(drc_markers(new).values()), "added", n)
     if n:
         record(a.run_dir, raw_entries(new, added))
+    receipt(a.seed, a.edited, a.run_dir, n)
     return 1 if n else 0
 
 

@@ -60,7 +60,9 @@ CHECKS (each PASS / FAIL / NOT RUN; SIGNED only if every blocking check PASSes):
   face_guard    tools/die_plan/face_guard.py on the synthesized netlist (<base>/1_synth.v | 1_2_yosys.v), with
                 the kit pins.json when present                                                              blocking
   drc           routed DRC count = 0 (ORFS 5_2_route.json detailedroute__route__drc_errors, else the record /
-                5_route_drc.rpt)                                                                            blocking
+                5_route_drc.rpt), BOUND to the exact database that is signed (route_bind.py: byte-identical or geometry-
+                equal to the router's own checkpoint, a receipt naming these bytes, or the router count plus the
+                check_drc markers the later edits ADDED); an unbound count is NOT RUN                      blocking
   antenna       antenna violating nets = 0 (5_2_route.json detailedroute__antenna__violating__nets)         blocking
 
 OCV / DERATES: the verdict applies NO timing derate; (OWNER 12.24b/c) TT setup is nominal (no setup uncertainty), FF
@@ -392,7 +394,7 @@ def container_path_preflight(libconfig, work, corner):
 
 SIGNOFF_BUNDLE = ("signoff.py", "sdc_lint.py", "face_guard.py", "io_hold_qualification.py", "pair_skew.tcl", "clock_family.tcl",
                   "kit_modes.py", "data_droop.py", "core_io_reference.py", "signoff_profile.py",
-                  "netlist_alias_check.py", "fwd_pad_check.py")
+                  "netlist_alias_check.py", "fwd_pad_check.py", "route_bind.py", "route_digest.py", "post_edit_drc.py")
 # P-MERGED-GDS-NOT-RUN (QC-DRT-ECO-R2 11-26): an ECO pass dir runs the STAGED signoff.py; without these three the merged-GDS gate import fails and the
 # fail-closed branch records "NOT RUN" on kits that bind only generated memory macros (gate_check = not applicable): 5 QC kits held by that alone.
 OPTIONAL_SIGNOFF_BUNDLE = ("kit_tap_related_pairs.tcl",   # DIE-TIMING 11-30: never staged, so no record carried related_pairs.json
@@ -2332,6 +2334,40 @@ def route_counts(disc):
     return r
 
 
+def bind_route(disc, route, out, image=IMAGE, docker="sudo docker"):
+    """SIGNOFF-INTEG A 12-03: the router's DRC count is used only when it describes the exact database signed (route_bind.py).
+    route["drc"] becomes the bound count (report count + markers added after routing), None when it cannot be bound."""
+    try:
+        import route_bind as RB
+        b = RB.bind(disc["odb"], disc["base"], disc.get("kit"), route.get("drc"), route.get("drc_source"), out, image, docker)
+        RB.remember(disc["base"], b)
+    except Exception as exc:  # noqa: BLE001 - fail closed
+        b = dict(state="UNBOUND", report_drc=route.get("drc"), drc=None, source=None,
+                 reason=f"route DRC record not bound to the final database (binding not evaluated: {type(exc).__name__}: {str(exc)[:200]})")
+    r = dict(route, binding=b, drc=b.get("drc"), drc_source=b.get("source") or route.get("drc_source"))
+    if b.get("state") == "UNBOUND":
+        r["drc"] = b["report_drc"] if (b.get("report_drc") or 0) > 0 else None       # a reported violation still FAILs
+    return r
+
+
+def drc_check(route):
+    """checks.drc from rec["route"].  Records written before the binding existed (no "binding" key) evaluate as before."""
+    count = route.get("drc")
+    kw = dict(count=count, source=route.get("drc_source"))
+    b = route.get("binding")
+    if b is not None:
+        state = b.get("state")
+        kw.update(binding=f"{state} added={b.get('added')}" if state == "RECHECKED" else state, odb_sha256=b.get("odb_sha256"),
+                  seed=b.get("seed"), digest={k: (b.get("digest") or {}).get(k) for k in
+                                              ("seed_digest", "final_digest", "equal", "added_fillers")} if b.get("digest") else None,
+                  report_count=b.get("report_drc"), added=b.get("added"))
+        if state == "UNBOUND":
+            kw["reason"] = b.get("reason")
+        elif b.get("markers"):
+            kw["added_markers"] = b["markers"].get("file")
+    return ("NOT RUN" if count is None else ("PASS" if count == 0 else "FAIL")), kw
+
+
 def run_sdc_lint(disc, ports, margin_policy=None):
     import sdc_lint
     text = Path(disc["sdc"]).read_text()
@@ -2877,8 +2913,8 @@ def evaluate(rec, insertion_target=None):
     for k in ("sdc_lint", "face_guard"):
         ch[k] = rec.get(k) or dict(verdict="NOT RUN")
     rc = rec.get("route") or {}
-    put("drc", "NOT RUN" if rc.get("drc") is None else ("PASS" if rc["drc"] == 0 else "FAIL"),
-        count=rc.get("drc"), source=rc.get("drc_source"))
+    _drc, _kw = drc_check(rc)
+    put("drc", _drc, **_kw)
     put("antenna", "NOT RUN" if rc.get("antenna_nets") is None else ("PASS" if rc["antenna_nets"] == 0 else "FAIL"),
         count=rc.get("antenna_nets"), source=rc.get("antenna_source"))
     # MERGED-GDS-DRC 11-25 (ABSTRACT-EXACT; COORD / Fable 03:35 items 23, 34): route DRC above is checked against the hard-core
@@ -3038,6 +3074,8 @@ def _detail(k, c):
             return f" ({c['reason']})"
     if k in ("drc", "antenna") and c.get("count") is not None:
         return f" {c['count']} ({c.get('source')})"
+    if k == "drc" and c.get("reason"):
+        return f" ({c['reason']})"
     if k == "macro_libs":
         return f" {c.get('missing')}"
     if k == "lec_superset" and c.get("problems"):
@@ -3311,7 +3349,7 @@ def cmd_run(a):
         if proof:
             rec["clock_period_evidence"] = proof
     rec["face_guard"] = run_face_guard(disc, (ports or {}).get("clock_ports", ()), out / "tt" / "libraries.json")
-    rec["route"] = route_counts(disc)
+    rec["route"] = bind_route(disc, route_counts(disc), out, a.image, a.docker)
     rec["latch_swap"] = latch_swap_check(disc)
     evaluate(rec, a.insertion_target)
     band = insertion_band_record(disc["kit"]) if disc.get("kit") else None   # KW-FIX-4/BAND: information for die STA, not a reason
