@@ -53542,3 +53542,6 @@ Pre-existing items found, NOT fixed here: (a) qb_pin_cycle's emission_delta has 
 (b) bound base566 liberty view has 1 register xai->xa, current RTL/calendar count 2; (c) regenerated plan_kit differs from the
 committed file (36/68 lines); (d) committed col_h9_schedule.json has stale source hashes. Die-level compiler adoption of the
 per-frame calendar is not part of this work.
+- 2026-12-03 14:26 PST ALERT FULL-DIE-CHECK [publish_gate] s81 tree /srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2g_nonsvc_1203 (plan 33aebeb712b4): the after-apply full check found BLOCKING-class failure(s) pre_g0,dry_gen. pre_g0:  radius=0/100.0, empty=True (info, LIMIT-BIND-1: not blocking)
+  TAP-LIMIT-INFO svc_lo_dsdv_svc_rs_w__t1: explicit tap clk_t220 load=0/800, radius=0/100.0, empty=True (info, LIMIT-BIND-1: not blocking)
+  ; dry_gen: e-1109n:a35bd161b5 cause=SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2g_nonsvc_1203_postbind_N/rtl count=2: fix the cause or pass --force-repeat Record /home/ubuntu/coord/autopilot/publish_gate/s81/424ae0f88ee5cd922f9d81213b6e64b9472fd79bb2b552c8fa5e49fb1ed49f4b.full.json
