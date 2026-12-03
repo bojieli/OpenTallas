@@ -34,8 +34,19 @@ module dsdv_svc_rs_rl #(parameter integer ST = 0) (
     reg [1:0] rs;
     always @(posedge ck or negedge rst) if (!rst) rs <= 2'b00; else rs <= {rs[0], 1'b1};
     assign rn = rs[1];
+`ifdef OT_SVC_RS_ROLE_STATIC
+    // S10-SVC: sid is a strap, so role is a constant of the instance (no flop, no 1024-endpoint fan-out cone)
+`ifdef OT_SVC_RS_ROLE_MUT
+    assign role = rs_role(sid ^ 4'd1);              // bench negative control
+`else
+    assign role = rs_role(sid);
+`endif
+    always @(posedge ck or negedge rn) if (!rn) begin pvs <= 8'd255; end
+        else begin pvs <= rs_pvslot(2'(ST), sid); end
+`else
     always @(posedge ck or negedge rn) if (!rn) begin role <= '0; pvs <= 8'd255; end
         else begin role <= rs_role(sid); pvs <= rs_pvslot(2'(ST), sid); end
+`endif
 endmodule
 
 // ---------------------------------------------------------------------------------------------------------------------

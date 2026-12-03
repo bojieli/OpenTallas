@@ -175,13 +175,35 @@ module dsdv_svc_rs_c #(
     wire [1:0] a_st;                                  // stack position (dsdv_svc_att: CFG [31:30] or the parameter ST)
     // RTLGAP-SO (10-21): CFG [54] ALLQ -> every slice drains its tile's P.V in its all-owner window (rs_pvslot_all)
     reg [21:0] role; reg [9:0] pvs; reg [7:0] pf; wire a_allq;
+`ifdef OT_SVC_RS_ROLE_STATIC
+    // S10-SVC: sid is a strap, so role is a constant of the instance (no flop, no 1024-endpoint fan-out cone)
+`ifdef OT_SVC_RS_ROLE_MUT
+    assign role = rs_role(sid ^ 4'd1);              // bench negative control
+`else
+    assign role = rs_role(sid);
+`endif
+    always @(posedge ck or negedge rn) if (!rn) begin pvs <= 10'd1023; pf <= 8'h00; end
+        else begin pvs <= a_allq ? rs_pvslot_all(sid) : {2'b00, rs_pvslot(a_st, sid)}; pf <= rs_pface(sid); end
+`else
     always @(posedge ck or negedge rn) if (!rn) begin role <= '0; pvs <= 10'd1023; pf <= 8'h00; end
         else begin role <= rs_role(sid); pvs <= a_allq ? rs_pvslot_all(sid) : {2'b00, rs_pvslot(a_st, sid)}; pf <= rs_pface(sid); end
+`endif
 `else
     reg [21:0] role; reg [7:0] pvs, pf;
     wire [1:0] a_st;                                  // stack position (dsdv_svc_att: CFG [31:30] or the parameter ST)
+`ifdef OT_SVC_RS_ROLE_STATIC
+    // S10-SVC: sid is a strap, so role is a constant of the instance (no flop, no 1024-endpoint fan-out cone)
+`ifdef OT_SVC_RS_ROLE_MUT
+    assign role = rs_role(sid ^ 4'd1);              // bench negative control
+`else
+    assign role = rs_role(sid);
+`endif
+    always @(posedge ck or negedge rn) if (!rn) begin pvs <= 8'd255; pf <= 8'h00; end
+        else begin pvs <= rs_pvslot(a_st, sid); pf <= rs_pface(sid); end
+`else
     always @(posedge ck or negedge rn) if (!rn) begin role <= '0; pvs <= 8'd255; pf <= 8'h00; end
         else begin role <= rs_role(sid); pvs <= rs_pvslot(a_st, sid); pf <= rs_pface(sid); end
+`endif
 `endif
     wire [3:0] tile = role[3:0], chm = role[7:4];
     wire [2:0] par = role[10:8];
