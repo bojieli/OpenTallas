@@ -98,7 +98,7 @@ def kit(tmp_path, monkeypatch, gds_db):
     mac = tmp_path / "kit" / "macros"
     mac.mkdir(parents=True)
     (mac / (MASTER + ".lef")).write_text(LEF)
-    (mac / (MASTER + ".odb.sha")).write_text(SHA_B + "\n")
+    (mac / (MASTER + ".odb.sha")).write_text("%s %s\n" % (SHA_B, sha(LEF.encode())))
     (mac / (MASTER + ".gds")).write_bytes(b"GDS")
     if gds_db:
         (mac / (MASTER + ".gds.json")).write_text(json.dumps(dict(db_sha256=gds_db, view_lef_sha256=sha(LEF.encode()))))
@@ -145,7 +145,7 @@ def test_d_existing_pass_judged_with_another_build_stops_counting(tmp_path, monk
              core_db_sha256={MASTER: SHA_A})
     (k / "merged_gds_drc" / "verdict.json").write_text(json.dumps(v))
     assert M.gate_check(str(k))["verdict"] == "NOT RUN"
-    (k / "macros" / (MASTER + ".odb.sha")).write_text(SHA_A)           # the same verdict under a view cut from A counts
+    (k / "macros" / (MASTER + ".odb.sha")).write_text("%s %s" % (SHA_A, sha(LEF.encode())))     # under a view cut from A it counts
     assert M.gate_check(str(k))["verdict"] == "PASS"
 
 
@@ -165,7 +165,8 @@ def test_resolve_libraries_shared_by_two_builds_need_the_geometry():
     reg = [e("g1", {SHA_A: ["odb.sha"]}), e("g2", {SHA_B: ["receipt"]})]          # repaired build with byte-identical libs
     assert VS.resolve("m", reg, libs, "g2")["odb"] == SHA_B
     assert VS.resolve("m", reg, libs, "spliced")["odb"] is None                     # ambiguous: no pick
-    got = VS.resolve("m", reg[:1], libs, "spliced")
+    assert VS.resolve("m", reg[:1], libs, "spliced")["odb"] is None                 # a geometry that is no known view's
+    got = VS.resolve("m", reg[:1], libs)
     assert got["odb"] == SHA_A and got["match"] == "lib-digest TT+FF"
     assert VS.resolve("m", reg[:1] + [e("g3", {})], libs, "g3")["odb"] is None      # the consumed view records none
     assert VS.resolve("m", reg[:1] + [e("g3", {})], libs, "spliced")["odb"] is None  # nor may the other view's digest stand in

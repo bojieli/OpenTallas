@@ -56,20 +56,27 @@ GRT_CONG_ITERS = 10
 
 
 def name_core_databases(kd, core_views, base):
-    """SIGNOFF-INTEG 12-03: macros/<master>.odb.sha for every core view whose staged LEF bytes name exactly one source database
-    (view_sources: the checkout `base`, OT_VIEW_SOURCES when set, the signed-record store where there is one).  A kit cannot
-    find this later; a view that names none leaves no file and the merged-DRC gate reads NOT RUN.  -> {master: sha or None}"""
+    """SIGNOFF-INTEG 12-03: macros/<master>.odb.sha for every core view whose staged LEF bytes name exactly one source database.
+    core_views = [(master, resolved source LEF or Liberty path)]: each view's own directory is read (checkout or git view cache),
+    plus OT_VIEW_SOURCES and the signed-record store where there is one; OT_VIEW_TREE_SCAN=1 also walks the checkout `base`.
+    A kit cannot find this later; a view that names none leaves no file and the merged-DRC gate reads NOT RUN.
+    -> {master: sha or None}"""
     import merged_drc_record as MDR
     import view_sources as VS
-    todo = sorted({(m, f) for m, f in core_views if not MDR.generated(m)})
-    if not todo:
+    views = [(m, Path(f)) for m, f in core_views if not MDR.generated(m)]
+    lefs = sorted({(m, f.name) for m, f in views if f.suffix == ".lef"})
+    if not lefs:
         return {}
-    masters = sorted({m for m, _ in todo})
-    entries = VS.entries_for(masters, base, os.environ.get("OT_VIEW_STORE", "~/coord/signed-store"))
+    masters = sorted({m for m, _ in lefs})
+    entries = VS.view_dir_entries(views)
+    if os.environ.get("OT_VIEW_TREE_SCAN") == "1":
+        have = {os.path.realpath(e["dir"]) for e in entries}
+        entries += [e for e in VS.scan_root(str(base), masters) if os.path.realpath(os.path.join(str(base), e["dir"])) not in have]
+    entries = VS.with_store(entries, masters, os.environ.get("OT_VIEW_STORE", "~/coord/signed-store"))
     if os.environ.get("OT_VIEW_SOURCES"):
         entries += [e for e in VS.load(os.environ["OT_VIEW_SOURCES"]) if e["master"] in masters]
     out = {}
-    for m, f in todo:
+    for m, f in lefs:
         res = VS.write_sidecar(Path(kd) / "macros" / f, m, entries)
         out[m] = res["odb"]
         if not res["odb"]:
@@ -8700,7 +8707,7 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
         (kd / "macros").mkdir(exist_ok=True)
         base = Path(root) if root else Path(__file__).resolve().parent.parent.parent
         placed = []                                  # KW-FIX-44 11-10: placements, snapped to the track grid below
-        core_views = []                              # (master, staged LEF name) of every macro view
+        core_views = []                              # (master, resolved source path) of every macro view file
         for inst, mod, lef, lib, x, y, o in macros:
             lef_file = None
             for src, lst in ((lef, mlef), (lib, mlib)):
@@ -8712,6 +8719,7 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
                         raise FileNotFoundError(f"type {tn}: macro {inst} view {f} missing")
                     if lst is mlef:
                         lef_file = f
+                    core_views.append((mod, f))
                     if f"/work/macros/{f.name}" not in lst:
                         shutil.copyfile(f, kd / "macros" / f.name)
                         lst.append(f"/work/macros/{f.name}")
@@ -8724,8 +8732,6 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
                                 shutil.copyfileobj(zi, zo)
                         if lst is mlef and f.with_suffix(".gds.json").is_file():      # names the memories nested in the core GDS
                             shutil.copyfile(f.with_suffix(".gds.json"), kd / "macros" / f.with_suffix(".gds.json").name)
-                        if lst is mlef:
-                            core_views.append((mod, f.name))
                     if lst is mlib:
                         # Keep per-corner timing views beside the declared TT view.
                         # signoff.py selects TT/FF by filename; ORFS still uses only

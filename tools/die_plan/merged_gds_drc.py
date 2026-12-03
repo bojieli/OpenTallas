@@ -643,8 +643,8 @@ def _view_registry(master):
 
 
 def view_source(lef):
-    """-> (source ODB sha256 or None, why not) of the bound view `lef`: <view>.odb.sha beside it ("<db sha> [<LEF sha>]", the
-    LEF sha must be these bytes), else the explicit registry by these LEF bytes / the Liberty beside them"""
+    """-> (source ODB sha256 or None, why not) of the bound view `lef`: <view>.odb.sha beside it ("<db sha> <LEF sha> [note]",
+    the LEF sha is required and must be these bytes), else the explicit registry by these LEF bytes / the Liberty beside them"""
     lef = Path(lef)
     master = macro_name(lef)
     for side in (lef.with_suffix(".odb.sha"), lef.parent / (master + ".odb.sha")):
@@ -652,8 +652,8 @@ def view_source(lef):
             f = side.read_text().lower().split()
             if not f or not re.fullmatch(r"[0-9a-f]{64}", f[0]):
                 return None, "unreadable %s" % side
-            if len(f) > 1 and f[1] != sha256_file(lef):
-                return None, "%s was written for other LEF bytes" % side
+            if len(f) < 2 or f[1] != sha256_file(lef):
+                return None, "%s %s" % (side, "does not say which LEF bytes it is for" if len(f) < 2 else "was written for other LEF bytes")
             return f[0], None
     res = VS.resolve(master, _view_registry(master), VS.kit_libs(lef, master), lambda: VS.geom_of_lef(lef.read_text(), master),
                      sha256_file(lef))

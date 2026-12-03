@@ -40,7 +40,7 @@ def test_s1_1_an_equal_library_view_without_a_digest_blocks_identification():
     assert VS.resolve("m", reg, LIBS, "spliced")["odb"] is None
     assert VS.resolve("m", reg, LIBS)["odb"] is None
     assert VS.resolve("m", reg, LIBS, "va")["odb"] == A      # the consumed geometry is the digested view
-    assert VS.resolve("m", reg + [entry("va2", lef=sha(b"va"), geom="va")], LIBS, "va")["odb"] == A    # a stored copy of va
+    assert VS.resolve("m", reg + [entry("va2", lef=sha(b"va"), geom="va")], LIBS, "va")["odb"] is None  # nor is a silent copy (N1)
 
 
 # ---- S1-2: no Liberty in the sign-off record
@@ -104,7 +104,7 @@ def test_s3_2_a_refused_gds_on_a_view_that_needs_no_gate_is_a_problem_not_an_emp
     (k / "macros/gated.lef").write_text("MACRO gated\nEND gated\n")
     (k / "macros/gated.gds").write_bytes(b"G")
     (k / "macros/gated.gds.json").write_text(json.dumps(dict(db_sha256=B, view_lef_sha256=sha(b"MACRO gated\nEND gated\n"))))
-    (k / "macros/gated.odb.sha").write_text(B)
+    (k / "macros/gated.odb.sha").write_text("%s %s" % (B, sha(b"MACRO gated\nEND gated\n")))
     monkeypatch.setattr(M, "needs_gate", lambda lef: "gated" in lef)
     monkeypatch.setattr(M, "run", lambda a: pytest.fail("must not run with a refused core GDS"))
     import argparse
@@ -125,7 +125,7 @@ def test_s1_3_gen_phys_names_the_database_and_backfill_does_it_by_lef_bytes(tmp_
     kd = tmp_path / "kd"
     (kd / "macros").mkdir(parents=True)
     shutil.copyfile(view / "core_a.lef", kd / "macros/core_a.lef")
-    assert gen_phys.name_core_databases(kd, [("core_a", "core_a.lef"), ("ot_sram_1r1w_32x64_m1", "x.lef")],
+    assert gen_phys.name_core_databases(kd, [("core_a", view / "core_a.lef"), ("ot_sram_1r1w_32x64_m1", view / "x.lef")],
                                         tmp_path / "repo") == {"core_a": A}
     assert (kd / "macros/core_a.odb.sha").read_text().split() == [A, sha(LEF.encode())]
     # an already generated kit: GDS copied, no .gds.json, no sidecar

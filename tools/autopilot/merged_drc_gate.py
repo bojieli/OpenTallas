@@ -149,23 +149,6 @@ def voided_pending(verdicts_path):
     return bad | {f[1] for f in rows if f[0] in bad and f[1]}
 
 
-PROVEN_NONEXACT = "nonexact:NONEXACT"
-
-
-def voided_pending(verdicts_path):
-    """-> {odb sha, record sha, ...} of the records a proven-NONEXACT row leaves pending: not counted whatever their date, until
-    a deciding PASS stands again.  A missing ledger voids nothing; any other read failure raises."""
-    if not os.path.exists(verdicts_path):
-        return set()
-    with open(verdicts_path):
-        pass
-    rows = _rows(verdicts_path)
-    latest = latest_verdicts(rows)
-    bad = {f[0] for f in rows if f[5] == "NONEXACT" and len(f) > 9 and f[9] == PROVEN_NONEXACT
-           and (latest.get(f[0]) or [""] * 6)[5] != "PASS"}
-    return bad | {f[1] for f in rows if f[0] in bad and f[1]}
-
-
 def index_held_by_key(dnc_path, verdicts_path):
     """-> {"INDEX:<die>/<element>/": {odb sha, record sha, ...}} of the records each such merged-DRC HOLD stops: the key names an
     export with no host directory, so it is resolved through the ledger to exactly those ODBs whose LATEST decisive verdict

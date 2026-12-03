@@ -54,6 +54,14 @@ def defects(coord, index_tsv, held_units, revoked):
             here = os.path.dirname(f[5]) if len(f) > 5 and f[5] else ''
             if f[3] in ids or here in dirs:
                 add(f, cls, dirs.get(here) or held[0][2])
+    # COORD 12-03: a record left pending because its merged-DRC PASS judged another core build leaves the count: say so
+    gate = getattr(sys.modules.get(getattr(held_units, '__module__', '') or ''), 'merged_drc_gate', None)
+    ledger = pathlib.Path(coord) / 'lanes' / 'MERGED-DRC.tsv'
+    pending = gate.voided_pending(ledger) if gate is not None and hasattr(gate, 'voided_pending') else set()
+    for f in rows:
+        if f[7] in pending or (f[3] and f[3] in pending):
+            add(f, 'C-MERGED-DRC', 'merged DRC pending: its PASS judged another core build than the bound view was cut from '
+                '(lanes/MERGED-DRC.tsv NONEXACT row); not counted')
     for f in rows:
         if f[7] in revoked:
             add(f, 'REVOKED', 'routed database revoked by the count (lanes/COUNT-REVOKED.tsv)')

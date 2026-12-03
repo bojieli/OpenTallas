@@ -1,0 +1,8 @@
+{
+ "schema": "opentallas.lef_geometry.v1",
+ "master": "dsdv_gunit_l4r",
+ "lefs": {
+  "939860c2703d26337f401d344878843ce2a951661866d27f01b64da0898438cc": "b1b5f0a15d8fee76"
+ },
+ "evidence": "939860c2703d from epyc8:/srv/opentallas-scratch2/claude/S81-INT-R3-VIEWS/kits/dsdv_gunit_l4r_c/run/results/asap7/kl_dsdv_gunit_l4r_c/base/dsdv_gunit_l4r.lef (the LEF files signed-store records of this core list, read 2026-12-03, sha256 checked)"
+}

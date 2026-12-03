@@ -430,10 +430,11 @@ def audit_scan(root):
             views = {}
         static = rec.get("static") or {}
         work = os.path.join(root, "..", "..")
-        # the database judged: by content of the core directory the run was given (WORK/core/<name>)
+        # the database judged: by content of the core directory the run was given (WORK/core/<name>), and only when that file
+        # was written before the run's record (a core replaced since says nothing about what was judged)
         for s in static.values():
             odb = os.path.join(work, "core", str(s.get("core")), "6_final.odb")
-            if s.get("core") and not s.get("core_odb_sha256") and os.path.isfile(odb):
+            if s.get("core") and not s.get("core_odb_sha256") and os.path.isfile(odb) and os.path.getmtime(odb) <= os.path.getmtime(f):
                 s["judged_odb_sha256"] = digest(odb)
         # which parent the run was of: the database sha256 it recorded (newer runs), else the DEF sha256 its DRC verdict bound
         print(json.dumps(dict(name=os.path.basename(d), verdict=rec.get("verdict"), static=static,

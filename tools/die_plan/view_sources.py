@@ -21,14 +21,18 @@ A core is identified only by content.  odb is set when, over every view that cou
 is named and none of them is silent (committed views and the signed-record store are judged together):
   "LEF bytes"                the consumed LEF's bytes are those of views naming one database (and the Liberty bytes, when
                              given, do not name other databases);
-  "view geometry + Liberty"  the geometry the router saw equals that of views with the consumed Liberty bytes (store views whose
-                             geometry is unknown stay candidates);
-  "lib-digest TT+FF"         every view carrying the consumed TT and FF Liberty bytes names that one database.
-A view with the same LEF and TT/FF bytes as one that names a database is a copy of it.  A sign-off record that names no
-Liberty identifies nothing without the LEF bytes.  Nothing here selects by pin metal; anything else is unidentified.  Add
-<master>.odb.sha beside a view (with evidence) to make it checkable.
+  "view geometry + Liberty"  the geometry of the consumed LEF equals that of views with the consumed Liberty bytes (views
+                             whose geometry is unknown stay candidates);
+  "lib-digest TT+FF"         no view with the consumed Liberty bytes has a known geometry (or no consumed geometry is at
+                             hand), and every view carrying both the TT and FF bytes names that one database.
+A consumed geometry or LEF that matches none of the views with known geometry identifies nothing.  A silent view is never
+named by an equal one (byte-identical views come from different builds: dsfd_node_NNfd 8b35d3fe / 673d5d49 / 4bcf0ec3); the
+only thing shared is the geometry of identical LEF bytes.  A sign-off record that names no Liberty identifies nothing without
+the LEF bytes.  Nothing here selects by pin metal.  Add <master>.odb.sha beside a view (with evidence) to make it checkable.
+<name>.lefgeom.json files (view_sources.py lefgeom) give the geometry of exported LEF files that are not committed views.
 
   view_sources.py scan (--root DIR | --git REPO --rev REV) --masters A,B,... [--store DIR] [--out FILE]
+  view_sources.py lefgeom --masters M --out F.lefgeom.json --evidence TEXT LEF...
   view_sources.py backfill KIT... (--registry FILE | --root DIR [--store DIR]) [--dry-run]
                        generated kits: <master>.odb.sha (and a proven core .gds.json) in macros/, from the kit LEF BYTES only
 """
@@ -44,6 +48,7 @@ import sys
 from pathlib import Path
 
 SCHEMA = "opentallas.view_sources.v1"
+GEOM_SCHEMA = "opentallas.lef_geometry.v1"
 HEX = re.compile(r"^[0-9a-f]{64}$")
 SCAN_DIRS = ("physical", "results")
 LIB_NAMES = dict(tt=("%s_tt.lib", "%s_tc.lib"), ff=("%s_ff.lib", "%s_BC.lib"), ss=("%s_ss.lib",))
@@ -239,11 +244,14 @@ def scan_store(store, masters):
             d, _, name = str(f[0]).rpartition("/")
             if len(f) > 2 and not re.search(r"(^|/)(macros|repo|physical|results/die_[^/]*)(/|$)", d):   # copies of other builds' views
                 dirs.setdefault(d, {})[name] = f[2]
+        # the LEF the run itself wrote (results base): it is the view of the libraries the record holds without a LEF beside
+        own = {f[2] for f in r.get("files") or [] if len(f) > 2 and str(f[0]).endswith("/base/%s.lef" % m)}
+        own = own.pop() if len(own) == 1 else None
         for d, files in sorted(dirs.items()):
             libs = {c: files[x % m] for c, forms in LIB_NAMES.items() for x in forms if x % m in files}
             if libs:
                 rid = str(r.get("id") or os.path.basename(path))
-                out.append(dict(master=m, dir="signed-store:%s/%s" % (rid[:12], d[-80:]), lef_sha256=files.get(m + ".lef"), geom=None,
+                out.append(dict(master=m, dir="signed-store:%s/%s" % (rid[:12], d[-80:]), lef_sha256=files.get(m + ".lef") or own, geom=None,
                                 lib_sha256=libs, odb={odb: ["signed-store export %s" % rid[:12]]} if odb else {},
                                 # a record is its sign-off's sha256: the index names the database of one that holds none
                                 signoff_sha256=rid if len(rid) == 64 else None, problems=[], store=True))
@@ -303,23 +311,23 @@ def _digests(entries):
 
 
 def _joined(mine):
-    """copies of the entries: geometry taken from a view with the same LEF bytes, and the database of a view with the same LEF
-    and TT/FF Liberty bytes (the same view stored twice)"""
+    """copies of the entries: geometry taken from a view (or a lefgeom file) with the same LEF bytes, and the database of the
+    sign-off record a release capsule holds (the capsule names the 6_final.odb of exactly that record) for a view naming the
+    same record and no database.  Equal view bytes never share a database."""
     geoms = {e["lef_sha256"]: e["geom"] for e in mine if e.get("lef_sha256") and e.get("geom")}
-
-    def same_view(e):
-        lib = e.get("lib_sha256") or {}
-        return (e.get("lef_sha256"), lib.get("tt"), lib.get("ff")) if e.get("lef_sha256") and lib.get("tt") and lib.get("ff") else None
-    named = {}
+    records = {}
     for e in mine:
-        if same_view(e) and e["odb"]:
-            named.setdefault(same_view(e), {}).update(e["odb"])
+        capsule = [d for d, why in e["odb"].items() if any(w.startswith("PROVENANCE.json sha256") for w in why)]
+        if capsule and len(e["odb"]) == 1 and len(str(e.get("signoff_sha256") or "")) == 64:
+            records[e["signoff_sha256"]] = capsule[0]
     out = []
     for e in mine:
+        if e.get("geom_only"):
+            continue
         e = dict(e)
         e["geom"] = e.get("geom") or geoms.get(e.get("lef_sha256"))
-        if not e["odb"] and same_view(e) in named:
-            e["odb"] = {d: ["copy of a view with the same LEF and Liberty bytes"] for d in named[same_view(e)]}
+        if not e["odb"] and e.get("signoff_sha256") in records:
+            e["odb"] = {records[e["signoff_sha256"]]: ["the release capsule of the same sign-off record"]}
         out.append(e)
     return out
 
@@ -370,18 +378,20 @@ def resolve(master, entries, libsha=None, geom=None, lef_sha=None):
                                "digest): geometry alone does not identify a build" % master)
     libs = [e for e in mine if (e.get("lib_sha256") or {}).get("tt") == libsha["tt"] and _compatible(e, libsha)]
     anchored = any(_both(e, libsha) for e in libs)
-    if geom is not None and libs:
-        # a spliced kit LEF can be very large: its geometry is computed only when it can change the answer
-        settled = all(e["odb"] for e in libs) and len(_digests(libs)) == 1
-        key = None if settled else (geom() if callable(geom) else geom)
+    # a consumed LEF is at hand (its geometry, or its bytes, which are no known view's): it must be one of the views whose
+    # geometry is known, whatever the libraries say.  (A spliced kit LEF can be very large: parsed only when a view can match.)
+    if (geom is not None or lef_sha) and any(e["geom"] for e in libs):
+        key = geom() if callable(geom) else geom
         same = [e for e in libs if key and e["geom"] == key]
-        if same:
-            use = same + [e for e in libs if not e["geom"]]
-            if any(_both(e, libsha) for e in use):
-                return _decide(master, use, "view geometry + Liberty")
+        unknown = [e for e in libs if not e["geom"]]
+        if not same:
+            return _result(libs, "", "view of %s not identified: the consumed geometry is that of no view with these Liberty bytes%s"
+                           % (master, " (%d view(s) of unknown geometry)" % len(unknown) if unknown else ""))
+        if not any(_both(e, libsha) for e in same + unknown):
+            return _result(libs, "", "view of %s not identified: no view carries both the consumed TT and FF Liberty bytes" % master)
+        return _decide(master, same + unknown, "view geometry + Liberty")
     if libs and not anchored:
-        return _result(libs, "", "view of %s not identified: its geometry matches no known view and no view carries both the "
-                                 "consumed TT and FF Liberty bytes" % master)
+        return _result(libs, "", "view of %s not identified: no view carries both the consumed TT and FF Liberty bytes" % master)
     return _decide(master, libs, "lib-digest TT+FF")
 
 
@@ -473,12 +483,26 @@ def parent_libs(signoff):
     return out
 
 
+def geometry_entries(path, data, masters):
+    """pseudo-entries (geometry of LEF bytes only; no view, no database) of one <name>.lefgeom.json"""
+    try:
+        doc = json.loads(data)
+    except ValueError:
+        return []
+    if doc.get("schema") != GEOM_SCHEMA or doc.get("master") not in masters:
+        return []
+    return [dict(master=doc["master"], dir=path, lef_sha256=k, geom=v, lib_sha256={}, odb={}, signoff_sha256=None, problems=[],
+                 geom_only=True) for k, v in sorted((doc.get("lefs") or {}).items()) if HEX.match(k) and v]
+
+
 def scan_root(root, masters):
     """a checkout (its physical/ tree) or any directory of view directories (a host's view store)"""
     out = []
     tops = [t for t in SCAN_DIRS if os.path.isdir(os.path.join(root, t))] or ["."]
     for top in tops:
         for d, _, names in os.walk(os.path.join(root, top)):
+            for x in sorted(n for n in names if n.endswith(".lefgeom.json")):
+                out += geometry_entries(os.path.relpath(os.path.join(d, x), root), Path(d, x).read_bytes(), set(masters))
             for m in sorted(set(masters) & {x[:-4] for x in names if x.endswith(".lef")}):
                 where = os.path.relpath(d, root) if tops != ["."] else os.path.abspath(d)
                 out.append(entry_of(where, set(names), lambda f, d=d: Path(d, f).read_bytes(), m))
@@ -507,6 +531,8 @@ def scan_git(repo, rev, masters):
     out = []
     try:
         for d, names in sorted(tree.items()):
+            for x in sorted(n for n in names if n.endswith(".lefgeom.json")):
+                out += geometry_entries("%s/%s" % (d, x), blob(names[x]), set(masters))
             for m in sorted(set(masters) & {x[:-4] for x in names if x.endswith(".lef")}):
                 out.append(entry_of(d, set(names), lambda f, names=names: blob(names[f]), m))
     finally:
@@ -520,16 +546,46 @@ def entries_for(masters, root=None, store=None, registry=None):
     if registry:
         return [e for e in load(registry) if e["master"] in masters]
     entries = scan_root(str(root), masters) if root else []
+    return with_store(entries, masters, store)
+
+
+def with_store(entries, masters, store):
     if store and os.path.isdir(os.path.expanduser(store)):
         resolve_store(entries, store)
         entries += scan_store(store, set(masters))
     return entries
 
 
+def view_dir_entries(views):
+    """entries read from the directories of the very files a kit binds: views = [(master, path)].  The directory is what
+    carries the view's own statement of its database, wherever cores.resolve served it from (checkout, git view cache)."""
+    out, seen = [], set()
+    for master, path in views:
+        d = os.path.dirname(os.path.realpath(str(path)))
+        if (master, d) not in seen and os.path.isdir(d):
+            seen.add((master, d))
+            names = set(os.listdir(d))
+            if master + ".lef" in names:
+                out.append(entry_of(d, names, lambda f, d=d: Path(d, f).read_bytes(), master))
+    return out
+
+
+def lef_geometry(master, lefs, evidence):
+    """the content of a <name>.lefgeom.json for exported LEF files of `master`"""
+    got = {}
+    for f in lefs:
+        data = Path(f).read_bytes()
+        g = geom_of_lef(data.decode("utf-8", "replace"), master)
+        if g:
+            got[sha(data)] = g
+    return dict(schema=GEOM_SCHEMA, master=master, lefs=got, evidence=evidence)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=("scan", "backfill"))
-    ap.add_argument("kits", nargs="*", help="backfill: kit directories")
+    ap.add_argument("cmd", choices=("scan", "backfill", "lefgeom"))
+    ap.add_argument("kits", nargs="*", help="backfill: kit directories; lefgeom: LEF files")
+    ap.add_argument("--evidence", default="")
     ap.add_argument("--registry", help="backfill: a scan output file")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--root")
@@ -549,6 +605,9 @@ def main(argv=None):
         return 1 if bad else 0
     if not a.masters:
         ap.error("scan needs --masters")
+    if a.cmd == "lefgeom":
+        Path(a.out).write_text(json.dumps(lef_geometry(a.masters, a.kits, a.evidence), indent=1))
+        return 0
     masters = [x for x in a.masters.split(",") if x]
     if a.git:
         entries, commit = scan_git(a.git, a.rev, masters)

@@ -78,10 +78,12 @@ class Pack(unittest.TestCase):
                 entry.write_text("g")
                 entry.with_suffix(".gds.json").write_text(json.dumps(dict(db_sha256=db, view_lef_sha256=M.sha256_file(str(lef)))))
                 self.assertIsNone(M.core_gds_of(str(lef)))                        # the view names no database
-                (lef.parent / "core_a.odb.sha").write_text(db)
+                side = lambda: (lef.parent / "core_a.odb.sha").write_text("%s %s" % (db, M.sha256_file(str(lef))))
+                side()
                 self.assertEqual(M.core_gds_of(str(lef)).parent, pack)
                 lef.write_text("MACRO core_a\n  SIZE 1 BY 1 ;\nEND core_a\n")   # other view bytes: no match
                 self.assertIsNone(M.core_gds_of(str(lef)))
+                side()
                 (lef.parent / "core_a.gds").write_text("beside")                 # beside the LEF wins
                 (lef.parent / "core_a.gds.json").write_text(json.dumps(dict(db_sha256=db)))
                 self.assertEqual(M.core_gds_of(str(lef)), lef.with_suffix(".gds"))
