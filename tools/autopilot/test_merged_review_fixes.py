@@ -222,6 +222,15 @@ def test_s3_5_a_run_of_another_parent_tool_or_later_date_is_not_this_rows_run():
         assert Q.run_of(row, [bad]) == []
 
 
+def test_s3_5_the_quick_dry_run_binds_old_runs_by_signoff_and_size_only_when_asked():
+    row = ["c" * 64, "r", "-", "s81", "col", "PASS", "", "2026-12-01"]
+    old = dict(run_rec(row[0], judged=B, tool=""), parent_odb_sha256=None, signoff_sha256="s" * 64, parent_size=7)
+    u = dict(signoff_sha="s" * 64, size=7)
+    assert Q.run_of(row, [old]) == [] and Q.run_of(row, [old], u) == [old]
+    assert Q.run_of(row, [old], dict(u, size=8)) == [] and Q.run_of(row, [dict(old, signoff_sha256="t" * 64)], u) == []
+    assert Q.run_of(row, [dict(old, parent_odb_sha256="d" * 64)], u) == []
+
+
 # ---- S1-5
 @pytest.mark.parametrize("date", ["", "x", "12/04/2026", None])
 def test_s1_5_an_unmarked_pass_without_a_readable_old_date_does_not_count(date):
