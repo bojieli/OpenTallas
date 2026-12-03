@@ -30,6 +30,8 @@ def test_row_rewrites_the_tree_copy_only(tmp_path, monkeypatch):
         (tmp_path / ("src_" + Path(rel).name)).write_bytes((ROOT / rel).read_bytes())
         (tmp_path / rel).symlink_to(tmp_path / ("src_" + Path(rel).name))
     (tmp_path / "in.json").write_text(json.dumps({"k": 1}))
+    for rel in R.LEAVES:
+        (tmp_path / rel).parent.chmod(0o555)
     monkeypatch.chdir(tmp_path)
     assert R.main(["in.json", "out.json", "rep.json"]) == 0
     assert json.loads((tmp_path / "out.json").read_text()) == {"k": 1}

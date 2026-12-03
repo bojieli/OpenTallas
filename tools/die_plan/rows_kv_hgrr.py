@@ -10,6 +10,7 @@ Proof: physical/die_plan/qwen_kvsys/hgrr_1203/eq (temporal induction per strap v
 The plan JSON is passed through unchanged apart from a note key.
 """
 import json
+import stat
 import sys
 from pathlib import Path
 
@@ -49,6 +50,7 @@ def main(argv):
         out[rel] = transform(Path(rel).read_text(), rel)
     for rel, text in out.items():
         p = Path(rel)
+        p.parent.chmod(p.parent.stat().st_mode | stat.S_IWUSR)   # sealed gate tree: the leaf directory is read-only
         p.unlink()                           # copy-on-write tree: never write through a link into the source tree
         p.write_text(text)
     plan = json.loads(Path(src).read_text())
