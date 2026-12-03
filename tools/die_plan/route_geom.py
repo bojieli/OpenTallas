@@ -1,0 +1,552 @@
+#!/usr/bin/env python3
+"""route_geom: DEF / LEF text -> placed geometry, used by route_digest.py (SIGNOFF-INTEG A 12-03).  Pure python: the same code
+reads OpenROAD's write_def / write_lef output in the sign-off container and the committed fixtures of the unit tests.
+
+  filler rule   which instances added after routing are benign fillers (see benign())
+  opens()       signal nets whose terminals are not all joined by wire / via / pin metal
+Coordinates are DEF database units.  Anything this reader cannot resolve is reported, never skipped as clean."""
+import collections
+import re
+
+TOKEN = re.compile(r'"(?:[^"\\]|\\.)*"|\S+')
+SUPPLY = ("POWER", "GROUND")
+ORIENTS = ("N", "S", "W", "E", "FN", "FS", "FW", "FE")
+
+
+# ---- DEF ------------------------------------------------------------------------------------------------------------
+def def_items(lines):
+    """-> (section or None, tokens) for every header statement (section None) and every section entry ('- ... ;')"""
+    section, buf = None, []
+    for line in lines:
+        toks = TOKEN.findall(line) if '"' in line else line.split()
+        if not toks or toks[0].startswith("#"):
+            continue
+        if not buf:
+            if toks[0] == "END":
+                section = None
+                continue
+            if section is None and (toks[0] in ("PROPERTYDEFINITIONS", "BEGINEXT")
+                                    or (len(toks) == 3 and toks[2] == ";" and toks[1].isdigit())):
+                section = toks[0]
+                continue
+        if section == "PROPERTYDEFINITIONS":
+            continue
+        for t in toks:
+            if t == ";":
+                if buf:
+                    yield section, buf
+                buf = []
+            else:
+                buf.append(t)
+    if buf:
+        yield section, buf
+
+
+def options(tokens):
+    """split an entry at '+' -> (head tokens, [option tokens])"""
+    parts = [[]]
+    for t in tokens:
+        if t == "+":
+            parts.append([])
+        else:
+            parts[-1].append(t)
+    return parts[0], [p for p in parts[1:] if p]
+
+
+def placement(opts):
+    p = next((o for o in opts if o[0] in ("PLACED", "FIXED", "COVER") and len(o) >= 6), None)
+    return (int(p[2]), int(p[3]), p[5]) if p else None
+
+
+def path(tokens):
+    """one wiring statement with every '*' coordinate resolved -> token list"""
+    out, last, i = [], [None, None], 0
+    while i < len(tokens):
+        t = tokens[i]
+        if t == "RECT" and i + 6 <= len(tokens) and tokens[i + 1] == "(":
+            j = tokens.index(")", i + 2)
+            out.extend(["RECT"] + tokens[i + 1:j + 1])
+            i = j + 1
+        elif t == "(":
+            j = tokens.index(")", i + 1)
+            pt = tokens[i + 1:j]
+            for k in (0, 1):
+                if pt[k] == "*":
+                    pt[k] = last[k]
+                last[k] = pt[k]
+            out.extend(["("] + pt + [")"])
+            i = j + 1
+        else:
+            out.append(t)
+            i += 1
+    return out
+
+
+def net(tokens):
+    """a NETS / SPECIALNETS entry -> (name, [terminals], [attribute token lists], [resolved wiring paths])"""
+    name, i, terms = tokens[1], 2, []
+    while i < len(tokens) and tokens[i] == "(":
+        j = tokens.index(")", i + 1)
+        terms.append(tuple(tokens[i + 1:j]))
+        i = j + 1
+    attrs, paths, cur, wiring = [], [], None, False
+    while i < len(tokens):
+        t = tokens[i]
+        if t == "+":
+            key = tokens[i + 1]
+            if key in ("ROUTED", "FIXED", "COVER", "NOSHIELD"):
+                cur, wiring, i = (["NOSHIELD"] if key == "NOSHIELD" else []), True, i + 2
+                paths.append(cur)
+                continue
+            if key == "SHIELD":
+                cur, wiring, i = ["SHIELD=" + tokens[i + 2]], True, i + 3
+                paths.append(cur)
+                continue
+            if wiring and key in ("SHAPE", "STYLE", "MASK"):
+                cur.extend((key, tokens[i + 2]))
+                i += 3
+                continue
+            wiring = False
+            attrs.append([])
+            i += 1
+            continue
+        if wiring:
+            if t == "NEW":
+                cur = []
+                paths.append(cur)
+            else:
+                cur.append(t)
+        elif attrs:
+            attrs[-1].append(t)
+        else:
+            attrs.append([t])
+        i += 1
+    return name, terms, [a for a in attrs if a], [path(p) for p in paths if p]
+
+
+def net_use(attrs):
+    return next((a[1] for a in attrs if a[0] == "USE" and len(a) > 1), "SIGNAL")
+
+
+# ---- LEF ------------------------------------------------------------------------------------------------------------
+def tech(text, dbu):
+    """tech LEF -> dict(layers={name: dict(type, width, spacing, eol)}, order=[routing names], vias={name: [(layer, rect)]})"""
+    layers, order = collections.OrderedDict(), []
+    for m in re.finditer(r"^LAYER\s+(\S+)\s*$(.*?)^END\s+\1\s*$", text, re.M | re.S):
+        name, body = m.group(1), m.group(2)
+        kind = re.search(r"^\s*TYPE\s+(\S+)", body, re.M)
+        width = re.search(r"^\s*WIDTH\s+([\d.]+)", body, re.M)
+        spacing = [float(x) for x in re.findall(r"^\s*SPACING\s+([\d.]+)", body, re.M)]
+        spacing += [float(x) for x in re.findall(r"CORNERSPACING[^;]*?\sSPACING\s+([\d.]+)", body)]
+        eol = [0.0]
+        for e in re.findall(r"EOLKEEPOUT\s+[\d.]+\s+EXTENSION\s+([\d.\s]+)", body):
+            eol.extend(float(x) for x in e.split()[2:3])
+        layers[name] = dict(type=kind.group(1) if kind else None, width=int(round(float(width.group(1)) * dbu)) if width else 0,
+                            spacing=int(round(max(spacing or [0.0]) * dbu)), eol=int(round(max(eol) * dbu)))
+        if layers[name]["type"] == "ROUTING":
+            order.append(name)
+    vias = {}
+    for m in re.finditer(r"^VIA\s+(\S+)[^\n]*$(.*?)^END\s+\1\s*$", text, re.M | re.S):
+        out, cur = [], None
+        for line in m.group(2).splitlines():
+            t = line.split()
+            if t and t[0] == "LAYER":
+                cur = t[1]
+            elif t and t[0] == "RECT" and cur:
+                v = [x for x in t[1:] if x != ";"][-4:]
+                out.append((cur, tuple(int(round(float(x) * dbu)) for x in v)))
+        if out:
+            vias[m.group(1)] = out
+    return dict(layers=layers, order=order, vias=vias)
+
+
+class Macro:
+    def __init__(self, name, body, dbu, vias):
+        self.name = name
+        size = re.search(r"^\s*SIZE\s+([\d.]+)\s+BY\s+([\d.]+)", body, re.M)
+        org = re.search(r"^\s*ORIGIN\s+(-?[\d.]+)\s+(-?[\d.]+)", body, re.M)
+        self.w, self.h = (int(round(float(v) * dbu)) for v in (size.groups() if size else ("0", "0")))
+        self.org = tuple(int(round(float(v) * dbu)) for v in (org.groups() if org else ("0", "0")))
+        self.spacer = bool(re.search(r"^\s*CLASS\s+CORE\s+SPACER\b", body, re.M))
+        self.pins, self.use, self.obs, self.unresolved = {}, {}, [], False
+        pin, cur, in_obs = None, None, False
+        for line in body.splitlines():
+            t = line.split()
+            if not t:
+                continue
+            if t[0] == "PIN":
+                pin, in_obs = t[1], False
+                self.pins[pin], self.use[pin] = [], "SIGNAL"
+            elif t[0] == "OBS":
+                pin, in_obs = None, True
+            elif t[0] == "USE" and pin:
+                self.use[pin] = t[1]
+            elif t[0] == "LAYER":
+                cur = t[1]
+            elif t[0] in ("RECT", "POLYGON") and cur and (pin or in_obs):
+                v = [x for x in t[1:] if x not in (";", "MASK")]
+                v = [float(x) for x in v][-(4 if t[0] == "RECT" else len(v)):]
+                xs, ys = v[0::2], v[1::2]
+                r = tuple(int(round(a * dbu)) for a in (min(xs), min(ys), max(xs), max(ys)))
+                (self.pins[pin] if pin else self.obs).append((cur, r))
+            elif t[0] == "VIA" and (pin or in_obs):
+                v = [x for x in t[1:] if x != ";"]
+                if len(v) >= 3 and v[-1] in vias:
+                    x, y = int(round(float(v[-3]) * dbu)), int(round(float(v[-2]) * dbu))
+                    (self.pins[pin] if pin else self.obs).extend(
+                        (ly, (r[0] + x, r[1] + y, r[2] + x, r[3] + y)) for ly, r in vias[v[-1]])
+                else:
+                    self.unresolved = True
+            elif t[0] == "PATH" and (pin or in_obs):
+                self.unresolved = True
+
+    def placed(self, shapes, xy):
+        """macro-frame (layer, rect) list of an instance placed at xy = (x, y, orient) -> die-frame list"""
+        x, y, o = xy
+        w, h, (ox, oy) = self.w, self.h, self.org
+        out = []
+        for layer, r in shapes:
+            a, b = turn(r[0] + ox, r[1] + oy, o, w, h), turn(r[2] + ox, r[3] + oy, o, w, h)
+            out.append((layer, (x + min(a[0], b[0]), y + min(a[1], b[1]), x + max(a[0], b[0]), y + max(a[1], b[1]))))
+        return out
+
+    def box(self, xy):
+        x, y, o = xy
+        w, h = (self.h, self.w) if o in ("W", "E", "FW", "FE") else (self.w, self.h)
+        return (x, y, x + w, y + h)
+
+
+def turn(px, py, o, w, h):
+    """a point of the w x h macro box under orientation o (lower-left of the oriented box at 0,0)"""
+    return {"N": (px, py), "S": (w - px, h - py), "W": (h - py, px), "E": (py, w - px),
+            "FN": (w - px, py), "FS": (px, h - py), "FW": (py, px), "FE": (h - py, w - px)}[o]
+
+
+def macros(text, dbu, vias):
+    return {m.group(1): Macro(m.group(1), m.group(2), dbu, vias)
+            for m in re.finditer(r"^MACRO\s+(\S+)\s*$(.*?)^END\s+\1\s*$", text, re.M | re.S)}
+
+
+def macro_texts(text):
+    return {m.group(1): m.group(2) for m in re.finditer(r"^MACRO\s+(\S+)\s*$(.*?)^END\s+\1\s*$", text, re.M | re.S)}
+
+
+# ---- DEF shapes -----------------------------------------------------------------------------------------------------
+def def_via(tokens):
+    """a DEF VIAS entry -> (name, [(layer, rect)] or None)"""
+    head, opts = options(tokens[1:])
+    o = {x[0]: x[1:] for x in opts}
+    rects = []
+    for x in opts:
+        if x[0] == "RECT":
+            v = [int(t) for t in x[2:] if t not in "()"]
+            rects.append((x[1], tuple(v[-4:])))
+        elif x[0] == "POLYGON":
+            return head[0], None
+    if rects:
+        return head[0], rects
+    try:
+        cx, cy = map(int, o["CUTSIZE"][:2])
+        bot, cut, top = o["LAYERS"][:3]
+        sx, sy = map(int, o["CUTSPACING"][:2])
+        ebx, eby, etx, ety = map(int, o["ENCLOSURE"][:4])
+        rows, cols = map(int, o.get("ROWCOL", ["1", "1"])[:2])
+        gx, gy = map(int, o.get("ORIGIN", ["0", "0"])[:2])
+        obx, oby, otx, oty = map(int, o.get("OFFSET", ["0", "0", "0", "0"])[:4])
+    except (KeyError, ValueError):
+        return head[0], None
+    w, h = cols * cx + (cols - 1) * sx, rows * cy + (rows - 1) * sy
+    x0, y0 = gx - w // 2, gy - h // 2
+    base = (x0, y0, x0 + w, y0 + h)
+
+    def grow(ex, ey, dx, dy):
+        return (base[0] - ex + dx, base[1] - ey + dy, base[2] + ex + dx, base[3] + ey + dy)
+    return head[0], [(bot, grow(ebx, eby, obx, oby)), (cut, base), (top, grow(etx, ety, otx, oty))]
+
+
+def ndr_widths(tokens):
+    """a NONDEFAULTRULES entry -> (name, {layer: width})"""
+    head, opts = options(tokens[1:])
+    out = {}
+    for o in opts:
+        if o[0] == "LAYER" and "WIDTH" in o:
+            out[o[1]] = int(o[o.index("WIDTH") + 1])
+    return head[0], out
+
+
+def wire_shapes(p, special, T, vias, ndr, rule):
+    """one resolved wiring path -> [(element, [(layer, rect)])]; element = one segment, via or patch.  Raises on the unknown."""
+    i = 0
+    if p and (p[0] == "NOSHIELD" or p[0].startswith("SHIELD=")):
+        i = 1
+    layer = p[i]
+    i += 1
+    width = None
+    if special:
+        width = int(p[i])
+        i += 1
+    taper = False
+    use_rule = rule
+    out, last = [], None
+    while i < len(p):
+        t = p[i]
+        if t in ("TAPER",):
+            taper = True
+            i += 1
+        elif t == "TAPERRULE":
+            use_rule = p[i + 1]
+            i += 2
+        elif t in ("SHAPE", "STYLE", "MASK"):
+            i += 2
+        elif t == "VIRTUAL":
+            j = p.index(")", i)
+            last = (int(p[i + 2]), int(p[i + 3]), None)
+            i = j + 1
+        elif t == "(":
+            j = p.index(")", i)
+            v = p[i + 1:j]
+            pt = (int(v[0]), int(v[1]), int(v[2]) if len(v) > 2 else None)
+            if last is not None:
+                w = width
+                if w is None:
+                    w = (None if taper else ndr.get(use_rule, {}).get(layer)) or T["layers"][layer]["width"]
+                half = w // 2
+                dflt = 0 if special else half
+                e0, e1 = (dflt if last[2] is None else last[2]), (dflt if pt[2] is None else pt[2])
+                if last[1] == pt[1]:
+                    (a, ea), (b, eb) = sorted([(last[0], e0), (pt[0], e1)])
+                    out.append(("wire", [(layer, (a - ea, pt[1] - half, b + eb, pt[1] + half))]))
+                elif last[0] == pt[0]:
+                    (a, ea), (b, eb) = sorted([(last[1], e0), (pt[1], e1)])
+                    out.append(("wire", [(layer, (pt[0] - half, a - ea, pt[0] + half, b + eb))]))
+                else:
+                    raise ValueError("non-orthogonal wire")
+            last = pt
+            i = j + 1
+        elif t == "RECT":
+            j = p.index(")", i)
+            d = [int(v) for v in p[i + 2:j]]
+            out.append(("patch", [(layer, (last[0] + d[0], last[1] + d[1], last[0] + d[2], last[1] + d[3]))]))
+            i = j + 1
+        else:
+            if t not in vias or last is None:
+                raise ValueError("unknown wiring token %s" % t)
+            i += 1
+            o = "N"
+            if i < len(p) and p[i] in ORIENTS:
+                o = p[i]
+                i += 1
+            at = [(last[0], last[1])]
+            if i < len(p) and p[i] == "DO":
+                nx, ny, sx, sy = int(p[i + 1]), int(p[i + 3]), int(p[i + 5]), int(p[i + 6])
+                at = [(last[0] + a * sx, last[1] + b * sy) for a in range(nx) for b in range(ny)]
+                i += 7
+            for x, y in at:
+                rs = []
+                for ly, r in vias[t]:
+                    a, b = turn(r[0], r[1], o, 0, 0), turn(r[2], r[3], o, 0, 0)
+                    rs.append((ly, (x + min(a[0], b[0]), y + min(a[1], b[1]), x + max(a[0], b[0]), y + max(a[1], b[1]))))
+                out.append(("via", rs))
+            metal = [ly for ly, _ in vias[t] if T["layers"].get(ly, {}).get("type") == "ROUTING"]
+            if layer in metal and len(metal) == 2:
+                layer = metal[1 - metal.index(layer)]
+    return out
+
+
+def pin_shapes(tokens, vias):
+    """a DEF PINS entry -> (pin name, net name, use, [(layer, rect)])"""
+    head, opts = options(tokens[1:])
+    name, netname, use = head[0], head[0], "SIGNAL"
+    ports = [[]]
+    for o in opts:
+        if o[0] == "NET":
+            netname = o[1]
+        elif o[0] == "USE":
+            use = o[1]
+        elif o[0] == "PORT":
+            ports.append([])
+        else:
+            ports[-1].append(o)
+    out = []
+    for port in ports:
+        xy = placement(port)
+        if not xy:
+            continue
+        for o in port:
+            if o[0] == "LAYER":
+                v = [int(t) for t in o[2:] if re.fullmatch(r"-?\d+", t)][-4:]
+                a, b = turn(v[0], v[1], xy[2], 0, 0), turn(v[2], v[3], xy[2], 0, 0)
+                out.append((o[1], (xy[0] + min(a[0], b[0]), xy[1] + min(a[1], b[1]), xy[0] + max(a[0], b[0]), xy[1] + max(a[1], b[1]))))
+            elif o[0] == "VIA":
+                v = [t for t in o[1:] if t not in "()"]
+                x, y = int(v[1]), int(v[2])
+                out.extend((ly, (xy[0] + x + r[0], xy[1] + y + r[1], xy[0] + x + r[2], xy[1] + y + r[3])) for ly, r in vias[v[0]])
+    return name, netname, use, out
+
+
+# ---- geometry --------------------------------------------------------------------------------------------------------
+def overlap(a, b):
+    """positive-area intersection"""
+    return a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
+
+
+def touch(a, b):
+    return a[0] <= b[2] and b[0] <= a[2] and a[1] <= b[3] and b[1] <= a[3]
+
+
+def too_close(f, o, spacing, eol, vertical_ends=True):
+    """does obstacle o come closer to filler rectangle f than the layer allows: touching, a gap below the spacing, or inside the
+    end-of-line keepout ahead of the filler shape's short edges"""
+    dx = max(o[0] - f[2], f[0] - o[2], 0)
+    dy = max(o[1] - f[3], f[1] - o[3], 0)
+    if (dx == 0 and dy == 0) or dx * dx + dy * dy < spacing * spacing:
+        return True
+    if eol:
+        if f[2] - f[0] >= f[3] - f[1]:                       # horizontal shape: ends are its left and right edges
+            return overlap(o, (f[2], f[1], f[2] + eol, f[3])) or overlap(o, (f[0] - eol, f[1], f[0], f[3]))
+        return overlap(o, (f[0], f[3], f[2], f[3] + eol)) or overlap(o, (f[0], f[1] - eol, f[2], f[1]))
+    return False
+
+
+class Grid:
+    def __init__(self, cell=1080):
+        self.cell, self.g = cell, collections.defaultdict(list)
+
+    def keys(self, r, m=0):
+        c = self.cell
+        for i in range((r[0] - m) // c, (r[2] + m) // c + 1):
+            for j in range((r[1] - m) // c, (r[3] + m) // c + 1):
+                yield i, j
+
+    def add(self, r, item):
+        for k in self.keys(r):
+            self.g[k].append(item)
+
+    def near(self, r, m=0):
+        seen = set()
+        for k in self.keys(r, m):
+            for it in self.g.get(k, ()):
+                if id(it) not in seen:
+                    seen.add(id(it))
+                    yield it
+
+
+class Fillers:
+    """the filler rule.  An instance that exists only in the final database is benign when ALL hold: its master is CLASS CORE
+    SPACER with supply pins only and no routing / cut shape above the lowest routing layer; it stands on a site of a ROW with that
+    row's orientation; it overlaps no other instance; and its lowest-layer shapes keep the layer's spacing and end-of-line room to
+    every signal pin and obstruction of other instances, block pins, signal wires (regular and special, vias and patches) and
+    shapes of the opposite supply.  No signal net may name it."""
+
+    def __init__(self, T, lib, rows):
+        self.T, self.lib, self.rows = T, lib, collections.defaultdict(list)
+        for x, y, o, nx, step in rows:
+            self.rows[y].append((x, o, nx, step))
+        self.low = T["order"][0] if T["order"] else None
+        info = T["layers"].get(self.low, {})
+        self.spacing, self.eol = info.get("spacing", 0), info.get("eol", 0)
+        self.margin = max(self.spacing, self.eol)
+        self.cand, self.bad, self.grid = {}, {}, Grid()
+
+    def reject(self, name, why):
+        self.bad.setdefault(name, why)
+
+    def shapes(self, m, xy):
+        """[(kind P/G, rect)] on the lowest layer, or None when the master cannot be a benign filler"""
+        if not (m and m.spacer and not m.unresolved and m.w and xy[2] in ORIENTS):
+            return None
+        if any(u not in SUPPLY for u in m.use.values()):
+            return None
+        out = []
+        for pin, shapes in list(m.pins.items()) + [(None, m.obs)]:
+            for layer, r in m.placed(shapes, xy):
+                kind = self.T["layers"].get(layer, {}).get("type")
+                if kind == "CUT" or (kind == "ROUTING" and layer != self.low) or kind is None:
+                    return None
+                if layer == self.low:
+                    out.append(("S" if pin is None else m.use[pin][0], r))
+        return out
+
+    def on_row(self, m, xy):
+        for x, o, nx, step in self.rows.get(xy[1], ()):
+            if o == xy[2] and step > 0 and x <= xy[0] and (xy[0] - x) % step == 0 and xy[0] + m.w <= x + nx * step:
+                return True
+        return False
+
+    def add(self, name, master, xy):
+        m = self.lib.get(master)
+        s = self.shapes(m, xy) if xy else None
+        if s is None:
+            self.reject(name, "not a supply-only core spacer on the lowest layer")
+            return
+        if not self.on_row(m, xy):
+            self.reject(name, "off the row sites / row orientation")
+            return
+        box = m.box(xy)
+        for other in self.grid.near(box):
+            if overlap(box, other[1]):
+                self.reject(name, "overlaps filler %s" % other[0])
+                return
+        c = (name, box, s)
+        self.cand[name] = c
+        self.grid.add(box, c)
+
+    def instance(self, name, master, xy):
+        """an instance that is not an added filler"""
+        m = self.lib.get(master)
+        if not (m and xy):
+            return
+        box = m.box(xy)
+        near = [c for c in self.grid.near(box, self.margin + 2 * self.spacing) if touch(c[1], (
+            box[0] - self.margin, box[1] - self.margin, box[2] + self.margin, box[3] + self.margin))]
+        if not near:
+            return
+        for c in near:
+            if overlap(box, c[1]):
+                self.reject(c[0], "overlaps instance %s" % name)
+        for pin, shapes in list(m.pins.items()) + [(None, m.obs)]:
+            kind = "S" if pin is None or m.use[pin] not in SUPPLY else m.use[pin][0]
+            for layer, r in m.placed(shapes, xy):
+                if layer == self.low:
+                    self.obstacle(kind, r, "instance %s" % name, near)
+
+    def obstacle(self, kind, r, what, near=None):
+        """lowest-layer metal of kind S (signal / obstruction), P or G"""
+        for c in near if near is not None else self.grid.near(r, self.margin + self.spacing):
+            if any(k != kind and too_close(f, r, self.spacing, self.eol) for k, f in c[2]):
+                self.reject(c[0], "too close to " + what)
+
+    def benign(self):
+        return set(self.cand) - set(self.bad)
+
+
+# ---- connectivity ---------------------------------------------------------------------------------------------------
+def connected(elements):
+    """elements = [[(layer, rect)]]: -> component id of each element (shapes touching on one layer join their elements)"""
+    parent = list(range(len(elements)))
+
+    def find(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+    by_layer = collections.defaultdict(list)
+    for i, el in enumerate(elements):
+        for layer, r in el:
+            by_layer[layer].append((r, i))
+    for rects in by_layer.values():
+        rects.sort()
+        active = []
+        for r, i in rects:
+            active = [(a, j) for a, j in active if a[2] >= r[0]]
+            for a, j in active:
+                if a[1] <= r[3] and r[1] <= a[3]:
+                    parent[find(i)] = find(j)
+            active.append((r, i))
+    return [find(i) for i in range(len(elements))]
+
+
+def open_terms(terms, wires):
+    """terms = [(label, [(layer, rect)])] of one net, wires = [[(layer, rect)]] -> labels not joined to the first terminal"""
+    comp = connected([s for _, s in terms] + wires)
+    return [terms[i][0] for i in range(1, len(terms)) if comp[i] != comp[0]]

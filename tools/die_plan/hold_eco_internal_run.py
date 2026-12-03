@@ -380,7 +380,8 @@ def main(argv=None):
         if f.is_file() and f.name in ("1_2_yosys.v", "6_final.v", "6_final.sdc", "clock_period.txt"):
             shutil.copy(f, b2 / f.name)
     shutil.copy(out / "ins" / "route" / "hei_drc.rpt", sr / "reports" / base.parent.parent.name / base.parent.name / "base" / "5_route_drc.rpt")
-    RB.router_receipt(b2 / "6_final.odb", out / "ins" / "route" / "hei_drc.rpt", "internal hold ECO incremental route")   # this copy is the router's own database
+    RB.router_receipt(b2 / "6_final.odb", out / "ins" / "route" / "hei_drc.rpt", "internal hold ECO incremental route",
+                      out / "ins" / "route.log")   # this copy is the router's own database
     env2 = dict(os.environ, OT_SIGNOFF_PROFILE="minimal")
     run(signoff_cmd(rt, b2, kit, a.name, out / "so_out", a.sign_image), out / "so.log", False, env=env2, cwd=str(rt))
     sj = out / "so_out" / "signoff.json"

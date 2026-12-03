@@ -51,6 +51,8 @@ HOSTS = ('intel1', 'intel2', 'epyc2', 'epyc7', 'epyc8', 'epyc9', 'epyc10', 'epyc
 SPOOL_RETRY_AGE_S = float(os.environ.get('OT_AUTO_EXPORT_SPOOL_RETRY_H', 2)) * 3600   # F9: older -> retried once, then set aside
 SPOOL_ASIDE_AFTER_S = 600                                                               # the retry gets at least one more drain
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "fleet"))
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'die_plan'))
+import route_rule as RR   # noqa: E402  (SIGNOFF-INTEG A)
 from not_record import NOT_RECORD   # canary / test runs: never a sign-off of record (one shared predicate with ot_delete_guard)
 DIES = ('s81_head', 's81', 'qwen_compute', 'qwen_kvsys', 'hbm')
 WINDOW_H = float(os.environ.get('OT_AUTO_EXPORT_WINDOW_H', 72))
@@ -344,9 +346,11 @@ def unit(so, hint=None, counted=False):
     dbd, sod = os.path.dirname(os.path.realpath(odb)), os.path.dirname(so)
     VLIB = re.compile(r"_(tt|ff)\.lib$")
     files = [(dbd, f) for f in DB if os.path.isfile(os.path.join(dbd, f))]
-    # SIGNOFF-INTEG A 12-03: the route binding beside the DB lets a re-sign of the exported bytes keep its DRC record
-    if os.path.isfile(os.path.join(dbd, "route_binding.json")):
-        files.append((dbd, "route_binding.json"))
+    # SIGNOFF-INTEG A 12-03: the route binding (and its evidence files) lets a re-sign of the exported bytes keep its DRC record
+    for d in (dbd, os.path.dirname(so)):
+        for f in sorted(os.listdir(d)):
+            if f.startswith("route_binding.") and os.path.isfile(os.path.join(d, f)) and f not in [x[1] for x in files]:
+                files.append((d, f))
     # VIEWS-DRC 11-30: the SDC and SPEF the record was timed with travel with it (signed units timed with the kit's constraint.sdc carried no SDC, so
     # their views could not be requalified once the kit was pruned: ot_s81_mu72_lnland_nst, 164 exports)
     for k in ("sdc", "spef"):
@@ -451,6 +455,7 @@ def unit(so, hint=None, counted=False):
         o["err"] = "known defect {}: {}".format(cls, why[:200]); return o     # never exported on the counting rule with a measured defect
     if cls:
         o.update(known_defect=cls, defect_evidence=why[:400])
+    o.update(route_record=dict(route=dict(binding=(rec.get("route") or {}).get("binding")), checks=dict(drc=(rec.get("checks") or {}).get("drc"))))
     o.update(odb=os.path.realpath(odb), odb_size=os.path.getsize(odb), odb_mtime=os.path.getmtime(odb), files=files,
              display=disp, top=top_of(rec, so), tt=tt, ff=ff, drc=((rec.get("route") or {}).get("drc")), lec=lec_info, lec_status=lec_status)
     return o
@@ -1685,6 +1690,14 @@ def drain(a):
             L['units'][key] = dict(state='skip', odb_sha=osha, why='ODB sha already in INDEX / ledger', signoff=u['signoff'])
             if not a.list_only and claim_equivalent_record(L, key, u, osha, rows):
                 guard_dirty[0] = True
+                save_ledger(L)
+            return
+        why = RR.refusal(u.get('route_record') or {}, osha)      # SIGNOFF-INTEG A: a database not yet in the INDEX needs its binding
+        if why:
+            say('hold %s: %s (%s)' % (u['odb'], why, u['signoff']))
+            L['units'][key] = dict(state='err', odb_sha=osha, why='route binding: ' + why, err='route binding: ' + why, at=time.time(),
+                                   tries=L['units'].get(key, {}).get('tries', 0) + 1, signoff=u['signoff'], record=u.get('record'))
+            if not a.list_only:
                 save_ledger(L)
             return
         die, el, kind, how = infer(u, rows)

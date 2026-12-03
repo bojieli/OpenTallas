@@ -55,17 +55,37 @@ def record(run, entries):
 
 
 def receipt(seed, edited, run, added):
-    """when SEED is the router's own checkpoint (route_bind.find_seed), name the edited bytes beside them for the sign-off"""
+    """when SEED is the router's own checkpoint and RUN is the run that routed it, name the edited bytes beside them for the
+    sign-off, with the recorded report as evidence.  Anything unclear: no receipt (the sign-off judges the edited DB itself)."""
     import route_bind as RB
-    s, _ = RB.find_seed(os.path.dirname(os.path.abspath(seed)), None)
-    logs = list(Path(run).glob("logs/asap7/*/base/5_2_route.json"))
-    if not s or s["sha256"] != RB.sha256(seed) or len(logs) != 1:
-        print("POST_EDIT_DRC no receipt: the seed is not an anchored router checkpoint (sign-off will judge the edited DB itself)")
+
+    def no(why):
+        print("POST_EDIT_DRC no receipt: " + why)
         return None
-    drc = int(json.loads(logs[0].read_text()).get("detailedroute__route__drc_errors", 0))     # record() has added the new markers
-    return RB.add_receipt(os.path.dirname(os.path.abspath(edited)), dict(kind="post_edit", odb=os.path.basename(edited),
-                          odb_sha256=RB.sha256(edited), state="RECHECKED", drc=drc, added=added, tool="post_edit_drc.py",
-                          how="check_drc seed %s vs edited: %d added" % (s["sha256"][:12], added)))
+    sb = os.path.dirname(os.path.abspath(seed))
+    s, why = RB.find_seed(sb, None)
+    if not s or s["sha256"] != RB.sha256(seed):
+        return no("the seed is not an anchored router checkpoint (%s)" % why)
+    logs = list(Path(run).glob("logs/asap7/*/base/5_2_route.json"))
+    rpts = list(Path(run).glob("reports/asap7/*/base/5_route_drc.rpt"))
+    if len(logs) != 1 or len(rpts) != 1:
+        return no("%s does not hold exactly one route record and report" % run)
+    lg = logs[0].with_name("5_2_route.log")
+    h = RB.LOG_HASH.findall(lg.read_text(errors="replace")) if lg.is_file() else []
+    if not h or not RB._hash(seed, "sha1").startswith(h[-1]):
+        return no("the route log of %s does not name the seed: the record is not this seed's run" % run)
+    m = json.loads(logs[0].read_text())
+    if "detailedroute__route__drc_errors" not in m:
+        return no("the route record holds no DRC count")
+    drc = int(m["detailedroute__route__drc_errors"])             # record() has added the new markers
+    text = rpts[0].read_text(errors="replace")
+    if RB.n_markers(text) != drc:
+        return no("the route record counts %d, its report holds %d" % (drc, RB.n_markers(text)))
+    base = os.path.dirname(os.path.abspath(edited))
+    es = RB.sha256(edited)
+    return RB.add_receipt(base, dict(kind="post_edit", odb=os.path.basename(edited), odb_sha256=es, state="RECHECKED", drc=drc,
+                                     added=added, antenna=None, tool="post_edit_drc.py", evidence=RB.write_evidence(base, es, text, lg),
+                                     how="check_drc seed %s vs edited: %d added" % (s["sha256"][:12], added)))
 
 
 def check(odb, image, threads, mem):

@@ -103,7 +103,7 @@ def cmd_tile(a):
     if a.pin_access:   # child_lint (f): edge pins covered by the tile's own metal on pin layer +-1 -> parent DRT-0073
         # pin-access plan (ds-coll bf0080873): adjacent-layer keepout over the outer pin column before GRT, removed after DRT
         lines += ["export PRE_GLOBAL_ROUTE_TCL = /src/physical/redesign_ds/coll_split/pin_access_pregrt.tcl",
-                  "export POST_DETAIL_ROUTE_TCL = /src/physical/hbm_accel_die_views/stations/bench/stn_pin_keepout.tcl",
+                  "export POST_DETAIL_ROUTE_TCL = /src/physical/common_flow/stn_pin_keepout_postdrt.tcl",
                   f"export OT_PK_FRAC = {a.pin_access}",
                   # above-only (preamble PIN-ACCESS KEEPOUT, cons c95527ec0): keep only the layer ABOVE each edge pin clear
                   # (the parent's access side, what child_lint f checks); blocking below too starved dense faces (hfd_hc)

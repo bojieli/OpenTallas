@@ -133,6 +133,10 @@ PIN_REGS_RULE = ("OWNER RULE 10-20 09:05: pin registers only at region crossings
                  "405 um; same-region touching tiles may connect directly when the path meets timing")
 
 
+# the route-binding pre-hook save (tools/die_plan/route_rule.py): first statements of the post-route hook
+OT_PREHOOK = ["# OT_PREHOOK (SIGNOFF-INTEG A): at POST_DETAIL_ROUTE keep the router's database before any hook edits it; the sign-off compares with it", 'if {![info exists ::ot_prehook_saved] && [info exists ::all_args] && [lsearch -exact $::all_args -output_drc] >= 0} {', '  set ::ot_prehook_saved 1', '  write_db $::env(RESULTS_DIR)/5_2_route.prehook.odb', '  puts "OT_PREHOOK_ODB sha1 [lindex [exec sha1sum $::env(RESULTS_DIR)/5_2_route.prehook.odb] 0] 5_2_route.prehook.odb"', '}']
+
+
 def pin_regs_strict(s: dict) -> bool:
     """True when the kit asks for the strict 10-15 every-pin form (spec pin_regs_rule / env OT_PIN_REGS_STRICT=1)"""
     return s.get("pin_regs_rule") == "every_pin" or os.environ.get("OT_PIN_REGS_STRICT") == "1"
@@ -2546,6 +2550,7 @@ def gen_hooks(s: dict, kd: str) -> dict:
                # MAX+1 at zero capacity restores it, detailed route still stops at MAX (no-op without macros)
                "source /src/physical/common_flow/grt_macro_top_layer.tcl"] + btcl
     post_drt = ["# ref_tile POST_DETAIL_ROUTE: remove the pin-access keepout, restore the plain boundary SDC",
+                *OT_PREHOOK,
                 pk_source(kd),
                 * ([] if multi else [f"source /src/{QDM}/post_plain.tcl"])] + btcl
     if macro_edge_guard(s):

@@ -1,80 +1,138 @@
 """SIGNOFF-INTEG A 12-03: the sign-off's DRC record must describe the exact database it signs.
 
-The sign-off tests run `signoff.py run` itself with a fake docker: a fake database is a JSON file {def, lef, tech, drc}, the fake
-geometry-digest session runs the real route_digest.result on it and the fake check_drc session writes its "drc" text.  No OpenROAD."""
+The sign-off tests run `signoff.py run` itself with a fake docker: a fake database is a JSON file {def_, lef, tech, drc, ...}; the
+fake geometry-digest session runs the real route_digest on it, and the fake check_drc / router sessions write its "drc" / "iter0"
+text.  testdata/route_binding holds a window of real OpenROAD write_def / write_lef output (dsfd_node_NNfd) for the geometry rules."""
 import hashlib
 import json
 import os
+import re
 import stat
 import subprocess
 import sys
+import types
 from pathlib import Path
 
 import pytest
 
 HERE = Path(__file__).resolve().parent
-
-TECH = "LAYER M1\n    TYPE ROUTING ;\nEND M1\nLAYER V1\n    TYPE CUT ;\nEND V1\nLAYER M2\n    TYPE ROUTING ;\nEND M2\n"
-
-
-def macro(name, cls="CORE", pins=("A", "SIGNAL"), layer="M1"):
-    return ("MACRO %s\n    CLASS %s ;\n    ORIGIN 0 0 ;\n    SIZE 0.108 BY 0.27 ;\n    PIN %s\n        USE %s ;\n        PORT\n"
-            "            LAYER %s ;\n              RECT  0 0.261 0.108 0.279 ;\n        END\n    END %s\nEND %s\n"
-            % (name, cls, pins[0], pins[1], layer, pins[0], name))
-
-
-LEF = macro("INV_R") + macro("INV_L") + macro("FILL", "CORE SPACER", ("VDD", "POWER"))
+sys.path.insert(0, str(HERE))
+FIX = HERE / "testdata" / "route_binding"
 MARK = "violation type: Lef58EolKeepOut\n\tsrcs: net:o[38] net:o[18]\n\tbbox = (32.2380, 0.%d) - (32.2810, 0.4560) on Layer M4\n"
 SAME_LINE_END = "violation type: Metal Spacing\n\tsrcs: net:a\n\tbbox = (1.0000, 2.0000) - (1.1000, 2.0000) on Layer M3\n"
+CLK_ARTEFACT = "violation type: Metal Spacing\n\tsrcs: net:clknet_0_clk net:b\n\tbbox = (1.0000, 2.0000) - (1.1000, 2.0000) on Layer M2\n"
+
+TECH = """LAYER M1
+    TYPE ROUTING ;
+    WIDTH 0.018 ;
+    SPACING 0.018 ;
+    PROPERTY LEF58_EOLKEEPOUT "EOLKEEPOUT 0.01825 EXTENSION 0.0 0.0 0.031 ;" ;
+END M1
+LAYER V1
+    TYPE CUT ;
+END V1
+LAYER M2
+    TYPE ROUTING ;
+    WIDTH 0.018 ;
+    SPACING 0.018 ;
+END M2
+VIA VIA12 DEFAULT
+    LAYER M1 ;
+      RECT -0.009 -0.011 0.009 0.011 ;
+    LAYER V1 ;
+      RECT -0.009 -0.009 0.009 0.009 ;
+    LAYER M2 ;
+      RECT -0.014 -0.009 0.014 0.009 ;
+END VIA12
+"""
 
 
-def deff(master="INV_R", extra_path="", fillers=0, order=False, nets_extra=""):
-    comps = ["- u1 %s + PLACED ( 0 0 ) N ;" % master, "- u2 INV_R + PLACED ( 216 0 ) N ;"]
-    comps += ["- FILLER_%d FILL + SOURCE DIST + PLACED ( %d 270 ) N ;" % (i, 540 + 108 * i) for i in range(fillers)]
-    nets = ["- a ( u1 A ) ( u2 A ) + USE SIGNAL\n  + ROUTED M2 ( 100 100 ) ( * 500 )\n  NEW M2 ( 100 500 ) ( 400 * ) %s ;" % extra_path,
-            "- b ( u2 A ) + USE SIGNAL + ROUTED M2 ( 900 100 ) ( 900 200 ) ;"]
+def macro(name, cls="CORE", pins=("A",), layer="M1", w=0.108):
+    out = "MACRO %s\n    CLASS %s ;\n    ORIGIN 0 0 ;\n    SIZE %g BY 0.27 ;\n" % (name, cls, w)
+    for p, use, y0, y1 in (("VDD", "POWER", 0.261, 0.279), ("VSS", "GROUND", -0.009, 0.009)):
+        out += "    PIN %s\n        USE %s ;\n        PORT\n          LAYER %s ;\n            RECT 0 %g %g %g ;\n        END\n    END %s\n" % (
+            p, use, layer, y0, w, y1, p)
+    if "A" in pins:
+        out += ("    PIN A\n        USE SIGNAL ;\n        PORT\n          LAYER M1 ;\n            RECT 0.045 0.07 0.063 0.2 ;\n"
+                "        END\n    END A\n")
+    return out + "END %s\n" % name
+
+
+LEF = macro("INV_R") + macro("INV_L") + macro("FILL", "CORE SPACER", ())
+WIRE_A = ("+ ROUTED M2 ( 54 135 ) VIA12\n  NEW M2 ( 54 135 ) ( 270 * )\n  NEW M2 ( 270 135 ) VIA12")
+WIRE_A_REORDERED = ("+ ROUTED M2 ( 270 135 ) VIA12\n  NEW M2 ( 54 135 ) VIA12\n  NEW M2 ( 54 135 ) ( 270 135 )")
+
+
+def deff(master="INV_R", extra_path="", fillers=0, order=False, nets_extra="", orient="N", filler_at=None, special_extra="",
+         wire_a=None, sections="", u1_extra=""):
+    comps = ["- u1 %s + PLACED ( 0 0 ) %s ;%s" % (master, orient, u1_extra), "- u2 INV_R + PLACED ( 216 0 ) N ;"]
+    spots = filler_at or [(540 + 108 * i, 270, "FS") for i in range(fillers)]
+    comps += ["- FILLER_%d FILL + SOURCE DIST + PLACED ( %d %d ) %s ;" % ((i,) + s) for i, s in enumerate(spots)]
+    w = wire_a if wire_a is not None else (WIRE_A_REORDERED if order else WIRE_A)
+    nets = ["- a ( u1 A ) ( u2 A ) + USE SIGNAL\n  %s %s ;" % (w, extra_path), "- b ( u2 A ) + USE SIGNAL + ROUTED M2 ( 900 100 ) ( 900 200 ) ;"]
     if order:
         comps.reverse()
         nets.reverse()
-        nets = [n.replace("- a ( u1 A ) ( u2 A )", "- a ( u2 A ) ( u1 A )").replace(
-            "ROUTED M2 ( 100 100 ) ( * 500 )\n  NEW M2 ( 100 500 ) ( 400 * ) ", "ROUTED M2 ( 100 500 ) ( 400 500 )\n  NEW M2 ( 100 100 ) ( 100 500 )") for n in nets]
-    special = "- VDD ( * VDD ) + USE POWER + ROUTED M1 18 + SHAPE FOLLOWPIN ( 0 270 ) ( 900 * ) ;"
+    special = "- VDD ( * VDD ) + USE POWER + ROUTED M1 18 + SHAPE FOLLOWPIN ( 0 270 ) ( 1080 * ) ;" + special_extra
     return ("VERSION 5.8 ;\nUNITS DISTANCE MICRONS 1000 ;\nDESIGN x ;\nDIEAREA ( 0 0 ) ( 2000 2000 ) ;\n"
-            "ROW r s 0 0 N DO 1 BY 1 STEP 54 0 ;\nCOMPONENTS %d ;\n%s\nEND COMPONENTS\nSPECIALNETS 1 ;\n%s\nEND SPECIALNETS\n"
-            "NETS %d ;\n%s\n%s\nEND NETS\nEND DESIGN\n" % (len(comps), "\n".join(comps), special, len(nets), "\n".join(nets), nets_extra))
+            "ROW r0 s 0 0 N DO 20 BY 1 STEP 54 0 ;\nROW r1 s 0 270 FS DO 20 BY 1 STEP 54 0 ;\n%s"
+            "COMPONENTS %d ;\n%s\nEND COMPONENTS\nSPECIALNETS %d ;\n%s\nEND SPECIALNETS\nNETS %d ;\n%s\n%s\nEND NETS\nEND DESIGN\n"
+            % (sections, len(comps), "\n".join(comps), special.count("- "), special, len(nets), "\n".join(nets), nets_extra))
 
 
-def odb(path, drc="", **kw):
+def odb(path, drc="", ant=0, iter0="", iter0_edit=False, **kw):
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(dict(def_=deff(**kw), lef=LEF, tech=TECH, drc=drc)))
+    path.write_text(json.dumps(dict(def_=deff(**kw), lef=LEF, tech=TECH, drc=drc, ant=ant, iter0=iter0, iter0_edit=iter0_edit)))
     return path
 
 
-FAKE = r'''#!/usr/bin/env python3
-import json, sys
+FAKE = r'''import json, os, sys
 sys.path.insert(0, %(here)r)
 a = sys.argv[1:]
-mounts = {}
+mounts, env = {}, {}
 for i, x in enumerate(a):
     if x == "--mount":
         m = dict(kv.split("=", 1) for kv in a[i + 1].split(",") if "=" in kv)
         mounts[m["target"]] = m["source"]
+    if x == "-e":
+        k, v = a[i + 1].split("=", 1)
+        env[k] = v
+if a and a[0] == "rm":
+    sys.exit(0)
 script = a[-1]
 if not script.startswith("/w/"):
     sys.exit(0)                                   # a timing corner session: nothing to measure here
-open(%(calls)r, "a").write(script + "\n")
-def load(p):
-    d = json.load(open(mounts[p]))
-    return d
+open(%(calls)r, "a").write(script + " " + a[a.index("--memory") + 1] + " " + a[a.index("--name") + 1] + "\n")
+if os.environ.get("FAKE_RC"):
+    sys.exit(int(os.environ["FAKE_RC"]))
 w = mounts["/w"]
+def local(p):
+    return w + p[2:] if p.startswith("/w/") else mounts[p]
+def load(p):
+    return json.load(open(local(p)))
 if script.endswith("route_digest.py"):
     import route_digest as RD
-    s, f = load("/in/seed.odb"), load("/in/final.odb")
-    res = RD.result((s["def_"].splitlines(), s["lef"], s["tech"]), (f["def_"].splitlines(), f["lef"], f["tech"]))
-    json.dump(res, open(w + "/digest.json", "w"))
+    s, f = load(env["OT_RD_SEED"]), load(env["OT_RD_FINAL"])
+    res = RD.result((s["def_"].split("\n"), s["lef"], s["tech"]), (f["def_"].split("\n"), f["lef"], f["tech"]), env.get("OT_RD_OPENS", "differ"),
+                    env.get("OT_RD_METAL") == "1")
+    json.dump(res, open(local(env["OT_RD_OUT"]), "w"))
+    if os.environ.get("FAKE_TOUCH"):
+        open(os.environ["FAKE_TOUCH"], "a").write(" ")
+elif script.endswith("iter0.tcl"):
+    d = load("/in/final.odb")
+    open(w + "/iter0.drc.rpt", "w").write(d["iter0"])
+    open(w + "/ndr.txt", "w").write("")
+    if d["iter0_edit"]:
+        d["def_"] = d["def_"].replace("( 900 200 )", "( 900 240 )")
+    json.dump(d, open(w + "/after.odb", "w"))
+    print("OT_ANT_NETS %%d" %% d["ant"])
+    print("OT_ITER0_DONE")
 else:
     tag = script[3:-4]
-    open(w + "/%%s.drc.rpt" %% tag, "w").write(load("/in/%%s.odb" %% tag)["drc"])
+    d = load("/in/%%s.odb" %% tag)
+    open(w + "/%%s.drc.rpt" %% tag, "w").write(d["drc"])
+    if "check_antennas" in open(local(script)).read():
+        print("OT_ANT_NETS %%d" %% d["ant"])
     print("OT_CHECK_DRC_DONE")
 '''
 
@@ -82,42 +140,51 @@ else:
 class Kit:
     """kit/{config.mk,constraint.sdc, run/{results,logs,reports}/asap7/x/base}"""
 
-    def __init__(self, tmp, errors=0):
+    def __init__(self, tmp, errors=0, config=""):
         self.kit = tmp / "kit"
         r = self.kit / "run"
-        self.base, self.logs = r / "results/asap7/x/base", r / "logs/asap7/x/base"
-        self.base.mkdir(parents=True)
-        self.logs.mkdir(parents=True)
-        (self.kit / "config.mk").write_text("export DESIGN_NAME = x\n")
+        self.base, self.logs, self.reports = (r / x / "asap7/x/base" for x in ("results", "logs", "reports"))
+        for d in (self.base, self.logs, self.reports):
+            d.mkdir(parents=True)
+        (self.kit / "config.mk").write_text("export DESIGN_NAME = x\n" + config)
         (self.kit / "constraint.sdc").write_text("create_clock -name clk -period 833 [get_ports clk]\n")
         (self.logs / "5_2_route.json").write_text(json.dumps({"detailedroute__route__drc_errors": errors,
                                                               "detailedroute__antenna__violating__nets": 0}))
+        (self.reports / "5_route_drc.rpt").write_text("")
         self.calls = tmp / "calls.txt"
         self.docker = tmp / "docker.py"
         self.docker.write_text(FAKE % dict(here=str(HERE), calls=str(self.calls)))
-        self.docker.chmod(self.docker.stat().st_mode | stat.S_IXUSR)
-        self.n = 0
-        self.tmp = tmp
+        self.n, self.tmp = 0, tmp
 
-    def router(self, **kw):
+    def log(self, p=None, extra="", prehook=None):
+        text = "detailed_route -output_drc x\n" + extra
+        if prehook:
+            text += "OT_PREHOOK_ODB sha1 %s 5_2_route.prehook.odb\n" % hashlib.sha1(prehook.read_bytes()).hexdigest()
+        if p:
+            text += ("Log                       Ext     Elapsed/s Peak Memory/MB sha1sum result [0:20)\n"
+                     "5_2_route                 .odb           83           2642 %s\n" % hashlib.sha1(p.read_bytes()).hexdigest()[:20])
+        (self.logs / "5_2_route.log").write_text(text)
+
+    def router(self, extra="", **kw):
         """5_2_route.odb as the router wrote it: its sha1 goes into the route log, as ORFS flow.sh prints it"""
         p = odb(self.base / "5_2_route.odb", **kw)
-        h = hashlib.sha1(p.read_bytes()).hexdigest()[:20]
-        (self.logs / "5_2_route.log").write_text("Log                       Ext     Elapsed/s Peak Memory/MB sha1sum result [0:20)\n"
-                                                 "5_2_route                 .odb           83           2642 %s\n" % h)
+        self.log(p, extra)
         return p
 
-    def signoff(self):
+    def signoff(self, base=None, env=()):
         self.n += 1
         out = self.tmp / ("out%d" % self.n)
-        env = dict(os.environ, OT_SIGNOFF_PROFILE="minimal", OT_AUTO_EXPORT="0", OT_NOMCAP="0", OT_FLOW_TAG="flow-20261203-a")
-        subprocess.run([sys.executable, str(HERE / "signoff.py"), "run", "--base", str(self.base), "--kit", str(self.kit), "--out", str(out),
-                        "--docker", "%s %s" % (sys.executable, self.docker)], env=env, capture_output=True, text=True, timeout=300)
+        e = dict(os.environ, OT_SIGNOFF_PROFILE="minimal", OT_AUTO_EXPORT="0", OT_NOMCAP="0", OT_FLOW_TAG="flow-20261203-a",
+                 OT_ROUTE_CACHE="0", OT_RECHECK_MEM_GB="7")
+        e.update(env)
+        subprocess.run([sys.executable, str(HERE / "signoff.py"), "run", "--base", str(base or self.base), "--kit", str(self.kit),
+                        "--out", str(out), "--docker", "%s %s" % (sys.executable, self.docker)], env=e, capture_output=True, text=True, timeout=300)
         rec = json.loads((out / "signoff.json").read_text())
+        self.out = out
         return rec, rec["checks"]["drc"]
 
     def sessions(self):
-        return self.calls.read_text().split() if self.calls.exists() else []
+        return [x.split()[0] for x in self.calls.read_text().splitlines()] if self.calls.exists() else []
 
 
 def blocked(rec):
@@ -128,16 +195,31 @@ def drc_clear(rec):
     return not any(r.startswith("drc:") for r in rec["reasons"])
 
 
+def sha(p):
+    return hashlib.sha256(p.read_bytes()).hexdigest()
+
+
 def test_edited_database_with_a_zero_report_is_rechecked_and_the_added_markers_counted(tmp_path):
     k = Kit(tmp_path)
     k.router(drc=SAME_LINE_END)
-    odb(k.base / "6_final.odb", drc=SAME_LINE_END + MARK % 1 + MARK % 2 + MARK % 3, extra_path="NEW M2 ( 400 500 ) RECT ( -23 -9 0 9 )", fillers=2)
+    odb(k.base / "6_final.odb", drc=SAME_LINE_END + MARK % 1 + MARK % 2 + MARK % 3, ant=2,
+        extra_path="NEW M2 ( 270 135 ) RECT ( -23 -9 0 9 )", fillers=2)
     rec, c = k.signoff()
     assert c["verdict"] == "FAIL" and c["count"] == 3 and blocked(rec)
-    assert c["binding"] == "RECHECKED added=3" and c["seed"]["sha256"] and c["odb_sha256"]
+    assert c["binding"] == "RECHECKED added=3" and c["seed"]["sha256"] and c["odb_sha256"] and c["open_nets"] == 0
     assert Path(c["added_markers"]).read_text().count("violation type") == 3
+    assert rec["checks"]["antenna"] == dict(verdict="FAIL", count=2, source="check_antennas on the final database")
     assert json.loads((k.logs / "5_2_route.json").read_text())["detailedroute__route__drc_errors"] == 0     # report untouched
     assert k.sessions() == ["/w/route_digest.py", "/w/seed.tcl", "/w/final.tcl"]
+    assert all(x.split()[1] == "7g" and x.split()[2].startswith("ot-rb-") for x in k.calls.read_text().splitlines())
+
+
+def test_a_deleted_wire_adds_no_marker_but_is_an_open(tmp_path):
+    k = Kit(tmp_path)
+    k.router()
+    odb(k.base / "6_final.odb", wire_a="+ ROUTED M2 ( 54 135 ) VIA12\n  NEW M2 ( 54 135 ) ( 150 * )\n  NEW M2 ( 270 135 ) VIA12")
+    rec, c = k.signoff()
+    assert c["verdict"] == "FAIL" and c["count"] == 1 and c["open_nets"] == 1 and c["added"] == 0 and blocked(rec)
 
 
 def test_byte_identical_database_passes_without_a_session(tmp_path):
@@ -155,7 +237,7 @@ def test_geometry_equal_database_with_fillers_passes_unchanged(tmp_path):
     rec, c = k.signoff()
     assert (c["verdict"], c["count"], c["binding"]) == ("PASS", 0, "BOUND-GEOMETRY") and drc_clear(rec)
     assert c["digest"]["added_fillers"] == 3 and c["digest"]["seed_digest"] == c["digest"]["final_digest"]
-    assert k.sessions() == ["/w/route_digest.py"]
+    assert rec["checks"]["antenna"]["source"] == "5_2_route.json" and k.sessions() == ["/w/route_digest.py"]
 
 
 def test_master_only_change_triggers_the_recheck(tmp_path):
@@ -167,71 +249,220 @@ def test_master_only_change_triggers_the_recheck(tmp_path):
     assert "/w/final.tcl" in k.sessions()
 
 
-def test_no_checkpoint_and_no_receipt_is_not_run_and_blocks(tmp_path):
+def test_no_checkpoint_outside_the_legacy_set_is_not_run_and_blocks(tmp_path):
     k = Kit(tmp_path)
     odb(k.base / "6_final.odb")
     rec, c = k.signoff()
     assert c["verdict"] == "NOT RUN" and c["count"] is None and c["binding"] == "UNBOUND" and blocked(rec)
-    assert "not bound to the final database (no route checkpoint, no binding receipt)" in c["reason"]
+    assert "not bound to the final database (no route checkpoint, no binding receipt; not in the legacy set)" in c["reason"]
     assert rec["route"]["drc"] is None
 
 
 def test_replaced_router_checkpoint_is_not_a_seed(tmp_path):
     k = Kit(tmp_path)
     k.router()
-    p = odb(k.base / "5_2_route.odb", extra_path="NEW M2 ( 400 500 ) RECT ( -23 -9 0 9 )")      # edited in place, report kept
+    p = odb(k.base / "5_2_route.odb", extra_path="NEW M2 ( 270 135 ) RECT ( -23 -9 0 9 )")      # edited in place, report kept
     (k.base / "6_final.odb").write_bytes(p.read_bytes())
+    old = os.path.getmtime(k.logs / "5_2_route.log")
+    os.utime(k.logs / "5_2_route.log", (2e9, 2e9))                                              # routed after the cutover
     rec, c = k.signoff()
-    assert c["verdict"] == "NOT RUN" and blocked(rec) and "not the router's own output" in c["reason"]
+    assert c["verdict"] == "NOT RUN" and blocked(rec) and "not an anchored router output" in c["reason"] and old
 
 
 def test_the_router_original_kept_beside_the_edit_is_found(tmp_path):
     k = Kit(tmp_path)
     p = k.router()
     p.rename(k.base / "5_2_route.odb.orig")
-    e = odb(k.base / "5_2_route.odb", extra_path="NEW M2 ( 400 500 ) RECT ( -23 -9 0 9 )", drc=MARK % 1)
+    e = odb(k.base / "5_2_route.odb", extra_path="NEW M2 ( 270 135 ) RECT ( -23 -9 0 9 )", drc=MARK % 1)
     (k.base / "6_final.odb").write_bytes(e.read_bytes())
     rec, c = k.signoff()
     assert c["binding"] == "RECHECKED added=1" and c["verdict"] == "FAIL" and c["seed"]["path"].endswith("5_2_route.odb.orig")
 
 
-def receipt(k, sha, **kw):
-    (k.base / "route_binding.json").write_text(json.dumps(dict(schema="opentallas.route_binding.v1", entries=[
-        dict(dict(kind="router", odb_sha256=sha, drc=0, tool="t"), **kw)])))
+# ---- post-route hooks (S1-2) ----------------------------------------------------------------------------------------
+def hooked(tmp_path, body, prehook):
+    k = Kit(tmp_path, config="export POST_DETAIL_ROUTE_TCL = /work/hook.tcl\n")
+    (k.kit / "hook.tcl").write_text(body)
+    p = odb(k.base / "5_2_route.odb", drc=MARK % 1)                     # written AFTER the hook edited it
+    f = odb(k.base / "6_final.odb", drc=MARK % 1)
+    pre = odb(k.base / "5_2_route.prehook.odb", extra_path="NEW M2 ( 270 135 ) RECT ( -1 -9 0 9 )") if prehook else None
+    k.log(p, "source /work/hook.tcl\n", pre)
+    os.utime(k.logs / "5_2_route.log", (2e9, 2e9))
+    return k, p, f
 
 
-def test_receipt_for_other_bytes_is_not_run(tmp_path):
+def test_an_editing_post_route_hook_without_a_pre_hook_database_is_not_a_seed(tmp_path):
+    k, _, _ = hooked(tmp_path, "set w [odb::dbWire_create $net]\n", False)
+    rec, c = k.signoff()
+    assert c["verdict"] == "NOT RUN" and "post-route hook hook.tcl may have edited" in c["reason"] and blocked(rec)
+
+
+def test_the_pre_hook_database_is_the_seed_and_the_hook_edit_is_checked(tmp_path):
+    k, _, _ = hooked(tmp_path, "set w [odb::dbWire_create $net]\n", True)
+    rec, c = k.signoff()
+    assert c["seed"]["path"].endswith("5_2_route.prehook.odb") and c["binding"] == "RECHECKED added=1" and c["verdict"] == "FAIL"
+
+
+def test_audit_only_hooks_keep_the_log_anchor(tmp_path):
+    import route_bind as RB
+    import route_rule as R
+    (tmp_path / "w.tcl").write_text("# wrapper\nsource /work/a.tcl\n")
+    (tmp_path / "a.tcl").write_bytes((HERE / "core_clock_overpass_audit.tcl").read_bytes())
+    assert RB.audit_hook("/work/w.tcl", tmp_path) and RB.audit_hook("/work/a.tcl", tmp_path)
+    (tmp_path / "e.tcl").write_text("source /work/a.tcl\ncheck_placement\n")
+    assert not RB.audit_hook("/work/e.tcl", tmp_path) and not RB.audit_hook("/src/none.tcl", tmp_path)
+    for digest, rel in R.AUDIT_HOOKS.items():
+        f = HERE.parent.parent / rel
+        if f.is_file():
+            assert R.sha256_file(f) == digest, rel
+
+
+def test_the_generators_save_the_router_database_before_their_editing_hooks():
+    for name in ("pad_abut_wire.tcl", "core_clock_overpass.py", "../ref_tile/ref_tile.py"):
+        assert "OT_PREHOOK_ODB sha1" in (HERE / name).read_text(), name
+
+
+# ---- receipts (S1-6, S1-7) ------------------------------------------------------------------------------------------
+def test_receipt_for_these_bytes_binds_only_while_its_evidence_verifies(tmp_path):
+    import route_bind as RB
     k = Kit(tmp_path)
-    odb(k.base / "6_final.odb")
-    receipt(k, "0" * 64)
+    p = odb(k.base / "6_final.odb")
+    (tmp_path / "r.rpt").write_text("")
+    (tmp_path / "r.log").write_text("routed\n")
+    RB.router_receipt(p, tmp_path / "r.rpt", "t", tmp_path / "r.log", antenna=0)
+    rec, c = k.signoff()
+    assert (c["verdict"], c["binding"]) == ("PASS", "BOUND-RECEIPT") and drc_clear(rec)
+    rpt = next(k.base.glob("route_binding.*.drc.rpt"))
+    rpt.write_text(MARK % 1)                                               # the report no longer is the one named
+    (tmp_path / "out1" / "signoff.json").unlink()
     rec, c = k.signoff()
     assert c["verdict"] == "NOT RUN" and blocked(rec)
 
 
-def test_receipt_for_these_bytes_binds(tmp_path):
+def test_a_receipt_without_evidence_or_for_other_bytes_is_not_run(tmp_path):
     k = Kit(tmp_path)
     p = odb(k.base / "6_final.odb")
-    receipt(k, hashlib.sha256(p.read_bytes()).hexdigest())
+    (k.base / "route_binding.json").write_text(json.dumps(dict(schema="opentallas.route_binding.v1", entries=[
+        dict(kind="router", odb_sha256=sha(p), drc=0, tool="t"), dict(kind="signoff", state="RECHECKED", odb_sha256="0" * 64, drc=0)])))
     rec, c = k.signoff()
-    assert (c["verdict"], c["binding"]) == ("PASS", "BOUND-RECEIPT") and drc_clear(rec)
+    assert c["verdict"] == "NOT RUN" and blocked(rec)
+
+
+def test_router_receipt_refuses_a_count_its_report_does_not_hold(tmp_path):
+    import route_bind as RB
+    p = odb(tmp_path / "x.odb")
+    (tmp_path / "r.rpt").write_text(MARK % 1)
+    (tmp_path / "r.log").write_text("x")
+    with pytest.raises(ValueError):
+        RB.router_receipt(p, tmp_path / "r.rpt", "t", tmp_path / "r.log", drc=0)
+
+
+def test_an_unreadable_receipt_file_is_not_overwritten(tmp_path):
+    import route_bind as RB
+    (tmp_path / "route_binding.json").write_text("{broken")
+    with pytest.raises(ValueError):
+        RB.add_receipt(tmp_path, dict(kind="router", odb_sha256="a" * 64, drc=0))
+    assert (tmp_path / "route_binding.json").read_text() == "{broken"
 
 
 def test_resign_after_the_checkpoint_is_gone_uses_the_previous_record_of_the_same_bytes(tmp_path):
     k = Kit(tmp_path)
     p = k.router()
     f = odb(k.base / "6_final.odb", fillers=1)
-    rec, _ = k.signoff()
+    k.signoff()
     first = k.kit / "signoff"
     first.mkdir()
-    (first / "signoff.json").write_text(json.dumps(rec))
+    for x in k.out.glob("*"):
+        if x.is_file():
+            (first / x.name).write_bytes(x.read_bytes())
     p.unlink()
-    (k.base / "route_binding.json").unlink()                    # the record alone is enough
+    for x in k.base.glob("route_binding*"):
+        x.unlink()                                                         # the record (and its evidence) alone is enough
     rec, c = k.signoff()
     assert (c["verdict"], c["binding"]) == ("PASS", "BOUND-RECEIPT") and drc_clear(rec)
-    odb(f, fillers=1, master="INV_L")                            # other bytes: the old record no longer counts
-    (k.base / "route_binding.json").unlink(missing_ok=True)
+    odb(f, fillers=1, master="INV_L")                                      # other bytes: the old record no longer counts
+    for x in k.base.glob("route_binding*"):
+        x.unlink()
+    os.utime(k.logs / "5_2_route.log", (2e9, 2e9))
     rec, c = k.signoff()
     assert c["verdict"] == "NOT RUN" and blocked(rec)
+
+
+def test_a_record_copy_is_never_written_beside_its_database(tmp_path):
+    import route_bind as RB
+    assert RB.receipt_dir(tmp_path) is None
+    k = Kit(tmp_path)
+    k.log()
+    assert RB.receipt_dir(k.base) == k.base.resolve()
+    d = tmp_path / "signed-export-1114/kit/run/results/asap7/x/base"
+    d.mkdir(parents=True)
+    (tmp_path / "signed-export-1114/kit/run/logs/asap7/x/base").mkdir(parents=True)
+    (tmp_path / "signed-export-1114/kit/run/logs/asap7/x/base/5_2_route.log").write_text("x")
+    assert RB.receipt_dir(d) is None
+
+
+def test_post_edit_receipt_needs_the_seeds_own_run_and_a_recorded_count(tmp_path, capsys):
+    import post_edit_drc as P
+    k = Kit(tmp_path)
+    seed = k.router()
+    edited = odb(tmp_path / "e" / "5_2_route.odb", extra_path="NEW M2 ( 270 135 ) RECT ( -23 -9 0 9 )")
+    run = k.kit / "run"
+    (k.logs / "5_2_route.json").write_text("{}")
+    assert P.receipt(str(seed), str(edited), run, 0) is None and "no DRC count" in capsys.readouterr().out
+    (k.logs / "5_2_route.json").write_text(json.dumps({"detailedroute__route__drc_errors": 0}))
+    other = Kit(tmp_path / "o")
+    other.log()
+    assert P.receipt(str(seed), str(edited), other.kit / "run", 0) is None and "not this seed's run" in capsys.readouterr().out
+    assert P.receipt(str(seed), str(edited), run, 0).name == "route_binding.json"
+
+
+def test_keep_routed_carries_the_anchored_checkpoint_or_says_it_cannot(tmp_path):
+    import route_bind as RB
+    k = Kit(tmp_path)
+    p = k.router()
+    dst = tmp_path / "iter/run/results/asap7/x/base"
+    dst.mkdir(parents=True)
+    got = RB.keep_routed(k.base, dst, k.kit)
+    assert got.read_bytes() == p.read_bytes()
+    odb(p, master="INV_L")                                                  # source checkpoint no longer the router's
+    assert RB.keep_routed(k.base, tmp_path, k.kit) is None
+    m4 = (HERE / "m4_tip_repair.py").read_text()
+    assert re.search(r"if RB\.keep_routed\(B, B, K\) is None:.*\n\s+raise SystemExit", m4)
+    assert m4.index("RB.keep_routed") < m4.index('(B / "5_2_route.odb").unlink()')
+
+
+def test_eco2_refresh_writes_a_router_receipt_with_its_report_and_log(tmp_path):
+    sys.path.insert(0, str(HERE / "eco2"))
+    import eco2
+    import route_bind as RB
+    b = tmp_path / "run/results/asap7/x/base"
+    b.mkdir(parents=True)
+    odb(b / "5_2_route.odb")
+    (b / "eco2_result.json").write_text(json.dumps(dict(routed=True, drvs=0, antenna_nets=0)))
+    (b / "eco2_drc.rpt").write_text("")
+    (tmp_path / "eco2.log").write_text("OT_ECO2 DRT violations 0\n")
+    eco2.refresh_route_record(tmp_path)
+    e = RB.receipts(b)[0]
+    assert e["kind"] == "router" and RB.verified_entry(b, e) and e["antenna"] == 0
+    for tool in ("capskew_eco_run.py", "hold_eco_internal_run.py"):
+        assert re.search(r'RB\.router_receipt\(b2 / "6_final\.odb".*\n?.*route\.log', (HERE / tool).read_text()), tool
+
+
+# ---- failures (S1-10, S3) -------------------------------------------------------------------------------------------
+def test_a_database_that_changes_during_the_signoff_is_not_bound(tmp_path):
+    k = Kit(tmp_path)
+    k.router()
+    f = odb(k.base / "6_final.odb", fillers=1)
+    rec, c = k.signoff(env=dict(FAKE_TOUCH=str(f)))
+    assert c["verdict"] == "NOT RUN" and "changed during the sign-off" in c["reason"]
+
+
+def test_out_of_memory_is_reported_as_such(tmp_path):
+    k = Kit(tmp_path)
+    k.router()
+    odb(k.base / "6_final.odb", fillers=1)
+    rec, c = k.signoff(env=dict(FAKE_RC="137"))
+    assert c["verdict"] == "NOT RUN" and "re-check OOM at 7 GB" in c["reason"] and blocked(rec)
 
 
 def test_a_failed_recheck_is_not_run(tmp_path):
@@ -254,10 +485,93 @@ def test_records_written_before_the_binding_evaluate_as_before():
     assert S.drc_check(dict(drc=0, drc_source="5_2_route.json")) == ("PASS", dict(count=0, source="5_2_route.json"))
 
 
+# ---- the legacy state (S2) ------------------------------------------------------------------------------------------
+def legacy(tmp_path, when=1.7e9, **kw):
+    k = Kit(tmp_path)
+    f = odb(k.base / "6_final.odb", **kw)
+    k.log()
+    os.utime(k.logs / "5_2_route.log", (when, when))
+    return k, f
+
+
+def test_legacy_database_passes_on_a_clean_router_iteration_that_changes_nothing(tmp_path):
+    k, f = legacy(tmp_path, iter0=CLK_ARTEFACT)
+    rec, c = k.signoff()
+    assert (c["verdict"], c["count"], c["binding"]) == ("PASS", 0, "RECHECKED-ROUTER-ITER0") and drc_clear(rec)
+    assert c["legacy"]["markers_exempt"] == 1 and c["legacy"]["exempt_nets"] == ["b", "clknet_0_clk"] and c["legacy"]["image"]
+    assert c["legacy"]["top_layer"] == "M7" and rec["checks"]["antenna"]["verdict"] == "PASS"
+    assert not list(k.base.glob("route_binding*"))                          # never a receipt
+    rec, c = k.signoff()
+    assert c["binding"] == "RECHECKED-ROUTER-ITER0"                          # and never reused as one
+
+
+def test_legacy_markers_fail_and_a_silent_repair_is_not_run(tmp_path):
+    k, f = legacy(tmp_path, iter0=MARK % 1 + MARK % 2 + MARK % 3, iter0_edit=True)
+    rec, c = k.signoff()
+    assert (c["verdict"], c["count"]) == ("FAIL", 3)
+    k, f = legacy(tmp_path / "b", iter0_edit=True)
+    rec, c = k.signoff()
+    assert c["verdict"] == "NOT RUN" and "changed the geometry" in c["reason"]
+
+
+def test_a_build_routed_after_the_cutover_never_gets_the_legacy_state(tmp_path):
+    import route_rule as R
+    k, f = legacy(tmp_path, when=2e9)
+    rec, c = k.signoff()
+    assert c["verdict"] == "NOT RUN" and not k.sessions()
+    listed = next(iter(R.legacy_index()))
+    assert R.eligible(listed, None) and R.eligible(listed, 2e9) is None and R.eligible("0" * 64, None) is None
+
+
+def record(state, s, when="2027-01-01T00:00:00+00:00", verdict="PASS", **legacy_):
+    b = dict(schema="opentallas.route_binding.v1", state=state, odb_sha256=s, legacy=legacy_ or None)
+    return dict(generated=when, route=dict(binding=b), checks=dict(drc=dict(verdict=verdict)))
+
+
+def test_export_and_count_predicate():
+    import route_rule as R
+    s, listed = "a" * 64, next(iter(R.legacy_index()))
+    assert R.refusal(record("BOUND-GEOMETRY", s), s) == "" and "no route binding" in R.refusal(dict(route={}), s)
+    assert "another database" in R.refusal(record("BOUND-GEOMETRY", s), "b" * 64)
+    assert R.refusal(record("UNBOUND", s), s) and R.refusal(record("RECHECKED", s, verdict="FAIL"), s)
+    assert R.refusal(record("RECHECKED-ROUTER-ITER0", s), s)
+    assert R.refusal(record("RECHECKED-ROUTER-ITER0", listed), listed) == ""
+    assert R.refusal(record("RECHECKED-ROUTER-ITER0", s, route_log_utc="2026-11-01T00:00:00+00:00"), s) == ""
+    assert R.refusal(record("RECHECKED-ROUTER-ITER0", listed, route_log_utc="2027-01-01T00:00:00+00:00"), listed)
+    assert R.count_refusal(dict(generated="2026-12-01T00:00:00-08:00"), s) == ""
+    assert R.count_refusal(dict(generated="2026-12-05T00:00:00-08:00"), s)
+    assert R.count_refusal(dict(generated="2027-01-01T00:00:00Z", schema="opentallas.hard_ip_view.v1"), s) == ""
+
+
+def test_export_unit_carries_binding_files_and_the_drain_asks_the_predicate(tmp_path):
+    sys.path.insert(0, str(HERE.parent / "autopilot"))
+    import auto_export as AE
+    src = (HERE.parent / "autopilot" / "auto_export.py").read_text()
+    assert "RR.refusal(u.get('route_record') or {}, osha)" in src
+    kit = tmp_path / "claude/k"
+    base = kit / "run/results/asap7/x/base"
+    base.mkdir(parents=True)
+    (kit / "signoff").mkdir()
+    (base / "6_final.odb").write_bytes(b"0" * (2 << 20))
+    for f in (base / "route_binding.json", base / "route_binding.ab.drc.rpt", kit / "signoff/route_binding.cd.router.log"):
+        f.write_text("{}")
+    b = dict(schema="opentallas.route_binding.v1", state="BOUND-GEOMETRY", odb_sha256="a" * 64)
+    so = kit / "signoff/signoff.json"
+    so.write_text(json.dumps(dict(profile="minimal", verdict="SIGNED", name="x", host=os.uname().nodename,
+                                  inputs=dict(odb=str(base / "6_final.odb"), base=str(base), kit=str(kit)), route=dict(drc=0, binding=b),
+                                  checks=dict(drc=dict(verdict="PASS", count=0), setup_tt=dict(wns_ps=1), hold_ff=dict(wns_ps=1)))))
+    out = subprocess.run([sys.executable, "-I", "-", "counted", json.dumps(dict(paths=[str(so)]))], input=AE.PROBE, text=True,
+                         capture_output=True, check=True).stdout
+    u = json.loads(out.splitlines()[-1])
+    names = {f for _, f in u["files"]}
+    assert {"route_binding.json", "route_binding.ab.drc.rpt", "route_binding.cd.router.log"} <= names
+    assert u["route_record"]["route"]["binding"]["state"] == "BOUND-GEOMETRY"
+
+
 # ---- the digest itself ----------------------------------------------------------------------------------------------
-def result(a, b, **kw):
+def result(a, b, lef=LEF, tech=TECH, **kw):
     import route_digest as RD
-    return RD.result((a.splitlines(), LEF, TECH), (b.splitlines(), LEF, TECH), **kw)
+    return RD.result((a.split("\n"), lef, tech), (b.split("\n"), lef, tech), **kw)
 
 
 def test_digest_ignores_object_and_path_order():
@@ -265,33 +579,108 @@ def test_digest_ignores_object_and_path_order():
     assert r["equal"] and r["seed_digest"] == r["final_digest"]
 
 
+PINS = "PINS 1 ;\n- p + NET b + DIRECTION INPUT + USE SIGNAL + LAYER M2 ( 0 0 ) ( 10 10 ) + PLACED ( 5 5 ) N ;\nEND PINS\n"
+
+
 @pytest.mark.parametrize("change,category", [
-    (dict(master="INV_L"), "instances"),
-    (dict(extra_path="NEW M2 ( 400 500 ) RECT ( -23 -9 0 9 )"), "nets"),
-    (dict(extra_path="NEW M2 ( 400 500 ) VIA23"), "nets"),
-    (dict(nets_extra="- c ( u1 A ) + USE SIGNAL ;"), "nets")])
+    (dict(master="INV_L"), "instances"), (dict(orient="FS"), "instances"),
+    (dict(extra_path="NEW M2 ( 270 135 ) RECT ( -23 -9 0 9 )"), "nets"), (dict(extra_path="NEW M2 ( 270 135 ) VIA12"), "nets"),
+    (dict(nets_extra="- c ( u1 A ) + USE SIGNAL ;"), "nets"), (dict(extra_path="+ NONDEFAULTRULE wide"), "nets"),
+    (dict(special_extra="- VSS ( * VSS ) + USE GROUND + ROUTED M1 18 ( 0 0 ) ( 100 * ) ;"), "specialnets"),
+    (dict(sections=PINS), "pins"), (dict(sections="BLOCKAGES 1 ;\n- LAYER M2 RECT ( 0 0 ) ( 10 10 ) ;\nEND BLOCKAGES\n"), "blockages"),
+    (dict(sections="FILLS 1 ;\n- LAYER M2 RECT ( 0 0 ) ( 10 10 ) ;\nEND FILLS\n"), "fills"),
+    (dict(sections="NONDEFAULTRULES 1 ;\n- wide + LAYER M2 WIDTH 36 ;\nEND NONDEFAULTRULES\n"), "nondefaultrules")])
 def test_digest_sees_every_geometry_or_master_change(change, category):
     r = result(deff(), deff(**change))
     assert not r["equal"] and category in r["difference"]
 
 
-def test_digest_counts_benign_fillers_and_keeps_any_filler_that_touches_signal_metal():
-    r = result(deff(), deff(fillers=2))
-    assert r["equal"] and r["added_fillers"] == 2
-    r = result(deff(), deff(fillers=2), low_signal=[(560, 531, 580, 549)])      # M1 signal metal on the first filler's rail
-    assert not r["equal"] and r["added_fillers"] == 1 and "instances" in r["difference"]
+def test_digest_sees_a_master_body_change():
+    import route_digest as RD
+    r = RD.result((deff().split("\n"), LEF, TECH), (deff().split("\n"), LEF.replace("RECT 0.045 0.07", "RECT 0.045 0.08"), TECH))
+    assert not r["equal"] and list(r["difference"]) == ["masters"]
+
+
+@pytest.mark.parametrize("spot,why", [
+    ((0, 0, "N"), "overlaps instance u1"), ((540, 370, "FS"), "off the row"), ((540, 270, "N"), "off the row")])
+def test_filler_must_stand_on_a_free_row_site(spot, why):
+    r = result(deff(), deff(filler_at=[spot]))
+    assert not r["equal"] and r["added_fillers"] == 0 and why in " ".join(r["rejected_why"]), r["rejected_why"]
+
+
+@pytest.mark.parametrize("change", [
+    dict(special_extra="- sclk ( u1 A ) + USE CLOCK + ROUTED M1 18 + SHAPE STRIPE ( 540 270 ) ( 700 * ) ;"),     # signal special wire
+    dict(special_extra="- VSS ( * VSS ) + USE GROUND + ROUTED M1 18 + SHAPE STRIPE ( 540 295 ) ( 700 * ) ;"),    # opposite supply, 4 nm off
+    dict(extra_path="NEW M1 ( 545 297 ) ( 600 297 )"),                                                         # signal wire inside spacing
+    dict(extra_path="NEW M1 ( 668 270 ) ( 700 270 )"),                                                         # inside the end-of-line room
+    dict(sections="PINS 1 ;\n- p + NET b + USE SIGNAL + LAYER M1 ( 0 0 ) ( 10 10 ) + PLACED ( 560 285 ) N ;\nEND PINS\n")])
+def test_filler_rail_keeps_clear_of_foreign_lowest_layer_metal(change):
+    r = result(deff(**change), deff(fillers=1, **change))
+    assert not r["equal"] and r["added_fillers"] == 0 and r["rejected"] == 1, r
+
+
+def test_filler_with_room_is_benign():
+    change = dict(extra_path="NEW M1 ( 545 340 ) ( 600 340 )")
+    r = result(deff(**change), deff(fillers=1, **change))
+    assert r["equal"] and r["added_fillers"] == 1 and r["halo"] == dict(layer="M1", spacing=18, eol=31)
 
 
 def test_digest_never_drops_a_removed_instance_or_a_filler_with_high_metal():
-    r = result(deff(fillers=1), deff())
-    assert not r["equal"]
-    import route_digest as RD
-    lef = macro("INV_R") + macro("FILL", "CORE SPACER", ("VDD", "POWER"), layer="M2")
-    r = RD.result((deff().splitlines(), lef, TECH), (deff(fillers=1).splitlines(), lef, TECH))
+    assert not result(deff(fillers=1), deff())["equal"]
+    r = result(deff(), deff(fillers=1), lef=macro("INV_R") + macro("FILL", "CORE SPACER", (), layer="M2"))
     assert not r["equal"] and r["added_fillers"] == 0
+
+
+# ---- real OpenROAD output -------------------------------------------------------------------------------------------
+def real(final=None, seed=None):
+    import route_digest as RD
+    lef, tech = (FIX / "cells.lef").read_text(), (FIX / "tech.lef").read_text()
+    return RD.result(((seed or (FIX / "seed.def").read_text()).split("\n"), lef, tech),
+                     ((final or (FIX / "final.def").read_text()).split("\n"), lef, tech), "always")
+
+
+def test_real_def_clean_fillers_are_benign_and_every_net_is_connected():
+    r = real()
+    assert r["equal"] and r["added_fillers"] == 72 and r["rejected"] == 0
+    assert r["opens"] == dict(checked=8, open=0, unresolved=0, first=[])
+
+
+def test_real_def_the_three_filler_loopholes():
+    final = (FIX / "final.def").read_text()
+    line = re.search(r"- (FILLER_0_100) (\S+) \+ SOURCE DIST \+ PLACED \( (\d+) (\d+) \) (\S+) ;", final)
+    cell = re.search(r"- (?!FILLER)\S+ (?!TAPCELL|FILLER|DECAP)\S+ (?:\+ SOURCE \S+ )?\+ PLACED \( (\d+) (\d+) \) (\S+) ;", final)
+    move = lambda x, y, o: final.replace(line.group(0), "- FILLER_0_100 %s + SOURCE DIST + PLACED ( %s %s ) %s ;" % (line.group(2), x, y, o))
+    on_cell = real(move(*cell.groups()))
+    off_row = real(move(line.group(3), int(line.group(4)) + 100, line.group(5)))
+    wire = final.replace("END SPECIALNETS", "    - sclk ( PIN sclk ) + USE CLOCK + ROUTED M1 18 + SHAPE STRIPE ( %s %s ) ( %d * ) ;\n"
+                         "END SPECIALNETS" % (line.group(3), line.group(4), int(line.group(3)) + 40))
+    on_wire = real(wire, (FIX / "seed.def").read_text().replace("END SPECIALNETS", wire[wire.index("    - sclk"):wire.index("END SPECIALNETS") + 15]))
+    for r in (on_cell, off_row, on_wire):
+        assert not r["equal"] and r["rejected"] >= 1 and "FILLER_0_100" in " ".join(r["rejected_why"]), r["rejected_why"]
+
+
+def test_around_a_router_iteration_only_the_taper_flag_may_differ():
+    """measured on 4bcf0ec3 / 8b35d3fe: iteration 0 writes the clock access paths back without TAPER; the metal is the same where
+    the rule has the default width, and not where it is wider"""
+    import route_digest as RD
+    rule = "NONDEFAULTRULES 1 ;\n- r + LAYER M2 WIDTH %d SPACING 36 ;\nEND NONDEFAULTRULES\n"
+    for width, same in ((18, True), (24, False)):
+        a = deff(sections=rule % width, wire_a=WIRE_A.replace("NEW M2 ( 54 135 ) ( 270 * )", "NEW M2 TAPER ( 54 135 ) ( 270 * )"),
+                 extra_path="+ NONDEFAULTRULE r")
+        b = deff(sections=rule % width, extra_path="+ NONDEFAULTRULE r")
+        sides = ((a.split("\n"), LEF, TECH), (b.split("\n"), LEF, TECH))
+        assert not RD.result(*sides)["equal"]                   # a seed-vs-final comparison always sees it
+        assert RD.result(*sides, metal=True)["equal"] is same
+
+
+def test_real_def_removed_wire_segment_is_an_open():
+    final = (FIX / "final.def").read_text()
+    seg = re.search(r"\n      NEW M5 \( 12540 4860 \) \( \* 6300 \)", final)
+    r = real(final.replace(seg.group(0), ""))
+    assert not r["equal"] and r["opens"]["open"] == 1 and "_00910_" in r["opens"]["first"][0]
 
 
 def test_tool_bundle_carries_the_binding_files(tmp_path):
     import signoff as S
     names = S.copy_signoff_bundle(tmp_path / "b")
-    assert {"route_bind.py", "route_digest.py", "post_edit_drc.py"} <= set(names)
+    assert {"route_bind.py", "route_digest.py", "route_geom.py", "route_rule.py", "route_legacy_index.txt", "post_edit_drc.py"} <= set(names)

@@ -10,7 +10,9 @@ import auto_export as AE  # noqa: E402
 
 
 def unit(name, via):
-    return dict(host='h1', odb='/k/%s/base/6_final.odb' % name, signoff='/k/%s/signoff.json' % name, files=[('/k/%s/base' % name, '6_final.odb')], via=via)
+    binding = dict(schema='opentallas.route_binding.v1', state='BOUND-GEOMETRY', odb_sha256='sha-/k/%s/base/6_final.odb' % name)
+    return dict(host='h1', odb='/k/%s/base/6_final.odb' % name, signoff='/k/%s/signoff.json' % name, files=[('/k/%s/base' % name, '6_final.odb')], via=via,
+                route_record=dict(route=dict(binding=binding), checks=dict(drc=dict(verdict='PASS'))))
 
 
 def test_spools_drain_before_and_during_a_slow_scan(tmp_path, monkeypatch):
@@ -64,3 +66,21 @@ def test_probe_exports_autopilot_closed_copy_of_another_host(tmp_path):
     assert closed[0]['odb'].endswith('sle_x__abc/base/6_final.odb')
     other = [u for u in got.values() if 'copy_of_x' in u['signoff']]
     assert not other or 'record of host' in other[0].get('err', '')
+
+
+def test_drain_holds_a_database_that_is_not_in_the_index_and_has_no_route_binding(tmp_path, monkeypatch):
+    monkeypatch.setattr(AE, 'STATE', str(tmp_path))
+    for f in ('write_guard_exported', 'save_ledger', 'finish'):
+        monkeypatch.setattr(AE, f, lambda *a, **k: None)
+    ledger = dict(units={}, last_scan=0)
+    monkeypatch.setattr(AE, 'load_ledger', lambda: ledger)
+    monkeypatch.setattr(AE, 'agi_index', lambda: [])
+    monkeypatch.setattr(AE, 'infer', lambda u, rows: ('s81', 'x', 't', 'hint'))
+    monkeypatch.setattr(AE, 'probe', lambda h, mode, arg, timeout=0: [{p: ('sha-' + p, 10) for p in arg['paths']}])
+    exported = []
+    monkeypatch.setattr(AE, 'export_agi_meta', lambda u: exported.append(u['odb']))
+    bare = unit('bare', 'spool')
+    del bare['route_record']
+    monkeypatch.setattr(AE, 'collect', lambda hosts, scan, spool=True: [bare] if not scan else [])
+    assert AE.drain(argparse.Namespace(hosts='h1', evidence=False, scan=False, list_only=False, budget_s=60)) == 0
+    assert exported == [] and ledger['units']['h1:' + bare['odb']]['why'] == 'route binding: sign-off record carries no route binding'

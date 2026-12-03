@@ -27,7 +27,8 @@ def test_explicit_clock_m6_preserves_data_child_and_previous_hooks(tmp_path):
     assert (tmp_path/'config.mk').read_text().startswith(original)
     for kind,old in (('grt','old_grt'),('drt','old_drt')):
         assert (tmp_path/f'clock_overpass_{kind}_pre.tcl').read_text()==f'source /work/{old}.tcl\nsource /work/clock_overpass.tcl\n'
-    assert (tmp_path/'clock_overpass_drt_post.tcl').read_text()=='source /work/old_post.tcl\nsource /work/clock_overpass_audit.tcl\n'
+    from core_clock_overpass import OT_PREHOOK          # the router database is saved before the previous post-route hook runs
+    assert (tmp_path/'clock_overpass_drt_post.tcl').read_text()==OT_PREHOOK+'source /work/old_post.tcl\nsource /work/clock_overpass_audit.tcl\n'
     hook=(tmp_path/'clock_overpass.tcl').read_text()
     assert 'set_routing_layers -clock "$::env(MIN_CLK_ROUTING_LAYER)-M6"' in hook
     assert 'set_routing_layers -signal' not in hook

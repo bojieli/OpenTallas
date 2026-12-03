@@ -1,0 +1,100 @@
+#!/usr/bin/env python3
+"""route_rule: which route-binding records may sign, be exported and be counted (SIGNOFF-INTEG A 12-03).  One place for signoff.py,
+autopilot/auto_export.py and autopilot/count_hourly.py.  Pure python, no dependency on the rest of the tree."""
+import datetime
+import hashlib
+import re
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+SCHEMA = "opentallas.route_binding.v1"
+# The one cutover (UTC).  A database routed, or a sign-off record written, at or after it gets no legacy treatment.
+CUTOVER_UTC = "2026-12-04T00:00:00+00:00"
+VERIFIED = ("BOUND-IDENTICAL", "BOUND-GEOMETRY", "BOUND-RECEIPT", "RECHECKED")
+LEGACY = "RECHECKED-ROUTER-ITER0"          # a distinct state: accepted only for the legacy set below, never as a receipt
+LEGACY_INDEX = "route_legacy_index.txt"
+# POST_DETAIL_ROUTE hooks that only read the database (sha256 of the file).  Every other post-route hook counts as editing: ORFS
+# writes 5_2_route.odb after the hooks, while the DRC count in 5_2_route.json was taken before them.
+AUDIT_HOOKS = {
+    "f08607e60d53c8a58954ba050c437e3331a2b1ab3eb708090cbb3219a55f2c72": "physical/s81_bf_root_phase/check_placement.tcl",
+    "a67683bc22d7ea930e1281efc32124ee7b9fa9af980abdbcf662fcdafd4b9d33": "tools/die_plan/core_clock_overpass_audit.tcl",
+    "4303011a36908eeec918f96b399a9fe9145563e3b1e71c79673a6099f6e09a7b": "tools/ref_tile/signal_layer_audit.tcl",
+    "e46a99392a927e8b086fbd158a7cc92f24e4256c74129c5506dd2e9ba13d65ed": "physical/qwen_corridor_gate/write_def.tcl",
+}
+PREHOOK = "5_2_route.prehook.odb"
+PREHOOK_LINE = re.compile(r"^OT_PREHOOK_ODB sha1 ([0-9a-f]{40}) 5_2_route\.prehook\.odb\s*$", re.M)
+
+
+def utc(text):
+    """an ISO time with an offset -> aware UTC datetime, else None"""
+    try:
+        t = datetime.datetime.fromisoformat(str(text).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return t.astimezone(datetime.timezone.utc) if t.tzinfo else None
+
+
+def before_cutover(when):
+    t = when if isinstance(when, datetime.datetime) else utc(when)
+    return t is not None and t < utc(CUTOVER_UTC)
+
+
+def legacy_index(here=HERE):
+    try:
+        return frozenset(x for x in (Path(here) / LEGACY_INDEX).read_text().split("\n") if len(x) == 64 and x[0] != "#")
+    except OSError:
+        return frozenset()
+
+
+def eligible(odb_sha, route_log_mtime, here=HERE):
+    """may the legacy state be used for this database? -> basis text or None.  route_log_mtime: epoch seconds or None.
+    A route log written at / after the cutover rules it out whatever else holds."""
+    when = None if route_log_mtime is None else datetime.datetime.fromtimestamp(route_log_mtime, datetime.timezone.utc)
+    if when is not None and not before_cutover(when):
+        return None
+    if odb_sha in legacy_index(here):
+        return "database in the export INDEX snapshot"
+    if when is not None:
+        return "route log written %s, before the cutover" % when.isoformat(timespec="seconds")
+    return None
+
+
+def refusal(record, odb_sha, here=HERE):
+    """why a sign-off record may not newly be exported / counted for the database odb_sha, or "" when its binding is good"""
+    b = ((record.get("route") or {}).get("binding") if isinstance(record, dict) else None)
+    if not isinstance(b, dict) or b.get("schema") != SCHEMA:
+        return "sign-off record carries no route binding"
+    if b.get("odb_sha256") != odb_sha:
+        return "route binding names another database (%s)" % str(b.get("odb_sha256"))[:12]
+    state = b.get("state")
+    drc = ((record.get("checks") or {}).get("drc") or {})
+    if state in VERIFIED:
+        return "" if drc.get("verdict") == "PASS" else "bound drc check is %s" % drc.get("verdict")
+    if state == LEGACY:
+        lg = b.get("legacy") or {}
+        listed = odb_sha in legacy_index(here)
+        dated = lg.get("route_log_utc") is not None and before_cutover(lg["route_log_utc"])
+        late = lg.get("route_log_utc") is not None and not before_cutover(lg["route_log_utc"])
+        if late or not (listed or dated):
+            return "legacy state %s outside the legacy set" % LEGACY
+        return "" if drc.get("verdict") == "PASS" else "legacy drc check is %s" % drc.get("verdict")
+    return "route binding state %s" % state
+
+
+def count_refusal(record, odb_sha, here=HERE):
+    """the counter's form: records written before the cutover (and hard-IP view records, which have no routed database) count as
+    they did; later ones need an accepted binding"""
+    if not isinstance(record, dict) or str(record.get("schema", "")).startswith("opentallas.hard_ip"):
+        return ""
+    when = record.get("generated")
+    if when is None or before_cutover(when):
+        return ""
+    return refusal(record, odb_sha, here)
+
+
+def sha256_file(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for block in iter(lambda: f.read(1 << 20), b""):
+            h.update(block)
+    return h.hexdigest()

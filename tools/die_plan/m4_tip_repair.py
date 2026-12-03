@@ -146,7 +146,8 @@ def main(argv=None):
     else:
         raise SystemExit("m4_tip_repair: stubs still add router DRC markers")
     import route_bind as RB
-    RB.keep_routed(B, B)                 # the router's own database stays beside the repaired one: sign-off compares them
+    if RB.keep_routed(B, B, K) is None:  # the router's own database stays beside the repaired one: sign-off compares them
+        raise SystemExit("m4_tip_repair: %s holds no anchored router checkpoint that can be kept: 5_2_route.odb is not replaced" % B)
     (B / "5_2_route.odb").unlink()
     shutil.copy2(ev / "5_2_route.odb", B / "5_2_route.odb")
     sh(["docker", "run", "--rm", "--memory", a.mem + "g", "-v", "%s:/work" % K, "-w", "/OpenROAD-flow-scripts/flow", a.image, "bash", "-lc",

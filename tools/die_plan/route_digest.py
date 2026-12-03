@@ -1,412 +1,394 @@
 #!/usr/bin/env python3
 """route_digest: canonical routed-geometry digest of two OpenROAD databases (SIGNOFF-INTEG A 12-03), run inside the ORFS image:
 
-  openroad -python -no_init -exit route_digest.py     env OT_RD_SEED, OT_RD_FINAL (ODB paths), OT_RD_OUT (json), OT_RD_TMP (scratch dir)
+  openroad -python -no_init -exit route_digest.py     env OT_RD_SEED, OT_RD_FINAL (ODB paths), OT_RD_OUT (json), OT_RD_TMP (scratch),
+                                                      OT_RD_OPENS=always|differ, OT_RD_CACHE (dir, seed half), OT_RD_SEED_SHA
 
-Each database is serialised by OpenROAD itself (write_def, write_lef, write_tech_lef: wire paths, vias and patch RECTs included),
-and the text is reduced to sorted lines, so neither object order nor wire path order matters.  Covered: die area, tracks, tech LEF
-(layers, rules, vias), every used master, every instance (name, master, location, orientation, placement status), every net and
-special net (terminals, wiring, non-default rule), block pins, via and rule definitions, blockages, fills and any other DEF section.
-Left out: PROPERTY / SOURCE / WEIGHT and similar annotations, ROW and GCELLGRID statements (no router DRC reads them).
+Each database is serialised by OpenROAD itself (write_def, write_lef, write_tech_lef: wire paths, vias and patch RECTs included).
+Every entry becomes one canonical line; a category's digest is the SUM of the line sha256s (order independent, streamed) plus the
+line count.  Covered: die area, tracks, tech LEF, every used master, every instance (name, master, location, orientation,
+placement status), every net and special net (terminals, wiring, non-default rule), block pins, via and rule definitions,
+blockages, fills and any other DEF section.  Left out: PROPERTY / SOURCE / WEIGHT annotations, ROW and GCELLGRID statements.
 
-One legitimate post-route step adds objects: filler placement (5_3_fillcell).  An instance that is only in the FINAL database is
-left out of its digest only when its master is CLASS CORE SPACER with supply pins only and no routing / cut shape above the lowest
-routing layer, no signal net names it, and its lowest-layer shapes touch no signal wire, via or patch.  Each such instance is
-counted in the result.  Every other added, removed or changed object is a difference; nothing else is ignored."""
+One legitimate post-route step adds objects: filler placement.  An instance only in the FINAL database is left out of its digest
+only when route_geom.Fillers finds it benign; every such instance is counted.  Everything else is a difference.
+When the digests differ (or on request) the signal nets of the final database are also checked for opens (route_geom)."""
 import collections
+import gzip
 import hashlib
 import json
 import os
-import re
+import shutil
 import sys
 
-SCHEMA = "opentallas.route_digest.v1"
+try:
+    import route_geom as G
+except ImportError:                                      # run as a script inside the container
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import route_geom as G
+
+SCHEMA = "opentallas.route_digest.v2"
 DROP_ATTRS = ("PROPERTY", "SOURCE", "WEIGHT", "ORIGINAL", "ESTCAP", "FREQUENCY")
 SKIP_STATEMENTS = ("ROW", "GCELLGRID")
-SUPPLY = ("POWER", "GROUND")
-TOKEN = re.compile(r'"(?:[^"\\]|\\.)*"|\S+')
+MOD = 1 << 256
 
 
-def digest(lines):
-    h = hashlib.sha256()
-    for x in sorted(lines):
-        h.update(x.encode())
-        h.update(b"\n")
-    return h.hexdigest()
+def h(line):
+    return int.from_bytes(hashlib.sha256(line.encode()).digest(), "big")
 
 
-# ---- DEF ------------------------------------------------------------------------------------------------------------
-def def_items(lines):
-    """-> (section or None, tokens) for every header statement (section None) and every section entry ('- ... ;')"""
-    section, buf = None, []
-    for line in lines:
-        toks = TOKEN.findall(line)
-        if not toks or toks[0].startswith("#"):
-            continue
-        if not buf:
-            if toks[0] == "END":
-                section = None
-                continue
-            if section is None and len(toks) >= 2 and (toks[0] == "PROPERTYDEFINITIONS" or (len(toks) == 3 and toks[2] == ";"
-                                                       and toks[1].isdigit()) or toks[0] == "BEGINEXT"):
-                section = toks[0]
-                continue
-            if toks[0] == "PROPERTYDEFINITIONS" and section is None:
-                section = toks[0]
-                continue
-        if section in ("PROPERTYDEFINITIONS",):
-            continue
-        for t in toks:
-            if t == ";":
-                if buf:
-                    yield section, buf
-                buf = []
+def small(lines):
+    """order-independent digest of one entry's parts"""
+    return "%d:%064x" % (len(lines), sum(h(x) for x in lines) % MOD)
+
+
+class Multi:
+    """category -> (sum of line sha256, count); keep = categories whose lines are retained (for a mismatch report)"""
+
+    def __init__(self, keep=()):
+        self.sum, self.n, self.keep, self.lines = collections.defaultdict(int), collections.Counter(), set(keep), collections.defaultdict(list)
+
+    def add(self, cat, line, sign=1):
+        self.sum[cat] = (self.sum[cat] + sign * h(line)) % MOD
+        self.n[cat] += sign
+        if cat in self.keep:
+            if sign > 0:
+                self.lines[cat].append(line)
             else:
-                buf.append(t)
-    if buf:
-        yield section, buf
+                self.lines[cat].remove(line)
+
+    def table(self):
+        return {k: "%d:%064x" % (self.n[k], self.sum[k]) for k in sorted(self.sum) if self.n[k] or self.sum[k]}
 
 
-def options(tokens):
-    """split an entry at '+' -> (head tokens, [option tokens])"""
-    parts = [[]]
-    for t in tokens:
-        if t == "+":
-            parts.append([])
-        else:
-            parts[-1].append(t)
-    return parts[0], [p for p in parts[1:] if p]
+def combined(table):
+    return hashlib.sha256("\n".join("%s %s" % kv for kv in sorted(table.items())).encode()).hexdigest()
 
 
-def component(tokens):
-    head, opts = options(tokens[1:])
+class Side:
+    """one database: source = callable returning a fresh iterator of DEF lines; lib / tech LEF texts"""
+
+    def __init__(self, source, lib_text, tech_text):
+        self.source, self.lib_text, self.tech_text = source, lib_text, tech_text
+        self.dbu = 1000
+        for section, tok in G.def_items(self.source()):
+            if section is not None:
+                break
+            if tok[0] == "UNITS":
+                self.dbu = int(tok[-1])
+        self.T = G.tech(tech_text, self.dbu)
+        self.lib = G.macros(lib_text, self.dbu, self.T["vias"])
+
+
+def instance_line(name, master, opts):
     kept = [" ".join(o) for o in opts if o[0] not in DROP_ATTRS]
-    place = next((o for o in opts if o[0] in ("PLACED", "FIXED", "COVER") and len(o) >= 6), None)
-    xy = (int(place[2]), int(place[3]), place[5]) if place else None
-    return head[0], head[1], " ".join([head[0], head[1]] + sorted(kept)), xy
+    return " ".join([name, master] + sorted(kept))
 
 
-def path(tokens):
-    """one wiring statement with every '*' coordinate resolved; -> (canonical text, layer, [(x, y, (dx1, dy1, dx2, dy2))] patches)"""
-    out, patches, last, i = [], [], [None, None], 0
-    layer = tokens[0] if tokens else ""
-    while i < len(tokens):
-        t = tokens[i]
-        if t == "RECT" and i + 6 <= len(tokens) and tokens[i + 1] == "(":
-            j = tokens.index(")", i + 2)
-            d = tuple(int(v) for v in tokens[i + 2:j])
-            patches.append((int(last[0]), int(last[1]), d))
-            out.append("RECT ( %s )" % " ".join(map(str, d)))
-            i = j + 1
-        elif t == "(":
-            j = tokens.index(")", i + 1)
-            pt = tokens[i + 1:j]
-            for k in (0, 1):
-                if pt[k] == "*":
-                    pt[k] = last[k]
-                last[k] = pt[k]
-            out.append("( %s )" % " ".join(map(str, pt)))
-            i = j + 1
-        else:
-            out.append(t)
-            i += 1
-    return " ".join(out), layer, patches
+def untaper(p, rule, ndr, layers):
+    """metal form of a wiring path: TAPER is dropped where the net's rule has the default width on that layer (same metal; only
+    the spacing rule the router applies there differs).  -> (path, dropped 0 / 1)"""
+    if "TAPER" not in p:
+        return p, 0
+    i = p.index("TAPER")
+    layer = p[i - 1] if i and p[i - 1] in layers else next((x for x in p if x in layers), None)
+    info, wide = layers.get(layer), ndr.get(rule, {}).get(layer)
+    if info is None or (wide is not None and wide != info["width"]):
+        return p, 0
+    return p[:i] + p[i + 1:], 1
 
 
-def net(tokens):
-    """a NETS / SPECIALNETS entry -> (name, [terminals], [attributes], [wiring paths as token lists])"""
-    name, i, terms = tokens[1], 2, []
-    while i < len(tokens) and tokens[i] == "(":
-        j = tokens.index(")", i + 1)
-        terms.append(tuple(tokens[i + 1:j]))
-        i = j + 1
-    attrs, paths, cur, wiring = [], [], None, False
-    while i < len(tokens):
-        t = tokens[i]
-        if t == "+":
-            key = tokens[i + 1]
-            if key in ("ROUTED", "FIXED", "COVER", "NOSHIELD"):
-                cur, wiring, i = (["NOSHIELD"] if key == "NOSHIELD" else []), True, i + 2
-                paths.append(cur)
-                continue
-            if key == "SHIELD":
-                cur, wiring, i = [], True, i + 3
-                paths.append(cur)
-                cur.append("SHIELD=" + tokens[i - 1])
-                continue
-            if wiring and key in ("SHAPE", "STYLE", "MASK"):
-                cur.extend((key, tokens[i + 2]))
-                i += 3
-                continue
-            wiring = False
-            attrs.append([])
-            i += 1
-            continue
-        if wiring:
-            if t == "NEW":
-                cur = []
-                paths.append(cur)
-            else:
-                cur.append(t)
-        elif attrs:
-            attrs[-1].append(t)
-        else:
-            attrs.append([t])
-        i += 1
-    return name, terms, [" ".join(a) for a in attrs if a and a[0] not in DROP_ATTRS], paths
-
-
-def read_def(lines):
-    """-> dict(components={name: (master, line, (x, y, orient))}, nets={(section, name): [terms, attrs, paths]}, other={category: [lines]})"""
-    d = dict(components={}, nets={}, other=collections.defaultdict(list))
-    for section, tok in def_items(lines):
+def digest(side, skip=None, keep=(), metal=None):
+    """-> (Multi, set of instance names).  skip = None for the seed; else the seed's instance names: instances outside it are filler
+    candidates, judged while streaming and taken out of the digest only when benign; then also -> filler record"""
+    M, names, used, rows = Multi(keep), set(), collections.Counter(), []
+    fill = None
+    cand_lines, cand_master = {}, {}
+    if skip is not None:
+        for section, tok in G.def_items(side.source()):
+            if section is None and tok[0] == "ROW":
+                x, y, o = int(tok[3]), int(tok[4]), tok[5]
+                nx, step = (int(tok[7]), int(tok[11])) if len(tok) > 11 else (1, 0)
+                rows.append((x, y, o, nx, step))
+        fill = G.Fillers(side.T, side.lib, rows)
+        for section, tok in G.def_items(side.source()):
+            if section == "COMPONENTS" and tok[1] not in skip:
+                _, opts = G.options(tok[3:])
+                fill.add(tok[1], tok[2], G.placement(opts))
+    vias, ndr = dict(side.T["vias"]), {}
+    for section, tok in G.def_items(side.source()):
         if section is None:
             if tok[0] not in SKIP_STATEMENTS:
-                d["other"]["header"].append(" ".join(tok))
-        elif section == "COMPONENTS":
-            name, master, line, xy = component(tok)
-            d["components"][name] = (master, line, xy)
+                M.add("header", " ".join(tok))
+            continue
+        if section == "COMPONENTS":
+            name, master = tok[1], tok[2]
+            _, opts = G.options(tok[3:])
+            line = instance_line(name, master, opts)
+            names.add(name)
+            used[master] += 1
+            M.add("instances", line)
+            if skip is not None and name not in skip:
+                cand_lines[name], cand_master[name] = line, master
+                if name not in fill.cand:
+                    fill.instance(name, master, G.placement(opts))
+            elif fill is not None:
+                fill.instance(name, master, G.placement(opts))
         elif section in ("NETS", "SPECIALNETS"):
-            name, terms, attrs, paths = net(tok)
-            n = d["nets"].setdefault((section, name), [[], [], []])
-            n[0] += terms
-            n[1] += attrs
-            n[2] += [path(p) for p in paths if p]
+            name, terms, attrs, paths = G.net(tok)
+            use = G.net_use(attrs)
+            if fill is not None:
+                supply = use in G.SUPPLY
+                if not supply:
+                    for t in terms:
+                        if t[0] in cand_lines:
+                            fill.reject(t[0], "named by signal net %s" % name)
+                else:
+                    terms = [t for t in terms if t[0] not in cand_lines]
+                kind = use[0] if supply else "S"
+                low = fill.low
+                for p in paths:
+                    if low is None or not fill.cand:
+                        break
+                    try:
+                        rule = next((a[1] for a in attrs if a[0] == "NONDEFAULTRULE"), None)
+                        shapes = G.wire_shapes(p, section == "SPECIALNETS", side.T, vias, ndr, rule) if _on_low(p, low, vias) else []
+                    except (ValueError, KeyError, IndexError):
+                        for n in list(fill.cand):
+                            fill.reject(n, "unreadable lowest-layer wiring of net %s" % name)
+                        shapes = []
+                    for _, rs in shapes:
+                        for layer, r in rs:
+                            if layer == low:
+                                fill.obstacle(kind, r, "net %s" % name)
+            if metal is not None and section == "NETS":
+                rule = next((a[1] for a in attrs if a[0] == "NONDEFAULTRULE"), None)
+                done = [untaper(p, rule, ndr, side.T["layers"]) for p in paths]
+                paths = [p for p, _ in done]
+                if any(n for _, n in done):
+                    metal[name] = metal.get(name, 0) + sum(n for _, n in done)
+            cat = "nets" if section == "NETS" else "specialnets"
+            M.add(cat, "%s terms=%s attrs=%s wires=%s" % (name, small([" ".join(t) for t in terms]),
+                                                          "; ".join(sorted(" ".join(a) for a in attrs if a[0] not in DROP_ATTRS)),
+                                                          small([" ".join(p) for p in paths])))
         elif section == "PINS":
-            head, opts = options(tok[1:])
+            head, opts = G.options(tok[1:])
             ports = [[]]
             for o in opts:
                 if o[0] == "PORT":
                     ports.append([])
                 elif o[0] not in DROP_ATTRS:
                     ports[-1].append(" ".join(o))
-            d["other"]["pins"].append("%s %s" % (" ".join(head), " | ".join(sorted(" + ".join(p) for p in ports))))
+            M.add("pins", "%s %s" % (" ".join(head), " | ".join(sorted(" + ".join(p) for p in ports))))
+            if fill is not None and fill.cand:
+                _, _, use, shapes = G.pin_shapes(tok, vias)
+                for layer, r in shapes:
+                    if layer == fill.low:
+                        fill.obstacle(use[0] if use in G.SUPPLY else "S", r, "block pin %s" % head[0])
         else:
-            head, opts = options(tok[1:])
-            d["other"][section.lower()].append(" + ".join([" ".join(head)] + sorted(" ".join(o) for o in opts if o[0] not in DROP_ATTRS)))
-    return d
+            if section == "VIAS":
+                n, rs = G.def_via(tok)
+                if rs:
+                    vias[n] = rs
+            elif section == "NONDEFAULTRULES":
+                n, w = G.ndr_widths(tok)
+                ndr[n] = w
+            head, opts = G.options(tok[1:])
+            M.add(section.lower(), " + ".join([" ".join(head)] + sorted(" ".join(o) for o in opts if o[0] not in DROP_ATTRS)))
+    record = None
+    if fill is not None:
+        good = fill.benign()
+        count = collections.Counter()
+        for n in good:
+            M.add("instances", cand_lines[n], -1)
+            used[cand_master[n]] -= 1
+            count[cand_master[n]] += 1
+        record = dict(added_fillers=len(good), added_filler_masters=dict(sorted(count.items())),
+                      rejected=len(cand_lines) - len(good),
+                      rejected_why=sorted("%s: %s" % kv for kv in fill.bad.items() if kv[0] in cand_lines)[:10],
+                      halo=dict(layer=fill.low, spacing=fill.spacing, eol=fill.eol))
+    texts = G.macro_texts(side.lib_text)
+    for m, n in used.items():
+        if n > 0:
+            M.add("masters", "%s %s" % (m, hashlib.sha256(" ".join(texts[m].split()).encode()).hexdigest() if m in texts else "MISSING"))
+    M.add("tech", " ".join(side.tech_text.split()))
+    return M, names, record
 
 
-# ---- LEF ------------------------------------------------------------------------------------------------------------
-def tech_layers(text):
-    """-> {layer name: TYPE} in file order"""
-    return collections.OrderedDict((m.group(1), m.group(2)) for m in re.finditer(r"^LAYER\s+(\S+)\s*$\s+TYPE\s+(\S+)", text, re.M))
+def _on_low(p, low, vias):
+    """cheap test whether a wiring path can put metal on the lowest layer"""
+    return low in p[:2] or any(t in vias and any(ly == low for ly, _ in vias[t]) for t in p)
 
 
-def macros(text):
-    """-> {name: dict(digest, spacer, size, origin, pin_uses, layers=[(layer, rects um)], via)}"""
-    out = {}
-    for m in re.finditer(r"^MACRO\s+(\S+)\s*$(.*?)^END\s+\1\s*$", text, re.M | re.S):
-        name, body = m.group(1), m.group(2)
-        size = re.search(r"^\s*SIZE\s+([\d.]+)\s+BY\s+([\d.]+)", body, re.M)
-        org = re.search(r"^\s*ORIGIN\s+(-?[\d.]+)\s+(-?[\d.]+)", body, re.M)
-        layers, cur = [], None
-        for line in body.splitlines():
-            t = line.split()
-            if not t:
+def opens(side):
+    """signal nets of one database whose terminals are not all joined -> dict(checked, open, unresolved, first)"""
+    T, lib, comps, pins, vias, ndr = side.T, side.lib, {}, collections.defaultdict(list), dict(side.T["vias"]), {}
+    res = dict(checked=0, open=0, unresolved=0, first=[])
+    special = collections.defaultdict(list)
+    for pass_nets in (False, True):
+        for section, tok in G.def_items(side.source()):
+            if not pass_nets:
+                if section == "COMPONENTS":
+                    _, opts = G.options(tok[3:])
+                    m = lib.get(tok[2])
+                    if not (m and m.spacer):
+                        comps[tok[1]] = (tok[2], G.placement(opts))
+                elif section == "VIAS":
+                    n, rs = G.def_via(tok)
+                    if rs:
+                        vias[n] = rs
+                elif section == "NONDEFAULTRULES":
+                    n, w = G.ndr_widths(tok)
+                    ndr[n] = w
+                elif section == "PINS":
+                    try:
+                        name, net, _, shapes = G.pin_shapes(tok, vias)
+                    except (KeyError, ValueError, IndexError):
+                        res["unresolved"] += 1
+                        continue
+                    pins[name] = shapes
+                elif section == "SPECIALNETS":
+                    name, _, attrs, paths = G.net(tok)
+                    if G.net_use(attrs) not in G.SUPPLY:
+                        special[name] += paths
                 continue
-            if t[0] == "LAYER":
-                cur = (t[1], [])
-                layers.append(cur)
-            elif t[0] == "RECT" and cur is not None:
-                v = [x for x in t[1:] if x != ";"]
-                cur[1].append(tuple(map(float, v[-4:])))
-            elif t[0] in ("POLYGON", "PATH") and cur is not None:
-                cur[1].append(None)
-        n_pins = len(re.findall(r"^\s*PIN\s+\S+", body, re.M))
-        uses = re.findall(r"^\s*USE\s+(\S+)", body, re.M)
-        out[name] = dict(digest=digest([" ".join(body.split())]), spacer=bool(re.search(r"^\s*CLASS\s+CORE\s+SPACER\b", body, re.M)),
-                         size=(float(size.group(1)), float(size.group(2))) if size else None,
-                         origin=(float(org.group(1)), float(org.group(2))) if org else (0.0, 0.0),
-                         supply_only=len(uses) == n_pins and all(u in SUPPLY for u in uses),
-                         layers=layers, via=bool(re.search(r"^\s*VIA\s", body, re.M)))
-    return out
+            if section != "NETS":
+                continue
+            name, terms, attrs, paths = G.net(tok)
+            if G.net_use(attrs) in G.SUPPLY or len(terms) < 2:
+                continue
+            res["checked"] += 1
+            try:
+                rule = next((a[1] for a in attrs if a[0] == "NONDEFAULTRULE"), None)
+                ts = []
+                for t in terms:
+                    if t[0] == "PIN":
+                        shapes = pins[t[1]]
+                    else:
+                        master, xy = comps[t[0]]
+                        shapes = lib[master].placed(lib[master].pins[t[1]], xy)
+                    if not shapes:
+                        raise ValueError("terminal without shapes")
+                    ts.append((" ".join(t), shapes))
+                wires = []
+                for p in paths:
+                    wires += [rs for _, rs in G.wire_shapes(p, False, T, vias, ndr, rule)]
+                for p in special.get(name, ()):
+                    wires += [rs for _, rs in G.wire_shapes(p, True, T, vias, ndr, None)]
+                lost = G.open_terms(ts, wires)
+            except (KeyError, ValueError, IndexError) as e:
+                res["unresolved"] += 1
+                if len(res["first"]) < 10:
+                    res["first"].append("%s: unresolved %s: %s" % (name, type(e).__name__, str(e)[:80]))
+                continue
+            if lost:
+                res["open"] += 1
+                if len(res["first"]) < 10:
+                    res["first"].append("%s: open at %s" % (name, ", ".join(lost[:3])))
+    return res
 
 
-def filler_shapes(m, layers, low, xy, dbu):
-    """lowest-routing-layer rectangles (dbu) of a placed filler candidate, or None when it cannot be judged benign"""
-    if not (m and m["spacer"] and m["supply_only"] and m["size"] and not m["via"] and xy):
-        return None
-    w, h = m["size"]
-    x, y, orient = xy
-    out = []
-    for layer, rects in m["layers"]:
-        kind = layers.get(layer)
-        if kind == "CUT" or (kind == "ROUTING" and layer != low) or kind is None:
-            return None
-        if layer != low:
-            continue
-        for r in rects:
-            if r is None:
-                return None
-            x0, y0, x1, y1 = r[0] + m["origin"][0], r[1] + m["origin"][1], r[2] + m["origin"][0], r[3] + m["origin"][1]
-            if orient in ("S", "FN"):
-                x0, x1 = w - x1, w - x0
-            if orient in ("S", "FS"):
-                y0, y1 = h - y1, h - y0
-            if orient not in ("N", "S", "FN", "FS"):
-                return None
-            out.append((x + int(round(x0 * dbu)), y + int(round(y0 * dbu)), x + int(round(x1 * dbu)), y + int(round(y1 * dbu))))
-    return out
+def sides_result(seed_half, final_side, seed_side=None, want_opens="differ", metal=False):
+    """seed_half = (table, instance names) of the seed; -> the digest record.  metal = compare metal only (untaper): used around a
+    router iteration, which rewrites the TAPER flag of clock access segments without moving metal"""
+    table, names = seed_half
+    flags = {} if metal else None
+    M, _, record = digest(final_side, skip=names, metal=flags)
+    ft = M.table()
+    differ = sorted(k for k in set(table) | set(ft) if table.get(k) != ft.get(k))
+    diff = {k: dict(seed=int(table.get(k, "0:").split(":")[0]), final=int(ft.get(k, "0:").split(":")[0])) for k in differ}
+    if differ and seed_side is not None:
+        a = digest(seed_side, keep=differ, metal={} if metal else None)[0].lines
+        b = digest(final_side, skip=names, keep=differ, metal={} if metal else None)[0].lines
+        for k in differ:
+            x, y = collections.Counter(a[k]), collections.Counter(b[k])
+            r, ad = x - y, y - x
+            diff[k].update(removed=sum(r.values()), added=sum(ad.values()),
+                           first_removed=[s[:200] for s in sorted(r)[:3]], first_added=[s[:200] for s in sorted(ad)[:3]])
+    res = dict(schema=SCHEMA, seed_digest=combined(table), final_digest=combined(ft), equal=not differ, difference=diff,
+               counts={k: int(v.split(":")[0]) for k, v in ft.items()}, **record)
+    res["metal_only"] = bool(metal)
+    if want_opens == "always" or (want_opens == "differ" and differ):
+        res["opens"] = opens(final_side)
+    return res
 
 
-def touching(shapes, others, cell=1000):
-    """names (keys of `others`: {name: [rects]}) whose rectangles touch or overlap any rectangle of `shapes`"""
-    grid = collections.defaultdict(list)
-    for r in shapes:
-        for i in range(r[0] // cell, r[2] // cell + 1):
-            for j in range(r[1] // cell, r[3] // cell + 1):
-                grid[i, j].append(r)
-    hit = set()
-    for name, rects in others.items():
-        for a in rects:
-            if any(a[0] <= b[2] and b[0] <= a[2] and a[1] <= b[3] and b[1] <= a[3]
-                   for i in range(a[0] // cell, a[2] // cell + 1) for j in range(a[1] // cell, a[3] // cell + 1)
-                   for b in grid.get((i, j), ())):
-                hit.add(name)
-                break
-    return hit
+def seed_half(side, metal=False):
+    M, names, _ = digest(side, metal={} if metal else None)
+    return M.table(), names
 
 
-def benign_fillers(seed, final, lib_text, tech_text, low_signal=()):
-    """names of the instances only in `final` that are benign post-route fillers (module doc); low_signal = lowest-layer
-    signal wire / via rectangles of the final database (dbu; patch RECTs are added here from its DEF)"""
-    layers = tech_layers(tech_text)
-    low = next((n for n, t in layers.items() if t == "ROUTING"), None)
-    lib = macros(lib_text)
-    units = next((x.split() for x in final["other"].get("header", []) if x.startswith("UNITS ")), None)
-    if not units or low is None:
-        return set()
-    dbu = int(units[-1])
-    signal_terms, shapes = set(), list(low_signal)
-    for (section, name), (terms, attrs, paths) in final["nets"].items():
-        if section == "SPECIALNETS" and any(a.split()[:1] == ["USE"] and a.split()[1] in SUPPLY for a in attrs):
-            continue
-        if any(a.split()[:1] == ["USE"] and a.split()[1] in SUPPLY for a in attrs):
-            continue
-        signal_terms.update(t[0] for t in terms)
-        for _text, layer, patches in paths:
-            if layer == low:
-                shapes.extend((x + a, y + b, x + c, y + d) for x, y, (a, b, c, d) in patches)
-    cand = {}
-    for name, (master, _line, xy) in final["components"].items():
-        if name in seed["components"] or name in signal_terms:
-            continue
-        r = filler_shapes(lib.get(master), layers, low, xy, dbu)
-        if r is not None:
-            cand[name] = r
-    return set(cand) - touching(shapes, cand)
-
-
-def categories(d, lib_text, tech_text, skip=frozenset()):
-    """-> {category: [canonical lines]} of one database, the instances in `skip` (and their terminals) left out"""
-    c = {k: list(v) for k, v in d["other"].items()}
-    c["instances"] = [line for n, (_m, line, _xy) in d["components"].items() if n not in skip]
-    lib = macros(lib_text)
-    used = {m for n, (m, _l, _xy) in d["components"].items() if n not in skip}
-    c["masters"] = ["%s %s" % (m, lib[m]["digest"] if m in lib else "MISSING") for m in used]
-    c["tech"] = [" ".join(tech_text.split())]
-    nets, special = [], []
-    for (section, name), (terms, attrs, paths) in d["nets"].items():
-        t = [" ".join(x) for x in terms if x[0] not in skip]
-        line = "%s terms=%d:%s attrs=%s wires=%d:%s" % (name, len(t), digest(t), "; ".join(sorted(attrs)), len(paths),
-                                                       digest([p[0] for p in paths]))
-        (special if section == "SPECIALNETS" else nets).append(line)
-    c["nets"], c["specialnets"] = nets, special
-    return c
-
-
-def combined(cats):
-    return digest(["%s %s" % (k, digest(v)) for k, v in cats.items() if v])
-
-
-def compare(seed, final):
-    """per-category comparison of two {category: [lines]} -> (equal, {category: {removed, added, first_removed, first_added}})"""
-    diff = {}
-    for k in sorted(set(seed) | set(final)):
-        a, b = collections.Counter(seed.get(k, [])), collections.Counter(final.get(k, []))
-        r, ad = a - b, b - a
-        if r or ad:
-            diff[k] = dict(removed=sum(r.values()), added=sum(ad.values()),
-                           first_removed=[x[:200] for x in sorted(r)[:3]], first_added=[x[:200] for x in sorted(ad)[:3]])
-    return not diff, diff
-
-
-def result(seed, final, low_signal=()):
+def result(seed, final, want_opens="differ", metal=False):
     """seed / final = (def lines, library LEF text, tech LEF text) -> the digest record"""
-    a, b = read_def(seed[0]), read_def(final[0])
-    skip = benign_fillers(a, b, final[1], final[2], low_signal)
-    ca, cb = categories(a, seed[1], seed[2]), categories(b, final[1], final[2], skip)
-    equal, diff = compare(ca, cb)
-    fill = collections.Counter(b["components"][n][0] for n in skip)
-    return dict(schema=SCHEMA, seed_digest=combined(ca), final_digest=combined(cb), equal=equal, difference=diff,
-                added_fillers=sum(fill.values()), added_filler_masters=dict(sorted(fill.items())),
-                counts={k: len(v) for k, v in sorted(cb.items())})
+    a, b = (Side(lambda v=list(x[0]): iter(v), x[1], x[2]) for x in (seed, final))
+    return sides_result(seed_half(a, metal), b, a, want_opens, metal)
 
 
 # ---- OpenROAD side ----------------------------------------------------------------------------------------------------
-def low_signal_rects(block):
-    """lowest-routing-layer rectangles of every signal wire segment and via (patch RECTs come from the DEF)"""
-    import odb
-    tech = block.getDataBase().getTech()
-    low = next(ly.getName() for ly in tech.getLayers() if ly.getRoutingLevel() == 1)
-    vias, out = {}, []
-    it, p, ps = odb.dbWirePathItr(), odb.dbWirePath(), odb.dbWirePathShape()
-    for n in block.getNets():
-        w = n.getWire()
-        if w is None or str(n.getSigType()) in SUPPLY:
-            continue
-        it.begin(w)
-        while it.getNextPath(p):
-            while it.getNextShape(ps):
-                s = ps.shape
-                if s.isVia():
-                    v = s.getTechVia() or s.getVia()
-                    k = v.getName()
-                    if k not in vias:
-                        vias[k] = [(b.xMin(), b.yMin(), b.xMax(), b.yMax()) for b in v.getBoxes() if b.getTechLayer().getName() == low]
-                    x, y = s.getViaXY()
-                    out.extend((x + a, y + b, x + c, y + d) for a, b, c, d in vias[k])
-                elif s.getTechLayer().getName() == low:
-                    out.append((s.xMin(), s.yMin(), s.xMax(), s.yMax()))
-    return out
-
-
-def dump(path_, tmp, tag):
+def dump(path, tmp, tag):
+    """one database -> Side over its DEF / LEF dump in tmp"""
     import odb
     db = odb.dbDatabase.create()
-    odb.read_db(db, path_)
-    block = db.getChip().getBlock()
+    odb.read_db(db, path)
     f = os.path.join(tmp, tag)
-    odb.write_def(block, f + ".def")
+    odb.write_def(db.getChip().getBlock(), f + ".def")
     odb.write_tech_lef(db.getTech(), f + ".tech.lef")
     lib = []
-    for i, l in enumerate(db.getLibs()):
-        odb.write_lef(l, "%s.lib%d.lef" % (f, i))
-        lib.append(open("%s.lib%d.lef" % (f, i), errors="replace").read())
-    return db, block, (f + ".def", "\n".join(lib), open(f + ".tech.lef", errors="replace").read())
+    for i, library in enumerate(db.getLibs()):
+        odb.write_lef(library, "%s.lib%d.lef" % (f, i))
+        with open("%s.lib%d.lef" % (f, i), errors="replace") as fh:
+            lib.append(fh.read())
+    odb.dbDatabase.destroy(db)
+    with open(f + ".tech.lef", errors="replace") as fh:
+        t = fh.read()
+    return Side(lambda: open(f + ".def", errors="replace"), "\n".join(lib), t)
+
+
+def cache_file():
+    d, sha = os.environ.get("OT_RD_CACHE"), os.environ.get("OT_RD_SEED_SHA")
+    if not (d and sha):
+        return None
+    me = hashlib.sha256()
+    for n in ("route_digest.py", "route_geom.py"):
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), n), "rb") as fh:
+            me.update(fh.read())
+    return os.path.join(d, "%s.%s.json.gz" % (sha, me.hexdigest()[:16]))
 
 
 def main():
     seed, final, out, tmp = (os.environ[k] for k in ("OT_RD_SEED", "OT_RD_FINAL", "OT_RD_OUT", "OT_RD_TMP"))
+    metal = os.environ.get("OT_RD_METAL") == "1"
     os.makedirs(tmp, exist_ok=True)
-    db, _block, s = dump(seed, tmp, "seed")
-    odb_destroy(db)
-    db, block, f = dump(final, tmp, "final")
-    low = low_signal_rects(block)
-    with open(s[0], errors="replace") as a, open(f[0], errors="replace") as b:
-        res = result((a, s[1], s[2]), (b, f[1], f[2]), low)
-    for n in os.listdir(tmp):
-        os.unlink(os.path.join(tmp, n))
-    os.rmdir(tmp)
+    try:
+        half, side, cf = None, None, None if metal else cache_file()
+        if cf and os.path.isfile(cf):
+            try:
+                with gzip.open(cf, "rt") as fh:
+                    c = json.load(fh)
+                half = (c["table"], set(c["names"]))
+            except (OSError, ValueError, KeyError, EOFError):
+                half = None
+        cached = half is not None
+        if half is None:
+            side = dump(seed, tmp, "seed")
+            half = seed_half(side, metal)
+            if cf:
+                try:
+                    with gzip.open(cf + ".tmp%d" % os.getpid(), "wt", compresslevel=1) as fh:
+                        json.dump(dict(table=half[0], names=sorted(half[1])), fh)
+                    os.replace(cf + ".tmp%d" % os.getpid(), cf)
+                except OSError:
+                    pass
+        f = dump(final, tmp, "final")
+        res = sides_result(half, f, side, os.environ.get("OT_RD_OPENS", "differ"), metal)
+        res["seed_cached"] = cached
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
     with open(out, "w") as fh:
         json.dump(res, fh, indent=1)
-    print("ROUTE_DIGEST equal=%d fillers=%d differing=%s" % (res["equal"], res["added_fillers"], ",".join(sorted(res["difference"])) or "-"))
-
-
-def odb_destroy(db):
-    import odb
-    odb.dbDatabase.destroy(db)
+    print("ROUTE_DIGEST equal=%d fillers=%d rejected=%d differing=%s opens=%s" % (
+        res["equal"], res["added_fillers"], res["rejected"], ",".join(sorted(res["difference"])) or "-",
+        (res.get("opens") or {}).get("open", "-")))
 
 
 if __name__ == "__main__":

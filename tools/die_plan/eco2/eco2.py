@@ -144,8 +144,10 @@ def refresh_route_record(d):
         os.replace(rp, rp.with_name(rp.name + ".seed"))
     src = b / "eco2_drc.rpt"
     rp.write_text(src.read_text() if src.is_file() else "")
-    if (b / "5_2_route.odb").is_file():      # route binding: name the database this session's router wrote
-        RB.router_receipt(b / "5_2_route.odb", rp, "eco2 incremental route", drc=int(r["drvs"]))
+    # route binding: name the database this session's router wrote, with its report and log; without a log there is no receipt
+    log = next((p for p in (Path(d) / "eco2.log", b / "eco2.log") if p.is_file()), None)
+    if (b / "5_2_route.odb").is_file() and log is not None:
+        RB.router_receipt(b / "5_2_route.odb", rp, "eco2 incremental route", log, antenna=int(r["antenna_nets"]), drc=int(r["drvs"]))
     return dict(json=str(lg), drc_rpt=str(rp), drc=int(r["drvs"]), antenna_nets=int(r["antenna_nets"]))
 
 
@@ -296,7 +298,7 @@ def iterate(n, src, root, kit, runner, so, mem, cpus, run=subprocess.call, image
             return end("ERROR", f"route record refresh: {e}")
     if not r.get("routed"):
         # no re-route: the sign-off compares the changed database with the source's router checkpoint, so that travels along
-        RB.keep_routed(sb, db)
+        RB.keep_routed(sb, db, src)
     if (r.get("changes") or {}).get("vt_swap"):
         try:
             it["vt_kit"] = vt_kit(d, vt)

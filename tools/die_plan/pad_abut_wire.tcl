@@ -7,6 +7,12 @@
 # of a block instance, whose pin boxes on one routing layer overlap or abut, gets one wire segment of the layer's default width on
 # the common centre line from the BTerm box centre to the macro pin box centre: metal that lies inside the two pin shapes.
 # Nothing else is touched.  OT_PAD_ABUT_WIRE=0 turns it off.
+# OT_PREHOOK (SIGNOFF-INTEG A): at POST_DETAIL_ROUTE keep the router's database before any hook edits it; the sign-off compares with it
+if {![info exists ::ot_prehook_saved] && [info exists ::all_args] && [lsearch -exact $::all_args -output_drc] >= 0} {
+  set ::ot_prehook_saved 1
+  write_db $::env(RESULTS_DIR)/5_2_route.prehook.odb
+  puts "OT_PREHOOK_ODB sha1 [lindex [exec sha1sum $::env(RESULTS_DIR)/5_2_route.prehook.odb] 0] 5_2_route.prehook.odb"
+}
 namespace eval paw {}
 proc paw::run {} {
   if {[info exists ::env(OT_PAD_ABUT_WIRE)] && $::env(OT_PAD_ABUT_WIRE) eq "0"} { puts "OT_PAD_ABUT_WIRE off"; return }

@@ -39,7 +39,7 @@ REMOTE_SELF = "/srv/opentallas-scratch2/claude/rt/current/tools/die_plan/eco2/ro
 LIVE_HOSTS = ("intel1", "intel2", "epyc2", "epyc7", "epyc8", "epyc9", "epyc10", "epyc13")
 BASE_FILES = ("6_final.odb", "6_final.spef", "5_2_route.odb", "6_final.sdc", "6_1_fill.sdc", "5_route.sdc", "4_cts.sdc",
               "5_1_grt.sdc", "6_final.v", "6_final.def.gz",
-              "route_binding.json", "5_2_route.odb.routed")   # route binding (SIGNOFF-INTEG A): the sign-off needs these
+              "route_binding.json", "5_2_route.odb.routed", "5_2_route.prehook.odb")   # route binding (SIGNOFF-INTEG A)
 SKIP_TOP = ("run", "__pycache__")
 SKIP_PREFIX = ("eco_", "eco2_", "signoff_eco_", "lec_routed_", "eco_retry_")
 
@@ -76,6 +76,7 @@ def seed_files(kit):
     if "6_final.odb" not in have or "6_final.spef" not in have:
         raise SystemExit(f"routed_ckpt: {base} lacks 6_final.odb / 6_final.spef: not a routed checkpoint")
     out += [(str(rb / f), base / f) for f in have]
+    out += [(str(rb / f.name), f) for f in sorted(base.glob("route_binding.*")) if f.name != "route_binding.json" and f.is_file()]
     nick = base.parent.name
     for rel in (f"run/reports/asap7/{nick}/base/5_route_drc.rpt", f"run/logs/asap7/{nick}/base/5_2_route.json",
                 f"run/logs/asap7/{nick}/base/6_report.json",

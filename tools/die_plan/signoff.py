@@ -62,7 +62,8 @@ CHECKS (each PASS / FAIL / NOT RUN; SIGNED only if every blocking check PASSes):
   drc           routed DRC count = 0 (ORFS 5_2_route.json detailedroute__route__drc_errors, else the record /
                 5_route_drc.rpt), BOUND to the exact database that is signed (route_bind.py: byte-identical or geometry-
                 equal to the router's own checkpoint, a receipt naming these bytes, or the router count plus the
-                check_drc markers the later edits ADDED); an unbound count is NOT RUN                      blocking
+                check_drc markers the later edits ADDED and open nets, antenna then re-measured; databases of the frozen
+                legacy set without a checkpoint: router iteration 0); an unbound count is NOT RUN          blocking
   antenna       antenna violating nets = 0 (5_2_route.json detailedroute__antenna__violating__nets)         blocking
 
 OCV / DERATES: the verdict applies NO timing derate; (OWNER 12.24b/c) TT setup is nominal (no setup uncertainty), FF
@@ -394,7 +395,8 @@ def container_path_preflight(libconfig, work, corner):
 
 SIGNOFF_BUNDLE = ("signoff.py", "sdc_lint.py", "face_guard.py", "io_hold_qualification.py", "pair_skew.tcl", "clock_family.tcl",
                   "kit_modes.py", "data_droop.py", "core_io_reference.py", "signoff_profile.py",
-                  "netlist_alias_check.py", "fwd_pad_check.py", "route_bind.py", "route_digest.py", "post_edit_drc.py")
+                  "netlist_alias_check.py", "fwd_pad_check.py", "route_bind.py", "route_digest.py", "route_geom.py", "route_rule.py",
+                  "route_legacy_index.txt", "post_edit_drc.py")
 # P-MERGED-GDS-NOT-RUN (QC-DRT-ECO-R2 11-26): an ECO pass dir runs the STAGED signoff.py; without these three the merged-GDS gate import fails and the
 # fail-closed branch records "NOT RUN" on kits that bind only generated memory macros (gate_check = not applicable): 5 QC kits held by that alone.
 OPTIONAL_SIGNOFF_BUNDLE = ("kit_tap_related_pairs.tcl",   # DIE-TIMING 11-30: never staged, so no record carried related_pairs.json
@@ -2334,19 +2336,31 @@ def route_counts(disc):
     return r
 
 
-def bind_route(disc, route, out, image=IMAGE, docker="sudo docker"):
+def odb_sha_before(disc):
+    """sha256 of the routed database the timing sessions are about to read (route binding: it must not change under them)"""
+    try:
+        return _sha_file(disc["odb"])
+    except (OSError, KeyError, TypeError):
+        return None
+
+
+def bind_route(disc, route, out, image=IMAGE, docker="sudo docker", consumed_sha=None):
     """SIGNOFF-INTEG A 12-03: the router's DRC count is used only when it describes the exact database signed (route_bind.py).
     route["drc"] becomes the bound count (report count + markers added after routing), None when it cannot be bound."""
     try:
         import route_bind as RB
-        b = RB.bind(disc["odb"], disc["base"], disc.get("kit"), route.get("drc"), route.get("drc_source"), out, image, docker)
-        RB.remember(disc["base"], b)
+        b = RB.bind(disc["odb"], disc["base"], disc.get("kit"), route.get("drc"), route.get("drc_source"), out, image, docker,
+                    consumed_sha=consumed_sha, report_antenna=route.get("antenna_nets"), drc_rpt=disc.get("drc_rpt"))
+        RB.remember(disc["base"], b, out)
     except Exception as exc:  # noqa: BLE001 - fail closed
         b = dict(state="UNBOUND", report_drc=route.get("drc"), drc=None, source=None,
                  reason=f"route DRC record not bound to the final database (binding not evaluated: {type(exc).__name__}: {str(exc)[:200]})")
     r = dict(route, binding=b, drc=b.get("drc"), drc_source=b.get("source") or route.get("drc_source"))
     if b.get("state") == "UNBOUND":
         r["drc"] = b["report_drc"] if (b.get("report_drc") or 0) > 0 else None       # a reported violation still FAILs
+    elif b.get("antenna_source"):
+        # the database is not the router's: its antenna count is the one measured on it (None = not measured -> NOT RUN)
+        r["antenna_nets"], r["antenna_source"] = b.get("antenna"), b["antenna_source"]
     return r
 
 
@@ -2361,6 +2375,12 @@ def drc_check(route):
                   seed=b.get("seed"), digest={k: (b.get("digest") or {}).get(k) for k in
                                               ("seed_digest", "final_digest", "equal", "added_fillers")} if b.get("digest") else None,
                   report_count=b.get("report_drc"), added=b.get("added"))
+        opens = (b.get("digest") or {}).get("opens")
+        if opens:
+            kw["open_nets"] = opens.get("open")
+        if b.get("legacy"):
+            kw["legacy"] = {k: b["legacy"].get(k) for k in ("basis", "route_log_utc", "image", "top_layer", "markers_total",
+                                                             "markers_exempt", "exempt_nets")}
         if state == "UNBOUND":
             kw["reason"] = b.get("reason")
         elif b.get("markers"):
@@ -3314,6 +3334,7 @@ def cmd_run(a):
     droop, dinfo = None, None
     if getattr(a, "droop_check", False):
         droop, dinfo = droop_check_tcl(disc)
+    consumed = None if a.dry else odb_sha_before(disc)
     with cf.ThreadPoolExecutor(len(corners)) as ex:
         futs = {c: ex.submit(run_corner, c, disc, out, a.image, a.docker, a.dry, a.ff_vclk, droop, mpol, retain_clock, parent_targets, parent_std_limit) for c in corners}
         rec["corners"] = {c: f.result() for c, f in futs.items()}
@@ -3349,7 +3370,7 @@ def cmd_run(a):
         if proof:
             rec["clock_period_evidence"] = proof
     rec["face_guard"] = run_face_guard(disc, (ports or {}).get("clock_ports", ()), out / "tt" / "libraries.json")
-    rec["route"] = bind_route(disc, route_counts(disc), out, a.image, a.docker)
+    rec["route"] = bind_route(disc, route_counts(disc), out, a.image, a.docker, consumed)
     rec["latch_swap"] = latch_swap_check(disc)
     evaluate(rec, a.insertion_target)
     band = insertion_band_record(disc["kit"]) if disc.get("kit") else None   # KW-FIX-4/BAND: information for die STA, not a reason

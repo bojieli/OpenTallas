@@ -374,7 +374,7 @@ def main(argv=None):
         if f.is_file() and f.name in ("1_2_yosys.v", "6_final.v", "6_final.sdc", "clock_period.txt"):
             shutil.copy(f, b2 / f.name)
     shutil.copy(drc, sr / "reports" / plat / des / "base" / "5_route_drc.rpt")
-    RB.router_receipt(b2 / "6_final.odb", drc, "capskew ECO incremental route")     # route binding: this copy is the database the ECO's router wrote
+    RB.router_receipt(b2 / "6_final.odb", drc, "capskew ECO incremental route", out / "ins" / "route.log")     # route binding: this copy is the database the ECO's router wrote
     HR.run(HR.signoff_cmd(rt, b2, kit, a.name, out / "so_out", a.sign_image), out / "so.log", False,
            env=dict(os.environ, OT_SIGNOFF_PROFILE="minimal"), cwd=str(rt))
     sj = out / "so_out" / "signoff.json"

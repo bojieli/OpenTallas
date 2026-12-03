@@ -4,6 +4,10 @@ import re
 from pathlib import Path
 
 
+# the route-binding pre-hook save (tools/die_plan/route_rule.py): first statement of the post-route wrapper
+OT_PREHOOK = '# OT_PREHOOK (SIGNOFF-INTEG A): at POST_DETAIL_ROUTE keep the router\'s database before any hook edits it; the sign-off compares with it\nif {![info exists ::ot_prehook_saved] && [info exists ::all_args] && [lsearch -exact $::all_args -output_drc] >= 0} {\n  set ::ot_prehook_saved 1\n  write_db $::env(RESULTS_DIR)/5_2_route.prehook.odb\n  puts "OT_PREHOOK_ODB sha1 [lindex [exec sha1sum $::env(RESULTS_DIR)/5_2_route.prehook.odb] 0] 5_2_route.prehook.odb"\n}\n'
+
+
 def _value(config, key):
     values=re.findall(r'^(?:override\s+)?export\s+'+re.escape(key)+r'\s*=\s*(.*?)\s*$',config,re.M)
     return values[-1] if values else None
@@ -39,7 +43,8 @@ puts "OT_CLOCK_OVERPASS data $::env(MIN_ROUTING_LAYER)-$::env(MAX_ROUTING_LAYER)
         if previous and not re.fullmatch(r'/work/[A-Za-z0-9_./-]+',previous):
             raise ValueError(f'{var}: cannot preserve nonliteral previous hook {previous!r}')
         action='clock_overpass_audit.tcl' if var=='POST_DETAIL_ROUTE_TCL' else 'clock_overpass.tcl'
-        pending[name]=(f'source {previous}\n' if previous else '')+f'source /work/{action}\n'
+        first=OT_PREHOOK if var=='POST_DETAIL_ROUTE_TCL' else ''
+        pending[name]=first+(f'source {previous}\n' if previous else '')+f'source /work/{action}\n'
         config+=f'override export {var} = /work/{name}\n'
     receipt=dict(schema='opentallas.s81.clock_overpass.v1',clock_top='M6',data_top='M5',parent_obs='M6',pg_top='M6',
                  child_obs=child_obs,added_signal_cycles=0,
