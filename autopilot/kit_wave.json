@@ -38746,7 +38746,20 @@
      "release": [],
      "follow_plan": false,
      "cause": "The stock guided SerDes encoder crowding drove GRT to 20,438 overflow. The changed focused AM-only probe cleared overflow but stops at TT setup -113.99 ps on reset relays.",
-     "reason": "Current t16 stock package retains the congested encoder and RM guides and omits the CHN clock pad. Preserve the checkpoint and hold full routing until the exact revised placement plus paired TT/FF reset-clock proof closes the measured reset relay paths."
+     "reason": "Current t16 stock package retains the congested encoder and RM guides and omits the CHN clock pad. Preserve the checkpoint and hold full routing until the exact revised placement plus paired TT/FF reset-clock proof closes the measured reset relay paths.",
+     "proved_exact_releases": [
+      {
+       "item": "serdes__t16",
+       "attempt": "private",
+       "kit": "epyc10:/srv/opentallas-scratch2/claude/S81-SERDES/t16_rrlpad_1203/gen/serdes__t16",
+       "released_odb": "epyc10:/srv/opentallas-scratch2/claude/S81-SERDES/t16_rrlpad_1203/gen/serdes__t16/run/results/asap7/dp_serdes__t16/base/eco_rrlpad_review.odb",
+       "released_odb_sha256_prefix": "9cec369a91a0",
+       "base_3_place_sha256_prefix": "00a40e414970",
+       "review": "S81R3-REV-1203-a7d1adf9 GOOD",
+       "proof": "gate-frame global-route STA paired: TT setup -113.993 -> -39.939 ps, TT hold 25.246 unchanged; FF hold 11.840 unchanged, FF setup -25.889 -> 45.743; epyc10 S81-SERDES/t16_reset_pair_1203/r3_pg_{TT,FF}.log",
+       "authority": "COORD decision 2026-12-03: release for exactly this ECO placement, private route; wave item and every other ODB stay held; counts only through normal sign-off"
+      }
+     ]
     }
    ],
    "planned_events": [
