@@ -538,7 +538,15 @@ def _cands(seq):
     return made, cand
 
 
+# QC-R5 12-03: `[ -f L/.rt_launch_ok ] || { ... rt_launch_tree.sh ... }` is a test of a tree the line composes itself, never a required input:
+# every kit stage resumed on a new rt was refused NOT-RUN SETUP (slw_su_l1__cla2a78701, sle_st_a_v1__cl989804f6 geom_run, 12-03 06:38).
+def _composed(seq):
+    return [seq[i + 2].rstrip("/")[:-len("/.rt_launch_ok")] for i in range(len(seq) - 2)
+            if seq[i] in ("[", "[[", "test") and seq[i + 1] in ("-f", "-e") and seq[i + 2].endswith("/.rt_launch_ok")]
+
+
 made, cand = _cands(_seqs(toks))
+made += _composed(_seqs(toks))
 _dd = (d or "").rstrip("/")
 _under = lambda p, b: bool(b) and (p == b or p.startswith(b + "/"))
 for p in dict.fromkeys(cand):

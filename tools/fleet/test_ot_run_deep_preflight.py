@@ -253,3 +253,12 @@ def test_fetch_inputs_action_paths_are_not_setup_errors():
                                                         "skip": M.stage_skip_paths([], [], ["python3 /srv/t/ot_action.py --input " + tree
                                                                                             + " --fetch-inputs"])}) + "\\n").stdout)
     assert not any(t.startswith("NOT-RUN SETUP missing input " + tree) for _s, t in rows)
+
+
+def test_composed_rt_launch_tree_is_not_a_missing_input(tmp_path):
+    tree = "/srv/opentallas-scratch2/zz_qc_r5_absent/rt_tools_launch/ev@abc+pin"
+    line = "[ -f %s/.rt_launch_ok ] || { bash \"$R\"/tools/autopilot/rt_launch_tree.sh; }; cd %s && ls" % (tree, str(tmp_path))
+    assert [r for r in run_local(tmp_path, ["bash", "-c", line], str(tmp_path)) if r[0] == "refuse"] == []
+    # control: a plain input under the same absent tree is still refused
+    r = run_local(tmp_path, ["bash", "-c", "cat %s/tools/x.json" % tree], str(tmp_path))
+    assert r and r[0][0] == "refuse" and "missing input" in r[0][1]
