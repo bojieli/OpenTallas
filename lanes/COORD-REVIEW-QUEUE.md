@@ -52784,3 +52784,4 @@ FAILED [AUTOPILOT e746ad5ce3a4] 2026-12-03 11:47:40 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-03 11:48 PST HOST-DOWN epyc9 since 12-03 19:47 UTC: Connection to 185.8.106.92 port 22 timed out
 - 2026-12-03 11:48 PST WAIT-STATE [KIT-WAVE -> S81-INT-R3] WAIT-VISUAL s81/serdes__t12: missing lanes/GEOM-REVIEW.md GOOD / OK / ISSUES-ACCEPT verdict line for s81/serdes__t12; reviewer lane S81-INT-R3 (fallback INT-R3); reason: WAIT-VISUAL: view the placement and record a GEOM VERDICT with kit=epyc8:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/485bc8164f/items/serdes__t12/attempt_2/gen/serdes__t12
 - 2026-12-03 11:50 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: S81 svc_hi_dsdv_svc_rs__t6 PLACE-GP owner kw43-wave-1109n (65 min since queued, intel2). 
+- 2026-12-03 11:52 PST HOST-UP epyc9 after 5 min
