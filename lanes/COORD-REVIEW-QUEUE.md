@@ -52795,3 +52795,4 @@ FAILED [AUTOPILOT e746ad5ce3a4] 2026-12-03 11:47:40 PST AUTOPILOT -> KIT-WAVE-3:
   Record /home/ubuntu/coord/autopilot/publish_gate/qwen_kvsys/06b275ea13010c023da443e9df9b681f75627ce56fcd0c9e1be7434fa10d4d5f.full.json
 - 2026-12-03 11:57 PST HOST-UP epyc9 after 10 min
 - 2026-12-03 11:59 PST HOST-UP epyc9 after 12 min
+- 2026-12-03 11:59 PST DIED [S81-LEAF-FP] ot-run oth-ubuntu-2139955-1796312794 on ubuntu: rc=2 after 15208 s, ended 11:59:54, log /tmp/claude-1000/-home-ubuntu-OpenTallas/115f08c6-6829-4439-be2b-47b4783c550b/scratchpad/S81-LEAF-FP/probe/otrun_t74_court.log, cmd: --mem 40 --threads 8 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/S81-LEAF-FP/probe/t74_court --disk 15 -- env OT_LEC_ASYNC=0 OT_LAN | class=NO-PATTERN cause=rc 2 after 15208 s; the log holds only ot-run lines (the command wrote its output to its own files)
