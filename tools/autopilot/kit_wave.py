@@ -4686,6 +4686,8 @@ RULES = [
      "infra (docker rc 125: container not created)"),
     # PLACE-LOST-1125 (QC-PLACELOST): a PLACE client unit that ended without a terminal rc (RESTAGE / cancel stop, lost unit) has
     # no design content; 26 such rows were UNCLASSIFIED and routed to design owners as place FAILs
+    ("INFRA", r"^place_service$", r"PLACE-SERVICE-STALE",
+     "a previous PLACE still owns this attempt directory; wait or use a separate attempt"),
     ("INFRA", r"^place$", r"KW_PLACE_LOST|KW_PLACE_STOPPED",
      "infra (PLACE client ended without a terminal rc: stopped by a wave move / cancel or lost; no design result)"),
     # WF-1 11-14 (OWNER "remove process frictions"; EXPERT-REVIEW-6 #2): a unit stopped from outside (systemd / operator signal
@@ -12453,7 +12455,15 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
 
     G, hub, W, T = sp["gen_host"], sp["hub"], sp["work"], sp["item"]
     K = f"{W}/gen/{T}"                                   # gen.py phys --out W/gen: kit W/gen/T, runner W/gen/run_kit.sh
-    if not resume_reviewed and sp.get("place_spill_hosts") is not None and not (out / "place_service.json").exists():
+    svc_file = out / "place_service.json"
+    saved_place = PPV.load(svc_file)
+    saved_kit = str(saved_place.get("kit") or "")
+    core_place = sp.get("kind") == "core" and bool(sp.get("core_kit"))
+    same_place_work = saved_kit == K or (core_place and saved_kit.startswith(f"{W}/gen/"))
+    foreign_place = svc_file.exists() and (
+        not same_place_work or saved_place.get("spec_sha256") not in (None, spec_sha256)
+    )
+    if not resume_reviewed and sp.get("place_spill_hosts") is not None and (foreign_place or not svc_file.exists()):
         try:
             place_dispatch_limits(sp, G, hub, sp.get("place_spill", True))
         except ValueError as e:
@@ -12901,8 +12911,6 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
         (out / "result.json").write_text(json.dumps(res, indent=1))
         return 0
 
-    svc_file = out / "place_service.json"
-
     def save_svc(svc):
         tmp = svc_file.with_suffix(".tmp")
         tmp.write_text(json.dumps(svc, indent=1) + "\n")
@@ -13023,9 +13031,10 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
         else:
             argv = otrun(m, t, K, cmd, [G])
             argv[1:1] = limits
-        unit = "kwp-" + hashlib.sha256(str(out.resolve()).encode()).hexdigest()[:20]
+        unit = "kwp-" + hashlib.sha256(f"{out.resolve()}:{spec_sha256}".encode()).hexdigest()[:20]
         svc = {"schema": "opentallas.kw_place_service.v1", "unit": unit, "argv": argv, "kit": K, "host": G,
-               "started": time.time(), "log": str(out / "place.live.log"), "launch": "prepared"}
+               "started": time.time(), "log": str(out / "place.live.log"), "launch": "prepared",
+               "spec_sha256": spec_sha256}
         save_svc(svc)
         inner = " ".join(shlex.quote(a) for a in argv)
         event_env = os.environ.get("OT_RUN_EVENT_ENV")
@@ -13055,6 +13064,19 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
         if why:
             return fail("lec_tools_preflight", "KW_FUTURE_LEC FAIL " + why)
     time.sleep(max(0.0, float(sp.get("start_delay_s") or 0)))   # stagger a tick's burst of items (gen-host sshd)
+    if foreign_place:
+        unit = saved_place.get("unit")
+        # Never attach to a different spec's PLACE. Preserve the client and any
+        # detached proof if it may still be using this attempt's output path.
+        if same_place_work or not unit or unit_probe(unit, timeouts=(60,)) not in PLACE_TERMINAL_UNIT_STATES:
+            return fail("place_service", f"PLACE-SERVICE-STALE: {unit or 'unknown client'} owns {saved_kit or 'unknown kit'}; expected {K}")
+        archive = Path(tempfile.mkdtemp(prefix="place-service-stale.", dir=out))
+        svc_file.replace(archive / svc_file.name)
+        for name in ("place.live.log", "place.log"):
+            log = out / name
+            if log.exists():
+                log.replace(archive / name)
+        print(f"KW_PLACE_STALE_SERVICE {unit}: preserving foreign kit {saved_kit} in {archive}; now generating {K}", flush=True)
     if svc_file.exists() and set_aside_stale_service(None):
         pass                                             # stale service of an earlier drive: regenerate below
     if svc_file.exists():
