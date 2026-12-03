@@ -53241,3 +53241,9 @@ FAILED [AUTOPILOT e67c945ec182] 2026-12-03 13:17:05 PST AUTOPILOT -> KIT-WAVE-3:
   NOT on this path: S81 dv_mu_calendar(_phys), xs_field_calendar / xs_kslot_check compare residues (code reading only, records not re-run); mu_calendar.compile_calendar is linear; QC dcal ROMs / ctx records use no periodic frame.
   F2 refusal on the r16 rows (768 beat) re-run with the fixed compiler: still none in 400 tries.
   Open weaknesses, not fired (mu_opcal / mu_calendar owner): compile_frame and check_kv_programme compare adjacent sorted intervals only (a nested other-user interval behind a same-user kv.lp overlap could pass); mu_d2d_ovl.build(pair_calendar) rebinds mu_calendar.LAYER_WINDOWS for the whole process.
+- 2026-12-03 13:22 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-03 13:22 PST: 273 running jobs, PROGRESSING 252, PLATEAU 5, SLOW 11, NO-PROGRESS 5 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS intel2 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 45.4 h job 47.9 h: no new meaningful log line for 45.4 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS intel2 svc_hi_dsdv_svc_rs__t6 3_5_place_dp stage 44.6 h job 47.7 h: no new meaningful log line for 44.6 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc7 kv_c0d7 drt stage 41.3 h job 41.3 h: no new meaningful log line for 40.7 h; last: [INFO DRT-0195] Start 0th optimization iteration.
+  NO-PROGRESS epyc9 s81_c085 drt stage 41.3 h job 41.3 h: no new meaningful log line for 20.3 h; last: elapsed time = 24:05:24, memory = 115066.14 (MB).
+  NO-PROGRESS intel2 svc_hi_dsdv_svc_rs__t6 3_5_place_dp stage 6.7 h job 9.5 h: no new meaningful log line for 6.4 h; last: [INFO DPL-1101] Legalizing using diamond search.
