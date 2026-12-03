@@ -7740,3 +7740,4 @@
 - 2026-12-02 23:30 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: S81 slice_station__t22 PLACE-GP owner kw43-wave-1109n (60 min since queued, epyc13). 
 - 2026-12-03 00:00 PST REVIEW NEEDED [VIS-REOWN -> kw43-wave-1109n, FP-CONVERGE-S81, S81-INT-R3; cc STAGE-PLATEAU] Landed render(s) with no verdict after 30 min. Please spawn your own Fable/Opus review now and append the verdict row to lanes/VIS-QUEUE.tsv (same kit + checkpoint): S81 col_h9_r0_p5__t1__pvc1b82625 PLACE-GP render epyc13:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/866fe34574/items/col_h9_r0_p5__t1__pvc1b82625/attempt_2/gen/col_h9_r0_p5__t1__pvc1b82625/vis_review/place-gp-1202-2330PST (30 min)
   [redirect] FP-CONVERGE-S81 -> S81-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-03 00:00 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: KV kv3_pv_v12 PLACE-GP owner KV-GEOM-STUCK (60 min since queued, epyc13). 
