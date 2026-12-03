@@ -35,7 +35,7 @@ module tb_dsfd_svc_pc;
             if ($urandom % 5 == 0) begin wd = 1; kwd_i = kwd_i + 1; end
         end
         @(negedge ck); qrq = 0; rv = 0; rk = 0; wd = 0;
-        repeat (10) @(posedge ck);
+        repeat (`ifdef OT_SVC_PCPIPE 10 + `OT_SVC_PCPIPE `else 10 `endif) @(posedge ck);
         if (cq != N || cr != N || krk_o != krk_i || kwd_o != kwd_i) err = err + 1;
         $display("requests %0d/%0d responses %0d/%0d rk %0d/%0d wd %0d/%0d errors %0d", cq, N, cr, N, krk_o, krk_i, kwd_o, kwd_i, err);
         $display("TB_SVC_PC %s", err == 0 ? "PASS" : "FAIL");
