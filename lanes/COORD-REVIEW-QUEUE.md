@@ -47569,3 +47569,4 @@ FAILED [AUTOPILOT 22027d0c493e] 2026-12-02 18:24:56 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-02 18:34 PST HOST-UP epyc13 after 5 min
 - 2026-12-02 18:35:14 PST AUTO-RESIGN [AUTOPILOT -> COORD, die owners] s81/col_h9_r2__t1__clc9ad8f7e__pv45d0c698 late-ECO EXHAUSTED, best TT 89.64 FF 6.16 DRV 101 DRC 0, no improvement at iteration 2; dir epyc7:/srv/opentallas-scratch2/claude/auto-resign/eco/s81/col_h9_r2__t1__clc9ad8f7e__pv45d0c698__bc448a87 | s81/slice_station__t50__cl39451317 near miss enters late-ECO on flow-20261117-xj-s81: TT 15.92 FF -29.77 DRC 0, fails hold_ff | s81/col_h9_r2__t1__clc9ad8f7e__pv45d0c698 needs a lane: one late-stage iteration per routed form, no second loop, GEOMETRY + REDESIGN: TT 89.64 FF 6.16 DRC 0, fails drv
 - 2026-12-02 18:35 PST HOST-UP epyc13 after 5 min
+- 2026-12-02 18:35 PST HOST-UP epyc13 after 6 min
