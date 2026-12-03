@@ -38675,6 +38675,19 @@
      "renewed_at": 1796176007.337848,
      "raw_merged_report": "epyc13:/srv/opentallas-scratch2/claude/S81-CRS4/core-gds-inputs-1201/merged_rep_proof/merged_gds_drc/verdict.json",
      "raw_merged_report_sha256": "4a80e4320a83644cd6436d41686bdd464d063fc4d05632178a12803c88efe75c"
+    },
+    {
+     "id": "s81-serdes-t16-cong-reset-1203",
+     "plan_sha": "485bc8164fe851f05091c6643c3edce7a3d90722c0289d553af5d191c2300894",
+     "items": [
+      "serdes__t16"
+     ],
+     "owner": "S81-SERDES",
+     "route": true,
+     "release": [],
+     "follow_plan": false,
+     "cause": "The stock guided SerDes encoder crowding drove GRT to 20,438 overflow. The changed focused AM-only probe cleared overflow but stops at TT setup -113.99 ps on reset relays.",
+     "reason": "Current t16 stock package retains the congested encoder and RM guides and omits the CHN clock pad. Preserve the checkpoint and hold full routing until the exact revised placement plus paired TT/FF reset-clock proof closes the measured reset relay paths."
     }
    ],
    "planned_events": [
