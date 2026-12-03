@@ -49817,3 +49817,4 @@ FAILED [AUTOPILOT b652b770d6e9] 2026-12-03 02:45:31 PST AUTOPILOT -> KIT-WAVE-12
 - 2026-12-03 02:46 PST CANCELLED [FLEET-WATCH-1015 -> KV-OWN-HG-R2, KV-OWN-HG-R3, KV-INT-R3] UNSIGNABLE watchdog cancelled 1 job(s) (>3 h, measured unable to sign; ot-run --cancel --reason design): epyc9 oth-ubuntu-1653928-1796259011 kv3_hgi_v1 (GRT overflow flat: overflow 42339 at iteration 5 -> 42247 at iteration 10: flat for 5 iterations; job age 9.6 h; NOTICE ; he job's scope; per-host '0 scope(s)' lines above mean nothing was left to stop)). Evidence lanes/CANCEL-UNSIGNABLE-1120.tsv; kit dirs kept.
   [redirect] KV-OWN-HG-R2 -> KV-INT-R3 (chain end KV-OWN-HG-R3 is dead per LIVE-LANES.tsv; die integrator)
   [redirect] KV-OWN-HG-R2 -> KV-OWN-HG-R3 (stood down; chain KV-OWN-HG-R2 > KV-OWN-HG-R3)
+- 2026-12-03 02:49 PST HOST-DOWN epyc13 since 12-03 10:47 UTC: timeout
