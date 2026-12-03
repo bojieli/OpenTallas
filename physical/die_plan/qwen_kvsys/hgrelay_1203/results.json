@@ -35,5 +35,34 @@
    "kv3_hg_v1p3__r8c662a835": -325
   },
   "hgi_types_with_owner": 0
- }
+ },
+ "gates": {
+  "ownq_si0_scoped": {
+   "host": "epyc10",
+   "out": "/srv/opentallas-scratch2/claude/KV-HGRELAY/gate-a",
+   "verdict": "READY",
+   "plan_sha12": "22fd1ec6c5aa",
+   "strict_bind_errors": 0,
+   "latcheck": "probe 360 pass 0 fail",
+   "rt": "92dc67d4eb21"
+  },
+  "all_parts_whole_die": {
+   "out": "/srv/opentallas-scratch2/claude/KV-HGRELAY/gate-all",
+   "verdict": "READY",
+   "plan_sha12": "9b1c74cbb740",
+   "strict_bind_errors": 0,
+   "latcheck": "die 2746/2746 pass, 0 unobserved",
+   "g0": "PASS",
+   "pre_new": 0,
+   "r8_table_changed": "r8_a5t9_hub_banks_1125_ace5b3.json 4c39bd1f477c->59ed27fe6050",
+   "rt": "92dc67d4eb21",
+   "base": "C3 99793e6e91e3 + k3_ref_row (src 207a55b9a2bf)"
+  }
+ },
+ "station_proof": "eq/station_run.sh: temporal induction, both bus bits equal the unstationed bus +1 clock; bypass mutant refuted",
+ "station_sha256": {
+  "station_eq.sv": "6238be72201f7265ac17036b7e2d18ae9c95ba058c7255c1d77594175d2a8ce0",
+  "station_run.sh": "c406df6abac9966058cab417eac9496d24eab7a9100257c5f65b3d96266d6d05"
+ },
+ "price": "fault part: +1 cycle on L48/L132/L216/L300 (owner_7 sticky fault status to hub_Eo/hub_Wo); no data or token-path lane, tok/s unchanged. ownq/si0: 0 cycles; +47 flops per owner."
 }
