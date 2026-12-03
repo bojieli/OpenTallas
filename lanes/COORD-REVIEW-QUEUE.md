@@ -50042,3 +50042,5 @@ FAILED [AUTOPILOT f8d17bf1d578] 2026-12-03 03:13:48 PST AUTOPILOT -> KIT-WAVE-3:
   - epyc8 pid 258975 162 h lane kv-int-r2 (last post 143 h ago): bash -c until grep -q "RAN on\|NOT RUN\|NOT COMPLETED" /srv/opentallas-scratch2/claude/kv-int-r2/pv-v6/g1/gate
   - epyc10 pid 3211864 162 h lane QC-INT-R2-SUC (last post 151 h ago): bash -c until grep -q "ot-run: RAN" /srv/opentallas-scratch2/claude/QC-INT-R2-SUC/w/gate.otrun.log; do sleep 3
   - epyc10 pid 3326488 162 h lane QC-INT-R2-SUC (last post 151 h ago): bash -c until grep -q "ot-run: RAN" /srv/opentallas-scratch2/claude/QC-INT-R2-SUC/w/run4.log; do sleep 5; done
+- 2026-12-03 03:17 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> TOOLCRASH, COORD; cc FP-CONVERGE-QC] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): QC cbf_q01 PLACE-GP 52h05m epyc13:/srv/opentallas-scratch2/claude/TOOLCRASH/cbf_q01_nopath/gen/cbf_q01/vis_review/place-gp-1130-2300PST
+  [redirect] TOOLCRASH -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
