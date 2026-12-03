@@ -423,6 +423,9 @@ def export_wait(s, exported, verdicts, needs_mgd):
         if found is None:
             return "export", "not exported to the AGIdock index"
         el, sha = found
+    last = [r for r in verdicts or [] if len(r) > 5 and r[1] == sha and r[5] in ("PASS", "FAIL")]
+    if last and last[-1][5] == "FAIL":      # a FAIL holds the record whatever its date
+        return "merged-drc", "merged DRC FAIL (exported as %s)%s" % (el, ": " + last[-1][6][:120] if len(last[-1]) > 6 and last[-1][6] else "")
     record = {"generated": s.get("generated"), "corners": {"ff": {"macro_libs": s.get("macro_libs") or []}}}
     if needs_mgd and needs_mgd(record):
         rows = [r for r in verdicts or [] if len(r) > 5 and r[1] == sha]

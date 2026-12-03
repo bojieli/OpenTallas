@@ -87,12 +87,16 @@ def dnc_held_units(coord, index_lines, ledger=None):
         units = {u["odb_sha"]: (u.get("host"), u.get("signoff")) for u in doc.values() if isinstance(u, dict) and u.get("odb_sha")}
     except (OSError, ValueError, AttributeError):
         pass
+    indexed = merged_drc_gate.index_held(Path(coord) / "lanes" / "COUNT-DO-NOT-COUNT.tsv",
+                                         Path(coord) / "lanes" / merged_drc_gate.VERDICTS.rsplit("/", 1)[-1])
     out = set()
     for ln in index_lines:
         f = ln.split("\t")
         if len(f) < 8:
             continue
         rid, places = f[3], []
+        if rid in indexed or f[7] in indexed:          # an INDEX:<die>/<element>/ hold: this record's own latest verdict is FAIL
+            out.add(rid)
         try:
             with gzip.open(Path(coord) / "signed-store" / "records" / rid[:2] / (rid + ".json.gz"), "rt") as fh:
                 e = json.load(fh)
@@ -183,6 +187,9 @@ def stop_rows(coord):
                 hold.append(f[0].strip())
     except OSError:
         pass
+    lanes = Path(coord) / "lanes"
+    hold += ["odb:" + x for x in sorted(merged_drc_gate.index_held(lanes / "COUNT-DO-NOT-COUNT.tsv",
+                                                                  lanes / merged_drc_gate.VERDICTS.rsplit("/", 1)[-1]))]
     return rev, hold
 
 
@@ -240,6 +247,9 @@ def credit_archived(cache, units, ledger, rev, hold, alias=None):
                 stop = stop or any(h == hh and pp.startswith(d.rstrip("/") + "/") for hh, pp in places if pp)
         for k in hold:
             h, _, d = k.partition(":")
+            if h == "odb":
+                stop = stop or d == u.get("odb_sha")
+                continue
             stop = stop or (bool(signoff) and h == host and signoff.startswith(d.rstrip("/") + "/"))
         if stop:
             continue
