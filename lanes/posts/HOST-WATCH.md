@@ -342,3 +342,4 @@
 - 2026-12-02 23:25 PST HOST-UP hub after 9 min
 - 2026-12-03 01:07 PST HOST-DOWN epyc13 since 12-03 09:05 UTC: timeout
 - 2026-12-03 01:07 PST HOST-DOWN epyc13 since 12-03 09:05 UTC: timeout
+- 2026-12-03 01:07 PST HOST-DOWN epyc13 since 12-03 09:05 UTC: timeout
