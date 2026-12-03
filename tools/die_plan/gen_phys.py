@@ -9331,6 +9331,8 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
            *(["export OT_RELAY_MID_FIT = 1"] if macros and (_relay_mid_fit(P.budgets, tn) or _core_pin_relay(P.budgets, tn) or _stage_seat_on(P, tn)) else []),
            *(["export OT_RELAY_MID_FIT_CHAIN = 1"] if macros and (_relay_mid_fit_chain(P.budgets, tn) or _stage_seat_on(P, tn)) else []),
            *(["export OT_RELAY_MID_STAGGER = 1"] if macros and _relay_mid_stagger(P.budgets, tn) else []),
+           # S81-STATION-R3 12-03 (relay_mid.tcl THIN, opt-in GEN env, unset = unchanged kits): clusters of <= N flops try their line at every margin before a ring seat
+           *([f"export OT_RELAY_MID_FIT_THIN_FF = {int(os.environ['OT_RELAY_MID_FIT_THIN_FF'])}"] if macros and os.environ.get("OT_RELAY_MID_FIT_THIN_FF") else []),
            *_ft_polarity_local_exports(P.budgets, tn, kd),
            *_ft_lane_mono_exports(P.budgets, tn, P.name, bool(t.get("ft_slots"))),
            *([f"export OT_RELAY_FALLBACK_MAX_FRAC = {_relay_fallback_max_frac(P.budgets, tn):g}"]
