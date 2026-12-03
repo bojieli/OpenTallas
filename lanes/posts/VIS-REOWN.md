@@ -8646,3 +8646,4 @@
   [redirect] FP-CONVERGE-S81 -> S81-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-03 09:20 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: KV kv3_pc_v1__cl7f648944 PLACE-GP owner KV-ALLFIX (65 min since queued, epyc13). 
 - 2026-12-03 09:30 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: S81 col_h9_r1__t1__cl49d7a23e__pv49636389 PLACE-GP owner kw43-wave-1109n (60 min since queued, intel2). 
+- 2026-12-03 09:50 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: S81 col_h9_r1__t1__cl49d7a23e__pv8ea75ee5 PLACE-GP owner kw43-wave-1109n (65 min since queued, epyc13). 
