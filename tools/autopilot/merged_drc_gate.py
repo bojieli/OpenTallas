@@ -5,7 +5,13 @@ merge, so there is nothing to check).  Records signed off before SINCE stay coun
 real violation are held by mark-only KNOWN-DEFECT rows in lanes/COUNT-DO-NOT-COUNT.tsv.  Records signed off from SINCE on count
 only with a PASS row in lanes/MERGED-DRC.tsv (tools/autopilot/merged_drc_queue.py writes it):
 
-  odb_sha <tab> record_sha <tab> host:signoff_dir <tab> die <tab> element <tab> PASS|FAIL|UNVERIFIABLE|ERROR <tab> detail <tab> date
+  odb_sha <tab> record_sha <tab> host:signoff_dir <tab> die <tab> element <tab> PASS|FAIL|UNVERIFIABLE|ERROR|NONEXACT <tab> detail
+  <tab> date <tab> tool sha <tab> exact:<master>=<core odb sha>;... | nonexact:...
+
+SIGNOFF-INTEG 12-03 (exact core builds): column 10 states whether every hard core judged was the database the bound view was
+cut from.  A PASS marked nonexact, or dated EXACT_SINCE or later without an exact mark, is no PASS.  An appended NONEXACT row
+(merged_drc_queue.py audit --publish) voids the earlier unmarked PASS rows of that ODB: the record is pending again.  Rows are
+never edited, and a FAIL stands until a newer exact verdict.
 
 Pure functions without imports from the checkout: the counter's remote record scan embeds them as source (REMOTE_PY).
 """
@@ -14,6 +20,7 @@ import re
 GENERATED = r"^(ot_sram_|ot_rom_4096|ctl_sram_|d2d_sram_|ot_rf_|fakeram|qkd_hbm3e_phy|ot_qfd_serdes_112g)"
 SINCE = "2026-11-30T09:30:00"          # UTC, the record's `generated` stamp
 VERDICTS = "lanes/MERGED-DRC.tsv"
+EXACT_SINCE = "2026-12-04"             # ledger date column from which a PASS must carry the exact-core mark
 
 
 def mgd_hard_macros(record):
@@ -60,12 +67,32 @@ def _rows(path):
     return rows
 
 
+def row_exact(f):
+    return len(f) > 9 and f[9].startswith("exact:")
+
+
+def effective_rows(rows):
+    """the rows that may decide: without the PASS rows that are not exact (marked nonexact, too new to be unmarked, or voided
+    by a later NONEXACT row of the same ODB)"""
+    voided = {}
+    for i, f in enumerate(rows):
+        if f[5] == "NONEXACT":
+            voided[f[0]] = i
+    out = []
+    for i, f in enumerate(rows):
+        if f[5] == "PASS" and not row_exact(f):
+            if (len(f) > 9 and f[9].startswith("nonexact")) or (len(f) > 7 and re.match(r"\d{4}-\d\d-\d\d", f[7]) and f[7] >= EXACT_SINCE) or i < voided.get(f[0], -1):
+                continue
+        out.append(f)
+    return out
+
+
 def latest_verdicts(rows):
     """COREGDS-R2 (COORD 12-01): the LATEST decisive verdict per ODB wins (the ledger is append-only, so file order is time order).
     A FAIL from a tool older than the in-tool witness fix (3904d958155) is superseded by any newer PASS/FAIL row of the same ODB; UNVERIFIABLE /
     ERROR rows decide nothing.  Optional 9th column = the tool sha that judged the row (informative).  -> {odb_sha: row}"""
     last = {}
-    for f in rows:
+    for f in effective_rows(rows):
         if f[5] in ("PASS", "FAIL") and f[0]:
             last[f[0]] = f
     return last

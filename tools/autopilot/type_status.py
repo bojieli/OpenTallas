@@ -605,7 +605,8 @@ def export_state(here, coord, state_dir):
         verdicts = []
     sys.path.insert(0, here)
     try:
-        from merged_drc_gate import mgd_needed
+        from merged_drc_gate import effective_rows, mgd_needed
+        verdicts = effective_rows([f for f in verdicts if len(f) >= 6])     # SIGNOFF-INTEG 12-03: non-exact PASS rows
     except ImportError:
         mgd_needed = None
     return exported, verdicts, mgd_needed
