@@ -53313,3 +53313,16 @@ FAILED [AUTOPILOT fcce4ced4200] 2026-12-03 13:51:37 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-03 13:51 PST WAIT-STATE [KIT-WAVE -> KV-INT-R3] WAIT-VISUAL qwen_kvsys/kv3_hg_v3: missing lanes/GEOM-REVIEW.md GOOD / OK / ISSUES-ACCEPT verdict line for qwen_kvsys/kv3_hg_v3; reviewer lane KV-INT-R3 (fallback INT-R3); reason: WAIT-VISUAL: view the placement and record a GEOM VERDICT with kit=epyc13:/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100j-k3hgr-1203/items/kv3_hg_v3/gen/kv3_hg_v3
 - 2026-12-03 13:51 PST COLLECT [KV-PHYS-R4 collector -> COORD, KV-INT-R3] eo-c3cts: epyc9:/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100h-c3-1201/private/KV-PHYS-R4/kv3_hub_Eo_1203062413/gen/kv3_hub_Eo/run/results/asap7/dp_kv3_hub_Eo/base/4_cts.odb OT_TAP_INSERTION tap=clk_t25 sinks=217 ins_ps=248.2 skew_ps=11.2 OT_TAP_INSERTION tap=clk_t36 sinks=1200 ins_ps=258.4 skew_ps=26.4 OT_TAP_INSERTION tap=clk_t38 sinks=285 ins_ps=265.1 skew_ps=30.0 OT_TAP_CHECK WARN trees over 270 ps: clk_t114=295 clk_t155=327; re-pitch taps to <= 377 um (partition clock.tap_pitch_um)
 tns max -382.48 wns max -110.42 
+## 10. Arm B' attempt 2 FAILED the same way; two arms started (12-03 ~13:55 PST hub clock)
+Attempt 2 (one empty site around every new cell): same `[ERROR DRT-0255] Maze Route cannot find path of net net264811 in
+worker of routeBox ( 1187880 433770 ) ( 1191870 437760 )`. Analysis (RESULT.md): the router's own iteration-0 wire for that net
+sits on M8, which its guides (M1-M7) do not name; no ECO seating / pin-access cause found; root cause NOT determined.
+Still no post-route number for the +1 stage.
+Now running (sonnet sub-lanes, epyc8 jobs with --crit on COORD instruction):
+ ECO arm (attempt 3): from fals/Bp2/route/edit_grt_pre_drt.odb, detailed route with the kit's own layer limits / re-guide of
+   that net, then kit TT/FF sessions + DRC; and a verdict whether DRT-0255 is our eco session's defect (patch as
+   ~/TIMING-FUNDAMENTAL/fals/drt0255.patch, not committed) or TritonRoute's. Output fals/Bp3, RESULT.md "attempt 3".
+ GENERATOR arm (the one that counts): opt-in hop-stage option in tools/s81_dv/frame_band_plan.py modelled on qb_pin_cycle
+   (one relay bank per bus at the station outputs before the fan-out, emission delta recorded), unit tests, frame bench
+   off/on/failing-mutation, then option-on kit + fresh unchanged control through the normal full flow from synthesis.
+   Sparse worktree on the hub, branch timing-fundamental-hopstage, local commits only. Results: ~/TIMING-FUNDAMENTAL/gen/RESULT.md.
