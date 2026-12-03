@@ -1,0 +1,8 @@
+{
+ "master": "dsfd_cfifo_crs4",
+ "empty_cells": [],
+ "db_sha256": "be76a1e3db98eeabb130e39da5793ae596e08b82adafa2175e8d7995ae17aa09",
+ "view_lef_sha256": "61a548a2c002e317f6785e94aa559c18d7a4e06dc928fc0f8e4009191d6e0a26",
+ "gds_sha256": "68e51b19d53a77387937f7f861dfef7f31a220a3d841700c6d23efdb552acdf5",
+ "proof": "receipt.json (lane S81-COREGDS): source_db.sha256 bound to these GDS and LEF bytes by the producer's receipt; not regenerated"
+}
