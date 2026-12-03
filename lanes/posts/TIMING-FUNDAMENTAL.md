@@ -1,0 +1,136 @@
+# TIMING-FUNDAMENTAL
+
+## 1. Independent answer, written 12-03 04:08 PST (hub clock) BEFORE reading AUTOCLOSE.md / tools/die_plan/autoclose* (not opened yet)
+
+Evidence used so far: TYPE-STATUS 12-03 03:41, PLACE-CAUSES 12-01 (94 types, worst <=500 failing endpoints each), and a new
+read-only register-loop census of the same placed DBs (tool: ~/TIMING-FUNDAMENTAL/tool/loop_census.py, SCCs of the instance graph).
+
+Answer: YES, in principle, and it is a theorem, not a hope. A setup check asks that a value cross one launch->capture arc in
+one period. There are only two ways out: make the arc faster (placement, sizing, VT: no guarantee) or give the value more
+clock edges. The second is governed by retiming theory (Leiserson-Saxe): with freedom to add latency at a block's boundary
+the minimum period is  max( largest atomic delay ,  max over register cycles of  cycle delay / registers on the cycle ).
+"Any added cycles are fine" removes every feed-forward term. "Lower rate / interleaving is fine" (C-slow: C registers where
+there was one, or the same loop stepped every C-th cycle) multiplies the registers on every cycle by C and removes every
+loop term. What is left is the largest atomic delay: one cell + one unrepeated wire segment, or one macro arc; a macro arc
+longer than a period is covered by holding its address C cycles (multi-cycle access by construction). So for every class
+there is an exact construction; the real work is (a) knowing which class each failing arc is in, mechanically, from the
+netlist graph, (b) keeping the books on latency/rate per port so the compiler can follow, (c) doing it on the PLACED design,
+because the measured delay is wire + repeaters (PLACE-CAUSES: logic cells are 9% of the worst-path delay), so a logic-only
+(pre-placement) retimer cannot see it.
+
+Mechanism per class (predictions; shares come in section 2 from measurement):
+ FF   feed-forward flop->flop (start and end on no common register cycle): cut-set register insertion with lag bookkeeping.
+      Take a node on the failing path, X = its forward closure in the netlist graph; put one flop on EVERY edge entering X.
+      Exact always (it is a legal retiming lag of -1 on X); outputs inside X come one cycle later, the per-port lag table goes
+      to the compiler. Flops go where repeaters already sit (a repeater becomes a flop). Cost: cycles + flops + clock load; no rate.
+ LOOP start and end on a common register cycle with k registers. First check the loop is really long: predicted that most
+      failing loop arcs are small loops (few cells) whose path was dragged away by placement (PLACE-CAUSES class f, ends 4 um
+      apart, path 1.6 mm). Construction: every standard-cell SCC is placed as one cluster, so a loop has no long wire and every
+      long wire is feed-forward by construction. Only a loop that is physically forced to be long (through fixed macros/ports,
+      or a back-pressure chain across the tile) needs more: relay station on a valid/ready channel (exact, no rate loss), or
+      rate 1/C on that loop (clock-enable every C-th cycle + multicycle-C constraints; C-slow if the idle slots should carry
+      other contexts). Exact iff every signal entering/leaving the slowed island is elastic or scheduled on its tick.
+ MACRO path starts at a macro clk->q or ends at a macro pin: boundary flops seated at the pins (latency +1 per side, FF rule);
+      if the arc itself exceeds the period: C-cycle access (address held, capture on the C-th edge), rate 1/C on that port or
+      C phase-interleaved banks.
+ RESET/START recovery and reset-broadcast legs: a registered reset tree of any depth; exact iff the design is quiescent
+      until every leaf is released (start held K cycles by the schedule). One-shot, no rate cost.
+ PORT/LANDING paths from/to type ports: registered boundary with a fixed budget split so neither side depends on the other;
+      most of today's port failures at place are ideal-clock artifacts (PLACE-CAUSES class d) and vanish at CTS.
+ POST-ROUTE-ONLY misses (estimate passed, routed fails): not removable by construction with zero margin; removable by an
+      automatic loop that re-measures after each stage and gives exactly the failing arcs one more cycle (FF) or one more
+      C (LOOP), as an ECO. It terminates because every pass strictly shortens the worst register-to-register segment and the
+      floor is one atomic delay.
+What cannot be automatic (prediction): nothing in the timing itself. The non-automatic residue is the contract outside the
+type: a port's lag or a loop's rate must be accepted by whatever talks to that port (compiler schedule, neighbour type, die
+relay plan). That is one machine-readable table per type, but someone has to make the compiler and the die plan consume it
+once. Second residue: exactness needs a proof per mechanism (sequential equivalence modulo the lag table), not per type.
+Falsifier: if the failing loop arcs turn out to sit in LARGE loops (thousands of cells, or closed through fixed hard cores)
+then clustering cannot shorten them and the price is real rate (1/C on a token-critical recurrence), not just cycles.
+
+## 2. Measured classification (12-03 ~05:13 PST hub clock). Tool ~/TIMING-FUNDAMENTAL/tool/loop_census.py, data ~/TIMING-FUNDAMENTAL/{lc,lc_late}
+Method: worst <=500 failing endpoints (< -42 ps, TT, kit's own session) per type; start/end kind from the stage DB; "loop" =
+start and end in one strongly connected component of the instance graph. Two sets, counted separately (they overlap in types):
+ A = 52 place-stage DBs of the PLACE-CAUSES set (42 others: DB gone), 18,097 endpoints (ideal clocks: PORT is mostly artifact).
+ B = 43 of the 50 SETUP rows whose furthest stage is cts/grt/signoff (3 signoff, 21 grt, 19 cts), 15,058 endpoints.
+ Not covered: 7 of 50 late rows (kit gone / no result base), 42 place DBs, all HBM (parked), types still RUNNING.
+| class | A place | B late | types where it is the worst path (B) |
+| PORT (type port start/end) | 6,328 35.0% | 3,815 25.3% (3,279 of them kv3_hub_Wi) | 1 |
+| RESET (recovery / reset pin) | 1,071 5.9% | 1,006 6.7% | 4 |
+| MACRO-ff (starts/ends on hard core or memory pin, no cycle) | 3,075 17.0% | 3,755 24.9% | 11 |
+| MACRO-loop (same, and a cycle exists IF the core is treated as in->out transparent: upper bound) | 2,435 13.5% | 1,458 9.7% | 6 |
+| LATCH-ff (hop/lockup latch start, half-cycle) | 509 2.8% | 870 5.8% | 1 |
+| LOOP standard-cell only (k=1 / 2 / 3+) | 28 0.15% (2/16/10) | 9 0.06% (2/2/5) | 0 |
+| FF but a cycle exists through a core | 300 1.7% | 71 0.5% | 0 |
+| FF feed-forward flop->flop | 4,351 24.0% | 4,074 27.1% | 19 |
+Clock-gate endpoints: 0. Cycles needed, from the measured slack (C = 1 + ceil((-42 - slack)/833)): set B: 15,007 of 15,058
+endpoints need exactly one more cycle, 50 need two, 1 needs three; by type 39 of 42 close with +1, 41 with +2, worst
+kv3_hub_Wi -1728 (C=4). Set A: 44 of 50 types +1, worst svc_hi -2611 (C=5).
+Falsifier check of section 1: standard-cell loops are 0.06-0.15% of failing endpoints (prediction held: loops are not the
+problem). The prediction "loops are small" FAILED for the macro class: every MACRO-loop endpoint in set B sits in one large
+component (>5,000 instances) that closes through hard cores. Whether those are real recurrences needs the cores' internal
+in->out register depth; my graph treats a core as transparent, so 9.7-13.5% is an upper bound, not a count of true loops.
+
+## 3. Comparison with AUTOCLOSE (read only after sections 1-2 existed; main 9cb6272a6497, tools/die_plan/autoclose*)
+Right: same theory for feed-forward (add-only retiming, min cut on the placed netlist, lag vector as a plan row, independent
+certificate). Its measurements stand and correct my section 1 in two places: (i) register insertion after CTS/GRT is not
+usable as built (new flops 100-890 um from a clock), so "one more flop per failing arc as a post-route ECO" is not free;
+(ii) on col_h9_r0_p6 neither inserted arm reached -42 after GRT (-153 and -90 vs base -339): post-place closure did not
+survive routing (median 240 ps lost place->GRT).
+Stopped short: it reports loops through hard cores (2,913) and single macro arcs (4,690) as residue and stops; it waits for
+plan owners to "grant" lanes; it runs one layer at post-place only. With the 12-03 owner decision those two residues are in
+scope, and they are the 35-40% (MACRO-ff + MACRO-loop) that dominate the late-stage worst paths.
+What is missing, as mechanism: a rate/multicycle construct, which needs no new flop on the long arc:
+ - arc-level: launch side held C cycles, capture enabled on the C-th (phase counter + enables); setup multicycle C, hold C-1.
+   Exact iff the enabled island's boundary is elastic or scheduled on the tick. Rate of that island 1/C.
+ - type-level (always available, zero netlist change, valid on an already ROUTED DB): the type's clock root passes every
+   C-th pulse; the type is then signed at C x 833 ps. Exact as a pure time stretch iff its ports are sampled on the tick.
+   This is a priced integer clock relaxation of that type, nothing cleverer: tok/s of whatever serialises through it / C.
+Honest limit: for a true recurrence no construction beats period >= loop delay / registers; C-slow returns throughput only
+for independent contexts, never single-user latency. So the price of each slowed island is real and must come from
+tools/uarch_model.py per type; I have NOT priced it yet.
+
+## 4. Status
+Done: independent answer, measured classification, comparison. NOT done: no mechanism implemented, no experiment run, nothing
+merged, no post-route proof. Nothing of mine is running on the fleet.
+Next (exact): (1) dump each hard core's port-to-port register depth from its signed netlist to turn MACRO-loop into true
+loops vs feed-forward; (2) cheapest decisive physical test: col_h9_r0_p4__t1__cl8ef405e8__pv91095415 (routed, -148.7, all 18
+failing endpoints MACRO-loop, hold -7.4): control = its signed-off-style STA as is; arm = phase-enable ECO on the 18 arcs
+(C=2) through re-route and the same STA; (3) price C per type in uarch_model.
+
+## 5. Running since 12-03 05:17 PST (hub clock) (three sonnet sub-lanes; results will be appended here)
+- FALSIFIER on col_h9_r0_p4__t1__cl8ef405e8__pv91095415 (epyc8, outputs epyc8:/srv/opentallas-scratch2/claude/TIMING-FUNDAMENTAL/fals,
+  hub ~/TIMING-FUNDAMENTAL/fals/RESULT.md): C0 control = kit's own TT setup + FF hold sign-off sessions on the routed DB;
+  arm A = same DB/SPEF + 2-cycle exception on the xa arcs only; arm B = tick flop + clock gate on the receiving bank as an ECO
+  on a private DB copy, re-route, same STA. Kit is read-only.
+- DEPTH: real input->output register depth of the hard cores behind the MACRO-loop class (hub ~/TIMING-FUNDAMENTAL/depth/RESULT.md).
+- PRICE + EXACTNESS: what lane xa is, who consumes it, conditions for a 2-cycle lane or +1 stage to be exact; tok/s price of
+  C=2/3 per block class from tools/uarch_model.py; whether independent contexts exist.
+Note found while preparing (measured, pc/<type>/paths.tsv path 0): the worst arc of this type launches INSIDE a signed hard core
+(ot_s81_sstn_base566 xa, clk->q arrival 612 ps) and has one 337 ps unbuffered routed segment; the launch flop cannot be given
+an enable without re-hardening the core, so an arc-level phase enable can act on the capture side only, and the 2-cycle
+reading is exact only if the lane's source is scheduled to hold each value two cycles. That is the exactness question for arm A/B.
+
+## 6. Exactness + price result (sub-lane, 12-03 05:30 PST hub clock; source refs are to origin/main 98e7aaeb689; details in the lane report)
+Lane xa of col_h9 (station core ot_s81_sstn_base566 -> relay u_y_xa_1_0 = ot_s81_rly, 283 bits = valid + 282 data) is a
+feed-forward broadcast: no ready/credit/back-pressure; only status ORs run back. So for THIS type the "loop" label was the
+transparent-core upper bound, not a recurrence.
+- 2-cycle arc (C=2): NOT exact by a receiver-side tick alone. It needs the column's source to issue every 2nd cycle, each
+  word held 2 cycles, every sink phase-aligned, xb/cc following: a schedule change. DERIVED price if the whole column field
+  logic runs at C=2: about -35% S81 AR tok/s (C=3 about -52%). DERIVED, class span x C, ignores overlap.
+- +1 stage on the hop: exact iff the whole word incl. valid is delayed, the co-travelling xb and cc streams get the same +1,
+  the field emission/return calendar is shifted, and all col_h9 instances get it. DERIVED price about -0.03% AR tok/s.
+  station_depth.py already asserts x/go/cfg move together, but only on the frame generator's netlist: the stage has to be
+  emitted by the generator (frame_band_plan / station master), not patched into a kit. bind_latency.json does not cover it
+  (intra-frame calendars are separate).
+Consequence for the falsifier: the clock-gate arm is withdrawn (it would pass timing and be inexact). Arm B' = +1 flop stage
+on xa mid-route, with matching +1 on xb and cc, no timing exception, ECO on a private DB copy, re-route, kit's own STA.
+Arm A (2-cycle exception) stays as a timing-only measurement and is labelled NOT EXACT WITHOUT A SCHEDULE CHANGE.
+General: +1 cycle prices are 0.003-0.35% per lane class (S81) / 0.013-0.15% (Qwen); C=2 prices are 5-35% per block class.
+The workload has no cycle-interleavable contexts inside a block (a stage holds one job context; other users are pipelined
+across stages), so C-slow returns nothing to single-user decode and little to aggregate rate. Rate is the expensive lever;
+cycles are the cheap one. tools/uarch_model.py has no lane-hop or C knob; numbers come from the token-pass composition
+tables (10-24 plan, not the current die).
+Housekeeping: the sub-lane created and removed an empty untracked file /home/ubuntu/OpenTallas/conn2.py by mistake (gone).
+The local checkout is about 12,100 commits behind origin/main.
+- 2026-12-03 05:39 PST DIED [TIMING-FUNDAMENTAL] ot-run otrun-tolerant-swine-2754453 on tolerant-swine: rc=78 after 288 s, ended 05:39:26, log /home/ubuntu/TIMING-FUNDAMENTAL/depth/logs/macros_epyc13.log, cmd: --hosts epyc13 --mem 24 --threads 2 --dir /srv/opentallas-scratch2/claude/TIMING-FUNDAMENTAL --stage /srv/opentallas-scratch2/claude/KVT-HUB | class=NOT-RUN cause=NOT-RUN on epyc13: ot-heavy exit 75 (ot-run status 75)
