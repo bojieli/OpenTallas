@@ -10141,6 +10141,10 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
         for _f in ("tt_setup_repair.tcl", "postplace_setup_stop.py", "tt_path_dump.tcl"):
             shutil.copyfile(Path(__file__).with_name(_f), kd / _f)
         (kd / "postplace_setup_stop.on").write_text(f"{_pps:g}\n")
+    if os.environ.get("OT_POSTPLACE_MEASURE", "1").strip() != "0":   # KV-HGRR 12-03: goal=place kits report the propagated-clock post-place setup
+        for _f in ("tt_setup_repair.tcl", "postplace_setup_stop.py", "tt_path_dump.tcl"):
+            shutil.copyfile(Path(__file__).with_name(_f), kd / _f)
+        (kd / "postplace_measure.on").write_text("report only (OT_POSTPLACE_MEASURE=0 = off)\n")
     _mc = os.environ.get("OT_MERGE_CENSUS", "0").strip()
     if _mc in ("1", "warn"):
         shutil.copyfile(Path(__file__).with_name("merged_replica_census.py"), kd / "merged_replica_census.py")
@@ -11359,6 +11363,9 @@ docker run --rm --name "$NAME" --cpus="$CPUS" --memory="${MEM}g" --memory-swap="
     if [ \$rc = 0 ]; then python3 -I /work/legacy_gate.py /work grt; rc=\$?; \
       if [ \$rc != 0 ]; then echo 'FAIL_POSTCTS final GRT released TT/FF policy (grt_policy.json)' | tee -a \$( [ -f /work/probe_through.on ] && echo /work/PROBE_STOPS.log || echo /work/FAIL_POSTCTS); [ -f /work/probe_through.on ] || rc=6; fi; fi; fi; \
   if [ \$rc = 0 ] && [ $GOAL != grt ]; then \$M $GOAL; rc=\$?; fi; \
+  if [ \$rc = 0 ] && [ $GOAL = place ] && [ -f /work/postplace_measure.on ]; then PPM=\$(ls /work/run/results/asap7/*/base/3_place.odb 2>/dev/null | head -1); \
+    if [ -n \"\$PPM\" ]; then OT_TT_SETUP_MEASURE=1 OT_POSTPLACE_WORST=1 ODB=\"\$PPM\" openroad -exit /work/tt_setup_repair.tcl > /work/postplace_setup.log 2>&1; \
+      python3 -I /work/postplace_setup_stop.py --log /work/postplace_setup.log --report-only --json /work/place_setup_stop.json; fi; fi; \
   if [ \$rc = 0 ] && [ -f /work/core_infra_post.v ] && [ -f /work/lec.py ]; then python3 -I /work/lec.py /work --netlist /work/core_infra_post.v --out /work/lec_post > /work/lec_post.log 2>&1; lr=\$?; tail -1 /work/lec_post.log; \
     if [ \$lr != 0 ]; then echo \"FAIL_POSTPLACE clock-gate copy LEC exit \$lr (lec_post/lec.json): copies not proved equivalent\" | tee -a /work/FAIL_POSTCTS; rc=5; fi; fi; \
   if [ \$rc = 0 ] && [ $GOAL = route ]; then \$M do-finish; rc=\$?; fi; \
