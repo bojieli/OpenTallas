@@ -52225,3 +52225,4 @@ FAILED [AUTOPILOT a4a9a88eb1db] 2026-12-03 10:04:06 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-03 10:04 PST COLLECT t15-localvld-place: ot-heavy: admitted on outgoing-giraffe as oth-ubuntu-1478016-1796320577 after 121 s
 active
 - 2026-12-03 10:05 PST AUTO-EXPORT s81/dsfd_node_LLd (spool epyc13:/srv/opentallas-scratch2/claude/S81-NNCORE/lld/x4/kit/signoff_min/signoff.json) RTX-FULL-AGI-META s81/dsfd_node_LLd__ax_625a3c9603 (full record rtx-pro, metadata+display AGIdock), ODB sha 625a3c960387, record da1572354c21, TT 38.95 FF 5.38, INDEX rows on both
+- 2026-12-03 10:05 PST STATE ADMIT-TUNE-1 HOURLY kill report (earlyoom openroad/all, plan-guard SIGKILLs, median victim RSS):  intel1=0/0 guard=0 medRSS_GB=0; intel2=0/0 guard=0 medRSS_GB=0; epyc2=0/0 guard=0 medRSS_GB=0; epyc7=0/0 guard=0 medRSS_GB=0; epyc8=0/0 guard=0 medRSS_GB=0; epyc9=0/0 guard=0 medRSS_GB=0; epyc10=0/0 guard=0 medRSS_GB=0; TOTAL earlyoom=0 guard=0
