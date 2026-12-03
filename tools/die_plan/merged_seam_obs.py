@@ -3,6 +3,10 @@
 generalised from S81-G2G-R3 seam_obs.py).  merged_seam_trim.py pulls 1..MAX_NM RECT patch tips back; longer patch tips (11 nm M4/M5.S.5),
 vias at the macro edge (V4.S.*, V4.M5.AUX.2) and width runs (M4.W.*) need the owning parent net re-routed around the spot.
   openroad -python merged_seam_obs.py   env: ODB routed parent, MARKERS new_markers.jsonl, OUT dir, [WITNESS net_witness.json]
+                                         [TRIM_MARKERS new_markers.jsonl of the same routed DB: the 1..MAX_NM patch tips]
+TRIM_MARKERS: the tip trim of merged_seam_trim.py applied to the routed database itself (::seam_trim in obs.tcl, applied by
+eco2_session.tcl by re-encoding the net's wire), because a database rebuilt from a trimmed DEF loses the pin-access records
+and detailed_route crashes on it (drt::io::Parser::setAccessPoints).
 Writes OUT/obs.tcl (defines ::seam_obs and ::seam_nets for eco2_session.tcl OT_ECO2_SEAM_TCL) and OUT/obs.json.
 Only HARDCORE markers; same-pin witnessed SHORT markers are skipped; every marker without an owning parent shape is reported
 (a marker pair has a parent edge and a child edge, so one side of a pair normally has none).  Nothing is excluded from the DRC judge:
@@ -11,6 +15,8 @@ import collections
 import json
 import os
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(globals().get("__file__", "/tool/merged_seam_obs.py"))))
 
 TOL = 1.0          # nm
 BIN = 2000
@@ -84,7 +90,7 @@ class Index:
                         self.hits[i].append((net, r, kind))
 
 
-def emit(idx):
+def emit(idx, trims=()):
     """-> (tcl text, report dict)"""
     obs, nets, rows = set(), set(), []
     for m, hits in zip(idx.m, idx.hits):
@@ -96,13 +102,38 @@ def emit(idx):
     for layer, (a, b, c, d) in sorted(obs):
         tcl.append("lappend ::seam_obs [odb::dbObstruction_create [ord::get_db_block] [[ord::get_db_tech] findLayer %s] %d %d %d %d]" % (layer, a, b, c, d))
     tcl.append("set ::seam_nets {%s}" % " ".join("{%s}" % n for n in sorted(nets)))
+    tcl.append("set ::seam_trim {}")
+    for net, k, old, new in trims:
+        tcl.append("lappend ::seam_trim [list {%s} %d {%s} {%s}]" % (net, k, " ".join(map(str, old)), " ".join(map(str, new))))
     miss = [r for r in rows if not r["parent"]]
-    rep = dict(schema="opentallas.merged_seam_obs.v1", markers=len(rows), obstructions=len(obs), nets=len(nets),
+    rep = dict(schema="opentallas.merged_seam_obs.v1", markers=len(rows), obstructions=len(obs), nets=len(nets), trims=len(trims),
                without_parent=dict(collections.Counter(r["category"] for r in miss)), rows=rows)
     return "\n".join(tcl) + "\n", rep
 
 
-def walk(odb_path, idx):
+def trim_edit(layer, pt, data, marks):
+    """RECT patch at point pt with stored offsets data (a, b, c, d: any corner order) -> new offsets in the same order, or None"""
+    import merged_seam_trim as T
+    x, y = pt
+    a, b, c, d = data
+    r = [x + min(a, c), y + min(b, d), x + max(a, c), y + max(b, d)]
+    t = T.trim_for(layer, r, marks)
+    if not t:
+        return None
+    i, v = t
+    if not 0 < abs(v - r[i]) <= T.MAX_NM:
+        return None
+    new = list(r)
+    new[i] = v
+    if new[2] <= new[0] or new[3] <= new[1]:
+        return None
+    out = list(data)
+    k = {0: (0 if a <= c else 2), 2: (2 if a <= c else 0), 1: (1 if b <= d else 3), 3: (3 if b <= d else 1)}[i]
+    out[k] += v - r[i]
+    return out
+
+
+def walk(odb_path, idx, tmarks=None, trims=None):
     import odb
     db = odb.dbDatabase.create()
     r = odb.read_db(db, odb_path)
@@ -138,7 +169,7 @@ def walk(odb_path, idx):
                 else:
                     idx.add(net, s.getTechLayer().getName(), (s.xMin(), s.yMin(), s.xMax(), s.yMax()), "segment")
         decoder.begin(w)
-        pt = None
+        pt, nrect = None, -1
         while True:
             op = decoder.next()
             if op == D.END_DECODE:
@@ -151,7 +182,15 @@ def walk(odb_path, idx):
                 j = decoder.getJunctionId()
                 a, b, c, d = (w.getData(j + i) for i in range(4))
                 x, y = pt
-                idx.add(net, decoder.getLayer().getName(), (x + min(a, c), y + min(b, d), x + max(a, c), y + max(b, d)), "rect_patch")
+                layer = decoder.getLayer().getName()
+                nrect += 1
+                idx.add(net, layer, (x + min(a, c), y + min(b, d), x + max(a, c), y + max(b, d)), "rect_patch")
+                if tmarks and layer in ("M4", "M5"):
+                    new = trim_edit(layer, (x, y), (a, b, c, d), tmarks)
+                    if new:
+                        trims.append((net, nrect, (a, b, c, d), tuple(new)))
+            elif op == D.RECT:
+                nrect += 1
 
 
 def main():
@@ -161,13 +200,18 @@ def main():
         wit = [(r["category"], tuple(r["bbox_dbu"]), r.get("window")) for r in json.load(open(e["WITNESS"])).get("witnessed", [])]
     marks = select([json.loads(x) for x in open(e["MARKERS"]) if x.strip()], wit)
     idx = Index(marks)
-    walk(e["ODB"], idx)
-    tcl, rep = emit(idx)
+    tmarks, trims = None, []
+    if e.get("TRIM_MARKERS"):
+        import merged_seam_trim as T
+        tmarks = T.load(e["TRIM_MARKERS"])
+    walk(e["ODB"], idx, tmarks, trims)
+    tcl, rep = emit(idx, trims)
+    rep["trim_markers"] = len(tmarks or ())
     with open(os.path.join(e["OUT"], "obs.tcl"), "w") as f:
         f.write(tcl)
     with open(os.path.join(e["OUT"], "obs.json"), "w") as f:
         json.dump(rep, f, indent=1)
-    print("SEAM_OBS markers %d obstructions %d nets %d without_parent %s" % (rep["markers"], rep["obstructions"], rep["nets"], rep["without_parent"]))
+    print("SEAM_OBS markers %d obstructions %d nets %d trims %d without_parent %s" % (rep["markers"], rep["obstructions"], rep["nets"], rep["trims"], rep["without_parent"]))
     sys.stdout.flush()
 
 

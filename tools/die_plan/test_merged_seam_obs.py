@@ -44,3 +44,13 @@ def test_emit_lists_nets_and_unowned():
     tcl, rep = S.emit(idx)
     assert "{n\\[3\\]}" in tcl and "findLayer M4] 1000 200 1011 224" in tcl
     assert rep["nets"] == 1 and rep["without_parent"] == {"M4.S.5": 1}
+
+
+def test_trim_edit_keeps_corner_order():
+    marks = [("M4", 1000, 224, 1001, 224, "m")]
+    assert S.trim_edit("M4", (990, 212), (-20, -12, 11, 12), marks) == [-20, -12, 10, 12]
+    assert S.trim_edit("M4", (990, 212), (11, 12, -20, -12), marks) == [10, 12, -20, -12]
+    assert S.trim_edit("M4", (990, 500), (-20, -12, 11, 12), marks) is None
+    idx = S.Index([])
+    tcl, rep = S.emit(idx, [("n", 3, (1, 2, 3, 4), (1, 2, 2, 4))])
+    assert "lappend ::seam_trim [list {n} 3 {1 2 3 4} {1 2 2 4}]" in tcl and rep["trims"] == 1

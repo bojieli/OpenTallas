@@ -84,7 +84,46 @@ ot_eco2_rc
 # SEAM ECO (S81-MDRC-R3 12-03): OT_ECO2_SEAM_TCL = obs.tcl of tools/die_plan/merged_seam_obs.py: parent routing blockages at the
 # merged-layout DRC markers a tip trim cannot repair, and the owning nets to re-route.  The blockages exist only for this
 # session's GRT / DRT and are destroyed before the routed DB is written.  Timing phases: pass OT_ECO2_PHASES=" " for route-only.
-set ::seam_obs {}; set ::seam_nets {}
+set ::seam_obs {}; set ::seam_nets {}; set ::seam_trim {}
+# patch-tip trim in the database (merged_seam_obs ::seam_trim {net rect_index old_offsets new_offsets}): the net's wire is
+# decoded (clk_freeze.tcl ot_clk_wire_ops), the named RECT patch gets its new offsets (old ones asserted), and the wire is
+# re-encoded as ROUTED.  Clock (FIXED) nets are never touched.
+proc ot_eco2_seam_trim {} {
+  set per [dict create]
+  foreach t $::seam_trim { dict lappend per [lindex $t 0] [lrange $t 1 end] }
+  set n 0; set skip 0
+  dict for {nm edits} $per {
+    if {[dict exists $::clk_names $nm]} { incr skip [llength $edits]; continue }
+    set net [[ord::get_db_block] findNet $nm]
+    if {$net eq "NULL" || $net eq ""} { error "OT_ECO2 seam trim: no net $nm" }
+    if {[ot_clk_wire_types $net] ne {96}} { error "OT_ECO2 seam trim: $nm wire types [ot_clk_wire_types $net], expected plain ROUTED" }
+    set ops [ot_clk_wire_ops $net]
+    set rects [lsearch -all -index 0 $ops addRect]
+    foreach e $edits {
+      lassign $e k old new
+      set i [lindex $rects $k]
+      if {$i eq "" || [lrange [lindex $ops $i] 1 end] ne $old} { error "OT_ECO2 seam trim: rect $k of $nm is not $old" }
+      lset ops $i [list addRect {*}$new]
+      incr n
+    }
+    set nw [odb::dbWire_create [$net getBlock]]
+    set enc [odb::dbWireEncoder]
+    $enc begin $nw
+    set props {}
+    foreach a $ops {
+      if {[lindex $a 0] eq "wireProperty"} { lappend props [lrange $a 1 2]; continue }
+      if {[string match newPath* [lindex $a 0]]} { set j [lsearch -exact $a FIXED]; lset a $j ROUTED }
+      $enc {*}$a
+    }
+    $enc end
+    foreach p $props { if {![$nw setProperty {*}$p]} { error "OT_ECO2 seam trim: property lost on $nm" } }
+    set w [$net getWire]; set len [$w length]
+    odb::dbWire_destroy $w
+    $nw attach $net
+    if {[$nw length] != $len} { error "OT_ECO2 seam trim: $nm re-encode changed length $len -> [$nw length]" }
+  }
+  say "seam trim: $n RECT patch tips pulled back on [dict size $per] nets ($skip on clock nets skipped)"
+}
 proc ot_eco2_seam_clear {} { foreach o $::seam_obs { odb::dbObstruction_destroy $o }; set ::seam_obs {} }
 set ::so_form {}
 proc ot_eco2_constrain {c} {
@@ -214,6 +253,7 @@ proc ot_eco2_vtpath {limit} {
 if {[env_or OT_ECO2_SEAM_TCL ""] ne ""} {
   source $::env(OT_ECO2_SEAM_TCL)
   say "seam: [llength $::seam_obs] blockages, [llength $::seam_nets] nets to re-route"
+  if {[llength $::seam_trim]} { ot_eco2_seam_trim }
 }
 # A marker owned by a clock net (a parent clock via at a macro clock pin) can only be repaired by re-routing that net.
 # OT_ECO2_SEAM_CLOCK=1 declares exactly those nets: unfrozen (wire only; their cells stay locked), listed in
