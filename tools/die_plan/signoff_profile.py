@@ -14,6 +14,9 @@ ONE switch, env OT_SIGNOFF_PROFILE:
                      EXCEPT a MEASURED open supply: checks.pg FAIL (a master POWER/GROUND terminal unbound in the signed
                      ODB) is a known defect and blocks (COORD 11-27 09:22; OWNER 11-29 "no known defect").  A PG census
                      that did not run stays advisory.
+                     ALSO checks.pg_connectivity (PG-AUDIT 12-03, physical supply connectivity of the routed ODB): any verdict
+                     but PASS blocks, a run that did not finish included; records from before the gate carry no such check
+                     and are judged unchanged.
   legacy             the previous behaviour, unchanged (every BLOCKING check of signoff.py, io_hold_parent obligation,
                      routed LEC in signoff_chain, visual gate in the autopilot ...).
 
@@ -307,6 +310,20 @@ def pg_open_problem(rec):
                  if str(r).startswith("pg: FAIL")), None)
 
 
+def pg_connectivity_problem(rec):
+    """why checks.pg_connectivity (PG-AUDIT 12-03) blocks a record, else None.  Only PASS passes; a record that requires
+    the check (policy.pg_connectivity) or carries its reason without a PASS blocks; records from before the gate: None."""
+    c = (rec.get("checks") or {}).get("pg_connectivity")
+    if isinstance(c, dict):
+        if c.get("verdict") == "PASS":
+            return None
+        return f"{c.get('verdict') or 'NOT RUN'} {c.get('reason') or 'no detail'}"[:400]
+    if (rec.get("policy") or {}).get("pg_connectivity") == "required":
+        return "NOT RUN no pg_connectivity result in a record that requires it"
+    return next((str(r)[len("pg_connectivity:"):].strip() or "NOT RUN" for r in rec.get("reasons") or []
+                 if str(r).startswith("pg_connectivity:")), None)
+
+
 def judge(rec, die=None):
     """R-MINIMAL judgement of one record (does not modify it).
     -> dict(verdict SIGNED|NOT SIGNED, gates, reasons (blocking), advisories, tt_wns_ps, ff_hold_wns_ps, drc,
@@ -335,6 +352,10 @@ def judge(rec, die=None):
     if pgprob:
         gates["pg"] = "FAIL"
         reasons.append(f"pg: FAIL {pgprob}")
+    pgx = pg_connectivity_problem(rec)
+    if pgx:
+        gates["pg_connectivity"] = "NOT RUN" if pgx.startswith("NOT RUN") else "FAIL"
+        reasons.append(f"pg_connectivity: {pgx}")
     # HEAD-DIE-R 11-17 (COORD): balance pads on a forwarded-clock output (fwd_pad_check.py) shift the receiver's
     # landing clock by ns at die level while the type STA stays clean: blocking whenever the record measured it
     fp = (rec.get("checks") or {}).get("fwd_pads")
@@ -345,13 +366,13 @@ def judge(rec, die=None):
                            f"delaybuf_otstb > {fp.get('limit')} on fclk_out")
     adv = []
     for k, v in sorted((rec.get("checks") or {}).items()):
-        if k in MINIMAL_GATES or k in ("fwd_pads", "probe_through") or (k == "pg" and pgprob) or not isinstance(v, dict):
+        if k in MINIMAL_GATES or k in ("fwd_pads", "probe_through", "pg_connectivity") or (k == "pg" and pgprob) or not isinstance(v, dict):
             continue
         if v.get("verdict") not in ("PASS", "REPORT", "WARN", None):
             adv.append(f"{k}: {v.get('verdict')}")
     for r in rec.get("reasons") or []:          # summary-only records (autopilot job 'signoff')
         k = str(r).split(":", 1)[0]
-        if k not in MINIMAL_GATES and k != "probe_through" and not (k == "pg" and pgprob) and not any(a.startswith(k + ":") for a in adv):
+        if k not in MINIMAL_GATES and k not in ("probe_through", "pg_connectivity") and not (k == "pg" and pgprob) and not any(a.startswith(k + ":") for a in adv):
             adv.append(str(r)[:160])
     if probe_signoff(rec):      # OWNER rule 11-29 ~22:20: probe-through is metadata, it no longer excludes a record
         adv.append("probe_through: probe-through kit (metadata)")

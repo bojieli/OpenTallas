@@ -65,6 +65,14 @@ CHECKS (each PASS / FAIL / NOT RUN; SIGNED only if every blocking check PASSes):
                 check_drc markers the later edits ADDED and open nets, antenna then re-measured; databases of the frozen
                 legacy set without a checkpoint: router iteration 0); an unbound count is NOT RUN          blocking
   antenna       antenna violating nets = 0 (5_2_route.json detailedroute__antenna__violating__nets)         blocking
+  pg_connectivity (PG-AUDIT 12-03) physical supply connectivity of the final routed ODB, run on every block     blocking
+                (pg_connectivity.py / .tcl, ODB only, same image): every supply ITerm on a supply net, no macro without a
+                supply pin, and OpenROAD PSM check_power_grid per supply net from its block terminals (a macro with
+                no via to the grid, a floating grid piece or a supply net without block terminal FAILs).  A crash or
+                missing output is NOT RUN, which blocks too, under every profile (also R-MINIMAL).  Log, census and
+                PSM error files in <out>/pg_connectivity/.  RECORDS FROM BEFORE THE GATE (no policy.pg_connectivity, no
+                result) are re-judged unchanged by 'verdict': no check is added; counted ones are audited and held one by
+                one (lane PG-AUDIT).  A record that requires it and has no result is NOT RUN.
 
 OCV / DERATES: the verdict applies NO timing derate; (OWNER 12.24b/c) TT setup is nominal (no setup uncertainty), FF
 hold keeps the 25 ps hold uncertainty.  For visibility
@@ -395,8 +403,8 @@ def container_path_preflight(libconfig, work, corner):
 
 SIGNOFF_BUNDLE = ("signoff.py", "sdc_lint.py", "face_guard.py", "io_hold_qualification.py", "pair_skew.tcl", "clock_family.tcl",
                   "kit_modes.py", "data_droop.py", "core_io_reference.py", "signoff_profile.py",
-                  "netlist_alias_check.py", "fwd_pad_check.py", "route_bind.py", "route_digest.py", "route_geom.py", "route_rule.py",
-                  "route_legacy_index.txt", "post_edit_drc.py")
+                  "netlist_alias_check.py", "fwd_pad_check.py", "pg_connectivity.py", "pg_connectivity.tcl",
+                  "route_bind.py", "route_digest.py", "route_geom.py", "route_rule.py", "route_legacy_index.txt", "post_edit_drc.py")
 # P-MERGED-GDS-NOT-RUN (QC-DRT-ECO-R2 11-26): an ECO pass dir runs the STAGED signoff.py; without these three the merged-GDS gate import fails and the
 # fail-closed branch records "NOT RUN" on kits that bind only generated memory macros (gate_check = not applicable): 5 QC kits held by that alone.
 OPTIONAL_SIGNOFF_BUNDLE = ("kit_tap_related_pairs.tcl",   # DIE-TIMING 11-30: never staged, so no record carried related_pairs.json
@@ -2245,6 +2253,45 @@ def run_corner(corner, disc, out, image=IMAGE, docker="sudo docker", dry=False, 
     return res
 
 
+# ---- physical PG connectivity (PG-AUDIT 12-03) ----------------------------------------------------------------------
+def run_pg_connectivity(disc, out, image=IMAGE, docker="sudo docker"):
+    """the PG connectivity result of the final routed database (pg_connectivity.py); a crash is NOT RUN, never a PASS"""
+    try:
+        import pg_connectivity as PGC
+        stage = " --label org.opentallas.stage=routed-final-signoff" if final_routed_inputs(disc) else ""
+        return PGC.run(disc.get("odb"), out, image, OPENROAD, docker=docker, stage_label=stage,
+                       tag=str(abs(hash(disc.get("base"))) % 100000))
+    except Exception as exc:  # noqa: BLE001 - fail closed
+        return dict(verdict="NOT RUN", reason=f"ERROR: {type(exc).__name__}: {str(exc)[:200]}", odb=disc.get("odb"))
+
+
+def pg_connectivity_check(rec):
+    """-> checks.pg_connectivity of a record, None for a record from before the gate (nothing required, nothing recorded)"""
+    res = rec.get("pg_connectivity")
+    if res is None:
+        res = (rec.get("checks") or {}).get("pg_connectivity")
+    if res is None and (rec.get("policy") or {}).get("pg_connectivity") != "required":
+        return None
+    if not isinstance(res, dict) or res.get("verdict") not in ("PASS", "FAIL", "NOT RUN"):
+        return dict(verdict="NOT RUN", reason="ERROR: no valid pg_connectivity result in a record that requires it")
+    return dict(res)
+
+
+def pg_connectivity_guard(rec):
+    """a pg_connectivity check that is not PASS blocks under every profile (applied after the profile hook, like
+    merged_gds_guard, so a record is never SIGNED / locally SIGNED with an unpowered or unchecked grid)"""
+    c = (rec.get("checks") or {}).get("pg_connectivity")
+    if c is None or c.get("verdict") == "PASS":
+        return rec
+    why = f"pg_connectivity: {c.get('verdict') or 'NOT RUN'} {c.get('reason') or 'no result'}"[:420]
+    rec["reasons"] = [r for r in (rec.get("reasons") or []) if not str(r).startswith("pg_connectivity:")] + [why]
+    rec["verdict"] = "NOT SIGNED"
+    for k in ("local_verdict", "release_qualified"):
+        if k in rec:
+            rec[k] = "NOT SIGNED" if k == "local_verdict" else False
+    return rec
+
+
 # ---- record checks -------------------------------------------------------------------------------------------------
 INSERTION_BAND_SCHEMA = "opentallas.insertion_band.v1"
 
@@ -2958,6 +3005,9 @@ def evaluate(rec, insertion_target=None):
         n = max(int(x["pg_open"]) for x in pgc.values())
         put("pg", "PASS" if n == 0 else "FAIL", open_terms=n, pg_terms=int(max(x["pg_terms"] for x in pgc.values())),
             first=next((x.get("pg_first_open") for x in pgc.values() if x.get("pg_first_open")), None))
+    pgx = pg_connectivity_check(rec)                  # PG-AUDIT 12-03: physical supply connectivity of the signed ODB
+    if pgx is not None:
+        put("pg_connectivity", pgx.pop("verdict"), **pgx)
     # SPEPRD3 11-16: re-read the exported netlist; an assign/alias cycle or an output alias that resolves back to
     # itself (write_verilog over a moved output BTerm) is an unusable view even when the ODB is correct
     fv = (rec.get("inputs") or {}).get("final_v")
@@ -3000,6 +3050,7 @@ def evaluate(rec, insertion_target=None):
             (("lec_superset",) if "lec_superset" in ch else ()) + (("timing_modes",) if "timing_modes" in ch else ()) + \
             (("netlist_alias",) if "netlist_alias" in ch else ()) + (("fwd_pads",) if "fwd_pads" in ch else ()) + \
             (("merged_gds_drc",) if "merged_gds_drc" in ch else ()) + \
+            (("pg_connectivity",) if "pg_connectivity" in ch else ()) + \
             (("latch_swap",) if ch.get("latch_swap", {}).get("verdict") in ("PASS", "FAIL") else ()):
         v = ch[k]["verdict"]
         if v != "PASS":
@@ -3027,6 +3078,7 @@ def evaluate(rec, insertion_target=None):
     _SP.apply(rec)
     probe_guard(rec)
     merged_gds_guard(rec)
+    pg_connectivity_guard(rec)
     return rec
 
 
@@ -3100,6 +3152,8 @@ def _detail(k, c):
         return f" {c.get('missing')}"
     if k == "lec_superset" and c.get("problems"):
         return " " + "; ".join(c["problems"][:3])
+    if k == "pg_connectivity" and c.get("reason"):
+        return f" {c['reason']}"
     if k == "pg" and c.get("open_terms"):
         return f" {c['open_terms']} of {c.get('pg_terms')} supply terminals unbound (first {c.get('first')})"
     return ""
@@ -3310,6 +3364,7 @@ def cmd_run(a):
                .astimezone().isoformat(timespec="seconds"), host=os.uname().nodename, inputs=disc,
                policy=dict(period_ps=PERIOD_PS, **mrec,
                            spread_max_ps=SPREAD_MAX_PS, spread_corners=list(SPREAD_CORNERS),
+                           pg_connectivity="required",
                            insertion_tol_ps=INSERTION_TOL_PS, fanout_max=FANOUT_MAX,
                            ff_vclk=a.ff_vclk, ff_vclk_contract=a.ff_vclk_contract, insertion_bound=bound,
                            ff_vclk_bound_ps=disc.get("ff_bound_ps"),
@@ -3372,6 +3427,8 @@ def cmd_run(a):
     rec["face_guard"] = run_face_guard(disc, (ports or {}).get("clock_ports", ()), out / "tt" / "libraries.json")
     rec["route"] = bind_route(disc, route_counts(disc), out, a.image, a.docker, consumed)
     rec["latch_swap"] = latch_swap_check(disc)
+    # PG-AUDIT 12-03: after the corner sessions (their memory is free again); ODB only
+    rec["pg_connectivity"] = run_pg_connectivity(disc, out, a.image, a.docker)
     evaluate(rec, a.insertion_target)
     band = insertion_band_record(disc["kit"]) if disc.get("kit") else None   # KW-FIX-4/BAND: information for die STA, not a reason
     if band is not None:

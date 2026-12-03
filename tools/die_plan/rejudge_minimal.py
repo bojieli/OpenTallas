@@ -31,7 +31,7 @@ LOCAL = set()          # hosts read in-process (the hub itself: ssh to self is n
 DIES = ("s81", "s81_head", "qwen_compute", "qwen_kvsys")
 ALIAS = {"qc": "qwen_compute", "kv": "qwen_kvsys", "cp1": "s81", "results": "s81_head", "head": "s81_head"}
 KEEP_CHECKS = ("drc", "setup_tt", "hold_ff", "antenna", "drv", "clock", "pg", "io_hold_parent", "sdc_lint", "face_guard",
-               "unconstrained", "lec_superset", "timing_modes", "macro_libs", "ft_interface", "probe_through")
+               "unconstrained", "lec_superset", "timing_modes", "macro_libs", "ft_interface", "probe_through", "pg_connectivity")
 
 
 def compact(rec):

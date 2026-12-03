@@ -1,0 +1,261 @@
+{
+ "schema": "row-ready.v1",
+ "lane": "KV-BOOT",
+ "die": "qwen_kvsys",
+ "host": "renewed-glider",
+ "started": "2026-12-03T18:57:56Z",
+ "out": "/srv/opentallas-scratch2/claude/KV-BOOT/gate5",
+ "cmd": "/srv/opentallas-scratch2/claude/rt/ac15acf1d7e8/tools/die_plan/row_gate.py gate --local --cow --die qwen_kvsys --src /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_k3hgr_pub_1203 --base physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-PUB-K3HGR.json --asbuilt physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_C3_ROW6.json --row script:/srv/opentallas-scratch2/claude/KV-BOOT/phase/rows_kv_pv_req_atomicity.py --row script:/srv/opentallas-scratch2/claude/KV-BOOT/phase/rows_kv_pv_issue_phase.py --out /srv/opentallas-scratch2/claude/KV-BOOT/gate5 --types all --rt /srv/opentallas-scratch2/claude/rt/ac15acf1d7e8 --lane KV-BOOT --plan-name plan_row_KV-BOOT-VREQ-PHASE-K3HGR.json --mem 120 --bind-mem 84 --env OT_WIREPIPE=0 --env OT_RST_COPIES_MAX=64 --env OT_BIND_YOSYS=/home/ubuntu/.local/opentallas-tools/yosys-0.68/bin/yosys --env OT_SIGNED_VIEW_SHA=/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_k3hgr_pub_1203/physical/die_plan/qwen_kvsys/plan_of_record/signed_view_sha_kv.json",
+ "rt": {
+  "path": "/srv/opentallas-scratch2/claude/rt/ac15acf1d7e8",
+  "sha": "ac15acf1d7e8"
+ },
+ "src_tree": {
+  "path": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_k3hgr_pub_1203",
+  "manifest": "06b275ea13010c023da443e9df9b681f75627ce56fcd0c9e1be7434fa10d4d5f"
+ },
+ "base": {
+  "path": "physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-PUB-K3HGR.json",
+  "sha256": "5ead0ad4b5f458d2e724d35d893abf22bf2e23d66c8f2043dd3a45103c4ce1e7"
+ },
+ "asbuilt": {
+  "path": "physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_C3_ROW6.json",
+  "sha256": "65ad18f8c8edfa312c84ffee3ad660e13c3bc7dbafeb0a898cfbfe7a47f761d5"
+ },
+ "bind_env": {
+  "OT_WIREPIPE": "0",
+  "OT_RST_COPIES_MAX": "64",
+  "OT_BIND_YOSYS": "/home/ubuntu/.local/opentallas-tools/yosys-0.68/bin/yosys",
+  "OT_SIGNED_VIEW_SHA": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_k3hgr_pub_1203/physical/die_plan/qwen_kvsys/plan_of_record/signed_view_sha_kv.json",
+  "_source": "none"
+ },
+ "fork": {
+  "method": "bwrap-overlay",
+  "src_manifest_hash": "06b275ea13010c023da443e9df9b681f75627ce56fcd0c9e1be7434fa10d4d5f",
+  "logical_source_bytes": 58598332478
+ },
+ "rows": [
+  {
+   "kind": "script",
+   "path": "/srv/opentallas-scratch2/claude/KV-BOOT/phase/rows_kv_pv_req_atomicity.py",
+   "args": "{in} {out} {report}",
+   "sha256": "0dfc8568f8b3b2a3fa4cde62fff18ff7041d4e9f583b09e7f4fc3130f6cbaab7",
+   "rc": 0,
+   "applied": null,
+   "conflicts": [],
+   "drops": {
+    "step": 0,
+    "declared": 0,
+    "undeclared": []
+   }
+  },
+  {
+   "kind": "script",
+   "path": "/srv/opentallas-scratch2/claude/KV-BOOT/phase/rows_kv_pv_issue_phase.py",
+   "args": "{in} {out} {report}",
+   "sha256": "5302a7af0b45022ef362fa6ec8531eba2ca0ac6c028e02426c20ec9c796f7fd1",
+   "rc": 0,
+   "applied": null,
+   "conflicts": [],
+   "drops": {
+    "step": 0,
+    "declared": 0,
+    "undeclared": []
+   }
+  }
+ ],
+ "row_id": "KV-BOOT",
+ "overrides": [],
+ "keyclash": [],
+ "tap_reach": {
+  "types": [],
+  "report": "/srv/opentallas-scratch2/claude/KV-BOOT/gate5/tap_reach.json"
+ },
+ "compose_drops": {
+  "declared": 0,
+  "undeclared": 0,
+  "first_undeclared": []
+ },
+ "normalize": {
+  "changed": {},
+  "failed": {},
+  "seconds": {
+   "reprice": 0.1,
+   "legal": 0.1,
+   "tapname": 3.9,
+   "landremap": 16.4,
+   "retap": 6.9
+  },
+  "report": "/srv/opentallas-scratch2/claude/KV-BOOT/gate5/normalize_plan.json"
+ },
+ "plan": {
+  "path": "/srv/opentallas-scratch2/claude/KV-BOOT/gate5/tree/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-BOOT-VREQ-PHASE-K3HGR.json",
+  "rel": "physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-BOOT-VREQ-PHASE-K3HGR.json",
+  "sha256": "7a1ae24378856cf00149c6fa6d3dbb479fa7b601b395109d2a38f344e3af4ec9",
+  "copy": "/srv/opentallas-scratch2/claude/KV-BOOT/gate5/plan.json",
+  "inputs_carried": [
+   "census_map_split_0.json",
+   "cores/kv_pvfin/qkd_pv_fin_s8_pin_pins.json",
+   "cores/kv_ring/kv_cland_w1045_ns_ddbeb_pins.json",
+   "cores/kv_ring/kv_cland_w1057_ew_94a44_pins.json",
+   "cores/kv_ring/kv_cland_w1057_ns_94a44_pins.json",
+   "cores/kv_ring/kv_cland_w1063_ew_dbe00_pins.json",
+   "cores/kv_ring/kv_cland_w1119_ew_86ca8_pins.json",
+   "cores/kv_ring/kv_cland_w129_ew_7738e_pins.json",
+   "cores/kv_ring/kv_cland_w144_ew_5f45d_pins.json",
+   "cores/kv_ring/kv_cland_w145_ew_8341d_pins.json",
+   "cores/kv_ring/kv_cland_w1560_ew_0433f_pins.json",
+   "cores/kv_ring/kv_cland_w175_ew_50ae4_pins.json",
+   "cores/kv_ring/kv_cland_w257_ew_69586_pins.json",
+   "cores/kv_ring/kv_cland_w257_ew_aee53_pins.json",
+   "cores/kv_ring/kv_cland_w257_ns_69586_pins.json",
+   "cores/kv_ring/kv_cland_w259_ns_a43af_pins.json",
+   "cores/kv_ring/kv_cland_w259_ns_fce84_pins.json",
+   "cores/kv_ring/kv_cland_w268_ns_6081a_pins.json",
+   "cores/kv_ring/kv_cland_w268_ns_87877_pins.json",
+   "cores/kv_ring/kv_cland_w269_ns_0fea0_pins.json",
+   "cores/kv_ring/kv_cland_w288_ns_ad575_pins.json",
+   "cores/kv_ring/kv_cland_w292_ew_81b3f_pins.json",
+   "cores/kv_ring/kv_cland_w292_ns_abd47_pins.json",
+   "cores/kv_ring/kv_cland_w294_ew_a7ae4_pins.json",
+   "cores/kv_ring/kv_cland_w300_ew_ba263_pins.json",
+   "cores/kv_ring/kv_cland_w300_ew_ebc75_pins.json",
+   "cores/kv_ring/kv_cland_w32_ns_58467_pins.json",
+   "cores/kv_ring/kv_cland_w33_ew_95a44_pins.json",
+   "cores/kv_ring/kv_cland_w397_ns_ba458_pins.json",
+   "cores/kv_ring/kv_cland_w416_ns_b8e9d_pins.json",
+   "cores/kv_ring/kv_cland_w44_ew_aca8a_pins.json",
+   "cores/kv_ring/kv_cland_w523_ew_05742_pins.json",
+   "cores/kv_ring/kv_cland_w523_ew_23deb_pins.json",
+   "cores/kv_ring/kv_cland_w523_ns_23deb_pins.json",
+   "cores/kv_ring/kv_cland_w524_ns_52911_pins.json",
+   "cores/kv_ring/kv_cland_w525_ns_4e51a_pins.json",
+   "cores/kv_ring/kv_cland_w544_ns_695d2_pins.json",
+   "cores/kv_ring/kv_cland_w549_ew_bf94f_pins.json",
+   "cores/kv_ring/kv_cland_w549_ns_ebde9_pins.json",
+   "cores/kv_ring/kv_cland_w550_ns_45e4b_pins.json",
+   "cores/kv_ring/kv_cland_w553_ns_b2e63_pins.json",
+   "cores/kv_ring/kv_cland_w573_ns_a0a9f_pins.json",
+   "cores/kv_ring/kv_cland_w652_ns_2a350_pins.json",
+   "cores/kv_ring/kv_cland_w653_ns_304c2_pins.json",
+   "cores/kv_ring/kv_cland_w65_ew_43b80_pins.json",
+   "cores/kv_ring/kv_cland_w672_ns_3ae78_pins.json",
+   "cores/kv_ring/kv_cland_w781_ns_9f2d9_pins.json",
+   "cores/kv_ring/kv_cland_w800_ns_d4b51_pins.json",
+   "cores/kv_ring/kv_cland_w83_ew_4b021_pins.json",
+   "cores/kv_ring/kv_cland_w909_ns_e56d0_pins.json",
+   "pins/astk_index0.json",
+   "pins/kv3_head_eighth_e0_pins_fMX_r25_r26q4.json",
+   "pins/kv3_head_eighth_e1_pins_r26q3.json",
+   "pins/kv3_head_eighth_e2_pins_r26q4.json",
+   "pins/kv3_head_eighth_e2_pins_r26q4s.json",
+   "pins/kv3_head_eighth_e5_pins_r26q3.json",
+   "pins/kv3_head_eighth_e6_pins_r25_r26q4.json",
+   "pins/kv3_pv_pair_pins_fMX_r26c_lc.json",
+   "pins/kvs_ctl_pins.json",
+   "pins/pv_join_pins_fR180_r26q5c.json",
+   "pins/pv_join_pins_r26q5c.json",
+   "pins/qkd_ahub_pins_r28_strap.json",
+   "pins/qkd_astk_ex_s_hg1101.json",
+   "pins/qkd_ectlk_q0_pins_r25.json",
+   "pins/qkd_ectlk_q1_pins_243.json",
+   "pins/qkd_ectlk_q2_pins_243.json",
+   "pins/qkd_ectlk_q3_pins.json",
+   "pins/qkd_hr_cdc_ch_pins_r26q5.json",
+   "pins/qkd_hr_core_order_pins_r26q5.json",
+   "pins/qkd_hr_core_peer_pins_r26q5.json",
+   "pins/qkd_hr_core_prompt_pins_r26q5_g255t.json",
+   "pins/qkd_hr_core_rx_pins_r26q5d.json",
+   "pins/qkd_hr_core_tx_pins_r26q14.json",
+   "pins/qkd_hr_ingest_eng_pins_r26q5.json",
+   "pins/qkd_hr_phy_adp_pins_mfv1.json",
+   "pins/qkd_hr_phy_pad_pins_r26q9.json",
+   "pins/qkd_kvs_pc_h_head_p_pins_fMY_r25_rf1_rf3c.json",
+   "pins/qkd_kvs_pc_h_head_p_pins_fMY_r25_rf1_rf3f.json",
+   "pins/qkd_kvs_pc_pins_fMX_r27_rf1_rf3c.json",
+   "pins/qkd_kvs_pc_pins_fMX_r27_rf1_rf3f.json",
+   "pins/rf_kv1/qkd_hr_cdc_ci_pins_rfkv1.json",
+   "pins/rf_kv1/qkd_hr_cdc_hi_pins_rfkv1.json",
+   "pins/rf_kv1/qkd_hr_cdc_pc_pins_rfkv1.json",
+   "pins/rf_kv1/qkd_hr_core_guard_pins_rfkv1.json",
+   "pins/rf_kv1/qkd_hr_core_queue_pins_rfkv1.json",
+   "plan_of_record/clock_tor_c0d7/tree.json"
+  ]
+ },
+ "types": "all",
+ "g0": {
+  "verdict": "PASS",
+  "rc": 0,
+  "errors": 0,
+  "report": "/srv/opentallas-scratch2/claude/KV-BOOT/gate5/g0/g0_report.json",
+  "findings": [],
+  "native_pending": false,
+  "inherited": false,
+  "why": ""
+ },
+ "advisories": {
+  "n": 883,
+  "json": "/srv/opentallas-scratch2/claude/KV-BOOT/gate5/pre_advisory.json"
+ },
+ "pre": {
+  "rc": 0,
+  "new": [],
+  "inherited": 0,
+  "gone": 0,
+  "changed": 0,
+  "json": "/srv/opentallas-scratch2/claude/KV-BOOT/gate5/pre.json"
+ },
+ "elab": {
+  "rc": 0,
+  "log": "/srv/opentallas-scratch2/claude/KV-BOOT/gate5/logs/elab.log"
+ },
+ "r8": {
+  "rc": 0,
+  "status": "R8 tables current (4)",
+  "fixed": {},
+  "log": ""
+ },
+ "bind": {
+  "rc": 0,
+  "report": true,
+  "errors": 0,
+  "classes": {},
+  "first": [],
+  "dir": "/srv/opentallas-scratch2/claude/KV-BOOT/gate5/bind",
+  "log": "/srv/opentallas-scratch2/claude/KV-BOOT/gate5/logs/bind.log"
+ },
+ "pre_gendry": {
+  "rc": 0,
+  "new": [],
+  "json": "/srv/opentallas-scratch2/claude/KV-BOOT/gate5/pre_gendry.json",
+  "log": "/srv/opentallas-scratch2/claude/KV-BOOT/gate5/logs/pre_gendry.log"
+ },
+ "latency": {
+  "rc": 0,
+  "fail": 0,
+  "passed": 2746,
+  "unobserved": 0,
+  "verdict": "PASS",
+  "scope": "die",
+  "json": "/srv/opentallas-scratch2/claude/KV-BOOT/gate5/latency.json"
+ },
+ "tree_deleted": true,
+ "verdict": "READY",
+ "why": [],
+ "seconds": {
+  "fork": 188.6,
+  "apply": 43.3,
+  "normalize": 100.5,
+  "g0": 357.3,
+  "pre": 161.5,
+  "elab": 125.2,
+  "r8_prepass": 165.1,
+  "r8": 167.6,
+  "bind": 1293.9,
+  "lat": 4.3,
+  "pre_gendry": 355.1,
+  "total": 2656.4,
+  "pre_advisory": 416.7
+ },
+ "finished": "2026-12-03T19:42:13Z"
+}

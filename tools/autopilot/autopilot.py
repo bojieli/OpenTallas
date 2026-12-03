@@ -113,7 +113,7 @@ NEAR_DRC_MAX = 50
 NEAR_MIN_TT_PS = -80.0
 NEAR_MIN_TT_EP = 20
 NEAR_MIN_FF_PS = -40.0
-NEAR_MIN_STRUCTURAL = frozenset({"sdc_lint", "face_guard", "antenna", "pg"})
+NEAR_MIN_STRUCTURAL = frozenset({"sdc_lint", "face_guard", "antenna", "pg", "pg_connectivity"})
 RENDER_MEM_GB = 8
 ORPHAN_IDLE_S = 3 * 3600
 CHAIN_VERSION = 2
@@ -1593,7 +1593,7 @@ def classify(c, client):
         tt, ff = so.get("tt_wns"), so.get("ff_wns")
         drc = so.get("drc") or 0
         ov = c.get("grt_overflow")
-        structural_fail = fails & {"clock", "sdc_lint", "face_guard", "unconstrained", "antenna", "pg"}
+        structural_fail = fails & {"clock", "sdc_lint", "face_guard", "unconstrained", "antenna", "pg", "pg_connectivity"}
         timing_ok = all(w is None or w >= NEAR_WNS_PS for w in (tt, ff))
         timing_neg = any(w is not None and w < 0 for w in (tt, ff))
         if (not structural_fail and timing_ok and (ov in (None, 0)) and drc <= NEAR_DRC_MAX
