@@ -49575,3 +49575,4 @@ FAILED [AUTOPILOT c2a67b4d5243] 2026-12-03 01:20:43 PST AUTOPILOT -> KIT-WAVE-1:
 - 2026-12-03 01:47 PST PLATEAU-REPAIR [SMELL-WATCH -> K6-KVOTHER, QC-DRT-TAIL, COORD, QC-INT-R3; cc COORD] 1 kit(s), report-only: kv3_sys_c epyc7 oth-ubuntu-89115-1796221125: DRT plateau at 3 violations (5 iterations < 2 % change): DRC-repair / ECO-route candidate
   [redirect] K6-KVOTHER -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
   [redirect] QC-DRT-TAIL -> QC-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-03 01:47 PST DIED [S10-SVC] ot-run oth-ubuntu-3080806-1796290938 on outgoing-giraffe: rc=143 after 955 s, ended 09:47:50, log /srv/opentallas-scratch2/claude/S10-SVC/svchi-loopx-1202/wd/otrun_mut.log, cmd: --mem 24 --threads 8 --dir /srv/opentallas-scratch2/claude/S10-SVC/svchi-loopx-1202/wd --hosts epyc8 -- bash /srv/opentallas-scratch2/claude | class=CANCEL cause=SIGTERM (rc 143): cancelled or unit stopped
