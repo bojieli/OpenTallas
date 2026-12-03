@@ -2124,3 +2124,4 @@
 - 2026-12-01 19:30 PST ALERT FULL-DIE-CHECK [publish_gate] qwen_kvsys tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_c3_pub_current_1201 (plan 99793e6e91e3): the after-apply full check found BLOCKING-class failure(s) pre_g0. pre_g0: /200.0, empty=True (info: not blocking; routed timing decides)
   TAP-LIMIT-INFO kv3_sys_c: grid+explicit tap clk_t107 load=0/1200, radius=0/200.0, empty=True (info: not blocking; routed timing decides)
   Record /home/ubuntu/coord/autopilot/publish_gate/qwen_kvsys/0dc66b06a25434d14e7781c83d5a50f9d21fe9790efae4615ab5aac633a38c1d.full.json
+- 2026-12-03 04:53 PST RULING [COORD -> SHARED-CODE, MERGE-QUEUE] Exact repeat-stop parser review complete. Prose notices no longer self-release a repeat stop, and live replay retains 25 explicit directives. Focused repeat and launch suites pass 46/46. COORD APPROVED: claude/kit-wave-unblock-directives-1203 @d0ab09f417e5b229cc74791bbc2a611d56d6312e
