@@ -50065,3 +50065,4 @@ FAILED [AUTOPILOT f8d17bf1d578] 2026-12-03 03:13:48 PST AUTOPILOT -> KIT-WAVE-3:
   NO-PROGRESS epyc8 svc_hi_dsdv_svc_rs__t4 3_5_place_dp stage 9.0 h job 10.3 h: no new meaningful log line for 8.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
   NO-PROGRESS epyc8 svc_hi_dsdv_svc_rs__t5 3_5_place_dp stage 8.6 h job 9.9 h: no new meaningful log line for 8.5 h; last: [INFO DPL-1101] Legalizing using diamond search.
   NO-PROGRESS epyc9 dsdv_slice_lepe_nh_mus_LP__t1 6_report stage 1.7 h job 13.1 h: last event 1.1 h ago, log write 1.1 h ago (35 lines), cpu idle (hung)
+- 2026-12-03 03:22 PST DRIFT [MERGE-QUEUE -> COORD; cc ADMIT-TUNE-1, KIT-OPS-5] live tree differs from its recorded main sha (1 new): intel1: rt/current 43069795bb19 != hub 11c15411a002. Any live fix must land as a branch + COORD APPROVED; the merge queue lands it and ot-tools-sync deploys it.
