@@ -6,7 +6,8 @@ points the kit's POST_DETAIL_ROUTE_TCL at one generated wrapper, /work/ot_post_d
 5_2_route.prehook.odb, prints its sha1 into the route log and then sources the kit's original hook, whatever that hook is.  The
 sign-off takes that database as its seed (route_bind.py).  Applied where a kit's config reaches ORFS: gen_phys.py (die-plan kits),
 run_abi3_physical.py and hbm_w2_station_hier_physical.py (hier runners), and tools/autopilot/kit_flow_refresh.py before every
-autopilot stage job (kits generated earlier, by any generator).  A kit whose route already ran is never changed.  A build that
+autopilot stage job (kits generated earlier, by any generator).  A kit whose route already ran is changed only when it is about to be routed
+again (force: a route-stage job, a hier runner).  A build that
 reaches route without it (a hand run of an old kit) has no pre-hook database: after the cutover its drc check is NOT RUN.
 
 Only the value of the existing POST_DETAIL_ROUTE_TCL assignment changes (the original path is written inside the wrapper), so the
@@ -84,6 +85,24 @@ def wrap(kit, config="config.mk", write=_write, force=False, read=_read):
     except (OSError, ValueError, KeyError, TypeError):
         pass
     return dict(status="wrapped", original=value)
+
+
+def original_of(kit):
+    """the hook the kit's wrapper sources, else None"""
+    try:
+        m = re.search(r"^# original: (\S+)$", _read(os.path.join(str(kit), NAME)).decode(errors="replace"), re.M)
+    except OSError:
+        return None
+    return m.group(1) if m else None
+
+
+def wrap_new_kit(kit, force=False):
+    """wrap a kit being generated: a hook that cannot be wrapped fails the generation (its route could never be bound)"""
+    info = announce(kit, wrap(kit, force=force))
+    if info and info["status"] == "unwrappable":
+        raise ValueError("%s: POST_DETAIL_ROUTE_TCL %r cannot be wrapped (route_prehook.py): give one literal /work or /src path"
+                         % (kit, info["original"]))
+    return info
 
 
 def announce(kit, info):

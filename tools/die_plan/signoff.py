@@ -63,7 +63,9 @@ CHECKS (each PASS / FAIL / NOT RUN; SIGNED only if every blocking check PASSes):
                 5_route_drc.rpt), BOUND to the exact database that is signed (route_bind.py: byte-identical or geometry-
                 equal to the router's own checkpoint, a receipt naming these bytes, or the router count plus the
                 check_drc markers the later edits ADDED and open nets, antenna then re-measured; databases of the frozen
-                legacy set without a checkpoint: router iteration 0); an unbound count is NOT RUN          blocking
+                legacy set without a checkpoint: router iteration 0); an unbound count is NOT RUN.  Before
+                route_rule.CUTOVER_UTC the binding is recorded only (verdict = router count), except
+                added markers / opens measured on the exact database                                    blocking
   antenna       antenna violating nets = 0 (5_2_route.json detailedroute__antenna__violating__nets)         blocking
   pg_connectivity (PG-AUDIT 12-03) physical supply connectivity of the final routed ODB, run on every block     blocking
                 (pg_connectivity.py / .tcl, ODB only, same image): every supply ITerm on a supply net, no macro without a
@@ -2392,7 +2394,7 @@ def odb_sha_before(disc):
         return None
 
 
-def bind_route(disc, route, out, image=IMAGE, docker="sudo docker", consumed_sha=None):
+def bind_route(disc, route, out, image=IMAGE, docker="sudo docker", consumed_sha=None, generated=None):
     """SIGNOFF-INTEG A 12-03: the router's DRC count is used only when it describes the exact database signed (route_bind.py).
     route["drc"] becomes the bound count (report count + markers added after routing), None when it cannot be bound."""
     try:
@@ -2403,13 +2405,34 @@ def bind_route(disc, route, out, image=IMAGE, docker="sudo docker", consumed_sha
     except Exception as exc:  # noqa: BLE001 - fail closed
         b = dict(state="UNBOUND", report_drc=route.get("drc"), drc=None, source=None,
                  reason=f"route DRC record not bound to the final database (binding not evaluated: {type(exc).__name__}: {str(exc)[:200]})")
+    # one cutover for sign-off, export and count (route_rule.CUTOVER_UTC): a record written before it reports the binding and keeps
+    # the router's verdict, unless a defect was measured on this exact database
+    try:
+        import route_rule as RR
+        b["enforced"] = RR.enforcing(generated)
+    except Exception:  # noqa: BLE001 - without the rule the binding blocks
+        b["enforced"] = True
+    if not b["enforced"] and not measured_defect(b):
+        return dict(route, binding=b)
     r = dict(route, binding=b, drc=b.get("drc"), drc_source=b.get("source") or route.get("drc_source"))
+    if not b["enforced"] and r["drc"] is None:          # no router report: the measured findings alone
+        r["drc"] = int(b.get("added") or 0) + int(((b.get("digest") or {}).get("opens") or {}).get("open") or 0)
     if b.get("state") == "UNBOUND":
         r["drc"] = b["report_drc"] if (b.get("report_drc") or 0) > 0 else None       # a reported violation still FAILs
     elif b.get("antenna_source"):
         # the database is not the router's: its antenna count is the one measured on it (None = not measured -> NOT RUN)
         r["antenna_nets"], r["antenna_source"] = b.get("antenna"), b["antenna_source"]
     return r
+
+
+def measured_defect(b):
+    """added router markers or opened nets measured on the exact signed database (this sign-off's re-check, or the receipt of
+    one for these bytes): fails before the cutover too"""
+    if b.get("state") == "RECHECKED":
+        return bool(b.get("added") or ((b.get("digest") or {}).get("opens") or {}).get("open"))
+    if b.get("state") == "BOUND-RECEIPT" and b.get("rechecked_state") == "RECHECKED":
+        return (b.get("drc") or 0) > (b.get("report_drc") or 0)
+    return False
 
 
 def drc_check(route):
@@ -2423,12 +2446,17 @@ def drc_check(route):
                   seed=b.get("seed"), digest={k: (b.get("digest") or {}).get(k) for k in
                                               ("seed_digest", "final_digest", "equal", "added_fillers")} if b.get("digest") else None,
                   report_count=b.get("report_drc"), added=b.get("added"))
+        if b.get("enforced") is False:
+            kw["report_only"] = not measured_defect(b)      # True = the binding is recorded, the verdict is the router's count
+            kw["bound_count"] = b.get("drc")
+        if (b.get("digest") or {}).get("untapered"):
+            kw["untapered"] = b["digest"]["untapered"]
         opens = (b.get("digest") or {}).get("opens")
         if opens:
             kw["open_nets"] = opens.get("open")
         if b.get("legacy"):
             kw["legacy"] = {k: b["legacy"].get(k) for k in ("basis", "route_log_utc", "image", "top_layer", "markers_total",
-                                                             "markers_exempt", "exempt_nets")}
+                                                             "markers_exempt", "exempt_nets", "dated_by", "reused_from")}
         if state == "UNBOUND":
             kw["reason"] = b.get("reason")
         elif b.get("markers"):
@@ -3426,10 +3454,10 @@ def cmd_run(a):
         if proof:
             rec["clock_period_evidence"] = proof
     rec["face_guard"] = run_face_guard(disc, (ports or {}).get("clock_ports", ()), out / "tt" / "libraries.json")
-    rec["route"] = bind_route(disc, route_counts(disc), out, a.image, a.docker, consumed)
-    if (rec["route"].get("binding") or {}).get("need_gb"):
+    rec["route"] = bind_route(disc, route_counts(disc), out, a.image, a.docker, consumed, rec.get("generated"))
+    if (rec["route"].get("binding") or {}).get("need_gb") and rec["route"]["binding"].get("enforced"):
         # signoff_chain / autopilot / auto-resign / the wave chain re-admit the sign-off at this size (RECHECK_MEM)
-        rec["recheck_need_gb"] = rec["route"]["binding"]["need_gb"]
+        rec["recheck_need_gb"], rec["recheck_image"] = rec["route"]["binding"]["need_gb"], a.image
     rec["latch_swap"] = latch_swap_check(disc)
     # PG-AUDIT 12-03: after the corner sessions (their memory is free again); ODB only
     rec["pg_connectivity"] = run_pg_connectivity(disc, out, a.image, a.docker)

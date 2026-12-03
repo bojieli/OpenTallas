@@ -8,8 +8,10 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 SCHEMA = "opentallas.route_binding.v1"
-# The one cutover (UTC).  A database routed, or a sign-off record written, at or after it gets no legacy treatment.
-CUTOVER_UTC = "2026-12-04T00:00:00+00:00"
+# The one cutover (UTC), enforced together by signoff.py, autopilot/auto_export.py and autopilot/count_hourly.py.  Before it the
+# sign-off reports the binding without blocking on it (a measured defect of the exact database still fails).  A database routed,
+# or a sign-off record written, at or after it gets no legacy treatment.
+CUTOVER_UTC = "2026-12-07T00:00:00+00:00"
 VERIFIED = ("BOUND-IDENTICAL", "BOUND-GEOMETRY", "BOUND-RECEIPT", "RECHECKED")
 LEGACY = "RECHECKED-ROUTER-ITER0"          # a distinct state: accepted only for the legacy set below, never as a receipt
 LEGACY_INDEX = "route_legacy_index.txt"
@@ -44,6 +46,11 @@ def legacy_index(here=HERE):
         return frozenset(x for x in (Path(here) / LEGACY_INDEX).read_text().split("\n") if len(x) == 64 and x[0] != "#")
     except OSError:
         return frozenset()
+
+
+def enforcing(when=None):
+    """is the cutover reached at `when` (aware datetime or ISO text; default now)?  An unreadable time counts as after it"""
+    return not before_cutover(datetime.datetime.now(datetime.timezone.utc) if when is None else when)
 
 
 def eligible(odb_sha, route_log_mtime, here=HERE):

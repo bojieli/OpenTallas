@@ -2335,7 +2335,7 @@ def wrap_post_route_hook(case: Path) -> None:
     spec = importlib.util.spec_from_file_location("route_prehook_abi3", Path(__file__).resolve().parent / "die_plan" / "route_prehook.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    module.announce(case, module.wrap(case, force=True))
+    module.wrap_new_kit(case, force=True)           # a hook that cannot be wrapped (--orfs-var expression) stops the build
 
 
 def resolve_floorplan(
@@ -2750,7 +2750,7 @@ def run_pnr(
         (case / "hooks").mkdir(exist_ok=True)
         for hook in floorplan["step_tcl"]:
             shutil.copy2(hook["source"], case / "hooks" / hook["name"])
-        wrap_post_route_hook(case)
+    wrap_post_route_hook(case)                      # also a hook that only --orfs-var names
 
     def orfs_make(goal: str, log_name: str, timeout: int | None) -> subprocess.CompletedProcess:
         cmd = [

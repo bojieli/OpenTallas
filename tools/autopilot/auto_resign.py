@@ -60,6 +60,8 @@ STATE = "auto_resign_state.json"
 LOG_TSV = "auto_resign.tsv"
 SUGGEST = "auto_resign_suggest.tsv"
 REGISTRY = "lanes/AUTO-RESIGN.tsv"
+BINDING_QUEUE = os.environ.get("OT_AR_BINDING_QUEUE") or os.path.join(os.environ.get("OT_AUTO_EXPORT_STATE") or os.path.expanduser(
+    "~/.local/state/ot-auto-export"), "resign_queue.tsv")            # written by auto_export.hold_for_binding on this host
 HOLD = "lanes/AUTO-RESIGN-HOLD.tsv"
 REVOKED = "lanes/COUNT-REVOKED.tsv"
 RETIRED = "RETIRED_SIGNOFFS.tsv"
@@ -316,7 +318,7 @@ def judge(c, p, ctx, it):
     why = hold_hit(ctx["holds"], c["die"], names)
     if why:
         return "SKIP", "HELD " + why
-    why = credited(ctx["cache"], c["die"], names)
+    why = "" if c.get("resign_held") else credited(ctx["cache"], c["die"], names)     # a held record may be credited yet not exported
     if why:
         return "SKIP", "already credited: " + why
     # FLOW-OPS-0900 11-21 (class e): a wave result whose src flow manifest equals a released tag's is promoted by the autopilot
@@ -1173,7 +1175,13 @@ def candidates(AP, ap_dir):
     except OSError:
         kits = {}
     cm = getattr(AP.KW, "core_module", lambda x: x) if hasattr(AP, "KW") else (lambda x: x)
-    return wave_candidates(AP.load_state().get("jobs") or {}, kits, cm) + parse_registry(AP.read_coord(REGISTRY))
+    try:                                                    # auto_export: records held for want of a route binding
+        held = parse_registry(Path(BINDING_QUEUE).read_text(errors="replace"))
+    except OSError:
+        held = []
+    for c in held:
+        c["resign_held"] = True
+    return wave_candidates(AP.load_state().get("jobs") or {}, kits, cm) + parse_registry(AP.read_coord(REGISTRY)) + held
 
 
 def eco_summary(AP, items, cands):

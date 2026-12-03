@@ -137,12 +137,14 @@ def tech(text, dbu):
         kind = re.search(r"^\s*TYPE\s+(\S+)", body, re.M)
         width = re.search(r"^\s*WIDTH\s+([\d.]+)", body, re.M)
         spacing = [float(x) for x in re.findall(r"^\s*SPACING\s+([\d.]+)", body, re.M)]
+        default = spacing[0] if spacing else None                 # the layer's own SPACING statement
         spacing += [float(x) for x in re.findall(r"CORNERSPACING[^;]*?\sSPACING\s+([\d.]+)", body)]
         eol = [0.0]
         for e in re.findall(r"EOLKEEPOUT\s+[\d.]+\s+EXTENSION\s+([\d.\s]+)", body):
             eol.extend(float(x) for x in e.split()[2:3])
         layers[name] = dict(type=kind.group(1) if kind else None, width=int(round(float(width.group(1)) * dbu)) if width else 0,
-                            spacing=int(round(max(spacing or [0.0]) * dbu)), eol=int(round(max(eol) * dbu)))
+                            spacing=int(round(max(spacing or [0.0]) * dbu)),
+                            default=None if default is None else int(round(default * dbu)), eol=int(round(max(eol) * dbu)))
         if layers[name]["type"] == "ROUTING":
             order.append(name)
     vias = {}
@@ -452,7 +454,7 @@ class Fillers:
         self.bad.setdefault(name, why)
 
     def shapes(self, m, xy):
-        """[(kind P/G, rect)] on the lowest layer, or None when the master cannot be a benign filler"""
+        """[(kind P/G/O, rect)] on the lowest layer, or None when the master cannot be a benign filler"""
         if not (m and m.spacer and not m.unresolved and m.w and xy[2] in ORIENTS):
             return None
         if any(u not in SUPPLY for u in m.use.values()):
@@ -464,7 +466,7 @@ class Fillers:
                 if kind == "CUT" or (kind == "ROUTING" and layer != self.low) or kind is None:
                     return None
                 if layer == self.low:
-                    out.append(("S" if pin is None else m.use[pin][0], r))
+                    out.append(("O" if pin is None else m.use[pin][0], r))   # "O": filler obstruction metal, clear of all
         return out
 
     def on_row(self, m, xy):
@@ -550,3 +552,169 @@ def open_terms(terms, wires):
     """terms = [(label, [(layer, rect)])] of one net, wires = [[(layer, rect)]] -> labels not joined to the first terminal"""
     comp = connected([s for _, s in terms] + wires)
     return [terms[i][0] for i in range(1, len(terms)) if comp[i] != comp[0]]
+
+
+# ---- router markers measured on the database's own geometry (legacy exemption, route_bind.exempt) -------------------------
+WINDOW = 600      # nm around a marker box that is read
+MARKER = re.compile(r"^(.*?) \| srcs: (.*?) \| bbox = \(\s*([-\d.]+), ([-\d.]+)\s*\) - \(\s*([-\d.]+), ([-\d.]+)\s*\) on Layer (\S+)")
+
+
+def plain(name):
+    return name.replace("\\", "")
+
+
+def parse_marker(marker, dbu=1000):
+    """one-line marker -> dict(type, layer, box, srcs=[(kind, name)]) or None"""
+    m = MARKER.match(marker)
+    if not m:
+        return None
+    srcs = [tuple(s.split(":", 1)) for s in m.group(2).split() if ":" in s]
+    box = tuple(int(round(float(m.group(i)) * dbu)) for i in (3, 4, 5, 6))
+    return dict(type=m.group(1).strip(), layer=m.group(7), box=box, srcs=[(k, plain(n)) for k, n in srcs])
+
+
+def gap_between(a, b):
+    dx = max(b[0] - a[2], a[0] - b[2], 0)
+    dy = max(b[1] - a[3], a[1] - b[3], 0)
+    return (dx * dx + dy * dy) ** 0.5
+
+
+def notch_clear(box, rects, spacing):
+    """one net's own metal at a marker box: True when the net has metal there and no gap between its shapes (across x or across y,
+    anywhere in the box) is narrower than `spacing`, i.e. there is no same-net notch or slot below the default spacing"""
+    x0, y0, x1, y1 = box
+    wx0, wy0, wx1, wy1 = x0 - spacing, y0 - spacing, x1 + spacing, y1 + spacing
+    rs = [r for r in rects if r[0] < wx1 and wx0 < r[2] and r[1] < wy1 and wy0 < r[3]]
+    if not any(r[0] <= x1 and x0 <= r[2] and r[1] <= y1 and y0 <= r[3] for r in rs):
+        return False
+    for a in (0, 1):                                       # a = the axis the gap is measured along
+        b = 1 - a
+        lo, hi = (x0, y0)[a], (x1, y1)[a]
+        edges = sorted({(y0, x0)[a], (y1, x1)[a]} | {v for r in rs for v in (r[b], r[b + 2]) if (y0, x0)[a] < v < (y1, x1)[a]})
+        for c in [(p + q) / 2 for p, q in zip(edges, edges[1:])] or edges[:1]:
+            spans = sorted((r[a], r[a + 2]) for r in rs if r[b] <= c <= r[b + 2])
+            end = None
+            for s, e in spans:
+                if end is not None and s > end and s - end < spacing and s >= lo and end <= hi:
+                    return False
+                end = e if end is None else max(end, e)
+    return True
+
+
+def measure(side, markers):
+    """-> {marker text: dict(spacing, gap | notch_clear, shapes, inst_on_net)}; a marker that cannot be read is absent"""
+    T, lib = side.T, side.lib
+    todo = {}
+    for text in markers:
+        m = parse_marker(text, side.dbu)
+        if m and m["layer"] in T["layers"] and 1 <= len(m["srcs"]) <= 2:
+            b = m["box"]
+            m["win"] = (b[0] - WINDOW, b[1] - WINDOW, b[2] + WINDOW, b[3] + WINDOW)
+            todo[text] = m
+    if not todo:
+        return {}
+    nets = {n for m in todo.values() for k, n in m["srcs"] if k == "net"}
+    insts = {n for m in todo.values() for k, n in m["srcs"] if k == "inst"}
+    grid = Grid(4000)
+    for t, m in todo.items():
+        grid.add(m["win"], (t, m))
+    shapes = collections.defaultdict(list)               # (marker, source index) -> rects on the marker layer
+    comps, uses, terms_of, vias, ndr = {}, {}, collections.defaultdict(set), dict(T["vias"]), {}
+    inst_pin_net = {}
+    near_supply = []                                     # (master, xy) of instances close to a marker that names a supply net
+
+    def give(src, layer, rect):
+        for t, m in grid.near(rect):
+            if m["layer"] == layer and touch(rect, m["win"]):
+                for i, s in enumerate(m["srcs"]):
+                    if s == src:
+                        shapes[t, i].append(rect)
+    need_terms = set()
+    for section, tok in def_items(side.source()):
+        if section in ("NETS", "SPECIALNETS"):
+            name, terms, attrs, _ = net(tok)
+            n = plain(name)
+            if n in nets:
+                uses[n] = net_use(attrs)
+                for t in terms:
+                    if len(t) >= 2 and t[0] != "*":
+                        terms_of[n].add((plain(t[0]), plain(t[1])))
+                        need_terms.add(plain(t[0]))
+            for t in terms:
+                if len(t) >= 2 and plain(t[0]) in insts:
+                    inst_pin_net[plain(t[0]), plain(t[1])] = n
+    for section, tok in def_items(side.source()):
+        if section == "COMPONENTS":
+            name = plain(tok[1])
+            _, opts = options(tok[3:])
+            xy = placement(opts)
+            if xy is None or tok[2] not in lib:
+                continue
+            if name in insts or name in need_terms:
+                comps[name] = (tok[2], xy)
+            box = lib[tok[2]].box(xy)
+            for _t, m in grid.near(box, 40):
+                if touch(box, m["win"]) and any(k == "net" and uses.get(n) in SUPPLY for k, n in m["srcs"]):
+                    near_supply.append((tok[2], xy))
+                    break
+        elif section == "VIAS":
+            n, rs = def_via(tok)
+            if rs:
+                vias[n] = rs
+        elif section == "NONDEFAULTRULES":
+            n, w = ndr_widths(tok)
+            ndr[n] = w
+        elif section == "PINS":
+            name, netname, _, rects = pin_shapes(tok, vias)
+            if plain(netname) in nets:
+                for layer, r in rects:
+                    give(("net", plain(netname)), layer, r)
+        elif section in ("NETS", "SPECIALNETS"):
+            name, _, attrs, paths = net(tok)
+            n = plain(name)
+            if n not in nets:
+                continue
+            rule = next((a[1] for a in attrs if a[0] == "NONDEFAULTRULE"), None)
+            for p in paths:
+                for _, rs in wire_shapes(p, section == "SPECIALNETS", T, vias, ndr, rule):
+                    for layer, r in rs:
+                        give(("net", n), layer, r)
+    for n, ts in terms_of.items():
+        for inst, pin in ts:
+            if inst in comps:
+                master, xy = comps[inst]
+                for layer, r in lib[master].placed(lib[master].pins.get(pin, []), xy):
+                    give(("net", n), layer, r)
+    for master, xy in near_supply:
+        mac = lib[master]
+        for pin, use in mac.use.items():
+            if use in SUPPLY:
+                for layer, r in mac.placed(mac.pins[pin], xy):
+                    for n, u in uses.items():
+                        if u == use:
+                            give(("net", n), layer, r)
+    for text, m in todo.items():
+        for i, (kind, name) in enumerate(m["srcs"]):
+            if kind == "inst" and name in comps:
+                master, xy = comps[name]
+                mac = lib[master]
+                own = {s for k, s in m["srcs"] if k == "net"}
+                for pin, rects in list(mac.pins.items()) + [(None, mac.obs)]:
+                    if pin is not None and inst_pin_net.get((name, pin)) in own:
+                        continue
+                    for layer, r in mac.placed(rects, xy):
+                        if layer == m["layer"] and touch(r, m["win"]):
+                            shapes[text, i].append(r)
+    out = {}
+    for text, m in todo.items():
+        srcs = m["srcs"]
+        rec = dict(spacing=T["layers"][m["layer"]]["default"], shapes=[len(shapes[text, i]) for i in range(len(srcs))],
+                   inst_on_net=all(any(inst == s[1] for k, n in srcs if k == "net" for inst, _ in terms_of.get(n, ()))
+                                   for s in srcs if s[0] == "inst"))
+        if len(srcs) == 2:
+            a, b = shapes[text, 0], shapes[text, 1]
+            rec["gap"] = round(min(gap_between(x, y) for x in a for y in b), 1) if a and b else None
+        else:
+            rec["notch_clear"] = rec["spacing"] is not None and notch_clear(m["box"], shapes[text, 0], rec["spacing"])
+        out[text] = rec
+    return out

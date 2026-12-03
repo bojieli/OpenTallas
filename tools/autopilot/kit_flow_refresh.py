@@ -446,9 +446,11 @@ def patch_grt_hook(kit, rec, dry=False):
 OBS_LINE = "if {[file exists /work/obs_gcell_cap.tcl]} { source /work/obs_gcell_cap.tcl; ot_obsgc_add }"
 
 
-def patch_post_drt(kit, rtr, rec, dry=False, roots=None):
-    """SIGNOFF-INTEG A: before an unrouted kit reaches detail route, its post-route hook is wrapped so the router's database is
-    saved first (tools/die_plan/route_prehook.py).  Not wrapped = the sign-off reports the drc check NOT RUN, never a PASS."""
+def patch_post_drt(kit, rtr, rec, dry=False, roots=None, stage=None):
+    """SIGNOFF-INTEG A: before a kit reaches detail route, its post-route hook is wrapped so the router's database is saved first
+    (tools/die_plan/route_prehook.py).  A routed kit is wrapped only for a route-stage job (it routes again).  refresh() calls this
+    after the consumed-input filter: the change concerns the route step alone, so config.mk keeps its time and the kit its resume
+    plan (settle_wrap).  Not wrapped = the sign-off reports the drc check NOT RUN, never a PASS."""
     import importlib.util
     here = os.path.dirname(os.path.abspath(__file__))
     for p in (os.path.join(here, "..", "die_plan", "route_prehook.py"), src_file(rtr, "tools/die_plan/route_prehook.py", roots)):
@@ -460,7 +462,8 @@ def patch_post_drt(kit, rtr, rec, dry=False, roots=None):
     else:
         print("KIT_FLOW_REFRESH OT_PREHOOK unavailable (no route_prehook.py): post-route hook left as is", flush=True)
         return False
-    info = mod.wrap(kit, write=(lambda p, d: None) if dry else _put, read=_cur)
+    writes = {}
+    info = mod.wrap(kit, write=writes.__setitem__, read=_cur, force=str(stage) == "route")
     if not info or info["status"] == "already":
         return False
     mod.announce(kit, info)
@@ -468,7 +471,49 @@ def patch_post_drt(kit, rtr, rec, dry=False, roots=None):
         return False
     rec["replaced"].append({"file": "config.mk", "src": "tools/die_plan/route_prehook.py", "old": info["original"],
                             "new": mod.NAME, "from": "always-patch"})
+    if dry:
+        return True
+    cfg, wrapper = os.path.join(str(kit), "config.mk"), os.path.join(str(kit), mod.NAME)
+    staged = {t[0] for t in (_TXN or [])}
+    old_cfg = os.stat(cfg).st_mtime_ns
+    hook = info["original"]
+    hook = os.path.join(str(kit), hook[len("/work/"):] if hook.startswith("/work/") else hook.lstrip("/"))
+    times = {wrapper: os.stat(hook).st_mtime_ns if os.path.isfile(hook) else old_cfg}
+    for p in writes:                                      # a file no other pass rewrites keeps its time
+        if p != wrapper and p not in staged and os.path.isfile(p):
+            times[p] = os.stat(p).st_mtime_ns
+    with open(cfg, "rb") as f:
+        before = hashlib.sha256(f.read()).hexdigest()
+    rec["_wrap"] = dict(times=times, config_before=None if cfg in staged else before,
+                        config_after=hashlib.sha256(writes[cfg]).hexdigest(), wrapper=hashlib.sha256(writes[wrapper]).hexdigest(),
+                        name=mod.NAME)
+    for p, data in writes.items():                        # one transaction: all three writes or none
+        _put(p, data)
     return True
+
+
+def settle_wrap(kit, w):
+    """after the commit of a wrapper: give the written files their times and move the resume content baselines (the dot file and an
+    automatic resume.json) from the old config.mk to the new one, so that no earlier step looks changed"""
+    for p, ns in w["times"].items():
+        try:
+            os.utime(p, ns=(ns, ns))
+        except OSError:
+            pass
+    for name, key in ((".kit_resume_inputs.json", None), ("resume.json", "input_sha")):
+        p = os.path.join(str(kit), name)
+        try:
+            with open(p) as f:
+                d = json.load(f)
+            base = d if key is None else (d.get(key) if d.get("auto") else None)
+            if not isinstance(base, dict) or not w["config_before"] or base.get("config.mk") != w["config_before"]:
+                continue
+            base["config.mk"], base[w["name"]] = w["config_after"], w["wrapper"]
+            with open(p + ".tmp", "w") as f:
+                json.dump(d, f, indent=1)
+            os.replace(p + ".tmp", p)
+        except (OSError, ValueError, AttributeError):
+            continue
 
 
 def patch_obs_hook(kit, rec, dry=False):
@@ -525,8 +570,6 @@ def always_pass(kit, rtr, rec, dry=False, roots=None):
         out.append("obs_hook")
     if patch_rc_wire_cal(kit, rtr, rec, dry, roots):
         out.append("rc_wire_cal.tcl")
-    if patch_post_drt(kit, rtr, rec, dry, roots):
-        out.append("config.mk")
     return out
 
 
@@ -607,10 +650,19 @@ def refresh(kit, stage, rt=RT, dry=False, index=None, src=None, sha=None, die_sr
             txn = [t for t in txn if t[0] not in keep]
             rec["kept_consumed"] = [f"{n} (read at {cons[n]}, already run)" for n in kept]
             rec["replaced"] = [r for r in rec.get("replaced") or [] if not (isinstance(r, dict) and r.get("file") in kept)]
+    outer, _TXN = _TXN, txn                              # the route wrapper joins the same transaction, past the consumed filter
+    try:
+        patch_post_drt(kit, os.path.realpath(rt), rec, dry, dict(src or {}), stage)
+        txn = list(_TXN)
+    finally:
+        _TXN = outer
     rec["_kit"] = kit
+    wrapped = rec.pop("_wrap", None)
     try:
         if not dry:
             commit(txn, rec)
+            if wrapped:
+                settle_wrap(kit, wrapped)
     finally:
         rec.pop("_kit", None)
     tr = rec.pop("_tools_rev", None)

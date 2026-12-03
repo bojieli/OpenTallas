@@ -113,7 +113,7 @@ def cmd_tile(a):
     if a.pdn == "m7":   # second line: the tile owns M7 power stripes (its pins); the station joins them from M8
         lines.append(f"export PDN_TCL = /src/{STN}/pdn_slice_m7.tcl")
     (work / "config.mk").write_text("\n".join(lines) + "\n")
-    route_prehook.wrap(work, force=True)      # SIGNOFF-INTEG A: router database saved before a post-route hook
+    route_prehook.wrap_new_kit(work, force=True)      # SIGNOFF-INTEG A: router database saved before a post-route hook
     (work / "pins.tcl").write_text(pins_tcl(a.piece, a.no))
     bi, bo, to, nb, nt = ports(a.piece, a.no)
     # nbr_clk form (as the CLOSED smh tcc/bdc pieces): io_ref's -reference_pin delays crash ORFS port buffering
@@ -221,7 +221,7 @@ def cmd_top(a):
     lines.append(f"export VERILOG_TOP_PARAMS = ENABLE 1 NO {a.no} REL_REG 1 SAFE 1 GRANT_SEAT 1 HIER 1")
     lines.append(f"export GDS_ALLOW_EMPTY = (ot_hbm_w2_stn_slice8|ot_hbm_w2_stn_slice5)")
     (work / "config.mk").write_text("\n".join(lines) + "\n")
-    route_prehook.wrap(work, force=True)      # SIGNOFF-INTEG A: router database saved before a post-route hook
+    route_prehook.wrap_new_kit(work, force=True)      # SIGNOFF-INTEG A: router database saved before a post-route hook
     tcl = ["# HIER station: slice macros in one row, data bit order left -> right (words 0..36)",
            "set ot_s8 {}; set ot_s5 {}",
            "foreach ot_inst [[ord::get_db_block] getInsts] {",
@@ -283,7 +283,7 @@ def cmd_hub(a):
     lines.insert(3, f"export VERILOG_FILES = /src/{STN}/hub/{name}.v")
     lines.append(f"export PDN_TCL = /src/{STN}/pdn_slice_m7.tcl")
     (work / "config.mk").write_text("\n".join(lines) + "\n")
-    route_prehook.wrap(work, force=True)      # SIGNOFF-INTEG A: router database saved before a post-route hook
+    route_prehook.wrap_new_kit(work, force=True)      # SIGNOFF-INTEG A: router database saved before a post-route hook
     seam = " ".join(f"sl{k}_*" for k in range(5))
     (work / "pins.tcl").write_text(
         "# hub faces: slice seams on top (toward the slice row), station control pins on the bottom\n"

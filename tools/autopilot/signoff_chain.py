@@ -456,12 +456,18 @@ def recheck_command(kit, mem):
     if mem < need or not (base / "6_final.odb").is_file() and not (base / "5_route.odb").is_file():
         return None
     os.replace(p, p.with_name(RECHECK_FILE + ".done"))
-    cmd = [sys.executable, "-I", str(Path(kit) / "signoff.py"), "run", "--base", str(base), "--kit", str(kit),
+    run_dir = Path(d.get("kit") or kit)                 # a late-ECO pass is signed with its own config; the record lands in the kit
+    cmd = [sys.executable, "-I", str(Path(kit) / "signoff.py"), "run", "--base", str(base), "--kit", str(run_dir),
            "--out", str(Path(kit) / ("signoff_recheck_" + str(time.time_ns()))), "--corners", "tt,ff"]
+    if d.get("image"):
+        cmd += ["--image", str(d["image"])]             # the image of the sign-off that asked, not the tool's default
     tag = Path(kit) / "flow_tag"
-    if tag.is_file() and tag.read_text().strip():
-        cmd += ["--flow-tag", tag.read_text().strip()]
-    return ["env", "SIGNOFF_DOCKER=" + os.environ.get("SIGNOFF_DOCKER", "docker")] + cmd
+    tag = str(d.get("flow_tag") or (tag.read_text().strip() if tag.is_file() else ""))
+    env = ["env", "SIGNOFF_DOCKER=" + os.environ.get("SIGNOFF_DOCKER", "docker")]
+    if tag and tag != "UNRESOLVED":
+        cmd += ["--flow-tag", tag]
+        env.append("OT_FLOW_TAG=" + tag)
+    return env + cmd
 
 
 def continue_kit(kit, runner, goal, mem, threads, run=subprocess.call, preflight=None, proof_only=False, lec=None,
@@ -554,8 +560,10 @@ def continue_kit(kit, runner, goal, mem, threads, run=subprocess.call, preflight
         need = recheck_need(load(latest))
         if need and not signed(load(latest)):
             if need > mem:
+                asked = load(latest)
                 (kit / RECHECK_FILE).write_text(json.dumps(dict(need_gb=need, had_gb=mem, record=str(latest),
-                                                                base=(load(latest).get("inputs") or {}).get("base"))) + "\n")
+                                                                base=(asked.get("inputs") or {}).get("base"),
+                                                                image=asked.get("recheck_image"), flow_tag=asked.get("flow_tag"))) + "\n")
             receipt["need_gb"], receipt["signoff"] = need, str(latest)
             print(f"RECHECK_MEM need_gb={need}", flush=True)
             return done(RECHECK_RC, "RECHECK_MEM", f"re-check needs {need} GB (sign-off job had {mem} GB); route kept; re-admit at that size")
@@ -564,6 +572,14 @@ def continue_kit(kit, runner, goal, mem, threads, run=subprocess.call, preflight
         if not signed(load(latest)):
             res = eco_loop(kit, latest, runner, mem, threads, run=run) or {}
             receipt["eco"] = eco_receipt(res)
+            if res.get("verdict") == "RECHECK_MEM" and res.get("recheck"):
+                # the ECO routed and signed, but the route re-check of its result needs a larger job: that sign-off alone runs again
+                ask = res["recheck"]
+                (kit / RECHECK_FILE).write_text(json.dumps(dict(ask, had_gb=mem)) + "\n")
+                receipt["need_gb"], receipt["signoff"] = ask["need_gb"], ask["record"]
+                print(f"RECHECK_MEM need_gb={ask['need_gb']}", flush=True)
+                return done(RECHECK_RC, "RECHECK_MEM", f"re-check of the late-ECO result needs {ask['need_gb']} GB; ECO route kept; "
+                                                       "re-admit at that size")
             best = res.get("best") or {}
             if res.get("verdict") == "PASS" and best.get("signoff"):
                 link = kit / ("signoff_eco_" + str(time.time_ns()))

@@ -950,6 +950,56 @@ class GrtWatch:
         return False
 
 
+# ------------------------------------------------------------------------------------------------ route binding
+def _sibling(name):
+    """a module beside this file (this loop is also loaded by path from a staged tools copy)"""
+    import importlib.util
+    here = str(Path(__file__).resolve().parent)
+    if here not in sys.path:
+        sys.path.append(here)
+    return importlib.import_module(name)
+
+
+def wrap_pass_hook(pd):
+    """SIGNOFF-INTEG A: the ECO routes again, so the pass dir's post-route hook runs behind the router-database save"""
+    try:
+        prehook = _sibling("route_prehook")
+        return prehook.announce(pd, prehook.wrap(pd, force=True))
+    except (ImportError, OSError, ValueError) as exc:
+        print(f"ECO_ROUTE_BIND pass hook not wrapped: {type(exc).__name__}: {exc}", flush=True)
+        return None
+
+
+def pass_route_receipt(pd):
+    """after an ECO pass routed: a router receipt naming the bytes its DRC report counted -- the pre-hook database when the pass saved
+    one, else 5_2_route.odb when no post-route hook edits.  -> dict(odb, drc) or dict(skipped=why)"""
+    try:
+        bind = _sibling("route_bind")
+        for base in sorted(Path(pd).glob("run/results/*/*/*")):
+            log = bind.route_log(base)
+            if log is None:
+                continue
+            saved, routed = base / "5_2_route.prehook.odb", base / "5_2_route.odb"
+            if saved.is_file() and bind.RULE.PREHOOK_LINE.search(log.read_text(errors="replace")):
+                odb = saved
+            else:
+                edits = [h for h in bind.post_route_hooks(base, pd) if not bind.audit_hook(h, pd)]
+                if edits:
+                    return dict(skipped="post-route hook %s edits and no pre-hook database was saved" % ", ".join(map(os.path.basename, edits)))
+                odb = routed
+            rel = base.relative_to(Path(pd) / "run" / "results")
+            rpt = Path(pd) / "run" / "reports" / rel / "5_route_drc.rpt"
+            m = load(log.with_suffix(".json"))
+            drc = m.get("detailedroute__route__drc_errors")
+            if not (odb.is_file() and rpt.is_file() and isinstance(drc, int)):
+                return dict(skipped="routed database, DRC report or route metrics missing under %s" % base)
+            bind.router_receipt(odb, rpt, "eco_loop prd route", log, antenna=m.get("detailedroute__antenna__violating__nets"), drc=drc)
+            return dict(odb=str(odb), drc=drc)
+        return dict(skipped="no routed results base under %s" % pd)
+    except (ImportError, OSError, ValueError, KeyError) as exc:
+        return dict(skipped="%s: %s" % (type(exc).__name__, str(exc)[:200]))
+
+
 # ------------------------------------------------------------------------------------------------ one iteration
 def flexpa_sig11(pd):
     """the ECO session died with SIGSEGV inside DRT pin access (FlexPA) -- the incremental-GRT dirty-route class"""
@@ -1069,6 +1119,7 @@ def iterate(n, src, root, kit, runner, so, mode, hm, mem, cpus, run, image=IMAGE
             if gone:
                 it.setdefault("trimmed", []).extend(gone)
         it.setdefault("eco_vclk_ps", {})[v] = eco_vclk_frame(pd, v, prev)
+        wrap_pass_hook(pd)
         with GrtWatch(pd, stop=watch_stop) as w:
             rc = step("prd_run" + stag, ["bash", PRD / "prd_run.sh", pd, cpus, mem, 1], env=env)
         if not rc and pinned_scope and v[0] in "mb":
@@ -1099,6 +1150,8 @@ def iterate(n, src, root, kit, runner, so, mode, hm, mem, cpus, run, image=IMAGE
                     return end("ERROR", f"ECO {v} RCX extraction failed on the route-kept detailed checkpoint "
                                f"(ODB-0420, {', '.join(rcx_logs)})")
             return end("ERROR", f"ECO {v} route / clock-freeze check / finish failed (prd_result.json)")
+        it.setdefault("route_receipt", {})[v] = pass_route_receipt(pd)
+        print(f"ECO_ROUTE_BIND {pd}: {json.dumps(it['route_receipt'][v])}", flush=True)
         # the ECO overrides steer only the ECO route: the next pass and the sign-off start from the kit's own config
         if (pd / "config.mk").is_file():
             shutil.copy2(pd / "config.mk", pd / "config_eco.mk")
@@ -1139,6 +1192,11 @@ def iterate(n, src, root, kit, runner, so, mode, hm, mem, cpus, run, image=IMAGE
     rec = load(so_rec)
     it["base"] = (rec.get("inputs") or {}).get("base")
     it["metrics"] = metrics(rec, so_rec)
+    need = int(rec.get("recheck_need_gb") or 0)
+    if need and not it["metrics"]["signed"]:
+        it["recheck"] = dict(need_gb=need, record=str(so_rec), base=it["base"], kit=str(d), image=rec.get("recheck_image"),
+                             flow_tag=rec.get("flow_tag"))
+        return end("RECHECK_MEM", f"the route re-check of this ECO result needs {need} GB; the pass is kept for a larger sign-off job")
     return end("SIGNED" if it["metrics"]["signed"] else "NOT_SIGNED")
 
 
@@ -1372,7 +1430,7 @@ def _run_loop(kit, base_signoff, root=None, runner=None, max_iter=None, hold_mar
     res["route_hold_form"] = dict(requested=bool(route_hold_form), declared=declared)
 
     def done(verdict, reason):
-        if (capskew_enabled() and verdict not in ("PASS", "ABORTED", "ECO_OOM", "ERROR") and capskew_case(base_rec)
+        if (capskew_enabled() and verdict not in ("PASS", "ABORTED", "ECO_OOM", "ERROR", "RECHECK_MEM") and capskew_case(base_rec)
                 and "capskew" not in res):
             root.mkdir(parents=True, exist_ok=True)
             r = capskew_fallback(res, kit, base_signoff, base_rec, root, run, tools)
@@ -1442,6 +1500,9 @@ def _run_loop(kit, base_signoff, root=None, runner=None, max_iter=None, hold_mar
             it = iterate(n, src, root, kit, runner, so, "final", hold_margin, mem, cpus, run, image, prev=prev,
                          tag="f", repair_rc=repair_rc, trim=not keep)
             res["iterations"].append(it)
+        if it.get("status") == "RECHECK_MEM":
+            res["recheck"], best, verdict, stop = it["recheck"], it, "RECHECK_MEM", f"iteration {n}: {it.get('reason')}"
+            break
         m = it.get("metrics")
         if not m:
             stop = f"iteration {n}: {it.get('reason')}"

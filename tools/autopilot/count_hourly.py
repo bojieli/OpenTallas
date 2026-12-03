@@ -134,9 +134,11 @@ def archived_index_rows(index_json, honour_holds=True):
         if not index_record_counts(a, row):
             continue
         # SIGNOFF-INTEG A: a record written after the cutover counts only with an accepted route binding of this database.
-        # A row without any measured record is judged by index_record_counts alone, as before.
+        # From the cutover on a row without any measured record counts only for a database of the legacy snapshot.
         measured = index_record(a, row)
         if measured is not None and route_rule.gate(measured, row.get("sha256")):
+            continue
+        if measured is None and route_rule.enforcing() and row.get("sha256") not in route_rule.legacy_index():
             continue
         if (merged_drc_gate.mgd_needed(index_record(a, row))
                 and not merged_drc_gate.passed((row.get("sha256"), row.get("record")), done)):

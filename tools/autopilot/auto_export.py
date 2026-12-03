@@ -1576,6 +1576,39 @@ def make_room():
         say('signed_compress failed: %r' % e)
 
 
+BINDING_HOLD = 'binding_hold'
+# held units are queued in STATE/resign_queue.tsv for auto_resign, which runs on the same host (same row shape as
+# lanes/AUTO-RESIGN.tsv: die name host dir build_commit lane note)
+RESIGN_QUEUE = 'resign_queue.tsv'
+
+
+def new_record_after_hold(prev, u):
+    """a held unit is keyed on the sign-off record: the same database path with another record is a new try"""
+    return prev.get('state') == BINDING_HOLD and prev.get('record') != u.get('record')
+
+
+def hold_for_binding(L, key, u, osha, why, rows, queue=None):
+    """a record without an accepted route binding is not exported.  No export try is used up (the record is at fault, not the
+    export), and its sign-off directory is queued for an automatic re-sign"""
+    prev = L['units'].get(key) or {}
+    tries = 0 if new_record_after_hold(prev, u) else prev.get('tries', 0)
+    L['units'][key] = dict(state=BINDING_HOLD, odb_sha=osha, why='route binding: ' + why, err='route binding: ' + why, at=time.time(),
+                           tries=tries, signoff=u.get('signoff'), record=u.get('record'))
+    queue = queue or os.environ.get('OT_AR_BINDING_QUEUE') or os.path.join(STATE, RESIGN_QUEUE)
+    mark = 'route-binding hold record %s' % str(u.get('record'))[:16]
+    try:
+        old = open(queue).read() if os.path.isfile(queue) else ''
+        if mark in old:
+            return
+        die = infer(dict(u), rows)[0]
+        os.makedirs(os.path.dirname(queue), exist_ok=True)
+        with open(queue, 'a') as f:
+            f.write('\t'.join([die, str(u.get('name') or ''), str(u.get('host') or ''), os.path.dirname(str(u.get('signoff') or '')),
+                               '-', 'AUTO-EXPORT', mark]) + '\n')
+    except Exception as e:      # noqa: BLE001 - the hold itself stands
+        say('binding hold: re-sign queue not written: %s' % e)
+
+
 def drain(a):
     os.makedirs(STATE, exist_ok=True)
     lk = open(os.path.join(STATE, 'drain.lock'), 'w')
@@ -1658,7 +1691,10 @@ def drain(a):
                 continue
             key = '%s:%s' % (u['host'], u['odb'])
             prev = L['units'].get(key, {})
-            if key in seen or prev.get('state') in ('agi', 'meta', 'done', 'skip') or (prev.get('tries', 0) >= 3 and not archive_full(prev)):
+            if key in seen or prev.get('state') in ('agi', 'meta', 'done', 'skip') or (prev.get('tries', 0) >= 3 and not archive_full(prev)
+                                                                                      and not new_record_after_hold(prev, u)):
+                continue
+            if prev.get('state') == BINDING_HOLD and not new_record_after_hold(prev, u):
                 continue
             seen.add(key)
             todo.append(u)
@@ -1696,9 +1732,8 @@ def drain(a):
         why = RR.gate(u.get('route_record') or {}, osha)         # SIGNOFF-INTEG A: records from the cutover on need their route binding
         if why:
             say('hold %s: %s (%s)' % (u['odb'], why, u['signoff']))
-            L['units'][key] = dict(state='err', odb_sha=osha, why='route binding: ' + why, err='route binding: ' + why, at=time.time(),
-                                   tries=L['units'].get(key, {}).get('tries', 0) + 1, signoff=u['signoff'], record=u.get('record'))
             if not a.list_only:
+                hold_for_binding(L, key, u, osha, why, rows)
                 save_ledger(L)
             return
         die, el, kind, how = infer(u, rows)

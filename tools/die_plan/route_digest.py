@@ -2,7 +2,8 @@
 """route_digest: canonical routed-geometry digest of two OpenROAD databases (SIGNOFF-INTEG A 12-03), run inside the ORFS image:
 
   openroad -python -no_init -exit route_digest.py     env OT_RD_SEED, OT_RD_FINAL (ODB paths), OT_RD_OUT (json), OT_RD_TMP (scratch),
-                                                      OT_RD_OPENS=always|differ, OT_RD_CACHE (dir, seed half), OT_RD_SEED_SHA
+                                                      OT_RD_OPENS=always|differ, OT_RD_MARKERS (json list of router markers to measure on the
+                                                      seed), OT_RD_CACHE (dir, seed half), OT_RD_SEED_SHA
 
 Each database is serialised by OpenROAD itself (write_def, write_lef, write_tech_lef: wire paths, vias and patch RECTs included).
 Every entry becomes one canonical line; a category's digest is the SUM of the line sha256s (order independent, streamed) plus the
@@ -100,18 +101,20 @@ def untaper(p, rule, ndr, layers):
     return p[:i] + p[i + 1:], 1
 
 
-def digest(side, skip=None, keep=(), metal=None):
+def row(tok):
+    """a DEF ROW statement -> (x, y, orientation, sites, step)"""
+    nx, step = (int(tok[7]), int(tok[11])) if len(tok) > 11 else (1, 0)
+    return int(tok[3]), int(tok[4]), tok[5], nx, step
+
+
+def digest(side, skip=None, keep=(), metal=None, rows=(), found=None):
     """-> (Multi, set of instance names).  skip = None for the seed; else the seed's instance names: instances outside it are filler
-    candidates, judged while streaming and taken out of the digest only when benign; then also -> filler record"""
-    M, names, used, rows = Multi(keep), set(), collections.Counter(), []
+    candidates, judged while streaming (on the SEED's rows: ROW statements are not digested, so the final database may not bring
+    its own) and taken out of the digest only when benign; then also -> filler record"""
+    M, names, used = Multi(keep), set(), collections.Counter()
     fill = None
     cand_lines, cand_master = {}, {}
     if skip is not None:
-        for section, tok in G.def_items(side.source()):
-            if section is None and tok[0] == "ROW":
-                x, y, o = int(tok[3]), int(tok[4]), tok[5]
-                nx, step = (int(tok[7]), int(tok[11])) if len(tok) > 11 else (1, 0)
-                rows.append((x, y, o, nx, step))
         fill = G.Fillers(side.T, side.lib, rows)
         for section, tok in G.def_items(side.source()):
             if section == "COMPONENTS" and tok[1] not in skip:
@@ -122,6 +125,8 @@ def digest(side, skip=None, keep=(), metal=None):
         if section is None:
             if tok[0] not in SKIP_STATEMENTS:
                 M.add("header", " ".join(tok))
+            elif found is not None and tok[0] == "ROW":
+                found.append(row(tok))
             continue
         if section == "COMPONENTS":
             name, master = tok[1], tok[2]
@@ -293,17 +298,17 @@ def opens(side):
 
 
 def sides_result(seed_half, final_side, seed_side=None, want_opens="differ", metal=False):
-    """seed_half = (table, instance names) of the seed; -> the digest record.  metal = compare metal only (untaper): used around a
+    """seed_half = (table, instance names, rows) of the seed; -> the digest record.  metal = compare metal only (untaper): used around a
     router iteration, which rewrites the TAPER flag of clock access segments without moving metal"""
-    table, names = seed_half
+    table, names, rows = seed_half
     flags = {} if metal else None
-    M, _, record = digest(final_side, skip=names, metal=flags)
+    M, _, record = digest(final_side, skip=names, metal=flags, rows=rows)
     ft = M.table()
     differ = sorted(k for k in set(table) | set(ft) if table.get(k) != ft.get(k))
     diff = {k: dict(seed=int(table.get(k, "0:").split(":")[0]), final=int(ft.get(k, "0:").split(":")[0])) for k in differ}
     if differ and seed_side is not None:
         a = digest(seed_side, keep=differ, metal={} if metal else None)[0].lines
-        b = digest(final_side, skip=names, keep=differ, metal={} if metal else None)[0].lines
+        b = digest(final_side, skip=names, keep=differ, metal={} if metal else None, rows=rows)[0].lines
         for k in differ:
             x, y = collections.Counter(a[k]), collections.Counter(b[k])
             r, ad = x - y, y - x
@@ -312,6 +317,8 @@ def sides_result(seed_half, final_side, seed_side=None, want_opens="differ", met
     res = dict(schema=SCHEMA, seed_digest=combined(table), final_digest=combined(ft), equal=not differ, difference=diff,
                counts={k: int(v.split(":")[0]) for k, v in ft.items()}, **record)
     res["metal_only"] = bool(metal)
+    if flags is not None:                                # what the metal-only comparison set aside
+        res["untapered"] = dict(final_nets=len(flags), final_segments=sum(flags.values()))
     res["unserialised"] = dict(n=len(final_side.unserialised), first=sorted(final_side.unserialised)[:5])
     if want_opens == "always" or (want_opens == "differ" and differ):
         res["opens"] = opens(final_side)
@@ -319,14 +326,19 @@ def sides_result(seed_half, final_side, seed_side=None, want_opens="differ", met
 
 
 def seed_half(side, metal=False):
-    M, names, _ = digest(side, metal={} if metal else None)
-    return M.table(), names
+    rows = []
+    M, names, _ = digest(side, metal={} if metal else None, found=rows)
+    return M.table(), names, rows
 
 
-def result(seed, final, want_opens="differ", metal=False):
-    """seed / final = (def lines, library LEF text, tech LEF text) -> the digest record"""
+def result(seed, final, want_opens="differ", metal=False, markers=None):
+    """seed / final = (def lines, library LEF text, tech LEF text) -> the digest record; markers = router marker lines to measure
+    on the SEED database (record["gaps"])"""
     a, b = (Side(lambda v=list(x[0]): iter(v), x[1], x[2]) for x in (seed, final))
-    return sides_result(seed_half(a, metal), b, a, want_opens, metal)
+    res = sides_result(seed_half(a, metal), b, a, want_opens, metal)
+    if markers:
+        res["gaps"] = G.measure(a, markers)
+    return res
 
 
 # ---- OpenROAD side ----------------------------------------------------------------------------------------------------
@@ -334,6 +346,10 @@ def unserialised_metal(block):
     out = []
     for n in block.getNets():
         if n.isSpecial():
+            # the mirror case: a regular wire on a net flagged special (no routed database holds one: 6 samples, 12-03) is
+            # written to the DEF, but the router treats a special net's metal as given and does not check it
+            if n.getWire() is not None:
+                out.append("%s regular-wire-on-special-net" % n.getName())
             continue
         for sw in n.getSWires():
             for b in sw.getWires():
@@ -387,8 +403,8 @@ def main():
             try:
                 with gzip.open(cf, "rt") as fh:
                     c = json.load(fh)
-                half = (c["table"], set(c["names"]))
-            except (OSError, ValueError, KeyError, EOFError):
+                half = (c["table"], set(c["names"]), [tuple(r) for r in c["rows"]])
+            except (OSError, ValueError, KeyError, TypeError, EOFError):
                 half = None
         cached = half is not None
         if half is None:
@@ -397,13 +413,18 @@ def main():
             if cf:
                 try:
                     with gzip.open(cf + ".tmp%d" % os.getpid(), "wt", compresslevel=1) as fh:
-                        json.dump(dict(table=half[0], names=sorted(half[1])), fh)
+                        json.dump(dict(table=half[0], names=sorted(half[1]), rows=half[2]), fh)
                     os.replace(cf + ".tmp%d" % os.getpid(), cf)
                 except OSError:
                     pass
         f = dump(final, tmp, "final")
         res = sides_result(half, f, side, os.environ.get("OT_RD_OPENS", "differ"), metal)
         res["seed_cached"] = cached
+        wanted = os.environ.get("OT_RD_MARKERS")
+        if wanted:
+            with open(wanted) as fh:
+                markers = json.load(fh)
+            res["gaps"] = G.measure(side if side is not None else dump(seed, tmp, "seed"), markers)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     with open(out, "w") as fh:
