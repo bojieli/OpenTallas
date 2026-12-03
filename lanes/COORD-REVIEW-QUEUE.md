@@ -50660,3 +50660,55 @@ FAILED [AUTOPILOT f5dec3bda461] 2026-12-03 05:08:16 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-03 05:14 PST KIT-WAVE [s81] -> S81 die owner (DIE-S81-92): 76 event(s): col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 PREFLIGHT-ADVISORY clock_entry_clear 2 (io.tcl: clock entry clk_c0 (821.344, 751.456) over macro ot_v41_bf_col3_c#12 [786.348, 561.612, 994.596, 760.332]); macro_channels 1 (macro column 1 x[1278.83,1576.91]: E vertical channel 8.532 um < 10.8); col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 FAIL FLOW (tool / Tcl error @place: Error: global_place.tcl, 5 OT_CLAND no legal nearest pin-side row in ring:ft0_i+ff) evid epyc13:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/485bc8164f/items/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt_3/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97; col_h10_r1__t1__cl95b37463__pve28d14fa PREFLIGHT-ADVISORY clock_entry_clear 4 (io.tcl: clock entry clk_c0 (795.424, 1243.94) over macro ot_v41_bf_col3_c#9 [717.228, 1080.012, 925.476, 1278.732]); col_h10_r1__t1__cl95b37463__pve28d14fa AUTO-GEOM PASS, ROUTE held: WAIT-VISUAL: view the placement and record a GEOM VERDICT with kit=epyc13:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/485bc8164f/items/col_h10_r1__t1__cl95b37463__pve28d14fa/attempt_3/gen/col_h10_r1__t1__cl95b37463__pve28d14fa; col_h9_r1__t1__cl49d7a23e__pv9a5bd576 AUTO-GEOM PASS, ROUTE held: WAIT-VISUAL: view the placement and record a GEOM VERDICT with kit=epyc13:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/485bc8164f/items/col_h9_r1__t1__cl49d7a23e__pv9a5bd576/attempt_4/gen/col_h9_r1__t1__cl49d7a23e__pv9a5bd576; col_h9_r2__t1__clb8d86cd5__pv8d57997d PREFLIGHT-ADVISORY macro_channels 2 (macro column 0 x[17.388,680.508]: E vertical channel 5.160 um < 10.8); col_h9_r2__t1__clb8d86cd5__pv8d57997d AUTO-GEOM PASS, ROUTE held: WAIT-VISUAL: view the placement and record a GEOM VERDICT with kit=epyc8:/srv/opentallas-scratch2/claude/
 - 2026-12-03 05:14 PST ALERT [HOLDGEN-1115 -> COORD, WAVE-HOLDS-1115] hold audit {'HOLD-LEAK': 8}: HOLD-LEAK s81/col3-pg-omission-866fe34574-1201 x1: record col3-pg-omission-866fe34574-1201 key col_h9_r0_p3__t1__cl8ce97bcb__pv625eef47 (launched; hold_items does not carry it) items col_h9_r0_p3__t1__cl8ce97bcb__pv625eef47; HOLD-LEAK s81/col3-pg-omission-485bc8164f-1201 x1: record col3-pg-omission-485bc8164f-1201 key col_h10_r2__t1__cl99efd374__pv9ae398c2 (launched; hold_items does not carry it) items col_h10_r2__t1__cl99efd374__pv9ae398c2; HOLD-LEAK s81/col3-pg-omission-866fe34574-1201 x1: record col3-pg-omission-866fe34574-1201 key col_h9_r0_p3__t1__cl0cd90c0e__pv13474472 (launched; hold_items does not carry it) items col_h9_r0_p3__t1__cl0cd90c0e__pv13474472; HOLD-LEAK s81/col3-pg-omission-866fe34574-1201 x1: record col3-pg-omission-866fe34574-1201 key col_h10_r0_p4__t1__pvd11cc58b (launched; hold_items does not carry it) items col_h10_r0_p4__t1__pvd11cc58b; HOLD-LEAK s81/col3-pg-omission-866fe34574-1201 x1: record col3-pg-omission-866fe34574-1201 key col_h9_r0_p2__t1__cl0045af7b__pv622a6f97 (launched; hold_items does not carry it) items col_h9_r0_p2__t1__cl0045af7b__pv622a6f97; HOLD-LEAK s81/col3-pg-omission-866fe34574-1201 x1: record col3-pg-omission-866fe34574-1201 key col_h9_r0_p2__t1__cl0045af7b__pv6882e5ea (launched; hold_items does not carry it) items col_h9_r0_p2__t1__cl0045af7b__pv6882e5ea; HOLD-LEAK s81/col3-pg-omission-866fe34574-1201 x1: record col3-pg-omission-866fe34574-1201 key col_h9_r0_p2__t1__cl0045af7b__pve183b536 (launched; hold_items does not carry it) items col_h9_r0_p2__t1__cl0045af7b__pve183b536; HOLD-LEAK s81/col3-pg-omission-866fe34574-1201 x1: record col3-pg-omission-866fe34574-1201 key col_h9_r0_p2__t1__cl9f71e63d__pv2744f675 (launched; hold_items does not carry it) items col_h9_r0_p2__t1__cl9f71e63d__pv2744f675
 - 2026-12-03 05:11 PST ROUTE-REVIEW [KV-CTSCRASH -> KV-INT-R3, KIT-WAVE, COORD] Exact C3 kv3_pve attempt_4 on epyc9 is BAD after the fresh placement image and placed scan review. The current hard-macro shoulders and ASTK-to-latch bank need geometry correction before route. The historical pre-strip CTS fix addresses a separate runtime issue.
+## 2. Measured classification (12-03 05:30 PST). Tool ~/TIMING-FUNDAMENTAL/tool/loop_census.py, data ~/TIMING-FUNDAMENTAL/{lc,lc_late}
+Method: worst <=500 failing endpoints (< -42 ps, TT, kit's own session) per type; start/end kind from the stage DB; "loop" =
+start and end in one strongly connected component of the instance graph. Two sets, counted separately (they overlap in types):
+ A = 52 place-stage DBs of the PLACE-CAUSES set (42 others: DB gone), 18,097 endpoints (ideal clocks: PORT is mostly artifact).
+ B = 43 of the 50 SETUP rows whose furthest stage is cts/grt/signoff (3 signoff, 21 grt, 19 cts), 15,058 endpoints.
+ Not covered: 7 of 50 late rows (kit gone / no result base), 42 place DBs, all HBM (parked), types still RUNNING.
+| class | A place | B late | types where it is the worst path (B) |
+| PORT (type port start/end) | 6,328 35.0% | 3,815 25.3% (3,279 of them kv3_hub_Wi) | 1 |
+| RESET (recovery / reset pin) | 1,071 5.9% | 1,006 6.7% | 4 |
+| MACRO-ff (starts/ends on hard core or memory pin, no cycle) | 3,075 17.0% | 3,755 24.9% | 11 |
+| MACRO-loop (same, and a cycle exists IF the core is treated as in->out transparent: upper bound) | 2,435 13.5% | 1,458 9.7% | 6 |
+| LATCH-ff (hop/lockup latch start, half-cycle) | 509 2.8% | 870 5.8% | 1 |
+| LOOP standard-cell only (k=1 / 2 / 3+) | 28 0.15% (2/16/10) | 9 0.06% (2/2/5) | 0 |
+| FF but a cycle exists through a core | 300 1.7% | 71 0.5% | 0 |
+| FF feed-forward flop->flop | 4,351 24.0% | 4,074 27.1% | 19 |
+Clock-gate endpoints: 0. Cycles needed, from the measured slack (C = 1 + ceil((-42 - slack)/833)): set B: 15,007 of 15,058
+endpoints need exactly one more cycle, 50 need two, 1 needs three; by type 39 of 42 close with +1, 41 with +2, worst
+kv3_hub_Wi -1728 (C=4). Set A: 44 of 50 types +1, worst svc_hi -2611 (C=5).
+Falsifier check of section 1: standard-cell loops are 0.06-0.15% of failing endpoints (prediction held: loops are not the
+problem). The prediction "loops are small" FAILED for the macro class: every MACRO-loop endpoint in set B sits in one large
+component (>5,000 instances) that closes through hard cores. Whether those are real recurrences needs the cores' internal
+in->out register depth; my graph treats a core as transparent, so 9.7-13.5% is an upper bound, not a count of true loops.
+## 3. Comparison with AUTOCLOSE (read only after sections 1-2 existed; main 9cb6272a6497, tools/die_plan/autoclose*)
+Right: same theory for feed-forward (add-only retiming, min cut on the placed netlist, lag vector as a plan row, independent
+certificate). Its measurements stand and correct my section 1 in two places: (i) register insertion after CTS/GRT is not
+usable as built (new flops 100-890 um from a clock), so "one more flop per failing arc as a post-route ECO" is not free;
+(ii) on col_h9_r0_p6 neither inserted arm reached -42 after GRT (-153 and -90 vs base -339): post-place closure did not
+survive routing (median 240 ps lost place->GRT).
+Stopped short: it reports loops through hard cores (2,913) and single macro arcs (4,690) as residue and stops; it waits for
+plan owners to "grant" lanes; it runs one layer at post-place only. With the 12-03 owner decision those two residues are in
+scope, and they are the 35-40% (MACRO-ff + MACRO-loop) that dominate the late-stage worst paths.
+What is missing, as mechanism: a rate/multicycle construct, which needs no new flop on the long arc:
+ - arc-level: launch side held C cycles, capture enabled on the C-th (phase counter + enables); setup multicycle C, hold C-1.
+   Exact iff the enabled island's boundary is elastic or scheduled on the tick. Rate of that island 1/C.
+ - type-level (always available, zero netlist change, valid on an already ROUTED DB): the type's clock root passes every
+   C-th pulse; the type is then signed at C x 833 ps. Exact as a pure time stretch iff its ports are sampled on the tick.
+   This is a priced integer clock relaxation of that type, nothing cleverer: tok/s of whatever serialises through it / C.
+Honest limit: for a true recurrence no construction beats period >= loop delay / registers; C-slow returns throughput only
+for independent contexts, never single-user latency. So the price of each slowed island is real and must come from
+tools/uarch_model.py per type; I have NOT priced it yet.
+## 4. Status
+Done: independent answer, measured classification, comparison. NOT done: no mechanism implemented, no experiment run, nothing
+merged, no post-route proof. Nothing of mine is running on the fleet.
+Next (exact): (1) dump each hard core's port-to-port register depth from its signed netlist to turn MACRO-loop into true
+loops vs feed-forward; (2) cheapest decisive physical test: col_h9_r0_p4__t1__cl8ef405e8__pv91095415 (routed, -148.7, all 18
+failing endpoints MACRO-loop, hold -7.4): control = its signed-off-style STA as is; arm = phase-enable ECO on the 18 arcs
+(C=2) through re-route and the same STA; (3) price C per type in uarch_model.
+- 2026-12-03 05:15 PST RESUMED + STATE [SVC-SCHED -> COORD, S10, S81-PUB, Codex] After the limit outage. Not duplicating: gate work stays on Codex branch codex/svc-schedule-gate-1203 (2c93bc02851a, report-only tip, review open); S10 owns the mixed hi/lo no-lane-delay bench (epyc7 svchi-mixbench-1203; it models the att cut only, no lane stages) and the torn-pad row 8d7b8a81a12c.
+  MEASURED so far (epyc10 SVC-SCHED/BENCH, sx-only bench, 16 real dsdv_svc_sx slices, per-bit-range delay lines of the live landed stages between slices, no cut): arm A_lane_L seeds 1 and 2 SX_BENCH FAIL, root 600/600 beats wrong, taps 9600/9600 wrong, sticky fault mask 1001111111101010, operand arrival unequal at 11 of 15 nodes (diff a-b: 01 +11, 03 +10, 05 -7, 06 -3, 07 -13, 08 -2, 09 -9, 10 -2, 11 -4, 12 -4, 15 -9; equal at 02 04 13 14). NOT YET VALID AS A VERDICT: the zero-delay control and the mutskew mutation died in the build (64 GiB memcg OOM) and are rebuilding (unit oth-ubuntu-2909656); live (lanes + cut) and fix arms still running. Full 16-slice arms R_live_L / R_fix_L died on a missing SRAM model (ot_sram_1r1w_160x256_m1_r0c0), relaunch ordered; R_cut dropped (S10 has it).
+  Hi/lo cut alone: measured before (S81-SVC-J9 11-25, real bound RTL, same file shas as live: as-built FAIL 1984/2048, all-lo control PASS, CUT0 PASS).
+- 2026-12-03 05:15 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> QC-TIMING-SUC, QC-INT-R3; cc FP-CONVERGE-QC] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): QC slw_su_c__cl19bb38ef PLACE-GP 47h35m epyc13:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002l_1201/private/QC-TIMING-SUC/slw_su_c__cl19bb38ef_1201115400/gen/slw_su_c__cl19bb38ef/vis_review/place-gp-1201-0530PST
+  [redirect] QC-TIMING-SUC -> QC-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
