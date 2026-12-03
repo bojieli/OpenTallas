@@ -146,6 +146,21 @@ def test_s1_3_gen_phys_names_the_database_and_backfill_does_it_by_lef_bytes(tmp_
     assert [s for _, s, _ in VS.backfill(changed, VS.entries_for(["core_a"], tmp_path / "repo"))] == ["UNIDENTIFIED"]
 
 
+def test_s2_2_a_receipt_with_source_odb_sha256_names_the_database_and_proves_its_gds(tmp_path):
+    view = tmp_path / "repo/physical/views/core_a"
+    view.mkdir(parents=True)
+    (view / "core_a.lef").write_text(LEF)
+    (view / "receipt.json").write_text(json.dumps(dict(master="core_a", source_odb_sha256=A,
+                                                       files={"core_a.lef": sha(LEF.encode()), "core_a.gds": sha(b"GDS")})))
+    old = tmp_path / "old"
+    (old / "macros").mkdir(parents=True)
+    (old / "macros/core_a.lef").write_text(LEF)
+    (old / "macros/core_a.gds").write_bytes(b"GDS")
+    got = [(s, d) for _, s, d in VS.backfill(old, VS.entries_for(["core_a"], tmp_path / "repo"))]
+    assert got == [("written", A[:16]), ("gds.json written", A[:16])]
+    assert json.loads((old / "macros/core_a.gds.json").read_text())["db_sha256"] == A
+
+
 REPO = HERE.parent.parent
 PROVEN = {
     "physical/die_plan/s81/pin_eol_fix_views_1129/dsfd_node_NNfd_1b30415d/dsfd_node_NNfd": "7446189f",

@@ -7,7 +7,8 @@ the source database sha256 recorded by the view directory:
 
   odb.sha | <master>.odb.sha                              the view producer's statement
   <master>.gds.json   db_sha256 with view_lef_sha256      the core GDS cut for exactly this LEF
-  receipt*.json       source_db.sha256 with files[<master>.lef] or lef_sha256   a view receipt
+  receipt*.json       source_db.sha256 or source_odb_sha256, with files[<master>.lef] or lef_sha256   a view receipt
+                      (when it also binds the <master>.gds bytes it proves that core GDS)
   [<master>.]provenance.json export.odb_sha256            (when present)
   [<master>.]provenance.json export.signoff_sha256, or signoff.json   the child's sign-off record sha (resolved to the
                                                           database sha through the signed-export index: record -> sha256)
@@ -172,8 +173,14 @@ def entry_of(path, names, read, master):
                 e["gds"] = dict(sha256=g["gds_sha256"], meta=g)
     for f in sorted(x for x in names if x.startswith("receipt") and x.endswith(".json")):
         r = _json(read, f)
-        if r.get("master") in (None, master) and e["lef_sha256"] in ((r.get("files") or {}).get(master + ".lef"), r.get("lef_sha256")):
-            add((r.get("source_db") or {}).get("sha256"), f)
+        files = r.get("files") if isinstance(r.get("files"), dict) else {}
+        if r.get("master") in (None, master) and e["lef_sha256"] in (files.get(master + ".lef"), r.get("lef_sha256")):
+            db = str((r.get("source_db") or {}).get("sha256") or r.get("source_odb_sha256") or "").lower()
+            add(db, f)
+            gds = files.get(master + ".gds") or r.get("gds_sha256")
+            if r.get("master") == master and gds and HEX.match(db):
+                e.setdefault("gds", dict(sha256=gds, meta=dict(master=master, empty_cells=[], db_sha256=db, view_lef_sha256=e["lef_sha256"],
+                                                              gds_sha256=gds, proof="%s: the producer's receipt binds these GDS, LEF and database" % f)))
     if "PROVENANCE.json" in names:
         table = _json(read, "PROVENANCE.json").get("sha256")
         if isinstance(table, dict) and table.get(master + ".lef") == e["lef_sha256"]:
