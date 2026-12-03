@@ -452,16 +452,13 @@ def patch_post_drt(kit, rtr, rec, dry=False, roots=None, stage=None):
     after the consumed-input filter: the change concerns the route step alone, so config.mk keeps its time and the kit its resume
     plan (settle_wrap).  Not wrapped = the sign-off reports the drc check NOT RUN, never a PASS."""
     import importlib.util
-    here = os.path.dirname(os.path.abspath(__file__))
-    for p in (os.path.join(here, "..", "die_plan", "route_prehook.py"), src_file(rtr, "tools/die_plan/route_prehook.py", roots)):
-        if os.path.isfile(p):
-            spec = importlib.util.spec_from_file_location("route_prehook_kfr", p)
-            mod = importlib.util.module_from_spec(spec)
-            spec.loader.exec_module(mod)
-            break
-    else:
-        print("KIT_FLOW_REFRESH OT_PREHOOK unavailable (no route_prehook.py): post-route hook left as is", flush=True)
+    p = src_file(rtr, "tools/die_plan/route_prehook.py", roots)      # the SOURCE rt's copy only: a run bound to an older rt is not changed
+    if not os.path.isfile(p):
+        print("KIT_FLOW_REFRESH OT_PREHOOK not in this run's tools (no route_prehook.py): post-route hook left as is", flush=True)
         return False
+    spec = importlib.util.spec_from_file_location("route_prehook_kfr", p)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
     writes = {}
     info = mod.wrap(kit, write=writes.__setitem__, read=_cur, force=str(stage) == "route")
     if not info or info["status"] == "already":
@@ -514,6 +511,49 @@ def settle_wrap(kit, w):
             os.replace(p + ".tmp", p)
         except (OSError, ValueError, AttributeError):
             continue
+
+
+def signoff_bundle_names(data):
+    """the SIGNOFF_BUNDLE list a signoff.py declares, read without running it; () when it has none"""
+    import ast
+    try:
+        for node in ast.parse(data).body:
+            if isinstance(node, ast.Assign) and any(getattr(t, "id", "") == "SIGNOFF_BUNDLE" for t in node.targets):
+                return tuple(n for n in ast.literal_eval(node.value) if isinstance(n, str) and os.path.basename(n) == n)
+    except (SyntaxError, ValueError, TypeError):
+        pass
+    return ()
+
+
+def add_missing_bundle_files(kit, rtr, rec, dry=False, roots=None):
+    """files of the sign-off bundle list that the kit lacks are added: the passes only replace files a kit already has, so a refreshed
+    signoff.py would otherwise arrive without the modules it newly needs.  The list is the one of the signoff.py the kit will have, the
+    files come from the same source tools.  An added file takes signoff.py's earlier time (no resume plan changes).  -> names added"""
+    p = os.path.join(kit, "signoff.py")
+    if os.path.islink(p) or not os.path.isfile(p):
+        return []
+    added, paths = [], []
+    for name in signoff_bundle_names(_cur(p)):
+        q = os.path.join(kit, name)
+        if os.path.lexists(q) or any(t[0] == q for t in (_TXN or [])):
+            continue
+        for d in DIRS:
+            sp = src_file(rtr, f"{d}/{name}", roots)
+            if os.path.isfile(sp):
+                break
+        else:
+            rec.setdefault("kept_old", []).append(f"{name}: named by the sign-off bundle list but not in the source tools")
+            continue
+        with open(sp, "rb") as f:
+            data = f.read()
+        rec["replaced"].append({"file": name, "src": f"{d}/{name}", "old": "", "new": blob_id(data)[:12], "from": "bundle-add"})
+        added.append(name)
+        if not dry:
+            _put(q, data)
+            paths.append(q)
+    if paths:
+        rec["_added_times"] = (paths, os.stat(p).st_mtime_ns)
+    return added
 
 
 def patch_obs_hook(kit, rec, dry=False):
@@ -652,17 +692,20 @@ def refresh(kit, stage, rt=RT, dry=False, index=None, src=None, sha=None, die_sr
             rec["replaced"] = [r for r in rec.get("replaced") or [] if not (isinstance(r, dict) and r.get("file") in kept)]
     outer, _TXN = _TXN, txn                              # the route wrapper joins the same transaction, past the consumed filter
     try:
+        add_missing_bundle_files(kit, os.path.realpath(rt), rec, dry, dict(src or {}))
         patch_post_drt(kit, os.path.realpath(rt), rec, dry, dict(src or {}), stage)
         txn = list(_TXN)
     finally:
         _TXN = outer
     rec["_kit"] = kit
-    wrapped = rec.pop("_wrap", None)
+    wrapped, new_files = rec.pop("_wrap", None), rec.pop("_added_times", None)
     try:
         if not dry:
             commit(txn, rec)
             if wrapped:
                 settle_wrap(kit, wrapped)
+            for q in (new_files or ((), 0))[0]:
+                os.utime(q, ns=(new_files[1],) * 2)
     finally:
         rec.pop("_kit", None)
     tr = rec.pop("_tools_rev", None)

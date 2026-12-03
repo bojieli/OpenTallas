@@ -38,6 +38,10 @@ def bundle(cutover):
         text, n = re.subn(r'^CUTOVER_UTC = "[^"]+"', 'CUTOVER_UTC = "%s"' % cutover, p.read_text(), flags=re.M)
         assert n == 1
         p.write_text(text)
+        s = d / "signoff.py"
+        text, n = re.subn(r'^ROUTE_CUTOVER_FALLBACK = "[^"]+"', 'ROUTE_CUTOVER_FALLBACK = "%s"' % cutover, s.read_text(), flags=re.M)
+        assert n == 1
+        s.write_text(text)
         BUNDLES[cutover] = d
     return BUNDLES[cutover]
 
@@ -195,13 +199,13 @@ class Kit:
         self.log(p, extra)
         return p
 
-    def signoff(self, base=None, env=(), cutover=AFTER):
+    def signoff(self, base=None, env=(), cutover=AFTER, tools=None):
         self.n += 1
         out = self.tmp / ("out%d" % self.n)
         e = dict(os.environ, OT_SIGNOFF_PROFILE="minimal", OT_AUTO_EXPORT="0", OT_NOMCAP="0", OT_FLOW_TAG="flow-20261203-a",
                  OT_ROUTE_CACHE="0", OT_RECHECK_MEM_GB="7")
         e.update(env)
-        subprocess.run([sys.executable, str(bundle(cutover) / "signoff.py"), "run", "--base", str(base or self.base), "--kit", str(self.kit),
+        subprocess.run([sys.executable, str(Path(tools or bundle(cutover)) / "signoff.py"), "run", "--base", str(base or self.base), "--kit", str(self.kit),
                         "--out", str(out), "--docker", "%s %s" % (sys.executable, self.docker)], env=e, capture_output=True, text=True, timeout=300)
         rec = json.loads((out / "signoff.json").read_text())
         self.out = out
@@ -1115,3 +1119,64 @@ def test_the_untaper_count_is_in_the_record_and_the_top_layer_comes_from_the_dat
     assert set(c["untapered"]) == {"final_nets", "final_segments"}
     tcl = (k.out / "route_binding/iter0.tcl").read_text()
     assert "write_def /w/top.def" in tcl and "set top auto" in tcl and RB.timeout_s(10 ** 6) < RB.timeout_s(10 ** 9) <= 6 * 3600
+
+
+# ---- a refreshed signoff.py and its new modules ---------------------------------------------------------------------
+NEW_FILES = ("route_bind.py", "route_digest.py", "route_geom.py", "route_rule.py", "route_prehook.py", "route_legacy_index.txt",
+             "post_edit_drc.py")
+
+
+def old_kit_tools(tmp_path, cutover):
+    """the sign-off tools of a kit generated before the binding, after the index pass replaced its signoff.py alone"""
+    d = tmp_path / "tools"
+    shutil.copytree(bundle(cutover), d)
+    for n in NEW_FILES:
+        (d / n).unlink()
+    shutil.rmtree(d / "__pycache__", ignore_errors=True)
+    return d
+
+
+@pytest.mark.parametrize("cutover,verdict", [(BEFORE, "PASS"), (AFTER, "NOT RUN")])
+def test_a_signoff_without_its_binding_modules_reports_it_and_never_crashes(tmp_path, cutover, verdict):
+    k = Kit(tmp_path)
+    k.router()
+    odb(k.base / "6_final.odb")
+    rec, c = k.signoff(tools=old_kit_tools(tmp_path, cutover))
+    assert (c["verdict"], c["binding"]) == (verdict, "UNBOUND") and "No module named 'route_bind'" in c["reason"], c
+    assert blocked(rec) == (verdict != "PASS") and "recheck_need_gb" not in rec
+    import route_rule as R
+    import signoff as S
+    assert S.ROUTE_CUTOVER_FALLBACK == R.CUTOVER_UTC and "no route binding" in R.refusal(rec, sha(k.base / "6_final.odb"))
+    assert set(S.ROUTE_BINDING_BUNDLE) == set(NEW_FILES)
+    with pytest.raises(ValueError, match="route_bind.py"):                   # a bundle COPY from such a tree stays refused
+        S.copy_signoff_bundle(tmp_path / "copy", source=tmp_path / "tools")
+
+
+def test_a_flow_refresh_adds_the_signoff_bundle_files_a_kit_lacks(tmp_path):
+    K = tmp_path / "k"
+    KR = resume_kit(K, "cts")
+    shutil.copyfile(HERE / "signoff.py", K / "signoff.py")
+    os.utime(K / "signoff.py", (time.time() - 9000,) * 2)
+    import kit_flow_refresh as KFR
+    import signoff as S
+    before = KR.auto_plan(str(K), "route")
+    rec = KFR.refresh(str(K), "grt", rt=str(HERE.parent.parent))
+    missing = [n for n in S.SIGNOFF_BUNDLE if not (K / n).is_file()]
+    assert not missing, missing
+    assert set(NEW_FILES) <= {r["file"] for r in rec["replaced"] if r.get("from") == "bundle-add"}
+    assert os.path.getmtime(K / "route_bind.py") < time.time() - 8000
+    assert KR.auto_plan(str(K), "route")["start"] == before["start"]
+    assert not [r for r in KFR.refresh(str(K), "grt", rt=str(HERE.parent.parent))["replaced"] if r.get("from") == "bundle-add"]
+
+
+def test_a_run_bound_to_older_tools_is_not_wrapped_and_gets_no_new_files(tmp_path):
+    K = tmp_path / "k"
+    resume_kit(K, "cts")
+    import kit_flow_refresh as KFR
+    rt = tmp_path / "rt"
+    (rt / "tools/die_plan").mkdir(parents=True)                              # an older release: no binding modules
+    (rt / "tools/die_plan/signoff.py").write_text('SIGNOFF_BUNDLE = ("signoff.py",)\n')
+    (K / "signoff.py").write_text('SIGNOFF_BUNDLE = ("signoff.py",)\n')
+    before = (K / "config.mk").read_text()
+    KFR.refresh(str(K), "grt", rt=str(rt))
+    assert (K / "config.mk").read_text() == before and not list(K.glob("route_*"))

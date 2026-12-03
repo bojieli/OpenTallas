@@ -426,11 +426,19 @@ def _common_flow(source, name):
     return common_flow_file(name, Path(source).parents[1])
 
 
-def signoff_bundle_sources(source=HERE):
+# the route-binding family of SIGNOFF_BUNDLE.  A bundle copy needs all of it; a RUN without it (a kit whose signoff.py was refreshed
+# alone) goes on and its drc binding reports itself not run: recorded only before the cutover, NOT RUN from it on (bind_route)
+ROUTE_BINDING_BUNDLE = ("route_bind.py", "route_digest.py", "route_geom.py", "route_rule.py", "route_legacy_index.txt",
+                        "post_edit_drc.py", "route_prehook.py")
+
+
+def signoff_bundle_sources(source=HERE, running=False):
     source = Path(source)
     paths = {name: source / name for name in SIGNOFF_BUNDLE}
     if not paths["clock_family.tcl"].is_file():
         paths["clock_family.tcl"] = _common_flow(source, "clock_family.tcl")
+    if running:
+        paths = {name: path for name, path in paths.items() if name not in ROUTE_BINDING_BUNDLE or path.is_file()}
     missing = [name for name, path in paths.items() if not path.is_file()]
     if missing:
         raise ValueError("signoff: incomplete tool bundle: " + ", ".join(missing))
@@ -442,7 +450,7 @@ def signoff_bundle_sources(source=HERE):
 
 
 def require_signoff_bundle():
-    return signoff_bundle_sources()
+    return signoff_bundle_sources(running=True)
 
 
 # Dependencies of standalone kit hooks.  Existing custom hooks stay byte-identical;
@@ -2394,6 +2402,19 @@ def odb_sha_before(disc):
         return None
 
 
+# route_rule.CUTOVER_UTC, repeated for the one case where route_rule.py itself is missing (a test holds the two equal)
+ROUTE_CUTOVER_FALLBACK = "2026-12-07T00:00:00+00:00"
+
+
+def _before(when, cutover):
+    """is the ISO time `when` (default now) before `cutover`?  An unreadable time is not"""
+    try:
+        t = datetime.datetime.now(datetime.timezone.utc) if when is None else datetime.datetime.fromisoformat(str(when))
+        return t < datetime.datetime.fromisoformat(cutover)
+    except (ValueError, TypeError):
+        return False
+
+
 def bind_route(disc, route, out, image=IMAGE, docker="sudo docker", consumed_sha=None, generated=None):
     """SIGNOFF-INTEG A 12-03: the router's DRC count is used only when it describes the exact database signed (route_bind.py).
     route["drc"] becomes the bound count (report count + markers added after routing), None when it cannot be bound."""
@@ -2410,8 +2431,8 @@ def bind_route(disc, route, out, image=IMAGE, docker="sudo docker", consumed_sha
     try:
         import route_rule as RR
         b["enforced"] = RR.enforcing(generated)
-    except Exception:  # noqa: BLE001 - without the rule the binding blocks
-        b["enforced"] = True
+    except Exception:  # noqa: BLE001 - a kit that got this signoff.py without its binding modules: the same date, from here
+        b["enforced"] = not _before(generated, ROUTE_CUTOVER_FALLBACK)
     if not b["enforced"] and not measured_defect(b):
         return dict(route, binding=b)
     r = dict(route, binding=b, drc=b.get("drc"), drc_source=b.get("source") or route.get("drc_source"))
