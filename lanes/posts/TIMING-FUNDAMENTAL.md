@@ -183,3 +183,17 @@ So the claim "+1 stage closes this type post-route" is neither confirmed nor fal
 as a post-route ECO into a filled routed block is not push-button (same lesson as AUTOCLOSE's post-CTS/GRT insertion, by a
 different failure: routability, not clock reach). Next: diagnose what sits in that box (new cell vs old pin access), re-seat,
 re-run once. In parallel the non-ECO form (stage emitted by the frame generator, full kit build) remains the real test.
+
+## 10. Arm B' attempt 2 FAILED the same way; two arms started (12-03 ~13:55 PST hub clock)
+Attempt 2 (one empty site around every new cell): same `[ERROR DRT-0255] Maze Route cannot find path of net net264811 in
+worker of routeBox ( 1187880 433770 ) ( 1191870 437760 )`. Analysis (RESULT.md): the router's own iteration-0 wire for that net
+sits on M8, which its guides (M1-M7) do not name; no ECO seating / pin-access cause found; root cause NOT determined.
+Still no post-route number for the +1 stage.
+Now running (sonnet sub-lanes, epyc8 jobs with --crit on COORD instruction):
+ ECO arm (attempt 3): from fals/Bp2/route/edit_grt_pre_drt.odb, detailed route with the kit's own layer limits / re-guide of
+   that net, then kit TT/FF sessions + DRC; and a verdict whether DRT-0255 is our eco session's defect (patch as
+   ~/TIMING-FUNDAMENTAL/fals/drt0255.patch, not committed) or TritonRoute's. Output fals/Bp3, RESULT.md "attempt 3".
+ GENERATOR arm (the one that counts): opt-in hop-stage option in tools/s81_dv/frame_band_plan.py modelled on qb_pin_cycle
+   (one relay bank per bus at the station outputs before the fan-out, emission delta recorded), unit tests, frame bench
+   off/on/failing-mutation, then option-on kit + fresh unchanged control through the normal full flow from synthesis.
+   Sparse worktree on the hub, branch timing-fundamental-hopstage, local commits only. Results: ~/TIMING-FUNDAMENTAL/gen/RESULT.md.
