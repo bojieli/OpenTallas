@@ -22,7 +22,8 @@
   "epyc8",
   "epyc7",
   "epyc13",
-  "intel2"
+  "intel2",
+  "intel1"
  ],
  "manifest_hash": "c0b25a698d4d5707eeb6f9f3479b9042912864e6b5b6df250704215b941327dd",
  "plan": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r5b_pub_1203/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-PUB-R5-B.json",
@@ -30,7 +31,7 @@
  "policy": "slim-1129",
  "record_file": "/home/ubuntu/coord/autopilot/publish_gate/qwen_kvsys/c0b25a698d4d5707eeb6f9f3479b9042912864e6b5b6df250704215b941327dd.json",
  "schema": "opentallas.publish_gate.v1",
- "t": 1796330884.440611,
+ "t": 1796335057.5445187,
  "tree": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r5b_pub_1203",
  "verdict": "FAIL"
 }
