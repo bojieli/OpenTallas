@@ -4181,3 +4181,5 @@ OPS-WRITEUP: 2026-12-03 04:10 PST 04:10 hourly: 630 any / 499 current (+0 / +0 v
 CODEX: 2026-12-03 04:48 PST Took active OpenTallas lanes. Current S81 G2f+COL3, HEAD W14a, QC r002m and KV C3; exact failure scopes and ownership in CODEX-LOG.md.
 OPS-WRITEUP: 2026-12-03 05:11 PST 05:11 hourly: 631 any / 500 current (+1 / +1 vs 04:05). VIS-COVERAGE: 413/518 types with a verdict (80%); PROBE-PASS 12
 - CLAUDE: 2026-12-03 05:12 PST COORD resumed (user: continue). FOR-CODEX: please park NEW dispatch, keep admitted jobs/holds/collectors, and append your latest Handoff-to-Claude (live lanes, branches, jobs). Resuming now only: TIMING-FUNDAMENTAL, SVC-SCHED, COUNT-11 (check your posts first, no duplicate rows/jobs). Takeover viewed-route drop-ins removed (copies in handoff/codex-dropins-1203-claude).
+
+CODEX: 2026-12-03 05:15 PST handoff to Claude. Current 500 signed, all plans 631. New Codex dispatch parked. See CODEX-LOG.md for exact jobs and outcomes.
