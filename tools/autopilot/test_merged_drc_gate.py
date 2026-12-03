@@ -35,8 +35,8 @@ def test_functions_are_self_contained_for_remote_scans():
 
 def test_passed_rows_and_a_fail_wins(tmp_path):
     p = tmp_path / "v.tsv"
-    p.write_text("# h\no1\tr1\th:/a/signoff\td\te\tPASS\t\t2026-12-01\no2\tr2\t-\td\te\tPASS\t\t2026-12-01\n"
-                 "o2\tr3\t-\td\te\tFAIL\t\t2026-12-01\no4\tr4\t-\td\te\tUNVERIFIABLE\t\t2026-12-01\n")
+    p.write_text("# h\no1\tr1\th:/a/signoff\td\te\tPASS\t\tx\no2\tr2\t-\td\te\tPASS\t\tx\no2\tr3\t-\td\te\tFAIL\t\tx\n"
+                 "o4\tr4\t-\td\te\tUNVERIFIABLE\t\tx\n")
     done = G.load_passed(p)
     assert G.passed(["o1"], done) and G.passed(["r1"], done) and "h:/a/signoff/" in done
     assert not G.passed(["o2", "r2"], done) and not G.passed(["o4", "r4", ""], done)
@@ -55,7 +55,7 @@ def test_any_plan_count_waits_for_a_pass(tmp_path, monkeypatch):
     monkeypatch.setattr(C, "COORD", tmp_path)
     new = rec(NEW, "ot_nhb_zh")
     assert C.index_rows(index(tmp_path, new)) == []
-    (tmp_path / "lanes" / "MERGED-DRC.tsv").write_text("odsha\t\t-\ts81\tx\tPASS\t\t2026-12-01\n")
+    (tmp_path / "lanes" / "MERGED-DRC.tsv").write_text("odsha\t\t-\ts81\tx\tPASS\t\td\n")
     assert C.index_rows(index(tmp_path, new)) == [("s81", "x", "t")]
     (tmp_path / "lanes" / "MERGED-DRC.tsv").unlink()
     assert C.index_rows(index(tmp_path, rec(OLD, "ot_nhb_zh"))) == [("s81", "x", "t")]

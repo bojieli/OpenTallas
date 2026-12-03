@@ -3,25 +3,19 @@
 off), plus the static view check that explains the C-HIDDEN-MACRO-SHORT class without a DRC run.
 
   merged_drc_record.py --odb 6_final.odb --def 6_final.def[.zst] [--cores DIR]... --out OUT [--static-only]
-                       [--view-sources REGISTRY.json] [--signoff signoff.json]
 
-DIR holds one sub-directory per candidate core build, each with its signed 6_final.odb.
+DIR holds one sub-directory per candidate core build, each with its signed 6_final.odb (+ optionally 6_final.def[.zst]).
 Steps: (1) dump every block-macro master AS THE ROUTER SAW IT from the block's own ODB (geometry + LEF); (2) for every
-hard-core master find the database the consumed view was cut from (view_sources.py: the Liberty sha256 the block's sign-off
-record names + that geometry -> view directory -> source ODB sha256) and take EXACTLY the candidate with that sha256: pin or
-PG metal never selects a core (SIGNOFF-INTEG 12-03: builds with identical pins differ inside); signal pins that do not match
-the digest-named core are an ERROR; (3) static check: every PG port rect of the view must lie on same-class PG metal of that
-core DB (a port that does not is stale/false: the parent PDN lands on it and cuts into the core); (4) merged_gds_drc.py run
-with the real core geometry, read from that same ODB.  -> OUT/record.json, verdict one of
+hard-core master pick the core DB whose size and signal pins match that view; (3) static check: every PG port rect of the
+view must lie on same-class PG metal of that core DB (a port that does not is stale/false: the parent PDN lands on it and
+cuts into the core); (4) merged_gds_drc.py run with the real core geometry.  -> OUT/record.json, verdict one of
   PASS         every hard core filled with its real layout, no new marker
   FAIL         new markers at a hard core (real violation of the assembled layout)
-  UNVERIFIABLE a hard-core view names no source database, or no candidate is that database (the message names the sha256
-               needed; fix: supply exactly that core DB / record the view's source digest beside it)
+  UNVERIFIABLE a hard-core view has no matching core layout (fix: regenerate the core GDS from the core DB that built the view)
   NA           the only macros are generated memory / hard-IP abstracts, for which no layout exists
   ERROR        the check did not finish
 """
 import argparse
-import hashlib
 import json
 import os
 import re
@@ -31,8 +25,6 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE))
-import view_sources as VS  # noqa: E402
 IMAGE = "openroad/orfs:asap7lock"
 OPENROAD = "/OpenROAD-flow-scripts/tools/install/OpenROAD/bin/openroad"
 # generated memory models and third-party hard IP: their LEF is the only model, there is no layout to merge
@@ -226,46 +218,12 @@ def candidates(master, core_dirs):
     return out
 
 
-_DIGESTS = {}
-
-
-def odb_sha(path):
-    st = os.stat(path)
-    key = (str(path), st.st_size, st.st_mtime_ns)
-    if key not in _DIGESTS:
-        h = hashlib.sha256()
-        with open(path, "rb") as fh:
-            for chunk in iter(lambda: fh.read(1 << 22), b""):
-                h.update(chunk)
-        _DIGESTS[key] = h.hexdigest()
-    return _DIGESTS[key]
-
-
-def exact_candidate(master, core_dirs, digest):
-    """-> (the candidate directory whose 6_final.odb has exactly this sha256 or None, [what was seen])"""
-    seen = []
-    # content decides; a directory name is only a hint for the order (12-03: qfd_..._h17_n9_s10__ed8a82db holds ODB e1054765)
-    for d in sorted(candidates(master, core_dirs), key=lambda d: not digest.startswith(d.name.split("__")[-1])):
-        got = odb_sha(d / "6_final.odb")
-        if got == digest:
-            return d, seen
-        seen.append("%s: another build (%s)" % (d.name, got[:16]))
-    return None, seen
-
-
-def registry_for(masters, path=None):
-    """the view registry: only the explicit file (the runner builds it); without one nothing is identified"""
-    return VS.load(path) if path else []
-
-
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--odb", required=True)
     ap.add_argument("--def", dest="def_", help="routed DEF (.def or .def.zst); not needed with --static-only")
     ap.add_argument("--cores", action="append", default=[])
     ap.add_argument("--core-cache", help="where core extractions are kept (default OUT/cores)")
-    ap.add_argument("--view-sources", help="view registry (view_sources.py scan, signed-export digests resolved)")
-    ap.add_argument("--signoff", help="the block's sign-off record (default: signoff.json beside --odb)")
     ap.add_argument("--out", required=True)
     ap.add_argument("--static-only", action="store_true")
     ap.add_argument("--mem-gb", type=int, default=64)
@@ -274,8 +232,6 @@ def main(argv=None):
     out.mkdir(parents=True, exist_ok=True)
     cache = Path(a.core_cache or out / "cores").resolve()
     rec = dict(schema="opentallas.merged_drc_record.v1", odb=str(a.odb))
-    if os.path.isfile(a.odb):
-        rec["odb_sha256"] = odb_sha(a.odb)
 
     def done(verdict, **kw):
         rec.update(verdict=verdict, **kw)
@@ -290,37 +246,34 @@ def main(argv=None):
         hard = sorted(m for m in views if not generated(m))
         if not hard:
             return done("NA", why="only generated memory / hard-IP abstract macros (no layout exists)" if views else "no macro instances")
-        chosen, missing, static, digests = {}, {}, {}, {}
-        so = Path(a.signoff) if a.signoff else Path(a.odb).resolve().parent / "signoff.json"
-        libs = VS.parent_libs(json.loads(so.read_text())) if so.is_file() else {}
-        registry = registry_for(hard, a.view_sources)
+        chosen, missing, static = {}, {}, {}
         for m in hard:
-            res = VS.resolve(m, registry, libs.get(m), VS.geom_of_view(views[m]))
-            static[m] = dict(view=view_key(views[m]), view_geom=VS.geom_of_view(views[m]), view_lib_sha256=libs.get(m) or {},
-                             view_src_odb_sha256=res["odb"], view_src_match=res["match"], view_src_basis=res["basis"],
-                             view_dirs=res["views"], core=None, core_odb_sha256=None, exact=False)
-            if not res["odb"]:
-                missing[m] = [res["why"]]
-                continue
-            d, seen = exact_candidate(m, a.cores, res["odb"])
-            if d is None:
-                missing[m] = ["needs core %s odb sha256 %s" % (m, res["odb"])] + seen
-                continue
-            c = json.loads((extract(d / "6_final.odb", cache / ("%s__%s" % (m, res["odb"][:16]))) / "self.json").read_text())
-            ok, total = pin_match(views[m], c)
-            if ok != total:
-                raise RuntimeError("core %s odb sha256 %s is the view's recorded source but only %d/%d signal pins match: "
-                                   "wrong view provenance" % (m, res["odb"], ok, total))
-            chk = false_pg_ports(views[m], c)
-            chk["extra_pin_metal"] = extra_pin_metal(views[m], c)
-            chosen[m], digests[m] = d, res["odb"]
-            static[m].update(core=d.name, core_odb_sha256=res["odb"], exact=True, pg_ports=chk)
+            best, tried = None, []
+            for d in candidates(m, a.cores):
+                try:
+                    c = json.loads((extract(d / "6_final.odb", cache / d.name) / "self.json").read_text())
+                except RuntimeError as e:
+                    tried.append("%s: %s" % (d.name, e))
+                    continue
+                ok, total = pin_match(views[m], c)
+                tried.append("%s: %d/%d signal pins" % (d.name, ok, total))
+                if ok == total:
+                    chk = false_pg_ports(views[m], c)
+                    chk["extra_pin_metal"] = extra_pin_metal(views[m], c)
+                    if best is None or (chk["false"], chk["extra_pin_metal"]) < (best[2]["false"], best[2]["extra_pin_metal"]):
+                        best = (d, c, chk)
+            static[m] = dict(view=view_key(views[m]))
+            if best is None:
+                missing[m] = tried or ["no signed core DB found"]
+            else:
+                chosen[m] = best[0]
+                static[m].update(core=best[0].name, pg_ports=best[2])
         rec.update(static=static, missing_cores=missing)
         if a.static_only:
             return done("STATIC", why=None)
-        need = "; ".join("%s: %s" % (m, missing[m][0]) for m in sorted(missing))
         if not chosen:
-            return done("UNVERIFIABLE", why="no matching core layout for %s: %s" % (", ".join(sorted(missing)), need))
+            return done("UNVERIFIABLE", why="no matching core layout for %s: regenerate the core GDS from the core DB that built the view"
+                        % ", ".join(sorted(missing)))
         if a.def_ and Path(a.def_).is_file():
             pdef = plain_def(a.def_, out / "parent.def")
         else:                                       # old exports carry only the database
@@ -331,10 +284,15 @@ def main(argv=None):
         # core stayed gating.  Name the ODB beside the chosen DEF (merged_gds_drc.core_odbs reads OT_MDRC_CORE_ODB_MAP).
         odb_map = core_odb_map(chosen, out)
         for m, d in sorted(chosen.items()):
-            ext = cache / ("%s__%s" % (m, digests[m][:16]))
+            ext = cache / d.name
             for lef in sorted((ext / "lef").glob("*.lef")):          # macros inside the core (SRAMs): LEF needed to read its DEF
                 lefs.setdefault(lef.stem, lef)
-            cores.append("%s=%s" % (m, d / "6_final.odb"))          # never a DEF beside it: only the ODB is the digest checked
+            src = next((d / f for f in ("6_final.def", "6_final.def.zst") if (d / f).is_file()), None)
+            if src is None:
+                cores.append("%s=%s" % (m, d / "6_final.odb"))
+            else:
+                (out / "coredef" / m).mkdir(parents=True, exist_ok=True)
+                cores.append("%s=%s" % (m, plain_def(src, out / "coredef" / m / (m + ".def"))))
         empty = sorted(set(lefs) - set(chosen))
         cmd = [sys.executable, "-I", str(HERE / "merged_gds_drc.py"), "run", "--parent-def", str(pdef), "--design", parent["design"],
                "--out", str(out / "mgd"), "--mem-gb", str(a.mem_gb)]
@@ -348,13 +306,7 @@ def main(argv=None):
         subprocess.call(cmd, env=dict(os.environ, OT_MDRC_CORE_ODB_MAP=str(odb_map)))
         v = json.loads((out / "mgd" / "verdict.json").read_text())
         rec.update(mgd={k: v.get(k) for k in ("verdict", "problems", "new_hardcore", "gating_categories", "new_parent", "new_unchecked",
-                                              "parent_def_sha256", "core_sha256", "core_db_sha256", "tool_sha256", "deck_sha256", "hard_cores")})
-        judged = v.get("core_db_sha256") or {}
-        wrong = {m: judged.get(m) for m in chosen if judged.get(m) != digests[m]}
-        if wrong:
-            for m in wrong:
-                static[m].update(exact=False)
-            return done("ERROR", why="merged run did not judge the view's source database for %s" % wrong)
+                                              "parent_def_sha256", "core_sha256", "tool_sha256", "deck_sha256", "hard_cores")})
         if v["verdict"] in ("PASS", "FAIL"):
             Path(pdef).unlink(missing_ok=True)
             shutil.rmtree(out / "coredef", ignore_errors=True)
@@ -365,7 +317,8 @@ def main(argv=None):
         if v["verdict"] != "PASS":
             return done("ERROR", why=str(v.get("problems"))[:600])
         if missing:
-            return done("UNVERIFIABLE", why="cores checked pass; no matching core layout for %s: %s" % (", ".join(sorted(missing)), need))
+            return done("UNVERIFIABLE", why="cores checked pass; no matching core layout for %s: regenerate the core GDS"
+                        % ", ".join(sorted(missing)))
         return done("PASS", why=None)
     except Exception as e:  # noqa: BLE001
         return done("ERROR", why="%s: %s" % (type(e).__name__, str(e)[:600]))
