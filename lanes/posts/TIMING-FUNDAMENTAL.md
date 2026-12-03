@@ -171,3 +171,4 @@ register in the bound view (2 in current RTL).
 Reading: where loops are real they are long (k >= 11), i.e. write->storage->read or multi-stage control rings, so the failing
 arc is one slow edge of a many-register cycle. Adding one register on that edge is a latency change of the loop (k -> k+1),
 exact only if the loop is elastic or its schedule is regenerated; it is not a rate-1/C case. NOT yet examined per loop.
+- 2026-12-03 10:20 PST DIED [TIMING-FUNDAMENTAL] ot-run oth-ubuntu-2738824-1796311308 on tolerant-swine: rc=1 after 11952 s, ended 10:20:36, log /home/ubuntu/TIMING-FUNDAMENTAL/logs/fals_bp_route.log, cmd: --hosts epyc8 --mem 64 --threads 8 --dir /srv/opentallas-scratch2/claude/TIMING-FUNDAMENTAL --stage /srv/opentallas-scratch2/claude/kw43-wav | class=TOOL-TRACEBACK cause=Error: eco2_session.tcl, 341 DRT-0255
