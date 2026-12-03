@@ -2041,3 +2041,4 @@
 - 2026-12-03 01:47 PST PLATEAU-REPAIR [SMELL-WATCH -> K6-KVOTHER, QC-DRT-TAIL, COORD, QC-INT-R3; cc COORD] 1 kit(s), report-only: kv3_sys_c epyc7 oth-ubuntu-89115-1796221125: DRT plateau at 3 violations (5 iterations < 2 % change): DRC-repair / ECO-route candidate
   [redirect] K6-KVOTHER -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
   [redirect] QC-DRT-TAIL -> QC-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-03 02:05 PST SMELL [SMELL-WATCH -> KV-INT-R3; cc KV-INT-R3] 1 kit-class(es): kv3_pv_v7 5_2_route [DRT] intel2: iteration-0 violations 593441 (> 300000); render intel2:/srv/opentallas-scratch2/claude/noprog-review/smell_review/dpkit-kv3_pv_v7-1642431-5_2_route-1203-0205PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
