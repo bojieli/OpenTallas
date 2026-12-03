@@ -49,6 +49,12 @@ def _source_hop(tree_xy, s, node):
     return max(abs(p[0] - x) + abs(p[1] - y) for p in pts)
 
 
+def _site_shift(a, b):
+    """Manhattan distance between two records of one collector source (0 when either has no xy_um)"""
+    p, q = a.get("xy_um"), b.get("xy_um")
+    return abs(p[0] - q[0]) + abs(p[1] - q[1]) if p and q else 0.0
+
+
 def plan_keyed_sources(ptype, row, reach_um=405):
     """C-COLLSRC-INDEX-DRIFT (QC-R3-SCCLK 11-29): one tree, one key.  The bind, its verify and kit gen walk the collector on
     effective_tree (the soft PLAN landing_contract.collector_tree wins over the sidecar copy, S81-OTHERFAIL-1) but took the
@@ -88,16 +94,24 @@ def plan_keyed_sources(ptype, row, reach_um=405):
             sn, qn = _node_of(s), _node_of(q)
             if sn == qn:
                 continue
-            hs, hq = _source_hop(xy, s, sn), _source_hop(xy, s, qn)
+            # LANDING-PIN-SYNC (KV porch 12-03): a source the PLAN moved more than reach_um away (its landing's pins moved)
+            # is judged where the plan puts it; judged on the sidecar's old site the old node looked in reach forever.
+            moved = _site_shift(s, q) > reach_um
+            at = q if moved else s
+            hs, hq = _source_hop(xy, at, sn), _source_hop(xy, at, qn)
             if dep.get(qn) is None or (sn in sdep and sdep[sn] != dep.get(qn)):
                 continue                    # unknown or different depth: the sidecar key stands (reach is reported as before)
             if hq is not None and hq <= lim and (hs is None or hs > lim):
-                picks.append((grp, i, q, [grp, s.get("name", f"child{i}"), sn, qn, round(hq, 3)]))
+                picks.append((grp, i, q, [grp, s.get("name", f"child{i}"), sn, qn, round(hq, 3)], moved))
     if not picks:
         return row, []
     out = copy.deepcopy(row)
-    for grp, i, q, _ in picks:
+    for grp, i, q, _, moved in picks:
         s = out[grp][i]
+        if moved:
+            for k in ("xy_um", "pin_xy_um", "status_pins_xy_um", "band"):
+                if k in q:
+                    s[k] = copy.deepcopy(q[k])
         s["node"] = _node_of(q)
         if "tap" in q:
             s["tap"] = q["tap"]
