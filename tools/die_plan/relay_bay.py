@@ -114,13 +114,19 @@ def guidance_prefix(K, bf, rtl):
     return hits[0] + "." if len(hits) == 1 else None
 
 
+def q_bits(inst, W):
+    """register bit references of an ot_dp_st data register: a W=1 station's q is the scalar register 'inst.q' in the
+    gold and routed netlists (there is no 'inst.q[0]'; naming it is GUIDANCE FAIL)"""
+    return [f"{inst}.q"] if W == 1 else [f"{inst}.q[{i}]" for i in range(W)]
+
+
 def guidance_records(s, k, k2, W, pfx):
     """pipeline_stage_added records of the k2 - k stations appended to lane s (data bits: a pure delay; epoch bit: the
     station's asynchronous reset clears it, ref = the last original station's rst_n net)"""
     st = lambda j: f"{pfx}u_ft_{s}_o_{j}"
     data = dict(schema=GUIDANCE_SCHEMA, kind="pipeline_stage_added", step="relay_bay", tool="tools/die_plan/relay_bay.py",
-                bus=f"{s}.q", n=k2 - k, src=[f"{st(k - 1)}.q[{i}]" for i in range(W)],
-                stages=[[f"{st(j)}.q[{i}]" for i in range(W)] for j in range(k, k2)])
+                bus=f"{s}.q", n=k2 - k, src=q_bits(st(k - 1), W),
+                stages=[q_bits(st(j), W) for j in range(k, k2)])
     ep = dict(schema=GUIDANCE_SCHEMA, kind="pipeline_stage_added", step="relay_bay", tool="tools/die_plan/relay_bay.py",
               bus=f"{s}.eq", n=k2 - k, src=[f"{st(k - 1)}.eq"], stages=[[f"{st(j)}.eq"] for j in range(k, k2)],
               reset=dict(ref=f"net:{st(k - 1)}.rst_n", active=0, value=0))

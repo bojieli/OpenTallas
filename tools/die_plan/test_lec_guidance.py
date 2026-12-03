@@ -378,6 +378,21 @@ def test_relay_bay_records_name_the_appended_stations(tmp_path):
     assert rb.guidance_prefix(str(tmp_path), str(tmp_path / "rtl" / "t_bound.sv"), "module t_bound();") == "u_bound."
 
 
+def test_relay_bay_records_name_scalar_w1_stations(tmp_path):
+    """a W=1 station's data register is the scalar u_ft_*.q: q[0] names nothing (GUIDANCE FAIL, S81 station t8)"""
+    spec = importlib.util.spec_from_file_location("rb_w1", HERE / "relay_bay.py")
+    rb = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(rb)
+    data, ep = rb.guidance_records("ft1", 5, 6, 1, "u_bound.")
+    assert data["src"] == ["u_bound.u_ft_ft1_o_4.q"] and data["stages"] == [["u_bound.u_ft_ft1_o_5.q"]]
+    assert ep["src"] == ["u_bound.u_ft_ft1_o_4.eq"]
+    lec.compile_guidance(lec.load_guidance([_write(tmp_path, [data, ep])]))
+    before = "ot_dp_st #(.W(1)) u_a (.d(x), .ea(e), .q(aq), .eq(aeq), .rst_n(r));"
+    after = before + " ot_dp_st #(.W(1)) u_n (.d(aq), .ea(aeq), .q(nq), .eq(neq), .rst_n(r));"
+    recs, loose = LG.station_chain_records(before, after, "kit_istations", "t")
+    assert not loose and recs[0]["src"] == ["u_a.q"] and recs[0]["stages"] == [["u_n.q"]]
+
+
 def test_net_reference_resolves_through_gold_aliases():
     nets = lec._alias_index({"ff:u_dut.u_rs.q": {"ff:u_dut.u_b.st_3.rst_n", "ff:u_dut.u_b.rst_n"}})
     assert lec._resolve(nets, "net:u_dut.u_b.st_3.rst_n") == "ff:u_dut.u_rs.q"

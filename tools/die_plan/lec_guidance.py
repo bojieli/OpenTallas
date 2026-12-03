@@ -269,6 +269,11 @@ def _stations(txt):
     return out
 
 
+def _q_bits(inst, W):
+    """as relay_bay.q_bits: a W=1 station's data register is the scalar 'inst.q'"""
+    return [f"{inst}.q"] if W == 1 else [f"{inst}.q[{i}]" for i in range(W)]
+
+
 def station_chain_records(before, after, step, tool, scope=None):
     """a step that inserts ot_dp_st station chains into a module (kit_istations): every chain of NEW stations whose
     head loads an existing station's / face register's q (d == its q, ea == its eq) -> two pipeline_stage_added
@@ -299,8 +304,7 @@ def station_chain_records(before, after, step, tool, scope=None):
             continue
         extra = dict(scope=scope) if scope else {}
         recs.append(record("pipeline_stage_added", step, tool=tool, bus=f"{n}.q", n=len(chain),
-                           src=[f"{src}.q[{i}]" for i in range(W)],
-                           stages=[[f"{c}.q[{i}]" for i in range(W)] for c in chain], **extra))
+                           src=_q_bits(src, W), stages=[_q_bits(c, W) for c in chain], **extra))
         recs.append(record("pipeline_stage_added", step, tool=tool, bus=f"{n}.eq", n=len(chain), src=[f"{src}.eq"],
                            stages=[[f"{c}.eq"] for c in chain],
                            reset=dict(ref=f"net:{chain[0]}.rst_n", active=0, value=0), **extra))
