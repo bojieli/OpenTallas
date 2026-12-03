@@ -289,6 +289,7 @@ def token_units(p, segs, grp, filler, layers=36):
     lay_cp = _cp(segs[1], 0, start=0)
     names = [g for g, _ in op_groups(p)]
     out = []
+    front = p.get("dv_l0_front", 0) if p.get("dv_l0_reserve") else 0
     kvr = p.get("kv_lp_rows")      # MU-KV-BOOT 10-19 (opt-in): the KV layer programme's own edges as resource kv.lp
     for i in range(layers):
         blk = M.layer_block(p, l0=(i == 0))
@@ -296,6 +297,8 @@ def token_units(p, segs, grp, filler, layers=36):
         kv0 = blk["windows"]["kvs"][0][0] if kvr else 0                # the KV stage begins kv0 before its kvs window
         if not filler:
             w = _merge(blk["windows"], lay_cp)
+            if front and i == 0:
+                w = l0_front_windows(w, front)
             if kvr:
                 w = _merge(w, kv_lp_windows(kvr[i], 0))
             out.append((f"L{i}", dict(windows=w, length=blk["length"], kind="layer", stage=i + 1,
@@ -311,12 +314,15 @@ def token_units(p, segs, grp, filler, layers=36):
             gent = [e for e in segs[1][gg["first"]:gg["first"] + gg["cnt"]]]
             cp = _cp(gent, gg["a"], start=gg["T_prev"] - gg["a"])
             gw = _merge(_cut(blk["windows"], a, b), cp)
+            if front and i == 0 and gi == 0:
+                gw = l0_front_windows(gw, front)
             kb = {}
             if kvr and "kvs" in gw:                                     # rigid with this group's kvs window
                 kb = dict(kv_begin=gw["kvs"][0][0] - kv0)                 # the KV stage begin, from the group start
                 gw = _merge(gw, kv_lp_windows(kvr[i], kb["kv_begin"]))
             out.append((f"L{i}.{g}", dict(windows=gw, length=b - a, kind="group",
-                                          stage=i + 1, group=g, l0_extra=extra, **kb)))
+                                          stage=i + 1, group=g, l0_extra=extra, **kb,
+                          **({"l0_at": a} if front and i == 0 else {}))))
     for n, b in M.head_blocks(p):
         if n == "head":
             out.append((n, dict(windows=_merge(b["windows"], tok_cp), length=b["length"], kind="token", stage=0)))
@@ -324,6 +330,14 @@ def token_units(p, segs, grp, filler, layers=36):
             out.append((n, dict(windows=_merge(b["windows"], head_cp), length=b["length"], kind="chunk",
                                 stage=LAST_STAGE)))
     return out
+
+
+def l0_front_windows(w, front):
+    """opt-in (KV-CAL-B 12-03) "dv_l0_reserve": the L0 image plays rigid from the L0 front (playback "dv_l0_front"), so
+    the L0 command-plane edges and the rmsnorm1 stream-unit window are reserved there (the other L0 windows already sit
+    behind the front: the qkv window carries it)"""
+    return {r: [(a + front, b + front) if r.startswith("cp.") or (r == "su" and a < 15) else (a, b) for a, b in iv]
+            for r, iv in w.items()}
 
 
 def kv_lp_windows(row, b):
@@ -409,6 +423,13 @@ def with_ctx(dw, ctx, mask=None, tag=CTX_TAG):
     return out
 
 
+def l0_q_wait(placed):
+    """edges the L0 attention (q record) group of a placed filler token waits beyond rigid playback from its start"""
+    (n0, t0, b0) = placed[0]
+    n, t, b = next(x for x in placed if x[0].startswith("L0.") and "attention" in x[0].split(".", 1)[1])
+    return (t - t0) - b["l0_at"]
+
+
 def compile_frame(F=16, p=None, layers=36, starts=None, filler_tokens=None):
     """periodic NU-user op-granular calendar over a frame of F latency-user tokens; ScheduleError on any collision.
     filler_tokens (KV-PROG17 10-20): at most this many whole tokens per filler a frame (None = as many as fit)"""
@@ -477,6 +498,16 @@ def compile_frame(F=16, p=None, layers=36, starts=None, filler_tokens=None):
                 placed.append((n, tt, b))
                 tt += b["length"]
             else:
+                w = l0_q_wait(placed) if p.get("dv_l0_reserve") else 0
+                if w:                       # opt-in (KV-CAL-B): L0 up to the q group is rigid from the token start (the
+                    for n, t0, b in placed:  # compute die cannot start it before the embedding of that KV stage lands)
+                        R.remove(b["windows"], t0, k)
+                    t = max(t + w, R.earliest(uf[0][1]["windows"], t + w, k))
+                    if ntok[k] == 0:
+                        s_k = t
+                    if t - t_in > 2 * H:
+                        break
+                    continue
                 sched[k] += placed
                 ntok[k] += 1
                 t = tt
@@ -542,6 +573,10 @@ def playback(cal):
     pw, dw, desc = image(segs)
     names = [g for g, _ in op_groups(cal["inputs"])]
     starts, fires = [], []
+    # opt-in (KV-CAL-B 12-03) "dv_l0_front": the compute die's L0 begins this many edges after the token's L0 block (the
+    # embedding window: the pair link calendar's layers[0].start; the face starts stage 1 there).  The L0 image is rigid
+    # from that origin, for every user; the reservations are not moved (check with mu_qc_cal.check_unit_windows).
+    front = cal["inputs"].get("dv_l0_front", 0)
 
     def play(S, u, seg_ent, T_prev):
         for t, c in seg_ent:
@@ -554,7 +589,7 @@ def playback(cal):
         def close():
             nonlocal run
             if run:
-                S, stg, g0, g1, fl = run
+                S, stg, g0, g1, fl = run[:5]
                 f = desc[1][0] + grp[names[g0]]["first"]
                 e = desc[1][0] + grp[names[g1]]["first"] + grp[names[g1]]["cnt"]
                 starts.append((S, u, stg, f, e - f, "leaf", fl))
@@ -565,11 +600,13 @@ def playback(cal):
             if b["kind"] == "group":
                 gi = names.index(b["group"])
                 g = grp[b["group"]]
-                if run and run[1] == b["stage"] and gi == run[3] + 1 and t0 == prev_end:
+                late = front if b["stage"] == 1 and gi == 0 else 0
+                anchor = t0 + late - g["a"]                       # image origin this group needs
+                if run and run[1] == b["stage"] and gi == run[3] + 1 and t0 == prev_end and (not front or anchor == run[5]):
                     run[3] = gi                                  # no wait: the run keeps playing
                 else:
                     close()
-                    run = [t0 + g["T_prev"] - g["a"], b["stage"], gi, gi, first_unit]
+                    run = [t0 + g["T_prev"] - g["a"] + late, b["stage"], gi, gi, first_unit, anchor]
                     first_unit = False
                 prev_end = t0 + b["length"]
                 continue
@@ -577,9 +614,10 @@ def playback(cal):
             seg = {"layer": 1, "chunk": 2, "token": 0}[b["kind"]]
             f, cnt = desc[seg]
             src = "face" if u == 0 else "leaf"
-            starts.append((t0, u, b["stage"], f, cnt, src, first_unit and u != 0))
+            S = t0 + (front if b["kind"] == "layer" and b["stage"] == 1 else 0)
+            starts.append((S, u, b["stage"], f, cnt, src, first_unit and u != 0))
             first_unit = False
-            play(t0, u, segs[seg], 0)
+            play(S, u, segs[seg], 0)
             prev_end = t0 + b["length"]
         close()
     starts.sort()

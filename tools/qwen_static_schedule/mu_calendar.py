@@ -119,16 +119,19 @@ def layer_block(p, l0=False):
     def add(r, a, b):
         w.setdefault(r, []).append((a, b))
     for op, unit, n, busy in LAYER_WINDOWS:
+        priced = n
+        n = p.get("op_latency", {}).get(op, n)                     # opt-in (KV-CAL-B): the pair link calendar's op windows
         if op == "qkv":
             n += extra                                             # L0 cold KV fill rides the compute-die front
             busy += extra
+            priced += extra
         n0 = n
         if unit == "kv":
             n += p.get("attn_extra", 0)                            # opt-in (MU-D2D-OVL): OVL link-segment stretch X
         ops[op] = (t, t + n)
         if unit in ("me", "su"):
             bz = n if p.get("occupancy") == "priced" else min(busy, n)
-            a0 = t + (n - bz) // 2
+            a0 = t + ((n if p.get("occupancy") == "priced" else priced) - bz) // 2    # added latency is not occupancy
             add(unit, a0, a0 + bz)
         elif unit == "kv":
             lat = (n0 - p["kv_service"] - 2 * p["d2d_record"]) // 2   # D2D flight each way (modelled split)
