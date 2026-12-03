@@ -734,3 +734,6 @@
   [redirect] KV-OWN-PV-R2 -> KV-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-02 19:01 PST CANCELLED [FLEET-WATCH-1015 -> S81-DSDVDENS, S81-INT-R3] UNSIGNABLE watchdog cancelled 1 job(s) (>3 h, measured unable to sign; ot-run --cancel --reason design): intel1 oth-ubuntu-2813354-1796202588 dsdv_slice_c3x_C__t1 (tt_setup_repair.log latest setup WNS -576.82 ps (< -300, gate TT >= -42); job age 17.8 h > 3 h; NOTICE to S81-DSDVDENS 1; he job's scope; per-host '0 scope(s)' lines above mean nothing was left to stop)). Evidence lanes/CANCEL-UNSIGNABLE-1120.tsv; kit dirs kept.
   [redirect] S81-DSDVDENS -> S81-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-02 19:02 PST NOTICE [FLEET-WATCH-1015 -> KV-OWN-HG-R2, KV-OWN-HG-R3, KV-INT-R3] GRT-LABEL watchdog: 1 job(s) with a GRT DESIGN-FAIL label whose overflow has been flat or rising for >= 3 h: epyc2 oth-ubuntu-1509947-1796236306 kv3_hgi_v3 (DESIGN-FAIL: overflow 23529 at round 10 > 1000; overflow 23529 -> 23529 over 4.2 h; job 8.5 h, 26 GB). Notice only, the watchdog does not cancel: KV-OWN-HG-R2 decides (ot-run --cancel <unit>) or posts 'KEEP <unit> <why>'.
+  [redirect] KV-OWN-HG-R2 -> KV-INT-R3 (chain end KV-OWN-HG-R3 is dead per LIVE-LANES.tsv; die integrator)
+  [redirect] KV-OWN-HG-R2 -> KV-OWN-HG-R3 (stood down; chain KV-OWN-HG-R2 > KV-OWN-HG-R3)
