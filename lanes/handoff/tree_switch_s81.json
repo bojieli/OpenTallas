@@ -1,51 +1,54 @@
 {
  "die": "s81",
- "event": "866fe34574",
- "plan_event": "S81-CRS4-formG2e-crs4-1201",
- "tree": "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2e_crs4_1201",
+ "event": "485bc8164f",
+ "plan_event": "S81-FORMG2-formG2f-COL3PG-25fb-1201",
+ "tree": "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2f_col3pg_25fb_1201",
  "main_sha": "3c913dbdfb23d46e6efd5c985186c2b0f3b2a0e6",
- "manifest_hash": "fd28ff6371fa59b64aba61c29a0a6a58e8aaee6eb9671556b91aa17c00a7b1e5",
- "src_manifest_sha": "fd28ff6371fa59b64aba61c29a0a6a58e8aaee6eb9671556b91aa17c00a7b1e5",
+ "manifest_hash": "165476e4eb7b553aaf4edf4cefd4edbe51bb8499acf3d87ce4e588654490fd01",
+ "src_manifest_sha": "165476e4eb7b553aaf4edf4cefd4edbe51bb8499acf3d87ce4e588654490fd01",
  "src_sha": "3c913dbdfb23d46e6efd5c985186c2b0f3b2a0e6",
- "plan": "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2e_crs4_1201/physical/die_plan/s81/plan_s81_formG2e_crs4_1201.json",
- "plan_sha256": "866fe34574fb4f11e6ecfa3997f710edacf7a73c2e4ddc35cbe6b6d3203fba11",
+ "plan": "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2f_col3pg_25fb_1201/physical/die_plan/s81/plan_s81_formG2f_col3pg_25fb_1201.json",
+ "plan_sha256": "485bc8164fe851f05091c6643c3edce7a3d90722c0289d553af5d191c2300894",
  "hosts": [
+  "epyc7",
   "epyc8",
+  "epyc9",
   "epyc10",
-  "intel1",
-  "intel2"
+  "epyc13",
+  "intel2",
+  "intel1"
  ],
- "asbuilt": "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2e_crs4_1201/physical/die_plan/s81/plan_of_record/native_bind/asbuilt_formg2e_crs4_lgate_1201.json",
- "bind_out": "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2e_crs4_1201_bind",
- "sidecar": "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2e_crs4_1201/physical/die_plan/s81/plan_of_record/native_bind/c10b_r11_rstreach2_landing_1128settle1245.json",
+ "asbuilt": "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2f_col3pg_25fb_1201/physical/die_plan/s81/plan_of_record/native_bind/asbuilt_formg2e_crs4_lgate_1201.json",
+ "bind_out": "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2f_col3pg_25fb_1201_postbind_1202094325/_postbind/out",
+ "sidecar": "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2f_col3pg_25fb_1201/physical/die_plan/s81/plan_of_record/native_bind/c10b_r11_rstreach2_landing_1128settle1245.json",
  "bind_passed": true,
  "bind_types": 403,
- "bind_run": "epyc8:/srv/opentallas-scratch2/claude/S81-CRS4/pub_1201/run/bind",
- "latcheck": "epyc8:/srv/opentallas-scratch2/claude/S81-CRS4/pub_1201/run/latcheck.json",
+ "bind_run": "epyc9:/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2f_col3pg_25fb_1201_postbind_1202094325/_postbind/out",
+ "latcheck": "epyc9:/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2f_col3pg_25fb_1201_postbind_1202094325/_postbind/latcheck.json",
  "latcheck_passed": true,
  "asbuilt_sha256": "8eb3da3c0a5a746d4a54623e7cfb03265a8f28424831d8d3aafa3a5d37c06d94",
  "sidecar_sha256": "b2186682cf70b9da4ea254d8f409a0c42e124ff7019e1d1ba48a3f10de32d5ac",
- "latency_receipt_sha256": "5fcd6df9a6da0b051148ce9e85dad3130be0bce38efcbdea7a3ce8354265cc61",
+ "latency_receipt_sha256": "fb5ee565467e02b0b9f11ca84903e7fcebb4997379758bcfcd4accbfffb9b163",
  "internal_pipe": {
-  "sink_bits": 1797843,
-  "cycles": 3186234,
-  "digest": "64b3a842f30dbfd6"
+  "sink_bits": 1797891,
+  "cycles": 3186337,
+  "digest": "1978bb2cf3b22c9e"
  },
  "physical_qualified": false,
  "source_causal_bound_qualified": false,
  "status": "ADOPTED reviewed tuple",
  "die_gen_env": {
-  "OT_SIGNED_VIEW_SHA": "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2e_crs4_1201/physical/die_plan/s81/plan_inputs/signed_view_sha_s81.json"
+  "OT_SIGNED_VIEW_SHA": "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2f_col3pg_25fb_1201/physical/die_plan/s81/plan_inputs/signed_view_sha_s81.json"
  },
  "config": {
-  "event": "866fe34574",
-  "plan_event": "S81-CRS4-formG2e-crs4-1201",
+  "event": "485bc8164f",
+  "plan_event": "S81-FORMG2-formG2f-COL3PG-25fb-1201",
   "tools_sha": "current",
   "cancel_superseded": false,
   "parked": null,
   "review_before_route": {
    "all_items": true,
-   "event": "866fe34574",
+   "event": "485bc8164f",
    "items": [
     "bk_sel__t2",
     "col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97",
@@ -459,10 +462,10 @@
    "--max-wire-um",
    "100",
    "--clock-landing",
-   "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2e_crs4_1201/physical/die_plan/s81/plan_of_record/native_bind/c10b_r11_rstreach2_landing_1128settle1245.json"
+   "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2f_col3pg_25fb_1201/physical/die_plan/s81/plan_of_record/native_bind/c10b_r11_rstreach2_landing_1128settle1245.json"
   ],
   "hold_event_items": {
-   "866fe34574fb4f11e6ecfa3997f710edacf7a73c2e4ddc35cbe6b6d3203fba11": [
+   "485bc8164fe851f05091c6643c3edce7a3d90722c0289d553af5d191c2300894": [
     "bk_sel__t2",
     "col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97",
     "col_h10_r0_p1__t1__cl574cc59d__pv67036687",
@@ -870,25 +873,25 @@
   },
   "kit_rtl": {
    "mode": "bind",
-   "asbuilt": "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2e_crs4_1201/physical/die_plan/s81/plan_of_record/native_bind/asbuilt_formg2e_crs4_lgate_1201.json",
-   "bind_out": "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2e_crs4_1201_bind",
-   "note": "S81 formG2e+crs4 866fe34574fb strict 403/0, G0/PRE 0, LATCHECK PASS."
+   "asbuilt": "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2f_col3pg_25fb_1201/physical/die_plan/s81/plan_of_record/native_bind/asbuilt_formg2e_crs4_lgate_1201.json",
+   "bind_out": "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2f_col3pg_25fb_1201_postbind_1202094325/_postbind/out",
+   "note": "S81 FormG2f plus 216 COL3 PG rows 485bc8164fe8, strict bind 403/0, G0 and bound PRE PASS, complete LATCHECK PASS."
   },
   "bind_copy_of_record": [
+   "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2f_col3pg_25fb_1201_postbind_1202094325/_postbind",
    "/srv/opentallas-scratch2/claude/S81-CRS4/pub_1201/run",
    "/srv/opentallas-scratch2/claude/s81-allfix-int/compose/c10b_r7_lpad_1125/r11_pineol_die_bind_1125/cut2100/int-r2-cut2100/exact-ack-sixbins",
-   "/srv/opentallas-scratch2/claude/s81-allfix-int/compose/c10b_r7_lpad_1125/r11_pineol_die_bind_1125/cut2100/source_c10b_r11_int_r2_su_1126_postbind_1126124641",
-   "/srv/opentallas-scratch2/claude/s81-allfix-int/compose/c10b_r7_lpad_1125/r11_pineol_die_bind_1125/cut2100/source_c10b_r11_svc_north_1125_postbind_1126024654"
+   "/srv/opentallas-scratch2/claude/s81-allfix-int/compose/c10b_r7_lpad_1125/r11_pineol_die_bind_1125/cut2100/source_c10b_r11_int_r2_su_1126_postbind_1126124641"
   ],
   "launch_plan_review_required": false,
   "only_items_from_plan": true
  },
  "keep_gen_hosts": true,
  "written_by": "root-authorized lane atomic apply",
- "remap_base": "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2e_crs4_1201/physical/die_plan/s81/plan_c10b_r10_1125.json",
+ "remap_base": "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2f_col3pg_25fb_1201/physical/die_plan/s81/plan_c10b_r10_1125.json",
  "g0_passed": true,
- "g0_report": "epyc8:/srv/opentallas-scratch2/claude/S81-CRS4/pub_1201/run/g0/g0_report.json",
- "tools_sha": "d2d56aca2526",
+ "g0_report": "epyc13:/srv/opentallas-scratch2/claude/S81-FORMG2/formg2f_col3pg_25fb_cow_gate/g0/g0_report.json",
+ "tools_sha": "43069795bb19",
  "bind_env": {
   "OT_BIND_EMIT_J": "auto",
   "OT_BIND_EMIT_JMAX": "48"
