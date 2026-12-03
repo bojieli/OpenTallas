@@ -338,20 +338,43 @@ def kv_lp_windows(row, b):
 
 # ---------------------------------------------------------------------------------------------------- frame compile
 class CyclicRes(M.Reservations):
+    """reservations of a periodic frame of H cycles.  Every window is kept at its residue mod H (plus one copy a frame
+    either side) and looked up at its residue: a unit placed any number of frames later is the same unit.  (KV-BOOT
+    12-03: copies of the raw start only covered [-H, 2H); a filler pushed past 2H saw an empty list, the whole-frame
+    check then reported a collision for every start, or, with the same 3 copies, could miss one)"""
     def __init__(self, H):
         super().__init__()
         self.H = H
 
+    def _norm(self, wins, t0):
+        return {res: [((a + t0) % self.H, (a + t0) % self.H + (b - a)) for a, b in iv] for res, iv in wins.items()}
+
     def add(self, wins, t0, owner):
+        n = self._norm(wins, t0)
         for k in (-1, 0, 1):
-            super().add(wins, t0 + k * self.H, owner)
+            super().add(n, k * self.H, owner)
 
     def remove(self, wins, t0, owner):
+        n = self._norm(wins, t0)
         for k in (-1, 0, 1):
-            for res, iv in wins.items():
+            for res, iv in n.items():
                 lst = self.r[res]
                 for a, b in iv:
-                    lst.remove((a + t0 + k * self.H, b + t0 + k * self.H, owner))
+                    lst.remove((a + k * self.H, b + k * self.H, owner))
+
+    def collides(self, wins, t0, owner=None):
+        return super().collides(self._norm(wins, t0), 0, owner)
+
+    def earliest(self, wins, t, owner=None):
+        t_in = t
+        while True:
+            c = self.collides(wins, t, owner)
+            if c is None:
+                return t
+            res, A, B, h = c
+            t += max(1, h[1] - A)
+            if t - t_in > self.H:                  # a whole frame searched: no slot at any cycle; a time more
+                return t_in + 2 * self.H           # than a frame later (never fits: the caller's frame test)
 
 
 # ------------------------------------------------------------------------------------- filler initial context (0ka)
@@ -433,7 +456,10 @@ def compile_frame(F=16, p=None, layers=36, starts=None, filler_tokens=None):
     ntok = {0: F}
     for k in range(1, NU):
         t = starts[k - 1] if starts else round(k * P / NU)
+        t_in = t
         t = R.earliest(uf[0][1]["windows"], t, k)
+        if t - t_in > H:
+            raise ScheduleError(f"user {k}: no slot for its first unit in the frame (F = {F})")
         s_k = t
         sched[k], ntok[k] = [], 0
         while filler_tokens is None or ntok[k] < filler_tokens:
@@ -466,8 +492,9 @@ def compile_frame(F=16, p=None, layers=36, starts=None, filler_tokens=None):
         for n, t0, b in seq:
             for res, iv in b["windows"].items():
                 for a, bb in iv:
+                    r0 = (a + t0) % H                          # the residue: t0 may lie frames beyond H
                     for kk in (-1, 0, 1):
-                        per.setdefault(res, []).append((a + t0 + kk * H, bb + t0 + kk * H, u, n))
+                        per.setdefault(res, []).append((r0 + kk * H, r0 + bb - a + kk * H, u, n))
     clashes = []
     for res, lst in per.items():
         lst.sort()

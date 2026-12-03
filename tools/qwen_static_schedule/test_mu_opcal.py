@@ -57,6 +57,36 @@ class OpcalEmbAfterResult(unittest.TestCase):
 
 
 
+class OpcalCyclic(unittest.TestCase):
+    """KV-BOOT 12-03: a placement frames beyond the first is seen at its residue (the old 3 raw copies only covered
+    [-H, 2H): every start then failed on a late collision, and one could equally have been missed)"""
+    W = {"su": [(0, 10)]}
+
+    def test_placement_beyond_two_frames(self):
+        r = O.CyclicRes(1000)
+        r.add(self.W, 100, 0)
+        for t in (105, 1105, 2105, 5105, -895):
+            self.assertIsNotNone(r.collides(self.W, t, 1), t)
+        self.assertIsNone(r.collides(self.W, 2110, 1))
+        self.assertEqual(r.earliest(self.W, 3101, 1), 3110)
+        r.remove(self.W, 100, 0)
+        r.add(self.W, 4100, 0)
+        self.assertIsNotNone(r.collides(self.W, 100, 1))
+
+    def test_full_frame_has_no_slot(self):
+        r = O.CyclicRes(20)
+        r.add({"su": [(0, 20)]}, 0, 0)
+        self.assertGreater(r.earliest(self.W, 7, 1) - 7, 20)
+
+    def test_kv_service_windows_overlap_across_frames(self):
+        row = dict(ctrl_go=1, kgo=1, vgo=3, attention_issue=5, attention_run=6, writer_start=7, link_start=2,
+                   expected_quiet=8, stage_end=3000)
+        gaps = [[0] * M.KV_STAGES for _ in range(4)]
+        H = 10 ** 6
+        with self.assertRaisesRegex(ScheduleError, "service windows overlap"):
+            M.check_kv_programme([row] * M.KV_STAGES, gaps, {0: [0], 1: [3 * H + 100]}, H)
+
+
 class OpcalCtx(unittest.TestCase):
     """MU-QW-DIE 10-19 (coordinator 0ka): the fillers' boot context record in DW5 / DW6"""
     def test_layout(self):

@@ -750,8 +750,8 @@ def check_kv_programme(rows, gaps, starts, period=None):
         us = {e[0] for e in ev[c]}
         if len(us) > 1:
             raise ScheduleError(f"KV programme collision on cycle {c}: {ev[c]}")
-    ws = sorted(win)
-    if period:
+    ws = sorted((a % period, a % period + b - a, u, k, s) for a, b, u, k, s in win) if period else sorted(win)
+    if period:                      # KV-BOOT 12-03: windows at their residues (a filler's token may lie frames beyond H)
         ws = sorted(ws + [(a + period, b + period, u, k, s) for a, b, u, k, s in ws])
     for x, y in zip(ws, ws[1:]):
         if y[0] < x[1] and y[2] != x[2]:
