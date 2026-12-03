@@ -579,6 +579,11 @@ def main():
     ap.add_argument('--no-r3', action='store_true', help='without the S81-P9-RTL R3-INTERNAL stations (f)(g)(h) (the P7 form)')
     ap.add_argument('--qb-pin-cycle', help='with --from: (l) one relay stage on every output of these r0 qbanks '
                     '(e.g. u_bs2,u_bs3: the col_h9 bs2/bs3 -> e2/e3 broadcast pin cycle); default off')
+    ap.add_argument('--station-stage', help='with --from and --twin-dir: one relay stage on every forward output of these '
+                    'column stations (e.g. u_t0; the paired <inst>__payload station is included), with the exactness '
+                    'trace and the shifted frame schedule (tools/s81_dv/frame_station_stage.py); default off')
+    ap.add_argument('--twin-dir', help='with --station-stage: directory (inside the repository) of the flat spec twin '
+                    'and its frame schedule')
     ap.add_argument('--core-reset-wavefront', action='store_true',
                     help='(k) element cores take the partition rst_n (wavefront); also usable alone with --from')
     ap.add_argument('--from', dest='from_sv', help='with --core-reset-wavefront: apply (k) only to this generated '
@@ -595,6 +600,14 @@ def main():
         Path(a.out).write_text(txt)
         Path(a.map).write_text(json.dumps(ledger, indent=2) + '\n')
         print('COLRELAY_P1', len(ledger['groups']), 'sink entries; default parameter remains zero')
+        return
+    if a.station_stage:
+        if not a.from_sv or not a.twin_dir or a.qb_pin_cycle or a.core_reset_wavefront or a.colrelay_p1:
+            ap.error('--station-stage needs --from and --twin-dir and is not combined with other --from transforms')
+        import frame_station_stage as FSS
+        m = FSS.run(a.master, a.from_sv, a.station_stage.split(','), a.twin_dir, a.out, a.map)
+        print(f"station stage {a.station_stage}: {m['flop_bits']} flop bits per module; element added edges "
+              f"{m['emission_delta'][a.master]['elements']} -> {a.out}")
         return
     if a.from_sv and a.qb_pin_cycle:
         src = Path(a.from_sv).read_text()
