@@ -52678,3 +52678,5 @@ FAILED [AUTOPILOT f3958ee852e2] 2026-12-03 11:08:33 PST AUTOPILOT -> KIT-WAVE-1:
   - epyc10 pid 3211864 170 h lane QC-INT-R2-SUC (last post 159 h ago): bash -c until grep -q "ot-run: RAN" /srv/opentallas-scratch2/claude/QC-INT-R2-SUC/w/gate.otrun.log; do sleep 3
   - epyc10 pid 3326488 170 h lane QC-INT-R2-SUC (last post 159 h ago): bash -c until grep -q "ot-run: RAN" /srv/opentallas-scratch2/claude/QC-INT-R2-SUC/w/run4.log; do sleep 5; done
   - epyc10 pid 3683219 169 h lane QC-INT-R2-TOOLS (last post 161 h ago): bash -c cd /srv/opentallas-scratch2/claude/QC-INT-R2-TOOLS/wt && until grep -q "^rc=" /srv/opentallas-scratch2
+- 2026-12-03 11:17 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> TOOL-RCCAL, COORD; cc FP-CONVERGE-HEAD] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): HEAD hd_tile PLACE-GP 97h35m epyc9:/srv/opentallas-scratch2/claude/TOOL-RCCAL/ab/hd_A/hd_tile/vis_review/place-gp-1129-0930PST
+  [redirect] TOOL-RCCAL -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
