@@ -19,6 +19,9 @@ sys.path.insert(0, str(T))
 OR = "/OpenROAD-flow-scripts/tools/install/OpenROAD/bin/openroad"
 
 
+from post_edit_drc import drc_markers
+
+
 def counts(lyrdb):
     r = ElementTree.parse(lyrdb).getroot()
     return dict(collections.Counter(i.findtext("category", "").strip("'") for i in r.find("items").findall("item")))
@@ -28,15 +31,16 @@ def sha(p):
     return hashlib.sha256(Path(p).read_bytes()).hexdigest()
 
 
-def drc_markers(text):
-    """TritonRoute check_drc report -> Counter of one-line markers (type | srcs | bbox)"""
-    return collections.Counter(" | ".join(x.strip() for x in e.strip().split("\n")) for e in text.split("violation type: ")[1:])
-
-
 def ban_box(marker):
     """-> (x0, y0, x1, y1 nm, [net names]) of one marker line"""
     v = [int(round(float(x) * 1000)) for x in re.findall(r"\(\s*(-?[\d.]+), (-?[\d.]+)\s*\)", marker) for x in x]
     return v[0], v[1], v[2], v[3], re.findall(r"net:(\S+)", marker)
+
+
+def blames(box, edit):
+    """is this stub next to (within 100 nm of) a marker box of one of its net's markers?"""
+    r, n = edit["rect"], edit["net"].replace("\\", "")
+    return any(n == m.replace("\\", "") for m in box[4]) and r[0] <= box[2] + 100 and r[2] >= box[0] - 100 and r[1] <= box[3] + 100 and r[3] >= box[1] - 100
 
 
 def netlist_body(p):
@@ -120,7 +124,7 @@ def main(argv=None):
     base_drc = router_drc(seed.name, "seed")
     openroad(["-python", "-no_init", "-exit", "/t/m4_tip_dump.py"], "dump.log", dict(ODB="/w/" + seed.name, OUT="/w/m4.json"))
     ban = []
-    for attempt in range(6):
+    for attempt in range(10):
         (ev / "ban.json").write_text(json.dumps(ban))
         dock(["klayout", "-b", "-r", "/t/m4_tip_eval.py", "-rd", "gds=/g/%s.gds" % a.master, "-rd", "shapes=/w/m4.json", "-rd", "deck=/k/beol.lydrc",
               "-rd", "work=/w"], "eval%d.log" % attempt, mt)
@@ -135,7 +139,10 @@ def main(argv=None):
         print("ROUTER_DRC attempt", attempt, "base", sum(base_drc.values()), "added", sum(added.values()), flush=True)
         if not added:
             break
-        ban += [list(ban_box(m)) for m in added]
+        new = [[x["net"], x["rect"]] for x in e["edits"] if any(blames(ban_box(m), x) for m in added)]
+        if not new:
+            raise SystemExit("m4_tip_repair: added router DRC markers not attributable to a stub: %s" % list(added)[:3])
+        ban += new
     else:
         raise SystemExit("m4_tip_repair: stubs still add router DRC markers")
     (B / "5_2_route.odb").unlink()

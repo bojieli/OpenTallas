@@ -36,3 +36,8 @@ def test_router_marker_diff_and_ban_box():
     m = R.drc_markers(t)
     assert sum(m.values()) == 1
     assert R.ban_box(next(iter(m))) == (32238, 432, 32281, 456, ["o[38]", "o[18]"])
+
+    b = R.ban_box(next(iter(m)))
+    assert R.blames(b, dict(net="o[38]", rect=(32200, 432, 32240, 456)))
+    assert R.blames(b, dict(net="o\\[18\\]", rect=(32300, 432, 32340, 456)))
+    assert not R.blames(b, dict(net="o[39]", rect=(32200, 432, 32240, 456)))

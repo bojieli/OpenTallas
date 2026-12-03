@@ -6,7 +6,7 @@ import json, os, subprocess, re, pya
 ly = pya.Layout(); ly.read(gds)
 top = ly.top_cell(); dbu = ly.dbu; L = ly.find_layer(40, 0)
 S = [tuple(s) for s in json.load(open(shapes))]
-BAN = json.load(open(work + "/ban.json"))      # nm boxes of router-rule markers an earlier stub caused: no stub within 100 nm
+BAN = {(b[0], tuple(b[1])) for b in json.load(open(work + "/ban.json"))}      # (net, rect nm) of stubs that added a router-rule marker
 src = open(deck, encoding="utf-8").read()
 src = open(deck, encoding="utf-8").read()
 sec = src[src.index("###   M4"):src.index("###   V4")]
@@ -15,6 +15,7 @@ assert "M4.S.5" in rules and "M4.W.3" in rules
 open(work + "/mini.drc", "w", encoding="utf-8").write("source($in_gds)\nreport(\"m4\", $report_file)\nm4 = input(40, 0)\n" + rules + "\n")
 def nm(v): return int(round(v / 1000.0 / dbu))
 m4 = pya.Region(top.begin_shapes_rec(L)); m4.merge()
+EOL_FWD = 48
 HX, HY, IX, IY = 700, 450, 260, 200      # clip half window, judged half window (nm)
 def drc(tiles, tag):
     """tiles: [(cx, cy, patches)] -> per tile set of (category, bbox rel nm)"""
@@ -56,7 +57,7 @@ def full(tag):
             p = [float(x) * 1000 for x in re.findall(r"-?\d+(?:\.\d+)?", v.to_s().split(":", 1)[1])]
             out.append((cat.name().strip("'"), min(p[::2]), min(p[1::2]), max(p[::2]), max(p[1::2])))
     return out
-def candidates(mk):
+def candidates(mk, fine=False):
     _, a, b, c, d = mk; mx, my = (a + c) / 2, (b + d) / 2
     near = [s for s in S if s[2] >= mx - 150 and s[0] <= mx + 150 and s[3] >= my - 130 and s[1] <= my + 130]
     tr = {}
@@ -80,7 +81,12 @@ def candidates(mk):
             for end, sign, far in ((h, 1, int(a)), (l, -1, int(c))):
                 if abs(end - mx) > 70:
                     continue
-                tg = {far + sign * k for k in (44, 45, 48, 52, 60, 72)} | {end + sign * k for k in (8, 16, 24, 40, 44, 48, 64, 96)}
+                tg = {far + sign * k for k in (44, 45, 48, 52, 60, 72)} | {end + sign * k for k in ((8, 12, 16, 20, 22, 24, 28, 32, 36, 40, 44, 48, 64, 96) if fine else (8, 16, 24, 40, 44, 48, 64, 96))}
+                # LEF58 EOLKEEPOUT (router rule, forward 48 nm): the new tip keeps 48 nm to the next metal of another net on its track
+                ahead = [(s[0] if sign > 0 else s[2]) for s in near if s[4] != net and s[1] < y1 and s[3] > y0 and (s[0] - end if sign > 0 else end - s[2]) > 0]
+                room = min(ahead, key=lambda v: (v - end) * sign) - sign * EOL_FWD if ahead else None
+                if room is not None:
+                    tg = {t for t in tg if (t - room) * sign <= 0} | {room}
                 for t in sorted(tg):
                     ln = (t - end) * sign
                     if 0 < ln <= 130:
@@ -93,8 +99,7 @@ def candidates(mk):
             if s[4] == net:
                 own.insert(pya.Box(nm(s[0]), nm(s[1]), nm(s[2]), nm(s[3])))
         foreign = (m4 & pya.Region(box.enlarged(nm(1), nm(1)))) - own.sized(nm(1) )
-        banned = any(p[0] <= b[2] + 100 and p[2] >= b[0] - 100 and p[1] <= b[3] + 100 and p[3] >= b[1] - 100 and net in b[4] for b in BAN)
-        if foreign.is_empty() and not banned:
+        if foreign.is_empty() and (net, p) not in BAN:
             ok.append((net, p))
     return ok
 edits = []
@@ -123,6 +128,25 @@ for rnd in range(8):
         if all(abs(p[0] - q[0]) > 600 or abs(p[1] - q[1]) > 400 for _, q in picked):
             picked.append((net, p))
     print("ROUND", rnd, "tiles", len(tiles), "fixable", len(best), "picked", len(picked), flush=True)
+    if not picked:                    # no single stub helps: two stubs on two different tips (both tracks short of room)
+        tiles, meta = [], []
+        for j, m in enumerate(M[:12]):
+            cx, cy = int((m[1] + m[3]) / 2), int((m[2] + m[4]) / 2)
+            c = candidates(m, True)
+            two = [(x, y) for k, x in enumerate(c) for y in c[k + 1:] if x[1][1] != y[1][1]]
+            for x, y in two[:3000]:
+                tiles.append((cx, cy, [x[1], y[1]])); meta.append((j, x, y))
+        res = drc(tiles, "pair%d" % rnd) if tiles else []
+        done = {}
+        for (j, x, y), r in zip(meta, res):
+            if len(r) < len(base.get(j, ())) and r <= base.get(j, set()):
+                key = (len(r), x[1][2] - x[1][0] + y[1][2] - y[1][0])
+                if j not in done or key < done[j][0]:
+                    done[j] = (key, x, y)
+        for j, (key, x, y) in sorted(done.items()):
+            if all(abs(x[1][0] - q[0]) > 600 or abs(x[1][1] - q[1]) > 400 for _, q in picked[::2]):
+                picked += [x, y]
+        print("ROUND", rnd, "pair tiles", len(tiles), "fixable", len(done), "picked stubs", len(picked), flush=True)
     if not picked:
         for j, m in enumerate(M[:20]):
             print("  UNFIXED", m, "base", len(base.get(j, ())))
