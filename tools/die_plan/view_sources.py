@@ -151,10 +151,12 @@ def _json(read, name):
     return v if isinstance(v, dict) else {}
 
 
-def entry_of(path, names, read, master):
-    """registry entry of the view of `master` in one directory (names: file names there; read(name) -> bytes)"""
+def entry_of(path, names, read, master, geometry=True):
+    """registry entry of the view of `master` in one directory (names: file names there; read(name) -> bytes); geometry=False
+    leaves the geometry out (a kit generator identifies by LEF bytes only, and an exact LEF can be hundreds of MB)"""
     lef = read(master + ".lef")
-    e = dict(master=master, dir=path, lef_sha256=sha(lef), geom=geom_of_lef(lef.decode("utf-8", "replace"), master), lib_sha256={},
+    e = dict(master=master, dir=path, lef_sha256=sha(lef),
+             geom=geom_of_lef(lef.decode("utf-8", "replace"), master) if geometry else None, lib_sha256={},
              odb={}, signoff_sha256=None, problems=[])
     for c, forms in LIB_NAMES.items():
         for f in (x % master for x in forms):
@@ -566,7 +568,7 @@ def view_dir_entries(views):
             seen.add((master, d))
             names = set(os.listdir(d))
             if master + ".lef" in names:
-                out.append(entry_of(d, names, lambda f, d=d: Path(d, f).read_bytes(), master))
+                out.append(entry_of(d, names, lambda f, d=d: Path(d, f).read_bytes(), master, geometry=False))
     return out
 
 

@@ -144,6 +144,7 @@ def test_n4_a_view_served_from_the_git_view_cache_of_a_sparse_tree_still_names_i
     monkeypatch.delenv("OT_VIEW_TREE_SCAN", raising=False)
     monkeypatch.delenv("OT_REPO_ROOT", raising=False)
     monkeypatch.setattr(VS, "scan_root", lambda *a: pytest.fail("walked the tree"))
+    monkeypatch.setattr(VS, "geom_of_lef", lambda *a: pytest.fail("a kit generator needs no geometry"))
     f = cores.resolve("physical/views/core_a/core_a.lef", repo)
     assert str(f).startswith(str(tmp_path / "cache")) and f.is_file()
     kd = tmp_path / "kd"
