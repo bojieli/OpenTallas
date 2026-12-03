@@ -65,3 +65,10 @@ def test_sealed_sibling_route_is_the_waves_own_job():
     row = {"owner": "KIT-WAVE-12", "item": "p", "live_job": f"ap-12ab-a1 12ab; ot-run pid 7 items/{kp.group(1)}/gen"}
     assert K._own_wave_unit(row)
     assert not K._own_wave_unit(dict(row, live_job="ap-12ab-a1 12ab; ot-run pid 7 /s/claude/ot-jobs"))
+
+
+def test_record_jobs_are_not_a_producer():
+    for d in ("/s/claude/explorer-store-r1", "/s/claude/MERGED-DRC", "/s/claude/HEAD-R5/mdrc"):
+        assert O.RECORD_JOB_DIR.search(d)
+    for d in ("/s/claude/kw/items/p__cl1/attempt_2", "/s/claude/ot-jobs", "/s/claude/mdrc-fix-lane/build"):
+        assert not O.RECORD_JOB_DIR.search(d)

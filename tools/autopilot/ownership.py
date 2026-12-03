@@ -158,6 +158,9 @@ NEXT = {
 }
 
 
+# --dir of the post-sign-off record jobs (layout view publication, merged-GDS DRC): they name an item but are not a claim on it
+RECORD_JOB_DIR = re.compile(r"/(?:explorer-store[^/]*|MERGED-DRC|mdrc)(?:/|$)")
+
 def parse_ts(line):
     m = TS.search(line)
     if not m:
@@ -631,6 +634,8 @@ def build(inp, now=None):
             kp = re.search(r"/items/([^/\s]+)/(?:attempt_\d+/)?gen/", args)
             where = f"items/{kp.group(1)}/gen" if kp else where
         lane = live_lane(args, inp.get("lane_texts"))
+        if RECORD_JOB_DIR.search(where):
+            continue                                      # QC-R5 12-03: publishes / checks a finished record, never builds the type (cbx_q10 classes held)
         ks = M.text(where) if m else set()
         if not ks:                                        # --dir is a lane root (.../claude/PLACE-CAUSES-1201): the item is named in --stage / the command
             ks = M.text(args)
