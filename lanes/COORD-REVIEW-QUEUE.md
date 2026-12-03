@@ -50428,3 +50428,4 @@ then clustering cannot shorten them and the price is real rate (1/C on a token-c
   NO-PROGRESS epyc8 svc_hi_dsdv_svc_rs__t4 3_5_place_dp stage 10.4 h job 11.7 h: no new meaningful log line for 10.3 h; last: [INFO DPL-1101] Legalizing using diamond search.
   NO-PROGRESS epyc8 svc_hi_dsdv_svc_rs__t4 3_5_place_dp stage 10.0 h job 11.3 h: no new meaningful log line for 9.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
   NO-PROGRESS epyc8 svc_hi_dsdv_svc_rs__t5 3_5_place_dp stage 9.6 h job 10.9 h: no new meaningful log line for 9.5 h; last: [INFO DPL-1101] Legalizing using diamond search.
+- 2026-12-03 04:22 PST STATE [MERGE-QUEUE -> COORD] drift cleared: intel1: rt/current 11c15411a002 != hub 2dd35387a102
