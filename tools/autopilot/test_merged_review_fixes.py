@@ -381,3 +381,14 @@ def test_s2_1_cron_bootstraps_a_runner_copy_without_view_sources(tmp_path):
     assert got.returncode == 0, got.stdout + got.stderr
     assert (d / "view_sources.py").is_file() and (d / "merged_drc_record.py").is_file() and "fetch failed" not in got.stdout
     assert "fetch die_plan/view_sources.py" in (HERE / "merged_drc_cron.sh").read_text()
+
+
+def test_s2_2_qbank_s_prov_view_names_the_database_of_its_signoff_record(monkeypatch):
+    d = REPO / "physical/die_plan/s81/cores/views/dsfd_qbank_S_prov_1101"
+    if not (d / "dsfd_qbank_S.lef").is_file():
+        pytest.skip("view directory not in this checkout")
+    side = (d / "dsfd_qbank_S.odb.sha").read_text().split()
+    assert side[1] == M.sha256_file(d / "dsfd_qbank_S.lef") and M.sha256_file(d / "signoff.json") in " ".join(side)
+    res = VS.resolve("dsfd_qbank_S", VS.scan_root(str(d), ["dsfd_qbank_S"]), VS.kit_libs(d / "dsfd_qbank_S.lef", "dsfd_qbank_S"),
+                     None, side[1])
+    assert res["odb"] == side[0] and res["odb"].startswith("21dc0752") and res["match"] == "LEF bytes"
