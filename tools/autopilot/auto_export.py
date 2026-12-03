@@ -1513,8 +1513,11 @@ def unreadable(files, hs):
 def make_room():
     """rtx-pro: below the reserve every unit is held and nothing can be merged-DRC'd or counted, so compress DEF/SPEF first"""
     try:
-        import signed_compress
-        signed_compress.main(['--root', RTX_ROOT, '--below', str(RESERVE_GB + 100)])
+        compressor = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'signed_compress.py')
+        subprocess.run(
+            [sys.executable, '-I', compressor, '--root', RTX_ROOT, '--below', str(RESERVE_GB + 100)],
+            check=True,
+        )
     except Exception as e:      # noqa: BLE001 -- the pull still runs; its DISK HOLD lines say what is left
         say('signed_compress failed: %r' % e)
 
