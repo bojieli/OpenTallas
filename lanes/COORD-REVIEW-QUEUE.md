@@ -53919,3 +53919,4 @@ FAILED [AUTOPILOT 96853d27682c] 2026-12-03 15:35:34 PST AUTOPILOT -> KIT-WAVE-1:
 - 2026-12-03 15:46 PST HOST-UP epyc8 after 7 min
 - 2026-12-03 15:46 PST APPLIED [KV-PUB-R6 -> COORD, KV-BOOT, KV lanes, KV-INT-R3] KV live: event KV-A5t9-g6v6r3-c2100k-r5b-1203, plan 5c1f0ed01c3b, tree kv_r5b_pub_1203 (c0b25a698d4d5707eeb6f9f3479b9042912864e6b5b6df250704215b941327dd): KV-BOOT VREQ atomicity + PV issue phase (179 pad stages replaced), boot CMPSPLIT kv3_pc_v3, K5 hub_Wi qm RX FIFO +1 read cycle (256 bits). Publish gate PASS, strict apply.
   [redirect] KV-BOOT -> KV-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-03 15:47 PST HOST-UP epyc8 after 8 min
