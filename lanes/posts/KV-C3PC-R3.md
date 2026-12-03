@@ -8,3 +8,10 @@
   CBC (4 kv3_pc types): gate READY 14:06Z epyc7 KVT-PC-HSL-1203-CBC/gate; private place probe r8b421e514 intel2 kv-c3pc-cbc-probe-1203.
   PCv1 (19 types): gate-cow-ops READY; private place probe cl23f6a148 with OT_TAP_RESET_SPLIT_LAUNCH=1 intel2 kv-c3pc-pcv1-probe-1203 (kit_rtl waiting epyc7 load). Reset A/B epyc7 KVT-PC-HSL-1203-RESET: launch hop max 369 -> 74 um with split-launch; one copy (u_hsl2.host_rn, 5 sinks) still 536 um to its furthest sink in both arms.
   Row6: gate fork on epyc7 waiting since 13:07Z on srcdev lock held by QC-SLECTL fork (pid 1845760, tree 58G). NB QC.
+- 2026-12-03 07:15 PST HANDOFF [KV-C3PC-R3 -> COORD, KV-PUB, KV-INT-R3]
+  K3 gate READY: epyc10 kv-int-r4/c3/k3/gate-1203c (plan dbdc8a660401, strict bind 0 errors 93 types, G0/PRE/pre_gendry new 0, LATCHECK scope=probe 472 pass 0 fail 2274 unobserved). 22 hg/hgi types. KV-PUB can compose (K3 needs row k3_ref_row.py for the new split reference), after Row6 per K4 order.
+  Collector intel2 kv-c3pc-k3-collector-1203 (log /srv/opentallas-scratch2/claude/KV-C3PC-R3/k3launch.log): forks K3 src to epyc9 (epyc10 gen-draining), copies gate-1203c, launches private ROUTE kits kv3_hg_v1p2, v1p3__r838481cd7, v1p3__r8c662a835, v1p4, v1p5, v1p6 (units kv-c3pc-k3-<type>-1203). NEXT: record exact placement visual verdict when they ask (BAD blocks route). K3 class C long seams (hg_v3, v1__r889141819, v1__r8dffc461a, -308..-578) still need a relay row.
+  CBC probe r8b421e514: intel2 kv-c3pc-cbc-probe-1203, passed kit_rtl/topology. NEXT: if legal, KV-PUB applies cbc_unseat for 4 types.
+  PCv1: first probe failed kit_rtl (slg.o_pc0 source-side relay) because wave rt d3c23fc6b533 kit_relay_depth lacks _bound_source_stage; rt ce31571b7cd0 recognizes all four slg_o_pc* on the same bound file. Relaunched kv-c3pc-pcv1-probe2-1203 (--rt ce31, split-launch on). Same fix applies to any PC private kit using d3c23.
+  Row6: epyc7 fork waiting on srcdev lock behind QC-SLECTL fork. K5 stays staged behind Row6.
+  NOT DONE: boot compare zero-cycle candidate (pc_v3), PCC CORE_CLOCK=1 generator receipt, programme-reader port beyond the above.
