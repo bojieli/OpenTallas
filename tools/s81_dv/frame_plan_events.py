@@ -26,7 +26,18 @@ reads the plan kit BEFORE these events on main (the committed _cr has neither ev
 Chain notes (S81-BF-GOBF control 11-11; every stage byte for byte on main):
   frame_hier_kit.py --master col_h9 --tag vgch --base-kit s81frame_col_h9_vgc --cuts 1170,2250
       --edges 1183.68,2280.96 --shift 1170:17.28,2250:17.28        (without --shift the b1/b2 ref_tile specs move 17.28 um)
-usage: frame_plan_events.py --master col_h9 --in PLAN_KIT.sv [--out OUT.sv] [--plan die_plan.json]"""
+S81-CALVIEW 12-03: the two later hand edits of the committed files are recorded options here, default off:
+  --ifn 0      event (a) with the r171 fix 1 of S81-GOTAG-SETUP-1115 (commit 637a1602618): the split call is
+               `#(.OLAT(1), .IFN(0))`.  That commit edited the committed plan kits and delta_romq_split_1106.py but not this
+               tool, so without --ifn 0 the replay differs from the committed kits in the 16 split calls.
+  --events col_st   event (b) alone, for the simulation twin plan.sv (its status chain u_s0.st -> u_t0.c0 must carry the
+               same cst_st registers as the die's plan kit).  The chain goes on its own line before u_t0, so the one-line
+               instance parsers of the twin still see u_t0.  Event (a) is NOT a twin edit: the _gb split element has the
+               GO boundary (+1 go edge), which the twin's LP calendar does not contain (the as-built calendar prices it).
+The recipe of every committed plan file is tools/s81_dv/frame_plan_regen.py (byte-identity check).
+
+usage: frame_plan_events.py --master col_h9 --in PLAN_KIT.sv [--out OUT.sv] [--plan die_plan.json] [--ifn 0]
+                            [--events all|col_st]"""
 import argparse
 import json
 import re
@@ -42,7 +53,7 @@ SPLIT = ROMQ + '_gb_split'
 N_ROMQ = 16
 
 
-def romq_split(src):
+def romq_split(src, ifn=None):
     """(a): delta_romq_split_1106.py lines 318-337, verbatim regexes"""
     pat = re.compile(r'^(\s*)' + ROMQ + r' (u_e\d+ \()(.*)$', re.M)
     cnt = 0
@@ -52,7 +63,8 @@ def romq_split(src):
         cnt += 1
         body, k = re.subn(r'\.xs_sv\(\{[^}]*\}\), ', '', m.group(3))
         assert k == 1, m.group(2)
-        return f'{m.group(1)}{SPLIT} #(.OLAT(1)) {m.group(2)}{body}'
+        params = '.OLAT(1)' if ifn is None else f'.OLAT(1), .IFN({ifn})'
+        return f'{m.group(1)}{SPLIT} #({params}) {m.group(2)}{body}'
 
     out = pat.sub(fix, src)
     assert cnt == N_ROMQ, f'rom_q split: {cnt} q elements, want {N_ROMQ}'
@@ -74,7 +86,7 @@ def col_st_depth(plan, master):
     return ds.pop()
 
 
-def col_st(src, master, d):
+def col_st(src, master, d, own_line=False):
     lines = src.split('\n')
     mod, hits = None, 0
     for i, ln in enumerate(lines):
@@ -94,7 +106,7 @@ def col_st(src, master, d):
         assert len(c0) == len(ck) == len(rs) == 1, (mod, c0, ck, rs)
         src_net, ck, rs = c0[0], ck[0], rs[0]
         # the launch side: the c0 bus is u_s0's .st (fail closed)
-        s0 = [l for l in lines if re.match(r'^\s*\w+ u_s0 \(', l) and f'.st({src_net})' in l]
+        s0 = [l for l in lines if re.match(r'^\s*\w+ (?:#\(.*?\) )?u_s0 \(', l) and f'.st({src_net})' in l]
         assert s0, f'{mod}: u_t0.c0 {src_net} is not u_s0.st'
         w = src_net.count(',') + 1
         regs, prev = [], src_net
@@ -104,30 +116,42 @@ def col_st(src, master, d):
                         f'else {q} <= {prev};')
             prev = q
         body2 = body.replace(f'.c0({src_net})', f'.c0({prev})', 1)
-        lines[i] = (f'{ind}/* DIE-S81-71 11-06 plan col station (A1, line-stable): u_s0.st -> u_t0.c0 = {d} FIRM '
-                    f'stage(s) cst_st_s*, PIN CYCLES +{d}, reset of u_t0 */ ' + ' '.join(regs) + ' ' + body2)
+        chain = (f'{ind}/* DIE-S81-71 11-06 plan col station (A1, line-stable): u_s0.st -> u_t0.c0 = {d} FIRM '
+                 f'stage(s) cst_st_s*, PIN CYCLES +{d}, reset of u_t0 */ ' + ' '.join(regs))
+        lines[i] = f'{chain}\n{ind}{body2}' if own_line else f'{chain} {body2}'
         hits += 1
     assert hits == 2, f'{master}: u_t0 in r0 + r0_nx: {hits} (want 2)'
     return '\n'.join(lines), hits
 
 
-def main():
+def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--master', required=True)
     ap.add_argument('--in', dest='inp', required=True)
     ap.add_argument('--out')
     ap.add_argument('--plan', default=str(ROOT / 'physical/die_plan/s81/die_plan.json'))
-    a = ap.parse_args()
+    ap.add_argument('--ifn', type=int, choices=(0, 1), help='event (a): write .IFN(<n>) on the split call (the committed '
+                    'plan kits: 0); default: no IFN parameter (the 11-06 event as first applied)')
+    ap.add_argument('--events', choices=('all', 'col_st'), default='all', help='col_st: event (b) only, on its own line '
+                    '(the simulation twin plan.sv)')
+    a = ap.parse_args(argv)
+    if a.events == 'col_st' and a.ifn is not None:
+        ap.error('--ifn belongs to event (a), which --events col_st does not apply')
     src = Path(a.inp).read_text()
     if SPLIT in src or 'cst_st_s0' in src:
         raise SystemExit(f'{a.inp}: events already applied (input must be the frame_band_plan.py output)')
     n = src.count('\n')
-    t, nq = romq_split(src)
+    t, done = src, []
+    if a.events == 'all':
+        t, nq = romq_split(t, a.ifn)
+        done.append(f'(a) rom_q split {nq} q elements')
     d = col_st_depth(json.loads(Path(a.plan).read_text()), a.master)
-    t, nt = col_st(t, a.master, d)
-    assert t.count('\n') == n, 'events must be line-stable'
+    own = a.events == 'col_st'
+    t, nt = col_st(t, a.master, d, own_line=own)
+    done.append(f'(b) col st D={d} on {nt} u_t0')
+    assert t.count('\n') == n + (nt if own else 0), 'events must be line-stable (col_st alone: +1 line per u_t0)'
     Path(a.out or a.inp).write_text(t)
-    print(f'{a.master}: (a) rom_q split {nq} q elements, (b) col st D={d} on {nt} u_t0 -> {a.out or a.inp}')
+    print(f'{a.master}: ' + ', '.join(done) + f' -> {a.out or a.inp}')
 
 
 if __name__ == '__main__':
