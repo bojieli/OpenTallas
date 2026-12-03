@@ -39,6 +39,24 @@ def test_signoff_hook_spools_a_merged_drc_only_record(tmp_path, monkeypatch):
         assert len(list((tmp_path / "spool").glob("*.json"))) == 1
 
 
+def test_receipts_go_out_per_unit_and_survive_a_hub_failure(monkeypatch):
+    sent = []
+
+    def run(cmd, input=None, **kw):
+        if not sent:
+            sent.append(None)
+            raise OSError("hub down")
+        sent.append(input)
+
+    monkeypatch.setattr(AE.subprocess, "run", run)
+    reports = [dict(key="k", ok=True)]
+    AE.send_receipts("hub", reports)
+    assert reports
+    AE.send_receipts("hub", reports)
+    assert not reports and '"k"' in sent[-1]
+    assert "--disk 8" in (HERE / "merged_drc_queue.py").read_text()
+
+
 def test_compress_keeps_bytes_and_records_hashes(tmp_path):
     p = tmp_path / "die" / "u" / "6_final.def"
     p.parent.mkdir(parents=True)

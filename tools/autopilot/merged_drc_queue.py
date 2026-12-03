@@ -225,7 +225,7 @@ def run_one(u, units):
         sh(HOST, "cat > %s/tool/%s" % (WORK, t), src.read_text())
     base = "%s/rec/%s" % (WORK, name)
     dfile = "6_final.def.zst" if os.path.isfile(os.path.join(u["dir"], "6_final.def.zst")) else "6_final.def"
-    cmd = ("cd / && ot-run --priority die --mem 70 --threads 8 --hosts %s --dir %s -- env OT_MDRC_NET_WITNESS=1 python3 -I %s/tool/merged_drc_record.py --odb %s/6_final.odb "
+    cmd = ("cd / && ot-run --priority die --disk 8 --mem 70 --threads 8 --hosts %s --dir %s -- env OT_MDRC_NET_WITNESS=1 python3 -I %s/tool/merged_drc_record.py --odb %s/6_final.odb "
            "--def %s/%s --cores %s/core --core-cache %s/out/cores --out %s/out/drc/%s"
            % (HOST, WORK, WORK, base, base, dfile, WORK, WORK, WORK, name))
     subprocess.run(SSH + [HUB, cmd], timeout=6 * 3600)

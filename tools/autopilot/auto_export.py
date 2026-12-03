@@ -1733,6 +1733,19 @@ def refresh_pending_lec(keys):
 
 
 # ---- 3. rtx-pull (rtx-pro) --------------------------------------------------------------------------------------------
+def send_receipts(hub, reports):
+    """append the queued rtx-pro receipts to the hub's rtx_done.jsonl and empty the list (kept for the next call when the hub fails)"""
+    if not reports:
+        return
+    try:
+        subprocess.run(SSH + [hub, 'cat >> .local/state/ot-auto-export/rtx_done.jsonl'],
+                       input=''.join(json.dumps(x) + '\n' for x in reports), text=True, timeout=120, check=True)
+    except (OSError, subprocess.SubprocessError) as e:
+        say('receipts deferred', e)
+        return
+    del reports[:]
+
+
 def rtx_pull(a):
     lk = open('/tmp/ot-auto-export-rtx.lock', 'w')
     try:
@@ -1808,6 +1821,7 @@ def rtx_pull(a):
     if ev_reports:
         subprocess.run(SSH + [a.hub, 'cat >> .local/state/ot-auto-export/evidence_done.jsonl'], input=''.join(json.dumps(x) + '\n' for x in ev_reports), text=True, timeout=120, check=True)
     for u in pending:
+        send_receipts(a.hub, reports)     # COUNT-11 12-03: a verified unit reaches the AGIdock INDEX now, not after the whole queue (hours)
         k = '%s/%s' % (u['die'], u['unit'])
         dest, part = os.path.join(RTX_ROOT, k), os.path.join(RTX_ROOT, k + '.partial')
         idx = os.path.join(RTX_ROOT, 'INDEX.tsv')
@@ -1886,9 +1900,7 @@ def rtx_pull(a):
                         f.write(row)
         say('rtx done', k)
         reports.append(dict(key=u['key'], ok=True))
-    if reports:
-        subprocess.run(SSH + [a.hub, 'cat >> .local/state/ot-auto-export/rtx_done.jsonl'],
-                       input=''.join(json.dumps(x) + '\n' for x in reports), text=True, timeout=120, check=True)
+    send_receipts(a.hub, reports)
     try:      # FLEET-OPS 11-25: legacy-row record shas -> hub, unioned into the delete guard exported list
         leg = legacy_record_shas()
         subprocess.run(SSH + [a.hub, 'cat > .local/state/ot-auto-export/rtx_record_shas.txt.new && mv -f .local/state/ot-auto-export/rtx_record_shas.txt.new .local/state/ot-auto-export/rtx_record_shas.txt'],
