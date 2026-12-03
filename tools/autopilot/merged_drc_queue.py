@@ -186,14 +186,16 @@ def offered(u, units):
 
 def retry_ready(u, rows, units):
     """COREGDS-R2: a record whose only rows are UNVERIFIABLE/ERROR is retried once what a run would be given changes (a core
-    database the view names appeared, or a view gained its source digest); a record with no row at all, or whose PASS stopped
-    counting because it was not exact, is ready."""
+    database the view names appeared, or a view gained its source digest); a record with no row at all is ready.  One whose
+    last row is NONEXACT, or a PASS that stopped counting, is run once under these rules and then again only when what it
+    would be given changes (a re-run that ends inexact again, or in an unpublished ERROR, must not repeat every cycle)."""
     mine = [r for r in rows if r[0] == u["odb_sha"] or (u["record"] and r[1] == u["record"])]
     if not mine:
         return True
     last = mine[-1]
     if last[5] == "NONEXACT" or (last[5] == "PASS" and last not in G.effective_rows(mine)):
-        return True
+        form, tried = read_tried(u)
+        return form != 2 or offered(u, units) != tried          # form 1 was a run before these rules
     named = set()
     for r in mine:
         mm = re.search(r"no matching core layout for ([^:]+):", r[6] if len(r) > 6 else "")
@@ -203,20 +205,30 @@ def retry_ready(u, rows, units):
             return False                      # an ERROR is retried by hand (cause unknown), not by the loop
     if not named:
         return False
+    form, tried = read_tried(u)
+    if form == 1:                # an older runner remembered the exported / stored builds of the names: compare that set
+        return sorted(core_exports(units, set(G.mgd_hard_macros(u["signoff"])))) != tried
     now = offered(u, units)
-    try:
-        tried = json.loads((STATE / ("tried-" + u["odb_sha"][:16])).read_text())
-    except (OSError, ValueError):
-        tried = None
-    if tried is None:
+    if form is None:
         return any(c.split("=")[0].rsplit("__", 1)[0] in named and "=" not in c for c in now)
     return now != tried
+
+
+def read_tried(u):
+    """-> (2, offered()) as note_tried writes it, (1, [build names]) of an older runner's file, (None, None) without one"""
+    try:
+        t = json.loads((STATE / ("tried-" + u["odb_sha"][:16])).read_text())
+    except (OSError, ValueError):
+        return None, None
+    if isinstance(t, dict):
+        return 2, t.get("offered")
+    return (1, t) if isinstance(t, list) else (None, None)
 
 
 def note_tried(u, units):
     """remember what the last run was given, so an unchanged set is not re-run every cycle"""
     STATE.mkdir(parents=True, exist_ok=True)
-    (STATE / ("tried-" + u["odb_sha"][:16])).write_text(json.dumps(offered(u, units)))
+    (STATE / ("tried-" + u["odb_sha"][:16])).write_text(json.dumps(dict(v=2, offered=offered(u, units))))
 
 
 def pending(units, rows, since=G.SINCE):

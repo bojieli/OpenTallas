@@ -863,7 +863,10 @@ def _binding_ok(v, kp):
         src = {m: d for m, d in (kp.get("view_src_odb_sha256") or {}).items() if d}
         judged = v.get("core_db_sha256")
         if VS.legacy():                          # a database nobody names is not asked for; a named one still binds
-            return (judged is None or judged == now) and all(now.get(m) in (None, d) for m, d in src.items())
+            # compared only where the verdict named a database: a .gds.json added later beside unchanged GDS bytes (digest
+            # backfill; core_sha256 above binds the bytes) does not void a legacy PASS
+            return (judged is None or all(judged.get(m) in (None, now.get(m)) for m in now)) and all(
+                now.get(m) in (None, d) for m, d in src.items())
         return judged == now and all(now.values()) and all(now.get(m) == d for m, d in src.items())
     except OSError:
         return False

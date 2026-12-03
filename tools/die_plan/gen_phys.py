@@ -59,7 +59,8 @@ def name_core_databases(kd, core_views, base):
     """SIGNOFF-INTEG 12-03: macros/<master>.odb.sha for every core view whose staged LEF bytes name exactly one source database.
     core_views = [(master, resolved source LEF or Liberty path)]: each view's own directory is read (checkout or git view cache),
     plus OT_VIEW_SOURCES and the signed-record store where there is one; OT_VIEW_TREE_SCAN=1 also walks the checkout `base`.
-    A kit cannot find this later; a view that names none leaves no file and the merged-DRC gate reads NOT RUN.
+    A kit cannot find this later; a view that names none leaves no file: the merged-DRC gate then judges it as before and says
+    exact: false (OT_MDRC_UNIDENTIFIED legacy, the default) or reads NOT RUN (block).
     -> {master: sha or None}"""
     import merged_drc_record as MDR
     import view_sources as VS

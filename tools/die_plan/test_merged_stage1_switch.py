@@ -43,13 +43,12 @@ def view(tmp_path, sidecar=None, gds_db=None, meta=True):
     return lef
 
 
-def test_default_is_legacy_and_a_typo_is_an_error(monkeypatch):
+def test_default_is_legacy_and_a_typo_falls_back_with_a_warning(monkeypatch, capsys):
     assert VS.unidentified_mode() == "legacy"
     mode(monkeypatch, "BLOCK")
     assert VS.unidentified_mode() == "block" and not G.unidentified_legacy()
     mode(monkeypatch, "blok")
-    with pytest.raises(ValueError):
-        VS.unidentified_mode()
+    assert VS.unidentified_mode() == "legacy" and "using legacy" in capsys.readouterr().err
 
 
 @pytest.mark.parametrize("sidecar,gds_db", [(None, B), (None, None), (A, None)])
@@ -197,3 +196,66 @@ def test_view_blocked_legacy_lists_only_contradictions(tmp_path):
         assert state["kit"]["blocked"] == 2
     finally:
         VB.M.needs_gate = old
+
+
+def test_a_legacy_pass_survives_a_later_gds_json(tmp_path, monkeypatch):
+    (tmp_path / "macros").mkdir()
+    lef = view(tmp_path / "macros", meta=False)
+    (tmp_path / "x.def").write_text("DESIGN x ;\n")
+    monkeypatch.setattr(M, "needs_gate", lambda l: True)
+
+    def plan():
+        kp = M.kit_plan(tmp_path)
+        kp["parent_def"] = str(tmp_path / "x.def")
+        return kp
+    kp = plan()
+    v = dict(parent_def_sha256=M.sha256_file(tmp_path / "x.def"), deck_sha256=M.PINNED_BEOL_DECK_SHA256, deck="beol",
+             halo_um=M.DEFAULT_HALO_UM, allow_empty=kp["allow_empty"], tool_sha256=M.tool_sha256(),
+             core_sha256={"ot_core": M.sha256_file(lef.with_suffix(".gds"))}, core_db_sha256={"ot_core": None})
+    assert M._binding_ok(v, kp)
+    lef.with_suffix(".gds.json").write_text(json.dumps(dict(db_sha256=A)))          # the digest backfill, same GDS bytes
+    assert M._binding_ok(v, plan())
+    assert not M._binding_ok(dict(v, core_db_sha256={"ot_core": B}), plan())         # a named database still binds
+
+
+def queue_unit(tmp_path, monkeypatch):
+    (tmp_path / "6_final.odb").write_bytes(b"x")
+    monkeypatch.setattr(Q, "CORE_STORE", tmp_path / "store")
+    monkeypatch.setattr(Q, "STATE", tmp_path / "state")
+    monkeypatch.setattr(Q, "wanted_cores", lambda u, units: {"ot_core": []})
+    monkeypatch.setattr(Q.G, "mgd_hard_macros", lambda rec: ["ot_core"])
+    u = dict(element="parent", odb_sha=A, record=B, dir=str(tmp_path), signoff={})
+    return u, [u, dict(element="ot_core", odb_sha=B, record="", dir=str(tmp_path), signoff={})]
+
+
+def new_build(tmp_path):
+    d = tmp_path / "store" / "ot_core__12345678"
+    d.mkdir(parents=True)
+    (d / "6_final.odb").write_bytes(b"another")
+
+
+@pytest.mark.parametrize("later", [[row("PASS", "nonexact:ot_core")], []],         # inexact legacy PASS; unpublished ERROR
+                         ids=["inexact-pass", "unpublished-error"])
+def test_a_voided_record_is_not_rerun_every_cycle(tmp_path, monkeypatch, later):
+    u, units = queue_unit(tmp_path, monkeypatch)
+    rows = [row("PASS"), row("NONEXACT", G.PROVEN_NONEXACT)]
+    assert Q.retry_ready(u, rows, units)
+    Q.note_tried(u, units)
+    assert not Q.retry_ready(u, rows + later, units)
+    new_build(tmp_path)
+    assert Q.retry_ready(u, rows + later, units)
+
+
+def test_an_older_runners_tried_file_is_read(tmp_path, monkeypatch):
+    u, units = queue_unit(tmp_path, monkeypatch)
+    rows = [row("UNVERIFIABLE")]
+    rows[0][6] = "no matching core layout for ot_core: regenerate the core GDS"
+    Q.STATE.mkdir(parents=True)
+    f = Q.STATE / ("tried-" + A[:16])
+    f.write_text(json.dumps(sorted(Q.core_exports(units, {"ot_core"}))))       # what main writes
+    monkeypatch.setattr(Q, "offered", lambda u, units: ["something else", "ot_core=" + B])
+    assert not Q.retry_ready(u, rows, units)
+    new_build(tmp_path)
+    assert Q.retry_ready(u, rows, units)
+    # a voided record last run by an older runner is run once under these rules
+    assert Q.retry_ready(u, [row("PASS"), row("NONEXACT", G.PROVEN_NONEXACT)], units)

@@ -53,14 +53,19 @@ SCHEMA = "opentallas.view_sources.v1"
 #   "legacy"  as before these rules (old candidate pick / GDS acceptance, a PASS counts), recorded as exact: false with the reason
 #   "block"   nothing passes without the exact build (stage 2: flip the default once the digest backfill is done)
 # A database that IS identified is binding in both modes.  Every reader asks unidentified_mode(); nothing else reads the variable.
+# STAGE 2 TODO (not done here):
+#   - flip the default in code (UNIDENTIFIED_DEFAULT): sealed kit jobs do not get the environment variable;
+#   - the core GDS pack key needs the database digest, not only the view LEF bytes (dsfd_qbank_S LEF 31134d92 belongs to two
+#     builds, 9449f1c8 and 21dc0752).
 UNIDENTIFIED_ENV = "OT_MDRC_UNIDENTIFIED"
 UNIDENTIFIED_DEFAULT = "legacy"
 
 
 def unidentified_mode():
     mode = (os.environ.get(UNIDENTIFIED_ENV) or UNIDENTIFIED_DEFAULT).strip().lower()
-    if mode not in ("legacy", "block"):
-        raise ValueError("%s must be legacy or block, not %r" % (UNIDENTIFIED_ENV, mode))
+    if mode not in ("legacy", "block"):             # a typo must not turn sign-offs into NOT RUN
+        sys.stderr.write("WARNING: %s must be legacy or block, not %r: using legacy\n" % (UNIDENTIFIED_ENV, mode))
+        return "legacy"
     return mode
 
 
