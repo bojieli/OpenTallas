@@ -31,6 +31,7 @@ from xml.etree import ElementTree
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import view_sources as VS  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 PYA = HERE / "merged_gds_drc_pya.py"
@@ -378,7 +379,8 @@ def run(a):
     validate_run_args(a, [m for m, _ in cores])
     meta = dict(parent_def=os.path.realpath(a.parent_def), parent_def_sha256=sha256_file(a.parent_def), allow_empty=a.allow_empty or "",
                 halo_um=float(a.halo_um), deck=getattr(a, "deck", "beol"), cores=sorted(m for m, _ in cores),
-                tool_sha256=tool_sha256(), core_sha256={m: sha256_file(src) for m, src in cores})
+                tool_sha256=tool_sha256(), core_sha256={m: sha256_file(src) for m, src in cores},
+                core_db_sha256={m: core_db_sha(src) for m, src in cores})
     (out / "run_meta.json").write_text(json.dumps(meta, indent=1))
     try:
         return _run(a, out, cores)
@@ -588,7 +590,7 @@ def selftest(a):
 # COREGDS-R2: every file merged_gds_drc.py needs beside it when it is launched from a kit / ECO dir / queue host; every launch path must copy
 # ALL of them (test_mgd_launch_files.py checks the copy lists).  apply_witness / _net_witness import the two merged_net_witness modules.
 MGD_TOOL_FILES = ("abstract_exact.py", "abstract_detail.py", "kvpc_exact_m45.py", "merged_gds_drc.py", "merged_gds_drc_pya.py",
-                  "merged_net_witness.py", "merged_net_witness_odb.py")
+                  "merged_net_witness.py", "merged_net_witness_odb.py", "view_sources.py")
 
 
 def _short_markers(out):
@@ -608,20 +610,94 @@ def pack_dirs():
     return [Path(x) for x in sorted(glob.glob("/srv/opentallas-scratch*/claude/COREGDS-PACK"))]
 
 
-def core_gds_of(lef):
-    """the real core layout of a bound view: <view>.gds beside the LEF, else the pack entry of exactly this LEF's bytes
-    (master + sha256 prefix, so a stale/other view never matches).  -> Path or None"""
-    g = Path(lef).with_suffix(".gds")
-    if g.is_file():
-        return g
-    try:
-        key = "%s__%s.gds" % (macro_name(lef), sha256_file(lef)[:12])
-    except OSError:
-        return None
-    for d in pack_dirs():
-        if (d / key).is_file():
-            return d / key
+def core_db_sha(src):
+    """sha256 of the routed ODB a core input stands for: the .odb itself, or db_sha256 of a core GDS's .gds.json; else None"""
+    src = str(src)
+    if src.endswith(".odb"):
+        return sha256_file(src)
+    if src.endswith(".gds"):
+        d = str(_gds_meta(src).get("db_sha256") or "")
+        return d if re.fullmatch(r"[0-9a-f]{64}", d) else None
     return None
+
+
+def _gds_meta(gds):
+    try:
+        meta = json.loads(Path(gds).with_suffix(".gds.json").read_text())
+    except (OSError, ValueError):
+        return {}
+    return meta if isinstance(meta, dict) else {}
+
+
+_REGISTRY = {}
+
+
+def _view_registry(master):
+    """view_sources entries for one master: the file OT_VIEW_SOURCES, else a scan of the checkout these tools live in"""
+    env = os.environ.get("OT_VIEW_SOURCES")
+    key = (env, str(HERE), master)
+    if key not in _REGISTRY:
+        root = HERE.parent.parent
+        if env:
+            _REGISTRY[key] = VS.load(env)
+        else:
+            _REGISTRY[key] = VS.scan_root(str(root), [master]) if (root / "physical").is_dir() else []
+    return _REGISTRY[key]
+
+
+def view_source(lef):
+    """-> (source ODB sha256 or None, why-conflict or None) of the bound view `lef`: <view>.odb.sha beside it, else the
+    registry (these LEF bytes / the Liberty beside it -> a view directory that records its database)"""
+    lef = Path(lef)
+    master = macro_name(lef)
+    for side in (lef.with_suffix(".odb.sha"), lef.parent / (master + ".odb.sha")):
+        if side.is_file():
+            d = (side.read_text().split() or [""])[0].lower()
+            return (d, None) if re.fullmatch(r"[0-9a-f]{64}", d) else (None, "unreadable %s" % side)
+    libs = {c: sha256_file(lef.parent / ("%s_%s.lib" % (master, c))) for c in ("tt", "ff")
+            if (lef.parent / ("%s_%s.lib" % (master, c))).is_file()}
+    res = VS.resolve(master, _view_registry(master), libs, lambda: VS.geom_of_lef(lef.read_text(), master), sha256_file(lef))
+    if res["odb"]:
+        return res["odb"], None
+    return None, res["why"] if len(res["candidates"]) > 1 else None
+
+
+def core_gds_check(lef):
+    """-> (the core GDS of exactly the build the bound view was cut from, or None; why every candidate was refused).  A
+    candidate is <view>.gds beside the LEF, else the pack entry of exactly these LEF bytes (master + sha256 prefix).  Its
+    .gds.json must name the database (db_sha256), a view_lef_sha256 in it must be these bytes, and db_sha256 must equal the
+    view's source digest when the view has one; when it has none, the meta must at least bind these LEF bytes.  Never a
+    silent pick."""
+    lef = Path(lef)
+    try:
+        lef_sha = sha256_file(lef)
+        key = "%s__%s.gds" % (macro_name(lef), lef_sha[:12])
+        found = [g for g in [lef.with_suffix(".gds")] + [d / key for d in pack_dirs()] if g.is_file()]
+        want, conflict = view_source(lef) if found else (None, None)
+    except (OSError, ValueError) as exc:
+        return None, [str(exc)]
+    refused = []
+    for g in found:
+        meta = _gds_meta(g)
+        db = core_db_sha(g)
+        if conflict:
+            refused.append("%s: %s" % (g, conflict))
+        elif not db:
+            refused.append("%s: no .gds.json db_sha256" % g)
+        elif meta.get("view_lef_sha256") not in (None, lef_sha):
+            refused.append("%s: cut for other view bytes" % g)
+        elif want and db != want:
+            refused.append("%s: core database %s, the view was cut from %s" % (g, db[:16], want))
+        elif not want and meta.get("view_lef_sha256") != lef_sha:
+            refused.append("%s: view names no source database and the meta does not bind these LEF bytes" % g)
+        else:
+            return g, refused
+    return None, refused
+
+
+def core_gds_of(lef):
+    """the real core layout of a bound view (core_gds_check).  -> Path or None"""
+    return core_gds_check(lef)[0]
 
 
 def kit_plan(kit):
@@ -629,11 +705,14 @@ def kit_plan(kit):
     kit = Path(kit)
     lefs = sorted(str(p) for p in (kit / "macros").glob("*.lef")) if (kit / "macros").is_dir() else []
     gated = [l for l in lefs if needs_gate(l)]
-    cores, empty = [], []
+    cores, empty, source, refused = [], [], {}, {}
     for l in lefs:
         m = macro_name(l)
-        g = core_gds_of(l)
+        g, why = core_gds_check(l)
+        if why:
+            refused[m] = why
         if g is not None:
+            source[m] = view_source(l)[0]
             cores.append((m, str(g)))
             empty += [re.escape(c) for c in nested_memories(g)]
         else:
@@ -645,7 +724,7 @@ def kit_plan(kit):
         design = mm.group(1) if mm else None
     defs = sorted(kit.glob("run/results/asap7/*/base/6_final.def"))
     return dict(required=bool(gated), gated=gated, cores=cores, lefs=lefs, allow_empty="|".join(sorted(set(empty), key=empty.index)) or "",
-                parent_def=str(defs[-1]) if defs else None, design=design)
+                parent_def=str(defs[-1]) if defs else None, design=design, view_src_odb_sha256=source, refused_core_gds=refused)
 
 
 def nested_memories(gds):
@@ -677,7 +756,7 @@ def kit_run(a):
         return 0
     miss = [Path(g).name for g in kp["gated"] if core_gds_of(g) is None]
     if miss or not kp["parent_def"] or not kp["design"]:
-        v = dict(verdict="ERROR", problems=["exact-abstract view without its core GDS: %s" % miss] if miss else
+        v = dict(verdict="ERROR", problems=["exact-abstract view without its core GDS: %s %s" % (miss, kp["refused_core_gds"])] if miss else
                  ["no 6_final.def / DESIGN_NAME in the kit"], **kp)
         (out / "verdict.json").write_text(json.dumps(v, indent=1))
         print(json.dumps(v)[:400])
@@ -738,7 +817,11 @@ def _binding_ok(v, kp):
                 and v.get("deck_sha256") == PINNED_BEOL_DECK_SHA256 and v.get("deck") == "beol"
                 and v.get("halo_um") == DEFAULT_HALO_UM and v.get("allow_empty") == (kp.get("allow_empty") or "")
                 and v.get("tool_sha256") == tool_sha256()                                   # N2: tool and core GDS content bound too
-                and v.get("core_sha256") == {m: sha256_file(g) for m, g in kp.get("cores", [])})
+                and v.get("core_sha256") == {m: sha256_file(g) for m, g in kp.get("cores", [])}
+                # SIGNOFF-INTEG 12-03: the PASS names the database of every core it judged, and it is the bound view's source
+                and v.get("core_db_sha256") == {m: core_db_sha(g) for m, g in kp.get("cores", [])}
+                and all(v["core_db_sha256"].get(m) for m, _ in kp.get("cores", []))
+                and all(v["core_db_sha256"].get(m) == d for m, d in (kp.get("view_src_odb_sha256") or {}).items() if d))
     except OSError:
         return False
 
