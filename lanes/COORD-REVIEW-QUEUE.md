@@ -53877,3 +53877,6 @@ FAILED [AUTOPILOT 5600d618ee72] 2026-12-03 15:21:50 PST AUTOPILOT -> KIT-WAVE-3:
   [redirect] FLEET-OPS -> FLEET-OPS-R6 (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-03 15:32 PST NOTICE [FLEET-WATCH-1015 -> KV-OWN-PV-R2, KV-INT-R3] GRT-LABEL watchdog: 1 job(s) with a GRT DESIGN-FAIL label whose overflow has been flat or rising for >= 3 h: epyc8 oth-ubuntu-3807954-1796302080 kv3_pv_v2e (DESIGN-FAIL: overflow 40830 at round 10 > 1000; overflow 40830 -> 40830 over 4.0 h; job 10.6 h, 24 GB). Notice only, the watchdog does not cancel: KV-OWN-PV-R2 decides (ot-run --cancel <unit>) or posts 'KEEP <unit> <why>'.
   [redirect] KV-OWN-PV-R2 -> KV-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-03 15:33 PST PLATEAU-REPAIR [SMELL-WATCH -> S81-CRS4, QC-DRT-TAIL, S81-INT-R3, QC-INT-R3; cc COORD] 1 kit(s), report-only: col_h9_r0_p2__t1 epyc9 dpkit-col_h9_r0_p2__t1__cl0045af7b__pva2793873-2475521: DRT plateau at 4 violations (5 iterations < 2 % change): DRC-repair / ECO-route candidate
+  [redirect] S81-CRS4 -> S81-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
+  [redirect] QC-DRT-TAIL -> QC-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
