@@ -215,6 +215,23 @@ if {[env_or OT_ECO2_SEAM_TCL ""] ne ""} {
   source $::env(OT_ECO2_SEAM_TCL)
   say "seam: [llength $::seam_obs] blockages, [llength $::seam_nets] nets to re-route"
 }
+# A marker owned by a clock net (a parent clock via at a macro clock pin) can only be repaired by re-routing that net.
+# OT_ECO2_SEAM_CLOCK=1 declares exactly those nets: unfrozen (wire only; their cells stay locked), listed in
+# $out/clk_seam_allow.txt for the clock geometry check (wire diff allowed there only; pins and instances stay blocking),
+# and re-timed by the propagated-clock sign-off.  Default 0: they are not ripped.
+set ::seam_clk {}
+if {[env_or OT_ECO2_SEAM_CLOCK 0] eq "1"} {
+  foreach nm $::seam_nets {
+    if {![dict exists $::clk_names $nm]} continue
+    lappend ::seam_clk $nm
+    [[ord::get_db_block] findNet $nm] setDoNotTouch 0
+    set i [lsearch -exact $::ot_clk_frozen_nets $nm]
+    if {$i >= 0} { set ::ot_clk_frozen_nets [lreplace $::ot_clk_frozen_nets $i $i] }
+    dict unset ::clk_names $nm
+  }
+  set fh [open $out/clk_seam_allow.txt w]; foreach nm $::seam_clk { puts $fh $nm }; close $fh
+  say "seam clock nets unfrozen for re-route: $::seam_clk"
+}
 # ---- ECO rounds (FABLE-FLOW-0447 1.5, commercial ECO timer): repair -> legalise -> incremental GRT/DRT of the touched
 # nets -> RCX re-extraction in this session -> re-time both scenes on the extracted RC.  The repairs see Steiner RC on the
 # nets they touch, which the routed result need not keep (hd_lep0N_w: session -63.84, routed -116.96): only the
@@ -300,6 +317,7 @@ for {set ::round 1} {$::round <= $rounds} {incr ::round} {
     say "DRC markers name [llength $drcn] signal nets"
   }
   set clk [dict create]; foreach n [ot_clk_dbnets] { dict set clk [$n getName] 1 }
+  foreach nm $::seam_clk { dict unset clk $nm }
   if {$::round == 1} {
     foreach nm $::seam_nets {
       if {[dict exists $clk $nm]} { say "seam net $nm is a frozen clock net: not ripped"; continue }
