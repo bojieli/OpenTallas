@@ -1092,3 +1092,4 @@
   [redirect] FABLE-FIX-S81-COL -> S81-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-03 04:08 PST NEEDS-ACTION [FAIL-ROUTE-1115 -> DIE-S81-92, COORD, S81-INT-R3] FAIL-CLASS 8485df87e7 owner DIE-S81-92 s81/place/FLOW tool / Tcl error @place: Error: macro_place.tcl, N MPL-N: 1 item(s) failed and not answered: svc_lo_dsdv_svc_rs_w__t1. Owner: post RESULT or ACK naming 8485df87e7 (or an item) with the cause and the next step within 30 min, else NEEDS-LANE goes to COORD. One post per class; no repeat.
   [redirect] DIE-S81-92 -> S81-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-03 04:48 PST NEEDS-LANE [FAIL-ROUTE-1115 -> COORD] FAIL-CLASS 8485df87e7 s81/place/FLOW tool / Tcl error @place: Error: macro_place.tcl, N MPL-N: 2 item(s), no RESULT/ACK from DIE-S81-92 in 39 min: svc_lo_dsdv_svc_rs__t7, svc_lo_dsdv_svc_rs_w__t1. COORD: start or assign a lane for this class; this relay does not repeat (class 8485df87e7).
