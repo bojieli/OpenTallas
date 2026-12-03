@@ -157,3 +157,17 @@ Depth census (hard-core in->out register depth) still running: ~/TIMING-FUNDAMEN
 - 2026-12-03 06:54 PST DONE [TIMING-FUNDAMENTAL] ot-run oth-ubuntu-930174-1796309184 on tolerant-swine: rc=0 after 1132 s, ended 06:54:46, log /home/ubuntu/TIMING-FUNDAMENTAL/depth/logs/combo_epyc7.log, cmd: --hosts epyc7 --mem 32 --threads 2 --dir /srv/opentallas-scratch2/claude/TIMING-FUNDAMENTAL --stage /srv/opentallas-scratch2/claude/kw43-wav
 - 2026-12-03 07:05 PST DONE [TIMING-FUNDAMENTAL] ot-run oth-ubuntu-1926768-1796310105 on tolerant-swine: rc=0 after 237 s, ended 07:05:36, log /home/ubuntu/TIMING-FUNDAMENTAL/logs/fals_bp_dry.log, cmd: --hosts epyc8 --mem 32 --threads 2 --dir /srv/opentallas-scratch2/claude/TIMING-FUNDAMENTAL --stage /srv/opentallas-scratch2/claude/kw43-wav
 - 2026-12-03 07:32 PST DIED [TIMING-FUNDAMENTAL] ot-run otrun-tolerant-swine-341371 on tolerant-swine: rc=78 after 1577 s, ended 07:32:12, log /home/ubuntu/TIMING-FUNDAMENTAL/depth/logs/combo_epyc9.log, cmd: --hosts epyc9 --mem 32 --threads 2 --dir /srv/opentallas-scratch2/claude/TIMING-FUNDAMENTAL --stage /srv/opentallas-scratch2/claude/AUTOCLOS | class=NOT-RUN cause=NOT-RUN on epyc9: ot-heavy exit 75 (ot-run status 75)
+
+## 8. Hard-core depth census (sub-lane, hub ~/TIMING-FUNDAMENTAL/depth/RESULT.md): the MACRO-loop upper bound, re-labelled
+Late set, 1,458 MACRO-loop endpoints. INCOMPLETE: 788 (54%, 8 stage DBs on epyc9) not re-labelled, job never admitted (load cap);
+resubmit depth/tool/census_host.sh with work/epyc9.list, then fin2.sh and compose.py.
+Of the 670 censused (netlists + yosys of repo RTL where port names/widths match the bound view; internals not proven equal):
+TRUE loop through >=1 core register 227, NO loop 23, UNKNOWN 420 (all kv3_hub_Wi: no netlist/RTL for qkd_hr_cdc_ci, ingest_eng).
+No combinational in->out path through any core. True loops have many registers: s81 leaf t12 total k=11 (53 endpoints, closes
+through SRAM 512x128 storage), t23 k=13 and 44, QC cbn_q00 k=16-24 (150 endpoints). By die (censused): S81 77 true / 19 none;
+HEAD 0 / 4; QC 150 / 0; KV 420 unknown.
+col_h9_r0_p4: 18/18 NO-LOOP, resting on the RTL-derived table of dsfd_cfifo_crs4 (st/ri reach only rd). base566 xai->xa is 1
+register in the bound view (2 in current RTL).
+Reading: where loops are real they are long (k >= 11), i.e. write->storage->read or multi-stage control rings, so the failing
+arc is one slow edge of a many-register cycle. Adding one register on that edge is a latency change of the loop (k -> k+1),
+exact only if the loop is elastic or its schedule is regenerated; it is not a rate-1/C case. NOT yet examined per loop.
