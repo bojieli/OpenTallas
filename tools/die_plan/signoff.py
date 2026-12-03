@@ -442,8 +442,8 @@ def require_signoff_bundle():
 # their missing shared helpers are shipped by the same bundle as the sign-off tool.
 KIT_TOOL_DEPENDENCIES = {
     "abstract_exact.py": ("view_eol_lint.py", "view_eol_rule.py"),
-    "view_eol_rule.py": ("merged_drc_record.py",),   # check --core (lazy import of false_pg_ports)
-    "merged_drc_record.py": ("view_sources.py",),    # imported at its top (SIGNOFF-INTEG 12-03)   # VIEWEOL 11-29 (TOOL-VIEWLINT): form() lints the view it writes
+    "view_eol_rule.py": ("merged_drc_record.py",),   # check --core (lazy import of false_pg_ports)   # VIEWEOL 11-29 (TOOL-VIEWLINT): form() lints the view it writes
+    "merged_drc_record.py": ("view_sources.py",),    # imported at its top (SIGNOFF-INTEG 12-03)
     "pin_audit.py": ("native_pin_contract.py",),
     "rtl_lint.py": ("hhp_clock_mesh_role.py",),
     "ft_ports.py": ("hhp_clock_mesh_role.py",),
