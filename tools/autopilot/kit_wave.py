@@ -21068,7 +21068,7 @@ def stage_family(stage):
     st_ = str(stage or "").strip().lower()
     if not st_:
         return "all"
-    if st_ == "gen":
+    if st_ in ("gen", "env_effect"):                   # env_effect checks the config.mk that gen wrote: a generator fix releases it
         return "gen"
     if st_ in BIND_STAGES or st_.startswith("kit_") or st_ == "kit_snap":
         return "kit"
