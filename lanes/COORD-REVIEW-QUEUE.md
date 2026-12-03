@@ -47288,3 +47288,4 @@ All on base plan 866fe34574fb; "live" = as-built asbuilt_formg2e_crs4_lgate_1201
   NO-PROGRESS intel2 svc_hi_dsdv_svc_rs__t6 3_5_place_dp stage 24.6 h job 27.7 h: no new meaningful log line for 24.6 h; last: [INFO DPL-1101] Legalizing using diamond search.
   NO-PROGRESS epyc7 kv_c0d7 drt stage 21.3 h job 21.3 h: no new meaningful log line for 20.7 h; last: [INFO DRT-0195] Start 0th optimization iteration.
   NO-PROGRESS epyc9 s81_c085 drt stage 21.3 h job 21.3 h: no new meaningful log line for 20.9 h; last: [INFO DRT-0195] Start 0th optimization iteration.
+- 2026-12-02 17:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + s81 owner] s81/col_h9_r2__t1__clc9ad8f7e__pv45d0c698 signed but not counted for 2.1 h: missing gate merged-GDS DRC (retired record col_h9_r2__t1__clc9ad8f7e__pv45d0c698: MERGED-DRC-PENDING (no full merged-layout DRC PASS yet)); table lanes/UNCOUNTED-SIGNED.md
