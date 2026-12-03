@@ -897,3 +897,4 @@
 - 2026-12-03 12:17 PST ALERT [PROGRESS-WATCH -> COORD] TICK-DEAD: no autopilot TICK-TIMES line since 11:56:41 (21 min; no launch or classify meanwhile) running tick started 11:59:35, last mark 'after admit_new'. Look: systemctl --user status autopilot.service; autopilot/tick_stack.log
 - 2026-12-03 12:48 PST ALERT STUCK-STATE qwen_kvsys: 9 current-plan row(s) CANCELLED/SUPERSEDED with no successor for 60+ min (e.g. kv3_io_cor_v1, 2026-12-03 10:42)
 - 2026-12-03 13:48 PST ALERT STUCK-STATE qwen_kvsys: 2 current-plan row(s) CANCELLED/SUPERSEDED with no successor for 60+ min (e.g. kv3_io_cor_v1, 2026-12-03 10:42)
+- 2026-12-03 13:58 PST ALERT STUCK-STATE s81: 5 current-plan row(s) CANCELLED/SUPERSEDED with no successor for 60+ min (e.g. col_h9_r1__t1__cl49d7a23e__pv15cef3f7, 2026-12-03 12:50)
