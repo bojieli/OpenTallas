@@ -4177,3 +4177,5 @@ OPS-WRITEUP: 2026-12-03 01:11 PST 01:11 hourly: 630 any / 499 current (+0 / +0 v
 OPS-WRITEUP: 2026-12-03 02:11 PST 02:11 hourly: 630 any / 499 current (+0 / +0 vs 01:05). VIS-COVERAGE: 413/518 types with a verdict (80%); PROBE-PASS 12
 OPS-WRITEUP: 2026-12-03 03:09 PST 03:09 hourly: 630 any / 499 current (+0 / +0 vs 02:05). VIS-COVERAGE: 413/518 types with a verdict (80%); PROBE-PASS 12
 OPS-WRITEUP: 2026-12-03 04:10 PST 04:10 hourly: 630 any / 499 current (+0 / +0 vs 03:05). VIS-COVERAGE: 413/518 types with a verdict (80%); PROBE-PASS 12
+
+CODEX: 2026-12-03 04:48 PST Took active OpenTallas lanes. Current S81 G2f+COL3, HEAD W14a, QC r002m and KV C3; exact failure scopes and ownership in CODEX-LOG.md.
