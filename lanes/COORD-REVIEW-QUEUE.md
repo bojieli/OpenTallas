@@ -49355,3 +49355,5 @@ FAILED [AUTOPILOT fb1ee7d0395a] 2026-12-03 00:40:19 PST AUTOPILOT -> KIT-WAVE-1:
 - 2026-12-03 00:46 PST NOTICE [FLEET-WATCH-1015 -> KV-OWN-HG-R2, KV-OWN-HG-R3, KV-INT-R3] GRT-LABEL watchdog: 1 job(s) with a GRT DESIGN-FAIL label whose overflow has been flat or rising for >= 3 h: epyc9 oth-ubuntu-1653928-1796259011 kv3_hgi_v1 (DESIGN-FAIL: overflow 41398 at round 10 > 1000; overflow 41398 -> 41398 over 5.0 h; job 7.9 h, 7 GB). Notice only, the watchdog does not cancel: KV-OWN-HG-R2 decides (ot-run --cancel <unit>) or posts 'KEEP <unit> <why>'.
   [redirect] KV-OWN-HG-R2 -> KV-INT-R3 (chain end KV-OWN-HG-R3 is dead per LIVE-LANES.tsv; die integrator)
   [redirect] KV-OWN-HG-R2 -> KV-OWN-HG-R3 (stood down; chain KV-OWN-HG-R2 > KV-OWN-HG-R3)
+- 2026-12-03 00:47 PST PLATEAU-REPAIR [SMELL-WATCH -> kw43-wave-1109n, QC-DRT-TAIL, QC-INT-R3; cc COORD] 1 kit(s), report-only: ot_s81sl_leaf__t24 intel1 oth-ubuntu-3886790-1796216812: DRT plateau at 70 violations (5 iterations < 2 % change): DRC-repair / ECO-route candidate
+  [redirect] QC-DRT-TAIL -> QC-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
