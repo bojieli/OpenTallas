@@ -148,7 +148,8 @@ def model(cal, nfr, ncyc_ev):
     desc = pb['desc']
     face, starts = [], []
     for k in range(nfr):
-        for n, t0, b in cal['schedule'][0]:
+        for t0, _u, stg_, *_ in [x for x in pb['starts'] if x[5] == 'face']:      # = the unit starts unless dv_l0_front
+            b = dict(stage=stg_)
             c = S0 + k * H + t0
             if c >= ncyc_ev: continue
             i = k * F + t0 // T
@@ -363,6 +364,29 @@ def check_case(name, cal, nfr, ncyc_ev, e1, e4, work, romdir, mut, fails, summ):
                       measured_frame1=meas, compiled=[dict(user=x['user'], tokens_per_frame=x['tokens_per_frame'], tok_s=round(x['tok_s'], 1)) for x in cal['users']])
 
 
+def rom_mutant(cal, kind):
+    """a hand-made wrong leaf ROM (the model keeps the compiled one): collide = one filler start moved onto a latency-user
+    face start edge; late = one filler start one edge late -> (words, note, run length)"""
+    pb, L, face, starts, _res = model(cal, 2, S0 + 2 * cal['H'])
+    L = list(O.leaf_list(cal, pb))
+    first = min(t for t, u, s, f, n, ff in L if u == 1 and ff)
+    fs = sorted(c - S0 for c, u, *_ in starts if u == 0)
+    for i in range(1, len(L) - 1):
+        t, u, stg, f, n, ff = L[i]
+        if u != 1 or t <= first:
+            continue
+        if kind == 'late' and L[i + 1][0] - t > 8:
+            L[i] = (t + 1, u, stg, f, n, ff)
+            return O.rom_words(cal, L), f'user {u} stage {stg} first {f} start {t} -> {t + 1}', S0 + t + 20000
+        if kind == 'collide':
+            c = [x for x in fs if L[i - 1][0] + 8 < x - 1 < L[i + 1][0] - 8]
+            if c:
+                x = min(c, key=lambda x: abs(x - 1 - t))
+                L[i] = (x - 1, u, stg, f, n, ff)
+                return O.rom_words(cal, L), f'user {u} stage {stg} first {f} start {t} -> {x - 1} (face start edge {x})', S0 + x + 20000
+    raise SystemExit(f'no site for ROM mutant {kind}')
+
+
 def neg_case(name, cal, e4, work, romdir, fails, summ):
     H, T = cal['H'], cal['T']
     pb, L, face, starts, res = model(cal, 1, S0 + 2 * T + 2000)
@@ -414,6 +438,7 @@ def main():
     ap.add_argument('--emb-t', type=int, default=None, help='witness: image EMB at this T (compiler assertion bypassed)')
     ap.add_argument('--res-skew', type=int, default=0, help='witness: result events this many edges later than derived')
     ap.add_argument('--tag', default='')
+    ap.add_argument('--rom-mut', choices=['collide', 'late'], help='kvf5: hand-made wrong leaf ROM')
     a = ap.parse_args()
     global RES_SKEW
     RES_SKEW = a.res_skew
@@ -431,7 +456,21 @@ def main():
         (d / f'{INST}.viamap.hex').write_text(O.viamap_hex(O.rom_words(cal)))
         return d
     for case in a.cases:
-        if case == 'full':
+        if case in ('kvf5', 'kvf5_cand'):
+            # KV-CAL-B 12-03: the calendar compiled from the KV die boot image of record's frame (mu_qc_cal), played by
+            # the same RTL cluster: frames 0, 1 and 30k edges of frame 2.  --rom-mut hands the leaf a wrong ROM.
+            from qwen_static_schedule import mu_qc_cal as Q          # noqa: E402
+            d = Q.load()
+            cal = Q.build(d) if case == 'kvf5' else Q.successor(d)[0]
+            rd = romdir_for(case, cal)
+            ncyc = S0 + a.full_frames * cal['H'] + FULL_TAIL
+            if a.rom_mut:
+                words, note, ncyc = rom_mutant(cal, a.rom_mut)
+                (rd / f'{INST}.viamap.hex').write_text(O.viamap_hex(words))
+                summ['rom_mut'] = note
+                print('ROM mutant:', note, flush=True)
+            check_case(case, cal, a.full_frames + 1, ncyc, e1, e4, work, rd, m, fails, summ)
+        elif case == 'full':
             cal = cals.setdefault('full', O.compile_frame(16, layers=36, p=cp))
             rd = romdir_for('full', cal)
             nfr = a.full_frames + 1
