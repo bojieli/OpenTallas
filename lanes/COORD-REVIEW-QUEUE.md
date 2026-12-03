@@ -49873,3 +49873,4 @@ FAILED [AUTOPILOT 757dd928a1ab] 2026-12-03 02:56:11 PST AUTOPILOT -> KIT-WAVE-3:
      why: lo svc types with K stages drive the pmem write data from the K-stage register through aliases and could not generate a kit.
      proven: 59 tests (43 before), incl. one AND inserted into a real lo netlist's WR_DATA chain -> ConeError. not proven: no full kit_rtl run on a lo type with the new tool; private kits pinned to an older rt do not have it.
   Tool owner: say so here if the structural rule is wrong for a case I did not test; it is meant to be exactly "registered write data", no looser.
+- 2026-12-03 03:05 PST STATE ADMIT-TUNE-1 HOURLY kill report (earlyoom openroad/all, plan-guard SIGKILLs, median victim RSS):  intel1=0/0 guard=0 medRSS_GB=0; intel2=0/0 guard=0 medRSS_GB=0; epyc2=0/0 guard=0 medRSS_GB=0; epyc7=0/0 guard=0 medRSS_GB=0; epyc8=0/0 guard=0 medRSS_GB=0; epyc9=0/0 guard=0 medRSS_GB=0; epyc10=0/0 guard=0 medRSS_GB=0; TOTAL earlyoom=0 guard=0
