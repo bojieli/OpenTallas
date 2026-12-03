@@ -366,3 +366,4 @@
 - 2026-12-03 02:36 PST HOST-UP intel1 after 0 min
 - 2026-12-03 02:38 PST HOST-UP epyc13 after 10 min
 - 2026-12-03 02:49 PST HOST-DOWN epyc13 since 12-03 10:47 UTC: timeout
+- 2026-12-03 02:49 PST HOST-DOWN epyc13 since 12-03 10:47 UTC: timeout
