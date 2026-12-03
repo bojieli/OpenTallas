@@ -867,6 +867,12 @@ def job_argv(AP, c, p, d, out, tag, bc, mem, anyhost=False):
             ["--source-record", p["record"]] if p.get("record") else [])
 
 
+def recheck_need(res):
+    """SIGNOFF-INTEG A: GB the re-sign's route re-check asks for, else 0"""
+    m = re.search(r"re-check needs (\d+) GB", " ".join(str(x) for x in ((res.get("signoff") or {}).get("reasons") or [])))
+    return int(m.group(1)) if m else 0
+
+
 def classify(client, res, tag):
     """(status, why): RECORDED | INFRA | INFRA_OOM | FAILED"""
     pv = res.get("prov") or {}
@@ -942,6 +948,10 @@ def poll_row(AP, cid, it, notices):
                   why="NO-HOST %s; next tick placed like any ot-run job (staged inputs), infra budget unchanged" % why[:200])
         AP.log("AUTO-RESIGN %s/%s: %s" % (it["die"], it["name"], it["why"]))
         return
+    elif status != "RECORDED" and recheck_need(res) > int(it.get("mem", MEM_GB)) and recheck_need(res) <= 512 and it.get("recheck", 0) < 2:
+        it["recheck"] = it.get("recheck", 0) + 1
+        it["mem"] = recheck_need(res)
+        it.update(status="PENDING", why="route re-check needs --mem %s; relaunch" % it["mem"])
     elif status in ("INFRA", "INFRA_OOM") and it.get("infra", 0) < MAX_INFRA:
         it["infra"] = it.get("infra", 0) + 1
         if status == "INFRA_OOM":

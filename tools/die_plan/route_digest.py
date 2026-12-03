@@ -68,8 +68,10 @@ def combined(table):
 class Side:
     """one database: source = callable returning a fresh iterator of DEF lines; lib / tech LEF texts"""
 
-    def __init__(self, source, lib_text, tech_text):
-        self.source, self.lib_text, self.tech_text = source, lib_text, tech_text
+    def __init__(self, source, lib_text, tech_text, unserialised=()):
+        """unserialised = special-wire shapes on nets not flagged special: metal write_def (and with it the router, the DEF and the
+        GDS made from it) does not see, read from the database itself"""
+        self.source, self.lib_text, self.tech_text, self.unserialised = source, lib_text, tech_text, list(unserialised)
         self.dbu = 1000
         for section, tok in G.def_items(self.source()):
             if section is not None:
@@ -212,6 +214,8 @@ def digest(side, skip=None, keep=(), metal=None):
         if n > 0:
             M.add("masters", "%s %s" % (m, hashlib.sha256(" ".join(texts[m].split()).encode()).hexdigest() if m in texts else "MISSING"))
     M.add("tech", " ".join(side.tech_text.split()))
+    for line in side.unserialised:
+        M.add("unserialised", line)
     return M, names, record
 
 
@@ -308,6 +312,7 @@ def sides_result(seed_half, final_side, seed_side=None, want_opens="differ", met
     res = dict(schema=SCHEMA, seed_digest=combined(table), final_digest=combined(ft), equal=not differ, difference=diff,
                counts={k: int(v.split(":")[0]) for k, v in ft.items()}, **record)
     res["metal_only"] = bool(metal)
+    res["unserialised"] = dict(n=len(final_side.unserialised), first=sorted(final_side.unserialised)[:5])
     if want_opens == "always" or (want_opens == "differ" and differ):
         res["opens"] = opens(final_side)
     return res
@@ -325,6 +330,22 @@ def result(seed, final, want_opens="differ", metal=False):
 
 
 # ---- OpenROAD side ----------------------------------------------------------------------------------------------------
+def unserialised_metal(block):
+    out = []
+    for n in block.getNets():
+        if n.isSpecial():
+            continue
+        for sw in n.getSWires():
+            for b in sw.getWires():
+                if b.isVia():
+                    v = b.getTechVia() or b.getBlockVia()
+                    what = v.getName()
+                else:
+                    what = b.getTechLayer().getName()
+                out.append("%s %s %d %d %d %d" % (n.getName(), what, b.xMin(), b.yMin(), b.xMax(), b.yMax()))
+    return out
+
+
 def dump(path, tmp, tag):
     """one database -> Side over its DEF / LEF dump in tmp"""
     import odb
@@ -332,6 +353,7 @@ def dump(path, tmp, tag):
     odb.read_db(db, path)
     f = os.path.join(tmp, tag)
     odb.write_def(db.getChip().getBlock(), f + ".def")
+    extra = unserialised_metal(db.getChip().getBlock())
     odb.write_tech_lef(db.getTech(), f + ".tech.lef")
     lib = []
     for i, library in enumerate(db.getLibs()):
@@ -341,7 +363,7 @@ def dump(path, tmp, tag):
     odb.dbDatabase.destroy(db)
     with open(f + ".tech.lef", errors="replace") as fh:
         t = fh.read()
-    return Side(lambda: open(f + ".def", errors="replace"), "\n".join(lib), t)
+    return Side(lambda: open(f + ".def", errors="replace"), "\n".join(lib), t, extra)
 
 
 def cache_file():

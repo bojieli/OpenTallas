@@ -12321,6 +12321,9 @@ def write_phys(raw, out, rtl_root=None, types=None, util=0.5, proof=False, kit_r
             if (out / f).is_file():
                 (Path(k) / f).write_text((out / f).read_text())
     (out / "run_kit.sh").chmod(0o755)
+    import route_prehook                      # SIGNOFF-INTEG A: any post-route hook runs behind the router-database save
+    for k in kits:
+        route_prehook.announce(k, route_prehook.wrap(k))
     _bound_cap_scope.close()
     return kits
 

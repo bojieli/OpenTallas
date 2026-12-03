@@ -455,7 +455,8 @@ def unit(so, hint=None, counted=False):
         o["err"] = "known defect {}: {}".format(cls, why[:200]); return o     # never exported on the counting rule with a measured defect
     if cls:
         o.update(known_defect=cls, defect_evidence=why[:400])
-    o.update(route_record=dict(route=dict(binding=(rec.get("route") or {}).get("binding")), checks=dict(drc=(rec.get("checks") or {}).get("drc"))))
+    o.update(route_record=dict(schema=rec.get("schema"), generated=rec.get("generated"), route=dict(binding=(rec.get("route") or {}).get("binding")),
+                               checks=dict(drc=(rec.get("checks") or {}).get("drc"))))
     o.update(odb=os.path.realpath(odb), odb_size=os.path.getsize(odb), odb_mtime=os.path.getmtime(odb), files=files,
              display=disp, top=top_of(rec, so), tt=tt, ff=ff, drc=((rec.get("route") or {}).get("drc")), lec=lec_info, lec_status=lec_status)
     return o
@@ -1692,7 +1693,7 @@ def drain(a):
                 guard_dirty[0] = True
                 save_ledger(L)
             return
-        why = RR.refusal(u.get('route_record') or {}, osha)      # SIGNOFF-INTEG A: a database not yet in the INDEX needs its binding
+        why = RR.gate(u.get('route_record') or {}, osha)         # SIGNOFF-INTEG A: records from the cutover on need their route binding
         if why:
             say('hold %s: %s (%s)' % (u['odb'], why, u['signoff']))
             L['units'][key] = dict(state='err', odb_sha=osha, why='route binding: ' + why, err='route binding: ' + why, at=time.time(),

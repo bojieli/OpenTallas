@@ -2329,6 +2329,15 @@ def io_constraints_tcl(pin_regions: list[dict[str, str]], exhaustive: bool = Fal
     return "\n".join(lines) + "\n"
 
 
+def wrap_post_route_hook(case: Path) -> None:
+    """SIGNOFF-INTEG A: save the router's database before a POST_DETAIL_ROUTE hook (tools/die_plan/route_prehook.py)."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("route_prehook_abi3", Path(__file__).resolve().parent / "die_plan" / "route_prehook.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    module.announce(case, module.wrap(case, force=True))
+
+
 def resolve_floorplan(
     die_area: list[float] | None,
     core_area: list[float] | None,
@@ -2741,6 +2750,7 @@ def run_pnr(
         (case / "hooks").mkdir(exist_ok=True)
         for hook in floorplan["step_tcl"]:
             shutil.copy2(hook["source"], case / "hooks" / hook["name"])
+        wrap_post_route_hook(case)
 
     def orfs_make(goal: str, log_name: str, timeout: int | None) -> subprocess.CompletedProcess:
         cmd = [

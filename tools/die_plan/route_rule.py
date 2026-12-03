@@ -81,15 +81,17 @@ def refusal(record, odb_sha, here=HERE):
     return "route binding state %s" % state
 
 
-def count_refusal(record, odb_sha, here=HERE):
-    """the counter's form: records written before the cutover (and hard-IP view records, which have no routed database) count as
-    they did; later ones need an accepted binding"""
-    if not isinstance(record, dict) or str(record.get("schema", "")).startswith("opentallas.hard_ip"):
-        return ""
-    when = record.get("generated")
-    if when is None or before_cutover(when):
-        return ""
-    return refusal(record, odb_sha, here)
+def binding_required(record):
+    """a route binding is required of every sign-off record written at or after the cutover; a missing or unreadable `generated`
+    time counts as after it.  Hard-IP view records have no routed database."""
+    if isinstance(record, dict) and str(record.get("schema", "")).startswith("opentallas.hard_ip"):
+        return False
+    return not before_cutover(record.get("generated") if isinstance(record, dict) else None)
+
+
+def gate(record, odb_sha, here=HERE):
+    """THE predicate of auto_export and count_hourly: "" = may be exported / counted for the database odb_sha, else why not"""
+    return refusal(record, odb_sha, here) if binding_required(record) else ""
 
 
 def sha256_file(path):

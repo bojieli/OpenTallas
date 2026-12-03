@@ -11535,6 +11535,12 @@ def private_chain(sp, res, out, goal, run, fail, completed, popen=subprocess.Pop
         (out / "chain.log").write_text(txt)
         completed["chain"] = rc
         print(f"KW_STAGE_RC chain {rc}", flush=True)
+        again = re.search(r"^RECHECK_MEM need_gb=(\d+)", txt, re.M)   # SIGNOFF-INTEG A: the sign-off's re-check needs a larger job
+        if again and mem < int(again.group(1)) <= 512 and attempt <= CHAIN_NOT_RUN_RETRIES + 1:
+            mem = int(again.group(1))
+            completed.pop("chain", None)
+            print(f"KW_CHAIN_RETRY attempt {attempt + 1}: sign-off route re-check needs --mem {mem}; sign-off only", flush=True)
+            continue
         deferred = rc == 75
         not_admitted = rc != 0 and bool(re.search(r"\bNOT RUN\b", txt)) and not re.search(r"ot-run: RAN on", txt)
         if (deferred or not_admitted) and attempt <= CHAIN_NOT_RUN_RETRIES:

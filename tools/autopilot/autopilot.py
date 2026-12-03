@@ -4306,6 +4306,20 @@ EARLYOOM_NEAR_S = 60
 OOMKILL_MAX = 4
 
 
+MAX_RECHECK_RESUBMITS = 2
+
+
+def recheck_need_of(chain, reasons, started=0):
+    """SIGNOFF-INTEG A: GB the sign-off's route re-check asks for (chain receipt of this run, else the record's reason), else 0"""
+    chain = chain or {}
+    if chain.get("verdict") == "RECHECK_MEM" and chain.get("started", 0) >= started - 120:
+        reasons = "%s %s" % (chain.get("reason"), reasons)
+        if chain.get("need_gb"):
+            return int(chain["need_gb"])
+    m = re.search(r"re-check needs (\d+) GB", str(reasons or ""))
+    return int(m.group(1)) if m else 0
+
+
 def is_earlyoom_kill(reasons):
     """Whether finish attached a host journal match to an otherwise bare signal."""
     return str(reasons or "").startswith("earlyoom SIGTERM on ")
@@ -4411,7 +4425,16 @@ def finish(st, j, c, client):
     if c.get("pregrt_hold_fallback"):                # R-CLOCK (COORD 11-13 07:2x): advisory, recorded, never a class
         j["pregrt_hold_fallback"] = c["pregrt_hold_fallback"]
         log(f"PREGRT_HOLD_FALLBACK {j['id']} {j['die']}/{j['type']}: {c['pregrt_hold_fallback'][:200]}")
+    need = recheck_need_of(c.get("chain"), "%s %s" % (reasons, (c.get("signoff") or {}).get("reasons")
+                                                     if isinstance(c.get("signoff"), dict) else ""), j.get("started", 0))
     log(f"CLASSIFY {j['id']} {j['die']}/{j['type']} -> {cls} ({kind}): {reasons[:240]}")
+    if cls != "SIGNED" and need and need > int(j.get("mem_gb") or 0) and need <= 512 and not j.get("adopted") \
+            and int(j.get("recheck_retries") or 0) < MAX_RECHECK_RESUBMITS:
+        j["recheck_retries"] = int(j.get("recheck_retries") or 0) + 1
+        j["mem_gb"] = need
+        submit(st, j, f"(resubmit {j['recheck_retries']}/{MAX_RECHECK_RESUBMITS}: sign-off route re-check needs --mem {need}; "
+                      "resumes the run dir, sign-off only)")
+        return
     if cls == "CRASH" and kind in INFRA_KINDS and not j.get("adopted"):
         why = wave_superseded(j)
         if why:

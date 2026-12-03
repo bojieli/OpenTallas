@@ -30,6 +30,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import hbm_accel_smh_physical as smh  # noqa: E402
+sys.path.append(str(Path(__file__).resolve().parent / "die_plan"))
+import route_prehook  # noqa: E402
 
 STN = "physical/hbm_w2_rb_station_20261006"
 
@@ -103,7 +105,7 @@ def cmd_tile(a):
     if a.pin_access:   # child_lint (f): edge pins covered by the tile's own metal on pin layer +-1 -> parent DRT-0073
         # pin-access plan (ds-coll bf0080873): adjacent-layer keepout over the outer pin column before GRT, removed after DRT
         lines += ["export PRE_GLOBAL_ROUTE_TCL = /src/physical/redesign_ds/coll_split/pin_access_pregrt.tcl",
-                  "export POST_DETAIL_ROUTE_TCL = /src/physical/common_flow/stn_pin_keepout_postdrt.tcl",
+                  "export POST_DETAIL_ROUTE_TCL = /src/physical/hbm_accel_die_views/stations/bench/stn_pin_keepout.tcl",
                   f"export OT_PK_FRAC = {a.pin_access}",
                   # above-only (preamble PIN-ACCESS KEEPOUT, cons c95527ec0): keep only the layer ABOVE each edge pin clear
                   # (the parent's access side, what child_lint f checks); blocking below too starved dense faces (hfd_hc)
@@ -111,6 +113,7 @@ def cmd_tile(a):
     if a.pdn == "m7":   # second line: the tile owns M7 power stripes (its pins); the station joins them from M8
         lines.append(f"export PDN_TCL = /src/{STN}/pdn_slice_m7.tcl")
     (work / "config.mk").write_text("\n".join(lines) + "\n")
+    route_prehook.wrap(work, force=True)      # SIGNOFF-INTEG A: router database saved before a post-route hook
     (work / "pins.tcl").write_text(pins_tcl(a.piece, a.no))
     bi, bo, to, nb, nt = ports(a.piece, a.no)
     # nbr_clk form (as the CLOSED smh tcc/bdc pieces): io_ref's -reference_pin delays crash ORFS port buffering
@@ -218,6 +221,7 @@ def cmd_top(a):
     lines.append(f"export VERILOG_TOP_PARAMS = ENABLE 1 NO {a.no} REL_REG 1 SAFE 1 GRANT_SEAT 1 HIER 1")
     lines.append(f"export GDS_ALLOW_EMPTY = (ot_hbm_w2_stn_slice8|ot_hbm_w2_stn_slice5)")
     (work / "config.mk").write_text("\n".join(lines) + "\n")
+    route_prehook.wrap(work, force=True)      # SIGNOFF-INTEG A: router database saved before a post-route hook
     tcl = ["# HIER station: slice macros in one row, data bit order left -> right (words 0..36)",
            "set ot_s8 {}; set ot_s5 {}",
            "foreach ot_inst [[ord::get_db_block] getInsts] {",
@@ -279,6 +283,7 @@ def cmd_hub(a):
     lines.insert(3, f"export VERILOG_FILES = /src/{STN}/hub/{name}.v")
     lines.append(f"export PDN_TCL = /src/{STN}/pdn_slice_m7.tcl")
     (work / "config.mk").write_text("\n".join(lines) + "\n")
+    route_prehook.wrap(work, force=True)      # SIGNOFF-INTEG A: router database saved before a post-route hook
     seam = " ".join(f"sl{k}_*" for k in range(5))
     (work / "pins.tcl").write_text(
         "# hub faces: slice seams on top (toward the slice row), station control pins on the bottom\n"

@@ -19,6 +19,20 @@ checks.drc of the record.  Order:
   otherwise                                                                                    -> UNBOUND: the drc check is NOT RUN
 (A bare check_drc is not comparable with zero: it marks same-net line ends on clean routes.)
 
+MEMORY.  The sessions run after the timing corners, inside the memory the sign-off job was admitted with (their containers are
+capped at it).  Nothing starts that is known not to fit, and an OOM kill is reported as one: the drc check is NOT RUN with
+"re-check needs N GB", the record carries recheck_need_gb, and signoff_chain / autopilot / auto-resign / the wave chain run the
+sign-off alone again at that size.  A clean kit needs only the geometry digest.
+Measured 12-03 (peak container memory; wall times on loaded 96-128 thread hosts):
+  6_final.odb   digest                 check_drc (per database)   router iteration 0
+    4.5 MB      0.14 GB      8 s         1.0 GB      3 s            -
+   14-20 MB        -                        -                      1.8-2.3 GB    60-110 s
+     94 MB         -                        -                      11.5 GB       280 s
+  112-117 MB    0.55 GB    318 s(*)     21 GB      125 s             -
+    214 MB      0.89 GB    341 s(*)     18 GB      170 s             -
+@@LARGE@@
+  (*) with the open check of every signal net.
+
 CLI:  route_bind.py receipt --odb ROUTED.odb --drc-rpt RPT --log ROUTE.log --tool NAME     a tool that RE-ROUTED a database
       route_bind.py status --base RESULTS_BASE [--kit KIT]                                 which checkpoint is anchored"""
 import argparse
@@ -52,13 +66,30 @@ UNBOUND = "route DRC record not bound to the final database"
 LOG_HASH = re.compile(r"^5_2_route\s+\.odb\s+\S+\s+\S+\s+([0-9a-f]{20})\s*$", re.M)
 LOG_TAIL = 65536
 DIGEST_FILES = ("route_digest.py", "route_geom.py")
+# GB to admit each session with, by 6_final.odb size in MB (module doc: measured peaks with room; the rows above 300 MB rest on
+# one database per size)
+NEED = ((30, dict(digest=2, check_drc=4, iter0=6)), (100, dict(digest=2, check_drc=24, iter0=16)),
+        (300, dict(digest=3, check_drc=28, iter0=32)), (1000, dict(digest=12, check_drc=32, iter0=64)),
+        (2000, dict(digest=24, check_drc=64, iter0=128)))
 ITER0_IMAGES = ("openroad/orfs:asap7lock-ot5", "openroad/orfs:latest")
 CLOCK_NAME = re.compile(r"(clknet_[0-9]|[a-z_]*clk[a-z0-9_]*(\[\d+\])?$)")
 _SERIAL = itertools.count()
 
 
 class Oom(RuntimeError):
-    pass
+    """the re-check does not fit the sign-off job's memory; need = GB to admit it with"""
+
+    def __init__(self, text, need):
+        super().__init__("re-check needs %d GB: %s" % (need, text))
+        self.need = need
+
+
+def need_gb(kind, odb_bytes):
+    """GB a re-check session of this kind needs for a database of this size (table in the module doc)"""
+    for limit, row in NEED:
+        if odb_bytes <= limit * 1e6:
+            return row[kind]
+    return int(NEED[-1][1][kind] * odb_bytes / (NEED[-1][0] * 1e6) + 0.999)
 
 
 def _hash(path, algo):
@@ -351,16 +382,24 @@ class Session:
     def __init__(self, work, image, docker, runner, mem):
         self.work, self.image, self.docker, self.runner, self.mem = work, image, docker, runner, mem
 
-    def run(self, tag, mounts, args, env=None, image=None):
+    def fits(self, kind, odb):
+        """refuse before starting a container that is known not to fit (no silent OOM kill)"""
+        need = need_gb(kind, os.path.getsize(odb))
+        if need > self.mem:
+            raise Oom("the %s session of a %d MB database; the sign-off job was admitted with %d GB"
+                      % (kind, os.path.getsize(odb) // 10 ** 6, self.mem), need)
+
+    def run(self, tag, mounts, args, env=None, image=None, size=0, kind="check_drc"):
         name = "ot-rb-%d-%d-%s" % (os.getpid(), next(_SERIAL), tag)
         log = self.work / (tag + ".log")
         rc = self.runner(docker_cmd(self.docker, image or self.image, mounts + [(self.work, "/w", False)], args, env, self.mem, name), log)
         text = log.read_text(errors="replace") if log.is_file() else ""
         if rc in (137, -9) or "std::bad_alloc" in text:
-            raise Oom("re-check OOM at %d GB (%s session, rc %s)" % (self.mem, tag, rc))
+            raise Oom("re-check OOM at %d GB (%s session, rc %s)" % (self.mem, tag, rc), max(2 * self.mem, need_gb(kind, size)))
         return rc, text
 
     def digest(self, seed, final, seed_sha, opens="differ", tag="digest", metal=False):
+        self.fits("digest", final)
         for n in DIGEST_FILES:
             shutil.copyfile(HERE / n, self.work / n)
         out = self.work / (tag + ".json")
@@ -377,7 +416,8 @@ class Session:
             except OSError:
                 pass
         try:
-            rc, _ = self.run(tag, mounts, ["-python", "-no_init", "-exit", "/w/route_digest.py"], env)
+            rc, _ = self.run(tag, mounts, ["-python", "-no_init", "-exit", "/w/route_digest.py"], env, size=os.path.getsize(final),
+                             kind="digest")
         finally:
             shutil.rmtree(self.work / ("tmp_%s" % tag), ignore_errors=True)
         if rc or not out.is_file():
@@ -389,6 +429,7 @@ class Session:
 
     def check_drc(self, odb, tag, antenna=False):
         """drt::check_drc of one database (and check_antennas) -> (report text, antenna violating nets or None)"""
+        self.fits("check_drc", odb)
         rpt = self.work / (tag + ".drc.rpt")
         rpt.unlink(missing_ok=True)
         tcl = "read_db /in/%s.odb\ndrt::check_drc -output_file /w/%s.drc.rpt\nputs OT_CHECK_DRC_DONE\n" % (tag, tag)
@@ -396,11 +437,20 @@ class Session:
             tcl += 'if {[catch {check_antennas} n]} { puts "OT_ANT_ERROR $n" } else { puts "OT_ANT_NETS $n" }\n'
         (self.work / (tag + ".tcl")).write_text(tcl)
         rc, log = self.run(tag + ".drc", [(odb, "/in/%s.odb" % tag, True)],
-                           ["-threads", str(min(8, os.cpu_count() or 8)), "-no_init", "-exit", "/w/%s.tcl" % tag])
+                           ["-threads", str(min(8, os.cpu_count() or 8)), "-no_init", "-exit", "/w/%s.tcl" % tag], size=os.path.getsize(odb))
         if rc or not rpt.is_file() or "OT_CHECK_DRC_DONE" not in log:
             raise RuntimeError("drt::check_drc of the %s database did not run (rc %s, %s)" % (tag, rc, self.work / (tag + ".drc.log")))
         a = re.findall(r"^OT_ANT_NETS (\d+)\s*$", log, re.M)
         return rpt.read_text(errors="replace"), int(a[-1]) if a else None
+
+
+def hidden_metal(d):
+    """why a digest's final database cannot be judged at all, else """""
+    u = d.get("unserialised") or {}
+    if u.get("n"):
+        return ("the final database holds %d special-wire shapes on nets not flagged special (first %s): metal that neither the router, "
+                "the DEF nor the GDS made from it sees" % (u["n"], (u.get("first") or [""])[0]))
+    return ""
 
 
 def phantom(marker, ndr):
@@ -423,6 +473,7 @@ def iter0(s, odb, odb_sha, kit):
     images = list(dict.fromkeys((s.image,) + ITER0_IMAGES))
     after, rpt = s.work / "after.odb", s.work / "iter0.drc.rpt"
     last = ""
+    s.fits("iter0", odb)
     try:
         for image, top in itertools.product(images, tops):
             after.unlink(missing_ok=True)
@@ -435,7 +486,8 @@ def iter0(s, odb, odb_sha, kit):
                 'if {[catch {check_antennas} n]} { puts "OT_ANT_ERROR $n" } else { puts "OT_ANT_NETS $n" }\n'
                 "write_db /w/after.odb\nputs OT_ITER0_DONE\n" % (top, top))
             rc, log = s.run("iter0", [(odb, "/in/final.odb", True)],
-                            ["-threads", str(min(8, os.cpu_count() or 8)), "-no_init", "-exit", "/w/iter0.tcl"], image=image)
+                            ["-threads", str(min(8, os.cpu_count() or 8)), "-no_init", "-exit", "/w/iter0.tcl"], image=image,
+                            size=os.path.getsize(odb), kind="iter0")
             if rc == 0 and "OT_ITER0_DONE" in log and rpt.is_file() and after.is_file():
                 break
             last = "%s %s rc %s: %s" % (image, top, rc, " ".join(re.findall(r"^\[ERROR[^\n]*", log, re.M)[:2])[:200])
@@ -457,7 +509,7 @@ def iter0(s, odb, odb_sha, kit):
 # ---- the binding -----------------------------------------------------------------------------------------------------
 def _digest_summary(d):
     return {k: d.get(k) for k in ("seed_digest", "final_digest", "equal", "added_fillers", "rejected", "rejected_why", "difference",
-                                  "halo", "opens", "seed_cached", "metal_only")}
+                                  "halo", "opens", "seed_cached", "metal_only", "unserialised")}
 
 
 def bind(odb, base, kit, report_drc, report_source, out, image, docker="sudo docker", runner=run_logged, consumed_sha=None,
@@ -466,7 +518,7 @@ def bind(odb, base, kit, report_drc, report_source, out, image, docker="sudo doc
     the timing sessions started from: a database that changes during the sign-off is not bound."""
     b = dict(schema=SCHEMA, state="UNBOUND", odb=str(odb), odb_sha256=None, seed=None, digest=None, added=None, markers=None,
              receipt=None, legacy=None, report_drc=report_drc, report_source=report_source, drc=None, source=None, reason=None,
-             antenna=report_antenna, antenna_source=None, evidence=None, rechecked_state=None, at=now())
+             antenna=report_antenna, antenna_source=None, evidence=None, rechecked_state=None, need_gb=None, at=now())
 
     def unbound(why):
         b.update(state="UNBOUND", drc=None, reason="%s (%s)" % (UNBOUND, why))
@@ -521,6 +573,8 @@ def bind(odb, base, kit, report_drc, report_source, out, image, docker="sudo doc
             work.mkdir(parents=True, exist_ok=True)
             d = s.digest(seed["path"], odb, seed["sha256"])
             b["digest"] = _digest_summary(d)
+            if hidden_metal(d):
+                return unbound(hidden_metal(d))
             if d["equal"]:
                 _evidence(b, out, base, seed_count, drc_rpt, "", seed["log"])
                 return done("BOUND-GEOMETRY", seed_count, "route DB geometry == final DB (%d post-route filler instances; %s)"
@@ -552,6 +606,8 @@ def bind(odb, base, kit, report_drc, report_source, out, image, docker="sudo doc
         d = r["digest"]
         o = d.get("opens") or {}
         b["digest"] = _digest_summary(d)
+        if hidden_metal(d):
+            return unbound(hidden_metal(d))
         b["legacy"] = dict(basis=basis, why_no_seed=why, image=r["image"], top_layer=r["top_layer"], markers_total=r["total"],
                            markers_exempt=r["exempt"], exempt_nets=r["exempt_nets"], first=r["first"], open_nets=o.get("open"),
                            route_log_utc=None if lg is None else datetime.datetime.fromtimestamp(
@@ -568,6 +624,7 @@ def bind(odb, base, kit, report_drc, report_source, out, image, docker="sudo doc
                 "changed the geometry (%s)" % ",".join(sorted(d["difference"])) if not d["equal"] else "left the open check incomplete"))
         return done(RULE.LEGACY, count, how, None)
     except Oom as exc:
+        b["need_gb"] = exc.need
         return unbound(str(exc))
     except BaseException as exc:  # noqa: B036 - fail closed; a stop signal still ends the process below
         if isinstance(exc, (KeyboardInterrupt, SystemExit)):

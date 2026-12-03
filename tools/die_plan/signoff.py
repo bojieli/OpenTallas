@@ -404,7 +404,8 @@ def container_path_preflight(libconfig, work, corner):
 SIGNOFF_BUNDLE = ("signoff.py", "sdc_lint.py", "face_guard.py", "io_hold_qualification.py", "pair_skew.tcl", "clock_family.tcl",
                   "kit_modes.py", "data_droop.py", "core_io_reference.py", "signoff_profile.py",
                   "netlist_alias_check.py", "fwd_pad_check.py", "pg_connectivity.py", "pg_connectivity.tcl",
-                  "route_bind.py", "route_digest.py", "route_geom.py", "route_rule.py", "route_legacy_index.txt", "post_edit_drc.py")
+                  "route_bind.py", "route_digest.py", "route_geom.py", "route_rule.py", "route_legacy_index.txt", "post_edit_drc.py",
+                  "route_prehook.py")
 # P-MERGED-GDS-NOT-RUN (QC-DRT-ECO-R2 11-26): an ECO pass dir runs the STAGED signoff.py; without these three the merged-GDS gate import fails and the
 # fail-closed branch records "NOT RUN" on kits that bind only generated memory macros (gate_check = not applicable): 5 QC kits held by that alone.
 OPTIONAL_SIGNOFF_BUNDLE = ("kit_tap_related_pairs.tcl",   # DIE-TIMING 11-30: never staged, so no record carried related_pairs.json
@@ -3426,6 +3427,9 @@ def cmd_run(a):
             rec["clock_period_evidence"] = proof
     rec["face_guard"] = run_face_guard(disc, (ports or {}).get("clock_ports", ()), out / "tt" / "libraries.json")
     rec["route"] = bind_route(disc, route_counts(disc), out, a.image, a.docker, consumed)
+    if (rec["route"].get("binding") or {}).get("need_gb"):
+        # signoff_chain / autopilot / auto-resign / the wave chain re-admit the sign-off at this size (RECHECK_MEM)
+        rec["recheck_need_gb"] = rec["route"]["binding"]["need_gb"]
     rec["latch_swap"] = latch_swap_check(disc)
     # PG-AUDIT 12-03: after the corner sessions (their memory is free again); ODB only
     rec["pg_connectivity"] = run_pg_connectivity(disc, out, a.image, a.docker)

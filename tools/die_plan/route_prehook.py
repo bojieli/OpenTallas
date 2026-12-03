@@ -1,0 +1,99 @@
+#!/usr/bin/env python3
+"""route_prehook: keep the router's database before ANY post-detail-route hook edits it (SIGNOFF-INTEG A 12-03).
+
+ORFS writes 5_2_route.odb after POST_DETAIL_ROUTE_TCL, while the DRC count in 5_2_route.json was taken before the hook.  wrap(kit)
+points the kit's POST_DETAIL_ROUTE_TCL at one generated wrapper, /work/ot_post_drt_prehook.tcl, which writes the router database as
+5_2_route.prehook.odb, prints its sha1 into the route log and then sources the kit's original hook, whatever that hook is.  The
+sign-off takes that database as its seed (route_bind.py).  Applied where a kit's config reaches ORFS: gen_phys.py (die-plan kits),
+run_abi3_physical.py and hbm_w2_station_hier_physical.py (hier runners), and tools/autopilot/kit_flow_refresh.py before every
+autopilot stage job (kits generated earlier, by any generator).  A kit whose route already ran is never changed.  A build that
+reaches route without it (a hand run of an old kit) has no pre-hook database: after the cutover its drc check is NOT RUN.
+
+Only the value of the existing POST_DETAIL_ROUTE_TCL assignment changes (the original path is written inside the wrapper), so the
+kit's stage fingerprint (kit_resume.py) sees a route-stage change and nothing earlier."""
+import glob
+import json
+import os
+import re
+import sys
+
+NAME = "ot_post_drt_prehook.tcl"
+MARK = "# OT_PREHOOK_WRAPPER (SIGNOFF-INTEG A)"
+SNIPPET = """# OT_PREHOOK (SIGNOFF-INTEG A): at POST_DETAIL_ROUTE keep the router's database before any hook edits it; the sign-off compares with it
+if {![info exists ::ot_prehook_saved] && [info exists ::all_args] && [lsearch -exact $::all_args -output_drc] >= 0} {
+  set ::ot_prehook_saved 1
+  write_db $::env(RESULTS_DIR)/5_2_route.prehook.odb
+  puts "OT_PREHOOK_ODB sha1 [lindex [exec sha1sum $::env(RESULTS_DIR)/5_2_route.prehook.odb] 0] 5_2_route.prehook.odb"
+}
+"""
+DECL = re.compile(r"^([ \t]*(?:override[ \t]+)?(?:export[ \t]+)?POST_DETAIL_ROUTE_TCL[ \t]*([:+?]?=)[ \t]*)([^\n]*?)[ \t]*$", re.M)
+
+
+def wrapper_text(original):
+    return "%s: the router database is saved, then the kit's own post-route hook runs\n# original: %s\n%ssource %s\n" % (
+        MARK, original, SNIPPET, original)
+
+
+def routed(kit):
+    return any(glob.glob(os.path.join(glob.escape(str(kit)), pat, "5_2_route.odb"))
+               for pat in ("run/results/*/*/*", "results/*/*/*"))
+
+
+def _write(path, data):
+    tmp = "%s.tmp%d" % (path, os.getpid())
+    with open(tmp, "wb") as f:
+        f.write(data)
+    os.replace(tmp, path)
+
+
+def _read(path):
+    with open(path, "rb") as f:
+        return f.read()
+
+
+INPUTS = ".kw_inputs.json"                    # kit_resume.INPUTS_FILE: the kit's recorded input list
+
+
+def wrap(kit, config="config.mk", write=_write, force=False, read=_read):
+    """-> None (no post-route hook), or dict(status=wrapped|already|routed|unwrappable, original=...).  read / write let a
+    caller with a transaction (kit_flow_refresh) see and stage its own pending bytes."""
+    cfg = os.path.join(str(kit), config)
+    try:
+        text = read(cfg).decode()
+    except OSError:
+        return None
+    decls = list(DECL.finditer(text))
+    if not decls or not decls[-1].group(3):
+        return None
+    last = decls[-1]
+    value = last.group(3)
+    if os.path.basename(value) == NAME:
+        return dict(status="already", original=None)
+    if not force and routed(kit):
+        return dict(status="routed", original=value)
+    if last.group(2) == "+=" or not re.fullmatch(r"/[A-Za-z0-9_.+/-]+", value):
+        return dict(status="unwrappable", original=value)
+    write(os.path.join(str(kit), NAME), wrapper_text(value).encode())
+    write(cfg, (text[:last.start(3)] + "/work/" + NAME + text[last.end(3):]).encode())
+    try:                                     # a recorded input list must name the wrapper, or the original hook looks unnamed
+        rec = os.path.join(str(kit), INPUTS)
+        d = json.loads(read(rec).decode())
+        if NAME not in d["files"]:
+            d["files"] = sorted(d["files"] + [NAME])
+            write(rec, (json.dumps(d, indent=1) + "\n").encode())
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    return dict(status="wrapped", original=value)
+
+
+def announce(kit, info):
+    if info:
+        print("OT_PREHOOK %s: post-route hook %s (%s)" % (info["status"], info["original"] or NAME, kit), flush=True)
+    return info
+
+
+if __name__ == "__main__":
+    for k in sys.argv[1:]:
+        i = announce(k, wrap(k))
+        if i and i["status"] == "unwrappable":
+            sys.exit(1)

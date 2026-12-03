@@ -317,9 +317,57 @@ def test_audit_only_hooks_keep_the_log_anchor(tmp_path):
             assert R.sha256_file(f) == digest, rel
 
 
-def test_the_generators_save_the_router_database_before_their_editing_hooks():
-    for name in ("pad_abut_wire.tcl", "core_clock_overpass.py", "../ref_tile/ref_tile.py"):
-        assert "OT_PREHOOK_ODB sha1" in (HERE / name).read_text(), name
+def test_wrap_points_any_post_route_hook_behind_the_router_database_save(tmp_path):
+    import route_prehook as RP
+    (tmp_path / "config.mk").write_text("export DESIGN_NAME = x\nexport POST_DETAIL_ROUTE_TCL = /src/physical/x/post_drt_pinko.tcl\n")
+    (tmp_path / ".kw_inputs.json").write_text(json.dumps(dict(files=["config.mk"])))
+    got = RP.wrap(tmp_path)
+    assert got == dict(status="wrapped", original="/src/physical/x/post_drt_pinko.tcl")
+    assert "export POST_DETAIL_ROUTE_TCL = /work/ot_post_drt_prehook.tcl" in (tmp_path / "config.mk").read_text()
+    w = (tmp_path / RP.NAME).read_text()
+    assert w.index("OT_PREHOOK_ODB sha1") < w.index("source /src/physical/x/post_drt_pinko.tcl")
+    assert RP.NAME in json.loads((tmp_path / ".kw_inputs.json").read_text())["files"]
+    before = (tmp_path / "config.mk").read_text()
+    assert RP.wrap(tmp_path)["status"] == "already" and (tmp_path / "config.mk").read_text() == before
+
+
+def test_wrap_leaves_routed_kits_hookless_kits_and_unreadable_values(tmp_path):
+    import route_prehook as RP
+    (tmp_path / "config.mk").write_text("export DESIGN_NAME = x\n")
+    assert RP.wrap(tmp_path) is None
+    (tmp_path / "config.mk").write_text("export POST_DETAIL_ROUTE_TCL = $(HOOKS)/a.tcl\n")
+    assert RP.wrap(tmp_path)["status"] == "unwrappable" and not (tmp_path / RP.NAME).exists()
+    (tmp_path / "config.mk").write_text("export POST_DETAIL_ROUTE_TCL = /work/a.tcl\n")
+    d = tmp_path / "run/results/asap7/x/base"
+    d.mkdir(parents=True)
+    (d / "5_2_route.odb").write_text("x")
+    assert RP.wrap(tmp_path)["status"] == "routed" and "/work/a.tcl" in (tmp_path / "config.mk").read_text()
+
+
+def test_flow_refresh_wraps_an_earlier_generated_kit_and_resume_sees_only_a_route_change(tmp_path):
+    sys.path.insert(0, str(HERE.parent / "autopilot"))
+    import kit_flow_refresh as KFR
+    import kit_resume as KR
+    cfg = "export DESIGN_NAME = x\nexport PRE_CTS_TCL = /work/pre_cts_hook.tcl\nexport POST_DETAIL_ROUTE_TCL = /work/post_drt_pinko.tcl\n"
+    (tmp_path / "config.mk").write_text(cfg)
+    for n in ("pre_cts_hook.tcl", "post_drt_pinko.tcl"):
+        (tmp_path / n).write_text("puts %s\n" % n)
+    rec = dict(replaced=[])
+    assert KFR.patch_post_drt(str(tmp_path), str(HERE.parent.parent), rec) and rec["replaced"][0]["new"] == "ot_post_drt_prehook.tcl"
+    names = ["config.mk", "pre_cts_hook.tcl", "post_drt_pinko.tcl", "ot_post_drt_prehook.tcl"]
+    texts = {n: (tmp_path / n).read_text() for n in names}
+    stages = KR.classify(texts, names, KR.parse_config(texts["config.mk"]))
+    stages = stages[0] if isinstance(stages, tuple) else stages
+    assert stages["ot_post_drt_prehook.tcl"] == "route" and stages["post_drt_pinko.tcl"] == "route" and stages["pre_cts_hook.tcl"] == "cts"
+    old, new = KR.parse_config(cfg), KR.parse_config(texts["config.mk"])
+    assert [k for k in set(old) | set(new) if old.get(k) != new.get(k)] == ["POST_DETAIL_ROUTE_TCL"]
+
+
+def test_every_place_where_a_hook_reaches_orfs_wraps_it():
+    for f, needle in (("gen_phys.py", "route_prehook.wrap(k)"), ("../run_abi3_physical.py", "wrap_post_route_hook(case)"),
+                      ("../hbm_w2_station_hier_physical.py", "route_prehook.wrap(work, force=True)"),
+                      ("../autopilot/kit_flow_refresh.py", "patch_post_drt(kit, rtr, rec, dry, roots)")):
+        assert needle in (HERE / f).read_text(), f
 
 
 # ---- receipts (S1-6, S1-7) ------------------------------------------------------------------------------------------
@@ -462,7 +510,50 @@ def test_out_of_memory_is_reported_as_such(tmp_path):
     k.router()
     odb(k.base / "6_final.odb", fillers=1)
     rec, c = k.signoff(env=dict(FAKE_RC="137"))
-    assert c["verdict"] == "NOT RUN" and "re-check OOM at 7 GB" in c["reason"] and blocked(rec)
+    assert c["verdict"] == "NOT RUN" and "re-check needs 14 GB: re-check OOM at 7 GB" in c["reason"] and blocked(rec)
+    assert rec["recheck_need_gb"] == 14
+
+
+def test_a_session_that_cannot_fit_is_not_started_and_says_what_it_needs(tmp_path):
+    k = Kit(tmp_path)
+    k.router()
+    odb(k.base / "6_final.odb", fillers=1)
+    rec, c = k.signoff(env=dict(OT_RECHECK_MEM_GB="1"))
+    assert c["verdict"] == "NOT RUN" and "re-check needs 2 GB" in c["reason"] and rec["recheck_need_gb"] == 2 and not k.sessions()
+
+
+def test_need_table_grows_with_the_database():
+    import route_bind as RB
+    assert RB.need_gb("digest", 4_500_000) == 2 and RB.need_gb("check_drc", 214_000_000) == 28
+    assert RB.need_gb("iter0", 957_000_000) == 64 and RB.need_gb("check_drc", 3_600_000_000) > 64
+
+
+def test_signoff_chain_asks_for_the_size_and_then_runs_the_signoff_alone(tmp_path):
+    sys.path.insert(0, str(HERE.parent / "autopilot"))
+    import signoff_chain as SC
+    base = tmp_path / "run/results/asap7/x/base"
+    base.mkdir(parents=True)
+    (base / "6_final.odb").write_text("x")
+    (tmp_path / "flow_tag").write_text("flow-20261203-a\n")
+    assert SC.recheck_need(dict(recheck_need_gb=64)) == 64 and SC.recheck_need({}) == 0
+    (tmp_path / SC.RECHECK_FILE).write_text(json.dumps(dict(need_gb=64, base=str(base))))
+    assert SC.recheck_command(tmp_path, 32) is None
+    cmd = SC.recheck_command(tmp_path, 64)
+    assert "run" in cmd and str(base) in cmd and cmd[-1] == "flow-20261203-a" and not (tmp_path / SC.RECHECK_FILE).exists()
+
+
+def test_autopilot_and_auto_resign_read_the_size_asked_for():
+    sys.path.insert(0, str(HERE.parent / "autopilot"))
+    import auto_resign as AR
+    assert AR.recheck_need(dict(signoff=dict(reasons=["drc: NOT RUN (route ... (re-check needs 64 GB: x))"]))) == 64
+    src = (HERE.parent / "autopilot" / "autopilot.py").read_text()
+    fn = src[src.index("MAX_RECHECK_RESUBMITS = 2"):src.index("def is_earlyoom_kill(")]
+    ns = dict(re=re)
+    exec(fn, ns)
+    assert ns["recheck_need_of"](dict(verdict="RECHECK_MEM", need_gb=64, started=100), "", 100) == 64
+    assert ns["recheck_need_of"]({}, "drc: NOT RUN (re-check needs 32 GB: y)") == 32 and ns["recheck_need_of"]({}, "drc: FAIL 3") == 0
+    assert "re-check needs --mem" in (HERE.parent / "autopilot" / "auto_resign.py").read_text()
+    assert 'KW_CHAIN_RETRY attempt {attempt + 1}: sign-off route re-check needs' in (HERE.parent / "autopilot" / "kit_wave.py").read_text()
 
 
 def test_a_failed_recheck_is_not_run(tmp_path):
@@ -538,16 +629,22 @@ def test_export_and_count_predicate():
     assert R.refusal(record("RECHECKED-ROUTER-ITER0", listed), listed) == ""
     assert R.refusal(record("RECHECKED-ROUTER-ITER0", s, route_log_utc="2026-11-01T00:00:00+00:00"), s) == ""
     assert R.refusal(record("RECHECKED-ROUTER-ITER0", listed, route_log_utc="2027-01-01T00:00:00+00:00"), listed)
-    assert R.count_refusal(dict(generated="2026-12-01T00:00:00-08:00"), s) == ""
-    assert R.count_refusal(dict(generated="2026-12-05T00:00:00-08:00"), s)
-    assert R.count_refusal(dict(generated="2027-01-01T00:00:00Z", schema="opentallas.hard_ip_view.v1"), s) == ""
+    # one predicate, both sides of the cutover (auto_export and count_hourly): earlier records need no binding
+    assert R.gate(dict(generated="2026-12-03T15:59:00-08:00", route={}), s) == ""              # 23:59 UTC the day before
+    assert "no route binding" in R.gate(dict(generated="2026-12-03T16:00:00-08:00", route={}), s)
+    for bad in (dict(route={}), dict(generated="yesterday"), dict(generated="2026-12-01T00:00:00"), {}, None):
+        assert R.gate(bad, s), bad
+    assert R.gate(record("BOUND-GEOMETRY", s), s) == ""
+    assert R.gate(dict(generated="2027-01-01T00:00:00Z", schema="opentallas.hard_ip_view.v1"), s) == ""
+    for tool, needle in (("auto_export.py", "RR.gate("), ("count_hourly.py", "route_rule.gate(")):
+        assert needle in (HERE.parent / "autopilot" / tool).read_text(), tool
 
 
 def test_export_unit_carries_binding_files_and_the_drain_asks_the_predicate(tmp_path):
     sys.path.insert(0, str(HERE.parent / "autopilot"))
     import auto_export as AE
     src = (HERE.parent / "autopilot" / "auto_export.py").read_text()
-    assert "RR.refusal(u.get('route_record') or {}, osha)" in src
+    assert "RR.gate(u.get('route_record') or {}, osha)" in src
     kit = tmp_path / "claude/k"
     base = kit / "run/results/asap7/x/base"
     base.mkdir(parents=True)
@@ -631,6 +728,17 @@ def test_digest_never_drops_a_removed_instance_or_a_filler_with_high_metal():
     assert not r["equal"] and r["added_fillers"] == 0
 
 
+def test_metal_that_write_def_does_not_serialise_is_never_passed():
+    """measured 12-03: a dbSWire on a net not flagged special is in neither write_def output nor check_drc"""
+    import route_bind as RB
+    import route_digest as RD
+    a = RD.Side(lambda: iter(deff().split("\n")), LEF, TECH)
+    b = RD.Side(lambda: iter(deff().split("\n")), LEF, TECH, unserialised=["a M2 0 0 900 18"])
+    r = RD.sides_result(RD.seed_half(a), b, a)
+    assert not r["equal"] and r["unserialised"]["n"] == 1 and "neither the router" in RB.hidden_metal(r)
+    assert RB.hidden_metal(RD.sides_result(RD.seed_half(a), a, a)) == ""
+
+
 # ---- real OpenROAD output -------------------------------------------------------------------------------------------
 def real(final=None, seed=None):
     import route_digest as RD
@@ -683,4 +791,4 @@ def test_real_def_removed_wire_segment_is_an_open():
 def test_tool_bundle_carries_the_binding_files(tmp_path):
     import signoff as S
     names = S.copy_signoff_bundle(tmp_path / "b")
-    assert {"route_bind.py", "route_digest.py", "route_geom.py", "route_rule.py", "route_legacy_index.txt", "post_edit_drc.py"} <= set(names)
+    assert {"route_bind.py", "route_digest.py", "route_geom.py", "route_rule.py", "route_legacy_index.txt", "post_edit_drc.py", "route_prehook.py"} <= set(names)

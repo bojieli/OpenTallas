@@ -446,6 +446,31 @@ def patch_grt_hook(kit, rec, dry=False):
 OBS_LINE = "if {[file exists /work/obs_gcell_cap.tcl]} { source /work/obs_gcell_cap.tcl; ot_obsgc_add }"
 
 
+def patch_post_drt(kit, rtr, rec, dry=False, roots=None):
+    """SIGNOFF-INTEG A: before an unrouted kit reaches detail route, its post-route hook is wrapped so the router's database is
+    saved first (tools/die_plan/route_prehook.py).  Not wrapped = the sign-off reports the drc check NOT RUN, never a PASS."""
+    import importlib.util
+    here = os.path.dirname(os.path.abspath(__file__))
+    for p in (os.path.join(here, "..", "die_plan", "route_prehook.py"), src_file(rtr, "tools/die_plan/route_prehook.py", roots)):
+        if os.path.isfile(p):
+            spec = importlib.util.spec_from_file_location("route_prehook_kfr", p)
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+            break
+    else:
+        print("KIT_FLOW_REFRESH OT_PREHOOK unavailable (no route_prehook.py): post-route hook left as is", flush=True)
+        return False
+    info = mod.wrap(kit, write=(lambda p, d: None) if dry else _put, read=_cur)
+    if not info or info["status"] == "already":
+        return False
+    mod.announce(kit, info)
+    if info["status"] != "wrapped":
+        return False
+    rec["replaced"].append({"file": "config.mk", "src": "tools/die_plan/route_prehook.py", "old": info["original"],
+                            "new": mod.NAME, "from": "always-patch"})
+    return True
+
+
 def patch_obs_hook(kit, rec, dry=False):
     """FLOW-OPS-1000: a kit grt_pre.tcl from before f56d99cf55 (it holds the PG-track-truth hook, ot_pgtt_add, but no obs_gcell_cap source) gets the
     obs_gcell_cap line at its END, which is where rt's grt_pre.tcl has it (after PG-track-truth, before global_route).  OT_OBS_GCELL_CAP=0 still turns
@@ -500,6 +525,8 @@ def always_pass(kit, rtr, rec, dry=False, roots=None):
         out.append("obs_hook")
     if patch_rc_wire_cal(kit, rtr, rec, dry, roots):
         out.append("rc_wire_cal.tcl")
+    if patch_post_drt(kit, rtr, rec, dry, roots):
+        out.append("config.mk")
     return out
 
 
