@@ -18,7 +18,7 @@ translate on the site grid), ft_slots bit sites and registers under a new core b
 base rows (REFUSED); 0 cycles are added by the lane re-site (a lane path needing a hop over 405 um refuses).
 
   survey PLAN [--types RE] --json OUT                        per type: intruding lanes, in-outline slots, growth needed
-  court  PLAN PLAN_OUT REPORT --types T,.. [--root TREE]     row-script form ({in} {out} {report})
+  court  PLAN PLAN_OUT REPORT --types T,.. [--root TREE]     row-script form ({in} {out} {report}); --anywhere = tier 2
   move   PLAN PLAN_OUT REPORT --move TYPE:INST:DX,DY ...     rigid moves of any hard cores
   check  PLAN --base BASE [--types RE] [--json OUT] [--root TREE] [--reach]   exit 1 on any stale / worse item
 """
@@ -91,25 +91,31 @@ def intruders(t, rect):
                   key=lambda n: lbox_of(lanes_of(t)[n])[1])
 
 
-def court_slots(t, rect, moving, extra_w=0.0):
-    """greedy nearest legal origin for each moving lane; -> ({inst: (x, y)}, [lanes without a slot])"""
+def court_slots(t, rect, moving, extra_w=0.0, anywhere=False, banned=None):
+    """greedy nearest legal origin for each moving lane; -> ({inst: (x, y)}, [lanes without a slot]).  Tier 1 (the
+    probed form): lane side of the vn face only.  anywhere=True (tier 2, a lane with no tier-1 slot): any legal origin
+    outside the court.  extra_w: outline growth on the lane side (die re-floor sizing).  banned {inst: [(x, y)]}: origins
+    within 100 um of one are skipped (a slot the re-site refused)."""
     W, Ht = t["outline_um"]
-    W += extra_w
+    a = vn_a(t)
+    east = rect[0] >= a[2] - 0.01
+    face = rect[0] if east else rect[2]
+    xmin = LR.EDGE if east else LR.EDGE - extra_w
+    if east:
+        W += extra_w
     L = lanes_of(t)
     fixed = [lbox_of(h) for n, h in L.items() if n not in moving]
     other = [b[1:] for b in H.boxes(t) if not H.LN.search(b[0])]
     bands = H.band_rects(t)
     ft = LR.ft_points(t)
-    a = vn_a(t)
-    east = rect[0] >= a[2] - 0.01
-    face = rect[0] if east else rect[2]
     taken, out, left = list(fixed), {}, []
     for n in moving:
         h = L[n]
         b0 = lbox_of(h)
         w, hh = b0[2] - b0[0], b0[3] - b0[1]
         best = None
-        for i in range(1, int((W - w - LR.EDGE) / G) + 1):
+        ban = (banned or {}).get(n, [])
+        for i in range(int(math.ceil(xmin / G - 1e-6)), int((W - w - LR.EDGE) / G) + 1):
             x = round(i * G, 3)
             if x + w > W - LR.EDGE + 1e-6:
                 continue
@@ -119,7 +125,9 @@ def court_slots(t, rect, moving, extra_w=0.0):
                 if best is not None and d >= best[0]:
                     continue
                 r = (x, y, x + w, y + hh)
-                if (x < face - 1e-6 if east else x + w > face + 1e-6):     # lane side of the vn face only, never over / beside vn
+                if not anywhere and (x < face - 1e-6 if east else x + w > face + 1e-6):     # tier 1: lane side of the vn face
+                    continue
+                if any(abs(x - bx) + abs(y - by) < 100.0 for bx, by in ban):
                     continue
                 if y + hh > Ht - LR.EDGE + 1e-6 or hit(r, rect) or any(hit(r, o, LR.OBS_GAP - 1e-6) for o in other) or any(hit(r, o, LR.BAND_GAP - 1e-6) for o in bands):
                     continue
@@ -320,8 +328,10 @@ def resite_banks(t, base, moved):
                     off = (0.0, 0.0)
                 cur = centroid(b)
                 target = (new[0] + off[0] - cur[0], new[1] + off[1] - cur[1])
-            elif inst in moved:
-                return rep, f"lane bank {b['id']} has no station stage to follow"
+            elif inst in moved and not new:
+                if station_site(t, ln, c, 0) is None:
+                    return rep, f"lane bank {b['id']} has no station rows to follow"
+                target = moved[inst][1]                   # a stage past the station depth stands at the lane end
         else:
             bb = bank_box(b)
             for n, (ob, d) in moved.items():
@@ -432,6 +442,33 @@ def apply_moves(P, tn, moves, root=None):
     return r
 
 
+def apply_court(P, tn, rect, mv, root=None, anywhere=False, tries=8):
+    """slots for the intruding lanes, applied; a slot whose re-site refuses is banned and the search repeats"""
+    banned, r = {}, None
+    for _ in range(tries):
+        t = P["partition_types"][tn]
+        sl, left = court_slots(t, rect, mv, banned=banned)
+        tier = 1
+        if left and anywhere:
+            more, left = court_slots(t, rect, mv, banned=banned, anywhere=True)
+            sl, tier = more, 2
+        if left:
+            return r or dict(type=tn, result=f"REFUSED no slot for {left} (tier {2 if anywhere else 1}; outline growth)")
+        r = apply_moves(P, tn, sl, root)
+        r["tier"] = tier
+        if r["result"] == "moved":
+            return r
+        m = re.search(r"(g_ln\[\d+\]|ln_\d+_|g_ln_\d+_)", r["result"])
+        if not m:
+            return r
+        k = int(re.search(r"\d+", m[1])[0])
+        bad = next((n for n in sl if n.endswith("g_ln[%d].u_l" % k)), None)
+        if bad is None:                                  # a lane that did not move: nothing to ban
+            return r
+        banned.setdefault(bad, []).append(sl[bad])
+    return r
+
+
 # ------------------------------------------------------------------------------------------------- check
 def stale_items(t):
     """{family: set of keys} of sites standing inside a core box, and rows over reach: what a move leaves behind"""
@@ -531,12 +568,19 @@ def check_type(tn, t, base):
                 counts={k: [len(b[k]), len(a[k])] for k in a}, bank_drift_max_um=[round(max(d0.values(), default=0), 1), round(max(d.values(), default=0), 1)])
 
 
+def plan_env(plan, root):
+    """a temporary plan copy resolves its side files (core pin tables, sink bins) where the ORIGINAL plan did"""
+    os.environ.setdefault("OT_PLAN_ROOT", str(Path(plan).resolve().parent))
+    if root:
+        os.environ.setdefault("OT_REPO_ROOT", str(Path(root).resolve()))
+
+
 def reach_run(mode, plan, types, root, out_dir, extra=()):
     rex = "^(%s)$" % "|".join(map(re.escape, types))
     j = Path(out_dir) / f"reach_{mode}_{Path(plan).stem}.json"
     cmd = [sys.executable, "-B", str(HERE / "reach_fix.py"), mode, str(plan), "--types", rex, "-j", "4"] + (["--repo", root] if root else [])
     cmd += (["--json", str(j)] if mode == "check" else ["--event", str(j)]) + list(extra)
-    p = subprocess.run(cmd, capture_output=True, text=True)
+    p = subprocess.run(cmd, capture_output=True, text=True)      # OT_PLAN_ROOT / OT_REPO_ROOT: set by plan_env (the temp plans stand outside the tree)
     if not j.exists():
         raise SystemExit(f"reach_fix {mode} rc {p.returncode}: {p.stderr[-2000:]}")
     return json.loads(j.read_text()), p.returncode
@@ -584,6 +628,7 @@ def main():
     ap.add_argument("--move", action="append", default=[])
     ap.add_argument("--root", default=None)
     ap.add_argument("--base")
+    ap.add_argument("--anywhere", action="store_true", help="court: tier 2 slots (outside the court, any side of vn) when no lane-side slot exists")
     ap.add_argument("--json")
     ap.add_argument("--court", type=float, default=COURT)
     ap.add_argument("--margin", type=float, default=MARGIN)
@@ -604,9 +649,10 @@ def main():
             r = dict(type=tn, court=[round(v, 2) for v in rect], intruders=len(mv), placed=len(sl), outline=t["outline_um"], grow_x_um=0.0)
             if left:
                 east = rect[0] >= vn_a(t)[2] - 0.01
+                r["tier2_fits"] = not court_slots(t, rect, mv, anywhere=True)[1]
                 for k in range(1, 4):
                     g = k * math.ceil((LR.LW + LR.COL_GAP) / G) * G
-                    if east and not court_slots(t, rect, mv, g)[1]:
+                    if not court_slots(t, rect, mv, g)[1]:
                         r["grow_x_um"] = round(g, 2)
                         break
                 else:
@@ -629,6 +675,7 @@ def main():
             print("LEAF_RESITE_CHECK", tn, "PASS" if r["pass"] else "FAIL", r["fail"][:6])
         fail = [r for r in rep if not r["pass"]]
         if a.reach:
+            plan_env(a.base, a.root)
             with tempfile.TemporaryDirectory() as tmp:
                 f, tab = reach_compare(a.base, a.plan, types, a.root, tmp)
             f += anchor_check(a.plan, types, a.root)
@@ -637,17 +684,16 @@ def main():
             fail += f
         json.dump(rep, open(a.json, "w"), indent=1) if a.json else None
         return 1 if fail else 0
+    plan_env(a.plan, a.root)
     base = copy.deepcopy(P)
     jobs = {}
     if a.cmd == "court":
         for tn, t in sel(P, a.types):
             rect = court_rect(t, a.court, a.margin)
-            mv = intruders(t, rect)
-            sl, left = court_slots(t, rect, mv)
-            if left or not mv:
-                jobs[tn] = f"REFUSED no slot for {left} (outline growth: die re-floor)" if left else "clean"
+            if not intruders(t, rect):
+                jobs[tn] = "clean"
             else:
-                jobs[tn] = sl
+                jobs[tn] = ("court", rect, intruders(t, rect))
     else:
         for m in a.move:
             tn, inst, d = m.split(":")
@@ -658,7 +704,12 @@ def main():
             jobs.setdefault(tn, {})[h["inst"]] = (round(h["origin_um"][0] + dx, 4), round(h["origin_um"][1] + dy, 4))
     rep = []
     for tn, j in jobs.items():
-        r = dict(type=tn, result=j) if isinstance(j, str) else apply_moves(P, tn, j, a.root)
+        if isinstance(j, str):
+            r = dict(type=tn, result=j)
+        elif isinstance(j, tuple):
+            r = apply_court(P, tn, j[1], j[2], a.root, anywhere=a.anywhere)
+        else:
+            r = apply_moves(P, tn, j, a.root)
         rep.append(r)
         print("LEAF_RESITE", tn, r["result"], {n.split(".")[-2] + "." + n.split(".")[-1] if "." in n else n: v[1] for n, v in r.get("moves", {}).items()},
               "banks", r.get("banks"), "lane_rows", len(r.get("lane_rows") or []))
