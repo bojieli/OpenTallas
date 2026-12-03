@@ -1,0 +1,17 @@
+{
+ "schema": "opentallas.s81.station_view_depth.v1",
+ "module": "ot_s81_sstn_payload536",
+ "depth": {
+  "o": 2
+ },
+ "flops": 1072,
+ "netlist_sha256": "8e333dbb8eb1aab258f1808e868ed166f1d205487718814727eb68d0c3c5de70",
+ "netlist_origin": "intel2:/srv/opentallas-scratch2/claude/counted/s81/ot_s81_sstn_payload536/kit_e1027/run/results/asap7/kl_ot_s81_sstn_payload536_r2/base/6_final.v",
+ "db_sha256": "4508bc7cafa28ae278bef594493cf29aeee9f196771d4e31e1a3870cab88e679",
+ "db_basis": "signed record 143e8a50 (netlist 8e333dbb). The view signoff.json 76c828cf names the s81-eco-1-1027 e2 path of the same kit; its cells 10409, pg_terms, TT/FF WNS and insertion (n 1072) equal record 143e8a50. Identity by those figures, not by an ODB hash in the view.",
+ "view_lib_sha256": {
+  "ot_s81_sstn_payload536_ff.lib": "85a6f0cc037fda6ba4906a5bc1e3b58efa7b8c029632f8f852f13dc0be1abfd6",
+  "ot_s81_sstn_payload536_tt.lib": "d212a0dd782a6f7e2985f656c5d4fb4b569d8620827a696c66d84b6d41c5aaed"
+ },
+ "method": "frame_station_depth_check.py netlist trace: DFF D->Q crossings from each output bit to its input port"
+}

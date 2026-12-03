@@ -1,0 +1,21 @@
+compared cycles 3960
+                gate    cc mismatch cycles by edges L: L1=3959 L2=0 L3=3959 L4=3959
+                gate    xa mismatch cycles by edges L: L1=3960 L2=0 L3=3960 L4=3960
+                gate    xb mismatch cycles by edges L: L1=3960 L2=0 L3=3960 L4=3960
+                gate    so mismatch cycles by edges L: L1=2923 L2=0 L3=2923 L4=2916
+               rtl_main cc mismatch cycles by edges L: L1=3959 L2=0 L3=3959 L4=3959
+               rtl_main xa mismatch cycles by edges L: L1=3960 L2=0 L3=3960 L4=3960
+               rtl_main xb mismatch cycles by edges L: L1=3960 L2=0 L3=3960 L4=3960
+               rtl_main so mismatch cycles by edges L: L1=2923 L2=0 L3=2923 L4=2916
+               rtl_9cb  cc mismatch cycles by edges L: L1=0 L2=3959 L3=3959 L4=3960
+               rtl_9cb  xa mismatch cycles by edges L: L1=0 L2=3960 L3=3960 L4=3960
+               rtl_9cb  xb mismatch cycles by edges L: L1=0 L2=3960 L3=3960 L4=3960
+               rtl_9cb  so mismatch cycles by edges L: L1=0 L2=2923 L3=2917 L4=2958
+rtl_main+DATA_1FLOP_MUT cc mismatch cycles by edges L: L1=0 L2=3959 L3=3959 L4=3960
+rtl_main+DATA_1FLOP_MUT xa mismatch cycles by edges L: L1=0 L2=3960 L3=3960 L4=3960
+rtl_main+DATA_1FLOP_MUT xb mismatch cycles by edges L: L1=0 L2=3960 L3=3960 L4=3960
+rtl_main+DATA_1FLOP_MUT so mismatch cycles by edges L: L1=2923 L2=0 L3=2923 L4=2916
+LOCKSTEP gate vs rtl_main (cc,xa,xb,so): mismatching cycles 0
+NEGCTL   gate vs rtl_9cb  (cc,xa,xb)   : mismatching cycles 3960
+NEGCTL   gate vs 1FLOP_MUT (cc,xa,xb)  : mismatching cycles 3960
+tb.sv:42: $finish called at 44100000 (1ps)
