@@ -1350,3 +1350,9 @@
   NO-PROGRESS intel2 svc_hi_dsdv_svc_rs__t6 3_5_place_dp stage 40.6 h job 43.7 h: no new meaningful log line for 40.6 h; last: [INFO DPL-1101] Legalizing using diamond search.
   NO-PROGRESS epyc7 kv_c0d7 drt stage 37.3 h job 37.3 h: no new meaningful log line for 36.7 h; last: [INFO DRT-0195] Start 0th optimization iteration.
   NO-PROGRESS epyc9 s81_c085 drt stage 37.3 h job 37.3 h: no new meaningful log line for 20.2 h; last: elapsed time = 24:05:24, memory = 115066.14 (MB).
+- 2026-12-03 10:22 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-03 10:22 PST: 272 running jobs, PROGRESSING 245, PLATEAU 5, SLOW 17, NO-PROGRESS 5 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS intel1 kv_c0d7 STATUS stage 56.6 h job 56.6 h: no new meaningful log line for 46.6 h; last: 2026-12-01 11:45:22 PST done
+  NO-PROGRESS intel2 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 42.4 h job 44.9 h: no new meaningful log line for 42.4 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS intel2 svc_hi_dsdv_svc_rs__t6 3_5_place_dp stage 41.6 h job 44.7 h: no new meaningful log line for 41.6 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc7 kv_c0d7 drt stage 38.3 h job 38.3 h: no new meaningful log line for 37.7 h; last: [INFO DRT-0195] Start 0th optimization iteration.
+  NO-PROGRESS epyc9 s81_c085 drt stage 38.3 h job 38.3 h: no new meaningful log line for 20.3 h; last: elapsed time = 24:05:24, memory = 115066.14 (MB).
