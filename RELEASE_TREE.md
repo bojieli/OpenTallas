@@ -5,31 +5,29 @@
 Plans 11:36: count 152 flat (S81 50/58 + 4/205 types, HEAD 4/4 + 12/25, QC 16/19, KV 26/32, HBM 40/103). Merged I118-I126 since 10:40: QC coll_core fold + ring ff class (tag e-qc), KV PV taps (tag b-kv), HEAD l48ue (tag a-head), wave prune + resume fixes. 9 core gaps from CORE-FORMS-2 all owned. intel2 scratch2 142 after 49 GB move.
 
 <!-- BREAKDOWN BEGIN -->
-## FAILURES · unsigned cores and types by class (auto, 2026-12-03 07:09 PST)
-count_hourly: signed any plan 632 | current plan 501 | deferred re-sign 13 (head 5, kv 1, qc 7) | retired-plan 118 (head 2, kv 13, qc 74, s81 29)
+## FAILURES · unsigned cores and types by class (auto, 2026-12-03 08:09 PST)
+count_hourly: signed any plan 633 | current plan 502 | deferred re-sign 13 (head 5, kv 1, qc 7) | retired-plan 118 (head 2, kv 13, qc 74, s81 29)
 - [ ] FAIL.S81.CORES 72/72 signed · open: none
-- [ ] FAIL.S81.TYPES 47/402 signed · kit rows: running 208 · held by die owner (plan event pending) 94 (bk_sel__t2, +93) · running (lint advisory) 28 (col_h10_r0_p4__t1__pvd8c0565f, +27) · placed, route held 16 (col_h10_r0_p4__t1__pvcc166a6d, +15) · macro placement 5 (svc_lo_dsdv_svc_rs__t3, +4) · CLAND ring band 2 (col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97, +1) · other flow error 1 (col_h9_r1__t1__cl49d7a23e__pv4108910d)
+- [ ] FAIL.S81.TYPES 47/402 signed · kit rows: running 198 · held by die owner (plan event pending) 94 (bk_sel__t2, +93) · placed, route held 28 (col_h10_r0_p4__t1__pvcc166a6d, +27) · running (lint advisory) 26 (col_h10_r0_p4__t1__pvd8c0565f, +25) · macro placement 5 (svc_lo_dsdv_svc_rs__t3, +4) · CLAND ring band 2 (col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97, +1) · other flow error 1 (col_h9_r0_p5__t1__pv35382794)
 - [ ] FAIL.HEAD.CORES 5/5 signed · open: none
 - [ ] FAIL.HEAD.TYPES 24/27 signed · kit rows: other flow error 1 (hd_host_e) · running 1 · running (lint advisory) 1 (hd_lep0N)
 - [ ] FAIL.QC.CORES 69/69 signed · open: none
-- [ ] FAIL.QC.TYPES 95/126 signed · kit rows: running 14 · other flow error 9 (cbn_q00__cl622f65d2, +8) · detail route error (placed) 2 (cbf_q11, +1) · placed, route held 2 (cbf_q00__cl870de686, +1) · held by die owner (plan event pending) 2 (cbn_q11__cl5cc92dfe, +1) · infra (relaunch queued) 1 (cbn_q01__cld9ff4c40)
+- [ ] FAIL.QC.TYPES 96/126 signed · kit rows: running 13 · other flow error 10 (cbn_q00__cl622f65d2, +9) · detail route error (placed) 2 (cbf_q11, +1) · placed, route held 2 (cbf_q00__cl870de686, +1) · held by die owner (plan event pending) 2 (cbn_q11__cl5cc92dfe, +1)
 - [ ] FAIL.KV.CORES 84/84 signed · open: none
-- [ ] FAIL.KV.TYPES 10/93 signed · kit rows: running 36 · placed, route held 22 (kv3_hg_v1p2, +21) · running (lint advisory) 10 (kv3_hg, +9) · detail_place 5 (kv3_hgi_v5, +4) · other flow error 4 (kv3_hg_v1__r889141819, +3) · detail route error (placed) 3 (kv3_hgi, +2) · held by die owner (plan event pending) 2 (kv3_hub_C, +1)
+- [ ] FAIL.KV.TYPES 10/93 signed · kit rows: running 34 · placed, route held 25 (kv3_hg_v1p2, +24) · running (lint advisory) 10 (kv3_hg, +9) · detail_place 5 (kv3_hgi_v5, +4) · detail route error (placed) 3 (kv3_hgi, +2) · other flow error 3 (kv3_hg_v1__r889141819, +2) · held by die owner (plan event pending) 2 (kv3_hub_C, +1)
 - [ ] FAIL.HBM.CORES 91/119 signed · open: no kit-wave row 13 (accel_smh_pt_w, hfd_coll_q3_body_ctl, hgi_sfu_opsa_group0, +10) · running, no result 9 (hfd_coll_q2n2_vm_core, hfd_hgi_vms_glue_nw_t, hgi_coll_tkm_m_tp192__root, +6) · cancelled (superseded) 5 (hnx_vms_bank_q0_faces__vecd4ae) · shape: over cells/util/congestion 1 (hgi_dma_back_static_vp4_banks_cp)
 - [ ] FAIL.HBM.TYPES 4/81 signed · kit rows: cancelled (superseded) 101 (NE_io, +100) · held by die owner (plan event pending) 5 (q_b002, +4)
-### STALE · unsigned plan cores/types with no live job and no kit-wave row change >= 6 h: 1 current-event (live check: ps/systemd/docker on all hosts; wave state: hub; full list lanes/STALE.tsv)
-- [ ] STALE.QC 1 (cores 0, types 1) · by owner: QC-INT-R3 1
-  - type sle_ctl__cla4f6f12f · FAIL place PLAN @ 2026-12-02 19:43 (11.4h) · owner QC-INT-R3
+### STALE · unsigned plan cores/types with no live job and no kit-wave row change >= 6 h: 0 current-event (live check: ps/systemd/docker on all hosts; wave state: hub; full list lanes/STALE.tsv)
 ### TOOLS-LAG · die tool fixes missing from the pinned trees
-- TOOLS-LAG qwen_compute 2 commits / missing none
-- TOOLS-LAG qwen_kvsys 2 commits / missing none
-- TOOLS-LAG s81 2 commits / missing none
-- TOOLS-LAG s81_head 2 commits / missing none
+- TOOLS-LAG qwen_compute 3 commits / missing none
+- TOOLS-LAG qwen_kvsys 3 commits / missing none
+- TOOLS-LAG s81 3 commits / missing none
+- TOOLS-LAG s81_head 3 commits / missing none
 ### TAP-INSERTION · measured per-tap insertion after CTS (advisory)
-- TAP-INSERTION qwen_compute: 6369 taps in 51 types, 60 over 1650 sinks; insertion max 493 ps (p50 267, p90 285), skew max 139 ps; oversized taps: ins max 348 ps, skew max 59 ps
-- TAP-INSERTION qwen_kvsys: 3207 taps in 24 types, 39 over 1650 sinks; insertion max 580 ps (p50 257, p90 269), skew max 213 ps; oversized taps: ins max 428 ps, skew max 99 ps
-- TAP-INSERTION s81: 6667 taps in 85 types, 77 over 1650 sinks; insertion max 806 ps (p50 454, p90 467), skew max 213 ps; oversized taps: ins max 652 ps, skew max 213 ps
-- TAP-INSERTION s81_head: 466 taps in 18 types, 0 over 1650 sinks; insertion max 576 ps (p50 457, p90 467), skew max 132 ps; oversized taps: ins max - ps, skew max - ps
+- TAP-INSERTION qwen_compute: 6015 taps in 48 types, 60 over 1650 sinks; insertion max 493 ps (p50 266, p90 283), skew max 139 ps; oversized taps: ins max 348 ps, skew max 59 ps
+- TAP-INSERTION qwen_kvsys: 2488 taps in 20 types, 30 over 1650 sinks; insertion max 580 ps (p50 257, p90 269), skew max 213 ps; oversized taps: ins max 400 ps, skew max 99 ps
+- TAP-INSERTION s81: 6764 taps in 84 types, 69 over 1650 sinks; insertion max 806 ps (p50 453, p90 467), skew max 248 ps; oversized taps: ins max 652 ps, skew max 213 ps
+- TAP-INSERTION s81_head: 374 taps in 16 types, 0 over 1650 sinks; insertion max 576 ps (p50 457, p90 467), skew max 132 ps; oversized taps: ins max - ps, skew max - ps
 <!-- BREAKDOWN END -->
 
 ## EDIT · rules
