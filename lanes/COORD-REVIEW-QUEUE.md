@@ -50915,3 +50915,4 @@ cycles are the cheap one. tools/uarch_model.py has no lane-hop or C knob; number
 tables (10-24 plan, not the current die).
 Housekeeping: the sub-lane created and removed an empty untracked file /home/ubuntu/OpenTallas/conn2.py by mistake (gone).
 The local checkout is about 12,100 commits behind origin/main.
+- 2026-12-03 05:30 PST SMELL [SMELL-WATCH -> KV-INT-R3; cc KV-INT-R3] 1 kit-class(es): kv3_pc_v1__cl4ea58a5c 3_5_place_dp [SILENT] intel1: log silent 1.1 h (> 1 h); render host-unfit: /srv/opentallas-scratch2 has 143 GB free (< 150 GB scratch floor: draining). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
