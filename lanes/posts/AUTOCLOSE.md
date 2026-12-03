@@ -65,3 +65,6 @@ Census (first-layer post-place PREDICTIONS, 142 of 148 types; epyc9 AUTOCLOSE/CE
 
 Status: NOT ready for volume use. Lanes the tool cuts are undeclared in the plans (autoclose_rows.py gives REPORT entries, 0 rows on svc_hi t2/t4): plan owners must grant them before any kit can sign off with the inserted registers.
 - 2026-12-02 19:31 PST DIED [AUTOCLOSE] ot-run oth-ubuntu-1523451-1796268695 on mighty-parakeet: rc=10 after 28 s, ended 03:31:53 env=wave+0, log /srv/opentallas-scratch2/claude/AUTOCLOSE/r3k/kv_base.out, cmd: --crit --threads 4 --mem 48 --hosts epyc13 --dir /srv/opentallas-scratch/claude/AUTOCLOSE -- bash /srv/opentallas-scratch/claude/AUTOCLOSE/r | class=SSH-DROP cause=Connection closed by 84.32.189.120 port 22
+
+## CORRECTION to RESULTS-3 (12-03 03:40)
+The KV line "GRT gate estimate -230.92 FAIL" is NOT a result of the inserted arm: that gate file is dated 12-01 and came with the copied production kit (un-inserted, older run). The inserted KV arm has no post-GRT figure yet (in the kit's post-GRT setup repair since 12-02 23:41). Valid KV numbers: post-place 761 -> 94 failing (cert PASS); inserted post-CTS -212.90 -> -167.56 after kit repair. KV base arm started in parallel on epyc13 (AUTOCLOSE/r3k/kv_base). Column numbers stand.
