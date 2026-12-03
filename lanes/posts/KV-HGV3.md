@@ -1,0 +1,1 @@
+- 2026-12-03 14:24 PST DONE [KV-HGV3] ot-run oth-ubuntu-3750151-1796336136 on civil-redfish: rc=0 after 542 s, ended 22:24:35, log /srv/opentallas-scratch2/claude/KV-HGV3/dump/whatif.log, cmd: --mem 24 --threads 4 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/KV-HGV3/dump -- docker run --rm -v /srv/opentallas-scratch2/claude
