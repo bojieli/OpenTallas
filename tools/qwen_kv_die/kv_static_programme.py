@@ -595,31 +595,55 @@ def plan_pc_landing_extra(plan_path=None):
     return n
 
 
-GROUP_PORTS = ('i_grp', 'i_grp_c', 'i_grp_f')    # i_grp = the logical core port (row PC-OPC-STAGE); _c / _f = the physical split views
+GROUP_SOURCES = frozenset(f'o_pc{q}' for q in range(4))
+GROUP_PORTS = ('i_grp', 'i_grp_c', 'i_grp_f')
+
+
+def plan_pc_group_depths(plan_path=None):
+    """Return the group-bus relay depth of every deployed PC type.
+
+    A type may declare its matched extra stage at the four SLG outputs or at
+    the receiving logical or split PCC/PCF ports. An undeclared group has no
+    extra stage. A plan with no physical instances, such as a unit-test plan,
+    uses the supplied type records.
+    """
+    path = plan_path or os.environ.get('OT_KV_PLAN_JSON')
+    if not path:
+        return {}
+    plan = json.loads(Path(path).read_text())
+    types = plan.get('partition_types') or {}
+    placed = plan.get('partitions')
+    names = types if placed is None else {part['type'] for part in placed}
+    result = {}
+    for tn in sorted(n for n in names if n.startswith('kv3_pc')):
+        if tn not in types:
+            raise ValueError(f'{tn}: deployed PC type is missing its plan record')
+        rows = types[tn].get('relay_depth') or []
+        sources = [r for r in rows if r.get('inst') in ('slg', 'u_slg')
+                   and r.get('side', 'source') == 'source' and r.get('port') in GROUP_SOURCES]
+        sinks = [r for r in rows if r.get('side') == 'sink' and r.get('port') in GROUP_PORTS]
+        if sources and (sinks or len(sources) != len(GROUP_SOURCES)
+                        or {r['port'] for r in sources} != GROUP_SOURCES):
+            raise ValueError(f'{tn}: expected exactly one source relay_depth row for each slg.o_pc bus')
+        depths = [r['D'] for r in sources or sinks]
+        if any(type(d) is not int or not 0 <= d <= 8 for d in depths):
+            raise ValueError(f'{tn}: group-bus relay_depth D must be an integer 0..8')
+        distinct = set(depths)
+        if len(distinct) > 1:
+            raise ValueError(f'{tn}: group-bus relay_depth rows carry different D {sorted(distinct)}')
+        result[tn] = distinct.pop() if distinct else 0
+    return result
 
 
 def plan_pc_group_extra(plan_path=None):
-    """KVT-PC-HSL 12-01 (row PC-OPC-STAGE): extra register stages of the slg o_pc<q> group buses -> kvpc<q> / kvpc<q>_f core ports i_grp_c /
-    i_grp_f of the kv3_pc types, read from the plan's relay_depth rows (side sink, D) of the plan named by OT_KV_PLAN_JSON (or plan_path).
-    Every group port of every pc type must carry the same D (the four buses keep their alignment); no rows / no plan = 0 (unchanged).
-    The command words reach the HBM controller calendar pin that many edges later: cal_pin_edges(pr) = CAL_PIN_EDGES + this."""
-    path = plan_path or os.environ.get('OT_KV_PLAN_JSON')
-    if not path:
-        return 0
-    plan = json.loads(Path(path).read_text())
-    ds = set()
-    for tn, t in (plan.get('partition_types') or {}).items():
-        if not tn.startswith('kv3_pc'):
-            continue
-        ds |= {r['D'] for r in t.get('relay_depth') or [] if r.get('port') in GROUP_PORTS and r.get('side') == 'sink'}
-    if not ds:
-        return 0
-    if len(ds) != 1:
-        raise ValueError(f'group-bus relay_depth rows carry different D {sorted(ds)}: the four o_pc buses must stay aligned')
-    n = ds.pop()
-    if type(n) is not int or not 0 <= n <= 8:
-        raise ValueError(f'group-bus relay_depth D {n!r}: integer 0..8 expected')
-    return n
+    """Return the one group-bus depth supported by the shared HBM calendar."""
+    by_type = plan_pc_group_depths(plan_path)
+    depths = set(by_type.values())
+    if len(depths) <= 1:
+        return depths.pop() if depths else 0
+    summary = '; '.join(f'D={depth}: {", ".join(name for name, d in by_type.items() if d == depth)}'
+                        for depth in sorted(depths))
+    raise ValueError(f'shared PC calendar needs one group-bus depth across deployed types ({summary})')
 
 
 def cal_pin_edges(pr):
