@@ -5,7 +5,7 @@ Runs on the signed-export machine (it holds the routed databases).  A record nee
 no row of the hub's lanes/MERGED-DRC.tsv names its ODB or record sha.
 
   merged_drc_queue.py list                      what is waiting
-  merged_drc_queue.py audit [--results-from HOST:DIR]... [--counted FILE] [--bind-signoff | --publish [--unproven]]
+  merged_drc_queue.py audit [--results-from HOST:DIR]... [--counted FILE] [--publish [--unproven]]
                                                 read-only: which PASS rows judged exactly the databases the bound views were
                                                 cut from; --publish appends NONEXACT rows (the PASS rows stay as written)
   merged_drc_queue.py run [--max N]             stage on the build host, run (ot-run), publish verdict rows
@@ -85,7 +85,6 @@ def exports(export=EXPORT):
             continue
         m = re.search(r"(?:^|\s)([\w.-]+):(/\S+?)(?:signoff\.json)?(?:\s|$)", row.get("src") or "")
         out.append(dict(die=row["die"], element=row["element"], odb_sha=row["sha256"], record=row.get("record") or "",
-                        size=int(row.get("size") or 0),
                         signoff_sha=hashlib.sha256(raw).hexdigest(),     # older index rows leave `record` empty
                         dir=str(d), where="%s:%s" % (m.group(1), os.path.dirname(m.group(2) + "signoff.json")) if m else "-",
                         signoff=rec))
@@ -404,7 +403,7 @@ def run_one(u, units):
 
 
 AUDIT_REMOTE = r'''
-def audit_scan(root, hash_parent=True):
+def audit_scan(root):
     import glob, hashlib, json, os, time
     done = {}
 
@@ -435,26 +434,22 @@ def audit_scan(root, hash_parent=True):
             odb = os.path.join(work, "core", str(s.get("core")), "6_final.odb")
             if s.get("core") and not s.get("core_odb_sha256") and os.path.isfile(odb):
                 s["judged_odb_sha256"] = digest(odb)
-        # which parent the run was of: the sha256 it recorded, else the database and sign-off it was given
-        given = str(rec.get("odb") or "")
-        parent = rec.get("odb_sha256") or (digest(given) if hash_parent and os.path.isfile(given) else None)
-        so = os.path.join(os.path.dirname(given), "signoff.json")
-        print(json.dumps(dict(name=os.path.basename(d), verdict=rec.get("verdict"), static=static, parent_odb_sha256=parent,
-                              signoff_sha256=digest(so) if os.path.isfile(so) else None,
-                              parent_size=os.path.getsize(given) if os.path.isfile(given) else None,
+        # which parent the run was of: the database sha256 it recorded (newer runs), else the DEF sha256 its DRC verdict bound
+        print(json.dumps(dict(name=os.path.basename(d), verdict=rec.get("verdict"), static=static,
+                              parent_odb_sha256=rec.get("odb_sha256"),
+                              parent_def_sha256=(rec.get("mgd") or {}).get("parent_def_sha256"),
                               tool=str((rec.get("mgd") or {}).get("tool_sha256") or "")[:12],
                               date=time.strftime("%Y-%m-%d", time.gmtime(os.path.getmtime(f))),
                               geom={m: geom_of_view(v) for m, v in views.items() if m in static})))
 '''
 
 
-def judged_runs(location, hash_parent=True):
+def judged_runs(location):
     """record.json (and the geometry the router saw, the judged databases and the parent) of every PASS / NA run under HOST:DIR"""
     host, _, root = location.partition(":")
     src = tool_src("view_sources.py").read_text().split('if __name__ == "__main__":')[0] + AUDIT_REMOTE
     return [json.loads(line) for line in sh(host, "python3 -I - %s" % shlex.quote(root),
-                                            src + "\nimport sys\naudit_scan(sys.argv[1], %r)\n" % hash_parent,
-                                            timeout=6 * 3600).splitlines()]
+                                            src + "\nimport sys\naudit_scan(sys.argv[1])\n", timeout=3600).splitlines()]
 
 
 def named(units, prefixes):
@@ -466,17 +461,43 @@ def named(units, prefixes):
     return list(out.values())
 
 
+def export_def_sha(unit):
+    """sha256 of the exported unit's routed DEF (streamed, nothing written; cached in STATE), or None when it exports none"""
+    d = unit.get("dir") or ""
+    path = next((os.path.join(d, f) for f in ("6_final.def.zst", "6_final.def") if os.path.isfile(os.path.join(d, f))), None)
+    if path is None:
+        return None
+    cache = STATE / ("defsha-" + unit["odb_sha"][:16])
+    try:
+        return cache.read_text()
+    except OSError:
+        pass
+    if path.endswith(".zst"):
+        h = hashlib.sha256()
+        z = subprocess.Popen(["nice", "zstd", "-dc", "-q", path], stdout=subprocess.PIPE)
+        for chunk in iter(lambda: z.stdout.read(1 << 22), b""):
+            h.update(chunk)
+        if z.wait():
+            return None
+        got = h.hexdigest()
+    else:
+        got = file_sha(path)
+    STATE.mkdir(parents=True, exist_ok=True)
+    cache.write_text(got)
+    return got
+
+
 def run_of(row, runs, unit=None):
-    """the runs that can be the one behind a ledger row: of exactly its ODB, written no later than the day after the row's date,
-    by the tool the row names (when it names one).  With `unit` (--bind-signoff only) a run that recorded no parent sha256 and
-    was not hashed is also bound when the sign-off record and ODB size it was given are the export's."""
+    """the runs that can be the one behind a ledger row: of exactly its parent, written no later than the day after the row's
+    date, by the tool the row names (when it names one).  The parent is known by content: the database sha256 the run
+    recorded, else the DEF sha256 its verdict bound, equal to the exported unit's DEF."""
     out = []
     for r in runs:
-        same = r.get("parent_odb_sha256") == row[0]
-        if not same and unit is not None and r.get("parent_odb_sha256") is None:
-            same = bool(unit.get("signoff_sha") and r.get("signoff_sha256") == unit["signoff_sha"] and unit.get("size")
-                        and r.get("parent_size") == unit["size"])
-        if not same:
+        if r.get("parent_odb_sha256"):
+            if r["parent_odb_sha256"] != row[0]:
+                continue
+        elif not (unit is not None and r.get("parent_def_sha256") and r["name"].rsplit("__", 1)[-1] == row[0][:8]
+                  and export_def_sha(unit) == r["parent_def_sha256"]):
             continue
         if len(row) > 8 and row[8] and r.get("tool") != row[8]:
             continue
@@ -513,21 +534,20 @@ def classify(u, runs, registry):
     return next(k for k in ("NONEXACT", "UNPROVEN", "EXACT") if k in kinds), per
 
 
-def audit(units, rows, locations, counted=None, bind_signoff=False):
+def audit(units, rows, locations, counted=None):
     """every ODB whose deciding ledger verdict is PASS -> dict(unit, row, cls, per, needs_pass, counted)"""
     by_odb = {}
     for u in units:
         by_odb.setdefault(u["odb_sha"], u)
     passes = [(by_odb.get(o), r) for o, r in G.latest_verdicts(rows).items() if r[5] == "PASS"]
-    runs = [run for loc in locations for run in (judged_runs(loc, False) if bind_signoff else judged_runs(loc))
-            if run["verdict"] in ("PASS", "NA")]
+    runs = [run for loc in locations for run in judged_runs(loc) if run["verdict"] in ("PASS", "NA")]
     registry = view_registry({m for u, _ in passes if u for m in G.mgd_hard_macros(u["signoff"])}, units)
     out = []
     for u, r in passes:
         if u is None:
             out.append(dict(unit=None, row=r, cls="NOEXPORT", per={}, needs_pass=False, counted=counted is not None and r[0] in counted))
             continue
-        cls, per = ("EXACT", {}) if G.row_exact(r) else classify(u, run_of(r, runs, u if bind_signoff else None), registry)
+        cls, per = ("EXACT", {}) if G.row_exact(r) else classify(u, run_of(r, runs, u), registry)
         out.append(dict(unit=u, row=r, cls=cls, per=per, needs_pass=G.mgd_needed(u["signoff"]),
                         counted=counted is None or r[0] in counted))
     return out
@@ -577,7 +597,6 @@ def main(argv=None):
     ap.add_argument("--counted", help="audit: json list of counted index rows (sha256) to mark which PASS records are counted")
     ap.add_argument("--publish", action="store_true", help="audit: append NONEXACT rows to the hub ledger")
     ap.add_argument("--unproven", action="store_true", help="audit --publish: also void PASS rows that cannot be proven exact")
-    ap.add_argument("--bind-signoff", action="store_true", help="audit dry run: do not hash parent databases of old runs")
     a = ap.parse_args(argv)
     if a.cmd == "tool-files":
         print("\n".join(tool_files()))
@@ -588,11 +607,7 @@ def main(argv=None):
         counted = None
         if a.counted:
             counted = {r["sha256"] for r in json.loads(Path(a.counted).read_text())}
-        found = audit(units, hub_rows(), a.results_from or ["%s:%s/out/drc" % (HOST, WORK)], counted, a.bind_signoff)
-        if a.bind_signoff:
-            if a.publish:
-                raise SystemExit("--bind-signoff is a quick dry run: publishing needs the parents bound by content")
-            print("runs without a recorded parent sha256 are bound by sign-off record and ODB size (quick dry run)")
+        found = audit(units, hub_rows(), a.results_from or ["%s:%s/out/drc" % (HOST, WORK)], counted)
         print_audit(found)
         if a.publish:
             kinds = ("NONEXACT", "UNPROVEN", "NORECORD") if a.unproven else ("NONEXACT",)

@@ -222,12 +222,15 @@ def test_s3_5_a_run_of_another_parent_tool_or_later_date_is_not_this_rows_run():
         assert Q.run_of(row, [bad]) == []
 
 
-def test_s3_5_the_quick_dry_run_binds_old_runs_by_signoff_and_size_only_when_asked():
+def test_s3_5_an_old_run_is_bound_to_its_parent_by_the_def_its_verdict_judged(tmp_path, monkeypatch):
     row = ["c" * 64, "r", "-", "s81", "col", "PASS", "", "2026-12-01"]
-    old = dict(run_rec(row[0], judged=B, tool=""), parent_odb_sha256=None, signoff_sha256="s" * 64, parent_size=7)
-    u = dict(signoff_sha="s" * 64, size=7)
+    (tmp_path / "6_final.def").write_text("DEF")
+    u = dict(dir=str(tmp_path), odb_sha=row[0])
+    monkeypatch.setattr(Q, "STATE", tmp_path / "state")
+    old = dict(run_rec(row[0], judged=B, tool=""), parent_odb_sha256=None, parent_def_sha256=sha(b"DEF"))
     assert Q.run_of(row, [old]) == [] and Q.run_of(row, [old], u) == [old]
-    assert Q.run_of(row, [old], dict(u, size=8)) == [] and Q.run_of(row, [dict(old, signoff_sha256="t" * 64)], u) == []
+    assert Q.run_of(row, [dict(old, parent_def_sha256="9" * 64)], u) == []
+    assert Q.run_of(row, [dict(old, name="s81__col__dddddddd")], u) == []
     assert Q.run_of(row, [dict(old, parent_odb_sha256="d" * 64)], u) == []
 
 
