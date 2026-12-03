@@ -243,3 +243,60 @@ def test_flat_idx_fit_refuses_any_netlist_difference(old, new, why):
     assert old in b
     with pytest.raises(ValueError, match=why):
         IDX.fit_flat(b.replace(old, new), MC.ROOT)
+
+
+# ---- WR_DATA structural root (S10-SVC 12-03): the name test of pmem_struct replaced by a flop-Q check ----
+WD_Q = "wire [511:0] q;\nreg [511:0] r;\nassign q = r;\nalways @(posedge clk) r <= d;\n"
+def wd_mid(rhs, w=513): return "wire [%d:0] m;\nassign m = %s;\n" % (w - 1, rhs)
+def test_wd_direct(): assert C.flop_root(WD_Q, 'q[511:0]', 512) == 'q'
+def test_wd_alias_concat_chain():
+    s = WD_Q + "wire [804:0] c;\nwire [804:0] c2;\nassign c = {h[290:0], v[0], q[511:0], u[0]};\nassign c2 = c[804:0];\n"
+    assert C.flop_root(s, 'c2[512:1]', 512) == 'q'
+@pytest.mark.parametrize('src,expr', [
+    (WD_Q + wd_mid('q & x', 512), 'm[511:0]'),                                              # logic cell
+    (WD_Q + wd_mid("s[0] ? q : z", 512), 'm[511:0]'),                                       # mux
+    (WD_Q + wd_mid('~q', 512), 'm[511:0]'),                                                 # inverter
+    (WD_Q.replace('always @(posedge clk) r <= d;', 'always @(*) if (en) r <= d;'), 'q[511:0]'),   # latch
+    (WD_Q.replace('posedge clk', 'negedge clk'), 'q[511:0]'),
+    (WD_Q + "always @(posedge clk) r <= e;\n", 'q[511:0]'),                             # two drivers
+    (WD_Q + wd_mid('{x[0], q[510:0], u[0]}'), 'm[512:1]'),                                  # mixed root
+    (WD_Q + wd_mid('{q[255:0], q[511:256], u[0]}'), 'm[512:1]'),                            # reordered
+    (WD_Q + wd_mid('{q[511:0], u[0]}'), 'm[511:0]'),                                        # shifted by one
+    (WD_Q, 'q[255:0]'),                                                                  # partial width
+    ("wire [511:0] q;\n", 'q[511:0]'),                                                # cell / undriven net
+])
+def test_wd_rejects(src, expr):
+    with pytest.raises(C.ConeError):
+        C.flop_root(src, expr, 512)
+
+# A root flop with an async reset block is REJECTED: the accepted form is exactly one `always @(posedge clk) r <= d;`.
+# Reason: PMEM write data is a plain datapath register (no reset) in both the sealed RTL and the K stages (data fields of g_attk are
+# not reset); a reset form would mean a different net (a control field) reached WR_DATA.  Netlist spelling of the reset form as bind
+# writes it: two assignments to r (reset value and data).
+def test_async_reset_flop_rejected():
+    s = WD_Q.replace('always @(posedge clk) r <= d;', "always @(posedge clk or negedge rn)\n        if (!rn[0]) r <= 512'b0; else r <= d;")
+    with pytest.raises(C.ConeError):
+        C.flop_root(s, 'q[511:0]', 512)
+
+
+def test_wd_rejects_async_reset_flop():
+    """a flop in the async-reset always form is refused (documented in flop_root)"""
+    src = ("wire [511:0] q;\nreg [511:0] r;\nassign q = r;\n"
+           "always @(posedge clk or negedge rn)\n    if (!rn) r <= 512'd0; else r <= d;\n")
+    with pytest.raises(C.ConeError):
+        C.flop_root(src, 'q[511:0]', 512)
+
+
+def test_wd_pmem_struct_accepts_renamed_flop_and_rejects_gate():
+    """pmem_struct on the test bound: a WR_DATA net that misses the witness name passes only when it is one flop's Q"""
+    base = bound_text()
+    old = 'w_u_rsv_06_u_u_att_src_a522b67e2f8d4c0856fd_Q[511:0]'
+    assert base.count(old) == 1
+    flop = ("    wire [511:0] wd_q;\n    reg [511:0] wd_r;\n    assign wd_q = wd_r;\n    always @(posedge clk) wd_r <= wd_d;\n"
+            "    wire [0:0] wd_v;\n    wire [512:0] wd_c;\n    assign wd_c = {wd_q[511:0], wd_v};\n")
+    head, rest = base.split('\n', 1)
+    renamed = head + '\n' + flop + rest.replace(old, 'wd_c[512:1]')
+    assert 'ot_t7_pmem_capture_v2' in C.pmem_struct(renamed)
+    gated = renamed.replace('assign wd_c = {wd_q[511:0], wd_v};', 'assign wd_c = {wd_q[511:0] & wd_en, wd_v};')
+    with pytest.raises(C.ConeError, match='WR_DATA'):
+        C.pmem_struct(gated)

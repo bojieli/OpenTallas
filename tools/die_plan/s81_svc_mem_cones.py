@@ -100,6 +100,59 @@ def stage_struct(source):
     return source
 
 
+def _concat_parts(s):
+    parts, d, cur = [], 0, ''
+    for c in s:
+        d += c == '{'; d -= c == '}'
+        if c == ',' and d == 0: parts.append(cur); cur = ''
+        else: cur += c
+    return [p.strip() for p in parts + [cur]]
+
+def flop_root(source, expr, width):
+    """The root net of `expr` if it is the `width` contiguous bits of one flop's Q, else ConeError (S10-SVC 12-03).
+    Accepts only pure alias / part-select / concatenation assigns ending in bits [width-1:0] of ONE net of that width which is
+    `assign Q = r;` of a register r with exactly one assignment in the form `always @(posedge clk) r <= ...;`.  Everything else
+    (logic, mux, inverter, latch, negedge, two drivers, mixed / reordered / shifted / partial bits, undriven or cell-driven net,
+    and also a flop in an async-reset form `always @(posedge clk or negedge rn) if (!rn) r <= ...; else r <= ...;`: it is
+    refused, the lo K-stage data register this was written for has no reset) raises."""
+    widths = {m[2]: int(m[1]) + 1 for m in re.finditer(r'^\s*(?:wire|reg) (?:\[(\d+):0\] )?([\w$]+);', source, re.M) if m[1] is not None}
+    asg = {}
+    for m in re.finditer(r'^\s*assign ([\w$]+)(\[[\d:]+\])? = (.*?);(?:\s*//.*)?$', source, re.M):
+        asg.setdefault(m[1], []).append((m[2], m[3]))
+    def bits(e, seen):                       # LSB-first (net, index) of a PURE expression
+        e = e.strip()
+        if e.startswith('{') and e.endswith('}'):
+            return [b for p in reversed(_concat_parts(e[1:-1])) for b in bits(p, seen)]
+        m = re.fullmatch(r'([\w$]+)(?:\[(\d+)(?::(\d+))?\])?', e)
+        if not m: raise ConeError('not a pure alias / concat: %s' % e[:80])
+        n = m[1]
+        if m[2] is None:
+            if n not in widths: raise ConeError('width of %s unknown' % n)
+            lo, hi = 0, widths[n] - 1
+        else:
+            hi = int(m[2]); lo = int(m[3]) if m[3] is not None else hi
+        a = asg.get(n, [])
+        if not a or (len(a) == 1 and a[0][0] is None and re.fullmatch(r'[\w$]+', a[0][1]) and re.search(r'^\s*reg (?:\[\d+:0\] )?%s;' % re.escape(a[0][1]), source, re.M)):
+            return [(n, i) for i in range(lo, hi + 1)]       # a root (flop Q candidate, or an undriven / cell-driven net: checked below)
+        if len(a) != 1 or a[0][0] is not None: raise ConeError('%s has partial / multiple assigns' % n)
+        if n in seen: raise ConeError('alias loop at %s' % n)
+        full = bits(a[0][1], seen | {n})
+        if hi >= len(full): raise ConeError('select out of range on %s' % n)
+        return full[lo:hi + 1]
+    b = bits(expr, frozenset())
+    if len(b) != width: raise ConeError('width %d, want %d' % (len(b), width))
+    root = b[0][0]
+    if b != [(root, i) for i in range(width)] or widths.get(root) != width:
+        raise ConeError('not the %d contiguous bits of one %d-bit net' % (width, width))
+    a = asg.get(root, [])
+    if len(a) != 1 or a[0][0] is not None: raise ConeError('root %s is not a flop Q alias' % root)
+    r = a[0][1]
+    lhs = re.findall(r'(?<![\w$])%s\s*(?:\[[^\]]*\])?\s*<=' % re.escape(r), source)
+    clk = re.findall(r'^\s*always @\(posedge clk\) %s <= [^;]*;' % re.escape(r), source, re.M)
+    if len(lhs) != 1 or len(clk) != 1: raise ConeError('%s is not one clocked flop (%d assignments, %d posedge-clk forms)' % (r, len(lhs), len(clk)))
+    return root
+
+
 def pmem_struct(source):
     """native PMEM + payload / skid cone -> ot_t7_pmem_capture_v2 (witness of the hi4 t4_att fit, names derived)"""
     G = att_prefix(source)
@@ -116,10 +169,16 @@ def pmem_struct(source):
     m = re.fullmatch(r'\{' + re.escape(P) + r'driver_pr_Q\[8:0\], (' + re.escape(P) + r'src_\w+_Y)\[8:0\]\}', ports['RD_ADDR'])
     pr = P + 'driver_pr_Q[8:0]'
     ok = (m and ports['RD_DATA'] == pm and ports['WR_ADDR'] == P + 'driver_pw_Q[8:0]' and ports['WR_CLK'] == 'clk'
-          and re.fullmatch(r'w_u_rsv_\w*?src_\w+_Q\[511:0\]', ports['WR_DATA'])
           and re.fullmatch(re.escape(P) + r'src_\w+_Y\[511:0\]', ports['WR_EN']))
     if not ok:
         raise ConeError('pmem port map differs from the witness: %r' % ports)
+    # WR_DATA: the witness name (a src_* register Q), else the same fact checked on structure (the data port is one flop's Q
+    # through pure wiring, e.g. a K-stage register on the lo slices)
+    if not re.fullmatch(r'w_u_rsv_\w*?src_\w+_Q\[511:0\]', ports['WR_DATA']):
+        try:
+            flop_root(source, ports['WR_DATA'], 512)
+        except ConeError as e:
+            raise ConeError('pmem port map differs from the witness: WR_DATA %s: %s' % (ports['WR_DATA'][:120], e))
     inc = m[1]
     if source.count(f"assign {inc} = {pr} + 9'b000000001;") != 1:
         raise ConeError('pmem read address increment')
