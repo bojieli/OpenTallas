@@ -423,9 +423,18 @@ def export_wait(s, exported, verdicts, needs_mgd):
         if found is None:
             return "export", "not exported to the AGIdock index"
         el, sha = found
+    where = os.path.dirname(str(s.get("path") or ""))
+    # older rows name no record sha: they name the sign-off directory
+    mine = lambda r: r[1] == sha or (not r[1] and where and r[2].partition(":")[2].rstrip("/") == where)
+    last = [r for r in verdicts or [] if len(r) > 5 and (r[5] in ("PASS", "FAIL") or (r[5] == "NONEXACT" and len(r) > 9
+            and r[9] == "nonexact:NONEXACT")) and mine(r)]
+    if last and last[-1][5] == "NONEXACT":      # COORD 12-03: whatever the record's date
+        return "merged-drc", "merged DRC pending: its PASS judged another core build (exported as %s)" % el
+    if last and last[-1][5] == "FAIL":      # a FAIL holds the record whatever its date
+        return "merged-drc", "merged DRC FAIL (exported as %s)%s" % (el, ": " + last[-1][6][:120] if len(last[-1]) > 6 and last[-1][6] else "")
     record = {"generated": s.get("generated"), "corners": {"ff": {"macro_libs": s.get("macro_libs") or []}}}
     if needs_mgd and needs_mgd(record):
-        rows = [r for r in verdicts or [] if len(r) > 5 and r[1] == sha]
+        rows = [r for r in verdicts or [] if len(r) > 5 and mine(r)]
         if not any(r[5] == "PASS" for r in rows) or any(r[5] == "FAIL" for r in rows):
             if not rows:
                 return "merged-drc", "merged DRC pending (exported as %s)" % el
@@ -605,7 +614,8 @@ def export_state(here, coord, state_dir):
         verdicts = []
     sys.path.insert(0, here)
     try:
-        from merged_drc_gate import mgd_needed
+        from merged_drc_gate import effective_rows, mgd_needed
+        verdicts = effective_rows([f for f in verdicts if len(f) >= 6])     # SIGNOFF-INTEG 12-03: non-exact PASS rows
     except ImportError:
         mgd_needed = None
     return exported, verdicts, mgd_needed

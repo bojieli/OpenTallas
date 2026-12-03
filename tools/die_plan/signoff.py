@@ -405,7 +405,7 @@ SIGNOFF_BUNDLE = ("signoff.py", "sdc_lint.py", "face_guard.py", "io_hold_qualifi
 # fail-closed branch records "NOT RUN" on kits that bind only generated memory macros (gate_check = not applicable): 5 QC kits held by that alone.
 OPTIONAL_SIGNOFF_BUNDLE = ("kit_tap_related_pairs.tcl",   # DIE-TIMING 11-30: never staged, so no record carried related_pairs.json
                            "child_clock_witness.py", "parent_boundary.py", "hard_landing.py",
-                           "merged_gds_drc.py", "merged_gds_drc_pya.py", "merged_net_witness.py", "merged_net_witness_odb.py", "abstract_exact.py", "abstract_detail.py", "kvpc_exact_m45.py")
+                           "merged_gds_drc.py", "merged_gds_drc_pya.py", "merged_net_witness.py", "merged_net_witness_odb.py", "abstract_exact.py", "abstract_detail.py", "kvpc_exact_m45.py", "view_sources.py")
 
 
 def _common_flow(source, name):
@@ -443,6 +443,7 @@ def require_signoff_bundle():
 KIT_TOOL_DEPENDENCIES = {
     "abstract_exact.py": ("view_eol_lint.py", "view_eol_rule.py"),
     "view_eol_rule.py": ("merged_drc_record.py",),   # check --core (lazy import of false_pg_ports)   # VIEWEOL 11-29 (TOOL-VIEWLINT): form() lints the view it writes
+    "merged_drc_record.py": ("view_sources.py",),    # imported at its top (SIGNOFF-INTEG 12-03)
     "pin_audit.py": ("native_pin_contract.py",),
     "rtl_lint.py": ("hhp_clock_mesh_role.py",),
     "ft_ports.py": ("hhp_clock_mesh_role.py",),
