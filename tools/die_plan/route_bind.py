@@ -36,7 +36,8 @@ Measured 12-03 (peak container memory; wall times on loaded 96-128 thread hosts)
   112-117 MB    0.55 GB    318 s(*)     21 GB      125 s             -
     214 MB      0.89 GB    341 s(*)     18 GB      170 s             -
     957 MB      9.9 GB     1007 s(+)   22 GB     1315 s      20.8 GB      2410 s (**)
-   1.99 GB       not yet measured: the 2000 MB row of NEED is extrapolated, correct it when it is (as is anything above)
+   1.99 GB     20.4 GB    2168 s     28 GB     3040 s             not yet measured: that column of the 2000 MB row of
+                                                                  NEED is extrapolated (as is anything above 2000 MB)
   (*) with the open check of every signal net.  (+) equal digests, 2.5 million filler instances, no open check.
   (**) the layer variant that completed (M2-M9); the first variant ran 194 s at 10.7 GB without completing.
   That database passed: 75 markers, all clock/NDR-exempt, metal equal, 0 open nets; its before/after digest took 4.6 GB, 390 s.
