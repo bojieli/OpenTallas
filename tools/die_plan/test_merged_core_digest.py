@@ -79,6 +79,13 @@ def test_b_only_another_build_is_unverifiable_and_names_the_needed_digest(tmp_pa
     assert "needs core %s odb sha256 %s" % (MASTER, SHA_B) in rec["why"]
 
 
+def test_a_core_directory_name_is_not_its_content(tmp_path, monkeypatch):
+    d = tmp_path / "cores" / (MASTER + "__0123abcd")
+    d.mkdir(parents=True)
+    (d / "6_final.odb").write_bytes(B)
+    assert R.exact_candidate(MASTER, [str(tmp_path / "cores")], SHA_B)[0] == d
+
+
 def test_view_without_source_digest_is_unverifiable(tmp_path, monkeypatch):
     rec = record(tmp_path, monkeypatch, [("x", A)], source=None)
     assert rec["verdict"] == "UNVERIFIABLE" and "no source-DB digest" in rec["why"], rec
@@ -195,6 +202,12 @@ def test_scan_reads_release_capsules_and_the_signed_store(tmp_path):
         json.dump(dict(id=rid, top="m", files=files), fh)
     out = VS.scan_store(str(tmp_path / "store"), {"m"})
     assert [(x["lib_sha256"], list(x["odb"])) for x in out] == [(dict(tt="3" * 64, ff="4" * 64), [SHA_B])]
+    rid2 = "cd" + "0" * 62                                    # a view-only record: its database is named by the index
+    (tmp_path / "store" / "records" / "cd").mkdir()
+    with gzip.open(tmp_path / "store" / "records" / "cd" / (rid2 + ".json.gz"), "wt") as fh:
+        json.dump(dict(id=rid2, top="m", files=[["v/views/m_tt.lib", 1, "6" * 64], ["v/views/m_ff.lib", 1, "7" * 64]]), fh)
+    only = [x for x in VS.scan_store(str(tmp_path / "store"), {"m"}) if not x["odb"]]
+    assert list(VS.resolve_index(only, {rid2: SHA_A})[0]["odb"]) == [SHA_A]
     view = dict(master="m", odb={}, signoff_sha256=rid[:12])
     assert list(VS.resolve_store([view], str(tmp_path / "store"))[0]["odb"]) == [SHA_B]
 

@@ -218,7 +218,7 @@ def scan_store(store, masters):
         except (OSError, EOFError, ValueError):
             continue
         m, odb = r.get("top"), _record_odb(r)
-        if m not in masters or not odb:
+        if m not in masters:
             continue
         dirs = {}
         for f in r.get("files") or []:
@@ -230,8 +230,9 @@ def scan_store(store, masters):
             if libs:
                 rid = str(r.get("id") or os.path.basename(path))
                 out.append(dict(master=m, dir="signed-store:%s/%s" % (rid[:12], d[-80:]), lef_sha256=files.get(m + ".lef"), geom=None,
-                                lib_sha256=libs, odb={odb: ["signed-store export %s" % rid[:12]]}, signoff_sha256=None,
-                                problems=[], store=True))
+                                lib_sha256=libs, odb={odb: ["signed-store export %s" % rid[:12]]} if odb else {},
+                                # a record is its sign-off's sha256: the index names the database of one that holds none
+                                signoff_sha256=rid if len(rid) == 64 else None, problems=[], store=True))
     return out
 
 

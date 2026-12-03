@@ -244,11 +244,8 @@ def odb_sha(path):
 def exact_candidate(master, core_dirs, digest):
     """-> (the candidate directory whose 6_final.odb has exactly this sha256 or None, [what was seen])"""
     seen = []
-    for d in candidates(master, core_dirs):
-        suffix = d.name.split("__", 1)[1] if "__" in d.name else ""
-        if re.fullmatch(r"[0-9a-f]{8,64}", suffix) and not digest.startswith(suffix):
-            seen.append("%s: another build (by name)" % d.name)
-            continue
+    # content decides; a directory name is only a hint for the order (12-03: qfd_..._h17_n9_s10__ed8a82db holds ODB e1054765)
+    for d in sorted(candidates(master, core_dirs), key=lambda d: not digest.startswith(d.name.split("__")[-1])):
         got = odb_sha(d / "6_final.odb")
         if got == digest:
             return d, seen

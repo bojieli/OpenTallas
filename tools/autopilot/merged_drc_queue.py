@@ -68,11 +68,13 @@ def exports(export=EXPORT):
         row = dict(zip(head, line.split("\t")))
         d = Path(os.path.dirname(row.get("rtx_db") or "/nonexistent/x"))
         try:
-            rec = json.loads((d / "signoff.json").read_text())
+            raw = (d / "signoff.json").read_bytes()
+            rec = json.loads(raw)
         except (OSError, ValueError):
             continue
         m = re.search(r"(?:^|\s)([\w.-]+):(/\S+?)(?:signoff\.json)?(?:\s|$)", row.get("src") or "")
         out.append(dict(die=row["die"], element=row["element"], odb_sha=row["sha256"], record=row.get("record") or "",
+                        signoff_sha=hashlib.sha256(raw).hexdigest(),     # older index rows leave `record` empty
                         dir=str(d), where="%s:%s" % (m.group(1), os.path.dirname(m.group(2) + "signoff.json")) if m else "-",
                         signoff=rec))
     return out
@@ -100,7 +102,9 @@ def view_registry(masters, units):
             found = json.loads(sh(HUB, cmd, tool_src("view_sources.py").read_text()))["entries"]
         for extra in filter(None, os.environ.get("MDRC_VIEW_SOURCES", "").split(":")):
             found += [e for e in VS.load(extra) if e["master"] in todo]
-        VS.resolve_index(found, {u["record"]: u["odb_sha"] for u in units if u.get("record")})
+        record_odb = {u["signoff_sha"]: u["odb_sha"] for u in units if u.get("signoff_sha")}
+        record_odb.update((u["record"], u["odb_sha"]) for u in units if u.get("record"))
+        VS.resolve_index(found, record_odb)
         for m in todo:
             _REGISTRY[m] = [e for e in found if e["master"] == m]
     return [e for m in want for e in _REGISTRY[m]]
@@ -357,7 +361,8 @@ def run_one(u, units):
 
 AUDIT_REMOTE = r'''
 def audit_scan(root):
-    import glob, json, os
+    import glob, hashlib, json, os
+    done = {}
     for f in sorted(glob.glob(os.path.join(root, "*", "record.json"))):
         d = os.path.dirname(f)
         try:
@@ -365,10 +370,23 @@ def audit_scan(root):
         except (OSError, ValueError):
             continue
         try:
+            if rec.get("verdict") not in ("PASS", "NA"):
+                raise KeyError
             views = json.load(open(os.path.join(d, "p", "views.json")))["views"]
         except (OSError, ValueError, KeyError):
             views = {}
         static = rec.get("static") or {}
+        # the database judged: by content of the core directory (WORK/core/<name>, WORK = root/../..), its name only if gone
+        for s in static.values() if rec.get("verdict") in ("PASS", "NA") else ():
+            odb = os.path.join(root, "..", "..", "core", str(s.get("core")), "6_final.odb")
+            if s.get("core") and not s.get("core_odb_sha256") and os.path.isfile(odb):
+                if odb not in done:                      # the same core serves many records
+                    h = hashlib.sha256()
+                    with open(odb, "rb") as fh:
+                        for chunk in iter(lambda: fh.read(1 << 22), b""):
+                            h.update(chunk)
+                    done[odb] = h.hexdigest()
+                s["judged_odb_sha256"] = done[odb]
         print(json.dumps(dict(name=os.path.basename(d), verdict=rec.get("verdict"), static=static,
                               geom={m: geom_of_view(v) for m, v in views.items() if m in static})))
 '''
@@ -379,7 +397,7 @@ def judged_runs(location):
     host, _, root = location.partition(":")
     src = tool_src("view_sources.py").read_text().split('if __name__ == "__main__":')[0] + AUDIT_REMOTE
     return [json.loads(line) for line in sh(host, "python3 -I - %s" % shlex.quote(root),
-                                            src + "\nimport sys\naudit_scan(sys.argv[1])\n").splitlines()]
+                                            src + "\nimport sys\naudit_scan(sys.argv[1])\n", timeout=3600).splitlines()]
 
 
 def named(units, prefixes):
@@ -401,7 +419,7 @@ def classify(u, run, registry):
     libs, per = VS.parent_libs(u["signoff"]), {}
     for m in macros:
         s = run["static"].get(m) or {}
-        judged = s.get("core_odb_sha256") or (str(s.get("core") or "").split("__", 1) + [""])[1]
+        judged = s.get("core_odb_sha256") or s.get("judged_odb_sha256") or (str(s.get("core") or "").split("__", 1) + [""])[1]
         res = VS.resolve(m, registry, libs.get(m), run.get("geom", {}).get(m) or s.get("view_geom"))
         if not res["odb"]:
             per[m] = ["UNPROVEN", judged, res["why"]]
@@ -409,6 +427,8 @@ def classify(u, run, registry):
             per[m] = ["UNPROVEN", "", "the run names no core for it; the view was cut from %s" % res["odb"]]
         else:
             per[m] = ["EXACT" if res["odb"].startswith(judged) else "NONEXACT", judged, res["odb"]]
+            if not (s.get("core_odb_sha256") or s.get("judged_odb_sha256")) and per[m][0] == "NONEXACT":
+                per[m] = ["UNPROVEN", judged, "the judged core directory is gone; its name alone is not the database (view: %s)" % res["odb"]]
     kinds = {v[0] for v in per.values()}
     return next(k for k in ("NONEXACT", "UNPROVEN", "EXACT") if k in kinds), per
 

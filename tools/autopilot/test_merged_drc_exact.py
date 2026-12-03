@@ -38,7 +38,8 @@ def registry(masters, units):
 def test_e_old_pass_of_a_non_exact_run_becomes_pending_and_fail_is_untouched(tmp_path, monkeypatch):
     units = [unit("c1" * 32), unit("f1" * 32), unit("e1" * 32)]
     old = [row("c1" * 32, "PASS"), row("f1" * 32, "FAIL"), row("e1" * 32, "PASS")]
-    runs = [dict(name="s81__col__" + o[:8], verdict="PASS", static={"ot_core": dict(core="ot_core__" + j[:8])}, geom={"ot_core": "g"})
+    runs = [dict(name="s81__col__" + o[:8], verdict="PASS", static={"ot_core": dict(core="ot_core__" + j[:8], judged_odb_sha256=j)},
+                 geom={"ot_core": "g"})
             for o, j in (("c1" * 32, JUDGED), ("e1" * 32, NEED))]
     monkeypatch.setattr(Q, "view_registry", registry)
     monkeypatch.setattr(Q, "judged_runs", lambda loc: runs)
