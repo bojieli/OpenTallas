@@ -52242,3 +52242,4 @@ active
   [redirect] HEAD-LEP0N-R3 -> HEAD-INT-R4 (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-03 10:07 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> HEAD-WEST, HEAD-INT-R4; cc FP-CONVERGE-HEAD] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): HEAD hd_lep0N_w PLACE-GP 80h05m epyc13:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w13s_1129/private/TOOL-AB/hd_lep0N_w_1130082901/gen/hd_lep0N_w/vis_review/place-gp-1130-0200PST
   [redirect] HEAD-WEST -> HEAD-INT-R4 (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-03 10:07 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc10: rt/current 897782d780e1 != hub c9dd453d7dca ; epyc13: rt/current 897782d780e1 != hub c9dd453d7dca
