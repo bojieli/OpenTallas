@@ -234,6 +234,42 @@ def test_s3_5_an_old_run_is_bound_to_its_parent_by_the_def_its_verdict_judged(tm
     assert Q.run_of(row, [dict(old, parent_odb_sha256="d" * 64)], u) == []
 
 
+# ---- COORD 12-03: a proven non-exact PASS leaves even an old record pending; unproven old ones keep counting
+def test_a_proven_nonexact_pass_uncounts_an_old_record_and_an_unproven_one_does_not(tmp_path, monkeypatch):
+    old = "2026-11-17T00:00:00+00:00"                       # before G.SINCE: counted without any PASS
+    units = [dict(unit(o), odb_sha=o, record="r" + o[:2], signoff=dict(unit(o)["signoff"], generated=old), where="-")
+             for o in (A, B, "c" * 64)]
+    passes = [[u["odb_sha"], u["record"], "-", "s81", "col", "PASS", "", "2026-11-30"] for u in units]
+    fail = [["c" * 64, "rcc", "-", "s81", "col", "FAIL", "x", "2026-11-30"]]
+    found = [dict(unit=u, row=r, cls=c, per={"ot_core": [c, A, B]}, needs_pass=False, counted=True)
+             for u, r, c in zip(units, passes, ("NONEXACT", "UNPROVEN", "NORECORD"))]
+    added = [x.split("\t") for x in Q.nonexact_rows(found, "2026-12-04", unproven=True)]
+    assert [x[0] for x in added] == [A] and A in added[0][6] and B in added[0][6]      # judged and bound digests in the row
+    assert list(Q.audited(found, True)) == [A]
+    lanes = tmp_path / "lanes"
+    lanes.mkdir()
+    (lanes / "MERGED-DRC.tsv").write_text("".join("\t".join(r) + "\n" for r in passes + fail + added))
+    assert G.voided_pending(lanes / "MERGED-DRC.tsv") == {A, "r" + A[:2]}
+    monkeypatch.setattr(C, "COORD", tmp_path)
+    head = "die\telement\tkind\trecord\tdb\trtx_db\tsize\tsha256\tpack\tmeta\tstatus\tsrc"
+    rows = ["\t".join(["s81", "e%s" % o[:1], "t", "r" + o[:2], "/d", "/r", "1", o, "p", "/m%s" % o[:1], "ARCHIVED-BOTH", "x"])
+            for o in (A, B)]
+    idx = tmp_path / "idx.json"
+    idx.write_text(json.dumps({"agidock_index_tsv": "\n".join([head] + rows), "agidock_signoffs": {
+        "/m%s" % o[:1]: dict(units[0]["signoff"], verdict="SIGNED") for o in (A, B)}}))
+    assert [r["sha256"] for r in C.archived_index_rows(idx)] == [B]
+    assert "odb:" + A in C.stop_rows(tmp_path)[1]
+    (lanes / "COUNT-DO-NOT-COUNT.tsv").write_text("")
+    kept, held = R.split_dnc([dict(name=n, top="col", generated=n, scan_host="h", path="/" + n, odb_sha=o)
+                              for n, o in (("a", A), ("b", B))], R.dnc_rows(lanes / "COUNT-DO-NOT-COUNT.tsv"))
+    assert [r["name"] for r in held] == ["a"] and [r["name"] for r in kept] == ["b"]
+    got = T.export_wait(dict(record="r" + A[:2], generated=old), {"r" + A[:2]: "col"}, G.effective_rows(passes + added), lambda r: False)
+    assert got[0] == "merged-drc"
+    (lanes / "MERGED-DRC.tsv").write_text("".join("\t".join(r) + "\n" for r in passes + added + [
+        passes[0][:7] + ["2026-12-05", "t", "exact:ot_core=" + B]]))
+    assert G.voided_pending(lanes / "MERGED-DRC.tsv") == set()
+
+
 # ---- S1-5
 @pytest.mark.parametrize("date", ["", "x", "12/04/2026", None])
 def test_s1_5_an_unmarked_pass_without_a_readable_old_date_does_not_count(date):

@@ -45,7 +45,7 @@ def test_e_old_pass_of_a_non_exact_run_becomes_pending_and_fail_is_untouched(tmp
     monkeypatch.setattr(Q, "judged_runs", lambda loc: runs)
     found = Q.audit(units, old, ["h:/r"])
     assert {x["row"][0][:2]: x["cls"] for x in found} == {"c1": "NONEXACT", "e1": "EXACT"}          # a FAIL is not audited
-    added = [ln.split("\t") for ln in Q.nonexact_rows(found, ("NONEXACT",), "2026-12-04")]
+    added = [ln.split("\t") for ln in Q.nonexact_rows(found, "2026-12-04")]
     assert [r[0][:2] for r in added] == ["c1"] and added[0][5] == "NONEXACT" and NEED[:16] in added[0][6]
     done = G.load_passed(ledger(tmp_path, old + added))
     assert "c1" * 32 not in done and "recc1" + "c1" * 31 not in done and "e1" * 32 in done

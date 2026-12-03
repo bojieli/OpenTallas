@@ -426,7 +426,10 @@ def export_wait(s, exported, verdicts, needs_mgd):
     where = os.path.dirname(str(s.get("path") or ""))
     # older rows name no record sha: they name the sign-off directory
     mine = lambda r: r[1] == sha or (not r[1] and where and r[2].partition(":")[2].rstrip("/") == where)
-    last = [r for r in verdicts or [] if len(r) > 5 and r[5] in ("PASS", "FAIL") and mine(r)]
+    last = [r for r in verdicts or [] if len(r) > 5 and (r[5] in ("PASS", "FAIL") or (r[5] == "NONEXACT" and len(r) > 9
+            and r[9] == "nonexact:NONEXACT")) and mine(r)]
+    if last and last[-1][5] == "NONEXACT":      # COORD 12-03: whatever the record's date
+        return "merged-drc", "merged DRC pending: its PASS judged another core build (exported as %s)" % el
     if last and last[-1][5] == "FAIL":      # a FAIL holds the record whatever its date
         return "merged-drc", "merged DRC FAIL (exported as %s)%s" % (el, ": " + last[-1][6][:120] if len(last[-1]) > 6 and last[-1][6] else "")
     record = {"generated": s.get("generated"), "corners": {"ff": {"macro_libs": s.get("macro_libs") or []}}}

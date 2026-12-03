@@ -124,11 +124,14 @@ def archived_index_rows(index_json, honour_holds=True):
     revoked = revoked_odb_shas(COORD)
     held = dnc_held_units(COORD, lines[1:]) if honour_holds else set()      # COORD ruling 11-29
     done = merged_drc_gate.load_passed(COORD / merged_drc_gate.VERDICTS)     # OWNER 11-30: new macro blocks need a PASS
+    pending = merged_drc_gate.voided_pending(COORD / merged_drc_gate.VERDICTS)    # COORD 12-03: proven non-exact PASS, any date
     for ln in lines[1:]:
         row = dict(zip(head, ln.split("\t")))
         if row.get("record") in held:
             continue
         if row.get("die") not in INDEX_DIES or row.get("sha256") in revoked:
+            continue
+        if row.get("sha256") in pending or (row.get("record") or None) in pending:
             continue
         if not row.get("status", "").startswith(("ARCHIVED", "RTX-FULL-AGI-META")):
             continue
@@ -187,7 +190,8 @@ def stop_rows(coord):
     except OSError:
         pass
     hold += ["odb:" + x for x in sorted(merged_drc_gate.index_held(Path(coord) / "lanes" / "COUNT-DO-NOT-COUNT.tsv",
-                                                                  Path(coord) / merged_drc_gate.VERDICTS))]
+                                                                  Path(coord) / merged_drc_gate.VERDICTS)
+                                        | merged_drc_gate.voided_pending(Path(coord) / merged_drc_gate.VERDICTS))]
     return rev, hold
 
 

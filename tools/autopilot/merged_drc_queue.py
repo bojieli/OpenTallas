@@ -5,9 +5,10 @@ Runs on the signed-export machine (it holds the routed databases).  A record nee
 no row of the hub's lanes/MERGED-DRC.tsv names its ODB or record sha.
 
   merged_drc_queue.py list                      what is waiting
-  merged_drc_queue.py audit [--results-from HOST:DIR]... [--counted FILE] [--publish [--unproven]]
+  merged_drc_queue.py audit [--results-from HOST:DIR]... [--counted FILE] [--rows-out FILE] [--publish [--unproven]]
                                                 read-only: which PASS rows judged exactly the databases the bound views were
-                                                cut from; --publish appends NONEXACT rows (the PASS rows stay as written)
+                                                cut from; --publish appends a NONEXACT row per PASS proven to have judged
+                                                another build (any date: pending, not counted; the PASS rows stay as written)
   merged_drc_queue.py run [--max N]             stage on the build host, run (ot-run), publish verdict rows
                           [--only ODBSHA]...    re-check exactly these records, whatever verdict they have (a new row is appended)
   merged_drc_queue.py publish --results DIR     publish verdict rows of record.json files already on the build host
@@ -553,15 +554,23 @@ def audit(units, rows, locations, counted=None):
     return out
 
 
-def audited(found, kinds):
+def audited(found, unproven=False):
     """{odb: the PASS line this audit judged} for the guarded append"""
-    return {x["row"][0]: "\t".join(x["row"]) for x in found if x["cls"] in kinds and x["unit"] is not None}
+    return {x["row"][0]: "\t".join(x["row"]) for x in found if voidable(x, unproven)}
 
 
-def nonexact_rows(found, kinds, date):
+def voidable(x, unproven=False):
+    """does the audit void this PASS?  Proven NONEXACT: whatever the record's date (COORD 12-03).  Unproven / no run record: only
+    when asked and only for records that count on the PASS alone; older records keep counting.  A FAIL is never audited."""
+    if x["unit"] is None:
+        return False
+    return x["cls"] == "NONEXACT" or (unproven and x["cls"] in ("UNPROVEN", "NORECORD") and x["needs_pass"])
+
+
+def nonexact_rows(found, date, unproven=False):
     out = []
     for x in found:
-        if x["cls"] in kinds and x["unit"] is not None:
+        if voidable(x, unproven):
             u = x["unit"]
             detail = "; ".join("%s: judged %s, %s %s" % (m, v[1] or "none", "view cut from" if v[0] == "NONEXACT" else "unproven:", v[2])
                                for m, v in sorted(x["per"].items()) if v[0] != "EXACT") or "no run record to check"
@@ -596,7 +605,9 @@ def main(argv=None):
     ap.add_argument("--results-from", action="append", help="audit: HOST:DIR of run records (repeat; default HOST:WORK/out/drc)")
     ap.add_argument("--counted", help="audit: json list of counted index rows (sha256) to mark which PASS records are counted")
     ap.add_argument("--publish", action="store_true", help="audit: append NONEXACT rows to the hub ledger")
-    ap.add_argument("--unproven", action="store_true", help="audit --publish: also void PASS rows that cannot be proven exact")
+    ap.add_argument("--unproven", action="store_true",
+                    help="audit --publish: also void unproven PASS rows of records that count on the PASS alone")
+    ap.add_argument("--rows-out", help="audit: write the rows --publish would append (nothing is published)")
     a = ap.parse_args(argv)
     if a.cmd == "tool-files":
         print("\n".join(tool_files()))
@@ -609,9 +620,12 @@ def main(argv=None):
             counted = {r["sha256"] for r in json.loads(Path(a.counted).read_text())}
         found = audit(units, hub_rows(), a.results_from or ["%s:%s/out/drc" % (HOST, WORK)], counted)
         print_audit(found)
+        rows = nonexact_rows(found, utc_date(), a.unproven)
+        if a.rows_out:                           # the dry run of --publish: exactly the lines it would append now
+            Path(a.rows_out).write_text("".join(x + "\n" for x in rows))
+            print("would append", len(rows), "rows ->", a.rows_out)
         if a.publish:
-            kinds = ("NONEXACT", "UNPROVEN", "NORECORD") if a.unproven else ("NONEXACT",)
-            print(publish_lines(nonexact_rows(found, kinds, utc_date()), [], audited(found, kinds)))
+            print(publish_lines(rows, [], audited(found, a.unproven)))
         return 0
     if a.cmd == "publish":
         got = []

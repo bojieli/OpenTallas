@@ -8,6 +8,10 @@ only with a PASS row in lanes/MERGED-DRC.tsv (tools/autopilot/merged_drc_queue.p
   odb_sha <tab> record_sha <tab> host:signoff_dir <tab> die <tab> element <tab> PASS|FAIL|UNVERIFIABLE|ERROR|NONEXACT <tab> detail
   <tab> date <tab> tool sha <tab> exact:<master>=<core odb sha>;... | nonexact:...
 
+COORD 12-03: a PASS proven (by content digest) to have judged another core build than the bound one does not satisfy the
+full-layout-DRC rule, whatever the record's date: its appended row (column 10 "nonexact:NONEXACT") leaves the record pending, not
+counted, until an exact PASS.  Rows that merely cannot be proven leave records signed before SINCE counted.
+
 SIGNOFF-INTEG 12-03 (exact core builds): column 10 states whether every hard core judged was the database the bound view was
 cut from.  A PASS marked nonexact, or dated EXACT_SINCE or later without an exact mark, is no PASS.  An appended NONEXACT row
 (merged_drc_queue.py audit --publish) voids the earlier unmarked PASS rows of that ODB: the record is pending again.  Rows are
@@ -15,6 +19,7 @@ never edited, and a FAIL stands until a newer exact verdict.
 
 Pure functions without imports from the checkout: the counter's remote record scan embeds them as source (REMOTE_PY).
 """
+import os
 import re
 
 GENERATED = r"^(ot_sram_|ot_rom_4096|ctl_sram_|d2d_sram_|ot_rf_|fakeram|qkd_hbm3e_phy|ot_qfd_serdes_112g)"
@@ -125,6 +130,40 @@ def superseded_holds(path):
     for f in latest.values():
         by_key.setdefault(hold_key(f[2], f[3], f[4]), []).append(f[5])
     return {k for k, v in by_key.items() if v and all(x == "PASS" for x in v)}
+
+
+PROVEN_NONEXACT = "nonexact:NONEXACT"
+
+
+def voided_pending(verdicts_path):
+    """-> {odb sha, record sha, ...} of the records a proven-NONEXACT row leaves pending: not counted whatever their date, until
+    a deciding PASS stands again.  A missing ledger voids nothing; any other read failure raises."""
+    if not os.path.exists(verdicts_path):
+        return set()
+    with open(verdicts_path):
+        pass
+    rows = _rows(verdicts_path)
+    latest = latest_verdicts(rows)
+    bad = {f[0] for f in rows if f[5] == "NONEXACT" and len(f) > 9 and f[9] == PROVEN_NONEXACT
+           and (latest.get(f[0]) or [""] * 6)[5] != "PASS"}
+    return bad | {f[1] for f in rows if f[0] in bad and f[1]}
+
+
+PROVEN_NONEXACT = "nonexact:NONEXACT"
+
+
+def voided_pending(verdicts_path):
+    """-> {odb sha, record sha, ...} of the records a proven-NONEXACT row leaves pending: not counted whatever their date, until
+    a deciding PASS stands again.  A missing ledger voids nothing; any other read failure raises."""
+    if not os.path.exists(verdicts_path):
+        return set()
+    with open(verdicts_path):
+        pass
+    rows = _rows(verdicts_path)
+    latest = latest_verdicts(rows)
+    bad = {f[0] for f in rows if f[5] == "NONEXACT" and len(f) > 9 and f[9] == PROVEN_NONEXACT
+           and (latest.get(f[0]) or [""] * 6)[5] != "PASS"}
+    return bad | {f[1] for f in rows if f[0] in bad and f[1]}
 
 
 def index_held_by_key(dnc_path, verdicts_path):
