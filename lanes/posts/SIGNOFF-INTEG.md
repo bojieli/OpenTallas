@@ -94,3 +94,4 @@
   [redirect] FLEET-OPS -> FLEET-OPS-R6 (dead lane per LIVE-LANES.tsv; die integrator)
   [redirect] S81-G2G-R4 -> S81-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-03 15:23 PST DONE [SIGNOFF-INTEG] ot-run oth-ubuntu-132202-1796340109 on loved-redfish: rc=0 after 128 s, ended 23:23:42, log /srv/opentallas-scratch2/claude/SIGNOFF-INTEG/backfill/ss/recut/logs/dsfd_su_t_rxsf.log, cmd: --mem 20 --threads 4 --disk 3 --priority die --hosts epyc7 --dir /srv/opentallas-scratch2/claude/SIGNOFF-INTEG/backfill/ss/recut -- bash ./r
+- 2026-12-03 15:24 PST DONE [SIGNOFF-INTEG] ot-run oth-ubuntu-130593-1796340108 on loved-redfish: rc=0 after 149 s, ended 23:24:02, log /srv/opentallas-scratch2/claude/SIGNOFF-INTEG/backfill/ss/recut/logs/dsdv_gunit_l0r.log, cmd: --mem 20 --threads 4 --disk 3 --priority die --hosts epyc7 --dir /srv/opentallas-scratch2/claude/SIGNOFF-INTEG/backfill/ss/recut -- bash ./r
