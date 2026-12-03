@@ -134,3 +134,15 @@ tables (10-24 plan, not the current die).
 Housekeeping: the sub-lane created and removed an empty untracked file /home/ubuntu/OpenTallas/conn2.py by mistake (gone).
 The local checkout is about 12,100 commits behind origin/main.
 - 2026-12-03 05:39 PST DIED [TIMING-FUNDAMENTAL] ot-run otrun-tolerant-swine-2754453 on tolerant-swine: rc=78 after 288 s, ended 05:39:26, log /home/ubuntu/TIMING-FUNDAMENTAL/depth/logs/macros_epyc13.log, cmd: --hosts epyc13 --mem 24 --threads 2 --dir /srv/opentallas-scratch2/claude/TIMING-FUNDAMENTAL --stage /srv/opentallas-scratch2/claude/KVT-HUB | class=NOT-RUN cause=NOT-RUN on epyc13: ot-heavy exit 75 (ot-run status 75)
+
+## 7. Falsifier state (12-03, hub ~/TIMING-FUNDAMENTAL/fals/RESULT.md)
+MEASURED on the routed DB, kit's own sessions: C0 control TT setup -148.66 (18 endpoints < -42), FF internal hold -7.43.
+Arm A (2-cycle exception on xa arcs, -through form; -from rejected STA-1554): setup 0.00 / 0 endpoints, hold -7.43 unchanged.
+Arm A is timing-only and NOT exact without a schedule change; it also leaves the hold miss.
+Arm B' (+1 stage, complete cut): all 1,143 sinks of t0 xa/xb/cc (283x2 + 266x2 + 15x3, banks only) get exactly one new flop:
+283 xa mid-route flops (distance to attached clock leaf 0.04 / 2.4 / 14.65 um min/med/max; 9 on a shared trunk), 274 + 532 + 45
+front flops = 1,134 flops, plus 1,134 inverters (polarity), tie cells, ~16 reset buffers. Edit + in-DB cut check launched on
+epyc8 (waiting for admission); then incremental re-route (kit's eco2 took 6.5 h), extraction, same unmodified TT/FF sessions.
+NO post-route number for B' yet. Next step when it lands: read RESULT.md; if setup >= -42 and DRC 0, the same cut goes into
+the frame generator (frame_band_plan / station master) with the calendar shift, not into kits.
+Depth census (hard-core in->out register depth) still running: ~/TIMING-FUNDAMENTAL/depth/RESULT.md.
