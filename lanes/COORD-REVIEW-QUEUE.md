@@ -51912,3 +51912,11 @@ FAILED [AUTOPILOT 273f06028984] 2026-12-03 08:49:45 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-03 08:50 PST WAIT-STATE [KIT-WAVE -> QC-INT-R3] WAIT-VISUAL qwen_compute/sle_hc0__cl05696ed1: missing lanes/GEOM-REVIEW.md GOOD / OK / ISSUES-ACCEPT verdict line for qwen_compute/sle_hc0__cl05696ed1; reviewer lane QC-INT-R3 (fallback INT-R3); reason: WAIT-VISUAL: view the placement and record a GEOM VERDICT with kit=epyc8:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002m_1201_ttclk/items/sle_hc0__cl05696ed1/attempt_2/gen/sle_hc
 - 2026-12-03 08:51 PST WAIT-STATE [KIT-WAVE -> S81-INT-R3] WAIT-VISUAL s81/col_h9_r1__t1__cl49d7a23e__pvafa6f454: missing lanes/GEOM-REVIEW.md GOOD / OK / ISSUES-ACCEPT verdict line for s81/col_h9_r1__t1__cl49d7a23e__pvafa6f454; reviewer lane S81-INT-R3 (fallback INT-R3); reason: WAIT-VISUAL: view the placement and record a GEOM VERDICT with kit=epyc13:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/485bc8164f/items/col_h9_r1__t1__cl49d7a23e__pvafa6f454/attempt_3/gen/col_h9_r1__t1__cl49d7a23e__
 - 2026-12-03 08:51 PST WAIT-STATE [KIT-WAVE -> S81-INT-R3] WAIT-VISUAL s81/col_h9_r2__t1__clce45cab5__pv7c30fd4e: missing lanes/GEOM-REVIEW.md GOOD / OK / ISSUES-ACCEPT verdict line for s81/col_h9_r2__t1__clce45cab5__pv7c30fd4e; reviewer lane S81-INT-R3 (fallback INT-R3); reason: WAIT-VISUAL: view the placement and record a GEOM VERDICT with kit=epyc8:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/485bc8164f/items/col_h9_r2__t1__clce45cab5__pv7c30fd4e/gen/col_h9_r2__t1__clce45cab5__pv7c30fd4e
+- 2026-12-03 08:53 PST COLLECT t15-localvld-place: ot-run: -> epyc8
+active
+- 2026-12-03 08:53 PST COLLECT t16-route: 5_1_grt.tmp.log
+active
+- 2026-12-03 08:53 PST COLLECT t15-route2: OT_TT_SETUP_KEEP KEEP repaired: reloaded DB improved (wns -134.42 -> -95.52, tns -4469.56 -> -972.89)
+active
+- 2026-12-03 08:53 PST COLLECT t14-gate: active
+- 2026-12-03 08:53 PST COLLECT eng-ft1-r2-gate: active
