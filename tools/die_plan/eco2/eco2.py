@@ -39,6 +39,7 @@ HERE = Path(__file__).resolve().parent
 DIE_PLAN = Path(os.environ.get("OT_ECO2_DIE_PLAN") or HERE.parent)
 sys.path.insert(0, str(DIE_PLAN))
 import eco_loop as EL  # noqa: E402
+import route_bind as RB  # noqa: E402
 
 SCHEMA = "opentallas.eco2.v1"
 RUN_SH = HERE / "eco2_run.sh"
@@ -143,6 +144,8 @@ def refresh_route_record(d):
         os.replace(rp, rp.with_name(rp.name + ".seed"))
     src = b / "eco2_drc.rpt"
     rp.write_text(src.read_text() if src.is_file() else "")
+    if (b / "5_2_route.odb").is_file():      # route binding: name the database this session's router wrote
+        RB.router_receipt(b / "5_2_route.odb", rp, "eco2 incremental route", drc=int(r["drvs"]))
     return dict(json=str(lg), drc_rpt=str(rp), drc=int(r["drvs"]), antenna_nets=int(r["antenna_nets"]))
 
 
@@ -291,6 +294,9 @@ def iterate(n, src, root, kit, runner, so, mem, cpus, run=subprocess.call, image
             it["route_record"] = refresh_route_record(d)
         except (OSError, ValueError) as e:
             return end("ERROR", f"route record refresh: {e}")
+    if not r.get("routed"):
+        # no re-route: the sign-off compares the changed database with the source's router checkpoint, so that travels along
+        RB.keep_routed(sb, db)
     if (r.get("changes") or {}).get("vt_swap"):
         try:
             it["vt_kit"] = vt_kit(d, vt)

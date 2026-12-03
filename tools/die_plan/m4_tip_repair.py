@@ -145,6 +145,8 @@ def main(argv=None):
         ban += new
     else:
         raise SystemExit("m4_tip_repair: stubs still add router DRC markers")
+    import route_bind as RB
+    RB.keep_routed(B, B)                 # the router's own database stays beside the repaired one: sign-off compares them
     (B / "5_2_route.odb").unlink()
     shutil.copy2(ev / "5_2_route.odb", B / "5_2_route.odb")
     sh(["docker", "run", "--rm", "--memory", a.mem + "g", "-v", "%s:/work" % K, "-w", "/OpenROAD-flow-scripts/flow", a.image, "bash", "-lc",

@@ -40,6 +40,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import hold_eco_internal_run as HR  # noqa: E402  (signoff_cmd, libs_from_receipt, retarget_cmd, run: one pattern, one implementation)
+import route_bind as RB  # noqa: E402
 
 B, H = "BUFx4_ASAP7_75t_R", "HB4xp67_ASAP7_75t_R"
 TT_PS = {B: 20.0, H: 65.0}                 # measured TT delay of the cell on the sd9f clock leaf (FABLE-FIX-HEAD-SD9F q4)
@@ -373,6 +374,7 @@ def main(argv=None):
         if f.is_file() and f.name in ("1_2_yosys.v", "6_final.v", "6_final.sdc", "clock_period.txt"):
             shutil.copy(f, b2 / f.name)
     shutil.copy(drc, sr / "reports" / plat / des / "base" / "5_route_drc.rpt")
+    RB.router_receipt(b2 / "6_final.odb", drc, "capskew ECO incremental route")     # route binding: this copy is the database the ECO's router wrote
     HR.run(HR.signoff_cmd(rt, b2, kit, a.name, out / "so_out", a.sign_image), out / "so.log", False,
            env=dict(os.environ, OT_SIGNOFF_PROFILE="minimal"), cwd=str(rt))
     sj = out / "so_out" / "signoff.json"

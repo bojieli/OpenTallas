@@ -344,6 +344,9 @@ def unit(so, hint=None, counted=False):
     dbd, sod = os.path.dirname(os.path.realpath(odb)), os.path.dirname(so)
     VLIB = re.compile(r"_(tt|ff)\.lib$")
     files = [(dbd, f) for f in DB if os.path.isfile(os.path.join(dbd, f))]
+    # SIGNOFF-INTEG A 12-03: the route binding beside the DB lets a re-sign of the exported bytes keep its DRC record
+    if os.path.isfile(os.path.join(dbd, "route_binding.json")):
+        files.append((dbd, "route_binding.json"))
     # VIEWS-DRC 11-30: the SDC and SPEF the record was timed with travel with it (signed units timed with the kit's constraint.sdc carried no SDC, so
     # their views could not be requalified once the kit was pruned: ot_s81_mu72_lnland_nst, 164 exports)
     for k in ("sdc", "spef"):
