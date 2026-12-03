@@ -1,0 +1,1 @@
+- 2026-12-03 04:07 PST DIED [COUNT-11] ot-push-main otpush-tolerant-swine-369781 on tolerant-swine: rc=4 after 153 s, ended 04:07:19, log /tmp/count11/push.out, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=TESTS FAILED rc=4; nothing pushed | ot-push-main: rc 4: TESTS FAILED rc=4; nothing pushed
