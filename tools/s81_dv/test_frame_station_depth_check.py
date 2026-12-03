@@ -132,6 +132,7 @@ def committed(path):
 
 def test_control_restub_view_is_one_flop():
     lib = committed('physical/s81_die_views/frame_restub_1019/%s/%s_tt.lib' % (M, M))
+    committed('physical/ref_tile/s81_sstn_base566/views/%s/%s_tt.lib' % (M, M))      # the directory its SOURCE.txt names
     rows = C.Evaluator(ROOT).rows('col_h9', 'u_t0', M, lib)
     assert [(r['view'], r['rtl'], r['calendar_schedule'], r['calendar_live'], r['status']) for r in rows] == \
         [(1, 2, 2, 2, 'MISMATCH')] * 3
@@ -139,7 +140,9 @@ def test_control_restub_view_is_one_flop():
 
 @pytest.mark.parametrize('master,lib', [
     (M, 'physical/die_plan/s81/cores/views/e1_ot_s81_sstn_base566_1029/ot_s81_sstn_base566_tt.lib'),
-    ('ot_s81_sstn_payload536', 'physical/die_plan/s81/cores/views/ot_s81_sstn_payload536/ot_s81_sstn_payload536_tt.lib')])
+    ('ot_s81_sstn_payload536', 'physical/die_plan/s81/cores/views/ot_s81_sstn_payload536/ot_s81_sstn_payload536_tt.lib'),
+    (M, 'physical/die_plan/s81/cores/views/ot_s81_sstn_base566/ot_s81_sstn_base566_tt.lib'),
+    ('dsfd_rstg', 'physical/die_plan/s81/cores/views/dsfd_rstg/dsfd_rstg_tt.lib')])
 def test_control_two_flop_views_agree(master, lib):
     rows = C.Evaluator(ROOT).rows('col_h9', 'u_t0', master, committed(lib))
     assert {r['status'] for r in rows} == {'OK'}, rows
