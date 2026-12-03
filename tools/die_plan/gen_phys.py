@@ -10617,20 +10617,24 @@ def gpl_sparse_util_cfg(die=None, tn=None, env=None):
     for a kit whose movable utilisation is under OT_GPL_SPARSE_UTIL (default 5 %).  Every S81 leaf (movable util 0.7 %) took that branch, so no
     congestion feedback ran and t70 / t35 / kv_leaf t4 placed a 0.93-density cell pile beside an SRAM bank (GRT-0116, overflow 2203).  For die s81
     types ot_s81sl_leaf__* / ot_s81sl_kv_leaf__* config.mk now exports OT_GPL_SPARSE_UTIL = 0 (rule off, routability-driven GPL on whatever the
-    utilisation; the GPL-0305 plain retry stays).  The gen env OT_GPL_SPARSE_UTIL=<n> overrides: n > 0 restores the sparse rule at n (old
-    behaviour with n = 0.05), 0 keeps the new default.  Other dies and types: no line (byte-identical)."""
+    utilisation; the GPL-0305 plain retry stays). An explicit OT_GPL_SPARSE_UTIL is exported for every type: n > 0 sets the sparse
+    threshold and 0 disables it. Other dies and types keep their existing default when the env is unset or blank."""
     env = os.environ if env is None else env
-    if str(die or "") != "s81" or not GPL_ROUTE_LEAF_RE.match(str(tn or "")):
+    leaf = die == "s81" and GPL_ROUTE_LEAF_RE.match(str(tn or ""))
+    v = str(env.get("OT_GPL_SPARSE_UTIL", "")).strip() or ("0" if leaf else "")
+    if not v:
         return []
-    v = str(env.get("OT_GPL_SPARSE_UTIL", "")).strip() or "0"
     try:
         r = float(v)
     except ValueError:
         raise ValueError(f"OT_GPL_SPARSE_UTIL must be a number >= 0 (0 = routability-driven GPL on), got {v!r}") from None
     if not 0 <= r < float("inf"):
         raise ValueError(f"OT_GPL_SPARSE_UTIL must be a number >= 0 (0 = routability-driven GPL on), got {v!r}")
+    line = f"export OT_GPL_SPARSE_UTIL = {v}"
+    if not leaf:
+        return [line]
     return ["# S81 LEAF (S81-ROWS-R2/LEAF): routability-driven GPL on whatever the movable utilisation (OT_GPL_SPARSE_UTIL = n > 0 restores the sparse rule)",
-            f"export OT_GPL_SPARSE_UTIL = {v}"]
+            line]
 
 
 def gpl_sparse_spread_cfg(env=None):
