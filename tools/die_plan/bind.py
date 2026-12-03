@@ -7385,12 +7385,11 @@ def cmd_bind(a):
     rep["errors"], rep["n_errors"] = B.errors[:2000], len(B.errors)
     _fresh_write_text(out / "bus_groups.json", json.dumps(bg, indent=0))
     # SVC-SCHED/GATE: the static svc score exchange needs every node's operands in the same cycle on the BOUND lanes.
-    # Recorded on every S81 bind; a bind error only with asbuilt svc_arrival_gate = "block" (row_gate blocks svc rows).
+    # Report only while the bound E/W GO arrival has no authenticated staging path.
     if raw["die"]["name"] == "s81":
         import svc_arrival_check as SAC
-        rep["svc_arrival"], _svc_errs = SAC.bind_check(out, B.base, B.ab)
-        B.errors.extend(_svc_errs)
-        rep["errors"], rep["n_errors"] = B.errors[:2000], len(B.errors)
+        plan_sha = hashlib.sha256(Path(a.plan).read_bytes()).hexdigest()
+        rep["svc_arrival"] = SAC.bind_check(out, B.base, plan_sha)
         print(f"bind: svc arrival {rep['svc_arrival']}", flush=True)
     # LOCAL-RESET-RAW-1: landing_local_resets raw names re-picked on this bind's relay set (clock_landings._local_resets); the plan
     # write-back is local_reset_writeback.py PLAN bind_local_reset_rederived.json OUT.  No re-pick = no file.

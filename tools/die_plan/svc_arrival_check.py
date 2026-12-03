@@ -2,7 +2,7 @@
 """S81 svc score-exchange arrival check (SVC-SCHED/GATE, 2026-12-03).
 
 usage: svc_arrival_check.py BIND_DIR --tree TREE [--baseline bound|asbuilt] [--go-offset N] [--json OUT] [--tsv OUT]
-exit: 0 PASS, 1 FAIL, 2 cannot determine (the gate treats 2 as FAIL).
+exit: 0 PASS, 1 FAIL, 2 cannot determine.
 
 The score exchange (dsdv_svc_sx / dsdv_svc_sx_hrow) is a static schedule: a node adds operand a + operand b when they
 arrive and latches a sticky fault when a_v != b_v (dsdv_svc_sx_hrow.sv "wire mis").  Derivation of the arrival law
@@ -36,9 +36,9 @@ landing 4 + face 1, bind_lane_asbuilt.json) between svc_0's leaf output and svc_
 gather and a scatter word, bus_groups names only the sink cells: the wrapper declares gather before scatter (checked on
 the bound wrapper source), so the lower cell number is the gather.
 
-Gate (die "s81"): bind.py runs this in every bind and records OUT/bind_svc_arrival.json (a bind error only with the
-as-built option svc_arrival_gate = "block"); row_gate.py makes a row that touches an svc_* type or svc lane NOT-READY
-unless that record says PASS.  Rows that touch no svc type are not affected.
+Bind and row-gate integration is report-only until the bound E/W GO proof can be staged and authenticated.
+bind.py records OUT/bind_svc_arrival.json with the exact plan and landing table SHA. row_gate.py validates that
+identity and reports scope for SVC-touching rows.
 
 Inputs, all read: BIND_DIR/bus_groups.json; BIND_DIR/asbuilt.ys (defines, source list); the die netlist in it (instance
 types, link wires); the bound sources (core per slice, cut depth); the role ROMs of the TREE."""
@@ -519,23 +519,19 @@ def report(bind, tree, baseline="bound", e_off=None):
                     undetermined=[dict(code="SVC_ARRIVAL_CANNOT_DETERMINE", reason=f"{type(e).__name__}: {e}")])
 
 
-def bind_check(out, tree, asbuilt):
-    """bind.py hook: write OUT/bind_svc_arrival.json; -> (summary, bind errors: only with svc_arrival_gate = "block")"""
-    rep = report(out, tree)
-    try:
-        rep["bound_identity"] = bound_identity(out)
-    except (OSError, ValueError, KeyError, TypeError):
-        # The report remains diagnostic; the row gate requires exact evidence.
-        rep["bound_identity"] = None
+def groups_sha256(bind_dir):
+    with (Path(bind_dir) / "bus_groups.json").open("rb") as groups:
+        return hashlib.file_digest(groups, "sha256").hexdigest()
+
+
+def bind_check(out, tree, plan_sha256):
+    """Record a diagnostic on the exact plan being read by the native bind."""
+    rep = report(out, tree, e_off=None)
+    rep["bound_identity"] = {"plan_sha256": plan_sha256, "bus_groups_sha256": groups_sha256(out)}
     path = Path(out) / "bind_svc_arrival.json"
     path.unlink(missing_ok=True)
     path.write_text(json.dumps(rep, indent=1) + "\n")
-    summ = {k: rep.get(k) for k in ("verdict", "misaligned_nodes", "torn_words")}
-    errs = []
-    if (asbuilt or {}).get("svc_arrival_gate") == "block" and rep["verdict"] != "PASS":
-        errs.append(f"SVC_ARRIVAL {rep['verdict']}: misaligned nodes {summ['misaligned_nodes']}, torn words "
-                    f"{summ['torn_words']} (bind_svc_arrival.json)")
-    return summ, errs
+    return {k: rep.get(k) for k in ("verdict", "misaligned_nodes", "torn_words")}
 
 
 def svc_touched(braw, raw, types=()):
@@ -560,23 +556,14 @@ def svc_touched(braw, raw, types=()):
     return sorted(n for n in names if re.search(r"(^|[:_])svc_", str(n)))
 
 
-def bound_identity(bind_dir):
-    """Hash the bound landing table and record the plan read by that bind."""
-    root = Path(bind_dir)
-    provenance = json.loads((root / "provenance_bind.json").read_text())["provenance"]
-    with (root / "bus_groups.json").open("rb") as groups:
-        digest = hashlib.file_digest(groups, "sha256").hexdigest()
-    return {"plan_sha256": provenance["plan_sha256"], "bus_groups_sha256": digest}
-
-
 def gate_record(bind_dir, plan_sha256=None):
     """Return the verdict only for the row's exact bound plan and landing data."""
     try:
         r = json.loads((Path(bind_dir) / "bind_svc_arrival.json").read_text())
         v = r["verdict"]
         if plan_sha256 is not None:
-            identity = bound_identity(bind_dir)
-            if identity["plan_sha256"] != plan_sha256 or r.get("bound_identity") != identity:
+            identity = {"plan_sha256": plan_sha256, "bus_groups_sha256": groups_sha256(bind_dir)}
+            if r.get("bound_identity") != identity:
                 return False, "stale SVC arrival record for the plan or bound landing table"
     except (OSError, ValueError, KeyError, TypeError) as e:
         return False, f"no readable SVC arrival record ({type(e).__name__})"

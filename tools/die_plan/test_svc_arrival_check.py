@@ -151,12 +151,15 @@ def test_undeterminable_core(tmp_path):
     assert rc == 2 and rep["undetermined"][0]["code"] == "SVC_ARRIVAL_CANNOT_DETERMINE"
 
 
-def test_bind_hook_records_and_blocks_only_with_option(tmp_path):
+def test_native_bind_hook_records_a_diagnostic_without_wrapper_provenance(tmp_path):
     d = make(tmp_path, lane=3)
-    summ, errs = C.bind_check(d, TREE, {})
-    assert summ["verdict"] == "FAIL" and errs == [] and C.gate_record(d)[0] is False
-    assert C.bind_check(d, TREE, {"svc_arrival_gate": "block"})[1]
-    assert C.gate_record(tmp_path / "none")[0] is False
+    plan_sha = "1" * 64
+    summ = C.bind_check(d, TREE, plan_sha)
+    assert summ["verdict"] == "FAIL"
+    receipt = json.loads((d / "bind_svc_arrival.json").read_text())
+    assert receipt["bound_identity"]["plan_sha256"] == plan_sha
+    assert C.gate_record(d, plan_sha)[0] is False
+    assert C.gate_record(tmp_path / "none", plan_sha)[0] is False
 
 
 def test_svc_touched_scope():
@@ -185,8 +188,7 @@ def test_gate_refuses_reused_arrival_receipt(tmp_path):
     d = make(tmp_path)
     plan_sha = "1" * 64
     (d / "svc_go_arrival.json").write_text(json.dumps({"e_minus_w": 0}))
-    (d / "provenance_bind.json").write_text(json.dumps({"provenance": {"plan_sha256": plan_sha}}))
-    C.bind_check(d, TREE, {})
+    C.bind_check(d, TREE, plan_sha)
     assert C.gate_record(d, plan_sha)[0]
     assert not C.gate_record(d, "2" * 64)[0]
     groups = d / "bus_groups.json"
