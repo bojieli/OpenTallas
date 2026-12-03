@@ -1,4 +1,4 @@
-"""KVT-PC-HSL 12-01: plan relay_depth rows on the group-bus core ports (row PC-OPC-STAGE) drive kv_static_programme cal_pin_edges (default unchanged)."""
+"""Price group-bus source and legacy sink relay declarations in the KV calendar."""
 import json
 import sys
 import tempfile
@@ -19,6 +19,10 @@ def _plan(types):
 
 def _rows(d, ports=('i_grp_c', 'i_grp_f')):
     return [dict(inst=f'kvpc{q}', port=p, side='sink', bits=[0, 9], D=d) for q in range(4) for p in ports]
+
+
+def _source_rows(d):
+    return [dict(inst='slg', port=f'o_pc{q}', D=d) for q in range(4)]
 
 
 def test_default_zero_and_no_rows():
@@ -46,7 +50,26 @@ def test_logical_port_rows_count():
     assert P.plan_pc_group_extra(_plan({'kv3_pc_x': {'relay_depth': rows}})) == 1
 
 
-def test_priced_extra_group_stage_costs_zero_token_cycles():
+def test_source_rows_count_once_per_group_bus():
+    rows = _source_rows(1)
+    rows[0].update(inst='u_slg', side='source')
+    rows.append(dict(inst='unrelated', port='o_pc0', D=3))
+    assert P.plan_pc_group_extra(_plan({'kv3_pc_x': {'relay_depth': rows}})) == 1
+
+
+@pytest.mark.parametrize('rows', [
+    _source_rows(1)[:3],
+    _source_rows(1) + [_source_rows(1)[0]],
+    _source_rows(1) + _rows(1),
+    _source_rows(1)[:3] + [dict(inst='slg', port='o_pc3', D=2)],
+    _source_rows(1)[:3] + [dict(inst='slg', port='o_pc3', D=True)],
+])
+def test_ambiguous_source_group_depth_refused(rows):
+    with pytest.raises(ValueError):
+        P.plan_pc_group_extra(_plan({'kv3_pc_x': {'relay_depth': rows}}))
+
+
+def test_priced_extra_group_stage_costs_zero_token_cycles(monkeypatch):
     """KV-TIMING-R2 12-01 exact price (compile_all, die profile, plan D=0 vs D=1 on the group port): the extra o_pc register stage
     moves the K-go calendar event one edge earlier (kgo_event 267 -> 266) and costs 0 core edges per token: stage_end, lead_k/lead_v,
     ring margins, the attention window and the boot image sizes are unchanged. (emb_fill FAIL margin -158 is a pre-existing main result, identical at D=0 and D=1.)"""
@@ -54,8 +77,10 @@ def test_priced_extra_group_stage_costs_zero_token_cycles():
         ages = json.loads((P.ROOT / P.AGES).read_text())
         res = {}
         for d in (0, 1):
+            rows = _source_rows(d) if d else []
+            monkeypatch.setenv('OT_KV_PLAN_JSON', _plan({'kv3_pc_x': {'relay_depth': rows}}))
             pr = P.profile('die', ages)
-            pr['cal_pin_edges'] = P.CAL_PIN_EDGES + d
+            assert P.cal_pin_edges(pr) == P.CAL_PIN_EDGES + d
             res[d] = P.compile_all(pr, 0x0b0b, None)
     except FileNotFoundError as e:
         pytest.skip(f'compile inputs not checked out: {e}')
