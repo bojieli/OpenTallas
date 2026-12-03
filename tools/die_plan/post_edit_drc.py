@@ -9,7 +9,8 @@ right after detailed_route in the same session).  So the seed and the edited dat
 into the run's route record, which the sign-off then fails on.
 
 Since SIGNOFF-INTEG A (12-03) the sign-off runs the same comparison by itself on every database it signs (route_bind.py), so no
-editing tool has to call this; it remains for checking an edit early.  With a router-anchored seed it also leaves a receipt.
+editing tool has to call this; it remains for checking an edit early.  With a router-anchored seed it also leaves a receipt, kept as
+evidence only: it holds no open check, so the sign-off does not bind on it (route_bind.find_receipt).
 
   python3 -I post_edit_drc.py --seed SEED.odb --edited EDITED.odb --run-dir KIT/run [--image IMG] [--threads 8] [--mem 32]
 exit 0 = no added marker, 1 = added markers (written into KIT/run), other = the check did not run."""
