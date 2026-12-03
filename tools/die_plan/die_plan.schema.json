@@ -4017,6 +4017,10 @@
         "type": "integer",
         "minimum": 2
        },
+       "tap_reset_split_depth": {
+        "type": "integer",
+        "minimum": 4
+       },
        "tap_reset_split_repair": {
         "type": "boolean"
        },

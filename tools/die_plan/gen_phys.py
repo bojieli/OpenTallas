@@ -9475,6 +9475,8 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
         reset_split_rounds = t["clock"].get("tap_reset_split_rounds")
         if reset_split_rounds is not None:
             cfg.append(f"export OT_TAP_RESET_SPLIT_ROUNDS = {reset_split_rounds}")
+    if t.get("clock", {}).get("tap_reset_split") is True and t["clock"].get("tap_reset_split_depth") is not None:   # KV-C3PC-R4 RSPLIT-DEEP, opt-in
+        cfg.append(f"export OT_TAP_RESET_SPLIT_DEPTH = {t['clock']['tap_reset_split_depth']}")
     reset_split_max_taps = t.get("clock", {}).get("tap_reset_split_max_taps")
     if t.get("clock", {}).get("tap_reset_split") is True and reset_split_max_taps is not None:   # LEP-RSPLIT-CAP-1 11-23, opt-in
         cfg.append(f"export OT_TAP_RESET_SPLIT_MAX_TAPS = {reset_split_max_taps}")

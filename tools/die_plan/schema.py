@@ -2139,6 +2139,8 @@ SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["c
 # slew 2800 ps, -785.8).  true = one repair_design (max wire tap_reset_split_repair_wire_um, default 300) right after the
 # split (tap_reset_split.tcl OT_TAP_RESET_SPLIT_REPAIR); buffers only, 0 cycles, LEC unchanged.  Absent = unchanged.
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["clock"]["properties"]["tap_reset_split_repair"] = {"type": "boolean"}
+# KV-C3PC-R4 RSPLIT-DEEP 12-03: INV/BUF levels tap_reset_split.tcl walks to the async sinks (default 4).
+SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["clock"]["properties"]["tap_reset_split_depth"] = {"type": "integer", "minimum": 4}
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["clock"]["properties"]["tap_reset_split_repair_wire_um"] = {
     "type": "number", "exclusiveMinimum": 0}
 # R-CLOCK (HOLD-TAP-1 11-13): the build is opt-in, pregrt_ff_hold true (COORD 07:2x); pregrt_hold_guard_ps = the
