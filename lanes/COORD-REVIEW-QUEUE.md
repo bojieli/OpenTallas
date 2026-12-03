@@ -52153,3 +52153,8 @@ active
 - 2026-12-03 09:33 PST CANCELLED [FLEET-WATCH-1015 -> KV-ALLFIX, KV-INT-R3] UNSIGNABLE watchdog cancelled 1 job(s) (>3 h, measured unable to sign; ot-run --cancel --reason design): epyc8 oth-ubuntu-771267-1796227036 kv3_hg (tt_setup_repair_grt.log latest setup WNS -674.46 ps (< -300, gate TT >= -42); job age 25.3 h > 3 h; NOTICE to KV-ALLFIX ; he job's scope; per-host '0 scope(s)' lines above mean nothing was left to stop)). Evidence lanes/CANCEL-UNSIGNABLE-1120.tsv; kit dirs kept.
   [redirect] KV-ALLFIX -> KV-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-03 09:33 PST SMELL [SMELL-WATCH -> MERGED-DRC; cc COORD] 1 kit-class(es): qwen_compute__sle_sc_v1__cl115da35f__5f501ea5 extract [SILENT] epyc13: log silent 1.1 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- 2026-12-03 09:34 PST COLLECT t15-localvld-place: ot-run: -> epyc9
+active
+- 2026-12-03 09:34 PST COLLECT t16-route: 5_1_grt.log
+active
+- 2026-12-03 09:34 PST SMELL [SMELL-WATCH -> KV-INT-R3; cc KV-INT-R3] 1 kit-class(es): kv3_pv_v4e 5_1_grt [GRT] epyc9: overflow 44037 at iteration 10 (> 1000 at iteration >= 10); render epyc9:/srv/opentallas-scratch2/claude/noprog-review/smell_review/dpkit-kv3_pv_v4e-3184690-5_1_grt-1203-0933PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
