@@ -1,0 +1,655 @@
+{
+ "advisory": [
+  "dry_gen",
+  "foreign_tree",
+  "pre_g0"
+ ],
+ "band_base": "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2e_crs4_1201/physical/die_plan/s81/plan_s81_formG2e_crs4_1201.json",
+ "blocking": [
+  "pre_g0",
+  "dry_gen"
+ ],
+ "checks": {
+  "apply_guard": {
+   "derived": true,
+   "die": "s81",
+   "eligible": [
+    "col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97",
+    "col_h10_r0_p1__t1__cl574cc59d__pv67036687",
+    "col_h10_r0_p1__t1__cl574cc59d__pvd7af8531",
+    "col_h10_r0_p4__t1__pvcc166a6d",
+    "col_h10_r0_p4__t1__pvd11cc58b",
+    "col_h10_r1__t1__cl95b37463__pv799da6f8",
+    "col_h10_r1__t1__cl95b37463__pva3a8bfd1",
+    "col_h10_r1__t1__cl95b37463__pvce76611c",
+    "col_h10_r1__t1__cl95b37463__pve28d14fa",
+    "col_h10_r1__t1__cl95b37463__pvf724da2a",
+    "col_h10_r2__t1__cl1f5d6c2a__pv0c1de895",
+    "col_h10_r2__t1__cl1f5d6c2a__pv16277ca6",
+    "col_h10_r2__t1__cl1f5d6c2a__pv418d3dc0",
+    "col_h10_r2__t1__cl1f5d6c2a__pvcd889288",
+    "col_h10_r2__t1__cl8b686b3e",
+    "col_h10_r2__t1__cl99efd374__pv1619ecc6",
+    "col_h10_r2__t1__cl99efd374__pv4c1f67ff",
+    "col_h10_r2__t1__cl99efd374__pv7a8a5452",
+    "col_h9_r0_p1__t1__pv697f40c9",
+    "col_h9_r0_p1__t1__pv8c197f8e",
+    "col_h9_r0_p1__t1__pva2e3974f",
+    "col_h9_r0_p1__t1__pvb49c16c8",
+    "col_h9_r0_p2__t1__cl0045af7b__pv622a6f97",
+    "col_h9_r0_p2__t1__cl0045af7b__pv6882e5ea",
+    "col_h9_r0_p2__t1__cl0045af7b__pva2793873",
+    "col_h9_r0_p2__t1__cl0045af7b__pve183b536",
+    "col_h9_r0_p2__t1__cl9f71e63d__pv11b73b67",
+    "col_h9_r0_p2__t1__cl9f71e63d__pv2744f675",
+    "col_h9_r0_p2__t1__cl9f71e63d__pv291547b4",
+    "col_h9_r0_p2__t1__cl9f71e63d__pv5752c4ff",
+    "col_h9_r0_p3__t1__cl0cd90c0e__pv110cabb8",
+    "col_h9_r0_p3__t1__cl0cd90c0e__pv13474472",
+    "col_h9_r0_p3__t1__cl0cd90c0e__pv4cfde03b",
+    "col_h9_r0_p3__t1__cl0cd90c0e__pv8d734760",
+    "col_h9_r0_p3__t1__cl0cd90c0e__pvcb7f0079",
+    "col_h9_r0_p3__t1__cl8ce97bcb__pv1489a898",
+    "col_h9_r0_p3__t1__cl8ce97bcb__pv625eef47",
+    "col_h9_r0_p3__t1__cl8ce97bcb__pvc11684b5",
+    "col_h9_r0_p3__t1__cl8ce97bcb__pvd2159f4a",
+    "col_h9_r0_p4__t1__cl8ef405e8__pv775e5cef",
+    "col_h9_r0_p4__t1__cl8ef405e8__pv89bf360c",
+    "col_h9_r0_p4__t1__cl8ef405e8__pv91095415",
+    "col_h9_r0_p4__t1__clcb2fbfe8__pv3544fb31",
+    "col_h9_r0_p4__t1__clcb2fbfe8__pvec137455",
+    "col_h9_r0_p5__t1__pv35382794",
+    "col_h9_r0_p5__t1__pv5c8f2166",
+    "col_h9_r0_p5__t1__pv8995e794",
+    "col_h9_r0_p5__t1__pvb22875c0",
+    "col_h9_r0_p5__t1__pvbca8d846",
+    "col_h9_r0_p5__t1__pvc1b82625",
+    "col_h9_r0_p5__t1__pvc93af856",
+    "col_h9_r0_p5__t1__pvee6f8140",
+    "col_h9_r0_p5__t1__pvf71da13a",
+    "col_h9_r0_p5__t1__pvf731e6ec",
+    "col_h9_r0_p6__t1__pv0012ba28",
+    "col_h9_r1__t1__cl49d7a23e__pv0a45e191",
+    "col_h9_r1__t1__cl49d7a23e__pv0bab1162",
+    "col_h9_r1__t1__cl49d7a23e__pv0bdbc3f3",
+    "col_h9_r1__t1__cl49d7a23e__pv11c696bc",
+    "col_h9_r1__t1__cl49d7a23e__pv152ea348",
+    "col_h9_r1__t1__cl49d7a23e__pv2cabd9a9",
+    "col_h9_r1__t1__cl49d7a23e__pv2f96c04f",
+    "col_h9_r1__t1__cl49d7a23e__pv3a0a8b60",
+    "col_h9_r1__t1__cl49d7a23e__pv47efee8f",
+    "col_h9_r1__t1__cl49d7a23e__pv49f0ba38",
+    "col_h9_r1__t1__cl49d7a23e__pv4bd36c74",
+    "col_h9_r1__t1__cl49d7a23e__pv4ef1b59c",
+    "col_h9_r1__t1__cl49d7a23e__pv534ef85e",
+    "col_h9_r1__t1__cl49d7a23e__pv58f6356d",
+    "col_h9_r1__t1__cl49d7a23e__pv5ffbfb8b",
+    "col_h9_r1__t1__cl49d7a23e__pv637e5d47",
+    "col_h9_r1__t1__cl49d7a23e__pv6c1e320a",
+    "col_h9_r1__t1__cl49d7a23e__pv70f04488",
+    "col_h9_r1__t1__cl49d7a23e__pv88891f20",
+    "col_h9_r1__t1__cl49d7a23e__pv8aaf8508",
+    "col_h9_r1__t1__cl49d7a23e__pv8ea75ee5",
+    "col_h9_r1__t1__cl49d7a23e__pv9a5bd576",
+    "col_h9_r1__t1__cl49d7a23e__pva2370bfd",
+    "col_h9_r1__t1__cl49d7a23e__pvac06e607",
+    "col_h9_r1__t1__cl49d7a23e__pvadb6c679",
+    "col_h9_r1__t1__cl49d7a23e__pvafa6f454",
+    "col_h9_r1__t1__cl49d7a23e__pvc22584f3",
+    "col_h9_r1__t1__cl49d7a23e__pvcb813ee7",
+    "col_h9_r1__t1__cl49d7a23e__pve3f8a86c",
+    "col_h9_r1__t1__cl49d7a23e__pvf0f1ccb2",
+    "col_h9_r1__t1__clf32cde8d__pv387d6579",
+    "col_h9_r1__t1__clf32cde8d__pv3b9ba75c",
+    "col_h9_r1__t1__clf32cde8d__pvd9381c1d",
+    "col_h9_r2__t1__cl774acf45__pv11b6518d",
+    "col_h9_r2__t1__cl774acf45__pv858fb2ba",
+    "col_h9_r2__t1__cl774acf45__pvea45273b",
+    "col_h9_r2__t1__cl774acf45__pvf8d9f9e5",
+    "col_h9_r2__t1__clb8d86cd5__pv982ec12c",
+    "col_h9_r2__t1__clb8d86cd5__pvf0595d0f",
+    "col_h9_r2__t1__clb8d86cd5__pvf1445dce",
+    "col_h9_r2__t1__clc9ad8f7e__pvcf44b14c",
+    "col_h9_r2__t1__clc9ad8f7e__pvf079625b",
+    "col_h9_r2__t1__clc9ad8f7e__pvfef7c177",
+    "col_h9_r2__t1__clce45cab5__pv06a1adf6",
+    "col_h9_r2__t1__clce45cab5__pv14626557",
+    "col_h9_r2__t1__clce45cab5__pv22267ca0",
+    "col_h9_r2__t1__clce45cab5__pv2833ee2b",
+    "col_h9_r2__t1__clce45cab5__pv2f87774f",
+    "col_h9_r2__t1__clce45cab5__pv37074264",
+    "col_h9_r2__t1__clce45cab5__pv40e9fb5a",
+    "col_h9_r2__t1__clce45cab5__pv467913cc",
+    "col_h9_r2__t1__clce45cab5__pv7a260fc0",
+    "col_h9_r2__t1__clce45cab5__pv7b8853b5",
+    "col_h9_r2__t1__clce45cab5__pv9a22736e",
+    "col_h9_r2__t1__clce45cab5__pv9cc104a8",
+    "col_h9_r2__t1__clce45cab5__pv9e92407b",
+    "col_h9_r2__t1__clce45cab5__pvb6ec679e",
+    "col_h9_r2__t1__clce45cab5__pvb7e88dd2",
+    "col_h9_r2__t1__clce45cab5__pvdc7d4221",
+    "col_h9_r2__t1__clce45cab5__pve171243a",
+    "col_h9_r2__t1__clce45cab5__pvfd79e8b6",
+    "ot_s81sl_leaf__t2",
+    "ot_s81sl_leaf__t32",
+    "ot_s81sl_leaf__t6",
+    "serdes__t15__cla2127225",
+    "serdes__t16",
+    "serdes__t1__clb45db5be",
+    "serdes__t2",
+    "serdes__t3",
+    "serdes__t4",
+    "slice_station__t47",
+    "svc_hi_dsdv_svc_rs__t2_att",
+    "svc_hi_dsdv_svc_rs__t4_att"
+   ],
+   "findings": [],
+   "in_flight": [],
+   "n_only_items": 128,
+   "other_skips": {},
+   "resign_not_picked": {
+    "ot_s81sl_leaf__t40__clf8bbdae1": "die-owned hold: owner=S81-ROWS-R2-LEAF eta=2026-12-02 12:00 [HOLDS-R2 12-01 18:45 PST re-own from stopped lane BLK-S81-LPADRST (was eta 2026-12-01 06:00): measured c085 leaf class defects (lpad reset ",
+    "slice_station__t24__cl66b71008": "wave kit enqueued",
+    "slice_station__t27": "wave kit enqueued",
+    "slice_station__t29__cl2e5c855a": "wave item in flight",
+    "slice_station__t30__cl1653104c": "wave item in flight",
+    "slice_station__t31": "signed off on this plan block (terminal; a missing flow tag is bookkeeping, never a build)",
+    "slice_station__t40__cl1ea9de02": "wave item in flight",
+    "slice_station__t42__cl4bd1432c": "wave item in flight",
+    "slice_station__t43": "wave kit enqueued",
+    "slice_station__t49": "wave kit enqueued",
+    "slice_station__t7__cl362204c4": "wave item in flight"
+   },
+   "verdict": "PASS"
+  },
+  "bound_params": {
+   "advisory": true,
+   "findings": [],
+   "n": 0,
+   "verdict": "PASS"
+  },
+  "contained": {
+   "findings": [],
+   "verdict": "PASS"
+  },
+  "dry_gen": {
+   "dir": "/home/ubuntu/.local/state/publish-gate/s81/165476e4eb7b/slice_station__t18",
+   "gen_host": "epyc7",
+   "item": "slice_station__t18",
+   "kind": "type",
+   "origin_capture_error": "spec changed before origin capture",
+   "published_gen_import_declined": "[Errno 2] No such file or directory: '/home/ubuntu/.local/state/publish-gate/s81/165476e4eb7b/slice_station__t18/published_gen_origin.json'",
+   "rc": 1,
+   "result": "FAIL",
+   "spec_src": "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2f_col3pg_25fb_1201",
+   "stage": "kit_rtl",
+   "verdict": "FAIL",
+   "why": "stage kit_rtl: NOT-RUN-REPEAT SETUP key=kw43-wave-1109n:a41625fa17 cause=SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2f_col3pg_25fb_1201_postbind_N/rtl count=2: fix the cause or pass --force-repeat"
+  },
+  "foreign_tree": {
+   "advisory": true,
+   "findings": [
+    "FOREIGN-TREE kit_rtl.bind_out /srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2f_col3pg_25fb_1201_postbind_1202094325/_postbind/out is outside the candidate tree /srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2f_col3pg_25fb_1201"
+   ],
+   "n": 1,
+   "verdict": "ADVISORY"
+  },
+  "hashes": {
+   "findings": [],
+   "verdict": "PASS",
+   "views": 31
+  },
+  "peer_abi": {
+   "descriptors": {
+    "head": {
+     "hdr_ot_pdie_serdes": "10b8a9f1c22e",
+     "hdr_ot_s81_kp4_dec": "112c03d7bab8",
+     "hdr_ot_s81_kp4_enc": "88591fc41677",
+     "known": true,
+     "kp4_common": "261a00d6db06",
+     "link_dir": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w14a_1130/rtl/dsrom_sys/s81_link",
+     "role": "head",
+     "serdes_header": "module ot_pdie_serdes #(parameter integer PMA_LAT = 4, parameter integer EMUT = 0, parameter integer DMUT = 0, parameter integer DNGB = 4,"
+    },
+    "kv": {
+     "OBS1_COMPAT": 1,
+     "file": "kv3_sys_c_part.sv",
+     "known": true,
+     "lanelat": {
+      "TXDP_K_bound": [
+       174,
+       162,
+       155,
+       3
+      ],
+      "TXDP_K_derived": [
+       174,
+       162,
+       155,
+       3
+      ],
+      "known": true,
+      "landing_table": "/srv/opentallas-scratch2/claude/kv-int-r4/c3/gate-current/bind/bus_groups.json",
+      "legs": {
+       "EMB_RT": {
+        "ages": [
+         [
+          87
+         ],
+         [
+          65
+         ]
+        ],
+        "lanes": [
+         "L356",
+         "L1524",
+         "L1525"
+        ],
+        "sets": [
+         [
+          "d2d_kv",
+          "hub_Wi",
+          "kvs_emb"
+         ],
+         [
+          "kvs_emb",
+          "sys_c",
+          "d2d_kv"
+         ]
+        ],
+        "value": 152,
+        "why": null
+       },
+       "HOST_REC_RT": {
+        "ages": [
+         [
+          88
+         ],
+         [
+          70
+         ]
+        ],
+        "lanes": [
+         "L354",
+         "L751"
+        ],
+        "sets": [
+         [
+          "d2d_kv",
+          "hub_Wi",
+          "host"
+         ],
+         [
+          "host",
+          "sys_c",
+          "d2d_kv"
+         ]
+        ],
+        "value": 158,
+        "why": null
+       },
+       "KS_RXP": {
+        "ages": [
+         [
+          95
+         ]
+        ],
+        "lanes": [
+         "L345",
+         "L346",
+         "L351"
+        ],
+        "sets": [
+         [
+          "kvs_attn",
+          "sys_c",
+          "d2d_kv"
+         ]
+        ],
+        "value": 95,
+        "why": null
+       },
+       "KS_RXV": {
+        "ages": [
+         [
+          95
+         ]
+        ],
+        "lanes": [
+         "L351"
+        ],
+        "sets": [
+         [
+          "kvs_attn",
+          "sys_c",
+          "d2d_kv"
+         ]
+        ],
+        "value": 95,
+        "why": null
+       },
+       "KS_TXB": {
+        "ages": [
+         [
+          93
+         ]
+        ],
+        "lanes": [
+         "L341"
+        ],
+        "sets": [
+         [
+          "kvs_attn",
+          "sys_c",
+          "d2d_kv"
+         ]
+        ],
+        "value": 93,
+        "why": null
+       },
+       "KS_TXK": {
+        "ages": [
+         [
+          93
+         ]
+        ],
+        "lanes": [
+         "L342"
+        ],
+        "sets": [
+         [
+          "kvs_attn",
+          "sys_c",
+          "d2d_kv"
+         ]
+        ],
+        "value": 93,
+        "why": null
+       },
+       "KS_TXS": {
+        "ages": [
+         [
+          93
+         ]
+        ],
+        "lanes": [
+         "L343"
+        ],
+        "sets": [
+         [
+          "kvs_attn",
+          "sys_c",
+          "d2d_kv"
+         ]
+        ],
+        "value": 93,
+        "why": null
+       },
+       "RESULT_AT_HOST": {
+        "ages": [
+         [
+          88
+         ]
+        ],
+        "lanes": [
+         "L349",
+         "L350"
+        ],
+        "sets": [
+         [
+          "host",
+          "sys_c",
+          "d2d_kv"
+         ]
+        ],
+        "value": 88,
+        "why": null
+       },
+       "SK_TXP": {
+        "ages": [
+         [
+          77
+         ]
+        ],
+        "lanes": [
+         "L1427"
+        ],
+        "sets": [
+         [
+          "d2d_kv",
+          "hub_C",
+          "kvs_attn"
+         ]
+        ],
+        "value": 77,
+        "why": null
+       },
+       "SK_TXV": {
+        "ages": [
+         [
+          77
+         ]
+        ],
+        "lanes": [
+         "L1428"
+        ],
+        "sets": [
+         [
+          "d2d_kv",
+          "hub_C",
+          "kvs_attn"
+         ]
+        ],
+        "value": 77,
+        "why": null
+       }
+      },
+      "mode": "bound",
+      "plan": null
+     },
+     "module": "qkd_d2d_static_sfm",
+     "params": {
+      "FEG": "1",
+      "NL": "2",
+      "NTX": "3",
+      "OBS1_COMPAT": "1",
+      "SAFE_RC": "1",
+      "SRAMV": "2",
+      "TXDP": "32'h039ba2ae"
+     },
+     "role": "kv",
+     "status_rx_accepts": [
+      "legacy",
+      "v1"
+     ]
+    },
+    "qc": {
+     "file": "qfd_qc_glue_part.sv",
+     "known": true,
+     "lanelat": {
+      "CAL_OFS": -8,
+      "TXDP_C": [
+       19,
+       18,
+       1,
+       21
+      ],
+      "TXDP_K": [
+       174,
+       162,
+       155,
+       3
+      ],
+      "die_stages": {
+       "CS_RXP": 7,
+       "CS_RXV": 7,
+       "CS_TXS": 7,
+       "CS_X3S": 8,
+       "KS_RXP": 95,
+       "KS_RXV": 95,
+       "KS_TXB": 93,
+       "KS_TXK": 93,
+       "KS_TXS": 93,
+       "SC_TX": 8,
+       "SC_X3": 8,
+       "SK_TXP": 77,
+       "SK_TXV": 77
+      },
+      "how": "included by the QC calendar producer",
+      "image": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002m_1201_ttclk/rtl/qwen_sys/d2d_static_20261015/d2d_cal_image_qc_pair.svh",
+      "image_sha": "14faef2260a2",
+      "k0_consistent": true,
+      "known": true,
+      "legs": {
+       "EMB_RT": 152,
+       "HOST_REC_RT": 158,
+       "KS_RXP": 95,
+       "KS_RXV": 95,
+       "KS_TXB": 93,
+       "KS_TXK": 93,
+       "KS_TXS": 93,
+       "RESULT_AT_HOST": 158,
+       "SK_TXP": 77,
+       "SK_TXV": 77
+      }
+     },
+     "module": "qfd_d2d_static_ovl_sf7_obs1",
+     "params": {
+      "HEAD_CONTEXT": "1",
+      "TXDP": "32'h15011213"
+     },
+     "role": "qc",
+     "status_tx": "v1"
+    },
+    "s81": {
+     "hdr_ot_pdie_serdes": "10b8a9f1c22e",
+     "hdr_ot_s81_kp4_dec": "112c03d7bab8",
+     "hdr_ot_s81_kp4_enc": "88591fc41677",
+     "known": true,
+     "kp4_common": "261a00d6db06",
+     "link_dir": "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2f_col3pg_25fb_1201/rtl/dsrom_sys/s81_link",
+     "role": "s81",
+     "serdes_header": "module ot_pdie_serdes #(parameter integer PMA_LAT = 4, parameter integer EMUT = 0, parameter integer DMUT = 0, parameter integer DNGB = 4,"
+    }
+   },
+   "die": "s81",
+   "n": 1,
+   "pairs": [
+    {
+     "detail": "serdes header, KP4 enc/dec headers and kp4_common identical",
+     "fix_side": "",
+     "pair": "S81-HEAD:link",
+     "state": "MATCH"
+    }
+   ],
+   "verdict": "PASS"
+  },
+  "pre_g0": {
+   "baseline": {
+    "inherited": false,
+    "verdict": "PASS"
+   },
+   "g0_rc": 0,
+   "g0_report": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/pubgate/g0-11oo_mw_/g0_report.json",
+   "pre_failure": {
+    "finding_count": 1,
+    "findings": [
+     "FAIL PRE-INPUT-STOP 1 missing-input finding(s) above; the slow classes were not run (fix the tree: re-fork or copy the missing files, then re-run; OT_PRE_INPUT_STOP=0 runs them anyway)"
+    ],
+    "host": "epyc7",
+    "record": "/srv/opentallas-scratch2/claude/.cache/pre-record/485bc8164fe851f0/968c4276954cdd04.json"
+   },
+   "pre_rc": 1,
+   "pre_time": null,
+   "report_only": {
+    "lines": [],
+    "n": 0
+   },
+   "reset_solved": false,
+   "seconds": {
+    "g0": 4819.3,
+    "pre": 678.2
+   },
+   "tail": "PRE: LIST PRE-RECORD /srv/opentallas-scratch2/claude/.cache/pre-record/485bc8164fe851f0/968c4276954cdd04.json plan_sha256 485bc8164fe8 result FAIL\nPLAN-GATE-PRE FAIL tree=/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/pubgate/pre-43069795bb19-eb3d3d544748 plan=/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2f_col3pg_25fb_1201/physical/die_plan/s81/plan_s81_formG2f_col3pg_25fb_1201.json findings=1 classes=PRE\nPRE-TIME TREEPRE 181 s (PRE at 181 s)\nPRE-TIME SCHEMA 451 s (PRE at 632 s)\n\nG0: 212 load=0/800, radius=0/100.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO svc_lo_dsdv_svc_rs_w__t1: explicit tap clk_t213 load=0/800, radius=0/100.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO svc_lo_dsdv_svc_rs_w__t1: explicit tap clk_t214 load=0/800, radius=0/100.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO svc_lo_dsdv_svc_rs_w__t1: explicit tap clk_t216 load=0/800, radius=0/100.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO svc_lo_dsdv_svc_rs_w__t1: explicit tap clk_t218 load=0/800, radius=0/100.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO svc_lo_dsdv_svc_rs_w__t1: explicit tap clk_t219 load=0/800, radius=0/100.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO svc_lo_dsdv_svc_rs_w__t1: explicit tap clk_t220 load=0/800, radius=0/100.0, empty=True (info, LIMIT-BIND-1: not blocking)\n",
+   "tools": "rt",
+   "tools_dir": "/srv/opentallas-scratch2/claude/rt/43069795bb19/tools/die_plan",
+   "verdict": "FAIL"
+  },
+  "schema": {
+   "rc": 0,
+   "tail": "clk_t34 load=25/1700, radius=223.492/200.0, empty=False (info: not blocking; routed timing decides)\nTAP-RADIUS-TARGET serdes__t2: grid+explicit tap clk_t34 radius=223.492/200.0 (advisory)\nTAP-RADIUS-TARGET serdes__t2: grid+explicit tap clk_t44 radius=216.34/200.0 (advisory)\nTAP-LIMIT-INFO serdes__t2: grid+explicit tap clk_t76 load=20/1700, radius=232.274/200.0, empty=False (info: not blocking; routed timing decides)\nTAP-RADIUS-TARGET serdes__t2: grid+explicit tap clk_t76 radius=232.274/200.0 (advisory)\nTAP-RADIUS-TARGET serdes__t2: grid+explicit tap clk_t80 radius=206.67/200.0 (advisory)\nTAP-RADIUS-TARGET serdes__t2: grid+explicit tap clk_t93 radius=212.692/200.0 (advisory)\nTAP-RADIUS-TARGET serdes__t2: grid+explicit tap clk_t94 radius=215.086/200.0 (advisory)\nTAP-RADIUS-TARGET serdes__t2: grid+explicit tap clk_t95 radius=217.202/200.0 (advisory)\nTAP-RADIUS-TARGET serdes__t3: grid+explicit tap clk_t58 radius=208.215/200.0 (advisory)\nTAP-LIMIT-INFO serdes__t4: grid+explicit tap clk_t79 load=6/1700, radius=249.412/200.0, empty=False (info: not blocking; routed timing decides)\nTAP-RADIUS-TARGET serdes__t4: grid+explicit tap clk_t79 radius=249.412/200.0 (advisory)\nTAP-RADIUS-TARGET serdes__t4: grid+explicit tap clk_t88 radius=219.379/200.0 (advisory)\nTAP-LIMIT-INFO serdes__t4: grid+explicit tap clk_t89 load=41/1700, radius=239.843/200.0, empty=False (info: not blocking; routed timing decides)\nTAP-RADIUS-TARGET serdes__t4: grid+explicit tap clk_t89 radius=239.843/200.0 (advisory)\n",
+   "verdict": "PASS"
+  },
+  "topology": {
+   "failed": [],
+   "held_preexisting": [],
+   "kit_rtl_unverified": [],
+   "n_cached": 0,
+   "n_failed": 0,
+   "n_pass": 403,
+   "n_types": 403,
+   "result": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/pubgate/topology_dry.json",
+   "seconds": 3940.3,
+   "types_failed": [],
+   "verdict": "PASS",
+   "why": ""
+  }
+ },
+ "die": "s81",
+ "foreign_tree_scan": {
+  "asbuilts": [
+   "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2f_col3pg_25fb_1201_postbind_1202094325/_postbind/out/asbuilt_manifest_injected.json"
+  ],
+  "bind_out": "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2f_col3pg_25fb_1201_postbind_1202094325/_postbind/out",
+  "files": [
+   "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2f_col3pg_25fb_1201/physical/die_plan/s81/plan_of_record/native_bind/c10b_r11_rstreach2_landing_1128settle1245.json",
+   "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2f_col3pg_25fb_1201_postbind_1202094325/_postbind/out/bind.f",
+   "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2f_col3pg_25fb_1201_postbind_1202094325/_postbind/out/asbuilt_manifest_injected.json"
+  ]
+ },
+ "full": true,
+ "gate_s": 5030.9,
+ "hosts": [
+  "epyc7",
+  "epyc8",
+  "epyc9",
+  "epyc10",
+  "epyc13",
+  "intel2",
+  "intel1"
+ ],
+ "item": "slice_station__t18",
+ "manifest_hash": "165476e4eb7b553aaf4edf4cefd4edbe51bb8499acf3d87ce4e588654490fd01",
+ "peer_abi_peers": {
+  "qwen_compute": [
+   "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002m_1201_ttclk",
+   "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002m_1201_ttclk_bind_1201182029"
+  ],
+  "qwen_kvsys": [
+   "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_c3_pub_current_1201",
+   "/srv/opentallas-scratch2/claude/kv-int-r4/c3/gate-current/bind"
+  ],
+  "s81_head": [
+   "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w14a_1130",
+   null
+  ]
+ },
+ "plan": "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2f_col3pg_25fb_1201/physical/die_plan/s81/plan_s81_formG2f_col3pg_25fb_1201.json",
+ "plan_sha256": "485bc8164fe851f05091c6643c3edce7a3d90722c0289d553af5d191c2300894",
+ "policy": "slim-1129",
+ "pre_baseline": "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2e_crs4_1201/physical/die_plan/s81/plan_s81_formG2e_crs4_1201.json",
+ "record_file": "/home/ubuntu/coord/autopilot/publish_gate/s81/165476e4eb7b553aaf4edf4cefd4edbe51bb8499acf3d87ce4e588654490fd01.full.json",
+ "remap_base": "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2f_col3pg_25fb_1201/physical/die_plan/s81/plan_c10b_r10_1125.json",
+ "rows_proofs": [],
+ "schema": "opentallas.publish_gate.v1",
+ "static_s": 5030.9,
+ "t": 1796281666.832208,
+ "topology_baseline": {
+  "asbuilt": "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2f_col3pg_25fb_1201/physical/die_plan/s81/plan_of_record/native_bind/asbuilt_formg2e_crs4_lgate_1201.json",
+  "bind_out": "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2f_col3pg_25fb_1201_postbind_1202094325/_postbind/out",
+  "plan": "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2e_crs4_1201/physical/die_plan/s81/plan_s81_formG2e_crs4_1201.json",
+  "tree": "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2e_crs4_1201"
+ },
+ "tree": "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2f_col3pg_25fb_1201",
+ "verdict": "FAIL"
+}
