@@ -47338,3 +47338,4 @@ FAILED [AUTOPILOT 300edd55f57e] 2026-12-02 17:40:40 PST AUTOPILOT -> KIT-WAVE-12
 - 2026-12-02 17:45 PST NEEDS-LANE [NOPROG-WATCHDOG -> COORD] kv3_pv_v3n: cancelled NO-PROGRESS on intel1 at pregrt_ff_hold (repair_TNS best 59633.2 vs 59633.2 before window: < 2 % in 2 h; repair_TNS best 59633.2 last 59633.2 rows 1 | before-window best 59633.2, window best 59633.2); kit kept at /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100h-c3-1201/items/kv3_pv_v3n/attempt_4/gen/kv3_pv_v3n; freed 4.8 GB / 8 cores. Needs a structural fix, not a retry.
 - 2026-12-02 17:50 PST HOST-UP epyc13 after 5 min
 - 2026-12-02 17:51 PST HOST-UP epyc13 after 5 min
+- 2026-12-02 17:52 PST HOST-UP epyc13 after 6 min
