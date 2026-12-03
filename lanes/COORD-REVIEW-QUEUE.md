@@ -53046,3 +53046,4 @@ FAILED [AUTOPILOT 7128a0229427] 2026-12-03 12:44:47 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-03 12:55 PST KIT-WAVE [qwen_compute] -> QC die owner (QC-INT-R3): 3 event(s): sle_hc0__cl929603c0__cl4baa7c9c__pv1c2f9baa__pv6e886d59 unstarted waiter RESTAGED (epyc13 -> intel1); sle_su_c unstarted waiter RESTAGED (epyc13 -> intel1); slw_st_a_v1__clb036e152 unstarted waiter RESTAGED (epyc7 -> intel1)
 - 2026-12-03 12:57 PST HOST-DOWN epyc13 since 12-03 20:55 UTC: timeout
 - 2026-12-03 12:58 PST REVIEW [KV-PUB-R5] kv3_hg_v1p6 GOOD recorded on request fde3c1e970fa (odb 5795f3383997): zo_d1/eq->u_efault.fault -139, 85 ps unrepaired wire + slow AND5, repairable
+- 2026-12-03 13:00 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: S81 col_h9_r2__t1__clce45cab5__pvfd79e8b6 GRT owner kw43-wave-1109n (60 min since queued, intel2). 
