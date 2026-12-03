@@ -21,6 +21,7 @@ import shlex
 import subprocess
 import sys
 import time
+import uuid
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -149,8 +150,11 @@ def push(src_dir, dst):
             if subprocess.run(SSH + [HOST, "test -s " + q]).returncode == 0:
                 continue
             z = subprocess.Popen(["nice", "zstd", "-1", "-q", "-c", p], stdout=subprocess.PIPE)
-            subprocess.run(SSH + [HOST, "zstd -d -q -f -o %s.tmp && mv %s.tmp %s" % (q, q, q)], stdin=z.stdout, check=True,
-                           timeout=3600)
+            # FLEET-R3 12-03: records that share a core push the same file at once; one temporary name per push, renamed into
+            # place (cbn_q00: the second `mv core/.../6_final.odb.tmp` found nothing and the record's run died)
+            t = shlex.quote(dst + "/" + f + ".tmp." + uuid.uuid4().hex)
+            subprocess.run(SSH + [HOST, "zstd -d -q -f -o %s && mv -f %s %s || { rm -f %s; exit 1; }" % (t, t, q, t)],
+                           stdin=z.stdout, check=True, timeout=3600)
             if z.wait():
                 raise RuntimeError("zstd failed on %s" % p)
 
@@ -222,7 +226,9 @@ def run_one(u, units):
     sh(HOST, "mkdir -p %s/{tool,out/cores,out/drc/%s,core}" % (WORK, name))
     for t in TOOLS:
         src = tool_src(t)
-        sh(HOST, "cat > %s/tool/%s" % (WORK, t), src.read_text())
+        dst = "%s/tool/%s" % (WORK, t)
+        tmp = shlex.quote(dst + ".tmp." + uuid.uuid4().hex)          # a running record must never read a half-written tool
+        sh(HOST, "cat > %s && mv -f %s %s" % (tmp, tmp, shlex.quote(dst)), src.read_text())
     base = "%s/rec/%s" % (WORK, name)
     dfile = "6_final.def.zst" if os.path.isfile(os.path.join(u["dir"], "6_final.def.zst")) else "6_final.def"
     cmd = ("cd / && ot-run --priority die --disk 8 --mem 70 --threads 8 --hosts %s --dir %s -- env OT_MDRC_NET_WITNESS=1 python3 -I %s/tool/merged_drc_record.py --odb %s/6_final.odb "

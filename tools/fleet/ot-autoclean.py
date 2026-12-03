@@ -94,6 +94,25 @@ def guard_refuse(path, trimmed_dirs=None):
     return _dg.refuse(path, trimmed_dirs=trimmed_dirs)
 
 
+def unseal_dirs(top):
+    """FLEET-R3 12-03: sealed attempt dirs (mode 555, e.g. ff_exact_tool/ff_exact) made every class-a delete of their attempt
+    fail with Permission denied (epyc8 175 GB, epyc10 53 GB).  Restore owner write on the directories this user owns below a
+    tree the delete guard has already approved: never through a symlink, never onto another filesystem, files untouched."""
+    if os.path.islink(top) or not os.path.isdir(top) or os.path.realpath(top) != top:
+        return
+    dev = os.lstat(top).st_dev
+    for dp, dns, _fns in os.walk(top):                    # top-down, symlinked dirs are not followed
+        try:
+            st = os.lstat(dp)
+            if st.st_dev != dev:
+                dns[:] = []
+                continue
+            if st.st_uid == os.getuid() and not st.st_mode & stat.S_IWUSR:
+                os.chmod(dp, stat.S_IMODE(st.st_mode) | stat.S_IWUSR)
+        except OSError:
+            pass                                          # the delete below reports what is still refused
+
+
 EMERGENCY_HOLD_RE = re.compile(r"/claude/die-hbm-[^/]+/ab(?:/|$)")      # src_* trees are held by reference (kit-wave keep + bind refs + live lane), not by name (COORD 11-12 epyc2)
 CTIME_GRACE = True          # a src_* copy keeps the source's old mtimes: its inode change time says when it landed
 EMERGENCY_ANC_RE = re.compile(r"/claude/die-hbm-[^/]+/ab/|/claude/[^/]+/src_[^/]+/")
@@ -2374,6 +2393,7 @@ class Job:
                 pass
             if cls == "a":
                 _, size, _ = tree_info_c(f)
+                unseal_dirs(f)                            # only here: after the emergency hold and the delete guard
                 kept = self.keep_reports(f)
                 if kept is not None:
                     freed += max(0, size - kept)
