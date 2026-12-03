@@ -1330,3 +1330,11 @@
   NO-PROGRESS epyc8 svc_hi_dsdv_svc_rs__t4 3_5_place_dp stage 12.4 h job 13.7 h: no new meaningful log line for 12.3 h; last: [INFO DPL-1101] Legalizing using diamond search.
   NO-PROGRESS epyc8 svc_hi_dsdv_svc_rs__t4 3_5_place_dp stage 12.0 h job 13.3 h: no new meaningful log line for 11.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
   NO-PROGRESS epyc8 svc_hi_dsdv_svc_rs__t5 3_5_place_dp stage 11.6 h job 12.9 h: no new meaningful log line for 11.5 h; last: [INFO DPL-1101] Legalizing using diamond search.
+- 2026-12-03 07:23 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-03 07:22 PST: 218 running jobs, PROGRESSING 199, PLATEAU 5, SLOW 7, NO-PROGRESS 7 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS intel1 kv_c0d7 STATUS stage 53.6 h job 53.6 h: no new meaningful log line for 43.6 h; last: 2026-12-01 11:45:22 PST done
+  NO-PROGRESS intel2 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 39.4 h job 41.9 h: no new meaningful log line for 39.4 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS intel2 svc_hi_dsdv_svc_rs__t6 3_5_place_dp stage 38.6 h job 41.7 h: no new meaningful log line for 38.6 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc7 kv_c0d7 drt stage 35.3 h job 35.3 h: no new meaningful log line for 34.7 h; last: [INFO DRT-0195] Start 0th optimization iteration.
+  NO-PROGRESS epyc8 svc_hi_dsdv_svc_rs__t4 3_5_place_dp stage 13.4 h job 14.7 h: no new meaningful log line for 13.3 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc8 svc_hi_dsdv_svc_rs__t4 3_5_place_dp stage 13.0 h job 14.3 h: no new meaningful log line for 12.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc8 svc_hi_dsdv_svc_rs__t5 3_5_place_dp stage 12.6 h job 13.9 h: no new meaningful log line for 12.5 h; last: [INFO DPL-1101] Legalizing using diamond search.
