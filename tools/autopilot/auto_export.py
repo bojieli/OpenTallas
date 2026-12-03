@@ -1510,6 +1510,51 @@ def unreadable(files, hs):
     return ''
 
 
+def stored_sha(dest, f):
+    """sha256 of a record file in an rtx-pro unit, read through the lossless .zst signed_compress leaves; None when neither is readable.
+    FLEET-R3 12-03: a compressed unindexed unit raised FileNotFoundError here and every unit behind it stayed unpulled."""
+    p, h = os.path.join(dest, f), hashlib.sha256()
+    try:
+        if not os.path.lexists(p) and os.path.isfile(p + '.zst'):
+            z = subprocess.Popen(['zstd', '-dc', '-q', p + '.zst'], stdout=subprocess.PIPE)
+            for b in iter(lambda: z.stdout.read(1 << 22), b''):
+                h.update(b)
+            z.stdout.close()
+            return None if z.wait() else h.hexdigest()
+        with open(p, 'rb') as fh:
+            for b in iter(lambda: fh.read(1 << 22), b''):
+                h.update(b)
+    except OSError:
+        return None
+    return h.hexdigest()
+
+
+def pull_started(part):
+    """a .partial with content: a transfer wrote there.  An empty one (stream died before the first file) blocks nothing"""
+    return os.path.lexists(part) and not (os.path.isdir(part) and not os.listdir(part))
+
+
+def repoint_relocated(L, new, shas):
+    """FLEET-R3 12-03: the autopilot relocates a signed kit and the pending unit keeps the dead paths for ever (SIGNOFF SOURCE HOLD
+    'missing').  A new candidate with the same bytes takes over a waiting unit whose own files can no longer be read.  -> True if moved"""
+    for old in L['units'].values():
+        have = old.get('shas') or {}
+        if old.get('state') not in ('agi', 'meta') or old.get('odb_sha') != shas.get('6_final.odb') or not have \
+                or any(shas.get(f) != s for f, s in have.items()):
+            continue
+        try:
+            hs = probe(old['host'], 'hash', dict(paths=[os.path.join(d, f) for d, f in old['files']]), timeout=3600)[0]
+        except Exception as e:      # noqa: BLE001 -- an unreachable host is not a relocation
+            say('relocation check %s: %s' % (old.get('signoff'), e))
+            continue
+        if not unreadable(old['files'], hs):
+            continue
+        say('relocated %s/%s: %s:%s -> %s:%s' % (old.get('die'), old.get('unit'), old['host'], old.get('signoff'), new['host'], new['signoff']))
+        old.update({x: new[x] for x in ('host', 'odb', 'files', 'signoff') if x in new})
+        return True
+    return False
+
+
 def make_room():
     """rtx-pro: below the reserve every unit is held and nothing can be merged-DRC'd or counted, so compress DEF/SPEF first"""
     try:
@@ -1631,6 +1676,8 @@ def drain(a):
             return
         osha = shas['6_final.odb']
         key = '%s:%s' % (u['host'], u['odb'])
+        if not a.list_only and repoint_relocated(L, u, shas):
+            save_ledger(L)
         if osha in have or any(x.get('odb_sha') == osha and x.get('state') in ('agi', 'meta', 'done') for x in L['units'].values()):
             L['units'][key] = dict(state='skip', odb_sha=osha, why='ODB sha already in INDEX / ledger', signoff=u['signoff'])
             if not a.list_only and claim_equivalent_record(L, key, u, osha, rows):
@@ -1764,7 +1811,7 @@ def rtx_pull(a):
     refresh = []
     for u in pending:
         dest = os.path.join(RTX_ROOT, u['die'], u['unit'])
-        if u.get('mode') == 'host' and not u.get('lec') and not os.path.lexists(dest) and not os.path.lexists(dest + '.partial'):
+        if u.get('mode') == 'host' and not u.get('lec') and not os.path.lexists(dest) and not pull_started(dest + '.partial'):
             refresh.append(u['key'])
     if refresh:
         hub_tool = os.environ.get('OT_AUTO_EXPORT_HUB_TOOL',
@@ -1803,18 +1850,7 @@ def rtx_pull(a):
                 err = 'evidence stream rc %s/%s' % (src.returncode, dst.returncode)
                 break
         if not err:
-            bad = []
-            for f, sh_ in u['shas'].items():
-                h = hashlib.sha256()
-                try:
-                    with open(os.path.join(dest, f), 'rb') as fh:
-                        for b in iter(lambda: fh.read(1 << 22), b''):
-                            h.update(b)
-                except OSError:
-                    bad.append(f)
-                    continue
-                if h.hexdigest() != sh_:
-                    bad.append(f)
+            bad = [f for f, sh_ in u['shas'].items() if stored_sha(dest, f) != sh_]
             err = 'evidence sha mismatch %s' % bad[:5] if bad else None
         ev_reports.append(dict(key=u['key'], ok=not err, err=err))
         say('evidence', u['die'], u['unit'], err or 'ok')
@@ -1866,24 +1902,20 @@ def rtx_pull(a):
                         err = 'host stream rc %s/%s %s' % (src.returncode, dst.returncode, (dst.stderr or b'')[-200:])
                         break
                 if err:
+                    say('rtx FAIL', k, err)
                     reports.append(dict(key=u['key'], ok=False, err=err))
                     continue
             else:                           # units exported before the split: their full copy is on AGIdock
                 c = subprocess.run(['rsync', '-a', '-e', ' '.join(AGI[:-1]), '%s:%s/%s/' % (AGI[-1], AGI_ROOT, k), part + '/'],
                                    capture_output=True, text=True, timeout=6 * 3600)
                 if c.returncode:
+                    say('rtx FAIL', k, 'rsync rc %d %s' % (c.returncode, c.stderr[-200:]))
                     reports.append(dict(key=u['key'], ok=False, err='rsync rc %d %s' % (c.returncode, c.stderr[-200:])))
                     continue
             os.rename(part, dest)
-        bad = []
-        for f, s in u['shas'].items():
-            h = hashlib.sha256()
-            with open(os.path.join(dest, f), 'rb') as fh:
-                for b in iter(lambda: fh.read(1 << 22), b''):
-                    h.update(b)
-            if h.hexdigest() != s:
-                bad.append(f)
+        bad = [f for f, s in u['shas'].items() if stored_sha(dest, f) != s]
         if bad:
+            say('rtx FAIL', k, 'sha mismatch or missing %s' % bad[:5])
             reports.append(dict(key=u['key'], ok=False, err='rtx sha mismatch %s' % bad[:5]))
             continue
         if u.get('stage_only'):           # archive full: the verified full copy is kept here, no INDEX row and no report yet
