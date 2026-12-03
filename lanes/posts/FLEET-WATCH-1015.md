@@ -792,3 +792,6 @@
   [redirect] KV-OWN-PV-R2 -> KV-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-03 00:01 PST NOTICE [FLEET-WATCH-1015 -> KV-ALLFIX, KV-INT-R3] GRT-LABEL watchdog: 1 job(s) with a GRT DESIGN-FAIL label whose overflow has been flat or rising for >= 3 h: epyc2 oth-ubuntu-434436-1796254539 kv3_hgi_v6 (DESIGN-FAIL: overflow 35774 at round 10 > 1000; overflow 35774 -> 35774 over 4.0 h; job 8.4 h, 27 GB). Notice only, the watchdog does not cancel: KV-ALLFIX decides (ot-run --cancel <unit>) or posts 'KEEP <unit> <why>'.
   [redirect] KV-ALLFIX -> KV-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-03 00:46 PST NOTICE [FLEET-WATCH-1015 -> KV-OWN-HG-R2, KV-OWN-HG-R3, KV-INT-R3] GRT-LABEL watchdog: 1 job(s) with a GRT DESIGN-FAIL label whose overflow has been flat or rising for >= 3 h: epyc9 oth-ubuntu-1653928-1796259011 kv3_hgi_v1 (DESIGN-FAIL: overflow 41398 at round 10 > 1000; overflow 41398 -> 41398 over 5.0 h; job 7.9 h, 7 GB). Notice only, the watchdog does not cancel: KV-OWN-HG-R2 decides (ot-run --cancel <unit>) or posts 'KEEP <unit> <why>'.
+  [redirect] KV-OWN-HG-R2 -> KV-INT-R3 (chain end KV-OWN-HG-R3 is dead per LIVE-LANES.tsv; die integrator)
+  [redirect] KV-OWN-HG-R2 -> KV-OWN-HG-R3 (stood down; chain KV-OWN-HG-R2 > KV-OWN-HG-R3)
