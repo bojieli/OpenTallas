@@ -8764,6 +8764,14 @@
        }
       }
      },
+     "transport_keep": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "minLength": 1
+      },
+      "description": "KV-PCIN-R2: ot_dp_dly instance-name regexes emitted as ot_dp_dly_keep in kit RTL (opt_merge keeps each declared transport copy); 0 cycles"
+     },
      "ln_copies": {
       "type": [
        "boolean",
