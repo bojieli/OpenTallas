@@ -1,0 +1,1 @@
+- 2026-12-03 10:05 PST DONE [PG-AUDIT] ot-run oth-ubuntu-2916262-1796320819 on mighty-parakeet: rc=0 after 299 s, ended 18:05:15, log none, cmd: --mem 40 --threads 4 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/PG-AUDIT -- docker run --rm --network none --memory 40g --user 100
