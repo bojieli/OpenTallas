@@ -38579,19 +38579,11 @@
       "col_h9_r0_p5__t1__pvf731e6ec",
       "col_h9_r1__t1__cl49d7a23e__pv0a45e191",
       "col_h9_r1__t1__cl49d7a23e__pv2f96c04f",
-      "col_h9_r1__t1__cl49d7a23e__pv70f04488",
       "col_h9_r1__t1__cl49d7a23e__pvac06e607",
       "col_h9_r1__t1__cl49d7a23e__pvf0f1ccb2",
-      "col_h9_r2__t1__cl774acf45__pvf8d9f9e5",
       "col_h9_r2__t1__clce45cab5__pv22267ca0",
-      "col_h9_r2__t1__clce45cab5__pv2f87774f",
       "col_h9_r2__t1__clce45cab5__pv37074264",
-      "col_h9_r2__t1__clce45cab5__pv7a260fc0",
-      "col_h9_r2__t1__clce45cab5__pv9a22736e",
-      "col_h9_r2__t1__clce45cab5__pvd60e699f",
-      "col_h10_r2__t1__cl99efd374__pv9ae398c2",
-      "col_h9_r2__t1__cl774acf45__pvea45273b",
-      "col_h9_r2__t1__cl774acf45__pv11b6518d"
+      "col_h9_r2__t1__clce45cab5__pv9a22736e"
      ],
      "route": true,
      "release": [],
@@ -38730,6 +38722,78 @@
        "native_audit": "epyc7:/srv/opentallas-scratch2/claude/S81-G2G-R3/col3pg_audit/driver.log",
        "audit_sha256": "2839610e82360a3b1a7c444f9a95e78e0c64364b497c86b5a560b171285e14fe",
        "visual": "6a681f2e76e"
+      },
+      {
+       "item": "col_h9_r1__t1__cl49d7a23e__pv70f04488",
+       "attempt": 1,
+       "kit": "epyc8:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/485bc8164f/items/col_h9_r1__t1__cl49d7a23e__pv70f04488/gen/col_h9_r1__t1__cl49d7a23e__pv70f04488",
+       "native_audit": "epyc8:/srv/opentallas-scratch2/claude/S81-PUB-R5/col3pg/col_h9_r1__t1__cl49d7a23e__pv70f04488/direct.log",
+       "audit_sha256": "bedcbe6422a6f54983b91cdfb9716aaf0c30ce845c7ea9327345927ab9ba1fcc",
+       "odb_sha12": "2f96a694ef03",
+       "visual": "S81-PUB-R5 GEOM VERDICT 12-03"
+      },
+      {
+       "item": "col_h9_r2__t1__cl774acf45__pvf8d9f9e5",
+       "attempt": 1,
+       "kit": "epyc8:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/485bc8164f/items/col_h9_r2__t1__cl774acf45__pvf8d9f9e5/gen/col_h9_r2__t1__cl774acf45__pvf8d9f9e5",
+       "native_audit": "epyc8:/srv/opentallas-scratch2/claude/S81-PUB-R5/col3pg/col_h9_r2__t1__cl774acf45__pvf8d9f9e5/direct.log",
+       "audit_sha256": "d02f2f5cec4dcaf40d8ffddd12902ac90d57676dc2f712ef2f459a43e16afdf0",
+       "odb_sha12": "1f45b7fe8373",
+       "visual": "S81-PUB-R5 GEOM VERDICT 12-03"
+      },
+      {
+       "item": "col_h9_r2__t1__clce45cab5__pv2f87774f",
+       "attempt": 1,
+       "kit": "epyc8:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/485bc8164f/items/col_h9_r2__t1__clce45cab5__pv2f87774f/gen/col_h9_r2__t1__clce45cab5__pv2f87774f",
+       "native_audit": "epyc8:/srv/opentallas-scratch2/claude/S81-PUB-R5/col3pg/col_h9_r2__t1__clce45cab5__pv2f87774f/direct.log",
+       "audit_sha256": "d02f2f5cec4dcaf40d8ffddd12902ac90d57676dc2f712ef2f459a43e16afdf0",
+       "odb_sha12": "c78770431e4f",
+       "visual": "S81-PUB-R5 GEOM VERDICT 12-03"
+      },
+      {
+       "item": "col_h9_r2__t1__clce45cab5__pv7a260fc0",
+       "attempt": 1,
+       "kit": "epyc8:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/485bc8164f/items/col_h9_r2__t1__clce45cab5__pv7a260fc0/gen/col_h9_r2__t1__clce45cab5__pv7a260fc0",
+       "native_audit": "epyc8:/srv/opentallas-scratch2/claude/S81-PUB-R5/col3pg/col_h9_r2__t1__clce45cab5__pv7a260fc0/direct.log",
+       "audit_sha256": "d02f2f5cec4dcaf40d8ffddd12902ac90d57676dc2f712ef2f459a43e16afdf0",
+       "odb_sha12": "eca0fe5ba47d",
+       "visual": "S81-PUB-R5 GEOM VERDICT 12-03"
+      },
+      {
+       "item": "col_h9_r2__t1__clce45cab5__pvd60e699f",
+       "attempt": 1,
+       "kit": "epyc8:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/485bc8164f/items/col_h9_r2__t1__clce45cab5__pvd60e699f/gen/col_h9_r2__t1__clce45cab5__pvd60e699f",
+       "native_audit": "epyc8:/srv/opentallas-scratch2/claude/S81-PUB-R5/col3pg/col_h9_r2__t1__clce45cab5__pvd60e699f/direct.log",
+       "audit_sha256": "d02f2f5cec4dcaf40d8ffddd12902ac90d57676dc2f712ef2f459a43e16afdf0",
+       "odb_sha12": "310070e96c50",
+       "visual": "S81-PUB-R5 GEOM VERDICT 12-03"
+      },
+      {
+       "item": "col_h9_r2__t1__cl774acf45__pvea45273b",
+       "attempt": 1,
+       "kit": "epyc8:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/485bc8164f/items/col_h9_r2__t1__cl774acf45__pvea45273b/gen/col_h9_r2__t1__cl774acf45__pvea45273b",
+       "native_audit": "epyc8:/srv/opentallas-scratch2/claude/S81-PUB-R5/col3pg/col_h9_r2__t1__cl774acf45__pvea45273b/direct.log",
+       "audit_sha256": "d02f2f5cec4dcaf40d8ffddd12902ac90d57676dc2f712ef2f459a43e16afdf0",
+       "odb_sha12": "6aadc1c5d0c5",
+       "visual": "S81-PUB-R5 GEOM VERDICT 12-03"
+      },
+      {
+       "item": "col_h9_r2__t1__cl774acf45__pv11b6518d",
+       "attempt": 3,
+       "kit": "intel1:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/485bc8164f/items/col_h9_r2__t1__cl774acf45__pv11b6518d/attempt_3/gen/col_h9_r2__t1__cl774acf45__pv11b6518d",
+       "native_audit": "intel1:/srv/opentallas-scratch2/claude/S81-PUB-R5/col3pg/col_h9_r2__t1__cl774acf45__pv11b6518d/direct.log",
+       "audit_sha256": "df0d3889d16e0f0ed47de5a1c463e6d8188b771f83a005a11acb9fdf014ae0f9",
+       "odb_sha12": "bf5e07632665",
+       "visual": "S81-PUB-R5 GEOM VERDICT 12-03"
+      },
+      {
+       "item": "col_h10_r2__t1__cl99efd374__pv9ae398c2",
+       "attempt": 1,
+       "kit": "epyc10:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/485bc8164f/items/col_h10_r2__t1__cl99efd374__pv9ae398c2/gen/col_h10_r2__t1__cl99efd374__pv9ae398c2",
+       "native_audit": "epyc10:/srv/opentallas-scratch2/claude/S81-PUB-R5/col3pg/col_h10_r2__t1__cl99efd374__pv9ae398c2/direct.log",
+       "audit_sha256": "80dfa6723c90eeb7f311edf809113c4352935e69020f3dec4b38ffcd96d3883a",
+       "odb_sha12": "750a53bb604c",
+       "visual": "S81-PUB-R5 GEOM VERDICT 12-03"
       }
      ]
     },
