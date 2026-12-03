@@ -1,0 +1,1 @@
+- 2026-12-03 15:21 PST DONE [S81-CALVIEW] ot-run oth-ubuntu-2847709-1796339892 on tolerant-swine: rc=0 after 184 s, ended 15:21:13, log /srv/opentallas-scratch2/claude/S81-CALVIEW/A/evidence/regen_base566_2.log, cmd: --mem 8 --threads 2 --hosts intel1 --dir /srv/opentallas-scratch2/claude/S81-CALVIEW/A/regen/ot_s81_sstn_base566 -- bash /srv/opentallas-scr
