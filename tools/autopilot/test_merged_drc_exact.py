@@ -95,3 +95,12 @@ def test_an_explicit_recheck_selects_records_with_a_verdict():
     units = [unit("f1" * 32), unit("f1" * 32), unit("c1" * 32)]
     assert [u["odb_sha"][:2] for u in Q.named(units, ["f1" * 4])] == ["f1"]
     assert Q.named(units, ["f1"]) == []
+
+
+import pytest  # noqa: E402
+
+
+@pytest.fixture(autouse=True)
+def _block_mode(monkeypatch):
+    """these tests state the strict rules (stage 2); the stage-1 default is die_plan/test_merged_stage1_switch.py"""
+    monkeypatch.setenv("OT_MDRC_UNIDENTIFIED", "block")

@@ -93,3 +93,12 @@ class Pack(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+import pytest  # noqa: E402
+
+
+@pytest.fixture(autouse=True)
+def _block_mode(monkeypatch):
+    """these tests state the strict rules (stage 2); the stage-1 default is die_plan/test_merged_stage1_switch.py"""
+    monkeypatch.setenv("OT_MDRC_UNIDENTIFIED", "block")

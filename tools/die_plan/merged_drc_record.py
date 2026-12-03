@@ -253,6 +253,27 @@ def exact_candidate(master, core_dirs, digest):
     return None, seen
 
 
+def legacy_candidate(master, view, core_dirs, cache):
+    """the pick for a view whose source database is unidentified (legacy mode only): among the offered builds of `master`,
+    one whose signal pins all match, with the fewest false PG ports.  -> ((dir, sha256, pg check) or None, [what was tried])"""
+    best, tried = None, []
+    for d in candidates(master, core_dirs):
+        try:
+            sha = odb_sha(d / "6_final.odb")
+            c = json.loads((extract(d / "6_final.odb", cache / ("%s__%s" % (master, sha[:16]))) / "self.json").read_text())
+        except RuntimeError as e:
+            tried.append("%s: %s" % (d.name, e))
+            continue
+        ok, total = pin_match(view, c)
+        tried.append("%s: %d/%d signal pins" % (d.name, ok, total))
+        if ok == total:
+            chk = false_pg_ports(view, c)
+            chk["extra_pin_metal"] = extra_pin_metal(view, c)
+            if best is None or (chk["false"], chk["extra_pin_metal"]) < (best[2]["false"], best[2]["extra_pin_metal"]):
+                best = (d, sha, chk)
+    return best, tried
+
+
 def registry_for(masters, path=None):
     """the view registry: only the explicit file (the runner builds it); without one nothing is identified"""
     return VS.load(path) if path else []
@@ -300,7 +321,16 @@ def main(argv=None):
                              view_src_odb_sha256=res["odb"], view_src_match=res["match"], view_src_basis=res["basis"],
                              view_dirs=res["views"], core=None, core_odb_sha256=None, exact=False)
             if not res["odb"]:
-                missing[m] = [res["why"]]
+                static[m]["reason"] = res["why"]
+                if not VS.legacy():
+                    missing[m] = [res["why"]]
+                    continue
+                best, tried = legacy_candidate(m, views[m], a.cores, cache)
+                if best is None:
+                    missing[m] = [res["why"]] + (tried or ["no signed core DB found"])
+                    continue
+                chosen[m], digests[m] = best[0], best[1]
+                static[m].update(core=best[0].name, core_odb_sha256=best[1], pg_ports=best[2])
                 continue
             d, seen = exact_candidate(m, a.cores, res["odb"])
             if d is None:
@@ -315,7 +345,9 @@ def main(argv=None):
             chk["extra_pin_metal"] = extra_pin_metal(views[m], c)
             chosen[m], digests[m] = d, res["odb"]
             static[m].update(core=d.name, core_odb_sha256=res["odb"], exact=True, pg_ports=chk)
-        rec.update(static=static, missing_cores=missing)
+        inexact = ["%s: %s" % (m, static[m].get("reason") or "no exact core") for m in sorted(static) if not static[m]["exact"]]
+        rec.update(static=static, missing_cores=missing, exact=not inexact, reason="; ".join(inexact) or None,
+                   unidentified_mode=VS.unidentified_mode())
         if a.static_only:
             return done("STATIC", why=None)
         need = "; ".join("%s: %s" % (m, missing[m][0]) for m in sorted(missing))

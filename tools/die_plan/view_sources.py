@@ -48,6 +48,24 @@ import sys
 from pathlib import Path
 
 SCHEMA = "opentallas.view_sources.v1"
+# SIGNOFF-INTEG 12-03, stage 1 (COORD): what a bound view whose source database is NOT identified (no digest, unknown view,
+# ambiguous; or a core GDS naming no database) does in the kit merged-GDS gate, the record job and the counting rule.
+#   "legacy"  as before these rules (old candidate pick / GDS acceptance, a PASS counts), recorded as exact: false with the reason
+#   "block"   nothing passes without the exact build (stage 2: flip the default once the digest backfill is done)
+# A database that IS identified is binding in both modes.  Every reader asks unidentified_mode(); nothing else reads the variable.
+UNIDENTIFIED_ENV = "OT_MDRC_UNIDENTIFIED"
+UNIDENTIFIED_DEFAULT = "legacy"
+
+
+def unidentified_mode():
+    mode = (os.environ.get(UNIDENTIFIED_ENV) or UNIDENTIFIED_DEFAULT).strip().lower()
+    if mode not in ("legacy", "block"):
+        raise ValueError("%s must be legacy or block, not %r" % (UNIDENTIFIED_ENV, mode))
+    return mode
+
+
+def legacy():
+    return unidentified_mode() == "legacy"
 GEOM_SCHEMA = "opentallas.lef_geometry.v1"
 HEX = re.compile(r"^[0-9a-f]{64}$")
 SCAN_DIRS = ("physical", "results")

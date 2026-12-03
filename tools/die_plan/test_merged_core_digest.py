@@ -227,3 +227,12 @@ def test_scan_reads_every_digest_form(tmp_path):
     VS.resolve_index(got.values(), {sha(b"{}"): "5" * 64, "c" * 64: "6" * 64, "d" * 64: "7" * 64})
     assert {k: sorted(v["odb"]) for k, v in got.items()} == {"a": [SHA_A], "b": [SHA_B], "c": ["5" * 64], "d": ["6" * 64], "e": []}
     assert got["e"]["problems"]
+
+
+import pytest  # noqa: E402
+
+
+@pytest.fixture(autouse=True)
+def _block_mode(monkeypatch):
+    """these tests state the strict rules (stage 2); the stage-1 default is die_plan/test_merged_stage1_switch.py"""
+    monkeypatch.setenv("OT_MDRC_UNIDENTIFIED", "block")

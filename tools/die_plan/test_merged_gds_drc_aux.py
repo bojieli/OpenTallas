@@ -265,3 +265,12 @@ def test_nested_generated_memories_are_allow_empty_only(tmp_path):
     assert M.nested_memories(g) == []
     (tmp_path / "core.gds.json").write_text('{"empty_cells": ["ot_sram_1r1w2c_256x64_m1", "ot_rom_x", "BUFx2", "ot_phy"]}')
     assert M.nested_memories(g) == ["ot_rom_x", "ot_sram_1r1w2c_256x64_m1"]
+
+
+import pytest  # noqa: E402
+
+
+@pytest.fixture(autouse=True)
+def _block_mode(monkeypatch):
+    """these tests state the strict rules (stage 2); the stage-1 default is die_plan/test_merged_stage1_switch.py"""
+    monkeypatch.setenv("OT_MDRC_UNIDENTIFIED", "block")

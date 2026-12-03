@@ -431,3 +431,12 @@ def test_s2_2_qbank_s_prov_view_names_the_database_of_its_signoff_record(monkeyp
     res = VS.resolve("dsfd_qbank_S", VS.scan_root(str(d), ["dsfd_qbank_S"]), VS.kit_libs(d / "dsfd_qbank_S.lef", "dsfd_qbank_S"),
                      None, side[1])
     assert res["odb"] == side[0] and res["odb"].startswith("21dc0752") and res["match"] == "LEF bytes"
+
+
+import pytest  # noqa: E402
+
+
+@pytest.fixture(autouse=True)
+def _block_mode(monkeypatch):
+    """these tests state the strict rules (stage 2); the stage-1 default is die_plan/test_merged_stage1_switch.py"""
+    monkeypatch.setenv("OT_MDRC_UNIDENTIFIED", "block")

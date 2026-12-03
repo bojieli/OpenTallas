@@ -77,3 +77,12 @@ def test_e_the_store_is_scanned_once_per_master_in_a_process(tmp_path, monkeypat
     first[0]["odb"].clear()                                    # a caller's edits stay its own
     second = VS.with_store([], ["m", "n"], str(tmp_path))
     assert calls == [["m"], ["n"]] and list(second[0]["odb"]) == [A]
+
+
+import pytest  # noqa: E402
+
+
+@pytest.fixture(autouse=True)
+def _block_mode(monkeypatch):
+    """these tests state the strict rules (stage 2); the stage-1 default is die_plan/test_merged_stage1_switch.py"""
+    monkeypatch.setenv("OT_MDRC_UNIDENTIFIED", "block")

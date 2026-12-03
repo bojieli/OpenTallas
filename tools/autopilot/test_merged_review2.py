@@ -208,3 +208,12 @@ def test_n9_a_core_rewritten_after_the_run_proves_nothing(tmp_path):
     assert judged() == sha(b"core")
     os.utime(core / "6_final.odb", (t + 100, t + 100))
     assert judged() is None
+
+
+import pytest  # noqa: E402
+
+
+@pytest.fixture(autouse=True)
+def _block_mode(monkeypatch):
+    """these tests state the strict rules (stage 2); the stage-1 default is die_plan/test_merged_stage1_switch.py"""
+    monkeypatch.setenv("OT_MDRC_UNIDENTIFIED", "block")

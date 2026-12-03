@@ -13,7 +13,8 @@ full-layout-DRC rule, whatever the record's date: its appended row (column 10 "n
 counted, until an exact PASS.  Rows that merely cannot be proven leave records signed before SINCE counted.
 
 SIGNOFF-INTEG 12-03 (exact core builds): column 10 states whether every hard core judged was the database the bound view was
-cut from.  A PASS marked nonexact, or dated EXACT_SINCE or later without an exact mark, is no PASS.  An appended NONEXACT row
+cut from.  With OT_MDRC_UNIDENTIFIED=block (view_sources.py) a PASS marked nonexact, or dated EXACT_SINCE or later without an
+exact mark, is no PASS; in the stage-1 default "legacy" it counts.  In both modes an appended NONEXACT row
 (merged_drc_queue.py audit --publish) voids the earlier unmarked PASS rows of that ODB: the record is pending again.  Rows are
 never edited, and a FAIL stands until a newer exact verdict.
 
@@ -72,23 +73,53 @@ def _rows(path):
     return rows
 
 
+PROVEN_NONEXACT = "nonexact:NONEXACT"
+
+
 def row_exact(f):
     return len(f) > 9 and f[9].startswith("exact:")
 
 
+_VIEW_SOURCES = []
+
+
+def unidentified_legacy():
+    """view_sources.legacy(), the one reading of OT_MDRC_UNIDENTIFIED; view_sources.py is beside this file (flat hub / runner
+    copy) or in ../die_plan (checkout)"""
+    if not _VIEW_SOURCES:
+        import importlib.util
+        here = os.path.dirname(os.path.abspath(__file__))
+        for p in (os.path.join(here, "view_sources.py"), os.path.join(here, "..", "die_plan", "view_sources.py")):
+            if os.path.isfile(p):
+                spec = importlib.util.spec_from_file_location("mdrc_view_sources", p)
+                mod = importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(mod)
+                _VIEW_SOURCES.append(mod)
+                break
+        else:
+            raise RuntimeError("view_sources.py not found beside %s or in ../die_plan" % here)
+    return _VIEW_SOURCES[0].legacy()
+
+
 def effective_rows(rows):
-    """the rows that may decide: without the PASS rows that are not exact (marked nonexact, too new to be unmarked, or voided
-    by a later NONEXACT row of the same ODB)"""
-    voided = {}
+    """the rows that may decide.  A PASS that is not exact does not: when a later NONEXACT row of the same ODB voids it, when it
+    follows a proven NONEXACT row of that ODB, and in block mode also when it is marked nonexact or too new to be unmarked
+    (unidentified_legacy: in legacy mode such a PASS counts as before)."""
+    voided, proven = {}, {}
     for i, f in enumerate(rows):
         if f[5] == "NONEXACT":
             voided[f[0]] = i
+            if len(f) > 9 and f[9] == PROVEN_NONEXACT:
+                proven.setdefault(f[0], i)
     out = []
     for i, f in enumerate(rows):
         if f[5] == "PASS" and not row_exact(f):
-            # an unmarked PASS counts only when its date column proves it older than the rule (missing / unreadable: it is not)
+            if i < voided.get(f[0], -1) or i > proven.get(f[0], len(rows)):
+                continue
+            # block mode: an unmarked PASS counts only when its date column proves it older than the rule (missing /
+            # unreadable: it is not)
             old = len(f) > 7 and re.fullmatch(r"\d{4}-\d\d-\d\d", f[7]) and f[7] < EXACT_SINCE
-            if not old or (len(f) > 9 and f[9].startswith("nonexact")) or i < voided.get(f[0], -1):
+            if (not old or (len(f) > 9 and f[9].startswith("nonexact"))) and not unidentified_legacy():
                 continue
         out.append(f)
     return out
@@ -130,9 +161,6 @@ def superseded_holds(path):
     for f in latest.values():
         by_key.setdefault(hold_key(f[2], f[3], f[4]), []).append(f[5])
     return {k for k, v in by_key.items() if v and all(x == "PASS" for x in v)}
-
-
-PROVEN_NONEXACT = "nonexact:NONEXACT"
 
 
 def voided_pending(verdicts_path):

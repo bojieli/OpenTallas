@@ -670,24 +670,53 @@ def core_gds_check(lef):
         lef_sha = sha256_file(lef)
         key = "%s__%s.gds" % (macro_name(lef), lef_sha[:12])
         found = [g for g in [lef.with_suffix(".gds")] + [d / key for d in pack_dirs()] if g.is_file()]
-        want, unnamed = view_source(lef) if found else (None, None)
     except (OSError, ValueError) as exc:
         return None, [str(exc)]
-    refused = []
-    for g in found:
-        meta = _gds_meta(g)
-        db = core_db_sha(g)
+    try:
+        want, unnamed = view_source(lef) if found else (None, None)
+    except (OSError, ValueError) as exc:
+        if not VS.legacy():
+            return None, [str(exc)]
+        want, unnamed = None, "view source not readable: %s" % exc
+    pick = pick_core([(g, _gds_meta(g), core_db_sha(g)) for g in found], lef_sha, want, unnamed, VS.legacy())
+    return pick["core"], pick["refused"]
+
+
+def pick_core(candidates, lef_sha, want, unnamed, legacy):
+    """the one choice among core GDS candidates [(gds, its .gds.json, the database it names or None)] in search order, for a
+    view whose source database is `want` (None: unidentified, `unnamed` says why).  -> dict(core, refused, exact, reason)
+    Exact: the first candidate naming `want` (for these LEF bytes).  legacy only: an unidentified view takes the first
+    candidate, and an identified one may take a candidate that names no database; both are exact: false with the reason."""
+    refused, undigested = [], None
+    for g, meta, db in candidates:
         if not want:
             refused.append("%s: %s" % (g, unnamed))
-        elif not db:
-            refused.append("%s: no .gds.json db_sha256" % g)
         elif meta.get("view_lef_sha256") not in (None, lef_sha):
             refused.append("%s: cut for other view bytes" % g)
+        elif not db:
+            refused.append("%s: no .gds.json db_sha256" % g)
+            undigested = undigested or g
         elif db != want:
             refused.append("%s: core database %s, the view was cut from %s" % (g, db[:16], want))
         else:
-            return g, refused
-    return None, refused
+            return dict(core=g, refused=refused, exact=True, reason=None)
+    if legacy and candidates and not want:
+        return dict(core=candidates[0][0], refused=[], exact=False, reason=str(unnamed))
+    if legacy and undigested is not None:
+        return dict(core=undigested, refused=refused, exact=False,
+                    reason="core GDS %s names no database (view cut from %s)" % (undigested, want[:16]))
+    return dict(core=None, refused=refused, exact=False, reason="; ".join(refused) or None)
+
+
+def core_exactness(lef, core):
+    """did `core` (the GDS chosen for the bound view `lef`) come from exactly the database the view was cut from?"""
+    try:
+        want, unnamed = view_source(lef)
+        lef_sha = sha256_file(lef)
+    except (OSError, ValueError) as exc:
+        return dict(exact=False, reason=str(exc))
+    got = pick_core([(core, _gds_meta(core), core_db_sha(core))], lef_sha, want, unnamed, VS.legacy())
+    return dict(exact=got["exact"], reason=got["reason"])
 
 
 def core_gds_of(lef):
@@ -700,12 +729,18 @@ def kit_plan(kit):
     kit = Path(kit)
     lefs = sorted(str(p) for p in (kit / "macros").glob("*.lef")) if (kit / "macros").is_dir() else []
     gated = [l for l in lefs if needs_gate(l)]
-    cores, empty, source, refused = [], [], {}, {}
+    cores, empty, source, refused, exact = [], [], {}, {}, {}
     for l in lefs:
         m = macro_name(l)
         g, why = core_gds_check(l)
         if g is not None:
-            source[m] = view_source(l)[0]
+            exact[m] = core_exactness(l, g)
+            try:
+                source[m] = view_source(l)[0]
+            except (OSError, ValueError):
+                if not VS.legacy():
+                    raise
+                source[m] = None
             cores.append((m, str(g)))
             empty += [re.escape(c) for c in nested_memories(g)]
         else:
@@ -719,7 +754,8 @@ def kit_plan(kit):
         design = mm.group(1) if mm else None
     defs = sorted(kit.glob("run/results/asap7/*/base/6_final.def"))
     return dict(required=bool(gated), gated=gated, cores=cores, lefs=lefs, allow_empty="|".join(sorted(set(empty), key=empty.index)) or "",
-                parent_def=str(defs[-1]) if defs else None, design=design, view_src_odb_sha256=source, refused_core_gds=refused)
+                parent_def=str(defs[-1]) if defs else None, design=design, view_src_odb_sha256=source, refused_core_gds=refused,
+                core_exact=exact, exact=all(x["exact"] for x in exact.values()) and not refused, unidentified_mode=VS.unidentified_mode())
 
 
 def nested_memories(gds):
@@ -761,7 +797,13 @@ def kit_run(a):
     ns = argparse.Namespace(parent_def=kp["parent_def"], design=kp["design"], core=["%s=%s" % c for c in kp["cores"]],
                             lef=kp["lefs"], allow_empty=kp["allow_empty"], halo_um=a.halo_um, out=str(out), hier=getattr(a, "hier", False),
                             image=a.image, mem_gb=a.mem_gb, local=a.local, deck=a.deck)
-    return run(ns)
+    rc = run(ns)
+    p = out / "verdict.json"
+    if p.is_file():                              # which build each core layout is: visible beside the verdict
+        v = json.loads(p.read_text())
+        v.update({k: kp[k] for k in ("exact", "core_exact", "unidentified_mode")})
+        p.write_text(json.dumps(v, indent=1))
+    return rc
 
 
 def core_gds(a):
@@ -810,15 +852,19 @@ def core_gds(a):
 def _binding_ok(v, kp):
     """F4/F5/F6: a PASS counts only for THIS parent DEF, the pinned deck, the fixed halo and the kit-derived allow-empty regex"""
     try:
-        return (kp.get("parent_def") is not None and v.get("parent_def_sha256") == sha256_file(kp["parent_def"])
+        if not (kp.get("parent_def") is not None and v.get("parent_def_sha256") == sha256_file(kp["parent_def"])
                 and v.get("deck_sha256") == PINNED_BEOL_DECK_SHA256 and v.get("deck") == "beol"
                 and v.get("halo_um") == DEFAULT_HALO_UM and v.get("allow_empty") == (kp.get("allow_empty") or "")
                 and v.get("tool_sha256") == tool_sha256()                                   # N2: tool and core GDS content bound too
-                and v.get("core_sha256") == {m: sha256_file(g) for m, g in kp.get("cores", [])}
-                # SIGNOFF-INTEG 12-03: the PASS names the database of every core it judged, and it is the bound view's source
-                and v.get("core_db_sha256") == {m: core_db_sha(g) for m, g in kp.get("cores", [])}
-                and all(v["core_db_sha256"].get(m) for m, _ in kp.get("cores", []))
-                and all(v["core_db_sha256"].get(m) == d for m, d in (kp.get("view_src_odb_sha256") or {}).items() if d))
+                and v.get("core_sha256") == {m: sha256_file(g) for m, g in kp.get("cores", [])}):
+            return False
+        # SIGNOFF-INTEG 12-03: the PASS names the database of every core it judged, and it is the bound view's source
+        now = {m: core_db_sha(g) for m, g in kp.get("cores", [])}
+        src = {m: d for m, d in (kp.get("view_src_odb_sha256") or {}).items() if d}
+        judged = v.get("core_db_sha256")
+        if VS.legacy():                          # a database nobody names is not asked for; a named one still binds
+            return (judged is None or judged == now) and all(now.get(m) in (None, d) for m, d in src.items())
+        return judged == now and all(now.values()) and all(now.get(m) == d for m, d in src.items())
     except OSError:
         return False
 
@@ -838,6 +884,7 @@ def gate_check(kit):
     if verdict != "FAIL" and (verdict != "PASS" or v.get("mode") != FLAT_MODE or kp.get("refused_core_gds") or not _binding_ok(v, kp)):
         verdict = "NOT RUN"
     return dict(verdict=verdict, refused_core_gds=kp.get("refused_core_gds") or {},
+                exact=kp.get("exact"), core_exact=kp.get("core_exact"), unidentified_mode=kp.get("unidentified_mode"),
                 problems=v.get("problems"), new_hardcore=v.get("new_hardcore"), new_parent=v.get("new_parent"),
                 new_unchecked=v.get("new_unchecked"), gated=[Path(g).name for g in kp["gated"]], source=str(p))
 

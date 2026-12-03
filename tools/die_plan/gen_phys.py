@@ -8748,7 +8748,13 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
             if inst in macro_moves:
                 x, y, o = macro_moves[inst]["x"], macro_moves[inst]["y"], macro_moves[inst]["orient"]
             placed.append({"inst": inst, "inst_db": inst_db, "master": mod, "lef": lef_file, "x": x, "y": y, "o": o})
-        name_core_databases(kd, core_views, base)
+        try:
+            name_core_databases(kd, core_views, base)
+        except Exception as e:                       # legacy mode: a digest that cannot be looked up is a missing one
+            import view_sources as VS
+            if not VS.legacy():
+                raise
+            print("OT_CORE_DB_UNNAMED kit %s: source databases not looked up (%s: %s)" % (kd.name, type(e).__name__, e))
         # KW-FIX-44 11-10 (COORD, DIE-S81-85 bksel vC2 P at y 201.96: half an M4 pitch off, 1000 DRT-0418 + DRT-0073):
         # a macro whose signal pins miss the kit's routing tracks moves to the nearest on-track origin (row / site grid
         # kept, 2.16 preferred, inside the outline, no overlap); on-grid macros and kits are unchanged

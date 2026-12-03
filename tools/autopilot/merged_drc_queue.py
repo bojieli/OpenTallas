@@ -166,10 +166,22 @@ def core_offer(wanted, units, store=None):
     return {"%s__%s" % (m, d): have[d] for m, digests in wanted.items() for d in digests if d in have}
 
 
+def run_offer(wanted, units):
+    """the core directories a run is given: the databases the views can name, and in legacy mode also every export / stored
+    build of the names (an unidentified view picks among those as before; an identified one takes only its own digest)"""
+    out = core_offer(wanted, units)
+    if VS.legacy():
+        have = {os.path.realpath(d) for d in out.values()}
+        for key, d in core_exports(units, set(wanted)).items():
+            if os.path.realpath(d) not in have:
+                out.setdefault(key, d)
+    return out
+
+
 def offered(u, units):
     """what a run of this record would be given: the cores and the databases its views name (a change of either retries)"""
     wanted = wanted_cores(u, units)
-    return sorted(core_offer(wanted, units)) + sorted("%s=%s" % (m, d) for m, ds in wanted.items() for d in ds)
+    return sorted(run_offer(wanted, units)) + sorted("%s=%s" % (m, d) for m, ds in wanted.items() for d in ds)
 
 
 def retry_ready(u, rows, units):
@@ -295,7 +307,10 @@ def exact_mark(record):
 def row_of(u, record, date):
     verdict = record.get("verdict")
     verdict = {"NA": "PASS", "STATIC": "ERROR"}.get(verdict, verdict)
-    detail = re.sub(r"\s+", " ", str(record.get("why") or ""))[:4000]                      # carries the needed core sha256s
+    why = record.get("why") or ""
+    if verdict == "PASS" and record.get("exact") is False:            # legacy mode: counted, and says so
+        why = "exact: false, reason: %s" % record.get("reason")
+    detail = re.sub(r"\s+", " ", str(why))[:4000]                      # carries the needed core sha256s
     tool = str(((record.get("mgd") or {}).get("tool_sha256")) or "")[:12]       # which merged_gds_drc.py judged it
     return [u["odb_sha"], u["record"], u["where"], u["die"], u["element"], verdict, detail, date, tool, exact_mark(record)]
 
@@ -382,7 +397,7 @@ def run_one(u, units):
     push(u["dir"], "%s/rec/%s" % (WORK, name))
     sh(HOST, "cat > %s/rec/%s/view_sources.json" % (WORK, name),
        json.dumps(dict(schema=VS.SCHEMA, entries=view_registry(wanted, units))))
-    for key, d in core_offer(wanted, units).items():
+    for key, d in run_offer(wanted, units).items():
         push(d, "%s/core/%s" % (WORK, key))
     sh(HOST, "mkdir -p %s/{tool,out/cores,out/drc/%s,core}" % (WORK, name))
     for t in TOOLS:
@@ -392,9 +407,9 @@ def run_one(u, units):
         sh(HOST, "cat > %s && mv -f %s %s" % (tmp, tmp, shlex.quote(dst)), src.read_text())
     base = "%s/rec/%s" % (WORK, name)
     dfile = "6_final.def.zst" if os.path.isfile(os.path.join(u["dir"], "6_final.def.zst")) else "6_final.def"
-    cmd = ("cd / && ot-run --priority die --disk 8 --mem 70 --threads 8 --hosts %s --dir %s -- env OT_MDRC_NET_WITNESS=1 python3 -I %s/tool/merged_drc_record.py --odb %s/6_final.odb "
+    cmd = ("cd / && ot-run --priority die --disk 8 --mem 70 --threads 8 --hosts %s --dir %s -- env OT_MDRC_NET_WITNESS=1 %s=%s python3 -I %s/tool/merged_drc_record.py --odb %s/6_final.odb "
            "--def %s/%s --cores %s/core --core-cache %s/out/cores --view-sources %s/view_sources.json --out %s/out/drc/%s"
-           % (HOST, WORK, WORK, base, base, dfile, WORK, WORK, base, WORK, name))
+           % (HOST, WORK, VS.UNIDENTIFIED_ENV, VS.unidentified_mode(), WORK, base, base, dfile, WORK, WORK, base, WORK, name))
     subprocess.run(SSH + [HUB, cmd], timeout=6 * 3600)
     note_tried(u, units)
     try:
