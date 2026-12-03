@@ -1,0 +1,74 @@
+{
+ "schema": "opentallas.qwen_kv.mu_frame_price_candidate.v1",
+ "status": "CANDIDATE, not adopted: the image of record stays results/rtl/kv_img_mu833_1203_vreq (F = 5)",
+ "grade": "compiled calendar with the opt-in embedding wait; KV GAP table and KV programme checks; component RTL benches (controller playback, embedding provider + one reduced integer matrix unit). No KV image regeneration, no compute-die DV image, no die-level or multi-user system run.",
+ "clock_hz": 1200000000,
+ "model_change": "p[\"emb_wait\"] (mu_calendar.emb_wait_from_link of the bound link calendar), default absent = unchanged; the candidate composes it with KV-CAL-B's op_latency (the pair link calendar's compute op windows)",
+ "frame_candidate": {
+  "F": 2,
+  "H": 586878,
+  "T_latency_user": 293439,
+  "tokens_per_frame": [
+   2,
+   1,
+   1,
+   1
+  ],
+  "filler_first_starts": [
+   2003,
+   4006,
+   6009
+  ],
+  "op_latency": {
+   "rmsnorm1": 15,
+   "qkv": 483,
+   "qknorm_rope": 101,
+   "attention": 2170
+  },
+  "search": "kv_frame_search defaults (seed 1, 400 tries, spread 3000) with p[op_latency]: accepted at the base starts",
+  "cross_die_checks": "mu_qc_cal check_link, check_unit_windows, check_layer_commands PASS (link_windows.json)"
+ },
+ "tok_s_compiled": {
+  "latency_user": 4089.4,
+  "filler_each": 2044.7,
+  "aggregate": 10223.6
+ },
+ "other_F_aggregate_tok_s": {
+  "link_windows": {
+   "F3": 8178.9,
+   "F4": 7156.5,
+   "F5": 6543.1
+  },
+  "model_windows": {
+   "F2": "default search refused (a seeded search found F2 = 10223.6)",
+   "F3": 8178.9,
+   "F4": 7156.5,
+   "F5": 6543.1,
+   "note": "model op windows fail check_link (o_proj before the KV RESULT), as the F5 image of record does (results/rtl/qc_cal_mu833_1203_f5)"
+  }
+ },
+ "record_F5_aggregate_tok_s": 6543.1,
+ "as_built_model_F2_F3_F4": "refused: no collision-free frame in 400 tries (unchanged with the parameter off)",
+ "resources_held_by_the_wait": {
+  "emb.row": "[0, 1901) of the token's first unit: the single embedding path (KV kvs_emb row_tx / ctx_start, compute qfd_embedding_word_provider)",
+  "d2d_o": "[2, 4), [1386, 1459): KV send slots of the token run",
+  "d2d_q": "[2, 3), [12, 13), [188, 189): compute send slots of the token run",
+  "kv.es": "[2, 1459) against every user's KV writer [writer_start, expected_quiet): the per-PC es face shared by embedding reads and the writer (qkd_static_kv_pc_es_merge)",
+  "cp.leaf": "3 edges at every filler start (leaf ROM prefetch spacing; implicit in the as-built frames)",
+  "frame check": "check_kv_embedding_fetch: no other user's KV attention or writer inside a fetch",
+  "matrix unit (me)": "only the layer-0 qkv busy edges [1688, 1855) of the first unit (167); the as-built model books [61, 1855)",
+  "layer-0 rigidity": "the first unit (wait + rmsnorm1 + qkv) up to the L0 q-record group plays rigid from the token start (the KV die lands the row and expects the q record at fixed edges of its stage 1)"
+ },
+ "open_before_adoption": [
+  "compute die: no multi-user DV calendar image exists for this frame; the face T / E calendars and the D2D sequencer serve user 0 only (qfd_tt_ctlm_dv.sv:81, qfd_sys_face_lctx3_core.sv:579 users constant 0, :615 ecal_go), so a filler's embedding row and layer-0 link run have no compute-die starter in the RTL as built",
+  "compute die: qfd_embedding_word_provider holds ONE row and RoPE set; its release before another user's fill depends on the native59 embedding read (qfd_native59_dv_service.sv:277), which for a filler is not compiled",
+  "KV die: embedding reads against other users' KV writer / attention are excluded by the frame, not proven shareable",
+  "the matrix-unit RTL used in the bench is the reduced ot_hdc_matvec (G 2, W 2), not the die's ROM tile field; the idle claim for the die rests on the control path (no layer-0 matrix command of the waiting user exists before its row lands)"
+ ],
+ "adoption_steps": [
+  "1. compute-die multi-user path: filler embedding fill / row read / layer-0 link run, face T calendar with the latency user's L0 start = calendar time 1627 (cal leaf_anchor), leaf ROM from mu_opcal.rom_words of this frame; exact gate on the die's matrix path",
+  "2. KV image: pass emb_wait = mu_calendar.emb_wait_from_link(OUT/img_bnd/program/calendar.json), op_latency (pair program.windows, as mu_qc_cal.params link=True) and F = 2 with these starts through boot_v36 (kv_boot_v36.py frame call, not wired yet); run_mu833.sh with OT_KV_MU_FRAME_F=2 on the bind of record",
+  "3. token gate (token_gate.sh recompile + recheck), new GAP words (kv_layer_image_mu), tb_mu_kv_boot with its 4 mutants on the new image",
+  "4. compute-die DV calendar must play the SAME frame (same starts, H 586878) before any multi-user system run or published rate"
+ ]
+}
