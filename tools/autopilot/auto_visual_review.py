@@ -102,6 +102,12 @@ for key, pat in (("dp", "3_5_place_dp.log"), ("macro", "2_2_floorplan_macro.log"
                 if re.search(r"(?<!non)overlap|unplaced|Total Placement Failures|Found \d+ overlaps", l, re.I)][:6]
 f = glob.glob(os.path.join(run, "reports/asap7/*/base/3_detailed_place.rpt"))
 out["rpt"] = rd(f[0]) if f else None
+try:                                           # propagated-clock post-place measure, only when not older than the placed report
+    p = os.path.join(kit, "place_setup_stop.json")
+    if f and os.path.getmtime(p) >= os.path.getmtime(f[0]) - 60:
+        out["place_setup"] = json.load(open(p)).get("wns")
+except Exception:
+    pass
 print(json.dumps(out))
 '''
 
@@ -184,6 +190,10 @@ def decide(info):
     rep = parse_report(info.get("rpt"))
     # setup estimate = worst path that counts (ports into cland cores excluded); falls back to the report wns when no path is readable
     setup = rep["path_slack"] if rep.get("path_slack") is not None else rep["wns"]
+    measured = info.get("place_setup")             # KV-HGRR 12-03: the kit's propagated-clock number replaces the ideal-clock estimate
+    measured = float(measured) if isinstance(measured, (int, float)) else None
+    if measured is not None:
+        setup = measured
     facts = dict(wns=setup, wns_report=rep["wns"], worst_slew=rep["worst_slew"], rst_spread=info.get("rst_spread"), **(info.get("scan") or {}))
     if info.get("rpt") is None or rep["wns"] is None or info.get("dp") is None or info.get("cells_on_macros") is None:
         return "NODATA", "placed report / auto_geom / place log not readable", facts
@@ -200,8 +210,10 @@ def decide(info):
         return "ILLEGAL", "; ".join(illegal[:3]), facts
     if setup > SETUP_FLOOR_PS:
         extra = "" if rep["wns"] == setup else f" (report wns {rep['wns']:.0f} ps is port->cland paths, floored until POST_CTS)"
+        if measured is not None:
+            extra = f" (propagated-clock frame; ideal-clock report wns {rep['wns']:.0f} ps)"
         return "ACCEPT", f"placement legal, post-place setup estimate {setup:.0f} ps{extra}", facts
-    if rep["worst_slew"] is not None and rep["worst_slew"] > SLEW_LIMIT_PS:
+    if measured is None and rep["worst_slew"] is not None and rep["worst_slew"] > SLEW_LIMIT_PS:
         return ("SLEW-LIMITED",
                 f"setup {setup:.0f} ps but worst-path slew {rep['worst_slew']:.0f} ps > {SLEW_LIMIT_PS:.0f}: untrustworthy; "
                 "slew-limited -> regen with e7ebced0c4e (CORE-LIB-LIMITS-1330)", facts)
