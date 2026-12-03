@@ -52122,3 +52122,5 @@ active
   [redirect] FP-CONVERGE-S81 -> S81-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-03 09:20 PST PLATEAU-REPAIR [SMELL-WATCH -> KV-INT-R3, QC-DRT-TAIL, QC-INT-R3; cc COORD] 1 kit(s), report-only: kv3_sys_c epyc2 oth-ubuntu-884080-1796255364: DRT plateau at 5 violations (5 iterations < 2 % change): DRC-repair / ECO-route candidate
   [redirect] QC-DRT-TAIL -> QC-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-03 09:20:24 PST AUTO-RESIGN [AUTOPILOT -> COORD, die owners] s81/col_h9_r2__t1__clb8d86cd5__pv982ec12c needs a lane: one late-stage iteration per routed form, no second loop, GEOMETRY + REDESIGN: TT 38.03 FF -8.33 DRC 0, fails drv,hold_ff | s81/col_h9_r2__t1__clce45cab5__pv6827937d needs a lane: one late-stage iteration per routed form, no second loop, GEOMETRY + REDESIGN: TT 27.11 FF -9.62 DRC 0, fails drv,hold_ff
+- 2026-12-03 09:20 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: KV kv3_pc_v1__cl7f648944 PLACE-GP owner KV-ALLFIX (65 min since queued, epyc13). 
