@@ -1,0 +1,47 @@
+{
+ "schema": "opentallas.view_receipt.v1",
+ "master": "dsfd_node_NNfd",
+ "lane": "S81-NNFD-R3",
+ "date": "2026-12-03",
+ "source_db": {
+  "sha256": "8b35d3feaf5791000cf1f89cfbf3de54db3067520d4d21bf3cb146b152c7a8be",
+  "signed_record": "42ebb17a68477df1f801187444a6b2f948c04d7384f5c16c0aa0a0a4eeaafcad",
+  "export": "s81/dsfd_node_NNfd__ax_8b35d3feaf (AUTO-EXPORT-1118)",
+  "change": "dead 40x168 nm M4 box on BTerm clk[0] (local 43.081..43.121, 38.208..38.376) deleted from 7446189f"
+ },
+ "base_view": "dsfd_node_NNfd_1b30415d",
+ "steps": [
+  "LEF = 1b30415d LEF minus the one clk[0] M4 RECT; a fresh abstract_exact.form of 8b35d3fe (bbf9f83c) has the same PG pins, signal pins and M4/M5 OBS (its M1-M3 OBS is the coarser blanket)",
+  "libs: byte-identical to 1b30415d (also byte-identical to the 8b35d3fe sign-off libs)",
+  "core GDS: merged_gds_drc core-gds of 8b35d3fe"
+ ],
+ "checks": {
+  "view_eol_rule": "PASS",
+  "pg_ports_false": "0 of 16",
+  "uncovered_metal_um2": "0 on M1-M5",
+  "gds_xor_vs_7446189f": "only the 40x168 nm box (layer 40/0, 40/251)",
+  "core_lec": "EQUIVALENT 2066/2066",
+  "core_signoff": "SIGNED (R-MINIMAL; port-start FF hold needs parent, as before)"
+ },
+ "known_defect": {
+  "core_only_deck_markers": {
+   "M4.S.5": 158,
+   "M4.S.3": 8,
+   "M4.S.4": 2,
+   "V4.M5.AUX.2": 2
+  },
+  "note": "present identically in 7446189f; NOT waived. M4.S.5 are 1 nm router patch-tip projections (the merged_seam_trim class); fix = core ECO (trim + the 12 spacing/via markers), re-sign, new view",
+  "removed_vs_7446189f": {
+   "M4.W.3": 1,
+   "M4.W.5": 2,
+   "M4.AUX.3": 1
+  }
+ },
+ "files": {
+  "dsfd_node_NNfd.gds": "04139b7bdace487ec1e64a7d102834a87d3381d0b3cb85d7498ff0ad78f67e64",
+  "dsfd_node_NNfd.gds.json": "44c0529cb958f940b7308c30d2b4fc36aa28e3241678579e79da0495d7b48e34",
+  "dsfd_node_NNfd.lef": "78f50193cf314ea924ba9d9e7cb66d11c68129f4037bd2befce8bdfd005aba7b",
+  "dsfd_node_NNfd_ff.lib": "76d3c3ab64070ee5309999699f1a58a04262ee1ffce20a101f93bf915dd61430",
+  "dsfd_node_NNfd_tt.lib": "7e2edfebf7e7200ceeb406d72906b7f27dedb86e848a31d1ea29e716ff771f71"
+ }
+}

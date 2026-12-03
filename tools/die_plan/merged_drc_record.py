@@ -125,6 +125,21 @@ def pin_match(view, core):
     return ok, len(sig)
 
 
+def extra_pin_metal(view, core):
+    """core signal-BTerm rects (of the view's signal pins) that the view's pin shapes of that layer do not fully cover: a core carrying pin metal
+    its view does not list is not the core the view was cut from (S81-NNFD-R3 12-03: dsfd_node_NNfd 7446189f's dead clk[0] M4 box)."""
+    n = 0
+    for name, p in view["pins"].items():
+        if p["use"] in ("POWER", "GROUND") or not p["rects"] or name not in core["bterms"]:
+            continue
+        have = [(r[0], _local_view(view, r)) for r in p["rects"]]
+        for r in core["bterms"][name]["rects"]:
+            c = _local_core(core, r)
+            if uncovered_area(c, [v for layer, v in have if layer == r[0]]) > 1e-5:
+                n += 1
+    return n
+
+
 def false_pg_ports(view, core):
     """PG port rects of the view not lying on the core DB's metal of the same class.  -> dict(ports, false, area_um2, by_layer, examples)"""
     metal = {}
@@ -244,7 +259,8 @@ def main(argv=None):
                 tried.append("%s: %d/%d signal pins" % (d.name, ok, total))
                 if ok == total:
                     chk = false_pg_ports(views[m], c)
-                    if best is None or chk["false"] < best[2]["false"]:
+                    chk["extra_pin_metal"] = extra_pin_metal(views[m], c)
+                    if best is None or (chk["false"], chk["extra_pin_metal"]) < (best[2]["false"], best[2]["extra_pin_metal"]):
                         best = (d, c, chk)
             static[m] = dict(view=view_key(views[m]))
             if best is None:
