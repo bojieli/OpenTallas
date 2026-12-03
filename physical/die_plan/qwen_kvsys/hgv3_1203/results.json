@@ -1,0 +1,13 @@
+{
+ "schema": "opentallas.kv_hgv3.v1", "lane": "KV-HGV3", "type": "kv3_hg_v3",
+ "base_probe": "KV-HGRELAY kv3_hg_v3_1203091444 3_place.odb (review BAD, -303 ps at 3_place)",
+ "sta_frame": "TT, placement parasitics (setRC_rcx), ideal clocks, 833 ps - 60 ps",
+ "as_placed_ps": {"valid_out_to_zo_d1_q0": -244.4, "jd_q0_to_zo_d1_q1": 131.5},
+ "what_if_seat_318_606_plus_repair_net_ps": {"valid_out_to_zo_q0": 55.8, "valid_out_to_zo_d1_q0": 75.2, "valid_out_to_ep_xo0": -91.9, "valid_out_to_ep_xo0_before": -35, "note": "no resize in the what-if; the real place probe decides"},
+ "other_v3_violators_not_changed_ps": {"owner_q_to_response_data": -185, "ep_stl_to_u_e0_e3": [-108, -105, -77, -22], "ep_jq_to_e_rdq": -92, "u_cc_to_adder_y": -52},
+ "sibling_v1p2_ps": {"valid_out_or_stl_paths": "none violating", "owner_q_to_response_data": -159, "bin_head_to_ectl_q0": -69, "sq_q5_to_row_in": -65, "bin_ep_zo_d1_eq_to_efault": -60},
+ "row": "tools/die_plan/rows_kv_hgv3.py", "price_cycles": 0,
+ "exactness": "gate plan differs from live plan 5ead0ad4b5f4 in the one relay_sites key only (plan_diff.py: 1 path; mutant lane-cycle edit is reported); no netlist, lane or latency change",
+ "gate": "epyc9 KV-HGV3/gate ROW-READY, scoped kv3_hg_v3, base K3HGR: G0 PASS, PRE new 0, strict bind 0 errors; latency probe scope 0 fail",
+ "probe": "intel2 kv-hgv3-probe-1203, spec private_specs/KV-HGV3/qwen_kvsys_kv3_hg_v3_1203151204 (place only)"
+}
