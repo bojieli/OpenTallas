@@ -7,14 +7,21 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 C = "physical/die_plan/s81/cores/views"
 src, out, report = sys.argv[1:4]
-for name in ("ot_s81_sstn_base566", "ot_s81_sstn_payload536", "dsfd_rstg"):
+# base566 is a new view directory (all files); payload536 / rstg already exist in the tree with the same libs (their MANIFEST.json
+# differs between trees), so only the netlist depth sidecar is added there -- it binds the tree's lib bytes by sha256
+for name, only in (("ot_s81_sstn_base566", None), ("ot_s81_sstn_payload536", "station_depth.json"), ("dsfd_rstg", "station_depth.json")):
     dst = Path.cwd() / C / name
     dst.mkdir(parents=True, exist_ok=True)
     for f in sorted((HERE / "views" / name).iterdir()):
+        if only and f.name != only:
+            continue
         if (dst / f.name).exists():
             assert (dst / f.name).read_bytes() == f.read_bytes(), ("tree holds other bytes", str(dst / f.name))
         else:
             shutil.copyfile(f, dst / f.name)
+    side = json.loads((dst / "station_depth.json").read_text())
+    for n, s in side["view_lib_sha256"].items():
+        assert hashlib.sha256((dst / n).read_bytes()).hexdigest() == s, ("sidecar does not cover the tree lib", name, n)
 man = json.loads((HERE / "views/ot_s81_sstn_base566/MANIFEST.json").read_text())
 for n, s in man["files"].items():
     assert hashlib.sha256((Path.cwd() / C / "ot_s81_sstn_base566" / n).read_bytes()).hexdigest() == s, n
