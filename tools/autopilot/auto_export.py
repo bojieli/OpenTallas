@@ -1501,6 +1501,24 @@ def write_guard_exported(L, rows, hosts, push=True, git_dir=None):
     return len(shas)
 
 
+def unreadable(files, hs):
+    """-> '' or 'path: reason' of the first record file the host could not hash (probe value [None, reason])"""
+    for d, f in files:
+        v = hs.get(os.path.join(d, f)) or [None, 'not hashed']
+        if v[0] is None:
+            return '%s: %s' % (os.path.join(d, f), v[1])
+    return ''
+
+
+def make_room():
+    """rtx-pro: below the reserve every unit is held and nothing can be merged-DRC'd or counted, so compress DEF/SPEF first"""
+    try:
+        import signed_compress
+        signed_compress.main(['--root', RTX_ROOT, '--below', str(RESERVE_GB + 100)])
+    except Exception as e:      # noqa: BLE001 -- the pull still runs; its DISK HOLD lines say what is left
+        say('signed_compress failed: %r' % e)
+
+
 def drain(a):
     os.makedirs(STATE, exist_ok=True)
     lk = open(os.path.join(STATE, 'drain.lock'), 'w')
@@ -1567,7 +1585,10 @@ def drain(a):
                 say('budget reached; rest next tick')
                 stop[0] = True
                 return
-            export_one(u)
+            try:      # one broken unit never stops the units behind it
+                export_one(u)
+            except Exception as e:      # noqa: BLE001
+                say('export %s:%s failed: %r' % (u.get('host'), u.get('odb'), e))
             if repoll:
                 poll_spool()
 
@@ -1592,6 +1613,10 @@ def drain(a):
                                                 [os.path.join(d, f) for d, f in u.get('display') or ()]), timeout=3600)[0]
         except Exception as e:
             say('hash %s: %s' % (u['odb'], e))
+            return
+        bad = unreadable(u['files'], hs)
+        if bad:       # COUNT-11 12-03: one vanished file made the size sum raise TypeError and killed the whole drain
+            say('hash %s: unreadable, unit left for the next run: %s' % (u['odb'], bad))
             return
         shas = {f: hs[os.path.join(d, f)][0] for d, f in u['files']}
         u['bytes'] = sum(hs[os.path.join(d, f)][1] or 0 for d, f in u['files'])
@@ -1741,6 +1766,7 @@ def rtx_pull(a):
             say('pending routed LEC refresh deferred', exc)
     if getattr(a, 'refresh_lec_only', False):
         return 0
+    make_room()
     reports = []
     er = subprocess.run(SSH + [a.hub, 'cat .local/state/ot-auto-export/evidence_rtx.json'], capture_output=True, text=True, timeout=120)
     ev_reports = []

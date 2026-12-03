@@ -7,6 +7,7 @@ no row of the hub's lanes/MERGED-DRC.tsv names its ODB or record sha.
   merged_drc_queue.py list                      what is waiting
   merged_drc_queue.py run [--max N]             stage on the build host, run (ot-run), publish verdict rows
   merged_drc_queue.py publish --results DIR     publish verdict rows of record.json files already on the build host
+  merged_drc_queue.py tool-files                the repo files the cron wrapper (merged_drc_cron.sh) must fetch
 
 A FAIL also writes a mark-only KNOWN-DEFECT HOLD row to lanes/COUNT-DO-NOT-COUNT.tsv (nothing is deleted or overwritten).
 UNVERIFIABLE / ERROR rows leave a new record pending (not counted).
@@ -130,6 +131,15 @@ def core_exports(units, masters, store=None):
     return out
 
 
+def tool_src(name):
+    return HERE / name if (HERE / name).is_file() else HERE.parent / "die_plan" / name
+
+
+def tool_files():
+    """repo-relative (under tools/) files of one runner copy: the queue, its gate and every tool run_one ships"""
+    return ["autopilot/merged_drc_queue.py", "autopilot/merged_drc_gate.py"] + ["die_plan/" + t for t in TOOLS]
+
+
 def push(src_dir, dst):
     sh(HOST, "mkdir -p %s" % shlex.quote(dst))
     for f in ("6_final.odb", "6_final.def.zst", "6_final.def", "signoff.json"):
@@ -202,17 +212,20 @@ def hub_rows():
 
 def run_one(u, units):
     name = name_of(u)
+    missing = [t for t in TOOLS if not tool_src(t).is_file()]
+    if missing:
+        raise SystemExit("merged_drc_queue: runner copy lacks %s (fetch every `tool-files` entry)" % " ".join(missing))
     macros = set(G.mgd_hard_macros(u["signoff"]))
     push(u["dir"], "%s/rec/%s" % (WORK, name))
     for key, d in core_exports(units, macros).items():
         push(d, "%s/core/%s" % (WORK, key))
     sh(HOST, "mkdir -p %s/{tool,out/cores,out/drc/%s,core}" % (WORK, name))
     for t in TOOLS:
-        src = HERE / t if (HERE / t).is_file() else HERE.parent / "die_plan" / t
+        src = tool_src(t)
         sh(HOST, "cat > %s/tool/%s" % (WORK, t), src.read_text())
     base = "%s/rec/%s" % (WORK, name)
     dfile = "6_final.def.zst" if os.path.isfile(os.path.join(u["dir"], "6_final.def.zst")) else "6_final.def"
-    cmd = ("cd / && ot-run --mem 70 --threads 8 --hosts %s --dir %s -- env OT_MDRC_NET_WITNESS=1 python3 -I %s/tool/merged_drc_record.py --odb %s/6_final.odb "
+    cmd = ("cd / && ot-run --priority die --mem 70 --threads 8 --hosts %s --dir %s -- env OT_MDRC_NET_WITNESS=1 python3 -I %s/tool/merged_drc_record.py --odb %s/6_final.odb "
            "--def %s/%s --cores %s/core --core-cache %s/out/cores --out %s/out/drc/%s"
            % (HOST, WORK, WORK, base, base, dfile, WORK, WORK, WORK, name))
     subprocess.run(SSH + [HUB, cmd], timeout=6 * 3600)
@@ -225,10 +238,13 @@ def run_one(u, units):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=("list", "run", "publish"))
+    ap.add_argument("cmd", choices=("list", "run", "publish", "tool-files"))
     ap.add_argument("--max", type=int, default=4)
     ap.add_argument("--results", help="publish: build-host dir holding <die>__<element>__<sha8>/record.json")
     a = ap.parse_args(argv)
+    if a.cmd == "tool-files":
+        print("\n".join(tool_files()))
+        return 0
     STATE.mkdir(parents=True, exist_ok=True)
     units = exports()
     if a.cmd == "publish":

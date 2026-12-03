@@ -3365,7 +3365,11 @@ def auto_export_enqueue(signoff, rec):
     turns off the hook. A DO_NOT_COUNT file in the report directory or its parent also excludes a private report
     from archive discovery. OT_EXPORT_DIE / OT_EXPORT_ELEMENT / OT_EXPORT_KIND are INDEX hints."""
     try:
-        if rec.get("profile") != "minimal" or rec.get("verdict") != "SIGNED" or os.environ.get("OT_AUTO_EXPORT", "1") == "0":
+        # COUNT-11 12-03: a record whose only open item is the counter-gated merged-GDS DRC is spooled too (auto_export judges it again);
+        # before, every macro block waited for the 6-hourly scan to be exported at all.
+        why = rec.get("reasons") or []
+        mgd_only = rec.get("verdict") == "NOT SIGNED" and why and all(str(r).startswith("merged_gds_drc: NOT RUN") for r in why)
+        if rec.get("profile") != "minimal" or not (rec.get("verdict") == "SIGNED" or mgd_only) or os.environ.get("OT_AUTO_EXPORT", "1") == "0":
             return None
         if "PYTEST_CURRENT_TEST" in os.environ and not os.environ.get("OT_AUTO_EXPORT_SPOOL"):
             return None
