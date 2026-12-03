@@ -313,9 +313,20 @@ def mem_x(st, die, item, event=None):
     return float(e.get("mem_x") or 1.0)
 
 
+_UNBLOCK_LINE = re.compile(
+    r"(?m)^[ \t]*(?:-[ \t]+[0-9]{4}-[0-9]{2}-[0-9]{2}[ \t]+[0-9]{2}:[0-9]{2}"
+    r"[ \t]+[A-Z]{2,5}[ \t]+[\w-]+[ \t]+\[[^\]\r\n]+\][ \t]+)?"
+    r"`?unblock[ \t]+([^\s`]+)[ \t]+([^\s`]+)"
+)
+
+
 def parse_unblocks(text):
-    """`unblock <item> <fp-prefix | *>` lines of the queue -> [(item, fp)]"""
-    return [(m.group(1), m.group(2)) for m in re.finditer(r"(?m)\bunblock\s+(\S+)\s+(\S+)", text or "")]
+    """Read an unblock command at the start of a line or a stamped queue message.
+
+    Status notices describe the command in prose. Their examples do not release
+    the block they report.
+    """
+    return _UNBLOCK_LINE.findall(text or "")
 
 
 def state_of(st, die, item, event=None):
