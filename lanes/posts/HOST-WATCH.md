@@ -383,3 +383,4 @@
 - 2026-12-03 04:54 PST HOST-DOWN epyc7 since 12-03 12:51 UTC: Connection to 93.115.25.103 port 22 timed out
 - 2026-12-03 04:57 PST HOST-UP epyc7 after 5 min
 - 2026-12-03 04:57 PST HOST-UP epyc7 after 5 min
+- 2026-12-03 07:35 PST HOST-DOWN epyc9 since 12-03 15:33 UTC: timeout
