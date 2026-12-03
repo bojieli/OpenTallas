@@ -67,7 +67,7 @@ def dnc_held_units(coord, index_lines, ledger=None):
     record ids that are held: a HOLD dir covers any copy of the record (signed-store aliases, the INDEX src, the export ledger entry).
     Nothing is deleted; a PENDING / CLEARED row holds nothing."""
     holds = []
-    sup = merged_drc_gate.superseded_holds(Path(coord) / "lanes" / merged_drc_gate.VERDICTS)
+    sup = merged_drc_gate.superseded_holds(Path(coord) / merged_drc_gate.VERDICTS)
     try:
         for ln in (Path(coord) / "lanes" / "COUNT-DO-NOT-COUNT.tsv").read_text().splitlines():
             f = ln.split("\t")
@@ -87,8 +87,7 @@ def dnc_held_units(coord, index_lines, ledger=None):
         units = {u["odb_sha"]: (u.get("host"), u.get("signoff")) for u in doc.values() if isinstance(u, dict) and u.get("odb_sha")}
     except (OSError, ValueError, AttributeError):
         pass
-    indexed = merged_drc_gate.index_held(Path(coord) / "lanes" / "COUNT-DO-NOT-COUNT.tsv",
-                                         Path(coord) / "lanes" / merged_drc_gate.VERDICTS.rsplit("/", 1)[-1])
+    indexed = merged_drc_gate.index_held(Path(coord) / "lanes" / "COUNT-DO-NOT-COUNT.tsv", Path(coord) / merged_drc_gate.VERDICTS)
     out = set()
     for ln in index_lines:
         f = ln.split("\t")
@@ -177,7 +176,7 @@ def stop_rows(coord):
                 rev.append((f[1], f[2]))
     except OSError:
         pass
-    sup = merged_drc_gate.superseded_holds(Path(coord) / "lanes" / merged_drc_gate.VERDICTS)
+    sup = merged_drc_gate.superseded_holds(Path(coord) / merged_drc_gate.VERDICTS)
     try:
         for ln in (Path(coord) / "lanes" / "COUNT-DO-NOT-COUNT.tsv").read_text().splitlines():
             f = ln.split("\t")
@@ -187,9 +186,8 @@ def stop_rows(coord):
                 hold.append(f[0].strip())
     except OSError:
         pass
-    lanes = Path(coord) / "lanes"
-    hold += ["odb:" + x for x in sorted(merged_drc_gate.index_held(lanes / "COUNT-DO-NOT-COUNT.tsv",
-                                                                  lanes / merged_drc_gate.VERDICTS.rsplit("/", 1)[-1]))]
+    hold += ["odb:" + x for x in sorted(merged_drc_gate.index_held(Path(coord) / "lanes" / "COUNT-DO-NOT-COUNT.tsv",
+                                                                  Path(coord) / merged_drc_gate.VERDICTS))]
     return rev, hold
 
 

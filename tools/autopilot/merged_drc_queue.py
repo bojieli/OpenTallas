@@ -37,7 +37,18 @@ HERE = Path(__file__).resolve().parent
 for p in (HERE, HERE.parent / "fleet", HERE.parent / "die_plan"):
     sys.path.insert(0, str(p))
 import merged_drc_gate as G  # noqa: E402
-import view_sources as VS  # noqa: E402
+
+
+class _Lazy:
+    """view_sources, imported on first use: `tool-files` must work in a runner copy that does not have it yet (the cron fetches
+    what that command lists)"""
+
+    def __getattr__(self, name):
+        import view_sources
+        return getattr(view_sources, name)
+
+
+VS = _Lazy()
 
 EXPORT = Path(os.environ.get("MDRC_EXPORT", "/home/ubuntu/signed-export-1114"))
 HOST = os.environ.get("MDRC_HOST", "epyc2")
@@ -47,7 +58,7 @@ VIEW_REPO = os.environ.get("MDRC_VIEW_REPO", "/srv/opentallas-scratch2/git/OpenT
 VIEW_REV = os.environ.get("MDRC_VIEW_REV", "main")
 VIEW_STORE = os.environ.get("MDRC_VIEW_STORE", "~/coord/signed-store")                            # on HUB; '' = not asked
 # VIEWS-DRC 12-01: producer databases of bound views that are no signed export of their own (an unsigned child, or a view rebuilt after the
-# child's export): <store>/<master>__<sha8>/6_final.odb, offered to merged_drc_record beside the exports (selected there by digest only)
+# child's export): <store>/<master>__<sha8>/6_final.odb (content decides, not the name), offered to merged_drc_record beside the exports (selected there by digest only)
 CORE_STORE = Path(os.environ.get("MDRC_CORE_STORE", "/home/ubuntu/mdrc-core-store"))
 STATE = Path(os.environ.get("MDRC_STATE", str(Path.home() / ".local/state/ot-merged-drc")))
 SSH = ["ssh", "-o", "BatchMode=yes", "-o", "ControlPath=none", "-o", "ConnectTimeout=20"]
@@ -147,11 +158,11 @@ def store_shas(store=None):
 
 
 def core_offer(wanted, units, store=None):
-    """-> {<master>__<sha8>: directory} of the wanted databases that exist here (core store by content, exports by sha256)"""
+    """-> {<master>__<full sha256>: directory} of the wanted databases that exist here (core store by content, exports by sha256)"""
     have = {u["odb_sha"]: u["dir"] for u in units if os.path.isfile(os.path.join(u["dir"], "6_final.odb"))}
     if any(wanted.values()):
         have.update(store_shas(store))
-    return {"%s__%s" % (m, d[:8]): have[d] for m, digests in wanted.items() for d in digests if d in have}
+    return {"%s__%s" % (m, d): have[d] for m, digests in wanted.items() for d in digests if d in have}
 
 
 def offered(u, units):
@@ -240,13 +251,23 @@ def tool_files():
     return ["autopilot/merged_drc_queue.py", "autopilot/merged_drc_gate.py"] + ["die_plan/" + t for t in TOOLS]
 
 
+def file_sha(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 22), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
 def push(src_dir, dst):
     sh(HOST, "mkdir -p %s" % shlex.quote(dst))
     for f in ("6_final.odb", "6_final.def.zst", "6_final.def", "signoff.json"):
         p = os.path.join(src_dir, f)
         if os.path.isfile(p):
             q = shlex.quote(dst + "/" + f)
-            if subprocess.run(SSH + [HOST, "test -s " + q]).returncode == 0:
+            # a copy already there is kept only when it has exactly this content (a stale one would be UNVERIFIABLE forever)
+            there = subprocess.run(SSH + [HOST, "test -s %s && sha256sum %s" % (q, q)], capture_output=True, text=True)
+            if there.returncode == 0 and there.stdout.split()[:1] == [file_sha(p)]:
                 continue
             z = subprocess.Popen(["nice", "zstd", "-1", "-q", "-c", p], stdout=subprocess.PIPE)
             # FLEET-R3 12-03: records that share a core push the same file at once; one temporary name per push, renamed into
@@ -288,38 +309,60 @@ def dnc_line(u, record, date):
 
 
 HUB_PY = r'''
-import os, sys, json, subprocess
+import fcntl, os, sys, json, subprocess
 a = json.load(sys.stdin)
 c = os.path.expanduser("~/coord")
+lock = open(os.path.join(c, "lanes", ".merged-drc.lock"), "a")
+fcntl.flock(lock, fcntl.LOCK_EX)
+def read(rel):
+    p = os.path.join(c, rel)
+    return open(p).read() if os.path.exists(p) else ""
 def add(rel, lines, header):
     p = os.path.join(c, rel)
-    old = open(p).read() if os.path.exists(p) else header
+    old = read(rel) if os.path.exists(p) else header
     new = [l for l in lines if l not in old.splitlines()]
     if new:
         with open(p, "a") as f:
             f.write(("" if os.path.exists(p) else header) + "".join(l + "\n" for l in new))
     return len(new)
 files = ["lanes/MERGED-DRC.tsv"]
-n = add(files[0], a["rows"], "# odb_sha\trecord_sha\thost:signoff_dir\tdie\telement\tverdict\tdetail\tdate\n")
+rows, skipped = [], 0
+now = [l.split("\t") for l in read(files[0]).splitlines() if not l.startswith("#")]
+for line in a["rows"]:
+    odb = line.split("\t")[0]
+    if odb in a["guard"]:
+        deciding = [f for f in now if len(f) > 5 and f[0] == odb and f[5] in ("PASS", "FAIL")]
+        if not deciding or "\t".join(deciding[-1]) != a["guard"][odb]:
+            skipped += 1
+            continue
+    rows.append(line)
+n = add(files[0], rows, "# odb_sha\trecord_sha\thost:signoff_dir\tdie\telement\tverdict\tdetail\tdate\n")
 if a["dnc"]:
     files.append("lanes/COUNT-DO-NOT-COUNT.tsv"); add(files[1], a["dnc"], "")
-print("added", n, len(a["dnc"]))
+print("added", n, len(a["dnc"]), "skipped-changed", skipped)
 if n or a["dnc"]:
     print(subprocess.run([os.path.join(c, "bin/coord-commit.sh"), "MERGED-DRC verdicts: %d rows, %d holds" % (n, len(a["dnc"]))] + files,
                          capture_output=True, text=True).stdout.strip().splitlines()[-1])
 '''
 
 
+def utc_date(when=None):
+    """the ledger's date column (UTC, like the record stamps G.SINCE and G.EXACT_SINCE are compared with)"""
+    return time.strftime("%Y-%m-%d", time.gmtime(when))
+
+
 def publish(results):
     """results = [(unit, record)]"""
-    date = time.strftime("%Y-%m-%d")
+    date = utc_date()
     rows = ["\t".join(row_of(u, r, date)) for u, r in results]
     dnc = [x for x in (dnc_line(u, r, date) for u, r in results) if x]
     return publish_lines(rows, dnc)
 
 
-def publish_lines(rows, dnc):
-    payload = json.dumps(dict(rows=rows, dnc=dnc))
+def publish_lines(rows, dnc, guard=None):
+    """append under the hub lock; guard = {odb: the PASS line audited}: its NONEXACT row is dropped when a newer deciding row
+    of that ODB arrived since (the audit must never void a PASS it did not see)"""
+    payload = json.dumps(dict(rows=rows, dnc=dnc, guard=guard or {}))
     sh(HUB, "cat > /tmp/ot-mdrc-hub.py", HUB_PY)
     return sh(HUB, "python3 -I /tmp/ot-mdrc-hub.py", payload, timeout=900)
 
@@ -361,39 +404,50 @@ def run_one(u, units):
 
 AUDIT_REMOTE = r'''
 def audit_scan(root):
-    import glob, hashlib, json, os
+    import glob, hashlib, json, os, time
     done = {}
+
+    def digest(path):
+        if path not in done:                      # the same core serves many records
+            h = hashlib.sha256()
+            with open(path, "rb") as fh:
+                for chunk in iter(lambda: fh.read(1 << 22), b""):
+                    h.update(chunk)
+            done[path] = h.hexdigest()
+        return done[path]
     for f in sorted(glob.glob(os.path.join(root, "*", "record.json"))):
         d = os.path.dirname(f)
         try:
             rec = json.load(open(f))
         except (OSError, ValueError):
             continue
+        if rec.get("verdict") not in ("PASS", "NA"):
+            continue
         try:
-            if rec.get("verdict") not in ("PASS", "NA"):
-                raise KeyError
             views = json.load(open(os.path.join(d, "p", "views.json")))["views"]
         except (OSError, ValueError, KeyError):
             views = {}
         static = rec.get("static") or {}
-        # the database judged: by content of the core directory (WORK/core/<name>, WORK = root/../..), its name only if gone
-        for s in static.values() if rec.get("verdict") in ("PASS", "NA") else ():
-            odb = os.path.join(root, "..", "..", "core", str(s.get("core")), "6_final.odb")
+        work = os.path.join(root, "..", "..")
+        # the database judged: by content of the core directory the run was given (WORK/core/<name>)
+        for s in static.values():
+            odb = os.path.join(work, "core", str(s.get("core")), "6_final.odb")
             if s.get("core") and not s.get("core_odb_sha256") and os.path.isfile(odb):
-                if odb not in done:                      # the same core serves many records
-                    h = hashlib.sha256()
-                    with open(odb, "rb") as fh:
-                        for chunk in iter(lambda: fh.read(1 << 22), b""):
-                            h.update(chunk)
-                    done[odb] = h.hexdigest()
-                s["judged_odb_sha256"] = done[odb]
-        print(json.dumps(dict(name=os.path.basename(d), verdict=rec.get("verdict"), static=static,
+                s["judged_odb_sha256"] = digest(odb)
+        # which parent the run was of: the sha256 it recorded, else the database and sign-off it was given
+        given = str(rec.get("odb") or "")
+        parent = rec.get("odb_sha256") or (digest(given) if os.path.isfile(given) else None)
+        so = os.path.join(os.path.dirname(given), "signoff.json")
+        print(json.dumps(dict(name=os.path.basename(d), verdict=rec.get("verdict"), static=static, parent_odb_sha256=parent,
+                              signoff_sha256=digest(so) if os.path.isfile(so) else None,
+                              tool=str((rec.get("mgd") or {}).get("tool_sha256") or "")[:12],
+                              date=time.strftime("%Y-%m-%d", time.gmtime(os.path.getmtime(f))),
                               geom={m: geom_of_view(v) for m, v in views.items() if m in static})))
 '''
 
 
 def judged_runs(location):
-    """record.json (and the geometry the router saw) of every run under HOST:DIR"""
+    """record.json (and the geometry the router saw, the judged databases and the parent) of every PASS / NA run under HOST:DIR"""
     host, _, root = location.partition(":")
     src = tool_src("view_sources.py").read_text().split('if __name__ == "__main__":')[0] + AUDIT_REMOTE
     return [json.loads(line) for line in sh(host, "python3 -I - %s" % shlex.quote(root),
@@ -409,26 +463,44 @@ def named(units, prefixes):
     return list(out.values())
 
 
-def classify(u, run, registry):
-    """-> (EXACT|NONEXACT|UNPROVEN|NORECORD, {master: [class, judged sha prefix, needed sha or why]}) of one PASS record"""
+def run_of(row, runs):
+    """the runs that can be the one behind a ledger row: of exactly its ODB, written no later than the day after the row's date,
+    by the tool the row names (when it names one)"""
+    out = []
+    for r in runs:
+        if r.get("parent_odb_sha256") != row[0]:
+            continue
+        if len(row) > 8 and row[8] and r.get("tool") != row[8]:
+            continue
+        try:
+            late = time.mktime(time.strptime(r["date"], "%Y-%m-%d")) - time.mktime(time.strptime(row[7], "%Y-%m-%d"))
+        except (ValueError, KeyError, IndexError):
+            continue
+        if late <= 86400 * 1.5:
+            out.append(r)
+    return out
+
+
+def classify(u, runs, registry):
+    """-> (EXACT|NONEXACT|UNPROVEN|NORECORD, {master: [class, judged sha prefix, needed sha or why]}) of one PASS record; runs =
+    the run records that can be behind its row (several must agree).  A judged database is known only by content."""
     macros = G.mgd_hard_macros(u["signoff"])
     if not macros:
         return "EXACT", {}
-    if run is None:
+    if not runs:
         return "NORECORD", {}
     libs, per = VS.parent_libs(u["signoff"]), {}
     for m in macros:
-        s = run["static"].get(m) or {}
-        judged = s.get("core_odb_sha256") or s.get("judged_odb_sha256") or (str(s.get("core") or "").split("__", 1) + [""])[1]
-        res = VS.resolve(m, registry, libs.get(m), run.get("geom", {}).get(m) or s.get("view_geom"))
+        seen = {(r["static"].get(m) or {}).get("core_odb_sha256") or (r["static"].get(m) or {}).get("judged_odb_sha256") for r in runs}
+        s = runs[-1]["static"].get(m) or {}
+        judged = seen.pop() if len(seen) == 1 else None
+        res = VS.resolve(m, registry, libs.get(m), runs[-1].get("geom", {}).get(m) or s.get("view_geom"))
         if not res["odb"]:
-            per[m] = ["UNPROVEN", judged, res["why"]]
+            per[m] = ["UNPROVEN", judged or "", res["why"]]
         elif not judged:
-            per[m] = ["UNPROVEN", "", "the run names no core for it; the view was cut from %s" % res["odb"]]
+            per[m] = ["UNPROVEN", "", "the judged core database is not known by content (view: %s)" % res["odb"]]
         else:
-            per[m] = ["EXACT" if res["odb"].startswith(judged) else "NONEXACT", judged, res["odb"]]
-            if not (s.get("core_odb_sha256") or s.get("judged_odb_sha256")) and per[m][0] == "NONEXACT":
-                per[m] = ["UNPROVEN", judged, "the judged core directory is gone; its name alone is not the database (view: %s)" % res["odb"]]
+            per[m] = ["EXACT" if res["odb"] == judged else "NONEXACT", judged, res["odb"]]
     kinds = {v[0] for v in per.values()}
     return next(k for k in ("NONEXACT", "UNPROVEN", "EXACT") if k in kinds), per
 
@@ -439,24 +511,22 @@ def audit(units, rows, locations, counted=None):
     for u in units:
         by_odb.setdefault(u["odb_sha"], u)
     passes = [(by_odb.get(o), r) for o, r in G.latest_verdicts(rows).items() if r[5] == "PASS"]
-    runs = {}
-    for loc in locations:
-        for run in judged_runs(loc):
-            if run["verdict"] in ("PASS", "NA"):
-                runs[run["name"].rsplit("__", 1)[-1]] = run
+    runs = [run for loc in locations for run in judged_runs(loc) if run["verdict"] in ("PASS", "NA")]
     registry = view_registry({m for u, _ in passes if u for m in G.mgd_hard_macros(u["signoff"])}, units)
     out = []
     for u, r in passes:
         if u is None:
             out.append(dict(unit=None, row=r, cls="NOEXPORT", per={}, needs_pass=False, counted=counted is not None and r[0] in counted))
             continue
-        if G.row_exact(r):
-            cls, per = "EXACT", {}
-        else:
-            cls, per = classify(u, runs.get(r[0][:8]), registry)
+        cls, per = ("EXACT", {}) if G.row_exact(r) else classify(u, run_of(r, runs), registry)
         out.append(dict(unit=u, row=r, cls=cls, per=per, needs_pass=G.mgd_needed(u["signoff"]),
                         counted=counted is None or r[0] in counted))
     return out
+
+
+def audited(found, kinds):
+    """{odb: the PASS line this audit judged} for the guarded append"""
+    return {x["row"][0]: "\t".join(x["row"]) for x in found if x["cls"] in kinds and x["unit"] is not None}
 
 
 def nonexact_rows(found, kinds, date):
@@ -512,7 +582,7 @@ def main(argv=None):
         print_audit(found)
         if a.publish:
             kinds = ("NONEXACT", "UNPROVEN", "NORECORD") if a.unproven else ("NONEXACT",)
-            print(publish_lines(nonexact_rows(found, kinds, time.strftime("%Y-%m-%d")), []))
+            print(publish_lines(nonexact_rows(found, kinds, utc_date()), [], audited(found, kinds)))
         return 0
     if a.cmd == "publish":
         got = []

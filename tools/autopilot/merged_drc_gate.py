@@ -81,7 +81,9 @@ def effective_rows(rows):
     out = []
     for i, f in enumerate(rows):
         if f[5] == "PASS" and not row_exact(f):
-            if (len(f) > 9 and f[9].startswith("nonexact")) or (len(f) > 7 and re.match(r"\d{4}-\d\d-\d\d", f[7]) and f[7] >= EXACT_SINCE) or i < voided.get(f[0], -1):
+            # an unmarked PASS counts only when its date column proves it older than the rule (missing / unreadable: it is not)
+            old = len(f) > 7 and re.fullmatch(r"\d{4}-\d\d-\d\d", f[7]) and f[7] < EXACT_SINCE
+            if not old or (len(f) > 9 and f[9].startswith("nonexact")) or i < voided.get(f[0], -1):
                 continue
         out.append(f)
     return out
@@ -125,10 +127,11 @@ def superseded_holds(path):
     return {k for k, v in by_key.items() if v and all(x == "PASS" for x in v)}
 
 
-def index_held(dnc_path, verdicts_path):
-    """-> {odb sha, record sha, ...} of the records an "INDEX:<die>/<element>/" merged-DRC HOLD stops: the key names an export with
-    no host directory, so it is resolved through the ledger to exactly those ODBs whose LATEST decisive verdict under that key
-    is FAIL (another build of the element with a PASS stays counted)"""
+def index_held_by_key(dnc_path, verdicts_path):
+    """-> {"INDEX:<die>/<element>/": {odb sha, record sha, ...}} of the records each such merged-DRC HOLD stops: the key names an
+    export with no host directory, so it is resolved through the ledger to exactly those ODBs whose LATEST decisive verdict
+    under that key is FAIL (another build of the element with a PASS stays counted).  A hold with an unreadable ledger raises:
+    a hold never disappears silently."""
     keys = set()
     try:
         with open(dnc_path) as fh:
@@ -136,13 +139,23 @@ def index_held(dnc_path, verdicts_path):
                 f = line.rstrip("\n").split("\t")
                 if len(f) >= 3 and f[1].strip() == "HOLD" and f[0].startswith("INDEX:") and "KNOWN-DEFECT[C-MERGED-DRC]" in line:
                     keys.add(f[0].strip().rstrip("/") + "/")
-    except OSError:
-        return set()
+    except FileNotFoundError:
+        return {}
     if not keys:
-        return set()
+        return {}
+    with open(verdicts_path):
+        pass
     rows = _rows(verdicts_path)
-    bad = {odb for odb, f in latest_verdicts(rows).items() if f[5] == "FAIL" and hold_key(f[2], f[3], f[4]) in keys}
-    return bad | {f[1] for f in rows if f[0] in bad and f[1]}
+    out = {k: set() for k in keys}
+    for odb, f in latest_verdicts(rows).items():
+        k = hold_key(f[2], f[3], f[4])
+        if f[5] == "FAIL" and k in out:
+            out[k] |= {odb} | {r[1] for r in rows if r[0] == odb and r[1]}
+    return out
+
+
+def index_held(dnc_path, verdicts_path):
+    return set().union(*index_held_by_key(dnc_path, verdicts_path).values())
 
 
 def passed(identities, done):

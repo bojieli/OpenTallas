@@ -125,13 +125,9 @@ def test_c_gds_beside_the_view_needs_its_meta(tmp_path, monkeypatch):
     assert M.core_gds_of(str(kit(tmp_path, monkeypatch, None))) is None
 
 
-def test_c_view_without_digest_still_needs_meta_bound_to_these_bytes(tmp_path, monkeypatch):
+def test_c_view_without_digest_takes_no_gds_producer_s_word(tmp_path, monkeypatch):
     lef = kit(tmp_path, monkeypatch, SHA_A)
     (lef.parent / (MASTER + ".odb.sha")).unlink()
-    monkeypatch.setenv("OT_VIEW_SOURCES", str(tmp_path / "reg.json"))
-    (tmp_path / "reg.json").write_text(json.dumps(dict(schema="opentallas.view_sources.v1", entries=[])))
-    assert M.core_gds_of(str(lef)) == lef.parent / (MASTER + ".gds")
-    (lef.parent / (MASTER + ".gds.json")).write_text(json.dumps(dict(db_sha256=SHA_A)))
     assert M.core_gds_of(str(lef)) is None
 
 
@@ -171,15 +167,14 @@ def test_resolve_libraries_shared_by_two_builds_need_the_geometry():
     assert VS.resolve("m", reg, libs, "spliced")["odb"] is None                     # ambiguous: no pick
     got = VS.resolve("m", reg[:1], libs, "spliced")
     assert got["odb"] == SHA_A and got["match"] == "lib-digest TT+FF"
-    got = VS.resolve("m", reg[:1] + [e("g3", {})], libs, "g3")                      # the equal view records none, the build's export does
-    assert got["odb"] == SHA_A and got["match"].startswith("lib-digest")
+    assert VS.resolve("m", reg[:1] + [e("g3", {})], libs, "g3")["odb"] is None      # the consumed view records none
+    assert VS.resolve("m", reg[:1] + [e("g3", {})], libs, "spliced")["odb"] is None  # nor may the other view's digest stand in
     assert VS.resolve("m", reg[:1], dict(tt="t"), "spliced")["odb"] is None         # TT alone does not identify
     assert VS.resolve("m", reg[:1], dict(tt="t", ff="other"), "g1")["odb"] is None  # other libraries: another view
-    assert VS.resolve("m", reg[:1] + [e("g1", {})], None, "g1")["odb"] is None      # geometry alone, one equal view undigested
+    assert VS.resolve("m", reg[:1], None, "g1")["odb"] is None                      # geometry alone never identifies
     assert VS.possible("m", reg, libs) == sorted([SHA_A, SHA_B])
     store = dict(e("signed-store:x", {SHA_B: ["signed-store export"]}), geom=None, lef_sha256=None, store=True)
-    assert VS.resolve("m", reg[:1] + [store], libs, "spliced")["odb"] == SHA_A      # committed views are asked first
-    assert VS.resolve("m", [e("g3", {}), store], libs, "g3")["odb"] == SHA_B
+    assert VS.resolve("m", reg[:1] + [store], libs, "spliced")["odb"] is None       # the store is judged with the views
 
 
 def test_scan_reads_release_capsules_and_the_signed_store(tmp_path):

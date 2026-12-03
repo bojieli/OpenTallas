@@ -72,7 +72,7 @@ MAX_HALO_UM = WINDOW_MARGIN_UM  # no marker exists outside the window, so a larg
 
 
 def tool_sha256():
-    return hashlib.sha256(Path(__file__).read_bytes() + PYA.read_bytes()).hexdigest()
+    return hashlib.sha256(Path(__file__).read_bytes() + PYA.read_bytes() + Path(VS.__file__).read_bytes()).hexdigest()
 
 
 def sha256_file(path):
@@ -633,63 +633,58 @@ _REGISTRY = {}
 
 
 def _view_registry(master):
-    """view_sources entries for one master: the file OT_VIEW_SOURCES, else a scan of the checkout these tools live in"""
+    """view_sources entries for one master from the explicit file OT_VIEW_SOURCES (a kit never guesses a tree to walk)"""
     env = os.environ.get("OT_VIEW_SOURCES")
-    key = (env, str(HERE), master)
-    if key not in _REGISTRY:
-        root = HERE.parent.parent
-        if env:
-            _REGISTRY[key] = VS.load(env)
-        else:
-            _REGISTRY[key] = VS.scan_root(str(root), [master]) if (root / "physical").is_dir() else []
-    return _REGISTRY[key]
+    if not env:
+        return []
+    if (env, master) not in _REGISTRY:
+        _REGISTRY[(env, master)] = [e for e in VS.load(env) if e["master"] == master]
+    return _REGISTRY[(env, master)]
 
 
 def view_source(lef):
-    """-> (source ODB sha256 or None, why-conflict or None) of the bound view `lef`: <view>.odb.sha beside it, else the
-    registry (these LEF bytes / the Liberty beside it -> a view directory that records its database)"""
+    """-> (source ODB sha256 or None, why not) of the bound view `lef`: <view>.odb.sha beside it ("<db sha> [<LEF sha>]", the
+    LEF sha must be these bytes), else the explicit registry by these LEF bytes / the Liberty beside them"""
     lef = Path(lef)
     master = macro_name(lef)
     for side in (lef.with_suffix(".odb.sha"), lef.parent / (master + ".odb.sha")):
         if side.is_file():
-            d = (side.read_text().split() or [""])[0].lower()
-            return (d, None) if re.fullmatch(r"[0-9a-f]{64}", d) else (None, "unreadable %s" % side)
-    libs = {c: sha256_file(lef.parent / ("%s_%s.lib" % (master, c))) for c in ("tt", "ff")
-            if (lef.parent / ("%s_%s.lib" % (master, c))).is_file()}
-    res = VS.resolve(master, _view_registry(master), libs, lambda: VS.geom_of_lef(lef.read_text(), master), sha256_file(lef))
-    if res["odb"]:
-        return res["odb"], None
-    return None, res["why"] if len(res["candidates"]) > 1 else None
+            f = side.read_text().lower().split()
+            if not f or not re.fullmatch(r"[0-9a-f]{64}", f[0]):
+                return None, "unreadable %s" % side
+            if len(f) > 1 and f[1] != sha256_file(lef):
+                return None, "%s was written for other LEF bytes" % side
+            return f[0], None
+    res = VS.resolve(master, _view_registry(master), VS.kit_libs(lef, master), lambda: VS.geom_of_lef(lef.read_text(), master),
+                     sha256_file(lef))
+    return (res["odb"], None) if res["odb"] else (None, "view names no source database (no %s.odb.sha): %s" % (master, res["why"]))
 
 
 def core_gds_check(lef):
     """-> (the core GDS of exactly the build the bound view was cut from, or None; why every candidate was refused).  A
-    candidate is <view>.gds beside the LEF, else the pack entry of exactly these LEF bytes (master + sha256 prefix).  Its
-    .gds.json must name the database (db_sha256), a view_lef_sha256 in it must be these bytes, and db_sha256 must equal the
-    view's source digest when the view has one; when it has none, the meta must at least bind these LEF bytes.  Never a
-    silent pick."""
+    candidate is <view>.gds beside the LEF, else the pack entry of exactly these LEF bytes (master + sha256 prefix).  The view
+    must name its source database, the candidate's .gds.json db_sha256 must equal it and a view_lef_sha256 in it must be
+    these bytes.  Never a silent pick."""
     lef = Path(lef)
     try:
         lef_sha = sha256_file(lef)
         key = "%s__%s.gds" % (macro_name(lef), lef_sha[:12])
         found = [g for g in [lef.with_suffix(".gds")] + [d / key for d in pack_dirs()] if g.is_file()]
-        want, conflict = view_source(lef) if found else (None, None)
+        want, unnamed = view_source(lef) if found else (None, None)
     except (OSError, ValueError) as exc:
         return None, [str(exc)]
     refused = []
     for g in found:
         meta = _gds_meta(g)
         db = core_db_sha(g)
-        if conflict:
-            refused.append("%s: %s" % (g, conflict))
+        if not want:
+            refused.append("%s: %s" % (g, unnamed))
         elif not db:
             refused.append("%s: no .gds.json db_sha256" % g)
         elif meta.get("view_lef_sha256") not in (None, lef_sha):
             refused.append("%s: cut for other view bytes" % g)
-        elif want and db != want:
+        elif db != want:
             refused.append("%s: core database %s, the view was cut from %s" % (g, db[:16], want))
-        elif not want and meta.get("view_lef_sha256") != lef_sha:
-            refused.append("%s: view names no source database and the meta does not bind these LEF bytes" % g)
         else:
             return g, refused
     return None, refused
@@ -709,13 +704,13 @@ def kit_plan(kit):
     for l in lefs:
         m = macro_name(l)
         g, why = core_gds_check(l)
-        if why:
-            refused[m] = why
         if g is not None:
             source[m] = view_source(l)[0]
             cores.append((m, str(g)))
             empty += [re.escape(c) for c in nested_memories(g)]
         else:
+            if why:
+                refused[m] = why                  # a core GDS is there and may not be used: never an "allowed empty" macro
             empty.append(re.escape(m))
     design = None
     cfg = kit / "config.mk"
@@ -755,9 +750,11 @@ def kit_run(a):
         (out / "verdict.json").write_text(json.dumps(dict(verdict="NOT-REQUIRED", **kp), indent=1))
         return 0
     miss = [Path(g).name for g in kp["gated"] if core_gds_of(g) is None]
-    if miss or not kp["parent_def"] or not kp["design"]:
-        v = dict(verdict="ERROR", problems=["exact-abstract view without its core GDS: %s %s" % (miss, kp["refused_core_gds"])] if miss else
-                 ["no 6_final.def / DESIGN_NAME in the kit"], **kp)
+    if miss or kp["refused_core_gds"] or not kp["parent_def"] or not kp["design"]:
+        problems = ["exact-abstract view without its core GDS: %s" % miss] if miss else []
+        if kp["refused_core_gds"]:
+            problems.append("core GDS not usable: %s" % kp["refused_core_gds"])
+        v = dict(verdict="ERROR", problems=problems or ["no 6_final.def / DESIGN_NAME in the kit"], **kp)
         (out / "verdict.json").write_text(json.dumps(v, indent=1))
         print(json.dumps(v)[:400])
         return 2
@@ -838,9 +835,9 @@ def gate_check(kit):
         return dict(verdict="NOT RUN", reason="exact-abstract views %s bound; no merged-GDS DRC verdict at %s"
                     % ([Path(g).name for g in kp["gated"]], p))
     verdict = v.get("verdict")
-    if verdict != "FAIL" and (verdict != "PASS" or v.get("mode") != FLAT_MODE or not _binding_ok(v, kp)):
+    if verdict != "FAIL" and (verdict != "PASS" or v.get("mode") != FLAT_MODE or kp.get("refused_core_gds") or not _binding_ok(v, kp)):
         verdict = "NOT RUN"
-    return dict(verdict=verdict,
+    return dict(verdict=verdict, refused_core_gds=kp.get("refused_core_gds") or {},
                 problems=v.get("problems"), new_hardcore=v.get("new_hardcore"), new_parent=v.get("new_parent"),
                 new_unchecked=v.get("new_unchecked"), gated=[Path(g).name for g in kp["gated"]], source=str(p))
 

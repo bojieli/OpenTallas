@@ -561,10 +561,15 @@ COUNT_DNC = pathlib.Path(__file__).resolve().parent.parent / 'lanes' / 'COUNT-DO
 
 
 def _mdrc_gate():
+    """merged_drc_gate.py: beside this file (the flat hub tool copy) or in ../autopilot (a checkout)"""
     import importlib.util
-    spec = importlib.util.spec_from_file_location("_mdrc_gate", pathlib.Path(__file__).resolve().parent.parent / 'autopilot' / 'merged_drc_gate.py')
-    m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
-    return m
+    here = pathlib.Path(__file__).resolve().parent
+    for p in (here / 'merged_drc_gate.py', here.parent / 'autopilot' / 'merged_drc_gate.py'):
+        if p.is_file():
+            spec = importlib.util.spec_from_file_location("_mdrc_gate", p)
+            m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+            return m
+    raise RuntimeError('merged_drc_gate.py not found beside %s or in ../autopilot' % here)
 
 
 def _mdrc_superseded(dnc_path):
@@ -577,19 +582,18 @@ def _mdrc_superseded(dnc_path):
 
 
 def _mdrc_index_held(dnc_path):
-    """identities (ODB sha, record id) an INDEX:<die>/<element>/ merged-DRC HOLD stops: those whose own latest verdict is FAIL"""
-    try:
-        m = _mdrc_gate()
-        return m.index_held(dnc_path, pathlib.Path(dnc_path).parent / m.VERDICTS.rsplit('/', 1)[-1])
-    except Exception:
-        return set()
+    """{INDEX hold key: identities (ODB sha, record id) it stops}.  Not caught: an INDEX hold that cannot be resolved must
+    stop the count, not vanish"""
+    m = _mdrc_gate()
+    return m.index_held_by_key(dnc_path, pathlib.Path(dnc_path).parent / m.VERDICTS.rsplit('/', 1)[-1])
 
 
 def dnc_rows(path=None):
     try: lines = pathlib.Path(path or COUNT_DNC).read_text().splitlines()
     except Exception: return []
     sup = _mdrc_superseded(path or COUNT_DNC)
-    indexed = _mdrc_index_held(path or COUNT_DNC)
+    indexed = (_mdrc_index_held(path or COUNT_DNC)
+               if any(l.startswith('INDEX:') and 'KNOWN-DEFECT[C-MERGED-DRC]' in l for l in lines) else {})
     out = []
     for ln in lines:
         if not ln.strip() or ln.startswith('#'): continue
@@ -601,7 +605,7 @@ def dnc_rows(path=None):
                 st = 'CLEARED-SUPERSEDED'          # newer merged-DRC PASS of the same record(s); the row itself stays
             out.append(dict(host=h, dir=d.rstrip('/') + '/', state=st, reason=f[2] if len(f) > 2 else '', date=f[3] if len(f) > 3 else ''))
             if h == 'INDEX' and 'KNOWN-DEFECT[C-MERGED-DRC]' in ln:
-                out[-1]['ids'] = indexed
+                out[-1]['ids'] = indexed.get(h + ':' + d.rstrip('/') + '/', set())
     return out
 
 

@@ -55,6 +55,28 @@ ENV_CONFIG_FORMS = {
 GRT_CONG_ITERS = 10
 
 
+def name_core_databases(kd, core_views, base):
+    """SIGNOFF-INTEG 12-03: macros/<master>.odb.sha for every core view whose staged LEF bytes name exactly one source database
+    (view_sources: the checkout `base`, OT_VIEW_SOURCES when set, the signed-record store where there is one).  A kit cannot
+    find this later; a view that names none leaves no file and the merged-DRC gate reads NOT RUN.  -> {master: sha or None}"""
+    import merged_drc_record as MDR
+    import view_sources as VS
+    todo = sorted({(m, f) for m, f in core_views if not MDR.generated(m)})
+    if not todo:
+        return {}
+    masters = sorted({m for m, _ in todo})
+    entries = VS.entries_for(masters, base, os.environ.get("OT_VIEW_STORE", "~/coord/signed-store"))
+    if os.environ.get("OT_VIEW_SOURCES"):
+        entries += [e for e in VS.load(os.environ["OT_VIEW_SOURCES"]) if e["master"] in masters]
+    out = {}
+    for m, f in todo:
+        res = VS.write_sidecar(Path(kd) / "macros" / f, m, entries)
+        out[m] = res["odb"]
+        if not res["odb"]:
+            print("OT_CORE_DB_UNNAMED %s %s: %s" % (m, f, res["why"]))
+    return out
+
+
 def cts_ndr_lines(env=None):
     """KW-FIX-8 / CTS-NDR-1123 (COORD ruling 11-23, GRT-0273 class): OT_CTS_NO_NDR=1 (wave item_env, glob keys per family)
     -> CTS_ARGS with -apply_ndr none, so TritonCTS sets no clock NDR that GRT would drop under congestion (GRT-0273,
@@ -8678,6 +8700,7 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
         (kd / "macros").mkdir(exist_ok=True)
         base = Path(root) if root else Path(__file__).resolve().parent.parent.parent
         placed = []                                  # KW-FIX-44 11-10: placements, snapped to the track grid below
+        core_views = []                              # (master, staged LEF name) of every macro view
         for inst, mod, lef, lib, x, y, o in macros:
             lef_file = None
             for src, lst in ((lef, mlef), (lib, mlib)):
@@ -8701,6 +8724,8 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
                                 shutil.copyfileobj(zi, zo)
                         if lst is mlef and f.with_suffix(".gds.json").is_file():      # names the memories nested in the core GDS
                             shutil.copyfile(f.with_suffix(".gds.json"), kd / "macros" / f.with_suffix(".gds.json").name)
+                        if lst is mlef:
+                            core_views.append((mod, f.name))
                     if lst is mlib:
                         # Keep per-corner timing views beside the declared TT view.
                         # signoff.py selects TT/FF by filename; ORFS still uses only
@@ -8717,6 +8742,7 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
             if inst in macro_moves:
                 x, y, o = macro_moves[inst]["x"], macro_moves[inst]["y"], macro_moves[inst]["orient"]
             placed.append({"inst": inst, "inst_db": inst_db, "master": mod, "lef": lef_file, "x": x, "y": y, "o": o})
+        name_core_databases(kd, core_views, base)
         # KW-FIX-44 11-10 (COORD, DIE-S81-85 bksel vC2 P at y 201.96: half an M4 pitch off, 1000 DRT-0418 + DRT-0073):
         # a macro whose signal pins miss the kit's routing tracks moves to the nearest on-track origin (row / site grid
         # kept, 2.16 preferred, inside the outline, no overlap); on-grid macros and kits are unchanged

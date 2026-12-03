@@ -254,11 +254,8 @@ def exact_candidate(master, core_dirs, digest):
 
 
 def registry_for(masters, path=None):
-    """the view registry: the runner's file, else a scan of the checkout these tools live in"""
-    if path:
-        return VS.load(path)
-    root = HERE.parent.parent
-    return VS.scan_root(str(root), masters) if (root / "physical").is_dir() else []
+    """the view registry: only the explicit file (the runner builds it); without one nothing is identified"""
+    return VS.load(path) if path else []
 
 
 def main(argv=None):
@@ -277,6 +274,8 @@ def main(argv=None):
     out.mkdir(parents=True, exist_ok=True)
     cache = Path(a.core_cache or out / "cores").resolve()
     rec = dict(schema="opentallas.merged_drc_record.v1", odb=str(a.odb))
+    if os.path.isfile(a.odb):
+        rec["odb_sha256"] = odb_sha(a.odb)
 
     def done(verdict, **kw):
         rec.update(verdict=verdict, **kw)

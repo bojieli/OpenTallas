@@ -16,15 +16,20 @@ the source database sha256 recorded by the view directory:
 and, with --store, the signed-record store: a core record's own exported views (LEF/Liberty outside any repository or macros
 copy) with its one 6_final.odb, and the record a view directory's sign-off names.
 
-A parent is tied to a view by what it consumed: the sha256 of the Liberty files its sign-off record names and the geometry of
-the master as the router saw it (dumped from the parent database).  Order of identification, the one used is recorded:
-(1) a view with these libraries whose LEF bytes / geometry are the consumed ones and which names a database;
-(2) "lib-digest": TT AND FF Liberty bytes equal those of exports naming exactly one database (a kit may splice exact OBS into
-the LEF, or the consumed view's own directory records nothing);
-committed views are asked before the store.  Nothing here selects by pin metal.  A view without a source digest is recorded as
-such; add <master>.odb.sha beside it (with evidence) to make it checkable.
+A core is identified only by content.  odb is set when, over every view that could be the consumed one, exactly one database
+is named and none of them is silent (committed views and the signed-record store are judged together):
+  "LEF bytes"                the consumed LEF's bytes are those of views naming one database (and the Liberty bytes, when
+                             given, do not name other databases);
+  "view geometry + Liberty"  the geometry the router saw equals that of views with the consumed Liberty bytes (store views whose
+                             geometry is unknown stay candidates);
+  "lib-digest TT+FF"         every view carrying the consumed TT and FF Liberty bytes names that one database.
+A view with the same LEF and TT/FF bytes as one that names a database is a copy of it.  A sign-off record that names no
+Liberty identifies nothing without the LEF bytes.  Nothing here selects by pin metal; anything else is unidentified.  Add
+<master>.odb.sha beside a view (with evidence) to make it checkable.
 
   view_sources.py scan (--root DIR | --git REPO --rev REV) --masters A,B,... [--store DIR] [--out FILE]
+  view_sources.py backfill KIT... (--registry FILE | --root DIR [--store DIR]) [--dry-run]
+                       generated kits: <master>.odb.sha (and a proven core .gds.json) in macros/, from the kit LEF BYTES only
 """
 import argparse
 import glob
@@ -163,6 +168,8 @@ def entry_of(path, names, read, master):
         g = _json(read, master + ".gds.json")
         if g.get("view_lef_sha256") == e["lef_sha256"]:
             add(g.get("db_sha256"), master + ".gds.json")
+            if g.get("gds_sha256") and HEX.match(str(g.get("db_sha256") or "")):
+                e["gds"] = dict(sha256=g["gds_sha256"], meta=g)
     for f in sorted(x for x in names if x.startswith("receipt") and x.endswith(".json")):
         r = _json(read, f)
         if r.get("master") in (None, master) and e["lef_sha256"] in ((r.get("files") or {}).get(master + ".lef"), r.get("lef_sha256")):
@@ -273,69 +280,179 @@ def _libs_match(entry, libsha):
     return bool(libsha.get("tt")) and have.get("tt") == libsha["tt"] and all(have.get(c, v) == v for c, v in libsha.items())
 
 
-def resolve(master, entries, libsha=None, geom=None, lef_sha=None):
-    """-> dict(odb=sha256 or None, why, views=[dirs], basis=[...], match, candidates=[sha...]) : the database the consumed view
-    was cut from.  libsha = {corner: sha256} the parent consumed; geom = geometry key (or a callable returning it) of the
-    consumed LEF; lef_sha = sha256 of its bytes when they are at hand.  odb is set only when the evidence names exactly one
-    database.  Committed views are asked first, the signed-record store (entries with store=True) only if they name none."""
-    mine = [e for e in entries if e["master"] == master]
-    memo = []
+def _compatible(entry, libsha):
+    """no corner of the consumed Liberty contradicts this view (a view may carry no Liberty at all)"""
+    have = entry.get("lib_sha256") or {}
+    return all(have.get(c, v) == v for c, v in libsha.items())
 
-    def key():
-        if not memo:
-            memo.append(geom() if callable(geom) else geom)
-        return memo[0]
-    first = _resolve(master, [e for e in mine if not e.get("store")], libsha or {}, None if geom is None else key, lef_sha)
-    if first["odb"] or first["candidates"] or not any(e.get("store") for e in mine):
-        return first
-    second = _resolve(master, mine, libsha or {}, None if geom is None else key, lef_sha)
-    return second if second["odb"] or second["candidates"] else first
+
+def _both(entry, libsha):
+    have = entry.get("lib_sha256") or {}
+    return all(libsha.get(c) and have.get(c) == libsha[c] for c in ("tt", "ff"))
 
 
 def _digests(entries):
     return sorted({d for e in entries for d in e["odb"]})
 
 
-def _resolve(master, mine, libsha, geom, lef_sha):
-    libs = [e for e in mine if _libs_match(e, libsha)] if libsha.get("tt") else mine
-    # lib-digest identification needs both corners' bytes
-    full = [e for e in libs if libsha.get("tt") and libsha.get("ff") and e["lib_sha256"].get("ff") == libsha["ff"]]
-    same = [e for e in libs if lef_sha and e["lef_sha256"] == lef_sha]
-    # a spliced kit LEF can be very large: its geometry is computed only when the libraries alone do not name one database
-    settled = bool(full) and all(e["odb"] for e in libs) and len(_digests(libs)) == 1
-    if not same and geom is not None and libs and not settled:
-        g = geom()
-        same = [e for e in libs if g and e["geom"] == g]
-    undigested = False
-    if same and _digests(same) and (libsha.get("tt") or all(e["odb"] for e in same)):
-        use, how = same, "view bytes/geometry%s" % (" + Liberty" if libsha.get("tt") else "")
-    elif full and _digests(full):
-        use, how = full, "lib-digest TT+FF" + (" (the equal view records no digest)" if same else "")
-    else:
-        use, how = same or (libs if libsha.get("tt") else []), ""
-        undigested = bool(same) and not libsha.get("tt")      # geometry alone: an equal view with no digest may be another build
-    digests = _digests(use)
-    out = dict(odb=None, why="", views=sorted(e["dir"] for e in use)[:8], basis=sorted({b for e in use for v in e["odb"].values() for b in v}),
-               match=how, candidates=digests)
+def _joined(mine):
+    """copies of the entries: geometry taken from a view with the same LEF bytes, and the database of a view with the same LEF
+    and TT/FF Liberty bytes (the same view stored twice)"""
+    geoms = {e["lef_sha256"]: e["geom"] for e in mine if e.get("lef_sha256") and e.get("geom")}
+
+    def same_view(e):
+        lib = e.get("lib_sha256") or {}
+        return (e.get("lef_sha256"), lib.get("tt"), lib.get("ff")) if e.get("lef_sha256") and lib.get("tt") and lib.get("ff") else None
+    named = {}
+    for e in mine:
+        if same_view(e) and e["odb"]:
+            named.setdefault(same_view(e), {}).update(e["odb"])
+    out = []
+    for e in mine:
+        e = dict(e)
+        e["geom"] = e.get("geom") or geoms.get(e.get("lef_sha256"))
+        if not e["odb"] and same_view(e) in named:
+            e["odb"] = {d: ["copy of a view with the same LEF and Liberty bytes"] for d in named[same_view(e)]}
+        out.append(e)
+    return out
+
+
+def _result(use, how, why=""):
+    return dict(odb=None, why=why, match=how, views=sorted(e["dir"] for e in use)[:8],
+                basis=sorted({b for e in use for v in e["odb"].values() for b in v}), candidates=_digests(use))
+
+
+def _decide(master, use, how):
+    """the one database every view of `use` names -> set; else why not"""
+    out = _result(use, how)
+    digests = out["candidates"]
+    silent = [e for e in use if not e["odb"]]
     if not use:
         out["why"] = "bound view of %s is not among the known views (no source-DB digest)" % master
     elif not digests:
         out["why"] = "view carries no source-DB digest (%s)" % ", ".join(out["views"][:3])
-    elif len(digests) > 1 or undigested:
-        out["why"] = "view source database is ambiguous (%s%s)" % (", ".join(d[:16] for d in digests),
-                                                               ", and equal views without a digest" if undigested else "")
-    elif not how:
-        out["why"] = "view of %s not identified: neither its geometry nor both TT and FF Liberty bytes match a view naming %s" % (
-            master, digests[0][:16])
+    elif len(digests) > 1 or silent:
+        out["why"] = "view source database is ambiguous (%s%s)" % (
+            ", ".join(d[:16] for d in digests),
+            ", and %d equal view(s) without a digest: %s" % (len(silent), ", ".join(sorted(e["dir"] for e in silent)[:3])) if silent else "")
     else:
         out["odb"] = digests[0]
+    if not out["odb"]:
+        out["match"] = ""
     return out
+
+
+def resolve(master, entries, libsha=None, geom=None, lef_sha=None):
+    """-> dict(odb=sha256 or None, why, match, views=[dirs], basis=[...], candidates=[sha...]) : the database the consumed view
+    was cut from (module docstring).  libsha = {corner: sha256} the parent consumed; geom = geometry key (or a callable
+    returning it) of the consumed LEF; lef_sha = sha256 of its bytes when they are at hand."""
+    mine = _joined([e for e in entries if e["master"] == master])
+    libsha = libsha or {}
+    if lef_sha:
+        exact = [e for e in mine if e.get("lef_sha256") == lef_sha and _compatible(e, libsha)]
+        if exact:
+            out = _decide(master, exact, "LEF bytes")
+            other = _digests([e for e in mine if _both(e, libsha)])
+            if out["odb"] and other and out["odb"] not in other:
+                out = dict(out, odb=None, match="", candidates=sorted(set(other) | {out["odb"]}),
+                           why="view source database is ambiguous: these LEF bytes name %s, the Liberty bytes name %s"
+                           % (out["odb"][:16], ", ".join(d[:16] for d in other)))
+            return out
+    if not libsha.get("tt"):
+        return _result([], "", "the sign-off record names no Liberty of %s and no view has the consumed LEF bytes (no source-DB "
+                               "digest): geometry alone does not identify a build" % master)
+    libs = [e for e in mine if (e.get("lib_sha256") or {}).get("tt") == libsha["tt"] and _compatible(e, libsha)]
+    anchored = any(_both(e, libsha) for e in libs)
+    if geom is not None and libs:
+        # a spliced kit LEF can be very large: its geometry is computed only when it can change the answer
+        settled = all(e["odb"] for e in libs) and len(_digests(libs)) == 1
+        key = None if settled else (geom() if callable(geom) else geom)
+        same = [e for e in libs if key and e["geom"] == key]
+        if same:
+            use = same + [e for e in libs if not e["geom"]]
+            if any(_both(e, libsha) for e in use):
+                return _decide(master, use, "view geometry + Liberty")
+    if libs and not anchored:
+        return _result(libs, "", "view of %s not identified: its geometry matches no known view and no view carries both the "
+                                 "consumed TT and FF Liberty bytes" % master)
+    return _decide(master, libs, "lib-digest TT+FF")
 
 
 def possible(master, entries, libsha=None):
     """every database sha the view consumed as `master` could have been cut from (what a runner must offer; no geometry yet)"""
     libsha = libsha or {}
-    return sorted({d for e in entries if e["master"] == master and (not libsha.get("tt") or _libs_match(e, libsha)) for d in e["odb"]})
+    if not libsha.get("tt"):
+        return []
+    return _digests([e for e in _joined([e for e in entries if e["master"] == master])
+                     if (e.get("lib_sha256") or {}).get("tt") == libsha["tt"] and _compatible(e, libsha)])
+
+
+def kit_libs(lef, master):
+    """{corner: sha256} of the Liberty files beside a LEF"""
+    out = {}
+    for c, forms in LIB_NAMES.items():
+        for f in (Path(lef).parent / (x % master) for x in forms):
+            if c in ("tt", "ff") and f.is_file():
+                out[c] = sha(f.read_bytes())
+                break
+    return out
+
+
+def write_sidecar(lef, master, entries, libsha=None):
+    """<lef dir>/<master>.odb.sha = "<database sha256> <LEF sha256>" when the LEF BYTES (and the Liberty beside them) name exactly
+    one database.  -> resolve() result"""
+    lef = Path(lef)
+    got = sha(lef.read_bytes())
+    res = resolve(master, entries, kit_libs(lef, master) if libsha is None else libsha, None, got)
+    if res["odb"] and res["match"] != "LEF bytes":
+        res = dict(res, odb=None, why="these LEF bytes are no known view's (only the Liberty would name %s)" % res["odb"][:16])
+    if res["odb"]:
+        (lef.parent / (master + ".odb.sha")).write_text("%s %s\n" % (res["odb"], got))
+    return res
+
+
+def macro_of(lef):
+    with open(lef) as fh:
+        for ln in fh:
+            m = re.match(r"MACRO\s+(\S+)", ln)
+            if m:
+                return m.group(1)
+    return Path(lef).stem
+
+
+def backfill(kit, entries, dry=False):
+    """-> [(master, state, detail)] for the macros/ of a kit generated without them; nothing existing is replaced"""
+    mac = Path(kit) / "macros"
+    out = []
+    for lef in sorted(mac.glob("*.lef")):
+        m = macro_of(lef)
+        gds = lef.with_suffix(".gds")
+        if not gds.is_file() and not any(e["master"] == m for e in entries):
+            continue                                     # a generated macro: no core, nothing to name
+        side = lef.parent / (m + ".odb.sha")
+        lef_sha = sha(lef.read_bytes())
+        if side.is_file():
+            out.append((m, "present", side.read_text().split()[0][:16]))
+        else:
+            res = resolve(m, entries, kit_libs(lef, m), None, lef_sha)
+            if res["odb"] and res["match"] == "LEF bytes":
+                if not dry:
+                    side.write_text("%s %s\n" % (res["odb"], lef_sha))
+                out.append((m, "written", res["odb"][:16]))
+            else:
+                out.append((m, "UNIDENTIFIED", res["why"] or "these LEF bytes are no known view's"))
+        meta = lef.with_suffix(".gds.json")
+        if gds.is_file() and not meta.is_file():
+            have = sha(gds.read_bytes())
+            proof = [e["gds"] for e in entries if e["master"] == m and e.get("lef_sha256") == lef_sha
+                     and (e.get("gds") or {}).get("sha256") == have]
+            if proof and len({p["meta"]["db_sha256"] for p in proof}) == 1:
+                if not dry:
+                    meta.write_text(json.dumps(proof[0]["meta"], indent=1))
+                out.append((m, "gds.json written", proof[0]["meta"]["db_sha256"][:16]))
+            else:
+                out.append((m, "UNIDENTIFIED", "core GDS without .gds.json and no committed record of these GDS bytes"))
+    return out
 
 
 def parent_libs(signoff):
@@ -390,16 +507,41 @@ def scan_git(repo, rev, masters):
     return out, commit
 
 
+def entries_for(masters, root=None, store=None, registry=None):
+    """the registry a kit generator or a backfill may use: an explicit file, else the checkout `root` (and a signed-record
+    store when one is given and exists)"""
+    if registry:
+        return [e for e in load(registry) if e["master"] in masters]
+    entries = scan_root(str(root), masters) if root else []
+    if store and os.path.isdir(os.path.expanduser(store)):
+        resolve_store(entries, store)
+        entries += scan_store(store, set(masters))
+    return entries
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=("scan",))
+    ap.add_argument("cmd", choices=("scan", "backfill"))
+    ap.add_argument("kits", nargs="*", help="backfill: kit directories")
+    ap.add_argument("--registry", help="backfill: a scan output file")
+    ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--root")
     ap.add_argument("--git")
     ap.add_argument("--rev", default="main")
-    ap.add_argument("--masters", required=True)
+    ap.add_argument("--masters", help="scan: comma list")
     ap.add_argument("--store", help="the signed-record store (its core records and child sign-off records)")
     ap.add_argument("--out")
     a = ap.parse_args(argv)
+    if a.cmd == "backfill":
+        bad = 0
+        for kit in a.kits:
+            masters = sorted({macro_of(x) for x in (Path(kit) / "macros").glob("*.lef")})
+            for m, state, detail in backfill(kit, entries_for(masters, a.root, a.store, a.registry), a.dry_run):
+                bad += state == "UNIDENTIFIED"
+                print("%s\t%s\t%s\t%s" % (kit, m, state, detail))
+        return 1 if bad else 0
+    if not a.masters:
+        ap.error("scan needs --masters")
     masters = [x for x in a.masters.split(",") if x]
     if a.git:
         entries, commit = scan_git(a.git, a.rev, masters)

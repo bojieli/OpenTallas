@@ -39,7 +39,7 @@ def test_e_old_pass_of_a_non_exact_run_becomes_pending_and_fail_is_untouched(tmp
     units = [unit("c1" * 32), unit("f1" * 32), unit("e1" * 32)]
     old = [row("c1" * 32, "PASS"), row("f1" * 32, "FAIL"), row("e1" * 32, "PASS")]
     runs = [dict(name="s81__col__" + o[:8], verdict="PASS", static={"ot_core": dict(core="ot_core__" + j[:8], judged_odb_sha256=j)},
-                 geom={"ot_core": "g"})
+                 geom={"ot_core": "g"}, parent_odb_sha256=o, tool="tool", date="2026-12-01")
             for o, j in (("c1" * 32, JUDGED), ("e1" * 32, NEED))]
     monkeypatch.setattr(Q, "view_registry", registry)
     monkeypatch.setattr(Q, "judged_runs", lambda loc: runs)
@@ -83,7 +83,7 @@ def test_only_the_databases_the_view_names_are_offered(tmp_path, monkeypatch):
         (d / "6_final.odb").write_bytes(data)
     monkeypatch.setattr(Q, "STATE", tmp_path / "state")
     want = hashlib.sha256(b"B").hexdigest()
-    assert list(Q.core_offer({"ot_core": [want]}, [], store=tmp_path / "store")) == ["ot_core__" + want[:8]]
+    assert list(Q.core_offer({"ot_core": [want]}, [], store=tmp_path / "store")) == ["ot_core__" + want]
     assert Q.core_offer({"ot_core": ["9" * 64]}, [], store=tmp_path / "store") == {}
 
 
