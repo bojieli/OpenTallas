@@ -1,0 +1,9 @@
+# excerpt: pg_connectivity.tcl on s81_head hd_tile 6_final.odb sha256 651e96a43619 (epyc13, 2026-12-03, openroad/orfs:asap7lock-ot5)
+PGCHK NET VSS GROUND sshapes=470397 bterms=1 iterms=901229
+PGCHK NET VDD POWER sshapes=470934 bterms=1 iterms=901229
+PGCHK INSTS total=901229 macros=5 macros_without_supply_pin=0 open_macro_supply_iterms=0 open_stdcell_supply_iterms=0
+[INFO PSM-0040] All shapes on net VSS are connected.
+PGCHK PSM net=VSS mode=bterm rc=0 msg=1
+[INFO PSM-0040] All shapes on net VDD are connected.
+PGCHK PSM net=VDD mode=bterm rc=0 msg=1
+PGCHK VERDICT PASS
