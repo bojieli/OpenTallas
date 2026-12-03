@@ -570,6 +570,9 @@ def compile_frame(F=16, p=None, layers=36, starts=None, filler_tokens=None):
         cal["leaf_anchor"] = M.emb_wait_edges(p)          # the leaf's time 0 = the latency user's L0 stage start
         cal["emb_wait_checked"] = check_emb_wait(cal)
         leaf_list(cal)                                    # the frame must be playable by the leaf (gap, fields, ROM)
+    elif p.get("dv_l0_front"):                            # opt-in (KV-CAL-B), KV-CAL2-H 12-03: the face starts the latency
+        cal["leaf_anchor"] = int(p["dv_l0_front"])        # user's L0 at the front and the RTL leaf anchors its frame
+        leaf_list(cal)                                    # counter on that h_start: ROM times are relative to it
     return cal
 
 

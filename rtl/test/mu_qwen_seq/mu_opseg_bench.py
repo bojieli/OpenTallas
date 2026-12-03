@@ -16,6 +16,9 @@ Cases:
              the "full" checks on that frame, one frame + FULL_TAIL, plus C11: no command of a user inside its own
              embedding wait, other users' matrix station commands fire inside the waits.  --emb-bad-anchor (witness, must
              FAIL): the leaf ROM built without the anchor rebase (cal leaf_anchor ignored).
+  kvf5 / kvf5_cand  (KV-CAL-B 12-03, mu_qc_cal) the frame of the KV die boot image of record / its link candidate: the
+             compute L0 starts at the pair calendar's layers[0].start, which is the leaf's anchor (cal leaf_anchor);
+             --rom-mut collide / late / anchor (witnesses, must FAIL) hand the leaf a wrong ROM.
   neg_drift  red, the latency user's 2nd L0 start one edge late: the leaf must raise op_fcode[1] (anchor drift).
   neg_coll   red, an extra face start on a leaf start's edge: the cluster must raise op_fault (start collision).
   ctx_part   red (1 + 1 frames) with the boot context record loading users 1 and 3 only (mask 0b101): user 2's bank starts
@@ -362,7 +365,7 @@ def check_case(name, cal, nfr, ncyc_ev, e1, e4, work, romdir, mut, fails, summ):
         for u in range(NU):
             n = sum(1 for x in mu['sta'] if a <= x[0] < b and x[1] == u and x[2] == 0)
             meas[u] = dict(tokens=n, tok_s=round(n * O.CLK / H, 1))
-    if 'leaf_anchor' in cal:                            # C11 (opt-in emb_wait), on the commands the RTL fired
+    if cal['inputs'].get('emb_wait') is not None:       # C11 (opt-in emb_wait), on the commands the RTL fired
         A, W = cal['leaf_anchor'], cal['inputs']['emb_wait']['edges']
         waits = [(S0 + k * H + t0 - A + C, u) for k in range(nfr) for u, seq in cal['schedule'].items()
                  for n_, t0, b in seq if 'emb.row' in b['windows']]
@@ -382,9 +385,16 @@ def check_case(name, cal, nfr, ncyc_ev, e1, e4, work, romdir, mut, fails, summ):
 
 def rom_mutant(cal, kind):
     """a hand-made wrong leaf ROM (the model keeps the compiled one): collide = one filler start moved onto a latency-user
-    face start edge; late = one filler start one edge late -> (words, note, run length)"""
+    face start edge; late = one filler start one edge late; anchor = the compiled entries relative to the token start
+    instead of the leaf's anchor (calendars whose latency-user L0 does not start at frame time 0) -> (words, note, run
+    length)"""
     pb, L, face, starts, _res = model(cal, 2, S0 + 2 * cal['H'])
     L = list(O.leaf_list(cal, pb))
+    if kind == 'anchor':
+        A = cal.get('leaf_anchor', 0)
+        if not A: raise SystemExit('ROM mutant anchor: this calendar anchors at frame time 0')
+        words = O.rom_words(cal, O.leaf_list({**cal, 'leaf_anchor': 0}, pb))
+        return words, f'leaf ROM built without the anchor rebase ({A} edges)', S0 + 30000
     first = min(t for t, u, s, f, n, ff in L if u == 1 and ff)
     fs = sorted(c - S0 for c, u, *_ in starts if u == 0)
     for i in range(1, len(L) - 1):
@@ -456,7 +466,7 @@ def main():
     ap.add_argument('--tag', default='')
     ap.add_argument('--emb-inputs', help='frame_inputs.json of an opt-in emb_wait frame (case emb)')
     ap.add_argument('--emb-bad-anchor', action='store_true', help='witness: leaf ROM without the anchor rebase')
-    ap.add_argument('--rom-mut', choices=['collide', 'late'], help='kvf5: hand-made wrong leaf ROM')
+    ap.add_argument('--rom-mut', choices=['collide', 'late', 'anchor'], help='kvf5: hand-made wrong leaf ROM')
     a = ap.parse_args()
     global RES_SKEW
     RES_SKEW = a.res_skew
