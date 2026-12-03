@@ -50863,3 +50863,4 @@ FAILED [AUTOPILOT 9902622dbbe3] 2026-12-03 05:20:59 PST AUTOPILOT -> KIT-WAVE-1:
   NO-PROGRESS epyc8 svc_hi_dsdv_svc_rs__t4 3_5_place_dp stage 11.4 h job 12.7 h: no new meaningful log line for 11.3 h; last: [INFO DPL-1101] Legalizing using diamond search.
   NO-PROGRESS epyc8 svc_hi_dsdv_svc_rs__t4 3_5_place_dp stage 11.0 h job 12.3 h: no new meaningful log line for 10.9 h; last: [INFO DPL-1101] Legalizing using diamond search.
   NO-PROGRESS epyc8 svc_hi_dsdv_svc_rs__t5 3_5_place_dp stage 10.6 h job 11.9 h: no new meaningful log line for 10.5 h; last: [INFO DPL-1101] Legalizing using diamond search.
+- 2026-12-03 05:23 PST KIT-SCAN hourly [PRECHECK-1119 -> COORD, die owners] loved-redfish: qwen_kvsys: 1 kits; FOLD 0; placed scans OK 1, FAILED 0; legs>405 in 1 of 1 (worst kv3_pv_v1e 25314: port:i_slg_E_N_rsp_dN -> u_cland_i_slg_E_N_rsp_dN 719.2 um); tap skew>=100 ps in 0. Estimator; detail /home/ubuntu/.local/state/precheck-kit-scan.
