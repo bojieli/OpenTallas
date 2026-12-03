@@ -3,7 +3,14 @@
 // Connect behind the actual static-port arbiter while execution is held reset.
 // A credit is command acceptance, never success: only returned read data can
 // assert boot_ok. Writes and reads use the controller's ordered static queue.
-module qkd_hbm_boot_pc #(parameter integer TIMEOUT=20000,MUT=0,CMPSPLIT=0)(
+// KV-PUB-R4 12-03: a die type selects CMPSPLIT=1 with verilog_defines OT_BOOT_CMPSPLIT (no parameter path through the
+// slice wrappers); unset = 0.
+`ifdef OT_BOOT_CMPSPLIT
+ `define QKD_BOOT_CMPSPLIT_DFLT 1
+`else
+ `define QKD_BOOT_CMPSPLIT_DFLT 0
+`endif
+module qkd_hbm_boot_pc #(parameter integer TIMEOUT=20000,MUT=0,CMPSPLIT=`QKD_BOOT_CMPSPLIT_DFLT)(
  input wire ck,rst_n,start,input wire[4:0]bank,col,input wire[18:0]row,
  output reg[287:0]es,input wire[260:0]er,
  output wire busy,output reg done,ok,output reg[3:0]cause);
