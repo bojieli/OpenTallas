@@ -883,3 +883,4 @@
 - 2026-12-02 20:01 PST ALERT NO-ADVANCE s81_head: 1 item(s) with 2+ attempts in 6 h ending on the same failing stage with an unchanged input digest (hd_serdes x2@place)
 - 2026-12-02 20:21 PST ALERT NO-ADVANCE s81: 1 item(s) with 2+ attempts in 6 h ending on the same failing stage with an unchanged input digest (col_h9_r0_p5__t1__pvb22875c0 x2@place)
 - 2026-12-02 21:11 PST ALERT NO-ADVANCE qwen_kvsys: 2 item(s) with 2+ attempts in 6 h ending on the same failing stage with an unchanged input digest (kv3_hub_Wi x2@place, kv3_pc__cl5a95b461__r85c02c25c x2@place)
+- 2026-12-02 21:22 PST ALERT NO-ADVANCE s81: 2 item(s) with 2+ attempts in 6 h ending on the same failing stage with an unchanged input digest (col_h9_r0_p2__t1__cl9f71e63d__pv11b73b67 x2@place, col_h9_r0_p5__t1__pvb22875c0 x2@place)
