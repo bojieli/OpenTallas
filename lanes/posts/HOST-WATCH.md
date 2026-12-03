@@ -303,3 +303,4 @@
 - 2026-12-02 16:06 PST HOST-UP intel2 after 6 min
 - 2026-12-02 16:07 PST HOST-UP intel2 after 7 min
 - 2026-12-02 16:07 PST HOST-UP intel2 after 7 min
+- 2026-12-02 16:08 PST HOST-UP intel2 after 8 min

@@ -46894,3 +46894,4 @@ FAILED [AUTOPILOT 8d1e3f8987a1] 2026-12-02 16:07:36 PST AUTOPILOT -> KIT-WAVE-3:
   [redirect] KV-OWN-HG-R2 -> KV-OWN-HG-R3 (stood down; chain KV-OWN-HG-R2 > KV-OWN-HG-R3)
 - 2026-12-02 16:08 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> KV-OWN-HUB-R2, KV-INT-R3; cc FP-CONVERGE-KV] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): KV kv3_hub_Ei PLACE-GP 149h35m epyc12:/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-r6-publish-1125/private/KV-OWN-HUB-R2/kv3_hub_Ei_1125213935/gen/kv3_hub_Ei/vis_review/place-gp-1126-1030PST
   [redirect] KV-OWN-HUB-R2 -> KV-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-02 16:08 PST HOST-UP intel2 after 8 min
