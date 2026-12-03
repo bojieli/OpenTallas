@@ -172,3 +172,14 @@ Reading: where loops are real they are long (k >= 11), i.e. write->storage->read
 arc is one slow edge of a many-register cycle. Adding one register on that edge is a latency change of the loop (k -> k+1),
 exact only if the loop is elastic or its schedule is regenerated; it is not a rate-1/C case. NOT yet examined per loop.
 - 2026-12-03 10:20 PST DIED [TIMING-FUNDAMENTAL] ot-run oth-ubuntu-2738824-1796311308 on tolerant-swine: rc=1 after 11952 s, ended 10:20:36, log /home/ubuntu/TIMING-FUNDAMENTAL/logs/fals_bp_route.log, cmd: --hosts epyc8 --mem 64 --threads 8 --dir /srv/opentallas-scratch2/claude/TIMING-FUNDAMENTAL --stage /srv/opentallas-scratch2/claude/kw43-wav | class=TOOL-TRACEBACK cause=Error: eco2_session.tcl, 341 DRT-0255
+
+## 9. Falsifier arm B' attempt 1: DID NOT COMPLETE (12-03 10:28 PST hub clock). No post-route number.
+Edit + cut check PASS (564 driver bits, 1,143 sinks, exactly one new flop per path, 0 loads outside the banks); 3,423 cells
+seated in free sites, 0 existing cells moved; 4,687 nets re-routed (79 clock). Global route done. Detailed route: first pass
+28,789 violations, second pass at 23,651 when it stopped with
+  [ERROR DRT-0255] Maze Route cannot find path of net net264811 in worker of routeBox (1187880 433770)(1191870 437760)
+(log epyc8:/srv/opentallas-scratch2/claude/TIMING-FUNDAMENTAL/fals/Bp/route/eco2.log:1498). TT/FF STA not run.
+So the claim "+1 stage closes this type post-route" is neither confirmed nor falsified. What IS measured: inserting the stage
+as a post-route ECO into a filled routed block is not push-button (same lesson as AUTOCLOSE's post-CTS/GRT insertion, by a
+different failure: routability, not clock reach). Next: diagnose what sits in that box (new cell vs old pin access), re-seat,
+re-run once. In parallel the non-ECO form (stage emitted by the frame generator, full kit build) remains the real test.
