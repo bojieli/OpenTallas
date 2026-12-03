@@ -146,7 +146,14 @@ def path_members(G, key):
         return G.find(f'vport_{m[1]}_{m[2]}', rf'in{m[3]}_\w+', f'slg_{m[1]}_{2 * int(m[2]) + int(m[3])}', 'rsp')
     m = re.fullmatch(r'pvrq_(\w\w)_(\d)', key)
     if m:
-        return G.find(f'vport_{m[1]}_{m[2]}', r'pr_(t|valid)', r'pvw_\d__u_ctl', r'req_\w+')
+        members = G.find(f'vport_{m[1]}_{m[2]}', r'pr_(t|valid)', r'pvw_\d__u_ctl', r'req_\w+')
+        # The native port captures the tag and its valid bit on one edge.
+        # Taking the max separately schedules a different request word.
+        landed = {member['bnd'] for member in members}
+        if len(landed) > 1:
+            detail = ', '.join(f"{member['sink_port']}@{member['bnd']} ({member['lane']})" for member in members)
+            raise ValueError(f'{key}: split V request arrival: {detail}')
+        return members
     m = re.fullmatch(r'O_(\w\w)_(\d)', key)
     if m:
         return G.find(r'pvw_\d__u_ctl', r'in_\w+', f'vport_{m[1]}_{m[2]}', r'out_\w+')
