@@ -197,3 +197,18 @@ Now running (sonnet sub-lanes, epyc8 jobs with --crit on COORD instruction):
    (one relay bank per bus at the station outputs before the fan-out, emission delta recorded), unit tests, frame bench
    off/on/failing-mutation, then option-on kit + fresh unchanged control through the normal full flow from synthesis.
    Sparse worktree on the hub, branch timing-fundamental-hopstage, local commits only. Results: ~/TIMING-FUNDAMENTAL/gen/RESULT.md.
+
+## 11. Generator arm S1/S2 (12-03 14:26 PST hub clock; ~/TIMING-FUNDAMENTAL/gen/RESULT.md). No bench verdict yet, no build yet.
+CORRECTION to sections 6-9: the ECO arm's cut (t0 xa/xb/cc, 1,143 sinks) is NOT the whole word. The BF fronts also take the
+payload x2 (536 bits) through a second station chain (u_t0__payload -> u_y_x2_1_0 ...). +1 on xa/xb/cc only is INEXACT. The ECO
+arm (attempts 1-3) is therefore a timing/routability measurement only, whatever it returns. My exactness condition list missed x2.
+Generator option (sparse worktree hub:/srv/opentallas-scratch2/claude/TIMING-FUNDAMENTAL/gen/wt, branch timing-fundamental-hopstage,
+local, not pushed): frame_band_plan.py --station-stage u_t0 (default off): every forward output of the station AND its payload
+twin (xa 283 + xb 266 + cc 15 + x2 536 = 1,100 bits per r0 module) gets one relay before the fan-out; partial cuts refused.
+Checked on the flat twin netlist: all 15 elements (12 q + 3 BF) gain +1 on every column-fed input bit (27,963 bits), nothing
+else moves; twin schedule moves x/go/cfg_v/go_tag of all 12 q pairs by 1. Option absent = byte-identical tool output in all 4
+generator modes. Tests 62 passed. Seven bench jobs (off / on / mutations) running on the hub.
+Pre-existing items found, NOT fixed here: (a) qb_pin_cycle's emission_delta has no automatic consumer on origin/main;
+(b) bound base566 liberty view has 1 register xai->xa, current RTL/calendar count 2; (c) regenerated plan_kit differs from the
+committed file (36/68 lines); (d) committed col_h9_schedule.json has stale source hashes. Die-level compiler adoption of the
+per-frame calendar is not part of this work.
