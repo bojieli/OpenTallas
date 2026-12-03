@@ -4129,6 +4129,20 @@ def plan_type_rows(cfg, die, d, rows, plan_types):
     return out
 
 
+def env_refused_classes(state, die, ev, item, plan_types, blk):
+    """plan classes <item>__* whose record on this event and plan block is a failure at env_effect"""
+    if plan_types is None or item in plan_types:
+        return set()
+    its = state.get("items") or {}
+    out = set()
+    for c in plan_types:
+        if c.startswith(item + "__"):
+            rec = its.get(item_key(die, ev, c, blk(c))) or {}
+            if rec.get("stage") == "env_effect" and so_failed(rec):
+                out.add(c)
+    return out
+
+
 def select(rows, cfg, die, state, plan_types=None):
     """-> (picked rows in launch order, {reason: [items]})"""
     d = cfg["dies"][die]
@@ -4209,7 +4223,7 @@ def select(rows, cfg, die, state, plan_types=None):
         if bw:
             skip.setdefault(bw.split(":", 1)[0] + ": same failure signature at the retry cap (kit_wave_blocked.tsv)", []).append(r["item"])
             continue
-        only_retry = False
+        only_retry, env_only = False, None
         if r["state"] not in states and not (take_all and r["state"] != "RETIRED"):
             # KW-RELAUNCH-1 11-05: the parent row of a class-split item carries the state of the wave's OWN running class
             # (ROUTING / QUEUED ...).  That hid every released retry of its sibling classes (S81 slice_station t29 / t40 /
@@ -4218,6 +4232,10 @@ def select(rows, cfg, die, state, plan_types=None):
                     and r["item"] not in plan_types and any(t.startswith(r["item"] + "__") for t in plan_types)):
                 # The ownership row summarizes the base type. Check each current class's own signoff and holds below.
                 pass
+            elif r["state"] != "RETIRED" and r["kind"] == "type" and env_refused_classes(state, die, ev, r["item"], plan_types, blk):
+                # QC-R5 12-03: a class refused by the generator itself (env_effect) keeps its turn when the parent row's state is not taken
+                # (sle_su_l1 CREDITED-UNVERSIONED: sle_su_l1__cl5ea486db was in neither picks nor skips); only those classes expand
+                env_only = env_refused_classes(state, die, ev, r["item"], plan_types, blk)
             elif not (str(r.get("owner", "")).startswith("KIT-WAVE") and _own_wave_unit(r)
                       and plan_types is not None and r["item"] not in plan_types
                       and any(x.split("@", 1)[0].startswith(r["item"] + "__") for x in retry)):
@@ -4308,7 +4326,7 @@ def select(rows, cfg, die, state, plan_types=None):
                 if c not in blocked and template_member(d, c):
                     skip.setdefault(TYPE_TEMPLATE_MEMBER, []).append(c)
                     blocked.append(c)
-            cls = [c for c in cls if c not in blocked]
+            cls = [c for c in cls if c not in blocked and (env_only is None or c in env_only)]
             # KW-FIX-8 11-04: a class in flight is never picked again.  Without this a retry row naming the live attempt
             # relaunched a RUNNING class (QC 11:30: 12 classes launched twice in one pass, a2 then a3)
             cls_live = lambda c: (its.get(item_key(die, ev, c, blk(c))) or {}).get("status") in ("RUNNING", "LAUNCHING")
@@ -16823,7 +16841,9 @@ def cause_cap_held(cfg, st, die, prev, now=None):
     _seen = (led.get(k) or {}).get("blocks") or {}
     if item in _seen and _seen[item] != blk:
         led.pop(k, None)
-    if RS.is_tool_fault(prev.get("stage"), prev.get("q_class") or prev.get("class")):
+    if RS.is_tool_fault(prev.get("stage"), prev.get("q_class") or prev.get("class")) or str(prev.get("stage") or "") == "env_effect":
+        # QC-R5 12-03: env_effect is a generator fault too (config.mk lacks a requested knob): cbx_q10__cl89936551_h stayed CAUSE-CAP after the
+        # fix because its sibling variant had spent the one relaunch
         # FLOW-OPS-1300 (FABLE-FLOW-1240 a): a hub tool fault at `pipeline` is keyed by the runtime the attempt ran; a relaunch on a newer rt (the fix) is a new key, so
         # the 6 pre-fix E2BIG units relaunch on rt/current instead of holding CAUSE-CAP for the owner.  The same fault twice on ONE rt still caps.
         _art = attempt_rt_sha(prev)[:12]
