@@ -2740,6 +2740,11 @@ SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["r
     "type": "object", "additionalProperties": False, "required": ["line_um"], "properties": {
         "line_um": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2}},
         "order": {"enum": ["asc", "desc"]}, "note": {"type": "string"}}}}
+# KV-PCIN-R2 12-03 (opt-in, class MERGED-TRANSPORT-COPY): ot_dp_dly instance-name regexes emitted as ot_dp_dly_keep in the
+# private kit copy of the bound module (bind.py kit-rtl -> kit_transport_keep.py; 0 added cycles); absent = byte-identical
+SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["transport_keep"] = {
+    "type": "array", "items": {"type": "string", "minLength": 1}}
+
 # S81-LNB-1 11-08 (opt-in, class LN-BROADCAST): per-lane kept copies of the S81 vp coefficient words and per-lane reset
 # relay bits in the private kit copy of the bound module (bind.py kit-rtl -> kit_ln_copies.py; 0 added cycles)
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["ln_copies"] = {

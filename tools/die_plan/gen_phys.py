@@ -55,6 +55,35 @@ ENV_CONFIG_FORMS = {
 GRT_CONG_ITERS = 10
 
 
+def name_core_databases(kd, core_views, base):
+    """SIGNOFF-INTEG 12-03: macros/<master>.odb.sha for every core view whose staged LEF bytes name exactly one source database.
+    core_views = [(master, resolved source LEF or Liberty path)]: each view's own directory is read (checkout or git view cache),
+    plus OT_VIEW_SOURCES and the signed-record store where there is one; OT_VIEW_TREE_SCAN=1 also walks the checkout `base`.
+    A kit cannot find this later; a view that names none leaves no file and the merged-DRC gate reads NOT RUN.
+    -> {master: sha or None}"""
+    import merged_drc_record as MDR
+    import view_sources as VS
+    views = [(m, Path(f)) for m, f in core_views if not MDR.generated(m)]
+    lefs = sorted({(m, f.name) for m, f in views if f.suffix == ".lef"})
+    if not lefs:
+        return {}
+    masters = sorted({m for m, _ in lefs})
+    entries = VS.view_dir_entries(views)
+    if os.environ.get("OT_VIEW_TREE_SCAN") == "1":
+        have = {os.path.realpath(e["dir"]) for e in entries}
+        entries += [e for e in VS.scan_root(str(base), masters) if os.path.realpath(os.path.join(str(base), e["dir"])) not in have]
+    entries = VS.with_store(entries, masters, os.environ.get("OT_VIEW_STORE", "~/coord/signed-store"))   # store scan memoised
+    if os.environ.get("OT_VIEW_SOURCES"):
+        entries += [e for e in VS.load(os.environ["OT_VIEW_SOURCES"]) if e["master"] in masters]
+    out = {}
+    for m, f in lefs:
+        res = VS.write_sidecar(Path(kd) / "macros" / f, m, entries)
+        out[m] = res["odb"]
+        if not res["odb"]:
+            print("OT_CORE_DB_UNNAMED %s %s: %s" % (m, f, res["why"]))
+    return out
+
+
 def cts_ndr_lines(env=None):
     """KW-FIX-8 / CTS-NDR-1123 (COORD ruling 11-23, GRT-0273 class): OT_CTS_NO_NDR=1 (wave item_env, glob keys per family)
     -> CTS_ARGS with -apply_ndr none, so TritonCTS sets no clock NDR that GRT would drop under congestion (GRT-0273,
@@ -8678,6 +8707,7 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
         (kd / "macros").mkdir(exist_ok=True)
         base = Path(root) if root else Path(__file__).resolve().parent.parent.parent
         placed = []                                  # KW-FIX-44 11-10: placements, snapped to the track grid below
+        core_views = []                              # (master, resolved source path) of every macro view file
         for inst, mod, lef, lib, x, y, o in macros:
             lef_file = None
             for src, lst in ((lef, mlef), (lib, mlib)):
@@ -8689,6 +8719,7 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
                         raise FileNotFoundError(f"type {tn}: macro {inst} view {f} missing")
                     if lst is mlef:
                         lef_file = f
+                    core_views.append((mod, f))
                     if f"/work/macros/{f.name}" not in lst:
                         shutil.copyfile(f, kd / "macros" / f.name)
                         lst.append(f"/work/macros/{f.name}")
@@ -8717,6 +8748,7 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
             if inst in macro_moves:
                 x, y, o = macro_moves[inst]["x"], macro_moves[inst]["y"], macro_moves[inst]["orient"]
             placed.append({"inst": inst, "inst_db": inst_db, "master": mod, "lef": lef_file, "x": x, "y": y, "o": o})
+        name_core_databases(kd, core_views, base)
         # KW-FIX-44 11-10 (COORD, DIE-S81-85 bksel vC2 P at y 201.96: half an M4 pitch off, 1000 DRT-0418 + DRT-0073):
         # a macro whose signal pins miss the kit's routing tracks moves to the nearest on-track origin (row / site grid
         # kept, 2.16 preferred, inside the outline, no overlap); on-grid macros and kits are unchanged
@@ -10068,7 +10100,7 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
     # layer, M4/M5 94-100 % blocked over 2-40 % real metal); the post-abstract step re-forms the blanket routing layers M4-M6
     # from the exact export of the same 6_final.odb (abstract_exact.py form: grown by >= min spacing, merged, pin zones open).
     # MERGED-GDS-DRC 11-25: the post-route gate signoff.py requires for kits that bind an exact-abstract view
-    for _ae in ("abstract_exact.py", "abstract_detail.py", "kvpc_exact_m45.py", "merged_gds_drc.py", "merged_gds_drc_pya.py", "merged_net_witness.py", "merged_net_witness_odb.py"):
+    for _ae in ("abstract_exact.py", "abstract_detail.py", "kvpc_exact_m45.py", "merged_gds_drc.py", "merged_gds_drc_pya.py", "merged_net_witness.py", "merged_net_witness_odb.py", "view_sources.py"):
         shutil.copyfile(Path(__file__).with_name(_ae), kd / _ae)
     shutil.copyfile(Path(__file__).with_name("native_pin_contract.py"), kd / "native_pin_contract.py")
     # CP1-R10 / COORD 10-24: boundary-register guard on the Yosys netlist (run_kit.sh, right after synth)
