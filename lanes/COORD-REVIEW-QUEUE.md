@@ -49431,3 +49431,4 @@ FAILED [AUTOPILOT 4134b8b1a948] 2026-12-03 01:06:55 PST AUTOPILOT -> KIT-WAVE-12
   [redirect] KVT-PVRST -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-03 01:10 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> PATHCENSUS-QC-HEAD, QC-INT-R3; cc FP-CONVERGE-HEAD] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): HEAD work PLACE-GP 73h50m epyc9:/srv/opentallas-scratch2/claude/noprog-review/vis_review/otc-207928-29974-place-gp-1129-2315PST
   [redirect] PATHCENSUS-QC-HEAD -> QC-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-03 01:10 PST HOST-UP epyc13 after 5 min
