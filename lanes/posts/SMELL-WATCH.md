@@ -2247,3 +2247,5 @@
 - 2026-12-03 15:33 PST PLATEAU-REPAIR [SMELL-WATCH -> S81-CRS4, QC-DRT-TAIL, S81-INT-R3, QC-INT-R3; cc COORD] 1 kit(s), report-only: col_h9_r0_p2__t1 epyc9 dpkit-col_h9_r0_p2__t1__cl0045af7b__pva2793873-2475521: DRT plateau at 4 violations (5 iterations < 2 % change): DRC-repair / ECO-route candidate
   [redirect] S81-CRS4 -> S81-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
   [redirect] QC-DRT-TAIL -> QC-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-03 15:48 PST SMELL [SMELL-WATCH -> HEAD-INT-R3, kw43-wave-1109n, HEAD-INT-R4; cc HEAD-INT-R3] 1 kit-class(es): hd_serdes 5_2_route [DRT] epyc2: fell < 70 % from iteration 3 to 6: 51 -> 17; render epyc2:/srv/opentallas-scratch3/claude/noprog-review/smell_review/dpkit-hd_serdes-2385375-5_2_route-1203-1548PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+  [redirect] HEAD-INT-R3 -> HEAD-INT-R4 (stood down; chain HEAD-INT-R3 > HEAD-INT-R4)
