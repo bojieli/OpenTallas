@@ -893,3 +893,4 @@
 - 2026-12-03 03:24 PST ALERT NO-ADVANCE qwen_kvsys: 1 item(s) with 2+ attempts in 6 h ending on the same failing stage with an unchanged input digest (kv3_pv_v12 x2@place)
 - 2026-12-03 06:43 PST ALERT NO-ADVANCE qwen_compute: 2 item(s) with 2+ attempts in 6 h ending on the same failing stage with an unchanged input digest (cbf_q00_s2 x2@place, slw_fw_v1__clf51c11d8__cl592e3d37 x2@place)
 - 2026-12-03 09:54 PST ALERT [PROGRESS-WATCH -> COORD] TICK-DEAD: no autopilot TICK-TIMES line since 09:30:34 (24 min; no launch or classify meanwhile) running tick started 09:33:31, last mark 'after admit_new'. Look: systemctl --user status autopilot.service; autopilot/tick_stack.log
+- 2026-12-03 11:44 PST ALERT STUCK-STATE qwen_kvsys: 2 current-plan row(s) CANCELLED/SUPERSEDED with no successor for 60+ min (e.g. kv3_io_cor_v1, 2026-12-03 10:42)
