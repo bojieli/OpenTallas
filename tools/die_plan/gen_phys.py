@@ -6609,8 +6609,24 @@ def _lef_text(lef):
     return _LEF_TEXT[k]
 
 
+_PG_LAYERS = {}
+
+
+def _lef_key(lef):
+    st = Path(lef).stat()
+    return (str(lef), st.st_mtime_ns, st.st_size)
+
+
 def macro_pg_pin_layers(lef):
-    """{'VDD': {layers}, 'VSS': {layers}} of a macro LEF (PIN VDD / PIN VSS PORT geometry; missing pin -> empty)."""
+    """{'VDD': {layers}, 'VSS': {layers}} of a macro LEF (PIN VDD / PIN VSS PORT geometry; missing pin -> empty).
+    Cached per file: G0 asks per placed instance (S81: 23.5k) over views of several MB."""
+    k = _lef_key(lef)
+    if k not in _PG_LAYERS:
+        _PG_LAYERS[k] = _scan_pg_pin_layers(lef)
+    return _PG_LAYERS[k]
+
+
+def _scan_pg_pin_layers(lef):
     text = _lef_text(lef)
     out = {}
     for pin in ("VDD", "VSS"):
@@ -6635,8 +6651,18 @@ def core_pg_connect_layer(lef):
     return pick["VDD"], CORE_PG_UP[pick["VDD"]]
 
 
+_OBS_LAYERS = {}
+
+
 def macro_obs_layers(lef):
     """set of routing layers named in the macro LEF OBS sections."""
+    k = _lef_key(lef)
+    if k not in _OBS_LAYERS:
+        _OBS_LAYERS[k] = _scan_obs_layers(lef)
+    return _OBS_LAYERS[k]
+
+
+def _scan_obs_layers(lef):
     text = _lef_text(lef)
     out = set()
     for blk in re.findall(r"\bOBS\b(.*?)\bEND\b", text, re.S):
