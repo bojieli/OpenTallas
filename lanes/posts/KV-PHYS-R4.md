@@ -27,3 +27,5 @@
   [filed under] KV-PHYS-R4: KV-PHYS-R3 stood down (chain KV-PHYS-R3 > KV-PHYS-R4)
 - 2026-12-03 12:10 PST DIED [KV-PHYS-R3] ot-run otrun-renewed-glider-4186841 on renewed-glider: rc=78 after 3 s, ended 20:09:18, log /home/ubuntu/coord/autopilot/private_specs/KV-PHYS-R3/qwen_kvsys_kv3_pv_v4n_1203170252/place_auto_geom.live.log, cmd: --strict-host --mem 24 --threads 4 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c | class=RAIL-KILL cause=NOT-RUN no host qualifies (epyc9: disk 53 GB < 60)
   [filed under] KV-PHYS-R4: KV-PHYS-R3 stood down (chain KV-PHYS-R3 > KV-PHYS-R4)
+- 2026-12-03 12:10 PST DIED [KV-PHYS-R3] ot-run otrun-renewed-glider-8026 on renewed-glider: rc=78 after 3 s, ended 20:10:07, log /home/ubuntu/coord/autopilot/private_specs/KV-PHYS-R3/qwen_kvsys_kv3_pv_v4n_1203170252/place_auto_geom.live.log, cmd: --strict-host --mem 24 --threads 4 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c | class=RAIL-KILL cause=NOT-RUN no host qualifies (epyc9: disk 51 GB < 60)
+  [filed under] KV-PHYS-R4: KV-PHYS-R3 stood down (chain KV-PHYS-R3 > KV-PHYS-R4)
