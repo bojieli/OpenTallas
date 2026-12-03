@@ -183,6 +183,17 @@ def write_def(odb, out):
     return out / "parent.def"
 
 
+def core_odb_map(chosen, out):
+    """write out/core_odb_map.json {master: signed core ODB} for the chosen core dirs, over any map the caller already set"""
+    got = {m: str(Path(d).resolve() / "6_final.odb") for m, d in chosen.items()}
+    given = os.environ.get("OT_MDRC_CORE_ODB_MAP")
+    if given and Path(given).is_file():
+        got.update(json.loads(Path(given).read_text()))
+    p = Path(out) / "core_odb_map.json"
+    p.write_text(json.dumps(got, indent=1))
+    return p
+
+
 def candidates(master, core_dirs):
     out = []
     for root in core_dirs:
@@ -253,6 +264,9 @@ def main(argv=None):
             pdef = write_def(a.odb, out)
         lefs = {m: out / "p" / "lef" / (m + ".lef") for m in views}
         cores = []
+        # S81-MDRC-R3 12-03: the same-pin witness needs each core's signed ODB; a DEF core carries none, so every SHORT of such a
+        # core stayed gating.  Name the ODB beside the chosen DEF (merged_gds_drc.core_odbs reads OT_MDRC_CORE_ODB_MAP).
+        odb_map = core_odb_map(chosen, out)
         for m, d in sorted(chosen.items()):
             ext = cache / d.name
             for lef in sorted((ext / "lef").glob("*.lef")):          # macros inside the core (SRAMs): LEF needed to read its DEF
@@ -273,7 +287,7 @@ def main(argv=None):
         if empty:
             cmd += ["--allow-empty", "^(%s)$" % "|".join(re.escape(m) for m in empty)]
         (out / "mgd_cmd.json").write_text(json.dumps(cmd))
-        subprocess.call(cmd)
+        subprocess.call(cmd, env=dict(os.environ, OT_MDRC_CORE_ODB_MAP=str(odb_map)))
         v = json.loads((out / "mgd" / "verdict.json").read_text())
         rec.update(mgd={k: v.get(k) for k in ("verdict", "problems", "new_hardcore", "gating_categories", "new_parent", "new_unchecked",
                                               "parent_def_sha256", "core_sha256", "tool_sha256", "deck_sha256", "hard_cores")})
