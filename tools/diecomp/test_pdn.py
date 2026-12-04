@@ -19,7 +19,9 @@ LEF = """MACRO mix
   USE POWER ;
   PORT
    LAYER M7 ;
+   RECT 0 40 0.288 102.6 ;
    RECT 4 40 4.288 102.6 ;
+   RECT 137.952 40 138.24 102.6 ;
   END
  END VDDPHY
  PIN VSS
@@ -68,3 +70,24 @@ def test_union_sees_core_vdd_open_in_kit_form_and_closed_when_parked(tmp_path):
         rep = U.run(new, L, U.straps_from_tcl(f), grids=U.grids_from_tcl(f, new, L))
         got[mode] = rep["contacts"]["u"]["VDD below_secondary M7"]
     assert got == dict(kit=[0, 1], park=[1, 1])
+
+
+def vss_plan():
+    p = plan()
+    phy = [dict(layer="M8", width_um=1.92, pitch_um=8.64, offset_um=4.32), dict(layer="M9", width_um=1.92, pitch_um=8.64, offset_um=4.32)]
+    p["die"]["pg"]["domains"][0]["grid"] = phy
+    p["die"]["pg"]["grid"][1].update(width_um=12.96, offset_um=17.28)
+    return p
+
+
+def test_die_vss_is_one_component_without_instances_and_a_deleted_tie_fails(tmp_path):
+    L = lefs(tmp_path)
+    text, desc, new = pdn.build(vss_plan(), L)
+    f = tmp_path / "pdn.tcl"
+    f.write_text(text)
+    ties = [(lay, *r) for _, lay, r, _ in U.ties_from_tcl(f)]
+    assert desc["vss"]["components"] == 1 and ties
+    assert pdn.check_vss(new, L, [])["components"] > 1            # without ties the PHY region is an island
+    got = pdn.check_vss(new, L, ties[1:])                          # mutation: one tie deleted
+    assert got["missing"] == [ties[0]]
+    assert pdn.check_vss(new, L, ties)["missing"] == []

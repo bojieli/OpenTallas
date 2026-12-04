@@ -10,10 +10,16 @@ Everything is read from the plan and the types' abstract LEFs; no die coordinate
     no shapes (PDN-0232 / 0233; measured with and without a macro grid).  So mixed instances are PARKED outside the
     die while pdngen builds the region straps (their M8 / M9 obstructions stand in as dbObstructions), then restored,
     and every supply pin gets explicit VIA78 contacts (pg_regions.PIN_VIAS_TCL).
+  * Die VSS is ONE metal component by construction: pdngen joins no two region grids, so at every region edge (core /
+    PHY and between regions of one kind) explicit VSS straps (M9 across horizontal edges, M8 across vertical ones)
+    join facing VSS stripes; no instance pin is relied on.
+    The pass fails when the die metal with all instances removed has more than one VSS component, or when a possible
+    crossing has no tie.  Ties are drawn by ot_pg_connect_pins after pdngen.
   * The text is composed by the existing generator path (die_trial.psm_pdn_tcl -> pg_regions.pdn_tcl +
     PARTS_BY_REGION_TCL); nothing is forked.  Two substitutions that belong in those functions are applied here and
     fail loudly if their anchor moves.
 
+  pdn.py --plan plan_pg.json --lef ... --check pdn.tcl          (die VSS one component with all instances removed)
   pdn.py --plan P.json --lef MODULE=a.lef ... [--mode park|kit] [--window x0 y0 x1 y1] [--keep INST_TYPE ...] --out DIR
 """
 import argparse, copy, json, sys
@@ -28,6 +34,9 @@ import pg_regions as G         # noqa: E402
 
 GROUND = "VSS"
 ANCHOR = '      if {[[$ot_i getMaster] getType] ne "BLOCK"} continue\n'
+TIE_MIN_W = 0.4                # um, least cross overlap of the two stripes a tie joins
+TIE_GAP = 69.12                # um, largest end-to-end gap bridged (two core M9 pitches; as infra_pg_domains.stitch_tcl)
+TIE_EXT = 40.0                 # um, tie overlap into each stripe (pdngen trims stripe ends back to their last via)
 PHASE = 34.56                  # window origins are multiples of this: every plan strap lattice keeps its die phase
 
 
@@ -115,6 +124,94 @@ def explicit_loads(plan, types):
     return loads
 
 
+def die_metal(plan, lefs):
+    """die straps as pdngen makes them (pg_regions.region_model), cut by every instance's M8 / M9 obstructions,
+    as [(net, layer, rect um, region name)], plus the obstructions."""
+    die = plan["die"]
+    W, H = die["outline_um"]
+    obs = []
+    for p in plan["partitions"]:
+        lef = lefs.get(plan["partition_types"][p["type"]].get("module")) or lefs.get(p["type"])
+        if lef is None:
+            continue
+        for lay in ("M8", "M9"):
+            obs += [(lay, placed(p, lef, r)) for r in lef["obs"].get(lay, ())]
+    regs = [(n, [v / G.DBU for v in r]) for n, r, _, _, _ in G.plan_regions(die)]
+    straps = []
+    for net, lay, x0, y0, x1, y1 in G.region_model(G.plan_regions(die), (0, 0, G._d(W), G._d(H))):
+        r = (x0 / G.DBU, y0 / G.DBU, x1 / G.DBU, y1 / G.DBU)
+        cx, cy = (r[0] + r[2]) / 2, (r[1] + r[3]) / 2
+        name = next(n for n, (a, b, c, d) in regs if a <= cx <= c and b <= cy <= d)
+        straps.append((net, lay, r, name))
+    straps, _ = U.cut_straps(straps, obs)
+    return straps, obs
+
+
+class Bins:
+    """rects of one layer binned on their narrow axis."""
+
+    def __init__(self, ax, rects):
+        self.ax, self.b = ax, {}
+        for r, q in rects:
+            for k in range(int(r[ax] // 20), int(r[ax + 2] // 20) + 1):
+                self.b.setdefault(k, []).append((r, q))
+
+    def near(self, lo, hi):
+        seen = {}
+        for k in range(int(lo // 20), int(hi // 20) + 1):
+            for r, q in self.b.get(k, ()):
+                seen[(r, q)] = None
+        return seen
+
+
+def vss_ties(straps, obs):
+    """-> sorted [(layer, x0, y0, x1, y1)]: one VSS tie wherever a VSS stripe faces a VSS stripe of ANOTHER region
+    across a region edge on the same layer (core / PHY edges and the seams between two regions of one kind: pdngen
+    joins neither), and no other net and no obstruction of that layer lies under the tie."""
+    out = set()
+    for layer, ax in (("M9", 0), ("M8", 1)):        # ax = cross axis, al = along axis
+        al = 1 - ax
+        mine = Bins(ax, [(r, g) for n, lay, r, g in straps if n == GROUND and lay == layer])
+        block = Bins(ax, [(r, None) for n, lay, r, g in straps if n != GROUND and lay == layer]
+                     + [(tuple(r), None) for lay, r in obs if lay == layer])
+        for n, lay, p, g in straps:
+            if n != GROUND or lay != layer:
+                continue
+            near = [(c[al] - p[al + 2], c, h) for c, h in mine.near(p[ax], p[ax + 2])
+                    if min(c[ax + 2], p[ax + 2]) - max(c[ax], p[ax]) >= TIE_MIN_W - U.EPS and c[al] >= p[al + 2] - U.EPS]
+            if not near:
+                continue
+            gap, c, h = min(near)
+            if h == g or gap > TIE_GAP:
+                continue
+            w0, w1 = max(c[ax], p[ax]), min(c[ax + 2], p[ax + 2])
+            a, b = max(p[al], p[al + 2] - TIE_EXT), min(c[al + 2], c[al] + TIE_EXT)
+            r = (w0, a, w1, b) if layer == "M9" else (a, w0, b, w1)
+            if any(q[0] < r[2] + U.OBS_SPACE - U.EPS and r[0] - U.OBS_SPACE + U.EPS < q[2] and
+                   q[1] < r[3] + U.OBS_SPACE - U.EPS and r[1] - U.OBS_SPACE + U.EPS < q[3]
+                   for q, _ in block.near(r[ax] - U.OBS_SPACE, r[ax + 2] + U.OBS_SPACE)):
+                continue
+            out.add((layer,) + tuple(round(v, 3) for v in r))
+    return sorted(out)
+
+
+def check_vss(plan, lefs, ties, metal=None):
+    """die VSS with all instances removed -> dict(components, ties, missing): missing = possible crossings without
+    their tie.  Union-find only (pg_union.run on straps + ties, no pins)."""
+    straps, obs = metal or die_metal(plan, lefs)
+    missing = sorted(set(vss_ties(straps, obs)) - {tuple(q) for q in ties})
+    extra = [(GROUND, q[0], tuple(q[1:]), "tie") for q in ties]
+    rep = U.run(dict(plan, partitions=[]), {}, straps + extra)
+    sizes = rep["component_sizes"].get(GROUND, dict(count=0, largest=[]))
+    others = {n: rep["component_sizes"][n]["count"] for n in rep["component_sizes"] if n != GROUND}
+    return dict(components=sizes["count"], largest=sizes["largest"], ties=len(ties), missing=missing, other_nets=others)
+
+
+def tie_tcl(ties):
+    return ("set ot_pg_vss_ties {\n" + "".join("  {%s %.3f %.3f %.3f %.3f}\n" % q for q in ties) + "}\n" if ties
+            else "set ot_pg_vss_ties {}\n")
+
+
 PARK_TCL = r"""
 # PARK: the mixed instances leave the die while pdngen runs (its M8 / M9 obstructions stay as dbObstructions);
 # ot_pg_connect_pins (call it right after pdngen) restores them and then makes the explicit pin vias.
@@ -155,6 +252,16 @@ proc ot_pg_connect_pins {} {
   }
   foreach o $ot_pg_park_obs { odb::dbObstruction_destroy $o }
   puts "OT_PG_UNPARKED [llength $ot_pg_parked]"
+  global ot_pg_vss_ties
+  set block [ord::get_db_block]
+  set tech [ord::get_db_tech]
+  set dbu [$tech getDbUnitsPerMicron]
+  set sw [odb::dbSWire_create [$block findNet VSS] ROUTED]
+  foreach q $ot_pg_vss_ties {
+    lassign $q ly x0 y0 x1 y1
+    odb::dbSBox_create $sw [$tech findLayer $ly] [expr {round($x0*$dbu)}] [expr {round($y0*$dbu)}] [expr {round($x1*$dbu)}] [expr {round($y1*$dbu)}] STRIPE
+  }
+  puts "OT_PG_VSS_TIES [llength $ot_pg_vss_ties]"
   ot_pg_pin_vias
 }
 """
@@ -231,6 +338,15 @@ def build(plan, lefs, mode="park"):
         out["die"]["pg"]["domains"] = domains
         loads = explicit_loads(out, types)
         text = compose(out, loads, mixed)
+    ties, vss = [], None
+    if mode == "park" and mixed:
+        metal = die_metal(out, lefs)
+        ties = vss_ties(*metal)
+        vss = check_vss(out, lefs, ties, metal)
+        if vss["components"] != 1 or vss["missing"]:
+            raise ValueError(f"die VSS is {vss['components']} components with all instances removed "
+                             f"(sizes {vss['largest']}), {len(vss['missing'])} crossings without a tie")
+        text += tie_tcl(ties)
     regs = G.plan_regions(out["die"])
     empty = [dict(region=n, rect_um=[v / G.DBU for v in r]) for n, r, _, specs, _ in regs
              if not (any(s and s["V"] for s in specs) and any(s and not s["V"] for s in specs))]
@@ -248,7 +364,7 @@ def build(plan, lefs, mode="park"):
                 covered.append(dict(region=n, rect_um=a, inside=p["name"]))
     if covered and mode != "kit":
         raise ValueError(f"PG regions wholly inside a placed hard instance (pdngen would leave them empty): {covered}")
-    desc = dict(mode=mode, types={t: dict(nets=v["nets"], mixed=v["mixed"], domains_type_um=v["domains"])
+    desc = dict(mode=mode, vss=vss, ties={l: sum(q[0] == l for q in ties) for l in ("M8", "M9")}, types={t: dict(nets=v["nets"], mixed=v["mixed"], domains_type_um=v["domains"])
                                   for t, v in types.items()},
                 domains=domains, mixed_instances=mixed,
                 explicit=[dict(inst=q["inst"], pin=q["pin"], rects=len(q["rects"])) for q in loads],
@@ -264,12 +380,22 @@ def main(argv=None):
     ap.add_argument("--lef-dir", action="append", default=[])
     ap.add_argument("--mode", choices=["kit", "park"], default="park")
     ap.add_argument("--window", type=float, nargs=4)
-    ap.add_argument("--out", required=True)
+    ap.add_argument("--out")
+    ap.add_argument("--check", metavar="PDN_TCL", help="check the VSS ties of a generated pdn.tcl (--plan = its plan_pg.json)")
     a = ap.parse_args(argv)
     plan = json.load(open(a.plan))
     if a.window:
         plan = crop(plan, a.window)
     lefs = U.load_lefs(a.lef_dir, a.lef)
+    if a.check:
+        rep = check_vss(plan, lefs, [(lay, *r) for _, lay, r, _ in U.ties_from_tcl(a.check)])
+        ok = rep["components"] == 1 and not rep["missing"]
+        print("VSS components", rep["components"], "largest", rep["largest"][:4], "ties", rep["ties"],
+              "crossings without a tie", len(rep["missing"]),
+              "(other nets' die-metal components", rep["other_nets"], ")", "PASS" if ok else "FAIL")
+        sys.exit(0 if ok else 1)
+    if not a.out:
+        ap.error("--out is required")
     text, desc, new = build(plan, lefs, a.mode)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)

@@ -226,6 +226,18 @@ def grids_from_tcl(path, plan, lefs):
     return native, explicit
 
 
+def ties_from_tcl(path):
+    """the explicit die ties of tools/diecomp/pdn.py: set ot_pg_vss_ties {{layer x0 y0 x1 y1} ...}."""
+    m = re.search(r"set ot_pg_vss_ties \{\n(.*?)\n\}", open(path).read(), re.S)
+    out = []
+    for line in (m.group(1).split("\n") if m else ()):
+        v = line.strip().strip("{}").split()
+        if not v:
+            continue
+        out.append(("VSS", v[0], tuple(float(x) for x in v[1:]), "tie"))
+    return out
+
+
 def load_lefs(lef_dirs, lef_args):
     lefs = {}
     for d in lef_dirs:
@@ -303,6 +315,23 @@ def run(plan, lefs, straps, abut=True, grids=None):
             for a, b in zip(segs, segs[1:]):
                 if abut and b[0] <= a[1] + EPS:
                     uf.u(a[2], b[2])
+    # an explicit tie strap (group "tie") joins every same-net same-layer strap it overlaps
+    ties = [i for i, s in enumerate(straps) if s[3] == "tie"]
+    if ties:
+        B = 50.0
+        grid = collections.defaultdict(list)
+        for i, (net, lay, r, g) in enumerate(straps):
+            ax = 0 if lay == "M9" else 1          # bin on the narrow axis
+            for k in range(int(r[ax] // B), int(r[ax + 2] // B) + 1):
+                grid[(net, lay, k)].append(i)
+        for i in ties:
+            net, lay, r, _ = straps[i]
+            ax = 0 if lay == "M9" else 1
+            for k in range(int(r[ax] // B), int(r[ax + 2] // B) + 1):
+                for j in grid[(net, lay, k)]:
+                    q = straps[j][2]
+                    if min(r[2], q[2]) - max(r[0], q[0]) > EPS and min(r[3], q[3]) - max(r[1], q[1]) > EPS:
+                        uf.u(i, j)
     # M9 <-> M8 vias; M9 collinear touching
     col = collections.defaultdict(list)
     m9_alive = []
@@ -488,6 +517,8 @@ def main():
     if a.only:
         plan["partitions"] = [p for p in plan["partitions"] if p["name"] in set(a.only)]
     straps = straps_from_tcl(a.pdn_tcl) if a.pdn_tcl else straps_from_plan(plan)
+    if a.pdn_tcl:
+        straps += ties_from_tcl(a.pdn_tcl)
     grids = grids_from_tcl(a.pdn_tcl, plan, lefs) if a.macro_grids else None
     rep = run(plan, lefs, straps, abut=not a.no_abut, grids=grids)
     rep["mirror"] = mirror_census(plan, lefs)
