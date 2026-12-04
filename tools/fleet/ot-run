@@ -1837,11 +1837,12 @@ def die_level_cmd(cmd):
 # DIEDISK_KIND_1125 (COORD 11-25: a --die PRE on intel1 asked the default 60 GB and was held by the disk-ETA rail; a PRE writes ~1 GB): a die-class job with
 # no explicit --disk asks by job kind.  PRE / check / census / gate 2 GB, compose 5 GB, bind = 1.5 x the measured bind_phases output peak of
 # die_disk_peaks.json (next to this file), 30 GB when unmeasured.  --disk N always wins.  The hard disk floors (DIE_FREE_FLOOR_GB, root floors) are unchanged.
-DIE_KIND_DISK_GB = {"pre": 2, "compose": 5}
+DIE_KIND_DISK_GB = {"pre": 2, "compose": 5, "kit": 35}     # kit: 88 routed attempt dirs 12-03 p50 11-14, p90 19-22 GB
 BIND_UNMEASURED_GB = 30
 _KIND_RE = (("bind", re.compile(r"(?i)die_plan/bind\.py\s+(?!kit-rtl\b)[a-z]|bind_phases|(?:^|[/\s])[A-Za-z0-9_]*bind[A-Za-z0-9_]*\.sh\b")),
             ("compose", re.compile(r"(?i)(?:^|[/\s])[A-Za-z0-9_]*compose[A-Za-z0-9_]*\.(?:py|sh)\b")),
-            ("pre", re.compile(r"(?i)plan_gate_pre\.py|die_plan/check\.py|plan_census|(?:^|[/\s])(?:run_)?gate_[A-Za-z0-9_]*\.sh\b|(?:^|[/\s])run_[A-Za-z0-9_]*_gate\.sh\b")))
+            ("pre", re.compile(r"(?i)plan_gate_pre\.py|die_plan/check\.py|plan_census|(?:^|[/\s])(?:run_)?gate_[A-Za-z0-9_]*\.sh\b|(?:^|[/\s])run_[A-Za-z0-9_]*_gate\.sh\b")),
+    ("kit", re.compile(r"(?:^|[/\s])run_kit\.sh\b")))
 
 
 def die_job_kind(cmd):
