@@ -34,7 +34,21 @@
   "netlist": "6_final.v equal to the export (comment lines excluded)",
   "lef": "regenerated abstract LEF byte-identical to the signed view LEF (incl. interior M5 clk[0])",
   "libs": "tc lib byte-identical to view tt; regenerated BC lib equals the BC lib regenerated from the UNMODIFIED export DB (70f42428e504 = MANIFEST hash); committed view _ff.lib (3466adcaae12) differs from both and is carried unchanged",
-  "lec": "not re-run (netlist byte-equal)"
+  "lec": "not re-run (netlist byte-equal)",
+  "deck_m1_m3_v0_v3": {
+   "unmodified": 5381,
+   "repaired": 5381,
+   "added": 0,
+   "removed": 0,
+   "at_16_check_drc_sites": 0,
+   "at_23_clock_sites": 0
+  },
+  "bare_check_drc": {
+   "before": 16,
+   "after": 16,
+   "added": 0
+  },
+  "route_record": "entered by the lane from the measured iteration-0 re-check; synthesized-route record kept unedited as signoff.synth_route.json (not a measured verdict, in the lane store)"
  },
  "files": {
   "dsfd_node_NNfu.gds": "ceb4e489310d60ba21eecb5d869e3b312c28e2917ced625fd107415daecc347c",
@@ -47,6 +61,9 @@
   "m4_tip_repair_trim.patch": "b924c168634f9cd9d4eb8a1d12f55139b968b50edc8895a998fb755995a606e6",
   "m4_trims.json": "c4c5524eb2b61009efab3ff0c0c236c4f2a2c5283793bb4f3f8eaab5a41b5fdf",
   "odb.sha": "8036238dcda48c2270ac5e0e08a7f2a8074be52e3dd392494fecb9f33ac858e1",
-  "pins.json": "d1d49a6e2a78302886edc77aeef48ab6fcb12504c0ae11c785abc3df705ae292"
- }
+  "pins.json": "d1d49a6e2a78302886edc77aeef48ab6fcb12504c0ae11c785abc3df705ae292",
+  "pointer_ops.json": "97e2966f44db438cde098e1fe9b8e87960e27040d6ef9e14b2bd604d2f381918",
+  "row_nnfu.py": "356829c57fa2212f433ef3a8b4fdeaa362403754b4cc4e0908150527df5ecd59"
+ },
+ "plain_statement": "ECO on the signed export (6a9459a0); 101 M4 stubs + 2 routed-patch edits (net436, net1089); the kit was not regenerated from the committed recipe. The route record count (DRC 0 / antenna 0) was entered by the lane from the measured router iteration-0 re-check (detailed_route -droute_end_iter 0 on this exact database: 23 markers, all exempt-class M1/M2 Metal Spacing at clknet_0_qb_* clock nets, identical 23 on the unmodified export; 0 non-exempt, 0 open nets of 9773, geometry unchanged); the router did not rewrite the record. Bare drt::check_drc: 16 markers before and 16 after (M1/M3 only, identical, not the M4 tip class). Real-GDS deck on M1-M3 (+V0-V3) rules: identical marker sets on the unmodified export and the repaired core (5381 each: V0.S.1 811, V1.S.4 2422, V2.M3.AUX.2 2056, M1.S.6 41, 51 unnamed; 0 on M2 and M3 rules); nothing added, nothing removed, nothing flagged at the 16 bare-check_drc sites or the 23 clock-net sites. Core-only M4 deck: S.5 208 / S.3 8 / S.4 2 -> 0."
 }
