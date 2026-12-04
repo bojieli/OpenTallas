@@ -910,3 +910,4 @@
 - 2026-12-03 19:27 PST ALERT STUCK-STATE s81: 11 current-plan row(s) CANCELLED/SUPERSEDED with no successor for 60+ min (e.g. col_h10_r1__t1__cld01bb4ae, 2026-12-03 17:37)
 - 2026-12-03 19:42 PST ALERT NO-ADVANCE s81: 2 item(s) with 2+ attempts in 6 h ending on the same failing stage with an unchanged input digest (svc_lo_dsdv_svc_rs_w__t1 x2@place, slice_station__t47 x2@place)
 - 2026-12-03 19:47 PST ALERT NO-ADVANCE qwen_compute: 1 item(s) with 2+ attempts in 6 h ending on the same failing stage with an unchanged input digest (cbn_q01__cld9ff4c40 x2@gen)
+- 2026-12-03 20:00 PST ALERT STUCK-STATE qwen_kvsys: 14 current-plan row(s) CANCELLED/SUPERSEDED with no successor for 60+ min (e.g. kv3_hg_v1__r889141819, 2026-12-03 17:50)
