@@ -1,0 +1,20 @@
+{
+  "schema": "opentallas.diecomp.leaf_redesign_candidate.v1",
+  "die": "s81",
+  "core": "ot_s81sl_leafcore",
+  "provisional": true,
+  "control_event": "33aebeb712",
+  "control_types": ["ot_s81sl_leaf__t27", "ot_s81sl_leaf__t42"],
+  "inventory": "g2g_leaf_inventory.json",
+  "optional_seed_floorplan": "lc_v4.json",
+  "routing_calibration": "routing_demand_calibration.json",
+  "routing_calibration_bins": "routing_demand_bins_25um.tsv",
+  "ports": [
+    {"name": "leafdn_i0", "dir": "in", "width": 597, "word": "leafdn", "face": "W", "layers": ["M4", "M6"], "registered": "flop"},
+    {"name": "leafup_o0", "dir": "out", "width": 668, "word": "leafup", "face": "W", "layers": ["M4", "M6"], "registered": "flop"}
+  ],
+  "proposed_clock": {"pin": "clk", "internal_tree": true},
+  "feedthrough": {"inside_compute_tile": false, "candidate_transport_classes": ["FTV", "FTH", "FTX", "FTT"]},
+  "policy": {"period_ps": 833, "setup_limit_ps": -42, "reach_um": 405},
+  "open_contracts": ["validated signed-record IDs and multi-view hashes", "recursive LC generator invocation", "word and loop extraction", "one-clock and reset output plan", "response-side SRAM latency consumer", "VNI downstream mutation coverage", "T4 model calibration", "exact routed representative"]
+}

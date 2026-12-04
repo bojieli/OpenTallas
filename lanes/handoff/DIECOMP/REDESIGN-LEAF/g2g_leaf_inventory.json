@@ -1,0 +1,2574 @@
+{
+  "event": "33aebeb712",
+  "plan_sha256": "33aebeb712b43bdd5c0228be4e40b5b5730a588a5e120d153a9c4e8d097cad4a",
+  "plan": "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2g_nonsvc_1203/physical/die_plan/s81/plan_s81_formG2g_nonsvc_1203.json",
+  "types": [
+    {
+      "type": "ot_s81sl_leaf__t27",
+      "outline_um": [
+        1442.88,
+        1226.88
+      ],
+      "ft_slots": 0,
+      "content_instances": 1,
+      "station_banks": 100,
+      "resets": [
+        "obstacle_model",
+        "relay_um",
+        "sync_stages"
+      ],
+      "defines": [
+        "OT_S81SL_VP_SRAMREG",
+        "OT_S81SL_VP_CFX",
+        "OT_S81SL_VP_XSWPRE",
+        "OT_S81SL_VP_XRB"
+      ],
+      "ports": [
+        {
+          "name": "leafdn_i0",
+          "dir": "in",
+          "width": 597,
+          "face": "N",
+          "layers": [
+            "M7",
+            "M5"
+          ]
+        },
+        {
+          "name": "leafup_o0",
+          "dir": "out",
+          "width": 668,
+          "face": "N",
+          "layers": [
+            "M7",
+            "M5"
+          ]
+        }
+      ],
+      "hard_cores": [
+        {
+          "instance": "u_lf.u_ve.u_m",
+          "module": "ot_s81sl_ve_m",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/die_plan/s81/cores/leaf/lef/ot_s81sl_ve_m_tpl.lef",
+              "sha256": "d1253ccf988540e8ce501c584d745ebbb26de483e6fae81e03610bafa31da2b8"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/rt22m_hx_1030/ot_s81sl_ve_m/ot_s81sl_ve_m_tt.lib",
+              "sha256": "1050e143cf78ed434f043e02da65499657dac8ab92cd79d0bceaf8e28f2d4bc0"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_ve.u_s",
+          "module": "ot_s81sl_ve_s",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/die_plan/s81/cores/leaf/lef/ot_s81sl_ve_s_tpl_w1728.lef",
+              "sha256": "76b41f3caf7cd698b56b8a7a5544ffc19b3585123a8a7f2983ad1277b9388304"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/s40h35b_1030/ot_s81sl_ve_s/ot_s81sl_ve_s_tt.lib",
+              "sha256": "28db9a447b729418c5dd5defcb3629a5497e0fda5ecb920ae19478cd386ee95e"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vsw",
+          "module": "ot_s81sl_vsw",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/die_plan/s81/cores/leaf/lef/ot_s81sl_vsw_tpl.lef",
+              "sha256": "9296977acd62dcc2a0f8178db68b2105b3115919592c5f4527d5594f35627fd9"
+            },
+            "lib": {
+              "path": "physical/ref_tile/s81sl_vsw/views/ot_s81sl_vsw/ot_s81sl_vsw_tt.lib",
+              "sha256": "cbc77fd548ba39de72c1a43c671b61e7b6526f0768c435124ad5abc7c147a3d4"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vn.u_b",
+          "module": "ot_s81sl_vn_b",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/die_plan/s81/cores/leaf/lef/ot_s81sl_vn_b_tpl.lef",
+              "sha256": "866dd8bcfc9356653d65607fd90c899831d12277056dbe698b63ceaf3a4f8956"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_s81sl_vn_b_signed_1101/ot_s81sl_vn_b_tt.lib",
+              "sha256": "df359191782a3e04e0de7034f4e84fe681862f7d894292c84855eb2a67378bb3"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vs",
+          "module": "ot_s81sl_vs",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/die_plan/s81/cores/views/vs5_1105/ot_s81sl_vs/ot_s81sl_vs.lef",
+              "sha256": "95545c1475d73d0da43f0bdbd20fbf461a75915b92688e5c854fc5ebf53104e7"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/vs5_1105/ot_s81sl_vs/ot_s81sl_vs_tt.lib",
+              "sha256": "6112a5351c859ecaefa1c2674c586a0de1e26c84b2ab18857a1af69e3070270e"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vn.u_a",
+          "module": "ot_s81sl_vn_a",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/die_plan/s81/cores/leaf/lef/ot_s81sl_vn_a_tpl.lef",
+              "sha256": "7e1999201817af45e0c1e4071c0f0598527ee9562a506d34fec810768845e204"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/rt22am_1030/ot_s81sl_vn_a/ot_s81sl_vn_a_tt.lib",
+              "sha256": "131a3ed3c13ffdfcc9cad366914eb3e8915daf954634a9114462c9bd5bc1a422"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_rxsb",
+          "module": "dsfd_su_t_rxsb",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/die_plan/s81/pgviews_1129/dsfd_su_t_rxsb_83d5aff8/dsfd_su_t_rxsb.lef",
+              "sha256": "83d5aff862cea7e07a99a49d2c4e45231a244882b70de62d6264e2b0d8153e30"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/pgviews_1129/dsfd_su_t_rxsb_83d5aff8/dsfd_su_t_rxsb_tt.lib",
+              "sha256": "c6e6fe0081d3e5fb5fd201be078bdc31327f69a737e5df5a77c2de4fae5d4dba"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_rxsf",
+          "module": "dsfd_su_t_rxsf",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/die_plan/s81/cores/rx/lef/dsfd_su_t_rxsf.lef",
+              "sha256": "7b62b079dd79ad683e20791dcd3ce5dad5e90254bd7b90f6434608cae49fd014"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/rxsf_signed_1029/dsfd_su_t_rxsf_tt.lib",
+              "sha256": "e62c72f860436569946e64c09cecfeb5607274c6069921975132514ea1c08866"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vq",
+          "module": "ot_s81sl_vq",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/die_plan/s81/cores/leaf/lef/ot_s81sl_vq_tpl.lef",
+              "sha256": "bcd1a6c6d1a9780c106d1c7fcda6b1446e1187d6a73dc685eb83c7301d10c5ef"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/rt6e_hx3_1030/ot_s81sl_vq/ot_s81sl_vq_tt.lib",
+              "sha256": "91940cda4e54dcc57de5345b89346d7a33716487f45a065ca31acfcdf7d200ab"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[0].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[10].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[11].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[12].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[13].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[14].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[15].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[1].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[2].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[3].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[4].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[5].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[6].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[7].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[8].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[9].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.u_b0",
+          "module": "ot_sram_1r1w_512x128_m4_r0c0",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/asap7_memory_macros_v2/ot_sram_1r1w_512x128_m4_r0c0/ot_sram_1r1w_512x128_m4_r0c0.lef",
+              "sha256": "5cbda584527666aacb548f9288d8f986436edf9d106e01efdd6979d7ccf6de23"
+            },
+            "lib": {
+              "path": "physical/asap7_memory_macros_v2/ot_sram_1r1w_512x128_m4_r0c0/ot_sram_1r1w_512x128_m4_r0c0_tt.lib",
+              "sha256": "4ec33f16d7dbc74a5ed47803feb5796f9d59cf98c881581001d305adad74436f"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.u_b1",
+          "module": "ot_sram_1r1w_512x128_m4_r0c0",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/asap7_memory_macros_v2/ot_sram_1r1w_512x128_m4_r0c0/ot_sram_1r1w_512x128_m4_r0c0.lef",
+              "sha256": "5cbda584527666aacb548f9288d8f986436edf9d106e01efdd6979d7ccf6de23"
+            },
+            "lib": {
+              "path": "physical/asap7_memory_macros_v2/ot_sram_1r1w_512x128_m4_r0c0/ot_sram_1r1w_512x128_m4_r0c0_tt.lib",
+              "sha256": "4ec33f16d7dbc74a5ed47803feb5796f9d59cf98c881581001d305adad74436f"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "ot_s81sl_leaf__t42",
+      "outline_um": [
+        1442.88,
+        1226.88
+      ],
+      "ft_slots": 0,
+      "content_instances": 1,
+      "station_banks": 99,
+      "resets": [
+        "obstacle_model",
+        "relay_um",
+        "sync_stages"
+      ],
+      "defines": [
+        "OT_S81SL_VP_SRAMREG",
+        "OT_S81SL_VP_CFX",
+        "OT_S81SL_VP_XSWPRE",
+        "OT_S81SL_VP_XRB"
+      ],
+      "ports": [
+        {
+          "name": "leafdn_i0",
+          "dir": "in",
+          "width": 597,
+          "face": "N",
+          "layers": [
+            "M7",
+            "M5"
+          ]
+        },
+        {
+          "name": "leafup_o0",
+          "dir": "out",
+          "width": 668,
+          "face": "N",
+          "layers": [
+            "M7",
+            "M5"
+          ]
+        }
+      ],
+      "hard_cores": [
+        {
+          "instance": "u_lf.u_ve.u_m",
+          "module": "ot_s81sl_ve_m",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/die_plan/s81/cores/leaf/lef/ot_s81sl_ve_m_tpl.lef",
+              "sha256": "d1253ccf988540e8ce501c584d745ebbb26de483e6fae81e03610bafa31da2b8"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/rt22m_hx_1030/ot_s81sl_ve_m/ot_s81sl_ve_m_tt.lib",
+              "sha256": "1050e143cf78ed434f043e02da65499657dac8ab92cd79d0bceaf8e28f2d4bc0"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_ve.u_s",
+          "module": "ot_s81sl_ve_s",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/die_plan/s81/cores/leaf/lef/ot_s81sl_ve_s_tpl_w1728.lef",
+              "sha256": "76b41f3caf7cd698b56b8a7a5544ffc19b3585123a8a7f2983ad1277b9388304"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/s40h35b_1030/ot_s81sl_ve_s/ot_s81sl_ve_s_tt.lib",
+              "sha256": "28db9a447b729418c5dd5defcb3629a5497e0fda5ecb920ae19478cd386ee95e"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vsw",
+          "module": "ot_s81sl_vsw",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/die_plan/s81/cores/leaf/lef/ot_s81sl_vsw_tpl.lef",
+              "sha256": "9296977acd62dcc2a0f8178db68b2105b3115919592c5f4527d5594f35627fd9"
+            },
+            "lib": {
+              "path": "physical/ref_tile/s81sl_vsw/views/ot_s81sl_vsw/ot_s81sl_vsw_tt.lib",
+              "sha256": "cbc77fd548ba39de72c1a43c671b61e7b6526f0768c435124ad5abc7c147a3d4"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vn.u_b",
+          "module": "ot_s81sl_vn_b",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/die_plan/s81/cores/leaf/lef/ot_s81sl_vn_b_tpl.lef",
+              "sha256": "866dd8bcfc9356653d65607fd90c899831d12277056dbe698b63ceaf3a4f8956"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_s81sl_vn_b_signed_1101/ot_s81sl_vn_b_tt.lib",
+              "sha256": "df359191782a3e04e0de7034f4e84fe681862f7d894292c84855eb2a67378bb3"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vs",
+          "module": "ot_s81sl_vs",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/die_plan/s81/cores/views/vs5_1105/ot_s81sl_vs/ot_s81sl_vs.lef",
+              "sha256": "95545c1475d73d0da43f0bdbd20fbf461a75915b92688e5c854fc5ebf53104e7"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/vs5_1105/ot_s81sl_vs/ot_s81sl_vs_tt.lib",
+              "sha256": "6112a5351c859ecaefa1c2674c586a0de1e26c84b2ab18857a1af69e3070270e"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vn.u_a",
+          "module": "ot_s81sl_vn_a",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/die_plan/s81/cores/leaf/lef/ot_s81sl_vn_a_tpl.lef",
+              "sha256": "7e1999201817af45e0c1e4071c0f0598527ee9562a506d34fec810768845e204"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/rt22am_1030/ot_s81sl_vn_a/ot_s81sl_vn_a_tt.lib",
+              "sha256": "131a3ed3c13ffdfcc9cad366914eb3e8915daf954634a9114462c9bd5bc1a422"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_rxsb",
+          "module": "dsfd_su_t_rxsb",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/die_plan/s81/pgviews_1129/dsfd_su_t_rxsb_83d5aff8/dsfd_su_t_rxsb.lef",
+              "sha256": "83d5aff862cea7e07a99a49d2c4e45231a244882b70de62d6264e2b0d8153e30"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/pgviews_1129/dsfd_su_t_rxsb_83d5aff8/dsfd_su_t_rxsb_tt.lib",
+              "sha256": "c6e6fe0081d3e5fb5fd201be078bdc31327f69a737e5df5a77c2de4fae5d4dba"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_rxsf",
+          "module": "dsfd_su_t_rxsf",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/die_plan/s81/cores/rx/lef/dsfd_su_t_rxsf.lef",
+              "sha256": "7b62b079dd79ad683e20791dcd3ce5dad5e90254bd7b90f6434608cae49fd014"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/rxsf_signed_1029/dsfd_su_t_rxsf_tt.lib",
+              "sha256": "e62c72f860436569946e64c09cecfeb5607274c6069921975132514ea1c08866"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vq",
+          "module": "ot_s81sl_vq",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/die_plan/s81/cores/leaf/lef/ot_s81sl_vq_tpl.lef",
+              "sha256": "bcd1a6c6d1a9780c106d1c7fcda6b1446e1187d6a73dc685eb83c7301d10c5ef"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/rt6e_hx3_1030/ot_s81sl_vq/ot_s81sl_vq_tt.lib",
+              "sha256": "91940cda4e54dcc57de5345b89346d7a33716487f45a065ca31acfcdf7d200ab"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[0].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[10].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[11].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[12].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[13].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[14].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[15].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[1].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[2].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[3].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[4].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[5].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[6].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[7].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[8].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[9].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.u_b0",
+          "module": "ot_sram_1r1w_512x128_m4_r0c0",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/asap7_memory_macros_v2/ot_sram_1r1w_512x128_m4_r0c0/ot_sram_1r1w_512x128_m4_r0c0.lef",
+              "sha256": "5cbda584527666aacb548f9288d8f986436edf9d106e01efdd6979d7ccf6de23"
+            },
+            "lib": {
+              "path": "physical/asap7_memory_macros_v2/ot_sram_1r1w_512x128_m4_r0c0/ot_sram_1r1w_512x128_m4_r0c0_tt.lib",
+              "sha256": "4ec33f16d7dbc74a5ed47803feb5796f9d59cf98c881581001d305adad74436f"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.u_b1",
+          "module": "ot_sram_1r1w_512x128_m4_r0c0",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/asap7_memory_macros_v2/ot_sram_1r1w_512x128_m4_r0c0/ot_sram_1r1w_512x128_m4_r0c0.lef",
+              "sha256": "5cbda584527666aacb548f9288d8f986436edf9d106e01efdd6979d7ccf6de23"
+            },
+            "lib": {
+              "path": "physical/asap7_memory_macros_v2/ot_sram_1r1w_512x128_m4_r0c0/ot_sram_1r1w_512x128_m4_r0c0_tt.lib",
+              "sha256": "4ec33f16d7dbc74a5ed47803feb5796f9d59cf98c881581001d305adad74436f"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "ot_s81sl_kv_leaf__t1",
+      "outline_um": [
+        1442.88,
+        1278.72
+      ],
+      "ft_slots": 8,
+      "content_instances": 4,
+      "station_banks": 18,
+      "resets": [
+        "obstacle_model",
+        "sync_stages",
+        "inst_taps",
+        "local_taps_um"
+      ],
+      "defines": [
+        "OT_S81_VN_CONST_ZERO",
+        "OT_S81SL_VP_SRAMREG",
+        "OT_S81SL_VP_XSWPRE",
+        "OT_S81SL_VP_XRB"
+      ],
+      "ports": [
+        {
+          "name": "leafdn_i0",
+          "dir": "in",
+          "width": 597,
+          "face": "N",
+          "layers": [
+            "M7",
+            "M5"
+          ]
+        },
+        {
+          "name": "leafup_o0",
+          "dir": "out",
+          "width": 668,
+          "face": "N",
+          "layers": [
+            "M7",
+            "M5"
+          ]
+        }
+      ],
+      "hard_cores": [
+        {
+          "instance": "u_lf.u_ve.u_m",
+          "module": "ot_s81sl_ve_m",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/die_plan/s81/cores/leaf/lef/ot_s81sl_ve_m_tpl.lef",
+              "sha256": "d1253ccf988540e8ce501c584d745ebbb26de483e6fae81e03610bafa31da2b8"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/rt22m_hx_1030/ot_s81sl_ve_m/ot_s81sl_ve_m_tt.lib",
+              "sha256": "1050e143cf78ed434f043e02da65499657dac8ab92cd79d0bceaf8e28f2d4bc0"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_ve.u_s",
+          "module": "ot_s81sl_ve_s",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/die_plan/s81/cores/leaf/lef/ot_s81sl_ve_s_tpl_w1728.lef",
+              "sha256": "76b41f3caf7cd698b56b8a7a5544ffc19b3585123a8a7f2983ad1277b9388304"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/s40h35b_1030/ot_s81sl_ve_s/ot_s81sl_ve_s_tt.lib",
+              "sha256": "28db9a447b729418c5dd5defcb3629a5497e0fda5ecb920ae19478cd386ee95e"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vsw",
+          "module": "ot_s81sl_vsw",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/die_plan/s81/cores/leaf/lef/ot_s81sl_vsw_tpl.lef",
+              "sha256": "9296977acd62dcc2a0f8178db68b2105b3115919592c5f4527d5594f35627fd9"
+            },
+            "lib": {
+              "path": "physical/ref_tile/s81sl_vsw/views/ot_s81sl_vsw/ot_s81sl_vsw_tt.lib",
+              "sha256": "cbc77fd548ba39de72c1a43c671b61e7b6526f0768c435124ad5abc7c147a3d4"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vs",
+          "module": "ot_s81sl_vs",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/die_plan/s81/cores/views/vs5_1105/ot_s81sl_vs/ot_s81sl_vs.lef",
+              "sha256": "95545c1475d73d0da43f0bdbd20fbf461a75915b92688e5c854fc5ebf53104e7"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/vs5_1105/ot_s81sl_vs/ot_s81sl_vs_tt.lib",
+              "sha256": "6112a5351c859ecaefa1c2674c586a0de1e26c84b2ab18857a1af69e3070270e"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vn.u_a",
+          "module": "ot_s81sl_vn_a",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/die_plan/s81/cores/leaf/lef/ot_s81sl_vn_a_tpl.lef",
+              "sha256": "7e1999201817af45e0c1e4071c0f0598527ee9562a506d34fec810768845e204"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/rt22am_1030/ot_s81sl_vn_a/ot_s81sl_vn_a_tt.lib",
+              "sha256": "131a3ed3c13ffdfcc9cad366914eb3e8915daf954634a9114462c9bd5bc1a422"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_rxsb",
+          "module": "dsfd_su_t_rxsb",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/die_plan/s81/pgviews_1129/dsfd_su_t_rxsb_83d5aff8/dsfd_su_t_rxsb.lef",
+              "sha256": "83d5aff862cea7e07a99a49d2c4e45231a244882b70de62d6264e2b0d8153e30"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/pgviews_1129/dsfd_su_t_rxsb_83d5aff8/dsfd_su_t_rxsb_tt.lib",
+              "sha256": "c6e6fe0081d3e5fb5fd201be078bdc31327f69a737e5df5a77c2de4fae5d4dba"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_rxsf",
+          "module": "dsfd_su_t_rxsf",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/die_plan/s81/cores/rx/lef/dsfd_su_t_rxsf.lef",
+              "sha256": "7b62b079dd79ad683e20791dcd3ce5dad5e90254bd7b90f6434608cae49fd014"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/rxsf_signed_1029/dsfd_su_t_rxsf_tt.lib",
+              "sha256": "e62c72f860436569946e64c09cecfeb5607274c6069921975132514ea1c08866"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[0].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[10].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[11].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[12].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[13].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[14].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[15].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[1].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[2].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[3].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[4].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[5].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[6].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[7].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[8].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[9].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vn.u_b",
+          "module": "ot_s81sl_vn_b",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/die_plan/s81/cores/leaf/lef/ot_s81sl_vn_b_tpl.lef",
+              "sha256": "866dd8bcfc9356653d65607fd90c899831d12277056dbe698b63ceaf3a4f8956"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_s81sl_vn_b_signed_1101/ot_s81sl_vn_b_tt.lib",
+              "sha256": "df359191782a3e04e0de7034f4e84fe681862f7d894292c84855eb2a67378bb3"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "ot_s81sl_kv_leaf__t2",
+      "outline_um": [
+        4682.88,
+        2125.44
+      ],
+      "ft_slots": 23,
+      "content_instances": 184,
+      "station_banks": 0,
+      "resets": [
+        "obstacle_model",
+        "sync_stages"
+      ],
+      "defines": [
+        "OT_S81_VN_CONST_ZERO",
+        "OT_S81SL_VP_SRAMREG",
+        "OT_S81SL_VP_XSWPRE",
+        "OT_S81SL_VP_XRB"
+      ],
+      "ports": [
+        {
+          "name": "leafdn_i0",
+          "dir": "in",
+          "width": 597,
+          "face": "N",
+          "layers": [
+            "M7",
+            "M5"
+          ]
+        },
+        {
+          "name": "leafup_o0",
+          "dir": "out",
+          "width": 668,
+          "face": "N",
+          "layers": [
+            "M7",
+            "M5"
+          ]
+        }
+      ],
+      "hard_cores": []
+    },
+    {
+      "type": "ot_s81sl_kv_leaf__t3",
+      "outline_um": [
+        1442.88,
+        1226.88
+      ],
+      "ft_slots": 9,
+      "content_instances": 4,
+      "station_banks": 22,
+      "resets": [
+        "obstacle_model",
+        "sync_stages",
+        "inst_taps",
+        "local_taps_um"
+      ],
+      "defines": [
+        "OT_S81_VN_CONST_ZERO",
+        "OT_S81SL_VP_SRAMREG",
+        "OT_S81SL_VP_XSWPRE",
+        "OT_S81SL_VP_XRB"
+      ],
+      "ports": [
+        {
+          "name": "leafdn_i0",
+          "dir": "in",
+          "width": 597,
+          "face": "S",
+          "layers": [
+            "M7",
+            "M5"
+          ]
+        },
+        {
+          "name": "leafup_o0",
+          "dir": "out",
+          "width": 668,
+          "face": "S",
+          "layers": [
+            "M7",
+            "M5"
+          ]
+        }
+      ],
+      "hard_cores": [
+        {
+          "instance": "u_lf.u_ve.u_m",
+          "module": "ot_s81sl_ve_m",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/die_plan/s81/cores/leaf/lef/ot_s81sl_ve_m_tpl.lef",
+              "sha256": "d1253ccf988540e8ce501c584d745ebbb26de483e6fae81e03610bafa31da2b8"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/rt22m_hx_1030/ot_s81sl_ve_m/ot_s81sl_ve_m_tt.lib",
+              "sha256": "1050e143cf78ed434f043e02da65499657dac8ab92cd79d0bceaf8e28f2d4bc0"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_ve.u_s",
+          "module": "ot_s81sl_ve_s",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/die_plan/s81/cores/leaf/lef/ot_s81sl_ve_s_tpl_w1728.lef",
+              "sha256": "76b41f3caf7cd698b56b8a7a5544ffc19b3585123a8a7f2983ad1277b9388304"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/s40h35b_1030/ot_s81sl_ve_s/ot_s81sl_ve_s_tt.lib",
+              "sha256": "28db9a447b729418c5dd5defcb3629a5497e0fda5ecb920ae19478cd386ee95e"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vsw",
+          "module": "ot_s81sl_vsw",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/die_plan/s81/cores/leaf/lef/ot_s81sl_vsw_tpl.lef",
+              "sha256": "9296977acd62dcc2a0f8178db68b2105b3115919592c5f4527d5594f35627fd9"
+            },
+            "lib": {
+              "path": "physical/ref_tile/s81sl_vsw/views/ot_s81sl_vsw/ot_s81sl_vsw_tt.lib",
+              "sha256": "cbc77fd548ba39de72c1a43c671b61e7b6526f0768c435124ad5abc7c147a3d4"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vs",
+          "module": "ot_s81sl_vs",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/die_plan/s81/cores/views/vs5_1105/ot_s81sl_vs/ot_s81sl_vs.lef",
+              "sha256": "95545c1475d73d0da43f0bdbd20fbf461a75915b92688e5c854fc5ebf53104e7"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/vs5_1105/ot_s81sl_vs/ot_s81sl_vs_tt.lib",
+              "sha256": "6112a5351c859ecaefa1c2674c586a0de1e26c84b2ab18857a1af69e3070270e"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vn.u_a",
+          "module": "ot_s81sl_vn_a",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/die_plan/s81/cores/leaf/lef/ot_s81sl_vn_a_tpl.lef",
+              "sha256": "7e1999201817af45e0c1e4071c0f0598527ee9562a506d34fec810768845e204"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/rt22am_1030/ot_s81sl_vn_a/ot_s81sl_vn_a_tt.lib",
+              "sha256": "131a3ed3c13ffdfcc9cad366914eb3e8915daf954634a9114462c9bd5bc1a422"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_rxsb",
+          "module": "dsfd_su_t_rxsb",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/die_plan/s81/pgviews_1129/dsfd_su_t_rxsb_83d5aff8/dsfd_su_t_rxsb.lef",
+              "sha256": "83d5aff862cea7e07a99a49d2c4e45231a244882b70de62d6264e2b0d8153e30"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/pgviews_1129/dsfd_su_t_rxsb_83d5aff8/dsfd_su_t_rxsb_tt.lib",
+              "sha256": "c6e6fe0081d3e5fb5fd201be078bdc31327f69a737e5df5a77c2de4fae5d4dba"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_rxsf",
+          "module": "dsfd_su_t_rxsf",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/die_plan/s81/cores/rx/lef/dsfd_su_t_rxsf.lef",
+              "sha256": "7b62b079dd79ad683e20791dcd3ce5dad5e90254bd7b90f6434608cae49fd014"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/rxsf_signed_1029/dsfd_su_t_rxsf_tt.lib",
+              "sha256": "e62c72f860436569946e64c09cecfeb5607274c6069921975132514ea1c08866"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[0].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[10].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[11].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[12].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[13].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[14].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[15].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[1].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[2].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[3].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[4].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[5].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[6].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[7].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[8].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[9].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vn.u_b",
+          "module": "ot_s81sl_vn_b",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/die_plan/s81/cores/leaf/lef/ot_s81sl_vn_b_tpl.lef",
+              "sha256": "866dd8bcfc9356653d65607fd90c899831d12277056dbe698b63ceaf3a4f8956"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_s81sl_vn_b_signed_1101/ot_s81sl_vn_b_tt.lib",
+              "sha256": "df359191782a3e04e0de7034f4e84fe681862f7d894292c84855eb2a67378bb3"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "ot_s81sl_kv_leaf__t4",
+      "outline_um": [
+        1442.88,
+        1226.88
+      ],
+      "ft_slots": 7,
+      "content_instances": 4,
+      "station_banks": 18,
+      "resets": [
+        "obstacle_model",
+        "sync_stages",
+        "inst_taps",
+        "local_taps_um"
+      ],
+      "defines": [
+        "OT_S81_VN_CONST_ZERO",
+        "OT_S81SL_VP_SRAMREG",
+        "OT_S81SL_VP_XSWPRE",
+        "OT_S81SL_VP_XRB"
+      ],
+      "ports": [
+        {
+          "name": "leafdn_i0",
+          "dir": "in",
+          "width": 597,
+          "face": "S",
+          "layers": [
+            "M7",
+            "M5"
+          ]
+        },
+        {
+          "name": "leafup_o0",
+          "dir": "out",
+          "width": 668,
+          "face": "S",
+          "layers": [
+            "M7",
+            "M5"
+          ]
+        }
+      ],
+      "hard_cores": [
+        {
+          "instance": "u_lf.u_ve.u_m",
+          "module": "ot_s81sl_ve_m",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/die_plan/s81/cores/leaf/lef/ot_s81sl_ve_m_tpl.lef",
+              "sha256": "d1253ccf988540e8ce501c584d745ebbb26de483e6fae81e03610bafa31da2b8"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/rt22m_hx_1030/ot_s81sl_ve_m/ot_s81sl_ve_m_tt.lib",
+              "sha256": "1050e143cf78ed434f043e02da65499657dac8ab92cd79d0bceaf8e28f2d4bc0"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_ve.u_s",
+          "module": "ot_s81sl_ve_s",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/die_plan/s81/cores/leaf/lef/ot_s81sl_ve_s_tpl_w1728.lef",
+              "sha256": "76b41f3caf7cd698b56b8a7a5544ffc19b3585123a8a7f2983ad1277b9388304"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/s40h35b_1030/ot_s81sl_ve_s/ot_s81sl_ve_s_tt.lib",
+              "sha256": "28db9a447b729418c5dd5defcb3629a5497e0fda5ecb920ae19478cd386ee95e"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vsw",
+          "module": "ot_s81sl_vsw",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/die_plan/s81/cores/leaf/lef/ot_s81sl_vsw_tpl.lef",
+              "sha256": "9296977acd62dcc2a0f8178db68b2105b3115919592c5f4527d5594f35627fd9"
+            },
+            "lib": {
+              "path": "physical/ref_tile/s81sl_vsw/views/ot_s81sl_vsw/ot_s81sl_vsw_tt.lib",
+              "sha256": "cbc77fd548ba39de72c1a43c671b61e7b6526f0768c435124ad5abc7c147a3d4"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vs",
+          "module": "ot_s81sl_vs",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/die_plan/s81/cores/views/vs5_1105/ot_s81sl_vs/ot_s81sl_vs.lef",
+              "sha256": "95545c1475d73d0da43f0bdbd20fbf461a75915b92688e5c854fc5ebf53104e7"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/vs5_1105/ot_s81sl_vs/ot_s81sl_vs_tt.lib",
+              "sha256": "6112a5351c859ecaefa1c2674c586a0de1e26c84b2ab18857a1af69e3070270e"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vn.u_a",
+          "module": "ot_s81sl_vn_a",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/die_plan/s81/cores/leaf/lef/ot_s81sl_vn_a_tpl.lef",
+              "sha256": "7e1999201817af45e0c1e4071c0f0598527ee9562a506d34fec810768845e204"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/rt22am_1030/ot_s81sl_vn_a/ot_s81sl_vn_a_tt.lib",
+              "sha256": "131a3ed3c13ffdfcc9cad366914eb3e8915daf954634a9114462c9bd5bc1a422"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_rxsb",
+          "module": "dsfd_su_t_rxsb",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/die_plan/s81/pgviews_1129/dsfd_su_t_rxsb_83d5aff8/dsfd_su_t_rxsb.lef",
+              "sha256": "83d5aff862cea7e07a99a49d2c4e45231a244882b70de62d6264e2b0d8153e30"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/pgviews_1129/dsfd_su_t_rxsb_83d5aff8/dsfd_su_t_rxsb_tt.lib",
+              "sha256": "c6e6fe0081d3e5fb5fd201be078bdc31327f69a737e5df5a77c2de4fae5d4dba"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_rxsf",
+          "module": "dsfd_su_t_rxsf",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/die_plan/s81/cores/rx/lef/dsfd_su_t_rxsf.lef",
+              "sha256": "7b62b079dd79ad683e20791dcd3ce5dad5e90254bd7b90f6434608cae49fd014"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/rxsf_signed_1029/dsfd_su_t_rxsf_tt.lib",
+              "sha256": "e62c72f860436569946e64c09cecfeb5607274c6069921975132514ea1c08866"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[0].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[10].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[11].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[12].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[13].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[14].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[15].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[1].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[2].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[3].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[4].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[5].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[6].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[7].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[8].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[9].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vn.u_b",
+          "module": "ot_s81sl_vn_b",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/die_plan/s81/cores/leaf/lef/ot_s81sl_vn_b_tpl.lef",
+              "sha256": "866dd8bcfc9356653d65607fd90c899831d12277056dbe698b63ceaf3a4f8956"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_s81sl_vn_b_signed_1101/ot_s81sl_vn_b_tt.lib",
+              "sha256": "df359191782a3e04e0de7034f4e84fe681862f7d894292c84855eb2a67378bb3"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "ot_s81sl_kv_leaf__t5",
+      "outline_um": [
+        1442.88,
+        1226.88
+      ],
+      "ft_slots": 5,
+      "content_instances": 4,
+      "station_banks": 27,
+      "resets": [
+        "obstacle_model",
+        "sync_stages",
+        "inst_taps",
+        "local_taps_um"
+      ],
+      "defines": [
+        "OT_S81_VN_CONST_ZERO",
+        "OT_S81SL_VP_SRAMREG",
+        "OT_S81SL_VP_XSWPRE",
+        "OT_S81SL_VP_XRB"
+      ],
+      "ports": [
+        {
+          "name": "leafdn_i0",
+          "dir": "in",
+          "width": 597,
+          "face": "S",
+          "layers": [
+            "M7",
+            "M5"
+          ]
+        },
+        {
+          "name": "leafup_o0",
+          "dir": "out",
+          "width": 668,
+          "face": "S",
+          "layers": [
+            "M7",
+            "M5"
+          ]
+        }
+      ],
+      "hard_cores": [
+        {
+          "instance": "u_lf.u_ve.u_m",
+          "module": "ot_s81sl_ve_m",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/die_plan/s81/cores/leaf/lef/ot_s81sl_ve_m_tpl.lef",
+              "sha256": "d1253ccf988540e8ce501c584d745ebbb26de483e6fae81e03610bafa31da2b8"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/rt22m_hx_1030/ot_s81sl_ve_m/ot_s81sl_ve_m_tt.lib",
+              "sha256": "1050e143cf78ed434f043e02da65499657dac8ab92cd79d0bceaf8e28f2d4bc0"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_ve.u_s",
+          "module": "ot_s81sl_ve_s",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/die_plan/s81/cores/leaf/lef/ot_s81sl_ve_s_tpl_w1728.lef",
+              "sha256": "76b41f3caf7cd698b56b8a7a5544ffc19b3585123a8a7f2983ad1277b9388304"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/s40h35b_1030/ot_s81sl_ve_s/ot_s81sl_ve_s_tt.lib",
+              "sha256": "28db9a447b729418c5dd5defcb3629a5497e0fda5ecb920ae19478cd386ee95e"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vsw",
+          "module": "ot_s81sl_vsw",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/die_plan/s81/cores/leaf/lef/ot_s81sl_vsw_tpl.lef",
+              "sha256": "9296977acd62dcc2a0f8178db68b2105b3115919592c5f4527d5594f35627fd9"
+            },
+            "lib": {
+              "path": "physical/ref_tile/s81sl_vsw/views/ot_s81sl_vsw/ot_s81sl_vsw_tt.lib",
+              "sha256": "cbc77fd548ba39de72c1a43c671b61e7b6526f0768c435124ad5abc7c147a3d4"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vs",
+          "module": "ot_s81sl_vs",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/die_plan/s81/cores/views/vs5_1105/ot_s81sl_vs/ot_s81sl_vs.lef",
+              "sha256": "95545c1475d73d0da43f0bdbd20fbf461a75915b92688e5c854fc5ebf53104e7"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/vs5_1105/ot_s81sl_vs/ot_s81sl_vs_tt.lib",
+              "sha256": "6112a5351c859ecaefa1c2674c586a0de1e26c84b2ab18857a1af69e3070270e"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vn.u_a",
+          "module": "ot_s81sl_vn_a",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/die_plan/s81/cores/leaf/lef/ot_s81sl_vn_a_tpl.lef",
+              "sha256": "7e1999201817af45e0c1e4071c0f0598527ee9562a506d34fec810768845e204"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/rt22am_1030/ot_s81sl_vn_a/ot_s81sl_vn_a_tt.lib",
+              "sha256": "131a3ed3c13ffdfcc9cad366914eb3e8915daf954634a9114462c9bd5bc1a422"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_rxsb",
+          "module": "dsfd_su_t_rxsb",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/die_plan/s81/pgviews_1129/dsfd_su_t_rxsb_83d5aff8/dsfd_su_t_rxsb.lef",
+              "sha256": "83d5aff862cea7e07a99a49d2c4e45231a244882b70de62d6264e2b0d8153e30"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/pgviews_1129/dsfd_su_t_rxsb_83d5aff8/dsfd_su_t_rxsb_tt.lib",
+              "sha256": "c6e6fe0081d3e5fb5fd201be078bdc31327f69a737e5df5a77c2de4fae5d4dba"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_rxsf",
+          "module": "dsfd_su_t_rxsf",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/die_plan/s81/cores/rx/lef/dsfd_su_t_rxsf.lef",
+              "sha256": "7b62b079dd79ad683e20791dcd3ce5dad5e90254bd7b90f6434608cae49fd014"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/rxsf_signed_1029/dsfd_su_t_rxsf_tt.lib",
+              "sha256": "e62c72f860436569946e64c09cecfeb5607274c6069921975132514ea1c08866"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[0].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[10].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[11].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[12].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[13].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[14].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[15].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[1].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[2].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[3].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[4].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[5].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[6].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[7].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[8].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vp.g_ln[9].u_l",
+          "module": "ot_dsrom_su_hcpost_lane_pr",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+              "sha256": "dc901846315421c1e4bfa0960cc16ab974130fd4d28cda3d9f04a870ed086a1a"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+              "sha256": "b46bb062ae0e2285fb933750565dfc929dfc414050d124d92d8316939e410781"
+            }
+          }
+        },
+        {
+          "instance": "u_lf.u_vn.u_b",
+          "module": "ot_s81sl_vn_b",
+          "record": null,
+          "attached_input_views": {
+            "lef": {
+              "path": "physical/die_plan/s81/cores/leaf/lef/ot_s81sl_vn_b_tpl.lef",
+              "sha256": "866dd8bcfc9356653d65607fd90c899831d12277056dbe698b63ceaf3a4f8956"
+            },
+            "lib": {
+              "path": "physical/die_plan/s81/cores/views/ot_s81sl_vn_b_signed_1101/ot_s81sl_vn_b_tt.lib",
+              "sha256": "df359191782a3e04e0de7034f4e84fe681862f7d894292c84855eb2a67378bb3"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

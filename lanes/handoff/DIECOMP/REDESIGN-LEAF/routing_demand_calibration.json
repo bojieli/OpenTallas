@@ -1,0 +1,349 @@
+{
+  "schema": "opentallas.diecomp.routing_control_evidence.v1",
+  "scope": "existing paid classical GRT controls; no prediction and no closure; distinct report and log totals",
+  "method": "index GRT markers by center into 25 um bins; sum comment congestion separately by direction",
+  "arms": {
+    "t74_ctl": {
+      "host": "epyc13",
+      "scope": "full flow through GRT",
+      "final_log": {
+        "path": "/srv/opentallas-scratch2/claude/S81-LEAF-FP/probe/t74_ctl/gen/ot_s81sl_leaf__t74/run/logs/asap7/dp_ot_s81sl_leaf__t74/base/5_1_grt.log",
+        "sha256": "bc079a449fbd0e929e9d4e121c9c8dfb91caff3943412c683396a515219ea075"
+      },
+      "marker_report": {
+        "path": "/srv/opentallas-scratch2/claude/S81-LEAF-FP/probe/t74_ctl/gen/ot_s81sl_leaf__t74/run/reports/asap7/dp_ot_s81sl_leaf__t74/base/congestion.rpt",
+        "sha256": "32b845c23f855d91fc2142809609996f7969336e68f72817bbda572de8196fd2"
+      },
+      "final_log_total_overflow": 10000,
+      "report_marker_congestion_sum": 9452,
+      "report_markers": 6625,
+      "top_bins_25um": [
+        {
+          "direction": "Vertical",
+          "origin_um": [
+            725,
+            350
+          ],
+          "congestion": 1350
+        },
+        {
+          "direction": "Vertical",
+          "origin_um": [
+            1000,
+            375
+          ],
+          "congestion": 1319
+        },
+        {
+          "direction": "Vertical",
+          "origin_um": [
+            975,
+            375
+          ],
+          "congestion": 921
+        },
+        {
+          "direction": "Vertical",
+          "origin_um": [
+            1025,
+            375
+          ],
+          "congestion": 874
+        },
+        {
+          "direction": "Vertical",
+          "origin_um": [
+            950,
+            375
+          ],
+          "congestion": 830
+        }
+      ]
+    },
+    "t74_court": {
+      "host": "epyc13",
+      "scope": "full flow through GRT",
+      "final_log": {
+        "path": "/srv/opentallas-scratch2/claude/S81-LEAF-FP/probe/t74_court/gen/ot_s81sl_leaf__t74/run/logs/asap7/dp_ot_s81sl_leaf__t74/base/5_1_grt.log",
+        "sha256": "50b465b970875032554f0cb4f0c0b1caf29cfabb9a12db4899ccea7881c1a734"
+      },
+      "marker_report": {
+        "path": "/srv/opentallas-scratch2/claude/S81-LEAF-FP/probe/t74_court/gen/ot_s81sl_leaf__t74/run/reports/asap7/dp_ot_s81sl_leaf__t74/base/congestion.rpt",
+        "sha256": "db889b2f22aa75f435cdf8857ad2568588fab9525f74687877aac6afdcb62183"
+      },
+      "final_log_total_overflow": 2412,
+      "report_marker_congestion_sum": 2061,
+      "report_markers": 1520,
+      "top_bins_25um": [
+        {
+          "direction": "Vertical",
+          "origin_um": [
+            725,
+            350
+          ],
+          "congestion": 1124
+        },
+        {
+          "direction": "Vertical",
+          "origin_um": [
+            700,
+            350
+          ],
+          "congestion": 280
+        },
+        {
+          "direction": "Horizontal",
+          "origin_um": [
+            700,
+            375
+          ],
+          "congestion": 239
+        },
+        {
+          "direction": "Vertical",
+          "origin_um": [
+            750,
+            350
+          ],
+          "congestion": 180
+        },
+        {
+          "direction": "Horizontal",
+          "origin_um": [
+            700,
+            350
+          ],
+          "congestion": 91
+        }
+      ]
+    },
+    "t60_ctl": {
+      "host": "epyc13",
+      "scope": "full flow through GRT",
+      "final_log": {
+        "path": "/srv/opentallas-scratch2/claude/S81-LEAF-FP/probe/t60_ctl/gen/ot_s81sl_leaf__t60/run/logs/asap7/dp_ot_s81sl_leaf__t60/base/5_1_grt.log",
+        "sha256": "d5f03b71c1006e32a006e0e45e7be8b0da679110a0c72e5dbc1bd4fb2b19848e"
+      },
+      "marker_report": {
+        "path": "/srv/opentallas-scratch2/claude/S81-LEAF-FP/probe/t60_ctl/gen/ot_s81sl_leaf__t60/run/reports/asap7/dp_ot_s81sl_leaf__t60/base/congestion.rpt",
+        "sha256": "9fddcc431b7fd23fcf7e69900cf6343226bdbb7282e1127ffbe98228354a7365"
+      },
+      "final_log_total_overflow": 45514,
+      "report_marker_congestion_sum": 37889,
+      "report_markers": 10628,
+      "top_bins_25um": [
+        {
+          "direction": "Vertical",
+          "origin_um": [
+            0,
+            800
+          ],
+          "congestion": 7766
+        },
+        {
+          "direction": "Vertical",
+          "origin_um": [
+            0,
+            825
+          ],
+          "congestion": 6651
+        },
+        {
+          "direction": "Vertical",
+          "origin_um": [
+            25,
+            825
+          ],
+          "congestion": 4426
+        },
+        {
+          "direction": "Horizontal",
+          "origin_um": [
+            0,
+            825
+          ],
+          "congestion": 4024
+        },
+        {
+          "direction": "Horizontal",
+          "origin_um": [
+            0,
+            850
+          ],
+          "congestion": 3245
+        }
+      ]
+    },
+    "t60_strip": {
+      "host": "epyc13",
+      "scope": "full flow through GRT",
+      "final_log": {
+        "path": "/srv/opentallas-scratch2/claude/S81-LEAF-FP/probe/t60_strip/gen/ot_s81sl_leaf__t60/run/logs/asap7/dp_ot_s81sl_leaf__t60/base/5_1_grt.log",
+        "sha256": "df1cf2f5742071fc7ec3e5bff0128d2f13c6d41e64a548f72075246eab01e655"
+      },
+      "marker_report": {
+        "path": "/srv/opentallas-scratch2/claude/S81-LEAF-FP/probe/t60_strip/gen/ot_s81sl_leaf__t60/run/reports/asap7/dp_ot_s81sl_leaf__t60/base/congestion.rpt",
+        "sha256": "83673df4b6c6fd0350a544d4501b615c5b4c99e301699e2342972a522f874799"
+      },
+      "final_log_total_overflow": 13798,
+      "report_marker_congestion_sum": 12969,
+      "report_markers": 10239,
+      "top_bins_25um": [
+        {
+          "direction": "Vertical",
+          "origin_um": [
+            250,
+            950
+          ],
+          "congestion": 2036
+        },
+        {
+          "direction": "Vertical",
+          "origin_um": [
+            250,
+            975
+          ],
+          "congestion": 1881
+        },
+        {
+          "direction": "Vertical",
+          "origin_um": [
+            250,
+            925
+          ],
+          "congestion": 1444
+        },
+        {
+          "direction": "Vertical",
+          "origin_um": [
+            275,
+            950
+          ],
+          "congestion": 1262
+        },
+        {
+          "direction": "Vertical",
+          "origin_um": [
+            275,
+            925
+          ],
+          "congestion": 1041
+        }
+      ]
+    },
+    "t75_ctl_pg": {
+      "host": "intel1",
+      "scope": "place-DB GRT, clocks excluded",
+      "final_log": {
+        "path": "/srv/opentallas-scratch2/claude/S81-LEAF-FP/probe/t75_ctl_pg/ot_s81sl_leaf__t75/run/logs/asap7/dp_ot_s81sl_leaf__t75/base/5_1_grt.log",
+        "sha256": "432feb94481eda40107721bd1a35bc435b05f77e72c3a80bc251ec398766d74e"
+      },
+      "marker_report": {
+        "path": "/srv/opentallas-scratch2/claude/S81-LEAF-FP/probe/t75_ctl_pg/ot_s81sl_leaf__t75/run/reports/asap7/dp_ot_s81sl_leaf__t75/base/congestion.rpt",
+        "sha256": "6f9b1c63e4e3524380651b5a6b5e393b31ebfbae1280def5bec2468206d9b44f"
+      },
+      "final_log_total_overflow": 6822,
+      "report_marker_congestion_sum": 6727,
+      "report_markers": 4437,
+      "top_bins_25um": [
+        {
+          "direction": "Vertical",
+          "origin_um": [
+            1025,
+            375
+          ],
+          "congestion": 1057
+        },
+        {
+          "direction": "Vertical",
+          "origin_um": [
+            1050,
+            375
+          ],
+          "congestion": 809
+        },
+        {
+          "direction": "Horizontal",
+          "origin_um": [
+            1050,
+            425
+          ],
+          "congestion": 691
+        },
+        {
+          "direction": "Vertical",
+          "origin_um": [
+            1050,
+            425
+          ],
+          "congestion": 556
+        },
+        {
+          "direction": "Horizontal",
+          "origin_um": [
+            1075,
+            450
+          ],
+          "congestion": 466
+        }
+      ]
+    },
+    "t75_court_pg": {
+      "host": "intel1",
+      "scope": "place-DB GRT, clocks excluded",
+      "final_log": {
+        "path": "/srv/opentallas-scratch2/claude/S81-LEAF-FP/probe/t75_court_pg/ot_s81sl_leaf__t75/run/logs/asap7/dp_ot_s81sl_leaf__t75/base/5_1_grt.log",
+        "sha256": "c322bbb14368720d7ac0283a1d65e8610a8731061003f7b5c85176c6168f06f8"
+      },
+      "marker_report": {
+        "path": "/srv/opentallas-scratch2/claude/S81-LEAF-FP/probe/t75_court_pg/ot_s81sl_leaf__t75/run/reports/asap7/dp_ot_s81sl_leaf__t75/base/congestion.rpt",
+        "sha256": "c050081d7a1c730ff127d2b04512b80ec60740e51b2baf54e13ee4c6bd90e6e8"
+      },
+      "final_log_total_overflow": 672,
+      "report_marker_congestion_sum": 515,
+      "report_markers": 327,
+      "top_bins_25um": [
+        {
+          "direction": "Vertical",
+          "origin_um": [
+            625,
+            350
+          ],
+          "congestion": 270
+        },
+        {
+          "direction": "Vertical",
+          "origin_um": [
+            600,
+            350
+          ],
+          "congestion": 160
+        },
+        {
+          "direction": "Horizontal",
+          "origin_um": [
+            625,
+            350
+          ],
+          "congestion": 26
+        },
+        {
+          "direction": "Horizontal",
+          "origin_um": [
+            600,
+            350
+          ],
+          "congestion": 23
+        },
+        {
+          "direction": "Vertical",
+          "origin_um": [
+            975,
+            350
+          ],
+          "congestion": 7
+        }
+      ]
+    }
+  }
+}

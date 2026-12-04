@@ -1,0 +1,23 @@
+{
+  "scope": "production VNI transport primitive at exact width, with every data bit driven; full SU consumer remains unobserved",
+  "width": 651,
+  "valid": 4,
+  "source": {
+    "ot_s81sl_slice.sv": "410e2265b6f7aad1126fdafd902b68758c6594e525a596a1bd2db0511b53cf6d",
+    "ot_s81sl_vp.sv": "45caa76bc76914dfb0ad2ff77d919e9bc02b2e0a339c521a33ec7901a6b672b4"
+  },
+  "result": {
+    "off": {
+      "exit_code": 0,
+      "log": "PASS VNI transport width 651 valid 4 depth 0"
+    },
+    "on": {
+      "exit_code": 0,
+      "log": "PASS VNI transport width 651 valid 4 depth 1"
+    },
+    "late_valid": {
+      "exit_code": 1,
+      "log": "FATAL: /tmp/s81-dec3.tk4A/redesign/tb_vni_transport.sv:25: VNI valid skew bit 0 expected 1 actual 0\n       Time: 4 Scope: tb_vni_transport.$ivl_for_loop0"
+    }
+  }
+}
