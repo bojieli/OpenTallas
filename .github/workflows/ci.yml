@@ -90,6 +90,9 @@ jobs:
       - name: Chip architecture report is current
         run: make check-chip-architecture
 
+      - name: S81 frame schedules are source-fresh and frame plan files regenerate
+        run: make check-s81-frames
+
       # The regenerating targets must leave the tree byte-identical. This is the
       # property the whole evidence chain rests on: if analytical artifacts stop
       # reproducing, every figure quoting them becomes unverifiable.

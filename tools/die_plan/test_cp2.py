@@ -68,7 +68,19 @@ MACRO ot_tcore
   PIN VDD
     DIRECTION INOUT ;
     USE POWER ;
+    PORT
+      LAYER M5 ;
+        RECT 20.0 0.5 20.12 85.9 ;
+    END
   END VDD
+  PIN VSS
+    DIRECTION INOUT ;
+    USE GROUND ;
+    PORT
+      LAYER M5 ;
+        RECT 24.0 0.5 24.12 85.9 ;
+    END
+  END VSS
 END ot_tcore
 END LIBRARY
 """

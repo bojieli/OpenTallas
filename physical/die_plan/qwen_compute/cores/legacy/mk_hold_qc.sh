@@ -24,7 +24,8 @@ test -s "$GD" || { echo "QC_ECO FAIL: guide file $GD missing"; exit 2; }
 cp "$SO" "$B/4_cts.odb"; cp "$SS" "$B/6_final.spef"; cp $RS/1_2_yosys.v $RS/1_synth.v $RS/clock_period.txt $B/
 cp "$GD" "$B/route_src.guide"
 rsync -a $K/run/objects/asap7/$NICK/base/ $O/run/objects/asap7/$NICK/base/
-{ cat $O/constraint.sdc; echo 'set_propagated_clock [get_clocks clk]'; } > $B/4_cts.sdc
+# TOOL-CLANDLIB: propagate every real (sourced) clock, forwarded fclk included; virtual IO clocks stay ideal
+{ cat $O/constraint.sdc; echo 'foreach k [all_clocks] { if {[llength [get_property $k sources]]} { set_propagated_clock $k } }'; } > $B/4_cts.sdc
 cp $HERE/hold_1s.tcl $O/
 # the kit's effective PRE_GLOBAL_ROUTE hook (last 'override export', else last 'export'), sourced inside hold_1s.tcl
 KPRE=$(grep -E '^override export PRE_GLOBAL_ROUTE_TCL' $O/config.mk | tail -n 1 | sed 's/.*= *//' || true)
