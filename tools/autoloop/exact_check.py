@@ -25,6 +25,8 @@ cut_response "exact" block (v1 keys + x_ extensions); in every argv / path {root
                                                     "top":name,"sed":[[regex,repl]]}}
   x_consumers           [{"scope":regex over lag scopes,"type":"json_delta","off":f,"on":f,"keys":regex,"ignore":regex}
                          | {"scope":regex,"type":"argv","argv":[..],"mutation":[..]}]
+  x_unobserved          [{"member","consumer","why"}] cells the family knows no run observes: listed UNOBSERVED, so the
+                        verdict is CHECK-BLIND at best, never PASS
   x_verdict             {"pass_re","fail_re"} for bench_off / bench_on logs;  x_run {"mem","threads","disk","hosts"}
   x_replay              {"off":log,"on":log,"<mutation name>":log}  (--runner replay: re-read finished logs; the
                         result is marked REPLAYED and says nothing about the current files)
@@ -664,6 +666,9 @@ def check(ctx, only=None):
         bm = [m for m in muts if m['layer'] == 'bench']
         spec_muts = list(ctx.exact.get('mutations') or []) + list((ctx.evidence or {}).get('extra_mutations') or [])
         cells = COV.without_netlist(resp_lags=ctx.resp, bench_muts=bm, spec_muts=spec_muts)
+    for u in ctx.exact.get('x_unobserved') or []:                  # declared by the family: never observed, never PASS
+        cells.append(dict(entry=u.get('entry', '*'), member=u['member'], consumer=u['consumer'], fed=True, observed_by=[],
+                          status='UNOBSERVED', note=u.get('why', '')))
     unobserved = [c for c in cells if c['status'] == 'UNOBSERVED']
     blind = [m for m in muts if m['verdict'] == 'PASS']
     merr = [m for m in muts if m['verdict'] not in ('PASS', 'FAIL')]

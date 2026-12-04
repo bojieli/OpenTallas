@@ -3,7 +3,15 @@
  "date": "2026-12-03",
  "code": "main e6ab1e1af04 (tools/s81_dv/frame_lag_regen.py)",
  "vehicle": "col_h9 u_t0 station stage (flat sources, mechanism only; no kit, variant or bind)",
- "asb_manifest": "asbuilt_b178_coll_pd7d.json + rtl/v41rom/ot_v41_rom_elem_q_qxpq_w10_gb_split.sv (private copy; the committed manifest fails elaboration)",
+ "asb_manifest": {
+  "name": "work/diag/m.json (private copy, not committed; deleted with the worktree)",
+  "sha256": "e19cb97b080577a3ce5752513d743ac2f9202406106ca00cd968103cb4fc70c0",
+  "base_manifest": "physical/die_plan/s81/bind/asbuilt_b178_coll_pd7d.json at e6ab1e1af04",
+  "added_to_files_and_prefer": "rtl/v41rom/ot_v41_rom_elem_q_qxpq_w10_gb_split.sv",
+  "other_edits": "base \"../..\"; map_file re-based to work/diag",
+  "recreated_check": "12-03: recreated by this recipe; regen gives the same staged manifest path and sha256 as frame_lag_record.json (4e2a268be55adbbc1a2e71d19b3d27a192ff1ac5c7a1f4bfd641dcb19d6bbd1c)",
+  "note": "the committed default manifest fails the as-built extraction without that file; not changed here (S81 die owner)"
+ },
  "verdicts": {
   "on: member check": "PASS",
   "on: as-built calendar x,nx": "PASS (+1 on 12 pairs)",

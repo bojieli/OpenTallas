@@ -119,6 +119,21 @@ class DieConsumerOption(unittest.TestCase):
         self.assertEqual([(e['scope'], e['delta_cycles']) for e in lag['entries']], [('frame:col_h9:station:u_t0', 1)])
         for k in ('results', 'outputs', 'new_plan', 'rebuild'):
             self.assertEqual(on[k], off[k], k)
+        # coverage honesty: the unobserved members are declared not exact, so exact_check cannot answer PASS
+        self.assertIs(on['exact']['x_die_consumer']['exact'], False)
+        self.assertEqual(on['exact']['x_die_consumer']['not_exact_members'], ['u_t0.cc', 'u_t0__payload.o'])
+        self.assertEqual(on['exact']['x_unobserved'], s81_col.not_exact(members))
+        text = ' '.join('%s %s' % (c['member'], c['consumer']) for c in on['exact']['x_unobserved'])
+        for want in ('u_t0.cc die:element go pins', 'u_t0.cc die:BF f_prog', 'u_t0__payload.o die:as-built'):
+            self.assertIn(want, text)
+
+
+class ConsumerRow(unittest.TestCase):
+    def test_row_marks_the_same_cells_not_exact_and_names_the_hand_steps(self):
+        row = json.load(open(os.path.join(ROOT, 'physical/die_plan/s81/diecomp/consumer_frame_lag.row.json')))
+        self.assertEqual(row['x_exact_status'], 'NOT-EXACT')
+        self.assertEqual(row['x_not_exact'], s81_col.not_exact(['u_t0.cc', 'u_t0.xa', 'u_t0.xb', 'u_t0__payload.o']))
+        self.assertTrue(os.path.isfile(os.path.join(ROOT, row['x_hand_steps'])), row['x_hand_steps'])
 
 if __name__ == '__main__':
     unittest.main()

@@ -6,7 +6,8 @@
                    [--die-consumer MANIFEST]   (default off: the response is unchanged without it)
 --die-consumer: the exact block also names the die-level consumer of the lag (tools/s81_dv/frame_lag_regen.py, run by
 bind_s81_current.sh with FRAME_LAG set): its regeneration from this response's lag, its check with one must-fail control
-per word member and for a stale calendar, and the bench mutant of each member (exact_check: x_die_consumer).
+per word member and for a stale calendar, and the bench mutant of each member (exact_check: x_die_consumer).  Cells of that path no run
+has observed (NOT_EXACT) are declared in x_unobserved: exact_check answers CHECK-BLIND at best, never PASS.
 
 A request bundle is mapped to the frame generator with no per-type table: the start instance named in the bound netlist
 (u_bound.u_u_[r<n>_]<inst>...) is looked up in the plan-kit module <master>_l4_lp_r<n>; a column station (u_t<k>, its
@@ -126,6 +127,16 @@ def probe(a):
 
 
 DIE_TOOL = 'tools/s81_dv/frame_lag_regen.py'
+# cells of the die-consumer path no run has observed (measured on col_h9 u_t0): (member suffix, consumer, why).  Never
+# reported exact / PASS.
+NOT_EXACT = (('.cc', 'die:element go pins (14 elements)', 'cc to go: the lock-step never pulses go (DIECOMP/T2)'),
+             ('.cc', 'die:BF f_prog pins (u_e4, u_e8)', 'silent in the lock-step (DIECOMP/T2)'),
+             ('.cc', 'die:u_c* and u_s* pins', 'the bench has no probe on them (DIECOMP/T2)'),
+             ('__payload.o', 'die:as-built frame calendar', 'BF fronts are not scheduled: the dropped payload passed'))
+
+
+def not_exact(members):
+    return [{'member': m, 'consumer': c, 'why': w} for m in members for suffix, c, w in NOT_EXACT if m.endswith(suffix)]
 
 
 def die_consumer(a, req, results, members, env, exact, sh):
@@ -144,6 +155,9 @@ def die_consumer(a, req, results, members, env, exact, sh):
                            '{out}/die']]
     exact['x_die_consumer'] = {'tool': DIE_TOOL, 'lag': lagp, 'manifest': a.die_consumer, 'members': members,
                                'scopes': sorted({e['scope'] for e in table['entries']})}
+    cells = not_exact(members)
+    exact['x_die_consumer'].update(exact=False, not_exact_members=sorted({c['member'] for c in cells}))
+    exact['x_unobserved'] = cells
 
 
 def apply(a):
