@@ -184,16 +184,20 @@ class World:
 # ------------------------------------------------------------ job scripts
 def measure_script(st, jobdir, tool=HERE):
     die, t, k = st["die"], st["type"], st["kit"]
-    r = "%s/%s/%s/%s" % (DRIVER, die, t, jobdir.parent.name + "-" + jobdir.name)
+    # Different batch stamps can measure the same type in a directory named measure1.
+    attempt = hashlib.sha256(str(jobdir.resolve()).encode()).hexdigest()[:12]
+    r = str(DRIVER / die / t / (jobdir.name + "-" + attempt))
     ssh = "ssh -o ControlPath=none %s" % Q(k["host"])
     stage = " ".join("--stage %s" % Q(x) for x in (r, k["dir"]))
     return "\n".join([
-        "set -u",
-        "%s %s || exit 90" % (ssh, Q("mkdir -p %s/tool %s/out" % (r, r))),
-        "tar -C %s --exclude=__pycache__ -cf - . | %s %s || exit 90" % (Q(str(tool)), ssh, Q("tar -C %s/tool -xf -" % r)),
-        # the current post-place measure scripts, for kits too old to dump their endpoints themselves
-        "(cd %s && tar -cf - $(ls tt_setup_repair.tcl tt_path_dump.tcl loop_strip.tcl 2>/dev/null)) | %s %s || exit 90"
-        % (Q(str(Path(tool).parent / "die_plan")), ssh, Q("mkdir -p %s/tool/die_plan && tar -C %s/tool/die_plan -xf -" % (r, r))),
+        "set -uo pipefail",
+        "%s %s || exit 90" % (ssh, Q("mkdir -p %s/tool %s/die_plan %s/out" % (r, r, r))),
+        # Immutable RT archives record the source directory mode on ".".
+        "tar -C %s --exclude=__pycache__ -cf - . | %s %s || exit 90"
+        % (Q(str(tool)), ssh, Q("tar --no-overwrite-dir -C %s/tool -xf -" % r)),
+        # The classifier also looks beside its tool directory for the post-place Tcl.
+        "tar -C %s -cf - tt_setup_repair.tcl tt_path_dump.tcl loop_strip.tcl | %s %s || exit 90"
+        % (Q(str(Path(tool).parent / "die_plan")), ssh, Q("tar -C %s/die_plan -xf -" % r)),
         # --disk: the job writes reports and one netlist-fact file (< 1 GB); the default 20 GB holds it on a filling disk
         "ot-run --mem %d --threads 2 --disk 3 --hosts %s --dir %s %s -- python3 -B %s/tool/classify.py run --die %s --type %s --kit %s --host %s --iter %d --out %s/out"
         % (CLASSIFY_MEM, Q(k["host"]), Q(r), stage, r, die, Q(t), Q(k["dir"]), Q(k["host"]), st["iter"], r),
