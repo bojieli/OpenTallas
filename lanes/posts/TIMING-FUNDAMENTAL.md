@@ -212,3 +212,4 @@ Pre-existing items found, NOT fixed here: (a) qb_pin_cycle's emission_delta has 
 (b) bound base566 liberty view has 1 register xai->xa, current RTL/calendar count 2; (c) regenerated plan_kit differs from the
 committed file (36/68 lines); (d) committed col_h9_schedule.json has stale source hashes. Die-level compiler adoption of the
 per-frame calendar is not part of this work.
+- 2026-12-03 16:28 PST DONE [TIMING-FUNDAMENTAL] ot-run oth-ubuntu-4138204-1796342263 on tolerant-swine: rc=0 after 1873 s, ended 16:28:53, log /home/ubuntu/TIMING-FUNDAMENTAL/gen/logs/s3_lock_stg.log, cmd: --mem 14 --threads 16 --disk 15 --hosts localhost --dir /srv/opentallas-scratch2/claude/TIMING-FUNDAMENTAL/gen -- bash -c cd /srv/opentallas
