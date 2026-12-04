@@ -354,6 +354,11 @@ class Loop:
         s = self.st
         new_kit = given != s["kit0"] and given != s["kit"]
         changed = s.get("inputs") != self.inputs()
+        # a launch failure is also judged against the adapters / launcher that LAUNCHED it (a later call records it)
+        if s["verdict"] == "REBUILD-FAILED" and (s.get("rebuild_failed") or {}).get("adapters") != self.inputs()["adapters"]:
+            self.note("the adapters / launcher changed since the failed launch: retry")
+            s.update(step="measure", verdict="RUNNING", job=None, errors=0, stuck={}, refused={})
+            s.pop("rebuild_failed", None)
         if new_kit:
             self.note("new kit given %s:%s" % (given["host"], given["dir"]))
             s.update(kit0=given, kit=dict(given), step="measure", verdict="RUNNING", job=None, errors=0, stuck={}, refused={}, iter=s["iter"] + 1)
@@ -651,12 +656,13 @@ class Loop:
             return self.rebuild_failed(sha, "exit 0 but %s (%s/log)" % (e, d))
         self.note("rebuild launched: %s:%s %s" % (nk["host"], nk["dir"], unit))
         s.pop("rebuild_failed", None)
-        s.update(before_rebuild={"kit": s["kit"], "iter": s["iter"]}, rebuild_spec=spec, rebuild_sha=sha,
+        s.update(before_rebuild={"kit": s["kit"], "iter": s["iter"]}, rebuild_spec=spec, rebuild_sha=sha, rebuild_inputs=self.inputs()["adapters"],
                  kit=nk, kit_unit=unit, new_kit=True, iter=s["iter"] + 1, step="measure", refused={}, errors=0)
         return WAIT
 
     def rebuild_failed(self, sha, reason):
-        self.st["rebuild_failed"] = {"response_sha": sha, "reason": reason.split(" (response unchanged")[0]}
+        self.st["rebuild_failed"] = {"response_sha": sha, "reason": reason.split(" (response unchanged")[0],
+                                     "adapters": self.st.pop("rebuild_inputs", None) or self.inputs()["adapters"]}
         self.st["verdict"] = "REBUILD-FAILED"
         self.st["reason"] = reason
         self.st["step"] = "apply"      # a re-opened loop asks the adapter again and rebuilds only a changed response
