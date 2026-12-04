@@ -609,3 +609,4 @@
 - 2026-12-04 09:55 PST HOST-DOWN epyc13 since 12-04 17:53 UTC: timeout
 - 2026-12-04 09:55 PST HOST-UP epyc13 after 1 min
 - 2026-12-04 10:16 PST HOST-DOWN hub since 12-04 18:08 UTC: Timeout, server 185.8.106.226 not responding.
+- 2026-12-04 10:17 PST HOST-UP hub after 8 min
