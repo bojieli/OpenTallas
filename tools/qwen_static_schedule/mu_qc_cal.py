@@ -154,13 +154,13 @@ def check_unit_windows(cal, front):
                         per.setdefault(res, []).append((r0 + k * H, r0 + bb - a + k * H, u, n))
     bad = []
     for res, lst in sorted(per.items()):
-        lst.sort()
-        if res in M.SELF_OK:
-            lst = sorted({(a, b, u, None) for a, b, u, _ in lst})
-        for x, y in zip(lst, lst[1:]):
-            if y[0] < x[1] and not (res in M.SELF_OK and x[2] == y[2]):
-                bad.append(f"unit collision on {res}: user {x[2]} {x[3]} [{x[0]},{x[1]}) and user {y[2]} {y[3]} [{y[0]},{y[1]})")
-                break
+        if res in M.SELF_OK:                  # one user's own events may share; two users' not, nested ones included
+            pairs = [(x + (None,), y + (None,)) for x, y in M.other_user_overlaps({(a, b, u) for a, b, u, _ in lst})]
+        else:                                 # nothing may share: sorted neighbours disjoint <=> all pairs disjoint
+            lst.sort()
+            pairs = [(x, y) for x, y in zip(lst, lst[1:]) if y[0] < x[1]]
+        for x, y in pairs[:1]:
+            bad.append(f"unit collision on {res}: user {x[2]} {x[3]} [{x[0]},{x[1]}) and user {y[2]} {y[3]} [{y[0]},{y[1]})")
     return bad
 
 

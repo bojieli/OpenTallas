@@ -31,6 +31,7 @@ Every timing input names its source; a missing input refuses the compile (Schedu
 """
 from __future__ import annotations
 
+import bisect
 import importlib.util
 import json
 import math
@@ -298,9 +299,31 @@ def single_user_period(p, layers=36):
 SELF_OK = ("kv.lp",)   # MU-KV-BOOT: resources whose windows may overlap the SAME user's (one context's own events)
 
 
+def other_user_overlaps(items):
+    """items (a, b, user, ...) of one resource on which one user's own intervals may share edges: every item that
+    overlaps an item sorted before it of ANOTHER user, as (that item, item); empty iff no two users share an edge.  The
+    sweep keeps the latest-ending item and the latest-ending item of any other user than that one, so an interval
+    nested in a permitted same-user overlap hides nothing (comparing sorted neighbours only did: KV-CAL2-K 12-03).
+    Half open: abutting is legal; a zero-length item clashes strictly inside another."""
+    top = alt = None
+    out = []
+    for y in sorted(items):
+        x = alt if top is not None and top[2] == y[2] else top
+        if x is not None and y[0] < x[1]:
+            out.append((x, y))
+        if top is None or y[1] > top[1]:
+            if top is not None and top[2] != y[2]:
+                alt = top
+            top = y
+        elif y[2] != top[2] and (alt is None or y[1] > alt[1]):
+            alt = y
+    return out
+
+
 class Reservations:
     def __init__(self):
         self.r = {}
+        self.longest = {}                                           # SELF_OK resources: longest interval held
 
     def collides(self, wins, t0, owner=None):
         for res, iv in wins.items():
@@ -309,6 +332,13 @@ class Reservations:
                 continue
             for a, b in iv:
                 A, B = a + t0, b + t0
+                if res in SELF_OK:       # one owner's intervals may nest: ends are not sorted, no bisect on them
+                    i = bisect.bisect_left(have, (A - self.longest[res],))
+                    while i < len(have) and have[i][0] < B:
+                        if have[i][1] > A and (owner is None or have[i][2] != owner):   # own ones are no clash
+                            return (res, A, B, have[i])
+                        i += 1
+                    continue
                 # have is a sorted list of disjoint intervals
                 lo, hi = 0, len(have)
                 while lo < hi:
@@ -317,19 +347,17 @@ class Reservations:
                         lo = m + 1
                     else:
                         hi = m
-                if res in SELF_OK and owner is not None:           # kv.lp: unit windows, own ones are no clash
-                    while lo < len(have) and have[lo][0] < B and have[lo][2] == owner:
-                        lo += 1
                 if lo < len(have) and have[lo][0] < B:
                     return (res, A, B, have[lo])
         return None
 
     def add(self, wins, t0, owner):
-        import bisect
         for res, iv in wins.items():
             lst = self.r.setdefault(res, [])
             for a, b in iv:
                 bisect.insort(lst, (a + t0, b + t0, owner))
+                if res in SELF_OK:
+                    self.longest[res] = max(self.longest.get(res, 0), b - a)
 
     def earliest(self, wins, t, owner=None):
         while True:
@@ -828,9 +856,8 @@ def check_kv_programme(rows, gaps, starts, period=None):
     ws = sorted((a % period, a % period + b - a, u, k, s) for a, b, u, k, s in win) if period else sorted(win)
     if period:                      # KV-BOOT 12-03: windows at their residues (a filler's token may lie frames beyond H)
         ws = sorted(ws + [(a + period, b + period, u, k, s) for a, b, u, k, s in ws])
-    for x, y in zip(ws, ws[1:]):
-        if y[0] < x[1] and y[2] != x[2]:
-            raise ScheduleError(f"KV attention service windows overlap: {x} {y}")
+    for x, y in other_user_overlaps(ws):    # one user's own windows may overlap, nested ones included
+        raise ScheduleError(f"KV attention service windows overlap: {x} {y}")
     gs = sorted((g[0] % period,) + g[1:] for g in gos) if period else sorted(gos)
     if period:
         gs = gs + [(g[0] + period,) + g[1:] for g in gs]
