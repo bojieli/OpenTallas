@@ -536,7 +536,7 @@ def main():
             "_default": {"util": 0.55, "sigmax": "M7", "face_flops": True},
             var: {"face_skip": ["rel_i"],
                   "clock_taps": {"core_taps": [[CORE_TAPS[k][0], f"u_head{head}_e{k}"] for k in EVEN],
-                                 "follow": ["^(rl_|u_rt_|rs0_|rs_)", "(^|[./])u_rt[_a-z0-9]*[./]"]},
+                                 "follow": ["^(rl_|u_rs_|u_rt_|rs0_|rs_)"]},
                   "timed_face": {"buses": timed, "ruling": "REP-KV tile contract (owner-approved KV redesign 2026-12-03)",
                                  "reason": "front buses and the near/far result leave from signed-core / score port flops; the "
                                            "broadcast taps its own feed-through bus, so those rank pins share their input with the tap (rank + local tap / transparent-low latch "

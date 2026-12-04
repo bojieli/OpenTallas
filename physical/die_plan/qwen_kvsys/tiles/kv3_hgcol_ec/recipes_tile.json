@@ -28,8 +28,7 @@
     ]
    ],
    "follow": [
-    "^(rl_|u_rt_|rs0_|rs_)",
-    "(^|[./])u_rt[_a-z0-9]*[./]"
+    "^(rl_|u_rs_|u_rt_|rs0_|rs_)"
    ]
   },
   "timed_face": {
