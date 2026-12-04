@@ -166,3 +166,13 @@ def test_unknown_host_rc2_before_any_ssh(monkeypatch, tmp_path, capsys):
     monkeypatch.setattr(m.sys, "argv", ["ot-tools-sync", "materialize", FULL, "--hosts", "epyc7,epyc12"])
     assert m.main() == 2
     assert calls["mat"] == 0 and "ssh" not in calls
+
+
+def test_low_disk_host_is_a_warning_unless_every_host_skips(monkeypatch, tmp_path):
+    m = load()
+    setup(m, monkeypatch, tmp_path)
+    monkeypatch.setattr(m, "host_sync", lambda h, n, p, do_flip=True, **k: (False, "SKIP 31 GB free < 50 GB; not copied") if h == "epyc7" else (True, ""))
+    monkeypatch.setattr(m, "run", lambda cmd, **k: __import__("types").SimpleNamespace(returncode=1 if "test -f" in " ".join(cmd) else 0, stdout="", stderr=""))
+    lines, failed = m.materialize_only([FULL], ["epyc7", "intel1"])
+    assert not failed and any("epyc7 FAILED SKIP" in l for l in lines)
+    assert m.materialize_only([FULL], ["epyc7"])[1]

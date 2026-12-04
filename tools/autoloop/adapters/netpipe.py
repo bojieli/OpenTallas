@@ -6,8 +6,8 @@
   netpipe.py rebuild --apply DIR [--dry]         the response's rebuild.spec, run on the hub from the driver tree root
 
 The insertion happens in the kit flow (tools/netpipe/netpipe_kit.py): rebuild = a PRIVATE copy of the failing kit on its host,
-opted in with OT_NETPIPE=1 and NP_REQUEST, run with goal route = sign-off.  The hook iterates by itself through CTS / GRT and stops
-before detailed route until hub lanes/GEOM-REVIEW.md has a verdict naming the placed DB (netpipe_odb=<sha>, written by an
+opted in with OT_NETPIPE=1 and NP_REQUEST, run with goal route = sign-off.  ONE insertion per kit (the driver is the only iterator;
+for a CTS / GRT / route request the failing stage DB is the tool's report); the kit stops before detailed route until hub lanes/GEOM-REVIEW.md has a verdict naming the placed DB (netpipe_odb=<sha>, written by an
 independent reviewer, never by this tool); rebuild then says HOLD: WAIT-VISUAL, and runs the same kit again once the verdict is in.
 Nothing here claims equivalence: EQUIVALENCE_PENDING.json in the kit.
 Lag in the response is the ASK (x_predicted); the built lag is KIT/netpipe_lag.json.  Stdlib only; idempotent.
@@ -31,6 +31,7 @@ TREE = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 KITS = os.environ.get("NETPIPE_KITS", "/srv/opentallas-scratch2/claude/NETPIPE/kits")
 OTRUN = os.path.expanduser("~/.local/bin/ot-run")
 CUTS = ("FF", "PORT", "RESEAT")
+REPORT_DB = {"cts": "4_cts.odb", "grt": "5_1_grt.odb", "route": "5_route.odb"}
 MIN_FREE_GB = 150
 Q = shlex.quote
 
@@ -93,27 +94,35 @@ def plan_rebuild(req, mem=32, threads=8, disk=40, kits=KITS):
     unit = "netpipe-%s" % tag.replace("_", "-")
     prepare = " && ".join([
         "set -e",
-        "test -f %s/config.mk" % Q(kit), "test -f %s/../run_kit.sh" % Q(kit),
+        "test -f %s/config.mk" % Q(kit), "test -f %s/../run_kit.sh || test -f %s/../run_kit.orig.sh" % (Q(kit), Q(kit)),
         "mkdir -p %s" % Q(kits),
         "{ [ $(df -BG --output=avail %s | tail -1 | tr -dc 0-9) -ge %d ] || { echo 'NO-HOST: kit host below the disk floor'; exit 3; }; }" % (Q(kits), MIN_FREE_GB),
         "mkdir -p %s/tool" % Q(root)])
-    # the copy's earlier verdicts and post-place stages move aside (kept); a placed DB is reused: stage resume from CTS
+    # the copy's earlier verdicts and post-place stages move aside (kept); a placed DB is reused: stage resume from CTS.  A
+    # request from CTS or later keeps that stage's DB as the tool's report; the earlier cuts' state stays in netpipe/np.
+    stage, report = req["kit"].get("stage", "place"), ""
+    if stage in REPORT_DB:
+        name = os.path.basename(req["kit"].get("db") or "") or REPORT_DB[stage]
+        report = " --report netpipe/prior/%s" % Q(name)
     finish = "\n".join([
         "set -e",
         "[ -f %(r)s/ready ] && exit 0" % {"r": Q(root)},
         # a copy an earlier call left half prepared is set aside, never reused
         "[ ! -e %s ] || mv %s %s.old.$$" % (Q(new), Q(new), Q(new)),
         "cp -a --reflink=auto %s %s" % (Q(kit), Q(new)),
-        "cp %s/../run_kit.sh %s/run_kit.orig.sh" % (Q(kit), Q(root)),
+        "if [ -f %s/../run_kit.orig.sh ]; then cp %s/../run_kit.orig.sh %s/run_kit.orig.sh; else cp %s/../run_kit.sh %s/run_kit.orig.sh; fi"
+        % (Q(kit), Q(kit), Q(root), Q(kit), Q(root)),
         "cd %s" % Q(new),
+        "[ ! -d netpipe/prior ] || mv netpipe/prior netpipe/prior.$$",
         "mkdir -p netpipe/prior",
-        "for f in FAIL_* PROBE* signoff signoff_* place_setup_stop.json netpipe_iters.tsv netpipe/iter_state.json resume.json "
+        "rm -f netpipe/report_done netpipe/post_nogain WAIT-VISUAL-NETPIPE",
+        "for f in FAIL_* PROBE* signoff signoff_* place_setup_stop.json netpipe_iters.tsv resume.json "
         "run/results/asap7/*/base/[456]_*; do [ ! -e \"$f\" ] || mv \"$f\" netpipe/prior/; done",
         "if ls run/results/asap7/*/base/3_place.odb >/dev/null 2>&1; then printf "
         "'{\"start\":\"cts\",\"reused_steps\":[\"synth\",\"floorplan\",\"place\"],\"source\":{\"host\":\"%s\",\"kit\":\"%s\"}}\\n' > resume.json; fi"
         % (host, kit),
-        "%s/tool/netpipe/netpipe_kit_hook.sh enable %s %s/run_kit.orig.sh --mode post --prior-fail --request %s/cut_request.json"
-        % (Q(root), Q(new), Q(root), Q(root)),
+        "%s/tool/netpipe/netpipe_kit_hook.sh enable %s %s/run_kit.orig.sh --mode post --prior-fail --request %s/cut_request.json "
+        "--iter %d%s" % (Q(root), Q(new), Q(root), Q(root), req.get("iter", 0), report),
         "touch %s/ready" % Q(root)])
 
     def launch(goal):

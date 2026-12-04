@@ -570,6 +570,33 @@ def test_alternate_host_that_cannot_take_the_job_falls_back_to_the_home_host(tmp
     assert q["verdict"] == "GREEN" and "epyc13" in seen and q["checks"][0]["host"] == "epyc13" and "moved_failed" in q["checks"][0]
 
 
+def test_draining_home_host_moves_the_check_to_an_alternate(tmp_path, monkeypatch):
+    """RT-DISK-1204: LEC on a draining epyc2 (load too low for pick_host) made every qualification INFRA."""
+    seen = []
+
+    def runner(c, rt, work, timeout, ref=""):
+        seen.append(c["host"])
+        if c["host"] == "epyc2":
+            return {"status": "INFRA", "rc": 78, "detail": "NOT-RUN every requested host is draining"}
+        assert "--hosts epyc7" in c["cmd"]
+        return {"status": "PASS", "rc": 0, "fails": {}, "warns": {}}
+    monkeypatch.setattr(Q, "run_die", runner)
+    monkeypatch.setattr(Q, "clean_remote", lambda host, wd: None)
+    monkeypatch.setattr(Q, "pick_host", lambda c, call=None, need_rt=(): c)
+    suite = tmp_path / "s.json"
+    suite.write_text(json.dumps({"id": "t", "checks": [{"id": "PRE:x", "kind": "die", "die": "x", "host": "epyc2", "alt_hosts": ["epyc7"],
+                                                         "timeout_s": 10, "cmd": "ot-run --hosts epyc2"}]}))
+    (tmp_path / "cand").mkdir(); (tmp_path / "ref").mkdir()
+    q = Q.qualify(tmp_path / "cand", tmp_path / "ref", suite, work=tmp_path / "w", self_check=False)
+    assert q["verdict"] == "GREEN" and q["checks"][0]["host"] == "epyc7" and "epyc2" in seen
+
+
+def test_missing_snapshot_is_infra_not_a_candidate_failure():
+    out = "python3: can't open file '/srv/opentallas-scratch2/claude/rt/abc/tools/fleet/ot-run': [Errno 2] No such file or directory"
+    assert Q.infra_reason(out, 2).startswith(Q.NO_SNAPSHOT)
+    assert not Q.infra_reason("usage error", 2)
+
+
 def test_pick_host_needs_the_runtime_on_the_alternate():
     import types
 

@@ -142,6 +142,14 @@ class T(unittest.TestCase):
             self.assertEqual(C.load_lag(p, "S81"), t4)
             self.assertRaises(C.CutError, C.load_lag, p, "KV")
 
+    def test_applied_without_a_proof_block_is_legal_but_a_partial_block_is_not(self):
+        r = request()
+        p = response(r)
+        p["exact"] = {}
+        self.assertEqual(C.check_response(p, r), [])
+        p["exact"] = {"bench_off": ["a"]}
+        self.assertTrue(any("exact." in e for e in C.check_response(p, r)))
+
     def test_lock(self):
         r = request()
         p = response(r)

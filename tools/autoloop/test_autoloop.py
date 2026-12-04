@@ -575,6 +575,38 @@ class T(unittest.TestCase):
         e = list(C.load_lock(C.lock_path(str(self.root / "tree"), "QC"), "QC")["entries"].values())[0]
         self.assertEqual((e["x_predicted"], e["x_asbuilt"]["bind_sha"]), (False, "b"))
 
+    def test_fallback_inserter_when_the_generator_refuses_a_stage(self):
+        C.write_json({"schema": C.FAMILIES_SCHEMA, "families": [{"type": "col_x|qc_x", "die": d, "family": "f", "adapter": ["python3", "a.py"],
+                      "fallback": ["python3", "np.py"]} for d in ("QC", "S81")]}, str(self.fam))
+        scripts = []
+        real = self.w.submit
+
+        def submit(d, unit):
+            if "-apply" in unit:
+                scripts.append((d / "apply.sh").read_text())
+                self.w.refuse = set() if "np.py" in scripts[-1] else {"stage"}
+                self.w.reason = "NO-GENERATOR-KNOB: no knob"
+            real(d, unit)
+        self.w.submit = submit
+        lp = self.loop(t="qc_x")
+        self.assertEqual(lp.run(), A.WAIT)
+        self.assertEqual(["np.py" in x for x in scripts], [False, True])
+        self.assertIn("FF:u_t0.xa=stage", lp.st["history"][0]["applied"])
+        self.assertIn("rebuild", self.w.calls)
+        # a held family never reaches the fallback
+        self.w = FakeWorld()
+        scripts.clear()
+        real = self.w.submit
+        self.w.submit = submit
+        lp = self.loop("S81")
+        lp.run()
+        self.assertFalse(any("np.py" in x for x in scripts))
+
+    def test_hub_spec_rewrites_relative_and_absolute_apply_dirs(self):
+        t = Path("/x/tree")
+        for spec in ("python3 a.py rebuild --apply results/o/it0", "python3 b.py --apply /x/tree/results/o/it0"):
+            self.assertTrue(A.hub_spec(spec, "/x/tree/results/o/it0", t, "/hub/apply1").endswith("--apply /hub/apply1"), spec)
+
     def test_stale_paths_is_not_a_pass(self):
         real = self.w.submit
 

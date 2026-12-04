@@ -357,6 +357,12 @@ def exact_script(tree, apply_out, resp, jobdir, adopt=None, host=None):
         "exit $rc", ""])
 
 
+def hub_spec(spec, apply_out, tree, hub_dir):
+    """rebuild.spec of an apply run on another host: its apply dir (absolute or relative to the tree) -> the hub copy"""
+    out = spec.replace(str(apply_out), str(hub_dir))
+    return out.replace(os.path.relpath(str(apply_out), str(tree)), str(hub_dir))
+
+
 def runnable(spec, tree):
     """is rebuild.spec a command line (and not a description)?  Its first word after VAR=value must name a program."""
     if not spec or "\n" in spec.strip():
@@ -622,6 +628,10 @@ class Loop:
         # the insertion step is pluggable: an external command with the same contract (cut_request in, cut_response out)
         fam = {"family": "external", "adapter": shlex.split(s["apply_cmd"])} if s.get("apply_cmd") else \
             C.lookup_family(self.die, self.type, self.families)
+        if fam is not None and s.get("fallback_iter") == s["iter"]:
+            base = C.lookup_family(self.die, self.type, self.families) or {}
+            if base.get("fallback"):
+                fam = {"family": "fallback", "adapter": base["fallback"]}
         if fam is None:
             return self.stuck("NO-ADAPTER: no families.json entry for %s %s" % (self.die, self.type),
                               {b: "NO-ADAPTER" for b in s["history"][-1]["bundles"]})
@@ -651,8 +661,10 @@ class Loop:
         resp = C.load_response(str(d / "cut_response.json"), sent)
         s["errors"] = 0
         s["response"] = str(d / "cut_response.json")
-        missing = E.missing_consumers(sent, resp)
         byid = {q["id"]: q for q in sent["requests"]}
+        if self.try_fallback(sent, resp, byid):
+            return None
+        missing = E.missing_consumers(sent, resp) + s.get("fallback_missing", {}).get(str(s["iter"]), [])
         retry, applied = False, []
         for r in resp["results"]:
             q = byid[r["id"]]
@@ -684,6 +696,25 @@ class Loop:
         self.open_equivalence(sent, resp, missing)
         s["step"] = "rebuild"
         return None
+
+    def try_fallback(self, sent, resp, byid):
+        """families.json "fallback" (netpipe, the netlist stage inserter): when the family generator applied NOTHING and
+        refused a stage only for lack of a knob or consumer, the same request goes to the fallback.  Never a held family."""
+        s = self.st
+        base = C.lookup_family(self.die, self.type, self.families) or {}
+        if not base.get("fallback") or s.get("fallback_iter") == s["iter"] or held(self.die, self.type):
+            return False
+        if any(r["status"] != "REFUSED" for r in resp["results"]):
+            return False
+        why = [r for r in resp["results"] if byid[r["id"]]["construct"] == "stage" and
+               r["reason"].startswith(("NO-GENERATOR-KNOB", "NO-CONSUMER"))]
+        if not why:
+            return False
+        s["fallback_iter"] = s["iter"]
+        s.setdefault("fallback_missing", {})[str(s["iter"])] = E.missing_consumers(sent, resp)
+        self.note("the family generator refused every request (%d stage ask(s) for lack of a knob / consumer): trying the fallback %s"
+                  % (len(why), " ".join(base["fallback"])))
+        return True
 
     def not_run(self, d):
         log = (d / "log").read_text(errors="replace") if (d / "log").is_file() else ""
@@ -851,7 +882,7 @@ class Loop:
                 self.sync_equivalence()                      # the marker exists before the build does
             if remote(s.get("exec_host")):
                 hub_dir = str(Path(s["response"]).parent)
-                return rebuild_script(REPO, spec.replace(s["apply_out"], hub_dir), s, Path(hub_dir), d)
+                return rebuild_script(REPO, hub_spec(spec, s["apply_out"], self.tree, hub_dir), s, Path(hub_dir), d)
             return rebuild_script(self.tree, spec, s, Path(s["response"]).parent, d)
         rc, d = self.job("rebuild", script)
         if rc is None:
@@ -881,7 +912,7 @@ class Loop:
         s.pop("rebuild_failed", None)
         if remote(s.get("exec_host")):
             s["rebuild_root"] = str(REPO)
-            spec = spec.replace(s["apply_out"], str(Path(s["response"]).parent))
+            spec = hub_spec(spec, s["apply_out"], self.tree, Path(s["response"]).parent)
         s.update(before_rebuild={"kit": s["kit"], "iter": s["iter"]}, rebuild_spec=spec, rebuild_sha=sha, rebuild_inputs=self.inputs()["adapters"],
                  kit=nk, kit_unit=unit, new_kit=True, iter=s["iter"] + 1, step="measure", refused={}, errors=0)
         return WAIT

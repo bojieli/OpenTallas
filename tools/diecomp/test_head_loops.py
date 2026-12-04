@@ -113,3 +113,43 @@ def test_plus_one_on_a_loop_lane_changes_the_bench_parameters(lane):
     base = json.loads(REC.read_text())
     cyc[lane] += 1
     assert L.bench_defines(L.derive(raw, cyc), native, base) != L.bench_defines(base, native, base)
+
+
+def calendar():
+    sys.path.insert(0, str(ROOT / 'tools'))
+    from s81_head.lep_calendar_1113 import lep_calendar as C
+    return C
+
+
+def die_rtt(r):
+    return tuple(x['rx_rtt'] for x in r['loops'])
+
+
+def test_credit_ok_live_w14a_unchanged():
+    C = calendar()
+    live = C.live_stages()
+    assert live.die_rx_rtt == (14, 24, 24, 21) and live.credit_ok()
+    assert live.credit_ok(rx_rtt=die_rtt(rec('w14a')[0]))
+
+
+def test_credit_ok_east_split_needs_32():
+    C = calendar()
+    rtt = die_rtt(rec('split855')[0])
+    live = C.live_stages()
+    assert live.kcred == 28 and not live.credit_ok(rx_rtt=rtt)
+    assert C.replace(live, kcred=32).credit_ok(rx_rtt=rtt)
+    assert live.credit_ok(rx_rtt=None)                  # the live die itself still passes
+    # the native-stage form is blind to the seam lanes: that was the hole
+    assert C.replace(live, die_rx_rtt=None).credit_ok()
+
+
+@pytest.mark.parametrize('lane', ['L10', 'L2', 'L11', 'L3', 'L12', 'L4', 'L13', 'L5'])
+def test_credit_ok_plus_one_on_split_lanes_1_2_fails_at_the_hard_maximum(lane):
+    C = calendar()
+    raw = plan('split855')
+    cyc = L.lane_table(raw)
+    cyc[lane] += 1
+    rtt = die_rtt(L.derive(raw, cyc))
+    assert max(rtt) == 33 and not C.replace(C.live_stages(), kcred=32).credit_ok(rx_rtt=rtt)
+    with pytest.raises(ValueError):
+        C.replace(C.live_stages(), kcred=33)
