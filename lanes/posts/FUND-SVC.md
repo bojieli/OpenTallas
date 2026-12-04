@@ -1,0 +1,1 @@
+- 2026-12-03 22:45 PST DONE [FUND-SVC] ot-run oth-ubuntu-1653710-1796366706 on tolerant-swine: rc=0 after 134 s, ended 22:45:25, log none, cmd: --mem 4 --threads 4 --dir /srv/opentallas-scratch2/claude/FUND-SVC -- bash /srv/opentallas-scratch2/claude/FUND-SVC/unit/run.sh
