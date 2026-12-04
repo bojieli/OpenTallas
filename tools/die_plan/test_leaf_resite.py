@@ -94,6 +94,37 @@ class Resite(unittest.TestCase):
         self.assertEqual(n, 1)
         self.assertLessEqual(max(abs(sites["r"][0] - x) + abs(sites["r"][1] - y) for x, y in ((100, 100), (500, 100))), 405.0)
 
+    def test_reset_chains_follow_the_type(self):
+        keys = ["u_y_xd_lpad_leafdn_i0_d_0_%d.q" % j for j in range(6)]
+        keys += ["u_y_xd_lpad_leafdn_i0_d_0_%d.q__rs%d" % (j, n) for j in (3, 4, 5) for n in (1, 2)]
+        keys += ["u_y_xd_u_lf0_u_vp_u_rr_rst_n_in_0_%d.q" % j for j in range(3)] + ["u_y_xd_u_lf0_u_vp_u_rr_rst_n_in_0_2.q__rs%d" % n for n in (1, 2)]
+        common, branch, tails, stem, clones = R.reset_chains(dict.fromkeys(keys))
+        self.assertEqual([len(common), len(branch), tails, len(stem), len(clones)], [3, 3, ["rs1", "rs2"], 3, 2])
+
+    def test_face_bit_from_soft_logic_is_carried_not_refused(self):
+        base = tiny()
+        base["internal_stations"] = [dict(conn="bus:up", bits=2, from_um=[600.0, 864.0], to_um=[600.0, 360.0], regs_um=[[300.0, 700.0], [450.0, 780.0]],
+                                          bit_sites_um=[[[300.0, 700.0], [500.0, 360.0]], [[450.0, 780.0], [500.0, 360.0]]], bit_site_cell_um=[1.404, 0.27])]
+        t = copy.deepcopy(base)
+        X = {h["inst"]: (lambda p: list(p)) for h in t["hard_cores"]}
+        rep, ref, _ = R.place_stations(t, base, X, (700.0, 400.0), {("up", 0): (600.0, 864.0), ("up", 1): (601.0, 864.0)})
+        self.assertFalse(ref, ref)
+        row = next(r for r in rep if r["cls"] == "face-per-bit")
+        self.assertEqual([s["bit"] for s in row["soft_sourced"]], [0])
+
+    def test_absent_window_drops_names_only_missing_ports(self):
+        import types
+        saved = {m: sys.modules.get(m) for m in ("gen_phys", "reach_fix")}
+        sys.modules["gen_phys"] = types.SimpleNamespace(tap_pins=lambda P, tn: [("clk", 0, 0), ("clk_t1", 1, 1)])
+        sys.modules["reach_fix"] = types.SimpleNamespace(plan_obj=lambda P, p: P)
+        try:
+            P = dict(clock=dict(tap_window=dict(per_port_ps=dict(t=dict(clk=1, clk_t1=2, clk_t113=3)))))
+            self.assertEqual(R.absent_window_drops(P, "t", "x"), ["clk_t113"])
+            self.assertEqual(R.absent_window_drops(P, "u", "x"), [])
+        finally:
+            for m, v in saved.items():
+                sys.modules.pop(m) if v is None else sys.modules.__setitem__(m, v)
+
     def test_bare_move_is_stale(self):
         """a lane moved without its riders: banks left off their station / under the core fail the check"""
         base = tiny()

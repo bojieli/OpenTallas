@@ -489,6 +489,7 @@ def apply_court(P, tn, rect, mv, root=None, anywhere=False, tries=8):
 # every link over reach is REPORTED with the stage count that would pass (0 cycles are never added here).
 TRACK_OFF = {"R0": [0.108, 0.012], "MY": [0.132, 0.012], "MX": [0.108, 0.012], "R180": [0.132, 0.012]}   # per orientation; gen's macro_grid_snap re-checks
 VP = "u_lf.u_vp."
+LINK_PAT = dict(sw=("u_vs.sw_d",), swr=("u_vsw.o_f", "u_vs.sw_ri"), y=("u_vn.u_b.y", "u_vn.u_b.y_v", "u_vn.u_b.y_i"), vni=("u_vn.u_b.n_pre",))
 
 
 def layout_insts(t, L):
@@ -637,14 +638,15 @@ def place_stations(t, base, X, court, face_pins):
             rep.append(dict(cls="face-block", row=name, bits=N, stages=D, path_um=round(Lp, 1), worst_hop_um=round(w, 1), end=end))
         else:                                  # per-bit seats (leafup): the source pin of a bit = 2*s0 - s1, carried by its core
             cache, worst, lost, owners, dmax = {}, 0.0, 0, {}, 0.0
+            soft, A, carried = [], anchors_of(base), {}
             order = sorted(range(D), key=lambda j: j)
             ends = []
             for i in range(N):
                 c = (2 * old[0][i][0] - old[1][i][0], 2 * old[0][i][1] - old[1][i][1])
                 own = min((max(bx[1] - c[0], 0, c[0] - bx[3]) + max(bx[2] - c[1], 0, c[1] - bx[4]), bx[0]) for bx in H.boxes(base))
-                if own[0] > 40.0:
-                    ref.append(f"{name} bit {i}: source {c} has no core within 40 um")
-                    c1 = list(c)
+                if own[0] > 40.0:                  # soft-logic source: carried like any unplaced soft point (hop still checked)
+                    c1 = list(carry(c, base, t, X, A, carried))
+                    soft.append(dict(bit=i, was=[round(v, 3) for v in c], now=c1))
                 else:
                     c1 = X[own[1]](list(c)) if own[1] in X else list(c)
                     owners[own[1]] = owners.get(own[1], 0) + 1
@@ -677,7 +679,7 @@ def place_stations(t, base, X, court, face_pins):
                 m_ = [round(sum(p[k] for p in bs[j]) / N, 3) for k in (0, 1)]
                 e["regs_um"].append(m_ if H.clear(m_, H.boxes(t)) > 0 else free_site(t, H.boxes(t), m_, 1, rad=80))
             e["to_um"] = [round(sum(p[k] for p in ends) / N, 3) for k in (0, 1)]
-            rep.append(dict(cls="face-per-bit", row=name, bits=N, stages=D, path_um=round(dmax, 1), worst_hop_um=round(worst, 1), source_cores=owners))
+            rep.append(dict(cls="face-per-bit", row=name, bits=N, stages=D, path_um=round(dmax, 1), worst_hop_um=round(worst, 1), source_cores=owners, soft_sourced=soft))
             if worst > HOP + 1e-6:
                 ref.append(f"hop {worst:.0f} um > {HOP:g} on {name} per-bit seats with {D} stages; longest path {dmax:.0f} um needs {need_stages(dmax)} stages")
         e["note"] = (e.get("note") or "") + " | REDESIGN-LEAF face seats re-sited for the drawn core floorplan"
@@ -716,6 +718,21 @@ def relax_sites(sites, todo, _near, peers, free, outline, reach=260.0, step=G):
     return n
 
 
+def reset_chains(rs):
+    """stage names of the two declared reset chains found in relay_sites.  lpad leafdn[594]: `common` stages (one flop),
+    then `branch` stages with one clone per tail rs<n>.  u_vp reset input: `stem` stages, then the `clones` of the last."""
+    num = lambda k: int(re.search(r"_0_(\d+)\.q", k)[1])
+    nat = lambda k: int(k.rsplit("__rs", 1)[1])
+    lp = [k for k in rs if k.startswith("u_y_xd_lpad_leafdn_i0_d_0_")]
+    branch = sorted({k.split("__")[0] for k in lp if "__rs" in k}, key=num)
+    common = sorted((k for k in lp if "__rs" not in k and k not in branch), key=num)
+    tails = ["rs%d" % i for i in sorted({nat(k) for k in lp if "__rs" in k})]
+    vr = [k for k in rs if k.startswith("u_y_xd_u_lf0_u_vp_u_rr_rst_n_in_")]
+    stem = sorted((k for k in vr if "__rs" not in k), key=num)
+    clones = sorted((k for k in vr if "__rs" in k), key=nat)
+    return common, branch, tails, stem, clones
+
+
 def place_relays(t, base, X, court, face_pins):
     """relay_sites (core reset relays, lane reset tree, the leafdn[594] landing reset tree) re-seated on the new geometry.
     No netlist row changes: relay_split / relay_depth stay.  -> (report, legs over reach)"""
@@ -738,7 +755,7 @@ def place_relays(t, base, X, court, face_pins):
         return es and [sum(e["regs_um"][j][k] for e in es) / len(es) for k in (0, 1)]
 
     def link_stage(typ, j, T):
-        pat = dict(sw="u_vs.sw_d", swr="u_vsw.o_f", y="u_vn.u_b.y", vni="u_vn.u_b.n_pre")[typ]
+        pat = LINK_PAT[typ]
         for e in T["internal_stations"]:
             L = str(e.get("launch", ""))
             if L.endswith(pat) and len(e.get("regs_um") or []) > j:
@@ -819,28 +836,33 @@ def place_relays(t, base, X, court, face_pins):
         pts = RT.path(a, b) or [list(a), list(b)]
         L = LR.plen(pts)
         return [list(LR.at(pts, L * (j + 1) / (n + 1))) for j in range(n)]
+    common, branch, tails, stem, clones = reset_chains(rs0)
     heads = [k for k in done if re.match(r"u_lpad_leafdn_i0\.q\[594\]__rs\d+$", k)]
     if heads:
         pin = list(face_pins[("leafdn_i0", 594)])
         cen = [sum(done[k][i] for k in heads) / len(heads) for i in (0, 1)]
-        com = spread(pin, cen, 6)[:3]
-        for j in range(3):
-            done[f"u_y_xd_lpad_leafdn_i0_d_0_{j}.q"] = com[j]
+        com = spread(pin, cen, 2 * len(common))[:len(common)]
+        for key, v in zip(common, com):
+            done[key] = v
         br = []
-        for k in heads:
-            n = k.rsplit("__", 1)[1]
-            s = spread(com[2], done[k][:2], 3)
-            for key, v in ((f"u_y_xd_lpad_leafdn_i0_d_0_3.q__{n}", s[0]), (f"u_y_xd_lpad_leafdn_i0_d_0_4.q__{n}", s[1]), (f"u_lpad_leafdn_i0.r[0][594]__{n}", s[2])):
+        for n in tails:
+            sp = spread(com[-1], done[f"u_lpad_leafdn_i0.q[594]__{n}"][:2], len(branch) + 1)
+            for key, v in zip([f"{x}__{n}" for x in branch] + [f"u_lpad_leafdn_i0.r[0][594]__{n}"], sp):
                 done[key] = v
-            br.append(s)
-        for key, j in (("u_y_xd_lpad_leafdn_i0_d_0_3.q", 0), ("u_y_xd_lpad_leafdn_i0_d_0_4.q", 1)):
-            done[key] = [sum(s[j][i] for s in br) / len(br) for i in (0, 1)]
-    vr = sorted(k for k in rs0 if k.startswith("u_y_xd_u_lf0_u_vp_u_rr_rst_n_in_"))
-    if vr:
-        src = done.get("u_lpad_leafdn_i0.q[594]__rs4") or anchor(rs0[vr[0]])
-        dst = done.get("u_u_lf0_u_vp_u_rr.sync_q[0]__rs1") or done.get("u_u_lf0_u_vp_u_rr.sync_q[0]") or anchor(rs0[vr[-1]])
-        for k, v in zip(vr, spread(src[:2], dst[:2], len(vr))):
+            br.append(sp)
+        for j, key in enumerate(branch):
+            if key in rs0:
+                done[key] = [sum(sp[j][i] for sp in br) / len(br) for i in (0, 1)]
+    if stem:
+        src = done.get("u_lpad_leafdn_i0.q[594]__rs4") or anchor(rs0[stem[0]])
+        ends = [done.get("u_u_lf0_u_vp_u_rr.sync_q[0]__" + c.rsplit("__", 1)[1]) for c in clones]
+        ends = [e for e in ends if e] or [done.get("u_u_lf0_u_vp_u_rr.sync_q[0]") or anchor(rs0[stem[-1]])]
+        dst = [sum(e[i] for e in ends) / len(ends) for i in (0, 1)]
+        for k, v in zip(stem, spread(src[:2], dst, len(stem) + (1 if clones else 0))):
             done[k] = v
+        for c in clones:
+            e = done.get("u_u_lf0_u_vp_u_rr.sync_q[0]__" + c.rsplit("__", 1)[1]) or dst
+            done[c] = spread(done[stem[-1]][:2], e[:2], 1)[0]
     for k in rs0:
         if k not in done:
             done[k] = anchor(rs0[k])
@@ -873,12 +895,16 @@ def place_relays(t, base, X, court, face_pins):
                     r = static(s)
                     if r:
                         out[(k, s)] = md(sites[k], r[0] if T is base else r[1])
-        for n in range(1, 9):
-            ch = [f"u_y_xd_lpad_leafdn_i0_d_0_{j}.q" for j in range(3)] + [f"u_y_xd_lpad_leafdn_i0_d_0_3.q__rs{n}", f"u_y_xd_lpad_leafdn_i0_d_0_4.q__rs{n}", f"u_lpad_leafdn_i0.r[0][594]__rs{n}", f"u_lpad_leafdn_i0.q[594]__rs{n}"]
+        common, branch, tails, stem, clones = reset_chains(rs0)
+        for n in tails:
+            ch = common + [f"{x}__{n}" for x in branch] + [f"u_lpad_leafdn_i0.r[0][594]__{n}", f"u_lpad_leafdn_i0.q[594]__{n}"]
             if all(c in sites for c in ch):
                 out[("pin leafdn[594]", ch[0])] = md(face_pins[("leafdn_i0", 594)], sites[ch[0]])
                 for a, b in zip(ch, ch[1:]):
                     out[(a, b)] = md(sites[a], sites[b])
+        for a, b in list(zip(stem, stem[1:])) + [(stem[-1], c) for c in clones if stem]:
+            if a in sites and b in sites:
+                out[(a, b)] = md(sites[a], sites[b])
         return out
     # a core reset relay stands at its pin; every other relay on an over-reach leg moves to the min-max point of its legs
     fixed = lambda k: bool(re.match(r"u_u_lf0_u\w*?crr\w*/q$", k)) or k not in rs
@@ -1011,12 +1037,11 @@ def apply_layout(P, tn, layout, plan_path, root=None, bins_out=None):
     r["stations"], ref, focc = place_stations(t, base, X, court, face_pins)
     r["refusals"] += ref
     aim = layout.get("aim") or {}              # {soft bank id of a 1-flop core link: pin-level midpoint}
-    aim_pat = dict(sw="u_vs.sw_d", swr="u_vsw.o_f", y="u_vn.u_b.y", vni="u_vn.u_b.n_pre")
     for bid, xy in aim.items():
         m = re.match(r"g_u_lf0_u_cst_(sw|swr|y|vni)_gd_s_(\d+)_u$", bid)
         for e in t["internal_stations"]:
             L_ = str(e.get("launch", ""))
-            if m and e.get("regs_um") and (L_.endswith(aim_pat[m[1]]) or (m[1] == "y" and L_.endswith(("u_vn.u_b.y_v", "u_vn.u_b.y_i")))):
+            if m and e.get("regs_um") and L_.endswith(LINK_PAT[m[1]]):
                 e["regs_um"][int(m[2])] = list(xy)
                 e["note"] = (e.get("note") or "") + " | REDESIGN-LEAF station at the pin-level midpoint"
                 w_ = max(LR._hops(e))
@@ -1027,7 +1052,6 @@ def apply_layout(P, tn, layout, plan_path, root=None, bins_out=None):
     r["seated"] = len(LR.seat(t))
     # station-following soft banks that are not lane banks
     targets = {}
-    pat = dict(sw="u_vs.sw_d", swr="u_vsw.o_f", y="u_vn.u_b.y", vni="u_vn.u_b.n_pre")
     for b in (t.get("clock") or {}).get("soft_reg_banks") or []:
         m = re.match(r"g_u_lf0_u_cst_(sw|swr|y|vni)_gd_s_(\d+)_u$", b["id"])
         if b["id"] in aim:
@@ -1035,7 +1059,7 @@ def apply_layout(P, tn, layout, plan_path, root=None, bins_out=None):
             targets[b["id"]] = (aim[b["id"]][0] - cur[0], aim[b["id"]][1] - cur[1])
         elif m:
             for e, eo in zip(t["internal_stations"], base["internal_stations"]):
-                if str(e.get("launch", "")).endswith(pat[m[1]]) and e.get("regs_um"):
+                if str(e.get("launch", "")).endswith(LINK_PAT[m[1]]) and e.get("regs_um"):
                     j = int(m[2])
                     cur = centroid(b)
                     off = (cur[0] - eo["regs_um"][j][0], cur[1] - eo["regs_um"][j][1])
@@ -1209,6 +1233,18 @@ def anchor_check(plan, types, root):
     return fail
 
 
+def absent_window_drops(P, tn, plan_path):
+    """die clock.tap_window.per_port_ps rows of tn whose tap port does not exist in the re-solved tap table.  The row
+    gate's normalize step prunes exactly these, so the row declares each by name (COMPOSEDROP).  Windows of ports that
+    still exist are kept untouched: they are keyed by NAME, so a renumbered tap inherits the row of its name."""
+    import gen_phys, reach_fix as RF
+    win = (((P.get("clock") or {}).get("tap_window") or {}).get("per_port_ps") or {}).get(tn) or {}
+    if not win:
+        return []
+    names = {n for n, _, _ in gen_phys.tap_pins(RF.plan_obj(P, str(plan_path)), tn)}
+    return sorted(set(win) - names)
+
+
 def place_main(a, P, base):
     """place: one drawn floorplan on one type.  Writes {out} always (a refused link stands in the report, the plan is then
     for review / private probe only) and exits 2 when anything was refused."""
@@ -1247,8 +1283,11 @@ def place_main(a, P, base):
     r["refusals"] += ["check: " + x for x in r["check"]["fail"]]
     json.dump(rep, open(a.report, "w"), indent=1)
     json.dump(P, open(out, "w"))
+    gone = absent_window_drops(P, tn, Path(a.plan).resolve())
+    print("LEAF_RESITE_PLACE tap windows of absent ports (declared drops)", len(gone), gone[:3], gone[-3:])
     Path(str(out) + ".drop_list").write_text(
-        f"partition_types.{tn}.clock.landing_contract.collector_tree* # leaf_resite place: the reset tree is re-solved for the drawn floorplan\n")
+        f"partition_types.{tn}.clock.landing_contract.collector_tree* # leaf_resite place: the reset tree is re-solved for the drawn floorplan\n"
+        + "".join(f"clock.tap_window.per_port_ps.{tn}.{k} # leaf_resite place: tap port absent after the tap re-solve\n" for k in gone))
     print("LEAF_RESITE_PLACE", tn, "REFUSALS", len(r["refusals"]))
     for x in r["refusals"]:
         print("  ", x[:400])
