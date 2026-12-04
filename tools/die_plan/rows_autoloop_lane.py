@@ -18,6 +18,8 @@ Scopes (lag entry):
   reseat:<type>:<bus> 0 cycles: re-place the FIRM seats u_lpad_<bus>.r[k] of the bits whose longest core-avoiding leg is over
                       405 um (tools/autoloop/reseat.py; relay_sites values only, netlist unchanged).  Applied to the plan given,
                       so the seats are recomputed on the live plan; nothing over reach = skipped, byte copy.
+  mcp:<type>:<name>   0 cycles, access_cycles C >= 2: partition_types[<type>].mcp row {name, c, from, to} (generator_args
+                      ["--from", "g g..", "--to", "g g.."]); gen_phys emits the SDC.  Netlist unchanged.
   latch:<type>        0 cycles: clock.core_input_lockup.no_latch + zero HB4 pads for <type> (form of QC-R3-NKIF /
                       PATHCENSUS C-NK-LOCKUP-HALF-CYCLE-1).
 Opt-in --cb16-bind BASEBIND --cb16-asbuilt AB [--cb16-repair-base]: after the lanes, run the CB16 phase re-solve
@@ -112,6 +114,25 @@ def apply_latch(raw, tn):
     return True
 
 
+def apply_mcp(raw, e):
+    _, tn, name = e["scope"].split(":", 2)
+    a = e.get("generator_args") or []
+    if tn not in raw["partition_types"]:
+        raise RowError("%s: no such type" % e["scope"])
+    if e["delta_cycles"] or e["access_cycles"] < 2 or "--from" not in a or "--to" not in a:
+        raise RowError("%s: needs delta 0, access_cycles >= 2 and --from / --to globs" % e["scope"])
+    row = {"name": name, "c": e["access_cycles"], "from": a[a.index("--from") + 1].split(),
+           "to": a[a.index("--to") + 1].split()}
+    rows = raw["partition_types"][tn].setdefault("mcp", [])
+    old = [r for r in rows if r["name"] == name]
+    if old == [row]:
+        return False
+    if old:
+        raise RowError("%s: the plan already holds a different mcp row of that name" % e["scope"])
+    rows.append(row)
+    return True
+
+
 def apply(raw, entries):
     """edit `raw` in place by the lag entries; -> report dict"""
     rep = dict(row="AUTOLOOP-LANE", lanes={}, latch=[], reseat={}, seats_moved=0, intended_drops=[], types=[], skipped=[])
@@ -132,6 +153,12 @@ def apply(raw, entries):
                 rep["types"].append(s[1])
             else:
                 rep["skipped"].append(e["request"])
+        elif s[0] == "mcp" and len(s) == 3:
+            if apply_mcp(raw, e):
+                rep.setdefault("mcp", []).append(e["scope"])
+                rep["types"].append(s[1])
+            else:
+                rep["skipped"].append(e["request"])
         elif s[0] == "latch" and len(s) == 2:
             if e["delta_cycles"]:
                 raise RowError("%s: a latch form change carries 0 cycles" % e["scope"])
@@ -143,6 +170,7 @@ def apply(raw, entries):
         elif not (s[0] == "lane" and len(s) == 3):
             raise RowError("unknown lag scope %r" % e["scope"])
     if not lane_e:
+        rep["types"] = sorted(set(rep["types"]))
         return rep
     before = _table(raw)
     lanes = {x["id"]: x for x in raw["lanes"]}
@@ -223,7 +251,7 @@ def main(argv=None):
         if a.die == "KV":       # the KV table also carries the 0-cycle entries of rows_kv_autoloop.py
             entries = [e for e in entries if e["delta_cycles"] or e["scope"].startswith(("lane:", "latch:", "reseat:"))]
     rep = apply(raw, entries) if entries else dict(row="AUTOLOOP-LANE", lanes={}, latch=[], reseat={}, types=[], intended_drops=[])
-    if rep["lanes"] or rep["latch"] or rep.get("reseat"):
+    if rep["lanes"] or rep["latch"] or rep.get("reseat") or rep.get("mcp"):
         Path(a.plan_out).write_text(json.dumps(raw, indent=1, ensure_ascii=False) + "\n")
     else:
         shutil.copyfile(a.plan_in, a.plan_out)

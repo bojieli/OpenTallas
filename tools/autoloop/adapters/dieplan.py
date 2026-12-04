@@ -18,6 +18,11 @@ PLAN defaults to <request kit dir>/kit_plan.json (the die plan the kit was gener
          latency_consumers.  Die-level calendars belong to DIECOMP; this adapter states the lag and stops at the table.
   cb16   (QC) a lane stage into a cb* partition: applied only with its consumer, the CB16 phase re-solve (cb16.py /
          tools/die_plan/qc_cb16_resolve.py on the die's live bind); without it NO-CONSUMER.
+  mcp    (action x_action=mcp, asked construct multicycle) C-cycle access between EXISTING registers (form A): only when
+         the measured zero-wire delay of the bundle exceeds the period (under it the case is re-placement, not a
+         constraint); SDC from the plan row through emit.py (rows_autoloop_lane scope mcp:), lag 0 / access_cycles C,
+         exactness = exact_mcp.py enable lint on the kit netlist (equivalence PENDING until it passes).  Form B (an RTL
+         parameter that makes the access 2-cycle) has no knob on this die.
 Everything else is REFUSED with a code.  Exit 0 all APPLIED/WIDENED/ALREADY, 3 any REFUSED, other tool error.
 """
 import argparse
@@ -124,6 +129,69 @@ def reseat_first(q):
     """opt-in: a distance-dominated stage ask is tried as a 0-cycle re-seat first"""
     return (os.environ.get('AUTOLOOP_RESEAT') == '1' and q['construct'] == 'stage' and q['family'] != 'RESET'
             and not LATCH.search(endpoints(q['bundle'])[0]) and (distance_share(q) or 0) >= 0.5)
+
+
+def zero_wire_ps(q, records):
+    """worst CELL-ONLY delay (data minus wire; keeps repair buffers: an upper bound of the zero-wire delay) of the
+    measured paths of the bundle: evidence x_zero_wire_ps, else records.json next to the request.  None = unmeasured."""
+    z = (q.get('evidence') or {}).get('x_zero_wire_ps')
+    if z is not None:
+        return float(z)
+    wp = (q.get('evidence') or {}).get('worst_path') or []
+    if not wp or not records:
+        return None
+    start, end = mcp_glob(wp[0]), mcp_glob(wp[-1])
+    hits = [r for r in records if mcp_glob(r.get('start', '')).split('/')[0] == start.split('/')[0]
+            and mcp_glob(r.get('end', '')).split('/')[0] == end.split('/')[0]]
+    vals = [r['cell'] if 'cell' in r else r['data'] - r['wire'] for r in hits
+            if 'cell' in r or ('data' in r and 'wire' in r)]
+    return max(vals) if vals else None
+
+
+def mcp_glob(point):
+    """a timing point (flop pin, or macro "inst/pin[3]") -> the register / macro-pin glob of the whole word"""
+    p = strip_inst(point)
+    if '$_' not in point and '/' in point:
+        inst, pin = p.rsplit('/', 1)
+        if pin in ('D', 'Q', 'QN', 'CLK'):
+            p = inst
+        else:
+            return '%s/%s*' % (inst, re.sub(r'\[.*$', '', pin))
+    else:
+        p = re.sub(r'/(D|Q|QN|CLK)$', '', p)
+    return re.sub(r'(\[\d+\])+$', '', p).split('[')[0] + '*'
+
+
+def mcp_result(die, type_id, q, records, period):
+    rid = q['id']
+    c = q['ask'].get('access_cycles') or q['ask'].get('rate')
+    if not c or c < 2:
+        return refuse(rid, 'NO-GENERATOR-KNOB: a multicycle ask needs access_cycles >= 2')
+    if q['construct'] == 'rate':
+        return refuse(rid, 'LOOP-NEEDS-RATE: rate 1/C needs a phase enable in the RTL (form B); no such parameter on this die')
+    z = zero_wire_ps(q, records)
+    if z is None:
+        return refuse(rid, 'NO-GENERATOR-KNOB: ZERO-WIRE-UNMEASURED: no cell-only delay for this bundle')
+    if z <= period:
+        return refuse(rid, 'NO-GENERATOR-KNOB: REPLACE-NOT-MCP: cell-only delay %.0f ps <= period %.0f ps; the miss is wire '
+                      'or clock: re-placement, not a timing exception' % (z, period))
+    wp = q['evidence'].get('worst_path') or []
+    if len(wp) < 2:
+        return refuse(rid, 'NO-GENERATOR-KNOB: the request names no worst path to take the from / to sets from')
+    frm, to = mcp_glob(wp[0]), mcp_glob(wp[-1])
+    if '/' in frm:
+        return refuse(rid, 'NO-GENERATOR-KNOB: the path launches at %s, not at a register of the partition' % wp[0])
+    name = re.sub(r'\W+', '_', q['bundle']['name']).strip('_')
+    return {'id': rid, 'status': 'APPLIED', 'x_action': 'mcp',
+            'reason': 'form A: %d-cycle access %s -> %s (existing registers; equivalence PENDING until exact_mcp passes)'
+                      % (c, frm, to),
+            'x_mcp': {'name': name, 'c': c, 'from': [frm], 'to': [to], 'form': 'A', 'x_zero_wire_ps': z},
+            'x_equivalence': 'PENDING',
+            'generator': {'tool': ROW, 'args': ['--die', die.name, '--from', frm, '--to', to]},
+            'cut': {'bundles': [{'name': q['bundle']['name'], 'bits': q['bundle']['bits']}],
+                    'instances': 'all instances of the type'},
+            'lag': [{'scope': 'mcp:%s:%s' % (type_id, name), 'delta_cycles': 0, 'rate': 1, 'access_cycles': c}],
+            'price': {'tok_s_pct': 0.0, 'basis': 'DERIVED'}}
 
 
 def decide(die, raw, type_id, q, cb16=False):
@@ -282,7 +350,7 @@ def lockup_proof(raw, tn, kit_get):
     return dict(got, libs=libs, match='u_lk_nk_', clock_port='clk', type=tn)
 
 
-def run_apply(die, req, raw, plan_path, out, root=ROOT, lag_table=True, kit_get=None):
+def run_apply(die, req, raw, plan_path, out, root=ROOT, lag_table=True, kit_get=None, records=None):
     """library entry: -> response dict (also writes OUT/cut_response.json, OUT/plan.json, OUT/lag.json, the lag table)"""
     imports(root)
     import cutreq
@@ -300,7 +368,11 @@ def run_apply(die, req, raw, plan_path, out, root=ROOT, lag_table=True, kit_get=
     have = cb.configured() if cb else None
     bound = kit_get('rtl/%s_bound.sv' % tn) if kit_get else None
     bound_text = open(bound, errors='replace').read() if bound else ''
+    period = float(req['clock']['period_ps'])
     for q in req['requests']:
+        if q['construct'] in ('multicycle', 'rate'):       # only a request that ASKS for it; stage / lockup asks unchanged
+            results.append(mcp_result(die, tn, q, records, period))
+            continue
         special = None if (LATCH.search(endpoints(q['bundle'])[0]) or q['construct'] == 'reseat' or reseat_first(q)) else in_partition(die, raw, tn, q, bound_text)
         if special:
             results.append(special)
@@ -385,12 +457,16 @@ def run_apply(die, req, raw, plan_path, out, root=ROOT, lag_table=True, kit_get=
             for r in staged:
                 r['reason'] += '; CB16 re-solve pads %d companion leg word(s), %d cluster root(s) move' % (
                     len(cbrep['adds']), sum(1 for v in cbrep['root_added'].values() if v))
-    if any(r['status'] == 'WIDENED' for r in results):
+    mcp = [r for r in results if r.get('x_action') == 'mcp']
+    if any(r['status'] == 'WIDENED' for r in results) or mcp:
         entries = cutreq.response_lag_entries(req, resp)
         new = copy.deepcopy(raw)
         rep = R.apply(new, entries)
         after = {x['id']: x for x in new['lanes']}
         for r in results:
+            if r.get('x_action') == 'mcp':
+                r['x_abs'] = {'mcp': {k: r['x_mcp'][k] for k in ('name', 'c', 'from', 'to')}}
+                continue
             if r['status'] != 'WIDENED' or r.get('x_action') == 'reseat':
                 continue
             if 'x_lanes' in r:          # absolute knob state after the cut (die lockfile "abs")
@@ -441,6 +517,18 @@ def run_apply(die, req, raw, plan_path, out, root=ROOT, lag_table=True, kit_get=
                 resp['exact']['bench_on'] = geo + [os.path.abspath(out_plan)]
                 resp['exact']['bench_off'] = resp['exact']['x_identity'][0]['regen']
                 resp['exact']['mutations'] = [{'name': 'option-ignored', 'argv': geo + [os.path.abspath(plan_path)], 'expect': 'FAIL'}]
+        if mcp:
+            resp['x_action'] = 'mcp'
+            specs = mcp_specs(tn, mcp, os.path.abspath(out), kit_get)
+            resp['exact']['x_mcp'] = specs
+            if len(mcp) == len([r for r in results if r['status'] in ('APPLIED', 'WIDENED')]):
+                # no stage: exact_check judges layers off_identity + mcp (the lint runs its own mutations); the v1 keys name
+                # the same commands (identity regen, lint, lint of C+1 which must fail)
+                lint = lambda p: ['python3', 'tools/autoloop/exact_mcp.py', 'lint', '--spec', p, '--out', p + '.d']
+                resp['exact']['bench_off'] = resp['exact']['x_identity'][0]['regen']
+                resp['exact']['bench_on'] = lint(specs[0]['spec'])
+                resp['exact']['mutations'] = [{'name': 'c-plus-1:%s' % s['name'], 'argv': lint(s['spec_c_plus_1']),
+                                               'expect': 'FAIL'} for s in specs]
         resp['rebuild'] = {'types': rep['types'] or [tn],
                            'spec': 'python3 tools/autoloop/adapters/dieplan_rebuild.py --apply %s' % shlex.quote(os.path.abspath(out))}
         if cbrep:
@@ -452,6 +540,33 @@ def run_apply(die, req, raw, plan_path, out, root=ROOT, lag_table=True, kit_get=
     if lag_table and resp['outputs']:
         cutreq.record_lock(root, req, resp)
     return resp
+
+
+def mcp_specs(tn, mcp, out, kit_get):
+    """one exact_mcp spec per mcp result, on the kit's own synthesised netlist and macro libs.  A kit file that cannot be
+    fetched leaves the spec naming it: the lint then does not run and the layer is not a pass."""
+    get = kit_get or (lambda rel: None)
+    net = get('run/results/asap7/dp_%s/base/1_2_yosys.v' % tn)
+    macros = []
+    cfg = get('config.mk')
+    if cfg:
+        for line in open(cfg):
+            if line.startswith('export ADDITIONAL_LIBS'):
+                macros = [get(p[len('/work/'):]) for p in line.split('=', 1)[1].split() if p.startswith('/work/')]
+    specs = []
+    for r in mcp:
+        m = r['x_mcp']
+        spec = {'top': tn, 'netlist': [net or 'MISSING-KIT-NETLIST'], 'clocks': ['clk', 'clk_t*', 'clk_c*'], 'c': m['c'],
+                'from': m['from'], 'to': m['to'], 'liberty': 'platform',
+                'macro_liberty': [x for x in macros if x], 'depth': 4, 'maxsteps': 16}
+        p = os.path.join(out, 'mcp_%s.json' % m['name'])
+        with open(p, 'w') as f:
+            json.dump(spec, f, indent=1)
+        p1 = os.path.join(out, 'mcp_%s_cplus1.json' % m['name'])
+        with open(p1, 'w') as f:
+            json.dump(dict(spec, c=m['c'] + 1), f, indent=1)
+        specs.append({'name': m['name'], 'spec': p, 'spec_c_plus_1': p1})
+    return specs
 
 
 def add_cb16(cb, resp, inp, rep, outdir, plan_path, out_plan, entries):
@@ -507,7 +622,7 @@ def probe_info(die, raw, tn):
             'PARTIAL: input lane pad bundles only' if any(buses.values()) else 'NO: no input lanes')
     return {'type': tn, 'die': die.name, 'in_bus_lanes': buses,
             'support': {'FF': lane, 'PORT': lane + '; output side NO', 'MACRO': ('PARTIAL: lockup/pad form (0 cycles)' if latch else lane),
-                        'LOOP': 'NO: no schedule regeneration / phase enable', 'RESET': 'NO: no reset rank row',
+                        'LOOP': 'NO: no schedule regeneration / phase enable', 'MCP': 'PARTIAL: form A only, cell-only delay > period', 'RESET': 'NO: no reset rank row',
                         'RESEAT': ('PARTIAL: input pad chains over reach round the cores (%s)' % ', '.join(over)
                                    if over else 'NO: no seated input pad chain is over reach')}}
 
@@ -536,7 +651,10 @@ def main(die, argv=None):
     plan = a.plan or kit_get('kit_plan.json')
     if not plan:
         raise SystemExit('%s adapter: cannot read %s:%s/kit_plan.json' % (die.name, host, kit))
-    resp = run_apply(die, req, json.load(open(plan)), plan, a.out, a.root, not a.no_lag_table, kit_get)
+    rec, records = os.path.join(os.path.dirname(os.path.abspath(a.request)), 'records.json'), None
+    if os.path.isfile(rec):
+        records = json.load(open(rec)).get('records')
+    resp = run_apply(die, req, json.load(open(plan)), plan, a.out, a.root, not a.no_lag_table, kit_get, records)
     bad = sum(r['status'] == 'REFUSED' for r in resp['results'])
     print('%s adapter: %d request(s), %d refused -> %s' % (die.name, len(resp['results']), bad,
                                                            os.path.join(a.out, 'cut_response.json')))

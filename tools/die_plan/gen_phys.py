@@ -5521,6 +5521,19 @@ def ring_fanout_sdc(P, tn):
             f"set_max_fanout {f} [current_design]\n")
 
 
+def mcp_sdc_lines(P, tn):
+    """partition_types.<t>.mcp = [{"name","c","from":[register cell globs],"to":[cell globs | "inst/pin*"]}] -> the
+    set_multicycle_path commands (one emitter: tools/diecomp/constructs/emit.py).  Key absent: [] (kit unchanged)."""
+    rows = P.types[tn].get("mcp")
+    if not rows:
+        return []
+    d = str(Path(__file__).resolve().parents[1] / "diecomp" / "constructs")
+    if d not in sys.path:
+        sys.path.append(d)
+    import emit
+    return [x for r in rows for x in emit.mcp_path_lines(r)]
+
+
 def sdc(P, tn, pins):
     """kit SDC.  Bus ports: IO_BUDGET x T each side (both ends register at the face).  ft slot ports (COORD 10-23 R3,
     hop share): the last station drives its out port over the slot's last L/k segment, so the out port keeps only the
@@ -5651,6 +5664,10 @@ def sdc(P, tn, pins):
         import landing_contract as LC
         out = LC.sdc(P, tn, out)
     out += ring_fanout_sdc(P, tn)
+    ml = mcp_sdc_lines(P, tn)            # AUTOLOOP MCP (opt-in partition_types.<t>.mcp); absent: nothing
+    if ml:
+        out += ("# AUTOLOOP MCP: multicycle access, emitted by tools/diecomp/constructs/emit.py from the plan's mcp rows\n"
+                + "\n".join(ml) + "\n")
     import pad_clock as PC
     return PC.sdc(P, tn, out)
 

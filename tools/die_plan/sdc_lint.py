@@ -395,7 +395,7 @@ def lint(text, *, period_ps, insertion_ps, insertion_tol_ps, clock_ports, inputs
          ft_require_characterised=False, tap_window_ps=None, forwarded_clock_outputs=None, ring_clock_ports=None,
          landed_clock_inputs=None, edge_clock_latency_ps=None, pad_clock_inputs=None, pad_clock_outputs=None,
          pad_clock_cdc=None, edge_clock_cdc=None, pad_clock_data_inputs=None, pad_clock_data_outputs=None, root_reset_hier=None, tap_window_port_ps=None, tap_window_in_ps=None, tap_offset_ps=None, source_sync_inputs=None, hard_clock_sources=None,
-         root_async_start=False, const_false_path_pins=None):
+         root_async_start=False, const_false_path_pins=None, mcp_lines=None):
     """lint an SDC.  inputs / outputs: non-clock port (bus) names; clock_ports: the tap ports.  io_floor_ps
     {port: (min_max_delay_ps)}: the declared IO budget per port (max delay must not be below it).  port_latency_ps
     {tap port: ps}: the plan's CP2 early core taps (source latency = -early on exactly those ports).
@@ -549,6 +549,7 @@ def lint(text, *, period_ps, insertion_ps, insertion_tol_ps, clock_ports, inputs
     same_edge_fp = set()
     hard_sources = hard_clock_sources or {}
     hard_seen = set()
+    mcp_l, mcp_seen = list(mcp_lines or []), []    # AUTOLOOP MCP: exactly the plan's emitted multicycle commands
     pad_l, pad_fp = list(reset_pad_pins or []), []
     const_l, const_fp = list(const_false_path_pins or []), 0
     root_fp = 0
@@ -632,6 +633,9 @@ def lint(text, *, period_ps, insertion_ps, insertion_tol_ps, clock_ports, inputs
                 pad_fp.append(cmd)
                 continue
 
+            if c == "set_multicycle_path" and mcp_l and cmd.strip() in mcp_l:
+                mcp_seen.append(cmd.strip())
+                continue
             if c == "set_multicycle_path" and same_edge:
                 ok = len(w) == 5 and w[1:4] == ["0", "-setup", "-from"]
                 if ok:
@@ -973,6 +977,9 @@ def lint(text, *, period_ps, insertion_ps, insertion_tol_ps, clock_ports, inputs
             err.append(f"straps: declared strap {x} has no set_false_path -from (quasi-static ID input)")
     if const_l and const_fp != 1:
         err.append(f"const false path: {const_fp} commands for {len(const_l)} declared constant-driven pins (want exactly one)")
+    for x in mcp_l:                                 # every declared MCP command exactly once (setup with its hold)
+        if mcp_seen.count(x) != 1:
+            err.append(f"mcp: declared command found {mcp_seen.count(x)} times (want once): {x}")
     if pad_l and len(pad_fp) != 1:
         err.append(f"reset pad: {len(pad_fp)} raw-pad false paths (want exactly one, to {pad_l})")
     for ck in refs:
@@ -1204,6 +1211,9 @@ def kit_context(P, tn):
     import hard_clock_source as HCS
     hard_sources = HCS.sources(P, tn)
     pad = {"reset_pad_pins": RT.pad_false_path_pins(P, tn)} if RT.pad_false_path_pins(P, tn) else {}
+    ml = gen_phys.mcp_sdc_lines(P, tn) if t.get("mcp") else []
+    if ml:                                          # key present only with plan rows: sdc_lint.json otherwise unchanged
+        pad["mcp_lines"] = ml
     return dict(**pad, period_ps=per, insertion_ps=ib["tt"], insertion_ff_ps=ib["ff"],
                 insertion_tol_ps=float(P.clock["insertion_tol_ps"]), clock_ports=cks, inputs=ins, outputs=outs,
                 **dict(zip(("unc_setup_ps", "unc_hold_ps"), policy_uncertainty())),
