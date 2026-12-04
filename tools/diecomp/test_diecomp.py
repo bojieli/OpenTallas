@@ -206,3 +206,12 @@ def test_macro_legaliser_keeps_clear_of_pin_windows():
     SP.legalise_macros(t, "t")
     x, y = t["hard_cores"][0]["origin_um"]
     assert x >= 10.8 or y >= 100.0
+
+
+def test_refloor_refuses_a_wrong_spec_and_moves_the_cut():
+    import refloor as RF
+    with pytest.raises(RF.RefloorError):
+        RF.refloor(dict(schema="x"), {})
+    assert RF.length({"cut": 24.0}, 855.36) == 879.36 and RF.length(300.0, 855.36) == 300.0
+    got = RF.typesplit_spec(dict(cut_um=1.0, type_split=dict(axis="x")), "p", "s", "d", 794.88)
+    assert got["cuts_um"] == [794.88] and got["axis"] == "x" and got["plan"] == "p"
