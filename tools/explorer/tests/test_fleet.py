@@ -4,7 +4,7 @@ import json, os, time, urllib.request
 import pytest
 
 BASE = os.environ.get('EXPLORER_URL', 'http://127.0.0.1:8770')
-HOSTS = ['EPYC2', 'EPYC7', 'EPYC8', 'EPYC9', 'EPYC10', 'INTEL1', 'INTEL2', 'localhost']
+HOSTS = ['EPYC2', 'EPYC7', 'EPYC8', 'EPYC9', 'EPYC10', 'EPYC13', 'INTEL1', 'INTEL2', 'localhost']
 
 
 def jget(path):
@@ -50,7 +50,7 @@ def test_fleet_view_hosts_and_totals(browser):
     pg = open_fleet(browser)
     assert pg.evaluate("window.otx.store.get().view") == 'fleet'
     cards = pg.eval_on_selector_all('[data-testid=fleet-hosts] [data-host]', 'els => els.map(e => e.dataset.host)')
-    assert cards == HOSTS, cards                                         # the eight fleet hosts, fixed order
+    assert cards == HOSTS, cards                                         # the fleet hosts, fixed order
     txt = pg.inner_text('[data-testid=host-EPYC8]')
     for word in ('Load', 'RAM', 'Admit', 'Jobs', 'running', 'waiting'): assert word in txt, (word, txt)
     pg.wait_for_function("document.querySelector('[data-testid=host-EPYC8]').innerText.includes('GB free')", timeout=60000)   # admission + disks from the probe
