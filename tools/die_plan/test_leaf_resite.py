@@ -112,19 +112,6 @@ class Resite(unittest.TestCase):
         row = next(r for r in rep if r["cls"] == "face-per-bit")
         self.assertEqual([s["bit"] for s in row["soft_sourced"]], [0])
 
-    def test_absent_window_drops_names_only_missing_ports(self):
-        import types
-        saved = {m: sys.modules.get(m) for m in ("gen_phys", "reach_fix")}
-        sys.modules["gen_phys"] = types.SimpleNamespace(tap_pins=lambda P, tn: [("clk", 0, 0), ("clk_t1", 1, 1)])
-        sys.modules["reach_fix"] = types.SimpleNamespace(plan_obj=lambda P, p: P)
-        try:
-            P = dict(clock=dict(tap_window=dict(per_port_ps=dict(t=dict(clk=1, clk_t1=2, clk_t113=3)))))
-            self.assertEqual(R.absent_window_drops(P, "t", "x"), ["clk_t113"])
-            self.assertEqual(R.absent_window_drops(P, "u", "x"), [])
-        finally:
-            for m, v in saved.items():
-                sys.modules.pop(m) if v is None else sys.modules.__setitem__(m, v)
-
     def test_bare_move_is_stale(self):
         """a lane moved without its riders: banks left off their station / under the core fail the check"""
         base = tiny()

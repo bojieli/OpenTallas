@@ -1233,18 +1233,6 @@ def anchor_check(plan, types, root):
     return fail
 
 
-def absent_window_drops(P, tn, plan_path):
-    """die clock.tap_window.per_port_ps rows of tn whose tap port does not exist in the re-solved tap table.  The row
-    gate's normalize step prunes exactly these, so the row declares each by name (COMPOSEDROP).  Windows of ports that
-    still exist are kept untouched: they are keyed by NAME, so a renumbered tap inherits the row of its name."""
-    import gen_phys, reach_fix as RF
-    win = (((P.get("clock") or {}).get("tap_window") or {}).get("per_port_ps") or {}).get(tn) or {}
-    if not win:
-        return []
-    names = {n for n, _, _ in gen_phys.tap_pins(RF.plan_obj(P, str(plan_path)), tn)}
-    return sorted(set(win) - names)
-
-
 def place_main(a, P, base):
     """place: one drawn floorplan on one type.  Writes {out} always (a refused link stands in the report, the plan is then
     for review / private probe only) and exits 2 when anything was refused."""
@@ -1283,11 +1271,8 @@ def place_main(a, P, base):
     r["refusals"] += ["check: " + x for x in r["check"]["fail"]]
     json.dump(rep, open(a.report, "w"), indent=1)
     json.dump(P, open(out, "w"))
-    gone = absent_window_drops(P, tn, Path(a.plan).resolve())
-    print("LEAF_RESITE_PLACE tap windows of absent ports (declared drops)", len(gone), gone[:3], gone[-3:])
     Path(str(out) + ".drop_list").write_text(
-        f"partition_types.{tn}.clock.landing_contract.collector_tree* # leaf_resite place: the reset tree is re-solved for the drawn floorplan\n"
-        + "".join(f"clock.tap_window.per_port_ps.{tn}.{k} # leaf_resite place: tap port absent after the tap re-solve\n" for k in gone))
+        f"partition_types.{tn}.clock.landing_contract.collector_tree* # leaf_resite place: the reset tree is re-solved for the drawn floorplan\n")
     print("LEAF_RESITE_PLACE", tn, "REFUSALS", len(r["refusals"]))
     for x in r["refusals"]:
         print("  ", x[:400])
