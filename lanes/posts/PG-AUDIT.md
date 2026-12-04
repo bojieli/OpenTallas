@@ -637,3 +637,4 @@
 - 2026-12-03 18:14 PST DONE [PG-AUDIT] ot-run oth-ubuntu-1700675-1796349118 on dear-crayfish: rc=0 after 1361 s, ended 18:14:37, log /srv/opentallas-scratch3/claude/PG-AUDIT/runB/otrun/qwen_compute__slw_st_b_v1__cl6357f1cc__pv6ace3e48__397ee180.VSS.log, cmd: --mem 64 --threads 4 --hosts epyc2 --dir /srv/opentallas-scratch3/claude/PG-AUDIT/runB -- env PG_MEM=64g PG_NETS=VSS bash ./pg_run1.sh qwen_
 - 2026-12-03 18:34 PST DONE [PG-AUDIT] ot-push-main otpush-tolerant-swine-1107446 on tolerant-swine: rc=0 after 36 s, ended 18:34:31, log none, cmd: ot-push-main --dry-run
 - 2026-12-03 18:35 PST DONE [PG-AUDIT] ot-push-main otpush-tolerant-swine-1190561 on tolerant-swine: rc=0 after 0 s, ended 18:35:15, log none, cmd: ot-push-main -h
+- 2026-12-03 18:35 PST DONE [PG-AUDIT] ot-push-main otpush-tolerant-swine-1149936 on tolerant-swine: rc=0 after 58 s, ended 18:35:33, log none, cmd: ot-push-main 
