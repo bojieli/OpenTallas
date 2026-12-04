@@ -7081,6 +7081,7 @@ def cmd_bind(a):
         return 4
     import kit_topology
     raw, out, B, yjs, input_topology = _bind_through_landings(a)
+    plan_read_sha = hashlib.sha256(Path(a.plan).read_bytes()).hexdigest()      # the plan this bind just read
     stop = r8_fail_fast(a, raw, out, B)
     if stop is not None:
         return stop
@@ -7384,6 +7385,15 @@ def cmd_bind(a):
     write_r8_all(out, B)                         # R8-ALL-MEMBERS (--r8-keep-going / non-strict): the full list too
     rep["errors"], rep["n_errors"] = B.errors[:2000], len(B.errors)
     _fresh_write_text(out / "bus_groups.json", json.dumps(bg, indent=0))
+    # SVC-SCHED/GATE: the static svc score exchange needs every node's operands in the same cycle on the BOUND lanes.
+    # The bind only records (it never fails here); row_gate.py / publish_apply.py block svc-touching events on it.
+    if raw["die"]["name"] == "s81":
+        try:
+            import svc_arrival_check as SAC
+            rep["svc_arrival"] = SAC.bind_check(out, B.base, plan_read_sha)
+        except Exception as exc:  # noqa: BLE001 - no record = the gate refuses svc-touching rows; other rows are unaffected
+            rep["svc_arrival"] = dict(verdict="UNDETERMINED", error=f"{type(exc).__name__}: {exc}"[:300])
+        print(f"bind: svc arrival {rep['svc_arrival']}", flush=True)
     # LOCAL-RESET-RAW-1: landing_local_resets raw names re-picked on this bind's relay set (clock_landings._local_resets); the plan
     # write-back is local_reset_writeback.py PLAN bind_local_reset_rederived.json OUT.  No re-pick = no file.
     _lr = getattr(getattr(B, "clock_landings", None), "local_reset_rederived", None)
