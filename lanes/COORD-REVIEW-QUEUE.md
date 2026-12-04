@@ -61787,3 +61787,4 @@ FAILED [AUTOPILOT 5a79a0144bf3] 2026-12-04 13:04:14 PST AUTOPILOT -> KIT-WAVE-3:
   [redirect] FP-CONVERGE-S81 -> S81-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-04 13:07 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> HEAD-C, HEAD-INT-R4; cc FP-CONVERGE-HEAD] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): HEAD replay PLACE-GP 84h35m epyc13:/srv/opentallas-scratch2/claude/HEAD-C/lep/replay/gen/hd_lep0N/vis_review/place-gp-1201-0030PST
   [redirect] HEAD-C -> HEAD-INT-R4 (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-04 13:07 PST ALERT STUCK-STATE s81: 64 current-plan row(s) CANCELLED/SUPERSEDED with no successor for 60+ min (e.g. col_h10_r1__t1__cl95b37463__pv799da6f8, 2026-12-04 05:37)
