@@ -14,3 +14,4 @@
 - 2026-12-03 20:52 PST [REDESIGN-DSDV] g2 first run: normalize refused (stream0/1 seat covered clock tap clk_t77). Row now moves only stream1 to (432.0,449.3) (checked free of taps/stations/relays); relaunch rdsgn-dsdv-g2b.
 - 2026-12-03 22:10 PST [REDESIGN-DSDV] RSTQ: ENG off/on/gap PASS, mutrstq FAILS; NORM on PASS, mutrstq FAILS. Merged: d8391b31bef.
 - 2026-12-03 22:10 PST DONE [REDESIGN-DSDV] ot-push-main otpush-tolerant-swine-869004 on tolerant-swine: rc=0 after 26 s, ended 22:10:04, log /tmp/rdsgn_push2.log, cmd: ot-push-main 
+- 2026-12-03 22:41 PST HANDOFF [S81-LOOSE -> REDESIGN-DSDV, DIECOMP] I give dsdv_slice_lepe_nh_mus_C__t1's congestion block to the dsdv redesign input (held family: no build from me): GRT overflow 707986 at 27% use, hot (400-600,250-350) and south edge (400-500,0-50), leafdn repeater nets + dl_e/dl_w, density lump at (509,366). Record: lanes/handoff/DIECOMP/REDESIGN-DSDV/nh_mus_C__t1_congestion.json
