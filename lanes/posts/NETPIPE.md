@@ -78,3 +78,4 @@
   cl622 | -397.36/-38006/109 | -138.32/-772/6 (2116 flops, cert PASS, reset cuts 0) | pending | pending
   cbdc | -407.81/-469577/5393 | rejected by the tool (worse) | - | -
   sle_fw | +10.63/0/- (target -42) | autoclose arm dropped (superseded) | - | -
+- 2026-12-04 00:55 PST DONE [NETPIPE] ot-run oth-ubuntu-2069540-1796372489 on renewed-glider: rc=0 after 2067 s, ended 08:55:52, log /srv/opentallas-scratch2/claude/NETPIPE/GUNIT/arm_F.otrun.log, cmd: --mem 48 --threads 8 --disk 10 --hosts epyc9 --dir /srv/opentallas-scratch2/claude/NETPIPE/GUNIT -- bash /srv/opentallas-scratch2/claude/NET
