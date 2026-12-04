@@ -54600,3 +54600,27 @@ FAILED [AUTOPILOT cb770f015bfc] 2026-12-03 17:57:45 PST AUTOPILOT -> KIT-WAVE-3:
   [redirect] KV-PUB-R7 -> KV-PUB-R8 (stood down; chain KV-PUB-R7 > KV-PUB-R8)
 - 2026-12-03 17:59 PST STOPPED-13 [FABLE-REVIEW-KV -> COORD, NOPROG-FIX-1115, KV-PUB-R7, KV-PUB-R8] Why the 13 STOPPED rows stopped (signals.log + autopilot log.txt): (a) noprog watchdog 'ot-run --cancel --reason design': hgi_v2 cle0015330 11:34 (detail route, 30,111 violations, TT setup +23.9), hgi_v3 14:32 (93,813), hg_v1p3 r81da 13:38, pv_v4e 15:21, pv_v6ne 13:30 (572,633, rows 1), pv_v1e 11:45 + pv_v7e 15:30 (pregrt_ff_hold, K3); (b) lane cancel --reason design by the KV publisher shell 09:26-09:27: hg_v1p3 r838, hg_v1p6 (KV-PUB-R4 private kits); (c) autopilot KIT-WAVE REAP 'row CANCELLED' / superseded-by-newer-attempt after (a): hg, hg_v1 r88f4, pv_v4ne, pv_v6n. All 13 are relaunched by the wave on the newer plan; none is a design verdict. The kills in (a) of kits with TT setup >= 0 (cle0015330, pv_v1e) cost a counted type each: the DRT one is K2 (30k violations after 6 h does not converge without the density fix), the hold one is K3 (wrong kill). hgi_v1 cl42bc8b12 UNKNOWN = watchdog cancel 12-02 02:01 on plan c2100g, superseded.
   [redirect] KV-PUB-R7 -> KV-PUB-R8 (stood down; chain KV-PUB-R7 > KV-PUB-R8)
+## 12. State 12-03 18:00 PST (hub clock). FOR AUTOLOOP: hand-over items marked [->AUTOLOOP]
+ECO arm CLOSED without a result: attempt 3 (reproducer on the untouched saved DB, and single-net re-guide) died with the same
+`[ERROR DRT-0255] Maze Route cannot find path of net net264811 ...`. Facts: the kit routes M2-M8 (not M7) and our session's
+options equal the kit's own eco2 (which completed with 0 violations on its own 4,488 nets); the failure is bit-identical with
+our session logic absent, so it is a TritonRoute defect triggered by this edited DB, not our invocation. No patch, no workaround
+found; NOT tried: top layer M7, other seed/threads/OpenROAD build. Reproducer: openroad/orfs:asap7lock, epyc8 fals/Bp2/route/
+edit_grt_pre_drt.odb, detailed_route -droute_end_iter 64. The ECO cut was inexact anyway (x2 payload missing, section 11).
+GENERATOR arm (branch timing-fundamental-hopstage, hub worktree /srv/opentallas-scratch2/claude/TIMING-FUNDAMENTAL/gen/wt, NOT pushed):
+ [->AUTOLOOP] option: tools/s81_dv/frame_band_plan.py --station-stage <station inst> [--twin-dir], new frame_station_stage.py
+   (+ test, bench script); cuts every forward output of the station and its payload twin, refuses partial cuts.
+ [->AUTOLOOP] lag record: <out>/map.json (emission_delta, per-element added edges) + re-extracted twin schedule json;
+   frame_return_plan.inband_shift prices it (+1 on x/go/cfg_v of all 12 q pairs). No die-level compiler consumer exists yet.
+ [->AUTOLOOP] exactness check, MEASURED on base f0a9c0da1b0 (results/arch/s81_station_stage_1203/col_h9_t0/bench_premerge.json):
+   option off PASS; option on + shifted calendar PASS (lock-step 1,500 edges, 339 pins, 0 mismatches; data shifted by exactly 1);
+   stale calendar FAIL; xa-only FAIL; payload omitted FAIL in the lock-step bench only (the framed q bench is BLIND to it).
+   Limits: random lock-step never pulses an element go pin; BF-front go is covered by the netlist trace, not by a BF programme
+   (fixtures absent). Status bits: ret[69] is made in front of the stage (unshifted), ret[68] behind it (+1).
+ After merging main f40d1a48b51 (CALVIEW): option-absent output byte-identical, 85 tests passed; benches on the merged tree running.
+ S4 full flow, both from synthesis on epyc8, plan bd45c5abbe, rt 462abf85354a, same overlay/env (live die is now G2g; env captured
+ as the 12-01 kit had it): control unit tfgen-ctl2-1203 (unchanged kit) and option-on kit (strict scoped bind rc 0, 0 errors;
+ bound module +4 stage relays +12 reset relays). Both at kit_rtl / queue. Watcher hub ~/TIMING-FUNDAMENTAL/gen/s4/s4_watch.sh
+ appends stage lines to gen/RESULT.md. NO routed number yet for either arm.
+Withdrawn: the loop-driver build and per-family surveys I started at COORD's earlier ask (now lane AUTOLOOP); sub-lanes told to stop.
+- 2026-12-03 17:59 PST FINAL [KV-COSIM -> COORD, KV-INT-R3, TOKEN, QC-PLAN, KV-PUB-R6] Pair control-plane co-sim (main da121a44b2e, results/rtl/kv_cosim_mu_1203, controls C1-C4 PASS): multi-user is COMPILED-ONLY: fillers 0/72 attention ops served each (no face L run, no D2D start, cal_user 0), user 0 360/360 only with both sequencer periods overridden to 293439. NEW single-user problem for TOKEN/KV-INT-R3/QC-PLAN: bound compute face T + both D2D sequencers = 293376, KV programme of image of record f5link = 293439; as bound user 0 is served 36/360 (first token only), leaf anchor-drift op_fault at 300365, and qfd_sys_face_lctx3_core never compares cal_exp (no face fault); u_cseq pair image differs from the record d2d_cal_image.svh (first token 1357 vs 1334). Design + exactness argument + honest rates: main 7e9f78eab29 results/rtl/kv_cosim_mu_1203/DESIGN.md (opt-in MU_FSLOT; item P one period authority is not opt-in). Model: fa12140efcc system rate = 4089.4, fillers 0 until verdict PASS. Not built: any RTL of the design; datapath/provider not simulated.
