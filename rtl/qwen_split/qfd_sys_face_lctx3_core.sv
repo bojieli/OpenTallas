@@ -577,13 +577,13 @@ module qfd_sys_face_lctx3_core #(
     wire cal_ready, cs_running, cs_fault, cs_adm_done; wire [5:0] cs_layer;   // r2: admission run once per epoch (D2D_ADM_OFS after fwd_epoch)
     // DIE-QC-59Q: the single image-driven sequencer on the pair image (C half), as kvs_compute_end; one start drives
     // both directions of the master; users declared constant 0; the tuple padded to one landing edge (CTL_PAD).
-    wire cs_start;
+    wire cs_start, cs_seg;
     qfd_sysface_cseq_single #(.CTL_PAD(CTL_PAD), .CS_EP_SKEW(CS_EP_SKEW)) u_cseq (
         .ck(ck), .rst_n(rst_loop), .reload(fwd_epoch && !fe_q && aborted),
         .epoch_go(fwd_epoch), .halt(input_source_copies[44]), .cfg_tx_we(cfg_tx_we), .cfg_rx_we(cfg_rx_we),
         .cfg_addr(cfg_addr), .cfg_data(cfg_data), .cal_start(cal_start), .cal_seg(cal_seg),
         .cal_start_rx(cal_start_rx), .cal_seg_rx(cal_seg_rx), .cal_user_tx(cal_user_tx), .cal_user_rx(cal_user_rx),
-        .cal_ready(cal_ready), .running(cs_running), .layer(cs_layer), .adm_done(cs_adm_done), .seq_start(cs_start),
+        .cal_ready(cal_ready), .running(cs_running), .layer(cs_layer), .adm_done(cs_adm_done), .seq_start(cs_start), .seq_seg(cs_seg),
         .fault(cs_fault));
     // bench mutant 1: T events one edge late
     reg t_ev_d; reg [2:0] t_p_d; reg [3:0] t_k_d; reg [4:0] t_b_d;
@@ -792,9 +792,29 @@ module qfd_sys_face_lctx3_core #(
     always @(posedge ck or negedge rst_obs)
         if (!rst_obs) obs_fault_q <= 1'b0;
         else if (obs_fault) obs_fault_q <= 1'b1;
+    // KV-PERIOD 2026-12-03 (hard fault, no parameter): every token / layer start of the D2D sequencer must coincide with
+    // this face's T calendar flag (cal_exp / seg_exp), as the legacy qfd_sys_face checks.  The AUTO sequencer counts its
+    // own period from the epoch strobe while T is replayed per token go, so two images compiled to different token
+    // periods (or first-token offsets, or START tables) drift apart silently without it (KV-COSIM 12-03: face / link
+    // 293,376 vs frame 293,439, user 0 served 36/360, no face fault).  The sequencer runs CS_EP_SKEW edges off the
+    // master's anchor (the landing, see header) and cal_exp is one output register after the T event, so its own start
+    // (cs_start, cs_seg) is compared CS_CHK_DLY = 1 - CS_EP_SKEW edges later; the mismatch is registered once before
+    // it joins cal_fault_set (the fault is sticky; the go / calendar timing cone of QC-CBGLUE-1116 gains one OR input).
+    localparam integer CS_CHK_DLY = 1 - CS_EP_SKEW;      // 10 as bound; the delay line needs CS_EP_SKEW <= -1
+    reg [CS_CHK_DLY-1:0] cs_tok_d, cs_seg_d;
+    reg cal_chk_q;
+    wire cs_tok_x = cs_tok_d[CS_CHK_DLY-1], cs_seg_x = cs_seg_d[CS_CHK_DLY-1];
+    always @(posedge ck or negedge rst_st) begin
+        if (!rst_st) begin cs_tok_d <= {CS_CHK_DLY{1'b0}}; cs_seg_d <= {CS_CHK_DLY{1'b0}}; cal_chk_q <= 1'b0; end
+        else begin
+            cs_tok_d <= {cs_tok_d[CS_CHK_DLY-2:0], cal_tok};
+            cs_seg_d <= {cs_seg_d[CS_CHK_DLY-2:0], cal_tok & cs_seg};
+            cal_chk_q <= (cs_tok_x != cal_exp) || (cs_tok_x && cs_seg_x != seg_exp);
+        end
+    end
     assign cal_fault_set = t_bad || l_bad || e_bad || lev_clash || (ev_res && !seq_dc[50]) || t_cf || l_cf || e_cf ||
                            (ev_lay && l_run) || (ev_tok && e_run) || (t_go && !boot_done) || cs_fault ||
-                           (cal_adm && t_running_q);
+                           (cal_adm && t_running_q) || cal_chk_q;
     // QC-CBGLUE-1116 (2026-11-16): duplicate of the sticky cal_fault for the token go only.  Measured on glue (post-CTS
     // TT GRT RC): cal_fault -> face_fault -> t_go -> u_cal_t start / calendar state, ~170 endpoints, worst -436 ps,
     // ~450 ps of buffering: the one cal_fault flop sits with its status consumers, far from the calendars.  Same D, same

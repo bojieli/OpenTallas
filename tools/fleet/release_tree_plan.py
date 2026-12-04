@@ -560,12 +560,31 @@ def split_revoked(recs, rows, sha=rec_netlist_sha):
 COUNT_DNC = pathlib.Path(__file__).resolve().parent.parent / 'lanes' / 'COUNT-DO-NOT-COUNT.tsv'
 
 
+def _mdrc_gate():
+    """merged_drc_gate.py: beside this file (the flat hub tool copy) or in ../autopilot (a checkout)"""
+    import importlib.util
+    here = pathlib.Path(__file__).resolve().parent
+    for p in (here / 'merged_drc_gate.py', here.parent / 'autopilot' / 'merged_drc_gate.py'):
+        if p.is_file():
+            spec = importlib.util.spec_from_file_location("_mdrc_gate", p)
+            m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+            return m
+    raise RuntimeError('merged_drc_gate.py not found beside %s or in ../autopilot' % here)
+
+
+def _mdrc_index_held(dnc_path):
+    """{INDEX hold key: identities (ODB sha, record id) measured FAIL under it}; whatever cannot be read holds nothing"""
+    try:
+        m = _mdrc_gate()
+        return m.index_held_by_key(dnc_path, pathlib.Path(dnc_path).parent / m.VERDICTS.rsplit('/', 1)[-1])
+    except Exception:                                      # noqa: BLE001 - count as before these keys
+        return {}
+
+
 def _mdrc_superseded(dnc_path):
     """COREGDS-R2: hold keys whose every record now has a LATEST merged-DRC verdict PASS (lanes/MERGED-DRC.tsv beside the DNC file)"""
     try:
-        import importlib.util
-        spec = importlib.util.spec_from_file_location("_mdrc_gate", pathlib.Path(__file__).resolve().parent.parent / 'autopilot' / 'merged_drc_gate.py')
-        m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+        m = _mdrc_gate()
         return m.superseded_holds(pathlib.Path(dnc_path).parent / m.VERDICTS.rsplit('/', 1)[-1])
     except Exception:
         return set()
@@ -575,6 +594,8 @@ def dnc_rows(path=None):
     try: lines = pathlib.Path(path or COUNT_DNC).read_text().splitlines()
     except Exception: return []
     sup = _mdrc_superseded(path or COUNT_DNC)
+    indexed = (_mdrc_index_held(path or COUNT_DNC)
+               if any(l.startswith('INDEX:') and 'KNOWN-DEFECT[C-MERGED-DRC]' in l for l in lines) else {})
     out = []
     for ln in lines:
         if not ln.strip() or ln.startswith('#'): continue
@@ -585,11 +606,15 @@ def dnc_rows(path=None):
             if st == 'HOLD' and 'KNOWN-DEFECT[C-MERGED-DRC]' in ln and (h + ':' + d.rstrip('/') + '/') in sup:
                 st = 'CLEARED-SUPERSEDED'          # newer merged-DRC PASS of the same record(s); the row itself stays
             out.append(dict(host=h, dir=d.rstrip('/') + '/', state=st, reason=f[2] if len(f) > 2 else '', date=f[3] if len(f) > 3 else ''))
+            if h == 'INDEX' and 'KNOWN-DEFECT[C-MERGED-DRC]' in ln:
+                out[-1]['ids'] = indexed.get(h + ':' + d.rstrip('/') + '/', set())
     return out
 
 
 def dnc_hit(r, rows):
     for row in rows:
+        if row['state'] == 'HOLD' and row.get('ids') and (r.get('odb_sha') in row['ids'] or r.get('store_id') in row['ids']):
+            return row
         if row['state'] == 'HOLD' and row['host'] == r.get('scan_host') and any(str(r.get(a) or '').startswith(row['dir']) for a in ('path', 'routed_db')):
             return row
     return None

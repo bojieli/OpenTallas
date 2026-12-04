@@ -5314,6 +5314,17 @@ def read_tsv_rows(name):
     return out
 
 
+def autoloop_owners(orows, coord=None):
+    """AUTOLOOP/WIRE: OWNERS.tsv rows of types the automatic timing loop owns (tools/autoloop/ledger.py); never raises"""
+    try:
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "autoloop"))
+        import ledger
+        return ledger.overlay_owners(orows, coord)
+    except Exception as e:      # noqa: BLE001 -- an ownership label must never break the tick
+        print(f"autoloop owners: {e}")
+        return 0
+
+
 def write_loop_gaps(st, rows, geom_text):
     """LOOP-GAPS.txt (owner 2026-10-25: the design -> review -> route -> review -> design loop must never sit idle);
     read-only apart from the GEOM PASS auto-submit done by resolve_geom + admit_new"""
@@ -5360,6 +5371,7 @@ def write_loop_gaps(st, rows, geom_text):
         gaps += ogaps
         try:
             KW.overlay_owners(orows, KW.load_state(AP_DIR))  # wave items: owner KIT-WAVE-1, live unit, class + evidence
+            autoloop_owners(orows)
         except Exception as e:
             log(f"KIT-WAVE overlay failed: {type(e).__name__}: {e}")
         try:                                           # HOLD-OWNER-1122 (FABLE-FLOW-0350 U1): a hold with no term for 24 h is a die-owner row

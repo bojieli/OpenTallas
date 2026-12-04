@@ -21,15 +21,17 @@ NEEDS-ACTION).  autoloop-enqueue.timer runs `tick`:
              State: <state_root>/<die>/<type>/autoloop_state.json.
 Dedupe: one flock for the whole tick, the ledger lanes/AUTOLOOP.tsv, one lease file per die/type.
 
-NOT INSTALLED (COORD 12-03): the die integration compiler (lane DIECOMP) absorbs the loop and may own the entry point; no
-live timer and no ownership reader on the hub until it says how failing kits enter.  Dry list only.
+Entry point (DIECOMP 12-03): failing kits enter the die integration compiler through this timer; there is no second entry.
 
-mode (autopilot/autoloop.json "mode", default auto): auto = live once the runtime has tools/autoloop/autoloop.py with a `run`
-command and at least one registered adapter, else dry; dry; live; off.  Stop file autopilot/autoloop.stop: nothing new starts.
-Dry mode writes lanes/AUTOLOOP-DRY.tsv only (no ledger row, so nothing is claimed).
+Launching is enabled PER FAMILY: autopilot/autoloop.json "auto": ["<family of families.json>" | "<DIE>/<family>", ...], empty by
+default.  A family is listed only after ONE of its types has gone through EXACT (off / on / must-fail mutation actually run) and
+one REBUILD launched by the driver itself with no hand step (DIECOMP rule; QC and HEAD first).  A type whose family is not listed
+is NOT-AUTO in the ledger: visible, not owned, never launched.  S81 / KV families stay HELD-REDESIGN even when listed (analysis
+only).  "mode": "dry" launches nothing at all, "off" does nothing; stop file autopilot/autoloop.stop: nothing new starts.
+Every tick keeps the ledger lanes/AUTOLOOP.tsv and the list lanes/AUTOLOOP-DRY.tsv current.
 
   autoloop_enqueue.py plan [--coord D] [--out F] [--post]     dry list, launches nothing
-  autoloop_enqueue.py tick [--coord D] [--mode M]             the timer
+  autoloop_enqueue.py tick [--coord D] [--mode dry|off]        the timer
 """
 import argparse
 import fcntl
@@ -51,7 +53,7 @@ import ledger as L  # noqa: E402
 import type_status as TS  # noqa: E402
 
 LIMIT_PS = -42.0
-DEFAULTS = {"mode": "auto", "max_per_tick": 6, "max_live": 0, "error_retries": 3, "state_root": "~/coord/lanes/handoff/AUTOLOOP/state",
+DEFAULTS = {"mode": "run", "auto": [], "max_per_tick": 6, "max_live": 0, "error_retries": 3, "state_root": "~/coord/lanes/handoff/AUTOLOOP/state",
             "adopt": True, "representatives": {}, "redesign_released": [], "driver_holds": None, "rt": "/srv/opentallas-scratch2/claude/rt/current", "hosts": list(TS.HOSTS)}
 WAVE_LIVE = ("RUNNING", "LAUNCHING", "ENQUEUED", "RETRY-INFRA")
 UNIT_PREFIX = "al-"
@@ -244,8 +246,13 @@ def rep_busy(rep, ctx):
     return ""
 
 
+def is_auto(die, family, cfg):
+    """True when launching is enabled for this adapter family (autoloop.json "auto")"""
+    return bool(family) and (family in cfg["auto"] or "%s/%s" % (die, family) in cfg["auto"])
+
+
 def decide(rows, ctx, ledger, cfg):
-    """-> [decision] for every measured setup failure: action LAUNCH | WATCH | NOADAPTER | HELD-REDESIGN | ACTIVE | DONE | STUCK | ERROR-OUT"""
+    """-> [decision] for every measured setup failure: action LAUNCH | WATCH | NOADAPTER | NOT-AUTO | HELD-REDESIGN | ACTIVE | DONE | STUCK | ERROR-OUT"""
     got, _ = candidates(rows)
     out = []
     for r in got:
@@ -278,7 +285,8 @@ def decide(rows, ctx, ledger, cfg):
                 d["action"], d["why"] = "ERROR-OUT", prev.get("note") or "retries used up"
             elif hold and not rep:
                 d["action"], d["why"] = "HELD-REDESIGN", "family %s under redesign (OWNER 12-03): no rebuild%s" % (hold, ("; " + held) if held else "")
-                d["analyse"] = bool(cfg.get("driver_holds") and ok and not held and not final and not in_call(prev) and r["host"] in cfg["hosts"])
+                d["analyse"] = bool(cfg.get("driver_holds") and ok and is_auto(r["die"], fam.get("family"), cfg) and not held and not final
+                                    and not in_call(prev) and r["host"] in cfg["hosts"])
                 if ok:
                     d["family"] = fam["family"]
             elif final:
@@ -291,6 +299,8 @@ def decide(rows, ctx, ledger, cfg):
                 d["action"], d["why"] = "NOADAPTER", (fam or {}).get("error") or "no family adapter matches"
             else:
                 d["action"], d["family"] = "LAUNCH", fam["family"]
+                if not is_auto(r["die"], fam["family"], cfg):
+                    d["action"], d["why"] = "NOT-AUTO", "family %s is not in the auto list: not launched" % fam["family"]
         out.append(d)
     rank = lambda d: (-TS.RANK.get(d["stage"], 0), -d["wns"], d["die"], d["type"])      # closest to passing first
     return sorted(out, key=rank)
@@ -391,11 +401,11 @@ def driver_holds(cfg):
     return "HELD-REDESIGN" in read_text(os.path.join(cfg["rt"], "tools/autoloop/autoloop.py"))
 
 
-def resolve_mode(want, cfg, ctx):
-    if want in ("dry", "off"):
-        return want, ""
-    missing = live_ready(cfg, ctx)
-    return ("dry", missing) if missing else ("live", "")
+def launch_block(want, cfg, ctx):
+    """-> why nothing may be launched this tick, '' when launches of the auto families are allowed"""
+    if want == "dry":
+        return "mode dry"
+    return live_ready(cfg, ctx)
 
 
 # ------------------------------------------------------------------ launch / reconcile
@@ -536,6 +546,9 @@ def reconcile(coord, cfg, rows, now, active=unit_active, state=read_state, adopt
 def call_again(coord, cfg, rows, k, now, run=subprocess.run, active=unit_active):
     """the next call of a loop that returned in progress; a type that fell under the redesign hold meanwhile is only classified"""
     r = rows[k]
+    adapter = adapter_for(k[0], k[1], cfg["families_path"]) or {}
+    if not is_auto(k[0], adapter.get("family"), cfg):
+        return ""                                     # family taken off the auto list: the row waits, nothing is started
     held = r["verdict"] == "HELD-REDESIGN"
     fam = redesign_family(k[0], k[1], cfg.get("redesign_rows") or [], cfg)
     if fam and not representative(fam, k[1], cfg):
@@ -608,15 +621,43 @@ def dry_text(decisions, left, mode_note, now=None):
     summ = "SETUP rows %d measured (+%d left out: %s) | %s" % (
         len(decisions), len(left), ", ".join("%s %d" % (w, sum(1 for _, y in left if y == w)) for w in sorted({y for _, y in left})) or "-",
         ", ".join("%s %d" % kv for kv in sorted(n.items())) or "-")
-    per = ", ".join("%s %d" % (die, sum(1 for d in decisions if d["die"] == die and d["action"] in ("LAUNCH", "NOADAPTER")))
+    per = ", ".join("%s %d" % (die, sum(1 for d in decisions if d["die"] == die and d["action"] in ("LAUNCH", "NOT-AUTO", "NOADAPTER")))
                     for die in sorted({d["die"] for d in decisions}))
     held = ", ".join("%s %d" % (die, sum(1 for d in decisions if d["die"] == die and d["action"] == "HELD-REDESIGN"))
                      for die in sorted({d["die"] for d in decisions if d["action"] == "HELD-REDESIGN"}))
     per = "%s; held for redesign: %s" % (per or "-", held or "-")
-    head = "# AUTOLOOP dry list %s PST%s\n# %s\n# free to take (LAUNCH + NOADAPTER) by die: %s\n" % (
+    head = "# AUTOLOOP dry list %s PST%s\n# %s\n# free to take (LAUNCH + NOT-AUTO + NOADAPTER) by die: %s\n" % (
         L.stamp(now), (" (not live: %s)" % mode_note) if mode_note else "", summ, per or "-")
     body = "\t".join(DRY_COLS) + "\n" + "".join("\t".join(L._clean(d.get(c, "")) for c in DRY_COLS) + "\n" for d in decisions)
     return head + body, summ, per
+
+
+LEDGER_VISIBLE = ("WATCH", "NOADAPTER", "NOT-AUTO", "HELD-REDESIGN")      # rows that only show a setup-failing type: nothing owned
+
+
+def record(ledger, decisions, now):
+    """write the not-owned view of every setup-failing type into the ledger (in place); rows that left the list are dropped"""
+    for d in decisions:
+        k = (d["die"], d["type"])
+        prev = ledger.get(k) or {}
+        if d["action"] in ("WATCH", "NOADAPTER", "NOT-AUTO"):
+            L.set_row(ledger, d["die"], d["type"], now, verdict=d["action"], wns_ps=d["wns"], host=d["host"], kit=d["kit"], unit="", note=d["why"])
+        elif d["action"] == "HELD-REDESIGN":
+            if in_call(prev):
+                L.set_row(ledger, d["die"], d["type"], now, note=d["why"])      # its outstanding call keeps host / kit
+            else:
+                keep = prev.get("kit") == d["kit"]
+                L.set_row(ledger, d["die"], d["type"], now, verdict=d["action"], wns_ps=d["wns"], host=d["host"], kit=d["kit"], note=d["why"],
+                          step=None if keep else "", unit=None if keep else "", families=None if keep else "")
+    seen = {(d["die"], d["type"]) for d in decisions}
+    for k in [k for k, r in ledger.items() if r.get("verdict") in LEDGER_VISIBLE and k not in seen and not in_call(r)]:
+        del ledger[k]                                  # no longer a setup failure: the watched job moved it on
+
+
+def write_list(path, text):
+    with open(path + ".tmp", "w") as f:
+        f.write(text)
+    os.replace(path + ".tmp", path)
 
 
 def tick(coord, mode=None, now=None, out=None, do_post=False, plan_only=False):
@@ -634,63 +675,38 @@ def tick(coord, mode=None, now=None, out=None, do_post=False, plan_only=False):
         print("autoloop: another tick is running")
         return 0
     rows, ctx = gather(coord, cfg)
-    resolved, missing = resolve_mode(want, cfg, ctx)
-    cfg["driver_holds"] = driver_holds(cfg)
+    blocked = launch_block(want, cfg, ctx)
+    cfg.update(driver_holds=driver_holds(cfg), redesign_rows=ctx["redesign"], families_path=ctx["families"])
     _, left = candidates(rows)
-    if resolved == "dry":
-        with L.locked(coord):
-            ledger = L.read(coord)
-            events = reconcile(coord, cfg, ledger, now)[0] if not plan_only and ledger else []
-            if events:
-                L.write(ledger, coord)
-        decisions = decide(rows, ctx, ledger, cfg)
-        text, summ, per = dry_text(decisions, left, missing, now)
-        path = out or os.path.join(coord, "lanes/AUTOLOOP-DRY.tsv")
-        before = read_text(path)
-        with open(path + ".tmp", "w") as f:
-            f.write(text)
-        os.replace(path + ".tmp", path)
-        print(text if plan_only else summ)
-        print("autoloop: dry (%s) -> %s" % (missing or "asked", path))
-        changed = before.split("\n", 1)[-1] != text.split("\n", 1)[-1]
-        if do_post or (not plan_only and not before and changed):
-            post(coord, "STATE [AUTOLOOP/WIRE -> AUTOLOOP, COORD] enqueue DRY-RUN%s: %s. Free by die: %s. Full list %s" % (
-                (" (live when: %s is fixed)" % missing) if missing else "", summ, per, path))
-        for e in events:
-            print(e)
+    path = out or os.path.join(coord, "lanes/AUTOLOOP-DRY.tsv")
+    if plan_only:                                      # list only: no ledger row, nothing launched
+        text, summ, per = dry_text(decide(rows, ctx, L.read(coord), cfg), left, blocked if want != "dry" else "", now)
+        write_list(path, text)
+        print(text)
+        if do_post:
+            post(coord, "STATE [AUTOLOOP/WIRE -> AUTOLOOP, COORD] enqueue DRY list: %s. Free by die: %s. %s" % (summ, per, path))
         return 0
     with L.locked(coord):
         ledger = L.read(coord)
-        cfg["redesign_rows"] = ctx["redesign"]
         events, again = reconcile(coord, cfg, ledger, now, adopt=run_adopt)
-        events += [e for e in (call_again(coord, cfg, ledger, k, now) for k in again) if e]
+        if not blocked:
+            events += [e for e in (call_again(coord, cfg, ledger, k, now) for k in again) if e]
         L.write(ledger, coord)
         decisions = decide(rows, ctx, ledger, cfg)
-        for d in decisions:
-            if d["action"] in ("WATCH", "NOADAPTER"):
-                L.set_row(ledger, d["die"], d["type"], now, verdict=d["action"], wns_ps=d["wns"], host=d["host"], kit=d["kit"], unit="", note=d["why"])
-            elif d["action"] == "HELD-REDESIGN":
-                prev = ledger.get((d["die"], d["type"])) or {}
-                if in_call(prev):
-                    L.set_row(ledger, d["die"], d["type"], now, note=d["why"])      # its outstanding call keeps host / kit
-                else:
-                    keep = prev.get("kit") == d["kit"]
-                    L.set_row(ledger, d["die"], d["type"], now, verdict=d["action"], wns_ps=d["wns"], host=d["host"], kit=d["kit"], note=d["why"],
-                              step=None if keep else "", unit=None if keep else "", families=None if keep else "")
-        seen = {(d["die"], d["type"]) for d in decisions}
-        for k in [k for k, r in ledger.items() if r.get("verdict") in ("WATCH", "NOADAPTER", "HELD-REDESIGN") and k not in seen
-                   and not in_call(r)]:
-            del ledger[k]                      # no longer a setup failure: the watched job moved it on
+        record(ledger, decisions, now)
         L.write(ledger, coord)
         stopped = os.path.exists(os.path.join(coord, "autopilot/autoloop.stop"))
         live_now = sum(1 for r in ledger.values() if r.get("verdict") in ("LAUNCHING", "RUNNING"))
-        started = [] if stopped else [e for e in (launch(coord, cfg, d, ledger, ctx["fp"], now) for d in pick(decisions, cfg, live_now)) if e]
+        todo = [] if stopped or blocked else pick(decisions, cfg, live_now)
+        started = [e for e in (launch(coord, cfg, d, ledger, ctx["fp"], now) for d in todo) if e]
         L.write(ledger, coord)
+    write_list(path, dry_text(decisions, left, blocked, now)[0])
     n = {}
     for r in ledger.values():
         n[r["verdict"]] = n.get(r["verdict"], 0) + 1
     summ = ", ".join("%s %d" % kv for kv in sorted(n.items()))
-    print("autoloop: live; %s%s" % (summ, " (stop file: nothing new)" if stopped else ""))
+    print("autoloop %s: auto families %s; launched %d%s%s; ledger: %s" % (
+        L.stamp(now), ",".join(cfg["auto"]) or "none", len(started), " (%s)" % blocked if blocked else "", " (stop file)" if stopped else "", summ))
     for e in started + events:
         print(e)
     if started or events:
@@ -703,7 +719,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("cmd", choices=("plan", "tick"))
     ap.add_argument("--coord", default=L.default_coord())
-    ap.add_argument("--mode", choices=("auto", "dry", "live", "off"))
+    ap.add_argument("--mode", choices=("dry", "off"))
     ap.add_argument("--out")
     ap.add_argument("--post", action="store_true")
     a = ap.parse_args(argv)

@@ -1,7 +1,7 @@
 #!/bin/bash
-# NOT TO BE RUN until lane DIECOMP says how failing kits enter its compiler (COORD 12-03).
-# Hub (intel2): install the AUTOLOOP enqueue user timer.  The unit runs the tool from rt/current (follows main); it stays dry
-# until rt/current has tools/autoloop/autoloop.py and a registered family adapter (autopilot/autoloop.json "mode": auto).
+# Entry point of the die integration compiler (DIECOMP 12-03).  Installs the timer; launching stays off until autoloop.json "auto" names a family.
+# Hub (intel2): install the AUTOLOOP enqueue user timer.  The unit runs the tool from rt/current (follows main); each tick
+# keeps lanes/AUTOLOOP.tsv and AUTOLOOP-DRY.tsv; it launches only families named in autopilot/autoloop.json "auto".
 # Revert: systemctl --user disable --now autoloop-enqueue.timer.  Stop new launches only: touch ~/coord/autopilot/autoloop.stop
 set -e
 D=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)

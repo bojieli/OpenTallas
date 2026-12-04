@@ -54,6 +54,32 @@ def test_refusals(tmp_path):
     assert r['exact'] == {} and not os.path.exists(cutreq.lag_path(str(tmp_path / 'root'), 'S81'))
 
 
+def test_names_of_a_real_request(tmp_path):
+    """flattened bound names as lane CORE reports them (svc_hi_dsdv_svc_rs__t2, 12-03)"""
+    def q(rid, frm, pin_f, to, pin_t):
+        r = T.one(rid, 'MACRO', frm, to)
+        r['bundle']['from']['pin_or_port'], r['bundle']['to']['pin_or_port'] = pin_f, pin_t
+        return r
+    assert s81_svc.knob_of(q('a', 'u_bound.u_u_rsv_u_u_sx.g_r.g_h.u_hrow', 'rt_o', 'u_bound.g_u_rsv_u_src_99_q', 'D'))[0] == 'PTAP'
+    assert s81_svc.knob_of(q('b', 'u_bound.u_u_rsv_u_u_sx.g_r.g_h.u_hrow', 't_o', 'u_bound.g_u_rsv_u_driver_se_acc_q', 'D'))[0] == 'SETAP'
+    k, why = s81_svc.knob_of(q('c', 'u_bound.g_u_rsv_u_src_27_q', 'QN', 'u_bound.u_u_rsv_u_u_pbuf_mem.ra_q', 'D'))
+    assert k is None and 'ADDRESS' in why
+    k, why = s81_svc.knob_of(q('d', 'u_bound.u_u_rsv_u_g_smt_u_tgt.head_q', 'QN', 'u_bound.u_u_rsv_u_g_smt_u_tgt.g_bank.u_mem', 'w_ce_in'))
+    assert k is None and 'SMTAP' in why
+
+
+def test_tap_is_the_launch_side(tmp_path):
+    def q(frm, pin_f, to):
+        r = T.one('a', 'MACRO', frm, to)
+        r['bundle']['from']['pin_or_port'] = pin_f
+        return r
+    hrow = 'u_bound.u_u_rsv_u_u_sx.g_r.g_h.u_hrow'
+    assert s81_svc.knob_of(q(hrow, 't_o', 'u_bound.g_u_rsv_u_driver_se_v_q'))[0] == 'SETAP'
+    assert s81_svc.knob_of(q('u_bound.g_u_rsv_u_driver_pp_v_q', 'QN', 'u_bound.g_u_rsv_u_src_43_q'))[0] is None
+    k, why = s81_svc.knob_of(q('u_bound.u_bin_i_u_rsv_09_Y_p/q', 'QN', 'u_bound.g_u_rsv_u_src_1b_q'))
+    assert k is None and 'landing bin' in why
+
+
 def test_lo_refused(tmp_path):
     rc, r = run(tmp_path, 'svc_lo_dsdv_svc_rs__t3', [T.one('se', 'FF', 'u_sx.t_y', 'se_acc')])
     assert rc == 3 and 'flat' in r['results'][0]['reason']
@@ -114,3 +140,11 @@ def test_lower_svc_dates_from_asbuilt(tmp_path):
     assert (L.P_ARR, L.PV_LAT, L.SOT_W_LAT) == (base[0] + 23, base[1] + 20, base[2] + 20)
     L.apply_asbuilt_dates(tmp_path / 'a.json')
     assert (L.P_ARR, L.PV_LAT, L.SOT_W_LAT) == base
+
+
+def test_consumer_deltas(tmp_path):
+    depth = {'ATT_K': 10, 'SETAP': 3, 'PTAP': 3}
+    prep, cons = s81_svc.consumers(depth, ['OT_SVC_ATT_K=10', 'OT_SVC_SETAP_D=3', 'OT_SVC_PTAP_D=3'])
+    d = {c['keys']: c['delta'] for c in cons if c['type'] == 'json_delta'}
+    assert d == {'P_ARR': 23, 'PV_LAT': 20, 'SOT_W_LAT': 20}
+    assert [c for c in cons if c['type'] == 'argv'][0]['argv'][-1] == '3' and prep[0][-1] == 'OT_SVC_PTAP_D=3'

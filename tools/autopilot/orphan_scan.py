@@ -158,6 +158,8 @@ def classify(c, by_path, queue, now, lane_hours=3.0, skip=(), wave=()):
             k = lane_key(tag)
             if tag and not tag.startswith(SELF_TAGS) and k and (k.startswith(ld) or ld.startswith(k)):
                 owners[tag] = max(owners.get(tag, 0), t)
+    if re.search(r"/private/AUTOLOOP/|/claude/AUTOLOOP/", org + "/"):
+        return "LANE", status, "AUTOLOOP (automatic timing loop kit)"
     if owners:
         tag, t = max(owners.items(), key=lambda kv: kv[1])
         return ("ORPHAN" if dead else "LANE"), status, "%s posted %.1f h ago" % (tag, (now - t) / 3600.0)

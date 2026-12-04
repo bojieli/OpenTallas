@@ -231,7 +231,8 @@ def build_request(die, type_id, records, graph, kitinfo, plan="", iteration=0, m
         ebus = collections.Counter(busname(r["m"]["end"], r["m"]["ek"]) for r in g["rows"])
         sbus = collections.Counter(busname(r["m"]["start"], r["m"]["sk"]) for r in g["rows"])
         eps = len({r["p"]["end"] for r in g["rows"]})
-        ev = {"wns_ps": round(slack, 2), "n_endpoints": len(g["rows"]), "need_cycles": need, "path_um": round(m["path_um"], 1),
+        # Evidence and cycle count must use the same slack at cycle boundaries.
+        ev = {"wns_ps": slack, "n_endpoints": len(g["rows"]), "need_cycles": need, "path_um": round(m["path_um"], 1),
               "dist_um": round(m["dist_um"], 1), "cells": m["cells"], "loop_k": min(ks) if ks else None, "loop_true": lt,
               "worst_path": worst_path(w), "x_tns_ps": round(sum(r["p"]["slack"] for r in g["rows"]), 1), "x_role": w["p"].get("role") or "",
               "x_start_kind": m["sk"], "x_end_kind": m["ek"], "x_data_ps": round(m["data"], 1), "x_wire_ps": round(m["wire"], 1),

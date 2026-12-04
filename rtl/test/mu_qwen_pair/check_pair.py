@@ -53,6 +53,56 @@ def first_fault(ev):
     return sorted(c)
 
 
+CAL_REF_RECORD = ROOT / 'results/rtl/kv_img_mu833_1203_f5link'   # record the committed reference offsets were taken on
+
+
+def adjust_calib(cal):
+    """Move the expected slots only when the committed record says they moved."""
+    from qwen_split.qc_prog_roms import l_pattern
+
+    def slots(record):
+        pair = json.loads((record / 'link/pair_calendar.json').read_text())
+        starts = {'L0': (1, pair['program']['layers'][0]['start']), 'L': (0, 0)}
+        kvw = {}
+        for name, (segment, start) in starts.items():
+            pattern = l_pattern(pair['messages'], segment, start, pair['die_stages'], 8)
+            words = sorted((cycle, arg & 3) for cycle, kind, arg in pattern if kind == 3)
+            if not words or words != [(words[0][0] + bit, bit) for bit in range(4)]:
+                raise ValueError(f'{name}: malformed compiled KVSLOT group: {words}')
+            kvw[name] = words[0][0]
+        visible = json.loads((record / 'link_check.json').read_text())['result_visible']
+        return kvw, visible
+
+    old_kvw, old_visible = slots(CAL_REF_RECORD)
+    new_kvw, visible = slots(REC)
+    dvis = visible - old_visible
+    adjusted = {}
+    for kind, offsets in cal.items():
+        if offsets['kvw'] != old_kvw[kind]:
+            raise ValueError(f'{kind}: baseline calibration disagrees with the committed KVSLOT')
+        adjusted[kind] = dict(offsets, kvw=new_kvw[kind], vis=offsets['vis'] + dvis, cpl=offsets['cpl'] + dvis)
+    return adjusted, dvis
+
+
+def control_witness(man, ev):
+    """a face-period CONTROL run: the first edge at which the face T calendar and the sequencer disagree, and the face's
+    first fault edge / bits"""
+    if man.get('face_T_end') is None: return None
+    seq_p = man['compute_include']['D2D_TOKEN_PERIOD']; face_p = man['face_T_end']
+    if face_p == seq_p: return None
+    tok = [c for c, lay in ev['SCS'] if lay == '0']
+    first = tok[0] + min(seq_p, face_p) if tok else None
+    ff = next(((c, b) for c, b in ev['FF'] if set(b) != {'0'}), None)
+    names = 'boot prog cal emb prov_q rp head_tx head_mux armed go mu_hc obs_q cs face'.split()
+    mismatch = 'sequencer start with no T flag' if seq_p < face_p else 'T flag with no sequencer start'
+    return dict(face_T_end=face_p, sequencer_period=seq_p, first_token_seq_start=tok[0] if tok else None,
+                first_mismatch_edge=first, mismatch_is=mismatch if tok else 'first sequencer token start missing',
+                sequencer_token_starts=tok[:3], face_token_starts=[c for c, in ev['TGO']][:3],
+                face_fault_edge=ff[0] if ff else None, face_fault_bits=[n for n, b in zip(names, ff[1]) if b == '1'] if ff else [],
+                edges_after_mismatch=(ff[0] - first) if ff and first is not None else None,
+                earlier_starts_without_fault=sum(c < first for c, _ in ev['SCS']) if first is not None else 0)
+
+
 def parse(p):
     ev = defaultdict(list)
     for ln in open(p):
@@ -78,6 +128,18 @@ def analyse(log, calib=None, frames=2):
     ev = parse(log)
     att, aofs, embf, _ = compiled()
     hs = [c for c, st in ev['H'] if st == '1']
+    if not hs or not ev['END']:
+        expected = Counter(user for _, user, _ in att)
+        issued = Counter(int(user) for _, user, _, mask in ev['KVE'] if int(mask) & 16)
+        users = {user: dict(compiled_attention_ops=frames * expected[user], kv_attention_ops=issued[user], served=0)
+                 for user in range(4)}
+        missing = []
+        if not hs:
+            missing.append('first host launch')
+        if not ev['END']:
+            missing.append('terminal END')
+        return dict(F0_abs=hs[0] - 1627 if hs else None, end_abs=None, calib=calib, users=users,
+                    faults={}, kv_done=None, trace_missing=missing), [], ev
     F0 = hs[0] - 1627
     q = runs32(ev['Q'])
     kvw = {c for c, i in ev['KVW'] if i == '0'}
@@ -181,6 +243,8 @@ if __name__ == '__main__':
     man = json.loads(Path(a.manifest).read_text()) if a.manifest else None
     if man: set_record(ROOT / man['record'])
     cal = json.loads(Path(a.calib).read_text())['calib'] if a.calib else None
+    dvis = None
+    if man and cal: cal, dvis = adjust_calib(cal)
     r, _, ev = analyse(a.log, cal, a.frames)
     if man:
         bad = audit(man)
@@ -191,7 +255,9 @@ if __name__ == '__main__':
         r['rec'] = dict(overrides_or_findings=bad, user0_served=u0['served'], user0_ops=u0['compiled_attention_ops'],
                         filler_served={str(k): [r['users'][k]['served'], r['users'][k]['compiled_attention_ops']] for k in (1, 2, 3)},
                         first_faults=ff[:6], verdict='INVALID-OVERRIDE' if bad else ('PASS' if ok else 'FAIL'),
-                        scope='user 0 control plane only; fillers are reported, not part of this verdict')
+                        scope='user 0 control plane only; fillers are reported, not part of this verdict',
+                        checker_offsets=r['calib'], vis_cpl_shift_from_record_result_visible=dvis,
+                        self_calibrated_offsets=analyse(a.log, None, a.frames)[0]['calib'], control=control_witness(man, ev))
     s = json.dumps(r, indent=1)
     if a.out: Path(a.out).write_text(s + '\n')
     print(s)

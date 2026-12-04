@@ -330,3 +330,52 @@ def test_apply_kit_takes_the_type_module_files_when_no_bound_sv_exists(tmp_path)
     (tmp_path / "top_bound.sv").write_text(RTL)                 # a *_bound.sv file wins: the old selection
     (tmp_path / "qfd_x.sv").write_text(RTL)
     assert list(dl.apply_kit(tmp_path, core_types={"core"}, module="qfd_x")) == ["top_bound.sv"]
+
+
+def test_no_latch_default_is_identity_and_drop_is_listed(tmp_path):
+    base = run()
+    assert run(no_latch_re=None) == base and "dropped" not in base[2]
+    names = ["u_fl_pd4_x_0_t_29_i", "u_fl_d17_w_sg1"]
+    txt, lat, st = run(no_latch_re=names)
+    assert sorted(st["dropped"]) == sorted(names) and len(lat) == len(base[1]) - 2 and not {l["inst"] for l in lat} & set(names)
+    assert not re.search(r"\bu_fl_pd4_x_0_t_29_i\b", txt)
+    (tmp_path / "top_bound.sv").write_text(RTL)
+    with pytest.raises(dl.LkError):
+        dl.apply_kit(tmp_path, core_types={"core"}, no_latch_re=["u_fl_gone_i"])
+
+
+def test_plan_no_latch_exact_type_only():
+    import gen_phys
+    b = {"r_dly_lockup": {"kv3_pv": {"no_latch": {"kv3_pv_v8": ["u_fl_a_i"]}}}}
+    assert gen_phys.dly_lockup_cfg(b, "kv3_pv_v8")["no_latch_re"] == ["u_fl_a_i"]
+    assert "no_latch_re" not in gen_phys.dly_lockup_cfg(b, "kv3_pv_v8e")
+
+
+@pytest.mark.skipif(shutil.which("iverilog") is None, reason="iverilog not installed")
+@pytest.mark.parametrize("mutant", [False, True])
+def test_no_latch_same_cycles_iverilog_and_mutant(tmp_path, mutant):
+    txt, lat, st = run(no_latch_re=[l["inst"] for l in run()[1] if l["kind"] != "out"])
+    if mutant:                                       # one stage dropped: must differ
+        txt, n = re.subn(r"\.D\(3\)\) u_pd5_x_0_pvg0_p1_25_sg0 ", ".D(2)) u_pd5_x_0_pvg0_p1_25_sg0 ", txt)
+        assert n == 1
+    tb = """`timescale 1ps/1ps
+module tb;
+    reg clk = 0; reg [1:0] x = 0; wire [2:0] ya, yb; wire za, zb; integer n, bad = 0;
+    top_a a (.clk(clk), .x_i(x), .y_o(ya), .z_o(za));
+    top_b b (.clk(clk), .x_i(x), .y_o(yb), .z_o(zb));
+    always #416 clk = ~clk;
+    initial begin
+        for (n = 0; n < 400; n = n + 1) begin
+            @(negedge clk); x = $random;
+            @(posedge clk); #1;
+            if (n > 60 && (ya !== yb || za !== zb)) bad = bad + 1;
+        end
+        if (bad == 0) $display("DLK_EQ PASS"); else $display("DLK_EQ FAIL %0d", bad);
+        $finish;
+    end
+endmodule
+"""
+    (tmp_path / "a.v").write_text(CELLS + RTL.replace("module top", "module top_a") + txt.replace("module top", "module top_b") + tb)
+    subprocess.run(["iverilog", "-g2005", "-o", str(tmp_path / "a.out"), str(tmp_path / "a.v")], check=True)
+    out = subprocess.run(["vvp", str(tmp_path / "a.out")], check=True, capture_output=True, text=True).stdout
+    assert ("DLK_EQ FAIL" if mutant else "DLK_EQ PASS") in out, out

@@ -11,7 +11,7 @@ sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "src")]
 
 import uarch_model as U  # noqa: E402
 
-IMAGE = "results/rtl/kv_img_mu833_1203_f5link"
+IMAGE = "results/rtl/kv_img_mu833_1203_onet"
 RECORD = json.loads((ROOT / IMAGE / "price.json").read_text())
 
 

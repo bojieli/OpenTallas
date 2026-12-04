@@ -1,0 +1,2 @@
+PERIOD-MISMATCH: image D2D_TOKEN_PERIOD 293376 != frame T 293439
+PERIOD-MISMATCH: KV programme link period 293376 != frame T 293439

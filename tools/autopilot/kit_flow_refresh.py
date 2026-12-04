@@ -636,6 +636,39 @@ def refresh(kit, stage, rt=RT, dry=False, index=None, src=None, sha=None, die_sr
     return rec
 
 
+# a flow tool that imports another travels with it: the index pass only replaces files a kit already has, so a refreshed tool whose
+# new version imports a NEW file would die at its first stage (12-03: refreshed merged_gds_drc.py without view_sources.py -> every
+# kit with macro LEFs would sign merged_gds_drc NOT RUN)
+IMPORTED = {"merged_gds_drc.py": ("view_sources.py",), "merged_drc_record.py": ("view_sources.py",)}
+
+
+def imports_pass(kit, rtr, rec, dry=False, roots=None):
+    """create beside every IMPORTED tool of the kit the file its (refreshed) content imports.  -> names created"""
+    made = []
+    for owner, deps in sorted(IMPORTED.items()):
+        p = os.path.join(kit, owner)
+        if os.path.islink(p) or not os.path.isfile(p):
+            continue
+        data = _cur(p)                                   # staged content when this refresh replaces it
+        if dry and any(r.get("file") == owner for r in rec.get("replaced") or []):
+            sp = src_file(rtr, "tools/die_plan/" + owner, roots)
+            data = open(sp, "rb").read() if os.path.isfile(sp) else data
+        for dep in deps:
+            q = os.path.join(kit, dep)
+            if ("import " + dep[:-3]).encode() not in data or os.path.exists(q) or dep in made:
+                continue
+            sp = src_file(rtr, "tools/die_plan/" + dep, roots)
+            if not os.path.isfile(sp):                   # the tools run without it (no flags); never a deferred stage
+                rec.setdefault("kept_old", []).append(f"{dep}: {sp} missing")
+                continue
+            new = open(sp, "rb").read()
+            rec["replaced"].append({"file": dep, "src": "tools/die_plan/" + dep, "old": "-", "new": blob_id(new)[:12], "from": "imported by " + owner})
+            made.append(dep)
+            if not dry:
+                _put(q, new)
+    return made
+
+
 def _plan(kit, stage, rt=RT, dry=False, index=None, src=None, sha=None, die_src=None):
     rtr = os.path.realpath(rt)
     roots = dict(src or {})                              # rel dir -> directory holding its current files (default rt/<rel dir>)
@@ -656,6 +689,7 @@ def _plan(kit, stage, rt=RT, dry=False, index=None, src=None, sha=None, die_src=
         always_pass(kit, rtr, rec, dry, roots)
         if die_src:
             _die_pass(kit, rec, rtr, die_src, dry)
+        imports_pass(kit, rtr, rec, dry, roots)
         return rec
     if idx.get("sha") and not sha:
         rec["sha"] = idx["sha"]
@@ -690,6 +724,7 @@ def _plan(kit, stage, rt=RT, dry=False, index=None, src=None, sha=None, die_src=
     always_pass(kit, rtr, rec, dry, roots)
     if die_src:
         _die_pass(kit, rec, rtr, die_src, dry)
+    imports_pass(kit, rtr, rec, dry, roots)
     return rec
 
 

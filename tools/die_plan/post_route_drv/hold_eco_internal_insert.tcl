@@ -52,7 +52,7 @@ proc ot_hei_run {} {
     }
   }
   set gone [dict create]; set allnames {}
-  set total 0; set nruns 0; set removed 0; set out [open $::env(RESULTS_DIR)/hold_eco_internal_cells.tsv w]
+  set total 0; set nruns 0; set removed 0; set skipped 0; set out [open $::env(RESULTS_DIR)/hold_eco_internal_cells.tsv w]
   puts $out "capture\tstage\tname\tx_um\ty_um\torient"
   foreach row $plan {
     lassign $row capture n
@@ -62,6 +62,8 @@ proc ot_hei_run {} {
     if {$it eq "NULL" || $it eq "" || ![$it isInputSignal]} { error "OT_HEI not a signal input: $capture" }
     set oldnet [$it getNet]
     if {$oldnet eq "NULL" || [$oldnet getSigType] ne "SIGNAL"} { error "OT_HEI capture not on an ordinary data net: $capture" }
+    set dnt 0; catch {set dnt [$oldnet isDoNotTouch]}
+    if {[string is true -strict $dnt]} { puts "OT_HEI skip dont_touch (abutted) capture $capture"; incr skipped $n; continue }
     set inst [$it getInst]
     # the capture PIN decides the radius (a macro input pin sits at the macro edge, not at the macro centre)
     set bb [$it getBBox]
@@ -147,6 +149,7 @@ proc ot_hei_run {} {
   # fail closed: every cell we report must still be in the block, and the census must match the plan
   foreach nm $allnames { if {[$blk findInst $nm] eq "NULL"} { error "OT_HEI inserted cell lost: $nm" } }
   set want 0; foreach row $plan { incr want [lindex $row 1] }
+  incr want -$skipped
   set final_inst_count [llength [$blk getInsts]]
   if {$final_inst_count != $initial_inst_count - $removed + $total} {error "OT_HEI instance census mismatch: $initial_inst_count - $removed + $total != $final_inst_count"}
   if {$total != $want} { error "OT_HEI inserted $total HB4 but the plan asks $want" }

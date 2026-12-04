@@ -16,6 +16,12 @@ W=${OT_GRT183_WORK:-/work}
 S=${OT_GRT183_SCRIPTS:-/OpenROAD-flow-scripts/flow/scripts}/global_route.tcl
 HOOK="source /work/grt183_resume.tcl"
 case " $* " in *" print-"*) exec "$@";; esac
+# OT_PG_MACRO_REACH (PG-AUDIT/EARLYCHK 12-03): disposable container copies of pdn.tcl / detail_place.tcl check, before the
+# stage writes its DB, that every hard-macro supply pin shape reaches the block PG grid.  Only that measured defect stops the
+# make step; a patch / check that cannot run is report-only.  Inert without the kit files.  No config opt-out.
+if [ -f "$W/pg_macro_reach.py" ] && [ -f "$W/pg_macro_reach.tcl" ]; then
+  python3 -I "$W/pg_macro_reach.py" patch "$(dirname "$S")" "$W" || echo "OT_PG_MACRO_REACH NOT_RUN (report only): hook not installed"
+fi
 # KW-FIX-24/LEAFREP 11-06 (COORD 20:0x (5) / 20:2x (6)): clk_leaf_repeat default-on for every kit carrying
 # /work/clk_leaf_repeat_default.tcl (tools/die_plan/core_flow.stage_grt183).  Disposable container copies of the ORFS
 # scripts, before any opt-out below: cts.tcl sources it right before 'source_step_tcl POST CTS' (::ot_clr_default:
@@ -221,6 +227,26 @@ p.write_text(s)
 OT_CTS_DPL_PY
     [ "$?" = 0 ] || exit 2
   else echo "OT_CTS_DPL_ARGS inactive: no erase_non_stage_variables cts in $CT"; fi
+fi
+# DPL35-RELEGAL (FRK-DPL 12-03, kv3_hub_C 3_5 DPL-0033 "Site aligned check failed (3)"): improve_placement left 3 cells of a
+# fenced place region 13 nm off the site grid (diamond pass before it 100 % legal); one more detailed_placement with the
+# kit args moved exactly those 3 cells by 13 nm and check_placement passed (failed DB replay).  The disposable
+# detail_place.tcl copy runs that pass only when check_placement fails after improve / mirroring; the stage's own
+# check_placement still follows and still fails the stage.  A legal result is untouched.  'export OT_DPL35_RELEGAL = 0' opts out.
+DP=$SD/detail_place.tcl
+if [ -f "$DP" ] && ! grep -qF "OT_DPL35_RELEGAL" "$DP" && ! grep -Eq '^export OT_DPL35_RELEGAL[[:space:]]*=[[:space:]]*0[[:space:]]*$' "$W/config.mk" 2>/dev/null; then
+  python3 - "$DP" <<'OT_DPL35_PY'
+import re, sys
+from pathlib import Path
+p = Path(sys.argv[1])
+line = ('if {[catch {check_placement}]} { puts "OT_DPL35_RELEGAL: check_placement failed after improve_placement / mirroring, '
+        'one more detailed_placement"; log_cmd detailed_placement {*}$dpl_args } ;# OT_DPL35_RELEGAL')
+s, n = re.subn(r'(?m)^( *)(utl::info FLW 12 "Placement violations)', lambda m: m.group(1) + line + '\n' + m.group(1) + m.group(2), p.read_text(), count=1)
+if n == 1:
+    p.write_text(s)
+else:
+    print("OT_DPL35_RELEGAL inactive: no check_placement report line in " + str(p))
+OT_DPL35_PY
 fi
 # KW-FIX-25/AUTORENDER 11-06 (OWNER visual check + smell list): advisory PNGs + smells.json after place, GRT and route, when the
 # kit carries layout_render_hook.sh.  flow.sh (disposable container copy) gets an EXIT trap, so the hook runs right after each
