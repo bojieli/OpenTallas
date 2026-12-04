@@ -6,7 +6,7 @@ exactly at the offsets calibrated on user 0 (token 0, L0 and L1): the face's 32-
 visibility_slot, complete_slot AND a D2D sequencer cal_start of the layer.  Each face event can serve one op (user 0
 claims first).  KV ops = attention_issue pulses of the KV control DUT, paired with the compiled op by (user, stage) in
 time order.    check_pair.py --log RUN.log [--calib NOMINAL.json] [--out OUT.json] [--frames 2]"""
-import argparse, json, sys
+import argparse, hashlib, json, sys
 from collections import Counter, defaultdict
 from pathlib import Path
 HERE = Path(__file__).resolve().parent
@@ -15,6 +15,42 @@ sys.path.insert(0, str(ROOT / 'tools'))
 from qwen_static_schedule import mu_kv_link_check as L   # noqa: E402
 REC = ROOT / 'results/rtl/kv_img_mu833_1203_f5link'
 H, T = 1467195, 293439
+
+
+def set_record(rec):
+    """run mode rec: record directory and its frame (link_check.json) instead of the 2026-12-03 constants"""
+    global REC, H, T
+    REC = Path(rec).resolve()
+    j = json.loads((REC / 'link_check.json').read_text())
+    H, T = j['H'], j['T']
+
+
+def audit(man):
+    """-> list of override findings of a rec-mode manifest; empty = nothing overrides the bound constants"""
+    out = list(man.get('overrides', []))
+    if man.get('mode') != 'rec': out.append('not a rec-mode run')
+    for x in man['inputs'] + man['sources']:
+        p = ROOT / x['path']
+        if not x['committed']: out.append('input not a committed, clean repository file: ' + x['path'])
+        elif hashlib.sha256(p.read_bytes()).hexdigest() != x['sha256']: out.append('input changed since the run: ' + x['path'])
+    if man['verilator_G'] != dict(NU=4, OPSEG=1): out.append('verilator -G beyond NU 4 OPSEG 1')
+    if man['defines'] != ['+define+MU_PAIR_KBOUND']: out.append('unexpected define')
+    if any(not p.startswith('+T11=') for p in man['plusargs']): out.append('extra plusarg: ' + ' '.join(man['plusargs']))
+    if man['face_T_end'] is not None and man['face_T_end'] != man['compute_include']['D2D_TOKEN_PERIOD']:
+        out.append('face T END differs from the committed include period')
+    return out
+
+
+def first_fault(ev):
+    """earliest fault edge over face / ctlm calendar / ctlm op / KV-end tile, with the raw log fields"""
+    c = []
+    for x in ev['FF']:
+        if set(x[1]) != {'0'}: c.append((x[0], 'face fault bits (boot prog cal emb prov rp head_tx head_mux armed go mu_hc obs cs face)', x[1])); break
+    for x in ev['CALF'][:1]: c.append((x[0], 'ctlm u_cal fault_code', x[1]))
+    for x in ev['OPF']:
+        if x[1] != '0' or x[2] != '0000': c.append((x[0], 'ctlm op_fault / leaf l_fcode', x[1] + ' ' + x[2])); break
+    for x in ev['KSEQF'][:1]: c.append((x[0], 'KV-end sequencer fault', ''))
+    return sorted(c)
 
 
 def parse(p):
@@ -140,9 +176,23 @@ def analyse(log, calib=None, frames=2):
 if __name__ == '__main__':
     ap = argparse.ArgumentParser()
     ap.add_argument('--log', required=True); ap.add_argument('--calib'); ap.add_argument('--out'); ap.add_argument('--frames', type=int, default=2)
+    ap.add_argument('--manifest', help='rec mode: audit for overrides, take record / frame from it, write a verdict')
     a = ap.parse_args()
+    man = json.loads(Path(a.manifest).read_text()) if a.manifest else None
+    if man: set_record(ROOT / man['record'])
     cal = json.loads(Path(a.calib).read_text())['calib'] if a.calib else None
-    r, _, _ = analyse(a.log, cal, a.frames)
+    r, _, ev = analyse(a.log, cal, a.frames)
+    if man:
+        bad = audit(man)
+        u0 = r['users'][0]
+        ff = first_fault(ev)
+        faults = any(r['faults'].values()) or bool(ff)
+        ok = not bad and not faults and u0['served'] == u0['compiled_attention_ops'] == 180 * a.frames and u0['kv_attention_ops'] == 180 * a.frames and r['kv_done'] == '1'
+        r['rec'] = dict(overrides_or_findings=bad, user0_served=u0['served'], user0_ops=u0['compiled_attention_ops'],
+                        filler_served={str(k): [r['users'][k]['served'], r['users'][k]['compiled_attention_ops']] for k in (1, 2, 3)},
+                        first_faults=ff[:6], verdict='INVALID-OVERRIDE' if bad else ('PASS' if ok else 'FAIL'),
+                        scope='user 0 control plane only; fillers are reported, not part of this verdict')
     s = json.dumps(r, indent=1)
     if a.out: Path(a.out).write_text(s + '\n')
     print(s)
+    if man: print('REC VERDICT', r['rec']['verdict'], 'user0', r['rec']['user0_served'], '/', r['rec']['user0_ops'])
