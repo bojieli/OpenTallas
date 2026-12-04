@@ -784,7 +784,31 @@ module ot_s81dv_xfin #(
     // the core -> flt reach (cp_3_u_e -> driver_flt_q 1,439 um, -646 ps placed, lepe_nh_mus_C t1) becomes two full-cycle
     // hops; fault reports one cycle later and the go masking follows (go_c and go_f both clear the registered copy).
     // FLR = 0 is the previous form bit for bit.
-    parameter integer FLR = 1
+    parameter integer FLR = 1,
+    // REDESIGN-DSDV 12-03 (FABLE-REVIEW-S81-SETUP D3; S81 dsdv slice tile): both opt-in, default off = previous form.
+    // DLQ = 1: one register stage on the ring-stop delivery (dl_v / dl_b / dl_d with go, eps, mode) before the per-core
+    // delivery copies of DLV = 1, so u_x -> mux -> five-core row is two hops.  rstd, ENG totals and fault +1 cycle.
+    // EOQ = 1: every ENG finish core's result (r_v, r_hh, r_kk, r_dd) is registered once, seated at that core's face,
+    // before the 4:1 result mux (the core launches on the falling edge: face -> flop is a half-cycle path).  The result
+    // clear (epd, e_v) moves with it.  ENG totals +1 cycle; NORM unchanged.
+`ifdef OT_S81DV_DLQ
+    parameter integer DLQ = 1,
+`else
+    parameter integer DLQ = 0,
+`endif
+`ifdef OT_S81DV_EOQ
+    parameter integer EOQ = 1,
+`else
+    parameter integer EOQ = 0,
+`endif
+    // RSTQ = 1: every finish core (u_f, four u_e) gets its own kept reset-release flop (async assert, released one cycle
+    // after rstn), seated beside the core, so the reset relay -> core rst_n pin recovery is two hops.  go follows reset by
+    // many cycles, so no schedule value changes.
+`ifdef OT_S81DV_RSTQ
+    parameter integer RSTQ = 1
+`else
+    parameter integer RSTQ = 0
+`endif
 ) (
     input  wire               clk,
     input  wire               rst_n,
@@ -924,28 +948,65 @@ module ot_s81dv_xfin #(
         .eo_v(eo_v_q), .eo_h(eo_h_q), .eo_b(eo_b_q), .eo_d(eo_d_q), .wo_v(wo_v_q), .wo_h(wo_h_q), .wo_b(wo_b_q), .wo_d(wo_d_q),
         .dl_v(dl_v), .dl_b(dl_b), .dl_d(dl_d),
         .eng(md), .ej_v(ej_v), .ej_b({vtag, sid_c}), .ej_d(vdat), .ej_free(ej_free), .fault(xf));
+    wire [4:0] crst_n;                          // reset of u_e[0..3] (bits 0..3) and u_f (bit 4)
+    genvar rk;
+    generate for (rk = 0; rk < 5; rk = rk + 1) begin : g_crst
+        if (RSTQ != 0) begin : g_q
+            (* keep = "true", dont_touch = "true" *) reg rq;
+`ifdef OT_S81DV_MUT_RSTQ    // bench mutant: core reset never released
+            always @(posedge clk or negedge rstn) if (!rstn) rq <= 1'b0; else rq <= 1'b0;
+`else
+            always @(posedge clk or negedge rstn) if (!rstn) rq <= 1'b0; else rq <= 1'b1;
+`endif
+            assign crst_n[rk] = rq;
+        end else begin : g_w
+            assign crst_n[rk] = rstn;
+        end
+    end endgenerate
     // ---------------------------------------------------------------- NORM finish (closed x5; ENG flits gated off)
     wire fr_v; wire [31:0] fr;
     // go of the finish cores and of the result clear: go_c (DLV = 0) or one cycle later (DLV = 1)
     wire go_f;
+    // DLQ: the delivery word seen by the per-core copies (dq_*); go_q2 = a go still in the delivery pipe
+    wire [2:0] dq_v; wire [3*8-1:0] dq_b; wire [3*NVL*32-1:0] dq_d; wire dq_go, dq_md, go_q2; wire [31:0] dq_eps;
+    generate
+        if (DLQ != 0) begin : g_dlq
+            (* keep *) reg [2:0] v_q; (* keep *) reg [3*8-1:0] b_q; (* keep *) reg [3*NVL*32-1:0] d_q;
+            (* keep *) reg go_dq; (* keep *) reg md_q; (* keep *) reg [31:0] eps_q;
+            always @(posedge clk or negedge rstn) if (!rstn) v_q <= 3'b000; else v_q <= dl_v;
+            always @(posedge clk or negedge rstn) if (!rstn) md_q <= 1'b0; else md_q <= md;
+            always @(posedge clk) begin b_q <= dl_b; d_q <= dl_d; go_dq <= go_c; eps_q <= eps_c; end
+`ifdef OT_S81DV_MUT_DLQ     // bench mutant: delivery data not delayed with its valid
+            assign dq_d = dl_d;
+`else
+            assign dq_d = d_q;
+`endif
+            assign dq_v = v_q; assign dq_b = b_q; assign dq_go = go_dq; assign dq_md = md_q; assign dq_eps = eps_q;
+            assign go_q2 = go_dq;
+        end else begin : g_dlq0
+            assign dq_v = dl_v; assign dq_b = dl_b; assign dq_d = dl_d; assign dq_go = go_c; assign dq_md = md;
+            assign dq_eps = eps_c; assign go_q2 = 1'b0;
+        end
+    endgenerate
     wire [2:0] nf_v; wire [3*8-1:0] nf_b; wire [3*NVL*32-1:0] nf_d; wire nf_go; wire [31:0] nf_eps;
     generate
         if (DLV != 0) begin : g_dlv_n
             reg go_fr;
-            always @(posedge clk) go_fr <= go_c;
+            always @(posedge clk) go_fr <= dq_go;
             assign go_f = go_fr;
             (* keep *) reg [2:0] v_r; (* keep *) reg [3*8-1:0] b_r; (* keep *) reg [3*NVL*32-1:0] d_r;
             (* keep *) reg go_r; (* keep *) reg [31:0] eps_r;
-            always @(posedge clk or negedge rstn) if (!rstn) v_r <= 3'b000; else v_r <= dl_v & {3{!md}};
-            always @(posedge clk) begin b_r <= dl_b; d_r <= dl_d; go_r <= go_c; eps_r <= eps_c; end
+            always @(posedge clk or negedge rstn) if (!rstn) v_r <= 3'b000; else v_r <= dq_v & {3{!dq_md}};
+            always @(posedge clk) begin b_r <= dq_b; d_r <= dq_d; go_r <= dq_go; eps_r <= dq_eps; end
             assign nf_v = v_r; assign nf_b = b_r; assign nf_d = d_r; assign nf_go = go_r; assign nf_eps = eps_r;
         end else begin : g_dlv_n0
-            assign go_f = go_c;
-            assign nf_v = dl_v & {3{!md}}; assign nf_b = dl_b; assign nf_d = dl_d; assign nf_go = go_c; assign nf_eps = eps_c;
+            assign go_f = dq_go;
+            assign nf_v = dq_v & {3{!dq_md}}; assign nf_b = dq_b; assign nf_d = dq_d; assign nf_go = dq_go;
+            assign nf_eps = dq_eps;
         end
     endgenerate
     ot_s81dv_norm_finish #(.NV(NS * NVL), .K(NVL), .P(3), .D(64 * NVL * NS), .LM(LM), .LA(LA)) u_f (.clk(clk),
-        .rst_n(rstn), .go(nf_go), .f_v(nf_v), .f_base(nf_b), .f_d(nf_d), .eps(nf_eps), .r_v(fr_v), .r(fr), .fault(rf));
+        .rst_n(crst_n[4]), .go(nf_go), .f_v(nf_v), .f_base(nf_b), .f_d(nf_d), .eps(nf_eps), .r_v(fr_v), .r(fr), .fault(rf));
     always @(posedge clk or negedge rstn) if (!rstn) rb_v_q <= 1'b0; else rb_v_q <= fr_v;
     always @(posedge clk) rb_d_q <= fr;
     // ---------------------------------------------------------------- ENG finish: one per copy
@@ -953,39 +1014,63 @@ module ot_s81dv_xfin #(
     genvar pp, cc;
     generate
         for (pp = 0; pp < 3; pp = pp + 1) begin : g_dec
-            wire [3:0] tv = dl_b[pp * 8 + 4 +: 4], ts = dl_b[pp * 8 +: 4];
-            assign tbad[pp] = md && dl_v[pp] && tv >= NE;
+            wire [3:0] tv = dq_b[pp * 8 + 4 +: 4], ts = dq_b[pp * 8 +: 4];
+            assign tbad[pp] = md && dl_v[pp] && dl_b[pp * 8 + 4 +: 4] >= NE;
             assign ft[pp * 2 +: 2] = tv[3:2];
             assign fb[pp * 8 +: 8] = ts * NVL;
         end
         for (cc = 0; cc < 4; cc = cc + 1) begin : g_cp
             wire [2:0] fv;
             for (pp = 0; pp < 3; pp = pp + 1) begin : g_v
-                assign fv[pp] = md && dl_v[pp] && dl_b[pp * 8 + 4 +: 2] == cc && dl_b[pp * 8 + 6 +: 2] != 2'd3;
+                assign fv[pp] = dq_md && dq_v[pp] && dq_b[pp * 8 + 4 +: 2] == cc && dq_b[pp * 8 + 6 +: 2] != 2'd3;
             end
             wire [2:0] ef_v; wire [3*2-1:0] ef_t; wire [3*8-1:0] ef_b; wire [3*NVL*32-1:0] ef_d; wire ef_go;
             if (DLV != 0) begin : g_dlv_e
                 (* keep *) reg [2:0] v_r; (* keep *) reg [3*2-1:0] t_r; (* keep *) reg [3*8-1:0] b_r;
                 (* keep *) reg [3*NVL*32-1:0] d_r; (* keep *) reg go_r;
                 always @(posedge clk or negedge rstn) if (!rstn) v_r <= 3'b000; else v_r <= fv;
-                always @(posedge clk) begin t_r <= ft; b_r <= fb; d_r <= dl_d; go_r <= go_c; end
+                always @(posedge clk) begin t_r <= ft; b_r <= fb; d_r <= dq_d; go_r <= dq_go; end
                 assign ef_v = v_r; assign ef_t = t_r; assign ef_b = b_r; assign ef_d = d_r; assign ef_go = go_r;
             end else begin : g_dlv_e0
-                assign ef_v = fv; assign ef_t = ft; assign ef_b = fb; assign ef_d = dl_d; assign ef_go = go_c;
+                assign ef_v = fv; assign ef_t = ft; assign ef_b = fb; assign ef_d = dq_d; assign ef_go = dq_go;
             end
-            ot_s81dv_eng_finish #(.NV(NS * NVL), .K(NVL), .P(3), .LA(LA)) u_e (.clk(clk), .rst_n(rstn), .go(ef_go),
-                .f_v(ef_v), .f_t(ef_t), .f_base(ef_b), .f_d(ef_d), .r_v(cr_v[cc]), .r_hh(chh[cc]), .r_kk(ckk[cc]), .r_dd(cdd[cc]),
+            wire er_v; wire [31:0] er_hh, er_kk, er_dd;
+            ot_s81dv_eng_finish #(.NV(NS * NVL), .K(NVL), .P(3), .LA(LA)) u_e (.clk(clk), .rst_n(crst_n[cc]), .go(ef_go),
+                .f_v(ef_v), .f_t(ef_t), .f_base(ef_b), .f_d(ef_d), .r_v(er_v), .r_hh(er_hh), .r_kk(er_kk), .r_dd(er_dd),
                 .fault(cf[cc]));
+            if (EOQ != 0) begin : g_eoq
+                (* keep *) reg v_o; (* keep *) reg [31:0] hh_o, kk_o, dd_o;
+                always @(posedge clk or negedge rstn) if (!rstn) v_o <= 1'b0; else v_o <= er_v;
+                always @(posedge clk) begin hh_o <= er_hh; kk_o <= er_kk; dd_o <= er_dd; end
+                assign cr_v[cc] = v_o; assign chh[cc] = hh_o; assign cdd[cc] = dd_o;
+`ifdef OT_S81DV_MUT_EOQ     // bench mutant: kk total not delayed with its valid
+                assign ckk[cc] = er_kk;
+`else
+                assign ckk[cc] = kk_o;
+`endif
+            end else begin : g_eoq0
+                assign cr_v[cc] = er_v; assign chh[cc] = er_hh; assign ckk[cc] = er_kk; assign cdd[cc] = er_dd;
+            end
         end
     endgenerate
     // per-copy results: pending until emitted, lowest copy first, one a cycle
     reg [3:0] epd; reg [31:0] ehh [0:3], ekk [0:3], edd [0:3];
+    wire go_e;                                 // go of the result clear, aligned with the (registered) core results
+    generate
+        if (EOQ != 0) begin : g_goe
+            (* keep *) reg go_er;
+            always @(posedge clk) go_er <= go_f;
+            assign go_e = go_er;
+        end else begin : g_goe0
+            assign go_e = go_f;
+        end
+    endgenerate
     wire [3:0] eall = epd | cr_v;
     wire [3:0] eoh = eall & ~(eall - 4'd1);
     integer d2;
     always @(posedge clk or negedge rstn)
         if (!rstn) begin epd <= 4'd0; e_v_q <= 1'b0; end
-        else if (go_f) begin epd <= 4'd0; e_v_q <= 1'b0; end
+        else if (go_e) begin epd <= 4'd0; e_v_q <= 1'b0; end
         else begin epd <= eall & ~eoh; e_v_q <= |eall; end
     always @(posedge clk) begin
         for (d2 = 0; d2 < 4; d2 = d2 + 1) if (cr_v[d2]) begin ehh[d2] <= chh[d2]; ekk[d2] <= ckk[d2]; edd[d2] <= cdd[d2]; end
@@ -1012,10 +1097,10 @@ module ot_s81dv_xfin #(
             (* keep *) reg rf_r; (* keep *) reg [3:0] cf_r;
             always @(posedge clk or negedge rstn)
                 if (!rstn) begin rf_r <= 1'b0; cf_r <= 4'd0; end
-                else begin rf_r <= rf && !go_f && !go_c; cf_r <= cf & {4{!go_f && !go_c}}; end
+                else begin rf_r <= rf && !go_f && !go_c && !go_q2; cf_r <= cf & {4{!go_f && !go_c && !go_q2}}; end
             assign fin_f = rf_r || (|cf_r);
         end else begin : g_flr0
-            assign fin_f = !go_f && (rf || (|cf));
+            assign fin_f = !go_f && !(DLQ != 0 && (go_c || go_q2)) && (rf || (|cf));
         end
     endgenerate
     wire flt_set = xf || eflt || (|tbad) || fin_f;

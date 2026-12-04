@@ -1,0 +1,20 @@
+{
+ "schema": "opentallas.s81.station_view_depth.v1",
+ "module": "ot_s81_sstn_base566",
+ "depth": {
+  "xa": 2,
+  "xb": 2,
+  "cc": 2
+ },
+ "flops": 1141,
+ "netlist_sha256": "cf0418b397d3ff6e3ffec44ea00c5dd185d328781b1c0986ae6c57f758ce6e02",
+ "netlist_origin": "intel1:/srv/opentallas-scratch2/claude/die-s81-50/nparent/sstn_base566/eco_m0/i3/run/results/asap7/kl_ot_s81_sstn_base566_bodyA/base/6_final.v",
+ "db_sha256": "f13e2df909f5f71ceaa6ee667e2e0f619d425ea9297efb0f9a4b1e2603c4d771",
+ "db_basis": "view TT lib b4ab080ac445 and ODB f13e2df909f5 / netlist cf0418b397d3 are files of signed record 93d5f534ad41; FF/SS libs exported from that ODB (sha256 checked at export, MANIFEST.json)",
+ "view_lib_sha256": {
+  "ot_s81_sstn_base566_ff.lib": "8ece88527470516737a01b40f4bccc2caa771ee2f2d2dddd1c73ccb03e135965",
+  "ot_s81_sstn_base566_ss.lib": "032d96ad448526bea09bdde2c35ace2aedde8c374760b789e635e5a2bc539c3a",
+  "ot_s81_sstn_base566_tt.lib": "b4ab080ac44536c73001a1e503b15b439729f93ac29299f848d0607f85206ad2"
+ },
+ "method": "frame_station_depth_check.py netlist trace: DFF D->Q crossings from each output bit to its input port"
+}

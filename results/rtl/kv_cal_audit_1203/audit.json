@@ -1,0 +1,1011 @@
+{
+ "scope": {
+  "old_code_exactness": "the pre-fix placement lookup and KV attention check are exact when all windows of a frame span <= 2 H raw cycles (a missed pair needs a 2-frame shift), the pre-fix whole-frame check when <= 3 H; span_over_H is recorded per artifact",
+  "not_on_this_path": {
+   "tools/s81_dv/dv_mu_calendar.py, dv_mu_calendar_phys.py": "own calendar code; starts reduced s % P before comparison (collisions() / interval_collisions()): no raw-copy defect by code reading; records not re-run",
+   "tools/s81_dv/layer_prog/xs_field_calendar.py mu_check, xs_kslot_check.py mu_ret": "residues mod period",
+   "mu_calendar.compile_calendar (mu_cal.json, rtl_layer cases)": "finite linear horizon, not periodic",
+   "mu_calendar.lemma_frame": "+-1 copies of one layer frame, report-only (never a gate)",
+   "tools/qwen_split/qc_prog_roms.py, gc3_payload": "use mu_opcal.ctx_words only (no calendar)",
+   "qc_dcal / kv_dcal ROMs, d2d_cal_image_mu*.svh": "single-token link calendar (d2d_cal_seq_image.py)",
+   "RTL qfd_sys_face_mu_dhobs defaults": "user-0 stage list of compile_frame(16); tools/qwen_split/test_dhobs.py"
+  },
+  "other_weaknesses": [
+   "compile_frame whole-frame check and check_kv_programme compare adjacent sorted intervals only; with same-user overlaps allowed (kv.lp) a nested interval of another user could pass",
+   "mu_d2d_ovl.build(pair_calendar=...) rebinds mu_calendar.LAYER_WINDOWS for the process"
+  ]
+ },
+ "schema": "opentallas.qwen.kv_cal_audit.v1",
+ "lane": "KV-CAL-A",
+ "date": "2026-12-03",
+ "fix_commit": "c718e8a52e095eb2d238d93964a5ffab840f4332",
+ "audited_head": "ffa76bf3fc1c29d40d999c85e800e2c03b127b3b",
+ "sources": {
+  "tools/qwen_static_schedule/mu_frame_audit.py": "81883f522c5efe0ca495ad134069f911671383f54d5d5ae06d09d733106084b9",
+  "tools/qwen_static_schedule/mu_frame_brute.py": "88b590455ee170d4660a8880457aa8acb63325af8938d7d5c68924d58a457049",
+  "tools/qwen_static_schedule/mu_opcal.py": "3973c3de03c1cc685a1f9c107316e69619637c798cd3520741882dfaedf84887",
+  "tools/qwen_static_schedule/mu_calendar.py": "9975b9ba4ed9218130c43b197e10c60b61f975ccbf4109f1cca7ea661673c1ff",
+  "tools/qwen_static_schedule/mu_d2d_ovl.py": "b056a69a77f9723029f47b970626e09ccfd1c353e840ddf63a6ef58c3f07ef23"
+ },
+ "artifacts": {
+  "kvboot_F2_1019": {
+   "files": {
+    "results/rtl/mu_qwen_1018/kvboot/target1.hex": "b021a45db3ac318848700504c5e5d3fbb12ee4c8e8d34490fa403fc81920b5b0",
+    "results/rtl/mu_qwen_1018/kvboot/target3.hex": "f97ff7b767cc6aa110291fe6c482b51760b91df47d8a9135e8eddc93779a85dd",
+    "results/rtl/mu_qwen_1018/kvboot/bench_events.txt": "f8347b9a29c6e8eb40fbae4cf0be71195724d34c9c6af008ffad95985beb57a4"
+   },
+   "note": "att_end / phase = module defaults",
+   "compiler": "c718e8a52e0^",
+   "requested_filler_starts": [
+    4409,
+    4066,
+    4308
+   ],
+   "filler_tokens": null,
+   "kv_att_end": 1784,
+   "kv_phase": {
+    "lo": 200,
+    "hi": 600,
+    "groups": 67,
+    "core_u": 625,
+    "beat_u": 768
+   },
+   "gap_words_reproduced": true,
+   "token_starts": {
+    "0": [
+     0,
+     250368
+    ],
+    "1": [
+     4921
+    ],
+    "2": [
+     5322
+    ],
+    "3": [
+     5723
+    ]
+   },
+   "own_compiler_check": {
+    "events": 1800,
+    "event_cycles": 1510,
+    "service_windows": 180,
+    "collisions": 0
+   },
+   "F": 2,
+   "layers": 36,
+   "H": 500736,
+   "tokens_per_frame": {
+    "0": 2,
+    "1": 1,
+    "2": 1,
+    "3": 1
+   },
+   "first_starts": [
+    0,
+    4921,
+    5322,
+    5723
+   ],
+   "max_unit_start_over_H": 0.998,
+   "aggregate_tok_s": 11982.4,
+   "brute_frame": {
+    "resources": 18,
+    "windows": 11944,
+    "span_over_H": 0.9984123370398773,
+    "clashes": []
+   },
+   "controls": {
+    "onto_user_fails": true,
+    "same_residue_3H_later_clean": true,
+    "onto_user_3H_later_fails": true
+   },
+   "brute_kv_on_image_gaps": {
+    "events": 1800,
+    "attention_windows": 180,
+    "tokens": 5,
+    "span_over_H": 0.991935870398773,
+    "clashes": []
+   },
+   "controls_kv": {
+    "onto_user_fails": true,
+    "same_residue_3H_later_clean": true,
+    "onto_user_3H_later_fails": true
+   },
+   "ownership_leave_lead": 0,
+   "ownership_reproduced": true,
+   "fixed_compiler_same_schedule": true,
+   "receipt_match": true,
+   "brute_kv_on_receipt_starts": {
+    "events": 1800,
+    "attention_windows": 180,
+    "tokens": 5,
+    "span_over_H": 0.991935870398773,
+    "clashes": []
+   },
+   "committed_mut_collide_detected": true,
+   "bench_events_two_user_residues": 0,
+   "verdict": "CLEAN"
+  },
+  "mu833_F2_1025": {
+   "files": {
+    "results/rtl/kv_mu_frame833_1025/bundle_mu/target1.hex": "5bee29767564e5f8a3fc6762d6f80dc6ad19e2c5dd71c3d07406da8a6d31bf08",
+    "results/rtl/kv_mu_frame833_1025/bundle_mu/target3.hex": "846a1f6162313e9ab0174d7132cb486966acf6accfdf188ba912b38fc1efedaf"
+   },
+   "note": "att_end 1964 not recorded: recovered as the value reproducing all 144 GAP words",
+   "compiler": "c718e8a52e0^",
+   "requested_filler_starts": [
+    2003,
+    4006,
+    6009
+   ],
+   "filler_tokens": null,
+   "kv_att_end": 1964,
+   "kv_phase": {
+    "lo": 625,
+    "hi": 625,
+    "groups": 56,
+    "core_u": 625,
+    "beat_u": 625
+   },
+   "gap_words_reproduced": true,
+   "token_starts": {
+    "0": [
+     0,
+     293439
+    ],
+    "1": [
+     2003
+    ],
+    "2": [
+     9806
+    ],
+    "3": [
+     17818
+    ]
+   },
+   "own_compiler_check": {
+    "events": 1800,
+    "event_cycles": 1494,
+    "service_windows": 180,
+    "collisions": 0
+   },
+   "F": 2,
+   "layers": 36,
+   "H": 586878,
+   "tokens_per_frame": {
+    "0": 2,
+    "1": 1,
+    "2": 1,
+    "3": 1
+   },
+   "first_starts": [
+    0,
+    2003,
+    9806,
+    17818
+   ],
+   "max_unit_start_over_H": 0.9994,
+   "aggregate_tok_s": 10223.6,
+   "brute_frame": {
+    "resources": 18,
+    "windows": 11944,
+    "span_over_H": 0.9997665613636906,
+    "clashes": []
+   },
+   "controls": {
+    "onto_user_fails": true,
+    "same_residue_3H_later_clean": true,
+    "onto_user_3H_later_fails": true
+   },
+   "brute_kv_on_image_gaps": {
+    "events": 1800,
+    "attention_windows": 180,
+    "tokens": 5,
+    "span_over_H": 0.9942424149482516,
+    "clashes": []
+   },
+   "controls_kv": {
+    "onto_user_fails": true,
+    "same_residue_3H_later_clean": true,
+    "onto_user_3H_later_fails": true
+   },
+   "ownership_leave_lead": 2,
+   "ownership_reproduced": true,
+   "fixed_compiler_same_schedule": true,
+   "verdict": "CLEAN"
+  },
+  "mu833_F3_1025": {
+   "files": {
+    "results/rtl/kv_mu_frame833_1025/bundle_muf3/target1.hex": "bb7df2ad4baa8961272eb10bc82309e5b49e02d6699afd34ddf267e153f5c69d",
+    "results/rtl/kv_mu_frame833_1025/bundle_muf3/target3.hex": "be0bd2326a083f1c0e397b436da223a4bad6ebf90caae5be15010b08c94ba6fd"
+   },
+   "note": "att_end 1964 recovered from the GAP words",
+   "compiler": "c718e8a52e0^",
+   "requested_filler_starts": [
+    2003,
+    297445,
+    592887
+   ],
+   "filler_tokens": 1,
+   "kv_att_end": 1964,
+   "kv_phase": {
+    "lo": 625,
+    "hi": 625,
+    "groups": 56,
+    "core_u": 625,
+    "beat_u": 625
+   },
+   "gap_words_reproduced": true,
+   "token_starts": {
+    "0": [
+     0,
+     293439,
+     586878
+    ],
+    "1": [
+     2003
+    ],
+    "2": [
+     300569
+    ],
+    "3": [
+     596684
+    ]
+   },
+   "own_compiler_check": {
+    "events": 2160,
+    "event_cycles": 1740,
+    "service_windows": 216,
+    "collisions": 0
+   },
+   "F": 3,
+   "layers": 36,
+   "H": 880317,
+   "tokens_per_frame": {
+    "0": 3,
+    "1": 1,
+    "2": 1,
+    "3": 1
+   },
+   "first_starts": [
+    0,
+    2003,
+    300569,
+    596684
+   ],
+   "max_unit_start_over_H": 1.0416,
+   "aggregate_tok_s": 8178.9,
+   "brute_frame": {
+    "resources": 18,
+    "windows": 13944,
+    "span_over_H": 1.0417747243322575,
+    "clashes": []
+   },
+   "controls": {
+    "onto_user_fails": true,
+    "same_residue_3H_later_clean": true,
+    "onto_user_3H_later_fails": true
+   },
+   "brute_kv_on_image_gaps": {
+    "events": 2160,
+    "attention_windows": 216,
+    "tokens": 6,
+    "span_over_H": 1.0256464432698675,
+    "clashes": []
+   },
+   "controls_kv": {
+    "onto_user_fails": true,
+    "same_residue_3H_later_clean": true,
+    "onto_user_3H_later_fails": true
+   },
+   "ownership_leave_lead": 2,
+   "ownership_reproduced": true,
+   "fixed_compiler_same_schedule": true,
+   "verdict": "CLEAN"
+  },
+  "b15_mu833_F2_1025": {
+   "files": {
+    "results/rtl/kv_b15_mu833_1025/target1.hex": "40752442f1bbedfacb57ade2fcb6c395f2e6667cf1b0628a9ad563d8a91852db",
+    "results/rtl/kv_b15_mu833_1025/target3.hex": "494f38093d662c883bbde709d60c6d85807593e846e7f352e64700120f945a1a"
+   },
+   "note": "att_end / groups: report.json mu_frame",
+   "compiler": "c718e8a52e0^",
+   "requested_filler_starts": [
+    2003,
+    4006,
+    6009
+   ],
+   "filler_tokens": null,
+   "kv_att_end": 1942,
+   "kv_phase": {
+    "lo": 625,
+    "hi": 625,
+    "groups": 56,
+    "core_u": 625,
+    "beat_u": 625
+   },
+   "gap_words_reproduced": true,
+   "token_starts": {
+    "0": [
+     0,
+     293439
+    ],
+    "1": [
+     2003
+    ],
+    "2": [
+     9806
+    ],
+    "3": [
+     17818
+    ]
+   },
+   "own_compiler_check": {
+    "events": 1800,
+    "event_cycles": 1494,
+    "service_windows": 180,
+    "collisions": 0
+   },
+   "F": 2,
+   "layers": 36,
+   "H": 586878,
+   "tokens_per_frame": {
+    "0": 2,
+    "1": 1,
+    "2": 1,
+    "3": 1
+   },
+   "first_starts": [
+    0,
+    2003,
+    9806,
+    17818
+   ],
+   "max_unit_start_over_H": 0.9994,
+   "aggregate_tok_s": 10223.6,
+   "brute_frame": {
+    "resources": 18,
+    "windows": 11944,
+    "span_over_H": 0.9997665613636906,
+    "clashes": []
+   },
+   "controls": {
+    "onto_user_fails": true,
+    "same_residue_3H_later_clean": true,
+    "onto_user_3H_later_fails": true
+   },
+   "brute_kv_on_image_gaps": {
+    "events": 1800,
+    "attention_windows": 180,
+    "tokens": 5,
+    "span_over_H": 0.9942424149482516,
+    "clashes": []
+   },
+   "controls_kv": {
+    "onto_user_fails": true,
+    "same_residue_3H_later_clean": true,
+    "onto_user_3H_later_fails": true
+   },
+   "ownership_leave_lead": 2,
+   "ownership_reproduced": true,
+   "fixed_compiler_same_schedule": true,
+   "verdict": "CLEAN"
+  },
+  "vreq_mu833_F5_1203": {
+   "files": {
+    "results/rtl/kv_img_mu833_1203_vreq/target1.hex": "cfe6089c42615aee95bb3f4d2640bc85798a1cc7d9712ce7cc69436fccaab51b",
+    "results/rtl/kv_img_mu833_1203_vreq/target3.hex": "7a95ee2341c0d0f4c630665977adc4a95a9b691c738ac9306ebdf9085c99754a"
+   },
+   "note": "image of record, compiled by the FIXED compiler; att_end 2036 from the KV-BOOT frame-search dump",
+   "compiler": "current (fixed)",
+   "requested_filler_starts": [
+    2003,
+    297445,
+    592887
+   ],
+   "filler_tokens": 1,
+   "kv_att_end": 2036,
+   "kv_phase": {
+    "lo": 625,
+    "hi": 625,
+    "groups": 97,
+    "core_u": 625,
+    "beat_u": 625
+   },
+   "gap_words_reproduced": true,
+   "token_starts": {
+    "0": [
+     0,
+     293439,
+     586878,
+     880317,
+     1173756
+    ],
+    "1": [
+     286734
+    ],
+    "2": [
+     873612
+    ],
+    "3": [
+     1460490
+    ]
+   },
+   "own_compiler_check": {
+    "events": 2880,
+    "event_cycles": 2318,
+    "service_windows": 288,
+    "collisions": 0
+   },
+   "F": 5,
+   "layers": 36,
+   "H": 1467195,
+   "tokens_per_frame": {
+    "0": 5,
+    "1": 1,
+    "2": 1,
+    "3": 1
+   },
+   "first_starts": [
+    0,
+    286734,
+    873612,
+    1460490
+   ],
+   "max_unit_start_over_H": 1.2048,
+   "aggregate_tok_s": 6543.1,
+   "brute_frame": {
+    "resources": 18,
+    "windows": 17944,
+    "span_over_H": 1.2049488990897597,
+    "clashes": []
+   },
+   "controls": {
+    "onto_user_fails": true,
+    "same_residue_3H_later_clean": true,
+    "onto_user_3H_later_fails": true
+   },
+   "brute_kv_on_image_gaps": {
+    "events": 2880,
+    "attention_windows": 288,
+    "tokens": 8,
+    "span_over_H": 1.1954321000276036,
+    "clashes": []
+   },
+   "controls_kv": {
+    "onto_user_fails": true,
+    "same_residue_3H_later_clean": true,
+    "onto_user_3H_later_fails": true
+   },
+   "ownership_leave_lead": 2,
+   "ownership_reproduced": true,
+   "verdict": "CLEAN"
+  },
+  "kvprog17_r16_F3_1020": {
+   "files": {
+    "results/arch/kv_prog17_1020/rows_r16_ew595.json": "48ade1577fe8db883c3f1f04e81b97ee9be758504858cccd3587a1db0c2d1ffd",
+    "results/arch/kv_prog17_1020/prod_report.json": "67de784bd77bb6c6cf86dff95d9b258fedb3508995ff06d93067da3dfc25ef97"
+   },
+   "compiler": "c718e8a52e0^",
+   "kv_att_end": 1998,
+   "kv_phase": {
+    "lo": 200,
+    "hi": 600,
+    "groups": 68,
+    "core_u": 625,
+    "beat_u": 768
+   },
+   "filler_tokens": 1,
+   "note": "starts = prod_report first_starts; no MU image committed (prod_targets.sha256 only)",
+   "report_match": true,
+   "token_starts": {
+    "0": [
+     0,
+     258048,
+     516096
+    ],
+    "1": [
+     1764
+    ],
+    "2": [
+     261576
+    ],
+    "3": [
+     521389
+    ]
+   },
+   "own_compiler_check": {
+    "events": 2160,
+    "event_cycles": 1742,
+    "service_windows": 216,
+    "collisions": 0
+   },
+   "F": 3,
+   "layers": 36,
+   "H": 774144,
+   "tokens_per_frame": {
+    "0": 3,
+    "1": 1,
+    "2": 1,
+    "3": 1
+   },
+   "first_starts": [
+    0,
+    1764,
+    261576,
+    521389
+   ],
+   "max_unit_start_over_H": 1.3562,
+   "aggregate_tok_s": 9300.6,
+   "brute_frame": {
+    "resources": 18,
+    "windows": 13944,
+    "span_over_H": 1.356493107225529,
+    "clashes": []
+   },
+   "controls": {
+    "onto_user_fails": true,
+    "same_residue_3H_later_clean": true,
+    "onto_user_3H_later_fails": true
+   },
+   "brute_kv_on_image_gaps": {
+    "events": 2160,
+    "attention_windows": 216,
+    "tokens": 6,
+    "span_over_H": 1.3357282366071428,
+    "clashes": []
+   },
+   "fixed_compiler_same_schedule": true,
+   "verdict": "CLEAN"
+  },
+  "opcal_F16": {
+   "files": {
+    "results/rtl/mu_qwen_1018/b1/receipt_F16.json": "694e72207367b0bed73bddb95f9b8ad116c11c47e6f3623e1bc714e7b7e577fc",
+    "results/rtl/mu_qwen_1018/b1/rom/qfd_tt_ctlm_opseg.viamap.hex": "9f83f2dafb3eb52b96392f91ca33ce603b78bea74718b52bbdeb1981087d0502"
+   },
+   "compiler": "c718e8a52e0^",
+   "receipt_keys_differing": [
+    "rules"
+   ],
+   "F": 16,
+   "layers": 36,
+   "H": 4026800,
+   "tokens_per_frame": {
+    "0": 16,
+    "1": 15,
+    "2": 8,
+    "3": 7
+   },
+   "first_starts": [
+    0,
+    1722,
+    3443,
+    5369
+   ],
+   "max_unit_start_over_H": 0.9999,
+   "aggregate_tok_s": 13708.2,
+   "brute_frame": {
+    "resources": 16,
+    "windows": 94880,
+    "span_over_H": 0.9999659779477501,
+    "clashes": []
+   },
+   "controls": {
+    "onto_user_fails": true,
+    "same_residue_3H_later_clean": true,
+    "onto_user_3H_later_fails": true
+   },
+   "leaf_rom_viamap_reproduced": true,
+   "fixed_compiler_same_schedule": true,
+   "verdict": "CLEAN"
+  },
+  "opcal_F16_L2": {
+   "files": {
+    "results/rtl/mu_qwen_1018/b1/receipt_F16_L2.json": "5fc7e31829789f05a078602e8d5160e6c0156122668bc3bfa9d1f5524559cabc"
+   },
+   "compiler": "c718e8a52e0^",
+   "receipt_keys_differing": [
+    "rules"
+   ],
+   "F": 16,
+   "layers": 2,
+   "H": 280816,
+   "tokens_per_frame": {
+    "0": 16,
+    "1": 10,
+    "2": 5,
+    "3": 3
+   },
+   "first_starts": [
+    0,
+    1722,
+    3443,
+    5369
+   ],
+   "max_unit_start_over_H": 0.9988,
+   "aggregate_tok_s": 145290.9,
+   "brute_frame": {
+    "resources": 16,
+    "windows": 5544,
+    "span_over_H": 0.9995121360606233,
+    "clashes": []
+   },
+   "controls": {
+    "onto_user_fails": true,
+    "same_residue_3H_later_clean": true,
+    "onto_user_3H_later_fails": true
+   },
+   "fixed_compiler_same_schedule": true,
+   "verdict": "CLEAN"
+  },
+  "d2d_ovl_codec1_1019": {
+   "files": {
+    "results/token_pass/measured_qwen_1019/link/d2d_4u_ovl/codec1/ovl_pass.json": "51681a1464e9f3b4a6e0aa4106f25f8f86d592b152ecc3e3e74b3e203abb06b8"
+   },
+   "compiler": "c718e8a52e0^",
+   "reproduced": {
+    "H": true,
+    "encode": true,
+    "tokens": true,
+    "aggregate": true
+   },
+   "F": 16,
+   "layers": 36,
+   "H": 4026800,
+   "tokens_per_frame": {
+    "0": 16,
+    "1": 15,
+    "2": 8,
+    "3": 7
+   },
+   "first_starts": [
+    0,
+    1722,
+    3443,
+    5376
+   ],
+   "max_unit_start_over_H": 0.9999,
+   "aggregate_tok_s": 13708.2,
+   "brute_frame": {
+    "resources": 21,
+    "windows": 103344,
+    "span_over_H": 0.9999997516638522,
+    "clashes": []
+   },
+   "controls": {
+    "onto_user_fails": true,
+    "same_residue_3H_later_clean": true,
+    "onto_user_3H_later_fails": true
+   },
+   "fixed_compiler_same_schedule": true,
+   "verdict": "CLEAN"
+  },
+  "d2d_ovl_codec2_1019": {
+   "files": {
+    "results/token_pass/measured_qwen_1019/link/d2d_4u_ovl/codec2/ovl_pass.json": "1250a92f81275fe5a26b0e033258abeddf811c2b571f5ad966ebdcffc0b48f00"
+   },
+   "compiler": "c718e8a52e0^",
+   "reproduced": {
+    "H": true,
+    "encode": true,
+    "tokens": true,
+    "aggregate": true
+   },
+   "F": 16,
+   "layers": 36,
+   "H": 4026800,
+   "tokens_per_frame": {
+    "0": 16,
+    "1": 15,
+    "2": 8,
+    "3": 7
+   },
+   "first_starts": [
+    0,
+    1722,
+    3443,
+    5377
+   ],
+   "max_unit_start_over_H": 0.9999,
+   "aggregate_tok_s": 13708.2,
+   "brute_frame": {
+    "resources": 21,
+    "windows": 103344,
+    "span_over_H": 0.9999997516638522,
+    "clashes": []
+   },
+   "controls": {
+    "onto_user_fails": true,
+    "same_residue_3H_later_clean": true,
+    "onto_user_3H_later_fails": true
+   },
+   "fixed_compiler_same_schedule": true,
+   "verdict": "CLEAN"
+  },
+  "d2d_ovl_rope_pair_1021": {
+   "files": {
+    "results/arch/kv_rope_row73_1021/ovl/ovl.json": "a39c4a9eb1bb38d5afa512f101fea52245e071b9a43962359e625e61ed7f53af",
+    "results/arch/kv_rope_row73_1021/ovl/list_C_tx.memh": "d419771caf45d367d734ee0622ff271998614d31b7fb969143525d23d438da56",
+    "results/arch/kv_rope_row73_1021/ovl/list_C_rx.memh": "ef50cdc56ead59edcd4c808b332b01d65d55d3f35dbd6387f9a39824be82e02a",
+    "results/arch/kv_rope_row73_1021/ovl/list_K_tx.memh": "7513bd3bf43e5833d402770cfe5fba38a4ccd59d05b9b7333e19d322680ce927",
+    "results/arch/kv_rope_row73_1021/ovl/list_K_rx.memh": "c7de116eeee90ca510c8a3b15ad315402e6ffbced211d04082921cfa3fd8200b",
+    "results/arch/kv_rope_row73_1021/ovl/frame_schedule.json.gz": "bae3053756415a05677a6526589af56f37fde2a3aaebbf4f4a910c0698a35c1e",
+    "results/arch/kv_rope_row73_1021/pair/program/calendar.json": "ba1667e63514c5bb73d4944e99e54d931b679558222460a4b5fad5566336e64e"
+   },
+   "compiler": "c718e8a52e0^",
+   "reproduced": {
+    "H": true,
+    "encode": true,
+    "tokens": true,
+    "aggregate": true,
+    "start_lists": false
+   },
+   "F": 16,
+   "layers": 36,
+   "H": 4694016,
+   "tokens_per_frame": {
+    "0": 16,
+    "1": 15,
+    "2": 8,
+    "3": 7
+   },
+   "first_starts": [
+    0,
+    2003,
+    4006,
+    6009
+   ],
+   "max_unit_start_over_H": 0.9996,
+   "aggregate_tok_s": 11759.7,
+   "brute_frame": {
+    "resources": 22,
+    "windows": 103436,
+    "span_over_H": 1.0,
+    "clashes": []
+   },
+   "controls": {
+    "onto_user_fails": true,
+    "same_residue_3H_later_clean": true,
+    "onto_user_3H_later_fails": true
+   },
+   "brute_start_lists": {
+    "calendars": 4,
+    "starts": 6808,
+    "clashes": []
+   },
+   "brute_stored_schedule": {
+    "resources": 22,
+    "windows": 103436,
+    "span_over_H": 1.0,
+    "clashes": []
+   },
+   "fixed_compiler_same_schedule": true,
+   "verdict": "CLEAN (stored schedule and start lists checked directly; this regeneration places the fillers differently)"
+  },
+  "d2d_ovl_rope_candidate_1024": {
+   "files": {
+    "results/rtl/qwen_rom_pair_candidate_1024/playback/ovl.json": "92f117dd6bca91c4986f59f3e2401462d2f099d9b521242641ddb27ec8e75999",
+    "results/rtl/qwen_rom_pair_candidate_1024/playback/list_C_tx.memh": "697e39191c8eb7f5d1afdb81e1207a31ecc45c5a715d18d4f13a85a3ef2de92f",
+    "results/rtl/qwen_rom_pair_candidate_1024/playback/list_C_rx.memh": "2de69688452b618040d27ca7f800d8565e3a4985dff7a3f433d6274752956d57",
+    "results/rtl/qwen_rom_pair_candidate_1024/playback/list_K_tx.memh": "1e554bb59205088b1291eafa5311be2e7d5443718982ecd0932dccc42c70c324",
+    "results/rtl/qwen_rom_pair_candidate_1024/playback/list_K_rx.memh": "8771ed0ce5decb6c1a841215a55f9b65310a4cc9da8d8095f66e4226fae98856",
+    "results/rtl/qwen_rom_pair_candidate_1024/calendar.json": "3766c413a18a5a40fe622f484e6472cd634e4376fa4ff755775f3902ca32bad7"
+   },
+   "compiler": "c718e8a52e0^",
+   "reproduced": {
+    "H": true,
+    "encode": true,
+    "tokens": true,
+    "aggregate": true,
+    "start_lists": true
+   },
+   "F": 16,
+   "layers": 36,
+   "H": 4694016,
+   "tokens_per_frame": {
+    "0": 16,
+    "1": 15,
+    "2": 8,
+    "3": 7
+   },
+   "first_starts": [
+    0,
+    2003,
+    4006,
+    6009
+   ],
+   "max_unit_start_over_H": 0.9996,
+   "aggregate_tok_s": 11759.7,
+   "brute_frame": {
+    "resources": 22,
+    "windows": 103436,
+    "span_over_H": 1.0,
+    "clashes": []
+   },
+   "controls": {
+    "onto_user_fails": true,
+    "same_residue_3H_later_clean": true,
+    "onto_user_3H_later_fails": true
+   },
+   "brute_start_lists": {
+    "calendars": 4,
+    "starts": 6808,
+    "clashes": []
+   },
+   "fixed_compiler_same_schedule": true,
+   "verdict": "CLEAN"
+  },
+  "d2d_single_playhead_reference": {
+   "files": {},
+   "compiler": "c718e8a52e0^",
+   "F": 16,
+   "layers": 36,
+   "H": 4026800,
+   "tokens_per_frame": {
+    "0": 16,
+    "1": 15,
+    "2": 1,
+    "3": 1
+   },
+   "first_starts": [
+    0,
+    1816,
+    5369,
+    254536
+   ],
+   "max_unit_start_over_H": 0.9999,
+   "aggregate_tok_s": 9834.1,
+   "brute_frame": {
+    "resources": 17,
+    "windows": 66324,
+    "span_over_H": 0.9999659779477501,
+    "clashes": []
+   },
+   "controls": {
+    "onto_user_fails": true,
+    "same_residue_3H_later_clean": true,
+    "onto_user_3H_later_fails": true
+   },
+   "verdict": "CLEAN"
+  },
+  "bench:results/rtl/tokfunc_qw_1021/ovl4u/result.json": {
+   "files": {
+    "results/rtl/tokfunc_qw_1021/ovl4u/result.json": "5eb7a58476de32e30d8ff6dbea78a6a9ed3ee2dd77117464f0c2e773c4216f88"
+   },
+   "src_commit": "c0f8097f3",
+   "counts_match_audited_frame": {
+    "H_frame": true,
+    "tokens_per_frame": true,
+    "exchanges_per_frame": true
+   },
+   "verdict": "CLEAN (inherits d2d_ovl frame; counts equal, schedule itself not stored)"
+  },
+  "bench:results/rtl/tokfunc2_qw_1021/ovl4u_rel/result.json": {
+   "files": {
+    "results/rtl/tokfunc2_qw_1021/ovl4u_rel/result.json": "a508c381b02253fc26cb73d43dced19c51752a03d0b0589863739f22399c8790"
+   },
+   "src_commit": "c0f8097f3",
+   "counts_match_audited_frame": {
+    "H_frame": true,
+    "tokens_per_frame": true,
+    "exchanges_per_frame": true
+   },
+   "verdict": "CLEAN (inherits d2d_ovl frame; counts equal, schedule itself not stored)"
+  },
+  "bench:results/rtl/tokfunc3_qw_1021/ovl4u/result.json": {
+   "files": {
+    "results/rtl/tokfunc3_qw_1021/ovl4u/result.json": "a508c381b02253fc26cb73d43dced19c51752a03d0b0589863739f22399c8790"
+   },
+   "src_commit": "c0f8097f3",
+   "counts_match_audited_frame": {
+    "H_frame": true,
+    "tokens_per_frame": true,
+    "exchanges_per_frame": true
+   },
+   "verdict": "CLEAN (inherits d2d_ovl frame; counts equal, schedule itself not stored)"
+  },
+  "bench:results/rtl/tokfunc3_qw_1021/release_r17_lt0_1022/ovl4u/result.json": {
+   "files": {
+    "results/rtl/tokfunc3_qw_1021/release_r17_lt0_1022/ovl4u/result.json": "a508c381b02253fc26cb73d43dced19c51752a03d0b0589863739f22399c8790"
+   },
+   "src_commit": "c0f8097f3",
+   "counts_match_audited_frame": {
+    "H_frame": true,
+    "tokens_per_frame": true,
+    "exchanges_per_frame": true
+   },
+   "verdict": "CLEAN (inherits d2d_ovl frame; counts equal, schedule itself not stored)"
+  },
+  "bench:results/rtl/tokfunc3_qw_1021/release_r17_lt0_main_1022/ovl4u/result.json": {
+   "files": {
+    "results/rtl/tokfunc3_qw_1021/release_r17_lt0_main_1022/ovl4u/result.json": "a508c381b02253fc26cb73d43dced19c51752a03d0b0589863739f22399c8790"
+   },
+   "src_commit": "c0f8097f3",
+   "counts_match_audited_frame": {
+    "H_frame": true,
+    "tokens_per_frame": true,
+    "exchanges_per_frame": true
+   },
+   "verdict": "CLEAN (inherits d2d_ovl frame; counts equal, schedule itself not stored)"
+  },
+  "bench:results/rtl/tokqwm_1023/stages/ovl4u.json": {
+   "files": {
+    "results/rtl/tokqwm_1023/stages/ovl4u.json": "195256ad94120a0f0f07ee92df6fcea123dba052ef7219a29ae4d20637a2d54c"
+   },
+   "src_commit": "92c2417f6",
+   "counts_match_audited_frame": {
+    "H_frame": true,
+    "tokens_per_frame": true,
+    "exchanges_per_frame": true
+   },
+   "verdict": "CLEAN (inherits d2d_ovl frame; counts equal, schedule itself not stored)"
+  },
+  "bench:results/token_pass/codex_qwen_current_1029/pair/ovl4u.json": {
+   "files": {
+    "results/token_pass/codex_qwen_current_1029/pair/ovl4u.json": "540ae4e77138590c6f81973f26b74189e5ff94890618da3d444f4fc17ae43d95"
+   },
+   "src_commit": "5832e672235d955164c31991b09f3cee96ee4de2",
+   "counts_match_audited_frame": {
+    "H_frame": true,
+    "tokens_per_frame": true,
+    "exchanges_per_frame": true
+   },
+   "verdict": "CLEAN (inherits d2d_ovl frame; counts equal, schedule itself not stored)"
+  },
+  "bench:results/token_pass/qc_1024/link_meth/ovl4u/result.json": {
+   "files": {
+    "results/token_pass/qc_1024/link_meth/ovl4u/result.json": "93f82af381432a5671b60576e89a3908860e7cd8ad9aee75f90b7ee5fd632363"
+   },
+   "src_commit": "a281ceb5ce4e9f5563fc8a21c5f9ed1949038ccd",
+   "counts_match_audited_frame": {
+    "H_frame": true,
+    "tokens_per_frame": true,
+    "exchanges_per_frame": true
+   },
+   "verdict": "CLEAN (inherits d2d_ovl frame; counts equal, schedule itself not stored)"
+  },
+  "bench:results/token_pass/qc_kv_link_b48_1026/raw/ovl4u_result.json": {
+   "files": {
+    "results/token_pass/qc_kv_link_b48_1026/raw/ovl4u_result.json": "3cf164e039bd6e3baae373b5e0090e9070e90d7577d4372b3a4f52ea1eb77e17"
+   },
+   "src_commit": "5832e672235d955164c31991b09f3cee96ee4de2",
+   "counts_match_audited_frame": {
+    "H_frame": true,
+    "tokens_per_frame": true,
+    "exchanges_per_frame": true
+   },
+   "verdict": "CLEAN (inherits d2d_ovl frame; counts equal, schedule itself not stored)"
+  },
+  "bench:results/token_pass/qc_kv_link_bind5_1028/raw/ovl4u_result.json": {
+   "files": {
+    "results/token_pass/qc_kv_link_bind5_1028/raw/ovl4u_result.json": "540ae4e77138590c6f81973f26b74189e5ff94890618da3d444f4fc17ae43d95"
+   },
+   "src_commit": "5832e672235d955164c31991b09f3cee96ee4de2",
+   "counts_match_audited_frame": {
+    "H_frame": true,
+    "tokens_per_frame": true,
+    "exchanges_per_frame": true
+   },
+   "verdict": "CLEAN (inherits d2d_ovl frame; counts equal, schedule itself not stored)"
+  },
+  "bench:results/token_pass/qc_tok_1024/link/ovl4u/result.json": {
+   "files": {
+    "results/token_pass/qc_tok_1024/link/ovl4u/result.json": "cec8219efc875c416d2c10c52b25b29f397f02f9ce64b2d0821faa2f881284cc"
+   },
+   "src_commit": "3e05af806bfad6b9c1c1f3f0b8166f5d58723c8a",
+   "counts_match_audited_frame": {
+    "H_frame": true,
+    "tokens_per_frame": true,
+    "exchanges_per_frame": true
+   },
+   "verdict": "CLEAN (inherits d2d_ovl frame; counts equal, schedule itself not stored)"
+  },
+  "dry_run4_mu833_F2_1025": {
+   "files": {
+    "results/rtl/kv_img_mu833_1025/dry_run4/gate_nocontract/static.json": "ae31ba1741cb074c1f7590e27a8af57b90905b0069fbdafd25388366c2ad9290"
+   },
+   "verdict": "NOT-CHECKABLE: diagnostic dry run (not token evidence), no MU image / GAP block committed and its bind is outside the repo"
+  }
+ }
+}

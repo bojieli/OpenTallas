@@ -18,7 +18,7 @@ def _kit(tmp_path, record, marker=False):
     record = dict(record, inputs=dict(odb=str(base / '6_final.odb')))
     (sod / 'signoff.json').write_text(json.dumps(record))
     if marker:
-        (sod / 'DO_NOT_COUNT').write_text('port hold pending')
+        (sod / 'DO_NOT_COUNT').write_text('KNOWN-DEFECT[X]: held')
     return sod / 'signoff.json'
 
 
@@ -38,7 +38,7 @@ def test_counted_mode_exports_a_counted_record_the_scan_refuses(tmp_path):
     u, = _probe(tmp_path, 'counted', dict(paths=[str(so)]))
     assert 'err' not in u and u['verdict'] == 'NOT SIGNED' and u['lec_status'] == 'NONE' and u['tt'] == 92.3
     s, = _probe(tmp_path, 'signoff-source', dict(signoff=str(so), record=u['record'], odb_sha256='a' * 64))
-    assert s['state'] == 'diagnostic'                       # the marker holds an unreleased copy
+    assert s['state'] == 'defect'                           # a defect marker holds an unreleased copy
     s, = _probe(tmp_path, 'signoff-source', dict(signoff=str(so), record=u['record'], odb_sha256='a' * 64, counted=True))
     assert s['state'] == 'ready'
 

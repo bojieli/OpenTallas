@@ -1,0 +1,2 @@
+Recompiled with the same flow on the K3HGR whole-die bind (epyc7 KV-BOOT/k3hgr_bind: plan_row_KV-BOOT-VREQ-PHASE-K3HGR 7a1ae2437885):
+all targets, boot_bundle.json and d2d_cal_image.svh byte-identical to this record; vport_dq_pads.json identical.

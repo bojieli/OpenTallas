@@ -293,6 +293,41 @@ class PlaceAsync(unittest.TestCase):
             self.assertFalse((run / "place_service.stale.json").exists())
             self.assertFalse(any(c.startswith("systemd-run") for c in fake.calls))
 
+    def test_terminal_foreign_place_regenerates_with_current_spec(self):
+        with tempfile.TemporaryDirectory() as d:
+            run = Path(d)
+            log = run / "place.live.log"
+            log.write_text("KW_PLACE_RC=0\n")
+            old = {"unit": "old-place", "argv": ["ot-run", "place"], "kit": "/old-event/gen/T",
+                   "host": "intel1", "started": 1.0, "log": str(log), "launch": "launched"}
+            (run / "place_service.json").write_text(json.dumps(old))
+            fake = Fake(d, active=False, client_rc=0)
+            rc, result = self.go(d, fake)
+            self.assertEqual((rc, result["verdict"]), (0, "PASS"))
+            self.assertNotIn("/old-event/gen/T", result["kit"])
+            archives = list(run.glob("place-service-stale.*/place_service.json"))
+            self.assertEqual(len(archives), 1)
+            self.assertEqual(json.loads(archives[0].read_text()), old)
+            self.assertEqual((archives[0].parent / "place.live.log").read_text(), "KW_PLACE_RC=0\n")
+            self.assertTrue(any(c.startswith("systemd-run") and "--dir /w/gen/T" in c for c in fake.calls))
+
+    def test_active_or_same_work_foreign_place_is_not_reused_or_replaced(self):
+        cases = (("/old-event/gen/T", None, True), ("/w/gen/T", "e" * 64, False))
+        for kit, identity, active in cases:
+            with self.subTest(kit=kit), tempfile.TemporaryDirectory() as d:
+                run = Path(d)
+                old = {"unit": "old-place", "argv": ["ot-run", "place"], "kit": kit,
+                       "host": "intel1", "started": 1.0, "log": str(run / "place.live.log"),
+                       "spec_sha256": identity}
+                descriptor = run / "place_service.json"
+                descriptor.write_text(json.dumps(old))
+                fake = Fake(d, active=active)
+                rc, result = self.go(d, fake)
+                self.assertEqual((rc, result["verdict"], result["stage"]), (1, "FAIL", "place_service"))
+                self.assertEqual(KW.classify(result["stage"], result["tail"])[0], "INFRA")
+                self.assertEqual(json.loads(descriptor.read_text()), old)
+                self.assertFalse(any(c.startswith("systemd-run") for c in fake.calls))
+
     def test_lost_client_is_infra_not_unclassified(self):
         # PLACE-LOST-1125: 26 KW_PLACE_LOST rows were UNCLASSIFIED place FAILs routed to design owners
         with tempfile.TemporaryDirectory() as d:

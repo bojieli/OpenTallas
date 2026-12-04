@@ -1,6 +1,7 @@
 """COUNT-11 12-03: the four reasons passing macro blocks sat uncounted."""
 import importlib.util
 import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -38,6 +39,24 @@ def test_signoff_hook_spools_a_merged_drc_only_record(tmp_path, monkeypatch):
         assert len(list((tmp_path / "spool").glob("*.json"))) == 1
 
 
+def test_receipts_go_out_per_unit_and_survive_a_hub_failure(monkeypatch):
+    sent = []
+
+    def run(cmd, input=None, **kw):
+        if not sent:
+            sent.append(None)
+            raise OSError("hub down")
+        sent.append(input)
+
+    monkeypatch.setattr(AE.subprocess, "run", run)
+    reports = [dict(key="k", ok=True)]
+    AE.send_receipts("hub", reports)
+    assert reports
+    AE.send_receipts("hub", reports)
+    assert not reports and '"k"' in sent[-1]
+    assert "--disk 8" in (HERE / "merged_drc_queue.py").read_text()
+
+
 def test_compress_keeps_bytes_and_records_hashes(tmp_path):
     p = tmp_path / "die" / "u" / "6_final.def"
     p.parent.mkdir(parents=True)
@@ -46,3 +65,18 @@ def test_compress_keeps_bytes_and_records_hashes(tmp_path):
     assert SC.compress(str(tmp_path), str(p)) > 0
     assert not p.exists() and (p.parent / "6_final.def.zst").is_file()
     assert "./die/u/6_final.def" in (tmp_path / SC.LEDGER).read_text()
+
+
+def test_export_make_room_finds_sibling_under_isolated_python(tmp_path):
+    call = (
+        "import runpy, sys\n"
+        "make_room = runpy.run_path(sys.argv[1])['make_room']\n"
+        "make_room.__globals__.update(RTX_ROOT=sys.argv[2], RESERVE_GB=-100)\n"
+        "make_room()\n"
+    )
+    result = subprocess.run(
+        [sys.executable, "-I", "-c", call, str(HERE / "auto_export.py"), str(tmp_path)],
+        cwd=tmp_path, capture_output=True, text=True, check=True,
+    )
+    assert result.stdout == ""
+    assert result.stderr == ""

@@ -1,0 +1,95 @@
+import copy, sys, unittest
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import leaf_resite as R
+
+
+def row(sig, ln, regs, a, b):
+    """vn-side link as the plan lists it (from = vn pin, to = lane pin): hq_* = hi class, hw_* = ho class"""
+    vn, lane = f"core:u_lf.u_vn.u_a.{sig}", f"u_lf.u_vp.g_ln[{ln}].u_l"
+    return dict(bits=256, conn=f"{vn}|core:{lane}", launch=vn, capture=lane, from_um=a, to_um=b, regs_um=regs)
+
+
+def bank(ln, c, j, x, y, n=40):
+    return dict(id=f"g_u_lf0_u_vp_g_ln_{ln}_u_cst_{c}_gd_s_{j}_u", cell_glob=f"*ln_{ln}_{c}_{j}*", source="t",
+                bit_site_cell_um=[1.08, 0.27], bit_sites_um=[[round(x + (k % 4) * 1.08, 3), round(y + (k // 4) * 0.27, 3)] for k in range(n)])
+
+
+def tiny():
+    core = lambda i, x, y, w, h: dict(inst=i, origin_um=[x, y], outline_um=[w, h], orient="R0")   # noqa: E731
+    t = dict(outline_um=[1296.0, 864.0], hard_cores=[core("u_lf.u_vn.u_a", 86.4, 302.4, 345.6, 172.8),
+             core("u_lf.u_vp.g_ln[0].u_l", 496.8, 302.4, 114.48, 114.48)], clock={}, ft_slots=[])
+    a, b = [432.0, 360.0], [496.8, 360.0]
+    t["internal_stations"] = [row("hq_d", 0, [[448.0, 360.0], [464.0, 360.0]], a, b),
+                              row("hw_d", 0, [[448.0, 365.4], [464.0, 365.4]], a, b)]
+    t["clock"]["soft_reg_banks"] = [bank(0, "hi", 0, 446.04, 358.56), bank(0, "ho", 1, 446.04, 365.58)]
+    return t
+
+
+class Resite(unittest.TestCase):
+    def test_court(self):
+        t = tiny()
+        rect = R.court_rect(t)
+        self.assertEqual(rect[0], 432.0)
+        self.assertEqual(R.intruders(t, rect), ["u_lf.u_vp.g_ln[0].u_l"])
+        sl, left = R.court_slots(t, rect, R.intruders(t, rect))
+        self.assertFalse(left)
+        x, y = sl["u_lf.u_vp.g_ln[0].u_l"]
+        self.assertFalse(R.hit((x, y, x + 114.48, y + 114.48), rect))
+
+    def test_sel_covers_kv_leaf(self):
+        P = dict(partition_types={n: tiny() for n in ("ot_s81sl_leaf__t4", "ot_s81sl_kv_leaf__t4", "ot_s81sl_col__t4")})
+        self.assertEqual([n for n, _ in R.sel(P, "t4")], ["ot_s81sl_leaf__t4"])
+        self.assertEqual([n for n, _ in R.sel(P, "kv_leaf__t4")], ["ot_s81sl_kv_leaf__t4"])
+        self.assertEqual(len(R.sel(P, r"^ot_s81sl_(kv_)?leaf__t")), 2)
+
+    def test_bare_move_is_stale(self):
+        """a lane moved without its riders: banks left off their station / under the core fail the check"""
+        base = tiny()
+        t = copy.deepcopy(base)
+        R.H.move_lanes(t, {"u_lf.u_vp.g_ln[0].u_l": dict(origin_um=[900.72, 302.4])}, 0)
+        R.resite_lane_rows(t, {"u_lf.u_vp.g_ln[0].u_l"})
+        c = R.check_type("t", t, base)
+        self.assertFalse(c["pass"])
+        self.assertTrue(any(f.startswith("bank_stale") for f in c["fail"]), c["fail"])
+
+    def test_bank_under_core_fails(self):
+        base = tiny()
+        t = copy.deepcopy(base)
+        t["hard_cores"][1]["origin_um"] = [436.32, 302.4]
+        c = R.check_type("t", t, base)
+        self.assertTrue(any(f.startswith("bank_in_core") for f in c["fail"]), c["fail"])
+
+    def test_station_under_core_fails(self):
+        base = tiny()
+        t = copy.deepcopy(base)
+        t["internal_stations"][0]["regs_um"][0] = [200.0, 400.0]
+        self.assertTrue(any(f.startswith("station_in_core") for f in R.check_type("t", t, base)["fail"]))
+
+    def test_apply_moves_resites(self):
+        P = dict(partition_types=dict(t=tiny()), budgets={})
+        base = copy.deepcopy(P["partition_types"]["t"])
+        r = R.apply_moves(P, "t", {"u_lf.u_vp.g_ln[0].u_l": (777.6, 302.4)})
+        self.assertEqual(r["result"], "moved", r)
+        t = P["partition_types"]["t"]
+        self.assertTrue(R.check_type("t", t, base)["pass"])
+        self.assertLess(max(R.bank_drift(t).values()), R.DRIFT)
+        self.assertNotEqual(t["clock"]["soft_reg_banks"], base["clock"]["soft_reg_banks"])
+
+    def test_lane_without_station_rows_refused(self):
+        P = dict(partition_types=dict(t=tiny()), budgets={})
+        P["partition_types"]["t"]["internal_stations"] = []
+        P["partition_types"]["t"]["clock"]["soft_reg_banks"] = []
+        r = R.apply_moves(P, "t", {"u_lf.u_vp.g_ln[0].u_l": (777.6, 302.4)})
+        self.assertIn("without hi and ho station rows", r["result"])
+
+    def test_refused_move_keeps_base(self):
+        P = dict(partition_types=dict(t=tiny()), budgets={})
+        base = copy.deepcopy(P["partition_types"]["t"])
+        r = R.apply_moves(P, "t", {"u_lf.u_vp.g_ln[0].u_l": (172.8, 302.4)})     # onto vn
+        self.assertTrue(r["result"].startswith("REFUSED"), r)
+        self.assertEqual(P["partition_types"]["t"], base)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,7 @@
+{
+ "plan_sha256": "11ede0580d2cb37da3675d34ddb1d874c3827c3a20de56690c6bad81f6335bb6",
+ "wrapper_sha256": "7d8b4da0ec7d14a7c30e0bcbf7e22a609bb87f5a6d8d7fede0b2de74d86adc10",
+ "head": 2,
+ "far": true,
+ "flat_instances": 96
+}

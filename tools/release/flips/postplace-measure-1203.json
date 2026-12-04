@@ -1,0 +1,10 @@
+{
+ "id": "postplace-measure-1203",
+ "knob": "OT_POSTPLACE_MEASURE (tools/die_plan/gen_phys.py: on unless 0)",
+ "from": "unset: goal=place kits never measured the propagated-clock post-place frame",
+ "to": "on: goal=place kits measure the placed DB (report only) into place_setup_stop.json",
+ "tool_ab": {"exempt": "report only: one read-only STA of 3_place.odb after the place stage of goal=place kits; never stops a kit, never changes rc, writes no ODB, netlist or constraint"},
+ "owner": "KV-HGRR",
+ "lane": "KV-HGRR",
+ "tests": "tools/die_plan/test_postplace_setup_stop.py + tools/autopilot/test_auto_visual_review*.py: pass (intel2 worktree); ot-push-main suite"
+}

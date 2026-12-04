@@ -1,4 +1,5 @@
 """FLOW-NOADV-R3 11-20 (owner rule, FLEET-WATCH-1630): PLACE-SETUP-STOP, the kit ends after detail place when TT setup WNS < -300 ps."""
+import json
 import shutil
 import subprocess
 import sys
@@ -272,3 +273,32 @@ def test_path_length_span_and_stage_count_reach_the_marker(tmp_path):
     assert old["hop_um"] == 412.6 and old["path_um"] is None and old["stages"] is None
     src = (HERE / "tt_setup_repair.tcl").read_text()
     assert "path_um=%.1f span_um=%.1f stages=%d" in src
+
+
+def test_report_only_records_the_propagated_number_and_never_stops(tmp_path, capsys):
+    log = tmp_path / "postplace_setup.log"
+    log.write_text(LOG % "-412.30")
+    marker, js = tmp_path / "FAIL_POSTCTS", tmp_path / "place_setup_stop.json"
+    assert PS.main(["--log", str(log), "--stop", "-300", "--report-only", "--marker", str(marker), "--json", str(js)]) == 0
+    assert not marker.exists()
+    rec = json.loads(js.read_text())
+    assert rec["wns"] == -412.30 and rec["stopped"] is False and rec["report_only"] is True and "propagated" in rec["frame"]
+    assert "OT_POSTPLACE_PROPAGATED setup wns -412.30" in capsys.readouterr().out
+
+
+def test_goal_place_run_script_measures_report_only():
+    src = (HERE / "gen_phys.py").read_text()
+    block = src.split("[ $GOAL = place ] && [ -f /work/postplace_measure.on ]", 1)[1][:700]
+    assert "OT_TT_SETUP_MEASURE=1 OT_POSTPLACE_WORST=1" in block and "--report-only --json /work/place_setup_stop.json" in block
+    assert "rc=" not in block.split("fi; fi;")[0]                       # a report step never changes the kit result
+    assert 'kd / "postplace_measure.on"' in src
+
+
+def test_review_uses_the_propagated_number_not_the_ideal_report():
+    import auto_visual_review as AVR
+    import test_auto_visual_review as TA
+    d = TA.info(-415, 150)                                              # ideal-clock report: SETUP
+    assert AVR.decide(d)[0] == "SETUP"
+    cls, why, facts = AVR.decide(dict(d, place_setup=-120.0))
+    assert cls == "ACCEPT" and "propagated-clock frame" in why and facts["wns"] == -120.0 and facts["wns_report"] == -415
+    assert AVR.decide(dict(TA.info(-61), place_setup=-350.0))[0] == "SETUP"   # and it holds what the ideal report hid

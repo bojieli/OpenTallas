@@ -2,6 +2,22 @@ import importlib.util, json, os, pathlib, subprocess, sys, tempfile, time, unitt
 H = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(H))
 import ot_delete_guard as g
+import pytest
+
+
+@pytest.fixture(autouse=True)
+def _record_scope_below_the_test_dir(monkeypatch, tmp_path_factory):
+    """FLEET-R3 12-03: a pytest basetemp below a /claude/ scratch dir (ot-push-main) made every record in these trees a "test
+    run" (never exported, so never refused): scope the canary / test predicate to what the test itself built"""
+    base, real = os.path.realpath(str(tmp_path_factory.getbasetemp())), g._record_scope
+
+    def scope(t, rel):
+        full = os.path.realpath(os.path.join(t, rel))
+        if not full.startswith(base + os.sep):
+            return real(t, rel)
+        parts = full[len(base) + 1:].split(os.sep)
+        return "/claude/" + os.sep.join(parts[2 if parts[0].startswith("popen-") else 1:])
+    monkeypatch.setattr(g, "_record_scope", scope)
 
 S = "/srv/opentallas-scratch2/claude"
 

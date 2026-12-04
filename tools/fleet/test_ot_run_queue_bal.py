@@ -34,6 +34,7 @@ def row(admit, load, ncpu, free=None):
 class LoadCap(unittest.TestCase):
     def setUp(self):
         self.m = load()
+        self.m.LOAD_CAP_FACTOR = 1.5          # the mechanism under test; the fleet default is 0 (OWNER 12-03 memory only)
         self.env = patch.dict(os.environ, {}, clear=False)
         self.env.start()
         os.environ.pop("OT_RUN_CRIT", None)

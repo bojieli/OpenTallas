@@ -71,6 +71,9 @@ def r_minimal_measured(rec):
     miss that starts only at input ports is deferred to the parent (hold_ff.verdict PASS + port_only_needs_parent, tools/fleet/count_signoff.py
     legacy_rminimal), so a negative hold_ff.wns_ps is refused unless the record itself says it is port-only and passed.  Unmeasured numbers do not
     refuse here (the sign-off judge already stamped the verdict); a definite violation does.  Same text is inside PROBE (remote unit())."""
+    masked = timing_masked(rec)
+    if masked:
+        return masked
     ch = rec.get('checks') or {}
     def num(x):
         try:
@@ -90,14 +93,39 @@ def r_minimal_measured(rec):
     return ''
 
 
+def timing_masked(rec):
+    """COORD 12-03: an endpoint with no timing constraint has not passed timing.  -> '' or why the record's timing is incomplete: unconstrained
+    endpoints, or an sdc_lint finding that removes or masks timing.  A lint finding that only says the linter could not read a line (parse / unknown
+    non-exception command) or a period within 832.5..833.5 ps is report-only, and only while the STA's own unconstrained check passed."""
+    import re
+    ch = rec.get("checks") or {}
+    un = ch.get("unconstrained") if isinstance(ch.get("unconstrained"), dict) else {}
+    sl = ch.get("sdc_lint") if isinstance(ch.get("sdc_lint"), dict) else {}
+    said = {str(r).partition(":")[0].strip() for r in rec.get("reasons") or [] if not str(r).partition(":")[2].strip().startswith("NOT RUN")}
+    if un.get("verdict") == "FAIL" or "unconstrained" in said:
+        return "unconstrained endpoints"
+    if sl.get("verdict") != "FAIL" and "sdc_lint" not in said:
+        return ""
+    exceptions = ("set_false_path", "set_multicycle_path", "set_max_delay", "set_min_delay", "set_disable_timing", "set_clock_groups", "set_case_analysis")
+    errors = sl.get("errors")
+    if not errors or un.get("verdict") != "PASS":
+        return "sdc_lint FAIL without a readable finding list or a passing unconstrained check"
+    for e in map(str, errors):
+        if (e.startswith("parse (fail-closed)") or e.startswith("forbidden / unknown")) and not any(x in e for x in exceptions):
+            continue
+        m = re.match(r"units/relaxation: clock \S+ period ([0-9.]+) x 1 ps", e)
+        if m and 832.5 <= float(m.group(1)) <= 833.5:
+            continue
+        return "sdc_lint: " + e[:160]
+    return ""
+
+
 def metadata_only_pass(rec):
-    """OWNER 11-29 counting rule: True when a minimal-profile record that is not SIGNED passes every measured gate (TT setup >= -42 ps, internal FF
-    hold clean, route DRC 0, all three measured) and every failed or open item is metadata only (probe-through, port hold / parent check, LEC, clock
-    census not run, merged-layout DRC not run: the counter gates that one).  OWNER 2026-12-01: a drive-limit / slew (drv) FAIL is informational too
-    (recorded beside the record, verdict never changed).  Any other FAIL is a measured defect and keeps the record out.
+    """OWNER 12-03: sign off = timing pass & DRC 0 & detailed route exported to the web explorer.  True when the record's own numbers pass (TT
+    setup >= -42 ps, internal FF hold clean, route DRC 0, all three measured, not timed at a relaxed clock) and no physical-defect check failed
+    (full merged-layout DRC FAIL: OWNER 11-30; power-grid FAIL: unpowered cells / macros).  Verdict string, profile and every other check or reason
+    (probe-through, port hold, LEC, drv, clock census, face guard, lint ...) are reported beside the record and never block.
     The same text runs on the build hosts (embedded in PROBE), so no percent formatting here."""
-    if rec.get("profile") != "minimal" or rec.get("verdict") not in ("NOT SIGNED", "NOT_SIGNED", "LOCAL_PASS_NEEDS_PARENT"):
-        return False
     ch = rec.get("checks") or {}
     def num(x):
         try:
@@ -118,19 +146,44 @@ def metadata_only_pass(rec):
         internal = ff is not None and (ff >= 0.0 or (get("hold_ff").get("verdict") == "PASS" and get("hold_ff").get("port_only_needs_parent") is True))
     if tt is None or tt < -42.0 or drc != 0.0 or not internal:
         return False
-    metadata = ("probe_through", "io_hold_parent", "lec", "drv")
-    judged = ("setup_tt", "hold_ff")                       # judged by their numbers above
+    if timing_masked(rec):
+        return False
+    period = num(rec.get("signed_period_ps"))
+    if period is not None and not 832.5 <= period <= 833.5:
+        return False
+    physical = ("merged_gds_drc", "pg_connectivity")
     for name, c in ch.items():
-        v = c.get("verdict") if isinstance(c, dict) else None
-        if v == "FAIL" and name not in metadata + judged + ("netlist_alias",):   # netlist_alias: advisory forwarded-clock alias cycles (12-01 RECORDS: sle_sc_v1 cl115da35f, slw_fw_v3 counted); a reason line still excludes
+        if name in physical and isinstance(c, dict) and c.get("verdict") == "FAIL":
             return False
     for reason in rec.get("reasons") or []:
         name, _, rest = str(reason).partition(":")
-        name = name.strip()
-        if name in metadata + judged or (name in ("clock", "merged_gds_drc") and rest.strip().startswith("NOT RUN")):
-            continue
-        return False
-    return bool(rec.get("reasons")) or rec.get("verdict") == "LOCAL_PASS_NEEDS_PARENT"
+        if name.strip() in physical and not rest.strip().startswith("NOT RUN"):
+            return False
+    return True
+
+
+def marker_defect(so):
+    """OWNER 12-03: a DO_NOT_COUNT marker or a diagnostic receipt beside a sign-off no longer blocks by being there.  -> the marker text when it
+    names a real defect (known defect, unpowered / open supply, power rail, proven LEC difference, short) or a canary copy; else ''.
+    The same text runs on the build hosts (embedded in PROBE)."""
+    sod = os.path.dirname(os.path.realpath(so))
+    texts = []
+    for d in (sod, os.path.dirname(sod)):
+        try:
+            with open(os.path.join(d, "DO_NOT_COUNT"), errors="replace") as fh:
+                texts.append(fh.read(4000))
+        except OSError:
+            pass
+    try:
+        with open(os.path.join(sod, "SIGNOFF-DIAGNOSTIC-REF.json")) as fh:
+            texts.append(str(json.load(fh).get("reason") or ""))
+    except (OSError, ValueError, AttributeError):
+        pass
+    pattern = r"KNOWN-DEFECT|unpowered|open[^.\n]{0,40}(power|supply)|power[- ]rail|PG[- ]OPEN|canary|never export|NOT EQUIVALENT|\bshort(s|ed)?\b"
+    for t in texts:
+        if re.search(pattern, t, re.I):
+            return t.strip()[:200]
+    return ""
 
 
 def ff_text(u):
@@ -143,17 +196,12 @@ def r_minimal_pass(rec):
     return rec.get('profile') == 'minimal' and rec.get('verdict') == 'SIGNED' and not r_minimal_measured(rec)
 
 
-def private_report(signoff):
-    report = os.path.dirname(os.path.realpath(signoff))
-    return any(os.path.isfile(os.path.join(d, "DO_NOT_COUNT")) for d in (report, os.path.dirname(report)))
-
-
 def enqueue(signoff, rec=None, die=None, element=None, kind=None, spool=None):
     """spool one R-MINIMAL SIGNED record; -> spool path or None (not R-MINIMAL PASS / disabled)."""
     if os.environ.get('OT_AUTO_EXPORT', '1') == '0':
         return None
     signoff = os.path.realpath(signoff)
-    if os.path.basename(signoff) == 'diagnostic_signoff.json' or private_report(signoff):
+    if marker_defect(signoff):
         return None
     raw = open(signoff, 'rb').read()
     rec = rec if rec is not None else json.loads(raw)
@@ -179,9 +227,6 @@ def enqueue(signoff, rec=None, die=None, element=None, kind=None, spool=None):
 PROBE = r'''
 import glob, hashlib, json, os, re, socket, sys, time
 # Keep this in sync with the local enqueue predicate. This probe runs on the remote build host.
-def private_report(signoff):
-    report = os.path.dirname(os.path.realpath(signoff))
-    return any(os.path.isfile(os.path.join(d, "DO_NOT_COUNT")) for d in (report, os.path.dirname(report)))
 #METADATA_ONLY_PASS#
 mode, arg = sys.argv[1], json.loads(sys.argv[2])
 HOME = os.path.expanduser("~"); SPOOL = os.path.join(HOME, %(spool)r)
@@ -197,23 +242,9 @@ def top_of(rec, so):
                 if m: return m.group(1)
             except OSError: pass
     return None
-def diagnostic_signoff(so, record, odb_sha=None):
-    sod = os.path.dirname(so)
-    try:
-        with open(os.path.join(sod, "SIGNOFF-DIAGNOSTIC-REF.json"), "rb") as fh:
-            ref = json.load(fh)
-        if (ref.get("schema") != "opentallas.auto_export.diagnostic_signoff.v1"
-                or ref.get("record") != record
-                or not re.fullmatch("[a-f0-9]{64}", ref.get("odb_sha256", ""))
-                or (odb_sha is not None and ref["odb_sha256"] != odb_sha)):
-            return False
-        with open(os.path.join(sod, "diagnostic_signoff.json"), "rb") as fh:
-            return hashlib.sha256(fh.read()).hexdigest() == record
-    except (OSError, ValueError, TypeError, AttributeError):
-        return False
-
-
 def r_minimal_measured(rec):
+    masked = timing_masked(rec)
+    if masked: return masked.replace("%%", "pct")
     ch = rec.get("checks") or {}
     def num(x):
         try: x = float(x)
@@ -252,13 +283,9 @@ def foreign_local_odb(rec, so):
         return False
 def known_defect(rec, sod, kit, dbd, sha_of):
     """OWNER 11-29: signed off = routed, viewable, passing timing, NO KNOWN DEFECT.  The defect field of an export, from checks that already ran
-    (nothing is run here, nothing is blocked): open supply terminals of the PG census; a routed LEC of THIS netlist with proven differences
+    (nothing is run here, nothing is blocked): a routed LEC of THIS netlist with proven differences
     (NOT EQUIVALENT with differing points) or with kept registers missing (KEEP FAIL).  UNPROVEN / incomplete / absent LEC is not a defect, and an
     EQUIVALENT proof of the same netlist clears an older failure.  -> (class or '', evidence)"""
-    pg = (rec.get("checks") or {}).get("pg") or {}
-    n = pg.get("open_terms") if isinstance(pg, dict) else None
-    if isinstance(n, int) and n > 0:
-        return "C-PG-OPEN-SUPPLY", "pg census: %%d open supply terminals (%%s)" %% (n, str(pg.get("first"))[:120])
     gate = os.path.join(dbd, "6_final.v")
     if not os.path.isfile(gate):
         return "", ""
@@ -295,16 +322,14 @@ def known_defect(rec, sod, kit, dbd, sha_of):
 def unit(so, hint=None, counted=False):
     # counted=True: the release counter already credits this record (its pending-archive list, or a released hold), so the export judges only the
     # record's own numbers (OWNER 11-29: routed + viewable + passing timing; verdict string / probe-through / port hold / LEC are metadata).
-    if not counted and private_report(so):
-        return dict(signoff=so, err="DO_NOT_COUNT sign-off")
+    if not counted and marker_defect(so):
+        return dict(signoff=so, err="marker names a defect / canary: " + marker_defect(so))
     try:
         raw = open(so, "rb").read(); rec = json.loads(raw)
     except Exception as e:
         return dict(signoff=so, err="unreadable: %%s" %% str(e)[:120])
     o = dict(signoff=so, record=hashlib.sha256(raw).hexdigest(), name=rec.get("name"), generated=rec.get("generated"),
              rec_host=rec.get("host"), profile=rec.get("profile"), verdict=rec.get("verdict"), hint=hint or {})
-    if not counted and (os.path.basename(so) == "diagnostic_signoff.json" or diagnostic_signoff(so, o["record"])):
-        o["err"] = "diagnostic sign-off receipt"; return o
     by_rule = metadata_only_pass(rec)     # OWNER 11-29: passes the counting rule, verdict string is metadata
     if not counted and not by_rule and not (rec.get("profile") == "minimal" and rec.get("verdict") == "SIGNED"):
         o["err"] = "not R-MINIMAL SIGNED"; return o
@@ -444,7 +469,7 @@ def unit(so, hint=None, counted=False):
     if isinstance(drv, dict) and drv.get("verdict") == "FAIL":
         o["drv_info"] = json.dumps(drv.get("failing") or drv.get("by_corner") or "FAIL", sort_keys=True, separators=(",", ":"))[:200]
     cls, why = known_defect(rec, sod, inp.get("kit"), dbd, lambda p: sha(p, {})[0])
-    if cls and by_rule and not counted:
+    if cls and by_rule and not counted and rec.get("verdict") != "SIGNED":
         o["err"] = "known defect {}: {}".format(cls, why[:200]); return o     # never exported on the counting rule with a measured defect
     if cls:
         o.update(known_defect=cls, defect_evidence=why[:400])
@@ -554,20 +579,27 @@ elif mode == "late-lec":
         if evidence:
             print(json.dumps(evidence), flush=True)
 elif mode == "signoff-source":
+    # OWNER 12-03: a missing or diagnostic-only source does not block; only a real defect or a different record does
     so = arg["signoff"]
-    released = bool(arg.get("counted"))     # the counter credits it: a DO_NOT_COUNT / diagnostic marker no longer holds the copy
-    if not released and private_report(so):
-        print(json.dumps(dict(state="diagnostic")))
-        sys.exit()
-    if os.path.isfile(so):
-        with open(so, "rb") as fh:
-            actual_record = hashlib.sha256(fh.read()).hexdigest()
-        state = "ready" if actual_record == arg["record"] else "changed"
+    released = bool(arg.get("counted"))     # the counter credits it: no marker holds the copy back
+    preserved = os.path.join(os.path.dirname(so), "diagnostic_signoff.json")
+    def digest(p):
+        try:
+            with open(p, "rb") as fh:
+                return hashlib.sha256(fh.read()).hexdigest()
+        except OSError:
+            return None
+    here, kept = digest(so), digest(preserved)
+    source = so if here == arg["record"] else preserved if kept == arg["record"] else None
+    why = "" if released else marker_defect(so)
+    if why:
+        print(json.dumps(dict(state="defect", why=why[:200])))
+    elif source == so:
+        print(json.dumps(dict(state="ready")))
+    elif source:
+        print(json.dumps(dict(state="diagnostic", source=source)))
     else:
-        state = "missing"
-    if not released and state != "changed" and diagnostic_signoff(so, arg["record"], arg["odb_sha256"]):
-        state = "diagnostic"
-    print(json.dumps(dict(state=state)))
+        print(json.dumps(dict(state="missing" if here is None else "changed")))
 elif mode == "evidence":
     u = unit(arg["signoff"])
     print(json.dumps(dict(files=[x for x in u.get("files", []) if x[1] in ("land_slots.json", "face_guard.json", "1_synth.v") or "/" in x[1]], err=u.get("err"))))
@@ -584,7 +616,7 @@ elif mode == "rmspool":
             os.unlink(os.path.join(SPOOL, f))
     print("{}")
 ''' % dict(spool=SPOOL_REL)
-PROBE = PROBE.replace('#METADATA_ONLY_PASS#', inspect.getsource(metadata_only_pass), 1)
+PROBE = PROBE.replace('#METADATA_ONLY_PASS#', inspect.getsource(timing_masked) + inspect.getsource(metadata_only_pass) + inspect.getsource(marker_defect), 1)
 ROOTS = ['/srv/opentallas-scratch/claude', '/srv/opentallas-scratch2/claude', '/srv/opentallas-scratch3/claude']
 
 
@@ -1510,11 +1542,59 @@ def unreadable(files, hs):
     return ''
 
 
+def stored_sha(dest, f):
+    """sha256 of a record file in an rtx-pro unit, read through the lossless .zst signed_compress leaves; None when neither is readable.
+    FLEET-R3 12-03: a compressed unindexed unit raised FileNotFoundError here and every unit behind it stayed unpulled."""
+    p, h = os.path.join(dest, f), hashlib.sha256()
+    try:
+        if not os.path.lexists(p) and os.path.isfile(p + '.zst'):
+            z = subprocess.Popen(['zstd', '-dc', '-q', p + '.zst'], stdout=subprocess.PIPE)
+            for b in iter(lambda: z.stdout.read(1 << 22), b''):
+                h.update(b)
+            z.stdout.close()
+            return None if z.wait() else h.hexdigest()
+        with open(p, 'rb') as fh:
+            for b in iter(lambda: fh.read(1 << 22), b''):
+                h.update(b)
+    except OSError:
+        return None
+    return h.hexdigest()
+
+
+def pull_started(part):
+    """a .partial with content: a transfer wrote there.  An empty one (stream died before the first file) blocks nothing"""
+    return os.path.lexists(part) and not (os.path.isdir(part) and not os.listdir(part))
+
+
+def repoint_relocated(L, new, shas):
+    """FLEET-R3 12-03: the autopilot relocates a signed kit and the pending unit keeps the dead paths for ever (SIGNOFF SOURCE HOLD
+    'missing').  A new candidate with the same bytes takes over a waiting unit whose own files can no longer be read.  -> True if moved"""
+    for old in L['units'].values():
+        have = old.get('shas') or {}
+        if old.get('state') not in ('agi', 'meta') or old.get('odb_sha') != shas.get('6_final.odb') or not have \
+                or any(shas.get(f) != s for f, s in have.items()):
+            continue
+        try:
+            hs = probe(old['host'], 'hash', dict(paths=[os.path.join(d, f) for d, f in old['files']]), timeout=3600)[0]
+        except Exception as e:      # noqa: BLE001 -- an unreachable host is not a relocation
+            say('relocation check %s: %s' % (old.get('signoff'), e))
+            continue
+        if not unreadable(old['files'], hs):
+            continue
+        say('relocated %s/%s: %s:%s -> %s:%s' % (old.get('die'), old.get('unit'), old['host'], old.get('signoff'), new['host'], new['signoff']))
+        old.update({x: new[x] for x in ('host', 'odb', 'files', 'signoff') if x in new})
+        return True
+    return False
+
+
 def make_room():
     """rtx-pro: below the reserve every unit is held and nothing can be merged-DRC'd or counted, so compress DEF/SPEF first"""
     try:
-        import signed_compress
-        signed_compress.main(['--root', RTX_ROOT, '--below', str(RESERVE_GB + 100)])
+        compressor = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'signed_compress.py')
+        subprocess.run(
+            [sys.executable, '-I', compressor, '--root', RTX_ROOT, '--below', str(RESERVE_GB + 100)],
+            check=True,
+        )
     except Exception as e:      # noqa: BLE001 -- the pull still runs; its DISK HOLD lines say what is left
         say('signed_compress failed: %r' % e)
 
@@ -1557,9 +1637,9 @@ def drain(a):
             scan_done.set()
     if scan:      # a daemon thread: a drain that reached its budget exits without waiting for the scan
         threading.Thread(target=_scan, daemon=True).start()
-    t1 = time.time()
     seen, listed = set(), []
     stop = [False]
+    spent = [0.0]     # seconds spent exporting.  COUNT-RULE 12-03: the budget counted wall time, so a scan longer than it was dropped for ever
     guard_dirty = [False]
     last_poll = [time.time()]
 
@@ -1581,14 +1661,16 @@ def drain(a):
         if todo or what == 'spool':
             say('%d candidate DBs (%d from spool), %s, scan=%s' % (len(todo), sum(u['via'] == 'spool' for u in todo), what, scan))
         for u in todo:
-            if time.time() - t1 > a.budget_s:
+            if spent[0] > a.budget_s:
                 say('budget reached; rest next tick')
                 stop[0] = True
                 return
+            began = time.time()
             try:      # one broken unit never stops the units behind it
                 export_one(u)
             except Exception as e:      # noqa: BLE001
                 say('export %s:%s failed: %r' % (u.get('host'), u.get('odb'), e))
+            spent[0] += time.time() - began
             if repoll:
                 poll_spool()
 
@@ -1628,6 +1710,8 @@ def drain(a):
             return
         osha = shas['6_final.odb']
         key = '%s:%s' % (u['host'], u['odb'])
+        if not a.list_only and repoint_relocated(L, u, shas):
+            save_ledger(L)
         if osha in have or any(x.get('odb_sha') == osha and x.get('state') in ('agi', 'meta', 'done') for x in L['units'].values()):
             L['units'][key] = dict(state='skip', odb_sha=osha, why='ODB sha already in INDEX / ledger', signoff=u['signoff'])
             if not a.list_only and claim_equivalent_record(L, key, u, osha, rows):
@@ -1729,7 +1813,34 @@ def refresh_pending_lec(keys):
         return updated
 
 
+def substitute_signoff(u, k, part, host_source):
+    """write part/signoff.json from the preserved copy on the build host, else from the AGIdock metadata copy of the unit.  The unit's
+    sha256 list still decides whether it is the record.  -> None or the error"""
+    if host_source:
+        c = subprocess.run(SSH + [u['host'], 'cat %s' % shlex.quote(host_source)], capture_output=True, timeout=600)
+    else:
+        c = subprocess.run(AGI + ['cat %s' % shlex.quote('%s/%s/signoff.json' % (AGI_ROOT, k))], capture_output=True, timeout=600)
+    if c.returncode or not c.stdout:
+        return 'no copy of signoff.json (rc %d)' % c.returncode
+    with open(os.path.join(part, 'signoff.json'), 'wb') as f:
+        f.write(c.stdout)
+    return None
+
+
 # ---- 3. rtx-pull (rtx-pro) --------------------------------------------------------------------------------------------
+def send_receipts(hub, reports):
+    """append the queued rtx-pro receipts to the hub's rtx_done.jsonl and empty the list (kept for the next call when the hub fails)"""
+    if not reports:
+        return
+    try:
+        subprocess.run(SSH + [hub, 'cat >> .local/state/ot-auto-export/rtx_done.jsonl'],
+                       input=''.join(json.dumps(x) + '\n' for x in reports), text=True, timeout=120, check=True)
+    except (OSError, subprocess.SubprocessError) as e:
+        say('receipts deferred', e)
+        return
+    del reports[:]
+
+
 def rtx_pull(a):
     lk = open('/tmp/ot-auto-export-rtx.lock', 'w')
     try:
@@ -1748,7 +1859,7 @@ def rtx_pull(a):
     refresh = []
     for u in pending:
         dest = os.path.join(RTX_ROOT, u['die'], u['unit'])
-        if u.get('mode') == 'host' and not u.get('lec') and not os.path.lexists(dest) and not os.path.lexists(dest + '.partial'):
+        if u.get('mode') == 'host' and not u.get('lec') and not os.path.lexists(dest) and not pull_started(dest + '.partial'):
             refresh.append(u['key'])
     if refresh:
         hub_tool = os.environ.get('OT_AUTO_EXPORT_HUB_TOOL',
@@ -1787,24 +1898,14 @@ def rtx_pull(a):
                 err = 'evidence stream rc %s/%s' % (src.returncode, dst.returncode)
                 break
         if not err:
-            bad = []
-            for f, sh_ in u['shas'].items():
-                h = hashlib.sha256()
-                try:
-                    with open(os.path.join(dest, f), 'rb') as fh:
-                        for b in iter(lambda: fh.read(1 << 22), b''):
-                            h.update(b)
-                except OSError:
-                    bad.append(f)
-                    continue
-                if h.hexdigest() != sh_:
-                    bad.append(f)
+            bad = [f for f, sh_ in u['shas'].items() if stored_sha(dest, f) != sh_]
             err = 'evidence sha mismatch %s' % bad[:5] if bad else None
         ev_reports.append(dict(key=u['key'], ok=not err, err=err))
         say('evidence', u['die'], u['unit'], err or 'ok')
     if ev_reports:
         subprocess.run(SSH + [a.hub, 'cat >> .local/state/ot-auto-export/evidence_done.jsonl'], input=''.join(json.dumps(x) + '\n' for x in ev_reports), text=True, timeout=120, check=True)
     for u in pending:
+        send_receipts(a.hub, reports)     # COUNT-11 12-03: a verified unit reaches the AGIdock INDEX now, not after the whole queue (hours)
         k = '%s/%s' % (u['die'], u['unit'])
         dest, part = os.path.join(RTX_ROOT, k), os.path.join(RTX_ROOT, k + '.partial')
         idx = os.path.join(RTX_ROOT, 'INDEX.tsv')
@@ -1820,25 +1921,34 @@ def rtx_pull(a):
             if free - u.get('bytes', 0) < RESERVE_GB * 1e9:
                 say('DISK HOLD %s: %.0f GB free, unit %.1f GB, reserve %d GB; stays pending' % (k, free / 1e9, u.get('bytes', 0) / 1e9, RESERVE_GB))
                 continue
+        substitute = None                  # (host path | None = AGIdock metadata copy) for a signoff.json that is not at its source
         if needs_copy and u.get('mode') == 'host':
             signoff = next((os.path.join(d, f) for d, f in u['files'] if f == 'signoff.json'), None)
             if signoff:
                 try:
                     state = probe(u['host'], 'signoff-source',
                                   dict(signoff=signoff, record=u['record'], odb_sha256=u['odb_sha'], counted=bool(u.get('counted'))), timeout=30)
-                    if len(state) != 1 or state[0].get('state') != 'ready':
-                        say('SIGNOFF SOURCE HOLD', k, state)
-                        continue
                 except (OSError, RuntimeError, ValueError, subprocess.TimeoutExpired) as exc:
-                    say('SIGNOFF SOURCE HOLD', k, str(exc))
+                    say('signoff source not read (report only)', k, str(exc))
+                    state = []
+                st = state[0] if len(state) == 1 else {}
+                if st.get('state') == 'defect':
+                    say('KNOWN DEFECT HOLD', k, st.get('why'))
                     continue
+                if st.get('state') == 'changed':       # another record at that path: the new one is exported as its own unit
+                    say('signoff source holds another record, unit not copied', k)
+                    continue
+                if st.get('state') in ('missing', 'diagnostic'):
+                    say('signoff source %s (report only, OWNER 12-03)' % st['state'], k)
+                    substitute = (st.get('source'),)
         if needs_copy:
             os.makedirs(part, exist_ok=True)
             if u.get('mode') == 'host':     # OWNER split 11-18: the full record comes straight from the build host
                 err = None
                 groups = collections.OrderedDict()
                 for d, f in u['files']:
-                    groups.setdefault(d, []).append(f)
+                    if not (substitute and f == 'signoff.json'):
+                        groups.setdefault(d, []).append(f)
                 for d, fs in groups.items():
                     src = subprocess.Popen(SSH + [u['host'], 'nice -n 10 tar cf - -C %s %s' % (shlex.quote(d), ' '.join(map(shlex.quote, fs)))],
                                            stdout=subprocess.PIPE, stderr=subprocess.PIPE)
@@ -1848,25 +1958,23 @@ def rtx_pull(a):
                     if src.returncode or dst.returncode:
                         err = 'host stream rc %s/%s %s' % (src.returncode, dst.returncode, (dst.stderr or b'')[-200:])
                         break
+                if not err and substitute:
+                    err = substitute_signoff(u, k, part, substitute[0])
                 if err:
+                    say('rtx FAIL', k, err)
                     reports.append(dict(key=u['key'], ok=False, err=err))
                     continue
             else:                           # units exported before the split: their full copy is on AGIdock
                 c = subprocess.run(['rsync', '-a', '-e', ' '.join(AGI[:-1]), '%s:%s/%s/' % (AGI[-1], AGI_ROOT, k), part + '/'],
                                    capture_output=True, text=True, timeout=6 * 3600)
                 if c.returncode:
+                    say('rtx FAIL', k, 'rsync rc %d %s' % (c.returncode, c.stderr[-200:]))
                     reports.append(dict(key=u['key'], ok=False, err='rsync rc %d %s' % (c.returncode, c.stderr[-200:])))
                     continue
             os.rename(part, dest)
-        bad = []
-        for f, s in u['shas'].items():
-            h = hashlib.sha256()
-            with open(os.path.join(dest, f), 'rb') as fh:
-                for b in iter(lambda: fh.read(1 << 22), b''):
-                    h.update(b)
-            if h.hexdigest() != s:
-                bad.append(f)
+        bad = [f for f, s in u['shas'].items() if stored_sha(dest, f) != s]
         if bad:
+            say('rtx FAIL', k, 'sha mismatch or missing %s' % bad[:5])
             reports.append(dict(key=u['key'], ok=False, err='rtx sha mismatch %s' % bad[:5]))
             continue
         if u.get('stage_only'):           # archive full: the verified full copy is kept here, no INDEX row and no report yet
@@ -1883,9 +1991,7 @@ def rtx_pull(a):
                         f.write(row)
         say('rtx done', k)
         reports.append(dict(key=u['key'], ok=True))
-    if reports:
-        subprocess.run(SSH + [a.hub, 'cat >> .local/state/ot-auto-export/rtx_done.jsonl'],
-                       input=''.join(json.dumps(x) + '\n' for x in reports), text=True, timeout=120, check=True)
+    send_receipts(a.hub, reports)
     try:      # FLEET-OPS 11-25: legacy-row record shas -> hub, unioned into the delete guard exported list
         leg = legacy_record_shas()
         subprocess.run(SSH + [a.hub, 'cat > .local/state/ot-auto-export/rtx_record_shas.txt.new && mv -f .local/state/ot-auto-export/rtx_record_shas.txt.new .local/state/ot-auto-export/rtx_record_shas.txt'],

@@ -45,4 +45,7 @@ run nf15f_k12   FAIL $F -DKCRED_DUT=12 -DRXH_DUT=1
 run rxh_only    PASS -DKTX_DUT=16\'h0000 -DKRX_DUT=16\'h0000 -DTXI_DUT=16\'h0000 -DPIN_DUT=0 -DPOUT_DUT=0 -DPLW_DUT=0 -DRXH_DUT=1
 run mut_rxhbit  FAIL -DOT_S81HD_LEPK_MUT_RXHBIT  $F $K -DRXH_DUT=1
 run mut_rxhskew FAIL -DOT_S81HD_LEPK_MUT_RXHSKEW $F $K -DRXH_DUT=1
+# AUTOLOOP/CONS-HEAD: opt-in case "die" = parameters generated from a die's lane table, never typed:
+#   HEAD_LANE_DEFS="$(python3 tools/diecomp/head_loops.py bench [--record R])"   (unset: no such case)
+[ -n "${HEAD_LANE_DEFS:-}" ] && run die PASS $HEAD_LANE_DEFS
 echo BENCH_DONE

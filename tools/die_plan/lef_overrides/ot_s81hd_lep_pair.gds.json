@@ -6,6 +6,7 @@
  ],
  "dbu": 0.00025,
  "pin_shapes_to_drawing": 2498,
- "db": "/srv/opentallas-scratch2/claude/HEAD-C/pair/6_final.odb",
- "gds": "/srv/opentallas-scratch2/claude/HEAD-C/pair/ot_s81hd_lep_pair.gds"
+ "db": "/srv/opentallas-scratch2/claude/COREGDS-PACK/odb/ot_s81hd_lep_pair__44c8f27e422f.odb",
+ "db_sha256": "44c8f27e422f880fb3507807a7a96def8a809f5535db4282dabfc4185f0f19d0",
+ "db_note": "signed pair database (SIGNED 11-22 17:06), built under HEAD-C/pair"
 }

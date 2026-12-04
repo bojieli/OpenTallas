@@ -110,9 +110,12 @@ if {[llength [info procs ::repair_timing_helper]] && ![llength [info procs ::ot_
       # HOLD-DONE-1122 (COORD: QC HCST kits re-entered this guard once per outer repair chunk, each time at hold ws +32..+38 and 0 violators, and ran one more
       # 200-buffer chunk of 1300-2200 s toward the 40 ps margin; the gate is internal FF hold >= 0): once a chunk has run in this session, a call that finds
       # 0 violators and ws >= OT_HOLD_DONE_WS (10 ps) runs no chunk.  OT_HOLD_DONE_STOP=0 restores the chase; a negative count (unreadable) never stops.
+      # HOLDFLOW-1203: the HOLD-ZERO-VIOL stop below ends a session at 0 violators; a later outer call must not restart the
+      # same chase.  KV pv_v1: ws +3.5 (< DONE_WS), 0 violators, two more 200-buffer chunks of 2860 / 3309 s each for +0.00 ps.
       lassign $prev pw pt pv
-      if {[::ot_hg_num OT_HOLD_DONE_STOP $::ot_hg_stop_dflt] != 0 && [info exists ::ot_hg_chunks_run] && $::ot_hg_chunks_run >= 1 && $pv == 0 && $pw >= [::ot_hg_num OT_HOLD_DONE_WS 10.0]} {
-        puts [format "OT_HOLD_DONE: hold ws %.2f >= %g ps with 0 violators after %d earlier chunk(s); no further margin chunk" $pw [::ot_hg_num OT_HOLD_DONE_WS 10.0] $::ot_hg_chunks_run]
+      if {[::ot_hg_num OT_HOLD_DONE_STOP $::ot_hg_stop_dflt] != 0 && [info exists ::ot_hg_chunks_run] && $::ot_hg_chunks_run >= 1 && $pv == 0 &&
+          ($pw >= [::ot_hg_num OT_HOLD_DONE_WS 10.0] || ($pw >= 0 && [::ot_hg_num OT_HOLD_ZERO_VIOL_STOP $::ot_hg_stop_dflt] != 0))} {
+        puts [format "OT_HOLD_DONE: hold ws %.2f >= %g ps with 0 violators after %d earlier chunk(s); no further margin chunk" $pw [expr {$pw >= [::ot_hg_num OT_HOLD_DONE_WS 10.0] ? [::ot_hg_num OT_HOLD_DONE_WS 10.0] : 0}] $::ot_hg_chunks_run]
         break
       }
       set inst [llength [$block getInsts]]

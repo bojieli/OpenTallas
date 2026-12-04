@@ -95,6 +95,14 @@ check-historical-final-number-readiness:
 
 check-figures: check-evidence-grades check-prose-figures check-prose-coverage check-headline-bundle check-final-number-readiness
 
+# S81-CALVIEW 12-03: committed S81 column frame schedules carry the hashes of this tree, and every committed frame band
+# plan file is reproduced byte for byte by its recorded recipe (standard library only, about half a minute).
+.PHONY: check-s81-frames
+check-s81-frames:
+	python3 tools/s81_dv/frame_schedule_fresh.py
+	python3 tools/s81_dv/frame_plan_regen.py
+	python3 tools/s81_dv/test_frame_band_macro_sizes.py
+
 # Speculative decoding as an ADDITIVE layer over the roofline artifacts that
 # already exist.  `tools/run_speculative_roofline.py` READS
 # results/roofline/**/analytical.json and writes only under

@@ -214,3 +214,34 @@ def test_authored_polarity_table_blocks_incompatible_hook_downgrade(tmp_path):
     assert K.main(args) == 0
     assert hook.read_bytes() == older.read_bytes()
     assert sidecar.read_text() == "0\t8.64\t4.59\n"
+
+
+def _mgd(tmp, with_dep=True):
+    rt, kit = setup(tmp)
+    old, new = b"import sys\n", b"import view_sources as VS\n"
+    (rt / "tools/die_plan/merged_gds_drc.py").write_bytes(new)
+    if with_dep:
+        (rt / "tools/die_plan/view_sources.py").write_bytes(b"SCHEMA = 1\n")
+    (kit / "merged_gds_drc.py").write_bytes(old)
+    index = rt / "tools/.flow_blobs.json"
+    blobs = json.loads(index.read_text())
+    blobs["blobs"]["tools/die_plan/merged_gds_drc.py"] = sorted({K.blob_id(old), K.blob_id(new)})
+    index.write_text(json.dumps(blobs))
+    return rt, kit, old
+
+
+def test_a_refreshed_tool_brings_the_new_file_it_imports(tmp_path, capsys):
+    rt, kit, old = _mgd(str(tmp_path))
+    argv = ["--kit", str(kit), "--stage", "route", "--rt", str(rt)]
+    assert K.main(argv + ["--dry"]) == 0 and "view_sources.py" in capsys.readouterr().out
+    assert (kit / "merged_gds_drc.py").read_bytes() == old and not (kit / "view_sources.py").exists()
+    assert K.main(argv) == 0
+    assert (kit / "view_sources.py").read_bytes() == b"SCHEMA = 1\n"
+    assert K.main(argv) == 0
+    assert json.loads((kit / "flow_refresh.jsonl").read_text().splitlines()[-1])["replaced"] == []
+
+
+def test_a_source_without_the_imported_file_never_defers_the_stage(tmp_path):
+    rt, kit, old = _mgd(str(tmp_path), with_dep=False)
+    assert K.main(["--kit", str(kit), "--stage", "route", "--rt", str(rt)]) == 0
+    assert (kit / "merged_gds_drc.py").read_bytes() != old and not (kit / "view_sources.py").exists()

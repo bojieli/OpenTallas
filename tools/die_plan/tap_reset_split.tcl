@@ -13,6 +13,11 @@
 # OT_TAP_RESET_SPLIT_MIN (default 1) sinks of S is left alone.  Clock pin of S itself is not touched here.
 # LEC: same-side duplicate registers (lec.py proposes them by next-state identity).  Reports one line OT_TAP_RESET_SPLIT.
 namespace eval ::ot_tap_rsplit {
+ # KV-C3PC-R4 RSPLIT-DEEP 12-03 (opt-in OT_TAP_RESET_SPLIT_DEPTH from clock.tap_reset_split_depth, default 4 = unchanged):
+ # INV/BUF levels walked from a reset stage to its async sinks (and back to its launcher).  The pass runs after placement
+ # repair_design, so a long reset net is already a deep buffer tree: KV PC-v1 cl23 u_hsl2.host_rn showed only 5 sinks within
+ # 4 levels (7 other loads) and was never split, leaving a 536 um copy.  With depth 32 the replay splits it (max 289 um).
+ proc maxdepth {} {expr {[info exists ::env(OT_TAP_RESET_SPLIT_DEPTH)] ? $::env(OT_TAP_RESET_SPLIT_DEPTH) : 4}}
  # sinks: list of {async_iterm chain} where chain = list of INV/BUF insts from S's output net to the sink pin
  proc fwd {net depth chain} {
   set out {}; set other 0
@@ -21,7 +26,7 @@ namespace eval ::ot_tap_rsplit {
    set inst [$it getInst]; set m [$inst getMaster]; set mn [$m getName]; set pin [[$it getMTerm] getName]
    if {[$m isBlock]} {incr other; continue}
    if {[string match DFF* $mn] && ($pin eq "RESETN" || $pin eq "SETN")} {lappend out [list $it $chain]; continue}
-   if {$depth < 4 && ([string match INV* $mn] || [string match BUF* $mn] || [string match CKINV* $mn] || [string match HB* $mn])} {
+   if {$depth < [maxdepth] && ([string match INV* $mn] || [string match BUF* $mn] || [string match CKINV* $mn] || [string match HB* $mn])} {
     foreach o [$inst getITerms] {
      if {[$o isOutputSignal] && [$o getNet] ne "NULL"} {
       lassign [fwd [$o getNet] [expr {$depth+1}] [concat $chain [list $inst]]] a b
@@ -64,7 +69,7 @@ namespace eval ::ot_tap_rsplit {
    if {![$it isOutputSignal]} continue
    set inst [$it getInst]; set mn [[$inst getMaster] getName]
    if {[string match DFF* $mn]} {return [list $inst $it {}]}
-   if {$depth < 4 && ([string match INV* $mn] || [string match BUF* $mn] || [string match HB* $mn])} {
+   if {$depth < [maxdepth] && ([string match INV* $mn] || [string match BUF* $mn] || [string match HB* $mn])} {
     foreach i [$inst getITerms] {
      if {[$i isInputSignal] && [$i getNet] ne "NULL" && ![[$i getNet] isSpecial]} {
       set r [back [$i getNet] [expr {$depth+1}]]

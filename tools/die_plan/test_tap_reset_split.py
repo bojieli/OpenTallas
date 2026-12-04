@@ -154,3 +154,14 @@ def test_reset_split_repair_is_opt_in_typed_exported_and_buffers_only():
     body = t[k:]
     assert "repair_design -max_wire_length $ot_rsr_wire" in body and "repair_timing" not in body
     assert ": 300}]" in body and "puts \"OT_TAP_RESET_SPLIT_REPAIR buffers" in body
+
+
+def test_reset_split_depth_is_opt_in_and_default_unchanged():
+    # KV-C3PC-R4 RSPLIT-DEEP: buffered reset trees deeper than 4 levels must be walkable; unset keeps depth 4
+    expected = {"type": "integer", "minimum": 4}
+    for plan_schema in (schema.SCHEMA, json.loads((HERE / "die_plan.schema.json").read_text())):
+        p = plan_schema["properties"]["partition_types"]["additionalProperties"]["properties"]["clock"]["properties"]
+        assert p["tap_reset_split_depth"] == expected
+    assert "export OT_TAP_RESET_SPLIT_DEPTH" in (HERE / "gen_phys.py").read_text()
+    t = (HERE / "tap_reset_split.tcl").read_text()
+    assert "$::env(OT_TAP_RESET_SPLIT_DEPTH) : 4}" in t and "$depth < 4 &&" not in t and t.count("$depth < [maxdepth] &&") == 2

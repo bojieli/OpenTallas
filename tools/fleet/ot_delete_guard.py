@@ -631,6 +631,22 @@ def recovery_tier_refusal(t, index=None):
 
 
 
+# FLEET-R3 12-03: the one .keep the repository itself tracks; every source copy carries it, it is nobody's hold
+TRACKED_KEEP = "/results/rtl/dsrom_recovery_20261004/levers/.keep"
+
+
+def nested_keep(target):
+    """the first .keep strictly below directory `target` (symlinks not followed), or None"""
+    if os.path.islink(target) or not os.path.isdir(target):
+        return None
+    for dp, _dns, fns in os.walk(target):
+        if ".keep" in fns or ".keep" in _dns:
+            k = os.path.join(dp, ".keep")
+            if not k.endswith(TRACKED_KEEP):
+                return k
+    return None
+
+
 def keep_refusal(target):
     """ROMW-LOSS-1124 (COORD 11-24): a .keep file at or above the target keeps it.  Until now only ot-autoclean honoured .keep, so ot-delete of
     romw-1119/ckpt, head, logs, venv, wt ... (lane dir held a .keep) removed 323 GB of checkpoints on 11-23.  No list, allow_exact entry or flag
@@ -646,8 +662,11 @@ def keep_refusal(target):
             pass
         nd = os.path.dirname(d)
         if nd == d:
-            return None
+            break
         d = nd
+    # FLEET-R3 12-03: whole-tree deletes now also unseal mode-555 dirs, so a .keep below the target keeps the tree too
+    k = nested_keep(t)
+    return ".keep file below keeps it (%s; remove the .keep file to delete)" % k if k else None
 
 
 # JOBROOT-KEEP-1124 (COORD: CLEAN-DISK ot-delete removed epyc9 ot-jobs/.return and ot-jobs/.ot-isolated.json): the ot-run job root's own

@@ -1,0 +1,7 @@
+{
+ "baseline_plan_sha256": "24ed59fea755d023de44bec76a3a61a2af34f73bb058298da4c9d63d9ffe5a56",
+ "candidate_plan_sha256": "6af9a12e085389fa77b059855b9834eb79a290f46a2e1c145e806ff067cce324",
+ "baseline_schedule_sha256": "35596b317231143e87013ab2551ff946851770ef46bf97b34fb29fa192d27c08",
+ "candidate_schedule_sha256": "f78d9e7ff1ff76631323c5a77b99ec65c851921bb13b3a8ca3838912c86ae207",
+ "outputs": "epyc13:/srv/opentallas-scratch2/claude/HEAD-R6/westprice/{a,b}/sched.json"
+}

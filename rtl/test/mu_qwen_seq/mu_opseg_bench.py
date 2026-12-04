@@ -12,6 +12,13 @@ Cases:
              (anchor check at the frame wrap, frame-1 entries).  Reference: NU 1 OPSEG 0 with user 0's starts only.
   red        mu_opcal F = 16, 2 layers (H = 279,856): RED_FRAMES frames (steady state: every frame after frame 0 plays
              every entry), the same checks, per-user measured token rates in frame 1.
+  emb        (--emb-inputs frame_inputs.json, KV-CAL-C 12-03: the opt-in embedding-wait frame on the KV image of record)
+             the "full" checks on that frame, one frame + FULL_TAIL, plus C11: no command of a user inside its own
+             embedding wait, other users' matrix station commands fire inside the waits.  --emb-bad-anchor (witness, must
+             FAIL): the leaf ROM built without the anchor rebase (cal leaf_anchor ignored).
+  kvf5 / kvf5_cand  (KV-CAL-B 12-03, mu_qc_cal) the frame of the KV die boot image of record / its link candidate: the
+             compute L0 starts at the pair calendar's layers[0].start, which is the leaf's anchor (cal leaf_anchor);
+             --rom-mut collide / late / anchor (witnesses, must FAIL) hand the leaf a wrong ROM.
   neg_drift  red, the latency user's 2nd L0 start one edge late: the leaf must raise op_fcode[1] (anchor drift).
   neg_coll   red, an extra face start on a leaf start's edge: the cluster must raise op_fault (start collision).
   ctx_part   red (1 + 1 frames) with the boot context record loading users 1 and 3 only (mask 0b101): user 2's bank starts
@@ -147,9 +154,11 @@ def model(cal, nfr, ncyc_ev):
     L = O.leaf_list(cal, pb)
     desc = pb['desc']
     face, starts = [], []
+    A = cal.get('leaf_anchor', 0)           # opt-in emb_wait: the latency user's L0 stage starts after its wait
     for k in range(nfr):
-        for n, t0, b in cal['schedule'][0]:
-            c = S0 + k * H + t0
+        for t0, _u, stg_, *_ in [x for x in pb['starts'] if x[5] == 'face']:      # = the unit starts unless dv_l0_front
+            b = dict(stage=stg_)
+            c = S0 + k * H + t0 - A
             if c >= ncyc_ev: continue
             i = k * F + t0 // T
             seg = 0 if b['stage'] == 0 else 2 if b['stage'] == O.LAST_STAGE else 1
@@ -356,11 +365,52 @@ def check_case(name, cal, nfr, ncyc_ev, e1, e4, work, romdir, mut, fails, summ):
         for u in range(NU):
             n = sum(1 for x in mu['sta'] if a <= x[0] < b and x[1] == u and x[2] == 0)
             meas[u] = dict(tokens=n, tok_s=round(n * O.CLK / H, 1))
+    if cal['inputs'].get('emb_wait') is not None:       # C11 (opt-in emb_wait), on the commands the RTL fired
+        A, W = cal['leaf_anchor'], cal['inputs']['emb_wait']['edges']
+        waits = [(S0 + k * H + t0 - A + C, u) for k in range(nfr) for u, seq in cal['schedule'].items()
+                 for n_, t0, b in seq if 'emb.row' in b['windows']]
+        waits = [(s, u) for s, u in waits if S0 <= s and s + W < end_cut]
+        own = [(s, u, c) for s, u in waits for c, v, w in g_cmd if v == u and s <= c < s + W]
+        other = [sum(1 for c, v, w in g_cmd if v != u and (w >> 1) & 7 == 2 and s <= c < s + W) for s, u in waits]
+        if own: fails.append(f'{name} C11 a user fired inside its own embedding wait: {own[:3]}')
+        if not waits or not any(other): fails.append(f'{name} C11 no other-user station command inside any wait')
+        summ['c11'] = dict(waits=len(waits), users=sorted({u for _, u in waits}), own_commands_inside=len(own),
+                           other_user_station_commands_per_wait=other)
     summ[name] = dict(H=H, T=cal['T'], ncyc=ncyc, K=K, C=C, starts=len(st_got), starts_per_user={u: sum(1 for x in st_got if x[1] == u) for u in range(NU)},
                       fires=len(g_cmd), fires_per_user={u: sum(1 for x in g_cmd if x[1] == u) for u in range(NU)},
                       emb=len(g_emb), seg=len(g_seg), c7_filler_emb=len(g7), c7_bad=len(bad7), c7_user0=c7_u0,
                       emb_t=seg0, c8_ctxu_mu=mu['ctxu'], res_lat=RES_LAT + RES_SKEW, leaf_entries=len(L), head_identity_window=[S0, hcut],
                       measured_frame1=meas, compiled=[dict(user=x['user'], tokens_per_frame=x['tokens_per_frame'], tok_s=round(x['tok_s'], 1)) for x in cal['users']])
+
+
+def rom_mutant(cal, kind):
+    """a hand-made wrong leaf ROM (the model keeps the compiled one): collide = one filler start moved onto a latency-user
+    face start edge; late = one filler start one edge late; anchor = the compiled entries relative to the token start
+    instead of the leaf's anchor (calendars whose latency-user L0 does not start at frame time 0) -> (words, note, run
+    length)"""
+    pb, L, face, starts, _res = model(cal, 2, S0 + 2 * cal['H'])
+    L = list(O.leaf_list(cal, pb))
+    if kind == 'anchor':
+        A = cal.get('leaf_anchor', 0)
+        if not A: raise SystemExit('ROM mutant anchor: this calendar anchors at frame time 0')
+        words = O.rom_words(cal, O.leaf_list({**cal, 'leaf_anchor': 0}, pb))
+        return words, f'leaf ROM built without the anchor rebase ({A} edges)', S0 + 30000
+    first = min(t for t, u, s, f, n, ff in L if u == 1 and ff)
+    fs = sorted(c - S0 for c, u, *_ in starts if u == 0)
+    for i in range(1, len(L) - 1):
+        t, u, stg, f, n, ff = L[i]
+        if u != 1 or t <= first:
+            continue
+        if kind == 'late' and L[i + 1][0] - t > 8:
+            L[i] = (t + 1, u, stg, f, n, ff)
+            return O.rom_words(cal, L), f'user {u} stage {stg} first {f} start {t} -> {t + 1}', S0 + t + 20000
+        if kind == 'collide':
+            c = [x for x in fs if L[i - 1][0] + 8 < x - 1 < L[i + 1][0] - 8]
+            if c:
+                x = min(c, key=lambda x: abs(x - 1 - t))
+                L[i] = (x - 1, u, stg, f, n, ff)
+                return O.rom_words(cal, L), f'user {u} stage {stg} first {f} start {t} -> {x - 1} (face start edge {x})', S0 + x + 20000
+    raise SystemExit(f'no site for ROM mutant {kind}')
 
 
 def neg_case(name, cal, e4, work, romdir, fails, summ):
@@ -414,6 +464,9 @@ def main():
     ap.add_argument('--emb-t', type=int, default=None, help='witness: image EMB at this T (compiler assertion bypassed)')
     ap.add_argument('--res-skew', type=int, default=0, help='witness: result events this many edges later than derived')
     ap.add_argument('--tag', default='')
+    ap.add_argument('--emb-inputs', help='frame_inputs.json of an opt-in emb_wait frame (case emb)')
+    ap.add_argument('--emb-bad-anchor', action='store_true', help='witness: leaf ROM without the anchor rebase')
+    ap.add_argument('--rom-mut', choices=['collide', 'late', 'anchor'], help='kvf5: hand-made wrong leaf ROM')
     a = ap.parse_args()
     global RES_SKEW
     RES_SKEW = a.res_skew
@@ -431,7 +484,30 @@ def main():
         (d / f'{INST}.viamap.hex').write_text(O.viamap_hex(O.rom_words(cal)))
         return d
     for case in a.cases:
-        if case == 'full':
+        if case == 'emb':
+            sys.path.insert(0, str(ROOT / 'rtl/test/mu_qwen_1018/embwin'))
+            from run_mu_embwin import frame as emb_frame
+            _, cal = emb_frame(a.emb_inputs)
+            if a.emb_bad_anchor:
+                rd = romdir_for('emb_bad', {**cal, 'leaf_anchor': 0})
+            else:
+                rd = romdir_for('emb', cal)
+            check_case('emb', cal, 2, S0 + cal['H'] + FULL_TAIL, e1, e4, work, rd, m, fails, summ)
+        elif case in ('kvf5', 'kvf5_cand'):
+            # KV-CAL-B 12-03: the calendar compiled from the KV die boot image of record's frame (mu_qc_cal), played by
+            # the same RTL cluster: frames 0, 1 and 30k edges of frame 2.  --rom-mut hands the leaf a wrong ROM.
+            from qwen_static_schedule import mu_qc_cal as Q          # noqa: E402
+            d = Q.load()
+            cal = Q.build(d) if case == 'kvf5' else Q.successor(d)[0]
+            rd = romdir_for(case, cal)
+            ncyc = S0 + a.full_frames * cal['H'] + FULL_TAIL
+            if a.rom_mut:
+                words, note, ncyc = rom_mutant(cal, a.rom_mut)
+                (rd / f'{INST}.viamap.hex').write_text(O.viamap_hex(words))
+                summ['rom_mut'] = note
+                print('ROM mutant:', note, flush=True)
+            check_case(case, cal, a.full_frames + 1, ncyc, e1, e4, work, rd, m, fails, summ)
+        elif case == 'full':
             cal = cals.setdefault('full', O.compile_frame(16, layers=36, p=cp))
             rd = romdir_for('full', cal)
             nfr = a.full_frames + 1

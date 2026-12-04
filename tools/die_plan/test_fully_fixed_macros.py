@@ -32,7 +32,7 @@ def test_absent_false_produce_no_files_or_config_changes(tmp_path):
 def test_generator_stages_standard_pre_hook_without_touching_placement_deck(tmp_path):
     raw=json.loads((HERE/'examples/tiny_plan.json').read_text())
     t=raw['partition_types']['src']
-    (tmp_path/'m.lef').write_text('MACRO phy\n SIZE 8.64 BY 8.64 ;\nEND phy\n')
+    (tmp_path/'m.lef').write_text('MACRO phy\n SIZE 8.64 BY 8.64 ;\n  PIN VDD\n    USE POWER ;\n    PORT\n      LAYER M5 ;\n        RECT 2.0 0.1 2.12 8.5 ;\n    END\n  END VDD\n  PIN VSS\n    USE GROUND ;\n    PORT\n      LAYER M5 ;\n        RECT 4.0 0.1 4.12 8.5 ;\n    END\n  END VSS\nEND phy\n')
     (tmp_path/'m_tt.lib').write_text('library(phy) {}\n')
     (tmp_path/'m_ff.lib').write_text('library(phy_ff) {}\n')
     t.setdefault('contents',[]).append(dict(inst='u_phy',module='phy',status='planned',lef='m.lef',lib='m_tt.lib',

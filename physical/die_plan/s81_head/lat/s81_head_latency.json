@@ -1,7 +1,7 @@
 {
  "schema": "opentallas.die_plan.latency.v1",
  "die": "s81_head",
- "plan_digest": "f2f3f42c16d9dcf5",
+ "plan_digest": "c5c712ca03bbfccd",
  "period_ps": 833,
  "lanes": {
   "L1": {
@@ -300,13 +300,13 @@
    "width": 565
   },
   "chE0_h": {
-   "cycles": 7,
-   "stations": 1,
+   "cycles": 8,
+   "stations": 2,
    "boundary": 2,
    "faces": 2,
    "fixed": 2,
    "clock_landing": 2,
-   "natural": 7,
+   "natural": 8,
    "pad": 0,
    "param": "LAT_CHE0_H",
    "src": {
@@ -760,13 +760,13 @@
    "width": 565
   },
   "chE1_h": {
-   "cycles": 7,
-   "stations": 1,
+   "cycles": 8,
+   "stations": 2,
    "boundary": 2,
    "faces": 2,
    "fixed": 2,
    "clock_landing": 2,
-   "natural": 7,
+   "natural": 8,
    "pad": 0,
    "param": "LAT_CHE1_H",
    "src": {
@@ -1220,13 +1220,13 @@
    "width": 565
   },
   "chE2_h": {
-   "cycles": 7,
-   "stations": 1,
+   "cycles": 8,
+   "stations": 2,
    "boundary": 2,
    "faces": 2,
    "fixed": 2,
    "clock_landing": 2,
-   "natural": 7,
+   "natural": 8,
    "pad": 0,
    "param": "LAT_CHE2_H",
    "src": {
@@ -1680,13 +1680,13 @@
    "width": 565
   },
   "chE3_h": {
-   "cycles": 7,
-   "stations": 1,
+   "cycles": 8,
+   "stations": 2,
    "boundary": 2,
    "faces": 2,
    "fixed": 2,
    "clock_landing": 2,
-   "natural": 7,
+   "natural": 8,
    "pad": 0,
    "param": "LAT_CHE3_H",
    "src": {
@@ -2140,13 +2140,13 @@
    "width": 565
   },
   "chE4_h": {
-   "cycles": 7,
-   "stations": 1,
+   "cycles": 8,
+   "stations": 2,
    "boundary": 2,
    "faces": 2,
    "fixed": 2,
    "clock_landing": 2,
-   "natural": 7,
+   "natural": 8,
    "pad": 0,
    "param": "LAT_CHE4_H",
    "src": {
@@ -2600,13 +2600,13 @@
    "width": 565
   },
   "chE5_h": {
-   "cycles": 7,
-   "stations": 1,
+   "cycles": 8,
+   "stations": 2,
    "boundary": 2,
    "faces": 2,
    "fixed": 2,
    "clock_landing": 2,
-   "natural": 7,
+   "natural": 8,
    "pad": 0,
    "param": "LAT_CHE5_H",
    "src": {
@@ -5620,13 +5620,13 @@
    "width": 565
   },
   "coll_EN0_d": {
-   "cycles": 7,
+   "cycles": 8,
    "stations": 0,
    "boundary": 2,
    "faces": 1,
-   "fixed": 3,
+   "fixed": 4,
    "clock_landing": 2,
-   "natural": 7,
+   "natural": 8,
    "pad": 0,
    "param": "LAT_COLL_EN0_D",
    "src": {
@@ -5660,13 +5660,13 @@
    "width": 514
   },
   "coll_EN1_d": {
-   "cycles": 22,
+   "cycles": 24,
    "stations": 10,
    "boundary": 2,
    "faces": 3,
-   "fixed": 3,
+   "fixed": 5,
    "clock_landing": 7,
-   "natural": 22,
+   "natural": 24,
    "pad": 0,
    "param": "LAT_COLL_EN1_D",
    "src": {
@@ -5700,13 +5700,13 @@
    "width": 514
   },
   "coll_ES0_d": {
-   "cycles": 7,
+   "cycles": 8,
    "stations": 0,
    "boundary": 2,
    "faces": 1,
-   "fixed": 3,
+   "fixed": 4,
    "clock_landing": 2,
-   "natural": 7,
+   "natural": 8,
    "pad": 0,
    "param": "LAT_COLL_ES0_D",
    "src": {
@@ -5740,13 +5740,13 @@
    "width": 514
   },
   "coll_ES1_d": {
-   "cycles": 22,
+   "cycles": 24,
    "stations": 10,
    "boundary": 2,
    "faces": 3,
-   "fixed": 3,
+   "fixed": 5,
    "clock_landing": 7,
-   "natural": 22,
+   "natural": 24,
    "pad": 0,
    "param": "LAT_COLL_ES1_D",
    "src": {
@@ -6020,13 +6020,13 @@
    "width": 514
   },
   "coll_WS0_d": {
-   "cycles": 7,
+   "cycles": 8,
    "stations": 0,
    "boundary": 2,
    "faces": 1,
-   "fixed": 3,
+   "fixed": 4,
    "clock_landing": 2,
-   "natural": 7,
+   "natural": 8,
    "pad": 0,
    "param": "LAT_COLL_WS0_D",
    "src": {
@@ -6060,13 +6060,13 @@
    "width": 514
   },
   "coll_WS1_d": {
-   "cycles": 22,
+   "cycles": 24,
    "stations": 10,
    "boundary": 2,
    "faces": 3,
-   "fixed": 3,
+   "fixed": 5,
    "clock_landing": 7,
-   "natural": 22,
+   "natural": 24,
    "pad": 0,
    "param": "LAT_COLL_WS1_D",
    "src": {
@@ -6298,13 +6298,13 @@
    "width": 1
   },
   "m0S_rx": {
-   "cycles": 81,
+   "cycles": 82,
    "stations": 52,
    "boundary": 2,
    "faces": 11,
-   "fixed": 0,
+   "fixed": 1,
    "clock_landing": 27,
-   "natural": 81,
+   "natural": 82,
    "pad": 0,
    "param": "LAT_HD_M0S_RX",
    "src": {
@@ -6338,13 +6338,13 @@
    "width": 64
   },
   "m7N_rx": {
-   "cycles": 20,
+   "cycles": 21,
    "stations": 11,
    "boundary": 2,
    "faces": 4,
-   "fixed": 1,
+   "fixed": 2,
    "clock_landing": 6,
-   "natural": 20,
+   "natural": 21,
    "pad": 0,
    "param": "LAT_HD_M7N_RX",
    "src": {
@@ -6378,13 +6378,13 @@
    "width": 64
   },
   "m7S_rx": {
-   "cycles": 72,
+   "cycles": 73,
    "stations": 48,
    "boundary": 2,
    "faces": 10,
-   "fixed": 0,
+   "fixed": 1,
    "clock_landing": 22,
-   "natural": 72,
+   "natural": 73,
    "pad": 0,
    "param": "LAT_HD_M7S_RX",
    "src": {

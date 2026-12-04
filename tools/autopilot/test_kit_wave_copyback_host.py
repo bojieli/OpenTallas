@@ -39,7 +39,8 @@ class CopyBackHost(unittest.TestCase):
 
     def test_after_place_never_uses_the_gen_host_remote(self):
         src = Path(K.__file__).read_text()
-        a = src.index("    def after_place(K, rc, txt):"); b = src.index('    svc_file = out / "place_service.json"')
+        a = src.index("    def after_place(K, rc, txt):")
+        b = src.index("    def save_svc(svc):", a)
         body = src[a:b]
         self.assertNotIn("remote(", body.replace("remote_argv(", ""))
         self.assertIn("cands = copy_back_hosts(txt, G, hub)", body)

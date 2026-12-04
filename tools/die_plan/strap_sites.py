@@ -176,13 +176,56 @@ def _opposite_face(site, sinks, width, height):
     return edge < 20.0 and reach > 0.60
 
 
-def site_placed_count_straps(P, tn, census):
-    """Re-site only measured opposite-face bits of parent-tied CA ring K straps."""
+FAR_UM = 405.0                          # the die repeater hop: a static strap farther than this over a hard core is re-sited
+ORIGIN_STRAPS = ("strap_ca_efall", "strap_ca_pad")
+
+
+def _box_corners(r):
+    return [(float(x), float(y)) for x in (r[0], r[2]) for y in (r[1], r[3])]
+
+
+def landing_count_census(P, tn):
+    """CB-STRAP-HOME-1203: the plan-only census of the CA count straps whose consumer the plan already sites.
+    strap_ca_k_<bus>[i] feeds the landing ring of <bus> (clock.landing_contract.bands[bus].rect_um); strap_ca_efall / strap_ca_pad
+    feed the START origin (landing_writer_start / landing_reader_start origin_rect_um).  Sinks = the four corners of that box,
+    so the priced reach is an upper bound.  Same shape as read_count_census: name -> (planned site, sinks)."""
+    t = P.types[tn]
+    ck = t.get("clock") or {}
+    bands = (ck.get("landing_contract") or {}).get("bands") or {}
+    origin = next((ck[k]["origin_rect_um"] for k in ("landing_writer_start", "landing_reader_start")
+                   if (ck.get(k) or {}).get("origin_rect_um")), None)
+    rows = {}
+    for sp in t.get("count_straps") or []:
+        if not sp.get("sites_um"):
+            continue
+        if sp["name"].startswith("strap_ca_k_"):
+            band = bands.get(sp["name"][len("strap_ca_k_"):])
+            rect = band and band.get("rect_um")
+        else:
+            rect = origin if sp["name"] in ORIGIN_STRAPS else None
+        if not rect:
+            continue
+        for bit, xy in enumerate(sp["sites_um"]):
+            rows[f"{sp['name']}[{bit}]"] = (tuple(LC.on_track(P, sp["layer"], *xy)), _box_corners(rect))
+    return rows
+
+
+def _far_over_macro(site, sinks, t):
+    """the measured DRT-0255 / M6-M8 overflow class: a static strap more than FAR_UM from a consumer with a macro in the way
+    (the repair buffer chain cannot sit on the tile, so it leaves one unbuffered tile-wide hop on the over-macro layers)"""
+    hard = [_bbox(c) for c in t.get("hard_cores") or []]
+    return max(_l1(site, p) for p in sinks) > FAR_UM and any(crosses(site, p, hard) for p in sinks)
+
+
+def site_placed_count_straps(P, tn, census, far_over_macro=False):
+    """Re-site only the selected bits of parent-tied CA count straps: by default measured opposite-face K bits; with
+    far_over_macro (CB-STRAP-HOME-1203) every census bit that is > FAR_UM from a consumer across a hard core."""
     t = P.types[tn]
     width, height = t["outline_um"]
     moving = []
     for strap in t.get("count_straps") or []:
-        if not strap["name"].startswith("strap_ca_k_") or not strap.get("sites_um"):
+        names = ("strap_ca_k_",) + (ORIGIN_STRAPS if far_over_macro else ())
+        if not strap["name"].startswith(names) or not strap.get("sites_um"):
             continue
         bits = []
         for bit, expected in enumerate(strap["sites_um"]):
@@ -190,7 +233,8 @@ def site_placed_count_straps(P, tn, census):
             if name not in census:
                 continue
             site, sinks = census[name]
-            if not sinks or not _opposite_face(site, sinks, width, height):
+            if not sinks or not (_far_over_macro(site, sinks, t) if far_over_macro
+                                 else _opposite_face(site, sinks, width, height)):
                 continue
             snapped = LC.on_track(P, strap["layer"], *expected)
             if _l1(site, snapped) > 1.08:
@@ -232,8 +276,12 @@ def site_placed_count_straps(P, tn, census):
         depth = (len(bits) - 1) / 2
         before, _ = score([xy for _, xy, _ in bits], bits)
         choices = []
-        for dx in range(-7, 8):
-            for dy in range(-10, 11):
+        nx, ny = 7, 10
+        if far_over_macro:      # the consumer box may itself be a hardened ring macro (cl_<bus>): search past its faces
+            nx += math.ceil((max(p[0] for p in points) - min(p[0] for p in points)) / (4 * pitch))
+            ny += math.ceil((max(p[1] for p in points) - min(p[1] for p in points)) / (2 * pitch))
+        for dx in range(-nx, nx + 1):
+            for dy in range(-ny, ny + 1):
                 sites = [LC.on_track(P, strap["layer"], round(cx + 2 * pitch * dx, 4),
                                      round(cy + pitch * (dy + i - depth), 4))
                          for i in range(len(bits))]
@@ -259,6 +307,9 @@ def main(argv=None):
     ap.add_argument("--types", default="")
     ap.add_argument("--type-re", default=r"^cb[nfx]_")
     ap.add_argument("--placed-count-census", help="exact placed CA strap BTerm/sink TSV for one --types name")
+    ap.add_argument("--landing-count", action="store_true",
+                    help="plan-only: re-site CA count straps that sit > 405 um across a macro from their landing ring / START "
+                         "origin; writes strap_rows_landing.json and guarded ops strap_landing.ops.json")
     a = ap.parse_args(argv)
     P = S.Plan(S.load(a.plan))
     plan_dir = Path(a.plan).resolve().parent
@@ -273,6 +324,23 @@ def main(argv=None):
         print(f"{a.types}: {sum(len(x['moved_bits']) for x in rows.values())} CA strap sites, {len(skipped)} groups held")
         return
     names = [n for n in P.types if (n in a.types.split(",") if a.types else re.match(a.type_re, n))]
+    if a.landing_count:
+        raw = S.load(a.plan)
+        out, ops = {}, []
+        for tn in sorted(names):
+            rows, skipped = site_placed_count_straps(P, tn, landing_count_census(P, tn), far_over_macro=True)
+            out[tn] = dict(straps=rows, skipped=skipped)
+            for k, sp in enumerate(raw["partition_types"][tn].get("count_straps") or []):
+                if sp["name"] in rows:
+                    ops.append(dict(op="replace", path=f"/partition_types/{tn}/count_straps/{k}/sites_um",
+                                    old=sp["sites_um"], value=rows[sp["name"]]["sites_um"]))
+            print(f"{tn}: {sum(len(x['moved_bits']) for x in rows.values())} CA strap sites moved, worst after "
+                  f"{max((x['max_after_um'] for x in rows.values()), default=0)} um, {len(skipped)} groups held")
+        od = Path(a.out)
+        od.mkdir(parents=True, exist_ok=True)
+        (od / "strap_rows_landing.json").write_text(json.dumps(out, indent=1) + "\n")
+        (od / "strap_landing.ops.json").write_text(json.dumps(dict(ops=ops), indent=1) + "\n")
+        return
     out, table = {}, []
     for tn in sorted(names):
         rows, b, af, sk = site_type(P, tn, plan_dir)

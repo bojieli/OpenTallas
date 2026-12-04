@@ -15,12 +15,17 @@ rows flagged keep_going (OT_KEEP_GOING=1) and OT_POSTPLACE_SETUP_STOP=0.
 
 FLOW-PLACEMEAS-1121 (FABLE-PD-QC-0840 items 1 / 4): the measured number is data setup only.  Reset recovery / removal (unbuffered
 reset nets at place) is read from its own OT_POSTPLACE_RECOVERY line into the record (recovery_wns / recovery_start / recovery_end)
-and never stops the kit; port-direct macro clocks (fclk_in_* -> landing macro) are timed propagated in the tcl.  The -300 stop is unchanged."""
+and never stops the kit; port-direct macro clocks (fclk_in_* -> landing macro) are timed propagated in the tcl.  The -300 stop is unchanged.
+
+KV-HGRR 12-03: goal=place kits (place-only probes) run the same measure with --report-only after detail place (postplace_measure.on);
+place_setup_stop.json then carries the post-place number that reviews read (the 3_detailed_place.rpt wns is an ideal-clock frame:
+HG fclk_in_* landing paths read -224 there and +43 propagated)."""
 import argparse
 import json
 import re
 import sys
 
+FRAME = "OT_POSTPLACE_WORST: port-direct macro clocks propagated, other clocks ideal"
 WNS_RE = re.compile(r"OT_TT_SETUP_REPAIR\s+measure\s+TT setup wns\s+(-?[0-9.]+(?:[eE][-+]?[0-9]+)?)")
 WORST_RE = re.compile(r"OT_POSTPLACE_WORST\s+start=(\S+)\s+end=(\S+)\s+hop_um=(\S+)(?:\s+path_um=(\S+)\s+span_um=(\S+)\s+stages=(\d+))?")
 RECOV_RE = re.compile(r"OT_POSTPLACE_RECOVERY\s+wns\s+(-?[0-9.]+(?:[eE][-+]?[0-9]+)?)\s+start=(\S+)\s+end=(\S+)")
@@ -62,12 +67,17 @@ def main(argv=None):
     ap.add_argument("--stop", type=float, default=-300.0)
     ap.add_argument("--marker")
     ap.add_argument("--json")
+    ap.add_argument("--report-only", action="store_true", help="measure and record only: no marker, exit 0 (goal=place probes)")
     a = ap.parse_args(argv)
     try:
         text = open(a.log, errors="replace").read()
     except OSError:
         text = ""
     stop, line, rec = decide(text, a.stop)
+    rec["frame"] = FRAME
+    if a.report_only:
+        stop, line = False, ""
+        rec.update(stop_ps=None, report_only=True)
     if a.json:
         with open(a.json, "w") as f:
             json.dump(dict(rec, stopped=stop), f, indent=1)
@@ -78,7 +88,11 @@ def main(argv=None):
             with open(a.marker, "a") as f:
                 f.write(line + "\n")
         return 6
-    print("OT_POSTPLACE_SETUP_STOP pass" if rec["wns"] is not None else "OT_POSTPLACE_SETUP_STOP no measurement, flow continues")
+    if a.report_only:
+        print(f"OT_POSTPLACE_PROPAGATED setup wns {rec['wns']:.2f} ps start={rec['start']} end={rec['end']} ({FRAME}; this, not the ideal-clock "
+              "3_detailed_place.rpt wns, is the post-place number)" if rec["wns"] is not None else "OT_POSTPLACE_PROPAGATED no measurement")
+    else:
+        print("OT_POSTPLACE_SETUP_STOP pass" if rec["wns"] is not None else "OT_POSTPLACE_SETUP_STOP no measurement, flow continues")
     if rec["recovery_wns"] is not None:
         print(f"OT_POSTPLACE_RECOVERY reported wns {rec['recovery_wns']:.2f} ps start={rec['recovery_start']} end={rec['recovery_end']} "
               "(reset recovery before the reset tree; not a setup stop)")

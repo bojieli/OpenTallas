@@ -387,6 +387,25 @@ def qwen_central_vm_control_leaf_model(observer=False):
         token_latency_change_edges=0, qualification='sizing only; actual mapped area/CTS/route/native pins pending')
 
 
+def qwen_kv_headcol_tile_price(layers=36, token_cycles=293439, clock_ps=833, absorb_kst=True):
+    """REP-KV (owner-approved KV redesign 2026-12-03): the odd head-column tile has ONE register at its face on the eight
+    233-bit even->odd front buses of a head, and releases its cores' reset one edge later, so the cores run one edge
+    late in whole.  absorb_kst=True (the design): the flat form's first parent K-tree input stage (u_kst0) of those eight
+    lanes is removed, so the K-tree sees every lane on the same cycle as before: 0 added cycles (column bench: tile +
+    one kst == flat + two kst, mutants fail).  absorb_kst=False prices keeping both stages: +1 per head result, fully
+    serial, one head result per layer per token.  The even tile and the die assembly are not built or measured."""
+    added = 0 if absorb_kst else 1
+    return dict(schema='opentallas.qwen-kv-headcol-tile.v2', opt_in_default=False, macs_per_cycle=0,
+        clock_ps=clock_ps, hop_registers_added=1, parent_kst_stages_removed=int(bool(absorb_kst)),
+        added_cycles_per_head_result=added, head_results_per_token=layers,
+        added_cycles_per_token=added * layers, token_cycles_basis=token_cycles,
+        added_ns_per_token=added * layers * clock_ps / 1000.0,
+        single_user_rate_loss=added * layers / (token_cycles + added * layers),
+        boundary_bits_per_cycle_per_head=8 * 233, added_flops_per_odd_tile=8 * 233,
+        removed_parent_flops_per_head=(8 * 34 if absorb_kst else 0), feedthrough_ranks_added=0,
+        measured='column bench only' if absorb_kst else False)
+
+
 def s81_head_l4_retime_model(adder_latency=4):
     """Opt-in native head retime; source/core-cycle estimates, not SIGNED timing.
 
@@ -10439,6 +10458,55 @@ def dsrom_s81_head_result_hook(roots=128):
         token_latency_in_model='Existing selected head dot/source delivery unchanged; native local slice tail levels+3 and carried transport/ACK additive; complete physical/token latency not qualified',
         source_binding='One active actual capture command; hold native core idle until carried DN matched acceptance. Fault never publishes a token or clears owner.')
 
+
+def qwen_kv_mu_frame_price(record="results/rtl/kv_img_mu833_1203_onet/price.json",
+                           cosim_record="results/rtl/kv_cosim_mu_1203/verdict.json"):
+    """KV-BOOT 12-03: the KV die's compiled 4-user frame (boot image of record on the VREQ row; KV-CAL2-I link-calendar
+    frame).  Compiled rate = whole tokens in the frame / frame length.  The latency user is the single-user token; the
+    frame size only sets the fillers' share.
+
+    KV-COSIM-M 12-03: the compiled numbers are returned only under compiled_* keys.  A filler user's tokens enter the
+    system_* rates only when a compute + KV pair co-simulation verdict for THIS image records filler_path_verified true
+    and multi_user_verdict "PASS" (cosim_record; a missing file = not verified).  The bound compute-die RTL has no face
+    slots, link slots, embedding fill or token return path for filler users (KV-CAL2 code reading), so unverified
+    fillers count 0.  d2d_token_period_edges / period_reconciled flag the compute image's D2D token period against the
+    KV frame's single-user token; no rate depends on the flag."""
+    import re
+    root = Path(__file__).resolve().parents[1]
+    path = root / record
+    r = json.loads(path.read_text())
+    f, clk = r["frame"], r["clock_hz"]
+    users = [n * clk / f["H"] for n in f["tokens_per_frame"]]
+    if f["H"] != f["F"] * f["T_latency_user"] or abs(sum(users) - r["tok_s"]["aggregate"]) > 0.1:
+        raise ValueError("KV MU frame record inconsistent")
+    image = path.parent.resolve()
+    reldir = Path(record).parent.as_posix()
+    cosim = root / cosim_record
+    verified = False
+    if not cosim.is_file():
+        why = f"no compute + KV pair co-simulation verdict ({cosim_record} missing)"
+    else:
+        v = json.loads(cosim.read_text())
+        seen = str(v.get("image") or "").rstrip("/")
+        same = bool(seen) and ((root / seen).resolve() == image
+                               or (not Path(reldir).is_absolute() and seen.endswith("/" + reldir)))
+        if not same:
+            why = f"{cosim_record} verifies image {seen or None}, not {reldir}"
+        elif v.get("filler_path_verified") is not True or v.get("multi_user_verdict") != "PASS":
+            why = (f"{cosim_record}: filler_path_verified={v.get('filler_path_verified')}, "
+                   f"multi_user_verdict={v.get('multi_user_verdict')}")
+        else:
+            verified = True
+    system = list(users) if verified else users[:1] + [0.0] * (len(users) - 1)
+    svh = path.parent / "d2d_cal_image.svh"
+    m = re.search(r"\bD2D_TOKEN_PERIOD\s*=\s*(\d+)\s*;", svh.read_text()) if svh.is_file() else None
+    period = int(m.group(1)) if m else None
+    return dict(compiled_users_tok_s=users, compiled_aggregate_tok_s=sum(users), grade=r.get("grade"),
+                system_users_tok_s=system, system_aggregate_tok_s=sum(system),
+                multi_user_status=(f"VERIFIED: {cosim_record}" if verified else
+                                   f"COMPILED-ONLY: {why}; filler users are not a system rate"),
+                single_user_token_cycles=f["T_latency_user"], d2d_token_period_edges=period,
+                period_reconciled=period == f["T_latency_user"])
 
 if __name__ == "__main__":
     main()

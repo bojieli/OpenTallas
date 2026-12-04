@@ -38,3 +38,25 @@ def test_false_pg_ports():
 def test_generated_masters():
     assert M.generated("ot_sram_1r1w2c_64x546_m1") and M.generated("ot_rom_4096x72_m8")
     assert not M.generated("ot_s81_sstn_base566") and not M.generated("ot_s81_kp4_dchn")
+
+
+def test_core_odb_map_lets_the_witness_see_def_cores(tmp_path, monkeypatch):
+    """S81-MDRC-R3: cores are handed to merged_gds_drc as DEFs; the witness finds their signed ODBs only through this map"""
+    import json
+    import merged_drc_record as MDR
+    import merged_gds_drc as MGD
+    d = tmp_path / "ot_core__abcd1234"
+    d.mkdir()
+    (d / "6_final.odb").write_text("odb")
+    (tmp_path / "ot_core.def").write_text("def")
+    cores = [("ot_core", str(tmp_path / "ot_core.def"))]
+    monkeypatch.delenv("OT_MDRC_CORE_ODB_MAP", raising=False)
+    assert MGD.core_odbs(cores) == {}
+    monkeypatch.setenv("OT_MDRC_CORE_ODB_MAP", str(MDR.core_odb_map({"ot_core": d}, tmp_path)))
+    assert MGD.core_odbs(cores) == {"ot_core": str(d.resolve() / "6_final.odb")}
+    other = tmp_path / "other.odb"
+    other.write_text("x")
+    (tmp_path / "given.json").write_text(json.dumps({"ot_core": str(other)}))
+    monkeypatch.setenv("OT_MDRC_CORE_ODB_MAP", str(tmp_path / "given.json"))
+    monkeypatch.setenv("OT_MDRC_CORE_ODB_MAP", str(MDR.core_odb_map({"ot_core": d}, tmp_path)))
+    assert MGD.core_odbs(cores) == {"ot_core": str(other)}

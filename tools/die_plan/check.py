@@ -58,8 +58,11 @@ Checks (each finding is ERROR or WARN; G0 PASS = no ERROR):
               street network (free area >= die.streets.width_um wide, largest connected component); street_width: width >=
               (clock + hold + FT repeater widths) / 0.6; street_clock_leg: no die-clock H-tree leg / driver of a
               --clock-build across a hard core, unplaced build rows = ERROR; street_die_leg: no lane station inside a core
-  core_pg     (PG-CORECONN-2) a type placing hard-core / hardened macros (non-PHY) without core_pg_connect: true, or
-              a macro LEF with no VDD+VSS PG pin geometry on M4/M5/M6: WARN; ERROR with --strict-core-pg
+  core_pg     (PG-CORECONN-2) a type placing hard-core / hardened macros (non-PHY) with core_pg_connect: false, or a
+              macro LEF whose VDD/VSS pins no connect rule reaches (no M4/M5/M6/M7 pin, or every tile strap over them
+              cut by the view's strap-layer OBS at the placement): WARN; ERROR with --strict-core-pg.  The static
+              strap-reach judgement (PG-CORECONN-4R, line PG-MACRO-UNREACHABLE) is always WARN (report-only; sign-off
+              pg_connectivity measures the routed DB)
   plan_geom   (G0C, OWNER 12.23 (A), plan_geom.py) the EXISTING AUTO-GEOM rules at the SAME limits on the geometry the plan
               fixes per non-hard type: geom_clock_reach (every plan sink <= 220 um from its nearest clock entry),
               geom_tap_sinks (die-clock sinks per grid tap <= 1500, plan sinks = lower bound), geom_pin_reg (pin -> plan
@@ -2759,6 +2762,16 @@ def check_core_pg(P, R, plan_dir=None, strict=False, max_msgs=1000):
                         lef_ok[key] = "failed"
                         out["lefs_no_pg"].setdefault(lef, 0)
                         say(emit, f"type {tn}: macro {inst}: {ex}", type=tn)
+            if lef_ok[key] == "ok":     # PG-CORECONN-4: the tile straps against this placement
+                f = next((c for c in [C.resolve(lef)] + ([Path(plan_dir) / lef] if plan_dir and not Path(lef).is_absolute() else [])
+                          if c.is_file()))
+                pdn, ll = GP.core_pg_tile_pdn(P.types[tn])
+                for _i, hi, nets in GP.core_pg_unreached(pdn, [(inst, _mod, str(f), *_[:4])], ll)[0]:
+                    say(R.warn, GP.core_pg_reach_line(dict(type=tn, macro=inst, master=_mod, net=nets,
+                        reason=f"no tile {hi} strap reaches the pins at this placement (report-only): {lef}")), type=tn)
+                    out["insts_no_pg"] += max(ninst, 1)
+                    out["lefs_no_pg"].setdefault(lef, 0)
+                    out["lefs_no_pg"][lef] += max(ninst, 1)
             if lef_ok[key] == "failed":
                 out["lefs_no_pg"][lef] += max(ninst, 1)
                 out["insts_no_pg"] += max(ninst, 1)

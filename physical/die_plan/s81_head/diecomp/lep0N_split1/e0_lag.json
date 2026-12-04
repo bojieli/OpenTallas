@@ -1,0 +1,76 @@
+{
+ "changed": {
+  "coll_WN0_d": [
+   8,
+   9
+  ],
+  "coll_WN3_u": [
+   16,
+   14
+  ],
+  "coll_WN3_d": [
+   19,
+   18
+  ],
+  "L2": [
+   2,
+   4
+  ],
+  "L4": [
+   2,
+   4
+  ]
+ },
+ "new": {
+  "L6": 4,
+  "L7": 2,
+  "L8": 3,
+  "L9": 2,
+  "L10": 2,
+  "L11": 4,
+  "L12": 2,
+  "L13": 4,
+  "L14": 2,
+  "L15": 2,
+  "L16": 2,
+  "L17": 2,
+  "L18": 2,
+  "L19": 2,
+  "L20": 2,
+  "L21": 2
+ },
+ "e0": {
+  "hd_ctl": [],
+  "hd_ctl_e": [],
+  "hd_ctl_n": [
+   "port_latency"
+  ],
+  "hd_host_e": [],
+  "hd_host_n": [],
+  "hd_host_w": [],
+  "hd_lep0N_w": [
+   "port_latency"
+  ],
+  "hd_mesh": [],
+  "hd_mesh_e": [],
+  "hd_serdes": [
+   "port_latency"
+  ],
+  "hd_spn": [],
+  "hd_spn_end": [],
+  "hd_spn_eshim_rx": [],
+  "hd_spn_eshim_tx": [],
+  "hd_spn_wshim_rx": [],
+  "hd_spn_wshim_tx": [],
+  "hd_st_k5": [],
+  "hd_st_m": [],
+  "hd_st_n3_transit": [],
+  "hd_st_n3_turn": [],
+  "hd_st_n4": [],
+  "hd_st_str": [],
+  "hd_st_turn": [],
+  "hd_tile": [],
+  "hd_turn_a": [],
+  "hd_turn_b": []
+ }
+}

@@ -87,12 +87,15 @@ def dnc_held_units(coord, index_lines, ledger=None):
         units = {u["odb_sha"]: (u.get("host"), u.get("signoff")) for u in doc.values() if isinstance(u, dict) and u.get("odb_sha")}
     except (OSError, ValueError, AttributeError):
         pass
+    indexed = merged_drc_gate.index_held(Path(coord) / "lanes" / "COUNT-DO-NOT-COUNT.tsv", Path(coord) / merged_drc_gate.VERDICTS)
     out = set()
     for ln in index_lines:
         f = ln.split("\t")
         if len(f) < 8:
             continue
         rid, places = f[3], []
+        if rid and (rid in indexed or f[7] in indexed):    # an INDEX:<die>/<element>/ hold: this record's own latest verdict is FAIL
+            out.add(rid)
         try:
             with gzip.open(Path(coord) / "signed-store" / "records" / rid[:2] / (rid + ".json.gz"), "rt") as fh:
                 e = json.load(fh)
@@ -109,6 +112,68 @@ def dnc_held_units(coord, index_lines, ledger=None):
     return out
 
 
+def revoked_index_units(coord, index_lines, ledger=None):
+    """FFLIB-RETIME 12-03: lanes/COUNT-REVOKED.tsv rows keyed 'sha256:<6_final.v>' or '<scan_host>:<view dir>' must stop the any-plan
+    (AGIdock INDEX) count too; revoked_odb_shas reads the 'odb:' keys only, so ten revoked records stayed counted (hd_serdes
+    ce0645e8, a PHY rail defect, among them).  A row matches an INDEX record by name (element, variant base, record name / top) and
+    netlist sha (signed-store entry, export ledger) or by a record place under the view dir (store aliases / origin, INDEX src,
+    ledger).  -> {(die, element, record, odb sha)} to drop.  A netlist known to neither source cannot match: use an 'odb:' key."""
+    revs = []
+    for name, key in stop_rows(coord)[0]:
+        if not key.startswith(("odb:", "odb_sha256:")):
+            revs.append((name, key))
+    if not revs:
+        return set()
+    units = {}
+    try:
+        doc = json.loads(Path(ledger or LEDGER).read_text()).get("units") or {}
+        for u in doc.values():                      # one routed DB can have several ledger units, not all with file shas
+            if isinstance(u, dict) and u.get("odb_sha"):
+                units.setdefault(u["odb_sha"], []).append(u)
+    except (OSError, ValueError, AttributeError):
+        pass
+    by_name = {}
+    for name, key in revs:
+        by_name.setdefault(name, []).append(key)
+    out = set()
+    for ln in index_lines:
+        f = ln.split("\t")
+        if len(f) < 8:
+            continue
+        e = {}
+        if len(f[3]) == 64:
+            try:
+                with gzip.open(Path(coord) / "signed-store" / "records" / f[3][:2] / (f[3] + ".json.gz"), "rt") as fh:
+                    e = json.load(fh)
+            except (OSError, EOFError, ValueError):
+                pass
+        names = {f[1], VARIANT.sub("", f[1])}
+        for v in (e.get("name"), e.get("top")):
+            if isinstance(v, str) and v:
+                names |= {v, v[3:] if v.startswith("dp_") else v}
+        keys = [k for n in names for k in by_name.get(n, ())]
+        if not keys:
+            continue
+        us = units.get(f[7]) or []
+        nets = {e.get("netlist_sha")} | {(u.get("shas") or {}).get("6_final.v") for u in us}
+        nets -= {None, ""}
+        places = [str(a).partition(":")[::2] for a in (e.get("aliases") or []) + [e.get("origin")] if a]
+        places += [(u["host"], u["signoff"]) for u in us if u.get("host") and u.get("signoff")]
+        m = re.search(r"(?:^|\s)([\w.-]+):(/\S+)", f[11] if len(f) > 11 else "")
+        if m:
+            places.append((m.group(1), m.group(2)))
+        for k in keys:
+            if k.startswith("sha256:"):
+                hit = k[7:] in nets
+            else:
+                h, _, d = k.partition(":")
+                hit = bool(d) and any(ph == h and str(path).startswith(d.rstrip("/") + "/") for ph, path in places)
+            if hit:
+                out.add((f[0], f[1], f[3], f[7]))
+                break
+    return out
+
+
 def archived_index_rows(index_json, honour_holds=True):
     try:
         a = json.loads(Path(index_json).read_text())
@@ -121,11 +186,19 @@ def archived_index_rows(index_json, honour_holds=True):
     revoked = revoked_odb_shas(COORD)
     held = dnc_held_units(COORD, lines[1:]) if honour_holds else set()      # COORD ruling 11-29
     done = merged_drc_gate.load_passed(COORD / merged_drc_gate.VERDICTS)     # OWNER 11-30: new macro blocks need a PASS
+    gone = revoked_index_units(COORD, lines[1:])
+    # "INDEX:<die>/<element>/" merged-DRC holds name no host directory: resolved to the ODBs measured FAIL under them
+    indexed = merged_drc_gate.index_held(Path(COORD) / "lanes" / "COUNT-DO-NOT-COUNT.tsv",
+                                         Path(COORD) / merged_drc_gate.VERDICTS) if honour_holds else set()
     for ln in lines[1:]:
         row = dict(zip(head, ln.split("\t")))
         if row.get("record") in held:
             continue
+        if row.get("sha256") in indexed or (row.get("record") and row.get("record") in indexed):
+            continue
         if row.get("die") not in INDEX_DIES or row.get("sha256") in revoked:
+            continue
+        if (row.get("die"), row.get("element"), row.get("record"), row.get("sha256")) in gone:
             continue
         if not row.get("status", "").startswith(("ARCHIVED", "RTX-FULL-AGI-META")):
             continue
@@ -183,6 +256,8 @@ def stop_rows(coord):
                 hold.append(f[0].strip())
     except OSError:
         pass
+    hold += ["odb:" + x for x in sorted(merged_drc_gate.index_held(Path(coord) / "lanes" / "COUNT-DO-NOT-COUNT.tsv",
+                                                                  Path(coord) / merged_drc_gate.VERDICTS))]
     return rev, hold
 
 
@@ -240,6 +315,9 @@ def credit_archived(cache, units, ledger, rev, hold, alias=None):
                 stop = stop or any(h == hh and pp.startswith(d.rstrip("/") + "/") for hh, pp in places if pp)
         for k in hold:
             h, _, d = k.partition(":")
+            if h == "odb":
+                stop = stop or d == u.get("odb_sha")
+                continue
             stop = stop or (bool(signoff) and h == host and signoff.startswith(d.rstrip("/") + "/"))
         if stop:
             continue

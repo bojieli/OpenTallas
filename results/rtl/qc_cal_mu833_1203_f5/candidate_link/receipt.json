@@ -1,0 +1,236 @@
+{
+ "schema": "opentallas.qwen.mu_opcal.v1",
+ "frame_tokens": 5,
+ "layers": 36,
+ "H": 1467195,
+ "T": 293439,
+ "aggregate_tok_s": 6543.097543271344,
+ "users": [
+  {
+   "user": 0,
+   "tokens_per_frame": 5,
+   "tok_s": 4089.43596454459,
+   "first_start": 0
+  },
+  {
+   "user": 1,
+   "tokens_per_frame": 1,
+   "tok_s": 817.887192908918,
+   "first_start": 2041
+  },
+  {
+   "user": 2,
+   "tokens_per_frame": 1,
+   "tok_s": 817.887192908918,
+   "first_start": 311504
+  },
+  {
+   "user": 3,
+   "tokens_per_frame": 1,
+   "tok_s": 817.887192908918,
+   "first_start": 620967
+  }
+ ],
+ "leaf_entries": 158,
+ "starts_per_frame": {
+  "0": 225,
+  "1": 52,
+  "2": 53,
+  "3": 53
+ },
+ "fires_per_frame": 3824,
+ "op_groups": [
+  [
+   "rmsnorm1+qkv",
+   [
+    "rmsnorm1",
+    "qkv"
+   ]
+  ],
+  [
+   "qknorm_rope",
+   [
+    "qknorm_rope"
+   ]
+  ],
+  [
+   "attention",
+   [
+    "attention"
+   ]
+  ],
+  [
+   "o_proj",
+   [
+    "o_proj"
+   ]
+  ],
+  [
+   "allreduce1",
+   [
+    "allreduce1"
+   ]
+  ],
+  [
+   "attn_tail+rmsnorm2",
+   [
+    "attn_tail",
+    "rmsnorm2"
+   ]
+  ],
+  [
+   "gate_up",
+   [
+    "gate_up"
+   ]
+  ],
+  [
+   "down",
+   [
+    "down"
+   ]
+  ],
+  [
+   "allreduce2",
+   [
+    "allreduce2"
+   ]
+  ],
+  [
+   "residual",
+   [
+    "residual"
+   ]
+  ]
+ ],
+ "group_layout": {
+  "rmsnorm1+qkv": {
+   "first": 0,
+   "cnt": 2,
+   "T_prev": 0,
+   "T_first": 8,
+   "T_last": 23,
+   "a": 0,
+   "b": 498
+  },
+  "qknorm_rope": {
+   "first": 4,
+   "cnt": 1,
+   "T_prev": 25,
+   "T_first": 506,
+   "T_last": 506,
+   "a": 498,
+   "b": 599
+  },
+  "attention": {
+   "first": 8,
+   "cnt": 1,
+   "T_prev": 509,
+   "T_first": 607,
+   "T_last": 607,
+   "a": 599,
+   "b": 2769
+  },
+  "o_proj": {
+   "first": 12,
+   "cnt": 1,
+   "T_prev": 610,
+   "T_first": 2777,
+   "T_last": 2777,
+   "a": 2769,
+   "b": 3151
+  },
+  "allreduce1": {
+   "first": 16,
+   "cnt": 2,
+   "T_prev": 2780,
+   "T_first": 3159,
+   "T_last": 3163,
+   "a": 3151,
+   "b": 4272
+  },
+  "attn_tail+rmsnorm2": {
+   "first": 20,
+   "cnt": 2,
+   "T_prev": 3165,
+   "T_first": 4280,
+   "T_last": 4282,
+   "a": 4272,
+   "b": 4365
+  },
+  "gate_up": {
+   "first": 24,
+   "cnt": 1,
+   "T_prev": 4284,
+   "T_first": 4373,
+   "T_last": 4373,
+   "a": 4365,
+   "b": 4997
+  },
+  "down": {
+   "first": 28,
+   "cnt": 1,
+   "T_prev": 4376,
+   "T_first": 5005,
+   "T_last": 5005,
+   "a": 4997,
+   "b": 5367
+  },
+  "allreduce2": {
+   "first": 32,
+   "cnt": 2,
+   "T_prev": 5008,
+   "T_first": 5375,
+   "T_last": 5379,
+   "a": 5367,
+   "b": 6346
+  },
+  "residual": {
+   "first": 36,
+   "cnt": 1,
+   "T_prev": 5381,
+   "T_first": 6354,
+   "T_last": 6354,
+   "a": 6346,
+   "b": 7413
+  }
+ },
+ "descriptors": {
+  "0": [
+   40,
+   3
+  ],
+  "1": [
+   0,
+   37
+  ],
+  "2": [
+   44,
+   1
+  ],
+  "3": [
+   48,
+   2
+  ]
+ },
+ "am_root": {
+  "span": 48,
+  "emits_per_frame": 8
+ },
+ "emb": {
+  "EMB_T": 60,
+  "AM_EMIT_T": 8,
+  "RES_SSQ": 51,
+  "RES_BANK": 52,
+  "tok_slice0_edge": 48,
+  "head_tok_ofs": 60,
+  "token_starts_checked": 8,
+  "path": "AMAX issue I -> W5 cmd_q +1 -> root merge + TOK to W5 tok_v +48 -> st +1 -> ctlm ss_q +1 -> tok_b +1 = I + 52; EMB issue >= S + 8 + 52 (emb_token sampled on issue + 1)"
+ },
+ "rules": {
+  "T0_MIN": 7,
+  "MIN_OP_CYC": 16,
+  "OP_ENTRY_OFS": 8,
+  "LEAF_MIN_GAP": 3
+ }
+}

@@ -613,6 +613,15 @@ def completion_status(unit):
     return value if value.isdigit() and 0 <= int(value) <= 255 else "unknown"
 
 
+def completion_running(unit):
+    """True for the wrapper's own start record (unit, start, empty end, "running") of a unit that never wrote an exit status"""
+    try:
+        fields = open(f"{D}/completions/{unit}").read().rstrip("\n").split("\t")
+    except OSError:
+        return False
+    return len(fields) == 4 and fields[0] == unit and fields[3] == "running"
+
+
 def completed_peak_qualified(row):
     """Failed/partial observations remain raw lower bounds, never upper-bound samples."""
     status = row[6] if len(row) > 6 else "legacy"
@@ -1274,7 +1283,9 @@ def _reap_completed_thread_charges_locked():
         st = completion_status(unit)
         if st.isdigit():
             candidates.append((unit, path))
-        elif st == "legacy" and stale_s > 0:
+        elif (st == "legacy" or completion_running(unit)) and stale_s > 0:
+            # FLEET-R3 12-03: a unit killed with its scope leaves its start record "running" for ever; that read as unknown and
+            # stayed charged (epyc8 366 of 618 declared threads, epyc9 128 of 520, units up to 280 h old)
             try:
                 if time.time() - os.path.getmtime(res) >= stale_s:
                     candidates.append((unit, path))

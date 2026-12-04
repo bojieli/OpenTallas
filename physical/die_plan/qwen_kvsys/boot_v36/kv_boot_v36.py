@@ -36,13 +36,16 @@ class Groups:
     """Crossing and explicit changed INNER timing members indexed by sink leaf"""
     def __init__(self, path, splits=None):
         g = json.load(gzip.open(path)) if str(path).endswith('.gz') else json.load(open(path))
+        pipes = Path(path).parent / 'bind_core_input_pipe.json'
+        self.pipes = json.loads(pipes.read_text()) if pipes.is_file() else {}
         self.alias = split_aliases(splits)
         self.by_sink = {}
         for x in g['landing']:
             for m in x['members']:
                 sl, sp = m['source'].rsplit('.', 1)
                 self.by_sink.setdefault(x['sink'], []).append(dict(sink=x['sink'], sink_port=m['sink_port'], src=sl, src_port=sp,
-                                                                   asb=m['asbuilt_stages'], bnd=m['landed_stages'], lane=m['lane']))
+                                                                   asb=m['asbuilt_stages'], bnd=m['landed_stages'], lane=m['lane'],
+                                                    sink_bits=m.get('sink_bits')))
 
         self.inner = {}
         self.inner_consumed = set()
@@ -58,6 +61,15 @@ class Groups:
                 raise ValueError('duplicate internal timing edge')
             self.inner[row['inner_id']] = row
             self.by_sink.setdefault(row['sink'], []).append(row)
+
+    def input_pipe(self, member):
+        """declared sink-side core_input_pipe cycles of one landing member (the same on every one of its sink bits)"""
+        got = set()
+        for lo, hi in member.get('sink_bits') or []:
+            got |= {self.pipes.get(f"{member['sink']}.{member['sink_port']}[{i}]", 0) for i in range(lo, hi + 1)}
+        if len(got) > 1:
+            raise ValueError(f"{member['sink']}.{member['sink_port']}: uneven input pipe {sorted(got)} on one landing member")
+        return got.pop() if got else 0
 
     def unsplit(self, leaf, port, eid):
         """DIE-KV-97 11-09: a core-split half (asbuilt.core_splits: PCC keeps the leaf path, PCF is <path>_f; each split bus
@@ -146,7 +158,16 @@ def path_members(G, key):
         return G.find(f'vport_{m[1]}_{m[2]}', rf'in{m[3]}_\w+', f'slg_{m[1]}_{2 * int(m[2]) + int(m[3])}', 'rsp')
     m = re.fullmatch(r'pvrq_(\w\w)_(\d)', key)
     if m:
-        return G.find(f'vport_{m[1]}_{m[2]}', r'pr_(t|valid)', r'pvw_\d__u_ctl', r'req_\w+')
+        members = G.find(f'vport_{m[1]}_{m[2]}', r'pr_(t|valid)', r'pvw_\d__u_ctl', r'req_\w+')
+        # The native port captures the tag and its valid bit on one edge.
+        # Taking the max separately schedules a different request word.
+        # A relay_depth stage inside the receiving partition (bind_core_input_pipe.json) is part of the arrival.
+        members = [dict(member, bnd=member['bnd'] + G.input_pipe(member)) for member in members]
+        landed = {member['bnd'] for member in members}
+        if len(landed) > 1:
+            detail = ', '.join(f"{member['sink_port']}@{member['bnd']} ({member['lane']})" for member in members)
+            raise ValueError(f'{key}: split V request arrival: {detail}')
+        return members
     m = re.fullmatch(r'O_(\w\w)_(\d)', key)
     if m:
         return G.find(r'pvw_\d__u_ctl', r'in_\w+', f'vport_{m[1]}_{m[2]}', r'out_\w+')

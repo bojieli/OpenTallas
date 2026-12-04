@@ -52,7 +52,7 @@ def test_sparse_spread_knobs_reach_config_mk(monkeypatch):
 
 def test_s81_leaf_routability_gpl_default(monkeypatch):
     """S81-ROWS-R2/LEAF 12-02: s81 leaf / kv_leaf kits export OT_GPL_SPARSE_UTIL = 0 (routability-driven GPL on at any utilisation);
-    OT_GPL_SPARSE_UTIL=<n> restores the sparse rule; every other die and type is byte-identical (no line)."""
+    OT_GPL_SPARSE_UTIL=<n> restores the sparse rule; unset configurations for other types keep no line."""
     monkeypatch.delenv("OT_GPL_SPARSE_UTIL", raising=False)
     for tn in ("ot_s81sl_leaf__t70", "ot_s81sl_leaf__t35", "ot_s81sl_kv_leaf__t4"):
         assert G.gpl_sparse_util_cfg("s81", tn)[-1] == "export OT_GPL_SPARSE_UTIL = 0", tn
@@ -61,7 +61,10 @@ def test_s81_leaf_routability_gpl_default(monkeypatch):
         assert G.gpl_sparse_util_cfg(die, tn) == [], (die, tn)
     assert G.gpl_sparse_util_cfg("s81", "ot_s81sl_leaf__t70", {"OT_GPL_SPARSE_UTIL": "0.05"})[-1] == "export OT_GPL_SPARSE_UTIL = 0.05"
     assert G.gpl_sparse_util_cfg("s81", "ot_s81sl_leaf__t70", {"OT_GPL_SPARSE_UTIL": " "})[-1] == "export OT_GPL_SPARSE_UTIL = 0"
-    assert G.gpl_sparse_util_cfg("qwen_kvsys", "x", {"OT_GPL_SPARSE_UTIL": "0.05"}) == []
+    for die, tn in (("s81_head", "hd_host_e"), ("qwen_compute", "slw_fw_v3"), ("qwen_kvsys", "kv3_pv"),
+                    ("s81", "slice_station__t23")):
+        assert G.gpl_sparse_util_cfg(die, tn, {"OT_GPL_SPARSE_UTIL": "0.10"}) == ["export OT_GPL_SPARSE_UTIL = 0.10"]
+        assert G.gpl_sparse_util_cfg(die, tn, {"OT_GPL_SPARSE_UTIL": " "}) == []
     for bad in ("x", "-1", "nan", "inf"):
         try:
             G.gpl_sparse_util_cfg("s81", "ot_s81sl_leaf__t70", {"OT_GPL_SPARSE_UTIL": bad})

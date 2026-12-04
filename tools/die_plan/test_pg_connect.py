@@ -22,7 +22,8 @@ def test_hooks_bind_then_check():
         assert re.search(r"^uplevel #0 \[list source \[file join \$\w+ pg_connect\.tcl\]\]$", t, re.M)
         assert t.index(f"ot_pg_connect_all {where}") < t.index(f"ot_pg_require_bound {where}")
         # the binding is the last cell-changing action of the hook
-        tail = t[t.index(f"ot_pg_connect_all {where}"):]
+        # comment lines are not actions (1d36c23a6f1 mentions repair_design in a comment of grt_post.tcl)
+        tail = re.sub(r"(?m)^\s*#.*$", "", t[t.index(f"ot_pg_connect_all {where}"):])
         assert not re.search(r"\b(repair_timing|repair_design|insert_buffer|clock_tree_synthesis)\b", tail)
     hbm = (REPO / "physical/die_plan/hbm_arch_cores/gen_core_kit_hbm.py").read_text()
     assert "ot_pg_connect_all grt_post" in hbm and '"pg_connect.tcl"' in hbm
@@ -38,7 +39,7 @@ def test_generators_ship_helper():
     import signoff
     assert "pg_connect.tcl" in signoff.KIT_TOOL_DEPENDENCIES["cts_post.tcl"]
     assert signoff.KIT_TOOL_DEPENDENCIES["grt_post.tcl"] == ("pg_connect.tcl",)
-    assert "pg" in signoff.BLOCKING
+    assert "pg" not in signoff.BLOCKING                 # census report-only (COORD 12-03)
 
 
 def test_s81_core_pg_stage_chains(tmp_path, monkeypatch):

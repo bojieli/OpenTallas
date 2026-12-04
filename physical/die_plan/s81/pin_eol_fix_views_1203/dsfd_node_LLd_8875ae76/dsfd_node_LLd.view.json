@@ -1,0 +1,8 @@
+{
+ "lib": "dsfd_node_LLd_tt.lib",
+ "lib_sha256": "114b9675caf8ffe3d65f432987c2d01b1cc8ba3b6ba282c1de99ceb62008e702",
+ "lef": "dsfd_node_LLd.lef",
+ "lef_sha256": "8875ae76ba1044bef09eaebff60f94f28c6d051070815b2485f4933d05fb32fd",
+ "record": "mighty-parakeet(epyc13):/srv/opentallas-scratch2/claude/S81-NNCORE/lld/x4/kit/signoff/signoff.json",
+ "pins": 195
+}

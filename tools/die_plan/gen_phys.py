@@ -21,6 +21,7 @@ no standard cells besides the die top's own (none), PDN = die.pg grid on M8/M9 s
 routing of the clock spine and the abutment nets only, then a die STA script over the partitions' routed netlists +
 SPEF (sta_die.tcl): timing paths through the face boundary flops.
 """
+import bisect
 import hashlib as _hashlib
 import gzip
 import json
@@ -53,6 +54,36 @@ ENV_CONFIG_FORMS = {
 
 
 GRT_CONG_ITERS = 10
+
+
+def name_core_databases(kd, core_views, base):
+    """SIGNOFF-INTEG 12-03: macros/<master>.odb.sha for every core view whose staged LEF bytes name exactly one source database.
+    core_views = [(master, resolved source LEF or Liberty path)]: each view's own directory is read (checkout or git view cache),
+    plus OT_VIEW_SOURCES and the signed-record store where there is one; OT_VIEW_TREE_SCAN=1 also walks the checkout `base`.
+    A kit cannot find this later; a view that names none leaves no file: the merged-DRC step then picks and judges as before and
+    flags exact: unknown.
+    -> {master: sha or None}"""
+    import merged_drc_record as MDR
+    import view_sources as VS
+    views = [(m, Path(f)) for m, f in core_views if not MDR.generated(m)]
+    lefs = sorted({(m, f.name) for m, f in views if f.suffix == ".lef"})
+    if not lefs:
+        return {}
+    masters = sorted({m for m, _ in lefs})
+    entries = VS.view_dir_entries(views)
+    if os.environ.get("OT_VIEW_TREE_SCAN") == "1":
+        have = {os.path.realpath(e["dir"]) for e in entries}
+        entries += [e for e in VS.scan_root(str(base), masters) if os.path.realpath(os.path.join(str(base), e["dir"])) not in have]
+    entries = VS.with_store(entries, masters, os.environ.get("OT_VIEW_STORE", "~/coord/signed-store"))   # store scan memoised
+    if os.environ.get("OT_VIEW_SOURCES"):
+        entries += [e for e in VS.load(os.environ["OT_VIEW_SOURCES"]) if e["master"] in masters]
+    out = {}
+    for m, f in lefs:
+        res = VS.write_sidecar(Path(kd) / "macros" / f, m, entries)
+        out[m] = res["odb"]
+        if not res["odb"]:
+            print("OT_CORE_DB_UNNAMED %s %s: %s" % (m, f, res["why"]))
+    return out
 
 
 def cts_ndr_lines(env=None):
@@ -252,6 +283,7 @@ ORPATCH_FLAG_KNOBS = (
     ("OT_RSZ_DNT_SKIP", r"1", "repair skips dont_touch loads / nets instead of RSZ-3006 (O5)"),
     ("OT_RSZ_BLOCKAGE_AWARE", r"1", "repeater / clone sites snapped out of macros and hard blockages (P2)"),
     ("OT_RSZ_BLOCKAGE_HALO_UM", r"[0-9]+(\.[0-9]+)?", "extra macro halo for P2 sites, um"),
+    ("OT_DRT_TOP_WRONGWAY", r"1", "detailed route keeps wrong-way edges on the top routing layer, cures DRT-0255 there (patch 80, ot6; DRT-9180)"),
 )
 
 
@@ -263,6 +295,8 @@ ORPATCH_PROFILES = {
     "ot5-res": {"OT_KIT_ORFS_IMAGE": "openroad/orfs:asap7lock-ot5", "OT_GRT_NET_LAYERS": "100 M6-M8", "OT_GRT_NET_LAYERS_SOFT": "1",
                 "OT_GRT_NET_LAYERS_BUDGET": "0.3", "OT_GRT_NET_LAYERS_RESIDUAL": "1", "OT_EST_NET_LAYERS": "1"},
 }
+# TOOL-DRT0255 12-04: opt-in only (no die default): ot5-res knobs on image ot6 with the patch-80 DRT fix on.
+ORPATCH_PROFILES["ot6-drt"] = {**ORPATCH_PROFILES["ot5-res"], "OT_KIT_ORFS_IMAGE": "openroad/orfs:asap7lock-ot6", "OT_DRT_TOP_WRONGWAY": "1"}
 
 
 def orpatch_env(env=None):
@@ -1468,6 +1502,8 @@ def dly_lockup_cfg(budgets, tn):
         out["pad_min_stations"] = int(c["pad_min_stations"])
     if c.get("inst_seg"):
         out["inst_seg"] = dict(c["inst_seg"])
+    if (c.get("no_latch") or {}).get(tn):  # AUTOLOOP/GEN-KV: exact type only, measured delay->delay latches wired through
+        out["no_latch_re"] = list(c["no_latch"][tn])
     if c.get("out_latch_re"):              # LANDFACE 11-29: these reader registers count as hard-core reads (u_fl_<base>_o latch)
         out["core_re"] = str(c["out_latch_re"])
     return out
@@ -2908,6 +2944,19 @@ def pad_abut_wire_config(mk, kd):
     (Path(kd) / "post_drt_chain.tcl").write_text("# GENERATED (PAD-ABUT-WIRE-1): POST_DETAIL_ROUTE steps in order\n"
                                                  f"source /work/pad_abut_wire.tcl\nsource {m.group(2)}\n")
     return mk[:m.start()] + m.group(1) + "/work/post_drt_chain.tcl" + mk[m.end():]
+
+
+def seam_tip_config(mk, kd):
+    """config.mk text with seam_tip_final.tcl as the LAST POST_DETAIL_ROUTE step (HEAD-FULL-DIE/HOSTE 12-03): 1 nm router patch tips beside
+    macro pins (M4/M5.S.5 in the merged layout) are cut after the final detail route.  An existing hook line runs first through a chain file."""
+    m = re.search(r"^((?:override\s+)?export\s+POST_DETAIL_ROUTE_TCL\s*=\s*)(\S+)\s*$", mk, re.M)
+    if not m:
+        return mk.rstrip("\n") + "\nexport POST_DETAIL_ROUTE_TCL = /work/seam_tip_final.tcl\n"
+    if m.group(2) in ("/work/seam_tip_final.tcl", "/work/post_drt_seam_chain.tcl"):
+        return mk
+    (Path(kd) / "post_drt_seam_chain.tcl").write_text("# GENERATED (SEAM-TIP-FINAL): POST_DETAIL_ROUTE steps in order\n"
+                                                      f"source {m.group(2)}\nsource /work/seam_tip_final.tcl\n")
+    return mk[:m.start()] + m.group(1) + "/work/post_drt_seam_chain.tcl" + mk[m.end():]
 
 
 def pad_abut_strip_config(mk, kd):
@@ -6608,8 +6657,24 @@ def _lef_text(lef):
     return _LEF_TEXT[k]
 
 
+_PG_LAYERS = {}
+
+
+def _lef_key(lef):
+    st = Path(lef).stat()
+    return (str(lef), st.st_mtime_ns, st.st_size)
+
+
 def macro_pg_pin_layers(lef):
-    """{'VDD': {layers}, 'VSS': {layers}} of a macro LEF (PIN VDD / PIN VSS PORT geometry; missing pin -> empty)."""
+    """{'VDD': {layers}, 'VSS': {layers}} of a macro LEF (PIN VDD / PIN VSS PORT geometry; missing pin -> empty).
+    Cached per file: G0 asks per placed instance (S81: 23.5k) over views of several MB."""
+    k = _lef_key(lef)
+    if k not in _PG_LAYERS:
+        _PG_LAYERS[k] = _scan_pg_pin_layers(lef)
+    return _PG_LAYERS[k]
+
+
+def _scan_pg_pin_layers(lef):
     text = _lef_text(lef)
     out = {}
     for pin in ("VDD", "VSS"):
@@ -6634,8 +6699,18 @@ def core_pg_connect_layer(lef):
     return pick["VDD"], CORE_PG_UP[pick["VDD"]]
 
 
+_OBS_LAYERS = {}
+
+
 def macro_obs_layers(lef):
     """set of routing layers named in the macro LEF OBS sections."""
+    k = _lef_key(lef)
+    if k not in _OBS_LAYERS:
+        _OBS_LAYERS[k] = _scan_obs_layers(lef)
+    return _OBS_LAYERS[k]
+
+
+def _scan_obs_layers(lef):
     text = _lef_text(lef)
     out = set()
     for blk in re.findall(r"\bOBS\b(.*?)\bEND\b", text, re.S):
@@ -6643,14 +6718,215 @@ def macro_obs_layers(lef):
     return out
 
 
-def core_pg_landing(lef, strict=True):
-    """core_pg_connect_layer, plus (implicit default-on only) ValueError when the view obstructs the tile layer above
-    its PG pins: a buried-PG view (e.g. M5 PG under an M6/M7 OBS) cannot take the via and would fail pdngen with
-    PDN-0006, so the implicit default skips it instead of breaking a kit that never opted in."""
+# PG-CORECONN-4 12-03 (PG-AUDIT: QC cbx_q10 b7fa00fc 4/4 hard macros with 0 supply pins viad; S81 COL3 0/46 rails):
+# PG-CORECONN-2 skipped, with only a pdn.tcl comment, every view whose OBS merely NAMED the strap layer above its PG
+# pins.  Hardened abstracts carry thousands of small OBS shapes there (COL3, S81 xrt: landable), so the kit PDN landed
+# no via on them.  Every placed macro with a connect layer now gets its macro grid, and whether the grid can LAND is
+# judged from geometry at the placement (core_pg_unreached): some views (qfd_tile_n[kl], qkd_hr_phy_adp) carry the
+# child's own strap-layer PG as OBS exactly on the tile strap phase, so every tile strap is cut over every pin and the
+# grid lands no via at all; a view with a blanket OBS likewise.
+# PG-CORECONN-4R 12-03 (COORD, owner "paperwork must not block"): the static judgement is REPORT-ONLY.  Such a macro is
+# generated as before the judgement existed (implicit default over a strap-layer OBS: no macro grid, pdn.tcl comment)
+# and listed as PG-MACRO-UNREACHABLE (stderr, kit pg_macro_reach.json, kit_preflight macro_pg_connect, G0 WARN).
+# Unpowered routed DBs are caught by the sign-off pg_connectivity check, which measures them.
+_OBS_RECTS = {}
+CORE_PG_VIA_RUN_UM = 0.096         # least run of a pin under a tile strap for a via (pin shorter: the whole pin)
+CORE_PG_OBS_SPACE_UM = 0.024       # strap-layer OBS this close beside the pin cuts the strap
+
+
+def macro_obs_rects(lef):
+    """{layer: [(x0, y0, x1, y1)] sorted} of the macro LEF OBS RECT / POLYGON shapes (rectilinear polygons are cut
+    into horizontal slabs).  Cached like _lef_text."""
+    text = _lef_text(lef)
+    st = Path(lef).stat()
+    k = (str(lef), st.st_mtime_ns, st.st_size)
+    if k not in _OBS_RECTS:
+        out = {}
+        for blk in re.findall(r"^\s*OBS\b(.*?)^\s*END\s*$", text, re.S | re.M):
+            lay = None
+            for m in re.finditer(r"\b(LAYER|RECT|POLYGON)\b([^;]*);", blk):
+                if m[1] == "LAYER":
+                    lay = m[2].split()[0]
+                    continue
+                nums = _lef_nums(m[2])
+                if lay is None:
+                    continue
+                if m[1] == "RECT":
+                    out.setdefault(lay, []).append(tuple(nums[:4]))
+                else:
+                    out.setdefault(lay, []).extend(_polygon_slabs(list(zip(nums[0::2], nums[1::2]))))
+        _OBS_RECTS[k] = {l: sorted(v) for l, v in out.items()}
+    return _OBS_RECTS[k]
+
+
+def _lef_nums(s):
+    return [float(v) for v in re.sub(r"\bMASK\s+\d+", " ", s).split() if re.match(r"^-?[\d.]+$", v)]
+
+
+def _polygon_slabs(pts):
+    """rectilinear polygon -> disjoint (x0, y0, x1, y1) horizontal slabs (even-odd rule)."""
+    edges = [(a, b) for a, b in zip(pts, pts[1:] + pts[:1]) if a[0] == b[0] and a[1] != b[1]]
+    ys = sorted({p[1] for p in pts})
+    out = []
+    for y0, y1 in zip(ys, ys[1:]):
+        xs = sorted(a[0] for a, b in edges if min(a[1], b[1]) <= y0 and max(a[1], b[1]) >= y1)
+        out += [(x0, y0, x1, y1) for x0, x1 in zip(xs[0::2], xs[1::2])]
+    return out
+
+
+def macro_pg_pin_rects(lef, pin, layer):
+    """[(x0, y0, x1, y1)] of PIN `pin` PORT RECTs on `layer`."""
+    block = re.search(r"\bPIN\s+" + pin + r"\b(.*?)\bEND\s+" + pin + r"\b", _lef_text(lef), re.S)
+    out, lay = [], None
+    for m in re.finditer(r"\b(LAYER|RECT)\b([^;]*);", block[1] if block else ""):
+        if m[1] == "LAYER":
+            lay = m[2].split()[0]
+        elif lay == layer:
+            out.append(tuple(_lef_nums(m[2])[:4]))
+    return out
+
+
+def pg_top_stripes(pdn):
+    """{layer: (width, spacing, pitch, offset)} of the tile (top) grid straps of a pdn.tcl text."""
+    return {m[1]: tuple(map(float, m.groups()[1:])) for m in re.finditer(
+        r"^add_pdn_stripe -grid \{top\} -layer \{(M[567])\} -width \{([\d.]+)\} -spacing \{([\d.]+)\} "
+        r"-pitch \{([\d.]+)\} -offset \{([\d.]+)\}", pdn, re.M)}
+
+
+_PG_REACH = {}
+
+
+def core_pg_reach(lef, x, y, orient, core_ll, stripes):
+    """{supply: (pin shapes a tile strap can via, pin shapes)} of a macro placed at (x, y, orient) (type frame) on the
+    connect layer of core_pg_connect_layer: a pin shape counts when some strap of ITS net (pdngen: VSS at core origin
+    + offset + k x pitch, VDD one width + spacing after it) crosses it over >= CORE_PG_VIA_RUN_UM where no OBS of the
+    strap layer lies on or within CORE_PG_OBS_SPACE_UM beside the crossing.  M6 straps are horizontal, M5 / M7
+    vertical.  None = the tile grid has no strap on that layer in this text (not judged)."""
     lo, hi = core_pg_connect_layer(lef)
-    if not strict and hi in macro_obs_layers(lef):
-        raise ValueError(f"{lef}: {lo} PG pins buried under OBS on {hi}; no landing for core_pg_connect")
-    return lo, hi
+    if hi not in stripes:
+        return None
+    w, s, pitch, off = stripes[hi]
+    horiz = hi == "M6"
+    org = core_ll[1] if horiz else core_ll[0]
+    at = y if horiz else x
+    st = Path(lef).stat()
+    key = (str(lef), st.st_mtime_ns, st.st_size, orient, round((at - org - off) % pitch, 3), w, s, pitch)
+    if key in _PG_REACH:
+        return _PG_REACH[key]
+    size = re.search(r"\bSIZE\s+([\d.]+)\s+BY\s+([\d.]+)", _lef_text(lef))
+    W, H = float(size[1]), float(size[2])
+    fx, fy = orient in ("MY", "R180", "FN", "S"), orient in ("MX", "R180", "FS", "S")
+    obs = macro_obs_rects(lef).get(hi, [])
+    xs = [r[0] for r in obs]
+    widest = max((r[2] - r[0] for r in obs), default=0.0)
+    sp = CORE_PG_OBS_SPACE_UM
+    out = {}
+    for net, shift in (("VDD", w + s), ("VSS", 0.0)):
+        got = 0
+        shapes = macro_pg_pin_rects(lef, net, lo)
+        for a, b, c, d in shapes:
+            u0, u1 = ((H - d, H - b) if fy else (b, d)) if horiz else ((W - c, W - a) if fx else (a, c))
+            u0, u1 = at + u0, at + u1                          # pin extent across the straps, type frame
+            first = org + off + shift
+            k = math.floor((u0 - first - w) / pitch)
+            while first + k * pitch - w / 2 < u1:
+                s0, s1 = max(u0, first + k * pitch - w / 2), min(u1, first + k * pitch + w / 2)
+                k += 1
+                if s1 - s0 < min(CORE_PG_VIA_RUN_UM, u1 - u0) - 1e-6:
+                    continue
+                v0, v1 = s0 - at, s1 - at                      # back to the LEF frame
+                if horiz:
+                    q = (a - sp, H - v1 if fy else v0, c + sp, H - v0 if fy else v1)
+                else:
+                    q = (W - v1 if fx else v0, b - sp, W - v0 if fx else v1, d + sp)
+                near = obs[bisect.bisect_left(xs, q[0] - widest):bisect.bisect_right(xs, q[2])]
+                if not any(r[0] < q[2] - 1e-6 and r[2] > q[0] + 1e-6 and r[1] < q[3] - 1e-6 and r[3] > q[1] + 1e-6
+                           for r in near):
+                    got += 1
+                    break
+        out[net] = (got, len(shapes))
+    _PG_REACH[key] = out
+    return out
+
+
+def core_pg_unreached(pdn, macros, core_ll, root=None, exclude=(), published=()):
+    """([(inst, strap_layer, supplies)] dead, [(inst, text)] partial) of the placed non-PHY, non-published macros
+    against the tile straps of the pdn.tcl text: dead = some supply with NO pin shape any strap can via (the macro grid
+    lands nothing: unpowered); partial = some shapes only (reported; sign-off pg_connectivity judges the routed DB)."""
+    import cores as C
+    stripes = pg_top_stripes(pdn)
+    dead, partial = [], []
+    for inst, _mod, lef, _lib, x, y, orient in macros:
+        if inst in exclude or inst in published:
+            continue
+        path = C.resolve(lef, root)
+        try:
+            if core_pg_mode(path)[0] != "grid":
+                continue
+        except ValueError:
+            continue                                       # no connect layer: core_pg_grids / core_pg_unconnected raise
+        got = core_pg_reach(path, x, y, orient, core_ll, stripes)
+        if got is None:
+            continue
+        hi = core_pg_connect_layer(path)[1]
+        nets = [n for n, (k, tot) in sorted(got.items()) if tot and k == 0]
+        if nets:
+            dead.append((inst, hi, "/".join(nets)))
+        elif any(k < tot for k, tot in got.values()):
+            partial.append((inst, ", ".join(f"{n} {k}/{tot}" for n, (k, tot) in sorted(got.items()))))
+    return dead, partial
+
+
+def core_pg_tile_pdn(t):
+    """(tile-grid pdn.tcl text, core lower-left) of partition type dict `t`, as its kit carries the tile straps."""
+    ca = kit_core_area(t) if t.get("outline_um") else (CORE_MARGIN_UM, CORE_MARGIN_UM)
+    return (pdn_die_phase(PDN, ca) if pg_die_phase_on() else PDN), ca[:2]
+
+
+def core_pg_reach_line(f):
+    """the one machine-readable warning line of a PG-MACRO-UNREACHABLE finding."""
+    return (f"PG-MACRO-UNREACHABLE type={f['type']} macro={f['macro']} master={f['master']} net={f['net']} "
+            f"reason={f['reason']}")
+
+
+def core_pg_findings(P, tn, pdn, macros, core_ll, root=None, exclude=(), published=()):
+    """(findings, partial) of a type kit's final pdn.tcl, REPORT-ONLY (PG-CORECONN-4R): one finding per placed macro
+    whose supplies the static judgement says get no via (no connect layer; no tile strap over any pin shape; no macro
+    grid because core_pg_connect is false).  ValueError only for an opted-in macro with a reachable connect rule that
+    the pdn text does not wire (a generator inconsistency, not a view property)."""
+    import cores as C
+    on = core_pg_on(P, tn)
+    bad = core_pg_unconnected(pdn, macros, root, exclude=exclude, strict=_core_pg_strict(P, tn), published=set(published))
+    dead, partial = core_pg_unreached(pdn, macros, core_ll, root, exclude=exclude, published=set(published))
+    dead = {i: (hi, nets) for i, hi, nets in dead}
+    unlanded = {b[0]: b for b in bad}
+    if on:
+        broken = [b for b in bad if b[1] != "unreachable" and b[0] not in dead]
+        if broken:
+            raise ValueError(f"type {tn}: core_pg_connect leaves macro PG pins unconnected: {broken[:4]}")
+    off = "" if on else "; core_pg_connect=false"
+    out = []
+    for inst, mod, lef, *_ in macros:
+        if inst in dead:
+            hi, net = dead[inst]
+            why = (f"no tile {hi} strap reaches the pins at this placement; "
+                   + ("no macro grid" if inst in unlanded else "macro grid emitted") + off)
+        elif inst in unlanded and unlanded[inst][1] == "unreachable":
+            got = macro_pg_pin_layers(C.resolve(lef, root))
+            net = "/".join(p for p in ("VDD", "VSS") if not any(l in CORE_PG_UP for l in got[p])) or "VDD/VSS"
+            why = f"no connect layer; no macro grid{off}: {unlanded[inst][2][:200]}"
+        elif inst in unlanded:
+            net, why = "VDD/VSS", "no macro grid" + off
+        else:
+            continue
+        out.append(dict(type=tn, macro=inst, master=mod, net=net, reason=" ".join(why.split())))
+    return out, partial
+
+
+def core_pg_landing(lef, strict=True):
+    """core_pg_connect_layer.  Whether the grid can land there depends on the placement against the tile strap phase
+    (core_pg_unreached).  `strict` is kept for the callers' signature (PG-CORECONN-4: no OBS-layer-name skip)."""
+    return core_pg_connect_layer(lef)
 
 
 # PG-CORECONN-3 11-03 (DIE-S81-51, COORD GO 18:44): hierarchical PG publish for M7-top views.  M7 is the tile's top
@@ -6799,34 +7075,46 @@ def core_pg_on(P, tn):
 
 
 def _core_pg_strict(P, tn):
-    """explicit core_pg_connect: true keeps the hard error on a macro LEF without landable PG geometry; the implicit
-    default skips such a macro with a pdn.tcl comment (its view must be regenerated with PG pins)."""
+    """explicit core_pg_connect: true keeps the hard error on a macro LEF without a PG connect layer; the implicit
+    default skips such a macro with a pdn.tcl comment (reported PG-MACRO-UNREACHABLE)."""
     return P.types[tn].get("core_pg_connect") is True
 
 
 def core_pg_grids(P, tn, macros, root=None, exclude=()):
     """pdn.tcl lines of an opt-in type (core_pg_connect): one CORE macro grid per PG pin layer over the type's placed
     macros (hard_cores + hardened contents, minus `exclude` = PHY-domain macros), add_pdn_connect pin layer -> tile
-    strap layer.  [] when not opted in or the type places no macro."""
+    strap layer.  [] when switched off or the type places no macro.  The implicit default leaves out, with a pdn.tcl
+    comment, a view without a connect layer, and a view with a strap-layer OBS none of whose strap crossings can via a
+    supply at this placement (core_pg_unreached; reported by core_pg_findings, never an error).  Explicit true raises
+    on a view without a connect layer."""
     if not core_pg_on(P, tn):
         return []
     import cores as C
     groups, skipped, published = {}, [], []
     halo = core_pg_halos(P, tn)
-    for inst, _mod, lef, *_ in macros:
+    strict = _core_pg_strict(P, tn)
+    for m in macros:
+        inst, lef = m[0], m[2]
         if inst in exclude:
             continue
         try:
-            mode = core_pg_mode(C.resolve(lef, root), _core_pg_strict(P, tn))
+            path = C.resolve(lef, root)
+            mode = core_pg_mode(path, strict)
         except ValueError as ex:
-            if _core_pg_strict(P, tn):
+            if strict:
                 raise
             skipped.append((inst, str(ex)))
             continue
         if mode[0] == "publish":
             published.append(inst)
-        else:
-            groups.setdefault(mode[1:] + (halo.get(inst, 0.0),), []).append(inst)
+            continue
+        lo, hi = mode[1:]
+        if not strict and hi in macro_obs_layers(path):
+            pdn, ll = core_pg_tile_pdn(P.types[tn])
+            if core_pg_unreached(pdn, [m], ll, root)[0]:
+                skipped.append((inst, f"{path}: {lo} PG pins buried under OBS on {hi}; no landing for core_pg_connect"))
+                continue
+        groups.setdefault(mode[1:] + (halo.get(inst, 0.0),), []).append(inst)
     t = [f"# PG-CORECONN-2 (default-on): macro {i} skipped, view has no landable PG geometry: {e[:200]}"
          for i, e in skipped]
     t += [f"# PG-CORECONN-3: macro {i} M7 PG straps published as tile VDD/VSS pins (pg_publish.tcl); die M8 lands them"
@@ -6864,7 +7152,8 @@ def core_pg_halos(P, tn):
 def core_pg_unconnected(pdn, macros, root=None, exclude=(), strict=True, published=()):
     """[(inst, pin_layer, tile_layer)] placed non-PHY macros of `macros` that no macro grid of the pdn.tcl text lands
     (no define_pdn_grid -macro whose -instances matches the instance with an add_pdn_connect on its LEF PG layer to
-    the strap layer above).  [] = every macro PG pin layer is connected."""
+    the strap layer above), a macro whose pins no rule can reach included.  [] = every macro PG pin layer is
+    connected."""
     import cores as C
     grids, conns = {}, {}
     for m in re.finditer(r"define_pdn_grid -macro -name \{(\S+?)\} -instances \{(.*)\} -voltage_domains", pdn):
@@ -6877,10 +7166,11 @@ def core_pg_unconnected(pdn, macros, root=None, exclude=(), strict=True, publish
             continue
         try:
             mode = core_pg_mode(C.resolve(lef, root), strict)
-        except ValueError:
+        except ValueError as ex:
             if strict:
                 raise
-            continue      # implicit default-on: unlandable view already listed as a pdn.tcl comment
+            bad.append((inst, "unreachable", str(ex)))
+            continue
         if mode[0] == "publish":      # PG-CORECONN-3: landed by the die M8 grid iff pg_publish.tcl publishes it
             if inst not in published:
                 bad.append((inst, mode[1], "die M8 (not published)"))
@@ -8678,6 +8968,7 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
         (kd / "macros").mkdir(exist_ok=True)
         base = Path(root) if root else Path(__file__).resolve().parent.parent.parent
         placed = []                                  # KW-FIX-44 11-10: placements, snapped to the track grid below
+        core_views = []                              # (master, resolved source path) of every macro view file
         for inst, mod, lef, lib, x, y, o in macros:
             lef_file = None
             for src, lst in ((lef, mlef), (lib, mlib)):
@@ -8689,6 +8980,7 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
                         raise FileNotFoundError(f"type {tn}: macro {inst} view {f} missing")
                     if lst is mlef:
                         lef_file = f
+                    core_views.append((mod, f))
                     if f"/work/macros/{f.name}" not in lst:
                         shutil.copyfile(f, kd / "macros" / f.name)
                         lst.append(f"/work/macros/{f.name}")
@@ -8717,6 +9009,10 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
             if inst in macro_moves:
                 x, y, o = macro_moves[inst]["x"], macro_moves[inst]["y"], macro_moves[inst]["orient"]
             placed.append({"inst": inst, "inst_db": inst_db, "master": mod, "lef": lef_file, "x": x, "y": y, "o": o})
+        try:
+            name_core_databases(kd, core_views, base)
+        except Exception as e:                       # a flag, never a gate
+            print("OT_CORE_DB_UNNAMED kit %s: source databases not looked up (%s: %s)" % (kd.name, type(e).__name__, e))
         # KW-FIX-44 11-10 (COORD, DIE-S81-85 bksel vC2 P at y 201.96: half an M4 pitch off, 1000 DRT-0418 + DRT-0073):
         # a macro whose signal pins miss the kit's routing tracks moves to the nearest on-track origin (row / site grid
         # kept, 2.16 preferred, inside the outline, no overlap); on-grid macros and kits are unchanged
@@ -8919,13 +9215,22 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
         if cg:
             pdn += "\n".join(cg) + "\n"
     pg_pub = core_pg_published(P, tn, macros, root, exclude={i for d in phy_doms for i in d[4]})
-    if core_pg_on(P, tn):
-        bad = core_pg_unconnected(pdn, macros, root, exclude={i for d in phy_doms for i in d[4]},
-                                  strict=_core_pg_strict(P, tn), published=set(pg_pub))
-        if bad:
-            raise ValueError(f"type {tn}: core_pg_connect leaves macro PG pins unconnected: {bad[:4]}")
     if pg_die_phase_on():
         pdn = pdn_die_phase(pdn, kit_core_area(t))
+    # PG-CORECONN-4R: the final tile straps against every placed macro's supply pins, core_pg_connect: false included
+    # (PHY-domain macros: their region grid; published M7 views: the die M8 grid).  Report-only; sign-off
+    # pg_connectivity judges the routed DB.
+    pg_find, partial = core_pg_findings(P, tn, pdn, macros, kit_core_area(t)[:2], root,
+                                        exclude={i for d in phy_doms for i in d[4]}, published=pg_pub)
+    for f in pg_find:
+        print(core_pg_reach_line(f), file=sys.stderr, flush=True)
+    if pg_find:
+        (kd / "pg_macro_reach.json").write_text(json.dumps(
+            dict(schema="opentallas.pg_macro_reach.v1", report_only=True, type=tn, findings=pg_find), indent=1) + "\n")
+    else:
+        (kd / "pg_macro_reach.json").unlink(missing_ok=True)
+    for i, txt in partial[:20]:
+        print(f"gen phys: WARN OT_PG_PARTIAL type {tn}: {i}: only some PG pin shapes can be viad ({txt})", flush=True)
     if os.environ.get("OT_S81_SVC_LIVE_SITES") == "1":
         import s81_svc_live_sites
         pdn = s81_svc_live_sites.wrap_pdn(tn, pdn, enabled=True)
@@ -9331,6 +9636,8 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
            *(["export OT_RELAY_MID_FIT = 1"] if macros and (_relay_mid_fit(P.budgets, tn) or _core_pin_relay(P.budgets, tn) or _stage_seat_on(P, tn)) else []),
            *(["export OT_RELAY_MID_FIT_CHAIN = 1"] if macros and (_relay_mid_fit_chain(P.budgets, tn) or _stage_seat_on(P, tn)) else []),
            *(["export OT_RELAY_MID_STAGGER = 1"] if macros and _relay_mid_stagger(P.budgets, tn) else []),
+           # S81-STATION-R3 12-03 (relay_mid.tcl THIN, opt-in GEN env, unset = unchanged kits): clusters of <= N flops try their line at every margin before a ring seat
+           *([f"export OT_RELAY_MID_FIT_THIN_FF = {int(os.environ['OT_RELAY_MID_FIT_THIN_FF'])}"] if macros and os.environ.get("OT_RELAY_MID_FIT_THIN_FF") else []),
            *_ft_polarity_local_exports(P.budgets, tn, kd),
            *_ft_lane_mono_exports(P.budgets, tn, P.name, bool(t.get("ft_slots"))),
            *([f"export OT_RELAY_FALLBACK_MAX_FRAC = {_relay_fallback_max_frac(P.budgets, tn):g}"]
@@ -9473,6 +9780,8 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
         reset_split_rounds = t["clock"].get("tap_reset_split_rounds")
         if reset_split_rounds is not None:
             cfg.append(f"export OT_TAP_RESET_SPLIT_ROUNDS = {reset_split_rounds}")
+    if t.get("clock", {}).get("tap_reset_split") is True and t["clock"].get("tap_reset_split_depth") is not None:   # KV-C3PC-R4 RSPLIT-DEEP, opt-in
+        cfg.append(f"export OT_TAP_RESET_SPLIT_DEPTH = {t['clock']['tap_reset_split_depth']}")
     reset_split_max_taps = t.get("clock", {}).get("tap_reset_split_max_taps")
     if t.get("clock", {}).get("tap_reset_split") is True and reset_split_max_taps is not None:   # LEP-RSPLIT-CAP-1 11-23, opt-in
         cfg.append(f"export OT_TAP_RESET_SPLIT_MAX_TAPS = {reset_split_max_taps}")
@@ -9620,16 +9929,43 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
         # them FIRM through DPL; their bands are a timing/reach contract.
         hook = kd / "face_flops_release.tcl"
         hook.write_text(hook.read_text() + """
-set cland_refirm 0
+# CLAND-REFIRM-SITE (FRK-DPL 12-03, kv3_pc__cl5a95b461 / hub_C DPL-0033 "Site aligned check failed (1)"): a landing flop a
+# later pass moved (a plan relay_sites row, then stage_balance.tcl: exact balance coordinates, status PLACED for DPL) is no
+# longer a packed seat; re-FIRMing it there froze it off the site grid.  Only a cell on a row site, in the row's
+# orientation, is re-FIRMed; any other stays PLACED and DPL seats it.
+set cland_rows [dict create]
+foreach cland_r [$ff_blk getRows] {
+ lassign [$cland_r getOrigin] cland_rx cland_ry
+ dict lappend cland_rows $cland_ry [list $cland_rx [$cland_r getSiteCount] [$cland_r getSpacing] [$cland_r getOrient]]
+}
+proc ot_cland_on_site {rows i} {
+ set b [$i getBBox]; set x [$b xMin]; set y [$b yMin]
+ if {![dict exists $rows $y]} { return 0 }
+ foreach row [dict get $rows $y] {
+  lassign $row x0 n dx o
+  if {$x >= $x0 && $x < $x0 + $n * $dx && ($x - $x0) % $dx == 0} {
+   set want [expr {$o in {R0 MY} ? {R0 MY} : {MX R180}}]
+   return [expr {[$i getOrient] in $want}]
+  }
+ }
+ return 0
+}
+set cland_refirm 0; set cland_offsite 0
 set cland_fh [open $::env(RESULTS_DIR)/ot_face_flops.txt r]
 foreach cland_line [split [read $cland_fh] "\n"] {
  set cland_fields [split $cland_line "\t"]
  if {![string match "cland:*" [lindex $cland_fields 1]]} continue
  set cland_i [$ff_blk findInst [lindex $cland_fields 0]]
  if {$cland_i eq "NULL"} { error "OT_CLAND placed instance disappeared before DPL" }
+ if {![ot_cland_on_site $cland_rows $cland_i]} {
+  $cland_i setPlacementStatus PLACED; incr cland_offsite
+  if {$cland_offsite <= 8} { puts "OT_CLAND_OFFSITE [$cland_i getName] moved off its site by a later pass: left PLACED for DPL" }
+  continue
+ }
  $cland_i setPlacementStatus FIRM; incr cland_refirm
 }
 close $cland_fh
+if {$cland_offsite} { puts "OT_CLAND left $cland_offsite off-site cells PLACED for DPL" }
 puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
 """ + CLAND_RELEASE_GROWN_TCL)
     # CODEX-PICKUP-KV 11-01 (KV HHP joint event): plan relay_sites keys naming EXISTING clock-landing ring flops
@@ -9701,6 +10037,17 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
         # PAD-ABUT-STRIP-1: OpenRCX stops (ODB-0420) on that same metal inside the macro pin; strip it before final_report
         shutil.copyfile(Path(__file__).with_name("pad_abut_strip.tcl"), kd / "pad_abut_strip.tcl")
         (kd / "config.mk").write_text(pad_abut_strip_config((kd / "config.mk").read_text(), kd))
+    if t.get("hard_cores") and os.environ.get("OT_SEAM_TIP_FINAL") == "1":
+        # SEAM-TIP-FINAL (OFF by default: the cut re-creates tech-LEF M5 corner-spacing violations on hd_host_e, 15 of 15): the macro-seam patch tips are cut after the final detail route (no route step may follow it)
+        for _f in ("seam_tip_final.tcl", "clk_freeze.tcl"):
+            shutil.copyfile(Path(__file__).with_name(_f), kd / _f)
+        (kd / "config.mk").write_text(seam_tip_config((kd / "config.mk").read_text(), kd))
+        # ABUT-NET (S81-COL-SEAMPAD 12-03): nets connected by abutting hard-core pins are dont_touch from PRE_GLOBAL_PLACE on
+        # (no port buffer, hold pad, repair or ECO cell may split them); derived from pin geometry in the placed DB.
+        # abut_nets.tcl itself is staged by kit_common_files above
+        hook = kd / "face_flops.tcl"
+        if hook.is_file():
+            hook.write_text("source /work/abut_nets.tcl\nuplevel #0 {ot_abut_dont_touch pre_gpl}\n" + hook.read_text())
     if t.get("chain_even"):
         # S81-RCK-4 11-07: register chains get equal hops after GPL, LAST in the release hook (before DPL); no netlist change
         shutil.copyfile(Path(__file__).with_name("chain_even.tcl"), kd / "chain_even.tcl")
@@ -10064,7 +10411,7 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
     # layer, M4/M5 94-100 % blocked over 2-40 % real metal); the post-abstract step re-forms the blanket routing layers M4-M6
     # from the exact export of the same 6_final.odb (abstract_exact.py form: grown by >= min spacing, merged, pin zones open).
     # MERGED-GDS-DRC 11-25: the post-route gate signoff.py requires for kits that bind an exact-abstract view
-    for _ae in ("abstract_exact.py", "abstract_detail.py", "kvpc_exact_m45.py", "merged_gds_drc.py", "merged_gds_drc_pya.py", "merged_net_witness.py", "merged_net_witness_odb.py"):
+    for _ae in ("abstract_exact.py", "abstract_detail.py", "kvpc_exact_m45.py", "merged_gds_drc.py", "merged_gds_drc_pya.py", "merged_net_witness.py", "merged_net_witness_odb.py", "view_sources.py"):
         shutil.copyfile(Path(__file__).with_name(_ae), kd / _ae)
     shutil.copyfile(Path(__file__).with_name("native_pin_contract.py"), kd / "native_pin_contract.py")
     # CP1-R10 / COORD 10-24: boundary-register guard on the Yosys netlist (run_kit.sh, right after synth)
@@ -10099,6 +10446,10 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
         for _f in ("tt_setup_repair.tcl", "postplace_setup_stop.py", "tt_path_dump.tcl"):
             shutil.copyfile(Path(__file__).with_name(_f), kd / _f)
         (kd / "postplace_setup_stop.on").write_text(f"{_pps:g}\n")
+    if os.environ.get("OT_POSTPLACE_MEASURE", "1").strip() != "0":   # KV-HGRR 12-03: goal=place kits report the propagated-clock post-place setup
+        for _f in ("tt_setup_repair.tcl", "postplace_setup_stop.py", "tt_path_dump.tcl"):
+            shutil.copyfile(Path(__file__).with_name(_f), kd / _f)
+        (kd / "postplace_measure.on").write_text("report only (OT_POSTPLACE_MEASURE=0 = off)\n")
     _mc = os.environ.get("OT_MERGE_CENSUS", "0").strip()
     if _mc in ("1", "warn"):
         shutil.copyfile(Path(__file__).with_name("merged_replica_census.py"), kd / "merged_replica_census.py")
@@ -10156,6 +10507,9 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
         # setup; a row + POST_CTS hook only where the capture edge alone does not give it (cland_fclk_target.py)
         import cland_fclk_target
         cland_fclk_target.emit(P, tn, land_slots, kd, unit_ps=LIB_TIME_UNIT_PS)
+        # CLAND-FCLK-SLEW 12-03: static plan precheck of the hard-landing forwarded clocks + the fail-closed post-CTS slew check
+        import cland_fclk_slew
+        cland_fclk_slew.emit(land_slots, kd)
     if land_slots is not None:                  # face_guard reads it beside pins.json (count-aligned landing rings)
         (kd / "land_slots.json").write_text(json.dumps(land_slots, indent=1) + "\n")
     port_pins = port_bind_pin_records(P, tn, pins, bump_ports)
@@ -10617,20 +10971,24 @@ def gpl_sparse_util_cfg(die=None, tn=None, env=None):
     for a kit whose movable utilisation is under OT_GPL_SPARSE_UTIL (default 5 %).  Every S81 leaf (movable util 0.7 %) took that branch, so no
     congestion feedback ran and t70 / t35 / kv_leaf t4 placed a 0.93-density cell pile beside an SRAM bank (GRT-0116, overflow 2203).  For die s81
     types ot_s81sl_leaf__* / ot_s81sl_kv_leaf__* config.mk now exports OT_GPL_SPARSE_UTIL = 0 (rule off, routability-driven GPL on whatever the
-    utilisation; the GPL-0305 plain retry stays).  The gen env OT_GPL_SPARSE_UTIL=<n> overrides: n > 0 restores the sparse rule at n (old
-    behaviour with n = 0.05), 0 keeps the new default.  Other dies and types: no line (byte-identical)."""
+    utilisation; the GPL-0305 plain retry stays). An explicit OT_GPL_SPARSE_UTIL is exported for every type: n > 0 sets the sparse
+    threshold and 0 disables it. Other dies and types keep their existing default when the env is unset or blank."""
     env = os.environ if env is None else env
-    if str(die or "") != "s81" or not GPL_ROUTE_LEAF_RE.match(str(tn or "")):
+    leaf = die == "s81" and GPL_ROUTE_LEAF_RE.match(str(tn or ""))
+    v = str(env.get("OT_GPL_SPARSE_UTIL", "")).strip() or ("0" if leaf else "")
+    if not v:
         return []
-    v = str(env.get("OT_GPL_SPARSE_UTIL", "")).strip() or "0"
     try:
         r = float(v)
     except ValueError:
         raise ValueError(f"OT_GPL_SPARSE_UTIL must be a number >= 0 (0 = routability-driven GPL on), got {v!r}") from None
     if not 0 <= r < float("inf"):
         raise ValueError(f"OT_GPL_SPARSE_UTIL must be a number >= 0 (0 = routability-driven GPL on), got {v!r}")
+    line = f"export OT_GPL_SPARSE_UTIL = {v}"
+    if not leaf:
+        return [line]
     return ["# S81 LEAF (S81-ROWS-R2/LEAF): routability-driven GPL on whatever the movable utilisation (OT_GPL_SPARSE_UTIL = n > 0 restores the sparse rule)",
-            f"export OT_GPL_SPARSE_UTIL = {v}"]
+            line]
 
 
 def gpl_sparse_spread_cfg(env=None):
@@ -11313,6 +11671,9 @@ docker run --rm --name "$NAME" --cpus="$CPUS" --memory="${MEM}g" --memory-swap="
     if [ \$rc = 0 ]; then python3 -I /work/legacy_gate.py /work grt; rc=\$?; \
       if [ \$rc != 0 ]; then echo 'FAIL_POSTCTS final GRT released TT/FF policy (grt_policy.json)' | tee -a \$( [ -f /work/probe_through.on ] && echo /work/PROBE_STOPS.log || echo /work/FAIL_POSTCTS); [ -f /work/probe_through.on ] || rc=6; fi; fi; fi; \
   if [ \$rc = 0 ] && [ $GOAL != grt ]; then \$M $GOAL; rc=\$?; fi; \
+  if [ \$rc = 0 ] && [ $GOAL = place ] && [ -f /work/postplace_measure.on ]; then PPM=\$(ls /work/run/results/asap7/*/base/3_place.odb 2>/dev/null | head -1); \
+    if [ -n \"\$PPM\" ]; then OT_TT_SETUP_MEASURE=1 OT_POSTPLACE_WORST=1 ODB=\"\$PPM\" openroad -exit /work/tt_setup_repair.tcl > /work/postplace_setup.log 2>&1; \
+      python3 -I /work/postplace_setup_stop.py --log /work/postplace_setup.log --report-only --json /work/place_setup_stop.json; fi; fi; \
   if [ \$rc = 0 ] && [ -f /work/core_infra_post.v ] && [ -f /work/lec.py ]; then python3 -I /work/lec.py /work --netlist /work/core_infra_post.v --out /work/lec_post > /work/lec_post.log 2>&1; lr=\$?; tail -1 /work/lec_post.log; \
     if [ \$lr != 0 ]; then echo \"FAIL_POSTPLACE clock-gate copy LEC exit \$lr (lec_post/lec.json): copies not proved equivalent\" | tee -a /work/FAIL_POSTCTS; rc=5; fi; fi; \
   if [ \$rc = 0 ] && [ $GOAL = route ]; then \$M do-finish; rc=\$?; fi; \

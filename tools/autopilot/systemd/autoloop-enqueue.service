@@ -1,0 +1,10 @@
+[Unit]
+Description=OpenTallas AUTOLOOP enqueue: failing-setup types enter the automatic timing loop; launches only families in autoloop.json auto (tools/autoloop/autoloop_enqueue.py)
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/coord
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=/bin/sh -c "exec /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/current/tools/autoloop/autoloop_enqueue.py tick >> %h/.local/state/autoloop-enqueue.log 2>&1"
+Nice=5
+TimeoutStartSec=1200

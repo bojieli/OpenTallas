@@ -269,10 +269,13 @@ def gate(st, die, item, current_inputs, unblocks=(), event=None):
         # FLOW-OPS-1300 (a): a cap whose only cause is a hub tool fault at `pipeline` is dropped once the runtime changed (the relaunch runs the current rt)
         old_t = (e.get("inputs") or {}).get("tools")
         new_t = (current_inputs or {}).get("tools")
-        if re.search(r"\bone cause: pipeline\|", str(e.get("why") or "")) and old_t and new_t and old_t != new_t:
+        # QC-R5 12-03: the same holds for a cap whose only cause is `env_effect` (the generated config.mk lacked a requested knob: a generator
+        # fault found before any P&R).  The sparse-GPL fix ed0569712e38 re-armed the rows, but sle_su_c stayed BLOCKED-CAP on 34 such refusals.
+        _tf = re.search(r"\bone cause: (pipeline|env_effect)\|", str(e.get("why") or ""))
+        if _tf and old_t and new_t and old_t != new_t:
             release(e, "tool-fault cap, runtime changed")
             e["tot"] = {}
-            return False, "", "tools:pipeline-cap"
+            return False, "", f"tools:{_tf.group(1)}-cap"
         return True, f"{CAP_STATE}:{fp} ({e.get('why')}); released only by a new plan event or an `unblock {item} cap` line", ""
     old = e.get("inputs") or {}
     if e.get("block_only"):                      # STRUCT-FIRST-1122: only the plan block releases a structural verdict
@@ -313,9 +316,20 @@ def mem_x(st, die, item, event=None):
     return float(e.get("mem_x") or 1.0)
 
 
+_UNBLOCK_LINE = re.compile(
+    r"(?m)^[ \t]*(?:-[ \t]+[0-9]{4}-[0-9]{2}-[0-9]{2}[ \t]+[0-9]{2}:[0-9]{2}"
+    r"[ \t]+[A-Z]{2,5}[ \t]+[\w-]+[ \t]+\[[^\]\r\n]+\][ \t]+)?"
+    r"`?unblock[ \t]+([^\s`]+)[ \t]+([^\s`]+)"
+)
+
+
 def parse_unblocks(text):
-    """`unblock <item> <fp-prefix | *>` lines of the queue -> [(item, fp)]"""
-    return [(m.group(1), m.group(2)) for m in re.finditer(r"(?m)\bunblock\s+(\S+)\s+(\S+)", text or "")]
+    """Read an unblock command at the start of a line or a stamped queue message.
+
+    Status notices describe the command in prose. Their examples do not release
+    the block they report.
+    """
+    return _UNBLOCK_LINE.findall(text or "")
 
 
 def state_of(st, die, item, event=None):

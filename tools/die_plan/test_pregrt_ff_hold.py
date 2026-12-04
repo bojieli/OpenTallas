@@ -204,16 +204,16 @@ puts "invalid [catch {pg_repair_hold rr 40 400000} msg] $msg"
 """)
     result = subprocess.run([tclsh, str(proof)], capture_output=True, text=True, check=True)
     assert result.stdout.splitlines() == [
-        "-hold -hold_margin 40 -max_buffer_percent 0.500000",
+        "-hold -hold_margin 40 -max_buffer_percent 0.500000 -verbose",
         "default 0",
         "floor 500",
-        "-hold -hold_margin 5 -max_buffer_percent 100",
+        "-hold -hold_margin 5 -max_buffer_percent 100 -verbose",
         "base 0",
-        "-hold -hold_margin 5 -max_buffer_percent 100",
+        "-hold -hold_margin 5 -max_buffer_percent 100 -verbose",
         "cross-tap 0",
-        "-hold -hold_margin 40 -max_buffer_percent 0.050000",
+        "-hold -hold_margin 40 -max_buffer_percent 0.050000 -verbose",
         "target 1",
-        "-hold -hold_margin 40 -max_buffer_percent 0.050000",
+        "-hold -hold_margin 40 -max_buffer_percent 0.050000 -verbose",
         "unrelated 1 placement failure",
         "invalid 1 OT_PREGRT_HOLD_R2R_CHUNK_BUFS must be a positive integer",
     ]

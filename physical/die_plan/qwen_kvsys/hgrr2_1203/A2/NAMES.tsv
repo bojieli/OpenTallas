@@ -1,0 +1,11 @@
+flop	width	leaf	item	reset	sink_cluster	source_cluster	seat
+u_ep.bpos_q	1	qkd_astk_ep_s_e	1	none	bp_q	u_sb gm/kk, sq_q4, u_bin ctl_qo.q[14:1] (leaf port qi)	no
+u_ep.g_ch[0..3].bpos_q	1x4	qkd_astk_ep_s_e	1	none	g_ch[h].jb_q[31:0] (one copy per chain)	same as bpos_q	no
+u_ep.trig_q	1	qkd_astk_ep_s_e	2	rn_q4	u_sa gm/kk/act, tb_sr[0], tok1, gone, f	schedule_age, exp_age, cal_exp_q, eo_q, qq[0]	no
+u_ep.loud_q	1	qkd_astk_ep_s_e	3	rn_q12	tokd[0], j_bad, f	stl, qq[0]	no
+u_ep.loud_me_q	1	qkd_astk_ep_s_e	3	rn_q12	r_me -> u_e0..u_e3 w_ce_in, xd	stl, qq[0]	no (check in probe: if xd/stl pull it west, seat between stl and the u_e column)
+u_ep.jsel_q[7:0]	8	qkd_astk_ep_s_e	4	none	bit i: AND-OR of e_row[64i+:64] (u_e<i/2>) -> e_rdq	so_q[3:1]	no
+u_ep.u_sb (module now qkd_astk_seq_s_a2)	-	qkd_astk_ep_s_e	1	-	instance and flop names unchanged	-	-
+u_ep.jq[2:0]	REMOVED	qkd_astk_ep_s_e	4	-	-	-	-
+u_owner.hit0_q[N-1:0]	N	qkd_astk_er_owner_st(_head)	5	rst_n	aso_d -> aso	read_v/read_addr ports, owner_q	no
+u_owner.hit2_q[N-1:0]	N	qkd_astk_er_owner_st(_head)	5	rst_n	unseen/collide -> fault	dv[1]/da[1], owner_q	no

@@ -62,8 +62,10 @@ def first_diff(a, b):
     return dict(op_index=min(len(ta), len(tb)), pre_ops=len(ta), post_ops=len(tb))
 
 
-def diff(pre, post, pre_unrouted=False):
-    out = dict(wire=[], pins=[], inst=[], missing=[], new=[], pre_wired=[], details={})
+def diff(pre, post, pre_unrouted=False, allow=()):
+    """allow: clock nets whose WIRE may change (a declared seam re-route, eco2 OT_ECO2_SEAM_CLOCK); listed in allowed_wire.
+    Their pins and instances stay blocking."""
+    out = dict(wire=[], pins=[], inst=[], missing=[], new=[], pre_wired=[], allowed_wire=[], details={})
     for nm, a in sorted(pre["nets"].items()):
         b = post["nets"].get(nm)
         if b is None:
@@ -74,6 +76,8 @@ def diff(pre, post, pre_unrouted=False):
             out["pre_wired"].append(nm)         # the start already carries this routed clock: compared as routed
         if pre_unrouted and not wired:
             pass                                # routed once by the ECO's detailed route: nothing to preserve
+        elif a["tokens"] != b["tokens"] and nm in allow and b["tokens"]:
+            out["allowed_wire"].append(nm)
         elif a["tokens"] != b["tokens"]:
             out["wire"].append(nm)
             d = first_diff(a["tokens"], b["tokens"])
@@ -109,13 +113,17 @@ def main(argv=None):
     ap.add_argument("--max-list", type=int, default=40)
     ap.add_argument("--pre-unrouted", action="store_true",
                     help="ECO started pre-DRT: pre clock nets must be wireless; wires not compared (pins/insts still are)")
+    ap.add_argument("--allow", help="file of clock net names whose wire may change (declared seam re-route)")
     a = ap.parse_args(argv)
+    allow = set(Path(a.allow).read_text().split("\n")) - {""} if a.allow else set()
     try:
         pre, post = load(a.pre), load(a.post)
     except SystemExit as e:
         print(e, file=sys.stderr)
         return 2
-    r = diff(pre, post, a.pre_unrouted)
+    r = diff(pre, post, a.pre_unrouted, allow)
+    if r["allowed_wire"]:
+        print("CLK_GEOM_DIFF declared seam re-route of clock nets (%d): %s" % (len(r["allowed_wire"]), " ".join(r["allowed_wire"])))
     r.update(pre=str(a.pre), post=str(a.post), pre_header=pre["header"], post_header=post["header"])
     if a.json:
         Path(a.json).write_text(json.dumps(r, indent=1, sort_keys=True) + "\n")

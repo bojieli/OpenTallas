@@ -1,0 +1,248 @@
+{
+ "schema": "opentallas.qwen.qc_cal_cross_die.v1",
+ "kv_image": "results/rtl/kv_img_mu833_1203_vreq",
+ "kv_image_sha256": {
+  "target1.hex": "cfe6089c42615aee95bb3f4d2640bc85798a1cc7d9712ce7cc69436fccaab51b",
+  "target3.hex": "7a95ee2341c0d0f4c630665977adc4a95a9b691c738ac9306ebdf9085c99754a",
+  "d2d_cal_image.svh": "806d88ed3a82d0d4fe1af247a3bdd3194ed8b54592e4cd9451a15146549b518e",
+  "boot_bundle.json.gz": "dc8c78b1cf78a6391fbab35431447d398b857adbbac546091c23d3322025ce0b",
+  "price.json": "eea0730822ed3aae75bcdf18c076417839063c10c39a960bb29687596110f271",
+  "targets.sha256": "97636e56dea3857854181368df4982daba227660702116151308d4967e3a8d02"
+ },
+ "inputs_sha256": {
+  "kv_bench_starts.txt": "2d100c8d789cf3ebd8a14f1bf49c9052326209dfb003f5a44fb54582344baa30",
+  "kv_fs_inputs.json": "62fb6faf022ead4fb599c5cb5e7678515c488d43900f513981b4cb586f3302a5",
+  "pair_calendar.json": "12093f5488c5bd85716d97006fbc5b00bc9faddce4a84626a245eb0ffd025a45"
+ },
+ "frame_of_record": {
+  "directory": "dv",
+  "frame_equality": "PASS",
+  "check": {
+   "frame": {
+    "F": 5,
+    "H": 1467195,
+    "T": 293439,
+    "tokens_per_frame": [
+     5,
+     1,
+     1,
+     1
+    ]
+   },
+   "filler_first_starts": [
+    286734,
+    873612,
+    1460490
+   ],
+   "token_starts": {
+    "0": [
+     0,
+     293439,
+     586878,
+     880317,
+     1173756
+    ],
+    "1": [
+     286734
+    ],
+    "2": [
+     873612
+    ],
+    "3": [
+     1460490
+    ]
+   },
+   "gap_words_equal": 144,
+   "kv_stage_begins": 288,
+   "layer_commands_checked": 4032,
+   "layer_commands_waiting_off_the_q_group": 51,
+   "l0_front": 1627,
+   "emb_to_next_l0_min": 1899,
+   "ownership_deadline": 293441,
+   "face_stage_starts_checked": 180,
+   "leaf_entries": 144,
+   "fires_per_frame": 3824,
+   "tok_s": {
+    "latency_user": 4089.4,
+    "aggregate": 6543.1
+   },
+   "dhobs_lists_equal_rtl_default_f16": true
+  },
+  "link_calendar": {
+   "verdict": "FAIL",
+   "failures": [
+    "link: o_proj issues at layer edge 2199, before the KV RESULT is visible at 2738",
+    "link: compute-die attention op (375, 2191) != link calendar (q send 599, attention end 2769)"
+   ],
+   "q_send": 599,
+   "attn_end": 2769,
+   "kv_result_last_arrive": 2722,
+   "kv_result_visible": 2738,
+   "o_proj_issue": 2199,
+   "attention_seg_issue": 383,
+   "attention_op": [
+    375,
+    2191
+   ]
+  },
+  "unit_windows_as_played": {
+   "verdict": "FAIL",
+   "failures": [
+    "unit collision on su: user 0 L35 [-1178979,-1178714) and user 1 L0.rmsnorm1+qkv [-1178827,-1178826)"
+   ]
+  },
+  "compile": {
+   "dv_l0_front": 1627,
+   "filler_tokens": 1
+  }
+ },
+ "candidate_link": {
+  "directory": "candidate_link",
+  "status": "CANDIDATE, not adopted: needs a successor KV boot image",
+  "frame_vs_own_kv_table": "PASS",
+  "check": {
+   "frame": {
+    "F": 5,
+    "H": 1467195,
+    "T": 293439,
+    "tokens_per_frame": [
+     5,
+     1,
+     1,
+     1
+    ]
+   },
+   "filler_first_starts": [
+    2041,
+    311504,
+    620967
+   ],
+   "token_starts": {
+    "0": [
+     0,
+     293439,
+     586878,
+     880317,
+     1173756
+    ],
+    "1": [
+     2041
+    ],
+    "2": [
+     311504
+    ],
+    "3": [
+     620967
+    ]
+   },
+   "gap_words_equal": 144,
+   "kv_stage_begins": 288,
+   "layer_commands_checked": 4032,
+   "layer_commands_waiting_off_the_q_group": 76,
+   "l0_front": 1627,
+   "emb_to_next_l0_min": 1899,
+   "ownership_deadline": 296889,
+   "face_stage_starts_checked": 180,
+   "leaf_entries": 158,
+   "fires_per_frame": 3824,
+   "tok_s": {
+    "latency_user": 4089.4,
+    "aggregate": 6543.1
+   },
+   "dhobs_lists_equal_rtl_default_f16": true
+  },
+  "link_calendar": {
+   "verdict": "PASS",
+   "failures": [],
+   "q_send": 599,
+   "attn_end": 2769,
+   "kv_result_last_arrive": 2722,
+   "kv_result_visible": 2738,
+   "o_proj_issue": 2777,
+   "attention_seg_issue": 607,
+   "attention_op": [
+    599,
+    2769
+   ]
+  },
+  "unit_windows_as_played": {
+   "verdict": "PASS",
+   "failures": []
+  },
+  "compile": {
+   "op_latency": {
+    "rmsnorm1": 15,
+    "qkv": 483,
+    "qknorm_rope": 101,
+    "attention": 2170
+   },
+   "dv_l0_front": 1627,
+   "dv_l0_reserve": 1
+  },
+  "kv_gap_words_changed": 8
+ },
+ "source_sha256": {
+  "tools/qwen_static_schedule/mu_qc_cal.py": "b22036a963701be7109b01bb86ae6deb021caf489968d2cb7f0de640a3a9061f",
+  "tools/qwen_static_schedule/mu_opcal.py": "7867c9ac8a9472abb92b9fa37cd18bb0ceb87b5bcdd0c7065c898aa4922094b0",
+  "tools/qwen_static_schedule/mu_calendar.py": "d222686ce4c836863dcf2a53f0ab57c137100cb612ce9e41b22327fb9071a8a7"
+ },
+ "static_mutants": {
+  "collide_me": {
+   "refused": true,
+   "required": "unit collision on me",
+   "matched": true,
+   "message": "unit collision on me: user 0 L6 [-1417435,-1417268) and user 1 L5.o_proj [-1417435,-1417152)",
+   "failures": 2
+  },
+  "gap": {
+   "refused": true,
+   "required": "KV GAP table",
+   "matched": true,
+   "message": "cross-die: KV GAP table of the compute-die calendar != KV image: 1 words, (user, stage, compute, KV) [(2, 8, 8, 0)]",
+   "failures": 2
+  },
+  "gap_dvm": {
+   "refused": true,
+   "required": "cross-die layer command",
+   "matched": true,
+   "message": "cross-die layer command: 1 layers wrong; first: user 1 token 0 stage 10: commands out of the image's spacing (lags [0, 0, 0, 0, 0, 0, 0, 0, 0, -8, 0, 0, 0, 0])",
+   "failures": 1
+  },
+  "f3": {
+   "refused": true,
+   "required": "frame F",
+   "matched": true,
+   "message": "cross-die: compute-die frame F/H/T/tokens {'F': 3, 'H': 755025, 'T': 251675, 'tokens_per_frame': [3, 2, 1, 1]} != KV image frame {'F': 5, 'H': 1467195, 'T': 293439, 'tokens_per_frame': [5, 1, 1, 1]}: calendar refused",
+   "failures": 1
+  },
+  "old_playback": {
+   "refused": true,
+   "required": "cross-die layer command",
+   "matched": true,
+   "message": "cross-die layer command: 8 layers wrong; first: user 0 token 0 stage 1: q record -1627 edges from KV stage begin + front + image offset",
+   "failures": 2
+  },
+  "successor_vs_image": {
+   "refused": true,
+   "required": "KV GAP table",
+   "matched": true,
+   "message": "cross-die: KV GAP table of the compute-die calendar != KV image: 8 words, (user, stage, compute, KV) [(1, 2, 1162, 3380), (1, 3, 661, 2), (2, 2, 1162, 3380), (2, 3, 661, 2)]",
+   "failures": 3
+  },
+  "link_model_windows": {
+   "refused": true,
+   "required": "before the KV RESULT",
+   "matched": true,
+   "message": "link: o_proj issues at layer edge 2199, before the KV RESULT is visible at 2738",
+   "failures": 2
+  }
+ },
+ "verdict": {
+  "frame_equality_with_kv_image": "PASS",
+  "frame_of_record_link": "FAIL",
+  "frame_of_record_units_as_played": "FAIL",
+  "candidate_link": "PASS",
+  "candidate_units_as_played": "PASS",
+  "mutants": "PASS"
+ }
+}

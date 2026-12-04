@@ -511,6 +511,9 @@ if {$w0 < $mg || $ot_tt_design || $ot_ls || ($ot_ms && $ot_ms_h0 < $ot_ms_hm)} {
     ot_grt_pg_replay_begin /work
     global_route -start_incremental -allow_congestion
   }
+  # FIRM-GROWN-DESIGN (FRK-DPL 12-03, kv3_hgi_v5): the widths are recorded before repair_design too.  Recorded after it,
+  # the FIRM landing inverter repair_design upsized (INVx1 -> x2) onto a tap cell was "not grown": released 0, DPL-0033 at GRT.
+  set ot_fw [::ot_firm_widths [ord::get_db_block]]
   if {$ot_tt_design} {
     # CTS-MULTISCENE-R1: TT slew / cap margins of the r1 recipe in the two-scene session
     if {$ot_ms} { repair_design -slew_margin 50 -cap_margin 20 -verbose } else { repair_design -verbose }
@@ -524,7 +527,6 @@ if {$w0 < $mg || $ot_tt_design || $ot_ls || ($ot_ms && $ot_ms_h0 < $ot_ms_hm)} {
   # -skip_buffer_removal unless the caller's OT_TT_SETUP_ARGS already says so
   if {$ot_tt_rc eq "grt" && [lsearch -exact $extra -skip_buffer_removal] < 0} { lappend extra -skip_buffer_removal }
   set ot_tt_total 4000; if {[info exists ::env(OT_MAX_ITERATIONS)] && [string is integer -strict $::env(OT_MAX_ITERATIONS)]} { set ot_tt_total $::env(OT_MAX_ITERATIONS) }
-  set ot_fw [::ot_firm_widths [ord::get_db_block]]
   ot_bounded_repair tt_setup_repair [list ::ot_tt_chunk $mg $extra] ::ot_tt_measure $ot_tt_total
   if {[catch {
     set ot_fg [::ot_firm_grown_release [ord::get_db_block] $ot_fw]

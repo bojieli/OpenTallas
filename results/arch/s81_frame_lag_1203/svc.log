@@ -1,0 +1,9 @@
+FRAME_LAG_SVC {"table": "/srv/opentallas-scratch2/claude/AUTOLOOP/CONS-S81/svc/run/svc_sched/svc_sched_lat.json", "table_sha256": "81c38fc610df73a2eabfa433ca4aa6d457a975646fc2702fee659618e74f1199", "rom": "/srv/opentallas-scratch2/claude/AUTOLOOP/CONS-S81/svc/run/svc_sched/rom", "stale_in_tree": ["dsdv_svc_rs_roles.svh", "dsdv_svc_sx_roles.svh", "dsdv_svc_sx_roles_h8.svh"], "files": {"dsdv_svc_rs_roles.svh": "97e12552e7cb6c8140b7b8f8aac5e4849abb2e93b056b5e250189c8f4347754f", "dsdv_svc_sx_roles.svh": "5f354ebba3529123a4b022dd620b2c4b611881928e9bf39ca54da07b766cd663", "dsdv_svc_sx_roles_h8.svh": "9f627c553b1a86d3a3376c393d5ec1f76a5b60624c8fb3117af816d683550163", "embed.json": "c1cb9df95ba95381e7c2ee9774dc16d16a7cc0433d388084bf8258450ab4b01d", "embed_h8.json": "a9061b433b7ada27fa2a36702f28eef29f54c3bbd8c57c18820ce113b2e7f32d", "tree.json": "fbda24480f4f73e75857558f7651cd96160899082dce520b02
+SVC rc=0
+97e12552e7cb6c8140b7b8f8aac5e4849abb2e93b056b5e250189c8f4347754f  rom/dsdv_svc_rs_roles.svh
+5f354ebba3529123a4b022dd620b2c4b611881928e9bf39ca54da07b766cd663  rom/dsdv_svc_sx_roles.svh
+9f627c553b1a86d3a3376c393d5ec1f76a5b60624c8fb3117af816d683550163  rom/dsdv_svc_sx_roles_h8.svh
+97e12552e7cb6c8140b7b8f8aac5e4849abb2e93b056b5e250189c8f4347754f  /srv/opentallas-scratch2/claude/SVC-SCHED/GEN/tornpad-bound-1203/headers/dsdv_svc_rs_roles.svh
+5f354ebba3529123a4b022dd620b2c4b611881928e9bf39ca54da07b766cd663  /srv/opentallas-scratch2/claude/SVC-SCHED/GEN/tornpad-bound-1203/headers/dsdv_svc_sx_roles.svh
+9f627c553b1a86d3a3376c393d5ec1f76a5b60624c8fb3117af816d683550163  /srv/opentallas-scratch2/claude/SVC-SCHED/GEN/tornpad-bound-1203/headers/dsdv_svc_sx_roles_h8.svh
+2b87fda2048f6f163d01071e6b5fa6322407de22f9c01588c6c14ef869fbdfeb  /srv/opentallas-scratch2/claude/S10-SVC/svc-tornpad-1203/gate_tornpad/bind/bus_groups.json

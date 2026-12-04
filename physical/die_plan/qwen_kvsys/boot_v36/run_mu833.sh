@@ -46,9 +46,15 @@ CS=${OT_KV_CORE_SPLITS:-physical/die_plan/qwen_kvsys/plan_of_record/kv67_1104/co
 python3 $T prep "${PV_ARGS[@]}" --rs "$AS/relay_stages.json" --model "$AS/static_model.json" --groups "$BG" --core-splits "$CS" --out "$O/prep" > "$O/prep.log"
 EMB=${OT_KV_EMB_WIN_REC:-1627}; HP=${task_head_prepare_edges:-${OT_KV_HEAD_PREP_EDGES:-12}}
 CST=${CST:-2,2,2,3,2,2}   # selected compute seam; one profile for image AND native compile
+# KV-PERIOD 12-03: ONE token period.  The frame compiler's T (report.json mu_frame.T) is the authority: the pair image
+# (both D2D sequencers, the compute face T calendar END, the KV calendar ROM profile) is generated at exactly that T
+# (OT_KV_TOKEN_PERIOD, period-align 1: the 833 ps common clock phases on 625 / 625, static.json beat_cycle 1).  Unset =
+# learn it: compile once on the padded image, regenerate the image at the frame T, compile again; the build then
+# REFUSES (exit 4) unless mu_frame.T == the image's D2D_TOKEN_PERIOD and H == F x T.
 pair_image() {   # $1 = attention-service pad
   D2D_K_STAGES=$KST D2D_DIE_STAGES=$CST/$KST D2D_HOST_STAGES=$HRT D2D_EMB_STAGES=$EMBRT D2D_CAL_OFS=${OT_KV_CAL_OFS:-0} D2D_MU=1 D2D_EMB_WINDOW=$EMB D2D_ROPE=1 D2D_HEAD_PREPARE_EDGES=$HP \
     D2D_ATTN_SERVICE_PAD=$1 D2D_ATTN_TX_SHIFT=1 D2D_STATUS_DELAY=213 \
+    D2D_TOKEN_PERIOD=${OT_KV_TOKEN_PERIOD:-} D2D_PERIOD_ALIGN=${OT_KV_TOKEN_PERIOD:+1} \
     bash tools/qwen_split/d2d_cal_image_production.sh "$O/img_bnd" > "$O/img.log" 2>&1
 }
 pair_image "${OT_KV_ATTN_SERVICE_PAD:-0}"
@@ -65,9 +71,33 @@ export OT_KV_ATTN_SERVICE_PAD
 # NO_CONTRACT=1: diagnostic compile without target10 DIECFG (layer/MU/static schedule only; never the image of record)
 CONTRACT="--native-contract results/rtl/native_die_cfg_contract_1713/contract.json --capability 1"; [ "${NO_CONTRACT:-0}" = 1 ] && CONTRACT=
 export OT_KV_MU_FRAME_F=${OT_KV_MU_FRAME_F:-2} OT_KV_LINK_IMAGE=$O/img_bnd/d2d_cal_image.svh
-export -p | grep -E " (OT_KV_|PYTHONDONTWRITEBYTECODE)" > "$O/compile.env"   # token_gate.sh recompiles with exactly this env
-/usr/bin/time -f "elapsed %e s maxrss %M KB" python3 $T compile --ages "$O/prep/die_ages_bound_padded.json" \
-  --rs "$O/prep/relay_stages_bound.json" --mu $CONTRACT --out "$O/cmp_mu833" > "$O/compile.log" 2>&1
+compile_image() {
+  export -p | grep -E " (OT_KV_|PYTHONDONTWRITEBYTECODE)" > "$O/compile.env"   # token_gate.sh recompiles with exactly this env
+  /usr/bin/time -f "elapsed %e s maxrss %M KB" python3 $T compile --ages "$O/prep/die_ages_bound_padded.json" \
+    --rs "$O/prep/relay_stages_bound.json" --mu $CONTRACT --out "$O/cmp_mu833" > "$O/compile.log" 2>&1
+}
+period_check() {   # prints the frame T; exit 0 iff one period
+  python3 - "$O/cmp_mu833/report.json" "$O/img_bnd/d2d_cal_image.svh" <<'PYCHK'
+import json, re, sys
+r = json.load(open(sys.argv[1])); f = r["mu_frame"]; img = open(sys.argv[2]).read()
+d = int(re.search(r"D2D_TOKEN_PERIOD = (\d+)", img).group(1))
+print(f["T"])
+bad = []
+if f["H"] != f["F"] * f["T"]: bad.append(f"H {f['H']} != F {f['F']} x T {f['T']}")
+if d != f["T"]: bad.append(f"image D2D_TOKEN_PERIOD {d} != frame T {f['T']}")
+if r["link"]["token_period"] != f["T"]: bad.append(f"KV programme link period {r['link']['token_period']} != frame T {f['T']}")
+for b in bad: print("PERIOD-MISMATCH:", b, file=sys.stderr)
+sys.exit(1 if bad else 0)
+PYCHK
+}
+compile_image
+if ! FT=$(period_check 2> "$O/period_first_pass.txt"); then
+  [ -z "${OT_KV_TOKEN_PERIOD:-}" ] || { cat "$O/period_first_pass.txt" >&2; echo "REFUSED: OT_KV_TOKEN_PERIOD=$OT_KV_TOKEN_PERIOD is not the frame T $FT" >&2; exit 4; }
+  export OT_KV_TOKEN_PERIOD=$FT; echo "frame T $FT: pair image regenerated at that period"
+  pair_image "$OT_KV_ATTN_SERVICE_PAD"; compile_image
+  period_check > /dev/null || { echo "REFUSED: no single token period (frame T moved with the image period)" >&2; exit 4; }
+fi
+echo "ONE-PERIOD T=$(period_check)"
 ( cd "$O/cmp_mu833" && sha256sum target*.hex boot_bundle.json ../img_bnd/d2d_cal_image.svh > "$O/targets.sha256" )
 echo "RECIPE: commit $(git -C "$R" rev-parse --short=10 HEAD) BIND=$B KST=$KST HRT=$HRT EMBRT=$EMBRT F=$OT_KV_MU_FRAME_F SERVICE_PAD=$OT_KV_ATTN_SERVICE_PAD bash physical/die_plan/qwen_kvsys/boot_v36/run_mu833.sh BIND OUT" > "$O/RECIPE"
 tail -3 "$O/compile.log"

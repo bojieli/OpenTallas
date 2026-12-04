@@ -20,6 +20,13 @@ class TerminalThreads(unittest.TestCase):
  def test_young_without_completion_kept(self):self._old(5);self.kept()
  def test_stale_without_completion_live_scope_kept(self):self._old(48);self.state='LoadState=loaded\nActiveState=active\nControlGroup=/scope\n';self.kept()
  def test_stale_without_completion_container_kept(self):self._old(48);self.inventory=[{'Name':self.u}];self.kept()
+ def _running(self,h):
+  import os,time;(self.p/'completions'/self.u).write_text(self.u+'\t100\t\trunning\n');t=time.time()-h*3600;os.utime(self.p/('res.'+self.u),(t,t))
+ # FLEET-R3 12-03: killed with its scope, the start record stays "running"
+ def test_stale_running_record_retired(self):self._running(48);self.assertEqual(self.reap(),[self.u]);self.assertFalse((self.p/('cthr.'+self.u)).exists())
+ def test_young_running_record_kept(self):self._running(1);self.kept()
+ def test_running_record_live_scope_kept(self):self._running(48);self.state='LoadState=loaded\nActiveState=active\nControlGroup=/scope\n';self.kept()
+ def test_running_record_container_kept(self):self._running(48);self.inventory=[{'Name':self.u}];self.kept()
  def test_stale_rule_off(self):
   import os;self._old(48);os.environ['THREAD_RECEIPT_STALE_H']='0'
   try:self.kept()

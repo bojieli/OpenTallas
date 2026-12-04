@@ -8,6 +8,7 @@ view (other LEF bytes) never matches.  Commands (all one line per core):
 
   core_gds_pack.py make  --db CORE.odb|.def --view-lef VIEW.lef [--pack DIR] [--host H] [--mem-gb N]   extract on H through ot-run
   core_gds_pack.py adopt --gds X.gds --view-lef VIEW.lef [--pack DIR]                                  file an existing core GDS
+  core_gds_pack.py odb    --master M --db CORE.odb                                     file a signed core ODB by content (<pack>/odb) for the witness
   core_gds_pack.py status KIT_OR_MACROS_DIR...                                                         per bound view: pack / beside / MISSING
   core_gds_pack.py sync  --hosts h1,h2,...                                                             rsync the pack to other hosts (scratch2)
 """
@@ -37,6 +38,24 @@ def pack_dir(a):
     return d
 
 
+def file_odb(pack, master, db):
+    """file the signed core ODB by content in <pack>/odb, so the same-pin witness finds it on every synced host -> (path, sha256)"""
+    sha = M.sha256_file(db)
+    dst = pack / "odb" / ("%s__%s.odb" % (master, sha[:12]))
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    if not dst.is_file():
+        tmp = dst.with_suffix(".tmp")
+        shutil.copyfile(db, tmp)
+        os.replace(tmp, dst)
+    return dst, sha
+
+
+def odb(a):
+    dst, sha = file_odb(pack_dir(a), a.master, a.db)
+    print("PACK-ODB", dst, sha)
+    return 0
+
+
 def adopt(a):
     d, k = pack_dir(a), key_of(a.view_lef)
     meta = {}
@@ -45,6 +64,9 @@ def adopt(a):
         meta = json.loads(src_meta.read_text())
     meta.update(master=M.macro_name(a.view_lef), view_lef=os.path.realpath(a.view_lef), view_lef_sha256=M.sha256_file(a.view_lef),
                 gds_sha256=M.sha256_file(a.gds))
+    if str(meta.get("db", "")).endswith(".odb") and os.path.isfile(meta["db"]):
+        dst, meta["db_sha256"] = file_odb(d, meta["master"], meta["db"])
+        meta["db"] = str(dst)
     tmp = d / (k + ".gds.tmp")
     shutil.copyfile(a.gds, tmp)
     os.replace(tmp, d / (k + ".gds"))
@@ -73,6 +95,11 @@ def make(a):
         return 2
     os.replace(out, d / (k + ".gds"))
     os.replace(str(out) + ".json", d / (k + ".gds.json"))
+    if str(a.db).endswith(".odb"):
+        meta = json.loads((d / (k + ".gds.json")).read_text())
+        dst, meta["db_sha256"] = file_odb(d, master, a.db)
+        meta["db"] = str(dst)
+        (d / (k + ".gds.json")).write_text(json.dumps(meta, indent=1))
     shutil.rmtree(work / (k + ".gds.work"), ignore_errors=True)
     print("PACK", d / (k + ".gds"))
     return 0
@@ -120,13 +147,17 @@ def main(argv=None):
             c.add_argument("--local", action="store_true")
         else:
             c.add_argument("--gds", required=True)
+    o = sub.add_parser("odb")
+    o.add_argument("--master", required=True)
+    o.add_argument("--db", required=True)
+    o.add_argument("--pack")
     s = sub.add_parser("status")
     s.add_argument("paths", nargs="+")
     y = sub.add_parser("sync")
     y.add_argument("--hosts", required=True)
     y.add_argument("--pack")
     a = ap.parse_args(argv)
-    return {"make": make, "adopt": adopt, "status": status, "sync": sync}[a.cmd](a)
+    return {"make": make, "adopt": adopt, "odb": odb, "status": status, "sync": sync}[a.cmd](a)
 
 
 if __name__ == "__main__":

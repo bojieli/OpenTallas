@@ -7,12 +7,14 @@ obstruction polygons of that layer.  The router connects the pin and then cannot
 Rules of the geometry (each is what the measurements show: view-alone probes at the kit origin and orientation, synthetic sweep 11-29, kit DRC reports):
   * obstruction rects are merged first: a stub that runs into a wide obstruction, or a copy under the pin plus a >= 50 nm stub, leaves no line end there;
   * an obstruction ending inside or flush with a short pin still counts (a copy under the pin with nothing past it is marked);
+  * a lone OBS copy wholly under a signal pin that ends within 48 nm inside a pin end fails whatever the pin length or neighbours (underpin());
   * a pin end on the macro boundary is not judged (the route continues out of the macro there, so the pin has no corner);
   * only pins whose end the router's via reaches are marked: length < 130 nm, and on M4 only with a neighbouring pin within 144 nm; a pin of 300 nm
     or more only when obstruction runs on past its end with nothing under it.
 Limit: an isolated M4 pin end was marked a few times inside a congested kit (leaf hcpost lane, 64 marks on 11 instances) though never view-alone; not judged.
 M6 / M7 use the same predicate with their tech-LEF widths (S81 ot_s81sl_xrt1: 2154 view-alone marks on its M6 pins).
   python3 -I view_eol_rule.py check LEF...        rc 1 when any view fails; per layer failing pin counts
+  python3 -I view_eol_rule.py reparent IN OUT     opt-in: OBS abutting a signal pin end on its own track (own conductor) moves into the PIN
   python3 -I view_eol_rule.py fix IN OUT          corrected view: for each failing pin end add one obstruction rect = the pin footprint extended
                                                   PAD past that end (no pin or foreign metal moves; rc 1 when pins still fail, e.g. a neighbour's
                                                   line end, or when the pad would reach another pin)
@@ -152,10 +154,58 @@ def line_end_corners(win, rects, line_end_max=25):
     return out
 
 
+def underpin(parsed):
+    """C-VIEW-UNDERPIN-OBS (LEAF-VIEWEOL 12-03): after an own-wire stub moved into the pin, the old OBS copy of the pin footprint stays UNDER the longer
+    pin, its line end within CLEAR of the new pin end (leaf t31 / t24: 70-72 M4 EOL markers, all on such pins; pin lengths 119-131 nm, isolated pins, so
+    neither M4_DENSE nor QUIET_PIN applies).  The pin metal already blocks other nets, so the copy is redundant.  -> [(layer, pin, pin rect, end, obs rect)]
+    for M4 OBS rects wholly inside a signal pin shape that touch no other OBS."""
+    (W, H), pins, obs, _ = parsed
+    out = []
+    for L in ("M4",):                     # measured in kits on M4 only; the same M5 shape probes 0 (ve_m), left as it is
+        oi = _Index(obs[L])
+        for pin, r in merge_pins(pins[L], LINE_END_MAX[L]):
+            a = 0 if (r[2] - r[0]) >= (r[3] - r[1]) else 1
+            if r[3 - a] - r[1 - a] >= LINE_END_MAX[L]:
+                continue
+            for q in oi.hits(r):
+                if q[0] < r[0] or q[1] < r[1] or q[2] > r[2] or q[3] > r[3]:
+                    continue
+                if len(oi.hits((q[0] - 1, q[1] - 1, q[2] + 1, q[3] + 1))) != 1:
+                    continue              # part of a larger obstruction: not a lone footprint copy
+                for end, E, c, edge in ((0, r[a], q[a], 0), (1, r[a + 2], q[a + 2], (W, H)[a])):
+                    if E != edge and 0 < abs(c - E) < CLEAR:
+                        out.append((L, pin, r, end, q))
+                        break
+    return out
+
+
+def strip_underpin(text):
+    """remove the OBS rects underpin() names (no pin, foreign metal or other OBS moves) -> (new text, {layer: rects removed})"""
+    drop = {(L, q) for L, _, _, _, q in underpin(parse(text))}
+    out, count, in_obs, lay = [], {}, False, None
+    for ln in text.splitlines(True):
+        s = ln.split()
+        if s[:1] == ["OBS"]:
+            in_obs, lay = True, None
+        elif s[:1] == ["PIN"]:
+            in_obs = False
+        elif s[:1] == ["LAYER"] and len(s) > 1:
+            lay = s[1]
+        elif in_obs and s[:1] == ["RECT"]:
+            m = _RECT.match(ln)
+            if m and (lay, tuple(round(float(v) * 1000) for v in m.groups())) in drop:
+                count[lay] = count.get(lay, 0) + 1
+                continue
+        out.append(ln)
+    return "".join(out), count
+
+
 def failures(text):
     """-> [dict(layer, pin, rect, end 0|1 (low/high end along the pin), corner (x, y))], one per failing pin end"""
-    (W, H), pins, obs, other = parse(text)
-    out = []
+    parsed = parse(text)
+    out = [dict(layer=L, pin=pin, rect=r, end=end, corner=(q[0] if end == 0 else q[2], q[1]) if r[2] - r[0] >= r[3] - r[1]
+                else (q[0], q[1] if end == 0 else q[3]), underpin=True) for L, pin, r, end, q in underpin(parsed)]
+    (W, H), pins, obs, other = parsed
     for L in LAYERS:
         if not pins[L] or not obs[L]:
             continue
@@ -210,7 +260,10 @@ def summary(text):
 
 
 def fix_text(text):
-    """-> (corrected LEF text, report). Only obstruction rects are added; every original line is kept."""
+    """-> (corrected LEF text, report). Redundant under-pin footprint copies are removed (strip_underpin); then obstruction rects are added."""
+    count = lambda fs: {L: len({f["pin"] for f in fs if f["layer"] == L}) for L in sorted({f["layer"] for f in fs})}
+    start = failures(text)
+    text, removed = strip_underpin(text)
     (W, H), pins, _, other = parse(text)
     pins = {L: merge_pins(v, LINE_END_MAX[L]) for L, v in pins.items()}
     before = failures(text)
@@ -245,8 +298,8 @@ def fix_text(text):
     if missing:
         raise ValueError("no OBS LAYER block for %s" % ",".join(missing))
     new = "\n".join(out)
-    count = lambda fs: {L: len({f["pin"] for f in fs if f["layer"] == L}) for L in sorted({f["layer"] for f in fs})}
-    return new, dict(before=count(before), after=count(failures(new)), added=sum(len(v) for v in add.values()), blocked=len(blocked))
+    return new, dict(before=count(start), after=count(failures(new)), added=sum(len(v) for v in add.values()), blocked=len(blocked),
+                     removed=sum(removed.values()))
 
 
 def lef_view(text):
@@ -281,6 +334,67 @@ def false_pg(text, core_self_json):
     return MDR.false_pg_ports(lef_view(text), json.loads(Path(core_self_json).read_text()))
 
 
+def reparent_stubs(text, max_len=200):
+    """OPT-IN view rule (S81 VIEW-PINEOL 12-03): an exact-abstract view exports a signal pin's own conductor, cut at the pin end, as OBS on the
+    same track; the router treats it as foreign metal inside the pin's line-end keep-out (ot_dsrom_su_hcpost_lane_pr: 113 M4 + 81 M5 pins).
+    Move every OBS rect that abuts a signal pin end with the same cross span (length <= max_len nm; chains followed) into that pin's PORT.  The
+    OBS + PIN rectangle multiset is unchanged (no metal added or removed); a stub abutting two different pins is left alone.
+    -> (new text, {layer: rects moved})"""
+    lines = text.splitlines(True)
+    pins, obs, cur, sig, lay, in_obs = [], {}, None, False, None, False
+    for i, ln in enumerate(lines):
+        s = ln.split()
+        if not s:
+            continue
+        if s[0] == "OBS":
+            in_obs, lay = True, None
+        elif s[0] == "PIN" and len(s) > 1:
+            cur, sig, in_obs = s[1], False, False
+        elif s[0] == "USE" and len(s) > 1:
+            sig = s[1] in ("SIGNAL", "CLOCK")
+        elif s[0] == "LAYER" and len(s) > 1:
+            lay = s[1]
+        elif s[0] == "RECT" and lay in LAYERS:
+            m = _RECT.match(ln)
+            if not m:
+                continue
+            r = tuple(round(float(v) * 1000) for v in m.groups())
+            if in_obs:
+                a = 0 if (r[2] - r[0]) >= (r[3] - r[1]) else 1
+                for ax in (0, 1):          # indexed by both axes: a stub may be shorter than it is wide
+                    obs.setdefault((lay, ax, r[1 - ax], r[3 - ax]), []).append((i, r))
+            elif cur and sig:
+                pins.append((cur, lay, r, i))
+    claim = {}                             # obs line -> {pin: pin rect line it follows}
+    for pin, L, r, i in pins:
+        for ax in (0, 1):
+            if (r[ax + 2] - r[ax]) < (r[3 - ax] - r[1 - ax]):
+                continue                   # only along the pin's long axis
+            for end, step in ((r[ax], -1), (r[ax + 2], 1)):
+                seen = set()
+                while True:
+                    hit = [(j, o) for j, o in obs.get((L, ax, r[1 - ax], r[3 - ax]), ())
+                           if j not in seen and (o[ax + 2] == end if step < 0 else o[ax] == end) and o[ax + 2] - o[ax] <= max_len]
+                    if not hit:
+                        break
+                    j, o = hit[0]
+                    seen.add(j)
+                    claim.setdefault(j, {}).setdefault(pin, (i, L))
+                    end = o[ax] if step < 0 else o[ax + 2]
+    move = {j: next(iter(c.values())) for j, c in claim.items() if len(c) == 1}
+    after, count = {}, {}
+    for j, (i, L) in move.items():
+        after.setdefault(i, []).append(lines[j])
+        count[L] = count.get(L, 0) + 1
+    out = []
+    for i, ln in enumerate(lines):
+        if i in move:
+            continue
+        out.append(ln)
+        out += after.get(i, [])
+    return "".join(out), count
+
+
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     if len(argv) >= 2 and argv[0] == "check":
@@ -307,6 +421,11 @@ def main(argv=None):
         Path(argv[2]).write_text(new)
         print("VIEW_EOL_RULE FIX %s %s" % (argv[2], rep))
         return int(bool(rep["after"]))
+    if len(argv) == 3 and argv[0] == "reparent":
+        new, count = reparent_stubs(Path(argv[1]).read_text())
+        Path(argv[2]).write_text(new)
+        print("VIEW_EOL_RULE REPARENT %s moved %s (OBS + PIN rects unchanged; then probe with view_probe.py before binding)" % (argv[2], count or 0))
+        return 0
     sys.exit(__doc__)
 
 

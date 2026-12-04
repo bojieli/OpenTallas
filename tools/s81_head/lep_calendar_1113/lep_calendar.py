@@ -122,6 +122,18 @@ class Stages:
 VF = Stages(ktx=0x0000, krx=0x1220, txi=0x1221, pin=2, pout=3, plw=3, col0=2)
 NF15F = Stages(ktx=0x1111, krx=0x2660, txi=0x2442, pin=6, pout=8, plw=3, col0=2, rxh=1, kcred=28)   # HEAD-PLAN-R4 11-17
 NF15F_R13 = replace(NF15F, ktr=0x3112)
+def live_stages(authority=None):
+    """The stage tuple of the LIVE HEAD provider, read from the generated authority (physical/die_plan/s81_head/lat/
+    s81_head_authority.json, head_sched_authority.py).  VF / NF15F / NF15F_R13 are history candidates, not the die."""
+    import json
+    from pathlib import Path
+    p = authority or Path(__file__).resolve().parents[3] / 'physical/die_plan/s81_head/lat/s81_head_authority.json'
+    a = json.loads(Path(p).read_text())['lep_stage_tuple']
+    v = lambda k, d=0: int(str(a[k]).split("'h")[-1], 16) if "'h" in str(a[k]) else int(a[k])
+    return Stages(ktx=v('KTX'), krx=v('KRX'), txi=v('TXI'), pin=v('PIN'), pout=v('POUT'), plw=v('PLW'), col0=v('COL0'),
+                  pair=v('PAIR'), rxh=v('RXH'), kcred=v('KCRED'), ktr=v('KTR'))
+
+
 STRESS = Stages(ktx=0x3333, krx=0x4444, txi=0x4444, pin=4, pout=4, plw=4, col0=2, pair=0)
 
 

@@ -41,6 +41,7 @@ import importlib.util
 import json
 import math
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -224,6 +225,11 @@ LINK_ARGS = ['--txl', '6', '--phy', '5', '--profile', 'program', '--die-stages',
              '--pinreg'] + (['--mu'] if LINK_MU else []) + (['--emb-window', str(int(LINK_EMB_WIN))] if LINK_EMB_WIN else []) + (['--rope'] if LINK_ROPE else []) \
     + (['--head-prepare-edges', LINK_HEAD_PREP] if LINK_HEAD_PREP else []) \
     + (['--compute-record-txd', LINK_COMPUTE_RECORD_TXD] if LINK_COMPUTE_RECORD_TXD else [])
+# KV-PERIOD 12-03: ONE token period for the pair.  OT_KV_TOKEN_PERIOD = the frame T (run_mu833.sh learns it from the frame
+# compiler and refuses a build whose image / programme / frame disagree); the link calendar idles up to it, period-align 1
+# (common 833 ps clock).  Unset = the historical 768-padded token path.
+if os.environ.get('OT_KV_TOKEN_PERIOD'):
+    LINK_ARGS += ['--token-period', str(int(os.environ['OT_KV_TOKEN_PERIOD'])), '--period-align', '1']
 #            + --token-path (decompressed in link_calendar)
 T_MAX = 8192
 CONTROLLER_CORE = os.environ.get('OT_KV_CONTROLLER_CORE', '0') == '1'
@@ -590,31 +596,79 @@ def plan_pc_landing_extra(plan_path=None):
     return n
 
 
-GROUP_PORTS = ('i_grp', 'i_grp_c', 'i_grp_f')    # i_grp = the logical core port (row PC-OPC-STAGE); _c / _f = the physical split views
+GROUP_SOURCES = frozenset(f'o_pc{q}' for q in range(4))
+GROUP_PORTS = ('i_grp', 'i_grp_c', 'i_grp_f')
+
+
+def plan_pc_group_depths(plan_path=None):
+    """Return the group-bus relay depth of every deployed PC type.
+
+    A type may declare its matched extra stage at the four SLG outputs or at
+    the receiving logical or split PCC/PCF ports. An undeclared group has no
+    extra stage. A plan with no physical instances, such as a unit-test plan,
+    uses the supplied type records.
+    """
+    path = plan_path or os.environ.get('OT_KV_PLAN_JSON')
+    if not path:
+        return {}
+    plan = json.loads(Path(path).read_text())
+    types = plan.get('partition_types') or {}
+    placed = plan.get('partitions')
+    names = types if placed is None else {part['type'] for part in placed}
+    result = {}
+    for tn in sorted(n for n in names if n.startswith('kv3_pc')):
+        if tn not in types:
+            raise ValueError(f'{tn}: deployed PC type is missing its plan record')
+        rows = types[tn].get('relay_depth') or []
+        sources = [r for r in rows if r.get('inst') in ('slg', 'u_slg')
+                   and r.get('side', 'source') == 'source' and r.get('port') in GROUP_SOURCES]
+        sinks = [r for r in rows if r.get('side') == 'sink' and r.get('port') in GROUP_PORTS]
+        if sources and (sinks or len(sources) != len(GROUP_SOURCES)
+                        or {r['port'] for r in sources} != GROUP_SOURCES):
+            raise ValueError(f'{tn}: expected exactly one source relay_depth row for each slg.o_pc bus')
+        depths = [r['D'] for r in sources or sinks]
+        if any(type(d) is not int or not 0 <= d <= 8 for d in depths):
+            raise ValueError(f'{tn}: group-bus relay_depth D must be an integer 0..8')
+        distinct = set(depths)
+        if len(distinct) > 1:
+            raise ValueError(f'{tn}: group-bus relay_depth rows carry different D {sorted(distinct)}')
+        result[tn] = distinct.pop() if distinct else 0
+    return result
+
+
+PC_GROUP_NAME = re.compile(r'^pc_((?:WS|WN|ES|EN)_[0-7])$')
+
+
+def plan_pc_group_pads(plan_path=None):
+    """KV-BOOT-R5F 12-03: per calendar group (WS_0 .. EN_7), how many edges this group's controller programmes must start
+    LATER so that every PC sees its commands at the absolute edge of a compile of its OWN depth: pad = max depth - depth.
+    The one global controller go is early enough for the deepest group; a shallower group waits in its ROM programme.
+    Returns only non-zero pads.  A uniform-depth plan (or no plan) returns {} (unchanged image)."""
+    path = plan_path or os.environ.get('OT_KV_PLAN_JSON')
+    by_type = plan_pc_group_depths(path)
+    if len(set(by_type.values())) <= 1:
+        return {}
+    placed = json.loads(Path(path).read_text()).get('partitions')
+    if placed is None:
+        raise ValueError('mixed group-bus depths need placed PC instances to assign them to calendar groups')
+    depth = {}
+    for part in placed:
+        if not part['type'].startswith('kv3_pc'):
+            continue
+        m = PC_GROUP_NAME.match(part.get('name', ''))
+        if not m or m.group(1) in depth:
+            raise ValueError(f'PC instance {part.get("name")!r}: expected one pc_<stack>_<group> instance per calendar group')
+        depth[m.group(1)] = by_type[part['type']]
+    if len(depth) != 32:
+        raise ValueError(f'mixed group-bus depths need all 32 calendar groups, plan places {len(depth)}')
+    top = max(depth.values())
+    return {g: top - d for g, d in sorted(depth.items()) if d != top}
 
 
 def plan_pc_group_extra(plan_path=None):
-    """KVT-PC-HSL 12-01 (row PC-OPC-STAGE): extra register stages of the slg o_pc<q> group buses -> kvpc<q> / kvpc<q>_f core ports i_grp_c /
-    i_grp_f of the kv3_pc types, read from the plan's relay_depth rows (side sink, D) of the plan named by OT_KV_PLAN_JSON (or plan_path).
-    Every group port of every pc type must carry the same D (the four buses keep their alignment); no rows / no plan = 0 (unchanged).
-    The command words reach the HBM controller calendar pin that many edges later: cal_pin_edges(pr) = CAL_PIN_EDGES + this."""
-    path = plan_path or os.environ.get('OT_KV_PLAN_JSON')
-    if not path:
-        return 0
-    plan = json.loads(Path(path).read_text())
-    ds = set()
-    for tn, t in (plan.get('partition_types') or {}).items():
-        if not tn.startswith('kv3_pc'):
-            continue
-        ds |= {r['D'] for r in t.get('relay_depth') or [] if r.get('port') in GROUP_PORTS and r.get('side') == 'sink'}
-    if not ds:
-        return 0
-    if len(ds) != 1:
-        raise ValueError(f'group-bus relay_depth rows carry different D {sorted(ds)}: the four o_pc buses must stay aligned')
-    n = ds.pop()
-    if type(n) is not int or not 0 <= n <= 8:
-        raise ValueError(f'group-bus relay_depth D {n!r}: integer 0..8 expected')
-    return n
+    """The group-bus depth the shared timing (global go, H0) is compiled at: the DEEPEST deployed group; shallower groups
+    are padded in their own controller programmes (plan_pc_group_pads)."""
+    return max(plan_pc_group_depths(plan_path).values(), default=0)
 
 
 def cal_pin_edges(pr):
@@ -640,7 +694,7 @@ def profile(kind, ages=None):
                 v_rl=ages['pv']['RL'], d_rl=ages['pv']['RL'] - 19,
                 pv_result_extra=int(ages['pv'].get('RESULT_TRUNK_EXTRA', 0)),
                 attn_service_pad=int(os.environ.get('OT_KV_ATTN_SERVICE_PAD', '0')), d_qk=QKH32.calendar_d_qk(ages['qk']['QK_ISSUE_AGE'], AC.QK_CONSUME),
-                phase=ages['phase_launch'], link_ages=L, ld=L['return_to_landing_ld']['LD'], rc=3, landing_uncertainty=1 + plan_pc_landing_extra(), cal_pin_edges=CAL_PIN_EDGES + plan_pc_group_extra(),
+                phase=ages['phase_launch'], link_ages=L, ld=L['return_to_landing_ld']['LD'], rc=3, landing_uncertainty=1 + plan_pc_landing_extra(), cal_pin_edges=CAL_PIN_EDGES + plan_pc_group_extra(), pc_group_pads=plan_pc_group_pads(),
                 rd_shape=dict(K=RD_SHAPE_K, V=RD_SHAPE_V), astk_law=astk_law() if ASTK_EXPAND else None,
                 # KV-BOOTAGE 10-19: the result face's boot F_DLY (kv_bootage image; 1 = the closed face law, unchanged)
                 f_dly=((ages.get('boot_ages') or {}).get('attn') or {}).get('F_DLY') or 1,
@@ -1303,12 +1357,17 @@ def compile_all(pr, epoch=0x0b0b, program_words=None, workdir=None, die_cfg_word
     # ---- per-PC controller calendars (targets 6..9): K and V RD reservations + the command template ----
     e_v = e_k + d_hbm_floor + (1 if pr['crossing'] else 0)
     ctrl = {}
+    pads = pr.get('pc_group_pads') or {}
+    pc_pad = {SKC.physical_pc(s, g, q): pads.get(f'{stn}_{g}', 0)
+              for s, stn in enumerate(STACKS) for g in range(8) for q in range(4)}
+    if set(pads) - {f'{stn}_{g}' for stn in STACKS for g in range(8)}:
+        raise ValueError(f'PC group pads name unknown calendar groups {sorted(pads)}')
     for s in range(4):
         for pcl in range(32):
             pc = 32 * s + pcl
             pl = plans[pc]
-            kr = runs_from_edges(pl['k']['issue'], e_k - pl['k']['issue'][0], 1)
-            vr = runs_from_edges(pl['v']['issue'], e_v - pl['v']['issue'][0], 1)
+            kr = runs_from_edges(pl['k']['issue'], e_k + pc_pad[pc] - pl['k']['issue'][0], 1)
+            vr = runs_from_edges(pl['v']['issue'], e_v + pc_pad[pc] - pl['v']['issue'][0], 1)
             k0, v0 = kr[0].edge, vr[0].edge
             cmds = [CCI.Run(k0 + o, **kw) for o, kw in K_CMDS] + [CCI.Run(v0 + o, **kw) for o, kw in V_CMDS]
             runs = sorted(cmds + kr + vr, key=lambda r: r.edge)
@@ -1321,7 +1380,7 @@ def compile_all(pr, epoch=0x0b0b, program_words=None, workdir=None, die_cfg_word
             for w in z['words']:
                 words += [w & ((1 << 64) - 1), w >> 64]     # cfg addr[4] selects the high half: addr n -> low, 16+n -> high
             lo, hi = words[0::2], words[1::2]
-            ctrl[pc] = dict(runs=len(runs), k_first=k0, v_first=v0, words=lo + hi)
+            ctrl[pc] = dict(runs=len(runs), k_first=k0, v_first=v0, pad=pc_pad[pc], words=lo + hi)
     ctrl_targets = {6 + s: [w for pcl in range(32) for w in ctrl[32 * s + pcl]['words']] for s in range(4)}
 
     # ---- phase legality of the launches at every token phase ----
@@ -1426,13 +1485,20 @@ def mu_images(layer_words, own_words, receipt=False, lead=0, att_end=None, phase
     window, lprg -> group relay edges); mu_calendar's module defaults are the committed 10-17 die report (groups 67), so a
     die whose relays moved got every user-0 launch judged on stale phases."""
     from tools.qwen_static_schedule import mu_calendar as MC
-    keep = MC.KV_ATT_END, dict(MC.KV_PHASE)
+    keep = MC.KV_ATT_END, dict(MC.KV_PHASE), MC.KV_LINK
     try:
         if phase is not None:
             MC.KV_PHASE.update(phase)
+        env = __import__('os').environ
+        if env.get('OT_KV_MU_LINK_WINDOWS', '0') == '1':
+            # KV-CAL2-I 12-03 (opt-in, default off = unchanged): the frame takes the compute die's op windows and L0 front
+            # from the pair link calendar this build compiled beside OT_KV_LINK_IMAGE (mu_kv_link_check)
+            img = Path(env['OT_KV_LINK_IMAGE'])
+            MC.KV_LINK = MC.kv_link_params(json.loads((img.parent / 'program/calendar.json').read_text()), img.read_text())
         return _mu_images(layer_words, own_words, receipt, lead, att_end)
     finally:
         MC.KV_ATT_END = keep[0]
+        MC.KV_LINK = keep[2]
         MC.KV_PHASE.clear()
         MC.KV_PHASE.update(keep[1])
 

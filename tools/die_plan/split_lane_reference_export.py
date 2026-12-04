@@ -111,6 +111,10 @@ def _child_source(tree, module, near):
     pat = re.compile(r"^\s*module\s+" + re.escape(module) + r"\b", re.M)
     hits = [p for g in ("*.sv", "*.v") for p in sorted((Path(tree) / "rtl").rglob(g))
             if pat.search(p.read_text(errors="replace"))]
+    if len(hits) > 1:     # C-RERECEIPT-CHILDDUP 12-03: simulation stubs (rtl/test) and byte-identical copies are one definition
+        real = [p for p in hits if "test" not in p.relative_to(Path(tree) / "rtl").parts] or hits
+        if len({E.module_body(p, module) for p in real}) == 1:
+            hits = real[:1]
     if len(hits) != 1:
         raise ReceiptRefused(f"child module {module}: {len(hits)} definitions under {tree}/rtl (need exactly one)")
     return hits[0].relative_to(tree)

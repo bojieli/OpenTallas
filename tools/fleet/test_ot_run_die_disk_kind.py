@@ -37,3 +37,10 @@ def test_unknown_kind_and_non_die_unchanged():
 def test_explicit_disk_wins_in_source():
     src = Path(P).read_text()
     assert "disk = disk if disk is not None else die_disk_ask(cmd, PREFER_DIE[0], die)" in src
+
+
+def test_die_kit_stage_asks_its_measured_size():
+    # FLEET-R3 12-03: die-priority wave kit stages declared the 60 GB unknown-die default
+    assert R.die_disk_ask("bash /w/gen/run_kit.sh /w/gen/T route 48 8", True, True) == 35
+    assert R.die_disk_ask("python3 gen.py phys --kit-rtl && bash x/kit-rtl run", True, True) == R.DIE_DISK_GB
+

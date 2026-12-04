@@ -796,9 +796,20 @@ dict for {g st} $rm_station {
     set best {}; set bestd {}
     # graded margins: the full channel margin first, then half, then a quarter (never 0: a cluster narrower than a channel
     # would fit back into it; COLH10 vS: margin 20 alone left 11 of 13 stations on the old fallback)
-    foreach rm_chan_try [list $rm_chan0 [expr {$rm_chan0 / 2}] [expr {$rm_chan0 / 4}]] {
+    # THIN (S81-STATION-R3 12-03; opt-in OT_RELAY_MID_FIT_THIN_FF=N, unset = byte-identical): a cluster of <= N flops takes a
+    # spot on its line at ANY graded margin before it takes a ring spot at a wider one (col_h9_r0_p3 u_y_es_p1_0, 2 flops: the
+    # 20-um ring seat at (884,537) beat the 10-um line seat in the 20.5-um band under the ROM row: 585-um leg to p1_1)
+    set rm_chans [list $rm_chan0 [expr {$rm_chan0 / 2}] [expr {$rm_chan0 / 4}]]
+    set rm_atts {}
+    if {[info exists ::env(OT_RELAY_MID_FIT_THIN_FF)] && $nc0 <= $::env(OT_RELAY_MID_FIT_THIN_FF)} {
+      foreach m {line ring} { foreach c $rm_chans { lappend rm_atts [list $c $m] } }
+    } else {
+      foreach c $rm_chans { lappend rm_atts [list $c line] [list $c ring] }
+    }
+    foreach rm_att $rm_atts {
     if {$best ne {}} break
-    set rm_chan $rm_chan_try
+    lassign $rm_att rm_chan rm_mode
+    if {$rm_mode eq "line"} {
     for {set s 0} {$s <= $steps} {incr s} {
       set f [expr {double($s) / $steps}]
       if {$rm_fpts ne {}} {
@@ -815,7 +826,7 @@ dict for {g st} $rm_station {
       set dd [expr {abs($f - $f0)}]
       if {$bestd eq {} || $dd < $bestd} { set best [list $cx $by0 line]; set bestd $dd }
     }
-    if {$best eq {}} {
+    } else {
       for {set r 1} {$r < 400 && $best eq {}} {incr r} {
         set d [expr {$r * $rm_step}]
         foreach {dx dy} [list 0 $d 0 -$d $d 0 -$d 0 $d $d -$d $d $d -$d -$d -$d] {

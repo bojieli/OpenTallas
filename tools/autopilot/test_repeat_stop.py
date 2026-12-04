@@ -94,6 +94,21 @@ def test_unblock_line_releases_by_name_and_prefix():
     assert RS.gate(st, D, I, {"block": "b"}, un) == (False, "", "unblock")
 
 
+def test_unblock_notices_do_not_release_and_explicit_continuations_do():
+    queue = (
+        "- 2026-12-02 19:21 PST NEEDS-ACTION [REPEAT-STOP -> QC-INT-R3, COORD] "
+        "PLAN qwen_compute/sle_su_c BLOCKED-CAP. Add `unblock sle_su_c cap` to release.\n"
+        "- 2026-12-03 04:45 PST STATE [COORD -> X] Asked whether to unblock coll_n route.\n"
+        "- 2026-12-03 04:46 PST RULING [COORD -> X] Release exact candidates.\n"
+        "  unblock other_item *\n"
+        "  `unblock another_item cap`\n"
+        "unblock coll_n route today\n"
+    )
+    assert RS.parse_unblocks(queue) == [
+        ("other_item", "*"), ("another_item", "cap"), ("coll_n", "route")
+    ]
+
+
 def test_launch_gate_refuses_and_posts_one_needs_action(monkeypatch):
     class AP:
         logs, q = [], []

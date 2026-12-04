@@ -1,0 +1,13 @@
+# KV-CAL-C 12-03: candidate (not adopted) multi-user frame with the opt-in embedding wait.  From the repo root.
+python3 -m pytest -q tools/qwen_static_schedule/test_mu_emb_window.py                      # compiler tests
+python3 results/rtl/kv_img_mu833_1203_embwin_candidate/check_frames.py                     # model-window frames F = 2..5 + as-built F = 5 (frames.json)
+python3 results/rtl/kv_img_mu833_1203_embwin_candidate/check_link_frame.py                 # candidate (link windows) F = 2 / 3 / 5 + cross-die checks (link_windows.json)
+V=$HOME/.local/opentallas-tools/verilator-5.050/bin/verilator
+I=results/rtl/kv_img_mu833_1203_embwin_candidate/frame_inputs.json
+python3 rtl/test/mu_qwen_1018/embwin/run_mu_embwin.py --inputs $I --work OUT/embwin --verilator $V          # MU_EMBWIN_PASS, 4 mutants caught
+python3 rtl/test/mu_qwen_seq/mu_opseg_bench.py --work OUT/opseg --verilator $V --cases emb --emb-inputs $I   # MU_OPSEG_PASS on the F = 2 frame
+python3 rtl/test/mu_qwen_seq/mu_opseg_bench.py --work OUT/opseg --verilator $V --cases emb --emb-inputs $I --emb-bad-anchor --tag _badanchor   # must FAIL
+# frame_inputs.json: starts / emb_wait / row arrival edges / op_latency; emb_wait = mu_calendar.emb_wait_from_link of the
+# link calendar of the image of record (sha256 in the file); search: kv_frame_search(rows, 2, filler_tokens=1,
+# emb_wait=emb_wait) with its defaults (seed 1, 400 tries, spread 3000) and p['op_latency'] = the pair link calendar's
+# compute op windows (mu_qc_cal params link=True): the base starts are accepted.

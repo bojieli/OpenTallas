@@ -279,7 +279,10 @@ def compose(inp, variant=None):
         gaps=runs['measured']['gaps'])
     out['1u'] = one
     mu = inp['multi_user']
-    out['4u'] = dict(mu, note=mu.get('note'))
+    # KV-COSIM-M 12-03: every 4u figure here is a link-schedule frame.  No compute + KV pair co-simulation covers it, and
+    # the bound compute-die RTL has no filler-user face / link / embedding / return path: not a system rate.
+    mu_status = 'COMPILED-ONLY: link-schedule frame, filler-user path unverified on the bound RTL; not a system rate'
+    out['4u'] = dict(mu, note=mu.get('note'), multi_user_status=mu_status)
     sc = mu.get('schedule_scale')
     if sc:      # the 4u link-schedule frame re-timed by the same per-layer die edges (every user's layer moves)
         ref = sc['ref_layer_period']
@@ -287,7 +290,7 @@ def compose(inp, variant=None):
         cpt = [round(c_ * f) for c_ in mu['cycles_per_token_by_user']]
         agg = 1 / sum(1 / x for x in cpt)
         out['4u_scheduled'] = dict(
-            grade=mu['grade'], rule=sc['rule'], frame_scale=round(f, 5), frame_cycles=round(mu['frame_cycles'] * f),
+            grade=mu['grade'], multi_user_status=mu_status, rule=sc['rule'], frame_scale=round(f, 5), frame_cycles=round(mu['frame_cycles'] * f),
             cycles_per_token_by_user=cpt,
             per_user_tok_s=[round(tok_s(x), 1) for x in cpt], aggregate_cycles_per_token=round(agg),
             aggregate_tok_s=round(tok_s(agg), 1))

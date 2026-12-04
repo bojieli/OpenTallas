@@ -1,0 +1,5 @@
+case red done: 0 fails so far
+case neg_coll done: 0 fails so far
+case neg_drift done: 0 fails so far
+MU_OPSEG_PASS mut 0
+rc=0

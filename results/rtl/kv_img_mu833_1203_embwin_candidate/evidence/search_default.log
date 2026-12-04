@@ -1,0 +1,8 @@
+model F 2 REFUSED kv_frame_search: no collision-free frame in 400 tries
+model F 3 COMPILES starts [2003, 297445, 592887] H 880317 lat 4089.4 agg 8178.9
+model F 4 COMPILES starts [2003, 297445, 592887] H 1173756 lat 4089.4 agg 7156.5
+model F 5 COMPILES starts [2003, 297445, 592887] H 1467195 lat 4089.4 agg 6543.1
+link F 2 COMPILES starts [2003, 4006, 6009] H 586878 lat 4089.4 agg 10223.6
+link F 3 COMPILES starts [2003, 297445, 592887] H 880317 lat 4089.4 agg 8178.9
+link F 4 COMPILES starts [2003, 297445, 592887] H 1173756 lat 4089.4 agg 7156.5
+link F 5 COMPILES starts [2003, 297445, 592887] H 1467195 lat 4089.4 agg 6543.1

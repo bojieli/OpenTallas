@@ -7,6 +7,8 @@ fs = pickle.load(open(sys.argv[2], 'rb')); bmu, bsu = sys.argv[3], sys.argv[4]
 rd = lambda p: [int(x, 16) for x in open(p).read().split()]
 su, mu, own = rd(bsu + '/target1.hex'), rd(bmu + '/target1.hex'), rd(bmu + '/target3.hex')
 MC.KV_PHASE.update(fs['PHASE']); MC.KV_ATT_END = fs['ATT_END']
+if fs.get('LINK'):          # KV-CAL2-I: a link-calendar frame (OT_KV_MU_LINK_WINDOWS=1)
+    MC.KV_LINK = fs['LINK']
 rows = MC.kv_rows_from_image(su)
 assert rows == fs['rows'], 'SU rows differ from the compile input'
 ft = 1 if fs['F'] > MC.KV_FRAME_F else None

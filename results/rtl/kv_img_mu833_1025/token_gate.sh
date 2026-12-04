@@ -37,4 +37,9 @@ else echo "no target10 (diagnostic NO_CONTRACT image): DIECFG AGES96 + lockstep 
 verilator --version > "$G/verilator.version"
 grep -h -E "PASS|FAIL|fatal|NOT RUN|fault=" "$G/mu/run.log" "$G/ages/run.log" | tee "$G/abi.txt"
 grep -q ACTUAL_NATIVE_MU471_IMAGE_PASS "$G/mu/run.log" && grep -q ACTUAL_DISPATCH_DCFG_AGES96_PASS "$G/ages/run.log" && grep -q DEFAULT_AGES0_LOCKSTEP_PASS "$G/ages/run.log" \
-  && echo "KV_TOKEN_GATE PASS" || { echo "KV_TOKEN_GATE FAIL/INCOMPLETE"; exit 4; }
+  || { echo "KV_TOKEN_GATE FAIL/INCOMPLETE"; exit 4; }
+# (D) KV-CAL2-I 12-03: cross-die link / dependency check of THIS image against the compute calendar of the same frame and
+# the build's pair link calendar (dependencies, link slots, shared units, ownership); any finding fails the gate
+python3 -m tools.qwen_static_schedule.mu_kv_link_check --build "$I" "$G" --json "$G/link_check.json" | tee "$G/link_check.log" \
+  || { echo "KV_TOKEN_GATE FAIL: cross-die link check"; exit 5; }
+echo "KV_TOKEN_GATE PASS"

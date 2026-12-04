@@ -1,0 +1,41 @@
+{
+ "plan_sha256": "11ede0580d2cb37da3675d34ddb1d874c3827c3a20de56690c6bad81f6335bb6",
+ "wrapper": "KV-PUB-R5/combF/gateF/bind/rtl/kv3_hgi_part.sv (epyc10)",
+ "wrapper_sha256": "7d8b4da0ec7d14a7c30e0bcbf7e22a609bb87f5a6d8d7fede0b2de74d86adc10",
+ "columns_identical": [
+  "head2 odd",
+  "head3 odd"
+ ],
+ "core_views": {
+  "kv3_head_eighth_e1": "1fdc38bec2ffd71f8fa65e0fd06e758bce64a94a4be9e2a9451c062edd38e87c",
+  "kv3_head_eighth_e5": "a41e22f7b6be279c5dc170321ca55fd472145ad56d56bc49261fdef4b71e8a5d"
+ },
+ "pins": 7708,
+ "budget": {
+  "slots": 3217,
+  "thru_bits": 2785
+ },
+ "die_clock_keys": [
+  "cohort",
+  "common_latency_ps",
+  "core_input_lockup",
+  "core_link_pipe",
+  "face_xing",
+  "ft_hop_lockup",
+  "fwd_export",
+  "insertion_ps",
+  "insertion_tol_ps",
+  "io_hold",
+  "landing_network",
+  "landing_ring_guard_reg",
+  "mesh",
+  "neighbour_skew_ps",
+  "ring_hold",
+  "seam_hold",
+  "source",
+  "spine",
+  "tap_offset",
+  "tap_window",
+  "zl_lockup"
+ ]
+}

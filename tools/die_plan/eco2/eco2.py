@@ -68,11 +68,12 @@ def stage(src, d, so, run=subprocess.call):
     if d.exists():
         raise ValueError(f"{d} exists (never relaunch into an ECO dir)")
     d.mkdir(parents=True)
-    ex = ["--exclude", "/eco_[0-9]*", "--exclude", "/eco2_*", "--exclude", "/signoff_eco_*", "--exclude", "/lec_routed_*",
+    ex = ["--exclude", "/eco_[0-9]*", "--exclude", "/eco_retry_*", "--exclude", "/eco2_*", "--exclude", "/signoff_eco_*", "--exclude", "/lec_routed_*",
           "--exclude", "/lec_async.*", "--exclude", ".ot-run-spill-copy", "--exclude", "/x[0-9]*"]
     for e in RUN_EXCLUDE:
         ex += ["--exclude", "/run/**/" + e]
-    cmd = ["rsync", "-a"] + ex + [str(Path(src)) + "/", str(d) + "/"]
+    # no owner/group transfer: inside the ECO job a source gid with no mapping makes chgrp fail EINVAL -> rsync rc 23
+    cmd = ["rsync", "-a", "--no-owner", "--no-group"] + ex + [str(Path(src)) + "/", str(d) + "/"]
     rc = run(cmd)
     if rc:
         raise RuntimeError(f"stage rsync rc {rc}")
@@ -103,7 +104,7 @@ def finish_sh(d, cpus, mem, image, dk):
 # the kit copies gen_phys gives every kit for its post-route abstract / merged-GDS DRC step (merged_gds_drc imports
 # abstract_exact)
 MGD_FILES = ("abstract_exact.py", "abstract_detail.py", "kvpc_exact_m45.py", "merged_gds_drc.py", "merged_gds_drc_pya.py",
-             "merged_net_witness.py", "merged_net_witness_odb.py")   # COREGDS-R2: the witness modules too (h10 pv0c1de895 "skipped")
+             "merged_net_witness.py", "merged_net_witness_odb.py", "view_sources.py")   # COREGDS-R2: the witness modules too (h10 pv0c1de895 "skipped")
 
 
 def mgd_sh(d, so, cpus, mem, image, dk):
@@ -262,8 +263,10 @@ def iterate(n, src, root, kit, runner, so, mem, cpus, run=subprocess.call, image
         # the runner runs from the iteration's own copy: bash reads a script as it goes, so a tool update (rt/current
         # moving, a redeploy) under a multi-hour session would otherwise be read mid-run
         (d / "eco2_tools").mkdir(parents=True, exist_ok=True)
-        for f in (RUN_SH.name, "eco2_session.tcl", "eco_changes.tcl"):
-            shutil.copy2(HERE / f, d / "eco2_tools" / f)
+        for f in (RUN_SH.name, "eco2_session.tcl", "eco_changes.tcl", "../pg_connect.tcl"):
+            shutil.copy2(HERE / f, d / "eco2_tools" / Path(f).name)
+        shutil.copy2(DIE_PLAN / "seam_tip_final.tcl", d / "eco2_tools" / "seam_tip_final.tcl")
+        shutil.copy2(HERE.parent / "abut_nets.tcl", d / "eco2_tools" / "abut_nets.tcl")
         run_sh = d / "eco2_tools" / RUN_SH.name
     rc = 0 if reuse else step("session", ["bash", run_sh, src, db, cpus, mem], env=env)
     if rc:

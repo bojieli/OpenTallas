@@ -321,7 +321,13 @@ def mu_check(windows, shifts, period, slot):
             a, b = (w['first_accept'] + s) % period, (w['last_retire'] + s) % period
             iv += [(a, b, k, w['op'])] if a <= b else [(a, period - 1, k, w['op']), (0, b, k, w['op'])]
     iv.sort()
-    coll = [(x, y) for x, y in zip(iv, iv[1:]) if y[0] <= x[1] and x[2] != y[2]]
+    coll, live = [], []                  # one user's own windows may overlap; a window nested in them hides nothing
+    for y in iv:                         # (comparing sorted neighbours only did: KV-CAL2-K 12-03).  Ends inclusive
+        live = [x for x in live if x[1] >= y[0]]
+        x = next((x for x in reversed(live) if x[2] != y[2]), None)
+        if x:
+            coll.append((x, y))
+        live.append(y)
     busy = max(w['last_retire'] for w in windows) - min(w['first_accept'] for w in windows)
     return dict(users=len(shifts), period=period, slot=slot, windows=len(iv), field_busy_span=busy,
                 premise_busy_le_slot=busy <= slot, collisions=len(coll), first=coll[:2],

@@ -85,12 +85,16 @@ def test_m7_only_pg_is_published_to_die_grid():
             assert not R.items and not summary["lefs_no_pg"]
 
 
-def test_pg_check_uses_per_type_landing_mode_for_shared_lef():
+def test_pg_check_judges_a_blanketed_shared_lef_in_every_type():
     obs = "  OBS\n    LAYER M6 ;\n    RECT 0 0 20 10 ;\n  END\n"
     with tempfile.TemporaryDirectory() as d:
         P = _P(d, connect=None, lef_kw=dict(obs=obs))
         P.types["hd_explicit"] = dict(P.types["hd"], core_pg_connect=True)
         P.parts["p_explicit"] = {"type": "hd_explicit"}
         R, summary = _run(P, strict=True)
-        assert len(R.errors()) == 1 and "buried under OBS on M6" in R.errors()[0]["msg"]
-        assert summary["insts_no_pg"] == 2
+        # PG-CORECONN-4R: implicit and explicit types alike are reported, never a G0 error (strict included)
+        warns = [i for i in R.items if i["check"] == "core_pg"]
+        assert R.errors() == [] and len(warns) == 2
+        assert all(w["level"] == "WARN" and w["msg"].startswith("PG-MACRO-UNREACHABLE type=hd") and
+                   "no tile M6 strap reaches" in w["msg"] for w in warns)
+        assert summary["insts_no_pg"] == 3

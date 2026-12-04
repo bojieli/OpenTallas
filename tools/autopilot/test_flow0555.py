@@ -318,15 +318,24 @@ def test_running_row_on_an_unreadable_host_is_unknown_for_two_hours_then_infra_d
         st = {"items": {"x": row(1.0)}}
         assert KW.unreadable_host_rows(ap, cfg, st, {}, now=now) == 0 and st["items"]["x"]["status"] == "RUNNING"     # unknown for 2 h
         st = {"items": {"x": row(8.5)}}
-        assert KW.unreadable_host_rows(ap, cfg, st, {}, now=now) == 1
+        assert KW.unreadable_host_rows(ap, cfg, st, {}, now=now) == 0
+        assert shs == []
+        cfg["_otrun_status"]["epyc7"] = {"load": 1, "cores": 96}
+        assert KW.unreadable_host_rows(ap, cfg, st, {}, now=now + 300) == 0
+        cfg["_otrun_status"].pop("epyc7")
+        assert KW.unreadable_host_rows(ap, cfg, st, {}, now=now + 600) == 0
+        assert KW.unreadable_host_rows(ap, cfg, st, {}, now=now + 1199) == 0
+        assert shs == []
+        assert KW.unreadable_host_rows(ap, cfg, st, {}, now=now + 1200) == 1
         r = st["items"]["x"]
         assert r["status"] == "RETRY-INFRA" and r["class"] == "INFRA" and r["restage_host"] == "epyc8" and r["infra_dead_n"] == 1
         assert ["systemctl", "--user", "stop", "kw-u"] in shs
         r.update(status="RUNNING", updated=now - 9 * 3600)
         assert KW.unreadable_host_rows(ap, cfg, st, {}, now=now) == 0                       # once only
         cfg["_otrun_status"] = {}
-        st = {"items": {"x": row(9.0)}}
-        assert KW.unreadable_host_rows(ap, cfg, st, {}, now=now) == 0                       # no status at all: nothing known
+        st["items"]["x"] = row(9.0)
+        assert KW.unreadable_host_rows(ap, cfg, st, {}, now=now + 1300) == 0
+        assert "infra_host_missing_since" not in st
 
 
 def test_gen_host_choice_drops_an_unreadable_or_overloaded_host_while_another_stays():
@@ -352,8 +361,10 @@ def test_row_stuck_in_the_rt_mirror_of_a_bad_host_moves_after_30_minutes(tmp_pat
     with M.patch.object(KW, "pick_gen_host", return_value="epyc8"):
         st = {"items": {"x": dict(row, updated=now - 600, started=now - 600)}}
         assert KW.unreadable_host_rows(ap, cfg, st, {}, now=now) == 0           # only 10 min
-        st = {"items": {"x": dict(row)}}
-        assert KW.unreadable_host_rows(ap, cfg, st, {}, now=now) == 1 and st["items"]["x"]["status"] == "RETRY-INFRA"
+        st = {"items": {"x": dict(row, updated=now - 1800, started=now - 1800)}}
+        assert KW.unreadable_host_rows(ap, cfg, st, {}, now=now) == 0
+        assert KW.unreadable_host_rows(ap, cfg, st, {}, now=now + 600) == 1
+        assert st["items"]["x"]["status"] == "RETRY-INFRA"
         st = {"items": {"x": dict(row, stage="rt_mirror_copy_epyc9", updated=now - 2400, started=now - 2400)}}
         assert KW.unreadable_host_rows(ap, cfg, st, {}, now=now) == 0           # a healthy host's mirror is left alone
 

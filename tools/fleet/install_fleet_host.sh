@@ -82,7 +82,9 @@ if [ ! -f /etc/ot-heavy.conf ]; then
     if [ "$role" = coord ]; then echo "MIN_AVAIL_FRAC=0.15"; fi
     # ADMIT-TUNE-1 11-14 (OWNER: remove conservative limits): one check, MemAvailable - 16 GB >= class measured RSS (16 GB unknown);
     # no load gate/cap, fresh window or short pool.  Revert: SIMPLE_ADMIT=0 and delete the other lines.
-    echo "SIMPLE_ADMIT=1"; echo "INV_HEADROOM_GB=16"; echo "LOAD_GATE_FACTOR=0"; echo "LOAD_CAP_FACTOR=1.2"
+    # OWNER 12-03 "free memory is the only admission criterion": every non-memory gate off on a new host too
+    echo "SIMPLE_ADMIT=1"; echo "INV_HEADROOM_GB=16"; echo "LOAD_GATE_FACTOR=0"; echo "LOAD_CAP_FACTOR=0"
+    echo "THREAD_CAP_FACTOR=0"; echo "CPU_CHARGE=0"; echo "SMALL_JOB_MAX=1000"; echo "IO_GATE_SOME=0"
     echo "LOAD_FRESH_S=0"; echo "YOUNG_S=0"; echo "OT_HEAVY_SHORT_POOL=0"; } | sudo -n tee /etc/ot-heavy.conf >/dev/null
 fi
 sudo -n loginctl enable-linger "$u"

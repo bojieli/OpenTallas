@@ -1,0 +1,93 @@
+{
+ "mut": 0,
+ "cases": [
+  "kvf5_cand"
+ ],
+ "emb_t": null,
+ "res_skew": 0,
+ "rom_mut": "user 1 stage 1 first 28 start 7578 -> 8011 (face start edge 8012)",
+ "c10": {
+  "kvf5_cand": {
+   "filler_contexts": 3,
+   "per_user": {
+    "1": 3,
+    "2": 0,
+    "3": 0
+   },
+   "user0_contexts": 1
+  }
+ },
+ "kvf5_cand": {
+  "H": 1467195,
+  "T": 293439,
+  "ncyc": 29112,
+  "K": 0,
+  "C": 1,
+  "starts": 12,
+  "starts_per_user": {
+   "0": 4,
+   "1": 8,
+   "2": 0,
+   "3": 0
+  },
+  "fires": 82,
+  "fires_per_user": {
+   "0": 45,
+   "1": 37,
+   "2": 0,
+   "3": 0
+  },
+  "emb": 0,
+  "seg": 7,
+  "c7_filler_emb": 0,
+  "c7_bad": 0,
+  "c7_user0": {
+   "emb": 0,
+   "equal_just_computed": 0,
+   "note": "user 0 EMB sends tok_b[0] = the face stage-0 start token (no ss5 result write for user 0)"
+  },
+  "emb_t": 60,
+  "c8_ctxu_mu": [
+   0,
+   3,
+   0,
+   0
+  ],
+  "res_lat": 60,
+  "leaf_entries": 158,
+  "head_identity_window": [
+   1100,
+   3750
+  ],
+  "measured_frame1": {},
+  "compiled": [
+   {
+    "user": 0,
+    "tokens_per_frame": 5,
+    "tok_s": 4089.4
+   },
+   {
+    "user": 1,
+    "tokens_per_frame": 1,
+    "tok_s": 817.9
+   },
+   {
+    "user": 2,
+    "tokens_per_frame": 1,
+    "tok_s": 817.9
+   },
+   {
+    "user": 3,
+    "tokens_per_frame": 1,
+    "tok_s": 817.9
+   }
+  ]
+ },
+ "verdict": "FAIL",
+ "fails": [
+  "kvf5_cand C1 mu faulted: cal [] opf [(9113, '0000', 0)] rxf [] end (0, '000000', 0, 1, '0000')",
+  "kvf5_cand C3 u_cal starts != compiled playback (12 vs 13; missing [(8679, 1, 1, 1, 28, 9)]; extra [])",
+  "kvf5_cand C4 command fires != compiled (got 82 want 86; missing 4 e.g. [(9309, 1, 77884452878022417312513336998365189), (9679, 1, 77884452878022543568678546493771785)]; extra 0 e.g. [])",
+  "kvf5_cand C8 mu native_pos user carrier: (bad, starts u1, u2, u3) = (0, 3, 0, 0)"
+ ]
+}

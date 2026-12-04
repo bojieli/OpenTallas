@@ -469,12 +469,15 @@ function tokenPassPanel(t) {
   const fmt = (x) => Number(x).toLocaleString(undefined, { maximumFractionDigits: 1 });
   const rows = t.cells.map((c) => h('div', { class: 'kv' }, h('b', {}, `${c.users}: ${c.verdict}`),
     ` · ${c.rate} · elements REL ${c.tally.REL} / DIAG ${c.tally.DIAG} / PRICE ${c.tally.PRICE} / MISS ${c.tally.MISS}`));
-  const pts = t.curve.map((p) => `${p.mode} ${p.users}u ${fmt(p.per_user_tok_s)}/user, ${fmt(p.aggregate_tok_s)} agg (${p.per_user_vs_baseline_x}x)`).join(' · ');
+  const line = (p) => `${p.mode} ${p.users}u ${fmt(p.per_user_tok_s)}/user, ${fmt(p.aggregate_tok_s)} agg (${p.per_user_vs_baseline_x}x)`;
+  const pts = t.curve.filter((p) => !p.compiled_only).map(line).join(' · ');
+  const compiled = t.curve.filter((p) => p.compiled_only);
   const base = t.baseline.map((b) => `${b.users}u ${fmt(b.per_user_tok_s)}/user ${fmt(b.aggregate_tok_s)} agg`).join(', ');
   return h('div', { class: 'panel', role: 'note', 'aria-label': 'token pass on release dies' },
     h('div', { class: 'pt' }, h('b', {}, 'Token pass on the release dies'), h('span', {}, `${t.release_die} · ${t.asof}`)),
     ...rows,
     h('div', { class: 'kv', style: 'margin-top:4px' }, h('b', {}, 'MU.CURVE (PRICED until the token pass measures it): '), pts),
+    compiled.length ? h('div', { class: 'kv' }, h('b', {}, 'COMPILED ONLY, not a system rate (filler users unverified on the bound RTL): '), compiled.map(line).join(' · ')) : null,
     h('div', { class: 'kv' }, `baseline: ${t.baseline[0].grade}: ${base}`),
     h('div', { class: 'tp-src' }, `${t.record} · tools/token_pass_status.py · REL = measured on the release die, DIAG = older/diagnostic die`));
 }

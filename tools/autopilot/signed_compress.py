@@ -20,11 +20,25 @@ def sha_stream(fh):
     return h.hexdigest(), n
 
 
+def indexed_units(root):
+    """{"<die>/<unit>"} with an INDEX row; None without an INDEX (a plain directory)"""
+    try:
+        with open(os.path.join(root, "INDEX.tsv")) as fh:
+            rows = [line.split("\t") for line in fh.read().splitlines()[1:]]
+    except FileNotFoundError:
+        return None
+    return {"/".join(c[5].split("/")[-3:-1]) for c in rows if len(c) > 5}
+
+
 def candidates(root, min_bytes, age_s, now=None):
     now = now or time.time()
+    # FLEET-R3 12-03: a unit rtx-pull has not indexed yet is still being verified against its original files: never compress it
+    indexed = indexed_units(root)
     out = []
     for d, dirs, files in os.walk(root):
         dirs[:] = [x for x in dirs if "partial" not in x and not x.startswith("_view")]
+        if indexed is not None and "/".join(os.path.relpath(d, root).split(os.sep)[:2]) not in indexed:
+            continue
         for f in files:
             if not f.endswith((".def", ".spef")):
                 continue

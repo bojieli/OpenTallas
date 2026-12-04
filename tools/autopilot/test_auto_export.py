@@ -279,7 +279,7 @@ def test_pending_late_lec_refresh_preserves_archive_queue_identity(tmp_path, mon
     assert AE.load_ledger()['units']['unrelated'] == unrelated
 
 
-def test_exact_diagnostic_receipt_stops_scan_and_preflight(tmp_path):
+def test_missing_or_diagnostic_source_does_not_block_a_real_defect_does(tmp_path):
     folder = tmp_path / 'case'
     folder.mkdir()
     odb = folder / '6_final.odb'
@@ -290,8 +290,7 @@ def test_exact_diagnostic_receipt_stops_scan_and_preflight(tmp_path):
     raw = json.dumps(rec(odb=str(odb))).encode()
     signoff.write_bytes(raw)
     record = hashlib.sha256(raw).hexdigest()
-    odb_sha = hashlib.sha256(odb.read_bytes()).hexdigest()
-    args = dict(signoff=str(signoff), record=record, odb_sha256=odb_sha)
+    args = dict(signoff=str(signoff), record=record, odb_sha256='a' * 64)
 
     def run(mode, values):
         completed = subprocess.run([sys.executable, '-I', '-', mode, json.dumps(values)],
@@ -300,45 +299,39 @@ def test_exact_diagnostic_receipt_stops_scan_and_preflight(tmp_path):
 
     assert run('signoff-source', args) == [{'state': 'ready'}]
     diagnostic.write_bytes(raw)
-    ref.write_text(json.dumps(dict(schema='opentallas.auto_export.diagnostic_signoff.v1',
-                                   record=record, odb_sha256=odb_sha)))
-    assert run('signoff-source', args) == [{'state': 'diagnostic'}]
-    assert run('scan', dict(hours=1, roots=[str(folder)])) == []
-    assert AE.enqueue(str(diagnostic)) is None
+    ref.write_text(json.dumps(dict(reason='old capture')))
+    assert run('signoff-source', args) == [{'state': 'ready'}]
     signoff.unlink()
-    assert run('signoff-source', args) == [{'state': 'diagnostic'}]
-    assert run('signoff-source', dict(args, odb_sha256='f' * 64)) == [{'state': 'missing'}]
-    diagnostic.write_bytes(raw + b'\n')
+    assert run('signoff-source', args) == [{'state': 'diagnostic', 'source': str(diagnostic)}]
+    diagnostic.unlink()
     assert run('signoff-source', args) == [{'state': 'missing'}]
     signoff.write_bytes(raw + b'\n')
     assert run('signoff-source', args) == [{'state': 'changed'}]
-    assert run('signoff-source', dict(args, record=hashlib.sha256(raw + b'\n').hexdigest())) == [{'state': 'ready'}]
+    ref.write_text(json.dumps(dict(reason='held for native open logical power terminals')))
+    assert run('signoff-source', args)[0]['state'] == 'defect'
+    assert AE.enqueue(str(signoff)) is None
+    assert run('signoff-source', dict(args, counted=True)) == [{'state': 'changed'}]
+    ref.unlink()
+    broken = rec(odb=str(odb))
+    broken.setdefault('checks', {})['pg'] = dict(verdict='FAIL', open_terms=570)
+    signoff.write_text(json.dumps(broken))
+    got, = run('signoff-source', dict(args, record=hashlib.sha256(signoff.read_bytes()).hexdigest()))
+    assert got['state'] == 'ready'                       # open census terms are report-only (COORD 12-03)
 
 
-def test_private_marker_blocks_canonical_report_at_every_export_entry(tmp_path, monkeypatch):
-    import signoff as SO
+def test_a_plain_marker_is_report_only_a_canary_marker_blocks(tmp_path, monkeypatch):
     home = tmp_path / 'home'
     spool = home / AE.SPOOL_REL
     monkeypatch.setenv('OT_AUTO_EXPORT_SPOOL', str(spool))
     monkeypatch.setenv('OT_AUTO_EXPORT', '1')
-
     odb = tmp_path / '6_final.odb'
     odb.write_bytes(b'0' * (2 << 20))
-    payload = rec(odb=str(odb))
-    private = tmp_path / 'private'
-    public = tmp_path / 'public'
-    marked_output = private / 'signoff' / 'signoff.json'
-    ordinary_output = public / 'signoff' / 'signoff.json'
-    for report in (marked_output, ordinary_output):
-        report.parent.mkdir(parents=True)
-        report.write_text(json.dumps(payload))
-
-    # A record left by an old bundle must also be excluded by the host probe.
-    queued = Path(AE.enqueue(str(marked_output)))
-    (private / 'DO_NOT_COUNT').touch()
-    assert SO.auto_export_enqueue(marked_output, payload) is None
-    assert AE.enqueue(str(marked_output)) is None
-    assert list(spool.iterdir()) == [queued]
+    report = tmp_path / 'private' / 'signoff' / 'signoff.json'
+    report.parent.mkdir(parents=True)
+    report.write_text(json.dumps(rec(odb=str(odb))))
+    marker = tmp_path / 'private' / 'DO_NOT_COUNT'
+    marker.write_text('port hold pending')
+    assert AE.enqueue(str(report))
 
     def run(mode, values):
         env = dict(os.environ, HOME=str(home))
@@ -347,12 +340,11 @@ def test_private_marker_blocks_canonical_report_at_every_export_entry(tmp_path, 
         return [json.loads(line) for line in completed.stdout.splitlines()]
 
     unit, = run('spool', {})
-    assert unit['err'] == 'DO_NOT_COUNT sign-off'
-    unit, = run('scan', dict(hours=1, roots=[str(tmp_path)]))
-    assert unit['signoff'] == str(ordinary_output)
-    for report, state in ((marked_output, 'diagnostic'), (ordinary_output, 'ready')):
-        assert run('signoff-source', dict(signoff=str(report), record=hashlib.sha256(report.read_bytes()).hexdigest(),
-                                         odb_sha256='f' * 64)) == [{'state': state}]
+    assert 'err' not in unit
+    marker.write_text('A-CODE canary copy: never count, never export')
+    assert AE.enqueue(str(report)) is None
+    unit, = run('spool', {})
+    assert unit['err'].startswith('marker names a defect / canary')
 
 
 def _late_lec_fixture(tmp_path):

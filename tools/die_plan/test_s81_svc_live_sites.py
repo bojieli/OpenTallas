@@ -123,7 +123,7 @@ def test_actual_type_kit_gen_hook_preserves_default_config(tmp_path, monkeypatch
         if p["type"] == "src":
             p["type"] = tname
     master = "ot_sram_1r1w_32x128_m1_r0c0"
-    (tmp_path / "m.lef").write_text(f"MACRO {master}\n SIZE 8.64 BY 8.64 ;\nEND {master}\n")
+    (tmp_path / "m.lef").write_text(f"MACRO {master}\n SIZE 8.64 BY 8.64 ;\n  PIN VDD\n    USE POWER ;\n    PORT\n      LAYER M5 ;\n        RECT 2.0 0.1 2.12 8.5 ;\n    END\n  END VDD\n  PIN VSS\n    USE GROUND ;\n    PORT\n      LAYER M5 ;\n        RECT 4.0 0.1 4.12 8.5 ;\n    END\n  END VSS\nEND {master}\n")
     (tmp_path / "m_tt.lib").write_text("library(m) {}\n")
     (tmp_path / "m_ff.lib").write_text("library(m_ff) {}\n")
     t = raw["partition_types"][tname]

@@ -2,6 +2,7 @@
 python3 -m pytest -q tools/die_plan/test_gen_phys_core_pg_connect.py"""
 import copy
 import filecmp
+import json
 import sys
 import tempfile
 from pathlib import Path
@@ -12,6 +13,7 @@ import pytest
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import gen_phys  # noqa: E402
+import kit_preflight  # noqa: E402
 import schema  # noqa: E402
 from test_g2 import PAIR  # noqa: E402
 
@@ -153,31 +155,102 @@ def test_default_on_when_unset_and_skips_unlandable_view():
         Q = _P(d, vdd=None, vss=None)
         del Q.types["hd"]["core_pg_connect"]
         mq = gen_phys.type_macros(Q, "hd")
-        t = gen_phys.core_pg_grids(Q, "hd", mq)
-        assert any(s.startswith("# PG-CORECONN-2 (default-on): macro u_b.g_cv[0].u_eA skipped") for s in t)
-        assert "add_pdn_connect -grid {core_pg_M4} -layers {M4 M5}" in "\n".join(t)
-        assert gen_phys.core_pg_unconnected("\n".join(t), mq, strict=False) == []
+        txt = "\n".join(gen_phys.core_pg_grids(Q, "hd", mq))
+        assert "# PG-CORECONN-2 (default-on): macro u_b.g_cv[0].u_eA skipped" in txt
         Q.types["hd"]["core_pg_connect"] = True
         with pytest.raises(ValueError):
             gen_phys.core_pg_grids(Q, "hd", mq)
 
 
-def test_default_on_skips_buried_pg_view_explicit_keeps_it():
-    """PDN-0006 guard for the implicit default: a view whose M5 PG sits under an M6 OBS is skipped (comment) unless
-    the type explicitly opts in."""
+def _obs(d, rects, name="core"):
+    lf = Path(d) / f"{name}.lef"
+    body = "".join(f"      RECT {r} ;\n" for r in rects)
+    lf.write_text(lf.read_text().replace(f"END {name}\n", f"  OBS\n    LAYER M6 ;\n{body}  END\nEND {name}\n"))
+    return lf
+
+
+CORE = (4.32, 4.32)
+# tile M6 straps in the type frame: VSS centre 4.32 + 1.968 + k x 4.32, VDD 0.384 above; at origin y = 20.0 the macro
+# sees VSS bands at 4.176 + k x 4.32 - 0.144 and VDD 0.384 higher (k = -1..)
+BAND = [round(6.288 - 20.0 + 4.32 * k, 3) for k in range(4, 7)]
+ALIGNED = [f"0.0 {c + sh - 0.132:.3f} 20.0 {c + sh + 0.156:.3f}" for c in BAND for sh in (0.0, 0.384)]
+BETWEEN = [f"0.0 {c + 1.5:.3f} 20.0 {c + 1.788:.3f}" for c in BAND]
+
+
+def _one(d, obs, name="core"):
+    lf = _lef(d, name)
+    if obs:
+        _obs(d, obs, name)
+    return [("u_core", name, lf, None, 10.0, 20.0, "R0")]
+
+
+@pytest.mark.parametrize("obs", [[], ["3.0 2.0 3.05 2.1", "10.0 0.0 12.0 10.0"], BETWEEN])
+def test_obs_on_the_strap_layer_that_leaves_straps_over_the_pins_lands(obs):
+    """PG-CORECONN-4 passing control: strap-layer OBS that does not cut every strap over the pins (COL3, S81 xrt) keeps
+    the macro grid by default (PG-CORECONN-2 skipped it on the layer name alone)."""
     with tempfile.TemporaryDirectory() as d:
-        P = _P(d)
-        del P.types["hd"]["core_pg_connect"]
-        lf = Path(d) / "core.lef"
-        lf.write_text(lf.read_text().replace("END core\n", "  OBS\n    LAYER M6 ;\n      RECT 0 0 20 10 ;\n  END\nEND core\n"))
-        assert gen_phys.macro_obs_layers(lf) == {"M6"}
-        mac = gen_phys.type_macros(P, "hd")
+        mac = _one(d, obs)
+        P = SimpleNamespace(types={"hd": dict(outline_um=[100.0, 100.0])})
         txt = "\n".join(gen_phys.core_pg_grids(P, "hd", mac))
-        assert "buried under OBS on M6" in txt
-        assert "-layers {M5 M6}" not in txt and "-layers {M4 M5}" in txt
-        assert gen_phys.core_pg_unconnected(txt, mac, strict=False) == []
-        P.types["hd"]["core_pg_connect"] = True          # explicit opt-in keeps the old (strict) landing
-        assert "-layers {M5 M6}" in "\n".join(gen_phys.core_pg_grids(P, "hd", mac))
+        assert "add_pdn_connect -grid {core_pg_M5} -layers {M5 M6}" in txt and "skipped" not in txt
+        assert gen_phys.core_pg_unreached(gen_phys.PDN, mac, CORE) == ([], [])
+
+
+@pytest.mark.parametrize("obs", [["0 0 20 10"], ALIGNED])
+def test_pins_no_strap_reaches_are_dead(obs):
+    """Failing control: a blanket OBS, or the child's own straps as OBS on the tile strap phase (qfd_tile: free runs
+    remain between them, but no tile strap is there): both supplies dead; moved off phase (half a pitch) it lands."""
+    with tempfile.TemporaryDirectory() as d:
+        mac = _one(d, obs)
+        dead, _ = gen_phys.core_pg_unreached(gen_phys.PDN, mac, CORE)
+        assert dead == [("u_core", "M6", "VDD/VSS")]
+        if obs is ALIGNED:
+            moved = [(mac[0][0], mac[0][1], mac[0][2], None, 10.0, 22.16, "R0")]
+            assert gen_phys.core_pg_unreached(gen_phys.PDN, moved, CORE)[0] == []
+
+
+def test_polygon_obs_blankets_like_rects():
+    assert gen_phys._polygon_slabs([(0, 0), (4, 0), (4, 2), (2, 2), (2, 4), (0, 4)]) == [(0, 0, 4, 2), (0, 2, 2, 4)]
+
+
+@pytest.mark.parametrize("flag,obs,why", [
+    (None, [], None), (None, BETWEEN, None),
+    (None, ["0 0 20 10"], "no tile M6 strap reaches the pins at this placement; no macro grid"),
+    (None, ALIGNED, "no tile M6 strap reaches the pins at this placement; no macro grid"),
+    (True, ALIGNED, "no tile M6 strap reaches the pins at this placement; macro grid emitted"),
+    (False, [], "no macro grid; core_pg_connect=false"),
+    (None, "nopins", "no connect layer; no macro grid")])
+def test_kit_generation_reports_unreachable_macros_and_never_refuses(monkeypatch, capsys, flag, obs, why):
+    """Generator level (write_type_kit): the default kit lands a reachable core's pins with no finding; a core no
+    strap reaches, without a connect layer, or under core_pg_connect: false generates all the same, with the warning
+    line, pg_macro_reach.json and the kit_preflight report."""
+    P = schema.Plan(copy.deepcopy(PAIR))
+    with tempfile.TemporaryDirectory() as d:
+        if obs == "nopins":
+            mac = [("u_core", "core", _lef(d, "core", None, None), None, 10.0, 20.0, "R0")]
+        else:
+            mac = _one(d, obs)
+        if flag is not None:
+            P.types["fa"]["core_pg_connect"] = flag
+        lib = Path(d) / "core_tt.lib"
+        lib.write_text("library (core_tt) {\n  cell (core) {\n    area : 200 ;\n  }\n}\n")
+        (Path(d) / "core_ff.lib").write_text(lib.read_text().replace("core_tt", "core_ff"))
+        monkeypatch.setattr(gen_phys, "type_macros", lambda P_, tn, root=None: [mac[0][:3] + (str(lib),) + mac[0][4:]])
+        gen_phys.write_type_kit(P, "fa", Path(d) / "kit", [])
+        kd = Path(d) / "kit/fa"
+        pdn, err = (kd / "pdn.tcl").read_text(), capsys.readouterr().err
+        report = [l for l in kit_preflight.macro_pg_connect(kd) if l.startswith("PG-MACRO-UNREACHABLE")]
+        if why is None:
+            assert "add_pdn_connect -grid {core_pg_M5} -layers {M5 M6}" in pdn
+            assert not (kd / "pg_macro_reach.json").exists() and "PG-MACRO-UNREACHABLE" not in err and not report
+            return
+        f, = json.loads((kd / "pg_macro_reach.json").read_text())["findings"]
+        assert (f["type"], f["macro"], f["master"], f["net"]) == ("fa", "u_core", "core", "VDD/VSS")
+        assert why in f["reason"]
+        assert report == [gen_phys.core_pg_reach_line(f)] and report[0] in err.splitlines()
+        assert ("add_pdn_connect -grid {core_pg_M5}" in pdn) == (flag is True)
+        if flag is None:
+            assert "# PG-CORECONN-2 (default-on): macro u_core skipped" in pdn
 
 
 def _m7_lef(d, name="m7top", m6=False, obs_m7=True):

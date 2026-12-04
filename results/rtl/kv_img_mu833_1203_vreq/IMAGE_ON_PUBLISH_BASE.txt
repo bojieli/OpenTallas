@@ -1,0 +1,3 @@
+Boot image recompiled on the whole-die K3HGR + VREQ + issue-phase bind (plan_row_KV-BOOT-VREQ-PHASE-K3HGR 7a1ae2437885, base
+plan_row_KV-PUB-K3HGR 5ead0ad4b5f4; strict bind 0 errors 93 types, latency 2746/2746 passed, 0 unobserved): all targets,
+boot_bundle.json, d2d_cal_image.svh and vport_dq_pads.json byte-identical to the image of record (epyc7 KV-BOOT/img_k3hgr).

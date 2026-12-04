@@ -2139,6 +2139,8 @@ SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["c
 # slew 2800 ps, -785.8).  true = one repair_design (max wire tap_reset_split_repair_wire_um, default 300) right after the
 # split (tap_reset_split.tcl OT_TAP_RESET_SPLIT_REPAIR); buffers only, 0 cycles, LEC unchanged.  Absent = unchanged.
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["clock"]["properties"]["tap_reset_split_repair"] = {"type": "boolean"}
+# KV-C3PC-R4 RSPLIT-DEEP 12-03: INV/BUF levels tap_reset_split.tcl walks to the async sinks (default 4).
+SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["clock"]["properties"]["tap_reset_split_depth"] = {"type": "integer", "minimum": 4}
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["clock"]["properties"]["tap_reset_split_repair_wire_um"] = {
     "type": "number", "exclusiveMinimum": 0}
 # R-CLOCK (HOLD-TAP-1 11-13): the build is opt-in, pregrt_ff_hold true (COORD 07:2x); pregrt_hold_guard_ps = the
@@ -2338,6 +2340,7 @@ _B["r_dly_lockup"] = {"type": "object", "additionalProperties": {"type": "object
     "seg": {"type": "integer", "minimum": 1}, "tail_groups": {"type": "integer", "minimum": 0}, "pad_min_stations": {"type": "integer", "minimum": 0},
     "inst_seg": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 1}},
     "r2r_margin_ps": {"type": "number", "minimum": 0, "maximum": 100},
+    "no_latch": {"type": "object", "additionalProperties": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 3}}},
     "out_latch_re": {"type": "string", "minLength": 1}}}}   # XTAP-C 11-20 (gen_phys dly_lockup_cfg, kit_dly_lockup.py); out_latch_re: LANDFACE 11-29
 _B["pad_chain_pitch_cap_um"] = {"type": "number", "exclusiveMinimum": 0}   # PAD-PITCH-CAP 11-20 (FABLE-CBC-QK-0130 s3, gen_phys pad_chain_pitch_cap_um, pad_chain_site.tcl)
 _B["relay_mid_tail"] = {"type": "boolean"}
@@ -2738,6 +2741,11 @@ SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["r
     "type": "object", "additionalProperties": False, "required": ["line_um"], "properties": {
         "line_um": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2}},
         "order": {"enum": ["asc", "desc"]}, "note": {"type": "string"}}}}
+# KV-PCIN-R2 12-03 (opt-in, class MERGED-TRANSPORT-COPY): ot_dp_dly instance-name regexes emitted as ot_dp_dly_keep in the
+# private kit copy of the bound module (bind.py kit-rtl -> kit_transport_keep.py; 0 added cycles); absent = byte-identical
+SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["transport_keep"] = {
+    "type": "array", "items": {"type": "string", "minLength": 1}}
+
 # S81-LNB-1 11-08 (opt-in, class LN-BROADCAST): per-lane kept copies of the S81 vp coefficient words and per-lane reset
 # relay bits in the private kit copy of the bound module (bind.py kit-rtl -> kit_ln_copies.py; 0 added cycles)
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["ln_copies"] = {

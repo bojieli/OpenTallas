@@ -4020,6 +4020,10 @@
        "tap_reset_split_repair": {
         "type": "boolean"
        },
+       "tap_reset_split_depth": {
+        "type": "integer",
+        "minimum": 4
+       },
        "tap_reset_split_repair_wire_um": {
         "type": "number",
         "exclusiveMinimum": 0
@@ -8760,6 +8764,13 @@
        }
       }
      },
+     "transport_keep": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
      "ln_copies": {
       "type": [
        "boolean",
@@ -11746,6 +11757,17 @@
         "type": "number",
         "minimum": 0,
         "maximum": 100
+       },
+       "no_latch": {
+        "type": "object",
+        "additionalProperties": {
+         "type": "array",
+         "minItems": 1,
+         "items": {
+          "type": "string",
+          "minLength": 3
+         }
+        }
        },
        "out_latch_re": {
         "type": "string",

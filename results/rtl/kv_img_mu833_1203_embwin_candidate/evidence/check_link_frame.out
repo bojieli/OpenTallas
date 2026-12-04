@@ -1,0 +1,170 @@
+{
+ "model_windows_F3": {
+  "F": 3,
+  "starts": [
+   2003,
+   297445,
+   592887
+  ],
+  "H": 880317,
+  "aggregate_tok_s": 8178.9,
+  "latency_user_tok_s": 4089.4,
+  "op_latency": null,
+  "check_link": [
+   "link: o_proj issues at layer edge 2199, before the KV RESULT is visible at 2738",
+   "link: compute-die attention op (375, 2191) != link calendar (q send 599, attention end 2769)"
+  ],
+  "link_record": {
+   "q_send": 599,
+   "attn_end": 2769,
+   "kv_result_last_arrive": 2722,
+   "kv_result_visible": 2738,
+   "o_proj_issue": 2199,
+   "attention_seg_issue": 383,
+   "attention_op": [
+    375,
+    2191
+   ]
+  },
+  "check_unit_windows": "PASS",
+  "check_layer_commands": "PASS",
+  "layer_commands_checked": 3024,
+  "layer_commands_waiting": 72
+ },
+ "link_windows_F2": {
+  "F": 2,
+  "starts": [
+   2003,
+   4006,
+   6009
+  ],
+  "H": 586878,
+  "aggregate_tok_s": 10223.6,
+  "latency_user_tok_s": 4089.4,
+  "op_latency": {
+   "rmsnorm1": 15,
+   "qkv": 483,
+   "qknorm_rope": 101,
+   "attention": 2170
+  },
+  "check_link": "PASS",
+  "link_record": {
+   "q_send": 599,
+   "attn_end": 2769,
+   "kv_result_last_arrive": 2722,
+   "kv_result_visible": 2738,
+   "o_proj_issue": 2777,
+   "attention_seg_issue": 607,
+   "attention_op": [
+    599,
+    2769
+   ]
+  },
+  "check_unit_windows": "PASS",
+  "check_layer_commands": "PASS",
+  "layer_commands_checked": 2520,
+  "layer_commands_waiting": 604
+ },
+ "link_windows_F3": {
+  "F": 3,
+  "starts": [
+   2003,
+   297445,
+   592887
+  ],
+  "H": 880317,
+  "aggregate_tok_s": 8178.9,
+  "latency_user_tok_s": 4089.4,
+  "op_latency": {
+   "rmsnorm1": 15,
+   "qkv": 483,
+   "qknorm_rope": 101,
+   "attention": 2170
+  },
+  "check_link": "PASS",
+  "link_record": {
+   "q_send": 599,
+   "attn_end": 2769,
+   "kv_result_last_arrive": 2722,
+   "kv_result_visible": 2738,
+   "o_proj_issue": 2777,
+   "attention_seg_issue": 607,
+   "attention_op": [
+    599,
+    2769
+   ]
+  },
+  "check_unit_windows": "PASS",
+  "check_layer_commands": "PASS",
+  "layer_commands_checked": 3024,
+  "layer_commands_waiting": 204
+ },
+ "link_windows_F4": {
+  "F": 4,
+  "starts": [
+   2003,
+   297445,
+   592887
+  ],
+  "H": 1173756,
+  "aggregate_tok_s": 7156.5,
+  "latency_user_tok_s": 4089.4,
+  "op_latency": {
+   "rmsnorm1": 15,
+   "qkv": 483,
+   "qknorm_rope": 101,
+   "attention": 2170
+  },
+  "check_link": "PASS",
+  "link_record": {
+   "q_send": 599,
+   "attn_end": 2769,
+   "kv_result_last_arrive": 2722,
+   "kv_result_visible": 2738,
+   "o_proj_issue": 2777,
+   "attention_seg_issue": 607,
+   "attention_op": [
+    599,
+    2769
+   ]
+  },
+  "check_unit_windows": "PASS",
+  "check_layer_commands": "PASS",
+  "layer_commands_checked": 3528,
+  "layer_commands_waiting": 164
+ },
+ "link_windows_F5": {
+  "F": 5,
+  "starts": [
+   2003,
+   297445,
+   592887
+  ],
+  "H": 1467195,
+  "aggregate_tok_s": 6543.1,
+  "latency_user_tok_s": 4089.4,
+  "op_latency": {
+   "rmsnorm1": 15,
+   "qkv": 483,
+   "qknorm_rope": 101,
+   "attention": 2170
+  },
+  "check_link": "PASS",
+  "link_record": {
+   "q_send": 599,
+   "attn_end": 2769,
+   "kv_result_last_arrive": 2722,
+   "kv_result_visible": 2738,
+   "o_proj_issue": 2777,
+   "attention_seg_issue": 607,
+   "attention_op": [
+    599,
+    2769
+   ]
+  },
+  "check_unit_windows": "PASS",
+  "check_layer_commands": "PASS",
+  "layer_commands_checked": 4032,
+  "layer_commands_waiting": 164
+ }
+}

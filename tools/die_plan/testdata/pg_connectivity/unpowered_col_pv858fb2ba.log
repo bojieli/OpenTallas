@@ -1,0 +1,38 @@
+# excerpt: pg_connectivity.tcl on s81 col_h9_r2 pv858fb2ba 6_final.odb sha256 326a8bea15b9 (epyc13, 2026-12-03, openroad/orfs:asap7lock-ot5); PGCHK lines + PSM-0038 (first 25) / 0039 / 0069
+PGCHK NET VDD POWER sshapes=1751851 bterms=1 iterms=3173712
+PGCHK NET VSS GROUND sshapes=1749858 bterms=1 iterms=3173712
+PGCHK INSTS total=3173712 macros=75 macros_without_supply_pin=0 open_macro_supply_iterms=0 open_stdcell_supply_iterms=0
+[WARNING PSM-0038] Unconnected shape on net VDD at (265.824um, 963.363um) - (265.944um, 1153.461um), layer: M5.
+[WARNING PSM-0038] Unconnected shape on net VDD at (270.144um, 963.363um) - (270.264um, 1153.461um), layer: M5.
+[WARNING PSM-0038] Unconnected shape on net VDD at (274.464um, 963.363um) - (274.584um, 1153.461um), layer: M5.
+[WARNING PSM-0038] Unconnected shape on net VDD at (278.784um, 963.363um) - (278.904um, 1153.461um), layer: M5.
+[WARNING PSM-0038] Unconnected shape on net VDD at (283.104um, 963.363um) - (283.224um, 1153.461um), layer: M5.
+[WARNING PSM-0038] Unconnected shape on net VDD at (287.424um, 963.363um) - (287.544um, 1153.461um), layer: M5.
+[WARNING PSM-0038] Unconnected shape on net VDD at (291.744um, 963.363um) - (291.864um, 1153.461um), layer: M5.
+[WARNING PSM-0038] Unconnected shape on net VDD at (296.064um, 963.363um) - (296.184um, 1153.461um), layer: M5.
+[WARNING PSM-0038] Unconnected shape on net VDD at (300.384um, 963.363um) - (300.504um, 1153.461um), layer: M5.
+[WARNING PSM-0038] Unconnected shape on net VDD at (304.704um, 963.363um) - (304.824um, 1153.461um), layer: M5.
+[WARNING PSM-0038] Unconnected shape on net VDD at (309.024um, 963.363um) - (309.144um, 1153.461um), layer: M5.
+[WARNING PSM-0038] Unconnected shape on net VDD at (313.344um, 963.363um) - (313.464um, 1153.461um), layer: M5.
+[WARNING PSM-0038] Unconnected shape on net VDD at (317.664um, 963.363um) - (317.784um, 1153.461um), layer: M5.
+[WARNING PSM-0038] Unconnected shape on net VDD at (321.984um, 963.363um) - (322.104um, 1153.461um), layer: M5.
+[WARNING PSM-0038] Unconnected shape on net VDD at (326.304um, 963.363um) - (326.424um, 1153.461um), layer: M5.
+[WARNING PSM-0038] Unconnected shape on net VDD at (330.624um, 963.363um) - (330.744um, 1153.461um), layer: M5.
+[WARNING PSM-0038] Unconnected shape on net VDD at (334.944um, 963.363um) - (335.064um, 1153.461um), layer: M5.
+[WARNING PSM-0038] Unconnected shape on net VDD at (339.264um, 963.363um) - (339.384um, 1153.461um), layer: M5.
+[WARNING PSM-0038] Unconnected shape on net VDD at (343.584um, 963.363um) - (343.704um, 1153.461um), layer: M5.
+[WARNING PSM-0038] Unconnected shape on net VDD at (347.904um, 963.363um) - (348.024um, 1153.461um), layer: M5.
+[WARNING PSM-0038] Unconnected shape on net VDD at (352.224um, 963.363um) - (352.344um, 1153.461um), layer: M5.
+[WARNING PSM-0038] Unconnected shape on net VDD at (356.544um, 963.363um) - (356.664um, 1153.461um), layer: M5.
+[WARNING PSM-0038] Unconnected shape on net VDD at (360.864um, 963.363um) - (360.984um, 1153.461um), layer: M5.
+[WARNING PSM-0038] Unconnected shape on net VDD at (365.184um, 963.363um) - (365.304um, 1153.461um), layer: M5.
+[WARNING PSM-0038] Unconnected shape on net VDD at (369.504um, 963.363um) - (369.624um, 1153.461um), layer: M5.
+[WARNING PSM-0039] Unconnected instance u_bound.u_u_e13w.u_view.u_c/VDD at location (363.084um, 1058.412um).
+[WARNING PSM-0039] Unconnected instance u_bound.u_u_e13e.u_view.u_c/VDD at location (821.700um, 1058.412um).
+[ERROR PSM-0069] Check connectivity failed on VDD.
+PGCHK PSM net=VDD mode=bterm rc=1 msg=PSM-0069
+[WARNING PSM-0039] Unconnected instance u_bound.u_u_e13w.u_view.u_c/VSS at location (362.892um, 1058.412um).
+[WARNING PSM-0039] Unconnected instance u_bound.u_u_e13e.u_view.u_c/VSS at location (821.892um, 1058.412um).
+[ERROR PSM-0069] Check connectivity failed on VSS.
+PGCHK PSM net=VSS mode=bterm rc=1 msg=PSM-0069
+PGCHK VERDICT FAIL psm_VDD_unconnected,psm_VSS_unconnected

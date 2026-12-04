@@ -39,20 +39,31 @@ while {[gets $file row] >= 0} {
 close $file
 if {![llength $resolved]} { error "No native clock terminals to measure" }
 
-# Initialize the timing graph explicitly before querying pin properties.
+# Query the actual source-to-pin path end. Pin-wide arrival_min can report the
+# unconstrained default (zero) for this combinational input endpoint.
 set source_name root
 if {[info exists ::env(NATIVE_CLOCK_SOURCE)]} { set source_name $::env(NATIVE_CLOCK_SOURCE) }
 set root [get_ports $source_name]
 if {[llength $root] != 1} { error "Missing clock source $source_name" }
-report_checks -from $root -to [lindex [lindex $resolved 0] 3] \
-    -path_delay min_max -group_path_count 1 -unconstrained
-set file [open $::env(NATIVE_ARRIVALS_OUT) w]
+
+proc native_path_arrival {root pin mode} {
+    set paths [find_timing_paths -from $root -to $pin -path_delay $mode \
+                   -group_path_count 1 -endpoint_path_count 1 -unconstrained]
+    if {[llength $paths] != 1} {
+        error "Expected a unique source to endpoint path in mode $mode"
+    }
+    set path [lindex $paths 0]
+    return [sta::time_sta_ui [sta::PathEnd_data_arrival_time $path]]
+}
+
+set output $::env(NATIVE_ARRIVALS_OUT)
+set file [open "${output}.partial" w]
 puts $file "tap\tpartition\tpin\tedge\tearly_ps\tlate_ps\tslew_max_ps"
 foreach resolved_pin $resolved {
     lassign $resolved_pin tap part terminal pin
     foreach edge {rise fall} {
-        set early [get_property $pin arrival_min_$edge]
-        set late [get_property $pin arrival_max_$edge]
+        set early [native_path_arrival $root $pin min_$edge]
+        set late [native_path_arrival $root $pin max_$edge]
         set slew [get_property $pin slew_max_$edge]
         if {![string is double -strict $early] || ![string is double -strict $late]
             || ![string is double -strict $slew] || abs($early) >= 1.0e9
@@ -63,4 +74,5 @@ foreach resolved_pin $resolved {
     }
 }
 close $file
+file rename -force "${output}.partial" $output
 puts "OT_NATIVE_ROUTED_ARRIVALS $corner [llength $resolved]"

@@ -1,0 +1,8 @@
+{
+ "schema": "opentallas.lef_geometry.v1",
+ "master": "dsdv_gunit_l5f",
+ "lefs": {
+  "6485054e0a72558fd92c5ec65348b879ffdc64c700f3f51495d79b71d8c00529": "165017c64c9733b3"
+ },
+ "evidence": "6485054e0a72 from epyc7:/srv/opentallas-scratch2/claude/S81-INT-R3-SETTLE/l5f/dsdv_gunit_l5f_known_stage/run/results/asap7/kl_dsdv_gunit_l5f_known_stage/base/dsdv_gunit_l5f.lef (the LEF files signed-store records of this core list, read 2026-12-03, sha256 checked)"
+}

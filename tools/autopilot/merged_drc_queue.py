@@ -14,6 +14,7 @@ UNVERIFIABLE / ERROR rows leave a new record pending (not counted).
 """
 import argparse
 import fcntl
+import hashlib
 import json
 import os
 import re
@@ -21,12 +22,27 @@ import shlex
 import subprocess
 import sys
 import time
+import uuid
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 for p in (HERE, HERE.parent / "fleet", HERE.parent / "die_plan"):
     sys.path.insert(0, str(p))
 import merged_drc_gate as G  # noqa: E402
+
+
+class _Lazy:
+    """view_sources, imported on first use: a runner copy without it still runs, only without flags and exact picks"""
+
+    def __getattr__(self, name):
+        import view_sources
+        return getattr(view_sources, name)
+
+
+VS = _Lazy()
+VIEW_REPO = os.environ.get("MDRC_VIEW_REPO", "/srv/opentallas-scratch2/git/OpenTallas.git")      # on HUB; '' = not asked
+VIEW_REV = os.environ.get("MDRC_VIEW_REV", "main")
+VIEW_STORE = os.environ.get("MDRC_VIEW_STORE", "~/coord/signed-store")                            # on HUB; '' = not asked
 
 EXPORT = Path(os.environ.get("MDRC_EXPORT", "/home/ubuntu/signed-export-1114"))
 HOST = os.environ.get("MDRC_HOST", "epyc2")
@@ -38,7 +54,7 @@ CORE_STORE = Path(os.environ.get("MDRC_CORE_STORE", "/home/ubuntu/mdrc-core-stor
 STATE = Path(os.environ.get("MDRC_STATE", str(Path.home() / ".local/state/ot-merged-drc")))
 SSH = ["ssh", "-o", "BatchMode=yes", "-o", "ControlPath=none", "-o", "ConnectTimeout=20"]
 TOOLS = ("merged_drc_record.py", "mdrc_extract.py", "merged_gds_drc.py", "merged_gds_drc_pya.py", "abstract_exact.py",
-         "abstract_detail.py", "kvpc_exact_m45.py", "merged_net_witness.py", "merged_net_witness_odb.py")
+         "abstract_detail.py", "kvpc_exact_m45.py", "merged_net_witness.py", "merged_net_witness_odb.py", "view_sources.py")
 
 
 def sh(host, cmd, stdin=None, timeout=900):
@@ -54,11 +70,13 @@ def exports(export=EXPORT):
         row = dict(zip(head, line.split("\t")))
         d = Path(os.path.dirname(row.get("rtx_db") or "/nonexistent/x"))
         try:
-            rec = json.loads((d / "signoff.json").read_text())
+            raw = (d / "signoff.json").read_bytes()
+            rec = json.loads(raw)
         except (OSError, ValueError):
             continue
         m = re.search(r"(?:^|\s)([\w.-]+):(/\S+?)(?:signoff\.json)?(?:\s|$)", row.get("src") or "")
         out.append(dict(die=row["die"], element=row["element"], odb_sha=row["sha256"], record=row.get("record") or "",
+                        signoff_sha=hashlib.sha256(raw).hexdigest(),     # older index rows leave record empty
                         dir=str(d), where="%s:%s" % (m.group(1), os.path.dirname(m.group(2) + "signoff.json")) if m else "-",
                         signoff=rec))
     return out
@@ -96,6 +114,42 @@ def note_tried(u, units):
     """remember which core candidates the last run saw, so an unchanged set is not re-run every cycle"""
     STATE.mkdir(parents=True, exist_ok=True)
     (STATE / ("tried-" + u["odb_sha"][:16])).write_text(json.dumps(sorted(core_exports(units, set(G.mgd_hard_macros(u["signoff"]))))))
+
+
+def held(u, text):
+    """True when lanes/COUNT-DO-NOT-COUNT.tsv holds this unit's database as a known defect (by sign-off directory, or by its ODB sha beside the
+    design name): its merged DRC can never make it count.  Pending-check holds are not known defects and stay queued."""
+    for line in text.splitlines():
+        f = line.split("\t")
+        if len(f) < 3 or f[1] != "HOLD" or not f[2].startswith("KNOWN-DEFECT"):
+            continue
+        if u["where"] != "-" and (u["where"].rstrip("/") + "/").startswith(f[0].rstrip("/") + "/"):
+            return True
+        if u["odb_sha"][:8] in f[2] and u["element"] in line:
+            return True
+    return False
+
+
+def hub_holds():
+    return sh(HUB, "cat ~/coord/lanes/COUNT-DO-NOT-COUNT.tsv 2>/dev/null || true")
+
+
+def held(u, text):
+    """True when lanes/COUNT-DO-NOT-COUNT.tsv holds this unit's database as a known defect (by sign-off directory, or by its ODB sha beside the
+    design name): its merged DRC can never make it count.  Pending-check holds are not known defects and stay queued."""
+    for line in text.splitlines():
+        f = line.split("\t")
+        if len(f) < 3 or f[1] != "HOLD" or not f[2].startswith("KNOWN-DEFECT"):
+            continue
+        if u["where"] != "-" and (u["where"].rstrip("/") + "/").startswith(f[0].rstrip("/") + "/"):
+            return True
+        if u["odb_sha"][:8] in f[2] and u["element"] in line:
+            return True
+    return False
+
+
+def hub_holds():
+    return sh(HUB, "cat ~/coord/lanes/COUNT-DO-NOT-COUNT.tsv 2>/dev/null || true")
 
 
 def pending(units, rows, since=G.SINCE):
@@ -149,10 +203,104 @@ def push(src_dir, dst):
             if subprocess.run(SSH + [HOST, "test -s " + q]).returncode == 0:
                 continue
             z = subprocess.Popen(["nice", "zstd", "-1", "-q", "-c", p], stdout=subprocess.PIPE)
-            subprocess.run(SSH + [HOST, "zstd -d -q -f -o %s.tmp && mv %s.tmp %s" % (q, q, q)], stdin=z.stdout, check=True,
-                           timeout=3600)
+            # FLEET-R3 12-03: records that share a core push the same file at once; one temporary name per push, renamed into
+            # place (cbn_q00: the second `mv core/.../6_final.odb.tmp` found nothing and the record's run died)
+            t = shlex.quote(dst + "/" + f + ".tmp." + uuid.uuid4().hex)
+            subprocess.run(SSH + [HOST, "zstd -d -q -f -o %s && mv -f %s %s || { rm -f %s; exit 1; }" % (t, t, q, t)],
+                           stdin=z.stdout, check=True, timeout=3600)
             if z.wait():
                 raise RuntimeError("zstd failed on %s" % p)
+
+
+_REGISTRY = {}
+
+
+def view_registry(masters, units):
+    """view_sources entries of `masters`: the view directories of the hub repository and signed-record store (scanned there)
+    plus MDRC_VIEW_SOURCES files; child sign-off records resolved to database sha256 through the signed-export index"""
+    want = sorted(set(masters))
+    todo = [m for m in want if m not in _REGISTRY]
+    if todo:
+        found = []
+        if VIEW_REPO:
+            cmd = "python3 -I - scan --git %s --rev %s --masters %s" % (shlex.quote(VIEW_REPO), shlex.quote(VIEW_REV),
+                                                                         shlex.quote(",".join(todo)))
+            if VIEW_STORE:
+                cmd += " --store %s" % shlex.quote(VIEW_STORE)
+            found = json.loads(sh(HUB, cmd, tool_src("view_sources.py").read_text()))["entries"]
+        for extra in filter(None, os.environ.get("MDRC_VIEW_SOURCES", "").split(":")):
+            found += [e for e in VS.load(extra) if e["master"] in todo]
+        record_odb = {u["signoff_sha"]: u["odb_sha"] for u in units if u.get("signoff_sha")}
+        record_odb.update((u["record"], u["odb_sha"]) for u in units if u.get("record"))
+        VS.resolve_index(found, record_odb)
+        for m in todo:
+            _REGISTRY[m] = [e for e in found if e["master"] == m]
+    return [e for m in want for e in _REGISTRY[m]]
+
+
+def file_sha(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 22), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def store_shas(store=None):
+    """-> {sha256 of a stored 6_final.odb: its directory}; hashes are kept in STATE by path, size and mtime"""
+    store = Path(store or CORE_STORE)
+    cache = STATE / "store-sha.json"
+    try:
+        known = json.loads(cache.read_text())
+    except (OSError, ValueError):
+        known = {}
+    out, new = {}, False
+    for d in sorted(store.glob("*__*")) if store.is_dir() else ():
+        odb = d / "6_final.odb"
+        if not odb.is_file():
+            continue
+        st = odb.stat()
+        key = "%s:%d:%d" % (odb, st.st_size, st.st_mtime_ns)
+        if key not in known:
+            known[key], new = file_sha(odb), True
+        out[known[key]] = str(d)
+    if new:
+        try:
+            STATE.mkdir(parents=True, exist_ok=True)
+            cache.write_text(json.dumps(known))
+        except OSError:
+            pass
+    return out
+
+
+def exact_offer(u, units, store=None):
+    """what the run is given beside the usual builds, so a view that names its database can take it: -> (view registry,
+    {<master>__<sha256>: directory} of the databases the views can name that are exported or stored here).  Any failure
+    offers nothing: the run then is exactly the usual one, flagged unknown"""
+    try:
+        macros = G.mgd_hard_macros(u["signoff"])
+        reg = view_registry(macros, units)
+        libs = VS.parent_libs(u["signoff"])
+        wanted = {m: VS.possible(m, reg, libs.get(m)) for m in macros}
+        have = {x["odb_sha"]: x["dir"] for x in units if os.path.isfile(os.path.join(x["dir"], "6_final.odb"))}
+        if any(wanted.values()):
+            have.update(store_shas(store))
+        return reg, {"%s__%s" % (m, d): have[d] for m, ds in wanted.items() for d in ds if d in have}
+    except Exception as e:  # noqa: BLE001 - never a gate
+        print("MDRC exact builds not offered for %s: %s: %s" % (u.get("element"), type(e).__name__, e), flush=True)
+        return [], {}
+
+
+def exact_mark(record):
+    """ledger column 10, informative only: exact=<true|false|unknown>;<master>=<database the view names>:<database judged>"""
+    static = record.get("static") or {}
+    if not static:
+        return "exact=unknown"
+    mark = "exact=%s;%s" % (record.get("exact") or "unknown", ";".join(
+        "%s=%s:%s" % (m, s.get("view_src_odb_sha256") or "-", s.get("core_odb_sha256") or "-") for m, s in sorted(static.items())))
+    if record.get("exact_reason"):
+        mark += ";reason=" + re.sub(r"\s+", " ", str(record["exact_reason"]))[:300]
+    return mark
 
 
 def row_of(u, record, date):
@@ -160,7 +308,7 @@ def row_of(u, record, date):
     verdict = {"NA": "PASS", "STATIC": "ERROR"}.get(verdict, verdict)
     detail = re.sub(r"\s+", " ", str(record.get("why") or ""))[:500]
     tool = str(((record.get("mgd") or {}).get("tool_sha256")) or "")[:12]       # which merged_gds_drc.py judged it
-    return [u["odb_sha"], u["record"], u["where"], u["die"], u["element"], verdict, detail, date, tool]
+    return [u["odb_sha"], u["record"], u["where"], u["die"], u["element"], verdict, detail, date, tool, exact_mark(record)]
 
 
 def dnc_line(u, record, date):
@@ -210,9 +358,141 @@ def hub_rows():
     return [f for f in (l.split("\t") for l in text.splitlines() if not l.startswith("#")) if len(f) >= 6]
 
 
+AUDIT_REMOTE = r'''
+def audit_scan(root):
+    import glob, hashlib, json, os, time
+    done = {}
+
+    def digest(path):
+        if path not in done:                      # the same core serves many records
+            h = hashlib.sha256()
+            with open(path, "rb") as fh:
+                for chunk in iter(lambda: fh.read(1 << 22), b""):
+                    h.update(chunk)
+            done[path] = h.hexdigest()
+        return done[path]
+    for f in sorted(glob.glob(os.path.join(root, "*", "record.json"))):
+        d = os.path.dirname(f)
+        try:
+            rec = json.load(open(f))
+        except (OSError, ValueError):
+            continue
+        if rec.get("verdict") not in ("PASS", "NA"):
+            continue
+        try:
+            views = json.load(open(os.path.join(d, "p", "views.json")))["views"]
+        except (OSError, ValueError, KeyError):
+            views = {}
+        static = rec.get("static") or {}
+        work = os.path.join(root, "..", "..")
+        # the database judged: by content of the core directory the run was given, and only when that file was written before
+        # the run's record (a core replaced since says nothing about what was judged)
+        for s in static.values():
+            odb = os.path.join(work, "core", str(s.get("core")), "6_final.odb")
+            if s.get("core") and not s.get("core_odb_sha256") and os.path.isfile(odb) and os.path.getmtime(odb) <= os.path.getmtime(f):
+                s["judged_odb_sha256"] = digest(odb)
+        print(json.dumps(dict(name=os.path.basename(d), static=static, parent_odb_sha256=rec.get("odb_sha256"),
+                              parent_def_sha256=(rec.get("mgd") or {}).get("parent_def_sha256"),
+                              tool=str((rec.get("mgd") or {}).get("tool_sha256") or "")[:12],
+                              date=time.strftime("%Y-%m-%d", time.gmtime(os.path.getmtime(f))),
+                              geom={m: geom_of_view(v) for m, v in views.items() if m in static})))
+'''
+
+
+def judged_runs(location):
+    # record.json (geometry the router saw, judged databases, parent) of every PASS / NA run under HOST:DIR; reads only
+    host, _, root = location.partition(":")
+    src = tool_src("view_sources.py").read_text().split('if __name__ == "__main__":')[0] + AUDIT_REMOTE
+    return [json.loads(line) for line in sh(host, "python3 -I - %s" % shlex.quote(root),
+                                            src + "\nimport sys\naudit_scan(sys.argv[1])\n", timeout=3600).splitlines()]
+
+
+def export_def_sha(unit):
+    # sha256 of the exported unit's routed DEF (streamed; cached in STATE), or None when it exports none
+    d = unit.get("dir") or ""
+    path = next((os.path.join(d, f) for f in ("6_final.def.zst", "6_final.def") if os.path.isfile(os.path.join(d, f))), None)
+    if path is None:
+        return None
+    cache = STATE / ("defsha-" + unit["odb_sha"][:16])
+    try:
+        return cache.read_text()
+    except OSError:
+        pass
+    if path.endswith(".zst"):
+        h = hashlib.sha256()
+        z = subprocess.Popen(["nice", "zstd", "-dc", "-q", path], stdout=subprocess.PIPE)
+        for chunk in iter(lambda: z.stdout.read(1 << 22), b""):
+            h.update(chunk)
+        if z.wait():
+            return None
+        got = h.hexdigest()
+    else:
+        got = file_sha(path)
+    STATE.mkdir(parents=True, exist_ok=True)
+    cache.write_text(got)
+    return got
+
+
+def run_of(row, runs, unit=None):
+    # the runs that can be the one behind a ledger row: of exactly its parent (database sha256, else the DEF its verdict
+    # bound), written no later than the day after the row's date, by the tool the row names
+    out = []
+    for r in runs:
+        if r.get("parent_odb_sha256"):
+            if r["parent_odb_sha256"] != row[0]:
+                continue
+        elif not (unit is not None and r.get("parent_def_sha256") and r["name"].rsplit("__", 1)[-1] == row[0][:8]
+                  and export_def_sha(unit) == r["parent_def_sha256"]):
+            continue
+        if len(row) > 8 and row[8] and r.get("tool") != row[8]:
+            continue
+        try:
+            late = time.mktime(time.strptime(r["date"], "%Y-%m-%d")) - time.mktime(time.strptime(row[7], "%Y-%m-%d"))
+        except (ValueError, KeyError, IndexError):
+            continue
+        if late <= 86400 * 1.5:
+            out.append(r)
+    return out
+
+
+def classify(u, runs, registry):
+    # -> (true|false|unknown, {master: "view database : judged database [why]"}) of one PASS record
+    macros = G.mgd_hard_macros(u["signoff"])
+    if not runs:
+        return "unknown", {m: "no run record" for m in macros}
+    libs, per, flags = VS.parent_libs(u["signoff"]), {}, set()
+    for m in macros:
+        seen = {(r["static"].get(m) or {}).get("core_odb_sha256") or (r["static"].get(m) or {}).get("judged_odb_sha256") for r in runs}
+        s = runs[-1]["static"].get(m) or {}
+        judged = seen.pop() if len(seen) == 1 else None
+        geom = runs[-1].get("geom", {}).get(m) or s.get("view_geom")
+        res = VS.resolve(m, registry, libs.get(m), geom)
+        # without the geometry the router saw, Liberty bytes alone do not prove another build
+        flag = "unknown" if not res["odb"] or not judged or (judged != res["odb"] and not geom) else "true" if judged == res["odb"] else "false"
+        flags.add(flag)
+        if flag != "true":
+            per[m] = "%s:%s:%s%s" % (flag, res["odb"] or "-", judged or "-", "" if res["odb"] else " (%s)" % res["why"])
+    return ("false" if "false" in flags else "unknown" if "unknown" in flags else "true"), per
+
+
+def audit(units, rows, locations):
+    # READ ONLY: for every PASS row, did the run judge the databases the bound views were cut from?  -> report lines
+    runs = [r for loc in locations for r in judged_runs(loc)]
+    by_odb = {u["odb_sha"]: u for u in units}
+    passes = [(by_odb.get(o), r) for o, r in G.latest_verdicts(rows).items() if r[5] == "PASS"]
+    registry = view_registry({m for u, _ in passes if u for m in G.mgd_hard_macros(u["signoff"])}, units)
+    out = []
+    for u, r in sorted(passes, key=lambda x: (x[1][3], x[1][4], x[1][0])):
+        flag, per = classify(u, run_of(r, runs, u), registry) if u else ("unknown", {"*": "record not in the export index"})
+        out.append("\t".join([r[0], r[3], r[4], r[7] if len(r) > 7 else "", flag,
+                              ";".join("%s=%s" % (m, v) for m, v in sorted(per.items()))]))
+    return out
+
+
 def run_one(u, units):
     name = name_of(u)
-    missing = [t for t in TOOLS if not tool_src(t).is_file()]
+    # view_sources.py only adds flags and exact picks: a runner copy without it runs as before (older cron hand list)
+    missing = [t for t in TOOLS if t != "view_sources.py" and not tool_src(t).is_file()]
     if missing:
         raise SystemExit("merged_drc_queue: runner copy lacks %s (fetch every `tool-files` entry)" % " ".join(missing))
     macros = set(G.mgd_hard_macros(u["signoff"]))
@@ -222,13 +502,32 @@ def run_one(u, units):
     sh(HOST, "mkdir -p %s/{tool,out/cores,out/drc/%s,core}" % (WORK, name))
     for t in TOOLS:
         src = tool_src(t)
-        sh(HOST, "cat > %s/tool/%s" % (WORK, t), src.read_text())
+        if not src.is_file():
+            continue
+        dst = "%s/tool/%s" % (WORK, t)
+        tmp = shlex.quote(dst + ".tmp." + uuid.uuid4().hex)          # a running record must never read a half-written tool
+        sh(HOST, "cat > %s && mv -f %s %s" % (tmp, tmp, shlex.quote(dst)), src.read_text())
     base = "%s/rec/%s" % (WORK, name)
     dfile = "6_final.def.zst" if os.path.isfile(os.path.join(u["dir"], "6_final.def.zst")) else "6_final.def"
-    cmd = ("cd / && ot-run --priority die --mem 70 --threads 8 --hosts %s --dir %s -- env OT_MDRC_NET_WITNESS=1 python3 -I %s/tool/merged_drc_record.py --odb %s/6_final.odb "
-           "--def %s/%s --cores %s/core --core-cache %s/out/cores --out %s/out/drc/%s"
-           % (HOST, WORK, WORK, base, base, dfile, WORK, WORK, WORK, name))
-    subprocess.run(SSH + [HUB, cmd], timeout=6 * 3600)
+    reg, extra = exact_offer(u, units)
+    exact = ""
+    if extra or reg:
+        try:
+            offer = "%s/core-exact/%s" % (WORK, name)                # this record's own; removed after its run
+            for key, d in extra.items():
+                push(d, "%s/%s" % (offer, key))
+            sh(HOST, "mkdir -p %s && cat > %s/view_sources.json" % (offer, base), json.dumps(dict(schema=VS.SCHEMA, entries=reg)))
+            exact = " --exact-cores %s --view-sources %s/view_sources.json" % (offer, base)
+        except Exception as e:  # noqa: BLE001 - never a gate
+            print("MDRC exact builds not staged for %s: %s: %s" % (u["element"], type(e).__name__, e), flush=True)
+    cmd = ("cd / && ot-run --priority die --disk 8 --mem 70 --threads 8 --hosts %s --dir %s -- env OT_MDRC_NET_WITNESS=1 python3 -I %s/tool/merged_drc_record.py --odb %s/6_final.odb "
+           "--def %s/%s --cores %s/core --core-cache %s/out/cores --out %s/out/drc/%s%s"
+           % (HOST, WORK, WORK, base, base, dfile, WORK, WORK, WORK, name, exact))
+    try:
+        subprocess.run(SSH + [HUB, cmd], timeout=6 * 3600)
+    finally:
+        if reg or extra:
+            drop_exact_offer(name)
     note_tried(u, units)
     try:
         return json.loads(sh(HOST, "cat %s/out/drc/%s/record.json" % (WORK, name)))
@@ -238,7 +537,10 @@ def run_one(u, units):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=("list", "run", "publish", "tool-files"))
+    ap.add_argument("cmd", choices=("list", "run", "publish", "tool-files", "audit"))
+    ap.add_argument("--results-from", action="append", help="audit: HOST:DIR of run records (repeat; default HOST:WORK/out/drc)")
+    ap.add_argument("--report", help="audit: write the listing to this file (nothing is published)")
+    ap.add_argument("--only", action="append", help="list/run: these ODB sha256 prefixes (8+), re-checked whatever their verdict")
     ap.add_argument("--max", type=int, default=4)
     ap.add_argument("--results", help="publish: build-host dir holding <die>__<element>__<sha8>/record.json")
     a = ap.parse_args(argv)
@@ -260,7 +562,23 @@ def main(argv=None):
         same = [(v, r) for u, r in got for v in units if v["odb_sha"] == u["odb_sha"]]
         print(publish(same))
         return 0
-    todo = pending(units, hub_rows())
+    if a.cmd == "audit":
+        lines = audit(units, hub_rows(), a.results_from or ["%s:%s/out/drc" % (HOST, WORK)])
+        head = "# odb_sha\tdie\telement\trow_date\texact\tmaster=flag:view_db:judged_db (read-only report; changes no count)\n"
+        if a.report:
+            Path(a.report).write_text(head + "".join(x + "\n" for x in lines))
+        else:
+            print(head + "\n".join(lines))
+        tally = {}
+        for x in lines:
+            tally[x.split("\t")[4]] = tally.get(x.split("\t")[4], 0) + 1
+        print("PASS records", len(lines), json.dumps(tally, sort_keys=True))
+        return 0
+    todo = named(units, a.only) if a.only else pending(units, hub_rows())
+    holds = hub_holds()
+    for u in [u for u in todo if held(u, holds)]:
+        print("held, not queued:", name_of(u))
+        todo.remove(u)
     if a.cmd == "list":
         for u in todo:
             print(name_of(u), " ".join(G.mgd_hard_macros(u["signoff"])))
@@ -268,6 +586,24 @@ def main(argv=None):
         return 0
     run_pending(todo, units, a.max)
     return 0
+
+
+def named(units, prefixes):
+    """the exported records whose ODB sha256 starts with one of the prefixes (an explicit re-check), one per ODB"""
+    out = {}
+    for u in units:
+        if any(len(p) >= 8 and u["odb_sha"].startswith(p) for p in prefixes) and G.mgd_hard_macros(u["signoff"]):
+            out.setdefault(u["odb_sha"], u)
+    return list(out.values())
+
+
+def drop_exact_offer(name):
+    """remove the exact builds copied for one record (WORK/core-exact/<record>); a failure only leaves the copies"""
+    try:
+        sh(HOST, "python3 -I -c 'import shutil,sys; shutil.rmtree(sys.argv[1], ignore_errors=True)' %s"
+           % shlex.quote("%s/core-exact/%s" % (WORK, name)))
+    except Exception as e:  # noqa: BLE001
+        print("MDRC exact offer not removed for %s: %s" % (name, e), flush=True)
 
 
 def claim(name):

@@ -1,0 +1,548 @@
+#!/usr/bin/env python3
+"""Physical PG connectivity of a routed block ODB, a blocking sign-off check (PG-AUDIT 2026-12-03).
+
+pg_connectivity.tcl (OpenROAD, ODB only, no liberty / SPEF) does
+  (a) a census: every POWER / GROUND MTerm of every instance is on a supply net; macros without any supply pin flagged;
+  (b) OpenROAD PSM check_power_grid per supply net: every pin shape and grid piece is connected into one network
+      (a supply net without a block terminal is checked with -dont_require_terminals and FAILs for that reason).
+      PSM's check is a single-component test: it walks from ONE node on the net's highest metal layer and reports
+      everything not reached.  Block terminals are NOT sources of the check (they are only required to exist), so a
+      second component that carries its own block-terminal boxes is reported too (ir_solver.cpp IRSolver::checkOpen).
+
+GATE2 (COORD 2026-12-03):
+  census          cells inserted after the flow's last global connect (dont_touch clock buffers, ECO pads, fillers)
+      have supply ITerms with no net.  The tcl applies the DB's stored global-connect rules in memory, re-takes the
+      census (open_before_global_connect / open_after) and runs PSM on that connected state, so those pins are looked
+      at physically.  Sign-off only judges: the database is never written (supply_iterms_connected_by_signoff=N).
+  islands         analyze() classifies the PSM-unconnected shapes into components (same-layer overlap + vias):
+        island    carries block-terminal boxes of the net; listed in die_obligations (information for the die PG plan;
+                  optional die-level evidence pg_die_obligation.json is judged by judge_evidence)
+        floating  no block terminal (floating_shapes)
+
+WHAT BLOCKS (owner ruling 2026-12-03, relayed by COORD): ONLY a measured physical defect: a macro supply pin shape in
+an unconnected component that has no block-terminal box of its net, on a net that has block terminals (the unpowered
+COL3 / qfd_tile pattern) -> result["blocking"], check verdict FAIL.  EVERYTHING ELSE IS REPORT-ONLY (check verdict
+REPORT, the measurement in finding_verdict): not run / crash / missing output / missing record, census findings,
+islands with terminals (with or without evidence), floating stubs, std-cell or signal findings, no block terminal.
+
+Measurement verdict of a result (finding_verdict in the record's check):
+  PASS     openroad rc 0, one verdict line, census 0 after the in-memory connect, PSM rc 0 for every supply net, or
+           only floating stubs that overlap no pin and no signal shape
+  PASS-WITH-DIE-OBLIGATION   as PASS but for terminal-carrying islands whose die evidence is accepted
+  FAIL     a measured finding
+  NOT RUN  tool crash, missing or inconsistent output, any other PSM error, unreadable DB
+parse() / analyze() / judge_evidence() / check_of() are pure; run() never raises.
+"""
+import hashlib
+import json
+import os
+import re
+import shlex
+import shutil
+import subprocess
+import time
+from pathlib import Path
+
+SCHEMA = "opentallas.pg_connectivity.v1"
+OBLIGATION_SCHEMA = "opentallas.pg_die_obligation.v1"
+OBLIGATION_NAME = "pg_die_obligation.json"    # in the kit; env OT_PG_DIE_OBLIGATION overrides
+PASS_DIE = "PASS-WITH-DIE-OBLIGATION"
+PASSING = ("PASS", PASS_DIE)
+VERDICTS = PASSING + ("FAIL", "NOT RUN")
+BLOCK_MARK = "unpowered macro supply pin"     # the reason text of the one blocking defect
+TCL_NAME = "pg_connectivity.tcl"
+OUT_NAME = "pg_connectivity"          # <sign-off out dir>/pg_connectivity/: log, census.tsv, psm_<NET>.err, cmd.sh
+LOG_NAME = "pg_check.log"
+FIRST_N = 20
+PSM_UNCONNECTED = "PSM-0069"          # check_power_grid: "Check connectivity failed" (the measured result)
+
+_NET = re.compile(r"^PGCHK NET (\S+) (POWER|GROUND) sshapes=(\d+) bterms=(\d+) iterms=(\d+)\s*$")
+_INSTS = re.compile(r"^PGCHK INSTS total=(\d+) macros=(\d+) macros_without_supply_pin=(\d+) "
+                    r"open_macro_supply_iterms=(\d+) open_stdcell_supply_iterms=(\d+)\s*$")
+_OPEN = re.compile(r"^PGCHK OPEN_ITERMS master=(\S+) n=(\d+)\s*$")
+_GC = re.compile(r"^PGCHK GC rules=(\d+) unprotected=(\d+) open_stdcell_before=(\d+) open_stdcell_after=(\d+) "
+                 r"open_macro_before=(\d+) open_macro_after=(\d+)\s*$")
+_GC_ERR = re.compile(r"^PGCHK GC_ERROR (.*)$")
+_PSM = re.compile(r"^PGCHK PSM net=(\S+) mode=(bterm|noterm) rc=(\d+) msg=(.*)$")
+_VERDICT = re.compile(r"^PGCHK VERDICT (PASS|FAIL)(?: (\S+))?\s*$")
+_UNC_INST = re.compile(r"PSM-0039\] Unconnected instance (\S+) at location \(([^)]*)\)")
+_UNC_NODE = re.compile(r"PSM-0038\] (Unconnected .*)$")
+
+
+def not_run(reason, **kw):
+    return dict(schema=SCHEMA, verdict="NOT RUN", reason=reason, **kw)
+
+
+# ---- GATE2 ruling 1: islands and floating shapes ----------------------------------------------------------------------
+_CELL = 20000                          # spatial hash pitch, DBU
+FLOAT_LIST = 50                        # floating boxes listed per net
+PROBLEM_LIST = 12
+
+
+class _Index:
+    """closed-interval overlap queries of rectangles per layer"""
+
+    def __init__(self):
+        self.h = {}
+
+    def add(self, layer, r, key):
+        for gx in range(r[0] // _CELL, r[2] // _CELL + 1):
+            for gy in range(r[1] // _CELL, r[3] // _CELL + 1):
+                self.h.setdefault((layer, gx, gy), []).append((r, key))
+
+    def hits(self, layer, r):
+        out = set()
+        for gx in range(r[0] // _CELL, r[2] // _CELL + 1):
+            for gy in range(r[1] // _CELL, r[3] // _CELL + 1):
+                for q, key in self.h.get((layer, gx, gy), ()):
+                    if r[0] <= q[2] and r[2] >= q[0] and r[1] <= q[3] and r[3] >= q[1]:
+                        out.add(key)
+        return out
+
+
+def analyze(net, text):
+    """geometry dump isl_<net>.tsv of pg_connectivity.tcl -> dict(problems, obligations, floating, stats).
+    Raises ValueError on an incomplete or malformed dump."""
+    dbu, unconnected, vias, bterms, pins, insts, signals, scan, end = None, [], [], [], [], [], [], None, None
+    box = lambda f: tuple(int(x) for x in f)
+    for line in text.splitlines():
+        f = line.split("\t")
+        if f[0] == "DBU":
+            dbu = int(f[1])
+        elif f[0] == "U":
+            unconnected.append((f[1], box(f[2:6])))
+        elif f[0] == "V":
+            vias.append([(f[i], box(f[i + 1:i + 5])) for i in range(1, len(f), 5)])
+        elif f[0] == "B":
+            bterms.append((f[1], box(f[2:6])))
+        elif f[0] == "P":
+            pins.append(dict(inst=f[1], master=f[2], block=f[3] == "1", pin=f[4], same=f[5] == "1", layer=f[6], r=box(f[7:11])))
+        elif f[0] == "I":
+            insts.append((f[1], f[2], f[3] == "1"))
+        elif f[0] == "S":
+            signals.append((f[1], f[2], box(f[3:7])))
+        elif f[0] == "Z":
+            scan = f[1]
+        elif f[0] == "END":
+            end = int(f[1])
+    if not dbu or end is None or end != len(unconnected) or not unconnected or scan not in ("signal=done", "signal=skipped"):
+        raise ValueError(f"incomplete island dump of {net}")
+    elems = [[u] for u in unconnected] + vias
+    parent = list(range(len(elems)))
+
+    def find(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    index = _Index()
+    for i, rects in enumerate(elems):
+        for layer, r in rects:
+            for j in index.hits(layer, r):
+                parent[find(i)] = find(j)
+        for layer, r in rects:
+            index.add(layer, r, i)
+    comps = {}
+    for i in range(len(unconnected)):
+        comps.setdefault(find(i), dict(shapes=[], bterms=set(), pins=[], signals=[]))["shapes"].append(unconnected[i])
+
+    def touched(layer, r):
+        return {c for c in (find(i) for i in index.hits(layer, r)) if c in comps}
+
+    reached_bterm = False                # a terminal box outside every unconnected component: PSM's component has one
+    for b in bterms:
+        hit = touched(*b)
+        reached_bterm |= not hit
+        for c in hit:
+            comps[c]["bterms"].add(b)
+    inst_comps = {}
+    for p in pins:
+        for c in touched(p["layer"], p["r"]):
+            comps[c]["pins"].append(p)
+            if p["same"]:
+                inst_comps.setdefault(p["inst"], set()).add(c)
+    for s in signals:
+        for c in touched(s[1], s[2]):
+            comps[c]["signals"].append(s[0])
+
+    um = lambda r: [round(v / dbu, 4) for v in r]
+    bbox = lambda sh: (min(r[0] for _, r in sh), min(r[1] for _, r in sh), max(r[2] for _, r in sh), max(r[3] for _, r in sh))
+    layers = lambda sh: {l: sum(1 for x, _ in sh if x == l) for l in sorted({x for x, _ in sh})}
+    area = lambda sh: round(sum((r[2] - r[0]) * (r[3] - r[1]) for _, r in sh) / dbu ** 2, 6)
+    order = sorted(comps, key=lambda c: (bbox(comps[c]["shapes"]), sorted(comps[c]["shapes"])))
+    problems, obligations, loose, unpowered = [], [], [], {}
+    if not bterms:
+        problems.append("net has no block-terminal box")
+    elif not reached_bterm:
+        problems.append("no block-terminal box in the component PSM reached")
+    for c in order:
+        k = comps[c]
+        sh = k["shapes"]
+        if k["bterms"]:
+            foreign = sorted({f"{p['inst']}/{p['pin']}" for p in k["pins"] if not p["same"]})
+            if foreign:
+                problems.append(f"island touches a pin of another net: {foreign[0]}")
+            macros = sorted({(p["inst"], p["master"]) for p in k["pins"] if p["same"] and p["block"]})
+            obligations.append(dict(
+                net=net, island=len(obligations), bbox_um=um(bbox(sh)), shapes=len(sh), layers=layers(sh),
+                boxes=[dict(layer=l, bbox_um=um(r)) for l, r in sorted(k["bterms"])],
+                macro_instances=[dict(inst=i, master=m) for i, m in macros],
+                instances_on_island=len({p["inst"] for p in k["pins"] if p["same"]})))
+            continue
+        loose.append(k)
+        where = f"at {um(bbox(sh))} {'/'.join(layers(sh))}"
+        if bterms:               # THE blocking defect: a macro supply pin shape on no block terminal of its net
+            for p in k["pins"]:
+                if p["same"] and p["block"]:
+                    u = unpowered.setdefault((p["inst"], p["pin"]), dict(net=net, inst=p["inst"], master=p["master"],
+                                                                         pin=p["pin"], shapes=set()))
+                    u["shapes"].add((p["layer"], p["r"]))
+        if k["pins"]:
+            p = k["pins"][0]
+            problems.append(f"floating shape touches pin {p['inst']}/{p['pin']} {where}")
+        if k["signals"]:
+            problems.append(f"floating shape touches signal net {k['signals'][0]} {where}")
+        if scan != "signal=done":
+            problems.append(f"floating shape not checked against signal shapes (scan skipped) {where}")
+    island_ids = {c for c in comps if comps[c]["bterms"]}
+    for name, master, _ in insts:
+        got = inst_comps.get(name, set())
+        if not got or got - island_ids:
+            problems.append(f"unconnected instance {name} ({master}) is not on a terminal-carrying island")
+    floating = None
+    if loose:
+        sh = [s for k in loose for s in k["shapes"]]
+        floating = dict(components=len(loose), shapes=len(sh), layers=layers(sh), area_um2=area(sh),
+                        touching_pin=sum(1 for k in loose if k["pins"]),
+                        touching_signal=sum(1 for k in loose if k["signals"]), signal_scan=scan.split("=")[1],
+                        boxes=[dict(layer=l, bbox_um=um(r)) for l, r in sorted(sh)[:FLOAT_LIST]],
+                        truncated=len(sh) > FLOAT_LIST)
+    if len(problems) > PROBLEM_LIST:
+        problems = problems[:PROBLEM_LIST] + [f"... {len(problems) - PROBLEM_LIST} more"]
+    defects = [dict(u, shapes=len(u["shapes"]), first=[dict(layer=l, bbox_um=um(r)) for l, r in sorted(u["shapes"])[:2]])
+               for _, u in sorted(unpowered.items())]
+    return dict(problems=problems, obligations=obligations, floating=floating, macro_defects=defects,
+                stats=dict(unconnected_shapes=len(unconnected), components=len(comps), vias=len(vias),
+                           unconnected_instances=len(insts)))
+
+
+# ---- what the sign-off record carries -----------------------------------------------------------------------------------
+def check_of(res):
+    """a result (or a stored check) -> checks.pg_connectivity.  verdict FAIL only for the blocking defect, PASS for a
+    clean measurement, REPORT for everything else (never a sign-off reason); finding_verdict keeps the measurement."""
+    if not isinstance(res, dict):
+        res = {}
+    found = res.get("finding_verdict", res.get("verdict"))
+    if found not in VERDICTS:
+        return dict(res, verdict="REPORT", finding_verdict="NOT RUN", blocking=False,
+                    reason=res.get("reason") or "ERROR: no valid pg_connectivity result")
+    blocking = bool(res.get("blocking") and res.get("blocking_defects"))
+    return dict(res, verdict="FAIL" if blocking else "PASS" if found == "PASS" else "REPORT", finding_verdict=found,
+                blocking=blocking)
+
+
+# ---- GATE2 ruling 1: die obligation evidence --------------------------------------------------------------------------
+def _read_json(path):
+    return json.loads(Path(path).read_text())
+
+
+def kit_binding(kit):
+    """{block_type, plan_sha256: {sha: source}} of the die plan the kit was generated from (empty when unknown)"""
+    out = dict(block_type=None, plan_sha256={})
+    if not kit or not Path(kit).is_dir():
+        return out
+    k = Path(kit)
+    for name in ("freeze.json", "kit_topology.json"):
+        try:
+            out["block_type"] = _read_json(k / name)["type"]
+            break
+        except (OSError, ValueError, KeyError, TypeError):
+            pass
+    plans = [(k / "kit_plan.json", "kit_plan.json")]
+    try:
+        p = _read_json(k / "kit_env_provenance.json")["plan"]
+        plans.append((Path(p), p))
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    for path, label in plans:
+        try:
+            out["plan_sha256"][_sha256(path)] = label
+        except (OSError, TypeError):
+            pass
+    return out
+
+
+def judge_evidence(evidence, obligations, binding):
+    """-> list of reasons the die-level evidence does not discharge the obligations ([] = every box TIED)"""
+    e, b = evidence, binding or {}
+    if not isinstance(e, dict) or e.get("schema") != OBLIGATION_SCHEMA:
+        return [f"evidence is not {OBLIGATION_SCHEMA}"]
+    bad = []
+    if not b.get("block_type") or e.get("block_type") != b["block_type"]:
+        bad.append(f"block type {e.get('block_type')!r} != kit {b.get('block_type')!r}")
+    if e.get("die_plan_sha256") not in (b.get("plan_sha256") or {}):
+        bad.append(f"die plan sha {str(e.get('die_plan_sha256'))[:12]} is not the plan of this kit "
+                   f"({', '.join(x[:12] for x in b.get('plan_sha256') or {}) or 'unknown'})")
+    if not e.get("tool") or not re.search(r"(?<![0-9a-zA-Z])[0-9a-f]{7,64}(?![0-9a-zA-Z])", str(e.get("tool_sha") or "")):
+        bad.append("no checking tool + sha")
+    n = e.get("block_instances_checked")
+    if not isinstance(n, int) or n < 1:
+        bad.append("block_instances_checked < 1")
+    try:
+        have = [(x["net"], y["layer"], [float(v) for v in y["bbox_um"]], y.get("result"))
+                for x in e["nets"] for y in x["boxes"]]
+    except (KeyError, TypeError, ValueError):
+        return bad + ["malformed nets / boxes"]
+    by = {}
+    for net, layer, r, res in have:
+        by.setdefault((net, layer), []).append((r, res))
+    missing, untied = [], []
+    for o in obligations:
+        for y in o["boxes"]:
+            res = [res for r, res in by.get((o["net"], y["layer"]), ())
+                   if len(r) == 4 and all(abs(p - q) <= 0.001 for p, q in zip(r, y["bbox_um"]))]
+            name = f"{o['net']} {y['layer']} {y['bbox_um']}"
+            if not res:
+                missing.append(name)
+            elif any(x != "TIED" for x in res):
+                untied.append(f"{name} {res}")
+    if missing:
+        bad.append(f"{len(missing)} box(es) not in the evidence, first {missing[0]}")
+    if untied:
+        bad.append(f"{len(untied)} box(es) not TIED, first {untied[0]}")
+    if not any(o["boxes"] for o in obligations):
+        bad.append("no obligation box")
+    return bad
+
+
+def apply_obligation(res, kit=None):
+    """judge a result whose only open item is its die obligations against the evidence (embedded once accepted, else
+    <kit>/pg_die_obligation.json or env OT_PG_DIE_OBLIGATION).  Pure re-judgement: returns a new dict."""
+    if not res.get("die_obligations"):
+        if res.get("verdict") == PASS_DIE:
+            return dict(res, verdict="NOT RUN", reason=f"ERROR: {PASS_DIE} without die_obligations")
+        return res
+    res = dict(res)
+    if not res.get("die_obligation_only") or res.get("verdict") == "NOT RUN":
+        if res.get("verdict") in PASSING:
+            res.update(verdict="FAIL", reason="die obligations beside other defects")
+        return res
+    ev = res.get("die_obligation_evidence")
+    try:
+        if not (isinstance(ev, dict) and isinstance(ev.get("content"), dict)):
+            path = os.environ.get("OT_PG_DIE_OBLIGATION") or (str(Path(kit) / OBLIGATION_NAME) if kit else None)
+            if not path or not Path(path).is_file():
+                raise ValueError(f"no die-level evidence ({path or OBLIGATION_NAME})")
+            ev = dict(file=path, sha256=_sha256(path), content=_read_json(path))
+        bad = judge_evidence(ev["content"], res["die_obligations"], res.get("die_obligation_binding"))
+    except (OSError, ValueError) as exc:
+        bad = [str(exc)[:200]]
+    n = len(res["die_obligations"])
+    if bad:
+        res.pop("die_obligation_evidence", None)
+        res.update(verdict="FAIL", reason=f"die_obligation_unproven: {n} terminal-carrying supply island(s): "
+                   + "; ".join(bad[:3]), die_obligation_problems=bad[:20])
+    else:
+        res.pop("die_obligation_problems", None)
+        res.update(verdict=PASS_DIE, reason=None, die_obligation_evidence=ev)
+    return res
+
+
+def parse(text, rc=0, first_n=FIRST_N, islands=None):
+    """OpenROAD log of pg_connectivity.tcl + exit code -> result dict (verdict PASS | FAIL | NOT RUN).
+    islands: {net: analyze(dump)} for nets PSM reports unconnected; without it such a net FAILs."""
+    islands = islands or {}
+    nets, psm, opened, verdicts, insts = {}, {}, {}, [], None
+    unc_inst, unc_node = [], []
+    gc, gc_errors = [], []
+    n_inst = n_node = 0
+    for line in text.splitlines():
+        if m := _NET.match(line):
+            nets[m[1]] = dict(type=m[2], sshapes=int(m[3]), bterms=int(m[4]), iterms=int(m[5]))
+        elif m := _INSTS.match(line):
+            insts = dict(instances=int(m[1]), macros=int(m[2]), macros_without_supply_pin=int(m[3]),
+                         open_macro_supply_iterms=int(m[4]), open_stdcell_supply_iterms=int(m[5]))
+        elif m := _OPEN.match(line):
+            opened[m[1]] = int(m[2])
+        elif m := _GC.match(line):
+            gc.append(dict(zip(("rules", "unprotected", "open_stdcell_before", "open_stdcell_after",
+                                "open_macro_before", "open_macro_after"), map(int, m.groups()))))
+        elif m := _GC_ERR.match(line):
+            gc_errors.append(m[1][:200])
+        elif m := _PSM.match(line):
+            psm[m[1]] = dict(mode=m[2], rc=int(m[3]), msg=m[4].strip()[:300])
+        elif m := _VERDICT.match(line):
+            verdicts.append((m[1], [r for r in (m[2] or "").split(",") if r]))
+        elif m := _UNC_INST.search(line):
+            n_inst += 1
+            if len(unc_inst) < first_n:
+                unc_inst.append(f"{m[1]} at ({m[2]})")
+        elif m := _UNC_NODE.search(line):
+            n_node += 1
+            if len(unc_node) < first_n:
+                unc_node.append(m[1].strip()[:200])
+    measured, errors = [], []
+    if rc != 0:
+        errors.append(f"openroad rc {rc}")
+    if len(verdicts) != 1:
+        errors.append("no PGCHK VERDICT line" if not verdicts else f"{len(verdicts)} PGCHK VERDICT lines")
+    tcl_verdict, tcl_reasons = verdicts[0] if len(verdicts) == 1 else (None, [])
+    if insts is None:
+        errors.append("no PGCHK INSTS census line")
+    else:
+        std, mac = insts["open_stdcell_supply_iterms"], insts["open_macro_supply_iterms"]
+        before = after = std + mac
+        std_after = std
+        if gc:
+            if len(gc) != 1 or (gc[0]["open_stdcell_before"], gc[0]["open_macro_before"]) != (std, mac):
+                errors.append("inconsistent PGCHK GC line")
+            else:
+                std_after = gc[0]["open_stdcell_after"]
+                after = std_after + gc[0]["open_macro_after"]
+        insts.update(open_stdcell_supply_iterms=std_after, open_before_global_connect=before, open_after=after,
+                     supply_iterms_connected_by_signoff=before - after)
+        if gc_errors:
+            measured.append("global_connect_error")
+        measured += [f"{k}={insts[k]}" for k in ("open_macro_supply_iterms", "open_stdcell_supply_iterms",
+                                                 "macros_without_supply_pin") if insts[k]]
+        for kind in ("POWER", "GROUND"):
+            if not any(v["type"] == kind for v in nets.values()):
+                measured.append(f"no_{kind}_net")
+    for name, v in nets.items():
+        v["psm"] = psm.get(name)
+        if v["iterms"] and not v["sshapes"]:
+            measured.append(f"net_{name}_has_no_special_wires")
+        if (v["iterms"] or v["sshapes"]) and name not in psm:
+            errors.append(f"no PSM result for net {name}")
+    resolved, obligations, floating, island_fail, defects = set(), [], {}, [], []
+    for name, p in psm.items():          # also without a NET line: a definite PSM failure is never dropped
+        if p["rc"] != 0:
+            if PSM_UNCONNECTED in p["msg"]:
+                a = islands.get(name)
+                defects += (a or {}).get("macro_defects") or []
+                if a and a.get("floating"):
+                    floating[name] = a["floating"]
+                if a and not a.get("problems"):
+                    resolved.add(f"psm_{name}_unconnected")
+                    obligations += a.get("obligations") or []
+                else:
+                    measured.append(f"psm_{name}_unconnected")
+                    island_fail += [f"{name}: {x}" for x in (a or {}).get("problems") or []]
+            else:
+                errors.append(f"check_power_grid {name} error: {p['msg'][:120]}")
+        if p["mode"] == "noterm":
+            measured.append(f"net_{name}_has_no_block_terminal")
+    if insts is not None and not psm:
+        errors.append("no PSM result for any net")
+    left = [r for r in tcl_reasons if r not in resolved]
+    explained = tcl_verdict == "FAIL" and bool(resolved) and not left
+    if tcl_verdict == "FAIL" and not measured and not errors and not explained:
+        measured += left or ["tcl_verdict_FAIL"]
+    obligation_only = bool(obligations) and not measured and not errors
+    if measured:
+        verdict = "FAIL"
+        reason = ", ".join(dict.fromkeys(measured + island_fail[:4]))
+        first = unc_inst[0] if unc_inst else (unc_node[0] if unc_node else None)
+        if first:
+            reason += f"; first {first}"
+    elif errors or not (tcl_verdict == "PASS" or explained):
+        verdict, reason = "NOT RUN", "ERROR: " + ("; ".join(errors) or "no PASS verdict")
+    elif obligations:
+        verdict, reason = "FAIL", f"die_obligation_unproven: {len(obligations)} terminal-carrying supply island(s)"
+    else:
+        verdict, reason = "PASS", None
+    extra = dict(blocking=bool(defects))
+    if defects:
+        d = defects[0]
+        verdict = "FAIL"
+        reason = (f"{BLOCK_MARK}(s): {len(defects)} macro supply pin(s) with shapes on no block terminal of their net, "
+                  f"first {d['inst']}/{d['pin']} ({d['master']}) {d['first'][0]['layer']} {d['first'][0]['bbox_um']}; "
+                  + (reason or ""))
+        extra["blocking_defects"] = defects[:50]
+        extra["blocking_defect_count"] = len(defects)
+    if floating:
+        extra["floating_shapes"] = floating
+    if obligations:
+        extra.update(die_obligations=obligations, die_obligation_only=obligation_only)
+    if island_fail:
+        extra["island_problems"] = island_fail[:50]
+    if gc:
+        extra["global_connect"] = gc[0]
+    return dict(**extra, schema=SCHEMA, verdict=verdict, reason=reason, tcl_verdict=tcl_verdict, tcl_reasons=tcl_reasons,
+                errors=errors, rc=rc, nets=nets, **(insts or {}), open_by_master=opened,
+                unconnected_instances=unc_inst, unconnected_instance_messages=n_inst,
+                unconnected_nodes=unc_node, unconnected_node_messages=n_node)
+
+
+def _err_violations(path):
+    """number of violations in a PSM -error_file (OpenROAD caps its log warnings, not this file)"""
+    try:
+        with open(path, errors="replace") as fh:
+            return sum(1 for line in fh if line.startswith("violation type:"))
+    except OSError:
+        return None
+
+
+def _sha256(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for block in iter(lambda: fh.read(1 << 22), b""):
+            h.update(block)
+    return h.hexdigest()
+
+
+def run(odb, out, image, openroad, docker="sudo docker", tag="", stage_label="", threads=4, kit=None):
+    """run the check on the routed database `odb` in the sign-off image; evidence in <out>/pg_connectivity/.
+    -> result dict; never raises (anything unexpected is NOT RUN, which blocks)."""
+    t0 = time.time()
+    info = dict(odb=str(odb), image=image)
+    try:
+        db = Path(odb).resolve()
+        if not db.is_file():
+            return not_run(f"ERROR: routed database missing: {odb}", **info)
+        od = Path(out).resolve() / OUT_NAME
+        od.mkdir(parents=True, exist_ok=True)
+        for old in [od / LOG_NAME, od / "census.tsv", *od.glob("psm_*.err"), *od.glob("isl_*.tsv*")]:  # own outputs
+            old.unlink(missing_ok=True)
+        shutil.copyfile(Path(__file__).resolve().with_name(TCL_NAME), od / TCL_NAME)
+        info["odb_sha256"] = _sha256(db)
+        info["log"] = str(od / LOG_NAME)
+        name = f"so_{os.getpid()}_pg_{tag or info['odb_sha256'][:10]}"
+        cmd = (f"{docker} run --rm --name {shlex.quote(name)}{stage_label} -v {shlex.quote(str(db))}:/input.odb:ro "
+               f"-v {shlex.quote(str(od))}:/out -e PG_ODB=/input.odb -e PG_OUT=/out {shlex.quote(image)} "
+               f"{openroad} -threads {int(threads)} -no_init -exit /out/{TCL_NAME}")
+        (od / "cmd.sh").write_text(cmd + "\n")
+        with open(od / LOG_NAME, "w") as lf:
+            rc = subprocess.call(cmd, shell=True, stdout=lf, stderr=subprocess.STDOUT)
+        text = (od / LOG_NAME).read_text(errors="replace")
+        res = parse(text, rc)
+        islands = {}
+        for net, v in res["nets"].items():
+            dump = od / f"isl_{net}.tsv"
+            if v.get("psm") and v["psm"]["rc"] and dump.is_file():
+                try:
+                    islands[net] = analyze(net, dump.read_text(errors="replace"))
+                except Exception as exc:  # noqa: BLE001 - an unreadable dump never resolves a PSM failure
+                    islands[net] = dict(problems=[f"island analysis failed: {type(exc).__name__}: {str(exc)[:160]}"])
+        if islands:
+            res = parse(text, rc, islands=islands)
+        if res.get("die_obligations"):
+            res["die_obligation_binding"] = kit_binding(kit)
+        for net, v in res["nets"].items():
+            if v.get("psm") and v["psm"]["rc"]:
+                v["psm"]["error_file"] = str(od / f"psm_{net}.err")
+                v["psm"]["error_file_violations"] = _err_violations(od / f"psm_{net}.err")
+        res.update(info, wall_s=round(time.time() - t0, 1))
+        return apply_obligation(res, kit)
+    except Exception as exc:  # noqa: BLE001 - fail closed: a crash of the check is not a PASS
+        return not_run(f"ERROR: {type(exc).__name__}: {str(exc)[:200]}", wall_s=round(time.time() - t0, 1), **info)
+
+
+if __name__ == "__main__":                 # stand-alone: pg_connectivity.py <routed.odb> <out dir> [image]
+    import sys
+    r = run(sys.argv[1], sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else os.environ.get("ORFS_IMAGE", "openroad/orfs:latest"),
+            "/OpenROAD-flow-scripts/tools/install/OpenROAD/bin/openroad", docker=os.environ.get("SIGNOFF_DOCKER", "docker"),
+            kit=os.environ.get("PG_KIT"))
+    print(json.dumps(r, indent=1))
+    sys.exit(1 if check_of(r)["blocking"] else 0)

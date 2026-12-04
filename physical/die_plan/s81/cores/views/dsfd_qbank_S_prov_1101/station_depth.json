@@ -1,0 +1,20 @@
+{
+ "schema": "opentallas.s81.station_view_depth.v1",
+ "module": "dsfd_qbank_S",
+ "depth": {
+  "o_cfg": 2,
+  "o_go": 2,
+  "o_x0": 2,
+  "o_x1": 2
+ },
+ "flops": 1209,
+ "netlist_sha256": "6893eb8454aa5f94e783039bdcaf8d10cb72a6c07f1e869dd7765504da8dbdb5",
+ "netlist_origin": "AGIdock:/archive/opentallas-signed-1106/intel1/srv/opentallas-scratch2/claude/codex-s81-cohort-1101/kits/dsfd_qbank_S_cqS20/run/results/asap7/kl_dsfd_qbank_S_cqS20/base/6_final.v",
+ "db_sha256": "21dc0752fc226d5197374b59477b5f3dd149add4fe28bcbe2307eee14c4127c6",
+ "db_basis": "hash chain, not lib bytes: view signoff.json (8edad156aec5) is signed record 8edad156 whose files are ODB 21dc0752fc22 and netlist 6893eb8454aa; the view receipt.json names the same odb_sha12 / v_sha12 and records the view ETM as exported from that ODB+SPEF. The view TT lib 6b91c06ac3c5 is that separate ETM and is NOT byte-equal to the archived ORFS _tc.lib f2dc53ad0042; no ETM was regenerated here",
+ "view_lib_sha256": {
+  "dsfd_qbank_S_ff.lib": "3c9e31abaa26ad95215e95c65bdabca34e1ef28f1cc084b24c8e390e7a4a0446",
+  "dsfd_qbank_S_tt.lib": "6b91c06ac3c56d5eae08d2e8f21efb7495c038746975a60054bfc4c27c9fa3f3"
+ },
+ "method": "frame_station_depth_check.py netlist trace: DFF D->Q crossings from each output bit to its input port"
+}

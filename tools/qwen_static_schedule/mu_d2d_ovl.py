@@ -126,6 +126,15 @@ def seg_images(segs, txd):
 
 
 def build(stages=STAGES, frame=16, kv_prog=False, starts=None, kv_codec=1, pair_calendar=None, token_path=None):
+    """compile the OVL frame.  A pair calendar reprices mu_calendar.LAYER_WINDOWS for this build only (restored)"""
+    keep = M.LAYER_WINDOWS
+    try:
+        return _build(stages, frame, kv_prog, starts, kv_codec, pair_calendar, token_path)
+    finally:
+        M.LAYER_WINDOWS = keep
+
+
+def _build(stages, frame, kv_prog, starts, kv_codec, pair_calendar, token_path):
     S, txd = txd_of(stages, kv_codec=kv_codec)
     segs, law = seg_msgs(S, txd, kv_codec=kv_codec)
     pair=None

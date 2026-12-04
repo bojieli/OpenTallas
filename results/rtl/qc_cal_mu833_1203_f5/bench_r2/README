@@ -1,0 +1,19 @@
+KV-CAL2-H 2026-12-03: F=5 compute-die calendar playback, second round (host epyc9, /srv/opentallas-scratch2/claude/KV-CAL2/H).
+
+Round 1 (KV-CAL-B, logs intel2 ~/coord/lanes/KV-CAL-B/bench.tgz): all five RTL runs stopped on "calibration K 1627
+C -1626 != (0, 1)".  Root cause: the dv_l0_front calendar starts the latency user's L0 at frame edge 1627
+(mu_opcal.playback), and the RTL op-start leaf anchors its frame counter on exactly that h_start (header of
+rtl/qwen_split/mu/qfd_sys_face_mu_dhuser.sv: "ANCHORED on the first h_start with stage 1"), but compile_frame set
+cal leaf_anchor only for emb_wait, so mu_opcal.leaf_list wrote ROM times relative to frame edge 0: every filler start
+1627 edges late.  The bench puts events on the same time base, hence K.  The leaf ROM images of ../dv and
+../candidate_link carry this defect; their bytes are left as committed.  regen/ holds the images and equality.json
+recompiled with the fix (main 41d42dad56a; program.memh, receipts and face starts are byte-identical to the old ones,
+leaf_rom.memh and the viamap differ).  Static verdicts unchanged (frame equality PASS, image-of-record link FAIL and
+units FAIL, candidate PASS); static mutants 8/8 refused (new: leaf_anchor).
+
+regen:  python3 -m tools.qwen_static_schedule.mu_qc_cal --out regen
+RTL:    ot-run --mem 24 --threads 8 --hosts epyc9 --dir <D> -- bash run.sh      (run.sh in this directory; Verilator 5.050)
+        expected: pass_record, pass_candidate PASS; mut_rom_collide, mut_rom_late, mut_rom_anchor, mut_leaf24 FAIL
+RTL verdicts: *.out and summary_*.json beside this file once the run has finished (source_sha.txt = checkout played).
+The RTL playback checks the controller against the compiled calendar only; the image-of-record link / unit defects
+(equality.json) are separate static verdicts and are not covered by a playback PASS.

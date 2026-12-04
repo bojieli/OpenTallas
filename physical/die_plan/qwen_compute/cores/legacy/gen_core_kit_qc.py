@@ -191,6 +191,24 @@ proc ot_ck {pin} { global per; if {[catch {set a [get_property $pin arrival_max_
 set arr {}
 foreach p [all_registers -clock_pins] { set a [ot_ck $p]; if {$a ne ""} { lappend arr $a } }
 set arr [lsort -real $arr]
+# (ck_min / ck_max above are the clk-only measure, taken before the forwarded clocks are propagated)
+# TOOL-CLANDLIB: every REAL clock (one with a source pin: forwarded fclk / fclk_in_*, related or generated roots)
+# is propagated, so its arcs carry the block's own insertion; virtual IO clocks (no source) are left alone. A block
+# whose only real clock is clk runs no extra command.
+set ot_fwd {}
+foreach k [all_clocks] {
+  if {[get_property $k name] ne "clk" && [llength [get_property $k sources]]} { set_propagated_clock $k; lappend ot_fwd $k }
+}
+# additive json key, only when there are forwarded clocks: insertion (max CK arrival) over each one's register pins
+set ot_fwd_json {}
+foreach k $ot_fwd {
+  set a {}
+  foreach p [all_registers -clock_pins -clock $k] { set v [ot_ck $p]; if {$v ne ""} { lappend a $v } }
+  set a [lsort -real $a]
+  if {[llength $a]} { lappend ot_fwd_json [format "\"%s\": {\"ck_sinks\": %d, \"ck_min_ps\": %.1f, \"ck_max_ps\": %.1f}" \
+    [get_property $k name] [llength $a] [lindex $a 0] [lindex $a end]] }
+}
+set ot_fwd_json [expr {[llength $ot_fwd_json] ? ", \"fwd_clocks\": {[join $ot_fwd_json {, }]}" : ""}]
 set ws [expr {[sta::worst_slack_cmd max] * 1e12}]
 set hs [expr {[sta::worst_slack_cmd min] * 1e12}]
 set tns [expr {[sta::total_negative_slack_cmd max] * 1e12}]
@@ -199,8 +217,8 @@ set nv 0; set nh 0
 foreach e [sta::endpoint_violation_count max] { set nv $e }
 foreach e [sta::endpoint_violation_count min] { set nh $e }
 set fh [open /work/sta_${c}.json w]
-puts $fh [format "{\"corner\": \"%s\", \"setup_wns_ps\": %.2f, \"setup_tns_ps\": %.2f, \"setup_viol\": %d, \"hold_wns_ps\": %.2f, \"hold_tns_ps\": %.2f, \"hold_viol\": %d, \"ck_sinks\": %d, \"ck_min_ps\": %.1f, \"ck_max_ps\": %.1f, \"ck_spread_ps\": %.1f}" \
-  $C $ws $tns $nv $hs $htns $nh [llength $arr] [lindex $arr 0] [lindex $arr end] [expr {[lindex $arr end] - [lindex $arr 0]}]]
+puts $fh [format "{\"corner\": \"%s\", \"setup_wns_ps\": %.2f, \"setup_tns_ps\": %.2f, \"setup_viol\": %d, \"hold_wns_ps\": %.2f, \"hold_tns_ps\": %.2f, \"hold_viol\": %d, \"ck_sinks\": %d, \"ck_min_ps\": %.1f, \"ck_max_ps\": %.1f, \"ck_spread_ps\": %.1f%s}" \
+  $C $ws $tns $nv $hs $htns $nh [llength $arr] [lindex $arr 0] [lindex $arr end] [expr {[lindex $arr end] - [lindex $arr 0]}] $ot_fwd_json]
 close $fh
 report_checks -path_delay max -group_path_count 3 -format full_clock_expanded -fields {slew cap fanout} > /work/sta_${c}_max.rpt
 report_checks -path_delay min -group_path_count 3 -format full_clock_expanded > /work/sta_${c}_min.rpt

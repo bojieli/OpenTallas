@@ -7,6 +7,25 @@ read_db $::env(RES)/6_final.odb
 if {[info exists ::env(OT_SDC)]} { read_sdc $::env(OT_SDC) } else { read_sdc $::env(RES)/6_final.sdc }
 if {[file exists $::env(RES)/6_final.spef]} { read_spef $::env(RES)/6_final.spef; set par spef } else { estimate_parasitics -placement; set par placement }
 set_propagated_clock [get_clocks clk]
+# TOOL-CLANDLIB: every REAL clock (one with a source pin: forwarded fclk / fclk_in_*, related or generated roots)
+# is propagated, so its arcs carry the block's own insertion; virtual IO clocks (no source) are left alone. A block
+# whose only real clock is clk runs no extra command.
+set ot_fwd {}
+foreach k [all_clocks] {
+  if {[get_property $k name] ne "clk" && [llength [get_property $k sources]]} { set_propagated_clock $k; lappend ot_fwd $k }
+}
+proc ot_ck {pin} { global per; if {[catch {set a [get_property $pin arrival_max_rise]}] || $a eq ""} { return "" }
+  if {$a >= $per / 2.0 && $a < $per} { set a [expr {$a - $per / 2.0}] }; return $a }
+# additive json key, only when there are forwarded clocks: insertion (max CK arrival) over each one's register pins
+set ot_fwd_json {}
+foreach k $ot_fwd {
+  set per [get_property $k period]; set a {}
+  foreach p [all_registers -clock_pins -clock $k] { set v [ot_ck $p]; if {$v ne ""} { lappend a $v } }
+  set a [lsort -real $a]
+  if {[llength $a]} { lappend ot_fwd_json [format "\"%s\": {\"ck_sinks\": %d, \"ck_min_ps\": %.1f, \"ck_max_ps\": %.1f}" \
+    [get_property $k name] [llength $a] [lindex $a 0] [lindex $a end]] }
+}
+set ot_fwd_json [expr {[llength $ot_fwd_json] ? ", \"fwd_clocks\": {[join $ot_fwd_json {, }]}" : ""}]
 set c $::env(OT_CORNER)
 set fh [open $::env(OT_OUT)/sta_$c.json w]
 proc nviol {kind} {
@@ -21,7 +40,7 @@ set tns [total_negative_slack -max]
 set thns [total_negative_slack -min]
 set nv [nviol max]
 set nh [nviol min]
-puts $fh "{\"corner\": \"$c\", \"parasitics\": \"$par\", \"setup_wns_ps\": [expr {min(0,$ws)}], \"setup_ws_ps\": $ws, \"setup_tns_ps\": $tns, \"setup_viol_endpoints\": $nv, \"hold_wns_ps\": [expr {min(0,$wh)}], \"hold_ws_ps\": $wh, \"hold_tns_ps\": $thns, \"hold_viol_endpoints\": $nh}"
+puts $fh "{\"corner\": \"$c\", \"parasitics\": \"$par\", \"setup_wns_ps\": [expr {min(0,$ws)}], \"setup_ws_ps\": $ws, \"setup_tns_ps\": $tns, \"setup_viol_endpoints\": $nv, \"hold_wns_ps\": [expr {min(0,$wh)}], \"hold_ws_ps\": $wh, \"hold_tns_ps\": $thns, \"hold_viol_endpoints\": $nh$ot_fwd_json}"
 close $fh
 report_checks -path_delay max -group_path_count 5 -format full_clock_expanded > $::env(OT_OUT)/sta_${c}_max.rpt
 report_checks -path_delay min -group_path_count 5 -format full_clock_expanded > $::env(OT_OUT)/sta_${c}_min.rpt

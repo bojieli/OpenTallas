@@ -4129,6 +4129,20 @@ def plan_type_rows(cfg, die, d, rows, plan_types):
     return out
 
 
+def env_refused_classes(state, die, ev, item, plan_types, blk):
+    """plan classes <item>__* whose record on this event and plan block is a failure at env_effect"""
+    if plan_types is None or item in plan_types:
+        return set()
+    its = state.get("items") or {}
+    out = set()
+    for c in plan_types:
+        if c.startswith(item + "__"):
+            rec = its.get(item_key(die, ev, c, blk(c))) or {}
+            if rec.get("stage") == "env_effect" and so_failed(rec):
+                out.add(c)
+    return out
+
+
 def select(rows, cfg, die, state, plan_types=None):
     """-> (picked rows in launch order, {reason: [items]})"""
     d = cfg["dies"][die]
@@ -4209,7 +4223,7 @@ def select(rows, cfg, die, state, plan_types=None):
         if bw:
             skip.setdefault(bw.split(":", 1)[0] + ": same failure signature at the retry cap (kit_wave_blocked.tsv)", []).append(r["item"])
             continue
-        only_retry = False
+        only_retry, env_only = False, None
         if r["state"] not in states and not (take_all and r["state"] != "RETIRED"):
             # KW-RELAUNCH-1 11-05: the parent row of a class-split item carries the state of the wave's OWN running class
             # (ROUTING / QUEUED ...).  That hid every released retry of its sibling classes (S81 slice_station t29 / t40 /
@@ -4218,6 +4232,10 @@ def select(rows, cfg, die, state, plan_types=None):
                     and r["item"] not in plan_types and any(t.startswith(r["item"] + "__") for t in plan_types)):
                 # The ownership row summarizes the base type. Check each current class's own signoff and holds below.
                 pass
+            elif r["state"] != "RETIRED" and r["kind"] == "type" and env_refused_classes(state, die, ev, r["item"], plan_types, blk):
+                # QC-R5 12-03: a class refused by the generator itself (env_effect) keeps its turn when the parent row's state is not taken
+                # (sle_su_l1 CREDITED-UNVERSIONED: sle_su_l1__cl5ea486db was in neither picks nor skips); only those classes expand
+                env_only = env_refused_classes(state, die, ev, r["item"], plan_types, blk)
             elif not (str(r.get("owner", "")).startswith("KIT-WAVE") and _own_wave_unit(r)
                       and plan_types is not None and r["item"] not in plan_types
                       and any(x.split("@", 1)[0].startswith(r["item"] + "__") for x in retry)):
@@ -4308,7 +4326,7 @@ def select(rows, cfg, die, state, plan_types=None):
                 if c not in blocked and template_member(d, c):
                     skip.setdefault(TYPE_TEMPLATE_MEMBER, []).append(c)
                     blocked.append(c)
-            cls = [c for c in cls if c not in blocked]
+            cls = [c for c in cls if c not in blocked and (env_only is None or c in env_only)]
             # KW-FIX-8 11-04: a class in flight is never picked again.  Without this a retry row naming the live attempt
             # relaunched a RUNNING class (QC 11:30: 12 classes launched twice in one pass, a2 then a3)
             cls_live = lambda c: (its.get(item_key(die, ev, c, blk(c))) or {}).get("status") in ("RUNNING", "LAUNCHING")
@@ -4686,6 +4704,8 @@ RULES = [
      "infra (docker rc 125: container not created)"),
     # PLACE-LOST-1125 (QC-PLACELOST): a PLACE client unit that ended without a terminal rc (RESTAGE / cancel stop, lost unit) has
     # no design content; 26 such rows were UNCLASSIFIED and routed to design owners as place FAILs
+    ("INFRA", r"^place_service$", r"PLACE-SERVICE-STALE",
+     "a previous PLACE still owns this attempt directory; wait or use a separate attempt"),
     ("INFRA", r"^place$", r"KW_PLACE_LOST|KW_PLACE_STOPPED",
      "infra (PLACE client ended without a terminal rc: stopped by a wave move / cancel or lost; no design result)"),
     # WF-1 11-14 (OWNER "remove process frictions"; EXPERT-REVIEW-6 #2): a unit stopped from outside (systemd / operator signal
@@ -4777,6 +4797,7 @@ RULES = [
     # defect (the QC A4 st_a rows), not a flow error; typed design:station_overlap so REPEAT-STOP holds it and the sweep routes it to the plan owner.
     ("PLAN", r"^kit_topology$", r"kit_istations:[^\n]*station rows \S+ and \S+ claim overlapping sites",
      "station rows claim overlapping sites: fix the station row plan (one site per flop across rows)"),
+    ("FLOW", r"^env_effect$", r"ENV-EFFECT", "requested environment does not reach the generated kit"),
     ("FLOW", r"^bind_toolskew$", r"BIND-GEN-TOOLSKEW", "BIND-GEN-TOOLSKEW: the bind of record ran with other reset / relay generators than the gen rt; rebind on the gen rt"),
     ("PLAN", r"^gen$", r"(?m)^gen phys: ERROR type [^:\s]+: physical collector_tree differs from captured bound reset identity\b",
      "bound reset identity differs from the effective plan/generator: regenerate a coherent bind and kit"),
@@ -12453,7 +12474,15 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
 
     G, hub, W, T = sp["gen_host"], sp["hub"], sp["work"], sp["item"]
     K = f"{W}/gen/{T}"                                   # gen.py phys --out W/gen: kit W/gen/T, runner W/gen/run_kit.sh
-    if not resume_reviewed and sp.get("place_spill_hosts") is not None and not (out / "place_service.json").exists():
+    svc_file = out / "place_service.json"
+    saved_place = PPV.load(svc_file)
+    saved_kit = str(saved_place.get("kit") or "")
+    core_place = sp.get("kind") == "core" and bool(sp.get("core_kit"))
+    same_place_work = saved_kit == K or (core_place and saved_kit.startswith(f"{W}/gen/"))
+    foreign_place = svc_file.exists() and (
+        not same_place_work or saved_place.get("spec_sha256") not in (None, spec_sha256)
+    )
+    if not resume_reviewed and sp.get("place_spill_hosts") is not None and (foreign_place or not svc_file.exists()):
         try:
             place_dispatch_limits(sp, G, hub, sp.get("place_spill", True))
         except ValueError as e:
@@ -12901,8 +12930,6 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
         (out / "result.json").write_text(json.dumps(res, indent=1))
         return 0
 
-    svc_file = out / "place_service.json"
-
     def save_svc(svc):
         tmp = svc_file.with_suffix(".tmp")
         tmp.write_text(json.dumps(svc, indent=1) + "\n")
@@ -13023,9 +13050,10 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
         else:
             argv = otrun(m, t, K, cmd, [G])
             argv[1:1] = limits
-        unit = "kwp-" + hashlib.sha256(str(out.resolve()).encode()).hexdigest()[:20]
+        unit = "kwp-" + hashlib.sha256(f"{out.resolve()}:{spec_sha256}".encode()).hexdigest()[:20]
         svc = {"schema": "opentallas.kw_place_service.v1", "unit": unit, "argv": argv, "kit": K, "host": G,
-               "started": time.time(), "log": str(out / "place.live.log"), "launch": "prepared"}
+               "started": time.time(), "log": str(out / "place.live.log"), "launch": "prepared",
+               "spec_sha256": spec_sha256}
         save_svc(svc)
         inner = " ".join(shlex.quote(a) for a in argv)
         event_env = os.environ.get("OT_RUN_EVENT_ENV")
@@ -13055,6 +13083,19 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
         if why:
             return fail("lec_tools_preflight", "KW_FUTURE_LEC FAIL " + why)
     time.sleep(max(0.0, float(sp.get("start_delay_s") or 0)))   # stagger a tick's burst of items (gen-host sshd)
+    if foreign_place:
+        unit = saved_place.get("unit")
+        # Never attach to a different spec's PLACE. Preserve the client and any
+        # detached proof if it may still be using this attempt's output path.
+        if same_place_work or not unit or unit_probe(unit, timeouts=(60,)) not in PLACE_TERMINAL_UNIT_STATES:
+            return fail("place_service", f"PLACE-SERVICE-STALE: {unit or 'unknown client'} owns {saved_kit or 'unknown kit'}; expected {K}")
+        archive = Path(tempfile.mkdtemp(prefix="place-service-stale.", dir=out))
+        svc_file.replace(archive / svc_file.name)
+        for name in ("place.live.log", "place.log"):
+            log = out / name
+            if log.exists():
+                log.replace(archive / name)
+        print(f"KW_PLACE_STALE_SERVICE {unit}: preserving foreign kit {saved_kit} in {archive}; now generating {K}", flush=True)
     if svc_file.exists() and set_aside_stale_service(None):
         pass                                             # stale service of an earlier drive: regenerate below
     if svc_file.exists():
@@ -16485,7 +16526,7 @@ LAUNCH_SAFE_PROF = {"n": 0, "active": False, "t": {}}
 # underscore fields of the config (host status, pick charges ...) except the ones the input gates read (LAUNCH_SAFE_KEY_FIELDS).
 LAUNCH_SAFE_CACHEABLE = [None]
 LAUNCH_SAFE_KEY_FIELDS = ("_unblocks", "_alt_spent", "_disk_fall", "_hub_disk_low", "_famcause")
-LAUNCH_GATES = ("scheduler_current", "hub_launch_held", "event_pending_wait", "lbl_launch_refused", "same_input_repeat_refused", "tool_skew_refuse", "struct_stop_gate",
+LAUNCH_GATES = ("scheduler_current", "hub_launch_held", "event_pending_wait", "family_hold_refused", "lbl_launch_refused", "same_input_repeat_refused", "tool_skew_refuse", "struct_stop_gate",
                 "gen_env_outside_tree", "repeat_inputs_now", "fail_key_gate", "live_progressing_attempt", "disk_cap_refusal", "note_unblock_launch")
 
 
@@ -16800,7 +16841,9 @@ def cause_cap_held(cfg, st, die, prev, now=None):
     _seen = (led.get(k) or {}).get("blocks") or {}
     if item in _seen and _seen[item] != blk:
         led.pop(k, None)
-    if RS.is_tool_fault(prev.get("stage"), prev.get("q_class") or prev.get("class")):
+    if RS.is_tool_fault(prev.get("stage"), prev.get("q_class") or prev.get("class")) or str(prev.get("stage") or "") == "env_effect":
+        # QC-R5 12-03: env_effect is a generator fault too (config.mk lacks a requested knob): cbx_q10__cl89936551_h stayed CAUSE-CAP after the
+        # fix because its sibling variant had spent the one relaunch
         # FLOW-OPS-1300 (FABLE-FLOW-1240 a): a hub tool fault at `pipeline` is keyed by the runtime the attempt ran; a relaunch on a newer rt (the fix) is a new key, so
         # the 6 pre-fix E2BIG units relaunch on rt/current instead of holding CAUSE-CAP for the owner.  The same fault twice on ONE rt still caps.
         _art = attempt_rt_sha(prev)[:12]
@@ -18323,6 +18366,55 @@ def event_pending_wait(AP, cfg, st, die, now=None):
     return True
 
 
+def _family_signed(AP, st, die, patterns, since):
+    """'' or the representative whose sign-off after `since` lifts a family redesign hold: a wave row of the die, or an autopilot job
+    (private representative kits) whose kit path names the representative"""
+    hit = lambda name: any(fnmatch.fnmatchcase(str(name), p) for p in patterns)
+    for r in (st.get("items") or {}).values():
+        if r.get("die") == die and hit(r.get("item")) and "SIGNED" in (r.get("q_status"), r.get("status")) \
+                and float(r.get("updated") or 0) >= since:
+            return str(r.get("item"))
+    try:
+        jobs = json.loads((Path(AP.AP_DIR) / "state.json").read_text()).get("jobs") or {}
+    except (OSError, ValueError, AttributeError, TypeError):
+        return ""
+    for j in jobs.values():
+        if j.get("die") != die or j.get("status") != "SIGNED" or float(j.get("updated") or 0) < since:
+            continue
+        for part in str(j.get("kit") or "").split("/"):
+            if hit(part):
+                return part
+    return ""
+
+
+def family_hold_refused(AP, cfg, st, die, item):
+    """OWNER 12-03: no NEW variant build in a family under redesign until its representative signs off.  cfg family_hold = {name:
+    {die, match: [globs], exempt: [globs of the redesign representatives], lift_on: [globs, default exempt], since, why, lifted}}.
+    Only launch() asks (picks, relaunches, retries, arms): running builds, enqueue, route, sign-off, merged DRC, export, ECO and
+    private lane builds are untouched.  A representative signed after `since` lifts its family (recorded in the state).  True = hold"""
+    for name, f in (cfg.get("family_hold") or {}).items():
+        if not isinstance(f, dict) or f.get("lifted") or f.get("die") != die:
+            continue
+        hit = lambda key: any(fnmatch.fnmatchcase(str(item), p) for p in (f.get(key) or ()))
+        if not hit("match") or hit("exempt"):
+            continue
+        lifted = st.setdefault("family_hold_lifted", {})
+        if lifted.get(name) == f.get("since"):
+            continue
+        rep = _family_signed(AP, st, die, list(f.get("lift_on") or f.get("exempt") or ()), float(f.get("since") or 0))
+        if rep:
+            lifted[name] = f.get("since")
+            AP.log(f"KIT-WAVE FAMILY-REDESIGN-LIFT {name}: representative {rep} signed off; the family launches again")
+            continue
+        seen = st.setdefault("family_hold_seen", {}).setdefault(name, {})
+        if not seen:
+            AP.log(f"KIT-WAVE FAMILY-REDESIGN-HOLD {name}: no new {die} build of this family until its representative signs "
+                   f"({str(f.get('why') or '')[:200]})")
+        seen[str(item)] = time.time()
+        return True
+    return False
+
+
 def active_spec_controller(AP, unit_prefix, spec_path):
     """Find an active hub controller with this exact run-item spec, even if its state row was lost."""
     active = AP.active_unit_set() if hasattr(AP, "active_unit_set") else None
@@ -18581,6 +18673,8 @@ def launch(AP, cfg, st, die, r, hub, delay_s=0.0):
     if hub_launch_held(cfg, die, r.get("item")):          # WAVE-FLOW-R 11-17: the hub floor holds hub writers only
         return None
     if event_pending_wait(AP, cfg, st, die):              # FLEET-WATCH-R5 (FABLE-FLOW-0800 class d)
+        return None
+    if family_hold_refused(AP, cfg, st, die, r.get("item")):   # OWNER 12-03 family redesign hold (not cached: reads the state)
         return None
     LAUNCH_SAFE_CACHEABLE[0] = True                       # TICK-FAST: from here to the attempt lookup every refusal is a function of the key's inputs
     if lbl_launch_refused(AP, cfg, st, die, r):           # LAUNCH-GUARD 11-23 FIX 1: LOOK-BEFORE-LAUNCH from lanes/VIS-COVERAGE.tsv
@@ -19975,6 +20069,7 @@ def reap_ghost_rows(AP, cfg, st, notices, now=None, minutes=GHOST_MIN, jobs=None
 
 
 UNREADABLE_HOST_H = 2.0
+UNREADABLE_HOST_CONFIRM_S = 600
 UNREADABLE_MIRROR_H = 1.0      # one rt-tools mirror stage that long is stuck on any host
 
 
@@ -20038,11 +20133,12 @@ def follow_actual_hosts(AP, cfg, st, now=None, scan=None, limit=HOST_FOLLOW_PER_
 
 def unreadable_host_rows(AP, cfg, st, notices, now=None, hours=UNREADABLE_HOST_H):
     """COORD 11-19 (ghost rows on epyc7: KV kv3_sys_c attempt_5 RUNNING 8.5 h, last log 10:13, no openroad; 7 more S81 ghosts): a RUNNING row whose gen host has no ot-run status
-    row (unreadable: ssh refused / timed out) is UNKNOWN for `hours` (2 h) since its last update and is left alone; after that it is declared INFRA-DEAD: its hub unit is stopped
-    (exact name), the row goes to RETRY-INFRA (free, uncharged) with restage_host = a load-aware gen host, once (infra_dead_n).  No ot-run status at all (hub probe failed) =
-    nothing is known, nothing is touched.  Not HBM.  -> n rows"""
+    row is eligible for INFRA-DEAD only after the row is silent for `hours` (2 h) and independent fleet snapshots show at
+    least ten minutes of host disappearance. The exact hub unit stops and the row enters RETRY-INFRA once (not HBM).
+    A fresh sighting or an unavailable fleet snapshot resets the disappearance window. -> n rows"""
     stt, hub = cfg.get("_otrun_status") or {}, cfg.get("_hub") or ""
     if not stt:
+        st.pop("infra_host_missing_since", None)
         return 0
     try:                                                  # the stop / reap / orphan-scan paths of this tick skip these hosts (wave_jobs.BAD_HOSTS)
         WJ.BAD_HOSTS = {h for h in set(WJ.FLEET) | {h for d_ in (cfg.get("dies") or {}).values() if isinstance(d_, dict) for h in (d_.get("gen_hosts") or [])}
@@ -20050,6 +20146,15 @@ def unreadable_host_rows(AP, cfg, st, notices, now=None, hours=UNREADABLE_HOST_H
     except Exception:
         pass
     now = time.time() if now is None else now
+    missing_since = {h: since for h, since in (st.get("infra_host_missing_since") or {}).items()
+                     if host_unreadable(stt, h, hub)}
+    st["infra_host_missing_since"] = missing_since
+
+    def confirmed_missing(host):
+        if not host or host in (hub, "localhost") or not host_unreadable(stt, host, hub):
+            return False
+        return now - missing_since.setdefault(host, now) >= UNREADABLE_HOST_CONFIRM_S
+
     # a host whose rt-tools mirror holds 3+ rows for over an hour is marked mirror_stuck for 3 h (st.mirror_bad), so the re-picked rows do not roam straight back to it
     mb = st.setdefault("mirror_bad", {})
     cnt = collections.Counter()
@@ -20079,12 +20184,13 @@ def unreadable_host_rows(AP, cfg, st, notices, now=None, hours=UNREADABLE_HOST_H
         mh = re.match(r"rt_mirror(?:_copy|_fin)?_(.+)$", str(r.get("stage") or ""))
         # 12:50 sweep: epyc7 had a status row again (load under 2x) but 156 rows still sat 1.7 h in rt_mirror_copy_epyc7: a tools mirror never takes an hour, so the same mirror stage for 1 h
         # moves the row whatever the host status says (the host is also dropped from the new pick by restage_host != host)
-        mirror_bad = bool(mh and mh.group(1) not in (hub, "localhost")
-                          and ((queued_host_bad(stt, mh.group(1), hub) and age_h >= 0.5) or age_h >= UNREADABLE_MIRROR_H))
+        mirror_host = mh.group(1) if mh else ""
+        mirror_bad = (mirror_host and mirror_host not in (hub, "localhost")
+                      and (age_h >= UNREADABLE_MIRROR_H
+                           or (age_h >= 0.5 and (confirmed_missing(mirror_host)
+                               or (stt.get(mirror_host) and queued_host_bad(stt, mirror_host, hub))))))
         if not mirror_bad:
-            if not host or host in (hub, "localhost") or stt.get(host):
-                continue
-            if age_h < hours:
+            if not confirmed_missing(host) or age_h < hours:
                 continue
         elif not host:
             host = mh.group(1)
@@ -21045,7 +21151,7 @@ def stage_family(stage):
     st_ = str(stage or "").strip().lower()
     if not st_:
         return "all"
-    if st_ == "gen":
+    if st_ in ("gen", "env_effect"):                   # env_effect checks the config.mk that gen wrote: a generator fix releases it
         return "gen"
     if st_ in BIND_STAGES or st_.startswith("kit_") or st_ == "kit_snap":
         return "kit"
@@ -24607,7 +24713,7 @@ def write_stages(st, ap_dir, cfg=None):
 
 
 # ------------------------------------------------------------------------------------------------ reclassify
-RESULT_ONLY_STAGES = ("geom", "cells", "geom_cfg", "geom_run", "unit", "pipeline")   # reason = the result line itself
+RESULT_ONLY_STAGES = ("geom", "cells", "geom_cfg", "geom_run", "unit", "pipeline", "env_effect")   # reason = the result line itself
 
 
 def stored_fail_text(rec):

@@ -27,6 +27,14 @@ proc say {args} { puts "OT_ECO2 [expr {[clock seconds]-$::t0}]s [join $args]"; f
 set tools [env_or OT_ECO2_TOOLS [file dirname [info script]]]
 source [file join $tools clk_freeze.tcl]
 source [file join $tools eco_changes.tcl]
+source [file join $tools pg_connect.tcl]
+# PG-AUDIT/GATE2 12-03: cells this session creates (buffers, pads, fillers) get their supply ITerms bound by the
+# database's stored global-connect rules (dont_touch cells included) before every DB it writes; supply ITerms only,
+# no geometry change.  Never blocks the ECO (OWNER 12-03): what cannot be bound is reported; the sign-off judges.
+proc ot_eco2_pg {} {
+  if {![llength [[ord::get_db_block] getGlobalConnects]]} { say "pg: no stored global-connect rules"; return }
+  if {[catch {ot_pg_connect_all eco2; ot_pg_require_bound eco2} err]} { say "pg: WARNING $err" }
+}
 set out $::env(OT_ECO2_OUT)
 set_thread_count [env_or OT_ECO2_THREADS 8]
 
@@ -71,6 +79,8 @@ if {$vt ne ""} {
 }
 foreach c $::corners { set_mode $c }
 foreach c $::corners { define_scene $c -mode $c -liberty $libs($c) }
+# ABUT-NET (S81-COL-SEAMPAD): a database older than the rule gets its abutted macro-pin nets marked here
+if {[file isfile [file join $tools abut_nets.tcl]]} { source [file join $tools abut_nets.tcl]; ot_abut_dont_touch eco2 }
 # resizer RC: platform layer / wire RC (ORFS SET_RC_TCL) + placement estimate for every net, then the routed SPEF into
 # every scene over it: nets the ECO creates or changes keep the estimate, all others time on their routed RCX parasitics
 if {[env_or OT_ECO2_SETRC ""] ne ""} { source $::env(OT_ECO2_SETRC) } else { error "OT_ECO2 no SET_RC_TCL: ECO nets would be timed with zero wire RC" }
@@ -81,6 +91,57 @@ proc ot_eco2_rc {} {
   foreach sc $::corners { read_spef -corner $sc $::env(OT_ECO2_SPEF) }
 }
 ot_eco2_rc
+# SEAM ECO (S81-MDRC-R3 12-03): OT_ECO2_SEAM_TCL = obs.tcl of tools/die_plan/merged_seam_obs.py: parent routing blockages at the
+# merged-layout DRC markers a tip trim cannot repair, and the owning nets to re-route.  The blockages exist only for this
+# session's GRT / DRT and are destroyed before the routed DB is written.  Timing phases: pass OT_ECO2_PHASES=" " for route-only.
+set ::seam_obs {}; set ::seam_nets {}; set ::seam_trim {}
+# patch-tip trim in the database (merged_seam_obs ::seam_trim {net rect_index old_offsets new_offsets}): the net's wire is
+# decoded (clk_freeze.tcl ot_clk_wire_ops), the named RECT patch gets its new offsets (old ones asserted), and the wire is
+# re-encoded as ROUTED.  Clock (FIXED) nets are never touched.
+proc ot_eco2_seam_trim {} {
+  set per [dict create]
+  foreach t $::seam_trim { dict lappend per [lindex $t 0] [lrange $t 1 end] }
+  set n 0; set skip 0
+  dict for {nm edits} $per {
+    if {[dict exists $::clk_names $nm]} { incr skip [llength $edits]; continue }
+    set net [[ord::get_db_block] findNet $nm]
+    if {$net eq "NULL" || $net eq ""} { error "OT_ECO2 seam trim: no net $nm" }
+    if {[ot_clk_wire_types $net] ne {96}} { error "OT_ECO2 seam trim: $nm wire types [ot_clk_wire_types $net], expected plain ROUTED" }
+    set ops [ot_clk_wire_ops $net]
+    set rects [lsearch -all -index 0 $ops addRect]
+    foreach e $edits {
+      lassign $e k old new
+      set i [lindex $rects $k]
+      if {$i eq "" || [lrange [lindex $ops $i] 1 end] ne $old} { error "OT_ECO2 seam trim: rect $k of $nm is not $old" }
+      lset ops $i [list addRect {*}$new]
+      incr n
+    }
+    set nw [odb::dbWire_create [$net getBlock]]
+    set enc [odb::dbWireEncoder]
+    $enc begin $nw
+    set props {}
+    foreach a $ops {
+      if {[lindex $a 0] eq "wireProperty"} { lappend props [lrange $a 1 2]; continue }
+      if {[string match newPath* [lindex $a 0]]} { set j [lsearch -exact $a FIXED]; lset a $j ROUTED }
+      $enc {*}$a
+    }
+    $enc end
+    foreach p $props { if {![$nw setProperty {*}$p]} { error "OT_ECO2 seam trim: property lost on $nm" } }
+    set w [$net getWire]; set len [$w length]
+    odb::dbWire_destroy $w
+    $nw attach $net
+    if {[$nw length] != $len} { error "OT_ECO2 seam trim: $nm re-encode changed length $len -> [$nw length]" }
+  }
+  say "seam trim: $n RECT patch tips pulled back on [dict size $per] nets ($skip on clock nets skipped)"
+}
+# SEAM-TIP-FINAL: the macro-seam patch tips DRT writes back on every route are cut right before the routed DB is saved (after the last DRT)
+proc ot_eco2_seam_tip {} {
+  if {[env_or OT_SEAM_TIP 0] ne "1"} return   ;# OFF: the cut leaves M5 corner-spacing violations (hd_host_e)
+  set f [file join $::env(OT_ECO2_TOOLS) seam_tip_final.tcl]
+  if {![llength [info procs ot_seam_tip_final]]} { set ::ot_seam_tip_no_run 1; source $f }
+  ot_seam_tip_final
+}
+proc ot_eco2_seam_clear {} { foreach o $::seam_obs { odb::dbObstruction_destroy $o }; set ::seam_obs {} }
 set ::so_form {}
 proc ot_eco2_constrain {c} {
   set_mode $c; set_scene $c
@@ -206,6 +267,28 @@ proc ot_eco2_vtpath {limit} {
   }
   return $total
 }
+if {[env_or OT_ECO2_SEAM_TCL ""] ne ""} {
+  source $::env(OT_ECO2_SEAM_TCL)
+  say "seam: [llength $::seam_obs] blockages, [llength $::seam_nets] nets to re-route"
+  if {[llength $::seam_trim]} { ot_eco2_seam_trim }
+}
+# A marker owned by a clock net (a parent clock via at a macro clock pin) can only be repaired by re-routing that net.
+# OT_ECO2_SEAM_CLOCK=1 declares exactly those nets: unfrozen (wire only; their cells stay locked), listed in
+# $out/clk_seam_allow.txt for the clock geometry check (wire diff allowed there only; pins and instances stay blocking),
+# and re-timed by the propagated-clock sign-off.  Default 0: they are not ripped.
+set ::seam_clk {}
+if {[env_or OT_ECO2_SEAM_CLOCK 0] eq "1"} {
+  foreach nm $::seam_nets {
+    if {![dict exists $::clk_names $nm]} continue
+    lappend ::seam_clk $nm
+    [[ord::get_db_block] findNet $nm] setDoNotTouch 0
+    set i [lsearch -exact $::ot_clk_frozen_nets $nm]
+    if {$i >= 0} { set ::ot_clk_frozen_nets [lreplace $::ot_clk_frozen_nets $i $i] }
+    dict unset ::clk_names $nm
+  }
+  set fh [open $out/clk_seam_allow.txt w]; foreach nm $::seam_clk { puts $fh $nm }; close $fh
+  say "seam clock nets unfrozen for re-route: $::seam_clk"
+}
 # ---- ECO rounds (FABLE-FLOW-0447 1.5, commercial ECO timer): repair -> legalise -> incremental GRT/DRT of the touched
 # nets -> RCX re-extraction in this session -> re-time both scenes on the extracted RC.  The repairs see Steiner RC on the
 # nets they touch, which the routed result need not keep (hd_lep0N_w: session -63.84, routed -116.96): only the
@@ -291,6 +374,21 @@ for {set ::round 1} {$::round <= $rounds} {incr ::round} {
     say "DRC markers name [llength $drcn] signal nets"
   }
   set clk [dict create]; foreach n [ot_clk_dbnets] { dict set clk [$n getName] 1 }
+  foreach nm $::seam_clk { dict unset clk $nm }
+  if {$::round == 1} {
+    foreach nm $::seam_nets {
+      if {[dict exists $clk $nm]} { say "seam net $nm is a frozen clock net: not ripped"; continue }
+      if {$nm ni $drcn} { lappend drcn $nm }
+    }
+  }
+  # a routed-DRC marker between a signal net and a frozen clock net is repaired from the signal side: the clock wire
+  # stays (a marker nothing but frozen nets can clear remains in the report and fails the DRC gate)
+  set drck {}
+  foreach nm $drcn {
+    if {[dict exists $clk $nm]} { say "DRC marker net $nm is a frozen clock net: kept, not ripped"; continue }
+    lappend drck $nm
+  }
+  set drcn $drck
   foreach nm [concat $dirty $drcn] {
     if {[dict exists $clk $nm]} { error "OT_ECO2 ECO/DRC rip would touch frozen clock net $nm" }
   }
@@ -370,6 +468,9 @@ for {set ::round 1} {$::round <= $rounds} {incr ::round} {
   if {$rcx eq ""} { say "no RCX rules (OT_ECO2_RCX_RULES): no in-session re-extraction; the sign-off re-times"; break }
   # the routed DB is written BEFORE the RCX: extract_parasitics re-orders every dbWire of the design (KV kv3_sys_SD_v1
   # rcx4: clk_freeze_check saw all 1497 clock wires changed with 0 kept nets re-routed); the finish extracts its own
+  ot_eco2_seam_clear
+  ot_eco2_seam_tip
+  ot_eco2_pg
   write_db $out/5_2_route.odb
   set ::db_written $::round
   # RCX of the routed DB (ORFS final_report form), then both scenes re-timed on it
@@ -392,7 +493,12 @@ if {[llength $::routed_measures] && [gate_worse [lindex $::routed_measures end] 
   error "OT_ECO2 REJECTED: re-extracted timing (TT [dict get $rm tt_setup] / FF [dict get $rm ff_hold]) worse than the base (TT [dict get $base tt_setup] / FF [dict get $base ff_hold]) on a failing gate: no finish"
 }
 # a session that routed and re-extracted wrote its DB before the RCX (above); otherwise (no route / no RCX) write it now
-if {![info exists ::db_written] || $::db_written != $::last_routed_round} { write_db $out/5_2_route.odb }
+ot_eco2_seam_clear
+ot_eco2_pg
+if {![info exists ::db_written] || $::db_written != $::last_routed_round} {
+  if {$::last_routed_round > 0} { ot_eco2_seam_tip }
+  write_db $out/5_2_route.odb
+}
 ot_eco_write_changes $out/eco_changes.jsonl $changes [dict create seed $::env(OT_ECO2_ODB) phases $phases]
 set fh [open $out/eco2_result.json w]
 set ms [lmap m $::measures {format "{\"tag\":\"%s\",\"tt_setup\":%s,\"tt_tns\":%s,\"ff_hold\":%s,\"t\":%s}" [dict get $m tag] [dict get $m tt_setup] [dict get $m tt_tns] [dict get $m ff_hold] [dict get $m t]}]

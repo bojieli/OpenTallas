@@ -26,6 +26,10 @@ automatic fallback after a routed FF-hold FAIL only inside these):
   no clock or port nets                       (every capture pin sits on an ordinary data net with no port: checked on the DB before the insert)
   no PG obstructions left in the DB           (the block's obstruction count after the route must equal the input DB's: the route step's
                                                temporary PG-track obstructions must all be gone)
+SUPPLIED PAD TABLE (opt-in, default off): --plan-file FILE (rows capture_pin TAB n_hb4) replaces the planner, e.g. a per-pin seam table from
+a die census whose ends are port paths (the planner never pads those).  Every other limit still applies, a row whose pin has no TT setup in
+the dump is refused, and an insert that skips a dont_touch row is refused.  --allow-port-nets (needs --plan-file) lets a capture pin sit on
+a net that also has a block port: the buffer goes in front of the capture pin only, the port net itself is not renamed or moved.
 A violation prints OT_LIMIT <name> ..., is written to RESULT.json and the exit code is 4.
 """
 import math
@@ -40,6 +44,13 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 MARK = "# ---- KW-FIX-24 11-06: STD hold violators by startpoint kind"
+# FLEET-R3 12-03: a hard-core input pin is a "macro" capture (the plan refuses an unknown pin labelled "reg": SIGNOFF-INTEG 6de57923,
+# u_lane6/c_i[0] -> "no endpoint selected").  OLD_EK = the label line of sessions written before this, upgraded when re-dumped
+OLD_EK = 'set ek [expr {[llength [get_ports -quiet $en]] ? "port" : "reg"}]'
+NEW_EK = ('set ek [expr {[llength [get_ports -quiet $en]] ? "port" : "reg"}]; '
+          'if {$ek eq "reg" && ![catch {[[[sta::sta_to_db_pin [get_pins -quiet $en]] getInst] getMaster] isBlock} so_blk] && $so_blk} {set ek macro}')
+
+
 FF_BLOCK = r'''proc so_ep_ps {t} { if {$t eq "" || [regexp -nocase {inf|nan} $t]} { return "nan" }; return [format %.2f $t] }
 set fh [open /out/ep_ff.tsv w]
 puts $fh "endpoint\tstartpoint\tstart_kind\tend_kind\tff_hold_slack_ps"
@@ -47,7 +58,7 @@ foreach pe [find_timing_paths -path_delay min -slack_max 0 -group_path_count 100
   set e [get_property $pe endpoint]; set s [get_property $pe startpoint]
   set en [get_full_name $e]
   set sk [expr {[llength [get_ports -quiet [get_full_name $s]]] ? "port" : "reg"}]
-  set ek [expr {[llength [get_ports -quiet $en]] ? "port" : "reg"}]
+  set ek [expr {[llength [get_ports -quiet $en]] ? "port" : "reg"}]; if {$ek eq "reg" && ![catch {[[[sta::sta_to_db_pin [get_pins -quiet $en]] getInst] getMaster] isBlock} so_blk] && $so_blk} {set ek macro}
   puts $fh "$en\t[get_full_name $s]\t$sk\t$ek\t[so_ep_ps [get_property $pe slack]]"
 }
 close $fh
@@ -121,7 +132,7 @@ def check_limits(endpoints_tsv, plan_tsv, max_worst_ps=15.0, max_ends=100, min_r
             rows.append(line.split("\t"))
     if len(rows) > max_ends:
         viol.append("padded_ends %d > %d" % (len(rows), max_ends))
-    for pin, n in rows:
+    for pin, n, *_ in rows:            # macro-pin plan rows carry a third column ("macro")
         room = setup.get(pin, 1e6) - int(n) * hb4_tt_ps
         if room < min_room_ps:
             viol.append("setup_room %s %.1f ps < %g (TT setup %.1f, %s x %.1f)" % (pin, room, min_room_ps, setup.get(pin, 1e6), n, hb4_tt_ps))
@@ -130,6 +141,56 @@ def check_limits(endpoints_tsv, plan_tsv, max_worst_ps=15.0, max_ends=100, min_r
     if summary.get("partial") or summary.get("nets_left_unpadded"):
         viol.append("plan could not pad every internal end (partial %s unpadded %s)" % (summary.get("partial"), summary.get("nets_left_unpadded")))
     return viol
+
+
+PORT_NET_LINE = '  if {[llength [$net getBTerms]]} { puts "OT_LIMIT port net on $pin"; continue }\n'
+
+
+def netcheck_tcl(allow_port_nets=False):
+    """the pre-insert net check; allow_port_nets drops ONLY the port-net refusal (the data-net and clock-pin refusals stay)"""
+    if not allow_port_nets:
+        return NETCHECK
+    if NETCHECK.count(PORT_NET_LINE) != 1:
+        raise SystemExit("NETCHECK has no unique port-net line")
+    return NETCHECK.replace(PORT_NET_LINE, "")
+
+
+def read_pad_table(path):
+    """rows [(capture_pin, n_hb4)] of a supplied table; fails closed on a malformed row, a duplicate pin or an empty table"""
+    rows, seen = [], set()
+    for line in Path(path).read_text().splitlines():
+        if not line or line.startswith("#"):
+            continue
+        p = line.split("\t")
+        if len(p) != 2 or not p[0] or not p[1].isdigit() or int(p[1]) < 1:
+            raise SystemExit("bad pad table row: %r" % line)
+        if p[0] in seen:
+            raise SystemExit("duplicate pin in pad table: %s" % p[0])
+        seen.add(p[0])
+        rows.append((p[0], int(p[1])))
+    if not rows:
+        raise SystemExit("empty pad table %s" % path)
+    return rows
+
+
+def unknown_setup(tt_endpoints_tsv, rows):
+    """pins of a supplied table that the TT setup dump does not list (their setup room cannot be judged)"""
+    have = {p[0] for p, _v in _ep_rows(Path(tt_endpoints_tsv), 2)}
+    return [pin for pin, _n in rows if pin not in have]
+
+
+def supplied_room(tt_endpoints_tsv, rows, min_room_ps, hb4_tt_ps):
+    """setup-room violations of a supplied table, judged on the TT dump of EVERY endpoint (port-start ends have no FF-negative row)"""
+    tt = [(p, v) for p, v in _ep_rows(Path(tt_endpoints_tsv), 2) if len(p) == 2]
+    k = ep_scale([v for _p, v in tt])
+    setup = {p[0]: v * k for p, v in tt}
+    out = []
+    for pin, n in rows:
+        if pin not in setup:
+            out.append("setup_room %s unknown (pin not in the TT endpoint dump)" % pin)
+        elif setup[pin] - n * hb4_tt_ps < min_room_ps:
+            out.append("setup_room %s %.1f ps < %g (TT setup %.1f, %d x %.1f)" % (pin, setup[pin] - n * hb4_tt_ps, min_room_ps, setup[pin], n, hb4_tt_ps))
+    return out
 
 
 def libs_from_receipt(path):
@@ -155,6 +216,8 @@ def patch_session(text, corner):
     if text.count(MARK) != 1:
         raise SystemExit("sign-off session.tcl has no unique %r marker (signoff.py version mismatch)" % MARK)
     if "/out/ep_%s.tsv" % corner in text:
+        if NEW_EK not in text:
+            text = text.replace(OLD_EK, NEW_EK)
         return text                      # ROUTE-LOSS 11-18: a current signoff.py writes the table itself (signoff.ep_dump_tcl)
     return text.replace(MARK, (FF_BLOCK if corner == "ff" else TT_BLOCK) + MARK)
 
@@ -163,6 +226,12 @@ def native_tables(so):
     """ROUTE-LOSS 11-18: True when the sign-off dir already holds both endpoint tables of its own sessions (ff/ep_ff.tsv, tt/ep_tt.tsv,
     each newer than its sta.log start = written by that session), so the two dump sessions are not run again"""
     so = Path(so)
+    try:
+        s = (so / "ff" / "session.tcl").read_text()
+        if OLD_EK in s and NEW_EK not in s:
+            return False                  # its table calls hard-core input pins "reg": dump again with the upgraded session
+    except OSError:
+        pass
     for c in ("ff", "tt"):
         f = so / c / ("ep_%s.tsv" % c)
         try:
@@ -248,8 +317,13 @@ def main(argv=None):
     ap.add_argument("--max-worst-ps", type=float, default=15.0, help="refuse when the worst internal FF hold is below -this (default 15)")
     ap.add_argument("--max-ends", type=int, default=100, help="refuse when more ends than this would be padded (default 100)")
     ap.add_argument("--min-setup-room-ps", type=float, default=0.0, help="TT setup left on a padded end after its HB4s (default 0)")
+    ap.add_argument("--plan-file", help="supplied per-pin pad table (capture_pin TAB n_hb4) instead of the planner (default off)")
+    ap.add_argument("--allow-port-nets", action="store_true", help="with --plan-file: a capture pin on a net that has a block port is allowed")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args(argv)
+    if a.allow_port_nets and not a.plan_file:
+        raise SystemExit("--allow-port-nets needs --plan-file")
+    supplied = read_pad_table(a.plan_file) if a.plan_file else None
     rt, base, kit, out = Path(a.rt), Path(a.base).resolve(), Path(a.kit).resolve(), Path(a.out).resolve()
     ro = rt / "tools/die_plan/post_route_drv"
     sys.path.insert(0, str(rt / "tools/die_plan"))      # hold_eco_internal (HB4 constants) of the SAME checkout as the Tcl, not of this file
@@ -311,7 +385,11 @@ def main(argv=None):
         return finish(0, "dry run")
     n = merge_endpoints(out / "dump", out / "hold_endpoints.tsv")
     res["steps"]["negative_hold_endpoints"] = n
-    if run([sys.executable, "-I", str(rt / "tools/die_plan/hold_eco_internal.py"), "plan", str(out / "hold_endpoints.tsv"), str(out / "plan.tsv")],
+    if supplied is not None:
+        (out / "plan.tsv").write_text("# supplied pad table %s\n" % a.plan_file + "".join("%s\t%d\n" % r for r in supplied))
+        res["supplied_plan"] = {"file": str(Path(a.plan_file).resolve()), "allow_port_nets": a.allow_port_nets,
+                                "hb4": sum(n for _p, n in supplied)}
+    elif run([sys.executable, "-I", str(rt / "tools/die_plan/hold_eco_internal.py"), "plan", str(out / "hold_endpoints.tsv"), str(out / "plan.tsv")],
            out / "plan.log"):
         return finish(3, "hold_eco_internal.py plan failed (plan.log)")
     rows = [ln for ln in (out / "plan.tsv").read_text().splitlines() if ln and not ln.startswith("#")]
@@ -319,6 +397,11 @@ def main(argv=None):
     if not rows:
         return finish(2, "no endpoint selected by the plan (nothing to pad)")
     viol = check_limits(out / "hold_endpoints.tsv", out / "plan.tsv", a.max_worst_ps, a.max_ends, a.min_setup_room_ps)
+    if supplied is not None:                                   # port-start ends are not in the FF-negative table: judge room on the full TT dump
+        sys.path.insert(0, str(HERE))
+        import hold_eco_internal as HEI
+        viol = [v for v in viol if not v.startswith("setup_room ")]
+        viol += supplied_room(out / "dump" / "tt" / "ep_tt.tsv", supplied, a.min_setup_room_ps, HEI.HB4_TT_MAX_PS)
     res["limits"] = {"max_worst_ps": a.max_worst_ps, "max_ends": a.max_ends, "min_setup_room_ps": a.min_setup_room_ps, "violations": viol}
     if viol:
         for v in viol:
@@ -327,7 +410,7 @@ def main(argv=None):
     shutil.copy(routed, out / "in" / "6_final.odb")           # a copy: the routed DB itself is never opened for writing
     shutil.copy(out / "plan.tsv", out / "ins" / "plan.tsv")
     (out / "ins" / "drv.tcl").write_text(DRV)
-    (out / "ins" / "netcheck.tcl").write_text(NETCHECK)
+    (out / "ins" / "netcheck.tcl").write_text(netcheck_tcl(a.allow_port_nets))
     (out / "ins" / "obs.tcl").write_text(OBS)
 
     # 3. insert, 4. incremental route of the touched nets only
@@ -340,6 +423,10 @@ def main(argv=None):
     if net_viol:
         res["limits"]["violations"] = net_viol
         return finish(4, "REFUSED by limits: " + "; ".join(net_viol))
+    skipped = [ln for ln in drv_log.splitlines() if ln.startswith("OT_HEI skip dont_touch")]
+    if supplied is not None and skipped:
+        res["limits"]["violations"] = skipped
+        return finish(4, "REFUSED: %d supplied rows sit on dont_touch nets, e.g. %s" % (len(skipped), skipped[0]))
     if "DRV check_placement OK" not in drv_log:
         return finish(3, "check_placement did not pass after the insert (ins/drv.log)")
     (out / "ins" / "route").mkdir(exist_ok=True)

@@ -287,7 +287,7 @@ def test_kit_places_content_macros(tmp_path):
     import gen_phys
     import pytest
     raw = copy.deepcopy(json.loads((HERE / "examples" / "tiny_plan.json").read_text()))
-    (tmp_path / "m.lef").write_text("VERSION 5.8 ;\n")
+    (tmp_path / "m.lef").write_text("VERSION 5.8 ;\nMACRO m\n  SIZE 8.64 BY 8.64 ;\n  PIN VDD\n    USE POWER ;\n    PORT\n      LAYER M5 ;\n        RECT 2.0 0.1 2.12 8.5 ;\n    END\n  END VDD\n  PIN VSS\n    USE GROUND ;\n    PORT\n      LAYER M5 ;\n        RECT 4.0 0.1 4.12 8.5 ;\n    END\n  END VSS\nEND m\n")
     (tmp_path / "m_tt.lib").write_text("library(m) {}\n")
     (tmp_path / "m_ff.lib").write_text("library(m_ff) {}\n")
     t = raw["partition_types"]["src"]

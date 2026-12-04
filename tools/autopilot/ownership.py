@@ -158,6 +158,9 @@ NEXT = {
 }
 
 
+# --dir of the post-sign-off record jobs (layout view publication, merged-GDS DRC): they name an item but are not a claim on it
+RECORD_JOB_DIR = re.compile(r"/(?:explorer-store[^/]*|MERGED-DRC|mdrc)(?:/|$)")
+
 def parse_ts(line):
     m = TS.search(line)
     if not m:
@@ -625,7 +628,14 @@ def build(inp, now=None):
         kind = "probe" if PROBE_ARGS.search(args) else ("route" if re.search(r" (route|finish)\b", args) else "build")
         m = re.search(r"--dir (\S+)", args)
         where = m.group(1) if m else args[:80]
+        if where.rstrip("/").endswith("/ot-jobs"):
+            # QC-R5 12-03: a sealed (ISOLATE-1) job runs with --dir .../ot-jobs, which names no item; the wave then read its own sibling route
+            # as another lane's claim and held every class of the parent (sle_st_a_v2__pv4242de79).  Name the job by its kit path.
+            kp = re.search(r"/items/([^/\s]+)/(?:attempt_\d+/)?gen/", args)
+            where = f"items/{kp.group(1)}/gen" if kp else where
         lane = live_lane(args, inp.get("lane_texts"))
+        if RECORD_JOB_DIR.search(where):
+            continue                                      # QC-R5 12-03: publishes / checks a finished record, never builds the type (cbx_q10 classes held)
         ks = M.text(where) if m else set()
         if not ks:                                        # --dir is a lane root (.../claude/PLACE-CAUSES-1201): the item is named in --stage / the command
             ks = M.text(args)

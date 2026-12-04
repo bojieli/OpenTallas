@@ -9,6 +9,11 @@ TOK-QC-2 10-28 (COORD 20:49 item 1): an early leg that is an INTRA-partition edg
 node fed by its own t_out under the count-aligned landing) has no crossing member; it gets an INNER:<part>:<sink>.<port>
 <-<source leaf>@<as-built> member (bind.py _apply_inner: the intra ot_dp_dly re-sized to landed = as-built + skew).
 
+QC-CB16 12-03: an x head (qfd_dv_s5_xhead3) output is NOT time zero.  The bind gives each head N_PAD / S_PAD extra edges
+on its n_d / s_d word (qc_fabric_transport.py); that pad is the source offset of the leg, read from the head instance of the
+BOUND RTL (BIND_DIR/rtl).  A head whose instance is missing or carries neither parameter stops the run (never taken as 0);
+a head that carries one of them has the module default (0 extra edges) on the other word.
+
     cb16_pads.py BIND_DIR R8_TABLE OUT.json
 """
 import json, re, sys
@@ -16,7 +21,40 @@ from collections import defaultdict
 bdir, table, outp = sys.argv[1:4]
 sinks = json.load(open(bdir + "/bind_sinks.json"))
 bg = json.load(open(bdir + "/bus_groups.json"))
-part_of = {leaf: k.split(".", 1)[0] for k, leaf in json.load(open(bdir + "/bind_names.json")).items()}
+names = json.load(open(bdir + "/bind_names.json"))
+part_of = {leaf: k.split(".", 1)[0] for k, leaf in names.items()}
+inst_of = {leaf: k for k, leaf in names.items()}
+HEAD = re.compile(r"\.u_xh\d+$")
+heads, rtl = {}, {}
+
+
+def read_rtl(name):
+    if name not in rtl:
+        rtl[name] = open(f"{bdir}/rtl/{name}.sv").read()
+    return rtl[name]
+
+
+def head_pad(leaf, port):
+    """extra edges of the bound x head `leaf` on its output word `port`"""
+    if port not in ("n_d", "s_d"):
+        sys.exit(f"{leaf}.{port}: x head output with no known pad parameter")
+    if leaf not in heads:
+        if leaf not in inst_of:
+            sys.exit(f"{leaf}: x head not in bind_names.json, no pad record")
+        part, inst = inst_of[leaf].split(".", 1)
+        m = re.search(rf"^\s*(\w+)\s+(?:#\(.*?\)\s*)?{re.escape(part)}\s*\(", read_rtl("qwen_compute_bound_top"), re.M)
+        if not m:
+            sys.exit(f"{leaf}: partition {part} not in the bound top, no pad record")
+        x = re.search(rf"\bqfd_dv_s5_xhead3\s*(?:#\(((?:[^()]|\([^()]*\))*)\)\s*)?{re.escape(inst)}\s*\(", read_rtl(m.group(1)))
+        if not x:
+            sys.exit(f"{leaf}: no qfd_dv_s5_xhead3 instance {inst} in {m.group(1)}.sv, no pad record")
+        par = dict(re.findall(r"\.([NS]_PAD)\s*\(\s*([^()]*?)\s*\)", x.group(1) or ""))
+        if not par or not all(v.isdigit() for v in par.values()):
+            sys.exit(f"{leaf}: bound instance {inst} has no readable N_PAD / S_PAD record ({par})")
+        heads[leaf] = {k: int(v) for k, v in par.items()}
+    return heads[leaf].get("N_PAD" if port == "n_d" else "S_PAD", 0)
+
+
 intra = {}    # (sink leaf, port) -> {source leaf: set(stages)} for intra-partition legs (no crossing member)
 r8 = {m["id"]: m for m in json.load(open(table))["members"]}
 asb, gid = {}, {}
@@ -50,6 +88,8 @@ memo = {}
 def sig(leaf, po, d=0):
     if (leaf, po) in memo:
         return memo[(leaf, po)]
+    if leaf not in inp and HEAD.search(leaf):
+        return head_pad(leaf, po)
     if d > 80 or leaf not in inp:
         return 0
     memo[(leaf, po)] = 0

@@ -8677,6 +8677,11 @@ def cmd_kit_rtl(a):
             import reset_port_relays          # PortRelayError is a ValueError: the kit-rtl handler below names the kit
             btxt, kit_it_rep = reset_port_relays.apply_inst_taps(btxt, t["reset"]["inst_taps"])
             kit_rd_rep = dict(kit_rd_rep or dict(schema="opentallas.kit_relay_depth.v1", type=tn, rows=[]), inst_taps=kit_it_rep)
+        # KV-PCIN-R2 12-03 (opt-in plan partition_types[T].transport_keep, class MERGED-TRANSPORT-COPY): declared transport
+        # copies that opt_merge would fold into one flop become ot_dp_dly_keep, 0 added cycles; absent = byte-identical
+        import kit_transport_keep
+        btxt, kit_tk_rep = kit_transport_keep.apply(btxt, t.get("transport_keep"), (out / "rtl" / "bind_cells.sv").read_text()
+                                                    if t.get("transport_keep") else "")
     except ValueError as exc:
         raise BindError(f"kit-rtl {tn}: {exc}") from exc
     bports = [(m.group(1), int(m.group(2)) + 1 if m.group(2) else 1, m.group(3)) for m in
@@ -8999,6 +9004,8 @@ def cmd_kit_rtl(a):
         kit_srcs.append(kd / "ot_dp_lk_cell.sv")
     if kit_rd_rep:      # KIT-RD-1: which relay_depth rows the bind carried and which kit-rtl staged (cycles DECLARED)
         (kd / "kit_relay_depth.json").write_text(json.dumps(kit_rd_rep, indent=1) + "\n")
+    if kit_tk_rep:      # KV-PCIN-R2: which transport lines are kept (cycles_changed 0)
+        (kd / "kit_transport_keep.json").write_text(json.dumps(dict(kit_tk_rep, type=tn), indent=1) + "\n")
     if kit_ln_rep:      # S81-LNB-1: the generated copy modules + the receipt (cycles_changed 0)
         (kd / "kit_ln_copies.sv").write_text(kit_ln_mods)
         (kd / "kit_ln_copies.json").write_text(json.dumps(kit_ln_rep, indent=1) + "\n")
