@@ -4,7 +4,7 @@
 Usage (row_gate script row, stacked on K3HGR; independent of the HGV3 seat row and the leaf-RTL rows):
   rows_kv_hgrr2_plan.py PLAN_IN PLAN_OUT REPORT [ASBUILT [PARTS]]
   --row "script:.../rows_kv_hgrr2_plan.py::{in} {out} {report} <the gate's --asbuilt path, tree-relative>"
-PARTS = comma list (default all): bins,krsp,kf,rls,si,soft,efault.  kf reprices lanes (+1, needs --types all); the others add no
+PARTS = comma list (default all but leaf): bins,krsp,kf,rls,si,soft,efault,leaf.  kf reprices lanes (+1, needs --types all); the others add no
 lane cycle.  Run from the tree root (hard-core LEFs are tree-relative).  Every kv3_hg_v* type is treated by the same rules.
 
 Delay model (TT post-place, KV-HGRR measurements): hop_ps = clk->Q + K * um + capture.  K = 0.60 nominal, 0.63 for the
@@ -51,6 +51,9 @@ GRID = 2.16
 CW, CH = 1.404, 0.27                     # flop seat cell of the bit-site rows
 SITE_CLEAR = 1.0                         # seats stay this far from a hard core
 PARTS = ("bins", "krsp", "kf", "rls", "si", "soft", "efault")
+# part `leaf` (integrator): seats for the flops the merged hg leaves add; only valid on a tree whose ep leaf the combined row
+# (rows_kv_hgrr2.py) has rewritten, so it is never in the default part list
+ALL_PARTS = PARTS + ("leaf",)
 BINS = (("i_head_Q_N_N__u_fts_s_b", "s3"), ("i_hst_Q_N_N_sN_s_b", "s2"))
 KRSP = "i_slg_Q_N_krsp"
 KF = "o_ectl_Q_N_kf"
@@ -73,6 +76,21 @@ ANCHORS = {
 }
 # zero-wire logic inside a soft leg (ps), read off the STA reports
 LOGIC_SI_D, LOGIC_SCORE, LOGIC_Y = 150.0, 170.0, 350.0
+# soft ends of the leaf seats: medians of the launch / capture flops on the failing paths of the K3 placements (epyc9
+# KV-HGRR/out/{v3,v1p2,v1p3r838,v1p6,r889}/path_xy.tsv; u_sa seq regs r889; kv3_hg_v1p3__r81da466fe so_q from KV-HGRR2 A3;
+# kv3_hg_v3 valid_out = the KV-HGV3 seat).  Types without a figure take `default`.  The macro and face ends are plan geometry.
+LEAF_ANCHORS = {
+    "default": dict(so_wd=(540.0, 995.0), sa=(599.0, 1132.0), valid=(301.0, 805.0), xo0=(913.0, 1229.0)),
+    "kv3_hg_v1__r889141819": dict(so_wd=(514.0, 985.0)),
+    "kv3_hg_v1p2": dict(so_wd=(652.0, 953.0)),
+    "kv3_hg_v1p3__r81da466fe": dict(so_wd=(581.0, 905.0)),
+    "kv3_hg_v1p6": dict(so_wd=(624.0, 997.0)),
+    "kv3_hg_v3": dict(so_wd=(332.0, 819.0), valid=(318.0, 606.0), xo0=(139.0, 1226.0)),
+}
+CAP_SRAM = 100.0                          # capture into the leaf's score SRAM pins (setup less clock arrival)
+LOGIC_SCW, LOGIC_SA, LOGIC_RCE, LOGIC_SE, LOGIC_XO = 40.0, 150.0, 40.0, 150.0, 100.0
+LEAF_MARKS = ("HGRR2-A1", "HGRR2-A3", "scw_d", "se_fq", "k_sc")
+EP_RTL = "rtl/qwen_sys/kv_plan_leaves_1023/qkd_astk_ep_s_e.sv"
 HG_EFAULT_OLD, HG_EFAULT_NEW = "kv3_(?!hg|pv).*", "kv3_(?!hgi|pv).*"
 
 
@@ -577,6 +595,58 @@ def part_soft(tn, t, geo, occ, cache):
     return rep
 
 
+def leaf_geo(t, lefs, root):
+    """the type's geometry with the leaf's own placed macros (contents[].physical_parts) as blockages too"""
+    extra = [dict(inst=q["physical_inst"], lef=q["lef"], origin_um=q["origin_um"], outline_um=q["outline_um"],
+                  orient=q.get("orient", "R0")) for c in t.get("contents", []) for q in c.get("physical_parts", [])]
+    t2 = dict(t, hard_cores=list(t.get("hard_cores", [])) + extra)       # shares relay_sites with t
+    return Geo(t2, lefs, root)
+
+
+def part_leaf(tn, t, lefs, root, cache):
+    """seats of the merged hg ep leaf's new flops, on the way from their (soft) source to their sink: the score-memory write
+    stage scw_* and the sequencer's SRAM-side copies toward u_sc0 / u_sc1 (macro pins from plan geometry + LEF), the fault
+    stage se_fq between the chain valid_out and xo[0].  0 cycles beyond the ones the leaf already declares."""
+    anc = dict(LEAF_ANCHORS["default"], **LEAF_ANCHORS.get(tn, {}))
+    t.setdefault("relay_sites", {})
+    geo = leaf_geo(t, lefs, root)
+    occ = Occupancy(geo)
+    sc = {}
+    for m in ("u_sc0", "u_sc1"):
+        n = [c for c in geo.cores if c.endswith(EP + "." + m)]
+        if len(n) != 1:
+            raise ValueError(f"{tn}: score memory {m} not found among the ep physical parts")
+        sc[m] = n[0]
+
+    def centroid(core, rx):
+        pts = [v for n, v in geo.pins(core).items() if re.fullmatch(rx, n)]
+        if not pts:
+            raise ValueError(f"{core}: no LEF pin matches {rx}")
+        return (sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts))
+
+    rep = {}
+
+    def seat(name, keys, terms, cols):
+        p, d = best_point(geo, cache, terms)
+        worst = [pess(u, x) for u, x in zip(d, terms)]
+        if max(worst) > BUDGET:
+            raise ValueError(f"{tn} {name}: no seat closes ({worst} ps > {BUDGET:.0f}): needs another stage")
+        rows = (len(keys) + cols - 1) // cols
+        for i, k in enumerate(keys):
+            set_seat(t, EP + "." + k, occ.take(p[0] + (i % cols - cols // 2) * CW, p[1] + (i // cols - rows // 2) * 2 * CH))
+        rep[name] = dict(seats=len(keys), seat_um=[round(v, 1) for v in p], sources_sinks_um=[[round(v) for v in x[0]] for x in terms],
+                         street_um=[round(u) for u in d], ps_pess=worst, cycles=0)
+
+    w = r"(wd_in\[\d+\]|w_addr_in\[\d+\]|w_ce_in)"
+    seat("scw", [f"scw_d[{i}]" for i in range(128)] + [f"scw_a[{i}]" for i in range(8)] + ["scw_v0", "scw_v1"],
+         [(anc["so_wd"], CLKQ_FF, SETUP_FF + LOGIC_SCW)] + [(centroid(sc[m], w), CLKQ_FF, CAP_SRAM) for m in ("u_sc0", "u_sc1")], 12)
+    r = r"(r_addr_in\[\d+\]|r_ce_in)"
+    seat("sa_copies", ["u_sa.v_sc", "u_sa.g_sc"] + [f"u_sa.gam_sc[{i}]" for i in range(4)] + [f"u_sa.k_sc[{i}]" for i in range(4)],
+         [(anc["sa"], CLKQ_FF, SETUP_FF + LOGIC_SA)] + [(centroid(sc[m], r), CLKQ_FF, CAP_SRAM + LOGIC_RCE) for m in ("u_sc0", "u_sc1")], 5)
+    seat("se_fq", ["se_fq"], [(anc["valid"], CLKQ_FF, SETUP_FF + LOGIC_SE), (anc["xo0"], CLKQ_FF, SETUP_FF + LOGIC_XO)], 1)
+    return rep
+
+
 def efault_apply(ab, plan, plan_cells, face_pt):
     """-> (new as-built, per-type report); stock bind_efault_stage law, hg types added to the live key"""
     import bind_efault_stage as ES
@@ -644,6 +714,8 @@ def apply(plan, parts=PARTS, face_pt=None, lefs=None, root="."):
             r["soft"] = part_soft(tn, t, geo, occ, cache)
         if "rls" in parts:
             r["rls"] = part_rls(t, geo)
+        if "leaf" in parts:                     # after the other seats: they are taken cells
+            r["leaf"] = part_leaf(tn, t, lefs, root, cache)
         if "kf" in parts:
             r["kf"] = part_kf(plan, tn, geo, face_pt)
             if r["kf"]["stationed"]:
@@ -686,8 +758,12 @@ def main(argv):
     src, dst, report = argv[:3]
     asb = argv[3] if len(argv) > 3 else None
     parts = tuple(argv[4].split(",")) if len(argv) > 4 else PARTS
-    if not parts or set(parts) - set(PARTS):
-        raise SystemExit(f"KV-HGRR2-B: unknown parts; one of {PARTS}")
+    if not parts or set(parts) - set(ALL_PARTS):
+        raise SystemExit(f"KV-HGRR2-B: unknown parts; one of {ALL_PARTS}")
+    if "leaf" in parts:
+        text = Path(EP_RTL).read_text()
+        if any(x not in text for x in LEAF_MARKS):
+            raise SystemExit(f"KV-HGRR2-B: part leaf: {EP_RTL} is not the merged hg leaf (stack on rows_kv_hgrr2.py)")
     if "efault" in parts and not asb:
         raise SystemExit("KV-HGRR2-B: part efault needs the as-built path (4th argument)")
     sys.path.insert(0, os.environ.get("OT_DIE_PLAN_TOOLS") or str(Path("tools/die_plan").resolve()))

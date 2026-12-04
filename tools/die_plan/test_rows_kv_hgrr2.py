@@ -69,8 +69,9 @@ def test_row_end_to_end_with_stage3(tmp_path, monkeypatch, env):
     old = _tree(tmp_path)
     (tmp_path / "b.py").write_text("import json,sys\nsrc,dst,rep,ab=sys.argv[1:5]\np=json.load(open(src));p['b']=sys.argv[5:]\n"
                                    "json.dump(p,open(dst,'w'));json.dump({'row':'B'},open(rep,'w'))\n")
+    monkeypatch.setattr(C, "B_ROW", tmp_path / "b.py")
     monkeypatch.chdir(tmp_path)
-    assert C.main(["in.json", "out.json", "rep.json", "pd/ab.json", "--b", "b.py", "bins"]) == 0
+    assert C.main(["in.json", "out.json", "rep.json", "pd/ab.json", "--b", "bins"]) == 0
     assert json.loads((tmp_path / "out.json").read_text()) == {"k": 1, "b": ["bins"]}
     _, new = C.sources()
     for rel in C.LEAVES:

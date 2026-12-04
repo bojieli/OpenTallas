@@ -3,8 +3,10 @@
 stages on the long macro paths) on top of the er-owner PREHIT row.
 
 Usage (row_gate script row, stacked on K3 or later):
-  rows_kv_hgrr2.py PLAN_IN PLAN_OUT REPORT ASBUILT [--b B_ROW.py [B_PARTS]]
-  --row "script:.../rows_kv_hgrr2.py::{in} {out} {report} <the gate's --asbuilt path, tree-relative> [--b <path> [parts]]"
+  rows_kv_hgrr2.py PLAN_IN PLAN_OUT REPORT ASBUILT [--b [B_PARTS]]
+  --row "script:.../rows_kv_hgrr2.py::{in} {out} {report} <the gate's --asbuilt path, tree-relative> [--b [parts]]"
+  without kf (scoped 11-type gate):  ... <asbuilt> --b bins,krsp,rls,si,soft,efault,leaf
+  with kf (+1 on 28 sticky fault lanes: whole-die gate, --types all):  ... <asbuilt> --b bins,krsp,kf,rls,si,soft,efault,leaf
 Stage 1  the PREHIT row itself (rows_kv_hgrr.main: owner leaves rewritten, re-receipted, as-built repointed).
 Stage 2  the three leaves (ep, er owner, er owner head) of the gate tree are replaced by the committed merged sources
          physical/die_plan/qwen_kvsys/hgrr2_1203/leaves/ (PREHIT + parts A1 A2 A3 + checker G, made by build_leaves.py), only when
@@ -12,7 +14,8 @@ Stage 2  the three leaves (ep, er owner, er owner head) of the gate tree are rep
          Every leaf module with a receipt in the as-built's CURRENT split-lane reference is re-receipted (stock
          split_lane_reference_export.rereceipt, --interface-modules: same ports and parameters; the strict bind still checks source
          rules and graph) into a new <reference>_HGRR2.json and the fork's as-built is pointed at it.
-Stage 3  optional: the part B plan row (bound-wrapper seats / stations) on stage 2's plan.
+Stage 3  optional (--b): the part B plan row rows_kv_hgrr2_plan.py beside this file (bound-wrapper seats / stations, and part `leaf`:
+         the seats of the merged leaf's new flops) on stage 2's plan; default parts = all but kf.
 Main's leaf files stay byte-identical; without this row every kit is byte-identical.  Functional cycles: 0 on the token path; score
 writes one edge later and the adder-error report on xo[0] one edge later (part A3); no lane price.
 Proofs: physical/die_plan/qwen_kvsys/hgrr2_1203/.
@@ -34,6 +37,8 @@ SRC = HERE.parents[1] / "physical/die_plan/qwen_kvsys/hgrr2_1203/leaves"
 EP = "rtl/qwen_sys/kv_plan_leaves_1023/qkd_astk_ep_s_e.sv"
 LEAVES = (EP,) + R.LEAVES
 SUFFIX = "_HGRR2"
+B_ROW = HERE / "rows_kv_hgrr2_plan.py"
+B_PARTS = "bins,krsp,rls,si,soft,efault,leaf"
 
 
 def sha(text):
@@ -110,14 +115,15 @@ def main(argv):
     if "--b" in argv:
         i = argv.index("--b")
         b, argv = argv[i + 1:], argv[:i]
-        if not 1 <= len(b) <= 2:
-            raise SystemExit("KV-HGRR2: --b B_ROW.py [B_PARTS]")
+        if len(b) > 1:
+            raise SystemExit("KV-HGRR2: --b [B_PARTS]")
+        b = b[0] if b else B_PARTS
     if len(argv) != 4:
         print(__doc__, file=sys.stderr)
         return 2
     src, dst, report, asbuilt = argv
-    if b and not Path(b[0]).is_file():
-        raise SystemExit(f"KV-HGRR2: no part B row at {b[0]}")
+    if b and not B_ROW.is_file():
+        raise SystemExit(f"KV-HGRR2: no part B row at {B_ROW}")
     sources()                                                     # refuse a broken source set before anything is written
     rep = {"row": "KV-HGRR2", "latency_delta_lane_cycles": 0, "asbuilt": asbuilt}
     rc = R.main([src, dst, report, asbuilt])
@@ -129,10 +135,10 @@ def main(argv):
         brep = str(report) + ".partB.json"
         stage = str(dst) + ".stage2.json"
         os.replace(dst, stage)
-        subprocess.run([sys.executable, "-I", "-B", b[0], stage, dst, brep, asbuilt, *b[1:]], check=True)
+        subprocess.run([sys.executable, "-I", "-B", str(B_ROW), stage, dst, brep, asbuilt, b], check=True)
         rep["stage3_part_b"] = json.loads(Path(brep).read_text())
     Path(report).write_text(json.dumps(rep, indent=1) + "\n")
-    print(json.dumps({"row": rep["row"], "split_lane_reference": rep["stage2_leaves"]["split_lane_reference"]["to"], "part_b": bool(b)}))
+    print(json.dumps({"row": rep["row"], "split_lane_reference": rep["stage2_leaves"]["split_lane_reference"]["to"], "part_b": b or None}))
     return 0
 
 

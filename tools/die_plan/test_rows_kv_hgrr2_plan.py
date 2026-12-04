@@ -159,3 +159,40 @@ def test_efault_key_must_be_the_live_one():
         R.efault_apply({"efault_stage": {"types": ["kv3_.*"], "reach_um": 300}}, plan, {}, face)
     assert re.fullmatch(R.HG_EFAULT_NEW, "kv3_hg_v1p6__r1") and re.fullmatch(R.HG_EFAULT_NEW, "kv3_hub_C")
     assert not re.fullmatch(R.HG_EFAULT_NEW, "kv3_hgi_v1") and not re.fullmatch(R.HG_EFAULT_NEW, "kv3_pv_v1")
+
+
+def _with_score_memories():
+    plan, lefs = mini()
+    t = plan["partition_types"]["kv3_hg_v1"]
+    parts = []
+    for m, y in (("u_sc0", 738.7), ("u_sc1", 786.3)):
+        pins = {f"wd_in[{i}]": (0.1, 14.0 + i * 0.1) for i in range(128)}
+        pins.update({f"w_addr_in[{i}]": (0.1, 28.0 + i) for i in range(8)})
+        pins.update({f"r_addr_in[{i}]": (0.1, 1.0 + i) for i in range(8)})
+        pins.update(w_ce_in=(0.1, 13.0), r_ce_in=(0.1, 0.9))
+        lefs[m + ".lef"] = pins
+        parts.append(dict(physical_inst="u_bound." + R.EP + "." + m, lef=m + ".lef", origin_um=[1207.44, y],
+                          outline_um=[57.048, 42.12], orient="R0"))
+    t["contents"] = [dict(inst="astk__u_strip_u_strip_g_ep_p__u_ep", physical_parts=parts)]
+    return plan, lefs
+
+
+def test_leaf_seats_new_flops_clear_of_macros_and_in_budget():
+    plan, lefs = _with_score_memories()
+    new, rep = R.apply(plan, ("bins", "krsp", "rls", "si", "soft", "leaf"), face, lefs)
+    t = new["partition_types"]["kv3_hg_v1"]
+    s = t["relay_sites"]
+    keys = [k for k in s if re.search(r"[.](scw_|se_fq|u_sa[.])", k)]
+    assert len(keys) == 138 + 10 + 1
+    assert len({tuple(v) for v in s.values()}) == len(s)
+    geo = R.leaf_geo(t, lefs, ".")
+    assert all(not geo.blocked(*s[k]) for k in keys)
+    r = rep["types"]["kv3_hg_v1"]["leaf"]
+    assert all(max(v["ps_pess"]) <= R.BUDGET for v in r.values())
+    assert new["lanes"] == plan["lanes"]
+
+
+def test_leaf_needs_the_score_memories():
+    plan, lefs = mini()
+    with pytest.raises(ValueError, match="score memory"):
+        R.apply(plan, ("leaf",), face, lefs)
