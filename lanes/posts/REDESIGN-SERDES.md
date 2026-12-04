@@ -6,3 +6,4 @@
   NEXT: place -> check synth elaborated u_chn_oreg + chunk landings -> propagated read -> render + independent review -> route (same run_place.sh with goal route) -> TT>=-42, internal FF>=0, DRC0, merged DRC, export.
   OTHER SERDES (11 latest gens compared): core module RTL identical (t12: meso_fifo + 2 landing files differ), same defines (t14 + LPR_FOREST), same outline and 5 macros; they are NOT one tile: port wrappers differ in all, macro x positions differ in 8.
   LIVE OLD ROUTES (epyc10, untouched): t16 exact ECO in DRT, 53 violations 19:54; t15 unfold in GRT iteration 40+. t12 G2g hold untouched.
+- 2026-12-04 00:35 PST DONE [REDESIGN-SERDES] ot-run oth-ubuntu-305711-1796372903 on mighty-parakeet: rc=0 after 406 s, ended 08:35:06, log none, cmd: --mem 40 --threads 4 --disk 5 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/REDESIGN-SERDES/t1_breg_b -- bash /srv/opentallas-scratch
