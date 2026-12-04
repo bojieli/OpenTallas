@@ -1,0 +1,34 @@
+{
+ "schema": "opentallas.qwen.kv_cross_die_link_check.v1",
+ "verdict": "PASS",
+ "findings": [],
+ "F": 5,
+ "H": 1467195,
+ "T": 293439,
+ "front": 1627,
+ "stage_instances": 288,
+ "dependent_commands": 2304,
+ "o_proj_min_margin": {
+  "edges": 39,
+  "issue": 2777,
+  "visible": 2738
+ },
+ "q_send": 599,
+ "attention_command": 607,
+ "o_proj_command": 2777,
+ "result_visible": 2738,
+ "link_messages": 21072,
+ "unit_windows": {
+  "su": 1504,
+  "me": 1216,
+  "emb": 8,
+  "cp.cmd": 4120,
+  "cp.start": 383
+ },
+ "emb_margin": 1899,
+ "ownership": [
+  291538,
+  296889
+ ],
+ "gap_words_equal": 144
+}

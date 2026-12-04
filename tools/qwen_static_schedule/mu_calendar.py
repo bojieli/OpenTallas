@@ -939,6 +939,32 @@ def kv_frame_starts(cal):
     return {u: [t["start"] for t in ts] for u, ts in kv_stage_tokens(cal).items()}
 
 
+# KV-CAL2-I 12-03: opt-in link-calendar frame parameters (kv_link_params of the SAME build's pair link calendar).  None =
+# the priced model op windows, as built.  Set by kv_static_programme.mu_images under OT_KV_MU_LINK_WINDOWS=1; the frame
+# then reserves the compute die's real q send / attention end and its L0 front (mu_qc_cal candidate_link).
+KV_LINK = None
+
+
+def kv_link_params(pair, svh=None):
+    """p entries of the KV frame from a compiled pair link calendar (img_bnd/program/calendar.json): op_latency = the
+    compute die's layer windows over that link, dv_l0_reserve / dv_l0_front = L0 reserved where it is played.  svh: the
+    build's d2d_cal_image.svh, whose D2D_CAL_START the calendar's layer starts must equal"""
+    prog = pair["program"]
+    w = prog["windows"]
+    if w["L0"] != w["L1_35"]:
+        raise ScheduleError("link calendar: L0 and L1..35 op windows differ")
+    if svh is not None:
+        import re
+        v = int(re.search(r"D2D_CAL_START = 720'h([0-9a-f]+)", svh).group(1), 16)
+        if [x["start"] for x in prog["layers"]][1:] != [(v >> (20 * i)) & 0xFFFFF for i in range(36)][1:]:
+            raise ScheduleError("pair calendar is not the calendar of this d2d_cal_image.svh")
+    front = int(prog["layers"][0]["start"])
+    if front != prog["embed"]["cycles"]:
+        raise ScheduleError(f"link calendar: L0 start {front} != embedding window {prog['embed']['cycles']}")
+    ops = (("rmsnorm1", "rmsnorm1"), ("qkv", "qkv"), ("qknorm_rope", "qknorm_rope"), ("attn_kv", "attention"))
+    return dict(op_latency={ours: int(w["L1_35"][theirs]) for theirs, ours in ops}, dv_l0_reserve=1, dv_l0_front=front)
+
+
 def kv_frame_params(rows, emb_wait=None):
     """the calendar on the KV die's own stage frame: layer period = the image's stage length (stages 2..36), L0 extra =
     stage 1's excess (the link-calendar token path; mu_calendar SOURCED layer_period 6,886 is the composed estimate);
@@ -960,6 +986,12 @@ def kv_frame_params(rows, emb_wait=None):
     from . import mu_opcal as O
     t0 = single_user_period(dict(SOURCED, users=KV_USERS, occupancy="measured", head_chunks=8, head_tok_ofs=O.EMB_T, **p))
     p["token_pad"] = (-t0) % p["kv_phase_quantum"]
+    if KV_LINK is not None:
+        if emb_wait is not None:
+            raise ScheduleError("link-calendar frame and emb_wait both place the L0 front: choose one")
+        if KV_LINK["dv_l0_front"] != p["l0_extra"]:
+            raise ScheduleError(f"L0 front {KV_LINK['dv_l0_front']} != KV stage-1 excess {p['l0_extra']}")
+        p.update(KV_LINK)
     return p
 
 

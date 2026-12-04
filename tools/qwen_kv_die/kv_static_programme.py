@@ -1426,13 +1426,20 @@ def mu_images(layer_words, own_words, receipt=False, lead=0, att_end=None, phase
     window, lprg -> group relay edges); mu_calendar's module defaults are the committed 10-17 die report (groups 67), so a
     die whose relays moved got every user-0 launch judged on stale phases."""
     from tools.qwen_static_schedule import mu_calendar as MC
-    keep = MC.KV_ATT_END, dict(MC.KV_PHASE)
+    keep = MC.KV_ATT_END, dict(MC.KV_PHASE), MC.KV_LINK
     try:
         if phase is not None:
             MC.KV_PHASE.update(phase)
+        env = __import__('os').environ
+        if env.get('OT_KV_MU_LINK_WINDOWS', '0') == '1':
+            # KV-CAL2-I 12-03 (opt-in, default off = unchanged): the frame takes the compute die's op windows and L0 front
+            # from the pair link calendar this build compiled beside OT_KV_LINK_IMAGE (mu_kv_link_check)
+            img = Path(env['OT_KV_LINK_IMAGE'])
+            MC.KV_LINK = MC.kv_link_params(json.loads((img.parent / 'program/calendar.json').read_text()), img.read_text())
         return _mu_images(layer_words, own_words, receipt, lead, att_end)
     finally:
         MC.KV_ATT_END = keep[0]
+        MC.KV_LINK = keep[2]
         MC.KV_PHASE.clear()
         MC.KV_PHASE.update(keep[1])
 

@@ -10440,8 +10440,8 @@ def dsrom_s81_head_result_hook(roots=128):
         source_binding='One active actual capture command; hold native core idle until carried DN matched acceptance. Fault never publishes a token or clears owner.')
 
 
-def qwen_kv_mu_frame_price(record="results/rtl/kv_img_mu833_1203_vreq/price.json"):
-    """KV-BOOT 12-03: the KV die's compiled 4-user frame (boot image of record on the VREQ row): per-user and aggregate
+def qwen_kv_mu_frame_price(record="results/rtl/kv_img_mu833_1203_f5link/price.json"):
+    """KV-BOOT 12-03: the KV die's compiled 4-user frame (boot image of record on the VREQ row; KV-CAL2-I link-calendar frame): per-user and aggregate
     rate = whole tokens in the frame / frame length.  The latency user is the single-user token; the frame size only
     sets the fillers' share."""
     r = json.loads((Path(__file__).resolve().parents[1] / record).read_text())
