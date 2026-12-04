@@ -49,7 +49,7 @@ bad = 0
 res = {}
 pool = ThreadPoolExecutor(int(os.environ.get('JOBS', '8')))
 # ---- exactness
-for off, on in (('off_mac', 'on_mac'), ('off_rd', 'on_rd'), ('off_flop', 'on_flop')):
+for off, on in (('off_mac', 'on_mac'), ('off_rd', 'on_rd'), ('off_flop', 'on_flop'), ('off_kit', 'on_kit')):
     if not os.path.exists(os.path.join(O, on, 'obj', 'Vtb_dsdv_svc_att_wstg')):
         continue
     for seed in (1, 2):
@@ -63,7 +63,9 @@ for off, on in (('off_mac', 'on_mac'), ('off_rd', 'on_rd'), ('off_flop', 'on_flo
                   f"timed_lines={n} timed_diff={dt} score_beats={a[1].get('score_beats')} pv_words={a[1].get('pv_words')} fetch_reqs={a[1].get('fetch_reqs')} "
                   f"cyc={a[0].get('cyc')}/{a[1].get('cyc')} req_seq={cnt} seq_diff={ds} {'PASS' if ok else 'FAIL'}", flush=True)
 # ---- RTL mutants
-for on, off in (('on_mac', 'off_mac'), ('on_rd', 'off_rd')):
+for on, off in (('on_mac', 'off_mac'), ('on_rd', 'off_rd'), ('on_kit', 'off_kit')):
+    if not os.path.exists(os.path.join(O, on, 'obj', 'Vtb_dsdv_svc_att_wstg')):
+        continue
     ref = run(off, f'mutref_{off}', ['+seed=1'])
 
     def one(m):
