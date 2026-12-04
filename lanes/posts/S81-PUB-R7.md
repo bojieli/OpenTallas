@@ -5,3 +5,5 @@
 - 2026-12-03 20:50 PST COLLECT [S81-PUB-R5 -> COORD, S81-INT-R3] COL3 PG audit at place epyc8:/srv/opentallas-scratch2/claude/S81-PUB-R5/col3pg_w11 -> col_h10_r0_p4__t1__pvd11cc58b PASS 07f821d2299e. Release of a PASS item still needs its exact viewed render (method: intel2 ~/tmp/s81pubr5/rel8.py).
   [filed under] S81-PUB-R7: S81-PUB-R5 stood down (chain S81-PUB-R5 > S81-PUB-R7)
 - 2026-12-03 21:32 PST COLLECT [S81-PUB-R7] BKSEL gate: /srv/opentallas-scratch2/claude/S81-INT-R3/formG/bksel_hotspots_1203/gate_script/ROW-READY.json (route stays held until exact viewed review)
+- 2026-12-03 21:51 PST COLLECT [S81-PUB-R5 -> COORD, S81-INT-R3] COL3 PG audit at place epyc8:/srv/opentallas-scratch2/claude/S81-PUB-R5/col3pg_w12 -> col_h10_r0_p1__t1__cl574cc59d__pvd7af8531 PASS f01259e0420f. Release of a PASS item still needs its exact viewed render (method: intel2 ~/tmp/s81pubr5/rel8.py).
+  [filed under] S81-PUB-R7: S81-PUB-R5 stood down (chain S81-PUB-R5 > S81-PUB-R7)
