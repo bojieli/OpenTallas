@@ -13,6 +13,7 @@ Rules of the geometry (each is what the measurements show: view-alone probes at 
 Limit: an isolated M4 pin end was marked a few times inside a congested kit (leaf hcpost lane, 64 marks on 11 instances) though never view-alone; not judged.
 M6 / M7 use the same predicate with their tech-LEF widths (S81 ot_s81sl_xrt1: 2154 view-alone marks on its M6 pins).
   python3 -I view_eol_rule.py check LEF...        rc 1 when any view fails; per layer failing pin counts
+  python3 -I view_eol_rule.py reparent IN OUT     opt-in: OBS abutting a signal pin end on its own track (own conductor) moves into the PIN
   python3 -I view_eol_rule.py fix IN OUT          corrected view: for each failing pin end add one obstruction rect = the pin footprint extended
                                                   PAD past that end (no pin or foreign metal moves; rc 1 when pins still fail, e.g. a neighbour's
                                                   line end, or when the pad would reach another pin)
@@ -281,6 +282,67 @@ def false_pg(text, core_self_json):
     return MDR.false_pg_ports(lef_view(text), json.loads(Path(core_self_json).read_text()))
 
 
+def reparent_stubs(text, max_len=200):
+    """OPT-IN view rule (S81 VIEW-PINEOL 12-03): an exact-abstract view exports a signal pin's own conductor, cut at the pin end, as OBS on the
+    same track; the router treats it as foreign metal inside the pin's line-end keep-out (ot_dsrom_su_hcpost_lane_pr: 113 M4 + 81 M5 pins).
+    Move every OBS rect that abuts a signal pin end with the same cross span (length <= max_len nm; chains followed) into that pin's PORT.  The
+    OBS + PIN rectangle multiset is unchanged (no metal added or removed); a stub abutting two different pins is left alone.
+    -> (new text, {layer: rects moved})"""
+    lines = text.splitlines(True)
+    pins, obs, cur, sig, lay, in_obs = [], {}, None, False, None, False
+    for i, ln in enumerate(lines):
+        s = ln.split()
+        if not s:
+            continue
+        if s[0] == "OBS":
+            in_obs, lay = True, None
+        elif s[0] == "PIN" and len(s) > 1:
+            cur, sig, in_obs = s[1], False, False
+        elif s[0] == "USE" and len(s) > 1:
+            sig = s[1] in ("SIGNAL", "CLOCK")
+        elif s[0] == "LAYER" and len(s) > 1:
+            lay = s[1]
+        elif s[0] == "RECT" and lay in LAYERS:
+            m = _RECT.match(ln)
+            if not m:
+                continue
+            r = tuple(round(float(v) * 1000) for v in m.groups())
+            if in_obs:
+                a = 0 if (r[2] - r[0]) >= (r[3] - r[1]) else 1
+                for ax in (0, 1):          # indexed by both axes: a stub may be shorter than it is wide
+                    obs.setdefault((lay, ax, r[1 - ax], r[3 - ax]), []).append((i, r))
+            elif cur and sig:
+                pins.append((cur, lay, r, i))
+    claim = {}                             # obs line -> {pin: pin rect line it follows}
+    for pin, L, r, i in pins:
+        for ax in (0, 1):
+            if (r[ax + 2] - r[ax]) < (r[3 - ax] - r[1 - ax]):
+                continue                   # only along the pin's long axis
+            for end, step in ((r[ax], -1), (r[ax + 2], 1)):
+                seen = set()
+                while True:
+                    hit = [(j, o) for j, o in obs.get((L, ax, r[1 - ax], r[3 - ax]), ())
+                           if j not in seen and (o[ax + 2] == end if step < 0 else o[ax] == end) and o[ax + 2] - o[ax] <= max_len]
+                    if not hit:
+                        break
+                    j, o = hit[0]
+                    seen.add(j)
+                    claim.setdefault(j, {}).setdefault(pin, (i, L))
+                    end = o[ax] if step < 0 else o[ax + 2]
+    move = {j: next(iter(c.values())) for j, c in claim.items() if len(c) == 1}
+    after, count = {}, {}
+    for j, (i, L) in move.items():
+        after.setdefault(i, []).append(lines[j])
+        count[L] = count.get(L, 0) + 1
+    out = []
+    for i, ln in enumerate(lines):
+        if i in move:
+            continue
+        out.append(ln)
+        out += after.get(i, [])
+    return "".join(out), count
+
+
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     if len(argv) >= 2 and argv[0] == "check":
@@ -307,6 +369,11 @@ def main(argv=None):
         Path(argv[2]).write_text(new)
         print("VIEW_EOL_RULE FIX %s %s" % (argv[2], rep))
         return int(bool(rep["after"]))
+    if len(argv) == 3 and argv[0] == "reparent":
+        new, count = reparent_stubs(Path(argv[1]).read_text())
+        Path(argv[2]).write_text(new)
+        print("VIEW_EOL_RULE REPARENT %s moved %s (OBS + PIN rects unchanged; then probe with view_probe.py before binding)" % (argv[2], count or 0))
+        return 0
     sys.exit(__doc__)
 
 

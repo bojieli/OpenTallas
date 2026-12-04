@@ -7,6 +7,9 @@ Source of truth: hub ~/coord/lanes/handoff/AUTOLOOP/INTERFACE.md.  Stdlib only.
   request_sha(req)                                         -> sha256 of the canonical JSON of the request
   request_key(type, iter, rid)                             -> "<type>/<iter>/<id>"
   response_lag_entries(req, resp) / merge_lag(table, entries)  -> idempotent per request key
+  record_lock(root, req, resp)                             -> write the APPLIED / WIDENED facts into the die lockfile
+                                                              physical/die_plan/<die>/die_lock.json (diecomp.lock.v0, shape
+                                                              of hub handoff/DIECOMP/INPUT-SCHEMA.md); adapters call it
   lookup_family(die, type)                                 -> registry entry of families.json or None
 Unknown keys are errors; an extension key must be named "x_<name>".
 """
@@ -22,6 +25,8 @@ REQUEST_SCHEMA = "autoloop.cut_request.v1"
 RESPONSE_SCHEMA = "autoloop.cut_response.v1"
 LAG_SCHEMA = "autoloop.lag.v1"
 FAMILIES_SCHEMA = "autoloop.families.v1"
+LOCK_SCHEMA = "diecomp.lock.v0"
+LOCK_SCOPES = ("edge", "core_word", "type", "region")
 DIES = ("S81", "KV", "QC", "HEAD")
 FAMILIES = ("FF", "PORT", "MACRO", "LOOP", "RESET", "RESEAT")
 STAGES = ("place", "cts", "grt", "route")
@@ -104,6 +109,7 @@ KINDS = {
     "side": (lambda v: v in ("in", "out"), "'in' or 'out'"),
     "looptrue": (lambda v: v is True or v is False or v == "unknown", "true, false or \"unknown\""),
     "loopk": (lambda v: v is None or (_isint(v) and v >= 0), "null or an integer >= 0"),
+    "any": (lambda v: True, "any value"),
 }
 
 
@@ -321,7 +327,7 @@ def check_lag(t):
     return errs
 
 
-CHECKS = {REQUEST_SCHEMA: check_request, RESPONSE_SCHEMA: check_response, LAG_SCHEMA: check_lag}
+CHECKS = {REQUEST_SCHEMA: check_request, RESPONSE_SCHEMA: check_response, LAG_SCHEMA: check_lag}  # the lock: check_lock
 
 
 def validate(obj, schema=None):
@@ -425,6 +431,172 @@ def total_lag(table, type_id, scope):
     """Accumulated (delta_cycles, rate, access_cycles) of one scope over all request keys (iterations add stages)."""
     es = [e for e in table["entries"] if e["type"] == type_id and e["scope"] == scope]
     return (sum(e["delta_cycles"] for e in es), max([e["rate"] for e in es] or [1]), max([e["access_cycles"] for e in es] or [1]))
+
+
+# ---------------------------------------------------------------- die lockfile (diecomp.lock.v0, owned by DIECOMP)
+LOCK_ENTRY = {"scope": "nstr", "type": "nstr", "bundle": "str", "lag_scope": "nstr", "dataflow": "any", "min_stages": "uint",
+              "access_cycles": "posint", "rate": "posint", "reset_stages": "uint", "reseat": "any", "generator": "dict", "sources": "list"}
+
+
+def lock_path(root, die):
+    return os.path.join(root, "physical", "die_plan", DIE_PLAN_DIR[die], "die_lock.json")
+
+
+def empty_lock(die):
+    return {"schema": LOCK_SCHEMA, "die": die, "input_sha": None, "entries": {}}
+
+
+def check_lock(t):
+    errs = []
+    if not _obj(errs, "", t, {"schema": "str", "die": "die", "input_sha": "any", "entries": "dict"}):
+        return errs
+    _schema(errs, t, LOCK_SCHEMA)
+    for k, e in (t.get("entries") if isinstance(t.get("entries"), dict) else {}).items():
+        p = "entries[%s]" % k
+        if not _obj(errs, p, e, LOCK_ENTRY):
+            continue
+        if e.get("scope") not in LOCK_SCOPES:
+            errs.append("%s.scope: must be one of %s" % (p, "|".join(LOCK_SCOPES)))
+        if k != "%s|%s" % (e.get("type"), e.get("lag_scope")):
+            errs.append("%s: key must be \"<type>|<lag_scope>\"" % p)
+        if e.get("reseat") is not None and not isinstance(e.get("reseat"), dict):
+            errs.append("%s.reseat: must be null or an object" % p)
+        keys = []
+        for i, src in enumerate(e.get("sources") if isinstance(e.get("sources"), list) else []):
+            if _obj(errs, "%s.sources[%d]" % (p, i), src, {"request_key": "nstr", "iter": "uint", "request_sha": "str", "delta": "dict"}):
+                keys.append(src.get("request_key"))
+        if not keys or len(set(keys)) != len(keys):
+            errs.append("%s.sources: must be non-empty with each request_key once" % p)
+    return errs
+
+
+def _lock_totals(e):
+    e["sources"].sort(key=lambda s: (s["iter"], s["request_key"]))
+    d = [s["delta"] for s in e["sources"]]
+    e["min_stages"] = sum(x.get("stages", 0) for x in d)
+    e["reset_stages"] = sum(x.get("reset_stages", 0) for x in d)
+    e["access_cycles"] = max([x.get("access_cycles", 1) for x in d] or [1])
+    e["rate"] = max([x.get("rate", 1) for x in d] or [1])
+    seats = [x["reseat"] for x in d if x.get("reseat") is not None]
+    e["reseat"] = seats[-1] if seats else None
+
+
+def lock_facts(req, resp):
+    """-> [(key, entry fields, source)] of every lag scope of the APPLIED / WIDENED results (REFUSED / ALREADY give none).
+    req = the request the adapter was given (its construct says what delta_cycles counts: stages or reset stages)."""
+    byid = {q["id"]: q for q in req["requests"]}
+    out = []
+    for r in resp["results"]:
+        if r["status"] not in ("APPLIED", "WIDENED"):
+            continue
+        q = byid[r["id"]]
+        names = [b["name"] for b in r["cut"]["bundles"]]
+        for lag in r["lag"]:
+            delta = {}
+            if q["construct"] == "reset":
+                delta["reset_stages"] = lag["delta_cycles"]
+            elif q["construct"] == "stage":
+                delta["stages"] = lag["delta_cycles"]
+            elif q["construct"] == "reseat":
+                delta["reseat"] = copy.deepcopy(q["ask"]["reseat"])
+                if lag["delta_cycles"]:
+                    delta["stages"] = lag["delta_cycles"]
+            if lag["access_cycles"] > 1:
+                delta["access_cycles"] = lag["access_cycles"]
+            if lag["rate"] > 1:
+                delta["rate"] = lag["rate"]
+            kind = lag.get("x_scope_kind") or ("region" if q["construct"] == "reseat" else
+                                               "core_word" if q["family"] == "MACRO" else
+                                               "type" if lag["scope"] == req["type"] else "edge")
+            match = [n for n in names if n and n in lag["scope"]]
+            fields = {"scope": kind, "type": req["type"], "bundle": ",".join(match or names), "lag_scope": lag["scope"],
+                      "dataflow": None, "generator": {"tool": r["generator"]["tool"], "args": list(r["generator"]["args"])}}
+            out.append(("%s|%s" % (req["type"], lag["scope"]), fields,
+                        {"request_key": request_key(req["type"], req["iter"], r["id"]), "iter": req["iter"],
+                         "request_sha": request_sha(req), "delta": delta}))
+    return out
+
+
+def merge_lock(lock, req, resp):
+    """-> (new lock, changed).  Idempotent per request key (its earlier sources are replaced); stages / reset stages are the
+    SUM over distinct request keys, access_cycles / rate the MAX, the last re-seat wins."""
+    new = copy.deepcopy(lock)
+    facts = lock_facts(req, resp)
+    keys = {src["request_key"] for _k, _f, src in facts}
+    touched = set()
+    for k, e in new["entries"].items():
+        n = len(e["sources"])
+        e["sources"] = [s for s in e["sources"] if s["request_key"] not in keys]
+        if len(e["sources"]) != n:
+            touched.add(k)
+    for k, fields, src in facts:
+        e = new["entries"].get(k)
+        if e is None:
+            e = new["entries"][k] = dict(fields, sources=[])
+        elif e.get("dataflow") is not None:
+            fields = dict(fields, dataflow=e["dataflow"])      # the compiler's mapping is kept
+        e.update(fields)
+        mine = [s for s in e["sources"] if s["request_key"] == src["request_key"]]
+        if mine:      # two lag items of one result share the scope
+            for name, v in src["delta"].items():
+                mine[0]["delta"][name] = v
+        else:
+            e["sources"].append(src)
+        touched.add(k)
+    for k in touched:
+        if new["entries"][k]["sources"]:
+            _lock_totals(new["entries"][k])
+        else:
+            del new["entries"][k]
+    errs = check_lock(new)
+    if errs:
+        raise CutError(LOCK_SCHEMA, errs)
+    return new, canonical(new) != canonical(lock)
+
+
+def lock_text(lock):
+    """sorted keys, one entry per line"""
+    one = lambda v: json.dumps(v, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    body = ",\n".join("  %s:%s" % (one(k), one(lock["entries"][k])) for k in sorted(lock["entries"]))
+    head = ",".join("%s:%s" % (one(k), one(lock[k])) for k in sorted(lock) if k != "entries")
+    return "{%s,\"entries\":{%s}}\n" % (head, "\n" + body + "\n " if body else "")
+
+
+def load_lock(path, die):
+    """missing file -> an empty lock of the die"""
+    if not os.path.exists(path):
+        return empty_lock(die)
+    try:
+        with open(path) as f:
+            t = json.load(f)
+    except (OSError, ValueError) as e:
+        raise CutError(path, ["<file>: %s" % e])
+    errs = check_lock(t)
+    if not errs and t["die"] != die:
+        errs = ["die: lock is for %s, expected %s" % (t["die"], die)]
+    if errs:
+        raise CutError(path, errs)
+    return t
+
+
+def record_lock(root, req, resp):
+    """THE call of an adapter after it wrote its response: merge the APPLIED / WIDENED facts into
+    <root>/physical/die_plan/<die>/die_lock.json.  -> (path, changed); nothing is written when nothing changes."""
+    import fcntl
+    path = lock_path(root, req["die"])
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    fd = os.open(os.path.dirname(path), os.O_RDONLY)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX)
+        new, changed = merge_lock(load_lock(path, req["die"]), req, resp)
+        if changed:
+            tmp = "%s.tmp.%d" % (path, os.getpid())
+            with open(tmp, "w") as f:
+                f.write(lock_text(new))
+            os.replace(tmp, path)
+    finally:
+        os.close(fd)
+    return path, changed
 
 
 # ---------------------------------------------------------------- family registry
