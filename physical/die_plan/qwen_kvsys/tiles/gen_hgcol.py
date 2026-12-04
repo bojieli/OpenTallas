@@ -31,7 +31,8 @@ CORE_SITE = {1: (77.76, 17.28, "MX"), 3: (77.76, 336.96, "R0"), 5: (43.2, 639.36
 FT = 233
 # feed-through budget: name -> (payload width, has epoch bit, direction)   a_ = E face in -> W face out, b_ = W -> E
 THRU = [("a_ft0", 1, True, "a"), ("a_ft2", 48, True, "a"), ("a_ft5", 15, True, "a"),
-        ("a_bt", 1559, False, "a"), ("a_be", 16, False, "a"),
+        ("a_bt", 1559, False, "a"), ("a_be", 32, False, "a"),   # be: both heads' 16 e bits (eN[15:0] for column A, tN[1558:1543] for C)
+       
         ("b_ft6", 1056, True, "b"), ("b_r0", 34, True, "b"), ("b_r1", 34, True, "b")]
 CLK_XY = (160.008, 600.024)
 

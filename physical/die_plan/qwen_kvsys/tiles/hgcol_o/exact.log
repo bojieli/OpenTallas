@@ -1,5 +1,5 @@
 HGCOL_O KD=1 MUT=0 cycles=1999 mismatches=0 thru=0 nonzero=15832 PASS
-HGCOL_O KD=1 MUT=1 cycles=1999 mismatches=991 thru=0 nonzero=15832 FAIL
+HGCOL_O KD=1 MUT=1 cycles=1999 mismatches=1011 thru=0 nonzero=15832 FAIL
 HGCOL_O KD=1 MUT=2 cycles=1999 mismatches=1979 thru=0 nonzero=15832 FAIL
 HGCOL_O KD=1 MUT=3 cycles=1999 mismatches=15832 thru=0 nonzero=15832 FAIL
 HGCOL_O KD=0 MUT=0 cycles=1999 mismatches=15832 thru=0 nonzero=15832 FAIL

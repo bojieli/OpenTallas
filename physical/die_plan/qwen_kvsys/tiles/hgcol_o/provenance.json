@@ -10,10 +10,10 @@
   "kv3_head_eighth_e1": "1fdc38bec2ffd71f8fa65e0fd06e758bce64a94a4be9e2a9451c062edd38e87c",
   "kv3_head_eighth_e5": "a41e22f7b6be279c5dc170321ca55fd472145ad56d56bc49261fdef4b71e8a5d"
  },
- "pins": 7676,
+ "pins": 7708,
  "budget": {
   "slots": 3217,
-  "thru_bits": 2769
+  "thru_bits": 2785
  },
  "die_clock_keys": [
   "cohort",

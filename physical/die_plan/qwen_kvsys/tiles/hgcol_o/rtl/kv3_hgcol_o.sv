@@ -31,8 +31,8 @@ module kv3_hgcol_o #(
     output wire [15:0] a_ft5_o,
     input  wire [1558:0] a_bt_i,
     output wire [1558:0] a_bt_o,
-    input  wire [15:0] a_be_i,
-    output wire [15:0] a_be_o,
+    input  wire [31:0] a_be_i,
+    output wire [31:0] a_be_o,
     input  wire [1056:0] b_ft6_i,
     output wire [1056:0] b_ft6_o,
     input  wire [34:0] b_r0_i,
@@ -223,7 +223,7 @@ module kv3_hgcol_o #(
     reg [1558:0] a_bt_q;
     always @(posedge clk) a_bt_q <= a_bt_i;
     assign a_bt_o = a_bt_q;
-    reg [15:0] a_be_q;
+    reg [31:0] a_be_q;
     always @(posedge clk) a_be_q <= a_be_i;
     assign a_be_o = a_be_q;
     ot_dp_st #(.W(1056)) u_ft_b_ft6 (.clk(clk), .rst_n(rn_b_ft6), .d(b_ft6_i[1055:0]), .ea(b_ft6_i[1056]), .q(b_ft6_o[1055:0]), .eq(b_ft6_o[1056]));
