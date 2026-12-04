@@ -2,8 +2,10 @@
 # when OT_TAP_BANKS names a file).  clock_taps.tcl assigns every flop to its NEAREST tap; a register whose related pairs
 # are with a nested hard core must instead hang on that core's tap branch (one CTS tree: the core clock pin with its
 # lib insertion delay and the bank are balanced together, CPPR on the common path).  File lines (# comments):
-#   corebank PORT INST    every flop with a data path to or from hard instance INST (through combinational cells) moves
-#                         to clock port PORT; a flop reaching two corebank instances stays where it is (reported)
+#   corebank PORT INST [UM]  every flop with a data path to or from hard instance INST (through combinational cells) moves
+#                         to clock port PORT; a flop reaching two corebank instances stays where it is (reported), and so
+#                         does a flop farther than UM um (default 300, Manhattan, from the instance bbox): a far register
+#                         on a core branch stretches that tree across the die (even head tile: 1000 ps insertion)
 #   follow   REGEX        flops matching REGEX move to the tap that clocks most of the flops they drive (data or async
 #                         pins, through combinational cells), repeated until stable (reset relays and release tails)
 # Instance names are matched with ODB escape backslashes removed.  A line that selects nothing is an error.
@@ -52,7 +54,8 @@ proc ot_tb_run {file} {
   set claim {}; set insts {}; set ports {}; set follows {}
   foreach l $lines {
     if {[string trim $l] eq "" || [string index [string trim $l] 0] eq "#"} continue
-    if {[regexp {^\s*corebank\s+(\S+)\s+(\S+)\s*$} $l -> port name]} {
+    if {[regexp {^\s*corebank\s+(\S+)\s+(\S+)(?:\s+(\d+(?:\.\d+)?))?\s*$} $l -> port name reach]} {
+      if {$reach eq ""} { set reach 300 }
       set bt [$blk findBTerm $port]
       set core [$blk findInst $name]
       if {$bt eq "NULL" || $bt eq "" || $core eq "NULL" || $core eq ""} { error "OT_TAP_BANKS missing port or instance: $l" }
@@ -67,7 +70,15 @@ proc ot_tb_run {file} {
         if {$io eq "INPUT"} { set members [dict merge $members [ot_tb_walk $n in]] }
         if {$io eq "OUTPUT"} { set members [dict merge $members [ot_tb_walk $n out]] }
       }
-      if {![dict size $members]} { error "OT_TAP_BANKS no register talks to $name" }
+      set dbu [$blk getDbUnitsPerMicron]; set bb [$core getBBox]; set far 0
+      dict for {m i} $members {
+        lassign [$i getLocation] x y
+        set dx [expr {max(0, [$bb xMin] - $x, $x - [$bb xMax])}]
+        set dy [expr {max(0, [$bb yMin] - $y, $y - [$bb yMax])}]
+        if {$dx + $dy > $reach * $dbu} { dict unset members $m; incr far }
+      }
+      if {$far} { puts "OT_TAP_BANKS corebank $port $name: $far register(s) beyond $reach um stay on their nearest tap" }
+      if {![dict size $members]} { error "OT_TAP_BANKS no register within reach talks to $name" }
       dict for {m i} $members { dict lappend claim $m $port; dict set insts $m $i }
       puts "OT_TAP_BANKS corebank $port $name: [dict size $members] register(s) talk to it"
     } elseif {[regexp {^\s*follow\s+(\S+)\s*$} $l -> re]} {
