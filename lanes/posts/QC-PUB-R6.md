@@ -23,3 +23,4 @@
   TAP-LIMIT-INFO coll_ft__cla4a25d77: explicit tap clk_t23 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)
   Record /home/ubuntu/coord/autopilot/publish_gate/qwen_compute/eb8b82d40b158c1f2ade7b97b3759efbc17df9b546afacf9d60faf4a63898d30.full.json
 - 2026-12-04 02:42 PST COLLECT [QC-PUB-R6 -> COORD] coll_core v4 goal-route ended or stopped: stage visual_review verdict WAIT-VISUAL  epyc13:/srv/opentallas-scratch3/claude/QC-PUB-R6/coll_v4_route_1203/gen/coll_core . If it stopped for placement review: render and review that exact 3_place before resume.
+- 2026-12-04 03:36 PST DONE [QC-PUB-R6] ot-run oth-ubuntu-3237784-1796384021 on civil-redfish: rc=0 after 189 s, ended 11:36:46, log /srv/opentallas-scratch2/claude/QC-PUB-R6/compose3/publish/make.log, cmd: --mem 64 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/QC-PUB-R6/compose3/publish -- python3 -I -B build_o.py make
