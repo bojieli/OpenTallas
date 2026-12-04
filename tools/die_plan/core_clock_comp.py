@@ -229,7 +229,7 @@ def summary(findings):
 
 def prects(kit):
     """FUND-KVPV 12-03: early core tap ports (core_taps.txt) with / without the pre-CTS ideal network latency of
-    prects_estimate.tcl.  Without it OpenSTA's ideal mode puts the core pin clock at -I(lib clock tree): placement and
+    prects_estimate.tcl or constraint.sdc.  Without it OpenSTA's ideal mode puts the core pin clock at -I(lib clock tree): placement and
     pre-CTS repair see paths into the core about target-ish ps too tight and paths out of it too loose."""
     kit = Path(kit)
     taps, est = kit / "core_taps.txt", kit / "prects_estimate.tcl"
@@ -238,10 +238,11 @@ def prects(kit):
     ports = list(dict.fromkeys(l.split()[0] for l in taps.read_text().splitlines()
                                if l.strip() and not l.startswith("#")))
     given = set()
-    for ln in (est.read_text().splitlines() if est.is_file() else []):
-        m = re.match(r"\s*set_clock_latency\s+(?!-source)(.*)\[get_ports\s+\{?([^}\]]*)", ln)
-        if m:
-            given.update(m[2].split())
+    for f in (est, kit / "constraint.sdc"):   # network latency = set_clock_latency without -source (FUND-KVPV CONDITION)
+        for ln in (f.read_text().splitlines() if f.is_file() else []):
+            m = re.match(r"\s*set_clock_latency\s.*\[get_ports\s+\{?([^}\]]*)", ln)
+            if m and "-source" not in ln.split():
+                given.update(m[1].split())
     return dict(early_tap_ports=len(ports), with_latency=sum(p in given for p in ports),
                 without_latency=[p for p in ports if p not in given])
 

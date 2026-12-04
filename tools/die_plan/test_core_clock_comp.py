@@ -101,3 +101,6 @@ def test_prects_flags_core_tap_ports_without_ideal_latency(tmp_path):
     with (k / "prects_estimate.tcl").open("a") as fh:
         fh.write("set_clock_latency -clock clk 450.0 [get_ports {clk_c0 clk_c1}]\n")
     assert C.check(k)["prects"]["without_latency"] == []
+    (k / "prects_estimate.tcl").write_text("")
+    (k / "constraint.sdc").write_text("set_clock_latency -clock clk 450.0 [get_ports {clk_c0 clk_c1}]\n")
+    assert C.check(k)["prects"]["without_latency"] == []
