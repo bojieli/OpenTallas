@@ -243,10 +243,22 @@ def pick_host(c, call=None, need_rt=()):
     home = ratio.get(host, float("inf"))
     if best == host or not (home > ALT_LOAD_GATE) or ratio[best] > home - 0.2:
         return c
-    c2 = dict(c, host=best, moved_from=host)
-    rep = lambda x: x.replace(f"--hosts {host}", f"--hosts {best}")
-    c2["cmd"] = rep(cmd) if isinstance(cmd, str) else [rep(x) for x in cmd]
+    return on_host(c, best)
+
+
+def on_host(c, new):
+    """the check moved to host `new` (its "--hosts <home>" replaced)"""
+    host, cmd = c.get("host") or "", c.get("cmd")
+    c2 = dict(c, host=new, moved_from=host)
+    rep = lambda x: x.replace(f"--hosts {host}", f"--hosts {new}")
+    c2["cmd"] = rep(cmd) if isinstance(cmd, str) else [rep(x) for x in (cmd or [])]
     return c2
+
+
+def host_refused(r):
+    """the host never ran the check: ot-run NOT-RUN (draining / full / held, rc 78) or the snapshot was never copied there"""
+    r = r or {}
+    return r.get("status") == "INFRA" and (r.get("rc") == OT_RUN_NOTRUN_EXIT or str(r.get("detail", "")).startswith(NO_SNAPSHOT))
 
 
 def run_probe(check, rt, work, timeout, ref=""):
@@ -298,12 +310,16 @@ def parse_findings(text):
 
 INFRA_MARKERS = ("INFRA-INPUT-MISSING", "KW_RT_TOOLS FAIL", "NOT-RUN SETUP")
 OT_RUN_NOTRUN_EXIT = 78
+NO_SNAPSHOT = "snapshot not on this host"
+NO_SNAPSHOT_RE = re.compile(r"can't open file '[^'\n]*/claude/rt/[^'\n]*/tools/[^'\n]*'")
 
 
 def infra_reason(out, rc):
     # ot-run emits this line and exit status together when no job was admitted.
     if rc == OT_RUN_NOTRUN_EXIT and (refusal := re.search(r"^NOT-RUN .+", out, re.M)):
         return refusal[0][:300]
+    if rc == 2 and (m := NO_SNAPSHOT_RE.search(out)):
+        return f"{NO_SNAPSHOT}: {m[0]}"[:300]
     return next((marker for marker in INFRA_MARKERS if marker in out), "")
 
 
@@ -548,6 +564,18 @@ def qualify(cand, ref, suite=None, tier="full", only=None, jobs=8, work=None, wa
             time.sleep(20)
             res["retried_transport"] = True
             res["cand"], rres = pair(c)
+        if c is home and (host_refused(res["cand"]) or host_refused(rres)):
+            # RT-DISK-1204: the home host cannot take the job at all (draining under its disk floor, or the copy was skipped there) and its load
+            # was too low for pick_host to move it: three qualifications in a row went INFRA on one full host.  Try the check's other hosts.
+            for h in home.get("alt_hosts") or []:
+                moved = on_host(home, h)
+                cand2, ref2 = pair(moved)
+                if any((x or {}).get("status") in ("INFRA", "CRASH") for x in (cand2, ref2)):
+                    continue
+                res["moved_failed"] = {"host": home.get("host"), "cand": str(res["cand"].get("detail", ""))[:200]}
+                c, res["cand"], rres = moved, cand2, ref2
+                res["host"] = h
+                break
         if rres is not None:
             res["ref"] = rres
         elif cached:
