@@ -1,5 +1,5 @@
 [Unit]
-Description=OpenTallas AUTOLOOP enqueue: failing-setup types enter the automatic timing loop (tools/autoloop/autoloop_enqueue.py; dry until the driver and a family adapter are in rt/current)
+Description=OpenTallas AUTOLOOP enqueue: failing-setup types enter the automatic timing loop; launches only families in autoloop.json auto (tools/autoloop/autoloop_enqueue.py)
 
 [Service]
 Type=oneshot

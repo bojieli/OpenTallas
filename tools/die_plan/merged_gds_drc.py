@@ -438,8 +438,27 @@ def _run(a, out, cores):
     return verdict(a)
 
 
+def core_odb_stores(master, sha):
+    """host-local copies of a signed core ODB, found by content: <core-GDS pack>/odb/<master>__<sha[:12]>.odb, the merged-DRC core cache"""
+    import glob
+    got = [d / "odb" / ("%s__%s.odb" % (master, sha[:12])) for d in pack_dirs()]
+    return got + [Path(x) for x in sorted(glob.glob("/srv/opentallas-scratch*/claude/MERGED-DRC/core/%s__%s/6_final.odb" % (master, sha[:8])))]
+
+
+def core_odb_of(master, meta):
+    """the core ODB a <gds>.gds.json names: its db path, else any host-local copy with db_sha256; a file with other bytes is never used"""
+    db, sha = meta.get("db"), meta.get("db_sha256")
+    cand = [Path(db)] if db and str(db).endswith(".odb") else []
+    if sha:
+        cand += core_odb_stores(master, sha)
+    for p in cand:
+        if p.is_file() and (not sha or sha256_file(p) == sha):
+            return str(p)
+    return None
+
+
 def core_odbs(cores):
-    """{master: signed core ODB} from each core GDS's <gds>.gds.json (core_gds writes db=...); only ODBs that exist on this host"""
+    """{master: signed core ODB} from each core GDS's <gds>.gds.json (core_gds writes db= and db_sha256=); only ODBs that exist on this host"""
     got = {}
     for m, g in cores:
         if str(g).endswith(".odb") and os.path.isfile(g):      # COREGDS-R2: merged_drc_record passes the signed core ODB itself (no <gds>.json beside it)
@@ -447,16 +466,29 @@ def core_odbs(cores):
             continue
         meta = Path(str(g) + ".json")
         try:
-            db = json.loads(meta.read_text()).get("db")
+            meta = json.loads(meta.read_text())
         except (OSError, ValueError):
             continue
-        if db and str(db).endswith(".odb") and os.path.isfile(db):
+        db = core_odb_of(m, meta)
+        if db:
             got[m] = db
     extra = os.environ.get("OT_MDRC_CORE_ODB_MAP")        # json {master: signed core odb} for cores whose .gds.json carries no db path
     if extra and os.path.isfile(extra):
         for m, db in json.loads(Path(extra).read_text()).items():
             if os.path.isfile(db) and m in {c for c, _ in cores}:
                 got.setdefault(m, db)
+    return got
+
+
+def _short_masters(out, cores):
+    """the hard-core masters that carry a gating SHORT marker (a marker that names no master counts for every core)"""
+    got = set()
+    for ln in (Path(out) / "new_markers.jsonl").open():
+        if '"category":"SHORT.' not in ln:
+            continue
+        r = json.loads(ln)
+        if r.get("zone", GATING_ZONE) == GATING_ZONE:
+            got |= {r["master"]} if r.get("master") else {m for m, _ in cores}
     return got
 
 
@@ -467,12 +499,16 @@ def _net_witness(a, out, cores):
     if os.environ.get("OT_MDRC_NET_WITNESS") == "0":
         return
     try:
-        if not any('"category":"SHORT.' in ln for ln in (out / "new_markers.jsonl").open()):
+        short = _short_masters(out, cores)
+        if not short:
             return
         import merged_net_witness as NW
         dbs = core_odbs(cores)
-        if not dbs:
-            return
+        miss = sorted(short - set(dbs))
+        if miss:      # HEAD-FULL-DIE/HOSTE 12-03: hd_host_e gated 362 same-pin landings because this was skipped without a word
+            raise RuntimeError("SHORT markers present but no core ODB for %s: the same-pin witness cannot run. Make <core>.gds.json db an existing .odb, "
+                               "or file the signed core ODB as <core-GDS pack>/odb/<master>__<db_sha256[:12]>.odb (core_gds_pack.py odb), "
+                               "or set OT_MDRC_CORE_ODB_MAP" % ", ".join(miss))
         ns = argparse.Namespace(out=str(out), parent_def=a.parent_def, lef=list(a.lef), core=["%s=%s" % kv for kv in dbs.items()],
                                 image=a.image, mem_gb=a.mem_gb, local=a.local)
         if NW.run(ns) not in (0, None) or not (out / "net_witness.json").is_file():

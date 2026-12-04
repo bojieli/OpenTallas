@@ -4,6 +4,8 @@
   "ot_sram_1r1w2c_256x64_m1"
  ],
  "dbu": 0.00025,
- "db": "signed core 6_final.odb sha256 63bb24d399d3 (hepc_south/eco99_south_g2, SIGNED TT +14.59)",
- "gds_sha256": "b8983c9ba8764115864c422d9dfb9fd3cd606e778d461c84823ad37e4ff9b922"
+ "db": "/srv/opentallas-scratch2/claude/COREGDS-PACK/odb/ot_s81hd_he_epc__63bb24d399d3.odb",
+ "gds_sha256": "b8983c9ba8764115864c422d9dfb9fd3cd606e778d461c84823ad37e4ff9b922",
+ "db_sha256": "63bb24d399d3a9043b9112e9ac1376518fea35118eafc905cfd62082d76f5898",
+ "db_note": "signed core 6_final.odb (hepc_south/eco99_south_g2, SIGNED TT +14.59)"
 }

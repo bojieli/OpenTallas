@@ -265,6 +265,7 @@ def iterate(n, src, root, kit, runner, so, mem, cpus, run=subprocess.call, image
         (d / "eco2_tools").mkdir(parents=True, exist_ok=True)
         for f in (RUN_SH.name, "eco2_session.tcl", "eco_changes.tcl"):
             shutil.copy2(HERE / f, d / "eco2_tools" / f)
+        shutil.copy2(HERE.parent / "abut_nets.tcl", d / "eco2_tools" / "abut_nets.tcl")
         run_sh = d / "eco2_tools" / RUN_SH.name
     rc = 0 if reuse else step("session", ["bash", run_sh, src, db, cpus, mem], env=env)
     if rc:

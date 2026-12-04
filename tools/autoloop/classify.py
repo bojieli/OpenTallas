@@ -16,6 +16,8 @@ Family of one endpoint, first match:
   LOOP    start and end on a common TRUE register cycle (hard-core depth known; standard-cell cycles included)
   MACRO   starts at / ends on a hard core or memory pin (loop_true false, or "unknown" through a core without depth table)
   FF      everything else (flop -> flop; "unknown" cycles through a core stay FF with loop_true "unknown")
+A bundle with loop_true "unknown" is treated as a FIXED loop: the ask is a stage OUTSIDE it (ask.x_outside_loop,
+evidence x_loop_fixed), then multicycle, rate, re-seat; never a stage inside it.
 Latch-launched (half-cycle) paths that are not RESET / RESEAT / PORT / LOOP / MACRO are FF with evidence key x_latch.
 Evidence x_start_derived: the report lists the endpoint without its start point (signoff ep_tt.tsv); the start is then one
 source of the netlist fan-in cone (x_cone_buses lists them).
@@ -150,17 +152,29 @@ def worst_path(r, limit=14):
     return pins
 
 
-def ask_for(fam, r, need):
+def reseat_info(m):
+    return {"from": busname(m["start"], m["sk"]), "to": busname(m["end"], m["ek"]), "from_um": [m["start"]["x"], m["start"]["y"]],
+            "to_um": [m["end"]["x"], m["end"]["y"]], "path_um": round(m["path_um"], 1), "dist_um": round(m["dist_um"], 1)}
+
+
+def ask_for(fam, r, need, unknown_loop=False):
     n = max(1, need - 1)
     m = r["m"]
     stage = ("stage", {"stages": n})
     multi = ("multicycle", {"access_cycles": need})
     if fam == "RESET":
         return ("reset", {"reset_stages": n}), []
+    if unknown_loop and fam != "RESEAT":
+        # DIECOMP v1: an unknown loop is FIXED: no stage inside it; a boundary stage outside it, else multicycle / rate / re-seat
+        out = dict(stages=n, x_outside_loop=True)
+        if fam == "PORT":
+            out["side"] = "in" if m["sk"] == "port" else "out"
+        alts = [multi, ("rate", {"rate": need})]
+        if m["path_um"] > 0:
+            alts.append(("reseat", {"reseat": reseat_info(m)}))
+        return ("stage", out), alts
     if fam == "RESEAT":
-        info = {"from": busname(m["start"], m["sk"]), "to": busname(m["end"], m["ek"]), "from_um": [m["start"]["x"], m["start"]["y"]],
-                "to_um": [m["end"]["x"], m["end"]["y"]], "path_um": round(m["path_um"], 1), "dist_um": round(m["dist_um"], 1)}
-        return ("reseat", {"reseat": info}), [stage]
+        return ("reseat", {"reseat": reseat_info(m)}), [stage]
     if fam == "PORT":
         return ("stage", {"stages": n, "side": "in" if m["sk"] == "port" else "out"}), [multi]
     if fam == "LOOP":
@@ -238,7 +252,9 @@ def build_request(die, type_id, records, graph, kitinfo, plan="", iteration=0, m
             ev["x_latch"] = True
         if m["sk"] == "macro":
             ev["x_macro_clkq_ps"] = round(m["macro_q"], 1)
-        (construct, ask), alts = ask_for(fam, w, need)
+        if lt == "unknown":
+            ev["x_loop_fixed"] = True
+        (construct, ask), alts = ask_for(fam, w, need, lt == "unknown")
         bits = widths.get(g["wbus"], eps)
         reqs.append({"id": "r%03d" % i, "family": fam, "construct": construct,
                      "bundle": {"name": g["name"], "from": endinfo(m["start"], m["sk"]), "to": endinfo(m["end"], m["ek"]),
@@ -251,7 +267,7 @@ def build_request(die, type_id, records, graph, kitinfo, plan="", iteration=0, m
                        "n_endpoints": len(rows), "by_family": {f: fams.get(f, 0) for f in C.FAMILIES}},
            "requests": reqs}
     if meta:
-        req["x_source"] = {k: meta.get(k) for k in ("reports", "frame", "capped", "retimed", "place_wns") if meta.get(k) is not None}
+        req["x_source"] = {k: meta.get(k) for k in ("reports", "report_sha", "frame", "capped", "retimed", "place_wns") if meta.get(k) is not None}
     req["x_masters_without_depth"] = graph.get("unknown_on_failing", [])
     return C.validate(req)
 

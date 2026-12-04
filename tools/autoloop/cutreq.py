@@ -434,7 +434,7 @@ def total_lag(table, type_id, scope):
 
 
 # ---------------------------------------------------------------- die lockfile (diecomp.lock.v0, owned by DIECOMP)
-LOCK_ENTRY = {"scope": "nstr", "type": "nstr", "bundle": "str", "lag_scope": "nstr", "dataflow": "any", "min_stages": "uint",
+LOCK_ENTRY = {"abs?": "dict", "scope": "nstr", "type": "nstr", "bundle": "str", "lag_scope": "nstr", "dataflow": "any", "min_stages": "uint",
               "access_cycles": "posint", "rate": "posint", "reset_stages": "uint", "reseat": "any", "generator": "dict", "sources": "list"}
 
 
@@ -463,7 +463,7 @@ def check_lock(t):
             errs.append("%s.reseat: must be null or an object" % p)
         keys = []
         for i, src in enumerate(e.get("sources") if isinstance(e.get("sources"), list) else []):
-            if _obj(errs, "%s.sources[%d]" % (p, i), src, {"request_key": "nstr", "iter": "uint", "request_sha": "str", "delta": "dict"}):
+            if _obj(errs, "%s.sources[%d]" % (p, i), src, {"request_key": "nstr", "iter": "uint", "request_sha": "str", "delta": "dict", "abs?": "dict"}):
                 keys.append(src.get("request_key"))
         if not keys or len(set(keys)) != len(keys):
             errs.append("%s.sources: must be non-empty with each request_key once" % p)
@@ -479,6 +479,11 @@ def _lock_totals(e):
     e["rate"] = max([x.get("rate", 1) for x in d] or [1])
     seats = [x["reseat"] for x in d if x.get("reseat") is not None]
     e["reseat"] = seats[-1] if seats else None
+    absolute = [s["abs"] for s in e["sources"] if "abs" in s]
+    if absolute:      # the knob state the adapter reported after the latest cut; the sums above stay as provisional
+        e["abs"] = absolute[-1]
+    else:
+        e.pop("abs", None)
 
 
 def lock_facts(req, resp):
@@ -511,9 +516,16 @@ def lock_facts(req, resp):
             match = [n for n in names if n and n in lag["scope"]]
             fields = {"scope": kind, "type": req["type"], "bundle": ",".join(match or names), "lag_scope": lag["scope"],
                       "dataflow": None, "generator": {"tool": r["generator"]["tool"], "args": list(r["generator"]["args"])}}
-            out.append(("%s|%s" % (req["type"], lag["scope"]), fields,
-                        {"request_key": request_key(req["type"], req["iter"], r["id"]), "iter": req["iter"],
-                         "request_sha": request_sha(req), "delta": delta}))
+            src = {"request_key": request_key(req["type"], req["iter"], r["id"]), "iter": req["iter"],
+                   "request_sha": request_sha(req), "delta": delta}
+            state = lag.get("x_abs", r.get("x_abs"))
+            if state is not None:
+                if not isinstance(state, dict):
+                    raise CutError(RESPONSE_SCHEMA, ["results[%s].x_abs: must be an object (absolute knob state after the cut)" % r["id"]])
+                src["abs"] = copy.deepcopy(state)
+                src["abs"].setdefault("tool_sha", "")
+                src["abs"].setdefault("report_sha", req.get("x_source", {}).get("report_sha", ""))
+            out.append(("%s|%s" % (req["type"], lag["scope"]), fields, src))
     return out
 
 
@@ -540,6 +552,8 @@ def merge_lock(lock, req, resp):
         if mine:      # two lag items of one result share the scope
             for name, v in src["delta"].items():
                 mine[0]["delta"][name] = v
+            if "abs" in src:
+                mine[0]["abs"] = src["abs"]
         else:
             e["sources"].append(src)
         touched.add(k)
@@ -579,16 +593,33 @@ def load_lock(path, die):
     return t
 
 
+def _tool_shas(root, resp):
+    """a result that reports absolute state without the generator's sha gets it from the tool file"""
+    resp = copy.deepcopy(resp)
+    for r in resp.get("results", []):
+        states = [x["x_abs"] for x in [r] + list(r.get("lag", [])) if isinstance(x.get("x_abs"), dict)]
+        tool = r.get("generator", {}).get("tool", "")
+        path = tool if os.path.isabs(tool) else os.path.join(root, tool)
+        if states and tool and os.path.isfile(path):
+            with open(path, "rb") as f:
+                sha = hashlib.sha256(f.read()).hexdigest()
+            for st in states:
+                st.setdefault("tool_sha", sha)
+    return resp
+
+
 def record_lock(root, req, resp):
     """THE call of an adapter after it wrote its response: merge the APPLIED / WIDENED facts into
-    <root>/physical/die_plan/<die>/die_lock.json.  -> (path, changed); nothing is written when nothing changes."""
+    <root>/physical/die_plan/<die>/die_lock.json.  -> (path, changed); nothing is written when nothing changes.
+    Optional: result (or lag item) key "x_abs": {...} = the ABSOLUTE knob state after the cut; stored as entry field
+    "abs" with tool_sha (default: sha256 of generator.tool) and report_sha (default: request x_source.report_sha)."""
     import fcntl
     path = lock_path(root, req["die"])
     os.makedirs(os.path.dirname(path), exist_ok=True)
     fd = os.open(os.path.dirname(path), os.O_RDONLY)
     try:
         fcntl.flock(fd, fcntl.LOCK_EX)
-        new, changed = merge_lock(load_lock(path, req["die"]), req, resp)
+        new, changed = merge_lock(load_lock(path, req["die"]), req, _tool_shas(root, resp))
         if changed:
             tmp = "%s.tmp.%d" % (path, os.getpid())
             with open(tmp, "w") as f:

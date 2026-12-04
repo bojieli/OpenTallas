@@ -108,6 +108,16 @@ class Test(unittest.TestCase):
         again = K.build_request("S81", "t", records(), dict(g, widths=dict(g["widths"], **{"u_t0.xa": 283})), KIT, "plan", 0, {"reports": ["x"]})
         self.assertEqual(C.canonical(req), C.canonical(again))      # same input, same bytes
 
+    def test_unknown_loop_is_fixed(self):
+        recs = records()
+        mp = dict(MPINS, u_t0=MPINS["u_t0"] + [("xai[0]", False)])
+        g = L.analyse(INSTS, NETS + [([("u_y.o[0]$_DFF_P_", "QN")], [("u_t0", "xai[0]")])], mp, [], {}, recs, pos)
+        req = K.build_request("QC", "t", recs, g, KIT)
+        q = next(q for q in req["requests"] if q["evidence"]["loop_true"] == "unknown")
+        self.assertEqual((q["construct"], q["ask"]["x_outside_loop"], q["evidence"]["x_loop_fixed"]), ("stage", True, True))
+        self.assertEqual([a["construct"] for a in q["alternatives"]][:2], ["multicycle", "rate"])
+        self.assertEqual(C.check_request(req), [])
+
     def test_detoured_endpoint_joins_its_bundle(self):
         rows = [dict(fam=f, m=dict(start=dict(inst="u_t0", pin="xa[%d]" % i), end=dict(inst="u_y.o[%d]" % i, pin="D"), sk="macro", ek="flop"))
                 for i, f in enumerate(["RESEAT", "MACRO", "MACRO"])]

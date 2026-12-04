@@ -196,15 +196,21 @@ def route_source(kit):
     if not nonempty(odb):
         base = find_base(kit)
         odb = base / "6_final.odb" if base else Path("/nonexistent")
+    note = "signoff TT, SPEF, propagated"
     if not nonempty(odb):
-        raise MeasureError("signoff reports present but the routed database is gone (%s)" % inp.get("odb"))
+        # the netlist pass only needs the instances: an earlier database of the same kit will do (the timing stays the sign-off's)
+        base = find_base(kit)
+        odb = next((base / f for f in ("5_2_route.odb", "5_1_grt.odb", "4_cts.odb") if base and nonempty(base / f)), None)
+        if odb is None:
+            raise MeasureError("signoff reports present but no routed / GRT / CTS database is left (%s)" % inp.get("odb"))
+        note += "; netlist facts from " + odb.name
     recs = parse_ep(read(ep))
     log = kit / "signoff/tt/sta.log"
     reports = [str(ep)]
     if log.is_file():
         recs = attach_paths(recs, parse_rpt(read(log)))
         reports.append(str(log))
-    return dict(stage="route", odb=odb, records=recs, reports=reports, capped=False, frame="signoff TT, SPEF, propagated")
+    return dict(stage="route", odb=odb, records=recs, reports=reports, capped=False, frame=note)
 
 
 def tsv_source(kit, stage):
@@ -337,7 +343,8 @@ def collect(kit, out, stage="auto"):
                 continue
             odb = s.pop("odb")
             records = finish(s.pop("records"))
-            meta = dict(s, kit=str(k), odb=str(odb), odb_sha=sha_file(odb) if nonempty(odb) else "")
+            rep = next((p for p in s.get("reports", []) if nonempty(p)), None)
+            meta = dict(s, kit=str(k), odb=str(odb), odb_sha=sha_file(odb) if nonempty(odb) else "", report_sha=sha_file(rep) if rep else "")
             doc = dict(meta=meta, records=records)
             (out / "records.json").write_text(json.dumps(doc) + "\n")
             return doc

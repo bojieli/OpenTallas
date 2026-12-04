@@ -18,11 +18,12 @@ import hashlib
 import json
 import os
 import re
+import shlex
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
-ROW = 'tools/die_plan/rows_autoloop_lane.py'
+ROW = 'tools/die_plan/rows_autoloop_lane.py'    # applied by dieplan_rebuild.py through the row gate
 BENCH = 'tools/autoloop/adapters/dieplan_bench.py'
 PRICE = {'tok_s_pct': -0.03, 'basis': 'DERIVED'}      # one lane cycle (TIMING-FUNDAMENTAL 12-03 section 6, per lane class)
 
@@ -103,6 +104,9 @@ def decide(die, raw, type_id, q):
     if fam == 'LOOP' or q['evidence'].get('loop_true') is True:
         return 'refuse', refuse(rid, 'LOOP-NEEDS-RATE: a true loop through the hard cores; no schedule regeneration and no '
                                 'phase-enable knob for this die')
+    if q['ask'].get('x_outside_loop'):
+        return 'refuse', refuse(rid, 'NO-GENERATOR-KNOB: the ask requires a stage proven outside a loop; this adapter has no '
+                                'loop membership for lane pads')
     if con != 'stage':
         return 'refuse', refuse(rid, 'NO-GENERATOR-KNOB: only the register stage on an input lane pad and the lockup form '
                                 'are generated (asked %s / %s)' % (fam, con))
@@ -187,6 +191,14 @@ def run_apply(die, req, raw, plan_path, out, root=ROOT, lag_table=True):
         entries = cutreq.response_lag_entries(req, resp)
         new = copy.deepcopy(raw)
         rep = R.apply(new, entries)
+        after = {x['id']: x for x in new['lanes']}
+        for r in results:
+            if r['status'] != 'WIDENED':
+                continue
+            if 'x_lanes' in r:          # absolute knob state after the cut (die lockfile "abs")
+                r['x_abs'] = {'lane_min_cycles': {i: after[i]['min_cycles'] for i in r['x_lanes']}}
+            else:
+                r['x_abs'] = {'core_input_lockup_removed': True}
         out_plan = os.path.join(out, 'plan.json')
         with open(out_plan, 'w') as f:
             f.write(json.dumps(new, indent=1, ensure_ascii=False) + '\n')
@@ -212,8 +224,7 @@ def run_apply(die, req, raw, plan_path, out, root=ROOT, lag_table=True):
                          'mutations': [{'name': m, 'argv': base + [c] + tail, 'expect': 'FAIL'} for m, c in muts],
                          'lag_table': lag_local}
         resp['rebuild'] = {'types': rep['types'] or [tn],
-                           'spec': "tools/die_plan/row_gate.py --row script:%s::'{in} {out} {report} --die %s --lag %s' "
-                           "(bind strict + LATCHECK + latency_consumers), then private-spec kit --goal route" % (ROW, die.name, lag_local)}
+                           'spec': 'python3 tools/autoloop/adapters/dieplan_rebuild.py --apply %s' % shlex.quote(os.path.abspath(out))}
     errs = cutreq.check_response(resp, req)
     if errs:
         raise SystemExit('%s adapter: response invalid: %s' % (die.name, '; '.join(errs)))

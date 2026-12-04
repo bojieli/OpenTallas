@@ -173,6 +173,13 @@ class T(unittest.TestCase):
             e = C.load_lock(path, "S81")["entries"]["col_x|col_x|seat"]
             self.assertEqual((e["scope"], e["reseat"], e["min_stages"]), ("region", {"from": "a", "to": "b"}, 0))
             self.assertRaises(C.CutError, C.load_lock, path, "KV")
+            ra = dict(r, iter=4, x_source={"report_sha": "rr"})
+            pa = response(ra)
+            pa["results"][0]["x_abs"] = {"stages": 3}
+            C.record_lock(d, ra, pa)
+            e = C.load_lock(path, "S81")["entries"]["col_x|col_x|u_t0.xa"]
+            self.assertEqual((e["abs"], e["min_stages"]), ({"stages": 3, "tool_sha": "", "report_sha": "rr"}, 3))
+            self.assertFalse(C.record_lock(d, ra, pa)[1])
 
     def test_families(self):
         self.assertIsInstance(C.load_families()["families"], list)

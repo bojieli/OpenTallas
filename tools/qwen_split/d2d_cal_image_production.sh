@@ -61,6 +61,11 @@ EMB_STAGES=${D2D_EMB_STAGES:-0}
 # Positive means K starts later; preserve the historical zero until an as-built
 # anchor measurement supplies it. It changes RX calendars, never clock timing.
 CAL_OFS=${D2D_CAL_OFS:-0}
+# KV-PERIOD 12-03: ONE token period for the pair.  D2D_TOKEN_PERIOD = the frame T the KV programme and the compute T
+# calendar are compiled to (the link calendar idles up to it); D2D_PERIOD_ALIGN = the beat cycle of the KV compile profile
+# (768 two-clock die, 1 on the common 833 ps clock).  Unset = the historical 768-padded token path.
+[ -z "${D2D_TOKEN_PERIOD:-}" ] || MU_ARGS+=(--token-period "$D2D_TOKEN_PERIOD")
+[ -z "${D2D_PERIOD_ALIGN:-}" ] || MU_ARGS+=(--period-align "$D2D_PERIOD_ALIGN")
 mkdir -p "$OUT"
 case "$TP" in
   *.gz) gunzip -c "$TP" > "$OUT/token_path_compiled.json";;

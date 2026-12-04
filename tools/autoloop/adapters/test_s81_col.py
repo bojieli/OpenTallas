@@ -39,6 +39,13 @@ def one(rid, frm, to, family='MACRO'):
             'ask': {'stages': 1}, 'alternatives': []}
 
 
+NEEDS = [REF, os.path.join(ROOT, s81_col.PLAN % 'col_h9'), os.path.join(ROOT, 'tools/s81/static_return_calendar.py'),
+         os.path.join(ROOT, 'results/arch/s81_dv_1016/frame_l4_cluster/compiler/col_h9_spec.json'),
+         os.path.join(ROOT, 'results/rtl/dsrom_qelem_pq_20261006/closed_qs5f/receipt.json'),
+         os.path.join(ROOT, 'rtl/dsrom_sys/s81_dv/land/dsfd_cfifo_crs4.sv')]
+
+
+@unittest.skipUnless(all(os.path.exists(p) for p in NEEDS), 'frame generator inputs are not in this sparse checkout')
 class Adapter(unittest.TestCase):
     def setUp(self):
         self.d = tempfile.mkdtemp(prefix='.autoloop_test_', dir=os.path.join(ROOT, 'results'))

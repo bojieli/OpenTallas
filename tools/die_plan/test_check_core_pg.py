@@ -92,6 +92,9 @@ def test_pg_check_judges_a_blanketed_shared_lef_in_every_type():
         P.types["hd_explicit"] = dict(P.types["hd"], core_pg_connect=True)
         P.parts["p_explicit"] = {"type": "hd_explicit"}
         R, summary = _run(P, strict=True)
-        # PG-CORECONN-4: implicit and explicit types alike (no strap can via a blanketed view either way)
-        assert len(R.errors()) == 2 and all("no tile M6 strap reaches" in e["msg"] for e in R.errors())
+        # PG-CORECONN-4R: implicit and explicit types alike are reported, never a G0 error (strict included)
+        warns = [i for i in R.items if i["check"] == "core_pg"]
+        assert R.errors() == [] and len(warns) == 2
+        assert all(w["level"] == "WARN" and w["msg"].startswith("PG-MACRO-UNREACHABLE type=hd") and
+                   "no tile M6 strap reaches" in w["msg"] for w in warns)
         assert summary["insts_no_pg"] == 3
