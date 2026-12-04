@@ -10,3 +10,4 @@
 - 2026-12-04 00:35 PST COLLECT [REDESIGN-SERDES] rep place: DONE
 wns max -256.73
 density.png layout.png marks.tsv render.log smells.json smells.one  | next: render + independent review of 3_place, then on GOOD set run_place.sh goal route (new unit)
+- 2026-12-04 00:40 PST DONE [REDESIGN-SERDES] ot-run oth-ubuntu-475072-1796373332 on mighty-parakeet: rc=0 after 320 s, ended 08:40:49, log none, cmd: --mem 40 --threads 4 --disk 5 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/REDESIGN-SERDES/t1_breg_b -- bash /srv/opentallas-scratch
