@@ -3,3 +3,4 @@
 - 2026-12-04 00:20 PST COLLECTOR STOPPED at line 19: see epyc10:/srv/opentallas-scratch2/claude/REDESIGN-SVC/row1/collect.log
 - 2026-12-04 00:21 PST COLLECTOR STOPPED at line 39: see epyc10:/srv/opentallas-scratch2/claude/REDESIGN-SVC/row1/collect.log
 - 2026-12-04 00:35 PST STATE stand-in: gate1 (SETAP3 PTAP3 ATT_K10 RAQ) was READY 22:02 PST bind errors 0; epyc10 is DRAINING so its tree+bind are copying to epyc13, then place+CTS+GRT probe (probe-only, unit rsvc-probe). Preparing row2 on epyc13 = row1 + FUND-SVC @23b97b4cd37 knobs (PFIRE_LA HMUX_OH SMW_LA LTAP_D=2) + PBUF_RDREG, equivalence PENDING. ATT_RDPIPE/WSTG not added: t4 holds no att logic (att pieces are other types, no new variant builds). FUND-TAKE: benches/merge stay yours.
+- 2026-12-04 00:47 PST PLACE+CTS+GRT PROBE LAUNCH t4 taps+RAQ (gate READY, bind errors 0): intel2:/srv/opentallas-scratch2/claude/REDESIGN-SVC/row1/probe
