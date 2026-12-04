@@ -46,9 +46,17 @@ BANK_RE = re.compile(r"g_ln_(\d+)_u_cst_(h[io])_gd_s_(\d+)_u$")
 md = LR.md
 
 
+LEAF_TYPE = re.compile(r"^ot_s81sl_(kv_)?leaf__")
+
+
 def sel(P, rex):
-    pat = rex if any(c in rex for c in "^$*[") else r"__(%s)$" % "|".join(re.escape(x.split("__", 1)[-1] if x.startswith("ot_") else x) for x in rex.split(","))
-    return [(n, t) for n, t in sorted(P["partition_types"].items()) if n.startswith("ot_s81sl_leaf__") and re.search(pat, n) and t.get("hard_cores")]
+    """leaf and kv_leaf types with hard cores; rex = a regex, or a comma list of names (t74, kv_leaf__t4, full name)"""
+    if any(c in rex for c in "^$*["):
+        ok = lambda n: re.search(rex, n)                                      # noqa: E731
+    else:
+        want = {x for t in rex.split(",") for x in (t, "ot_s81sl_" + t, "ot_s81sl_leaf__" + t)}
+        ok = lambda n: n in want                                              # noqa: E731
+    return [(n, t) for n, t in sorted(P["partition_types"].items()) if LEAF_TYPE.match(n) and ok(n) and t.get("hard_cores")]
 
 
 def corebox(t):
@@ -418,6 +426,9 @@ def apply_moves(P, tn, moves, root=None):
         if ov:
             raise ValueError(f"core overlap after the move: {ov[:3]}")
         lanes = set(moves) & set(lanes_of(t))
+        bare = sorted(n for n in lanes if not all((c, n) in lane_groups(base) for c in ("hi", "ho")))
+        if bare:
+            raise ValueError(f"lane(s) without hi and ho station rows (the vn link is not re-sitable, its hop unchecked): {bare}")
         r["lane_rows"], why = resite_lane_rows(t, lanes)
         if why:
             raise ValueError(why)
@@ -624,7 +635,7 @@ def main():
     ap.add_argument("plan")
     ap.add_argument("out", nargs="?")
     ap.add_argument("report", nargs="?")
-    ap.add_argument("--types", default=r"^ot_s81sl_leaf__t")
+    ap.add_argument("--types", default=r"^ot_s81sl_(kv_)?leaf__t")
     ap.add_argument("--move", action="append", default=[])
     ap.add_argument("--root", default=None)
     ap.add_argument("--base")
@@ -737,6 +748,9 @@ def main():
     if not moved or any(r.get("result", "").startswith("REFUSED") for r in rep):
         return 1
     json.dump(P, open(a.out, "w"))
+    if a.reach:         # row_gate COMPOSEDROP: what the re-solve of the reset tree drops from its published snapshot, declared
+        Path(a.out + ".drop_list").write_text("".join(
+            f"partition_types.{n}.clock.landing_contract.collector_tree* # leaf_resite: the reset tree is re-solved after the core move\n" for n in moved))
     return 0
 
 
