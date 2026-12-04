@@ -37,6 +37,12 @@ class Resite(unittest.TestCase):
         x, y = sl["u_lf.u_vp.g_ln[0].u_l"]
         self.assertFalse(R.hit((x, y, x + 114.48, y + 114.48), rect))
 
+    def test_sel_covers_kv_leaf(self):
+        P = dict(partition_types={n: tiny() for n in ("ot_s81sl_leaf__t4", "ot_s81sl_kv_leaf__t4", "ot_s81sl_col__t4")})
+        self.assertEqual([n for n, _ in R.sel(P, "t4")], ["ot_s81sl_leaf__t4"])
+        self.assertEqual([n for n, _ in R.sel(P, "kv_leaf__t4")], ["ot_s81sl_kv_leaf__t4"])
+        self.assertEqual(len(R.sel(P, r"^ot_s81sl_(kv_)?leaf__t")), 2)
+
     def test_bare_move_is_stale(self):
         """a lane moved without its riders: banks left off their station / under the core fail the check"""
         base = tiny()
@@ -69,6 +75,13 @@ class Resite(unittest.TestCase):
         self.assertTrue(R.check_type("t", t, base)["pass"])
         self.assertLess(max(R.bank_drift(t).values()), R.DRIFT)
         self.assertNotEqual(t["clock"]["soft_reg_banks"], base["clock"]["soft_reg_banks"])
+
+    def test_lane_without_station_rows_refused(self):
+        P = dict(partition_types=dict(t=tiny()), budgets={})
+        P["partition_types"]["t"]["internal_stations"] = []
+        P["partition_types"]["t"]["clock"]["soft_reg_banks"] = []
+        r = R.apply_moves(P, "t", {"u_lf.u_vp.g_ln[0].u_l": (777.6, 302.4)})
+        self.assertIn("without hi and ho station rows", r["result"])
 
     def test_refused_move_keeps_base(self):
         P = dict(partition_types=dict(t=tiny()), budgets={})
