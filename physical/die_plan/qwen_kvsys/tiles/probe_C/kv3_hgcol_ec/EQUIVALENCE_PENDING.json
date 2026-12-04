@@ -1,0 +1,15 @@
+{
+ "equivalence": "PENDING",
+ "changes": [
+  {
+   "kind": "stage",
+   "where": "kv3_hgcol_ec: 36 stage group(s): u_lk_nk_head3_e0_g_front_0_u_front_c_in, u_lk_nk_head3_e0_g_front_0_u_front_e_in, u_lk_nk_head3_e0_g_front_0_u_front_lt_in, u_lk_nk_head3_e0_g_front_0_u_front_q_bea, u_lk_nk_head3_e0_g_front_0_u_front_q_dat, u_lk_nk_head3_e0_g_front_0_u_front_q_val ...",
+   "cycles": 1
+  }
+ ],
+ "lag_consumers_missing": [
+  "even-core front data +1: even front buses to the odd tile, K-tree lane alignment, score, calendar"
+ ],
+ "plan_sha": "11ede0580d2cb37da3675d34ddb1d874c3827c3a20de56690c6bad81f6335bb6",
+ "lane": "REP-KV2"
+}

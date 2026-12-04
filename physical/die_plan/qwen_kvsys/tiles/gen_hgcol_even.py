@@ -97,6 +97,8 @@ def odd_driven(insts, head):
 
 
 BC_STAGE = False      # --bc-stage
+LK_FLOP = False       # --lk-flop
+RES_STAGE = False     # --res-stage
 MID_BT = False        # --mid-bt
 STAGED = []
 
@@ -259,6 +261,13 @@ def tile_rtl(insts, stm, widths, text, var):
             s.append(f"    assign {cc['q']} = {first[key]};   // {n}: this core's copy")
         else:
             first[key] = cc["q"]
+            if LK_FLOP:
+                # full-cycle face flop on the core instead of the half-cycle transparent-low latch (FUND-KVPV core_face form)
+                w = int(re.search(r"\.W\((\d+)\)", params).group(1))
+                s.append(f"    (* keep *) reg [{w - 1}:0] lkf_{n[5:]};   // replaces latch {n}\n"
+                         f"    always @(posedge clk) lkf_{n[5:]} <= {cc['d']};\n    assign {cc['q']} = lkf_{n[5:]};")
+                STAGED.append(n)
+                continue
             if BC_STAGE and cc["d"].lstrip().startswith(("a_bt_i", "a_be_i", "w_hst")):
                 # +1 broadcast stage (STRATEGY / owner 12-03: registers first, equivalence later; EQUIVALENCE_PENDING)
                 w = int(re.search(r"\.W\((\d+)\)", params).group(1))
@@ -280,7 +289,11 @@ def tile_rtl(insts, stm, widths, text, var):
     s.append("    always @(posedge clk) rs0_own <= rel_i;")
     s.append("    (* keep *) reg rs_own;")
     s.append("    always @(posedge clk) rs_own <= rs0_own;")
-    s.append(f"    assign {own}_o[33:0] = {res};")
+    if RES_STAGE and far:
+        s.append(f"    (* keep *) reg [33:0] resq;\n    always @(posedge clk) resq <= {res};\n    assign {own}_o[33:0] = resq;   // +1 stage score -> result pins")
+        STAGED.append("result")
+    else:
+        s.append(f"    assign {own}_o[33:0] = {res};")
     s.append(f"    assign {own}_o[34] = rs_own;")
     s.append("    // feed-through budget: one rank per bus crossing the column")
     for n, w, ep, _ in THRU:
@@ -507,9 +520,11 @@ def main():
     ap.add_argument("--bc-stage", action="store_true", help="+1 register on the broadcast into the core latches (EQUIVALENCE_PENDING)")
     ap.add_argument("--mid-bt", action="store_true", help="broadcast and result pins in a mid-face band (probe)")
     ap.add_argument("--no-banks", action="store_true", help="core taps carry only the core clock pin")
+    ap.add_argument("--lk-flop", action="store_true", help="replace the core input latches by full-cycle rising-edge flops (+1 cycle, EQUIVALENCE_PENDING)")
+    ap.add_argument("--res-stage", action="store_true", help="+1 register score -> result pins (column A)")
     a = ap.parse_args()
-    global BC_STAGE, MID_BT
-    BC_STAGE, MID_BT = a.bc_stage, a.mid_bt
+    global BC_STAGE, MID_BT, LK_FLOP, RES_STAGE
+    BC_STAGE, MID_BT, LK_FLOP, RES_STAGE = a.bc_stage, a.mid_bt, a.lk_flop, a.res_stage
     repo = a.repo.resolve()
     plan_path = a.src / "physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-PUB-R5-F.json"
     assert G.sha(plan_path) == G.PLAN_SHA
@@ -534,10 +549,10 @@ def main():
             (o / d).mkdir(parents=True, exist_ok=True)
         STAGED.clear()
         (o / f"rtl/{var}.sv").write_text(tile_rtl(insts, stm, widths, text, var))
-        if BC_STAGE:
-            assert STAGED, "--bc-stage staged nothing"
+        if BC_STAGE or LK_FLOP or RES_STAGE:
+            assert STAGED, "stage flags staged nothing"
             (o / "EQUIVALENCE_PENDING.json").write_text(json.dumps(dict(
-                equivalence="PENDING", changes=[dict(kind="stage", where=f"{var}: broadcast into the core input latches ({len(STAGED)} latches)",
+                equivalence="PENDING", changes=[dict(kind="stage", where=f"{var}: {len(STAGED)} stage group(s): " + ", ".join(x[:40] for x in STAGED[:6]) + " ...",
                                                      cycles=1)],
                 lag_consumers_missing=["even-core front data +1: even front buses to the odd tile, K-tree lane alignment, score, calendar"],
                 plan_sha=G.PLAN_SHA, lane="REP-KV2"), indent=1) + "\n")
