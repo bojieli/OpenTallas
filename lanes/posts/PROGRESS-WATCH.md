@@ -948,3 +948,4 @@
 - 2026-12-04 05:59 PST ALERT STUCK-STATE s81: 58 current-plan row(s) CANCELLED/SUPERSEDED with no successor for 60+ min (e.g. col_h10_r1__t1__cld01bb4ae, 2026-12-03 17:37)
 - 2026-12-04 06:29 PST ALERT STUCK-STATE qwen_kvsys: 22 current-plan row(s) CANCELLED/SUPERSEDED with no successor for 60+ min (e.g. kv3_hg_v1__r889141819, 2026-12-03 17:50)
 - 2026-12-04 06:59 PST ALERT STUCK-STATE s81: 59 current-plan row(s) CANCELLED/SUPERSEDED with no successor for 60+ min (e.g. col_h10_r1__t1__cl95b37463__pv799da6f8, 2026-12-04 05:37)
+- 2026-12-04 07:30 PST ALERT STUCK-STATE qwen_kvsys: 22 current-plan row(s) CANCELLED/SUPERSEDED with no successor for 60+ min (e.g. kv3_hg_v1__r889141819, 2026-12-03 17:50)
