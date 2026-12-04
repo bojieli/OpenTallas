@@ -1,0 +1,1 @@
+- 2026-12-03 18:01 PST DONE [FABLE-REVIEW-S81-SETUP] ot-run oth-ubuntu-3095357-1796349297 on tolerant-swine: rc=0 after 396 s, ended 18:01:31, log /home/ubuntu/tmp/fable-svc/list_intel2a.tsv.log, cmd: --mem 30 --threads 4 --disk 5 --hosts intel2 --dir /srv/opentallas-scratch2/claude/FABLE-REVIEW-S81-SETUP/svc -- bash /srv/opentallas-scratc
