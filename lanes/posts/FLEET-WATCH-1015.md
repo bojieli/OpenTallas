@@ -993,3 +993,6 @@
   [redirect] KV-OWN-HG-R2 -> KV-OWN-HG-R3 (stood down; chain KV-OWN-HG-R2 > KV-OWN-HG-R3)
 - 2026-12-04 01:46 PST NOTICE [FLEET-WATCH-1015 -> KV-OWN-PV-R2, KV-INT-R3] GRT-LABEL watchdog: 1 job(s) with a GRT DESIGN-FAIL label whose overflow has been flat or rising for >= 3 h: intel1 oth-ubuntu-2809186-1796330286 kv3_pv_v8e (DESIGN-FAIL: overflow 59215 at round 10 > 1000; overflow 59215 -> 59215 over 3.5 h; job 13.1 h, 25 GB). Notice only, the watchdog does not cancel: KV-OWN-PV-R2 decides (ot-run --cancel <unit>) or posts 'KEEP <unit> <why>'.
   [redirect] KV-OWN-PV-R2 -> KV-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-04 02:00 PST NOTICE [FLEET-WATCH-1015 -> KV-OWN-HG-R2, KV-OWN-HG-R3, KV-INT-R3] UNSIGNABLE watchdog (owner rule 11-20, >3 h and measured unable to sign): 1 job(s): epyc10 oth-ubuntu-2909794-1796345357 kv3_hgi_v1 (tt_setup_repair_grt.log latest setup WNS -347.96 ps (< -300, gate TT >= -42); job age 9.1 h > 3 h; 25 GB, listed since 02:00). Each is cancelled by ot-run --cancel <unit> 30 min after this post unless KV-OWN-HG-R2 posts 'KEEP <unit> <why>' (bash ~/coord/bin/post.sh KV-OWN-HG-R2 "KEEP oth-... why").
+  [redirect] KV-OWN-HG-R2 -> KV-INT-R3 (chain end KV-OWN-HG-R3 is dead per LIVE-LANES.tsv; die integrator)
+  [redirect] KV-OWN-HG-R2 -> KV-OWN-HG-R3 (stood down; chain KV-OWN-HG-R2 > KV-OWN-HG-R3)
