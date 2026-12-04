@@ -110,11 +110,13 @@ def decode_calendar(cal, T, H):
             seg_off[o] = t
     if sorted(seg_off) != sorted(o for o, _, _, _ in M.LAYER_WINDOWS):
         raise ScheduleError(f"layer segment commands do not cover the layer programme: {sorted(seg_off)}")
+    face = json.loads((cal / "user0_face_starts.json").read_text())
+    # ROM time 0 = the RTL leaf's anchor, the latency user's first stage-1 h_start (qfd_sys_face_mu_dhuser OPSEG)
+    anchor = min(x["cycle"] for x in face if x["stage"] == 1)
     runs = []                                                   # (start edge, user, stage, first, cnt)
     for w in rom[1:]:
         t, u, stg = (w >> 19) & 0x3FFFFF, (w >> 41) & 3, (w >> 43) & 63
-        runs.append(((t + 1) % H, u, stg, (w >> 49) & 0x3FF, (w >> 59) & 0x3FF))
-    face = json.loads((cal / "user0_face_starts.json").read_text())
+        runs.append(((t + 1 + anchor) % H, u, stg, (w >> 49) & 0x3FF, (w >> 59) & 0x3FF))
     F = H // T
     for k in range(F):
         for x in face:
