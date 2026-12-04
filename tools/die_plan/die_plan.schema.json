@@ -4017,12 +4017,12 @@
         "type": "integer",
         "minimum": 2
        },
+       "tap_reset_split_repair": {
+        "type": "boolean"
+       },
        "tap_reset_split_depth": {
         "type": "integer",
         "minimum": 4
-       },
-       "tap_reset_split_repair": {
-        "type": "boolean"
        },
        "tap_reset_split_repair_wire_um": {
         "type": "number",
@@ -8769,8 +8769,7 @@
       "items": {
        "type": "string",
        "minLength": 1
-      },
-      "description": "KV-PCIN-R2: ot_dp_dly instance-name regexes emitted as ot_dp_dly_keep in kit RTL (opt_merge keeps each declared transport copy); 0 cycles"
+      }
      },
      "ln_copies": {
       "type": [
