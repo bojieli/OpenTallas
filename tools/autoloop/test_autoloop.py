@@ -219,6 +219,19 @@ class T(unittest.TestCase):
         lp.st["type"] = "qc_x"
         self.assertEqual(self.loop(kit="/k2").run(), A.STUCK)
 
+    def test_rejudged_exact_record_stops_the_loop_as_check_blind(self):
+        lp = self.loop()
+        ex = Path(self.allow).parent / 'rejudged_exact.json'
+        ex.write_text('{"verdict": "CHECK-BLIND"}')
+        lp.st['exact'] = str(ex)
+        lp.st['step'] = 'measure'
+        n = len(self.w.calls)
+        self.assertEqual(lp.run(), A.STUCK)
+        self.assertEqual((lp.st['verdict'], len(self.w.calls)), ('CHECK-BLIND', n))     # no job, no adoption
+        ex.write_text('{"verdict": "PASS"}')
+        lp.run()
+        self.assertNotEqual(lp.st['verdict'], 'CHECK-BLIND')
+
     def test_rebuild_contract(self):
         self.w.rebuild_rc = 3
         lp = self.loop()

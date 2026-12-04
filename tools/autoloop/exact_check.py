@@ -443,7 +443,10 @@ def structural(ctx, lags):
         return res, muts
     off, rep, lerr = EL.bypass_latches(nl['off'], lk, facts)
     if lerr:
-        return dict(verdict='FAIL', errors=['LOCKUP: ' + e for e in lerr[:40]], lockups=rep, netlists=shas), []
+        ctx.cover.update(cells=EL.coverage_cells(nl['off'], lk, facts, ctx.resp), members={})
+        untraced = any(t['verdict'] != 'PASS' for t in facts['clock_trace'].values())
+        return dict(verdict='FAIL', errors=['LOCKUP: ' + e for e in lerr[:40]], lockups=rep, netlists=shas,
+                    x_clock_untraced=untraced), []
     res, muts = prove_structural(off, nl['on'], spec, lags)
     res.update(netlists=shas, lockups=rep)
     ctx.cover.update(cells=EL.coverage_cells(nl['off'], lk, facts, ctx.resp), members={})
@@ -674,6 +677,8 @@ def check(ctx, only=None):
     merr = [m for m in muts if m['verdict'] not in ('PASS', 'FAIL')]
     ok = not errs and layers and all(v['verdict'] == 'PASS' for v in layers.values()) and not merr
     verdict = 'CHECK-BLIND' if (blind or (ok and unobserved)) and not errs else ('PASS' if ok else 'FAIL')
+    if layers.get('structural', {}).get('x_clock_untraced') and not errs:
+        verdict = 'CHECK-BLIND'                          # a sink clock not proven to be the latch clock: nothing to judge by
     if only and verdict == 'PASS':
         verdict = 'FAIL'
         errs.append('PARTIAL: only layers %s were run' % only)

@@ -168,7 +168,7 @@ def lockup_proof(raw, tn, kit_get):
     libs = {c: kit_get('macros/%s_tt.lib' % c) for c in cores}
     if not cores or not all(got.values()) or not all(libs.values()):
         return None
-    return dict(got, libs=libs, match='u_lk_nk_', clock_port='clk')
+    return dict(got, libs=libs, match='u_lk_nk_', clock_port='clk', type=tn)
 
 
 def run_apply(die, req, raw, plan_path, out, root=ROOT, lag_table=True, kit_get=None):

@@ -669,9 +669,26 @@ class Loop:
         self.note("REBUILD-FAILED " + reason)
         return STUCK
 
+    def exact_verdict(self):
+        try:
+            return json.loads(Path(self.st["exact"]).read_text())["verdict"]
+        except (KeyError, TypeError, OSError, ValueError):
+            return ""
+
     def run(self):
         s = self.st
-        done = {"PASS": PASS, "STUCK": STUCK, "REBUILD-FAILED": STUCK, "HELD-REDESIGN": HELD}
+        done = {"PASS": PASS, "STUCK": STUCK, "REBUILD-FAILED": STUCK, "HELD-REDESIGN": HELD, "CHECK-BLIND": STUCK}
+        # the exactness record of this cut is re-read on every call: a record that no longer says PASS (re-judged by a
+        # stronger checker) stops the loop -- a kit launched from it is a measurement, never adopted or counted
+        now_says = self.exact_verdict()
+        if now_says and now_says != "PASS" and s["verdict"] != "CHECK-BLIND":
+            s["verdict"] = "CHECK-BLIND"
+            s["reason"] = "EXACT-%s: %s (re-judged; any kit already launched from this cut is a measurement only)" % (now_says, s["exact"])
+            self.note(s["reason"])
+            self.save()
+        elif s["verdict"] == "CHECK-BLIND" and now_says == "PASS":
+            s["verdict"] = "RUNNING"
+            s.pop("reason", None)
         if s["verdict"] in done:
             return done[s["verdict"]]
         for _ in range(12):
@@ -695,7 +712,7 @@ def status_rows(root, die=None, type_id=None):
         if (die and s["die"] != die) or (type_id and s["type"] != type_id):
             continue
         rows.append({"die": s["die"], "type": s["type"], "iter": s["iter"], "wns_ps": s.get("wns_ps"), "endpoints": s.get("n_endpoints"),
-                     "families": s.get("by_family", {}), "step": s["step"], "verdict": s["verdict"], "reason": s.get("reason", "") if s["verdict"] in ("STUCK", "REBUILD-FAILED") else "",
+                     "families": s.get("by_family", {}), "step": s["step"], "verdict": s["verdict"], "reason": s.get("reason", "") if s["verdict"] in ("STUCK", "REBUILD-FAILED", "CHECK-BLIND") else "",
                      "kit": s["kit"], "updated": s.get("updated", "")})
     return rows
 
