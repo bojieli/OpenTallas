@@ -364,6 +364,14 @@ for {set ::round 1} {$::round <= $rounds} {incr ::round} {
       if {$nm ni $drcn} { lappend drcn $nm }
     }
   }
+  # a routed-DRC marker between a signal net and a frozen clock net is repaired from the signal side: the clock wire
+  # stays (a marker nothing but frozen nets can clear remains in the report and fails the DRC gate)
+  set drck {}
+  foreach nm $drcn {
+    if {[dict exists $clk $nm]} { say "DRC marker net $nm is a frozen clock net: kept, not ripped"; continue }
+    lappend drck $nm
+  }
+  set drcn $drck
   foreach nm [concat $dirty $drcn] {
     if {[dict exists $clk $nm]} { error "OT_ECO2 ECO/DRC rip would touch frozen clock net $nm" }
   }

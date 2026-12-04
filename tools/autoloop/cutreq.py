@@ -1,0 +1,485 @@
+"""AUTOLOOP interface v1: load / validate / dump for autoloop.cut_request.v1, autoloop.cut_response.v1, autoloop.lag.v1.
+Source of truth: hub ~/coord/lanes/handoff/AUTOLOOP/INTERFACE.md.  Stdlib only.
+
+  load_request(path)  load_response(path)  load_lag(path)   -> dict, raises CutError listing every bad field
+  dump(obj, path)                                          -> validates, writes canonical JSON atomically
+  need_cycles(slack_ps)                                    -> 1 + ceil((-42 - slack)/833), never below 1
+  request_sha(req)                                         -> sha256 of the canonical JSON of the request
+  request_key(type, iter, rid)                             -> "<type>/<iter>/<id>"
+  response_lag_entries(req, resp) / merge_lag(table, entries)  -> idempotent per request key
+  lookup_family(die, type)                                 -> registry entry of families.json or None
+Unknown keys are errors; an extension key must be named "x_<name>".
+"""
+import copy
+import hashlib
+import json
+import math
+import os
+import re
+import sys
+
+REQUEST_SCHEMA = "autoloop.cut_request.v1"
+RESPONSE_SCHEMA = "autoloop.cut_response.v1"
+LAG_SCHEMA = "autoloop.lag.v1"
+FAMILIES_SCHEMA = "autoloop.families.v1"
+DIES = ("S81", "KV", "QC", "HEAD")
+FAMILIES = ("FF", "PORT", "MACRO", "LOOP", "RESET", "RESEAT")
+STAGES = ("cts", "grt", "route")
+PERIOD_PS = 833
+LIMIT_PS = -42
+STATUSES = ("APPLIED", "WIDENED", "ALREADY", "REFUSED")
+REFUSE_CODES = ("NO-GENERATOR-KNOB", "INEXACT-AS-ASKED", "LOOP-NEEDS-RATE", "NOT-MY-FAMILY", "NO-CONSUMER")
+# construct -> {ask key: kind}.  "?" suffix = optional.
+CONSTRUCTS = {
+    "stage": {"stages": "posint", "side?": "side"},
+    "multicycle": {"access_cycles": "int2"},
+    "rate": {"rate": "int2"},
+    "reset": {"reset_stages": "posint"},
+    "reseat": {"reseat": "dict"},
+}
+# constructs a family may ask for (first request or alternative)
+FAMILY_CONSTRUCTS = {
+    "FF": ("stage", "multicycle", "rate", "reseat"),
+    "PORT": ("stage", "multicycle", "rate", "reseat"),
+    "MACRO": ("stage", "multicycle", "rate", "reseat"),
+    "LOOP": ("stage", "multicycle", "rate", "reseat"),
+    "RESET": ("reset", "reseat"),
+    "RESEAT": ("reseat", "stage"),
+}
+HERE = os.path.dirname(os.path.abspath(__file__))
+FAMILIES_JSON = os.path.join(HERE, "families.json")
+# die -> physical/die_plan/<dir> that holds autoloop_lag.json
+DIE_PLAN_DIR = {"S81": "s81", "KV": "qwen_kvsys", "QC": "qwen_compute", "HEAD": "s81_head"}
+
+
+class CutError(ValueError):
+    def __init__(self, what, errors):
+        self.errors = list(errors)
+        super().__init__("%s: %d bad field(s):\n  %s" % (what, len(self.errors), "\n  ".join(self.errors)))
+
+
+def need_cycles(slack_ps, period_ps=PERIOD_PS, limit_ps=LIMIT_PS):
+    """Clock edges the arc needs: 1 + ceil((limit - slack)/period); a passing arc needs 1."""
+    return max(1, 1 + math.ceil((limit_ps - slack_ps) / period_ps))
+
+
+def canonical(obj):
+    return json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=True, allow_nan=False)
+
+
+def request_sha(req):
+    return hashlib.sha256(canonical(req).encode()).hexdigest()
+
+
+def request_key(type_id, iteration, rid):
+    return "%s/%d/%s" % (type_id, iteration, rid)
+
+
+# ---------------------------------------------------------------- field checks
+def _isint(v):
+    return isinstance(v, int) and not isinstance(v, bool)
+
+
+def _isnum(v):
+    return (_isint(v) or isinstance(v, float)) and math.isfinite(v)
+
+
+KINDS = {
+    "str": (lambda v: isinstance(v, str), "a string"),
+    "nstr": (lambda v: isinstance(v, str) and v != "", "a non-empty string"),
+    "int": (_isint, "an integer"),
+    "uint": (lambda v: _isint(v) and v >= 0, "an integer >= 0"),
+    "posint": (lambda v: _isint(v) and v >= 1, "an integer >= 1"),
+    "int2": (lambda v: _isint(v) and v >= 2, "an integer >= 2"),
+    "num": (_isnum, "a finite number"),
+    "unum": (lambda v: _isnum(v) and v >= 0, "a finite number >= 0"),
+    "bool": (lambda v: isinstance(v, bool), "true or false"),
+    "dict": (lambda v: isinstance(v, dict), "an object"),
+    "list": (lambda v: isinstance(v, list), "a list"),
+    "strlist": (lambda v: isinstance(v, list) and all(isinstance(x, str) for x in v), "a list of strings"),
+    "argv": (lambda v: isinstance(v, list) and len(v) > 0 and all(isinstance(x, str) for x in v), "a non-empty argv list of strings"),
+    "die": (lambda v: v in DIES, "one of " + "|".join(DIES)),
+    "family": (lambda v: v in FAMILIES, "one of " + "|".join(FAMILIES)),
+    "stage": (lambda v: v in STAGES, "one of " + "|".join(STAGES)),
+    "side": (lambda v: v in ("in", "out"), "'in' or 'out'"),
+    "looptrue": (lambda v: v is True or v is False or v == "unknown", "true, false or \"unknown\""),
+    "loopk": (lambda v: v is None or (_isint(v) and v >= 0), "null or an integer >= 0"),
+}
+
+
+def _obj(errs, path, v, spec):
+    """spec: {key: kind}; key ending in '?' is optional.  Returns True when v is an object."""
+    if not isinstance(v, dict):
+        errs.append("%s: must be an object, got %s" % (path or "<root>", type(v).__name__))
+        return False
+    known = set()
+    for k, kind in spec.items():
+        opt = k.endswith("?")
+        k = k.rstrip("?")
+        known.add(k)
+        p = path + "." + k if path else k
+        if k not in v:
+            if not opt:
+                errs.append("%s: missing" % p)
+            continue
+        ok, text = KINDS[kind]
+        if not ok(v[k]):
+            errs.append("%s: must be %s, got %s" % (p, text, json.dumps(v[k], default=str)[:80]))
+    for k in v:
+        if k not in known and not k.startswith("x_"):
+            errs.append("%s: unknown key (extension keys are named x_<name>)" % (path + "." + k if path else k))
+    return True
+
+
+def _schema(errs, v, want):
+    if isinstance(v, dict) and v.get("schema") != want:
+        errs.append("schema: must be \"%s\", got %s" % (want, json.dumps(v.get("schema"))))
+
+
+def _ask(errs, path, construct, ask, family):
+    if construct not in CONSTRUCTS:
+        errs.append("%s.construct: must be one of %s, got %s" % (path, "|".join(CONSTRUCTS), json.dumps(construct)))
+        return
+    if family in FAMILY_CONSTRUCTS and construct not in FAMILY_CONSTRUCTS[family]:
+        errs.append("%s.construct: family %s cannot ask \"%s\" (allowed: %s)" % (path, family, construct, "|".join(FAMILY_CONSTRUCTS[family])))
+    _obj(errs, path + ".ask", ask, CONSTRUCTS[construct])
+    if family == "PORT" and construct == "stage" and isinstance(ask, dict) and "side" not in ask:
+        errs.append("%s.ask.side: missing (a PORT stage names side in|out)" % path)
+
+
+def check_request(r):
+    """-> list of error strings (empty = valid)."""
+    errs = []
+    if not _obj(errs, "", r, {"schema": "str", "die": "die", "type": "nstr", "plan": "str", "iter": "uint",
+                              "kit": "dict", "clock": "dict", "summary": "dict", "requests": "list"}):
+        return errs
+    _schema(errs, r, REQUEST_SCHEMA)
+    if isinstance(r.get("kit"), dict):
+        _obj(errs, "kit", r["kit"], {"host": "nstr", "dir": "nstr", "stage": "stage", "db": "nstr", "db_sha": "str", "rt": "str"})
+    if isinstance(r.get("clock"), dict):
+        c = r["clock"]
+        _obj(errs, "clock", c, {"period_ps": "num", "limit_ps": "num", "propagated": "bool"})
+        if c.get("propagated") is False:
+            errs.append("clock.propagated: must be true (never judge on ideal clocks)")
+        if _isnum(c.get("period_ps")) and c["period_ps"] != PERIOD_PS:
+            errs.append("clock.period_ps: must be %d, got %s" % (PERIOD_PS, c["period_ps"]))
+        if _isnum(c.get("limit_ps")) and c["limit_ps"] != LIMIT_PS:
+            errs.append("clock.limit_ps: must be %d, got %s" % (LIMIT_PS, c["limit_ps"]))
+    reqs = r.get("requests") if isinstance(r.get("requests"), list) else []
+    if isinstance(r.get("summary"), dict):
+        s = r["summary"]
+        _obj(errs, "summary", s, {"wns_ps": "num", "tns_ps": "num", "n_endpoints": "uint", "by_family": "dict"})
+        if isinstance(s.get("by_family"), dict):
+            _obj(errs, "summary.by_family", s["by_family"], {f: "uint" for f in FAMILIES})
+            vals = [s["by_family"].get(f) for f in FAMILIES]
+            if all(_isint(x) for x in vals) and _isint(s.get("n_endpoints")) and sum(vals) != s["n_endpoints"]:
+                errs.append("summary.by_family: sums to %d, summary.n_endpoints is %d" % (sum(vals), s["n_endpoints"]))
+    seen = set()
+    for i, q in enumerate(reqs):
+        p = "requests[%d]" % i
+        if not _obj(errs, p, q, {"id": "nstr", "family": "family", "construct": "nstr", "bundle": "dict",
+                                 "evidence": "dict", "ask": "dict", "alternatives": "list"}):
+            continue
+        rid = q.get("id")
+        if isinstance(rid, str):
+            if rid in seen:
+                errs.append("%s.id: duplicate \"%s\"" % (p, rid))
+            seen.add(rid)
+            if "/" in rid:
+                errs.append("%s.id: must not contain '/'" % p)
+        fam = q.get("family")
+        b = q.get("bundle")
+        if isinstance(b, dict):
+            _obj(errs, p + ".bundle", b, {"name": "nstr", "from": "dict", "to": "dict", "bits": "uint", "rtl_hint": "str"})
+            for end in ("from", "to"):
+                if isinstance(b.get(end), dict):
+                    _obj(errs, "%s.bundle.%s" % (p, end), b[end], {"inst": "str", "module": "str", "pin_or_port": "str"})
+        e = q.get("evidence")
+        if isinstance(e, dict):
+            _obj(errs, p + ".evidence", e, {"wns_ps": "num", "n_endpoints": "posint", "need_cycles": "posint", "path_um": "unum",
+                                            "dist_um": "unum", "cells": "uint", "loop_k": "loopk", "loop_true": "looptrue",
+                                            "worst_path": "strlist"})
+            if _isnum(e.get("wns_ps")) and _isint(e.get("need_cycles")) and e["need_cycles"] != need_cycles(e["wns_ps"]):
+                errs.append("%s.evidence.need_cycles: %d does not match wns_ps %s (expect %d)" % (p, e["need_cycles"], e["wns_ps"], need_cycles(e["wns_ps"])))
+        if isinstance(q.get("construct"), str) and isinstance(q.get("ask"), dict):
+            _ask(errs, p, q["construct"], q["ask"], fam)
+        for j, a in enumerate(q.get("alternatives") if isinstance(q.get("alternatives"), list) else []):
+            ap = "%s.alternatives[%d]" % (p, j)
+            if _obj(errs, ap, a, {"construct": "nstr", "ask": "dict"}) and isinstance(a.get("construct"), str) and isinstance(a.get("ask"), dict):
+                _ask(errs, ap, a["construct"], a["ask"], fam)
+    return errs
+
+
+LAG_ITEM = {"scope": "nstr", "delta_cycles": "uint", "rate": "posint", "access_cycles": "posint"}
+
+
+def check_response(resp, req=None):
+    """-> list of error strings.  With req: also checks die/type/iter/request_sha and that every request id is answered once."""
+    errs = []
+    if not _obj(errs, "", resp, {"schema": "str", "die": "die", "type": "nstr", "iter": "uint", "request_sha": "nstr",
+                                 "results": "list", "outputs": "list", "new_plan": "str", "exact": "dict", "rebuild": "dict"}):
+        return errs
+    _schema(errs, resp, RESPONSE_SCHEMA)
+    changed = False
+    seen = []
+    for i, q in enumerate(resp.get("results") if isinstance(resp.get("results"), list) else []):
+        p = "results[%d]" % i
+        if not isinstance(q, dict):
+            errs.append("%s: must be an object" % p)
+            continue
+        st = q.get("status")
+        if st not in STATUSES:
+            errs.append("%s.status: must be one of %s, got %s" % (p, "|".join(STATUSES), json.dumps(st)))
+        done = st in ("APPLIED", "WIDENED")
+        spec = {"id": "nstr", "status": "str", "reason": "str", "widen_to?": "dict" if isinstance(q.get("widen_to"), dict) else "str",
+                "generator": "dict", "cut": "dict", "lag": "list", "price": "dict"}
+        if not done:  # a REFUSED / ALREADY result may leave the construct blocks out
+            for k in ("generator", "cut", "lag", "price"):
+                spec[k + "?"] = spec.pop(k)
+        if q.get("widen_to") is not None and isinstance(q.get("widen_to"), list):
+            spec["widen_to?"] = "list"
+        _obj(errs, p, q, spec)
+        if isinstance(q.get("id"), str):
+            if q["id"] in seen:
+                errs.append("%s.id: answered twice \"%s\"" % (p, q["id"]))
+            seen.append(q["id"])
+        if st == "REFUSED":
+            words = str(q.get("reason", "")).replace(":", " ").split()
+            code = words[0] if words else ""
+            if code not in REFUSE_CODES:
+                errs.append("%s.reason: a REFUSED result starts with one of %s" % (p, "|".join(REFUSE_CODES)))
+            if code == "INEXACT-AS-ASKED" and not q.get("widen_to"):
+                errs.append("%s.widen_to: missing (required with INEXACT-AS-ASKED)" % p)
+        if done:
+            changed = True
+        if isinstance(q.get("generator"), dict) and done:
+            _obj(errs, p + ".generator", q["generator"], {"tool": "nstr", "args": "strlist"})
+        if isinstance(q.get("cut"), dict) and done:
+            c = q["cut"]
+            _obj(errs, p + ".cut", c, {"bundles": "list", "instances": "str"})
+            for j, b in enumerate(c.get("bundles") if isinstance(c.get("bundles"), list) else []):
+                _obj(errs, "%s.cut.bundles[%d]" % (p, j), b, {"name": "nstr", "bits": "uint"})
+        if isinstance(q.get("lag"), list):
+            if done and not q["lag"]:
+                errs.append("%s.lag: empty (an applied construct states its lag; a re-seat states delta_cycles 0)" % p)
+            for j, l in enumerate(q["lag"]):
+                _obj(errs, "%s.lag[%d]" % (p, j), l, LAG_ITEM)
+        if isinstance(q.get("price"), dict) and done:
+            _obj(errs, p + ".price", q["price"], {"tok_s_pct": "num", "basis": "nstr"})
+    for i, o in enumerate(resp.get("outputs") if isinstance(resp.get("outputs"), list) else []):
+        _obj(errs, "outputs[%d]" % i, o, {"path": "nstr", "sha_before": "str", "sha_after": "str"})
+    ex = resp.get("exact")
+    if isinstance(ex, dict) and (changed or ex):
+        _obj(errs, "exact", ex, {"bench_off": "argv", "bench_on": "argv", "mutations": "list", "lag_table": "nstr"})
+        muts = ex.get("mutations") if isinstance(ex.get("mutations"), list) else []
+        if changed and not muts:
+            errs.append("exact.mutations: at least one failing mutation is required")
+        for i, m in enumerate(muts):
+            if _obj(errs, "exact.mutations[%d]" % i, m, {"name": "nstr", "argv": "argv", "expect": "nstr"}) and m.get("expect") != "FAIL":
+                errs.append("exact.mutations[%d].expect: must be \"FAIL\"" % i)
+    rb = resp.get("rebuild")
+    if isinstance(rb, dict) and (changed or rb):
+        _obj(errs, "rebuild", rb, {"types": "strlist", "spec": "nstr"})
+        if changed and rb.get("types") == []:
+            errs.append("rebuild.types: empty although a construct was applied")
+    if req is not None:
+        for k in ("die", "type", "iter"):
+            if resp.get(k) != req.get(k):
+                errs.append("%s: %s does not match the request's %s" % (k, json.dumps(resp.get(k)), json.dumps(req.get(k))))
+        if resp.get("request_sha") != request_sha(req):
+            errs.append("request_sha: does not match the request (expect %s)" % request_sha(req))
+        want = [q.get("id") for q in req.get("requests", [])]
+        for rid in want:
+            if rid not in seen:
+                errs.append("results: request \"%s\" is not answered" % rid)
+        for rid in seen:
+            if rid not in want:
+                errs.append("results: id \"%s\" is not in the request" % rid)
+    return errs
+
+
+LAG_ENTRY = {"type": "nstr", "scope": "nstr", "delta_cycles": "uint", "rate": "posint", "access_cycles": "posint",
+             "request": "nstr", "generator_args": "strlist"}
+
+
+def check_lag(t):
+    errs = []
+    if not _obj(errs, "", t, {"schema": "str", "die": "die", "plan": "str", "entries": "list"}):
+        return errs
+    _schema(errs, t, LAG_SCHEMA)
+    seen = set()
+    for i, e in enumerate(t.get("entries") if isinstance(t.get("entries"), list) else []):
+        p = "entries[%d]" % i
+        if not _obj(errs, p, e, LAG_ENTRY):
+            continue
+        k = (e.get("request"), e.get("type"), e.get("scope"))
+        if k in seen:
+            errs.append("%s: duplicate (request, type, scope) %s" % (p, k))
+        seen.add(k)
+        if isinstance(e.get("request"), str) and not re.fullmatch(r"[^/]+/\d+/[^/]+", e["request"]):
+            errs.append("%s.request: must be \"<type>/<iter>/<id>\", got %s" % (p, json.dumps(e["request"])))
+    return errs
+
+
+CHECKS = {REQUEST_SCHEMA: check_request, RESPONSE_SCHEMA: check_response, LAG_SCHEMA: check_lag}
+
+
+def validate(obj, schema=None):
+    """Raise CutError unless obj is a valid document of its (or the given) schema; returns obj."""
+    s = schema or (obj.get("schema") if isinstance(obj, dict) else None)
+    if s not in CHECKS:
+        raise CutError("autoloop document", ["schema: unknown %s (know %s)" % (json.dumps(s), ", ".join(CHECKS))])
+    errs = CHECKS[s](obj)
+    if errs:
+        raise CutError(s, errs)
+    return obj
+
+
+def _load(path, schema):
+    try:
+        with open(path) as f:
+            obj = json.load(f)
+    except (OSError, ValueError) as e:
+        raise CutError(path, ["<file>: %s" % e])
+    try:
+        return validate(obj, schema)
+    except CutError as e:
+        raise CutError("%s (%s)" % (path, schema), e.errors)
+
+
+def load_request(path):
+    return _load(path, REQUEST_SCHEMA)
+
+
+def load_response(path, req=None):
+    obj = _load(path, RESPONSE_SCHEMA)
+    if req is not None:
+        errs = check_response(obj, req)
+        if errs:
+            raise CutError(path, errs)
+    return obj
+
+
+def load_lag(path, die=None):
+    """Missing file + die given -> a new empty table."""
+    if die is not None and not os.path.exists(path):
+        return empty_lag(die)
+    t = _load(path, LAG_SCHEMA)
+    if die is not None and t["die"] != die:
+        raise CutError(path, ["die: table is for %s, expected %s" % (t["die"], die)])
+    return t
+
+
+def write_json(obj, path):
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    tmp = "%s.tmp.%d" % (path, os.getpid())
+    with open(tmp, "w") as f:
+        json.dump(obj, f, indent=1, sort_keys=True, allow_nan=False)
+        f.write("\n")
+    os.replace(tmp, path)
+
+
+def dump(obj, path):
+    write_json(validate(obj), path)
+
+
+# ---------------------------------------------------------------- lag table
+def lag_path(root, die):
+    return os.path.join(root, "physical", "die_plan", DIE_PLAN_DIR[die], "autoloop_lag.json")
+
+
+def empty_lag(die, plan=""):
+    return {"schema": LAG_SCHEMA, "die": die, "plan": plan, "entries": []}
+
+
+def response_lag_entries(req, resp):
+    """Table entries of every APPLIED / WIDENED / ALREADY result that states a lag."""
+    out = []
+    for q in resp["results"]:
+        if q["status"] == "REFUSED":
+            continue
+        args = list(q.get("generator", {}).get("args", []))
+        for l in q.get("lag", []):
+            out.append({"type": req["type"], "scope": l["scope"], "delta_cycles": l["delta_cycles"], "rate": l["rate"],
+                        "access_cycles": l["access_cycles"], "request": request_key(req["type"], req["iter"], q["id"]),
+                        "generator_args": args})
+    return out
+
+
+def merge_lag(table, entries, plan=None):
+    """-> (new table, changed).  Idempotent per request key: all old entries of a key present in `entries` are replaced
+    by the new ones; other keys are untouched.  Order is canonical, so the same content gives the same bytes."""
+    keys = {e["request"] for e in entries}
+    kept = [e for e in table["entries"] if e["request"] not in keys]
+    new = copy.deepcopy(table)
+    new["entries"] = sorted(kept + [copy.deepcopy(e) for e in entries], key=lambda e: (e["type"], e["scope"], e["request"]))
+    if plan is not None:
+        new["plan"] = plan
+    validate(new, LAG_SCHEMA)
+    base = copy.deepcopy(table)
+    base["entries"] = sorted(base["entries"], key=lambda e: (e["type"], e["scope"], e["request"]))
+    return new, canonical(base) != canonical(new)
+
+
+def total_lag(table, type_id, scope):
+    """Accumulated (delta_cycles, rate, access_cycles) of one scope over all request keys (iterations add stages)."""
+    es = [e for e in table["entries"] if e["type"] == type_id and e["scope"] == scope]
+    return (sum(e["delta_cycles"] for e in es), max([e["rate"] for e in es] or [1]), max([e["access_cycles"] for e in es] or [1]))
+
+
+# ---------------------------------------------------------------- family registry
+def load_families(path=FAMILIES_JSON):
+    try:
+        with open(path) as f:
+            reg = json.load(f)
+    except (OSError, ValueError) as e:
+        raise CutError(path, ["<file>: %s" % e])
+    errs = []
+    if _obj(errs, "", reg, {"schema": "str", "families": "list"}):
+        _schema(errs, reg, FAMILIES_SCHEMA)
+        for i, f in enumerate(reg.get("families") if isinstance(reg.get("families"), list) else []):
+            p = "families[%d]" % i
+            if _obj(errs, p, f, {"type": "nstr", "die": "die", "family": "nstr", "adapter": "argv", "priority?": "int"}) and isinstance(f.get("type"), str):
+                try:
+                    re.compile(f["type"])
+                except re.error as e:
+                    errs.append("%s.type: bad regex: %s" % (p, e))
+    if errs:
+        raise CutError(path, errs)
+    return reg
+
+
+def lookup_family(die, type_id, path=FAMILIES_JSON):
+    """-> the entry whose die matches and whose regex matches the WHOLE type id; highest priority wins; None if none.
+    Two different families at the same priority = error (fix the regexes, do not rely on file order)."""
+    hits = [f for f in load_families(path)["families"] if f["die"] == die and re.fullmatch(f["type"], type_id)]
+    if not hits:
+        return None
+    top = max(f.get("priority", 0) for f in hits)
+    hits = [f for f in hits if f.get("priority", 0) == top]
+    if len({(f["family"], tuple(f["adapter"])) for f in hits}) > 1:
+        raise CutError(path, ["families: %s %s matched by several adapters at priority %d: %s" % (die, type_id, top, ", ".join(f["family"] for f in hits))])
+    return hits[0]
+
+
+def main(argv):
+    if len(argv) >= 2 and argv[0] == "validate":
+        rc = 0
+        for p in argv[1:]:
+            try:
+                with open(p) as f:
+                    validate(json.load(f))
+                print("OK %s" % p)
+            except (OSError, ValueError) as e:
+                print("BAD %s\n%s" % (p, e))
+                rc = 1
+        return rc
+    if len(argv) == 3 and argv[0] == "lookup":
+        print(json.dumps(lookup_family(argv[1], argv[2])))
+        return 0
+    print("usage: cutreq.py validate FILE... | lookup DIE TYPE", file=sys.stderr)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

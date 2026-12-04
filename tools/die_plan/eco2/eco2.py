@@ -68,7 +68,7 @@ def stage(src, d, so, run=subprocess.call):
     if d.exists():
         raise ValueError(f"{d} exists (never relaunch into an ECO dir)")
     d.mkdir(parents=True)
-    ex = ["--exclude", "/eco_[0-9]*", "--exclude", "/eco2_*", "--exclude", "/signoff_eco_*", "--exclude", "/lec_routed_*",
+    ex = ["--exclude", "/eco_[0-9]*", "--exclude", "/eco_retry_*", "--exclude", "/eco2_*", "--exclude", "/signoff_eco_*", "--exclude", "/lec_routed_*",
           "--exclude", "/lec_async.*", "--exclude", ".ot-run-spill-copy", "--exclude", "/x[0-9]*"]
     for e in RUN_EXCLUDE:
         ex += ["--exclude", "/run/**/" + e]

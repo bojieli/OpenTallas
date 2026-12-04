@@ -62,6 +62,13 @@ def ref_plus(rt, dt):
         assert m, q
         rt = _delay(rt, f'u_{q}', f'o_{p}', f'{q}_pc_{p}', ck=m.group(1), out=True)
         done.append(f'u_{q}.o_{p} +1 (qbank pin cycle)')
+    # TIMING-FUNDAMENTAL 12-03 (frame_band_plan.py --station-stage): the DUT's relay u_y_stg_<station>_<port> is mirrored
+    # as a one-edge delay on the ref station's output pin (the station's own ck)
+    for st, p in sorted(set(re.findall(r'\b\w+ (?:#\(.*?\) )?u_y_stg_(t\d+(?:__payload)?)_(\w+) \(', dt))):
+        m = re.search(r'\bu_%s \(.*?\.ck\((\w+)\)' % st, rt)
+        assert m, st
+        rt = _delay(rt, f'u_{st}', p, f'stg_{st}_{p}', ck=m.group(1), out=True)
+        done.append(f'u_{st}.{p} +1 (station stage)')
     return rt, done
 
 
