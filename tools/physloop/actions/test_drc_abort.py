@@ -51,3 +51,14 @@ def test_mass_overlap_counts_only_near_markers():
     marks = [(10.3, 10.3, 10.4, 10.4), (100.0, 100.0, 100.1, 100.1)]
     r = M.overlap(cong, marks)
     assert r["within"]["0um"]["markers"] == 1 and r["within"]["10um"]["markers"] == 1
+
+
+def test_walk_advances_stops_and_resumes(tmp_path):
+    abort = dict(D.parse_abort(LOG), outcome="ABORT")
+    seen = []
+    res = {"keepout": abort, "router": {"outcome": "CLEAN", "violations": 0}}
+    assert D.walk(lambda r: seen.append(r) or res[r], {}, str(tmp_path / "a")) == "done"
+    assert seen == ["keepout", "router"]
+    assert D.walk(lambda r: abort, {}, str(tmp_path / "b")) == "stuck:NEEDS-PLAN-ROW"
+    assert D.walk(lambda r: {"outcome": "FAILED-NO-VERDICT"}, {}, str(tmp_path / "d")) == "stuck"
+    assert D.walk(lambda r: 1 / 0, {"tried": ["keepout", "router"]}, str(tmp_path / "c")) == "stuck:NEEDS-PLAN-ROW"

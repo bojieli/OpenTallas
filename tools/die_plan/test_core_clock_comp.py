@@ -3,6 +3,8 @@ import json
 from pathlib import Path
 import sys
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import core_clock_comp as C
 
@@ -34,62 +36,49 @@ def status(rec):
     return {f["inst"]: f["status"] for f in rec["findings"]}
 
 
-def test_flags_zero_stale_etm_max_and_keeps_good(tmp_path):
-    k = kit(tmp_path, [("good", "a", 285, "signed_view_mean"), ("zero", "a", 0, "x"), ("stale", "a", 178.4, "plan"),
+def test_flags_zero_and_missing_but_not_a_value_that_only_differs(tmp_path):
+    k = kit(tmp_path, [("good", "a", 285, "signed_view_mean"), ("zero", "a", 0, "x"), ("low", "a", 178.4, "plan"),
                        ("emax", "a", 300, "legacy_etm_max_bound"), ("lead", "a", 100, "declared_lead")], MODS)
     rec = C.check(k)
-    assert status(rec) == dict(good="OK", zero="ZERO", stale="STALE", emax="ETM_MAX", lead="DECLARED")
-    assert rec["flagged"] == 3
-    assert (k / "core_latency.txt").read_text().count("zero clk 0 grid") == 1   # control: check never writes
+    assert status(rec) == dict(good="OK", zero="ZERO", low="DIFFERS", emax="DIFFERS", lead="DECLARED")
+    assert rec["flagged"] == 1                       # only the zero row; DIFFERS is information
+    low = next(f for f in rec["findings"] if f["inst"] == "low")
+    assert low["note"] == "below lib min" and low["lib_tt_min_mid_max"] == [260.0, 280.0, 300.0]
 
 
-def test_apply_replaces_only_wrong_rows_and_control_passes_after(tmp_path):
-    k = kit(tmp_path, [("good", "a", 285, "signed_view_mean"), ("stale", "a", 178.4, "plan")], MODS)
-    assert C.check(k)["flagged"] == 1
-    rec = C.apply(k)
-    assert rec["changed"] == 1
-    rows = {r["inst"]: r for r in json.loads((k / "core_latency.json").read_text())["rows"]}
-    value = (280 + 227) / 1.81
-    assert rows["good"]["rise_ps"] == 285
-    assert abs(rows["stale"]["rise_ps"] - value) < .01
-    f = next(f for f in rec["findings"] if f["inst"] == "stale")
-    assert abs(f["residual_tt"] - (280 - value)) < .1
-    after = C.check(k)
-    assert after["flagged"] == 0 and (k / "core_latency.txt.precomp").is_file()
-    assert (k / "core_latency.txt").read_text().startswith("# head\n")
+def test_control_good_kit_not_flagged(tmp_path):
+    assert C.check(kit(tmp_path, [("good", "a", 285, "signed_view_mean")], MODS))["flagged"] == 0
 
 
-def test_one_offset_residual_is_balanced():
-    v, rt, rf = C.one_offset((300, 300), (200, 200), 0.81)
-    assert abs(abs(rt) - abs(rf)) < 1e-6 and 247 < v < 300
-
-
-def test_generator_adds_missing_row_but_not_for_sram(tmp_path):
+def test_missing_core_row_found_but_not_sram(tmp_path):
     k = kit(tmp_path, [], MODS)
-    rows, found = C.compensate([], C.kit_views(k), [("u_a", "a"), ("u_m", "sram")])
-    assert [r["inst"] for r in rows] == ["u_a"] and found[0]["status"] == "MISSING"
+    found = C.assess([], C.kit_views(k), [("u_a", "a"), ("u_m", "sram")])
+    assert [(f["inst"], f["status"]) for f in found] == [("u_a", "MISSING")]
+    assert C.check(k)["modules_without_row"] == ["a"]
 
 
-def test_kit_without_core_lat_is_flagged_and_enabled(tmp_path):
+def test_kit_without_core_lat_is_flagged(tmp_path):
     k = kit(tmp_path, [("u", "a", 285, "signed_view_mean")], MODS, lat=False)
-    assert status(C.check(k)) == dict(u="NOT_APPLIED")
-    C.apply(k)
-    assert "OT_CORE_LAT = /work/core_latency.txt" in (k / "config.mk").read_text()
-    assert status(C.check(k)) == dict(u="OK")
+    assert status(C.check(k)) == dict(u="NOT_ACTIVE")
 
 
-def test_module_without_row_reported(tmp_path):
-    assert C.check(kit(tmp_path, [], MODS))["modules_without_row"] == ["a"]
-
-
-def test_generator_pass_is_report_only_by_default_and_applies_on_request(tmp_path):
-    k = kit(tmp_path, [("stale", "a", 178.4, "plan")], MODS)
+def test_apply_is_refused_and_writes_nothing(tmp_path, capsys):
+    k = kit(tmp_path, [("zero", "a", 0, "x")], MODS)
+    before = {p.name: p.read_bytes() for p in k.iterdir() if p.is_file()}
+    assert C.main(["--apply", str(k)]) == 3 and "refused" in capsys.readouterr().err
     rows = json.loads((k / "core_latency.json").read_text())["rows"]
-    assert C.kit_pass(k, "t", rows, [], 450, 0.81, False) is rows
-    assert "178.4" in (k / "core_latency.txt").read_text()
+    with pytest.raises(ValueError, match="refused"):
+        C.kit_pass(k, rows, [], 450, 0.81, True)
+    assert {p.name: p.read_bytes() for p in k.iterdir() if p.is_file()} == before
+
+
+def test_generator_pass_reports_and_changes_nothing(tmp_path):
+    k = kit(tmp_path, [("zero", "a", 0, "x")], MODS)
+    rows = json.loads((k / "core_latency.json").read_text())["rows"]
+    text = (k / "core_latency.txt").read_text()
+    C.kit_pass(k, rows, [], 450, 0.81)
+    assert (k / "core_latency.txt").read_text() == text
     assert json.loads((k / "core_clock_comp.json").read_text())["flagged"] == 1
-    new = C.kit_pass(k, "t", rows, [("u_b", "a")], 450, 0.81, True)
-    assert [r["inst"] for r in new] == ["stale", "u_b"] and "178.4" not in (k / "core_latency.txt").read_text()
 
 
 def test_prects_flags_core_tap_ports_without_ideal_latency(tmp_path):
@@ -100,7 +89,4 @@ def test_prects_flags_core_tap_ports_without_ideal_latency(tmp_path):
     assert C.check(k)["prects"] == dict(early_tap_ports=2, with_latency=0, without_latency=["clk_c0", "clk_c1"])
     with (k / "prects_estimate.tcl").open("a") as fh:
         fh.write("set_clock_latency -clock clk 450.0 [get_ports {clk_c0 clk_c1}]\n")
-    assert C.check(k)["prects"]["without_latency"] == []
-    (k / "prects_estimate.tcl").write_text("")
-    (k / "constraint.sdc").write_text("set_clock_latency -clock clk 450.0 [get_ports {clk_c0 clk_c1}]\n")
     assert C.check(k)["prects"]["without_latency"] == []

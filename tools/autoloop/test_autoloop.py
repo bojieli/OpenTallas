@@ -181,6 +181,7 @@ class Isolation(unittest.TestCase):
         s = A.apply_script(self.tree, ["python3", "tools/a.py"], self.state / "cut_request.json", rel, self.state, "epyc13")
         self.assertIn("--hosts epyc13", (self.state / "apply.sh").read_text())
         self.assertNotIn("systemctl", (self.state / "prep.sh").read_text())
+        self.assertIn("+refs/heads/main:refs/remotes/origin/main", (self.state / "prep.sh").read_text())
         r = self.sh(s)
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertTrue((self.state / "cut_response.json").is_file())

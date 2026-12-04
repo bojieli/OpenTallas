@@ -26,7 +26,10 @@ def np_names(f):
 REACH_UM = 405.0                    # plan reach per registered hop, every layer (METHODOLOGY 1.3 / 12 e, [M:reach-405 10-17])
 PERIOD_PS = 833.0
 DEF_GUARD = dict(pre=0.0, post=100.0, iter=0.0)   # post 100 ps: ASSUMPTION (no measured per-kit file); NP_GUARD_PS / netpipe_guard.json override
-RESET_RE = r'(reset_sync|reset_pipe|reset_regions|rst_sync|rst_l\b|u_rrl_|rrelay|rst_tree|ot_reset)'
+# second net of safety (the first is the structural async set/reset cone): reset as a word in a net / instance / pin name ('first', 'burst'
+# do not match), the kit's relay names, scan / test controls
+RESET_RE = r'(?i)((?<![a-z])(a|n|s|po)?(rst|reset)(n|b|s)?(?![a-z])|u_rrl_|rrelay|(?<![a-z])rr_t\d)'
+SCAN_RE = r'(?i)(?<![a-z])(scan_?en(able)?|scan_?mode|test_?en(able)?|test_?mode)(?![a-z])'
 
 def jload(p): return ac.load_json(p)
 def jdump(o, p, indent=None):
@@ -39,13 +42,62 @@ def sha_file(p):
     return h.hexdigest()
 
 # ------------------------------------------------------------------ never-cut set
-def protected_nets(g, extra_re=RESET_RE):
-    """nets that never take a register: clock network (any clk-role sink, or driving a cell that is part of it), reset
-    synchroniser internals (name match on net or driver)."""
+def lib_async_pins(libs):
+    """{cell: {pin base}} of the pins a liberty file gives recovery / removal / clear / preset arcs (hard macros' resets)"""
+    out = {}
+    for path in libs:
+        cell = None; pin = None
+        with open(path, errors='replace') as f:
+            for line in f:
+                m = re.match(r'\s*cell\s*\(\s*"?([^")]+)"?\s*\)', line)
+                if m: cell = m.group(1); pin = None; continue
+                m = re.match(r'\s*(?:pin|bus|bundle)\s*\(\s*"?([^")]+)"?\s*\)', line)
+                if m: pin = re.sub(r'\[[\d:]+\]$', '', m.group(1)); continue
+                if cell and pin and re.search(r'timing_type\s*:\s*"?(recovery|removal|clear|preset)', line): out.setdefault(cell, set()).add(pin)
+    return out
+
+class Cone:
+    """transitive fan-in cone of every asynchronous set / reset pin, back to the reset source port / synchroniser"""
+    def __init__(s, g, async_pins=None):
+        s.nodes = {n['id']: n for n in g['nodes']}; s.in_nets = {}; s.rx = re.compile(RESET_RE); ap = async_pins or {}
+        starts = []
+        for net in g['nets']:
+            for sk in net['sinks']:
+                if sk[2] != 'clk': s.in_nets.setdefault(sk[0], []).append((net, sk))
+                n = s.nodes[sk[0]]; base = ac.pinbase(sk[1])
+                if sk[2] == 'areset' or (n.get('kind') == 'macro' and (base in ap.get(n.get('master'), ()) or s.rx.search(base))):
+                    starts.append(net)
+        s.start = {n['id'] for n in starts}
+        s.nets = {}
+        st = list(starts)
+        while st:
+            net = st.pop()
+            if net['id'] in s.nets or not net.get('drv'): continue
+            s.nets[net['id']] = net
+            d = s.nodes[net['drv'][0]]; k = d.get('kind')
+            if k in ('comb', 'icg'): st.extend(n for n, sk in s.in_nets.get(d['id'], ()))
+            elif k in ('seq', 'latch') and s.distribution_flop(d['id']):
+                st.extend(n for n, sk in s.in_nets.get(d['id'], ()))
+    def distribution_flop(s, i):
+        """a flop that only passes the reset on: it has an async set / reset itself, is reset-named, or its D comes through
+        buffers / inverters alone from a flop, a port or a tie.  A flop with real logic on D is a control source: stop there."""
+        ins = s.in_nets.get(i, [])
+        if any(sk[2] == 'areset' for n, sk in ins) or s.rx.search(s.nodes[i].get('name', '')): return True
+        cur = [n for n, sk in ins if sk[2] == 'data']
+        for _ in range(64):
+            if len(cur) != 1 or not cur[0].get('drv'): return False
+            d = s.nodes[cur[0]['drv'][0]]
+            if d.get('kind') in ('seq', 'latch', 'in', 'tie'): return True
+            if d.get('kind') != 'comb': return False
+            nx = [n for n, sk in s.in_nets.get(d['id'], ())]
+            if len(nx) != 1: return False
+            cur = nx
+        return False
+
+def protected_nets(g, extra_re=RESET_RE, async_pins=None, classes=None):
+    """nets that never take a register -> (names, clock-network names).  Classes: clock network (any clk-role sink, or driving a
+    cell that is part of it), async set/reset cone, reset by name, scan / test control.  classes (dict) gets the counts."""
     nodes = {n['id']: n for n in g['nodes']}
-    drv_nets = {}
-    for net in g['nets']:
-        if net.get('drv'): drv_nets.setdefault(net['drv'][0], []).append(net)
     clk = set(); st = []
     for net in g['nets']:
         if any(s[2] == 'clk' for s in net['sinks']): clk.add(net['id']); st.append(net)
@@ -61,13 +113,93 @@ def protected_nets(g, extra_re=RESET_RE):
             if n2['id'] in clk: continue
             if d['kind'] == 'icg' and not any(s[0] == d['id'] and s[2] == 'clk' for s in n2['sinks']): continue
             clk.add(n2['id']); st.append(n2)
-    rx = re.compile(extra_re) if extra_re else None
-    names = set()
+    cone = Cone(g, async_pins).nets
+    rx = re.compile(extra_re) if extra_re else None; sx = re.compile(SCAN_RE)
+    names = set(); count = Counter()
     for net in g['nets']:
         if not net.get('drv'): continue
-        if net['id'] in clk: names.add(net['name']); continue
-        if rx and (rx.search(net['name']) or rx.search(nodes[net['drv'][0]].get('name', ''))): names.add(net['name'])
+        drv = nodes[net['drv'][0]].get('name', '')
+        if net['id'] in clk: c = 'clock'
+        elif net['id'] in cone: c = 'async_reset_cone'
+        elif rx and (rx.search(net['name']) or rx.search(drv)): c = 'reset_name'
+        elif sx.search(net['name']) or sx.search(drv): c = 'scan_test'
+        else: continue
+        names.add(net['name']); count[c] += 1
+    if classes is not None: classes.update(count)
     return names, {n['name'] for n in g['nets'] if n['id'] in clk}
+
+def self_check(g, async_pins=None, prefix='np_'):
+    """inserted flops whose D or Q side reaches an async set / reset pin or a clock pin -> list of (flop, why)"""
+    nodes = {n['id']: n for n in g['nodes']}
+    cone = Cone(g, async_pins)
+    out_nets = {}; din = {}
+    for net in g['nets']:
+        if net.get('drv'): out_nets.setdefault(net['drv'][0], []).append(net)
+        for sk in net['sinks']:
+            if sk[2] == 'data': din.setdefault(sk[0], []).append(net)
+    bad = []
+    for i, n in nodes.items():
+        if not (n['name'].startswith(prefix) and n.get('kind') == 'seq'): continue
+        for net in din.get(i, []):
+            if net['id'] in cone.nets: bad.append((n['name'], 'D net %s is in an async reset cone' % net['name']))
+        st = list(out_nets.get(i, [])); seen = set()
+        while st:                                       # Q side: through this register's inverter and plain logic
+            net = st.pop()
+            if net['id'] in seen: continue
+            seen.add(net['id'])
+            if net['id'] in cone.nets: bad.append((n['name'], 'Q side net %s reaches an async reset' % net['name'])); break
+            if any(sk[2] in ('clk', 'areset') for sk in net['sinks']): bad.append((n['name'], 'Q side net %s drives a clock / reset pin' % net['name'])); break
+            for sk in net['sinks']:
+                if nodes[sk[0]].get('kind') == 'comb': st.extend(out_nets.get(sk[0], []))
+    return bad
+
+HOLD_NAME_RE = r'(ot_dp_dly|u_dly|\.dly_|dly_cnt|hold_pad|hold_buf)'      # kit hold / delay structures: never split by a register
+HOLD_MASTER_RE = r'^(HB\d|DLY)'
+
+def hold_nets(g):
+    nodes = {n['id']: n for n in g['nodes']}; rx = re.compile(HOLD_NAME_RE); mx = re.compile(HOLD_MASTER_RE); out = set()
+    def hit(i): n = nodes[i]; return bool(rx.search(n.get('name', '')) or mx.search(n.get('master', '') or ''))
+    for net in g['nets']:
+        if net.get('drv') and (hit(net['drv'][0]) or any(hit(s[0]) for s in net['sinks'] if s[2] == 'data')): out.add(net['name'])
+    return out
+
+# ------------------------------------------------------------------ pre-CTS clock frame
+def frame_artefacts(g, pj):
+    """paths into / out of a hard macro whose clock has no ideal pre-CTS latency while the flop side has one: they read too tight
+    (or too loose) by that latency.  Never cut.  -> (path indices, clock net names of the macros concerned)"""
+    nodes = {n['id']: n for n in g['nodes']}; nbr = None; idx = []; clks = set()
+    for i, p in enumerate(pj['paths']):
+        a, b = nodes[p['points'][0]['node']], nodes[p['points'][-1]['node']]
+        l, c = p.get('launch_clk') or 0.0, p.get('capture_clk') or 0.0
+        m = None
+        if a.get('kind') == 'macro' and abs(l) < 1 and c > 50 and b.get('kind') != 'macro': m = a
+        elif b.get('kind') == 'macro' and abs(c) < 1 and l > 50 and a.get('kind') != 'macro': m = b
+        if m is None: continue
+        nbr = nbr or Nbr(g); idx.append(i); clks.add(nbr.ungated(m['id']) or m['name'])
+    return idx, sorted(clks)
+
+CONSTRUCT = {
+    'LOOP': 'elastic/relay stage if valid-ready or schedule-regenerable, else multicycle / rate (ot_dc_mcp_port, ot_dc_phase)',
+    'MACRO-ARC': 're-place: keep receiver/launcher flops at the macro pins; else multicycle access (ot_dc_mcp_port)',
+    'ARC-CELL': 'one cell arc exceeds the cycle: re-place / resize, else multicycle (ot_dc_mcp_port)',
+    'ARC-WIRE': 're-place the two endpoints closer; a single arc exceeds the cycle',
+    'ARC-BOUND': 're-place the two endpoints closer; a single arc exceeds the cycle',
+    'CLK-LATENCY': 'not a wire: clock latency difference of this frame (port / tap latency); fix in CTS or the clock plan, no register',
+    'CLK-LATENCY-FRAME': 'pre-CTS SDC has no ideal latency on this macro clock: judge after CTS (iter); the kit SDC owner adds the latency',
+    'LATCH-START': 'latch not retimed: re-place the endpoints or move the latch stage in the generator',
+    'LATCH-END': 'latch not retimed: re-place the endpoints or move the latch stage in the generator',
+    'PORT-IN-BUDGET': 'input delay alone exceeds the budget: port latency / die seam contract',
+    'PORT-OUT-BUDGET': 'output delay alone exceeds the budget: port latency / die seam contract',
+    'RECOVERY': 'reset recovery: registered reset tree in the generator',
+    'STATIC': 'path through a protected (clock / reset / test) net: registered reset or control tree in the generator, never a netlist cut'}
+
+def better(a, b, target):
+    """accept test of a layer on the guarded target: fewer paths below it, or less total deficit below it"""
+    def score(pj):
+        d = [p['slack'] - target for p in pj['paths'] if p['slack'] < target]
+        return len(d), sum(d)
+    (na, ta), (nb, tb) = score(a), score(b)
+    return nb < na or tb > ta + 0.5
 
 # ------------------------------------------------------------------ clock of a new flop
 class Nbr:
@@ -160,16 +292,21 @@ def check_clocks(g, prefix='np_'):
 def solver_opts(static=()):
     return ac.mkopts(static_set=sorted(static) or None, reset_free=True, arc_wire=True, latch='skip', recovery='skip', port_in='skip', clk_latency='skip')
 
+def env_async(env=os.environ):
+    p = env.get('NP_ASYNC_PINS')
+    if p and os.path.exists(p): return {k: set(v) for k, v in jload(p).items()}
+    return {}
+
 @np_names
 def solve_layer(g, pj, acst, layer_no, env=os.environ, never=None, request=None):
     """-> (layer dict, eco).  layer['cuts'] is name-based; layer['raw'] keeps what state merge / cert need"""
-    if never is None: never = protected_nets(g)[0]
+    if never is None: never = protected_nets(g, async_pins=env_async(env))[0]
     nocut = env.get('NP_NOCUT_FILE')
     extra = set()
     if nocut and os.path.exists(nocut):
         with open(nocut) as f: extra = {l.strip() for l in f if l.strip()}
     # protected nets (clock / reset distribution) are not data edges at all; NO_CUT (rigid tie) only for nets the apply refused
-    ac.NO_CUT.clear(); ac.NO_CUT.update(extra)
+    ac.NO_CUT.clear(); ac.NO_CUT.update(extra); ac.NO_CUT.update(hold_nets(g) - never)
     hits = []
     if request:
         keys = request_keys(request); nm = {n['id']: n['name'] for n in g['nodes']}
@@ -177,6 +314,11 @@ def solve_layer(g, pj, acst, layer_no, env=os.environ, never=None, request=None)
         hits = sorted({i for p in pj['paths'] if p['slack'] < pj.get('target_ps', 0)
                        for i in match_request(keys, nm[p['points'][0]['node']], nm[p['points'][-1]['node']])})
     win = float(env.get('NP_WIN_PS', '120') or 0) or None
+    fidx, fclks = frame_artefacts(g, pj) if env.get('NP_MODE', 'post') == 'post' else ([], [])
+    full_paths = pj['paths']
+    if fidx:
+        drop = set(fidx); pj = dict(pj, paths=[p for i, p in enumerate(full_paths) if i not in drop])
+        kept = [i for i in range(len(full_paths)) if i not in drop]
     eco = ac.solve(g, pj, solver_opts(never), None, acst, it=(acst or {}).get('iter', 0) + 1, price=1,
                    unc=float(env.get('NP_UNC_PS', 60)), setup=float(env.get('NP_SETUP_PS', 25)),
                    clk2q=float(env.get('NP_CLK2Q_PS', 60)), win_ps=win, maxp=int(env.get('NP_NPATH', 20000)),
@@ -193,7 +335,8 @@ def solve_layer(g, pj, acst, layer_no, env=os.environ, never=None, request=None)
         cuts = []
     eco['stats']['flops_added'] = sum(c.get('stages', 1) for c in eco['cuts'])
     layer = dict(layer=layer_no, cuts=cuts, dropped=dropped, req_hits=hits,
-                 unresolved=sorted({x['path'] for k_ in ('loop_bound', 'skipped', 'deferred') for x in eco[k_]}),
+                 unresolved=sorted({(kept[x['path']] if fidx else x['path']) for k_ in ('loop_bound', 'skipped', 'deferred') for x in eco[k_]}),
+                 frame_paths=len(fidx), frame_clocks=fclks,
                  raw=dict(iter=eco['iter'], lag=eco.get('lag', {}), core_port_lag=eco.get('core_port_lag', {}),
                           lane_lag=eco.get('lane_lag', []), opts=eco.get('opts', {}), graph_sig=eco.get('graph_sig'),
                           cuts=[], stats=dict(flops_added=eco['stats']['flops_added'], nets_cut=len(eco['cuts']))),
@@ -382,20 +525,21 @@ def lag_json(g0, lag, cert, layers, typ, db_sha):
 
 def residue(g, pj, target, layers):
     """what is still failing, by class, with the construct to use"""
-    opts = solver_opts(protected_nets(g)[0])
+    opts = solver_opts(protected_nets(g, async_pins=env_async())[0])
     pj2 = dict(pj, target_ps=target)
     rows = ac.classify(g, pj2, opts)
+    frame = set(frame_artefacts(g, pj)[0])
     nodes = {n['id']: n for n in g['nodes']}
     grp = {}
     for i, s, e, sl, cls in rows:
         p = pj['paths'][i]; a = nodes[p['points'][0]['node']]; b = nodes[p['points'][-1]['node']]
-        if cls.startswith('LOOP'): c, con = 'LOOP', 'elastic/relay stage if valid-ready or schedule-regenerable, else multicycle / rate (ot_dc_mcp_port, ot_dc_phase)'
-        elif cls in ('ARC-CELL', 'ARC-WIRE', 'ARC-BOUND') and ('macro' in (a['kind'], b['kind'])):
-            c, con = 'MACRO-ARC', 're-place: keep receiver/launcher flops at the macro pins; else multicycle access (ot_dc_mcp_port)'
-        elif cls in ('ARC-CELL', 'ARC-WIRE', 'ARC-BOUND'): c, con = cls, 're-place the two endpoints closer; a single arc exceeds the cycle'
-        else: c, con = cls, 'next pass (iter) or re-place'
+        if i in frame: c = 'CLK-LATENCY-FRAME'
+        elif cls.startswith('LOOP'): c = 'LOOP'
+        elif cls in ('ARC-CELL', 'ARC-WIRE', 'ARC-BOUND') and 'macro' in (a['kind'], b['kind']): c = 'MACRO-ARC'
+        else: c = cls
         k = (c, _stem(a['name']), _stem(b['name']))
-        r = grp.setdefault(k, {'class': c, 'autoclose_class': cls, 'from': ac.stem(a['name']), 'to': ac.stem(b['name']), 'bits': 0, 'worst_ps': sl, 'construct': con})
+        r = grp.setdefault(k, {'class': c, 'autoclose_class': cls, 'from': ac.stem(a['name']), 'to': ac.stem(b['name']), 'bits': 0, 'worst_ps': sl,
+                               'construct': CONSTRUCT.get(c, 'next pass (iter) or re-place')})
         r['bits'] += 1; r['worst_ps'] = min(r['worst_ps'], sl)
     return {'schema': 'netpipe.residue.v1', 'target_ps': target, 'entries': sorted(grp.values(), key=lambda r: r['worst_ps'])}
 
@@ -536,9 +680,14 @@ def run(kit, mode, out):
     layers_in = (state or {}).get('layers', []) if mode == 'iter' else []
     jdump(layers_in, os.path.join(out, 'layers_in.json'))
     if request: jdump(request, os.path.join(out, 'request.json'))
+    import glob
+    apins = lib_async_pins(sorted(glob.glob(os.path.join(kit, 'macros', '**', '*_tt.lib'), recursive=True)))
+    jdump({k: sorted(v) for k, v in apins.items()}, os.path.join(out, 'async_pins.json'))
+    os.environ['NP_ASYNC_PINS'] = os.path.join(out, 'async_pins.json')
     maxit = int(os.environ.get('NP_MAXITER') or (6 if mode != 'iter' else 1))
     cenv = dict(ODB='/out/orig.odb', OT_POSTPLACE_WORST='1', OT_TT_SETUP_RC='placement', NP_MODE=mode, NP_MAXITER=maxit,
-                ACL_TARGET=target + guard, NP_TARGET_PS=target, ACL_NPATH=os.environ.get('NP_NPATH', '20000'))
+                ACL_TARGET=target + guard, NP_TARGET_PS=target, ACL_NPATH=os.environ.get('NP_NPATH', '20000'),
+                NP_ASYNC_PINS='/out/async_pins.json')
     for k in ('NP_WIN_PS', 'NP_LANE_MODE', 'NP_REACH_UM', 'NP_UNC_PS', 'NP_SETUP_PS', 'NP_CLK2Q_PS', 'NP_FLOP'):
         if os.environ.get(k): cenv[k] = os.environ[k]
     if request: cenv['NP_REQUEST'] = '/out/request.json'
@@ -585,8 +734,11 @@ def finish(kit, mode, out, typ, db, db_sha, target, guard, guard_src, state, lay
     gN = jload(P(final_g)); pN = jload(P(final_p)); pB = jload(P(before_p))
     cert, lag, _ = lag_report(g0, gN, layers)
     jdump(cert, P('cert.json'))
-    never, clknets = protected_nets(g0)
+    apins = env_async(); pclasses = {}
+    never, clknets = protected_nets(g0, async_pins=apins, classes=pclasses)
     bad_clk = check_clocks(gN)
+    bad_rst = self_check(gN, apins)
+    if bad_rst: pclasses['violations'] = len(bad_rst)
     cut_clock = [c['net'] for l in layers for c in l['cuts'] if c['net'] in clknets]
     lj = lag_json(g0, lag, cert, layers, typ, db_sha); jdump(lj, P('netpipe_lag.json'), 1)
     if mode == 'iter' and os.path.exists(P('paths_solve.json')) and os.path.exists(P('layer_1.json')):
@@ -613,13 +765,18 @@ def finish(kit, mode, out, typ, db, db_sha, target, guard, guard_src, state, lay
            'layers': len(layers), 'new_layers': len(new), 'flops_added': sum(c['stages'] for l in layers for c in l['cuts']),
            'cells_added': sum(masters.values()), 'masters': dict(masters), 'area': area, 'cert': cert,
            'clock_check': {'bad_flops': len(bad_clk), 'examples': bad_clk[:5], 'cut_clock_nets': cut_clock},
-           'residue': dict(Counter(e['class'] for e in res['entries']))}
+           'protected_classes': pclasses, 'reset_check': {'bad': len(bad_rst), 'examples': bad_rst[:5]},
+           'residue': dict(Counter(e['class'] for e in res['entries'])),
+           'residue_paths': {c: sum(e['bits'] for e in res['entries'] if e['class'] == c) for c in {e['class'] for e in res['entries']}},
+           'clocks_without_prects_latency': frame_artefacts(g0, pB)[1] if mode == 'post' else [],
+           'refused_by_class': {str(l['layer']): l.get('skipped_by_class', {}) for l in layers[len(layers_in):]}}
     jdump(rep, P('netpipe_report.json'), 1)
     if request: jdump(cut_response(request, new, res), P('cut_response.json'), 1)
     print(json.dumps({k: rep[k] for k in ('type', 'mode', 'changed', 'flops_added', 'before', 'after', 'residue')} | {'cert': cert['verdict'], 'bad_clk': len(bad_clk)}))
-    if cut_clock or bad_clk:
-        sys.stderr.write('netpipe: inserted flop clock check failed (%d bad, %d clock nets cut); netpipe.odb must not be used\n' % (len(bad_clk), len(cut_clock)))
-        os.replace(P('netpipe.odb'), P('netpipe.BADCLOCK.odb')); return 1
+    if cut_clock or bad_clk or bad_rst:                          # tool error: no netpipe.odb is left behind
+        sys.stderr.write('netpipe: SELF-CHECK FAILED (%d flops badly clocked, %d clock nets cut, %d flops on reset / clock pins); no netpipe.odb\n'
+                         % (len(bad_clk), len(cut_clock), len(bad_rst)))
+        os.replace(P('netpipe.odb'), P('netpipe.REJECTED.odb')); return 1
     if mode == 'iter' and not new: return 3 if (measured and measured['pairs']) else 0   # no new cut: the iteration ends here
     return 3 if res['entries'] else 0
 
@@ -652,6 +809,7 @@ def main(argv=None):
     s = sp.add_parser('solve'); s.add_argument('graph'); s.add_argument('paths'); s.add_argument('layers'); s.add_argument('--out', required=True)
     c = sp.add_parser('commit'); c.add_argument('layers'); c.add_argument('layer')
     tk = sp.add_parser('take'); tk.add_argument('layers'); tk.add_argument('i', type=int); tk.add_argument('--out', required=True)
+    bt = sp.add_parser('better'); bt.add_argument('a'); bt.add_argument('b')
     p = sp.add_parser('pairs'); p.add_argument('graph'); p.add_argument('pairs'); p.add_argument('--out', required=True)
     sc = sp.add_parser('scale'); sc.add_argument('graph'); sc.add_argument('paths'); sc.add_argument('pairs'); sc.add_argument('--out', required=True)
     pp = sp.add_parser('prepaths'); pp.add_argument('graph'); pp.add_argument('--out', required=True)
@@ -663,6 +821,7 @@ def main(argv=None):
         l = jload(A.layers) if os.path.exists(A.layers) else []
         l.append(jload(A.layer)); jdump(l, A.layers); return 0
     if A.cmd == 'take': jdump(jload(A.layers)[A.i], A.out); return 0
+    if A.cmd == 'better': return 0 if better(jload(A.a), jload(A.b), float(os.environ.get('ACL_TARGET', -42))) else 1
     tgt = float(os.environ.get('ACL_TARGET', -42))
     if A.cmd == 'pairs':
         args, miss = report_args(jload(A.graph), jload(A.pairs))

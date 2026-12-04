@@ -748,7 +748,7 @@ def check(kit, plan_dir=None, contract=False, *, plan=None):
     try:
         import core_clock_comp
         _ccc = core_clock_comp.check(kit)
-        _ccl = core_clock_comp.lines(_ccc) if _ccc['flagged'] or _ccc['modules_without_row'] or _ccc['prects']['without_latency'] else []
+        _ccl = core_clock_comp.lines(_ccc) if _ccc['flagged'] or _ccc['prects']['without_latency'] else []
     except ImportError:        # a kit staged before CORE-CLK-COMP carries no core_clock_comp.py
         _ccl = []
     except (OSError, ValueError, KeyError, TypeError, IndexError) as error:

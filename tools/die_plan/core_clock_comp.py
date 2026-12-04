@@ -1,31 +1,23 @@
 #!/usr/bin/env python3
-"""CORE-CLK-COMP (OWNER 2026-12-03): match every hard core's clock-tap offset to its bound Liberty, per corner.
+"""CORE-CLK-COMP (OWNER 2026-12-03): REPORT-ONLY check of every hard core's clock-tap value against its bound Liberty.
 
 The kit already compensates core insertion: tap_balance.tcl (POST_CTS / GRT) hangs a core clock pin at
-target - value, `value` read from core_latency.txt (env OT_CORE_LAT).  That value was typed in the plan, an ETM
-MAXIMUM, or absent, so it could be zero or stale.  This module checks it against the bound views and fixes it:
+target - value, `value` read from core_latency.txt (env OT_CORE_LAT).  This module reports, per core clock pin and
+corner, the value beside the pin's min/max_clock_tree_path arcs of macros/<view>_{tt,ff}.lib:
+  FLAGGED  ZERO (value ~0, lib insertion > threshold) / MISSING (placed core with no row) / NOT_ACTIVE (rows but the
+           kit does not export OT_CORE_LAT) / PRECTS_NO_LATENCY (early core tap port without pre-CTS ideal latency)
+  INFO     DIFFERS (value outside the lib min..max, or equal to the ETM maximum: NOT a defect) / DECLARED / OK
+It never writes a value: no lib number (min, mid or max) is a valid tap target (FUND-CLOCK CB-CORE-SPREAD 12-04: each
+costs a boundary path).  The offset has to be solved from the four boundary slacks (TT setup and FF hold, into and out
+of the core); that solver does not exist yet, so --apply / OT_CORE_CLOCK_COMP=1 refuse.
 
-  lib insertion  = the clock pin's min_clock_tree_path / max_clock_tree_path arcs of macros/<view>_{tt,ff}.lib
-  STALE          value outside [min - tol, max + tol] at TT              -> replaced
-  ETM_MAX        value is the legacy ETM maximum (an extremum, no mean)  -> replaced
-  MISSING / ZERO no row (or ~0) while the lib insertion is > threshold   -> row added (generator) / replaced
-  OK             a measured / planned value inside the lib bounds        -> kept
-  DECLARED       a declared useful-skew lead/lag (core_pin_lead_ps)      -> kept, reported
-Replacement = the one offset that minimises the larger of the TT and FF errors: the delay chain that realises it
-scales by r = FF/TT, so value = (I_tt + I_ff) / (1 + r) with I = (min + max) / 2; residual = |I_tt - value|.
-
-    python3 core_clock_comp.py KIT_DIR [...]          report only (never fails; exit 0)
-    python3 core_clock_comp.py --apply KIT_DIR [...]  rewrite core_latency.{json,txt} (+ _ff) and config.mk of a kit
-                                                      that has not run CTS; originals kept as *.precomp
-New kits: gen_phys calls kit_pass(): report only by default (core_clock_comp.json, stdout lines, kit_preflight
-advisory); gen env OT_CORE_CLOCK_COMP=1 applies it (turning that default on needs a tools/release/tool_ab verdict).
+    python3 core_clock_comp.py KIT_DIR [...]          report only (exit 0)
 Self-contained (it is copied into kits beside kit_preflight.py).
 """
 import argparse
 import hashlib
 import json
 import re
-import shutil
 import sys
 from pathlib import Path
 
@@ -92,53 +84,45 @@ def _pin(view, pin):
     return p
 
 
-def one_offset(tt, ff, ratio):
-    """(value, residual_tt, residual_ff): the balance value minimising max(|TT error|, |FF error|)."""
-    it = sum(tt) / 2.0
-    if ff is None:
-        return it, 0.0, None
-    i_f = sum(ff) / 2.0
-    v = (it + i_f) / (1.0 + ratio)
-    return v, it - v, i_f - ratio * v
+FLAG = ("ZERO", "MISSING", "NOT_ACTIVE")
+REFUSE = ("core_clock_comp: apply is refused: no lib value (min / mid / max) is a valid core tap target "
+          "(FUND-CLOCK CB-CORE-SPREAD); the offset must be solved from the kit's four boundary slacks and that solver "
+          "does not exist yet.  Report-only: run without --apply / OT_CORE_CLOCK_COMP.")
 
 
 def judge(row, view_pin, ratio=FF_RATIO, tol=TOL_PS, threshold=THRESHOLD_PS):
-    """dict(status, value, ...) of one core_latency row (row None = no row) against its lib insertion."""
+    """dict(status, planned, lib values, residuals) of one core_latency row (row None = no row)."""
     tt, ff = view_pin["tt"], view_pin["ff"]
-    derived, rt, rf = one_offset(tt, ff, ratio)
     mid = sum(tt) / 2.0
     have = None if row is None else float(row.get("rise_ps", 0.0))
     basis = "" if row is None else str(row.get("basis", ""))
     declared = row is not None and (basis == "declared_lead" or row.get("lead_basis") == "declared_lead"
                                     or row.get("lead_ps"))
+    note = None
     if declared:
         status = "DECLARED"
-    elif mid <= threshold:
-        status = "OK" if have is None or have <= tt[1] + tol else "STALE"
     elif row is None:
-        status = "MISSING"
-    elif have <= 0.5:
+        status = "MISSING" if mid > threshold else "OK"
+    elif have <= 0.5 and mid > threshold:
         status = "ZERO"
-    elif basis == "legacy_etm_max_bound" and abs(have - tt[1]) <= 1.0 and abs(have - derived) > tol:
-        status = "ETM_MAX"
     elif not tt[0] - tol <= have <= tt[1] + tol:
-        status = "STALE"
+        status, note = "DIFFERS", "below lib min" if have < tt[0] else "above lib max"
+    elif basis == "legacy_etm_max_bound" and abs(have - tt[1]) <= 1.0 and have - mid > tol:
+        status, note = "DIFFERS", "is the lib max (ETM bound)"
     else:
         status = "OK"
-    fix = status in ("MISSING", "ZERO", "STALE", "ETM_MAX")
-    value = round(derived, 2) if fix else have
-    ff_mid = None if ff is None else sum(ff) / 2.0
-    return dict(status=status, fix=fix, value=value, planned=have, basis=basis or None,
-                lib_tt=[round(x, 2) for x in tt], lib_ff=None if ff is None else [round(x, 2) for x in ff],
-                derived=round(derived, 2),
-                residual_tt=None if value is None else round(mid - value, 1),
-                residual_ff=None if value is None or ff_mid is None else round(ff_mid - ratio * value, 1))
+    rnd = lambda x: None if x is None else round(x, 1)
+    return dict(status=status, note=note, planned=have, basis=basis or None,
+                lib_tt_min_mid_max=[rnd(tt[0]), rnd(mid), rnd(tt[1])],
+                lib_ff_min_mid_max=None if ff is None else [rnd(ff[0]), rnd(sum(ff) / 2.0), rnd(ff[1])],
+                minus_mid_tt=None if have is None else rnd(have - mid),
+                minus_mid_ff=None if have is None or ff is None else rnd(ratio * have - sum(ff) / 2.0))
 
 
-def compensate(rows, views, instances=(), ratio=FF_RATIO, tol=TOL_PS, threshold=THRESHOLD_PS):
-    """(new rows, findings).  rows = core_latency rows; instances = [(inst, module)] of every placed macro, so a core
-    without any row is found (and given one); rows are copied, and only a row that is wrong changes."""
-    findings, out, seen = [], [], set()
+def assess(rows, views, instances=(), ratio=FF_RATIO, tol=TOL_PS, threshold=THRESHOLD_PS):
+    """findings of core_latency rows; instances = [(inst, module)] of every placed macro, so a core without any row is
+    found.  Nothing is changed."""
+    findings, seen = [], set()
 
     def view_of(r):
         v = views.get(r.get("module"))
@@ -156,32 +140,17 @@ def compensate(rows, views, instances=(), ratio=FF_RATIO, tol=TOL_PS, threshold=
         vp = None if view is None else _pin(view, r["pin"])
         seen.add((r["inst"], r["pin"]))
         seen.add((r.get("logical_inst"), r["pin"]))
-        if vp is None:
-            out.append(r)
-            continue
-        j = judge(r, vp, ratio, tol, threshold)
-        record(r["inst"], r.get("module"), r["pin"], view, j)
-        if j["fix"]:
-            r = dict(r, rise_ps=j["value"], fall_ps=j["value"], basis="lib_one_offset", replaced_ps=j["planned"],
-                     replaced_basis=j["basis"], signed=False, release_qualified=False)
-            if "corners" in r:
-                c = {k: dict(v) for k, v in r["corners"].items()}
-                c["tt"].update(mean_ps=j["value"], basis="lib_one_offset")
-                c.setdefault("ff", {}).update(mean_ps=round(sum(vp["ff"] or vp["tt"]) / 2.0, 2), basis="lib_mid")
-                r["corners"] = c
-        out.append(r)
+        if vp is not None:
+            record(r["inst"], r.get("module"), r["pin"], view, judge(r, vp, ratio, tol, threshold))
     for inst, module in instances:
         view = views.get(module)
         for pin, vp in sorted((view or {}).get("pins", {}).items()):
             if (inst, pin) in seen or (inst, "*") in seen:
                 continue
             j = judge(None, vp, ratio, tol, threshold)
-            if j["status"] != "MISSING":
-                continue
-            record(inst, module, pin, view, j)
-            out.append(dict(inst=inst, module=module, pin=pin, rise_ps=j["value"], fall_ps=j["value"], tap="grid",
-                            basis="lib_one_offset", signed=False, release_qualified=False, lib=str(view["lib"])))
-    return out, findings
+            if j["status"] == "MISSING":
+                record(inst, module, pin, view, j)
+    return findings
 
 
 def config(kit):
@@ -201,23 +170,6 @@ def kit_ratio(cfg):
         return r if 0.0 < r <= 1.0 else FF_RATIO
     except (KeyError, ValueError, ZeroDivisionError):
         return FF_RATIO
-
-
-def write_rows(kit, type_name, target, rows):
-    """core_latency.json / .txt (and _ff.txt where the kit carries one) from rows."""
-    kit = Path(kit)
-    js = kit / "core_latency.json"
-    doc = json.loads(js.read_text()) if js.is_file() else dict(type=type_name, edge="rise", target_ps=target)
-    doc["rows"] = rows
-    txt = kit / "core_latency.txt"
-    head = txt.read_text().splitlines(True)[0] if txt.is_file() else BOUND_HEADER
-    js.write_text(json.dumps(doc, indent=1) + "\n")
-    txt.write_text(head + "".join(f"{r['inst']} {r['pin']} {r['rise_ps']:g} {r['tap']}\n" for r in rows))
-    ff = kit / "core_latency_ff.txt"
-    if ff.is_file():
-        head = ff.read_text().splitlines(True)[0]
-        ff.write_text(head + "".join(f"{r['inst']} {r['pin']} {r['corners']['ff']['mean_ps']:g} {r['tap']}\n"
-                                     for r in rows if r.get("corners", {}).get("ff")))
 
 
 def summary(findings):
@@ -255,102 +207,78 @@ def check(kit, instances=(), tol=TOL_PS, threshold=THRESHOLD_PS):
     rows = json.loads(js.read_text())["rows"] if js.is_file() else []
     active = "OT_CORE_LAT" in cfg
     views = kit_views(kit)
-    _new, findings = compensate(rows, views, instances, kit_ratio(cfg), tol, threshold)
+    findings = assess(rows, views, instances, kit_ratio(cfg), tol, threshold)
+    if not active:
+        for f in findings:
+            if f["status"] != "MISSING" and f["lib_tt_min_mid_max"][1] > threshold:
+                f["status"] = "NOT_ACTIVE"
     target = float(cfg.get("OT_TAP_TARGET_PS") or 0) or None
     for f in findings:
-        if not active and f["status"] in ("OK", "DECLARED"):
-            f.update(status="NOT_APPLIED", fix=True, value=f["derived"])
-        if target and f["value"] is not None and f["value"] > target:
-            f["over_target_ps"] = round(f["value"] - target, 1)
+        if target and f["planned"] is not None and f["planned"] > target:
+            f["over_target_ps"] = round(f["planned"] - target, 1)
     have = {f["module"] for f in findings}
     uncovered = sorted(m for m, v in views.items() if m not in have
                        and any(sum(p["tt"]) / 2 > threshold for p in v["pins"].values()))
-    flagged = [f for f in findings if f["status"] not in ("OK", "DECLARED")]
+    flagged = [f for f in findings if f["status"] in FLAG]
     return dict(schema="opentallas.core_clock_comp.v1", kit=str(kit), report_only=True, ot_core_lat=active,
                 target_ps=target, cores=len(findings), counts=summary(findings), flagged=len(flagged),
                 modules_without_row=uncovered, prects=prects(kit), findings=findings)
 
 
-def apply(kit, tol=TOL_PS, threshold=THRESHOLD_PS):
-    """fix an existing kit in place (before CTS).  Rows are per instance: a module without any row is only reported."""
-    kit = Path(kit)
-    before = check(kit, tol=tol, threshold=threshold)
-    cfg = config(kit)
-    js = kit / "core_latency.json"
-    if not js.is_file():
-        return dict(before, report_only=False, changed=0, note="no core_latency.json: regenerate the kit")
-    doc = json.loads(js.read_text())
-    new, findings = compensate(doc["rows"], kit_views(kit), (), kit_ratio(cfg), tol, threshold)
-    changed = sum(1 for a, b in zip(doc["rows"], new) if a != b)
-    inactive = "OT_CORE_LAT" not in cfg and bool(new)
-    if changed or inactive:
-        for n in ("core_latency.json", "core_latency.txt", "core_latency_ff.txt", "config.mk"):
-            if (kit / n).is_file() and not (kit / (n + ".precomp")).exists():
-                shutil.copyfile(kit / n, kit / (n + ".precomp"))
-        write_rows(kit, doc.get("type"), doc.get("target_ps"), new)
-        if inactive:
-            with (kit / "config.mk").open("a") as fh:
-                fh.write("export OT_CORE_LAT = /work/core_latency.txt\n")
-    rec = dict(before, report_only=False, changed=changed, added_ot_core_lat=inactive, findings=findings,
-               counts=summary(findings))
-    (kit / "core_clock_comp.json").write_text(json.dumps(rec, indent=1) + "\n")
-    return rec
-
-
-def kit_pass(kit, type_name, rows, instances, target, ratio, apply_rows):
-    """generator entry (after core_latency_files): -> the rows the kit balances with (unchanged unless apply_rows)."""
+def kit_pass(kit, rows, instances, target, ratio, apply_requested=False):
+    """generator entry (after core_latency_files): writes core_clock_comp.json, prints flagged cores; changes nothing."""
+    if apply_requested:
+        raise ValueError(REFUSE)
     views = kit_views(kit)
-    new, findings = compensate(rows, views, instances, ratio)
+    findings = assess(rows, views, instances, ratio)
     if not findings:
-        return rows
+        return
     counts = summary(findings)
-    rec = dict(schema="opentallas.core_clock_comp.v1", kit=str(kit), applied=bool(apply_rows), target_ps=target,
-               cores=len(findings), counts=counts, ot_core_lat=bool(new if apply_rows else rows),
-               flagged=sum(v for k, v in counts.items() if k not in ("OK", "DECLARED")), modules_without_row=[],
-               findings=findings)
+    rec = dict(schema="opentallas.core_clock_comp.v1", kit=str(kit), report_only=True, target_ps=target,
+               cores=len(findings), counts=counts, ot_core_lat=bool(rows),
+               flagged=sum(v for k, v in counts.items() if k in FLAG), modules_without_row=[], findings=findings)
     Path(kit, "core_clock_comp.json").write_text(json.dumps(rec, indent=1) + "\n")
     if rec["flagged"]:
-        print("\n".join(lines(rec) + [f"  {'APPLIED' if apply_rows else 'REPORT ONLY (OT_CORE_CLOCK_COMP=1 applies)'}"]))
-    if not apply_rows or new == rows:
-        return rows
-    write_rows(kit, type_name, target, new)
-    return new
+        print("\n".join(lines(rec)))
 
 
 def lines(rec, limit=8):
     out = [f"CORE_CLOCK_COMP {Path(rec['kit']).name}: cores {rec['cores']} {rec['counts']} "
            f"OT_CORE_LAT {'on' if rec['ot_core_lat'] else 'OFF'}"
-           + (f"; modules with insertion and no row {rec['modules_without_row']}" if rec["modules_without_row"] else "")]
+           + (f"; info: staged libs with insertion and no row (placement not checked) {rec['modules_without_row']}" if rec["modules_without_row"] else "")]
     pc = rec.get("prects") or {}
     if pc.get("without_latency"):
         out.append(f"  PRECTS_NO_LATENCY {len(pc['without_latency'])} of {pc['early_tap_ports']} early core tap ports "
                    f"have no pre-CTS ideal clock latency ({' '.join(pc['without_latency'][:6])} ...)")
-    for f in [f for f in rec["findings"] if f["status"] != "OK" or f.get("over_target_ps")][:limit]:
-        out.append(f"  {f['status']} {f['inst']}/{f['pin']} {f['module']} planned {f['planned']} -> {f['value']} "
-                   f"lib {f['lib_sha256']} TT {f['lib_tt']} FF {f['lib_ff']} residual TT {f['residual_tt']} "
-                   f"FF {f['residual_ff']}" + (f" OVER_TARGET {f['over_target_ps']}" if f.get("over_target_ps") else ""))
+    shown = sorted((f for f in rec["findings"] if f["status"] in FLAG + ("DIFFERS", "DECLARED")),
+                   key=lambda f: f["status"] not in FLAG)
+    for f in shown[:limit]:
+        out.append(f"  {'FLAG' if f['status'] in FLAG else 'info'} {f['status']} {f['inst']}/{f['pin']} {f['module']} "
+                   f"value {f['planned']}{' (' + f['note'] + ')' if f['note'] else ''} lib {f['lib_sha256']} TT min/mid/max "
+                   f"{f['lib_tt_min_mid_max']} FF {f['lib_ff_min_mid_max']} value-mid TT {f['minus_mid_tt']} FF {f['minus_mid_ff']}"
+                   + (f" OVER_TARGET {f['over_target_ps']}" if f.get("over_target_ps") else ""))
     return out
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("kit", nargs="+", type=Path)
-    ap.add_argument("--apply", action="store_true")
+    ap.add_argument("--apply", action="store_true", help="refused (see module text)")
     ap.add_argument("--tol", type=float, default=TOL_PS)
     ap.add_argument("--threshold", type=float, default=THRESHOLD_PS)
     ap.add_argument("--json", action="store_true", help="print the full records")
     a = ap.parse_args(argv)
+    if a.apply:
+        print(REFUSE, file=sys.stderr)
+        return 3
     records = []
     for kit in a.kit:
         if not (kit / "config.mk").is_file():
             print(f"CORE_CLOCK_COMP {kit}: not a kit directory (no config.mk)", file=sys.stderr)
             return 2
-        if a.apply and list(kit.glob("run/results/asap7/*/base/4_cts.odb")):
-            print(f"CORE_CLOCK_COMP {kit}: 4_cts.odb exists: --apply acts at the next CTS run of this kit", file=sys.stderr)
-        rec = apply(kit, a.tol, a.threshold) if a.apply else check(kit, tol=a.tol, threshold=a.threshold)
-        records.append(rec)
+        records.append(check(kit, tol=a.tol, threshold=a.threshold))
         if not a.json:
-            print("\n".join(lines(rec) + ([f"  APPLIED: {rec['changed']} rows changed"] if a.apply else [])))
+            print("\n".join(lines(records[-1])))
     if a.json:
         print(json.dumps(records, indent=1))
     return 0

@@ -6,7 +6,6 @@ import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.dirname(HERE))
 import cutreq as C  # noqa: E402
 # by path, under its own name: tools/netpipe/netpipe.py (the inserter) has the same module name
@@ -123,3 +122,34 @@ def test_rebuild_prepare_script_makes_a_private_opted_in_copy(tmp_path):
     assert os.path.exists(new + "/netpipe/prior/4_cts.odb") and os.path.exists(new + "/run/results/asap7/d/base/3_place.odb")
     assert json.load(open(new + "/resume.json"))["start"] == "cts"
     assert "--prior-fail --request" in open(p["root"] + "/hook_args").read()
+
+
+def test_next_iteration_on_a_netpiped_kit_keeps_state_and_names_the_report(tmp_path):
+    root0 = tmp_path / "kits" / "cbx_q1_np_old"
+    kit = root0 / "cbx_q1"
+    base = kit / "run" / "results" / "asap7" / "d" / "base"
+    (kit / "netpipe" / "np").mkdir(parents=True)
+    (kit / "netpipe" / "prior" / "signoff").mkdir(parents=True)
+    (kit / "netpipe" / "report_done").write_text("")
+    (kit / "signoff").mkdir()
+    (kit / "signoff" / "x").write_text("x")
+    (kit / "netpipe" / "np" / "netpipe_state.json").write_text("{}")
+    base.mkdir(parents=True)
+    (kit / "config.mk").write_text("")
+    for f in ("3_place.odb", "3_place.pre_netpipe.odb", "5_1_grt.odb"):
+        (base / f).write_text(f)
+    (root0 / "run_kit.orig.sh").write_text("runner\n")
+    r = req(q("1", "FF", "stage", {"stages": 1}))
+    r["iter"], r["kit"] = 1, {"host": "epyc13", "dir": str(kit), "stage": "grt", "db": "", "db_sha": "", "rt": ""}
+    p = A.plan_rebuild(r, kits=str(tmp_path / "kits"))
+    os.makedirs(p["root"] + "/tool/netpipe")
+    hook = p["root"] + "/tool/netpipe/netpipe_kit_hook.sh"
+    with open(hook, "w") as f:
+        f.write('#!/bin/sh\necho "$@" > %s/hook_args\n' % p["root"])
+    os.chmod(hook, 0o755)
+    subprocess.run(["bash", "-c", p["finish"]], check=True)
+    new = p["new"]
+    assert open(p["root"] + "/hook_args").read().rstrip().endswith("--iter 1 --report netpipe/prior/5_1_grt.odb")
+    assert os.path.exists(new + "/netpipe/prior/5_1_grt.odb") and not os.path.exists(new + "/netpipe/report_done")
+    assert os.path.exists(new + "/netpipe/np/netpipe_state.json")
+    assert os.path.exists(new + "/run/results/asap7/d/base/3_place.pre_netpipe.odb")
