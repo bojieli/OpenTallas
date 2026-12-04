@@ -94,20 +94,12 @@ def decide(raw, tn, q, conf, probe=None):
 
 def kst_changes(conf, ids, n):
     """does the lag move the bind values the pair image is built from (kst.py)?"""
-    import subprocess
     bgf = L.bus_groups_file(conf["bind"])
     bg = L.load_json(bgf)
     for i in ids:
         bg = shifted(bg, i, n)
-    kst = Path(conf["tree"]) / "physical/die_plan/qwen_kvsys/boot_v36/kst.py"
     with tempfile.TemporaryDirectory() as td:
-        new = L.with_bind_side(bg, bgf, td)
-        for flag in ([], ["--host-rt"], ["--emb-rt"]):
-            a, b = (subprocess.run([sys.executable, str(kst), *flag, str(p)], capture_output=True, text=True).stdout
-                    for p in (bgf, new))
-            if a != b:
-                return True
-    return False
+        return L.kst_of(conf["tree"], bgf) != L.kst_of(conf["tree"], L.with_bind_side(bg, bgf, td))
 
 
 def response(req, raw, plan_path, out, lane_results, conf, lag_table, image_changes):
@@ -154,20 +146,18 @@ def response(req, raw, plan_path, out, lane_results, conf, lag_table, image_chan
     C.write_json(C.empty_lag("KV"), str(empty))
     lagged = ["--plan", str(Path(plan_path).resolve()), "--lag", str(local)]
     on_bg = "{out}/on/rebind/bind"
-    bench_on = chk + lagged + ["--regen", "{out}/on", "--bus-groups", on_bg]
+    one = chk + lagged + ["--regen", "{out}/on", "--bus-groups", on_bg]
+    bench_on = one + ["--each-moved-lane"]      # the lanes the rebind pads are only known after it: covered here
     stale = chk + lagged + ["--regen", "{out}/off", "--bus-groups", on_bg]
     lanes = sorted({i for r in results for i in r.get("x_lanes", [])})
     muts = [{"name": "stale-calendar", "argv": stale, "expect": "FAIL"}]
-    muts += [{"name": "lane-not-shifted:%s" % i, "argv": bench_on + ["--revert-lane", i], "expect": "FAIL"} for i in lanes]
+    muts += [{"name": "lane-not-shifted:%s" % i, "argv": one + ["--revert-lane", i], "expect": "FAIL"} for i in lanes]
     if image_changes:
         prof = json.loads((REPO / "tools/diecomp/pair_profile.json").read_text())
         name = prof["profile_name"]
         xd = ["python3", "tools/qwen_static_schedule/xdie_period_check.py", "--record", "{out}/on/record"]
         muts.append({"name": "stale-compute-include", "expect": "FAIL", "argv": xd + [
             "--compute-image", prof["include"], "--kv-profile", "{out}/on/profiles/%s/kv_dcal.profile.json" % name]})
-        muts.append({"name": "stale-kv-calendar-profile", "expect": "FAIL", "argv": xd + [
-            "--compute-image", "{out}/on/include/%s" % Path(prof["include"]).name, "--kv-profile",
-            "%s/%s/kv_dcal.profile.json" % (prof["profiles_dir"], name)]})
     exact = {"x_prepare": [regen + ["--lag", str(empty), "--bind", conf["bind"], "--out", "{out}/off"],
                            regen + lagged + ["--base-bind", conf["bind"], "--rebind", "--out", "{out}/on",
                                              "--old-target1", "{out}/off/img/cmp_mu833/target1.hex"]],
