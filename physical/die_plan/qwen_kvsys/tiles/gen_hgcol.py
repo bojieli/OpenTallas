@@ -14,7 +14,11 @@ built with the core flow (gen_core_kit_kv.py --hard-children, cores nested untou
   * the station outputs (kp / kpv / gf) leave from the cores' own port flops into the even tile's remaining kst rank;
   * feed-through budget per face = one rank of every bus that crosses the column (no new stations: the rank is one of
     the die stations the flat type already had);
-  * one clock pin (own tap), own reset tails.
+  * per-tile clock tap plan (DIECOMP INPUT-SCHEMA v1.3b): soft-logic taps clk, clk_t1..t3 in the gaps between the cores,
+    one tap clk_c<k> per nested core; the registers talking to a core hang on that core's tap branch (tap_banks.tcl), so
+    CTS balances them against the core clock pin plus its Liberty internal clock delay.  All taps are co-timed die pins.
+  * own reset tails, each fed by its OWN registered relay straight from the release port (one reset relay per tap region:
+    relay and tail sit on one tap, so no reset pair crosses taps).  Same release edge as the flat form.
 The input netlist is the sealed R5f bind of kv3_hgi (the DIECOMP / Codex migration seed); the generator extracts the
 column wiring from it and refuses anything that is not the expected form (no logic between the cores).
 """
@@ -35,6 +39,9 @@ THRU = [("a_ft0", 1, True, "a"), ("a_ft2", 48, True, "a"), ("a_ft5", 15, True, "
        
         ("b_ft6", 1056, True, "b"), ("b_r0", 34, True, "b"), ("b_r1", 34, True, "b")]
 CLK_XY = (160.008, 600.024)
+SOFT_TAPS = {"clk": CLK_XY, "clk_t1": (160.008, 285.0), "clk_t2": (160.008, 885.0), "clk_t3": (160.008, 1325.0)}
+CORE_TAPS = {1: ("clk_c1", 30.024, 125.28), 3: ("clk_c2", 30.024, 444.96), 5: ("clk_c3", 20.040, 747.36),
+             7: ("clk_c4", 20.040, 1023.84)}
 
 
 def sha(p):
@@ -117,6 +124,7 @@ def shape(cores):
 def ports(straps):
     """[(name, dir, width)] in order"""
     p = [("clk", "input", 1), ("rel_i", "input", 1)]
+    p += [(n, "input", 1) for n in list(SOFT_TAPS)[1:] + [CORE_TAPS[k][0] for k in ODD]]
     for k in ODD:
         for j in (0, 1):
             p.append((f"fk_e{k}_{j}_i", "input", FT))
@@ -142,21 +150,24 @@ def tile_rtl(cores, strapv):
          ") ("]
     s.append(",\n".join(decl(*p) for p in ports(strapv)))
     s.append(");")
-    s.append("    // own reset tails (rel_i = the synchronised release of the type's reset spine): one face flop, then D=2 tails")
-    s.append("    // The core tails are one edge LATER than the flat D=3 tails: all core inputs are delayed by exactly one cycle")
-    s.append("    (* keep *) reg rel_q;")
-    s.append("    always @(posedge clk) rel_q <= rel_i;")
-    ranks = sorted({n for r in cores for n in r["rst"].values()})
-    for n in ranks:
+    s.append("    // own reset: every tail has its own registered relay(s) straight from rel_i (= the synchronised release of")
+    s.append("    // the type's reset spine), placed and clocked with the tail (one reset relay per tap region)")
+    s.append("    // Core: rel_c<k> then D=3: release one edge after the flat D=3 tails (all core inputs are delayed by one cycle)")
+    ranks = [(next(iter(r["rst"].values())), r["k"]) for r in cores]
+    assert len({n for n, _ in ranks}) == len(ranks), "two cores share a reset rank"
+    for n, k in ranks:
+        s.append(f"    (* keep *) reg rel_c{k};")
+        s.append(f"    always @(posedge clk) rel_c{k} <= rel_i;")
         s.append(f"    wire rn_r{n};")
-        s.append(f"    wire rd_r{n} = (MUT == 3) ? rel_i : rel_q;   // mutation 3: reset release not delayed with the data")
+        s.append(f"    wire rd_r{n} = (MUT == 3) ? rel_i : rel_c{k};   // mutation 3: reset release not delayed with the data")
         s.append(f"    ot_dp_rtail #(.D(3)) u_rt_r{n} (.clk(clk), .a(1'b1), .d(rd_r{n}), .q(rn_r{n}));")
-    s.append("    // feed-through valid bits: one local reset leaf per bus with a relay flop on the way (the buses sit up to 1.5 mm")
-    s.append("    // apart; one shared tail missed recovery by 68 ps at place).  Release depth 3 from rel_i, as a shared tail.")
+    s.append("    // feed-through valid bits: relay rs0 -> rs -> tail D=1 beside the epoch flop (release depth 3 from rel_i)")
     for n, _, ep, _ in THRU:
         if ep:
+            s.append(f"    (* keep *) reg rs0_{n};")
+            s.append(f"    always @(posedge clk) rs0_{n} <= rel_i;")
             s.append(f"    (* keep *) reg rs_{n};")
-            s.append(f"    always @(posedge clk) rs_{n} <= rel_q;")
+            s.append(f"    always @(posedge clk) rs_{n} <= rs0_{n};")
             s.append(f"    wire rn_{n};")
             s.append(f"    ot_dp_rtail #(.D(1)) u_rt_{n} (.clk(clk), .a(1'b1), .d(rs_{n}), .q(rn_{n}));")
     s.append("    // one pipelined hop at the tile boundary: the even->odd front buses")
@@ -290,7 +301,7 @@ def core_stubs(cores, lefs):
 
 def tb_rtl(strapv):
     p = [q for q in ports(strapv) if not q[0].startswith(("a_", "b_"))]
-    ins = [q for q in p if q[1] == "input" and q[0] not in ("clk", "rel_i")]
+    ins = [q for q in p if q[1] == "input" and q[0] != "rel_i" and not q[0].startswith("clk")]
     # the receiving (even) tile keeps exactly one kst rank on these lanes
     outs = [q for q in p if q[1] == "output"]
     s = ["`timescale 1ns/1ps", "module tb #(parameter integer MUT = 0, parameter integer KD = 1);", "    reg clk = 0; always #5 clk = ~clk;",
@@ -416,7 +427,10 @@ def make_pins(cores, views):
         for face, port in ((inface, f"{n}_i"), ("W" if inface == "E" else "E", f"{n}_o")):
             used[face].add(k)
             pins.append(dict(name=f"{port}[{b}]", layer="M4", x=0.0 if face == "W" else W, y=y))
-    pins.append(dict(name="clk", layer="M5", x=CLK_XY[0], y=CLK_XY[1]))
+    for n, (x, y) in SOFT_TAPS.items():
+        pins.append(dict(name=n, layer="M5", x=x, y=y))
+    for n, x, y in CORE_TAPS.values():
+        pins.append(dict(name=n, layer="M5", x=x, y=y))
     pins.append(dict(name="rel_i", layer="M4", x=0.0, y=m4(596.0)))
     return pins, dict(slots=len(slots), thru_bits=len(bits))
 
@@ -470,7 +484,7 @@ def main():
     for n, d, w in ports(strapv):
         decls[n] = [d, w - 1, 0]
         for b in range(w):
-            cls[n if w == 1 else f"{n}[{b}]"] = "clk" if n == "clk" else ("in" if d == "input" else "out")
+            cls[n if w == 1 else f"{n}[{b}]"] = "clk" if n.startswith("clk") else ("in" if d == "input" else "out")
     assert set(cls) == {p["name"] for p in pins}, "pins file and ports differ"
     (o / "kv3_hgcol_o_core.json").write_text(json.dumps(dict(
         schema="opentallas.kv.core_rtl.v1", module="kv3_hgcol_o", type="kv3_hgcol", inst="o", port_decl=decls,
@@ -480,9 +494,15 @@ def main():
     (o / "recipes_tile.json").write_text(json.dumps({
         "_default": {"util": 0.55, "sigmax": "M7", "face_flops": True},
         "kv3_hgcol_o": {
-            "timed_face": {"buses": outs, "ruling": "REP-KV tile contract (owner-approved KV redesign 2026-12-03)",
+            "timed_face": {"buses": outs + ["rel_i"], "ruling": "REP-KV tile contract (owner-approved KV redesign 2026-12-03)",
                            "reason": "driven directly by the signed head_eighth cores' own port flops (stk kp/kpv/gf); "
-                                     "the tile adds no logic; timed through the signed child ETM"},
+                                     "the tile adds no logic; timed through the signed child ETM.  rel_i: one synchronised "
+                                     "release into a relay flop at each tap region (timed port -> flop)"},
+            "face_skip": ["rel_i"],
+            # construct 3: face-in hold / setup timed against the neighbouring tiles' own clock (measured, seam.py)
+            **({"seam_in_min": "physical/die_plan/qwen_kvsys/tiles/seam/seam_in_min_o.json"}
+               if (repo / "physical/die_plan/qwen_kvsys/tiles/seam/seam_in_min_o.json").is_file() else {}),
+            "clock_taps": {"core_taps": [[CORE_TAPS[k][0], f"u_e{k}"] for k in ODD], "follow": ["^(rel_c|u_rt_|rs0_|rs_)"]},
             "ft_pairs": [[f"{n}_i", f"{n}_o"] for n, _, _, _ in THRU]}}, indent=1) + "\n")
     (o / "kit_rtl/kv3_hgcol/kit_rtl.json").write_text('{"hard_macros": {}}\n')
     children = {m: str(Path(hcs[m]["lef"]).parent) for m in views}

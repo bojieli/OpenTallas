@@ -3,6 +3,13 @@
 module hgcol_o_gold (
     input  wire clk,
     input  wire rel_i,
+    input  wire clk_t1,
+    input  wire clk_t2,
+    input  wire clk_t3,
+    input  wire clk_c1,
+    input  wire clk_c2,
+    input  wire clk_c3,
+    input  wire clk_c4,
     input  wire [232:0] fk_e1_0_i,
     input  wire [232:0] fk_e1_1_i,
     input  wire [232:0] fk_e3_0_i,

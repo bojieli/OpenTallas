@@ -14,6 +14,41 @@
    0,
    0
   ],
+  "clk_t1": [
+   "input",
+   0,
+   0
+  ],
+  "clk_t2": [
+   "input",
+   0,
+   0
+  ],
+  "clk_t3": [
+   "input",
+   0,
+   0
+  ],
+  "clk_c1": [
+   "input",
+   0,
+   0
+  ],
+  "clk_c2": [
+   "input",
+   0,
+   0
+  ],
+  "clk_c3": [
+   "input",
+   0,
+   0
+  ],
+  "clk_c4": [
+   "input",
+   0,
+   0
+  ],
   "fk_e1_0_i": [
    "input",
    232,
@@ -178,6 +213,13 @@
  "pin_class": {
   "clk": "clk",
   "rel_i": "in",
+  "clk_t1": "clk",
+  "clk_t2": "clk",
+  "clk_t3": "clk",
+  "clk_c1": "clk",
+  "clk_c2": "clk",
+  "clk_c3": "clk",
+  "clk_c4": "clk",
   "fk_e1_0_i[0]": "in",
   "fk_e1_0_i[1]": "in",
   "fk_e1_0_i[2]": "in",
