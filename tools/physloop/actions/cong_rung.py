@@ -6,8 +6,8 @@
 dens  : partial placement blockage (global placement density cap --pct %) over each hot box grown by --margin um.
 halo  : hard blockage ring --halo um wide outside the face(s) of the named macro(s) that the hot box touches.
 widen : CONG-CHANNEL / PINFACE spots between two macros with a known width: width to add = SIZED FROM THE MAP
-        (worst cross-section overflow tracks / usable tracks per um in that box, x --margin-factor, snapped to 1.728 um =
-        common multiple of the 54 nm site and the 36 / 48 / 64 nm M3 / M5 / M7 pitches).  Writes the cut for
+        (worst cross-section overflow tracks / usable tracks per um in that box, x --margin-factor, snapped to 8.64 um =
+        common multiple of the 54 nm site, the 36 / 48 / 64 nm M3 / M5 / M7 pitches and the 4.32 / 8.64 um PDN stripes).  Writes the cut for
         tools/physloop/cong_widen_plan.py; a live plan change is a plan row, so the result says NEEDS-PLAN-ROW unless
         --private-plan PLAN TYPE is given (private probe copy).
 Output: DIR/phys_response.json and, for dens / halo, DIR/cong_spec.txt (applied by cong_probe/cong_edit.tcl to a COPY of
@@ -24,7 +24,7 @@ import physio as P  # noqa: E402
 import cong_widen_plan  # noqa: E402
 
 CLASSES = ("CONG-CHANNEL", "CONG-PINFACE", "CONG-MACROEDGE")
-GRID = 1.728
+GRID = 8.64
 
 
 def parse_rpt(path):

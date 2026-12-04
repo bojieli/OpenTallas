@@ -1,9 +1,10 @@
 #!/bin/bash
-# cong_probe.sh KIT PROBEDIR exact|screen|screen-replace [SPEC]   -- private place + global-route probe of a COPY of a kit.
+# cong_probe.sh KIT PROBEDIR exact|screen|screen-replace|floorplan-replace [SPEC]   -- private place + global-route probe of a COPY of a kit.
 # Run on the kit's host under ot-run (--mem 48 --threads 8).  Never writes into KIT.  No route, no sign-off, a report only.
 #   exact          first global route on the kit's own 4_cts.odb with its own hooks (control: must reproduce the kit number)
 #   screen         global route on the kit's 3_place.odb without a clock tree (control of the screen arms)
 #   screen-replace re-place from 2_floorplan.odb (rung SPEC added by cong_edit.tcl), then the screen route
+#   floorplan-replace  as screen-replace but from 1_synth.odb (use with WIDEN_CUT / WIDEN_ADD = channel widening rung)
 # PROBEDIR/RESULT.txt: rc, the final congestion table, setup slack (information).  Exit 1 when the route did not finish.
 set -uo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd); SRC=$(cd "$1" && pwd); mkdir -p "$2"; A=$(cd "$2" && pwd); MODE=$3; SPEC=${4:-}; K=$A/kit
@@ -25,15 +26,19 @@ B=/work/$R
 CPUS=${CPUS:-8}; MEM=${MEM:-48}
 M="make DESIGN_CONFIG=/work/config.mk WORK_HOME=/work/run FLOW_VARIANT=base NUM_CORES=$CPUS"
 S=":"
+if [ -n "${WIDEN_CUT:-}" ] && [ ! -f "$A/widen.json" ]; then
+  python3 -I "$HERE/../../cong_stretch_kit.py" "$K" --cut "$WIDEN_CUT" --add "$WIDEN_ADD" --macros "$SRC/review/macros.tsv" > "$A/widen.json" || { cat "$A/widen.json"; exit 3; }
+fi
 if [ "$MODE" != exact ]; then
   touch "$K/cong_screen.on"; printf 'override export OT_GRT_CLOCK_FIRST = 0\n' >> "$K/config.mk"
   PL=":"
-  if [ "$MODE" = screen-replace ]; then
+  if [ "$MODE" = screen-replace ] || [ "$MODE" = floorplan-replace ]; then
     ED=":"; DR=":"
     if [ -n "$SPEC" ]; then cp "$SPEC" "$K/cong_spec.txt"
       ED="ODB=$B/2_floorplan.odb SPEC=/work/cong_spec.txt MODE=add openroad -exit /work/cong_edit.tcl"
       DR="ODB=$B/3_4_place_resized.odb MODE=drop openroad -exit /work/cong_edit.tcl"; fi
-    PL="$ED && $M do-3_1_place_gp_skip_io do-3_2_place_iop do-3_3_place_gp do-3_4_place_resized && $DR && $M do-3_5_place_dp do-3_place"
+    FP=":"; [ "$MODE" = floorplan-replace ] && FP="$M do-floorplan"   # moved macros / outline: from 1_synth again
+    PL="$FP && $ED && $M do-3_1_place_gp_skip_io do-3_2_place_iop do-3_3_place_gp do-3_4_place_resized && $DR && $M do-3_5_place_dp do-3_place"
   fi
   S="$PL && cp $B/3_place.odb $B/4_cts.odb && cp $B/3_place.sdc $B/4_cts.sdc"
 fi

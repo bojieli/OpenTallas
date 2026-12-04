@@ -28,10 +28,10 @@ def test_widen_sized_from_map_and_needs_plan_row(tmp_path):
     rpt = tmp_path / "c.rpt"
     rpt.write_text(mark("V", 12, 11, 13, 100) + mark("V", 13, 11, 13, 125) + mark("V", 12, 10, 13, 50) + mark("H", 12, 11, 8, 400))
     um, why = R.size_widen(R.parse_rpt(str(rpt)), [10, 10, 20, 12], "x")
-    assert why["cross_section_tracks"] == 225 and um == 13.824   # 225 / (13 / 0.57) * 1.25 = 12.3 um -> 8 x 1.728
+    assert why["cross_section_tracks"] == 225 and um == 17.28   # 225 / (13 / 0.57) * 1.25 = 12.3 um -> 2 x 8.64
     rc = R.main(["apply", "--request", request(tmp_path), "--out", str(tmp_path / "o"), "--rung", "widen", "--rpt", str(rpt)])
     res = {r["id"]: r for r in json.load(open(tmp_path / "o" / "phys_response.json"))["results"]}
-    assert rc == 3 and res["p001"]["reason"] == "NEEDS-PLAN-ROW" and res["p001"]["abs"]["widen"]["add_um"] == 13.824
+    assert rc == 3 and res["p001"]["reason"] == "NEEDS-PLAN-ROW" and res["p001"]["abs"]["widen"]["add_um"] == 17.28
 
 
 def test_dens_covers_big_spots_only(tmp_path):

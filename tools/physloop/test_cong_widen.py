@@ -27,3 +27,12 @@ def test_monotone_refuses_taking_space():
     t = typ()
     t["hard_cores"][0]["halo_um"] = 0.5
     assert any("halo" in x for x in M.check(M.from_plan_type(typ()), M.from_plan_type(t)))
+
+
+def test_keep_pins_leaves_die_pins_and_pin_bands():
+    t = typ()
+    t["outline_um"] = [100.0, 500.0]
+    t["relay_sites"] = {"pin": [80.0, 5.0], "mid": [80.0, 200.0]}
+    new, _ = W.stretch(t, "x", 35.0, 12.0, keep_pins=True)
+    assert new["buses"] == t["buses"] and new["relay_sites"] == {"pin": [80.0, 5.0], "mid": [92.0, 200.0]}
+    assert new["outline_um"] == [112.0, 500.0] and new["hard_cores"][1]["origin_um"] == [40.0 + 12.0, 5.0]

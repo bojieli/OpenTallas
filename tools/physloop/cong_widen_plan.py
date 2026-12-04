@@ -19,20 +19,28 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cong_monotone  # noqa: E402
 
 
-def stretch(t, axis, cut, d):
+def stretch(t, axis, cut, d, keep_pins=False, pin_band=60.0, keep_reset=False):
     t = copy.deepcopy(t)
     k = "xy".index(axis)
     n = {}
+    o = 1 - k
+    far = t["outline_um"][o] - pin_band
+
+    def anchored(p):
+        # keep_pins: the die pins stay (abutted neighbours unchanged), so what sits in the pin bands of those faces stays too
+        return keep_pins and (p[o] < pin_band or p[o] > far)
 
     def mv(p, what):
-        if p[k] > cut:
+        if p[k] > cut and not anchored(p):
             p[k] = round(p[k] + d, 4)
             n[what] = n.get(what, 0) + 1
 
-    for m in t.get("hard_cores", []):
-        mv(m["origin_um"], "hard_cores")
+    for m in t.get("hard_cores", []):      # macros always move with their side (they ARE the channel walls)
+        if m["origin_um"][k] > cut:
+            m["origin_um"][k] = round(m["origin_um"][k] + d, 4)
+            n["hard_cores"] = n.get("hard_cores", 0) + 1
     faces = ("N", "S") if axis == "x" else ("E", "W")
-    for key in ("buses", "ft_slots"):
+    for key in () if keep_pins else ("buses", "ft_slots"):
         for b in t.get(key, []):
             w = b.get("window_um")
             if w and b.get("face") in faces and (w[0] + w[1]) / 2 > cut:
@@ -49,8 +57,9 @@ def stretch(t, axis, cut, d):
     for tap in t.get("clock", {}).get("taps", []):
         if "xy" in tap:
             mv(tap["xy"], "clock_taps")
-    for c in t.get("reset", {}).get("consumer_sites_um", []):
-        if c[1 + k] > cut:
+    # keep_reset: a captured (bound) reset collector tree must keep its IDs / coordinates (gen.py refuses otherwise)
+    for c in [] if keep_reset else t.get("reset", {}).get("consumer_sites_um", []):
+        if c[1 + k] > cut and not anchored(c[1:3]):
             c[1 + k] = round(c[1 + k] + d, 4)
             n["reset_sites"] = n.get("reset_sites", 0) + 1
     for s in t.get("count_straps", []):
@@ -68,13 +77,19 @@ def main():
     ap.add_argument("--cut", type=float, required=True)
     ap.add_argument("--add", type=float, required=True)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--keep-reset", action="store_true", help="leave reset consumer sites (bound collector tree identity)")
+    ap.add_argument("--keep-pins", action="store_true", help="leave bus windows (die pins) where they are; refused if the grown face has pins")
     a = ap.parse_args()
     if a.add <= 0:
         print("REFUSED TAKES-SPACE: --add must be positive")
         return 3
     plan = json.load(open(a.plan))
     old = plan["partition_types"][a.type]
-    new, n = stretch(old, a.axis, a.cut, a.add)
+    grown = "E" if a.axis == "x" else "N"
+    if a.keep_pins and any(b.get("face") == grown for b in old.get("buses", [])):
+        print("REFUSED NEEDS-PLAN-ROW: the %s face carries pins; growing it moves them" % grown)
+        return 3
+    new, n = stretch(old, a.axis, a.cut, a.add, a.keep_pins, keep_reset=a.keep_reset)
     viol = cong_monotone.check(cong_monotone.from_plan_type(old), cong_monotone.from_plan_type(new))
     if viol:
         print("REFUSED TAKES-SPACE", viol[:10])
