@@ -1,10 +1,12 @@
 #!/bin/bash
 # P-N59-LAND-CONST-DRIFT (QC-R3-N59 11-29): reproducible recipe of rtl/qwen_sys/d2d_static_20261015/d2d_cal_image_qc_pair.svh
-# (sha256 14faef2260a2...), the pair image both QC and KV dies bind.  Run from the repo root: qc_pair_image_gen.sh OUTDIR.
+# (12-03 one-period image; the 11-29 image was sha256 14faef2260a2...), the pair image both QC and KV dies bind.  Run from the repo root: qc_pair_image_gen.sh OUTDIR.
 # Verified byte-identical to main's file on 11-29 (needs results/rtl/qwen_layer_tput_1018 + results/arch in the checkout).
 set -eu
 export D2D_DIE_STAGES=7,7,7,8,8,8/95,95,93,93,93,77,77   # bound seam (qc_bind_consumer_ages d2d_seam_c) / KV stages
 export D2D_MU=1 D2D_ROPE=1 D2D_EMB_WINDOW=1627 D2D_HEAD_PREPARE_EDGES=21 D2D_HOST_STAGES=158 D2D_EMB_STAGES=152
-export D2D_CAL_OFS=-8 D2D_ATTN_TX_SHIFT=1 D2D_STATUS_DELAY=213 D2D_COMPUTE_RECORD_TXD=18 D2D_ATTN_SERVICE_PAD=150
+export D2D_CAL_OFS=-8 D2D_ATTN_TX_SHIFT=1 D2D_STATUS_DELAY=213 D2D_COMPUTE_RECORD_TXD=18 D2D_ATTN_SERVICE_PAD=152
+# KV-PERIOD 12-03: ONE token period = the frame T of results/rtl/kv_img_mu833_1203_onet (pad 152 = the C3 bind need)
+export D2D_TOKEN_PERIOD=293439 D2D_PERIOD_ALIGN=1
 bash tools/qwen_split/d2d_cal_image_production.sh "$1"
 cmp "$1/d2d_cal_image.svh" rtl/qwen_sys/d2d_static_20261015/d2d_cal_image_qc_pair.svh && echo "PAIR IMAGE IDENTICAL TO MAIN"

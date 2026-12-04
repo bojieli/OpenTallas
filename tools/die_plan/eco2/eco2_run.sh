@@ -18,6 +18,10 @@ kit_image() {
   else echo "${OT_ORFS_IMAGE:-openroad/orfs:asap7lock}"; fi
 }
 IMAGE=${OT_ECO_IMAGE:-$(kit_image "$KIT")}
+# TOOL-DRT0255 (patch 80): opt-in OT_ECO2_DRT_TOP_WRONGWAY=1 = this session runs in image ot6 (also over OT_ECO_IMAGE; override
+# OT_ECO2_DRT_IMAGE) with OT_DRT_TOP_WRONGWAY=1; unset = the kit image, and a kit whose config.mk exports the knob keeps it.  DRT-9180
+# in eco2.log is the witness.
+[ "${OT_ECO2_DRT_TOP_WRONGWAY:-}" != 1 ] || IMAGE=${OT_ECO2_DRT_IMAGE:-openroad/orfs:asap7lock-ot6}
 DK=docker; docker ps >/dev/null 2>&1 || DK="sudo docker"
 B=$(ls -d $KIT/run/results/asap7/*/base | head -1)
 SEED=${OT_ECO2_SEED:-6_final.odb}; SPEF=${OT_ECO2_SPEF_NAME:-6_final.spef}
@@ -26,7 +30,10 @@ test -f $B/$SEED -a -f $B/$SPEF || { echo "eco2_run: $B lacks $SEED / $SPEF"; ex
 mkdir -p "$OUT"; OUT=$(cd "$OUT" && pwd -P); LOG=${OT_ECO2_LOG:-$OUT/eco2.log}
 TOOLS=${OT_ECO2_TOOLDIR:-$OUT/eco2_tools}; mkdir -p $TOOLS; TOOLS=$(cd $TOOLS && pwd -P)
 [ "$HERE" = "$TOOLS" ] || cp --remove-destination $HERE/eco2_session.tcl $HERE/eco_changes.tcl $TOOLS/
+[ -f $HERE/../seam_tip_final.tcl ] && cp --remove-destination $HERE/../seam_tip_final.tcl $TOOLS/
 CF=${OT_ECO2_CLK_FREEZE:-$HERE/../clk_freeze.tcl}; cp --remove-destination $CF $TOOLS/clk_freeze.tcl
+PGCON=$HERE/pg_connect.tcl; [ -f $PGCON ] || PGCON=$HERE/../pg_connect.tcl
+[ "$PGCON" -ef $TOOLS/pg_connect.tcl ] || cp --remove-destination $PGCON $TOOLS/pg_connect.tcl
 SDCM=; SDCF=/base/4_cts.sdc
 # the kit sign-off's own per-corner sessions (constraint blocks) + SDC dirs
 SOM=(); for c in tt ff; do C=$(echo $c | tr a-z A-Z)
@@ -54,6 +61,7 @@ $DK run --rm --name eco2-$(basename $OUT | cut -c1-40)-$$ --cpus=$TH --memory=${
   v=$(pv VIA_IN_PIN_MAX_LAYER); [ -n "$v" ] && da="$da -via_in_pin_top_layer $v"
   v=$(pv dbProcessNode); [ -n "$v" ] && da="$da -db_process_node $v"
   export OT_ECO2_DRT_ARGS="$da"
+  ww=${OT_ECO2_DRT_TOP_WRONGWAY:-$(pv OT_DRT_TOP_WRONGWAY)}; if [ "$ww" = 1 ]; then export OT_DRT_TOP_WRONGWAY=1; fi
   test -n "$OT_ECO2_TT_LIBS" -a -n "$OT_ECO2_FF_LIBS" || { echo "OT_ECO2 cannot resolve TC/BC_LIB_FILES from the kit config"; exit 3; }
   # NOMCAP-1118 (as signoff.py ot_lib_nomcap): stock INVBUF/SEQ RVT libs -> the kit nomcap copy of the same base name
   nomcap() { out=; for f in $1; do t=$(basename $f); case $f in /OpenROAD-flow-scripts/*) ;; *) out="$out $f"; continue;; esac

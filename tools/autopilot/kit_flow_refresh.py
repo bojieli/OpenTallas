@@ -341,6 +341,48 @@ def patch_cts_post(kit, rtr, rec, dry=False, roots=None):
     return True
 
 
+# CLAND-FCLK-SLEW 12-03: a partition kit generated before the post-CTS forwarded-clock slew check gets it while its CTS is still to be built: rt's
+# cts_post.tcl check block and cland_fclk_slew.tcl.  Only kits whose land_slots.json has a hard clock-landing child.  OT_CLAND_FCLK_SLEW_CHECK=0 in
+# this env keeps the old kit.
+CFS_CHK = ("# CLAND-FCLK-SLEW 12-03 (begin check)", "# CLAND-FCLK-SLEW (end check)\n", "# VSN6-B 11-11 S7:")
+
+
+def _hard_cland(kit):
+    try:
+        doc = json.load(open(os.path.join(kit, "land_slots.json")))
+        return any(isinstance(v, dict) and v.get("form") == "hard_child" and str(v.get("clock_port", "")).startswith("fclk_in")
+                   for v in (doc.get("buses") or {}).values())
+    except (OSError, ValueError, AttributeError):
+        return False
+
+
+def patch_cland_slew(kit, rtr, rec, dry=False, roots=None):
+    """-> True when the check is added to the kit's cts_post.tcl.  Every other line of the kit's file stays; idempotent."""
+    if os.environ.get("OT_CLAND_FCLK_SLEW_CHECK", "").strip() == "0" or not _hard_cland(kit) or not _cts_to_build(kit):
+        return False
+    p = os.path.join(kit, "cts_post.tcl")
+    sp = src_file(rtr, "tools/die_plan/cts_post.tcl", roots)
+    hp = src_file(rtr, "tools/die_plan/cland_fclk_slew.tcl", roots)
+    if os.path.islink(p) or not all(os.path.isfile(f) for f in (p, sp, hp)):
+        return False
+    old, new = _cur(p).decode(), open(sp).read()
+    begin, end, anchor = CFS_CHK
+    if begin in old or new.count(begin) != 1 or new.count(end) != 1:
+        return False
+    block = new[new.index(begin):new.index(end) + len(end)]
+    if old.count(anchor) == 1:
+        out = old.replace(anchor, block + anchor)
+    else:
+        out = old + ("" if old.endswith("\n") else "\n") + block          # a kit without the census block: check at the very end
+    hook = open(hp, "rb").read()
+    rec["replaced"].append({"file": "cts_post.tcl", "src": "tools/die_plan/cts_post.tcl (cland fclk slew check)", "old": blob_id(old.encode())[:12], "new": blob_id(out.encode())[:12], "from": "always-patch"})
+    rec["replaced"].append({"file": "cland_fclk_slew.tcl", "src": "tools/die_plan/cland_fclk_slew.tcl", "old": "", "new": blob_id(hook)[:12], "from": "always-patch"})
+    if not dry:
+        _put(os.path.join(kit, "cland_fclk_slew.tcl"), hook)
+        _put(p, out.encode())
+    return True
+
+
 BOUND_LINE = "uplevel #0 [list source /work/repair_bound.tcl]"
 
 
@@ -614,6 +656,8 @@ def always_pass(kit, rtr, rec, dry=False, roots=None):
         _put(p, new, kind="runner" if where == "runner" else "kit")
     if patch_cts_post(kit, rtr, rec, dry, roots):
         out.append("cts_post.tcl")
+    if patch_cland_slew(kit, rtr, rec, dry, roots):
+        out.append("cland_fclk_slew")
     if patch_grt_hook(kit, rec, dry):
         out.append("grt_hook")
     if patch_obs_hook(kit, rec, dry):
@@ -724,6 +768,39 @@ def refresh(kit, stage, rt=RT, dry=False, index=None, src=None, sha=None, die_sr
     return rec
 
 
+# a flow tool that imports another travels with it: the index pass only replaces files a kit already has, so a refreshed tool whose
+# new version imports a NEW file would die at its first stage (12-03: refreshed merged_gds_drc.py without view_sources.py -> every
+# kit with macro LEFs would sign merged_gds_drc NOT RUN)
+IMPORTED = {"merged_gds_drc.py": ("view_sources.py",), "merged_drc_record.py": ("view_sources.py",)}
+
+
+def imports_pass(kit, rtr, rec, dry=False, roots=None):
+    """create beside every IMPORTED tool of the kit the file its (refreshed) content imports.  -> names created"""
+    made = []
+    for owner, deps in sorted(IMPORTED.items()):
+        p = os.path.join(kit, owner)
+        if os.path.islink(p) or not os.path.isfile(p):
+            continue
+        data = _cur(p)                                   # staged content when this refresh replaces it
+        if dry and any(r.get("file") == owner for r in rec.get("replaced") or []):
+            sp = src_file(rtr, "tools/die_plan/" + owner, roots)
+            data = open(sp, "rb").read() if os.path.isfile(sp) else data
+        for dep in deps:
+            q = os.path.join(kit, dep)
+            if ("import " + dep[:-3]).encode() not in data or os.path.exists(q) or dep in made:
+                continue
+            sp = src_file(rtr, "tools/die_plan/" + dep, roots)
+            if not os.path.isfile(sp):                   # the tools run without it (no flags); never a deferred stage
+                rec.setdefault("kept_old", []).append(f"{dep}: {sp} missing")
+                continue
+            new = open(sp, "rb").read()
+            rec["replaced"].append({"file": dep, "src": "tools/die_plan/" + dep, "old": "-", "new": blob_id(new)[:12], "from": "imported by " + owner})
+            made.append(dep)
+            if not dry:
+                _put(q, new)
+    return made
+
+
 def _plan(kit, stage, rt=RT, dry=False, index=None, src=None, sha=None, die_src=None):
     rtr = os.path.realpath(rt)
     roots = dict(src or {})                              # rel dir -> directory holding its current files (default rt/<rel dir>)
@@ -744,6 +821,7 @@ def _plan(kit, stage, rt=RT, dry=False, index=None, src=None, sha=None, die_src=
         always_pass(kit, rtr, rec, dry, roots)
         if die_src:
             _die_pass(kit, rec, rtr, die_src, dry)
+        imports_pass(kit, rtr, rec, dry, roots)
         return rec
     if idx.get("sha") and not sha:
         rec["sha"] = idx["sha"]
@@ -778,6 +856,7 @@ def _plan(kit, stage, rt=RT, dry=False, index=None, src=None, sha=None, die_src=
     always_pass(kit, rtr, rec, dry, roots)
     if die_src:
         _die_pass(kit, rec, rtr, die_src, dry)
+    imports_pass(kit, rtr, rec, dry, roots)
     return rec
 
 

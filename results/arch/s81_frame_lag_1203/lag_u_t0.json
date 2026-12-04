@@ -1,0 +1,29 @@
+{
+ "die": "S81",
+ "entries": [
+  {
+   "access_cycles": 1,
+   "delta_cycles": 1,
+   "generator_args": [
+    "--master",
+    "col_h9",
+    "--from",
+    "rtl/dsrom_sys/s81_dv/frame_lp/plan/col_h9_l4_lp_plan_kit.sv",
+    "--station-stage",
+    "u_t0",
+    "--twin-dir",
+    "results/autoloop_exact_fixture/s81_col_h9_u_t0/out/twin",
+    "--out",
+    "results/autoloop_exact_fixture/s81_col_h9_u_t0/out/col_h9_l4_lp_plan_kit.sv",
+    "--map",
+    "results/autoloop_exact_fixture/s81_col_h9_u_t0/out/map.json"
+   ],
+   "rate": 1,
+   "request": "col_h9_r0_p4__t1__cl8ef405e8__pv91095415/0/r001",
+   "scope": "frame:col_h9:station:u_t0",
+   "type": "col_h9_r0_p4__t1__cl8ef405e8__pv91095415"
+  }
+ ],
+ "plan": "",
+ "schema": "autoloop.lag.v1"
+}

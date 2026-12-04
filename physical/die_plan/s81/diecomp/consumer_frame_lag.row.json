@@ -1,0 +1,233 @@
+{
+ "id": "s81_frame_lag",
+ "kind": "calendar",
+ "die": "s81",
+ "lag": "physical/die_plan/s81/autoloop_lag.json",
+ "regen": [
+  "python3",
+  "tools/s81_dv/frame_lag_regen.py",
+  "regen",
+  "--lag",
+  "{lag}",
+  "--manifest",
+  "{manifest}",
+  "--out",
+  "{out}"
+ ],
+ "hook": "FRAME_LAG={lag} [FRAME_LAG_REF_SINKS={ref_bind}/bind_sinks.json] physical/die_plan/s81/bind/bind_s81_current.sh PLAN OUT",
+ "scopes": [
+  "frame:<master>:station:<station>",
+  "svc:*"
+ ],
+ "exact": {
+  "bench_off": [
+   "python3",
+   "tools/s81_dv/frame_lag_regen.py",
+   "check",
+   "--record",
+   "{out}/frame_lag.json"
+  ],
+  "bench_on": [
+   "python3",
+   "tools/s81_dv/frame_lag_regen.py",
+   "asb",
+   "--record",
+   "{out}/frame_lag.json"
+  ],
+  "mutations": [
+   {
+    "name": "stale-calendar",
+    "argv": [
+     "python3",
+     "tools/s81_dv/frame_lag_regen.py",
+     "check",
+     "--record",
+     "{out}/frame_lag.json",
+     "--mutate",
+     "stale"
+    ],
+    "expect": "FAIL"
+   },
+   {
+    "name": "member-not-shifted:u_t0.cc",
+    "argv": [
+     "python3",
+     "tools/s81_dv/frame_lag_regen.py",
+     "check",
+     "--record",
+     "{out}/frame_lag.json",
+     "--mutate",
+     "drop:u_t0.cc"
+    ],
+    "expect": "FAIL"
+   },
+   {
+    "name": "member-not-shifted:u_t0.xa",
+    "argv": [
+     "python3",
+     "tools/s81_dv/frame_lag_regen.py",
+     "check",
+     "--record",
+     "{out}/frame_lag.json",
+     "--mutate",
+     "drop:u_t0.xa"
+    ],
+    "expect": "FAIL"
+   },
+   {
+    "name": "member-not-shifted:u_t0.xb",
+    "argv": [
+     "python3",
+     "tools/s81_dv/frame_lag_regen.py",
+     "check",
+     "--record",
+     "{out}/frame_lag.json",
+     "--mutate",
+     "drop:u_t0.xb"
+    ],
+    "expect": "FAIL"
+   },
+   {
+    "name": "member-not-shifted:u_t0__payload.o",
+    "argv": [
+     "python3",
+     "tools/s81_dv/frame_lag_regen.py",
+     "check",
+     "--record",
+     "{out}/frame_lag.json",
+     "--mutate",
+     "drop:u_t0__payload.o"
+    ],
+    "expect": "FAIL"
+   },
+   {
+    "name": "asb-member-not-shifted:u_t0.cc",
+    "argv": [
+     "python3",
+     "tools/s81_dv/frame_lag_regen.py",
+     "asb",
+     "--record",
+     "{out}/frame_lag.json",
+     "--var",
+     "x",
+     "--mutate",
+     "drop:u_t0.cc"
+    ],
+    "expect": "FAIL"
+   },
+   {
+    "name": "asb-member-not-shifted:u_t0.xa",
+    "argv": [
+     "python3",
+     "tools/s81_dv/frame_lag_regen.py",
+     "asb",
+     "--record",
+     "{out}/frame_lag.json",
+     "--var",
+     "x",
+     "--mutate",
+     "drop:u_t0.xa"
+    ],
+    "expect": "FAIL"
+   },
+   {
+    "name": "asb-member-not-shifted:u_t0.xb",
+    "argv": [
+     "python3",
+     "tools/s81_dv/frame_lag_regen.py",
+     "asb",
+     "--record",
+     "{out}/frame_lag.json",
+     "--var",
+     "x",
+     "--mutate",
+     "drop:u_t0.xb"
+    ],
+    "expect": "FAIL"
+   },
+   {
+    "name": "asb-stale",
+    "argv": [
+     "python3",
+     "tools/s81_dv/frame_lag_regen.py",
+     "asb",
+     "--record",
+     "{out}/frame_lag.json",
+     "--var",
+     "x",
+     "--mutate",
+     "stale"
+    ],
+    "expect": "FAIL"
+   },
+   {
+    "name": "age_edges-not-updated",
+    "argv": [
+     "python3",
+     "tools/s81_dv/frame_lag_regen.py",
+     "ages",
+     "--record",
+     "{out}/frame_lag.json",
+     "--plan",
+     "{plan}",
+     "--ref-sinks",
+     "{ref_bind}/bind_sinks.json",
+     "--mutate",
+     "not-updated"
+    ],
+    "expect": "FAIL"
+   }
+  ]
+ },
+ "x_coverage": {
+  "die source (check)": {
+   "u_t0.cc": "FAIL (source structure only; the path is NOT EXACT, see x_not_exact)",
+   "u_t0.xa": "FAIL",
+   "u_t0.xb": "FAIL",
+   "u_t0__payload.o": "FAIL (source structure only; the path is NOT EXACT, see x_not_exact)",
+   "stale calendar": "FAIL"
+  },
+  "as-built calendar (asb, x)": {
+   "stale calendar": "FAIL",
+   "u_t0.xa": "FAIL (extractor refuses)",
+   "u_t0.xb": "FAIL (extractor refuses)",
+   "u_t0.cc": "FAIL",
+   "u_t0__payload.o": "UNOBSERVED (BF fronts are not scheduled stations)"
+  },
+  "BoundDie sinks (ages)": {
+   "ages not updated, all members": "FAIL (real bind data)",
+   "one member only not updated": "FAIL on synthetic sinks (unit test); no real die bound so"
+  },
+  "svc ROM": {
+   "stale ROM in the die": "reported stale (real bind data); no per-member mutant here: SVC-SCHED sx bench"
+  },
+  "frame bench pins (DIECOMP/T2)": {
+   "u_t0.cc": "UNOBSERVED on go (14 elements), f_prog (2), u_c* / u_s* pins"
+  }
+ },
+ "x_member_source": "members = map.json plan_edits of the record (here col_h9 u_t0); one drop mutant each",
+ "x_exact_status": "NOT-EXACT",
+ "x_not_exact": [
+  {
+   "member": "u_t0.cc",
+   "consumer": "die:element go pins (14 elements)",
+   "why": "cc to go: the lock-step never pulses go (DIECOMP/T2)"
+  },
+  {
+   "member": "u_t0.cc",
+   "consumer": "die:BF f_prog pins (u_e4, u_e8)",
+   "why": "silent in the lock-step (DIECOMP/T2)"
+  },
+  {
+   "member": "u_t0.cc",
+   "consumer": "die:u_c* and u_s* pins",
+   "why": "the bench has no probe on them (DIECOMP/T2)"
+  },
+  {
+   "member": "u_t0__payload.o",
+   "consumer": "die:as-built frame calendar",
+   "why": "BF fronts are not scheduled: the dropped payload passed"
+  }
+ ],
+ "x_hand_steps": "physical/die_plan/s81/diecomp/consumer_frame_lag.steps.md"
+}

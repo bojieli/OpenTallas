@@ -1,0 +1,116 @@
+{
+ "schema": "opentallas.qwen_kv.boot_ages.v1",
+ "ages": {
+  "attn": {
+   "PV_LEAD": 38,
+   "F_DLY": 55,
+   "D_QK": 3,
+   "D_RL": 206
+  },
+  "pv": {
+   "0": 226,
+   "1": 226
+  },
+  "vport": {
+   "vport_EN_0": {
+    "RT": 86,
+    "DQ": 15
+   },
+   "vport_EN_1": {
+    "RT": 82,
+    "DQ": 15
+   },
+   "vport_EN_2": {
+    "RT": 85,
+    "DQ": 12
+   },
+   "vport_EN_3": {
+    "RT": 82,
+    "DQ": 15
+   },
+   "vport_ES_0": {
+    "RT": 89,
+    "DQ": 12
+   },
+   "vport_ES_1": {
+    "RT": 82,
+    "DQ": 15
+   },
+   "vport_ES_2": {
+    "RT": 89,
+    "DQ": 0
+   },
+   "vport_ES_3": {
+    "RT": 82,
+    "DQ": 15
+   },
+   "vport_WN_0": {
+    "RT": 85,
+    "DQ": 15
+   },
+   "vport_WN_1": {
+    "RT": 85,
+    "DQ": 15
+   },
+   "vport_WN_2": {
+    "RT": 80,
+    "DQ": 15
+   },
+   "vport_WN_3": {
+    "RT": 81,
+    "DQ": 15
+   },
+   "vport_WS_0": {
+    "RT": 89,
+    "DQ": 15
+   },
+   "vport_WS_1": {
+    "RT": 85,
+    "DQ": 15
+   },
+   "vport_WS_2": {
+    "RT": 82,
+    "DQ": 13
+   },
+   "vport_WS_3": {
+    "RT": 81,
+    "DQ": 15
+   }
+  },
+  "pv_lead_by_pair": [
+   38,
+   38
+  ]
+ },
+ "words": [
+  3456317222,
+  226,
+  226,
+  3929,
+  3925,
+  3410,
+  3921,
+  3925,
+  3925,
+  3920,
+  3921,
+  3161,
+  3922,
+  89,
+  3922,
+  3926,
+  3922,
+  3157,
+  3922
+ ],
+ "bounds": {
+  "PV_LEAD": 63,
+  "F_DLY": 127,
+  "D_QK": 255,
+  "D_RL": 255,
+  "VPORT_RT": 95,
+  "VPORT_DQ": 15,
+  "PV_FIRST_INPUT_AGE": 255
+ },
+ "error": null
+}

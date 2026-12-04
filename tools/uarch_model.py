@@ -387,6 +387,25 @@ def qwen_central_vm_control_leaf_model(observer=False):
         token_latency_change_edges=0, qualification='sizing only; actual mapped area/CTS/route/native pins pending')
 
 
+def qwen_kv_headcol_tile_price(layers=36, token_cycles=293439, clock_ps=833, absorb_kst=True):
+    """REP-KV (owner-approved KV redesign 2026-12-03): the odd head-column tile has ONE register at its face on the eight
+    233-bit even->odd front buses of a head, and releases its cores' reset one edge later, so the cores run one edge
+    late in whole.  absorb_kst=True (the design): the flat form's first parent K-tree input stage (u_kst0) of those eight
+    lanes is removed, so the K-tree sees every lane on the same cycle as before: 0 added cycles (column bench: tile +
+    one kst == flat + two kst, mutants fail).  absorb_kst=False prices keeping both stages: +1 per head result, fully
+    serial, one head result per layer per token.  The even tile and the die assembly are not built or measured."""
+    added = 0 if absorb_kst else 1
+    return dict(schema='opentallas.qwen-kv-headcol-tile.v2', opt_in_default=False, macs_per_cycle=0,
+        clock_ps=clock_ps, hop_registers_added=1, parent_kst_stages_removed=int(bool(absorb_kst)),
+        added_cycles_per_head_result=added, head_results_per_token=layers,
+        added_cycles_per_token=added * layers, token_cycles_basis=token_cycles,
+        added_ns_per_token=added * layers * clock_ps / 1000.0,
+        single_user_rate_loss=added * layers / (token_cycles + added * layers),
+        boundary_bits_per_cycle_per_head=8 * 233, added_flops_per_odd_tile=8 * 233,
+        removed_parent_flops_per_head=(8 * 34 if absorb_kst else 0), feedthrough_ranks_added=0,
+        measured='column bench only' if absorb_kst else False)
+
+
 def s81_head_l4_retime_model(adder_latency=4):
     """Opt-in native head retime; source/core-cycle estimates, not SIGNED timing.
 
@@ -10440,7 +10459,7 @@ def dsrom_s81_head_result_hook(roots=128):
         source_binding='One active actual capture command; hold native core idle until carried DN matched acceptance. Fault never publishes a token or clears owner.')
 
 
-def qwen_kv_mu_frame_price(record="results/rtl/kv_img_mu833_1203_f5link/price.json",
+def qwen_kv_mu_frame_price(record="results/rtl/kv_img_mu833_1203_onet/price.json",
                            cosim_record="results/rtl/kv_cosim_mu_1203/verdict.json"):
     """KV-BOOT 12-03: the KV die's compiled 4-user frame (boot image of record on the VREQ row; KV-CAL2-I link-calendar
     frame).  Compiled rate = whole tokens in the frame / frame length.  The latency user is the single-user token; the

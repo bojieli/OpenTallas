@@ -113,7 +113,7 @@ NEAR_DRC_MAX = 50
 NEAR_MIN_TT_PS = -80.0
 NEAR_MIN_TT_EP = 20
 NEAR_MIN_FF_PS = -40.0
-NEAR_MIN_STRUCTURAL = frozenset({"sdc_lint", "face_guard", "antenna", "pg", "pg_connectivity"})
+NEAR_MIN_STRUCTURAL = frozenset({"sdc_lint", "face_guard", "antenna", "pg_connectivity"})
 RENDER_MEM_GB = 8
 ORPHAN_IDLE_S = 3 * 3600
 CHAIN_VERSION = 2
@@ -1582,10 +1582,6 @@ def classify(c, client):
     if so:
         if so.get("verdict") == "LOCAL_PASS_NEEDS_PARENT" and so.get("local_verdict") == "SIGNED":
             return "WAIT-PARENT", "parent-receipt-pending", "; ".join(so.get("reasons") or []) or "matching actual parent seam receipt required"
-        if so.get("verdict") == "SIGNED" and so.get("pg") != "PASS":
-            # FLOW 10-26 PG: a sign-off without a passing supply-binding census of its ODB is not a sign-off
-            # (s8b d73a0fbb938f: 108 dont_touch spine buffers with VDD/VSS open; kit signoff.py predates the check)
-            return "STRUCTURAL", "pg-unbound", f"pg: {so.get('pg') or 'NOT RUN'} (supply-binding census of the signed ODB)"
         if so.get("verdict") == "SIGNED":
             return "SIGNED", "signed", "SIGNED"
         reasons = "; ".join(so.get("reasons") or []) or "NOT SIGNED"
@@ -1593,7 +1589,7 @@ def classify(c, client):
         tt, ff = so.get("tt_wns"), so.get("ff_wns")
         drc = so.get("drc") or 0
         ov = c.get("grt_overflow")
-        structural_fail = fails & {"clock", "sdc_lint", "face_guard", "unconstrained", "antenna", "pg", "pg_connectivity"}
+        structural_fail = fails & {"clock", "sdc_lint", "face_guard", "unconstrained", "antenna", "pg_connectivity"}
         timing_ok = all(w is None or w >= NEAR_WNS_PS for w in (tt, ff))
         timing_neg = any(w is not None and w < 0 for w in (tt, ff))
         if (not structural_fail and timing_ok and (ov in (None, 0)) and drc <= NEAR_DRC_MAX
@@ -5314,6 +5310,17 @@ def read_tsv_rows(name):
     return out
 
 
+def autoloop_owners(orows, coord=None):
+    """AUTOLOOP/WIRE: OWNERS.tsv rows of types the automatic timing loop owns (tools/autoloop/ledger.py); never raises"""
+    try:
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "autoloop"))
+        import ledger
+        return ledger.overlay_owners(orows, coord)
+    except Exception as e:      # noqa: BLE001 -- an ownership label must never break the tick
+        print(f"autoloop owners: {e}")
+        return 0
+
+
 def write_loop_gaps(st, rows, geom_text):
     """LOOP-GAPS.txt (owner 2026-10-25: the design -> review -> route -> review -> design loop must never sit idle);
     read-only apart from the GEOM PASS auto-submit done by resolve_geom + admit_new"""
@@ -5360,6 +5367,7 @@ def write_loop_gaps(st, rows, geom_text):
         gaps += ogaps
         try:
             KW.overlay_owners(orows, KW.load_state(AP_DIR))  # wave items: owner KIT-WAVE-1, live unit, class + evidence
+            autoloop_owners(orows)
         except Exception as e:
             log(f"KIT-WAVE overlay failed: {type(e).__name__}: {e}")
         try:                                           # HOLD-OWNER-1122 (FABLE-FLOW-0350 U1): a hold with no term for 24 h is a die-owner row

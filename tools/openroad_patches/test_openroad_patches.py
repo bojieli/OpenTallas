@@ -157,3 +157,24 @@ def test_ot5_grt_overflow_log_and_residual_budget():
               "src/grt/src/fastroute/include/FastRoute.h"):
         assert f"+++ b/{f}" in a
     assert "+++ b/src/grt/src/GlobalRouter.cpp" in b
+
+
+def test_ot6_drt_top_wrongway():
+    """patch 80 (TOOL-DRT0255, backport of OpenROAD b960d4b1d2): OT_DRT_TOP_WRONGWAY=1 bounds the wrong-way donor layer by the top
+    routing layer so that layer gets wrong-way edges; unset keeps the stock bound.  Fixture: the DEF's pin a is off-track in y"""
+    assert series("series_ot6")[:-1] == series("series_ot5") and series("series_ot6")[-1] == "80-drt-top-wrongway.patch"
+    files, hunks = patch_files(HERE / "80-drt-top-wrongway.patch")
+    assert files == ["src/drt/src/dr/FlexDR.cpp", "src/drt/src/dr/FlexGridGraph.cpp", "src/drt/src/io/io.cpp"] and hunks >= 4
+    assert "9180," in (HERE / "80-drt-top-wrongway.patch").read_text()           # the witness line
+    t = (HERE / "80-drt-top-wrongway.patch").read_text()
+    assert 'std::getenv("OT_DRT_TOP_WRONGWAY")' in t
+    assert ': getTech()->getTopLayerNum();' in t                                  # unset -> stock donor bound
+    assert "-    if (layerNum + 2 <= getTech()->getTopLayerNum()) {" in t
+    assert "+    if (layerNum + 2 <= ot_donor_top) {" in t
+    d = (HERE / "drt_top_wrongway.def").read_text()
+    y0, step = map(int, re.search(r"TRACKS Y (\d+) DO \d+ STEP (\d+) LAYER M8 ;", d).groups())
+    ya = int(re.search(r"- a \+ NET n .*? LAYER M8 .*?FIXED \( \d+ (\d+) \)", d).group(1))
+    assert (ya - y0) % step != 0
+    r = (HERE / "regress_drt_top_wrongway.sh").read_text()
+    for m in ("SYN abort DRT-0255", "SYN violations 0", "M2-M9", "DRT-9180"):
+        assert m in r

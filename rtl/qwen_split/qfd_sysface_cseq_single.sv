@@ -20,7 +20,8 @@
 //   reaches the master 1 (wrapper output register) + 7 (landing) edges after the sequencer: EP_SKEW -9 starts every
 //   compiled event 9 edges earlier, so the master plays the pair image on the same edges as in kvs_compute_end
 //   (ADM_OFS / FIRST_OFS of the image unchanged; the 2 NE + 2 = 66-edge image load runs from reset, before the strobe).
-// seq_start = the sequencer's own cal_start (same edge as layer), for the face's admission / token checks.
+// seq_start / seq_seg = the sequencer's own cal_start / cal_seg (same edge as layer), for the face's admission / token
+// checks (the face compares every start with its T calendar: qfd_sys_face_lctx3_core cal_chk_q).
 // No valid / ready / credit selects a cycle; every fault stays sticky (ot_qwen_d2d_cal_seq).
 // =====================================================================================================================
 module qfd_sysface_cseq_single #(
@@ -35,7 +36,7 @@ module qfd_sysface_cseq_single #(
     output wire [1:0]  cal_user_tx, cal_user_rx,
     output wire        cal_ready, running,
     output wire [5:0]  layer,
-    output wire        adm_done, seq_start, fault
+    output wire        adm_done, seq_start, seq_seg, fault
 );
     `include "../qwen_sys/d2d_static_20261015/d2d_cal_image_qc_pair.svh"
     wire s_tx, s_rx, s_cs, s_sg, s_ts; wire [5:0] s_a; wire [31:0] s_d;
@@ -46,6 +47,7 @@ module qfd_sysface_cseq_single #(
         .halt(halt), .cfg_tx_we(s_tx), .cfg_rx_we(s_rx), .cfg_addr(s_a), .cfg_data(s_d), .cal_start(s_cs), .cal_seg(s_sg),
         .cal_ready(cal_ready), .running(running), .layer(layer), .adm_done(adm_done), .tok_start(s_ts), .fault(fault));
     assign seq_start = s_cs;
+    assign seq_seg = s_sg;     // KV-PERIOD 12-03: the segment of the sequencer's own start, for the face's start check
     qfd_sysface_land_pad #(.W(1),  .D(CTL_PAD[0*8 +: 8]), .R(1)) u_lp_txwe (.ck(ck), .rst_n(rst_n), .d(s_tx), .q(cfg_tx_we));
     qfd_sysface_land_pad #(.W(1),  .D(CTL_PAD[1*8 +: 8]), .R(1)) u_lp_rxwe (.ck(ck), .rst_n(rst_n), .d(s_rx), .q(cfg_rx_we));
     qfd_sysface_land_pad #(.W(6),  .D(CTL_PAD[2*8 +: 8]), .R(0)) u_lp_addr (.ck(ck), .rst_n(rst_n), .d(s_a),  .q(cfg_addr));

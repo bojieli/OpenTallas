@@ -46,7 +46,29 @@ def complete_top(text,plan,stages):
     ports=stages['reset_ports'];used={(v['part'],v['port']) for v in ports.values()}
     if not used<=set(wires):raise ValueError('START reset provider has unknown export wire')
     unused=[dict(part=k[0],port=k[1],reason='uniform type export unused on this instance; actual raw registered Q') for k in sorted(set(wires)-used)]
-    outs={o['net'] for o in stages['die_outputs']};decl=''
+    outs = {o["net"] for o in stages["die_outputs"]}
+    external = {o.get("logical_net", o["net"]) for o in stages["die_outputs"]}
+    for output in stages["die_outputs"]:
+        net = output["net"]
+        logical = output.get("logical_net", net)
+        if logical == net:
+            continue
+        if logical in outs or net not in external:
+            raise ValueError(f"invalid shared START input {logical} -> {net}")
+        module_prefix = (
+            r"(?ms)^(    \S+(?: #\([^\n]*\))? "
+            + re.escape(G.sv_id(output["dst_part"]))
+            + r" \(\n)(.*?)(\n    \);)"
+        )
+        match = re.search(module_prefix, text)
+        if match is None:
+            raise ValueError(f"missing shared START instance {output['dst_part']}")
+        old = ".cland_tstart_in(" + logical + ")"
+        if match[2].count(old) != 1:
+            raise ValueError(f"expected one {logical} connection on {output['dst_part']}")
+        body = match[2].replace(old, ".cland_tstart_in(" + net + ")")
+        text = text[:match.start(2)] + body + text[match.end(2):]
+    decl = ""
     # every clock tap of the provider: one per stage plus one per die reset relay of a stage (start_tree_resolve); an
     # unclocked reset relay holds its stage in reset and that part never gets START
     clocks=[s['clock_port'] for s in stages['stages']]
@@ -55,10 +77,11 @@ def complete_top(text,plan,stages):
     if h:
         # Native gen_rtl ANSI header: remove only these exact old external
         # START input declarations, replacing them with internally driven wires.
-        for n in sorted(outs):
+        for n in sorted(external):
             text,k=re.subn(r',\n    input  wire '+re.escape(n)+r'(?=[,\n])','',text)
             if k!=1:raise ValueError(f'{n}: expected one native external START input, found{k}')
-            decl+='    wire '+n+';\n'
+            if n in outs:
+                decl+='    wire '+n+';\n'
         h=re.search(r'(?m)^module \w+ \(.*?\n\);',text,re.S)
         addition=''.join(',\n    input wire '+n for n in clocks)
         text=text[:h.end()-3]+addition+text[h.end()-3:]
@@ -70,12 +93,12 @@ def complete_top(text,plan,stages):
         h=re.search(r'(?m)^module (\w+) \(([^;]*)\);',text)
         if not h:raise ValueError('native top header missing')
         names=[x.strip() for x in h[2].split(',')]
-        for n in sorted(outs):
+        for n in sorted(external):
             if names.count(n)!=1:raise ValueError(f'{n}: expected one native external START input in header, found{names.count(n)}')
-            text,k=re.subn(r'(?m)^    input  wire '+re.escape(n)+r';$','    wire '+n+';',text)
+            text,k=re.subn(r'(?m)^    input  wire '+re.escape(n)+r';$','    wire '+n+';' if n in outs else '',text)
             if k!=1:raise ValueError(f'{n}: expected one native external START input, found{k}')
         if set(clocks)&set(names):raise ValueError('stage clock port already a top port')
-        names=[x for x in names if x not in outs]+clocks
+        names=[x for x in names if x not in external]+clocks
         text=text[:h.start(2)]+', '.join(names)+text[h.end(2):]
         h=re.search(r'(?m)^module (\w+) \(([^;]*)\);\n',text)
         decl+=''.join('    input  wire '+n+';\n' for n in clocks)+''.join('    wire '+v+';\n' for v in sorted(new_wires))

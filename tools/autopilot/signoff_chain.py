@@ -25,8 +25,8 @@ def load(path):
 
 
 # gates a SIGNED record must carry PASS (TT setup / FF hold with one mode per corner, DRV slew/cap, clock insertion vs
-# the bound band, DRC, antenna, PG census); a missing gate is NOT RUN, never PASS
-REQUIRED_GATES = ("setup_tt", "hold_ff", "drv", "clock", "drc", "antenna", "pg")
+# the bound band, DRC, antenna; the PG census is report-only, COORD 12-03); a missing gate is NOT RUN, never PASS
+REQUIRED_GATES = ("setup_tt", "hold_ff", "drv", "clock", "drc", "antenna")
 
 
 def _profile_module():

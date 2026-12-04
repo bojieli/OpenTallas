@@ -1,0 +1,41 @@
+{
+ "rule": "pad (DQ - 15) stages on the port W request lane pvw_<p>__u_ctl.req_t/req_valid -> vport pr_t/pr_valid (15 b): DQ <= 15 (RTL bound of qkd_pv16_vport_b), RL unchanged",
+ "dq_unpadded": {
+  "vport_WS_0": 18,
+  "vport_WS_1": 24,
+  "vport_WS_2": 13,
+  "vport_WS_3": 44,
+  "vport_WN_0": 27,
+  "vport_WN_1": 24,
+  "vport_WN_2": 24,
+  "vport_WN_3": 43,
+  "vport_ES_0": 12,
+  "vport_ES_1": 28,
+  "vport_ES_2": 0,
+  "vport_ES_3": 37,
+  "vport_EN_0": 25,
+  "vport_EN_1": 28,
+  "vport_EN_2": 12,
+  "vport_EN_3": 37
+ },
+ "pad_stages": {
+  "vport_WS_0": 3,
+  "vport_WS_1": 9,
+  "vport_WS_2": 0,
+  "vport_WS_3": 29,
+  "vport_WN_0": 12,
+  "vport_WN_1": 9,
+  "vport_WN_2": 9,
+  "vport_WN_3": 28,
+  "vport_ES_0": 0,
+  "vport_ES_1": 13,
+  "vport_ES_2": 0,
+  "vport_ES_3": 22,
+  "vport_EN_0": 10,
+  "vport_EN_1": 13,
+  "vport_EN_2": 0,
+  "vport_EN_3": 22
+ },
+ "pad_flops": 2685,
+ "RL": 225
+}

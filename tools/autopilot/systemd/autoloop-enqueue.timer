@@ -1,0 +1,9 @@
+[Unit]
+Description=OpenTallas AUTOLOOP enqueue every 10 minutes (:02,:12,...)
+
+[Timer]
+OnCalendar=*-*-* *:02,12,22,32,42,52:30
+Persistent=false
+
+[Install]
+WantedBy=timers.target

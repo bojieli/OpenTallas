@@ -1,0 +1,10 @@
+{
+ "schema": "opentallas.lef_geometry.v1",
+ "master": "dsfd_node_NNfd",
+ "lefs": {
+  "afa5500025c10e64df012dbd7c24b7e0ca8b93a8f239ad97b2f2b3dd6d01467c": "2131e088c8573621",
+  "bbf9f83c53907ccaa014fabeb86dcfdcfa704c1b591d74e942e0c91d60b32d12": "c57567d425803fc6",
+  "f6bc890169d1d1edaf0989ac40809f4e9bb6743d1eb289c0aae75ad917fce917": "c65ad5c2ef6d994e"
+ },
+ "evidence": "afa5500025c1 from epyc7:/srv/opentallas-scratch2/claude/S81-INT-R3-VIEWS/kits/dsfd_node_NNfd_c/run/results/asap7/kl_dsfd_node_NNfd_c/base/dsfd_node_NNfd.lef; bbf9f83c5390 from epyc10:/srv/opentallas-scratch2/claude/S81-NNFD-R3/view/dsfd_node_NNfd.lef; f6bc890169d1 from epyc10:/srv/opentallas-scratch2/claude/S81-MDRC-R3/nnfd/kit/run/results/asap7/kl_dsfd_node_NNfd_c/base/dsfd_node_NNfd.lef (the LEF files signed-store records of this core list, read 2026-12-03, sha256 checked)"
+}

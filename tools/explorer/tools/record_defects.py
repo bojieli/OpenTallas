@@ -46,6 +46,10 @@ def defects(coord, index_tsv, held_units, revoked):
             (pathlib.Path(tmp) / 'lanes').mkdir()
             (pathlib.Path(tmp) / 'lanes' / 'COUNT-DO-NOT-COUNT.tsv').write_text(''.join(h[0] + '\n' for h in held))
             os.symlink(os.path.join(os.path.abspath(coord), 'signed-store'), os.path.join(tmp, 'signed-store'))
+            # an INDEX:<die>/<element>/ merged-DRC hold resolves to records only through the verdict ledger
+            ledger = os.path.join(os.path.abspath(coord), 'lanes', 'MERGED-DRC.tsv')
+            if os.path.exists(ledger):
+                os.symlink(ledger, os.path.join(tmp, 'lanes', 'MERGED-DRC.tsv'))
             ids = held_units(pathlib.Path(tmp), lines)
         dirs = {d.split(':', 1)[1].rstrip('/'): t for _, d, t in held if d.startswith('rtx-pro:')}
         for f in rows:

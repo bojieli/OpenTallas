@@ -1,0 +1,73 @@
+{
+ "schema": "autoloop.cut_request.v1",
+ "die": "S81",
+ "type": "col_h9_r0_p4__t1__cl8ef405e8__pv91095415",
+ "plan": "bd45c5abbeb0",
+ "iter": 0,
+ "kit": {
+  "host": "epyc8",
+  "dir": "/k",
+  "stage": "route",
+  "db": "/k/6_final.odb",
+  "db_sha": "x",
+  "rt": "x"
+ },
+ "clock": {
+  "period_ps": 833,
+  "limit_ps": -42,
+  "propagated": true
+ },
+ "summary": {
+  "wns_ps": -148.7,
+  "tns_ps": -1500.0,
+  "n_endpoints": 18,
+  "by_family": {
+   "FF": 0,
+   "PORT": 0,
+   "MACRO": 18,
+   "LOOP": 0,
+   "RESET": 0,
+   "RESEAT": 0
+  }
+ },
+ "requests": [
+  {
+   "id": "r001",
+   "family": "MACRO",
+   "construct": "stage",
+   "bundle": {
+    "name": "u_bound.u_u_r0_u_t0/xa[0]",
+    "from": {
+     "inst": "u_bound.u_u_r0_u_t0/xa[0]",
+     "module": "",
+     "pin_or_port": ""
+    },
+    "to": {
+     "inst": "u_bound.u_u_r0_u_y_xa_1_0.u.o[0]",
+     "module": "",
+     "pin_or_port": ""
+    },
+    "bits": 283,
+    "rtl_hint": ""
+   },
+   "evidence": {
+    "wns_ps": -148.7,
+    "n_endpoints": 18,
+    "need_cycles": 2,
+    "path_um": 0,
+    "dist_um": 0,
+    "cells": 0,
+    "loop_k": null,
+    "loop_true": false,
+    "worst_path": [
+     "u_bound.u_u_r0_u_t0/xa[0]",
+     "u_bound.u_u_r0_u_y_xa_1_0.u.o[0]"
+    ]
+   },
+   "ask": {
+    "stages": 1
+   },
+   "alternatives": []
+  }
+ ]
+}

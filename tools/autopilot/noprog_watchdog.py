@@ -634,8 +634,16 @@ def latest_setup_ex(dirs, started):
     return v, p, how
 
 
+# AUTOLOOP/WIRE 12-03: the automatic timing loop's kits (private/AUTOLOOP/, claude/AUTOLOOP/) belong to lane AUTOLOOP; its measurement runs are
+# kept (same patterns as tools/autoloop/ledger.py, repeated here because this file is installed alone on every host)
+AUTOLOOP_KIT_RE = re.compile(r"/private/AUTOLOOP/|/claude/AUTOLOOP/")
+AUTOLOOP_MEASURE_RE = re.compile(r"autoloop[-_/]measure|/claude/AUTOLOOP/measure/", re.I)
+
+
 def unsignable_exempt(ident, prio, kind):
     """-> reason the job is never judged UNSIGNABLE, else ''.  Pure.  Proofs (--priority proof/plan, proof by name, private-spec kits under /private/), ECOs, hold-only jobs, LEC, HBM."""
+    if AUTOLOOP_MEASURE_RE.search(ident or ""):
+        return "AUTOLOOP measurement of an already failing kit (not a sign-off build)"
     if prio in ("plan", "proof"):
         return f"priority {prio}"
     if kind == "lec":
@@ -1757,6 +1765,8 @@ def stood_down_lanes(coord=None):
 def owner_of(rs):
     """FLEET-WATCH F-15 (COORD FLOW-0930, PLATEAU-ACT 11-25): THE routing path of every noprog notice.  The live OWNERS-SWEEP fresh_owner of the job's (die, type); else the job's own lane (OT_LANE /
     tree path) unless that lane is stood down; else the die's ALLFIX lane; COORD only for a job of no known die."""
+    if any(AUTOLOOP_KIT_RE.search(str(r.get("kit") or "") + "/") for r in rs):
+        return "AUTOLOOP"
     own = legacy_owner_of(rs)
     r0 = rs[0] if rs else {}
     ident = " ".join(str(r0.get(x) or "") for x in ("container", "kit", "work", "ident"))

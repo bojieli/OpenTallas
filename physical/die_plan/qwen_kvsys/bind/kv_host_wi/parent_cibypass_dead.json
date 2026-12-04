@@ -1,0 +1,6 @@
+{
+ "schema": "kv-hubwi.core_bypass.v1",
+ "note": "OPTIONAL, default OFF (only with --bypass). FUND-KVHUB 12-03: the hr_cdc_ci read-return FIFO u_rx is never written in the KV host (RMW_EN 0: irv_q is constant 0), so its observers are constants. Core kept. Replaces the u_rx__ read stage of the base spec. 0 cycles.",
+ "drop_fifo_pipes": [{"inst": "host__qkd_hr_cdc_ci", "prefix": "u_rx__"}],
+ "core_bypass": [{"inst": "host__qkd_hr_cdc_ci", "dead": ["u_rx__"]}]
+}

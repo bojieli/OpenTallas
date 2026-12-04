@@ -2340,6 +2340,7 @@ _B["r_dly_lockup"] = {"type": "object", "additionalProperties": {"type": "object
     "seg": {"type": "integer", "minimum": 1}, "tail_groups": {"type": "integer", "minimum": 0}, "pad_min_stations": {"type": "integer", "minimum": 0},
     "inst_seg": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 1}},
     "r2r_margin_ps": {"type": "number", "minimum": 0, "maximum": 100},
+    "no_latch": {"type": "object", "additionalProperties": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 3}}},
     "out_latch_re": {"type": "string", "minLength": 1}}}}   # XTAP-C 11-20 (gen_phys dly_lockup_cfg, kit_dly_lockup.py); out_latch_re: LANDFACE 11-29
 _B["pad_chain_pitch_cap_um"] = {"type": "number", "exclusiveMinimum": 0}   # PAD-PITCH-CAP 11-20 (FABLE-CBC-QK-0130 s3, gen_phys pad_chain_pitch_cap_um, pad_chain_site.tcl)
 _B["relay_mid_tail"] = {"type": "boolean"}

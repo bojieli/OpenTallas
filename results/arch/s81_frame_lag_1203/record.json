@@ -1,0 +1,56 @@
+{
+ "schema": "opentallas.s81.frame_lag_evidence.v1",
+ "date": "2026-12-03",
+ "code": "main e6ab1e1af04 (tools/s81_dv/frame_lag_regen.py)",
+ "vehicle": "col_h9 u_t0 station stage (flat sources, mechanism only; no kit, variant or bind)",
+ "asb_manifest": {
+  "name": "work/diag/m.json (private copy, not committed; deleted with the worktree)",
+  "sha256": "e19cb97b080577a3ce5752513d743ac2f9202406106ca00cd968103cb4fc70c0",
+  "base_manifest": "physical/die_plan/s81/bind/asbuilt_b178_coll_pd7d.json at e6ab1e1af04",
+  "added_to_files_and_prefer": "rtl/v41rom/ot_v41_rom_elem_q_qxpq_w10_gb_split.sv",
+  "other_edits": "base \"../..\"; map_file re-based to work/diag",
+  "recreated_check": "12-03: recreated by this recipe; regen gives the same staged manifest path and sha256 as frame_lag_record.json (4e2a268be55adbbc1a2e71d19b3d27a192ff1ac5c7a1f4bfd641dcb19d6bbd1c)",
+  "note": "the committed default manifest fails the as-built extraction without that file; not changed here (S81 die owner)"
+ },
+ "verdicts": {
+  "on: member check": "PASS",
+  "on: as-built calendar x,nx": "PASS (+1 on 12 pairs)",
+  "on: BoundDie sink ages (S4 stg bind vs G2d2 wave bind)": "PASS",
+  "stale calendar": {
+   "check": "FAIL",
+   "asb": "FAIL"
+  },
+  "u_t0.xa not shifted": {
+   "check": "FAIL",
+   "asb": "FAIL (extractor refuses)"
+  },
+  "u_t0.xb not shifted": {
+   "check": "FAIL",
+   "asb": "FAIL (extractor refuses)"
+  },
+  "u_t0.cc not shifted": {
+   "check": "FAIL",
+   "asb": "FAIL"
+  },
+  "u_t0__payload.o not shifted": {
+   "check": "FAIL",
+   "asb": "UNOBSERVED (run passed)"
+  },
+  "age_edges not updated (all members)": "FAIL",
+  "svc ROM vs SVC-SCHED tornpad-bound headers": "byte-identical (3 files)"
+ },
+ "not_run": [
+  "full die bind with FRAME_LAG set",
+  "compiler token run on the shifted calendar",
+  "svc staged-manifest bind",
+  "one-member age mutant on a real die (unit test only)"
+ ],
+ "files": {
+  "asb_and_check_mutations.log": "99d1c26b9f6a9bf2f979a6f962bae61da860f5d6685d68e8a08a733b74e34e33",
+  "ages.log": "8934461fe1270236e1151a5242257e6cc8e1e0d46d8bd251e7bcc4d35bd7f246",
+  "svc.log": "e43587eacb35b1ec8d291e97069e1e63ea58d0f0db798bab49c36a0f1194839b",
+  "frame_lag_record.json": "97a1bf0761a9a66b8f2ef033f238fb6cece31b669b8f058b342399d36250591a",
+  "col_h9_asb_x_check_staged.json": "a4bba0e65ba5b2c95ad4413482f35ccb52ec53d635298fc76bb951cf2a6128e6",
+  "lag_u_t0.json": "9c4b7ce3e28558c5b9b8d4394dc0194358f694287592f9e7cb2afb5cd62cb75f"
+ }
+}

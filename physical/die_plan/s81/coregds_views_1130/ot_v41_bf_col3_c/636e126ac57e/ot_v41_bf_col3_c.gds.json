@@ -1,0 +1,8 @@
+{
+ "master": "ot_v41_bf_col3_c",
+ "empty_cells": [],
+ "db_sha256": "9228721635f516867f592fc7ef8878d56432b5356622d938bca4cf77b62803e3",
+ "view_lef_sha256": "636e126ac57e00112d8a867f4e6c23108886951c49bb724e0032d7faa044f28b",
+ "gds_sha256": "c0f98efd3dff72e3a888c7173544387c5c90064d764b56597e4857fbe82fd708",
+ "proof": "receipt.json (lane S81-COREGDS): source_db.sha256 bound to these GDS and LEF bytes by the producer's receipt; not regenerated"
+}

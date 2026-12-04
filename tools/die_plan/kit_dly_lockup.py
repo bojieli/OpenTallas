@@ -79,7 +79,7 @@ PAD_RE = re.compile(r"u_pd\d+_")
 
 
 def apply(txt, seg=8, inst_re=DEFAULT_RE, cores=(), core_re=None, guard=None, tail_groups=0, core_types=(), unchain=True,
-          pad_min_stations=0, inst_seg=None):
+          pad_min_stations=0, inst_seg=None, no_latch_re=None):
     if seg < 1:
         raise LkError("seg must be >= 1")
     mod = re.search(r"\bmodule\s+\w+\s*(#\((?:[^()]|\([^()]*\))*\))?\s*\(", txt)
@@ -167,6 +167,15 @@ def apply(txt, seg=8, inst_re=DEFAULT_RE, cores=(), core_re=None, guard=None, ta
         return n
 
     limits = inst_seg or {}
+    # NO-LATCH (AUTOLOOP/GEN-KV 12-03): latches (by instance name) that are a plain wire; delay -> delay boundaries only
+    nolatch = [re.compile(x) for x in no_latch_re or ()]
+    dropped = []
+
+    def drop(n):
+        if any(r.fullmatch(n) for r in nolatch):
+            dropped.append(n)
+            return True
+        return False
     nsplit = nseg = 0
     for name, x in sel.items():
         W, base = x["W"], x["base"]
@@ -180,7 +189,7 @@ def apply(txt, seg=8, inst_re=DEFAULT_RE, cores=(), core_re=None, guard=None, ta
                 g = max(g, math.ceil(x["D"] / seg_x))
             sizes = [x["D"] // g + (1 if j < x["D"] % g else 0) for j in range(g)]
         d0 = x["d"]
-        if x["in"]:
+        if x["in"] and not drop(f"u_fl_{base}_i"):
             d0 = wire(f"fl_{base}_i", W)
             lat.append(dict(inst=fresh(f"u_fl_{base}_i"), W=W, d=x["d"], q=d0, kind="in", of=name, clk=x["clk"]))
         qn = x["q"]
@@ -197,7 +206,9 @@ def apply(txt, seg=8, inst_re=DEFAULT_RE, cores=(), core_re=None, guard=None, ta
             iname = name if len(sizes) == 1 else fresh(f"{name}_sg{j}")
             out = qn if last else wire(f"{base}_sgq{j}", W)
             lines.append(f"{ind}{x['mt']} #(.W({W}), .D({dj})) {iname} (.clk({x['clk']}), .d({cur}), .q({out}));")
-            if not last:
+            if not last and drop(f"u_fl_{base}_sg{j + 1}"):
+                cur = out
+            elif not last:
                 cur = wire(f"fl_{base}_sg{j + 1}", W)
                 lat.append(dict(inst=fresh(f"u_fl_{base}_sg{j + 1}"), W=W, d=out, q=cur, kind="seg", of=name, clk=x["clk"]))
         if len(sizes) > 1:
@@ -205,7 +216,7 @@ def apply(txt, seg=8, inst_re=DEFAULT_RE, cores=(), core_re=None, guard=None, ta
             nseg += len(sizes)
         edits.append((x["span"][0], x["span"][1], "\n".join(lines) + f"  // kit_dly_lockup: {name} D {x['D']}" + (f" (unchained, +{x['unch']} stages)" if x["unch"] else "")))
     if not lat and not edits:
-        return txt, [], dict(selected=len(sel), split=0, segments=0, skipped=skipped)
+        return txt, [], dict(selected=len(sel), split=0, segments=0, skipped=skipped, **({"dropped": dropped} if nolatch else {}))
     for a, b, new in sorted(edits, reverse=True):
         body = body[:a] + new + body[b:]
     head = [f"    // kit_dly_lockup (FABLE-FIX-KV-PV XTAP-C 11-20): {len(sel)} delay instances, {nsplit} split into {nseg} segments "
@@ -227,10 +238,13 @@ def apply(txt, seg=8, inst_re=DEFAULT_RE, cores=(), core_re=None, guard=None, ta
                  latches=len(lat), bits=sum(l["W"] for l in lat),
                  by_kind={k: sum(l["W"] for l in lat if l["kind"] == k) for k in ("seg", "in", "out")},
                  stages=sum(x["W"] * x["D"] for x in sel.values()), unchained=nunch, unchained_stages=unch_stages)
+    if nolatch:
+        stats["dropped"] = dropped
     return txt[:hdr_end] + body, lat, stats
 
 
-def apply_kit(rtl_dir, seg=8, tail_groups=0, core_types=(), cores=(), unchain=True, pad_min_stations=0, inst_seg=None, core_re=None, module=None):
+def apply_kit(rtl_dir, seg=8, tail_groups=0, core_types=(), cores=(), unchain=True, pad_min_stations=0, inst_seg=None, core_re=None, module=None,
+              no_latch_re=None):
     """gen_phys entry (budgets.r_dly_lockup): the post-pass on every staged *_bound.sv of the kit that instantiates a delay cell.
     inst_seg gives smaller segment limits for exact bound instance names, retaining the type default for all other lines.
     core_re (plan key out_latch_re, LANDFACE 11-29): instances whose name fullmatches it read like a hard core, so a delay line
@@ -249,12 +263,17 @@ def apply_kit(rtl_dir, seg=8, tail_groups=0, core_types=(), cores=(), unchain=Tr
         if "ot_dp_dly" not in src:
             continue
         txt, lat, stats = apply(src, seg=seg, tail_groups=tail_groups, core_types=core_types, cores=cores, unchain=unchain,
-                                pad_min_stations=pad_min_stations, inst_seg=inst_seg, core_re=core_re)
+                                pad_min_stations=pad_min_stations, inst_seg=inst_seg, core_re=core_re, no_latch_re=no_latch_re)
         if txt != src:
             tmp = f.with_name(f.name + ".dlk_tmp")
             tmp.write_text(txt)
             tmp.replace(f)
         out[f.name] = stats
+    if no_latch_re:                                  # fail closed: a named latch that no staged file has is a stale bundle
+        hit = [n for s in out.values() for n in s.get("dropped", [])]
+        miss = [x for x in no_latch_re if not any(re.fullmatch(x, n) for n in hit)]
+        if miss:
+            raise LkError(f"no_latch: no latch matches {miss[:5]} ({len(miss)} of {len(no_latch_re)})")
     return out
 
 

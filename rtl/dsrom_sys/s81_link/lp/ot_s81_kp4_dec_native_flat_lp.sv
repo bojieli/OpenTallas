@@ -96,9 +96,17 @@ rst_n
     ot_pl_land_vector_reset_w #(.W(((543) - (0) + 1)), .D(4), .CHUNK_BITS(24)) u_lpl_0_w (.ck(ck_syn), .rsi(lpr_syn_leaves[1 +: 23]), .i(x_q), .bank(lpl_0_bank), .epo(lpl_0_epo), .vld(lpl_0_vld));
     ot_pl_land_vector_reset_r #(.W(((543) - (0) + 1)), .D(4), .K((MUT == 2) ? 3 : 2), .CHUNK_BITS(24)) u_lpl_0_r (.ck(ck_dly), .rsi(lpr_dly_leaves[1 +: 23]), .bank(lpl_0_bank), .epo(lpl_0_epo), .vld(lpl_0_vld), .o(lpl_0_o));
 `else
+`ifdef OT_S81_LPL_LOCALVLD
+    // S81-SERDES-R4 12-03: no tag broadcast across chunks (t15 post-CTS u_lpl_5_w.g_ck[11] vld -> u_lpl_5_r.g_ck[16] -134):
+    // each read chunk takes its own write chunk's (identical) valid word; same flops, same K, same reset age.
+    wire [4*((543) - (0) + 1)-1:0] lpl_0_bank;  wire [11:0] lpl_0_epo;  wire [4*23-1:0] lpl_0_vld;  wire [543:0] x_q__l_dly, lpl_0_o;
+    ot_pl_land_chunk_w #(.W(((543) - (0) + 1)), .D(4), .CHUNK_BITS(24)) u_lpl_0_w (.ck(ck_syn), .rsi(lpr_syn), .i(x_q), .bank(lpl_0_bank), .epo(lpl_0_epo), .vld(lpl_0_vld));
+    ot_pl_land_chunk_r #(.W(((543) - (0) + 1)), .D(4), .CHUNK_BITS(24), .K((MUT == 2) ? 3 : 2)) u_lpl_0_r (.ck(ck_dly), .rsi(lpr_dly), .bank(lpl_0_bank), .epo(lpl_0_epo), .vld(lpl_0_vld), .o(lpl_0_o));
+`else
     wire [4*((543) - (0) + 1)-1:0] lpl_0_bank;  wire [11:0] lpl_0_epo;  wire [3:0] lpl_0_vld;  wire [543:0] x_q__l_dly, lpl_0_o;
     ot_pl_land_w #(.W(((543) - (0) + 1)), .D(4)) u_lpl_0_w (.ck(ck_syn), .rsi(lpr_syn), .i(x_q), .bank(lpl_0_bank), .epo(lpl_0_epo), .vld(lpl_0_vld));
     ot_pl_land_r #(.W(((543) - (0) + 1)), .D(4), .K((MUT == 2) ? 3 : 2)) u_lpl_0_r (.ck(ck_dly), .rsi(lpr_dly), .bank(lpl_0_bank), .epo(lpl_0_epo), .vld(lpl_0_vld), .o(lpl_0_o));
+`endif
 `endif
     assign x_q__l_dly = (MUT == 1) ? x_q : lpl_0_o;
     // ---- LANDING 1: k_v syn -> chn, 4 b (u_chn.k_v)
@@ -191,20 +199,45 @@ rst_n
     ot_pl_land_vector_reset_w #(.W(((543) - (0) + 1)), .D(4), .CHUNK_BITS(24)) u_lpl_5_w (.ck(ck_dly), .rsi(lpr_dly_leaves[24 +: 23]), .i(d_q), .bank(lpl_5_bank), .epo(lpl_5_epo), .vld(lpl_5_vld));
     ot_pl_land_vector_reset_r #(.W(((543) - (0) + 1)), .D(4), .K(2), .CHUNK_BITS(24)) u_lpl_5_r (.ck(ck_out), .rsi(lpr_out_leaves[1 +: 23]), .bank(lpl_5_bank), .epo(lpl_5_epo), .vld(lpl_5_vld), .o(lpl_5_o));
 `else
+`ifdef OT_S81_LPL_LOCALVLD
+    // S81-SERDES-R4 12-03: no tag broadcast across chunks (t15 post-CTS u_lpl_5_w.g_ck[11] vld -> u_lpl_5_r.g_ck[16] -134):
+    // each read chunk takes its own write chunk's (identical) valid word; same flops, same K, same reset age.
+    wire [4*((543) - (0) + 1)-1:0] lpl_5_bank;  wire [11:0] lpl_5_epo;  wire [4*23-1:0] lpl_5_vld;  wire [543:0] d_q__l_out, lpl_5_o;
+    ot_pl_land_chunk_w #(.W(((543) - (0) + 1)), .D(4), .CHUNK_BITS(24)) u_lpl_5_w (.ck(ck_dly), .rsi(lpr_dly), .i(d_q), .bank(lpl_5_bank), .epo(lpl_5_epo), .vld(lpl_5_vld));
+    ot_pl_land_chunk_r #(.W(((543) - (0) + 1)), .D(4), .CHUNK_BITS(24), .K(2)) u_lpl_5_r (.ck(ck_out), .rsi(lpr_out), .bank(lpl_5_bank), .epo(lpl_5_epo), .vld(lpl_5_vld), .o(lpl_5_o));
+`else
     wire [4*((543) - (0) + 1)-1:0] lpl_5_bank;  wire [11:0] lpl_5_epo;  wire [3:0] lpl_5_vld;  wire [543:0] d_q__l_out, lpl_5_o;
     ot_pl_land_w #(.W(((543) - (0) + 1)), .D(4)) u_lpl_5_w (.ck(ck_dly), .rsi(lpr_dly), .i(d_q), .bank(lpl_5_bank), .epo(lpl_5_epo), .vld(lpl_5_vld));
     ot_pl_land_r #(.W(((543) - (0) + 1)), .D(4), .K(2)) u_lpl_5_r (.ck(ck_out), .rsi(lpr_out), .bank(lpl_5_bank), .epo(lpl_5_epo), .vld(lpl_5_vld), .o(lpl_5_o));
 `endif
+`endif
     assign d_q__l_out = lpl_5_o;
+`ifdef OT_S81_KP4_CHN_OREG
+    // S81 serdes redesign 12-03 (opt-in OT_S81_KP4_CHN_OREG; FABLE-REVIEW-S81-SETUP C6): one boundary register rank at the
+    // u_chn hard-macro output face on its own clock region, the whole correction word and its flags together (cw, apply,
+    // o_unc, o_ne, fs): +1 ck edge on the chn -> out seam.  The delayed received words wait one more edge with it (u_dly
+    // DDX = 1), so u_out sees the same alignment and q_* is the define-off stream one edge later.  The macro then drives only
+    // this rank (it drove the landing ring banks across the block: t1 GRT -216 ps, 111 endpoints).
+    wire [543:0] cw_chn; wire [7:0] apply_chn; wire o_unc_chn, fs_chn; wire [4:0] o_ne_chn;
+    ot_pl_pad #(.W(559), .N(1)) u_chn_oreg (.ck(ck_chn), .d({cw_chn, apply_chn, o_unc_chn, o_ne_chn, fs_chn}), .q({cw, apply, o_unc, o_ne, fs}));
+`endif
     // ---- LANDING 6: cw chn -> out, 544 b (u_out.cw)
 `ifdef OT_S81_LPR_FOREST
     wire [4*((543) - (0) + 1)-1:0] lpl_6_bank;  wire [11:0] lpl_6_epo;  wire [4*23-1:0] lpl_6_vld;  wire [543:0] cw__l_out, lpl_6_o;
     ot_pl_land_vector_reset_w #(.W(((543) - (0) + 1)), .D(4), .CHUNK_BITS(24)) u_lpl_6_w (.ck(ck_chn), .rsi(lpr_chn_leaves[17 +: 23]), .i(cw), .bank(lpl_6_bank), .epo(lpl_6_epo), .vld(lpl_6_vld));
     ot_pl_land_vector_reset_r #(.W(((543) - (0) + 1)), .D(4), .K(2), .CHUNK_BITS(24)) u_lpl_6_r (.ck(ck_out), .rsi(lpr_out_leaves[24 +: 23]), .bank(lpl_6_bank), .epo(lpl_6_epo), .vld(lpl_6_vld), .o(lpl_6_o));
 `else
+`ifdef OT_S81_LPL_LOCALVLD
+    // S81-SERDES-R4 12-03: no tag broadcast across chunks (t15 post-CTS u_lpl_5_w.g_ck[11] vld -> u_lpl_5_r.g_ck[16] -134):
+    // each read chunk takes its own write chunk's (identical) valid word; same flops, same K, same reset age.
+    wire [4*((543) - (0) + 1)-1:0] lpl_6_bank;  wire [11:0] lpl_6_epo;  wire [4*23-1:0] lpl_6_vld;  wire [543:0] cw__l_out, lpl_6_o;
+    ot_pl_land_chunk_w #(.W(((543) - (0) + 1)), .D(4), .CHUNK_BITS(24)) u_lpl_6_w (.ck(ck_chn), .rsi(lpr_chn), .i(cw), .bank(lpl_6_bank), .epo(lpl_6_epo), .vld(lpl_6_vld));
+    ot_pl_land_chunk_r #(.W(((543) - (0) + 1)), .D(4), .CHUNK_BITS(24), .K(2)) u_lpl_6_r (.ck(ck_out), .rsi(lpr_out), .bank(lpl_6_bank), .epo(lpl_6_epo), .vld(lpl_6_vld), .o(lpl_6_o));
+`else
     wire [4*((543) - (0) + 1)-1:0] lpl_6_bank;  wire [11:0] lpl_6_epo;  wire [3:0] lpl_6_vld;  wire [543:0] cw__l_out, lpl_6_o;
     ot_pl_land_w #(.W(((543) - (0) + 1)), .D(4)) u_lpl_6_w (.ck(ck_chn), .rsi(lpr_chn), .i(cw), .bank(lpl_6_bank), .epo(lpl_6_epo), .vld(lpl_6_vld));
     ot_pl_land_r #(.W(((543) - (0) + 1)), .D(4), .K(2)) u_lpl_6_r (.ck(ck_out), .rsi(lpr_out), .bank(lpl_6_bank), .epo(lpl_6_epo), .vld(lpl_6_vld), .o(lpl_6_o));
+`endif
 `endif
     assign cw__l_out = lpl_6_o;
     // ---- LANDING 7: apply chn -> out, 8 b (u_out.apply)
@@ -279,8 +312,30 @@ face_am_parts
 )
 `endif
     );   // region syn, t = 0
-    ot_s81_kp4_ddly u_dly (.clk(ck_dly), .rst_n(lpr_c_u_dly), .w_d(x_q__l_dly), .r_d(d_q));   // region dly, t = 3
-    ot_s81_kp4_dchn u_chn (.clk(ck_chn), .rst_n(lpr_c_u_chn), .k_v(k_v__l_chn), .k_lo(k_lo__l_chn), .k_L(k_L__l_chn), .k_any(k_any__l_chn), .cw_q(cw), .apply(apply), .o_unc(o_unc), .o_ne(o_ne), .fs(fs), .n_corr(face_n_corr), .n_unc(face_n_unc));   // region chn, t = 3
+    // OT_S81_KP4_CHN_OREG: words wait one edge more (DDX).  OT_S81_KP4_DLY_RQ (0 edges): register at the u_dmem read port,
+    // the macro read one word earlier (ot_s81_kp4_ddly RQ form).
+`ifdef OT_S81_KP4_CHN_OREG
+`ifdef CHNOREG_MUT_NODDX
+    localparam integer S81_DLY_DDX = 0;           // bench mutant: words not delayed with the correction seam
+`else
+    localparam integer S81_DLY_DDX = 1;
+`endif
+`else
+    localparam integer S81_DLY_DDX = 0;
+`endif
+`ifdef OT_S81_KP4_DLY_RQ
+    localparam integer S81_DLY_RQ = 1;
+`else
+    localparam integer S81_DLY_RQ = 0;
+`endif
+    ot_s81_kp4_ddly #(.DDX(S81_DLY_DDX), .RQ(S81_DLY_RQ)) u_dly (.clk(ck_dly), .rst_n(lpr_c_u_dly), .w_d(x_q__l_dly), .r_d(d_q));   // region dly, t = 3
+    ot_s81_kp4_dchn u_chn (.clk(ck_chn), .rst_n(lpr_c_u_chn), .k_v(k_v__l_chn), .k_lo(k_lo__l_chn), .k_L(k_L__l_chn), .k_any(k_any__l_chn),
+`ifdef OT_S81_KP4_CHN_OREG
+        .cw_q(cw_chn), .apply(apply_chn), .o_unc(o_unc_chn), .o_ne(o_ne_chn), .fs(fs_chn),
+`else
+        .cw_q(cw), .apply(apply), .o_unc(o_unc), .o_ne(o_ne), .fs(fs),
+`endif
+        .n_corr(face_n_corr), .n_unc(face_n_unc));   // region chn, t = 3
     ot_s81_kp4_dout u_out (.clk(ck_out), .rst_n(lpr_c_u_out), .d_q(d_q__l_out), .cw(cw__l_out), .apply(apply__l_out), .o_unc(o_unc__l_out), .o_ne(o_ne__l_out), .fs(fs__l_out), .q_v(face_q_v), .q_d(face_q_d), .q_first(face_q_first), .q_unc(face_q_unc), .q_nerr(face_q_nerr), .q_seq(face_q_seq));   // region out, t = 6
     ot_pl_pad #(.W(1), .N(1)) u_face_p_v (.ck(ck_syn), .d(p_v), .q(face_p_v));   // region syn, t = 0
     ot_pl_pad #(.W(((543) - (0) + 1)), .N(1)) u_face_p_d (.ck(ck_syn), .d(p_d), .q(face_p_d));   // region syn, t = 0

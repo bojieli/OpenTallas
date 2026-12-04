@@ -946,6 +946,13 @@ def gate(a):
                             scope=sm.get("scope"), json=str(out / "latency.json"))
         if cr["lat"] not in (0, 5) or nf:                       # 5 = lanes of unbound types unobserved (a scoped bind)
             done("NOT", f"latency check rc {cr['lat']} (fail {nf})")
+    if a.die == "s81":
+        import svc_arrival_check as SAC
+        # blocking for svc-touching events only (OWNER slim plan check); ROOT_GO_UNPROVEN is reported, never refuses adoption
+        R["svc_arrival"], refuse = SAC.gate_decision(braw, raw, [] if a.types in ("auto", "all") else a.types.split(","),
+                                                     out / "bind" if "bind" in cr else None, sha(plan))
+        if refuse:
+            done("NOT", refuse)
     if cow_whole and not whole_latency_complete(cr.get("lat"), R.get("latency", {})):
         done("NOT", "whole copy-on-write gate requires a complete die LAT receipt with zero unobserved lanes")
     shutil.copy2(plan, out / "plan.json")

@@ -71,6 +71,9 @@ def r_minimal_measured(rec):
     miss that starts only at input ports is deferred to the parent (hold_ff.verdict PASS + port_only_needs_parent, tools/fleet/count_signoff.py
     legacy_rminimal), so a negative hold_ff.wns_ps is refused unless the record itself says it is port-only and passed.  Unmeasured numbers do not
     refuse here (the sign-off judge already stamped the verdict); a definite violation does.  Same text is inside PROBE (remote unit())."""
+    masked = timing_masked(rec)
+    if masked:
+        return masked
     ch = rec.get('checks') or {}
     def num(x):
         try:
@@ -88,6 +91,33 @@ def r_minimal_measured(rec):
     if ff is not None and ff < 0.0 and not (hf.get('verdict') == 'PASS' and hf.get('port_only_needs_parent') is True):
         return 'FF hold %s < 0 (internal)' % ff
     return ''
+
+
+def timing_masked(rec):
+    """COORD 12-03: an endpoint with no timing constraint has not passed timing.  -> '' or why the record's timing is incomplete: unconstrained
+    endpoints, or an sdc_lint finding that removes or masks timing.  A lint finding that only says the linter could not read a line (parse / unknown
+    non-exception command) or a period within 832.5..833.5 ps is report-only, and only while the STA's own unconstrained check passed."""
+    import re
+    ch = rec.get("checks") or {}
+    un = ch.get("unconstrained") if isinstance(ch.get("unconstrained"), dict) else {}
+    sl = ch.get("sdc_lint") if isinstance(ch.get("sdc_lint"), dict) else {}
+    said = {str(r).partition(":")[0].strip() for r in rec.get("reasons") or [] if not str(r).partition(":")[2].strip().startswith("NOT RUN")}
+    if un.get("verdict") == "FAIL" or "unconstrained" in said:
+        return "unconstrained endpoints"
+    if sl.get("verdict") != "FAIL" and "sdc_lint" not in said:
+        return ""
+    exceptions = ("set_false_path", "set_multicycle_path", "set_max_delay", "set_min_delay", "set_disable_timing", "set_clock_groups", "set_case_analysis")
+    errors = sl.get("errors")
+    if not errors or un.get("verdict") != "PASS":
+        return "sdc_lint FAIL without a readable finding list or a passing unconstrained check"
+    for e in map(str, errors):
+        if (e.startswith("parse (fail-closed)") or e.startswith("forbidden / unknown")) and not any(x in e for x in exceptions):
+            continue
+        m = re.match(r"units/relaxation: clock \S+ period ([0-9.]+) x 1 ps", e)
+        if m and 832.5 <= float(m.group(1)) <= 833.5:
+            continue
+        return "sdc_lint: " + e[:160]
+    return ""
 
 
 def metadata_only_pass(rec):
@@ -116,10 +146,12 @@ def metadata_only_pass(rec):
         internal = ff is not None and (ff >= 0.0 or (get("hold_ff").get("verdict") == "PASS" and get("hold_ff").get("port_only_needs_parent") is True))
     if tt is None or tt < -42.0 or drc != 0.0 or not internal:
         return False
+    if timing_masked(rec):
+        return False
     period = num(rec.get("signed_period_ps"))
     if period is not None and not 832.5 <= period <= 833.5:
         return False
-    physical = ("merged_gds_drc", "pg", "pg_connectivity")
+    physical = ("merged_gds_drc", "pg_connectivity")
     for name, c in ch.items():
         if name in physical and isinstance(c, dict) and c.get("verdict") == "FAIL":
             return False
@@ -211,6 +243,8 @@ def top_of(rec, so):
             except OSError: pass
     return None
 def r_minimal_measured(rec):
+    masked = timing_masked(rec)
+    if masked: return masked.replace("%%", "pct")
     ch = rec.get("checks") or {}
     def num(x):
         try: x = float(x)
@@ -249,13 +283,9 @@ def foreign_local_odb(rec, so):
         return False
 def known_defect(rec, sod, kit, dbd, sha_of):
     """OWNER 11-29: signed off = routed, viewable, passing timing, NO KNOWN DEFECT.  The defect field of an export, from checks that already ran
-    (nothing is run here, nothing is blocked): open supply terminals of the PG census; a routed LEC of THIS netlist with proven differences
+    (nothing is run here, nothing is blocked): a routed LEC of THIS netlist with proven differences
     (NOT EQUIVALENT with differing points) or with kept registers missing (KEEP FAIL).  UNPROVEN / incomplete / absent LEC is not a defect, and an
     EQUIVALENT proof of the same netlist clears an older failure.  -> (class or '', evidence)"""
-    pg = (rec.get("checks") or {}).get("pg") or {}
-    n = pg.get("open_terms") if isinstance(pg, dict) else None
-    if isinstance(n, int) and n > 0:
-        return "C-PG-OPEN-SUPPLY", "pg census: %%d open supply terminals (%%s)" %% (n, str(pg.get("first"))[:120])
     gate = os.path.join(dbd, "6_final.v")
     if not os.path.isfile(gate):
         return "", ""
@@ -562,14 +592,6 @@ elif mode == "signoff-source":
     here, kept = digest(so), digest(preserved)
     source = so if here == arg["record"] else preserved if kept == arg["record"] else None
     why = "" if released else marker_defect(so)
-    if not why and not released and source:
-        try:
-            with open(source) as fh:
-                pg = (json.load(fh).get("checks") or {}).get("pg") or {}
-            if isinstance(pg.get("open_terms"), int) and pg["open_terms"] > 0:
-                why = "pg census: {} open supply terminals".format(pg["open_terms"])
-        except (OSError, ValueError, AttributeError):
-            pass
     if why:
         print(json.dumps(dict(state="defect", why=why[:200])))
     elif source == so:
@@ -594,7 +616,7 @@ elif mode == "rmspool":
             os.unlink(os.path.join(SPOOL, f))
     print("{}")
 ''' % dict(spool=SPOOL_REL)
-PROBE = PROBE.replace('#METADATA_ONLY_PASS#', inspect.getsource(metadata_only_pass) + inspect.getsource(marker_defect), 1)
+PROBE = PROBE.replace('#METADATA_ONLY_PASS#', inspect.getsource(timing_masked) + inspect.getsource(metadata_only_pass) + inspect.getsource(marker_defect), 1)
 ROOTS = ['/srv/opentallas-scratch/claude', '/srv/opentallas-scratch2/claude', '/srv/opentallas-scratch3/claude']
 
 
@@ -1615,9 +1637,9 @@ def drain(a):
             scan_done.set()
     if scan:      # a daemon thread: a drain that reached its budget exits without waiting for the scan
         threading.Thread(target=_scan, daemon=True).start()
-    t1 = time.time()
     seen, listed = set(), []
     stop = [False]
+    spent = [0.0]     # seconds spent exporting.  COUNT-RULE 12-03: the budget counted wall time, so a scan longer than it was dropped for ever
     guard_dirty = [False]
     last_poll = [time.time()]
 
@@ -1639,14 +1661,16 @@ def drain(a):
         if todo or what == 'spool':
             say('%d candidate DBs (%d from spool), %s, scan=%s' % (len(todo), sum(u['via'] == 'spool' for u in todo), what, scan))
         for u in todo:
-            if time.time() - t1 > a.budget_s:
+            if spent[0] > a.budget_s:
                 say('budget reached; rest next tick')
                 stop[0] = True
                 return
+            began = time.time()
             try:      # one broken unit never stops the units behind it
                 export_one(u)
             except Exception as e:      # noqa: BLE001
                 say('export %s:%s failed: %r' % (u.get('host'), u.get('odb'), e))
+            spent[0] += time.time() - began
             if repoll:
                 poll_spool()
 

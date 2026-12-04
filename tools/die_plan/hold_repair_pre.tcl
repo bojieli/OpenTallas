@@ -15,6 +15,8 @@
 set hr_dir [file dirname [file normalize [info script]]]
 source [file join $hr_dir grt_pre.tcl]
 source [file join $hr_dir hold_pad_hb4.tcl]
+# ABUT-NET (S81-COL-SEAMPAD): nets connected by abutting hard-macro pins are dont_touch for the GRT hold repair
+if {[file isfile [file join $hr_dir abut_nets.tcl]]} { source [file join $hr_dir abut_nets.tcl]; ot_abut_dont_touch grt }
 set ::ot_hr_mbp [expr {[info exists ::env(OT_MAX_BUFFER_PERCENT)] && $::env(OT_MAX_BUFFER_PERCENT) ne "" ? $::env(OT_MAX_BUFFER_PERCENT) : 100}]
 if {[llength [info procs ::repair_timing_helper]] && ![llength [info procs ::ot_hr_rth_orig]]} {
   rename ::repair_timing_helper ::ot_hr_rth_orig

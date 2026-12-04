@@ -1,0 +1,24 @@
+{
+ "die": {
+  "period_ps": 833
+ },
+ "clock": {
+  "insertion_ps": 250.0,
+  "insertion_tol_ps": 40.0
+ },
+ "partition_types": {
+  "kv3_hgcol": {
+   "hard_cores": [
+    {
+     "inst": "o",
+     "module": "kv3_hgcol_o",
+     "outline_um": [
+      319.68,
+      1520.64
+     ],
+     "pins_file": "pins_o.json"
+    }
+   ]
+  }
+ }
+}

@@ -16,6 +16,8 @@ Family of one endpoint, first match:
   LOOP    start and end on a common TRUE register cycle (hard-core depth known; standard-cell cycles included)
   MACRO   starts at / ends on a hard core or memory pin (loop_true false, or "unknown" through a core without depth table)
   FF      everything else (flop -> flop; "unknown" cycles through a core stay FF with loop_true "unknown")
+A bundle with loop_true "unknown" is treated as a FIXED loop: the ask is a stage OUTSIDE it (ask.x_outside_loop,
+evidence x_loop_fixed), then multicycle, rate, re-seat; never a stage inside it.
 Latch-launched (half-cycle) paths that are not RESET / RESEAT / PORT / LOOP / MACRO are FF with evidence key x_latch.
 Evidence x_start_derived: the report lists the endpoint without its start point (signoff ep_tt.tsv); the start is then one
 source of the netlist fan-in cone (x_cone_buses lists them).
@@ -150,17 +152,29 @@ def worst_path(r, limit=14):
     return pins
 
 
-def ask_for(fam, r, need):
+def reseat_info(m):
+    return {"from": busname(m["start"], m["sk"]), "to": busname(m["end"], m["ek"]), "from_um": [m["start"]["x"], m["start"]["y"]],
+            "to_um": [m["end"]["x"], m["end"]["y"]], "path_um": round(m["path_um"], 1), "dist_um": round(m["dist_um"], 1)}
+
+
+def ask_for(fam, r, need, unknown_loop=False):
     n = max(1, need - 1)
     m = r["m"]
     stage = ("stage", {"stages": n})
     multi = ("multicycle", {"access_cycles": need})
     if fam == "RESET":
         return ("reset", {"reset_stages": n}), []
+    if unknown_loop and fam != "RESEAT":
+        # DIECOMP v1: an unknown loop is FIXED: no stage inside it; a boundary stage outside it, else multicycle / rate / re-seat
+        out = dict(stages=n, x_outside_loop=True)
+        if fam == "PORT":
+            out["side"] = "in" if m["sk"] == "port" else "out"
+        alts = [multi, ("rate", {"rate": need})]
+        if m["path_um"] > 0:
+            alts.append(("reseat", {"reseat": reseat_info(m)}))
+        return ("stage", out), alts
     if fam == "RESEAT":
-        info = {"from": busname(m["start"], m["sk"]), "to": busname(m["end"], m["ek"]), "from_um": [m["start"]["x"], m["start"]["y"]],
-                "to_um": [m["end"]["x"], m["end"]["y"]], "path_um": round(m["path_um"], 1), "dist_um": round(m["dist_um"], 1)}
-        return ("reseat", {"reseat": info}), [stage]
+        return ("reseat", {"reseat": reseat_info(m)}), [stage]
     if fam == "PORT":
         return ("stage", {"stages": n, "side": "in" if m["sk"] == "port" else "out"}), [multi]
     if fam == "LOOP":
@@ -217,7 +231,8 @@ def build_request(die, type_id, records, graph, kitinfo, plan="", iteration=0, m
         ebus = collections.Counter(busname(r["m"]["end"], r["m"]["ek"]) for r in g["rows"])
         sbus = collections.Counter(busname(r["m"]["start"], r["m"]["sk"]) for r in g["rows"])
         eps = len({r["p"]["end"] for r in g["rows"]})
-        ev = {"wns_ps": round(slack, 2), "n_endpoints": len(g["rows"]), "need_cycles": need, "path_um": round(m["path_um"], 1),
+        # Evidence and cycle count must use the same slack at cycle boundaries.
+        ev = {"wns_ps": slack, "n_endpoints": len(g["rows"]), "need_cycles": need, "path_um": round(m["path_um"], 1),
               "dist_um": round(m["dist_um"], 1), "cells": m["cells"], "loop_k": min(ks) if ks else None, "loop_true": lt,
               "worst_path": worst_path(w), "x_tns_ps": round(sum(r["p"]["slack"] for r in g["rows"]), 1), "x_role": w["p"].get("role") or "",
               "x_start_kind": m["sk"], "x_end_kind": m["ek"], "x_data_ps": round(m["data"], 1), "x_wire_ps": round(m["wire"], 1),
@@ -236,9 +251,18 @@ def build_request(die, type_id, records, graph, kitinfo, plan="", iteration=0, m
             ev["x_n_start_derived"] = nder
         if any(r["m"]["sk"] == "latch" for r in g["rows"]):
             ev["x_latch"] = True
+        # every failing hop latch by instance name: the launching ones, else the capturing ones
+        starts = sorted({r["m"]["start"]["inst"] for r in g["rows"] if r["m"]["sk"] == "latch"})
+        ends = sorted({r["m"]["end"]["inst"] for r in g["rows"] if r["m"]["ek"] == "latch"})
+        if starts or ends:
+            ev["x_latches"] = starts or ends
+            if starts and ends:
+                ev["x_end_latches"] = ends
         if m["sk"] == "macro":
             ev["x_macro_clkq_ps"] = round(m["macro_q"], 1)
-        (construct, ask), alts = ask_for(fam, w, need)
+        if lt == "unknown":
+            ev["x_loop_fixed"] = True
+        (construct, ask), alts = ask_for(fam, w, need, lt == "unknown")
         bits = widths.get(g["wbus"], eps)
         reqs.append({"id": "r%03d" % i, "family": fam, "construct": construct,
                      "bundle": {"name": g["name"], "from": endinfo(m["start"], m["sk"]), "to": endinfo(m["end"], m["ek"]),
@@ -251,7 +275,7 @@ def build_request(die, type_id, records, graph, kitinfo, plan="", iteration=0, m
                        "n_endpoints": len(rows), "by_family": {f: fams.get(f, 0) for f in C.FAMILIES}},
            "requests": reqs}
     if meta:
-        req["x_source"] = {k: meta.get(k) for k in ("reports", "frame", "capped", "retimed", "place_wns") if meta.get(k) is not None}
+        req["x_source"] = {k: meta.get(k) for k in ("reports", "report_sha", "frame", "capped", "retimed", "place_wns") if meta.get(k) is not None}
     req["x_masters_without_depth"] = graph.get("unknown_on_failing", [])
     return C.validate(req)
 
@@ -302,6 +326,10 @@ def do_build(a, out):
     info = {"host": a.host, "dir": kit, "stage": meta["stage"], "db": meta["odb"], "db_sha": meta.get("odb_sha", ""),
             "rt": a.rt or read_first(Path(meta["kit"]) / "flow_tag")}
     req = build_request(a.die, a.type, records, graph, info, a.plan or plan_of(kit), a.iter, meta)
+    if meta.get("stale_paths"):
+        req["x_stale_paths"] = meta["stale_paths"]
+        if meta["stale_paths"].get("before_wns_ps") is not None:
+            req["summary"]["wns_ps"] = meta["stale_paths"]["before_wns_ps"]      # of the kept database
     C.dump(req, str(out / "cut_request.json"))
     (out / "summary.tsv").write_text(SUMMARY_HEAD + "\n" + summary_line(req) + "\n")
     print("CLASSIFY OK " + summary_line(req))

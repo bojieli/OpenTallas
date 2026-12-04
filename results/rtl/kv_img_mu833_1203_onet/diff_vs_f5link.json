@@ -1,0 +1,151 @@
+{
+ "image_before": "results/rtl/kv_img_mu833_1203_f5link",
+ "targets": {
+  "target0.hex": "identical",
+  "target1.hex": {
+   "words": 471,
+   "words_before": 471,
+   "changed": 258
+  },
+  "target2.hex": "identical",
+  "target3.hex": {
+   "words": 4,
+   "words_before": 4,
+   "changed": 2
+  },
+  "target4.hex": "identical",
+  "target5.hex": "identical",
+  "target6.hex": "identical",
+  "target7.hex": "identical",
+  "target8.hex": "identical",
+  "target9.hex": "identical",
+  "target10.hex": "identical",
+  "target11.hex": {
+   "words": 66,
+   "words_before": 66,
+   "changed": 8
+  },
+  "target12.hex": "identical",
+  "target13.hex": "identical"
+ },
+ "pair_image_vs_superseded_record": {
+  "D2D_ADM_LEN": [
+   1258,
+   1281
+  ],
+  "D2D_CAL_C_RX_IMG": [
+   "02c07020035e10002a0c0c1f",
+   "02a07020035e10002a380c1f"
+  ],
+  "D2D_CAL_C_TX_IMG": [
+   "0004d4030004081f095c0400",
+   "0004d4030004081f095c0400"
+  ],
+  "D2D_CAL_K_RX_IMG": [
+   "0004bc000004081f09ac0400",
+   "0004bc000004081f09f80400"
+  ],
+  "D2D_CAL_K_TX_IMG": [
+   "00087020035e100027240c1f",
+   "00087020035e100027700c1f"
+  ],
+  "D2D_CAL_OFS": [
+   null,
+   -8
+  ],
+  "D2D_FIRST_TOKEN": [
+   1334,
+   1357
+  ],
+  "D2D_TOKEN_PERIOD": [
+   293376,
+   293439
+  ],
+  "D2D_TXDP_C": [
+   167838472,
+   352391699
+  ]
+ },
+ "pair_image_vs_bound_compute_include_before": {
+  "D2D_CAL_C_RX_IMG": [
+   "02a07020035e10002a300c1f",
+   "02a07020035e10002a380c1f"
+  ],
+  "D2D_CAL_K_TX_IMG": [
+   "00087020035e100027680c1f",
+   "00087020035e100027700c1f"
+  ],
+  "D2D_TOKEN_PERIOD": [
+   293376,
+   293439
+  ]
+ },
+ "frame_before": {
+  "F": 5,
+  "H": 1467195,
+  "T_latency_user": 293439,
+  "tokens_per_frame": [
+   5,
+   1,
+   1,
+   1
+  ],
+  "filler_first_starts": [
+   2003,
+   297445,
+   592887
+  ],
+  "token_starts": {
+   "0": [
+    0,
+    293439,
+    586878,
+    880317,
+    1173756
+   ],
+   "1": [
+    2041
+   ],
+   "2": [
+    311504
+   ],
+   "3": [
+    620967
+   ]
+  }
+ },
+ "frame_after": {
+  "F": 5,
+  "H": 1467195,
+  "T_latency_user": 293439,
+  "tokens_per_frame": [
+   5,
+   1,
+   1,
+   1
+  ],
+  "filler_first_starts": [
+   2003,
+   297445,
+   592887
+  ],
+  "token_starts": {
+   "0": [
+    0,
+    293439,
+    586878,
+    880317,
+    1173756
+   ],
+   "1": [
+    2041
+   ],
+   "2": [
+    311504
+   ],
+   "3": [
+    620967
+   ]
+  }
+ }
+}

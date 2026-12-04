@@ -110,6 +110,22 @@ def test_stored_leaf_rows_pass():
         assert V.summary(_stored(n)) == {}, n
 
 
+def test_underpin_footprint_copy_on_an_isolated_pin():
+    """C-VIEW-UNDERPIN-OBS (leaf t31 / t24 sign-off DRC 70-72 M4 EOL): own-wire stub moved into the pin (119 / 131 nm, M4, no neighbour pin) with the old
+    OBS copy of the footprint left under it.  The rule before 12-03 passed these views; the pin metal already blocks, so the copy is removed."""
+    for end in ("0.119", "0.131"):
+        src = lef(["0.000 1.000 0.084 1.024"], pins=("0.000 1.000 %s 1.024" % end,), layer="M4")
+        assert V.summary(src) == {"M4": 1}, end
+        new, rep = V.fix_text(src)
+        assert V.summary(new) == {} and rep["removed"] == 1 and rep["added"] == 0
+        assert V.strip_underpin(new) == (new, {})
+
+
+def test_underpin_leaves_obstruction_that_runs_on():
+    src = lef(["0.000 1.000 0.084 1.024", "0.084 1.000 0.300 1.024"], pins=("0.000 1.000 0.119 1.024",), layer="M4")
+    assert V.strip_underpin(src)[1] == {}
+
+
 def test_every_stored_row_passes_or_is_not_applied(tmp_path, monkeypatch):
     """close by construction: porous_views never applies a stored row that fails the rule"""
     monkeypatch.setenv(PV.ENV, "all")
@@ -174,3 +190,30 @@ def test_check_with_core_flags_a_power_port_without_core_metal(tmp_path, capsys)
     core["pg"]["POWER"].append(["M5", 3.0, 1.0, 3.024, 9.0])
     (tmp_path / "self.json").write_text(json.dumps(core))
     assert V.main(["check", str(tmp_path / "v.lef"), "--core", str(tmp_path / "self.json")]) == 0
+
+
+def test_reparent_stubs_moves_own_conductor_only():
+    lef = """MACRO m
+  SIZE 10 BY 10 ;
+  PIN a
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT 0.000 1.000 0.084 1.024 ;
+    END
+  END a
+  OBS
+    LAYER M4 ;
+      RECT 0.084 1.000 0.195 1.024 ;
+      RECT 0.195 1.000 0.266 1.024 ;
+      RECT 0.084 2.000 0.195 2.024 ;
+      RECT 0.266 1.000 5.000 1.024 ;
+  END
+END m
+"""
+    new, n = V.reparent_stubs(lef)
+    assert n == {"M4": 2}
+    head, obs = new.split("  OBS\n")
+    assert "0.084 1.000 0.195" in head and "0.195 1.000 0.266" in head
+    assert "0.084 2.000" in obs and "0.266 1.000 5.000" in obs
+    assert sorted(l.split()[1:] for l in new.splitlines() if "RECT" in l) == sorted(l.split()[1:] for l in lef.splitlines() if "RECT" in l)

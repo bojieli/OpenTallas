@@ -2,6 +2,7 @@
 python3 -m pytest -q tools/die_plan/test_gen_phys_core_pg_connect.py"""
 import copy
 import filecmp
+import json
 import sys
 import tempfile
 from pathlib import Path
@@ -12,6 +13,7 @@ import pytest
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import gen_phys  # noqa: E402
+import kit_preflight  # noqa: E402
 import schema  # noqa: E402
 from test_g2 import PAIR  # noqa: E402
 
@@ -153,10 +155,11 @@ def test_default_on_when_unset_and_skips_unlandable_view():
         Q = _P(d, vdd=None, vss=None)
         del Q.types["hd"]["core_pg_connect"]
         mq = gen_phys.type_macros(Q, "hd")
-        for flag in (None, True):          # PG-CORECONN-4: no supply pin geometry is a generation error, never a skip
-            Q.types["hd"]["core_pg_connect"] = flag
-            with pytest.raises(ValueError, match="no connect rule reaches"):
-                gen_phys.core_pg_grids(Q, "hd", mq)
+        txt = "\n".join(gen_phys.core_pg_grids(Q, "hd", mq))
+        assert "# PG-CORECONN-2 (default-on): macro u_b.g_cv[0].u_eA skipped" in txt
+        Q.types["hd"]["core_pg_connect"] = True
+        with pytest.raises(ValueError):
+            gen_phys.core_pg_grids(Q, "hd", mq)
 
 
 def _obs(d, rects, name="core"):
@@ -210,27 +213,44 @@ def test_polygon_obs_blankets_like_rects():
     assert gen_phys._polygon_slabs([(0, 0), (4, 0), (4, 2), (2, 2), (2, 4), (0, 4)]) == [(0, 0, 4, 2), (0, 2, 2, 4)]
 
 
-@pytest.mark.parametrize("flag,obs,ok", [(None, [], True), (None, BETWEEN, True), (None, ["0 0 20 10"], False),
-                                         (None, ALIGNED, False), (True, ALIGNED, False), (False, [], False)])
-def test_kit_generation_never_leaves_a_hard_core_unpowered(monkeypatch, flag, obs, ok):
-    """Generator level (write_type_kit): the default kit lands the core's pins; a core no strap reaches, or a type
-    switching the grid off while it places a hard core, fails generation."""
+@pytest.mark.parametrize("flag,obs,why", [
+    (None, [], None), (None, BETWEEN, None),
+    (None, ["0 0 20 10"], "no tile M6 strap reaches the pins at this placement; no macro grid"),
+    (None, ALIGNED, "no tile M6 strap reaches the pins at this placement; no macro grid"),
+    (True, ALIGNED, "no tile M6 strap reaches the pins at this placement; macro grid emitted"),
+    (False, [], "no macro grid; core_pg_connect=false"),
+    (None, "nopins", "no connect layer; no macro grid")])
+def test_kit_generation_reports_unreachable_macros_and_never_refuses(monkeypatch, capsys, flag, obs, why):
+    """Generator level (write_type_kit): the default kit lands a reachable core's pins with no finding; a core no
+    strap reaches, without a connect layer, or under core_pg_connect: false generates all the same, with the warning
+    line, pg_macro_reach.json and the kit_preflight report."""
     P = schema.Plan(copy.deepcopy(PAIR))
     with tempfile.TemporaryDirectory() as d:
-        mac = _one(d, obs)
+        if obs == "nopins":
+            mac = [("u_core", "core", _lef(d, "core", None, None), None, 10.0, 20.0, "R0")]
+        else:
+            mac = _one(d, obs)
         if flag is not None:
             P.types["fa"]["core_pg_connect"] = flag
         lib = Path(d) / "core_tt.lib"
         lib.write_text("library (core_tt) {\n  cell (core) {\n    area : 200 ;\n  }\n}\n")
         (Path(d) / "core_ff.lib").write_text(lib.read_text().replace("core_tt", "core_ff"))
         monkeypatch.setattr(gen_phys, "type_macros", lambda P_, tn, root=None: [mac[0][:3] + (str(lib),) + mac[0][4:]])
-        run = lambda: gen_phys.write_type_kit(P, "fa", Path(d) / "kit", [])
-        if not ok:
-            with pytest.raises(ValueError, match="no tile strap reaches|unconnected"):
-                run()
+        gen_phys.write_type_kit(P, "fa", Path(d) / "kit", [])
+        kd = Path(d) / "kit/fa"
+        pdn, err = (kd / "pdn.tcl").read_text(), capsys.readouterr().err
+        report = [l for l in kit_preflight.macro_pg_connect(kd) if l.startswith("PG-MACRO-UNREACHABLE")]
+        if why is None:
+            assert "add_pdn_connect -grid {core_pg_M5} -layers {M5 M6}" in pdn
+            assert not (kd / "pg_macro_reach.json").exists() and "PG-MACRO-UNREACHABLE" not in err and not report
             return
-        run()
-        assert "add_pdn_connect -grid {core_pg_M5} -layers {M5 M6}" in (Path(d) / "kit/fa/pdn.tcl").read_text()
+        f, = json.loads((kd / "pg_macro_reach.json").read_text())["findings"]
+        assert (f["type"], f["macro"], f["master"], f["net"]) == ("fa", "u_core", "core", "VDD/VSS")
+        assert why in f["reason"]
+        assert report == [gen_phys.core_pg_reach_line(f)] and report[0] in err.splitlines()
+        assert ("add_pdn_connect -grid {core_pg_M5}" in pdn) == (flag is True)
+        if flag is None:
+            assert "# PG-CORECONN-2 (default-on): macro u_core skipped" in pdn
 
 
 def _m7_lef(d, name="m7top", m6=False, obs_m7=True):

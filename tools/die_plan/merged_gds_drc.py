@@ -25,12 +25,18 @@ import json
 import os
 import re
 import shlex
+import shutil
 import subprocess
 import sys
 from xml.etree import ElementTree
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+try:
+    import view_sources as VS  # noqa: E402
+except ImportError:                      # a tool copy without it: no database is known, everything behaves as before
+    VS = None
 
 HERE = Path(__file__).resolve().parent
 PYA = HERE / "merged_gds_drc_pya.py"
@@ -68,6 +74,13 @@ WINDOW_MARGIN_UM = 5.0
 PINNED_BEOL_DECK_SHA256 = "d8b963c69872510159604162dd0c0585d97ea58e51940b2cabffed20fdd50ea9"
 DEFAULT_HALO_UM = 1.0          # F5: the only halo the gate accepts (verdicts record it; gate_check compares)
 MAX_HALO_UM = WINDOW_MARGIN_UM  # no marker exists outside the window, so a larger halo is meaningless and a negative one empties the HARDCORE zone
+
+
+# tool_sha256 of the merged_gds_drc.py + merged_gds_drc_pya.py this change replaced: a verdict they wrote stays valid while its
+# other bindings hold (the digest flags must not turn a PASS into NOT RUN).  AT LANDING it must still be main's value.
+# A SET: if main changes either file before landing, append main's digest (test_merged_report_only checks it).
+PRIOR_TOOL_SHA256 = {"9fb0b747b1491cfea5fea09189e9266a8cfcc3dc1f257f256899af36ec58d0d8",
+                     "cffa411baa2bbd72f82e9b95055c5f3013e9f1f48dc71bb69dc1090b2aa725c8"}     # f5d86f3007e (core ODBs by digest)
 
 
 def tool_sha256():
@@ -378,7 +391,8 @@ def run(a):
     validate_run_args(a, [m for m, _ in cores])
     meta = dict(parent_def=os.path.realpath(a.parent_def), parent_def_sha256=sha256_file(a.parent_def), allow_empty=a.allow_empty or "",
                 halo_um=float(a.halo_um), deck=getattr(a, "deck", "beol"), cores=sorted(m for m, _ in cores),
-                tool_sha256=tool_sha256(), core_sha256={m: sha256_file(src) for m, src in cores})
+                tool_sha256=tool_sha256(), core_sha256={m: sha256_file(src) for m, src in cores},
+                core_db_sha256={m: core_db_sha(src) for m, src in cores})
     (out / "run_meta.json").write_text(json.dumps(meta, indent=1))
     try:
         return _run(a, out, cores)
@@ -425,8 +439,27 @@ def _run(a, out, cores):
     return verdict(a)
 
 
+def core_odb_stores(master, sha):
+    """host-local copies of a signed core ODB, found by content: <core-GDS pack>/odb/<master>__<sha[:12]>.odb, the merged-DRC core cache"""
+    import glob
+    got = [d / "odb" / ("%s__%s.odb" % (master, sha[:12])) for d in pack_dirs()]
+    return got + [Path(x) for x in sorted(glob.glob("/srv/opentallas-scratch*/claude/MERGED-DRC/core/%s__%s/6_final.odb" % (master, sha[:8])))]
+
+
+def core_odb_of(master, meta):
+    """the core ODB a <gds>.gds.json names: its db path, else any host-local copy with db_sha256; a file with other bytes is never used"""
+    db, sha = meta.get("db"), meta.get("db_sha256")
+    cand = [Path(db)] if db and str(db).endswith(".odb") else []
+    if sha:
+        cand += core_odb_stores(master, sha)
+    for p in cand:
+        if p.is_file() and (not sha or sha256_file(p) == sha):
+            return str(p)
+    return None
+
+
 def core_odbs(cores):
-    """{master: signed core ODB} from each core GDS's <gds>.gds.json (core_gds writes db=...); only ODBs that exist on this host"""
+    """{master: signed core ODB} from each core GDS's <gds>.gds.json (core_gds writes db= and db_sha256=); only ODBs that exist on this host"""
     got = {}
     for m, g in cores:
         if str(g).endswith(".odb") and os.path.isfile(g):      # COREGDS-R2: merged_drc_record passes the signed core ODB itself (no <gds>.json beside it)
@@ -434,16 +467,29 @@ def core_odbs(cores):
             continue
         meta = Path(str(g) + ".json")
         try:
-            db = json.loads(meta.read_text()).get("db")
+            meta = json.loads(meta.read_text())
         except (OSError, ValueError):
             continue
-        if db and str(db).endswith(".odb") and os.path.isfile(db):
+        db = core_odb_of(m, meta)
+        if db:
             got[m] = db
     extra = os.environ.get("OT_MDRC_CORE_ODB_MAP")        # json {master: signed core odb} for cores whose .gds.json carries no db path
     if extra and os.path.isfile(extra):
         for m, db in json.loads(Path(extra).read_text()).items():
             if os.path.isfile(db) and m in {c for c, _ in cores}:
                 got.setdefault(m, db)
+    return got
+
+
+def _short_masters(out, cores):
+    """the hard-core masters that carry a gating SHORT marker (a marker that names no master counts for every core)"""
+    got = set()
+    for ln in (Path(out) / "new_markers.jsonl").open():
+        if '"category":"SHORT.' not in ln:
+            continue
+        r = json.loads(ln)
+        if r.get("zone", GATING_ZONE) == GATING_ZONE:
+            got |= {r["master"]} if r.get("master") else {m for m, _ in cores}
     return got
 
 
@@ -454,12 +500,16 @@ def _net_witness(a, out, cores):
     if os.environ.get("OT_MDRC_NET_WITNESS") == "0":
         return
     try:
-        if not any('"category":"SHORT.' in ln for ln in (out / "new_markers.jsonl").open()):
+        short = _short_masters(out, cores)
+        if not short:
             return
         import merged_net_witness as NW
         dbs = core_odbs(cores)
-        if not dbs:
-            return
+        miss = sorted(short - set(dbs))
+        if miss:      # HEAD-FULL-DIE/HOSTE 12-03: hd_host_e gated 362 same-pin landings because this was skipped without a word
+            raise RuntimeError("SHORT markers present but no core ODB for %s: the same-pin witness cannot run. Make <core>.gds.json db an existing .odb, "
+                               "or file the signed core ODB as <core-GDS pack>/odb/<master>__<db_sha256[:12]>.odb (core_gds_pack.py odb), "
+                               "or set OT_MDRC_CORE_ODB_MAP" % ", ".join(miss))
         ns = argparse.Namespace(out=str(out), parent_def=a.parent_def, lef=list(a.lef), core=["%s=%s" % kv for kv in dbs.items()],
                                 image=a.image, mem_gb=a.mem_gb, local=a.local)
         if NW.run(ns) not in (0, None) or not (out / "net_witness.json").is_file():
@@ -588,7 +638,7 @@ def selftest(a):
 # COREGDS-R2: every file merged_gds_drc.py needs beside it when it is launched from a kit / ECO dir / queue host; every launch path must copy
 # ALL of them (test_mgd_launch_files.py checks the copy lists).  apply_witness / _net_witness import the two merged_net_witness modules.
 MGD_TOOL_FILES = ("abstract_exact.py", "abstract_detail.py", "kvpc_exact_m45.py", "merged_gds_drc.py", "merged_gds_drc_pya.py",
-                  "merged_net_witness.py", "merged_net_witness_odb.py")
+                  "merged_net_witness.py", "merged_net_witness_odb.py", "view_sources.py")
 
 
 def _short_markers(out):
@@ -608,9 +658,107 @@ def pack_dirs():
     return [Path(x) for x in sorted(glob.glob("/srv/opentallas-scratch*/claude/COREGDS-PACK"))]
 
 
+def _gds_meta(gds):
+    try:
+        meta = json.loads(Path(gds).with_suffix(".gds.json").read_text())
+    except (OSError, ValueError):
+        return {}
+    return meta if isinstance(meta, dict) else {}
+
+
+def core_db_sha(src):
+    """sha256 of the routed ODB a core input stands for: the .odb itself, or db_sha256 of a core GDS's .gds.json; else None"""
+    src = str(src)
+    try:
+        if src.endswith(".odb"):
+            return sha256_file(src)
+        d = str(_gds_meta(src).get("db_sha256") or "") if src.endswith(".gds") else ""
+    except OSError:
+        return None
+    return d if re.fullmatch(r"[0-9a-f]{64}", d) else None
+
+
+_REGISTRY = {}
+
+
+def _view_registry(master):
+    """view_sources entries for one master from the explicit file OT_VIEW_SOURCES (a kit never guesses a tree to walk)"""
+    env = os.environ.get("OT_VIEW_SOURCES")
+    if not env:
+        return []
+    if (env, master) not in _REGISTRY:
+        _REGISTRY[(env, master)] = [e for e in VS.load(env) if e["master"] == master]
+    return _REGISTRY[(env, master)]
+
+
+def view_source(lef):
+    """-> (source ODB sha256 or None, why not) of the bound view `lef`: <view>.odb.sha beside it ("<db sha> <LEF sha> [note]"),
+    else the explicit registry by these LEF bytes / the Liberty beside them.  Never raises: what cannot be read names nothing"""
+    if VS is None:
+        return None, "view_sources.py is not beside this tool"
+    try:
+        lef = Path(lef)
+        master = macro_name(lef)
+        for side in (lef.with_suffix(".odb.sha"), lef.parent / (master + ".odb.sha")):
+            if side.is_file():
+                f = side.read_text().lower().split()
+                if not f or not re.fullmatch(r"[0-9a-f]{64}", f[0]):
+                    return None, "unreadable %s" % side
+                if len(f) < 2 or f[1] != sha256_file(lef):
+                    return None, "%s %s" % (side, "does not say which LEF bytes it is for" if len(f) < 2 else "was written for other LEF bytes")
+                return f[0], None
+        res = VS.resolve(master, _view_registry(master), VS.kit_libs(lef, master), lambda: VS.geom_of_lef(lef.read_text(), master),
+                         sha256_file(lef))
+    except Exception as exc:  # noqa: BLE001 - a flag, never a gate
+        return None, "source database not looked up: %s: %s" % (type(exc).__name__, exc)
+    return (res["odb"], None) if res["odb"] else (None, "view names no source database (no %s.odb.sha): %s" % (master, res["why"]))
+
+
+def _candidates(lef):
+    """the core GDS a bound view may take, in search order: <view>.gds beside the LEF, then the pack entries of these LEF bytes"""
+    out = [Path(lef).with_suffix(".gds")]
+    try:
+        key = "%s__%s.gds" % (macro_name(lef), sha256_file(lef)[:12])
+    except OSError:
+        key = None
+    if key:
+        out += [d / key for d in pack_dirs()]
+    return [g for g in out if g.is_file()]
+
+
 def core_gds_of(lef):
-    """the real core layout of a bound view: <view>.gds beside the LEF, else the pack entry of exactly this LEF's bytes
-    (master + sha256 prefix, so a stale/other view never matches).  -> Path or None"""
+    """the real core layout of a bound view: the candidate cut from exactly the database the view was cut from when both are
+    known (SIGNOFF-INTEG 12-03), else the first one found as before.  -> Path or None"""
+    found = _candidates(lef)
+    if not found:
+        return None
+    want = view_source(lef)[0]
+    if want:
+        for g in found:
+            if core_db_sha(g) == want and _gds_meta(g).get("view_lef_sha256") in (None, sha256_file(lef)):
+                return g
+    return found[0]
+
+
+def core_flag(lef, gds):
+    """what is known about the layout `gds` filling the view `lef`: exact true / false / unknown with both database shas"""
+    want, why = view_source(lef)
+    got = core_db_sha(gds) if gds else None
+    exact = "unknown" if not want or not got else "true" if want == got else "false"
+    out = dict(exact=exact, view_db=want, core_db=got)
+    if why:
+        out["why"] = why
+    return out
+
+
+def exact_of(flags):
+    """one flag for a set of cores: false if any is, else unknown if any is, else true"""
+    got = {f["exact"] for f in flags.values()}
+    return "false" if "false" in got else "unknown" if "unknown" in got else "true"
+
+
+def _first_gds_of(lef):
+    """the layout chosen before databases were known: <view>.gds beside the LEF, else the first pack entry"""
     g = Path(lef).with_suffix(".gds")
     if g.is_file():
         return g
@@ -624,28 +772,44 @@ def core_gds_of(lef):
     return None
 
 
-def kit_plan(kit):
-    """-> dict(required, gated views, cores [(master, gds)], lefs, allow_empty, parent_def, design) for a kit dir"""
-    kit = Path(kit)
-    lefs = sorted(str(p) for p in (kit / "macros").glob("*.lef")) if (kit / "macros").is_dir() else []
-    gated = [l for l in lefs if needs_gate(l)]
-    cores, empty = [], []
+def _selection(lefs, choose):
+    """(cores, allow_empty regex, {master: (lef, gds)}) of one way of choosing the core layouts"""
+    cores, empty, used = [], [], {}
     for l in lefs:
         m = macro_name(l)
-        g = core_gds_of(l)
+        g = choose(l)
         if g is not None:
             cores.append((m, str(g)))
             empty += [re.escape(c) for c in nested_memories(g)]
+            used[m] = (l, str(g))
         else:
             empty.append(re.escape(m))
+    return cores, "|".join(sorted(set(empty), key=empty.index)) or "", used
+
+
+def kit_plan(kit):
+    """-> dict(required, gated views, cores [(master, gds)], lefs, allow_empty, parent_def, design, exact, core_exact) for a kit
+    dir; first_selection = (cores, allow_empty) as chosen without database knowledge, when that differs"""
+    kit = Path(kit)
+    lefs = sorted(str(p) for p in (kit / "macros").glob("*.lef")) if (kit / "macros").is_dir() else []
+    gated = [l for l in lefs if needs_gate(l)]
+    first, first_empty, first_used = _selection(lefs, _first_gds_of)
+    try:
+        cores, allow_empty, used = _selection(lefs, core_gds_of)
+    except Exception:  # noqa: BLE001 - an exact layout that cannot be read is not picked
+        cores, allow_empty, used = first, first_empty, first_used
+    flags = {m: core_flag(l, g) for m, (l, g) in used.items()}
+    extra = dict(exact=exact_of(flags), core_exact=flags)
+    if (first, first_empty) != (cores, allow_empty):
+        extra["first_selection"] = dict(cores=first, allow_empty=first_empty)
     design = None
     cfg = kit / "config.mk"
     if cfg.is_file():
         mm = re.search(r"^export\s+DESIGN_NAME\s*\??=\s*(\S+)", cfg.read_text(), re.M)
         design = mm.group(1) if mm else None
     defs = sorted(kit.glob("run/results/asap7/*/base/6_final.def"))
-    return dict(required=bool(gated), gated=gated, cores=cores, lefs=lefs, allow_empty="|".join(sorted(set(empty), key=empty.index)) or "",
-                parent_def=str(defs[-1]) if defs else None, design=design)
+    return dict(required=bool(gated), gated=gated, cores=cores, lefs=lefs, allow_empty=allow_empty,
+                parent_def=str(defs[-1]) if defs else None, design=design, **extra)
 
 
 def nested_memories(gds):
@@ -685,7 +849,40 @@ def kit_run(a):
     ns = argparse.Namespace(parent_def=kp["parent_def"], design=kp["design"], core=["%s=%s" % c for c in kp["cores"]],
                             lef=kp["lefs"], allow_empty=kp["allow_empty"], halo_um=a.halo_um, out=str(out), hier=getattr(a, "hier", False),
                             image=a.image, mem_gb=a.mem_gb, local=a.local, deck=a.deck)
-    return run(ns)
+    alt = kp.get("first_selection")
+    differs = bool(alt) and alt["cores"] != kp["cores"]
+    p = out / "verdict.json"
+    flags = dict(exact=kp["exact"], core_exact=kp["core_exact"])
+    rc, error, raised = None, None, None
+    try:
+        rc = run(ns)
+        got = json.loads(p.read_text()).get("verdict")
+        if got not in ("PASS", "FAIL"):
+            error = "verdict %s: %s" % (got, str(json.loads(p.read_text()).get("problems"))[:300])
+    except Exception as e:  # noqa: BLE001
+        raised, error = e, "%s: %s" % (type(e).__name__, str(e)[:300])
+    if error and differs:                         # the exact pick gave no measured verdict: once more with the usual pick
+        aside = out / "exact_attempt"
+        shutil.rmtree(aside, ignore_errors=True)
+        aside.mkdir()
+        for f in list(out.iterdir()):
+            if f != aside:
+                os.replace(f, aside / f.name)
+        ns.core, ns.allow_empty = ["%s=%s" % tuple(c) for c in alt["cores"]], alt["allow_empty"]
+        views = {macro_name(l): l for l in kp["lefs"]}
+        used = {m: core_flag(views[m], g) for m, g in alt["cores"]}
+        flags = dict(exact="false", core_exact=used, exact_reason="the run with the exact build gave no measured verdict (%s); "
+                     "judged with the usual pick" % error)
+        rc = run(ns)
+    elif raised is not None:
+        raise raised
+    try:                                          # which build each core layout is: flags beside the verdict
+        v = json.loads(p.read_text())
+        v.update(flags)
+        p.write_text(json.dumps(v, indent=1))
+    except (OSError, ValueError):
+        pass
+    return rc
 
 
 def core_gds(a):
@@ -733,14 +930,23 @@ def core_gds(a):
 
 def _binding_ok(v, kp):
     """F4/F5/F6: a PASS counts only for THIS parent DEF, the pinned deck, the fixed halo and the kit-derived allow-empty regex"""
-    try:
-        return (kp.get("parent_def") is not None and v.get("parent_def_sha256") == sha256_file(kp["parent_def"])
-                and v.get("deck_sha256") == PINNED_BEOL_DECK_SHA256 and v.get("deck") == "beol"
-                and v.get("halo_um") == DEFAULT_HALO_UM and v.get("allow_empty") == (kp.get("allow_empty") or "")
-                and v.get("tool_sha256") == tool_sha256()                                   # N2: tool and core GDS content bound too
-                and v.get("core_sha256") == {m: sha256_file(g) for m, g in kp.get("cores", [])})
-    except OSError:
-        return False
+    return _bound_selection(v, kp) is not None
+
+
+def _bound_selection(v, kp):
+    """the (cores, allow_empty) the verdict is bound to: today's choice, or the one made without database knowledge (a database
+    named after the run must not unbind the verdict); None when neither"""
+    for sel in [kp] + ([kp["first_selection"]] if kp.get("first_selection") else []):
+        try:
+            if (kp.get("parent_def") is not None and v.get("parent_def_sha256") == sha256_file(kp["parent_def"])
+                    and v.get("deck_sha256") == PINNED_BEOL_DECK_SHA256 and v.get("deck") == "beol"
+                    and v.get("halo_um") == DEFAULT_HALO_UM and v.get("allow_empty") == (sel.get("allow_empty") or "")
+                    and v.get("tool_sha256") in {tool_sha256()} | PRIOR_TOOL_SHA256       # N2: tool and core GDS content bound too
+                    and v.get("core_sha256") == {m: sha256_file(g) for m, g in sel.get("cores", [])}):
+                return sel
+        except OSError:
+            pass
+    return None
 
 
 def gate_check(kit):
@@ -757,7 +963,15 @@ def gate_check(kit):
     verdict = v.get("verdict")
     if verdict != "FAIL" and (verdict != "PASS" or v.get("mode") != FLAT_MODE or not _binding_ok(v, kp)):
         verdict = "NOT RUN"
-    return dict(verdict=verdict,
+    sel = _bound_selection(v, kp) or kp                   # flags of the layouts the verdict judged
+    views = {}
+    for l in kp.get("lefs") or []:
+        try:
+            views[macro_name(l)] = l
+        except OSError:
+            pass
+    flags = {m: core_flag(views[m], g) for m, g in sel.get("cores", []) if m in views}
+    return dict(verdict=verdict, exact=exact_of(flags), core_exact=flags,
                 problems=v.get("problems"), new_hardcore=v.get("new_hardcore"), new_parent=v.get("new_parent"),
                 new_unchecked=v.get("new_unchecked"), gated=[Path(g).name for g in kp["gated"]], source=str(p))
 

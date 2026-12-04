@@ -1,0 +1,5 @@
+DFF cells {'DFFASRHQNx1': 45, 'DFFHQNx1': 1096} total 1141
+cc   width 15  path depths {2: 15}  source ports {'cci': 15}  bits with single same-index source 15
+so   width 2  path depths {2: 11}  source ports {'e1': 2, 'c1': 2, 'si': 2, 'c0': 2, 'e0': 2, 'nf': 1}  bits with single same-index source 0
+xa   width 283  path depths {2: 283}  source ports {'xai': 283}  bits with single same-index source 283
+xb   width 266  path depths {2: 266}  source ports {'xbi': 266}  bits with single same-index source 266

@@ -1069,6 +1069,18 @@
    ],
    "params": {},
    "source": "signed n6 kit config.mk (no VERILOG_TOP_PARAMS = built with the module defaults), epyc7:/srv/opentallas-scratch2/claude/S81-REGDROP/llf_pg_1126/LLfu/grt_hb4_1126/dsfd_node_LLfu_rn/config.mk; signoff /srv/opentallas-scratch2/claude/S81-REGDROP/llf_pg_1126/LLfu/grt_hb4_1126/dsfd_node_LLfu_rn/signoff/signoff.json verdict SIGNED; routed ODB sha256 in records (S81-INT-R3-VIEWS 11-27, class P-RUNTIME-MANIFEST, E2 HARD_CORE_PARAM_ALL NO_RECORD)"
+  },
+  {
+   "module": "dsfd_node_NNfd",
+   "die": "s81",
+   "lib_contains": "pin_eol_fix_views_1203/dsfd_node_NNfd_63602bf2/",
+   "records": [
+    "63602bf265033b87a7a88971e37689bca2cbd778e583f6e037aeaf0009153ae0",
+    "4bcf0ec3316bb26590502d6e3a7488c3c0241a28d8ffc3756837caf96ea678d8",
+    "b29e33502377482e3589f0677f2ab71a4275cac171f17b4ece7212e2cbdecf9f"
+   ],
+   "params": {},
+   "source": "SIGNED x3 dsfd_node_NNfd core (no VERILOG_TOP_PARAMS, non-parameterized top), epyc13:/srv/opentallas-scratch2/claude/S81-NNCORE/x3/kit/config.mk and signoff/signoff.json; core 4bcf0ec3316b, record b29e33502377"
   }
  ]
 }

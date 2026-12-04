@@ -1,0 +1,85 @@
+{
+ "_default": {
+  "util": 0.55,
+  "sigmax": "M7",
+  "face_flops": true
+ },
+ "kv3_hgcol_o": {
+  "timed_face": {
+   "buses": [
+    "kp_e1_0_o",
+    "kp_e1_1_o",
+    "kp_e3_0_o",
+    "kp_e3_1_o",
+    "kp_e5_0_o",
+    "kp_e5_1_o",
+    "kp_e7_0_o",
+    "kp_e7_1_o",
+    "rel_i"
+   ],
+   "ruling": "REP-KV tile contract (owner-approved KV redesign 2026-12-03)",
+   "reason": "driven directly by the signed head_eighth cores' own port flops (stk kp/kpv/gf); the tile adds no logic; timed through the signed child ETM.  rel_i: one synchronised release into a relay flop at each tap region (timed port -> flop)"
+  },
+  "face_skip": [
+   "rel_i"
+  ],
+  "seam_in_min": "physical/die_plan/qwen_kvsys/tiles/seam/seam_in_min_o.json",
+  "clock_taps": {
+   "core_taps": [
+    [
+     "clk_c1",
+     "u_e1"
+    ],
+    [
+     "clk_c2",
+     "u_e3"
+    ],
+    [
+     "clk_c3",
+     "u_e5"
+    ],
+    [
+     "clk_c4",
+     "u_e7"
+    ]
+   ],
+   "follow": [
+    "^(rel_c|u_rt_|rs0_|rs_)"
+   ]
+  },
+  "ft_pairs": [
+   [
+    "a_ft0_i",
+    "a_ft0_o"
+   ],
+   [
+    "a_ft2_i",
+    "a_ft2_o"
+   ],
+   [
+    "a_ft5_i",
+    "a_ft5_o"
+   ],
+   [
+    "a_bt_i",
+    "a_bt_o"
+   ],
+   [
+    "a_be_i",
+    "a_be_o"
+   ],
+   [
+    "b_ft6_i",
+    "b_ft6_o"
+   ],
+   [
+    "b_r0_i",
+    "b_r0_o"
+   ],
+   [
+    "b_r1_i",
+    "b_r1_o"
+   ]
+  ]
+ }
+}

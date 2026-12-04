@@ -666,6 +666,8 @@ def build(coord, state_dir, here, now=None, hosts=HOSTS):
             h, _, p = f[0].strip().partition(":")
             held_dirs.append((h, p.rstrip("/") + "/", f[2]))
     exports = export_state(here, coord, state_dir)
+    AL = _autoloop(here)
+    looped = AL.owned(coord) if AL else {}
     out = []
     for r in todo:
         die, name = r["die"], r["type"]
@@ -692,7 +694,12 @@ def build(coord, state_dir, here, now=None, hosts=HOSTS):
         eta = m_eta.group(1) if m_eta else "unknown"
         if m_eta and re.match(r"\d{4}-", eta) and eta < time.strftime("%Y-%m-%d %H:%M", time.localtime(now)):
             eta += " (overdue)"
-        if run:
+        al = AL.owned_row(die, [name] + sorted(r["match"]), table=looped) if looped else None
+        if al:                                     # AUTOLOOP/WIRE: the automatic timing loop owns this type
+            owner = AL.OWNER
+        if al and not run:
+            fix = "live: %s (AUTOLOOP)" % AL.describe(al) if al["verdict"] in ("LAUNCHING", "RUNNING") else AL.describe(al)
+        elif run:
             fix = "live: " + "; ".join("%s %s (%s)" % (h, s or "?", lane_of(p) or "?") for h, p, s in run[:3]) + (" +%d" % (len(run) - 3) if len(run) > 3 else "")
         elif die == "hbm" and d.get("parked"):
             fix = "none (parked)"
@@ -710,6 +717,16 @@ def build(coord, state_dir, here, now=None, hosts=HOSTS):
             wave_state=clean("%s/%s/%s %s" % (w.get("status"), w.get("stage"), w.get("class"), stamp(w.get("updated"))), 80) if w else "",
             fix_in_flight=fix, owner_lane=owner, eta=eta, ev=ev))
     return rows, out, bad
+
+
+def _autoloop(here):
+    """tools/autoloop/ledger.py next to this tree, None when the tree has none"""
+    sys.path.insert(0, os.path.join(here, "..", "autoloop"))
+    try:
+        import ledger
+    except ImportError:
+        return None
+    return ledger
 
 
 def kit_name(path):

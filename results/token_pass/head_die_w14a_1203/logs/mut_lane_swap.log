@@ -1,0 +1,11 @@
+MUTATION MUT=3
+DIE_SPINE_RESULT pos0 row21946 bits415570c2 flt0 go_to_result8857
+DIE_SPINE_MISMATCH pos0
+DIE_SPINE_RESULT pos1 row21946 bits415570c2 flt0 go_to_result8857
+DIE_SPINE_MISMATCH pos1
+- /srv/opentallas-scratch2/claude/HEAD-FULL-DIE/FUNC/die/tb.sv:5: Verilog $finish
+TB_DONE cyc 24001
+DIE_SPINE FAIL results2 of2 bad2
+- S i m u l a t i o n   R e p o r t: Verilator 5.050 2026-07-01
+- Verilator: $finish at 48us; walltime 1356.990 s; speed 35.373 ns/s
+- Verilator: cpu 1138.774 s on 1 threads; allocated 34 MB

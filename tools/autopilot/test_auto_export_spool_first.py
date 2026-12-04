@@ -46,6 +46,29 @@ def test_spools_drain_before_and_during_a_slow_scan(tmp_path, monkeypatch):
     assert len(fin) >= 3          # start + every export + the spool re-poll while the scan ran
 
 
+def test_a_scan_longer_than_the_budget_is_still_exported(tmp_path, monkeypatch):
+    monkeypatch.setattr(AE, 'STATE', str(tmp_path))
+    monkeypatch.setattr(AE, 'SPOOL_POLL_S', 0.05)
+    for f in ('write_guard_exported', 'save_ledger'):
+        monkeypatch.setattr(AE, f, lambda *a, **k: None)
+    monkeypatch.setattr(AE, 'finish', lambda L, have: None)
+    monkeypatch.setattr(AE, 'load_ledger', lambda: dict(units={}, last_scan=0))
+    monkeypatch.setattr(AE, 'agi_index', lambda: [])
+    monkeypatch.setattr(AE, 'infer', lambda u, rows: ('s81', u['odb'].split('/')[2], 't', 'hint'))
+    monkeypatch.setattr(AE, 'probe', lambda h, mode, arg, timeout=0: [{p: ('sha-' + p, 10) for p in arg['paths']}])
+    exported = []
+    monkeypatch.setattr(AE, 'export_agi_meta', lambda u: exported.append(u['element']))
+
+    def collect(hosts, scan, spool=True):
+        if scan:
+            time.sleep(1.0)                      # longer than the whole budget
+            return [unit('old', 'scan')]
+        return []
+    monkeypatch.setattr(AE, 'collect', collect)
+    assert AE.drain(argparse.Namespace(hosts='h1', evidence=False, scan=True, list_only=False, budget_s=0.5)) == 0
+    assert exported == ['old']
+
+
 def test_probe_exports_autopilot_closed_copy_of_another_host(tmp_path):
     home = tmp_path / 'home'
     env = dict(os.environ, HOME=str(home))

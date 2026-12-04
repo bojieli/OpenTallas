@@ -108,11 +108,31 @@ class Test(unittest.TestCase):
         again = K.build_request("S81", "t", records(), dict(g, widths=dict(g["widths"], **{"u_t0.xa": 283})), KIT, "plan", 0, {"reports": ["x"]})
         self.assertEqual(C.canonical(req), C.canonical(again))      # same input, same bytes
 
+    def test_unknown_loop_is_fixed(self):
+        recs = records()
+        mp = dict(MPINS, u_t0=MPINS["u_t0"] + [("xai[0]", False)])
+        g = L.analyse(INSTS, NETS + [([("u_y.o[0]$_DFF_P_", "QN")], [("u_t0", "xai[0]")])], mp, [], {}, recs, pos)
+        req = K.build_request("QC", "t", recs, g, KIT)
+        q = next(q for q in req["requests"] if q["evidence"]["loop_true"] == "unknown")
+        self.assertEqual((q["construct"], q["ask"]["x_outside_loop"], q["evidence"]["x_loop_fixed"]), ("stage", True, True))
+        self.assertEqual([a["construct"] for a in q["alternatives"]][:2], ["multicycle", "rate"])
+        self.assertEqual(C.check_request(req), [])
+
     def test_detoured_endpoint_joins_its_bundle(self):
         rows = [dict(fam=f, m=dict(start=dict(inst="u_t0", pin="xa[%d]" % i), end=dict(inst="u_y.o[%d]" % i, pin="D"), sk="macro", ek="flop"))
                 for i, f in enumerate(["RESEAT", "MACRO", "MACRO"])]
         K.absorb_reseat(rows)
         self.assertEqual([r["fam"] for r in rows], ["MACRO"] * 3)
+
+    def test_request_slack_keeps_cycle_boundary_precision(self):
+        for slack, cycles in ((-42.004, 2), (-875.004, 3)):
+            with self.subTest(slack=slack):
+                rec = dict(records()[0], slack=slack)
+                graph = L.analyse(INSTS, NETS, MPINS, [], {}, [rec], pos)
+                req = K.build_request("KV", "t", [rec], graph, KIT)
+                evidence = req["requests"][0]["evidence"]
+                self.assertEqual(evidence["wns_ps"], slack)
+                self.assertEqual(evidence["need_cycles"], cycles)
 
     def test_cycles(self):
         recs = records()
@@ -139,6 +159,34 @@ class Test(unittest.TestCase):
             (k / "tt_paths_cts.tsv").write_text("#tt_path_dump v1 endpoints 1 n 2000\nE\tx/D\t-50.0\t1\t1\t1\t900\t300\t600\t4\ty/QN\tsetup\t1\n")
             doc = M.collect(k, Path(d) / "out")
             self.assertEqual((doc["meta"]["stage"], len(doc["records"])), ("cts", 1))
+
+    def test_rejected_repair_dump_is_not_classified(self):
+        tsv = "#tt_path_dump v1 endpoints 1 n 2000\nE\tx/D\t-50.0\t1\t1\t1\t900\t300\t600\t4\ty/QN\tsetup\t1\n"
+        line = "OT_TT_SETUP_REPAIR %s TT setup wns %s tns %s\n"
+        for after, stale in ((("-180.5", "-2720.0"), True), (("-47.0", "-776.0"), False)):
+            with tempfile.TemporaryDirectory() as d:
+                k, out = Path(d) / "kit", Path(d) / "out"
+                base = k / "run/results/asap7/x/base"
+                base.mkdir(parents=True)
+                (base / "4_cts.odb").write_text("c")
+                (k / "tt_paths_cts.tsv").write_text(tsv)
+                (k / "tt_setup_repair.log").write_text(line % ("before", "-154.06", "-4523.0"))
+                (k / "tt_setup_measure.log").write_text(line % (("measure",) + after))
+                doc = M.collect(k, out)
+                self.assertEqual((bool(doc["meta"].get("stale_paths")), len(doc["records"])), (stale, 0 if stale else 1))
+                if stale:
+                    a = type("A", (), dict(kit="", host="h", rt="", die="KV", type="t", plan="", iter=0))()
+                    self.assertEqual(K.do_build(a, out), 0)
+                    req = C.load_request(str(out / "cut_request.json"))
+                    self.assertEqual((req["requests"], req["summary"]["wns_ps"], req["x_stale_paths"]["repaired_wns_ps"]), ([], -154.06, -180.5))
+
+    def test_every_failing_latch_is_named(self):
+        recs = [dict(pid=str(i), end="b$_DFF_P_/D", slack=-50.0 - i, start="u_fl_%d/q$_DLATCH_N_/Q" % i) for i in range(45)]
+        facts = {r["pid"]: dict(start=dict(port=False, inst="u_fl_%s/q$_DLATCH_N_" % r["pid"], pin="Q", master=LAT, kind="latch", x=0, y=0),
+                                end=dict(port=False, inst="b$_DFF_P_", pin="D", master=DFF, kind="flop", x=1, y=1), derived=False) for r in recs}
+        req = K.build_request("KV", "t", recs, {"facts": facts}, KIT)
+        self.assertEqual(len(req["requests"]), 1)
+        self.assertEqual(len(req["requests"][0]["evidence"]["x_latches"]), 45)
 
     def test_empty_is_valid(self):
         self.assertEqual(K.build_request("KV", "t", [], {}, KIT)["requests"], [])

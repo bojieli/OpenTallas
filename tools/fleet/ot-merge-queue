@@ -44,6 +44,7 @@ import re
 import runpy
 import shlex
 import shutil
+import signal
 import subprocess as S
 import sys
 import threading
@@ -250,8 +251,13 @@ def pack_guard(repo=REPO):
         return n
     try:
         if n > PACK_REPACK:
-            r = git("repack", "-d", "-q", "--geometric=2", "--write-midx", cwd=repo, check=False, timeout=None)
-            log(f"pack guard: {n} packs, geometric repack rc={r.returncode} -> {pack_count(repo)} packs")
+            # Git can remain CPU-active without writing a pack. Bound the entire
+            # repack process group so the queue timer can run the next tick.
+            try:
+                r = run_group(["git", "repack", "-d", "-q", "--geometric=2", "--write-midx"], 900, cwd=repo)
+                log(f"pack guard: {n} packs, geometric repack rc={r.returncode} -> {pack_count(repo)} packs")
+            except S.TimeoutExpired:
+                log(f"pack guard: {n} packs, geometric repack timed out after 900s")
         r = git("multi-pack-index", "write", cwd=repo, check=False, timeout=900)
         log(f"pack guard: {n} packs, multi-pack-index write rc={r.returncode}")
     except Exception as e:                                  # noqa: BLE001 - maintenance never stops the train
@@ -1583,15 +1589,25 @@ def gate_record(full, base, it):
             + ("" if m == base else f" (main since: no overlap)") + f": {r.get('note', '')}")
 
 
-def run_group(cmd, timeout):
-    """shell command in its own process group; on timeout the whole group (sh, ot-run, ssh) is killed, not just the sh"""
-    p = S.Popen(cmd, shell=True, stdout=S.PIPE, stderr=S.PIPE, text=True, cwd="/", start_new_session=True)
+def run_group(cmd, timeout, *, cwd="/", term_grace=15):
+    """Run in a separate process group and terminate its children on timeout."""
+    p = S.Popen(cmd, shell=isinstance(cmd, str), stdout=S.PIPE, stderr=S.PIPE, text=True,
+                cwd=cwd, start_new_session=True)
     try:
         out, err = p.communicate(timeout=timeout)
     except S.TimeoutExpired:
         try:
-            os.killpg(p.pid, 15)
-        except OSError:
+            os.killpg(p.pid, signal.SIGTERM)
+        except ProcessLookupError:
+            pass
+        try:
+            p.communicate(timeout=term_grace)
+        except S.TimeoutExpired:
+            pass
+        # A descendant can outlive the leader and close its output pipes.
+        try:
+            os.killpg(p.pid, signal.SIGKILL)
+        except ProcessLookupError:
             pass
         out, err = p.communicate()
         raise S.TimeoutExpired(cmd, timeout, output=(out or "").encode())

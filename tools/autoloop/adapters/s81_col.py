@@ -3,6 +3,11 @@
 
   s81_col.py probe --type T [--root REPO]
   s81_col.py apply --request cut_request.json --out DIR [--root REPO] [--from PLAN_KIT.sv] [--no-lag-table]
+                   [--die-consumer MANIFEST]   (default off: the response is unchanged without it)
+--die-consumer: the exact block also names the die-level consumer of the lag (tools/s81_dv/frame_lag_regen.py, run by
+bind_s81_current.sh with FRAME_LAG set): its regeneration from this response's lag, its check with one must-fail control
+per word member and for a stale calendar, and the bench mutant of each member (exact_check: x_die_consumer).  Cells of that path no run
+has observed (NOT_EXACT) are declared in x_unobserved: exact_check answers CHECK-BLIND at best, never PASS.
 
 A request bundle is mapped to the frame generator with no per-type table: the start instance named in the bound netlist
 (u_bound.u_u_[r<n>_]<inst>...) is looked up in the plan-kit module <master>_l4_lp_r<n>; a column station (u_t<k>, its
@@ -121,6 +126,40 @@ def probe(a):
     return 0
 
 
+DIE_TOOL = 'tools/s81_dv/frame_lag_regen.py'
+# cells of the die-consumer path no run has observed (measured on col_h9 u_t0): (member suffix, consumer, why).  Never
+# reported exact / PASS.
+NOT_EXACT = (('.cc', 'die:element go pins (14 elements)', 'cc to go: the lock-step never pulses go (DIECOMP/T2)'),
+             ('.cc', 'die:BF f_prog pins (u_e4, u_e8)', 'silent in the lock-step (DIECOMP/T2)'),
+             ('.cc', 'die:u_c* and u_s* pins', 'the bench has no probe on them (DIECOMP/T2)'),
+             ('__payload.o', 'die:as-built frame calendar', 'BF fronts are not scheduled: the dropped payload passed'))
+
+
+def not_exact(members):
+    return [{'member': m, 'consumer': c, 'why': w} for m in members for suffix, c, w in NOT_EXACT if m.endswith(suffix)]
+
+
+def die_consumer(a, req, results, members, env, exact, sh):
+    """opt-in: private lag table of this response, die-level regeneration and its must-fail controls"""
+    import cutreq
+    lagp = os.path.join(os.path.abspath(a.out), 'die_lag.json')
+    resp = {'results': results}
+    table, _ = cutreq.merge_lag(cutreq.empty_lag('S81'), cutreq.response_lag_entries(req, resp), req.get('plan'))
+    cutreq.write_json(table, lagp)
+    drop = 'MUT_DROP=' + ' '.join(members)
+    env.append(drop)                      # prep (and the lock runs) see the member mutants
+    exact['x_prep'] = env + exact['x_prep'][exact['x_prep'].index('bash'):]
+    exact['mutations'] += [{'name': 'drop-' + m, 'argv': sh('lock', 'drop_' + m.replace('.', '_'), exact['x_bench_out']),
+                            'expect': 'FAIL'} for m in members]
+    exact['x_prepare'] = [['{python}', DIE_TOOL, 'regen', '--lag', lagp, '--manifest', a.die_consumer, '--out',
+                           '{out}/die']]
+    exact['x_die_consumer'] = {'tool': DIE_TOOL, 'lag': lagp, 'manifest': a.die_consumer, 'members': members,
+                               'scopes': sorted({e['scope'] for e in table['entries']})}
+    cells = not_exact(members)
+    exact['x_die_consumer'].update(exact=False, not_exact_members=sorted({c['member'] for c in cells}))
+    exact['x_unobserved'] = cells
+
+
 def apply(a):
     sys.path.insert(0, os.path.join(a.root, 'tools/autoloop'))
     import cutreq
@@ -161,6 +200,11 @@ def apply(a):
                 '--map', os.path.join(rel, 'map.json')]
         r = subprocess.run([sys.executable, TOOL] + argv, cwd=a.root, capture_output=True, text=True)
         open(os.path.join(a.out, 'generator.log'), 'w').write(r.stdout + r.stderr)
+        if r.returncode != 0 and 'StageError' not in r.stdout + r.stderr:
+            # not a refusal of the cut: the generator itself could not run (e.g. inputs missing from a sparse checkout)
+            sys.stderr.write((r.stdout + r.stderr)[-2000:])
+            raise SystemExit('s81_col: generator tool error (rc %d), no response written; log %s'
+                             % (r.returncode, os.path.join(a.out, 'generator.log')))
         if r.returncode != 0:
             tail = (r.stdout + r.stderr).strip().splitlines()[-1:] or ['']
             for rid in per:
@@ -194,6 +238,10 @@ def apply(a):
                                    {'name': 'stale-calendar', 'argv': sh('seam', 'stale', bo), 'expect': 'FAIL'}],
                      'lag_table': os.path.join(rel, 'twin', master + '_schedule.json'),
                      'x_prep': sh('prep', bo), 'x_bench_on_framed': sh('seam', 'stg', bo)}
+            if a.die_consumer:
+                exact['x_bench_out'] = bo
+            if a.die_consumer:
+                die_consumer(a, req, results, sorted(c['name'] for c in cut), env, exact, sh)
             rebuild = {'types': [req['type']], 'spec': 'bash tools/autoloop/adapters/s81_col_rebuild.sh %s %s'
                        % (req['type'], new_plan)}
     order = {q['id']: i for i, q in enumerate(req['requests'])}
@@ -207,6 +255,7 @@ def apply(a):
         raise SystemExit('s81_col: response invalid: ' + '; '.join(errs))
     cutreq.write_json(resp, os.path.join(a.out, 'cut_response.json'))
     if stations and not a.no_lag_table:
+        cutreq.record_lock(a.root, req, resp)      # DIECOMP lockfile physical/die_plan/s81/die_lock.json
         p = cutreq.lag_path(a.root, 'S81')
         table, ch = cutreq.merge_lag(cutreq.load_lag(p, 'S81'), cutreq.response_lag_entries(req, resp), req.get('plan'))
         if ch:
@@ -224,6 +273,7 @@ def main(argv=None):
     p = sub.add_parser('probe'); p.add_argument('--type', required=True)
     q = sub.add_parser('apply'); q.add_argument('--request', required=True); q.add_argument('--out', required=True)
     q.add_argument('--no-lag-table', action='store_true')
+    q.add_argument('--die-consumer', metavar='MANIFEST', default=os.environ.get('OT_AUTOLOOP_S81_DIE_CONSUMER', ''))
     for x in (p, q):
         x.add_argument('--root', default=ROOT); x.add_argument('--from', dest='src')
     a = ap.parse_args(argv)

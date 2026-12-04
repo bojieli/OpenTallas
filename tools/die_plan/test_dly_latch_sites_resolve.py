@@ -1,0 +1,54 @@
+"""DLY-SITE-LEAD / DLY-SITE-DRIVE (FRK-DPL 12-03): dly_latch_sites.tcl resolves a table name whose RAM lead index drifted
+and restores a resized latch master.  Mock odb objects in tclsh.
+    python3 -m pytest -q tools/die_plan/test_dly_latch_sites_resolve.py"""
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+TCL = Path(__file__).with_name("dly_latch_sites.tcl")
+
+MOCK = r"""
+proc mkm {n} { proc ::m_$n {op} [list return $n]; return ::m_$n }
+proc mki {id name master} {
+  set ::nm($id) $name; set ::ms($id) $master
+  proc ::$id {op args} [string map [list @ID $id] {
+    switch $op { getName {return $::nm(@ID)} getMaster {return [mkm $::ms(@ID)]} swapMaster {set ::ms(@ID) [string range [lindex $args 0] 4 end]; return 1} }
+  }]
+}
+mki i1 {u_bound.u_fl_pd2_ram_pdram_3_107_sg1/q$_DLATCH_N_} DLLx2_ASAP7_75t_R
+mki i2 {u_bound.u_pd2_ram_pdram_3_107_sg0.q$_DFF_P_} DFFHQNx1_ASAP7_75t_R
+mki i3 {u_bound.u_fl_pd2_ram_pdram_3_9_sg1/q$_DLATCH_N_} DFFLQx4_ASAP7_75t_R
+mki i4 {u_bound.u_pd2_ram_pdram_4_1_sg0.q$_DFF_P_} DFFHQNx1_ASAP7_75t_R
+mki i5 {u_bound.u_pd5_ram_pdram_4_1_sg0.q$_DFF_P_} DFFHQNx1_ASAP7_75t_R
+proc blk {op args} {
+  if {$op eq "getInsts"} {return {i1 i2 i3 i4 i5}}
+  foreach i {i1 i2 i3 i4 i5} { if {$::nm($i) eq [lindex $args 0]} {return $i} }
+  return NULL
+}
+namespace eval ord { proc get_db {} {return ::thedb} }
+proc ::thedb {op n} { return [mkm $n] }
+"""
+
+
+@pytest.mark.skipif(not shutil.which("tclsh"), reason="no tclsh")
+def test_resolve_and_restore(tmp_path):
+    t = tmp_path / "t.tcl"
+    t.write_text(MOCK + f"source {{{TCL}}}\n" + r"""
+puts [ot_dly_site::resolve blk {u_bound.u_fl_pd3_ram_pdram_3_107_sg1/q$_DLATCH_N_}]
+puts [ot_dly_site::resolve blk {u_bound.u_pd3_ram_pdram_3_107_sg0.q$_DFF_P_}]
+puts [ot_dly_site::resolve blk {u_bound.u_pd3_ram_pdram_4_1_sg0.q$_DFF_P_}]
+puts [ot_dly_site::resolve blk {u_bound.u_pd3_ram_pdram_8_1_sg0.q$_DFF_P_}]
+puts [ot_dly_site::restore_master i1 DLLx1_ASAP7_75t_R]
+puts $::ms(i1)
+puts [ot_dly_site::restore_master i3 DLLx1_ASAP7_75t_R]
+puts $::ms(i3)
+""")
+    out = subprocess.run(["tclsh", str(t)], capture_output=True, text=True, check=True).stdout.split("\n")
+    assert out[0] == "u_bound.u_fl_pd2_ram_pdram_3_107_sg1/q$_DLATCH_N_"
+    assert out[1] == "u_bound.u_pd2_ram_pdram_3_107_sg0.q$_DFF_P_"
+    assert out[2] == "u_bound.u_pd3_ram_pdram_4_1_sg0.q$_DFF_P_"      # two candidates: unresolved
+    assert out[3] == "u_bound.u_pd3_ram_pdram_8_1_sg0.q$_DFF_P_"      # none: unresolved
+    assert out[4:6] == ["1", "DLLx1_ASAP7_75t_R"]
+    assert out[6:8] == ["0", "DFFLQx4_ASAP7_75t_R"]                   # a flop swap is not a drive change

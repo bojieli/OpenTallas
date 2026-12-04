@@ -16526,7 +16526,7 @@ LAUNCH_SAFE_PROF = {"n": 0, "active": False, "t": {}}
 # underscore fields of the config (host status, pick charges ...) except the ones the input gates read (LAUNCH_SAFE_KEY_FIELDS).
 LAUNCH_SAFE_CACHEABLE = [None]
 LAUNCH_SAFE_KEY_FIELDS = ("_unblocks", "_alt_spent", "_disk_fall", "_hub_disk_low", "_famcause")
-LAUNCH_GATES = ("scheduler_current", "hub_launch_held", "event_pending_wait", "lbl_launch_refused", "same_input_repeat_refused", "tool_skew_refuse", "struct_stop_gate",
+LAUNCH_GATES = ("scheduler_current", "hub_launch_held", "event_pending_wait", "family_hold_refused", "lbl_launch_refused", "same_input_repeat_refused", "tool_skew_refuse", "struct_stop_gate",
                 "gen_env_outside_tree", "repeat_inputs_now", "fail_key_gate", "live_progressing_attempt", "disk_cap_refusal", "note_unblock_launch")
 
 
@@ -18366,6 +18366,55 @@ def event_pending_wait(AP, cfg, st, die, now=None):
     return True
 
 
+def _family_signed(AP, st, die, patterns, since):
+    """'' or the representative whose sign-off after `since` lifts a family redesign hold: a wave row of the die, or an autopilot job
+    (private representative kits) whose kit path names the representative"""
+    hit = lambda name: any(fnmatch.fnmatchcase(str(name), p) for p in patterns)
+    for r in (st.get("items") or {}).values():
+        if r.get("die") == die and hit(r.get("item")) and "SIGNED" in (r.get("q_status"), r.get("status")) \
+                and float(r.get("updated") or 0) >= since:
+            return str(r.get("item"))
+    try:
+        jobs = json.loads((Path(AP.AP_DIR) / "state.json").read_text()).get("jobs") or {}
+    except (OSError, ValueError, AttributeError, TypeError):
+        return ""
+    for j in jobs.values():
+        if j.get("die") != die or j.get("status") != "SIGNED" or float(j.get("updated") or 0) < since:
+            continue
+        for part in str(j.get("kit") or "").split("/"):
+            if hit(part):
+                return part
+    return ""
+
+
+def family_hold_refused(AP, cfg, st, die, item):
+    """OWNER 12-03: no NEW variant build in a family under redesign until its representative signs off.  cfg family_hold = {name:
+    {die, match: [globs], exempt: [globs of the redesign representatives], lift_on: [globs, default exempt], since, why, lifted}}.
+    Only launch() asks (picks, relaunches, retries, arms): running builds, enqueue, route, sign-off, merged DRC, export, ECO and
+    private lane builds are untouched.  A representative signed after `since` lifts its family (recorded in the state).  True = hold"""
+    for name, f in (cfg.get("family_hold") or {}).items():
+        if not isinstance(f, dict) or f.get("lifted") or f.get("die") != die:
+            continue
+        hit = lambda key: any(fnmatch.fnmatchcase(str(item), p) for p in (f.get(key) or ()))
+        if not hit("match") or hit("exempt"):
+            continue
+        lifted = st.setdefault("family_hold_lifted", {})
+        if lifted.get(name) == f.get("since"):
+            continue
+        rep = _family_signed(AP, st, die, list(f.get("lift_on") or f.get("exempt") or ()), float(f.get("since") or 0))
+        if rep:
+            lifted[name] = f.get("since")
+            AP.log(f"KIT-WAVE FAMILY-REDESIGN-LIFT {name}: representative {rep} signed off; the family launches again")
+            continue
+        seen = st.setdefault("family_hold_seen", {}).setdefault(name, {})
+        if not seen:
+            AP.log(f"KIT-WAVE FAMILY-REDESIGN-HOLD {name}: no new {die} build of this family until its representative signs "
+                   f"({str(f.get('why') or '')[:200]})")
+        seen[str(item)] = time.time()
+        return True
+    return False
+
+
 def active_spec_controller(AP, unit_prefix, spec_path):
     """Find an active hub controller with this exact run-item spec, even if its state row was lost."""
     active = AP.active_unit_set() if hasattr(AP, "active_unit_set") else None
@@ -18624,6 +18673,8 @@ def launch(AP, cfg, st, die, r, hub, delay_s=0.0):
     if hub_launch_held(cfg, die, r.get("item")):          # WAVE-FLOW-R 11-17: the hub floor holds hub writers only
         return None
     if event_pending_wait(AP, cfg, st, die):              # FLEET-WATCH-R5 (FABLE-FLOW-0800 class d)
+        return None
+    if family_hold_refused(AP, cfg, st, die, r.get("item")):   # OWNER 12-03 family redesign hold (not cached: reads the state)
         return None
     LAUNCH_SAFE_CACHEABLE[0] = True                       # TICK-FAST: from here to the attempt lookup every refusal is a function of the key's inputs
     if lbl_launch_refused(AP, cfg, st, die, r):           # LAUNCH-GUARD 11-23 FIX 1: LOOK-BEFORE-LAUNCH from lanes/VIS-COVERAGE.tsv
@@ -20018,6 +20069,7 @@ def reap_ghost_rows(AP, cfg, st, notices, now=None, minutes=GHOST_MIN, jobs=None
 
 
 UNREADABLE_HOST_H = 2.0
+UNREADABLE_HOST_CONFIRM_S = 600
 UNREADABLE_MIRROR_H = 1.0      # one rt-tools mirror stage that long is stuck on any host
 
 
@@ -20081,11 +20133,12 @@ def follow_actual_hosts(AP, cfg, st, now=None, scan=None, limit=HOST_FOLLOW_PER_
 
 def unreadable_host_rows(AP, cfg, st, notices, now=None, hours=UNREADABLE_HOST_H):
     """COORD 11-19 (ghost rows on epyc7: KV kv3_sys_c attempt_5 RUNNING 8.5 h, last log 10:13, no openroad; 7 more S81 ghosts): a RUNNING row whose gen host has no ot-run status
-    row (unreadable: ssh refused / timed out) is UNKNOWN for `hours` (2 h) since its last update and is left alone; after that it is declared INFRA-DEAD: its hub unit is stopped
-    (exact name), the row goes to RETRY-INFRA (free, uncharged) with restage_host = a load-aware gen host, once (infra_dead_n).  No ot-run status at all (hub probe failed) =
-    nothing is known, nothing is touched.  Not HBM.  -> n rows"""
+    row is eligible for INFRA-DEAD only after the row is silent for `hours` (2 h) and independent fleet snapshots show at
+    least ten minutes of host disappearance. The exact hub unit stops and the row enters RETRY-INFRA once (not HBM).
+    A fresh sighting or an unavailable fleet snapshot resets the disappearance window. -> n rows"""
     stt, hub = cfg.get("_otrun_status") or {}, cfg.get("_hub") or ""
     if not stt:
+        st.pop("infra_host_missing_since", None)
         return 0
     try:                                                  # the stop / reap / orphan-scan paths of this tick skip these hosts (wave_jobs.BAD_HOSTS)
         WJ.BAD_HOSTS = {h for h in set(WJ.FLEET) | {h for d_ in (cfg.get("dies") or {}).values() if isinstance(d_, dict) for h in (d_.get("gen_hosts") or [])}
@@ -20093,6 +20146,15 @@ def unreadable_host_rows(AP, cfg, st, notices, now=None, hours=UNREADABLE_HOST_H
     except Exception:
         pass
     now = time.time() if now is None else now
+    missing_since = {h: since for h, since in (st.get("infra_host_missing_since") or {}).items()
+                     if host_unreadable(stt, h, hub)}
+    st["infra_host_missing_since"] = missing_since
+
+    def confirmed_missing(host):
+        if not host or host in (hub, "localhost") or not host_unreadable(stt, host, hub):
+            return False
+        return now - missing_since.setdefault(host, now) >= UNREADABLE_HOST_CONFIRM_S
+
     # a host whose rt-tools mirror holds 3+ rows for over an hour is marked mirror_stuck for 3 h (st.mirror_bad), so the re-picked rows do not roam straight back to it
     mb = st.setdefault("mirror_bad", {})
     cnt = collections.Counter()
@@ -20122,12 +20184,13 @@ def unreadable_host_rows(AP, cfg, st, notices, now=None, hours=UNREADABLE_HOST_H
         mh = re.match(r"rt_mirror(?:_copy|_fin)?_(.+)$", str(r.get("stage") or ""))
         # 12:50 sweep: epyc7 had a status row again (load under 2x) but 156 rows still sat 1.7 h in rt_mirror_copy_epyc7: a tools mirror never takes an hour, so the same mirror stage for 1 h
         # moves the row whatever the host status says (the host is also dropped from the new pick by restage_host != host)
-        mirror_bad = bool(mh and mh.group(1) not in (hub, "localhost")
-                          and ((queued_host_bad(stt, mh.group(1), hub) and age_h >= 0.5) or age_h >= UNREADABLE_MIRROR_H))
+        mirror_host = mh.group(1) if mh else ""
+        mirror_bad = (mirror_host and mirror_host not in (hub, "localhost")
+                      and (age_h >= UNREADABLE_MIRROR_H
+                           or (age_h >= 0.5 and (confirmed_missing(mirror_host)
+                               or (stt.get(mirror_host) and queued_host_bad(stt, mirror_host, hub))))))
         if not mirror_bad:
-            if not host or host in (hub, "localhost") or stt.get(host):
-                continue
-            if age_h < hours:
+            if not confirmed_missing(host) or age_h < hours:
                 continue
         elif not host:
             host = mh.group(1)

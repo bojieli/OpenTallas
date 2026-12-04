@@ -1,0 +1,11 @@
+# AUTOLOOP families under redesign (COORD/OWNER ruling 12-03): no new variant builds until the family's representative signs off.
+# die<TAB>type regex (full match)<TAB>family.  A matching setup-failing type is HELD-REDESIGN: analysed (cut request, adapter, exact check), never rebuilt.
+# Only a representative may rebuild.  THE allowlist (the driver reads it too): hub autopilot/autoloop.json
+# "representatives": {"<family>": [{"type":..,"host":..,"kit":<the owner lane's existing kit dir>, "unit":<its live unit, optional>, "note":..}]}
+# Every other type of these families runs the driver up to the exact check; it stops before REBUILD (exit 30, HELD-REDESIGN).  A family whose representative signed off: "redesign_released": ["<family>"].
+S81	col_.*	s81-column
+S81	ot_s81sl_.*leaf.*	s81-leaf
+S81	(svc|ot_s81sl_svc).*	s81-svc
+S81	(dsdv|ot_s81sl_dsdv).*	s81-dsdv
+S81	(serdes|ot_s81sl_serdes).*	s81-serdes
+KV	.*	kv

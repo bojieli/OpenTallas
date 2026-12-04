@@ -34,6 +34,8 @@ FILES = {
     "hold_pad_hb4.tcl": "physical/common_flow/hold_pad_hb4.tcl",
     "orfs_hold_mm.py": "tools/orfs_hold_mm.py",
     "port_bind_gate.py": "tools/die_plan/port_bind_gate.py",
+    # ABUT-NET 12-03: abutted hard-macro pin nets dont_touch (hold_repair_pre.tcl, face_flops.tcl of hard-core kits)
+    "abut_nets.tcl": "tools/die_plan/abut_nets.tcl",
     "native_bb.py": "tools/die_plan/native_bb.py",
     "lec_completed_transfer.py": "tools/die_plan/lec_completed_transfer.py",
     "lec_completed_reference.py": "tools/die_plan/lec_completed_reference.py",

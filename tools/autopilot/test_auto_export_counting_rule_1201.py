@@ -26,11 +26,11 @@ def test_metadata_only_records_pass():
 def test_only_timing_drc_and_physical_defects_refuse():
     # OWNER 12-03: verdict, profile and every other check are report-only
     assert AE.metadata_only_pass(rec(checks=dict(face_guard=dict(verdict="FAIL"))))
-    assert AE.metadata_only_pass(rec(reasons=["unconstrained: FAIL"]))
+    assert not AE.metadata_only_pass(rec(reasons=["unconstrained: FAIL"]))
     assert AE.metadata_only_pass(rec(profile="full", reasons=[]))
     assert AE.metadata_only_pass(rec("SMELL-MIDSTAGE"))
     assert not AE.metadata_only_pass(rec(reasons=["merged_gds_drc: FAIL 5 markers"]))
-    assert not AE.metadata_only_pass(rec(checks=dict(pg=dict(verdict="FAIL", open_terms=4))))
+    assert AE.metadata_only_pass(rec(checks=dict(pg=dict(verdict="REPORT", open_terms=4))))   # census report-only (COORD 12-03)
     assert not AE.metadata_only_pass(rec(checks=dict(pg_connectivity=dict(verdict="FAIL"))))
     assert not AE.metadata_only_pass(rec(signed_period_ps=1000))
     assert not AE.metadata_only_pass(rec(reasons=["drv: FAIL"], checks=dict(drv=dict(verdict="FAIL"), setup_tt=dict(wns_ps=-43))))
@@ -38,6 +38,23 @@ def test_only_timing_drc_and_physical_defects_refuse():
     assert not AE.metadata_only_pass(rec(checks=dict(drc=dict(count=2))))
     assert not AE.metadata_only_pass(rec(checks=dict(drc={})))
     assert not AE.metadata_only_pass(rec(internal_hold=dict(complete=True, violators=3)))
+
+
+def test_unconstrained_and_masking_lint_block_timing_pass():
+    # COORD 12-03: no constraint = no timing pass; style / unreadable-line lint stays report-only while the STA census passes
+    def lint(*errors, un="PASS"):
+        return rec("SIGNED", [], dict(sdc_lint=dict(verdict="FAIL", errors=list(errors)), unconstrained=dict(verdict=un)))
+    assert not AE.metadata_only_pass(rec(checks=dict(unconstrained=dict(verdict="FAIL", counts=dict(unconstrained=18)))))
+    assert AE.r_minimal_measured(rec(checks=dict(unconstrained=dict(verdict="FAIL"))))
+    for bad in ("forbidden / unknown SDC command (fail-closed): set_false_path -to x", "ports: input a has no min delay",
+                "units/relaxation: clock core_clk period 770.0000 x 1 ps = 770 ps, plan period [833.0] ps"):
+        assert AE.r_minimal_measured(lint(bad)) and not AE.metadata_only_pass(lint(bad))
+    style = ("parse (fail-closed): unbalanced {", "forbidden / unknown SDC command (fail-closed): current_design x",
+             "units/relaxation: clock core_clk period 833.333 x 1 ps = 833.333 ps, plan period [833.0] ps")
+    assert not AE.r_minimal_measured(lint(*style)) and AE.metadata_only_pass(lint(*style))
+    assert AE.r_minimal_measured(lint(*style, un="FAIL"))
+    assert AE.metadata_only_pass(rec(checks=dict(face_guard=dict(verdict="FAIL"))))
+    assert "def timing_masked(rec):" in AE.PROBE
 
 
 def test_build_host_probe_carries_the_same_rule():

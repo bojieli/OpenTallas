@@ -1,0 +1,18 @@
+flop (leaf u_ep = u_bound.u_astk_u_strip_u_strip_g_ep_p_u_ep)	bits	fed_from	sink	requested_site_um (r838 frame unless said)	priority
+u_ep.u_sa.v_sc	1	u_sa emit (seq regs ~586,1100)	u_sc0/u_sc1 r_ce_in (1236,760-807)	~(950,900)	seat
+u_ep.u_sa.g_sc	1	u_sa sg	u_sc0/u_sc1 r_ce_in	~(950,900)	seat
+u_ep.u_sa.gam_sc[3:0]	4	u_sa gm	u_sc0/u_sc1 r_addr_in	~(950,900)	seat
+u_ep.u_sa.k_sc[3:0]	4	u_sa kk	u_sc0/u_sc1 r_addr_in	~(950,900)	seat
+u_ep.scw_d[127:0]	128	u_ep.so_q[153:26] (~556-606,827-985, v1p3r81)	u_sc0/u_sc1 wd_in (1207,739/786)	~(900,850)	seat
+u_ep.scw_a[7:0]	8	u_ep.so_q[24:17]	u_sc0/u_sc1 w_addr_in	~(900,850)	seat
+u_ep.scw_v0	1	u_ep.so_q[13],so_q[25]	u_sc0 w_ce_in	~(900,850)	seat
+u_ep.scw_v1	1	u_ep.so_q[13],so_q[25]	u_sc1 w_ce_in	~(900,850)	seat
+u_ep.se_fq	1	se_f (chain valid_out/err OR)	u_ep.xo[0] face flop	midway valid_out -> xo[0] per type: v3 ~(230,915) with the HGV3 valid_out seat (318,606); r889 ~(610,915); other types: compute from their DB	seat
+u_ep.rawg_hit	1	compare of u_ep.scw_a/scw_v* with u_ep.u_sa.k_sc/gam_sc/v_sc/g_sc	u_ep.f (sticky fault)	none: should land beside the scw_*/u_sa copy seats (compare inputs); check in probe	check
+u_ep.sqg_s[4:0]	5	strap sq (u_bin_i_idhg_Q_N_y/q ~334,780-1060)	u_ep.sqg_mv	none (placer); check in probe	check
+u_ep.sqg_mv	1	sq, u_ep.sqg_s	u_ep.sqg_hit	none; check	check
+u_ep.sqg_hit	1	sqg_mv, start_a, schedule_active (611-623,1135-1147)	u_ep.f	none; check	check
+u_ep.sq_p5[2:0]	3	strap sq	u_ep.first_row, g_ch[*].first_ja (~300,500-670)	~(320,720-850) (balance: seat or STAGEBAL)	balance
+u_ep.sq_p7[2:0]	3	strap sq	u_ep.sq_q7	balance between sq source and sq_q7	balance
+u_ep.eo_s[7:0]	8	strap sq -> EO multiply	u_ep.eo_q (beside exp_age adder 617,1145)	balance between sq source and eo_q	balance
+u_ep.rqw_q[9:0]	10	ri[9:0]	u_e0..u_e3 w_ce_in/w_addr_in (x~1207, y~675-890)	none (one sink cluster); check it lands with the rq data flops	check

@@ -1,0 +1,9 @@
+name	bits	fed_from	sink_cluster	seat_needed	seat_hint
+u_ep.scw_d	128	so_q[153:26]	u_sc0/u_sc1 wd_in (x~1207, y~740-790)	yes (two-pin chain so_q->scw_d->macro)	~2/3 of port-to-macro: midway so_q->macro, about (900,850) (K3 v1p3r81 place: so_q at (556-606,827-985), u_sc at (1207,739/786)); check both hops after place
+u_ep.scw_a	8	so_q[24:17] (sc_wa[7:0])	u_sc0/u_sc1 w_addr_in	yes, with scw_d	same region as scw_d
+u_ep.scw_v0	1	so_q[13],so_q[25]	u_sc0 w_ce_in	yes, with scw_d	same region
+u_ep.scw_v1	1	so_q[13],so_q[25]	u_sc1 w_ce_in	yes, with scw_d	same region
+u_ep.rqw_q	10	ri[9:0] (same D as rq[9:0])	u_e0..u_e3 w_ce_in/w_addr_in (x~1207, y~675-890)	no (one sink cluster; check it lands with rq data flops)	-
+u_ep.rn_q16	1	rst_n	rqw_q[0] RESETN	no	-
+u_ep.se_fq	1	se_f (chain valid_out/err OR)	xo[0] face flop	yes (one source cluster, one sink)	midpoint valid_out->xo[0] per type: v3 about (230,915) with the HGV3 valid_out seat (318,606); r889 about (610,915)
+u_ep.rn_q17	1	rst_n	se_fq RESETN	no	-

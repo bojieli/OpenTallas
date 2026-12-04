@@ -98,6 +98,38 @@ def superseded_holds(path):
     return {k for k, v in by_key.items() if v and all(x == "PASS" for x in v)}
 
 
+def index_held_by_key(dnc_path, verdicts_path):
+    """-> {"INDEX:<die>/<element>/": {odb sha, record sha, ...}} of the records each such merged-DRC HOLD stops: the key names an
+    export with no host directory, so it is resolved through the ledger to exactly those ODBs whose LATEST decisive verdict
+    under that key is a measured FAIL (UNVERIFIABLE / ERROR / no row never hold; another build of the element with a PASS stays
+    counted).  A hold file or ledger that cannot be read holds nothing: the count then reads as it did before these keys."""
+    keys = set()
+    try:
+        with open(dnc_path) as fh:
+            for line in fh:
+                f = line.rstrip("\n").split("\t")
+                if len(f) >= 3 and f[1].strip() == "HOLD" and f[0].startswith("INDEX:") and "KNOWN-DEFECT[C-MERGED-DRC]" in line:
+                    keys.add(f[0].strip().rstrip("/") + "/")
+    except (OSError, UnicodeError):
+        return {}
+    if not keys:
+        return {}
+    try:
+        rows = _rows(verdicts_path)             # a missing / unreadable ledger reads as no rows
+    except UnicodeError:
+        return {}
+    out = {k: set() for k in keys}
+    for odb, f in latest_verdicts(rows).items():
+        k = hold_key(f[2], f[3], f[4])
+        if f[5] == "FAIL" and k in out:
+            out[k] |= {odb} | {r[1] for r in rows if r[0] == odb and r[1]}
+    return out
+
+
+def index_held(dnc_path, verdicts_path):
+    return set().union(*index_held_by_key(dnc_path, verdicts_path).values())
+
+
 def passed(identities, done):
     return any(i and i in done for i in identities)
 

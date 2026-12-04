@@ -7,6 +7,9 @@ Source of truth: hub ~/coord/lanes/handoff/AUTOLOOP/INTERFACE.md.  Stdlib only.
   request_sha(req)                                         -> sha256 of the canonical JSON of the request
   request_key(type, iter, rid)                             -> "<type>/<iter>/<id>"
   response_lag_entries(req, resp) / merge_lag(table, entries)  -> idempotent per request key
+  record_lock(root, req, resp)                             -> write the APPLIED / WIDENED facts into the die lockfile
+                                                              physical/die_plan/<die>/die_lock.json (diecomp.lock.v0, shape
+                                                              of hub handoff/DIECOMP/INPUT-SCHEMA.md); adapters call it
   lookup_family(die, type)                                 -> registry entry of families.json or None
 Unknown keys are errors; an extension key must be named "x_<name>".
 """
@@ -22,6 +25,8 @@ REQUEST_SCHEMA = "autoloop.cut_request.v1"
 RESPONSE_SCHEMA = "autoloop.cut_response.v1"
 LAG_SCHEMA = "autoloop.lag.v1"
 FAMILIES_SCHEMA = "autoloop.families.v1"
+LOCK_SCHEMA = "diecomp.lock.v0"
+LOCK_SCOPES = ("edge", "core_word", "type", "region")
 DIES = ("S81", "KV", "QC", "HEAD")
 FAMILIES = ("FF", "PORT", "MACRO", "LOOP", "RESET", "RESEAT")
 STAGES = ("place", "cts", "grt", "route")
@@ -104,6 +109,7 @@ KINDS = {
     "side": (lambda v: v in ("in", "out"), "'in' or 'out'"),
     "looptrue": (lambda v: v is True or v is False or v == "unknown", "true, false or \"unknown\""),
     "loopk": (lambda v: v is None or (_isint(v) and v >= 0), "null or an integer >= 0"),
+    "any": (lambda v: True, "any value"),
 }
 
 
@@ -282,6 +288,9 @@ def check_response(resp, req=None):
         _obj(errs, "rebuild", rb, {"types": "strlist", "spec": "nstr"})
         if changed and rb.get("types") == []:
             errs.append("rebuild.types: empty although a construct was applied")
+    ab = resp.get("x_asbuilt")
+    if ab is not None:
+        _obj(errs, "x_asbuilt", ab, {"leaf_internal": "nstr"})
     if req is not None:
         for k in ("die", "type", "iter"):
             if resp.get(k) != req.get(k):
@@ -316,12 +325,16 @@ def check_lag(t):
         if k in seen:
             errs.append("%s: duplicate (request, type, scope) %s" % (p, k))
         seen.add(k)
+        if e.get("x_predicted") is False and not (e.get("x_asbuilt") or e.get("x_leaf_internal")):
+            errs.append("%s: x_predicted false without x_asbuilt or x_leaf_internal (a predicted lag reported as as-built)" % p)
+        if e.get("x_predicted") is True and e.get("x_asbuilt"):
+            errs.append("%s: x_predicted true carries x_asbuilt" % p)
         if isinstance(e.get("request"), str) and not re.fullmatch(r"[^/]+/\d+/[^/]+", e["request"]):
             errs.append("%s.request: must be \"<type>/<iter>/<id>\", got %s" % (p, json.dumps(e["request"])))
     return errs
 
 
-CHECKS = {REQUEST_SCHEMA: check_request, RESPONSE_SCHEMA: check_response, LAG_SCHEMA: check_lag}
+CHECKS = {REQUEST_SCHEMA: check_request, RESPONSE_SCHEMA: check_response, LAG_SCHEMA: check_lag}  # the lock: check_lock
 
 
 def validate(obj, schema=None):
@@ -392,17 +405,78 @@ def empty_lag(die, plan=""):
     return {"schema": LAG_SCHEMA, "die": die, "plan": plan, "entries": []}
 
 
+# ---------------------------------------------------------------- measured lag (DIECOMP v1.4)
+MEASURED_SCHEMA = "diecomp.lag.v1"      # the die lag.json read back from the re-bound die (tools/diecomp/kv_lag.py readback)
+
+
+def leaf_internal(resp):
+    ab = resp.get("x_asbuilt")
+    return ab.get("leaf_internal", "") if isinstance(ab, dict) else ""
+
+
+def changes_cycles(resp):
+    """does any applied result claim a cycle / rate / access change?"""
+    return any(l["delta_cycles"] or l["rate"] > 1 or l["access_cycles"] > 1
+               for r in resp["results"] if r["status"] in ("APPLIED", "WIDENED") for l in r.get("lag", []))
+
+
+def read_measured_lag(path, die=None, request_lag=None):
+    """Read the die's as-built lag.json.  The moved set is recomputed from the members' ages (before: base_bound /
+    base_landed, after: bound / landed), never taken from a label or from request + delta.
+    -> {"moved": {lane: delta of the deepest landed age, None for a new member}, "requested": [lanes], "source": shas}"""
+    try:
+        with open(path, "rb") as f:
+            raw = f.read()
+        t = json.loads(raw)
+        if t["schema"] != MEASURED_SCHEMA:
+            raise ValueError("schema %r, expected %s" % (t["schema"], MEASURED_SCHEMA))
+        if die and t["die"] != die:
+            raise ValueError("die %s, expected %s" % (t["die"], die))
+        bind = t["source"]["bus_groups_sha256"]
+        base = t["source"]["base_bus_groups_sha256"]
+        if not bind or not base:
+            raise ValueError("source names no bind")
+        want = t["source"].get("request_lag_sha256")
+        if request_lag is not None and os.path.isfile(request_lag):
+            with open(request_lag, "rb") as f:
+                if want != hashlib.sha256(f.read()).hexdigest():
+                    raise ValueError("read back for another request lag table (stale record)")
+        moved, requested = {}, []
+        if not t["lanes"]:
+            raise ValueError("no lanes")
+        for lane, row in t["lanes"].items():
+            ms = row["members"]
+            diff = [m for m in ms if (m["bound"], m["landed"]) != (m["base_bound"], m["base_landed"])]
+            if bool(diff) != bool(row["moved"]):
+                raise ValueError("lane %s: the label moved=%r disagrees with its ages" % (lane, row["moved"]))
+            if row["requested"]:
+                requested.append(lane)
+            if diff:
+                new = any(m["base_landed"] is None for m in ms)
+                moved[lane] = None if new else max(m["landed"] for m in ms) - max(m["base_landed"] for m in ms)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as e:
+        raise CutError(str(path), ["measured lag: %s: %s" % (type(e).__name__, e)])
+    return {"moved": moved, "requested": sorted(requested),
+            "source": {"bind_sha": bind, "base_bind_sha": base, "ages_sha": hashlib.sha256(raw).hexdigest()}}
+
+
 def response_lag_entries(req, resp):
-    """Table entries of every APPLIED / WIDENED / ALREADY result that states a lag."""
+    """Table entries of every APPLIED / WIDENED / ALREADY result that states a lag.  These are the REQUEST record: each is
+    x_predicted (the die's lag is only what the read-back lag.json says) unless the adapter declares leaf_internal."""
     out = []
     for q in resp["results"]:
         if q["status"] == "REFUSED":
             continue
         args = list(q.get("generator", {}).get("args", []))
         for l in q.get("lag", []):
-            out.append({"type": req["type"], "scope": l["scope"], "delta_cycles": l["delta_cycles"], "rate": l["rate"],
-                        "access_cycles": l["access_cycles"], "request": request_key(req["type"], req["iter"], q["id"]),
-                        "generator_args": args})
+            e = {"type": req["type"], "scope": l["scope"], "delta_cycles": l["delta_cycles"], "rate": l["rate"],
+                 "access_cycles": l["access_cycles"], "request": request_key(req["type"], req["iter"], q["id"]),
+                 "generator_args": args}
+            if leaf_internal(resp):
+                e.update(x_predicted=False, x_leaf_internal=leaf_internal(resp))
+            else:
+                e["x_predicted"] = True
+            out.append(e)
     return out
 
 
@@ -425,6 +499,215 @@ def total_lag(table, type_id, scope):
     """Accumulated (delta_cycles, rate, access_cycles) of one scope over all request keys (iterations add stages)."""
     es = [e for e in table["entries"] if e["type"] == type_id and e["scope"] == scope]
     return (sum(e["delta_cycles"] for e in es), max([e["rate"] for e in es] or [1]), max([e["access_cycles"] for e in es] or [1]))
+
+
+# ---------------------------------------------------------------- die lockfile (diecomp.lock.v0, owned by DIECOMP)
+LOCK_ENTRY = {"abs?": "dict", "scope": "nstr", "type": "nstr", "bundle": "str", "lag_scope": "nstr", "dataflow": "any", "min_stages": "uint",
+              "access_cycles": "posint", "rate": "posint", "reset_stages": "uint", "reseat": "any", "generator": "dict", "sources": "list"}
+
+
+def lock_path(root, die):
+    return os.path.join(root, "physical", "die_plan", DIE_PLAN_DIR[die], "die_lock.json")
+
+
+def empty_lock(die):
+    return {"schema": LOCK_SCHEMA, "die": die, "input_sha": None, "entries": {}}
+
+
+def check_lock(t):
+    errs = []
+    if not _obj(errs, "", t, {"schema": "str", "die": "die", "input_sha": "any", "entries": "dict"}):
+        return errs
+    _schema(errs, t, LOCK_SCHEMA)
+    for k, e in (t.get("entries") if isinstance(t.get("entries"), dict) else {}).items():
+        p = "entries[%s]" % k
+        if not _obj(errs, p, e, LOCK_ENTRY):
+            continue
+        if e.get("scope") not in LOCK_SCOPES:
+            errs.append("%s.scope: must be one of %s" % (p, "|".join(LOCK_SCOPES)))
+        if k != "%s|%s" % (e.get("type"), e.get("lag_scope")):
+            errs.append("%s: key must be \"<type>|<lag_scope>\"" % p)
+        if e.get("reseat") is not None and not isinstance(e.get("reseat"), dict):
+            errs.append("%s.reseat: must be null or an object" % p)
+        keys = []
+        for i, src in enumerate(e.get("sources") if isinstance(e.get("sources"), list) else []):
+            if _obj(errs, "%s.sources[%d]" % (p, i), src, {"request_key": "nstr", "iter": "uint", "request_sha": "str", "delta": "dict", "abs?": "dict"}):
+                keys.append(src.get("request_key"))
+        if not keys or len(set(keys)) != len(keys):
+            errs.append("%s.sources: must be non-empty with each request_key once" % p)
+    return errs
+
+
+def _lock_totals(e):
+    e["sources"].sort(key=lambda s: (s["iter"], s["request_key"]))
+    d = [s["delta"] for s in e["sources"]]
+    e["min_stages"] = sum(x.get("stages", 0) for x in d)
+    e["reset_stages"] = sum(x.get("reset_stages", 0) for x in d)
+    e["access_cycles"] = max([x.get("access_cycles", 1) for x in d] or [1])
+    e["rate"] = max([x.get("rate", 1) for x in d] or [1])
+    seats = [x["reseat"] for x in d if x.get("reseat") is not None]
+    e["reseat"] = seats[-1] if seats else None
+    absolute = [s["abs"] for s in e["sources"] if "abs" in s]
+    e["x_predicted"] = any(s.get("x_predicted", True) for s in e["sources"])
+    built = [s["x_asbuilt"] for s in e["sources"] if "x_asbuilt" in s]
+    if built:
+        e["x_asbuilt"] = built[-1]
+    else:
+        e.pop("x_asbuilt", None)
+    if absolute:      # the knob state the adapter reported after the latest cut; the sums above stay as provisional
+        e["abs"] = absolute[-1]
+    else:
+        e.pop("abs", None)
+
+
+def lock_facts(req, resp, asbuilt=None):
+    """-> [(key, entry fields, source)] of every lag scope of the APPLIED / WIDENED results (REFUSED / ALREADY give none).
+    req = the request the adapter was given (its construct says what delta_cycles counts: stages or reset stages)."""
+    byid = {q["id"]: q for q in req["requests"]}
+    out = []
+    for r in resp["results"]:
+        if r["status"] not in ("APPLIED", "WIDENED"):
+            continue
+        q = byid[r["id"]]
+        names = [b["name"] for b in r["cut"]["bundles"]]
+        for lag in r["lag"]:
+            delta = {}
+            if q["construct"] == "reset":
+                delta["reset_stages"] = lag["delta_cycles"]
+            elif q["construct"] == "stage":
+                delta["stages"] = lag["delta_cycles"]
+            elif q["construct"] == "reseat":
+                delta["reseat"] = copy.deepcopy(q["ask"]["reseat"])
+                if lag["delta_cycles"]:
+                    delta["stages"] = lag["delta_cycles"]
+            if lag["access_cycles"] > 1:
+                delta["access_cycles"] = lag["access_cycles"]
+            if lag["rate"] > 1:
+                delta["rate"] = lag["rate"]
+            kind = lag.get("x_scope_kind") or ("region" if q["construct"] == "reseat" else
+                                               "core_word" if q["family"] == "MACRO" else
+                                               "type" if lag["scope"] == req["type"] else "edge")
+            match = [n for n in names if n and n in lag["scope"]]
+            fields = {"scope": kind, "type": req["type"], "bundle": ",".join(match or names), "lag_scope": lag["scope"],
+                      "dataflow": None, "generator": {"tool": r["generator"]["tool"], "args": list(r["generator"]["args"])}}
+            src = {"request_key": request_key(req["type"], req["iter"], r["id"]), "iter": req["iter"],
+                   "request_sha": request_sha(req), "delta": delta}
+            if asbuilt:
+                src.update(x_predicted=False, x_asbuilt=dict(asbuilt))
+            elif leaf_internal(resp):
+                src.update(x_predicted=False, x_leaf_internal=leaf_internal(resp))
+            else:
+                src["x_predicted"] = True
+            state = lag.get("x_abs", r.get("x_abs"))
+            if state is not None:
+                if not isinstance(state, dict):
+                    raise CutError(RESPONSE_SCHEMA, ["results[%s].x_abs: must be an object (absolute knob state after the cut)" % r["id"]])
+                src["abs"] = copy.deepcopy(state)
+                src["abs"].setdefault("tool_sha", "")
+                src["abs"].setdefault("report_sha", req.get("x_source", {}).get("report_sha", ""))
+            out.append(("%s|%s" % (req["type"], lag["scope"]), fields, src))
+    return out
+
+
+def merge_lock(lock, req, resp, asbuilt=None):
+    """-> (new lock, changed).  Idempotent per request key (its earlier sources are replaced); stages / reset stages are the
+    SUM over distinct request keys, access_cycles / rate the MAX, the last re-seat wins."""
+    new = copy.deepcopy(lock)
+    facts = lock_facts(req, resp, asbuilt)
+    keys = {src["request_key"] for _k, _f, src in facts}
+    touched = set()
+    for k, e in new["entries"].items():
+        n = len(e["sources"])
+        e["sources"] = [s for s in e["sources"] if s["request_key"] not in keys]
+        if len(e["sources"]) != n:
+            touched.add(k)
+    for k, fields, src in facts:
+        e = new["entries"].get(k)
+        if e is None:
+            e = new["entries"][k] = dict(fields, sources=[])
+        elif e.get("dataflow") is not None:
+            fields = dict(fields, dataflow=e["dataflow"])      # the compiler's mapping is kept
+        e.update(fields)
+        mine = [s for s in e["sources"] if s["request_key"] == src["request_key"]]
+        if mine:      # two lag items of one result share the scope
+            for name, v in src["delta"].items():
+                mine[0]["delta"][name] = v
+            if "abs" in src:
+                mine[0]["abs"] = src["abs"]
+        else:
+            e["sources"].append(src)
+        touched.add(k)
+    for k in touched:
+        if new["entries"][k]["sources"]:
+            _lock_totals(new["entries"][k])
+        else:
+            del new["entries"][k]
+    errs = check_lock(new)
+    if errs:
+        raise CutError(LOCK_SCHEMA, errs)
+    return new, canonical(new) != canonical(lock)
+
+
+def lock_text(lock):
+    """sorted keys, one entry per line"""
+    one = lambda v: json.dumps(v, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    body = ",\n".join("  %s:%s" % (one(k), one(lock["entries"][k])) for k in sorted(lock["entries"]))
+    head = ",".join("%s:%s" % (one(k), one(lock[k])) for k in sorted(lock) if k != "entries")
+    return "{%s,\"entries\":{%s}}\n" % (head, "\n" + body + "\n " if body else "")
+
+
+def load_lock(path, die):
+    """missing file -> an empty lock of the die"""
+    if not os.path.exists(path):
+        return empty_lock(die)
+    try:
+        with open(path) as f:
+            t = json.load(f)
+    except (OSError, ValueError) as e:
+        raise CutError(path, ["<file>: %s" % e])
+    errs = check_lock(t)
+    if not errs and t["die"] != die:
+        errs = ["die: lock is for %s, expected %s" % (t["die"], die)]
+    if errs:
+        raise CutError(path, errs)
+    return t
+
+
+def _tool_shas(root, resp):
+    """a result that reports absolute state without the generator's sha gets it from the tool file"""
+    resp = copy.deepcopy(resp)
+    for r in resp.get("results", []):
+        states = [x["x_abs"] for x in [r] + list(r.get("lag", [])) if isinstance(x.get("x_abs"), dict)]
+        tool = r.get("generator", {}).get("tool", "")
+        path = tool if os.path.isabs(tool) else os.path.join(root, tool)
+        if states and tool and os.path.isfile(path):
+            with open(path, "rb") as f:
+                sha = hashlib.sha256(f.read()).hexdigest()
+            for st in states:
+                st.setdefault("tool_sha", sha)
+    return resp
+
+
+def record_lock(root, req, resp, asbuilt=None):
+    """THE call of an adapter after it wrote its response: merge the APPLIED / WIDENED facts into
+    <root>/physical/die_plan/<die>/die_lock.json.  -> (path, changed); nothing is written when nothing changes.
+    Optional: result (or lag item) key "x_abs": {...} = the ABSOLUTE knob state after the cut; stored as entry field
+    "abs" with tool_sha (default: sha256 of generator.tool) and report_sha (default: request x_source.report_sha)."""
+    import fcntl
+    path = lock_path(root, req["die"])
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    fd = os.open(os.path.dirname(path), os.O_RDONLY)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX)
+        new, changed = merge_lock(load_lock(path, req["die"]), req, _tool_shas(root, resp), asbuilt)
+        if changed:
+            tmp = "%s.tmp.%d" % (path, os.getpid())
+            with open(tmp, "w") as f:
+                f.write(lock_text(new))
+            os.replace(tmp, path)
+    finally:
+        os.close(fd)
+    return path, changed
 
 
 # ---------------------------------------------------------------- family registry
