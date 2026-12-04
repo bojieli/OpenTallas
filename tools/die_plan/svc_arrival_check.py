@@ -2,7 +2,18 @@
 """S81 svc score-exchange arrival check (SVC-SCHED/GATE, 2026-12-03).
 
 usage: svc_arrival_check.py BIND_DIR --tree TREE [--baseline bound|asbuilt] [--go-offset N] [--json OUT] [--tsv OUT]
-exit: 0 PASS, 1 FAIL, 2 cannot determine.
+       svc_arrival_check.py BIND_DIR --tree TREE --event-base BASE_PLAN --event-plan PLAN      (publish apply check)
+exit: 0 PASS, 1 FAIL, 2 cannot determine / root GO unproven.  With --event-*: 0 admit, 1 refuse.
+
+What blocks (die s81; SVC-SCHED/GATE2 12-04):
+ * a plan event that touches an svc type / svc lane / the svc latency table, or a gate asked only for svc types (their own
+   readiness): a same-half node mismatch, a torn svc word, an unreadable / unrecognised input or a stale record refuses
+   ROW-READY (row_gate.py) and the tree switch (publish_apply.py apply).
+ * ROOT_GO_UNPROVEN (the E/W GO offset of the root node: no authenticated producer receipt) is reported and does NOT
+   refuse adoption; it means svc functional sign-off / count is not proven (record field functional_signoff_ok).
+ * any other event: report only.
+Not checked here: the P.V / return-tree windows (rs_pvslot*), the compiler dates, equal latency inside the attention
+engines of the two cores, and added stages inside the dn / sx paths of a core (INTERNAL_HOP and FX are constants).
 
 The score exchange (dsdv_svc_sx / dsdv_svc_sx_hrow) is a static schedule: a node adds operand a + operand b when they
 arrive and latches a sticky fault when a_v != b_v (dsdv_svc_sx_hrow.sv "wire mis").  Derivation of the arrival law
@@ -36,9 +47,11 @@ landing 4 + face 1, bind_lane_asbuilt.json) between svc_0's leaf output and svc_
 gather and a scatter word, bus_groups names only the sink cells: the wrapper declares gather before scatter (checked on
 the bound wrapper source), so the lower cell number is the gather.
 
-Bind and row-gate integration is report-only until the bound E/W GO proof can be staged and authenticated.
-bind.py records OUT/bind_svc_arrival.json with the exact plan and landing table SHA. row_gate.py validates that
-identity and reports scope for SVC-touching rows.
+bind.py records OUT/bind_svc_arrival.json with the exact plan and landing table SHA (never reading a claimed GO
+offset). row_gate.py validates that identity and applies the blocking rule above.
+
+Attention displacement per direction = core cut registers (g_cutr, CUT_KR) + att cut (CUT_D) + g_attk (ATT_K), each as
+the bound core text declares it; the rs role ROM is the one the bound rs sources `include.
 
 Inputs, all read: BIND_DIR/bus_groups.json; BIND_DIR/asbuilt.ys (defines, source list); the die netlist in it (instance
 types, link wires); the bound sources (core per slice, cut depth); the role ROMs of the TREE."""
@@ -50,6 +63,7 @@ import sys
 from pathlib import Path
 
 INTERNAL_HOP, FX = 5, 5
+ROOT = "ROOT_GO_UNPROVEN"
 FACES = "nesw"
 KIND_W = {805: "dn", 16: "up", 514: "pr"}
 
@@ -93,6 +107,12 @@ def preprocess(text, defines):
                 d.pop(name, None)
             out.append("")
             continue
+        if on and "`" in line and not s.startswith("`include"):
+            for _ in range(4):                     # object-like macros with a value (`define NAME 4)
+                new = re.sub(r"`(\w+)", lambda x: d[x.group(1)] if re.fullmatch(r"[\w\s+\-*()]+", d.get(x.group(1), "")) else x.group(0), line)
+                if new == line:
+                    break
+                line = new
         out.append(line if on else "")
     return "\n".join(out), d
 
@@ -112,7 +132,7 @@ class Sources:
                 self.incs.append(self.rebase(t[2:]))
             elif re.search(r"\.(sv|v)$", t):
                 files.append(self.rebase(t))
-        self.mods = {}
+        self.mods, self.raw = {}, {}
         for f in files:
             if not f.is_file():
                 continue
@@ -125,6 +145,7 @@ class Sources:
             txt, _ = preprocess(raw, self.defines)
             for m in re.finditer(r"^\s*module\s+(\w+)(.*?)^\s*endmodule", txt, re.M | re.S):
                 self.mods[m.group(1)] = (f, m.group(0))
+                self.raw[m.group(1)] = raw
         need(hasattr(self, "die_text"), "no dv_die netlist in asbuilt.ys")
 
     def rebase(self, p):
@@ -138,8 +159,9 @@ class Sources:
                 return self.tree / mark.strip("/") / p.split(mark, 1)[1]
         return self.tree / q.name
 
-    def header(self, name):
-        for d in self.incs + [self.tree / "rtl/dsrom_sys/s81_dv/svc_rs"]:
+    def header(self, name, near=()):
+        """include resolution order: the including file's directory, then -I, then the tree's svc_rs"""
+        for d in list(near) + self.incs + [self.tree / "rtl/dsrom_sys/s81_dv/svc_rs"]:
             if (d / name).is_file():
                 return d / name
         raise Undetermined(f"role ROM {name} not found")
@@ -170,34 +192,55 @@ def core_of(src, mtype):
         need(cur not in seen, f"wrapper loop at {cur}")
 
 
-def int_expr(expr, defines):
+def int_expr(expr, defines, params=None):
     e = re.sub(r"`(\w+)", lambda m: str(defines.get(m.group(1), "?")), expr)
+    e = re.sub(r"\b[A-Za-z_]\w*\b", lambda m: str((params or {}).get(m.group(0), "?")), e)
     need(re.fullmatch(r"[\d\s+\-*()]+", e), f"cannot evaluate '{expr}'")
     return int(eval(e, {"__builtins__": {}}))
 
 
+def local_params(body, defines):
+    """localparam integer NAME = expr; of a preprocessed module body, those that evaluate"""
+    out = {}
+    for name, expr in re.findall(r"\blocalparam\s+integer\s+(\w+)\s*=\s*([^;,]+?)\s*;", body):
+        try:
+            out[name] = int_expr(expr, defines, out)
+        except (Undetermined, SyntaxError, ValueError):
+            pass
+    return out
+
+
 def cut_of(src, mtype):
-    """(core module, att module, att-side registers each way)"""
+    """(core module, att module, attention-side registers each way)"""
     core, body, att, chain = core_of(src, mtype)
     amod, d = att.group(1), src.defines
-    stray = [k for k in d if re.match(r"OT_SVC_(CUT|ATT_K)", k)
-             and k not in body and k not in ("OT_SVC_ATT_K",)]
-    need(not stray, f"{core}: defines {stray} are not referenced by the core text; depth unknown")
-    depth = 0
+    raw = src.raw.get(core, body)
+    stray = [k for k in d if re.match(r"OT_SVC_(CUT|ATT_K)", k) and k not in raw and k != "OT_SVC_ATT_K"]
+    need(not stray, f"{core}: defines {stray} are not referenced by the core source; depth unknown")
+    lp, depth = local_params(body, d), 0
+
+    def stages(label, name, define):
+        if not re.search(r":\s*%s\b" % label, body):
+            return 0
+        if name in lp:
+            return lp[name]
+        need(define in d, f"{core}: {label} stages present but {name} cannot be evaluated")
+        return int_expr(d[define], d)
+
+    depth += stages("g_cutr", "CUT_KR", "OT_SVC_CUT_KR")          # core registers between cs and the att, both ways
+    depth += stages("g_attk", "AK_K", "OT_SVC_ATT_K")             # plain stages around the att, both ways
     if "att_cut" in amod:
         need(amod in src.mods, f"module {amod} not among the bound sources")
         atext = src.mods[amod][1]
         m = re.search(r"parameter\s+integer\s+CUT_D\s*=\s*(\d+)", atext)
         if m:
-            p = re.search(r"\.CUT_D\s*\(((?:[^()]|\([^()]*\))*)\)", att.group(2) or "")
-            depth = int_expr(p.group(1), d) if p else int(m.group(1))
+            p = re.search(r"\.CUT_D\s*\(((?:[^()]|\((?:[^()]|\([^()]*\))*\))*)\)", att.group(2) or "")
+            depth += int_expr(p.group(1), d, lp) if p else int(m.group(1))
         else:
             need(re.search(r"cq_v\s*<=\s*q_v", atext) and re.search(r"l_v\s*<=\s*a_l_v", atext),
                  f"{amod}: unrecognised cut wrapper")
-            depth = 1
-    elif "g_attk" in body and "OT_SVC_ATT_K" in d:
-        depth = int_expr(d["OT_SVC_ATT_K"], d)
-    elif "OT_SVC_ATT_K" in d:
+            depth += 1
+    elif "OT_SVC_ATT_K" in d and not re.search(r":\s*g_attk\b", body):
         raise Undetermined(f"{core}: OT_SVC_ATT_K defined but the core has no g_attk stages")
     return core, amod, depth
 
@@ -206,7 +249,21 @@ def cut_of(src, mtype):
 def rom_words(text, fn, width):
     body = text[text.index(f"function automatic [{width - 1}:0] {fn}"):]
     body = body[:body.index("endfunction")]
-    return {int(s): int(h, 16) for s, h in re.findall(r"4'd(\d+):\s*%s = %d'h([0-9a-fA-F]+)" % (fn, width), body)}
+    pairs = re.findall(r"4'd(\d+):\s*%s = %d'h([0-9a-fA-F]+)" % (fn, width), body)
+    need(len({s for s, _ in pairs}) == len(pairs), f"{fn}: a sid appears twice in the ROM")
+    return {int(s): int(h, 16) for s, h in pairs}
+
+
+def bound_include(src, pat):
+    """the header names the bound modules really `include (preprocessed), with the including directories"""
+    found = {}
+    for name, (f, body) in src.mods.items():
+        if not re.fullmatch(r"dsdv_svc_rs(_c\w*)?|dsdv_svc_sx(_hrow)?", name):       # the slice's own modules (not the die glue)
+            continue
+        for h in re.findall(r'^\s*`include\s+"(%s)"' % pat, body, re.M):
+            found.setdefault(h, set()).add(f.parent)
+    need(len(found) <= 1, f"bound sources include different role ROMs: {sorted(found)}")
+    return next(iter(found.items()), (None, set()))
 
 
 def load_roles(src):
@@ -214,18 +271,25 @@ def load_roles(src):
     g72 = "_group72" if "OT_SVC_GROUP72" in d else ""
     h8 = "_h8" if "OT_SVC_H8" in d else ""
     mut = "_mut_order" if "DSDV_SX_MUT_ORDER" in d else ""
-    rsf = src.header(f"dsdv_svc_rs_roles{g72}.svh")
-    sxf = src.header(f"dsdv_svc_sx_roles{mut}{g72}{h8}.svh")
-    rst, sxt = rsf.read_text(), sxf.read_text()
+    # the rs ROM is what the slice sources include (dsdv_svc_rs.sv includes the plain one even under OT_SVC_GROUP72);
+    # the sx ROM sits in the hard leaf dsdv_svc_sx_hrow, selected there by these defines
+    rsn, near = bound_include(src, r"dsdv_svc_rs_roles\w*\.svh")
+    sxn, snear = bound_include(src, r"dsdv_svc_sx_roles\w*\.svh")
+    rsf = src.header(rsn or f"dsdv_svc_rs_roles{g72}.svh", sorted(near))
+    sxf = src.header(sxn or f"dsdv_svc_sx_roles{mut}{g72}{h8}.svh", sorted(snear))
+    rst, _ = preprocess(rsf.read_text(), d)
+    sxt, _ = preprocess(sxf.read_text(), d)
     rs, sx = rom_words(rst, "rs_role", 22), rom_words(sxt, "sx_role", 44)
     need(len(rs) == 16 and len(sx) == 16, "role ROMs incomplete")
     hop = int(re.search(r"RS_HOP\s*=\s*(\d+)", rst).group(1))
     pvs = {}
     if "function automatic [9:0] rs_pvslot_all" in rst:
         body = rst[rst.index("function automatic [9:0] rs_pvslot_all"):]
-        body, _ = preprocess(body[:body.index("endfunction")], d)
+        body = body[:body.index("endfunction")]
         pvs = {int(s): int(v) for s, v in re.findall(r"4'd(\d+):\s*rs_pvslot_all = 10'd(\d+)", body)}
-    return dict(rs=rs, sx=sx, hop=hop, pvs=pvs, files=[str(rsf), str(sxf)])
+    files = [str(rsf), str(sxf)]
+    return dict(rs=rs, sx=sx, hop=hop, pvs=pvs, files=files,
+                sha256={f: hashlib.sha256(Path(f).read_bytes()).hexdigest() for f in files})
 
 
 def nbr(s, f):
@@ -441,7 +505,7 @@ def census(tree, roles, m, m0):
     ]
 
 
-def run(bind, tree, baseline="bound", e_off=None):
+def run(bind, tree, baseline="bound", e_off=None, use_go_file=True):
     bind = Path(bind)
     src = Sources(bind, tree)
     roles = load_roles(src)
@@ -475,7 +539,7 @@ def run(bind, tree, baseline="bound", e_off=None):
 
     src_off = "--go-offset" if e_off is not None else None
     gof = bind / "svc_go_arrival.json"
-    if e_off is None and gof.is_file():
+    if use_go_file and e_off is None and gof.is_file():
         e_off, src_off = int(json.loads(gof.read_text())["e_minus_w"]), str(gof)
     m = Model(roles, lane, cut, sin, sout, e_off or 0)
     nodes = m.nodes()
@@ -486,7 +550,7 @@ def run(bind, tree, baseline="bound", e_off=None):
             sign = 1 if "E" in n["a_halves"] else -1
             n["status"] = "UNDETERMINED"
             n["required_e_minus_w"] = -sign * n["diff"]
-            undet.append(dict(code="SVC_ROOT_UNDETERMINED", sid=n["sid"], required_e_minus_w=n["required_e_minus_w"],
+            undet.append(dict(code=ROOT, sid=n["sid"], required_e_minus_w=n["required_e_minus_w"],
                               missing="cs(rsv_11) - cs(rsv_05): GO emission time of u_s_4S (E q pin) relative to u_s_3S (W q pin); "
                                       "not in the bind (give --go-offset or svc_go_arrival.json)"))
         elif n["diff"]:
@@ -495,12 +559,18 @@ def run(bind, tree, baseline="bound", e_off=None):
                                a_terms=n["a_terms"], b_terms=n["b_terms"]))
         else:
             n["status"] = "ALIGNED"
+    if len({u["required_e_minus_w"] for u in undet}) > 1:      # no single GO offset can align them: a real mismatch
+        errors.append(dict(code="SVC_ARRIVAL_MISMATCH", sid=undet[0]["sid"], a=None, b=None, diff=None,
+                           required_e_minus_w=[u["required_e_minus_w"] for u in undet]))
     errors += [dict(code="SVC_TORN_WORD", **t) for t in torn]
     zero = {s: 0 for s in range(16)}
     nominal = roles["hop"] - INTERNAL_HOP
     m0 = Model(roles, lambda k, a, b: nominal, zero, zero, zero, 0)
     verdict = "FAIL" if errors else "UNDETERMINED" if undet else "PASS"
+    # no authenticated producer receipt for the E/W GO offset exists: a given offset is a model, never a proof
     return dict(schema="opentallas.die_plan.svc_arrival.v1", verdict=verdict, baseline=baseline, bind=str(bind),
+                adoption_ok=not errors and baseline == "bound", conditions=[ROOT], functional_signoff_ok=False,
+                rom_sha256=roles["sha256"],
                 tree=str(tree), rom_hop=roles["hop"], rom_files=roles["files"],
                 e_minus_w=e_off, e_minus_w_source=src_off,
                 misaligned_nodes=sum(n["status"] == "MISMATCH" for n in nodes), torn_words=len(torn),
@@ -510,12 +580,13 @@ def run(bind, tree, baseline="bound", e_off=None):
                 census=census(tree, roles, m, m0))
 
 
-def report(bind, tree, baseline="bound", e_off=None):
+def report(bind, tree, baseline="bound", e_off=None, use_go_file=True):
     """run(), with anything that cannot be read or recognised turned into an UNDETERMINED record"""
     try:
-        return run(bind, tree, baseline, e_off)
+        return run(bind, tree, baseline, e_off, use_go_file)
     except Exception as e:  # noqa: BLE001 - a crash is "cannot determine", never a pass
         return dict(schema="opentallas.die_plan.svc_arrival.v1", verdict="UNDETERMINED", bind=str(bind), errors=[],
+                    adoption_ok=False, conditions=[ROOT], functional_signoff_ok=False,
                     undetermined=[dict(code="SVC_ARRIVAL_CANNOT_DETERMINE", reason=f"{type(e).__name__}: {e}")])
 
 
@@ -526,23 +597,32 @@ def groups_sha256(bind_dir):
 
 def bind_check(out, tree, plan_sha256):
     """Record a diagnostic on the exact plan being read by the native bind."""
-    rep = report(out, tree, e_off=None)
+    rep = report(out, tree, e_off=None, use_go_file=False)
     rep["bound_identity"] = {"plan_sha256": plan_sha256, "bus_groups_sha256": groups_sha256(out)}
     path = Path(out) / "bind_svc_arrival.json"
     path.unlink(missing_ok=True)
     path.write_text(json.dumps(rep, indent=1) + "\n")
-    return {k: rep.get(k) for k in ("verdict", "misaligned_nodes", "torn_words")}
+    return {k: rep.get(k) for k in ("verdict", "adoption_ok", "conditions", "misaligned_nodes", "torn_words")}
+
+
+def is_svc(name):
+    return bool(re.search(r"(^|[:_. ])svc(_|\b)", str(name)))
 
 
 def svc_touched(braw, raw, types=()):
     """svc types / svc lanes a plan change touches: changed partition_types, types named by changed lane / port /
-    partition rows (gate_scope.plan_closure), changed lanes with an svc id, and explicitly named types.  Neighbours of
-    touched types do not count."""
+    partition rows (gate_scope.plan_closure), changed lanes / latency tables with an svc name, and an explicit type list
+    made only of svc types.  Neighbours of touched types, and svc types listed beside others, do not count."""
     import gate_scope as GS
-    names = set(types or ())
+    names = set()
+    asked = [str(t) for t in types or () if t]
+    if asked and all(is_svc(t) for t in asked):               # a gate asked only for svc types: their own readiness
+        names |= set(asked)
     bt, nt = braw.get("partition_types") or {}, raw.get("partition_types") or {}
     names |= {t for t in set(bt) | set(nt) if bt.get(t) != nt.get(t)}
-    names |= set(GS.plan_closure(braw, raw)[0])
+    touched, why = GS.plan_closure(braw, raw)
+    names |= set(touched)
+    names |= {w for w in why if w.startswith("global value ") and not w.startswith("global value latency.") and is_svc(w)}
     lane_budgets_base = (braw.get("latency") or {}).get("lanes") or {}
     lane_budgets_new = (raw.get("latency") or {}).get("lanes") or {}
     for key, x, y in (("lanes", braw.get("lanes"), raw.get("lanes")),
@@ -553,21 +633,52 @@ def svc_touched(braw, raw, types=()):
             y = {e.get("id"): e for e in y or [] if isinstance(e, dict)}
         x, y = x or {}, y or {}
         names |= {f"{key}:{k}" for k in set(x) | set(y) if x.get(k) != y.get(k)}
-    return sorted(n for n in names if re.search(r"(^|[:_])svc_", str(n)))
+    la, lb = braw.get("latency") or {}, raw.get("latency") or {}
+    names |= {f"latency.table:{k}" for k in set(la) | set(lb) if k != "lanes" and is_svc(k) and la.get(k) != lb.get(k)}
+    return sorted(n for n in names if is_svc(n))
 
 
 def gate_record(bind_dir, plan_sha256=None):
-    """Return the verdict only for the row's exact bound plan and landing data."""
+    """(adoption admissible, why) only for the row's exact bound plan and landing data.  Fails closed.  ROOT_GO_UNPROVEN
+    does not refuse adoption (see the module text); a mismatch, a torn word or cannot-determine does."""
     try:
         r = json.loads((Path(bind_dir) / "bind_svc_arrival.json").read_text())
-        v = r["verdict"]
+        v, ok, cond = r["verdict"], r["adoption_ok"] is True, r["conditions"]
         if plan_sha256 is not None:
             identity = {"plan_sha256": plan_sha256, "bus_groups_sha256": groups_sha256(bind_dir)}
             if r.get("bound_identity") != identity:
                 return False, "stale SVC arrival record for the plan or bound landing table"
     except (OSError, ValueError, KeyError, TypeError) as e:
         return False, f"no readable SVC arrival record ({type(e).__name__})"
-    return v == "PASS", f"{v}: misaligned nodes {r.get('misaligned_nodes')}, torn words {r.get('torn_words')}"
+    why = f"{v}: misaligned nodes {r.get('misaligned_nodes')}, torn words {r.get('torn_words')}; {', '.join(cond)}"
+    cannot = [u.get("reason") for u in r.get("undetermined") or [] if u.get("reason")]
+    return ok, why + (f"; cannot determine: {cannot[0]}" if cannot else "")
+
+
+def gate_decision(braw, raw, types, bind_dir, plan_sha256):
+    """row_gate: (ROW-READY record, refusal text or None).  bind_dir None = the gate has no bind."""
+    hit = svc_touched(braw, raw, types)
+    ok, why = gate_record(bind_dir, plan_sha256) if bind_dir else (False, "no bind")
+    rec = dict(touched=hit[:40], ok=ok, why=why, blocking=bool(hit), conditions=[ROOT], functional_signoff_ok=False)
+    return rec, f"SVC_ARRIVAL (svc-touching row: {', '.join(hit[:3])}): {why}"[:900] if hit and not ok else None
+
+
+def event_check(bind_dir, tree, base_plan, plan):
+    """publish apply: is the switch base_plan -> plan, built on bind_dir, admissible?  Computed fresh from the bind."""
+    pb = Path(plan).read_bytes()
+    touched = svc_touched(json.loads(Path(base_plan).read_text()), json.loads(pb))
+    rep = report(bind_dir, tree, use_go_file=False)
+    why = (f"{rep['verdict']}: misaligned nodes {rep.get('misaligned_nodes')}, torn words {rep.get('torn_words')}"
+           + "".join(f"; cannot determine: {u['reason']}" for u in rep.get("undetermined", []) if u.get("reason")))
+    ok = rep.get("adoption_ok") is True
+    try:
+        built = json.loads((Path(bind_dir) / "provenance_bind.json").read_text())["provenance"]["plan_sha256"]
+        if built != hashlib.sha256(pb).hexdigest():
+            ok, why = False, f"bind {bind_dir} was built from another plan ({str(built)[:12]}); " + why
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        ok, why = False, f"bind {bind_dir} has no readable plan provenance ({type(e).__name__}); " + why
+    return dict(touched=touched[:40], blocking=bool(touched), ok=ok, admit=ok or not touched, why=why,
+                conditions=rep.get("conditions"))
 
 
 def main(argv=None):
@@ -578,7 +689,13 @@ def main(argv=None):
     ap.add_argument("--go-offset", type=int, help="cs(rsv_11) - cs(rsv_05) in cycles")
     ap.add_argument("--json")
     ap.add_argument("--tsv")
+    ap.add_argument("--event-base", help="the live plan the switch replaces")
+    ap.add_argument("--event-plan", help="the candidate plan")
     a = ap.parse_args(argv)
+    if a.event_base or a.event_plan:
+        r = event_check(a.bind_dir, a.tree, a.event_base, a.event_plan)
+        print("SVC_APPLY " + json.dumps(r))
+        return 0 if r["admit"] else 1
     rep = report(a.bind_dir, a.tree, a.baseline, a.go_offset)
     if a.json:
         Path(a.json).write_text(json.dumps(rep, indent=1) + "\n")
@@ -589,6 +706,7 @@ def main(argv=None):
         Path(a.tsv).write_text("\n".join(rows) + "\n")
     print(f"svc_arrival_check: {rep['verdict']} baseline={a.baseline} misaligned_nodes={rep.get('misaligned_nodes')} "
           f"torn_words={rep.get('torn_words')}")
+    print("   conditions:", ", ".join(rep.get("conditions", [])), "(blocks svc functional sign-off / count only)")
     for u in rep.get("undetermined", []):
         print("  ", u["code"], u.get("reason") or f"sid {u['sid']} needs e_minus_w {u['required_e_minus_w']}")
     for e in rep.get("errors", []):

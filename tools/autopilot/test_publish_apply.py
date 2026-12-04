@@ -899,3 +899,56 @@ def test_bindf_complete_sh_fails_on_a_missing_named_file(tmp_path):
     assert r.returncode != 0 and "BINDF-MISSING" in r.stdout and "gone.sv" in r.stdout
     (d / "bind.f").unlink()
     assert ok().returncode == 0
+
+
+def _svc_obj():
+    return {"marker": {"die": "s81", "tree": "/t/new", "plan": "p/new.json",
+                       "config": {"gen_hosts": ["h1", "h2"], "kit_rtl": {"mode": "bind", "bind_out": "/b"}}}}
+
+
+def test_svc_check_not_applicable_off_s81():
+    assert PA.svc_check({"marker": {"die": "qc"}}, {"plan": "/x"})[0] is None
+
+
+@pytest.mark.parametrize("admit,blocking", [(False, True), (True, True), (True, False)])
+def test_svc_check_runs_on_candidate_host_and_follows_admit(admit, blocking):
+    seen = []
+
+    def run(argv, **kw):
+        seen.append((argv[-2], json.loads(kw["input"])))
+        if argv[-2] == "h1":
+            return types.SimpleNamespace(returncode=255, stdout="", stderr="no route")
+        res = dict(admit=admit, ok=admit and blocking, blocking=blocking, why="w", conditions=["ROOT_GO_UNPROVEN"], touched=["svc_a"])
+        return types.SimpleNamespace(returncode=0, stdout="AP_JSON " + json.dumps(res), stderr="")
+    ok, text = PA.svc_check(_svc_obj(), {"plan": "/t/old/p.json"}, run=run)
+    assert ok is admit and "ROOT_GO_UNPROVEN" in text and [h for h, _ in seen] == ["h1", "h2"]
+    sent = seen[-1][1]
+    assert sent["plan"] == "/t/new/p/new.json" and sent["base_plan"] == "/t/old/p.json" and sent["bind"] == "/b"
+    assert set(sent["sources"]) == {"svc_arrival_check.py", "gate_scope.py"}
+
+
+def test_svc_check_that_cannot_run_refuses():
+    def run(argv, **kw):
+        return types.SimpleNamespace(returncode=255, stdout="", stderr="x")
+    assert PA.svc_check(_svc_obj(), {"plan": "/t/old/p.json"}, run=run)[0] is False
+
+
+def test_svc_boot_runs_the_sent_sources(tmp_path):
+    plan = tmp_path / "p.json"
+    plan.write_text("{}")
+    dp = HERE.parent / "die_plan"
+    payload = json.dumps(dict(bind=str(tmp_path / "none"), tree=str(tmp_path), base_plan=str(plan), plan=str(plan),
+                              sources={n: (dp / n).read_text() for n in ("svc_arrival_check.py", "gate_scope.py")}))
+    r = subprocess.run([sys.executable, "-I", "-c", PA.SVC_BOOT], input=payload, capture_output=True, text=True, check=True)
+    res = json.loads(r.stdout.split("AP_JSON ", 1)[1])
+    assert res["admit"] is True and res["ok"] is False and res["blocking"] is False
+
+
+def test_apply_refuses_when_svc_check_refuses(tmp_path):
+    c = coord(tmp_path)
+    cand = tmp_path / "cand.json"
+    cand.write_text(json.dumps(_svc_obj()))
+    done = []
+    a = argparse.Namespace(coord=str(c), candidate=str(cand), allow_no_post_bind="t", skip_bind_check=True,
+                           svc_check_fn=lambda obj, live, run=None: (False, "FAIL"))
+    assert PA.cmd_apply(a, apply_fn=lambda *x, **k: done.append(1)) == 4 and not done

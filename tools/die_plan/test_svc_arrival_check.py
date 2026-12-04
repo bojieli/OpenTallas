@@ -1,4 +1,5 @@
 """svc_arrival_check on synthetic bus_groups + die netlist + cores, with the tree's real role ROMs."""
+import hashlib
 import json
 import re
 from pathlib import Path
@@ -194,3 +195,133 @@ def test_gate_refuses_reused_arrival_receipt(tmp_path):
     groups = d / "bus_groups.json"
     groups.write_text(groups.read_text() + "\n")
     assert not C.gate_record(d, plan_sha)[0]
+
+
+# ------------------------------------------------------------------ SVC-SCHED/GATE2: what blocks
+PLAN = dict(partition_types={"svc_lo_x": {"a": 1}, "col_y": {"a": 1}},
+            partitions=[{"name": "svc_0", "type": "svc_lo_x"}, {"name": "c0", "type": "col_y"}],
+            lanes=[{"id": "attn__svc_0__svc_1", "n": 1}, {"id": "col__a__b", "n": 1}])
+
+
+def edit(svc):
+    new = json.loads(json.dumps(PLAN))
+    new["lanes"][0 if svc else 1]["n"] = 2
+    return new
+
+
+def decide(d, new, types=(), sha="1" * 64):
+    C.bind_check(d, TREE, "1" * 64)
+    return C.gate_decision(PLAN, new, list(types), d, sha)
+
+
+def test_non_svc_event_on_failing_bind_stays_admissible(tmp_path):
+    rec, refuse = decide(make(tmp_path, lane=3), edit(False))
+    assert refuse is None and rec["ok"] is False and rec["blocking"] is False and rec["touched"] == []
+
+
+def test_non_svc_event_listing_svc_beside_others_stays_admissible(tmp_path):
+    rec, refuse = decide(make(tmp_path, lane=3), edit(False), types=("col_y", "svc_lo_x"))
+    assert refuse is None and rec["blocking"] is False
+
+
+def test_svc_touching_event_on_failing_bind_is_refused(tmp_path):
+    rec, refuse = decide(make(tmp_path, lane=3), edit(True))
+    assert rec["blocking"] and refuse.startswith("SVC_ARRIVAL") and "FAIL" in refuse
+
+
+def test_gate_asked_only_for_svc_types_is_refused(tmp_path):
+    assert decide(make(tmp_path, lane=3), edit(False), types=("svc_lo_x",))[1]
+
+
+def test_torn_word_alone_refuses_svc_event(tmp_path):
+    base = run(make(tmp_path), go_offset=0)[1]
+    a, b = next((int(k[3:5]), int(k[6:8])) for k in base["lanes"] if k.startswith("ss_"))
+    d = make(tmp_path, tear=("ss", a, b))
+    rec, refuse = decide(d, edit(True))
+    assert refuse and "torn words 1" in refuse
+
+
+def test_passing_svc_event_admitted_with_root_unproven_reported(tmp_path):
+    rec, refuse = decide(make(tmp_path), edit(True))
+    assert refuse is None and rec["blocking"] and rec["ok"]
+    assert rec["conditions"] == [C.ROOT] and rec["functional_signoff_ok"] is False and C.ROOT in rec["why"]
+
+
+def test_root_only_undetermined_does_not_refuse_adoption(tmp_path):
+    rep = run(make(tmp_path))[1]
+    assert rep["verdict"] == "UNDETERMINED" and rep["adoption_ok"] is True and rep["functional_signoff_ok"] is False
+
+
+def test_bind_ignores_claimed_go_offset(tmp_path):
+    d = make(tmp_path)
+    (d / "svc_go_arrival.json").write_text(json.dumps({"e_minus_w": 7}))
+    assert C.bind_check(d, TREE, "1" * 64)["adoption_ok"] is True
+
+
+def test_cannot_determine_and_missing_bind_refuse_svc_event_only(tmp_path):
+    d = make(tmp_path, types={3: "dsdv_svc_rs_fv_unknown"})
+    rec, refuse = decide(d, edit(True))
+    assert refuse and "cannot determine" in refuse
+    assert C.gate_decision(PLAN, edit(True), [], None, "1" * 64)[1]
+    assert C.gate_decision(PLAN, edit(False), [], None, "1" * 64)[1] is None
+
+
+def test_event_check_cli(tmp_path):
+    d = make(tmp_path, lane=3)
+    base, new, other = tmp_path / "b.json", tmp_path / "n.json", tmp_path / "x.json"
+    base.write_text(json.dumps(PLAN))
+    new.write_text(json.dumps(edit(True)))
+    other.write_text(json.dumps(edit(False)))
+
+    def cli(p):
+        (d / "provenance_bind.json").write_text(json.dumps(
+            {"provenance": {"plan_sha256": hashlib.sha256(p.read_bytes()).hexdigest()}}))
+        return C.main([str(d), "--tree", str(TREE), "--event-base", str(base), "--event-plan", str(p)])
+    assert cli(new) == 1 and cli(other) == 0
+    good = tmp_path / "good"
+    good.mkdir()
+    d = make(good)
+    assert cli(new) == 0
+    (d / "provenance_bind.json").write_text(json.dumps({"provenance": {"plan_sha256": "0" * 64}}))
+    r = C.event_check(d, TREE, base, new)
+    assert not r["admit"] and "another plan" in r["why"]
+
+
+def test_svc_latency_table_and_global_svc_key_are_touched():
+    assert C.svc_touched({"latency": {"svc_sched": 1}}, {"latency": {"svc_sched": 2}}) == ["latency.table:svc_sched"]
+    assert C.svc_touched({"die": {"svc_hop": 5}}, {"die": {"svc_hop": 8}})
+    assert C.svc_touched({"die": {"hop": 5}}, {"die": {"hop": 8}}) == []
+
+
+def with_core(d):
+    """give the cores the CUT_KR (file-local `define) / OT_SVC_ATT_K stage forms of the bound svc sources"""
+    cores = (d / "cores.sv").read_text()
+    kr = ("`define OT_SVC_CUT_KA 4\n`define OT_SVC_CUT_KR 5\n"
+          "module dsdv_svc_rs_c_hi ();\n    localparam integer CUT_KA = `OT_SVC_CUT_KA;\n"
+          "    localparam integer CUT_KR = `OT_SVC_CUT_KR;\n    for (g = 1; g <= CUT_KR; g++) begin : g_cutr end\n"
+          "    dsdv_svc_att_cut #(.H(8), .CUT_D(1 + CUT_KA)) u_att (.clk(ck));\nendmodule\n"
+          "`undef OT_SVC_CUT_KA\n`undef OT_SVC_CUT_KR\n")
+    cores = re.sub(r"module dsdv_svc_rs_c_hi \(\);.*?endmodule\n", lambda m: kr, cores, flags=re.S)
+    cores = cores.replace("module dsdv_svc_att_cut ();", "module dsdv_svc_att_cut #(parameter integer CUT_D = 1) ();")
+    cores = cores.replace("module dsdv_svc_rs_c ();\n", "module dsdv_svc_rs_c ();\n    localparam integer AK_K = `OT_SVC_ATT_K;\n"
+                          "    for (g = 1; g <= AK_K; g++) begin : g_attk end\n")
+    (d / "cores.sv").write_text(cores)
+    (d / "asbuilt.ys").write_text((d / "asbuilt.ys").read_text().replace("read_slang ", "read_slang -DOT_SVC_ATT_K=10 "))
+
+
+def test_core_cut_registers_and_att_k_are_counted(tmp_path):
+    d = make(tmp_path, cut=tuple(range(1, 16, 2)))
+    with_core(d)
+    rc, rep = run(d, go_offset=0)
+    assert rep.get("slices"), rep.get("undetermined")
+    assert [rep["slices"][f"{s:02d}"]["cut_d"] for s in (0, 1)] == [10, 10]
+    assert rc == 0
+
+
+def test_rs_rom_is_the_one_the_bound_slice_includes(tmp_path):
+    d = make(tmp_path, lane=3, group72=True)
+    cores = (d / "cores.sv").read_text().replace("module dsdv_svc_rs_c ();\n",
+                                                 'module dsdv_svc_rs_c ();\n`include "dsdv_svc_rs_roles.svh"\n')
+    (d / "cores.sv").write_text(cores)
+    rep = run(d, go_offset=0)[1]
+    assert rep["rom_hop"] == 5 and rep["rom_files"][0].endswith("/dsdv_svc_rs_roles.svh")
