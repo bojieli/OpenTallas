@@ -292,6 +292,35 @@ class Adapter(unittest.TestCase):
         self.assertFalse(v["blind"])
         self.assertEqual([u.split(" | ")[2].split(" ")[0] for u in v["unobserved"]], ["PREDICTED-LAG"])
 
+    def test_lane_stage_with_lockup_removal_is_check_blind_not_fail_or_pass(self):
+        """the shape of the live cbn_q00__cldbcda913 request: a lane stage, a core-input lockup and a reset-start hop"""
+        import dieplan
+        import exact_check
+        import qc
+        from test_qc_head import one, request
+        pf = Path(self.tree, "plan.json")
+        p = json.loads(pf.read_text())
+        p["clock"] = {"core_input_lockup": {"no_latch": [], "latch_except_hb4": {"m": {"n_a": 2}},
+                                            "latch_except_hb4_by_type": {TN: {"m": {"n_b": 3}}}}}
+        pf.write_text(json.dumps(p, indent=1) + "\n")
+        Path(self.bind, "provenance_bind.json").write_text(
+            json.dumps({"provenance": {"plan_sha256": hashlib.sha256(pf.read_bytes()).hexdigest()}}))
+        os.environ["AUTOLOOP_CB16_CONFIG"] = str(self.d / "cfg.json")
+        req = request("QC", TN, [one("r1", "u_bin_nb_i00.q", "u_lpad_nb_i00.r[0]"),
+                                 one("r2", "u_bound.u_lk_nk_u_t_0_0_n_b/q[1]$_DLATCH_N_", "u_bound.u_t00", family="MACRO"),
+                                 one("r3", "/cland_fstart_in_na_i00", "u_bound.u_cland_na_i00/t_rst_n")])
+        out = self.d / "mixed"
+        resp = dieplan.run_apply(qc.DIE, req, json.loads(pf.read_text()), str(pf), str(out), str(ROOT), lag_table=False)
+        self.assertEqual([r["status"] for r in resp["results"]], ["WIDENED", "WIDENED", "REFUSED"])
+        v = exact_check.check_response(str(out / "cut_response.json"), str(self.d / "exact"), root=str(ROOT), runner="local")
+        self.assertEqual({k: x["verdict"] for k, x in v["layers"].items() if x["verdict"] != "PASS"}, {}, json.dumps(v)[:4000])
+        self.assertEqual(v["verdict"], "CHECK-BLIND")
+        self.assertFalse(v["blind"])
+        # the lockup removal stays unproven in its own right, not merely behind the predicted lag
+        latch = [c for c in v["coverage"] if c["entry"] == "latch:" + TN]
+        self.assertTrue(latch)
+        self.assertEqual({c["status"] for c in latch}, {"UNOBSERVED"}, latch)
+
     def test_stale_live_table_refuses_the_cut(self):
         shutil.rmtree(self.d / "f")
         self.bind, self.tree = fixture(self.d / "f", 1)
