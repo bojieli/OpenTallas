@@ -54349,3 +54349,44 @@ FAILED [AUTOPILOT 86f693b1af28] 2026-12-03 17:14:45 PST AUTOPILOT -> KIT-WAVE-5:
   [redirect] S7 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-03 17:18 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> S81-CRS4, S81-INT-R3; cc FP-CONVERGE-S81] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): S81 col_h10_r2__t1__cl1f5d6c2a__pv0c1de895 PLACE-GP 63h09m epyc13:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/s81_formg2_hp_parentpilot_m3reserve_1130/private/S81-CRS4/col_h10_r2__t1__cl1f5d6c2a__pv0c1de895_1201081144/gen/col_h10_r2__t1__cl1f5d6c2a__pv0c1de895/vis_review/place-gp-1201-0200PST
   [redirect] S81-CRS4 -> S81-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-03 17:18 PST ORPHAN-WATCH 294 process(es) older than the age limit, ppid 1, lane silent > 12 h on the hub (REPORT ONLY, nothing killed):
+  - epyc2 pid 994076 881 h lane die-hbm-4-probe* (last post never) [HBM/skyhum: parked, never touch]: bash -c until grep -q "KIT rc" /srv/opentallas-scratch2/claude/die-hbm-4-probe*/probe_*/../*.log 2>/dev/null |
+  - intel1 pid 1798299 881 h lane die-hbm-4-probe* (last post never) [HBM/skyhum: parked, never touch]: bash -c until grep -q "KIT rc" /srv/opentallas-scratch2/claude/die-hbm-4-probe*/probe_*/../*.log 2>/dev/null |
+  - intel1 pid 332817 823 h lane die-hbm-36 (last post never) [HBM/skyhum: parked, never touch]: bash -c cd /srv/opentallas-scratch2/claude/die-hbm-36/g2 && until grep -q "OT_DONE\|ERROR" base/part_q_b010/gr
+  - intel1 pid 2995645 797 h lane hbm-cores-kits-36 (last post never) [HBM/skyhum: parked, never touch]: bash -c R=/srv/opentallas-scratch2/claude/hbm-cores-kits-36/query_k; until ls /run_k36mt.log /run_k36mtb.log >
+  - intel1 pid 3021629 797 h lane hbm-cores-kits-36 (last post never) [HBM/skyhum: parked, never touch]: bash -c E=/srv/opentallas-scratch2/claude/hbm-cores-kits-36/hcol_equiv; until grep -q "^rc=" $E/cmp_h1_d1.log;
+  - intel1 pid 3080135 765 h lane tok-qk-2-hbmsrc-1101 (last post never) [HBM/skyhum: parked, never touch]: bash /srv/opentallas-scratch2/claude/tok-qk-2-hbmsrc-1101/source13/sample13.sh /srv/opentallas-scratch2/claude
+  - intel1 pid 3119320 765 h lane die-hbm-57 (last post never) [HBM/skyhum: parked, never touch]: bash -c cd /srv/opentallas-scratch2/claude/die-hbm-57/lat_fix; until ! pgrep -f lat_fix/lat_fix.py >/dev/null;
+  - epyc2 pid 1301219 654 h lane hbm-form-timing-11-vp4 (last post never) [HBM/skyhum: parked, never touch]: bash -c until ! pgrep -f "git clone -q --filter=blob:none hub:/home/ubuntu/OpenTallas repo" >/dev/null; do sle
+  - intel1 pid 3941450 593 h lane hbm-sm-kids (last post never) [HBM/skyhum: parked, never touch]: bash -c until ! pgrep -f "git clone -q --filter=blob:none --sparse --no-checkout hub:OpenTallas repo" >/dev/nu
+  - epyc7 pid 3529193 547 h lane die-hbm-97-channels (last post never) [HBM/skyhum: parked, never touch]: bash -c cd /srv/opentallas-scratch2/claude/die-hbm-97-channels/repo; while pgrep -f "git fetch -q --depth 1 hu
+  - intel1 pid 3988475 544 h lane die-hbm-97-dma (last post never) [HBM/skyhum: parked, never touch]: bash -c while ! grep -q "identity rc" r2/rc.txt 2>/dev/null; do sleep 30; done; ./run_eq_c.sh $PWD/kit_banks.s
+  - epyc9 pid 864212 524 h lane tap-site-1 (last post never) [HBM/skyhum: parked, never touch]: bash -c K=/srv/opentallas-scratch2/claude/tap-site-1/kw/hbm/items/q_su30__physical_v1/attempt_1/gen/q_su30__ph
+  - epyc9 pid 915827 524 h lane tap-site-1 (last post never) [HBM/skyhum: parked, never touch]: bash -c K=/srv/opentallas-scratch2/claude/tap-site-1/kw/hbm/items/q_su30__physical_v1/attempt_1/gen/q_su30__ph
+  - epyc8 pid 430363 523 h lane explorer-2 (last post never): /srv/opentallas-scratch2/claude/explorer-2-work/rt/venv/bin/python -I design_dev_server.py --port 8767
+  - epyc9 pid 3423811 521 h lane vislayout2-hbm (last post never) [HBM/skyhum: parked, never touch]: bash -c cd /srv/opentallas-scratch2/claude/vislayout2-hbm/subF && until [ -f g0B.done ] && [ -f rs_base.done ]
+  - epyc9 pid 69644 521 h lane vislayout2-hbm (last post never) [HBM/skyhum: parked, never touch]: bash -c until [ -s /srv/opentallas-scratch2/claude/vislayout2-hbm/vt3c/g0_comb/g0_report.json ] && ! pgrep -f 
+  - epyc7 pid 3021696 516 h lane hbm-halfwidth-1 (last post never) [HBM/skyhum: parked, never touch]: bash -c while ! grep -q "BENCH" /srv/opentallas-scratch2/claude/hbm-halfwidth-1/src/bench.log; do sleep 10; do
+  - epyc7 pid 3028464 516 h lane hbm-halfwidth-1 (last post never) [HBM/skyhum: parked, never touch]: bash -c while ! grep -q "BENCH" /srv/opentallas-scratch2/claude/hbm-halfwidth-1/src/bench.log; do sleep 10; do
+  - epyc8 pid 2939396 516 h lane die-proto-3 (last post never) [HBM/skyhum: parked, never touch]: bash -c B=/srv/opentallas-scratch2/claude/die-proto-3/hbm/hp1lane; until grep -q TRIAGE_DONE $B/tri_hp1/TRIAGE
+  - epyc8 pid 2521826 515 h lane vl3-svcstn (last post never): bash -c mkdir -p /srv/opentallas-scratch2/claude/s88 && scp -q -o ControlPath=none epyc2:/srv/opentallas-scrat
+  - epyc8 pid 501642 472 h lane explorer-2-work (last post never): /srv/opentallas-scratch2/claude/explorer-2-work/rt/venv/bin/python -I design_dev_server.py --port 8791 --bind 
+  - epyc2 pid 391564 400 h lane fable-fix-s81-serdes (last post 320 h ago): bash -c R=run/results/asap7/dp_serdes__t13/base; until [ -e /srv/opentallas-scratch2/claude/fable-fix-s81-serd
+  - epyc10 pid 1952688 379 h lane fable-fix-s81-svc2 (last post 347 h ago): bash -c B=/srv/opentallas-scratch2/claude/fable-fix-s81-svc2/svc/build; until [ -f $B/hslice_mm6.exit ]; do re
+  - epyc7 pid 2643070 374 h lane fable-fix-s81-svc2 (last post 347 h ago): bash -c B=/srv/opentallas-scratch2/claude/fable-fix-s81-svc2/svc_r692; until [ -f $B/hslice_mm15r.exit ]; do r
+  - epyc7 pid 129997 372 h lane fable-fix-s81-svc2 (last post 347 h ago): bash -c B=/srv/opentallas-scratch2/claude/fable-fix-s81-svc2/svc_r692; until [ -f $B/mergex_mm15r.exit ]; do r
+  - epyc9 pid 2751941 224 h lane s81-svc-tied (last post 215 h ago): bash -c until grep -qh "BIND_RC" /srv/opentallas-scratch2/claude/s81-svc-tied/c8fix.otrun.log; do timeout 30 t
+  - epyc9 pid 607305 222 h lane s81-svc-tied (last post 215 h ago): bash -c until grep -qh "BIND_RC" /srv/opentallas-scratch2/claude/s81-svc-tied/c8fix.otrun.log; do timeout 60 t
+  - epyc8 pid 1522613 201 h lane QC-DRT-TAIL (last post 186 h ago): bash -c cat > /srv/opentallas-scratch2/claude/QC-DRT-TAIL/replay_fe/probe.tcl; cd /srv/opentallas-scratch2/cla
+  - epyc8 pid 1593744 201 h lane QC-DRT-TAIL (last post 186 h ago): bash -c cd /srv/opentallas-scratch2/claude/QC-DRT-TAIL/replay_fe; ls probe.tcl && nohup ot-run --crit --mem 16
+  - epyc10 pid 1287470 191 h lane QC-HC0-GROW (last post 184 h ago): bash -c cd /srv/opentallas-scratch2/claude/QC-HC0-GROW/outB; until grep -q B_DONE shrink.log 2>/dev/null; do s
+  - epyc10 pid 1607263 191 h lane QC-HC0-GROW (last post 184 h ago): bash -c cd /srv/opentallas-scratch2/claude/QC-HC0-GROW/outB2; until grep -q B4_DONE ft.log 2>/dev/null; do sle
+  - epyc10 pid 1805520 189 h lane QC-HC0-GROW (last post 184 h ago): bash -c cd /srv/opentallas-scratch2/claude/QC-HC0-GROW/outB6; sleep 60; until grep -q G0_DONE g0.log 2>/dev/nu
+  - epyc8 pid 258975 176 h lane kv-int-r2 (last post 157 h ago): bash -c until grep -q "RAN on\|NOT RUN\|NOT COMPLETED" /srv/opentallas-scratch2/claude/kv-int-r2/pv-v6/g1/gate
+  - epyc10 pid 3211864 176 h lane QC-INT-R2-SUC (last post 165 h ago): bash -c until grep -q "ot-run: RAN" /srv/opentallas-scratch2/claude/QC-INT-R2-SUC/w/gate.otrun.log; do sleep 3
+  - epyc10 pid 3326488 176 h lane QC-INT-R2-SUC (last post 165 h ago): bash -c until grep -q "ot-run: RAN" /srv/opentallas-scratch2/claude/QC-INT-R2-SUC/w/run4.log; do sleep 5; done
+  - epyc10 pid 3683219 175 h lane QC-INT-R2-TOOLS (last post 167 h ago): bash -c cd /srv/opentallas-scratch2/claude/QC-INT-R2-TOOLS/wt && until grep -q "^rc=" /srv/opentallas-scratch2
+  - epyc8 pid 3008977 175 h lane CLASS-OWNERS-B (last post 160 h ago): bash -c cd /srv/opentallas-scratch2/claude/CLASS-OWNERS-B/clkland; until grep -q "RAN on" pre_s81.log; do slee
+  - epyc7 pid 3831635 175 h lane HEAD-INT-R2 (last post 157 h ago): bash -c until ! pgrep -u ubuntu -f "ot-push-main --dry-run" >/dev/null; do sleep 5; done; tail -25 /srv/openta
+  - epyc10 pid 2244009 172 h lane QC-INT-R2-SUC (last post 165 h ago): bash -c cd /srv/opentallas-scratch2/claude/QC-INT-R2-SUC/w; until grep -q "^bind(pinned R8)" suc_gate10.otrun.
+  - epyc10 pid 2293318 172 h lane QC-INT-R2-SUC (last post 165 h ago): bash -c cd /srv/opentallas-scratch2/claude/QC-INT-R2-SUC/w && nohup ot-run --hosts epyc10 --mem 64 --threads 1
