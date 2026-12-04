@@ -213,3 +213,38 @@ Pre-existing items found, NOT fixed here: (a) qb_pin_cycle's emission_delta has 
 committed file (36/68 lines); (d) committed col_h9_schedule.json has stale source hashes. Die-level compiler adoption of the
 per-frame calendar is not part of this work.
 - 2026-12-03 16:28 PST DONE [TIMING-FUNDAMENTAL] ot-run oth-ubuntu-4138204-1796342263 on tolerant-swine: rc=0 after 1873 s, ended 16:28:53, log /home/ubuntu/TIMING-FUNDAMENTAL/gen/logs/s3_lock_stg.log, cmd: --mem 14 --threads 16 --disk 15 --hosts localhost --dir /srv/opentallas-scratch2/claude/TIMING-FUNDAMENTAL/gen -- bash -c cd /srv/opentallas
+
+## 12. State 12-03 18:00 PST (hub clock). FOR AUTOLOOP: hand-over items marked [->AUTOLOOP]
+ECO arm CLOSED without a result: attempt 3 (reproducer on the untouched saved DB, and single-net re-guide) died with the same
+`[ERROR DRT-0255] Maze Route cannot find path of net net264811 ...`. Facts: the kit routes M2-M8 (not M7) and our session's
+options equal the kit's own eco2 (which completed with 0 violations on its own 4,488 nets); the failure is bit-identical with
+our session logic absent, so it is a TritonRoute defect triggered by this edited DB, not our invocation. No patch, no workaround
+found; NOT tried: top layer M7, other seed/threads/OpenROAD build. Reproducer: openroad/orfs:asap7lock, epyc8 fals/Bp2/route/
+edit_grt_pre_drt.odb, detailed_route -droute_end_iter 64. The ECO cut was inexact anyway (x2 payload missing, section 11).
+GENERATOR arm (branch timing-fundamental-hopstage, hub worktree /srv/opentallas-scratch2/claude/TIMING-FUNDAMENTAL/gen/wt, NOT pushed):
+ [->AUTOLOOP] option: tools/s81_dv/frame_band_plan.py --station-stage <station inst> [--twin-dir], new frame_station_stage.py
+   (+ test, bench script); cuts every forward output of the station and its payload twin, refuses partial cuts.
+ [->AUTOLOOP] lag record: <out>/map.json (emission_delta, per-element added edges) + re-extracted twin schedule json;
+   frame_return_plan.inband_shift prices it (+1 on x/go/cfg_v of all 12 q pairs). No die-level compiler consumer exists yet.
+ [->AUTOLOOP] exactness check, MEASURED on base f0a9c0da1b0 (results/arch/s81_station_stage_1203/col_h9_t0/bench_premerge.json):
+   option off PASS; option on + shifted calendar PASS (lock-step 1,500 edges, 339 pins, 0 mismatches; data shifted by exactly 1);
+   stale calendar FAIL; xa-only FAIL; payload omitted FAIL in the lock-step bench only (the framed q bench is BLIND to it).
+   Limits: random lock-step never pulses an element go pin; BF-front go is covered by the netlist trace, not by a BF programme
+   (fixtures absent). Status bits: ret[69] is made in front of the stage (unshifted), ret[68] behind it (+1).
+ After merging main f40d1a48b51 (CALVIEW): option-absent output byte-identical, 85 tests passed; benches on the merged tree running.
+ S4 full flow, both from synthesis on epyc8, plan bd45c5abbe, rt 462abf85354a, same overlay/env (live die is now G2g; env captured
+ as the 12-01 kit had it): control unit tfgen-ctl2-1203 (unchanged kit) and option-on kit (strict scoped bind rc 0, 0 errors;
+ bound module +4 stage relays +12 reset relays). Both at kit_rtl / queue. Watcher hub ~/TIMING-FUNDAMENTAL/gen/s4/s4_watch.sh
+ appends stage lines to gen/RESULT.md. NO routed number yet for either arm.
+Withdrawn: the loop-driver build and per-family surveys I started at COORD's earlier ask (now lane AUTOLOOP); sub-lanes told to stop.
+[->AUTOLOOP] partial survey facts (sub-lanes stopped early; origin/main 0fd19bba7d4 unless said):
+ - physical/die_plan/s81/bind/bind_s81_current.sh runs check_frame_lk, bind elab/--strict, gen.py latency --rebase-bind, count_align_bind
+   (if CA_LPO); it calls neither svc_sched_from_bind.py nor any frame schedule regeneration. qb_pin_cycle's calendar update is a
+   separate frame_pin_cycle.py --schedule step. So no S81 family has an automatic generator->schedule path today.
+ - autoclose_rows.py can express: internal_stations rows with a hard-core pin end (regs_um +n), relay_depth rows (D +n), relay_branch
+   copies; anything unmatched/ambiguous/geometry-less is REPORT (exit 2). Its docstring names row_normalize REPRICE + LATCHECK
+   (UNREALIZED_STATION_ROW) as the consumers; not read. Unread candidates: latency_consumers.py, gen_lane_latcheck.py,
+   lane_asbuilt_latency.py, latpkg_check.py, postplace_setup_stop.py, setup_to_stage.py.
+ - path_census.py at stage "place" unsets propagated clocks and zeroes virtual-clock source latency: check that against the kit's
+   pre-CTS insertion latencies before using it as the loop's post-place reader.
+ - Leaf, dsdv_slice, svc, serdes, KV, QC, HEAD generators: NOT surveyed. Loop-driver build: nothing written (worktree removed).
