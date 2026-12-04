@@ -10,7 +10,7 @@ ot_s81sl_leaf; a part of the class is not a knob).  Generator: tools/die_plan/ro
 the class + n); the die netlist is restaged from them by stage_lfcs_netlist.py.  Lag consumers: the leaf's static
 schedule takes the depths as RTL parameters (VP HQX etc.), lower_vs.py reads LF_CS_VER_D; die level = DIECOMP.
 Exactness: the beat-leaf bench of that class with the kit's bound depths (off), depth + n (on), and a station mutant
-that must FAIL.  --plan default: the live S81 plan of the wave config (hub); --bound default: the kit's bound netlist
+that must FAIL.  A class not in OBSERVED (all of them today) is REFUSED NO-CONSUMER with the candidate row (x_candidate).  --plan default: the live S81 plan of the wave config (hub); --bound default: the kit's bound netlist
 (depths 0 when unreadable).
 """
 import json
@@ -30,6 +30,11 @@ WAVE = os.path.expanduser('~/coord/autopilot/kit_wave.json')
 MACV = ' '.join('physical/asap7_memory_macros_v2/%s/%s.v' % (m, m) for m in
                 ('ot_sram_1r1w_128x256_m1_r2c2', 'ot_sram_1r1w_512x128_m4_r2c2', 'ot_rom_4096x72_m8'))
 BEATMAC = 'physical/asap7_memory_macros_v2/ot_sram_1r1w_512x128_m4_r0c0/ot_sram_1r1w_512x128_m4_r0c0.v'
+# Link classes whose consumer is OBSERVED: a bench in which a station-skew mutant of that class has been seen to FAIL.
+# Empty on 12-03: the beat-leaf SU bench passed off, on AND the late-valid mutant of CS_VNI_D (it issues vs ops 8..13 only,
+# nothing crosses u_cst_vni; same result as lane REDESIGN-LEAF), and no other class's mutant has been run.  A class is added
+# here only together with the failing run; until then a stage on it is REFUSED NO-CONSUMER.
+OBSERVED = frozenset()
 CLASSES = ('hi', 'ho', 'vni', 'vno', 'y', 'u', 'sw', 'swr', 'ra', 'rar', 've', 'ver', 'pvs', 'vsp')
 
 # (core of the hard-core pin end, pin regex, core / net of the other end, class)
@@ -162,8 +167,8 @@ def exact_block(base, add):
 def probe(a):
     rep = a.type in REPS
     no = 'NO: non-representative leaf type (REDESIGN-LEAF)'
-    sup = {'FF': 'PARTIAL: stage on a whole core<->core link class (CS_*_D)', 'PORT': 'NO: feed-through ports leave the leaf; cland seat class',
-           'MACRO': 'PARTIAL: arcs between two sub-leaf cores only; SRAM read bank not written', 'LOOP': 'PARTIAL: link-class loops (static schedule parameterised); SRAM storage loops NO',
+    sup = {'FF': 'NO: CS_*_D station rows exist, no class has an observed consumer (NO-CONSUMER)', 'PORT': 'NO: feed-through ports leave the leaf; cland seat class',
+           'MACRO': 'NO: same; SRAM read bank not written', 'LOOP': 'NO: same; SRAM storage loops have no knob',
            'RESET': 'NO: local reset relay not written', 'RESEAT': 'NO: refused (leaf_resite.py rows are REDESIGN-LEAF)'}
     return {'type': a.type, 'representatives': list(REPS), 'support': sup if rep else {k: no for k in sup},
             'classes': list(CLASSES)}
@@ -180,6 +185,13 @@ def apply(a, req):
             results.append(C.refused(q['id'], 'NO-GENERATOR-KNOB', why))
             continue
         c = class_of(q)
+        if c not in OBSERVED:
+            r = C.refused(q['id'], 'NO-CONSUMER', 'link class %s: its lag consumer is UNOBSERVED (no bench has failed on a '
+                          'station skew of this class); not applied' % c)
+            r['x_candidate'] = {'tool': TOOL, 'args': ['--type', typ, '--add', '%s:%d' % (c, C.asked(q, 'stages'))],
+                                'class': c}
+            results.append(r)
+            continue
         add[c] = max(add.get(c, 0), C.asked(q, 'stages'))
         take.append((q, c))
     plan_path = a.plan or default_plan()

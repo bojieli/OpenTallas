@@ -50,7 +50,17 @@ def test_core_class_names_match_plan_classes(tmp_path):
     assert d == {'vni': 1}
 
 
-def test_apply_vni(tmp_path):
+def test_unobserved_consumer_is_refused(tmp_path):
+    assert not s81_leaf.OBSERVED
+    rc, r = run(tmp_path, REP, [vni()], '--plan', str(plan(tmp_path)))
+    x = r['results'][0]
+    assert rc == 3 and x['reason'].startswith('NO-CONSUMER') and x['x_candidate']['args'][-1] == 'vni:1'
+    assert r['exact'] == {} and not (tmp_path / 'o' / 'plan.json').exists()
+    assert not os.path.exists(cutreq.lag_path(str(tmp_path / 'root'), 'S81'))
+
+
+def test_apply_mechanics_once_a_class_is_observed(tmp_path, monkeypatch):
+    monkeypatch.setattr(s81_leaf, 'OBSERVED', frozenset({'vni'}))
     rc, r = run(tmp_path, REP, [vni()], '--plan', str(plan(tmp_path)))
     assert rc == 0 and r['results'][0]['status'] == 'WIDENED'
     new = json.loads((tmp_path / 'o' / 'plan.json').read_text())
@@ -76,7 +86,8 @@ def test_refused(tmp_path, typ, q):
     assert not (tmp_path / 'o' / 'plan.json').exists()
 
 
-def test_class_without_row_refused(tmp_path):
+def test_class_without_row_refused(tmp_path, monkeypatch):
+    monkeypatch.setattr(s81_leaf, 'OBSERVED', frozenset({'u'}))
     q = T.one('a', 'FF', 'u_bound.g_u_cst_u', 'x')
     rc, r = run(tmp_path, REP, [q], '--plan', str(plan(tmp_path)))
     assert rc == 3 and 'sited floorplan row' in r['results'][0]['reason']
