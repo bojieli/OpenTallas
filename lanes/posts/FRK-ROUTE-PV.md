@@ -1,0 +1,1 @@
+- 2026-12-03 18:01 PST START: K2 PV family routability. Reading kit dirs (read only) for kv3_pv/pv_v8/pve/v1/v7/v6ne etc; own replay later in /srv/opentallas-scratch2/claude/FRK-ROUTE-PV/.
