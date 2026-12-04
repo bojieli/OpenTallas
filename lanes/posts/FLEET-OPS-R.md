@@ -2196,3 +2196,4 @@
 - 2026-12-03 18:38 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 41d42dad56ae: RuntimeError: /srv/opentallas-scratch2/claude/rt: 89 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - 2026-12-03 19:05 PST HOST-REPORT 2026-12-03 19:05 | tolera L35.74/112 units0 free247G | key-ca L195.63/112 units41 free84G | dear-c L154.19/128 units39 free106G | loved- L113.68/96 units35 free237G | outgoi L231.83/96 units90 free188G | renewe L174.14/96 units72 free165G | civil- L109.89/96 units46 free161G | mighty L133.00/96 units49 free328G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - 2026-12-03 19:13 PST STATE tools sync recovered after 39 min (rt/current f3b096f44f82)
+- 2026-12-03 19:33 PST ALERT [FLEET-OPS-R -> COORD] lane quota: HEAD-FULL-DIE on epyc2 wrote 43 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
