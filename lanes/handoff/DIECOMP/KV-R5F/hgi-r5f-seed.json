@@ -1,0 +1,3729 @@
+{
+  "bound_reconvergence_groups": [
+    {
+      "aligned_by_lanes": true,
+      "aligned_landed": true,
+      "asbuilt_stage_set": [
+        53
+      ],
+      "members": [
+        {
+          "asbuilt_stages": 53,
+          "bound_stages": 22,
+          "landed_stages": 22,
+          "lane": "L2270",
+          "sink_bits": [
+            [
+              22,
+              32
+            ]
+          ],
+          "sink_port": "read_addr",
+          "source": "vport_ES_2.out_t",
+          "source_bits": [
+            [
+              0,
+              6
+            ],
+            [
+              9,
+              12
+            ]
+          ]
+        },
+        {
+          "asbuilt_stages": 53,
+          "bound_stages": 22,
+          "landed_stages": 22,
+          "lane": "L2270",
+          "sink_bits": [
+            [
+              2,
+              2
+            ]
+          ],
+          "sink_port": "read_v",
+          "source": "vport_ES_2.out_valid",
+          "source_bits": [
+            [
+              0,
+              0
+            ]
+          ]
+        }
+      ],
+      "sink": "astk_ES__u_strip_g_er_chain_u_er_g_owner_0__u_owner",
+      "sink_part": "hg_ES_0",
+      "src_part": "pv_S_1e"
+    },
+    {
+      "aligned_by_lanes": true,
+      "aligned_landed": true,
+      "asbuilt_stage_set": [
+        46
+      ],
+      "members": [
+        {
+          "asbuilt_stages": 46,
+          "bound_stages": 44,
+          "landed_stages": 44,
+          "lane": "L2270",
+          "sink_bits": [
+            [
+              0,
+              10
+            ]
+          ],
+          "sink_port": "read_addr",
+          "source": "vport_ES_0.out_t",
+          "source_bits": [
+            [
+              0,
+              6
+            ],
+            [
+              9,
+              12
+            ]
+          ]
+        },
+        {
+          "asbuilt_stages": 46,
+          "bound_stages": 44,
+          "landed_stages": 44,
+          "lane": "L2270",
+          "sink_bits": [
+            [
+              0,
+              0
+            ]
+          ],
+          "sink_port": "read_v",
+          "source": "vport_ES_0.out_valid",
+          "source_bits": [
+            [
+              0,
+              0
+            ]
+          ]
+        }
+      ],
+      "sink": "astk_ES__u_strip_g_er_chain_u_er_g_owner_0__u_owner",
+      "sink_part": "hg_ES_0",
+      "src_part": "pv_S_3e"
+    },
+    {
+      "aligned_by_lanes": true,
+      "aligned_landed": true,
+      "asbuilt_stage_set": [
+        39
+      ],
+      "members": [
+        {
+          "asbuilt_stages": 39,
+          "bound_stages": 64,
+          "landed_stages": 64,
+          "lane": "L2270",
+          "sink_bits": [
+            [
+              11,
+              21
+            ]
+          ],
+          "sink_port": "read_addr",
+          "source": "vport_ES_1.out_t",
+          "source_bits": [
+            [
+              0,
+              6
+            ],
+            [
+              9,
+              12
+            ]
+          ]
+        },
+        {
+          "asbuilt_stages": 39,
+          "bound_stages": 64,
+          "landed_stages": 64,
+          "lane": "L2270",
+          "sink_bits": [
+            [
+              1,
+              1
+            ]
+          ],
+          "sink_port": "read_v",
+          "source": "vport_ES_1.out_valid",
+          "source_bits": [
+            [
+              0,
+              0
+            ]
+          ]
+        }
+      ],
+      "sink": "astk_ES__u_strip_g_er_chain_u_er_g_owner_0__u_owner",
+      "sink_part": "hg_ES_0",
+      "src_part": "pv_S_5e"
+    },
+    {
+      "aligned_by_lanes": true,
+      "aligned_landed": true,
+      "asbuilt_stage_set": [
+        33
+      ],
+      "members": [
+        {
+          "asbuilt_stages": 33,
+          "bound_stages": 73,
+          "landed_stages": 73,
+          "lane": "L2270",
+          "sink_bits": [
+            [
+              33,
+              43
+            ]
+          ],
+          "sink_port": "read_addr",
+          "source": "vport_ES_3.out_t",
+          "source_bits": [
+            [
+              0,
+              6
+            ],
+            [
+              9,
+              12
+            ]
+          ]
+        },
+        {
+          "asbuilt_stages": 33,
+          "bound_stages": 73,
+          "landed_stages": 73,
+          "lane": "L2270",
+          "sink_bits": [
+            [
+              3,
+              3
+            ]
+          ],
+          "sink_port": "read_v",
+          "source": "vport_ES_3.out_valid",
+          "source_bits": [
+            [
+              0,
+              0
+            ]
+          ]
+        }
+      ],
+      "sink": "astk_ES__u_strip_g_er_chain_u_er_g_owner_0__u_owner",
+      "sink_part": "hg_ES_0",
+      "src_part": "pv_S_7e"
+    },
+    {
+      "aligned_by_lanes": true,
+      "aligned_landed": true,
+      "asbuilt_stage_set": [
+        79
+      ],
+      "members": [
+        {
+          "asbuilt_stages": 79,
+          "bound_stages": 28,
+          "landed_stages": 28,
+          "lane": "L2374",
+          "sink_bits": [
+            [
+              22,
+              32
+            ]
+          ],
+          "sink_port": "read_addr",
+          "source": "vport_WS_2.out_t",
+          "source_bits": [
+            [
+              0,
+              6
+            ],
+            [
+              9,
+              12
+            ]
+          ]
+        },
+        {
+          "asbuilt_stages": 79,
+          "bound_stages": 28,
+          "landed_stages": 28,
+          "lane": "L2374",
+          "sink_bits": [
+            [
+              2,
+              2
+            ]
+          ],
+          "sink_port": "read_v",
+          "source": "vport_WS_2.out_valid",
+          "source_bits": [
+            [
+              0,
+              0
+            ]
+          ]
+        }
+      ],
+      "sink": "astk_WS__u_strip_g_er_chain_u_er_g_owner_0__u_owner",
+      "sink_part": "hg_WS_0",
+      "src_part": "pv_S_1"
+    },
+    {
+      "aligned_by_lanes": true,
+      "aligned_landed": true,
+      "asbuilt_stage_set": [
+        69
+      ],
+      "members": [
+        {
+          "asbuilt_stages": 69,
+          "bound_stages": 57,
+          "landed_stages": 57,
+          "lane": "L2374",
+          "sink_bits": [
+            [
+              0,
+              10
+            ]
+          ],
+          "sink_port": "read_addr",
+          "source": "vport_WS_0.out_t",
+          "source_bits": [
+            [
+              0,
+              6
+            ],
+            [
+              9,
+              12
+            ]
+          ]
+        },
+        {
+          "asbuilt_stages": 69,
+          "bound_stages": 57,
+          "landed_stages": 57,
+          "lane": "L2374",
+          "sink_bits": [
+            [
+              0,
+              0
+            ]
+          ],
+          "sink_port": "read_v",
+          "source": "vport_WS_0.out_valid",
+          "source_bits": [
+            [
+              0,
+              0
+            ]
+          ]
+        }
+      ],
+      "sink": "astk_WS__u_strip_g_er_chain_u_er_g_owner_0__u_owner",
+      "sink_part": "hg_WS_0",
+      "src_part": "pv_S_3"
+    },
+    {
+      "aligned_by_lanes": true,
+      "aligned_landed": true,
+      "asbuilt_stage_set": [
+        60
+      ],
+      "members": [
+        {
+          "asbuilt_stages": 60,
+          "bound_stages": 59,
+          "landed_stages": 59,
+          "lane": "L2374",
+          "sink_bits": [
+            [
+              11,
+              21
+            ]
+          ],
+          "sink_port": "read_addr",
+          "source": "vport_WS_1.out_t",
+          "source_bits": [
+            [
+              0,
+              6
+            ],
+            [
+              9,
+              12
+            ]
+          ]
+        },
+        {
+          "asbuilt_stages": 60,
+          "bound_stages": 59,
+          "landed_stages": 59,
+          "lane": "L2374",
+          "sink_bits": [
+            [
+              1,
+              1
+            ]
+          ],
+          "sink_port": "read_v",
+          "source": "vport_WS_1.out_valid",
+          "source_bits": [
+            [
+              0,
+              0
+            ]
+          ]
+        }
+      ],
+      "sink": "astk_WS__u_strip_g_er_chain_u_er_g_owner_0__u_owner",
+      "sink_part": "hg_WS_0",
+      "src_part": "pv_S_5"
+    },
+    {
+      "aligned_by_lanes": true,
+      "aligned_landed": true,
+      "asbuilt_stage_set": [
+        54
+      ],
+      "members": [
+        {
+          "asbuilt_stages": 54,
+          "bound_stages": 70,
+          "landed_stages": 70,
+          "lane": "L2374",
+          "sink_bits": [
+            [
+              33,
+              43
+            ]
+          ],
+          "sink_port": "read_addr",
+          "source": "vport_WS_3.out_t",
+          "source_bits": [
+            [
+              0,
+              6
+            ],
+            [
+              9,
+              12
+            ]
+          ]
+        },
+        {
+          "asbuilt_stages": 54,
+          "bound_stages": 70,
+          "landed_stages": 70,
+          "lane": "L2374",
+          "sink_bits": [
+            [
+              3,
+              3
+            ]
+          ],
+          "sink_port": "read_v",
+          "source": "vport_WS_3.out_valid",
+          "source_bits": [
+            [
+              0,
+              0
+            ]
+          ]
+        }
+      ],
+      "sink": "astk_WS__u_strip_g_er_chain_u_er_g_owner_0__u_owner",
+      "sink_part": "hg_WS_0",
+      "src_part": "pv_S_7"
+    },
+    {
+      "aligned_by_lanes": true,
+      "aligned_landed": true,
+      "asbuilt_stage_set": [
+        0
+      ],
+      "members": [
+        {
+          "asbuilt_stages": 0,
+          "bound_stages": 10,
+          "landed_stages": 10,
+          "lane": "L1051",
+          "sink_bits": [
+            [
+              0,
+              33
+            ]
+          ],
+          "sink_port": "s2",
+          "source": "hst_ES_4_2_s2.s_b",
+          "source_bits": [
+            [
+              0,
+              33
+            ]
+          ]
+        },
+        {
+          "asbuilt_stages": 0,
+          "bound_stages": 10,
+          "landed_stages": 10,
+          "lane": "L616",
+          "sink_bits": [
+            [
+              0,
+              33
+            ]
+          ],
+          "sink_port": "s3",
+          "source": "head_ES_4_2__u_fts.s_b",
+          "source_bits": [
+            [
+              0,
+              33
+            ]
+          ]
+        }
+      ],
+      "sink": "ectl_ES_4",
+      "sink_part": "hg_ES_0",
+      "src_part": "hgi_ES_0"
+    },
+    {
+      "aligned_by_lanes": true,
+      "aligned_landed": true,
+      "asbuilt_stage_set": [
+        0
+      ],
+      "members": [
+        {
+          "asbuilt_stages": 0,
+          "bound_stages": 10,
+          "landed_stages": 10,
+          "lane": "L1067",
+          "sink_bits": [
+            [
+              0,
+              33
+            ]
+          ],
+          "sink_port": "s2",
+          "source": "hst_WS_4_2_s2.s_b",
+          "source_bits": [
+            [
+              0,
+              33
+            ]
+          ]
+        },
+        {
+          "asbuilt_stages": 0,
+          "bound_stages": 10,
+          "landed_stages": 10,
+          "lane": "L632",
+          "sink_bits": [
+            [
+              0,
+              33
+            ]
+          ],
+          "sink_port": "s3",
+          "source": "head_WS_4_2__u_fts.s_b",
+          "source_bits": [
+            [
+              0,
+              33
+            ]
+          ]
+        }
+      ],
+      "sink": "ectl_WS_4",
+      "sink_part": "hg_WS_0",
+      "src_part": "hgi_WS_0"
+    },
+    {
+      "aligned_by_lanes": true,
+      "aligned_landed": true,
+      "asbuilt_stage_set": [
+        0
+      ],
+      "members": [
+        {
+          "asbuilt_stages": 0,
+          "bound_stages": 9,
+          "landed_stages": 9,
+          "lane": "L408",
+          "sink_bits": [
+            [
+              0,
+              15
+            ]
+          ],
+          "sink_port": "e_a",
+          "source": "ectl_ES_4.e2",
+          "source_bits": [
+            [
+              0,
+              15
+            ]
+          ]
+        },
+        {
+          "asbuilt_stages": 0,
+          "bound_stages": 9,
+          "landed_stages": 9,
+          "lane": "L408",
+          "sink_bits": [
+            [
+              0,
+              15
+            ]
+          ],
+          "sink_port": "ti_a",
+          "source": "ectl_ES_4.t1",
+          "source_bits": [
+            [
+              0,
+              15
+            ]
+          ]
+        },
+        {
+          "asbuilt_stages": 0,
+          "bound_stages": 9,
+          "landed_stages": 9,
+          "lane": "L411",
+          "sink_bits": [
+            [
+              16,
+              1558
+            ]
+          ],
+          "sink_port": "ti_a",
+          "source": "ectl_ES_4.t1",
+          "source_bits": [
+            [
+              16,
+              1558
+            ]
+          ]
+        }
+      ],
+      "sink": "hst_ES_4_2_g",
+      "sink_part": "hgi_ES_0",
+      "src_part": "hg_ES_0"
+    },
+    {
+      "aligned_by_lanes": true,
+      "aligned_landed": true,
+      "asbuilt_stage_set": [
+        0
+      ],
+      "members": [
+        {
+          "asbuilt_stages": 0,
+          "bound_stages": 9,
+          "landed_stages": 9,
+          "lane": "L411",
+          "sink_bits": [
+            [
+              0,
+              15
+            ]
+          ],
+          "sink_port": "e_a",
+          "source": "ectl_ES_4.e3",
+          "source_bits": [
+            [
+              0,
+              15
+            ]
+          ]
+        },
+        {
+          "asbuilt_stages": 0,
+          "bound_stages": 9,
+          "landed_stages": 9,
+          "lane": "L408",
+          "sink_bits": [
+            [
+              0,
+              15
+            ]
+          ],
+          "sink_port": "ti_a",
+          "source": "ectl_ES_4.t1",
+          "source_bits": [
+            [
+              0,
+              15
+            ]
+          ]
+        },
+        {
+          "asbuilt_stages": 0,
+          "bound_stages": 9,
+          "landed_stages": 9,
+          "lane": "L411",
+          "sink_bits": [
+            [
+              16,
+              1558
+            ]
+          ],
+          "sink_port": "ti_a",
+          "source": "ectl_ES_4.t1",
+          "source_bits": [
+            [
+              16,
+              1558
+            ]
+          ]
+        }
+      ],
+      "sink": "hst_ES_4_3_g",
+      "sink_part": "hgi_ES_0",
+      "src_part": "hg_ES_0"
+    },
+    {
+      "aligned_by_lanes": true,
+      "aligned_landed": true,
+      "asbuilt_stage_set": [
+        0
+      ],
+      "members": [
+        {
+          "asbuilt_stages": 0,
+          "bound_stages": 9,
+          "landed_stages": 9,
+          "lane": "L472",
+          "sink_bits": [
+            [
+              0,
+              15
+            ]
+          ],
+          "sink_port": "e_a",
+          "source": "ectl_WS_4.e2",
+          "source_bits": [
+            [
+              0,
+              15
+            ]
+          ]
+        },
+        {
+          "asbuilt_stages": 0,
+          "bound_stages": 9,
+          "landed_stages": 9,
+          "lane": "L472",
+          "sink_bits": [
+            [
+              0,
+              15
+            ]
+          ],
+          "sink_port": "ti_a",
+          "source": "ectl_WS_4.t1",
+          "source_bits": [
+            [
+              0,
+              15
+            ]
+          ]
+        },
+        {
+          "asbuilt_stages": 0,
+          "bound_stages": 9,
+          "landed_stages": 9,
+          "lane": "L475",
+          "sink_bits": [
+            [
+              16,
+              1558
+            ]
+          ],
+          "sink_port": "ti_a",
+          "source": "ectl_WS_4.t1",
+          "source_bits": [
+            [
+              16,
+              1558
+            ]
+          ]
+        }
+      ],
+      "sink": "hst_WS_4_2_g",
+      "sink_part": "hgi_WS_0",
+      "src_part": "hg_WS_0"
+    },
+    {
+      "aligned_by_lanes": true,
+      "aligned_landed": true,
+      "asbuilt_stage_set": [
+        0
+      ],
+      "members": [
+        {
+          "asbuilt_stages": 0,
+          "bound_stages": 9,
+          "landed_stages": 9,
+          "lane": "L475",
+          "sink_bits": [
+            [
+              0,
+              15
+            ]
+          ],
+          "sink_port": "e_a",
+          "source": "ectl_WS_4.e3",
+          "source_bits": [
+            [
+              0,
+              15
+            ]
+          ]
+        },
+        {
+          "asbuilt_stages": 0,
+          "bound_stages": 9,
+          "landed_stages": 9,
+          "lane": "L472",
+          "sink_bits": [
+            [
+              0,
+              15
+            ]
+          ],
+          "sink_port": "ti_a",
+          "source": "ectl_WS_4.t1",
+          "source_bits": [
+            [
+              0,
+              15
+            ]
+          ]
+        },
+        {
+          "asbuilt_stages": 0,
+          "bound_stages": 9,
+          "landed_stages": 9,
+          "lane": "L475",
+          "sink_bits": [
+            [
+              16,
+              1558
+            ]
+          ],
+          "sink_port": "ti_a",
+          "source": "ectl_WS_4.t1",
+          "source_bits": [
+            [
+              16,
+              1558
+            ]
+          ]
+        }
+      ],
+      "sink": "hst_WS_4_3_g",
+      "sink_part": "hgi_WS_0",
+      "src_part": "hg_WS_0"
+    },
+    {
+      "aligned_by_lanes": false,
+      "aligned_landed": true,
+      "asbuilt_stage_set": [
+        0,
+        9
+      ],
+      "members": [
+        {
+          "asbuilt_stages": 0,
+          "bound_stages": 36,
+          "landed_stages": 36,
+          "lane": "L2286",
+          "sink_bits": [
+            [
+              0,
+              0
+            ]
+          ],
+          "sink_port": "afv",
+          "source": "vport_ES_2.fault",
+          "source_bits": [
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "asbuilt_stages": 9,
+          "bound_stages": 33,
+          "landed_stages": 45,
+          "lane": "L2297",
+          "sink_bits": [
+            [
+              1,
+              14
+            ]
+          ],
+          "sink_port": "vreq",
+          "source": "vport_ES_2.vq0_t",
+          "source_bits": [
+            [
+              0,
+              13
+            ]
+          ]
+        },
+        {
+          "asbuilt_stages": 9,
+          "bound_stages": 33,
+          "landed_stages": 45,
+          "lane": "L2297",
+          "sink_bits": [
+            [
+              0,
+              0
+            ]
+          ],
+          "sink_port": "vreq",
+          "source": "vport_ES_2.vq0_valid",
+          "source_bits": [
+            [
+              0,
+              0
+            ]
+          ]
+        }
+      ],
+      "sink": "slg_ES_4",
+      "sink_part": "pc_ES_0",
+      "src_part": "pv_S_1e"
+    },
+    {
+      "aligned_by_lanes": false,
+      "aligned_landed": true,
+      "asbuilt_stage_set": [
+        0,
+        8
+      ],
+      "members": [
+        {
+          "asbuilt_stages": 0,
+          "bound_stages": 28,
+          "landed_stages": 28,
+          "lane": "L2390",
+          "sink_bits": [
+            [
+              0,
+              0
+            ]
+          ],
+          "sink_port": "afv",
+          "source": "vport_WS_2.fault",
+          "source_bits": [
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "asbuilt_stages": 8,
+          "bound_stages": 26,
+          "landed_stages": 36,
+          "lane": "L2401",
+          "sink_bits": [
+            [
+              1,
+              14
+            ]
+          ],
+          "sink_port": "vreq",
+          "source": "vport_WS_2.vq0_t",
+          "source_bits": [
+            [
+              0,
+              13
+            ]
+          ]
+        },
+        {
+          "asbuilt_stages": 8,
+          "bound_stages": 26,
+          "landed_stages": 36,
+          "lane": "L2401",
+          "sink_bits": [
+            [
+              0,
+              0
+            ]
+          ],
+          "sink_port": "vreq",
+          "source": "vport_WS_2.vq0_valid",
+          "source_bits": [
+            [
+              0,
+              0
+            ]
+          ]
+        }
+      ],
+      "sink": "slg_WS_4",
+      "sink_part": "pc_WS_0",
+      "src_part": "pv_S_1"
+    },
+    {
+      "aligned_by_lanes": true,
+      "aligned_landed": true,
+      "asbuilt_stage_set": [
+        1
+      ],
+      "members": [
+        {
+          "asbuilt_stages": 1,
+          "bound_stages": 35,
+          "landed_stages": 35,
+          "lane": "L2114",
+          "sink_bits": [
+            [
+              0,
+              1023
+            ]
+          ],
+          "sink_port": "in0_d",
+          "source": "slg_ES_4.rsp",
+          "source_bits": [
+            [
+              32,
+              1055
+            ]
+          ]
+        },
+        {
+          "asbuilt_stages": 1,
+          "bound_stages": 35,
+          "landed_stages": 35,
+          "lane": "L2114",
+          "sink_bits": [
+            [
+              0,
+              15
+            ]
+          ],
+          "sink_port": "in0_epoch",
+          "source": "slg_ES_4.rsp",
+          "source_bits": [
+            [
+              16,
+              31
+            ]
+          ]
+        },
+        {
+          "asbuilt_stages": 1,
+          "bound_stages": 35,
+          "landed_stages": 35,
+          "lane": "L2114",
+          "sink_bits": [
+            [
+              0,
+              13
+            ]
+          ],
+          "sink_port": "in0_t",
+          "source": "slg_ES_4.rsp",
+          "source_bits": [
+            [
+              2,
+              15
+            ]
+          ]
+        },
+        {
+          "asbuilt_stages": 1,
+          "bound_stages": 35,
+          "landed_stages": 35,
+          "lane": "L2114",
+          "sink_bits": [
+            [
+              0,
+              0
+            ]
+          ],
+          "sink_port": "in0_valid",
+          "source": "slg_ES_4.rsp",
+          "source_bits": [
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "asbuilt_stages": 1,
+          "bound_stages": 35,
+          "landed_stages": 35,
+          "lane": "L2114",
+          "sink_bits": [
+            [
+              0,
+              0
+            ]
+          ],
+          "sink_port": "in0_vflag",
+          "source": "slg_ES_4.rsp",
+          "source_bits": [
+            [
+              1,
+              1
+            ]
+          ]
+        }
+      ],
+      "sink": "vport_ES_2",
+      "sink_part": "pv_S_1e",
+      "src_part": "pc_ES_0"
+    }
+  ],
+  "boundary_evidence": [
+    {
+      "id": "L408",
+      "native_latency": [
+        {
+          "bind_plan_cycles": 9,
+          "bus_in": "i_ectl_Q_N_eN",
+          "bus_out": "o_ectl_Q_N_eN",
+          "delivered": 9,
+          "delta": 0,
+          "dst": "hgi_ES_0",
+          "dst_type": "kv3_hgi",
+          "ft": 0,
+          "landing": 3,
+          "lane": "L408",
+          "receiver": {
+            "bound_ist": 0,
+            "core_chain": 0,
+            "face": 1,
+            "kit_ist": 0,
+            "lpad": 0,
+            "pads": 0
+          },
+          "source": {
+            "bound_ist": 0,
+            "core_chain": 0,
+            "face": 1,
+            "kit_ist": 4,
+            "lpad": 0,
+            "pads": 0
+          },
+          "src": "hg_ES_0",
+          "src_type": "kv3_hg",
+          "table": 9,
+          "verdict": "PASS"
+        }
+      ],
+      "plan_note": "p2p ectl_ES_4.e#",
+      "reconvergence_groups": [
+        "hst_ES_4_2_g:hg_ES_0\u2192hgi_ES_0",
+        "hst_ES_4_3_g:hg_ES_0\u2192hgi_ES_0"
+      ],
+      "route": [
+        {
+          "dst": {
+            "bus": "i_ectl_Q_N_eN",
+            "part": "hgi_ES_0"
+          },
+          "face": "W",
+          "id": "L408_0",
+          "kind": "data",
+          "layers": [
+            "M4",
+            "M6"
+          ],
+          "order": "lsb_low",
+          "src": {
+            "bus": "o_ectl_Q_N_eN",
+            "part": "hg_ES_0"
+          },
+          "width": 32
+        }
+      ]
+    },
+    {
+      "id": "L411",
+      "native_latency": [
+        {
+          "bind_plan_cycles": 9,
+          "bus_in": "i_ectl_Q_N_tN",
+          "bus_out": "o_ectl_Q_N_tN",
+          "delivered": 9,
+          "delta": 0,
+          "dst": "hgi_ES_0",
+          "dst_type": "kv3_hgi",
+          "ft": 0,
+          "landing": 3,
+          "lane": "L411",
+          "receiver": {
+            "bound_ist": 0,
+            "core_chain": 0,
+            "face": 1,
+            "kit_ist": 0,
+            "lpad": 1,
+            "pads": 0
+          },
+          "source": {
+            "bound_ist": 0,
+            "core_chain": 0,
+            "face": 1,
+            "kit_ist": 3,
+            "lpad": 0,
+            "pads": 0
+          },
+          "src": "hg_ES_0",
+          "src_type": "kv3_hg",
+          "table": 9,
+          "verdict": "PASS"
+        }
+      ],
+      "plan_note": "p2p ectl_ES_4.t1",
+      "reconvergence_groups": [
+        "hst_ES_4_2_g:hg_ES_0\u2192hgi_ES_0",
+        "hst_ES_4_3_g:hg_ES_0\u2192hgi_ES_0"
+      ],
+      "route": [
+        {
+          "dst": {
+            "bus": "i_ectl_Q_N_tN",
+            "part": "hgi_ES_0"
+          },
+          "face": "W",
+          "id": "L411_0",
+          "kind": "data",
+          "layers": [
+            "M4",
+            "M6"
+          ],
+          "order": "lsb_low",
+          "src": {
+            "bus": "o_ectl_Q_N_tN",
+            "part": "hg_ES_0"
+          },
+          "width": 1559
+        }
+      ]
+    },
+    {
+      "id": "L472",
+      "native_latency": [
+        {
+          "bind_plan_cycles": 9,
+          "bus_in": "i_ectl_Q_N_eN",
+          "bus_out": "o_ectl_Q_N_eN",
+          "delivered": 9,
+          "delta": 0,
+          "dst": "hgi_WS_0",
+          "dst_type": "kv3_hgi",
+          "ft": 0,
+          "landing": 3,
+          "lane": "L472",
+          "receiver": {
+            "bound_ist": 0,
+            "core_chain": 0,
+            "face": 1,
+            "kit_ist": 0,
+            "lpad": 0,
+            "pads": 0
+          },
+          "source": {
+            "bound_ist": 0,
+            "core_chain": 0,
+            "face": 1,
+            "kit_ist": 4,
+            "lpad": 0,
+            "pads": 0
+          },
+          "src": "hg_WS_0",
+          "src_type": "kv3_hg",
+          "table": 9,
+          "verdict": "PASS"
+        }
+      ],
+      "plan_note": "p2p ectl_WS_4.e#",
+      "reconvergence_groups": [
+        "hst_WS_4_2_g:hg_WS_0\u2192hgi_WS_0",
+        "hst_WS_4_3_g:hg_WS_0\u2192hgi_WS_0"
+      ],
+      "route": [
+        {
+          "dst": {
+            "bus": "i_ectl_Q_N_eN",
+            "part": "hgi_WS_0"
+          },
+          "face": "E",
+          "id": "L472_0",
+          "kind": "data",
+          "layers": [
+            "M4",
+            "M6"
+          ],
+          "order": "lsb_low",
+          "src": {
+            "bus": "o_ectl_Q_N_eN",
+            "part": "hg_WS_0"
+          },
+          "width": 32
+        }
+      ]
+    },
+    {
+      "id": "L475",
+      "native_latency": [
+        {
+          "bind_plan_cycles": 9,
+          "bus_in": "i_ectl_Q_N_tN",
+          "bus_out": "o_ectl_Q_N_tN",
+          "delivered": 9,
+          "delta": 0,
+          "dst": "hgi_WS_0",
+          "dst_type": "kv3_hgi",
+          "ft": 0,
+          "landing": 3,
+          "lane": "L475",
+          "receiver": {
+            "bound_ist": 0,
+            "core_chain": 0,
+            "face": 1,
+            "kit_ist": 0,
+            "lpad": 1,
+            "pads": 0
+          },
+          "source": {
+            "bound_ist": 0,
+            "core_chain": 0,
+            "face": 1,
+            "kit_ist": 3,
+            "lpad": 0,
+            "pads": 0
+          },
+          "src": "hg_WS_0",
+          "src_type": "kv3_hg",
+          "table": 9,
+          "verdict": "PASS"
+        }
+      ],
+      "plan_note": "p2p ectl_WS_4.t1",
+      "reconvergence_groups": [
+        "hst_WS_4_2_g:hg_WS_0\u2192hgi_WS_0",
+        "hst_WS_4_3_g:hg_WS_0\u2192hgi_WS_0"
+      ],
+      "route": [
+        {
+          "dst": {
+            "bus": "i_ectl_Q_N_tN",
+            "part": "hgi_WS_0"
+          },
+          "face": "E",
+          "id": "L475_0",
+          "kind": "data",
+          "layers": [
+            "M4",
+            "M6"
+          ],
+          "order": "lsb_low",
+          "src": {
+            "bus": "o_ectl_Q_N_tN",
+            "part": "hg_WS_0"
+          },
+          "width": 1559
+        }
+      ]
+    },
+    {
+      "id": "L616",
+      "native_latency": [
+        {
+          "bind_plan_cycles": 10,
+          "bus_in": "i_head_Q_N_N__u_fts_s_b",
+          "bus_out": "o_head_Q_N_N__u_fts_s_b",
+          "delivered": 10,
+          "delta": 0,
+          "dst": "hg_ES_0",
+          "dst_type": "kv3_hg",
+          "ft": 0,
+          "landing": 2,
+          "lane": "L616",
+          "receiver": {
+            "bound_ist": 0,
+            "core_chain": 0,
+            "face": 1,
+            "kit_ist": 0,
+            "lpad": 6,
+            "pads": 0
+          },
+          "source": {
+            "bound_ist": 0,
+            "core_chain": 0,
+            "face": 1,
+            "kit_ist": 0,
+            "lpad": 0,
+            "pads": 0
+          },
+          "src": "hgi_ES_0",
+          "src_type": "kv3_hgi",
+          "table": 10,
+          "verdict": "PASS"
+        }
+      ],
+      "plan_note": "p2p head_ES_4_2__u_fts.s_b",
+      "reconvergence_groups": [
+        "ectl_ES_4:hgi_ES_0\u2192hg_ES_0"
+      ],
+      "route": [
+        {
+          "dst": {
+            "bus": "i_head_Q_N_N__u_fts_s_b",
+            "part": "hg_ES_0"
+          },
+          "face": "E",
+          "id": "L616_0",
+          "kind": "data",
+          "layers": [
+            "M4",
+            "M6"
+          ],
+          "order": "lsb_low",
+          "src": {
+            "bus": "o_head_Q_N_N__u_fts_s_b",
+            "part": "hgi_ES_0"
+          },
+          "width": 34
+        }
+      ]
+    },
+    {
+      "id": "L632",
+      "native_latency": [
+        {
+          "bind_plan_cycles": 10,
+          "bus_in": "i_head_Q_N_N__u_fts_s_b",
+          "bus_out": "o_head_Q_N_N__u_fts_s_b",
+          "delivered": 10,
+          "delta": 0,
+          "dst": "hg_WS_0",
+          "dst_type": "kv3_hg",
+          "ft": 0,
+          "landing": 2,
+          "lane": "L632",
+          "receiver": {
+            "bound_ist": 0,
+            "core_chain": 0,
+            "face": 1,
+            "kit_ist": 0,
+            "lpad": 6,
+            "pads": 0
+          },
+          "source": {
+            "bound_ist": 0,
+            "core_chain": 0,
+            "face": 1,
+            "kit_ist": 0,
+            "lpad": 0,
+            "pads": 0
+          },
+          "src": "hgi_WS_0",
+          "src_type": "kv3_hgi",
+          "table": 10,
+          "verdict": "PASS"
+        }
+      ],
+      "plan_note": "p2p head_WS_4_2__u_fts.s_b",
+      "reconvergence_groups": [
+        "ectl_WS_4:hgi_WS_0\u2192hg_WS_0"
+      ],
+      "route": [
+        {
+          "dst": {
+            "bus": "i_head_Q_N_N__u_fts_s_b",
+            "part": "hg_WS_0"
+          },
+          "face": "W",
+          "id": "L632_0",
+          "kind": "data",
+          "layers": [
+            "M4",
+            "M6"
+          ],
+          "order": "lsb_low",
+          "src": {
+            "bus": "o_head_Q_N_N__u_fts_s_b",
+            "part": "hgi_WS_0"
+          },
+          "width": 34
+        }
+      ]
+    },
+    {
+      "id": "L1051",
+      "native_latency": [
+        {
+          "bind_plan_cycles": 10,
+          "bus_in": "i_hst_Q_N_N_sN_s_b",
+          "bus_out": "o_hst_Q_N_N_sN_s_b",
+          "delivered": 10,
+          "delta": 0,
+          "dst": "hg_ES_0",
+          "dst_type": "kv3_hg",
+          "ft": 0,
+          "landing": 2,
+          "lane": "L1051",
+          "receiver": {
+            "bound_ist": 0,
+            "core_chain": 0,
+            "face": 1,
+            "kit_ist": 0,
+            "lpad": 6,
+            "pads": 0
+          },
+          "source": {
+            "bound_ist": 0,
+            "core_chain": 0,
+            "face": 1,
+            "kit_ist": 0,
+            "lpad": 0,
+            "pads": 0
+          },
+          "src": "hgi_ES_0",
+          "src_type": "kv3_hgi",
+          "table": 10,
+          "verdict": "PASS"
+        }
+      ],
+      "plan_note": "p2p hst_ES_4_2_s2.s_b",
+      "reconvergence_groups": [
+        "ectl_ES_4:hgi_ES_0\u2192hg_ES_0"
+      ],
+      "route": [
+        {
+          "dst": {
+            "bus": "i_hst_Q_N_N_sN_s_b",
+            "part": "hg_ES_0"
+          },
+          "face": "E",
+          "id": "L1051_0",
+          "kind": "data",
+          "layers": [
+            "M4",
+            "M6"
+          ],
+          "order": "lsb_low",
+          "src": {
+            "bus": "o_hst_Q_N_N_sN_s_b",
+            "part": "hgi_ES_0"
+          },
+          "width": 34
+        }
+      ]
+    },
+    {
+      "id": "L1067",
+      "native_latency": [
+        {
+          "bind_plan_cycles": 10,
+          "bus_in": "i_hst_Q_N_N_sN_s_b",
+          "bus_out": "o_hst_Q_N_N_sN_s_b",
+          "delivered": 10,
+          "delta": 0,
+          "dst": "hg_WS_0",
+          "dst_type": "kv3_hg",
+          "ft": 0,
+          "landing": 2,
+          "lane": "L1067",
+          "receiver": {
+            "bound_ist": 0,
+            "core_chain": 0,
+            "face": 1,
+            "kit_ist": 0,
+            "lpad": 6,
+            "pads": 0
+          },
+          "source": {
+            "bound_ist": 0,
+            "core_chain": 0,
+            "face": 1,
+            "kit_ist": 0,
+            "lpad": 0,
+            "pads": 0
+          },
+          "src": "hgi_WS_0",
+          "src_type": "kv3_hgi",
+          "table": 10,
+          "verdict": "PASS"
+        }
+      ],
+      "plan_note": "p2p hst_WS_4_2_s2.s_b",
+      "reconvergence_groups": [
+        "ectl_WS_4:hgi_WS_0\u2192hg_WS_0"
+      ],
+      "route": [
+        {
+          "dst": {
+            "bus": "i_hst_Q_N_N_sN_s_b",
+            "part": "hg_WS_0"
+          },
+          "face": "W",
+          "id": "L1067_0",
+          "kind": "data",
+          "layers": [
+            "M4",
+            "M6"
+          ],
+          "order": "lsb_low",
+          "src": {
+            "bus": "o_hst_Q_N_N_sN_s_b",
+            "part": "hgi_WS_0"
+          },
+          "width": 34
+        }
+      ]
+    },
+    {
+      "id": "L2114",
+      "native_latency": [
+        {
+          "bind_plan_cycles": 35,
+          "bus_in": "i_slg_E_N_rsp_d1",
+          "bus_out": "o_slg_Q_N_rsp",
+          "delivered": 35,
+          "delta": 0,
+          "dst": "pv_S_1e",
+          "dst_type": "kv3_pv_v1e",
+          "ft": 20,
+          "landing": 12,
+          "lane": "L2114",
+          "receiver": {
+            "bound_ist": 0,
+            "core_chain": 0,
+            "face": 1,
+            "kit_ist": 0,
+            "lpad": 1,
+            "pads": 0
+          },
+          "source": {
+            "bound_ist": 0,
+            "core_chain": 0,
+            "face": 1,
+            "kit_ist": 0,
+            "lpad": 0,
+            "pads": 0
+          },
+          "src": "pc_ES_0",
+          "src_type": "kv3_pc__cl254f2e73__r872e39b5a",
+          "table": 35,
+          "verdict": "PASS"
+        }
+      ],
+      "plan_note": "p2p slg_ES_4.rsp | KV-HG-OPUS PV stages 11-18 +1 FIRM internal station cycle(s)",
+      "reconvergence_groups": [
+        "vport_ES_2:pc_ES_0\u2192pv_S_1e"
+      ],
+      "route": [
+        {
+          "dst": {
+            "bus": "ft2_i",
+            "part": "hg_ES_0"
+          },
+          "face": "W",
+          "id": "L2114_0",
+          "kind": "data",
+          "layers": [
+            "M4",
+            "M6"
+          ],
+          "order": "lsb_low",
+          "src": {
+            "bus": "o_slg_Q_N_rsp",
+            "part": "pc_ES_0"
+          },
+          "width": 1056
+        },
+        {
+          "dst": {
+            "bus": "ft6_i",
+            "part": "hgi_ES_0"
+          },
+          "face": "W",
+          "id": "L2114_1",
+          "kind": "data",
+          "layers": [
+            "M4",
+            "M6"
+          ],
+          "order": "lsb_low",
+          "src": {
+            "bus": "ft2_o",
+            "part": "hg_ES_0"
+          },
+          "width": 1056
+        },
+        {
+          "dst": {
+            "bus": "ft0_i",
+            "part": "pv_S_0e"
+          },
+          "face": "W",
+          "id": "L2114_2",
+          "kind": "data",
+          "layers": [
+            "M4",
+            "M6"
+          ],
+          "order": "lsb_low",
+          "src": {
+            "bus": "ft6_o",
+            "part": "hgi_ES_0"
+          },
+          "width": 1056
+        },
+        {
+          "dst": {
+            "bus": "i_slg_E_N_rsp_d1",
+            "part": "pv_S_1e"
+          },
+          "face": "N",
+          "id": "L2114_3",
+          "kind": "data",
+          "layers": [
+            "M5",
+            "M7"
+          ],
+          "order": "lsb_low",
+          "src": {
+            "bus": "ft0_o",
+            "part": "pv_S_0e"
+          },
+          "width": 1056
+        }
+      ]
+    },
+    {
+      "id": "L2192",
+      "native_latency": [
+        {
+          "bind_plan_cycles": 33,
+          "bus_in": "i_slg_W_N_rsp",
+          "bus_out": "o_slg_Q_N_rsp",
+          "delivered": 33,
+          "delta": 0,
+          "dst": "pv_S_1e",
+          "dst_type": "kv3_pv_v1e",
+          "ft": 19,
+          "landing": 12,
+          "lane": "L2192",
+          "receiver": {
+            "bound_ist": 0,
+            "core_chain": 0,
+            "face": 1,
+            "kit_ist": 0,
+            "lpad": 0,
+            "pads": 0
+          },
+          "source": {
+            "bound_ist": 0,
+            "core_chain": 0,
+            "face": 1,
+            "kit_ist": 0,
+            "lpad": 0,
+            "pads": 0
+          },
+          "src": "pc_WS_0",
+          "src_type": "kv3_pc__cl254f2e73__r8b421e514",
+          "table": 33,
+          "verdict": "PASS"
+        }
+      ],
+      "plan_note": "p2p slg_WS_4.rsp | KV-HG-OPUS PV stages 11-18 +2 FIRM internal station cycle(s) | d29pvcut_all_b5: fixed 2 -> 0 (internal stations 2 -> 0: legs cut at the piece boundary)",
+      "reconvergence_groups": [],
+      "route": [
+        {
+          "dst": {
+            "bus": "ft2_i",
+            "part": "hg_WS_0"
+          },
+          "face": "E",
+          "id": "L2192_0",
+          "kind": "data",
+          "layers": [
+            "M4",
+            "M6"
+          ],
+          "order": "lsb_low",
+          "src": {
+            "bus": "o_slg_Q_N_rsp",
+            "part": "pc_WS_0"
+          },
+          "width": 1056
+        },
+        {
+          "dst": {
+            "bus": "ft6_i",
+            "part": "hgi_WS_0"
+          },
+          "face": "E",
+          "id": "L2192_1",
+          "kind": "data",
+          "layers": [
+            "M4",
+            "M6"
+          ],
+          "order": "lsb_low",
+          "src": {
+            "bus": "ft2_o",
+            "part": "hg_WS_0"
+          },
+          "width": 1056
+        },
+        {
+          "dst": {
+            "bus": "ft5_i",
+            "part": "pv_S_0"
+          },
+          "face": "E",
+          "id": "L2192_2",
+          "kind": "data",
+          "layers": [
+            "M4",
+            "M6"
+          ],
+          "order": "lsb_low",
+          "src": {
+            "bus": "ft6_o",
+            "part": "hgi_WS_0"
+          },
+          "width": 1056
+        },
+        {
+          "dst": {
+            "bus": "ft5_i",
+            "part": "pv_S_0e"
+          },
+          "face": "E",
+          "id": "L2192_2c",
+          "kind": "data",
+          "layers": [
+            "M4",
+            "M6"
+          ],
+          "order": "lsb_low",
+          "src": {
+            "bus": "ft5_o",
+            "part": "pv_S_0"
+          },
+          "width": 1056
+        },
+        {
+          "dst": {
+            "bus": "i_slg_W_N_rsp",
+            "part": "pv_S_1e"
+          },
+          "face": "N",
+          "id": "L2192_3",
+          "kind": "data",
+          "layers": [
+            "M5",
+            "M7"
+          ],
+          "order": "lsb_low",
+          "src": {
+            "bus": "ft5_o",
+            "part": "pv_S_0e"
+          },
+          "width": 1056
+        }
+      ]
+    },
+    {
+      "id": "L2270",
+      "native_latency": [
+        {
+          "bind_plan_cycles": 18,
+          "bus_in": "i_vport_Q_N_vo_d1",
+          "bus_out": "o_vport_E_N_vo_d1",
+          "delivered": 18,
+          "delta": 0,
+          "dst": "hg_ES_0",
+          "dst_type": "kv3_hg",
+          "ft": 6,
+          "landing": 4,
+          "lane": "L2270",
+          "receiver": {
+            "bound_ist": 0,
+            "core_chain": 0,
+            "face": 1,
+            "kit_ist": 0,
+            "lpad": 1,
+            "pads": 0
+          },
+          "source": {
+            "bound_ist": 5,
+            "core_chain": 0,
+            "face": 1,
+            "kit_ist": 0,
+            "lpad": 0,
+            "pads": 0
+          },
+          "src": "pv_S_0e",
+          "src_type": "kv3_pve",
+          "table": 18,
+          "verdict": "PASS"
+        }
+      ],
+      "plan_note": "tap_tree vport_ES_0.vo | v3.9f fwd_reach +5 internal forward stations at <= 405 um",
+      "reconvergence_groups": [
+        "astk_ES__u_strip_g_er_chain_u_er_g_owner_0__u_owner:pv_S_1e\u2192hg_ES_0",
+        "astk_ES__u_strip_g_er_chain_u_er_g_owner_0__u_owner:pv_S_3e\u2192hg_ES_0",
+        "astk_ES__u_strip_g_er_chain_u_er_g_owner_0__u_owner:pv_S_5e\u2192hg_ES_0",
+        "astk_ES__u_strip_g_er_chain_u_er_g_owner_0__u_owner:pv_S_7e\u2192hg_ES_0"
+      ],
+      "route": [
+        {
+          "dst": {
+            "bus": "ft2_i",
+            "part": "hgi_ES_0"
+          },
+          "face": "E",
+          "id": "L2270_0",
+          "kind": "data",
+          "layers": [
+            "M4",
+            "M6"
+          ],
+          "order": "lsb_low",
+          "src": {
+            "bus": "o_vport_E_N_vo_d1",
+            "part": "pv_S_0e"
+          },
+          "width": 48
+        },
+        {
+          "dst": {
+            "bus": "i_vport_Q_N_vo_d1",
+            "part": "hg_ES_0"
+          },
+          "face": "E",
+          "id": "L2270_1",
+          "kind": "data",
+          "layers": [
+            "M4",
+            "M6"
+          ],
+          "order": "lsb_low",
+          "src": {
+            "bus": "ft2_o",
+            "part": "hgi_ES_0"
+          },
+          "width": 48
+        }
+      ]
+    },
+    {
+      "id": "L2286",
+      "native_latency": [
+        {
+          "bind_plan_cycles": 34,
+          "bus_in": "i_vport_Q_N_f",
+          "bus_out": "o_vport_E_N_f_d1",
+          "delivered": 34,
+          "delta": 0,
+          "dst": "pc_ES_0",
+          "dst_type": "kv3_pc__cl254f2e73__r872e39b5a",
+          "ft": 21,
+          "landing": 8,
+          "lane": "L2286",
+          "receiver": {
+            "bound_ist": 0,
+            "core_chain": 0,
+            "face": 1,
+            "kit_ist": 0,
+            "lpad": 0,
+            "pads": 0
+          },
+          "source": {
+            "bound_ist": 3,
+            "core_chain": 0,
+            "face": 1,
+            "kit_ist": 0,
+            "lpad": 0,
+            "pads": 0
+          },
+          "src": "pv_S_1",
+          "src_type": "kv3_pv_v1",
+          "table": 34,
+          "verdict": "PASS"
+        }
+      ],
+      "plan_note": "tap_tree vport_ES_2.f | KV-HG-OPUS PV stages 11-18 +3 FIRM internal station cycle(s)",
+      "reconvergence_groups": [
+        "slg_ES_4:pv_S_1e\u2192pc_ES_0"
+      ],
+      "route": [
+        {
+          "dst": {
+            "bus": "ft1_i",
+            "part": "pv_S_0"
+          },
+          "face": "S",
+          "id": "L2286_0",
+          "kind": "data",
+          "layers": [
+            "M5",
+            "M7"
+          ],
+          "order": "lsb_low",
+          "src": {
+            "bus": "o_vport_E_N_f_d1",
+            "part": "pv_S_1"
+          },
+          "width": 1
+        },
+        {
+          "dst": {
+            "bus": "ft1_i",
+            "part": "pv_S_0e"
+          },
+          "face": "E",
+          "id": "L2286_0c",
+          "kind": "data",
+          "layers": [
+            "M4",
+            "M6"
+          ],
+          "order": "lsb_low",
+          "src": {
+            "bus": "ft1_o",
+            "part": "pv_S_0"
+          },
+          "width": 1
+        },
+        {
+          "dst": {
+            "bus": "ft0_i",
+            "part": "hgi_ES_0"
+          },
+          "face": "E",
+          "id": "L2286_1",
+          "kind": "data",
+          "layers": [
+            "M4",
+            "M6"
+          ],
+          "order": "lsb_low",
+          "src": {
+            "bus": "ft1_o",
+            "part": "pv_S_0e"
+          },
+          "width": 1
+        },
+        {
+          "dst": {
+            "bus": "ft0_i",
+            "part": "hg_ES_0"
+          },
+          "face": "E",
+          "id": "L2286_2",
+          "kind": "data",
+          "layers": [
+            "M4",
+            "M6"
+          ],
+          "order": "lsb_low",
+          "src": {
+            "bus": "ft0_o",
+            "part": "hgi_ES_0"
+          },
+          "width": 1
+        },
+        {
+          "dst": {
+            "bus": "i_vport_Q_N_f",
+            "part": "pc_ES_0"
+          },
+          "face": "E",
+          "id": "L2286_3",
+          "kind": "data",
+          "layers": [
+            "M4",
+            "M6"
+          ],
+          "order": "lsb_low",
+          "src": {
+            "bus": "ft0_o",
+            "part": "hg_ES_0"
+          },
+          "width": 1
+        }
+      ]
+    },
+    {
+      "id": "L2297",
+      "native_latency": [
+        {
+          "bind_plan_cycles": 31,
+          "bus_in": "i_vport_Q_N_vqN",
+          "bus_out": "o_vport_E_N_vqN_d1",
+          "delivered": 31,
+          "delta": 0,
+          "dst": "pc_ES_0",
+          "dst_type": "kv3_pc__cl254f2e73__r872e39b5a",
+          "ft": 19,
+          "landing": 8,
+          "lane": "L2297",
+          "receiver": {
+            "bound_ist": 0,
+            "core_chain": 0,
+            "face": 1,
+            "kit_ist": 0,
+            "lpad": 0,
+            "pads": 0
+          },
+          "source": {
+            "bound_ist": 2,
+            "core_chain": 0,
+            "face": 1,
+            "kit_ist": 0,
+            "lpad": 0,
+            "pads": 0
+          },
+          "src": "pv_S_1",
+          "src_type": "kv3_pv_v1",
+          "table": 31,
+          "verdict": "PASS"
+        }
+      ],
+      "plan_note": "tap_tree vport_ES_2.vq# | KV-HG-OPUS PV stages 11-18 +3 FIRM internal station cycle(s) | d29pvcut_all_b5: fixed 3 -> 2 (internal stations 3 -> 2: legs cut at the piece boundary)",
+      "reconvergence_groups": [
+        "slg_ES_4:pv_S_1e\u2192pc_ES_0"
+      ],
+      "route": [
+        {
+          "dst": {
+            "bus": "ft2_i",
+            "part": "pv_S_0"
+          },
+          "face": "S",
+          "id": "L2297_0",
+          "kind": "data",
+          "layers": [
+            "M5",
+            "M7"
+          ],
+          "order": "lsb_low",
+          "src": {
+            "bus": "o_vport_E_N_vqN_d1",
+            "part": "pv_S_1"
+          },
+          "width": 15
+        },
+        {
+          "dst": {
+            "bus": "ft2_i",
+            "part": "pv_S_0e"
+          },
+          "face": "E",
+          "id": "L2297_0c",
+          "kind": "data",
+          "layers": [
+            "M4",
+            "M6"
+          ],
+          "order": "lsb_low",
+          "src": {
+            "bus": "ft2_o",
+            "part": "pv_S_0"
+          },
+          "width": 15
+        },
+        {
+          "dst": {
+            "bus": "ft5_i",
+            "part": "hgi_ES_0"
+          },
+          "face": "E",
+          "id": "L2297_1",
+          "kind": "data",
+          "layers": [
+            "M4",
+            "M6"
+          ],
+          "order": "lsb_low",
+          "src": {
+            "bus": "ft2_o",
+            "part": "pv_S_0e"
+          },
+          "width": 15
+        },
+        {
+          "dst": {
+            "bus": "ft1_i",
+            "part": "hg_ES_0"
+          },
+          "face": "E",
+          "id": "L2297_2",
+          "kind": "data",
+          "layers": [
+            "M4",
+            "M6"
+          ],
+          "order": "lsb_low",
+          "src": {
+            "bus": "ft5_o",
+            "part": "hgi_ES_0"
+          },
+          "width": 15
+        },
+        {
+          "dst": {
+            "bus": "i_vport_Q_N_vqN",
+            "part": "pc_ES_0"
+          },
+          "face": "E",
+          "id": "L2297_3",
+          "kind": "data",
+          "layers": [
+            "M4",
+            "M6"
+          ],
+          "order": "lsb_low",
+          "src": {
+            "bus": "ft1_o",
+            "part": "hg_ES_0"
+          },
+          "width": 15
+        }
+      ]
+    },
+    {
+      "id": "L2374",
+      "native_latency": [
+        {
+          "bind_plan_cycles": 19,
+          "bus_in": "i_vport_Q_N_vo_d1",
+          "bus_out": "o_vport_W_N_vo_d1",
+          "delivered": 19,
+          "delta": 0,
+          "dst": "hg_WS_0",
+          "dst_type": "kv3_hg",
+          "ft": 6,
+          "landing": 4,
+          "lane": "L2374",
+          "receiver": {
+            "bound_ist": 0,
+            "core_chain": 0,
+            "face": 1,
+            "kit_ist": 0,
+            "lpad": 1,
+            "pads": 0
+          },
+          "source": {
+            "bound_ist": 6,
+            "core_chain": 0,
+            "face": 1,
+            "kit_ist": 0,
+            "lpad": 0,
+            "pads": 0
+          },
+          "src": "pv_S_0",
+          "src_type": "kv3_pv",
+          "table": 19,
+          "verdict": "PASS"
+        }
+      ],
+      "plan_note": "tap_tree vport_WS_0.vo | v3.9f fwd_reach +7 internal forward stations at <= 405 um | d29pvcut_all_b5: fixed 8 -> 7 (internal stations 8 -> 7: legs cut at the piece boundary)",
+      "reconvergence_groups": [
+        "astk_WS__u_strip_g_er_chain_u_er_g_owner_0__u_owner:pv_S_1\u2192hg_WS_0",
+        "astk_WS__u_strip_g_er_chain_u_er_g_owner_0__u_owner:pv_S_3\u2192hg_WS_0",
+        "astk_WS__u_strip_g_er_chain_u_er_g_owner_0__u_owner:pv_S_5\u2192hg_WS_0",
+        "astk_WS__u_strip_g_er_chain_u_er_g_owner_0__u_owner:pv_S_7\u2192hg_WS_0"
+      ],
+      "route": [
+        {
+          "dst": {
+            "bus": "ft2_i",
+            "part": "hgi_WS_0"
+          },
+          "face": "W",
+          "id": "L2374_0",
+          "kind": "data",
+          "layers": [
+            "M4",
+            "M6"
+          ],
+          "order": "lsb_low",
+          "src": {
+            "bus": "o_vport_W_N_vo_d1",
+            "part": "pv_S_0"
+          },
+          "width": 48
+        },
+        {
+          "dst": {
+            "bus": "i_vport_Q_N_vo_d1",
+            "part": "hg_WS_0"
+          },
+          "face": "W",
+          "id": "L2374_1",
+          "kind": "data",
+          "layers": [
+            "M4",
+            "M6"
+          ],
+          "order": "lsb_low",
+          "src": {
+            "bus": "ft2_o",
+            "part": "hgi_WS_0"
+          },
+          "width": 48
+        }
+      ]
+    },
+    {
+      "id": "L2390",
+      "native_latency": [
+        {
+          "bind_plan_cycles": 28,
+          "bus_in": "i_vport_Q_N_f",
+          "bus_out": "o_vport_W_N_f",
+          "delivered": 28,
+          "delta": 0,
+          "dst": "pc_WS_0",
+          "dst_type": "kv3_pc__cl254f2e73__r8b421e514",
+          "ft": 16,
+          "landing": 8,
+          "lane": "L2390",
+          "receiver": {
+            "bound_ist": 0,
+            "core_chain": 0,
+            "face": 1,
+            "kit_ist": 0,
+            "lpad": 0,
+            "pads": 0
+          },
+          "source": {
+            "bound_ist": 2,
+            "core_chain": 0,
+            "face": 1,
+            "kit_ist": 0,
+            "lpad": 0,
+            "pads": 0
+          },
+          "src": "pv_S_1",
+          "src_type": "kv3_pv_v1",
+          "table": 28,
+          "verdict": "PASS"
+        }
+      ],
+      "plan_note": "tap_tree vport_WS_2.f | KV-HG-OPUS PV stages 11-18 +2 FIRM internal station cycle(s)",
+      "reconvergence_groups": [
+        "slg_WS_4:pv_S_1\u2192pc_WS_0"
+      ],
+      "route": [
+        {
+          "dst": {
+            "bus": "ft3_i",
+            "part": "pv_S_0"
+          },
+          "face": "S",
+          "id": "L2390_0",
+          "kind": "data",
+          "layers": [
+            "M5",
+            "M7"
+          ],
+          "order": "lsb_low",
+          "src": {
+            "bus": "o_vport_W_N_f",
+            "part": "pv_S_1"
+          },
+          "width": 1
+        },
+        {
+          "dst": {
+            "bus": "ft0_i",
+            "part": "hgi_WS_0"
+          },
+          "face": "W",
+          "id": "L2390_1",
+          "kind": "data",
+          "layers": [
+            "M4",
+            "M6"
+          ],
+          "order": "lsb_low",
+          "src": {
+            "bus": "ft3_o",
+            "part": "pv_S_0"
+          },
+          "width": 1
+        },
+        {
+          "dst": {
+            "bus": "ft0_i",
+            "part": "hg_WS_0"
+          },
+          "face": "W",
+          "id": "L2390_2",
+          "kind": "data",
+          "layers": [
+            "M4",
+            "M6"
+          ],
+          "order": "lsb_low",
+          "src": {
+            "bus": "ft0_o",
+            "part": "hgi_WS_0"
+          },
+          "width": 1
+        },
+        {
+          "dst": {
+            "bus": "i_vport_Q_N_f",
+            "part": "pc_WS_0"
+          },
+          "face": "W",
+          "id": "L2390_3",
+          "kind": "data",
+          "layers": [
+            "M4",
+            "M6"
+          ],
+          "order": "lsb_low",
+          "src": {
+            "bus": "ft0_o",
+            "part": "hg_WS_0"
+          },
+          "width": 1
+        }
+      ]
+    },
+    {
+      "id": "L2401",
+      "native_latency": [
+        {
+          "bind_plan_cycles": 26,
+          "bus_in": "i_vport_Q_N_vqN",
+          "bus_out": "o_vport_W_N_vqN",
+          "delivered": 26,
+          "delta": 0,
+          "dst": "pc_WS_0",
+          "dst_type": "kv3_pc__cl254f2e73__r8b421e514",
+          "ft": 14,
+          "landing": 8,
+          "lane": "L2401",
+          "receiver": {
+            "bound_ist": 0,
+            "core_chain": 0,
+            "face": 1,
+            "kit_ist": 0,
+            "lpad": 0,
+            "pads": 0
+          },
+          "source": {
+            "bound_ist": 2,
+            "core_chain": 0,
+            "face": 1,
+            "kit_ist": 0,
+            "lpad": 0,
+            "pads": 0
+          },
+          "src": "pv_S_1",
+          "src_type": "kv3_pv_v1",
+          "table": 26,
+          "verdict": "PASS"
+        }
+      ],
+      "plan_note": "tap_tree vport_WS_2.vq# | KV-HG-OPUS PV stages 11-18 +2 FIRM internal station cycle(s)",
+      "reconvergence_groups": [
+        "slg_WS_4:pv_S_1\u2192pc_WS_0"
+      ],
+      "route": [
+        {
+          "dst": {
+            "bus": "ft4_i",
+            "part": "pv_S_0"
+          },
+          "face": "S",
+          "id": "L2401_0",
+          "kind": "data",
+          "layers": [
+            "M5",
+            "M7"
+          ],
+          "order": "lsb_low",
+          "src": {
+            "bus": "o_vport_W_N_vqN",
+            "part": "pv_S_1"
+          },
+          "width": 15
+        },
+        {
+          "dst": {
+            "bus": "ft5_i",
+            "part": "hgi_WS_0"
+          },
+          "face": "W",
+          "id": "L2401_1",
+          "kind": "data",
+          "layers": [
+            "M4",
+            "M6"
+          ],
+          "order": "lsb_low",
+          "src": {
+            "bus": "ft4_o",
+            "part": "pv_S_0"
+          },
+          "width": 15
+        },
+        {
+          "dst": {
+            "bus": "ft1_i",
+            "part": "hg_WS_0"
+          },
+          "face": "W",
+          "id": "L2401_2",
+          "kind": "data",
+          "layers": [
+            "M4",
+            "M6"
+          ],
+          "order": "lsb_low",
+          "src": {
+            "bus": "ft5_o",
+            "part": "hgi_WS_0"
+          },
+          "width": 15
+        },
+        {
+          "dst": {
+            "bus": "i_vport_Q_N_vqN",
+            "part": "pc_WS_0"
+          },
+          "face": "W",
+          "id": "L2401_3",
+          "kind": "data",
+          "layers": [
+            "M4",
+            "M6"
+          ],
+          "order": "lsb_low",
+          "src": {
+            "bus": "ft1_o",
+            "part": "hg_WS_0"
+          },
+          "width": 15
+        }
+      ]
+    }
+  ],
+  "existing_geometry_hints": {
+    "core_instances": [
+      {
+        "core": "kv3_head_eighth_e0",
+        "id": "head2_e0",
+        "orient": "MX",
+        "origin_um": [
+          77.76,
+          17.28
+        ],
+        "physical_inst": "u_bound.u_head2_e0",
+        "pins": "physical/die_plan/qwen_kvsys/plan_of_record/pins/kv3_head_eighth_e0_pins_fMX_r25_r26q4.json",
+        "pins_sha256": "bd911eea70cabe8bb87210529e69d2932a3b79be1caec203c29f68066eb915e2"
+      },
+      {
+        "core": "kv3_head_eighth_e1",
+        "id": "head2_e1",
+        "orient": "MX",
+        "origin_um": [
+          397.44,
+          17.28
+        ],
+        "physical_inst": "u_bound.u_head2_e1",
+        "pins": "physical/die_plan/qwen_kvsys/plan_of_record/pins/kv3_head_eighth_e1_pins_r26q3.json",
+        "pins_sha256": "c0ed5ab3b2492a2ed3a0f2dbc34e38244880efcc3c6df411c12c4e847edd5b26"
+      },
+      {
+        "core": "kv3_head_eighth_e2",
+        "id": "head2_e2",
+        "orient": "R0",
+        "origin_um": [
+          112.32,
+          388.8
+        ],
+        "physical_inst": "u_bound.u_head2_e2",
+        "pins": "physical/die_plan/qwen_kvsys/plan_of_record/pins/kv3_head_eighth_e2_pins_r26q4s.json",
+        "pins_sha256": "ee578a2521c950043293954340cb0283c840a9976a41a8d04f5e3992fa17a2c3"
+      },
+      {
+        "core": "kv3_head_eighth_e1",
+        "id": "head2_e3",
+        "orient": "R0",
+        "origin_um": [
+          397.44,
+          336.96
+        ],
+        "physical_inst": "u_bound.u_head2_e3",
+        "pins": "physical/die_plan/qwen_kvsys/plan_of_record/pins/kv3_head_eighth_e1_pins_r26q3.json",
+        "pins_sha256": "c0ed5ab3b2492a2ed3a0f2dbc34e38244880efcc3c6df411c12c4e847edd5b26"
+      },
+      {
+        "core": "kv3_head_eighth_e6",
+        "id": "head2_e4",
+        "orient": "R0",
+        "origin_um": [
+          103.68,
+          656.64
+        ],
+        "physical_inst": "u_bound.u_head2_e4",
+        "pins": "physical/die_plan/qwen_kvsys/plan_of_record/pins/kv3_head_eighth_e6_pins_r25_r26q4.json",
+        "pins_sha256": "b37b6a8bb478da2799200eab4a8189a84f6fd6f9bf624c9a2dd456e5f0a2f4de"
+      },
+      {
+        "core": "kv3_head_eighth_e5",
+        "id": "head2_e5",
+        "orient": "R0",
+        "origin_um": [
+          362.88,
+          639.36
+        ],
+        "physical_inst": "u_bound.u_head2_e5",
+        "pins": "physical/die_plan/qwen_kvsys/plan_of_record/pins/kv3_head_eighth_e5_pins_r26q3.json",
+        "pins_sha256": "ddf2518e759340f73757c3df2002f68c10e83770e6df94fad09d2f5b6af7dbdd"
+      },
+      {
+        "core": "kv3_head_eighth_e6",
+        "id": "head2_e6",
+        "orient": "R0",
+        "origin_um": [
+          86.4,
+          941.76
+        ],
+        "physical_inst": "u_bound.u_head2_e6",
+        "pins": "physical/die_plan/qwen_kvsys/plan_of_record/pins/kv3_head_eighth_e6_pins_r25_r26q4.json",
+        "pins_sha256": "b37b6a8bb478da2799200eab4a8189a84f6fd6f9bf624c9a2dd456e5f0a2f4de"
+      },
+      {
+        "core": "kv3_head_eighth_e5",
+        "id": "head2_e7",
+        "orient": "R0",
+        "origin_um": [
+          362.88,
+          915.84
+        ],
+        "physical_inst": "u_bound.u_head2_e7",
+        "pins": "physical/die_plan/qwen_kvsys/plan_of_record/pins/kv3_head_eighth_e5_pins_r26q3.json",
+        "pins_sha256": "ddf2518e759340f73757c3df2002f68c10e83770e6df94fad09d2f5b6af7dbdd"
+      },
+      {
+        "core": "kv3_head_eighth_e0",
+        "id": "head3_e0",
+        "orient": "MX",
+        "origin_um": [
+          682.56,
+          17.28
+        ],
+        "physical_inst": "u_bound.u_head3_e0",
+        "pins": "physical/die_plan/qwen_kvsys/plan_of_record/pins/kv3_head_eighth_e0_pins_fMX_r25_r26q4.json",
+        "pins_sha256": "bd911eea70cabe8bb87210529e69d2932a3b79be1caec203c29f68066eb915e2"
+      },
+      {
+        "core": "kv3_head_eighth_e1",
+        "id": "head3_e1",
+        "orient": "MX",
+        "origin_um": [
+          933.12,
+          8.64
+        ],
+        "physical_inst": "u_bound.u_head3_e1",
+        "pins": "physical/die_plan/qwen_kvsys/plan_of_record/pins/kv3_head_eighth_e1_pins_r26q3.json",
+        "pins_sha256": "c0ed5ab3b2492a2ed3a0f2dbc34e38244880efcc3c6df411c12c4e847edd5b26"
+      },
+      {
+        "core": "kv3_head_eighth_e2",
+        "id": "head3_e2",
+        "orient": "R0",
+        "origin_um": [
+          682.56,
+          336.96
+        ],
+        "physical_inst": "u_bound.u_head3_e2",
+        "pins": "physical/die_plan/qwen_kvsys/plan_of_record/pins/kv3_head_eighth_e2_pins_r26q4s.json",
+        "pins_sha256": "ee578a2521c950043293954340cb0283c840a9976a41a8d04f5e3992fa17a2c3"
+      },
+      {
+        "core": "kv3_head_eighth_e1",
+        "id": "head3_e3",
+        "orient": "MX",
+        "origin_um": [
+          1019.52,
+          285.12
+        ],
+        "physical_inst": "u_bound.u_head3_e3",
+        "pins": "physical/die_plan/qwen_kvsys/plan_of_record/pins/kv3_head_eighth_e1_pins_r26q3.json",
+        "pins_sha256": "c0ed5ab3b2492a2ed3a0f2dbc34e38244880efcc3c6df411c12c4e847edd5b26"
+      },
+      {
+        "core": "kv3_head_eighth_e6",
+        "id": "head3_e4",
+        "orient": "R0",
+        "origin_um": [
+          682.56,
+          682.56
+        ],
+        "physical_inst": "u_bound.u_head3_e4",
+        "pins": "physical/die_plan/qwen_kvsys/plan_of_record/pins/kv3_head_eighth_e6_pins_r25_r26q4.json",
+        "pins_sha256": "b37b6a8bb478da2799200eab4a8189a84f6fd6f9bf624c9a2dd456e5f0a2f4de"
+      },
+      {
+        "core": "kv3_head_eighth_e5",
+        "id": "head3_e5",
+        "orient": "R0",
+        "origin_um": [
+          967.68,
+          570.24
+        ],
+        "physical_inst": "u_bound.u_head3_e5",
+        "pins": "physical/die_plan/qwen_kvsys/plan_of_record/pins/kv3_head_eighth_e5_pins_r26q3.json",
+        "pins_sha256": "ddf2518e759340f73757c3df2002f68c10e83770e6df94fad09d2f5b6af7dbdd"
+      },
+      {
+        "core": "kv3_head_eighth_e6",
+        "id": "head3_e6",
+        "orient": "R0",
+        "origin_um": [
+          682.56,
+          1002.24
+        ],
+        "physical_inst": "u_bound.u_head3_e6",
+        "pins": "physical/die_plan/qwen_kvsys/plan_of_record/pins/kv3_head_eighth_e6_pins_r25_r26q4.json",
+        "pins_sha256": "b37b6a8bb478da2799200eab4a8189a84f6fd6f9bf624c9a2dd456e5f0a2f4de"
+      },
+      {
+        "core": "kv3_head_eighth_e5",
+        "id": "head3_e7",
+        "orient": "R0",
+        "origin_um": [
+          1002.24,
+          1002.24
+        ],
+        "physical_inst": "u_bound.u_head3_e7",
+        "pins": "physical/die_plan/qwen_kvsys/plan_of_record/pins/kv3_head_eighth_e5_pins_r26q3.json",
+        "pins_sha256": "ddf2518e759340f73757c3df2002f68c10e83770e6df94fad09d2f5b6af7dbdd"
+      },
+      {
+        "core": "kv_cland_w1560_ew_0433f",
+        "id": "cl_i_ectl_Q_N_tN",
+        "orient": "R0",
+        "origin_um": [
+          172.8,
+          1166.4
+        ],
+        "physical_inst": "u_bound.u_cland_i_ectl_Q_N_tN",
+        "pins": "physical/die_plan/qwen_kvsys/plan_of_record/cores/kv_ring/kv_cland_w1560_ew_0433f_pins.json",
+        "pins_sha256": "f0339fa95ca5aa19ee380998f1e31de5f83bafcbaf3e0826c24e9ed74508be8e"
+      },
+      {
+        "core": "kv_cland_w1057_ew_94a44",
+        "id": "cl_ft6_i",
+        "orient": "R0",
+        "origin_um": [
+          17.28,
+          172.8
+        ],
+        "physical_inst": "u_bound.u_cland_ft6_i",
+        "pins": "physical/die_plan/qwen_kvsys/plan_of_record/cores/kv_ring/kv_cland_w1057_ew_94a44_pins.json",
+        "pins_sha256": "5c6618965366eb2190dc787da2424ce5fec77bc3a60f4320e9454390a99af7a1"
+      }
+    ],
+    "ft_payload_bit_cycles": 7745,
+    "instances": [
+      {
+        "name": "hgi_ES_0",
+        "orient": "MY",
+        "origin_um": [
+          6730.56,
+          0.0
+        ],
+        "type": "kv3_hgi"
+      },
+      {
+        "name": "hgi_WS_0",
+        "orient": "R0",
+        "origin_um": [
+          3291.84,
+          0.0
+        ],
+        "type": "kv3_hgi"
+      }
+    ],
+    "internal_station_bundles": [
+      {
+        "conn": "core:u_head2_e0.kp_o,kpv_o,gf_o|core:u_head2_e0.u_kt__kp_in,kpv_in,gf_in",
+        "from_um": [
+          185.76,
+          17.28
+        ],
+        "note": "KV-102 kvgeom7d DEMAND (FABLE-KVOVF s12 item 2, COORD order; as-built generator item, intra-partition, no die lane): kt input head2_e0 -> head2_e0 u_kt, 20 um, 2 register stations, uniform depth on all 16 t inputs (+2 cycles kt path) | KV-ALLFIX-RREACH: stations seated on the routed path round blocking cores, sub-hops <= 300 um",
+        "regs_um": [
+          [
+            295.93,
+            128.615
+          ],
+          [
+            185.76,
+            239.95
+          ],
+          [
+            185.76,
+            246.62
+          ]
+        ],
+        "to_um": [
+          185.76,
+          233.28
+        ]
+      },
+      {
+        "conn": "core:u_head2_e1.kp_o,kpv_o,gf_o|core:u_head2_e0.u_kt__kp_in,kpv_in,gf_in",
+        "from_um": [
+          505.44,
+          17.28
+        ],
+        "note": "KV-102 kvgeom7d DEMAND (FABLE-KVOVF s12 item 2, COORD order; as-built generator item, intra-partition, no die lane): kt input head2_e1 -> head2_e0 u_kt, 616 um, 2 register stations, uniform depth on all 16 t inputs (+2 cycles kt path) | KV-OWN-HG-R2-HEADLEG (A5t6, 11-24): launch register next to the core pin (lockup latch rides the launch tap), 0 cycles: kst1 [345.6, 227.893] -> [218.16, 246.62], kst0 [345.6, 22.667] -> [345.6, 22.667]",
+        "regs_um": [
+          [
+            345.6,
+            22.667
+          ],
+          [
+            218.16,
+            246.62
+          ]
+        ],
+        "to_um": [
+          185.76,
+          233.28
+        ]
+      },
+      {
+        "conn": "core:u_head2_e2.kp_o,kpv_o,gf_o|core:u_head2_e0.u_kt__kp_in,kpv_in,gf_in",
+        "from_um": [
+          220.32,
+          388.8
+        ],
+        "note": "KV-102 kvgeom7d DEMAND (FABLE-KVOVF s12 item 2, COORD order; as-built generator item, intra-partition, no die lane): kt input head2_e2 -> head2_e0 u_kt, 190 um, 2 register stations, uniform depth on all 16 t inputs (+2 cycles kt path)",
+        "regs_um": [
+          [
+            203.04,
+            342.72
+          ],
+          [
+            203.04,
+            279.36
+          ]
+        ],
+        "to_um": [
+          185.76,
+          233.28
+        ]
+      },
+      {
+        "conn": "core:u_head2_e3.kp_o,kpv_o,gf_o|core:u_head2_e0.u_kt__kp_in,kpv_in,gf_in",
+        "from_um": [
+          505.44,
+          336.96
+        ],
+        "note": "KV-102 kvgeom7d DEMAND (FABLE-KVOVF s12 item 2, COORD order; as-built generator item, intra-partition, no die lane): kt input head2_e3 -> head2_e0 u_kt, 423 um, 2 register stations, uniform depth on all 16 t inputs (+2 cycles kt path) | KV-OWN-HG-R2-HEADLEG (A5t6, 11-24): launch register next to the core pin (lockup latch rides the launch tap), 0 cycles: kst1 [306.88, 253.28] -> [239.76, 246.62], kst0 [384.32, 316.96] -> [384.32, 316.96]",
+        "regs_um": [
+          [
+            384.32,
+            316.96
+          ],
+          [
+            239.76,
+            246.62
+          ]
+        ],
+        "to_um": [
+          185.76,
+          233.28
+        ]
+      },
+      {
+        "conn": "core:u_head2_e4.kp_o,kpv_o,gf_o|core:u_head2_e0.u_kt__kp_in,kpv_in,gf_in",
+        "from_um": [
+          211.68,
+          656.64
+        ],
+        "note": "KV-102 kvgeom7d DEMAND (FABLE-KVOVF s12 item 2, COORD order; as-built generator item, intra-partition, no die lane): kt input head2_e4 -> head2_e0 u_kt, 449 um, 2 register stations, uniform depth on all 16 t inputs (+2 cycles kt path) | OPUS-FIX-KV-HGI-R4 (FABLE-PD-KV-0730 fix 3): x-street form, routed path [[211.68, 656.64], [211.68, 630.72], [86.4, 630.72], [86.4, 259.2], [185.76, 259.2], [185.76, 233.28]] (648.0 um), 2 stations at equal routed arclength, 136 kst bits spread 4x2.16 um, max routed hop 236.5 um | KV-OWN-HG-R2-HEADLEG (A5t6, 11-24): launch register next to the core pin (lockup latch rides the launch tap), 0 cycles: kst1 [85.32, 367.2] -> [153.36, 270.0], kst0 [85.32, 583.2] -> [85.32, 583.2]",
+        "regs_um": [
+          [
+            86.4,
+            565.92
+          ],
+          [
+            154.44,
+            252.72
+          ]
+        ],
+        "to_um": [
+          185.76,
+          233.28
+        ]
+      },
+      {
+        "conn": "core:u_head2_e5.kp_o,kpv_o,gf_o|core:u_head2_e0.u_kt__kp_in,kpv_in,gf_in",
+        "from_um": [
+          470.88,
+          639.36
+        ],
+        "note": "KV-102 kvgeom7d DEMAND (FABLE-KVOVF s12 item 2, COORD order; as-built generator item, intra-partition, no die lane): kt input head2_e5 -> head2_e0 u_kt, 691 um, 2 register stations, uniform depth on all 16 t inputs (+2 cycles kt path) | KV-ALLFIX-STREETSTN: in-core stations moved to the street edge | KV-OWN-HG-R2-HEADLEG (A5t6, 11-24): launch register next to the core pin (lockup latch rides the launch tap), 0 cycles: kst1 [328.32, 321.12] -> [174.96, 246.62], kst0 [328.32, 551.52] -> [328.32, 437.59]",
+        "regs_um": [
+          [
+            332.64,
+            437.59
+          ],
+          [
+            174.96,
+            246.62
+          ]
+        ],
+        "to_um": [
+          185.76,
+          233.28
+        ]
+      },
+      {
+        "conn": "core:u_head2_e6.kp_o,kpv_o,gf_o|core:u_head2_e0.u_kt__kp_in,kpv_in,gf_in",
+        "from_um": [
+          194.4,
+          941.76
+        ],
+        "note": "KV-102 kvgeom7d DEMAND (FABLE-KVOVF s12 item 2, COORD order; as-built generator item, intra-partition, no die lane): kt input head2_e6 -> head2_e0 u_kt, 717 um, 2 register stations, uniform depth on all 16 t inputs (+2 cycles kt path) | OPUS-FIX-KV-HGI-R4 (FABLE-PD-KV-0730 fix 3): x-street form, routed path [[194.4, 941.76], [194.4, 898.56], [77.76, 898.56], [77.76, 419.04], [86.4, 419.04], [86.4, 259.2], [185.76, 259.2], [185.76, 233.28]] (933.1 um), 2 stations at equal routed arclength, 136 kst bits spread 4x2.16 um, max routed hop 331.6 um | KV-OWN-HG-R2-HEADLEG (A5t6, 11-24): launch register next to the core pin (lockup latch rides the launch tap), 0 cycles: kst1 [76.68, 453.6] -> [131.76, 273.24], kst0 [76.68, 764.64] -> [131.76, 641.53]",
+        "regs_um": [
+          [
+            132.84,
+            624.25
+          ],
+          [
+            132.84,
+            255.96
+          ]
+        ],
+        "to_um": [
+          185.76,
+          233.28
+        ]
+      },
+      {
+        "conn": "core:u_head2_e7.kp_o,kpv_o,gf_o|core:u_head2_e0.u_kt__kp_in,kpv_in,gf_in",
+        "from_um": [
+          470.88,
+          915.84
+        ],
+        "note": "KV-102 kvgeom7d DEMAND (FABLE-KVOVF s12 item 2, COORD order; as-built generator item, intra-partition, no die lane): kt input head2_e7 -> head2_e0 u_kt, 968 um, 2 register stations, uniform depth on all 16 t inputs (+2 cycles kt path) | FABLE-FIX-KV-HGI D27 (r7) census 300: 2 -> 3 stations, max hop 322.6 -> 268.4 um | KV-ALLFIX-STREETSTN: in-core stations moved to the street edge | KV-OWN-HG-R2-HEADLEG2 (A5t6, 11-24): kv3_hg front face split + e7 kt stations slid toward the e0 pin, 0 cycles: kst0 -77.40 um y, kst1 -154.80 um y",
+        "regs_um": [
+          [
+            328.32,
+            816.48
+          ],
+          [
+            332.64,
+            574.56
+          ],
+          [
+            247.68,
+            386.8
+          ]
+        ],
+        "to_um": [
+          185.76,
+          233.28
+        ]
+      },
+      {
+        "conn": "core:u_head3_e0.kp_o,kpv_o,gf_o|core:u_head3_e0.u_kt__kp_in,kpv_in,gf_in",
+        "from_um": [
+          790.56,
+          17.28
+        ],
+        "note": "KV-102 kvgeom7d DEMAND (FABLE-KVOVF s12 item 2, COORD order; as-built generator item, intra-partition, no die lane): kt input head3_e0 -> head3_e0 u_kt, 20 um, 2 register stations, uniform depth on all 16 t inputs (+2 cycles kt path) | KV-ALLFIX-RREACH: stations seated on the routed path round blocking cores, sub-hops <= 300 um",
+        "regs_um": [
+          [
+            680.39,
+            128.615
+          ],
+          [
+            790.56,
+            239.95
+          ],
+          [
+            790.56,
+            246.62
+          ]
+        ],
+        "to_um": [
+          790.56,
+          233.28
+        ]
+      },
+      {
+        "conn": "core:u_head3_e1.kp_o,kpv_o,gf_o|core:u_head3_e0.u_kt__kp_in,kpv_in,gf_in",
+        "from_um": [
+          1041.12,
+          8.64
+        ],
+        "note": "KV-102 kvgeom7d DEMAND (FABLE-KVOVF s12 item 2, COORD order; as-built generator item, intra-partition, no die lane): kt input head3_e1 -> head3_e0 u_kt, 555 um, 2 register stations, uniform depth on all 16 t inputs (+2 cycles kt path) | KV-OWN-HG-R2-HEADLEG (A5t6, 11-24): launch register next to the core pin (lockup latch rides the launch tap), 0 cycles: kst1 [915.84, 213.493] -> [779.76, 246.62], kst0 [915.84, 28.427] -> [915.84, 28.427]",
+        "regs_um": [
+          [
+            915.84,
+            28.427
+          ],
+          [
+            779.76,
+            246.62
+          ]
+        ],
+        "to_um": [
+          790.56,
+          233.28
+        ]
+      },
+      {
+        "conn": "core:u_head3_e2.kp_o,kpv_o,gf_o|core:u_head3_e0.u_kt__kp_in,kpv_in,gf_in",
+        "from_um": [
+          790.56,
+          336.96
+        ],
+        "note": "KV-102 kvgeom7d DEMAND (FABLE-KVOVF s12 item 2, COORD order; as-built generator item, intra-partition, no die lane): kt input head3_e2 -> head3_e0 u_kt, 104 um, 2 register stations, uniform depth on all 16 t inputs (+2 cycles kt path)",
+        "regs_um": [
+          [
+            790.56,
+            302.4
+          ],
+          [
+            790.56,
+            267.84
+          ]
+        ],
+        "to_um": [
+          790.56,
+          233.28
+        ]
+      },
+      {
+        "conn": "core:u_head3_e3.kp_o,kpv_o,gf_o|core:u_head3_e0.u_kt__kp_in,kpv_in,gf_in",
+        "from_um": [
+          1127.52,
+          285.12
+        ],
+        "note": "KV-102 kvgeom7d DEMAND (FABLE-KVOVF s12 item 2, COORD order; as-built generator item, intra-partition, no die lane): kt input head3_e3 -> head3_e0 u_kt, 389 um, 2 register stations, uniform depth on all 16 t inputs (+2 cycles kt path) | KV-OWN-HG-R2-HEADLEG (A5t6, 11-24): launch register next to the core pin (lockup latch rides the launch tap), 0 cycles: kst1 [900.16, 253.28] -> [844.56, 246.62], kst0 [1017.92, 265.12] -> [1017.92, 265.12]",
+        "regs_um": [
+          [
+            1017.92,
+            265.12
+          ],
+          [
+            844.56,
+            246.62
+          ]
+        ],
+        "to_um": [
+          790.56,
+          233.28
+        ]
+      },
+      {
+        "conn": "core:u_head3_e4.kp_o,kpv_o,gf_o|core:u_head3_e0.u_kt__kp_in,kpv_in,gf_in",
+        "from_um": [
+          790.56,
+          682.56
+        ],
+        "note": "KV-102 kvgeom7d DEMAND (FABLE-KVOVF s12 item 2, COORD order; as-built generator item, intra-partition, no die lane): kt input head3_e4 -> head3_e0 u_kt, 449 um, 2 register stations, uniform depth on all 16 t inputs (+2 cycles kt path) | OPUS-FIX-KV-HGI-R4 (FABLE-PD-KV-0730 fix 3): x-street form, routed path [[790.56, 682.56], [790.56, 578.88], [656.64, 578.88], [656.64, 259.2], [790.56, 259.2], [790.56, 233.28]] (717.1 um), 2 stations at equal routed arclength, 136 kst bits spread 4x2.16 um, max routed hop 259.6 um | KV-OWN-HG-R2-HEADLEG (A5t6, 11-24): launch register next to the core pin (lockup latch rides the launch tap), 0 cycles: kst1 [655.56, 355.68] -> [736.56, 270.0], kst0 [672.48, 577.8] -> [672.48, 577.8]",
+        "regs_um": [
+          [
+            656.64,
+            577.44
+          ],
+          [
+            737.64,
+            252.72
+          ]
+        ],
+        "to_um": [
+          790.56,
+          233.28
+        ]
+      },
+      {
+        "conn": "core:u_head3_e5.kp_o,kpv_o,gf_o|core:u_head3_e0.u_kt__kp_in,kpv_in,gf_in",
+        "from_um": [
+          1075.68,
+          570.24
+        ],
+        "note": "KV-102 kvgeom7d DEMAND (FABLE-KVOVF s12 item 2, COORD order; as-built generator item, intra-partition, no die lane): kt input head3_e5 -> head3_e0 u_kt, 622 um, 2 register stations, uniform depth on all 16 t inputs (+2 cycles kt path) | KV-OWN-HG-R2-HEADLEG (A5t6, 11-24): launch register next to the core pin (lockup latch rides the launch tap), 0 cycles: kst1 [933.12, 298.08] -> [801.36, 246.62], kst0 [933.12, 505.44] -> [933.12, 505.44]",
+        "regs_um": [
+          [
+            933.12,
+            505.44
+          ],
+          [
+            801.36,
+            246.62
+          ]
+        ],
+        "to_um": [
+          790.56,
+          233.28
+        ]
+      },
+      {
+        "conn": "core:u_head3_e6.kp_o,kpv_o,gf_o|core:u_head3_e0.u_kt__kp_in,kpv_in,gf_in",
+        "from_um": [
+          790.56,
+          1002.24
+        ],
+        "note": "KV-102 kvgeom7d DEMAND (FABLE-KVOVF s12 item 2, COORD order; as-built generator item, intra-partition, no die lane): kt input head3_e6 -> head3_e0 u_kt, 769 um, 2 register stations, uniform depth on all 16 t inputs (+2 cycles kt path) | OPUS-FIX-KV-HGI-R4 (FABLE-PD-KV-0730 fix 3): x-street form, routed path [[790.56, 1002.24], [790.56, 924.48], [656.64, 924.48], [656.64, 259.2], [790.56, 259.2], [790.56, 233.28]] (1036.8 um), 2 stations at equal routed arclength, 136 kst bits spread 4x2.16 um, max routed hop 366.1 um | KV-OWN-HG-R2-HEADLEG (A5t6, 11-24): launch register next to the core pin (lockup latch rides the launch tap), 0 cycles: kst1 [655.56, 462.24] -> [758.16, 270.0], kst0 [655.56, 807.84] -> [790.56, 619.92]",
+        "regs_um": [
+          [
+            791.64,
+            602.64
+          ],
+          [
+            759.24,
+            252.72
+          ]
+        ],
+        "to_um": [
+          790.56,
+          233.28
+        ]
+      },
+      {
+        "conn": "core:u_head3_e7.kp_o,kpv_o,gf_o|core:u_head3_e0.u_kt__kp_in,kpv_in,gf_in",
+        "from_um": [
+          1110.24,
+          1002.24
+        ],
+        "note": "KV-102 kvgeom7d DEMAND (FABLE-KVOVF s12 item 2, COORD order; as-built generator item, intra-partition, no die lane): kt input head3_e7 -> head3_e0 u_kt, 1089 um, 2 register stations, uniform depth on all 16 t inputs (+2 cycles kt path) | FABLE-FIX-KV-HGI D27 (r7) census 300: 2 -> 5 stations, max hop 362.9 -> 261.2 um | OPUS-FIX-KV-HGI-R4 (FABLE-PD-KV-0730 fix 3): x-street form, routed path [[1110.24, 1002.24], [1110.24, 812.16], [924.48, 812.16], [924.48, 259.2], [790.56, 259.2], [790.56, 233.28]] (1088.6 um), 2 stations at equal routed arclength, 136 kst bits spread 4x2.16 um, max routed hop 383.4 um | KV-OWN-HG-R2-HEADLEG2 (A5t6, 11-24): kv3_hg front face split + e7 kt stations slid toward the e0 pin, 0 cycles: kst0 -53.30 um y, kst1 -90.40 um y",
+        "regs_um": [
+          [
+            937.44,
+            758.86
+          ],
+          [
+            924.48,
+            371.84
+          ]
+        ],
+        "to_um": [
+          790.56,
+          233.28
+        ]
+      },
+      {
+        "bits": 1560,
+        "conn": "bus:i_ectl_Q_N_tN",
+        "from_um": [
+          0.0,
+          1260.19
+        ],
+        "launch": "face:W",
+        "note": "KV-102 kvgeom7d (FABLE-KVOVF s12 item 4): landing ring -> u_bin_i_ectl_Q_N_tN 598-852 um (t_hgi2, -113 ps); 1 FIRM station at the equal-hop point toward the chain source home (133,935) (MEASURED kv3_hgi_v2, INFERRED same floorplan family), +1 cycle",
+        "regs_um": [
+          [
+            133.0,
+            1164.095
+          ]
+        ],
+        "to_um": [
+          133.0,
+          935.0
+        ]
+      }
+    ],
+    "physical_feedthrough_slots": [
+      {
+        "in_face": "E",
+        "name": "ft0",
+        "out_face": "W",
+        "regs_um": [
+          [
+            1278.72,
+            8.612
+          ],
+          [
+            894.942,
+            8.775
+          ],
+          [
+            510.462,
+            8.775
+          ],
+          [
+            344.142,
+            227.745
+          ],
+          [
+            346.302,
+            611.685
+          ]
+        ],
+        "stations": 5,
+        "width": 1
+      },
+      {
+        "in_face": "E",
+        "name": "ft2",
+        "out_face": "W",
+        "regs_um": [
+          [
+            1278.72,
+            276.2715
+          ],
+          [
+            953.262,
+            276.345
+          ],
+          [
+            672.462,
+            321.435
+          ],
+          [
+            672.462,
+            645.435
+          ],
+          [
+            650.862,
+            947.565
+          ],
+          [
+            324.702,
+            947.565
+          ]
+        ],
+        "stations": 6,
+        "width": 48
+      },
+      {
+        "in_face": "E",
+        "name": "ft5",
+        "out_face": "W",
+        "regs_um": [
+          [
+            1278.72,
+            299.383
+          ],
+          [
+            942.462,
+            299.835
+          ],
+          [
+            672.462,
+            365.445
+          ],
+          [
+            337.662,
+            365.445
+          ]
+        ],
+        "stations": 4,
+        "width": 15
+      },
+      {
+        "in_face": "W",
+        "name": "ft6",
+        "out_face": "E",
+        "regs_um": [
+          [
+            0.0,
+            212.9845
+          ],
+          [
+            348.462,
+            213.165
+          ],
+          [
+            642.222,
+            264.735
+          ],
+          [
+            642.222,
+            610.605
+          ],
+          [
+            642.222,
+            958.365
+          ],
+          [
+            642.222,
+            1306.395
+          ],
+          [
+            931.662,
+            1365.255
+          ]
+        ],
+        "stations": 7,
+        "width": 1056
+      }
+    ],
+    "relay_sites": 5054,
+    "type_outline_um": [
+      1278.72,
+      1520.64
+    ]
+  },
+  "input": {
+    "consumers": [
+      {
+        "basis": "Strict native R5f bind. Preserve delivered cycles for this migration seed.",
+        "id": "r5f_frozen_latency_contract",
+        "kind": "compiler"
+      }
+    ],
+    "dataflow": [
+      {
+        "consumer": "r5f_frozen_latency_contract",
+        "from": "hg_ES_0.o_ectl_Q_N_eN",
+        "id": "L408",
+        "timing": "fixed:9",
+        "to": "hgi_ES_0.i_ectl_Q_N_eN",
+        "width": 32,
+        "words": [
+          "ectl_ES_4.e2[16]",
+          "ectl_ES_4.t1[16]"
+        ]
+      },
+      {
+        "consumer": "r5f_frozen_latency_contract",
+        "from": "hg_ES_0.o_ectl_Q_N_tN",
+        "id": "L411",
+        "timing": "fixed:9",
+        "to": "hgi_ES_0.i_ectl_Q_N_tN",
+        "width": 1559,
+        "words": [
+          "ectl_ES_4.t1[1543]",
+          "ectl_ES_4.e3[16]"
+        ]
+      },
+      {
+        "consumer": "r5f_frozen_latency_contract",
+        "from": "hg_WS_0.o_ectl_Q_N_eN",
+        "id": "L472",
+        "timing": "fixed:9",
+        "to": "hgi_WS_0.i_ectl_Q_N_eN",
+        "width": 32,
+        "words": [
+          "ectl_WS_4.e2[16]",
+          "ectl_WS_4.t1[16]"
+        ]
+      },
+      {
+        "consumer": "r5f_frozen_latency_contract",
+        "from": "hg_WS_0.o_ectl_Q_N_tN",
+        "id": "L475",
+        "timing": "fixed:9",
+        "to": "hgi_WS_0.i_ectl_Q_N_tN",
+        "width": 1559,
+        "words": [
+          "ectl_WS_4.t1[1543]",
+          "ectl_WS_4.e3[16]"
+        ]
+      },
+      {
+        "consumer": "r5f_frozen_latency_contract",
+        "from": "hgi_ES_0.o_head_Q_N_N__u_fts_s_b",
+        "id": "L616",
+        "timing": "fixed:10",
+        "to": "hg_ES_0.i_head_Q_N_N__u_fts_s_b",
+        "width": 34,
+        "words": [
+          "head_ES_4_2__u_fts.s_b[34]"
+        ]
+      },
+      {
+        "consumer": "r5f_frozen_latency_contract",
+        "from": "hgi_WS_0.o_head_Q_N_N__u_fts_s_b",
+        "id": "L632",
+        "timing": "fixed:10",
+        "to": "hg_WS_0.i_head_Q_N_N__u_fts_s_b",
+        "width": 34,
+        "words": [
+          "head_WS_4_2__u_fts.s_b[34]"
+        ]
+      },
+      {
+        "consumer": "r5f_frozen_latency_contract",
+        "from": "hgi_ES_0.o_hst_Q_N_N_sN_s_b",
+        "id": "L1051",
+        "timing": "fixed:10",
+        "to": "hg_ES_0.i_hst_Q_N_N_sN_s_b",
+        "width": 34,
+        "words": [
+          "hst_ES_4_2_s2.s_b[34]"
+        ]
+      },
+      {
+        "consumer": "r5f_frozen_latency_contract",
+        "from": "hgi_WS_0.o_hst_Q_N_N_sN_s_b",
+        "id": "L1067",
+        "timing": "fixed:10",
+        "to": "hg_WS_0.i_hst_Q_N_N_sN_s_b",
+        "width": 34,
+        "words": [
+          "hst_WS_4_2_s2.s_b[34]"
+        ]
+      },
+      {
+        "consumer": "r5f_frozen_latency_contract",
+        "from": "pc_ES_0.o_slg_Q_N_rsp",
+        "id": "L2114",
+        "timing": "fixed:35",
+        "to": "pv_S_1e.i_slg_E_N_rsp_d1",
+        "width": 1056,
+        "words": [
+          "slg_ES_4.rsp[1056]"
+        ]
+      },
+      {
+        "consumer": "r5f_frozen_latency_contract",
+        "from": "pc_WS_0.o_slg_Q_N_rsp",
+        "id": "L2192",
+        "timing": "fixed:33",
+        "to": "pv_S_1e.i_slg_W_N_rsp",
+        "width": 1056,
+        "words": [
+          "slg_WS_4.rsp[1056]"
+        ]
+      },
+      {
+        "consumer": "r5f_frozen_latency_contract",
+        "from": "pv_S_0e.o_vport_E_N_vo_d1",
+        "id": "L2270",
+        "timing": "fixed:18",
+        "to": "hg_ES_0.i_vport_Q_N_vo_d1",
+        "width": 48,
+        "words": [
+          "fwd i_vport_E_N_vo_d2[12]",
+          "fwd i_vport_E_N_vo[36]"
+        ]
+      },
+      {
+        "consumer": "r5f_frozen_latency_contract",
+        "from": "pv_S_1.o_vport_E_N_f_d1",
+        "id": "L2286",
+        "timing": "fixed:34",
+        "to": "pc_ES_0.i_vport_Q_N_f",
+        "width": 1,
+        "words": [
+          "fwd i_vport_E_N_f_d1_p[1]"
+        ]
+      },
+      {
+        "consumer": "r5f_frozen_latency_contract",
+        "from": "pv_S_1.o_vport_E_N_vqN_d1",
+        "id": "L2297",
+        "timing": "fixed:31",
+        "to": "pc_ES_0.i_vport_Q_N_vqN",
+        "width": 15,
+        "words": [
+          "fwd i_vport_E_N_vqN_d1_p[15]"
+        ]
+      },
+      {
+        "consumer": "r5f_frozen_latency_contract",
+        "from": "pv_S_0.o_vport_W_N_vo_d1",
+        "id": "L2374",
+        "timing": "fixed:19",
+        "to": "hg_WS_0.i_vport_Q_N_vo_d1",
+        "width": 48,
+        "words": [
+          "fwd i_vport_W_N_vo_d1_p[48]"
+        ]
+      },
+      {
+        "consumer": "r5f_frozen_latency_contract",
+        "from": "pv_S_1.o_vport_W_N_f",
+        "id": "L2390",
+        "timing": "fixed:28",
+        "to": "pc_WS_0.i_vport_Q_N_f",
+        "width": 1,
+        "words": [
+          "vport_WS_2.fault[1]"
+        ]
+      },
+      {
+        "consumer": "r5f_frozen_latency_contract",
+        "from": "pv_S_1.o_vport_W_N_vqN",
+        "id": "L2401",
+        "timing": "fixed:26",
+        "to": "pc_WS_0.i_vport_Q_N_vqN",
+        "width": 15,
+        "words": [
+          "vport_WS_2.vq0_t[14]",
+          "vport_WS_2.vq0_valid[1]"
+        ]
+      }
+    ],
+    "die": "qwen_kvsys",
+    "instances": [
+      {
+        "id": "hg_ES_0",
+        "type": "kv3_hg"
+      },
+      {
+        "id": "hg_WS_0",
+        "type": "kv3_hg"
+      },
+      {
+        "id": "hgi_ES_0",
+        "type": "kv3_hgi"
+      },
+      {
+        "id": "hgi_WS_0",
+        "type": "kv3_hgi"
+      },
+      {
+        "id": "pc_ES_0",
+        "type": "kv3_pc__cl254f2e73__r872e39b5a"
+      },
+      {
+        "id": "pc_WS_0",
+        "type": "kv3_pc__cl254f2e73__r8b421e514"
+      },
+      {
+        "id": "pv_S_0",
+        "type": "kv3_pv"
+      },
+      {
+        "id": "pv_S_0e",
+        "type": "kv3_pve"
+      },
+      {
+        "id": "pv_S_1",
+        "type": "kv3_pv_v1"
+      },
+      {
+        "id": "pv_S_1e",
+        "type": "kv3_pv_v1e"
+      }
+    ],
+    "policy": {
+      "grid_um": 8.64,
+      "period_ps": 833,
+      "reach_um": 405.0,
+      "signal_max": "M7"
+    },
+    "schema": "diecomp.input.v0",
+    "types": [
+      {
+        "cores": [
+          {
+            "id": "kv3_head_eighth_e0",
+            "module": "kv3_head_eighth_e0",
+            "views": {
+              "lef": "8169f9f4bf4303d85fd0b67b412539b5ac5fe495d1bb4a96852382de54d4e517",
+              "lib_tt": "37255f5c41178d1d8ca3047f03119538d3ed0722a200451eda7e99bbdb0ed18c"
+            }
+          },
+          {
+            "id": "kv3_head_eighth_e1",
+            "module": "kv3_head_eighth_e1",
+            "views": {
+              "lef": "1fdc38bec2ffd71f8fa65e0fd06e758bce64a94a4be9e2a9451c062edd38e87c",
+              "lib_tt": "e794ed0b61f741683c7dfc40e70f2c543ab2baf8aba82590630dbcb60e30e677"
+            }
+          },
+          {
+            "id": "kv3_head_eighth_e2",
+            "module": "kv3_head_eighth_e2",
+            "views": {
+              "lef": "04a8f2f4c0a8d6400419e1a5645a96a08b23e42b223aa2300d14312a66e94199",
+              "lib_tt": "97cba41e66c138e92382be9fb0c146d5dd1bd10f3ae1b45126378819d83bff11"
+            }
+          },
+          {
+            "id": "kv3_head_eighth_e5",
+            "module": "kv3_head_eighth_e5",
+            "views": {
+              "lef": "a41e22f7b6be279c5dc170321ca55fd472145ad56d56bc49261fdef4b71e8a5d",
+              "lib_tt": "afbc48b3f870305d21640191ba5f95a92506e9e83018461e052c23f13a8e3e63"
+            }
+          },
+          {
+            "id": "kv3_head_eighth_e6",
+            "module": "kv3_head_eighth_e6",
+            "views": {
+              "lef": "33326630df92df20f4d2dcdeaba51574ff66246a37b43536d5c16d928a099281",
+              "lib_tt": "6f45cc088ccde4b447eab22eda7a0cc0f15391cb7f38adca2ebaf0faa9b7a509"
+            }
+          },
+          {
+            "id": "kv_cland_w1057_ew_94a44",
+            "module": "kv_cland_w1057_ew_94a44",
+            "views": {
+              "lef": "b75795be78d69f83616d1832c0bd4970d80cef1e1afc07920d4c86089463f1bd",
+              "lib_tt": "467347bb4d94d69575085bac77a048b87ab3d752406b63b73ce637cea637540e"
+            }
+          },
+          {
+            "id": "kv_cland_w1560_ew_0433f",
+            "module": "kv_cland_w1560_ew_0433f",
+            "views": {
+              "lef": "2049ce2526271b71380ac8c945779868d5c88cdf6683fec0a888ac3ad3a930d6",
+              "lib_tt": "f208cfac0a56ccfad7c1e811f1db784e4aa7de6e13619f110a059bc3fceb975d"
+            }
+          }
+        ],
+        "id": "kv3_hgi",
+        "instances": [
+          {
+            "core": "kv3_head_eighth_e0",
+            "id": "head2_e0"
+          },
+          {
+            "core": "kv3_head_eighth_e1",
+            "id": "head2_e1"
+          },
+          {
+            "core": "kv3_head_eighth_e2",
+            "id": "head2_e2"
+          },
+          {
+            "core": "kv3_head_eighth_e1",
+            "id": "head2_e3"
+          },
+          {
+            "core": "kv3_head_eighth_e6",
+            "id": "head2_e4"
+          },
+          {
+            "core": "kv3_head_eighth_e5",
+            "id": "head2_e5"
+          },
+          {
+            "core": "kv3_head_eighth_e6",
+            "id": "head2_e6"
+          },
+          {
+            "core": "kv3_head_eighth_e5",
+            "id": "head2_e7"
+          },
+          {
+            "core": "kv3_head_eighth_e0",
+            "id": "head3_e0"
+          },
+          {
+            "core": "kv3_head_eighth_e1",
+            "id": "head3_e1"
+          },
+          {
+            "core": "kv3_head_eighth_e2",
+            "id": "head3_e2"
+          },
+          {
+            "core": "kv3_head_eighth_e1",
+            "id": "head3_e3"
+          },
+          {
+            "core": "kv3_head_eighth_e6",
+            "id": "head3_e4"
+          },
+          {
+            "core": "kv3_head_eighth_e5",
+            "id": "head3_e5"
+          },
+          {
+            "core": "kv3_head_eighth_e6",
+            "id": "head3_e6"
+          },
+          {
+            "core": "kv3_head_eighth_e5",
+            "id": "head3_e7"
+          },
+          {
+            "core": "kv_cland_w1560_ew_0433f",
+            "id": "cl_i_ectl_Q_N_tN"
+          },
+          {
+            "core": "kv_cland_w1057_ew_94a44",
+            "id": "cl_ft6_i"
+          }
+        ]
+      }
+    ]
+  },
+  "qualification_pending": [
+    "Resolve selected view hashes against current signed archive records, including FF liberty and canonical ODB.",
+    "Extract same-type intra-core and core-to-core bound word/SCC graph before modifying any cycle.",
+    "kv3_hgcol provisional four-eighth transport tile needs an implementation generator and both-corner seam evidence.",
+    "Measure replacement fixed-latency and complete word bit mutations before claiming functional equivalence.",
+    "Carried E6 kit evidence is distinct from this R5f bind seed."
+  ],
+  "replacement_design": {
+    "basis": "FABLE-REVIEW-KV REDESIGN and REDESIGN-2",
+    "proposed_landing_strips_per_hgi": 2,
+    "proposed_signed_head_eighth_cores_per_tile": 4,
+    "proposed_tiles_per_hgi": 4,
+    "source_generator": null,
+    "status": "provisional proposal",
+    "type": "kv3_hgcol"
+  },
+  "schema": "opentallas.diecomp.kv_r5f_migration_seed.v1",
+  "source": {
+    "bind_lane_asbuilt_sha256": "a700121c7b8f2dbeaf4f84e2817d63ce00e6342976d902264b4ab4c56903550d",
+    "bind_latency_sha256": "a6356e9999845c3eacf4df671f8a0d6aa8d77ca0d941f1dfa62f537d9f758e8c",
+    "bound_rtl": {
+      "/srv/opentallas-scratch2/claude/KV-PUB-R5/combF/gateF/bind/rtl/bind_cells.sv": "7e513d101c0804b5d4573c94d497a643fda2ddb8300ec66d48c4e66157d32531",
+      "/srv/opentallas-scratch2/claude/KV-PUB-R5/combF/gateF/bind/rtl/kv3_hgi_part.reset_tree.json": "57182a4fb9bd8df56f42aa45d0b46faaf97ba9ba8bc2270c8a13896af115c201",
+      "/srv/opentallas-scratch2/claude/KV-PUB-R5/combF/gateF/bind/rtl/kv3_hgi_part.sv": "7d8b4da0ec7d14a7c30e0bcbf7e22a609bb87f5a6d8d7fede0b2de74d86adc10"
+    },
+    "bus_groups_sha256": "a0fb07bd85e6254bb53c3a41cc943e98fd49130ac59a23b24688342ba69d2a27",
+    "native_context_sha256": "7e8585269ffb0804607220e5b1125b8efd337ec0e396c421dcf3cc070c575265",
+    "native_topology_sha256": "53f42c84018dce4812afb59f114bfd2536d5f16dd6ec314e49077dd45165875b",
+    "plan": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r5f_pub_1203/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-PUB-R5-F.json",
+    "plan_sha256": "11ede0580d2cb37da3675d34ddb1d874c3827c3a20de56690c6bad81f6335bb6",
+    "tree_seal": "134d423be01b1661c75a2aca13e82d007091d81ff5004b5c081476f71bd281b1",
+    "type_sha256": "044cd0f5381e1ffd86a72bcaf6acca2e4b4f55f30d15ea880dbb13f94e7e9809"
+  },
+  "status": "frozen source evidence; replacement and physical assembly unqualified",
+  "views_selected_by_r5f_plan": {
+    "physical/die_plan/qwen_kvsys/hgclk_1030/views/kv3_head_eighth_e0/kv3_head_eighth_e0.lef": "8169f9f4bf4303d85fd0b67b412539b5ac5fe495d1bb4a96852382de54d4e517",
+    "physical/die_plan/qwen_kvsys/hgclk_1030/views/kv3_head_eighth_e0/kv3_head_eighth_e0_tt.lib": "37255f5c41178d1d8ca3047f03119538d3ed0722a200451eda7e99bbdb0ed18c",
+    "physical/die_plan/qwen_kvsys/hgclk_1030/views/kv3_head_eighth_e1/kv3_head_eighth_e1.lef": "1fdc38bec2ffd71f8fa65e0fd06e758bce64a94a4be9e2a9451c062edd38e87c",
+    "physical/die_plan/qwen_kvsys/hgclk_1030/views/kv3_head_eighth_e1/kv3_head_eighth_e1_tt.lib": "e794ed0b61f741683c7dfc40e70f2c543ab2baf8aba82590630dbcb60e30e677",
+    "physical/die_plan/qwen_kvsys/hgclk_1030/views/kv3_head_eighth_e5/kv3_head_eighth_e5.lef": "a41e22f7b6be279c5dc170321ca55fd472145ad56d56bc49261fdef4b71e8a5d",
+    "physical/die_plan/qwen_kvsys/hgclk_1030/views/kv3_head_eighth_e5/kv3_head_eighth_e5_tt.lib": "afbc48b3f870305d21640191ba5f95a92506e9e83018461e052c23f13a8e3e63",
+    "physical/die_plan/qwen_kvsys/hgclk_1030/views/kv3_head_eighth_e6_37e42e90/kv3_head_eighth_e6.lef": "33326630df92df20f4d2dcdeaba51574ff66246a37b43536d5c16d928a099281",
+    "physical/die_plan/qwen_kvsys/hgclk_1030/views/kv3_head_eighth_e6_37e42e90/kv3_head_eighth_e6_tt.lib": "6f45cc088ccde4b447eab22eda7a0cc0f15391cb7f38adca2ebaf0faa9b7a509",
+    "physical/die_plan/qwen_kvsys/kvfwd_views_1123/kv_cland_w1057_ew_94a44/kv_cland_w1057_ew_94a44.lef": "b75795be78d69f83616d1832c0bd4970d80cef1e1afc07920d4c86089463f1bd",
+    "physical/die_plan/qwen_kvsys/kvfwd_views_1123/kv_cland_w1057_ew_94a44/kv_cland_w1057_ew_94a44_tt.lib": "467347bb4d94d69575085bac77a048b87ab3d752406b63b73ce637cea637540e",
+    "physical/die_plan/qwen_kvsys/kvhg1_views_1116/kv_cland_w1560_ew_0433f/kv_cland_w1560_ew_0433f.lef": "2049ce2526271b71380ac8c945779868d5c88cdf6683fec0a888ac3ad3a930d6",
+    "physical/die_plan/qwen_kvsys/kvhg1_views_1116/kv_cland_w1560_ew_0433f/kv_cland_w1560_ew_0433f_tt.lib": "f208cfac0a56ccfad7c1e811f1db784e4aa7de6e13619f110a059bc3fceb975d",
+    "physical/die_plan/qwen_kvsys/plan_of_record/views_e2s/kv3_head_eighth_e2/kv3_head_eighth_e2.lef": "04a8f2f4c0a8d6400419e1a5645a96a08b23e42b223aa2300d14312a66e94199",
+    "physical/die_plan/qwen_kvsys/plan_of_record/views_e2s/kv3_head_eighth_e2/kv3_head_eighth_e2_tt.lib": "97cba41e66c138e92382be9fb0c146d5dd1bd10f3ae1b45126378819d83bff11"
+  }
+}
