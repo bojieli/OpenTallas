@@ -207,6 +207,7 @@ def apply(a):
         raise SystemExit('s81_col: response invalid: ' + '; '.join(errs))
     cutreq.write_json(resp, os.path.join(a.out, 'cut_response.json'))
     if stations and not a.no_lag_table:
+        cutreq.record_lock(a.root, req, resp)      # DIECOMP lockfile physical/die_plan/s81/die_lock.json
         p = cutreq.lag_path(a.root, 'S81')
         table, ch = cutreq.merge_lag(cutreq.load_lag(p, 'S81'), cutreq.response_lag_entries(req, resp), req.get('plan'))
         if ch:
