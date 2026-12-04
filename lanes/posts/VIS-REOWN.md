@@ -10250,3 +10250,5 @@
   [redirect] BLK-S81-LPADRST -> S81-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-04 03:05 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> AUTOCLOSE, COORD; cc FP-CONVERGE-KV] 2 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): KV kv3_pv_v4 PLACE-GP 50h20m epyc9:/srv/opentallas-scratch2/claude/AUTOCLOSE/kits/kv3_pv_v4/vis_review/place-gp-1202-0045PST | S81 col_acl PLACE-GP 47h05m epyc9:/srv/opentallas-scratch2/claude/AUTOCLOSE/r3/col_acl/vis_review/place-gp-1202-0400PST
   [redirect] AUTOCLOSE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-04 03:05 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> BLK-KV-SOFTRST, KV-INT-R3; cc FP-CONVERGE-KV] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): KV kit PLACE-GP 100h05m intel2:/srv/opentallas-scratch2/claude/BLK-KV-SOFTRST/c/kit/vis_review/place-gp-1129-2300PST
+  [redirect] BLK-KV-SOFTRST -> KV-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
