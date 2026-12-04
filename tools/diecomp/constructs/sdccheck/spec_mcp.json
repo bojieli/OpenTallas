@@ -1,0 +1,2 @@
+{"kind":"mcp_access","name":"dcw_s22","in_cycles":2,"out_cycles":2,"aw":5,"dw":128,"tw":4,
+ "macro":{"module":"ot_sram_1r1w_32x128_m1","pins":{"clk":"clk","r_ce":"r_ce_in","r_addr":"r_addr_in","rd":"rd_out","w_ce":"w_ce_in","w_addr":"w_addr_in","wd":"wd_in"},"tie":{"w_mask_in":"{128{1'b1}}"}}}

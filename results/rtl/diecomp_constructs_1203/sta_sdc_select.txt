@@ -1,0 +1,60 @@
+OT_DC_SDC dcw_s22 applied
+=== macro -> capture (expect required = 2 x 833)
+Startpoint: u_mac (rising edge-triggered flip-flop clocked by ck)
+Endpoint: _1675_ (rising edge-triggered flip-flop clocked by ck)
+   0.00    0.00   clock ck (rise edge)
+1666.00 1666.00   clock ck (rise edge)
+        1635.98   data required time
+        1635.98   data required time
+        1311.93   slack (MET)
+=== macro -> capture hold
+Startpoint: u_mac (rising edge-triggered flip-flop clocked by ck)
+Endpoint: _1675_ (rising edge-triggered flip-flop clocked by ck)
+   0.00    0.00   clock ck (rise edge)
+   0.00    0.00   clock ck (rise edge)
+           8.61   data required time
+           8.61   data required time
+         284.21   slack (MET)
+=== addr flop -> macro addr pin (expect 2 x 833)
+Startpoint: _1807_ (rising edge-triggered flip-flop clocked by ck)
+Endpoint: u_mac (rising edge-triggered flip-flop clocked by ck)
+   0.00    0.00   clock ck (rise edge)
+1666.00 1666.00   clock ck (rise edge)
+        1635.44   data required time
+        1635.44   data required time
+        1578.26   slack (MET)
+=== ce flop -> macro ce pin (expect 833)
+Startpoint: _1947_ (rising edge-triggered flip-flop clocked by ck)
+Endpoint: u_mac (rising edge-triggered flip-flop clocked by ck)
+   0.00    0.00   clock ck (rise edge)
+ 833.00  833.00   clock ck (rise edge)
+         801.49   data required time
+         801.49   data required time
+         737.68   slack (MET)
+OT_DC_SDC dcw_sr2 applied
+region cells 2819
+=== inside loop (expect 2 x 833)
+Startpoint: u_loop/u_mem (rising edge-triggered flip-flop clocked by ck)
+Endpoint: u_loop/_5243_ (rising edge-triggered flip-flop clocked by ck)
+   0.00    0.00   clock ck (rise edge)
+1666.00 1666.00   clock ck (rise edge)
+        1638.33   data required time
+        1638.33   data required time
+        -455.21   slack (VIOLATED)
+=== inside loop hold
+Startpoint: u_loop/u_mem (rising edge-triggered flip-flop clocked by ck)
+Endpoint: u_loop/_5116_ (rising edge-triggered flip-flop clocked by ck)
+   0.00    0.00   clock ck (rise edge)
+   0.00    0.00   clock ck (rise edge)
+           8.57   data required time
+           8.57   data required time
+         274.67   slack (MET)
+=== phase flop -> loop (expect 833)
+=== r_ce
+Startpoint: _3_ (rising edge-triggered flip-flop clocked by ck)
+Endpoint: u_loop/u_mem (rising edge-triggered flip-flop clocked by ck)
+   0.00    0.00   clock ck (rise edge)
+ 833.00  833.00   clock ck (rise edge)
+         583.73   data required time
+         583.73   data required time
+         119.53   slack (MET)

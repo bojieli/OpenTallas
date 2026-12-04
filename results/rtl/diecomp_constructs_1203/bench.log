@@ -1,0 +1,28 @@
+a in=1 out=1                         want PASS  ok   | PASS mcp reads=326 lag=0 dut_lat0=3 viol=0 bad=0
+a in=1 out=2                         want PASS  ok   | PASS mcp reads=326 lag=1 dut_lat0=4 viol=0 bad=0
+a in=2 out=2                         want PASS  ok   | PASS mcp reads=326 lag=2 dut_lat0=5 viol=0 bad=0
+a in=1 out=3                         want PASS  ok   | PASS mcp reads=326 lag=2 dut_lat0=5 viol=0 bad=0
+a in=3 out=2                         want PASS  ok   | PASS mcp reads=326 lag=3 dut_lat0=6 viol=0 bad=0
+a MUT capture one edge early         want FAIL  ok   | FAIL mcp reads=326 lag=1 dut_lat0=3 viol=0 bad=652
+a MUT sample one edge early          want FAIL  ok   | FAIL mcp reads=326 lag=2 dut_lat0=5 viol=512 bad=333
+a MUT issue interval one short       want FAIL  ok   | FAIL mcp reads=326 lag=2 dut_lat0=5 viol=0 bad=214
+DRIFT dcw_at.sdc
+a MUT hand-edited SDC (+1 cycle)     want FAIL  ok   | FAIL mcp reads=326 lag=1 dut_lat0=4 viol=0 bad=326
+b rate 1/1                           want PASS  ok   | PASS rate states=299 active=300 viol=0 bad=0
+b rate 1/2                           want PASS  ok   | PASS rate states=299 active=300 viol=0 bad=0
+b rate 1/3                           want PASS  ok   | PASS rate states=299 active=300 viol=0 bad=0
+b rate 1/4                           want PASS  ok   | PASS rate states=299 active=300 viol=0 bad=0
+b MUT phase one short                want FAIL  ok   | FAIL rate states=299 active=300 viol=7 bad=297
+b MUT one loop reg ungated           want FAIL  ok   | FAIL rate states=299 active=300 viol=0 bad=299
+b MUT consumer ignores rate          want FAIL  ok   | FAIL rate states=299 active=300 viol=0 bad=299
+c ring k=3 +1 N=4                    want PASS  ok   | PASS ring k=3 P=1 N=4 iters=240 dut_clocks=243 (one chain at k: 180 for 60) bad=0
+c ring k=3 +2 N=5                    want PASS  ok   | PASS ring k=3 P=2 N=5 iters=300 dut_clocks=303 (one chain at k: 180 for 60) bad=0
+c ring k=3 +3 N=3                    want PASS  ok   | PASS ring k=3 P=3 N=3 iters=180 dut_clocks=359 (one chain at k: 180 for 60) bad=0
+c ring MUT stages != slots           want FAIL  ok   | FAIL ring k=3 P=2 N=5 iters=300 dut_clocks=361 (one chain at k: 180 for 60) bad=295
+c ring MUT chain id off by one       want FAIL  ok   | FAIL ring k=3 P=2 N=5 iters=300 dut_clocks=303 (one chain at k: 180 for 60) bad=286
+c bank C=2 in=1 out=2                want PASS  ok   | PASS bank C=2 accesses=400 in 400 clocks bad=0
+c bank C=3 in=1 out=3                want PASS  ok   | PASS bank C=3 accesses=600 in 600 clocks bad=0
+c bank MUT wrong bank                want FAIL  ok   | FAIL bank C=2 accesses=400 in 400 clocks bad=12
+c bank MUT capture early             want FAIL  ok   | FAIL bank C=2 accesses=400 in 400 clocks bad=326
+emitter refusals 4/4
+OT_DC_BENCH PASS wrong=0
