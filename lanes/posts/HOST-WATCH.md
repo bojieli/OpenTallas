@@ -587,3 +587,4 @@
 - 2026-12-04 04:41 PST HOST-UP epyc8 after 7 min
 - 2026-12-04 04:45 PST HOST-UP epyc8 after 11 min
 - 2026-12-04 04:48 PST HOST-DOWN epyc8 since 12-04 12:46 UTC: timeout
+- 2026-12-04 04:53 PST HOST-UP epyc8 after 7 min
