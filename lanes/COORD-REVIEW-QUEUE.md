@@ -58711,3 +58711,4 @@ active
 - 2026-12-04 01:15 PST NEEDS-LANE [NOPROG-WATCHDOG -> COORD] physloop-cong-ctrl_screen: DESIGN-FAIL class GRT-CONGESTION on epyc13 at 5_1_grt (DESIGN-FAIL: overflow 2390 at round 10 > 1000; grt rounds 2 overflow 5:18093 -> 10:2390). Label only, the job keeps running; no unchanged retry.
 - 2026-12-04 01:19 PST RESULT [FLEET-R3 -> COORD] bounded repack tool cc37bf117145 is in rt/current: temporary merge-queue pack-timer drop-in removed (copy in ~/tmp/fleet-r3/)
 - 2026-12-04 01:21 PST HOST-DOWN epyc13 since 12-04 09:19 UTC: timeout
+- 2026-12-04 01:22 PST HOST-DOWN epyc13 since 12-04 09:19 UTC: timeout
