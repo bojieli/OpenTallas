@@ -2,7 +2,7 @@
 """propagate.py -- DIECOMP experiment E2 (change propagation) on one type fragment. Stdlib only; adds no gate.
 
   propagate.py run    --input F --lock L --out DIR  [--plan P --plan-root R] [--view-store DIR ...]
-                      [--bench] [--adopt NAME=LOG=ODIR ...] [--par N] [--jobs J]
+                      [--bench] [--adopt NAME=LOG=ODIR=TWINDIR[=N] ...] [--par N] [--jobs J]
   propagate.py check  --input F --lock L --out DIR  [--no-regen] [same view options]
   propagate.py shadow --input F --out DIR          (+1 on every station of the fragment; find unlisted consumers)
 
@@ -367,20 +367,20 @@ def exact(c, add, gen, net):
                          member='%s|%s.%s' % (w['lag_scope'], w['inst'], w['port'])))
     adopt = {}
     for s in c.a.adopt or []:
-        nm, log, odir, atd = s.split('=')
-        adopt[nm] = (Path(log), Path(odir), Path(atd))
+        nm, log, odir, atd, *alias = s.split('=')             # N = the same cut under another mutant name over there
+        adopt[nm] = (Path(log), Path(odir), Path(atd), alias[0] if alias else None)
 
     def one(r):
         n, mode = r['n'], r['mode']
         md = x['modes'][mode]
-        at = lambda t, o, tdir: sub([t], dict(v, n=md.get('alias', {}).get(n, n), bo=str(o), twin_dir=str(tdir),
-                                              sched=md.get('schedule_of', {}).get(n, md.get('schedule_default', ''))))[0]
+        at = lambda t, o, tdir, name=None: sub([t], dict(v, n=md.get('alias', {}).get(name or n, name or n), bo=str(o),
+                                twin_dir=str(tdir), sched=md.get('schedule_of', {}).get(n, md.get('schedule_default', ''))))[0]
         r['inputs_sha256'] = {t: shaf(ROOT / at(t, v['bo'], v['twin_dir'])) for t in md['inputs']}
         if r['name'] in adopt:                              # a run made elsewhere counts only if every input is equal
-            log, od, atd = adopt[r['name']]
+            log, od, atd, other = adopt[r['name']]
             same = {}
             for t in md['inputs']:
-                o = Path(at(t, od, atd))
+                o = Path(at(t, od, atd, other))
                 same[t] = o.is_file() and shaf(o) == r['inputs_sha256'][t]
             if 'schedule_input' in md:
                 mine, o = ROOT / at(md['schedule_input'], v['bo'], v['twin_dir']), Path(at(md['schedule_input'], od, atd))
@@ -388,6 +388,8 @@ def exact(c, add, gen, net):
             if all(same.values()) and log.is_file():
                 r['got'], r['evidence'] = verdict(md, n, log.read_text(errors='replace'))
                 r.update(source='ADOPTED', log=str(log), log_sha256=shaf(log), inputs_equal=same)
+                if 'run_log' in x.get('member_mutant', {}) and r.get('role') == 'mutation-member':
+                    r['run_log'] = sub([x['member_mutant']['run_log']], dict(v, bo=str(od), n=other or n))[0]
                 return r
             r['adopt_refused'] = same
         if not c.a.bench:
@@ -411,7 +413,7 @@ def exact(c, add, gen, net):
         if r.get('role') != 'mutation-member':
             continue
         mism = set()
-        lg = ROOT / sub([mm['run_log']], dict(v, n=r['n']))[0]
+        lg = ROOT / r.get('run_log', sub([mm['run_log']], dict(v, n=r['n']))[0])
         ran = r['got'] in ('PASS', 'FAIL')
         if lg.is_file():
             shutil.copyfile(lg, bd / (r['name'] + '.run.log'))
@@ -497,8 +499,12 @@ def do_check(a):
         return 1
     do_run(a)
     now = json.loads((c.out / 'manifest.json').read_text())['outputs']
-    left = [f for f in stale if f not in now or now[f]['lock_sha'] != c.lock_sha or now[f]['input_sha'] != c.input_sha]
-    print('REGENERATED %d of %d; STALE (cannot regenerate with these options) %d' % (len(stale) - len(left), len(stale), len(left)))
+    retired = [f for f in stale if f not in now]            # the new lock does not produce them: remove, never leave behind
+    for f in retired:
+        (ROOT / f).unlink(missing_ok=True)
+    left = [f for f in stale if f in now and (now[f]['lock_sha'] != c.lock_sha or now[f]['input_sha'] != c.input_sha)]
+    print('REGENERATED %d, RETIRED %d of %d; STALE (cannot regenerate with these options) %d'
+          % (len(stale) - len(left) - len(retired), len(retired), len(stale), len(left)))
     for f in left:
         print('STALE', f)
     return 1 if left else 0
