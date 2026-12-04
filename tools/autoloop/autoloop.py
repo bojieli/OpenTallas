@@ -116,7 +116,9 @@ class World:
     def submit(self, jobdir, unit):
         env = dict(os.environ)
         env.setdefault("XDG_RUNTIME_DIR", "/run/user/%d" % os.getuid())
-        sh = "bash %s > %s 2>&1; echo $? > %s" % (Q(str(jobdir / "cmd.sh")), Q(str(jobdir / "log")), Q(str(jobdir / "rc")))
+        # a user unit starts without the login PATH: ot-run lives in ~/.local/bin
+        sh = "export HOME=%s PATH=%s; bash %s > %s 2>&1; echo $? > %s" % (
+            Q(str(HOME)), Q("%s/.local/bin:/usr/local/bin:/usr/bin:/bin" % HOME), Q(str(jobdir / "cmd.sh")), Q(str(jobdir / "log")), Q(str(jobdir / "rc")))
         r = subprocess.run(["systemd-run", "--user", "--collect", "--quiet", "--unit", unit, "bash", "-c", sh], env=env, capture_output=True, text=True)
         if r.returncode:
             raise RuntimeError("systemd-run failed: %s" % r.stderr.strip())
@@ -192,7 +194,8 @@ def measure_script(st, jobdir, tool=HERE):
         # the current post-place measure scripts, for kits too old to dump their endpoints themselves
         "(cd %s && tar -cf - $(ls tt_setup_repair.tcl tt_path_dump.tcl loop_strip.tcl 2>/dev/null)) | %s %s || exit 90"
         % (Q(str(Path(tool).parent / "die_plan")), ssh, Q("mkdir -p %s/tool/die_plan && tar -C %s/tool/die_plan -xf -" % (r, r))),
-        "ot-run --mem %d --threads 2 --hosts %s --dir %s %s -- python3 -B %s/tool/classify.py run --die %s --type %s --kit %s --host %s --iter %d --out %s/out"
+        # --disk: the job writes reports and one netlist-fact file (< 1 GB); the default 20 GB holds it on a filling disk
+        "ot-run --mem %d --threads 2 --disk 3 --hosts %s --dir %s %s -- python3 -B %s/tool/classify.py run --die %s --type %s --kit %s --host %s --iter %d --out %s/out"
         % (CLASSIFY_MEM, Q(k["host"]), Q(r), stage, r, die, Q(t), Q(k["dir"]), Q(k["host"]), st["iter"], r),
         "rc=$?",
         "%s %s | tar -C %s -xf - 2>/dev/null" % (ssh, Q("cd %s/out && tar --exclude=postplace_paths_TT.tsv --exclude=graph.json -cf - ." % r), Q(str(jobdir))),
@@ -204,7 +207,7 @@ def apply_script(tree, adapter, request, out_rel, jobdir):
     argv = [adapter[0]] + [str(tree / a) if a.endswith(".py") else a for a in adapter[1:]]
     out = tree / out_rel
     mem = os.environ.get("AUTOLOOP_APPLY_MEM", "16")
-    run = " ".join(Q(a) for a in ["ot-run", "--mem", mem, "--threads", "4", "--hosts", HUB, "--dir", str(tree), "--stage", str(tree), "--"]
+    run = " ".join(Q(a) for a in ["ot-run", "--mem", mem, "--threads", "4", "--disk", "8", "--hosts", HUB, "--dir", str(tree), "--stage", str(tree), "--"]
                    + argv + ["apply", "--request", str(request), "--out", str(out)])
     inner = "\n".join([
         "set -u",
