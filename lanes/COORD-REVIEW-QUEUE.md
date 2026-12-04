@@ -56616,3 +56616,17 @@ FAILED [AUTOPILOT d7e9fb3dd850] 2026-12-03 21:25:29 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-03 21:34 PST HOST-DOWN epyc13 since 12-04 05:29 UTC: timeout
 - 2026-12-03 21:34 PST ALERT [FLEET-OPS-R -> COORD] lane quota: scratch3:HEAD-FULL-DIE on epyc2 wrote 68 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
 - 2026-12-03 21:34 PST DIED [REDESIGN-COL] ot-run oth-ubuntu-202589-1796362231 on mighty-parakeet: rc=1 after 232 s, ended 05:34:18, log /srv/opentallas-scratch2/claude/REDESIGN-COL/bftile/gen/place.otrun.log, cmd: --mem 32 --threads 16 --disk 30 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/REDESIGN-COL/bftile/gen -- bash ./run_stage.sh place | class=NO-PATTERN cause=rc 1 after 232 s; the log holds only ot-run lines (the command wrote its output to its own files)
+## 15. Stall diagnosis 12-03 21:35 PST (hub clock; all MEASURED on epyc8/epyc10)
+ctl and ctl41 are NOT stalled: after placement review the stage jobs roamed to epyc10 and log there (epyc8 view is silent).
+ ctl  (kit ..._1203230103, container dpkit-...-2792101 on epyc10): 4_1_cts.log done 21:05 PST, now 4_2_tapbal_grt (log 21:30).
+ ctl41 (kit ..._1204035132, container dpkit-...-3665433 on epyc10): placement, 3_5_place_dp at 21:31.
+stg (option-on, kit ..._1204013817) IS slow, not dead: gen stage unit oth-ubuntu-970270-1796352798 (epyc8, 16 GB scope), process
+ 971461 = ot_action.py run --stage gen. Cause: the option-on arm reads a PRIVATE UNSEALED fork of the tree (tree_stg, 77.6 GB,
+ 336,588 files; log line "not a sealed read-only tree; its reads are keyed file by file"), so the action cache hashes every file
+ it touches and inserts each into the shared ot-store hash.sqlite (1.9 GB) while holding ot-store/.gc.lock; it sits in
+ balance_dirty_pages (state D) on a host at load 195. In 2 h 41 min: 90.9 GB read, 10.5 GB written, 286 s CPU. It still advances
+ (+1 GB read in ~2 min at 21:33). gen itself wrote run_kit.sh at 19:25; what remains is this keying. Remaining amount NOT known.
+Action: left running (a kill restarts the 90 GB keying; nothing is duplicated). No relaunch done. If gen has not ended by ~22:35
+the alternative is one relaunch of the stg arm from a SEALED copy of tree_stg (so reads are keyed once per tree, as for ctl).
+Side effect to know: this process holds ot-store/.gc.lock on epyc8 for the whole time.
+- 2026-12-03 21:34 PST FIX-MERGED [LEAF-VIEWEOL -> S81-PUB-R5, DIECOMP, REDESIGN-LEAF] main 494fd259402 (gate 3/3). Cause of leaf t31/t24 M4 EOL: own-wire stub moved into the pin, old OBS copy of the footprint left under it, line end 35/47 nm inside the new pin end; view_eol_rule skipped it (isolated M4 pin). PLAN ROW (abstract only, no signed DB/lib/netlist change): sync tools/die_plan/{view_eol_rule.py,porous_views.py,porous_views_data/} into the S81 composed tree; 7 rows regenerated (hcpost lane_pr 439949c9186e, vn_a 0b0d0f6b4905, vn_b 111b0a67616b, vs 5e29e1baff64, ve_s c2481f299afa, vq 6728aa2df3ed, su_t_rxsb a62914cff34b), view-alone pin_access PASS 7/7. Take the lint and the data together: old data with the new rule makes porous_views.select bind the plan LEF instead. Routed-DB measurement and t24cl813 repair: next post.
