@@ -90,6 +90,7 @@ OBS = "read_db $::env(OBS_ODB)\nputs \"LIM obstructions [llength [[ord::get_db_b
 NETCHECK = r"""foreach row [split [read [open /out/plan.tsv r]] "\n"] {
   if {$row eq "" || [string index $row 0] eq "#"} continue
   lassign [split $row "\t"] pin n
+  if {[string match out:* $pin]} { continue }          ;# OUT-PAD rows are checked by the insert itself (fail closed)
   set p [get_pins -quiet $pin]
   if {[llength $p] != 1} { puts "OT_LIMIT unresolved capture pin $pin"; continue }
   set it [sta::sta_to_db_pin $p]; set net [$it getNet]
@@ -186,6 +187,8 @@ def supplied_room(tt_endpoints_tsv, rows, min_room_ps, hb4_tt_ps):
     setup = {p[0]: v * k for p, v in tt}
     out = []
     for pin, n in rows:
+        if pin.startswith("out:"):
+            continue                                  # output-port pad: no endpoint row; TT setup from the census / final sign-off
         if pin not in setup:
             out.append("setup_room %s unknown (pin not in the TT endpoint dump)" % pin)
         elif setup[pin] - n * hb4_tt_ps < min_room_ps:
@@ -318,6 +321,7 @@ def main(argv=None):
     ap.add_argument("--max-ends", type=int, default=100, help="refuse when more ends than this would be padded (default 100)")
     ap.add_argument("--min-setup-room-ps", type=float, default=0.0, help="TT setup left on a padded end after its HB4s (default 0)")
     ap.add_argument("--plan-file", help="supplied per-pin pad table (capture_pin TAB n_hb4) instead of the planner (default off)")
+    ap.add_argument("--skip-setup-room", action="store_true", help="with --plan-file: do not judge pre-insert setup room (port-load pins are not endpoints)")
     ap.add_argument("--allow-port-nets", action="store_true", help="with --plan-file: a capture pin on a net that has a block port is allowed")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args(argv)
@@ -401,7 +405,8 @@ def main(argv=None):
         sys.path.insert(0, str(HERE))
         import hold_eco_internal as HEI
         viol = [v for v in viol if not v.startswith("setup_room ")]
-        viol += supplied_room(out / "dump" / "tt" / "ep_tt.tsv", supplied, a.min_setup_room_ps, HEI.HB4_TT_MAX_PS)
+        if not a.skip_setup_room:
+            viol += supplied_room(out / "dump" / "tt" / "ep_tt.tsv", supplied, a.min_setup_room_ps, HEI.HB4_TT_MAX_PS)
     res["limits"] = {"max_worst_ps": a.max_worst_ps, "max_ends": a.max_ends, "min_setup_room_ps": a.min_setup_room_ps, "violations": viol}
     if viol:
         for v in viol:

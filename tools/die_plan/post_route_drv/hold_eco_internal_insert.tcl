@@ -56,6 +56,27 @@ proc ot_hei_run {} {
   puts $out "capture\tstage\tname\tx_um\ty_um\torient"
   foreach row $plan {
     lassign $row capture n
+    # OUT-PAD (opt-in plan rows "out:<port>"): delay cells on the branch to a block OUTPUT port, after the driver
+    set isout [string match out:* $capture]
+    if {$isout} {
+      set oport [string range $capture 4 end]
+      set obt [$blk findBTerm $oport]
+      if {$obt eq "NULL" || [$obt getIoType] ne "OUTPUT"} { error "OT_HEI out-pad: $oport is not an output port" }
+      if {[regexp {^(fclk|clk|ck|start|strap|rst|arst)} $oport]} { error "OT_HEI out-pad: $oport is a clock/START/strap/reset port" }
+      set oldnet [$obt getNet]
+      if {$oldnet eq "NULL" || [$oldnet getSigType] ne "SIGNAL"} { error "OT_HEI out-pad: $oport not on an ordinary data net" }
+      set nint 0; set ndrv 0
+      foreach pt [$oldnet getITerms] {
+        if {[[$pt getMTerm] getIoType] eq "OUTPUT"} { incr ndrv } else { incr nint }
+        if {[lsearch -exact {CLK CLKN CK CKN} [[$pt getMTerm] getName]] >= 0} { error "OT_HEI out-pad: $oport net feeds a clock pin" }
+      }
+      if {$ndrv != 1} { error "OT_HEI out-pad: $oport net has $ndrv drivers" }
+      puts "OT_HEI_OUTFAN $oport internal_loads $nint"
+      set dnt 0; catch {set dnt [$oldnet isDoNotTouch]}
+      if {[string is true -strict $dnt]} { error "OT_HEI out-pad: $oport net is dont_touch" }
+      set bb [$obt getBBox]
+      set inst NULL
+    } else {
     set p [get_pins -quiet $capture]
     if {[llength $p] != 1} { error "OT_HEI capture not unique: $capture" }
     set it [sta::sta_to_db_pin $p]
@@ -68,6 +89,7 @@ proc ot_hei_run {} {
     # the capture PIN decides the radius (a macro input pin sits at the macro edge, not at the macro centre)
     set bb [$it getBBox]
     if {$bb eq "NULL" || $bb eq ""} { set bb [$inst getBBox] }
+    }
     set cx [expr {([$bb xMin] + [$bb xMax]) / 2}]; set cy [expr {([$bb yMin] + [$bb yMax]) / 2}]
     set rad [expr {round($radius * $dbu)}]
     set cands {}
@@ -118,6 +140,40 @@ proc ot_hei_run {} {
       }
     }
     set oldn [$oldnet getName]; set k 0; set prev {}
+    if {$isout} {
+      regsub -all {[^A-Za-z0-9_]} $oport _ safe
+      set newnet [odb::dbNet_create $blk hold_out_${safe}_po]
+      $newnet setSigType SIGNAL
+      set prevnet $oldnet
+      foreach s $chosen {
+        lassign $s px ry ror
+        set name hold_out_${safe}_$k
+        if {[$blk findInst $name] ne "NULL"} { error "OT_HEI existing name $name" }
+        set ni [odb::dbInst_create $blk $master $name]
+        $ni setOrient $ror; $ni setLocation $px $ry; $ni setPlacementStatus PLACED
+        foreach mt [$master getMTerms] {
+          if {[$mt getSigType] in {POWER GROUND}} {
+            set pg [$blk findNet [$mt getName]]
+            if {$pg eq "NULL"} { error "OT_HEI missing PG net [$mt getName]" }
+            [$ni findITerm [$mt getName]] connect $pg
+          }
+        }
+        [$ni findITerm A] connect $prevnet
+        if {$k == [expr {$n - 1}]} {
+          [$ni findITerm Y] connect $newnet
+        } else {
+          set mid [odb::dbNet_create $blk hold_out_${safe}_m$k]; $mid setSigType SIGNAL
+          [$ni findITerm Y] connect $mid; set prevnet $mid
+        }
+        puts $out "$capture\t$k\t$name\t[expr {double($px) / $dbu}]\t[expr {double($ry) / $dbu}]\t$ror"
+        lappend allnames $name
+        incr k; incr total
+      }
+      $obt disconnect
+      $obt connect $newnet
+      incr nruns
+      continue
+    }
     foreach s $chosen {
       lassign $s px ry ror
       regsub -all {[^A-Za-z0-9_]} $capture _ safe
