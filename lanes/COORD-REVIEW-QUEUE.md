@@ -60142,3 +60142,4 @@ FAILED [AUTOPILOT 89c7c1a6cb12] 2026-12-04 05:56:47 PST AUTOPILOT -> KIT-WAVE-1:
   - t27c/t42b: gates READY, probes running.
 - 2026-12-04 06:05 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> BLK-KV-SOFTRST, KV-INT-R3; cc FP-CONVERGE-KV] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): KV kit PLACE-GP 103h05m intel2:/srv/opentallas-scratch2/claude/BLK-KV-SOFTRST/c/kit/vis_review/place-gp-1129-2300PST
   [redirect] BLK-KV-SOFTRST -> KV-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-04 06:05 PST DIED [S81-COL-ONEBUILD-PREP] ot-run oth-ubuntu-1838024-1796393153 on tolerant-swine: rc=127 after 9 s, ended 06:05:56, log none, cmd: --mem 8 --threads 2 --disk 1 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/485bc8164f/items/col_h9_r2__t1__clc | class=SETUP cause=command could not start (rc 127)
