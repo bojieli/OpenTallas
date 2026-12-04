@@ -26,6 +26,7 @@ Edge classes
 import argparse
 import base64
 import collections
+import datetime
 import gzip
 import hashlib
 import io
@@ -505,6 +506,18 @@ def has_fwd_arcs(path):
     return False
 
 
+FWD_FIX = "2026-12-03T15:05:15-08:00"   # main 4c25d3ab970: forwarded clocks propagated before write_timing_model
+
+
+def export_time(path):
+    j = load_json(os.path.join(os.path.dirname(path), "provenance.json"))
+    ex = j.get("export") if isinstance(j, dict) and isinstance(j.get("export"), dict) else {}
+    try:
+        return datetime.datetime.fromisoformat(ex["exported"])
+    except (KeyError, TypeError, ValueError):
+        return None
+
+
 def generator_edges(M, X, gens, module, path, named, types):
     """the export script (corners.tcl) of the record the view came from, against today's.  A named record that lists none
     falls back to the module's other records: same layout DB first, else any (said in the detail)"""
@@ -520,6 +533,12 @@ def generator_edges(M, X, gens, module, path, named, types):
         same = [i for i in sib if odb & set(X.R[i]["h"].get("odb", {}))]
         olds = {X.R[i]["gen"]["corners.tcl"] for i in (same or sib)}
         how = "export script of %s of this master (the view's own record lists none)" % ("a record of the same DB" if same else "OTHER records")
+    if not olds and fwd:
+        t = export_time(path)
+        if t and t.tzinfo and t < datetime.datetime.fromisoformat(FWD_FIX):
+            M.edge(cls, "STALE", module, path, "corners.tcl", FWD_FIX, str(t),
+                   "no export script on record; exported before the forwarded-clock fix (by date, not by hash)", types)
+            return
     if not olds:
         M.edge(cls, "UNKNOWN", module, path, "corners.tcl", None, None, "no record of this master lists an export script", types)
         return
@@ -604,6 +623,166 @@ def gds_edges(M, packs, tree, module, lef_abs, lef_sha, types):
             M.edge("gds-db", "MISSING", module, where, db, j.get("db_sha256"), None, "source DB path does not exist on the entry's host", types)
     if len(shas) > 1:
         M.edge("name", "AMBIGUOUS", module, key, "gds", None, ",".join(sorted(s[:12] for s in shas)), "two layouts filed for one LEF", types)
+
+
+# --------------------------------------------------------------------------------------------------------- type views
+def type_view_edges(M, X, die, P, closed):
+    """partition types: the newest SIGNED record of each type against the view files kept under autopilot/closed on this host"""
+    recs = collections.defaultdict(list)
+    for rid, r in X.R.items():
+        for d, el, kind in r.get("elements", []):
+            if d == die and kind == "t" and str(r.get("verdict", "")).startswith("SIGNED"):
+                recs[el].append((r.get("when", ""), rid))
+    have = collections.defaultdict(list)
+    base = Path(closed) / die if closed else None
+    if base and base.is_dir():
+        for d in base.iterdir():
+            have[d.name.split("__")[0] if d.name.split("__")[0] in P["partition_types"] else d.name.rsplit("__", 1)[0]].append(d)
+    rows = {}
+    for t, v in sorted(P["partition_types"].items()):
+        files = {}
+        for d in have.get(t, []):
+            for sub in ("view", "views", "base", ""):
+                for f in (d / sub).glob("*") if (d / sub).is_dir() else []:
+                    k = kind_of(f.name)
+                    if k in VIEW_KINDS and f.is_file():
+                        files[str(f)] = (k, sha_file(f))
+        newest = max(recs[t])[1] if recs.get(t) else None
+        rows[t] = dict(record=newest, n_records=len(recs.get(t, [])), files={p: s for p, (_, s) in files.items()})
+        for kind in VIEW_KINDS:
+            got = {p: s for p, (k, s) in files.items() if k == kind}
+            for p, s in got.items():
+                M.file(p, s)
+            if not newest:
+                M.edge("type-view", "UNKNOWN", t, "-", kind, None, None, "no signed record of this type in the archive index", [t])
+                continue
+            h = X.R[newest]["h"].get(kind, {})
+            if not got:
+                M.edge("type-view", "MISSING", t, newest, kind, sorted(h)[0] if h else None, None,
+                       "signed record, no %s under autopilot/closed" % kind, [t])
+            elif not h:
+                M.edge("type-view", "UNKNOWN", t, newest, sorted(got)[0], None, sorted(got.values())[0], "record lists no %s hash" % kind, [t])
+            elif set(got.values()) & set(h):
+                st = "AMBIGUOUS" if len(set(got.values())) > 1 else "MATCH"
+                M.edge("type-view", st, t, newest, sorted(got)[0], sorted(h)[0], ",".join(sorted({x[:12] for x in got.values()})),
+                       "newest record's bytes present" + (" beside other bytes of the same type" if st == "AMBIGUOUS" else ""), [t])
+            else:
+                M.edge("type-view", "STALE", t, newest, sorted(got)[0], sorted(h)[0], ",".join(sorted({x[:12] for x in got.values()})),
+                       "kept view is not the newest signed record's", [t])
+    return rows
+
+
+# --------------------------------------------------------------------------------------------------------- parents
+PARENT_KEYS = ("signoff_sha256", "record_sha256", "base_sha256", "db_sha256", "odb_sha256", "view_lib_sha256", "view_lef_sha256",
+               "source_sha256", "lef_sha256", "lib_sha256")
+SCRIPT_KEYS = ("tool_sha256", "script_sha256", "exporter_sha256", "generator_sha256", "corners_sha256")
+
+
+def deep_keys(o, out):
+    """{key: [hex64 values]} of every dict in o"""
+    if isinstance(o, dict):
+        for k, v in o.items():
+            if isinstance(v, str) and re.match(r"^[0-9a-f]{12,64}$", v):
+                out[k].append(v)
+            else:
+                deep_keys(v, out)
+    elif isinstance(o, list):
+        for v in o:
+            deep_keys(v, out)
+
+
+def parent_of(path, sha, X):
+    """(parent evidence, script evidence) of one derived file.
+    parent: receipt = a receipt beside it lists these bytes AND a parent hash; named = a parent hash is recorded beside it but
+    not tied to these bytes; index = only the record index holds these bytes; none.
+    script: view = a receipt beside it records the derivation script's sha; record = only the signed record lists an export script"""
+    vdir = os.path.dirname(path)
+    docs = [x for x in Path(vdir).glob("*.json") if x.stat().st_size < 5000000] + list(Path(vdir).glob("landing_evidence/*.json"))
+    if path.endswith(".gds"):
+        docs = [Path(path + ".json")]
+    tied = parent = script = False
+    stem = os.path.basename(path).split(".")[0]
+    for d in docs:
+        if str(d) == path:
+            continue
+        j = load_json(d)
+        if j is None:
+            continue
+        keys = collections.defaultdict(list)
+        deep_keys(j, keys)
+        has_parent = any(k in keys for k in PARENT_KEYS)
+        lists_me = sha in {v for vs in keys.values() for v in vs}
+        mine = d.name.startswith(stem) or d.name in ("provenance.json", "view_export.json", "manifest.json", "map.json", "abstract.json",
+                                                     "clock_contract.json", "verify.json", "receipt.json")
+        if has_parent and mine:
+            parent = True
+            tied = tied or lists_me
+        script = script or any(k in keys for k in SCRIPT_KEYS)
+    if os.path.basename(vdir) == "lef_overrides":
+        row = (load_json(os.path.join(vdir, "map.json")) or {}).get(os.path.basename(path))
+        if row:
+            parent = True
+            tied = row.get("sha256") == sha
+    rec = X.by_sha.get(sha, ())
+    p = "receipt" if tied else "index" if rec else "named" if parent else "none"
+    q = "view" if script else "record" if any(X.R[i].get("gen") for i in rec) else "none"
+    return p, q
+
+
+def parent_rows(M, X, masters, types, images, vint, live, die, plan_path, plan_sha):
+    rows, seen = [], set()
+
+    def add(klass, path, sha, pq=None):
+        if (klass, path) in seen or not path or not sha:
+            return
+        seen.add((klass, path))
+        p, q = pq or parent_of(path, sha, X)
+        rows.append(dict(cls=klass, path=path, sha=sha, parent=p, script=q))
+
+    for mod, bs in masters.items():
+        mem = mod.startswith(("ot_sram_", "ot_rom_"))
+        for b in bs:
+            for k, f in b["files"].items():
+                add(("memory-macro " if mem else "core ") + k, f["path"], f["sha256"])
+            for f in b.get("netlists", []) or []:
+                add("core netlist", f["path"], f["sha256"])
+            if b.get("odb_sidecar"):
+                add("core odb-sidecar", b["odb_sidecar"], sha_file(b["odb_sidecar"]))
+    for t, v in types.items():
+        for path, sha in v["files"].items():
+            add("type " + (kind_of(path) or "view"), path, sha)
+    for e in M.edges:
+        if e["cls"] == "gds" and e["status"] == "MATCH" and str(e["src"]).endswith(".gds.json") and ":pack/" not in e["src"]:
+            j = load_json(e["src"]) or {}
+            add("core gds entry", e["src"], sha_file(e["src"]),
+                ("receipt" if j.get("db_sha256") else "named" if j.get("db") or j.get("view_lef_sha256") else "none", "none"))
+    for v in vint:
+        if not v["file"].startswith("live:"):
+            continue
+        path = live.path(v["file"][5:])
+        t = Path(path).read_text(errors="replace")
+        if path.endswith(".json"):
+            keys = collections.defaultdict(list)
+            deep_keys(load_json(path), keys)
+            add("calendar profile", path, v["sha"], ("receipt" if any(k in keys for k in PARENT_KEYS) else "none",
+                                                     "view" if any(k in keys for k in SCRIPT_KEYS) else "none"))
+        else:
+            head = "\n".join(x for x in t.splitlines()[:12] if x.startswith("//"))
+            add("calendar image", path, v["sha"], ("named" if re.search(r"[0-9a-f]{40}|[0-9a-f]{64}", head) else "none",
+                                                   "none"))
+    for dp, dn, fn in os.walk(live.path("physical/die_plan/%s" % die)):
+        dn[:] = [d for d in dn if d not in ("views", "census", "__pycache__", "inputs")]
+        for f in fn:
+            if "schedule" in f and f.endswith(".json"):
+                path = os.path.join(dp, f)
+                j = load_json(path)
+                if isinstance(j, dict):
+                    src = j.get("source_sha256")
+                    ok = name_map(src)
+                    add("frame schedule", path, sha_file(path), ("receipt" if ok else "none",
+                                                                 "view" if ok and any(x.endswith(".py") for x in src) else "none"))
+    add("die plan json", plan_path, plan_sha, ("none", "none"))
+    return rows
 
 
 # --------------------------------------------------------------------------------------------------------- other pins
@@ -1107,7 +1286,9 @@ def cmd_build(a):
     if a.kit_wave:
         flat = {m: {k: {x for x, _ in s} for k, s in v.items()} for m, v in per_master.items()}
         prov_sources(M, load_json(a.kit_wave) or {}, die, flat, a.local_host)
-    out = dict(schema=SCHEMA, die=die, built=time.strftime("%Y-%m-%d %H:%M:%S %Z"), record_index=dict(path=a.index, built=X.built),
+    types = type_view_edges(M, X, die, P, a.closed) if a.closed else {}
+    parents = parent_rows(M, X, masters, types, images, vint, live, die, plan_path, plan_sha)
+    out = dict(schema=SCHEMA, die=die, type_views=types, parents=parents, built=time.strftime("%Y-%m-%d %H:%M:%S %Z"), record_index=dict(path=a.index, built=X.built),
                live=dict(root=live.root, plan=plan_path, plan_sha256=plan_sha, bind_out=a.bind_out), main=main_info,
                current_generators=gens, masters=masters, images=images, vintages=vint,
                records={r: X.R[r] for r in {e["dst"] for e in M.edges if e["cls"].startswith("record") and e["dst"] in X.R}},
@@ -1173,6 +1354,14 @@ def cmd_check(a):
     vintage_edges(M, imgs, pooled)
     who = "+".join(sorted({i["die"] for i in imgs})) or "-"
     edges += [dict(e, die="cross", detail=e["detail"] + "; bound by " + who) for e in M.edges]
+    pc = collections.Counter((J["die"], r["cls"], r["parent"], r["script"]) for J in mans for r in J.get("parents", []))
+    pl = ["die\tview class\tfiles\tparent:receipt\tparent:index-only\tparent:named-untied\tparent:none\tscript-sha:in-view\tin-record-only\tnone"]
+    for die, cls in sorted({k[:2] for k in pc}):
+        c = {k[2:]: v for k, v in pc.items() if k[:2] == (die, cls)}
+        pl.append("\t".join([die, cls, str(sum(c.values()))] + [str(sum(v for k, v in c.items() if k[0] == x)) for x in ("receipt", "index", "named", "none")]
+                           + [str(sum(v for k, v in c.items() if k[1] == x)) for x in ("view", "record", "none")]))
+    if a.parents:
+        Path(a.parents).write_text("\n".join(pl) + "\n")
     cols = ("die", "cls", "status", "module", "n_types", "src", "dst", "expect", "got", "detail", "types", "tree")
     if a.out:
         with open(a.out, "w") as f:
@@ -1209,6 +1398,7 @@ def main(argv=None):
     p.add_argument("--repo")
     p.add_argument("--main-ref", default="origin/main")
     p.add_argument("--index")
+    p.add_argument("--closed", help="autopilot/closed root holding signed partition-type views")
     p.add_argument("--main-dir", help="a plain export of the reference tree, where no repository is at hand")
     p.add_argument("--main-commit")
     p.add_argument("--image-extra", action="append", help="further calendar image files (records, lane results)")
@@ -1222,6 +1412,7 @@ def main(argv=None):
     p.add_argument("manifest", nargs="+")
     p.add_argument("--out", help="edge TSV")
     p.add_argument("--census", help="per die x class count TSV")
+    p.add_argument("--parents", help="per die x view class: recorded parent hash / derivation script sha")
     p.add_argument("--no-rehash", action="store_true")
     p.add_argument("--what-if", action="append", metavar="BOUND=NEWFILE", help="report what a replacement of BOUND would re-arm")
     a = ap.parse_args(argv)
