@@ -1,0 +1,13 @@
+die	record	type	recorded_tt_setup	corr_tt_setup	recorded_ff_hold_all	corr_ff_hold_all	rec_ff_internal_hold	corr_ff_internal_hold	ff_hold_port_to_macro_shipped	ff_hold_port_to_macro_corrected	corr_ff_hold_into_macro_viol	result
+qwen_compute	e42fb448c83b	sle_st_a_v1__cl67389ecd	-11.94	-11.94	-124.7	-124.7	0.0	0.0	337.99	179.07	0	PASS
+qwen_compute	9c48bfdf2bd2	sle_st_a_v1__cl67389ecd	-6.9	108.68	-116.15	-116.15	0.0	0.0	335.29	176.19	0	PASS
+qwen_compute	0be5e8840ff4	sle_st_a_v1__cl989804f6__cl18eece69	-6.5	115.71	-120.35	-120.35	0.0	0.0	335.07	176.63	0	PASS
+qwen_compute	a66455eebb88	sle_st_a_v2__pv30dda31f__pv88773f93	-10.15	29.66	-124.62	-124.62	0.0	0.0	337.16	179.35	0	PASS
+qwen_compute	b25a6e1cd209	sle_st_a_v2__pv30dda31f__pvd2ec7769	-9.64	106.41	3.16	3.16	0.0	0.0	336.98	178.18	0	PASS
+qwen_compute	7ff9d50463f5	slw_st_a_v1__clb036e152	-7.55	112.13	-116.5	-116.5	0.0	0.0	335.69	175.9	0	PASS
+qwen_compute	0abf78b119ed	slw_st_a_v1__clfc5867a6__pvdf8e5ca4	-6.64	57.1	-114.97	-114.97	0.0	0.0	335.08	177.56	0	PASS
+qwen_compute	fe703b846518	slw_st_a_v1__clfc5867a6__pvf82a6c28	-9.4	14.19	7.23	7.23	0.0	0.0	336.48	179.59	0	PASS
+qwen_compute	0ec104dafe29	slw_st_a_v1__clfc5867a6__pvf82a6c28	-6.65	116.68	-110.76	-110.76	0.0	0.0	335.12	175.87	0	PASS
+qwen_compute	7dff18d61031	slw_st_a_v2__cl9f076a5c	-6.37	67.0	-126.46	-126.46	0.0	0.0	334.94	177.5	0	PASS
+qwen_kvsys	c3137ebd747b	kv3_hub_Ei	-27.07	12.54	-437.92	-437.92	0 viol	0 viol	36.78	-102.33	3514	PENDING PARENT/SEAM HOLD (port start); internal PASS, TT setup PASS
+qwen_kvsys	9211217c700f	kv3_hub_Ei	-36.42	11.3	-461.04	-461.04	0 viol	0 viol	39.25	-103.00	3523	PENDING PARENT/SEAM HOLD (port start); internal PASS, TT setup PASS

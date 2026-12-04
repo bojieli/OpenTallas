@@ -1,0 +1,8 @@
+kv_cland_w292_ns_abd47: RE-CUT landing Liberty (all sourced clocks propagated), TOOL-CLANDLIB 2026-12-03; LEF unchanged, not yet published
+LEF sha256 7f110d7edded6e3e9a3e101e3f1ed31a4ea3509e4601b8ed31ffdcb08f49e5d6 (bound view /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r5f_pub_1203/physical/die_plan/qwen_kvsys/kvd28_hubring_views/kv_cland_w292_ns_abd47/kv_cland_w292_ns_abd47.lef)
+source odb sha256 2b49add5e28208afa0f2e23416825c9b9f7e2a51265a3b0fde513c2523b64592  spef sha256 ad5514b7691337fb57d69880ffd812f4cc9f7fbb97c375701944f734753f9614  at epyc8:/srv/opentallas-scratch2/claude/fable-fix-kv-hub/r3/rk/kv_cland_w292_ns_abd47/kits/kv_cland_w292_ns_abd47_synth0/run/results/asap7/kq_kv_cland_w292_ns_abd47_synth0/base
+view source sign-off record 2f06e2c14edcab0f9a68966e88117cfe2e71f4ed098f8afb63fdabf8768352b3 (live view provenance.json export.signoff_sha256)
+NEW kv_cland_w292_ns_abd47_tt.lib sha256 e93a4f3b3536557c13b2c5468da23ea5c350ca9a23dd647eb06949c97d39b155  intel2:/srv/opentallas-scratch2/claude/TOOL-CLANDLIB/census-kv/newlibs/kv_cland_w292_ns_abd47_tt.lib
+NEW kv_cland_w292_ns_abd47_ff.lib sha256 6646cabb2562f8c942a4e1b660696a950610d19113666eab6dec79676c19e7a1  intel2:/srv/opentallas-scratch2/claude/TOOL-CLANDLIB/census-kv/newlibs/kv_cland_w292_ns_abd47_ff.lib
+OLD (live, replaced) tt f544052133cd2057a849eaf2f3c75e5d645faa3331319d7bec44a556604dac60 ff 624194cc3e9c54f172cafdee657320f5af88b9910dd61e6e2e375a3bcc3a0f27
+frame proof (census): the shipped (clk-only) export from this DB is 0-diff against the old libs

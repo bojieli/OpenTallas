@@ -1,0 +1,8 @@
+sta_cland_w515_s_s10_1: RE-CUT landing Liberty (all sourced clocks propagated), TOOL-CLANDLIB 2026-12-03; LEF unchanged, not yet published
+LEF sha256 ca26d6f2a4324a7d415ca598df00121eab76dd63e07d834307f04031b57eee88 (bound view /srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002m_1201_ttclk/physical/die_plan/qwen_compute/qcviews_1111/views_n4/sta_cland_w515_s_s10_1/sta_cland_w515_s_s10_1.lef)
+source odb sha256 5a3a9d44f13083b7f7996a8536799e58828a9e7c931c5db07726b9849c1ff2e6  spef sha256 74cff76b53dc5c4512993c47a488b93257cbbc9f48d4dcfd82d393fdfda42fa8  at agidock:/archive/opentallas-signed-1106/intel1/srv/opentallas-scratch2/claude/die-qc-103/rk2/sta_cland_w515_s_s10_1/kits/sta_cland_w515_s_s10_1_synth0/run/results/asap7/kq_sta_cland_w515_s_s10_1_synth0/base
+view source sign-off record cfef9773823af0357d3919c2568679fce71a357132d3cbc6d6b02895c48172ac (live view provenance.json export.signoff_sha256)
+NEW sta_cland_w515_s_s10_1_tt.lib sha256 2ef7a314d9d46501e64b5099120374d5d443416c35f196ef5efb5a177e5842b5  intel2:/srv/opentallas-scratch2/claude/TOOL-CLANDLIB/census-qc/corr/sta_cland_w515_s_s10_1_tt.lib
+NEW sta_cland_w515_s_s10_1_ff.lib sha256 e98553303f088aa8b11c134204ff9248890bc79233d0e11150166a3b5da1f3bf  intel2:/srv/opentallas-scratch2/claude/TOOL-CLANDLIB/census-qc/corr/sta_cland_w515_s_s10_1_ff.lib
+OLD (live, replaced) tt 3a69138b7561c920a12b7e12f283f9142a3bf7fefe350f20bb102edab6e2fce1 ff dcd1307ba47a3075de2416ba173cdbb8f9ff71373e75ef6d3cb7dca806bd482b
+frame proof (census): the shipped (clk-only) export from this DB is 0-diff against the old libs
