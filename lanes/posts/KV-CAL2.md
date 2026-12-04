@@ -2,3 +2,4 @@
 - 2026-12-03 16:11 PST DONE [KV-CAL2] ot-push-main otpush-renewed-glider-3509855 on renewed-glider: rc=0 after 46 s, ended 00:11:22, log none, cmd: ot-push-main 
 - 2026-12-03 16:12 PST DIED [KV-CAL2] ot-push-main otpush-civil-redfish-2136577 on civil-redfish: rc=3 after 12 s, ended 00:12:31, log /srv/opentallas-scratch2/claude/KV-CAL2/I/push2.log, cmd: ot-push-main  | class=PUSH-CONFLICT cause=REBASE CONFLICT on main 41d42dad56a in: tools/qwen_static_schedule/test_mu_kv_link_check.py | ot-push-main: rc 3: REBASE
 - 2026-12-03 16:21 PST DONE [KV-CAL2] ot-push-main otpush-civil-redfish-2341381 on civil-redfish: rc=0 after 34 s, ended 00:21:10, log /srv/opentallas-scratch2/claude/KV-CAL2/I/push3.log, cmd: ot-push-main 
+- 2026-12-03 16:43 PST DONE [KV-CAL2] ot-push-main otpush-renewed-glider-355351 on renewed-glider: rc=0 after 62 s, ended 00:43:56, log /srv/opentallas-scratch2/claude/KV-CAL2/K/push.log, cmd: ot-push-main 
