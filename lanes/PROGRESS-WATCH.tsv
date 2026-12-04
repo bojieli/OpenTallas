@@ -939,3 +939,4 @@ time	die	class	state	posted	text
 2026-12-03 22:03:45	qwen_kvsys	STUCK-STATE	alert	yes	STUCK-STATE qwen_kvsys: 18 current-plan row(s) CANCELLED/SUPERSEDED with no successor for 60+ min (e.g. kv3_hg_v1__r889141819, 2026-12-03 17:50)
 2026-12-03 22:24:10	qwen_kvsys	NO-PROGRESS	alert	yes	NO-PROGRESS qwen_kvsys: 22 candidate rows before launch checks, 0 KIT-WAVE LAUNCH for 283 min (last 17:41) and 0 private-spec launches for 60 min (last 18:05 ot-run KV-PUB-R4 kv3_hg_v1p5); 2 hold(s): 0 without eta, 2 overdue; NO-LAUNCH x7
 2026-12-03 22:34:29	s81	STUCK-STATE	alert	yes	STUCK-STATE s81: 44 current-plan row(s) CANCELLED/SUPERSEDED with no successor for 60+ min (e.g. col_h10_r1__t1__cld01bb4ae, 2026-12-03 17:37)
+2026-12-03 23:05:13	qwen_kvsys	STUCK-STATE	alert	yes	STUCK-STATE qwen_kvsys: 19 current-plan row(s) CANCELLED/SUPERSEDED with no successor for 60+ min (e.g. kv3_hg_v1__r889141819, 2026-12-03 17:50)
