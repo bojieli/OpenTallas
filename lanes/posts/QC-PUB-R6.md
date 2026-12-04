@@ -22,3 +22,4 @@
 - 2026-12-04 01:54 PST ALERT FULL-DIE-CHECK [publish_gate] qwen_compute tree /srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002n_1203 (plan 8074debbbe35): the after-apply full check found BLOCKING-class failure(s) pre_g0. pre_g0: 1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)
   TAP-LIMIT-INFO coll_ft__cla4a25d77: explicit tap clk_t23 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)
   Record /home/ubuntu/coord/autopilot/publish_gate/qwen_compute/eb8b82d40b158c1f2ade7b97b3759efbc17df9b546afacf9d60faf4a63898d30.full.json
+- 2026-12-04 02:42 PST COLLECT [QC-PUB-R6 -> COORD] coll_core v4 goal-route ended or stopped: stage visual_review verdict WAIT-VISUAL  epyc13:/srv/opentallas-scratch3/claude/QC-PUB-R6/coll_v4_route_1203/gen/coll_core . If it stopped for placement review: render and review that exact 3_place before resume.
