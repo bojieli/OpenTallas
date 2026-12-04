@@ -437,6 +437,8 @@ class Loop:
         bundles = sorted("%s:%s" % (q["family"], q["bundle"]["name"]) for q in req["requests"])
         s.update(wns_ps=sm["wns_ps"], n_endpoints=sm["n_endpoints"], by_family={k: v for k, v in sm["by_family"].items() if v}, stage=req["kit"]["stage"])
         prev = s["history"][-1] if s["history"] else None
+        if req.get("x_stale_paths"):
+            return self.stuck("STALE-PATHS: " + req["x_stale_paths"].get("why", "path dump of a rejected database"))
         if sm["n_endpoints"] == 0:
             if req["kit"]["stage"] == "route":
                 s["verdict"] = "PASS"

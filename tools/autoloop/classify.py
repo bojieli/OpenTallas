@@ -251,6 +251,13 @@ def build_request(die, type_id, records, graph, kitinfo, plan="", iteration=0, m
             ev["x_n_start_derived"] = nder
         if any(r["m"]["sk"] == "latch" for r in g["rows"]):
             ev["x_latch"] = True
+        # every failing hop latch by instance name: the launching ones, else the capturing ones
+        starts = sorted({r["m"]["start"]["inst"] for r in g["rows"] if r["m"]["sk"] == "latch"})
+        ends = sorted({r["m"]["end"]["inst"] for r in g["rows"] if r["m"]["ek"] == "latch"})
+        if starts or ends:
+            ev["x_latches"] = starts or ends
+            if starts and ends:
+                ev["x_end_latches"] = ends
         if m["sk"] == "macro":
             ev["x_macro_clkq_ps"] = round(m["macro_q"], 1)
         if lt == "unknown":
@@ -319,6 +326,10 @@ def do_build(a, out):
     info = {"host": a.host, "dir": kit, "stage": meta["stage"], "db": meta["odb"], "db_sha": meta.get("odb_sha", ""),
             "rt": a.rt or read_first(Path(meta["kit"]) / "flow_tag")}
     req = build_request(a.die, a.type, records, graph, info, a.plan or plan_of(kit), a.iter, meta)
+    if meta.get("stale_paths"):
+        req["x_stale_paths"] = meta["stale_paths"]
+        if meta["stale_paths"].get("before_wns_ps") is not None:
+            req["summary"]["wns_ps"] = meta["stale_paths"]["before_wns_ps"]      # of the kept database
     C.dump(req, str(out / "cut_request.json"))
     (out / "summary.tsv").write_text(SUMMARY_HEAD + "\n" + summary_line(req) + "\n")
     print("CLASSIFY OK " + summary_line(req))

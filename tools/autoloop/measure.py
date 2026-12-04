@@ -213,19 +213,42 @@ def route_source(kit):
     return dict(stage="route", odb=odb, records=recs, reports=reports, capped=False, frame=note)
 
 
+def rejected_cts_repair(kit):
+    """The CTS TT setup repair dumps tt_paths_cts.tsv from the REPAIRED database and only then decides keep / restore
+    (tt_setup_keep.py).  -> None when that database was kept (or no repair ran), else dict(before_wns_ps, repaired_wns_ps).
+    Same rule as tt_setup_keep.py on the same two logs (tt_setup_keep.log does not label its cts / grt lines)."""
+    def num(name, tag):
+        try:
+            m = re.findall(r"OT_TT_SETUP_REPAIR %s TT setup wns (-?[0-9.]+) tns (-?[0-9.]+)" % tag, read(kit / name))
+        except OSError:
+            return None
+        return (float(m[-1][0]), float(m[-1][1])) if m else None
+    if not (kit / "tt_setup_measure.log").is_file():
+        return None
+    b, a = num("tt_setup_repair.log", "before"), num("tt_setup_measure.log", "measure")
+    if b and a and not (a[0] < b[0] - 0.01 or a[1] < b[1] - 0.01) and (a[0] > b[0] + 0.01 or a[1] > b[1] + 0.01):
+        return None
+    return dict(before_wns_ps=b[0] if b else None, repaired_wns_ps=a[0] if a else None)
+
+
 def tsv_source(kit, stage):
     name = {"grt": "postcts_paths_TT.tsv", "cts": "tt_paths_cts.tsv"}[stage]
     t = kit / name
     odb = db_for(kit, stage)
     if not nonempty(t) or odb is None:
         return None
+    frame = {"grt": "post-CTS gate TT, GRT RC, propagated", "cts": "CTS measure TT, propagated"}[stage]
+    rej = rejected_cts_repair(kit) if stage == "cts" else None
+    if rej and (rej["before_wns_ps"] is None or rej["before_wns_ps"] < LIMIT):
+        # no pre-repair path dump exists: report the kept database as stale rather than classify the rejected one
+        rej.update(dump=str(t), why="CTS setup repair rejected (RESTORE): the path dump is of a database the kit did not keep")
+        return dict(stage=stage, odb=odb, records=[], reports=[], capped=False, frame=frame, stale_paths=rej)
     recs, _n, capped = parse_tsv(read(t))
     reports = [str(t)]
     rpt = kit / "postcts_paths_TT.rpt"
     if stage == "grt" and rpt.is_file():
         recs = attach_paths(recs, parse_rpt(read(rpt)))
         reports.append(str(rpt))
-    frame = {"grt": "post-CTS gate TT, GRT RC, propagated", "cts": "CTS measure TT, propagated"}[stage]
     return dict(stage=stage, odb=odb, records=recs, reports=reports, capped=capped, frame=frame)
 
 

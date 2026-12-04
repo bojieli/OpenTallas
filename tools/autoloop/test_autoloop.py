@@ -222,6 +222,20 @@ class T(unittest.TestCase):
         self.assertEqual(lp.run(), A.STUCK)                    # same failing set, same construct
         self.assertIn("NO-PROGRESS", lp.st["reason"])
 
+    def test_stale_paths_is_not_a_pass(self):
+        real = self.w.submit
+
+        def submit(d, unit):
+            self.w.n = 0
+            real(d, unit)
+            r = json.loads((d / "cut_request.json").read_text())
+            r["x_stale_paths"] = {"why": "rejected"}
+            (d / "cut_request.json").write_text(json.dumps(r))
+        self.w.submit = submit
+        lp = A.Loop("QC", "col_x", "/k", "h", self.root / "state", self.allow, str(self.fam), self.w, self.root / "tree")
+        self.assertEqual(lp.run(), A.STUCK)
+        self.assertIn("STALE-PATHS", lp.st["reason"])
+
     def test_exact_fail_is_stuck(self):
         self.w.exact = "CHECK-BLIND"
         lp = self.loop()

@@ -46,7 +46,7 @@ def write_table(out, rows, notes):
         note = notes.get((r["die"], r["type"]), "")
         try:
             req = C.load_request(str(d / "cut_request.json"))
-            body, status = K.summary_line(req), note or "OK"
+            body, status = K.summary_line(req), "STALE-PATHS" if req.get("x_stale_paths") else note or "OK"
         except C.CutError:
             body, status = "\t".join([r["die"], r["type"], "-", "-", "-", "-", "-", "-"]), note or "PENDING"
         lines.append("%s\t%s\t%s\t%s" % (body, status, r["host"], time.strftime("%m-%d %H:%M")))
