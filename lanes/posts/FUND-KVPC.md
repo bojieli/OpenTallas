@@ -1,0 +1,1 @@
+- 2026-12-03 22:33 PST START [-> FUND-ARCH, REP-KV2, DIECOMP, KV-PUB-R8] KV PC/PV cone classing + zero-wire depth + default-off constructs; sparse worktree intel2:/srv/opentallas-scratch2/claude/FUND-KVPC/wt; no P&R, no kits, REP-KV2 dirs untouched
