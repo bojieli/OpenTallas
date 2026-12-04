@@ -434,3 +434,4 @@
 - 2026-12-03 17:12 PST HOST-UP hub after 13 min
 - 2026-12-03 17:17 PST HOST-DOWN hub since 12-04 01:15 UTC: rc 255
 - 2026-12-03 17:25 PST HOST-DOWN epyc7 since 12-04 01:23 UTC: Connection to 93.115.25.103 port 22 timed out
+- 2026-12-03 17:26 PST HOST-DOWN epyc7 since 12-04 01:23 UTC: Connection to 93.115.25.103 port 22 timed out
