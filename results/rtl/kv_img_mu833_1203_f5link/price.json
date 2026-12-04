@@ -1,0 +1,59 @@
+{
+ "schema": "opentallas.qwen_kv.mu_frame_price.v1",
+ "grade": "compiled calendar + RTL playback of the KV layer programme + static cross-die link check (not a die-level system run)",
+ "plan": "same bind as results/rtl/kv_img_mu833_1203_vreq (plan_row_KV-PHYS-R4-VREQ 74bbdce1dc88 on KV C3 99793e6e91e3), recompiled with OT_KV_MU_LINK_WINDOWS=1",
+ "clock_hz": 1200000000,
+ "frame": {
+  "F": 5,
+  "H": 1467195,
+  "T_latency_user": 293439,
+  "tokens_per_frame": [
+   5,
+   1,
+   1,
+   1
+  ],
+  "filler_first_starts": [
+   2003,
+   297445,
+   592887
+  ],
+  "token_starts": {
+   "0": [
+    0,
+    293439,
+    586878,
+    880317,
+    1173756
+   ],
+   "1": [
+    2041
+   ],
+   "2": [
+    311504
+   ],
+   "3": [
+    620967
+   ]
+  }
+ },
+ "tok_s": {
+  "latency_user": 4089.4,
+  "filler_each": 817.9,
+  "aggregate": 6543.1
+ },
+ "previous_priced": {
+  "aggregate_F3_r16": 9300.6,
+  "aggregate_F2_old": 11982.4,
+  "note": "latency user 4089 tok/s unchanged by the frame"
+ },
+ "added": {
+  "vreq_atomicity_bit_cycles": 43,
+  "RL": 225,
+  "attention_service_pad": 133,
+  "request_issue_phase_edges_replacing_pad_stages": 179,
+  "pad_flops_avoided": 2685
+ },
+ "lever_not_taken": "the compiler books the filler layer-0 ME unit for qkv + the 1627-cycle embedding window (1794 edges). A what-if booking only the 167 busy edges gives F=2 10224 tok/s aggregate; it needs RTL evidence that the compute-die ME is idle there, so it is not claimed.",
+ "cross_die": "compute calendar of this frame = link/dv (KV-CAL-B candidate_link frame, leaf ROM rebased on the leaf anchor per KV-CAL2-H 41d42dad56a); link_check.json PASS; compute-die RTL playback not covered here"
+}
