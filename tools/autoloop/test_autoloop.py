@@ -41,6 +41,7 @@ class FakeWorld(A.World):
             req = C.load_request(str(d / "cut_request.json"))
             if req["requests"][0]["construct"] in self.refuse:
                 resp, rc = response(req, "REFUSED"), 3
+                resp["results"][0]["reason"] = getattr(self, "reason", resp["results"][0]["reason"])
             else:
                 resp = response(req)
             resp["iter"] = req["iter"]
@@ -127,6 +128,13 @@ class T(unittest.TestCase):
         lp = self.loop(t="qc_x")
         lp.st["type"] = "qc_x"
         self.assertEqual(self.loop(kit="/k2").run(), A.STUCK)
+
+    def test_no_consumer_is_not_retried(self):
+        self.w.refuse = {"stage"}
+        self.w.reason = "NO-CONSUMER: no calendar"
+        lp = self.loop()
+        self.assertEqual(lp.run(), A.STUCK)
+        self.assertEqual(self.w.calls, ["measure", "apply"])
 
     def test_no_progress_is_stuck(self):
         lp = self.loop()

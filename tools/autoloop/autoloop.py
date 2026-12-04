@@ -381,7 +381,8 @@ class Loop:
             name = "%s:%s" % (q["family"], q["bundle"]["name"])
             if r["status"] == "REFUSED":
                 s["refused"].setdefault(name, {})[q["construct"]] = r["reason"]
-                if q["alternatives"] and not r["reason"].startswith("NOT-MY-FAMILY"):
+                # NO-CONSUMER is a report: this cut is not applied, nothing else of the type is held
+                if q["alternatives"] and not r["reason"].startswith(("NOT-MY-FAMILY", "NO-CONSUMER")):
                     retry = True
                 else:
                     s["stuck"][name] = r["reason"]

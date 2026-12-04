@@ -337,7 +337,8 @@ def collect(kit, out, stage="auto"):
                 continue
             odb = s.pop("odb")
             records = finish(s.pop("records"))
-            meta = dict(s, kit=str(k), odb=str(odb), odb_sha=sha_file(odb) if nonempty(odb) else "")
+            rep = next((p for p in s.get("reports", []) if nonempty(p)), None)
+            meta = dict(s, kit=str(k), odb=str(odb), odb_sha=sha_file(odb) if nonempty(odb) else "", report_sha=sha_file(rep) if rep else "")
             doc = dict(meta=meta, records=records)
             (out / "records.json").write_text(json.dumps(doc) + "\n")
             return doc
