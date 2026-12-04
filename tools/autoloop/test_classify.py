@@ -124,6 +124,16 @@ class Test(unittest.TestCase):
         K.absorb_reseat(rows)
         self.assertEqual([r["fam"] for r in rows], ["MACRO"] * 3)
 
+    def test_request_slack_keeps_cycle_boundary_precision(self):
+        for slack, cycles in ((-42.004, 2), (-875.004, 3)):
+            with self.subTest(slack=slack):
+                rec = dict(records()[0], slack=slack)
+                graph = L.analyse(INSTS, NETS, MPINS, [], {}, [rec], pos)
+                req = K.build_request("KV", "t", [rec], graph, KIT)
+                evidence = req["requests"][0]["evidence"]
+                self.assertEqual(evidence["wns_ps"], slack)
+                self.assertEqual(evidence["need_cycles"], cycles)
+
     def test_cycles(self):
         recs = records()
         back = [([("u_y.o[0]$_DFF_P_", "QN")], [("u_t0", "xai[0]")])]
