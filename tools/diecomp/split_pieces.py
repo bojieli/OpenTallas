@@ -453,6 +453,35 @@ def declare_drops(base_plan, plan, keep_type, other, split_report, dropped_keys)
     return dict(declared=len(lines), by_reason=why, unnamed=len(unnamed), unnamed_paths=unnamed)
 
 
+BAND_ATTRS = ("ring_place", "dsel_cone")
+
+
+def restore_band_attrs(plan, side, base_plan, base_type, pieces):
+    """the composed landing bands of a piece lose ring_place / dsel_cone of the unsplit type's bands (H place probe stopped
+    on kit_preflight ring_ff): copy them back by band name, in the piece plan and in the sidecar.  -> [(piece, band, attr)]"""
+    src = base_plan["partition_types"][base_type]["clock"]["landing_contract"]["bands"]
+    done = []
+    for tn in pieces:
+        for bands in (plan["partition_types"][tn]["clock"]["landing_contract"]["bands"],
+                      side["collector"]["types"][tn]["bands"]):
+            for name, band in bands.items():
+                for a in BAND_ATTRS:
+                    if name in src and a in src[name] and a not in band:
+                        band[a] = copy.deepcopy(src[name][a])
+                        done.append((tn, name, a))
+    return done
+
+
+def phase_bind_clone(phase_bind, source_part, new_part, why):
+    """reset_entry record for a part the bind never saw: a CLONE of the source part's record, labelled; NOT a measurement
+    (the phase score needs the die clock arrivals at the new part's entry cell)"""
+    out = copy.deepcopy(phase_bind)
+    rec = copy.deepcopy(out["reset_entry"][source_part])
+    rec["provenance"] = f"CLONE of {source_part}, not measured: {why}"
+    out["reset_entry"][new_part] = rec
+    return out
+
+
 def graft(base_plan, base_side, full_plan, full_side, pieces):
     """-> (plan, sidecar, report): the stock split output with only the pieces' composed rows taken from the full
     compose.  Network edges are the full compose's only where an end touches a piece."""
@@ -501,7 +530,7 @@ def graft(base_plan, base_side, full_plan, full_side, pieces):
 
 
 def run(plan_path, side_path, pieces, outdir, observer=None, monitor="region", floor=(), base=None, assign=None, reset_parents=None,
-        exports_from=None, cut_um=None, tools=None, split_report=None, dropped_keys=(), die_lock=None):
+        exports_from=None, cut_um=None, tools=None, split_report=None, dropped_keys=(), die_lock=None, phase_bind=None):
     import clock_landing_plan as LP
     import reset_tree as RT
     import schema as S
@@ -565,6 +594,14 @@ def run(plan_path, side_path, pieces, outdir, observer=None, monitor="region", f
         rep["credit_loops"] = credit_loops(plan, loops, out, plan_path)
     else:
         rep["credit_loops"] = dict(not_run="no head_loops.py beside this tool")
+    if base:
+        bandfix = restore_band_attrs(plan, side, json.loads(Path(base).read_text()), pieces[0], pieces)
+        rep["band_attrs_restored"] = len(bandfix)
+    if phase_bind and any(p["name"] == "lep0N_h" for p in plan["partitions"]):
+        pb = json.loads(Path(phase_bind).read_text())
+        (out / "phase_bind_split.json").write_text(json.dumps(
+            phase_bind_clone(pb, "lep0N", "lep0N_h", "split piece; re-measure on the split die's built clock"), indent=1) + "\n")
+        rep["phase_bind"] = "lep0N_h cloned from lep0N (NOT measured)"
     if die_lock:                                    # measured extra stages (count-align etc.), generated, not hand edits
         import lock_stages as LS
         import cutreq as C
@@ -595,6 +632,7 @@ def main(argv=None):
     ap.add_argument("--exports-from", help="re-floored unsplit plan holding the raw-reset START export rows to restore")
     ap.add_argument("--cut", type=float, help="cut position along x (um), for --exports-from")
     ap.add_argument("--split-report", help="type_split report.json: declare the provable compose drops")
+    ap.add_argument("--phase-bind", help="W14a phase_bind.json: write phase_bind_split.json with lep0N_h (cloned, labelled)")
     ap.add_argument("--die-lock", help="die_lock.json: apply its measured extra stages (lock_stages.py)")
     ap.add_argument("--split-spec", help="diecomp split spec (its type_split.drop_clock_keys are declared drops)")
     ap.add_argument("--assign", help="literal prefix=piece,...: checked against the base type's hard cores")
@@ -605,7 +643,7 @@ def main(argv=None):
         rep = run(a.plan, a.sidecar, a.pieces.split(","), a.out, floor=[x for x in a.legalise_macros.split(",") if x], base=a.base,
                   assign=dict(x.split("=") for x in a.assign.split(",")) if a.assign else None,
                   reset_parents=dict(x.split("=") for x in a.reset_parent.split(",")) if a.reset_parent else None,
-                  exports_from=a.exports_from, cut_um=a.cut, tools=a.tools, split_report=a.split_report, die_lock=a.die_lock,
+                  exports_from=a.exports_from, cut_um=a.cut, tools=a.tools, split_report=a.split_report, die_lock=a.die_lock, phase_bind=a.phase_bind,
                   dropped_keys=json.loads(Path(a.split_spec).read_text())["type_split"].get("drop_clock_keys", [])
                   if a.split_spec else ())
         rep["macros_moved"].pop("rows")

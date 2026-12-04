@@ -16,6 +16,8 @@ import json
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
 SCHEMA = "diecomp.split.v0"
 
 
@@ -50,6 +52,11 @@ def refloor(spec, plan, cut=None):
     t, base = j["partition_types"][tn], plan["partition_types"][tn]
     W, H = base["outline_um"]
     DX, F = spec["keep"]["shift_um"], spec["move"]["keep_from_um"]
+    over = spec["keep"].get("shift_overrides", {})          # {literal prefix: shift}: e.g. the rg0 pair keeps a W channel
+    tapsplit = spec["keep"].get("core_tap_split")           # {y_mid, upper_shift}: core taps of the upper pair follow it
+
+    def shift_of(inst):
+        return next((v for k, v in over.items() if inst.startswith(k)), DX)
     keep_pfx = tuple(spec["keep"]["prefixes"])
     c, lc = t["clock"], t["clock"]["landing_contract"]
 
@@ -93,7 +100,7 @@ def refloor(spec, plan, cut=None):
     for h in t["hard_cores"]:
         o = h["origin_um"]
         if under(h["inst"], keep_pfx):
-            o[0] = r6(o[0] - DX)
+            o[0] = r6(o[0] - shift_of(h["inst"]))
         else:
             o[0] = r6(min(max(hx(o[0]), C + 4.32), W - 4.32 - h["outline_um"][0]))
     for g in lc["native_stage_groups"]["groups"]:
@@ -154,7 +161,10 @@ def refloor(spec, plan, cut=None):
         tp["xy"] = list(settle(x, tp["xy"][1], 0.0 if keep else C, C if keep else W))
         taken.append(tuple(tp["xy"]))
     for tp in core:
-        tp["xy"][0] = rx(tp["xy"][0])
+        if tapsplit and tp["xy"][1] > tapsplit["y_mid"]:
+            tp["xy"][0] = r6(tp["xy"][0] - tapsplit["upper_shift"])
+        else:
+            tp["xy"][0] = rx(tp["xy"][0])
     # station chains: spec-given rows, rows that shift with the staying side, and new feed-through chains
     ist = t["internal_stations"]
     by_conn = {x["conn"]: x for x in ist}
@@ -202,9 +212,12 @@ def refloor(spec, plan, cut=None):
     return j, dict(cut_um=C, lanes_fixed=lanes)
 
 
-def typesplit_spec(spec, plan_path, sidecar, plan_dir, cut=None):
+def typesplit_spec(spec, plan_path, sidecar, plan_dir, cut=None, rows=None):
     C = float(cut if cut is not None else spec["cut_um"])
     ts = copy.deepcopy(spec["type_split"])
+    if rows:                                    # option rows own what sits where below the type's top contents
+        ts["contents"] = {spec["type"]: rows["type_split_contents"][spec["type"]]}
+        ts["net_drivers"] = {spec["type"]: {**ts["net_drivers"][spec["type"]], **rows["type_split_net_drivers"]}}
     return dict(plan=str(plan_path), sidecar=str(sidecar), plan_dir=str(plan_dir), cuts_um=[C], **ts)
 
 
@@ -217,15 +230,23 @@ def main(argv=None):
     ap.add_argument("--cut", type=float)
     ap.add_argument("--sidecar")
     ap.add_argument("--plan-dir")
+    ap.add_argument("--rows", help="option rows file (option_rows.py), also applied by `refloor` before the re-floor")
     a = ap.parse_args(argv)
     spec = json.loads(Path(a.spec).read_text())
     try:
         if a.cmd == "refloor":
-            new, rep = refloor(spec, json.loads(Path(a.plan).read_text()), a.cut)
+            base = json.loads(Path(a.plan).read_text())
+            if a.rows:
+                import option_rows as OR
+                base, rrep = OR.apply_rows(base, json.loads(Path(a.rows).read_text()))
+            new, rep = refloor(spec, base, a.cut)
+            if a.rows:
+                rep["rows"] = rrep
             Path(a.out).write_text(json.dumps(new, indent=1))
             print(json.dumps(rep))
         else:
-            Path(a.out).write_text(json.dumps(typesplit_spec(spec, a.plan, a.sidecar, a.plan_dir, a.cut), indent=1))
+            rows = json.loads(Path(a.rows).read_text()) if a.rows else None
+            Path(a.out).write_text(json.dumps(typesplit_spec(spec, a.plan, a.sidecar, a.plan_dir, a.cut, rows), indent=1))
     except RefloorError as exc:
         print("refloor FAIL:", exc)
         return 1

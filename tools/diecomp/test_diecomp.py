@@ -255,3 +255,37 @@ def test_constant_edits_apply_only_on_the_expected_old_value():
     plan["partition_types"]["T"]["contents"][0]["params"]["KCRED"] = "7"
     with pytest.raises(SP.SplitPassError):
         SP.apply_constant_edits(plan, [e])
+
+
+def test_option_rows_apply_count_and_refuse_a_pattern_that_matches_nothing():
+    import option_rows as OR
+    t = dict(sources=["a"], contents=[dict(inst="u_core", module="m", params={"X": 1}, bind={})], buses=[dict(name="b")],
+             clock=dict(landing_contract=dict(native_stage_groups=dict(contents=[], groups=[dict(prefix="u_core\\.u\\.g_c0i\\.x")]))))
+    w = dict(contents=[dict(inst="u_rg1", params={"KR": 4})], clock={})
+    plan = dict(partition_types=dict(hd_lep0N=t, hd_lep0N_w=w))
+    rows = dict(sources_add=dict(hd_lep0N=["c0.sv"]),
+                hd_lep0N_contents=dict(u_core=dict(module="m2", params={"X": 2}, bind={}),
+                                       u_c0=dict(module="c0", params={"COL0": 2}, bind={})),
+                bus_leaf=dict(b="u_c0.x"), native_stage_groups_rename={"u_core\\.u\\.g_c0i\\.": "u_c0\\.g_c0i\\."},
+                hd_lep0N_w_params=dict(u_rg1={"KR": 0}), junk=1)
+    new, rep = OR.apply_rows(plan, rows)
+    nt = new["partition_types"]["hd_lep0N"]
+    assert [c["inst"] for c in nt["contents"]] == ["u_core", "u_c0"] and nt["buses"][0]["leaf"] == "u_c0.x"
+    assert rep["not_consumed"] == ["junk"] and new["partition_types"]["hd_lep0N_w"]["contents"][0]["params"]["KR"] == 0
+    assert nt["sources"] == ["a", "c0.sv"] and plan["partition_types"]["hd_lep0N"]["contents"][0]["module"] == "m"
+    assert {h["content"] for h in nt["clock"]["landing_contract"]["native_stage_groups"]["contents"]} == {"u_core", "u_c0"}
+    assert nt["clock"]["landing_contract"]["native_stage_groups"]["groups"][0]["prefix"].startswith("u_c0")
+    rows["native_stage_groups_rename"] = {"nomatch": "x"}
+    with pytest.raises(OR.RowsError):
+        OR.apply_rows(plan, rows)
+
+
+def test_band_attributes_are_restored_by_name_and_phase_bind_clone_is_labelled():
+    band = lambda **k: dict(width=1, **k)  # noqa: E731
+    base = dict(partition_types=dict(T=dict(clock=dict(landing_contract=dict(bands=dict(b0=band(ring_place="ff", dsel_cone=3)))))))
+    plan = dict(partition_types=dict(H=dict(clock=dict(landing_contract=dict(bands=dict(b0=band()))))))
+    side = dict(collector=dict(types=dict(H=dict(bands=dict(b0=band())))))
+    assert len(SP.restore_band_attrs(plan, side, base, "T", ["H"])) == 4
+    assert side["collector"]["types"]["H"]["bands"]["b0"]["ring_place"] == "ff"
+    pb = SP.phase_bind_clone(dict(reset_entry=dict(a=dict(h=2))), "a", "b", "why")
+    assert pb["reset_entry"]["b"]["h"] == 2 and "not measured" in pb["reset_entry"]["b"]["provenance"]
