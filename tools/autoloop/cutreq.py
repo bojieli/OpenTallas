@@ -723,7 +723,7 @@ def load_families(path=FAMILIES_JSON):
         _schema(errs, reg, FAMILIES_SCHEMA)
         for i, f in enumerate(reg.get("families") if isinstance(reg.get("families"), list) else []):
             p = "families[%d]" % i
-            if _obj(errs, p, f, {"type": "nstr", "die": "die", "family": "nstr", "adapter": "argv", "priority?": "int", "fallback?": "argv"}) and isinstance(f.get("type"), str):
+            if _obj(errs, p, f, {"type": "nstr", "die": "die", "family": "nstr", "adapter": "argv", "priority?": "int", "fallback?": "argv", "reseat?": "argv"}) and isinstance(f.get("type"), str):
                 try:
                     re.compile(f["type"])
                 except re.error as e:

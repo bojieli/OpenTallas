@@ -607,6 +607,59 @@ class T(unittest.TestCase):
         for spec in ("python3 a.py rebuild --apply results/o/it0", "python3 b.py --apply /x/tree/results/o/it0"):
             self.assertTrue(A.hub_spec(spec, "/x/tree/results/o/it0", t, "/hub/apply1").endswith("--apply /hub/apply1"), spec)
 
+    def test_one_rebuild_of_a_type_across_sensors(self):
+        a = self.loop(t="qc_x")
+        self.assertEqual(a.run(), A.WAIT)                           # setup launched: kit h2, unit u1
+        a.save()
+        self.w.unit = "active"
+        other = A.Loop("QC", "qc_x", "/k", "h", self.root / "physical", self.allow, str(self.fam), self.w, self.root / "tree",
+                       coord=self.root / "coord")
+        other.st["x_loop"] = "physloop"
+        self.assertIn("setup loop", other.rebuild_lock())           # the setup kit is still being built
+        self.w.unit, self.w.state = "inactive", "done"
+        self.assertEqual(other.rebuild_lock(), "")                  # finished: the lock is stale
+        other.st.update(step="rebuild", verdict="RUNNING")
+        other.save()
+        self.assertIn("physloop loop", a.rebuild_lock())            # and now the physical loop holds it
+        n = self.w.calls.count("rebuild")
+        a.st.update(step="rebuild", verdict="RUNNING", job=None, new_kit=False)
+        self.assertEqual(a.run(), A.WAIT)
+        self.assertEqual(self.w.calls.count("rebuild"), n)          # second one: in progress, nothing submitted
+        other.st["verdict"] = "STUCK"
+        other.save()
+        self.assertEqual(a.rebuild_lock(), "")
+
+    def test_route_by_construct(self):
+        fam = str(self.root / "r.json")
+        C.write_json({"schema": C.FAMILIES_SCHEMA, "families": [
+            {"type": ".+", "die": "QC", "family": "qc", "adapter": ["q"], "reseat": ["seat"], "fallback": ["np"]},
+            {"type": ".+", "die": "S81", "family": "s", "adapter": ["s"], "reseat": ["seat"]}]}, fam)
+        self.assertEqual([A.route("QC", "x", c, fam) for c in ("reseat", "stage", "multicycle")], [["seat"], ["np"], None])
+        self.assertIsNone(A.route("S81", "col_h9_r0", "reseat", fam))           # held
+        self.assertEqual(A.route("QC", "cbn_q00", "reseat")[-1], "tools/autoloop/adapters/qc.py")
+        self.assertEqual(A.route("QC", "cbn_q00", "stage")[-1], "tools/autoloop/adapters/netpipe.py")
+        self.assertIsNone(A.route("KV", "kv3_pv", "reseat"))
+
+    def test_one_entry_point_and_the_names_physloop_uses(self):
+        src = (Path(A.__file__).resolve().parent.parent / "physloop/physloop.py")
+        if not src.is_file():
+            self.fail("tools/physloop is part of this checkout")
+        import re as R
+        used = set(R.findall(r"\bA\.([A-Za-z_]+)", src.read_text()))
+        self.assertEqual([n for n in sorted(used) if not hasattr(A, n)], [])
+        got = []
+        fake = type(sys)("physloop")
+        fake.main = lambda argv: got.append(argv) or 20
+        real = sys.modules.get("physloop")
+        sys.modules["physloop"] = fake
+        try:
+            rc = A.main(["run", "--sensor", "physical", "--die", "QC", "--type", "t", "--kit", "/k", "--host", "h", "--classify-only"])
+        finally:
+            sys.modules.pop("physloop")
+            if real:
+                sys.modules["physloop"] = real
+        self.assertEqual((rc, got), (20, [["run", "--die", "QC", "--type", "t", "--kit", "/k", "--host", "h", "--classify-only"]]))
+
     def test_stale_paths_is_not_a_pass(self):
         real = self.w.submit
 

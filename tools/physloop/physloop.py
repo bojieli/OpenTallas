@@ -232,7 +232,7 @@ class PhysLoop(A.Loop):
                 if r.get("handover"):
                     if r["handover"] == "NETPIPE":
                         handover.append(q)
-                        s["stuck"][q["id"] + " " + q["class"]] = "handed to NETPIPE (structural)"
+                        s["stuck"][q["id"] + " " + q["class"]] = "handed over (structural)"
                         break
                     continue
                 argv = r.get("adapter") or []
@@ -248,8 +248,14 @@ class PhysLoop(A.Loop):
         if handover:
             out = self.dir / ("it%d" % s["iter"]) / "netpipe_cut_request.json"
             out.parent.mkdir(parents=True, exist_ok=True)
-            netpipe_request(req, handover, out)
+            sent = netpipe_request(req, handover, out)
             s["netpipe_request"] = str(out)
+            # routed by construct: a re-seat goes to the die's re-seat adapter, a stage to the netlist inserter; else NO-TOOL
+            s["handover_route"] = {c: A.route(self.die, self.type, c) or "NO-TOOL" for c in sorted({q["construct"] for q in sent["requests"]})}
+            for q, x in zip(handover, sent["requests"]):
+                to = s["handover_route"][x["construct"]]
+                s["stuck"][q["id"] + " " + q["class"]] = ("NO-TOOL: no adapter for construct %s on this die" % x["construct"]) if to == "NO-TOOL" else \
+                    "handed over (%s) to %s: %s apply --request %s" % (x["construct"], to[-1], " ".join(to), out)
         if not picks:
             return None
         rung, argv, _ = picks[0]
@@ -310,6 +316,10 @@ class PhysLoop(A.Loop):
         sha = P.sha_obj({k: v for k, v in resp.items() if k not in ("iter", "request_sha")})
         if s.get("rebuild_failed", {}).get("response_sha") == sha:
             return self.rebuild_failed(sha, s["rebuild_failed"]["reason"])
+        busy = self.rebuild_lock()
+        if busy:
+            self.note("waiting: the type's rebuild is held by the %s" % busy)
+            return A.WAIT
         rc, d = self.job("rebuild", lambda d: A.rebuild_script(self.tree, spec, s, Path(s["response"]).parent, d))
         if rc is None:
             return A.WAIT
