@@ -3,7 +3,7 @@ module tb_pv_so_h8;
  reg clk=0;always #0.4165 clk=~clk;reg rst=0,cv=0,pp=0,launch=0;
  reg[19:0]owner=20'h92345;reg[7:0]se=8'h31,so=8'h67;reg[2:0]pr=0;reg[511:0]par=0;
  reg[561:0]lp=0,pvpeer=0;wire jv,jf;wire[1:0]jq;wire[512:0]jd;
- integer mut=0;
+ integer mut=0,tight=0;   // +tight=1: launch the cycle after the last ingress word (earliest legal launch)
  dsdv_pv_half_join_h8 join_(.clk(clk),.rst_n(rst),.cfg_v(cv),.local_first(16'd20),.peer_first(mut==4?16'd21:16'd360),
   .local_first1(16'd700),.peer_first1(16'd1040),.local_pv(lp),.peer_pv(pvpeer),.pv_v(jv),.pv_quarter(jq),.pv_d(jd),.fault(jf));
  wire qv,ready,done,fault;wire[511:0]qd;wire[11:0]fc;
@@ -39,12 +39,14 @@ module tb_pv_so_h8;
  reg[512:0]word_;
  initial begin
   if($value$plusargs("mut=%d",mut));
+  if($value$plusargs("tight=%d",tight));
   repeat(4)tick();rst=1;repeat(5)tick();
   tick();cv=1;jcmd={1'b1,24'((17<<7)|1),owner[7:0]};tick();cv=0;jcmd=0;
   for(integer p=0;p<5;p=p+1)begin tick();pp=1;pr=3'(p);par=param(p);end
   tick();pp=0;
   while(edge_n-cfg_edge<1380)begin
    tick();age_=edge_n+1-cfg_edge;window_=-1;
+   if(tight!=0 && mut==0 && dut.g_enabled.put && dut.g_enabled.ndata==11'd1023)break;
    if(age_>=20 && age_<340)begin window_=0;w=age_-20;end
    if(age_>=360 && age_<680)begin window_=1;w=age_-360;end
    if(age_>=700 && age_<1020)begin window_=2;w=age_-700;end
@@ -66,6 +68,7 @@ module tb_pv_so_h8;
     if(window_%2==0)lp={48'd0,word_,1'b1};else pvpeer={48'd0,word_,1'b1};
    end
   end
+  if(!(tight!=0 && mut==0))begin
   tick();lp=0;pvpeer=0;repeat(4)tick();
   if(mut==2 || mut==4 || mut==5)begin
    if(!(fault||jf))$fatal(1,"H8_MUTANT_NOT_CAUGHT %0d",mut);
@@ -74,6 +77,7 @@ module tb_pv_so_h8;
   if(mut==3)begin tick();launch=1;tick();launch=0;repeat(4)tick();if(!fault)$fatal(1,"H8_DROP_NOT_CAUGHT");$display("H8_PVSO_CAUGHT mut3 fc%h",fc);$finish;end
   if(!ready || fault || jf)$fatal(1,"H8_NOT_READY ready%0d fc%h join%0d",ready,fc,jf);
   tick();launch=1;tick();launch=0;
+  end else begin lp=0;pvpeer=0;launch=1;tick();launch=0;$display("H8_TIGHT_LAUNCH age%0d",edge_n-cfg_edge);end
   wait(done);repeat(3)tick();
   if(mut==1)begin if(errors==0)$fatal(1,"H8_SWAP_NOT_CAUGHT");$display("H8_PVSO_CAUGHT mut1 errors%0d",errors);end
   else begin

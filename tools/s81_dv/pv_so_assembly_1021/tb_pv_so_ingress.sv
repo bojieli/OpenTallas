@@ -13,6 +13,7 @@ module tb_pv_so_ingress #(parameter integer HEADER_DEN=0);
  reg[511:0]x;begin x=0;x[511:508]=9;x[503]=1;x[502:495]=owner[7:0];x[479:459]=777;x[491:480]=op?32:5;x[458:449]=owner[17:8];x[0]=!op;x[4:1]=5;x[12:5]=so;x[13]=op;if(op)x[29:14]=16'd1<<h;hdr=x;end endfunction
  reg[32:0]jcmd=0;wire[1:0]jdn;wire[514:0]core_q;
  ot_s81_svc_job u_real_job_gate(.ck(clk),.rs_n(rst_n),.j_cmd(jcmd),.j_dn(jdn),.q({2'd0,qd,qv}),.core_q(core_q),.ad(1026'd0),.xd(514'd0),.od(514'd0));
+ integer tight=0;
  integer n=0,checks=0,job=0,mut=0,cyc=0,first=-1,last=-1;
  integer edge_n=0,launch_edge=-1;
  always @(posedge clk)begin edge_n=edge_n+1;if(launch)launch_edge=edge_n;end
@@ -50,6 +51,7 @@ module tb_pv_so_ingress #(parameter integer HEADER_DEN=0);
  end endtask
  initial begin
   if($value$plusargs("mut=%d",mut));
+  if($value$plusargs("tight=%d",tight));
   repeat(4)tick();rst_n=1;repeat(5)tick();
   for(job=0;job<2;job=job+1)begin
    tick();cv=1;jcmd={1'b1,24'((17<<7)|1),owner[7:0]};tick();cv=0;jcmd=0;
@@ -57,10 +59,10 @@ module tb_pv_so_ingress #(parameter integer HEADER_DEN=0);
    tick();pp=0;dv=1;dm=16'hffff;do_=owner;dj=(mut==3)?se+1:se;
    tick();dv=0;
    if(mut==4)begin tick();launch=1;tick();launch=0;end
-   fill();repeat(4)tick();
+   fill();if(!(tight!=0 && mut==0))repeat(4)tick();
    if(mut!=0)begin if(!fault)$fatal(1,"PVSO_NEGATIVE_NOT_CAUGHT %0d",mut);$display("PVSO_CAUGHT mut=%0d code=%h",mut,fc);$finish;end
-   if(!ready || fault)$fatal(1,"PVSO_NOT_READY %h",fc);
-   n=0;first=-1;tick();launch=1;tick();launch=0;
+   if(!(tight!=0) && (!ready || fault))$fatal(1,"PVSO_NOT_READY %h",fc);
+   n=0;first=-1;if(tight==0)tick();launch=1;tick();launch=0;
    wait(done);repeat(3)tick();
    if(n!=534 || last-first!=533 || fault)$fatal(1,"PVSO_COUNT n%0d span%0d fc%h",n,last-first,fc);
    $display("PVSO_JOB %0d words%0d span%0d exact8192FP32",job,n,last-first);
