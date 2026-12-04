@@ -126,6 +126,15 @@
 // for p >= 2^16), 5 = IK_ROW scale bytes of the neighbouring key c ^ 1, 6 = ROWX export rank field rank ^ 1,
 // 7 = PK2 ingress lands the half of the OTHER tile, 8 = RO export valid bit from sel_held (stack only, not die).
 // ---------------------------------------------------------------------------------------------------------------------
+// OT_SVC_ATT_WSTG (FUND-SVCATT 12-03, default off; undefined = unchanged logic): a face register on EVERY memory write
+// of the share -- the SEL queue (sw / sw_base / sw_n), qmem, pmem, land / wsc (both PC response ports and ROWS), the fetch
+// FIFO fq, sel_held / x_own / x_rk and pvq.  Valid, address and data are registered together and the write completes one
+// cycle later; every flag that lets a reader see the entry (sw_w, pw, pres, spres, fq's committed pointer fq_wc, pvw)
+// moves with it.  Allocation / full flags (fq_w in f_full, q_have, x_n) stay where they were.  Data copies are kept
+// registers per face (ot_hdc_v41x_kreg), so each can be placed at its own memory.  Compiler (lower_svc --svc-wstg):
+// P_ARR + 1, KPV + 1, landing minima + 1 (ROWS), + 2 (WIN_LOAD), + 3 (SEL_IDS).
+// OT_SVC_ATT_WSTG_MUT=n (bench negative controls): face n takes the LIVE data with the registered valid / address:
+// 1 sw, 2 qmem, 3 pmem, 4 land PC ports, 5 fq, 6 sel_held, 7 pvq, 8 land ROWS.
 `ifdef OT_SVC_ATT_LOOPX
 `define OT_SVC_LX_L5
 `define OT_SVC_LX_L6
@@ -235,6 +244,11 @@ module dsdv_svc_att #(
     wire rn_a = rst_n, rn_e = rst_n;
 `endif
     localparam integer D = 32, TD = 32, NL = 4, NT = NL * (D / TD), R = TD / H;
+`ifdef OT_SVC_ATT_WSTG_MUT
+    localparam integer WSM = `OT_SVC_ATT_WSTG_MUT;
+`else
+    localparam integer WSM = 0;
+`endif
     localparam bit P2 = H < 16;                    // R5 two-pass build
     // Private static-calendar candidate; producer and compiler must select the same define.
 `ifdef OT_SVC_NATIVE_RT2_CALENDAR
@@ -466,16 +480,26 @@ module dsdv_svc_att #(
     // TT pre-route -179 ps).  The arithmetic stays at the issue (at the push it put the 16:1 sid mux of the sw word in
     // front of it, TT -200 ps).  Cycle-exact: the head is fq[p][fq_r[p]] whenever the FIFO is non-empty.
     reg [25:0] fhd [0:1];                            // {k[3:0], rank[9:0], block[11:0]}
-    wire fq_push = sw_step && sw_i < sw_nc && g_own;
 `endif
     wire [9:0] sw_pay_b = 10'(s_first) + 10'(f_idx[5:0]) * 10'd16;
     wire [4:0] sw_pay_n = (32'(s_cnt) - 32'(f_idx) * 16 >= 16) ? 5'd16 : 5'(32'(s_cnt) - 32'(f_idx) * 16);
-    always @(posedge clk) if (sel_pay) begin
-`ifndef OT_SVC_ATT_MEM_MACRO
-        sw[sw_w[4:0]] <= q_d;
+    // SEL queue write bundle {valid, data, base, count}
+    wire sel_wv; wire [511:0] sel_wd; wire [9:0] sel_wb; wire [4:0] sel_wn;
+`ifdef OT_SVC_ATT_WSTG
+    wire [511:0] sel_wd_q;
+    ot_hdc_v41x_kreg #(.W(1), .R(1)) u_ws_sv (.clk(clk), .rst_n(rn_a), .d(sel_pay), .q(sel_wv));
+    ot_hdc_v41x_kreg #(.W(512)) u_ws_sd (.clk(clk), .rst_n(rn_a), .d(q_d), .q(sel_wd_q));
+    ot_hdc_v41x_kreg #(.W(15)) u_ws_sa (.clk(clk), .rst_n(rn_a), .d({sw_pay_b, sw_pay_n}), .q({sel_wb, sel_wn}));
+    assign sel_wd = (WSM == 1) ? q_d : sel_wd_q;
+`else
+    assign sel_wv = sel_pay; assign sel_wd = q_d; assign sel_wb = sw_pay_b; assign sel_wn = sw_pay_n;
 `endif
-        sw_base[sw_w[4:0]] <= sw_pay_b;
-        sw_n[sw_w[4:0]] <= sw_pay_n;
+    always @(posedge clk) if (sel_wv) begin
+`ifndef OT_SVC_ATT_MEM_MACRO
+        sw[sw_w[4:0]] <= sel_wd;
+`endif
+        sw_base[sw_w[4:0]] <= sel_wb;
+        sw_n[sw_w[4:0]] <= sel_wn;
     end
 
     // ------------------------------------------------------------------ window read generators (per PC), scale reads
@@ -509,7 +533,7 @@ module dsdv_svc_att #(
                     nv[p] = 1; nsc[p] = 1;
                     nreq[p] = rd_req(ring + 30'd64 + 30'(sc_n[p] == 2'd2 ? 1'b0 : 1'b1), 4'd1,
                                      {2'd1, 13'd0, (sc_n[p] == 2'd2) ? 1'b0 : 1'b1, 1'(p)});
-                end else if (fq_w[p] != fq_r[p]) begin
+                end else if (fq_wc[p] != fq_r[p]) begin
 `ifdef OT_SVC_ATT_RDPIPE
                     e = fhd[p];
 `else
@@ -557,6 +581,98 @@ module dsdv_svc_att #(
     reg [4:0] q_have;
     wire [3:0] qt = (MUT == 3) ? tile + 4'd1 : tile;
     wire q_word = pay_mine && f_type == 4'd1 && f_idx[3:0] == qt;
+    wire p_word = pay_mine && f_type == 4'd5;
+    // qmem / pmem / ROWS-landing write bundles
+    wire qm_wv, pm_wv, rl_wv;
+    wire [3:0] qm_wa;
+    wire [D*16-1:0] qm_wd;
+    wire [TD*16-1:0] pm_wd;
+    wire [9:0] rl_wa;
+    wire [143:0] rl_wd;
+    // PC-response landing write bundles (land and wsc share the data register)
+    wire [1:0] lw_v, ws_v;
+    wire [9:0] lw_a [0:1];
+    wire [255:0] lw_d [0:1];
+    wire [1:0] ws_i [0:1];
+    wire [1:0] lw_v0, ws_v0;
+    wire [9:0] lw_a0 [0:1];
+    wire [255:0] lw_d0 [0:1];
+    wire [1:0] ws_i0 [0:1];
+    for (genvar lp = 0; lp < 2; lp = lp + 1) begin : g_lw
+        wire [16:0] tg = qr_tag[17*lp +: 17];
+        wire [11:0] off = 12'(tg[13:10]) * 12'd144;
+        wire [3:0] beat = qr_beat[4*lp +: 4];
+        wire [255:0] data = qr_data[256*lp +: 256];
+        wire [511:0] two = {data, hold[lp]};
+        wire sel_ok = tg[16:15] == 2'd2 && ((32'(off[7:0]) + 144 <= 256 && beat == 4'd0) || beat == 4'd1);
+        assign lw_v0[lp] = qrv[lp] && (tg[16:15] == 2'd0 || sel_ok);
+        assign lw_a0[lp] = tg[16:15] == 2'd0 ? {2'd0, tg[7:0]} : 10'(wcount) + tg[9:0];
+        assign lw_d0[lp] = tg[16:15] != 2'd2 ? data :
+                           (32'(off[7:0]) + 144 <= 256 && beat == 4'd0) ? {112'd0, 144'(data >> off[7:0])} :
+                                                                          {112'd0, 144'(two >> off[7:0])};
+        assign ws_v0[lp] = qrv[lp] && tg[16:15] == 2'd1;
+        assign ws_i0[lp] = {tg[1], tg[0]};
+`ifdef OT_SVC_ATT_WSTG
+        wire [255:0] d_q;
+        ot_hdc_v41x_kreg #(.W(2), .R(1)) u_ws_lv (.clk(clk), .rst_n(rn_a), .d({ws_v0[lp], lw_v0[lp]}), .q({ws_v[lp], lw_v[lp]}));
+        ot_hdc_v41x_kreg #(.W(12)) u_ws_la (.clk(clk), .rst_n(rn_a), .d({ws_i0[lp], lw_a0[lp]}), .q({ws_i[lp], lw_a[lp]}));
+        ot_hdc_v41x_kreg #(.W(256)) u_ws_ld (.clk(clk), .rst_n(rn_a), .d(lw_d0[lp]), .q(d_q));
+        assign lw_d[lp] = (WSM == 4) ? lw_d0[lp] : d_q;
+`else
+        assign lw_v[lp] = lw_v0[lp]; assign ws_v[lp] = ws_v0[lp]; assign lw_a[lp] = lw_a0[lp];
+        assign lw_d[lp] = lw_d0[lp]; assign ws_i[lp] = ws_i0[lp];
+`endif
+    end
+`ifdef OT_SVC_ATT_WSTG
+    wire [D*16-1:0] qm_wd_q;
+    wire [TD*16-1:0] pm_wd_q;
+    wire [143:0] rl_wd_q;
+    ot_hdc_v41x_kreg #(.W(3), .R(1)) u_ws_v (.clk(clk), .rst_n(rn_a), .d({q_word, p_word, rw_v}), .q({qm_wv, pm_wv, rl_wv}));
+    ot_hdc_v41x_kreg #(.W(14)) u_ws_a (.clk(clk), .rst_n(rn_a), .d({f_hdr[448], f_idx[6:4], rw_slot}), .q({qm_wa, rl_wa}));
+    ot_hdc_v41x_kreg #(.W(D*16)) u_ws_qd (.clk(clk), .rst_n(rn_a), .d(q_d), .q(qm_wd_q));
+    ot_hdc_v41x_kreg #(.W(TD*16)) u_ws_pd (.clk(clk), .rst_n(rn_a), .d(q_d), .q(pm_wd_q));
+    ot_hdc_v41x_kreg #(.W(144)) u_ws_rd (.clk(clk), .rst_n(rn_a), .d(rw_bits), .q(rl_wd_q));
+    assign qm_wd = (WSM == 2) ? q_d : qm_wd_q;
+    assign pm_wd = (WSM == 3) ? q_d : pm_wd_q;
+    assign rl_wd = (WSM == 8) ? rw_bits : rl_wd_q;
+`else
+    assign qm_wv = q_word; assign pm_wv = p_word; assign rl_wv = rw_v;
+    assign qm_wa = {f_hdr[448], f_idx[6:4]}; assign rl_wa = rw_slot;
+    assign qm_wd = q_d; assign pm_wd = q_d; assign rl_wd = rw_bits;
+`endif
+    // fetch FIFO push / sel_held bundles
+    wire fq_ps = sw_step && sw_i < sw_nc && g_own;
+    wire sh_ps = sw_step && sw_i < sw_nc;
+    wire xr_ps = RX && fq_ps && 32'(x_n) < XN;
+    wire fqs_v, fqs_pc, sh_v, sh_held, sh_own, xr_v;
+    wire [3:0] fqs_wa;
+    wire [25:0] fqs_d;
+    wire [9:0] sh_rank;
+    wire [$clog2(XN)-1:0] xr_a;
+    wire [4:0] fq_wc [0:1];                          // the write pointer as the reader sees it
+`ifdef OT_SVC_ATT_WSTG
+    wire [25:0] fqs_d_q;
+    wire [9:0] sh_rank_q;
+    reg [4:0] fq_wc_q [0:1];
+    ot_hdc_v41x_kreg #(.W(3), .R(1)) u_ws_fv (.clk(clk), .rst_n(rn_a), .d({fq_ps, sh_ps, xr_ps}), .q({fqs_v, sh_v, xr_v}));
+    ot_hdc_v41x_kreg #(.W(5)) u_ws_fa (.clk(clk), .rst_n(rn_a), .d({sid_g[8], fq_w[sid_g[8]][3:0]}), .q({fqs_pc, fqs_wa}));
+    ot_hdc_v41x_kreg #(.W(26)) u_ws_fd (.clk(clk), .rst_n(rn_a), .d({sid_g[3:0], s_rank, sid_g[20:9]}), .q(fqs_d_q));
+    ot_hdc_v41x_kreg #(.W(12)) u_ws_hd (.clk(clk), .rst_n(rn_a), .d({sid_g[7:6] == st_r, g_own, s_rank}), .q({sh_held, sh_own, sh_rank_q}));
+    ot_hdc_v41x_kreg #(.W($clog2(XN))) u_ws_xa (.clk(clk), .rst_n(rn_a), .d(x_n[$clog2(XN)-1:0]), .q(xr_a));
+    assign fqs_d = (WSM == 5) ? {sid_g[3:0], s_rank, sid_g[20:9]} : fqs_d_q;
+    assign sh_rank = (WSM == 6) ? s_rank : sh_rank_q;
+    always @(posedge clk or negedge rn_a)
+        if (!rn_a) begin fq_wc_q[0] <= 5'd0; fq_wc_q[1] <= 5'd0; end
+        else begin fq_wc_q[0] <= fq_w[0]; fq_wc_q[1] <= fq_w[1]; end
+    assign fq_wc[0] = fq_wc_q[0]; assign fq_wc[1] = fq_wc_q[1];
+`else
+    assign fqs_v = fq_ps; assign sh_v = sh_ps; assign xr_v = xr_ps;
+    assign fqs_pc = sid_g[8]; assign fqs_wa = fq_w[sid_g[8]][3:0];
+    assign fqs_d = {sid_g[3:0], s_rank, sid_g[20:9]};
+    assign sh_held = sid_g[7:6] == st_r; assign sh_own = g_own; assign sh_rank = s_rank;
+    assign xr_a = x_n[$clog2(XN)-1:0];
+    assign fq_wc[0] = fq_w[0]; assign fq_wc[1] = fq_w[1];
+`endif
 
     // ------------------------------------------------------------------ static program (GO + gd)
     reg [7:0] go_cnt; reg go_arm; reg go;
@@ -839,7 +955,16 @@ module dsdv_svc_att #(
     reg [PA:0] pvw, pvr;
     reg [2:0] p_i;
     reg [3:0] pv_n;
-    always @(posedge clk) if (pv_v) pvq[pvw[PA-1:0]] <= {pv_c, pv_y, pv_f};
+    wire pq_wv; wire [PVB-1:0] pq_wd;
+`ifdef OT_SVC_ATT_WSTG
+    wire [PVB-1:0] pq_wd_q;
+    ot_hdc_v41x_kreg #(.W(1), .R(1)) u_ws_ov (.clk(clk), .rst_n(rn_a), .d(pv_v), .q(pq_wv));
+    ot_hdc_v41x_kreg #(.W(PVB)) u_ws_od (.clk(clk), .rst_n(rn_a), .d({pv_c, pv_y, pv_f}), .q(pq_wd_q));
+    assign pq_wd = (WSM == 7) ? {pv_c, pv_y, pv_f} : pq_wd_q;
+`else
+    assign pq_wv = pv_v; assign pq_wd = {pv_c, pv_y, pv_f};
+`endif
+    always @(posedge clk) if (pq_wv) pvq[pvw[PA-1:0]] <= pq_wd;
     wire [PVB-1:0] pb = pvq[pvr[PA-1:0]];
     // S81-ROWX export word: 2 ROW HALVES (list entries x_k0 / x_k1), head flag on word 0 of every 5
     function automatic [255:0] xhalf(input v, input [3:0] t, input [9:0] r, input [143:0] b);
@@ -931,21 +1056,21 @@ module dsdv_svc_att #(
 `endif
     wire sw_adv = sw_step && (sw_i == 5'd15 || sw_i + 1'b1 >= sw_nc);
     dsdv_svc_mem_lr #(.W(512), .AW(5), .MUT(LR_MUT)) u_sw_mem (
-        .clk(clk), .rp(sw_r[4:0]), .adv(sw_adv), .we(sel_pay), .wa(sw_w[4:0]), .wd(q_d), .rd(swd));
+        .clk(clk), .rp(sw_r[4:0]), .adv(sw_adv), .we(sel_wv), .wa(sw_w[4:0]), .wd(sel_wd), .rd(swd));
     // the current entry's count / base as flops, loaded like the word H (the 32:1 sw_n / sw_base mux at the sw_r flop
     // was in front of sw_adv -> the H load enables, TT -173 ps): write into entry sw_r + sw_adv -> the written value, else on
     // an advance the entry sw_r + 1 (read from the flop arrays at the sw_r flop); the write-hit tests are from flops.
     reg [4:0] sw_nh; reg [9:0] sw_bh;
     wire [4:0] sw_r1 = sw_r[4:0] + 5'd1;
-    wire nb_h0 = sel_pay && sw_w[4:0] == sw_r[4:0], nb_h1 = sel_pay && sw_w[4:0] == sw_r1;
+    wire nb_h0 = sel_wv && sw_w[4:0] == sw_r[4:0], nb_h1 = sel_wv && sw_w[4:0] == sw_r1;
     always @(posedge clk)
-        if (LR_MUT != 1 && (sw_adv ? nb_h1 : nb_h0)) begin sw_nh <= sw_pay_n; sw_bh <= sw_pay_b; end
+        if (LR_MUT != 1 && (sw_adv ? nb_h1 : nb_h0)) begin sw_nh <= sel_wn; sw_bh <= sel_wb; end
         else if (sw_adv) begin sw_nh <= sw_n[sw_r1]; sw_bh <= sw_base[sw_r1]; end
     assign sw_nc = sw_nh; assign sw_bc = sw_bh;
 `else
     assign sw_nc = sw_n[sw_r[4:0]]; assign sw_bc = sw_base[sw_r[4:0]];
     dsdv_svc_mem_la #(.W(512), .AW(5), .MUT(MEM_MUT)) u_sw_mem (
-        .clk(clk), .rp(sw_r[4:0]), .we(sel_pay), .wa(sw_w[4:0]), .wd(q_d), .rd(swd));
+        .clk(clk), .rp(sw_r[4:0]), .we(sel_wv), .wa(sw_w[4:0]), .wd(sel_wd), .rd(swd));
 `endif
     genvar gwc, gwp;
     for (gwc = 0; gwc < 3; gwc = gwc + 1) begin : g_wqm
@@ -992,8 +1117,8 @@ module dsdv_svc_att #(
     // P2 only writes rows 0 through 7. Keep the four-bit read address for rc=0.
     localparam integer QMEM_WAW = P2 ? 3 : 4;
     dsdv_svc_mem_ar #(.W(D*16), .DEPTH(H), .AW(4), .SYNC(QMEM_SYNC), .WAW(QMEM_WAW)) u_qmem_mem (
-        .clk(clk), .ra_n(qmem_addr), .we(q_word),
-        .wa(QMEM_WAW'({f_hdr[448], f_idx[6:4]})), .wd(q_d),
+        .clk(clk), .ra_n(qmem_addr), .we(qm_wv),
+        .wa(QMEM_WAW'(qm_wa)), .wd(qm_wd),
 `ifdef OT_S81_SVC_QMEM_RDREG
         .rd(qmem_prefetch));
 `else
@@ -1022,44 +1147,29 @@ module dsdv_svc_att #(
 `endif
         // q store
 `ifndef OT_SVC_ATT_MEM_MACRO
-        if (q_word) qmem[P2 ? 4'(f_idx[6:4]) : {f_hdr[448], f_idx[6:4]}] <= q_d;
+        if (qm_wv) qmem[P2 ? {1'b0, qm_wa[2:0]} : qm_wa] <= qm_wd;
 `endif
         // p store
-        if (pay_mine && f_type == 4'd5) pmem[pw[PFW-1:0]] <= q_d;
-        // landing writes: PC responses, ROWS
-        for (k = 0; k < 2; k = k + 1) if (qrv[k]) begin
-            reg [16:0] tg; reg [11:0] o144; reg [511:0] two; reg [9:0] slot;
-            tg = qr_tag[17*k +: 17];
-            case (tg[16:15])
-                2'd0: land[tg[7:0]] <= qr_data[256*k +: 256];
-                2'd1: wsc[256 * {tg[1], tg[0]} +: 256] <= qr_data[256*k +: 256];
-                2'd2: begin
-                    o144 = 12'(tg[13:10]) * 12'd144;
-                    two = {qr_data[256*k +: 256], hold[k]};
-                    slot = 10'(wcount) + tg[9:0];
-                    if (32'(o144[7:0]) + 144 <= 256 && qr_beat[4*k +: 4] == 4'd0)
-                        land[slot] <= {112'd0, 144'(qr_data[256*k +: 256] >> o144[7:0])};
-                    else if (qr_beat[4*k +: 4] == 4'd1)
-                        land[slot] <= {112'd0, 144'(two >> o144[7:0])};
-                    if (qr_beat[4*k +: 4] == 4'd0) hold[k] <= qr_data[256*k +: 256];
-                end
-                default: ;
-            endcase
+        if (pm_wv) pmem[pw[PFW-1:0]] <= pm_wd;
+        // landing writes: PC responses, ROWS (face bundles lw / ws / rl; the response's first beat stays in hold)
+        for (k = 0; k < 2; k = k + 1) begin
+            if (lw_v[k]) land[lw_a[k]] <= lw_d[k];
+            if (ws_v[k]) wsc[256 * ws_i[k] +: 256] <= lw_d[k];
+            if (qrv[k] && qr_tag[17*k+15 +: 2] == 2'd2 && qr_beat[4*k +: 4] == 4'd0) hold[k] <= qr_data[256*k +: 256];
         end
-        if (rw_v) land[rw_slot] <= {112'd0, rw_bits};
+        if (rl_wv) land[rl_wa] <= {112'd0, rl_wd};
         // S81-ROWX held list: every row this die / stack holds, in the scanner's rank order
-        if (RX && sw_step && sw_i < sw_nc && g_own && 32'(x_n) < XN) x_rk[x_n[XW-1:0]] <= s_rank;
+        if (xr_v) x_rk[xr_a] <= sh_rank;
         // fetch FIFO push
-        if (sw_step && sw_i < sw_nc && g_own)
-            fq[sid_g[8]][fq_w[sid_g[8]][3:0]] <= {sid_g[3:0], s_rank, sid_g[20:9]};
+        if (fqs_v) fq[fqs_pc][fqs_wa] <= fqs_d;
 `ifdef OT_SVC_ATT_RDPIPE
         for (k = 0; k < 2; k = k + 1) begin
 `ifdef OT_SVC_ATT_RDPIPE_MUT2
             if (1'b0)                                // negative control: the push into an empty head is not captured
 `else
-            if (fq_push && sid_g[8] == 1'(k) && fq_w[k] == fq_r[k] + 5'(nf[k]))
+            if (fqs_v && fqs_pc == 1'(k) && fq_wc[k] == fq_r[k] + 5'(nf[k]))
 `endif
-                fhd[k] <= {sid_g[3:0], s_rank, sid_g[20:9]};
+                fhd[k] <= fqs_d;
             else if (nf[k])
                 fhd[k] <= fq[k][4'(fq_r[k][3:0] + 4'd1)];
         end
@@ -1131,34 +1241,35 @@ module dsdv_svc_att #(
             hcr <= 2'(iss_host[0]) + 2'(iss_host[1]) + 2'(root && hw_v && hw_mark);
             hack <= 2'(qwd[0] && wk[0][wk_r[0][3:0]]) + 2'(qwd[1] && wk[1][wk_r[1][3:0]]);
             if (root && hw_v && !hw_sec && !(hw_mark && hw_d[288] && hw_d[290:289] < 2'd2)) fc[3] <= 1'b1;
-            // ---- responses
-            for (k = 0; k < 2; k = k + 1) if (qrv[k]) begin
-                reg [16:0] tg; reg [11:0] o144;
-                tg = qr_tag[17*k +: 17];
-                o144 = 12'(tg[13:10]) * 12'd144;
-                case (tg[16:15])
-                    2'd0: pres[tg[7:0]] <= 1'b1;
-                    2'd1: spres[{tg[1], tg[0]}] <= 1'b1;
-                    2'd2: if ((32'(o144[7:0]) + 144 <= 256 && qr_beat[4*k +: 4] == 4'd0) || qr_beat[4*k +: 4] == 4'd1)
-                              pres[10'(wcount) + tg[9:0]] <= 1'b1;
-                    default: fc[4] <= 1'b1;                                   // a response to no read
-                endcase
+            // ---- responses (pres / spres are set with the landing write)
+            for (k = 0; k < 2; k = k + 1) begin
+                if (lw_v[k]) pres[lw_a[k]] <= 1'b1;
+                if (ws_v[k]) spres[ws_i[k]] <= 1'b1;
+                if (qrv[k] && qr_tag[17*k+15 +: 2] == 2'd3) fc[4] <= 1'b1;     // a response to no read
             end
-            if (rw_v) pres[rw_slot] <= 1'b1;
+            if (rl_wv) pres[rl_wa] <= 1'b1;
+`ifdef OT_SVC_ATT_WSTG
+            // PK2 ingress duplicate check: a slot still in a face register counts as landed
+            if (rk_v && ((rk_m0 && rk_m1) || rk_rank >= nsel || pres[rw_slot] || (rl_wv && rl_wa == rw_slot) ||
+                         (lw_v[0] && lw_a[0] == rw_slot) || (lw_v[1] && lw_a[1] == rw_slot))) fc[29] <= 1'b1;
+`else
             if (rk_v && ((rk_m0 && rk_m1) || rk_rank >= nsel || pres[rw_slot])) fc[29] <= 1'b1;   // PK2 ingress
+`endif
             // ---- SEL words / scanner
-            if (sel_pay) begin sw_w <= sw_w + 1'b1; if (sw_w - sw_r >= 6'd32) fc[5] <= 1'b1; end
+            if (sel_wv) begin sw_w <= sw_w + 1'b1; if (sw_w - sw_r >= 6'd32) fc[5] <= 1'b1; end
             if (sw_step) begin
                 if (sw_i < sw_nc) begin
-                    sel_held[s_rank] <= sid_g[7:6] == st_r;
                     if (g_own) fq_w[sid_g[8]] <= fq_w[sid_g[8]] + 1'b1;
-                    if (RX) x_own[s_rank] <= g_own;                                   // RO held mask
                     if (RX && g_own) begin
                         if (32'(x_n) < XN) x_n <= x_n + 1'b1; else x_ovf <= 1'b1;        // held list overflow
                     end
                 end
                 if (sw_i == 5'd15 || sw_i + 1'b1 >= sw_nc) begin sw_i <= 0; sw_r <= sw_r + 1'b1; end
                 else sw_i <= sw_i + 1'b1;
+            end
+            if (sh_v) begin
+                sel_held[sh_rank] <= sh_held;
+                if (RX) x_own[sh_rank] <= sh_own;                                     // RO held mask
             end
             // ---- job start (WIN_LOAD)
             if (start) begin
@@ -1265,7 +1376,7 @@ module dsdv_svc_att #(
             if (eq_v && !eq_ready) fc[12] <= 1'b1;
             if (ekv_v && !kv_ready) fc[13] <= 1'b1;
             // ---- p feed (local: P.V is not cross-slice aligned)
-            if (pay_mine && f_type == 4'd5) begin pw <= pw + 1'b1; if (pcnt >= (PFW+1)'(PFIFO)) fc[14] <= 1'b1; end
+            if (pm_wv) begin pw <= pw + 1'b1; if (pcnt >= (PFW+1)'(PFIFO)) fc[14] <= 1'b1; end
             // ---- static p feed: the step is taken at its compiled cycle whatever the engine says; a refusal is a fault
 `ifdef OT_SVC_LX_L12
             jc <= go ? 16'd1 : (jc == 16'hffff ? jc : jc + 1'b1);
@@ -1292,7 +1403,7 @@ module dsdv_svc_att #(
                 if (pv_n == 4'd7) begin job_active <= 1'b0; job_open <= more_p; done <= !pvown && !more_p; end   // owners: at drain end
             end
             if (pvown) begin
-                if (pv_v) begin pvw <= pvw + 1'b1; if ((PA+1)'(pvw - pvr) >= (PA+1)'(PVQ)) fc[15] <= 1'b1; end
+                if (pq_wv) begin pvw <= pvw + 1'b1; if ((PA+1)'(pvw - pvr) >= (PA+1)'(PVQ)) fc[15] <= 1'b1; end
                 // compiled drain window: 8 beats x 5 words from PVO + pvs, back to back
 `ifdef OT_SVC_LX_L5
                 if (lx_hit_q) begin dr_arm <= 1'b0; dr_on <= 1'b1; p_i <= 0; dbeat <= 0; end

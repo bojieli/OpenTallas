@@ -44,15 +44,44 @@ module dsdv_pv_so_ingress #(parameter integer ENABLE=0,HEADER_DEN=0)(
   // Sixteen head stores, each32rows x512b =128 physical single-clock banks.
   // Each incoming dimension writes one32-bit half of one64-bit bank per head.
   for(genvar h=0;h<16;h=h+1)begin:g_head
+   // OT_SVC_PVSO_WSTG (FUND-SVCATT 12-03, default off): each bank has its own kept copy of {write enable, address, lane
+   // select}, each head its copy of the 32-b data; the write completes one cycle after the ingress word.
+   wire[31:0]hwd;
+`ifdef OT_SVC_PVSO_WSTG
+   wire[31:0]hwd_q;
+   ot_hdc_v41x_kreg #(.W(32)) u_wsd(.clk(clk),.rst_n(rn),.d(pd[32*h+:32]),.q(hwd_q));
+`ifdef OT_SVC_PVSO_WSTG_MUT
+   assign hwd=pd[32*h+:32];   // MUTANT: registered enable / address, live data
+`else
+   assign hwd=hwd_q;
+`endif
+`else
+   assign hwd=pd[32*h+:32];
+`endif
    for(genvar b=0;b<8;b=b+1)begin:g_bank
+    wire bwe;wire[4:0]bwa;wire bsel;
+`ifdef OT_SVC_PVSO_WSTG
+    ot_hdc_v41x_kreg #(.W(1),.R(1)) u_wsv(.clk(clk),.rst_n(rn),.d(put && dim[3:1]==3'(b)),.q(bwe));
+    ot_hdc_v41x_kreg #(.W(6)) u_wsa(.clk(clk),.rst_n(rn),.d({dim[8:4],dim[0]}),.q({bwa,bsel}));
+`else
+    assign bwe=put && dim[3:1]==3'(b);
+    assign bwa=dim[8:4];assign bsel=dim[0];
+`endif
     ot_sram_1r1w_32x64_m1 u_m(.clk(clk),.r_ce_in(emitting && rhead==4'(h)),.r_addr_in(rrow),.rd_out(head_q[512*h+64*b+:64]),
-     .w_ce_in(put && dim[3:1]==3'(b)),.w_addr_in(dim[8:4]),.wd_in({2{pd[32*h+:32]}}),.w_mask_in(dim[0]?64'hffffffff00000000:64'h00000000ffffffff));
+     .w_ce_in(bwe),.w_addr_in(bwa),.wd_in({2{hwd}}),.w_mask_in(bsel?64'hffffffff00000000:64'h00000000ffffffff));
    end
   end
   // Five parameter rows exceed2kb: eight additional32x64 banks, not a flop table.
   for(genvar b=0;b<8;b=b+1)begin:g_param
+   wire pwe;wire[2:0]pwa;wire[63:0]pwd;
+`ifdef OT_SVC_PVSO_WSTG
+   ot_hdc_v41x_kreg #(.W(1),.R(1)) u_wsv(.clk(clk),.rst_n(rn),.d(pp_ok),.q(pwe));
+   ot_hdc_v41x_kreg #(.W(67)) u_wsa(.clk(clk),.rst_n(rn),.d({pr,par[64*b+:64]}),.q({pwa,pwd}));
+`else
+   assign pwe=pp_ok;assign pwa=pr;assign pwd=par[64*b+:64];
+`endif
    ot_sram_1r1w_32x64_m1 u_m(.clk(clk),.r_ce_in(emitting),.r_addr_in(pra),.rd_out(param_q[64*b+:64]),
-    .w_ce_in(pp_ok),.w_addr_in({2'd0,pr}),.wd_in(par[64*b+:64]),.w_mask_in(64'hffffffffffffffff));
+    .w_ce_in(pwe),.w_addr_in({2'd0,pwa}),.wd_in(pwd),.w_mask_in(64'hffffffffffffffff));
   end
   reg qv,dn;reg[511:0]qd;assign q_v=qv;assign q_d=qd;assign done=dn;
   function automatic[511:0]hdr(input op,input[3:0]h);
