@@ -61101,3 +61101,4 @@ FAILED [AUTOPILOT 86840bb11257] 2026-12-04 09:24:37 PST AUTOPILOT -> KIT-WAVE-3:
   [redirect] KV-PUB-R4 -> KV-INT-R3 (chain end KV-PUB-R8 is dead per LIVE-LANES.tsv; die integrator)
   [redirect] KV-PUB-R4 -> KV-PUB-R8 (stood down; chain KV-PUB-R4 > KV-PUB-R8)
 - 2026-12-04 09:50 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: QC cbf_q00__cl870de686 GRT owner kw43-wave-1109n (65 min since queued, intel2). 
+- 2026-12-04 09:50 PST PLATEAU-MID [SMELL-WATCH -> S81-INT-R3, kw43-wave-1109n; cc COORD] 1 kit(s), report-only: col_h9_r2__t1 epyc8 oth-ubuntu-1843038-1796349177: DRT plateau at 199 violations (5 iterations < 2 % change)
