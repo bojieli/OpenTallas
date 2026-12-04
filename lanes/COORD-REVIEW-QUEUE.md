@@ -59060,3 +59060,4 @@ FAILED [AUTOPILOT 37e013ca1b67] 2026-12-04 02:22:21 PST AUTOPILOT -> KIT-WAVE-1:
 - 2026-12-04 02:33 PST KIT-WAVE [qwen_kvsys] -> KV die owner (KV-102): 1 event(s): kv3_pve route FAIL TIMING (post-cts-hold: FAIL_POSTCTS FAIL_POSTCTS SETUP_TRIAGE pre-route setup estimate below the stop (PLAN-TRIAGE, not routed): OT_POSTCTS_GATE TT (global_routing) pin) job 37e013ca1b67
 - 2026-12-04 02:33 PST HOST-UP epyc13 after 6 min
 - 2026-12-04 02:35 PST HOST-UP epyc13 after 7 min
+- 2026-12-04 02:37 PST HOST-UP epyc13 after 9 min
