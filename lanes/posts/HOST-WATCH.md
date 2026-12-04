@@ -549,3 +549,4 @@
 - 2026-12-04 02:01 PST HOST-UP epyc13 after 5 min
 - 2026-12-04 02:04 PST HOST-UP epyc13 after 7 min
 - 2026-12-04 02:04 PST HOST-UP epyc13 after 7 min
+- 2026-12-04 02:17 PST HOST-UP epyc13 after 5 min
