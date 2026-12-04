@@ -90,6 +90,7 @@ class QcHead(unittest.TestCase):
             self.assertNotIn('u_lpad_b_i.r[2][0]', rs)
             self.assertEqual(rs['u_lpad_b_i.r[3][0]'], [20.0, 0.0])
             self.assertEqual(rs['u_lpad_b_i.r[1][0]'], [10.0, 0.0])
+            self.assertEqual(sorted(resp['results'][0]['x_abs']['lane_min_cycles']), ['l0', 'l1'])
             again = copy.deepcopy(new)
             rep = R.apply(again, json.load(open(resp['exact']['lag_table']))['entries'])
             self.assertEqual(again, new)
@@ -119,6 +120,8 @@ class QcHead(unittest.TestCase):
         self.assertEqual([x['reason'].split(':')[0] for x in resp['results']],
                          ['NO-GENERATOR-KNOB', 'LOOP-NEEDS-RATE', 'NO-GENERATOR-KNOB'])
         self.assertEqual(resp['outputs'], [])
+        q = one('r4', *PADHOP, ask={'stages': 1, 'x_outside_loop': True})
+        self.assertTrue(self.apply(qc.DIE, 'slx', [q])['results'][0]['reason'].startswith('NO-GENERATOR-KNOB'))
 
     def test_latch_form_is_zero_cycles(self):
         resp = self.apply(qc.DIE, 'cbn_q00__x', [one('r1', 'u_bound.u_lk_nk_u_t_0_0_n_b/q[1]$_DLATCH_N_', 'u_bound.u_t00', family='MACRO')])
