@@ -53,6 +53,7 @@ def test_reference_must_be_a_wave_kit_record(tmp_path):
     _fails(dict(base, reference=_ref(tmp_path, source="private-spec")))
     _fails(dict(base, reference=_ref(tmp_path, schema="x")))
     _fails(dict(base, reference=_ref(tmp_path, die="qc")))
+    _fails(dict(base, die=None, reference=_ref(tmp_path, die=None)))
     _fails(dict(base, reference={"file": str(tmp_path / "missing"), "sha256": "0"}))
     good = _ref(tmp_path)
     _fails(dict(base, reference=dict(good, sha256="0" * 64)))

@@ -287,7 +287,7 @@ def tile_spec_reference(rec, config_text):
     home = os.path.realpath(os.path.dirname(path))
     if not w.get("kit") or os.path.realpath(str(w["kit"])) != home or "/kit-wave/" not in home + "/":
         return "reference record is not in the wave kit that wrote it"
-    if w.get("die") != rec.get("die"):
+    if not rec.get("die") or w.get("die") != rec.get("die"):
         return "reference is another die"
     if (rec.get("wave_env") or {}) != w["env"]:
         return "wave_env is not the reference record's env"
