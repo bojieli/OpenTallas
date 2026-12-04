@@ -1,0 +1,62 @@
+FRAME_LAG regenerated: column {'col_h9': ['u_t0']}, svc {}, not consumed 0 -> /srv/opentallas-scratch2/claude/AUTOLOOP/CONS-S81/wt/work/frame_lag/374e0384301d/asbuilt_lag.json
+FRAME_LAG_ASB PASS /srv/opentallas-scratch2/claude/AUTOLOOP/CONS-S81/run2/asb_schedule
+ON rc=0
+FRAME_LAG_ASB FAIL col_h9 x e0: as-built calendar moved {0: ['cfg_v', 'go', 'go_tag', 'xs_b']}, the cut moved the pair by 1
+FRAME_LAG_ASB FAIL col_h9 x e1: as-built calendar moved {0: ['cfg_v', 'go', 'go_tag', 'xs_b']}, the cut moved the pair by 1
+FRAME_LAG_ASB FAIL col_h9 x e2: as-built calendar moved {0: ['cfg_v', 'go', 'go_tag', 'xs_b']}, the cut moved the pair by 1
+FRAME_LAG_ASB FAIL col_h9 x e3: as-built calendar moved {0: ['cfg_v', 'go', 'go_tag', 'xs_b']}, the cut moved the pair by 1
+FRAME_LAG_ASB FAIL col_h9 x e5: as-built calendar moved {0: ['cfg_v', 'go', 'go_tag', 'xs_b']}, the cut moved the pair by 1
+FRAME_LAG_ASB FAIL col_h9 x e6: as-built calendar moved {0: ['cfg_v', 'go', 'go_tag', 'xs_b']}, the cut moved the pair by 1
+FRAME_LAG_ASB FAIL col_h9 x e7: as-built calendar moved {0: ['cfg_v', 'go', 'go_tag', 'xs_b']}, the cut moved the pair by 1
+FRAME_LAG_ASB FAIL col_h9 x e9: as-built calendar moved {0: ['cfg_v', 'go', 'go_tag', 'xs_b']}, the cut moved the pair by 1
+FRAME_LAG_ASB FAIL col_h9 x e10: as-built calendar moved {0: ['cfg_v', 'go', 'go_tag', 'xs_b']}, the cut moved the pair by 1
+FRAME_LAG_ASB FAIL col_h9 x e11: as-built calendar moved {0: ['cfg_v', 'go', 'go_tag', 'xs_b']}, the cut moved the pair by 1
+FRAME_LAG_ASB FAIL col_h9 x e12: as-built calendar moved {0: ['cfg_v', 'go', 'go_tag', 'xs_b']}, the cut moved the pair by 1
+FRAME_LAG_ASB FAIL col_h9 x e14: as-built calendar moved {0: ['cfg_v', 'go', 'go_tag', 'xs_b']}, the cut moved the pair by 1
+FRAME_LAG_ASB FAIL /srv/opentallas-scratch2/claude/AUTOLOOP/CONS-S81/run2/asb_mut_stale
+MUT stale rc=1
+FRAME_LAG_ASB FAIL col_h9 x: extraction refused: tools/s81_dv/frame_schedule_asb.py rc 1: AssertionError: ('as-built x inputs of one station misaligned', 'e0', {0, 1}) (log /srv/opentallas-scratch2/claude/AUTOLOOP/CONS-S81/run2/asb_mut_drop_u_t0_xa/
+FRAME_LAG_ASB FAIL /srv/opentallas-scratch2/claude/AUTOLOOP/CONS-S81/run2/asb_mut_drop_u_t0_xa
+MUT drop:u_t0.xa rc=1
+FRAME_LAG_ASB FAIL col_h9 x: extraction refused: tools/s81_dv/frame_schedule_asb.py rc 1: AssertionError: ('as-built x inputs of one station misaligned', 'e0', {0, 1}) (log /srv/opentallas-scratch2/claude/AUTOLOOP/CONS-S81/run2/asb_mut_drop_u_t0_xb/
+FRAME_LAG_ASB FAIL /srv/opentallas-scratch2/claude/AUTOLOOP/CONS-S81/run2/asb_mut_drop_u_t0_xb
+MUT drop:u_t0.xb rc=1
+FRAME_LAG_ASB FAIL col_h9 x e0: as-built calendar moved {0: ['cfg_v', 'go', 'go_tag'], 1: ['xs_b', 'xs_e0', 'xs_e1', 'xs_p']}, the cut moved the pair by 1
+FRAME_LAG_ASB FAIL col_h9 x e1: as-built calendar moved {0: ['cfg_v', 'go', 'go_tag'], 1: ['xs_b', 'xs_e0', 'xs_e1', 'xs_p']}, the cut moved the pair by 1
+FRAME_LAG_ASB FAIL col_h9 x e2: as-built calendar moved {0: ['cfg_v', 'go', 'go_tag'], 1: ['xs_b', 'xs_e0', 'xs_e1', 'xs_p']}, the cut moved the pair by 1
+FRAME_LAG_ASB FAIL col_h9 x e3: as-built calendar moved {0: ['cfg_v', 'go', 'go_tag'], 1: ['xs_b', 'xs_e0', 'xs_e1', 'xs_p']}, the cut moved the pair by 1
+FRAME_LAG_ASB FAIL col_h9 x e5: as-built calendar moved {0: ['cfg_v', 'go', 'go_tag'], 1: ['xs_b', 'xs_e0', 'xs_e1', 'xs_p']}, the cut moved the pair by 1
+FRAME_LAG_ASB FAIL col_h9 x e6: as-built calendar moved {0: ['cfg_v', 'go', 'go_tag'], 1: ['xs_b', 'xs_e0', 'xs_e1', 'xs_p']}, the cut moved the pair by 1
+FRAME_LAG_ASB FAIL col_h9 x e7: as-built calendar moved {0: ['cfg_v', 'go', 'go_tag'], 1: ['xs_b', 'xs_e0', 'xs_e1', 'xs_p']}, the cut moved the pair by 1
+FRAME_LAG_ASB FAIL col_h9 x e9: as-built calendar moved {0: ['cfg_v', 'go', 'go_tag'], 1: ['xs_b', 'xs_e0', 'xs_e1', 'xs_p']}, the cut moved the pair by 1
+FRAME_LAG_ASB FAIL col_h9 x e10: as-built calendar moved {0: ['cfg_v', 'go', 'go_tag'], 1: ['xs_b', 'xs_e0', 'xs_e1', 'xs_p']}, the cut moved the pair by 1
+FRAME_LAG_ASB FAIL col_h9 x e11: as-built calendar moved {0: ['cfg_v', 'go', 'go_tag'], 1: ['xs_b', 'xs_e0', 'xs_e1', 'xs_p']}, the cut moved the pair by 1
+FRAME_LAG_ASB FAIL col_h9 x e12: as-built calendar moved {0: ['cfg_v', 'go', 'go_tag'], 1: ['xs_b', 'xs_e0', 'xs_e1', 'xs_p']}, the cut moved the pair by 1
+FRAME_LAG_ASB FAIL col_h9 x e14: as-built calendar moved {0: ['cfg_v', 'go', 'go_tag'], 1: ['xs_b', 'xs_e0', 'xs_e1', 'xs_p']}, the cut moved the pair by 1
+FRAME_LAG_ASB FAIL /srv/opentallas-scratch2/claude/AUTOLOOP/CONS-S81/run2/asb_mut_drop_u_t0_cc
+MUT drop:u_t0.cc rc=1
+FRAME_LAG_ASB PASS /srv/opentallas-scratch2/claude/AUTOLOOP/CONS-S81/run2/asb_mut_drop_u_t0__payload_o
+MUT drop:u_t0__payload.o rc=0
+FRAME_LAG_CHECK FAIL col_h9 calendar is stale: station_inputs differs from a fresh extraction of the staged frame
+FRAME_LAG_CHECK FAIL col_h9 calendar is stale: source_sha256 differs from a fresh extraction of the staged frame
+FRAME_LAG_CHECK FAIL col_h9 calendar: pair 0 moved by {'x': 0, 'go': 0, 'cfg_v': 0, 'go_tag': 0}, the cut moved it by 1
+FRAME_LAG_CHECK FAIL members {'col_h9': ['u_t0.cc', 'u_t0.xa', 'u_t0.xb', 'u_t0__payload.o']}
+CHECK stale rc=1
+FRAME_LAG_CHECK FAIL member u_t0.xa not shifted in module col_h9_l4_lp_r0
+FRAME_LAG_CHECK FAIL member u_t0.xa not shifted in module col_h9_l4_lp_r0_nx
+FRAME_LAG_CHECK FAIL members {'col_h9': ['u_t0.cc', 'u_t0.xa', 'u_t0.xb', 'u_t0__payload.o']}
+CHECK drop:u_t0.xa rc=1
+FRAME_LAG_CHECK FAIL member u_t0.xb not shifted in module col_h9_l4_lp_r0
+FRAME_LAG_CHECK FAIL member u_t0.xb not shifted in module col_h9_l4_lp_r0_nx
+FRAME_LAG_CHECK FAIL members {'col_h9': ['u_t0.cc', 'u_t0.xa', 'u_t0.xb', 'u_t0__payload.o']}
+CHECK drop:u_t0.xb rc=1
+FRAME_LAG_CHECK FAIL member u_t0.cc not shifted in module col_h9_l4_lp_r0
+FRAME_LAG_CHECK FAIL member u_t0.cc not shifted in module col_h9_l4_lp_r0_nx
+FRAME_LAG_CHECK FAIL members {'col_h9': ['u_t0.cc', 'u_t0.xa', 'u_t0.xb', 'u_t0__payload.o']}
+CHECK drop:u_t0.cc rc=1
+FRAME_LAG_CHECK FAIL member u_t0__payload.o not shifted in module col_h9_l4_lp_r0
+FRAME_LAG_CHECK FAIL member u_t0__payload.o not shifted in module col_h9_l4_lp_r0_nx
+FRAME_LAG_CHECK FAIL members {'col_h9': ['u_t0.cc', 'u_t0.xa', 'u_t0.xb', 'u_t0__payload.o']}
+CHECK drop:u_t0__payload.o rc=1
+FRAME_LAG_CHECK PASS members {'col_h9': ['u_t0.cc', 'u_t0.xa', 'u_t0.xb', 'u_t0__payload.o']}
+CHECK on rc=0
