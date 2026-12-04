@@ -1,5 +1,4 @@
-"""STRAP-EVIDENCE-COUNT 11-24 (COORD after FABLE-FLOW 137fc4da1186): hd_lep0N / hd_lep0N_w records count only on VERIFIED count-strap evidence
-with kit plan sha == bind plan sha; other types are untouched; the ingest sweep writes the verdict table the counter reads."""
+"""STRAP-EVIDENCE-COUNT 11-24, report-only since OWNER 12-03: hd_lep0N / hd_lep0N_w records without VERIFIED count-strap evidence are noted; other types are untouched; the ingest sweep writes the verdict table the counter reads."""
 import json, os, subprocess, sys, types
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import release_tree_plan as R  # noqa: E402
@@ -27,10 +26,10 @@ def test_verdict_fails_closed(tmp_path):
     assert "no count_strap" in R.strap_verdict(dict(scan_host="origin/main", pins_path="x/pins.json"), {})
 
 
-def test_filter_drops_credited_refs_of_strap_types_only():
+def test_filter_only_reports_credited_refs_of_strap_types():
     st = {"hd_lep0N": ["a", "credit"], "hd_lep0N_w": ["credit2"], "hd_x": ["credit3"]}
     assert R.strap_filter(st, {"a"}) == {"hd_lep0N": ["credit"], "hd_lep0N_w": ["credit2"]}
-    assert st == {"hd_lep0N": ["a"], "hd_x": ["credit3"]}
+    assert st == {"hd_lep0N": ["a", "credit"], "hd_lep0N_w": ["credit2"], "hd_x": ["credit3"]}
     assert set(R.STRAP_EVIDENCE_TYPES) == {"hd_lep0N", "hd_lep0N_w"}
 
 

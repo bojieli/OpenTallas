@@ -603,9 +603,10 @@ def dnc_hit(r, rows):
 
 # STRAP-EVIDENCE-COUNT 11-24 (COORD after FABLE-FLOW 137fc4da1186 / FABLE-RC-ALL 00:39): for hd_lep0N and hd_lep0N_w the bind tie audit is the
 # ONLY proof of their count straps (PIN_AUDIT no longer fails on unverified bits), so a record of these types counts only when its kit's
-# count_strap_evidence.json reads COUNT_STRAP_EVIDENCE_CHECK VERIFIED with kit_plan_sha256 == bind_plan_sha256.  The counter reads no host:
+# count_strap_evidence.json reads COUNT_STRAP_EVIDENCE_CHECK VERIFIED with kit_plan_sha256 == bind_plan_sha256.
+# OWNER 12-03 (sign off = timing pass + DRC 0 + routed export): the verdict is REPORT-ONLY, it is noted on the ref and never removes credit.  The counter reads no host:
 # signed_store_ingest strap_sweep copies the verdicts to lanes/COUNT-STRAP-EVIDENCE.tsv
-# '<scan_host>:<kit dir>\t<VERIFIED|UNVERIFIED|...>\t<kit plan sha256>\t<bind plan sha256>\t<date>'.  No row = not counted (fail closed).
+# '<scan_host>:<kit dir>\t<VERIFIED|UNVERIFIED|...>\t<kit plan sha256>\t<bind plan sha256>\t<date>'.  No row = noted on the ref.
 STRAP_EVIDENCE_TYPES = ('hd_lep0N', 'hd_lep0N_w')
 COUNT_STRAP = pathlib.Path(__file__).resolve().parent.parent / 'lanes' / 'COUNT-STRAP-EVIDENCE.tsv'
 
@@ -640,15 +641,14 @@ def strap_verdict(r, rows):
 
 
 def strap_filter(st, vrefs):
-    """drop refs of the strap types that did not come from a VERIFIED record (DEDUP / INHERIT credit carries no evidence) -> dropped refs"""
+    """report-only (OWNER 12-03): refs of the strap types that did not come from a VERIFIED record (DEDUP / INHERIT credit carries no evidence)
+    -> those refs; st is not changed"""
     out = {}
     for k in STRAP_EVIDENCE_TYPES:
         if k in st:
             bad = [x for x in st[k] if x not in vrefs]
             if bad:
                 out[k] = bad
-                st[k] = [x for x in st[k] if x in vrefs]
-                if not st[k]: st.pop(k)
     return out
 
 
@@ -2197,11 +2197,10 @@ def refresh(log=lambda *a: None, old=None):
                     if k in ks or m in ks:
                         why = name_retired(r_, ent['die'], names, (k, m))
                         if why: res['retired_records'].append(dict(r_, retired=why, retired_type=k))
-                        elif k in STRAP_EVIDENCE_TYPES and strap_verdict(r_, srows):
-                            res['retired_records'].append(dict(r_, retired='STRAP-EVIDENCE ' + strap_verdict(r_, srows), retired_type=k))
                         else:
-                            T.setdefault(k, []).append(ref)
-                            if k in STRAP_EVIDENCE_TYPES: vrefs.add(ref)
+                            note = strap_verdict(r_, srows) if k in STRAP_EVIDENCE_TYPES else ''
+                            T.setdefault(k, []).append(ref + (' STRAP-EVIDENCE-NOTE ' + note if note else ''))
+                            if k in STRAP_EVIDENCE_TYPES and not note: vrefs.add(ref)
                 for m in ent['hard_cores']:
                     if m in ks:
                         why = name_retired(r_, ent['die'], names, (m,))
@@ -2218,7 +2217,7 @@ def refresh(log=lambda *a: None, old=None):
             except Exception as e:
                 errs.append('INHERIT credit %s: %s' % (d, e))
             _sd = strap_filter(st, vrefs)
-            if _sd: ent['strap_evidence_dropped'] = _sd
+            if _sd: ent['strap_evidence_missing'] = _sd
             ent['signed_types'] = st; ent['signed_cores'] = sc
             if ent.get('type_blocks'):
                 try:
