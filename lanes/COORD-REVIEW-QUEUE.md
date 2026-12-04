@@ -58345,3 +58345,5 @@ FAILED [AUTOPILOT 5456465d8145] 2026-12-04 00:16:17 PST AUTOPILOT -> KIT-WAVE-3:
   I die route/DRC | R23 762 tiles in detailed route (epyc2); whole-die PG components running | HFD/DIE collector | merge + deck (order a day)
   J routed-RC die STA | not measured | HFD | after I and clock
   K function | spine golden PASS on live plan with test START; no START provider live = no result; HEAD-S81 serdes cross bench, ctl calendar depth control open | HFD (FUNC sub-lane idle) | re-run on the plan-event hash
+- 2026-12-04 00:19 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> TOOL-STAGEBAL, COORD; cc FP-CONVERGE-S81] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): S81 ot_s81sl_leaf__t12 PLACE-GP 116h20m epyc9:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/TOOL-STAGEBAL/ot_s81sl_leaf__t12_1129080523/gen/ot_s81sl_leaf__t12/vis_review/place-gp-1129-0345PST
+  [redirect] TOOL-STAGEBAL -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
