@@ -191,7 +191,56 @@ class UF:
             self.p[b] = a
 
 
-def run(plan, lefs, straps, abut=True):
+def grids_from_tcl(path, plan, lefs):
+    """what the generated pdn.tcl says about macro contacts: -> (native {inst: nets of its one macro grid},
+    explicit {(net, rect rounded)}).  pdngen connects a hard instance only to the nets of the domain its macro grid is
+    in (PARTS_BY_REGION: the region holding the centre); explicit rects are pg_regions.PIN_VIAS_TCL contacts."""
+    txt = open(path).read()
+    areas, nets = {}, {}
+    for m in re.finditer(r"dbRegion_create \$b (\S+?)\]\s*\n\s*odb::dbBox_create \$region (.*)", txt):
+        areas[m.group(1)] = tuple(float(x) for x in re.findall(r"round\((-?[\d.]+)\*", m.group(2)))
+    for m in re.finditer(r"set_voltage_domain -name (\S+) .*-power (\S+) -ground (\S+)", txt):
+        nets[m.group(1)] = {m.group(2), m.group(3)}
+    skip = re.search(r"^set ot_mixed \{(.*)\}", txt, re.M)
+    skip = set(skip.group(1).split()) if skip else set()
+    native = {}
+    if "define_pdn_grid -name parts_$ot_n" in txt:
+        for p in plan["partitions"]:
+            lef = lefs.get(plan["partition_types"][p["type"]].get("module")) or lefs.get(p["type"])
+            if lef is None:
+                continue
+            r = place((0, 0, lef["w"], lef["h"]), *p["origin_um"], lef["w"], lef["h"], p.get("orient", "R0"))
+            cx, cy = (r[0] + r[2]) / 2, (r[1] + r[3]) / 2
+            native[p["name"]] = set()
+            if p["name"] in skip:
+                continue
+            for n, a in areas.items():
+                if a[0] <= cx < a[2] and a[1] <= cy < a[3]:
+                    native[p["name"]] = nets.get(n, set())
+    explicit = set()
+    m = re.search(r"set ot_pg_pin_rects \{\n(.*?)\n\}", txt, re.S)
+    if m:
+        for line in m.group(1).split("\n"):
+            v = line.strip().strip("{}").split()
+            explicit.add((v[0],) + tuple(round(float(x), 2) for x in v[1:]))
+    return native, explicit
+
+
+def load_lefs(lef_dirs, lef_args):
+    lefs = {}
+    for d in lef_dirs:
+        for f in sorted(glob.glob(d + "/*.lef")):
+            lf = lef_read(f)
+            if lf["module"]:
+                lefs[lf["module"]] = dict(lf, path=f)
+    for s in lef_args:
+        k, f = s.split("=", 1)
+        lefs[k] = dict(lef_read(f), path=f)
+    return lefs
+
+
+def run(plan, lefs, straps, abut=True, grids=None):
+    native, explicit = grids if grids else ({}, set())
     types = {t: v for t, v in plan["partition_types"].items()}
     obs, pins, local, nolef = [], [], [], collections.Counter()
     for p in plan["partitions"]:
@@ -279,7 +328,10 @@ def run(plan, lefs, straps, abut=True):
         v.sort()
     for k, (net, lay, r, _) in enumerate(pins):
         me = S + k
-        if lay in ("M7", "M8"):
+        inst = pins[k][3][0]
+        key = (net,) + tuple(round(v, 2) for v in r)
+        allowed = inst not in native or net in native[inst] or key in explicit
+        if lay in ("M7", "M8") and allowed:
             for j in m8_hits(net, r, VIA_MIN if lay == "M7" else -EPS):
                 uf.u(j, me)
                 touched[k] = True
@@ -288,6 +340,7 @@ def run(plan, lefs, straps, abut=True):
                 if min(x1, r[2]) - max(x0, r[0]) >= VIA_MIN and min(y1, r[3]) - max(y0, r[1]) >= VIA_MIN:
                     uf.u(i, me)
                     touched[k] = True
+    via_ok = list(touched)       # a die via onto this pin rect (before abutment)
     # abutment of block pin shapes on one layer + different-net shorts
     shorts = []
     nshort = collections.Counter()
@@ -347,6 +400,22 @@ def run(plan, lefs, straps, abut=True):
             e["local"][lr] += 1
             if e["example"] is None:
                 e["example"] = dict(inst=inst, layer=lay, rect=[round(v, 3) for v in r], touches_strap=touched[k])
+    # per instance and supply pin: M7 pin rects with a die via / total (the real-tool count); VSS (and any pin) is
+    # split at the secondary power box of the type.
+    box = {}
+    for t, v in plan["partition_types"].items():
+        lf = lefs.get(v.get("module")) or lefs.get(t)
+        sec = [r for n, _, r, _ in (lf["pins"] if lf else []) if n not in ("VDD", "VSS")]
+        if sec:
+            box[t] = min(r[1] for r in sec)
+    contacts = {}
+    for k, (net, lay, r, (inst, t)) in enumerate(pins):
+        grp = "all"
+        if t in box:
+            grp = "below_secondary" if local[k][3] <= box[t] + EPS else "secondary"
+        c = contacts.setdefault(inst, {}).setdefault(f"{net} {grp} {lay}", [0, 0])
+        c[0] += via_ok[k]
+        c[1] += 1
     rows = []
     for (t, net), e in sorted(per.items()):
         rows.append(dict(type=t, net=net, instances=len(e["insts"]), pin_rects=e["rects"], rects_no_strap=e["no_strap"], long_rects_no_strap=e["no_strap_long"],
@@ -366,7 +435,7 @@ def run(plan, lefs, straps, abut=True):
                        with_pins=len({uf.f(S + k) for k, p in enumerate(pins) if p[0] == net})) for net, c in size.items()}
     pin_nets = collections.Counter(p[0] for p in pins)
     unused = sorted({x[0] for x in straps} - set(pin_nets))
-    return dict(view_outline_differs_from_plan=stale, component_sizes=comps, strap_nets_no_block_pin=unused, short_counts=dict(nshort.most_common()),
+    return dict(contacts=contacts, view_outline_differs_from_plan=stale, component_sizes=comps, strap_nets_no_block_pin=unused, short_counts=dict(nshort.most_common()),
                 straps=S, strap_cuts_by_obs=ncut, pin_rects=len(pins), instances_without_lef=dict(nolef), nets=isl,
                 strap_segments_off_main={k: dict(v.most_common(12)) for k, v in strap_isl.items()},
                 instance_net_with_nothing_on_main=dead, shorts=shorts, types=rows)
@@ -409,25 +478,26 @@ def main():
     ap.add_argument("--lef", action="append", default=[], help="MODULE_or_TYPE=path (overrides --lef-dir)")
     ap.add_argument("--lef-dir", action="append", default=[])
     ap.add_argument("--no-abut", action="store_true", help="do not join touching shapes across blocks / regions")
+    ap.add_argument("--macro-grids", action="store_true",
+                    help="model the macro grid / explicit pin contacts of --pdn-tcl (what pdngen really connects)")
+    ap.add_argument("--only", action="append", default=[], help="instances to place (default: all)")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     plan = json.load(open(a.plan))
-    lefs = {}
-    for d in a.lef_dir:
-        for f in sorted(glob.glob(d + "/*.lef")):
-            l = lef_read(f)
-            if l["module"]:
-                lefs[l["module"]] = dict(l, path=f)
-    for s in a.lef:
-        k, f = s.split("=", 1)
-        lefs[k] = dict(lef_read(f), path=f)
+    lefs = load_lefs(a.lef_dir, a.lef)
+    if a.only:
+        plan["partitions"] = [p for p in plan["partitions"] if p["name"] in set(a.only)]
     straps = straps_from_tcl(a.pdn_tcl) if a.pdn_tcl else straps_from_plan(plan)
-    rep = run(plan, lefs, straps, abut=not a.no_abut)
+    grids = grids_from_tcl(a.pdn_tcl, plan, lefs) if a.macro_grids else None
+    rep = run(plan, lefs, straps, abut=not a.no_abut, grids=grids)
     rep["mirror"] = mirror_census(plan, lefs)
     rep["inputs"] = dict(plan=a.plan, pdn_tcl=a.pdn_tcl, abut=not a.no_abut,
                          lefs={t: (lefs.get(v.get("module")) or lefs.get(t) or {}).get("path")
                                for t, v in plan["partition_types"].items()})
     json.dump(rep, open(a.out, "w"), indent=1)
+    for i, c in sorted(rep["contacts"].items()):
+        if a.only or a.macro_grids:
+            print("INST", i, " ; ".join(f"{k}: {v[0]}/{v[1]}" for k, v in sorted(c.items())))
     print("straps", rep["straps"], "cuts", rep["strap_cuts_by_obs"], "pin rects", rep["pin_rects"],
           "no-lef", rep["instances_without_lef"])
     print("nets", rep["nets"])
