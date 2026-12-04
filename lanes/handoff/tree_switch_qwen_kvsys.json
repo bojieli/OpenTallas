@@ -1,33 +1,32 @@
 {
  "die": "qwen_kvsys",
- "tree": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r5f_pub_1203",
- "manifest_hash": "134d423be01b1661c75a2aca13e82d007091d81ff5004b5c081476f71bd281b1",
+ "tree": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r6_refloor_1204",
+ "manifest_hash": "744a24e07da87147cafb23459fea36e1dcaac2bf72fa8c996842ef91a5004f22",
  "main_sha": "dd297e399df541db0560340b9a1d0b91bccbdaf1",
- "plan": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r5f_pub_1203/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-PUB-R5-F.json",
- "plan_sha256": "11ede0580d2cb37da3675d34ddb1d874c3827c3a20de56690c6bad81f6335bb6",
- "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r5f_pub_1203/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_C3_ROW6.json",
- "bind_out": "/srv/opentallas-scratch2/claude/KV-PUB-R5/combF/gateF/bind",
+ "plan": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r6_refloor_1204/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_REFLOOR-KV.json",
+ "plan_sha256": "5974a7f6a57773dd911f1169c9432520e3086d03ce51831f7c45f1ce25f75971",
+ "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r6_refloor_1204/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_C3_ROW6.json",
+ "bind_out": "/srv/opentallas-scratch2/claude/REFLOOR-KV/gate4/bind",
  "hosts": [
   "epyc10",
   "epyc8",
-  "epyc7",
   "epyc9",
   "epyc13",
   "intel2"
  ],
  "smoke": "PASS",
- "smoke_detail": "PC-v1 corridor ops + RSPLIT-DEEP (19 pc_v1 types, zero cycles) + CBC unseat (4 kv3_pc types, zero cycles; place probe DPL legal, independent review ACCEPT) on gate B: whole-die strict bind 0 errors, LATCHECK fail 0 unobserved 0.",
+ "smoke_detail": "REFLOOR-KV: kv3_pv_v8e east pair stack + join moved 8.64 um west (east strip 14.7 -> 23.4 um) with landing raw branches following the ft0_i reset parent; whole-die cow gate: PRE 0 new, strict bind 0 errors, LATCHECK fail 0 unobserved 0, G0 PASS; outline and cycles unchanged.",
  "config": {
-  "event": "KV-A5t9-g6v6r3-c2100l-r5f-1203",
+  "event": "KV-A5t9-g6v6r3-c2100m-refloor-1204",
   "pilot_item": "kv3_sys_c",
   "gen_args": [
    "--hold-ff-margin",
    "0",
    "--clock-landing",
-   "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r5f_pub_1203/physical/die_plan/qwen_kvsys/plan_of_record/sidecar_kvdie_row6_1201.json"
+   "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r6_refloor_1204/physical/die_plan/qwen_kvsys/plan_of_record/sidecar_kvdie_row6_1201.json"
   ],
   "review_before_route": {
-   "event": "KV-A5t9-g6v6r3-c2100l-r5f-1203",
+   "event": "KV-A5t9-g6v6r3-c2100m-refloor-1204",
    "items": [
     "kv3_hgi",
     "kv3_hgi_v7",
@@ -37,9 +36,9 @@
    "all_items": true,
    "required": true
   },
-  "tools_sha": "ffa76bf3fc1c"
+  "tools_sha": "0c51180c2cb9"
  },
- "src_manifest_sha": "134d423be01b1661c75a2aca13e82d007091d81ff5004b5c081476f71bd281b1",
+ "src_manifest_sha": "744a24e07da87147cafb23459fea36e1dcaac2bf72fa8c996842ef91a5004f22",
  "status": "ADOPTED reviewed tuple",
  "written_by": "root-authorized lane atomic apply"
 }

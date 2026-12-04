@@ -16,28 +16,28 @@
  "dies": {
   "qwen_kvsys": {
    "enabled": true,
-   "event": "KV-A5t9-g6v6r3-c2100l-r5f-1203",
+   "event": "KV-A5t9-g6v6r3-c2100m-refloor-1204",
    "gate": {
     "g0c": "PASS",
     "bind": "PASS (A5t6 published strict bind / LAT / BPC / R8BASE, rt efc09e5e6036)",
     "clock": "PASS",
     "evidence": "A5t6 published tree (ot-tree-fork of E10 gate tree, sealed over A5t5 2c74bbdfe2dd -> 9249249be101) strict bind on rt efc09e5e6036 (E10 oth-ubuntu-3612579-1795574174): 175 partitions/93 types/errors 0, LATCHECK 2752/2752 PASS, BPC 668/668 PASS, R8BASE PASS new 0; PRE 22 RSTREACH (allowed); gate GENDRY kv3_phy_v1 held; bind fingerprint 23d7f57cf76d distributed to epyc8/11/9/intel1/intel2"
    },
-   "plan": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r5f_pub_1203/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-PUB-R5-F.json",
+   "plan": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r6_refloor_1204/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_REFLOOR-KV.json",
    "gen_host": "epyc10",
-   "src": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r5f_pub_1203",
+   "src": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r6_refloor_1204",
    "src_sha": "dd297e399df541db0560340b9a1d0b91bccbdaf1",
    "kit_rtl": {
     "mode": "bind",
-    "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r5f_pub_1203/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_C3_ROW6.json",
-    "bind_out": "/srv/opentallas-scratch2/claude/KV-PUB-R5/combF/gateF/bind",
+    "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r6_refloor_1204/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_C3_ROW6.json",
+    "bind_out": "/srv/opentallas-scratch2/claude/REFLOOR-KV/gate4/bind",
     "note": "C2+LOCKUP plan c0d7e4edb5e9, whole-die strict bind on rt 0f577ea58aef (12-01)"
    },
    "gen_args": [
     "--hold-ff-margin",
     "0",
     "--clock-landing",
-    "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r5f_pub_1203/physical/die_plan/qwen_kvsys/plan_of_record/sidecar_kvdie_row6_1201.json"
+    "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r6_refloor_1204/physical/die_plan/qwen_kvsys/plan_of_record/sidecar_kvdie_row6_1201.json"
    ],
    "type_args": {
     "kv3_hub_Ei": [
@@ -4249,10 +4249,10 @@
     "epyc7",
     "epyc2"
    ],
-   "plan_sha256": "11ede0580d2cb37da3675d34ddb1d874c3827c3a20de56690c6bad81f6335bb6",
+   "plan_sha256": "5974a7f6a57773dd911f1169c9432520e3086d03ce51831f7c45f1ce25f75971",
    "note_plan_sha256": "WAVE-POR 11-12 (CORES-S81-1, COORD approved): sha256 of dies.qwen_kvsys.plan; the release-tree counter counts the origin/main plan with this sha. UPDATE IT ON EVERY REPOINT.",
    "die_gen_env": {
-    "OT_SIGNED_VIEW_SHA": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r5f_pub_1203/physical/die_plan/qwen_kvsys/plan_of_record/signed_view_sha_kv.json",
+    "OT_SIGNED_VIEW_SHA": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r6_refloor_1204/physical/die_plan/qwen_kvsys/plan_of_record/signed_view_sha_kv.json",
     "OT_GRT_NONPORT_HOLD": "1",
     "OT_CORE_TAP_REACH_UM": "0",
     "OT_PREGRT_FF_HOLD_AUTO": "-1",
@@ -5066,7 +5066,8 @@
     "KV-A5t9-g6v6r3-c2100i-c3row6-1203",
     "KV-A5t9-g6v6r3-c2100j-k3hgr-1203",
     "KV-A5t9-g6v6r3-c2100k-r5b-1203",
-    "KV-A5t9-g6v6r3-c2100l-r5f-1203"
+    "KV-A5t9-g6v6r3-c2100l-r5f-1203",
+    "KV-A5t9-g6v6r3-c2100m-refloor-1204"
    ],
    "hold_items_released_kitops1_kvn2": {
     "kv3_pv*": "KW-FIX-45 11-11 19:3x COORD (fail_watch): whole kv3_hg*/hgi*/pc*/pv* class held by pattern until DIE-KV-98 vF (resize-bands 0.5) binds, then relaunch on vF; CLAND band class (kv3_hg_v1p4 failed 19:18 after launching before the hold)",
@@ -6141,7 +6142,7 @@
     },
     "src_manifest": "verify"
    },
-   "src_manifest_hash": "134d423be01b1661c75a2aca13e82d007091d81ff5004b5c081476f71bd281b1",
+   "src_manifest_hash": "744a24e07da87147cafb23459fea36e1dcaac2bf72fa8c996842ef91a5004f22",
    "tools_sha": "current",
    "prev_widen1116": {
     "gen_host": "epyc10",
@@ -6193,13 +6194,14 @@
     "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/tree_closegate_1130",
     "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_c3_pub_current_1201",
     "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_row6_pub_1203",
-    "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_k3hgr_pub_1203"
+    "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_k3hgr_pub_1203",
+    "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r5b_pub_1203"
    ],
    "pilot_item": "kv3_sys_c",
    "prev_gen_hosts_fleetopsr1116d": [
     "epyc10"
    ],
-   "rollback_tree": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r5b_pub_1203",
+   "rollback_tree": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r5f_pub_1203",
    "gen_hosts_prev_wpf1117": [
     "epyc10"
    ],
@@ -6254,7 +6256,8 @@
     "KV-A5t9-g6v6r3-c2100h-c3-1201",
     "KV-A5t9-g6v6r3-c2100i-c3row6-1203",
     "KV-A5t9-g6v6r3-c2100j-k3hgr-1203",
-    "KV-A5t9-g6v6r3-c2100k-r5b-1203"
+    "KV-A5t9-g6v6r3-c2100k-r5b-1203",
+    "KV-A5t9-g6v6r3-c2100l-r5f-1203"
    ],
    "tools_refresh_bind_cmd": "mkdir -p {out}/bind {out}/tmp {out}/home && zcat physical/die_plan/qwen_kvsys/plan_of_record/inputs/bind9_asbuilt.json.gz > {out}/bind/asbuilt.json && OT_HEAVY_PRIO=die ot-heavy --mem 96 -- env OT_HCPARAM_ALL=1 PYTHONDONTWRITEBYTECODE=1 TMPDIR={out}/tmp HOME={out}/home python3 -I -B tools/die_plan/bind.py bind physical/die_plan/qwen_kvsys/plan_of_record/plan_c.json --out {out}/bind --asbuilt physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_vN.json --mem 48 --strict --all-gaps > {out}/bind.log 2>&1",
    "tools_refresh_bind_sub": "bind",
@@ -6265,6 +6268,42 @@
     "OT_HCPARAM_ALL": "1"
    },
    "bound_trees": [
+    {
+     "src": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r5f_pub_1203",
+     "plan": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r5f_pub_1203/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-PUB-R5-F.json",
+     "plan_sha256": "11ede0580d2cb37da3675d34ddb1d874c3827c3a20de56690c6bad81f6335bb6",
+     "src_sha": "dd297e399df541db0560340b9a1d0b91bccbdaf1",
+     "queue_src": "main@dd297e399df541db0560340b9a1d0b91bccbdaf1",
+     "src_manifest_hash": "134d423be01b1661c75a2aca13e82d007091d81ff5004b5c081476f71bd281b1",
+     "kit_rtl": {
+      "mode": "bind",
+      "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r5f_pub_1203/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_C3_ROW6.json",
+      "bind_out": "/srv/opentallas-scratch2/claude/KV-PUB-R5/combF/gateF/bind"
+     },
+     "event": "KV-A5t9-g6v6r3-c2100l-r5f-1203",
+     "gen_env": {
+      "OT_SIGNED_VIEW_SHA": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r5f_pub_1203/physical/die_plan/qwen_kvsys/plan_of_record/signed_view_sha_kv.json",
+      "OT_GRT_NONPORT_HOLD": "1",
+      "OT_CORE_TAP_REACH_UM": "0",
+      "OT_PREGRT_FF_HOLD_AUTO": "-1",
+      "OT_MAX_BUFFER_PERCENT": "100",
+      "OT_GRT_POST_MAX_S": "0",
+      "OT_HOLD_STOP_PS": "-1000000",
+      "OT_GRT_ALLOW_CONGESTION": "1",
+      "OT_CLAND_STRIP_DENS": "1.0",
+      "OT_TT_SETUP_REPAIR": "both",
+      "OT_PG_DIE_PHASE": "1",
+      "OT_PGCAP": "1",
+      "OT_PG_TRACK_TRUTH": "1",
+      "OT_PG_PIN_CHECK": "1",
+      "OT_KV_HEAD_KST": "2",
+      "OT_PLACE_MAX_TRANSITION": "320",
+      "OT_LAND_RESERVE": "1",
+      "OT_PREGRT_HOLD_PORTS_SCOPE": "ctl",
+      "OT_WIREPIPE": "0",
+      "OT_HCPARAM_ALL": "1"
+     }
+    },
     {
      "src": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r5b_pub_1203",
      "plan": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r5b_pub_1203/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-PUB-R5-B.json",
@@ -6372,42 +6411,6 @@
       "OT_WIREPIPE": "0",
       "OT_HCPARAM_ALL": "1"
      }
-    },
-    {
-     "src": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_c3_pub_current_1201",
-     "plan": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_c3_pub_current_1201/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-INT-R4-C3.json",
-     "plan_sha256": "99793e6e91e33e8c48f0658d798e04aa6d0aa7be16c4d70da0742e43de3b3814",
-     "src_sha": "dd297e399df541db0560340b9a1d0b91bccbdaf1",
-     "queue_src": "main@dd297e399df541db0560340b9a1d0b91bccbdaf1",
-     "src_manifest_hash": "0dc66b06a25434d14e7781c83d5a50f9d21fe9790efae4615ab5aac633a38c1d",
-     "kit_rtl": {
-      "mode": "bind",
-      "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_c3_pub_current_1201/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126_ace5b3.json",
-      "bind_out": "/srv/opentallas-scratch2/claude/kv-int-r4/c3/gate-current/bind"
-     },
-     "event": "KV-A5t9-g6v6r3-c2100h-c3-1201",
-     "gen_env": {
-      "OT_SIGNED_VIEW_SHA": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_c3_pub_current_1201/physical/die_plan/qwen_kvsys/plan_of_record/signed_view_sha_kv.json",
-      "OT_GRT_NONPORT_HOLD": "1",
-      "OT_CORE_TAP_REACH_UM": "0",
-      "OT_PREGRT_FF_HOLD_AUTO": "-1",
-      "OT_MAX_BUFFER_PERCENT": "100",
-      "OT_GRT_POST_MAX_S": "0",
-      "OT_HOLD_STOP_PS": "-1000000",
-      "OT_GRT_ALLOW_CONGESTION": "1",
-      "OT_CLAND_STRIP_DENS": "1.0",
-      "OT_TT_SETUP_REPAIR": "both",
-      "OT_PG_DIE_PHASE": "1",
-      "OT_PGCAP": "1",
-      "OT_PG_TRACK_TRUTH": "1",
-      "OT_PG_PIN_CHECK": "1",
-      "OT_KV_HEAD_KST": "2",
-      "OT_PLACE_MAX_TRANSITION": "320",
-      "OT_LAND_RESERVE": "1",
-      "OT_PREGRT_HOLD_PORTS_SCOPE": "ctl",
-      "OT_WIREPIPE": "0",
-      "OT_HCPARAM_ALL": "1"
-     }
     }
    ],
    "bind_copy_of_record": [
@@ -6418,7 +6421,7 @@
    ],
    "auto_visual_review_skip": [],
    "review_before_route": {
-    "event": "KV-A5t9-g6v6r3-c2100l-r5f-1203",
+    "event": "KV-A5t9-g6v6r3-c2100m-refloor-1204",
     "items": [
      "kv3_hgi",
      "kv3_hgi_v7",
@@ -6928,7 +6931,7 @@
     "kv3_sys_c": "owner=KV-INT-R3 eta=2026-11-30 09:00 | SYSC-SEATKEY measured: gen_lint seat_miss FAIL, 8 UNKNOWN u_d2d_kv.u_core.u_reset_regions.rst_n[4]__rs* keys (REVIEW-NOW-KV relaunch 18:20); fix in the 11-30 09:00 compose. + owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted"
    },
    "launch_plan_review_required_prev_kvintr3_1129": true,
-   "tools_sha_sealed": "ffa76bf3fc1c"
+   "tools_sha_sealed": "0c51180c2cb9"
   },
   "s81": {
    "enabled": true,
