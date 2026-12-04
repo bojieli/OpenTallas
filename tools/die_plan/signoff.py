@@ -2424,6 +2424,7 @@ def odb_sha_before(disc):
         return None
 
 
+ROUTE_VERIFIED = ("BOUND-IDENTICAL", "BOUND-GEOMETRY", "BOUND-RECEIPT", "RECHECKED")     # route_rule.VERIFIED
 ROUTE_WARN = "edited after route, DRC not re-measured"        # route_rule.WARN, here too: route_rule.py may be what is missing
 
 
@@ -2444,7 +2445,7 @@ def bind_route(disc, route, out, image=IMAGE, docker="sudo docker", consumed_sha
         except Exception:  # noqa: BLE001 - only a later sign-off's shortcut
             pass
     r = dict(route, binding=b)
-    if b.get("state") != "UNBOUND":
+    if b.get("state") in ROUTE_VERIFIED:    # a router iteration 0 (no checkpoint) and the unedited-flow pre-test are report-only
         count = b.get("drc")
         if count is None:                       # no router report to add to: what was measured as added still counts
             count = measured_added(b) or None
@@ -2478,9 +2479,11 @@ def drc_check(route):
             kw["open_nets"] = opens.get("open")
         if b.get("iter0"):
             kw["iter0"] = {k: b["iter0"].get(k) for k in ("image", "top_layer", "markers_total", "markers_exempt", "exempt_nets",
-                                                          "reused_from")}
+                                                          "reused_from", "bad", "open_nets")}
         if b.get("antenna_source"):
             kw["antenna_measured"] = b.get("antenna")           # information: the antenna check keeps the router's record
+        if b.get("note"):
+            kw["note"] = b["note"]
         if state == "UNBOUND":
             kw["reason"], kw["warn"] = b.get("reason"), ROUTE_WARN
         elif b.get("markers"):

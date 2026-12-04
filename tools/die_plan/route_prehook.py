@@ -126,7 +126,7 @@ def wrap_new_kit(kit, force=False):
     the router's count and says the database was not re-measured)"""
     try:
         return announce(kit, wrap(kit, force=force))
-    except (OSError, UnicodeError) as e:
+    except Exception as e:  # noqa: BLE001 - protective only
         print("OT_PREHOOK not applied: %s: %s (%s)" % (type(e).__name__, e, kit), flush=True)
         return None
 

@@ -12680,9 +12680,12 @@ def write_phys(raw, out, rtl_root=None, types=None, util=0.5, proof=False, kit_r
             if (out / f).is_file():
                 (Path(k) / f).write_text((out / f).read_text())
     (out / "run_kit.sh").chmod(0o755)
-    import route_prehook                      # SIGNOFF-INTEG A: any post-route hook runs behind the router-database save
-    for k in kits:
-        route_prehook.wrap_new_kit(k)
+    try:                                      # SIGNOFF-INTEG A: any post-route hook runs behind the router-database save
+        import route_prehook
+        for k in kits:
+            route_prehook.wrap_new_kit(k)
+    except Exception as e:  # noqa: BLE001 - protective only: never a generation failure
+        print(f"OT_PREHOOK not applied: {type(e).__name__}: {e}", flush=True)
     if os.environ.get("OT_NETPIPE", "").strip() not in ("", "0"):    # NETPIPE opt-in; unset = kit and runner byte-identical
         sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "netpipe"))
         import netpipe_kit

@@ -9,7 +9,9 @@ import re
 
 SCHEMA = "opentallas.route_binding.v1"
 VERIFIED = ("BOUND-IDENTICAL", "BOUND-GEOMETRY", "BOUND-RECEIPT", "RECHECKED")
-ITER0 = "RECHECKED-ROUTER-ITER0"           # measured by a router iteration 0 (no router checkpoint to compare with); no receipt
+FLOW = "FLOW-UNEDITED"                     # the cheap pre-test found the flow's own output: not digested, the router count stands
+ITER0 = "RECHECKED-ROUTER-ITER0"           # measured by a router iteration 0 (no router checkpoint to compare with); no receipt;
+                                           # REPORT ONLY: it never changes the verdict
 WARN = "edited after route, DRC not re-measured"
 # POST_DETAIL_ROUTE hooks that only read the database (sha256 of the file).  Every other post-route hook counts as editing: ORFS
 # writes 5_2_route.odb after the hooks, while the DRC count in 5_2_route.json was taken before them.

@@ -746,7 +746,11 @@ def refresh(kit, stage, rt=RT, dry=False, index=None, src=None, sha=None, die_sr
             rec["replaced"] = [r for r in rec.get("replaced") or [] if not (isinstance(r, dict) and r.get("file") in kept)]
     outer, _TXN = _TXN, txn                              # the route wrapper joins the same transaction, past the consumed filter
     try:
-        add_missing_bundle_files(kit, os.path.realpath(rt), rec, dry, dict(src or {}))
+        try:                                             # protective only: never a deferred stage
+            add_missing_bundle_files(kit, os.path.realpath(rt), rec, dry, dict(src or {}))
+        except Exception as e:                           # noqa: BLE001
+            rec.pop("_added_times", None)
+            print(f"KIT_FLOW_REFRESH sign-off bundle files not added: {type(e).__name__}: {e}", flush=True)
         patch_post_drt(kit, os.path.realpath(rt), rec, dry, dict(src or {}), stage)
         txn = list(_TXN)
     finally:
@@ -759,7 +763,10 @@ def refresh(kit, stage, rt=RT, dry=False, index=None, src=None, sha=None, die_sr
             if wrapped:
                 settle_wrap(kit, wrapped)
             for q in (new_files or ((), 0))[0]:
-                os.utime(q, ns=(new_files[1],) * 2)
+                try:
+                    os.utime(q, ns=(new_files[1],) * 2)
+                except OSError:
+                    pass
     finally:
         rec.pop("_kit", None)
     tr = rec.pop("_tools_rev", None)

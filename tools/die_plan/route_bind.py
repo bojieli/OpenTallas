@@ -16,7 +16,11 @@ in the web explorer; nothing blocks on a missing record).  Order:
   4 routed-geometry digest of seed and signed database equal (route_digest.py)  -> BOUND-GEOMETRY, the router count stands
   5 else drt::check_drc on both (ADDED = final - seed, as a multiset), an open check of every signal net and check_antennas on the
     signed database: count = report count + added + open nets                   -> RECHECKED
-  6 no seed and no receipt: one detailed_route -droute_end_iter 0 on the signed database; markers and open nets count; a zero
+  3b cheap pre-test, no container (flow_unedited): 5_2_route.odb is the anchored router output, no ECO tool left a copy or a
+    receipt, the fill checkpoints are the ones their logs name and 6_final.odb dates from the flow's report step
+                                                                                -> FLOW-UNEDITED, the router count stands, no digest
+  6 no seed and no receipt, ONLY with OT_ROUTE_BIND_ITER0=1, and REPORT ONLY (the verdict stays the router's record: on 512 counted
+    databases this check flagged 8 beside the 1 proven bad, 6 of them one VDD-vs-clock-root M3 marker): one detailed_route -droute_end_iter 0 on the signed database; markers and open nets count; a zero
     count is accepted only when the iteration changed no geometry.  The only markers set aside: M1/M2 Metal Spacing at a CLOCK or
     non-default-rule net (database attributes) where the measured geometry keeps the default spacing (exempt()).  Re-used for the
     same database, image and binding code                                       -> RECHECKED-ROUTER-ITER0
@@ -111,6 +115,7 @@ puts OT_ITER0_DONE
 _SERIAL = itertools.count()
 
 
+ITER0_NOTE = "router iteration 0 without a router checkpoint: %d findings, REPORT ONLY (the DRC verdict is the router's record)"
 BUDGET_S = 1800             # wall time of the whole binding of one sign-off (OT_ROUTE_BIND_BUDGET_S)
 ECO_BUDGET_S = 10800        # what the ECO flows ask for: they know their database was edited
 
@@ -336,6 +341,26 @@ def find_seed(base, kit):
     else:
         why.append("no route checkpoint")
     return None, "; ".join(why)
+
+
+def flow_unedited(base, odb, seed):
+    """the cheap pre-test of an ordinary sign-off (no container, a few hashes): the signed database is plainly the flow's own output
+    of the router database -- 5_2_route.odb still is what the route log names, no ECO tool left a router copy or a receipt, every
+    fill checkpoint present is the one its log names, and 6_final.odb was written inside the flow's own report step.  Such a
+    database is not digested (9.9 GB / 17 min at 957 MB, beyond the budget at 2 GB): the verdict is the router's record, as before."""
+    base, odb, lg = Path(base), Path(odb), route_log(base)
+    rep = lg and lg.with_name("6_report.log")
+    if not rep or not rep.is_file() or (odb.name, odb.resolve().parent) != ("6_final.odb", base.resolve()):
+        return False
+    if Path(seed["path"]).name != "5_2_route.odb" or "receipt" in seed["anchor"] or (base / ROUTED_COPY).exists() or receipts(base):
+        return False
+    for stage in ("5_3_fillcell", "6_1_fill"):
+        f, log = base / (stage + ".odb"), lg.with_name(stage + ".log")
+        if f.is_file():
+            h = re.findall(r"^%s\s+\.odb\s+\S+\s+\S+\s+([0-9a-f]{20})\s*$" % stage, log.read_text(errors="replace") if log.is_file() else "", re.M)
+            if not h or not _hash(f, "sha1").startswith(h[-1]):
+                return False
+    return Path(seed["path"]).stat().st_mtime <= odb.stat().st_mtime <= rep.stat().st_mtime + 2
 
 
 def record_paths(base, kit):
@@ -687,6 +712,9 @@ def bind(odb, base, kit, report_drc, report_source, out, image, docker="sudo doc
                 except OSError:
                     pass
             return done("BOUND-RECEIPT", drc, "receipt for these DB bytes: %s %s" % (r["kind"], r["path"]), r["added"])
+        if seed and flow_unedited(base, odb, seed):
+            b["note"] = "final DB is the flow's own output of the router DB (%s): no sign of an edit, geometry not compared" % seed["anchor"]
+            return done(RULE.FLOW, None, b["note"])
         work = (Path(out) / "route_binding").resolve()
         s = Session(work, image, docker, runner, mem_cap_gb(), deadline)
         if seed:
@@ -718,6 +746,8 @@ def bind(odb, base, kit, report_drc, report_source, out, image, docker="sudo doc
             return done("RECHECKED", count, "final DB differs from the router DB (%s): check_drc added %d markers, %d open nets"
                         % (",".join(sorted(d.get("difference") or {})), n, o["open"]), n)
         why = "%s, no binding receipt" % why
+        if os.environ.get("OT_ROUTE_BIND_ITER0", "").strip() != "1":      # report-only and costly (module doc): on request
+            return unbound("%s; router iteration 0 runs on request only (OT_ROUTE_BIND_ITER0=1) and is report-only" % why)
         tool = tool_sha()
         prior = previous_iter0(base, kit, b["odb_sha256"], image, tool)
         if prior:
@@ -732,6 +762,7 @@ def bind(odb, base, kit, report_drc, report_source, out, image, docker="sudo doc
             if report_drc is None:
                 b["report_source"] = "router iteration 0"
             bad = old_b["iter0"]["bad"]
+            b["note"] = ITER0_NOTE % bad
             return done(RULE.ITER0, max(bad, report_drc or 0), "router iteration 0 of these bytes reused from %s: %d findings"
                         % (p, bad))
         work.mkdir(parents=True, exist_ok=True)
@@ -749,6 +780,7 @@ def bind(odb, base, kit, report_drc, report_source, out, image, docker="sudo doc
                           markers_exempt=r["exempt"], exempt_nets=r["exempt_nets"], first=r["first"], measured=r["measured"],
                           open_nets=o.get("open"), bad=bad, evidence=None)
         b["antenna"], b["antenna_source"] = r["antenna"], "check_antennas on the final database (iteration 0 session)"
+        b["note"] = ITER0_NOTE % bad
         if report_drc is None:
             b["report_source"] = "router iteration 0"
         how = "detailed_route -droute_end_iter 0 on the final DB (%s, M2-%s): %d markers (%d clock/NDR M1/M2 exempt), %s open nets" \

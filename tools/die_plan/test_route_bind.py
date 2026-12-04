@@ -188,7 +188,7 @@ class Kit:
         self.n += 1
         out = self.tmp / ("out%d" % self.n)
         e = dict(os.environ, OT_SIGNOFF_PROFILE="minimal", OT_AUTO_EXPORT="0", OT_NOMCAP="0", OT_FLOW_TAG="flow-20261203-a",
-                 OT_ROUTE_CACHE="0", OT_RECHECK_MEM_GB="7")
+                 OT_ROUTE_CACHE="0", OT_RECHECK_MEM_GB="7", OT_ROUTE_BIND_ITER0="1")
         e.update(env)
         subprocess.run([sys.executable, str(Path(tools or HERE) / "signoff.py"), "run", "--base", str(base or self.base), "--kit", str(self.kit),
                         "--out", str(out), "--docker", "%s %s" % (sys.executable, self.docker)], env=e, capture_output=True, text=True, timeout=300)
@@ -275,7 +275,10 @@ def test_without_a_router_checkpoint_one_router_iteration_measures_the_database(
     k = Kit(tmp_path)
     odb(k.base / "6_final.odb", iter0=MARK % 1 + MARK % 2 + MARK % 3)
     rec, c = k.signoff()
-    assert (c["verdict"], c["count"], c["binding"]) == ("FAIL", 3, "RECHECKED-ROUTER-ITER0") and blocked(rec)
+    assert (c["verdict"], c["count"], c["binding"]) == ("PASS", 0, "RECHECKED-ROUTER-ITER0") and drc_clear(rec)      # report only
+    assert c["iter0"]["bad"] == 3 and "3 findings, REPORT ONLY" in c["note"]
+    rec, c = k.signoff(env=dict(OT_ROUTE_BIND_ITER0=""))                       # the default: not even run
+    assert unmeasured(rec, c, 0, "router iteration 0 runs on request only") and "/w/iter0.tcl" not in k.sessions()[2:]
     k = Kit(tmp_path / "b")
     odb(k.base / "6_final.odb")
     rec, c = k.signoff()
@@ -288,7 +291,7 @@ def test_a_replaced_router_checkpoint_is_not_a_seed(tmp_path):
     p = odb(k.base / "5_2_route.odb", extra_path="NEW M2 ( 270 135 ) RECT ( -23 -9 0 9 )", iter0=MARK % 1)     # edited in place
     (k.base / "6_final.odb").write_bytes(p.read_bytes())
     rec, c = k.signoff()
-    assert (c["verdict"], c["count"], c["binding"]) == ("FAIL", 1, "RECHECKED-ROUTER-ITER0")
+    assert (c["verdict"], c["count"], c["binding"]) == ("PASS", 0, "RECHECKED-ROUTER-ITER0") and c["iter0"]["bad"] == 1
     assert "not an anchored router output" in rec["route"]["binding"]["iter0"]["why_no_seed"]
 
 
@@ -316,7 +319,7 @@ def hooked(tmp_path, body, prehook):
 def test_an_editing_post_route_hook_without_a_pre_hook_database_is_not_a_seed(tmp_path):
     k, _, _ = hooked(tmp_path, "set w [odb::dbWire_create $net]\n", False)
     rec, c = k.signoff()
-    assert (c["verdict"], c["count"], c["binding"]) == ("FAIL", 1, "RECHECKED-ROUTER-ITER0")
+    assert (c["verdict"], c["count"], c["binding"]) == ("PASS", 0, "RECHECKED-ROUTER-ITER0") and c["iter0"]["bad"] == 1
     assert "post-route hook hook.tcl may have edited" in rec["route"]["binding"]["iter0"]["why_no_seed"]
 
 
@@ -416,7 +419,7 @@ def test_a_receipt_without_evidence_or_for_other_bytes_is_not_believed(tmp_path)
     (k.base / "route_binding.json").write_text(json.dumps(dict(schema="opentallas.route_binding.v1", entries=[
         dict(kind="router", odb_sha256=sha(p), drc=0, tool="t"), dict(kind="signoff", state="RECHECKED", odb_sha256="0" * 64, drc=0)])))
     rec, c = k.signoff()
-    assert (c["verdict"], c["count"], c["binding"]) == ("FAIL", 1, "RECHECKED-ROUTER-ITER0")
+    assert (c["verdict"], c["count"], c["binding"]) == ("PASS", 0, "RECHECKED-ROUTER-ITER0") and c["iter0"]["bad"] == 1
 
 
 def test_router_receipt_refuses_a_count_its_report_does_not_hold(tmp_path):
@@ -455,7 +458,7 @@ def test_resign_after_the_checkpoint_is_gone_uses_the_previous_record_of_the_sam
     for x in k.base.glob("route_binding*"):
         x.unlink()
     rec, c = k.signoff()
-    assert (c["verdict"], c["count"], c["binding"]) == ("FAIL", 1, "RECHECKED-ROUTER-ITER0")
+    assert (c["verdict"], c["count"], c["binding"]) == ("PASS", 0, "RECHECKED-ROUTER-ITER0") and c["iter0"]["bad"] == 1
 
 
 def test_a_record_copy_is_never_written_beside_its_database(tmp_path):
@@ -632,10 +635,10 @@ def test_a_clean_router_iteration_that_changes_nothing_measures_zero_and_is_reus
     assert len(k.sessions()) == n and c["iter0"]["reused_from"].endswith("signoff_1/signoff.json")
 
 
-def test_router_iteration_markers_fail_even_when_the_iteration_edits(tmp_path):
+def test_router_iteration_markers_are_reported_even_when_the_iteration_edits(tmp_path):
     k, f = noseed(tmp_path, iter0=MARK % 1 + MARK % 2 + MARK % 3, iter0_edit=True)
     rec, c = k.signoff()
-    assert (c["verdict"], c["count"]) == ("FAIL", 3)
+    assert (c["verdict"], c["count"], c["iter0"]["bad"]) == ("PASS", 0, 3)
 
 
 def result(a, b, lef=LEF, tech=TECH, **kw):
@@ -792,7 +795,23 @@ CLOSE = "- c + USE SIGNAL + ROUTED M2 ( 54 156 ) ( 270 156 ) ;"        # 3 nm ab
 def test_the_exemption_needs_database_attributes_and_a_measured_legal_gap(tmp_path, mark, special, kw, count):
     k, f = noseed(tmp_path, iter0=mark, special=special, **kw)
     rec, c = k.signoff()
-    assert c["count"] == count and c["verdict"] == ("FAIL" if count else "PASS"), c
+    assert c["iter0"]["bad"] == count and (c["verdict"], c["count"]) == ("PASS", 0), c
+
+
+def test_the_flows_own_output_is_not_digested(tmp_path):
+    """the ordinary sign-off: router database anchored, fill checkpoint as logged, 6_final.odb from the report step -> no container"""
+    k = Kit(tmp_path, errors=2)
+    k.router()
+    fill = odb(k.base / "6_1_fill.odb", fillers=2)
+    (k.logs / "6_1_fill.log").write_text("6_1_fill                  .odb           31           1519 %s\n" % hashlib.sha1(fill.read_bytes()).hexdigest()[:20])
+    f = odb(k.base / "6_final.odb", fillers=2, drc=MARK % 1)
+    (k.logs / "6_report.log").write_text("6_report                                 40            405                  N/A\n")
+    rec, c = k.signoff()
+    assert (c["verdict"], c["count"], c["binding"]) == ("FAIL", 2, "FLOW-UNEDITED") and "warn" not in c and not k.sessions()
+    assert "no sign of an edit" in c["note"] and not list(k.base.glob("route_binding*"))
+    os.utime(f, (time.time() + 60,) * 2)                                   # written after the flow's report step: compared as before
+    rec, c = k.signoff()
+    assert c["binding"] == "BOUND-GEOMETRY" and k.sessions() == ["/w/route_digest.py"]
 
 
 def sealed(cmd, kit):

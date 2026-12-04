@@ -2332,10 +2332,13 @@ def io_constraints_tcl(pin_regions: list[dict[str, str]], exhaustive: bool = Fal
 def wrap_post_route_hook(case: Path) -> None:
     """SIGNOFF-INTEG A: save the router's database before a POST_DETAIL_ROUTE hook (tools/die_plan/route_prehook.py)."""
     import importlib.util
-    spec = importlib.util.spec_from_file_location("route_prehook_abi3", Path(__file__).resolve().parent / "die_plan" / "route_prehook.py")
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    module.wrap_new_kit(case, force=True)           # a hook that cannot be wrapped (--orfs-var expression) stops the build
+    try:
+        spec = importlib.util.spec_from_file_location("route_prehook_abi3", Path(__file__).resolve().parent / "die_plan" / "route_prehook.py")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        module.wrap_new_kit(case, force=True)       # a hook that cannot be wrapped is reported; the build goes on
+    except Exception as exc:  # noqa: BLE001 - protective only
+        print(f"OT_PREHOOK not applied: {type(exc).__name__}: {exc}", flush=True)
 
 
 def resolve_floorplan(
