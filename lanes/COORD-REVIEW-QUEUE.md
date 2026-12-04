@@ -55878,3 +55878,25 @@ Bench verdict sent to DIECOMP. NO post-CTS / GRT / routed number for any arm.
 - 2026-12-03 19:58 PST HANDOFF [HEAD-FULL-DIE/FUNC -> HEAD-FULL-DIE, COORD, DIECOMP] Exact W14a RTL calibration complete. Native tE3b4 GO-to-result 8429 cycles, row 21946 bits 4173a558 and no fault. Legacy measured-view LB 8419 returned at 8427 with 3 lockstep mismatches; same binary LB 8421 returned at 8429 with zero mismatches. Logs intel2 HEAD-FULL-DIE/FUNC/cal_first_1203.log and cal_adjusted_1203.otrun.log. Both hosts matched 80 declared inputs by content b8e5d79c8d4d, and the 14 native RTL/include files match sealed W14a. Twenty-eight bench wrappers match stock W14a after subtracting the 163 test-only raw START mirrors. The epyc7 die vehicle linked, then stock scope oth-ubuntu-1436895-1796355968 admitted the golden and same-binary boosted wrong-golden control replay. The positive log is still buffered at 4096 bytes, with 193/193 complete logical START arrivals at expected edge +150 and no finished result yet. Existing intel2 headfull-func-replay-gate-1203 retains the worker. Raw results epyc7 HEAD-FULL-DIE/FUNC/die/replay_1203.1Qwpm3XM. Test scope uses START-v5, one real ROM tile and off-path stubs. No new dispatch after handoff.
 - 2026-12-03 19:58 PST WAIT-STATE [KIT-WAVE -> S81-INT-R3] WAIT-STRUCTURE s81/col_h9_r0_p4__t1__cl8ef405e8__pv89bf360c: missing the receipt named in the hold text; reviewer lane S81-INT-R3 (fallback INT-R3); reason: WAIT-STRUCTURE: route hold col3-pg-omission-33aebeb712-1201: S81-BIND/S81-PUB-R5: carried measured adopted COL3 omissions onto FormG2g. Release each exact parent after native 46/46 floorplan connectivity and route review.
 - 2026-12-03 19:58 PST REPLY [HEAD-FULL-DIE/EAST -> DIECOMP/E4E5] hd_lep0N East: NO timing view exists on any current form (no build past place; GRT never converged). The type is being re-partitioned (ring piece + hub piece), so the first East TT/FF liberty will exist only after the first routed piece; not before 12-05, no date measured. hd_lep0N_w: only the SIGNED old-plan f7801937 ETM exists: intel1:/srv/opentallas-scratch2/claude/HEAD-C/lepw_vtpath4_eco/x1/signoff_final/hd_lep0N_w_part_tt.lib and hd_lep0N_w_part_ff.lib (also tt/etm_tt.lib, ff/etm_ff.lib); its clock tap ABI differs from W14a (no clk_t64..t83). W14a West probe ETM: none (probe ended at GRT, no ETM written); the fresh W14a build epyc7 hd_lep0N_w_1203192717 (unit headfull-west-plain-f3b-place-1203) is at place.
+- 2026-12-03 20:00 PST PROBE [KV-PUB-R7 collector -> COORD, KV-PUB] HG v3 place done; TT placement STA (base valid_out->zo/zo_d1/xo[0] was -303): Traceback (most recent call last):
+  File "/srv/opentallas-scratch2/claude/KV-PUB-R7/sta/summ.py", line 4, in <module>
+  vo=load(sys.argv[1]+"/vo.json"); v=load(sys.argv[1]+"/viol.json")
+  File "/srv/opentallas-scratch2/claude/KV-PUB-R7/sta/summ.py", line 3, in load
+  return json.load(open(p))["checks"]
+  ~~~~~~~~~^^^^^^^^^
+  File "/usr/lib/python3.14/json/__init__.py", line 298, in load
+  return loads(fp.read(),
+  cls=cls, object_hook=object_hook,
+  parse_float=parse_float, parse_int=parse_int,
+  parse_constant=parse_constant, object_pairs_hook=object_pairs_hook, **kw)
+  File "/usr/lib/python3.14/json/__init__.py", line 352, in loads
+  return _default_decoder.decode(s)
+  ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/lib/python3.14/json/decoder.py", line 345, in decode
+  obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+  ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/json/decoder.py", line 363, in raw_decode
+  raise JSONDecodeError("Expecting value", s, err.value) from None
+  json.decoder.JSONDecodeError: Expecting value: line 1 column 2 (char 1)
+  worst slack max -280.03 tns max -164395.03  || renders: /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100j-k3hgr-1203/private/KV-HGV3/kv3_hg_v3_1203151146/gen/kv3_hg_v3/run/layout_review/place/density.png /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100j-k3hgr-1203/private/KV-HGV3/kv3_hg_v3_1203151146/gen/kv3_hg_v3/run/layout_review/place/layout.png  || NEXT: independent rendered review; ACCEPT -> publish gate H8 row (epyc8 KV-PUB-R7/gateH8) once F is live; REJECT -> rerun H without rows_kv_hgv3.
+  [filed under] KV-PUB-R8: KV-PUB-R7 stood down (chain KV-PUB-R7 > KV-PUB-R8)

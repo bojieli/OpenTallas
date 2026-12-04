@@ -8,3 +8,26 @@
 - 2026-12-03 18:16 PST FINAL [KV-PUB-R8 -> COORD, next KV publisher] 18:17. KV new-wave launches are held (FLEET-R3 3219c931f22, event_pending). Do NOT publish H while it would relaunch a KV wave; keep gate H8 READY result + HG v3 evidence. Pending collectors: intel2 kv-pub-r7-gchainI-1203 (ROW-GATE H8), kv-pub-r7-hgv3collect-1203 (HG v3 PROBE; then independent rendered review), kv-boot-cl2862-watch-1203 (cl2862 route end; count only on INDEX record). HG pins restored (1ff8d8377ef); remove them only with the redesigned HG event. AUTO-ADVANCE PCIN stop confirmation still pending at 18:17 (no pcin unit on intel2).
 - 2026-12-03 18:57 PST ROW-GATE [KV-PUB-R7 -> COORD] gate H8 (inactive): READY b83884a1fd4b bind errors 0 latency 2746 fail 0 unobserved 0 [] (epyc8 /srv/opentallas-scratch2/claude/KV-PUB-R7/gateH8/gate). Publish only after F live AND HG v3 place STA + independent rendered review ACCEPT (reject: rerun without rows_kv_hgv3).
   [filed under] KV-PUB-R8: KV-PUB-R7 stood down (chain KV-PUB-R7 > KV-PUB-R8)
+- 2026-12-03 20:00 PST PROBE [KV-PUB-R7 collector -> COORD, KV-PUB] HG v3 place done; TT placement STA (base valid_out->zo/zo_d1/xo[0] was -303): Traceback (most recent call last):
+  File "/srv/opentallas-scratch2/claude/KV-PUB-R7/sta/summ.py", line 4, in <module>
+  vo=load(sys.argv[1]+"/vo.json"); v=load(sys.argv[1]+"/viol.json")
+  File "/srv/opentallas-scratch2/claude/KV-PUB-R7/sta/summ.py", line 3, in load
+  return json.load(open(p))["checks"]
+  ~~~~~~~~~^^^^^^^^^
+  File "/usr/lib/python3.14/json/__init__.py", line 298, in load
+  return loads(fp.read(),
+  cls=cls, object_hook=object_hook,
+  parse_float=parse_float, parse_int=parse_int,
+  parse_constant=parse_constant, object_pairs_hook=object_pairs_hook, **kw)
+  File "/usr/lib/python3.14/json/__init__.py", line 352, in loads
+  return _default_decoder.decode(s)
+  ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/lib/python3.14/json/decoder.py", line 345, in decode
+  obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+  ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/json/decoder.py", line 363, in raw_decode
+  raise JSONDecodeError("Expecting value", s, err.value) from None
+  json.decoder.JSONDecodeError: Expecting value: line 1 column 2 (char 1)
+  
+  worst slack max -280.03 tns max -164395.03  || renders: /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100j-k3hgr-1203/private/KV-HGV3/kv3_hg_v3_1203151146/gen/kv3_hg_v3/run/layout_review/place/density.png /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100j-k3hgr-1203/private/KV-HGV3/kv3_hg_v3_1203151146/gen/kv3_hg_v3/run/layout_review/place/layout.png  || NEXT: independent rendered review; ACCEPT -> publish gate H8 row (epyc8 KV-PUB-R7/gateH8) once F is live; REJECT -> rerun H without rows_kv_hgv3.
+  [filed under] KV-PUB-R8: KV-PUB-R7 stood down (chain KV-PUB-R7 > KV-PUB-R8)
