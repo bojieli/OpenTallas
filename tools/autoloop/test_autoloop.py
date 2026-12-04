@@ -260,6 +260,38 @@ class T(unittest.TestCase):
         lp = A.Loop("QC", "col_x", "/k", "h", self.root / "state", self.allow, str(self.fam), self.w, self.root / "tree")
         self.assertEqual([lp.run(), lp.run(), lp.run()], [A.ERROR, A.ERROR, A.STUCK])
 
+    def test_measure_stages_readonly_runtime_and_isolates_batch_attempts(self):
+        import subprocess
+        from unittest.mock import patch
+
+        source = self.root / "source"
+        tool = source / "autoloop"
+        tool.mkdir(parents=True)
+        (tool / "classify.py").write_text("")
+        tool.chmod(0o555)
+        tcl = source / "die_plan"
+        tcl.mkdir()
+        for name in ("tt_setup_repair.tcl", "tt_path_dump.tcl", "loop_strip.tcl"):
+            (tcl / name).write_text(name)
+        bin_dir = self.root / "bin"
+        bin_dir.mkdir()
+        (bin_dir / "ssh").write_text('#!/bin/bash\nexec bash -c "${@: -1}"\n')
+        (bin_dir / "ot-run").write_text('#!/bin/bash\nwhile [[ $1 != --dir ]]; do shift; done\ntest -f "$2/tool/classify.py" && cp "$2/die_plan/tt_setup_repair.tcl" "$2/out/summary.tsv"\n')
+        for name in ("ssh", "ot-run"):
+            (bin_dir / name).chmod(0o755)
+        env = dict(os.environ, PATH=str(bin_dir) + ":" + os.environ["PATH"])
+        driver = self.root / "driver"
+        st = {"die": "KV", "type": "t", "iter": 0, "kit": {"host": "epyc10", "dir": "/k"}}
+        with patch.object(A, "DRIVER", driver):
+            for stamp in ("old", "new"):
+                jobdir = self.root / "batch" / stamp / "KV" / "t" / "measure1"
+                jobdir.mkdir(parents=True)
+                result = subprocess.run(["bash"], input=A.measure_script(st, jobdir, tool),
+                                        text=True, env=env, capture_output=True)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual((jobdir / "summary.tsv").read_text(), "tt_setup_repair.tcl")
+        self.assertEqual(len(list((driver / "KV" / "t").iterdir())), 2)
+
     def test_scripts_are_valid_bash(self):
         import subprocess
         st = {"die": "QC", "type": "t", "iter": 0, "kit": {"host": "epyc7", "dir": "/k with space"}}
