@@ -139,19 +139,35 @@ def set_tap_dates(se_d, p_d, pio_se_move=0):
     """move P_ARR with the P-tap depth (and PIO by pio_se_move per SE-tap edge); idempotent relative to what is applied"""
     global SVC_SETAP_D, SVC_PTAP_D, P_ARR, PIO_TAP
     P_ARR += int(p_d) - SVC_PTAP_D
-    PIO_TAP = int(pio_se_move) * int(se_d)
+    PIO_TAP = int(pio_se_move) * (int(se_d) + globals().get('SVC_LTAP_D', 0))
     SVC_SETAP_D, SVC_PTAP_D = int(se_d), int(p_d)
 set_tap_dates(int(os.environ.get('OT_SVC_SETAP_D', '0')), int(os.environ.get('OT_SVC_PTAP_D', '0')), int(os.environ.get('OT_SVC_PIO_SE_MOVE', '0')))
 # AUTOLOOP (12-03): the schedule reads the depths the bound die was built with.  --svc-asbuilt FILE (or env OT_SVC_ASBUILT)
 # names the as-built manifest whose defines carry OT_SVC_ATT_K / OT_SVC_SETAP_D / OT_SVC_PTAP_D; unset = nothing changes.
+# FUND-SVC (12-03) leaf-in stages (rtl `OT_SVC_LTAP_D, dsdv_svc_rs g_ltap, uniform on all slices): every score-exchange
+# output (the SE tap beats and the P root beats) leaves LTAP edges later, so P_ARR + LTAP.  The SE rows and the P read keep
+# their relation only if PIO moves with them (OT_SVC_PIO_SE_MOVE = 1: PIO + SETAP + LTAP); the default is no PIO move, as
+# for the SE tap, and is qualified by the bench.  Env OT_SVC_LTAP_D or lower_svc --svc-ltap-d.
+SVC_LTAP_D = 0
+def set_ltap_dates(d, pio_se_move=0):
+    """move P_ARR (and PIO by pio_se_move per edge) with the leaf-in depth; idempotent relative to what is applied"""
+    global SVC_LTAP_D, P_ARR, PIO_TAP
+    P_ARR += int(d) - SVC_LTAP_D
+    SVC_LTAP_D = int(d)
+    PIO_TAP = int(pio_se_move) * (SVC_SETAP_D + SVC_LTAP_D)
+set_ltap_dates(int(os.environ.get('OT_SVC_LTAP_D', '0')), int(os.environ.get('OT_SVC_PIO_SE_MOVE', '0')))
 def depths_from_asbuilt(path):
     """-> {'ATT_K', 'SETAP_D', 'PTAP_D'} of an as-built manifest's define list (0 where absent)"""
     have = dict(str(d).partition('=')[::2] for d in json.loads(Path(path).read_text()).get('defines', []))
-    return {k: int(have.get('OT_SVC_' + k) or 0) for k in ('ATT_K', 'SETAP_D', 'PTAP_D')}
+    d = {k: int(have.get('OT_SVC_' + k) or 0) for k in ('ATT_K', 'SETAP_D', 'PTAP_D')}
+    if have.get('OT_SVC_LTAP_D'):
+        d['LTAP_D'] = int(have['OT_SVC_LTAP_D'])   # present only when built with it
+    return d
 def apply_asbuilt_dates(path):
     d = depths_from_asbuilt(path)
     set_att_k(d['ATT_K'])
     set_tap_dates(d['SETAP_D'], d['PTAP_D'], int(os.environ.get('OT_SVC_PIO_SE_MOVE', '0')))
+    set_ltap_dates(d.get('LTAP_D', 0), int(os.environ.get('OT_SVC_PIO_SE_MOVE', '0')))
     return d
 # S10-SVC UATT-LOOP (12-02) attention loop relief (rtl `OT_SVC_ATT_LOOPX, dsdv_svc_att).  L1: the P-feed enable is issued LX_PE_N
 # cycles ahead and relayed, so the GO word needs PO >= LX_PE_N + 1 (rtl fault 31).  L5 / L6 / L1 / L2 move no date.  Off by
@@ -1391,6 +1407,7 @@ def main(argv=None):
     ap.add_argument('--tag', type=lambda x: int(x, 0), default=0)
     ap.add_argument('--svc-setap-d', type=int, default=None, help='SE-tap depth (rtl -DOT_SVC_SETAP_D); see set_tap_dates')
     ap.add_argument('--svc-ptap-d', type=int, default=None, help='P-tap depth (rtl -DOT_SVC_PTAP_D): P_ARR + D')
+    ap.add_argument('--svc-ltap-d', type=int, default=None, help='score-exchange leaf-in depth (rtl -DOT_SVC_LTAP_D): P_ARR + D')
     ap.add_argument('--svc-cut-k', type=int, default=None,
                     help='uniform attention-cut depth K on all 16 slices (rtl -DOT_SVC_ATT_K=K): P_ARR / PV_LAT / SOT_W_LAT + 2K; default env OT_SVC_ATT_K else 0')
     ap.add_argument('--svc-loopx', action='store_true', help='rtl -DOT_SVC_ATT_LOOPX build: apply its compiler rules (see set_loopx)')
@@ -1417,7 +1434,10 @@ def main(argv=None):
     if a.svc_loopx and not SVC_LX_PE_N:
         set_loopx(3)
     if a.svc_setap_d is not None or a.svc_ptap_d is not None:
-        set_tap_dates(SVC_SETAP_D if a.svc_setap_d is None else a.svc_setap_d, SVC_PTAP_D if a.svc_ptap_d is None else a.svc_ptap_d)
+        set_tap_dates(SVC_SETAP_D if a.svc_setap_d is None else a.svc_setap_d, SVC_PTAP_D if a.svc_ptap_d is None else a.svc_ptap_d,
+                      int(os.environ.get('OT_SVC_PIO_SE_MOVE', '0')))
+    if a.svc_ltap_d is not None:
+        set_ltap_dates(a.svc_ltap_d, int(os.environ.get('OT_SVC_PIO_SE_MOVE', '0')))
     owner_epoch = None if a.owner_epoch == 'none' else int(a.owner_epoch)
     sched = json.loads(Path(a.sched).read_text()) if a.sched else None
     die = None

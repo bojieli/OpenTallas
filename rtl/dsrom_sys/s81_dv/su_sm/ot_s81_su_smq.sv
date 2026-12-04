@@ -152,6 +152,35 @@ module ot_s81_su_smq #(
     reg         ufs, ovf, dn;
     wire        se_ev = ev_q && jkind == K_SE;
     wire        hi = (MUT == 2) ? ~g[0] : g[0];
+`ifdef OT_SVC_SMW_LA
+    // FUND-SVC OT_SVC_SMW_LA (0 added cycles): the row select ov_q and the half select (the head strap bit g[0], which
+    // synthesis had merged into one far flop) get one kept copy per 64 b of w_d: same D, same edge, same value, 64
+    // loads instead of 512 behind one select.
+    generate for (genvar wk = 0; wk < 8; wk = wk + 1) begin : g_wsel
+        wire ov_c, g0_c;
+        ot_hdc_v41x_kreg #(.W(1), .R(1)) u_ov (.clk(clk), .rst_n(rst_n), .d(o_vi), .q(ov_c));
+        ot_hdc_v41x_kreg #(.W(1), .R(0)) u_g0 (.clk(clk), .rst_n(rst_n), .d(cfg_g[0]), .q(g0_c));
+`ifdef OT_SVC_SMW_LA_MUT_W
+        wire hc = (MUT == 2 || wk == 3) ? ~g0_c : g0_c;   // bench negative control: copy 3 swaps the half
+`else
+        wire hc = (MUT == 2) ? ~g0_c : g0_c;
+`endif
+        wire [63:0] od_s = od_q[64 * (wk % 4) +: 64];
+        always @(posedge clk) begin
+            if (ov_c) w_d[64*wk +: 64] <= (hc == (wk >= 4)) ? od_s : 64'd0;
+            else w_d[64*wk +: 64] <= ed_q[64*wk +: 64];
+        end
+    end endgenerate
+    always @(posedge clk) begin
+        if (ov_q) begin
+            w_a <= obase + oc[13:0] * 14'd8 + {11'd0, g[3:1]};
+            w_m <= hi ? 16'hFF00 : 16'h00FF;
+        end else begin
+            w_a <= obase + oc[13:0] * 14'd16 + {10'd0, g};
+            w_m <= 16'hFFFF;
+        end
+    end
+`else
     always @(posedge clk) begin
         if (ov_q) begin
             w_a <= obase + oc[13:0] * 14'd8 + {11'd0, g[3:1]};
@@ -163,6 +192,7 @@ module ot_s81_su_smq #(
             w_d <= ed_q;
         end
     end
+`endif
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin w_v <= 0; oc <= 0; ufs <= 0; ovf <= 0; dn <= 0; o_fu <= 0; o_fo <= 0; o_alive <= 0; o_den <= 0; o_rjid <= 0; end
         else begin

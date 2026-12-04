@@ -90,6 +90,17 @@ module dsdv_sm_so_target #(
     wire [13:0] expected_a = obase + 14'(8*nw) + {11'd0, hd[3:1]};
     wire [15:0] expected_m = hd[0] ? 16'hff00 : 16'h00ff;
     wire [255:0] payload = hd[0] ? wp_d[511:256] : wp_d[255:0];
+`ifdef OT_SVC_SMW_LA
+    // FUND-SVC OT_SVC_SMW_LA (0 added cycles): the SO write enable's cone is the state loop nw -> expected_a -> compare
+    // -> bad -> write_ok -> nw.  The expected address obase + 8 nw + hd[3:1] and the window compare against
+    // first / last edge are kept as flops formed from the next state (obase / first / last load from cp on the config
+    // edge, nw and the address step on write_ok), so the data cycle is an equality and an OR.  bad[1] leaves the write
+    // enable: it needs cp_v, and cp_v with an active target is bad[0] already (idle: write_ok needs active).
+    reg [13:0] exp_q;
+    reg out_win_q;
+    wire cfg_take = cp_v && !active;
+    wire [16:0] cyc_n = {1'b0, cyc} + {16'd0, active};
+`endif
     reg [11:0] bad;
     always @* begin
         bad = 0;
@@ -112,10 +123,18 @@ module dsdv_sm_so_target #(
             if (phase == 1) begin
                 if (wp_m != 16'hffff || wp_st[11:4] != se_jid) bad[5] = 1;
             end else if (phase == 2) begin
+`ifdef OT_SVC_SMW_LA
+                if (nw >= 32 || wp_a != exp_q) bad[6] = 1;
+`else
                 if (nw >= 32 || wp_a != expected_a) bad[6] = 1;
+`endif
                 if (wp_m != expected_m && MUT != 1) bad[7] = 1;
                 if (wp_st[11:4] != so_jid || !wp_st[2] || |wp_st[1:0]) bad[8] = 1;
+`ifdef OT_SVC_SMW_LA
+                if (out_win_q) bad[9] = 1;
+`else
                 if (cyc < first_edge || cyc > last_edge) bad[9] = 1;
+`endif
                 if (nw < 32 && seen[nw[4:0]]) bad[6] = 1;
             end
         end
@@ -125,7 +144,39 @@ module dsdv_sm_so_target #(
     end
     wire bad_now = |bad;
     assign fault = |fault_code;
+`ifdef OT_SVC_SMW_LA
+    wire write_ok = wp_v && active && phase == 2 && !fault && !(|{bad[11:2], bad[0]});
+`ifdef OT_SVC_SMW_LA_MUT
+    wire [13:0] exp_init = cp[77:64];                 // bench negative control: the head offset is dropped
+`else
+    wire [13:0] exp_init = cp[77:64] + {11'd0, hd[3:1]};
+`endif
+    always @(posedge clk) begin
+        if (cfg_take) exp_q <= exp_init;
+        else if (write_ok) exp_q <= exp_q + 14'd8;
+        if (cfg_take) out_win_q <= cp[63:48] != 16'd0;    // cyc = 0 on the next edge: inside only if first = 0
+        else out_win_q <= cyc_n[15:0] < first_edge || cyc_n[15:0] > last_edge;
+    end
+`ifndef SYNTHESIS
+    wire write_ref = wp_v && active && phase == 2 && !fault && !bad_now;
+    integer smw_gap, smw_min;
+    always @(posedge clk) begin
+        if (rn && write_ok !== write_ref) $display("SMW_LA_MISMATCH %m t=%0t ok=%b ref=%b", $time, write_ok, write_ref);
+        if (rn && wp_v && active && phase == 2 && (exp_q !== expected_a ||
+            out_win_q !== (cyc < first_edge || cyc > last_edge)))
+            $display("SMW_LA_MISMATCH %m t=%0t exp=%h ref=%h out_win=%b cyc=%0d", $time, exp_q, expected_a, out_win_q, cyc);
+        // row cadence of the SO writes (information)
+        if (!rn || cfg_take) begin smw_gap <= 0; smw_min <= 1000000; end
+        else if (wp_v && phase == 2) begin
+            if (nw != 0 && smw_gap < smw_min) smw_min <= smw_gap;
+            smw_gap <= 1;
+        end else smw_gap <= smw_gap + 1;
+        if (rn && active && cyc == retire_edge) $display("SMW_CADENCE %m rows=%0d min_gap=%0d", nw, smw_min);
+    end
+`endif
+`else
     wire write_ok = wp_v && active && phase == 2 && !fault && !bad_now;
+`endif
     wire rce = reading && active;
     wire [63:0] rq [0:3];
     genvar b;
