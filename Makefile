@@ -101,6 +101,7 @@ check-figures: check-evidence-grades check-prose-figures check-prose-coverage ch
 check-s81-frames:
 	python3 tools/s81_dv/frame_schedule_fresh.py
 	python3 tools/s81_dv/frame_plan_regen.py
+	python3 tools/s81_dv/test_frame_band_macro_sizes.py
 
 # Speculative decoding as an ADDITIVE layer over the roofline artifacts that
 # already exist.  `tools/run_speculative_roofline.py` READS
