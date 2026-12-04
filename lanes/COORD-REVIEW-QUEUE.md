@@ -59513,3 +59513,4 @@ FAILED [AUTOPILOT 12e65826063a] 2026-12-04 03:20:09 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-04 04:08 PST HOST-UP epyc8 after 7 min
 - 2026-12-04 04:08 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> K2, COORD; cc FP-CONVERGE-KV] 2 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): KV kv3_pv_v2 PLACE-GP 49h05m epyc13:/srv/opentallas-scratch2/claude/K2/s_kv3_pv_v2/work/gen/kv3_pv_v2/vis_review/place-gp-1202-0245PST | KV kv3_pv_v3 PLACE-GP 48h35m epyc9:/srv/opentallas-scratch2/claude/K2/e9_kv3_pv_v3/work/gen/kv3_pv_v3/vis_review/place-gp-1202-0330PST
   [redirect] K2 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-04 04:08 PST HOST-UP epyc8 after 8 min
