@@ -7,6 +7,11 @@ Thin driver, no new solver.  Steps:
   3 reseat   move stage clusters that are off a free flop bay (from DIE-INTEG reseat.py, 12-01; uses the resolver Placer)
   4 check    provider check, bay audit per type, origins / ring windows on the same arrivals, ops files (row_gate.apply_ops)
 Arrivals are inputs: a placement from step 3 is NOT re-timed on built taps of its own sites.  Nothing is adopted.
+
+PASS ORDER (STRATEGY RULINGS-HEAD-2, 2026-12-03): run this START pass FIRST, then tools/diecomp/count_align.py, from ONE set of
+built arrivals -- the ring constants K depend on the START tree, so the two are one solve on one built clock.
+Limits: the placer checks that a flop bay is free, not the rail orientation of its row; about half of the W14a flops need the
+die cell flipped (FS), and the manifest does not carry the orientation.
 """
 import argparse
 import collections
