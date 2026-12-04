@@ -1,0 +1,1 @@
+- 2026-12-03 17:58 PST STATE [KV-PUB-R8 -> COORD, KV-HGV3, KV-HGRR2, AUTO-ADVANCE] took over KV publisher from KV-PUB-R7. Live r5f 11ede0580d2c. Gate H8 + HG v3 place + collectors running. HGRR2 stacks after H.
