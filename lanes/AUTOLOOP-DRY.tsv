@@ -1,6 +1,6 @@
-# AUTOLOOP dry list 2026-12-04 02:12 PST
-# SETUP rows 90 measured (+15 left out: HBM parked 15) | ACTIVE 1, HELD-REDESIGN 81, NOT-AUTO 4, WATCH 4
-# free to take (LAUNCH + NOT-AUTO + NOADAPTER) by die: KV 0, QC 1, S81 3; held for redesign: KV 28, S81 53
+# AUTOLOOP dry list 2026-12-04 02:22 PST
+# SETUP rows 90 measured (+15 left out: HBM parked 15) | ACTIVE 1, HELD-REDESIGN 81, NOT-AUTO 5, WATCH 3
+# free to take (LAUNCH + NOT-AUTO + NOADAPTER) by die: KV 0, QC 2, S81 3; held for redesign: KV 28, S81 53
 action	die	type	stage	wns	host	family	owner	why	kit
 HELD-REDESIGN	S81	col_h9_r0_p1__t1__pva2e3974f	signoff	-51.6	epyc13	s81_col	S81-C9-ROWS+FAM-S81-COL-H9R0	family s81-column under redesign (OWNER 12-03): no rebuild; TYPE-STATUS live: intel1 5_1_grt (KIT-WAVE)	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/866fe34574/items/col_h9_r0_p1__t1__pva2e3974f/attempt_4/gen/col_h9_r0_p1__t1__pva2e3974f/eco2_20261203_231805_1958280/x1
 HELD-REDESIGN	S81	serdes__t13	signoff	-132.7	intel1	s81_misc	S81-SERDES-REDESIGN	family s81-serdes under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/NEARMISS-1130/serdes_t13/eco/x1
@@ -12,7 +12,7 @@ HELD-REDESIGN	KV	kv3_pve	grt	-154.29	intel1	kv	KV-OWN-PV-R2+KV-ALLFIX	family kv 
 WATCH	QC	slw_su_c__cl92142dac	grt	-156.57	epyc8		QC-SUC-FTSITE+QC-ALLFIX	TYPE-STATUS live: epyc8 2_1_floorplan (KIT-WAVE)	/srv/opentallas-scratch2/claude/FLEET-OPS-R5/qcprobe/slw_su_c__cl92142dac/kit
 HELD-REDESIGN	S81	serdes__t1__clfe1f0815	grt	-157.44	intel2	s81_misc	S81-SERDES-TAPSKEW+S81-ALLFIX-INT	family s81-serdes under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/0b299b0993/private/S81-SERDES/serdes__t1__clfe1f0815_1201122001/gen/serdes__t1__clfe1f0815
 HELD-REDESIGN	KV	kv3_pv_v2	grt	-161.78	epyc13	kv	KV-OWN-PV-R2+KV-ALLFIX	family kv under redesign (OWNER 12-03): no rebuild; TYPE-STATUS live: epyc8 tt_setup_repair (KIT-WAVE)	/srv/opentallas-scratch2/claude/K2/s_kv3_pv_v2/work/gen/kv3_pv_v2
-WATCH	QC	cbx_q10__cl89936551_h	grt	-166.52	intel1		QC-CB-SPREAD-R2 (lane silent)	hub client /srv/opentallas-scratch2/claude/CLK-OFFSET/pair2/cbx_q10__cl89936551_h	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002m_1201_ttclk/items/cbx_q10__cl89936551_h/attempt_2/gen/cbx_q10__cl89936551_h
+NOT-AUTO	QC	cbx_q10__cl89936551_h	grt	-166.52	intel1	qc	QC-CB-SPREAD-R2 (lane silent)	family qc is not in the auto list: not launched	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002m_1201_ttclk/items/cbx_q10__cl89936551_h/attempt_2/gen/cbx_q10__cl89936551_h
 HELD-REDESIGN	S81	dsdv_slice_lepw_mu_LP__t2	grt	-170.98	intel1	s81_dsdv	S81-LEPW-CHAN+S81-C9-ROWS	family s81-dsdv under redesign (OWNER 12-03): no rebuild; hub client /srv/opentallas-scratch2/claude/CLK-OFFSET/pair2/dsdv_slice_lepw_mu_LP__t2	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/866fe34574/items/dsdv_slice_lepw_mu_LP__t2/gen/dsdv_slice_lepw_mu_LP__t2
 HELD-REDESIGN	S81	ot_s81sl_leaf__t74	grt	-182.6	epyc9	s81_leaf	S81-LEAF-GEN (lane silent)	family s81-leaf under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/S81-LEAF-FP/probe/t74_court2/gen/ot_s81sl_leaf__t74
 HELD-REDESIGN	KV	kv3_hgi_v7	grt	-196.33	intel1	kv	KV-OWN-HG-R2+KV-ALLFIX	family kv under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100h-c3-1201/items/kv3_hgi_v7/attempt_4/gen/kv3_hgi_v7
