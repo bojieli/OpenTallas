@@ -17,6 +17,9 @@ import sys
 from pathlib import Path
 
 
+HERE = Path(__file__).resolve().parent
+
+
 class SplitPassError(ValueError):
     pass
 
@@ -285,6 +288,151 @@ def derive_exports(plan, old_plan_path, tools, workdir, env_root):
     return json.loads(out.read_text()), log
 
 
+def restore_straps(plan, refloored, keep_type, pieces, cut_um, axis=0):
+    """count / id strap pin sites the split dropped: same strap name, the re-floored site in the piece's frame"""
+    n = 0
+    for k, tn in enumerate(pieces):
+        t, off = plan["partition_types"][tn], cut_um if k else 0.0
+        for key in ("count_straps", "id_straps"):
+            old = {x["name"]: x for x in refloored["partition_types"][keep_type].get(key, [])}
+            for strap in t.get(key, []):
+                src = old.get(strap["name"])
+                if not src or "sites_um" in strap or "sites_um" not in src:
+                    continue
+                sites = [list(p) for p in src["sites_um"]]
+                for p in sites:
+                    p[axis] = round(p[axis] - off, 6)
+                if all(0 <= p[axis] <= t["outline_um"][axis] for p in sites):
+                    strap.update(sites_um=sites, **({"layer": src["layer"]} if "layer" in src else {}))
+                    n += 1
+    return n
+
+
+def legalise_stations(t, tn, step=2.16, reach=405.0):
+    """internal station sites inside a hard core are moved to the nearest free point (least displacement, across the
+    chain first).  -> (moved rows, longest leg after)"""
+    w, h = t["outline_um"]
+    boxes = [(c["origin_um"][0], c["origin_um"][1], c["origin_um"][0] + c["outline_um"][0],
+              c["origin_um"][1] + c["outline_um"][1]) for c in t.get("hard_cores", [])]
+    taken = [tuple(p) for x in t.get("internal_stations", []) for p in x.get("regs_um", [])]
+
+    def inside(x, y):
+        return any(a - 1e-6 < x < c + 1e-6 and b - 1e-6 < y < d + 1e-6 for a, b, c, d in boxes)
+    moved, worst = [], 0.0
+    for row in t.get("internal_stations", []):
+        regs = row.get("regs_um", [])
+        for i, (x, y) in enumerate(regs):
+            if not inside(x, y):
+                continue
+            new = None
+            for k in range(1, int(max(w, h) / step) + 1):
+                d = round(k * step, 6)
+                for dx, dy in ((0, d), (0, -d), (d, 0), (-d, 0)):
+                    nx, ny = round(x + dx, 6), round(y + dy, 6)
+                    if 0 < nx < w and 0 < ny < h and not inside(nx, ny) and (nx, ny) not in taken:
+                        new = [nx, ny]
+                        break
+                if new:
+                    break
+            if not new:
+                raise SplitPassError(f"{tn}: no free site for a station of {row['conn']} at {[x, y]}")
+            moved.append({"type": tn, "conn": row["conn"], "from": [x, y], "to": new})
+            regs[i] = new
+            taken.append(tuple(new))
+        if "from_um" in row and "to_um" in row:
+            chain = [row["from_um"], *regs, row["to_um"]]
+            worst = max([worst] + [abs(a[0] - b[0]) + abs(a[1] - b[1]) for a, b in zip(chain, chain[1:])])
+    return moved, round(worst, 3)
+
+
+def apply_constant_edits(plan, edits):
+    """head_loops plan_edits [{type, inst, param, old, new}] on contents params; a value that is not `old` is an error"""
+    for e in edits:
+        hit = [c for c in plan["partition_types"][e["type"]].get("contents", []) if c["inst"] == e["inst"]]
+        if len(hit) != 1:
+            raise SplitPassError(f"{e['type']}.{e['inst']}: constant edit target not found")
+        have = hit[0].setdefault("params", {}).get(e["param"])
+        if have is not None and int(have) not in (e["old"], e["new"]):
+            raise SplitPassError(f"{e['type']}.{e['inst']}.{e['param']} is {have}, expected {e['old']}")
+        hit[0]["params"][e["param"]] = str(e["new"]) if isinstance(have, str) or have is None else e["new"]
+    return len(edits)
+
+
+def credit_loops(plan, tool, workdir, plan_path):
+    """head_loops.py derive (the credit-loop lag consumer) on the candidate: a round trip above the hard maximum is a
+    compile refusal naming the lanes; otherwise the constant it asks for is written into the plan.  -> report"""
+    import gen
+    import schema as S
+    with contextlib.redirect_stdout(io.StringIO()):
+        table = gen.latency_table(S.Plan(copy.deepcopy(plan), plan_path))
+    plan["latency"] = dict(lanes=table)
+    src, lanes, rec = (Path(workdir) / n for n in ("loops_plan.json", "loops_lanes.json", "loops_record.json"))
+    src.write_text(json.dumps(plan))
+    lanes.write_text(json.dumps(dict(lanes=table)))
+    r = subprocess.run([sys.executable, "-B", str(tool), "derive", "--plan", str(src), "--lane-cycles", str(lanes),
+                        "--out", str(rec)], capture_output=True, text=True)
+    if not rec.is_file():
+        raise SplitPassError("credit loops: " + (r.stderr or r.stdout)[-400:])
+    k = json.loads(rec.read_text())["kcred"]
+    rtt = (r.stdout.strip().splitlines() or [""])[-1]
+    if k["need"] > k["hard_max"]:
+        over = [lane for lane, left in k.get("station_budget_cycles", {}).items() if left < 0]
+        raise SplitPassError(f"credit round trip {k['need']} > hard maximum {k['hard_max']} (lanes {over or '?'}): {rtt}")
+    for name in (src, lanes):
+        name.unlink()
+    changed = apply_constant_edits(plan, k.get("plan_edits", []))
+    return dict(need=k["need"], hard_max=k["hard_max"], live=k["live"], station_budget_cycles=k["station_budget_cycles"],
+                constant_edits=changed, types_edited=sorted({e["type"] for e in k.get("plan_edits", [])}), summary=rtt)
+
+
+def declare_drops(base_plan, plan, keep_type, other, split_report, dropped_keys):
+    """seal plan[compose_drop_list] (existing COMPOSEDROP form) with ONLY the drops that can be proven: the item is in
+    the other piece, renamed with the count conserved, replaced by a cut leg, or named by the split spec.  Everything
+    else stays unnamed and PRE keeps failing on it.  -> report"""
+    import compose_drop_guard as G
+    plan.pop(G.SEALED_KEY, None)
+    t0 = base_plan["partition_types"][keep_type]
+    ta, tb = plan["partition_types"][keep_type], plan["partition_types"][other]
+
+    def child(root, parts):
+        cur = root
+        for k in parts:
+            ch = G._children(cur)
+            ch = {str(a): b for a, b in ch.items()} if ch is not None else None
+            if ch is None or str(k) not in ch:
+                return None
+            cur = ch[str(k)]
+        return cur
+    taps_conserved = len(t0["clock"].get("taps", [])) == len(ta["clock"].get("taps", [])) + len(tb["clock"].get("taps", []))
+    legs = {x["conn"] for x in split_report["types"][keep_type].get("legs", [])}
+    leg_buses = {row[1].split(" -> ")[-1].split()[0] for row in split_report.get("gen_leg_leaves", [])}
+    lines, unnamed, why = [], [], {}
+    for p in G.drops(base_plan, plan):
+        text = G.show(p)
+        reason = None
+        if p[:2] == ("partition_types", keep_type):
+            sub = p[2:]
+            last = str(sub[-1])
+            if child(tb, sub) is not None:
+                reason = f"moved to {other}"
+            elif len(sub) == 3 and sub[:2] == ("clock", "taps") and taps_conserved:
+                reason = "tap renamed by the split (tap count conserved over the pieces)"
+            elif len(sub) == 2 and sub[0] == "clock" and sub[1] in dropped_keys:
+                reason = "split spec drop_clock_keys"
+            elif sub[0] == "internal_stations" and any(f"conn={c}]" in "".join(map(str, sub[:2])) + "]" or c in last for c in legs):
+                reason = "replaced by cut legs (type_split report)"
+            elif sub[0] == "buses" and last == "leaf" and any(b in str(sub[1]) for b in leg_buses):
+                reason = "bus leaf replaced by a generated feed leg"
+        if reason:
+            lines.append(f"DROP {G.literal_pat(text)}  # {reason}")
+            why[reason] = why.get(reason, 0) + 1
+        else:
+            unnamed.append(text)
+    if lines:
+        plan[G.SEALED_KEY] = lines
+    return dict(declared=len(lines), by_reason=why, unnamed=len(unnamed), unnamed_paths=unnamed)
+
+
 def graft(base_plan, base_side, full_plan, full_side, pieces):
     """-> (plan, sidecar, report): the stock split output with only the pieces' composed rows taken from the full
     compose.  Network edges are the full compose's only where an end touches a piece."""
@@ -295,12 +443,17 @@ def graft(base_plan, base_side, full_plan, full_side, pieces):
         raise SplitPassError(f"compose cloned types {sorted(extra_types)[:4]}: pieces are not uniform hardware")
     for tn in pieces:
         t, f = plan["partition_types"][tn], full_plan["partition_types"][tn]
-        for key in ("buses", "count_straps"):
-            if key in f:
-                t[key] = copy.deepcopy(f[key])
-        for key in ("landing_contract", "edge_clocks"):
-            if key in f["clock"]:
-                t["clock"][key] = copy.deepcopy(f["clock"][key])
+        if "buses" in f:
+            t["buses"] = copy.deepcopy(f["buses"])
+        if "count_straps" in f:             # per strap: composed fields over the split's (sites / layer survive)
+            old_s = {x["name"]: x for x in t.get("count_straps", [])}
+            t["count_straps"] = [dict(old_s.get(x["name"], {}), **copy.deepcopy(x)) for x in f["count_straps"]]
+        if "landing_contract" in f["clock"]:    # keys compose does not produce (native_stage_groups ...) survive
+            t["clock"]["landing_contract"] = dict(t["clock"].get("landing_contract", {}),
+                                                  **copy.deepcopy(f["clock"]["landing_contract"]))
+            t["clock"]["landing_contract"].pop("status", None)
+        if "edge_clocks" in f["clock"]:
+            t["clock"]["edge_clocks"] = copy.deepcopy(f["clock"]["edge_clocks"])
         side["collector"]["types"][tn] = copy.deepcopy(full_side["collector"]["types"][tn])
         side["collector"].setdefault("tree_bus", {})[tn] = full_side["collector"].get("tree_bus", {}).get(tn)
     for pn in names:
@@ -328,7 +481,7 @@ def graft(base_plan, base_side, full_plan, full_side, pieces):
 
 
 def run(plan_path, side_path, pieces, outdir, observer=None, monitor="region", floor=(), base=None, assign=None, reset_parents=None,
-        exports_from=None, cut_um=None, tools=None):
+        exports_from=None, cut_um=None, tools=None, split_report=None, dropped_keys=()):
     import clock_landing_plan as LP
     import reset_tree as RT
     import schema as S
@@ -371,10 +524,27 @@ def run(plan_path, side_path, pieces, outdir, observer=None, monitor="region", f
         rep["exports_derived_types_changed"] = [tn for tn, t in plan["partition_types"].items()
                                                 if tn not in pieces and canon(t.get("reset_start_raw_exports")) != before[tn]]
         rep["exports_log"] = log[-3:]
+        rep["straps_restored"] = restore_straps(plan, json.loads(Path(exports_from).read_text()), pieces[0], pieces, cut_um)
     rep["hard_cores_by_prefix"] = matched
     rep["reset_taps_moved"] = moved
     rep["macros_moved"] = dict(count=len(floored), max_um=max((m["um"] for m in floored), default=0),
                                total_um=round(sum(m["um"] for m in floored), 1), rows=floored)
+    moved_st, longest = [], {}
+    for tn in pieces:
+        m, longest[tn] = legalise_stations(plan["partition_types"][tn], tn)
+        moved_st += m
+    rep["stations_moved"] = moved_st
+    rep["station_longest_leg_um"] = longest
+    if base and split_report:
+        keys = set(json.loads(Path(split_report).with_name("spec.json").read_text()).get("drop_clock_keys", [])) \
+            if Path(split_report).with_name("spec.json").is_file() else set(dropped_keys or ())
+        rep["compose_drops"] = declare_drops(json.loads(Path(base).read_text()), plan, pieces[0], pieces[1],
+                                             json.loads(Path(split_report).read_text()), keys | set(dropped_keys or ()))
+    loops = HERE / "head_loops.py"
+    if loops.is_file() and any(p["name"] == "lep0N" for p in plan["partitions"]):
+        rep["credit_loops"] = credit_loops(plan, loops, out, plan_path)
+    else:
+        rep["credit_loops"] = dict(not_run="no head_loops.py beside this tool")
     (out / "plan_split.json").write_text(json.dumps(plan, indent=1) + "\n")
     (out / "sidecar_split.json").write_text(json.dumps(side) + "\n")
     (out / "split_report.json").write_text(json.dumps(rep, indent=1) + "\n")
@@ -392,6 +562,8 @@ def main(argv=None):
     ap.add_argument("--reset-parent", default="", help="child=parent partition,...: reset.parent_pins")
     ap.add_argument("--exports-from", help="re-floored unsplit plan holding the raw-reset START export rows to restore")
     ap.add_argument("--cut", type=float, help="cut position along x (um), for --exports-from")
+    ap.add_argument("--split-report", help="type_split report.json: declare the provable compose drops")
+    ap.add_argument("--split-spec", help="diecomp split spec (its type_split.drop_clock_keys are declared drops)")
     ap.add_argument("--assign", help="literal prefix=piece,...: checked against the base type's hard cores")
     ap.add_argument("--legalise-macros", default="", help="pieces whose hard cores are re-floored without overlap")
     a = ap.parse_args(argv)
@@ -400,8 +572,12 @@ def main(argv=None):
         rep = run(a.plan, a.sidecar, a.pieces.split(","), a.out, floor=[x for x in a.legalise_macros.split(",") if x], base=a.base,
                   assign=dict(x.split("=") for x in a.assign.split(",")) if a.assign else None,
                   reset_parents=dict(x.split("=") for x in a.reset_parent.split(",")) if a.reset_parent else None,
-                  exports_from=a.exports_from, cut_um=a.cut, tools=a.tools)
+                  exports_from=a.exports_from, cut_um=a.cut, tools=a.tools, split_report=a.split_report,
+                  dropped_keys=json.loads(Path(a.split_spec).read_text())["type_split"].get("drop_clock_keys", [])
+                  if a.split_spec else ())
         rep["macros_moved"].pop("rows")
+        if "compose_drops" in rep:
+            rep["compose_drops"]["unnamed_paths"] = rep["compose_drops"]["unnamed_paths"][:8]
         print(json.dumps(rep))
     except SplitPassError as exc:
         print("split_pieces FAIL:", exc)

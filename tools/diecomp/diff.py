@@ -188,9 +188,9 @@ def run(live_path, input_path, seed_path, plan_root=None, views=(), root=None, o
     inp, sha = I.load(input_path, views)
     seed = K.read_json(seed_path)
     root = root or HERE.parents[1]
-    lp = Path(lock_path) if lock_path else Path(input_path).parent / "diecomp" / "count_align.lock.json"
+    lp = Path(lock_path) if lock_path else K.side_dir(input_path) / "count_align.lock.json"
     lock = K.read_json(lp) if lp.is_file() else None
-    cp = Path(input_path).parent / "diecomp" / "die_clock.lock.json"
+    cp = K.side_dir(input_path) / "die_clock.lock.json"
     clock_lock = K.read_json(cp) if cp.is_file() else None
     plan0 = K.compile_die(inp, seed, root, carry=False, plan_path=plan_root)[0]
     plan, lag, report, D = K.compile_die(inp, seed, root, carry=True, plan_path=plan_root, lock=lock, clock_lock=clock_lock)
@@ -209,7 +209,7 @@ def run(live_path, input_path, seed_path, plan_root=None, views=(), root=None, o
         (o / "die_plan.json").write_text(json.dumps(plan, indent=1) + "\n")
         (o / "lag.json").write_text(json.dumps(lag, indent=1, sort_keys=True) + "\n")
         (o / "report.json").write_text(json.dumps(report, indent=1) + "\n")
-    labels_file = Path(input_path).parent / "diecomp" / "view_records.json"
+    labels_file = K.side_dir(input_path) / "view_records.json"
     vc = {}
     if labels_file.is_file():
         import gen_phys

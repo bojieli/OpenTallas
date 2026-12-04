@@ -224,3 +224,34 @@ def test_view_contract_needs_the_newest_bytes():
     view = {"a[0]": [("M4", 0.0, 0.0, 1.0, 1.0)]}
     assert CT.view_backed(pc, lab, view, [("a", 0, "M4", 0.5, 0.5)])["basis"] == "view-contract"
     assert CT.view_backed(pc, lab, view, [("a", 0, "M6", 0.5, 0.5)])["basis"] == "view-contract FAILED"
+
+
+def test_station_inside_a_core_moves_to_the_nearest_free_point():
+    t = dict(outline_um=[100.0, 100.0], hard_cores=[dict(origin_um=[10.0, 10.0], outline_um=[50.0, 20.0])],
+             internal_stations=[dict(conn="bus:a", from_um=[0.0, 28.0], to_um=[90.0, 28.0], regs_um=[[30.0, 28.0], [70.0, 28.0]])])
+    moved, longest = SP.legalise_stations(t, "t")
+    assert len(moved) == 1 and t["internal_stations"][0]["regs_um"][0][1] > 30.0 and longest < 405
+    assert t["internal_stations"][0]["regs_um"][1] == [70.0, 28.0]
+
+
+def test_side_files_live_in_diecomp_and_the_live_plan_is_never_the_output():
+    assert K.side_dir("d/die_input.json") == Path("d/diecomp") and K.side_dir("d/diecomp/die_input.json") == Path("d/diecomp")
+
+
+def test_committed_head_input_loads():
+    f = ROOT / "physical/die_plan/s81_head/diecomp/die_input.json"
+    if not f.is_file():
+        pytest.skip("HEAD input not in this checkout")
+    die = json.loads(f.read_text())
+    assert all((f.parent / t["file"]).is_file() for t in die["types"])
+    for t in die["types"]:
+        assert I.digest(json.loads((f.parent / t["file"]).read_text())) == t["sha256"]
+
+
+def test_constant_edits_apply_only_on_the_expected_old_value():
+    plan = dict(partition_types=dict(T=dict(contents=[dict(inst="u", params=dict(KCRED="28"))])))
+    e = dict(type="T", inst="u", param="KCRED", old=28, new=32)
+    assert SP.apply_constant_edits(plan, [e]) == 1 and plan["partition_types"]["T"]["contents"][0]["params"]["KCRED"] == "32"
+    plan["partition_types"]["T"]["contents"][0]["params"]["KCRED"] = "7"
+    with pytest.raises(SP.SplitPassError):
+        SP.apply_constant_edits(plan, [e])

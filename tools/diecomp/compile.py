@@ -813,6 +813,12 @@ def seed_counts(seed):
     return c
 
 
+def side_dir(input_path):
+    """where seed locks and outputs of a die file live: its own directory when that is already diecomp/"""
+    d = Path(input_path).parent
+    return d if d.name == "diecomp" else d / "diecomp"
+
+
 def read_json(path):
     p = Path(path)
     if p.suffix == ".gz":
@@ -837,8 +843,9 @@ def main(argv=None):
     if a.tools and Path(a.tools).resolve() != TOOLS.resolve():
         os.environ["DIECOMP_DIE_PLAN_TOOLS"] = a.tools
         os.execv(sys.executable, [sys.executable, "-B", __file__] + sys.argv[1:])
-    out = Path(a.out) if a.out else Path(a.input).parent / "diecomp"
-    if (out / "die_plan.json").resolve() == (Path(a.input).parent / "die_plan.json").resolve():
+    out = Path(a.out) if a.out else side_dir(a.input)
+    live = side_dir(a.input).parent / "die_plan.json"
+    if (out / "die_plan.json").resolve() == live.resolve():
         print("diecomp FAIL: refusing to write the live die_plan.json")
         return 1
     try:
@@ -849,11 +856,11 @@ def main(argv=None):
             if path:
                 p = Path(path)
                 seed = read_json(p if p.is_file() else Path(a.input).parent / path)
-        lp = Path(a.lock) if a.lock else Path(a.input).parent / "diecomp" / "count_align.lock.json"
+        lp = Path(a.lock) if a.lock else side_dir(a.input) / "count_align.lock.json"
         lock = read_json(lp) if lp.is_file() else None
         if inp["clock"].get("landing") and lock is None:
             raise CompileError(f"die declares clock.landing but there is no count-align lock at {lp}")
-        cp = Path(a.clock_lock) if a.clock_lock else Path(a.input).parent / "diecomp" / "die_clock.lock.json"
+        cp = Path(a.clock_lock) if a.clock_lock else side_dir(a.input) / "die_clock.lock.json"
         clock_lock = read_json(cp) if cp.is_file() else None
         if inp["clock"].get("reserved_sites") and clock_lock is None:
             raise CompileError(f"die declares clock.reserved_sites but there is no die clock lock at {cp}")

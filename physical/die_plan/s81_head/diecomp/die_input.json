@@ -3386,6 +3386,6 @@
   "release": "wavefront"
  },
  "hints": {
-  "seed": "diecomp/seed.json.gz"
+  "seed": "seed.json.gz"
  }
 }
