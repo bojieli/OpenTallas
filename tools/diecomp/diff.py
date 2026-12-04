@@ -209,7 +209,21 @@ def run(live_path, input_path, seed_path, plan_root=None, views=(), root=None, o
         (o / "die_plan.json").write_text(json.dumps(plan, indent=1) + "\n")
         (o / "lag.json").write_text(json.dumps(lag, indent=1, sort_keys=True) + "\n")
         (o / "report.json").write_text(json.dumps(report, indent=1) + "\n")
-    return dict(landing=report.get("landing"), reserved_sites=report.get("reserved_sites"), input_sha=sha, categories={k: dict(v) for k, v in out.items() if v}, unreproduced={k: v[:12] for k, v in bad.items()},
+    labels_file = Path(input_path).parent / "diecomp" / "view_records.json"
+    vc = {}
+    if labels_file.is_file():
+        import gen_phys
+        import views as V
+        labels = json.loads(labels_file.read_text())["types"]
+        model = K.S.Plan(copy.deepcopy(plan), plan_root)
+        pc = CT.contracts(plan, K.S, plan_root)
+        byid = {c["id"]: c for c in inp["cores"]}
+        for t in pc:
+            lab, path = labels.get(t), byid.get(t, {}).get("_view")
+            ok = lab and path and lab["matches_newest"] and V.sha(path) == lab["view_sha256"]
+            vc[t] = CT.view_backed(pc[t], lab if ok else None, V.pin_table(path) if ok else None,
+                                   gen_phys.type_pins(model, t) if ok else None)
+    return dict(view_contract=vc, landing=report.get("landing"), reserved_sites=report.get("reserved_sites"), input_sha=sha, categories={k: dict(v) for k, v in out.items() if v}, unreproduced={k: v[:12] for k, v in bad.items()},
                 extra_fields=len(extra), extra_sample=extra[:12], lanes=lanes, e0=e0, seed_counts=report["seed_counts"],
                 validate=K.S.validate(copy.deepcopy(plan)), validate_live=K.S.validate(copy.deepcopy(live)))
 
@@ -229,8 +243,14 @@ def render(res):
     lines.append(f"extra fields compile 0 emits that the plan lacks: {res['extra_fields']} e.g. {res['extra_sample'][:6]}")
     for name, v in res["e0"].items():
         ch = {k: s for k, s in v.items() if s}
-        lines.append(f"E0 {name}: {len(v) - len(ch)}/{len(v)} type contracts unchanged" +
+        lines.append(f"E0 {name}: {len(v) - len(ch)}/{len(v)} type PLAN-contracts unchanged" +
                      ("" if not ch else "; changed: " + json.dumps(ch)[:1500]))
+    if res.get("view_contract"):
+        vc = res["view_contract"]
+        backed = {t: r for t, r in vc.items() if r["basis"].startswith("view-contract")}
+        lines.append(f"view-backed contract: {sum(r['basis'] == 'view-contract' for r in vc.values())} types pass, "
+                     f"{sum(r['basis'].endswith('FAILED') for r in vc.values())} fail, {len(vc) - len(backed)} plan-contract only; "
+                     + json.dumps({t: [r["record"][:12], r["pin_mismatches"]] for t, r in backed.items()}))
     if res["unreproduced"]:
         lines.append("unreproduced: " + json.dumps(res["unreproduced"])[:2000])
     lines.append(f"schema.validate: compile 0 {len(res['validate'])} errors, plan of record {len(res['validate_live'])} errors, "

@@ -1,4 +1,6 @@
-"""E0 migration invariance: one hash per type over what a signed record depends on.
+"""E0 migration invariance: one PLAN-contract hash per type over what the plan says a signed record depends on.  It is a
+plan-level statement only; view_backed() adds record id + LEF bytes + exact pin table for types whose newest bytes
+are at hand.
 
     contract(type) = module, outline, pin table (bus, bit, layer, type-frame coordinate: gen_phys.type_pins), clock pins
     + insertion, hard-core placement + view hashes, view hash (LEF), ft slot stations, port latency (lanes per bus)
@@ -66,6 +68,22 @@ def contracts(raw, S, plan_path=None, views=None):
     return out
 
 
+def view_backed(plan_contract, label, view_pins, plan_table):
+    """contract including the view: only for a type whose LEF bytes are the newest signed record's.
+    label = {view_sha256, newest_record, matches_newest}; view_pins = views.pin_table(lef); plan_table = type pin rows.
+    -> dict(basis, record, view_sha256, hash, pin_mismatches) or dict(basis="plan-contract", why)"""
+    import input as I
+    import views as V
+    if not label or not label.get("matches_newest"):
+        return dict(basis="plan-contract", why="no view" if not label else "view bytes are not the newest record's")
+    bad = V.plan_pin_diff(plan_table, view_pins)
+    body = dict(plan=plan_contract["hash"], record=label["newest_record"], view_sha256=label["view_sha256"],
+                pins=I.digest(view_pins))
+    return dict(basis="view-contract" if not bad else "view-contract FAILED", record=label["newest_record"],
+                view_sha256=label["view_sha256"], hash=I.digest(body), pin_mismatches=len(bad),
+                mismatch_sample=dict(list(bad.items())[:4]))
+
+
 def view_labels(inp, records=None):
     """{type: {view_sha256, record, record_match}}.  records = {view sha: record id} from tools/diecomp/manifest.py
     (the one record index / hasher); a view no record holds is labelled UNKNOWN-RECORD, never silently trusted."""
@@ -114,7 +132,8 @@ def main(argv=None):
         Path(a.out).write_text(json.dumps(dict(types={t: dict(changed=res[t], live=x[t]["hash"] if t in x else None,
                                                               compiled=y[t]["hash"] if t in y else None) for t in res},
                                                pin_table_declared_only=declared), indent=1) + "\n")
-    print(f"E0 contract: {len(res) - len(changed)}/{len(res)} types unchanged; pin table from declared geometry only: {declared}")
+    print(f"E0 PLAN-contract (the view bytes are not part of it): {len(res) - len(changed)}/{len(res)} types unchanged; "
+          f"pin table from declared geometry only: {declared}")
     for k, v in changed.items():
         print("  CHANGED", k, v)
     return 1 if changed else 0

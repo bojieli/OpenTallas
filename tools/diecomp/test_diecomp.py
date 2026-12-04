@@ -12,6 +12,7 @@ import compile as K  # noqa: E402
 import contract as CT  # noqa: E402
 import extract as X  # noqa: E402
 import floorplan as FPL  # noqa: E402
+import views as V  # noqa: E402
 import input as I  # noqa: E402
 import landing as L  # noqa: E402
 import reserved as R  # noqa: E402
@@ -162,3 +163,46 @@ def test_second_relay_gets_its_own_pin_on_the_abutting_face():
     assert plan["clock"]["landing_network"]["edges"][1]["src"]["bus"] == "cland_rstart_out_1"
     assert SP.pins_of(plan, "H")[0]["xy_um"] == [2.656, 7.0]
     assert SP.pins_of(plan, "R")[-1]["xy_um"] == [97.344, 7.0]
+
+
+def test_restored_exports_go_to_the_piece_holding_the_site_and_uses_follow():
+    plan = dict(partitions=[dict(name="r", type="R"), dict(name="h", type="H")], partition_types={"R": {}, "H": {}},
+                clock=dict(landing_network=dict(start_tree=dict(uses=[
+                    dict(part="r", pin="p0", net="wr_r__p0"), dict(part="r", pin="p1", net="wr_r__p1")]))))
+    side = dict(count_aligned=dict(start_pins=dict(reset_inputs=[dict(src_part="r", src_port="p1", net="wr_r__p1")])))
+    done = SP.restore_exports(plan, side, [dict(port="p0", xy_um=[10.0, 1.0]), dict(port="p1", xy_um=[120.0, 1.0])],
+                              "R", ["R", "H"], 100.0)
+    assert [d["piece"] for d in done] == ["R", "H"]
+    assert plan["partition_types"]["H"]["reset_start_raw_exports"][0]["xy_um"] == [20.0, 1.0]
+    uses = plan["clock"]["landing_network"]["start_tree"]["uses"]
+    assert uses[0]["part"] == "r" and uses[1] == dict(part="h", pin="p1", net="wr_h__p1")
+    assert side["count_aligned"]["start_pins"]["reset_inputs"][0]["src_part"] == "h"
+
+
+def test_reserved_stack_windows_follow_their_rect_or_fail():
+    t = dict(clock=dict(reserved_sites_um=[dict(rect_um=[2.0, 5.0, 4.0, 7.0], stack_um=[[102.0, 5.0, 104.0, 7.0]]),
+                                           dict(rect_um=[0.0, 0.0, 1.0, 1.0], stack_um=[[0.0, 0.0, 1.0, 1.0]])]))
+    assert SP.shift_stacks(t, "t", 100.0) == 1
+    assert t["clock"]["reserved_sites_um"][0]["stack_um"] == [[2.0, 5.0, 4.0, 7.0]]
+    with pytest.raises(SP.SplitPassError):
+        SP.shift_stacks(dict(clock=dict(reserved_sites_um=[dict(rect_um=[0, 0, 1, 1], stack_um=[[5, 0, 6, 1]])])), "t", 100.0)
+
+
+def test_pin_tables_compare_exactly(tmp_path):
+    def lef(y):
+        f = tmp_path / f"{y}.lef"
+        f.write_text("MACRO m\n  SIZE 10 BY 10 ;\n  PIN a[0]\n    LAYER M4 ;\n      RECT  0 " + str(y) + " 0.1 " + str(y + 0.1)
+                     + " ;\n  END a[0]\n  PIN VDD\n    USE POWER ;\n    LAYER M4 ;\n      RECT  0 0 1 1 ;\n  END VDD\n")
+        return V.pin_table(f)
+    a, b = lef(1.0), lef(1.5)
+    assert list(a) == ["a[0]"] and V.pin_diff(a, a) == {} and list(V.pin_diff(a, b)) == ["a[0]"]
+    assert V.plan_pin_diff([("a", 0, "M4", 0.05, 1.05)], a) == {}
+    assert V.plan_pin_diff([("a", 0, "M4", 0.05, 1.05)], b) and V.plan_pin_diff([("a", 0, "M6", 0.05, 1.05)], a)
+
+
+def test_macro_legaliser_keeps_clear_of_pin_windows():
+    t = dict(outline_um=[120.0, 200.0], buses=[dict(face="W", window_um=[0.0, 100.0])],
+             hard_cores=[dict(inst="m", origin_um=[4.32, 40.0], outline_um=[50.0, 20.0])])
+    SP.legalise_macros(t, "t")
+    x, y = t["hard_cores"][0]["origin_um"]
+    assert x >= 10.8 or y >= 100.0
