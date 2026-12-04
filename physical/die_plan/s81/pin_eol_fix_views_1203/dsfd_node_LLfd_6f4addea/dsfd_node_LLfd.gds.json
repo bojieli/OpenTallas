@@ -1,0 +1,11 @@
+{
+ "master": "dsfd_node_LLfd",
+ "empty_cells": [],
+ "dbu": 0.00025,
+ "pin_shapes_to_drawing": 216,
+ "db": "/srv/opentallas-scratch2/claude/REDESIGN-COL/tipfix/cores/dsfd_node_LLfd__6f4addea/6_final.odb",
+ "gds": "physical/die_plan/s81/pin_eol_fix_views_1203/dsfd_node_LLfd_6f4addea/dsfd_node_LLfd.gds",
+ "db_sha256": "6f4addea74eaada6d9088e18d94f01398ce9cb4a33378a776387e2fcd2526471",
+ "view_lef": "physical/die_plan/s81/pin_eol_fix_views_1203/dsfd_node_LLfd_6f4addea/dsfd_node_LLfd.lef",
+ "view_lef_sha256": "b6405c298205070be484d57bb1c4e25b92d375f31edfcf061646e854132153d1"
+}
