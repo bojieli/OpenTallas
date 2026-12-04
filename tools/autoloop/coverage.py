@@ -114,7 +114,7 @@ def object_class(on, label):
 
 
 def _mod(t):
-    return t.split('\\')[1] if t.startswith('$paramod') and '\\' in t else t
+    return t.split('\\')[1] if 'paramod' in t and '\\' in t else t
 
 
 def structural_cells(off, on, resp, spec, lags, base):
