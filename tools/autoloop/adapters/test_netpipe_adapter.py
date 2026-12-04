@@ -6,7 +6,6 @@ import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.dirname(HERE))
 import cutreq as C  # noqa: E402
 # by path, under its own name: tools/netpipe/netpipe.py (the inserter) has the same module name
