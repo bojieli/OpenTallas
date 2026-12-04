@@ -219,6 +219,7 @@ epyc9:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81
 epyc9:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r3/items/hd_turn_a/gen/hd_turn_a	NO-VERDICT			2026-12-03
 epyc9:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z4_1113/items/hd_spn_eshim_rx/gen/hd_spn_eshim_rx	NO-VERDICT			2026-12-03
 intel1:/srv/opentallas-scratch2/claude/HEAD-C/lepw_vtpath4_eco/x1	VERIFIED	f7801937e9791d5e1e15382ad3d603ded91871af3a900f117a300d92c99e181b	f7801937e9791d5e1e15382ad3d603ded91871af3a900f117a300d92c99e181b	2026-12-03
+intel1:/srv/opentallas-scratch2/claude/SIGNOFF-INTEG/head-reverify/test_candidates/dddffea7/kit	VERIFIED	ec9527bd20ca8b9a7a9af09170aa19afbd87b43ba734038d0ed1f14aa2298c3c		2026-12-03
 intel1:/srv/opentallas-scratch2/claude/SIGNOFF-INTEG/head-reverify/test_candidates/fff7a295/kit	VERIFIED	ec9527bd20ca8b9a7a9af09170aa19afbd87b43ba734038d0ed1f14aa2298c3c		2026-12-03
 intel1:/srv/opentallas-scratch2/claude/TOOL-ECO/pilots/hd_tile/eco2/x1	VERIFIED	ec9527bd20ca8b9a7a9af09170aa19afbd87b43ba734038d0ed1f14aa2298c3c		2026-12-03
 intel1:/srv/opentallas-scratch2/claude/TOOL-ECO/pilots/slw_hc2_cl6bcaba89_c/eco2/x1	VERIFIED	aa3a14fb748437e5e8b7a4afaf480f4a029e3c6c10807938fc5c076c69c439be		2026-12-03
