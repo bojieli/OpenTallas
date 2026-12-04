@@ -759,7 +759,33 @@ def probe_record(d):
             return any(ln.split() == ['export', 'OT_PROBE_THROUGH', '=', '1'] for ln in f)
     except OSError:
         return False
+def timing_masked(rec):
+    """COORD 12-03: an endpoint with no timing constraint has not passed timing.  -> '' or why the record's timing is incomplete: unconstrained
+    endpoints, or an sdc_lint finding that removes or masks timing.  A lint finding that only says the linter could not read a line (parse / unknown
+    non-exception command) or a period within 832.5..833.5 ps is report-only, and only while the STA's own unconstrained check passed."""
+    import re
+    ch = rec.get("checks") or {}
+    un = ch.get("unconstrained") if isinstance(ch.get("unconstrained"), dict) else {}
+    sl = ch.get("sdc_lint") if isinstance(ch.get("sdc_lint"), dict) else {}
+    said = {str(r).partition(":")[0].strip() for r in rec.get("reasons") or [] if not str(r).partition(":")[2].strip().startswith("NOT RUN")}
+    if un.get("verdict") == "FAIL" or "unconstrained" in said:
+        return "unconstrained endpoints"
+    if sl.get("verdict") != "FAIL" and "sdc_lint" not in said:
+        return ""
+    exceptions = ("set_false_path", "set_multicycle_path", "set_max_delay", "set_min_delay", "set_disable_timing", "set_clock_groups", "set_case_analysis")
+    errors = sl.get("errors")
+    if not errors or un.get("verdict") != "PASS":
+        return "sdc_lint FAIL without a readable finding list or a passing unconstrained check"
+    for e in map(str, errors):
+        if (e.startswith("parse (fail-closed)") or e.startswith("forbidden / unknown")) and not any(x in e for x in exceptions):
+            continue
+        m = re.match(r"units/relaxation: clock \S+ period ([0-9.]+) x 1 ps", e)
+        if m and 832.5 <= float(m.group(1)) <= 833.5:
+            continue
+        return "sdc_lint: " + e[:160]
+    return ""
 def counts_signed(d):
+    if timing_masked(d): return False   # COORD 12-03: unconstrained / masked timing is not a timing pass
     if d.get('known_defect'): return False   # OWNER 11-29 ~22:40: signed off = routed, viewable, passing timing, no known defect
     # OWNER rule 11-29 ~22:20: exported routing + passing timing counts.  probe_record() is metadata only; it no longer excludes.
     # COORD 11-03 18:48 + OWNER 18:49 (standing, every die): LOCAL_PASS_NEEDS_PARENT counts SIGNED when the local
