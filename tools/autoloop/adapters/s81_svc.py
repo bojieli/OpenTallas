@@ -45,15 +45,15 @@ RULES = [
      'database exists (review C6)'),
     (r'svc_pc|\bqrq\b|u_pc\w*[./].*\brq\b', 'PCPIPE', ''),
     (r'se_acc|\bse_d\b|\bse_v\b|\bse_flag\b|se_nxt|\bt_(v|y|m|row|last)\b', 'SETAP', ''),
-    (r'phold|\bpp_d\b|\bpp_v\b|\bpph\b|\bphd\b|\brt_(d|v)\b|\brtp\b', 'PTAP', ''),
+    (r'phold|\bpp_d\b|\bpp_v\b|\bpph\b|\bphd\b|\brt_(d|v|o)\b|\brtp\b', 'PTAP', ''),
     (r'native_memory', None, 'native_memory 2-cycle writers are planned, not written (review C4)'),
-    (r'pfire|pk_n|r_addr|ra_n', None, 'pbuf look-ahead ADDRESS side: OT_S81_SVC_PBUF_RDREG registers only the read word, '
+    (r'pfire|pk_n|ra_n|u_pbuf_mem\.(ra_q|byp_v|\S*r_addr)', None, 'pbuf look-ahead ADDRESS side: OT_S81_SVC_PBUF_RDREG registers only the read word, '
      'it leaves pfire -> pk_n -> ra_n unchanged; no knob cuts the address arc'),
     (r'u_pbuf\w*[./].*(rd|prw)|\bprw\b|u_p_source', 'RDREG', ''),
     (r'hrow\w*[./].*\bl_(i|v|d)\b|\bpl_v\b|\bl_i\b', None, 'controller -> hrow l_i stage OT_SVC_LTAP_D is planned, not written (review C1)'),
     (r'w_mask|\bpq\b|u_irg', None, 'ingress pq -> bank broadcast: registered copy per bank is planned, not written (review C7)'),
     (r'u_att\b|u_att[./_]|dsdv_svc_att|\bak_', 'ATT_K', ''),
-    (r'u_su\w*|su_sm|dsdv_sm_so|u_sm\b', None, 'su-memory boundary stage OT_SVC_SMTAP_D is planned, not written (review C3)'),
+    (r'u_su_|su_sm|dsdv_sm_so|u_sm\b|g_smt_|u_sms_|u_smq', None, 'su-memory boundary stage OT_SVC_SMTAP_D is planned, not written (review C3)'),
 ]
 
 

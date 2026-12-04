@@ -54,6 +54,20 @@ def test_refusals(tmp_path):
     assert r['exact'] == {} and not os.path.exists(cutreq.lag_path(str(tmp_path / 'root'), 'S81'))
 
 
+def test_names_of_a_real_request(tmp_path):
+    """flattened bound names as lane CORE reports them (svc_hi_dsdv_svc_rs__t2, 12-03)"""
+    def q(rid, frm, pin_f, to, pin_t):
+        r = T.one(rid, 'MACRO', frm, to)
+        r['bundle']['from']['pin_or_port'], r['bundle']['to']['pin_or_port'] = pin_f, pin_t
+        return r
+    assert s81_svc.knob_of(q('a', 'u_bound.u_u_rsv_u_u_sx.g_r.g_h.u_hrow', 'rt_o', 'u_bound.g_u_rsv_u_src_99_q', 'D'))[0] == 'PTAP'
+    assert s81_svc.knob_of(q('b', 'u_bound.u_u_rsv_u_u_sx.g_r.g_h.u_hrow', 't_o', 'u_bound.g_u_rsv_u_driver_se_acc_q', 'D'))[0] == 'SETAP'
+    k, why = s81_svc.knob_of(q('c', 'u_bound.g_u_rsv_u_src_27_q', 'QN', 'u_bound.u_u_rsv_u_u_pbuf_mem.ra_q', 'D'))
+    assert k is None and 'ADDRESS' in why
+    k, why = s81_svc.knob_of(q('d', 'u_bound.u_u_rsv_u_g_smt_u_tgt.head_q', 'QN', 'u_bound.u_u_rsv_u_g_smt_u_tgt.g_bank.u_mem', 'w_ce_in'))
+    assert k is None and 'SMTAP' in why
+
+
 def test_lo_refused(tmp_path):
     rc, r = run(tmp_path, 'svc_lo_dsdv_svc_rs__t3', [T.one('se', 'FF', 'u_sx.t_y', 'se_acc')])
     assert rc == 3 and 'flat' in r['results'][0]['reason']
