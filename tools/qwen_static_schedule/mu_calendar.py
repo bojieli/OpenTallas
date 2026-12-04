@@ -31,6 +31,7 @@ Every timing input names its source; a missing input refuses the compile (Schedu
 """
 from __future__ import annotations
 
+import bisect
 import importlib.util
 import json
 import math
@@ -298,9 +299,31 @@ def single_user_period(p, layers=36):
 SELF_OK = ("kv.lp",)   # MU-KV-BOOT: resources whose windows may overlap the SAME user's (one context's own events)
 
 
+def other_user_overlaps(items):
+    """items (a, b, user, ...) of one resource on which one user's own intervals may share edges: every item that
+    overlaps an item sorted before it of ANOTHER user, as (that item, item); empty iff no two users share an edge.  The
+    sweep keeps the latest-ending item and the latest-ending item of any other user than that one, so an interval
+    nested in a permitted same-user overlap hides nothing (comparing sorted neighbours only did: KV-CAL2-K 12-03).
+    Half open: abutting is legal; a zero-length item clashes strictly inside another."""
+    top = alt = None
+    out = []
+    for y in sorted(items):
+        x = alt if top is not None and top[2] == y[2] else top
+        if x is not None and y[0] < x[1]:
+            out.append((x, y))
+        if top is None or y[1] > top[1]:
+            if top is not None and top[2] != y[2]:
+                alt = top
+            top = y
+        elif y[2] != top[2] and (alt is None or y[1] > alt[1]):
+            alt = y
+    return out
+
+
 class Reservations:
     def __init__(self):
         self.r = {}
+        self.longest = {}                                           # SELF_OK resources: longest interval held
 
     def collides(self, wins, t0, owner=None):
         for res, iv in wins.items():
@@ -309,6 +332,13 @@ class Reservations:
                 continue
             for a, b in iv:
                 A, B = a + t0, b + t0
+                if res in SELF_OK:       # one owner's intervals may nest: ends are not sorted, no bisect on them
+                    i = bisect.bisect_left(have, (A - self.longest[res],))
+                    while i < len(have) and have[i][0] < B:
+                        if have[i][1] > A and (owner is None or have[i][2] != owner):   # own ones are no clash
+                            return (res, A, B, have[i])
+                        i += 1
+                    continue
                 # have is a sorted list of disjoint intervals
                 lo, hi = 0, len(have)
                 while lo < hi:
@@ -317,19 +347,17 @@ class Reservations:
                         lo = m + 1
                     else:
                         hi = m
-                if res in SELF_OK and owner is not None:           # kv.lp: unit windows, own ones are no clash
-                    while lo < len(have) and have[lo][0] < B and have[lo][2] == owner:
-                        lo += 1
                 if lo < len(have) and have[lo][0] < B:
                     return (res, A, B, have[lo])
         return None
 
     def add(self, wins, t0, owner):
-        import bisect
         for res, iv in wins.items():
             lst = self.r.setdefault(res, [])
             for a, b in iv:
                 bisect.insort(lst, (a + t0, b + t0, owner))
+                if res in SELF_OK:
+                    self.longest[res] = max(self.longest.get(res, 0), b - a)
 
     def earliest(self, wins, t, owner=None):
         while True:
@@ -828,9 +856,8 @@ def check_kv_programme(rows, gaps, starts, period=None):
     ws = sorted((a % period, a % period + b - a, u, k, s) for a, b, u, k, s in win) if period else sorted(win)
     if period:                      # KV-BOOT 12-03: windows at their residues (a filler's token may lie frames beyond H)
         ws = sorted(ws + [(a + period, b + period, u, k, s) for a, b, u, k, s in ws])
-    for x, y in zip(ws, ws[1:]):
-        if y[0] < x[1] and y[2] != x[2]:
-            raise ScheduleError(f"KV attention service windows overlap: {x} {y}")
+    for x, y in other_user_overlaps(ws):    # one user's own windows may overlap, nested ones included
+        raise ScheduleError(f"KV attention service windows overlap: {x} {y}")
     gs = sorted((g[0] % period,) + g[1:] for g in gos) if period else sorted(gos)
     if period:
         gs = gs + [(g[0] + period,) + g[1:] for g in gs]
@@ -912,6 +939,32 @@ def kv_frame_starts(cal):
     return {u: [t["start"] for t in ts] for u, ts in kv_stage_tokens(cal).items()}
 
 
+# KV-CAL2-I 12-03: opt-in link-calendar frame parameters (kv_link_params of the SAME build's pair link calendar).  None =
+# the priced model op windows, as built.  Set by kv_static_programme.mu_images under OT_KV_MU_LINK_WINDOWS=1; the frame
+# then reserves the compute die's real q send / attention end and its L0 front (mu_qc_cal candidate_link).
+KV_LINK = None
+
+
+def kv_link_params(pair, svh=None):
+    """p entries of the KV frame from a compiled pair link calendar (img_bnd/program/calendar.json): op_latency = the
+    compute die's layer windows over that link, dv_l0_reserve / dv_l0_front = L0 reserved where it is played.  svh: the
+    build's d2d_cal_image.svh, whose D2D_CAL_START the calendar's layer starts must equal"""
+    prog = pair["program"]
+    w = prog["windows"]
+    if w["L0"] != w["L1_35"]:
+        raise ScheduleError("link calendar: L0 and L1..35 op windows differ")
+    if svh is not None:
+        import re
+        v = int(re.search(r"D2D_CAL_START = 720'h([0-9a-f]+)", svh).group(1), 16)
+        if [x["start"] for x in prog["layers"]][1:] != [(v >> (20 * i)) & 0xFFFFF for i in range(36)][1:]:
+            raise ScheduleError("pair calendar is not the calendar of this d2d_cal_image.svh")
+    front = int(prog["layers"][0]["start"])
+    if front != prog["embed"]["cycles"]:
+        raise ScheduleError(f"link calendar: L0 start {front} != embedding window {prog['embed']['cycles']}")
+    ops = (("rmsnorm1", "rmsnorm1"), ("qkv", "qkv"), ("qknorm_rope", "qknorm_rope"), ("attn_kv", "attention"))
+    return dict(op_latency={ours: int(w["L1_35"][theirs]) for theirs, ours in ops}, dv_l0_reserve=1, dv_l0_front=front)
+
+
 def kv_frame_params(rows, emb_wait=None):
     """the calendar on the KV die's own stage frame: layer period = the image's stage length (stages 2..36), L0 extra =
     stage 1's excess (the link-calendar token path; mu_calendar SOURCED layer_period 6,886 is the composed estimate);
@@ -933,6 +986,12 @@ def kv_frame_params(rows, emb_wait=None):
     from . import mu_opcal as O
     t0 = single_user_period(dict(SOURCED, users=KV_USERS, occupancy="measured", head_chunks=8, head_tok_ofs=O.EMB_T, **p))
     p["token_pad"] = (-t0) % p["kv_phase_quantum"]
+    if KV_LINK is not None:
+        if emb_wait is not None:
+            raise ScheduleError("link-calendar frame and emb_wait both place the L0 front: choose one")
+        if KV_LINK["dv_l0_front"] != p["l0_extra"]:
+            raise ScheduleError(f"L0 front {KV_LINK['dv_l0_front']} != KV stage-1 excess {p['l0_extra']}")
+        p.update(KV_LINK)
     return p
 
 
