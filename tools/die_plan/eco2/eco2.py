@@ -72,7 +72,8 @@ def stage(src, d, so, run=subprocess.call):
           "--exclude", "/lec_async.*", "--exclude", ".ot-run-spill-copy", "--exclude", "/x[0-9]*"]
     for e in RUN_EXCLUDE:
         ex += ["--exclude", "/run/**/" + e]
-    cmd = ["rsync", "-a"] + ex + [str(Path(src)) + "/", str(d) + "/"]
+    # no owner/group transfer: inside the ECO job a source gid with no mapping makes chgrp fail EINVAL -> rsync rc 23
+    cmd = ["rsync", "-a", "--no-owner", "--no-group"] + ex + [str(Path(src)) + "/", str(d) + "/"]
     rc = run(cmd)
     if rc:
         raise RuntimeError(f"stage rsync rc {rc}")
