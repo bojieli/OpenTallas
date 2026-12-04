@@ -1,0 +1,36 @@
+[
+ {
+  "net": "net436",
+  "layer": "M4",
+  "before_nm": [
+   9677,
+   9744,
+   9686,
+   9768
+  ],
+  "after_nm": [
+   9677,
+   9744,
+   9730,
+   9768
+  ],
+  "why": "router patch tip projected 1 nm over the _00913_ via enclosure (M4.S.5); extended to a 53 nm run, 48 nm clear of the net1089 patch tip (EolKeepOut), corner spacing >= 40 nm"
+ },
+ {
+  "net": "net1089",
+  "layer": "M4",
+  "before_nm": [
+   9773,
+   9744,
+   9804,
+   9768
+  ],
+  "after_nm": [
+   9778,
+   9744,
+   9862,
+   9768
+  ],
+  "why": "router patch moved 5 nm right (EolKeepOut clearance 48 nm to net436) and extended 58 nm on the far side to keep the net's M4 min-area (83 nm x 24 = 1992 < 2000 nm2 if only trimmed)"
+ }
+]

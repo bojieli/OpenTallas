@@ -1,0 +1,52 @@
+{
+ "schema": "opentallas.view_receipt.v1",
+ "master": "dsfd_node_NNfu",
+ "lane": "REDESIGN-COL/COL-TIPFIX",
+ "date": "2026-12-04",
+ "statement": "ECO on signed export, kit not regenerated from the committed recipe (generator cannot place the interior clk[0] pin)",
+ "source_db": {
+  "sha256": "f0c1cd453b698b143bfef4139b995a35f521b5a5672d05a7f11348a77eec977f",
+  "base_sha256": "6a9459a0a974c0fb6d2b84da589efd42041cecf8121bb1ad528efdec566a2eed",
+  "base": "localhost signed-export-1114/s81/dsfd_node_NNfu/6_final.odb (matches INDEX.tsv); export signoff.json sha 3ecb408e differs from its INDEX hash 3e505339 (modified 11-14), not relied on",
+  "change": "101 M4 patch stubs (m4_tip_edits.json) + 2 routed-patch geometry edits (m4_trims.json); netlist, instances and connectivity unchanged (connectivity hash equal, 9873 nets)"
+ },
+ "seed": "6_final.odb minus 12056 FILLER*/DECAP* instances (TAPCELL kept), stock do-5_3_fillcell/do-5_route/do-finish re-run by m4_tip_repair",
+ "kit": "skeleton of current gen_core_kit_legacy.py with clk[0] edge-projected for the skeleton only; pins.json and declared pin contract restored to the signed interior clk[0]; constraint.sdc byte-identical to the signed view's; face_guard run on 6_final.v (no synth netlist in the export); route record 5_2_route.json synthesized from the export record's route section (drc 0 / antenna 0), router not re-run: ECO DRC measured by check_drc seed 16 vs edited, added 0",
+ "tool": "m4_tip_repair.py with the local trim option (m4_tip_repair_trim.patch, not merged)",
+ "checks": {
+  "core_signoff": "SIGNED",
+  "tt_setup_ps": 17.14,
+  "ff_hold_ps": 7.2,
+  "flat_beol_deck_before": {
+   "M4.S.3": 8,
+   "M4.S.4": 2,
+   "M4.S.5": 208,
+   "M5.W.3": 2,
+   "V4.M5.AUX.2": 4113
+  },
+  "flat_beol_deck_after": {
+   "M5.W.3": 2,
+   "V4.M5.AUX.2": 4113
+  },
+  "note_after": "M5.W.3 2 (48 nm interior M5 clk pin) and V4.M5.AUX.2 4113 are pre-existing, unchanged by the ECO; NNfd/LLd/LLfd/LLfu repaired cores carry V4.M5.AUX.2 4112 and no M5.W.3",
+  "router_check_drc": "seed 16 markers, added 0",
+  "antenna": "check_antennas: 0 net / 0 pin violations",
+  "netlist": "6_final.v equal to the export (comment lines excluded)",
+  "lef": "regenerated abstract LEF byte-identical to the signed view LEF (incl. interior M5 clk[0])",
+  "libs": "tc lib byte-identical to view tt; regenerated BC lib equals the BC lib regenerated from the UNMODIFIED export DB (70f42428e504 = MANIFEST hash); committed view _ff.lib (3466adcaae12) differs from both and is carried unchanged",
+  "lec": "not re-run (netlist byte-equal)"
+ },
+ "files": {
+  "dsfd_node_NNfu.gds": "ceb4e489310d60ba21eecb5d869e3b312c28e2917ced625fd107415daecc347c",
+  "dsfd_node_NNfu.gds.json": "2bb29bf52497eca6a0b8efaac544ddfa294208fea772299810b6973a6f35b406",
+  "dsfd_node_NNfu.lef": "f4e0985f2836bdafb992d3954e6424b87fdd97dbdbdedd8d9c62d8667e0851de",
+  "dsfd_node_NNfu.odb.sha": "a2ab63a57faebd7f7a1be3ecf2797c508847fc70ebbb963a7a2cc0bc409a2298",
+  "dsfd_node_NNfu_ff.lib": "3466adcaae12ad9429c1dfdb3a1bc9f7b4e3b7b1a3c4183fc48aaaf08d9d4196",
+  "dsfd_node_NNfu_tt.lib": "b6906e92d1329e8be407c9d06d2207a7f63c50e4cb420b22c2a7016d8bb8dda1",
+  "m4_tip_edits.json": "321a66ed1e42d7334646d62e1fc26827b2eb7d6d0a3f1e1a1d16d1b02c880e14",
+  "m4_tip_repair_trim.patch": "b924c168634f9cd9d4eb8a1d12f55139b968b50edc8895a998fb755995a606e6",
+  "m4_trims.json": "c4c5524eb2b61009efab3ff0c0c236c4f2a2c5283793bb4f3f8eaab5a41b5fdf",
+  "odb.sha": "8036238dcda48c2270ac5e0e08a7f2a8074be52e3dd392494fecb9f33ac858e1",
+  "pins.json": "d1d49a6e2a78302886edc77aeef48ab6fcb12504c0ae11c785abc3df705ae292"
+ }
+}
