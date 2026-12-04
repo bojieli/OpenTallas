@@ -394,6 +394,7 @@ def scale_paths(g_cur, pj_cur, pairs, target):
     (required time kept).  -> paths json for the solver"""
     idx = ({n['id']: n for n in g_cur['nodes']}, {n['id']: n for n in g_cur['nets']})
     want = {(p['start'][0], p['end'][0]): p['slack'] for p in pairs}
+    pj_cur = dict(pj_cur, paths=[p for p in pj_cur['paths'] if len(p['points']) >= 2])
     out = []; seen = set()
     for p in pj_cur['paths']:
         if len(p['points']) < 2: continue
@@ -406,7 +407,49 @@ def scale_paths(g_cur, pj_cur, pairs, target):
         q = dict(p, slack=min(p['slack'], want[k]), scale=round(f, 3),
                  points=[dict(x, arr=a0 + (x['arr'] - a0) * f) for x in pts])
         out.append(q)
-    return dict(pj_cur, target_ps=target, paths=out, matched=len(seen), wanted=len(want))
+    # force-by-measurement: a pair the placed frame does not report (or reports as passing without a path) is still cut,
+    # from a path found in the netlist graph, with the MEASURED slack and a delay spread over its geometry
+    synth = 0
+    for pr in pairs:
+        k = (pr['start'][0], pr['end'][0])
+        if k in seen: continue
+        q = synth_path(g_cur, pr, pj_cur.get('period_ps', PERIOD_PS))
+        if q: out.append(q); synth += 1
+    return dict(pj_cur, target_ps=target, paths=out, matched=len(seen), wanted=len(want), synthesized=synth)
+
+def synth_path(g, pr, period, unc=60.0, setup=25.0, maxn=200000):
+    nodes = {n['id']: n for n in g['nodes']}
+    if not hasattr(synth_path, '_c') or synth_path._c[0] is not g:
+        nm = {}; fwd = {}
+        for n in g['nodes']: nm.setdefault(n['name'], n['id'])
+        for net in g['nets']:
+            d = net.get('drv')
+            if d:
+                for sk in net['sinks']:
+                    if sk[2] == 'data': fwd.setdefault(d[0], []).append((sk[0], net['id']))
+        synth_path._c = (g, nm, fwd)
+    _, nm, fwd = synth_path._c
+    a, b = nm.get(pr['start'][0]), nm.get(pr['end'][0])
+    if a is None or b is None: return None
+    prev = {a: None}; q = [a]; i = 0
+    while i < len(q) and i < maxn and b not in prev:
+        v = q[i]; i += 1
+        if v != a and nodes[v].get('kind') not in ('comb',): continue
+        for w, nid in fwd.get(v, ()):
+            if w not in prev: prev[w] = (v, nid); q.append(w)
+    if b not in prev: return None
+    chain = []; v = b
+    while prev[v] is not None: u, nid = prev[v]; chain.append((u, nid)); v = u
+    chain.reverse()
+    Pp = period - unc - setup; end = Pp - pr['slack']
+    pts = []; xs = [nodes[u].get('x', 0) for u, _ in chain] + [nodes[b].get('x', 0)]; ys = [nodes[u].get('y', 0) for u, _ in chain] + [nodes[b].get('y', 0)]
+    tot = sum(abs(xs[i + 1] - xs[i]) + abs(ys[i + 1] - ys[i]) for i in range(len(chain))) or 1.0
+    run = 0.0; t0 = 60.0
+    for i, (u, nid) in enumerate(chain):
+        pts.append(dict(node=u, net=nid, arr=t0 + (end - t0) * run / tot, x=xs[i], y=ys[i]))
+        run += abs(xs[i + 1] - xs[i]) + abs(ys[i + 1] - ys[i])
+    pts.append(dict(node=b, net=-1, arr=end, x=xs[-1], y=ys[-1]))
+    return dict(slack=pr['slack'], start=a, end=b, end_role='data', launch_clk=0, capture_clk=0, in_delay=None, out_delay=None, points=pts, synthesized=True)
 
 # ------------------------------------------------------------------ request filter (autoloop)
 def _stem(s): return re.sub(r'\d+', '#', ac.stem(s or ''))

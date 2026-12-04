@@ -139,6 +139,16 @@ def test_report_arg_names_escaped_once():
     assert np_._esc('u.r\\[1\\]\\[443\\]$_DFF_P_') == 'u.r\\[1\\]\\[443\\]$_DFF_P_'
     assert np_._esc('bc_o01[3]') == 'bc_o01\\[3\\]'
 
+def test_iter_forced_by_measurement_when_placed_frame_has_no_path():
+    _, g = word()
+    meas = mini_sta(g, 385); pairs = np_.measured_pairs(g, meas, 0)
+    scaled = np_.scale_paths(g, dict(period_ps=833, paths=[]), pairs, 0)      # placed frame reports nothing
+    assert scaled['synthesized'] == 4 and scaled['matched'] == 0
+    assert all(p['slack'] < 0 for p in scaled['paths'])
+    layer, _ = solve(g, 833, pj=scaled)
+    assert layer['cuts'], layer
+    assert np_.lag_report(g, apply_names(g, layer), [layer])[0]['verdict'] == 'PASS'
+
 def test_iter_stacks_layers_and_state():
     _, g = word()
     l1, _ = solve(g, 385); g1 = apply_names(g, l1)
