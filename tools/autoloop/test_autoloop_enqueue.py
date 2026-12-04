@@ -372,3 +372,23 @@ def test_representative_may_loop(tmp_path):
     assert E.decide([row(type="col_b")], c, {}, cfg)[0]["action"] == "HELD-REDESIGN"
 
 
+
+
+def test_watchers_credit_the_loop(tmp_path):
+    ap = os.path.join(HERE, "..", "autopilot")
+    sys.path.insert(0, ap)
+    import fail_route as FR
+    import noprog_watchdog as NW
+    import orphan_scan as OS
+    kit = "/srv/opentallas-scratch2/claude/kw/runs/s81/kit-wave/s81/ev/private/AUTOLOOP/t_1/gen/t"
+    assert NW.owner_of([{"kit": kit}]) == "AUTOLOOP"
+    assert NW.unsignable_exempt(kit, "", "route") == ""          # a loop rebuild kit is still cancelled when measured unable to sign
+    assert NW.lane_own_kit(kit) == "AUTOLOOP"                  # NO-PROGRESS / GRT-STUCK: report only
+    assert NW.unsignable_exempt("/srv/opentallas-scratch2/claude/AUTOLOOP/measure/t", "", "route")
+    assert OS.classify({"origin": kit}, {}, [], 0.0)[0] == "LANE"
+    coord = str(tmp_path)
+    L.update("S81", "t", coord, verdict="RUNNING")
+    st = {"fail_sigs": {"s81|t": {"last": 100, "cls": "PLAN", "stage": "place", "reason": "PLACE-SETUP-STOP"},
+                        "s81|u": {"last": 100, "cls": "PLAN", "stage": "place", "reason": "PLACE-SETUP-STOP"}},
+          "items": {"s81|t|e": {"status": "FAIL"}, "s81|u|e": {"status": "FAIL"}}}
+    assert [x[1] for x in FR.kit_failures(st, 200, 1, FR.autoloop_owned(coord))] == ["u"]
