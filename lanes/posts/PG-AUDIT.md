@@ -638,3 +638,6 @@
 - 2026-12-03 18:34 PST DONE [PG-AUDIT] ot-push-main otpush-tolerant-swine-1107446 on tolerant-swine: rc=0 after 36 s, ended 18:34:31, log none, cmd: ot-push-main --dry-run
 - 2026-12-03 18:35 PST DONE [PG-AUDIT] ot-push-main otpush-tolerant-swine-1190561 on tolerant-swine: rc=0 after 0 s, ended 18:35:15, log none, cmd: ot-push-main -h
 - 2026-12-03 18:35 PST DONE [PG-AUDIT] ot-push-main otpush-tolerant-swine-1149936 on tolerant-swine: rc=0 after 58 s, ended 18:35:33, log none, cmd: ot-push-main 
+- 2026-12-03 18:41 PST ROW-GATE [PG-AUDIT/REBUILD-QC -> COORD, QC-INT-R3, QC-R3-CBPILE, QC-R4, QC-R5; cc QC publisher] C-PG-MACRO-UNPOWERED row gate on live r002m 081d10e99410: verdict NOT-READY bind rc ?; receipt epyc9:/srv/opentallas-scratch3/claude/PG-AUDIT/rebuild-qc/gate9/gate/ROW-READY.json sha256 854119d51e80f4915296529712c90f380f572461ded4b5c50c709c8f9b01abb3 why=[
+  "row apply rc 1 (script rows_qc_pgtop_views.py: ['no plan written'])"
+  ]. Row: --row 'script:/srv/opentallas-scratch2/claude/qc-views-pgtop-1203/rows_qc_pgtop_views.py::{in} {out} {report} --views /srv/opentallas-scratch2/claude/qc-views-pgtop-1203/VIEWS_PGTOP_1203.json' (also on main tools/die_plan/rows_qc_pgtop_views.py after merge). Not adopted by me.
