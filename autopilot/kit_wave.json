@@ -77505,5 +77505,6 @@
  "note_onboard_epyc13": "ONBOARD-EPYC13 2026-11-29 (OWNER via COORD): epyc13 = Cherry 1078802 mighty-parakeet 84.32.189.120 (IP reused from terminated epyc11), 2x EPYC 7443 96T, 1 TB, 7.3 TB scratch2; += host_share and s81, s81_head, qwen_compute, qwen_kvsys hosts + place_prefer (after epyc10; HBM unchanged, no gen_hosts until src trees are copied). Revert: remove epyc13 from those lists.",
  "launch_gate": {
   "kpg": "off"
- }
+ },
+ "disk_cap": false
 }
