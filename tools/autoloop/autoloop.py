@@ -230,6 +230,9 @@ def apply_script(tree, adapter, request, out_rel, jobdir):
         "set -u",
         "[ -d %s ] || python3 -I %s --cone %s %s || exit 90" % (Q(str(tree)), Q(clone), Q(CONE), Q(str(tree))),
         "cd %s || exit 90" % Q(str(tree)),
+        # a launched rebuild chain runs from this tree for hours: never move it under that unit
+        "if systemctl --user list-units 'autoloop-rebuild-*' --state=active,activating --no-legend 2>/dev/null | grep -q .; then "
+        "echo TREE-IN-USE by a rebuild unit; exit 75; fi",
         "git fetch -q origin && git checkout -q -f --detach origin/main || exit 90",
         "git sparse-checkout add %s || exit 90" % " ".join(Q(c) for c in CONE.split(",")),
         # a lag table left by an earlier type's apply is not this one's input (nothing here is ever pushed from this tree)
@@ -551,6 +554,9 @@ class Loop:
         rc, d = self.job("apply", script)
         if rc is None:
             return WAIT
+        if rc == 75 and "TREE-IN-USE" in ((d / "log").read_text(errors="replace") if (d / "log").is_file() else ""):
+            self.note("driver tree in use by a rebuild unit: apply later")
+            return WAIT
         if rc not in (0, 3) or not (d / "cut_response.json").is_file():
             return self.tool_error("adapter %s rc %s (%s/log)" % (fam["family"], rc, d))
         sent = C.load_request(s["sent"])
@@ -605,11 +611,27 @@ class Loop:
         if rc == 0 and verdict == "PASS":
             s["errors"] = 0
             s["exact"] = str(d / "exact.json")
+            self.record_measured(d)
             s["step"] = "rebuild"
             return None
         if rc == 1 and verdict:
             return self.stuck("EXACT-%s: the generated check did not pass (%s)" % (verdict, d / "exact.json"))
         return self.tool_error("exact_check rc %s verdict %r (%s/log)" % (rc, verdict, d))
+
+    def lag_was_measured(self):
+        try:
+            return json.loads(Path(self.st["exact"]).read_text())["layers"]["asbuilt"]["mode"] == "measured"
+        except (OSError, ValueError, KeyError, TypeError):
+            return False
+
+    def record_measured(self, d):
+        """a measured lag: the die lockfile takes the as-built source (bind sha, lag.json sha) of the exactness run"""
+        s = self.st
+        layer = json.loads((d / "exact.json").read_text()).get("layers", {}).get("asbuilt", {})
+        s["lag_mode"] = layer.get("mode", "not-judged")
+        if s["lag_mode"] == "measured" and s.get("sent"):
+            C.record_lock(str(self.tree), C.load_request(s["sent"]), C.load_response(s["response"]), layer["source"])
+            self.note("measured lag: %d lane(s) moved; source in die_lock.json" % len(layer.get("moved", {})))
 
     def step_rebuild(self):
         s = self.st
@@ -629,6 +651,9 @@ class Loop:
             s.update(kit=new, iter=s["iter"] + 1, step="measure", refused={}, new_kit=True, kit_unit="", rebuild_spec="")
             return None
         resp = C.load_response(s["response"])
+        if C.changes_cycles(resp) and not C.leaf_internal(resp) and not self.lag_was_measured():
+            return self.stuck("REBUILD-PREDICTED-LAG: the lag was never read back from a re-bound die and the adapter does not declare "
+                              "it leaf-internal: no rebuild")
         spec = resp["rebuild"].get("spec", "")
         if not runnable(spec, self.tree):
             return self.stuck("REBUILD-NOT-EXECUTABLE: rebuild.spec is not a runnable command line: %r" % spec[:300])
@@ -669,9 +694,26 @@ class Loop:
         self.note("REBUILD-FAILED " + reason)
         return STUCK
 
+    def exact_verdict(self):
+        try:
+            return json.loads(Path(self.st["exact"]).read_text())["verdict"]
+        except (KeyError, TypeError, OSError, ValueError):
+            return ""
+
     def run(self):
         s = self.st
-        done = {"PASS": PASS, "STUCK": STUCK, "REBUILD-FAILED": STUCK, "HELD-REDESIGN": HELD}
+        done = {"PASS": PASS, "STUCK": STUCK, "REBUILD-FAILED": STUCK, "HELD-REDESIGN": HELD, "CHECK-BLIND": STUCK}
+        # the exactness record of this cut is re-read on every call: a record that no longer says PASS (re-judged by a
+        # stronger checker) stops the loop -- a kit launched from it is a measurement, never adopted or counted
+        now_says = self.exact_verdict()
+        if now_says and now_says != "PASS" and s["verdict"] != "CHECK-BLIND":
+            s["verdict"] = "CHECK-BLIND"
+            s["reason"] = "EXACT-%s: %s (re-judged; any kit already launched from this cut is a measurement only)" % (now_says, s["exact"])
+            self.note(s["reason"])
+            self.save()
+        elif s["verdict"] == "CHECK-BLIND" and now_says == "PASS":
+            s["verdict"] = "RUNNING"
+            s.pop("reason", None)
         if s["verdict"] in done:
             return done[s["verdict"]]
         for _ in range(12):
@@ -695,7 +737,7 @@ def status_rows(root, die=None, type_id=None):
         if (die and s["die"] != die) or (type_id and s["type"] != type_id):
             continue
         rows.append({"die": s["die"], "type": s["type"], "iter": s["iter"], "wns_ps": s.get("wns_ps"), "endpoints": s.get("n_endpoints"),
-                     "families": s.get("by_family", {}), "step": s["step"], "verdict": s["verdict"], "reason": s.get("reason", "") if s["verdict"] in ("STUCK", "REBUILD-FAILED") else "",
+                     "families": s.get("by_family", {}), "step": s["step"], "verdict": s["verdict"], "reason": s.get("reason", "") if s["verdict"] in ("STUCK", "REBUILD-FAILED", "CHECK-BLIND") else "",
                      "kit": s["kit"], "updated": s.get("updated", "")})
     return rows
 

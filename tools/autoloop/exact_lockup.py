@@ -9,9 +9,12 @@ module only removes LISTED latches from the OFF netlist, each after proving, on 
   L3  every reader of its Q is the D pin of a rising-edge flop on that net, or an output bit with a sink contract; any
       gate, latch, clock, enable, set or reset pin as a reader refuses it;
   L4  a sink contract is a hard-block pin: the block's liberty gives that pin setup_rising and hold_rising arcs related to
-      its clock pin and no other timing type (no falling, recovery or removal arc), and the net on that clock pin is a
-      port of the SAME create_clock as the latch clock in the kit's SDC (the macro clock is a delivered tap of the die
-      clock, a different partition port: this fact is read from the SDC and reported, never assumed from a name).
+      its clock pin and no other timing type (no falling, recovery or removal arc), AND the net on that clock pin is
+      STRUCTURALLY the latch clock (DIECOMP ruling 12-03): traced back through buffers only to the same source as the
+      latch clock, on the bound partition netlist and, where the two arrive on different partition ports, on the die
+      netlist for every instance of the type.  Any inverter, gate / ICG, mux, divider or unknown driver on the way, an
+      unconnected port, or no netlist that shows the two joining = FAIL (verdict CHECK-BLIND).  A create_clock grouping
+      in the SDC is a constraint, not a proof: it is recorded as evidence and passes nothing.
 Then exact_netlist's rule applies unchanged: OFF-with-listed-latches-wired and ON must match register for register, so
 an unlisted missing register still fails.  Hold is NOT proven here (the latches exist for hold): the rebuilt kit's own
 sign-off decides FF internal hold >= 0.
@@ -221,6 +224,121 @@ def wire_through(slice_text):
     return out
 
 
+# ------------------------------------------------------------------------------------------------ the clock trace
+BUF_CELL = re.compile(r'^(BUFx\w*|HB\d\w*|CKBUF\w*|CLKBUF\w*)$')
+OUT_PINS = ('Y', 'y', 'Q', 'q', 'QN', 'X', 'Z', 'O', 'o', 'out', 'clk_o', 'clk_out', 'gclk', 'GCLK', 'GCK', 'clko')
+
+
+def _strip(text):
+    return re.sub(r'//[^\n]*', '', re.sub(r'/\*.*?\*/|\(\*.*?\*\)', ' ', text, flags=re.S))
+
+
+def module_body(text, name):
+    m = re.search(r'(?ms)^\s*module\s+%s\b.*?^\s*endmodule' % re.escape(name), text)
+    return m.group(0) if m else None
+
+
+def _driver_kind(mod):
+    for rx, kind in ((r'(?i)inv', 'inverter'), (r'(?i)icg|and|or|nor|xor|gate', 'gate'), (r'(?i)mux', 'mux'),
+                     (r'(?i)div|dff|dlh|latch', 'divider / register')):
+        if re.search(rx, mod):
+            return kind
+    return 'unknown driver'
+
+
+def trace_clock(body, net, modules=''):
+    """follow `net` of one module back to an input port through buffers only -> (port | None, path, why)"""
+    inputs = input_ports(body)
+    path, seen = [net], set()
+    while True:
+        if net in inputs:
+            return net, path, ''
+        if net in seen:
+            return None, path, 'loop at %s' % net
+        seen.add(net)
+        n = re.escape(net)
+        drivers = []
+        for m in re.finditer(r'(?:(?<=;)|^)\s*(?:assign|wire)\s+(?:\[[^\]]*\]\s*)?%s\s*=\s*([^;]+);' % n, body, re.M):
+            drivers.append(('assign', m.group(1).strip()))
+        for m in re.finditer(r'(?m)(?:^|;)\s*([A-Za-z_]\w*)\s*(?:#\s*\((?:[^()]|\([^()]*\))*\))?\s+(\\\S+|[A-Za-z_]\w*)\s*\(((?:[^;])*?)\)\s*(?=;)', body):
+            mod, inst, conns = m.group(1), m.group(2), _split_ports(m.group(3))
+            if mod in ('module', 'assign', 'wire', 'input', 'output', 'reg'):
+                continue
+            sub = module_body(modules, mod)
+            outs = [p for p in re.findall(r'\boutput\s+(?:wire\s+|reg\s+)?(?:\[[^\]]*\]\s*)?([A-Za-z_]\w*)', sub)] if sub else list(OUT_PINS)
+            for p in outs:
+                if conns.get(p) == net:
+                    drivers.append(('inst', (mod, inst, conns, sub)))
+        if len(drivers) != 1:
+            return None, path, ('no driver of %s in this netlist and it is not an input port' % net if not drivers
+                                else '%d drivers of %s' % (len(drivers), net))
+        kind, d = drivers[0]
+        if kind == 'assign':
+            if re.fullmatch(r'[A-Za-z_]\w*', d):
+                net = d
+                path.append('assign <- %s' % d)
+                continue
+            what = 'inverter' if re.fullmatch(r'[~!]\s*[A-Za-z_]\w*', d) else 'mux' if '?' in d else \
+                'divider / select' if '[' in d else 'gate'
+            return None, path, '%s on the clock: %s = %s' % (what, net, d[:60])
+        mod, inst, conns, sub = d
+        if BUF_CELL.match(mod) and 'A' in conns and re.fullmatch(r'[A-Za-z_]\w*', conns['A']):
+            net = conns['A']
+        elif sub and (w := re.search(r'\bassign\s+(\w+)\s*=\s*(\w+)\s*;', sub)) and len(re.findall(r'\bassign\b|\balways\b', sub)) == 1 \
+                and re.fullmatch(r'[A-Za-z_]\w*', conns.get(w.group(2), '')) and conns.get(w.group(1)) == net:
+            net = conns[w.group(2)]
+        else:
+            return None, path, '%s on the clock: %s %s drives %s' % (_driver_kind(mod), mod, inst, net)
+        path.append('%s %s <- %s' % (mod, inst, net))
+
+
+def instances_of(top_text, mod):
+    return {m.group(1): _split_ports(m.group(2)) for m in re.finditer(
+        r'(?ms)^\s*%s\s+(?:#\s*\((?:[^()]|\([^()]*\))*\)\s*)?([A-Za-z_]\w*)\s*\((.*?)\)\s*;' % re.escape(mod), top_text)}
+
+
+def trace_pair(bound_text, cells_text, latch_net, sink_net, top_text=None, typ=None):
+    """is sink_net the same clock as latch_net?  -> dict(verdict PASS|FAIL, latch_path, sink_path, why)"""
+    bound, cells = _strip(bound_text), _strip(cells_text)
+    a, pa, wa = trace_clock(bound, latch_net, cells)
+    b, pb, wb = trace_clock(bound, sink_net, cells)
+    r = dict(verdict='FAIL', latch_path=pa, sink_path=pb, why=wa or wb)
+    if a is None or b is None:
+        return r
+    if a == b:
+        return dict(r, verdict='PASS', why='both reach input port %s through buffers only' % a)
+    r['why'] = 'sink clock %s cannot be traced to the latch clock source: they enter the partition on different ports %s and %s' % (sink_net, b, a)
+    if not top_text:
+        r['why'] += ', and no die netlist is given'
+        return r
+    top = _strip(top_text)
+    insts = instances_of(top, typ) if typ else {}
+    if not insts:
+        r['why'] += ', and the die netlist has no instance of %s' % typ
+        return r
+    paths = []
+    for name, conns in sorted(insts.items()):
+        ends = []
+        for port in (a, b):
+            net = conns.get(port, '').strip()
+            if not net:
+                r['why'] = 'port %s of instance %s is not connected in the die netlist' % (port, name)
+                r['instance'] = dict(name=name, connected={p: conns.get(p) for p in (a, b)})
+                return r
+            if not re.fullmatch(r'[A-Za-z_]\w*', net):
+                r['why'] = 'port %s of instance %s is driven by an expression %s' % (port, name, net[:60])
+                return r
+            ends.append(trace_clock(top, net, cells))
+        if ends[0][0] is None or ends[1][0] is None or ends[0][0] != ends[1][0]:
+            r['why'] = 'in the die netlist, instance %s: %s' % (name, ends[0][2] or ends[1][2] or
+                                                              'different die sources %s and %s' % (ends[0][0], ends[1][0]))
+            r['instance'] = dict(name=name, latch=ends[0][1], sink=ends[1][1])
+            return r
+        paths.append((name, ends[0][1], ends[1][1]))
+    return dict(verdict='PASS', latch_path=pa, sink_path=pb, die_paths=paths[:4], instances=len(paths),
+                why='same die source on all %d instances through buffers only' % len(paths))
+
+
 # ------------------------------------------------------------------------------------------------ facts outside the netlist
 def sdc_clocks(sdc_text):
     """{clock name: set of ports} of every create_clock on ports"""
@@ -254,7 +372,7 @@ def lib_clock_pins(lib_text):
     return {m.group(1) for m in re.finditer(r'pin\s*\(\s*"?(\w+)"?\s*\)\s*\{[^{}]*?\bclock\s*:\s*true', lib_text)}
 
 
-def contracts(sinks, libs, sdc_text, latch_clock_port):
+def contracts(sinks, libs, sdc_text, latch_clock_port, traces, enforce=True):
     """-> ({output port: fact text}, {output port: refusal}) per sink port of the slice"""
     ok, bad = {}, {}
     clocks = sdc_clocks(sdc_text)
@@ -281,11 +399,12 @@ def contracts(sinks, libs, sdc_text, latch_clock_port):
             bad[port] = '%s/%s: clock pin %s is not the pin whose net was traced (ck)' % (key + (sorted(rel),))
             continue
         hit = [n for n, p in same if s['ck_net'] in p]
-        if not hit:
-            bad[port] = '%s: clock net %s is not in the create_clock of the latch clock %s' % (port, s['ck_net'], latch_clock_port)
+        t = traces.get(s['ck_net']) or dict(verdict='FAIL', why='no trace of clock net %s' % s['ck_net'])
+        if t['verdict'] != 'PASS' and enforce:
+            bad[port] = '%s CLOCK-UNTRACED: %s' % (port, t['why'])
             continue
-        ok[port] = '%s.%s -> %s/%s setup_rising+hold_rising(ck); ck=%s and latch clock %s are ports of create_clock %s' % (
-            s['inst'], s['pin'], s['cell'], s['pin'], s['ck_net'], latch_clock_port, hit[0])
+        ok[port] = '%s.%s -> %s/%s setup_rising+hold_rising(ck); clock trace %s -> %s: %s (SDC groups them under %s: evidence only)' % (
+            s['inst'], s['pin'], s['cell'], s['pin'], latch_clock_port, s['ck_net'], t['verdict'], hit[0] if hit else 'nothing')
     return ok, bad
 
 
@@ -372,6 +491,7 @@ def check_latches(off, match, port_ok, port_bad):
                 classes.append(('port', pn))
             else:
                 why.append('L4 sink %s[%d]: %s' % (pn, i, port_bad.get(pn, 'output port without a sink contract')))
+                classes.append(('port', pn))                    # the matrix row stays: an unproven sink is UNOBSERVED
         if why:
             errs.append('%s: %s' % (key, '; '.join(sorted(set(why))[:3])))
         else:
@@ -393,7 +513,7 @@ def matrix(rows):
 
 def prepare(spec, paths, out, text=lambda p: Path(p).read_text(errors='replace')):
     """build the two slices of x_structural.lockups from the REAL bound OFF netlist; -> (off .sv, on .sv, facts)
-    spec: {bound, cells, sdc, libs {cell: path}, match, clock_port[, on_bound, on_cells]}"""
+    spec: {bound, cells, sdc, libs {cell: path}, match, clock_port[, top, type, clock_trace, on_bound, on_cells]}"""
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
     off_text, sinks = slice_bound(text(paths(spec['bound'])), text(paths(spec['cells'])))
@@ -407,8 +527,13 @@ def prepare(spec, paths, out, text=lambda p: Path(p).read_text(errors='replace')
     (out / 'slice_off.sv').write_text(off_text)
     (out / 'slice_on.sv').write_text(on_text)
     libs = {c: text(paths(p)) for c, p in spec['libs'].items()}
-    ok, bad = contracts(sinks, libs, text(paths(spec['sdc'])), spec.get('clock_port', 'clk'))
-    facts = dict(sink_contracts=ok, sink_refusals=bad, sinks=sinks,
+    latch_ck = spec.get('clock_port', 'clk')
+    top = text(paths(spec['top'])) if spec.get('top') else None
+    traces = {n: trace_pair(text(paths(spec['bound'])), text(paths(spec['cells'])), latch_ck, n, top, spec.get('type'))
+              for n in sorted({x['ck_net'] for x in sinks.values() if x['ck_net']})}
+    # clock_trace = 'report' (the post-gate netlist comparison only): the trace is recorded, the exactness step judges it
+    ok, bad = contracts(sinks, libs, text(paths(spec['sdc'])), latch_ck, traces, spec.get('clock_trace') != 'report')
+    facts = dict(sink_contracts=ok, sink_refusals=bad, sinks=sinks, clock_trace=traces,
                  on_netlist='really bound RTL' if spec.get('on_bound') else 'construct applied to the real OFF cone (the rebound RTL is checked after the row gate)',
                  hold='NOT PROVEN HERE: the latches exist for hold; FF internal hold >= 0 is decided by the rebuilt kit sign-off')
     return out / 'slice_off.sv', out / 'slice_on.sv', facts
@@ -420,6 +545,7 @@ def bypass_latches(off, spec, facts):
     if not rows:
         errs.append('no latch matches %r' % spec['match'])
     rep = dict(latches_bypassed=len(keys), latches_seen=len(rows), matrix=matrix(rows), sink_contracts=facts['sink_contracts'],
+               sink_refusals=facts['sink_refusals'], clock_trace=facts['clock_trace'],
                on_netlist=facts['on_netlist'], hold=facts['hold'],
                unobserved=[r['latch'] for r in rows if not r['sinks']][:50])
     return (EN.bypass(off, keys) if not errs else off), rep, errs
@@ -484,7 +610,7 @@ def rebound(a):
     libs = {}
     for p in a.lib:
         libs[re.sub(r'_(tt|ff|ss)$', '', Path(p).stem)] = str(Path(p).resolve())
-    spec = dict(netlist_off={}, netlist_on={}, lockups=dict(bound=str(Path(a.off_bound).resolve()), cells=str(Path(a.cells).resolve()),
+    spec = dict(netlist_off={}, netlist_on={}, lockups=dict(clock_trace='report', bound=str(Path(a.off_bound).resolve()), cells=str(Path(a.cells).resolve()),
                 on_bound=str(Path(a.on_bound).resolve()), on_cells=str(Path(a.on_cells or a.cells).resolve()),
                 sdc=str(Path(a.sdc).resolve()), libs=libs, match=a.match, clock_port='clk'))
     out = Path(a.out)
@@ -502,7 +628,9 @@ def rebound(a):
     if blind:
         res.update(verdict='CHECK-BLIND', blind=blind)
     (out / 'rebound.json').write_text(json.dumps(res, indent=1) + '\n')
-    print('rebound check %s: %s' % (res['verdict'], (res.get('errors') or [''])[:2]))
+    clocks = {n: t['verdict'] for n, t in ((res.get('lockups') or {}).get('clock_trace') or {}).items()}
+    print('rebound netlist comparison %s: %s; clock trace (judged by the exactness step, not here): %s'
+          % (res['verdict'], (res.get('errors') or [''])[:2], clocks))
     return 0 if res['verdict'] == 'PASS' else 1
 
 

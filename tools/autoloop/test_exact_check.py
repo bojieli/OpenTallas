@@ -16,11 +16,21 @@ import exact_netlist as N  # noqa: E402
 
 FIX = os.path.join(HERE, 'fixtures')
 FAMILIES = ('ff_stage', 'port_stage', 'macro_access2', 'reset_stage', 'loop_stage')
-try:
-    C.find_yosys()
-    YOSYS = True
-except C.CheckError:
-    YOSYS = False
+import exact_stage as ST  # noqa: E402
+
+
+def have(fn, err):
+    try:
+        fn()
+        return True
+    except err:
+        return False
+
+
+# never a silent skip: a missing tool FAILS these tests unless the runner says so explicitly (OT_EXACT_ALLOW_SKIP=1)
+ALLOW_SKIP = os.environ.get('OT_EXACT_ALLOW_SKIP') == '1'
+YOSYS = have(C.find_yosys, C.CheckError) or not ALLOW_SKIP
+SIM = (have(C.find_yosys, C.CheckError) and have(ST.find_verilator, ST.StageError)) or not ALLOW_SKIP
 
 
 class Judge(unittest.TestCase):
@@ -111,17 +121,6 @@ class Families(unittest.TestCase):
         r = copy.deepcopy(base); r['exact']['mutations'] = []
         self.assertEqual(self.run_check(r, 'n')['verdict'], 'FAIL')
 
-    def test_declared_unobserved_cells_are_never_pass(self):
-        sys.path.insert(0, os.path.join(HERE, 'adapters'))
-        import s81_col
-        r = self.resp('ff_stage')
-        r['exact']['x_unobserved'] = s81_col.not_exact(['u_t0.cc', 'u_t0.xa', 'u_t0__payload.o'])
-        out = self.run_check(r, 'u')
-        self.assertEqual({v['verdict'] for v in out['layers'].values()}, {'PASS'})      # everything that ran passes
-        self.assertEqual(out['verdict'], 'CHECK-BLIND')                                # and still it is not a PASS
-        self.assertEqual(len(out['unobserved']), 4)
-        self.assertFalse([u for u in out['unobserved'] if 'u_t0.xa' in u])
-
     def test_verdicts_are_never_overwritten_and_cli(self):
         p = os.path.join(FIX, 'ff_stage', 'cut_response.json')
         out = os.path.join(self.d, 'o')
@@ -188,7 +187,7 @@ class Evidence(unittest.TestCase):
     def test_blind_adopted_mutant_is_check_blind_even_without_a_netlist_proof(self):
         lag = dict(scope='t|s', delta_cycles=1, rate=1, access_cycles=1)
         self.p('lag.json', json.dumps(dict(schema='autoloop.lag.v1', entries=[dict(lag, type='t')])))
-        resp = dict(schema='autoloop.cut_response.v1', die='SYN', type='t', iter=0,
+        resp = dict(schema='autoloop.cut_response.v1', die='SYN', type='t', iter=0, x_asbuilt=dict(leaf_internal='synthetic: no die'),
                     results=[dict(id='r1', status='APPLIED', lag=[lag], cut=dict(bundles=[dict(name='u_s.dv')]))],
                     exact=dict(bench_off=['x'], bench_on=['x'], lag_table='lag.json',
                                mutations=[dict(name='skew', argv=['x'], expect='FAIL', x_covers=[dict(member=r'dv$', consumer='.')])],
@@ -206,6 +205,132 @@ class Evidence(unittest.TestCase):
         c = self.p('c.json', json.dumps(dict(x=2, spec='/p/a')))
         self.assertEqual(self.verdict(inputs=[dict(theirs=a, mine=b, json_ignore='^spec')]), 'PASS')
         self.assertEqual(self.verdict(inputs=[dict(theirs=a, mine=c, json_ignore='^spec')]), 'ERROR')
+
+
+CORE = '''module score(input wire ck, input wire rst_n, input wire v, input wire [3:0] a, input wire [3:0] b,
+             output reg y_v, output reg [3:0] y, output wire busy);
+    reg v1; reg [3:0] acc;
+    always @(posedge ck or negedge rst_n)
+        if (!rst_n) begin v1 <= 1'b0; y_v <= 1'b0; acc <= 4'd0; y <= 4'd0; end
+        else begin v1 <= v; y_v <= v1; y <= acc; if (v) acc <= acc + (a ^ b) + %s; end
+    assign busy = y_v;
+endmodule
+'''
+CORE_BB = '''(* blackbox *) module score(input wire ck, input wire rst_n, input wire v, input wire [3:0] a, input wire [3:0] b,
+             output wire y_v, output wire [3:0] y, output wire busy); endmodule
+'''
+LEAF = '''module sleaf #(parameter integer IN_STAGES = 2) (input wire ck, input wire rst_n, input wire v, input wire [3:0] a,
+        input wire [3:0] b, output wire y_v, output wire [3:0] y, output wire rd_v, output wire busy);
+    reg [8:0] ir [0:IN_STAGES-1]; reg [IN_STAGES-1:0] rdq; reg rv; integer j;
+    always @(posedge ck) begin ir[0] <= {v, a, b}; for (j = 1; j < IN_STAGES; j = j + 1) ir[j] <= ir[j-1]; end
+    always @(posedge ck or negedge rst_n) if (!rst_n) begin rv <= 1'b0; rdq <= {IN_STAGES{1'b0}}; end
+        else begin rv <= v; rdq <= {rdq, rv}; end
+    wire [8:0] ic = ir[IN_STAGES-1];
+    wire c_busy;
+    score u_core (.ck(ck), .rst_n(rst_n), .v(ic[8]), .a(ic[7:4]), .b(%s), .y_v(y_v), .y(y), .busy(c_busy));
+    assign rd_v = rv;
+    assign busy = rv | (|rdq) | c_busy;
+endmodule
+'''
+PART = '''module part(input wire clk, input wire rst_n, input wire v, input wire [3:0] a, input wire [3:0] b, input wire st,
+            output wire [5:0] o);
+    wire w_y_v; wire [3:0] w_y; wire w_rd_v; wire w_busy;
+    sleaf %su_red (.ck(clk), .rst_n(rst_n), .v(v), .a(a), .b(b), .y_v(w_y_v), .y(w_y), .rd_v(w_rd_v), .busy(w_busy));
+    ot_dp_st #(.W(5)) u_ist (.clk(clk), .d({%s}), .q(o));
+    su u_su (.ck(clk), .red_v(w_rd_v), .red_busy(w_busy));
+endmodule
+'''
+WORD = 'w_y_v, w_y[3:0]'
+
+
+@unittest.skipUnless(SIM, 'OT_EXACT_ALLOW_SKIP=1 and no yosys / verilator')
+class InStage(unittest.TestCase):
+    """an in-partition register stage set by a leaf parameter: structure (core black-boxed), bound netlist, lock-step"""
+
+    def setUp(self):
+        self.d = tempfile.mkdtemp(prefix='exact_is_')
+        self.addCleanup(shutil.rmtree, self.d, True)
+
+    def put(self, name, text):
+        p = os.path.join(self.d, name)
+        with open(p, 'w') as f:
+            f.write(text)
+        return p
+
+    def run_check(self, tag='x', core='4\'d0', leaf_b='ic[3:0]', word=WORD, on_word=None, delta=1, consumer=True,
+                  covers=('u_ist', 'u_su'), local=True, cal_delta=1, ignores_b=False):
+        sim = CORE % core
+        if ignores_b:
+            sim = sim.replace('(a ^ b)', 'a')
+        lag = dict(scope='syn:red', delta_cycles=delta, rate=1, access_cycles=1)
+        cfg = dict(top='sleaf', files=[self.put('leaf.sv', LEAF % leaf_b)], core_bb=[self.put('bb.v', CORE_BB)],
+                   core_sim=[self.put('core.sv', sim)], param='IN_STAGES', off=2, on=3, instances=['u_red'],
+                   outputs=dict(y_v='syn:red', y='syn:red', rd_v=0, busy=dict(cover='syn:red')),
+                   bound_off=self.put('off.sv', PART % ('', word)),
+                   bound_on=self.put('on.sv', PART % ('#(.IN_STAGES(3)) ', on_word or word)),
+                   local_consumers={'u_su': 'idle term only'} if local else {},
+                   stim=dict(cycles=600, warm=40))
+        ex = dict(x_instage=cfg, lag_table=self.put('lag.json', json.dumps(dict(schema='autoloop.lag.v1',
+                  entries=[dict(lag, type='syn')]))))
+        if consumer:
+            self.put('cal_off.json', json.dumps(dict(red=10, other=3)))
+            self.put('cal_on.json', json.dumps(dict(red=10 + cal_delta, other=3)))
+            ex['x_consumers'] = [dict(scope='.*', type='json_delta', off=os.path.join(self.d, 'cal_off.json'),
+                                      on=os.path.join(self.d, 'cal_on.json'), keys='red', covers=list(covers))]
+        resp = dict(schema='autoloop.cut_response.v1', die='SYN', type='syn', iter=0, x_asbuilt=dict(leaf_internal='synthetic: stage inside the leaf'),
+                    results=[dict(id='r1', status='APPLIED', lag=[lag], cut=dict(bundles=[]))], exact=ex)
+        p = self.put(tag + '.json', json.dumps(resp))
+        return C.check(C.Ctx(p, os.path.join(self.d, 'out_' + tag), self.d, 'local'))
+
+    def why(self, r):
+        return json.dumps(dict(errors=r['errors'], layers=r['layers'], un=r['unobserved'],
+                               muts=[(m['name'], m['verdict'], m.get('tail')) for m in r['mutations']]))[:4000]
+
+    def test_pass_needs_every_cell_observed(self):
+        r = self.run_check()
+        self.assertEqual(r['verdict'], 'PASS', self.why(r))
+        names = {m['name'] for m in r['mutations'] if m['layer'] == 'bench'}
+        self.assertTrue({'member-not-staged:u_core.v', 'member-not-staged:u_core.a', 'member-not-staged:u_core.b',
+                         'stage-count-off-by-one', 'stale-lag-table'} <= names, names)
+        self.assertTrue(any(n.startswith('cover-not-extended:rdq') for n in names), names)
+        self.assertEqual({m['verdict'] for m in r['mutations']}, {'FAIL'}, self.why(r))
+        self.assertEqual({c['status'] for c in r['coverage']}, {'OBSERVED'})
+        self.assertTrue(any(c['consumer'] == 'die:u_ist' for c in r['coverage']))
+
+    def test_member_not_staged_in_the_candidate(self):
+        r = self.run_check(leaf_b='b')                       # b bypasses the added stage
+        self.assertEqual(r['verdict'], 'FAIL', self.why(r))
+        self.assertEqual(r['layers']['structural']['verdict'], 'FAIL')
+
+    def test_stale_lag_entry_and_consumer_not_updated(self):
+        r = self.run_check('l', delta=2)
+        self.assertEqual(r['verdict'], 'FAIL')
+        self.assertIn('stale lag table', str(r['errors']))
+        r = self.run_check('c', cal_delta=0)
+        self.assertEqual(r['verdict'], 'FAIL', self.why(r))
+        self.assertEqual(r['layers']['consumers']['verdict'], 'FAIL')
+        self.assertTrue(any(u.endswith('die:u_ist') for u in r['unobserved']))
+
+    def test_no_consumer_or_uncovering_consumer(self):
+        r = self.run_check('n', consumer=False)
+        self.assertEqual(r['verdict'], 'FAIL', self.why(r))
+        self.assertIn('NO-CONSUMER', str(r['layers']['consumers']))
+        r = self.run_check('u', covers=('u_ist',))
+        self.assertEqual(r['verdict'], 'CHECK-BLIND', self.why(r))
+        self.assertTrue(all(u.endswith('die:u_su') for u in r['unobserved']), r['unobserved'])
+
+    def test_partial_word_mixed_lag_and_other_bound_edits(self):
+        r = self.run_check('p', word='st, w_y_v, w_y[2:0]')
+        self.assertIn('PARTIAL-WORD', str(r['layers']['boundary']), self.why(r))
+        self.assertEqual(r['verdict'], 'FAIL')
+        self.assertIn('MIXED-LAG', str(self.run_check('m', local=False)['layers']['boundary']))
+        self.assertIn('BOUND-DIFF', str(self.run_check('d', on_word='w_y[3:0], w_y_v')['layers']['boundary']))
+
+    def test_member_the_core_cannot_show_is_check_blind(self):
+        r = self.run_check('i', ignores_b=True)
+        self.assertEqual(r['verdict'], 'CHECK-BLIND', self.why(r))
+        self.assertIn('member-not-staged:u_core.b', r['blind'])
+        self.assertTrue(any('u_core.b' in u and 'lock-step' in u for u in r['unobserved']), r['unobserved'])
 
 
 BB = '''(* blackbox *) module elem(input wire clk, input wire [3:0] x, input wire [3:0] p, output wire [3:0] r); endmodule

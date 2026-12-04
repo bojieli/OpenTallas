@@ -39,7 +39,7 @@ TOOLS = ('signoff.py', 'lec.py')
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 MANIFEST_SCHEMA = 'opentallas.resign_tag_manifest.v1'
 # = signoff_chain.REQUIRED_GATES: the gates a SIGNED record must carry PASS; a missing gate is NOT RUN, never PASS
-REQUIRED_GATES = ('setup_tt', 'hold_ff', 'drv', 'clock', 'drc', 'antenna', 'pg')
+REQUIRED_GATES = ('setup_tt', 'hold_ff', 'drv', 'clock', 'drc', 'antenna')
 RULE = 'COORD ruling (3b) 2026-10-30 02:03 / OWNER 12.20: RE-SIGN on the same routed DB with flow-tag tools, no new checks'
 
 

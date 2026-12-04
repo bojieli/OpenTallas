@@ -247,6 +247,9 @@
   }
  ],
  "exclude": [
+  "*/freeze.json",
+  "*/provenance.json",
+  "*signoff*.json",
   "gen/depth/obj*",
   "gen/rtl/_internal_stations/*",
   "live/base_*",
@@ -323,7 +326,8 @@
   "ROM images (hd_tile_images / hd_reskew_images): inputs not on this host",
   "stations +1 on every ft slot: refused by plan validation (hand-seated bit_sites_um / regs_um per station); no seat pass",
   "count-align re-solve (sidecar count_aligned sched_lat / K / depth is an input; no pass re-solves it for a lane +1)",
-  "history not scanned: tree/*/results/*, tree/*/bind/bound*/*, tree/*/plan_of_record/*, tree/*.signoff.json"
+  "history not scanned: tree/*/results/*, tree/*/bind/bound*/*, tree/*/plan_of_record/*, tree/*.signoff.json",
+  "signed / sign-off / freeze / provenance records are evidence, not consumers: not scanned"
  ],
  "classes_note": "E/W and per-link digits merged",
  "seeds": [

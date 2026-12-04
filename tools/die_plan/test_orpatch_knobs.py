@@ -200,3 +200,19 @@ def test_ot5_res_profile():
         assert GP.orpatch_lines(off) == [] and GP.orpatch_post_gpl_lines([], None, off) == []
     with pytest.raises(SystemExit):
         GP.orpatch_lines({"OT_ORPATCH_PROFILE": "ot9"})
+
+
+def test_ot6_drt_profile_opt_in():
+    """TOOL-DRT0255: OT_ORPATCH_PROFILE=ot6-drt = the ot5-res knobs on image ot6 + OT_DRT_TOP_WRONGWAY=1 in config.mk (make exports it to
+    openroad); ot5-res and unset do not carry the knob."""
+    P = {"OT_ORPATCH_PROFILE": "ot6-drt"}
+    out = GP.orpatch_lines(P)
+    assert "export OT_DRT_TOP_WRONGWAY = 1" in out
+    assert [l for l in out if "DRT_TOP_WRONGWAY" not in l] == GP.orpatch_lines({"OT_ORPATCH_PROFILE": "ot5-res"})
+    with tempfile.TemporaryDirectory() as d:
+        assert GP.write_orfs_image(d, P) == "openroad/orfs:asap7lock-ot6"
+    assert not any("DRT_TOP_WRONGWAY" in l for l in GP.orpatch_lines({"OT_ORPATCH_PROFILE": "ot5-res"}) + GP.orpatch_lines({}))
+    alone = GP.orpatch_lines({"OT_KIT_ORFS_IMAGE": "asap7lock-ot6", "OT_DRT_TOP_WRONGWAY": "1"})
+    assert alone[-1] == "export OT_DRT_TOP_WRONGWAY = 1" and not any("NET_LAYERS" in l for l in alone)
+    with pytest.raises(SystemExit):
+        GP.orpatch_lines({"OT_DRT_TOP_WRONGWAY": "1"})                      # no image: the stock binary has no knob

@@ -31,7 +31,8 @@ CORE_SITE = {1: (77.76, 17.28, "MX"), 3: (77.76, 336.96, "R0"), 5: (43.2, 639.36
 FT = 233
 # feed-through budget: name -> (payload width, has epoch bit, direction)   a_ = E face in -> W face out, b_ = W -> E
 THRU = [("a_ft0", 1, True, "a"), ("a_ft2", 48, True, "a"), ("a_ft5", 15, True, "a"),
-        ("a_bt", 1559, False, "a"), ("a_be", 16, False, "a"),
+        ("a_bt", 1559, False, "a"), ("a_be", 32, False, "a"),   # be: both heads' 16 e bits (eN[15:0] for column A, tN[1558:1543] for C)
+       
         ("b_ft6", 1056, True, "b"), ("b_r0", 34, True, "b"), ("b_r1", 34, True, "b")]
 CLK_XY = (160.008, 600.024)
 
@@ -150,8 +151,14 @@ def tile_rtl(cores, strapv):
         s.append(f"    wire rn_r{n};")
         s.append(f"    wire rd_r{n} = (MUT == 3) ? rel_i : rel_q;   // mutation 3: reset release not delayed with the data")
         s.append(f"    ot_dp_rtail #(.D(3)) u_rt_r{n} (.clk(clk), .a(1'b1), .d(rd_r{n}), .q(rn_r{n}));")
-    s.append("    wire rn_th;")
-    s.append("    ot_dp_rtail #(.D(2)) u_rt_th (.clk(clk), .a(1'b1), .d(rel_q), .q(rn_th));")
+    s.append("    // feed-through valid bits: one local reset leaf per bus with a relay flop on the way (the buses sit up to 1.5 mm")
+    s.append("    // apart; one shared tail missed recovery by 68 ps at place).  Release depth 3 from rel_i, as a shared tail.")
+    for n, _, ep, _ in THRU:
+        if ep:
+            s.append(f"    (* keep *) reg rs_{n};")
+            s.append(f"    always @(posedge clk) rs_{n} <= rel_q;")
+            s.append(f"    wire rn_{n};")
+            s.append(f"    ot_dp_rtail #(.D(1)) u_rt_{n} (.clk(clk), .a(1'b1), .d(rs_{n}), .q(rn_{n}));")
     s.append("    // one pipelined hop at the tile boundary: the even->odd front buses")
     for r in cores:
         for j, t in enumerate(sorted(r["stin"])):
@@ -184,7 +191,7 @@ def tile_rtl(cores, strapv):
     s.append("    // feed-through budget: one rank per bus crossing the column")
     for n, w, ep, _ in THRU:
         if ep:
-            s.append(f"    ot_dp_st #(.W({w})) u_ft_{n} (.clk(clk), .rst_n(rn_th), .d({n}_i[{w - 1}:0]), .ea({n}_i[{w}]), "
+            s.append(f"    ot_dp_st #(.W({w})) u_ft_{n} (.clk(clk), .rst_n(rn_{n}), .d({n}_i[{w - 1}:0]), .ea({n}_i[{w}]), "
                      f".q({n}_o[{w - 1}:0]), .eq({n}_o[{w}]));")
         else:
             s.append(f"    reg [{w - 1}:0] {n}_q;")

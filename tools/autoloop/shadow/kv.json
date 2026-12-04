@@ -106,6 +106,9 @@
   }
  ],
  "exclude": [
+  "*/freeze.json",
+  "*/provenance.json",
+  "*signoff*.json",
   "tree/*.signoff.json",
   "tree/*/bind/bound*/*",
   "tree/*/die_plan.png",
@@ -159,7 +162,8 @@
   "gen.py rtl / phys (gen_rtl.py does not read fixed_cycles)",
   "KV token schedule / calendar image generators (kv_img, d2d_cal): hand env inputs, not run",
   "classes are the source partition type prefix",
-  "history not scanned: tree/*/results/*, tree/*/bind/bound*/*, tree/*/plan_of_record/*, tree/*.signoff.json, tree/*/g0_summary_v*, tree/*/lat_v*/*"
+  "history not scanned: tree/*/results/*, tree/*/bind/bound*/*, tree/*/plan_of_record/*, tree/*.signoff.json, tree/*/g0_summary_v*, tree/*/lat_v*/*",
+  "signed / sign-off / freeze / provenance records are evidence, not consumers: not scanned"
  ],
  "class_from": "src_type"
 }

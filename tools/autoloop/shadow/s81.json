@@ -115,6 +115,9 @@
   }
  ],
  "exclude": [
+  "*/freeze.json",
+  "*/provenance.json",
+  "*signoff*.json",
   "tree/*.signoff.json",
   "tree/*/bind/bound*/*",
   "tree/*/die_plan.png",
@@ -160,6 +163,7 @@
   "gen.py rtl / phys (gen_rtl.py does not read fixed_cycles)",
   "frame calendars / DV layer programme generators (tools/s81_dv): take their own inputs, not run",
   "classes are the first word of the lane id",
-  "history not scanned: tree/*/results/*, tree/*/bind/bound*/*, tree/*/plan_of_record/*, tree/*.signoff.json"
+  "history not scanned: tree/*/results/*, tree/*/bind/bound*/*, tree/*/plan_of_record/*, tree/*.signoff.json",
+  "signed / sign-off / freeze / provenance records are evidence, not consumers: not scanned"
  ]
 }

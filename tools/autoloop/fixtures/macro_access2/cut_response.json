@@ -4,6 +4,7 @@
  "type": "macro_access2",
  "iter": 0,
  "request_sha": "fixture",
+ "x_asbuilt": {"leaf_internal": "synthetic unit fixture: no die lane exists"},
  "results": [
   {
    "id": "r001",

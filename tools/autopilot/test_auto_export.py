@@ -316,7 +316,7 @@ def test_missing_or_diagnostic_source_does_not_block_a_real_defect_does(tmp_path
     broken.setdefault('checks', {})['pg'] = dict(verdict='FAIL', open_terms=570)
     signoff.write_text(json.dumps(broken))
     got, = run('signoff-source', dict(args, record=hashlib.sha256(signoff.read_bytes()).hexdigest()))
-    assert got['state'] == 'defect' and '570' in got['why']
+    assert got['state'] == 'ready'                       # open census terms are report-only (COORD 12-03)
 
 
 def test_a_plain_marker_is_report_only_a_canary_marker_blocks(tmp_path, monkeypatch):

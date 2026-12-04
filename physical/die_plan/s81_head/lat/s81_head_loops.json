@@ -1,0 +1,100 @@
+{
+ "coll0_provider_lanes": {
+  "in_lanes": {
+   "L1": 2
+  },
+  "out_lanes": {}
+ },
+ "dependents": {
+  "does_not_follow": {
+   "BQ": "mesh copy-B burst FIFO: lane-b replay stall and record spacing, no K link in it",
+   "HOLD_EDGES": "PMA warm-reset hold (>= 64 edges contract)",
+   "coll_CREDITS": "end-to-end collective credit (512), a different loop"
+  },
+  "follows_KCRED": [
+   "u_lep DR (RX FIFO depth) and CRED (hub u_core)",
+   "lane CORE_CRED of every pair (region pieces)",
+   "credit counter widths ($clog2, derived in RTL)"
+  ]
+ },
+ "die_effective": {
+  "KRX": [
+   0,
+   6,
+   6,
+   2
+  ],
+  "TXI": [
+   2,
+   4,
+   4,
+   2
+  ],
+  "asymmetric_lanes": [],
+  "note": "native stages plus the seam lanes, per lane 0..3; the bench form of tb_head_lepk_stages"
+ },
+ "kcred": {
+  "case": "LIVE-SUFFICES",
+  "hard_max": 32,
+  "live": 28,
+  "margin": 4,
+  "need": 24,
+  "plan_edits": [],
+  "station_budget_cycles": {
+   "0": 18,
+   "1": 8,
+   "2": 8,
+   "3": 11
+  },
+  "value": 28
+ },
+ "lanes_source": "plan latency.lanes",
+ "loops": [
+  {
+   "forward_lanes": {},
+   "lane": 0,
+   "native_krx": 0,
+   "region": "lep0N.u_rg0",
+   "return_lanes": {},
+   "rx_rtt": 14,
+   "tx_rtt": 18
+  },
+  {
+   "forward_lanes": {
+    "L3": 2
+   },
+   "lane": 1,
+   "native_krx": 4,
+   "region": "lep0N_w.u_rg1",
+   "return_lanes": {
+    "L2": 2
+   },
+   "rx_rtt": 24,
+   "tx_rtt": 17
+  },
+  {
+   "forward_lanes": {
+    "L5": 2
+   },
+   "lane": 2,
+   "native_krx": 4,
+   "region": "lep0N_w.u_rg2",
+   "return_lanes": {
+    "L4": 2
+   },
+   "rx_rtt": 24,
+   "tx_rtt": 17
+  },
+  {
+   "forward_lanes": {},
+   "lane": 3,
+   "native_krx": 2,
+   "region": "lep0N.u_rg3",
+   "return_lanes": {},
+   "rx_rtt": 21,
+   "tx_rtt": 19
+  }
+ ],
+ "plan_sha256": "24ed59fea755d023de44bec76a3a61a2af34f73bb058298da4c9d63d9ffe5a56",
+ "schema": "opentallas.s81_head.credit_loops.v1"
+}

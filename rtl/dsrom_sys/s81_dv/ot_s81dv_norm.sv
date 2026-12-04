@@ -797,9 +797,17 @@ module ot_s81dv_xfin #(
     parameter integer DLQ = 0,
 `endif
 `ifdef OT_S81DV_EOQ
-    parameter integer EOQ = 1
+    parameter integer EOQ = 1,
 `else
-    parameter integer EOQ = 0
+    parameter integer EOQ = 0,
+`endif
+    // RSTQ = 1: every finish core (u_f, four u_e) gets its own kept reset-release flop (async assert, released one cycle
+    // after rstn), seated beside the core, so the reset relay -> core rst_n pin recovery is two hops.  go follows reset by
+    // many cycles, so no schedule value changes.
+`ifdef OT_S81DV_RSTQ
+    parameter integer RSTQ = 1
+`else
+    parameter integer RSTQ = 0
 `endif
 ) (
     input  wire               clk,
@@ -940,6 +948,21 @@ module ot_s81dv_xfin #(
         .eo_v(eo_v_q), .eo_h(eo_h_q), .eo_b(eo_b_q), .eo_d(eo_d_q), .wo_v(wo_v_q), .wo_h(wo_h_q), .wo_b(wo_b_q), .wo_d(wo_d_q),
         .dl_v(dl_v), .dl_b(dl_b), .dl_d(dl_d),
         .eng(md), .ej_v(ej_v), .ej_b({vtag, sid_c}), .ej_d(vdat), .ej_free(ej_free), .fault(xf));
+    wire [4:0] crst_n;                          // reset of u_e[0..3] (bits 0..3) and u_f (bit 4)
+    genvar rk;
+    generate for (rk = 0; rk < 5; rk = rk + 1) begin : g_crst
+        if (RSTQ != 0) begin : g_q
+            (* keep = "true", dont_touch = "true" *) reg rq;
+`ifdef OT_S81DV_MUT_RSTQ    // bench mutant: core reset never released
+            always @(posedge clk or negedge rstn) if (!rstn) rq <= 1'b0; else rq <= 1'b0;
+`else
+            always @(posedge clk or negedge rstn) if (!rstn) rq <= 1'b0; else rq <= 1'b1;
+`endif
+            assign crst_n[rk] = rq;
+        end else begin : g_w
+            assign crst_n[rk] = rstn;
+        end
+    end endgenerate
     // ---------------------------------------------------------------- NORM finish (closed x5; ENG flits gated off)
     wire fr_v; wire [31:0] fr;
     // go of the finish cores and of the result clear: go_c (DLV = 0) or one cycle later (DLV = 1)
@@ -983,7 +1006,7 @@ module ot_s81dv_xfin #(
         end
     endgenerate
     ot_s81dv_norm_finish #(.NV(NS * NVL), .K(NVL), .P(3), .D(64 * NVL * NS), .LM(LM), .LA(LA)) u_f (.clk(clk),
-        .rst_n(rstn), .go(nf_go), .f_v(nf_v), .f_base(nf_b), .f_d(nf_d), .eps(nf_eps), .r_v(fr_v), .r(fr), .fault(rf));
+        .rst_n(crst_n[4]), .go(nf_go), .f_v(nf_v), .f_base(nf_b), .f_d(nf_d), .eps(nf_eps), .r_v(fr_v), .r(fr), .fault(rf));
     always @(posedge clk or negedge rstn) if (!rstn) rb_v_q <= 1'b0; else rb_v_q <= fr_v;
     always @(posedge clk) rb_d_q <= fr;
     // ---------------------------------------------------------------- ENG finish: one per copy
@@ -1012,7 +1035,7 @@ module ot_s81dv_xfin #(
                 assign ef_v = fv; assign ef_t = ft; assign ef_b = fb; assign ef_d = dq_d; assign ef_go = dq_go;
             end
             wire er_v; wire [31:0] er_hh, er_kk, er_dd;
-            ot_s81dv_eng_finish #(.NV(NS * NVL), .K(NVL), .P(3), .LA(LA)) u_e (.clk(clk), .rst_n(rstn), .go(ef_go),
+            ot_s81dv_eng_finish #(.NV(NS * NVL), .K(NVL), .P(3), .LA(LA)) u_e (.clk(clk), .rst_n(crst_n[cc]), .go(ef_go),
                 .f_v(ef_v), .f_t(ef_t), .f_base(ef_b), .f_d(ef_d), .r_v(er_v), .r_hh(er_hh), .r_kk(er_kk), .r_dd(er_dd),
                 .fault(cf[cc]));
             if (EOQ != 0) begin : g_eoq

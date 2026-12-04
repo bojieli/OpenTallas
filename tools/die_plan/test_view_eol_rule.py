@@ -110,6 +110,22 @@ def test_stored_leaf_rows_pass():
         assert V.summary(_stored(n)) == {}, n
 
 
+def test_underpin_footprint_copy_on_an_isolated_pin():
+    """C-VIEW-UNDERPIN-OBS (leaf t31 / t24 sign-off DRC 70-72 M4 EOL): own-wire stub moved into the pin (119 / 131 nm, M4, no neighbour pin) with the old
+    OBS copy of the footprint left under it.  The rule before 12-03 passed these views; the pin metal already blocks, so the copy is removed."""
+    for end in ("0.119", "0.131"):
+        src = lef(["0.000 1.000 0.084 1.024"], pins=("0.000 1.000 %s 1.024" % end,), layer="M4")
+        assert V.summary(src) == {"M4": 1}, end
+        new, rep = V.fix_text(src)
+        assert V.summary(new) == {} and rep["removed"] == 1 and rep["added"] == 0
+        assert V.strip_underpin(new) == (new, {})
+
+
+def test_underpin_leaves_obstruction_that_runs_on():
+    src = lef(["0.000 1.000 0.084 1.024", "0.084 1.000 0.300 1.024"], pins=("0.000 1.000 0.119 1.024",), layer="M4")
+    assert V.strip_underpin(src)[1] == {}
+
+
 def test_every_stored_row_passes_or_is_not_applied(tmp_path, monkeypatch):
     """close by construction: porous_views never applies a stored row that fails the rule"""
     monkeypatch.setenv(PV.ENV, "all")

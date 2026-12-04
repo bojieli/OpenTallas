@@ -37,7 +37,7 @@ def run(tmp, lecs=(), pg=None):
 
 
 def test_open_supply_terminals(tmp_path):
-    assert run(tmp_path, pg={"open_terms": 3, "verdict": "FAIL"}) == "C-PG-OPEN-SUPPLY"
+    assert run(tmp_path, pg={"open_terms": 3, "verdict": "FAIL"}) == ""      # census report-only (COORD 12-03)
 
 
 def test_proven_difference_and_missing_registers_only(tmp_path):

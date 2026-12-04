@@ -30,7 +30,7 @@ def test_only_timing_drc_and_physical_defects_refuse():
     assert AE.metadata_only_pass(rec(profile="full", reasons=[]))
     assert AE.metadata_only_pass(rec("SMELL-MIDSTAGE"))
     assert not AE.metadata_only_pass(rec(reasons=["merged_gds_drc: FAIL 5 markers"]))
-    assert not AE.metadata_only_pass(rec(checks=dict(pg=dict(verdict="FAIL", open_terms=4))))
+    assert AE.metadata_only_pass(rec(checks=dict(pg=dict(verdict="REPORT", open_terms=4))))   # census report-only (COORD 12-03)
     assert not AE.metadata_only_pass(rec(checks=dict(pg_connectivity=dict(verdict="FAIL"))))
     assert not AE.metadata_only_pass(rec(signed_period_ps=1000))
     assert not AE.metadata_only_pass(rec(reasons=["drv: FAIL"], checks=dict(drv=dict(verdict="FAIL"), setup_tt=dict(wns_ps=-43))))

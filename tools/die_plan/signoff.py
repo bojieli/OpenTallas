@@ -141,7 +141,7 @@ FANOUT_MAX = 64
 SPREAD_CORNERS = ("tt", "ff")
 CORNERS = ("tt", "ff")                 # the sign-off corners; "ss" may be added for information
 ALL_CORNERS = ("tt", "ff", "ss")
-BLOCKING = ("setup_tt", "hold_ff", "drv", "unconstrained", "clock", "sdc_lint", "face_guard", "drc", "antenna", "pg")
+BLOCKING = ("setup_tt", "hold_ff", "drv", "unconstrained", "clock", "sdc_lint", "face_guard", "drc", "antenna")
 
 
 # ---- discovery ----------------------------------------------------------------------------------------------------
@@ -2966,7 +2966,8 @@ def evaluate(rec, insertion_target=None):
                if _k and any(Path(_k, "macros").glob("*.lef")) else None)
     if _mg is not None:
         put("merged_gds_drc", _mg["verdict"], **{k: v for k, v in _mg.items() if k != "verdict"})
-    # FLOW 10-26 PG: supply binding of the signed ODB (census in every corner session; NOT RUN blocks too)
+    # FLOW 10-26 PG: supply binding of the signed ODB (census in every corner session).  REPORT-ONLY (COORD 12-03):
+    # open or unmeasured supply terms are recorded (finding_verdict), never a reason
     pgc = {c: C[c] for c in ("tt", "ff") if ok_corner(c)}
     if not pgc or any(x.get("pg_open") is None or not x.get("pg_terms") for x in pgc.values()):
         put("pg", "NOT RUN", reason="no PG census in the corner sessions")
@@ -2982,6 +2983,8 @@ def evaluate(rec, insertion_target=None):
             put("pg", "PASS", open_terms=0, open_terms_in_database=n, pg_terms=ch["pg"].get("pg_terms"),
                 first=ch["pg"].get("first"), judged_by="pg_connectivity: bound by the database's stored global-connect "
                 "rules in memory and verified by PSM; the database itself is unchanged")
+    if ch["pg"]["verdict"] != "PASS":
+        ch["pg"] = dict(ch["pg"], finding_verdict=ch["pg"]["verdict"], verdict="REPORT")
     # SPEPRD3 11-16: re-read the exported netlist; an assign/alias cycle or an output alias that resolves back to
     # itself (write_verilog over a moved output BTerm) is an unusable view even when the ODB is correct
     fv = (rec.get("inputs") or {}).get("final_v")

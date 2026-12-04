@@ -151,7 +151,7 @@ def metadata_only_pass(rec):
     period = num(rec.get("signed_period_ps"))
     if period is not None and not 832.5 <= period <= 833.5:
         return False
-    physical = ("merged_gds_drc", "pg", "pg_connectivity")
+    physical = ("merged_gds_drc", "pg_connectivity")
     for name, c in ch.items():
         if name in physical and isinstance(c, dict) and c.get("verdict") == "FAIL":
             return False
@@ -283,13 +283,9 @@ def foreign_local_odb(rec, so):
         return False
 def known_defect(rec, sod, kit, dbd, sha_of):
     """OWNER 11-29: signed off = routed, viewable, passing timing, NO KNOWN DEFECT.  The defect field of an export, from checks that already ran
-    (nothing is run here, nothing is blocked): open supply terminals of the PG census; a routed LEC of THIS netlist with proven differences
+    (nothing is run here, nothing is blocked): a routed LEC of THIS netlist with proven differences
     (NOT EQUIVALENT with differing points) or with kept registers missing (KEEP FAIL).  UNPROVEN / incomplete / absent LEC is not a defect, and an
     EQUIVALENT proof of the same netlist clears an older failure.  -> (class or '', evidence)"""
-    pg = (rec.get("checks") or {}).get("pg") or {}
-    n = pg.get("open_terms") if isinstance(pg, dict) else None
-    if isinstance(n, int) and n > 0:
-        return "C-PG-OPEN-SUPPLY", "pg census: %%d open supply terminals (%%s)" %% (n, str(pg.get("first"))[:120])
     gate = os.path.join(dbd, "6_final.v")
     if not os.path.isfile(gate):
         return "", ""
@@ -596,14 +592,6 @@ elif mode == "signoff-source":
     here, kept = digest(so), digest(preserved)
     source = so if here == arg["record"] else preserved if kept == arg["record"] else None
     why = "" if released else marker_defect(so)
-    if not why and not released and source:
-        try:
-            with open(source) as fh:
-                pg = (json.load(fh).get("checks") or {}).get("pg") or {}
-            if isinstance(pg.get("open_terms"), int) and pg["open_terms"] > 0:
-                why = "pg census: {} open supply terminals".format(pg["open_terms"])
-        except (OSError, ValueError, AttributeError):
-            pass
     if why:
         print(json.dumps(dict(state="defect", why=why[:200])))
     elif source == so:

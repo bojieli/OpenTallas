@@ -9,7 +9,7 @@ PLAN defaults to <request kit dir>/kit_plan.json (the die plan the kit was gener
          rst_n lockup included): remove the lockups and their HB4 pads (0 cycles).  Exactness: exact_check's netlist rule
          with exact_lockup.py on the kit's real bound RTL, liberty and SDC (fetched from the kit).  Lane constructs carry
          no netlist proof yet, so exact_check fails them (NO-STRUCTURAL).
-  lane   a PORT(in) / FF / MACRO stage on an input lane pad (u_bin_<bus> / u_lpad_<bus>): +n on every lane into that bus on
+  lane   a stage for a hop INSIDE an input lane pad chain (u_bin_<bus> / u_lpad_<bus> -> u_lpad_<bus>): +n on every lane into that bus on
          every instance (lane min_cycles).  Consumers (family level): plan latency table -> bind lane pads, LATCHECK,
          latency_consumers.  Die-level calendars belong to DIECOMP; this adapter states the lag and stops at the table.
   cb16   (QC) a lane stage into a cb* partition: applied only with its consumer, the CB16 phase re-solve (cb16.py /
@@ -56,27 +56,18 @@ def endpoints(bundle):
 
 
 def find_pad(q):
-    """-> (bus, after rank | None) for a bundle on an input lane pad, else None.  after = the failing hop's start rank
-    (-1 = in-boundary flop -> r[0])."""
+    """-> (bus, after rank | None) ONLY for a hop inside one input lane pad chain (u_bin_<bus> / u_lpad_<bus> rank ->
+    u_lpad_<bus> rank): a new pad rank splits that hop and nothing else.  A path that leaves the pad (u_lpad.q -> a rank
+    of the partition), or that ends before it (input port -> landing ring / in-boundary flop), is NOT shortened by lane
+    latency: None.  after = the failing hop's start rank (-1 = in-boundary flop -> r[0])."""
     frm, to = endpoints(q['bundle'])
     mf, mt = PAD.search(frm), PAD.search(to)
-    if mt and mt.group(1) == 'lpad':
-        bus = mt.group(2)
-        if mf and mf.group(2) == bus:
-            if mf.group(1) == 'bin':
-                return bus, -1
-            return bus, (int(mf.group(3)) if mf.group(3) is not None else worst_rank(q, bus))
-        return bus, None
-    if mf:
-        return mf.group(2), (int(mf.group(3)) if mf.group(1) == 'lpad' and mf.group(3) is not None else None)
-    if mt:
-        return mt.group(2), None
-    if q['family'] == 'PORT' and q['ask'].get('side') == 'in':
-        for k in ('from', 'to'):
-            e = q['bundle'].get(k) or {}
-            if not e.get('inst') and e.get('pin_or_port'):
-                return re.sub(r'\[.*$', '', e['pin_or_port']), None
-    return None
+    if not (mf and mt and mt.group(1) == 'lpad' and mf.group(2) == mt.group(2)):
+        return None
+    bus = mt.group(2)
+    if mf.group(1) == 'bin':
+        return bus, -1
+    return bus, (int(mf.group(3)) if mf.group(3) is not None else worst_rank(q, bus))
 
 
 def worst_rank(q, bus):
@@ -118,8 +109,9 @@ def decide(die, raw, type_id, q, cb16=False):
                                 'are generated (asked %s / %s)' % (fam, con))
     p = find_pad(q)
     if p is None:
-        return 'refuse', refuse(rid, 'NO-GENERATOR-KNOB: %s -> %s is not an input lane pad bundle; ranks inside the '
-                                'partition need their own RTL / seat row' % (frm, to))
+        return 'refuse', refuse(rid, 'NO-GENERATOR-KNOB: %s -> %s is not a hop inside one input lane pad chain; added lane '
+                                'latency does not shorten it, and ranks inside the partition need their own RTL / seat row'
+                                % (frm, to))
     bus, after = p
     if bus not in {b['name'] for b in t.get('buses', []) if b.get('dir') == 'in'}:
         return 'refuse', refuse(rid, 'NO-GENERATOR-KNOB: %s has no input bus %s' % (type_id, bus))
@@ -131,6 +123,74 @@ def decide(die, raw, type_id, q, cb16=False):
                                 'must arrive on one edge); the lag needs the whole-tree phase re-solve on a rebound die'
                                 % (type_id, bus), widen='cb16 phase re-solve (die level, lane DIECOMP)')
     return 'lane', (bus, after, q['ask']['stages'], ids)
+
+
+# register-count parameters of leaf masters (plan form: partition_types[T].leaf_params): the rank pairs of the stage and
+# the output pins the added edge delays (qfd_dv_s5_red2p1_leaf header: red_* and fault +1, rd_v exact, busy covers)
+LEAF_KNOBS = {'qfd_dv_s5_red2p1_leaf': dict(param='IN_STAGES', default=2, ranks={('ir', 'ic'), ('ir', 'ir')},
+                                          outputs=['red_we', 'red_addr', 'red_data', 'fault'])}
+INREG = re.compile(r'^u_bound\.(u_[A-Za-z0-9_]+)\.([A-Za-z_]\w*)')
+
+
+def leaf_bind_dir(die):
+    """the die's finished bind readable on this host: $AUTOLOOP_LEAF_BIND, else the wave config's bind_out"""
+    d = os.environ.get('AUTOLOOP_LEAF_BIND')
+    if not d and die.name == 'QC':
+        try:
+            c = json.load(open(os.path.join(os.environ.get('OT_COORD') or os.path.expanduser('~/coord'), 'autopilot/kit_wave.json')))
+            d = c['dies']['qwen_compute']['kit_rtl']['bind_out']
+        except (OSError, ValueError, KeyError):
+            return None
+    return d if d and os.path.isfile(os.path.join(d, 'bind_sinks.json')) else None
+
+
+def in_partition(die, raw, tn, q, bound_text):
+    """requests whose path is inside the partition -> a REFUSED result with the exact reason, or None (not such a path).
+    (a) both ends in one leaf with a register-count parameter: the lag consumer (leaf_consumer.py) decides;
+    (b) input lane pad output -> a leaf register: the word closure (stage_cut.py) decides."""
+    frm, to = endpoints(q['bundle'])
+    mf, mt = INREG.match(frm), INREG.match(to)
+    if not mt or not bound_text:
+        return None
+    import leaf_consumer as LC
+    import stage_cut as SC
+    rid = q['id']
+    inst = mt.group(1)
+    mm = re.search(r'(?m)^[ \t]*([A-Za-z_]\w*)[ \t]*(?:#[ \t]*\([^;\n]*\))?[ \t]+%s[ \t]*\(' % re.escape(inst), bound_text)
+    if not mm:
+        return None
+    master = mm.group(1)
+    knob = LEAF_KNOBS.get(master)
+    if mf and mf.group(1) == inst and knob and (mf.group(2), mt.group(2)) in knob['ranks']:
+        local = inst
+        entry = dict(type=tn, scope='leafparam:%s:%s:%s' % (tn, local, knob['param']), delta_cycles=q['ask'].get('stages', 1),
+                     rate=1, access_cycles=1, request='%s/0/%s' % (tn, rid),
+                     generator_args=['--value', str(knob['default'] + q['ask'].get('stages', 1)), '--outputs', ','.join(knob['outputs'])])
+        head = '%s %s: %s %d -> %d' % (master, inst, knob['param'], knob['default'], knob['default'] + q['ask'].get('stages', 1))
+        bind = leaf_bind_dir(die)
+        if not bind:
+            return refuse(rid, 'NO-CONSUMER: %s; no finished bind of the die readable on this host to find its readers' % head)
+        load = lambda f: json.load(open(os.path.join(bind, f)))
+        try:
+            LC.consume(entry, raw, load('bind_names.json'), load('bind_sinks.json'), load('bind_latency_consumers.json')['contracts'])
+        except LC.Refused as e:
+            r = refuse(rid, str(e).replace('NO-CONSUMER: ', 'NO-CONSUMER: %s; ' % head, 1))
+            r['x_leaf'] = dict(entry=entry, readers=getattr(e, 'record', {}).get('readers'))
+            return r
+        return refuse(rid, 'NO-GENERATOR-KNOB: %s has a latency reader, but the response block of a leaf-parameter stage '
+                      '(exact.x_instage) is not wired yet' % head)
+    pad = PAD.search(frm)
+    if pad and pad.group(1) == 'lpad' and not PAD.search(to):
+        port = 'd' if re.search(r'(?ms)\b%s[ \t]*\([^;]*?\.d\(' % re.escape(inst), bound_text) else None
+        if not port:
+            return None
+        c = SC.closure(bound_text, [(inst, port)], q['ask'].get('stages', 1))
+        if c['reason'].startswith('INEXACT-AS-ASKED'):
+            r = refuse(rid, c['reason'] + '; closure: %d leaf-port words, %d flattened readers' % (len(c['words']), c['n_other_readers']),
+                       widen='whole input set of the partition: %s' % ', '.join(c['lanes']))
+            return r
+        return refuse(rid, c['reason'])
+    return None
 
 
 def sha12(path):
@@ -168,7 +228,7 @@ def lockup_proof(raw, tn, kit_get):
     libs = {c: kit_get('macros/%s_tt.lib' % c) for c in cores}
     if not cores or not all(got.values()) or not all(libs.values()):
         return None
-    return dict(got, libs=libs, match='u_lk_nk_', clock_port='clk')
+    return dict(got, libs=libs, match='u_lk_nk_', clock_port='clk', type=tn)
 
 
 def run_apply(die, req, raw, plan_path, out, root=ROOT, lag_table=True, kit_get=None):
@@ -187,7 +247,13 @@ def run_apply(die, req, raw, plan_path, out, root=ROOT, lag_table=True, kit_get=
     if die.reduction and die.reduction.fullmatch(tn):
         import cb16 as cb
     have = cb.configured() if cb else None
+    bound = kit_get('rtl/%s_bound.sv' % tn) if kit_get else None
+    bound_text = open(bound, errors='replace').read() if bound else ''
     for q in req['requests']:
+        special = None if LATCH.search(endpoints(q['bundle'])[0]) else in_partition(die, raw, tn, q, bound_text)
+        if special:
+            results.append(special)
+            continue
         kind, info = decide(die, raw, tn, q, cb16=bool(have))
         if kind == 'refuse':
             results.append(info)

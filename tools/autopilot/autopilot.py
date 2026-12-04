@@ -113,7 +113,7 @@ NEAR_DRC_MAX = 50
 NEAR_MIN_TT_PS = -80.0
 NEAR_MIN_TT_EP = 20
 NEAR_MIN_FF_PS = -40.0
-NEAR_MIN_STRUCTURAL = frozenset({"sdc_lint", "face_guard", "antenna", "pg", "pg_connectivity"})
+NEAR_MIN_STRUCTURAL = frozenset({"sdc_lint", "face_guard", "antenna", "pg_connectivity"})
 RENDER_MEM_GB = 8
 ORPHAN_IDLE_S = 3 * 3600
 CHAIN_VERSION = 2
@@ -1582,10 +1582,6 @@ def classify(c, client):
     if so:
         if so.get("verdict") == "LOCAL_PASS_NEEDS_PARENT" and so.get("local_verdict") == "SIGNED":
             return "WAIT-PARENT", "parent-receipt-pending", "; ".join(so.get("reasons") or []) or "matching actual parent seam receipt required"
-        if so.get("verdict") == "SIGNED" and so.get("pg") != "PASS":
-            # FLOW 10-26 PG: a sign-off without a passing supply-binding census of its ODB is not a sign-off
-            # (s8b d73a0fbb938f: 108 dont_touch spine buffers with VDD/VSS open; kit signoff.py predates the check)
-            return "STRUCTURAL", "pg-unbound", f"pg: {so.get('pg') or 'NOT RUN'} (supply-binding census of the signed ODB)"
         if so.get("verdict") == "SIGNED":
             return "SIGNED", "signed", "SIGNED"
         reasons = "; ".join(so.get("reasons") or []) or "NOT SIGNED"
@@ -1593,7 +1589,7 @@ def classify(c, client):
         tt, ff = so.get("tt_wns"), so.get("ff_wns")
         drc = so.get("drc") or 0
         ov = c.get("grt_overflow")
-        structural_fail = fails & {"clock", "sdc_lint", "face_guard", "unconstrained", "antenna", "pg", "pg_connectivity"}
+        structural_fail = fails & {"clock", "sdc_lint", "face_guard", "unconstrained", "antenna", "pg_connectivity"}
         timing_ok = all(w is None or w >= NEAR_WNS_PS for w in (tt, ff))
         timing_neg = any(w is not None and w < 0 for w in (tt, ff))
         if (not structural_fail and timing_ok and (ov in (None, 0)) and drc <= NEAR_DRC_MAX

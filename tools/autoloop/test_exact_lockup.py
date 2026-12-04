@@ -31,8 +31,11 @@ module ot_dp_rgate (input wire clk, input wire d, input wire run, output reg q);
     always @(posedge clk) q <= d & run;
 endmodule
 '''
-BOUND = '''module p (input wire clk, input wire clk_c0, input wire other, input wire [3:0] d0, input wire a, input wire b);
+BOUND = '''module p (input wire clk, input wire other, input wire [3:0] d0, input wire a, input wire b);
     wire [3:0] pq; wire [2:0] lk; wire pad; wire rq; wire lk_rst;
+    wire ck_mid; wire clk_c0;
+    BUFx2_ASAP7_75t_R u_cb0 (.A(clk), .Y(ck_mid));
+    BUFx4_ASAP7_75t_R u_cb1 (.A(ck_mid), .Y(clk_c0));
     ot_dp_rgate u_rrl_1 (.clk(clk), .d(a), .run(b), .q(rq));  // relay
     ot_dp_dly #(.W(4), .D(1)) u_pc_nk_t_n_a (.clk(clk), .d(d0[3:0]), .q(pq));
     ot_dp_lk #(.W(3)) u_lk_nk_t_n_a (.clk(clk), .d({pq[3:2], pq[0]}), .q(lk));  // lockup
@@ -60,16 +63,19 @@ class Lockup(unittest.TestCase):
     def setUp(self):
         self.d = Path(tempfile.mkdtemp(prefix='allk_'))
         self.addCleanup(shutil.rmtree, str(self.d), True)
-        try:
-            XC.find_yosys()
-        except XC.CheckError:
-            self.skipTest('no yosys')
+        XC.find_yosys()          # no silent skip: without yosys these tests FAIL
 
-    def run_check(self, bound=BOUND, sdc=SDC, libtext=None, on_bound=None):
+    def run_check(self, bound=BOUND, sdc=SDC, libtext=None, on_bound=None, top=None, trace='enforce'):
         for n, t in (('b.sv', bound), ('c.sv', CELLS), ('k.sdc', sdc), ('l.lib', libtext or lib())):
             (self.d / n).write_text(t)
         spec = dict(bound=str(self.d / 'b.sv'), cells=str(self.d / 'c.sv'), sdc=str(self.d / 'k.sdc'),
                     libs={'qfd_tile_x': str(self.d / 'l.lib')}, match='u_lk_nk_', clock_port='clk')
+        spec['type'] = 'p'
+        if top:
+            (self.d / 'top.sv').write_text(top)
+            spec['top'] = str(self.d / 'top.sv')
+        if trace == 'report':
+            spec['clock_trace'] = 'report'
         if on_bound:
             (self.d / 'on.sv').write_text(on_bound)
             spec['on_bound'] = str(self.d / 'on.sv')
@@ -133,8 +139,61 @@ class Lockup(unittest.TestCase):
         self.refused('not exactly rising-edge', libtext=lib().replace('setup_rising', 'setup_falling'))
         self.refused('not exactly rising-edge', libtext=lib('timing() { related_pin : "ck"; timing_type : recovery_rising; } '))
 
-    def test_macro_clock_not_the_same_create_clock(self):
-        self.refused('is not in the create_clock', sdc=SDC.replace('{clk clk_c0}', '{clk}'))
+    # ------------------------------------------------------------ the structural clock trace (DIECOMP ruling 12-03)
+    PORTS = BOUND.replace('input wire other,', 'input wire clk_c0, input wire other,').replace(
+        'wire ck_mid; wire clk_c0;', '').replace('    BUFx2_ASAP7_75t_R u_cb0 (.A(clk), .Y(ck_mid));\n', '').replace(
+        '    BUFx4_ASAP7_75t_R u_cb1 (.A(ck_mid), .Y(clk_c0));\n', '')
+
+    def test_trace_path_is_recorded_and_sdc_alone_passes_nothing(self):
+        res, _ = self.run_check()
+        t = res['lockups']['clock_trace']['clk_c0']
+        self.assertEqual(t['verdict'], 'PASS')
+        self.assertEqual(t['sink_path'][0], 'clk_c0')
+        self.assertEqual(len(t['sink_path']), 3)
+        self.refused('different ports', bound=self.PORTS)                  # SDC still groups clk and clk_c0
+
+    def test_inverted_gated_muxed_divided_and_undriven_branches_fail(self):
+        good = 'BUFx4_ASAP7_75t_R u_cb1 (.A(ck_mid), .Y(clk_c0));'
+        for why, bad in (('inverter on the clock', 'INVx2_ASAP7_75t_R u_cb1 (.A(ck_mid), .Y(clk_c0));'),
+                         ('inverter on the clock', 'assign clk_c0 = ~ck_mid;'),
+                         ('gate on the clock', 'ICGx1_ASAP7_75t_R u_cb1 (.CLK(ck_mid), .ENA(b), .GCLK(clk_c0));'),
+                         ('gate on the clock', 'assign clk_c0 = ck_mid & b;'),
+                         ('mux on the clock', 'assign clk_c0 = b ? ck_mid : other;'),
+                         ('divider / register on the clock', 'DFFHQNx1_ASAP7_75t_R u_cb1 (.CLK(ck_mid), .D(b), .QN(clk_c0));'),
+                         ('no driver of clk_c0', '')):
+            self.refused(why, bound=BOUND.replace(good, bad))
+
+    def test_untraced_sink_gives_check_blind_with_unobserved_matrix_rows(self):
+        for bad in ('INVx2_ASAP7_75t_R u_cb1 (.A(ck_mid), .Y(clk_c0));', 'assign clk_c0 = ck_mid & b;'):
+            for n, t in (('b.sv', BOUND.replace('BUFx4_ASAP7_75t_R u_cb1 (.A(ck_mid), .Y(clk_c0));', bad)), ('c.sv', CELLS),
+                         ('k.sdc', SDC), ('l.lib', lib())):
+                (self.d / n).write_text(t)
+            spec = dict(bound=str(self.d / 'b.sv'), cells=str(self.d / 'c.sv'), sdc=str(self.d / 'k.sdc'),
+                        libs={'qfd_tile_x': str(self.d / 'l.lib')}, match='u_lk_nk_', clock_port='clk')
+            resp = self.d / 'r.json'
+            resp.write_text(json.dumps(dict(schema='autoloop.cut_response.v1', die='QC', type='p', iter=0, outputs=[],
+                                            results=[dict(id='r', status='WIDENED', lag=[dict(scope='latch:p', delta_cycles=0, rate=1, access_cycles=1)])],
+                                            exact=dict(x_structural=dict(lockups=spec)))))
+            r = XC.check(XC.Ctx(str(resp), str(self.d / 'full'), HERE, 'local'), only=['structural'])
+            self.assertEqual(r['verdict'], 'CHECK-BLIND', r['errors'])
+            self.assertEqual([(c['consumer'], c['status']) for c in r['coverage']],
+                             [('s_u_t20_n_a', 'UNOBSERVED'), ('s_u_t20_rst_n', 'UNOBSERVED')])
+
+    def test_different_partition_ports_need_the_die_netlist_to_join_them(self):
+        top = lambda body, conns: 'module die (input wire root, input wire other_root);\n%s\n    p u0 (%s);\nendmodule\n' % (body, conns)
+        joined = top('    wire a; wire c;\n    BUFx2_ASAP7_75t_R b0 (.A(root), .Y(a));\n    BUFx2_ASAP7_75t_R b1 (.A(root), .Y(c));',
+                     '.clk(a), .clk_c0(c)')
+        res, _ = self.run_check(bound=self.PORTS, top=joined)
+        self.assertEqual(res['verdict'], 'PASS', res['errors'])
+        self.refused('is not connected in the die netlist', bound=self.PORTS, top=top('', '.clk(root)'))
+        self.refused('different die sources', bound=self.PORTS, top=top('', '.clk(root), .clk_c0(other_root)'))
+        self.refused('inverter on the clock', bound=self.PORTS,
+                     top=top('    wire c;\n    assign c = ~root;', '.clk(root), .clk_c0(c)'))
+
+    def test_post_gate_comparison_records_the_trace_without_judging_it(self):
+        res, _ = self.run_check(bound=self.PORTS, trace='report')
+        self.assertEqual(res['verdict'], 'PASS', res['errors'])
+        self.assertEqual(res['lockups']['clock_trace']['clk_c0']['verdict'], 'FAIL')
 
     def test_falling_edge_flop_source_is_refused(self):
         cells = CELLS.replace('always @(posedge clk) q <= d & run;', 'always @(negedge clk) q <= d & run;')

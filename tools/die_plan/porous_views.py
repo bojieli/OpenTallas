@@ -781,9 +781,9 @@ def eol_fix(name, out_dir, data=DATA):
     out.write_text(new)
     r = json.loads((data / row["receipt"]).read_text())
     r.update(out=str(out), out_sha256=sha_file(out), refreshed_from=dict(sha256=row["sha256"], file=row["file"]),
-             eol_fix=dict(before_pins=fix["before"], added=fix["added"], after_pins={}))
+             eol_fix=dict(before_pins=fix["before"], added=fix["added"], removed_underpin=fix["removed"], after_pins={}))
     (Path(out_dir) / (name + ".receipt.json")).write_text(json.dumps(r, indent=1, sort_keys=True) + "\n")
-    return dict(name=name, module=row["module"], die=row["die"], before=fix["before"], added=fix["added"], out_sha256=r["out_sha256"])
+    return dict(name=name, module=row["module"], die=row["die"], before=fix["before"], added=fix["added"], removed=fix["removed"], out_sha256=r["out_sha256"])
 
 
 def probe_verdict(probe_dir, out_sha256):
