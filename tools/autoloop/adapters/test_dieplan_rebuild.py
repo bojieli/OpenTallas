@@ -1,6 +1,7 @@
 """AUTOLOOP rebuild launcher: argv construction, refusals, chain order (no ssh, no systemd)."""
 import json
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -37,6 +38,18 @@ class Rebuild(unittest.TestCase):
         self.assertEqual(spec[spec.index('--lane') + 1], 'AUTOLOOP')
         self.assertNotIn('--hosts', spec)
         self.assertEqual(c, chain())                                       # deterministic = idempotent names
+
+    def test_gate_job_declares_every_path_it_names(self):
+        """ot-run's isolation rule: every host path in the command words lies under --dir or a --stage path"""
+        g = chain()['gate']
+        i = g.index('--')
+        roots = [g[j + 1] for j, w in enumerate(g[:i]) if w in ('--dir', '--stage')]
+        words = []
+        for w in g[i + 1:]:
+            words += [w] + w.split()
+        named = [p for w in words for p in re.findall(r"(?<![\w$}])/(?:s|rt|root|w)/[\w./-]*[\w]", w)]
+        self.assertTrue(named)
+        self.assertEqual([p for p in named if not any(p == r or p.startswith(r + '/') for r in roots)], [])
 
     def test_later_iterations_keep_the_earlier_stages(self):
         d = tempfile.mkdtemp(prefix='alrb_')

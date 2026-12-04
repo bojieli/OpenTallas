@@ -61,8 +61,12 @@ DRIVER = Path(os.environ.get("AUTOLOOP_DRIVER", "/srv/opentallas-scratch2/claude
 HUB = os.environ.get("OT_HUB_NAME", "intel2")
 HELD_TYPES = {"KV": re.compile(r".*"), "S81": re.compile(r"(col_|ot_s81sl_|svc_|dsdv_|serdes).*")}
 MAX_TOOL_ERRORS = 3
-# sparse cone of the driver tree (adapters read their generator inputs from it; a missing input is a tool error)
-CONE = os.environ.get("AUTOLOOP_CONE", "tools,rtl,physical/die_plan,physical/common_flow,results/arch/s81_slice4_pincycles_1111")
+# sparse cone of the driver tree (adapters and exact_check read their generator / bench inputs from it; a missing input is a
+# tool error).  Added to an existing tree at every apply.
+CONE = os.environ.get("AUTOLOOP_CONE", ",".join((
+    "tools", "rtl", "physical/die_plan", "physical/common_flow", "physical/asap7_memory_macros_v2", "physical/hbm_norm_split_20261008",
+    "results/arch/s81_slice4_pincycles_1111", "results/arch/s81_dv_1016", "results/arch/s81_station_stage_1203",
+    "results/rtl/dsrom_qelem_pq_20261006")))
 REPORTS = ("signoff/tt/ep_tt.tsv", "postcts_paths_TT.tsv", "tt_paths_cts.tsv", "place_setup_stop.json", "postplace_paths_TT.tsv")
 WAIT_REFUSALS = ("LIVE-JOB", "HOLD", "NO-HOST")
 CLASSIFY_MEM = int(os.environ.get("AUTOLOOP_CLASSIFY_MEM", "48"))
@@ -206,32 +210,72 @@ def measure_script(st, jobdir, tool=HERE):
         "exit $rc", ""])
 
 
+def otrun_argv(tree, mem, threads, stages=()):
+    """ot-run's isolation rule: every absolute host path named by the command words (or by a .sh it runs) lies under --dir
+    or a --stage path.  Every job of the driver tree names only tree paths, plus the declared `stages`."""
+    argv = ["ot-run", "--mem", str(mem), "--threads", str(threads), "--disk", "8", "--hosts", HUB, "--dir", str(tree), "--stage", str(tree)]
+    for p in stages:
+        argv += ["--stage", str(p)]
+    return argv + ["--"]
+
+
 def apply_script(tree, adapter, request, out_rel, jobdir):
+    """the request is copied into the tree's out dir: the adapter never sees a path outside the tree"""
     clone = "%s/ot-lane-clone" % (REPO / "tools/fleet")
     argv = [adapter[0]] + [str(tree / a) if a.endswith(".py") else a for a in adapter[1:]]
     out = tree / out_rel
     mem = os.environ.get("AUTOLOOP_APPLY_MEM", "16")
-    run = " ".join(Q(a) for a in ["ot-run", "--mem", mem, "--threads", "4", "--disk", "8", "--hosts", HUB, "--dir", str(tree), "--stage", str(tree), "--"]
-                   + argv + ["apply", "--request", str(request), "--out", str(out)])
+    run = " ".join(Q(a) for a in otrun_argv(tree, mem, 4) + argv + ["apply", "--request", str(out / "cut_request.json"), "--out", str(out)])
     inner = "\n".join([
         "set -u",
         "[ -d %s ] || python3 -I %s --cone %s %s || exit 90" % (Q(str(tree)), Q(clone), Q(CONE), Q(str(tree))),
         "cd %s || exit 90" % Q(str(tree)),
         "git fetch -q origin && git checkout -q -f --detach origin/main || exit 90",
+        "git sparse-checkout add %s || exit 90" % " ".join(Q(c) for c in CONE.split(",")),
         # a lag table left by an earlier type's apply is not this one's input (nothing here is ever pushed from this tree)
         "git clean -q -f -- 'physical/die_plan/*/autoloop_lag.json' 'physical/die_plan/*/die_lock.json'",
         "rm -rf %s; mkdir -p %s" % (Q(str(out)), Q(str(out))),
+        "cp %s %s || exit 90" % (Q(str(request)), Q(str(out / "cut_request.json"))),
         run, "rc=$?",
+        "for f in physical/die_plan/*/autoloop_lag.json physical/die_plan/*/die_lock.json; do [ -f $f ] && cp $f %s/; done" % Q(str(out)),
         "cp -a %s/. %s/" % (Q(str(out)), Q(str(jobdir))),
-        "for f in physical/die_plan/*/autoloop_lag.json physical/die_plan/*/die_lock.json; do [ -f $f ] && cp $f %s/; done" % Q(str(jobdir)),
         "exit $rc", ""])
     (jobdir / "apply.sh").write_text(inner)
     return "mkdir -p %s\nflock %s.lock bash %s\n" % (Q(str(tree.parent)), Q(str(tree)), Q(str(jobdir / "apply.sh")))
 
 
-def exact_script(tree, response, jobdir):
-    return "cd %s && python3 -B %s --response %s --out %s --root %s --runner ot-run\n" % (
-        Q(str(tree)), Q(str(tree / "tools/autoloop/exact_check.py")), Q(str(response)), Q(str(jobdir)), Q(str(tree)))
+def exact_script(tree, apply_out, resp, jobdir, adopt=None):
+    """exact_check on the response in the tree's apply dir, output next to it (both inside the tree), as ONE ot-run job.
+    adopt = {"source", "their_root", "their_out", "their_twin", "their_logs"}: the finished benches of another lane are
+    adopted (column family, exact_s81col.py assembles the evidence): no bench runs; those four paths are declared."""
+    rel = os.path.relpath(str(apply_out), str(tree))
+    ex = Path(str(apply_out) + "_exact_" + jobdir.name)
+    response = Path(apply_out) / "cut_response.json"
+    check = ["python3", "-B", str(tree / "tools/autoloop/exact_check.py"), "--response", str(response), "--out", str(ex), "--root", str(tree)]
+    if (Path(apply_out) / "autoloop_lag.json").is_file():
+        check += ["--lag-table", str(Path(apply_out) / "autoloop_lag.json")]
+    lines, stages = ["set -u", "cd %s || exit 90" % Q(str(tree))], []
+    if adopt:
+        ev = ex / "evidence.json"
+        lines.append(" ".join(Q(str(a)) for a in [
+            "python3", "-B", str(tree / "tools/autoloop/exact_s81col.py"), "--response", str(response), "--their-root", adopt["their_root"],
+            "--their-out", adopt["their_out"], "--their-twin", adopt["their_twin"], "--their-logs", adopt["their_logs"],
+            "--bench-out", rel + "/bench_out", "--twin", rel + "/bench", "--out", str(ev), "--source", adopt["source"]]) + " || exit 2")
+        check += ["--evidence", str(ev)]
+        stages = [adopt["their_root"], adopt["their_out"], adopt["their_logs"]]
+        mem, threads = 16, 4
+    else:
+        x = (resp.get("exact") or {}).get("x_run") or {}
+        mem, threads = max(24, 2 * int(x.get("mem", 8)) + 8), max(8, 2 * int(x.get("threads", 4)))
+        check += ["--runner", "local", "--jobs", "2"]
+    lines += [" ".join(Q(str(a)) for a in check), ""]
+    (jobdir / "exact.sh").write_text("\n".join(lines))
+    run = " ".join(Q(a) for a in otrun_argv(tree, mem, threads, stages) + ["bash", str(ex / "exact.sh")])
+    return "\n".join([
+        "mkdir -p %s && cp %s %s || exit 90" % (Q(str(ex)), Q(str(jobdir / "exact.sh")), Q(str(ex / "exact.sh"))),
+        "flock -s %s.lock %s" % (Q(str(tree)), run), "rc=$?",
+        "cp -a %s/*.json %s/*.log %s/ 2>/dev/null" % (Q(str(ex)), Q(str(ex)), Q(str(jobdir))),
+        "exit $rc", ""])
 
 
 def runnable(spec, tree):
@@ -493,7 +537,9 @@ class Loop:
         def script(d):
             C.dump(req, str(d / "cut_request.json"))
             s["sent"] = str(d / "cut_request.json")
-            rel = "autoloop_out/%s/%s/it%d_%s" % (self.die, self.type, s["iter"], d.name)
+            # under results/: exact_check's evidence comparison ignores generated-source hashes of paths there
+            rel = "results/autoloop_out/%s/%s/it%d_%s" % (self.die, self.type, s["iter"], d.name)
+            s["apply_out"] = str(self.tree / rel)
             return apply_script(self.tree, fam["adapter"], d / "cut_request.json", rel, d)
         rc, d = self.job("apply", script)
         if rc is None:
@@ -538,7 +584,10 @@ class Loop:
 
     def step_exact(self):
         s = self.st
-        rc, d = self.job("exact", lambda d: exact_script(self.tree, s["response"], d))
+        if not s.get("apply_out") or not (Path(s["apply_out"]) / "cut_response.json").is_file():
+            s["step"] = "apply"      # the tree's apply directory is gone (or an older state): apply again
+            return None
+        rc, d = self.job("exact", lambda d: exact_script(self.tree, s["apply_out"], C.load_response(s["response"]), d, s.get("adopt")))
         if rc is None:
             return WAIT
         verdict = ""
@@ -659,6 +708,8 @@ def main(argv=None):
     r.add_argument("--host", default=socket.gethostname())
     r.add_argument("--allowlist", default=str(DEF_ALLOW))
     r.add_argument("--tree", default="")
+    r.add_argument("--adopt-evidence", default="", help="JSON {source, their_root, their_out, their_twin, their_logs}: the exact step "
+                   "adopts these finished benches instead of running any (remembered in the state)")
     r.add_argument("--dry-run", action="store_true", help="show the job that would be submitted; no state, no job")
     st = sub.add_parser("status")
     st.add_argument("--die")
@@ -686,6 +737,12 @@ def main(argv=None):
             print("autoloop: another call holds %s" % d)
             return WAIT
         loop = Loop(a.die, a.type, a.kit, a.host, a.root, a.allowlist, tree=a.tree or None)
+        if a.adopt_evidence:
+            adopt = json.loads(Path(a.adopt_evidence).read_text())
+            missing = [k for k in ("source", "their_root", "their_out", "their_twin", "their_logs") if not adopt.get(k)]
+            if missing:
+                ap.error("--adopt-evidence: missing %s" % ", ".join(missing))
+            loop.st["adopt"] = adopt
         rc = loop.run()
         loop.save()
         print(status_line(status_rows(a.root, a.die, a.type)[0]) + "\texit=%d" % rc)

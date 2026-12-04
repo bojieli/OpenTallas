@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import sys
 import tempfile
 import unittest
@@ -47,6 +48,8 @@ class FakeWorld(A.World):
             resp["iter"] = req["iter"]
             resp["rebuild"] = {"types": ["col_x"], "spec": getattr(self, "spec", "bash rebuild.sh")} if rc == 0 else {}
             C.write_json(resp, str(d / "cut_response.json"))
+            tree_out = re.search(r"--out (\S+)", (d / "apply.sh").read_text()).group(1).strip("'")
+            C.write_json(resp, tree_out + "/cut_response.json")
         elif step == "exact":
             (d / "exact.json").write_text(json.dumps({"verdict": self.exact}))
             rc = 0 if self.exact == "PASS" else 1
@@ -73,6 +76,77 @@ class FakeWorld(A.World):
 
     def mirror(self, *a):
         pass
+
+
+# stand-in for ot-run: the --dir / --stage path rule of ot-run-lane-declare, then run the command
+FAKE_OTRUN = r'''#!/usr/bin/env python3
+import os, re, shlex, subprocess, sys
+a = sys.argv[1:]
+i = a.index("--")
+head, cmd = a[:i], a[i + 1:]
+roots = [head[j + 1] for j, w in enumerate(head) if w in ("--dir", "--stage")]
+rx = re.compile(r"/(?:srv|home|mnt|archive|media|tmp)/[A-Za-z0-9_.+@%=,:/-]+")
+words = []
+for w in cmd:
+    words += [w] + (shlex.split(w) if " " in w else [])
+refs = [p for w in words for p in rx.findall(w)]
+for p in list(refs):
+    if p.endswith(".sh") and os.path.isfile(p):
+        refs += [q for ln in open(p) if not ln.lstrip().startswith("#") for q in rx.findall(ln)]
+bad = [p for p in refs if not any(p == r.rstrip("/") or p.startswith(r.rstrip("/") + "/") for r in roots)]
+if bad:
+    print("ot-run: REFUSED (ISOLATION step 3): %s" % sorted(set(bad)), file=sys.stderr)
+    sys.exit(96)
+sys.exit(subprocess.run(cmd, cwd=head[head.index("--dir") + 1]).returncode)
+'''
+
+
+class Isolation(unittest.TestCase):
+    """the job scripts really run, against the stand-in: a path outside --dir / --stage fails here, not on the fleet"""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory(dir="/tmp")
+        r = self.root = Path(self.tmp.name).resolve()
+        self.tree, self.state, bin_ = r / "tree", r / "coord_state/apply1", r / "bin"
+        for d in (self.tree / "tools/autoloop", self.state, bin_):
+            d.mkdir(parents=True)
+        for name, text in (("ot-run", FAKE_OTRUN), ("git", "#!/bin/sh\nexit 0\n")):
+            (bin_ / name).write_text(text)
+            (bin_ / name).chmod(0o755)
+        self.env = dict(os.environ, PATH="%s:%s" % (bin_, os.environ["PATH"]))
+        (self.tree / "tools/a.py").write_text("import sys,shutil\na=sys.argv\nshutil.copy(a[a.index('--request')+1], a[a.index('--out')+1]+'/cut_response.json')\n")
+        (self.tree / "tools/autoloop/exact_check.py").write_text(
+            "import sys,pathlib\na=sys.argv\nout=pathlib.Path(a[a.index('--out')+1])\nassert pathlib.Path(a[a.index('--response')+1]).is_file()\n"
+            "(out/'exact.json').write_text(__import__('json').dumps(dict(verdict='PASS', evidence=int('--evidence' in a))))\n")
+        (self.tree / "tools/autoloop/exact_s81col.py").write_text("import sys,pathlib\na=sys.argv\npathlib.Path(a[a.index('--out')+1]).write_text('{}')\n")
+        (self.state / "cut_request.json").write_text("{}")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def sh(self, script):
+        import subprocess
+        return subprocess.run(["bash"], input=script, text=True, capture_output=True, env=self.env)
+
+    def test_apply_then_exact(self):
+        out = self.tree / "results/autoloop_out/S81/t/it0_apply1"
+        r = self.sh(A.apply_script(self.tree, ["python3", "tools/a.py"], self.state / "cut_request.json", "results/autoloop_out/S81/t/it0_apply1", self.state))
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertTrue((self.state / "cut_response.json").is_file())
+        theirs = self.root / "other_lane"
+        adopt = dict(source="other lane", their_root=str(theirs / "wt"), their_out=str(theirs / "out"), their_twin=str(theirs / "wt/twin"),
+                     their_logs=str(theirs / "logs"))
+        for n, ad in (("exact1", None), ("exact2", adopt)):
+            d = self.state.parent / n
+            d.mkdir()
+            r = self.sh(A.exact_script(self.tree, out, {"exact": {}}, d, ad))
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertEqual(json.loads((d / "exact.json").read_text()), {"verdict": "PASS", "evidence": int(bool(ad))})
+
+    def test_stand_in_refuses_an_outside_path(self):
+        argv = A.otrun_argv(self.tree, 1, 1) + ["python3", str(self.tree / "tools/a.py"), "--request", str(self.state / "cut_request.json")]
+        r = self.sh(" ".join(A.Q(a) for a in argv))
+        self.assertEqual((r.returncode, "REFUSED" in r.stderr), (96, True))
 
 
 class T(unittest.TestCase):
@@ -312,7 +386,8 @@ class T(unittest.TestCase):
         d = self.root / "it0" / "x1"
         d.mkdir(parents=True)
         for s in (A.measure_script(st, d), A.apply_script(self.root / "tree", ["python3", "tools/a.py"], d / "r.json", "autoloop_out/x", d),
-                  (d / "apply.sh").read_text(), A.exact_script(self.root, d / "r.json", d),
+                  (d / "apply.sh").read_text(), A.exact_script(self.root / "tree", self.root / "tree/out", {}, d),
+                  (d / "exact.sh").read_text(),
                   A.rebuild_script(self.root, "bash x.sh a", st, d, d)):
             self.assertEqual(subprocess.run(["bash", "-n"], input=s, text=True).returncode, 0, s)
 

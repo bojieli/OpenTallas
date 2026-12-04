@@ -136,7 +136,7 @@ def make_chain(resp, lag, lag_sha, cfg, host, rt, now_root=SCRATCH):
     stage = [['ssh', '-o', 'ControlPath=none', host, 'mkdir -p %s/ledger' % Q(work)],
              ['scp', '-q', '-o', 'ControlPath=none', ROW, lag, '%s:%s/' % (host, work)]]
     otrun = [OTRUN, '--die', '--mem', str(g['mem']), '--threads', str(g['threads']), '--disk', str(g['disk']),
-             '--hosts', host, '--dir', work, '--', 'bash', '-c', remote]
+             '--hosts', host, '--dir', work, '--stage', work, '--stage', src, '--stage', rt, '--', 'bash', '-c', remote]
     specs = []
     for t in types:
         w = kit_work if t == tn else kit_work.replace('/%s_i' % tn, '/%s_i' % t)
