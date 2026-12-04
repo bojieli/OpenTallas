@@ -155,10 +155,13 @@ def measure_script(st, jobdir, tool=HERE):
         "set -u",
         "%s %s || exit 90" % (ssh, Q("mkdir -p %s/tool %s/out" % (r, r))),
         "tar -C %s --exclude=__pycache__ -cf - . | %s %s || exit 90" % (Q(str(tool)), ssh, Q("tar -C %s/tool -xf -" % r)),
+        # the current post-place measure scripts, for kits too old to dump their endpoints themselves
+        "(cd %s && tar -cf - $(ls tt_setup_repair.tcl tt_path_dump.tcl loop_strip.tcl 2>/dev/null)) | %s %s || exit 90"
+        % (Q(str(Path(tool).parent / "die_plan")), ssh, Q("mkdir -p %s/tool/die_plan && tar -C %s/tool/die_plan -xf -" % (r, r))),
         "ot-run --mem %d --threads 2 --hosts %s --dir %s %s -- python3 -B %s/tool/classify.py run --die %s --type %s --kit %s --host %s --iter %d --out %s/out"
         % (CLASSIFY_MEM, Q(k["host"]), Q(r), stage, r, die, Q(t), Q(k["dir"]), Q(k["host"]), st["iter"], r),
         "rc=$?",
-        "%s %s | tar -C %s -xf -" % (ssh, Q("cd %s/out && tar -cf - $(ls cut_request.json summary.tsv records.json *.log 2>/dev/null)" % r), Q(str(jobdir))),
+        "%s %s | tar -C %s -xf - 2>/dev/null" % (ssh, Q("cd %s/out && tar --exclude=postplace_paths_TT.tsv --exclude=graph.json -cf - ." % r), Q(str(jobdir))),
         "exit $rc", ""])
 
 
@@ -166,7 +169,9 @@ def apply_script(tree, adapter, request, out_rel, jobdir):
     clone = "%s/ot-lane-clone" % (REPO / "tools/fleet")
     argv = [adapter[0]] + [str(tree / a) if a.endswith(".py") else a for a in adapter[1:]]
     out = tree / out_rel
-    run = " ".join(Q(a) for a in argv + ["apply", "--request", str(request), "--out", str(out)])
+    mem = os.environ.get("AUTOLOOP_APPLY_MEM", "16")
+    run = " ".join(Q(a) for a in ["ot-run", "--mem", mem, "--threads", "4", "--hosts", HUB, "--dir", str(tree), "--stage", str(tree), "--"]
+                   + argv + ["apply", "--request", str(request), "--out", str(out)])
     inner = "\n".join([
         "set -u",
         "[ -d %s ] || python3 -I %s --cone tools,rtl,physical/die_plan %s || exit 90" % (Q(str(tree)), Q(clone), Q(str(tree))),

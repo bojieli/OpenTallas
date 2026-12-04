@@ -27,7 +27,6 @@ from pathlib import Path
 
 OPENROAD = "/OpenROAD-flow-scripts/tools/install/OpenROAD/bin/openroad"
 HERE = Path(__file__).resolve().parent
-RT_TCL = "/srv/opentallas-scratch2/claude/rt/current/tools/die_plan"
 LIMIT = -42.0
 ROW = re.compile(r"^\s*(?:[-\d.]+\s+){0,3}?(-?\d+\.\d+)\s+(-?\d+\.\d+)\s+[v^]\s+(\S+)\s+\(([^()\s]+)\)\s*$")
 
@@ -252,34 +251,43 @@ def run_log(cmd, log):
         return subprocess.run(cmd, stdout=f, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL).returncode
 
 
+def retime_script(kit, repo=None):
+    """-> (script path in the container, extra mounts): the kit's own tt_setup_repair.tcl when it has the post-place
+    measure with a path dump, else (older kits) the current one shipped with this tool in die_plan/."""
+    def able(p):
+        t = p.read_text(errors="replace") if p.is_file() else ""
+        return "OT_POSTPLACE_WORST" in t and "OT_TT_PATH_DUMP" in t
+    if able(kit / "tt_setup_repair.tcl"):
+        return "/work/tt_setup_repair.tcl", []
+    for d in [Path(repo)] if repo else [HERE / "die_plan", HERE.parent / "die_plan"]:
+        if able(d / "tt_setup_repair.tcl") and (d / "tt_path_dump.tcl").is_file():
+            return "/aldp/tt_setup_repair.tcl", [(d, "/aldp", "ro")]
+    raise MeasureError("no tt_setup_repair.tcl with a post-place measure and path dump; cannot re-time read-only")
+
+
 def retime_place(kit, out, odb, n=40000):
-    """read-only TT STA of the saved placed DB with the kit's own tt_setup_repair.tcl in measure mode (post-place frame)."""
-    tcl = kit / "tt_setup_repair.tcl"
-    if not tcl.is_file() or "OT_POSTPLACE_WORST" not in tcl.read_text(errors="replace") or "OT_TT_PATH_DUMP" not in tcl.read_text(errors="replace"):
-        raise MeasureError("the kit's tt_setup_repair.tcl has no post-place measure / path dump; cannot re-time read-only")
-    mounts = [(kit, "/work", "ro"), (out, "/out", "rw")]
+    """read-only TT STA of the saved placed DB with tt_setup_repair.tcl in measure mode (the kit's post-place frame)."""
+    script, extra = retime_script(kit)
+    mounts = [(kit, "/work", "ro"), (out, "/out", "rw")] + extra
     env = {"OT_TT_SETUP_MEASURE": "1", "OT_POSTPLACE_WORST": "1", "ODB": "/work/" + str(odb.relative_to(kit)),
            "OT_TT_PATH_DUMP": "/out/postplace_paths_TT.tsv", "OT_TT_PATH_N": str(n), "OT_TT_PATH_REPORT": "/out/postplace_paths_TT.rpt"}
     if (kit / "nomcap").is_dir():
         env["OT_NOMCAP_DIR"] = "/work/nomcap"
-    for f in ("kit_effective_env.json",):
-        try:
-            for k, v in json.loads((kit / f).read_text()).items():
-                env.setdefault(k, str(v))
-        except (OSError, ValueError):
-            pass
-    # the kit mount is read-only: any scratch the session writes under /work goes to /out
-    script = (kit / "tt_setup_repair.tcl").read_text()
+    try:
+        for k, v in json.loads((kit / "kit_effective_env.json").read_text()).items():
+            env.setdefault(k, str(v))
+    except (OSError, ValueError, AttributeError):
+        pass
     for img in images(kit):
         if not image_ok(img):
             continue
         for stale in ("postplace_paths_TT.tsv", "postplace_paths_TT.rpt"):
             (out / stale).unlink(missing_ok=True)
-        cmd = docker_cmd(img, mounts, env, ["-exit", "/work/tt_setup_repair.tcl"], "autoloop-retime")
+        cmd = docker_cmd(img, mounts, env, ["-exit", script], "autoloop-retime")
         rc = run_log(cmd, out / "retime.log")
         if nonempty(out / "postplace_paths_TT.tsv"):
             return img, rc, " ".join(map(shlex.quote, cmd))
-    raise MeasureError("read-only post-place re-time failed, see %s (script %d bytes)" % (out / "retime.log", len(script)))
+    raise MeasureError("read-only post-place re-time with %s failed, see %s" % (script, out / "retime.log"))
 
 
 def place_record(kit):
