@@ -2567,6 +2567,259 @@
       "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_pvrx_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126_ace5b3.json",
       "note": "KV-PV-RXLOCAL receiver-local reset branches; row gate READY plan 724aadca548e on live C2; full strict bind 175/93 errors 0 + LATCHECK 2746/2746 PASS (epyc9 12-01)"
      }
+    },
+    "kv3_hg_v1__r889141819": {
+     "plan": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-HGHI-E6.json",
+     "src": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201",
+     "src_sha": "dd297e399df541db0560340b9a1d0b91bccbdaf1",
+     "src_manifest_hash": "b08fc780356db8b3b6a1a0e5949ac51ccdcf93efd0f463634ac482bd139a9ea0",
+     "kit_rtl": {
+      "bind_out": "/srv/opentallas-scratch2/claude/KV-HGHI-CLOSURE-1130/e6/gate4/bind",
+      "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126_ace5b3.json",
+      "note": "KV-HGHI HG notch + e6 view recut from signed 37e42e90; row gate READY plan a66f248cdac1"
+     }
+    },
+    "kv3_hg_v1__r88f4bfb40": {
+     "plan": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-HGHI-E6.json",
+     "src": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201",
+     "src_sha": "dd297e399df541db0560340b9a1d0b91bccbdaf1",
+     "src_manifest_hash": "b08fc780356db8b3b6a1a0e5949ac51ccdcf93efd0f463634ac482bd139a9ea0",
+     "kit_rtl": {
+      "bind_out": "/srv/opentallas-scratch2/claude/KV-HGHI-CLOSURE-1130/e6/gate4/bind",
+      "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126_ace5b3.json",
+      "note": "KV-HGHI HG notch + e6 view recut from signed 37e42e90; row gate READY plan a66f248cdac1"
+     }
+    },
+    "kv3_hg_v1__r8dffc461a": {
+     "plan": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-HGHI-E6.json",
+     "src": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201",
+     "src_sha": "dd297e399df541db0560340b9a1d0b91bccbdaf1",
+     "src_manifest_hash": "b08fc780356db8b3b6a1a0e5949ac51ccdcf93efd0f463634ac482bd139a9ea0",
+     "kit_rtl": {
+      "bind_out": "/srv/opentallas-scratch2/claude/KV-HGHI-CLOSURE-1130/e6/gate4/bind",
+      "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126_ace5b3.json",
+      "note": "KV-HGHI HG notch + e6 view recut from signed 37e42e90; row gate READY plan a66f248cdac1"
+     }
+    },
+    "kv3_hg_v1p2": {
+     "plan": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-HGHI-E6.json",
+     "src": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201",
+     "src_sha": "dd297e399df541db0560340b9a1d0b91bccbdaf1",
+     "src_manifest_hash": "b08fc780356db8b3b6a1a0e5949ac51ccdcf93efd0f463634ac482bd139a9ea0",
+     "kit_rtl": {
+      "bind_out": "/srv/opentallas-scratch2/claude/KV-HGHI-CLOSURE-1130/e6/gate4/bind",
+      "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126_ace5b3.json",
+      "note": "KV-HGHI HG notch + e6 view recut from signed 37e42e90; row gate READY plan a66f248cdac1"
+     }
+    },
+    "kv3_hg_v1p3__r81da466fe": {
+     "plan": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-HGHI-E6.json",
+     "src": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201",
+     "src_sha": "dd297e399df541db0560340b9a1d0b91bccbdaf1",
+     "src_manifest_hash": "b08fc780356db8b3b6a1a0e5949ac51ccdcf93efd0f463634ac482bd139a9ea0",
+     "kit_rtl": {
+      "bind_out": "/srv/opentallas-scratch2/claude/KV-HGHI-CLOSURE-1130/e6/gate4/bind",
+      "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126_ace5b3.json",
+      "note": "KV-HGHI HG notch + e6 view recut from signed 37e42e90; row gate READY plan a66f248cdac1"
+     }
+    },
+    "kv3_hg_v1p3__r838481cd7": {
+     "plan": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-HGHI-E6.json",
+     "src": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201",
+     "src_sha": "dd297e399df541db0560340b9a1d0b91bccbdaf1",
+     "src_manifest_hash": "b08fc780356db8b3b6a1a0e5949ac51ccdcf93efd0f463634ac482bd139a9ea0",
+     "kit_rtl": {
+      "bind_out": "/srv/opentallas-scratch2/claude/KV-HGHI-CLOSURE-1130/e6/gate4/bind",
+      "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126_ace5b3.json",
+      "note": "KV-HGHI HG notch + e6 view recut from signed 37e42e90; row gate READY plan a66f248cdac1"
+     }
+    },
+    "kv3_hg_v1p3__r8c662a835": {
+     "plan": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-HGHI-E6.json",
+     "src": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201",
+     "src_sha": "dd297e399df541db0560340b9a1d0b91bccbdaf1",
+     "src_manifest_hash": "b08fc780356db8b3b6a1a0e5949ac51ccdcf93efd0f463634ac482bd139a9ea0",
+     "kit_rtl": {
+      "bind_out": "/srv/opentallas-scratch2/claude/KV-HGHI-CLOSURE-1130/e6/gate4/bind",
+      "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126_ace5b3.json",
+      "note": "KV-HGHI HG notch + e6 view recut from signed 37e42e90; row gate READY plan a66f248cdac1"
+     }
+    },
+    "kv3_hg_v1p4": {
+     "plan": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-HGHI-E6.json",
+     "src": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201",
+     "src_sha": "dd297e399df541db0560340b9a1d0b91bccbdaf1",
+     "src_manifest_hash": "b08fc780356db8b3b6a1a0e5949ac51ccdcf93efd0f463634ac482bd139a9ea0",
+     "kit_rtl": {
+      "bind_out": "/srv/opentallas-scratch2/claude/KV-HGHI-CLOSURE-1130/e6/gate4/bind",
+      "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126_ace5b3.json",
+      "note": "KV-HGHI HG notch + e6 view recut from signed 37e42e90; row gate READY plan a66f248cdac1"
+     }
+    },
+    "kv3_hg_v1p5": {
+     "plan": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-HGHI-E6.json",
+     "src": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201",
+     "src_sha": "dd297e399df541db0560340b9a1d0b91bccbdaf1",
+     "src_manifest_hash": "b08fc780356db8b3b6a1a0e5949ac51ccdcf93efd0f463634ac482bd139a9ea0",
+     "kit_rtl": {
+      "bind_out": "/srv/opentallas-scratch2/claude/KV-HGHI-CLOSURE-1130/e6/gate4/bind",
+      "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126_ace5b3.json",
+      "note": "KV-HGHI HG notch + e6 view recut from signed 37e42e90; row gate READY plan a66f248cdac1"
+     }
+    },
+    "kv3_hg_v1p6": {
+     "plan": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-HGHI-E6.json",
+     "src": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201",
+     "src_sha": "dd297e399df541db0560340b9a1d0b91bccbdaf1",
+     "src_manifest_hash": "b08fc780356db8b3b6a1a0e5949ac51ccdcf93efd0f463634ac482bd139a9ea0",
+     "kit_rtl": {
+      "bind_out": "/srv/opentallas-scratch2/claude/KV-HGHI-CLOSURE-1130/e6/gate4/bind",
+      "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126_ace5b3.json",
+      "note": "KV-HGHI HG notch + e6 view recut from signed 37e42e90; row gate READY plan a66f248cdac1"
+     }
+    },
+    "kv3_hg_v3": {
+     "plan": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-HGHI-E6.json",
+     "src": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201",
+     "src_sha": "dd297e399df541db0560340b9a1d0b91bccbdaf1",
+     "src_manifest_hash": "b08fc780356db8b3b6a1a0e5949ac51ccdcf93efd0f463634ac482bd139a9ea0",
+     "kit_rtl": {
+      "bind_out": "/srv/opentallas-scratch2/claude/KV-HGHI-CLOSURE-1130/e6/gate4/bind",
+      "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126_ace5b3.json",
+      "note": "KV-HGHI HG notch + e6 view recut from signed 37e42e90; row gate READY plan a66f248cdac1"
+     }
+    },
+    "kv3_hg": {
+     "plan": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-HGHI-E6.json",
+     "src": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201",
+     "src_sha": "dd297e399df541db0560340b9a1d0b91bccbdaf1",
+     "src_manifest_hash": "b08fc780356db8b3b6a1a0e5949ac51ccdcf93efd0f463634ac482bd139a9ea0",
+     "kit_rtl": {
+      "bind_out": "/srv/opentallas-scratch2/claude/KV-HGHI-CLOSURE-1130/e6/gate4/bind",
+      "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126_ace5b3.json",
+      "note": "KV-HGHI HG notch + e6 view recut from signed 37e42e90; row gate READY plan a66f248cdac1"
+     }
+    },
+    "kv3_hgi": {
+     "plan": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-HGHI-E6.json",
+     "src": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201",
+     "src_sha": "dd297e399df541db0560340b9a1d0b91bccbdaf1",
+     "src_manifest_hash": "b08fc780356db8b3b6a1a0e5949ac51ccdcf93efd0f463634ac482bd139a9ea0",
+     "kit_rtl": {
+      "bind_out": "/srv/opentallas-scratch2/claude/KV-HGHI-CLOSURE-1130/e6/gate4/bind",
+      "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126_ace5b3.json",
+      "note": "KV-HGHI HG notch + e6 view recut from signed 37e42e90; row gate READY plan a66f248cdac1"
+     }
+    },
+    "kv3_hgi_v1__cl141fc26e": {
+     "plan": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-HGHI-E6.json",
+     "src": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201",
+     "src_sha": "dd297e399df541db0560340b9a1d0b91bccbdaf1",
+     "src_manifest_hash": "b08fc780356db8b3b6a1a0e5949ac51ccdcf93efd0f463634ac482bd139a9ea0",
+     "kit_rtl": {
+      "bind_out": "/srv/opentallas-scratch2/claude/KV-HGHI-CLOSURE-1130/e6/gate4/bind",
+      "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126_ace5b3.json",
+      "note": "KV-HGHI HG notch + e6 view recut from signed 37e42e90; row gate READY plan a66f248cdac1"
+     }
+    },
+    "kv3_hgi_v1__cl42bc8b12": {
+     "plan": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-HGHI-E6.json",
+     "src": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201",
+     "src_sha": "dd297e399df541db0560340b9a1d0b91bccbdaf1",
+     "src_manifest_hash": "b08fc780356db8b3b6a1a0e5949ac51ccdcf93efd0f463634ac482bd139a9ea0",
+     "kit_rtl": {
+      "bind_out": "/srv/opentallas-scratch2/claude/KV-HGHI-CLOSURE-1130/e6/gate4/bind",
+      "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126_ace5b3.json",
+      "note": "KV-HGHI HG notch + e6 view recut from signed 37e42e90; row gate READY plan a66f248cdac1"
+     }
+    },
+    "kv3_hgi_v2__cl2862d491": {
+     "plan": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-HGHI-E6.json",
+     "src": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201",
+     "src_sha": "dd297e399df541db0560340b9a1d0b91bccbdaf1",
+     "src_manifest_hash": "b08fc780356db8b3b6a1a0e5949ac51ccdcf93efd0f463634ac482bd139a9ea0",
+     "kit_rtl": {
+      "bind_out": "/srv/opentallas-scratch2/claude/KV-HGHI-CLOSURE-1130/e6/gate4/bind",
+      "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126_ace5b3.json",
+      "note": "KV-HGHI HG notch + e6 view recut from signed 37e42e90; row gate READY plan a66f248cdac1"
+     }
+    },
+    "kv3_hgi_v2__cle0015330": {
+     "plan": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-HGHI-E6.json",
+     "src": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201",
+     "src_sha": "dd297e399df541db0560340b9a1d0b91bccbdaf1",
+     "src_manifest_hash": "b08fc780356db8b3b6a1a0e5949ac51ccdcf93efd0f463634ac482bd139a9ea0",
+     "kit_rtl": {
+      "bind_out": "/srv/opentallas-scratch2/claude/KV-HGHI-CLOSURE-1130/e6/gate4/bind",
+      "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126_ace5b3.json",
+      "note": "KV-HGHI HG notch + e6 view recut from signed 37e42e90; row gate READY plan a66f248cdac1"
+     }
+    },
+    "kv3_hgi_v3": {
+     "plan": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-HGHI-E6.json",
+     "src": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201",
+     "src_sha": "dd297e399df541db0560340b9a1d0b91bccbdaf1",
+     "src_manifest_hash": "b08fc780356db8b3b6a1a0e5949ac51ccdcf93efd0f463634ac482bd139a9ea0",
+     "kit_rtl": {
+      "bind_out": "/srv/opentallas-scratch2/claude/KV-HGHI-CLOSURE-1130/e6/gate4/bind",
+      "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126_ace5b3.json",
+      "note": "KV-HGHI HG notch + e6 view recut from signed 37e42e90; row gate READY plan a66f248cdac1"
+     }
+    },
+    "kv3_hgi_v4": {
+     "plan": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-HGHI-E6.json",
+     "src": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201",
+     "src_sha": "dd297e399df541db0560340b9a1d0b91bccbdaf1",
+     "src_manifest_hash": "b08fc780356db8b3b6a1a0e5949ac51ccdcf93efd0f463634ac482bd139a9ea0",
+     "kit_rtl": {
+      "bind_out": "/srv/opentallas-scratch2/claude/KV-HGHI-CLOSURE-1130/e6/gate4/bind",
+      "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126_ace5b3.json",
+      "note": "KV-HGHI HG notch + e6 view recut from signed 37e42e90; row gate READY plan a66f248cdac1"
+     }
+    },
+    "kv3_hgi_v5": {
+     "plan": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-HGHI-E6.json",
+     "src": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201",
+     "src_sha": "dd297e399df541db0560340b9a1d0b91bccbdaf1",
+     "src_manifest_hash": "b08fc780356db8b3b6a1a0e5949ac51ccdcf93efd0f463634ac482bd139a9ea0",
+     "kit_rtl": {
+      "bind_out": "/srv/opentallas-scratch2/claude/KV-HGHI-CLOSURE-1130/e6/gate4/bind",
+      "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126_ace5b3.json",
+      "note": "KV-HGHI HG notch + e6 view recut from signed 37e42e90; row gate READY plan a66f248cdac1"
+     }
+    },
+    "kv3_hgi_v6": {
+     "plan": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-HGHI-E6.json",
+     "src": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201",
+     "src_sha": "dd297e399df541db0560340b9a1d0b91bccbdaf1",
+     "src_manifest_hash": "b08fc780356db8b3b6a1a0e5949ac51ccdcf93efd0f463634ac482bd139a9ea0",
+     "kit_rtl": {
+      "bind_out": "/srv/opentallas-scratch2/claude/KV-HGHI-CLOSURE-1130/e6/gate4/bind",
+      "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126_ace5b3.json",
+      "note": "KV-HGHI HG notch + e6 view recut from signed 37e42e90; row gate READY plan a66f248cdac1"
+     }
+    },
+    "kv3_hgi_v7": {
+     "plan": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-HGHI-E6.json",
+     "src": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201",
+     "src_sha": "dd297e399df541db0560340b9a1d0b91bccbdaf1",
+     "src_manifest_hash": "b08fc780356db8b3b6a1a0e5949ac51ccdcf93efd0f463634ac482bd139a9ea0",
+     "kit_rtl": {
+      "bind_out": "/srv/opentallas-scratch2/claude/KV-HGHI-CLOSURE-1130/e6/gate4/bind",
+      "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126_ace5b3.json",
+      "note": "KV-HGHI HG notch + e6 view recut from signed 37e42e90; row gate READY plan a66f248cdac1"
+     }
+    },
+    "kv3_hgi_v8": {
+     "plan": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-HGHI-E6.json",
+     "src": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201",
+     "src_sha": "dd297e399df541db0560340b9a1d0b91bccbdaf1",
+     "src_manifest_hash": "b08fc780356db8b3b6a1a0e5949ac51ccdcf93efd0f463634ac482bd139a9ea0",
+     "kit_rtl": {
+      "bind_out": "/srv/opentallas-scratch2/claude/KV-HGHI-CLOSURE-1130/e6/gate4/bind",
+      "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126_ace5b3.json",
+      "note": "KV-HGHI HG notch + e6 view recut from signed 37e42e90; row gate READY plan a66f248cdac1"
+     }
     }
    },
    "item_inputs_prev_kw43sd": {
@@ -6677,262 +6930,7 @@
     "kv3_sys_c": "owner=KV-INT-R3 eta=2026-11-30 09:00 | SYSC-SEATKEY measured: gen_lint seat_miss FAIL, 8 UNKNOWN u_d2d_kv.u_core.u_reset_regions.rst_n[4]__rs* keys (REVIEW-NOW-KV relaunch 18:20); fix in the 11-30 09:00 compose. + owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted"
    },
    "launch_plan_review_required_prev_kvintr3_1129": true,
-   "tools_sha_sealed": "ffa76bf3fc1c",
-   "item_inputs_prev_kvr8": {
-    "kv3_hg_v1__r889141819": {
-     "plan": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-HGHI-E6.json",
-     "src": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201",
-     "src_sha": "dd297e399df541db0560340b9a1d0b91bccbdaf1",
-     "src_manifest_hash": "b08fc780356db8b3b6a1a0e5949ac51ccdcf93efd0f463634ac482bd139a9ea0",
-     "kit_rtl": {
-      "bind_out": "/srv/opentallas-scratch2/claude/KV-HGHI-CLOSURE-1130/e6/gate4/bind",
-      "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126_ace5b3.json",
-      "note": "KV-HGHI HG notch + e6 view recut from signed 37e42e90; row gate READY plan a66f248cdac1"
-     }
-    },
-    "kv3_hg_v1__r88f4bfb40": {
-     "plan": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-HGHI-E6.json",
-     "src": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201",
-     "src_sha": "dd297e399df541db0560340b9a1d0b91bccbdaf1",
-     "src_manifest_hash": "b08fc780356db8b3b6a1a0e5949ac51ccdcf93efd0f463634ac482bd139a9ea0",
-     "kit_rtl": {
-      "bind_out": "/srv/opentallas-scratch2/claude/KV-HGHI-CLOSURE-1130/e6/gate4/bind",
-      "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126_ace5b3.json",
-      "note": "KV-HGHI HG notch + e6 view recut from signed 37e42e90; row gate READY plan a66f248cdac1"
-     }
-    },
-    "kv3_hg_v1__r8dffc461a": {
-     "plan": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-HGHI-E6.json",
-     "src": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201",
-     "src_sha": "dd297e399df541db0560340b9a1d0b91bccbdaf1",
-     "src_manifest_hash": "b08fc780356db8b3b6a1a0e5949ac51ccdcf93efd0f463634ac482bd139a9ea0",
-     "kit_rtl": {
-      "bind_out": "/srv/opentallas-scratch2/claude/KV-HGHI-CLOSURE-1130/e6/gate4/bind",
-      "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126_ace5b3.json",
-      "note": "KV-HGHI HG notch + e6 view recut from signed 37e42e90; row gate READY plan a66f248cdac1"
-     }
-    },
-    "kv3_hg_v1p2": {
-     "plan": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-HGHI-E6.json",
-     "src": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201",
-     "src_sha": "dd297e399df541db0560340b9a1d0b91bccbdaf1",
-     "src_manifest_hash": "b08fc780356db8b3b6a1a0e5949ac51ccdcf93efd0f463634ac482bd139a9ea0",
-     "kit_rtl": {
-      "bind_out": "/srv/opentallas-scratch2/claude/KV-HGHI-CLOSURE-1130/e6/gate4/bind",
-      "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126_ace5b3.json",
-      "note": "KV-HGHI HG notch + e6 view recut from signed 37e42e90; row gate READY plan a66f248cdac1"
-     }
-    },
-    "kv3_hg_v1p3__r81da466fe": {
-     "plan": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-HGHI-E6.json",
-     "src": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201",
-     "src_sha": "dd297e399df541db0560340b9a1d0b91bccbdaf1",
-     "src_manifest_hash": "b08fc780356db8b3b6a1a0e5949ac51ccdcf93efd0f463634ac482bd139a9ea0",
-     "kit_rtl": {
-      "bind_out": "/srv/opentallas-scratch2/claude/KV-HGHI-CLOSURE-1130/e6/gate4/bind",
-      "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126_ace5b3.json",
-      "note": "KV-HGHI HG notch + e6 view recut from signed 37e42e90; row gate READY plan a66f248cdac1"
-     }
-    },
-    "kv3_hg_v1p3__r838481cd7": {
-     "plan": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-HGHI-E6.json",
-     "src": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201",
-     "src_sha": "dd297e399df541db0560340b9a1d0b91bccbdaf1",
-     "src_manifest_hash": "b08fc780356db8b3b6a1a0e5949ac51ccdcf93efd0f463634ac482bd139a9ea0",
-     "kit_rtl": {
-      "bind_out": "/srv/opentallas-scratch2/claude/KV-HGHI-CLOSURE-1130/e6/gate4/bind",
-      "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126_ace5b3.json",
-      "note": "KV-HGHI HG notch + e6 view recut from signed 37e42e90; row gate READY plan a66f248cdac1"
-     }
-    },
-    "kv3_hg_v1p3__r8c662a835": {
-     "plan": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-HGHI-E6.json",
-     "src": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201",
-     "src_sha": "dd297e399df541db0560340b9a1d0b91bccbdaf1",
-     "src_manifest_hash": "b08fc780356db8b3b6a1a0e5949ac51ccdcf93efd0f463634ac482bd139a9ea0",
-     "kit_rtl": {
-      "bind_out": "/srv/opentallas-scratch2/claude/KV-HGHI-CLOSURE-1130/e6/gate4/bind",
-      "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126_ace5b3.json",
-      "note": "KV-HGHI HG notch + e6 view recut from signed 37e42e90; row gate READY plan a66f248cdac1"
-     }
-    },
-    "kv3_hg_v1p4": {
-     "plan": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-HGHI-E6.json",
-     "src": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201",
-     "src_sha": "dd297e399df541db0560340b9a1d0b91bccbdaf1",
-     "src_manifest_hash": "b08fc780356db8b3b6a1a0e5949ac51ccdcf93efd0f463634ac482bd139a9ea0",
-     "kit_rtl": {
-      "bind_out": "/srv/opentallas-scratch2/claude/KV-HGHI-CLOSURE-1130/e6/gate4/bind",
-      "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126_ace5b3.json",
-      "note": "KV-HGHI HG notch + e6 view recut from signed 37e42e90; row gate READY plan a66f248cdac1"
-     }
-    },
-    "kv3_hg_v1p5": {
-     "plan": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-HGHI-E6.json",
-     "src": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201",
-     "src_sha": "dd297e399df541db0560340b9a1d0b91bccbdaf1",
-     "src_manifest_hash": "b08fc780356db8b3b6a1a0e5949ac51ccdcf93efd0f463634ac482bd139a9ea0",
-     "kit_rtl": {
-      "bind_out": "/srv/opentallas-scratch2/claude/KV-HGHI-CLOSURE-1130/e6/gate4/bind",
-      "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126_ace5b3.json",
-      "note": "KV-HGHI HG notch + e6 view recut from signed 37e42e90; row gate READY plan a66f248cdac1"
-     }
-    },
-    "kv3_hg_v1p6": {
-     "plan": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-HGHI-E6.json",
-     "src": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201",
-     "src_sha": "dd297e399df541db0560340b9a1d0b91bccbdaf1",
-     "src_manifest_hash": "b08fc780356db8b3b6a1a0e5949ac51ccdcf93efd0f463634ac482bd139a9ea0",
-     "kit_rtl": {
-      "bind_out": "/srv/opentallas-scratch2/claude/KV-HGHI-CLOSURE-1130/e6/gate4/bind",
-      "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126_ace5b3.json",
-      "note": "KV-HGHI HG notch + e6 view recut from signed 37e42e90; row gate READY plan a66f248cdac1"
-     }
-    },
-    "kv3_hg_v3": {
-     "plan": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-HGHI-E6.json",
-     "src": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201",
-     "src_sha": "dd297e399df541db0560340b9a1d0b91bccbdaf1",
-     "src_manifest_hash": "b08fc780356db8b3b6a1a0e5949ac51ccdcf93efd0f463634ac482bd139a9ea0",
-     "kit_rtl": {
-      "bind_out": "/srv/opentallas-scratch2/claude/KV-HGHI-CLOSURE-1130/e6/gate4/bind",
-      "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126_ace5b3.json",
-      "note": "KV-HGHI HG notch + e6 view recut from signed 37e42e90; row gate READY plan a66f248cdac1"
-     }
-    },
-    "kv3_hg": {
-     "plan": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-HGHI-E6.json",
-     "src": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201",
-     "src_sha": "dd297e399df541db0560340b9a1d0b91bccbdaf1",
-     "src_manifest_hash": "b08fc780356db8b3b6a1a0e5949ac51ccdcf93efd0f463634ac482bd139a9ea0",
-     "kit_rtl": {
-      "bind_out": "/srv/opentallas-scratch2/claude/KV-HGHI-CLOSURE-1130/e6/gate4/bind",
-      "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126_ace5b3.json",
-      "note": "KV-HGHI HG notch + e6 view recut from signed 37e42e90; row gate READY plan a66f248cdac1"
-     }
-    },
-    "kv3_hgi": {
-     "plan": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-HGHI-E6.json",
-     "src": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201",
-     "src_sha": "dd297e399df541db0560340b9a1d0b91bccbdaf1",
-     "src_manifest_hash": "b08fc780356db8b3b6a1a0e5949ac51ccdcf93efd0f463634ac482bd139a9ea0",
-     "kit_rtl": {
-      "bind_out": "/srv/opentallas-scratch2/claude/KV-HGHI-CLOSURE-1130/e6/gate4/bind",
-      "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126_ace5b3.json",
-      "note": "KV-HGHI HG notch + e6 view recut from signed 37e42e90; row gate READY plan a66f248cdac1"
-     }
-    },
-    "kv3_hgi_v1__cl141fc26e": {
-     "plan": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-HGHI-E6.json",
-     "src": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201",
-     "src_sha": "dd297e399df541db0560340b9a1d0b91bccbdaf1",
-     "src_manifest_hash": "b08fc780356db8b3b6a1a0e5949ac51ccdcf93efd0f463634ac482bd139a9ea0",
-     "kit_rtl": {
-      "bind_out": "/srv/opentallas-scratch2/claude/KV-HGHI-CLOSURE-1130/e6/gate4/bind",
-      "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126_ace5b3.json",
-      "note": "KV-HGHI HG notch + e6 view recut from signed 37e42e90; row gate READY plan a66f248cdac1"
-     }
-    },
-    "kv3_hgi_v1__cl42bc8b12": {
-     "plan": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-HGHI-E6.json",
-     "src": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201",
-     "src_sha": "dd297e399df541db0560340b9a1d0b91bccbdaf1",
-     "src_manifest_hash": "b08fc780356db8b3b6a1a0e5949ac51ccdcf93efd0f463634ac482bd139a9ea0",
-     "kit_rtl": {
-      "bind_out": "/srv/opentallas-scratch2/claude/KV-HGHI-CLOSURE-1130/e6/gate4/bind",
-      "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126_ace5b3.json",
-      "note": "KV-HGHI HG notch + e6 view recut from signed 37e42e90; row gate READY plan a66f248cdac1"
-     }
-    },
-    "kv3_hgi_v2__cl2862d491": {
-     "plan": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-HGHI-E6.json",
-     "src": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201",
-     "src_sha": "dd297e399df541db0560340b9a1d0b91bccbdaf1",
-     "src_manifest_hash": "b08fc780356db8b3b6a1a0e5949ac51ccdcf93efd0f463634ac482bd139a9ea0",
-     "kit_rtl": {
-      "bind_out": "/srv/opentallas-scratch2/claude/KV-HGHI-CLOSURE-1130/e6/gate4/bind",
-      "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126_ace5b3.json",
-      "note": "KV-HGHI HG notch + e6 view recut from signed 37e42e90; row gate READY plan a66f248cdac1"
-     }
-    },
-    "kv3_hgi_v2__cle0015330": {
-     "plan": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-HGHI-E6.json",
-     "src": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201",
-     "src_sha": "dd297e399df541db0560340b9a1d0b91bccbdaf1",
-     "src_manifest_hash": "b08fc780356db8b3b6a1a0e5949ac51ccdcf93efd0f463634ac482bd139a9ea0",
-     "kit_rtl": {
-      "bind_out": "/srv/opentallas-scratch2/claude/KV-HGHI-CLOSURE-1130/e6/gate4/bind",
-      "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126_ace5b3.json",
-      "note": "KV-HGHI HG notch + e6 view recut from signed 37e42e90; row gate READY plan a66f248cdac1"
-     }
-    },
-    "kv3_hgi_v3": {
-     "plan": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-HGHI-E6.json",
-     "src": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201",
-     "src_sha": "dd297e399df541db0560340b9a1d0b91bccbdaf1",
-     "src_manifest_hash": "b08fc780356db8b3b6a1a0e5949ac51ccdcf93efd0f463634ac482bd139a9ea0",
-     "kit_rtl": {
-      "bind_out": "/srv/opentallas-scratch2/claude/KV-HGHI-CLOSURE-1130/e6/gate4/bind",
-      "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126_ace5b3.json",
-      "note": "KV-HGHI HG notch + e6 view recut from signed 37e42e90; row gate READY plan a66f248cdac1"
-     }
-    },
-    "kv3_hgi_v4": {
-     "plan": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-HGHI-E6.json",
-     "src": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201",
-     "src_sha": "dd297e399df541db0560340b9a1d0b91bccbdaf1",
-     "src_manifest_hash": "b08fc780356db8b3b6a1a0e5949ac51ccdcf93efd0f463634ac482bd139a9ea0",
-     "kit_rtl": {
-      "bind_out": "/srv/opentallas-scratch2/claude/KV-HGHI-CLOSURE-1130/e6/gate4/bind",
-      "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126_ace5b3.json",
-      "note": "KV-HGHI HG notch + e6 view recut from signed 37e42e90; row gate READY plan a66f248cdac1"
-     }
-    },
-    "kv3_hgi_v5": {
-     "plan": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-HGHI-E6.json",
-     "src": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201",
-     "src_sha": "dd297e399df541db0560340b9a1d0b91bccbdaf1",
-     "src_manifest_hash": "b08fc780356db8b3b6a1a0e5949ac51ccdcf93efd0f463634ac482bd139a9ea0",
-     "kit_rtl": {
-      "bind_out": "/srv/opentallas-scratch2/claude/KV-HGHI-CLOSURE-1130/e6/gate4/bind",
-      "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126_ace5b3.json",
-      "note": "KV-HGHI HG notch + e6 view recut from signed 37e42e90; row gate READY plan a66f248cdac1"
-     }
-    },
-    "kv3_hgi_v6": {
-     "plan": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-HGHI-E6.json",
-     "src": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201",
-     "src_sha": "dd297e399df541db0560340b9a1d0b91bccbdaf1",
-     "src_manifest_hash": "b08fc780356db8b3b6a1a0e5949ac51ccdcf93efd0f463634ac482bd139a9ea0",
-     "kit_rtl": {
-      "bind_out": "/srv/opentallas-scratch2/claude/KV-HGHI-CLOSURE-1130/e6/gate4/bind",
-      "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126_ace5b3.json",
-      "note": "KV-HGHI HG notch + e6 view recut from signed 37e42e90; row gate READY plan a66f248cdac1"
-     }
-    },
-    "kv3_hgi_v7": {
-     "plan": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-HGHI-E6.json",
-     "src": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201",
-     "src_sha": "dd297e399df541db0560340b9a1d0b91bccbdaf1",
-     "src_manifest_hash": "b08fc780356db8b3b6a1a0e5949ac51ccdcf93efd0f463634ac482bd139a9ea0",
-     "kit_rtl": {
-      "bind_out": "/srv/opentallas-scratch2/claude/KV-HGHI-CLOSURE-1130/e6/gate4/bind",
-      "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126_ace5b3.json",
-      "note": "KV-HGHI HG notch + e6 view recut from signed 37e42e90; row gate READY plan a66f248cdac1"
-     }
-    },
-    "kv3_hgi_v8": {
-     "plan": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-HGHI-E6.json",
-     "src": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201",
-     "src_sha": "dd297e399df541db0560340b9a1d0b91bccbdaf1",
-     "src_manifest_hash": "b08fc780356db8b3b6a1a0e5949ac51ccdcf93efd0f463634ac482bd139a9ea0",
-     "kit_rtl": {
-      "bind_out": "/srv/opentallas-scratch2/claude/KV-HGHI-CLOSURE-1130/e6/gate4/bind",
-      "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_hghi_e6_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126_ace5b3.json",
-      "note": "KV-HGHI HG notch + e6 view recut from signed 37e42e90; row gate READY plan a66f248cdac1"
-     }
-    }
-   }
+   "tools_sha_sealed": "ffa76bf3fc1c"
   },
   "s81": {
    "enabled": true,
