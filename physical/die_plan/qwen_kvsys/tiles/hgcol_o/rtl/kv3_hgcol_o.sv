@@ -7,6 +7,13 @@ module kv3_hgcol_o #(
 ) (
     input  wire clk,
     input  wire rel_i,
+    input  wire clk_t1,
+    input  wire clk_t2,
+    input  wire clk_t3,
+    input  wire clk_c1,
+    input  wire clk_c2,
+    input  wire clk_c3,
+    input  wire clk_c4,
     input  wire [232:0] fk_e1_0_i,
     input  wire [232:0] fk_e1_1_i,
     input  wire [232:0] fk_e3_0_i,
@@ -40,46 +47,64 @@ module kv3_hgcol_o #(
     input  wire [34:0] b_r1_i,
     output wire [34:0] b_r1_o
 );
-    // own reset tails (rel_i = the synchronised release of the type's reset spine): one face flop, then D=2 tails
-    // The core tails are one edge LATER than the flat D=3 tails: all core inputs are delayed by exactly one cycle
-    (* keep *) reg rel_q;
-    always @(posedge clk) rel_q <= rel_i;
+    // own reset: every tail has its own registered relay(s) straight from rel_i (= the synchronised release of
+    // the type's reset spine), placed and clocked with the tail (one reset relay per tap region)
+    // Core: rel_c<k> then D=3: release one edge after the flat D=3 tails (all core inputs are delayed by one cycle)
+    (* keep *) reg rel_c1;
+    always @(posedge clk) rel_c1 <= rel_i;
     wire rn_r1;
-    wire rd_r1 = (MUT == 3) ? rel_i : rel_q;   // mutation 3: reset release not delayed with the data
+    wire rd_r1 = (MUT == 3) ? rel_i : rel_c1;   // mutation 3: reset release not delayed with the data
     ot_dp_rtail #(.D(3)) u_rt_r1 (.clk(clk), .a(1'b1), .d(rd_r1), .q(rn_r1));
+    (* keep *) reg rel_c3;
+    always @(posedge clk) rel_c3 <= rel_i;
     wire rn_r3;
-    wire rd_r3 = (MUT == 3) ? rel_i : rel_q;   // mutation 3: reset release not delayed with the data
+    wire rd_r3 = (MUT == 3) ? rel_i : rel_c3;   // mutation 3: reset release not delayed with the data
     ot_dp_rtail #(.D(3)) u_rt_r3 (.clk(clk), .a(1'b1), .d(rd_r3), .q(rn_r3));
+    (* keep *) reg rel_c5;
+    always @(posedge clk) rel_c5 <= rel_i;
     wire rn_r5;
-    wire rd_r5 = (MUT == 3) ? rel_i : rel_q;   // mutation 3: reset release not delayed with the data
+    wire rd_r5 = (MUT == 3) ? rel_i : rel_c5;   // mutation 3: reset release not delayed with the data
     ot_dp_rtail #(.D(3)) u_rt_r5 (.clk(clk), .a(1'b1), .d(rd_r5), .q(rn_r5));
+    (* keep *) reg rel_c7;
+    always @(posedge clk) rel_c7 <= rel_i;
     wire rn_r7;
-    wire rd_r7 = (MUT == 3) ? rel_i : rel_q;   // mutation 3: reset release not delayed with the data
+    wire rd_r7 = (MUT == 3) ? rel_i : rel_c7;   // mutation 3: reset release not delayed with the data
     ot_dp_rtail #(.D(3)) u_rt_r7 (.clk(clk), .a(1'b1), .d(rd_r7), .q(rn_r7));
-    // feed-through valid bits: one local reset leaf per bus with a relay flop on the way (the buses sit up to 1.5 mm
-    // apart; one shared tail missed recovery by 68 ps at place).  Release depth 3 from rel_i, as a shared tail.
+    // feed-through valid bits: relay rs0 -> rs -> tail D=1 beside the epoch flop (release depth 3 from rel_i)
+    (* keep *) reg rs0_a_ft0;
+    always @(posedge clk) rs0_a_ft0 <= rel_i;
     (* keep *) reg rs_a_ft0;
-    always @(posedge clk) rs_a_ft0 <= rel_q;
+    always @(posedge clk) rs_a_ft0 <= rs0_a_ft0;
     wire rn_a_ft0;
     ot_dp_rtail #(.D(1)) u_rt_a_ft0 (.clk(clk), .a(1'b1), .d(rs_a_ft0), .q(rn_a_ft0));
+    (* keep *) reg rs0_a_ft2;
+    always @(posedge clk) rs0_a_ft2 <= rel_i;
     (* keep *) reg rs_a_ft2;
-    always @(posedge clk) rs_a_ft2 <= rel_q;
+    always @(posedge clk) rs_a_ft2 <= rs0_a_ft2;
     wire rn_a_ft2;
     ot_dp_rtail #(.D(1)) u_rt_a_ft2 (.clk(clk), .a(1'b1), .d(rs_a_ft2), .q(rn_a_ft2));
+    (* keep *) reg rs0_a_ft5;
+    always @(posedge clk) rs0_a_ft5 <= rel_i;
     (* keep *) reg rs_a_ft5;
-    always @(posedge clk) rs_a_ft5 <= rel_q;
+    always @(posedge clk) rs_a_ft5 <= rs0_a_ft5;
     wire rn_a_ft5;
     ot_dp_rtail #(.D(1)) u_rt_a_ft5 (.clk(clk), .a(1'b1), .d(rs_a_ft5), .q(rn_a_ft5));
+    (* keep *) reg rs0_b_ft6;
+    always @(posedge clk) rs0_b_ft6 <= rel_i;
     (* keep *) reg rs_b_ft6;
-    always @(posedge clk) rs_b_ft6 <= rel_q;
+    always @(posedge clk) rs_b_ft6 <= rs0_b_ft6;
     wire rn_b_ft6;
     ot_dp_rtail #(.D(1)) u_rt_b_ft6 (.clk(clk), .a(1'b1), .d(rs_b_ft6), .q(rn_b_ft6));
+    (* keep *) reg rs0_b_r0;
+    always @(posedge clk) rs0_b_r0 <= rel_i;
     (* keep *) reg rs_b_r0;
-    always @(posedge clk) rs_b_r0 <= rel_q;
+    always @(posedge clk) rs_b_r0 <= rs0_b_r0;
     wire rn_b_r0;
     ot_dp_rtail #(.D(1)) u_rt_b_r0 (.clk(clk), .a(1'b1), .d(rs_b_r0), .q(rn_b_r0));
+    (* keep *) reg rs0_b_r1;
+    always @(posedge clk) rs0_b_r1 <= rel_i;
     (* keep *) reg rs_b_r1;
-    always @(posedge clk) rs_b_r1 <= rel_q;
+    always @(posedge clk) rs_b_r1 <= rs0_b_r1;
     wire rn_b_r1;
     ot_dp_rtail #(.D(1)) u_rt_b_r1 (.clk(clk), .a(1'b1), .d(rs_b_r1), .q(rn_b_r1));
     // one pipelined hop at the tile boundary: the even->odd front buses

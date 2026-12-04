@@ -7,6 +7,13 @@ module kv3_hgcol_ea #(
     input  wire clk,
     input  wire rel_i,
     input  wire [1:0] strap_hid,
+    input  wire clk_t1,
+    input  wire clk_t2,
+    input  wire clk_t3,
+    input  wire clk_c1,
+    input  wire clk_c2,
+    input  wire clk_c3,
+    input  wire clk_c4,
     output wire [232:0] fk_e1_0_o,
     output wire [232:0] fk_e1_1_o,
     output wire [232:0] fk_e3_0_o,
@@ -42,27 +49,46 @@ module kv3_hgcol_ea #(
     input  wire [34:0] b_r1_i,
     output wire [34:0] b_r1_o
 );
-    // own reset: one face flop, then D=2 tails (the flat D=3 release edge)
-    (* keep *) reg rel_q;
-    always @(posedge clk) rel_q <= rel_i;
+    // own reset: every tail has its own registered relay straight from rel_i, placed and clocked with the tail (one
+    // reset relay per tap region).  Flat tails: relay + D=2 (the flat D=3 release edge)
+    (* keep *) reg rl_u_rs_ri_head2_u_score_rst_n_r0;
+    always @(posedge clk) rl_u_rs_ri_head2_u_score_rst_n_r0 <= rel_i;
+    (* keep *) reg rl_u_rs_ri_head2_u_score_rst_n_r2;
+    always @(posedge clk) rl_u_rs_ri_head2_u_score_rst_n_r2 <= rel_i;
+    (* keep *) reg rl_u_rs_ri_head2_u_score_rst_n_r4;
+    always @(posedge clk) rl_u_rs_ri_head2_u_score_rst_n_r4 <= rel_i;
+    (* keep *) reg rl_u_rs_ri_head2_u_score_rst_n_r6;
+    always @(posedge clk) rl_u_rs_ri_head2_u_score_rst_n_r6 <= rel_i;
+    (* keep *) reg rl_u_rs_ri_head2_u_score_rst_n_r8;
+    always @(posedge clk) rl_u_rs_ri_head2_u_score_rst_n_r8 <= rel_i;
+    (* keep *) reg rs0_a_ft0;
+    always @(posedge clk) rs0_a_ft0 <= rel_i;
     (* keep *) reg rs_a_ft0;
-    always @(posedge clk) rs_a_ft0 <= rel_q;
+    always @(posedge clk) rs_a_ft0 <= rs0_a_ft0;
     wire rn_a_ft0;
     ot_dp_rtail #(.D(1)) u_rt_a_ft0 (.clk(clk), .a(1'b1), .d(rs_a_ft0), .q(rn_a_ft0));
+    (* keep *) reg rs0_a_ft2;
+    always @(posedge clk) rs0_a_ft2 <= rel_i;
     (* keep *) reg rs_a_ft2;
-    always @(posedge clk) rs_a_ft2 <= rel_q;
+    always @(posedge clk) rs_a_ft2 <= rs0_a_ft2;
     wire rn_a_ft2;
     ot_dp_rtail #(.D(1)) u_rt_a_ft2 (.clk(clk), .a(1'b1), .d(rs_a_ft2), .q(rn_a_ft2));
+    (* keep *) reg rs0_a_ft5;
+    always @(posedge clk) rs0_a_ft5 <= rel_i;
     (* keep *) reg rs_a_ft5;
-    always @(posedge clk) rs_a_ft5 <= rel_q;
+    always @(posedge clk) rs_a_ft5 <= rs0_a_ft5;
     wire rn_a_ft5;
     ot_dp_rtail #(.D(1)) u_rt_a_ft5 (.clk(clk), .a(1'b1), .d(rs_a_ft5), .q(rn_a_ft5));
+    (* keep *) reg rs0_b_ft6;
+    always @(posedge clk) rs0_b_ft6 <= rel_i;
     (* keep *) reg rs_b_ft6;
-    always @(posedge clk) rs_b_ft6 <= rel_q;
+    always @(posedge clk) rs_b_ft6 <= rs0_b_ft6;
     wire rn_b_ft6;
     ot_dp_rtail #(.D(1)) u_rt_b_ft6 (.clk(clk), .a(1'b1), .d(rs_b_ft6), .q(rn_b_ft6));
+    (* keep *) reg rs0_b_r1;
+    always @(posedge clk) rs0_b_r1 <= rel_i;
     (* keep *) reg rs_b_r1;
-    always @(posedge clk) rs_b_r1 <= rel_q;
+    always @(posedge clk) rs_b_r1 <= rs0_b_r1;
     wire rn_b_r1;
     ot_dp_rtail #(.D(1)) u_rt_b_r1 (.clk(clk), .a(1'b1), .d(rs_b_r1), .q(rn_b_r1));
     wire [3:0] lk_head2_e0_g_front_0_u_front_c_in;
@@ -708,27 +734,27 @@ module kv3_hgcol_ea #(
     ot_dp_rtail #(.D(2)) u_rs_ri_head2_u_score_rst_n_r0 (
         .clk(clk),
         .a(1'b1),
-        .d(rel_q),
+        .d(rl_u_rs_ri_head2_u_score_rst_n_r0),
         .q(rs_ri_head2_u_score_rst_n_r0[0]));
     ot_dp_rtail #(.D(2)) u_rs_ri_head2_u_score_rst_n_r2 (
         .clk(clk),
         .a(1'b1),
-        .d(rel_q),
+        .d(rl_u_rs_ri_head2_u_score_rst_n_r2),
         .q(rs_ri_head2_u_score_rst_n_r2[0]));
     ot_dp_rtail #(.D(2)) u_rs_ri_head2_u_score_rst_n_r4 (
         .clk(clk),
         .a(1'b1),
-        .d(rel_q),
+        .d(rl_u_rs_ri_head2_u_score_rst_n_r4),
         .q(rs_ri_head2_u_score_rst_n_r4[0]));
     ot_dp_rtail #(.D(2)) u_rs_ri_head2_u_score_rst_n_r6 (
         .clk(clk),
         .a(1'b1),
-        .d(rel_q),
+        .d(rl_u_rs_ri_head2_u_score_rst_n_r6),
         .q(rs_ri_head2_u_score_rst_n_r6[0]));
     ot_dp_rtail #(.D(2)) u_rs_ri_head2_u_score_rst_n_r8 (
         .clk(clk),
         .a(1'b1),
-        .d(rel_q),
+        .d(rl_u_rs_ri_head2_u_score_rst_n_r8),
         .q(rs_ri_head2_u_score_rst_n_r8[0]));
     // front buses to the odd tile: the even cores' own port flops, same cycle as flat
     assign fk_e1_0_o = w_head2_e0_g_front_0_u_front_f_t2;
@@ -740,8 +766,10 @@ module kv3_hgcol_ea #(
     assign fk_e7_0_o = w_head2_e6_g_front_3_u_front_f_t2;
     assign fk_e7_1_o = w_head2_e6_g_front_3_u_front_f_t3;
     // head result onto the W->E bus (bit 34 = the bus epoch, constant after release)
+    (* keep *) reg rs0_own;
+    always @(posedge clk) rs0_own <= rel_i;
     (* keep *) reg rs_own;
-    always @(posedge clk) rs_own <= rel_q;
+    always @(posedge clk) rs_own <= rs0_own;
     assign b_r0_o[33:0] = {w_head2_u_score_gf_o, w_head2_u_score_sf_o, w_head2_u_score_sc_o};
     assign b_r0_o[34] = rs_own;
     // feed-through budget: one rank per bus crossing the column

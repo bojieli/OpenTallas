@@ -19,6 +19,41 @@
    1,
    0
   ],
+  "clk_t1": [
+   "input",
+   0,
+   0
+  ],
+  "clk_t2": [
+   "input",
+   0,
+   0
+  ],
+  "clk_t3": [
+   "input",
+   0,
+   0
+  ],
+  "clk_c1": [
+   "input",
+   0,
+   0
+  ],
+  "clk_c2": [
+   "input",
+   0,
+   0
+  ],
+  "clk_c3": [
+   "input",
+   0,
+   0
+  ],
+  "clk_c4": [
+   "input",
+   0,
+   0
+  ],
   "fk_e1_0_o": [
    "output",
    232,
@@ -195,6 +230,13 @@
   "rel_i": "in",
   "strap_hid[0]": "in",
   "strap_hid[1]": "in",
+  "clk_t1": "clk",
+  "clk_t2": "clk",
+  "clk_t3": "clk",
+  "clk_c1": "clk",
+  "clk_c2": "clk",
+  "clk_c3": "clk",
+  "clk_c4": "clk",
   "fk_e1_0_o[0]": "out",
   "fk_e1_0_o[1]": "out",
   "fk_e1_0_o[2]": "out",
