@@ -54,6 +54,25 @@ class Lag(unittest.TestCase):
         pad = bg(("a", "L1", 6), ("b", "L2", 6), ("c", "L3", 10))
         bad, facts = L.bind_check(base, pad, delta)
         self.assertEqual((bad, facts["compensated"][0]["lane"]), ([], "L3"))
+        self.assertEqual(L.changed_lanes(base, pad), {"L1": 1, "L2": 1, "L3": 1})
+        late = bg(("a", "L1", 5), ("b", "L2", 5), ("c", "L3", 9))
+        late["landing"][0]["members"][0]["landed_stages"] = 7
+        soaked = bg(("a", "L1", 6), ("b", "L2", 6), ("c", "L3", 9))
+        soaked["landing"][0]["members"][0]["landed_stages"] = 7
+        bad, facts = L.bind_check(late, soaked, delta)
+        self.assertEqual((bad, facts["absorbed"][0]["lane"]), ([], "L1"))
+        self.assertTrue(L.bind_check(late, L.revert_lane(late, soaked, "L1"), delta)[0])
+
+
+class Readback(unittest.TestCase):
+    def test_measured_not_predicted(self):
+        base = bg(("a", "L1", 5), ("c", "L3", 9), ("d", "L4", 2))
+        on = bg(("a", "L1", 6), ("c", "L3", 10), ("d", "L4", 2))
+        got = L.readback(base, on, {"L1": 1})["lanes"]
+        self.assertEqual({k: v["moved"] for k, v in got.items()}, {"L1": "requested", "L3": "compensated", "L4": ""})
+        self.assertEqual((got["L3"]["requested"], got["L3"]["members"][0]["landed"], got["L3"]["members"][0]["base_landed"]), (0, 10, 9))
+        predicted = L.readback(base, bg(("a", "L1", 6), ("c", "L3", 9), ("d", "L4", 2)), {"L1": 1})["lanes"]
+        self.assertNotEqual(got, predicted)
 
 
 class Regen(unittest.TestCase):
@@ -71,12 +90,15 @@ class Regen(unittest.TestCase):
         self.assertNotIn("OT_KV_ATTN_SERVICE_PAD", e)
         self.assertEqual(e["CST"], "7,7,7,8,8,8")
 
-    def test_rebind_argv(self):
-        a = P.rebind_cmd(PROFILE, "/x/lag.json", Path("/o"))
-        self.assertIn("gate", a)
-        rows = [a[i + 1] for i, x in enumerate(a) if x == "--row"]
-        self.assertIn("--die KV --lag /x/lag.json", rows[-1])
-        self.assertEqual(a[a.index("--types") + 1], "all")
+    def test_rebind_argv_and_compose(self):
+        import kv_rebind_head as H
+        argv = P.rebind_cmd(PROFILE, "/x/lag.json", Path("/o"), "/b")
+        a = H.parser().parse_args(argv[2:])
+        self.assertEqual((a.lag, a.base_bind, a.out, len(a.pre_row)), ("/x/lag.json", "/b", "/o", 1))
+        head = {"landing": [1], "summary": {"x": 1}}
+        got = H.compose(head, {"landing": [2], "internal": [3, 4]})
+        self.assertEqual((got["landing"], got["internal"], got["summary"]["internal_changed_edges"]), ([1], [3, 4], 2))
+        self.assertEqual(H.compose(head, {"landing": [2]}), head)
 
 
 if __name__ == "__main__":

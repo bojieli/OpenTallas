@@ -249,6 +249,58 @@ def bind_check_full(obj, run=subprocess.run):
     return False, "bind check: no candidate host answered: " + "; ".join(err)[:400], []
 
 
+# SVC-SCHED/GATE2 12-04: S81 static svc schedule.  The check runs on a candidate host (plans and bind live there) from the
+# sources of THIS checkout, sent on stdin, so a host runtime that does not carry them yet cannot skip it.
+SVC_BOOT = r"""
+import json, sys, tempfile
+from pathlib import Path
+d = json.loads(sys.stdin.read())
+with tempfile.TemporaryDirectory(prefix="svc-apply-") as t:
+    for name, text in d["sources"].items():
+        (Path(t) / name).write_text(text)
+    sys.path.insert(0, t)
+    sys.dont_write_bytecode = True
+    import svc_arrival_check as C
+    try:
+        res = C.event_check(d["bind"], d["tree"], d["base_plan"], d["plan"])
+    except Exception as e:
+        res = dict(error=f"{type(e).__name__}: {e}"[:300])
+    print("AP_JSON " + json.dumps(res))
+"""
+
+
+def svc_check(obj, live, run=subprocess.run):
+    """-> (ok, text).  ok None = not an s81 switch with a live plan; False refuses the apply.  Blocks only an event that
+    touches svc types / lanes / latency (decided on the candidate host); ROOT_GO_UNPROVEN is reported, never refuses."""
+    m = obj.get("marker", obj)
+    die = m.get("die") or obj.get("die")
+    if die != "s81" or not (live or {}).get("plan"):
+        return None, "not applicable"
+    tree = m.get("tree") or ""
+    plan = m.get("plan") or ""
+    plan = plan if os.path.isabs(plan) else str(Path(tree) / plan)
+    base = live["plan"] if os.path.isabs(live["plan"]) else str(Path(live.get("src") or "") / live["plan"])
+    kr = A.marker_kit_rtl(m)
+    hosts = list((m.get("config") or {}).get("gen_hosts") or m.get("hosts") or live.get("gen_hosts") or [])
+    dp = HERE.parent / "die_plan"
+    payload = json.dumps(dict(bind=kr.get("bind_out") or "/nonexistent-no-bind", tree=tree, base_plan=base, plan=plan,
+                              sources={n: (dp / n).read_text() for n in ("svc_arrival_check.py", "gate_scope.py")}))
+    err = []
+    for h in hosts:
+        p = run(["ssh", "-o", "BatchMode=yes", "-o", "ControlPath=none", "-o", "ConnectTimeout=15", h,
+                 "python3 -I -c " + shlex.quote(SVC_BOOT)], input=payload, capture_output=True, text=True, timeout=900)
+        line = [x for x in (p.stdout or "").splitlines() if x.startswith("AP_JSON ")]
+        r = json.loads(line[-1][8:]) if line else dict(error=f"rc {p.returncode} {(p.stderr or '')[-160:]}")
+        if "admit" not in r:
+            err.append(f"{h}: {r.get('error')}")
+            continue
+        text = (f"{'svc-touching' if r['blocking'] else 'no svc type touched (report only)'}; arrival "
+                f"{'ok' if r['ok'] else 'FAIL'}: {r['why']}; conditions {','.join(r.get('conditions') or [])} "
+                f"(svc functional sign-off / count not proven); touched {', '.join(r.get('touched', [])[:4])} ({h})")
+        return bool(r["admit"]), text
+    return False, "svc arrival check could not run on any candidate host: " + "; ".join(err)[:400]
+
+
 # The candidate source has already been sealed against its manifest. Read the
 # same explicit bind that apply_marker will put in the wave configuration.
 OUT_PROBE = r"""
@@ -1004,6 +1056,14 @@ def cmd_apply(a, run=subprocess.run, apply_fn=None, commit_fn=None):
         elif ok is False:
             print("APPLY REFUSED: the candidate's bind does not match it (the wave would hold every type BIND-STALE); fix the candidate or pass --skip-bind-check")
             return 4
+    die_svc = (obj.get("marker") or obj).get("die") or obj.get("die") or ""
+    svc_ok, svc_txt = (getattr(a, "svc_check_fn", None) or svc_check)(obj, live_die_cfg(C, die_svc) if die_svc else {}, run=run)
+    if svc_ok is not None:
+        print(f"SVC-ARRIVAL {svc_txt}", flush=True)
+    if svc_ok is False:
+        print("APPLY REFUSED, the die keeps its tree: a plan event touching the S81 svc schedule needs a bind with equal operand arrival and no torn svc word")
+        return 4
+
     def verify_selected_bind(hosts=None):
         if hosts is None:
             ok, lines = (getattr(a, "out_sync_fn", None) or out_sync)(obj, run=run)

@@ -9,7 +9,7 @@ the token period stays the frame compiler's T (run_mu833.sh ONE-PERIOD) and xdie
 
   1 lag      physical/die_plan/qwen_kvsys/autoloop_lag.json (kv_lag.py scopes); lane:* entries need --bind = the bind of
              the lagged plan and --base-bind = the bind without it; the bind must carry every lane (else refused).
-             --rebind makes that bind first (row_gate.py gate with the lag row; plan + bind only, no kit, no P&R).
+             --rebind makes that bind first (kv_rebind_head.py: plan rows + bind head only, no kit, no P&R).
   2 image    run_mu833.sh BIND OUT/img: die ages, KV programme, boot images, pair image at the frame T; the token period
              and the attention-service pad are LEARNED, never given.
   3 include  OUT/include/d2d_cal_image_qc_pair.svh (compute u_cseq constants)
@@ -19,6 +19,7 @@ the token period stays the frame compiler's T (run_mu833.sh ONE-PERIOD) and xdie
   6 gates    token gate (static schedule, boot ABI, cross-die link) + compute command calendar equality; full = + the
              tb_mu_kv_boot RTL bench with its 4 mutants and the old-GAP-words control
   7 record   OUT/record (the record layout) + xdie_period_check.py
+  OUT/lag.json: the measured lag (diecomp.lag.v1), read back from the bind: every lane member's as-built ages.
   OUT/regen.json: every input and output by sha256.  Empty lag + the bound bind = the committed files byte for byte
   (OUT/identity.json against --record-base).  --install copies include, profile and gen script into REPO.
 Exit 0 all PASS, 1 a check failed, 2 usage / lag refused, 4 the compiler refused (no single period).  Stdlib only."""
@@ -31,6 +32,7 @@ import shlex
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -204,7 +206,7 @@ def gates(a, profile, tree, img, out, env, results):
     if results["token_gate"] != "PASS":
         return
     # the gate's environment = the build's compile.env
-    cenv = dict(env, **L.regen_prep_env(out)[0])
+    cenv = dict(env, **L.compile_env(out))
     rc = run([sys.executable, HERE / "pair_gate_inputs.py", "bench", G, img, W / "mufrom"], out / "log/bench_inputs.log", tree, cenv)
     results["bench_inputs"] = "PASS" if rc == 0 else "FAIL"
     if rc:
@@ -300,7 +302,9 @@ def main(argv=None):
     if a.rebind:
         if not (lanes and lag):
             die(2, "--rebind without a lane lag: nothing to rebind (give --bind)")
-        if run(rebind_cmd(profile, Path(lag).resolve(), out / "rebind"), out / "log/rebind.log", tree, base_env()):
+        if not a.base_bind:
+            die(2, "--rebind needs --base-bind")
+        if run(rebind_cmd(profile, Path(lag).resolve(), out / "rebind", Path(a.base_bind).resolve()), out / "log/rebind.log", REPO, base_env()):
             die(1, "rebind failed: " + str(out / "log/rebind.log"))
         bind = out / "rebind/bind"
     if not bind:
@@ -324,6 +328,18 @@ def main(argv=None):
     report = json.loads((img / "cmp_mu833/report.json").read_text())
     T = report["mu_frame"]["T"]
     rv = recipe_values((img / "RECIPE").read_text())
+
+    # INPUT-SCHEMA v1.4: the lag record is read back from the bind this calendar is compiled from, never request + delta
+    basef = L.bus_groups_file(a.base_bind) if a.base_bind else bgf
+    measured = L.readback(L.load_json(basef), L.load_json(bgf), lanes, dict(
+        base_bus_groups_sha256=L.sha(basef), bus_groups_sha256=L.sha(bgf), request_lag_sha256=L.sha(lag) if lag else None))
+    (out / "lag.json").write_text(json.dumps(measured, indent=0) + "\n")
+
+    # the stale-calendar check (kv_lag.py) re-runs the calendar's prep: it must reproduce this build's prep from this bind
+    with tempfile.TemporaryDirectory() as td:
+        got = L.prep_of(tree, bgf, out, td)
+    want = dict({n: L.sha(img / "prep" / n) for n in L.PREP_FILES}, kst="|".join(rv[k] for k in ("KST", "HRT", "EMBRT")))
+    results["prep_recompute_reproduces_calendar"] = "PASS" if got == want else "FAIL"
 
     # 3 include, 4 profile
     inc_name = Path(profile["include"]).name
@@ -416,15 +432,12 @@ def main(argv=None):
     return 1 if bad else 0
 
 
-def rebind_cmd(profile, lag, out):
+def rebind_cmd(profile, lag, out, base_bind):
+    """the bind head of the lagged plan (tools/diecomp/kv_rebind_head.py): plan rows + bus_groups, no kit, no P&R"""
     r = profile["rebind"]
-    env = dict(r["env"], PYTHONDONTWRITEBYTECODE="1", OT_SIGNED_VIEW_SHA=str(Path(r["src"]) / r["signed_view_sha"]))
-    row = f"script:{REPO / 'tools/die_plan/rows_autoloop_lane.py'}::{{in}} {{out}} {{report}} --die KV --lag {lag}"
-    rows = [x for pre in r.get("pre_rows", []) for x in ("--row", pre)] + ["--row", row]
-    # a repriced lane is only gated on the whole die ("repriced lane transport requires explicit --types all")
-    return ["env"] + [f"{k}={v}" for k, v in sorted(env.items())] + [
-        sys.executable, str(REPO / "tools/die_plan/row_gate.py"), "gate", "--local", "--cow", "--die", r["die"], "--src",
-        r["src"], "--base", r["base"], "--asbuilt", r["asbuilt"]] + rows + ["--types", "all", "--out", str(out)]
+    cmd = [sys.executable, str(HERE / "kv_rebind_head.py"), "--src", r["src"], "--tools", r["tools"], "--base", r["base"],
+           "--asbuilt", r["asbuilt"], "--base-bind", str(base_bind), "--out", str(out), "--lag", str(lag)]
+    return cmd + [x for pre in r.get("pre_rows", []) for x in ("--pre-row", pre)]
 
 
 if __name__ == "__main__":

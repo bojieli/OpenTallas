@@ -122,8 +122,12 @@ def main(argv=None):
 
 
 def exact_block(inp, rep, outdir, lags, root_rel=TOOL):
-    """additions to the cut_response exact block.  lags = {scope: delta}"""
+    """additions to the cut_response exact block.  lags = {scope: delta}.  This consumer speaks only for the lane
+    scopes: a lockup form (latch:<type>) in the same response gets no rule, no consumer view and no coverage claim here,
+    so its cell stays unobserved (CHECK-BLIND, never PASS: no netlist proof in the combined form)."""
     name = lambda s: re.sub(r'[^A-Za-z0-9_]', '_', s)
+    lags = {s: v for s, v in lags.items() if s.startswith('lane:')}
+    members = '^(%s)$' % '|'.join(sorted(re.escape('%s.%s' % tuple(s.split(':')[1:3])) for s in lags))
     tool = ['python3', root_rel]
     chk = tool + ['check', '--dir', outdir]
     empty = os.path.join(outdir, 'lag_empty.json')
@@ -149,7 +153,7 @@ def exact_block(inp, rep, outdir, lags, root_rel=TOOL):
     blk = dict(x_identity=ident, x_consumers=cons,
                bench_off=chk + ['--side', 'ref'], bench_on=chk,       # chained after the plan bench (both())
                mutations=[{'name': 'cb16-' + m, 'argv': chk + ['--mutate', m], 'expect': 'FAIL',
-                           'x_covers': [{'member': '.', 'consumer': '.'}]} for m in MUTATIONS])
+                           'x_covers': [{'member': members, 'consumer': '.'}]} for m in MUTATIONS])
     if structural:
         blk['x_structural'] = {'netlist_off': {'yosys_json': os.path.join(outdir, 'off.json')},
                                'netlist_on': {'yosys_json': os.path.join(outdir, 'on.json')}, 'nodes': nodes}

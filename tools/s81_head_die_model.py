@@ -125,6 +125,8 @@ def floorplan(tiles_needed):
 
 # Plan-derived cycle numbers come from the generated authority only (tools/s81_head/head_sched_authority.py).
 RANK_RETURN_CYCLES = 10      # return turn 4 FT + 2 face stages (rank_merge)
+SPINE_LANE_CYCLES_BASE = 240 # authority spine_lane_cycles_worst under which x_fill_and_return was estimated (W14a 24ed59fea755);
+                             # lane cycles the die adds on that path (AUTOLOOP/CONS-HEAD) move the row by the difference
 
 
 def authority():
@@ -141,7 +143,8 @@ def latency(fp):
     chain = fp["tiles"]["tiles_per_chain"]
     x_fill = L * (2 + level_st) + node_st + 2 * chain // 2           # down the spine, into the farthest chain head
     ret = 2 * chain // 2 + (2 + 4) + L * (2 + level_st) + node_st          # out row + turn + back row, up the spine
-    rows = dict(xb_ingress=X_BEATS + 2, x_fill_and_return=x_fill + ret, bundle=BUNDLE_GO_TO_RESULT,
+    spine_added = authority()["spine_lane_cycles_worst"] - SPINE_LANE_CYCLES_BASE
+    rows = dict(xb_ingress=X_BEATS + 2, x_fill_and_return=x_fill + ret + spine_added, bundle=BUNDLE_GO_TO_RESULT,
                 tile_merge_pipe=TILE_PIPE["CMP_STAGES"] * chain, spine_merge_fire=2 * L, rank_merge=HOP_D["tp_mesh"] + authority()["mesh_worst_on_die_cycles"] + RANK_RETURN_CYCLES,
                 mtp_seq_token_former=6, out_hop_issue=4)   # rank_merge: worst TP4 ring path, both on-die mesh lanes + both coll lanes from the live plan
     tot = sum(rows.values())

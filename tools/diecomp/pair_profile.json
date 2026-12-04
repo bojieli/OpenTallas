@@ -2,7 +2,14 @@
  "schema": "diecomp.kv_pair_profile.v1",
  "note": "THE one hand-kept source of the Qwen ROM pair's image profile (bound state of results/rtl/kv_img_mu833_1203_onet, KV-PERIOD 12-03). tools/diecomp/pair_regen.py derives the run_mu833.sh env, the compute include and tools/qwen_split/qc_pair_image_gen.sh from it plus the bind; the token period and the attention-service pad are NOT here: they are outputs of the frame compiler.",
  "knobs": {
-  "CST": [7, 7, 7, 8, 8, 8],
+  "CST": [
+   7,
+   7,
+   7,
+   8,
+   8,
+   8
+  ],
   "HEAD_PREPARE_EDGES": 21,
   "CAL_OFS": -8,
   "COMPUTE_RECORD_TXD": 18,
@@ -17,12 +24,13 @@
  "profiles_dir": "physical/die_plan/qwen_kvsys/dcal_rom/profiles",
  "profile_name": "cal_pair_onet_1203",
  "rebind": {
-  "die": "qwen_kvsys",
   "src": "/srv/opentallas-scratch2/claude/kv-int-r4/c3/k3/src",
+  "tools": "/srv/opentallas-scratch2/claude/AUTOLOOP/CONS-KV/e10run/compose/tools",
+  "tools_note": "the runtime tools a KV row gate composes over the die tree (<gate>/launch/tools); set to a live copy",
   "base": "physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-INT-R4-C3.json",
   "asbuilt": "physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126_ace5b3.json",
-  "pre_rows": ["script:/srv/opentallas-scratch2/claude/KV-C3PC-R3/k3rr/k3_ref_row.py::{in} {out} {report} physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126_ace5b3.json"],
-  "signed_view_sha": "physical/die_plan/qwen_kvsys/plan_of_record/signed_view_sha_kv.json",
-  "env": {"OT_WIREPIPE": "0", "OT_RST_COPIES_MAX": "64", "OT_BIND_YOSYS": "/home/ubuntu/.local/opentallas-tools/yosys-0.68/bin/yosys", "OT_ROW_GATE_CACHE": "0"}
+  "pre_rows": [
+   "/srv/opentallas-scratch2/claude/KV-C3PC-R3/k3rr/k3_ref_row.py {in} {out} {report} physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126_ace5b3.json"
+  ]
  }
 }

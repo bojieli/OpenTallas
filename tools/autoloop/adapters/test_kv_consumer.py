@@ -61,6 +61,7 @@ class Consumer(unittest.TestCase):
         d, resp = self.run_apply()
         r = resp["results"][0]
         self.assertEqual((r["status"], r["lag"][0]["scope"], r["lag"][0]["delta_cycles"]), ("WIDENED", "lane:%s:i_q" % T.T, 1))
+        self.assertEqual((r["x_predicted"], r["x_exact"], resp["exact"]["x_measured_lag"]), (True, False, "{out}/on/lag.json"))
         new = json.loads((d / "out/plan_autoloop.json").read_text())
         self.assertEqual([x["min_cycles"] for x in new["lanes"]], [4, 4])
         names = [m["name"] for m in resp["exact"]["mutations"]]

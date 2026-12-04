@@ -90,7 +90,8 @@ def derive(plan_path, sidecar_path, event):
         raise SystemExit('die period and count-aligned sidecar period differ or are invalid')
     cyc = {k: v['cycles'] for k, v in plan['latency']['lanes'].items()}
     types = plan['partition_types']
-    lep = next(c for c in types['hd_lep0N']['contents'] if c['inst'] == 'u_core')['params']
+    # the hub core by module, not by type name: the East split moves it to hd_lep0N_h
+    lep = next(c for t in types.values() for c in t.get('contents', []) if 'hubc' in str(c.get('module')))['params']
     for t in ('hd_ctl', 'hd_tile'):
         for c in types[t]['contents']:
             bad = [k for k in ('SK', 'CUT', 'SPLIT9', 'FADD_L4') if k in c.get('params', {})]
