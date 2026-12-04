@@ -116,6 +116,42 @@ def note_tried(u, units):
     (STATE / ("tried-" + u["odb_sha"][:16])).write_text(json.dumps(sorted(core_exports(units, set(G.mgd_hard_macros(u["signoff"]))))))
 
 
+def held(u, text):
+    """True when lanes/COUNT-DO-NOT-COUNT.tsv holds this unit's database as a known defect (by sign-off directory, or by its ODB sha beside the
+    design name): its merged DRC can never make it count.  Pending-check holds are not known defects and stay queued."""
+    for line in text.splitlines():
+        f = line.split("\t")
+        if len(f) < 3 or f[1] != "HOLD" or not f[2].startswith("KNOWN-DEFECT"):
+            continue
+        if u["where"] != "-" and (u["where"].rstrip("/") + "/").startswith(f[0].rstrip("/") + "/"):
+            return True
+        if u["odb_sha"][:8] in f[2] and u["element"] in line:
+            return True
+    return False
+
+
+def hub_holds():
+    return sh(HUB, "cat ~/coord/lanes/COUNT-DO-NOT-COUNT.tsv 2>/dev/null || true")
+
+
+def held(u, text):
+    """True when lanes/COUNT-DO-NOT-COUNT.tsv holds this unit's database as a known defect (by sign-off directory, or by its ODB sha beside the
+    design name): its merged DRC can never make it count.  Pending-check holds are not known defects and stay queued."""
+    for line in text.splitlines():
+        f = line.split("\t")
+        if len(f) < 3 or f[1] != "HOLD" or not f[2].startswith("KNOWN-DEFECT"):
+            continue
+        if u["where"] != "-" and (u["where"].rstrip("/") + "/").startswith(f[0].rstrip("/") + "/"):
+            return True
+        if u["odb_sha"][:8] in f[2] and u["element"] in line:
+            return True
+    return False
+
+
+def hub_holds():
+    return sh(HUB, "cat ~/coord/lanes/COUNT-DO-NOT-COUNT.tsv 2>/dev/null || true")
+
+
 def pending(units, rows, since=G.SINCE):
     """units that need a merged DRC and have no verdict row yet; one per ODB"""
     have = {x for r in rows if r[5] not in RETRYABLE for x in (r[0], r[1]) if x}
@@ -539,6 +575,10 @@ def main(argv=None):
         print("PASS records", len(lines), json.dumps(tally, sort_keys=True))
         return 0
     todo = named(units, a.only) if a.only else pending(units, hub_rows())
+    holds = hub_holds()
+    for u in [u for u in todo if held(u, holds)]:
+        print("held, not queued:", name_of(u))
+        todo.remove(u)
     if a.cmd == "list":
         for u in todo:
             print(name_of(u), " ".join(G.mgd_hard_macros(u["signoff"])))
