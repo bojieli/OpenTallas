@@ -15,6 +15,7 @@ import floorplan as FPL  # noqa: E402
 import input as I  # noqa: E402
 import landing as L  # noqa: E402
 import reserved as R  # noqa: E402
+import split_pieces as SP  # noqa: E402
 
 ROOT = HERE.parents[1]
 TINY = ROOT / "tools/die_plan/examples/tiny_plan.json"
@@ -120,3 +121,14 @@ def test_reserved_sites_refuses_a_tree_that_changed(tmp_path):
     lock = dict(schema=R.LOCK_SCHEMA, tree=dict(locator=str(tree), sha256="0" * 64))
     with pytest.raises(ValueError, match="re-lock"):
         R.derive({}, {"types": {}}, lock)
+
+
+def test_macro_legaliser_removes_overlaps_inside_the_outline():
+    cores = [dict(inst=f"m{k}", origin_um=[20.0 + k, 40.0], outline_um=[50.0, 20.0]) for k in range(4)]
+    t = dict(outline_um=[120.0, 400.0], clock={}, hard_cores=cores)
+    SP.legalise_macros(t, "t")
+    boxes = [(c["origin_um"][0], c["origin_um"][1], c["origin_um"][0] + 50, c["origin_um"][1] + 20) for c in cores]
+    assert all(a[2] <= b[0] or b[2] <= a[0] or a[3] <= b[1] or b[3] <= a[1] for i, a in enumerate(boxes) for b in boxes[i + 1:])
+    assert all(x0 >= 4.32 and y0 >= 4.32 and x1 <= 115.68 and y1 <= 395.68 for x0, y0, x1, y1 in boxes)
+    with pytest.raises(SP.SplitPassError):
+        SP.legalise_macros(dict(outline_um=[40.0, 40.0], hard_cores=[dict(inst="m", origin_um=[0, 0], outline_um=[50, 20])]), "t")
