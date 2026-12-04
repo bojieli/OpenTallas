@@ -7526,11 +7526,15 @@ def clock_phase_tcl(P, tn, before_cts=False):
     names = [n for n, _x, _y in clock_pins(P, tn)]
     # FUND-KVPV 12-03 (clock.core_tap_prects_latency, opt-in): ideal STA subtracts a core lib's clock tree from the tap's
     # network latency; an early core tap with none puts the core pin clock at -tree (kv3_pv: -196.7 ps), so placement and
-    # zero-wire STA see every into-core path 250 ps too tight and every core-out path 250 ps too loose.  The same pre-CTS
-    # estimate as the other taps, cleared with them before CTS; the golden SDC and propagated timing are unchanged.
+    # zero-wire STA see every into-core path too tight and every core-out path too loose.  Each core port gets
+    # max(bound insertion, core internal insertion): the common target, or the internal tree itself for a core whose tap is
+    # delivered early (early = internal - target stays as source latency).  Pre-CTS only, cleared with the others.
+    core = {}
     if (P.types[tn].get("clock") or {}).get("core_tap_prects_latency"):
-        names += [n for n in dict.fromkeys(r[0] for r in core_tap_rows(P, tn)) if n not in names]
-    ports = " ".join(names)
+        for r in core_tap_rows(P, tn):
+            if r[0] not in names:
+                core[r[0]] = max(core.get(r[0], 0.0), float(r[4]))
+    ports = " ".join(names + list(core))
     if before_cts:
         return ("# Clear only the pre-CTS LOCAL network estimate; preserve early core source latencies.\n"
                 f"unset_clock_latency -clock clk [get_ports {{{ports}}}]\n"
@@ -7541,9 +7545,13 @@ def clock_phase_tcl(P, tn, before_cts=False):
     # PRECTS-INSERTION (PATHCENSUS-S81 11-29): the estimate is the type's BOUND pin-register insertion, the number vclk
     # (OT_VCLK_TT) and the CTS tap target carry, not the die budget.  With the die budget (250) against a 450 ps vclk every
     # input path was timed 200 ps worse than it is and every output path 200 ps better during placement.
+    over = ""
+    if core:
+        target = insertion_binding(P, tn)["tt"]
+        over = "".join(f"set_clock_latency -clock clk {t_lib(ins):.4f} [get_ports {n}]\n" for n, ins in core.items() if ins > target)
     return ("# Pre-CTS ideal LOCAL tree insertion, matching the virtual neighbour clock budget.\n"
             "# Stage-only: pre_cts.tcl removes it before tree construction. Golden SDC stays unchanged.\n"
-            f"set_clock_latency -clock clk {t_lib(insertion_binding(P, tn)['tt']):.4f} [get_ports {{{ports}}}]\n"
+            f"set_clock_latency -clock clk {t_lib(insertion_binding(P, tn)['tt']):.4f} [get_ports {{{ports}}}]\n" + over
             + ("# plan clock.tap_window: ideal clocks get no CRPR, so the window is zeroed until pre_cts.tcl\n"
                + tap_window_tcl(P, tn, value_ps=0.0) if tap_window_ps(P, tn) else ""))
 

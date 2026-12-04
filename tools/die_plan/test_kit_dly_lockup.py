@@ -423,12 +423,15 @@ def test_core_tap_prects_latency_knob(monkeypatch):
     class P:
         types = {"t": {"clock": {}}}
     monkeypatch.setattr(g, "clock_pins", lambda P, tn: [("clk", 0, 0)])
-    monkeypatch.setattr(g, "core_tap_rows", lambda P, tn, *a, **k: [("clk_c0", "u", "p", 0.0, 227.6), ("clk_c0", "u", "q", 0.0, 227.6)])
+    monkeypatch.setattr(g, "core_tap_rows", lambda P, tn, *a, **k: [("clk_c0", "u", "p", 0.0, 227.6), ("clk_c0", "u", "q", 0.0, 227.6),
+                                                                  ("clk_c1", "v", "ck", 29.5, 279.5)])
     monkeypatch.setattr(g, "insertion_binding", lambda P, tn: {"tt": 250.0})
     monkeypatch.setattr(g, "tap_window_ps", lambda P, tn: 0)
     monkeypatch.setattr(g, "edge_split_ports", lambda P, tn: [])
     off = g.clock_phase_tcl(P, "t") + g.clock_phase_tcl(P, "t", before_cts=True)
     assert "clk_c0" not in off
     P.types["t"]["clock"]["core_tap_prects_latency"] = True
-    assert "set_clock_latency -clock clk 250.0000 [get_ports {clk clk_c0}]" in g.clock_phase_tcl(P, "t")
-    assert "unset_clock_latency -clock clk [get_ports {clk clk_c0}]" in g.clock_phase_tcl(P, "t", before_cts=True)
+    on = g.clock_phase_tcl(P, "t")
+    assert "set_clock_latency -clock clk 250.0000 [get_ports {clk clk_c0 clk_c1}]\n" in on
+    assert "set_clock_latency -clock clk 279.5000 [get_ports clk_c1]\n" in on and "[get_ports clk_c0]" not in on
+    assert "unset_clock_latency -clock clk [get_ports {clk clk_c0 clk_c1}]" in g.clock_phase_tcl(P, "t", before_cts=True)
