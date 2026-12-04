@@ -27,3 +27,4 @@
 - 2026-12-04 04:38 PST CAPCUT RESULT arm=pgfin first full signal GRT total overflow=13522 (attempt_6 as built 14323); per layer M2..M8: M2=115 M3=214 M4=151 M5=256 M6=11524 M7=725 M8=537  (epyc9 /srv/opentallas-scratch2/claude/KV-SPREAD-PREP/capcut/pgfin)
 - 2026-12-04 04:43 PST CAPCUT RESULT arm=noobs first full signal GRT total overflow=14027 (attempt_6 as built 14323); per layer M2..M8: M2=133 M3=206 M4=167 M5=227 M6=11679 M7=621 M8=994  (epyc9 /srv/opentallas-scratch2/claude/KV-SPREAD-PREP/capcut/noobs)
 - 2026-12-04 06:04 PST CAPCUT END arm=nocuts: CAPCUT_RC 0 /srv/opentallas-scratch2/claude/KV-SPREAD-PREP/capcut/nocuts/kit/run/results/asap7/dp_kv3_hgi/base/5_1_grt.odb  pass1=5 pass2=9577 pass2=195215 pass2=0 pass2=195416 pass2=0 
+- 2026-12-04 06:24 PST CAPCUT END arm=noobs: CAPCUT_RC 0 /srv/opentallas-scratch2/claude/KV-SPREAD-PREP/capcut/noobs/kit/run/results/asap7/dp_kv3_hgi/base/5_1_grt.odb  pass1=8 pass2=14027 pass2=196253 pass2=0 pass2=196453 pass2=0 
