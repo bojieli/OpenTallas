@@ -1,0 +1,56 @@
+{
+ "equivalence": "PENDING",
+ "lane": "DIECOMP/E1",
+ "plan_sha": "4e0ac393547e0d11c75b521be4b311b9ed2100964250b456fadba732db2b46ce",
+ "lag_consumers_missing": [
+  "spine / host / mesh lane calendars (no consumer for these lanes)",
+  "count-align K and straps (must come from one START + count-align solve)"
+ ],
+ "changes": [
+  {
+   "kind": "stage",
+   "where": "count_align host_rx__1 (lane host_rx)",
+   "cycles": 1
+  },
+  {
+   "kind": "stage",
+   "where": "count_align host_tx__3 (lane host_tx)",
+   "cycles": 1
+  },
+  {
+   "kind": "stage",
+   "where": "count_align m0S_rx__4 (lane m0S_rx)",
+   "cycles": 1
+  },
+  {
+   "kind": "stage",
+   "where": "count_align m0S_tx__3 (lane m0S_tx)",
+   "cycles": 1
+  },
+  {
+   "kind": "stage",
+   "where": "count_align m7S_rx__0 (lane m7S_rx)",
+   "cycles": 1
+  },
+  {
+   "kind": "stage",
+   "where": "count_align m7S_rx__3 (lane m7S_rx)",
+   "cycles": 1
+  },
+  {
+   "kind": "stage",
+   "where": "count_align m7S_tx__3 (lane m7S_tx)",
+   "cycles": 1
+  },
+  {
+   "kind": "stage",
+   "where": "count_align sp_b5__0 (lane sp_b5)",
+   "cycles": 1
+  },
+  {
+   "kind": "stage",
+   "where": "count_align sp_x3__0 (lane sp_x3)",
+   "cycles": 1
+  }
+ ]
+}

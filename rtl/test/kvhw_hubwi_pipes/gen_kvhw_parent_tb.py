@@ -48,8 +48,10 @@ def main():
         stubs.append(f"module {name} (\n{decl}\n);\n  initial begin\n" +
                      "".join(f"    {n} = '0;\n" for d, *_x, n in ports if d == "output") + "  end\nendmodule\n")
     (out / "stubs.sv").write_text("".join(stubs))
-    insts = {m.group(2): m.group(1) for m in re.finditer(r"^\s*(qkd_hr_\w+)\s+(host__\w+)\s*\(", src, re.M)}
-    top = src[src.index(f"module {TOP}"):]
+    # parse the form that is simulated (KVHW_WIRE not defined): a core removed by the optional bypass has no stub instance
+    live = re.sub(r"`ifdef KVHW_WIRE\n(?:(?!`else|`endif).)*?\n`else\n((?:(?!`endif).)*?)`endif", r"\1", src, flags=re.S)
+    insts = {m.group(2): m.group(1) for m in re.finditer(r"^\s*(qkd_hr_\w+)\s+(host__\w+)\s*\(", live, re.M)}
+    top = live[live.index(f"module {TOP}"):]
     top = top[:top.index("\nendmodule")]
     ins = re.findall(r"^  input\s*(\[\d+:\d+\])?\s*(\w+)\s*;", top, re.M)
     relays = [r for r in rec["rows"] if r["kind"] == "reset_relay"]

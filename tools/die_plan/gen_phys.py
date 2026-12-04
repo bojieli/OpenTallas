@@ -9382,6 +9382,11 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
     if lerr:
         raise sdc_lint.SdcLintError(f"type {tn}: constraint.sdc fails sdc_lint ({len(lerr)}): " + "; ".join(lerr[:8]))
     clat = core_latency_files(P, tn, kd, root, **core_mean_contract_options(P, tn, trial=trial))
+    # CORE-CLK-COMP (OWNER 12-03): every placed core's balance value against its bound Liberty (TT + FF), report-only
+    # unless gen env OT_CORE_CLOCK_COMP=1 (stale / ETM-max / missing rows then take the one-offset lib value)
+    import core_clock_comp as CCC
+    clat["rows"] = CCC.kit_pass(kd, tn, clat["rows"], [(m[0], m[1]) for m in macros], float(ib["tt"]),
+                                float(ib["ff"]) / float(ib["tt"]), os.environ.get("OT_CORE_CLOCK_COMP") == "1")
     core_area = kit_core_area(t)
     forest = any(Path(f).name == "ot_pl_land_reset_forest.sv" for f in srcs)
     halo_ring = macro_halo_ring(t)
@@ -10478,7 +10483,8 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
     _abc_install(P.budgets, tn, kd, Path(__file__).resolve().parents[2])   # KIT-SYNTH-TARGET-1119
     # SIGNOFF 10-24: uniform sign-off as the final kit-flow step (run_kit.sh after route): signoff.py + its helpers
     from signoff import copy_signoff_bundle
-    copy_signoff_bundle(kd, extra=("kit_preflight.py", "kit_define_parity.py", "legacy_gate.py", "core_clock_band.py"))
+    copy_signoff_bundle(kd, extra=("kit_preflight.py", "kit_define_parity.py", "legacy_gate.py", "core_clock_band.py",
+                                    "core_clock_comp.py"))
     # CRASH-TRIAGE 10-25: 6_report PDNSim IR is deferred out of the route container (partition_ir.py patch +
     # OT_DEFER_PARTITION_IR=1 in run_kit.sh).  10 autopilot CRASH rows (kv3_io_ft/_v1 x8, coll_ftm x2) were killed
     # at the memory cap (25/33/50 GB at --mem 24/32/48) inside analyze_power_grid AFTER 6_final.odb/.spef existed.
@@ -12674,6 +12680,10 @@ def write_phys(raw, out, rtl_root=None, types=None, util=0.5, proof=False, kit_r
             if (out / f).is_file():
                 (Path(k) / f).write_text((out / f).read_text())
     (out / "run_kit.sh").chmod(0o755)
+    if os.environ.get("OT_NETPIPE", "").strip() not in ("", "0"):    # NETPIPE opt-in; unset = kit and runner byte-identical
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "netpipe"))
+        import netpipe_kit
+        netpipe_kit.install_generated(out, kits)
     _bound_cap_scope.close()
     return kits
 

@@ -33,6 +33,7 @@ RT = '/srv/opentallas-scratch2/claude/rt/current'
 OTRUN = os.path.expanduser('~/.local/bin/ot-run')
 LANE = 'AUTOLOOP'
 ROW = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'die_plan', 'rows_autoloop_lane.py')
+RESEAT_LIB = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'reseat.py')    # imported by the row (staged beside it)
 # per-die gate inputs the die lanes pass to row_gate that the wave config does not carry
 GATE = {'QC': dict(die='qwen_compute',
                    r8_pin='physical/die_plan/qwen_compute/qc_start_1106/runtime/zz_r8_s29q101O_g0.json.gz',
@@ -133,6 +134,7 @@ def make_chain(resp, lag, lag_sha, cfg, host, rt, now_root=SCRATCH):
             raise Refuse('STALE-BASE: the cut was solved on bind %s, the live bind is %s' % (cb['bind'], d['kit_rtl'].get('bind_out')))
         row += ' --cb16-bind %s --cb16-asbuilt %s' % (Q(cb['bind']), Q(asrel)) + (' --cb16-repair-base' if cb['repair_base'] else '')
         extra_stage = [os.path.join(os.path.dirname(ROW), 'qc_cb16_resolve.py')]
+    extra_stage = extra_stage + [RESEAT_LIB]    # the row imports it for reseat: entries, which an earlier iteration may have left
     yosys = '$HOME/.local/opentallas-tools/yosys-0.68/bin/yosys'
     env = ['OT_WIREPIPE=0', 'OT_PLAN_BASE_TREE=' + src] + g['env']
     gate = ['env'] + env + ['/usr/bin/python3', '-I', rt + '/tools/die_plan/row_gate.py', 'gate', '--local', '--die', g['die'],
