@@ -1,0 +1,6 @@
+{
+ "schema": "kv-hubwi.core_bypass.v1",
+ "note": "OPTIONAL, default OFF (only with --bypass). FUND-KVHUB 12-03: dead u_rx as in parent_cibypass_dead.json, and u_ox rebuilt as the same ot_link_afifo (same parameters) in soft logic of the parent: the hard core qkd_hr_cdc_ci leaves the netlist (the die plan must drop it from the kv3_hub_Wi hard cores). 0 cycles.",
+ "drop_fifo_pipes": [{"inst": "host__qkd_hr_cdc_ci", "prefix": "u_rx__"}],
+ "core_bypass": [{"inst": "host__qkd_hr_cdc_ci", "dead": ["u_rx__"], "soft": ["u_ox__"]}]
+}
