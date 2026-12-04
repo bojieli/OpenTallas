@@ -688,6 +688,11 @@ def _chain_clear_of_hard_cores(t, origin_xy, stages, margin=4.32):
         x, y = st['xy_um']
         bw, bh = st.get('box_um') or (4.32, 4.32)     # BAND-CAP 11-17: opt-in box for a stage holding many relay flops
         r = [x - bw / 2, y - bh / 2, x + bw / 2, y + bh / 2]
+        # S81 t46 12-04: a START window outside the outline edge band (stage xy y 1224.72 on a 1226.88 die) lies above the placement
+        # core, so the runtime START grow is skipped (plain 18.7 um2 band, 57-63 cells).  It moves to the nearest in-band window.
+        if width and (r[0] < edge or r[1] < edge or r[2] > width - edge or r[3] > height - edge):
+            r = [round(min(max(r[0], edge), width - edge - bw), 5), round(min(max(r[1], edge), height - edge - bh), 5), 0, 0]
+            r[2], r[3] = round(r[0] + bw, 5), round(r[1] + bh, 5)
         near = _clear_of_hard_cores(t, r, margin)
         opts = [near]
         for a, b, c, d in cores:
