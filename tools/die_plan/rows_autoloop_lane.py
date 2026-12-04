@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
-"""rows_autoloop_lane.py PLAN_IN PLAN_OUT REPORT --die QC|HEAD [--lag TABLE]   (AUTOLOOP GEN-QCHEAD)
+"""rows_autoloop_lane.py PLAN_IN PLAN_OUT REPORT --die QC|HEAD|KV [--lag TABLE]   (AUTOLOOP GEN-QCHEAD; KV: CONS-KV)
 
 Plan row (row_gate.py --row script:tools/die_plan/rows_autoloop_lane.py::'{in} {out} {report} --die QC') that applies the
 family lag table physical/die_plan/<die>/autoloop_lag.json to a QC / HEAD die plan.  No table, or no entry for the plan
 (empty list): PLAN_OUT is a byte copy of PLAN_IN.  Library use: apply(raw, entries) edits the plan dict, returns a report.
+
+KV: the lag is only exact together with the regenerated KV static calendar (tools/diecomp/pair_regen.py on the rebound
+bus_groups); tools/autoloop/adapters/kv.py is the writer of KV entries.
 
 Scopes (lag entry):
   lane:<type>:<bus>   delta_cycles extra register stages on EVERY lane that lands on <bus> of a partition of <type> (all
@@ -31,7 +34,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(Path.cwd() / "tools" / "die_plan"))
 sys.path.append(str(HERE))
 
-DIE_DIR = {"QC": "qwen_compute", "HEAD": "s81_head"}
+DIE_DIR = {"QC": "qwen_compute", "HEAD": "s81_head", "KV": "qwen_kvsys"}
 
 
 class RowError(ValueError):
@@ -199,6 +202,8 @@ def main(argv=None):
     if entries:
         types = set(raw["partition_types"])
         entries = [e for e in entries if e["type"] in types]
+        if a.die == "KV":       # the KV table also carries the 0-cycle entries of rows_kv_autoloop.py
+            entries = [e for e in entries if e["delta_cycles"] or e["scope"].startswith(("lane:", "latch:"))]
     rep = apply(raw, entries) if entries else dict(row="AUTOLOOP-LANE", lanes={}, latch=[], types=[], intended_drops=[])
     if rep["lanes"] or rep["latch"]:
         Path(a.plan_out).write_text(json.dumps(raw, indent=1, ensure_ascii=False) + "\n")
