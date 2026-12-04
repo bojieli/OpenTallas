@@ -25,6 +25,8 @@ cut_response "exact" block (v1 keys + x_ extensions); in every argv / path {root
                                                     "top":name,"sed":[[regex,repl]]}}
   x_consumers           [{"scope":regex over lag scopes,"type":"json_delta","off":f,"on":f,"keys":regex,"ignore":regex}
                          | {"scope":regex,"type":"argv","argv":[..],"mutation":[..]}]
+  x_unobserved          [{"member","consumer","why"}] cells the family knows no run observes: listed UNOBSERVED, so the
+                        verdict is CHECK-BLIND at best, never PASS
   x_verdict             {"pass_re","fail_re"} for bench_off / bench_on logs;  x_run {"mem","threads","disk","hosts"}
   x_replay              {"off":log,"on":log,"<mutation name>":log}  (--runner replay: re-read finished logs; the
                         result is marked REPLAYED and says nothing about the current files)
@@ -121,8 +123,14 @@ class Ctx:
         return [self.x(str(s)) for s in a]
 
 
+def tool_home(path):
+    """[$HOME/path, the account's real home/path]: a caller (or a leaky test) that repoints HOME does not lose the tools"""
+    import pwd
+    return [os.path.expanduser('~/' + path), os.path.join(pwd.getpwuid(os.getuid()).pw_dir, path)]
+
+
 def find_otrun():
-    for c in (shutil.which('ot-run'), os.path.expanduser('~/.local/bin/ot-run')):
+    for c in (shutil.which('ot-run'), *tool_home('.local/bin/ot-run')):
         if c and os.access(c, os.X_OK):
             return c
     return None
@@ -331,7 +339,7 @@ def off_identity(ctx):
 
 # ------------------------------------------------------------------------------------------------ structural
 def find_yosys():
-    for c in (os.environ.get('OT_YOSYS'), os.path.expanduser('~/.local/opentallas-tools/yosys-0.68/bin/yosys'),
+    for c in (os.environ.get('OT_YOSYS'), *tool_home('.local/opentallas-tools/yosys-0.68/bin/yosys'),
               shutil.which('yosys')):
         if c and os.access(c, os.X_OK):
             return c
@@ -428,6 +436,12 @@ def structural(ctx, lags):
     if not spec:
         return dict(verdict='FAIL', errors=['NO-STRUCTURAL: exact.x_structural absent: no netlist proof']), []
     nl, shas = {}, {}
+    lk, facts = spec.get('lockups'), None
+    if lk:                              # exact_lockup.py: both netlists are cut from the real bound RTL by this checker
+        import exact_lockup as EL
+        poff, pon, facts = EL.prepare(lk, ctx.path, ctx.out / 'lockup')
+        spec = dict(spec, netlist_off=dict(yosys=dict(files=[str(poff)], top='lk_slice')),
+                    netlist_on=dict(yosys=dict(files=[str(pon)], top='lk_slice')))
     for side in ('off', 'on'):
         n = spec['netlist_' + side]
         nl[side] = netlist(ctx, n, side)
@@ -444,8 +458,26 @@ def structural(ctx, lags):
             ctx.cover['instage'] = ST.structural_cells(nl['off'], nl['on'], spec, lags, scope)
         res['netlists'] = shas
         return res, muts
-    res, muts = prove_structural(nl['off'], nl['on'], spec, lags, ctx.resp, ctx.cover)
-    res['netlists'] = shas
+    if not lk:
+        res, muts = prove_structural(nl['off'], nl['on'], spec, lags, ctx.resp, ctx.cover)
+        res['netlists'] = shas
+        return res, muts
+    off, rep, lerr = EL.bypass_latches(nl['off'], lk, facts)
+    if lerr:
+        ctx.cover.update(cells=EL.coverage_cells(nl['off'], lk, facts, ctx.resp), members={})
+        untraced = any(t['verdict'] != 'PASS' for t in facts['clock_trace'].values())
+        return dict(verdict='FAIL', errors=['LOCKUP: ' + e for e in lerr[:40]], lockups=rep, netlists=shas,
+                    x_clock_untraced=untraced), []
+    res, muts = prove_structural(off, nl['on'], spec, lags)
+    res.update(netlists=shas, lockups=rep)
+    ctx.cover.update(cells=EL.coverage_cells(nl['off'], lk, facts, ctx.resp), members={})
+    if res['verdict'] == 'PASS':
+        for name, refused, why in EL.mutations(nl['off'], lk, facts):
+            muts.append(dict(layer='structural', name=name, expect='FAIL', verdict='FAIL' if refused else 'PASS', why=why))
+        flops = sorted(k for k in nl['on'].regs if nl['on'].cells[nl['on'].regs[k]]['type'].startswith('$_DFF'))
+        r = EN.Structural(off, EN.bypass(nl['on'], [flops[len(flops) // 2]]), spec, lags).run()
+        muts.append(dict(layer='structural', name='unlisted-register-dropped', expect='FAIL', verdict=r['verdict'],
+                         why=(r['errors'] or [''])[0][:240]))
     return res, muts
 
 
@@ -776,11 +808,16 @@ def check(ctx, only=None):
         import exact_asbuilt
         layers['asbuilt'], more = exact_asbuilt.judge(ctx, lags, layers, muts, run_bench)
         cells = list(cells) + more
+    for u in ctx.exact.get('x_unobserved') or []:                  # declared by the family: never observed, never PASS
+        cells.append(dict(entry=u.get('entry', '*'), member=u['member'], consumer=u['consumer'], fed=True, observed_by=[],
+                          status='UNOBSERVED', note=u.get('why', '')))
     unobserved = [c for c in cells if c['status'] == 'UNOBSERVED']
     blind = [m for m in muts if m['verdict'] == 'PASS']
     merr = [m for m in muts if m['verdict'] not in ('PASS', 'FAIL')]
     ok = not errs and layers and all(v['verdict'] == 'PASS' for v in layers.values()) and not merr
     verdict = 'CHECK-BLIND' if (blind or (ok and unobserved)) and not errs else ('PASS' if ok else 'FAIL')
+    if layers.get('structural', {}).get('x_clock_untraced') and not errs:
+        verdict = 'CHECK-BLIND'                          # a sink clock not proven to be the latch clock: nothing to judge by
     if only and verdict == 'PASS':
         verdict = 'FAIL'
         errs.append('PARTIAL: only layers %s were run' % only)

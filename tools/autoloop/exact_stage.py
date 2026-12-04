@@ -203,7 +203,9 @@ def testbench(off_nl, cfg, rel, dut, dut_param, ks):
 
 
 def find_verilator():
-    for c in (os.environ.get('OT_VERILATOR'), os.path.expanduser('~/.local/opentallas-tools/verilator-5.050/bin/verilator'),
+    import pwd
+    rel = '.local/opentallas-tools/verilator-5.050/bin/verilator'
+    for c in (os.environ.get('OT_VERILATOR'), os.path.expanduser('~/' + rel), os.path.join(pwd.getpwuid(os.getuid()).pw_dir, rel),
               shutil.which('verilator')):
         if c and os.access(c, os.X_OK):
             return c

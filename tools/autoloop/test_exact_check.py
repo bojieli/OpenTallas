@@ -121,6 +121,17 @@ class Families(unittest.TestCase):
         r = copy.deepcopy(base); r['exact']['mutations'] = []
         self.assertEqual(self.run_check(r, 'n')['verdict'], 'FAIL')
 
+    def test_declared_unobserved_cells_are_never_pass(self):
+        sys.path.insert(0, os.path.join(HERE, 'adapters'))
+        import s81_col
+        r = self.resp('ff_stage')
+        r['exact']['x_unobserved'] = s81_col.not_exact(['u_t0.cc', 'u_t0.xa', 'u_t0__payload.o'])
+        out = self.run_check(r, 'u')
+        self.assertEqual({v['verdict'] for v in out['layers'].values()}, {'PASS'})      # everything that ran passes
+        self.assertEqual(out['verdict'], 'CHECK-BLIND')                                # and still it is not a PASS
+        self.assertEqual(len(out['unobserved']), 4)
+        self.assertFalse([u for u in out['unobserved'] if 'u_t0.xa' in u])
+
     def test_verdicts_are_never_overwritten_and_cli(self):
         p = os.path.join(FIX, 'ff_stage', 'cut_response.json')
         out = os.path.join(self.d, 'o')
