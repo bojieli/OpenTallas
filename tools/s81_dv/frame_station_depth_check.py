@@ -22,7 +22,7 @@ is DERIVED, in this order; with neither the result is MISSING, never a pass:
   frame_station_depth_check.py check [--tree T] [--plan P.json] [--kit-sv F.sv ...] [--types GLOB,..] [--json OUT]
   frame_station_depth_check.py sidecar --module M --netlist 6_final.v --view-dir D --netlist-origin H:PATH --db-sha SHA --db-basis TEXT
 Exit 0 every row agrees; 1 a mismatch or missing / unreadable source; 2 usage.
-Standalone check (not a plan gate: owner 12-03, no new gates).
+Standalone check (not a plan gate: owner 12-03, no new gates)."""
 import argparse
 import collections
 import fnmatch
