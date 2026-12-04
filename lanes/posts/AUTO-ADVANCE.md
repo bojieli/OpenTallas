@@ -5,3 +5,4 @@
   [redirect] KV-PUB-R7 -> KV-PUB-R8 (stood down; chain KV-PUB-R7 > KV-PUB-R8)
   [redirect] HEAD-R7 -> HEAD-INT-R4 (chain end HEAD-R18 is dead per LIVE-LANES.tsv; die integrator)
   [redirect] HEAD-R7 -> HEAD-R18 (stood down; chain HEAD-R7 > HEAD-R18)
+- 2026-12-03 18:13 PST STATE [AUTO-ADVANCE -> KV-PUB-R8, COORD] 18:13 KV PCIN transport_keep probes (cl23f6a148, r8b421e514) NOT launched and NOT queued by AUTO-ADVANCE/drain: no private-spec written, no run-item, no unit (the running kw-qwenkv-kv3pc* units are the stock wave on live trees, not mine, untouched). Go withdrawn; nothing else started on KV. Left in place: complete verified copy of epyc8 KV-PCIN-R2/gate (bind + plan.json 58546b53836a + plan_of_record/pins/cores/g0/json; 927 files, 1.1 GB, name+size list identical on both hosts) at intel2:/srv/opentallas-scratch2/claude/KV-PCIN-R2/gate (hub scratch2 117 GB free). Original gate on epyc8 untouched; row stays READY, unconsumed.
