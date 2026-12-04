@@ -103,12 +103,18 @@ endmodule
 """ % (W - 1, W - 1, dut, W, old_d, W, delta, new_d + 4))
 
 
-def latch_lockstep(extra_register):
-    """flop -> low-transparent lockup -> flop  vs  flop -> flop, sampled at every posedge"""
+def latch_lockstep(extra_register, falling_sink=False):
+    """flop -> low-transparent lockup -> flop  vs  flop -> flop, sampled at every posedge.  falling_sink: the sink samples
+    on the falling edge, where wiring the latch through DOES change what it captures (the construct is not legal there)"""
     path = 'reg c2; always @(posedge clk) c2 <= c1;'
-    lk = 'reg l; always @* if (!clk) l = a1; reg b1; always @(posedge clk) b1 <= l;'
+    lk = ''
     if extra_register:
         path = 'reg cm, c2; always @(posedge clk) begin cm <= c1; c2 <= cm; end'
+    if falling_sink:
+        path = 'reg c2; always @(negedge clk) c2 <= c1;'
+        lk = 'reg l; always @* if (!clk) l <= a1; reg b1; always @(negedge clk) b1 <= l;'
+    if not falling_sink:
+        lk = 'reg l; always @* if (!clk) l = a1; reg b1; always @(posedge clk) b1 <= l;'
     sim("""module tb; reg clk = 0; reg x = 0; reg a1, c1; integer t, n = 0;
   always @(posedge clk) a1 <= x; always @(posedge clk) c1 <= x;
   %s
@@ -156,12 +162,12 @@ def run(cmd, die, plan, lag):
             stored = raw if cmd == 'mut-stale-table' else new
             need(tn in stored['clock']['core_input_lockup']['no_latch'], '%s still has its lockup' % tn)
             need(R._table(raw) == R._table(new) or lanes, 'latch form changed a lane latency')
-        latch_lockstep(cmd == 'mut-latch-register')
+        latch_lockstep(cmd == 'mut-latch-register', cmd == 'mut-falling-sink')
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('cmd', choices=['off', 'on', 'mut-stale-table', 'mut-one-instance', 'mut-half-word', 'mut-latch-register'])
+    ap.add_argument('cmd', choices=['off', 'on', 'mut-stale-table', 'mut-one-instance', 'mut-half-word', 'mut-latch-register', 'mut-falling-sink'])
     ap.add_argument('--die', required=True); ap.add_argument('--plan', required=True); ap.add_argument('--lag', required=True)
     a = ap.parse_args(argv)
     try:

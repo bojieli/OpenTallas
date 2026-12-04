@@ -5,8 +5,10 @@
   <die>.py apply --request cut_request.json --out DIR [--plan PLAN] [--root REPO] [--no-lag-table]
 
 PLAN defaults to <request kit dir>/kit_plan.json (the die plan the kit was generated from).  Constructs:
-  latch  a request that starts at a core-input lockup / pad (u_lk_nk_* / u_pc_nk_*) of the type: remove the lockup and its
-         HB4 pads (0 cycles).
+  latch  a request that starts at a core-input lockup / pad (u_lk_nk_* / u_pc_nk_*) of the type (any family, the macro
+         rst_n lockup included): remove the lockups and their HB4 pads (0 cycles).  Exactness: exact_check's netlist rule
+         with exact_lockup.py on the kit's real bound RTL, liberty and SDC (fetched from the kit).  Lane constructs carry
+         no netlist proof yet, so exact_check fails them (NO-STRUCTURAL).
   lane   a PORT(in) / FF / MACRO stage on an input lane pad (u_bin_<bus> / u_lpad_<bus>): +n on every lane into that bus on
          every instance (lane min_cycles).  Consumers (family level): plan latency table -> bind lane pads, LATCHECK,
          latency_consumers.  Die-level calendars belong to DIECOMP; this adapter states the lag and stops at the table.
@@ -19,6 +21,8 @@ import json
 import os
 import re
 import shlex
+import shutil
+import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -93,7 +97,7 @@ def decide(die, raw, type_id, q):
     rid, fam, con = q['id'], q['family'], q['construct']
     frm, to = endpoints(q['bundle'])
     t = raw['partition_types'][type_id]
-    if LATCH.search(frm) and fam != 'RESET':
+    if LATCH.search(frm):
         c = (raw.get('clock') or {}).get('core_input_lockup')
         if c and type_id not in (c.get('no_latch') or []):
             return 'latch', None
@@ -141,7 +145,31 @@ def imports(root):
             sys.path.insert(0, p)
 
 
-def run_apply(die, req, raw, plan_path, out, root=ROOT, lag_table=True):
+def fetch(host, remote, local):
+    """a kit file onto this host (the driver applies on the hub, the kit lives on its build host) -> local path or None"""
+    if os.path.exists(local):
+        return local
+    os.makedirs(os.path.dirname(local), exist_ok=True)
+    if os.path.isfile(remote):
+        shutil.copyfile(remote, local)
+        return local
+    r = subprocess.run(['scp', '-q', '-o', 'ControlPath=none', '-o', 'ConnectTimeout=10', '%s:%s' % (host, remote), local],
+                       capture_output=True, timeout=900)
+    return local if r.returncode == 0 and os.path.isfile(local) else None
+
+
+def lockup_proof(raw, tn, kit_get):
+    """the x_structural.lockups block from the kit's own bound RTL, cells, SDC and TT liberty; None when one is missing"""
+    cores = sorted({c['module'] for c in raw['partition_types'][tn].get('hard_cores', [])})
+    want = dict(bound='rtl/%s_bound.sv' % tn, cells='rtl/bind_cells.sv', sdc='constraint.sdc')
+    got = {k: kit_get(v) for k, v in want.items()}
+    libs = {c: kit_get('macros/%s_tt.lib' % c) for c in cores}
+    if not cores or not all(got.values()) or not all(libs.values()):
+        return None
+    return dict(got, libs=libs, match='u_lk_nk_', clock_port='clk')
+
+
+def run_apply(die, req, raw, plan_path, out, root=ROOT, lag_table=True, kit_get=None):
     """library entry: -> response dict (also writes OUT/cut_response.json, OUT/plan.json, OUT/lag.json, the lag table)"""
     imports(root)
     import cutreq
@@ -210,7 +238,7 @@ def run_apply(die, req, raw, plan_path, out, root=ROOT, lag_table=True):
             table, ch = cutreq.merge_lag(cutreq.load_lag(p, die.name), entries, req.get('plan'))
             if ch:
                 cutreq.write_json(table, p)
-        resp['outputs'] = [{'path': out_plan, 'sha_before': sha12(plan_path), 'sha_after': sha12(out_plan)}]
+        resp['outputs'] = [{'path': os.path.abspath(plan_path), 'sha_before': sha12(plan_path), 'sha_after': sha12(out_plan)}]
         resp['new_plan'] = out_plan
         resp['x_other_types'] = [t for t in rep['types'] if t != tn]
         base = ['python3', BENCH]
@@ -219,10 +247,21 @@ def run_apply(die, req, raw, plan_path, out, root=ROOT, lag_table=True):
         if lanes_seen:
             muts += [('one-instance-missed', 'mut-one-instance'), ('half-word-delayed', 'mut-half-word')]
         if latch_done:
-            muts += [('extra-register-for-latch', 'mut-latch-register')]
+            muts += [('extra-register-for-latch', 'mut-latch-register'), ('falling-edge-sink', 'mut-falling-sink')]
         resp['exact'] = {'bench_off': base + ['off'] + tail, 'bench_on': base + ['on'] + tail,
                          'mutations': [{'name': m, 'argv': base + [c] + tail, 'expect': 'FAIL'} for m, c in muts],
                          'lag_table': lag_local}
+        empty = os.path.join(os.path.abspath(out), 'empty_lag.json')
+        cutreq.write_json(cutreq.empty_lag(die.name), empty)
+        off_plan = os.path.join(os.path.abspath(out), 'off_plan.json')
+        resp['exact']['x_identity'] = [{'regen': ['python3', ROW, os.path.abspath(plan_path), off_plan, off_plan + '.report',
+                                                  '--die', die.name, '--lag', empty], 'out': off_plan,
+                                        'ref': os.path.abspath(plan_path)}]
+        resp['exact']['x_run'] = {'mem': 10, 'threads': 4}
+        if latch_done and not lanes_seen and kit_get:
+            proof = lockup_proof(raw, tn, kit_get)
+            if proof:
+                resp['exact']['x_structural'] = {'lockups': proof}
         resp['rebuild'] = {'types': rep['types'] or [tn],
                            'spec': 'python3 tools/autoloop/adapters/dieplan_rebuild.py --apply %s' % shlex.quote(os.path.abspath(out))}
     errs = cutreq.check_response(resp, req)
@@ -265,8 +304,15 @@ def main(die, argv=None):
         print(json.dumps(probe_info(die, json.load(open(a.plan)), a.type), indent=1))
         return 0
     req = cutreq.load_request(a.request)
-    plan = a.plan or os.path.join(req['kit']['dir'], 'kit_plan.json')
-    resp = run_apply(die, req, json.load(open(plan)), plan, a.out, a.root, not a.no_lag_table)
+    host, kit = req['kit']['host'], req['kit']['dir'].rstrip('/')
+    store = os.path.join(os.path.abspath(a.out), 'off_kit')
+
+    def kit_get(rel):
+        return fetch(host, '%s/%s' % (kit, rel), os.path.join(store, rel))
+    plan = a.plan or kit_get('kit_plan.json')
+    if not plan:
+        raise SystemExit('%s adapter: cannot read %s:%s/kit_plan.json' % (die.name, host, kit))
+    resp = run_apply(die, req, json.load(open(plan)), plan, a.out, a.root, not a.no_lag_table, kit_get)
     bad = sum(r['status'] == 'REFUSED' for r in resp['results'])
     print('%s adapter: %d request(s), %d refused -> %s' % (die.name, len(resp['results']), bad,
                                                            os.path.join(a.out, 'cut_response.json')))

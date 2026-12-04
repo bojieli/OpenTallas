@@ -421,6 +421,12 @@ def structural(ctx, lags):
     if not spec:
         return dict(verdict='FAIL', errors=['NO-STRUCTURAL: exact.x_structural absent: no netlist proof']), []
     nl, shas = {}, {}
+    lk, facts = spec.get('lockups'), None
+    if lk:                              # exact_lockup.py: both netlists are cut from the real bound RTL by this checker
+        import exact_lockup as EL
+        poff, pon, facts = EL.prepare(lk, ctx.path, ctx.out / 'lockup')
+        spec = dict(spec, netlist_off=dict(yosys=dict(files=[str(poff)], top='lk_slice')),
+                    netlist_on=dict(yosys=dict(files=[str(pon)], top='lk_slice')))
     for side in ('off', 'on'):
         n = spec['netlist_' + side]
         nl[side] = netlist(ctx, n, side)
@@ -429,8 +435,23 @@ def structural(ctx, lags):
             shas[side] = dict(netlist_sha=sha(p), sources={f: sha(ctx.path(f)) for f in n['yosys']['files'][-2:]})
             if not os.environ.get('OT_EXACT_KEEP'):
                 p.unlink()                                   # hundreds of MB; rebuilt from the pinned sources
-    res, muts = prove_structural(nl['off'], nl['on'], spec, lags, ctx.resp, ctx.cover)
-    res['netlists'] = shas
+    if not lk:
+        res, muts = prove_structural(nl['off'], nl['on'], spec, lags, ctx.resp, ctx.cover)
+        res['netlists'] = shas
+        return res, muts
+    off, rep, lerr = EL.bypass_latches(nl['off'], lk, facts)
+    if lerr:
+        return dict(verdict='FAIL', errors=['LOCKUP: ' + e for e in lerr[:40]], lockups=rep, netlists=shas), []
+    res, muts = prove_structural(off, nl['on'], spec, lags)
+    res.update(netlists=shas, lockups=rep)
+    ctx.cover.update(cells=EL.coverage_cells(nl['off'], lk, facts, ctx.resp), members={})
+    if res['verdict'] == 'PASS':
+        for name, refused, why in EL.mutations(nl['off'], lk, facts):
+            muts.append(dict(layer='structural', name=name, expect='FAIL', verdict='FAIL' if refused else 'PASS', why=why))
+        flops = sorted(k for k in nl['on'].regs if nl['on'].cells[nl['on'].regs[k]]['type'].startswith('$_DFF'))
+        r = EN.Structural(off, EN.bypass(nl['on'], [flops[len(flops) // 2]]), spec, lags).run()
+        muts.append(dict(layer='structural', name='unlisted-register-dropped', expect='FAIL', verdict=r['verdict'],
+                         why=(r['errors'] or [''])[0][:240]))
     return res, muts
 
 

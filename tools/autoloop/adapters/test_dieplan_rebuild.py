@@ -51,6 +51,28 @@ class Rebuild(unittest.TestCase):
         self.assertTrue(named)
         self.assertEqual([p for p in named if not any(p == r or p.startswith(r + '/') for r in roots)], [])
 
+    def test_lockup_construct_composes_powered_views_and_rechecks_the_bound_rtl(self):
+        d = tempfile.mkdtemp(prefix='alrb_')
+        self.addCleanup(shutil.rmtree, d, True)
+        resp = dict(RESP, results=[{'lag': [{'scope': 'latch:cbx_q10__cl89936551_h'}]}])
+        c = chain(resp, d)
+        remote = c['gate'][-1]
+        self.assertLess(remote.index('rows_qc_pgtop_views.py'), remote.index('rows_autoloop_lane.py'))
+        self.assertIn('exact_lockup.py', ' '.join(c['rebound'][-1]))
+        self.assertIn('/gate/bind/rtl/cbx_q10__cl89936551_h.sv', ' '.join(c['rebound'][-1]))
+        self.assertEqual(chain(state=d)['rebound'], [])
+        seen, posts = [], []
+
+        def run(argv, **kw):
+            seen.append(argv)
+            if argv[0] == 'ssh' and argv[-1].startswith('cat '):
+                return types.SimpleNamespace(returncode=0, stdout=json.dumps({'verdict': 'READY', 'plan': {'path': '/g/p.json'}}))
+            return types.SimpleNamespace(returncode=1 if 'exact_lockup.py' in ' '.join(argv) and 'rebound' in argv else 0, stdout='')
+        c['state'] = d
+        self.assertEqual(B.run_chain(c, run, lambda *a: posts.append(a)), 1)
+        self.assertFalse([a for a in seen if 'private-spec' in a])
+        self.assertIn('rebound', open(os.path.join(d, 'FAILED')).read())
+
     def test_later_iterations_keep_the_earlier_stages(self):
         d = tempfile.mkdtemp(prefix='alrb_')
         self.addCleanup(shutil.rmtree, d, True)

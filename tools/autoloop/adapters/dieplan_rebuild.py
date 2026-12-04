@@ -17,9 +17,11 @@ Holds: <coord>/lanes/handoff/AUTOLOOP/rebuild-holds.tsv rows "die<TAB>type<TAB>r
 $OUT (driver) set: rebuild.json {host, dir, unit} is written there too.
 """
 import argparse
+import glob
 import hashlib
 import json
 import os
+import re
 import shlex
 import subprocess
 import sys
@@ -36,7 +38,13 @@ GATE = {'QC': dict(die='qwen_compute',
                    r8_pin='physical/die_plan/qwen_compute/qc_start_1106/runtime/zz_r8_s29q101O_g0.json.gz',
                    r8_sha='c8c0a2072a54401534104bb70cf96acc1fb66ac37909ae091db9ec525c475b17',
                    env=['OT_SEAL_GATE=report', 'OT_PRE_GENDRY_TIMEOUT_S=14400', 'OT_RESETPUB_SOLVE=1', 'OT_BIND_EMIT_J=auto'],
-                   mem=96, bind_mem=64, threads=24, disk=80)}
+                   mem=96, bind_mem=64, threads=24, disk=80,
+                   # owner 12-03: unpowered macros get rebuilt POWERED.  Row C-PG-MACRO-UNPOWERED (PG-AUDIT, its gate
+                   # READY 12-03 20:19) composes ahead of the construct until the live plan carries it (idempotent).
+                   pre_rows=[(r'cb[fnx]_.*', '/srv/opentallas-scratch2/claude/qc-views-pgtop-1203/rows_qc_pgtop_views.py',
+                              '--views /srv/opentallas-scratch2/claude/qc-views-pgtop-1203/VIEWS_PGTOP_1203.json')])}
+AL = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
+AL_FILES = ('exact_lockup.py', 'exact_check.py', 'exact_netlist.py', 'coverage.py')
 Q = shlex.quote
 
 
@@ -128,7 +136,11 @@ def make_chain(resp, lag, lag_sha, cfg, host, rt, now_root=SCRATCH):
                             '--mem', str(g['mem']), '--bind-mem', str(g['bind_mem']), '--rt', rt]
     for e in env[1:]:
         gate += ['--env', e]
-    gate += ['--r8-pin-pre', g['r8_pin'], '--r8-pin-pre-sha256', g['r8_sha'], '--r8-pin-extra', '0', '--row', row]
+    gate += ['--r8-pin-pre', g['r8_pin'], '--r8-pin-pre-sha256', g['r8_sha'], '--r8-pin-extra', '0']
+    for rx, script, args in g.get('pre_rows', []):
+        if any(re.fullmatch(rx, t) for t in types):
+            gate += ['--row', 'script:%s::{in} {out} {report} %s' % (script, args)]
+    gate += ['--row', row]
     # remote shell: yosys and the composed drop list are resolved on the gate host
     remote = ('set -e; export OT_BIND_YOSYS=%s; export OT_LANE=%s; DL=%s; [ -f "$DL" ] && export OT_COMPOSE_DROP_LIST="$DL"; '
               'exec %s --env OT_BIND_YOSYS="$OT_BIND_YOSYS" ${OT_COMPOSE_DROP_LIST:+--env OT_COMPOSE_DROP_LIST="$OT_COMPOSE_DROP_LIST"}'
@@ -147,9 +159,30 @@ def make_chain(resp, lag, lag_sha, cfg, host, rt, now_root=SCRATCH):
             '--lane', LANE, '--goal', 'route', '--work', w, '--out', sd],
             run=['/usr/bin/python3', '-I', rt + '/tools/autopilot/kit_wave.py', 'run-item', sd + '/spec.json']))
     return dict(die=die, type=tn, iter=resp['iter'], host=host, rt=rt, work=work, unit=unit, types=types,
+                rebound=rebound_steps(os.path.join(os.path.dirname(os.path.dirname(lag)), 'off_kit'), host, work, tn, resp),
                 kit_host=host, kit_dir=kit_work + '/gen/' + tn, stage=stage, gate=otrun,
                 ready=work + '/gate/ROW-READY.json', specs=specs, state=os.path.join(os.path.dirname(os.path.dirname(lag)), 'rebuild'),
                 post=COORD + '/lanes/posts/AUTOLOOP.md')
+
+
+def rebound_steps(off_kit, host, work, tn, resp):
+    """lockup construct only: after the gate, exact_lockup.py compares the kit's real bound cone (latches wired through)
+    with the REALLY bound ON RTL of the gate; a mismatch stops the chain.  -> list of argv (empty for other constructs)"""
+    if not any(l.get('scope', '').startswith('latch:') for r in resp.get('results', []) for l in r.get('lag', [])):
+        return []
+    ssh = ['ssh', '-o', 'ControlPath=none', host]
+    d = work + '/rebound'
+    libs = sorted(glob.glob(os.path.join(off_kit, 'macros', '*_tt.lib')))
+    send = [os.path.join(AL, f) for f in AL_FILES] + [
+        os.path.join(off_kit, 'rtl', tn + '_bound.sv'), os.path.join(off_kit, 'rtl', 'bind_cells.sv'),
+        os.path.join(off_kit, 'constraint.sdc')] + libs
+    check = [OTRUN, '--mem', '24', '--threads', '4', '--disk', '4', '--hosts', host, '--dir', work, '--', 'python3', '-B',
+             d + '/exact_lockup.py', 'rebound', '--off-bound', d + '/' + tn + '_bound.sv', '--cells', d + '/bind_cells.sv',
+             '--on-bound', work + '/gate/bind/rtl/' + tn + '.sv', '--on-cells', work + '/gate/bind/rtl/bind_cells.sv',
+             '--sdc', d + '/constraint.sdc', '--out', d + '/out']
+    for l in libs:
+        check += ['--lib', d + '/' + os.path.basename(l)]
+    return [ssh + ['mkdir -p %s/out' % Q(d)], ['scp', '-q', '-o', 'ControlPath=none'] + send + ['%s:%s/' % (host, d)], check]
 
 
 def post(ch, kind, text):
@@ -171,7 +204,15 @@ def run_chain(ch, run=subprocess.run, poster=post):
     r = run(['ssh', '-o', 'ControlPath=none', ch['host'], 'cat %s' % Q(ch['ready'])], capture_output=True, text=True)
     if r.returncode:
         return fail('row gate ended without ROW-READY (%s:%s/gate)' % (ch['host'], ch['work']))
-    plan = json.loads(r.stdout)['plan']['path']
+    got = json.loads(r.stdout)
+    if got.get('verdict', 'READY') != 'READY':
+        return fail('row gate %s: %s' % (got.get('verdict'), str(got.get('why'))[:300]))
+    plan = got['plan']['path']
+    for argv in ch.get('rebound', []):
+        if run(argv).returncode:
+            return fail('rebound exactness check on the really bound ON RTL did not pass (%s:%s/rebound)' % (ch['host'], ch['work']))
+    if ch.get('rebound'):
+        poster(ch, 'EXACT', 'rebound check PASS on the gate-bound ON RTL (%s:%s/rebound/out/rebound.json)' % (ch['host'], ch['work']))
     procs = []
     for s in ch['specs']:
         if run([plan if a == '@GATE_PLAN@' else a for a in s['argv']]).returncode:
@@ -259,7 +300,7 @@ def main(argv=None):
         if a.dry:
             for b in blocks:
                 print('DRY would refuse: ' + b)
-            for argv_ in ch['stage'] + [ch['gate']] + [x for s in ch['specs'] for x in (s['argv'], s['run'])] + [unit]:
+            for argv_ in ch['stage'] + [ch['gate']] + ch['rebound'] + [x for s in ch['specs'] for x in (s['argv'], s['run'])] + [unit]:
                 print('DRY ' + ' '.join(Q(v) for v in argv_))
             for line in kit_lines(ch):
                 print('DRY ' + line)
