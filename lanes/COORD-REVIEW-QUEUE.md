@@ -59674,3 +59674,4 @@ FAILED [AUTOPILOT b22dbe64d81a] 2026-12-04 04:16:09 PST AUTOPILOT -> KIT-WAVE-3:
   [filed under] KV-PUB-R8: KV-PUB-R4 stood down (chain KV-PUB-R4 > KV-PUB-R8)
 - 2026-12-04 04:29 PST DIED [KV-PUB-R4] ot-run oth-ubuntu-2135270-1796349506 on tolerant-swine: rc=137 after 40209 s, ended 04:29:03, log /srv/opentallas-scratch2/claude/hub-coord/autopilot/private_specs/KV-PUB-R4/qwen_kvsys_kv3_hg_v1p3__r838481cd7_1203093033/chain_a1.live.log, cmd: --mem 48 --threads 8 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100h-c3-1201/ | class=OOM cause=/usr/local/lib/ot-heavy/bin/docker: line 82: 2366775 Killed "$REAL" "${pre[@]}" "${_ms[@]}" "${out[@]}" 0<&0
   [filed under] KV-PUB-R8: KV-PUB-R4 stood down (chain KV-PUB-R4 > KV-PUB-R8)
+- 2026-12-04 04:30 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: S81 svc_hi_dsdv_svc_rs__t4 PLACE-GP owner REDESIGN-SVC (60 min since queued, intel2). 
