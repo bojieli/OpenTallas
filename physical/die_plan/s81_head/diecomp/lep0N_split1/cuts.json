@@ -1,0 +1,35 @@
+{
+ "794.88": {
+  "g0_errors": 14,
+  "edges_changed": 3,
+  "macros_moved": {
+   "count": 22,
+   "max_um": 159.84,
+   "total_um": 2151.4
+  },
+  "reset_taps_moved": 1,
+  "relays_seated": 1
+ },
+ "855.36": {
+  "g0_errors": 14,
+  "edges_changed": 3,
+  "macros_moved": {
+   "count": 22,
+   "max_um": 192.24,
+   "total_um": 2468.9
+  },
+  "reset_taps_moved": 1,
+  "relays_seated": 1
+ },
+ "898.56": {
+  "g0_errors": 14,
+  "edges_changed": 3,
+  "macros_moved": {
+   "count": 23,
+   "max_um": 278.64,
+   "total_um": 3449.5
+  },
+  "reset_taps_moved": 3,
+  "relays_seated": 1
+ }
+}

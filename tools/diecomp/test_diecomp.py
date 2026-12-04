@@ -132,3 +132,33 @@ def test_macro_legaliser_removes_overlaps_inside_the_outline():
     assert all(x0 >= 4.32 and y0 >= 4.32 and x1 <= 115.68 and y1 <= 395.68 for x0, y0, x1, y1 in boxes)
     with pytest.raises(SP.SplitPassError):
         SP.legalise_macros(dict(outline_um=[40.0, 40.0], hard_cores=[dict(inst="m", origin_um=[0, 0], outline_um=[50, 20])]), "t")
+
+
+def test_assignment_is_literal_and_counted():
+    cores = lambda *n: dict(hard_cores=[dict(inst=x) for x in n])  # noqa: E731
+    base = cores("u_rg0.a[0]", "u_rg3.a[1]", "u_core.m[0]", "u_core.m[1]")
+    pieces = {"r": cores("u_rg0.a[0]", "u_rg3.a[1]"), "h": cores("u_core.m[0]", "u_core.m[1]")}
+    assign = {"u_rg0": "r", "u_rg3": "r", "u_core": "h"}
+    assert SP.check_assignment(base, pieces, assign) == {"u_rg0": 1, "u_rg3": 1, "u_core": 2}
+    assert not SP.under("u_rg01.a", "u_rg0") and SP.under("u_core.m[0]", "u_core.m[0]")
+    for bad in ({"u_rg0": "r", "u_core": "h"}, dict(assign, u_nothing="r")):
+        with pytest.raises(SP.SplitPassError):
+            SP.check_assignment(base, pieces, bad)
+    with pytest.raises(SP.SplitPassError):
+        SP.check_assignment(base, {"r": cores("u_rg0.a[0]"), "h": pieces["h"]}, assign)
+
+
+def test_second_relay_gets_its_own_pin_on_the_abutting_face():
+    pin = lambda n, x: dict(name=n, dir="out", xy_um=[x, 7.0])  # noqa: E731
+    typ = lambda *p: dict(outline_um=[100.0, 50.0], clock=dict(landing_contract=dict(pins=list(p))))  # noqa: E731
+    edge = lambda d: dict(id=f"cland_relay__{d}", src=dict(part="r", bus="cland_rstart_out"), dst=dict(part=d, bus="cland_rstart_in"))  # noqa: E731,E501
+    plan = dict(partitions=[dict(name="w", type="W", origin_um=[0, 0]), dict(name="r", type="R", origin_um=[100, 0]),
+                            dict(name="x", type="H", origin_um=[200, 0])],
+                partition_types=dict(R=typ(pin("cland_rstart_out", 2.656)), W=typ(pin("cland_rstart_in", 97.0)),
+                                     H=typ(pin("cland_rstart_in", 50.0))),
+                clock=dict(landing_network=dict(edges=[edge("w"), edge("x")])))
+    got = SP.seat_relays(plan, {"cland_relay__w"})
+    assert [g["pin"] for g in got] == ["cland_rstart_out_1"]
+    assert plan["clock"]["landing_network"]["edges"][1]["src"]["bus"] == "cland_rstart_out_1"
+    assert SP.pins_of(plan, "H")[0]["xy_um"] == [2.656, 7.0]
+    assert SP.pins_of(plan, "R")[-1]["xy_um"] == [97.344, 7.0]
