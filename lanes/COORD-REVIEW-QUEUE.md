@@ -59283,3 +59283,5 @@ FAILED [AUTOPILOT d1be7b44e485] 2026-12-04 02:52:50 PST AUTOPILOT -> KIT-WAVE-12
   - epyc10 pid 3211864 186 h lane QC-INT-R2-SUC (last post 175 h ago): bash -c until grep -q "ot-run: RAN" /srv/opentallas-scratch2/claude/QC-INT-R2-SUC/w/gate.otrun.log; do sleep 3
   - epyc10 pid 3326488 186 h lane QC-INT-R2-SUC (last post 175 h ago): bash -c until grep -q "ot-run: RAN" /srv/opentallas-scratch2/claude/QC-INT-R2-SUC/w/run4.log; do sleep 5; done
   - epyc10 pid 3683219 185 h lane QC-INT-R2-TOOLS (last post 177 h ago): bash -c cd /srv/opentallas-scratch2/claude/QC-INT-R2-TOOLS/wt && until grep -q "^rc=" /srv/opentallas-scratch2
+- 2026-12-04 03:17 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> S81-SERDESRC, S81-INT-R3; cc FP-CONVERGE-S81] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): S81 rm_bankwrite_1130 PLACE-GP 92h20m epyc9:/srv/opentallas-scratch2/claude/S81-SERDESRC/rm_bankwrite_1130/gen/serdes__t12/vis_review/place-gp-1130-0645PST
+  [redirect] S81-SERDESRC -> S81-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
