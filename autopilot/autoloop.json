@@ -1,0 +1,38 @@
+{
+ "mode": "dry",
+ "representatives": {
+  "s81-column": [
+   {
+    "type": "col_h9_r0_p4__t1__cl8ef405e8__pv91095415",
+    "host": "epyc8",
+    "kit": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/bd45c5abbe/private/TIMING-FUNDAMENTAL/col_h9_r0_p4__t1__cl8ef405e8__pv91095415_1204013817/gen/col_h9_r0_p4__t1__cl8ef405e8__pv91095415",
+    "note": "PROVISIONAL until REDESIGN-COL confirms; TIMING-FUNDAMENTAL option-on kit (gen dir appears when its kit_rtl/gen finishes)",
+    "unit": "tfgen-stg-1203"
+   }
+  ],
+  "s81-svc": [
+   {
+    "type": "svc_hi_dsdv_svc_rs__t4",
+    "host": "intel2",
+    "kit": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/formg2e_svc_1201/private/S81-SVC/svc_hi_dsdv_svc_rs__t4_1201091900/gen/svc_hi_dsdv_svc_rs__t4",
+    "note": "S81 architect AUTOLOOP-ANSWER (3_place only)"
+   }
+  ],
+  "s81-dsdv": [
+   {
+    "type": "dsdv_slice_c1x_C__t4",
+    "host": "epyc9",
+    "kit": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/866fe34574/private/S81-ROWS-R2-DSDV/dsdv_slice_c1x_C__t4_1202033240/gen/dsdv_slice_c1x_C__t4",
+    "note": "S81 architect AUTOLOOP-ANSWER"
+   }
+  ],
+  "s81-serdes": [
+   {
+    "type": "serdes__t1__clb45db5be",
+    "host": "intel2",
+    "kit": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/0b299b0993/private/S81-SERDES/serdes__t1__clb45db5be_1201121833/gen/serdes__t1__clb45db5be",
+    "note": "S81 architect AUTOLOOP-ANSWER (5_1_grt)"
+   }
+  ]
+ }
+}
