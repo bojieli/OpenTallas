@@ -16,6 +16,9 @@ detailed-place log + report) and decides:
 It never writes BAD / ISSUES (those would send the row to WAIT-FORM): a row that does not pass simply stays held and is listed
 in lanes/AUTO-REVIEW-HELD.tsv with its reason.  The remote read is a few greps on the kit host, not heavy work.
 """
+import os
+import pwd
+import tempfile
 import fnmatch
 import json
 import re
@@ -280,7 +283,7 @@ def auto_review_pass(cfg, st, review_before_route, review_kit_location, hold_tex
                      info_fn=None, coord=None, commit=True):
     """One wave tick: review every WAIT-VISUAL row (max_rows: at most that many) that has no verdict and was not judged yet.
     ACCEPT -> append an ISSUES-ACCEPT line to lanes/GEOM-REVIEW.md; else list in lanes/AUTO-REVIEW-HELD.tsv.  Returns counts."""
-    coord = Path(coord) if coord else Path.home() / "coord"
+    coord = Path(coord) if coord else default_coord()
     done = st.setdefault("auto_review", {})
     todo = []
     for rec in (st.get("items") or {}).values():
@@ -447,7 +450,7 @@ _NOPREFETCH = object()
 
 def private_review_pass(cfg, st, log=None, info_fn=None, resume_fn=None, alias_fn=None, coord=None, now=None, commit=True):
     """Judge every fresh private placement review request and resume the held controller of every GOOD one.  -> counts"""
-    coord = Path(coord) if coord else Path.home() / "coord"
+    coord = Path(coord) if coord else default_coord()
     now = now or time.time()
     done = st.setdefault("auto_review_private", {})
     counts = dict(GOOD=0, BAD=0, HELD=0, NODATA=0, RESUMED=0)
@@ -561,10 +564,23 @@ _SAMPLE_REQ = re.compile(r"^- (\d{4}-\d\d-\d\d \d\d:\d\d) PST GEOM REQ \[(KIT-WA
 SAMPLE_MAX_AGE_H = 30.0
 
 
+def default_coord():
+    """~/coord, except under pytest with the account's real HOME: then a throwaway directory.  FLEET-R3 12-03: tests that ran the
+    wave step on the hub appended thousands of 'ACK NODATA' lines to the live lanes/GEOM-REVIEW.md and committed them."""
+    home = Path.home()
+    if "PYTEST_CURRENT_TEST" in os.environ and home == Path(pwd.getpwuid(os.getuid()).pw_dir):
+        d = Path(tempfile.gettempdir()) / ("ot-pytest-coord-%d" % os.getpid())
+        (d / "lanes").mkdir(parents=True, exist_ok=True)
+        return d
+    return home / "coord"
+
+
 def _answered(text, tag, die, item, since):
     floor = since
     pat = re.compile(r"GEOM (?:VERDICT|REPLY) .*?(?:\[" + re.escape(tag) + r"\]|" + re.escape(die) + "/" + re.escape(item) + r" attempt_\d+:)")
-    return any(pat.search(ln) and ln[2:18] >= floor for ln in text.splitlines() if ln.startswith("- 20") and "GEOM REQ" not in ln)
+    # a NODATA reply says nothing was read: it does not answer the request (the live pass remembers its own and does not repeat it)
+    return any(pat.search(ln) and ln[2:18] >= floor for ln in text.splitlines()
+               if ln.startswith("- 20") and "GEOM REQ" not in ln and " ACK NODATA " not in ln)
 
 
 def geom_summary(info):
@@ -580,7 +596,7 @@ def geom_summary(info):
 
 def sample_request_pass(cfg, st, log=None, info_fn=None, coord=None, now=None, commit=True):
     """Answer every unanswered wave sample GEOM REQ with an explicit line.  -> counts"""
-    coord = Path(coord) if coord else Path.home() / "coord"
+    coord = Path(coord) if coord else default_coord()
     now = now or time.time()
     path = coord / "lanes" / "GEOM-REVIEW.md"
     try:
