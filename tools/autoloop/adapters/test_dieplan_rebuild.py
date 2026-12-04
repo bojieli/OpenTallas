@@ -89,6 +89,20 @@ class Rebuild(unittest.TestCase):
         self.assertEqual(c['types'], ['cbx_q10__cl89936551_h', 'other'])
         self.assertEqual(len({s['work'] for s in c['specs']}), 2)
 
+    def test_cb16_cut_runs_its_consumer_in_the_row(self):
+        d = {'qwen_compute': dict(CFG['dies']['qwen_compute'], kit_rtl={'asbuilt': SRC + '/a/asbuilt.json', 'bind_out': '/s/bind'})}
+        r = dict(RESP, x_cb16={'bind': '/s/bind', 'repair_base': False})
+        c = B.make_chain(r, '/a/rebuild_lag/lag.json', 'ab' * 32, dict(CFG, dies=d), 'epyc13', '/rt/abc', '/root')
+        remote = c['gate'][-1]
+        self.assertIn('--cb16-bind /s/bind --cb16-asbuilt a/asbuilt.json', remote)
+        self.assertNotIn('--cb16-repair-base', remote)
+        self.assertIn('/s/bind', c['gate'][:c['gate'].index('--')])
+        self.assertTrue(any(w.endswith('qc_cb16_resolve.py') and os.path.isfile(w) for w in c['stage'][1]))
+        self.assertNotIn('cb16', chain()['gate'][-1])                      # default unchanged
+        with self.assertRaises(B.Refuse):
+            B.make_chain(dict(RESP, x_cb16={'bind': '/s/old', 'repair_base': False}), '/a/lag.json', 'ab' * 32,
+                         dict(CFG, dies=d), 'h', '/rt')
+
     def test_refusals(self):
         with self.assertRaises(B.Refuse):
             B.make_chain(dict(RESP, die='HEAD'), '/a/lag.json', 'ab' * 32, CFG, 'h', '/rt')

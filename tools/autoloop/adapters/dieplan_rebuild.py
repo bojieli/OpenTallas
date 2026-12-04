@@ -127,6 +127,12 @@ def make_chain(resp, lag, lag_sha, cfg, host, rt, now_root=SCRATCH):
         d.get('work_root') or cfg['work_root'], g['die'], d['event'], LANE, tn, resp['iter'], lag_sha[:8])
     unit = 'autoloop-rebuild-%s-i%d-%s' % (tn.replace('_', '-'), resp['iter'], lag_sha[:8])
     row = "script:%s/rows_autoloop_lane.py::{in} {out} {report} --die %s --lag %s/lag.json" % (work, die, work)
+    cb, extra_stage = resp.get('x_cb16'), []
+    if cb:                  # the row re-solves the CB16 table of the forked tree from the live bind (the consumer)
+        if cb['bind'] != d['kit_rtl'].get('bind_out'):
+            raise Refuse('STALE-BASE: the cut was solved on bind %s, the live bind is %s' % (cb['bind'], d['kit_rtl'].get('bind_out')))
+        row += ' --cb16-bind %s --cb16-asbuilt %s' % (Q(cb['bind']), Q(asrel)) + (' --cb16-repair-base' if cb['repair_base'] else '')
+        extra_stage = [os.path.join(os.path.dirname(ROW), 'qc_cb16_resolve.py')]
     yosys = '$HOME/.local/opentallas-tools/yosys-0.68/bin/yosys'
     env = ['OT_WIREPIPE=0', 'OT_PLAN_BASE_TREE=' + src] + g['env']
     gate = ['env'] + env + ['/usr/bin/python3', '-I', rt + '/tools/die_plan/row_gate.py', 'gate', '--local', '--die', g['die'],
@@ -146,9 +152,9 @@ def make_chain(resp, lag, lag_sha, cfg, host, rt, now_root=SCRATCH):
               'exec %s --env OT_BIND_YOSYS="$OT_BIND_YOSYS" ${OT_COMPOSE_DROP_LIST:+--env OT_COMPOSE_DROP_LIST="$OT_COMPOSE_DROP_LIST"}'
               % (yosys, LANE, Q(plan + '.drop_list'), ' '.join(Q(a) for a in gate)))
     stage = [['ssh', '-o', 'ControlPath=none', host, 'mkdir -p %s/ledger' % Q(work)],
-             ['scp', '-q', '-o', 'ControlPath=none', ROW, lag, '%s:%s/' % (host, work)]]
+             ['scp', '-q', '-o', 'ControlPath=none', ROW, *extra_stage, lag, '%s:%s/' % (host, work)]]
     otrun = [OTRUN, '--die', '--mem', str(g['mem']), '--threads', str(g['threads']), '--disk', str(g['disk']),
-             '--hosts', host, '--dir', work, '--stage', work, '--stage', src, '--stage', rt, '--', 'bash', '-c', remote]
+             '--hosts', host, '--dir', work, '--stage', work, '--stage', src, '--stage', rt] + (['--stage', cb['bind']] if cb else []) + ['--', 'bash', '-c', remote]
     specs = []
     for t in types:
         w = kit_work if t == tn else kit_work.replace('/%s_i' % tn, '/%s_i' % t)

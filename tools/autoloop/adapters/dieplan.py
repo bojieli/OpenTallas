@@ -12,6 +12,8 @@ PLAN defaults to <request kit dir>/kit_plan.json (the die plan the kit was gener
   lane   a PORT(in) / FF / MACRO stage on an input lane pad (u_bin_<bus> / u_lpad_<bus>): +n on every lane into that bus on
          every instance (lane min_cycles).  Consumers (family level): plan latency table -> bind lane pads, LATCHECK,
          latency_consumers.  Die-level calendars belong to DIECOMP; this adapter states the lag and stops at the table.
+  cb16   (QC) a lane stage into a cb* partition: applied only with its consumer, the CB16 phase re-solve (cb16.py /
+         tools/die_plan/qc_cb16_resolve.py on the die's live bind); without it NO-CONSUMER.
 Everything else is REFUSED with a code.  Exit 0 all APPLIED/WIDENED/ALREADY, 3 any REFUSED, other tool error.
 """
 import argparse
@@ -91,7 +93,7 @@ def refuse(rid, reason, widen=None):
     return r
 
 
-def decide(die, raw, type_id, q):
+def decide(die, raw, type_id, q, cb16=False):
     """-> ('latch', None) | ('lane', (bus, after, stages, lane ids)) | ('refuse', result)"""
     import rows_autoloop_lane as R
     rid, fam, con = q['id'], q['family'], q['construct']
@@ -124,7 +126,7 @@ def decide(die, raw, type_id, q):
     ids = R.dst_lanes(raw, type_id, bus)
     if not ids:
         return 'refuse', refuse(rid, 'NO-GENERATOR-KNOB: no lane lands on %s.%s' % (type_id, bus))
-    if die.reduction and die.reduction.fullmatch(type_id):
+    if die.reduction and die.reduction.fullmatch(type_id) and not cb16:
         return 'refuse', refuse(rid, 'NO-CONSUMER: %s.%s is a leg of the fixed-phase CB16 reduction tree (both legs of a node '
                                 'must arrive on one edge); the lag needs the whole-tree phase re-solve on a rebound die'
                                 % (type_id, bus), widen='cb16 phase re-solve (die level, lane DIECOMP)')
@@ -181,8 +183,12 @@ def run_apply(die, req, raw, plan_path, out, root=ROOT, lag_table=True, kit_get=
         raise SystemExit('%s adapter: plan has no type %s' % (die.name, tn))
     os.makedirs(out, exist_ok=True)
     results, lanes_seen, latch_done = [], {}, False
+    cb, inp = None, None
+    if die.reduction and die.reduction.fullmatch(tn):
+        import cb16 as cb
+    have = cb.configured() if cb else None
     for q in req['requests']:
-        kind, info = decide(die, raw, tn, q)
+        kind, info = decide(die, raw, tn, q, cb16=bool(have))
         if kind == 'refuse':
             results.append(info)
             continue
@@ -215,6 +221,28 @@ def run_apply(die, req, raw, plan_path, out, root=ROOT, lag_table=True, kit_get=
                         'price': dict(PRICE), 'x_lanes': ids})
     resp = {'schema': cutreq.RESPONSE_SCHEMA, 'die': die.name, 'type': tn, 'iter': req['iter'],
             'request_sha': cutreq.request_sha(req), 'results': results, 'outputs': [], 'new_plan': '', 'exact': {}, 'rebuild': {}}
+    cbrep = None
+    staged = [r for r in results if r['status'] == 'WIDENED' and 'x_lanes' in r]
+    if have and staged:                      # the consumer runs first: no consumer result = no cut, nothing written
+        lagd = os.path.join(os.path.abspath(out), 'cb16_lag.json')
+        outdir = os.path.join(os.path.abspath(out), 'cb16')
+        try:
+            inp = cb.prepare(have, out)
+            inp['plan_sha256'] = cb.check_base(inp)
+            want = cutreq.response_lag_entries(req, dict(resp, results=staged))
+            cutreq.write_json(cutreq.merge_lag(cutreq.empty_lag(die.name), want, req.get('plan'))[0], lagd)
+            repair = os.environ.get('AUTOLOOP_CB16_REPAIR_BASE') == '1'
+            cbrep = cb.resolve(root, inp, lagd, outdir, repair)
+        except cb.NoConsumer as e:
+            for i, r in enumerate(results):
+                if r in staged or (r['status'] == 'ALREADY' and r['reason'].startswith('bus ')):
+                    results[i] = refuse(r['id'], 'NO-CONSUMER: CB16 phase re-solve did not complete: %s' % e,
+                                        widen='cb16 phase re-solve (die level, lane DIECOMP)')
+            resp['results'] = results
+        else:
+            for r in staged:
+                r['reason'] += '; CB16 re-solve pads %d companion leg word(s), %d cluster root(s) move' % (
+                    len(cbrep['adds']), sum(1 for v in cbrep['root_added'].values() if v))
     if any(r['status'] == 'WIDENED' for r in results):
         entries = cutreq.response_lag_entries(req, resp)
         new = copy.deepcopy(raw)
@@ -264,6 +292,8 @@ def run_apply(die, req, raw, plan_path, out, root=ROOT, lag_table=True, kit_get=
                 resp['exact']['x_structural'] = {'lockups': proof}
         resp['rebuild'] = {'types': rep['types'] or [tn],
                            'spec': 'python3 tools/autoloop/adapters/dieplan_rebuild.py --apply %s' % shlex.quote(os.path.abspath(out))}
+        if cbrep:
+            add_cb16(cb, resp, inp, cbrep, os.path.join(os.path.abspath(out), 'cb16'), plan_path, out_plan, entries)
     errs = cutreq.check_response(resp, req)
     if errs:
         raise SystemExit('%s adapter: response invalid: %s' % (die.name, '; '.join(errs)))
@@ -273,6 +303,35 @@ def run_apply(die, req, raw, plan_path, out, root=ROOT, lag_table=True, kit_get=
     return resp
 
 
+def add_cb16(cb, resp, inp, rep, outdir, plan_path, out_plan, entries):
+    """the CB16 consumer's artifacts in the response: outputs (preimage files, exact_check convention), exact layers,
+    rebuild types / row arguments, lock state"""
+    outs = [{'path': os.path.abspath(plan_path), 'sha_before': sha12(plan_path), 'sha_after': sha12(out_plan)}]
+    for r in inp['extras']:
+        a, b = os.path.join(inp['tree'], r), os.path.join(outdir, 'tables', r)
+        if sha12(a) != sha12(b):
+            outs.append({'path': a, 'sha_before': sha12(a), 'sha_after': sha12(b)})
+    resp['outputs'] = outs
+    roots = {c: v for c, v in rep['root_added'].items() if v}
+    resp['x_cb16'] = {'bind': inp['bind'], 'asbuilt': inp['asbuilt'], 'repair_base': bool(rep.get('base_repair')),
+                      'base_plan_sha': inp['plan_sha256'][:12], 'request_plan_sha': sha12(plan_path),
+                      'resolve': os.path.join(outdir, 'resolve.json'), 'compensated': rep['adds'],
+                      'cluster_root_added': roots, 'root_calendar_open': rep['root_calendar_open'],
+                      'pad_flops_added': rep['pad_flops_added'],
+                      'base_repair_edges': len((rep.get('base_repair') or {}).get('edges_changed', {}))}
+    for r in resp['results']:
+        if 'x_lanes' in r:
+            r['x_abs']['cb16'] = {'cluster_root_added': roots, 'compensated': rep['adds']}
+    blk = cb.exact_block(inp, rep, outdir, {e['scope']: e['delta_cycles'] for e in entries})
+    ex = resp['exact']
+    for side in ('bench_off', 'bench_on'):
+        ex[side] = cb.both(ex[side], blk.pop(side))
+    ex['mutations'] += blk.pop('mutations')
+    blk['x_identity'] = ex.get('x_identity', []) + blk['x_identity']
+    ex.update(blk)
+    resp['rebuild']['types'] = sorted(set(resp['rebuild']['types']) | set(rep['types_pads_changed']))
+
+
 def probe_info(die, raw, tn):
     import rows_autoloop_lane as R
     t = raw['partition_types'][tn]
@@ -280,7 +339,12 @@ def probe_info(die, raw, tn):
     latch = bool(c) and tn not in (c.get('no_latch') or []) and tn in (c.get('latch_except_hb4_by_type') or {})
     buses = {b['name']: len(R.dst_lanes(raw, tn, b['name'])) for b in t.get('buses', []) if b.get('dir') == 'in'}
     red = bool(die.reduction and die.reduction.fullmatch(tn))
-    lane = ('NO: CB16 tree leg, needs the die-level phase re-solve (NO-CONSUMER)' if red else
+    cb_in = False
+    if red:
+        import cb16
+        cb_in = bool(cb16.configured())
+    lane = ('NO: CB16 tree leg, needs the die-level phase re-solve (NO-CONSUMER)' if red and not cb_in else
+            'PARTIAL: input lane pad bundles, with the CB16 re-solve of the live bind (refused if it cannot run)' if red else
             'PARTIAL: input lane pad bundles only' if any(buses.values()) else 'NO: no input lanes')
     return {'type': tn, 'die': die.name, 'in_bus_lanes': buses,
             'support': {'FF': lane, 'PORT': lane + '; output side NO', 'MACRO': ('PARTIAL: lockup/pad form (0 cycles)' if latch else lane),

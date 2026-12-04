@@ -67,6 +67,9 @@ PADHOP = ('u_bound.u_lpad_b_i.r[1][0]$_DFF_P_', 'u_bound.u_lpad_b_i.r[2][0]$_DFF
 
 class QcHead(unittest.TestCase):
     def setUp(self):
+        prev = os.environ.get('AUTOLOOP_CB16')              # no CB16 consumer: a fleet host's wave config is not an input
+        os.environ['AUTOLOOP_CB16'] = 'off'
+        self.addCleanup(lambda: os.environ.pop('AUTOLOOP_CB16') if prev is None else os.environ.__setitem__('AUTOLOOP_CB16', prev))
         self.d = tempfile.mkdtemp(prefix='alqh_')
         self.addCleanup(shutil.rmtree, self.d, True)
         self.pp = os.path.join(self.d, 'plan.json')

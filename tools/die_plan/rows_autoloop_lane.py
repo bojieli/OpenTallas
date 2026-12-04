@@ -14,6 +14,9 @@ Scopes (lag entry):
                       r[k] -> next, so the FIRM relay seats above k move up and the new rank k+1.. floats between them.
   latch:<type>        0 cycles: clock.core_input_lockup.no_latch + zero HB4 pads for <type> (form of QC-R3-NKIF /
                       PATHCENSUS C-NK-LOCKUP-HALF-CYCLE-1).
+Opt-in --cb16-bind BASEBIND --cb16-asbuilt AB [--cb16-repair-base]: after the lanes, run the CB16 phase re-solve
+(qc_cb16_resolve.py) in place on the tree's extra R8 tables (cwd = the row gate's launch tree; PLAN_IN = the bound
+plan).  Without the options nothing changes.
 Idempotent: an applied request key is recorded in the lane note (lane scope) / seen in no_latch (latch scope).
 """
 import argparse
@@ -181,6 +184,9 @@ def main(argv=None):
     ap.add_argument("plan_in"); ap.add_argument("plan_out"); ap.add_argument("report")
     ap.add_argument("--die", choices=sorted(DIE_DIR), required=True)
     ap.add_argument("--lag")
+    ap.add_argument("--cb16-bind")
+    ap.add_argument("--cb16-asbuilt")
+    ap.add_argument("--cb16-repair-base", action="store_true")
     a = ap.parse_args(argv)
     lag = a.lag or default_lag(a.die)
     entries = []
@@ -198,6 +204,19 @@ def main(argv=None):
         Path(a.plan_out).write_text(json.dumps(raw, indent=1, ensure_ascii=False) + "\n")
     else:
         shutil.copyfile(a.plan_in, a.plan_out)
+    if a.cb16_bind and rep["lanes"]:
+        if not a.cb16_asbuilt:
+            raise SystemExit("--cb16-bind needs --cb16-asbuilt")
+        import qc_cb16_resolve as C
+        out = a.plan_out + ".cb16"
+        argv = ["regen", "--bind", a.cb16_bind, "--tree", str(Path.cwd()), "--asbuilt", a.cb16_asbuilt, "--plan",
+                os.path.abspath(a.plan_in), "--lag", os.path.abspath(lag), "--out", out, "--in-place"]
+        rc = C.main(argv + (["--repair-base"] if a.cb16_repair_base else []))
+        if rc:
+            os.unlink(a.plan_out)
+            raise SystemExit("CB16 re-solve failed (rc %s): the lanes are not written without it" % rc)
+        res = json.loads((Path(out) / "resolve.json").read_text())
+        rep["cb16"] = {k: res.get(k) for k in ("verdict", "changed_tables", "adds", "root_added", "types_pads_changed")}
     Path(a.report).write_text(json.dumps(rep, indent=1) + "\n")
     print("rows_autoloop_lane: %d lane(s), latch %s" % (len(rep["lanes"]), rep["latch"]))
     return 0
