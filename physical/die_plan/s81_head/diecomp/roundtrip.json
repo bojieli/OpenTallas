@@ -6,7 +6,13 @@
   "settle_locked": 88,
   "settle_compose_floor": 334
  },
- "input_sha": "52b3239f1b7ccf4086adf87020dd77cbf0e3dbed0f651e2f7fe68888d63066bc",
+ "reserved_sites": {
+  "types": 5,
+  "derived": 2030,
+  "seed_keep": 5533,
+  "seed_drop": 217
+ },
+ "input_sha": "84bb950e73d1a7abd587e34a93f11651975c03f3777868d6369f08ba0da45f6a",
  "categories": {
   "id straps": {
    "carried": 1093,
@@ -46,8 +52,8 @@
   },
   "partition placement": {
    "seeded": 400,
-   "carried": 224,
-   "computed": 350,
+   "computed": 354,
+   "carried": 220,
    "restated": 718
   },
   "port set": {
@@ -251,7 +257,7 @@
  },
  "seed_counts": {
   "floorplan_instance_tokens": 359,
-  "floorplan_gaps": 71,
+  "floorplan_gaps": 57,
   "floorplan_free_offsets": 0,
   "pin_anchors": 54,
   "pin_overrides": 20,
@@ -261,8 +267,10 @@
   "slot_names": 139,
   "stations": 10,
   "core_place_insts": 246,
-  "carry_ops": 1922,
-  "carry_leaf_fields": 75219
+  "reserved_keep": 5533,
+  "reserved_drop": 217,
+  "carry_ops": 1917,
+  "carry_leaf_fields": 46301
  },
  "validate": [],
  "validate_live": []

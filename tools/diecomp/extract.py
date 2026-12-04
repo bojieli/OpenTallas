@@ -121,7 +121,7 @@ def arrays(rows):
 
 
 class Extract:
-    def __init__(self, plan_path, views, root, sidecar=None):
+    def __init__(self, plan_path, views, root, sidecar=None, clock_tree=None):
         import census as C
         import compile as K
         import floorplan as FPL
@@ -134,7 +134,10 @@ class Extract:
         self.P = self.S.Plan(copy.deepcopy(self.raw), self.plan_path)
         self.view_dirs = [Path(d) for d in views]
         self.report = dict(plan=str(plan_path), plan_sha256=V.sha(self.plan_path))
-        self.landing_intent = self.lock = None
+        self.landing_intent = self.lock = self.clock_lock = None
+        if clock_tree:
+            self.clock_lock = dict(schema="diecomp.lock.die_clock.v0",
+                                   tree=dict(locator=str(Path(clock_tree).resolve()), sha256=V.sha(clock_tree)))
         if sidecar:
             import landing as L
             self.landing_intent, self.lock = L.migrate(self.raw, json.loads(Path(sidecar).read_text()), V.sha(sidecar))
@@ -264,6 +267,11 @@ class Extract:
                    hints=dict(seed="diecomp/seed.json.gz"))
         if self.landing_intent:
             die["clock"]["landing"] = self.landing_intent
+        if self.clock_lock:
+            import reserved as R
+            die["clock"]["reserved_sites"] = dict(types={
+                tn: R.form_of(t["clock"]["reserved_sites_um"]) for tn, t in raw["partition_types"].items()
+                if t.get("clock", {}).get("reserved_sites_um")})
         self.die, self.types = die, types
         self.report["views"] = view_report
         self.report["types_view_backed"] = sum(1 for v in view_report.values() if v["lef"])
@@ -464,7 +472,30 @@ class Extract:
                                        carried_after=sum(K.leaves(op[2]) if op[0] == "set" else 1 for op in left),
                                        keys_still_carried=sorted({".".join(str(x) for x in names_of(op[1])[2:3]) for op in left}),
                                        lock_leaf_fields=K.leaves(self.lock))
+        if self.clock_lock is not None:
+            self.reserved_split(inp, full)
         return full
+
+    def reserved_split(self, inp, full):
+        """keep only what the generator does not emit; a type where it emits more noise than hits stays carried"""
+        import reserved as R
+        cfg = inp["clock"]["reserved_sites"]
+        derived = R.derive(self.plan0, cfg, self.clock_lock, self.plan_path)
+        keep, drop, per = {}, {}, {}
+        for tn in list(cfg["types"]):
+            stored = self.raw["partition_types"][tn]["clock"]["reserved_sites_um"]
+            k, d, hit = R.split(stored, derived.get(tn, []))
+            per[tn] = dict(stored=len(stored), derived=len(derived.get(tn, [])), exact=hit, keep=len(k), drop=len(d))
+            if hit <= len(d):
+                del cfg["types"][tn]
+                per[tn]["stays_carried"] = True
+                continue
+            path = ["partition_types", tn, "clock", "reserved_sites_um"]
+            full["carry"] = [op for op in full["carry"] if op[1] != path]
+            keep[tn], drop[tn] = k, d
+        full["reserved_keep"], full["reserved_drop"] = keep, drop
+        self.report["reserved_sites_pass"] = per
+        self.die["clock"]["reserved_sites"] = cfg
 
     def grouped(self, full):
         """the flat seed -> seed.json grouped by backlog cause; every group says how many leaf fields it carries"""
@@ -481,9 +512,14 @@ class Extract:
             g["G12_pin_windows"]["io_geom"] = full["io_geom"]
         g["G14_routes"] = dict(action="router: derive these from dataflow", routes=full["routes"])
         g["G15_stations"] = dict(action="station solver (ps per hop)", stations=full["stations"])
+        for k in ("reserved_keep", "reserved_drop"):
+            if full.get(k):
+                g["G01_reserved_sites"][k] = full[k]
         counts = {}
         for gid, body in g.items():
             n = sum(K.leaves(op[2]) if op[0] == "set" else 1 for op in body.get("carry", []))
+            n += sum(K.leaves(v) for v in body.get("reserved_keep", {}).values() if v)
+            n += sum(len(v) for v in body.get("reserved_drop", {}).values())
             extra = dict(slot_names=len(body.get("slot_names", {})), port_ids=len(body.get("port_ids", {})),
                          floorplan_tokens=sum(self.FPL.size_of_tree(body["floorplan"])[:2]) if "floorplan" in body else 0,
                          core_place=sum(K.leaves(v) for v in body.get("core_place", {}).values()),
@@ -499,24 +535,33 @@ class Extract:
                     groups=dict(sorted(g.items())))
 
 
-def run(plan_path, out, views=(), root=None, sidecar=None):
-    X = Extract(plan_path, views, root or HERE.parents[1], sidecar)
+def write_die(die, out):
+    text = json.dumps(die, indent=1)
+    text = re.sub(r'\n    {\n     "id": (.*?)\n    }', lambda m: "\n    {" + " ".join(x.strip() for x in ('"id": ' + m.group(1)).split("\n")) + "}",
+                  text, flags=re.S)
+    (out / "die_input.json").write_text(text + "\n")
+
+
+def run(plan_path, out, views=(), root=None, sidecar=None, clock_tree=None):
+    X = Extract(plan_path, views, root or HERE.parents[1], sidecar, clock_tree)
     die, types = X.files()
     out = Path(out)
     (out / "types").mkdir(parents=True, exist_ok=True)
     (out / "diecomp").mkdir(exist_ok=True)
     for tn, t in types.items():
         (out / "types" / f"{tn}.json").write_text(json.dumps(t, indent=1) + "\n")
-    text = json.dumps(die, indent=1)
-    text = re.sub(r'\n    {\n     "id": (.*?)\n    }', lambda m: "\n    {" + " ".join(x.strip() for x in ('"id": ' + m.group(1)).split("\n")) + "}",
-                  text, flags=re.S)
-    (out / "die_input.json").write_text(text + "\n")
+    write_die(die, out)
     inp, sha = X.I.load(out / "die_input.json", [str(v) for v in views])
     X.report["input_sha"] = sha
     X.report["unbound_ports"] = len(X.I.unbound(inp))
     if X.lock is not None:
         (out / "diecomp" / "count_align.lock.json").write_text(json.dumps(X.lock, indent=0, sort_keys=True) + "\n")
     full = X.seed(inp)
+    if X.clock_lock is not None:                          # the types the pass covers are decided by the split
+        write_die(X.die, out)
+        inp, sha = X.I.load(out / "die_input.json", [str(v) for v in views])
+        X.report["input_sha"] = sha
+        (out / "diecomp" / "die_clock.lock.json").write_text(json.dumps(X.clock_lock, indent=1) + "\n")
     seed = X.grouped(full)
     blob = json.dumps(seed, separators=(",", ":"), sort_keys=True).encode()
     (out / "diecomp" / "seed.json.gz").write_bytes(gzip.compress(blob, mtime=0))
@@ -531,12 +576,13 @@ def main(argv=None):
     ap.add_argument("--out", required=True)
     ap.add_argument("--views", action="append", default=[])
     ap.add_argument("--root", default=str(HERE.parents[1]))
+    ap.add_argument("--clock-tree", help="die clock tree of the plan: enables the site reservation pass + die clock lock")
     ap.add_argument("--sidecar", help="clock landing sidecar of the plan: enables the landing pass + count-align lock")
     a = ap.parse_args(argv)
     if a.tools and Path(a.tools).resolve() != Path(os.environ.get("DIECOMP_DIE_PLAN_TOOLS", "")).resolve():
         os.environ["DIECOMP_DIE_PLAN_TOOLS"] = a.tools
         os.execv(sys.executable, [sys.executable, "-B", __file__] + sys.argv[1:])
-    X, _, _ = run(a.plan, a.out, a.views, a.root, a.sidecar)
+    X, _, _ = run(a.plan, a.out, a.views, a.root, a.sidecar, a.clock_tree)
     r = dict(X.report)
     r.pop("views")
     r["routes"] = {k: v for k, v in r["routes"].items() if k != "seeded"}

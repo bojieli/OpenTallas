@@ -170,19 +170,31 @@ def lane_variants(inp, seed, root, plan_root, live, K):
             "plus_fixed_cycles": sub(fixed)}
 
 
+def canonical_sites(plan):
+    """reserved site rows: order is not semantic"""
+    for t in plan["partition_types"].values():
+        rows = t.get("clock", {}).get("reserved_sites_um")
+        if rows:
+            rows.sort(key=lambda r: json.dumps(r, sort_keys=True))
+    return plan
+
+
 def run(live_path, input_path, seed_path, plan_root=None, views=(), root=None, outdir=None, lock_path=None):
     import census as C
     import compile as K
     import contract as CT
     import input as I
-    live = json.loads(Path(live_path).read_text())
+    live = canonical_sites(json.loads(Path(live_path).read_text()))
     inp, sha = I.load(input_path, views)
     seed = K.read_json(seed_path)
     root = root or HERE.parents[1]
     lp = Path(lock_path) if lock_path else Path(input_path).parent / "diecomp" / "count_align.lock.json"
     lock = K.read_json(lp) if lp.is_file() else None
+    cp = Path(input_path).parent / "diecomp" / "die_clock.lock.json"
+    clock_lock = K.read_json(cp) if cp.is_file() else None
     plan0 = K.compile_die(inp, seed, root, carry=False, plan_path=plan_root)[0]
-    plan, lag, report, D = K.compile_die(inp, seed, root, carry=True, plan_path=plan_root, lock=lock)
+    plan, lag, report, D = K.compile_die(inp, seed, root, carry=True, plan_path=plan_root, lock=lock, clock_lock=clock_lock)
+    plan = canonical_sites(plan)
     inst_type = {n: i["core"] for n, i in I.instances(inp).items()}
     out, bad, extra = table(live, plan0, plan, K.flat_seed(seed), C, inst_type)
     variants = lane_variants(inp, seed, root, plan_root, live, K)
@@ -197,7 +209,7 @@ def run(live_path, input_path, seed_path, plan_root=None, views=(), root=None, o
         (o / "die_plan.json").write_text(json.dumps(plan, indent=1) + "\n")
         (o / "lag.json").write_text(json.dumps(lag, indent=1, sort_keys=True) + "\n")
         (o / "report.json").write_text(json.dumps(report, indent=1) + "\n")
-    return dict(landing=report.get("landing"), input_sha=sha, categories={k: dict(v) for k, v in out.items() if v}, unreproduced={k: v[:12] for k, v in bad.items()},
+    return dict(landing=report.get("landing"), reserved_sites=report.get("reserved_sites"), input_sha=sha, categories={k: dict(v) for k, v in out.items() if v}, unreproduced={k: v[:12] for k, v in bad.items()},
                 extra_fields=len(extra), extra_sample=extra[:12], lanes=lanes, e0=e0, seed_counts=report["seed_counts"],
                 validate=K.S.validate(copy.deepcopy(plan)), validate_live=K.S.validate(copy.deepcopy(live)))
 
@@ -213,6 +225,7 @@ def render(res):
     lines.append(f"{'TOTAL':30}" + "".join(f"{tot.get(c, 0):8d} {100 * tot.get(c, 0) / n:4.0f}%" for c in CLASSES) + f"{n:9d}")
     lines.append(f"by lane: {json.dumps(res['lanes'])}")
     lines.append(f"landing pass: {json.dumps(res.get('landing'))}")
+    lines.append(f"reserved-sites pass: {json.dumps(res.get('reserved_sites'))}")
     lines.append(f"extra fields compile 0 emits that the plan lacks: {res['extra_fields']} e.g. {res['extra_sample'][:6]}")
     for name, v in res["e0"].items():
         ch = {k: s for k, s in v.items() if s}
