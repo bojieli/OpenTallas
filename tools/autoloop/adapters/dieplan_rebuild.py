@@ -79,12 +79,82 @@ def accumulated(lag, table_path, tn):
     return cur
 
 
-def live_job(status_text, die, tn):
+# COORD / AUTOLOOP lead 12-04: NETPIPE's runs under .../claude/NETPIPE/ with a non-route goal are private measurement copies
+# (never routed or published): they do not hold the type's rebuild.  Everything else does.
+PRIVATE_LANE, PRIVATE_DIR = 'NETPIPE', '/claude/NETPIPE/'
+PRIVATE_GOALS = ('synth', 'floorplan', 'place', 'cts', 'grt')
+PROBE = r'''
+import json, re, subprocess, sys
+tn = sys.argv[1]
+runs = []
+for line in subprocess.run(['ps', '-eo', 'args'], capture_output=True, text=True, check=True).stdout.splitlines():
+    w = line.split()
+    i = next((i for i, x in enumerate(w) if re.search(r'(^|/)run_(kit|arm)\w*\.sh$', x)), None)
+    if i is None or tn not in line:
+        continue
+    script, rest = w[i], w[i + 1:]
+    goals = []
+    if '/run_kit' in '/' + script:
+        goals = rest[1:2]
+    else:
+        try:
+            goals = re.findall(r'run_kit\w*\.sh\s+\S+\s+([A-Za-z_]+)', open(script).read())
+        except OSError:
+            pass
+    runs.append(dict(paths=[x for x in [script] + rest if x.startswith('/')], goals=goals))
+ids = subprocess.run(['docker', 'ps', '-q'], capture_output=True, text=True, check=True).stdout.split()
+mounts = []
+if ids:
+    out = subprocess.run(['docker', 'inspect', '-f', '{{range .Mounts}}{{if .RW}}{{.Source}} {{end}}{{end}}'] + ids,
+                         capture_output=True, text=True, check=True).stdout
+    mounts = [m for m in out.split() if tn in m]
+print(json.dumps(dict(runs=runs, mounts=mounts)))
+'''
+
+
+def probe_runs(host, tn, run=subprocess.run):
+    """the flow runs and read-write container mounts of the type on host; None = could not tell"""
+    try:
+        r = run(['ssh', '-o', 'ControlPath=none', '-o', 'ConnectTimeout=10', host, 'python3 - %s' % Q(tn)], input=PROBE,
+                capture_output=True, text=True, timeout=90)
+        return json.loads(r.stdout) if r.returncode == 0 else None
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return None
+
+
+def private_only(found):
+    """every run seen is NETPIPE's own, with a goal that cannot route; at least one is seen (nothing seen proves nothing)"""
+    if not found or not found.get('runs'):
+        return False
+    for r in found['runs']:
+        if not r['paths'] or not all(PRIVATE_DIR in p for p in r['paths']):
+            return False
+        if not r['goals'] or any(g not in PRIVATE_GOALS for g in r['goals']):
+            return False
+    return all(PRIVATE_DIR in m for m in found.get('mounts', []))
+
+
+def exempt(entry, tn, probe):
+    """a TYPE-STATUS live entry that does not hold the rebuild"""
+    # the loop's own ledger row (type_status shows it when no run is seen): the die/type rebuild lock guards that case
+    if entry.startswith('live: autoloop ') and entry.endswith('(AUTOLOOP)'):
+        return True
+    m = re.fullmatch(r'live: (.+)', entry)
+    if not m or probe is None:
+        return False
+    parts = [re.fullmatch(r'(\S+) \S+ \((\S*)\)', p.strip()) for p in m.group(1).split(';')]
+    if not all(p and p.group(2) == PRIVATE_LANE for p in parts):          # "+N" more runs, another lane, or unknown: held
+        return False
+    return all(private_only(probe(h, tn)) for h in sorted({p.group(1) for p in parts}))
+
+
+def live_job(status_text, die, tn, probe=None):
     """a reason when TYPE-STATUS shows a running job on the type (never duplicate a paid run)"""
     for line in status_text.splitlines():
         c = line.split('\t')
         if len(c) > 2 and c[0] == die and c[1] == tn:
             live = [x for x in c if x == 'RUNNING' or x.startswith('live:') or x.startswith('RUNNING/')]
+            live = [x for x in live if not exempt(x, tn, probe)]
             if live:
                 return 'LIVE-JOB: %s %s has a running job (%s)' % (die, tn, '; '.join(live))
     return ''
@@ -325,7 +395,7 @@ def main(argv=None):
             raise Refuse('CHAIN-LOST: unit %s is gone without a result; inspect %s' % (ch['unit'], state))
         die, tn = resp['die'], resp['type']
         blocks = [x for x in (hold_row(read(os.path.join(COORD, 'lanes/handoff/AUTOLOOP/rebuild-holds.tsv')), die, tn),
-                              live_job(read(os.path.join(COORD, 'lanes/TYPE-STATUS.tsv')), die, tn)) if x]
+                              live_job(read(os.path.join(COORD, 'lanes/TYPE-STATUS.tsv')), die, tn, probe_runs)) if x]
         if blocks and not a.dry:
             raise Refuse(blocks[0])
         cfg = json.load(open(a.config))

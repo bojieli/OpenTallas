@@ -575,6 +575,91 @@ class T(unittest.TestCase):
         e = list(C.load_lock(C.lock_path(str(self.root / "tree"), "QC"), "QC")["entries"].values())[0]
         self.assertEqual((e["x_predicted"], e["x_asbuilt"]["bind_sha"]), (False, "b"))
 
+    def test_fallback_inserter_when_the_generator_refuses_a_stage(self):
+        C.write_json({"schema": C.FAMILIES_SCHEMA, "families": [{"type": "col_x|qc_x", "die": d, "family": "f", "adapter": ["python3", "a.py"],
+                      "fallback": ["python3", "np.py"]} for d in ("QC", "S81")]}, str(self.fam))
+        scripts = []
+        real = self.w.submit
+
+        def submit(d, unit):
+            if "-apply" in unit:
+                scripts.append((d / "apply.sh").read_text())
+                self.w.refuse = set() if "np.py" in scripts[-1] else {"stage"}
+                self.w.reason = "NO-GENERATOR-KNOB: no knob"
+            real(d, unit)
+        self.w.submit = submit
+        lp = self.loop(t="qc_x")
+        self.assertEqual(lp.run(), A.WAIT)
+        self.assertEqual(["np.py" in x for x in scripts], [False, True])
+        self.assertIn("FF:u_t0.xa=stage", lp.st["history"][0]["applied"])
+        self.assertIn("rebuild", self.w.calls)
+        # a held family never reaches the fallback
+        self.w = FakeWorld()
+        scripts.clear()
+        real = self.w.submit
+        self.w.submit = submit
+        lp = self.loop("S81")
+        lp.run()
+        self.assertFalse(any("np.py" in x for x in scripts))
+
+    def test_hub_spec_rewrites_relative_and_absolute_apply_dirs(self):
+        t = Path("/x/tree")
+        for spec in ("python3 a.py rebuild --apply results/o/it0", "python3 b.py --apply /x/tree/results/o/it0"):
+            self.assertTrue(A.hub_spec(spec, "/x/tree/results/o/it0", t, "/hub/apply1").endswith("--apply /hub/apply1"), spec)
+
+    def test_one_rebuild_of_a_type_across_sensors(self):
+        a = self.loop(t="qc_x")
+        self.assertEqual(a.run(), A.WAIT)                           # setup launched: kit h2, unit u1
+        a.save()
+        self.w.unit = "active"
+        other = A.Loop("QC", "qc_x", "/k", "h", self.root / "physical", self.allow, str(self.fam), self.w, self.root / "tree",
+                       coord=self.root / "coord")
+        other.st["x_loop"] = "physloop"
+        self.assertIn("setup loop", other.rebuild_lock())           # the setup kit is still being built
+        self.w.unit, self.w.state = "inactive", "done"
+        self.assertEqual(other.rebuild_lock(), "")                  # finished: the lock is stale
+        other.st.update(step="rebuild", verdict="RUNNING")
+        other.save()
+        self.assertIn("physloop loop", a.rebuild_lock())            # and now the physical loop holds it
+        n = self.w.calls.count("rebuild")
+        a.st.update(step="rebuild", verdict="RUNNING", job=None, new_kit=False)
+        self.assertEqual(a.run(), A.WAIT)
+        self.assertEqual(self.w.calls.count("rebuild"), n)          # second one: in progress, nothing submitted
+        other.st["verdict"] = "STUCK"
+        other.save()
+        self.assertEqual(a.rebuild_lock(), "")
+
+    def test_route_by_construct(self):
+        fam = str(self.root / "r.json")
+        C.write_json({"schema": C.FAMILIES_SCHEMA, "families": [
+            {"type": ".+", "die": "QC", "family": "qc", "adapter": ["q"], "reseat": ["seat"], "fallback": ["np"]},
+            {"type": ".+", "die": "S81", "family": "s", "adapter": ["s"], "reseat": ["seat"]}]}, fam)
+        self.assertEqual([A.route("QC", "x", c, fam) for c in ("reseat", "stage", "multicycle")], [["seat"], ["np"], None])
+        self.assertIsNone(A.route("S81", "col_h9_r0", "reseat", fam))           # held
+        self.assertEqual(A.route("QC", "cbn_q00", "reseat")[-1], "tools/autoloop/adapters/qc.py")
+        self.assertEqual(A.route("QC", "cbn_q00", "stage")[-1], "tools/autoloop/adapters/netpipe.py")
+        self.assertIsNone(A.route("KV", "kv3_pv", "reseat"))
+
+    def test_one_entry_point_and_the_names_physloop_uses(self):
+        src = (Path(A.__file__).resolve().parent.parent / "physloop/physloop.py")
+        if not src.is_file():
+            self.fail("tools/physloop is part of this checkout")
+        import re as R
+        used = set(R.findall(r"\bA\.([A-Za-z_]+)", src.read_text()))
+        self.assertEqual([n for n in sorted(used) if not hasattr(A, n)], [])
+        got = []
+        fake = type(sys)("physloop")
+        fake.main = lambda argv: got.append(argv) or 20
+        real = sys.modules.get("physloop")
+        sys.modules["physloop"] = fake
+        try:
+            rc = A.main(["run", "--sensor", "physical", "--die", "QC", "--type", "t", "--kit", "/k", "--host", "h", "--classify-only"])
+        finally:
+            sys.modules.pop("physloop")
+            if real:
+                sys.modules["physloop"] = real
+        self.assertEqual((rc, got), (20, [["run", "--die", "QC", "--type", "t", "--kit", "/k", "--host", "h", "--classify-only"]]))
+
     def test_stale_paths_is_not_a_pass(self):
         real = self.w.submit
 

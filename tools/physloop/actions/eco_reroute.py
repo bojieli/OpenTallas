@@ -1,0 +1,457 @@
+#!/usr/bin/env python3
+"""eco_reroute: PHYSLOOP action for class DRC-RESIDUAL (few markers, route otherwise complete).
+
+ECO on the EXISTING routed database, no rebuild: copy -> rip the marker nets -> incremental GRT + detail route -> verify
+(post_edit_drc: added markers against the seed, plus the full drt::check_drc count) and climb the ladder until 0 markers:
+  nets  (the nets the markers name) -> box 0.5 um -> box 2 um (neighbours) -> move (shift unfixed std cells, legalise)
+The input is never modified.  Everything is a report: no gate, no publication, no counting.
+
+  eco_reroute.py classify --db R.odb --drc-rpt 5_route_drc.rpt --work DIR [--die D --type T]   -> DIR/phys_request.json
+  eco_reroute.py run      --db R.odb [--drc-rpt R] --work DIR [--kit KITDIR] [--timing]        -> DIR/phys_response.json
+  eco_reroute.py apply    --request phys_request.json --out DIR      (PHYSLOOP registry contract; exit 0 applied, 3 refused)
+  eco_reroute.py verify   --db SEED.odb --edited E.odb --work DIR                              (control (a) / (b))
+  eco_reroute.py plant    --db R.odb --work DIR                                                (control (b): planted short)
+pass = router DRVs 0, no marker added against the seed, no original marker left (post_edit_drc on a clean route reports a few
+standalone-only markers, so the full count alone cannot be 0).
+exit 0 = pass (verify: 0 added) / request written or none needed, 1 = markers remain (STUCK) / added (apply: 3), 2 = error.
+M4 deck line-end markers (merged_drc M4.S.3/4/5) are not router markers: that ladder is tools/die_plan/m4_tip_repair.py."""
+import argparse, collections, hashlib, json, os, re, shlex, shutil, subprocess, sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent.parent / "die_plan"))
+from post_edit_drc import drc_markers          # noqa: E402
+import post_edit_drc                           # noqa: E402
+import eco_loop                                # noqa: E402
+
+OR = post_edit_drc.OR
+MAX_MARKERS = 50
+CLASSES = ("DRC-RESIDUAL", "DRC-PG", "DRC-VIEW-PIN")
+ROUTED = ("6_final.odb", "5_2_route.odb", "5_route.odb")
+LADDER = [("nets", "nets", 0.0), ("box0.5", "box", 0.5), ("box2", "box", 2.0), ("move", "move", 0.5)]
+
+
+def sha(p):
+    h = hashlib.sha256()
+    with open(p, "rb") as f:
+        for b in iter(lambda: f.read(1 << 22), b""):
+            h.update(b)
+    return h.hexdigest()
+
+
+def parse_markers(text):
+    """TritonRoute report -> [{rule, srcs, bbox_um, layer}]"""
+    out = []
+    for e in text.split("violation type: ")[1:]:
+        rule = e.split("\n", 1)[0].strip()
+        s = re.search(r"srcs:\s*(.*)", e)
+        b = re.search(r"bbox\s*=\s*\(\s*([-\d.]+),\s*([-\d.]+)\s*\)\s*-\s*\(\s*([-\d.]+),\s*([-\d.]+)\s*\)\s*on Layer\s+(\S+)", e)
+        if b:
+            out.append({"rule": rule, "srcs": s.group(1).split() if s else [], "bbox_um": [float(b.group(i)) for i in range(1, 5)],
+                        "layer": b.group(5)})
+    return out
+
+
+def write_marks(path, markers):
+    seen, lines = set(), []
+    for m in markers:
+        k = (m["layer"], tuple(m["bbox_um"]), tuple(m["srcs"]))
+        if k not in seen:
+            seen.add(k)
+            lines.append("\t".join([m["layer"]] + ["%.4f" % v for v in m["bbox_um"]] + [" ".join(m["srcs"])]))
+    Path(path).write_text("".join(x + "\n" for x in lines))
+    return len(lines)
+
+
+class Kit:
+    """image, routing layers and DRT args of the kit that made the database (defaults when no --kit)"""
+    def __init__(self, kit, image):
+        self.dir = Path(kit).resolve() if kit else None
+        self.image = image or (eco_loop.kit_image(self.dir) if self.dir else "openroad/orfs:asap7lock")
+        self.vars = {}
+        if self.dir:
+            names = "FASTROUTE_TCL MIN_ROUTING_LAYER MAX_ROUTING_LAYER VIA_IN_PIN_MIN_LAYER VIA_IN_PIN_MAX_LAYER MIN_CLK_ROUTING_LAYER ROUTING_LAYER_ADJUSTMENT SET_RC_TCL RCX_RULES TC_LIB_FILES BC_LIB_FILES".split()
+            sh = "source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1; for v in %s; do echo \"$v=$(make --no-print-directory -s -C /OpenROAD-flow-scripts/flow DESIGN_CONFIG=/work/config.mk print-$v 2>/dev/null | sed -n \"s/^$v *[:=] *//p\" | tail -n 1)\"; done" % " ".join(names)
+            txt = subprocess.run(["docker", "run", "--rm", "--network", "none", "-v", "%s:/work:ro" % self.dir, self.image, "bash", "-lc", sh],
+                                 capture_output=True, text=True, check=True).stdout
+            self.vars = dict(x.split("=", 1) for x in txt.splitlines() if "=" in x and x.split("=", 1)[0] in names)
+
+    def env(self):
+        v, e = self.vars, {}
+        if v.get("MIN_ROUTING_LAYER"):
+            e.update(ER_MIN_LAYER=v["MIN_ROUTING_LAYER"], ER_MAX_LAYER=v["MAX_ROUTING_LAYER"], MIN_ROUTING_LAYER=v["MIN_ROUTING_LAYER"],
+                     MAX_ROUTING_LAYER=v["MAX_ROUTING_LAYER"])
+        if v.get("FASTROUTE_TCL"):          # the variables a platform FASTROUTE_TCL reads (as eco2_run.sh)
+            e.update(ER_FASTROUTE_TCL=v["FASTROUTE_TCL"], MIN_CLK_ROUTING_LAYER=v.get("MIN_CLK_ROUTING_LAYER") or v.get("MIN_ROUTING_LAYER", "M2"),
+                     ROUTING_LAYER_ADJUSTMENT=v.get("ROUTING_LAYER_ADJUSTMENT", ""))
+        a = []
+        for k, f in (("VIA_IN_PIN_MIN_LAYER", "-via_in_pin_bottom_layer"), ("VIA_IN_PIN_MAX_LAYER", "-via_in_pin_top_layer")):
+            if v.get(k):
+                a += [f, v[k]]
+        e["ER_DRT_ARGS"] = " ".join(a)
+        return e
+
+
+def session(kit, db, out, mode, a, extra=None):
+    """one OpenROAD session of eco_reroute.tcl; db -> out/{edited.odb,drt.rpt,facts.tsv,session.log}"""
+    out = Path(out).resolve()
+    out.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(HERE / "eco_reroute.tcl", out / "eco_reroute.tcl")
+    shutil.copy2(HERE.parent.parent / "die_plan" / "clk_freeze.tcl", out / "clk_freeze.tcl")
+    db = Path(db).resolve()
+    env = dict(kit.env(), ER_DB="/db/" + db.name, ER_OUT="/out", ER_MODE=mode, ER_THREADS=str(a.threads), **(extra or {}))
+    sdc = Path(getattr(a, "sdc", None) or "")
+    if sdc.is_file() and kit.vars.get("TC_LIB_FILES") and mode not in ("facts", "plant"):
+        shutil.copy2(sdc, out / "kit.sdc")
+        env.update(ER_SDC="/out/kit.sdc", ER_LIBS=kit.vars["TC_LIB_FILES"])
+    cmd = ["docker", "run", "--rm", "--network", "none", "--cpus=%s" % a.threads, "--memory=%sg" % a.mem, "--memory-swap=%sg" % a.mem,
+           "--user", "%d:%d" % (os.getuid(), os.getgid()), "-v", "%s:/db:ro" % db.parent, "-v", "%s:/out" % out]
+    if kit.dir:
+        cmd += ["-v", "%s:/work:ro" % kit.dir]
+    for k, v in env.items():
+        cmd += ["-e", "%s=%s" % (k, v)]
+    cmd += [kit.image, OR, "-threads", str(a.threads), "-no_init", "-exit", "/out/eco_reroute.tcl"]
+    with open(out / "session.log", "w") as f:
+        rc = subprocess.run(cmd, stdout=f, stderr=subprocess.STDOUT).returncode
+    log = (out / "session.log").read_text(errors="replace")
+    return rc, log
+
+
+def full_check(kit, db, a):
+    return post_edit_drc.check(str(Path(db).resolve()), kit.image, str(a.threads), str(a.mem))
+
+
+def still_there(markers, originals):
+    """markers of a full check that sit on an original route marker (same layer, boxes intersect)"""
+    def hit(a, b):
+        p, q = a["bbox_um"], b["bbox_um"]
+        return a["layer"] == b["layer"] and p[0] <= q[2] and q[0] <= p[2] and p[1] <= q[3] and q[1] <= p[3]
+    return [m for m in markers if any(hit(m, o) for o in originals)]
+
+
+def totals(text):
+    return dict(collections.Counter(m["rule"] + " " + m["layer"] for m in parse_markers(text)))
+
+
+def classify_facts(rows):
+    """marker facts -> class per marker, by the PHYSLOOP table"""
+    out = []
+    for r in rows:
+        kinds = r["kinds"]
+        if r["macros"] and any(k.endswith(":macro") or k in ("net:signal-macro", "obstruction") or k.startswith("blockage") for k in kinds):
+            c = "DRC-VIEW-PIN"
+        elif "net:pg" in kinds:
+            c = "DRC-PG"
+        else:
+            c = "DRC-RESIDUAL"
+        out.append(c)
+    return out
+
+
+def facts(kit, db, markers, out, a):
+    out = Path(out).resolve()
+    out.mkdir(parents=True, exist_ok=True)
+    write_marks(out / "marks.tsv", markers)
+    rc, log = session(kit, db, out, "facts", a, {"ER_MARKS": "/out/marks.tsv"})
+    if rc:
+        raise SystemExit("eco_reroute: facts session rc %d (%s/session.log)" % (rc, out))
+    rows = []
+    for l in (out / "facts.tsv").read_text().splitlines():
+        k, layer, x0, y0, x1, y1, kinds, macros, fixed, movable, nets = (l.split("\t") + [""] * 11)[:11]
+        rows.append({"layer": layer, "bbox_um": [float(x0), float(y0), float(x1), float(y1)], "kinds": [x for x in kinds.split(",") if x],
+                     "macros": [x for x in macros.split(",") if x], "fixed_cells": int(fixed or 0), "movable_cells": int(movable or 0),
+                     "nets": [x for x in nets.split(",") if x]})
+    return rows
+
+
+def cmd_classify(a):
+    work = Path(a.work).resolve()
+    work.mkdir(parents=True, exist_ok=True)
+    text = Path(a.drc_rpt).read_text(errors="replace")
+    ms = parse_markers(text)
+    if not ms:
+        print("CLASSIFY markers 0: no request")
+        return 0
+    req = {"schema": "physloop.request.v1", "die": a.die, "type": a.type, "plan": "", "iter": 0,
+           "kit": {"host": os.uname().nodename, "dir": str(a.kit or ""), "stage": "route", "db": str(Path(a.db).resolve()), "db_sha": sha(a.db), "rt": ""},
+           "sensor": {"kind": "drt", "reports": [{"path": str(Path(a.drc_rpt).resolve()), "sha": sha(a.drc_rpt)}], "overflow_total": 0,
+                      "markers_total": len(ms), "by_rule": totals(text)}, "requests": []}
+    if len(ms) > MAX_MARKERS:
+        req["requests"].append({"id": "p001", "class": "DRC-MASS", "action": "congestion-reclassify", "evidence": {}, "ask": {}, "alternatives": []})
+    else:
+        kit = Kit(a.kit, a.image)
+        rows = facts(kit, a.db, ms, work / "facts", a)
+        by = collections.defaultdict(list)
+        for m, r, c in zip(ms, rows, classify_facts(rows)):
+            by[c].append({"rule": m["rule"], "layer": m["layer"], "bbox_um": m["bbox_um"],
+                          "shapes": {"srcs": m["srcs"], "kinds": r["kinds"], "macros": r["macros"], "fixed_cells": r["fixed_cells"], "movable_cells": r["movable_cells"]}})
+        for i, (c, mk) in enumerate(sorted(by.items())):
+            bb = [min(x["bbox_um"][0] for x in mk), min(x["bbox_um"][1] for x in mk), max(x["bbox_um"][2] for x in mk), max(x["bbox_um"][3] for x in mk)]
+            req["requests"].append({"id": "p%03d" % (i + 1), "class": c, "region": {"bbox_um": bb}, "evidence": {"markers": mk}, "action": "eco_reroute",
+                                    "ask": {}, "alternatives": []})
+    (work / "phys_request.json").write_text(json.dumps(req, indent=1) + "\n")
+    print("CLASSIFY markers %d classes %s -> %s" % (len(ms), {r["class"]: len(r["evidence"].get("markers", [])) for r in req["requests"]}, work / "phys_request.json"))
+    return 0
+
+
+def timing(kit, db, sdc, out, a):
+    """TT setup / FF hold WNS (ps) on the kit SDC + in-session extraction; information only"""
+    out = Path(out).resolve()
+    out.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(HERE / "timing.tcl", out / "timing.tcl")
+    res = {}
+    for name, libs, delay in (("tt_setup", "TC_LIB_FILES", "max"), ("ff_hold", "BC_LIB_FILES", "min")):
+        if not (kit.vars.get(libs) and kit.vars.get("RCX_RULES") and kit.vars.get("SET_RC_TCL") and sdc):
+            return {"note": "not measured: kit libs / RCX rules / SDC not available"}
+        db, s = Path(db).resolve(), Path(sdc).resolve()
+        cmd = ["docker", "run", "--rm", "--network", "none", "--memory=%sg" % a.mem, "--user", "%d:%d" % (os.getuid(), os.getgid()),
+               "-v", "%s:/db:ro" % db.parent, "-v", "%s:/sdc:ro" % s.parent, "-v", "%s:/out" % out, "-v", "%s:/work:ro" % kit.dir]
+        for k, v in (("ER_LIBS", kit.vars[libs]), ("ER_DB", "/db/" + db.name), ("ER_SDC", "/sdc/" + s.name), ("ER_DELAY", delay),
+                     ("ER_SETRC", kit.vars["SET_RC_TCL"]), ("ER_RCX", kit.vars["RCX_RULES"])):
+            cmd += ["-e", "%s=%s" % (k, v)]
+        p = subprocess.run(cmd + [kit.image, OR, "-threads", str(a.threads), "-no_init", "-exit", "/out/timing.tcl"], capture_output=True, text=True)
+        (out / (name + ".log")).write_text(p.stdout + p.stderr)
+        m = re.search(r"ER TIMING \w+ wns (\S+) tns (\S+)", p.stdout)
+        res[name] = {"wns_ps": float(m.group(1)), "tns_ps": float(m.group(2))} if m else {"error": "rc %d (%s)" % (p.returncode, out / (name + ".log"))}
+    return res
+
+
+def cmd_run(a):
+    work = Path(a.work).resolve()
+    work.mkdir(parents=True, exist_ok=True)
+    req_sha, rid = "", "p001"
+    if a.request:
+        r = json.loads(Path(a.request).read_text())
+        req_sha, rid = sha(a.request), r["requests"][0]["id"]
+        a.db = a.db or r["kit"]["db"]
+        if os.path.basename(a.db or "") not in ROUTED and "--db" not in sys.argv:
+            a.db = kit_files(a.kit or r["kit"]["dir"])[0]
+        if not a.db:
+            raise SystemExit("eco_reroute: the request's kit has no routed database")
+        a.drc_rpt = a.drc_rpt or r["sensor"]["reports"][0]["path"]
+        a.kit = a.kit or r["kit"]["dir"] or None
+    if a.kit and not a.sdc:
+        a.sdc = kit_files(a.kit)[2] or None
+    before = sha(a.db)
+    seed = work / "seed.odb"
+    if not seed.is_file():
+        shutil.copy2(a.db, seed)
+    kit = Kit(a.kit, a.image)
+    cached = work / "seed_check.rpt"          # of work/seed.odb, only ever written here: a re-run in the same --work keeps it
+    seed_rpt = cached.read_text() if cached.is_file() else full_check(kit, seed, a)
+    cached.write_text(seed_rpt)
+    route_ms = parse_markers(Path(a.drc_rpt).read_text(errors="replace")) if a.drc_rpt else []
+    # the router's own report is the DRC of record; a standalone check_drc also marks same-net line ends on a clean route
+    # (post_edit_drc), so without a report the check's markers are the originals
+    originals = route_ms or parse_markers(seed_rpt)
+    targets = list(originals)
+    res = {"seed": {"db": str(a.db), "sha": before, "route_report_markers": len(route_ms), "check_drc_markers": len(parse_markers(seed_rpt)),
+                    "by_rule": totals(seed_rpt)}, "passes": []}
+    print("SEED route report %d, check_drc %d %s" % (len(route_ms), len(parse_markers(seed_rpt)), totals(seed_rpt)), flush=True)
+    if not originals:
+        status, reason = "ALREADY", "seed has 0 markers"
+    elif len(originals) > MAX_MARKERS:
+        status, reason = "REFUSED", "NOT-MY-CLASS"
+    else:
+        status, reason = "REFUSED", "STUCK"
+        best_db, best_n = seed, len(originals)
+        for name, mode, margin in [x for x in LADDER if x[0] in a.rungs.split(",")]:
+            d = work / ("rung_" + name)
+            d.mkdir(exist_ok=True)
+            write_marks(d / "marks.tsv", targets)
+            shutil.copy2(best_db, d / "in.odb")
+            rc, log = session(kit, d / "in.odb", d, mode, a, {"ER_MARKS": "/out/marks.tsv", "ER_MARGIN_UM": str(margin), "ER_END_ITER": str(a.end_iter)})
+            m = re.search(r"^ER RESULT (.*)$", log, re.M)
+            p = {"rung": name, "rc": rc, "session": m.group(1) if m else "", "dir": str(d)}
+            res["passes"].append(p)
+            if rc or not (d / "edited.odb").is_file():
+                print("RUNG %s: no result rc %d %s" % (name, rc, p["session"]), flush=True)
+                (d / "in.odb").unlink()
+                continue
+            new = full_check(kit, d / "edited.odb", a)
+            (d / "check.rpt").write_text(new)
+            added = drc_markers(new) - drc_markers(seed_rpt)
+            dm = re.search(r"drvs (\d+)", p["session"])
+            n, drvs = len(parse_markers(new)), int(dm.group(1)) if dm else -1
+            added_n, orig_left = sum(added.values()), still_there(parse_markers(new), originals)
+            p.update(drt_drvs=drvs, check_drc_markers=n, added_vs_seed=added_n, original_left=len(orig_left), by_rule=totals(new), edited=str(d / "edited.odb"))
+            (d / "in.odb").unlink()
+            print("RUNG %s: drt %d, check_drc %d, added vs seed %d, original left %d | %s" % (name, drvs, n, added_n, len(orig_left), p["session"]), flush=True)
+            if drvs == 0 and added_n == 0 and not orig_left:
+                status, reason, best_db, best_n = "APPLIED", "0 route markers, 0 added at rung " + name, d / "edited.odb", 0
+                break
+            drt_ms = parse_markers((d / "drt.rpt").read_text(errors="replace") if (d / "drt.rpt").is_file() else "")
+            left = drt_ms + still_there(parse_markers(new), originals) + parse_markers("".join(post_edit_drc.raw_entries(new, added)))
+            if left:
+                targets = left
+            score = max(drvs, len(orig_left) + added_n)
+            if score >= 0 and score < best_n:
+                best_db, best_n = d / "edited.odb", score
+        res["best"] = {"db": str(best_db), "markers": best_n}
+        if status != "APPLIED":
+            rows = facts(kit, best_db, targets, work / "stuck_facts", a)
+            res["stuck"] = [{"class": c, **r} for r, c in zip(rows, classify_facts(rows))]
+            reason = "STUCK: " + ", ".join("%s x%d" % kv for kv in collections.Counter(x["class"] for x in res["stuck"]).items())
+    final = Path(res.get("best", {}).get("db", seed))
+    if a.timing:
+        sdc = a.sdc or ""
+        res["timing_info"] = {"basis": "kit SDC + in-session extraction, NOT sign-off", "seed": timing(kit, seed, sdc, work / "timing_seed", a)}
+        if final != seed:
+            res["timing_info"]["edited"] = timing(kit, final, sdc, work / "timing_edited", a)
+    after = sha(a.db)
+    resp = {"schema": "physloop.response.v1", "request_sha": req_sha,
+            "results": [{"id": rid, "status": status, "reason": reason, "tool": {"path": "tools/physloop/actions/eco_reroute.py", "args": sys.argv[1:]},
+                         "abs": {}, "monotone": {"checked": False, "violations": []}}],
+            "outputs": [{"path": str(final), "sha_before": before, "sha_after": sha(final)}],
+            "input_unchanged": after == before, "eco": res, "verify": {"kind": "eco_drc", "spec": ""}}
+    out = Path(a.response) if a.response else work / "phys_response.json"
+    out.write_text(json.dumps(resp, indent=1) + "\n")
+    print("ECO_REROUTE %s %s -> %s" % (status, reason, out), flush=True)
+    return 0 if status in ("APPLIED", "ALREADY") else 1
+
+
+def kit_files(kit):
+    """-> (routed db, route DRC report, kit sdc) of a kit directory; "" where the kit has none"""
+    def newest(*pats):
+        for pat in pats:
+            hit = sorted(Path(kit).glob(pat), key=lambda p: p.stat().st_mtime)
+            if hit:
+                return str(hit[-1])
+        return ""
+    return (newest(*["run/results/asap7/*/base/" + n for n in ROUTED]), newest("run/reports/asap7/*/base/5_route_drc.rpt"),
+            newest("run/results/asap7/*/base/5_1_grt.sdc"))
+
+
+SSH = ["ssh", "-o", "ControlPath=none", "-o", "ConnectTimeout=20"]
+
+
+def remote_host(host):
+    """the ssh alias of the kit's host when it is not this machine, else "" (the driver calls adapters on the hub)"""
+    if not host:
+        return ""
+    name = subprocess.run(SSH + ["-n", host, "hostname"], capture_output=True, text=True, timeout=60).stdout.strip()
+    if not name:
+        raise SystemExit("eco_reroute: cannot reach kit host %s" % host)
+    return "" if name == os.uname().nodename else host
+
+
+def routed_on(host, kdir):
+    """does the kit on that host hold a routed database?"""
+    if not kdir:
+        return False
+    pats = " ".join(shlex.quote(kdir) + "/run/results/asap7/*/base/" + n for n in ROUTED)
+    p = subprocess.run(SSH + ["-n", host, "ls -d %s 2>/dev/null | head -1; true" % pats], capture_output=True, text=True, timeout=120)
+    if p.returncode:
+        raise SystemExit("eco_reroute: cannot list the kit on %s" % host)
+    return bool(p.stdout.strip())
+
+
+def apply_remote(a, req, host, out):
+    """copy this tool + the request to the kit host, run apply there under ot-run on that host, fetch the response"""
+    tag = "%s_%s_i%s" % (req["die"] or "die", req["type"] or "type", req.get("iter", 0))
+    rd = "/srv/%s/claude/PHYSLOOP/drcres/auto/%s" % ("opentallas-scratch3" if host == "epyc2" else "opentallas-scratch2", re.sub(r"\W", "_", tag))
+    tools = HERE.parent.parent
+    files = ["die_plan/post_edit_drc.py", "die_plan/eco_loop.py", "die_plan/clk_freeze.tcl", "physloop/actions/eco_reroute.py",
+             "physloop/actions/eco_reroute.tcl", "physloop/actions/timing.tcl"]
+    tar = subprocess.run(["tar", "-C", str(tools), "-cf", "-"] + files, capture_output=True, check=True).stdout
+    subprocess.run(SSH + [host, "mkdir -p %s/tools && tar -C %s/tools -xf -" % (rd, rd)], input=tar, check=True)
+    subprocess.run(SSH + [host, "cat > %s/phys_request.json" % rd], input=Path(a.request).read_bytes(), check=True)
+    cmd = ("python3 -u -I %s/tools/physloop/actions/eco_reroute.py apply --local --request %s/phys_request.json --out %s/out --threads %d --mem %d"
+           " --end-iter %d --rungs %s%s" % (rd, rd, rd, a.threads, a.mem, a.end_iter, a.rungs, " --timing" if a.timing else ""))
+    # ot-run pins to the kit host: the routed database is host-local
+    rc = subprocess.run(SSH + ["-n", host, "cd %s && $HOME/.local/bin/ot-run --mem %d --threads %d --hosts $(hostname) --dir %s -- %s"
+                              % (rd, a.mem + 4, a.threads, rd, cmd)]).returncode
+    got = subprocess.run(SSH + ["-n", host, "cat %s/out/phys_response.json" % rd], capture_output=True)
+    if rc not in (0, 3) or got.returncode:
+        print("eco_reroute: remote apply on %s rc %s (%s)" % (host, rc, rd), file=sys.stderr)
+        return 2
+    resp = json.loads(got.stdout)
+    resp["remote"] = {"host": host, "dir": rd}
+    (out / "phys_response.json").write_text(json.dumps(resp, indent=1) + "\n")
+    return rc
+
+
+def cmd_apply(a):
+    """the registry entry: one ECO ladder over the kit's routed database answers every DRC marker entry of the request"""
+    req = json.loads(Path(a.request).read_text())
+    out = Path(a.out).resolve()
+    out.mkdir(parents=True, exist_ok=True)
+    mine = [q for q in req["requests"] if q["class"] in CLASSES]
+    host = "" if a.local or not mine else remote_host(req["kit"].get("host", ""))
+    kdir = a.kit or req["kit"].get("dir") or ""
+    # only a ROUTED database counts (the classifier's request may name the GRT one); a refusal needs no heavy job: only a kit
+    # that has a routed database is worked on, on its own host
+    named = req["kit"].get("db") or ""
+    named = named if os.path.basename(named) in ROUTED else ""
+    if host and (named or routed_on(host, kdir)):
+        return apply_remote(a, req, host, out)
+    found = kit_files(kdir) if kdir and not host else ("", "", "")
+    a.db = "" if host else (a.db or named or found[0])
+    a.drc_rpt, a.sdc, a.kit = a.drc_rpt or found[1], a.sdc or found[2], kdir or None
+    results = {q["id"]: ("REFUSED", "NOT-MY-CLASS: %s" % q["class"]) for q in req["requests"]}
+    run = None
+    if mine and not (a.db and Path(a.db).is_file()):
+        results.update({q["id"]: ("REFUSED", "NO-TOOL: no routed database in the kit (route unfinished)") for q in mine})
+    elif mine:
+        a.work, a.response = str(out / "eco"), str(out / "eco" / "phys_response.json")
+        a.request_in, a.request = a.request, None
+        cmd_run(a)
+        a.request = a.request_in
+        run = json.loads(Path(a.response).read_text())
+        st, why = run["results"][0]["status"], run["results"][0]["reason"]
+        results.update({q["id"]: (st, why) for q in mine})
+    resp = {"schema": "physloop.response.v1", "request_sha": hashlib.sha256(json.dumps(req, sort_keys=True, separators=(",", ":")).encode()).hexdigest()[:12],
+            "die": req["die"], "type": req["type"], "iter": req.get("iter", 0),
+            "results": [{"id": i, "status": st, "reason": why, "tool": {"path": "tools/physloop/actions/eco_reroute.py", "args": sys.argv[1:]},
+                         "abs": {}, "monotone": {"checked": False, "violations": []}} for i, (st, why) in results.items()],
+            "outputs": run["outputs"] if run else [], "verify": {"kind": "eco_drc", "spec": ""}}
+    if run:
+        resp["eco"] = run["eco"]
+        resp["input_unchanged"] = run["input_unchanged"]
+    (out / "phys_response.json").write_text(json.dumps(resp, indent=1) + "\n")
+    return 3 if any(r["status"] == "REFUSED" for r in resp["results"]) else 0
+
+
+def cmd_verify(a):
+    kit = Kit(a.kit, a.image)
+    work = Path(a.work).resolve()
+    work.mkdir(parents=True, exist_ok=True)
+    seed, new = full_check(kit, a.db, a), full_check(kit, a.edited, a)
+    (work / "seed_check.rpt").write_text(seed)
+    (work / "edited_check.rpt").write_text(new)
+    added = drc_markers(new) - drc_markers(seed)
+    res = {"seed_markers": len(parse_markers(seed)), "edited_markers": len(parse_markers(new)), "added": sum(added.values()),
+           "added_list": sorted(added.elements())[:20]}
+    (work / "verify.json").write_text(json.dumps(res, indent=1) + "\n")
+    print("VERIFY seed %(seed_markers)d edited %(edited_markers)d added %(added)d" % res)
+    return 1 if added else 0
+
+
+def cmd_plant(a):
+    kit = Kit(a.kit, a.image)
+    rc, log = session(kit, a.db, a.work, "plant", a)
+    print("".join(x + "\n" for x in log.splitlines() if x.startswith("ER ") or "Error" in x), end="")
+    return 0 if rc == 0 else 2
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("op", choices=("classify", "run", "apply", "verify", "plant"))
+    for f in ("db", "edited", "drc-rpt", "kit", "image", "sdc", "request", "response", "out", "work"):
+        ap.add_argument("--" + f)
+    ap.add_argument("--die", default="")
+    ap.add_argument("--type", default="")
+    ap.add_argument("--rungs", default=",".join(x[0] for x in LADDER))
+    ap.add_argument("--end-iter", type=int, default=64)
+    ap.add_argument("--threads", type=int, default=8)
+    ap.add_argument("--mem", type=int, default=48)
+    ap.add_argument("--timing", action="store_true")
+    ap.add_argument("--local", action="store_true", help="apply: this machine holds the kit (set by the remote form)")
+    a = ap.parse_args(argv)
+    if not (a.out if a.op == "apply" else a.work) or (a.op == "apply" and not a.request):
+        ap.error("apply needs --request and --out; every other op needs --work")
+    return {"classify": cmd_classify, "run": cmd_run, "apply": cmd_apply, "verify": cmd_verify, "plant": cmd_plant}[a.op](a)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

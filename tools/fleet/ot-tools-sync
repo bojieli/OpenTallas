@@ -1676,6 +1676,7 @@ def materialize_only(shas, hosts=(), runner=None):
             failed = True
             continue
         prev = current()
+        held = 0
         for h in hosts:
             hm = f"{RT}/{name}.materialized"
             hpre = False
@@ -1692,13 +1693,16 @@ def materialize_only(shas, hosts=(), runner=None):
                 if not good and not hpre:
                     run(SSH + [h, f"rm -f {hm}"], input="")
                 lines.append(f"{name} {h} " + (("present" if had else "copied") if good else f"FAILED {note}"))
-                failed |= not good
+                # a host under its disk floor is a warning here as in sync (11-18): the qualifier runs that host's checks on their alternates
+                failed |= not good and not note.startswith("SKIP ")
+                held += good
             except Exception as e:
                 if not hpre:
                     try: run(SSH + [h, f"rm -f {hm}"], input="")
                     except Exception: pass
                 lines.append(f"{name} {h} FAILED {type(e).__name__}: {str(e)[:160]}")
                 failed = True
+        failed |= bool(hosts) and not held                  # no host at all holds the snapshot
     return lines, failed
 
 

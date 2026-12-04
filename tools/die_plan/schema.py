@@ -1905,6 +1905,13 @@ SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["p
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["dly_alt_pol"] = {
     "oneOf": [{"type": "boolean"}, {"type": "object", "additionalProperties": False,
                                      "properties": {"min_d": {"type": "integer", "minimum": 2}}}]}
+# AUTOLOOP MCP (rows_autoloop_lane.py scope mcp:): multicycle access between EXISTING registers (form A); gen_phys writes
+# set_multicycle_path setup c / hold c-1 into constraint.sdc through tools/diecomp/constructs/emit.py; absent = unchanged
+_MCP_GLOBS = {"type": "array", "minItems": 1, "items": {"type": "string", "pattern": r"^[A-Za-z0-9_.$*]+(/[A-Za-z0-9_.$*]+)?$"}}
+SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["mcp"] = {
+    "type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["name", "c", "from", "to"],
+        "properties": {"name": {"type": "string", "minLength": 1}, "c": {"type": "integer", "minimum": 2, "maximum": 16},
+                       "from": _MCP_GLOBS, "to": _MCP_GLOBS}}}
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["relay_depth"] = {
     "type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["inst", "D"],
         "properties": {"inst": {"type": "string", "minLength": 1}, "port": {"type": "string"},

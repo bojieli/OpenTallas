@@ -210,3 +210,19 @@ def test_netcheck_port_nets_opt_in_only():
     assert "port net on" not in on and "non-data net" in on and "clock pin" in on
     with pytest.raises(SystemExit):
         R.main(["--base", "x", "--kit", "x", "--name", "x", "--out", "x", "--allow-port-nets"])
+
+
+def test_out_pad_rows_and_flags(tmp_path):
+    R = _supplied_module()
+    f = tmp_path / "p.tsv"
+    f.write_text("out:ad_o[0]\t3\nu_a/D\t1\n")
+    assert R.read_pad_table(f) == [("out:ad_o[0]", 3), ("u_a/D", 1)]
+    assert "string match out:* $pin" in R.NETCHECK
+    tt = tmp_path / "ep_tt.tsv"
+    tt.write_text("endpoint\ttt_setup_slack_ps\nu_a/D\t500.0\n")
+    assert R.supplied_room(tt, [("out:ad_o[0]", 3), ("u_a/D", 1)], 0.0, 40.0) == []
+    ins = (Path(R.__file__).parent / "post_route_drv" / "hold_eco_internal_insert.tcl").read_text()
+    for need in ("OT_HEI_OUTFAN", "feeds a clock pin", "is a clock/START/strap/reset port", "$obt disconnect"):
+        assert need in ins
+    with pytest.raises(SystemExit):
+        R.main(["--base", "x", "--kit", "x", "--name", "x", "--out", "x", "--allow-port-nets"])

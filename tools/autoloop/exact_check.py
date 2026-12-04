@@ -25,6 +25,10 @@ cut_response "exact" block (v1 keys + x_ extensions); in every argv / path {root
                                                     "top":name,"sed":[[regex,repl]]}}
   x_consumers           [{"scope":regex over lag scopes,"type":"json_delta","off":f,"on":f,"keys":regex,"ignore":regex}
                          | {"scope":regex,"type":"argv","argv":[..],"mutation":[..]}]
+  x_mcp                 [{"name","spec": exact_mcp.py spec}] multicycle exceptions (results with x_action mcp): layer
+                        "mcp" runs the enable lint per spec; its mutations and coverage cells are taken over.  A response
+                        whose applied results are ALL mcp has no stage: structural / consumers / bench / asbuilt do not
+                        apply (netlist unchanged, off identity still required).
   x_unobserved          [{"member","consumer","why"}] cells the family knows no run observes: listed UNOBSERVED, so the
                         verdict is CHECK-BLIND at best, never PASS
   x_verdict             {"pass_re","fail_re"} for bench_off / bench_on logs;  x_run {"mem","threads","disk","hosts"}
@@ -730,12 +734,45 @@ def check_response(response, out, root=None, runner=None, jobs=4, evidence=None,
     return check(Ctx(response, out, root, runner, jobs, evidence, lag_v1))
 
 
+# ------------------------------------------------------------------------------------------------ multicycle
+def mcp_layer(ctx):
+    """-> (layer, mutations, coverage cells).  PASS only if every spec's lint says PASS; a counterexample is FAIL; anything
+    else (not proven, not run) is CHECK-BLIND."""
+    import exact_mcp as MC
+    runs, muts, cells, errs, verdicts = [], [], [], [], []
+    for item in ctx.exact['x_mcp']:
+        out = ctx.out / 'mcp' / re.sub(r'[^\w.-]+', '_', item['name'])
+        r = run_bench(ctx, 'mcp:%s' % item['name'],
+                      ['{python}', str(Path(MC.__file__).resolve()), 'lint', '--spec', item['spec'], '--out', str(out)],
+                      res=dict(mem=48, disk=10))
+        runs.append(r)
+        f = out / 'mcp.json'
+        j = json.loads(f.read_text()) if f.is_file() else None
+        if j is None:
+            verdicts.append('CHECK-BLIND')
+            errs.append('%s: the lint did not run (%s)' % (item['name'], r.get('tail') or r.get('detail')))
+            continue
+        verdicts.append({'PASS': 'PASS', 'REFUSED': 'FAIL'}.get(j['verdict'], 'CHECK-BLIND'))
+        errs += ['%s: %s: %s' % (item['name'], j['verdict'], x) for x in j['reasons']]
+        muts += [dict(layer='mcp', name='%s:%s' % (item['name'], m['name']), expect='FAIL', verdict=m['verdict'] if
+                      m['verdict'] in ('PASS', 'FAIL') else 'ERROR', log=m['log']) for m in j['mutations']]
+        cells += [dict(entry='mcp:%s' % item['name'], member=c['member'], consumer=c['mutation'], fed=True,
+                       observed_by=[c['mutation']] if c['status'] == 'OBSERVED' else [], status=c['status'])
+                  for c in j['coverage']]
+    worst = 'FAIL' if 'FAIL' in verdicts else 'CHECK-BLIND' if 'CHECK-BLIND' in verdicts or not verdicts else 'PASS'
+    return dict(verdict=worst, errors=errs, runs=runs), muts, cells
+
+
 # ------------------------------------------------------------------------------------------------ the check
 def check(ctx, only=None):
     layers, muts = {}, []
     want = only or ['off_identity', 'structural', 'consumers', 'bench']
     instage = bool(ctx.exact.get('x_instage'))
     applied = [r for r in ctx.resp.get('results', []) if r.get('status') in ('APPLIED', 'WIDENED')]
+    mcp_only = bool(applied) and all(r.get('x_action') == 'mcp' for r in applied)
+    mcp_cells = []
+    if mcp_only and not only:
+        want = ['off_identity']
     errs = []
     if not applied:
         errs.append('NOTHING-APPLIED: no result with status APPLIED / WIDENED')
@@ -779,6 +816,15 @@ def check(ctx, only=None):
             if name in want:
                 layers[name], m = guard(name, fn)
                 muts += m
+        if any(r.get('x_action') == 'mcp' for r in applied) and not only:
+            if not ctx.exact.get('x_mcp'):
+                layers['mcp'] = dict(verdict='FAIL', errors=['NO-MCP-SPEC: a multicycle result without an x_mcp lint spec'])
+            else:
+                try:
+                    layers['mcp'], m, mcp_cells = mcp_layer(ctx)
+                    muts += m
+                except Exception as e:                       # a layer that cannot run never passes
+                    layers['mcp'] = dict(verdict='FAIL', errors=['ERROR: %s: %s' % (type(e).__name__, str(e)[:900])])
         if instage:
             layers['boundary'] = guard('boundary', lambda: instage_boundary(ctx, lags))[0]
             if not ctx.exact.get('x_identity'):          # the knob absent IS the leaf default: BOUND-DIFF guards that
@@ -812,7 +858,8 @@ def check(ctx, only=None):
         cells = COV.without_netlist(resp_lags=ctx.resp, bench_muts=bm, spec_muts=spec_muts)
     if instage and ctx.cover.get('instage') is not None:
         cells = instage_cells(ctx, lags, layers, muts)
-    if not errs and not only:                               # DIECOMP v1.4: lag is measured, not predicted
+    cells = list(cells) + mcp_cells
+    if not errs and not only and not mcp_only:              # DIECOMP v1.4: lag is measured, not predicted
         import exact_asbuilt
         layers['asbuilt'], more = exact_asbuilt.judge(ctx, lags, layers, muts, run_bench)
         cells = list(cells) + more
@@ -827,6 +874,8 @@ def check(ctx, only=None):
     if (verdict == 'FAIL' and not errs and not merr and not blind and layers.get('reseat_netlist', {}).get('verdict') == 'PENDING'
             and all(v['verdict'] == 'PASS' for k, v in layers.items() if k != 'reseat_netlist')):
         verdict = 'PENDING'                              # a check not run yet: never PASS, not a defect (DIECOMP v1.7)
+    if layers.get('mcp', {}).get('verdict') == 'CHECK-BLIND' and not errs:
+        verdict = 'CHECK-BLIND'                          # an enable lint that proved nothing: never PASS
     if layers.get('structural', {}).get('x_clock_untraced') and not errs:
         verdict = 'CHECK-BLIND'                          # a sink clock not proven to be the latch clock: nothing to judge by
     if only and verdict == 'PASS':

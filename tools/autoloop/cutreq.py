@@ -275,7 +275,8 @@ def check_response(resp, req=None):
     for i, o in enumerate(resp.get("outputs") if isinstance(resp.get("outputs"), list) else []):
         _obj(errs, "outputs[%d]" % i, o, {"path": "nstr", "sha_before": "str", "sha_after": "str"})
     ex = resp.get("exact")
-    if isinstance(ex, dict) and (changed or ex):
+    # an empty exact block = no proof offered: legal (the driver records equivalence PENDING); a given block must be whole
+    if isinstance(ex, dict) and ex:
         _obj(errs, "exact", ex, {"bench_off": "argv", "bench_on": "argv", "mutations": "list", "lag_table": "nstr"})
         muts = ex.get("mutations") if isinstance(ex.get("mutations"), list) else []
         if changed and not muts:
@@ -722,7 +723,7 @@ def load_families(path=FAMILIES_JSON):
         _schema(errs, reg, FAMILIES_SCHEMA)
         for i, f in enumerate(reg.get("families") if isinstance(reg.get("families"), list) else []):
             p = "families[%d]" % i
-            if _obj(errs, p, f, {"type": "nstr", "die": "die", "family": "nstr", "adapter": "argv", "priority?": "int"}) and isinstance(f.get("type"), str):
+            if _obj(errs, p, f, {"type": "nstr", "die": "die", "family": "nstr", "adapter": "argv", "priority?": "int", "fallback?": "argv", "reseat?": "argv"}) and isinstance(f.get("type"), str):
                 try:
                     re.compile(f["type"])
                 except re.error as e:

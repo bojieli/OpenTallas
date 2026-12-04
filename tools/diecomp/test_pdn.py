@@ -2,6 +2,8 @@
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import pdn  # noqa: E402
 import pg_union as U  # noqa: E402
@@ -37,10 +39,17 @@ END mix
 
 def plan(orient="R0"):
     grid = [dict(layer="M8", width_um=0.48, pitch_um=4.32, offset_um=1.2), dict(layer="M9", width_um=4.0, pitch_um=34.56, offset_um=8.64)]
-    return dict(die=dict(outline_um=[414.72, 276.48], pg=dict(grid=grid, domains=[
+    p = dict(die=dict(outline_um=[414.72, 276.48], pg=dict(grid=grid, domains=[
         dict(name="hand", nets=["VDDPHY", "VSS"], rect_um=[0, 0, 10, 10], grid=grid)])),
         partition_types=dict(t=dict(module="mix", outline_um=[138.24, 103.68])),
         partitions=[dict(name="u", type="t", origin_um=[138.24, 69.12], orient=orient)])
+    p["die"]["pg"]["bump_sites"] = sources(p)
+    return p
+
+
+def sources(p):
+    """a dense bump map (every 4 um in x, every 8 um in y) so that only the case under test is unfed."""
+    return [(n, 2.0 * i, 8.0 * j) for i in range(208) for j in range(35) for n in ("VDD", "VSS", "VDDPHY")]
 
 
 def lefs(tmp_path):
@@ -80,14 +89,36 @@ def vss_plan():
     return p
 
 
-def test_die_vss_is_one_component_without_instances_and_a_deleted_tie_fails(tmp_path):
+def built(tmp_path, p):
     L = lefs(tmp_path)
-    text, desc, new = pdn.build(vss_plan(), L)
+    text, desc, new = pdn.build(p, L)
     f = tmp_path / "pdn.tcl"
     f.write_text(text)
-    ties = [(lay, *r) for _, lay, r, _ in U.ties_from_tcl(f)]
-    assert desc["vss"]["components"] == 1 and ties
-    assert pdn.check_vss(new, L, [])["components"] > 1            # without ties the PHY region is an island
-    got = pdn.check_vss(new, L, ties[1:])                          # mutation: one tie deleted
-    assert got["missing"] == [ties[0]]
-    assert pdn.check_vss(new, L, ties)["missing"] == []
+    return L, text, desc, new, U.ties_from_tcl(f)
+
+
+def test_ties_join_one_net_across_regions_and_mutations_fail(tmp_path):
+    L, text, desc, new, ties = built(tmp_path, vss_plan())
+    assert not desc["failures"] and {q[0] for q in ties} == {"VDD", "VSS"}
+    assert "proc ot_pg_check_ties" in text and "ot_pg_check_ties $ot_pg_ties" in text
+    rep = pdn.check_pg(new, L, ties)
+    assert not pdn.failures(rep) and rep["nets"]["VSS"]["components"] == 1 and rep["nets"]["VDDPHY"]["ties"] == 0
+    assert pdn.check_pg(new, L, [])["nets"]["VSS"]["components"] > 1           # without ties the PHY region is an island
+    got = pdn.check_pg(new, L, ties[1:])                                       # mutation: one tie deleted
+    assert got["nets"][ties[0][0]]["missing"] == [ties[0]] and pdn.failures(got)
+    vdd = next(q for q in ties if q[:2] == ("VDD", "M9"))                      # mutation: one tie onto an other-net strap
+    straps, _ = pdn.die_metal(new, L)
+    s = next(r for n, lay, r, _ in straps if n == "VSS" and lay == "M9")
+    moved = (vdd[0], vdd[1], s[0], s[1], s[2], s[3])
+    got = pdn.check_pg(new, L, [moved if q == vdd else q for q in ties])
+    assert moved in got["shorts"] and pdn.failures(got)            # it, and any tie it now overlaps
+
+
+def test_a_vdd_component_without_a_bump_is_unfed(tmp_path):
+    p = vss_plan()
+    p["die"]["pg"]["bump_sites"] = [b for b in p["die"]["pg"]["bump_sites"] if b[0] != "VDD"]
+    L = lefs(tmp_path)
+    with pytest.raises(ValueError, match="VDD components have no bump"):
+        pdn.build(p, L)
+    _, desc, new = pdn.build(p, L, strict=False)
+    assert desc["pg"]["nets"]["VDD"]["unfed"] and desc["pg"]["nets"]["VSS"]["unfed"] == []

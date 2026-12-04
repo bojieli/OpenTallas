@@ -3,8 +3,12 @@
 the hub, resumable and NON-BLOCKING: every call advances as far as it can without waiting on a heavy job (those run as
 detached user units that go through ot-run).
 
-    autoloop.py run    --die D --type T --kit DIR [--host H] [--root STATE_ROOT] [--allowlist F] [--dry-run]
-    autoloop.py status [--die D] [--type T] [--root R] [--json]
+    autoloop.py run    --die D --type T --kit DIR [--host H] [--root STATE_ROOT] [--allowlist F] [--dry-run] [--sensor setup|physical]
+    autoloop.py status [--die D] [--type T] [--root R] [--json] [--sensor setup|physical]
+
+One entry point: --sensor setup (default, timing) or physical (congestion / DRC: tools/physloop/physloop.PhysLoop, a subclass
+of Loop; its names Loop, World, held, runnable, rebuild_script, parse_rebuild, last_line, WAIT_REFUSALS, status_rows,
+status_line, sha_of, Q and the exit codes stay stable).  Both take the same per die/type rebuild lock before a launch.
 
 BUILD FIRST, EQUIVALENCE IN PARALLEL (STRATEGY DECISION-4, owner 12-03): exactness never blocks a rebuild.  After APPLY the
 rebuild is launched at once; exact_check runs in its own unit and is collected by a later call.  Every build that changes
@@ -41,6 +45,7 @@ runs, or no report with a propagated number exists, nothing is measured (and the
 failed unit, a failing re-run of the (idempotent) spec, or a kit that ended without any such report: REBUILD-FAILED.
 """
 import argparse
+import fcntl
 import hashlib
 import json
 import os
@@ -357,6 +362,22 @@ def exact_script(tree, apply_out, resp, jobdir, adopt=None, host=None):
         "exit $rc", ""])
 
 
+def hub_spec(spec, apply_out, tree, hub_dir):
+    """rebuild.spec of an apply run on another host: its apply dir (absolute or relative to the tree) -> the hub copy"""
+    out = spec.replace(str(apply_out), str(hub_dir))
+    return out.replace(os.path.relpath(str(apply_out), str(tree)), str(hub_dir))
+
+
+def route(die, type_id, construct, families=C.FAMILIES_JSON):
+    """who applies a handed-over cut_request of this construct: a re-seat -> the die's re-seat adapter (families "reseat"),
+    a register stage -> the netlist inserter (families "fallback"); None = NO-TOOL.  Never a held family."""
+    if held(die, type_id):
+        return None
+    entry = C.lookup_family(die, type_id, families) or {}
+    key = {"reseat": "reseat", "stage": "fallback"}.get(construct)
+    return entry.get(key) if key else None
+
+
 def runnable(spec, tree):
     """is rebuild.spec a command line (and not a description)?  Its first word after VAR=value must name a program."""
     if not spec or "\n" in spec.strip():
@@ -622,6 +643,10 @@ class Loop:
         # the insertion step is pluggable: an external command with the same contract (cut_request in, cut_response out)
         fam = {"family": "external", "adapter": shlex.split(s["apply_cmd"])} if s.get("apply_cmd") else \
             C.lookup_family(self.die, self.type, self.families)
+        if fam is not None and s.get("fallback_iter") == s["iter"]:
+            base = C.lookup_family(self.die, self.type, self.families) or {}
+            if base.get("fallback"):
+                fam = {"family": "fallback", "adapter": base["fallback"]}
         if fam is None:
             return self.stuck("NO-ADAPTER: no families.json entry for %s %s" % (self.die, self.type),
                               {b: "NO-ADAPTER" for b in s["history"][-1]["bundles"]})
@@ -651,8 +676,10 @@ class Loop:
         resp = C.load_response(str(d / "cut_response.json"), sent)
         s["errors"] = 0
         s["response"] = str(d / "cut_response.json")
-        missing = E.missing_consumers(sent, resp)
         byid = {q["id"]: q for q in sent["requests"]}
+        if self.try_fallback(sent, resp, byid):
+            return None
+        missing = E.missing_consumers(sent, resp) + s.get("fallback_missing", {}).get(str(s["iter"]), [])
         retry, applied = False, []
         for r in resp["results"]:
             q = byid[r["id"]]
@@ -684,6 +711,25 @@ class Loop:
         self.open_equivalence(sent, resp, missing)
         s["step"] = "rebuild"
         return None
+
+    def try_fallback(self, sent, resp, byid):
+        """families.json "fallback" (netpipe, the netlist stage inserter): when the family generator applied NOTHING and
+        refused a stage only for lack of a knob or consumer, the same request goes to the fallback.  Never a held family."""
+        s = self.st
+        base = C.lookup_family(self.die, self.type, self.families) or {}
+        if not base.get("fallback") or s.get("fallback_iter") == s["iter"] or held(self.die, self.type):
+            return False
+        if any(r["status"] != "REFUSED" for r in resp["results"]):
+            return False
+        why = [r for r in resp["results"] if byid[r["id"]]["construct"] == "stage" and
+               r["reason"].startswith(("NO-GENERATOR-KNOB", "NO-CONSUMER"))]
+        if not why:
+            return False
+        s["fallback_iter"] = s["iter"]
+        s.setdefault("fallback_missing", {})[str(s["iter"])] = E.missing_consumers(sent, resp)
+        self.note("the family generator refused every request (%d stage ask(s) for lack of a knob / consumer): trying the fallback %s"
+                  % (len(why), " ".join(base["fallback"])))
+        return True
 
     def not_run(self, d):
         log = (d / "log").read_text(errors="replace") if (d / "log").is_file() else ""
@@ -761,6 +807,45 @@ class Loop:
                 C.record_lock(str(root), C.load_request(e["sent"]), C.load_response(e["response"]), layer["source"])
             except (C.CutError, OSError, KeyError) as x:
                 self.note("lock not updated: %s" % str(x)[:200])
+
+    # -------------------------------------------------------- one rebuild of a type at a time, whatever the sensor
+    def lock_file(self):
+        return self.coord / "lanes/handoff/AUTOLOOP/rebuild-locks" / ("%s__%s.json" % (self.die, re.sub(r"[^A-Za-z0-9_.]", "_", self.type)))
+
+    def rebuild_lock(self):
+        """take the die/type rebuild lock before a launch -> "" (taken) or who holds it.  The lock names the owner's state
+        file; it is held while that loop is launching or the kit it launched is still being built, and is stale otherwise,
+        so nothing has to release it."""
+        if self.dry:
+            return ""
+        path = self.lock_file()
+        path.parent.mkdir(parents=True, exist_ok=True)
+        me = {"sensor": self.st.get("x_loop") or "setup", "state": str(self.state_path)}
+        with open(str(path) + ".flock", "w") as f:
+            fcntl.flock(f, fcntl.LOCK_EX)
+            try:
+                owner = json.loads(path.read_text())
+            except (OSError, ValueError):
+                owner = None
+            if owner and owner.get("state") != me["state"] and self.lock_busy(owner):
+                return "%s loop (%s)" % (owner.get("sensor"), owner.get("state"))
+            C.write_json(me, str(path))
+            self.save(mirror=False)          # the other sensor judges this lock from this state file
+        return ""
+
+    def lock_busy(self, owner):
+        try:
+            st = json.loads(Path(owner["state"]).read_text())
+        except (OSError, ValueError, KeyError):
+            return False
+        if st.get("verdict") != "RUNNING":
+            return False
+        if st.get("step") == "rebuild":
+            return True
+        if not st.get("new_kit"):
+            return False
+        unit = st.get("kit_unit", "")
+        return bool(unit and self.world.unit_state(unit) == "active") or self.world.kit_state(st["kit"]["host"], st["kit"]["dir"]) == "running"
 
     def exec_host(self):
         """where apply / exact run: the hub, or the live host given / picked by ot-run (--exec-host auto)"""
@@ -840,6 +925,11 @@ class Loop:
         sha = response_sha(resp)
         if s.get("rebuild_failed", {}).get("response_sha") == sha:
             return self.rebuild_failed(sha, s["rebuild_failed"]["reason"] + " (response unchanged: not run again)")
+        busy = self.rebuild_lock()
+        if busy:
+            self.note("waiting: the type's rebuild is held by the %s" % busy)
+            return WAIT
+
         def script(d):
             # said before it happens: one paid run per iteration, never a duplicate
             self.post("AUTOLOOP.md", "LAUNCH [AUTOLOOP/driver -> AUTOLOOP, COORD] %s %s it%d: submitting the rebuild (job %s); response %s; equivalence %s"
@@ -851,7 +941,7 @@ class Loop:
                 self.sync_equivalence()                      # the marker exists before the build does
             if remote(s.get("exec_host")):
                 hub_dir = str(Path(s["response"]).parent)
-                return rebuild_script(REPO, spec.replace(s["apply_out"], hub_dir), s, Path(hub_dir), d)
+                return rebuild_script(REPO, hub_spec(spec, s["apply_out"], self.tree, hub_dir), s, Path(hub_dir), d)
             return rebuild_script(self.tree, spec, s, Path(s["response"]).parent, d)
         rc, d = self.job("rebuild", script)
         if rc is None:
@@ -881,7 +971,7 @@ class Loop:
         s.pop("rebuild_failed", None)
         if remote(s.get("exec_host")):
             s["rebuild_root"] = str(REPO)
-            spec = spec.replace(s["apply_out"], str(Path(s["response"]).parent))
+            spec = hub_spec(spec, s["apply_out"], self.tree, Path(s["response"]).parent)
         s.update(before_rebuild={"kit": s["kit"], "iter": s["iter"]}, rebuild_spec=spec, rebuild_sha=sha, rebuild_inputs=self.inputs()["adapters"],
                  kit=nk, kit_unit=unit, new_kit=True, iter=s["iter"] + 1, step="measure", refused={}, errors=0)
         return WAIT
@@ -936,6 +1026,28 @@ def status_line(r):
                                ("timing PASS, " if r["verdict"] == "PASS" else "") + "equivalence " + r.get("equivalence", "NONE")[:160]]))
 
 
+def physical(a):
+    """the physical sensor is PhysLoop's own command line: the same arguments are passed on, its exit code returned"""
+    sys.path.insert(0, str(HERE.parent / "physloop"))
+    sys.modules.setdefault("autoloop", sys.modules[__name__])       # PhysLoop subclasses THIS module's Loop
+    import physloop
+    argv = [a.cmd]
+    for name in ("die", "type"):
+        if getattr(a, name):
+            argv += ["--" + name, getattr(a, name)]
+    if a.root:
+        argv += ["--root", a.root]
+    if a.cmd == "status":
+        argv += ["--json"] if a.json else []
+    else:
+        argv += ["--kit", a.kit, "--host", a.host]
+        argv += ["--classify-only"] if a.classify_only else []
+        argv += ["--take", a.take] if a.take else []
+        argv += ["--dry-run"] if a.dry_run else []
+        argv += ["--wait"] if a.wait else []
+    return physloop.main(argv)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -953,13 +1065,21 @@ def main(argv=None):
     r.add_argument("--apply-cmd", default="", help="external insertion command used instead of the family adapter: it is run as "
                    "`CMD apply --request cut_request.json --out DIR` and writes DIR/cut_response.json (remembered in the state)")
     r.add_argument("--dry-run", action="store_true", help="show the job that would be submitted; no state, no job")
+    r.add_argument("--classify-only", action="store_true", help="--sensor physical: classify, apply nothing")
+    r.add_argument("--take", default="", help="--sensor physical: apply although another lane owns the type (the reason, recorded)")
+    r.add_argument("--wait", action="store_true", help="--sensor physical: stay while the loop's own short job runs")
     st = sub.add_parser("status")
     st.add_argument("--die")
     st.add_argument("--type")
     st.add_argument("--json", action="store_true")
     for p in (r, st):
-        p.add_argument("--root", default=str(DEF_ROOT))
+        p.add_argument("--root", default=None, help="state root (default per sensor)")
+        p.add_argument("--sensor", default="setup", choices=("setup", "physical"),
+                       help="setup = timing (this driver); physical = congestion / DRC (tools/physloop/physloop.PhysLoop), same exit codes")
     a = ap.parse_args(argv)
+    if a.sensor == "physical":
+        return physical(a)
+    a.root = a.root or str(DEF_ROOT)
     if a.cmd == "status":
         rows = status_rows(a.root, a.die, a.type)
         print(json.dumps(rows, indent=1) if a.json else "\n".join(map(status_line, rows)))
@@ -971,7 +1091,6 @@ def main(argv=None):
         return rc
     d = Path(a.root) / a.die / a.type
     d.mkdir(parents=True, exist_ok=True)
-    import fcntl
     with open(d / ".lock", "w") as lock:
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
