@@ -18,11 +18,12 @@ import hashlib
 import json
 import os
 import re
+import shlex
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
-ROW = 'tools/die_plan/rows_autoloop_lane.py'
+ROW = 'tools/die_plan/rows_autoloop_lane.py'    # applied by dieplan_rebuild.py through the row gate
 BENCH = 'tools/autoloop/adapters/dieplan_bench.py'
 PRICE = {'tok_s_pct': -0.03, 'basis': 'DERIVED'}      # one lane cycle (TIMING-FUNDAMENTAL 12-03 section 6, per lane class)
 
@@ -223,8 +224,7 @@ def run_apply(die, req, raw, plan_path, out, root=ROOT, lag_table=True):
                          'mutations': [{'name': m, 'argv': base + [c] + tail, 'expect': 'FAIL'} for m, c in muts],
                          'lag_table': lag_local}
         resp['rebuild'] = {'types': rep['types'] or [tn],
-                           'spec': "tools/die_plan/row_gate.py --row script:%s::'{in} {out} {report} --die %s --lag %s' "
-                           "(bind strict + LATCHECK + latency_consumers), then private-spec kit --goal route" % (ROW, die.name, lag_local)}
+                           'spec': 'python3 tools/autoloop/adapters/dieplan_rebuild.py --apply %s' % shlex.quote(os.path.abspath(out))}
     errs = cutreq.check_response(resp, req)
     if errs:
         raise SystemExit('%s adapter: response invalid: %s' % (die.name, '; '.join(errs)))
