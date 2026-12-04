@@ -3,7 +3,7 @@
 This prices explicit register legs, never FIFO residence or a token period.
 The vF physical candidate preserves the current N-face collective-0 pins.
 """
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 
 @dataclass(frozen=True)
 class Stages:
@@ -19,6 +19,9 @@ class Stages:
     kcred: int = 12   # FABLE-PLAN-HEAD-NF15F 1: K-link credit depth, both ends (u_lep DR / CRED, lane CORE_CRED)
 
     ktr: int | None = None  # TX credit-return depths; omitted means KTX, as in the RTL.
+    # RX K round trips per lane of a BOUND die, die lanes inside the provider cut included (tools/diecomp/head_loops.py).
+    # Not part of the tuple (params() / equality unchanged); None = a history candidate that was never placed on a die.
+    die_rx_rtt: tuple | None = field(default=None, compare=False)
 
     def __post_init__(self):
         if self.pair not in (0,1):
@@ -48,8 +51,16 @@ class Stages:
         return dict(tx=self.TX_RTT0 + self.lane('ktx', lane) + self.lane('ktr', lane),
                     rx=self.RX_RTT0[lane] + 2 * self.lane('krx', lane))
 
-    def credit_ok(self):
-        return all(self.kcred >= max(self.credit_rtt(i).values()) for i in range(4))
+    def credit_ok(self, rx_rtt=None):
+        """KCRED >= round trip on every lane and both directions.  The RX round trip is the die's (head_loops.py, seam
+        lanes included) when given or carried by live_stages(); only an unplaced candidate falls back to the native
+        stages, which does not see die lanes (it passed the East split at KCRED 28).  The TX loop is region-local."""
+        rx = self.die_rx_rtt if rx_rtt is None else rx_rtt
+        if rx is None:
+            rx = [self.credit_rtt(i)['rx'] for i in range(4)]
+        if len(rx) != 4:
+            raise ValueError('one RX round trip per lane')
+        return all(self.kcred >= max(rx[i], self.credit_rtt(i)['tx']) for i in range(4))
 
     def lane(self, field, lane):
         if field not in ('ktx', 'ktr', 'krx', 'txi') or lane not in range(4):
@@ -122,16 +133,24 @@ class Stages:
 VF = Stages(ktx=0x0000, krx=0x1220, txi=0x1221, pin=2, pout=3, plw=3, col0=2)
 NF15F = Stages(ktx=0x1111, krx=0x2660, txi=0x2442, pin=6, pout=8, plw=3, col0=2, rxh=1, kcred=28)   # HEAD-PLAN-R4 11-17
 NF15F_R13 = replace(NF15F, ktr=0x3112)
-def live_stages(authority=None):
+def live_stages(authority=None, loops=None):
     """The stage tuple of the LIVE HEAD provider, read from the generated authority (physical/die_plan/s81_head/lat/
-    s81_head_authority.json, head_sched_authority.py).  VF / NF15F / NF15F_R13 are history candidates, not the die."""
+    s81_head_authority.json, head_sched_authority.py).  VF / NF15F / NF15F_R13 are history candidates, not the die.
+    The die round trips come from the generated loop record `loops` (default: beside the default authority; a caller
+    that names its own authority names its own record, else none is attached)."""
     import json
     from pathlib import Path
-    p = authority or Path(__file__).resolve().parents[3] / 'physical/die_plan/s81_head/lat/s81_head_authority.json'
+    lat = Path(__file__).resolve().parents[3] / 'physical/die_plan/s81_head/lat'
+    p = authority or lat / 's81_head_authority.json'
+    if loops is None and authority is None:
+        loops = lat / 's81_head_loops.json'
+    rtt = None
+    if loops is not None:
+        rtt = tuple(x['rx_rtt'] for x in sorted(json.loads(Path(loops).read_text())['loops'], key=lambda x: x['lane']))
     a = json.loads(Path(p).read_text())['lep_stage_tuple']
     v = lambda k, d=0: int(str(a[k]).split("'h")[-1], 16) if "'h" in str(a[k]) else int(a[k])
     return Stages(ktx=v('KTX'), krx=v('KRX'), txi=v('TXI'), pin=v('PIN'), pout=v('POUT'), plw=v('PLW'), col0=v('COL0'),
-                  pair=v('PAIR'), rxh=v('RXH'), kcred=v('KCRED'), ktr=v('KTR'))
+                  pair=v('PAIR'), rxh=v('RXH'), kcred=v('KCRED'), ktr=v('KTR'), die_rx_rtt=rtt)
 
 
 STRESS = Stages(ktx=0x3333, krx=0x4444, txi=0x4444, pin=4, pout=4, plw=4, col0=2, pair=0)

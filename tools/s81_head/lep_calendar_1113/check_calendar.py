@@ -1,5 +1,5 @@
 """Small calendar mechanism check; no arithmetic or whole-HEAD claim."""
-from lep_calendar import VF, STRESS, NF15F, NF15F_R13, Stages, require_matching_receipt
+from lep_calendar import VF, STRESS, NF15F, NF15F_R13, Stages, require_matching_receipt, live_stages
 
 rows = [dict(id=n, leg=leg, cycle=100+n) for n, leg in enumerate(VF.legs())]
 a = VF.shift_events(rows)
@@ -71,3 +71,9 @@ for stages, other in ((NF15F, NF15F_R13), (NF15F_R13, NF15F)):
     else:
         raise AssertionError('incorrect KTR accepted in reservation receipt')
 print('PASS r13 split TX return pricing; both wrong-KTR receipt directions CAUGHT')
+
+# AUTOLOOP/CONS-HEAD 12-03: the LIVE tuple is judged on the die's round trips (seam lanes), from the generated loop record
+live = live_stages()
+assert live.die_rx_rtt is not None and live.credit_ok()
+assert not live.credit_ok(rx_rtt=(18, 32, 32, 25))        # East split 855.36 round trips at the live KCRED 28
+print(f'PASS live tuple: die RX round trips {list(live.die_rx_rtt)} <= KCRED {live.kcred}')
