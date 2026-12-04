@@ -437,7 +437,12 @@ def lockstep_tb(master, base_sv, deltas):
                  f".xk({{4{{clk}}}}), .lk({{4{{3'd`LK}}}}), .xo({a}), .xok({b}), .ret({c}));")
     L += ['    integer edges = 0, bad = 0, i, N = 1500, T0 = 24;', '    initial void\'($value$plusargs("HOP_N=%d", N));']
     sig = [(f'{b}_{i}_{p}', f'dut.{b.replace("r", "u_r", 1)}.{i}.{p}', f'ref0.{b.replace("r", "u_r", 1)}.{i}.{p}', d)
-           for b, i, p, d in pins] + [('ret', 'ret', 'rret', next(iter(common))), ('xo', 'xo', 'rxo', 0)]
+           for b, i, p, d in pins] + [('ret', 'ret[68:0]', 'rret[68:0]', next(iter(common))),
+                                      # ret[69] = station status bit 1 OR the column FIFO's own lane fault (dsfd_cfifo_crs4
+                                      # rr[67] = sti[1] | flt): the fault is made at the FIFO, in front of the stage, so
+                                      # under random (faulting) words it rises on the SAME edge.  ret[68] = sti[0] and
+                                      # the return word ret[67:0] are behind the stage and move by the delta.
+                                      ('retflt', 'ret[69]', 'rret[69]', 0), ('xo', 'xo', 'rxo', 0)]
     for k, dp, rp, d in sig:
         L.append(f'    logic [$bits({rp})-1:0] h_{k} [0:{max(d, 1) - 1}]; logic [$bits({rp})-1:0] p_{k};')
         L.append(f'    integer m_{k} = 0, t_{k} = 0;')
@@ -449,7 +454,10 @@ def lockstep_tb(master, base_sv, deltas):
         L.append(f'        if (edges >= T0 && {rp} !== p_{k}) t_{k} = t_{k} + 1; p_{k} = {rp};')
         L.append(f'        for (i = {max(d, 1) - 1}; i > 0; i = i - 1) h_{k}[i] = h_{k}[i - 1];')
         L.append(f'        h_{k}[0] = {rp};')
-    L += ['        edges = edges + 1;', '    end',
+    L += ['        if (edges >= T0 && ret[69:68] !== ps_dut) $display("RETSTAT dut edge %0d %b", edges, ret[69:68]);',
+          '        if (edges >= T0 && rret[69:68] !== ps_ref) $display("RETSTAT ref edge %0d %b", edges, rret[69:68]);',
+          '        ps_dut = ret[69:68]; ps_ref = rret[69:68];']
+    L += ['        edges = edges + 1;', '    end', '    reg [1:0] ps_dut = 0, ps_ref = 0;',
           '    integer w;',
           '    always @(posedge clk)       // random column words after the reset forest has settled, zero before and at the end',
           '        if (rst_n && edges > 80 && edges < N - 80) begin',
@@ -467,7 +475,9 @@ def lockstep_tb(master, base_sv, deltas):
             L.append(f'        $display("STAGE_PIN {i}.{p} toggles %0d mismatches %0d", t_{bb}_{i}_{p}, m_{bb}_{i}_{p});')
             if p in ('x0', 'xb_data', 'xb_meta'):
                 L.append(f'        if (t_{bb}_{i}_{p} == 0) quiet = quiet + 1;')
-    L.append('        $display("STAGE_PIN ret toggles %0d mismatches %0d", t_ret, m_ret);')
+    L.append('        $display("STAGE_PIN ret[68:0] (shifted) toggles %0d mismatches %0d", t_ret, m_ret);')
+    L.append('        $display("STAGE_PIN ret[69] (column FIFO fault, compared unshifted) toggles %0d mismatches %0d", '
+             't_retflt, m_retflt);')
     L.append(f'        $display("STAGE_LOCKSTEP %s edges=%0d compared_pins={len(sig)} mismatch_samples=%0d quiet=%0d", '
              '(bad == 0 && quiet == 0) ? "PASS" : "FAIL", edges, bad, quiet);')
     L += ['        $finish;', '    end', 'endmodule']
