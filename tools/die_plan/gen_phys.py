@@ -9817,16 +9817,43 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
         # them FIRM through DPL; their bands are a timing/reach contract.
         hook = kd / "face_flops_release.tcl"
         hook.write_text(hook.read_text() + """
-set cland_refirm 0
+# CLAND-REFIRM-SITE (FRK-DPL 12-03, kv3_pc__cl5a95b461 / hub_C DPL-0033 "Site aligned check failed (1)"): a landing flop a
+# later pass moved (a plan relay_sites row, then stage_balance.tcl: exact balance coordinates, status PLACED for DPL) is no
+# longer a packed seat; re-FIRMing it there froze it off the site grid.  Only a cell on a row site, in the row's
+# orientation, is re-FIRMed; any other stays PLACED and DPL seats it.
+set cland_rows [dict create]
+foreach cland_r [$ff_blk getRows] {
+ lassign [$cland_r getOrigin] cland_rx cland_ry
+ dict lappend cland_rows $cland_ry [list $cland_rx [$cland_r getSiteCount] [$cland_r getSpacing] [$cland_r getOrient]]
+}
+proc ot_cland_on_site {rows i} {
+ set b [$i getBBox]; set x [$b xMin]; set y [$b yMin]
+ if {![dict exists $rows $y]} { return 0 }
+ foreach row [dict get $rows $y] {
+  lassign $row x0 n dx o
+  if {$x >= $x0 && $x < $x0 + $n * $dx && ($x - $x0) % $dx == 0} {
+   set want [expr {$o in {R0 MY} ? {R0 MY} : {MX R180}}]
+   return [expr {[$i getOrient] in $want}]
+  }
+ }
+ return 0
+}
+set cland_refirm 0; set cland_offsite 0
 set cland_fh [open $::env(RESULTS_DIR)/ot_face_flops.txt r]
 foreach cland_line [split [read $cland_fh] "\n"] {
  set cland_fields [split $cland_line "\t"]
  if {![string match "cland:*" [lindex $cland_fields 1]]} continue
  set cland_i [$ff_blk findInst [lindex $cland_fields 0]]
  if {$cland_i eq "NULL"} { error "OT_CLAND placed instance disappeared before DPL" }
+ if {![ot_cland_on_site $cland_rows $cland_i]} {
+  $cland_i setPlacementStatus PLACED; incr cland_offsite
+  if {$cland_offsite <= 8} { puts "OT_CLAND_OFFSITE [$cland_i getName] moved off its site by a later pass: left PLACED for DPL" }
+  continue
+ }
  $cland_i setPlacementStatus FIRM; incr cland_refirm
 }
 close $cland_fh
+if {$cland_offsite} { puts "OT_CLAND left $cland_offsite off-site cells PLACED for DPL" }
 puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
 """ + CLAND_RELEASE_GROWN_TCL)
     # CODEX-PICKUP-KV 11-01 (KV HHP joint event): plan relay_sites keys naming EXISTING clock-landing ring flops

@@ -3,6 +3,43 @@
 namespace eval ot_dly_site {
     proc die_error {message} { error "OT_DLY_LATCH_SITE $message" }
 
+    # DLY-SITE-LEAD (FRK-DPL 12-03, kv3_pv_v6): kit_dly_ram names a RAM lead chain u_pd<L>_ram_<chunk>_<bit>, L = the
+    # pin -> RAM stage count at THIS kit's macro site; a later plan moves the macro, L changes and the chain does not (pv_v6:
+    # 75 rows named pd3_ram_pdram_3_*, the netlist pd2_ram_pdram_3_*).  A table name that is not in the block resolves to
+    # the one instance that differs from it in L only; none or several: the name stays and the check fails as before.
+    proc lead_key {name} {
+        if {![regexp {^(.*u_(?:fl_)?pd)[0-9]+(_ramw?_.*)$} $name -> pre post]} { return "" }
+        return "$pre#$post"
+    }
+
+    proc resolve {block name} {
+        variable leads
+        if {[$block findInst $name] ne "NULL"} { return $name }
+        set key [lead_key $name]
+        if {$key eq ""} { return $name }
+        if {![info exists leads]} {
+            set leads [dict create]
+            foreach i [$block getInsts] {
+                set n [$i getName]
+                set k [lead_key $n]
+                if {$k ne ""} { dict lappend leads $k $n }
+            }
+        }
+        if {![dict exists $leads $key] || [llength [dict get $leads $key]] != 1} { return $name }
+        return [lindex [dict get $leads $key] 0]
+    }
+
+    # DLY-SITE-DRIVE (FRK-DPL 12-03, kv3_pv_v6): OT_DLY_SPREAD_REPAIR (repair_design) resizes a listed latch before the
+    # place seat (75 DLLx1 -> DLLx2).  Same latch function (DLL / DHL), other drive / Vt: back to the reviewed master.
+    # Any other master (a flop swap, the other phase) still fails the check.
+    proc restore_master {i master} {
+        set have [[$i getMaster] getName]
+        if {$have eq $master || ![regexp {^(D[HL]L)x} $have -> a] || ![regexp {^(D[HL]L)x} $master -> b] || $a ne $b} { return 0 }
+        set m [[ord::get_db] findMaster $master]
+        if {$m eq "NULL" || ![$i swapMaster $m]} { return 0 }
+        return 1
+    }
+
     proc cell {block name pattern} {
         set i [$block findInst $name]
         if {$i eq "NULL" || ![regexp $pattern [[$i getMaster] getName]]} {
@@ -105,13 +142,21 @@ namespace eval ot_dly_site {
         set rows {}
         set needed {}
         set names {}
+        variable leads
+        unset -nocomplain leads
+        set renamed 0; set restored 0
         foreach line [split [string trimright $text "\n"] "\n"] {
             set fields [split $line "\t"]
             if {[llength $fields] != 8} { die_error "malformed placement table" }
             lassign $fields name master src dst tap dst_tap x_um y_um
             if {[dict exists $names $name]} { die_error "repeated latch $name" }
             dict set names $name 1
+            foreach v {name src dst} {
+                set r [resolve $block [set $v]]
+                if {$r ne [set $v]} { set $v $r; incr renamed }
+            }
             set i [cell $block $name {^(DLL|DHL)}]
+            if {$mode eq "place"} { incr restored [restore_master $i $master] }
             set launch [cell $block $src {^(ASYNC_)?DFF}]
             set capture [cell $block $dst {^(ASYNC_)?DFF}]
             if {[[$i getMaster] getName] ne $master} { die_error "master drift for $name" }
@@ -137,6 +182,9 @@ namespace eval ot_dly_site {
                 lappend rows [list $name $i $x $y]
                 dict set needed $y 1
             }
+        }
+        if {$renamed || $restored} {
+            puts "OT_DLY_LATCH_SITE $mode: $renamed table names resolved to this netlist's RAM lead index, $restored resized latches restored to the reviewed master"
         }
         if {$mode eq "phase"} {
             puts "OT_DLY_LATCH_SITE phase PASS [dict size $names] exact launch/latch/capture taps"
