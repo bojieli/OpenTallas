@@ -227,14 +227,14 @@ def grids_from_tcl(path, plan, lefs):
 
 
 def ties_from_tcl(path):
-    """the explicit die ties of tools/diecomp/pdn.py: set ot_pg_vss_ties {{layer x0 y0 x1 y1} ...}."""
-    m = re.search(r"set ot_pg_vss_ties \{\n(.*?)\n\}", open(path).read(), re.S)
+    """the explicit die ties of tools/diecomp/pdn.py: set ot_pg_ties {{net layer x0 y0 x1 y1} ...}
+    -> [(net, layer, x0, y0, x1, y1)]."""
+    m = re.search(r"set ot_pg_ties \{\n(.*?)\n\}", open(path).read(), re.S)
     out = []
     for line in (m.group(1).split("\n") if m else ()):
         v = line.strip().strip("{}").split()
-        if not v:
-            continue
-        out.append(("VSS", v[0], tuple(float(x) for x in v[1:]), "tie"))
+        if v:
+            out.append((v[0], v[1]) + tuple(float(x) for x in v[2:]))
     return out
 
 
@@ -464,7 +464,7 @@ def run(plan, lefs, straps, abut=True, grids=None):
                        with_pins=len({uf.f(S + k) for k, p in enumerate(pins) if p[0] == net})) for net, c in size.items()}
     pin_nets = collections.Counter(p[0] for p in pins)
     unused = sorted({x[0] for x in straps} - set(pin_nets))
-    return dict(contacts=contacts, view_outline_differs_from_plan=stale, component_sizes=comps, strap_nets_no_block_pin=unused, short_counts=dict(nshort.most_common()),
+    return dict(strap_roots=[uf.f(i) for i in range(S)], contacts=contacts, view_outline_differs_from_plan=stale, component_sizes=comps, strap_nets_no_block_pin=unused, short_counts=dict(nshort.most_common()),
                 straps=S, strap_cuts_by_obs=ncut, pin_rects=len(pins), instances_without_lef=dict(nolef), nets=isl,
                 strap_segments_off_main={k: dict(v.most_common(12)) for k, v in strap_isl.items()},
                 instance_net_with_nothing_on_main=dead, shorts=shorts, types=rows)
@@ -518,13 +518,14 @@ def main():
         plan["partitions"] = [p for p in plan["partitions"] if p["name"] in set(a.only)]
     straps = straps_from_tcl(a.pdn_tcl) if a.pdn_tcl else straps_from_plan(plan)
     if a.pdn_tcl:
-        straps += ties_from_tcl(a.pdn_tcl)
+        straps += [(q[0], q[1], q[2:], "tie") for q in ties_from_tcl(a.pdn_tcl)]
     grids = grids_from_tcl(a.pdn_tcl, plan, lefs) if a.macro_grids else None
     rep = run(plan, lefs, straps, abut=not a.no_abut, grids=grids)
     rep["mirror"] = mirror_census(plan, lefs)
     rep["inputs"] = dict(plan=a.plan, pdn_tcl=a.pdn_tcl, abut=not a.no_abut,
                          lefs={t: (lefs.get(v.get("module")) or lefs.get(t) or {}).get("path")
                                for t, v in plan["partition_types"].items()})
+    rep.pop("strap_roots")
     json.dump(rep, open(a.out, "w"), indent=1)
     for i, c in sorted(rep["contacts"].items()):
         if a.only or a.macro_grids:

@@ -13,13 +13,17 @@ Everything is read from the plan and the types' abstract LEFs; no die coordinate
   * Die VSS is ONE metal component by construction: pdngen joins no two region grids, so at every region edge (core /
     PHY and between regions of one kind) explicit VSS straps (M9 across horizontal edges, M8 across vertical ones)
     join facing VSS stripes; no instance pin is relied on.
-    The pass fails when the die metal with all instances removed has more than one VSS component, or when a possible
-    crossing has no tie.  Ties are drawn by ot_pg_connect_pins after pdngen.
+    Core VDD (one net, one voltage domain) is tied the same way; a tie never joins two nets or crosses a region whose
+    domain lacks the net, and VDDPHY is never tied (its supply islands are only reported).
+  * Sources are the plan's bump map (core C4 lattice of die_trial.bump_grid, PHY rows of die.pg.domains[].bumps).  A
+    die-metal component with no bump site over its M9 is UNFED.  The pass fails when VSS is not one component, a VDD
+    component is unfed, a possible crossing has no tie, or a tie touches another net.  Ties are drawn by
+    ot_pg_connect_pins after pdngen, which also checks them against the other nets' shapes in the database.
   * The text is composed by the existing generator path (die_trial.psm_pdn_tcl -> pg_regions.pdn_tcl +
     PARTS_BY_REGION_TCL); nothing is forked.  Two substitutions that belong in those functions are applied here and
     fail loudly if their anchor moves.
 
-  pdn.py --plan plan_pg.json --lef ... --check pdn.tcl          (die VSS one component with all instances removed)
+  pdn.py --plan plan_pg.json --lef ... --check pdn.tcl          (die metal with all instances removed: components, sources, ties)
   pdn.py --plan P.json --lef MODULE=a.lef ... [--mode park|kit] [--window x0 y0 x1 y1] [--keep INST_TYPE ...] --out DIR
 """
 import argparse, copy, json, sys
@@ -30,9 +34,11 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent / "die_plan"))
 import pg_union as U           # noqa: E402  (LEF reader + placement)
 import die_trial as T          # noqa: E402
+import phy_bumps               # noqa: E402
 import pg_regions as G         # noqa: E402
 
 GROUND = "VSS"
+TIED = (GROUND, "VDD")         # nets joined across region edges, in this order
 ANCHOR = '      if {[[$ot_i getMaster] getType] ne "BLOCK"} continue\n'
 TIE_MIN_W = 0.4                # um, least cross overlap of the two stripes a tie joins
 TIE_GAP = 69.12                # um, largest end-to-end gap bridged (two core M9 pitches; as infra_pg_domains.stitch_tcl)
@@ -164,52 +170,181 @@ class Bins:
         return seen
 
 
-def vss_ties(straps, obs):
-    """-> sorted [(layer, x0, y0, x1, y1)]: one VSS tie wherever a VSS stripe faces a VSS stripe of ANOTHER region
-    across a region edge on the same layer (core / PHY edges and the seams between two regions of one kind: pdngen
-    joins neither), and no other net and no obstruction of that layer lies under the tie."""
-    out = set()
-    for layer, ax in (("M9", 0), ("M8", 1)):        # ax = cross axis, al = along axis
-        al = 1 - ax
-        mine = Bins(ax, [(r, g) for n, lay, r, g in straps if n == GROUND and lay == layer])
-        block = Bins(ax, [(r, None) for n, lay, r, g in straps if n != GROUND and lay == layer]
-                     + [(tuple(r), None) for lay, r in obs if lay == layer])
-        for n, lay, p, g in straps:
-            if n != GROUND or lay != layer:
-                continue
-            near = [(c[al] - p[al + 2], c, h) for c, h in mine.near(p[ax], p[ax + 2])
-                    if min(c[ax + 2], p[ax + 2]) - max(c[ax], p[ax]) >= TIE_MIN_W - U.EPS and c[al] >= p[al + 2] - U.EPS]
-            if not near:
-                continue
-            gap, c, h = min(near)
-            if h == g or gap > TIE_GAP:
-                continue
-            w0, w1 = max(c[ax], p[ax]), min(c[ax + 2], p[ax + 2])
-            a, b = max(p[al], p[al + 2] - TIE_EXT), min(c[al + 2], c[al] + TIE_EXT)
-            r = (w0, a, w1, b) if layer == "M9" else (a, w0, b, w1)
-            if any(q[0] < r[2] + U.OBS_SPACE - U.EPS and r[0] - U.OBS_SPACE + U.EPS < q[2] and
-                   q[1] < r[3] + U.OBS_SPACE - U.EPS and r[1] - U.OBS_SPACE + U.EPS < q[3]
-                   for q, _ in block.near(r[ax] - U.OBS_SPACE, r[ax + 2] + U.OBS_SPACE)):
-                continue
-            out.add((layer,) + tuple(round(v, 3) for v in r))
-    return sorted(out)
+def regions_of(plan):
+    """{region name: (rect um, nets)}"""
+    return {n: ([v / G.DBU for v in r], set(nn)) for n, r, nn, _, _ in G.plan_regions(plan["die"])}
 
 
-def check_vss(plan, lefs, ties, metal=None):
-    """die VSS with all instances removed -> dict(components, ties, missing): missing = possible crossings without
-    their tie.  Union-find only (pg_union.run on straps + ties, no pins)."""
+def hit(a, b, space=0.0):
+    return (a[0] < b[2] + space - U.EPS and b[0] - space + U.EPS < a[2]
+            and a[1] < b[3] + space - U.EPS and b[1] - space + U.EPS < a[3])
+
+
+def die_ties(straps, obs, regions, nets=TIED):
+    """-> sorted [(net, layer, x0, y0, x1, y1)]: one tie wherever a stripe of a tied net faces a stripe of the SAME net
+    in ANOTHER region across a region edge on the same layer (pdngen joins no two region grids), where every region
+    under the tie carries that net and no other net, no earlier tie and no obstruction of that layer lies under it."""
+    out = []
+    for net in nets:
+        foreign = [r for r, nn in regions.values() if net not in nn]
+        mine_ties = set()
+        for layer, ax in (("M9", 0), ("M8", 1)):        # ax = cross axis, al = along axis
+            al = 1 - ax
+            mine = Bins(ax, [(r, g) for n, lay, r, g in straps if n == net and lay == layer])
+            block = Bins(ax, [(r, None) for n, lay, r, g in straps if n != net and lay == layer]
+                         + [(tuple(q[2:]), None) for q in out if q[1] == layer]
+                         + [(tuple(r), None) for lay, r in obs if lay == layer])
+            for n, lay, p, g in straps:
+                if n != net or lay != layer:
+                    continue
+                near = [(c[al] - p[al + 2], c, h) for c, h in mine.near(p[ax], p[ax + 2])
+                        if min(c[ax + 2], p[ax + 2]) - max(c[ax], p[ax]) >= TIE_MIN_W - U.EPS and c[al] >= p[al + 2] - U.EPS]
+                if not near:
+                    continue
+                gap, c, h = min(near)
+                if h == g or gap > TIE_GAP:
+                    continue
+                w0, w1 = max(c[ax], p[ax]), min(c[ax + 2], p[ax + 2])
+                a, b = max(p[al], p[al + 2] - TIE_EXT), min(c[al + 2], c[al] + TIE_EXT)
+                r = (w0, a, w1, b) if layer == "M9" else (a, w0, b, w1)
+                if any(hit(q, r, U.OBS_SPACE) for q, _ in block.near(r[ax] - U.OBS_SPACE, r[ax + 2] + U.OBS_SPACE)):
+                    continue
+                if any(hit(q, r) for q in foreign):
+                    continue
+                mine_ties.add((net, layer) + tuple(round(v, 3) for v in r))
+        out += sorted(mine_ties)
+    return out
+
+
+def bump_sites(plan):
+    """the plan's supply sources as [(net, x, y)] in die um: the core C4 lattice the die kit uses
+    (die_trial.bump_grid) and the dedicated PHY rows of every domain that declares bumps (phy_bumps.sites)."""
+    out = [(n, x, y) for n, x, y in T.bump_grid(Shim(plan), plan["die"].get("io", []))]
+    for d in plan["die"].get("pg", {}).get("domains", []):
+        if d.get("bumps"):
+            out += [(n, round(d["rect_um"][0] + x, 3), round(d["rect_um"][1] + y, 3)) for n, x, y in phy_bumps.sites(d)]
+    return out
+
+
+def tie_shorts(straps, ties, regions):
+    """ties overlapping another net's strap or tie on their layer, or lying in a region whose domain lacks their net."""
+    by = {}
+    for layer, ax in (("M9", 0), ("M8", 1)):
+        by[layer] = (ax, Bins(ax, [(r, n) for n, lay, r, _ in straps if lay == layer]
+                              + [(tuple(q[2:]), q[0]) for q in ties if q[1] == layer]))
+    bad = []
+    for q in ties:
+        net, layer, r = q[0], q[1], tuple(q[2:])
+        ax, bins = by[layer]
+        if any(n != net and hit(o, r) for o, n in bins.near(r[ax], r[ax + 2])) or any(
+                net not in nn and hit(o, r) for o, nn in regions.values()):
+            bad.append(q)
+    return bad
+
+
+def check_pg(plan, lefs, ties, metal=None):
+    """die metal with all instances removed, per net -> components, unfed components (no bump site of the net over
+    their M9), possible crossings without their tie (tied nets), ties touching another net.  Union-find only."""
     straps, obs = metal or die_metal(plan, lefs)
-    missing = sorted(set(vss_ties(straps, obs)) - {tuple(q) for q in ties})
-    extra = [(GROUND, q[0], tuple(q[1:]), "tie") for q in ties]
-    rep = U.run(dict(plan, partitions=[]), {}, straps + extra)
-    sizes = rep["component_sizes"].get(GROUND, dict(count=0, largest=[]))
-    others = {n: rep["component_sizes"][n]["count"] for n in rep["component_sizes"] if n != GROUND}
-    return dict(components=sizes["count"], largest=sizes["largest"], ties=len(ties), missing=missing, other_nets=others)
+    regions = regions_of(plan)
+    ties = [tuple(q) for q in ties]
+    shorts = tie_shorts(straps, ties, regions)
+    missing = sorted(set(die_ties(straps, obs, regions)) - set(ties))
+    S = straps + [(q[0], q[1], tuple(q[2:]), "tie") for q in ties]
+    root = U.run(dict(plan, partitions=[]), {}, list(S))["strap_roots"]
+    bumps = plan["die"]["pg"]["bump_sites"]
+    nets = {}
+    for net in sorted({s[0] for s in S}):
+        comp = {}
+        for i, s in enumerate(S):
+            if s[0] == net:
+                comp.setdefault(root[i], []).append(i)
+        m9 = Bins(0, [(S[i][2], root[i]) for v in comp.values() for i in v if S[i][1] == "M9"])
+        src = {}
+        for n, x, y in bumps:
+            if n != net:
+                continue
+            for c in {c for r, c in m9.near(x, x) if r[0] <= x <= r[2] and r[1] <= y <= r[3]}:
+                src[c] = src.get(c, 0) + 1
+        unfed = []
+        for c, v in comp.items():
+            if c in src:
+                continue
+            rs = [S[i][2] for i in v]
+            unfed.append(dict(regions=sorted({S[i][3] for i in v} - {"tie"}), shapes=len(v),
+                              bbox_um=[round(min(r[0] for r in rs), 2), round(min(r[1] for r in rs), 2),
+                                       round(max(r[2] for r in rs), 2), round(max(r[3] for r in rs), 2)],
+                              metal_um2=round(sum((r[2] - r[0]) * (r[3] - r[1]) for r in rs), 1)))
+        nets[net] = dict(components=len(comp), unfed=sorted(unfed, key=lambda u: -u["metal_um2"]),
+                         largest=sorted((len(v) for v in comp.values()), reverse=True)[:8],
+                         bump_sites=sum(b[0] == net for b in bumps),
+                         ties=sum(q[0] == net for q in ties), missing=[q for q in missing if q[0] == net])
+    return dict(nets=nets, shorts=shorts)
+
+
+def failures(rep):
+    """the pass criteria on a check_pg report -> list of strings (empty = pass)."""
+    n, out = rep["nets"], []
+    if n.get(GROUND, {}).get("components", 0) != 1:
+        out.append(f"die {GROUND} is {n.get(GROUND, {}).get('components')} components")
+    if n.get("VDD", {}).get("unfed"):
+        out.append(f"{len(n['VDD']['unfed'])} VDD components have no bump")
+    out += [f"{len(v['missing'])} {k} crossings without a tie" for k, v in n.items() if v["missing"]]
+    if rep["shorts"]:
+        out.append(f"{len(rep['shorts'])} ties touch another net, e.g. {rep['shorts'][0]}")
+    return out
+
+
+def summary(rep):
+    return " ; ".join(f"{k}: components {v['components']} unfed {len(v['unfed'])} ties {v['ties']}"
+                      for k, v in rep["nets"].items()) + f" ; ties on other nets {len(rep['shorts'])}"
 
 
 def tie_tcl(ties):
-    return ("set ot_pg_vss_ties {\n" + "".join("  {%s %.3f %.3f %.3f %.3f}\n" % q for q in ties) + "}\n" if ties
-            else "set ot_pg_vss_ties {}\n")
+    return ("set ot_pg_ties {\n" + "".join("  {%s %s %.3f %.3f %.3f %.3f}\n" % q for q in ties) + "}\n" if ties
+            else "set ot_pg_ties {}\n")
+
+
+CHECK_TIES_TCL = r"""
+# every tie {net layer x0 y0 x1 y1 (um)} against the special wires of the OTHER supply nets in the database (ties of
+# those nets included): an overlap on the same layer is a short -> error.  Usable on any saved pdngen database.
+proc ot_pg_check_ties {ties} {
+  set block [ord::get_db_block]
+  set dbu [[ord::get_db_tech] getDbUnitsPerMicron]
+  set bin [expr {50*$dbu}]
+  set idx [dict create]
+  foreach net [$block getNets] {
+    if {[$net getSigType] ni {POWER GROUND}} continue
+    set n [$net getName]
+    foreach sw [$net getSWires] { foreach s [$sw getWires] {
+      if {[$s isVia]} continue
+      set ly [[$s getTechLayer] getName]
+      if {$ly ni {M8 M9}} continue
+      set r [list [$s xMin] [$s yMin] [$s xMax] [$s yMax] $n]
+      set a [expr {$ly eq "M9" ? 0 : 1}]
+      for {set k [expr {[lindex $r $a]/$bin}]} {$k <= [lindex $r [expr {$a+2}]]/$bin} {incr k} { dict lappend idx $ly,$k $r }
+    } }
+  }
+  set bad 0
+  set first ""
+  foreach q $ties {
+    lassign $q tn ly x0 y0 x1 y1
+    set x0 [expr {round($x0*$dbu)}]; set y0 [expr {round($y0*$dbu)}]; set x1 [expr {round($x1*$dbu)}]; set y1 [expr {round($y1*$dbu)}]
+    set lo [expr {$ly eq "M9" ? $x0 : $y0}]; set hi [expr {$ly eq "M9" ? $x1 : $y1}]
+    set hit 0
+    for {set k [expr {$lo/$bin}]} {$k <= $hi/$bin && !$hit} {incr k} {
+      if {![dict exists $idx $ly,$k]} continue
+      foreach r [dict get $idx $ly,$k] {
+        lassign $r a b c d n
+        if {$n ne $tn && $a < $x1 && $x0 < $c && $b < $y1 && $y0 < $d} { set hit 1; if {$first eq ""} { set first "$q on $n" }; break }
+      }
+    }
+    incr bad $hit
+  }
+  puts "OT_PG_TIE_CHECK ties [llength $ties] shorted $bad"
+  if {$bad} { error "OT_PG_TIE_SHORT $bad ties touch another supply net, first: $first" }
+}
+"""
 
 
 PARK_TCL = r"""
@@ -252,16 +387,18 @@ proc ot_pg_connect_pins {} {
   }
   foreach o $ot_pg_park_obs { odb::dbObstruction_destroy $o }
   puts "OT_PG_UNPARKED [llength $ot_pg_parked]"
-  global ot_pg_vss_ties
+  global ot_pg_ties
   set block [ord::get_db_block]
   set tech [ord::get_db_tech]
   set dbu [$tech getDbUnitsPerMicron]
-  set sw [odb::dbSWire_create [$block findNet VSS] ROUTED]
-  foreach q $ot_pg_vss_ties {
-    lassign $q ly x0 y0 x1 y1
-    odb::dbSBox_create $sw [$tech findLayer $ly] [expr {round($x0*$dbu)}] [expr {round($y0*$dbu)}] [expr {round($x1*$dbu)}] [expr {round($y1*$dbu)}] STRIPE
+  set sws [dict create]
+  foreach q $ot_pg_ties {
+    lassign $q net ly x0 y0 x1 y1
+    if {![dict exists $sws $net]} { dict set sws $net [odb::dbSWire_create [$block findNet $net] ROUTED] }
+    odb::dbSBox_create [dict get $sws $net] [$tech findLayer $ly] [expr {round($x0*$dbu)}] [expr {round($y0*$dbu)}] [expr {round($x1*$dbu)}] [expr {round($y1*$dbu)}] STRIPE
   }
-  puts "OT_PG_VSS_TIES [llength $ot_pg_vss_ties]"
+  puts "OT_PG_TIES [llength $ot_pg_ties]"
+  ot_pg_check_ties $ot_pg_ties
   ot_pg_pin_vias
 }
 """
@@ -280,7 +417,7 @@ def compose(plan, loads, mixed):
         text = T.psm_pdn_tcl(Shim(plan))
     finally:
         G.pdn_tcl, T.PARTS_BY_REGION_TCL = orig, parts_tcl
-    return indexed_vias(text) + (PARK_TCL if mixed and loads else "")
+    return indexed_vias(text) + (CHECK_TIES_TCL + PARK_TCL if mixed and loads else "")
 
 
 def indexed_vias(text):
@@ -308,6 +445,8 @@ def crop(plan, win):
     if any(abs(v / PHASE - round(v / PHASE)) > 1e-6 for v in (x0, y0)):
         raise ValueError(f"window origin must be a multiple of {PHASE} um")
     out = copy.deepcopy(plan)
+    out["die"]["pg"]["bump_sites"] = [(n, round(x - x0, 3), round(y - y0, 3)) for n, x, y in
+                                      out["die"]["pg"].get("bump_sites") or bump_sites(plan) if x0 <= x <= x1 and y0 <= y <= y1]
     out["die"]["outline_um"] = [round(x1 - x0, 3), round(y1 - y0, 3)]
     keep = []
     for p in out["partitions"]:
@@ -325,11 +464,13 @@ def crop(plan, win):
     return out
 
 
-def build(plan, lefs, mode="park"):
-    """-> (pdn tcl text, description dict, plan with the derived domains)."""
+def build(plan, lefs, mode="park", strict=True):
+    """-> (pdn tcl text, description dict, plan with the derived domains).  strict=False records the failures of the
+    die PG check in the description instead of raising (a window cut out of a die has no complete bump map)."""
     types = pg_types(plan, lefs)
     mixed = sorted(p["name"] for p in plan["partitions"] if types.get(p["type"], {}).get("mixed"))
     out = copy.deepcopy(plan)
+    out["die"]["pg"].setdefault("bump_sites", bump_sites(plan))      # from the plan's own domains, before re-derivation
     if mode == "kit":              # control: the plan's own domains and the existing generator, nothing added
         domains, loads = out["die"]["pg"].get("domains", []), []
         text = T.psm_pdn_tcl(Shim(out))
@@ -338,14 +479,14 @@ def build(plan, lefs, mode="park"):
         out["die"]["pg"]["domains"] = domains
         loads = explicit_loads(out, types)
         text = compose(out, loads, mixed)
-    ties, vss = [], None
+    ties, pg = [], None
     if mode == "park" and mixed:
         metal = die_metal(out, lefs)
-        ties = vss_ties(*metal)
-        vss = check_vss(out, lefs, ties, metal)
-        if vss["components"] != 1 or vss["missing"]:
-            raise ValueError(f"die VSS is {vss['components']} components with all instances removed "
-                             f"(sizes {vss['largest']}), {len(vss['missing'])} crossings without a tie")
+        ties = die_ties(*metal, regions_of(out))
+        pg = check_pg(out, lefs, ties, metal)
+        bad = failures(pg)
+        if bad and strict:
+            raise ValueError("die PG: " + "; ".join(bad))
         text += tie_tcl(ties)
     regs = G.plan_regions(out["die"])
     empty = [dict(region=n, rect_um=[v / G.DBU for v in r]) for n, r, _, specs, _ in regs
@@ -364,7 +505,7 @@ def build(plan, lefs, mode="park"):
                 covered.append(dict(region=n, rect_um=a, inside=p["name"]))
     if covered and mode != "kit":
         raise ValueError(f"PG regions wholly inside a placed hard instance (pdngen would leave them empty): {covered}")
-    desc = dict(mode=mode, vss=vss, ties={l: sum(q[0] == l for q in ties) for l in ("M8", "M9")}, types={t: dict(nets=v["nets"], mixed=v["mixed"], domains_type_um=v["domains"])
+    desc = dict(mode=mode, pg=pg, failures=failures(pg) if pg else [], ties={f"{n} {l}": sum(q[:2] == (n, l) for q in ties) for n in TIED for l in ("M8", "M9")}, types={t: dict(nets=v["nets"], mixed=v["mixed"], domains_type_um=v["domains"])
                                   for t, v in types.items()},
                 domains=domains, mixed_instances=mixed,
                 explicit=[dict(inst=q["inst"], pin=q["pin"], rects=len(q["rects"])) for q in loads],
@@ -381,22 +522,21 @@ def main(argv=None):
     ap.add_argument("--mode", choices=["kit", "park"], default="park")
     ap.add_argument("--window", type=float, nargs=4)
     ap.add_argument("--out")
-    ap.add_argument("--check", metavar="PDN_TCL", help="check the VSS ties of a generated pdn.tcl (--plan = its plan_pg.json)")
+    ap.add_argument("--report-only", action="store_true", help="write the outputs even when the die PG check fails")
+    ap.add_argument("--check", metavar="PDN_TCL", help="check the ties and supply sources of a generated pdn.tcl (--plan = its plan_pg.json)")
     a = ap.parse_args(argv)
     plan = json.load(open(a.plan))
     if a.window:
         plan = crop(plan, a.window)
     lefs = U.load_lefs(a.lef_dir, a.lef)
     if a.check:
-        rep = check_vss(plan, lefs, [(lay, *r) for _, lay, r, _ in U.ties_from_tcl(a.check)])
-        ok = rep["components"] == 1 and not rep["missing"]
-        print("VSS components", rep["components"], "largest", rep["largest"][:4], "ties", rep["ties"],
-              "crossings without a tie", len(rep["missing"]),
-              "(other nets' die-metal components", rep["other_nets"], ")", "PASS" if ok else "FAIL")
-        sys.exit(0 if ok else 1)
+        rep = check_pg(plan, lefs, U.ties_from_tcl(a.check))
+        bad = failures(rep)
+        print(summary(rep), "PASS" if not bad else "FAIL: " + "; ".join(bad))
+        sys.exit(1 if bad else 0)
     if not a.out:
         ap.error("--out is required")
-    text, desc, new = build(plan, lefs, a.mode)
+    text, desc, new = build(plan, lefs, a.mode, strict=not a.window and not a.report_only)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     (out / "pdn.tcl").write_text(text)
@@ -406,6 +546,8 @@ def main(argv=None):
           "explicit pin sets", len(desc["explicit"]), "regions", len(desc["regions"]),
           "no-crossing", len(desc["regions_without_crossing"]),
           "regions-inside-instance", [q["region"] for q in desc["regions_inside_a_placed_instance"]])
+    if desc["pg"]:
+        print(summary(desc["pg"]), "FAIL: " + "; ".join(desc["failures"]) if desc["failures"] else "PASS")
 
 
 if __name__ == "__main__":
