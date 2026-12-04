@@ -1,0 +1,42 @@
+{
+ "schema": "opentallas.view_receipt.v1",
+ "master": "dsfd_node_LLfu",
+ "lane": "REDESIGN-COL/COL-TIPFIX",
+ "date": "2026-12-04",
+ "source_db": {
+  "sha256": "5230e0524f8738ba1ededa055a56377553cd3de99b9aa760b8b5b3a2a1299fa4",
+  "base_sha256": "8484e2f66fe786054fde7c97eeaaee035812da3709fa167e9a8d35f2227482f6",
+  "change": "bound d85 core 8484e2f6: 34 M4 patch stubs (tools/die_plan/m4_tip_repair.py, origin/main 0c51180c2cb), metal added only; no instance, netlist or lib change"
+ },
+ "base_view": "dsfd_node_LLfu_signed_1111",
+ "steps": [
+  "LEF, libs, core.json, pins.json: byte copies of signed_1111 (regenerated abstract LEF of the new DB is byte-identical to the view LEF)",
+  "core GDS: merged_gds_drc core-gds of the new DB"
+ ],
+ "checks": {
+  "core_signoff": "SIGNED",
+  "netlist": "6_final.v identical to d85 (comment lines excluded)",
+  "flat_beol_deck_before": {
+   "M4.S.3": 6,
+   "M4.S.5": 64,
+   "V4.M5.AUX.2": 4112
+  },
+  "flat_beol_deck_after": {
+   "V4.M5.AUX.2": 4112
+  },
+  "router_check_drc": "seed 8 markers, added 0",
+  "lec": "routed LEC EQUIVALENT with OT_LEC_SUPERSET_VEC=1 (kit policy)"
+ },
+ "files": {
+  "dsfd_node_LLfu.core.json": "b007bf4b531006f372ddda1fa06e655b1514820c39b72d44ace2a14fed13bb5d",
+  "dsfd_node_LLfu.gds": "e064169ff3e6c797f5a0a5e82b13a9da85e9839559e281a8333877e1a18e4363",
+  "dsfd_node_LLfu.gds.json": "87b336ed5e6a05c7de7ac785ce93ff04d6d18d9a89ef6bf3108f670802702c06",
+  "dsfd_node_LLfu.lef": "b84636b8bab94cd98341c52d1edd0fe1e96e5957f717376256507897a8e637bf",
+  "dsfd_node_LLfu.view.json": "f62d78ab1f96e4b23f53acea6ade78a1bfb27740c1230d2bc814563e0418f28a",
+  "dsfd_node_LLfu_ff.lib": "0919b47407f8bad6e300504755a418bf1afe6d5c6b59727793dd9c6deb01762f",
+  "dsfd_node_LLfu_tt.lib": "dea19331277a3661bcaa10f9b46fb0753ac9c62ece1909f641b42f735e24e715",
+  "m4_tip_edits.json": "f4192b3b88659bb57075edc59da59eff0af90c3c56b4bad346728b366afba548",
+  "odb.sha": "acf243860b03344f17d9bea96f9f2b45982110c736077dafd800317722e623d9",
+  "pins.json": "99a4ec790e2ad0231935be027702c1aba053c20ee4691124196d182b4a2d20c4"
+ }
+}
