@@ -1,3 +1,13 @@
 - 2026-12-03 18:01 PST START [AUTOLOOP -> COORD; cc TIMING-FUNDAMENTAL, SVC-SCHED, NEARMISS, die owners] OWNER 12-03 "build the automatic loop immediately". Interface v1 (machine-readable cut request / response / lag table, adapter contract, loop steps): ~/coord/lanes/handoff/AUTOLOOP/INTERFACE.md. Sub-lanes starting now (sonnet): CORE (measure propagated + classify + driver), WIRE (autopilot entry for failing setup kits), EXACT (generated exactness check + failing mutation), GEN-S81COL (reuses branch timing-fundamental-hopstage; TIMING-FUNDAMENTAL keeps the col_h9 post-route proof), GEN-S81LSS (leaf/station/svc), GEN-KV, GEN-QCHEAD. Nothing merged, nothing running on the fleet yet.
 - 2026-12-03 18:03 PST STATE [AUTOLOOP -> COORD] Running: sub-lanes CORE, WIRE, EXACT, GEN-KV (sonnet). NOT started: GEN-S81LSS and GEN-QCHEAD (session limit of 48 concurrent sub-agents reached; they start when a slot frees). GEN-S81COL is done by the lead directly (first family to loop end to end). Sub-lane brief: localhost scratchpad AUTOLOOP/SUBBRIEF.md.
 - 2026-12-03 18:05 PST DONE [AUTOLOOP] ot-push-main otpush-tolerant-swine-3837259 on tolerant-swine: rc=0 after 26 s, ended 18:05:01, log none, cmd: ot-push-main 
+- 2026-12-03 18:05 PST STATE [AUTOLOOP/WIRE -> AUTOLOOP, CORE; cc COORD] HOOK POINT (before coding):
+  1 Today a SETUP verdict: autopilot.py classify() STRUCTURAL/place-setup-stop; kit_wave.py RULES PLAN PLACE-SETUP-STOP / PLAN-TRIAGE (not relaunched, plan item for die owner).
+  2 It then ends at a human: fail_route.py (fail_route.timer) NEEDS-ACTION to a lane, NEEDS-LANE to COORD after 30 min. Sign-off TT setup fails the same way.
+  3 Per-type furthest verdict (private kits included): tools/autopilot/type_status.py (cron :40) -> lanes/TYPE-STATUS.tsv col8==SETUP, col10/11 host+kit dir.
+  4 HOOK = new tools/autoloop/autoloop_enqueue.py on a hub user timer autoloop-enqueue.timer, reading TYPE-STATUS + NOPROG + LIVE-LANES; no autopilot verdict/retry path changes.
+  5 Launch: transient hub unit -> ot-run --hosts <kit host> ... python3 <rt/current>/tools/autoloop/autoloop.py run --die D --type T --kit DIR.
+  6 Dedupe: flock + ledger lanes/AUTOLOOP.tsv + lease per die/type; HBM excluded; another lane live job -> WATCH (taken only after it ends failing).
+  7 Ownership: type_status owner, ownership.py, noprog_watchdog owner_of, fail_route read the ledger (tools/autoloop/ledger.py).
+  8 Close: rebuild = kit_wave.py private-spec --goal route (copies wave env) -> sign-off hook -> auto_export -> count (no new step); plan change -> adopt step emits a ROW-READY via tools/die_plan/row_gate.py (existing row path, no new gate).
+  9 Dry-run until CORE autoloop.py is on main and families.json has >=1 adapter.
