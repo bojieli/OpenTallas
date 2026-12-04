@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """NETPIPE unit tests (stdlib; pytest style, also python3 test_netpipe.py).  Fixtures reuse the autoclose test builder."""
-import copy, filecmp, json, os, random, sys, tempfile
+import copy, filecmp, json, os, random, re, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, '..', 'die_plan'))
 import netpipe as np_
@@ -177,6 +177,81 @@ def test_no_failing_path_leaves_db_byte_identical():
     assert rc == 0 and filecmp.cmp(db, os.path.join(out, 'netpipe.odb'), shallow=False)
     rep = json.load(open(os.path.join(out, 'netpipe_report.json')))
     assert rep['changed'] is False and rep['flops_added'] == 0 and json.load(open(os.path.join(out, 'cert.json')))['verdict'] == 'PASS-NOCHANGE'
+
+def test_accept_on_guarded_target():
+    a = dict(paths=[dict(slack=-100), dict(slack=30)])
+    assert np_.better(a, dict(paths=[dict(slack=-100), dict(slack=60)]), 58)      # worst unchanged, one path now meets the guard
+    assert np_.better(a, dict(paths=[dict(slack=-100), dict(slack=40)]), 58)      # less deficit
+    assert not np_.better(a, dict(paths=[dict(slack=-100), dict(slack=30)]), 58)
+
+def test_hold_delay_nets_not_cut():
+    _, g = word()
+    for n in g['nodes']:
+        if n['name'].startswith(('p0', 'p1', 'p2', 'p3', 'pp')): n['name'] = 'u_dly.' + n['name']
+    assert {'p0_o', 'pp0_o'} <= np_.hold_nets(g)
+    layer, _ = solve(g, 385)
+    assert not {c['net'] for c in layer['cuts']} & np_.hold_nets(g)
+
+def test_macro_clock_without_prects_latency_not_cut():
+    nodes = [dict(id=0, name='core', kind='macro', master='M', x=0, y=0), dict(id=1, name='f', kind='seq', master='DFFHQNx2', x=900, y=0),
+             dict(id=2, name='clk_c0', kind='in', master='PORT', x=0, y=0), dict(id=3, name='clk', kind='in', master='PORT', x=0, y=0)]
+    nets = [dict(id=0, name='q', drv=[0, 'q'], sinks=[[1, 'D', 'data']]), dict(id=1, name='clk_c0', drv=[2, 'Q'], sinks=[[0, 'clk', 'clk']]),
+            dict(id=2, name='clk', drv=[3, 'Q'], sinks=[[1, 'CLK', 'clk']])]
+    g = dict(nodes=nodes, nets=nets)
+    path = dict(slack=-200, start=0, end=1, launch_clk=0, capture_clk=250, points=[dict(node=0, net=0, arr=60, x=0, y=0), dict(node=1, net=-1, arr=900, x=900, y=0)])
+    pj = dict(period_ps=833, target_ps=0, ideal_clocks=True, paths=[path])
+    assert np_.frame_artefacts(g, pj) == ([0], ['clk_c0'])
+    layer, _ = np_.solve_layer(g, pj, None, 1, env=dict(ENV, NP_MODE='post'))
+    assert not layer['cuts'] and layer['frame_paths'] == 1
+    res = np_.residue(g, pj, -42, [])
+    assert res['entries'][0]['class'] == 'CLK-LATENCY-FRAME' and 'CTS' in res['entries'][0]['construct']
+
+def reset_relay():
+    """async reset of the capture flops comes through a relay chain whose names no regex matches"""
+    b = Bld(); clk = b.node('clk', 'in'); pr = b.node('por_i', 'in')
+    k0 = flop(b, 'kk0', pr, clk); i0 = gate(b, 'ki', 'not', [k0], 150); k1 = flop(b, 'kk1', i0, clk)
+    w = gate(b, 'kw', 'buf', [k1], 150); w2 = gate(b, 'kw2', 'buf', [w], 150)
+    for i in range(3):
+        x = b.node('d[%d]' % i, 'in'); a = flop(b, 'a%d' % i, x, clk)
+        p = gate(b, 'p%d' % i, 'buf', [a], 150); p2 = gate(b, 'pp%d' % i, 'buf', [p], 150); z = flop(b, 'z%d' % i, p2, clk)
+        b.conn(w2, z, 'RESETN', 'areset')
+        o = b.node('q[%d]' % i, 'out'); b.conn(z, o, 'I')
+    return b.g()
+
+def test_async_reset_relay_chain_never_cut():
+    g = reset_relay()
+    chain = {'por_i_o', 'kk0_o', 'ki_o', 'kk1_o', 'kw_o', 'kw2_o'}
+    assert not any(re.search(np_.RESET_RE, n) for n in chain)
+    cls = {}; names, _ = np_.protected_nets(g, classes=cls)
+    assert chain <= names and cls['async_reset_cone'] == 6, (sorted(names), cls)
+    assert not any(n.startswith(('a0', 'p0', 'pp0')) for n in names)
+    nm = {n['name']: n['id'] for n in g['nodes']}; net = {n['name']: n['id'] for n in g['nets']}
+    def path(chain_, arr):
+        pts = [dict(node=nm[c], net=net[c + '_o'], arr=t, x=0, y=0) for c, t in zip(chain_[:-1], arr)]
+        pts.append(dict(node=nm[chain_[-1]], net=-1, arr=arr[-1], x=0, y=0))
+        return dict(slack=-100, start=pts[0]['node'], end=pts[-1]['node'], launch_clk=0, capture_clk=0, points=pts)
+    pj = dict(period_ps=330, target_ps=0, paths=[path(['kk1', 'kw', 'kw2', 'z0'], [60, 200, 330, 330]),
+                                                 path(['a0', 'p0', 'pp0', 'z0'], [60, 200, 330, 330])])
+    layer, _ = solve(g, 330, pj=pj)
+    cut = {c['net'] for c in layer['cuts']}
+    assert cut and not cut & chain, layer
+    assert np_.self_check(apply_names(g, layer)) == []
+    # a register forced onto the relay net must be caught by the self-check
+    bad = dict(layer=1, cuts=[dict(name='x', net='kw_o', drv=['kw', 'Q', 'comb'], sinks=[['kw2', 'A', False]], clk_net='clk_o', x=0, y=0, stages=1)])
+    assert np_.self_check(apply_names(g, bad))
+
+def test_reset_names_and_macro_lib_pins():
+    rx = re.compile(np_.RESET_RE)
+    for n in ('u_bound.cland_reset_rst_rl_215', 'u_bound.cland_f_rst_rl_44', 'u_bound.cland_reset_rst_n_t36', 'u_cland_collect_rst_root_n', 'rr_t28', 'rst_n', 'x.arstn'):
+        assert rx.search(n), n
+    for n in ('u_x.first', 'burst_len', 'u_wrstrb'):
+        assert not rx.search(n), n
+    d = tempfile.mkdtemp(); p = os.path.join(d, 'm_tt.lib')
+    open(p, 'w').write('library(l) {\n cell ("M") {\n  pin("clr") {\n   timing() {\n    timing_type : recovery_rising;\n   }\n  }\n  pin("d") {\n  }\n }\n}\n')
+    ap = np_.lib_async_pins([p]); assert ap == {'M': {'clr'}}
+    nodes = [dict(id=0, name='s', kind='in', master='PORT'), dict(id=1, name='m', kind='macro', master='M')]
+    g = dict(nodes=nodes, nets=[dict(id=0, name='zz', drv=[0, 'Q'], sinks=[[1, 'clr', 'data']])])
+    assert np_.protected_nets(g, async_pins=ap)[0] == {'zz'}
 
 if __name__ == '__main__':
     fails = 0

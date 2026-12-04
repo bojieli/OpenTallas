@@ -117,6 +117,16 @@ proc np_dump_graph_only {tag} {
   acl_dump /out $tag
   unset ::acl_report_args
 }
+# nets no register may split, known up front (dont_touch net or sink): seeding them avoids apply retries
+set fo [open /out/uncut_nets.txt w]
+set np_dt 0
+foreach n [$blk getNets] {
+  set dt [$n isDoNotTouch]
+  if {!$dt} { foreach it [$n getITerms] { if {[$it isInputSignal] && [[$it getInst] isDoNotTouch]} { set dt 1; break } } }
+  if {$dt} { puts $fo [$n getName]; incr np_dt }
+}
+close $fo
+puts "NETPIPE dont_touch nets seeded no-cut: $np_dt"
 write_verilog /out/off.v
 set np_layers /out/layers.json
 set fh [open $np_layers w]; puts $fh {[]}; close $fh
@@ -195,8 +205,8 @@ if {$np_mode eq "pre"} {
       puts "NETPIPE layer $k not applicable: stop"; break
     }
     lassign [np_dump $k] w2 t2 nf2 c2
-    if {$np_mode eq "post" && !($nf2 < $nf || $t2 > $t + 0.5)} {
-      puts "NETPIPE no progress at layer $k (n_fail $nf -> $nf2, tns $t -> $t2): undone"
+    if {$np_mode eq "post" && [catch {np_py better /out/paths_$cur.json /out/paths_$k.json}]} {
+      puts "NETPIPE no progress against the guarded target at layer $k (n_fail $nf -> $nf2, tns $t -> $t2): undone"
       odb::dbDatabase_undoEco $blk
       estimate_parasitics -placement
       break
