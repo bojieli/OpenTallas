@@ -132,7 +132,7 @@
 // cycle later; every flag that lets a reader see the entry (sw_w, pw, pres, spres, fq's committed pointer fq_wc, pvw)
 // moves with it.  Allocation / full flags (fq_w in f_full, q_have, x_n) stay where they were.  Data copies are kept
 // registers per face (ot_hdc_v41x_kreg), so each can be placed at its own memory.  Compiler (lower_svc --svc-wstg):
-// P_ARR + 1, KPV + 1, landing minima + 1 (ROWS), + 2 (WIN_LOAD), + 3 (SEL_IDS).
+// P_ARR + 1, KPV + 1, landing minima + 1 (WIN_LOAD), + 3 (SEL_IDS), + 1 (ROWS).
 // OT_SVC_ATT_WSTG_MUT=n (or _MUTSEL + +WSMUT=n; bench negative controls): face n takes the LIVE data / address with the
 // registered valid:
 // 1 sw, 2 qmem, 3 pmem, 4 land PC ports, 5 fq, 6 sel_held, 7 pvq, 8 land ROWS.

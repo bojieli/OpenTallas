@@ -151,6 +151,8 @@ def depths_from_asbuilt(path):
 def apply_asbuilt_dates(path):
     d = depths_from_asbuilt(path)
     set_att_k(d['ATT_K'])
+    have = [str(x).partition('=')[0] for x in json.loads(Path(path).read_text()).get('defines', [])]
+    set_wstg('OT_SVC_ATT_WSTG' in have)
     set_tap_dates(d['SETAP_D'], d['PTAP_D'], int(os.environ.get('OT_SVC_PIO_SE_MOVE', '0')))
     return d
 # S10-SVC UATT-LOOP (12-02) attention loop relief (rtl `OT_SVC_ATT_LOOPX, dsdv_svc_att).  L1: the P-feed enable is issued LX_PE_N
@@ -218,6 +220,21 @@ def pio_for(base, T):
 
 
 W_SLACK = 560                # WIN_LOAD -> GO: 64 code + 2 scale reads a PC at DQ 8 credits x <= 56-edge latency + margin
+# FUND-SVCATT (12-03) attention face registers (rtl `OT_SVC_ATT_WSTG, dsdv_svc_att, every slice): every memory write of
+# the share completes one cycle later.  pmem -> the P words land later: P_ARR + 1; pvq -> the P.V beats land later: KPV + 1
+# (PVO = PO + 8 ceil(T / 32) + KPV, so PVO moves 2); landing: WIN_LOAD -> GO + 1 (land / wsc write), SEL_IDS -> GO + 3 (SEL
+# queue, fetch FIFO, land write), ROWS -> GO + 1.  qmem / sel_held writes are read >= 3 edges later by construction: no date.
+# Env OT_SVC_ATT_WSTG=1 or lower_svc --svc-wstg; also read from --svc-asbuilt.  Default 0 = no date moves.
+SVC_WSTG = 0
+WSTG_SEL = WSTG_W = WSTG_ROWS = 0
+def set_wstg(on):
+    """move the dates for the att face registers (idempotent: relative to what is applied)"""
+    global SVC_WSTG, P_ARR, WSTG_SEL, WSTG_W, WSTG_ROWS
+    on = int(bool(int(on)))
+    P_ARR += on - SVC_WSTG
+    SVC_WSTG = on
+    WSTG_W, WSTG_SEL, WSTG_ROWS = on, 3 * on, on
+set_wstg(os.environ.get('OT_SVC_ATT_WSTG', '0') or 0)
 Q_ARM = 4                    # j pin -> first q header (job pin flop + table push, ot_s81_svc_job.sv:31-32, 91-92)
 JD_LAT = 1                   # last P.V word at the pv pin -> jd done pulse (SVC-PV3 logs: end = pv_last + 1)
 JD_NOPV = -6                 # the half without the quarter's P.V: jd done = pv_first - 6 (bench_svc run1, both seeds)
@@ -739,7 +756,7 @@ class Job:
                     pvs = max(-(-5 * T // 4) + PVS0, t_exp - go)
                     po = pvs + -(-n // 2) + -(-n // 250) + 4
                 check_loopx_po(po)
-                pvo = po + 8 * -(-T // 32) + self.timing["kpv"]
+                pvo = po + 8 * -(-T // 32) + self.timing["kpv"] + SVC_WSTG
                 ws = [hdr(13, 0, self.tag, spec=(po & 0xFFFF) | ((pvo & 0xFFFF) << 16) | ((pio & 0xFFFF) << 32))]
                 self.pio = pio
                 t = go
@@ -757,11 +774,11 @@ class Job:
             for k, w in enumerate(ws):
                 words.append((t + k, w))
             if name == 'WIN_LOAD':
-                go_min = t + W_SLACK
+                go_min = t + W_SLACK + WSTG_W
             if name == 'SEL_IDS':
-                go_min = max(go_min, t + SEL_SCAN)
+                go_min = max(go_min, t + SEL_SCAN + WSTG_SEL)
             if name in ('SEL_IDS', 'ROWS'):
-                go_min = max(go_min, t + len(ws) + ROWS_SLACK)
+                go_min = max(go_min, t + len(ws) + ROWS_SLACK + WSTG_ROWS)
             t += len(ws)
         j_pin = t_q0 - Q_ARM
         s_j = j_pin - max(j_age_w, j_age_e)
@@ -785,7 +802,7 @@ class Job:
         po = check_loopx_po(pio + P_ARR + lag + P_PO_M)
         if self.mutant == 'pio_early':
             pio -= PIO_EARLY
-        pvo = po + 8 * -(-T // 32) + self.timing["kpv"]
+        pvo = po + 8 * -(-T // 32) + self.timing["kpv"] + SVC_WSTG
         more = int(k < self.npass - 1 and not (self.mutant == 'more_off' and k == 0) and
                    not (self.mutant == 'pass_drop'))
         w = hdr(13, 0, self.tag, spec=(po & 0xFFFF) | ((pvo & 0xFFFF) << 16) | ((pio & 0xFFFF) << 32) | (more << GO_MORE))
@@ -839,11 +856,11 @@ class Job:
             fw[name] = list(zip(edges, ws))
             words.extend(fw[name])
             if name == 'WIN_LOAD':
-                go_min = t + W_SLACK
+                go_min = t + W_SLACK + WSTG_W
             if name == 'SEL_IDS':
-                go_min = max(go_min, t + SEL_SCAN)
+                go_min = max(go_min, t + SEL_SCAN + WSTG_SEL)
             if name in ('SEL_IDS', 'ROWS'):
-                go_min = max(go_min, t + len(ws) + ROWS_SLACK)
+                go_min = max(go_min, t + len(ws) + ROWS_SLACK + WSTG_ROWS)
             t += 1 + stride * (len(ws) - 1)
         j_pin = t_q0 - Q_ARM
         s_j = j_pin - max(j_age_w, j_age_e)
@@ -1393,6 +1410,7 @@ def main(argv=None):
     ap.add_argument('--svc-ptap-d', type=int, default=None, help='P-tap depth (rtl -DOT_SVC_PTAP_D): P_ARR + D')
     ap.add_argument('--svc-cut-k', type=int, default=None,
                     help='uniform attention-cut depth K on all 16 slices (rtl -DOT_SVC_ATT_K=K): P_ARR / PV_LAT / SOT_W_LAT + 2K; default env OT_SVC_ATT_K else 0')
+    ap.add_argument('--svc-wstg', action='store_true', help='rtl -DOT_SVC_ATT_WSTG build: att face registers (see set_wstg)')
     ap.add_argument('--svc-loopx', action='store_true', help='rtl -DOT_SVC_ATT_LOOPX build: apply its compiler rules (see set_loopx)')
     ap.add_argument('--svc-asbuilt', default=os.environ.get('OT_SVC_ASBUILT'),
                     help='bound as-built manifest: take the svc depth dates from its defines (see depths_from_asbuilt)')
@@ -1414,6 +1432,8 @@ def main(argv=None):
         apply_asbuilt_dates(a.svc_asbuilt)
     if a.svc_cut_k is not None:
         set_att_k(a.svc_cut_k)
+    if a.svc_wstg:
+        set_wstg(1)
     if a.svc_loopx and not SVC_LX_PE_N:
         set_loopx(3)
     if a.svc_setap_d is not None or a.svc_ptap_d is not None:
