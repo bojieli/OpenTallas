@@ -1,0 +1,121 @@
+{
+ "clock": {
+  "limit_ps": -42,
+  "period_ps": 833,
+  "propagated": true
+ },
+ "die": "S81",
+ "iter": 0,
+ "kit": {
+  "db": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/bd45c5abbe/private/S81-COLROUTE-R0/col_h9_r0_p4__t1__cl8ef405e8__pv91095415_1201115205/gen/col_h9_r0_p4__t1__cl8ef405e8__pv91095415/run/results/asap7/dp_col_h9_r0_p4__t1__cl8ef405e8__pv91095415/base/6_final.odb",
+  "db_sha": "78d5fba78be8baffb50757526a42a83b819e99d2f802421e081a92cdfd84ffd1",
+  "dir": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/bd45c5abbe/private/S81-COLROUTE-R0/col_h9_r0_p4__t1__cl8ef405e8__pv91095415_1201115205/gen/col_h9_r0_p4__t1__cl8ef405e8__pv91095415/eco2_20261202_152241_2498001/x1",
+  "host": "epyc8",
+  "rt": "flow-20261108-eg-s81",
+  "stage": "route"
+ },
+ "plan": "bd45c5abbe",
+ "requests": [
+  {
+   "alternatives": [
+    {
+     "ask": {
+      "access_cycles": 2
+     },
+     "construct": "multicycle"
+    }
+   ],
+   "ask": {
+    "stages": 1
+   },
+   "bundle": {
+    "bits": 283,
+    "from": {
+     "inst": "u_bound.u_u_r0_u_t0",
+     "module": "ot_s81_sstn_base566",
+     "pin_or_port": "xa"
+    },
+    "name": "u_bound.u_u_r0_u_t0.xa",
+    "rtl_hint": "u_bound.u_u_r0_u_t0.xa",
+    "to": {
+     "inst": "u_bound.u_u_r0_u_y_xa_1_0.u.o",
+     "module": "DFFASRHQNx1_ASAP7_75t_R",
+     "pin_or_port": "D"
+    }
+   },
+   "construct": "stage",
+   "evidence": {
+    "cells": 0,
+    "dist_um": 383.3,
+    "loop_k": null,
+    "loop_true": false,
+    "n_endpoints": 18,
+    "need_cycles": 2,
+    "path_um": 912.0,
+    "wns_ps": -148.66,
+    "worst_path": [
+     "u_bound.u_u_r0_u_t0/ck",
+     "u_bound.u_u_r0_u_t0/xa[235]",
+     "wire173291/Y",
+     "wire275968/Y",
+     "wire173290/Y",
+     "wire271955/Y",
+     "wire271954/Y",
+     "wire173288/Y",
+     "wire264962/Y",
+     "wire264961/Y",
+     "wire264960/Y",
+     "wire264959/Y",
+     "wire173287/Y",
+     "u_bound.u_u_r0_u_y_xa_1_0.u.o[235]$_DFF_PN0_/D"
+    ],
+    "x_buf_ps": 789.9,
+    "x_cell_ps": 0.0,
+    "x_data_ps": 1055.9,
+    "x_detour_dist_um": 383.3,
+    "x_detour_endpoints": 1,
+    "x_detour_path_um": 912.0,
+    "x_end_buses": {
+     "u_bound.u_u_r0_u_y_xa_1_0.u.o": 18
+    },
+    "x_end_kind": "flop",
+    "x_failing_bits": 18,
+    "x_macro_clkq_ps": 262.3,
+    "x_n_start_derived": 17,
+    "x_role": "setup",
+    "x_start_buses": {
+     "u_bound.u_u_r0_u_t0.xa": 18
+    },
+    "x_start_kind": "macro",
+    "x_tns_ps": -1632.5,
+    "x_wire_ps": 3.6
+   },
+   "family": "MACRO",
+   "id": "r001"
+  }
+ ],
+ "schema": "autoloop.cut_request.v1",
+ "summary": {
+  "by_family": {
+   "FF": 0,
+   "LOOP": 0,
+   "MACRO": 18,
+   "PORT": 0,
+   "RESEAT": 0,
+   "RESET": 0
+  },
+  "n_endpoints": 18,
+  "tns_ps": -1632.5,
+  "wns_ps": -148.66
+ },
+ "type": "col_h9_r0_p4__t1__cl8ef405e8__pv91095415",
+ "x_masters_without_depth": [],
+ "x_source": {
+  "capped": false,
+  "frame": "signoff TT, SPEF, propagated",
+  "reports": [
+   "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/bd45c5abbe/private/S81-COLROUTE-R0/col_h9_r0_p4__t1__cl8ef405e8__pv91095415_1201115205/gen/col_h9_r0_p4__t1__cl8ef405e8__pv91095415/eco2_20261202_152241_2498001/x1/signoff/tt/ep_tt.tsv",
+   "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/bd45c5abbe/private/S81-COLROUTE-R0/col_h9_r0_p4__t1__cl8ef405e8__pv91095415_1201115205/gen/col_h9_r0_p4__t1__cl8ef405e8__pv91095415/eco2_20261202_152241_2498001/x1/signoff/tt/sta.log"
+  ]
+ }
+}

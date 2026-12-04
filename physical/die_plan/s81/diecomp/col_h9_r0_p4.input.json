@@ -1,0 +1,975 @@
+{
+ "schema": "diecomp.input.v0.1",
+ "die": "s81",
+ "tech": "asap7",
+ "policy": {
+  "period_ps": 833,
+  "setup_limit_ps": -42
+ },
+ "type": "col_h9_r0_p4__t1__cl8ef405e8__pv91095415",
+ "scope_prefix": "u_r0.",
+ "netcheck": {
+  "plugin": "tools/diecomp/netcheck_s81_frame.py",
+  "master": "col_h9"
+ },
+ "x_cores_seed": "plan_s81_formG2g_nonsvc_1203 (33aebeb712b4); record=null means bound hash only",
+ "cores": [
+  {
+   "id": "dsfd_bf_front_roots",
+   "module": "dsfd_bf_front_roots",
+   "record": null,
+   "views": {
+    "lef": "70aaf97be0cebc8b1a78acfe94ac364e2791a00212612f44d9190d955412667a",
+    "lib_tt": "564d652636832fe657a58bd5e86be0fc7e8fd148597fb16dcc1333a61afd4dc7"
+   }
+  },
+  {
+   "id": "dsfd_cfifo_crs4",
+   "module": "dsfd_cfifo_crs4",
+   "record": null,
+   "views": {
+    "lef": "61a548a2c002e317f6785e94aa559c18d7a4e06dc928fc0f8e4009191d6e0a26",
+    "lib_tt": "9de460e499b16b885a56c23f4ae8c276bc73b1464bb6fe875bd115bb52dd10eb"
+   }
+  },
+  {
+   "id": "dsfd_node_LLfd",
+   "module": "dsfd_node_LLfd",
+   "record": null,
+   "views": {
+    "lef": "b6405c298205070be484d57bb1c4e25b92d375f31edfcf061646e854132153d1",
+    "lib_tt": "82418ff20a076e7c838e25d145c06776f79e1c0467a8b2eaf5538db89530cb67"
+   }
+  },
+  {
+   "id": "dsfd_node_LLfu",
+   "module": "dsfd_node_LLfu",
+   "record": null,
+   "views": {
+    "lef": "b84636b8bab94cd98341c52d1edd0fe1e96e5957f717376256507897a8e637bf",
+    "lib_tt": "dea19331277a3661bcaa10f9b46fb0753ac9c62ece1909f641b42f735e24e715"
+   }
+  },
+  {
+   "id": "dsfd_node_NNfd",
+   "module": "dsfd_node_NNfd",
+   "record": null,
+   "views": {
+    "lef": "1b30415d940a3de6a71888b2a6e02d5fd410efb20283798745a998067322034b",
+    "lib_tt": "7e2edfebf7e7200ceeb406d72906b7f27dedb86e848a31d1ea29e716ff771f71"
+   }
+  },
+  {
+   "id": "dsfd_node_NNfu",
+   "module": "dsfd_node_NNfu",
+   "record": null,
+   "views": {
+    "lef": "f4e0985f2836bdafb992d3954e6424b87fdd97dbdbdedd8d9c62d8667e0851de",
+    "lib_tt": "b6906e92d1329e8be407c9d06d2207a7f63c50e4cb420b22c2a7016d8bb8dda1"
+   }
+  },
+  {
+   "id": "dsfd_qbank_N",
+   "module": "dsfd_qbank_N",
+   "record": null,
+   "views": {
+    "lef": "fccc8da5995b9f51ec9cc8e9a852d325539221b7cb960932401f8bf037e8cf78",
+    "lib_tt": "70e5faa1d7dc8128a9c1866e35dceb7a7c5e0cc30c8dc7fc9ed4bb255ca9a380"
+   }
+  },
+  {
+   "id": "dsfd_qbank_S",
+   "module": "dsfd_qbank_S",
+   "record": null,
+   "views": {
+    "lef": "31134d920412b76acd31f36b6195237e6667d5bec854621b5dc32043a37c7035",
+    "lib_tt": "6b91c06ac3c56d5eae08d2e8f21efb7495c038746975a60054bfc4c27c9fa3f3"
+   }
+  },
+  {
+   "id": "dsfd_rstg",
+   "module": "dsfd_rstg",
+   "record": null,
+   "views": {
+    "lef": "9c458cd0efdb8dee1215855023866a932a82952aba9da49b7c3c1e96be272a2e",
+    "lib_tt": "d416239137cdaa76a4ff8e9aafff9a66bcefef72ad2ec78fa615111542836bb4"
+   }
+  },
+  {
+   "id": "ot_rom_4096x72_m8",
+   "module": "ot_rom_4096x72_m8",
+   "record": null,
+   "views": {
+    "lef": "894c15540462d7b5e015f7e9df654f6436b483e7744eaa84dcfcfdac01bb9f05",
+    "lib_tt": "37a56b32f239ec2c943bf640131f67d0d2fd152a73a32da608e0551a12647336"
+   }
+  },
+  {
+   "id": "ot_s81_cfg7_seq",
+   "module": "ot_s81_cfg7_seq",
+   "record": null,
+   "views": {
+    "lef": "4235896435c191d3f2152fd75ce65c898fb257e29ab42e97f06e3a9f3da61508",
+    "lib_tt": "e93af8bb5a36cc796e19ecf424eacf196cbe51d6588d63fc9c37410661e868a7"
+   }
+  },
+  {
+   "id": "ot_s81_cfg7_seq_bfp",
+   "module": "ot_s81_cfg7_seq_bfp",
+   "record": null,
+   "views": {
+    "lef": "4af60998fc5e3300934846f92e1d3202b68ac72709abb229bb6f74b309ec2601",
+    "lib_tt": "c5930d97639059a9a888480a5a82fa07fda9c68165ffb5c00b0b6bccf1ad419a"
+   }
+  },
+  {
+   "id": "ot_s81_sstn_base566",
+   "module": "ot_s81_sstn_base566",
+   "record": "93d5f534ad41eea6ee2d111c21a23984ea585f7dc1cd62b460987f52a5129597",
+   "views": {
+    "odb": "f13e2df909f5f71ceaa6ee667e2e0f619d425ea9297efb0f9a4b1e2603c4d771",
+    "netlist": "cf0418b397d3ff6e3ffec44ea00c5dd185d328781b1c0986ae6c57f758ce6e02",
+    "lef": "091bcfe9944d63f178f77460fc1757158de7fdf0dc083ba7a4e28bce0e2f40d9",
+    "gds": "827db9a8098dada6c910de74bdd0d490f4ab241bfc559de992104feb1c125f41",
+    "lib_tt": "b4ab080ac44536c73001a1e503b15b439729f93ac29299f848d0607f85206ad2",
+    "lib_ff": "8ece88527470516737a01b40f4bccc2caa771ee2f2d2dddd1c73ccb03e135965",
+    "lib_ss": "032d96ad448526bea09bdde2c35ace2aedde8c374760b789e635e5a2bc539c3a"
+   },
+   "x_view_note": "two-flop view of the signed netlist (branch origin/claude/s81-calview-depth, not on main). The plan binds the one-flop frame_restub_1019 libs (tt fbbb6eddac31, ff 7cc7f2958bf2, ss b40e75977c2e): stale view class"
+  },
+  {
+   "id": "ot_s81_sstn_payload536",
+   "module": "ot_s81_sstn_payload536",
+   "record": null,
+   "views": {
+    "lef": "5c14147f7d851126987c5a03532880a00070159f6655ad7b49b8b49aaff78381",
+    "lib_tt": "d212a0dd782a6f7e2985f656c5d4fb4b569d8620827a696c66d84b6d41c5aaed"
+   }
+  },
+  {
+   "id": "ot_v41_bf16_half",
+   "module": "ot_v41_bf16_half",
+   "record": null,
+   "views": {
+    "lef": "ee99b0590ce67acfe1a3d046bac34c1beb5a04dc42c33396341ab8e2bc7f2464",
+    "lib_tt": "d6b954efce90dfc4ffcd427210cffbf90e6a2d61df1c1bd9cc8c347a7a4d1aca"
+   }
+  },
+  {
+   "id": "ot_v41_bf_col3_c",
+   "module": "ot_v41_bf_col3_c",
+   "record": null,
+   "views": {
+    "lef": "636e126ac57e00112d8a867f4e6c23108886951c49bb724e0032d7faa044f28b",
+    "lib_tt": "672c90e579907a38252e201821c7324c3dd035c5e530fd2bec834a2082475620"
+   }
+  },
+  {
+   "id": "ot_v41_rom_elem_q_qxpq_w10_gb_he",
+   "module": "ot_v41_rom_elem_q_qxpq_w10_gb_he",
+   "record": null,
+   "views": {
+    "lef": "2b6de51c97b5f915c861950b0d207ad9a4eb28b16259b4ec0667154ab15e09a7",
+    "lib_tt": "3274bc213a8b2bbfaedc9d34bedaa6f2de764ee5421a71f82e5422ca1eaca5fc"
+   }
+  },
+  {
+   "id": "ot_v41_rom_elem_q_qxpq_w10_gb_hw",
+   "module": "ot_v41_rom_elem_q_qxpq_w10_gb_hw",
+   "record": null,
+   "views": {
+    "lef": "996bfbfe9fcf3e5187858478efb7972b1e00c4e75ee66107dfdca6c54a52b3b6",
+    "lib_tt": "eb68e90e00385e83dedee07b717b45220da64f53692be01aa342034d5e84edbc"
+   }
+  }
+ ],
+ "instances": [
+  {
+   "id": "u_r0.u_bn0",
+   "core": "dsfd_qbank_N"
+  },
+  {
+   "id": "u_r0.u_bn1",
+   "core": "dsfd_qbank_N"
+  },
+  {
+   "id": "u_r0.u_bn2",
+   "core": "dsfd_qbank_N"
+  },
+  {
+   "id": "u_r0.u_bn3",
+   "core": "dsfd_qbank_N"
+  },
+  {
+   "id": "u_r0.u_bs0",
+   "core": "dsfd_qbank_S"
+  },
+  {
+   "id": "u_r0.u_bs1",
+   "core": "dsfd_qbank_S"
+  },
+  {
+   "id": "u_r0.u_bs2",
+   "core": "dsfd_qbank_S"
+  },
+  {
+   "id": "u_r0.u_bs3",
+   "core": "dsfd_qbank_S"
+  },
+  {
+   "id": "u_r0.u_cf",
+   "core": "dsfd_cfifo_crs4"
+  },
+  {
+   "id": "u_r0.u_e0.u_w",
+   "core": "ot_v41_rom_elem_q_qxpq_w10_gb_hw"
+  },
+  {
+   "id": "u_r0.u_e0.u_e",
+   "core": "ot_v41_rom_elem_q_qxpq_w10_gb_he"
+  },
+  {
+   "id": "u_r0.u_e1.u_w",
+   "core": "ot_v41_rom_elem_q_qxpq_w10_gb_hw"
+  },
+  {
+   "id": "u_r0.u_e1.u_e",
+   "core": "ot_v41_rom_elem_q_qxpq_w10_gb_he"
+  },
+  {
+   "id": "u_r0.u_e2.u_w",
+   "core": "ot_v41_rom_elem_q_qxpq_w10_gb_hw"
+  },
+  {
+   "id": "u_r0.u_e2.u_e",
+   "core": "ot_v41_rom_elem_q_qxpq_w10_gb_he"
+  },
+  {
+   "id": "u_r0.u_e3.u_w",
+   "core": "ot_v41_rom_elem_q_qxpq_w10_gb_hw"
+  },
+  {
+   "id": "u_r0.u_e3.u_e",
+   "core": "ot_v41_rom_elem_q_qxpq_w10_gb_he"
+  },
+  {
+   "id": "u_r0.u_e4",
+   "core": "dsfd_bf_front_roots"
+  },
+  {
+   "id": "u_r0.u_e4e.u_view.u_c",
+   "core": "ot_v41_bf_col3_c"
+  },
+  {
+   "id": "u_r0.u_e4e.u_view.u_ha",
+   "core": "ot_v41_bf16_half"
+  },
+  {
+   "id": "u_r0.u_e4e.u_view.u_hb",
+   "core": "ot_v41_bf16_half"
+  },
+  {
+   "id": "u_r0.u_e4w.u_view.u_c",
+   "core": "ot_v41_bf_col3_c"
+  },
+  {
+   "id": "u_r0.u_e4w.u_view.u_ha",
+   "core": "ot_v41_bf16_half"
+  },
+  {
+   "id": "u_r0.u_e4w.u_view.u_hb",
+   "core": "ot_v41_bf16_half"
+  },
+  {
+   "id": "u_r0.u_n0",
+   "core": "dsfd_node_LLfu"
+  },
+  {
+   "id": "u_r0.u_n1",
+   "core": "dsfd_node_NNfu"
+  },
+  {
+   "id": "u_r0.u_n10",
+   "core": "dsfd_node_LLfd"
+  },
+  {
+   "id": "u_r0.u_n11",
+   "core": "dsfd_node_NNfd"
+  },
+  {
+   "id": "u_r0.u_n2",
+   "core": "dsfd_node_LLfd"
+  },
+  {
+   "id": "u_r0.u_n3",
+   "core": "dsfd_node_NNfu"
+  },
+  {
+   "id": "u_r0.u_n4",
+   "core": "dsfd_node_LLfu"
+  },
+  {
+   "id": "u_r0.u_n5",
+   "core": "dsfd_node_NNfd"
+  },
+  {
+   "id": "u_r0.u_n6",
+   "core": "dsfd_node_LLfd"
+  },
+  {
+   "id": "u_r0.u_n7",
+   "core": "dsfd_node_NNfu"
+  },
+  {
+   "id": "u_r0.u_n8",
+   "core": "dsfd_node_LLfu"
+  },
+  {
+   "id": "u_r0.u_n9",
+   "core": "dsfd_node_NNfu"
+  },
+  {
+   "id": "u_r0.u_rg1",
+   "core": "dsfd_rstg"
+  },
+  {
+   "id": "u_r0.u_rg2",
+   "core": "dsfd_rstg"
+  },
+  {
+   "id": "u_r0.u_s0",
+   "core": "ot_s81_cfg7_seq"
+  },
+  {
+   "id": "u_r0.u_s1",
+   "core": "ot_s81_cfg7_seq"
+  },
+  {
+   "id": "u_r0.u_s2",
+   "core": "ot_s81_cfg7_seq"
+  },
+  {
+   "id": "u_r0.u_s3",
+   "core": "ot_s81_cfg7_seq"
+  },
+  {
+   "id": "u_r0.u_s4",
+   "core": "ot_s81_cfg7_seq_bfp"
+  },
+  {
+   "id": "u_r0.u_t0",
+   "core": "ot_s81_sstn_base566"
+  },
+  {
+   "id": "u_r0.u_t0__payload",
+   "core": "ot_s81_sstn_payload536"
+  },
+  {
+   "id": "u_r0.u_t1",
+   "core": "ot_s81_sstn_base566"
+  },
+  {
+   "id": "u_r0.u_t1__payload",
+   "core": "ot_s81_sstn_payload536"
+  },
+  {
+   "id": "u_r0.u_t2",
+   "core": "ot_s81_sstn_base566"
+  },
+  {
+   "id": "u_r0.u_t2__payload",
+   "core": "ot_s81_sstn_payload536"
+  },
+  {
+   "id": "u_r0.u_c0_0",
+   "core": "ot_rom_4096x72_m8"
+  },
+  {
+   "id": "u_r0.u_c0_1",
+   "core": "ot_rom_4096x72_m8"
+  },
+  {
+   "id": "u_r0.u_c0_2",
+   "core": "ot_rom_4096x72_m8"
+  },
+  {
+   "id": "u_r0.u_c0_3",
+   "core": "ot_rom_4096x72_m8"
+  },
+  {
+   "id": "u_r0.u_c0_4",
+   "core": "ot_rom_4096x72_m8"
+  },
+  {
+   "id": "u_r0.u_c0_5",
+   "core": "ot_rom_4096x72_m8"
+  },
+  {
+   "id": "u_r0.u_c0_6",
+   "core": "ot_rom_4096x72_m8"
+  },
+  {
+   "id": "u_r0.u_c1_0",
+   "core": "ot_rom_4096x72_m8"
+  },
+  {
+   "id": "u_r0.u_c1_1",
+   "core": "ot_rom_4096x72_m8"
+  },
+  {
+   "id": "u_r0.u_c1_2",
+   "core": "ot_rom_4096x72_m8"
+  },
+  {
+   "id": "u_r0.u_c1_3",
+   "core": "ot_rom_4096x72_m8"
+  },
+  {
+   "id": "u_r0.u_c1_4",
+   "core": "ot_rom_4096x72_m8"
+  },
+  {
+   "id": "u_r0.u_c1_5",
+   "core": "ot_rom_4096x72_m8"
+  },
+  {
+   "id": "u_r0.u_c1_6",
+   "core": "ot_rom_4096x72_m8"
+  },
+  {
+   "id": "u_r0.u_c2_0",
+   "core": "ot_rom_4096x72_m8"
+  },
+  {
+   "id": "u_r0.u_c2_1",
+   "core": "ot_rom_4096x72_m8"
+  },
+  {
+   "id": "u_r0.u_c2_2",
+   "core": "ot_rom_4096x72_m8"
+  },
+  {
+   "id": "u_r0.u_c2_3",
+   "core": "ot_rom_4096x72_m8"
+  },
+  {
+   "id": "u_r0.u_c2_4",
+   "core": "ot_rom_4096x72_m8"
+  },
+  {
+   "id": "u_r0.u_c2_5",
+   "core": "ot_rom_4096x72_m8"
+  },
+  {
+   "id": "u_r0.u_c2_6",
+   "core": "ot_rom_4096x72_m8"
+  },
+  {
+   "id": "u_r0.u_c3_0",
+   "core": "ot_rom_4096x72_m8"
+  },
+  {
+   "id": "u_r0.u_c3_1",
+   "core": "ot_rom_4096x72_m8"
+  },
+  {
+   "id": "u_r0.u_c3_2",
+   "core": "ot_rom_4096x72_m8"
+  },
+  {
+   "id": "u_r0.u_c3_3",
+   "core": "ot_rom_4096x72_m8"
+  },
+  {
+   "id": "u_r0.u_c3_4",
+   "core": "ot_rom_4096x72_m8"
+  },
+  {
+   "id": "u_r0.u_c3_5",
+   "core": "ot_rom_4096x72_m8"
+  },
+  {
+   "id": "u_r0.u_c3_6",
+   "core": "ot_rom_4096x72_m8"
+  },
+  {
+   "id": "u_r0.u_c4_0",
+   "core": "ot_rom_4096x72_m8"
+  },
+  {
+   "id": "u_r0.u_c4_1",
+   "core": "ot_rom_4096x72_m8"
+  },
+  {
+   "id": "u_r0.u_c4_2",
+   "core": "ot_rom_4096x72_m8"
+  },
+  {
+   "id": "u_r0.u_c4_3",
+   "core": "ot_rom_4096x72_m8"
+  },
+  {
+   "id": "u_r0.u_c4_4",
+   "core": "ot_rom_4096x72_m8"
+  },
+  {
+   "id": "u_r0.u_c4_5",
+   "core": "ot_rom_4096x72_m8"
+  },
+  {
+   "id": "u_r0.u_c4_6",
+   "core": "ot_rom_4096x72_m8"
+  }
+ ],
+ "dataflow": [
+  {
+   "id": "colword_t0",
+   "knob_value": "u_t0",
+   "lag_scope": "frame:col_h9:station:u_t0",
+   "timing": "scheduled",
+   "consumer": [
+    "frame_sched",
+    "frame_vectors",
+    "die_compiler"
+   ],
+   "words": [
+    {
+     "inst": "u_t0",
+     "port": "xa",
+     "width": 283
+    },
+    {
+     "inst": "u_t0",
+     "port": "xb",
+     "width": 266
+    },
+    {
+     "inst": "u_t0",
+     "port": "cc",
+     "width": 15
+    },
+    {
+     "inst": "u_t0__payload",
+     "port": "o",
+     "width": 536
+    }
+   ]
+  },
+  {
+   "id": "colword_t1",
+   "knob_value": "u_t1",
+   "lag_scope": "frame:col_h9:station:u_t1",
+   "timing": "scheduled",
+   "consumer": [
+    "frame_sched",
+    "frame_vectors",
+    "die_compiler"
+   ],
+   "words": [
+    {
+     "inst": "u_t1",
+     "port": "xa",
+     "width": 283
+    },
+    {
+     "inst": "u_t1",
+     "port": "xb",
+     "width": 266
+    },
+    {
+     "inst": "u_t1",
+     "port": "cc",
+     "width": 15
+    },
+    {
+     "inst": "u_t1__payload",
+     "port": "o",
+     "width": 536
+    }
+   ]
+  },
+  {
+   "id": "colword_t2",
+   "knob_value": "u_t2",
+   "lag_scope": "frame:col_h9:station:u_t2",
+   "timing": "scheduled",
+   "consumer": [
+    "frame_sched",
+    "frame_vectors",
+    "die_compiler"
+   ],
+   "words": [
+    {
+     "inst": "u_t2",
+     "port": "xa",
+     "width": 283
+    },
+    {
+     "inst": "u_t2",
+     "port": "xb",
+     "width": 266
+    },
+    {
+     "inst": "u_t2",
+     "port": "cc",
+     "width": 15
+    },
+    {
+     "inst": "u_t2__payload",
+     "port": "o",
+     "width": 536
+    }
+   ]
+  }
+ ],
+ "generator": {
+  "sources": [
+   "tools/s81_dv/frame_band_plan.py",
+   "tools/s81_dv/frame_station_stage.py",
+   "tools/s81_dv/station_depth.py",
+   "tools/s81_dv/frame_schedule.py",
+   "tools/s81_dv/frame_return_plan.py",
+   "tools/s81_dv/frame_bench.py",
+   "tools/s81_dv/frame_plan_regen.py",
+   "tools/s81_dv/frame_plan_events.py",
+   "tools/s81_dv/frame_station_stage_bench.sh",
+   "tools/s81_dv/frame_seam_bench.sh",
+   "tools/s81_dv/frame_bench.sh",
+   "tools/autoloop/adapters/s81_col.py",
+   "rtl/dsrom_sys/s81_dv/frame_lp/plan/col_h9_l4_lp_plan_kit.sv",
+   "rtl/dsrom_sys/s81_dv/frame_lp/plan/col_h9_l4_lp_plan.sv",
+   "rtl/dsrom_sys/s81_dv/frame_lp/plan/col_h9_l4_lp_plan_btop.sv",
+   "results/arch/s81_dv_1016/frame_l4_cluster/compiler/col_h9_spec.json"
+  ],
+  "knob": "station_stage",
+  "knobs": {
+   "station_stage": {
+    "max_stages": 1
+   }
+  },
+  "off": {
+   "argv": [
+    "python3",
+    "tools/s81_dv/frame_plan_regen.py",
+    "--master",
+    "col_h9",
+    "--keep",
+    "{keep}"
+   ],
+   "compare": [
+    [
+     "rtl/dsrom_sys/s81_dv/frame_lp/plan/col_h9_l4_lp_plan_kit.sv",
+     "rtl/dsrom_sys/s81_dv/frame_lp/plan/col_h9_l4_lp_plan_kit.sv"
+    ],
+    [
+     "rtl/dsrom_sys/s81_dv/frame_lp/plan/col_h9_l4_lp_plan_kit_cr.sv",
+     "rtl/dsrom_sys/s81_dv/frame_lp/plan/col_h9_l4_lp_plan_kit_cr.sv"
+    ],
+    [
+     "rtl/dsrom_sys/s81_dv/frame_lp/plan/col_h9_l4_lp_plan_kit_cr_map.json",
+     "rtl/dsrom_sys/s81_dv/frame_lp/plan/col_h9_l4_lp_plan_kit_cr_map.json"
+    ],
+    [
+     "rtl/dsrom_sys/s81_dv/frame_lp/plan/col_h9_l4_lp_plan.sv",
+     "rtl/dsrom_sys/s81_dv/frame_lp/plan/col_h9_l4_lp_plan.sv"
+    ],
+    [
+     "rtl/dsrom_sys/s81_dv/frame_lp/plan/col_h9_l4_lp_plan_btop.sv",
+     "rtl/dsrom_sys/s81_dv/frame_lp/plan/col_h9_l4_lp_plan_btop.sv"
+    ],
+    [
+     "rtl/dsrom_sys/s81_dv/frame_lp/plan/col_h9_l4_lp_plan_map.json",
+     "rtl/dsrom_sys/s81_dv/frame_lp/plan/col_h9_l4_lp_plan_map.json"
+    ]
+   ],
+   "spec": "results/arch/s81_dv_1016/frame_l4_cluster/compiler/col_h9_spec.json",
+   "schedule": "results/arch/s81_dv_1016/frame_l4_cluster/compiler/col_h9_schedule.json"
+  },
+  "on": {
+   "argv": [
+    "python3",
+    "tools/s81_dv/frame_band_plan.py",
+    "--master",
+    "col_h9",
+    "--from",
+    "{source}",
+    "--station-stage",
+    "{knob_values}",
+    "--twin-dir",
+    "{twin_dir}",
+    "--out",
+    "{out}",
+    "--map",
+    "{map}"
+   ],
+   "twin_spec": "{twin_dir}/col_h9_stg_spec.json",
+   "schedule": "{twin_dir}/col_h9_schedule.json",
+   "map_cut": {
+    "list": "plan_edits",
+    "inst": "station",
+    "port": "port",
+    "width": "width"
+   },
+   "map_delta": [
+    "emission_delta",
+    "col_h9"
+   ],
+   "targets": [
+    {
+     "name": "kit",
+     "from": "rtl/dsrom_sys/s81_dv/frame_lp/plan/col_h9_l4_lp_plan_kit.sv",
+     "lag_source": true,
+     "record": "results/arch/s81_station_stage_1203/col_h9_t0/col_h9_l4_lp_plan_kit_stg.sv"
+    },
+    {
+     "name": "sim",
+     "from": "rtl/dsrom_sys/s81_dv/frame_lp/plan/col_h9_l4_lp_plan.sv"
+    }
+   ]
+  }
+ },
+ "consumers": [
+  {
+   "id": "frame_sched",
+   "kind": "calendar",
+   "is_schedule": "col_h9_schedule.json",
+   "regen": [
+    "python3",
+    "tools/s81_dv/frame_schedule.py",
+    "{spec}",
+    "--out",
+    "{out}/col_h9_schedule.json"
+   ]
+  },
+  {
+   "id": "frame_vectors",
+   "kind": "rom",
+   "regen": [
+    "python3",
+    "tools/s81_dv/frame_bench.py",
+    "gen",
+    "--master",
+    "col_h9",
+    "--out",
+    "{out}/vec",
+    "--seed",
+    "1",
+    "--plan",
+    "--nseg",
+    "4",
+    "--K",
+    "2048",
+    "--land-e",
+    "2",
+    "--frame-schedule",
+    "{schedule}",
+    "--cycles",
+    "3000"
+   ]
+  },
+  {
+   "id": "die_compiler",
+   "kind": "compiler",
+   "regen": null,
+   "why": "no die-level compiler reads the per-frame calendar (S81-CALVIEW/-CALVIEW2): ret of the column instance moves +1 and nothing at die level consumes it"
+  },
+  {
+   "id": "uarch_price",
+   "kind": "price",
+   "regen": null,
+   "why": "tools/uarch_model.py takes no lag table; the -0.03 % tok/s is a typed constant in the adapter"
+  }
+ ],
+ "exact": {
+  "env": [
+   "env",
+   "MASTER=col_h9",
+   "STATIONS={knob_values}",
+   "TWIN_DIR={twin_dir}",
+   "MUT_ONE={knob_value0}.xa",
+   "MUT_NOPAY={nopay}"
+  ],
+  "port_sets": {
+   "nopay": {
+    "drop_re": "__payload$"
+   }
+  },
+  "prep": [
+   "bash",
+   "tools/s81_dv/frame_station_stage_bench.sh",
+   "prep",
+   "{bo}"
+  ],
+  "run": [
+   "bash",
+   "tools/s81_dv/frame_station_stage_bench.sh",
+   "{mode}",
+   "{n}",
+   "{bo}"
+  ],
+  "binding": [
+   {
+    "bench": "{bo}/stg_plan.sv",
+    "plan": "sim",
+    "compare": "body"
+   },
+   {
+    "bench": "{twin_dir}/twin/col_h9_schedule.json",
+    "compare": "schedule"
+   }
+  ],
+  "modes": {
+   "lock": {
+    "evidence_re": "^STAGE_LOCKSTEP .*",
+    "pass_re": "^STAGE_LOCKSTEP PASS ",
+    "fail_re": "^STAGE_LOCKSTEP FAIL [^\\n]*mismatch_samples=[1-9]",
+    "inputs": [
+     "{bo}/{n}.sv",
+     "{bo}/base_renamed.sv",
+     "{bo}/tb_{n}.sv"
+    ]
+   },
+   "seam": {
+    "evidence_re": "^SEAM_BENCH h\\w+ base: .*",
+    "pass_re": "^SEAM_BENCH h\\w+ base: [^\\n]*pass=1 fail=0 .*?^SEAM_EXIT {n} 0$",
+    "fail_re": "^SEAM_BENCH h\\w+ base: [^\\n]*(fail=1|PLAN_MISMATCH|seam_mismatch_lines=[1-9]).*?^SEAM_EXIT {n} 1$",
+    "alias": {
+     "stale": "stg"
+    },
+    "inputs": [
+     "{bo}/{n}.sv"
+    ],
+    "schedule_input": "{twin_dir}/twin/col_h9{sched}_schedule.json",
+    "schedule_default": "",
+    "schedule_of": {
+     "base": "_base",
+     "stale": "_base"
+    }
+   }
+  },
+  "member_mutant": {
+   "mode": "lock",
+   "run_log": "{bo}/lock_{n}/run.log",
+   "mismatch_re": "^STAGE_MISMATCH r\\d_(\\S+) first",
+   "pin_key": "{consumer}_{pin}",
+   "steps": [
+    {
+     "argv": [
+      "python3",
+      "tools/s81_dv/frame_station_stage.py",
+      "mutant",
+      "--master",
+      "col_h9",
+      "--from",
+      "rtl/dsrom_sys/s81_dv/frame_lp/plan/col_h9_l4_lp_plan.sv",
+      "--ports",
+      "{ports}",
+      "--out",
+      "{bo}/{n}_plan.sv"
+     ]
+    },
+    {
+     "concat": [
+      "{bo}/{n}_plan.sv",
+      "rtl/dsrom_sys/s81_dv/frame_lp/plan/col_h9_l4_lp_plan_btop.sv"
+     ],
+     "to": "{bo}/{n}.sv"
+    },
+    {
+     "argv": [
+      "python3",
+      "tools/s81_dv/frame_station_stage.py",
+      "lockstep",
+      "--master",
+      "col_h9",
+      "--base",
+      "{bo}/base.sv",
+      "--map",
+      "{bo}/map.json",
+      "--out-tb",
+      "{bo}/tb_{n}.sv",
+      "--out-base",
+      "{bo}/base_renamed.sv"
+     ]
+    }
+   ]
+  },
+  "record": [
+   "{bo}/map.json",
+   "{bo}/stg.sv",
+   "{bo}/base.sv"
+  ],
+  "cleanup": [
+   "*/obj",
+   "*/*/obj"
+  ],
+  "benches": [
+   {
+    "name": "seam_base",
+    "mode": "seam",
+    "n": "base",
+    "role": "off==golden",
+    "expect": "PASS"
+   },
+   {
+    "name": "seam_stg",
+    "mode": "seam",
+    "n": "stg",
+    "role": "on==golden+lag",
+    "expect": "PASS"
+   },
+   {
+    "name": "lock_stg",
+    "mode": "lock",
+    "n": "stg",
+    "role": "on==golden+lag",
+    "expect": "PASS"
+   },
+   {
+    "name": "seam_stale",
+    "mode": "seam",
+    "n": "stale",
+    "role": "mutation",
+    "expect": "FAIL",
+    "obj_from": [
+     "{bo}/seam_stg/base/obj",
+     "{bo}/seam_stale/base/obj"
+    ]
+   },
+   {
+    "name": "seam_xaonly",
+    "mode": "seam",
+    "n": "xaonly",
+    "role": "mutation",
+    "expect": "FAIL"
+   },
+   {
+    "name": "lock_xaonly",
+    "mode": "lock",
+    "n": "xaonly",
+    "role": "mutation",
+    "expect": "FAIL"
+   },
+   {
+    "name": "seam_nopay_blind",
+    "mode": "seam",
+    "n": "nopay",
+    "role": "blindness-probe",
+    "expect": "PASS"
+   }
+  ]
+ },
+ "consumer_scan": {
+  "family": "col_h9",
+  "roots": [
+   "results/arch",
+   "physical/die_plan/s81",
+   "tools/s81_dv",
+   "tools/die_plan"
+  ],
+  "key_re": "\"?\\b(added_edges|path_edges|pair_off|emission_delta|station_path_at_measure|station_depth_measured|x_shift|lane_latency|fixed_cycles|min_cycles|emission_cycles|ret_edge\\w*|LDLY|LAT_\\w+|\\w+_LAT)\\b\"?",
+  "listed": [
+   "results/arch/s81_dv_1016/frame_l4_cluster/compiler/col_h9_schedule.json"
+  ]
+ }
+}
