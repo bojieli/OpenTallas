@@ -167,6 +167,51 @@ class Isolation(unittest.TestCase):
         r = self.sh(A.apply_script(self.tree, ["python3", "tools/a.py"], self.state / "cut_request.json", "results/o2", self.state))
         self.assertEqual(r.returncode, 0, r.stderr)           # another tree's unit does not hold this one
 
+    def test_apply_and_exact_on_another_host(self):
+        # ssh stand-in: drop options and the host, run the command here (the "other host" is this directory)
+        (self.root / "bin/ssh").write_text("#!/usr/bin/env python3\nimport subprocess,sys\na=sys.argv[1:]\n"
+                                           "while a[0].startswith('-'):\n    a=a[2:] if a[0]=='-o' else a[1:]\n"
+                                           "sys.exit(subprocess.run(['bash','-c',' '.join(a[1:])]).returncode)\n")
+        (self.root / "bin/ssh").chmod(0o755)
+        (self.root / "repo/tools/fleet").mkdir(parents=True)
+        (self.root / "repo/tools/fleet/ot-lane-clone").write_text("raise SystemExit(1)\n")       # the tree exists: never run
+        real, A.REPO = A.REPO, self.root / "repo"
+        self.addCleanup(setattr, A, "REPO", real)
+        rel = "results/autoloop_out/QC/t/it0_apply1"
+        s = A.apply_script(self.tree, ["python3", "tools/a.py"], self.state / "cut_request.json", rel, self.state, "epyc13")
+        self.assertIn("--hosts epyc13", (self.state / "apply.sh").read_text())
+        self.assertNotIn("systemctl", (self.state / "prep.sh").read_text())
+        r = self.sh(s)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertTrue((self.state / "cut_response.json").is_file())
+        d = self.state.parent / "exact1"
+        d.mkdir()
+        (self.tree / rel / "autoloop_lag.json").write_text("{}")
+        r = self.sh(A.exact_script(self.tree, self.tree / rel, {"exact": {}}, d, host="epyc13"))
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(json.loads((d / "exact.json").read_text())["verdict"], "PASS")
+
+    def test_kit_running_means_its_own_run_not_a_reader(self):
+        kit = self.root / "kits/k1"
+        kit.mkdir(parents=True)
+        # docker stand-in: the mounts a template prints depend on whether it filters read-write
+        (self.root / "bin/docker").write_text("#!/bin/sh\n[ \"$1\" = ps ] && { echo c1; exit 0; }\n"
+                                              "case \"$3\" in *'.RW'*) cat %s/rw ;; *) cat %s/all ;; esac\n" % (self.root, self.root))
+        (self.root / "bin/ps").write_text("#!/bin/sh\ncat %s/procs\n" % self.root)
+        for f in ("docker", "ps"):
+            (self.root / "bin" / f).chmod(0o755)
+
+        def counts(rw="", procs=""):
+            (self.root / "rw").write_text(rw + "\n")
+            (self.root / "all").write_text(str(kit) + "\n")           # a census mounts it (read-only)
+            (self.root / "procs").write_text(procs + "\n")
+            return self.sh(A.kit_state_script(str(kit))).stdout.split()[:2]
+        self.assertEqual(counts(), ["0", "0"])                        # read-only census: not running
+        self.assertEqual(counts(rw=str(kit))[0], "1")                 # its own flow container
+        self.assertEqual(counts(procs="bash /x/run_kit.sh %s route 16 8" % kit)[1], "1")
+        self.assertEqual(counts(procs="bash /x/run_kit.sh %s_other route" % kit)[1], "0")
+        self.assertEqual(counts(rw=str(kit) + "_copy")[0], "0")
+
     def test_stand_in_refuses_an_outside_path(self):
         argv = A.otrun_argv(self.tree, 1, 1) + ["python3", str(self.tree / "tools/a.py"), "--request", str(self.state / "cut_request.json")]
         r = self.sh(" ".join(A.Q(a) for a in argv))

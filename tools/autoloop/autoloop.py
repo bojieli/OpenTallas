@@ -122,6 +122,19 @@ def held(die, type_id):
     return bool(r and r.fullmatch(type_id))
 
 
+def kit_state_script(kit):
+    """prints up to three counts: containers that mount the kit READ-WRITE (its own flow stages: run_kit mounts it as /work;
+    a census or review mounts read-only and is not the kit running), run_kit processes of the kit, verdict records.  An eco
+    copy counts as its parent kit.  Names repeat across kits, so the directory is what identifies the run."""
+    k = re.sub(r"/eco[^/]*/x[0-9]+/?$", "", kit.rstrip("/"))
+    esc = re.escape(k).replace("\\/", "/")
+    mounts = "(^| )%s(/| |$)" % esc
+    run = "run_kit[A-Za-z0-9_]*\\.sh +%s(/| |$)" % esc
+    return ("docker ps -q | xargs -r docker inspect -f '{{range .Mounts}}{{if .RW}}{{.Source}} {{end}}{{end}}' 2>/dev/null | grep -c -E -- %s; "
+            "ps -eo args | grep -c -E -- %s; test -d %s && ls %s %s/signoff 2>/dev/null | grep -c -E '^(signoff.json|FAIL_|PROBE|DONE)'"
+            % (Q(mounts), Q(run), Q(kit), Q(kit), Q(kit)))
+
+
 # ------------------------------------------------------------ the outside world (replaced in tests)
 class World:
     """detached jobs and kit-host queries"""
@@ -151,19 +164,15 @@ class World:
         return -1
 
     def kit_state(self, host, kit):
-        """'running' (a flow container of this kit is live) | 'done' (a verdict / sign-off record, nothing live) | 'idle'"""
-        # live = a container that mounts this kit directory (or, for an eco copy, its parent); names repeat across kits
-        k = re.sub(r"/eco[^/]*/x[0-9]+/?$", "", kit.rstrip("/"))
-        pat = "(^| )%s(/| |$)" % re.escape(k).replace("/", "/")
-        sh = ("docker ps -q | xargs -r docker inspect -f '{{range .Mounts}}{{.Source}} {{end}}' 2>/dev/null | grep -c -E -- %s; "
-              "test -d %s && ls %s %s/signoff 2>/dev/null | grep -c -E '^(signoff.json|FAIL_|PROBE|DONE)'" % (Q(pat), Q(kit), Q(kit), Q(kit)))
-        r = subprocess.run(["ssh", "-o", "ControlPath=none", "-o", "ConnectTimeout=10", host, sh], capture_output=True, text=True, timeout=90)
+        """'running' (the kit's own run is live) | 'done' (a verdict / sign-off record, nothing live) | 'idle'"""
+        r = subprocess.run(["ssh", "-o", "ControlPath=none", "-o", "ConnectTimeout=10", host, kit_state_script(kit)], capture_output=True,
+                           text=True, timeout=90)
         n = r.stdout.split()
-        if r.returncode == 255 or len(n) < 1:
+        if r.returncode == 255 or len(n) < 2:
             raise RuntimeError("cannot query kit on %s: %s" % (host, r.stderr.strip()[:200]))
-        if int(n[0]) > 0:
+        if int(n[0]) > 0 or int(n[1]) > 0:
             return "running"
-        return "done" if len(n) > 1 and int(n[1]) > 0 else "idle"
+        return "done" if len(n) > 2 and int(n[2]) > 0 else "idle"
 
     def unit_state(self, unit):
         """'active' | 'failed' | 'inactive' (ended or collected)"""
@@ -185,6 +194,14 @@ class World:
         """the rebuild command is idempotent and non-blocking: asking again is how its chain state is read"""
         r = subprocess.run(["bash", "-c", spec], cwd=str(tree), capture_output=True, text=True, timeout=600)
         return r.returncode, r.stdout + "\n" + r.stderr
+
+    def pick_host(self):
+        r = subprocess.run(["ot-run", "--pick", "--mem", "16", "--disk", "10", "--threads", "4", "--dir", "/srv/opentallas-scratch2/claude"],
+                           capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=300)
+        lines = r.stdout.strip().splitlines()
+        if r.returncode or not lines or len(lines[-1].split()) != 1:
+            raise RuntimeError("ot-run --pick found no live host with room: NOT RUN")
+        return lines[-1].strip()
 
     def put_marker(self, host, kit, name, text):
         """write the marker into the kit dir (and its signoff dir) once the kit exists -> True when written"""
@@ -229,55 +246,85 @@ def measure_script(st, jobdir, tool=HERE):
         "exit $rc", ""])
 
 
-def otrun_argv(tree, mem, threads, stages=()):
+def otrun_argv(tree, mem, threads, stages=(), host=None):
     """ot-run's isolation rule: every absolute host path named by the command words (or by a .sh it runs) lies under --dir
     or a --stage path.  Every job of the driver tree names only tree paths, plus the declared `stages`."""
-    argv = ["ot-run", "--mem", str(mem), "--threads", str(threads), "--disk", "8", "--hosts", HUB, "--dir", str(tree), "--stage", str(tree)]
+    argv = ["ot-run", "--mem", str(mem), "--threads", str(threads), "--disk", "8", "--hosts", host if host and host != "localhost" else HUB, "--dir", str(tree), "--stage", str(tree)]
     for p in stages:
         argv += ["--stage", str(p)]
     return argv + ["--"]
 
 
-def apply_script(tree, adapter, request, out_rel, jobdir):
-    """the request is copied into the tree's out dir: the adapter never sees a path outside the tree"""
+def remote(host):
+    return bool(host) and host not in (HUB, "localhost")
+
+
+SSH = "ssh -n -o ControlPath=none -o ConnectTimeout=15"
+
+
+def apply_script(tree, adapter, request, out_rel, jobdir, host=None):
+    """the request is copied into the tree's out dir: the adapter never sees a path outside the tree.  host = another live
+    host (the hub's disk is below its floor): the tree lives there, ot-run runs the adapter there, outputs are copied back."""
     clone = "%s/ot-lane-clone" % (REPO / "tools/fleet")
     argv = [adapter[0]] + [str(tree / a) if a.endswith(".py") else a for a in adapter[1:]]
     out = tree / out_rel
     mem = os.environ.get("AUTOLOOP_APPLY_MEM", "16")
-    run = " ".join(Q(a) for a in otrun_argv(tree, mem, 4) + argv + ["apply", "--request", str(out / "cut_request.json"), "--out", str(out)])
-    inner = "\n".join([
+    run = " ".join(Q(a) for a in otrun_argv(tree, mem, 4, host=host) + argv + ["apply", "--request", str(out / "cut_request.json"), "--out", str(out)])
+    clone_at = str(tree.parent / "ot-lane-clone") if remote(host) else clone
+    prep = [
         "set -u",
-        "[ -d %s ] || python3 -I %s --cone %s %s || exit 90" % (Q(str(tree)), Q(clone), Q(CONE), Q(str(tree))),
-        "cd %s || exit 90" % Q(str(tree)),
+        "[ -d %s ] || python3 -I %s --cone %s %s || exit 90" % (Q(str(tree)), Q(clone_at), Q(CONE), Q(str(tree))),
+        "cd %s || exit 90" % Q(str(tree))]
+    if not remote(host):
         # a launched rebuild chain runs from this tree for hours: never move it under that unit
-        "if systemctl --user list-units 'autoloop-rebuild-*' --state=active,activating --no-legend --full 2>/dev/null | grep -qF %s; then "
-        "echo TREE-IN-USE by a rebuild unit; exit 75; fi" % Q(str(tree) + "/"),
+        prep.append("if systemctl --user list-units 'autoloop-rebuild-*' --state=active,activating --no-legend --full 2>/dev/null | grep -qF %s; "
+                    "then echo TREE-IN-USE by a rebuild unit; exit 75; fi" % Q(str(tree) + "/"))
+    prep += [
         "git fetch -q origin && git checkout -q -f --detach origin/main || exit 90",
         "git sparse-checkout add %s || exit 90" % " ".join(Q(c) for c in CONE.split(",")),
         # a lag table left by an earlier type's apply is not this one's input (nothing here is ever pushed from this tree)
         "git clean -q -f -- 'physical/die_plan/*/autoloop_lag.json' 'physical/die_plan/*/die_lock.json'",
-        "rm -rf %s; mkdir -p %s" % (Q(str(out)), Q(str(out))),
-        "cp %s %s || exit 90" % (Q(str(request)), Q(str(out / "cut_request.json"))),
+        "rm -rf %s; mkdir -p %s" % (Q(str(out)), Q(str(out)))]
+    tables = "for f in physical/die_plan/*/autoloop_lag.json physical/die_plan/*/die_lock.json; do [ -f $f ] && cp $f %s/; done" % Q(str(out))
+    lock = "mkdir -p %s\nflock %s.lock bash %s\n" % (Q(str(tree.parent)), Q(str(tree)), Q(str(jobdir / "apply.sh")))
+    if not remote(host):
+        inner = prep + ["cp %s %s || exit 90" % (Q(str(request)), Q(str(out / "cut_request.json"))), run, "rc=$?", tables,
+                        "cp -a %s/. %s/" % (Q(str(out)), Q(str(jobdir))), "exit $rc", ""]
+        (jobdir / "apply.sh").write_text("\n".join(inner))
+        return lock
+    (jobdir / "prep.sh").write_text("\n".join(prep + [""]))
+    at = "%s %s" % (SSH, Q(host))
+    pipe = "ssh -o ControlPath=none -o ConnectTimeout=15 %s" % Q(host)
+    inner = [
+        "set -u",
+        "%s %s || exit 90" % (at, Q("mkdir -p %s" % Q(str(tree.parent)))),
+        "%s %s < %s || exit 90" % (pipe, Q("cat > %s" % Q(clone_at)), Q(str(clone))),
+        "%s 'bash -s' < %s || exit 90" % (pipe, Q(str(jobdir / "prep.sh"))),
+        "%s %s < %s || exit 90" % (pipe, Q("cat > %s" % Q(str(out / "cut_request.json"))), Q(str(request))),
         run, "rc=$?",
-        "for f in physical/die_plan/*/autoloop_lag.json physical/die_plan/*/die_lock.json; do [ -f $f ] && cp $f %s/; done" % Q(str(out)),
-        "cp -a %s/. %s/" % (Q(str(out)), Q(str(jobdir))),
-        "exit $rc", ""])
-    (jobdir / "apply.sh").write_text(inner)
-    return "mkdir -p %s\nflock %s.lock bash %s\n" % (Q(str(tree.parent)), Q(str(tree)), Q(str(jobdir / "apply.sh")))
+        "%s %s" % (at, Q("cd %s && %s" % (Q(str(tree)), tables))),
+        "%s %s | tar -C %s -xf -" % (at, Q("tar -C %s -cf - ." % Q(str(out))), Q(str(jobdir))),
+        "exit $rc", ""]
+    (jobdir / "apply.sh").write_text("\n".join(inner))
+    return lock
 
 
-def exact_script(tree, apply_out, resp, jobdir, adopt=None):
+def exact_script(tree, apply_out, resp, jobdir, adopt=None, host=None):
     """exact_check on the response in the tree's apply dir, output next to it (both inside the tree), as ONE ot-run job.
     adopt = {"source", "their_root", "their_out", "their_twin", "their_logs"}: the finished benches of another lane are
-    adopted (column family, exact_s81col.py assembles the evidence): no bench runs; those four paths are declared."""
+    adopted (column family, exact_s81col.py assembles the evidence): no bench runs; those four paths are declared (they are
+    on the hub, so adoption always runs there).  host as in apply_script."""
     rel = os.path.relpath(str(apply_out), str(tree))
     ex = Path(str(apply_out) + "_exact_" + jobdir.name)
     response = Path(apply_out) / "cut_response.json"
     check = ["python3", "-B", str(tree / "tools/autoloop/exact_check.py"), "--response", str(response), "--out", str(ex), "--root", str(tree)]
-    if (Path(apply_out) / "autoloop_lag.json").is_file():
+    far = remote(host)
+    if far or (Path(apply_out) / "autoloop_lag.json").is_file():
         check += ["--lag-table", str(Path(apply_out) / "autoloop_lag.json")]
     lines, stages = ["set -u", "cd %s || exit 90" % Q(str(tree))], []
     if adopt:
+        if far:
+            raise RuntimeError("adopted evidence lives on the hub: no remote exact run with --adopt-evidence")
         ev = ex / "evidence.json"
         lines.append(" ".join(Q(str(a)) for a in [
             "python3", "-B", str(tree / "tools/autoloop/exact_s81col.py"), "--response", str(response), "--their-root", adopt["their_root"],
@@ -292,11 +339,20 @@ def exact_script(tree, apply_out, resp, jobdir, adopt=None):
         check += ["--runner", "local", "--jobs", "2"]
     lines += [" ".join(Q(str(a)) for a in check), ""]
     (jobdir / "exact.sh").write_text("\n".join(lines))
-    run = " ".join(Q(a) for a in otrun_argv(tree, mem, threads, stages) + ["bash", str(ex / "exact.sh")])
+    run = " ".join(Q(a) for a in otrun_argv(tree, mem, threads, stages, host=host) + ["bash", str(ex / "exact.sh")])
+    if not far:
+        return "\n".join([
+            "mkdir -p %s && cp %s %s || exit 90" % (Q(str(ex)), Q(str(jobdir / "exact.sh")), Q(str(ex / "exact.sh"))),
+            "flock -s %s.lock %s" % (Q(str(tree)), run), "rc=$?",
+            "cp -a %s/*.json %s/*.log %s/ 2>/dev/null" % (Q(str(ex)), Q(str(ex)), Q(str(jobdir))),
+            "exit $rc", ""])
+    pipe = "ssh -o ControlPath=none -o ConnectTimeout=15 %s" % Q(host)
+    back = "cd %s && tar -cf - $(ls | grep -E '\\.(json|log)$')" % Q(str(ex))
     return "\n".join([
-        "mkdir -p %s && cp %s %s || exit 90" % (Q(str(ex)), Q(str(jobdir / "exact.sh")), Q(str(ex / "exact.sh"))),
+        "%s %s < %s || exit 90" % (pipe, Q("mkdir -p %s && cat > %s" % (Q(str(ex)), Q(str(ex / "exact.sh")))), Q(str(jobdir / "exact.sh"))),
+        "mkdir -p %s" % Q(str(tree.parent)),
         "flock -s %s.lock %s" % (Q(str(tree)), run), "rc=$?",
-        "cp -a %s/*.json %s/*.log %s/ 2>/dev/null" % (Q(str(ex)), Q(str(ex)), Q(str(jobdir))),
+        "%s %s %s | tar -C %s -xf - 2>/dev/null" % (SSH, Q(host), Q(back), Q(str(jobdir))),
         "exit $rc", ""])
 
 
@@ -466,7 +522,7 @@ class Loop:
         if us == "failed":
             return self.launch_failed("unit %s failed" % unit)
         if s.get("rebuild_spec"):
-            rc, out = self.world.run_spec(self.tree, s["rebuild_spec"])
+            rc, out = self.world.run_spec(s.get("rebuild_root") or self.tree, s["rebuild_spec"])
             if rc != 0:
                 reason = last_line(out)
                 if reason.startswith(WAIT_REFUSALS) or reason.startswith("TOOL-ERROR"):
@@ -579,7 +635,7 @@ class Loop:
             # under results/: exact_check's evidence comparison ignores generated-source hashes of paths there
             rel = "results/autoloop_out/%s/%s/it%d_%s" % (self.die, self.type, s["iter"], d.name)
             s["apply_out"] = str(self.tree / rel)
-            return apply_script(self.tree, fam["adapter"], d / "cut_request.json", rel, d)
+            return apply_script(self.tree, fam["adapter"], d / "cut_request.json", rel, d, self.exec_host())
         rc, d = self.job("apply", script)
         if rc is None:
             return WAIT
@@ -654,7 +710,7 @@ class Loop:
         d = self.dir / ("it%s" % key) / ("exact%d" % e["seq"])
         d.mkdir(parents=True, exist_ok=True)
         e["tries"] += 1
-        (d / "cmd.sh").write_text(exact_script(self.tree, e["apply_out"], C.load_response(e["response"]), d, self.st.get("adopt")))
+        (d / "cmd.sh").write_text(exact_script(self.tree, e["apply_out"], C.load_response(e["response"]), d, self.st.get("adopt"), self.exec_host()))
         unit = "al-%s-%s-%s-exact%d-%d" % (self.die, re.sub(r"[^A-Za-z0-9_]", "_", self.type)[:60], key, e["tries"], int(time.time()))
         if self.dry:
             return
@@ -700,9 +756,19 @@ class Loop:
         self.st["lag_mode"] = layer.get("mode", "not-judged")
         if self.st["lag_mode"] == "measured" and e.get("sent"):
             try:
-                C.record_lock(str(self.tree), C.load_request(e["sent"]), C.load_response(e["response"]), layer["source"])
+                root = self.dir if remote(self.st.get("exec_host")) else self.tree      # no hub copy of a remote tree
+                C.record_lock(str(root), C.load_request(e["sent"]), C.load_response(e["response"]), layer["source"])
             except (C.CutError, OSError, KeyError) as x:
                 self.note("lock not updated: %s" % str(x)[:200])
+
+    def exec_host(self):
+        """where apply / exact run: the hub, or the live host given / picked by ot-run (--exec-host auto)"""
+        h = self.st.get("exec_host") or ""
+        if h == "auto":
+            h = self.world.pick_host()
+            self.st["exec_host"] = h
+            self.note("apply / exact host picked by ot-run: %s" % h)
+        return h or None
 
     def post(self, name, line):
         if self.dry:
@@ -768,7 +834,7 @@ class Loop:
             return None
         resp = C.load_response(s["response"])
         spec = resp["rebuild"].get("spec", "")
-        if not runnable(spec, self.tree):
+        if not runnable(spec, REPO if remote(s.get("exec_host")) else self.tree):
             return self.stuck("REBUILD-NOT-EXECUTABLE: rebuild.spec is not a runnable command line: %r" % spec[:300])
         sha = response_sha(resp)
         if s.get("rebuild_failed", {}).get("response_sha") == sha:
@@ -782,6 +848,9 @@ class Loop:
             if e is not None:
                 e["launched"] = True
                 self.sync_equivalence()                      # the marker exists before the build does
+            if remote(s.get("exec_host")):
+                hub_dir = str(Path(s["response"]).parent)
+                return rebuild_script(REPO, spec.replace(s["apply_out"], hub_dir), s, Path(hub_dir), d)
             return rebuild_script(self.tree, spec, s, Path(s["response"]).parent, d)
         rc, d = self.job("rebuild", script)
         if rc is None:
@@ -809,6 +878,9 @@ class Loop:
         self.post("AUTOLOOP.md", "RUNNING [AUTOLOOP/driver -> AUTOLOOP, COORD] %s %s it%d: unit %s host %s kit %s, equivalence %s"
                   % (self.die, self.type, s["iter"], unit or "-", nk["host"], nk["dir"], s.get("equivalence", "NONE")))
         s.pop("rebuild_failed", None)
+        if remote(s.get("exec_host")):
+            s["rebuild_root"] = str(REPO)
+            spec = spec.replace(s["apply_out"], str(Path(s["response"]).parent))
         s.update(before_rebuild={"kit": s["kit"], "iter": s["iter"]}, rebuild_spec=spec, rebuild_sha=sha, rebuild_inputs=self.inputs()["adapters"],
                  kit=nk, kit_unit=unit, new_kit=True, iter=s["iter"] + 1, step="measure", refused={}, errors=0)
         return WAIT
@@ -875,6 +947,8 @@ def main(argv=None):
     r.add_argument("--tree", default="")
     r.add_argument("--adopt-evidence", default="", help="JSON {source, their_root, their_out, their_twin, their_logs}: the exact step "
                    "adopts these finished benches instead of running any (remembered in the state)")
+    r.add_argument("--exec-host", default="", help="host of the apply / exact jobs and their tree when the hub cannot admit them; "
+                   "'auto' = ot-run picks a live host once (remembered in the state)")
     r.add_argument("--apply-cmd", default="", help="external insertion command used instead of the family adapter: it is run as "
                    "`CMD apply --request cut_request.json --out DIR` and writes DIR/cut_response.json (remembered in the state)")
     r.add_argument("--dry-run", action="store_true", help="show the job that would be submitted; no state, no job")
@@ -912,6 +986,8 @@ def main(argv=None):
             loop.st["adopt"] = adopt
         if a.apply_cmd:
             loop.st["apply_cmd"] = a.apply_cmd
+        if a.exec_host and loop.st.get("exec_host") in (None, "", "auto"):
+            loop.st["exec_host"] = a.exec_host
         rc = loop.run()
         loop.save()
         print(status_line(status_rows(a.root, a.die, a.type)[0]) + "\texit=%d" % rc)
