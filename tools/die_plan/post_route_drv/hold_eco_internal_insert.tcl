@@ -51,6 +51,16 @@ proc ot_hei_run {} {
       dict lappend occ $y [list [$bb xMin] [$bb xMax]]
     }
   }
+  # PLACEMENT-BLOCKAGE: a hard placement blockage is never a legal site (check_placement "placed in rows" failed on cells put inside
+  # the 2.7 x 0.81 um keepouts of hd_st_n4 / hd_host_n); count it as busy in every row it overlaps, like a macro
+  foreach blkg [$blk getBlockages] {
+    if {[$blkg isSoft]} continue
+    set bb [$blkg getBBox]
+    foreach rw $rows {
+      set ry [lindex $rw 0]
+      if {$ry < [$bb yMax] && $ry + $rowh > [$bb yMin]} { dict lappend occ $ry [list [$bb xMin] [$bb xMax]] }
+    }
+  }
   set gone [dict create]; set allnames {}
   set total 0; set nruns 0; set removed 0; set skipped 0; set out [open $::env(RESULTS_DIR)/hold_eco_internal_cells.tsv w]
   puts $out "capture\tstage\tname\tx_um\ty_um\torient"

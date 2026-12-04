@@ -240,3 +240,9 @@ def test_filler_refill_helpers():
     assert R.refill_verdict(100, 101) and "not refilled" in R.refill_verdict(100, 5000)[0]    # sites left empty FAIL
     assert R.refill_verdict(None, 3)
 
+
+def test_insert_skips_hard_placement_blockages():
+    R = _supplied_module()
+    ins = (Path(R.__file__).parent / "post_route_drv" / "hold_eco_internal_insert.tcl").read_text()
+    assert "PLACEMENT-BLOCKAGE" in ins and "isSoft" in ins and "getBlockages" in ins
+
