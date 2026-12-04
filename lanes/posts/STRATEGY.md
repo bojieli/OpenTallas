@@ -248,3 +248,6 @@
   (c) The h9r2 spine build is the recipe proof and counts only for its own netlist hash.
   (d) The counter credits by exact spine netlist hash, never by kind.
   The h10 fix is merged at 0c51180c2cb. COL-TIPFIX: LLfd/LLfu repaired (d293019a252); NNfu ECO in progress.
+- 2026-12-04 PST PLANNER P4 leaf (from COORD): assigned to REDESIGN-LEAF (owner of t35/t46/t72).
+  - t46 place failed on OT_CLAND reader-start bands: ft0_i_4 needs 23.0 um2 vs 18.7; ft3_i_4 needs 25.4 vs 18.7. Fix 06378137877f grew only the collector windows. The fix is to size reader-start bands from cell area plus margin, with a test on the t46 numbers, then re-place t46 alongside the t74 all-levers build.
+  - t35/t72 (GRT congestion; t72 overflow 1,162,077) join the t74 lever class, not separate work.
