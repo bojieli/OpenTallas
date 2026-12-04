@@ -44,3 +44,4 @@
 - 2026-12-04 06:37 PST SPREAD gate NOT READY or no ROW-READY on any host (gate.log on the host that ran it)
 - 2026-12-04 06:40 PST STATE NOT-READY [KV-SPREAD-PREP] ot-run oth-ubuntu-3418347-1796395001 on civil-redfish: rc=1 after 570 s, ended 14:40:27, log /srv/opentallas-scratch2/claude/KV-SPREAD-PREP/gate.log, cmd: --die --mem 96 --dir /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r6_refloor_1204 -- /usr/bin/python3 -I /srv/opentallas | class=STATE-NOT-DEATH cause=--row ROW -ROW-GATE NOT-READY lane=KV-SPREAD-PREP die=qwen_kvsys plan=- seconds=163.2 why=row apply rc 1 (scri
 - 2026-12-04 08:11 PST PVPROBE kv3_pv_v8e ended: visual_review WAIT-VISUAL  spec /home/ubuntu/coord/autopilot/private_specs/KV-SPREAD-PREP/qwen_kvsys_kv3_pv_v8e_1204063504
+- 2026-12-04 08:34 PST PVPROBE kv3_pve ended: visual_review WAIT-VISUAL  spec /home/ubuntu/coord/autopilot/private_specs/KV-SPREAD-PREP/qwen_kvsys_kv3_pve_1204063506
