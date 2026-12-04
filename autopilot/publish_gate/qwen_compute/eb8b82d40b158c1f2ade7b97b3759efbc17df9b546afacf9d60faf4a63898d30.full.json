@@ -1,0 +1,1405 @@
+{
+ "advisory": [
+  "bound_params",
+  "foreign_tree",
+  "pre_g0"
+ ],
+ "band_base": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002m_1201_ttclk/physical/die_plan/qwen_compute/plan_of_record/plan_roll_qwen_compute_r002m.json",
+ "blocking": [
+  "pre_g0"
+ ],
+ "checks": {
+  "apply_guard": {
+   "derived": true,
+   "die": "qwen_compute",
+   "eligible": [
+    "sle_ctl__cla4f6f12f",
+    "sle_st_a_v1__cl67389ecd",
+    "sle_st_a_v1__cl989804f6__cl18eece69",
+    "sle_su_c",
+    "slw_su_l1__cla2a78701",
+    "slw_su_l1__clcc9d0155"
+   ],
+   "findings": [],
+   "in_flight": [],
+   "n_only_items": 6,
+   "other_skips": {},
+   "resign_not_picked": {
+    "cbf_q00__cl1b5a6458": "not listed by the plan",
+    "cbf_q00__cl870de686": "not listed by the plan",
+    "cbf_q00_s2": "die-owned hold: owner=QC-R3-CBPILE eta=2026-12-04 05:00 exact r002m public kit uses old qfd_tile views, all four macro PG grids skipped; require powered provider and post-PDN/place proof before new ro",
+    "cbf_q01": "live job (another lane)",
+    "cbf_q01_s2": "die-owned hold: owner=QC-R3-CBPILE eta=2026-12-04 05:00 exact r002m public kit uses old qfd_tile views, all four macro PG grids skipped; require powered provider and post-PDN/place proof before new ro",
+    "cbf_q11": "live job (another lane)",
+    "cbn_q00__cl622f65d2": "not listed by the plan",
+    "cbn_q00__cld7bf7197": "not listed by the plan",
+    "cbn_q00__cldbcda913": "not listed by the plan",
+    "cbn_q01__clab6e67f2": "not listed by the plan",
+    "cbn_q01__cld9ff4c40": "not listed by the plan",
+    "cbn_q01__cldd6ea846": "not listed by the plan",
+    "cbn_q11__cl49ae4555": "not listed by the plan",
+    "cbn_q11__cl5cc92dfe": "not listed by the plan",
+    "cbx_q10__cl89936551": "not listed by the plan",
+    "cbx_q10__cl89936551_h": "not listed by the plan",
+    "cbx_q10__cl94a12200_h": "not listed by the plan",
+    "coll_core": "die-owned hold: owner=QC-PUB eta=2026-12-02 22:00 [COORD 12-01 follow-up: RELEASE CONDITION = release when the coll_core v4 row kit (QC-TIMING-COLL, WDMUX merged 4594fccfcd8) passes the automatic plac",
+    "coll_ft__cl78c7b300": "die-owned hold: owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]",
+    "coll_ftc": "die-owned hold: owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]",
+    "coll_ftn": "die-owned hold: owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]",
+    "coll_s": "die-owned hold: owner=QC-PUB eta=2026-12-03 12:00 [HOLDS-R2 12-01 18:45 PST re-own from stopped lane QC-INT-R3 (was eta 2026-12-01 12:00): COLLS-FLTSTAGE row must be in the live plan / COLL v3 GRT epy",
+    "coll_ucie": "die-owned hold: [QC-INT-R3b 11-29 18:13 KEPT measured sign-off blocker: licensed Gen5 PHY absent (functional)] owner=QC-PUB eta=2026-12-03 12:00 [HOLDS-R2 12-01 18:45 PST re-own from stopped lane QC-I",
+    "glue": "die-owned hold: owner=QC-PUB-R6 eta=2026-12-04 06:00 [QC-PUB-R6 12-03: counted record 3905c364dcb5 has the KV-period functional defect; live r002m source still carries it, so no rebuild on r002m. Rele",
+    "native59": "wave kit enqueued",
+    "phy_serdes_b": "die-owned hold: owner=QC-PUB eta=2026-12-03 12:00 [HOLDS-R2 12-01 18:45 PST re-own from stopped lane QC-INT-R3 (was eta 2026-12-01 12:00): measured: stock kit cannot build the type, DPL-0033 N strip, ",
+    "sle_fe_v1__cl1cbb7497": "die-owned hold: owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]",
+    "sle_fe_v1__cl8210183c": "die-owned hold: owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]",
+    "sle_fe_v2": "die-owned hold: owner=QC-PUB eta=2026-12-03 12:00 [HOLDS-R2 12-01 18:45 PST re-own from stopped lane QC-INT-R3 (was eta 2026-12-01 12:00): measured routed DRT plateau (C-STREET), fix row not yet confi",
+    "sle_fe_v3": "die-owned hold: owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]",
+    "sle_fw_v1__cl9d029624": "not listed by the plan",
+    "sle_fw_v1__clf58b4dfb": "not listed by the plan",
+    "sle_fw_v2__cl6740750e": "die-owned hold: owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]",
+    "sle_fw_v2__cl69f5e854": "not listed by the plan",
+    "sle_fw_v3": "die-owned hold: owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]",
+    "sle_hc0__cl05696ed1": "not listed by the plan",
+    "sle_hc0__cl929603c0__cl38badc56": "die-owned hold: owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]",
+    "sle_hc0__cl929603c0__cl4baa7c9c__pv1c2f9baa__pv48712631": "not listed by the plan",
+    "sle_hc0__cl929603c0__cl4baa7c9c__pv1c2f9baa__pv6e886d59": "not listed by the plan",
+    "sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304": "not listed by the plan",
+    "sle_hc1__cl22c1ff36__pve230954c": "die-owned hold: owner=QC-PUB eta=2026-12-03 12:00 [HOLDS-R2 12-01 18:45 PST re-own from stopped lane QC-INT-R3 (was eta 2026-12-01 12:00): measured -1086 ps / 13,617-sink tap on 77f2 form; type not la",
+    "sle_hc1__cl22c1ff36__pve289215f": "die-owned hold: owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]",
+    "sle_hc1__cl7d360508__pv77c16c8a": "die-owned hold: owner=QC-PUB eta=2026-12-03 12:00 [HOLDS-R2 12-01 18:45 PST re-own from stopped lane QC-INT-R3 (was eta 2026-12-01 12:00): measured -1086 ps / 13,617-sink tap on 77f2 form; type not la",
+    "sle_hc1__cl7d360508__pv97423966": "die-owned hold: owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]",
+    "sle_hc2__cl9c4c4509__cl3edce1b8": "not listed by the plan",
+    "sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b": "die-owned hold: owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]",
+    "sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9": "counted by the sign-off counter",
+    "sle_hc2__clcc5e3e61": "die-owned hold: owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-30 RESIGN-DEFER, OWNER any-plan count: already signed; r002i re-sign deferred to last]",
+    "sle_sc_v1__cl115da35f": "not listed by the plan",
+    "sle_sc_v1__cl7479a5ec": "not listed by the plan",
+    "sle_sc_v2": "die-owned hold: owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]",
+    "sle_sc_v3": "die-owned hold: owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]",
+    "sle_st_a_v1__cl989804f6__cled3c1d7b": "not listed by the plan",
+    "sle_st_a_v2__pv30dda31f__pv88773f93": "not listed by the plan",
+    "sle_st_a_v2__pv30dda31f__pvd2ec7769": "not listed by the plan",
+    "sle_st_a_v2__pv4242de79": "not listed by the plan",
+    "sle_st_b_v1__pv0e7b1dcc": "die-owned hold: owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]",
+    "sle_st_b_v1__pvc5a85fd4__pv7b7fafb4": "die-owned hold: owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]",
+    "sle_st_b_v2__cl14c98df5__pv41c959f3": "die-owned hold: owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]",
+    "sle_st_b_v2__cl14c98df5__pvcd986c42": "die-owned hold: owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]",
+    "sle_st_b_v2__clfde1249e": "die-owned hold: owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]",
+    "sle_stm_v1__cl27746664": "not listed by the plan",
+    "sle_stm_v1__clbe630b9c": "die-owned hold: owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]",
+    "sle_stm_v2__cl55be2264": "die-owned hold: owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]",
+    "sle_stm_v2__cl7b3062fa": "die-owned hold: owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]",
+    "sle_stm_v3": "die-owned hold: owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]",
+    "sle_su_l0__cl086d85ba": "die-owned hold: owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]",
+    "sle_su_l0__cl7a55c676": "die-owned hold: owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]",
+    "sle_su_l1__cl5ea486db": "not listed by the plan",
+    "sle_su_l1__clc6d66f5b": "die-owned hold: owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-30 RESIGN-DEFER, OWNER any-plan count: already signed; r002i re-sign deferred to last]",
+    "slw_fe_v1__cl95cd1d0c": "not listed by the plan",
+    "slw_fe_v1__clfe325744__cl08d14f0d": "not listed by the plan",
+    "slw_fe_v1__clfe325744__cldb4efe33": "not listed by the plan",
+    "slw_fe_v2__cle312294d": "not listed by the plan",
+    "slw_fw_v1__clf51c11d8__cl592e3d37": "not listed by the plan",
+    "slw_fw_v2__cl8537f156": "die-owned hold: owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]",
+    "slw_fw_v2__cl8f84514c": "die-owned hold: owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]",
+    "slw_fw_v3": "wave kit enqueued",
+    "slw_hc0__cl1bc59e1c": "die-owned hold: owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-30 RESIGN-DEFER, OWNER any-plan count: already signed; r002i re-sign deferred to last]",
+    "slw_hc0__cl4f54b7a3__pvd0aa3ddc": "die-owned hold: owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]",
+    "slw_hc0__cl4f54b7a3__pvde134a90": "die-owned hold: owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]",
+    "slw_hc1__cl3449ea95": "die-owned hold: owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]",
+    "slw_hc1__cl68f9248e__cl144ee7b3": "die-owned hold: owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]",
+    "slw_hc1__cl68f9248e__cle683a076": "die-owned hold: owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]",
+    "slw_hc2__cl6bcaba89": "die-owned hold: owner=QC-PUB eta=2026-12-03 12:00 [HOLDS-R2 12-01 18:45 PST re-own from stopped lane QC-INT-R3 (was eta 2026-11-30 09:00): already SIGNED; 77f2 hard-fence form measures GRT overflow 85",
+    "slw_hc2__cla3497502__cl16607c7a": "not listed by the plan",
+    "slw_hc3__clccfc3e6b__pv39aac7a1": "not listed by the plan",
+    "slw_hc3__cld86a7ad4__pv6c2c33ed": "die-owned hold: owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]",
+    "slw_hc3__cld86a7ad4__pvfd488b8f": "die-owned hold: owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]",
+    "slw_sc_v1__cl63e5a7a2": "die-owned hold: owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]",
+    "slw_sc_v1__cl64543eaf__cl4590432d": "die-owned hold: owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]",
+    "slw_sc_v1__cl64543eaf__cl5e017c6f": "die-owned hold: owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]",
+    "slw_sc_v2": "die-owned hold: owner=QC-PUB eta=2026-12-03 12:00 [HOLDS-R2 12-01 18:45 PST re-own from stopped lane QC-INT-R3 (was eta 2026-12-01 12:00): measured routed DRT plateau (C-STREET), fix row not yet confi",
+    "slw_sc_v3": "die-owned hold: owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]",
+    "slw_st_a_v1__clb036e152": "not listed by the plan",
+    "slw_st_a_v1__clfc5867a6__pvdf8e5ca4": "not listed by the plan",
+    "slw_st_a_v1__clfc5867a6__pvf82a6c28": "not listed by the plan",
+    "slw_st_a_v2__cl9f076a5c": "not listed by the plan",
+    "slw_st_a_v2__clf4365a62": "not listed by the plan",
+    "slw_st_b_v1__cl6357f1cc__pv6ace3e48": "counted by the sign-off counter",
+    "slw_st_b_v1__cl6357f1cc__pvffd43fdc": "die-owned hold: owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]",
+    "slw_st_b_v1__cle6023ec2": "die-owned hold: owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]",
+    "slw_st_b_v2__pva66d0f22__pv3d7bec84": "die-owned hold: owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]",
+    "slw_st_b_v2__pva66d0f22__pvb80e2003": "die-owned hold: owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]",
+    "slw_st_b_v2__pvc2ec5bfb": "die-owned hold: owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]",
+    "slw_stm_v1__cle34a73c3": "die-owned hold: owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]",
+    "slw_stm_v2__cl1ca9c415": "die-owned hold: owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]",
+    "slw_stm_v2__cl9beb65e6": "die-owned hold: owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]",
+    "slw_stm_v3": "die-owned hold: owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]",
+    "slw_su_c__cl19bb38ef": "not listed by the plan",
+    "slw_su_c__cl92142dac": "not listed by the plan",
+    "slw_su_l0__cl1a1c1f8f": "die-owned hold: owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]",
+    "slw_su_l0__cl1e5219ea": "die-owned hold: owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]",
+    "slw_su_l0__cl76fb247e": "die-owned hold: owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]",
+    "tt_ctlm": "counted by the sign-off counter"
+   },
+   "verdict": "PASS"
+  },
+  "bound_params": {
+   "advisory": true,
+   "findings": [
+    "BOUND-PARAM qfd_qc_tt_ctlm_part.S_core_init_u0: passed by qwen_compute_bound_top.sv:tt_ctlm; no definition in the tree declares it (physical/die_plan/qwen_compute/bind/bound_r8/rtl/qfd_qc_tt_ctlm_part.sv, physical/die_plan/qwen_compute/bind/bound/rtl/qfd_qc_tt_ctlm_part.sv, results/geom_review/codex_tt_locality_1102/regional_source/qfd_qc_tt_ctlm_part_DISABLED.sv)"
+   ],
+   "n": 1,
+   "verdict": "ADVISORY"
+  },
+  "contained": {
+   "findings": [],
+   "verdict": "PASS"
+  },
+  "dry_gen": {
+   "dir": "/home/ubuntu/.local/state/publish-gate/qwen_compute/eb8b82d40b15/sle_st_a_v2__pv4242de79",
+   "gen_host": "epyc8",
+   "item": "sle_st_a_v2__pv4242de79",
+   "kind": "type",
+   "origin": "/home/ubuntu/.local/state/publish-gate/qwen_compute/eb8b82d40b15/sle_st_a_v2__pv4242de79/published_gen_origin.json",
+   "origin_sha256": "53cf6d3144fb239376964b9b1ecb702f74e4a9e079a380f2204f8551678b65fc",
+   "preflight_fail_advisory": null,
+   "proof_kind": "published-gen",
+   "rc": 0,
+   "result": "DRY-PASS",
+   "result_sha256": "def4e8b45740df65f95a16eb4fa1c6e065de8e093ae8b671b28b46f35cd65a4e",
+   "spec_sha256": "17f643c62ab2b5abf5d267ff84382df9db825bdea9e8c7bd63c2b6bbc434b6f9",
+   "spec_src": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002n_1203",
+   "stage": "preflight",
+   "unit_log_sha256": "104db251247bf7b7eab335fccdaa562c564e90d74df3fb6697deb6cce87ecd2d",
+   "verdict": "PASS"
+  },
+  "foreign_tree": {
+   "advisory": true,
+   "findings": [
+    "FOREIGN-TREE kit_rtl.bind_out /srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002n_1203_bind is outside the candidate tree /srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002n_1203"
+   ],
+   "n": 1,
+   "verdict": "ADVISORY"
+  },
+  "hashes": {
+   "findings": [],
+   "verdict": "PASS",
+   "views": 43
+  },
+  "peer_abi": {
+   "descriptors": {
+    "head": {
+     "hdr_ot_pdie_serdes": "10b8a9f1c22e",
+     "hdr_ot_s81_kp4_dec": "112c03d7bab8",
+     "hdr_ot_s81_kp4_enc": "88591fc41677",
+     "known": true,
+     "kp4_common": "261a00d6db06",
+     "link_dir": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w14a_1130/rtl/dsrom_sys/s81_link",
+     "role": "head",
+     "serdes_header": "module ot_pdie_serdes #(parameter integer PMA_LAT = 4, parameter integer EMUT = 0, parameter integer DMUT = 0, parameter integer DNGB = 4,"
+    },
+    "kv": {
+     "OBS1_COMPAT": 1,
+     "file": "kv3_sys_c_part.sv",
+     "known": true,
+     "lanelat": {
+      "TXDP_K_bound": [
+       174,
+       162,
+       155,
+       3
+      ],
+      "TXDP_K_derived": [
+       174,
+       162,
+       155,
+       3
+      ],
+      "known": true,
+      "landing_table": "/srv/opentallas-scratch2/claude/KV-PUB-R5/combF/gateF/bind/bus_groups.json",
+      "legs": {
+       "EMB_RT": {
+        "ages": [
+         [
+          87
+         ],
+         [
+          65
+         ]
+        ],
+        "lanes": [
+         "L356",
+         "L1524",
+         "L1525"
+        ],
+        "sets": [
+         [
+          "d2d_kv",
+          "hub_Wi",
+          "kvs_emb"
+         ],
+         [
+          "kvs_emb",
+          "sys_c",
+          "d2d_kv"
+         ]
+        ],
+        "value": 152,
+        "why": null
+       },
+       "HOST_REC_RT": {
+        "ages": [
+         [
+          88
+         ],
+         [
+          70
+         ]
+        ],
+        "lanes": [
+         "L354",
+         "L751"
+        ],
+        "sets": [
+         [
+          "d2d_kv",
+          "hub_Wi",
+          "host"
+         ],
+         [
+          "host",
+          "sys_c",
+          "d2d_kv"
+         ]
+        ],
+        "value": 158,
+        "why": null
+       },
+       "KS_RXP": {
+        "ages": [
+         [
+          95
+         ]
+        ],
+        "lanes": [
+         "L345",
+         "L346",
+         "L351"
+        ],
+        "sets": [
+         [
+          "kvs_attn",
+          "sys_c",
+          "d2d_kv"
+         ]
+        ],
+        "value": 95,
+        "why": null
+       },
+       "KS_RXV": {
+        "ages": [
+         [
+          95
+         ]
+        ],
+        "lanes": [
+         "L351"
+        ],
+        "sets": [
+         [
+          "kvs_attn",
+          "sys_c",
+          "d2d_kv"
+         ]
+        ],
+        "value": 95,
+        "why": null
+       },
+       "KS_TXB": {
+        "ages": [
+         [
+          93
+         ]
+        ],
+        "lanes": [
+         "L341"
+        ],
+        "sets": [
+         [
+          "kvs_attn",
+          "sys_c",
+          "d2d_kv"
+         ]
+        ],
+        "value": 93,
+        "why": null
+       },
+       "KS_TXK": {
+        "ages": [
+         [
+          93
+         ]
+        ],
+        "lanes": [
+         "L342"
+        ],
+        "sets": [
+         [
+          "kvs_attn",
+          "sys_c",
+          "d2d_kv"
+         ]
+        ],
+        "value": 93,
+        "why": null
+       },
+       "KS_TXS": {
+        "ages": [
+         [
+          93
+         ]
+        ],
+        "lanes": [
+         "L343"
+        ],
+        "sets": [
+         [
+          "kvs_attn",
+          "sys_c",
+          "d2d_kv"
+         ]
+        ],
+        "value": 93,
+        "why": null
+       },
+       "RESULT_AT_HOST": {
+        "ages": [
+         [
+          88
+         ]
+        ],
+        "lanes": [
+         "L349",
+         "L350"
+        ],
+        "sets": [
+         [
+          "host",
+          "sys_c",
+          "d2d_kv"
+         ]
+        ],
+        "value": 88,
+        "why": null
+       },
+       "SK_TXP": {
+        "ages": [
+         [
+          77
+         ]
+        ],
+        "lanes": [
+         "L1427"
+        ],
+        "sets": [
+         [
+          "d2d_kv",
+          "hub_C",
+          "kvs_attn"
+         ]
+        ],
+        "value": 77,
+        "why": null
+       },
+       "SK_TXV": {
+        "ages": [
+         [
+          77
+         ]
+        ],
+        "lanes": [
+         "L1428"
+        ],
+        "sets": [
+         [
+          "d2d_kv",
+          "hub_C",
+          "kvs_attn"
+         ]
+        ],
+        "value": 77,
+        "why": null
+       }
+      },
+      "mode": "bound",
+      "plan": null
+     },
+     "module": "qkd_d2d_static_sfm",
+     "params": {
+      "FEG": "1",
+      "NL": "2",
+      "NTX": "3",
+      "OBS1_COMPAT": "1",
+      "SAFE_RC": "1",
+      "SRAMV": "2",
+      "TXDP": "32'h039ba2ae"
+     },
+     "role": "kv",
+     "status_rx_accepts": [
+      "legacy",
+      "v1"
+     ]
+    },
+    "qc": {
+     "file": "qfd_qc_glue_part.sv",
+     "known": true,
+     "lanelat": {
+      "CAL_OFS": -8,
+      "TXDP_C": [
+       19,
+       18,
+       1,
+       21
+      ],
+      "TXDP_K": [
+       174,
+       162,
+       155,
+       3
+      ],
+      "die_stages": {
+       "CS_RXP": 7,
+       "CS_RXV": 7,
+       "CS_TXS": 7,
+       "CS_X3S": 8,
+       "KS_RXP": 95,
+       "KS_RXV": 95,
+       "KS_TXB": 93,
+       "KS_TXK": 93,
+       "KS_TXS": 93,
+       "SC_TX": 8,
+       "SC_X3": 8,
+       "SK_TXP": 77,
+       "SK_TXV": 77
+      },
+      "how": "included by the QC calendar producer",
+      "image": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002n_1203/rtl/qwen_sys/d2d_static_20261015/d2d_cal_image_qc_pair.svh",
+      "image_sha": "500288f9077c",
+      "k0_consistent": true,
+      "known": true,
+      "legs": {
+       "EMB_RT": 152,
+       "HOST_REC_RT": 158,
+       "KS_RXP": 95,
+       "KS_RXV": 95,
+       "KS_TXB": 93,
+       "KS_TXK": 93,
+       "KS_TXS": 93,
+       "RESULT_AT_HOST": 158,
+       "SK_TXP": 77,
+       "SK_TXV": 77
+      }
+     },
+     "module": "qfd_d2d_static_ovl_sf7_obs1",
+     "params": {
+      "HEAD_CONTEXT": "1",
+      "TXDP": "32'h15011213"
+     },
+     "role": "qc",
+     "status_tx": "v1"
+    },
+    "s81": {
+     "hdr_ot_pdie_serdes": "10b8a9f1c22e",
+     "hdr_ot_s81_kp4_dec": "112c03d7bab8",
+     "hdr_ot_s81_kp4_enc": "88591fc41677",
+     "known": true,
+     "kp4_common": "261a00d6db06",
+     "link_dir": "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2g_nonsvc_1203/rtl/dsrom_sys/s81_link",
+     "role": "s81",
+     "serdes_header": "module ot_pdie_serdes #(parameter integer PMA_LAT = 4, parameter integer EMUT = 0, parameter integer DMUT = 0, parameter integer DNGB = 4,"
+    }
+   },
+   "die": "qwen_compute",
+   "n": 2,
+   "pairs": [
+    {
+     "detail": "QC qfd_d2d_static_ovl_sf7_obs1 status_tx=v1; KV qkd_d2d_static_sfm OBS1_COMPAT=1 accepts=['legacy', 'v1']",
+     "fix_side": "",
+     "pair": "QC-KV:status",
+     "state": "MATCH"
+    },
+    {
+     "detail": "KV bound legs vs QC image d2d_cal_image_qc_pair.svh@500288f9077c: KS_RXV=95/95:MATCH, KS_RXP=95/95:MATCH, KS_TXS=93/93:MATCH, KS_TXK=93/93:MATCH, KS_TXB=93/93:MATCH, SK_TXV=77/77:MATCH, SK_TXP=77/77:MATCH, HOST_REC_RT=158/158:MATCH, EMB_RT=152/152:MATCH, RESULT_AT_HOST=88/158:MATCH; TXDP_K bound [174, 162, 155, 3] image [174, 162, 155, 3]",
+     "fix_side": "",
+     "lanes": {
+      "L1427": {
+       "aligned_with": [
+        "SK_TXV"
+       ],
+       "bound": [
+        72
+       ],
+       "headroom": 5,
+       "landed": [
+        77
+       ],
+       "member_of": [
+        "SK_TXP"
+       ],
+       "sinks": [
+        "d2d_kv.att_tx_payload"
+       ],
+       "state": "MATCH"
+      },
+      "L1428": {
+       "aligned_with": [
+        "SK_TXP"
+       ],
+       "bound": [
+        77
+       ],
+       "headroom": -5,
+       "landed": [
+        77
+       ],
+       "member_of": [
+        "SK_TXV"
+       ],
+       "sinks": [
+        "d2d_kv.att_tx_v"
+       ],
+       "state": "MATCH"
+      },
+      "L1445": {
+       "aligned_with": [],
+       "bound": [
+        78
+       ],
+       "headroom": null,
+       "landed": [
+        80
+       ],
+       "member_of": [],
+       "sinks": [
+        "d2d_kv.kvn_compiled_generation",
+        "d2d_kv.kvn_compiled_identity"
+       ],
+       "state": "LOCAL"
+      },
+      "L1451": {
+       "aligned_with": [],
+       "bound": [
+        78
+       ],
+       "headroom": null,
+       "landed": [
+        78
+       ],
+       "member_of": [],
+       "sinks": [
+        "d2d_kv.kv_active_local"
+       ],
+       "state": "LOCAL"
+      },
+      "L1452": {
+       "aligned_with": [],
+       "bound": [
+        78
+       ],
+       "headroom": null,
+       "landed": [
+        78
+       ],
+       "member_of": [],
+       "sinks": [
+        "d2d_kv.kv_drained_local"
+       ],
+       "state": "LOCAL"
+      },
+      "L1453": {
+       "aligned_with": [],
+       "bound": [
+        78
+       ],
+       "headroom": null,
+       "landed": [
+        78
+       ],
+       "member_of": [],
+       "sinks": [
+        "d2d_kv.kv_flush_local"
+       ],
+       "state": "LOCAL"
+      },
+      "L1524": {
+       "aligned_with": [],
+       "bound": [
+        60
+       ],
+       "headroom": null,
+       "landed": [
+        65
+       ],
+       "member_of": [
+        "EMB_RT"
+       ],
+       "sinks": [
+        "d2d_kv.emb_tx_payload"
+       ],
+       "state": "MATCH"
+      },
+      "L1525": {
+       "aligned_with": [],
+       "bound": [
+        65
+       ],
+       "headroom": null,
+       "landed": [
+        65
+       ],
+       "member_of": [
+        "EMB_RT"
+       ],
+       "sinks": [
+        "d2d_kv.emb_tx_v"
+       ],
+       "state": "MATCH"
+      },
+      "L2047": {
+       "aligned_with": [
+        "HOST_REC_RT",
+        "EMB_RT",
+        "RESULT_AT_HOST"
+       ],
+       "bound": [
+        88
+       ],
+       "headroom": -1,
+       "landed": [
+        88,
+        90
+       ],
+       "member_of": [],
+       "sinks": [
+        "host.abort_drained",
+        "kvs_emb.d2d__svc"
+       ],
+       "state": "MATCH"
+      },
+      "L341": {
+       "aligned_with": [
+        "KS_RXV",
+        "KS_RXP",
+        "KS_TXS",
+        "KS_TXK"
+       ],
+       "bound": [
+        87
+       ],
+       "headroom": 6,
+       "landed": [
+        93
+       ],
+       "member_of": [
+        "KS_TXB"
+       ],
+       "sinks": [
+        "kvs_attn.d2d__att_tx_beat"
+       ],
+       "state": "MATCH"
+      },
+      "L342": {
+       "aligned_with": [
+        "KS_RXV",
+        "KS_RXP",
+        "KS_TXS",
+        "KS_TXB"
+       ],
+       "bound": [
+        87
+       ],
+       "headroom": 6,
+       "landed": [
+        93
+       ],
+       "member_of": [
+        "KS_TXK"
+       ],
+       "sinks": [
+        "kvs_attn.d2d__att_tx_kind"
+       ],
+       "state": "MATCH"
+      },
+      "L343": {
+       "aligned_with": [
+        "KS_RXV",
+        "KS_RXP",
+        "KS_TXK",
+        "KS_TXB"
+       ],
+       "bound": [
+        87
+       ],
+       "headroom": 6,
+       "landed": [
+        93
+       ],
+       "member_of": [
+        "KS_TXS"
+       ],
+       "sinks": [
+        "kvs_attn.d2d__att_tx_slot"
+       ],
+       "state": "MATCH"
+      },
+      "L344": {
+       "aligned_with": [
+        "HOST_REC_RT",
+        "EMB_RT",
+        "RESULT_AT_HOST"
+       ],
+       "bound": [
+        75
+       ],
+       "headroom": 13,
+       "landed": [
+        88,
+        90
+       ],
+       "member_of": [],
+       "sinks": [
+        "host.abort_drained",
+        "kvs_emb.d2d__svc"
+       ],
+       "state": "MATCH"
+      },
+      "L345": {
+       "aligned_with": [
+        "KS_RXV",
+        "KS_TXS",
+        "KS_TXK",
+        "KS_TXB"
+       ],
+       "bound": [
+        90
+       ],
+       "headroom": 5,
+       "landed": [
+        95
+       ],
+       "member_of": [
+        "KS_RXP"
+       ],
+       "sinks": [
+        "kvs_attn.d2d__rx_payload"
+       ],
+       "state": "MATCH"
+      },
+      "L346": {
+       "aligned_with": [
+        "KS_RXV",
+        "KS_TXS",
+        "KS_TXK",
+        "KS_TXB"
+       ],
+       "bound": [
+        95
+       ],
+       "headroom": 0,
+       "landed": [
+        95
+       ],
+       "member_of": [
+        "KS_RXP"
+       ],
+       "sinks": [
+        "kvs_attn.d2d__rx_payload"
+       ],
+       "state": "MATCH"
+      },
+      "L347": {
+       "aligned_with": [
+        "HOST_REC_RT",
+        "EMB_RT",
+        "RESULT_AT_HOST"
+       ],
+       "bound": [
+        75
+       ],
+       "headroom": 13,
+       "landed": [
+        88,
+        90
+       ],
+       "member_of": [],
+       "sinks": [
+        "host.abort_drained",
+        "kvs_emb.d2d__svc"
+       ],
+       "state": "MATCH"
+      },
+      "L348": {
+       "aligned_with": [
+        "HOST_REC_RT",
+        "EMB_RT",
+        "RESULT_AT_HOST"
+       ],
+       "bound": [
+        75
+       ],
+       "headroom": 13,
+       "landed": [
+        88,
+        90
+       ],
+       "member_of": [],
+       "sinks": [
+        "host.abort_drained",
+        "host.crom_fault",
+        "kvs_emb.d2d__svc"
+       ],
+       "state": "MATCH"
+      },
+      "L349": {
+       "aligned_with": [
+        "HOST_REC_RT",
+        "EMB_RT"
+       ],
+       "bound": [
+        74
+       ],
+       "headroom": 14,
+       "landed": [
+        88,
+        90
+       ],
+       "member_of": [
+        "RESULT_AT_HOST"
+       ],
+       "sinks": [
+        "host.engine_result_cause",
+        "host.engine_result_cycles",
+        "kvs_emb.d2d__svc"
+       ],
+       "state": "MATCH"
+      },
+      "L350": {
+       "aligned_with": [
+        "HOST_REC_RT",
+        "EMB_RT"
+       ],
+       "bound": [
+        82
+       ],
+       "headroom": 5,
+       "landed": [
+        87,
+        88,
+        90
+       ],
+       "member_of": [
+        "RESULT_AT_HOST"
+       ],
+       "sinks": [
+        "host.engine_result_cycles",
+        "host.engine_result_done",
+        "host.engine_result_fault",
+        "host.engine_result_gen",
+        "host.engine_result_tag",
+        "host.engine_result_token"
+       ],
+       "state": "MATCH"
+      },
+      "L351": {
+       "aligned_with": [
+        "KS_TXS",
+        "KS_TXK",
+        "KS_TXB"
+       ],
+       "bound": [
+        94
+       ],
+       "headroom": 1,
+       "landed": [
+        95
+       ],
+       "member_of": [
+        "KS_RXV",
+        "KS_RXP"
+       ],
+       "sinks": [
+        "kvs_attn.d2d__rx_payload",
+        "kvs_attn.d2d__srx",
+        "kvs_ctl.d2d__srx"
+       ],
+       "state": "MATCH"
+      },
+      "L352": {
+       "aligned_with": [
+        "KS_RXV",
+        "KS_RXP",
+        "KS_TXS",
+        "KS_TXK",
+        "KS_TXB"
+       ],
+       "bound": [
+        91
+       ],
+       "headroom": 4,
+       "landed": [
+        95
+       ],
+       "member_of": [],
+       "sinks": [
+        "kvs_attn.d2d__srx",
+        "kvs_ctl.d2d__srx"
+       ],
+       "state": "MATCH"
+      },
+      "L353": {
+       "aligned_with": [
+        "KS_RXV",
+        "KS_RXP",
+        "KS_TXS",
+        "KS_TXK",
+        "KS_TXB"
+       ],
+       "bound": [
+        95
+       ],
+       "headroom": 0,
+       "landed": [
+        95,
+        97
+       ],
+       "member_of": [],
+       "sinks": [
+        "kvs_attn.d2d__srx",
+        "kvs_ctl.d2d__kvn_word_generation",
+        "kvs_ctl.d2d__kvn_word_identity",
+        "kvs_ctl.d2d__skw",
+        "kvs_ctl.d2d__srx",
+        "seq__u_core.kvn_word_tag"
+       ],
+       "state": "MATCH"
+      },
+      "L354": {
+       "aligned_with": [
+        "EMB_RT",
+        "RESULT_AT_HOST"
+       ],
+       "bound": [
+        84
+       ],
+       "headroom": 4,
+       "landed": [
+        88,
+        90
+       ],
+       "member_of": [
+        "HOST_REC_RT"
+       ],
+       "sinks": [
+        "host.record_rx",
+        "host.record_rx_v",
+        "host.record_send_kind",
+        "host.record_witness_slot",
+        "host.transport_fault",
+        "kvs_emb.d2d__svc"
+       ],
+       "state": "MATCH"
+      },
+      "L355": {
+       "aligned_with": [],
+       "bound": [
+        90
+       ],
+       "headroom": null,
+       "landed": [
+        90,
+        93
+       ],
+       "member_of": [],
+       "sinks": [
+        "kvs_ctl.d2d__svc",
+        "seq__u_core.svc_h"
+       ],
+       "state": "LOCAL"
+      },
+      "L356": {
+       "aligned_with": [
+        "HOST_REC_RT",
+        "RESULT_AT_HOST"
+       ],
+       "bound": [
+        87
+       ],
+       "headroom": 1,
+       "landed": [
+        87,
+        88,
+        90
+       ],
+       "member_of": [
+        "EMB_RT"
+       ],
+       "sinks": [
+        "host.transport_fault",
+        "kvs_emb.d2d__emb_tx_slot",
+        "kvs_emb.d2d__svc"
+       ],
+       "state": "MATCH"
+      },
+      "L643": {
+       "aligned_with": [
+        "HOST_REC_RT"
+       ],
+       "bound": [
+        70
+       ],
+       "headroom": 7,
+       "landed": [
+        77
+       ],
+       "member_of": [],
+       "sinks": [
+        "d2d_kv.host_boot_begin"
+       ],
+       "state": "MATCH"
+      },
+      "L708": {
+       "aligned_with": [
+        "HOST_REC_RT"
+       ],
+       "bound": [
+        65
+       ],
+       "headroom": 5,
+       "landed": [
+        70
+       ],
+       "member_of": [],
+       "sinks": [
+        "d2d_kv.host_drained_local"
+       ],
+       "state": "MATCH"
+      },
+      "L746": {
+       "aligned_with": [
+        "HOST_REC_RT"
+       ],
+       "bound": [
+        75
+       ],
+       "headroom": null,
+       "landed": [
+        75
+       ],
+       "member_of": [],
+       "sinks": [
+        "d2d_kv.rst_n"
+       ],
+       "state": "MATCH"
+      },
+      "L749": {
+       "aligned_with": [
+        "HOST_REC_RT"
+       ],
+       "bound": [
+        70
+       ],
+       "headroom": -2,
+       "landed": [
+        70
+       ],
+       "member_of": [],
+       "sinks": [
+        "d2d_kv.host_link_reset_req",
+        "d2d_kv.host_recovery_clear"
+       ],
+       "state": "MATCH"
+      },
+      "L751": {
+       "aligned_with": [],
+       "bound": [
+        68
+       ],
+       "headroom": null,
+       "landed": [
+        70
+       ],
+       "member_of": [
+        "HOST_REC_RT"
+       ],
+       "sinks": [
+        "d2d_kv.record_tx",
+        "d2d_kv.record_tx_observed_v"
+       ],
+       "state": "MATCH"
+      },
+      "L752": {
+       "aligned_with": [
+        "HOST_REC_RT"
+       ],
+       "bound": [
+        70
+       ],
+       "headroom": 2,
+       "landed": [
+        72
+       ],
+       "member_of": [],
+       "sinks": [
+        "d2d_kv.status_epoch16"
+       ],
+       "state": "MATCH"
+      }
+     },
+     "legs": [
+      {
+       "image": 95,
+       "kv": 95,
+       "lanes": [
+        "L351"
+       ],
+       "law": "seam: anchor + landed - as-built of the d2d_kv <-> kvs_attn bundle (QC image die stages, K half)",
+       "leg": "KS_RXV",
+       "state": "MATCH",
+       "why": "equal"
+      },
+      {
+       "image": 95,
+       "kv": 95,
+       "lanes": [
+        "L345",
+        "L346",
+        "L351"
+       ],
+       "law": "seam: anchor + landed - as-built of the d2d_kv <-> kvs_attn bundle (QC image die stages, K half)",
+       "leg": "KS_RXP",
+       "state": "MATCH",
+       "why": "equal"
+      },
+      {
+       "image": 93,
+       "kv": 93,
+       "lanes": [
+        "L343"
+       ],
+       "law": "seam: anchor + landed - as-built of the d2d_kv <-> kvs_attn bundle (QC image die stages, K half)",
+       "leg": "KS_TXS",
+       "state": "MATCH",
+       "why": "equal"
+      },
+      {
+       "image": 93,
+       "kv": 93,
+       "lanes": [
+        "L342"
+       ],
+       "law": "seam: anchor + landed - as-built of the d2d_kv <-> kvs_attn bundle (QC image die stages, K half)",
+       "leg": "KS_TXK",
+       "state": "MATCH",
+       "why": "equal"
+      },
+      {
+       "image": 93,
+       "kv": 93,
+       "lanes": [
+        "L341"
+       ],
+       "law": "seam: anchor + landed - as-built of the d2d_kv <-> kvs_attn bundle (QC image die stages, K half)",
+       "leg": "KS_TXB",
+       "state": "MATCH",
+       "why": "equal"
+      },
+      {
+       "image": 77,
+       "kv": 77,
+       "lanes": [
+        "L1428"
+       ],
+       "law": "seam: anchor + landed - as-built of the d2d_kv <-> kvs_attn bundle (QC image die stages, K half)",
+       "leg": "SK_TXV",
+       "state": "MATCH",
+       "why": "equal"
+      },
+      {
+       "image": 77,
+       "kv": 77,
+       "lanes": [
+        "L1427"
+       ],
+       "law": "seam: anchor + landed - as-built of the d2d_kv <-> kvs_attn bundle (QC image die stages, K half)",
+       "leg": "SK_TXP",
+       "state": "MATCH",
+       "why": "equal"
+      },
+      {
+       "image": 158,
+       "kv": 158,
+       "lanes": [
+        "L354",
+        "L751"
+       ],
+       "law": "landed d2d_kv.record_send_kind/witness_slot -> HOST + HOST.record_tx(_observed_v) -> d2d_kv; image: TXDP_K[1] - 2 - PR 2 (QC WITNESS slots move with it)",
+       "leg": "HOST_REC_RT",
+       "state": "MATCH",
+       "why": "equal"
+      },
+      {
+       "image": 152,
+       "kv": 152,
+       "lanes": [
+        "L356",
+        "L1524",
+        "L1525"
+       ],
+       "law": "landed d2d_kv.emb_tx_slot -> kvs_emb + kvs_emb.rowtx__emb_tx_v/payload -> d2d_kv; image: TXDP_K[2] - 1 - PR 2",
+       "leg": "EMB_RT",
+       "state": "MATCH",
+       "why": "equal"
+      },
+      {
+       "image": 158,
+       "kv": 88,
+       "lanes": [
+        "L349",
+        "L350"
+       ],
+       "law": "landed d2d_kv.engine_result_* -> HOST <= image host_stages (= HOST_REC_RT): the QC CONTEXT slot assumes RESULT(n) at the KV HOST by then (d2d_link_calendar.context_slot)",
+       "leg": "RESULT_AT_HOST",
+       "state": "MATCH",
+       "why": "88 <= 158 (slack 70)"
+      },
+      {
+       "image": [
+        174,
+        162,
+        155,
+        3
+       ],
+       "kv": [
+        174,
+        162,
+        155,
+        3
+       ],
+       "lanes": [],
+       "leg": "TXDP_K_bound",
+       "state": "MATCH",
+       "why": "KV u_d2d_kv TXDP parameter vs the QC-held image D2D_TXDP_K (both dies must bind one image)"
+      }
+     ],
+     "pair": "QC-KV:lanelat",
+     "slack_legs": [],
+     "state": "MATCH"
+    }
+   ],
+   "verdict": "PASS"
+  },
+  "pre_g0": {
+   "baseline": {
+    "inherited": false,
+    "verdict": "PASS"
+   },
+   "g0_rc": 0,
+   "g0_report": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/pubgate/g0-ue1m7i2s/g0_report.json",
+   "pre_failure": {
+    "finding_count": 1,
+    "findings": [
+     "FAIL GENDRY-SKIPPED 15 changed type(s) were NOT generated, so nothing is proven for them: cbf_q00__cl1b5a6458, cbf_q00__cl870de686, cbf_q00_s2, cbf_q01, cbf_q01_s2, cbf_q11, cbn_q00__cl622f65d2, cbn_q00__cld7bf7197, cbn_q00__cldbcda913, cbn_q01__clab6e67f2, cbn_q01__cld9ff4c40, cbn_q01__cldd6ea846, cbn_q11__cl49ae4555, cbn_q11__cl5cc92dfe, cbx_q10__cl89936551_h (a kit-RTL type needs --elab-dir with a finished bind OUT; a timeout needs $OT_PRE_GENDRY_TIMEOUT_S or a rerun)"
+    ],
+    "host": "epyc8",
+    "record": "/srv/opentallas-scratch2/claude/.cache/pre-record/8074debbbe353d00/95631133a6b9c61c.json"
+   },
+   "pre_rc": 1,
+   "pre_time": null,
+   "report_only": {
+    "lines": [],
+    "n": 0
+   },
+   "reset_solved": true,
+   "seconds": {
+    "g0": 2920.2,
+    "pre": 5490.1
+   },
+   "tail": "PRE: /1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO coll_ft__cla4a25d77: explicit tap clk_t6 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO coll_ft__cla4a25d77: explicit tap clk_t19 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO coll_ft__cla4a25d77: explicit tap clk_t20 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO coll_ft__cla4a25d77: explicit tap clk_t21 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO coll_ft__cla4a25d77: explicit tap clk_t22 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO coll_ft__cla4a25d77: explicit tap clk_t23 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\nPRE-TIME ADVISORY 574 s (PRE at 5479 s)\n\nG0: __cla4a25d77: explicit tap clk_t4 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO coll_ft__cla4a25d77: explicit tap clk_t6 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO coll_ft__cla4a25d77: explicit tap clk_t19 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO coll_ft__cla4a25d77: explicit tap clk_t20 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO coll_ft__cla4a25d77: explicit tap clk_t21 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO coll_ft__cla4a25d77: explicit tap clk_t22 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\nTAP-LIMIT-INFO coll_ft__cla4a25d77: explicit tap clk_t23 load=0/1000, radius=0/200.0, empty=True (info, LIMIT-BIND-1: not blocking)\n",
+   "tools": "rt",
+   "tools_dir": "/srv/opentallas-scratch2/claude/rt/4fb72326cb01/tools/die_plan",
+   "verdict": "FAIL"
+  },
+  "schema": {
+   "rc": 0,
+   "tail": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002n_1203/physical/die_plan/qwen_compute/plan_of_record/plan_roll_qwen_compute_r002n.json: PASS (0 errors)\n",
+   "verdict": "PASS"
+  },
+  "topology": {
+   "failed": [],
+   "held_preexisting": [],
+   "kit_rtl_unverified": [],
+   "n_cached": 0,
+   "n_failed": 0,
+   "n_pass": 130,
+   "n_types": 130,
+   "result": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/pubgate/topology_dry.json",
+   "seconds": 1304.8,
+   "types_failed": [],
+   "verdict": "PASS",
+   "why": ""
+  }
+ },
+ "die": "qwen_compute",
+ "foreign_tree_scan": {
+  "asbuilts": [
+   "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002n_1203_bind/asbuilt_manifest_injected.json"
+  ],
+  "bind_out": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002n_1203_bind",
+  "files": [
+   "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002n_1203_bind/bind.f",
+   "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002n_1203_bind/asbuilt_manifest_injected.json"
+  ]
+ },
+ "full": true,
+ "gate_s": 5621.9,
+ "hosts": [
+  "epyc8",
+  "epyc9",
+  "epyc10",
+  "epyc13"
+ ],
+ "item": "sle_st_a_v2__pv4242de79",
+ "manifest_hash": "eb8b82d40b158c1f2ade7b97b3759efbc17df9b546afacf9d60faf4a63898d30",
+ "peer_abi_peers": {
+  "qwen_kvsys": [
+   "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r5f_pub_1203",
+   "/srv/opentallas-scratch2/claude/KV-PUB-R5/combF/gateF/bind"
+  ],
+  "s81": [
+   "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2g_nonsvc_1203",
+   "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2g_nonsvc_1203_postbind_1203103800/_postbind/out"
+  ],
+  "s81_head": [
+   "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w14a_1130",
+   null
+  ]
+ },
+ "plan": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002n_1203/physical/die_plan/qwen_compute/plan_of_record/plan_roll_qwen_compute_r002n.json",
+ "plan_sha256": "8074debbbe353d003cfd7335fe4885acd34cff996a7bc810093e99d246a18af7",
+ "policy": "slim-1129",
+ "pre_baseline": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002m_1201_ttclk/physical/die_plan/qwen_compute/plan_of_record/plan_roll_qwen_compute_r002m.json",
+ "record_file": "/home/ubuntu/coord/autopilot/publish_gate/qwen_compute/eb8b82d40b158c1f2ade7b97b3759efbc17df9b546afacf9d60faf4a63898d30.full.json",
+ "remap_base": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002m_1201_ttclk/physical/die_plan/qwen_compute/plan_of_record/plan_roll_qwen_compute_r002m.json",
+ "rows_proofs": [],
+ "schema": "opentallas.publish_gate.v1",
+ "static_s": 5621.9,
+ "t": 1796372465.198787,
+ "topology_baseline": {
+  "asbuilt": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002n_1203/physical/die_plan/qwen_compute/qc_start_1106/runtime/asbuilt_c1p_1125.json",
+  "bind_out": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002n_1203_bind",
+  "plan": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002m_1201_ttclk/physical/die_plan/qwen_compute/plan_of_record/plan_roll_qwen_compute_r002m.json",
+  "tree": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002m_1201_ttclk"
+ },
+ "tree": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002n_1203",
+ "verdict": "FAIL"
+}
