@@ -71,9 +71,11 @@ def test_row_end_to_end_with_stage3(tmp_path, monkeypatch, env):
                                    "json.dump(p,open(dst,'w'));json.dump({'row':'B'},open(rep,'w'))\n")
     monkeypatch.setattr(C, "B_ROW", tmp_path / "b.py")
     monkeypatch.chdir(tmp_path)
-    assert C.main(["in.json", "out.json", "rep.json", "pd/ab.json", "--b", "bins"]) == 0
+    shutil.copytree(C.SRC, tmp_path / "leafsrc")
+    monkeypatch.setattr(C, "SRC", tmp_path / "nowhere")          # a row run from a copy names the directory
+    assert C.main(["in.json", "out.json", "rep.json", "pd/ab.json", "--leaves", str(tmp_path / "leafsrc"), "--b", "bins"]) == 0
     assert json.loads((tmp_path / "out.json").read_text()) == {"k": 1, "b": ["bins"]}
-    _, new = C.sources()
+    _, new = C.sources(tmp_path / "leafsrc")
     for rel in C.LEAVES:
         assert (tmp_path / rel).read_text() == new[rel]
         assert (tmp_path / ("src_" + Path(rel).name)).read_bytes() == (ROOT / rel).read_bytes()

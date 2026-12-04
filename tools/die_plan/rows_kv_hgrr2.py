@@ -3,7 +3,9 @@
 stages on the long macro paths) on top of the er-owner PREHIT row.
 
 Usage (row_gate script row, stacked on K3 or later):
-  rows_kv_hgrr2.py PLAN_IN PLAN_OUT REPORT ASBUILT [--b [B_PARTS]]
+  rows_kv_hgrr2.py PLAN_IN PLAN_OUT REPORT ASBUILT [--leaves DIR] [--b [B_PARTS]]
+  --leaves DIR  the committed leaves/ directory (default: beside this tool in its checkout).  Pass its ABSOLUTE path in a row_gate row
+                that runs from a copy or a runtime: the gate's cached action only exposes paths named in the row (gate g1 12-03).
   --row "script:.../rows_kv_hgrr2.py::{in} {out} {report} <the gate's --asbuilt path, tree-relative> [--b [parts]]"
   without kf (scoped 11-type gate):  ... <asbuilt> --b bins,krsp,rls,si,soft,efault,leaf
   with kf (+1 on 28 sticky fault lanes: whole-die gate, --types all):  ... <asbuilt> --b bins,krsp,kf,rls,si,soft,efault,leaf
@@ -45,8 +47,9 @@ def sha(text):
     return hashlib.sha256(text.encode()).hexdigest()
 
 
-def sources(src=SRC):
+def sources(src=None):
     """-> (manifest, {rel: merged text}), both checked against the manifest"""
+    src = Path(src) if src else SRC
     man = json.loads((src / "MANIFEST.json").read_text())
     if set(man["leaves"]) != set(LEAVES):
         raise ValueError(f"KV-HGRR2: manifest lists {sorted(man['leaves'])}")
@@ -95,8 +98,8 @@ def rereceipt(refrel, old, new):
         return newrel, {newrel: out.read_text(), newrel + ".rereceipt.json": json.dumps(rec, indent=1) + "\n"}, summary
 
 
-def stage2(asbuilt):
-    man, new = sources()
+def stage2(asbuilt, leaves=None):
+    man, new = sources(leaves)
     old = {rel: Path(rel).read_text() for rel in LEAVES}
     preimage_check(man, old)
     ab = json.loads(Path(asbuilt).read_text())
@@ -111,26 +114,31 @@ def stage2(asbuilt):
 
 
 def main(argv):
-    b = None
+    b, leaves = None, None
     if "--b" in argv:
         i = argv.index("--b")
         b, argv = argv[i + 1:], argv[:i]
         if len(b) > 1:
             raise SystemExit("KV-HGRR2: --b [B_PARTS]")
         b = b[0] if b else B_PARTS
+    if "--leaves" in argv:
+        i = argv.index("--leaves")
+        if i + 1 >= len(argv):
+            raise SystemExit("KV-HGRR2: --leaves DIR")
+        leaves, argv = argv[i + 1], argv[:i] + argv[i + 2:]
     if len(argv) != 4:
         print(__doc__, file=sys.stderr)
         return 2
     src, dst, report, asbuilt = argv
     if b and not B_ROW.is_file():
         raise SystemExit(f"KV-HGRR2: no part B row at {B_ROW}")
-    sources()                                                     # refuse a broken source set before anything is written
+    sources(leaves)                                               # refuse a broken source set before anything is written
     rep = {"row": "KV-HGRR2", "latency_delta_lane_cycles": 0, "asbuilt": asbuilt}
     rc = R.main([src, dst, report, asbuilt])
     if rc:
         return rc
     rep["stage1_prehit"] = json.loads(Path(report).read_text())
-    rep["stage2_leaves"] = stage2(asbuilt)
+    rep["stage2_leaves"] = stage2(asbuilt, leaves)
     if b:
         brep = str(report) + ".partB.json"
         stage = str(dst) + ".stage2.json"
