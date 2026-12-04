@@ -90,3 +90,26 @@ def test_untraced_loop_is_refused():
     raw['lanes'] = [l for l in raw['lanes'] if l['id'] != 'L10']
     with pytest.raises(L.LoopError):
         L.derive(raw, {**L.lane_table(raw), 'L10': 2})
+
+
+NF = ["-DKTX_DUT=16'h1111", "-DKTR_DUT=16'h3112", "-DPIN_DUT=6", "-DPOUT_DUT=8", "-DPLW_DUT=3", "-DRXH_DUT=1"]
+
+
+@pytest.mark.parametrize('name,krx,txi,col0,kcred', [('w14a', '2660', '2442', 2, 28), ('split855', '4aa2', '4884', 8, 32)])
+def test_bench_defines_are_the_tuples_head_full_die_benched(name, krx, txi, col0, kcred):
+    """the same values HEAD-FULL-DIE typed by hand into run_lat.sh (base and split_k32 cases)"""
+    r, _ = rec(name)
+    native = json.loads(AUTH.read_text())['lep_stage_tuple']
+    got = L.bench_defines(r, native, json.loads(REC.read_text()))
+    want = NF + ["-DKRX_DUT=16'h" + krx, "-DTXI_DUT=16'h" + txi, '-DCOL0_DUT=%d' % col0, '-DKCRED_DUT=%d' % kcred]
+    assert sorted(got) == sorted(want)
+
+
+@pytest.mark.parametrize('lane', ['L2', 'L3', 'L4', 'L5'])
+def test_plus_one_on_a_loop_lane_changes_the_bench_parameters(lane):
+    raw = plan('w14a')
+    cyc = L.lane_table(raw)
+    native = json.loads(AUTH.read_text())['lep_stage_tuple']
+    base = json.loads(REC.read_text())
+    cyc[lane] += 1
+    assert L.bench_defines(L.derive(raw, cyc), native, base) != L.bench_defines(base, native, base)
