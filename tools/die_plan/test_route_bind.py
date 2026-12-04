@@ -554,10 +554,17 @@ def test_one_wall_time_budget_covers_the_measurement_and_a_larger_one_finishes_i
     assert (c["verdict"], c["count"], c["binding"]) == ("FAIL", 1, "RECHECKED added=1")
     import eco_loop as E
     import route_bind as RB
-    assert int(E.signoff_env({})["OT_ROUTE_BIND_BUDGET_S"]) == RB.ECO_BUDGET_S > RB.BUDGET_S
-    assert E.signoff_env(dict(OT_ROUTE_BIND_BUDGET_S="5"))["OT_ROUTE_BIND_BUDGET_S"] == "5"
+    with pytest.MonkeyPatch.context() as m:
+        m.delenv("OT_ROUTE_BIND_BUDGET_S", raising=False)
+        with E.eco_signoff_budget():
+            assert int(os.environ["OT_ROUTE_BIND_BUDGET_S"]) == RB.ECO_BUDGET_S > RB.BUDGET_S
+        assert "OT_ROUTE_BIND_BUDGET_S" not in os.environ
+        m.setenv("OT_ROUTE_BIND_BUDGET_S", "5")
+        with E.eco_signoff_budget():
+            assert os.environ["OT_ROUTE_BIND_BUDGET_S"] == "5"
+        assert os.environ["OT_ROUTE_BIND_BUDGET_S"] == "5"
     src = (HERE / "eco_loop.py").read_text() + (HERE / "eco2/eco2.py").read_text()
-    assert src.count("signoff_env(") >= 5
+    assert src.count("with eco_signoff_budget():") + src.count("with EL.eco_signoff_budget():") == 4
     for f in ("capskew_eco_run.py", "hold_eco_internal_run.py", "m4_tip_repair.py"):
         assert 'os.environ.setdefault("OT_ROUTE_BIND_BUDGET_S", "10800")' in (HERE / f).read_text(), f
 

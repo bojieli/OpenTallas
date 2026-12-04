@@ -42,6 +42,7 @@ Heavy: run through ot-run (--mem = honest peak, the ECO session + DRT + sign-off
     verdict ABORTED: not a design result, retry as is (KW-FIX-24).
 """
 import argparse
+import contextlib
 import hashlib
 import math
 import re
@@ -960,12 +961,18 @@ def _sibling(name):
     return importlib.import_module(name)
 
 
-def signoff_env(env=None):
-    """the environment of a sign-off of an ECO result: it knows its database was edited, so the route re-measurement gets a larger
-    wall budget (route_bind.ECO_BUDGET_S) unless one is set"""
-    e = dict(os.environ if env is None else env)
-    e.setdefault("OT_ROUTE_BIND_BUDGET_S", "10800")
-    return e
+@contextlib.contextmanager
+def eco_signoff_budget():
+    """around the sign-off of an ECO result: it knows its database was edited, so the route re-measurement gets a larger wall budget
+    (route_bind.ECO_BUDGET_S) unless one is set"""
+    had = "OT_ROUTE_BIND_BUDGET_S" in os.environ
+    if not had:
+        os.environ["OT_ROUTE_BIND_BUDGET_S"] = "10800"
+    try:
+        yield
+    finally:
+        if not had:
+            os.environ.pop("OT_ROUTE_BIND_BUDGET_S", None)
 
 
 def wrap_pass_hook(pd):
@@ -1178,7 +1185,8 @@ def iterate(n, src, root, kit, runner, so, mode, hm, mem, cpus, run, image=IMAGE
         if aside:
             it["stage_resume_set_aside"] = aside
         # RESYNTH-GUARD is skipped while resume.json exists; keep that for this post, which runs no make chain
-        step("signoff", ["bash", pr, d, "post", mem, cpus], env=signoff_env(dict(os.environ, OT_ALLOW_RESYNTH="1") if aside else None))
+        with eco_signoff_budget():
+            step("signoff", ["bash", pr, d, "post", mem, cpus], **({"env": dict(os.environ, OT_ALLOW_RESYNTH="1")} if aside else {}))
     else:
         rc = step("abstract", ["bash", "-c", ABSTRACT_SH, "eco_abstract", d, cpus, mem, eimg, docker(),
                                "1" if hold_mm(kit) else "0"])
@@ -1187,9 +1195,10 @@ def iterate(n, src, root, kit, runner, so, mode, hm, mem, cpus, run, image=IMAGE
             if hit:
                 return hit
             return end("ERROR", "do-generate_abstract failed (run_eco_abstract.log)")
-        step("signoff", [sys.executable, "-I", d / "signoff.py", "run", "--run-dir", d / "run", "--kit", d,
-                         "--out", d / "signoff", "--image", image, "--corners", "tt,ff"],
-             env=signoff_env(dict(os.environ, SIGNOFF_DOCKER=os.environ.get("SIGNOFF_DOCKER", "docker"))))
+        with eco_signoff_budget():
+            step("signoff", [sys.executable, "-I", d / "signoff.py", "run", "--run-dir", d / "run", "--kit", d,
+                             "--out", d / "signoff", "--image", image, "--corners", "tt,ff"],
+                 env=dict(os.environ, SIGNOFF_DOCKER=os.environ.get("SIGNOFF_DOCKER", "docker")))
     so_rec = newest_signoff(d, ts - 1)
     if not so_rec:
         hit = oom(it["rc"].get("signoff"), "ECO sign-off")

@@ -324,7 +324,8 @@ def iterate(n, src, root, kit, runner, so, mem, cpus, run=subprocess.call, image
     pr = EL.post_runner(d, runner)
     if pr:
         aside = EL.set_aside_stage_resume(d)
-        step("signoff", ["bash", pr, d, "post", mem, cpus], env=EL.signoff_env(dict(os.environ, OT_ALLOW_RESYNTH="1") if aside else None))
+        with EL.eco_signoff_budget():
+            step("signoff", ["bash", pr, d, "post", mem, cpus], **({"env": dict(os.environ, OT_ALLOW_RESYNTH="1")} if aside else {}))
     else:
         rc = step("abstract", ["bash", "-c", EL.ABSTRACT_SH, "eco_abstract", d, cpus, mem, eimg, EL.docker(),
                                "1" if EL.hold_mm(kit) else "0"])
@@ -333,9 +334,10 @@ def iterate(n, src, root, kit, runner, so, mem, cpus, run=subprocess.call, image
         # the kit flow's merged-GDS DRC step (gen_phys run_kit: after finish + abstract, inside the ORFS image); the
         # sign-off gates its verdict for kits that bind an exact-abstract view (NOT-REQUIRED otherwise)
         step("mgd", mgd_sh(d, so, cpus, mem, eimg, EL.docker()))
-        step("signoff", [sys.executable, "-I", d / "signoff.py", "run", "--run-dir", d / "run", "--kit", d,
-                         "--out", d / "signoff", "--image", image, "--corners", "tt,ff"],
-             env=EL.signoff_env(dict(os.environ, SIGNOFF_DOCKER=os.environ.get("SIGNOFF_DOCKER", "docker"))))
+        with EL.eco_signoff_budget():
+            step("signoff", [sys.executable, "-I", d / "signoff.py", "run", "--run-dir", d / "run", "--kit", d,
+                             "--out", d / "signoff", "--image", image, "--corners", "tt,ff"],
+                 env=dict(os.environ, SIGNOFF_DOCKER=os.environ.get("SIGNOFF_DOCKER", "docker")))
     so_rec = EL.newest_signoff(d, ts - 1)
     if not so_rec:
         return end("ERROR", "sign-off wrote no record")
