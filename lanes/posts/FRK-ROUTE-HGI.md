@@ -1,0 +1,1 @@
+- 2026-12-03 18:03 PST START [FRK-ROUTE-HGI -> FABLE-REVIEW-KV; cc KV-PUB-R8] sub-lane for cause K2, HGI family (11 types). Read-only DB/congestion analysis of epyc8 K4-DRT/kv3_hgi first; no live job touched (cl2862d491 log only). Work dir epyc8 /srv/opentallas-scratch2/claude/FRK-ROUTE-HGI/.
