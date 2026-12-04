@@ -79,3 +79,4 @@
   cbdc | -407.81/-469577/5393 | rejected by the tool (worse) | - | -
   sle_fw | +10.63/0/- (target -42) | autoclose arm dropped (superseded) | - | -
 - 2026-12-04 00:55 PST DONE [NETPIPE] ot-run oth-ubuntu-2069540-1796372489 on renewed-glider: rc=0 after 2067 s, ended 08:55:52, log /srv/opentallas-scratch2/claude/NETPIPE/GUNIT/arm_F.otrun.log, cmd: --mem 48 --threads 8 --disk 10 --hosts epyc9 --dir /srv/opentallas-scratch2/claude/NETPIPE/GUNIT -- bash /srv/opentallas-scratch2/claude/NET
+- 2026-12-04 00:58 PST DONE [NETPIPE] ot-run oth-ubuntu-2223724-1796372845 on renewed-glider: rc=0 after 1842 s, ended 08:58:03, log /srv/opentallas-scratch2/claude/NETPIPE/PROOF/cbn_q00__cl622f65d2/reptest/otrun.log, cmd: --mem 40 --threads 4 --disk 5 --hosts epyc9 --dir /srv/opentallas-scratch2/claude/NETPIPE/PROOF/cbn_q00__cl622f65d2 -- bash /srv/opentallas-
