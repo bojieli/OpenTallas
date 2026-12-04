@@ -13,7 +13,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import cong_monotone  # noqa: E402
+import monotone  # noqa: E402  (PHYSLOOP/CORE: the one add-only rule)
 
 PLACE = re.compile(r"(place_macro -macro_name \{(.*?)\} -location \{)([\d.]+) ([\d.]+)(\})")
 
@@ -47,7 +47,11 @@ def stretch(kit, cut, add, macros):
         return "%s%.4f %s%s" % (m.group(1), nx, m.group(4), m.group(5))
 
     mp2 = PLACE.sub(one, mp)
-    viol = cong_monotone.check({"outline": [W, H], "macros": old}, {"outline": [W + add, H], "macros": new})
+    def plan_of(w, rects):
+        return {"die": [0.0, 0.0, w, H], "macros": [{"name": n, "bbox": [r["origin"][0], r["origin"][1], r["origin"][0] + r["size"][0],
+                                                                        r["origin"][1] + r["size"][1]]} for n, r in rects.items()]}
+
+    viol = monotone.check(plan_of(W, old), plan_of(W + add, new))
     if viol or add <= 0:
         raise SystemExit("REFUSED TAKES-SPACE %s" % viol[:8])
     for key in ("DIE_AREA", "CORE_AREA"):

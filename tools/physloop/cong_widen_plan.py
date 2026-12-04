@@ -2,7 +2,7 @@
 """Widen a channel of ONE partition type of a die plan by outline growth (private copy of the plan, never published).
 
 stretch(type, axis, cut, d): every object of the type whose coordinate on `axis` is beyond `cut` moves by +d and the
-outline grows by d, so no channel, edge strip or open region gets narrower (cong_monotone.check proves it for the macros).
+outline grows by d, so no channel, edge strip or open region gets narrower (monotone.check proves it for the macros).
 Objects: hard_cores origins, contents, bus windows on the two faces that run along the axis, relay_sites,
 internal_stations, clock taps, reset consumer sites, count straps.  A macro that straddles the cut stays (its low edge is
 below the cut), which can only widen what is to its right.  Neighbour partitions are NOT moved: the die-level row is the
@@ -16,7 +16,21 @@ import sys
 import os
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import cong_monotone  # noqa: E402
+import monotone  # noqa: E402  (PHYSLOOP/CORE: the one add-only rule)
+
+
+def as_floorplan(t):
+    """plan partition type -> the floorplan dict monotone.check compares."""
+    W, H = t["outline_um"]
+    out = []
+    for m in t.get("hard_cores", []):
+        (x, y), (w, h), halo = m["origin_um"], m["outline_um"], m.get("halo_um", 0)
+        out.append({"name": m["inst"], "bbox": [x, y, x + w, y + h], "halo": [halo] * 4})
+    return {"die": [0.0, 0.0, W, H], "macros": out}
+
+
+def violations(old, new):
+    return monotone.check(as_floorplan(old), as_floorplan(new))
 
 
 def stretch(t, axis, cut, d, keep_pins=False, pin_band=60.0, keep_reset=False):
@@ -90,7 +104,7 @@ def main():
         print("REFUSED NEEDS-PLAN-ROW: the %s face carries pins; growing it moves them" % grown)
         return 3
     new, n = stretch(old, a.axis, a.cut, a.add, a.keep_pins, keep_reset=a.keep_reset)
-    viol = cong_monotone.check(cong_monotone.from_plan_type(old), cong_monotone.from_plan_type(new))
+    viol = violations(old, new)
     if viol:
         print("REFUSED TAKES-SPACE", viol[:10])
         return 3

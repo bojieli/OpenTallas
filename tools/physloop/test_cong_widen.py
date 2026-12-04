@@ -1,4 +1,3 @@
-import cong_monotone as M
 import cong_widen_plan as W
 
 
@@ -16,17 +15,16 @@ def test_stretch_widens_only():
     assert new["hard_cores"][1]["origin_um"] == [52.0, 5.0]
     assert new["buses"][0]["window_um"] == [72.0, 82.0] and new["buses"][1]["window_um"] == [1.0, 2.0]
     assert new["relay_sites"]["r"] == [92.0, 1.0] and new["reset"]["consumer_sites_um"][0][1] == 102.0
-    assert M.check(M.from_plan_type(typ()), M.from_plan_type(new)) == []
+    assert W.violations(typ(), new) == []
 
 
 def test_monotone_refuses_taking_space():
     t = typ()
     t["hard_cores"][1]["origin_um"] = [45.0, 5.0]   # moved without growth: gap a|b grows, b's east strip shrinks
-    v = M.check(M.from_plan_type(typ()), M.from_plan_type(t))
-    assert any("edge gap E" in x for x in v)
+    assert any(v["what"].startswith("margin-x-hi") for v in W.violations(typ(), t))
     t = typ()
     t["hard_cores"][0]["halo_um"] = 0.5
-    assert any("halo" in x for x in M.check(M.from_plan_type(typ()), M.from_plan_type(t)))
+    assert any(v["what"].startswith("halo") for v in W.violations(typ(), t))
 
 
 def test_keep_pins_leaves_die_pins_and_pin_bands():

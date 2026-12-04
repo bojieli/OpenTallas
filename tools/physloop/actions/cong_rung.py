@@ -17,6 +17,9 @@ import json
 import math
 import os
 import re
+import shlex
+import socket
+import subprocess
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
@@ -84,6 +87,40 @@ def read_macros(tsv):
     return out
 
 
+def kit_file(kit, rel_or_path, out):
+    """the kit's own file as a local path (copied over ssh when the kit is on another host); None if it has none."""
+    path = rel_or_path if os.path.isabs(rel_or_path) else os.path.join(kit["dir"], rel_or_path)
+    if os.path.exists(path):
+        return path
+    if not kit.get("host") or kit["host"] == socket.gethostname():
+        return None
+    r = subprocess.run(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=20", kit["host"], "cat -- " + shlex.quote(path)],
+                       capture_output=True, timeout=600)
+    if r.returncode:
+        return None
+    local = os.path.join(out, "kit_" + os.path.basename(path))
+    with open(local, "wb") as f:
+        f.write(r.stdout)
+    return local
+
+
+def verify_spec(req, spec):
+    """autoloop rebuild contract: ONE shell command that prints AUTOLOOP_KIT <host> <dir> (a private probe of a copy)."""
+    k = req["kit"]
+    host = k.get("host") or socket.gethostname()
+    here = os.path.dirname(os.path.abspath(__file__))
+    d = "/srv/opentallas-scratch2/claude/PHYSLOOP/cong/auto/%s_%s_i%s" % (req["die"], req["type"], req.get("iter", 0))
+    probe = os.path.join(here, "cong_probe")
+    remote = "$HOME/.local/bin/ot-run --hosts %s --mem 48 --threads 8 --dir %s -- bash %s/probe/cong_probe.sh %s %s screen-replace %s/spec.txt" % (
+        host, d, d, shlex.quote(k["dir"]), d, d)
+    return " && ".join([
+        "ssh %s 'mkdir -p %s/probe'" % (host, d),
+        "scp -q %s/cong_probe.sh %s/cong_probe_pre.tcl %s/cong_edit.tcl %s:%s/probe/" % (probe, probe, probe, host, d),
+        "scp -q %s %s:%s/spec.txt" % (shlex.quote(spec), host, d),
+        "ssh %s %s" % (host, shlex.quote(remote)),
+        "echo AUTOLOOP_KIT %s %s/kit" % (host, d)])
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["apply"])
@@ -101,6 +138,11 @@ def main(argv=None):
     req = P.load_request(a.request)
     resp = P.new_response(req)
     os.makedirs(a.out, exist_ok=True)
+    if a.rung == "widen" and not a.rpt:
+        rp = next((r["path"] for r in req["sensor"].get("reports", []) if r.get("path", "").endswith("congestion.rpt")), None)
+        a.rpt = rp and kit_file(req["kit"], rp, a.out)
+    if a.rung == "halo" and not a.macros:
+        a.macros = kit_file(req["kit"], "review/macros.tsv", a.out)
     total = max(1, req["sensor"].get("overflow_total") or 0)
     lines, widen = [], []
     for q in req["requests"]:
@@ -120,7 +162,10 @@ def main(argv=None):
             cut = round((x0 + x1) / 2 if axis == "x" else (y0 + y1) / 2, 3)
             widen.append((q["id"], axis, cut, um, why))
             continue
-        new = dens_lines(q, a.margin, a.pct) if a.rung == "dens" else halo_lines(q, read_macros(a.macros), a.halo)
+        if a.rung == "dens":
+            new = dens_lines(q, a.margin, a.pct)
+        else:
+            new = halo_lines(q, read_macros(a.macros), a.halo) if a.macros else []
         if not new:
             P.add_result(resp, q["id"], "REFUSED", reason="NO-TOOL")
             continue
@@ -131,7 +176,7 @@ def main(argv=None):
         spec = os.path.join(a.out, "cong_spec.txt")
         open(spec, "w").write("\n".join(dict.fromkeys(lines)) + "\n")
         P.add_output(resp, spec)
-        P.set_verify(resp, "grt_probe", "bash tools/physloop/actions/cong_probe/cong_probe.sh KIT PROBEDIR screen-replace " + spec)
+        P.set_verify(resp, "grt_probe", verify_spec(req, spec))
     if widen:
         # one cut per channel: spots that share an axis and overlap a cut within one added width take the largest size
         merged = []
@@ -150,9 +195,7 @@ def main(argv=None):
                 for _, ax, c, d, _w in sorted(merged, key=lambda m: -m[2]):  # high cut first: lower cuts keep their place
                     plan = json.load(open(src))
                     t, _n = cong_widen_plan.stretch(plan["partition_types"][a.private_plan[1]], ax, c, d)
-                    viol = cong_widen_plan.cong_monotone.check(
-                        cong_widen_plan.cong_monotone.from_plan_type(plan["partition_types"][a.private_plan[1]]),
-                        cong_widen_plan.cong_monotone.from_plan_type(t))
+                    viol = cong_widen_plan.violations(plan["partition_types"][a.private_plan[1]], t)
                     if viol:
                         P.add_result(resp, rid, "REFUSED", reason="TAKES-SPACE", violations=viol, abs=knob)
                         break

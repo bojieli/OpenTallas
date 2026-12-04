@@ -5,7 +5,6 @@ import matplotlib; matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from matplotlib.patches import Rectangle
 rpt,macros,out=sys.argv[1:4]
-W,H=786.24,1589.76
 V=[]
 for b in open(rpt).read().split('violation type:')[1:]:
     d='H' if b.lstrip().startswith('H') else 'V'
@@ -16,6 +15,8 @@ for b in open(rpt).read().split('violation type:')[1:]:
 M=[]
 for l in open(macros).read().splitlines()[1:]:
     f=l.split('\t'); M.append((f[0].replace('\\','').split('u_bound.u_io_collective_u_io_')[-1],*map(float,f[2:6])))
+# outline from the data itself (the largest macro / marker coordinate)
+W=max([m[3] for m in M]+[v[1] for v in V]); H=max([m[4] for m in M]+[v[2] for v in V])
 def over(x,y): return next((m[0] for m in M if m[1]<=x<=m[3] and m[2]<=y<=m[4]),None)
 tot=sum(v[3] for v in V)
 res={'total':tot,'H':sum(v[3] for v in V if v[0]=='H'),'V':sum(v[3] for v in V if v[0]=='V'),'gcells':len(V),
