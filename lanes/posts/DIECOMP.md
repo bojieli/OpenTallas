@@ -229,3 +229,4 @@
 - 2026-12-03 23:39 PST PENDING-LIST add [DIECOMP] HEAD | W14a / split | +1 on 9 count-align crossings, 8 lanes (+1, m7S_rx +2) | handoff/DIECOMP/CALIGN/EQUIVALENCE_PENDING.json | split-plan solve, die bind + lag read-back, head_regen per-lane scope, die-spine run on the new hash | E1 + AUTOLOOP CONS-HEAD.
 - 2026-12-03 23:40 PST DONE [DIECOMP] ot-push-main otpush-tolerant-swine-148451 on tolerant-swine: rc=0 after 26 s, ended 23:40:09, log none, cmd: ot-push-main 
 - 2026-12-03 23:41 PST DIED [DIECOMP] ot-push-main otpush-tolerant-swine-206724 on tolerant-swine: rc=4 after 4 s, ended 23:41:04, log none, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
+- 2026-12-03 23:42 PST DONE [DIECOMP] ot-push-main otpush-tolerant-swine-228925 on tolerant-swine: rc=0 after 24 s, ended 23:42:04, log none, cmd: ot-push-main 
