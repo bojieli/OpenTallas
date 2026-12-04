@@ -378,6 +378,22 @@ class T(unittest.TestCase):
             lp.collect_exact()
         self.assertEqual((lp.st["equivalence"], lp.st["equiv"]["0"]["rating"], self.w.calls.count("exact")), ("PENDING", "NOT-RUN", A.MAX_TOOL_ERRORS))
 
+    def test_check_not_admitted_is_asked_again(self):
+        self.w.exact = "NO-RESULT"
+        real = self.w.submit
+
+        def submit(d, unit):
+            real(d, unit)
+            if "-exact" in unit:
+                (d / "log").write_text("ot-run: NOT RUN: no host qualifies\n")
+        self.w.submit = submit
+        lp = self.loop(t="qc_x")
+        lp.run()
+        for _ in range(6):
+            lp.collect_exact()
+        self.assertGreater(self.w.calls.count("exact"), A.MAX_TOOL_ERRORS)
+        self.assertEqual(lp.st["equivalence"], "PENDING")
+
     def test_marker_for_a_no_consumer_request_and_none_without_a_change(self):
         req = request()
         req["requests"].append(dict(req["requests"][0], id="r002", bundle=dict(req["requests"][0]["bundle"], name="nc")))

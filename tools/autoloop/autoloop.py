@@ -650,7 +650,8 @@ class Loop:
         self.note("equivalence PENDING, %d change(s); exact check started in parallel" % len(ch))
 
     def submit_exact(self, key, e):
-        d = self.dir / ("it%s" % key) / ("exact%d" % (e["tries"] + 1))
+        e["seq"] = e.get("seq", 0) + 1                    # a directory per submission: an old rc file is never read again
+        d = self.dir / ("it%s" % key) / ("exact%d" % e["seq"])
         d.mkdir(parents=True, exist_ok=True)
         e["tries"] += 1
         (d / "cmd.sh").write_text(exact_script(self.tree, e["apply_out"], C.load_response(e["response"]), d, self.st.get("adopt")))
@@ -676,6 +677,8 @@ class Loop:
                 if not Path(e["record"]).is_file():
                     e.pop("record")
                     e.update(state="PENDING", rating="NOT-RUN", reason="exact check did not run (rc %s, %s)" % (rc, j["dir"]))
+                    if self.not_run(Path(j["dir"])):
+                        e["tries"] -= 1                       # not admitted is not an attempt: ask again later
                     if e["tries"] < MAX_TOOL_ERRORS:
                         self.submit_exact(key, e)
             if e.get("record"):                               # re-read each time: a stronger checker may re-judge it
