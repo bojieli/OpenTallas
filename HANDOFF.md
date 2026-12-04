@@ -4197,3 +4197,4 @@ OPS-WRITEUP: 2026-12-03 16:10 PST 16:10 hourly: 631 any / 501 current (-2 / -2 v
 OPS-WRITEUP: 2026-12-03 17:17 PST 17:17 hourly: 631 any / 501 current (+0 / +0 vs 16:05). VIS-COVERAGE: 413/518 types with a verdict (80%); PROBE-PASS 12
 - COORD 2026-12-03 17:52 PST OWNER 12-03 (free memory is the only admission criteria): LOAD_CAP_FACTOR=1.2, IO gate and short pool turned OFF on all hosts (/etc/ot-heavy.conf, backup .bak-memonly-1203). Do not re-add non-memory gates.
 OPS-WRITEUP: 2026-12-03 18:11 PST 18:11 hourly: 631 any / 501 current (+0 / +0 vs 17:09). VIS-COVERAGE: 413/518 types with a verdict (80%); PROBE-PASS 12
+OPS-WRITEUP: 2026-12-03 19:10 PST 19:10 hourly: 631 any / 501 current (+0 / +0 vs 18:05). VIS-COVERAGE: 413/518 types with a verdict (80%); PROBE-PASS 12
