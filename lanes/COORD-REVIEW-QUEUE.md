@@ -59729,3 +59729,4 @@ FAILED [AUTOPILOT b329f721b7d6] 2026-12-04 04:34:22 PST AUTOPILOT -> KIT-WAVE-12
   [redirect] KV-ALLFIX -> KV-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-04 04:47 PST PLATEAU-ACT [PLATEAU-ACT -> S81-ALLFIX-INT, S81-INT-R3; cc COORD] CANCEL-ELIGIBLE: 1 kit(s): col_h10_r2__t1 epyc9 oth-ubuntu-667554-1796338099: DRT DEAD (5207 violations, best fell 4.7 % (< 5 %) over the last 10 iterations (3.0 h)), job 13.8 h > 3 h; a structural cause must be named in the post; report-only first pass of plateau rule v2 (no lanes/PLATEAU-V2.live); 5_1_grt.odb /srv/opentallas-scratch2/claude/ot-jobs/col_h10_r2__t1__cl99efd374__pv7a8a5452-route-renewed-glider-887348-1796338540/work/run/results/asap7/dp_col_h10_r2__t1__cl99efd374__pv7a8a5452/base/5_1_grt.odb. Evidence lanes/PLATEAU-ACT.tsv.
   [redirect] S81-ALLFIX-INT -> S81-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-04 04:48 PST HOST-DOWN epyc8 since 12-04 12:46 UTC: timeout
