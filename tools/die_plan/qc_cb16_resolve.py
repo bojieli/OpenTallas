@@ -12,10 +12,18 @@ A CB16 node tile adds n_a + n_b on ONE edge, so a register stage on one leg need
          DIR/off.json + DIR/on.json (depth-model netlists for exact_check x_structural), DIR/view_*.json.
          --in-place also writes the changed tables into TREE (row use; the tree must be the caller's private fork).
   audit  --bind BASEBIND --tree TREE --asbuilt AB      are the legs of every node of the BOUND die on one edge? exit 0/1
+         [--strap LEAF.PORT=N]  what-if: the leg's parent-tied R8 pad-count strap set to N (control cases)
   check  --dir DIR [--side ref|on] [--mutate stale-phase-table|one-leg-not-shifted|one-lane-missed|half-word]
          independent bench: edge depths rebuilt from the EMITTED tables the way bind.py realises them (extra pad over
          R8 pad; INNER landed), every node's legs on one edge, cluster roots moved by exactly the claimed cycles.
          exit 0 PASS, 1 FAIL.  A mutation run exits 1 only if EVERY variant of it fails (else 0 = blind).
+
+Time zero.  The legs start at the column heads outside c16 (qfd_dv_s5_xhead3, dvs_<s>.u_core.u_sub.u_xh<i>), whose
+n_d / s_d outputs carry N_PAD / S_PAD extra edges set at bind (param_regen.json).  Those offsets are READ from the
+bind (changed params, cross-checked with record.qc_fabric_transport column_pads); missing or inconsistent = refused,
+never assumed zero.  Without them 192 of the 720 nodes of r002m look misaligned (refuted by simulation, lane QC-CB16
+12-03: 6 of those nodes simulated).  Not modelled: the one u_pc_nk pin flop on every tile pin (equal on both legs of
+every node, so no verdict depends on it).
 
 The solve is the minimum added pad on the earlier leg of every node (cb16_pads.py rule) applied incrementally to the
 coherent as-built state: new depth = bound(+lane cycles) + effective pad (+compensation).  R8 pads that move because
@@ -204,9 +212,52 @@ def index(graph):
     return byleaf
 
 
+HEAD = re.compile(r"dvs_(\w+)\.u_core\.u_sub\.u_xh(\d)")
+# cluster index of each root name in record.qc_fabric_transport.slices[s].roots
+ROOT_CLUSTER = {"Sfar": 0, "Snear": 1, "Nnear": 2, "Nfar": 3}
+
+
+def external_sources(graph):
+    leaves = {e["leaf"] for e in graph["edges"].values()}
+    return sorted({(e["src"], e["sport"]) for e in graph["edges"].values() if e["src"] not in leaves})
+
+
+def source_offsets(graph, regen):
+    """regen = the bind's param_regen.json -> {"leaf port": edges added at that source over as-built}"""
+    slices = ((regen.get("record") or {}).get("qc_fabric_transport") or {}).get("slices")
+    need(slices, "SOURCE-OFFSET: param_regen.json has no record.qc_fabric_transport.slices")
+    changed = {(c["inst"], c["param"]): c for c in regen.get("changed") or []}
+    out = {}
+    for src, sport in external_sources(graph):
+        m = HEAD.fullmatch(src)
+        need(m and sport in ("n_d", "s_d"), "SOURCE-OFFSET: %s.%s feeds c16 and has no known launch offset" % (src, sport))
+        s, col, side = m.group(1), int(m.group(2)), sport[0].upper()
+        pads = (slices.get(s) or {}).get("column_pads", {}).get(side)
+        need(pads is not None and col < len(pads), "SOURCE-OFFSET: no column_pads %s for slice %s column %d" % (side, s, col))
+        want = int(pads[col])
+        c = changed.get((src, side + "_PAD"))
+        if c is None:
+            need(want == 0, "SOURCE-OFFSET: param_regen.json lacks the %s_PAD entry of %s (column_pads says %d)" % (side, src, want))
+            out["%s %s" % (src, sport)] = 0
+        else:
+            need(int(c["bound"]) == want, "SOURCE-OFFSET: %s %s_PAD entry %s != column_pads %d" % (src, side, c["bound"], want))
+            out["%s %s" % (src, sport)] = int(c["bound"]) - int(c["asbuilt"])
+    return out
+
+
+def record_roots(graph, sig, regen):
+    """(agreeing, compared) of the model's cluster roots with the bind's own record (report only)"""
+    got = roots(graph, sig)
+    pairs = [(v, got.get("c16_%s_%d" % (s, ROOT_CLUSTER[k])))
+             for s, r in regen["record"]["qc_fabric_transport"]["slices"].items()
+             for k, v in (r.get("roots") or {}).items()]
+    pairs = [p for p in pairs if p[1] is not None]
+    return sum(a == b for a, b in pairs), len(pairs)
+
+
 def arrivals(graph, shift):
     """longest-path arrival shift of every (leaf, output port); shift[edge key] = depth - as-built.  Sources outside
-    c16 are the epoch (0)."""
+    c16 are the epoch (0); their launch offsets are in shift (shifts())."""
     byleaf = index(graph)
     memo, busy = {}, set()
     legs = {}
@@ -254,7 +305,10 @@ def roots(graph, sig):
 
 
 def shifts(graph, dep):
-    return {k: word_depth(k, v) - graph["edges"][k]["asbuilt"] for k, v in dep.items()}
+    """per edge: cycles over as-built, including the launch offset of a source outside c16"""
+    off = graph["source_offsets"]
+    return {k: word_depth(k, v) - graph["edges"][k]["asbuilt"]
+            + off.get("%s %s" % (graph["edges"][k]["src"], graph["edges"][k]["sport"]), 0) for k, v in dep.items()}
 
 
 def misaligned(legs):
@@ -495,6 +549,8 @@ def load_base(a, tree, ab):
         graph = build_graph(load_json(bind / "bind_sinks.json"), bg)
         names = load_json(bind / "bind_names.json")
         graph["part_of"] = {leaf: k.split(".", 1)[0] for k, leaf in names.items() if leaf.startswith("c16_")}
+    need((bind / "param_regen.json").exists(), "SOURCE-OFFSET: %s/param_regen.json is absent" % bind)
+    graph["source_offsets"] = source_offsets(graph, load_json(bind / "param_regen.json"))
     rels = list(ab.get("land_r8_extra") or [])
     r8_old = load_json(path(ab["land_r8"]))
     extras = [load_json(path(r)) for r in rels]
@@ -507,13 +563,35 @@ def load_base(a, tree, ab):
     return bg, graph, r8_old, extras, home, mem, dep
 
 
+def strap_what_if(bind, graph, dep, spec):
+    """`LEAF.PORT=N`: depth of that leg with its strap_r8pad_<tile>_<port>[_in] set to N instead of the bound value"""
+    m = re.fullmatch(r"(c16_\w+)\.(u_t_\d_\d)\.(\w+)=(\d+)", spec)
+    need(m, "--strap wants c16_X_n.u_t_c_r.port=N, got %r" % spec)
+    cl, tile, port, new = m.group(1), m.group(2), m.group(3), int(m.group(4))
+    part = graph["part_of"].get("%s.%s" % (cl, tile))
+    top = next(Path(bind, "rtl").glob("*_bound_top.sv")).read_text()
+    inst = re.search(r"^\s*[A-Za-z]\w*\s+(?:#\([^;]*?\)\s*)?%s\s*\(" % part, top, re.M)
+    need(inst, "--strap: partition of %s.%s not in the bound top" % (cl, tile))
+    body = top[inst.start():top.find("\n    );", inst.end())]
+    s = re.search(r"\.strap_r8pad_%s_%s(?:_in)?\(\s*\d+'b([01]+)\s*\)" % (tile, port), body)
+    need(s, "--strap: %s has no strap_r8pad on %s.%s" % (part, tile, port))
+    k = "%s.%s %s" % (cl, tile, port)
+    dep[k] = [(b, x + new - int(s.group(1), 2)) for b, x in dep[k]]
+    return "%s %s strap %d -> %d" % (part, k, int(s.group(1), 2), new)
+
+
 def audit(a):
     tree = Path(a.tree)
     tools_path(tree)
     ab = load_json(a.asbuilt if os.path.isabs(a.asbuilt) else tree / a.asbuilt)
     bg, graph, r8_old, extras, home, mem, dep = load_base(a, tree, ab)
-    _, legs = arrivals(graph, shifts(graph, dep))
+    for spec in a.strap or []:
+        print("what-if: " + strap_what_if(a.bind, graph, dep, spec))
+    sig, legs = arrivals(graph, shifts(graph, dep))
     bad = misaligned(legs)
+    ok, n = record_roots(graph, sig, load_json(Path(a.bind) / "param_regen.json"))
+    print("  cluster roots agree with the bind's qc_fabric_transport record: %d of %d; %d column source offset(s), %d non-zero"
+          % (ok, n, len(graph["source_offsets"]), sum(1 for v in graph["source_offsets"].values() if v)))
     for n, v in bad[:8]:
         print("  %s %s" % (n, v))
     print("%s %d of %d two-leg nodes have legs on different edges (bound netlist depth model: %d edges)"
@@ -783,6 +861,7 @@ def main(argv=None):
     for x in ("bind", "tree", "asbuilt"):
         q.add_argument("--" + x, required=True)
     q.add_argument("--graph")
+    q.add_argument("--strap", action="append")
     c = sub.add_parser("check")
     c.add_argument("--dir", required=True)
     c.add_argument("--side", choices=("ref", "on"), default="on")
