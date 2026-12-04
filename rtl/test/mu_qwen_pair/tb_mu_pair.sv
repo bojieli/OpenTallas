@@ -5,6 +5,9 @@
 // (K half), the KV control DUT qkd_kvs_ctl (_mu) in tb_mu_pair_kv (derived from tb_mu_kv_boot by mk_kv_tb.py), and the
 // KV-side program AUTH / HOST context encoders.  Bench: no arithmetic datapath, no D2D flit path, no result records, the
 // face's tt_layer_context_v tied 0.
+// `MU_PAIR_KBOUND (run mode rec): the KV end is the tile the KV die binds, qkd_d2d_cal_seq_pin_bc4 (all parameters at
+// their RTL defaults) with its calendar-profile ROM content `MU_PAIR_KVIAMAP; +T11=<record target11.hex> = the 66 boot
+// words of the link calendar, presented on bcfg_* as qkd_static_kv_boot_dispatch LINKCFG does.
 // +INJ_L=<edge> force one L-calendar start (segment 1) into the face; +INJ_CS=<edge> force one D2D sequencer start.
 module tb_mu_pair;
     parameter integer NU = 4, OPSEG = 1;
@@ -60,8 +63,29 @@ module tb_mu_pair;
     end
     // ---------------- KV-end D2D sequencer (K half of the record's pair image; AUTO 1) ----------------
     wire k_cs, k_sg, k_fault, k_ready; wire [5:0] k_layer;
+`ifdef MU_PAIR_KBOUND
+    reg bc_tx = 0, bc_rx = 0; reg [5:0] bc_a = 0; reg [31:0] bc_d = 0;
+    wire kc_tx, kc_rx, k_run, k_adm, k_ts; wire [5:0] kc_a; wire [31:0] kc_d;
+    qkd_d2d_cal_seq_pin_bc4 #(.VIAMAP(`MU_PAIR_KVIAMAP), .INSTANCE("")) u_kseq (.ck(ck), .rst_n(rst_n), .reload(1'b0),
+        .epoch_go(fwd_epoch), .halt(1'b0), .bcfg_tx_we(bc_tx), .bcfg_rx_we(bc_rx), .bcfg_addr(bc_a), .bcfg_data(bc_d),
+        .cfg_tx_we(kc_tx), .cfg_rx_we(kc_rx), .cfg_addr(kc_a), .cfg_data(kc_d), .cal_start(k_cs), .cal_seg(k_sg),
+        .cal_ready(k_ready), .running(k_run), .layer(k_layer), .adm_done(k_adm), .tok_start(k_ts), .fault(k_fault));
+    reg [63:0] t11 [0:65]; reg [1023:0] t11f; integer bi;
+    initial begin
+        if (!$value$plusargs("T11=%s", t11f)) $fatal(1, "+T11");
+        $readmemh(t11f, t11);
+        wait (rst_n); repeat (200) @(negedge ck);
+        for (bi = 0; bi < 66; bi = bi + 1) begin
+            bc_d = t11[bi][31:0];
+            if (bi < 64) begin bc_a = 6'(bi >> 1); bc_tx = !bi[0]; bc_rx = bi[0]; end
+            else begin bc_a = 6'b100000; bc_tx = (bi == 64); bc_rx = (bi == 65); end
+            @(negedge ck); bc_tx = 0; bc_rx = 0;
+        end
+    end
+`else
     mu_pair_kseq u_kseq (.ck(ck), .rst_n(rst_n), .epoch_go(fwd_epoch), .cal_start(k_cs), .cal_seg(k_sg), .layer(k_layer),
         .cal_ready(k_ready), .fault(k_fault));
+`endif
     // ---------------- KV control half ----------------
     reg kv_go = 0; integer kv_base = 0; wire kv_done;
     tb_mu_pair_kv u_kv (.ck(ck), .go_v(kv_go), .frame_base(kv_base), .done(kv_done));
@@ -153,6 +177,7 @@ module tb_mu_pair;
     end
 endmodule
 
+`ifndef MU_PAIR_KBOUND
 module mu_pair_kseq (input wire ck, input wire rst_n, input wire epoch_go, output wire cal_start, output wire cal_seg,
                      output wire [5:0] layer, output wire cal_ready, output wire fault);
     `include "mu_pair_kimg.svh"
@@ -164,3 +189,4 @@ module mu_pair_kseq (input wire ck, input wire rst_n, input wire epoch_go, outpu
         .cfg_tx_we(a), .cfg_rx_we(b), .cfg_addr(ca), .cfg_data(cd), .cal_start(cal_start), .cal_seg(cal_seg),
         .cal_ready(cal_ready), .running(run), .layer(layer), .adm_done(ad), .tok_start(ts), .fault(fault));
 endmodule
+`endif
