@@ -67,5 +67,12 @@ class Move(unittest.TestCase):
         self.assertEqual(g.solve().moves(), {})
 
 
+class Purpose(unittest.TestCase):
+    def test_hold_and_repeater_cells_stay(self):
+        self.assertTrue(P.PURPOSE.match('hold123'))
+        self.assertTrue(P.PURPOSE.match('place55'))
+        self.assertFalse(P.PURPOSE.match('_01507_'))
+
+
 if __name__ == '__main__':
     unittest.main()

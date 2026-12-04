@@ -19,10 +19,14 @@ Objective: sum over edges of max(0, margin - slack)^2, plus a small movement cos
 not lower the objective is undone and the step halved.
 """
 import argparse
+import re
 import math
 import sys
 
 INF = 1e29
+# cells the flow placed for a purpose: hold delay cells and timing repeaters keep their seats (measured t12 CTS: moving 53 hold
+# buffers alone took TNS -2870 -> -14583; repeaters -> -5879; logic cells alone -> -2581)
+PURPOSE = re.compile(r'^(hold|place|wire|fanout|load_slew|rebuffer|split|max_)')
 
 
 class Graph:
@@ -228,12 +232,15 @@ def main(argv=None):
     ap.add_argument('--k', type=float, default=0.4)
     ap.add_argument('--lq', type=float, default=100.0)
     ap.add_argument('--sweeps', type=int, default=60)
+    ap.add_argument('--move-purpose', action='store_true', help='also move hold / repeater cells (default: keep them fixed)')
     ap.add_argument('--no-seq', action='store_true', help='comb cells only (flops stay: clock skew untouched)')
     a = ap.parse_args(argv)
     with open(a.dump) as f:
         g = Graph(a.k, a.lq, a.margin, a.max_move).read(f).prepare()
     if a.no_seq:
         g.mov = {n: m and g.kind[n] == 'comb' for n, m in g.mov.items()}
+    if not a.move_purpose:
+        g.mov = {n: m and not PURPOSE.match(n) for n, m in g.mov.items()}
     before = g.summary()
     g.solve(a.sweeps)
     mv = g.moves()
