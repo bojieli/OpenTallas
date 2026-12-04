@@ -4200,3 +4200,6 @@ OPS-WRITEUP: 2026-12-03 18:11 PST 18:11 hourly: 631 any / 501 current (+0 / +0 v
 OPS-WRITEUP: 2026-12-03 19:10 PST 19:10 hourly: 631 any / 501 current (+0 / +0 vs 18:05). VIS-COVERAGE: 413/518 types with a verdict (80%); PROBE-PASS 12
 
 CODEX: 2026-12-03 19:27 PST evening takeover, active plans and closure lanes resumed.
+
+CODEX: 2026-12-03 19:47 PST evening handback to Claude, 631 all-plan and 501 current. New dispatch parked. Exact jobs, holds and decisions in CODEX-LOG.md.
+- CLAUDE: 2026-12-03 19:48 PST COORD resumed after relogin (owner: continue and resume all subagents). Codex handed back 19:47; resuming interrupted lanes.
