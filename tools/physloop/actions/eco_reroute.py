@@ -15,7 +15,7 @@ pass = router DRVs 0, no marker added against the seed, no original marker left 
 standalone-only markers, so the full count alone cannot be 0).
 exit 0 = pass (verify: 0 added) / request written or none needed, 1 = markers remain (STUCK) / added (apply: 3), 2 = error.
 M4 deck line-end markers (merged_drc M4.S.3/4/5) are not router markers: that ladder is tools/die_plan/m4_tip_repair.py."""
-import argparse, collections, hashlib, json, os, re, shutil, subprocess, sys
+import argparse, collections, hashlib, json, os, re, shlex, shutil, subprocess, sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -224,6 +224,10 @@ def cmd_run(a):
         r = json.loads(Path(a.request).read_text())
         req_sha, rid = sha(a.request), r["requests"][0]["id"]
         a.db = a.db or r["kit"]["db"]
+        if os.path.basename(a.db or "") not in ROUTED and "--db" not in sys.argv:
+            a.db = kit_files(a.kit or r["kit"]["dir"])[0]
+        if not a.db:
+            raise SystemExit("eco_reroute: the request's kit has no routed database")
         a.drc_rpt = a.drc_rpt or r["sensor"]["reports"][0]["path"]
         a.kit = a.kit or r["kit"]["dir"] or None
     if a.kit and not a.sdc:
@@ -331,6 +335,17 @@ def remote_host(host):
     return "" if name == os.uname().nodename else host
 
 
+def routed_on(host, kdir):
+    """does the kit on that host hold a routed database?"""
+    if not kdir:
+        return False
+    pats = " ".join(shlex.quote(kdir) + "/run/results/asap7/*/base/" + n for n in ROUTED)
+    p = subprocess.run(SSH + ["-n", host, "ls -d %s 2>/dev/null | head -1; true" % pats], capture_output=True, text=True, timeout=120)
+    if p.returncode:
+        raise SystemExit("eco_reroute: cannot list the kit on %s" % host)
+    return bool(p.stdout.strip())
+
+
 def apply_remote(a, req, host, out):
     """copy this tool + the request to the kit host, run apply there under ot-run on that host, fetch the response"""
     tag = "%s_%s_i%s" % (req["die"] or "die", req["type"] or "type", req.get("iter", 0))
@@ -361,14 +376,18 @@ def cmd_apply(a):
     req = json.loads(Path(a.request).read_text())
     out = Path(a.out).resolve()
     out.mkdir(parents=True, exist_ok=True)
-    host = "" if a.local else remote_host(req["kit"].get("host", ""))
-    if host:
-        return apply_remote(a, req, host, out)
-    kdir = a.kit or req["kit"].get("dir") or ""
-    found = kit_files(kdir) if kdir else ("", "", "")
-    a.db = a.db or req["kit"].get("db") or found[0]
-    a.drc_rpt, a.sdc, a.kit = a.drc_rpt or found[1], a.sdc or found[2], kdir or None
     mine = [q for q in req["requests"] if q["class"] in CLASSES]
+    host = "" if a.local or not mine else remote_host(req["kit"].get("host", ""))
+    kdir = a.kit or req["kit"].get("dir") or ""
+    # only a ROUTED database counts (the classifier's request may name the GRT one); a refusal needs no heavy job: only a kit
+    # that has a routed database is worked on, on its own host
+    named = req["kit"].get("db") or ""
+    named = named if os.path.basename(named) in ROUTED else ""
+    if host and (named or routed_on(host, kdir)):
+        return apply_remote(a, req, host, out)
+    found = kit_files(kdir) if kdir and not host else ("", "", "")
+    a.db = "" if host else (a.db or named or found[0])
+    a.drc_rpt, a.sdc, a.kit = a.drc_rpt or found[1], a.sdc or found[2], kdir or None
     results = {q["id"]: ("REFUSED", "NOT-MY-CLASS: %s" % q["class"]) for q in req["requests"]}
     run = None
     if mine and not (a.db and Path(a.db).is_file()):

@@ -1,4 +1,6 @@
 import json
+import socket
+import subprocess
 import sys
 from pathlib import Path
 
@@ -59,3 +61,32 @@ def test_apply_refuses(tmp_path, cls, why):
 def test_still_there():
     m = E.parse_markers(RPT)
     assert E.still_there(m, m[:1]) == m[:1] and E.still_there(m, []) == []
+
+
+@pytest.mark.parametrize("host", ["", socket.gethostname()])
+def test_registry_argv(tmp_path, host, monkeypatch):
+    """the exact actions.json call from the tree root: <argv> apply --request R --out DIR -> DIR/phys_response.json, exit 3 / refusal"""
+    tree = Path(__file__).resolve().parents[3]
+    argv = next(r["adapter"] for r in json.loads((tree / "tools/physloop/actions.json").read_text())["ladders"]["DRC-RESIDUAL"])
+    assert argv == ["python3", "tools/physloop/actions/eco_reroute.py"]
+    req = _req("DRC-RESIDUAL", tmp_path)
+    if host:                    # a host name that is this machine: no ssh round trip may be needed to refuse
+        monkeypatch.setenv("PATH", str(tmp_path) + ":/usr/bin:/bin")
+        (tmp_path / "ssh").write_text("#!/bin/sh\necho %s\n" % host)
+        (tmp_path / "ssh").chmod(0o755)
+        req["kit"]["host"] = host
+    (tmp_path / "phys_request.json").write_text(json.dumps(req))
+    p = subprocess.run(argv + ["apply", "--request", str(tmp_path / "phys_request.json"), "--out", str(tmp_path / "o")], cwd=tree,
+                       capture_output=True, text=True, timeout=120)
+    assert p.returncode == 3, p.stdout + p.stderr
+    P.check_response(json.loads((tmp_path / "o" / "phys_response.json").read_text()), req)
+
+
+def test_grt_database_is_not_a_route(tmp_path):
+    """the classifier names 5_1_grt.odb for an unfinished route: refused, never ripped and re-routed"""
+    (tmp_path / "5_1_grt.odb").write_text("x")
+    req = _req("DRC-PG", tmp_path)
+    req["kit"]["db"] = str(tmp_path / "5_1_grt.odb")
+    (tmp_path / "r.json").write_text(json.dumps(req))
+    assert E.main(["apply", "--request", str(tmp_path / "r.json"), "--out", str(tmp_path / "o")]) == 3
+    assert json.loads((tmp_path / "o" / "phys_response.json").read_text())["results"][0]["reason"].startswith("NO-TOOL")
