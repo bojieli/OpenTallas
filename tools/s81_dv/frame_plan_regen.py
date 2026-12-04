@@ -10,7 +10,7 @@ re-run, makes this check fail.  Recipe per master (RECIPE below is the only reco
                   then frame_plan_events.py --ifn 0                              (rom_q split + col st station)
   plan_kit_cr.sv  frame_band_plan.py --core-reset-wavefront --from <(K)>         (K BEFORE the events: the _cr kit carries
   + _cr_map.json  neither of them)
-  plan.sv         frame_band_plan.py (default: vgcs twin)                          (sim twin: neither event)
+  plan.sv         frame_band_plan.py (default: vgcs twin) then frame_plan_events.py --events col_st   (sim twin)
   plan_btop.sv, plan_map.json   outputs of the same default run
 
 Not covered: physical/die_plan/s81/final_1109/romq/col_<M>_l4_lp_plan_kit.sv, the 11-09 switch input snapshot (it predates
@@ -30,7 +30,7 @@ ROOT = Path(__file__).resolve().parents[2]
 PLAN = 'rtl/dsrom_sys/s81_dv/frame_lp/plan'
 MASTERS = ('col_h9', 'col_h10')
 KIT_EVENTS = ['--ifn', '0']
-TWIN_EVENTS = None             # the committed twin is the bare default run
+TWIN_EVENTS = ['--events', 'col_st']
 
 
 def files(m):
