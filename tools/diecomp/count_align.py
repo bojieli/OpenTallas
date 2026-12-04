@@ -5,6 +5,13 @@
     count_align.py solve --plan PLAN --sidecar SIDECAR --regions REGIONS --run PROOF --out DIR [--mode full|scoped]
                          [--base-sidecar W14A_SIDECAR] [--lock LOCK] [--ca-ring SPEC] [--plan-extra "..."]
 
+ORDER: run after tools/diecomp/start_pass.py, from ONE set of arrivals of the clock actually built: K, the START tree,
+the START stages and the parent straps are one solution (K depends on the START tree); never mix tables of two solves.
+Measured state 2026-12-03 (HEAD W14a, R23 routed arrivals): the lock carries through compose 427/427, but a FRESH solve
+holds only 418/427 of the plan's cycles (nine crossings need +1: see `plus`).
+
+    count_align.py plus --plan PLAN --sidecar SIDECAR --report REPORT --out DIR  (die_lock entries for a solve's rises)
+
 No solver here: tools/s81_head/head_current_ca.py (record START-TREE-1 form: count_align_plan.py + count_align_bind.py)
 is run unchanged.  This pass only
   1. holds the LOCKED count-aligned cycles as latency floors (the planner's own --seam-pad-rules with --pad-capacity 0 on
@@ -46,6 +53,63 @@ def locked_cycles(plan, lock):
     if lock and {k: int(v) for k, v in lock["sched_lat"].items()} != {k: int(v) for k, v in want.items()}:
         raise SystemExit("count_align: lock sched_lat differs from the plan's count_aligned_cycles (stale lock)")
     return {k: int(v) for k, v in want.items()}
+
+
+LOCK_PLUS_SCHEMA = "diecomp.lock.v0"
+
+
+def lane_ends(plan):
+    """-> ({port: lane id}, {lane id: "lane:<dst type>:<dst bus>"})"""
+    ports = {p["id"]: p for p in plan["ports"]}
+    ptype = {p["name"]: p["type"] for p in plan["partitions"]}
+    of, scope = {}, {}
+    for ln in plan["lanes"]:
+        for pid in ln["ports"]:
+            of[pid] = ln["id"]
+        d = ports[ln["ports"][-1]]["dst"]
+        scope[ln["id"]] = f"lane:{ptype.get(d['part'], d['part'])}:{d.get('bus', '')}"
+    return of, scope
+
+
+def plus_entries(plan, report, report_sha):
+    """die_lock entries (INPUT-SCHEMA die_lock.json v0) for the cycle rises of a solve: one per crossing, plus the lag
+    delta per lane.  Generated from the report; nothing is typed in."""
+    cycles = plan["clock"]["landing_network"]["count_aligned_cycles"]
+    of, scope = lane_ends(plan)
+    rises = report["compare"]["rises"]
+    ports = {p["id"]: p for p in plan["ports"]}
+    ptype = {p["name"]: p["type"] for p in plan["partitions"]}
+    entries, lanes = {}, {}
+    for p, (old, new) in sorted(rises.items()):
+        if int(cycles[p]) != old:
+            raise SystemExit(f"count_align: {p}: report was made against {old} cycles, the plan has {cycles[p]}")
+        lane = of[p]
+        row = lanes.setdefault(lane, dict(lag_scope=scope[lane], delta_cycles=0, crossings=[]))
+        row["delta_cycles"] += new - old
+        row["crossings"].append(p)
+        entries[f"count_align|{p}"] = dict(
+            scope="edge", type=ptype.get(ports[p]["dst"]["part"]), bundle=p, lag_scope=scope[lane], lane=lane,
+            dataflow=None, min_stages=0, access_cycles=1, rate=1, reset_stages=0, reseat=None,
+            count_aligned_cycles={"from": old, "to": new},
+            src=ports[p]["src"]["part"], dst=ports[p]["dst"]["part"],
+            generator=dict(tool="tools/diecomp/count_align.py", args=["plus"]),
+            sources=[dict(request_key=hashlib.sha256(f"{p}|{old}|{new}|{report_sha}".encode()).hexdigest()[:16],
+                          iter=0, request_sha=report_sha, delta={"count_aligned_cycles": new - old})])
+    return dict(schema=LOCK_PLUS_SCHEMA, die="HEAD", input_sha=None, entries=entries, lag_delta_per_lane=lanes)
+
+
+def apply_plus(cycles, plus):
+    """locked cycles with the die_lock entries applied; refuses an entry made against another value"""
+    out = dict(cycles)
+    for key, e in plus["entries"].items():
+        c = e.get("count_aligned_cycles")
+        if not c:
+            continue
+        p = e["bundle"]
+        if out.get(p) != c["from"]:
+            raise SystemExit(f"count_align: {key}: entry is from {c['from']} cycles, locked value is {out.get(p)}")
+        out[p] = c["to"]
+    return out
 
 
 def region_map(plan, side):
@@ -149,11 +213,13 @@ def run_solver(a, floor_plan, extra):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=("solve", "scoped-table", "carry"))
+    ap.add_argument("cmd", choices=("solve", "scoped-table", "carry", "plus"))
     ap.add_argument("--plan", required=True)
     ap.add_argument("--sidecar", required=True, help="count-align sidecar of THIS plan (freg flags; scoped: its K)")
     ap.add_argument("--base-sidecar", help="sidecar the change is measured against (scoped mode)")
     ap.add_argument("--lock")
+    ap.add_argument("--lock-plus", help="die_lock entries (output of `plus`): raise these crossings' locked cycles first")
+    ap.add_argument("--report", help="plus: report.json of the solve whose rises become entries")
     ap.add_argument("--regions")
     ap.add_argument("--run", help="PROOF dir: clk/tree.json, out_{TT,FF}/arr_{TT,FF}.txt")
     ap.add_argument("--out", required=True)
@@ -174,6 +240,14 @@ def main(argv=None):
     plan, side = load(a.plan), load(a.sidecar)
     lock = load(a.lock) if a.lock else None
     cycles = locked_cycles(plan, lock)
+    if a.cmd == "plus":
+        doc = plus_entries(plan, load(a.report), sha(a.report))
+        (out / "plus.lock.json").write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n")
+        print(json.dumps(doc["lag_delta_per_lane"]))
+        return 0
+    planned = dict(cycles)
+    if a.lock_plus:
+        cycles = apply_plus(cycles, load(a.lock_plus))
     base = load(a.base_sidecar) if a.base_sidecar else None
     scoped = scoped_table(base, side) if base else None
     if a.cmd == "carry":
@@ -208,7 +282,8 @@ def main(argv=None):
     prov = dict(tool="tools/diecomp/count_align.py", tool_sha256=sha(__file__), mode=a.mode,
                 solver_sha256={n: sha(TOOLS / n) for n in ("die_plan/count_align_plan.py", "die_plan/count_align_bind.py",
                                                            "s81_head/head_current_ca.py", "s81_head/landed_phase_ocv.py")},
-                plan_sha256=sha(a.plan), sidecar_sha256=sha(a.sidecar), regions_sha256=sha(a.regions), planner_extra=a.plan_extra,
+                plan_sha256=sha(a.plan), sidecar_sha256=sha(a.sidecar), regions_sha256=sha(a.regions),
+                lock_plus_sha256=sha(a.lock_plus) if a.lock_plus else None, planner_extra=a.plan_extra,
                 arrivals=shas,
                 clock_tree_sha256=sha(run / "clk" / "tree.json"), core_latency_ps={"TT": a.core_tt, "FF": a.core_ff})
     summary = None
@@ -262,9 +337,8 @@ def main(argv=None):
             (out / "count_align.lock.json").write_text(json.dumps(newlock, indent=0, sort_keys=True) + "\n")
             applied = copy.deepcopy(load(a.plan))
             applied["clock"]["landing_network"]["count_aligned_cycles"] = {p: newlock["sched_lat"][p] for p in cycles}
-            same = applied["clock"]["landing_network"]["count_aligned_cycles"] == cycles
-            rep["applied_plan"] = dict(cycles_changed=0 if same else sum(
-                newlock["sched_lat"][p] != n for p, n in cycles.items()))
+            same = applied["clock"]["landing_network"]["count_aligned_cycles"] == planned
+            rep["applied_plan"] = dict(cycles_changed=sum(newlock["sched_lat"][p] != n for p, n in planned.items()))
             if not same:
                 (out / "plan_count_align.json").write_text(json.dumps(applied))
     (out / "report.json").write_text(json.dumps(rep, indent=1) + "\n")
