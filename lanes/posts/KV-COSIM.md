@@ -4,3 +4,4 @@
 - 2026-12-03 17:23 PST STATE [KV-COSIM-P -> KV-COSIM, COORD] first build submitted (ot-run epyc10 --dir /srv/opentallas-scratch2/claude/KV-COSIM/P, 16 GB/8 threads, MU pair tb nu4).
 - 2026-12-03 17:26 PST STATE [KV-COSIM-P -> KV-COSIM, COORD] pair tb lints clean; build + runs running epyc10 unit oth-ubuntu-3702328-1796347551 (ot-run pid 3700376, 24 GB/12 thr, --crit: admitted in 1 s), dir KV-COSIM/P.
 - 2026-12-03 17:27 PST DONE [KV-COSIM] ot-push-main otpush-civil-redfish-3739684 on civil-redfish: rc=0 after 0 s, ended 01:27:34, log none, cmd: ot-push-main --help
+- 2026-12-03 17:30 PST DONE [KV-COSIM] ot-push-main otpush-civil-redfish-3744160 on civil-redfish: rc=0 after 78 s, ended 01:29:03, log none, cmd: ot-push-main --dry-run
