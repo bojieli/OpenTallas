@@ -11,8 +11,6 @@ commits touched files this push touches.  A rebase conflict aborts the rebase (c
 `git rebase origin/main`, then run again.  Failing tests exit 4 and push nothing.  Exit 0 = main contains your commits.
 KIT-STAGE-IMPORT-1124: a push that makes a kit-staged tools/die_plan module import a sibling kit staging does not copy exits 6
 (static, delta vs main, also with --no-test; tools/fleet/kit_stage_imports.py).
-TOOL-AB 11-30: a push that turns a flow-tool default ON without a no-measured-harm verdict (tools/release/tool_ab) exits 6 (its own delta
-only, also with --no-test; tools/release/probes/default_flip.py push_check).
 PUSH-FIX-2300: (1) a lane clone is a sparse worktree, so before testing the clone's cone is auto-widened (git sparse-checkout add, never
 a full checkout) to the repo paths the selected tests name, and again for any tracked path a failing run reports missing, then the run
 repeats (max 4 rounds); (2) after a rebase onto a moved main only the tests whose touched file (or the test file itself) overlaps the
@@ -404,24 +402,6 @@ def kit_stage_refusal(files, base):
             "nothing pushed\n  " + "\n  ".join(new))
 
 
-def default_on_refusal(base):
-    """TOOL-AB 11-30 (OWNER 11-29 no-measured-harm check on a default change): the pushed delta only, so nobody else's fix is held back.
-    Static; the checker failing never blocks a push, it says so.  -> refusal text or ''."""
-    try:
-        probes = str(Path(__file__).resolve().parents[1] / "release" / "probes")
-        if probes not in sys.path:
-            sys.path.insert(0, probes)
-        import default_flip
-        on = default_flip.push_check(".", base, "HEAD")
-    except Exception as e:  # noqa: BLE001
-        print(f"ot-push-main: WARN tool default turn-on check not run: {type(e).__name__}: {str(e)[:200]}")
-        return ""
-    if not on:
-        return ""
-    return ("ot-push-main: REFUSED TOOL-AB: this push turns a tool default ON without a no-measured-harm verdict (tools/release/tool_ab/tool_ab.py; "
-            'cite it as "tool_ab" in tools/release/flips/<id>.json, or {"exempt": why} when it changes no physical result); nothing pushed\n  ' + "\n  ".join(on))
-
-
 def main():
     top = out("rev-parse", "--show-toplevel")
     if not top:
@@ -474,7 +454,7 @@ def _main():
         files = touched(base)
         if not files:
             print("ot-push-main: no file differs from main; nothing to push"); return 0
-        stage = kit_stage_refusal(files, base) or default_on_refusal(base)
+        stage = kit_stage_refusal(files, base)
         if stage:
             print(stage); return 6
         moved = set(out("diff", "--name-only", f"{old_base}..{base}").split()) if old_base != base else set()

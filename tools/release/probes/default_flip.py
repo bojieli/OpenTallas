@@ -22,8 +22,8 @@ harm" on the suite types, post-place / CTS / GRT only.  It is not a routed-win A
 change, never die plans or kits; switching a default OFF needs nothing here.  A turn-on is: an OT_* fallback literal going from off values
 to an on value; a kit_wave <x>_default die default added, widened to a die, or changed from opt-in to on; a gen_phys *_DEFAULT env dict
 entry; a rc_wire_cal.json die entry gaining "default": true; a new opt-out read (== / != "0" / "off") of a knob the reference never read.
-A missing verdict refuses only the PUSH that introduces the
-turn-on (ot-push-main calls push_check on its own delta); the release probe only reports it (WARN), so it never holds back unrelated
+A missing verdict is reported for the push that introduces the
+turn-on (push_check judges a delta; ot-push-main no longer calls it, OWNER 12-04); the release probe only reports it (WARN), so it never holds back unrelated
 fixes in a release.  It is covered by "tool_ab" in a flips/ or ab/ record of that knob (in the same push):
   "tool_ab": "tools/release/tool_ab/verdicts/<knob>-<MMDD>.json"  (status NO-HARM for this knob), or
   "tool_ab": {"exempt": "<why this knob does not change a physical result>"}
