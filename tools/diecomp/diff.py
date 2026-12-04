@@ -217,12 +217,7 @@ def run(live_path, input_path, seed_path, plan_root=None, views=(), root=None, o
         labels = json.loads(labels_file.read_text())["types"]
         model = K.S.Plan(copy.deepcopy(plan), plan_root)
         pc = CT.contracts(plan, K.S, plan_root)
-        byid = {c["id"]: c for c in inp["cores"]}
-        for t in pc:
-            lab, path = labels.get(t), byid.get(t, {}).get("_view")
-            ok = lab and path and lab["matches_newest"] and V.sha(path) == lab["view_sha256"]
-            vc[t] = CT.view_backed(pc[t], lab if ok else None, V.pin_table(path) if ok else None,
-                                   gen_phys.type_pins(model, t) if ok else None)
+        vc = CT.view_contracts(plan, K.S, plan_root, labels, gen_phys, V)
     return dict(view_contract=vc, landing=report.get("landing"), reserved_sites=report.get("reserved_sites"), input_sha=sha, categories={k: dict(v) for k, v in out.items() if v}, unreproduced={k: v[:12] for k, v in bad.items()},
                 extra_fields=len(extra), extra_sample=extra[:12], lanes=lanes, e0=e0, seed_counts=report["seed_counts"],
                 validate=K.S.validate(copy.deepcopy(plan)), validate_live=K.S.validate(copy.deepcopy(live)))

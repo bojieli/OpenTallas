@@ -84,6 +84,26 @@ def view_backed(plan_contract, label, view_pins, plan_table):
                 mismatch_sample=dict(list(bad.items())[:4]))
 
 
+def view_contracts(raw, S, plan_path, labels, gen_phys, V):
+    """{type: view_backed(...)} for every labelled type.  labels[type].newest_locator = a file that must hold exactly
+    the newest record's LEF bytes (sha checked); without one the type stays plan-contract only."""
+    pc = contracts(raw, S, plan_path)
+    model = S.Plan(copy.deepcopy(raw), plan_path)
+    out = {}
+    for t, lab in labels.items():
+        if t not in pc:
+            continue
+        path = lab.get("newest_locator")
+        ok = bool(path) and Path(path).is_file() and V.sha(path) == lab["newest_record_lef_sha256"][0]
+        row = view_backed(pc[t], dict(newest_record=lab["newest_record"], view_sha256=lab["newest_record_lef_sha256"][0],
+                                      matches_newest=True) if ok else None,
+                          V.pin_table(path) if ok else None, gen_phys.type_pins(model, t) if ok else None)
+        if not ok:
+            row.update(record=lab["newest_record"], why="newest record's bytes not at hand")
+        out[t] = row
+    return out
+
+
 def view_labels(inp, records=None):
     """{type: {view_sha256, record, record_match}}.  records = {view sha: record id} from tools/diecomp/manifest.py
     (the one record index / hasher); a view no record holds is labelled UNKNOWN-RECORD, never silently trusted."""
@@ -117,6 +137,7 @@ def main(argv=None):
     ap.add_argument("--types", help="the signed types (default: all)")
     ap.add_argument("--tools")
     ap.add_argument("--out")
+    ap.add_argument("--view-records", help="diecomp/view_records.json: also report the view-backed contract of each type")
     a = ap.parse_args(argv)
     if a.tools and Path(a.tools).resolve() != Path(os.environ.get("DIECOMP_DIE_PLAN_TOOLS", "")).resolve():
         os.environ["DIECOMP_DIE_PLAN_TOOLS"] = a.tools
@@ -128,6 +149,12 @@ def main(argv=None):
     res = compare(x, y, a.types.split(",") if a.types else None)
     changed = {k: v for k, v in res.items() if v}
     declared = [t for t in res if isinstance(x.get(t, {}).get("pins"), dict)]
+    if a.view_records:
+        import gen_phys
+        import views as V
+        vc = view_contracts(json.loads(Path(a.compiled).read_text()), K.S, root,
+                            json.loads(Path(a.view_records).read_text())["types"], gen_phys, V)
+        print("view-backed contracts:", json.dumps({t: [r["basis"], r["record"][:12]] for t, r in vc.items()}))
     if a.out:
         Path(a.out).write_text(json.dumps(dict(types={t: dict(changed=res[t], live=x[t]["hash"] if t in x else None,
                                                               compiled=y[t]["hash"] if t in y else None) for t in res},

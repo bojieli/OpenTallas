@@ -215,3 +215,12 @@ def test_refloor_refuses_a_wrong_spec_and_moves_the_cut():
     assert RF.length({"cut": 24.0}, 855.36) == 879.36 and RF.length(300.0, 855.36) == 300.0
     got = RF.typesplit_spec(dict(cut_um=1.0, type_split=dict(axis="x")), "p", "s", "d", 794.88)
     assert got["cuts_um"] == [794.88] and got["axis"] == "x" and got["plan"] == "p"
+
+
+def test_view_contract_needs_the_newest_bytes():
+    pc = dict(hash="h")
+    assert CT.view_backed(pc, None, None, None)["basis"] == "plan-contract"
+    lab = dict(newest_record="r", view_sha256="s", matches_newest=True)
+    view = {"a[0]": [("M4", 0.0, 0.0, 1.0, 1.0)]}
+    assert CT.view_backed(pc, lab, view, [("a", 0, "M4", 0.5, 0.5)])["basis"] == "view-contract"
+    assert CT.view_backed(pc, lab, view, [("a", 0, "M6", 0.5, 0.5)])["basis"] == "view-contract FAILED"
