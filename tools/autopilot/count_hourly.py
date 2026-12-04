@@ -124,7 +124,9 @@ def revoked_index_units(coord, index_lines, ledger=None):
     units = {}
     try:
         doc = json.loads(Path(ledger or LEDGER).read_text()).get("units") or {}
-        units = {u["odb_sha"]: u for u in doc.values() if isinstance(u, dict) and u.get("odb_sha")}
+        for u in doc.values():                      # one routed DB can have several ledger units, not all with file shas
+            if isinstance(u, dict) and u.get("odb_sha"):
+                units.setdefault(u["odb_sha"], []).append(u)
     except (OSError, ValueError, AttributeError):
         pass
     by_name = {}
@@ -149,11 +151,11 @@ def revoked_index_units(coord, index_lines, ledger=None):
         keys = [k for n in names for k in by_name.get(n, ())]
         if not keys:
             continue
-        u = units.get(f[7]) or {}
-        nets = {e.get("netlist_sha"), (u.get("shas") or {}).get("6_final.v")} - {None, ""}
+        us = units.get(f[7]) or []
+        nets = {e.get("netlist_sha")} | {(u.get("shas") or {}).get("6_final.v") for u in us}
+        nets -= {None, ""}
         places = [str(a).partition(":")[::2] for a in (e.get("aliases") or []) + [e.get("origin")] if a]
-        if u.get("host") and u.get("signoff"):
-            places.append((u["host"], u["signoff"]))
+        places += [(u["host"], u["signoff"]) for u in us if u.get("host") and u.get("signoff")]
         m = re.search(r"(?:^|\s)([\w.-]+):(/\S+)", f[11] if len(f) > 11 else "")
         if m:
             places.append((m.group(1), m.group(2)))

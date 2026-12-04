@@ -37,7 +37,8 @@ def test_revoked_rows_leave_the_any_plan_rows(tmp_path, monkeypatch):
     store(tmp_path, ids["d"], aliases=["epyc7:/w/bad/signoff_2/signoff.json"])
     store(tmp_path, ids["f"], netlist_sha=NET)                             # same netlist, another name: not matched
     ledger = tmp_path / "ledger.json"
-    ledger.write_text(json.dumps({"units": {"u": {"odb_sha": "5" * 64, "shas": {"6_final.v": NET}}}}))
+    ledger.write_text(json.dumps({"units": {"u": {"odb_sha": "5" * 64, "shas": {"6_final.v": NET}},
+                                           "v": {"odb_sha": "5" * 64}}}))      # a second unit of the same DB without shas
     lines = [HEAD, row("ot_x", ids["a"], "1" * 64), row("hd_serdes", ids["b"], "2" * 64), row("hd_ctl", ids["c"], "3" * 64),
              row("hd_ctl__a1_0001", ids["d"], "4" * 64), row("hd_turn", ids["e"], "5" * 64), row("hd_other", ids["f"], "7" * 64),
              row("hd_odb", "9" * 64, "6" * 64)]
