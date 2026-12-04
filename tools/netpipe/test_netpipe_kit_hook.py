@@ -47,11 +47,15 @@ echo "$GOAL inner=${OT_NETPIPE_INNER:-0} resume=$(sed -n 's/.*"start": "\([a-z]*
 [ -f $B/2_floorplan.odb ] || { echo fp > $B/2_floorplan.odb; echo sdc > $B/2_floorplan.sdc; }
 [ $GOAL = floorplan ] || [ -f $B/3_place.odb ] || { cat $B/2_floorplan.odb > $B/3_place.odb; echo placed >> $B/3_place.odb; cp $B/2_floorplan.sdc $B/3_place.sdc; }
 rc=0
-if [ $GOAL = route ]; then
-  n=$(grep -c "^route inner=0" $K/runs)
+if [ $GOAL = grt ] || [ $GOAL = route ]; then
+  [ $GOAL = route ] && ! grep -q '"start": "route"' $K/resume.json 2>/dev/null && echo "route-without-review-pass" >> $K/odd
+  echo $GOAL >> $K/passes
+fi
+if { [ $GOAL = grt ] || [ $GOAL = route ]; } && ! grep -q '"start": "route"' $K/resume.json 2>/dev/null; then
+  n=$(wc -l < $K/passes)
   echo "pass $n" > $B/4_cts.odb; echo "pass $n" > $B/5_1_grt.odb
   cp $K/wns_pass$n $K/wns_5_1_grt 2>/dev/null
-  echo "FAIL_POSTCTS pass $n" > $K/FAIL_POSTCTS; rc=6
+  [ -f $K/gates_pass ] || { echo "FAIL_POSTCTS pass $n" > $K/FAIL_POSTCTS; rc=6; }
 fi
 exit $rc
 """
@@ -84,8 +88,11 @@ def kit(tmp_path, src, monkeypatch):
     exe(bindir / "openroad", FAKE_OPENROAD)
     monkeypatch.setenv("PATH", "%s:%s" % (bindir, os.environ["PATH"]))
     exe(k.parent / "fake_runner.sh", FAKE_RUNNER)
+    review = tmp_path / "GEOM-REVIEW.md"
+    review.write_text("")
+    monkeypatch.setenv("NP_REVIEW_FILE", str(review))
     monkeypatch.setenv("NP_LOCAL", "1")
-    for v in ("OT_NETPIPE", "NP_TARGET_PS", "NP_MAXITER", "NP_GUARD_PS", "OT_NETPIPE_PRIOR_FAIL", "OT_NETPIPE_INNER", "OT_ORFS_IMAGE"):
+    for v in ("OT_NETPIPE", "NP_TARGET_PS", "NP_MAXITER", "NP_GUARD_PS", "OT_NETPIPE_PRIOR_FAIL", "OT_NETPIPE_INNER", "OT_ORFS_IMAGE", "NP_ROUTE_GOAL"):
         monkeypatch.delenv(v, raising=False)
     return k
 
@@ -147,6 +154,7 @@ def test_patch_adds_only_two_host_blocks_and_parses(tmp_path):
     it = iter(p.splitlines())
     assert all(any(x == y for y in it) for x in plain.splitlines())            # nothing removed or changed
     assert len(p.splitlines()) - len(plain.splitlines()) == 4
+    assert "GOAL=grt" in p and "exit 78" in p
     assert p.index("netpipe_kit_hook.sh\" pre-run") < p.index("AUTO-RESUME block") < p.index("netpipe_kit_hook.sh\" end")
     assert p.rstrip().endswith("exit $rc")
     (tmp_path / "r.sh").write_text(p)
@@ -238,7 +246,7 @@ def test_regenerated_place_db_is_a_new_original(kit, src):
 
 
 # ---------------------------------------------------------------- whole patched runner: insertion, restarts, iteration
-def drive(kit, src, wns_by_pass, nfail=None, maxiter=3):
+def drive(kit, src, wns_by_pass, nfail=None, maxiter=3, goal="route"):
     setup(kit, src, prior_fail=True, maxiter=maxiter)
     runner = kit.parent / "run_kit.sh"
     exe(runner, N.patch_runner(FAKE_RUNNER))
@@ -246,7 +254,7 @@ def drive(kit, src, wns_by_pass, nfail=None, maxiter=3):
         (kit / ("wns_pass%d" % (i + 1))).write_text(str(w))
     if nfail is not None:
         (kit / "nfail").write_text(str(nfail))
-    return subprocess.run(["bash", str(runner), str(kit), "route", "16", "8"], capture_output=True, text=True, timeout=120)
+    return subprocess.run(["bash", str(runner), str(kit), goal, "16", "8"], capture_output=True, text=True, timeout=120)
 
 
 def grt_rows(kit):
@@ -256,7 +264,7 @@ def grt_rows(kit):
 def test_iteration_is_bounded_and_keeps_every_pass(kit, src):
     r = drive(kit, src, [-300, -280, -260, -240, -220], maxiter=2)
     assert r.returncode == 6, r.stdout + r.stderr                    # the kit's own verdict is the last pass's
-    assert [x for x in runs(kit) if "inner=0" in x] == ["route inner=0 resume=cts"] * 3     # pass 0 + NP_MAXITER restarts
+    assert [x for x in runs(kit) if "inner=0" in x] == ["grt inner=0 resume=cts"] * 3     # pass 0 + NP_MAXITER restarts
     assert [c.split()[0] for c in calls(kit)] == ["post", "iter", "iter"]
     assert all("NP_DB=3_place.pre_netpipe.odb NP_REPORT=5_1_grt.odb" in c for c in calls(kit)[1:])
     for i in (0, 1):
@@ -322,3 +330,114 @@ def test_enable_existing_kit_through_the_shell_hook(kit, src, tmp_path):
     assert N.MARK in (kit / "run_kit_netpipe.sh").read_text() and runner.read_text() == run_kit_text()
     c = json.loads((kit / "netpipe.conf").read_text())
     assert c["prior_fail"] and c["request"] == "netpipe/cut_request.json" and (kit / ".keep_stage_odbs").exists()
+
+
+# ---------------------------------------------------------------- rendered review before detailed route
+def verdict_line(kit, sha, word, extra=""):
+    with open(os.environ["NP_REVIEW_FILE"], "a") as f:
+        f.write("- 2026-12-03 23:59 PST GEOM VERDICT [REVIEWER viewed render (3 images: a, b)] qc/typ attempt_1: %s %skit=h:%s netpipe_odb=%s\n"
+                % (word, extra, kit, sha))
+
+
+def passes(kit):
+    return (kit / "passes").read_text().split()
+
+
+def test_changed_db_never_routes_without_a_verdict_for_that_db(kit, src):
+    (kit / "gates_pass").write_text("")
+    r = drive(kit, src, [-10])                                      # hand-run goal=route, setup fine after GRT
+    assert r.returncode == 78, r.stdout + r.stderr
+    assert passes(kit) == ["grt"]                                    # CTS / GRT ran by themselves, no detailed route
+    sha = N.odb_sha(str(kit))
+    marker = (kit / "WAIT-VISUAL-NETPIPE").read_text()
+    assert "netpipe_odb=%s\n" % sha in marker and "GEOM VERDICT" in marker
+    assert json.loads((kit / "resume.json").read_text())["start"] == "route"
+
+    def again():
+        return subprocess.run(["bash", str(kit.parent / "run_kit.sh"), str(kit), "route", "16", "8"], capture_output=True, text=True,
+                              timeout=120)
+    verdict_line(kit, "0" * 64, "GOOD")                             # a verdict for an earlier placed DB does not carry over
+    assert again().returncode == 78 and "route" not in passes(kit)
+    verdict_line(kit, sha, "BAD")
+    assert again().returncode == 78 and "route" not in passes(kit)
+    assert "verdict BAD" in (kit / "WAIT-VISUAL-NETPIPE").read_text()
+    verdict_line(kit, sha, "ISSUES-ACCEPT", "(advisory: x) ")
+    r = again()
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert passes(kit)[-1] == "route" and not (kit / "WAIT-VISUAL-NETPIPE").exists()
+
+
+def test_iterations_do_not_stop_and_a_new_db_needs_a_new_verdict(kit, src):
+    setup(kit, src, prior_fail=True)
+    pre(kit)
+    first = N.odb_sha(str(kit))
+    verdict_line(kit, first, "GOOD")
+    assert N.route_held(str(kit)) is False
+    (kit / "gates_pass").write_text("")
+    r = drive(kit, src, [-100, -20])
+    assert r.returncode == 78, r.stdout + r.stderr
+    assert N.odb_sha(str(kit)) != first and passes(kit) == ["route", "grt"]       # routed under its verdict; the iterated DB waits
+
+
+def test_unchanged_db_routes_as_before(kit, src):
+    setup(kit, src)
+    exe(kit.parent / "run_kit.sh", N.patch_runner(FAKE_RUNNER))
+    (kit / "gates_pass").write_text("")
+    (kit / "wns_3_place").write_text("-10")
+    r = subprocess.run(["bash", str(kit.parent / "run_kit.sh"), str(kit), "route", "16", "8"], capture_output=True, text=True, timeout=120)
+    assert "WAIT-VISUAL" not in r.stdout and "route inner=0" in (kit / "runs").read_text()
+
+
+def test_pre_run_command_fails_closed(kit, src, monkeypatch):
+    setup(kit, src, prior_fail=True)
+    pre(kit)
+    monkeypatch.setattr(N, "review_verdict", lambda sha: 1 / 0)
+    assert N.main(["pre-run", str(kit), "finish", "16", "8", str(kit.parent / "fake_runner.sh")]) == 101
+    assert N.main(["pre-run", str(kit), "cts", "16", "8", str(kit.parent / "fake_runner.sh")]) == 0
+    monkeypatch.setenv("OT_NETPIPE", "0")                           # switching netpipe off later does not release the DB
+    assert N.main(["pre-run", str(kit), "route", "16", "8", str(kit.parent / "fake_runner.sh")]) == 101
+
+
+# ---------------------------------------------------------------- the post-place setup stop
+STOP_OPENROAD = r"""#!/bin/bash
+K=${ODB%/run/results/*}
+W=$(cat $K/wns_orig)
+if grep -q '^post' $ODB; then W=$(cat $K/wns_new); fi
+echo "OT_TT_SETUP_REPAIR measure TT setup wns $W tns -1000.00"
+printf 'E\tp\t%s\n' $W > $OT_TT_PATH_DUMP
+"""
+
+
+@pytest.mark.parametrize("new,goes_on", [(-420, True), (-500, False), (-600, False), (-200, True)])
+def test_post_place_stop_enters_netpipe_first(kit, src, tmp_path, new, goes_on):
+    exe(tmp_path / "bin" / "openroad", STOP_OPENROAD)
+    setup(kit, src)                                                  # entered on the measurement alone
+    (kit / "postplace_setup_stop.on").write_text("-300\n")
+    (kit / "wns_orig").write_text("-500")
+    (kit / "wns_new").write_text(str(new))
+    assert pre(kit) == 100 and len(calls(kit)) == 1
+    text = (kit / "netpipe_iters.tsv").read_text()
+    assert "post:inserted" in text and "%.1f" % new in text
+    flag = float((kit / "postplace_setup_stop.on").read_text())
+    if new < -300 and goes_on:
+        assert flag < -1e8 and "residue shrank: on to CTS" in text
+    else:
+        assert flag == -300                                          # at or above the stop it passes by itself; else it ends there
+        assert ("residue not shrunk" in text) == (not goes_on)
+
+
+def test_post_place_stop_unchanged_when_netpipe_off(kit, src, monkeypatch):
+    setup(kit, src)
+    (kit / "postplace_setup_stop.on").write_text("-300\n")
+    monkeypatch.setenv("OT_NETPIPE", "0")
+    assert pre(kit) == 0 and (kit / "postplace_setup_stop.on").read_text() == "-300\n" and calls(kit) == []
+
+
+def test_post_place_stop_stays_when_nothing_is_inserted(kit, src):
+    setup(kit, src)
+    (kit / "postplace_setup_stop.on").write_text("-300\n")
+    (kit / "wns_3_place").write_text("-500")
+    (kit / "tool_noop").write_text("")
+    assert pre(kit) == 0
+    assert (kit / "postplace_setup_stop.on").read_text() == "-300\n"
+    assert "residue not shrunk" in (kit / "netpipe_iters.tsv").read_text()

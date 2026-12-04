@@ -58,15 +58,15 @@ def test_probe(capsys):
 class World:
     def __init__(self):
         self.files, self.units, self.posts = set(), [], []
-        self.verdict = None
+        self.wait, self.word = False, ""
 
     def ssh(self, host, script):
         if script.startswith("test -e "):
             return subprocess.CompletedProcess([], 0 if script.split()[-1] in self.files else 1, "", "")
         if script.startswith("touch "):
             self.files.add(script.split()[1])
-        if script.startswith("cat ") and "VISUAL_VERDICT" in script:
-            return subprocess.CompletedProcess([], 0 if self.verdict else 1, self.verdict or "", "")
+        if script.startswith("cat ") and script.endswith("WAIT-VISUAL-NETPIPE"):
+            return subprocess.CompletedProcess([], 0 if self.wait else 1, "WAIT-VISUAL: x\nnetpipe_odb=abc\n", "")
         return subprocess.CompletedProcess([], 0, "", "")
 
     def run(self, argv, **kw):
@@ -76,25 +76,28 @@ class World:
             self.units.append(argv)
         return subprocess.CompletedProcess([], 0, "", "")
 
+    def verdict(self, sha):
+        assert sha == "abc"
+        return self.word
+
     def post(self, line):
         self.posts.append(line)
 
 
-def test_rebuild_places_waits_for_review_then_routes_once(capsys):
+def test_rebuild_launches_route_holds_for_review_and_reruns(capsys):
     w, r = World(), req(q("1", "FF", "stage", {"stages": 1}))
     p = A.plan_rebuild(r)
     assert A.rebuild(r, w) == 3 and capsys.readouterr().out.startswith("LIVE-JOB")
-    assert w.units[0][-3] == "place" and w.units[0][-4] == p["new"]
-    assert A.rebuild(r, w) == 3 and capsys.readouterr().out.startswith("NOTHING-INSERTED")
-    w.files.add(p["new"] + "/netpipe/swapped_np")
+    assert w.units[0][-3] == "route" and w.units[0][-4] == p["new"] and len(w.posts) == 1
+    w.wait = True
     assert A.rebuild(r, w) == 3 and capsys.readouterr().out.startswith("HOLD: WAIT-VISUAL")
-    w.verdict = "BAD"
-    assert A.rebuild(r, w) == 3 and len(w.units) == 1
-    capsys.readouterr()
-    w.verdict = "OK reviewer"
-    assert A.rebuild(r, w) == 0 and A.rebuild(r, w) == 0
-    out = capsys.readouterr().out
-    assert out.count("AUTOLOOP_KIT epyc13 %s\n" % p["new"]) == 2 and len(w.units) == 2 and len(w.posts) == 1
+    w.word = "BAD"
+    assert A.rebuild(r, w) == 3 and capsys.readouterr().out.startswith("VISUAL-BAD") and len(w.units) == 1
+    w.word = "OK"
+    assert A.rebuild(r, w) == 3 and capsys.readouterr().out.startswith("LIVE-JOB") and len(w.units) == 2
+    w.wait = False
+    assert A.rebuild(r, w) == 0
+    assert "AUTOLOOP_KIT epyc13 %s\n" % p["new"] in capsys.readouterr().out and len(w.units) == 2
 
 
 def test_rebuild_prepare_script_makes_a_private_opted_in_copy(tmp_path):

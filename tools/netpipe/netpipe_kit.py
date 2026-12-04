@@ -4,7 +4,12 @@
 Opt-in OT_NETPIPE = 1 (post: after placement, before CTS, when the measured propagated post-place TT setup is below the target or
 the type already failed setup) | pre (also before global placement); unset / 0 = nothing differs.  After a pass whose CTS / GRT /
 routed TT setup is below the target the kit is run again from CTS on a new placed DB (mode iter), bounded by NP_MAXITER.  No gate
-and no hold is added: a tool failure keeps the original DB and the flow goes on.
+of its own: a tool failure keeps the original DB and the flow goes on.
+
+Existing rules it keeps: a placed DB netpipe changed never enters detailed route without a rendered-review verdict naming its
+sha256 (netpipe_odb=) in hub lanes/GEOM-REVIEW.md -- a route goal runs through GRT, then stops (WAIT-VISUAL-NETPIPE, exit 78).
+The post-place setup stop: with netpipe on the kit enters post mode first; a netpiped DB still below the stop goes on to CTS only
+if its failing set shrank, else the stop ends the kit with netpipe_residue.json.
 
 Kit files: netpipe.conf (settings), np_tools/ (this tool and the die_plan files it uses), netpipe/ (tool outputs, run.json,
 iter<N>/ = every earlier pass's reports and markers), netpipe_iters.tsv (measured wns / tns / failing count per stage and pass),
@@ -13,6 +18,7 @@ results base: <stage>.pre_netpipe.odb = the original DB, netpipe records; <stage
 import argparse
 import filecmp
 import glob
+import hashlib
 import json
 import os
 import re
@@ -32,6 +38,7 @@ DIE_PLAN_FILES = ("autoclose*", "tt_setup_repair.tcl", "tt_path_dump.tcl", "loop
 STAGE_DB = {"place": "3_place.odb", "cts": "4_cts.odb", "grt": "5_1_grt.odb"}
 PATH_N = 20000
 RESUME_ALIAS = {"finish": "route"}
+VISUAL_ACCEPT = ("GOOD", "OK", "ISSUES-ACCEPT")                  # kit_wave.VISUAL_ACCEPT
 DEFAULTS = {"mode": "post", "target_ps": -42.0, "maxiter": 3, "prior_fail": False, "guard_ps": None, "request": None}
 
 
@@ -107,15 +114,15 @@ def patch_runner(text):
     ends = [i for i, ln in enumerate(lines) if ln.rstrip("\n") == "exit $rc"]
     if len(head) != 1 or not ends or head[0] >= ends[-1]:
         raise ValueError("netpipe: runner not recognised (argument line 'K=...; GOAL=' / final 'exit $rc')")
-    again = 'exec env OT_RESUME=0 bash "$0" "$K" "$GOAL" "$MEM" "$CPUS"'
+    again = 'exec env -u NP_ROUTE_GOAL OT_RESUME=0 bash "$0" "$K" "%s" "$MEM" "$CPUS"'
+    guard = 'if [ -f "$K/netpipe.conf" ] && [ -z "${OT_NETPIPE_INNER:-}" ]; then bash "$K/np_tools/netpipe/netpipe_kit_hook.sh" '
     lines[ends[-1]:ends[-1]] = [
-        MARK + " end: records into the results / sign-off dirs; exit 100 = iterate (run the kit again from CTS)\n",
-        'if [ -f "$K/netpipe.conf" ] && [ -z "${OT_NETPIPE_INNER:-}" ]; then bash "$K/np_tools/netpipe/netpipe_kit_hook.sh" end "$K" "$GOAL" "$rc" "${SO:-}"; '
-        '[ $? != 100 ] || ' + again + '; fi\n']
+        MARK + " end: records; exit 100 = run again (iteration, or route after review); 102 = WAIT-VISUAL before detailed route\n",
+        guard + 'end "$K" "$GOAL" "$rc" "${SO:-}"; npe=$?; [ $npe != 100 ] || ' + again % "${NP_ROUTE_GOAL:-$GOAL}" + '; [ $npe != 102 ] || exit 78; fi\n']
     lines[head[0] + 1:head[0] + 1] = [
-        MARK + " pre-run: place if needed, insert on the placed DB before CTS; exit 100 = restart on it\n",
-        'if [ -f "$K/netpipe.conf" ] && [ -z "${OT_NETPIPE_INNER:-}" ]; then bash "$K/np_tools/netpipe/netpipe_kit_hook.sh" pre-run "$K" "$GOAL" "$MEM" "$CPUS" "$0"; '
-        'npr=$?; [ $npr != 100 ] || ' + again + '; [ $npr = 0 ] || exit $npr; fi\n']
+        MARK + " pre-run: place if needed, insert before CTS (100 = restart); 101 = placed DB changed and not reviewed: stop after GRT\n",
+        guard + 'pre-run "$K" "$GOAL" "$MEM" "$CPUS" "$0"; npr=$?; [ $npr != 100 ] || ' + again % "$GOAL" +
+        '; if [ $npr = 101 ]; then export NP_ROUTE_GOAL=$GOAL; GOAL=grt; npr=0; else unset NP_ROUTE_GOAL; fi; [ $npr = 0 ] || exit $npr; fi\n']
     return "".join(lines)
 
 
@@ -347,9 +354,132 @@ def resume_at(kit, start, **extra):
     if os.path.exists(rj) and not os.path.exists(keep):
         os.makedirs(os.path.dirname(keep), exist_ok=True)
         shutil.copy2(rj, keep)
-    steps = ["synth", "floorplan", "place"]
-    write_json(rj, dict({"start": start, "reused_steps": steps[:steps.index(start) + 1] if start in steps else steps,
+    steps = ["synth", "floorplan", "place", "cts", "grt", "route"]
+    write_json(rj, dict({"start": start, "reused_steps": steps[:steps.index(start)],
                          "source": {"host": os.uname().nodename, "kit": kit}}, **extra))
+
+
+# ------------------------------------------------------------------------------------------------ rendered review before route
+def placed_changed(kit):
+    """does the kit's placed DB carry netpipe stages (first insertion, iteration, or a pre-mode floorplan)?"""
+    b = base_dir(kit)
+    return bool(b) and APPLIED in read_text(os.path.join(b, "3_place.sdc"))
+
+
+def odb_sha(kit):
+    h = hashlib.sha256()
+    with open(os.path.join(base_dir(kit), "3_place.odb"), "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 22), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def geom_lines(sha):
+    """the GEOM VERDICT lines naming this placed DB in the flow's verdict file, hub lanes/GEOM-REVIEW.md (NP_REVIEW_FILE: tests)"""
+    path = os.environ.get("NP_REVIEW_FILE")
+    if not path:
+        hub = os.environ.get("OT_HUB_NAME") or "intel2"
+        try:
+            r = subprocess.run(["ssh", "-n", "-o", "BatchMode=yes", "-o", "ControlPath=none", "-o", "ConnectTimeout=15", hub,
+                                "grep -F netpipe_odb=%s coord/lanes/GEOM-REVIEW.md" % sha], capture_output=True, text=True, timeout=60)
+            if r.returncode in (0, 1):
+                return r.stdout.splitlines()
+        except (OSError, subprocess.SubprocessError):
+            pass
+        path = os.path.expanduser("~/coord/lanes/GEOM-REVIEW.md")      # on the hub itself
+    return [ln for ln in read_text(path).splitlines() if "netpipe_odb=" + sha in ln]
+
+
+def review_verdict(sha):
+    """GOOD | OK | ISSUES-ACCEPT | ISSUES | BAD of the last GEOM VERDICT line for this DB, "" when there is none.  The word is
+    read as kit_wave reads it: the first ':' outside parentheses that a verdict word follows."""
+    verdict = ""
+    for ln in geom_lines(sha):
+        m = re.search(r"GEOM VERDICT \[[^\]]*\]", ln)
+        if not m or "netpipe_odb=" + sha not in ln:
+            continue
+        depth = 0
+        for i in range(m.end(), len(ln)):
+            if ln[i] == "(":
+                depth += 1
+            elif ln[i] == ")":
+                depth = max(0, depth - 1)
+            elif ln[i] == ":" and depth == 0:
+                w = re.match(r"\s*(ISSUES-ACCEPT|GOOD|OK|BAD|ISSUES)\b", ln[i + 1:])
+                if w:
+                    verdict = w.group(1)
+                    break
+    return verdict
+
+
+def route_held(kit):
+    """True when detailed route must wait (WAIT-VISUAL): netpipe changed the placed DB and no accepting verdict names its sha.
+    Fails closed.  Writes / removes KIT/WAIT-VISUAL-NETPIPE."""
+    marker = os.path.join(kit, "WAIT-VISUAL-NETPIPE")
+    if not placed_changed(kit):
+        return False
+    sha, verdict = "?", ""
+    try:
+        sha = odb_sha(kit)
+        verdict = review_verdict(sha)
+    except Exception as exc:
+        log("ERROR review lookup: %s: %s" % (type(exc).__name__, exc))
+    if verdict in VISUAL_ACCEPT:
+        if os.path.exists(marker):
+            os.remove(marker)
+        log("rendered review %s for netpipe_odb=%s: detailed route may run" % (verdict, sha))
+        return False
+    where = "%s:%s" % (os.uname().nodename, conf_of(kit).get("kit_host", kit))
+    write_text(marker,
+               "WAIT-VISUAL%s: netpipe changed the placed DB; detailed route needs an independent rendered review of it.\n"
+               "netpipe_odb=%s\nDB %s/3_place.odb on %s\n"
+               "The reviewer (never the builder) appends to hub lanes/GEOM-REVIEW.md, then the same run_kit command is run again:\n"
+               "- <date time> PST GEOM VERDICT [<reviewer> viewed <what>] <die>/<item> attempt_<n>: GOOD|OK|ISSUES-ACCEPT kit=%s netpipe_odb=%s\n"
+               % (" (verdict %s)" % verdict if verdict else "", sha, base_dir(kit), where, where, sha))
+    log("WAIT-VISUAL netpipe_odb=%s verdict %s: CTS / GRT run, detailed route does not (%s)" % (sha, verdict or "none", marker))
+    return True
+
+
+# ------------------------------------------------------------------------------------------------ post-place stop
+def stop_ps(kit):
+    try:
+        return float(read_text(os.path.join(kit, "postplace_setup_stop.on")).split()[0])
+    except (ValueError, IndexError):
+        return None
+
+
+def restore_stop(kit):
+    keep = os.path.join(kit, "netpipe", "postplace_setup_stop.on.orig")
+    if os.path.exists(keep):
+        write_text(os.path.join(kit, "postplace_setup_stop.on"), read_text(keep))
+        os.remove(keep)
+
+
+def shrunk(new, old):
+    """fewer failing endpoints or a better WNS (the rule between iterations too)"""
+    return (None not in (new.get("wns"), old.get("wns")) and new["wns"] > old["wns"]) or (
+        None not in (new.get("nfail"), old.get("nfail")) and new["nfail"] < old["nfail"])
+
+
+def after_insert(kit, before, changed):
+    """the kit's post-place stop (flag file, read by run_kit.sh) against the measurement on netpipe.odb: still below it and
+    the residue shrank -> this DB goes on to CTS (the flag value is set aside, kept in netpipe/); else the stop ends the kit."""
+    after = in_container(kit, "measure", ["place"]) or {} if changed else before
+    if changed:
+        iters_row(kit, "place", after, "post:inserted")
+    stop = stop_ps(kit)
+    if stop is None or after.get("wns") is None or not after["wns"] < stop:
+        return
+    if changed and shrunk(after, before):
+        os.makedirs(os.path.join(kit, "netpipe"), exist_ok=True)
+        shutil.copy2(os.path.join(kit, "postplace_setup_stop.on"), os.path.join(kit, "netpipe", "postplace_setup_stop.on.orig"))
+        write_text(os.path.join(kit, "postplace_setup_stop.on"), "-1000000000\n")
+        iters_row(kit, "place", after, "post:below stop %g, residue shrank: on to CTS" % stop)
+        return
+    residue = os.path.join(kit, "netpipe", "np", "netpipe_residue.json")
+    if os.path.isfile(residue):
+        shutil.copy(residue, os.path.join(kit, "netpipe_residue.json"))
+    iters_row(kit, "place", after, "stop:below stop %g, residue not shrunk (netpipe_residue.json)" % stop)
 
 
 def pre_run(kit, goal, mem, cpus, runner):
@@ -358,6 +488,8 @@ def pre_run(kit, goal, mem, cpus, runner):
     kit = os.path.abspath(kit)
     host_setup(kit, goal, mem, cpus)
     conf = conf_of(kit)
+    if conf["mode"] == "off":
+        restore_stop(kit)
     if conf["mode"] == "off" or RESUME_ALIAS.get(goal, goal) not in STAGE_GOALS:
         return 0
 
@@ -398,8 +530,10 @@ def pre_run(kit, goal, mem, cpus, runner):
                 "not measured" if m.get("wns") is None else "%.2f" % m["wns"], conf["target_ps"]))
             return 0
         log("post: entered, " + why)
-        if apply_stage(kit, "post", "post"):
-            iters_row(kit, "place", in_container(kit, "measure", ["place"]) or {}, "post:inserted")
+        restore_stop(kit)
+        changed = apply_stage(kit, "post", "post")
+        after_insert(kit, m, changed)
+        if changed:
             resume_at(kit, "cts")
             return 100
     except Exception as exc:
@@ -500,7 +634,7 @@ def end(kit, goal, rc, signoff_dir):
     if st["pass"] >= conf["maxiter"]:
         return stop("NP_MAXITER %d reached, residue in netpipe/np/netpipe_residue.json" % conf["maxiter"], m)
     p = st["prev"]
-    if p and p["stage"] == m["stage"] and not (m["wns"] > p["wns"] or (None not in (m.get("nfail"), p.get("nfail")) and m["nfail"] < p["nfail"])):
+    if p and p["stage"] == m["stage"] and not shrunk(m, p):
         return stop("NO-SHRINK of the failing set, residue in netpipe/np/netpipe_residue.json", m)
     if m["db"] == "?":
         return stop("no routed DB for the tool", m)
@@ -517,6 +651,20 @@ def end(kit, goal, rc, signoff_dir):
     return 100
 
 
+def finish(kit, goal, rc, signoff_dir):
+    """end of a runner pass -> 100 run again | 102 WAIT-VISUAL | 0.  NP_ROUTE_GOAL = the route goal this pass ran as grt."""
+    kit = os.path.abspath(kit)
+    try:
+        r = end(kit, goal, rc, signoff_dir)
+    except Exception as exc:
+        log("ERROR end step: %s: %s (kit verdict unchanged)" % (type(exc).__name__, exc))
+        r = 0
+    if r == 100 or not os.environ.get("NP_ROUTE_GOAL") or int(rc) != 0:
+        return r
+    resume_at(kit, "route")                              # CTS and GRT of this DB are done: the next run is the route
+    return 102 if route_held(kit) else 100
+
+
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     if not argv:
@@ -527,16 +675,15 @@ def main(argv=None):
         return 0
     if cmd == "pre-run":
         try:
-            return pre_run(a[0], a[1], a[2], a[3], a[4])
+            rc = pre_run(a[0], a[1], a[2], a[3], a[4])
         except Exception as exc:
             log("ERROR pre-run: %s: %s (flow continues)" % (type(exc).__name__, exc))
-            return 0
+            rc = 0
+        if rc == 0 and RESUME_ALIAS.get(a[1], a[1]) == "route" and route_held(os.path.abspath(a[0])):
+            return 101
+        return rc
     if cmd == "end":
-        try:
-            return end(a[0], a[1], a[2], a[3] if len(a) > 3 else "")
-        except Exception as exc:
-            log("ERROR end step: %s: %s (kit verdict unchanged)" % (type(exc).__name__, exc))
-            return 0
+        return finish(a[0], a[1], a[2], a[3] if len(a) > 3 else "")
     if cmd == "measure":
         write_json(os.path.join(os.path.abspath(a[0]), "netpipe", "last_measure.json"), measure(a[0], a[1]))
         return 0

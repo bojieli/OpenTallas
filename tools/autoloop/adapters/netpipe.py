@@ -6,9 +6,10 @@
   netpipe.py rebuild --apply DIR [--dry]         the response's rebuild.spec, run on the hub from the driver tree root
 
 The insertion happens in the kit flow (tools/netpipe/netpipe_kit.py): rebuild = a PRIVATE copy of the failing kit on its host,
-opted in with OT_NETPIPE=1 and NP_REQUEST.  Pass 1 places only (netpipe post step) and then waits for the independent rendered
-review (KIT/netpipe/VISUAL_VERDICT: GOOD | OK | ISSUES-ACCEPT, written by the reviewer, never by this tool); after it, goal
-route = sign-off, where the hook iterates by itself.  Nothing here claims equivalence: EQUIVALENCE_PENDING.json in the kit.
+opted in with OT_NETPIPE=1 and NP_REQUEST, run with goal route = sign-off.  The hook iterates by itself through CTS / GRT and stops
+before detailed route until hub lanes/GEOM-REVIEW.md has a verdict naming the placed DB (netpipe_odb=<sha>, written by an
+independent reviewer, never by this tool); rebuild then says HOLD: WAIT-VISUAL, and runs the same kit again once the verdict is in.
+Nothing here claims equivalence: EQUIVALENCE_PENDING.json in the kit.
 Lag in the response is the ASK (x_predicted); the built lag is KIT/netpipe_lag.json.  Stdlib only; idempotent.
 """
 import argparse
@@ -22,13 +23,14 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
+sys.path.append(os.path.join(os.path.dirname(os.path.dirname(HERE)), "netpipe"))
 import cutreq as C  # noqa: E402
+import netpipe_kit as NK  # noqa: E402
 
 TREE = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 KITS = os.environ.get("NETPIPE_KITS", "/srv/opentallas-scratch2/claude/NETPIPE/kits")
 OTRUN = os.path.expanduser("~/.local/bin/ot-run")
 CUTS = ("FF", "PORT", "RESEAT")
-VERDICTS = ("GOOD", "OK", "ISSUES-ACCEPT")
 MIN_FREE_GB = 150
 Q = shlex.quote
 
@@ -128,6 +130,9 @@ class Remote:
     def ssh(self, host, script):
         return self.run(["ssh", "-o", "ControlPath=none", host, "bash -s"], input=script)
 
+    def verdict(self, sha):
+        return NK.review_verdict(sha)
+
     def post(self, line):
         path = os.path.join(os.environ.get("OT_COORD", os.path.expanduser("~/coord")), "lanes", "posts", "DIECOMP.md")
         if os.path.isfile(path):
@@ -144,24 +149,21 @@ def rebuild(req, world, tree=TREE, dry=False):
     p = plan_rebuild(req)
     host, root, new = p["host"], p["root"], p["new"]
     if dry:
-        print(p["prepare"], p["finish"], *(" ".join(map(Q, p["launch"](g))) for g in ("place", "route")), sep="\n")
+        print(p["prepare"], p["finish"], " ".join(map(Q, p["launch"]("route"))), sep="\n")
         return 0
-
-    def active(goal):
-        return world.run(["systemctl", "--user", "is-active", "--quiet", "%s-%s" % (p["unit"], goal)]).returncode == 0
 
     def has(path):
         return world.ssh(host, "test -e %s" % Q(path)).returncode == 0
 
-    def launched():
-        print("AUTOLOOP_KIT %s %s" % (host, new))
-        print("AUTOLOOP_UNIT %s-route" % p["unit"])
-        return 0
-    if has(root + "/route_launched"):
-        return launched()
-    if active("place"):
-        return refuse("LIVE-JOB: %s-place is running" % p["unit"])
-    if not has(root + "/place_launched"):
+    def launch():
+        r = world.run(p["launch"]("route"))
+        if r.returncode:
+            return refuse("TOOL-ERROR: launch failed: " + r.stderr.strip()[-200:])
+        world.ssh(host, "touch %s/launched" % Q(root))
+        return refuse("LIVE-JOB: netpipe kit launched on %s:%s" % (host, new))
+    if world.run(["systemctl", "--user", "is-active", "--quiet", p["unit"] + "-route"]).returncode == 0:
+        return refuse("LIVE-JOB: %s-route is running" % p["unit"])
+    if not has(root + "/launched"):
         r = world.ssh(host, p["prepare"])
         if r.returncode:
             return refuse((r.stdout.strip().splitlines() or ["TOOL-ERROR: prepare failed on " + host])[-1])
@@ -174,25 +176,22 @@ def rebuild(req, world, tree=TREE, dry=False):
         r = world.ssh(host, "cat > %s/cut_request.json <<'NPREQ'\n%s\nNPREQ\n%s" % (Q(root), json.dumps(req), p["finish"]))
         if r.returncode:
             return refuse("TOOL-ERROR: private kit copy / enable failed: " + (r.stderr.strip().splitlines() or ["?"])[-1])
-        r = world.run(p["launch"]("place"))
-        if r.returncode:
-            return refuse("TOOL-ERROR: launch failed: " + r.stderr.strip()[-200:])
-        world.ssh(host, "touch %s/place_launched" % Q(root))
-        return refuse("LIVE-JOB: netpipe place step launched on %s:%s" % (host, new))
-    r = world.ssh(host, "cat %s/netpipe/VISUAL_VERDICT" % Q(new))
-    words = r.stdout.split() if r.returncode == 0 else []
-    if not has(new + "/netpipe/swapped_np"):
-        return refuse("NOTHING-INSERTED: the netpipe place step changed no DB (%s:%s/netpipe)" % (host, new))
-    if not words or words[0] not in VERDICTS:
-        return refuse("HOLD: WAIT-VISUAL: independent rendered review of %s:%s, verdict in netpipe/VISUAL_VERDICT (%s)"
-                      % (host, new, words[0] if words else "none yet"))
-    r = world.run(p["launch"]("route"))
-    if r.returncode:
-        return refuse("TOOL-ERROR: launch failed: " + r.stderr.strip()[-200:])
-    world.ssh(host, "touch %s/route_launched" % Q(root))
-    world.post("PENDING-LIST [NETPIPE -> DIECOMP] %s %s: equivalence PENDING, die lag consumer missing; kit %s:%s (netpipe_lag.json, "
-               "EQUIVALENCE_PENDING.json)" % (req["die"], req["type"], host, new))
-    return launched()
+        world.post("PENDING-LIST [NETPIPE -> DIECOMP] %s %s: equivalence PENDING, die lag consumer missing; kit %s:%s (netpipe_lag.json, "
+                   "EQUIVALENCE_PENDING.json)" % (req["die"], req["type"], host, new))
+        return launch()
+    r = world.ssh(host, "cat %s/WAIT-VISUAL-NETPIPE" % Q(new))
+    if r.returncode == 0:                                # CTS / GRT done, the changed placed DB has no verdict yet
+        sha = next((ln.split("=", 1)[1] for ln in r.stdout.splitlines() if ln.startswith("netpipe_odb=")), "?")
+        verdict = world.verdict(sha)
+        if verdict in NK.VISUAL_ACCEPT:
+            return launch()
+        if verdict:
+            return refuse("VISUAL-%s: the netpiped placement was rejected (netpipe_odb=%s)" % (verdict, sha))
+        return refuse("HOLD: WAIT-VISUAL: independent rendered review of %s:%s, GEOM VERDICT with netpipe_odb=%s (see its WAIT-VISUAL-NETPIPE)"
+                      % (host, new, sha))
+    print("AUTOLOOP_KIT %s %s" % (host, new))
+    print("AUTOLOOP_UNIT %s-route" % p["unit"])
+    return 0
 
 
 def main(argv=None, world=None):
