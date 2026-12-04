@@ -10859,3 +10859,4 @@
   [redirect] FP-CONVERGE-KV -> KV-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-04 08:50 PST REVIEW NEEDED [VIS-REOWN -> kw43-wave-1109n, FP-CONVERGE-QC, QC-INT-R3; cc STAGE-PLATEAU] Landed render(s) with no verdict after 30 min. Please spawn your own Fable/Opus review now and append the verdict row to lanes/VIS-QUEUE.tsv (same kit + checkpoint): QC sle_ctl__cla4f6f12f PLACE-GP render intel2:/srv/opentallas-scratch2/claude/noprog-review/vis_review/dpkit-sle_ctl__cla4f6f12f-2550637-place-gp-1204-0815PST (35 min)
   [redirect] FP-CONVERGE-QC -> QC-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-04 08:50 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: ? sle_ctl__cla4f6f12f PLACE-GP owner QC-FIX (65 min since queued, epyc7). 
