@@ -24,6 +24,38 @@
  "edges_changed_touching": 3,
  "edges_full_compose_would_change_elsewhere": 0,
  "other_types_identical": 26,
+ "reset_parents": {
+  "lep0N_h": "lep0N"
+ },
+ "reserved_stack_windows_moved": 88,
+ "exports_restored": [
+  {
+   "port": "rst_start_raw_0",
+   "piece": "hd_lep0N_h"
+  },
+  {
+   "port": "rst_start_raw_1",
+   "piece": "hd_lep0N_h"
+  },
+  {
+   "port": "rst_start_raw_2",
+   "piece": "hd_lep0N_h"
+  },
+  {
+   "port": "rst_start_raw_4",
+   "piece": "hd_lep0N_h"
+  },
+  {
+   "port": "rst_start_raw_5",
+   "piece": "hd_lep0N_h"
+  }
+ ],
+ "exports_derived_types_changed": [],
+ "exports_log": [
+  "hd_lep0N_h.rst_start_raw_4: declared open on every instance (no die-level reader)",
+  "hd_lep0N_h.rst_start_raw_5: declared open on every instance (no die-level reader)",
+  "{\"changed\": 5}"
+ ],
  "hard_cores_by_prefix": {
   "u_rg0": 6,
   "u_rg3": 6,
@@ -40,61 +72,98 @@
     8.64,
     10.8
    ]
+  },
+  {
+   "type": "hd_lep0N_h",
+   "from": [
+    77.76,
+    172.8
+   ],
+   "to": [
+    110.16,
+    172.8
+   ]
   }
  ],
  "macros_moved": {
-  "count": 22,
-  "max_um": 192.24,
-  "total_um": 2468.9,
+  "count": 24,
+  "max_um": 347.76,
+  "total_um": 4227.1,
   "rows": [
+   {
+    "type": "hd_lep0N_h",
+    "inst": "u_core.u.u_land.g_sram.g_t[1].g_128.u_m",
+    "from": [
+     5.700988,
+     248.75
+    ],
+    "to": [
+     20.820988,
+     231.47
+    ],
+    "um": 32.4
+   },
    {
     "type": "hd_lep0N_h",
     "inst": "u_core.u.u_land.g_sram.g_t[0].g_128.u_m",
     "from": [
-     7.558357,
+     5.700988,
      291.95
     ],
     "to": [
-     18.358357,
-     294.11
+     12.180988,
+     186.11
     ],
-    "um": 12.96
+    "um": 112.32
+   },
+   {
+    "type": "hd_lep0N_h",
+    "inst": "u_core.u.u_land.g_sram.g_t[2].g_128.u_m",
+    "from": [
+     5.700988,
+     350.0
+    ],
+    "to": [
+     12.180988,
+     401.84
+    ],
+    "um": 58.32
    },
    {
     "type": "hd_lep0N_h",
     "inst": "u_core.u.u_land.g_sram.g_t[3].g_128.u_m",
     "from": [
-     7.558357,
+     5.700988,
      393.2
     ],
     "to": [
-     7.558357,
-     395.36
+     12.180988,
+     140.48
     ],
-    "um": 2.16
+    "um": 259.2
    },
    {
     "type": "hd_lep0N_h",
     "inst": "u_core.u.u_land.g_sram.g_t[4].g_128.u_m",
     "from": [
-     7.558357,
+     5.700988,
      436.4
     ],
     "to": [
-     78.838357,
-     440.72
+     12.180988,
+     95.12
     ],
-    "um": 75.6
+    "um": 347.76
    },
    {
     "type": "hd_lep0N_h",
     "inst": "u_core.u.u_lep.u.g_rx[0].g_sa.g_true_sram.u_rx_mem.g_bank[1].u_m",
     "from": [
-     57.503492,
+     26.999949,
      544.332
     ],
     "to": [
-     57.503492,
+     26.999949,
      589.692
     ],
     "um": 45.36
@@ -103,235 +172,235 @@
     "type": "hd_lep0N_h",
     "inst": "u_core.u.u_lep.u.g_rx[0].g_sa.g_true_sram.u_rx_mem.g_bank[2].u_m",
     "from": [
-     63.396336,
+     29.512936,
      544.332
     ],
     "to": [
-     78.516336,
-     488.172
+     16.552936,
+     615.612
     ],
-    "um": 71.28
+    "um": 84.24
    },
    {
     "type": "hd_lep0N_h",
     "inst": "u_core.u.u_lep.u.g_rx[3].g_sa.g_true_sram.u_rx_mem.g_bank[0].u_m",
     "from": [
-     68.604774,
+     31.734059,
      550.812
     ],
     "to": [
-     129.084774,
-     570.252
+     31.734059,
+     453.612
     ],
-    "um": 79.92
+    "um": 97.2
    },
    {
     "type": "hd_lep0N_h",
     "inst": "u_core.u.u_lep.u.g_rx[3].g_sa.g_true_sram.u_rx_mem.g_bank[1].u_m",
     "from": [
-     73.012807,
+     33.613852,
      550.812
     ],
     "to": [
-     148.612807,
-     544.332
+     102.733852,
+     490.332
     ],
-    "um": 82.08
+    "um": 129.6
    },
    {
     "type": "hd_lep0N_h",
     "inst": "u_core.u.u_lep.u.g_rx[3].g_sa.g_true_sram.u_rx_mem.g_bank[2].u_m",
     "from": [
-     77.397639,
+     35.483752,
      550.812
     ],
     "to": [
-     111.957639,
-     615.612
+     16.043752,
+     663.132
     ],
-    "um": 99.36
+    "um": 131.76
    },
    {
     "type": "hd_lep0N_h",
     "inst": "u_core.u.u_lep.u.g_rx[0].g_sa.g_true_sram.u_rx_mem.g_bank[3].u_m",
     "from": [
-     54.673071,
+     25.792924,
      589.692
     ],
     "to": [
-     33.073071,
-     615.612
+     105.712924,
+     632.892
     ],
-    "um": 47.52
+    "um": 123.12
    },
    {
     "type": "hd_lep0N_h",
     "inst": "u_core.u.u_lep.u.g_rx[0].g_sa.g_true_sram.u_rx_mem.g_bank[4].u_m",
     "from": [
-     59.069504,
+     27.66777,
      589.692
     ],
     "to": [
-     30.989504,
-     667.452
+     12.54777,
+     708.492
     ],
-    "um": 105.84
+    "um": 133.92
    },
    {
     "type": "hd_lep0N_h",
     "inst": "u_core.u.u_lep.u.g_rx[3].g_sa.g_true_sram.u_rx_mem.g_bank[3].u_m",
     "from": [
-     68.651175,
+     31.753847,
      596.172
     ],
     "to": [
-     116.171175,
-     641.532
+     105.193847,
+     706.332
     ],
-    "um": 92.88
+    "um": 183.6
    },
    {
     "type": "hd_lep0N_h",
     "inst": "u_core.u.u_lep.u.g_rx[3].g_sa.g_true_sram.u_rx_mem.g_bank[4].u_m",
     "from": [
-     72.989607,
+     33.603959,
      596.172
     ],
     "to": [
-     114.029607,
-     702.012
+     33.603959,
+     807.852
     ],
-    "um": 146.88
+    "um": 211.68
    },
    {
     "type": "hd_lep0N_h",
     "inst": "u_core.u.u_lep.u.g_rx[1].g_sa.g_true_sram.u_rx_mem.g_bank[0].u_m",
     "from": [
-     17.924,
+     10.121387,
      622.092
     ],
     "to": [
-     20.084,
-     712.812
+     12.281387,
+     833.772
     ],
-    "um": 92.88
+    "um": 213.84
    },
    {
     "type": "hd_lep0N_h",
     "inst": "u_core.u.u_lep.u.g_rx[1].g_sa.g_true_sram.u_rx_mem.g_bank[1].u_m",
     "from": [
-     22.842437,
+     12.21884,
      622.092
     ],
     "to": [
-     22.842437,
-     453.612
+     109.41884,
+     749.532
     ],
-    "um": 168.48
+    "um": 224.64
    },
    {
     "type": "hd_lep0N_h",
     "inst": "u_core.u.u_lep.u.g_rx[1].g_sa.g_true_sram.u_rx_mem.g_bank[2].u_m",
     "from": [
-     27.749273,
+     14.311347,
      622.092
     ],
     "to": [
-     150.869273,
-     667.452
+     14.311347,
+     859.692
     ],
-    "um": 168.48
+    "um": 237.6
    },
    {
     "type": "hd_lep0N_h",
     "inst": "u_core.u.u_lep.u.g_rx[1].g_sa.g_true_sram.u_rx_mem.g_bank[3].u_m",
     "from": [
-     32.656109,
+     16.403853,
      622.092
     ],
     "to": [
-     119.056109,
-     727.932
+     16.403853,
+     375.852
     ],
-    "um": 192.24
+    "um": 246.24
    },
    {
     "type": "hd_lep0N_h",
     "inst": "u_core.u.u_lep.u.g_rx[1].g_sa.g_true_sram.u_rx_mem.g_bank[4].u_m",
     "from": [
-     17.8196,
+     10.076866,
      667.452
     ],
     "to": [
-     69.6596,
-     777.612
+     89.996866,
+     807.852
     ],
-    "um": 162.0
+    "um": 220.32
    },
    {
     "type": "hd_lep0N_h",
     "inst": "u_core.u.u_lep.u.g_rx[2].g_sa.g_true_sram.u_rx_mem.g_bank[0].u_m",
     "from": [
-     23.111172,
+     12.333442,
      667.452
     ],
     "to": [
-     23.111172,
-     831.612
+     12.333442,
+     885.612
     ],
-    "um": 164.16
+    "um": 218.16
    },
    {
     "type": "hd_lep0N_h",
     "inst": "u_core.u.u_lep.u.g_rx[2].g_sa.g_true_sram.u_rx_mem.g_bank[1].u_m",
     "from": [
-     27.532738,
+     14.219006,
      667.452
     ],
     "to": [
-     51.292738,
-     805.692
+     68.219006,
+     833.772
     ],
-    "um": 162.0
+    "um": 220.32
    },
    {
     "type": "hd_lep0N_h",
     "inst": "u_core.u.u_lep.u.g_rx[2].g_sa.g_true_sram.u_rx_mem.g_bank[2].u_m",
     "from": [
-     31.954304,
+     16.10457,
      667.452
     ],
     "to": [
-     126.994304,
-     753.852
+     16.10457,
+     911.532
     ],
-    "um": 181.44
+    "um": 244.08
    },
    {
     "type": "hd_lep0N_h",
     "inst": "u_core.u.u_lep.u.g_rx[2].g_sa.g_true_sram.u_rx_mem.g_bank[3].u_m",
     "from": [
-     18.875207,
+     10.527027,
      712.812
     ],
     "to": [
-     18.875207,
-     857.532
+     71.007027,
+     879.132
     ],
-    "um": 144.72
+    "um": 226.8
    },
    {
     "type": "hd_lep0N_h",
     "inst": "u_core.u.u_lep.u.g_rx[2].g_sa.g_true_sram.u_rx_mem.g_bank[4].u_m",
     "from": [
-     24.758384,
+     13.035891,
      712.812
     ],
     "to": [
-     24.758384,
-     883.452
+     13.035891,
+     937.452
     ],
-    "um": 170.64
+    "um": 224.64
    }
   ]
  }

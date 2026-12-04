@@ -12,6 +12,7 @@ import copy
 import io
 import json
 import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -92,6 +93,38 @@ def legalise_taps(plan, pieces, S, RT, plan_path):
     return moved
 
 
+def port_windows(plan, tn):
+    """[dict(face, window_um)] in the type frame from the die ports of the type's (R0) partitions: a turned or split bus
+    carries its geometry on the port, not on the type bus"""
+    opp = {"N": "S", "S": "N", "E": "W", "W": "E"}
+    own = {p["name"]: p["origin_um"] for p in plan["partitions"] if p["type"] == tn and p.get("orient", "R0") == "R0"}
+    out = []
+    for pr in plan["ports"]:
+        if "face" not in pr or "window_um" not in pr:
+            continue
+        for side in ("src", "dst"):
+            origin = own.get(pr[side]["part"])
+            if origin is None:
+                continue
+            face = pr["face"] if side == "src" or pr["src"]["part"] == "@die" else opp[pr["face"]]
+            base = origin[1] if face in "EW" else origin[0]
+            out.append(dict(face=face, window_um=[v - base for v in pr["window_um"]]))
+    return out
+
+
+def pin_keepouts(t, depth=10.8):
+    """the strip in front of every bus pin window of the type: a hard core there blocks the pins' access"""
+    w, h = t["outline_um"]
+    out = []
+    for b in t.get("buses", []) + t.get("_port_windows", []):
+        if "face" not in b or "window_um" not in b:
+            continue
+        a, z = b["window_um"]
+        out.append({"W": (0.0, a, depth, z), "E": (w - depth, a, w, z), "S": (a, 0.0, z, depth),
+                    "N": (a, h - depth, z, h)}[b["face"]])
+    return out
+
+
 def legalise_macros(t, tn, gap=4.32, step=2.16, edge=4.32, tap_clear=8.64):
     """remove hard-core overlaps inside a piece: large macros first, each moved the least distance (multiples of
     `step`, which keeps its track phase) to a site `gap` away from every placed core, `edge` inside the outline and
@@ -99,11 +132,14 @@ def legalise_macros(t, tn, gap=4.32, step=2.16, edge=4.32, tap_clear=8.64):
     w, h = t["outline_um"]
     taps = [tp["xy"] for tp in t.get("clock", {}).get("taps", []) if "xy" in tp]
     placed, moved = [], []
+    keep = pin_keepouts(t)
 
     def free(x, y, mw, mh):
         if x < edge or y < edge or x + mw > w - edge or y + mh > h - edge:
             return False
         if any(x < c + gap and a < x + mw + gap and y < d + gap and b < y + mh + gap for a, b, c, d in placed):
+            return False
+        if any(x < c and a < x + mw and y < d and b < y + mh for a, b, c, d in keep):
             return False
         return not any(x - tap_clear < px < x + mw + tap_clear and y - tap_clear < py < y + mh + tap_clear
                        for px, py in taps)
@@ -182,6 +218,73 @@ def seat_relays(plan, existing=()):
     return seated
 
 
+def restore_exports(plan, side, rows, keep_type, pieces, cut_um, axis=0):
+    """the raw-reset START export rows the split spec dropped: each goes to the piece that holds its (re-floored) site
+    along the cut axis; die uses of a row that moved to another partition are renamed with it (network start_tree and
+    sidecar start_pins).  pieces = [keep piece, other piece].  -> [dict(port, piece)]"""
+    part_of = {p["type"]: p["name"] for p in plan["partitions"] if p["type"] in pieces}
+    done, renamed = [], {}
+    for row in rows:
+        k = 1 if row["xy_um"][axis] >= cut_um else 0
+        tn = pieces[k]
+        new = copy.deepcopy(row)
+        if k:
+            new["xy_um"][axis] = round(new["xy_um"][axis] - cut_um, 6)
+        plan["partition_types"][tn].setdefault("reset_start_raw_exports", []).append(new)
+        done.append(dict(port=row["port"], piece=tn))
+        if tn != keep_type:
+            renamed[(part_of[keep_type], row["port"])] = part_of[tn]
+    for u in plan["clock"]["landing_network"].get("start_tree", {}).get("uses", []):
+        to = renamed.get((u["part"], u["pin"]))
+        if to:
+            u["part"], u["net"] = to, f"wr_{to}__{u['pin']}"
+    for e in side.get("count_aligned", {}).get("start_pins", {}).get("reset_inputs", []):
+        to = renamed.get((e["src_part"], e.get("src_port")))
+        if to:
+            e["src_part"], e["net"] = to, f"wr_{to}__{e['src_port']}"
+    return done
+
+
+def shift_stacks(t, tn, offset_um, axis=0):
+    """clock.reserved_sites_um stack windows a split left in the unsplit frame (the rect moved, stack_um did not):
+    translate them by the piece offset; anything still outside its rect is an error.  -> count moved"""
+    n = 0
+
+    def inside(s, r):
+        return s[0] >= r[0] - 1e-3 and s[1] >= r[1] - 1e-3 and s[2] <= r[2] + 1e-3 and s[3] <= r[3] + 1e-3
+    for row in t.get("clock", {}).get("reserved_sites_um", []):
+        st = row.get("stack_um") or []
+        for s in ([st] if st and isinstance(st[0], (int, float)) else st):
+            if inside(s, row["rect_um"]):
+                continue
+            moved = list(s)
+            moved[axis] = round(moved[axis] - offset_um, 6)
+            moved[axis + 2] = round(moved[axis + 2] - offset_um, 6)
+            if not inside(moved, row["rect_um"]):
+                raise SplitPassError(f"{tn}: reserved stack window {s} outside its rect {row['rect_um']} (also after "
+                                     f"the piece offset {offset_um})")
+            s[:] = moved
+            n += 1
+    return n
+
+
+def derive_exports(plan, old_plan_path, tools, workdir, env_root):
+    """head_reset_exports.py fix OLD IN OUT (existing generator): re-derive every export row and its pin from the
+    solved reset tree.  -> (plan, log tail)"""
+    src, out = Path(workdir) / "exports_in.json", Path(workdir) / "exports_out.json"
+    src.write_text(json.dumps(plan))
+    tool = Path(tools).parent / "s81_head" / "head_reset_exports.py"
+    env = dict(os.environ)
+    if env_root:
+        env["OT_PLAN_ROOT"] = os.pathsep.join(x for x in (str(env_root), env.get("OT_PLAN_ROOT")) if x)
+    r = subprocess.run([sys.executable, "-B", str(tool), "fix", str(old_plan_path), str(src), str(out)],
+                       capture_output=True, text=True, env=env)
+    if r.returncode or not out.is_file():
+        raise SplitPassError("head_reset_exports fix: " + (r.stderr or r.stdout)[-500:])
+    log = [x for x in r.stdout.splitlines() if x and not x.startswith("TAP-LIMIT")]
+    return json.loads(out.read_text()), log
+
+
 def graft(base_plan, base_side, full_plan, full_side, pieces):
     """-> (plan, sidecar, report): the stock split output with only the pieces' composed rows taken from the full
     compose.  Network edges are the full compose's only where an end touches a piece."""
@@ -224,7 +327,8 @@ def graft(base_plan, base_side, full_plan, full_side, pieces):
     return plan, side, rep
 
 
-def run(plan_path, side_path, pieces, outdir, observer=None, monitor="region", floor=(), base=None, assign=None):
+def run(plan_path, side_path, pieces, outdir, observer=None, monitor="region", floor=(), base=None, assign=None, reset_parents=None,
+        exports_from=None, cut_um=None, tools=None):
     import clock_landing_plan as LP
     import reset_tree as RT
     import schema as S
@@ -234,8 +338,13 @@ def run(plan_path, side_path, pieces, outdir, observer=None, monitor="region", f
     if assign:
         base_type = json.loads(Path(base).read_text())["partition_types"][pieces[0]]
         matched = check_assignment(base_type, {tn: base_plan["partition_types"][tn] for tn in pieces}, assign)
+    if reset_parents:                          # keep the reset wavefront of untouched types: the new piece hangs off its sibling
+        base_plan["reset"].setdefault("parent_pins", {}).update(reset_parents)
     work = copy.deepcopy(base_plan)
-    floored = [m for tn in floor for m in legalise_macros(work["partition_types"][tn], tn)]
+    floored = []
+    for tn in floor:
+        t = work["partition_types"][tn]
+        floored += legalise_macros(dict(t, _port_windows=port_windows(work, tn)), tn)   # moves t's hard_cores in place
     moved = legalise_taps(work, pieces, S, RT, plan_path)
     base_plan = copy.deepcopy(work)
     obs = dict(observer or base_plan["clock"]["landing_network"]["root_observer"])
@@ -245,12 +354,27 @@ def run(plan_path, side_path, pieces, outdir, observer=None, monitor="region", f
         full_plan, full_side = LP.compose(work, copy.deepcopy(base_side), plan_path=str(plan_path), observer_part=part,
                                           observer=obs, monitor=monitor)
     plan, side, rep = graft(base_plan, base_side, full_plan, full_side, pieces)
+    rep["reset_parents"] = reset_parents or {}
+    if cut_um:
+        rep["reserved_stack_windows_moved"] = shift_stacks(plan["partition_types"][pieces[1]], pieces[1], cut_um)
+    out = Path(outdir)
+    out.mkdir(parents=True, exist_ok=True)
+    if exports_from:
+        rows = json.loads(Path(exports_from).read_text())["partition_types"][pieces[0]].get("reset_start_raw_exports", [])
+        rep["exports_restored"] = restore_exports(plan, side, rows, pieces[0], pieces, cut_um)
+        before = {tn: canon(t.get("reset_start_raw_exports")) for tn, t in plan["partition_types"].items()}
+        # OLD = the split plan itself: a new piece has no entry in the unsplit plan (the tool skips such types), and
+        # every other type then re-derives against its own unchanged rows
+        old = out / "exports_old.json"
+        old.write_text(json.dumps(plan))
+        plan, log = derive_exports(plan, old, tools, out, Path(plan_path).parent)
+        rep["exports_derived_types_changed"] = [tn for tn, t in plan["partition_types"].items()
+                                                if tn not in pieces and canon(t.get("reset_start_raw_exports")) != before[tn]]
+        rep["exports_log"] = log[-3:]
     rep["hard_cores_by_prefix"] = matched
     rep["reset_taps_moved"] = moved
     rep["macros_moved"] = dict(count=len(floored), max_um=max((m["um"] for m in floored), default=0),
                                total_um=round(sum(m["um"] for m in floored), 1), rows=floored)
-    out = Path(outdir)
-    out.mkdir(parents=True, exist_ok=True)
     (out / "plan_split.json").write_text(json.dumps(plan, indent=1) + "\n")
     (out / "sidecar_split.json").write_text(json.dumps(side) + "\n")
     (out / "split_report.json").write_text(json.dumps(rep, indent=1) + "\n")
@@ -264,14 +388,19 @@ def main(argv=None):
     ap.add_argument("--pieces", required=True)
     ap.add_argument("--tools", required=True, help="tools/die_plan matching the plan")
     ap.add_argument("--out", required=True)
-    ap.add_argument("--base", help="the unsplit plan (for --assign)")
+    ap.add_argument("--base", help="the unsplit plan (for --assign and the export re-derivation)")
+    ap.add_argument("--reset-parent", default="", help="child=parent partition,...: reset.parent_pins")
+    ap.add_argument("--exports-from", help="re-floored unsplit plan holding the raw-reset START export rows to restore")
+    ap.add_argument("--cut", type=float, help="cut position along x (um), for --exports-from")
     ap.add_argument("--assign", help="literal prefix=piece,...: checked against the base type's hard cores")
     ap.add_argument("--legalise-macros", default="", help="pieces whose hard cores are re-floored without overlap")
     a = ap.parse_args(argv)
     sys.path[:0] = [a.tools, str(Path(a.tools).parent)]
     try:
         rep = run(a.plan, a.sidecar, a.pieces.split(","), a.out, floor=[x for x in a.legalise_macros.split(",") if x], base=a.base,
-                  assign=dict(x.split("=") for x in a.assign.split(",")) if a.assign else None)
+                  assign=dict(x.split("=") for x in a.assign.split(",")) if a.assign else None,
+                  reset_parents=dict(x.split("=") for x in a.reset_parent.split(",")) if a.reset_parent else None,
+                  exports_from=a.exports_from, cut_um=a.cut, tools=a.tools)
         rep["macros_moved"].pop("rows")
         print(json.dumps(rep))
     except SplitPassError as exc:
