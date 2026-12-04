@@ -1,0 +1,171 @@
+{
+ "schema": "diecomp.split.v0",
+ "type": "hd_lep0N",
+ "partition": "lep0N",
+ "cut_um": 855.36,
+ "keep": {
+  "prefixes": [
+   "u_rg"
+  ],
+  "shift_um": 138.24
+ },
+ "move": {
+  "prefixes": [
+   "u_core",
+   "u_io"
+  ],
+  "keep_from_um": 935.0,
+  "leaf_instance": "u_core"
+ },
+ "stations": {
+  "kept_buses": [
+   "coll_o0",
+   "i_coll_i0_p",
+   "o_h2r1_p",
+   "i_r2h1_p",
+   "o_h2r2_p",
+   "i_r2h2_p"
+  ],
+  "kept_consumer": "u_cland_origin",
+  "set": {
+   "i_coll_i0_p": {
+    "to_um": [
+     {
+      "cut": 24.0
+     },
+     1149.35
+    ],
+    "regs_um": [
+     [
+      300.0,
+      1367.28
+     ],
+     [
+      600.0,
+      1367.28
+     ]
+    ]
+   },
+   "coll_o0": {
+    "from_um": [
+     {
+      "cut": 24.0
+     },
+     1197.35
+    ],
+    "regs_um": [
+     [
+      600.0,
+      1260.0
+     ],
+     [
+      300.0,
+      1260.0
+     ]
+    ]
+   }
+  },
+  "shift": [
+   [
+    "coll_i3",
+    "to_um"
+   ],
+   [
+    "coll_o3",
+    "from_um"
+   ]
+  ]
+ },
+ "feedthrough": [
+  {
+   "port": "h2r1",
+   "bus": "o_h2r1_p",
+   "end_past_cut_um": 12.0,
+   "regs_x_um": [
+    295.0,
+    590.0
+   ],
+   "note": "LEP0N-EAST-SPLIT-1: West bus carried across the ring piece"
+  },
+  {
+   "port": "r2h1",
+   "bus": "i_r2h1_p",
+   "end_past_cut_um": 12.0,
+   "regs_x_um": [
+    295.0,
+    590.0
+   ],
+   "note": "LEP0N-EAST-SPLIT-1: West bus carried across the ring piece"
+  },
+  {
+   "port": "h2r2",
+   "bus": "o_h2r2_p",
+   "end_past_cut_um": 12.0,
+   "regs_x_um": [
+    295.0,
+    590.0
+   ],
+   "note": "LEP0N-EAST-SPLIT-1: West bus carried across the ring piece"
+  },
+  {
+   "port": "r2h2",
+   "bus": "i_r2h2_p",
+   "end_past_cut_um": 12.0,
+   "regs_x_um": [
+    295.0,
+    590.0
+   ],
+   "note": "LEP0N-EAST-SPLIT-1: West bus carried across the ring piece"
+  }
+ ],
+ "type_split": {
+  "event": "LEP0N-EAST-SPLIT-1",
+  "family": [
+   "hd_lep0N"
+  ],
+  "axis": "x",
+  "parts": [
+   {
+    "suffix": ""
+   },
+   {
+    "suffix": "_h"
+   }
+  ],
+  "keep": 0,
+  "landing_recompose": true,
+  "contents": {
+   "hd_lep0N": [
+    [
+     "u_rg[03]",
+     0
+    ],
+    [
+     "u_core|u_io",
+     1
+    ]
+   ]
+  },
+  "net_drivers": {
+   "hd_lep0N": {
+    "c0i": "u_core.c0i_x",
+    "c0o": "u_rg0.coll_o",
+    "h2r0": "u_core.h2r0",
+    "rs0": "u_core.rs0",
+    "r2h0": "u_rg0.r2h",
+    "h2r3": "u_core.h2r3",
+    "rs3": "u_core.rs3",
+    "r2h3": "u_rg3.r2h"
+   }
+  },
+  "drop_clock_keys": [
+   "landing_status_anchors",
+   "landing_status_input_stages",
+   "landing_reader_start",
+   "landing_writer_start"
+  ],
+  "drop_type_keys": [
+   "reset_start_raw_exports"
+  ]
+ }
+}
