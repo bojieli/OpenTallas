@@ -9,7 +9,7 @@ for arm in off on mut; do
   for h in h8 h16; do
     if [ $h = h8 ]; then top=tb_pv_so_h8; SRC=($D/dsdv_pv_so_ingress_h8.sv $D/dsdv_pv_half_join_h8.sv $T/tb_pv_so_h8.sv); pass=H8_PVSO_PASS
     else top=tb_pv_so_ingress; SRC=($D/dsdv_pv_so_ingress.sv $T/tb_pv_so_ingress.sv); pass=PVSO_PASS; fi
-    B=$O/${arm}_$h
+    B=$O/${arm}_$h; mkdir -p $B
     $V --binary --timing -j 8 -Wno-fatal -Wno-WIDTH "${DEF[@]}" --top-module $top -Mdir $B/obj rtl/hdc/v41x/ot_hdc_v41x_kreg.sv \
       rtl/dsrom_sys/s81_ctrl/ot_s81_svc_job.sv $M "${SRC[@]}" > $O/build_${arm}_$h.log 2>&1 || { echo "BUILD_FAIL $arm $h"; tail -20 $O/build_${arm}_$h.log; bad=1; continue; }
     for tight in 0 1; do

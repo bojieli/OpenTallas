@@ -239,7 +239,7 @@ module tb_dsdv_svc_att_wstg;
     // R / F / W the PC requests per PC without a cycle (window + scale reads / row fetches / writes: elastic boundary)
     string trf; integer tr = 0;
     initial if ($value$plusargs("trace=%s", trf)) tr = $fopen(trf, "w");
-    integer n_l = 0, n_pv = 0, n_flt = 0, first_flt = -1, n_fetch = 0, n_rd = 0, n_wr = 0, n_rbeat = 0;
+    integer n_l = 0, n_pv = 0, n_flt = 0, first_flt = -1, n_fetch = 0;
     reg [31:0] fc_or = 0; reg [42:0] o_q = 0;
     always @(posedge clk) begin
         cyc <= cyc + 1;
