@@ -66,7 +66,8 @@
    "col_h9_r1__t1__clf32cde8d__pv63f488e9",
    "col_h9_r1__t1__clf32cde8d__pvd9381c1d",
    "col_h9_r1__t1__clf32cde8d__pvee46d7b8"
-  ]
+  ],
+  "note": "core-level kind only (identical spine cores); NOT a counting unit: relay depths differ per die position (REDESIGN-COL census 12-04: 83 distinct spine netlists in 108 kits)"
  },
  {
   "kind": "ot_s81_spine_h9r2",
@@ -135,7 +136,8 @@
    "col_h9_r2__t1__clce45cab5__pvf9c773d5",
    "col_h9_r2__t1__clce45cab5__pvfb42a1ad",
    "col_h9_r2__t1__clce45cab5__pvfd79e8b6"
-  ]
+  ],
+  "note": "core-level kind only (identical spine cores); NOT a counting unit: relay depths differ per die position (REDESIGN-COL census 12-04: 83 distinct spine netlists in 108 kits)"
  },
  {
   "kind": "ot_s81_spine_h9r0c",
@@ -176,7 +178,8 @@
    "col_h9_r0_p6__t1__pvbdbd69f2",
    "col_h9_r0_p6__t1__pvde240d6d",
    "col_h9_r0_p6__t1__pvea45abf3"
-  ]
+  ],
+  "note": "core-level kind only (identical spine cores); NOT a counting unit: relay depths differ per die position (REDESIGN-COL census 12-04: 83 distinct spine netlists in 108 kits)"
  },
  {
   "kind": "ot_s81_spine_h9r0a",
@@ -204,7 +207,9 @@
    "col_h9_r0_p3__t1__cl8ce97bcb__pvc11684b5",
    "col_h9_r0_p3__t1__cl8ce97bcb__pvcd8810ba",
    "col_h9_r0_p3__t1__cl8ce97bcb__pvd2159f4a"
-  ]
+  ],
+  "normalisation_candidate": "LATER (REDESIGN-COL ruling 12-04: no merge now). vs h9r0c: relay_depth differs on 4 rows, internal_stations 6 vs 9, 18/21 cores dy +25.92 and 3 cores also dx; changes lag = plan change with re-proof",
+  "note": "core-level kind only (identical spine cores); NOT a counting unit: relay depths differ per die position (REDESIGN-COL census 12-04: 83 distinct spine netlists in 108 kits)"
  },
  {
   "kind": "ot_s81_spine_h10r2",
@@ -225,7 +230,8 @@
    "col_h10_r2__t1__cl99efd374__pv7a8a5452",
    "col_h10_r2__t1__cl99efd374__pv9ae398c2",
    "col_h10_r2__t1__clac068e56"
-  ]
+  ],
+  "note": "core-level kind only (identical spine cores); NOT a counting unit: relay depths differ per die position (REDESIGN-COL census 12-04: 83 distinct spine netlists in 108 kits)"
  },
  {
   "kind": "ot_s81_spine_h9r0b1",
@@ -241,7 +247,9 @@
    "col_h9_r0_p2__t1__cl9f71e63d__pva4376595",
    "col_h9_r0_p2__t1__cl9f71e63d__pvabc9823e",
    "col_h9_r0_p2__t1__cl9f71e63d__pvef55eb84"
-  ]
+  ],
+  "normalisation_candidate": "NOT near: relay_depth differs on 27 rows vs h9r0c",
+  "note": "core-level kind only (identical spine cores); NOT a counting unit: relay depths differ per die position (REDESIGN-COL census 12-04: 83 distinct spine netlists in 108 kits)"
  },
  {
   "kind": "ot_s81_spine_h9r0b2",
@@ -255,6 +263,62 @@
    "col_h9_r0_p2__t1__cl0045af7b__pva2793873",
    "col_h9_r0_p2__t1__cl0045af7b__pvd86cb19a",
    "col_h9_r0_p2__t1__cl0045af7b__pve183b536"
-  ]
+  ],
+  "normalisation_candidate": "NOT near: relay_depth differs on 27 rows vs h9r0c",
+  "note": "core-level kind only (identical spine cores); NOT a counting unit: relay depths differ per die position (REDESIGN-COL census 12-04: 83 distinct spine netlists in 108 kits)"
+ },
+ {
+  "kind": "ot_s81_spine_h10r0p1",
+  "n": 6,
+  "families": [
+   "col_h10_r0_p1"
+  ],
+  "members": [
+   "col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97",
+   "col_h10_r0_p1__t1__cl574cc59d__pv67036687",
+   "col_h10_r0_p1__t1__cl574cc59d__pvb095fa2f",
+   "col_h10_r0_p1__t1__cl574cc59d__pvd7af8531",
+   "col_h10_r0_p1__t1__cl574cc59d__pvf60ac9dc",
+   "col_h10_r0_p1__t1__cl911743eb"
+  ],
+  "note": "core-level kind only (identical spine cores); NOT a counting unit: relay depths differ per die position (REDESIGN-COL census 12-04: 83 distinct spine netlists in 108 kits)"
+ },
+ {
+  "kind": "ot_s81_spine_h10r0p4",
+  "n": 6,
+  "families": [
+   "col_h10_r0_p4"
+  ],
+  "members": [
+   "col_h10_r0_p4__t1__pv07945c1e",
+   "col_h10_r0_p4__t1__pv5b623e07",
+   "col_h10_r0_p4__t1__pvc9270d09",
+   "col_h10_r0_p4__t1__pvcc166a6d",
+   "col_h10_r0_p4__t1__pvd11cc58b",
+   "col_h10_r0_p4__t1__pvd8c0565f"
+  ],
+  "note": "core-level kind only (identical spine cores); NOT a counting unit: relay depths differ per die position (REDESIGN-COL census 12-04: 83 distinct spine netlists in 108 kits)"
+ },
+ {
+  "kind": "ot_s81_spine_h10r1",
+  "n": 12,
+  "families": [
+   "col_h10_r1"
+  ],
+  "members": [
+   "col_h10_r1__t1__cl95b37463__pv0713a75a",
+   "col_h10_r1__t1__cl95b37463__pv1a6ec9c2",
+   "col_h10_r1__t1__cl95b37463__pv69c7e9a6",
+   "col_h10_r1__t1__cl95b37463__pv6a7ae122",
+   "col_h10_r1__t1__cl95b37463__pv74ebbc00",
+   "col_h10_r1__t1__cl95b37463__pv799da6f8",
+   "col_h10_r1__t1__cl95b37463__pv86f5e3b9",
+   "col_h10_r1__t1__cl95b37463__pva3a8bfd1",
+   "col_h10_r1__t1__cl95b37463__pvce76611c",
+   "col_h10_r1__t1__cl95b37463__pve28d14fa",
+   "col_h10_r1__t1__cl95b37463__pvf724da2a",
+   "col_h10_r1__t1__cld01bb4ae"
+  ],
+  "note": "core-level kind only (identical spine cores); NOT a counting unit: relay depths differ per die position (REDESIGN-COL census 12-04: 83 distinct spine netlists in 108 kits)"
  }
 ]
