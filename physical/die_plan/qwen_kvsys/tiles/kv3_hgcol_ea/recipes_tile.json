@@ -5,8 +5,35 @@
   "face_flops": true
  },
  "kv3_hgcol_ea": {
+  "face_skip": [
+   "rel_i"
+  ],
+  "clock_taps": {
+   "core_taps": [
+    [
+     "clk_c1",
+     "u_head2_e0"
+    ],
+    [
+     "clk_c2",
+     "u_head2_e2"
+    ],
+    [
+     "clk_c3",
+     "u_head2_e4"
+    ],
+    [
+     "clk_c4",
+     "u_head2_e6"
+    ]
+   ],
+   "follow": [
+    "^(rl_|u_rs_|u_rt_|rs0_|rs_)"
+   ]
+  },
   "timed_face": {
    "buses": [
+    "rel_i",
     "fk_e1_0_o",
     "fk_e1_1_o",
     "fk_e3_0_o",
