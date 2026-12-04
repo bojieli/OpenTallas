@@ -1,0 +1,17 @@
+{
+ "schema": "opentallas.s81.station_view_depth.v1",
+ "module": "dsfd_rstg",
+ "depth": {
+  "o": 2
+ },
+ "flops": 132,
+ "netlist_sha256": "81cdae5fe603dc6f6fda597b996dc719b26ca4dda0521351c5420ebfefa6250f",
+ "netlist_origin": "intel2:/srv/opentallas-scratch2/claude/counted/s81/dsfd_rstg/kit_holdeco_1030/run/results/asap7/kl_dsfd_rstg_r2/base/6_final.v",
+ "db_sha256": "4491a8aa8e79cc53b6a721631992cd5634305ae5d36ae6c1108d73cb8d1f17e5",
+ "db_basis": "exact bytes: view dsfd_rstg_tt.lib (d416239137cd) == ORFS abstract base/dsfd_rstg_tc.lib of /srv/opentallas-scratch2/claude/counted/s81/dsfd_rstg/kit_holdeco_1030/run/results/asap7/kl_dsfd_rstg_r2/base (counted record 48ce559aaf7e, db 4491a8aa8e79); view FF lib a1cb06b1e71c is the FF-LIB-REGEN of that directory's _bc.lib e72fde415017 (results/ff_lib_regen_1124/published.tsv)",
+ "view_lib_sha256": {
+  "dsfd_rstg_ff.lib": "a1cb06b1e71c37bc42140d0bb51c89e6911a86697d0f7f6398724cb0282bae51",
+  "dsfd_rstg_tt.lib": "d416239137cdaa76a4ff8e9aafff9a66bcefef72ad2ec78fa615111542836bb4"
+ },
+ "method": "frame_station_depth_check.py netlist trace: DFF D->Q crossings from each output bit to its input port"
+}

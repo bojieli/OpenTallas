@@ -1,0 +1,10 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.4, pytest-9.2.0, pluggy-1.7.0
+rootdir: /srv/opentallas-scratch2/claude/S81-CALVIEW/A/wt
+configfile: pyproject.toml
+plugins: typeguard-4.4.4
+collected 21 items
+
+tools/s81_dv/test_frame_station_depth_check.py .....................     [100%]
+
+============================== 21 passed in 4.02s ==============================

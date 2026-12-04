@@ -1,0 +1,1153 @@
+{
+ "schema": "plan_ops.v1",
+ "base_plan_sha256_12": "1e6c8da316b8",
+ "note": "S81-CALVIEW: stale legacy die_plan.json station libs (lib only)",
+ "ops": [
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h10_r0_p1__t1/hard_cores/0/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_n/views/dsfd_qbank_N/dsfd_qbank_N_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/e1_dsfd_qbank_N_1029/dsfd_qbank_N_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h10_r0_p1__t1/hard_cores/1/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_n/views/dsfd_qbank_N/dsfd_qbank_N_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/e1_dsfd_qbank_N_1029/dsfd_qbank_N_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h10_r0_p1__t1/hard_cores/2/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_n/views/dsfd_qbank_N/dsfd_qbank_N_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/e1_dsfd_qbank_N_1029/dsfd_qbank_N_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h10_r0_p1__t1/hard_cores/3/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_n/views/dsfd_qbank_N/dsfd_qbank_N_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/e1_dsfd_qbank_N_1029/dsfd_qbank_N_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h10_r0_p1__t1/hard_cores/4/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_s/views/dsfd_qbank_S/dsfd_qbank_S_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/dsfd_qbank_S_prov_1101/dsfd_qbank_S_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h10_r0_p1__t1/hard_cores/5/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_s/views/dsfd_qbank_S/dsfd_qbank_S_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/dsfd_qbank_S_prov_1101/dsfd_qbank_S_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h10_r0_p1__t1/hard_cores/6/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_s/views/dsfd_qbank_S/dsfd_qbank_S_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/dsfd_qbank_S_prov_1101/dsfd_qbank_S_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h10_r0_p1__t1/hard_cores/7/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_s/views/dsfd_qbank_S/dsfd_qbank_S_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/dsfd_qbank_S_prov_1101/dsfd_qbank_S_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h10_r0_p1__t1/hard_cores/28/lib",
+   "old": "physical/ref_tile/s81net_rstg/views/dsfd_rstg/dsfd_rstg_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/dsfd_rstg/dsfd_rstg_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h10_r0_p1__t1/hard_cores/29/lib",
+   "old": "physical/ref_tile/s81net_rstg/views/dsfd_rstg/dsfd_rstg_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/dsfd_rstg/dsfd_rstg_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h10_r0_p1__t1/hard_cores/30/lib",
+   "old": "physical/ref_tile/s81net_rstg/views/dsfd_rstg/dsfd_rstg_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/dsfd_rstg/dsfd_rstg_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h10_r0_p1__t1/hard_cores/37/lib",
+   "old": "physical/s81_die_views/frame_restub_1019/ot_s81_sstn_base566/ot_s81_sstn_base566_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/ot_s81_sstn_base566/ot_s81_sstn_base566_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h10_r0_p1__t1/hard_cores/38/lib",
+   "old": "physical/ref_tile/s81_sstn_payload536/views/ot_s81_sstn_payload536/ot_s81_sstn_payload536_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/ot_s81_sstn_payload536/ot_s81_sstn_payload536_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h10_r0_p1__t1/hard_cores/39/lib",
+   "old": "physical/s81_die_views/frame_restub_1019/ot_s81_sstn_base566/ot_s81_sstn_base566_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/ot_s81_sstn_base566/ot_s81_sstn_base566_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h10_r0_p1__t1/hard_cores/40/lib",
+   "old": "physical/ref_tile/s81_sstn_payload536/views/ot_s81_sstn_payload536/ot_s81_sstn_payload536_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/ot_s81_sstn_payload536/ot_s81_sstn_payload536_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h10_r0_p1__t1/hard_cores/41/lib",
+   "old": "physical/s81_die_views/frame_restub_1019/ot_s81_sstn_base566/ot_s81_sstn_base566_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/ot_s81_sstn_base566/ot_s81_sstn_base566_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h10_r0_p1__t1/hard_cores/42/lib",
+   "old": "physical/ref_tile/s81_sstn_payload536/views/ot_s81_sstn_payload536/ot_s81_sstn_payload536_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/ot_s81_sstn_payload536/ot_s81_sstn_payload536_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h10_r0_p1__t1/hard_cores/43/lib",
+   "old": "physical/s81_die_views/frame_restub_1019/ot_s81_sstn_base566/ot_s81_sstn_base566_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/ot_s81_sstn_base566/ot_s81_sstn_base566_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h10_r0_p1__t1/hard_cores/44/lib",
+   "old": "physical/ref_tile/s81_sstn_payload536/views/ot_s81_sstn_payload536/ot_s81_sstn_payload536_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/ot_s81_sstn_payload536/ot_s81_sstn_payload536_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h10_r1__t1/hard_cores/0/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_n/views/dsfd_qbank_N/dsfd_qbank_N_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/e1_dsfd_qbank_N_1029/dsfd_qbank_N_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h10_r1__t1/hard_cores/1/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_n/views/dsfd_qbank_N/dsfd_qbank_N_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/e1_dsfd_qbank_N_1029/dsfd_qbank_N_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h10_r1__t1/hard_cores/2/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_n/views/dsfd_qbank_N/dsfd_qbank_N_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/e1_dsfd_qbank_N_1029/dsfd_qbank_N_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h10_r1__t1/hard_cores/3/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_n/views/dsfd_qbank_N/dsfd_qbank_N_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/e1_dsfd_qbank_N_1029/dsfd_qbank_N_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h10_r1__t1/hard_cores/4/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_s/views/dsfd_qbank_S/dsfd_qbank_S_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/dsfd_qbank_S_prov_1101/dsfd_qbank_S_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h10_r1__t1/hard_cores/5/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_s/views/dsfd_qbank_S/dsfd_qbank_S_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/dsfd_qbank_S_prov_1101/dsfd_qbank_S_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h10_r1__t1/hard_cores/6/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_s/views/dsfd_qbank_S/dsfd_qbank_S_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/dsfd_qbank_S_prov_1101/dsfd_qbank_S_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h10_r1__t1/hard_cores/7/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_s/views/dsfd_qbank_S/dsfd_qbank_S_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/dsfd_qbank_S_prov_1101/dsfd_qbank_S_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h10_r1__t1/hard_cores/36/lib",
+   "old": "physical/s81_die_views/frame_restub_1019/ot_s81_sstn_base566/ot_s81_sstn_base566_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/ot_s81_sstn_base566/ot_s81_sstn_base566_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h10_r1__t1/hard_cores/37/lib",
+   "old": "physical/ref_tile/s81_sstn_payload536/views/ot_s81_sstn_payload536/ot_s81_sstn_payload536_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/ot_s81_sstn_payload536/ot_s81_sstn_payload536_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h10_r1__t1/hard_cores/38/lib",
+   "old": "physical/s81_die_views/frame_restub_1019/ot_s81_sstn_base566/ot_s81_sstn_base566_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/ot_s81_sstn_base566/ot_s81_sstn_base566_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h10_r1__t1/hard_cores/39/lib",
+   "old": "physical/ref_tile/s81_sstn_payload536/views/ot_s81_sstn_payload536/ot_s81_sstn_payload536_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/ot_s81_sstn_payload536/ot_s81_sstn_payload536_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h10_r1__t1/hard_cores/40/lib",
+   "old": "physical/s81_die_views/frame_restub_1019/ot_s81_sstn_base566/ot_s81_sstn_base566_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/ot_s81_sstn_base566/ot_s81_sstn_base566_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h10_r1__t1/hard_cores/41/lib",
+   "old": "physical/ref_tile/s81_sstn_payload536/views/ot_s81_sstn_payload536/ot_s81_sstn_payload536_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/ot_s81_sstn_payload536/ot_s81_sstn_payload536_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h10_r2__t1/hard_cores/0/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_n/views/dsfd_qbank_N/dsfd_qbank_N_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/e1_dsfd_qbank_N_1029/dsfd_qbank_N_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h10_r2__t1/hard_cores/1/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_n/views/dsfd_qbank_N/dsfd_qbank_N_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/e1_dsfd_qbank_N_1029/dsfd_qbank_N_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h10_r2__t1/hard_cores/2/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_n/views/dsfd_qbank_N/dsfd_qbank_N_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/e1_dsfd_qbank_N_1029/dsfd_qbank_N_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h10_r2__t1/hard_cores/3/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_n/views/dsfd_qbank_N/dsfd_qbank_N_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/e1_dsfd_qbank_N_1029/dsfd_qbank_N_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h10_r2__t1/hard_cores/4/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_s/views/dsfd_qbank_S/dsfd_qbank_S_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/dsfd_qbank_S_prov_1101/dsfd_qbank_S_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h10_r2__t1/hard_cores/5/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_s/views/dsfd_qbank_S/dsfd_qbank_S_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/dsfd_qbank_S_prov_1101/dsfd_qbank_S_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h10_r2__t1/hard_cores/6/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_s/views/dsfd_qbank_S/dsfd_qbank_S_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/dsfd_qbank_S_prov_1101/dsfd_qbank_S_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h10_r2__t1/hard_cores/7/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_s/views/dsfd_qbank_S/dsfd_qbank_S_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/dsfd_qbank_S_prov_1101/dsfd_qbank_S_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h10_r2__t1/hard_cores/26/lib",
+   "old": "physical/s81_die_views/frame_restub_1019/ot_s81_sstn_base566/ot_s81_sstn_base566_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/ot_s81_sstn_base566/ot_s81_sstn_base566_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h10_r2__t1/hard_cores/27/lib",
+   "old": "physical/ref_tile/s81_sstn_payload536/views/ot_s81_sstn_payload536/ot_s81_sstn_payload536_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/ot_s81_sstn_payload536/ot_s81_sstn_payload536_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h10_r2__t1/hard_cores/28/lib",
+   "old": "physical/s81_die_views/frame_restub_1019/ot_s81_sstn_base566/ot_s81_sstn_base566_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/ot_s81_sstn_base566/ot_s81_sstn_base566_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h10_r2__t1/hard_cores/29/lib",
+   "old": "physical/ref_tile/s81_sstn_payload536/views/ot_s81_sstn_payload536/ot_s81_sstn_payload536_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/ot_s81_sstn_payload536/ot_s81_sstn_payload536_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h10_r2__t1/hard_cores/30/lib",
+   "old": "physical/s81_die_views/frame_restub_1019/ot_s81_sstn_base566/ot_s81_sstn_base566_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/ot_s81_sstn_base566/ot_s81_sstn_base566_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h10_r2__t1/hard_cores/31/lib",
+   "old": "physical/ref_tile/s81_sstn_payload536/views/ot_s81_sstn_payload536/ot_s81_sstn_payload536_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/ot_s81_sstn_payload536/ot_s81_sstn_payload536_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p2__t1/hard_cores/0/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_n/views/dsfd_qbank_N/dsfd_qbank_N_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/e1_dsfd_qbank_N_1029/dsfd_qbank_N_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p2__t1/hard_cores/1/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_n/views/dsfd_qbank_N/dsfd_qbank_N_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/e1_dsfd_qbank_N_1029/dsfd_qbank_N_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p2__t1/hard_cores/2/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_n/views/dsfd_qbank_N/dsfd_qbank_N_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/e1_dsfd_qbank_N_1029/dsfd_qbank_N_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p2__t1/hard_cores/3/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_n/views/dsfd_qbank_N/dsfd_qbank_N_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/e1_dsfd_qbank_N_1029/dsfd_qbank_N_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p2__t1/hard_cores/4/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_s/views/dsfd_qbank_S/dsfd_qbank_S_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/dsfd_qbank_S_prov_1101/dsfd_qbank_S_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p2__t1/hard_cores/5/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_s/views/dsfd_qbank_S/dsfd_qbank_S_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/dsfd_qbank_S_prov_1101/dsfd_qbank_S_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p2__t1/hard_cores/6/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_s/views/dsfd_qbank_S/dsfd_qbank_S_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/dsfd_qbank_S_prov_1101/dsfd_qbank_S_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p2__t1/hard_cores/7/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_s/views/dsfd_qbank_S/dsfd_qbank_S_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/dsfd_qbank_S_prov_1101/dsfd_qbank_S_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p2__t1/hard_cores/28/lib",
+   "old": "physical/ref_tile/s81net_rstg/views/dsfd_rstg/dsfd_rstg_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/dsfd_rstg/dsfd_rstg_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p2__t1/hard_cores/29/lib",
+   "old": "physical/ref_tile/s81net_rstg/views/dsfd_rstg/dsfd_rstg_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/dsfd_rstg/dsfd_rstg_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p2__t1/hard_cores/35/lib",
+   "old": "physical/s81_die_views/frame_restub_1019/ot_s81_sstn_base566/ot_s81_sstn_base566_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/ot_s81_sstn_base566/ot_s81_sstn_base566_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p2__t1/hard_cores/36/lib",
+   "old": "physical/ref_tile/s81_sstn_payload536/views/ot_s81_sstn_payload536/ot_s81_sstn_payload536_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/ot_s81_sstn_payload536/ot_s81_sstn_payload536_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p2__t1/hard_cores/37/lib",
+   "old": "physical/s81_die_views/frame_restub_1019/ot_s81_sstn_base566/ot_s81_sstn_base566_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/ot_s81_sstn_base566/ot_s81_sstn_base566_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p2__t1/hard_cores/38/lib",
+   "old": "physical/ref_tile/s81_sstn_payload536/views/ot_s81_sstn_payload536/ot_s81_sstn_payload536_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/ot_s81_sstn_payload536/ot_s81_sstn_payload536_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p2__t1/hard_cores/39/lib",
+   "old": "physical/s81_die_views/frame_restub_1019/ot_s81_sstn_base566/ot_s81_sstn_base566_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/ot_s81_sstn_base566/ot_s81_sstn_base566_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p2__t1/hard_cores/40/lib",
+   "old": "physical/ref_tile/s81_sstn_payload536/views/ot_s81_sstn_payload536/ot_s81_sstn_payload536_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/ot_s81_sstn_payload536/ot_s81_sstn_payload536_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r1__t1/hard_cores/0/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_n/views/dsfd_qbank_N/dsfd_qbank_N_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/e1_dsfd_qbank_N_1029/dsfd_qbank_N_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r1__t1/hard_cores/1/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_n/views/dsfd_qbank_N/dsfd_qbank_N_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/e1_dsfd_qbank_N_1029/dsfd_qbank_N_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r1__t1/hard_cores/2/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_n/views/dsfd_qbank_N/dsfd_qbank_N_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/e1_dsfd_qbank_N_1029/dsfd_qbank_N_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r1__t1/hard_cores/3/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_n/views/dsfd_qbank_N/dsfd_qbank_N_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/e1_dsfd_qbank_N_1029/dsfd_qbank_N_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r1__t1/hard_cores/4/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_s/views/dsfd_qbank_S/dsfd_qbank_S_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/dsfd_qbank_S_prov_1101/dsfd_qbank_S_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r1__t1/hard_cores/5/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_s/views/dsfd_qbank_S/dsfd_qbank_S_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/dsfd_qbank_S_prov_1101/dsfd_qbank_S_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r1__t1/hard_cores/6/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_s/views/dsfd_qbank_S/dsfd_qbank_S_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/dsfd_qbank_S_prov_1101/dsfd_qbank_S_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r1__t1/hard_cores/7/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_s/views/dsfd_qbank_S/dsfd_qbank_S_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/dsfd_qbank_S_prov_1101/dsfd_qbank_S_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r1__t1/hard_cores/26/lib",
+   "old": "physical/ref_tile/s81net_rstg/views/dsfd_rstg/dsfd_rstg_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/dsfd_rstg/dsfd_rstg_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r1__t1/hard_cores/32/lib",
+   "old": "physical/s81_die_views/frame_restub_1019/ot_s81_sstn_base566/ot_s81_sstn_base566_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/ot_s81_sstn_base566/ot_s81_sstn_base566_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r1__t1/hard_cores/33/lib",
+   "old": "physical/ref_tile/s81_sstn_payload536/views/ot_s81_sstn_payload536/ot_s81_sstn_payload536_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/ot_s81_sstn_payload536/ot_s81_sstn_payload536_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r1__t1/hard_cores/34/lib",
+   "old": "physical/s81_die_views/frame_restub_1019/ot_s81_sstn_base566/ot_s81_sstn_base566_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/ot_s81_sstn_base566/ot_s81_sstn_base566_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r1__t1/hard_cores/35/lib",
+   "old": "physical/ref_tile/s81_sstn_payload536/views/ot_s81_sstn_payload536/ot_s81_sstn_payload536_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/ot_s81_sstn_payload536/ot_s81_sstn_payload536_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r1__t1/hard_cores/36/lib",
+   "old": "physical/s81_die_views/frame_restub_1019/ot_s81_sstn_base566/ot_s81_sstn_base566_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/ot_s81_sstn_base566/ot_s81_sstn_base566_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r1__t1/hard_cores/37/lib",
+   "old": "physical/ref_tile/s81_sstn_payload536/views/ot_s81_sstn_payload536/ot_s81_sstn_payload536_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/ot_s81_sstn_payload536/ot_s81_sstn_payload536_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r2__t1/hard_cores/0/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_n/views/dsfd_qbank_N/dsfd_qbank_N_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/e1_dsfd_qbank_N_1029/dsfd_qbank_N_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r2__t1/hard_cores/1/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_n/views/dsfd_qbank_N/dsfd_qbank_N_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/e1_dsfd_qbank_N_1029/dsfd_qbank_N_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r2__t1/hard_cores/2/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_n/views/dsfd_qbank_N/dsfd_qbank_N_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/e1_dsfd_qbank_N_1029/dsfd_qbank_N_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r2__t1/hard_cores/3/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_n/views/dsfd_qbank_N/dsfd_qbank_N_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/e1_dsfd_qbank_N_1029/dsfd_qbank_N_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r2__t1/hard_cores/4/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_s/views/dsfd_qbank_S/dsfd_qbank_S_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/dsfd_qbank_S_prov_1101/dsfd_qbank_S_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r2__t1/hard_cores/5/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_s/views/dsfd_qbank_S/dsfd_qbank_S_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/dsfd_qbank_S_prov_1101/dsfd_qbank_S_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r2__t1/hard_cores/6/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_s/views/dsfd_qbank_S/dsfd_qbank_S_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/dsfd_qbank_S_prov_1101/dsfd_qbank_S_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r2__t1/hard_cores/7/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_s/views/dsfd_qbank_S/dsfd_qbank_S_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/dsfd_qbank_S_prov_1101/dsfd_qbank_S_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r2__t1/hard_cores/26/lib",
+   "old": "physical/s81_die_views/frame_restub_1019/ot_s81_sstn_base566/ot_s81_sstn_base566_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/ot_s81_sstn_base566/ot_s81_sstn_base566_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r2__t1/hard_cores/27/lib",
+   "old": "physical/ref_tile/s81_sstn_payload536/views/ot_s81_sstn_payload536/ot_s81_sstn_payload536_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/ot_s81_sstn_payload536/ot_s81_sstn_payload536_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r2__t1/hard_cores/28/lib",
+   "old": "physical/s81_die_views/frame_restub_1019/ot_s81_sstn_base566/ot_s81_sstn_base566_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/ot_s81_sstn_base566/ot_s81_sstn_base566_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r2__t1/hard_cores/29/lib",
+   "old": "physical/ref_tile/s81_sstn_payload536/views/ot_s81_sstn_payload536/ot_s81_sstn_payload536_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/ot_s81_sstn_payload536/ot_s81_sstn_payload536_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r2__t1/hard_cores/30/lib",
+   "old": "physical/s81_die_views/frame_restub_1019/ot_s81_sstn_base566/ot_s81_sstn_base566_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/ot_s81_sstn_base566/ot_s81_sstn_base566_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r2__t1/hard_cores/31/lib",
+   "old": "physical/ref_tile/s81_sstn_payload536/views/ot_s81_sstn_payload536/ot_s81_sstn_payload536_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/ot_s81_sstn_payload536/ot_s81_sstn_payload536_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p3__t1/hard_cores/0/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_n/views/dsfd_qbank_N/dsfd_qbank_N_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/e1_dsfd_qbank_N_1029/dsfd_qbank_N_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p3__t1/hard_cores/1/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_n/views/dsfd_qbank_N/dsfd_qbank_N_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/e1_dsfd_qbank_N_1029/dsfd_qbank_N_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p3__t1/hard_cores/2/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_n/views/dsfd_qbank_N/dsfd_qbank_N_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/e1_dsfd_qbank_N_1029/dsfd_qbank_N_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p3__t1/hard_cores/3/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_n/views/dsfd_qbank_N/dsfd_qbank_N_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/e1_dsfd_qbank_N_1029/dsfd_qbank_N_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p3__t1/hard_cores/4/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_s/views/dsfd_qbank_S/dsfd_qbank_S_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/dsfd_qbank_S_prov_1101/dsfd_qbank_S_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p3__t1/hard_cores/5/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_s/views/dsfd_qbank_S/dsfd_qbank_S_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/dsfd_qbank_S_prov_1101/dsfd_qbank_S_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p3__t1/hard_cores/6/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_s/views/dsfd_qbank_S/dsfd_qbank_S_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/dsfd_qbank_S_prov_1101/dsfd_qbank_S_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p3__t1/hard_cores/7/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_s/views/dsfd_qbank_S/dsfd_qbank_S_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/dsfd_qbank_S_prov_1101/dsfd_qbank_S_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p3__t1/hard_cores/28/lib",
+   "old": "physical/ref_tile/s81net_rstg/views/dsfd_rstg/dsfd_rstg_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/dsfd_rstg/dsfd_rstg_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p3__t1/hard_cores/29/lib",
+   "old": "physical/ref_tile/s81net_rstg/views/dsfd_rstg/dsfd_rstg_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/dsfd_rstg/dsfd_rstg_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p3__t1/hard_cores/35/lib",
+   "old": "physical/s81_die_views/frame_restub_1019/ot_s81_sstn_base566/ot_s81_sstn_base566_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/ot_s81_sstn_base566/ot_s81_sstn_base566_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p3__t1/hard_cores/36/lib",
+   "old": "physical/ref_tile/s81_sstn_payload536/views/ot_s81_sstn_payload536/ot_s81_sstn_payload536_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/ot_s81_sstn_payload536/ot_s81_sstn_payload536_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p3__t1/hard_cores/37/lib",
+   "old": "physical/s81_die_views/frame_restub_1019/ot_s81_sstn_base566/ot_s81_sstn_base566_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/ot_s81_sstn_base566/ot_s81_sstn_base566_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p3__t1/hard_cores/38/lib",
+   "old": "physical/ref_tile/s81_sstn_payload536/views/ot_s81_sstn_payload536/ot_s81_sstn_payload536_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/ot_s81_sstn_payload536/ot_s81_sstn_payload536_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p3__t1/hard_cores/39/lib",
+   "old": "physical/s81_die_views/frame_restub_1019/ot_s81_sstn_base566/ot_s81_sstn_base566_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/ot_s81_sstn_base566/ot_s81_sstn_base566_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p3__t1/hard_cores/40/lib",
+   "old": "physical/ref_tile/s81_sstn_payload536/views/ot_s81_sstn_payload536/ot_s81_sstn_payload536_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/ot_s81_sstn_payload536/ot_s81_sstn_payload536_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h10_r0_p4__t1/hard_cores/0/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_n/views/dsfd_qbank_N/dsfd_qbank_N_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/e1_dsfd_qbank_N_1029/dsfd_qbank_N_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h10_r0_p4__t1/hard_cores/1/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_n/views/dsfd_qbank_N/dsfd_qbank_N_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/e1_dsfd_qbank_N_1029/dsfd_qbank_N_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h10_r0_p4__t1/hard_cores/2/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_n/views/dsfd_qbank_N/dsfd_qbank_N_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/e1_dsfd_qbank_N_1029/dsfd_qbank_N_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h10_r0_p4__t1/hard_cores/3/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_n/views/dsfd_qbank_N/dsfd_qbank_N_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/e1_dsfd_qbank_N_1029/dsfd_qbank_N_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h10_r0_p4__t1/hard_cores/4/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_s/views/dsfd_qbank_S/dsfd_qbank_S_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/dsfd_qbank_S_prov_1101/dsfd_qbank_S_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h10_r0_p4__t1/hard_cores/5/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_s/views/dsfd_qbank_S/dsfd_qbank_S_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/dsfd_qbank_S_prov_1101/dsfd_qbank_S_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h10_r0_p4__t1/hard_cores/6/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_s/views/dsfd_qbank_S/dsfd_qbank_S_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/dsfd_qbank_S_prov_1101/dsfd_qbank_S_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h10_r0_p4__t1/hard_cores/7/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_s/views/dsfd_qbank_S/dsfd_qbank_S_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/dsfd_qbank_S_prov_1101/dsfd_qbank_S_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h10_r0_p4__t1/hard_cores/28/lib",
+   "old": "physical/ref_tile/s81net_rstg/views/dsfd_rstg/dsfd_rstg_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/dsfd_rstg/dsfd_rstg_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h10_r0_p4__t1/hard_cores/29/lib",
+   "old": "physical/ref_tile/s81net_rstg/views/dsfd_rstg/dsfd_rstg_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/dsfd_rstg/dsfd_rstg_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h10_r0_p4__t1/hard_cores/30/lib",
+   "old": "physical/ref_tile/s81net_rstg/views/dsfd_rstg/dsfd_rstg_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/dsfd_rstg/dsfd_rstg_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h10_r0_p4__t1/hard_cores/37/lib",
+   "old": "physical/s81_die_views/frame_restub_1019/ot_s81_sstn_base566/ot_s81_sstn_base566_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/ot_s81_sstn_base566/ot_s81_sstn_base566_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h10_r0_p4__t1/hard_cores/38/lib",
+   "old": "physical/ref_tile/s81_sstn_payload536/views/ot_s81_sstn_payload536/ot_s81_sstn_payload536_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/ot_s81_sstn_payload536/ot_s81_sstn_payload536_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h10_r0_p4__t1/hard_cores/39/lib",
+   "old": "physical/s81_die_views/frame_restub_1019/ot_s81_sstn_base566/ot_s81_sstn_base566_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/ot_s81_sstn_base566/ot_s81_sstn_base566_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h10_r0_p4__t1/hard_cores/40/lib",
+   "old": "physical/ref_tile/s81_sstn_payload536/views/ot_s81_sstn_payload536/ot_s81_sstn_payload536_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/ot_s81_sstn_payload536/ot_s81_sstn_payload536_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h10_r0_p4__t1/hard_cores/41/lib",
+   "old": "physical/s81_die_views/frame_restub_1019/ot_s81_sstn_base566/ot_s81_sstn_base566_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/ot_s81_sstn_base566/ot_s81_sstn_base566_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h10_r0_p4__t1/hard_cores/42/lib",
+   "old": "physical/ref_tile/s81_sstn_payload536/views/ot_s81_sstn_payload536/ot_s81_sstn_payload536_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/ot_s81_sstn_payload536/ot_s81_sstn_payload536_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h10_r0_p4__t1/hard_cores/43/lib",
+   "old": "physical/s81_die_views/frame_restub_1019/ot_s81_sstn_base566/ot_s81_sstn_base566_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/ot_s81_sstn_base566/ot_s81_sstn_base566_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h10_r0_p4__t1/hard_cores/44/lib",
+   "old": "physical/ref_tile/s81_sstn_payload536/views/ot_s81_sstn_payload536/ot_s81_sstn_payload536_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/ot_s81_sstn_payload536/ot_s81_sstn_payload536_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p5__t1/hard_cores/0/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_n/views/dsfd_qbank_N/dsfd_qbank_N_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/e1_dsfd_qbank_N_1029/dsfd_qbank_N_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p5__t1/hard_cores/1/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_n/views/dsfd_qbank_N/dsfd_qbank_N_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/e1_dsfd_qbank_N_1029/dsfd_qbank_N_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p5__t1/hard_cores/2/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_n/views/dsfd_qbank_N/dsfd_qbank_N_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/e1_dsfd_qbank_N_1029/dsfd_qbank_N_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p5__t1/hard_cores/3/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_n/views/dsfd_qbank_N/dsfd_qbank_N_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/e1_dsfd_qbank_N_1029/dsfd_qbank_N_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p5__t1/hard_cores/4/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_s/views/dsfd_qbank_S/dsfd_qbank_S_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/dsfd_qbank_S_prov_1101/dsfd_qbank_S_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p5__t1/hard_cores/5/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_s/views/dsfd_qbank_S/dsfd_qbank_S_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/dsfd_qbank_S_prov_1101/dsfd_qbank_S_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p5__t1/hard_cores/6/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_s/views/dsfd_qbank_S/dsfd_qbank_S_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/dsfd_qbank_S_prov_1101/dsfd_qbank_S_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p5__t1/hard_cores/7/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_s/views/dsfd_qbank_S/dsfd_qbank_S_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/dsfd_qbank_S_prov_1101/dsfd_qbank_S_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p5__t1/hard_cores/28/lib",
+   "old": "physical/ref_tile/s81net_rstg/views/dsfd_rstg/dsfd_rstg_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/dsfd_rstg/dsfd_rstg_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p5__t1/hard_cores/29/lib",
+   "old": "physical/ref_tile/s81net_rstg/views/dsfd_rstg/dsfd_rstg_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/dsfd_rstg/dsfd_rstg_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p5__t1/hard_cores/35/lib",
+   "old": "physical/s81_die_views/frame_restub_1019/ot_s81_sstn_base566/ot_s81_sstn_base566_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/ot_s81_sstn_base566/ot_s81_sstn_base566_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p5__t1/hard_cores/36/lib",
+   "old": "physical/ref_tile/s81_sstn_payload536/views/ot_s81_sstn_payload536/ot_s81_sstn_payload536_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/ot_s81_sstn_payload536/ot_s81_sstn_payload536_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p5__t1/hard_cores/37/lib",
+   "old": "physical/s81_die_views/frame_restub_1019/ot_s81_sstn_base566/ot_s81_sstn_base566_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/ot_s81_sstn_base566/ot_s81_sstn_base566_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p5__t1/hard_cores/38/lib",
+   "old": "physical/ref_tile/s81_sstn_payload536/views/ot_s81_sstn_payload536/ot_s81_sstn_payload536_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/ot_s81_sstn_payload536/ot_s81_sstn_payload536_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p5__t1/hard_cores/39/lib",
+   "old": "physical/s81_die_views/frame_restub_1019/ot_s81_sstn_base566/ot_s81_sstn_base566_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/ot_s81_sstn_base566/ot_s81_sstn_base566_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p5__t1/hard_cores/40/lib",
+   "old": "physical/ref_tile/s81_sstn_payload536/views/ot_s81_sstn_payload536/ot_s81_sstn_payload536_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/ot_s81_sstn_payload536/ot_s81_sstn_payload536_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p6__t1/hard_cores/0/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_n/views/dsfd_qbank_N/dsfd_qbank_N_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/e1_dsfd_qbank_N_1029/dsfd_qbank_N_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p6__t1/hard_cores/1/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_n/views/dsfd_qbank_N/dsfd_qbank_N_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/e1_dsfd_qbank_N_1029/dsfd_qbank_N_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p6__t1/hard_cores/2/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_n/views/dsfd_qbank_N/dsfd_qbank_N_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/e1_dsfd_qbank_N_1029/dsfd_qbank_N_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p6__t1/hard_cores/3/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_n/views/dsfd_qbank_N/dsfd_qbank_N_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/e1_dsfd_qbank_N_1029/dsfd_qbank_N_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p6__t1/hard_cores/4/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_s/views/dsfd_qbank_S/dsfd_qbank_S_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/dsfd_qbank_S_prov_1101/dsfd_qbank_S_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p6__t1/hard_cores/5/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_s/views/dsfd_qbank_S/dsfd_qbank_S_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/dsfd_qbank_S_prov_1101/dsfd_qbank_S_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p6__t1/hard_cores/6/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_s/views/dsfd_qbank_S/dsfd_qbank_S_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/dsfd_qbank_S_prov_1101/dsfd_qbank_S_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p6__t1/hard_cores/7/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_s/views/dsfd_qbank_S/dsfd_qbank_S_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/dsfd_qbank_S_prov_1101/dsfd_qbank_S_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p6__t1/hard_cores/28/lib",
+   "old": "physical/ref_tile/s81net_rstg/views/dsfd_rstg/dsfd_rstg_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/dsfd_rstg/dsfd_rstg_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p6__t1/hard_cores/29/lib",
+   "old": "physical/ref_tile/s81net_rstg/views/dsfd_rstg/dsfd_rstg_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/dsfd_rstg/dsfd_rstg_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p6__t1/hard_cores/35/lib",
+   "old": "physical/s81_die_views/frame_restub_1019/ot_s81_sstn_base566/ot_s81_sstn_base566_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/ot_s81_sstn_base566/ot_s81_sstn_base566_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p6__t1/hard_cores/36/lib",
+   "old": "physical/ref_tile/s81_sstn_payload536/views/ot_s81_sstn_payload536/ot_s81_sstn_payload536_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/ot_s81_sstn_payload536/ot_s81_sstn_payload536_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p6__t1/hard_cores/37/lib",
+   "old": "physical/s81_die_views/frame_restub_1019/ot_s81_sstn_base566/ot_s81_sstn_base566_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/ot_s81_sstn_base566/ot_s81_sstn_base566_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p6__t1/hard_cores/38/lib",
+   "old": "physical/ref_tile/s81_sstn_payload536/views/ot_s81_sstn_payload536/ot_s81_sstn_payload536_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/ot_s81_sstn_payload536/ot_s81_sstn_payload536_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p6__t1/hard_cores/39/lib",
+   "old": "physical/s81_die_views/frame_restub_1019/ot_s81_sstn_base566/ot_s81_sstn_base566_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/ot_s81_sstn_base566/ot_s81_sstn_base566_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p6__t1/hard_cores/40/lib",
+   "old": "physical/ref_tile/s81_sstn_payload536/views/ot_s81_sstn_payload536/ot_s81_sstn_payload536_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/ot_s81_sstn_payload536/ot_s81_sstn_payload536_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p1__t1/hard_cores/0/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_n/views/dsfd_qbank_N/dsfd_qbank_N_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/e1_dsfd_qbank_N_1029/dsfd_qbank_N_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p1__t1/hard_cores/1/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_n/views/dsfd_qbank_N/dsfd_qbank_N_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/e1_dsfd_qbank_N_1029/dsfd_qbank_N_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p1__t1/hard_cores/2/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_n/views/dsfd_qbank_N/dsfd_qbank_N_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/e1_dsfd_qbank_N_1029/dsfd_qbank_N_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p1__t1/hard_cores/3/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_n/views/dsfd_qbank_N/dsfd_qbank_N_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/e1_dsfd_qbank_N_1029/dsfd_qbank_N_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p1__t1/hard_cores/4/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_s/views/dsfd_qbank_S/dsfd_qbank_S_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/dsfd_qbank_S_prov_1101/dsfd_qbank_S_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p1__t1/hard_cores/5/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_s/views/dsfd_qbank_S/dsfd_qbank_S_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/dsfd_qbank_S_prov_1101/dsfd_qbank_S_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p1__t1/hard_cores/6/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_s/views/dsfd_qbank_S/dsfd_qbank_S_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/dsfd_qbank_S_prov_1101/dsfd_qbank_S_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p1__t1/hard_cores/7/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_s/views/dsfd_qbank_S/dsfd_qbank_S_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/dsfd_qbank_S_prov_1101/dsfd_qbank_S_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p1__t1/hard_cores/28/lib",
+   "old": "physical/ref_tile/s81net_rstg/views/dsfd_rstg/dsfd_rstg_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/dsfd_rstg/dsfd_rstg_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p1__t1/hard_cores/29/lib",
+   "old": "physical/ref_tile/s81net_rstg/views/dsfd_rstg/dsfd_rstg_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/dsfd_rstg/dsfd_rstg_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p1__t1/hard_cores/35/lib",
+   "old": "physical/s81_die_views/frame_restub_1019/ot_s81_sstn_base566/ot_s81_sstn_base566_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/ot_s81_sstn_base566/ot_s81_sstn_base566_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p1__t1/hard_cores/36/lib",
+   "old": "physical/ref_tile/s81_sstn_payload536/views/ot_s81_sstn_payload536/ot_s81_sstn_payload536_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/ot_s81_sstn_payload536/ot_s81_sstn_payload536_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p1__t1/hard_cores/37/lib",
+   "old": "physical/s81_die_views/frame_restub_1019/ot_s81_sstn_base566/ot_s81_sstn_base566_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/ot_s81_sstn_base566/ot_s81_sstn_base566_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p1__t1/hard_cores/38/lib",
+   "old": "physical/ref_tile/s81_sstn_payload536/views/ot_s81_sstn_payload536/ot_s81_sstn_payload536_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/ot_s81_sstn_payload536/ot_s81_sstn_payload536_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p1__t1/hard_cores/39/lib",
+   "old": "physical/s81_die_views/frame_restub_1019/ot_s81_sstn_base566/ot_s81_sstn_base566_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/ot_s81_sstn_base566/ot_s81_sstn_base566_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p1__t1/hard_cores/40/lib",
+   "old": "physical/ref_tile/s81_sstn_payload536/views/ot_s81_sstn_payload536/ot_s81_sstn_payload536_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/ot_s81_sstn_payload536/ot_s81_sstn_payload536_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p4__t1/hard_cores/0/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_n/views/dsfd_qbank_N/dsfd_qbank_N_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/e1_dsfd_qbank_N_1029/dsfd_qbank_N_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p4__t1/hard_cores/1/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_n/views/dsfd_qbank_N/dsfd_qbank_N_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/e1_dsfd_qbank_N_1029/dsfd_qbank_N_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p4__t1/hard_cores/2/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_n/views/dsfd_qbank_N/dsfd_qbank_N_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/e1_dsfd_qbank_N_1029/dsfd_qbank_N_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p4__t1/hard_cores/3/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_n/views/dsfd_qbank_N/dsfd_qbank_N_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/e1_dsfd_qbank_N_1029/dsfd_qbank_N_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p4__t1/hard_cores/4/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_s/views/dsfd_qbank_S/dsfd_qbank_S_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/dsfd_qbank_S_prov_1101/dsfd_qbank_S_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p4__t1/hard_cores/5/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_s/views/dsfd_qbank_S/dsfd_qbank_S_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/dsfd_qbank_S_prov_1101/dsfd_qbank_S_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p4__t1/hard_cores/6/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_s/views/dsfd_qbank_S/dsfd_qbank_S_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/dsfd_qbank_S_prov_1101/dsfd_qbank_S_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p4__t1/hard_cores/7/lib",
+   "old": "physical/ref_tile/s81fill2_qbank_s/views/dsfd_qbank_S/dsfd_qbank_S_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/dsfd_qbank_S_prov_1101/dsfd_qbank_S_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p4__t1/hard_cores/28/lib",
+   "old": "physical/ref_tile/s81net_rstg/views/dsfd_rstg/dsfd_rstg_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/dsfd_rstg/dsfd_rstg_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p4__t1/hard_cores/29/lib",
+   "old": "physical/ref_tile/s81net_rstg/views/dsfd_rstg/dsfd_rstg_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/dsfd_rstg/dsfd_rstg_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p4__t1/hard_cores/35/lib",
+   "old": "physical/s81_die_views/frame_restub_1019/ot_s81_sstn_base566/ot_s81_sstn_base566_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/ot_s81_sstn_base566/ot_s81_sstn_base566_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p4__t1/hard_cores/36/lib",
+   "old": "physical/ref_tile/s81_sstn_payload536/views/ot_s81_sstn_payload536/ot_s81_sstn_payload536_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/ot_s81_sstn_payload536/ot_s81_sstn_payload536_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p4__t1/hard_cores/37/lib",
+   "old": "physical/s81_die_views/frame_restub_1019/ot_s81_sstn_base566/ot_s81_sstn_base566_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/ot_s81_sstn_base566/ot_s81_sstn_base566_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p4__t1/hard_cores/38/lib",
+   "old": "physical/ref_tile/s81_sstn_payload536/views/ot_s81_sstn_payload536/ot_s81_sstn_payload536_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/ot_s81_sstn_payload536/ot_s81_sstn_payload536_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p4__t1/hard_cores/39/lib",
+   "old": "physical/s81_die_views/frame_restub_1019/ot_s81_sstn_base566/ot_s81_sstn_base566_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/ot_s81_sstn_base566/ot_s81_sstn_base566_tt.lib"
+  },
+  {
+   "op": "replace",
+   "path": "/partition_types/col_h9_r0_p4__t1/hard_cores/40/lib",
+   "old": "physical/ref_tile/s81_sstn_payload536/views/ot_s81_sstn_payload536/ot_s81_sstn_payload536_tt.lib",
+   "value": "physical/die_plan/s81/cores/views/ot_s81_sstn_payload536/ot_s81_sstn_payload536_tt.lib"
+  }
+ ]
+}

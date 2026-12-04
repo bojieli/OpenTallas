@@ -62,13 +62,13 @@ VIEWS = {
     'ot_v41_rom_elem_q_qxpq_w10': 'physical/s81_die_views/q_elem_qs5f_efs_view/ot_v41_rom_elem_q_qxpq_w10',
     'dsfd_cfifo_crs4': 'physical/ref_tile/s81coll_cfifo_crs4/views/dsfd_cfifo_crs4',
     'dsfd_dvrly_276_NS': 'physical/ref_tile/s81dv_rly_276_ns/views/dsfd_dvrly_276_NS',
-    'dsfd_qbank_N': 'physical/ref_tile/s81fill2_qbank_n/views/dsfd_qbank_N',
-    'dsfd_qbank_S': 'physical/ref_tile/s81fill2_qbank_s/views/dsfd_qbank_S',
-    'dsfd_rstg': 'physical/ref_tile/s81net_rstg/views/dsfd_rstg',
+    'dsfd_qbank_N': 'physical/die_plan/s81/cores/views/e1_dsfd_qbank_N_1029',
+    'dsfd_qbank_S': 'physical/die_plan/s81/cores/views/dsfd_qbank_S_prov_1101',
+    'dsfd_rstg': 'physical/die_plan/s81/cores/views/dsfd_rstg',
     'ot_s81_cfg7_seq': 'physical/ref_tile/s81coll_cfg7_seq_pr/views/ot_s81_cfg7_seq',
     'ot_s81_cfg7_seq_bfp': 'physical/ref_tile/s81coll_cfg7_seq_bfp_pr/views/ot_s81_cfg7_seq_bfp',
-    'ot_s81_sstn_base566': 'physical/s81_die_views/frame_restub_1019/ot_s81_sstn_base566',
-    'ot_s81_sstn_payload536': 'physical/ref_tile/s81_sstn_payload536/views/ot_s81_sstn_payload536',
+    'ot_s81_sstn_base566': 'physical/die_plan/s81/cores/views/ot_s81_sstn_base566',
+    'ot_s81_sstn_payload536': 'physical/die_plan/s81/cores/views/ot_s81_sstn_payload536',
 }
 for _n in ('LLd', 'LLfd', 'LLfu', 'NNfd', 'NNfu'):
     VIEWS[f'dsfd_node_{_n}'] = f'physical/ref_tile/s81net_node_{_n.lower()}/views/dsfd_node_{_n}'
