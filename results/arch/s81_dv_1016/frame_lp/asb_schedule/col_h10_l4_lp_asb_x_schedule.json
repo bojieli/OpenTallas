@@ -2,13 +2,13 @@
  "schema": "opentallas.s81.frame_schedule.v1",
  "source_sha256": {
   "physical/die_plan/s81/bind/models/s81_asb_models.sv": "45670499780afd5c72c5b54aab5cbfc17f5d6bb23d7acf1d20837c9b1b18235c",
-  "rtl/dsrom_sys/s81_dv/frame_lp/plan/col_h10_l4_lp_plan_kit.sv": "80b74fb3c9d9338812102aae38b7390d156d679da1cbd91b2c58f20bbd5f4252",
+  "rtl/dsrom_sys/s81_dv/frame_lp/plan/col_h10_l4_lp_plan_kit.sv": "c8deb08db3a94f9b94f05b73a49a9fdc3170ceba10dfb2fb501df74c9930d616",
   "rtl/dsrom_sys/s81_static_net/ot_s81_sstn_payload536.sv": "7467c59d1cad40f3cb3e4146506dd32d7ad8dbb5f0fbd21270c05b0c790d0c0a",
   "rtl/dsrom_sys/s81_static_net/ot_s81_sstn_base566.sv": "b40694f6fdb6a36bd461c5c0b9c436933231ea56d060dc5fbcc7474d5534e3cf",
   "rtl/dsrom_sys/s81_glue/ot_s81_rly.sv": "57f568bf0cde9d0dfcf8ce9c2ffb18818471fd7a6e5ee7a30b806fcb03f905ea",
-  "rtl/common/landed_parent/ot_pl_seam.sv": "cd3e085f3269b200b7726dbc9dbc4c2b72a835de03050ec7f81cfbc2833b3dd4",
-  "rtl/common/landed_parent/ot_pl_land.sv": "4521a15d63df248c84102a986cffb4ae64cfcb61170a0ed95e1a9ea5f227cb54",
-  "rtl/common/landed_parent/ot_pl_land_reset_forest.sv": "892cac6b5d719ef22a801d3d3dfc9a1729785fe1ad6d47953df3a1c069ebf473",
+  "rtl/common/landed_parent/ot_pl_seam.sv": "374a01a6f89dfd21793103e1ce838eba31cd97e791eb93999abc8ca7702d0eea",
+  "rtl/common/landed_parent/ot_pl_land.sv": "bf065fcb43cc1a30a5783813fa5748dc6f6130b27cfb56572d77f3eb492b065c",
+  "rtl/common/landed_parent/ot_pl_land_reset_forest.sv": "17eb061c1ad0b08315ce629c2df8c8bcf960567a1cb80be79dd80b661413f236",
   "rtl/common/landed_parent/ot_pl_land_field_copies.sv": "315329a060fb11d4a2171241d9f4031f36638d4e93857f5d2498e78d4824f2ab",
   "rtl/dsrom_sys/s81_glue/dsfd_rly_masters.sv": "711feddaee9446a08088936e6190d3920a6f5fc74e15da35cb32bcd12460ef6a",
   "rtl/dsrom_sys/s81_glue/dsfd_rly_masters_gen18.sv": "1312d4134029df6d419bdd45757ee17dca41eca738a7bb20199fcb09b9ff4e26",
@@ -21,23 +21,28 @@
   "rtl/dsrom_sys/s81_glue/dsfd_rly_masters_c26l.sv": "6e922cfe663df02ff19aa121aa97dfd4d95c93e37ed38e5b21cfe1d7df5e24de",
   "rtl/lib/ot_reset_sync.sv": "607e5cbb71e4912c3ac966fa555b1be83bf5f0346b41b69411e46a641c4e326a",
   "rtl/dsrom_sys/s81_static_net/gen/dsfd_rstg.sv": "ada4232d19db40c1b47248d40e7bc9bac814e8d9a5631933bcf4b671a869ef12",
-  "rtl/v41rom/ot_v41_rom_elem_q_qxpq_w10.sv": "3aeb9ba257f9d6e89b122d7d3008e1880deb732c1f97f2445aa6686180976387",
-  "rtl/v41die/ot_s81_cfg7_seq_bfp.sv": "6e36b1e26fe71717374dcd09edcefce18d8758ca1b4b19a0a0f79b51b60a4a7c",
-  "rtl/v41die/ot_s81_cfg7_seq.sv": "9acc1f62ca6e800988a420a3fd1335c7b3f65c756831d35d5ae168687a18d714",
+  "rtl/v41rom/ot_v41_rom_elem_q_qxpq_w10_gb_split.sv": "83c48c7224ae862699c5132750bc398ef660a517f2f48cfdfcc27ac580054999",
+  "rtl/v41die/ot_s81_cfg7_seq_bfp.sv": "b41947023b8be641ad4909d5729a094edf0981bb3bd8948b5fe46ff33443fe4f",
+  "rtl/v41die/ot_s81_cfg7_seq.sv": "90817a5f37710d40efadf9af88843c1a9d028027a4d3490f6218d78e93a7d895",
   "physical/asap7_memory_macros_v2/ot_rom_4096x72_m8/ot_rom_4096x72_m8.v": "f9606abe8f228ffbdf8ad3be5380abab6dbb9bac9bdc31af6b76abf99e502e2e",
   "rtl/dsrom_sys/s81_static_net/gen/dsfd_node_NNfu.sv": "7af10d34479d2cbb56a4baf3479bad7cc30f27e06e520cc16f2418e66d11443f",
   "rtl/dsrom_sys/s81_static_net/gen/dsfd_node_NNfd.sv": "4e85c913cc19eac3d9a88c766b4c4aaadbd8a1dbd159ec6ead71353bfe5ef85d",
   "rtl/dsrom_sys/s81_static_net/gen/dsfd_node_LLfu.sv": "699976528bd30ae44b123ae180e392d4eb19bfaf0ae8c5fc8d4137845d88d94e",
   "rtl/dsrom_sys/s81_static_net/gen/dsfd_node_LLfd.sv": "1efb43d0d9d2b3e532a9e599b3500c11a0f1fdeca88ee8490bdbce67aa13adc9",
   "rtl/dsrom_sys/s81_static_net/gen/dsfd_node_LLd.sv": "0c1238dc3f1938dae8fa2ed50f4df5e98c4202f7f78cc513e413761dc396bef9",
-  "rtl/dsrom_sys/s81_die_bind/dsfd_bf_front_roots.sv": "27c5011a850421fb85f3b653e9a07e5165b7544d5c4322dd388e6749635efdde",
+  "rtl/dsrom_sys/s81_die_bind/dsfd_bf_front_roots.sv": "54c30803704601943e827a37263584f505e7546e0c1d8c62a8834031d5e16cf4",
   "rtl/dsrom_sys/s81_die_bind/dsfd_bf_col.sv": "2dc852a281fca190fbfe3ac029ebf67e192340edf66c28e3d7d540e7b00041f3",
-  "rtl/dsrom_sys/s81_dv/land/dsfd_cfifo_crs4.sv": "53c551e78d357b860ba1209961f919ff84af19b6710da123f71fd2b0f4cc3d97",
-  "results/arch/s81_dv_1016/frame_l4_cluster/compiler/col_h10_schedule.json": "b555e38899af46247d2ef979fc5bc4264f3a200a5209d03ce3f54e58731d42b2",
+  "rtl/dsrom_sys/s81_dv/land/dsfd_cfifo_crs4.sv": "44e30c7a2c33a725b2f15ff85f23d2916cf35e3146b0de5db5ed07fb188a4fbd",
+  "physical/die_plan/s81/bind/asbuilt_b178_coll.json": "63a56571efcac9c4bde749868776152cf953f19603413a590db923b2dcadc092",
+  "rtl/dsrom_sys/s81_dv/frame_lp/kit/col_h9_l4_lp_kit_vg.hard_params.json": "e5fc8bec8b1e7f0ee4996377d402ef163326a8c9d74aa791775e5f0ac41739c6",
+  "rtl/dsrom_sys/s81_dv/frame_lp/kit/col_h10_l4_lp_kit_vg.hard_params.json": "78cc3c6612590880e42b2bd6f731590572104f675566e9549f8dda91f7723c7c",
+  "physical/die_plan/s81/bind/inputs/die_b178.v": "48f2488fe1c6c9aa38b267bb2fad5024e120f8650ef0be71933dcec028aa179e",
+  "results/arch/s81_dv_1016/frame_l4_cluster/compiler/col_h10_schedule.json": "8194750fe809d68e0df64bf02e6a091b1bc1c56c8eb1fc82a83d6774da1363e5",
   "rtl/dsrom_sys/s81_dv/frame_lp/plan/col_h10_l4_lp_plan_map.json": "164fedd658ef560c076e139ea2b65aa3bfba7cb0097eacd3aa12cd6cd686522b",
-  "tools/s81_dv/frame_schedule_asb.py": "5c45eecd06e23ddc745ed1785f3189d8099a9658aa03c6fbda6f3ec53b8bd820",
-  "physical/die_plan/s81/die_plan.json": "9101a4f12c38d784151db6392afe2ed401e9cc8888df249c8566f45e231092f9"
+  "tools/s81_dv/frame_schedule_asb.py": "90fa05247235a628e42f0582ff2a3f15d5a134f16a20323d2492aec71e524b22",
+  "physical/die_plan/s81/die_plan.json": "1e6c8da316b8e914d529e120ddc2faa11748f4bd1b8d133097ea9cf706120d0f"
  },
+ "landing_lk": 1170,
  "spec": "results/arch/s81_dv_1016/frame_l4_cluster/compiler/col_h10_spec.json",
  "added_edges_per_crossing": 3,
  "station_inputs": {
@@ -47,8 +52,8 @@
      "paths": [
       {
        "source": "cf.xa",
-       "flat_link_edges": 3,
-       "added_edges": 2
+       "flat_link_edges": 5,
+       "added_edges": 0
       }
      ],
      "aligned": true
@@ -57,8 +62,8 @@
      "paths": [
       {
        "source": "cf.xa",
-       "flat_link_edges": 3,
-       "added_edges": 2
+       "flat_link_edges": 5,
+       "added_edges": 0
       }
      ],
      "aligned": true
@@ -67,8 +72,8 @@
      "paths": [
       {
        "source": "cf.xa",
-       "flat_link_edges": 3,
-       "added_edges": 2
+       "flat_link_edges": 5,
+       "added_edges": 0
       }
      ],
      "aligned": true
@@ -77,8 +82,8 @@
      "paths": [
       {
        "source": "cf.xa",
-       "flat_link_edges": 3,
-       "added_edges": 2
+       "flat_link_edges": 5,
+       "added_edges": 0
       }
      ],
      "aligned": true
@@ -87,8 +92,8 @@
      "paths": [
       {
        "source": "cf.xa",
-       "flat_link_edges": 3,
-       "added_edges": 2
+       "flat_link_edges": 5,
+       "added_edges": 0
       }
      ],
      "aligned": true
@@ -97,18 +102,8 @@
      "paths": [
       {
        "source": "cf.xa",
-       "flat_link_edges": 3,
-       "added_edges": 2
-      }
-     ],
-     "aligned": true
-    },
-    "xs_sv": {
-     "paths": [
-      {
-       "source": "cf.xa",
-       "flat_link_edges": 3,
-       "added_edges": 2
+       "flat_link_edges": 5,
+       "added_edges": 0
       }
      ],
      "aligned": true
@@ -117,8 +112,8 @@
      "paths": [
       {
        "source": "cf.xb",
-       "flat_link_edges": 3,
-       "added_edges": 2
+       "flat_link_edges": 5,
+       "added_edges": 0
       }
      ],
      "aligned": true
@@ -127,8 +122,8 @@
      "paths": [
       {
        "source": "cf.xb",
-       "flat_link_edges": 3,
-       "added_edges": 2
+       "flat_link_edges": 5,
+       "added_edges": 0
       }
      ],
      "aligned": true
@@ -137,23 +132,36 @@
    "control": {
     "go": {
      "source": "cf.cc",
-     "flat_link_edges": 1,
-     "added_edges": 2,
-     "link_edges": 3,
-     "crossings": "as-built RTL trace"
+     "flat_link_edges": 2,
+     "added_edges": 0,
+     "link_edges": 2,
+     "crossings": "as-built RTL trace",
+     "path_edges": 5
     },
     "cfg_v": {
      "source": "cf.cc",
-     "flat_link_edges": 1,
-     "added_edges": 2,
-     "link_edges": 3,
-     "crossings": "as-built RTL trace"
+     "flat_link_edges": 2,
+     "added_edges": 0,
+     "link_edges": 2,
+     "crossings": "as-built RTL trace",
+     "path_edges": 5
+    },
+    "go_tag": {
+     "source": "cf.cc",
+     "flat_link_edges": 0,
+     "added_edges": 0,
+     "link_edges": 0,
+     "crossings": "as-built RTL trace",
+     "path_edges": 3
     }
    },
    "added_edges": [
-    2
+    0
    ],
-   "all_x_inputs_equal_added_edges": true
+   "all_x_inputs_equal_added_edges": true,
+   "go_boundary_edges": 1,
+   "required_go_issue_advance_edges": 1,
+   "native_provider_qualified": false
   },
   "e2": {
    "inputs": {
@@ -161,8 +169,8 @@
      "paths": [
       {
        "source": "cf.xa",
-       "flat_link_edges": 3,
-       "added_edges": 2
+       "flat_link_edges": 5,
+       "added_edges": 0
       }
      ],
      "aligned": true
@@ -171,8 +179,8 @@
      "paths": [
       {
        "source": "cf.xa",
-       "flat_link_edges": 3,
-       "added_edges": 2
+       "flat_link_edges": 5,
+       "added_edges": 0
       }
      ],
      "aligned": true
@@ -181,8 +189,8 @@
      "paths": [
       {
        "source": "cf.xa",
-       "flat_link_edges": 3,
-       "added_edges": 2
+       "flat_link_edges": 5,
+       "added_edges": 0
       }
      ],
      "aligned": true
@@ -191,8 +199,8 @@
      "paths": [
       {
        "source": "cf.xa",
-       "flat_link_edges": 3,
-       "added_edges": 2
+       "flat_link_edges": 5,
+       "added_edges": 0
       }
      ],
      "aligned": true
@@ -201,8 +209,8 @@
      "paths": [
       {
        "source": "cf.xa",
-       "flat_link_edges": 3,
-       "added_edges": 2
+       "flat_link_edges": 5,
+       "added_edges": 0
       }
      ],
      "aligned": true
@@ -211,18 +219,8 @@
      "paths": [
       {
        "source": "cf.xa",
-       "flat_link_edges": 3,
-       "added_edges": 2
-      }
-     ],
-     "aligned": true
-    },
-    "xs_sv": {
-     "paths": [
-      {
-       "source": "cf.xa",
-       "flat_link_edges": 3,
-       "added_edges": 2
+       "flat_link_edges": 5,
+       "added_edges": 0
       }
      ],
      "aligned": true
@@ -231,8 +229,8 @@
      "paths": [
       {
        "source": "cf.xb",
-       "flat_link_edges": 3,
-       "added_edges": 2
+       "flat_link_edges": 5,
+       "added_edges": 0
       }
      ],
      "aligned": true
@@ -241,8 +239,8 @@
      "paths": [
       {
        "source": "cf.xb",
-       "flat_link_edges": 3,
-       "added_edges": 2
+       "flat_link_edges": 5,
+       "added_edges": 0
       }
      ],
      "aligned": true
@@ -251,23 +249,36 @@
    "control": {
     "go": {
      "source": "cf.cc",
-     "flat_link_edges": 1,
-     "added_edges": 2,
-     "link_edges": 3,
-     "crossings": "as-built RTL trace"
+     "flat_link_edges": 2,
+     "added_edges": 0,
+     "link_edges": 2,
+     "crossings": "as-built RTL trace",
+     "path_edges": 5
     },
     "cfg_v": {
      "source": "cf.cc",
-     "flat_link_edges": 1,
-     "added_edges": 2,
-     "link_edges": 3,
-     "crossings": "as-built RTL trace"
+     "flat_link_edges": 2,
+     "added_edges": 0,
+     "link_edges": 2,
+     "crossings": "as-built RTL trace",
+     "path_edges": 5
+    },
+    "go_tag": {
+     "source": "cf.cc",
+     "flat_link_edges": 0,
+     "added_edges": 0,
+     "link_edges": 0,
+     "crossings": "as-built RTL trace",
+     "path_edges": 3
     }
    },
    "added_edges": [
-    2
+    0
    ],
-   "all_x_inputs_equal_added_edges": true
+   "all_x_inputs_equal_added_edges": true,
+   "go_boundary_edges": 1,
+   "required_go_issue_advance_edges": 1,
+   "native_provider_qualified": false
   },
   "e3": {
    "inputs": {
@@ -275,8 +286,8 @@
      "paths": [
       {
        "source": "cf.xa",
-       "flat_link_edges": 7,
-       "added_edges": 4
+       "flat_link_edges": 11,
+       "added_edges": 0
       }
      ],
      "aligned": true
@@ -285,8 +296,8 @@
      "paths": [
       {
        "source": "cf.xa",
-       "flat_link_edges": 7,
-       "added_edges": 4
+       "flat_link_edges": 11,
+       "added_edges": 0
       }
      ],
      "aligned": true
@@ -295,8 +306,8 @@
      "paths": [
       {
        "source": "cf.xa",
-       "flat_link_edges": 7,
-       "added_edges": 4
+       "flat_link_edges": 11,
+       "added_edges": 0
       }
      ],
      "aligned": true
@@ -305,8 +316,8 @@
      "paths": [
       {
        "source": "cf.xa",
-       "flat_link_edges": 7,
-       "added_edges": 4
+       "flat_link_edges": 11,
+       "added_edges": 0
       }
      ],
      "aligned": true
@@ -315,8 +326,8 @@
      "paths": [
       {
        "source": "cf.xa",
-       "flat_link_edges": 7,
-       "added_edges": 4
+       "flat_link_edges": 11,
+       "added_edges": 0
       }
      ],
      "aligned": true
@@ -325,18 +336,8 @@
      "paths": [
       {
        "source": "cf.xa",
-       "flat_link_edges": 7,
-       "added_edges": 4
-      }
-     ],
-     "aligned": true
-    },
-    "xs_sv": {
-     "paths": [
-      {
-       "source": "cf.xa",
-       "flat_link_edges": 7,
-       "added_edges": 4
+       "flat_link_edges": 11,
+       "added_edges": 0
       }
      ],
      "aligned": true
@@ -345,8 +346,8 @@
      "paths": [
       {
        "source": "cf.xb",
-       "flat_link_edges": 7,
-       "added_edges": 4
+       "flat_link_edges": 11,
+       "added_edges": 0
       }
      ],
      "aligned": true
@@ -355,8 +356,8 @@
      "paths": [
       {
        "source": "cf.xb",
-       "flat_link_edges": 7,
-       "added_edges": 4
+       "flat_link_edges": 11,
+       "added_edges": 0
       }
      ],
      "aligned": true
@@ -365,23 +366,36 @@
    "control": {
     "go": {
      "source": "cf.cc",
-     "flat_link_edges": 1,
-     "added_edges": 4,
-     "link_edges": 5,
-     "crossings": "as-built RTL trace"
+     "flat_link_edges": 2,
+     "added_edges": 0,
+     "link_edges": 2,
+     "crossings": "as-built RTL trace",
+     "path_edges": 11
     },
     "cfg_v": {
      "source": "cf.cc",
-     "flat_link_edges": 1,
-     "added_edges": 4,
-     "link_edges": 5,
-     "crossings": "as-built RTL trace"
+     "flat_link_edges": 2,
+     "added_edges": 0,
+     "link_edges": 2,
+     "crossings": "as-built RTL trace",
+     "path_edges": 11
+    },
+    "go_tag": {
+     "source": "cf.cc",
+     "flat_link_edges": 0,
+     "added_edges": 0,
+     "link_edges": 0,
+     "crossings": "as-built RTL trace",
+     "path_edges": 9
     }
    },
    "added_edges": [
-    4
+    0
    ],
-   "all_x_inputs_equal_added_edges": true
+   "all_x_inputs_equal_added_edges": true,
+   "go_boundary_edges": 1,
+   "required_go_issue_advance_edges": 1,
+   "native_provider_qualified": false
   },
   "e4": {
    "inputs": {
@@ -389,8 +403,8 @@
      "paths": [
       {
        "source": "cf.xa",
-       "flat_link_edges": 7,
-       "added_edges": 4
+       "flat_link_edges": 11,
+       "added_edges": 0
       }
      ],
      "aligned": true
@@ -399,8 +413,8 @@
      "paths": [
       {
        "source": "cf.xa",
-       "flat_link_edges": 7,
-       "added_edges": 4
+       "flat_link_edges": 11,
+       "added_edges": 0
       }
      ],
      "aligned": true
@@ -409,8 +423,8 @@
      "paths": [
       {
        "source": "cf.xa",
-       "flat_link_edges": 7,
-       "added_edges": 4
+       "flat_link_edges": 11,
+       "added_edges": 0
       }
      ],
      "aligned": true
@@ -419,8 +433,8 @@
      "paths": [
       {
        "source": "cf.xa",
-       "flat_link_edges": 7,
-       "added_edges": 4
+       "flat_link_edges": 11,
+       "added_edges": 0
       }
      ],
      "aligned": true
@@ -429,8 +443,8 @@
      "paths": [
       {
        "source": "cf.xa",
-       "flat_link_edges": 7,
-       "added_edges": 4
+       "flat_link_edges": 11,
+       "added_edges": 0
       }
      ],
      "aligned": true
@@ -439,18 +453,8 @@
      "paths": [
       {
        "source": "cf.xa",
-       "flat_link_edges": 7,
-       "added_edges": 4
-      }
-     ],
-     "aligned": true
-    },
-    "xs_sv": {
-     "paths": [
-      {
-       "source": "cf.xa",
-       "flat_link_edges": 7,
-       "added_edges": 4
+       "flat_link_edges": 11,
+       "added_edges": 0
       }
      ],
      "aligned": true
@@ -459,8 +463,8 @@
      "paths": [
       {
        "source": "cf.xb",
-       "flat_link_edges": 7,
-       "added_edges": 4
+       "flat_link_edges": 11,
+       "added_edges": 0
       }
      ],
      "aligned": true
@@ -469,8 +473,8 @@
      "paths": [
       {
        "source": "cf.xb",
-       "flat_link_edges": 7,
-       "added_edges": 4
+       "flat_link_edges": 11,
+       "added_edges": 0
       }
      ],
      "aligned": true
@@ -479,23 +483,36 @@
    "control": {
     "go": {
      "source": "cf.cc",
-     "flat_link_edges": 1,
-     "added_edges": 4,
-     "link_edges": 5,
-     "crossings": "as-built RTL trace"
+     "flat_link_edges": 2,
+     "added_edges": 0,
+     "link_edges": 2,
+     "crossings": "as-built RTL trace",
+     "path_edges": 11
     },
     "cfg_v": {
      "source": "cf.cc",
-     "flat_link_edges": 1,
-     "added_edges": 4,
-     "link_edges": 5,
-     "crossings": "as-built RTL trace"
+     "flat_link_edges": 2,
+     "added_edges": 0,
+     "link_edges": 2,
+     "crossings": "as-built RTL trace",
+     "path_edges": 11
+    },
+    "go_tag": {
+     "source": "cf.cc",
+     "flat_link_edges": 0,
+     "added_edges": 0,
+     "link_edges": 0,
+     "crossings": "as-built RTL trace",
+     "path_edges": 9
     }
    },
    "added_edges": [
-    4
+    0
    ],
-   "all_x_inputs_equal_added_edges": true
+   "all_x_inputs_equal_added_edges": true,
+   "go_boundary_edges": 1,
+   "required_go_issue_advance_edges": 1,
+   "native_provider_qualified": false
   },
   "e6": {
    "inputs": {
@@ -503,8 +520,8 @@
      "paths": [
       {
        "source": "cf.xa",
-       "flat_link_edges": 11,
-       "added_edges": 9
+       "flat_link_edges": 17,
+       "added_edges": 3
       }
      ],
      "aligned": true
@@ -513,8 +530,8 @@
      "paths": [
       {
        "source": "cf.xa",
-       "flat_link_edges": 11,
-       "added_edges": 9
+       "flat_link_edges": 17,
+       "added_edges": 3
       }
      ],
      "aligned": true
@@ -523,8 +540,8 @@
      "paths": [
       {
        "source": "cf.xa",
-       "flat_link_edges": 11,
-       "added_edges": 9
+       "flat_link_edges": 17,
+       "added_edges": 3
       }
      ],
      "aligned": true
@@ -533,8 +550,8 @@
      "paths": [
       {
        "source": "cf.xa",
-       "flat_link_edges": 11,
-       "added_edges": 9
+       "flat_link_edges": 17,
+       "added_edges": 3
       }
      ],
      "aligned": true
@@ -543,8 +560,8 @@
      "paths": [
       {
        "source": "cf.xa",
-       "flat_link_edges": 11,
-       "added_edges": 9
+       "flat_link_edges": 17,
+       "added_edges": 3
       }
      ],
      "aligned": true
@@ -553,18 +570,8 @@
      "paths": [
       {
        "source": "cf.xa",
-       "flat_link_edges": 11,
-       "added_edges": 9
-      }
-     ],
-     "aligned": true
-    },
-    "xs_sv": {
-     "paths": [
-      {
-       "source": "cf.xa",
-       "flat_link_edges": 11,
-       "added_edges": 9
+       "flat_link_edges": 17,
+       "added_edges": 3
       }
      ],
      "aligned": true
@@ -573,8 +580,8 @@
      "paths": [
       {
        "source": "cf.xb",
-       "flat_link_edges": 11,
-       "added_edges": 9
+       "flat_link_edges": 17,
+       "added_edges": 3
       }
      ],
      "aligned": true
@@ -583,8 +590,8 @@
      "paths": [
       {
        "source": "cf.xb",
-       "flat_link_edges": 11,
-       "added_edges": 9
+       "flat_link_edges": 17,
+       "added_edges": 3
       }
      ],
      "aligned": true
@@ -593,23 +600,36 @@
    "control": {
     "go": {
      "source": "cf.cc",
-     "flat_link_edges": 1,
-     "added_edges": 9,
-     "link_edges": 10,
-     "crossings": "as-built RTL trace"
+     "flat_link_edges": 2,
+     "added_edges": 3,
+     "link_edges": 5,
+     "crossings": "as-built RTL trace",
+     "path_edges": 17
     },
     "cfg_v": {
      "source": "cf.cc",
-     "flat_link_edges": 1,
-     "added_edges": 9,
-     "link_edges": 10,
-     "crossings": "as-built RTL trace"
+     "flat_link_edges": 2,
+     "added_edges": 3,
+     "link_edges": 5,
+     "crossings": "as-built RTL trace",
+     "path_edges": 17
+    },
+    "go_tag": {
+     "source": "cf.cc",
+     "flat_link_edges": 0,
+     "added_edges": 3,
+     "link_edges": 3,
+     "crossings": "as-built RTL trace",
+     "path_edges": 15
     }
    },
    "added_edges": [
-    9
+    3
    ],
-   "all_x_inputs_equal_added_edges": true
+   "all_x_inputs_equal_added_edges": true,
+   "go_boundary_edges": 1,
+   "required_go_issue_advance_edges": 1,
+   "native_provider_qualified": false
   },
   "e7": {
    "inputs": {
@@ -617,8 +637,8 @@
      "paths": [
       {
        "source": "cf.xa",
-       "flat_link_edges": 11,
-       "added_edges": 9
+       "flat_link_edges": 17,
+       "added_edges": 3
       }
      ],
      "aligned": true
@@ -627,8 +647,8 @@
      "paths": [
       {
        "source": "cf.xa",
-       "flat_link_edges": 11,
-       "added_edges": 9
+       "flat_link_edges": 17,
+       "added_edges": 3
       }
      ],
      "aligned": true
@@ -637,8 +657,8 @@
      "paths": [
       {
        "source": "cf.xa",
-       "flat_link_edges": 11,
-       "added_edges": 9
+       "flat_link_edges": 17,
+       "added_edges": 3
       }
      ],
      "aligned": true
@@ -647,8 +667,8 @@
      "paths": [
       {
        "source": "cf.xa",
-       "flat_link_edges": 11,
-       "added_edges": 9
+       "flat_link_edges": 17,
+       "added_edges": 3
       }
      ],
      "aligned": true
@@ -657,8 +677,8 @@
      "paths": [
       {
        "source": "cf.xa",
-       "flat_link_edges": 11,
-       "added_edges": 9
+       "flat_link_edges": 17,
+       "added_edges": 3
       }
      ],
      "aligned": true
@@ -667,18 +687,8 @@
      "paths": [
       {
        "source": "cf.xa",
-       "flat_link_edges": 11,
-       "added_edges": 9
-      }
-     ],
-     "aligned": true
-    },
-    "xs_sv": {
-     "paths": [
-      {
-       "source": "cf.xa",
-       "flat_link_edges": 11,
-       "added_edges": 9
+       "flat_link_edges": 17,
+       "added_edges": 3
       }
      ],
      "aligned": true
@@ -687,8 +697,8 @@
      "paths": [
       {
        "source": "cf.xb",
-       "flat_link_edges": 11,
-       "added_edges": 9
+       "flat_link_edges": 17,
+       "added_edges": 3
       }
      ],
      "aligned": true
@@ -697,8 +707,8 @@
      "paths": [
       {
        "source": "cf.xb",
-       "flat_link_edges": 11,
-       "added_edges": 9
+       "flat_link_edges": 17,
+       "added_edges": 3
       }
      ],
      "aligned": true
@@ -707,23 +717,36 @@
    "control": {
     "go": {
      "source": "cf.cc",
-     "flat_link_edges": 1,
-     "added_edges": 9,
-     "link_edges": 10,
-     "crossings": "as-built RTL trace"
+     "flat_link_edges": 2,
+     "added_edges": 3,
+     "link_edges": 5,
+     "crossings": "as-built RTL trace",
+     "path_edges": 17
     },
     "cfg_v": {
      "source": "cf.cc",
-     "flat_link_edges": 1,
-     "added_edges": 9,
-     "link_edges": 10,
-     "crossings": "as-built RTL trace"
+     "flat_link_edges": 2,
+     "added_edges": 3,
+     "link_edges": 5,
+     "crossings": "as-built RTL trace",
+     "path_edges": 17
+    },
+    "go_tag": {
+     "source": "cf.cc",
+     "flat_link_edges": 0,
+     "added_edges": 3,
+     "link_edges": 3,
+     "crossings": "as-built RTL trace",
+     "path_edges": 15
     }
    },
    "added_edges": [
-    9
+    3
    ],
-   "all_x_inputs_equal_added_edges": true
+   "all_x_inputs_equal_added_edges": true,
+   "go_boundary_edges": 1,
+   "required_go_issue_advance_edges": 1,
+   "native_provider_qualified": false
   },
   "e8": {
    "inputs": {
@@ -731,8 +754,8 @@
      "paths": [
       {
        "source": "cf.xa",
-       "flat_link_edges": 13,
-       "added_edges": 10
+       "flat_link_edges": 20,
+       "added_edges": 3
       }
      ],
      "aligned": true
@@ -741,8 +764,8 @@
      "paths": [
       {
        "source": "cf.xa",
-       "flat_link_edges": 13,
-       "added_edges": 10
+       "flat_link_edges": 20,
+       "added_edges": 3
       }
      ],
      "aligned": true
@@ -751,8 +774,8 @@
      "paths": [
       {
        "source": "cf.xa",
-       "flat_link_edges": 13,
-       "added_edges": 10
+       "flat_link_edges": 20,
+       "added_edges": 3
       }
      ],
      "aligned": true
@@ -761,8 +784,8 @@
      "paths": [
       {
        "source": "cf.xa",
-       "flat_link_edges": 13,
-       "added_edges": 10
+       "flat_link_edges": 20,
+       "added_edges": 3
       }
      ],
      "aligned": true
@@ -771,8 +794,8 @@
      "paths": [
       {
        "source": "cf.xa",
-       "flat_link_edges": 13,
-       "added_edges": 10
+       "flat_link_edges": 20,
+       "added_edges": 3
       }
      ],
      "aligned": true
@@ -781,18 +804,8 @@
      "paths": [
       {
        "source": "cf.xa",
-       "flat_link_edges": 13,
-       "added_edges": 10
-      }
-     ],
-     "aligned": true
-    },
-    "xs_sv": {
-     "paths": [
-      {
-       "source": "cf.xa",
-       "flat_link_edges": 13,
-       "added_edges": 10
+       "flat_link_edges": 20,
+       "added_edges": 3
       }
      ],
      "aligned": true
@@ -801,8 +814,8 @@
      "paths": [
       {
        "source": "cf.xb",
-       "flat_link_edges": 13,
-       "added_edges": 10
+       "flat_link_edges": 20,
+       "added_edges": 3
       }
      ],
      "aligned": true
@@ -811,8 +824,8 @@
      "paths": [
       {
        "source": "cf.xb",
-       "flat_link_edges": 13,
-       "added_edges": 10
+       "flat_link_edges": 20,
+       "added_edges": 3
       }
      ],
      "aligned": true
@@ -821,23 +834,36 @@
    "control": {
     "go": {
      "source": "cf.cc",
-     "flat_link_edges": 1,
-     "added_edges": 10,
-     "link_edges": 11,
-     "crossings": "as-built RTL trace"
+     "flat_link_edges": 2,
+     "added_edges": 3,
+     "link_edges": 5,
+     "crossings": "as-built RTL trace",
+     "path_edges": 20
     },
     "cfg_v": {
      "source": "cf.cc",
-     "flat_link_edges": 1,
-     "added_edges": 10,
-     "link_edges": 11,
-     "crossings": "as-built RTL trace"
+     "flat_link_edges": 2,
+     "added_edges": 3,
+     "link_edges": 5,
+     "crossings": "as-built RTL trace",
+     "path_edges": 20
+    },
+    "go_tag": {
+     "source": "cf.cc",
+     "flat_link_edges": 0,
+     "added_edges": 3,
+     "link_edges": 3,
+     "crossings": "as-built RTL trace",
+     "path_edges": 18
     }
    },
    "added_edges": [
-    10
+    3
    ],
-   "all_x_inputs_equal_added_edges": true
+   "all_x_inputs_equal_added_edges": true,
+   "go_boundary_edges": 1,
+   "required_go_issue_advance_edges": 1,
+   "native_provider_qualified": false
   },
   "e9": {
    "inputs": {
@@ -845,8 +871,8 @@
      "paths": [
       {
        "source": "cf.xa",
-       "flat_link_edges": 13,
-       "added_edges": 10
+       "flat_link_edges": 20,
+       "added_edges": 3
       }
      ],
      "aligned": true
@@ -855,8 +881,8 @@
      "paths": [
       {
        "source": "cf.xa",
-       "flat_link_edges": 13,
-       "added_edges": 10
+       "flat_link_edges": 20,
+       "added_edges": 3
       }
      ],
      "aligned": true
@@ -865,8 +891,8 @@
      "paths": [
       {
        "source": "cf.xa",
-       "flat_link_edges": 13,
-       "added_edges": 10
+       "flat_link_edges": 20,
+       "added_edges": 3
       }
      ],
      "aligned": true
@@ -875,8 +901,8 @@
      "paths": [
       {
        "source": "cf.xa",
-       "flat_link_edges": 13,
-       "added_edges": 10
+       "flat_link_edges": 20,
+       "added_edges": 3
       }
      ],
      "aligned": true
@@ -885,8 +911,8 @@
      "paths": [
       {
        "source": "cf.xa",
-       "flat_link_edges": 13,
-       "added_edges": 10
+       "flat_link_edges": 20,
+       "added_edges": 3
       }
      ],
      "aligned": true
@@ -895,18 +921,8 @@
      "paths": [
       {
        "source": "cf.xa",
-       "flat_link_edges": 13,
-       "added_edges": 10
-      }
-     ],
-     "aligned": true
-    },
-    "xs_sv": {
-     "paths": [
-      {
-       "source": "cf.xa",
-       "flat_link_edges": 13,
-       "added_edges": 10
+       "flat_link_edges": 20,
+       "added_edges": 3
       }
      ],
      "aligned": true
@@ -915,8 +931,8 @@
      "paths": [
       {
        "source": "cf.xb",
-       "flat_link_edges": 13,
-       "added_edges": 10
+       "flat_link_edges": 20,
+       "added_edges": 3
       }
      ],
      "aligned": true
@@ -925,8 +941,8 @@
      "paths": [
       {
        "source": "cf.xb",
-       "flat_link_edges": 13,
-       "added_edges": 10
+       "flat_link_edges": 20,
+       "added_edges": 3
       }
      ],
      "aligned": true
@@ -935,23 +951,36 @@
    "control": {
     "go": {
      "source": "cf.cc",
-     "flat_link_edges": 1,
-     "added_edges": 10,
-     "link_edges": 11,
-     "crossings": "as-built RTL trace"
+     "flat_link_edges": 2,
+     "added_edges": 3,
+     "link_edges": 5,
+     "crossings": "as-built RTL trace",
+     "path_edges": 20
     },
     "cfg_v": {
      "source": "cf.cc",
-     "flat_link_edges": 1,
-     "added_edges": 10,
-     "link_edges": 11,
-     "crossings": "as-built RTL trace"
+     "flat_link_edges": 2,
+     "added_edges": 3,
+     "link_edges": 5,
+     "crossings": "as-built RTL trace",
+     "path_edges": 20
+    },
+    "go_tag": {
+     "source": "cf.cc",
+     "flat_link_edges": 0,
+     "added_edges": 3,
+     "link_edges": 3,
+     "crossings": "as-built RTL trace",
+     "path_edges": 18
     }
    },
    "added_edges": [
-    10
+    3
    ],
-   "all_x_inputs_equal_added_edges": true
+   "all_x_inputs_equal_added_edges": true,
+   "go_boundary_edges": 1,
+   "required_go_issue_advance_edges": 1,
+   "native_provider_qualified": false
   },
   "e11": {
    "inputs": {
@@ -959,8 +988,8 @@
      "paths": [
       {
        "source": "cf.xa",
-       "flat_link_edges": 17,
-       "added_edges": 15
+       "flat_link_edges": 26,
+       "added_edges": 6
       }
      ],
      "aligned": true
@@ -969,8 +998,8 @@
      "paths": [
       {
        "source": "cf.xa",
-       "flat_link_edges": 17,
-       "added_edges": 15
+       "flat_link_edges": 26,
+       "added_edges": 6
       }
      ],
      "aligned": true
@@ -979,8 +1008,8 @@
      "paths": [
       {
        "source": "cf.xa",
-       "flat_link_edges": 17,
-       "added_edges": 15
+       "flat_link_edges": 26,
+       "added_edges": 6
       }
      ],
      "aligned": true
@@ -989,8 +1018,8 @@
      "paths": [
       {
        "source": "cf.xa",
-       "flat_link_edges": 17,
-       "added_edges": 15
+       "flat_link_edges": 26,
+       "added_edges": 6
       }
      ],
      "aligned": true
@@ -999,8 +1028,8 @@
      "paths": [
       {
        "source": "cf.xa",
-       "flat_link_edges": 17,
-       "added_edges": 15
+       "flat_link_edges": 26,
+       "added_edges": 6
       }
      ],
      "aligned": true
@@ -1009,18 +1038,8 @@
      "paths": [
       {
        "source": "cf.xa",
-       "flat_link_edges": 17,
-       "added_edges": 15
-      }
-     ],
-     "aligned": true
-    },
-    "xs_sv": {
-     "paths": [
-      {
-       "source": "cf.xa",
-       "flat_link_edges": 17,
-       "added_edges": 15
+       "flat_link_edges": 26,
+       "added_edges": 6
       }
      ],
      "aligned": true
@@ -1029,8 +1048,8 @@
      "paths": [
       {
        "source": "cf.xb",
-       "flat_link_edges": 17,
-       "added_edges": 15
+       "flat_link_edges": 26,
+       "added_edges": 6
       }
      ],
      "aligned": true
@@ -1039,8 +1058,8 @@
      "paths": [
       {
        "source": "cf.xb",
-       "flat_link_edges": 17,
-       "added_edges": 15
+       "flat_link_edges": 26,
+       "added_edges": 6
       }
      ],
      "aligned": true
@@ -1049,23 +1068,36 @@
    "control": {
     "go": {
      "source": "cf.cc",
-     "flat_link_edges": 1,
-     "added_edges": 15,
-     "link_edges": 16,
-     "crossings": "as-built RTL trace"
+     "flat_link_edges": 2,
+     "added_edges": 6,
+     "link_edges": 8,
+     "crossings": "as-built RTL trace",
+     "path_edges": 26
     },
     "cfg_v": {
      "source": "cf.cc",
-     "flat_link_edges": 1,
-     "added_edges": 15,
-     "link_edges": 16,
-     "crossings": "as-built RTL trace"
+     "flat_link_edges": 2,
+     "added_edges": 6,
+     "link_edges": 8,
+     "crossings": "as-built RTL trace",
+     "path_edges": 26
+    },
+    "go_tag": {
+     "source": "cf.cc",
+     "flat_link_edges": 0,
+     "added_edges": 6,
+     "link_edges": 6,
+     "crossings": "as-built RTL trace",
+     "path_edges": 24
     }
    },
    "added_edges": [
-    15
+    6
    ],
-   "all_x_inputs_equal_added_edges": true
+   "all_x_inputs_equal_added_edges": true,
+   "go_boundary_edges": 1,
+   "required_go_issue_advance_edges": 1,
+   "native_provider_qualified": false
   },
   "e12": {
    "inputs": {
@@ -1073,8 +1105,8 @@
      "paths": [
       {
        "source": "cf.xa",
-       "flat_link_edges": 17,
-       "added_edges": 15
+       "flat_link_edges": 26,
+       "added_edges": 6
       }
      ],
      "aligned": true
@@ -1083,8 +1115,8 @@
      "paths": [
       {
        "source": "cf.xa",
-       "flat_link_edges": 17,
-       "added_edges": 15
+       "flat_link_edges": 26,
+       "added_edges": 6
       }
      ],
      "aligned": true
@@ -1093,8 +1125,8 @@
      "paths": [
       {
        "source": "cf.xa",
-       "flat_link_edges": 17,
-       "added_edges": 15
+       "flat_link_edges": 26,
+       "added_edges": 6
       }
      ],
      "aligned": true
@@ -1103,8 +1135,8 @@
      "paths": [
       {
        "source": "cf.xa",
-       "flat_link_edges": 17,
-       "added_edges": 15
+       "flat_link_edges": 26,
+       "added_edges": 6
       }
      ],
      "aligned": true
@@ -1113,8 +1145,8 @@
      "paths": [
       {
        "source": "cf.xa",
-       "flat_link_edges": 17,
-       "added_edges": 15
+       "flat_link_edges": 26,
+       "added_edges": 6
       }
      ],
      "aligned": true
@@ -1123,18 +1155,8 @@
      "paths": [
       {
        "source": "cf.xa",
-       "flat_link_edges": 17,
-       "added_edges": 15
-      }
-     ],
-     "aligned": true
-    },
-    "xs_sv": {
-     "paths": [
-      {
-       "source": "cf.xa",
-       "flat_link_edges": 17,
-       "added_edges": 15
+       "flat_link_edges": 26,
+       "added_edges": 6
       }
      ],
      "aligned": true
@@ -1143,8 +1165,8 @@
      "paths": [
       {
        "source": "cf.xb",
-       "flat_link_edges": 17,
-       "added_edges": 15
+       "flat_link_edges": 26,
+       "added_edges": 6
       }
      ],
      "aligned": true
@@ -1153,8 +1175,8 @@
      "paths": [
       {
        "source": "cf.xb",
-       "flat_link_edges": 17,
-       "added_edges": 15
+       "flat_link_edges": 26,
+       "added_edges": 6
       }
      ],
      "aligned": true
@@ -1163,23 +1185,36 @@
    "control": {
     "go": {
      "source": "cf.cc",
-     "flat_link_edges": 1,
-     "added_edges": 15,
-     "link_edges": 16,
-     "crossings": "as-built RTL trace"
+     "flat_link_edges": 2,
+     "added_edges": 6,
+     "link_edges": 8,
+     "crossings": "as-built RTL trace",
+     "path_edges": 26
     },
     "cfg_v": {
      "source": "cf.cc",
-     "flat_link_edges": 1,
-     "added_edges": 15,
-     "link_edges": 16,
-     "crossings": "as-built RTL trace"
+     "flat_link_edges": 2,
+     "added_edges": 6,
+     "link_edges": 8,
+     "crossings": "as-built RTL trace",
+     "path_edges": 26
+    },
+    "go_tag": {
+     "source": "cf.cc",
+     "flat_link_edges": 0,
+     "added_edges": 6,
+     "link_edges": 6,
+     "crossings": "as-built RTL trace",
+     "path_edges": 24
     }
    },
    "added_edges": [
-    15
+    6
    ],
-   "all_x_inputs_equal_added_edges": true
+   "all_x_inputs_equal_added_edges": true,
+   "go_boundary_edges": 1,
+   "required_go_issue_advance_edges": 1,
+   "native_provider_qualified": false
   },
   "e13": {
    "inputs": {
@@ -1187,8 +1222,8 @@
      "paths": [
       {
        "source": "cf.xa",
-       "flat_link_edges": 19,
-       "added_edges": 16
+       "flat_link_edges": 29,
+       "added_edges": 6
       }
      ],
      "aligned": true
@@ -1197,8 +1232,8 @@
      "paths": [
       {
        "source": "cf.xa",
-       "flat_link_edges": 19,
-       "added_edges": 16
+       "flat_link_edges": 29,
+       "added_edges": 6
       }
      ],
      "aligned": true
@@ -1207,8 +1242,8 @@
      "paths": [
       {
        "source": "cf.xa",
-       "flat_link_edges": 19,
-       "added_edges": 16
+       "flat_link_edges": 29,
+       "added_edges": 6
       }
      ],
      "aligned": true
@@ -1217,8 +1252,8 @@
      "paths": [
       {
        "source": "cf.xa",
-       "flat_link_edges": 19,
-       "added_edges": 16
+       "flat_link_edges": 29,
+       "added_edges": 6
       }
      ],
      "aligned": true
@@ -1227,8 +1262,8 @@
      "paths": [
       {
        "source": "cf.xa",
-       "flat_link_edges": 19,
-       "added_edges": 16
+       "flat_link_edges": 29,
+       "added_edges": 6
       }
      ],
      "aligned": true
@@ -1237,18 +1272,8 @@
      "paths": [
       {
        "source": "cf.xa",
-       "flat_link_edges": 19,
-       "added_edges": 16
-      }
-     ],
-     "aligned": true
-    },
-    "xs_sv": {
-     "paths": [
-      {
-       "source": "cf.xa",
-       "flat_link_edges": 19,
-       "added_edges": 16
+       "flat_link_edges": 29,
+       "added_edges": 6
       }
      ],
      "aligned": true
@@ -1257,8 +1282,8 @@
      "paths": [
       {
        "source": "cf.xb",
-       "flat_link_edges": 19,
-       "added_edges": 16
+       "flat_link_edges": 29,
+       "added_edges": 6
       }
      ],
      "aligned": true
@@ -1267,8 +1292,8 @@
      "paths": [
       {
        "source": "cf.xb",
-       "flat_link_edges": 19,
-       "added_edges": 16
+       "flat_link_edges": 29,
+       "added_edges": 6
       }
      ],
      "aligned": true
@@ -1277,23 +1302,36 @@
    "control": {
     "go": {
      "source": "cf.cc",
-     "flat_link_edges": 1,
-     "added_edges": 16,
-     "link_edges": 17,
-     "crossings": "as-built RTL trace"
+     "flat_link_edges": 2,
+     "added_edges": 6,
+     "link_edges": 8,
+     "crossings": "as-built RTL trace",
+     "path_edges": 29
     },
     "cfg_v": {
      "source": "cf.cc",
-     "flat_link_edges": 1,
-     "added_edges": 16,
-     "link_edges": 17,
-     "crossings": "as-built RTL trace"
+     "flat_link_edges": 2,
+     "added_edges": 6,
+     "link_edges": 8,
+     "crossings": "as-built RTL trace",
+     "path_edges": 29
+    },
+    "go_tag": {
+     "source": "cf.cc",
+     "flat_link_edges": 0,
+     "added_edges": 6,
+     "link_edges": 6,
+     "crossings": "as-built RTL trace",
+     "path_edges": 27
     }
    },
    "added_edges": [
-    16
+    6
    ],
-   "all_x_inputs_equal_added_edges": true
+   "all_x_inputs_equal_added_edges": true,
+   "go_boundary_edges": 1,
+   "required_go_issue_advance_edges": 1,
+   "native_provider_qualified": false
   },
   "e14": {
    "inputs": {
@@ -1301,8 +1339,8 @@
      "paths": [
       {
        "source": "cf.xa",
-       "flat_link_edges": 19,
-       "added_edges": 16
+       "flat_link_edges": 29,
+       "added_edges": 6
       }
      ],
      "aligned": true
@@ -1311,8 +1349,8 @@
      "paths": [
       {
        "source": "cf.xa",
-       "flat_link_edges": 19,
-       "added_edges": 16
+       "flat_link_edges": 29,
+       "added_edges": 6
       }
      ],
      "aligned": true
@@ -1321,8 +1359,8 @@
      "paths": [
       {
        "source": "cf.xa",
-       "flat_link_edges": 19,
-       "added_edges": 16
+       "flat_link_edges": 29,
+       "added_edges": 6
       }
      ],
      "aligned": true
@@ -1331,8 +1369,8 @@
      "paths": [
       {
        "source": "cf.xa",
-       "flat_link_edges": 19,
-       "added_edges": 16
+       "flat_link_edges": 29,
+       "added_edges": 6
       }
      ],
      "aligned": true
@@ -1341,8 +1379,8 @@
      "paths": [
       {
        "source": "cf.xa",
-       "flat_link_edges": 19,
-       "added_edges": 16
+       "flat_link_edges": 29,
+       "added_edges": 6
       }
      ],
      "aligned": true
@@ -1351,18 +1389,8 @@
      "paths": [
       {
        "source": "cf.xa",
-       "flat_link_edges": 19,
-       "added_edges": 16
-      }
-     ],
-     "aligned": true
-    },
-    "xs_sv": {
-     "paths": [
-      {
-       "source": "cf.xa",
-       "flat_link_edges": 19,
-       "added_edges": 16
+       "flat_link_edges": 29,
+       "added_edges": 6
       }
      ],
      "aligned": true
@@ -1371,8 +1399,8 @@
      "paths": [
       {
        "source": "cf.xb",
-       "flat_link_edges": 19,
-       "added_edges": 16
+       "flat_link_edges": 29,
+       "added_edges": 6
       }
      ],
      "aligned": true
@@ -1381,8 +1409,8 @@
      "paths": [
       {
        "source": "cf.xb",
-       "flat_link_edges": 19,
-       "added_edges": 16
+       "flat_link_edges": 29,
+       "added_edges": 6
       }
      ],
      "aligned": true
@@ -1391,23 +1419,36 @@
    "control": {
     "go": {
      "source": "cf.cc",
-     "flat_link_edges": 1,
-     "added_edges": 16,
-     "link_edges": 17,
-     "crossings": "as-built RTL trace"
+     "flat_link_edges": 2,
+     "added_edges": 6,
+     "link_edges": 8,
+     "crossings": "as-built RTL trace",
+     "path_edges": 29
     },
     "cfg_v": {
      "source": "cf.cc",
-     "flat_link_edges": 1,
-     "added_edges": 16,
-     "link_edges": 17,
-     "crossings": "as-built RTL trace"
+     "flat_link_edges": 2,
+     "added_edges": 6,
+     "link_edges": 8,
+     "crossings": "as-built RTL trace",
+     "path_edges": 29
+    },
+    "go_tag": {
+     "source": "cf.cc",
+     "flat_link_edges": 0,
+     "added_edges": 6,
+     "link_edges": 6,
+     "crossings": "as-built RTL trace",
+     "path_edges": 27
     }
    },
    "added_edges": [
-    16
+    6
    ],
-   "all_x_inputs_equal_added_edges": true
+   "all_x_inputs_equal_added_edges": true,
+   "go_boundary_edges": 1,
+   "required_go_issue_advance_edges": 1,
+   "native_provider_qualified": false
   }
  },
  "topology": {
@@ -1422,21 +1463,21 @@
     "link_a": 7,
     "evidence_a": {
      "source": "e0.r0",
-     "flat_link_edges": 6,
-     "added_edges": 1,
+     "flat_link_edges": 7,
+     "added_edges": 0,
      "link_edges": 7,
-     "lp_link_edges": 6,
-     "basis": "as-built RTL trace: LP schedule + (as-built - LP twin at the schedule revision)"
+     "lp_link_edges": 7,
+     "basis": "as-built RTL trace: measured endpoint-to-endpoint flop depth"
     },
     "b": "e0.r1",
     "link_b": 8,
     "evidence_b": {
      "source": "e0.r1",
-     "flat_link_edges": 7,
-     "added_edges": 1,
+     "flat_link_edges": 8,
+     "added_edges": 0,
      "link_edges": 8,
-     "lp_link_edges": 7,
-     "basis": "as-built RTL trace: LP schedule + (as-built - LP twin at the schedule revision)"
+     "lp_link_edges": 8,
+     "basis": "as-built RTL trace: measured endpoint-to-endpoint flop depth"
     }
    },
    "n1": {
@@ -1448,7 +1489,7 @@
      "added_edges": 0,
      "link_edges": 0,
      "lp_link_edges": 0,
-     "basis": "as-built RTL trace: LP schedule + (as-built - LP twin at the schedule revision)"
+     "basis": "as-built RTL trace: measured endpoint-to-endpoint flop depth"
     },
     "b": "n2",
     "link_b": 0,
@@ -1458,7 +1499,7 @@
      "added_edges": 0,
      "link_edges": 0,
      "lp_link_edges": 0,
-     "basis": "as-built RTL trace: LP schedule + (as-built - LP twin at the schedule revision)"
+     "basis": "as-built RTL trace: measured endpoint-to-endpoint flop depth"
     }
    },
    "n10": {
@@ -1470,7 +1511,7 @@
      "added_edges": 3,
      "link_edges": 8,
      "lp_link_edges": 8,
-     "basis": "as-built RTL trace: LP schedule + (as-built - LP twin at the schedule revision)"
+     "basis": "as-built RTL trace: measured endpoint-to-endpoint flop depth"
     },
     "b": "e5e.r",
     "link_b": 5,
@@ -1480,7 +1521,7 @@
      "added_edges": 3,
      "link_edges": 5,
      "lp_link_edges": 5,
-     "basis": "as-built RTL trace: LP schedule + (as-built - LP twin at the schedule revision)"
+     "basis": "as-built RTL trace: measured endpoint-to-endpoint flop depth"
     }
    },
    "n11": {
@@ -1492,7 +1533,7 @@
      "added_edges": 0,
      "link_edges": 0,
      "lp_link_edges": 0,
-     "basis": "as-built RTL trace: LP schedule + (as-built - LP twin at the schedule revision)"
+     "basis": "as-built RTL trace: measured endpoint-to-endpoint flop depth"
     },
     "b": "n13",
     "link_b": 3,
@@ -1502,7 +1543,7 @@
      "added_edges": 3,
      "link_edges": 3,
      "lp_link_edges": 3,
-     "basis": "as-built RTL trace: LP schedule + (as-built - LP twin at the schedule revision)"
+     "basis": "as-built RTL trace: measured endpoint-to-endpoint flop depth"
     }
    },
    "n12": {
@@ -1510,21 +1551,21 @@
     "link_a": 8,
     "evidence_a": {
      "source": "e6.r0",
-     "flat_link_edges": 7,
-     "added_edges": 1,
+     "flat_link_edges": 8,
+     "added_edges": 0,
      "link_edges": 8,
-     "lp_link_edges": 7,
-     "basis": "as-built RTL trace: LP schedule + (as-built - LP twin at the schedule revision)"
+     "lp_link_edges": 8,
+     "basis": "as-built RTL trace: measured endpoint-to-endpoint flop depth"
     },
     "b": "e6.r1",
     "link_b": 9,
     "evidence_b": {
      "source": "e6.r1",
-     "flat_link_edges": 8,
-     "added_edges": 1,
+     "flat_link_edges": 9,
+     "added_edges": 0,
      "link_edges": 9,
-     "lp_link_edges": 8,
-     "basis": "as-built RTL trace: LP schedule + (as-built - LP twin at the schedule revision)"
+     "lp_link_edges": 9,
+     "basis": "as-built RTL trace: measured endpoint-to-endpoint flop depth"
     }
    },
    "n13": {
@@ -1536,7 +1577,7 @@
      "added_edges": 0,
      "link_edges": 0,
      "lp_link_edges": 0,
-     "basis": "as-built RTL trace: LP schedule + (as-built - LP twin at the schedule revision)"
+     "basis": "as-built RTL trace: measured endpoint-to-endpoint flop depth"
     },
     "b": "n14",
     "link_b": 0,
@@ -1546,7 +1587,7 @@
      "added_edges": 0,
      "link_edges": 0,
      "lp_link_edges": 0,
-     "basis": "as-built RTL trace: LP schedule + (as-built - LP twin at the schedule revision)"
+     "basis": "as-built RTL trace: measured endpoint-to-endpoint flop depth"
     }
    },
    "n14": {
@@ -1554,21 +1595,21 @@
     "link_a": 5,
     "evidence_a": {
      "source": "e7.r0",
-     "flat_link_edges": 4,
-     "added_edges": 1,
+     "flat_link_edges": 5,
+     "added_edges": 0,
      "link_edges": 5,
-     "lp_link_edges": 4,
-     "basis": "as-built RTL trace: LP schedule + (as-built - LP twin at the schedule revision)"
+     "lp_link_edges": 5,
+     "basis": "as-built RTL trace: measured endpoint-to-endpoint flop depth"
     },
     "b": "e7.r1",
     "link_b": 6,
     "evidence_b": {
      "source": "e7.r1",
-     "flat_link_edges": 5,
-     "added_edges": 1,
+     "flat_link_edges": 6,
+     "added_edges": 0,
      "link_edges": 6,
-     "lp_link_edges": 5,
-     "basis": "as-built RTL trace: LP schedule + (as-built - LP twin at the schedule revision)"
+     "lp_link_edges": 6,
+     "basis": "as-built RTL trace: measured endpoint-to-endpoint flop depth"
     }
    },
    "n15": {
@@ -1580,7 +1621,7 @@
      "added_edges": 3,
      "link_edges": 5,
      "lp_link_edges": 5,
-     "basis": "as-built RTL trace: LP schedule + (as-built - LP twin at the schedule revision)"
+     "basis": "as-built RTL trace: measured endpoint-to-endpoint flop depth"
     },
     "b": "n23",
     "link_b": 2,
@@ -1590,7 +1631,7 @@
      "added_edges": 0,
      "link_edges": 2,
      "lp_link_edges": 2,
-     "basis": "as-built RTL trace: LP schedule + (as-built - LP twin at the schedule revision)"
+     "basis": "as-built RTL trace: measured endpoint-to-endpoint flop depth"
     }
    },
    "n16": {
@@ -1598,21 +1639,21 @@
     "link_a": 8,
     "evidence_a": {
      "source": "e8.r0",
-     "flat_link_edges": 7,
-     "added_edges": 1,
+     "flat_link_edges": 8,
+     "added_edges": 0,
      "link_edges": 8,
-     "lp_link_edges": 7,
-     "basis": "as-built RTL trace: LP schedule + (as-built - LP twin at the schedule revision)"
+     "lp_link_edges": 8,
+     "basis": "as-built RTL trace: measured endpoint-to-endpoint flop depth"
     },
     "b": "e8.r1",
     "link_b": 9,
     "evidence_b": {
      "source": "e8.r1",
-     "flat_link_edges": 8,
-     "added_edges": 1,
+     "flat_link_edges": 9,
+     "added_edges": 0,
      "link_edges": 9,
-     "lp_link_edges": 8,
-     "basis": "as-built RTL trace: LP schedule + (as-built - LP twin at the schedule revision)"
+     "lp_link_edges": 9,
+     "basis": "as-built RTL trace: measured endpoint-to-endpoint flop depth"
     }
    },
    "n17": {
@@ -1624,7 +1665,7 @@
      "added_edges": 0,
      "link_edges": 0,
      "lp_link_edges": 0,
-     "basis": "as-built RTL trace: LP schedule + (as-built - LP twin at the schedule revision)"
+     "basis": "as-built RTL trace: measured endpoint-to-endpoint flop depth"
     },
     "b": "n18",
     "link_b": 0,
@@ -1634,7 +1675,7 @@
      "added_edges": 0,
      "link_edges": 0,
      "lp_link_edges": 0,
-     "basis": "as-built RTL trace: LP schedule + (as-built - LP twin at the schedule revision)"
+     "basis": "as-built RTL trace: measured endpoint-to-endpoint flop depth"
     }
    },
    "n18": {
@@ -1642,21 +1683,21 @@
     "link_a": 5,
     "evidence_a": {
      "source": "e9.r0",
-     "flat_link_edges": 4,
-     "added_edges": 1,
+     "flat_link_edges": 5,
+     "added_edges": 0,
      "link_edges": 5,
-     "lp_link_edges": 4,
-     "basis": "as-built RTL trace: LP schedule + (as-built - LP twin at the schedule revision)"
+     "lp_link_edges": 5,
+     "basis": "as-built RTL trace: measured endpoint-to-endpoint flop depth"
     },
     "b": "e9.r1",
     "link_b": 6,
     "evidence_b": {
      "source": "e9.r1",
-     "flat_link_edges": 5,
-     "added_edges": 1,
+     "flat_link_edges": 6,
+     "added_edges": 0,
      "link_edges": 6,
-     "lp_link_edges": 5,
-     "basis": "as-built RTL trace: LP schedule + (as-built - LP twin at the schedule revision)"
+     "lp_link_edges": 6,
+     "basis": "as-built RTL trace: measured endpoint-to-endpoint flop depth"
     }
    },
    "n19": {
@@ -1668,7 +1709,7 @@
      "added_edges": 0,
      "link_edges": 0,
      "lp_link_edges": 0,
-     "basis": "as-built RTL trace: LP schedule + (as-built - LP twin at the schedule revision)"
+     "basis": "as-built RTL trace: measured endpoint-to-endpoint flop depth"
     },
     "b": "n21",
     "link_b": 0,
@@ -1678,7 +1719,7 @@
      "added_edges": 0,
      "link_edges": 0,
      "lp_link_edges": 0,
-     "basis": "as-built RTL trace: LP schedule + (as-built - LP twin at the schedule revision)"
+     "basis": "as-built RTL trace: measured endpoint-to-endpoint flop depth"
     }
    },
    "n2": {
@@ -1690,7 +1731,7 @@
      "added_edges": 0,
      "link_edges": 5,
      "lp_link_edges": 5,
-     "basis": "as-built RTL trace: LP schedule + (as-built - LP twin at the schedule revision)"
+     "basis": "as-built RTL trace: measured endpoint-to-endpoint flop depth"
     },
     "b": "e1e.r",
     "link_b": 2,
@@ -1700,7 +1741,7 @@
      "added_edges": 0,
      "link_edges": 2,
      "lp_link_edges": 2,
-     "basis": "as-built RTL trace: LP schedule + (as-built - LP twin at the schedule revision)"
+     "basis": "as-built RTL trace: measured endpoint-to-endpoint flop depth"
     }
    },
    "n20": {
@@ -1712,7 +1753,7 @@
      "added_edges": 6,
      "link_edges": 11,
      "lp_link_edges": 11,
-     "basis": "as-built RTL trace: LP schedule + (as-built - LP twin at the schedule revision)"
+     "basis": "as-built RTL trace: measured endpoint-to-endpoint flop depth"
     },
     "b": "e10e.r",
     "link_b": 3,
@@ -1722,7 +1763,7 @@
      "added_edges": 0,
      "link_edges": 3,
      "lp_link_edges": 3,
-     "basis": "as-built RTL trace: LP schedule + (as-built - LP twin at the schedule revision)"
+     "basis": "as-built RTL trace: measured endpoint-to-endpoint flop depth"
     }
    },
    "n21": {
@@ -1734,7 +1775,7 @@
      "added_edges": 0,
      "link_edges": 0,
      "lp_link_edges": 0,
-     "basis": "as-built RTL trace: LP schedule + (as-built - LP twin at the schedule revision)"
+     "basis": "as-built RTL trace: measured endpoint-to-endpoint flop depth"
     },
     "b": "n22",
     "link_b": 0,
@@ -1744,7 +1785,7 @@
      "added_edges": 0,
      "link_edges": 0,
      "lp_link_edges": 0,
-     "basis": "as-built RTL trace: LP schedule + (as-built - LP twin at the schedule revision)"
+     "basis": "as-built RTL trace: measured endpoint-to-endpoint flop depth"
     }
    },
    "n22": {
@@ -1752,21 +1793,21 @@
     "link_a": 12,
     "evidence_a": {
      "source": "e11.r0",
-     "flat_link_edges": 8,
-     "added_edges": 4,
+     "flat_link_edges": 9,
+     "added_edges": 3,
      "link_edges": 12,
-     "lp_link_edges": 11,
-     "basis": "as-built RTL trace: LP schedule + (as-built - LP twin at the schedule revision)"
+     "lp_link_edges": 12,
+     "basis": "as-built RTL trace: measured endpoint-to-endpoint flop depth"
     },
     "b": "e11.r1",
     "link_b": 13,
     "evidence_b": {
      "source": "e11.r1",
-     "flat_link_edges": 9,
-     "added_edges": 4,
+     "flat_link_edges": 10,
+     "added_edges": 3,
      "link_edges": 13,
-     "lp_link_edges": 12,
-     "basis": "as-built RTL trace: LP schedule + (as-built - LP twin at the schedule revision)"
+     "lp_link_edges": 13,
+     "basis": "as-built RTL trace: measured endpoint-to-endpoint flop depth"
     }
    },
    "n23": {
@@ -1778,7 +1819,7 @@
      "added_edges": 0,
      "link_edges": 1,
      "lp_link_edges": 1,
-     "basis": "as-built RTL trace: LP schedule + (as-built - LP twin at the schedule revision)"
+     "basis": "as-built RTL trace: measured endpoint-to-endpoint flop depth"
     },
     "b": "n27",
     "link_b": 5,
@@ -1788,7 +1829,7 @@
      "added_edges": 4,
      "link_edges": 5,
      "lp_link_edges": 4,
-     "basis": "as-built RTL trace: LP schedule + (as-built - LP twin at the schedule revision)"
+     "basis": "as-built RTL trace: measured endpoint-to-endpoint flop depth"
     }
    },
    "n24": {
@@ -1796,21 +1837,21 @@
     "link_a": 9,
     "evidence_a": {
      "source": "e12.r0",
-     "flat_link_edges": 5,
-     "added_edges": 4,
+     "flat_link_edges": 6,
+     "added_edges": 3,
      "link_edges": 9,
-     "lp_link_edges": 8,
-     "basis": "as-built RTL trace: LP schedule + (as-built - LP twin at the schedule revision)"
+     "lp_link_edges": 9,
+     "basis": "as-built RTL trace: measured endpoint-to-endpoint flop depth"
     },
     "b": "e12.r1",
     "link_b": 10,
     "evidence_b": {
      "source": "e12.r1",
-     "flat_link_edges": 6,
-     "added_edges": 4,
+     "flat_link_edges": 7,
+     "added_edges": 3,
      "link_edges": 10,
-     "lp_link_edges": 9,
-     "basis": "as-built RTL trace: LP schedule + (as-built - LP twin at the schedule revision)"
+     "lp_link_edges": 10,
+     "basis": "as-built RTL trace: measured endpoint-to-endpoint flop depth"
     }
    },
    "n25": {
@@ -1822,7 +1863,7 @@
      "added_edges": 4,
      "link_edges": 4,
      "lp_link_edges": 3,
-     "basis": "as-built RTL trace: LP schedule + (as-built - LP twin at the schedule revision)"
+     "basis": "as-built RTL trace: measured endpoint-to-endpoint flop depth"
     },
     "b": "n26",
     "link_b": 0,
@@ -1832,7 +1873,7 @@
      "added_edges": 0,
      "link_edges": 0,
      "lp_link_edges": 0,
-     "basis": "as-built RTL trace: LP schedule + (as-built - LP twin at the schedule revision)"
+     "basis": "as-built RTL trace: measured endpoint-to-endpoint flop depth"
     }
    },
    "n26": {
@@ -1840,21 +1881,21 @@
     "link_a": 9,
     "evidence_a": {
      "source": "e13.r0",
-     "flat_link_edges": 8,
-     "added_edges": 1,
+     "flat_link_edges": 9,
+     "added_edges": 0,
      "link_edges": 9,
-     "lp_link_edges": 8,
-     "basis": "as-built RTL trace: LP schedule + (as-built - LP twin at the schedule revision)"
+     "lp_link_edges": 9,
+     "basis": "as-built RTL trace: measured endpoint-to-endpoint flop depth"
     },
     "b": "e13.r1",
     "link_b": 10,
     "evidence_b": {
      "source": "e13.r1",
-     "flat_link_edges": 9,
-     "added_edges": 1,
+     "flat_link_edges": 10,
+     "added_edges": 0,
      "link_edges": 10,
-     "lp_link_edges": 9,
-     "basis": "as-built RTL trace: LP schedule + (as-built - LP twin at the schedule revision)"
+     "lp_link_edges": 10,
+     "basis": "as-built RTL trace: measured endpoint-to-endpoint flop depth"
     }
    },
    "n27": {
@@ -1866,7 +1907,7 @@
      "added_edges": 0,
      "link_edges": 0,
      "lp_link_edges": 0,
-     "basis": "as-built RTL trace: LP schedule + (as-built - LP twin at the schedule revision)"
+     "basis": "as-built RTL trace: measured endpoint-to-endpoint flop depth"
     },
     "b": "n29",
     "link_b": 0,
@@ -1876,7 +1917,7 @@
      "added_edges": 0,
      "link_edges": 0,
      "lp_link_edges": 0,
-     "basis": "as-built RTL trace: LP schedule + (as-built - LP twin at the schedule revision)"
+     "basis": "as-built RTL trace: measured endpoint-to-endpoint flop depth"
     }
    },
    "n28": {
@@ -1884,21 +1925,21 @@
     "link_a": 6,
     "evidence_a": {
      "source": "e14.r0",
-     "flat_link_edges": 5,
-     "added_edges": 1,
+     "flat_link_edges": 6,
+     "added_edges": 0,
      "link_edges": 6,
-     "lp_link_edges": 5,
-     "basis": "as-built RTL trace: LP schedule + (as-built - LP twin at the schedule revision)"
+     "lp_link_edges": 6,
+     "basis": "as-built RTL trace: measured endpoint-to-endpoint flop depth"
     },
     "b": "e14.r1",
     "link_b": 7,
     "evidence_b": {
      "source": "e14.r1",
-     "flat_link_edges": 6,
-     "added_edges": 1,
+     "flat_link_edges": 7,
+     "added_edges": 0,
      "link_edges": 7,
-     "lp_link_edges": 6,
-     "basis": "as-built RTL trace: LP schedule + (as-built - LP twin at the schedule revision)"
+     "lp_link_edges": 7,
+     "basis": "as-built RTL trace: measured endpoint-to-endpoint flop depth"
     }
    },
    "n29": {
@@ -1910,7 +1951,7 @@
      "added_edges": 0,
      "link_edges": 0,
      "lp_link_edges": 0,
-     "basis": "as-built RTL trace: LP schedule + (as-built - LP twin at the schedule revision)"
+     "basis": "as-built RTL trace: measured endpoint-to-endpoint flop depth"
     },
     "b": "n30",
     "link_b": 0,
@@ -1920,7 +1961,7 @@
      "added_edges": 0,
      "link_edges": 0,
      "lp_link_edges": 0,
-     "basis": "as-built RTL trace: LP schedule + (as-built - LP twin at the schedule revision)"
+     "basis": "as-built RTL trace: measured endpoint-to-endpoint flop depth"
     }
    },
    "n3": {
@@ -1932,7 +1973,7 @@
      "added_edges": 0,
      "link_edges": 0,
      "lp_link_edges": 0,
-     "basis": "as-built RTL trace: LP schedule + (as-built - LP twin at the schedule revision)"
+     "basis": "as-built RTL trace: measured endpoint-to-endpoint flop depth"
     },
     "b": "n5",
     "link_b": 0,
@@ -1942,7 +1983,7 @@
      "added_edges": 0,
      "link_edges": 0,
      "lp_link_edges": 0,
-     "basis": "as-built RTL trace: LP schedule + (as-built - LP twin at the schedule revision)"
+     "basis": "as-built RTL trace: measured endpoint-to-endpoint flop depth"
     }
    },
    "n30": {
@@ -1954,7 +1995,7 @@
      "added_edges": 0,
      "link_edges": 6,
      "lp_link_edges": 6,
-     "basis": "as-built RTL trace: LP schedule + (as-built - LP twin at the schedule revision)"
+     "basis": "as-built RTL trace: measured endpoint-to-endpoint flop depth"
     },
     "b": "e15e.r",
     "link_b": 3,
@@ -1964,7 +2005,7 @@
      "added_edges": 0,
      "link_edges": 3,
      "lp_link_edges": 3,
-     "basis": "as-built RTL trace: LP schedule + (as-built - LP twin at the schedule revision)"
+     "basis": "as-built RTL trace: measured endpoint-to-endpoint flop depth"
     }
    },
    "n4": {
@@ -1972,21 +2013,21 @@
     "link_a": 4,
     "evidence_a": {
      "source": "e2.r0",
-     "flat_link_edges": 3,
-     "added_edges": 1,
+     "flat_link_edges": 4,
+     "added_edges": 0,
      "link_edges": 4,
-     "lp_link_edges": 3,
-     "basis": "as-built RTL trace: LP schedule + (as-built - LP twin at the schedule revision)"
+     "lp_link_edges": 4,
+     "basis": "as-built RTL trace: measured endpoint-to-endpoint flop depth"
     },
     "b": "e2.r1",
     "link_b": 5,
     "evidence_b": {
      "source": "e2.r1",
-     "flat_link_edges": 4,
-     "added_edges": 1,
+     "flat_link_edges": 5,
+     "added_edges": 0,
      "link_edges": 5,
-     "lp_link_edges": 4,
-     "basis": "as-built RTL trace: LP schedule + (as-built - LP twin at the schedule revision)"
+     "lp_link_edges": 5,
+     "basis": "as-built RTL trace: measured endpoint-to-endpoint flop depth"
     }
    },
    "n5": {
@@ -1998,7 +2039,7 @@
      "added_edges": 0,
      "link_edges": 0,
      "lp_link_edges": 0,
-     "basis": "as-built RTL trace: LP schedule + (as-built - LP twin at the schedule revision)"
+     "basis": "as-built RTL trace: measured endpoint-to-endpoint flop depth"
     },
     "b": "n6",
     "link_b": 0,
@@ -2008,7 +2049,7 @@
      "added_edges": 0,
      "link_edges": 0,
      "lp_link_edges": 0,
-     "basis": "as-built RTL trace: LP schedule + (as-built - LP twin at the schedule revision)"
+     "basis": "as-built RTL trace: measured endpoint-to-endpoint flop depth"
     }
    },
    "n6": {
@@ -2016,21 +2057,21 @@
     "link_a": 8,
     "evidence_a": {
      "source": "e3.r0",
-     "flat_link_edges": 7,
-     "added_edges": 1,
+     "flat_link_edges": 8,
+     "added_edges": 0,
      "link_edges": 8,
-     "lp_link_edges": 7,
-     "basis": "as-built RTL trace: LP schedule + (as-built - LP twin at the schedule revision)"
+     "lp_link_edges": 8,
+     "basis": "as-built RTL trace: measured endpoint-to-endpoint flop depth"
     },
     "b": "e3.r1",
     "link_b": 9,
     "evidence_b": {
      "source": "e3.r1",
-     "flat_link_edges": 8,
-     "added_edges": 1,
+     "flat_link_edges": 9,
+     "added_edges": 0,
      "link_edges": 9,
-     "lp_link_edges": 8,
-     "basis": "as-built RTL trace: LP schedule + (as-built - LP twin at the schedule revision)"
+     "lp_link_edges": 9,
+     "basis": "as-built RTL trace: measured endpoint-to-endpoint flop depth"
     }
    },
    "n7": {
@@ -2042,7 +2083,7 @@
      "added_edges": 0,
      "link_edges": 1,
      "lp_link_edges": 1,
-     "basis": "as-built RTL trace: LP schedule + (as-built - LP twin at the schedule revision)"
+     "basis": "as-built RTL trace: measured endpoint-to-endpoint flop depth"
     },
     "b": "n11",
     "link_b": 1,
@@ -2052,7 +2093,7 @@
      "added_edges": 0,
      "link_edges": 1,
      "lp_link_edges": 1,
-     "basis": "as-built RTL trace: LP schedule + (as-built - LP twin at the schedule revision)"
+     "basis": "as-built RTL trace: measured endpoint-to-endpoint flop depth"
     }
    },
    "n8": {
@@ -2060,21 +2101,21 @@
     "link_a": 4,
     "evidence_a": {
      "source": "e4.r0",
-     "flat_link_edges": 3,
-     "added_edges": 1,
+     "flat_link_edges": 4,
+     "added_edges": 0,
      "link_edges": 4,
-     "lp_link_edges": 3,
-     "basis": "as-built RTL trace: LP schedule + (as-built - LP twin at the schedule revision)"
+     "lp_link_edges": 4,
+     "basis": "as-built RTL trace: measured endpoint-to-endpoint flop depth"
     },
     "b": "e4.r1",
     "link_b": 5,
     "evidence_b": {
      "source": "e4.r1",
-     "flat_link_edges": 4,
-     "added_edges": 1,
+     "flat_link_edges": 5,
+     "added_edges": 0,
      "link_edges": 5,
-     "lp_link_edges": 4,
-     "basis": "as-built RTL trace: LP schedule + (as-built - LP twin at the schedule revision)"
+     "lp_link_edges": 5,
+     "basis": "as-built RTL trace: measured endpoint-to-endpoint flop depth"
     }
    },
    "n9": {
@@ -2086,7 +2127,7 @@
      "added_edges": 0,
      "link_edges": 0,
      "lp_link_edges": 0,
-     "basis": "as-built RTL trace: LP schedule + (as-built - LP twin at the schedule revision)"
+     "basis": "as-built RTL trace: measured endpoint-to-endpoint flop depth"
     },
     "b": "n10",
     "link_b": 0,
@@ -2096,7 +2137,7 @@
      "added_edges": 0,
      "link_edges": 0,
      "lp_link_edges": 0,
-     "basis": "as-built RTL trace: LP schedule + (as-built - LP twin at the schedule revision)"
+     "basis": "as-built RTL trace: measured endpoint-to-endpoint flop depth"
     }
    }
   },
@@ -2105,7 +2146,7 @@
   "root_evidence": {
    "source": "n15",
    "link_edges": 16,
-   "lp_link_edges": 13,
+   "lp_link_edges": 16,
    "basis": "as-built RTL trace"
   }
  },
@@ -2113,7 +2154,8 @@
   "master": "col_h10_l4_lp_asb_x",
   "lp_schedule": "results/arch/s81_dv_1016/frame_l4_cluster/compiler/col_h10_schedule.json",
   "plan_map": "rtl/dsrom_sys/s81_dv/frame_lp/plan/col_h10_l4_lp_plan_map.json",
-  "rule": "every link = LP schedule + (as-built RTL - LP seam twin at the LP schedule revision), one tracer (tools/s81_dv/frame_schedule_asb.py)"
+  "rule": "return links = measured as-built flop depth; station/control = LP + measured depth delta, one tracer (tools/s81_dv/frame_schedule_asb.py)"
  },
- "qualification": "EXTRACTED ONLY (as-built RTL trace): emission/go/reset alignment, legalised return calendar and actual frame bench required"
+ "qualification": "EXTRACTED ONLY (as-built RTL trace): emission/go/reset alignment, legalised return calendar and actual frame bench required",
+ "selected_station_variants": []
 }

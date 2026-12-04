@@ -1,30 +1,25 @@
 {
  "schema": "opentallas.s81.frame_schedule_asb_check.v1",
  "master": "col_h10_l4_lp_asb_x",
- "verdict": "FAIL",
- "schedule_sha256": "8f5e5b3aa37f508689dc3f501cf13b211afe80d3a8fda1f1e86640442af42d68",
- "fails": [
-  "frame_int r0->r1 (band port to band port)",
-  "frame_int r1->r0 (band port to band port)",
-  "frame_int r1->r2 (band port to band port)",
-  "frame_int r2->r1 (band port to band port)"
- ],
+ "verdict": "PASS",
+ "schedule_sha256": "c6aff9cb3d8230da6f9b0a63ec70e684f40db969c24b23611deafcf82c2fb9c8",
+ "fails": [],
  "validation": {
-  "rev": "3f3f958acdc77b5e28f84166bf8c99a2e273518d",
+  "rev": "a7faa4c3f51706682b6bed5bca057e0b5f1e99b3",
   "twin": "rtl/dsrom_sys/s81_dv/frame_lp/vgcs/col_h10_l4_lp_rf3r.sv",
   "links": 171,
   "fails": [],
   "rows": [
    {
     "link": "e0.r0 -> n0.a",
-    "lp_schedule": 6,
-    "tracer": 6,
+    "lp_schedule": 7,
+    "tracer": 7,
     "verdict": "PASS"
    },
    {
     "link": "e0.r1 -> n0.b",
-    "lp_schedule": 7,
-    "tracer": 7,
+    "lp_schedule": 8,
+    "tracer": 8,
     "verdict": "PASS"
    },
    {
@@ -65,14 +60,14 @@
    },
    {
     "link": "e6.r0 -> n12.a",
-    "lp_schedule": 7,
-    "tracer": 7,
+    "lp_schedule": 8,
+    "tracer": 8,
     "verdict": "PASS"
    },
    {
     "link": "e6.r1 -> n12.b",
-    "lp_schedule": 8,
-    "tracer": 8,
+    "lp_schedule": 9,
+    "tracer": 9,
     "verdict": "PASS"
    },
    {
@@ -89,14 +84,14 @@
    },
    {
     "link": "e7.r0 -> n14.a",
-    "lp_schedule": 4,
-    "tracer": 4,
+    "lp_schedule": 5,
+    "tracer": 5,
     "verdict": "PASS"
    },
    {
     "link": "e7.r1 -> n14.b",
-    "lp_schedule": 5,
-    "tracer": 5,
+    "lp_schedule": 6,
+    "tracer": 6,
     "verdict": "PASS"
    },
    {
@@ -113,14 +108,14 @@
    },
    {
     "link": "e8.r0 -> n16.a",
-    "lp_schedule": 7,
-    "tracer": 7,
+    "lp_schedule": 8,
+    "tracer": 8,
     "verdict": "PASS"
    },
    {
     "link": "e8.r1 -> n16.b",
-    "lp_schedule": 8,
-    "tracer": 8,
+    "lp_schedule": 9,
+    "tracer": 9,
     "verdict": "PASS"
    },
    {
@@ -137,14 +132,14 @@
    },
    {
     "link": "e9.r0 -> n18.a",
-    "lp_schedule": 4,
-    "tracer": 4,
+    "lp_schedule": 5,
+    "tracer": 5,
     "verdict": "PASS"
    },
    {
     "link": "e9.r1 -> n18.b",
-    "lp_schedule": 5,
-    "tracer": 5,
+    "lp_schedule": 6,
+    "tracer": 6,
     "verdict": "PASS"
    },
    {
@@ -197,14 +192,14 @@
    },
    {
     "link": "e11.r0 -> n22.a",
-    "lp_schedule": 11,
-    "tracer": 11,
+    "lp_schedule": 12,
+    "tracer": 12,
     "verdict": "PASS"
    },
    {
     "link": "e11.r1 -> n22.b",
-    "lp_schedule": 12,
-    "tracer": 12,
+    "lp_schedule": 13,
+    "tracer": 13,
     "verdict": "PASS"
    },
    {
@@ -221,14 +216,14 @@
    },
    {
     "link": "e12.r0 -> n24.a",
-    "lp_schedule": 8,
-    "tracer": 8,
+    "lp_schedule": 9,
+    "tracer": 9,
     "verdict": "PASS"
    },
    {
     "link": "e12.r1 -> n24.b",
-    "lp_schedule": 9,
-    "tracer": 9,
+    "lp_schedule": 10,
+    "tracer": 10,
     "verdict": "PASS"
    },
    {
@@ -245,14 +240,14 @@
    },
    {
     "link": "e13.r0 -> n26.a",
-    "lp_schedule": 8,
-    "tracer": 8,
+    "lp_schedule": 9,
+    "tracer": 9,
     "verdict": "PASS"
    },
    {
     "link": "e13.r1 -> n26.b",
-    "lp_schedule": 9,
-    "tracer": 9,
+    "lp_schedule": 10,
+    "tracer": 10,
     "verdict": "PASS"
    },
    {
@@ -269,14 +264,14 @@
    },
    {
     "link": "e14.r0 -> n28.a",
-    "lp_schedule": 5,
-    "tracer": 5,
+    "lp_schedule": 6,
+    "tracer": 6,
     "verdict": "PASS"
    },
    {
     "link": "e14.r1 -> n28.b",
-    "lp_schedule": 6,
-    "tracer": 6,
+    "lp_schedule": 7,
+    "tracer": 7,
     "verdict": "PASS"
    },
    {
@@ -317,14 +312,14 @@
    },
    {
     "link": "e2.r0 -> n4.a",
-    "lp_schedule": 3,
-    "tracer": 3,
+    "lp_schedule": 4,
+    "tracer": 4,
     "verdict": "PASS"
    },
    {
     "link": "e2.r1 -> n4.b",
-    "lp_schedule": 4,
-    "tracer": 4,
+    "lp_schedule": 5,
+    "tracer": 5,
     "verdict": "PASS"
    },
    {
@@ -341,14 +336,14 @@
    },
    {
     "link": "e3.r0 -> n6.a",
-    "lp_schedule": 7,
-    "tracer": 7,
+    "lp_schedule": 8,
+    "tracer": 8,
     "verdict": "PASS"
    },
    {
     "link": "e3.r1 -> n6.b",
-    "lp_schedule": 8,
-    "tracer": 8,
+    "lp_schedule": 9,
+    "tracer": 9,
     "verdict": "PASS"
    },
    {
@@ -365,14 +360,14 @@
    },
    {
     "link": "e4.r0 -> n8.a",
-    "lp_schedule": 3,
-    "tracer": 3,
+    "lp_schedule": 4,
+    "tracer": 4,
     "verdict": "PASS"
    },
    {
     "link": "e4.r1 -> n8.b",
-    "lp_schedule": 4,
-    "tracer": 4,
+    "lp_schedule": 5,
+    "tracer": 5,
     "verdict": "PASS"
    },
    {
@@ -389,676 +384,662 @@
    },
    {
     "link": "n15 -> cf.ri",
-    "lp_schedule": 13,
-    "tracer": 13,
+    "lp_schedule": 16,
+    "tracer": 16,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e0.xs_v",
-    "lp_schedule": 3,
-    "tracer": 3,
+    "lp_schedule": 5,
+    "tracer": 5,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e0.xs_q0",
-    "lp_schedule": 3,
-    "tracer": 3,
+    "lp_schedule": 5,
+    "tracer": 5,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e0.xs_e0",
-    "lp_schedule": 3,
-    "tracer": 3,
+    "lp_schedule": 5,
+    "tracer": 5,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e0.xs_b",
-    "lp_schedule": 3,
-    "tracer": 3,
+    "lp_schedule": 5,
+    "tracer": 5,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e0.xs_p",
-    "lp_schedule": 3,
-    "tracer": 3,
+    "lp_schedule": 5,
+    "tracer": 5,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e0.xs_pos",
-    "lp_schedule": 3,
-    "tracer": 3,
+    "lp_schedule": 5,
+    "tracer": 5,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e0.xs_sv",
-    "lp_schedule": 3,
-    "tracer": 3,
+    "lp_schedule": 5,
+    "tracer": 5,
     "verdict": "PASS"
    },
    {
     "link": "cf.xb -> e0.xs_q1",
-    "lp_schedule": 3,
-    "tracer": 3,
+    "lp_schedule": 5,
+    "tracer": 5,
     "verdict": "PASS"
    },
    {
     "link": "cf.xb -> e0.xs_e1",
-    "lp_schedule": 3,
-    "tracer": 3,
+    "lp_schedule": 5,
+    "tracer": 5,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e2.xs_v",
-    "lp_schedule": 3,
-    "tracer": 3,
+    "lp_schedule": 5,
+    "tracer": 5,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e2.xs_q0",
-    "lp_schedule": 3,
-    "tracer": 3,
+    "lp_schedule": 5,
+    "tracer": 5,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e2.xs_e0",
-    "lp_schedule": 3,
-    "tracer": 3,
+    "lp_schedule": 5,
+    "tracer": 5,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e2.xs_b",
-    "lp_schedule": 3,
-    "tracer": 3,
+    "lp_schedule": 5,
+    "tracer": 5,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e2.xs_p",
-    "lp_schedule": 3,
-    "tracer": 3,
+    "lp_schedule": 5,
+    "tracer": 5,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e2.xs_pos",
-    "lp_schedule": 3,
-    "tracer": 3,
+    "lp_schedule": 5,
+    "tracer": 5,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e2.xs_sv",
-    "lp_schedule": 3,
-    "tracer": 3,
+    "lp_schedule": 5,
+    "tracer": 5,
     "verdict": "PASS"
    },
    {
     "link": "cf.xb -> e2.xs_q1",
-    "lp_schedule": 3,
-    "tracer": 3,
+    "lp_schedule": 5,
+    "tracer": 5,
     "verdict": "PASS"
    },
    {
     "link": "cf.xb -> e2.xs_e1",
-    "lp_schedule": 3,
-    "tracer": 3,
+    "lp_schedule": 5,
+    "tracer": 5,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e3.xs_v",
-    "lp_schedule": 7,
-    "tracer": 7,
+    "lp_schedule": 11,
+    "tracer": 11,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e3.xs_q0",
-    "lp_schedule": 7,
-    "tracer": 7,
+    "lp_schedule": 11,
+    "tracer": 11,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e3.xs_e0",
-    "lp_schedule": 7,
-    "tracer": 7,
+    "lp_schedule": 11,
+    "tracer": 11,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e3.xs_b",
-    "lp_schedule": 7,
-    "tracer": 7,
+    "lp_schedule": 11,
+    "tracer": 11,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e3.xs_p",
-    "lp_schedule": 7,
-    "tracer": 7,
+    "lp_schedule": 11,
+    "tracer": 11,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e3.xs_pos",
-    "lp_schedule": 7,
-    "tracer": 7,
+    "lp_schedule": 11,
+    "tracer": 11,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e3.xs_sv",
-    "lp_schedule": 7,
-    "tracer": 7,
+    "lp_schedule": 11,
+    "tracer": 11,
     "verdict": "PASS"
    },
    {
     "link": "cf.xb -> e3.xs_q1",
-    "lp_schedule": 7,
-    "tracer": 7,
+    "lp_schedule": 11,
+    "tracer": 11,
     "verdict": "PASS"
    },
    {
     "link": "cf.xb -> e3.xs_e1",
-    "lp_schedule": 7,
-    "tracer": 7,
+    "lp_schedule": 11,
+    "tracer": 11,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e4.xs_v",
-    "lp_schedule": 7,
-    "tracer": 7,
+    "lp_schedule": 11,
+    "tracer": 11,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e4.xs_q0",
-    "lp_schedule": 7,
-    "tracer": 7,
+    "lp_schedule": 11,
+    "tracer": 11,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e4.xs_e0",
-    "lp_schedule": 7,
-    "tracer": 7,
+    "lp_schedule": 11,
+    "tracer": 11,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e4.xs_b",
-    "lp_schedule": 7,
-    "tracer": 7,
+    "lp_schedule": 11,
+    "tracer": 11,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e4.xs_p",
-    "lp_schedule": 7,
-    "tracer": 7,
+    "lp_schedule": 11,
+    "tracer": 11,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e4.xs_pos",
-    "lp_schedule": 7,
-    "tracer": 7,
+    "lp_schedule": 11,
+    "tracer": 11,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e4.xs_sv",
-    "lp_schedule": 7,
-    "tracer": 7,
+    "lp_schedule": 11,
+    "tracer": 11,
     "verdict": "PASS"
    },
    {
     "link": "cf.xb -> e4.xs_q1",
-    "lp_schedule": 7,
-    "tracer": 7,
+    "lp_schedule": 11,
+    "tracer": 11,
     "verdict": "PASS"
    },
    {
     "link": "cf.xb -> e4.xs_e1",
-    "lp_schedule": 7,
-    "tracer": 7,
+    "lp_schedule": 11,
+    "tracer": 11,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e6.xs_v",
-    "lp_schedule": 14,
-    "tracer": 14,
+    "lp_schedule": 20,
+    "tracer": 20,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e6.xs_q0",
-    "lp_schedule": 14,
-    "tracer": 14,
+    "lp_schedule": 20,
+    "tracer": 20,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e6.xs_e0",
-    "lp_schedule": 14,
-    "tracer": 14,
+    "lp_schedule": 20,
+    "tracer": 20,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e6.xs_b",
-    "lp_schedule": 14,
-    "tracer": 14,
+    "lp_schedule": 20,
+    "tracer": 20,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e6.xs_p",
-    "lp_schedule": 14,
-    "tracer": 14,
+    "lp_schedule": 20,
+    "tracer": 20,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e6.xs_pos",
-    "lp_schedule": 14,
-    "tracer": 14,
+    "lp_schedule": 20,
+    "tracer": 20,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e6.xs_sv",
-    "lp_schedule": 14,
-    "tracer": 14,
+    "lp_schedule": 20,
+    "tracer": 20,
     "verdict": "PASS"
    },
    {
     "link": "cf.xb -> e6.xs_q1",
-    "lp_schedule": 14,
-    "tracer": 14,
+    "lp_schedule": 20,
+    "tracer": 20,
     "verdict": "PASS"
    },
    {
     "link": "cf.xb -> e6.xs_e1",
-    "lp_schedule": 14,
-    "tracer": 14,
+    "lp_schedule": 20,
+    "tracer": 20,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e7.xs_v",
-    "lp_schedule": 14,
-    "tracer": 14,
+    "lp_schedule": 20,
+    "tracer": 20,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e7.xs_q0",
-    "lp_schedule": 14,
-    "tracer": 14,
+    "lp_schedule": 20,
+    "tracer": 20,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e7.xs_e0",
-    "lp_schedule": 14,
-    "tracer": 14,
+    "lp_schedule": 20,
+    "tracer": 20,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e7.xs_b",
-    "lp_schedule": 14,
-    "tracer": 14,
+    "lp_schedule": 20,
+    "tracer": 20,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e7.xs_p",
-    "lp_schedule": 14,
-    "tracer": 14,
+    "lp_schedule": 20,
+    "tracer": 20,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e7.xs_pos",
-    "lp_schedule": 14,
-    "tracer": 14,
+    "lp_schedule": 20,
+    "tracer": 20,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e7.xs_sv",
-    "lp_schedule": 14,
-    "tracer": 14,
+    "lp_schedule": 20,
+    "tracer": 20,
     "verdict": "PASS"
    },
    {
     "link": "cf.xb -> e7.xs_q1",
-    "lp_schedule": 14,
-    "tracer": 14,
+    "lp_schedule": 20,
+    "tracer": 20,
     "verdict": "PASS"
    },
    {
     "link": "cf.xb -> e7.xs_e1",
-    "lp_schedule": 14,
-    "tracer": 14,
+    "lp_schedule": 20,
+    "tracer": 20,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e8.xs_v",
-    "lp_schedule": 16,
-    "tracer": 16,
+    "lp_schedule": 23,
+    "tracer": 23,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e8.xs_q0",
-    "lp_schedule": 16,
-    "tracer": 16,
+    "lp_schedule": 23,
+    "tracer": 23,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e8.xs_e0",
-    "lp_schedule": 16,
-    "tracer": 16,
+    "lp_schedule": 23,
+    "tracer": 23,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e8.xs_b",
-    "lp_schedule": 16,
-    "tracer": 16,
+    "lp_schedule": 23,
+    "tracer": 23,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e8.xs_p",
-    "lp_schedule": 16,
-    "tracer": 16,
+    "lp_schedule": 23,
+    "tracer": 23,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e8.xs_pos",
-    "lp_schedule": 16,
-    "tracer": 16,
+    "lp_schedule": 23,
+    "tracer": 23,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e8.xs_sv",
-    "lp_schedule": 16,
-    "tracer": 16,
+    "lp_schedule": 23,
+    "tracer": 23,
     "verdict": "PASS"
    },
    {
     "link": "cf.xb -> e8.xs_q1",
-    "lp_schedule": 16,
-    "tracer": 16,
+    "lp_schedule": 23,
+    "tracer": 23,
     "verdict": "PASS"
    },
    {
     "link": "cf.xb -> e8.xs_e1",
-    "lp_schedule": 16,
-    "tracer": 16,
+    "lp_schedule": 23,
+    "tracer": 23,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e9.xs_v",
-    "lp_schedule": 16,
-    "tracer": 16,
+    "lp_schedule": 23,
+    "tracer": 23,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e9.xs_q0",
-    "lp_schedule": 16,
-    "tracer": 16,
+    "lp_schedule": 23,
+    "tracer": 23,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e9.xs_e0",
-    "lp_schedule": 16,
-    "tracer": 16,
+    "lp_schedule": 23,
+    "tracer": 23,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e9.xs_b",
-    "lp_schedule": 16,
-    "tracer": 16,
+    "lp_schedule": 23,
+    "tracer": 23,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e9.xs_p",
-    "lp_schedule": 16,
-    "tracer": 16,
+    "lp_schedule": 23,
+    "tracer": 23,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e9.xs_pos",
-    "lp_schedule": 16,
-    "tracer": 16,
+    "lp_schedule": 23,
+    "tracer": 23,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e9.xs_sv",
-    "lp_schedule": 16,
-    "tracer": 16,
+    "lp_schedule": 23,
+    "tracer": 23,
     "verdict": "PASS"
    },
    {
     "link": "cf.xb -> e9.xs_q1",
-    "lp_schedule": 16,
-    "tracer": 16,
+    "lp_schedule": 23,
+    "tracer": 23,
     "verdict": "PASS"
    },
    {
     "link": "cf.xb -> e9.xs_e1",
-    "lp_schedule": 16,
-    "tracer": 16,
+    "lp_schedule": 23,
+    "tracer": 23,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e11.xs_v",
-    "lp_schedule": 23,
-    "tracer": 23,
+    "lp_schedule": 32,
+    "tracer": 32,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e11.xs_q0",
-    "lp_schedule": 23,
-    "tracer": 23,
+    "lp_schedule": 32,
+    "tracer": 32,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e11.xs_e0",
-    "lp_schedule": 23,
-    "tracer": 23,
+    "lp_schedule": 32,
+    "tracer": 32,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e11.xs_b",
-    "lp_schedule": 23,
-    "tracer": 23,
+    "lp_schedule": 32,
+    "tracer": 32,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e11.xs_p",
-    "lp_schedule": 23,
-    "tracer": 23,
+    "lp_schedule": 32,
+    "tracer": 32,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e11.xs_pos",
-    "lp_schedule": 23,
-    "tracer": 23,
+    "lp_schedule": 32,
+    "tracer": 32,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e11.xs_sv",
-    "lp_schedule": 23,
-    "tracer": 23,
+    "lp_schedule": 32,
+    "tracer": 32,
     "verdict": "PASS"
    },
    {
     "link": "cf.xb -> e11.xs_q1",
-    "lp_schedule": 23,
-    "tracer": 23,
+    "lp_schedule": 32,
+    "tracer": 32,
     "verdict": "PASS"
    },
    {
     "link": "cf.xb -> e11.xs_e1",
-    "lp_schedule": 23,
-    "tracer": 23,
+    "lp_schedule": 32,
+    "tracer": 32,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e12.xs_v",
-    "lp_schedule": 23,
-    "tracer": 23,
+    "lp_schedule": 32,
+    "tracer": 32,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e12.xs_q0",
-    "lp_schedule": 23,
-    "tracer": 23,
+    "lp_schedule": 32,
+    "tracer": 32,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e12.xs_e0",
-    "lp_schedule": 23,
-    "tracer": 23,
+    "lp_schedule": 32,
+    "tracer": 32,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e12.xs_b",
-    "lp_schedule": 23,
-    "tracer": 23,
+    "lp_schedule": 32,
+    "tracer": 32,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e12.xs_p",
-    "lp_schedule": 23,
-    "tracer": 23,
+    "lp_schedule": 32,
+    "tracer": 32,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e12.xs_pos",
-    "lp_schedule": 23,
-    "tracer": 23,
+    "lp_schedule": 32,
+    "tracer": 32,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e12.xs_sv",
-    "lp_schedule": 23,
-    "tracer": 23,
+    "lp_schedule": 32,
+    "tracer": 32,
     "verdict": "PASS"
    },
    {
     "link": "cf.xb -> e12.xs_q1",
-    "lp_schedule": 23,
-    "tracer": 23,
+    "lp_schedule": 32,
+    "tracer": 32,
     "verdict": "PASS"
    },
    {
     "link": "cf.xb -> e12.xs_e1",
-    "lp_schedule": 23,
-    "tracer": 23,
+    "lp_schedule": 32,
+    "tracer": 32,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e13.xs_v",
-    "lp_schedule": 25,
-    "tracer": 25,
+    "lp_schedule": 35,
+    "tracer": 35,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e13.xs_q0",
-    "lp_schedule": 25,
-    "tracer": 25,
+    "lp_schedule": 35,
+    "tracer": 35,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e13.xs_e0",
-    "lp_schedule": 25,
-    "tracer": 25,
+    "lp_schedule": 35,
+    "tracer": 35,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e13.xs_b",
-    "lp_schedule": 25,
-    "tracer": 25,
+    "lp_schedule": 35,
+    "tracer": 35,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e13.xs_p",
-    "lp_schedule": 25,
-    "tracer": 25,
+    "lp_schedule": 35,
+    "tracer": 35,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e13.xs_pos",
-    "lp_schedule": 25,
-    "tracer": 25,
+    "lp_schedule": 35,
+    "tracer": 35,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e13.xs_sv",
-    "lp_schedule": 25,
-    "tracer": 25,
+    "lp_schedule": 35,
+    "tracer": 35,
     "verdict": "PASS"
    },
    {
     "link": "cf.xb -> e13.xs_q1",
-    "lp_schedule": 25,
-    "tracer": 25,
+    "lp_schedule": 35,
+    "tracer": 35,
     "verdict": "PASS"
    },
    {
     "link": "cf.xb -> e13.xs_e1",
-    "lp_schedule": 25,
-    "tracer": 25,
+    "lp_schedule": 35,
+    "tracer": 35,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e14.xs_v",
-    "lp_schedule": 25,
-    "tracer": 25,
+    "lp_schedule": 35,
+    "tracer": 35,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e14.xs_q0",
-    "lp_schedule": 25,
-    "tracer": 25,
+    "lp_schedule": 35,
+    "tracer": 35,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e14.xs_e0",
-    "lp_schedule": 25,
-    "tracer": 25,
+    "lp_schedule": 35,
+    "tracer": 35,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e14.xs_b",
-    "lp_schedule": 25,
-    "tracer": 25,
+    "lp_schedule": 35,
+    "tracer": 35,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e14.xs_p",
-    "lp_schedule": 25,
-    "tracer": 25,
+    "lp_schedule": 35,
+    "tracer": 35,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e14.xs_pos",
-    "lp_schedule": 25,
-    "tracer": 25,
+    "lp_schedule": 35,
+    "tracer": 35,
     "verdict": "PASS"
    },
    {
     "link": "cf.xa -> e14.xs_sv",
-    "lp_schedule": 25,
-    "tracer": 25,
+    "lp_schedule": 35,
+    "tracer": 35,
     "verdict": "PASS"
    },
    {
     "link": "cf.xb -> e14.xs_q1",
-    "lp_schedule": 25,
-    "tracer": 25,
+    "lp_schedule": 35,
+    "tracer": 35,
     "verdict": "PASS"
    },
    {
     "link": "cf.xb -> e14.xs_e1",
-    "lp_schedule": 25,
-    "tracer": 25,
+    "lp_schedule": 35,
+    "tracer": 35,
     "verdict": "PASS"
    }
-  ]
+  ],
+  "role": "station baselines must match; return links come directly from current RTL"
  },
- "lp_schedule_stale_sources_at_head": [
-  "rtl/dsrom_sys/s81_dv/land/dsfd_cfifo_crs4.sv",
-  "rtl/dsrom_sys/s81_fill2/gen19b/dsfd_qbank_N.sv",
-  "rtl/dsrom_sys/s81_fill2/gen19b/dsfd_qbank_S.sv",
-  "rtl/dsrom_sys/s81_static_net/gen/dsfd_node_LLfd.sv",
-  "rtl/dsrom_sys/s81_static_net/gen/dsfd_node_LLfu.sv",
-  "rtl/dsrom_sys/s81_static_net/gen/dsfd_node_NNfd.sv",
-  "rtl/dsrom_sys/s81_static_net/gen/dsfd_node_NNfu.sv",
-  "rtl/dsrom_sys/s81_static_net/gen/dsfd_rstg.sv",
-  "rtl/dsrom_sys/s81_static_net/ot_s81_sstn_base566.sv",
-  "rtl/dsrom_sys/s81_static_net/ot_s81_sstn_payload536.sv",
-  "rtl/v41die/ot_s81_cfg7_seq.sv",
-  "rtl/v41die/ot_s81_cfg7_seq_bfp.sv",
-  "rtl/v41rom/ot_v41_rom_elem_q_qxpq_w10.sv",
-  "physical/asap7_memory_macros_v2/ot_rom_4096x72_m8/ot_rom_4096x72_m8_bb.v"
- ],
+ "lp_schedule_stale_sources_at_head": [],
  "plan_consistency": [
   {
    "link": "x_i0 -> xo_o0",
@@ -1077,10 +1058,10 @@
     2
    ],
    "plan": [
-    7
+    2
    ],
    "basis": "physical/die_plan/s81/die_plan.json latency.lanes fi_* cycles (boundary + stations + fixed_cycles)",
-   "verdict": "FAIL"
+   "verdict": "PASS"
   },
   {
    "link": "frame_int r1->r0 (band port to band port)",
@@ -1088,10 +1069,10 @@
     2
    ],
    "plan": [
-    6
+    2
    ],
    "basis": "physical/die_plan/s81/die_plan.json latency.lanes fi_* cycles (boundary + stations + fixed_cycles)",
-   "verdict": "FAIL"
+   "verdict": "PASS"
   },
   {
    "link": "frame_int r1->r2 (band port to band port)",
@@ -1099,10 +1080,10 @@
     2
    ],
    "plan": [
-    6
+    2
    ],
    "basis": "physical/die_plan/s81/die_plan.json latency.lanes fi_* cycles (boundary + stations + fixed_cycles)",
-   "verdict": "FAIL"
+   "verdict": "PASS"
   },
   {
    "link": "frame_int r2->r1 (band port to band port)",
@@ -1110,10 +1091,10 @@
     2
    ],
    "plan": [
-    6
+    2
    ],
    "basis": "physical/die_plan/s81/die_plan.json latency.lanes fi_* cycles (boundary + stations + fixed_cycles)",
-   "verdict": "FAIL"
+   "verdict": "PASS"
   },
   {
    "link": "seam lpl_0 r0->r1 (writer data to reader station)",
@@ -1483,14 +1464,14 @@
   {
    "kind": "return",
    "link": "e0.r0 -> n0.a",
-   "lp_schedule": 6,
+   "lp_schedule": 7,
    "twin_head": 7,
    "asbuilt": 7
   },
   {
    "kind": "return",
    "link": "e0.r1 -> n0.b",
-   "lp_schedule": 7,
+   "lp_schedule": 8,
    "twin_head": 8,
    "asbuilt": 8
   },
@@ -1539,14 +1520,14 @@
   {
    "kind": "return",
    "link": "e2.r0 -> n4.a",
-   "lp_schedule": 3,
+   "lp_schedule": 4,
    "twin_head": 4,
    "asbuilt": 4
   },
   {
    "kind": "return",
    "link": "e2.r1 -> n4.b",
-   "lp_schedule": 4,
+   "lp_schedule": 5,
    "twin_head": 5,
    "asbuilt": 5
   },
@@ -1567,14 +1548,14 @@
   {
    "kind": "return",
    "link": "e3.r0 -> n6.a",
-   "lp_schedule": 7,
+   "lp_schedule": 8,
    "twin_head": 8,
    "asbuilt": 8
   },
   {
    "kind": "return",
    "link": "e3.r1 -> n6.b",
-   "lp_schedule": 8,
+   "lp_schedule": 9,
    "twin_head": 9,
    "asbuilt": 9
   },
@@ -1595,14 +1576,14 @@
   {
    "kind": "return",
    "link": "e4.r0 -> n8.a",
-   "lp_schedule": 3,
+   "lp_schedule": 4,
    "twin_head": 4,
    "asbuilt": 4
   },
   {
    "kind": "return",
    "link": "e4.r1 -> n8.b",
-   "lp_schedule": 4,
+   "lp_schedule": 5,
    "twin_head": 5,
    "asbuilt": 5
   },
@@ -1651,14 +1632,14 @@
   {
    "kind": "return",
    "link": "e6.r0 -> n12.a",
-   "lp_schedule": 7,
+   "lp_schedule": 8,
    "twin_head": 8,
    "asbuilt": 8
   },
   {
    "kind": "return",
    "link": "e6.r1 -> n12.b",
-   "lp_schedule": 8,
+   "lp_schedule": 9,
    "twin_head": 9,
    "asbuilt": 9
   },
@@ -1679,14 +1660,14 @@
   {
    "kind": "return",
    "link": "e7.r0 -> n14.a",
-   "lp_schedule": 4,
+   "lp_schedule": 5,
    "twin_head": 5,
    "asbuilt": 5
   },
   {
    "kind": "return",
    "link": "e7.r1 -> n14.b",
-   "lp_schedule": 5,
+   "lp_schedule": 6,
    "twin_head": 6,
    "asbuilt": 6
   },
@@ -1707,14 +1688,14 @@
   {
    "kind": "return",
    "link": "e8.r0 -> n16.a",
-   "lp_schedule": 7,
+   "lp_schedule": 8,
    "twin_head": 8,
    "asbuilt": 8
   },
   {
    "kind": "return",
    "link": "e8.r1 -> n16.b",
-   "lp_schedule": 8,
+   "lp_schedule": 9,
    "twin_head": 9,
    "asbuilt": 9
   },
@@ -1735,14 +1716,14 @@
   {
    "kind": "return",
    "link": "e9.r0 -> n18.a",
-   "lp_schedule": 4,
+   "lp_schedule": 5,
    "twin_head": 5,
    "asbuilt": 5
   },
   {
    "kind": "return",
    "link": "e9.r1 -> n18.b",
-   "lp_schedule": 5,
+   "lp_schedule": 6,
    "twin_head": 6,
    "asbuilt": 6
   },
@@ -1791,14 +1772,14 @@
   {
    "kind": "return",
    "link": "e11.r0 -> n22.a",
-   "lp_schedule": 11,
+   "lp_schedule": 12,
    "twin_head": 12,
    "asbuilt": 12
   },
   {
    "kind": "return",
    "link": "e11.r1 -> n22.b",
-   "lp_schedule": 12,
+   "lp_schedule": 13,
    "twin_head": 13,
    "asbuilt": 13
   },
@@ -1819,14 +1800,14 @@
   {
    "kind": "return",
    "link": "e12.r0 -> n24.a",
-   "lp_schedule": 8,
+   "lp_schedule": 9,
    "twin_head": 9,
    "asbuilt": 9
   },
   {
    "kind": "return",
    "link": "e12.r1 -> n24.b",
-   "lp_schedule": 9,
+   "lp_schedule": 10,
    "twin_head": 10,
    "asbuilt": 10
   },
@@ -1847,14 +1828,14 @@
   {
    "kind": "return",
    "link": "e13.r0 -> n26.a",
-   "lp_schedule": 8,
+   "lp_schedule": 9,
    "twin_head": 9,
    "asbuilt": 9
   },
   {
    "kind": "return",
    "link": "e13.r1 -> n26.b",
-   "lp_schedule": 9,
+   "lp_schedule": 10,
    "twin_head": 10,
    "asbuilt": 10
   },
@@ -1875,14 +1856,14 @@
   {
    "kind": "return",
    "link": "e14.r0 -> n28.a",
-   "lp_schedule": 5,
+   "lp_schedule": 6,
    "twin_head": 6,
    "asbuilt": 6
   },
   {
    "kind": "return",
    "link": "e14.r1 -> n28.b",
-   "lp_schedule": 6,
+   "lp_schedule": 7,
    "twin_head": 7,
    "asbuilt": 7
   },
@@ -1917,1062 +1898,936 @@
   {
    "kind": "return",
    "link": "n15 -> cf.ri",
-   "lp_schedule": 13,
+   "lp_schedule": 16,
    "twin_head": 16,
    "asbuilt": 16
   },
   {
    "kind": "station",
    "link": "cf.xa -> e0.xs_v",
-   "lp_schedule": 3,
+   "lp_schedule": 5,
    "twin_head": 5,
    "asbuilt": 5
   },
   {
    "kind": "station",
    "link": "cf.xa -> e0.xs_q0",
-   "lp_schedule": 3,
+   "lp_schedule": 5,
    "twin_head": 5,
    "asbuilt": 5
   },
   {
    "kind": "station",
    "link": "cf.xa -> e0.xs_e0",
-   "lp_schedule": 3,
+   "lp_schedule": 5,
    "twin_head": 5,
    "asbuilt": 5
   },
   {
    "kind": "station",
    "link": "cf.xa -> e0.xs_b",
-   "lp_schedule": 3,
+   "lp_schedule": 5,
    "twin_head": 5,
    "asbuilt": 5
   },
   {
    "kind": "station",
    "link": "cf.xa -> e0.xs_p",
-   "lp_schedule": 3,
+   "lp_schedule": 5,
    "twin_head": 5,
    "asbuilt": 5
   },
   {
    "kind": "station",
    "link": "cf.xa -> e0.xs_pos",
-   "lp_schedule": 3,
-   "twin_head": 5,
-   "asbuilt": 5
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e0.xs_sv",
-   "lp_schedule": 3,
+   "lp_schedule": 5,
    "twin_head": 5,
    "asbuilt": 5
   },
   {
    "kind": "station",
    "link": "cf.xb -> e0.xs_q1",
-   "lp_schedule": 3,
+   "lp_schedule": 5,
    "twin_head": 5,
    "asbuilt": 5
   },
   {
    "kind": "station",
    "link": "cf.xb -> e0.xs_e1",
-   "lp_schedule": 3,
+   "lp_schedule": 5,
    "twin_head": 5,
    "asbuilt": 5
   },
   {
    "kind": "control",
    "link": "cf.cc -> e0.go",
-   "lp_schedule": 1,
-   "twin_head": 3,
-   "asbuilt": 3
+   "lp_schedule": 2,
+   "twin_head": 2,
+   "asbuilt": 2
   },
   {
    "kind": "control",
    "link": "cf.cc -> e0.cfg_v",
-   "lp_schedule": 1,
-   "twin_head": 3,
-   "asbuilt": 3
+   "lp_schedule": 2,
+   "twin_head": 2,
+   "asbuilt": 2
+  },
+  {
+   "kind": "control",
+   "link": "cf.cc -> e0.go_tag",
+   "lp_schedule": 0,
+   "twin_head": 0,
+   "asbuilt": 0
   },
   {
    "kind": "station",
    "link": "cf.xa -> e2.xs_v",
-   "lp_schedule": 3,
+   "lp_schedule": 5,
    "twin_head": 5,
    "asbuilt": 5
   },
   {
    "kind": "station",
    "link": "cf.xa -> e2.xs_q0",
-   "lp_schedule": 3,
+   "lp_schedule": 5,
    "twin_head": 5,
    "asbuilt": 5
   },
   {
    "kind": "station",
    "link": "cf.xa -> e2.xs_e0",
-   "lp_schedule": 3,
+   "lp_schedule": 5,
    "twin_head": 5,
    "asbuilt": 5
   },
   {
    "kind": "station",
    "link": "cf.xa -> e2.xs_b",
-   "lp_schedule": 3,
+   "lp_schedule": 5,
    "twin_head": 5,
    "asbuilt": 5
   },
   {
    "kind": "station",
    "link": "cf.xa -> e2.xs_p",
-   "lp_schedule": 3,
+   "lp_schedule": 5,
    "twin_head": 5,
    "asbuilt": 5
   },
   {
    "kind": "station",
    "link": "cf.xa -> e2.xs_pos",
-   "lp_schedule": 3,
-   "twin_head": 5,
-   "asbuilt": 5
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e2.xs_sv",
-   "lp_schedule": 3,
+   "lp_schedule": 5,
    "twin_head": 5,
    "asbuilt": 5
   },
   {
    "kind": "station",
    "link": "cf.xb -> e2.xs_q1",
-   "lp_schedule": 3,
+   "lp_schedule": 5,
    "twin_head": 5,
    "asbuilt": 5
   },
   {
    "kind": "station",
    "link": "cf.xb -> e2.xs_e1",
-   "lp_schedule": 3,
+   "lp_schedule": 5,
    "twin_head": 5,
    "asbuilt": 5
   },
   {
    "kind": "control",
    "link": "cf.cc -> e2.go",
-   "lp_schedule": 1,
-   "twin_head": 3,
-   "asbuilt": 3
+   "lp_schedule": 2,
+   "twin_head": 2,
+   "asbuilt": 2
   },
   {
    "kind": "control",
    "link": "cf.cc -> e2.cfg_v",
-   "lp_schedule": 1,
-   "twin_head": 3,
-   "asbuilt": 3
+   "lp_schedule": 2,
+   "twin_head": 2,
+   "asbuilt": 2
+  },
+  {
+   "kind": "control",
+   "link": "cf.cc -> e2.go_tag",
+   "lp_schedule": 0,
+   "twin_head": 0,
+   "asbuilt": 0
   },
   {
    "kind": "station",
    "link": "cf.xa -> e3.xs_v",
-   "lp_schedule": 7,
+   "lp_schedule": 11,
    "twin_head": 11,
    "asbuilt": 11
   },
   {
    "kind": "station",
    "link": "cf.xa -> e3.xs_q0",
-   "lp_schedule": 7,
+   "lp_schedule": 11,
    "twin_head": 11,
    "asbuilt": 11
   },
   {
    "kind": "station",
    "link": "cf.xa -> e3.xs_e0",
-   "lp_schedule": 7,
+   "lp_schedule": 11,
    "twin_head": 11,
    "asbuilt": 11
   },
   {
    "kind": "station",
    "link": "cf.xa -> e3.xs_b",
-   "lp_schedule": 7,
+   "lp_schedule": 11,
    "twin_head": 11,
    "asbuilt": 11
   },
   {
    "kind": "station",
    "link": "cf.xa -> e3.xs_p",
-   "lp_schedule": 7,
+   "lp_schedule": 11,
    "twin_head": 11,
    "asbuilt": 11
   },
   {
    "kind": "station",
    "link": "cf.xa -> e3.xs_pos",
-   "lp_schedule": 7,
-   "twin_head": 11,
-   "asbuilt": 11
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e3.xs_sv",
-   "lp_schedule": 7,
+   "lp_schedule": 11,
    "twin_head": 11,
    "asbuilt": 11
   },
   {
    "kind": "station",
    "link": "cf.xb -> e3.xs_q1",
-   "lp_schedule": 7,
+   "lp_schedule": 11,
    "twin_head": 11,
    "asbuilt": 11
   },
   {
    "kind": "station",
    "link": "cf.xb -> e3.xs_e1",
-   "lp_schedule": 7,
+   "lp_schedule": 11,
    "twin_head": 11,
    "asbuilt": 11
   },
   {
    "kind": "control",
    "link": "cf.cc -> e3.go",
-   "lp_schedule": 1,
-   "twin_head": 5,
-   "asbuilt": 5
+   "lp_schedule": 2,
+   "twin_head": 2,
+   "asbuilt": 2
   },
   {
    "kind": "control",
    "link": "cf.cc -> e3.cfg_v",
-   "lp_schedule": 1,
-   "twin_head": 5,
-   "asbuilt": 5
+   "lp_schedule": 2,
+   "twin_head": 2,
+   "asbuilt": 2
+  },
+  {
+   "kind": "control",
+   "link": "cf.cc -> e3.go_tag",
+   "lp_schedule": 0,
+   "twin_head": 0,
+   "asbuilt": 0
   },
   {
    "kind": "station",
    "link": "cf.xa -> e4.xs_v",
-   "lp_schedule": 7,
+   "lp_schedule": 11,
    "twin_head": 11,
    "asbuilt": 11
   },
   {
    "kind": "station",
    "link": "cf.xa -> e4.xs_q0",
-   "lp_schedule": 7,
+   "lp_schedule": 11,
    "twin_head": 11,
    "asbuilt": 11
   },
   {
    "kind": "station",
    "link": "cf.xa -> e4.xs_e0",
-   "lp_schedule": 7,
+   "lp_schedule": 11,
    "twin_head": 11,
    "asbuilt": 11
   },
   {
    "kind": "station",
    "link": "cf.xa -> e4.xs_b",
-   "lp_schedule": 7,
+   "lp_schedule": 11,
    "twin_head": 11,
    "asbuilt": 11
   },
   {
    "kind": "station",
    "link": "cf.xa -> e4.xs_p",
-   "lp_schedule": 7,
+   "lp_schedule": 11,
    "twin_head": 11,
    "asbuilt": 11
   },
   {
    "kind": "station",
    "link": "cf.xa -> e4.xs_pos",
-   "lp_schedule": 7,
-   "twin_head": 11,
-   "asbuilt": 11
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e4.xs_sv",
-   "lp_schedule": 7,
+   "lp_schedule": 11,
    "twin_head": 11,
    "asbuilt": 11
   },
   {
    "kind": "station",
    "link": "cf.xb -> e4.xs_q1",
-   "lp_schedule": 7,
+   "lp_schedule": 11,
    "twin_head": 11,
    "asbuilt": 11
   },
   {
    "kind": "station",
    "link": "cf.xb -> e4.xs_e1",
-   "lp_schedule": 7,
+   "lp_schedule": 11,
    "twin_head": 11,
    "asbuilt": 11
   },
   {
    "kind": "control",
    "link": "cf.cc -> e4.go",
-   "lp_schedule": 1,
-   "twin_head": 5,
-   "asbuilt": 5
+   "lp_schedule": 2,
+   "twin_head": 2,
+   "asbuilt": 2
   },
   {
    "kind": "control",
    "link": "cf.cc -> e4.cfg_v",
-   "lp_schedule": 1,
-   "twin_head": 5,
-   "asbuilt": 5
+   "lp_schedule": 2,
+   "twin_head": 2,
+   "asbuilt": 2
+  },
+  {
+   "kind": "control",
+   "link": "cf.cc -> e4.go_tag",
+   "lp_schedule": 0,
+   "twin_head": 0,
+   "asbuilt": 0
   },
   {
    "kind": "station",
    "link": "cf.xa -> e6.xs_v",
-   "lp_schedule": 14,
+   "lp_schedule": 20,
    "twin_head": 20,
    "asbuilt": 20
   },
   {
    "kind": "station",
    "link": "cf.xa -> e6.xs_q0",
-   "lp_schedule": 14,
+   "lp_schedule": 20,
    "twin_head": 20,
    "asbuilt": 20
   },
   {
    "kind": "station",
    "link": "cf.xa -> e6.xs_e0",
-   "lp_schedule": 14,
+   "lp_schedule": 20,
    "twin_head": 20,
    "asbuilt": 20
   },
   {
    "kind": "station",
    "link": "cf.xa -> e6.xs_b",
-   "lp_schedule": 14,
+   "lp_schedule": 20,
    "twin_head": 20,
    "asbuilt": 20
   },
   {
    "kind": "station",
    "link": "cf.xa -> e6.xs_p",
-   "lp_schedule": 14,
+   "lp_schedule": 20,
    "twin_head": 20,
    "asbuilt": 20
   },
   {
    "kind": "station",
    "link": "cf.xa -> e6.xs_pos",
-   "lp_schedule": 14,
-   "twin_head": 20,
-   "asbuilt": 20
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e6.xs_sv",
-   "lp_schedule": 14,
+   "lp_schedule": 20,
    "twin_head": 20,
    "asbuilt": 20
   },
   {
    "kind": "station",
    "link": "cf.xb -> e6.xs_q1",
-   "lp_schedule": 14,
+   "lp_schedule": 20,
    "twin_head": 20,
    "asbuilt": 20
   },
   {
    "kind": "station",
    "link": "cf.xb -> e6.xs_e1",
-   "lp_schedule": 14,
+   "lp_schedule": 20,
    "twin_head": 20,
    "asbuilt": 20
   },
   {
    "kind": "control",
    "link": "cf.cc -> e6.go",
-   "lp_schedule": 4,
-   "twin_head": 10,
-   "asbuilt": 10
+   "lp_schedule": 5,
+   "twin_head": 5,
+   "asbuilt": 5
   },
   {
    "kind": "control",
    "link": "cf.cc -> e6.cfg_v",
-   "lp_schedule": 4,
-   "twin_head": 10,
-   "asbuilt": 10
+   "lp_schedule": 5,
+   "twin_head": 5,
+   "asbuilt": 5
+  },
+  {
+   "kind": "control",
+   "link": "cf.cc -> e6.go_tag",
+   "lp_schedule": 3,
+   "twin_head": 3,
+   "asbuilt": 3
   },
   {
    "kind": "station",
    "link": "cf.xa -> e7.xs_v",
-   "lp_schedule": 14,
+   "lp_schedule": 20,
    "twin_head": 20,
    "asbuilt": 20
   },
   {
    "kind": "station",
    "link": "cf.xa -> e7.xs_q0",
-   "lp_schedule": 14,
+   "lp_schedule": 20,
    "twin_head": 20,
    "asbuilt": 20
   },
   {
    "kind": "station",
    "link": "cf.xa -> e7.xs_e0",
-   "lp_schedule": 14,
+   "lp_schedule": 20,
    "twin_head": 20,
    "asbuilt": 20
   },
   {
    "kind": "station",
    "link": "cf.xa -> e7.xs_b",
-   "lp_schedule": 14,
+   "lp_schedule": 20,
    "twin_head": 20,
    "asbuilt": 20
   },
   {
    "kind": "station",
    "link": "cf.xa -> e7.xs_p",
-   "lp_schedule": 14,
+   "lp_schedule": 20,
    "twin_head": 20,
    "asbuilt": 20
   },
   {
    "kind": "station",
    "link": "cf.xa -> e7.xs_pos",
-   "lp_schedule": 14,
-   "twin_head": 20,
-   "asbuilt": 20
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e7.xs_sv",
-   "lp_schedule": 14,
+   "lp_schedule": 20,
    "twin_head": 20,
    "asbuilt": 20
   },
   {
    "kind": "station",
    "link": "cf.xb -> e7.xs_q1",
-   "lp_schedule": 14,
+   "lp_schedule": 20,
    "twin_head": 20,
    "asbuilt": 20
   },
   {
    "kind": "station",
    "link": "cf.xb -> e7.xs_e1",
-   "lp_schedule": 14,
+   "lp_schedule": 20,
    "twin_head": 20,
    "asbuilt": 20
   },
   {
    "kind": "control",
    "link": "cf.cc -> e7.go",
-   "lp_schedule": 4,
-   "twin_head": 10,
-   "asbuilt": 10
+   "lp_schedule": 5,
+   "twin_head": 5,
+   "asbuilt": 5
   },
   {
    "kind": "control",
    "link": "cf.cc -> e7.cfg_v",
-   "lp_schedule": 4,
-   "twin_head": 10,
-   "asbuilt": 10
+   "lp_schedule": 5,
+   "twin_head": 5,
+   "asbuilt": 5
+  },
+  {
+   "kind": "control",
+   "link": "cf.cc -> e7.go_tag",
+   "lp_schedule": 3,
+   "twin_head": 3,
+   "asbuilt": 3
   },
   {
    "kind": "station",
    "link": "cf.xa -> e8.xs_v",
-   "lp_schedule": 16,
+   "lp_schedule": 23,
    "twin_head": 23,
    "asbuilt": 23
   },
   {
    "kind": "station",
    "link": "cf.xa -> e8.xs_q0",
-   "lp_schedule": 16,
+   "lp_schedule": 23,
    "twin_head": 23,
    "asbuilt": 23
   },
   {
    "kind": "station",
    "link": "cf.xa -> e8.xs_e0",
-   "lp_schedule": 16,
+   "lp_schedule": 23,
    "twin_head": 23,
    "asbuilt": 23
   },
   {
    "kind": "station",
    "link": "cf.xa -> e8.xs_b",
-   "lp_schedule": 16,
+   "lp_schedule": 23,
    "twin_head": 23,
    "asbuilt": 23
   },
   {
    "kind": "station",
    "link": "cf.xa -> e8.xs_p",
-   "lp_schedule": 16,
+   "lp_schedule": 23,
    "twin_head": 23,
    "asbuilt": 23
   },
   {
    "kind": "station",
    "link": "cf.xa -> e8.xs_pos",
-   "lp_schedule": 16,
-   "twin_head": 23,
-   "asbuilt": 23
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e8.xs_sv",
-   "lp_schedule": 16,
+   "lp_schedule": 23,
    "twin_head": 23,
    "asbuilt": 23
   },
   {
    "kind": "station",
    "link": "cf.xb -> e8.xs_q1",
-   "lp_schedule": 16,
+   "lp_schedule": 23,
    "twin_head": 23,
    "asbuilt": 23
   },
   {
    "kind": "station",
    "link": "cf.xb -> e8.xs_e1",
-   "lp_schedule": 16,
+   "lp_schedule": 23,
    "twin_head": 23,
    "asbuilt": 23
   },
   {
    "kind": "control",
    "link": "cf.cc -> e8.go",
-   "lp_schedule": 4,
-   "twin_head": 11,
-   "asbuilt": 11
+   "lp_schedule": 5,
+   "twin_head": 5,
+   "asbuilt": 5
   },
   {
    "kind": "control",
    "link": "cf.cc -> e8.cfg_v",
-   "lp_schedule": 4,
-   "twin_head": 11,
-   "asbuilt": 11
+   "lp_schedule": 5,
+   "twin_head": 5,
+   "asbuilt": 5
+  },
+  {
+   "kind": "control",
+   "link": "cf.cc -> e8.go_tag",
+   "lp_schedule": 3,
+   "twin_head": 3,
+   "asbuilt": 3
   },
   {
    "kind": "station",
    "link": "cf.xa -> e9.xs_v",
-   "lp_schedule": 16,
+   "lp_schedule": 23,
    "twin_head": 23,
    "asbuilt": 23
   },
   {
    "kind": "station",
    "link": "cf.xa -> e9.xs_q0",
-   "lp_schedule": 16,
+   "lp_schedule": 23,
    "twin_head": 23,
    "asbuilt": 23
   },
   {
    "kind": "station",
    "link": "cf.xa -> e9.xs_e0",
-   "lp_schedule": 16,
+   "lp_schedule": 23,
    "twin_head": 23,
    "asbuilt": 23
   },
   {
    "kind": "station",
    "link": "cf.xa -> e9.xs_b",
-   "lp_schedule": 16,
+   "lp_schedule": 23,
    "twin_head": 23,
    "asbuilt": 23
   },
   {
    "kind": "station",
    "link": "cf.xa -> e9.xs_p",
-   "lp_schedule": 16,
+   "lp_schedule": 23,
    "twin_head": 23,
    "asbuilt": 23
   },
   {
    "kind": "station",
    "link": "cf.xa -> e9.xs_pos",
-   "lp_schedule": 16,
-   "twin_head": 23,
-   "asbuilt": 23
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e9.xs_sv",
-   "lp_schedule": 16,
+   "lp_schedule": 23,
    "twin_head": 23,
    "asbuilt": 23
   },
   {
    "kind": "station",
    "link": "cf.xb -> e9.xs_q1",
-   "lp_schedule": 16,
+   "lp_schedule": 23,
    "twin_head": 23,
    "asbuilt": 23
   },
   {
    "kind": "station",
    "link": "cf.xb -> e9.xs_e1",
-   "lp_schedule": 16,
+   "lp_schedule": 23,
    "twin_head": 23,
    "asbuilt": 23
   },
   {
    "kind": "control",
    "link": "cf.cc -> e9.go",
-   "lp_schedule": 4,
-   "twin_head": 11,
-   "asbuilt": 11
+   "lp_schedule": 5,
+   "twin_head": 5,
+   "asbuilt": 5
   },
   {
    "kind": "control",
    "link": "cf.cc -> e9.cfg_v",
-   "lp_schedule": 4,
-   "twin_head": 11,
-   "asbuilt": 11
+   "lp_schedule": 5,
+   "twin_head": 5,
+   "asbuilt": 5
+  },
+  {
+   "kind": "control",
+   "link": "cf.cc -> e9.go_tag",
+   "lp_schedule": 3,
+   "twin_head": 3,
+   "asbuilt": 3
   },
   {
    "kind": "station",
    "link": "cf.xa -> e11.xs_v",
-   "lp_schedule": 23,
+   "lp_schedule": 32,
    "twin_head": 32,
    "asbuilt": 32
   },
   {
    "kind": "station",
    "link": "cf.xa -> e11.xs_q0",
-   "lp_schedule": 23,
+   "lp_schedule": 32,
    "twin_head": 32,
    "asbuilt": 32
   },
   {
    "kind": "station",
    "link": "cf.xa -> e11.xs_e0",
-   "lp_schedule": 23,
+   "lp_schedule": 32,
    "twin_head": 32,
    "asbuilt": 32
   },
   {
    "kind": "station",
    "link": "cf.xa -> e11.xs_b",
-   "lp_schedule": 23,
+   "lp_schedule": 32,
    "twin_head": 32,
    "asbuilt": 32
   },
   {
    "kind": "station",
    "link": "cf.xa -> e11.xs_p",
-   "lp_schedule": 23,
+   "lp_schedule": 32,
    "twin_head": 32,
    "asbuilt": 32
   },
   {
    "kind": "station",
    "link": "cf.xa -> e11.xs_pos",
-   "lp_schedule": 23,
-   "twin_head": 32,
-   "asbuilt": 32
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e11.xs_sv",
-   "lp_schedule": 23,
+   "lp_schedule": 32,
    "twin_head": 32,
    "asbuilt": 32
   },
   {
    "kind": "station",
    "link": "cf.xb -> e11.xs_q1",
-   "lp_schedule": 23,
+   "lp_schedule": 32,
    "twin_head": 32,
    "asbuilt": 32
   },
   {
    "kind": "station",
    "link": "cf.xb -> e11.xs_e1",
-   "lp_schedule": 23,
+   "lp_schedule": 32,
    "twin_head": 32,
    "asbuilt": 32
   },
   {
    "kind": "control",
    "link": "cf.cc -> e11.go",
-   "lp_schedule": 7,
-   "twin_head": 16,
-   "asbuilt": 16
+   "lp_schedule": 8,
+   "twin_head": 8,
+   "asbuilt": 8
   },
   {
    "kind": "control",
    "link": "cf.cc -> e11.cfg_v",
-   "lp_schedule": 7,
-   "twin_head": 16,
-   "asbuilt": 16
+   "lp_schedule": 8,
+   "twin_head": 8,
+   "asbuilt": 8
+  },
+  {
+   "kind": "control",
+   "link": "cf.cc -> e11.go_tag",
+   "lp_schedule": 6,
+   "twin_head": 6,
+   "asbuilt": 6
   },
   {
    "kind": "station",
    "link": "cf.xa -> e12.xs_v",
-   "lp_schedule": 23,
+   "lp_schedule": 32,
    "twin_head": 32,
    "asbuilt": 32
   },
   {
    "kind": "station",
    "link": "cf.xa -> e12.xs_q0",
-   "lp_schedule": 23,
+   "lp_schedule": 32,
    "twin_head": 32,
    "asbuilt": 32
   },
   {
    "kind": "station",
    "link": "cf.xa -> e12.xs_e0",
-   "lp_schedule": 23,
+   "lp_schedule": 32,
    "twin_head": 32,
    "asbuilt": 32
   },
   {
    "kind": "station",
    "link": "cf.xa -> e12.xs_b",
-   "lp_schedule": 23,
+   "lp_schedule": 32,
    "twin_head": 32,
    "asbuilt": 32
   },
   {
    "kind": "station",
    "link": "cf.xa -> e12.xs_p",
-   "lp_schedule": 23,
+   "lp_schedule": 32,
    "twin_head": 32,
    "asbuilt": 32
   },
   {
    "kind": "station",
    "link": "cf.xa -> e12.xs_pos",
-   "lp_schedule": 23,
-   "twin_head": 32,
-   "asbuilt": 32
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e12.xs_sv",
-   "lp_schedule": 23,
+   "lp_schedule": 32,
    "twin_head": 32,
    "asbuilt": 32
   },
   {
    "kind": "station",
    "link": "cf.xb -> e12.xs_q1",
-   "lp_schedule": 23,
+   "lp_schedule": 32,
    "twin_head": 32,
    "asbuilt": 32
   },
   {
    "kind": "station",
    "link": "cf.xb -> e12.xs_e1",
-   "lp_schedule": 23,
+   "lp_schedule": 32,
    "twin_head": 32,
    "asbuilt": 32
   },
   {
    "kind": "control",
    "link": "cf.cc -> e12.go",
-   "lp_schedule": 7,
-   "twin_head": 16,
-   "asbuilt": 16
+   "lp_schedule": 8,
+   "twin_head": 8,
+   "asbuilt": 8
   },
   {
    "kind": "control",
    "link": "cf.cc -> e12.cfg_v",
-   "lp_schedule": 7,
-   "twin_head": 16,
-   "asbuilt": 16
+   "lp_schedule": 8,
+   "twin_head": 8,
+   "asbuilt": 8
+  },
+  {
+   "kind": "control",
+   "link": "cf.cc -> e12.go_tag",
+   "lp_schedule": 6,
+   "twin_head": 6,
+   "asbuilt": 6
   },
   {
    "kind": "station",
    "link": "cf.xa -> e13.xs_v",
-   "lp_schedule": 25,
+   "lp_schedule": 35,
    "twin_head": 35,
    "asbuilt": 35
   },
   {
    "kind": "station",
    "link": "cf.xa -> e13.xs_q0",
-   "lp_schedule": 25,
+   "lp_schedule": 35,
    "twin_head": 35,
    "asbuilt": 35
   },
   {
    "kind": "station",
    "link": "cf.xa -> e13.xs_e0",
-   "lp_schedule": 25,
+   "lp_schedule": 35,
    "twin_head": 35,
    "asbuilt": 35
   },
   {
    "kind": "station",
    "link": "cf.xa -> e13.xs_b",
-   "lp_schedule": 25,
+   "lp_schedule": 35,
    "twin_head": 35,
    "asbuilt": 35
   },
   {
    "kind": "station",
    "link": "cf.xa -> e13.xs_p",
-   "lp_schedule": 25,
+   "lp_schedule": 35,
    "twin_head": 35,
    "asbuilt": 35
   },
   {
    "kind": "station",
    "link": "cf.xa -> e13.xs_pos",
-   "lp_schedule": 25,
-   "twin_head": 35,
-   "asbuilt": 35
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e13.xs_sv",
-   "lp_schedule": 25,
+   "lp_schedule": 35,
    "twin_head": 35,
    "asbuilt": 35
   },
   {
    "kind": "station",
    "link": "cf.xb -> e13.xs_q1",
-   "lp_schedule": 25,
+   "lp_schedule": 35,
    "twin_head": 35,
    "asbuilt": 35
   },
   {
    "kind": "station",
    "link": "cf.xb -> e13.xs_e1",
-   "lp_schedule": 25,
+   "lp_schedule": 35,
    "twin_head": 35,
    "asbuilt": 35
   },
   {
    "kind": "control",
    "link": "cf.cc -> e13.go",
-   "lp_schedule": 7,
-   "twin_head": 17,
-   "asbuilt": 17
+   "lp_schedule": 8,
+   "twin_head": 8,
+   "asbuilt": 8
   },
   {
    "kind": "control",
    "link": "cf.cc -> e13.cfg_v",
-   "lp_schedule": 7,
-   "twin_head": 17,
-   "asbuilt": 17
+   "lp_schedule": 8,
+   "twin_head": 8,
+   "asbuilt": 8
+  },
+  {
+   "kind": "control",
+   "link": "cf.cc -> e13.go_tag",
+   "lp_schedule": 6,
+   "twin_head": 6,
+   "asbuilt": 6
   },
   {
    "kind": "station",
    "link": "cf.xa -> e14.xs_v",
-   "lp_schedule": 25,
+   "lp_schedule": 35,
    "twin_head": 35,
    "asbuilt": 35
   },
   {
    "kind": "station",
    "link": "cf.xa -> e14.xs_q0",
-   "lp_schedule": 25,
+   "lp_schedule": 35,
    "twin_head": 35,
    "asbuilt": 35
   },
   {
    "kind": "station",
    "link": "cf.xa -> e14.xs_e0",
-   "lp_schedule": 25,
+   "lp_schedule": 35,
    "twin_head": 35,
    "asbuilt": 35
   },
   {
    "kind": "station",
    "link": "cf.xa -> e14.xs_b",
-   "lp_schedule": 25,
+   "lp_schedule": 35,
    "twin_head": 35,
    "asbuilt": 35
   },
   {
    "kind": "station",
    "link": "cf.xa -> e14.xs_p",
-   "lp_schedule": 25,
+   "lp_schedule": 35,
    "twin_head": 35,
    "asbuilt": 35
   },
   {
    "kind": "station",
    "link": "cf.xa -> e14.xs_pos",
-   "lp_schedule": 25,
-   "twin_head": 35,
-   "asbuilt": 35
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e14.xs_sv",
-   "lp_schedule": 25,
+   "lp_schedule": 35,
    "twin_head": 35,
    "asbuilt": 35
   },
   {
    "kind": "station",
    "link": "cf.xb -> e14.xs_q1",
-   "lp_schedule": 25,
+   "lp_schedule": 35,
    "twin_head": 35,
    "asbuilt": 35
   },
   {
    "kind": "station",
    "link": "cf.xb -> e14.xs_e1",
-   "lp_schedule": 25,
+   "lp_schedule": 35,
    "twin_head": 35,
    "asbuilt": 35
   },
   {
    "kind": "control",
    "link": "cf.cc -> e14.go",
-   "lp_schedule": 7,
-   "twin_head": 17,
-   "asbuilt": 17
+   "lp_schedule": 8,
+   "twin_head": 8,
+   "asbuilt": 8
   },
   {
    "kind": "control",
    "link": "cf.cc -> e14.cfg_v",
-   "lp_schedule": 7,
-   "twin_head": 17,
-   "asbuilt": 17
+   "lp_schedule": 8,
+   "twin_head": 8,
+   "asbuilt": 8
+  },
+  {
+   "kind": "control",
+   "link": "cf.cc -> e14.go_tag",
+   "lp_schedule": 6,
+   "twin_head": 6,
+   "asbuilt": 6
   }
  ],
  "changed_vs_lp_schedule": [
-  {
-   "kind": "return",
-   "link": "e0.r0 -> n0.a",
-   "lp_schedule": 6,
-   "twin_head": 7,
-   "asbuilt": 7
-  },
-  {
-   "kind": "return",
-   "link": "e0.r1 -> n0.b",
-   "lp_schedule": 7,
-   "twin_head": 8,
-   "asbuilt": 8
-  },
-  {
-   "kind": "return",
-   "link": "e2.r0 -> n4.a",
-   "lp_schedule": 3,
-   "twin_head": 4,
-   "asbuilt": 4
-  },
-  {
-   "kind": "return",
-   "link": "e2.r1 -> n4.b",
-   "lp_schedule": 4,
-   "twin_head": 5,
-   "asbuilt": 5
-  },
-  {
-   "kind": "return",
-   "link": "e3.r0 -> n6.a",
-   "lp_schedule": 7,
-   "twin_head": 8,
-   "asbuilt": 8
-  },
-  {
-   "kind": "return",
-   "link": "e3.r1 -> n6.b",
-   "lp_schedule": 8,
-   "twin_head": 9,
-   "asbuilt": 9
-  },
-  {
-   "kind": "return",
-   "link": "e4.r0 -> n8.a",
-   "lp_schedule": 3,
-   "twin_head": 4,
-   "asbuilt": 4
-  },
-  {
-   "kind": "return",
-   "link": "e4.r1 -> n8.b",
-   "lp_schedule": 4,
-   "twin_head": 5,
-   "asbuilt": 5
-  },
-  {
-   "kind": "return",
-   "link": "e6.r0 -> n12.a",
-   "lp_schedule": 7,
-   "twin_head": 8,
-   "asbuilt": 8
-  },
-  {
-   "kind": "return",
-   "link": "e6.r1 -> n12.b",
-   "lp_schedule": 8,
-   "twin_head": 9,
-   "asbuilt": 9
-  },
-  {
-   "kind": "return",
-   "link": "e7.r0 -> n14.a",
-   "lp_schedule": 4,
-   "twin_head": 5,
-   "asbuilt": 5
-  },
-  {
-   "kind": "return",
-   "link": "e7.r1 -> n14.b",
-   "lp_schedule": 5,
-   "twin_head": 6,
-   "asbuilt": 6
-  },
-  {
-   "kind": "return",
-   "link": "e8.r0 -> n16.a",
-   "lp_schedule": 7,
-   "twin_head": 8,
-   "asbuilt": 8
-  },
-  {
-   "kind": "return",
-   "link": "e8.r1 -> n16.b",
-   "lp_schedule": 8,
-   "twin_head": 9,
-   "asbuilt": 9
-  },
-  {
-   "kind": "return",
-   "link": "e9.r0 -> n18.a",
-   "lp_schedule": 4,
-   "twin_head": 5,
-   "asbuilt": 5
-  },
-  {
-   "kind": "return",
-   "link": "e9.r1 -> n18.b",
-   "lp_schedule": 5,
-   "twin_head": 6,
-   "asbuilt": 6
-  },
-  {
-   "kind": "return",
-   "link": "e11.r0 -> n22.a",
-   "lp_schedule": 11,
-   "twin_head": 12,
-   "asbuilt": 12
-  },
-  {
-   "kind": "return",
-   "link": "e11.r1 -> n22.b",
-   "lp_schedule": 12,
-   "twin_head": 13,
-   "asbuilt": 13
-  },
   {
    "kind": "return",
    "link": "n27 -> n23.b",
@@ -2982,983 +2837,11 @@
   },
   {
    "kind": "return",
-   "link": "e12.r0 -> n24.a",
-   "lp_schedule": 8,
-   "twin_head": 9,
-   "asbuilt": 9
-  },
-  {
-   "kind": "return",
-   "link": "e12.r1 -> n24.b",
-   "lp_schedule": 9,
-   "twin_head": 10,
-   "asbuilt": 10
-  },
-  {
-   "kind": "return",
    "link": "n24 -> n25.a",
    "lp_schedule": 3,
    "twin_head": 3,
    "asbuilt": 4
-  },
-  {
-   "kind": "return",
-   "link": "e13.r0 -> n26.a",
-   "lp_schedule": 8,
-   "twin_head": 9,
-   "asbuilt": 9
-  },
-  {
-   "kind": "return",
-   "link": "e13.r1 -> n26.b",
-   "lp_schedule": 9,
-   "twin_head": 10,
-   "asbuilt": 10
-  },
-  {
-   "kind": "return",
-   "link": "e14.r0 -> n28.a",
-   "lp_schedule": 5,
-   "twin_head": 6,
-   "asbuilt": 6
-  },
-  {
-   "kind": "return",
-   "link": "e14.r1 -> n28.b",
-   "lp_schedule": 6,
-   "twin_head": 7,
-   "asbuilt": 7
-  },
-  {
-   "kind": "return",
-   "link": "n15 -> cf.ri",
-   "lp_schedule": 13,
-   "twin_head": 16,
-   "asbuilt": 16
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e0.xs_v",
-   "lp_schedule": 3,
-   "twin_head": 5,
-   "asbuilt": 5
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e0.xs_q0",
-   "lp_schedule": 3,
-   "twin_head": 5,
-   "asbuilt": 5
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e0.xs_e0",
-   "lp_schedule": 3,
-   "twin_head": 5,
-   "asbuilt": 5
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e0.xs_b",
-   "lp_schedule": 3,
-   "twin_head": 5,
-   "asbuilt": 5
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e0.xs_p",
-   "lp_schedule": 3,
-   "twin_head": 5,
-   "asbuilt": 5
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e0.xs_pos",
-   "lp_schedule": 3,
-   "twin_head": 5,
-   "asbuilt": 5
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e0.xs_sv",
-   "lp_schedule": 3,
-   "twin_head": 5,
-   "asbuilt": 5
-  },
-  {
-   "kind": "station",
-   "link": "cf.xb -> e0.xs_q1",
-   "lp_schedule": 3,
-   "twin_head": 5,
-   "asbuilt": 5
-  },
-  {
-   "kind": "station",
-   "link": "cf.xb -> e0.xs_e1",
-   "lp_schedule": 3,
-   "twin_head": 5,
-   "asbuilt": 5
-  },
-  {
-   "kind": "control",
-   "link": "cf.cc -> e0.go",
-   "lp_schedule": 1,
-   "twin_head": 3,
-   "asbuilt": 3
-  },
-  {
-   "kind": "control",
-   "link": "cf.cc -> e0.cfg_v",
-   "lp_schedule": 1,
-   "twin_head": 3,
-   "asbuilt": 3
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e2.xs_v",
-   "lp_schedule": 3,
-   "twin_head": 5,
-   "asbuilt": 5
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e2.xs_q0",
-   "lp_schedule": 3,
-   "twin_head": 5,
-   "asbuilt": 5
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e2.xs_e0",
-   "lp_schedule": 3,
-   "twin_head": 5,
-   "asbuilt": 5
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e2.xs_b",
-   "lp_schedule": 3,
-   "twin_head": 5,
-   "asbuilt": 5
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e2.xs_p",
-   "lp_schedule": 3,
-   "twin_head": 5,
-   "asbuilt": 5
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e2.xs_pos",
-   "lp_schedule": 3,
-   "twin_head": 5,
-   "asbuilt": 5
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e2.xs_sv",
-   "lp_schedule": 3,
-   "twin_head": 5,
-   "asbuilt": 5
-  },
-  {
-   "kind": "station",
-   "link": "cf.xb -> e2.xs_q1",
-   "lp_schedule": 3,
-   "twin_head": 5,
-   "asbuilt": 5
-  },
-  {
-   "kind": "station",
-   "link": "cf.xb -> e2.xs_e1",
-   "lp_schedule": 3,
-   "twin_head": 5,
-   "asbuilt": 5
-  },
-  {
-   "kind": "control",
-   "link": "cf.cc -> e2.go",
-   "lp_schedule": 1,
-   "twin_head": 3,
-   "asbuilt": 3
-  },
-  {
-   "kind": "control",
-   "link": "cf.cc -> e2.cfg_v",
-   "lp_schedule": 1,
-   "twin_head": 3,
-   "asbuilt": 3
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e3.xs_v",
-   "lp_schedule": 7,
-   "twin_head": 11,
-   "asbuilt": 11
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e3.xs_q0",
-   "lp_schedule": 7,
-   "twin_head": 11,
-   "asbuilt": 11
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e3.xs_e0",
-   "lp_schedule": 7,
-   "twin_head": 11,
-   "asbuilt": 11
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e3.xs_b",
-   "lp_schedule": 7,
-   "twin_head": 11,
-   "asbuilt": 11
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e3.xs_p",
-   "lp_schedule": 7,
-   "twin_head": 11,
-   "asbuilt": 11
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e3.xs_pos",
-   "lp_schedule": 7,
-   "twin_head": 11,
-   "asbuilt": 11
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e3.xs_sv",
-   "lp_schedule": 7,
-   "twin_head": 11,
-   "asbuilt": 11
-  },
-  {
-   "kind": "station",
-   "link": "cf.xb -> e3.xs_q1",
-   "lp_schedule": 7,
-   "twin_head": 11,
-   "asbuilt": 11
-  },
-  {
-   "kind": "station",
-   "link": "cf.xb -> e3.xs_e1",
-   "lp_schedule": 7,
-   "twin_head": 11,
-   "asbuilt": 11
-  },
-  {
-   "kind": "control",
-   "link": "cf.cc -> e3.go",
-   "lp_schedule": 1,
-   "twin_head": 5,
-   "asbuilt": 5
-  },
-  {
-   "kind": "control",
-   "link": "cf.cc -> e3.cfg_v",
-   "lp_schedule": 1,
-   "twin_head": 5,
-   "asbuilt": 5
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e4.xs_v",
-   "lp_schedule": 7,
-   "twin_head": 11,
-   "asbuilt": 11
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e4.xs_q0",
-   "lp_schedule": 7,
-   "twin_head": 11,
-   "asbuilt": 11
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e4.xs_e0",
-   "lp_schedule": 7,
-   "twin_head": 11,
-   "asbuilt": 11
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e4.xs_b",
-   "lp_schedule": 7,
-   "twin_head": 11,
-   "asbuilt": 11
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e4.xs_p",
-   "lp_schedule": 7,
-   "twin_head": 11,
-   "asbuilt": 11
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e4.xs_pos",
-   "lp_schedule": 7,
-   "twin_head": 11,
-   "asbuilt": 11
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e4.xs_sv",
-   "lp_schedule": 7,
-   "twin_head": 11,
-   "asbuilt": 11
-  },
-  {
-   "kind": "station",
-   "link": "cf.xb -> e4.xs_q1",
-   "lp_schedule": 7,
-   "twin_head": 11,
-   "asbuilt": 11
-  },
-  {
-   "kind": "station",
-   "link": "cf.xb -> e4.xs_e1",
-   "lp_schedule": 7,
-   "twin_head": 11,
-   "asbuilt": 11
-  },
-  {
-   "kind": "control",
-   "link": "cf.cc -> e4.go",
-   "lp_schedule": 1,
-   "twin_head": 5,
-   "asbuilt": 5
-  },
-  {
-   "kind": "control",
-   "link": "cf.cc -> e4.cfg_v",
-   "lp_schedule": 1,
-   "twin_head": 5,
-   "asbuilt": 5
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e6.xs_v",
-   "lp_schedule": 14,
-   "twin_head": 20,
-   "asbuilt": 20
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e6.xs_q0",
-   "lp_schedule": 14,
-   "twin_head": 20,
-   "asbuilt": 20
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e6.xs_e0",
-   "lp_schedule": 14,
-   "twin_head": 20,
-   "asbuilt": 20
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e6.xs_b",
-   "lp_schedule": 14,
-   "twin_head": 20,
-   "asbuilt": 20
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e6.xs_p",
-   "lp_schedule": 14,
-   "twin_head": 20,
-   "asbuilt": 20
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e6.xs_pos",
-   "lp_schedule": 14,
-   "twin_head": 20,
-   "asbuilt": 20
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e6.xs_sv",
-   "lp_schedule": 14,
-   "twin_head": 20,
-   "asbuilt": 20
-  },
-  {
-   "kind": "station",
-   "link": "cf.xb -> e6.xs_q1",
-   "lp_schedule": 14,
-   "twin_head": 20,
-   "asbuilt": 20
-  },
-  {
-   "kind": "station",
-   "link": "cf.xb -> e6.xs_e1",
-   "lp_schedule": 14,
-   "twin_head": 20,
-   "asbuilt": 20
-  },
-  {
-   "kind": "control",
-   "link": "cf.cc -> e6.go",
-   "lp_schedule": 4,
-   "twin_head": 10,
-   "asbuilt": 10
-  },
-  {
-   "kind": "control",
-   "link": "cf.cc -> e6.cfg_v",
-   "lp_schedule": 4,
-   "twin_head": 10,
-   "asbuilt": 10
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e7.xs_v",
-   "lp_schedule": 14,
-   "twin_head": 20,
-   "asbuilt": 20
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e7.xs_q0",
-   "lp_schedule": 14,
-   "twin_head": 20,
-   "asbuilt": 20
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e7.xs_e0",
-   "lp_schedule": 14,
-   "twin_head": 20,
-   "asbuilt": 20
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e7.xs_b",
-   "lp_schedule": 14,
-   "twin_head": 20,
-   "asbuilt": 20
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e7.xs_p",
-   "lp_schedule": 14,
-   "twin_head": 20,
-   "asbuilt": 20
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e7.xs_pos",
-   "lp_schedule": 14,
-   "twin_head": 20,
-   "asbuilt": 20
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e7.xs_sv",
-   "lp_schedule": 14,
-   "twin_head": 20,
-   "asbuilt": 20
-  },
-  {
-   "kind": "station",
-   "link": "cf.xb -> e7.xs_q1",
-   "lp_schedule": 14,
-   "twin_head": 20,
-   "asbuilt": 20
-  },
-  {
-   "kind": "station",
-   "link": "cf.xb -> e7.xs_e1",
-   "lp_schedule": 14,
-   "twin_head": 20,
-   "asbuilt": 20
-  },
-  {
-   "kind": "control",
-   "link": "cf.cc -> e7.go",
-   "lp_schedule": 4,
-   "twin_head": 10,
-   "asbuilt": 10
-  },
-  {
-   "kind": "control",
-   "link": "cf.cc -> e7.cfg_v",
-   "lp_schedule": 4,
-   "twin_head": 10,
-   "asbuilt": 10
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e8.xs_v",
-   "lp_schedule": 16,
-   "twin_head": 23,
-   "asbuilt": 23
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e8.xs_q0",
-   "lp_schedule": 16,
-   "twin_head": 23,
-   "asbuilt": 23
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e8.xs_e0",
-   "lp_schedule": 16,
-   "twin_head": 23,
-   "asbuilt": 23
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e8.xs_b",
-   "lp_schedule": 16,
-   "twin_head": 23,
-   "asbuilt": 23
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e8.xs_p",
-   "lp_schedule": 16,
-   "twin_head": 23,
-   "asbuilt": 23
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e8.xs_pos",
-   "lp_schedule": 16,
-   "twin_head": 23,
-   "asbuilt": 23
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e8.xs_sv",
-   "lp_schedule": 16,
-   "twin_head": 23,
-   "asbuilt": 23
-  },
-  {
-   "kind": "station",
-   "link": "cf.xb -> e8.xs_q1",
-   "lp_schedule": 16,
-   "twin_head": 23,
-   "asbuilt": 23
-  },
-  {
-   "kind": "station",
-   "link": "cf.xb -> e8.xs_e1",
-   "lp_schedule": 16,
-   "twin_head": 23,
-   "asbuilt": 23
-  },
-  {
-   "kind": "control",
-   "link": "cf.cc -> e8.go",
-   "lp_schedule": 4,
-   "twin_head": 11,
-   "asbuilt": 11
-  },
-  {
-   "kind": "control",
-   "link": "cf.cc -> e8.cfg_v",
-   "lp_schedule": 4,
-   "twin_head": 11,
-   "asbuilt": 11
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e9.xs_v",
-   "lp_schedule": 16,
-   "twin_head": 23,
-   "asbuilt": 23
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e9.xs_q0",
-   "lp_schedule": 16,
-   "twin_head": 23,
-   "asbuilt": 23
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e9.xs_e0",
-   "lp_schedule": 16,
-   "twin_head": 23,
-   "asbuilt": 23
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e9.xs_b",
-   "lp_schedule": 16,
-   "twin_head": 23,
-   "asbuilt": 23
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e9.xs_p",
-   "lp_schedule": 16,
-   "twin_head": 23,
-   "asbuilt": 23
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e9.xs_pos",
-   "lp_schedule": 16,
-   "twin_head": 23,
-   "asbuilt": 23
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e9.xs_sv",
-   "lp_schedule": 16,
-   "twin_head": 23,
-   "asbuilt": 23
-  },
-  {
-   "kind": "station",
-   "link": "cf.xb -> e9.xs_q1",
-   "lp_schedule": 16,
-   "twin_head": 23,
-   "asbuilt": 23
-  },
-  {
-   "kind": "station",
-   "link": "cf.xb -> e9.xs_e1",
-   "lp_schedule": 16,
-   "twin_head": 23,
-   "asbuilt": 23
-  },
-  {
-   "kind": "control",
-   "link": "cf.cc -> e9.go",
-   "lp_schedule": 4,
-   "twin_head": 11,
-   "asbuilt": 11
-  },
-  {
-   "kind": "control",
-   "link": "cf.cc -> e9.cfg_v",
-   "lp_schedule": 4,
-   "twin_head": 11,
-   "asbuilt": 11
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e11.xs_v",
-   "lp_schedule": 23,
-   "twin_head": 32,
-   "asbuilt": 32
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e11.xs_q0",
-   "lp_schedule": 23,
-   "twin_head": 32,
-   "asbuilt": 32
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e11.xs_e0",
-   "lp_schedule": 23,
-   "twin_head": 32,
-   "asbuilt": 32
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e11.xs_b",
-   "lp_schedule": 23,
-   "twin_head": 32,
-   "asbuilt": 32
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e11.xs_p",
-   "lp_schedule": 23,
-   "twin_head": 32,
-   "asbuilt": 32
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e11.xs_pos",
-   "lp_schedule": 23,
-   "twin_head": 32,
-   "asbuilt": 32
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e11.xs_sv",
-   "lp_schedule": 23,
-   "twin_head": 32,
-   "asbuilt": 32
-  },
-  {
-   "kind": "station",
-   "link": "cf.xb -> e11.xs_q1",
-   "lp_schedule": 23,
-   "twin_head": 32,
-   "asbuilt": 32
-  },
-  {
-   "kind": "station",
-   "link": "cf.xb -> e11.xs_e1",
-   "lp_schedule": 23,
-   "twin_head": 32,
-   "asbuilt": 32
-  },
-  {
-   "kind": "control",
-   "link": "cf.cc -> e11.go",
-   "lp_schedule": 7,
-   "twin_head": 16,
-   "asbuilt": 16
-  },
-  {
-   "kind": "control",
-   "link": "cf.cc -> e11.cfg_v",
-   "lp_schedule": 7,
-   "twin_head": 16,
-   "asbuilt": 16
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e12.xs_v",
-   "lp_schedule": 23,
-   "twin_head": 32,
-   "asbuilt": 32
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e12.xs_q0",
-   "lp_schedule": 23,
-   "twin_head": 32,
-   "asbuilt": 32
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e12.xs_e0",
-   "lp_schedule": 23,
-   "twin_head": 32,
-   "asbuilt": 32
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e12.xs_b",
-   "lp_schedule": 23,
-   "twin_head": 32,
-   "asbuilt": 32
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e12.xs_p",
-   "lp_schedule": 23,
-   "twin_head": 32,
-   "asbuilt": 32
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e12.xs_pos",
-   "lp_schedule": 23,
-   "twin_head": 32,
-   "asbuilt": 32
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e12.xs_sv",
-   "lp_schedule": 23,
-   "twin_head": 32,
-   "asbuilt": 32
-  },
-  {
-   "kind": "station",
-   "link": "cf.xb -> e12.xs_q1",
-   "lp_schedule": 23,
-   "twin_head": 32,
-   "asbuilt": 32
-  },
-  {
-   "kind": "station",
-   "link": "cf.xb -> e12.xs_e1",
-   "lp_schedule": 23,
-   "twin_head": 32,
-   "asbuilt": 32
-  },
-  {
-   "kind": "control",
-   "link": "cf.cc -> e12.go",
-   "lp_schedule": 7,
-   "twin_head": 16,
-   "asbuilt": 16
-  },
-  {
-   "kind": "control",
-   "link": "cf.cc -> e12.cfg_v",
-   "lp_schedule": 7,
-   "twin_head": 16,
-   "asbuilt": 16
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e13.xs_v",
-   "lp_schedule": 25,
-   "twin_head": 35,
-   "asbuilt": 35
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e13.xs_q0",
-   "lp_schedule": 25,
-   "twin_head": 35,
-   "asbuilt": 35
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e13.xs_e0",
-   "lp_schedule": 25,
-   "twin_head": 35,
-   "asbuilt": 35
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e13.xs_b",
-   "lp_schedule": 25,
-   "twin_head": 35,
-   "asbuilt": 35
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e13.xs_p",
-   "lp_schedule": 25,
-   "twin_head": 35,
-   "asbuilt": 35
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e13.xs_pos",
-   "lp_schedule": 25,
-   "twin_head": 35,
-   "asbuilt": 35
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e13.xs_sv",
-   "lp_schedule": 25,
-   "twin_head": 35,
-   "asbuilt": 35
-  },
-  {
-   "kind": "station",
-   "link": "cf.xb -> e13.xs_q1",
-   "lp_schedule": 25,
-   "twin_head": 35,
-   "asbuilt": 35
-  },
-  {
-   "kind": "station",
-   "link": "cf.xb -> e13.xs_e1",
-   "lp_schedule": 25,
-   "twin_head": 35,
-   "asbuilt": 35
-  },
-  {
-   "kind": "control",
-   "link": "cf.cc -> e13.go",
-   "lp_schedule": 7,
-   "twin_head": 17,
-   "asbuilt": 17
-  },
-  {
-   "kind": "control",
-   "link": "cf.cc -> e13.cfg_v",
-   "lp_schedule": 7,
-   "twin_head": 17,
-   "asbuilt": 17
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e14.xs_v",
-   "lp_schedule": 25,
-   "twin_head": 35,
-   "asbuilt": 35
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e14.xs_q0",
-   "lp_schedule": 25,
-   "twin_head": 35,
-   "asbuilt": 35
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e14.xs_e0",
-   "lp_schedule": 25,
-   "twin_head": 35,
-   "asbuilt": 35
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e14.xs_b",
-   "lp_schedule": 25,
-   "twin_head": 35,
-   "asbuilt": 35
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e14.xs_p",
-   "lp_schedule": 25,
-   "twin_head": 35,
-   "asbuilt": 35
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e14.xs_pos",
-   "lp_schedule": 25,
-   "twin_head": 35,
-   "asbuilt": 35
-  },
-  {
-   "kind": "station",
-   "link": "cf.xa -> e14.xs_sv",
-   "lp_schedule": 25,
-   "twin_head": 35,
-   "asbuilt": 35
-  },
-  {
-   "kind": "station",
-   "link": "cf.xb -> e14.xs_q1",
-   "lp_schedule": 25,
-   "twin_head": 35,
-   "asbuilt": 35
-  },
-  {
-   "kind": "station",
-   "link": "cf.xb -> e14.xs_e1",
-   "lp_schedule": 25,
-   "twin_head": 35,
-   "asbuilt": 35
-  },
-  {
-   "kind": "control",
-   "link": "cf.cc -> e14.go",
-   "lp_schedule": 7,
-   "twin_head": 17,
-   "asbuilt": 17
-  },
-  {
-   "kind": "control",
-   "link": "cf.cc -> e14.cfg_v",
-   "lp_schedule": 7,
-   "twin_head": 17,
-   "asbuilt": 17
   }
- ]
+ ],
+ "bound_plan": null
 }
