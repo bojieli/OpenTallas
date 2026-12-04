@@ -9869,3 +9869,4 @@
 - 2026-12-03 22:20 PST REVIEW NEEDED [VIS-REOWN -> FP-CONVERGE-S81, FP-CONVERGE-S81, S81-INT-R3; cc STAGE-PLATEAU] Landed render(s) with no verdict after 30 min. Please spawn your own Fable/Opus review now and append the verdict row to lanes/VIS-QUEUE.tsv (same kit + checkpoint): ? v7 PLACE-GP render epyc7:/srv/opentallas-scratch2/claude/REP-KV2/ctsv/v7/vis_review/place-gp-1203-2145PST (35 min)
   [redirect] FP-CONVERGE-S81 -> S81-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-03 22:20 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: HEAD hd_mesh_e PLACE-GP owner HEAD-FULL-DIE (65 min since queued, epyc7). 
+- 2026-12-03 22:50 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: ? v7 PLACE-GP owner COORD (65 min since queued, epyc7). 
