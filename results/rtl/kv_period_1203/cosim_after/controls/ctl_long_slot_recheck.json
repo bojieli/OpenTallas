@@ -1,0 +1,480 @@
+{
+ "F0_abs": 5360,
+ "end_abs": 600000,
+ "calib": {
+  "L0": {
+   "q": 560,
+   "kvw": 637,
+   "vis": 2756,
+   "cpl": 2758,
+   "cs": -1638
+  },
+  "L": {
+   "q": 560,
+   "kvw": 637,
+   "vis": 2756,
+   "cpl": 2758,
+   "cs": -11
+  }
+ },
+ "users": {
+  "0": {
+   "kv_attention_ops": 73,
+   "compiled_attention_ops": 360,
+   "served": 36,
+   "unserved": 324,
+   "face_l_run": 36,
+   "link_start": 73,
+   "native_attention_cmds": 36,
+   "served_frame0": 36,
+   "ops_frame0": 180,
+   "kv_link_start_pulses": 73,
+   "kv_issue_minus_compiled_S": [
+    [
+     632,
+     "L",
+     70
+    ],
+    [
+     632,
+     "L0",
+     3
+    ]
+   ],
+   "unserved_user0_ops": [
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     0,
+     5
+    ],
+    [
+     0,
+     6
+    ],
+    [
+     0,
+     7
+    ],
+    [
+     0,
+     8
+    ],
+    [
+     0,
+     9
+    ],
+    [
+     0,
+     10
+    ],
+    [
+     0,
+     11
+    ],
+    [
+     0,
+     12
+    ],
+    [
+     0,
+     13
+    ],
+    [
+     0,
+     14
+    ],
+    [
+     0,
+     15
+    ],
+    [
+     0,
+     16
+    ],
+    [
+     0,
+     17
+    ],
+    [
+     0,
+     18
+    ],
+    [
+     0,
+     19
+    ],
+    [
+     0,
+     20
+    ],
+    [
+     0,
+     21
+    ],
+    [
+     0,
+     22
+    ],
+    [
+     0,
+     23
+    ],
+    [
+     0,
+     24
+    ],
+    [
+     0,
+     25
+    ],
+    [
+     0,
+     26
+    ],
+    [
+     0,
+     27
+    ],
+    [
+     0,
+     28
+    ],
+    [
+     0,
+     29
+    ],
+    [
+     0,
+     30
+    ],
+    [
+     0,
+     31
+    ],
+    [
+     0,
+     32
+    ],
+    [
+     0,
+     33
+    ],
+    [
+     0,
+     34
+    ],
+    [
+     0,
+     35
+    ],
+    [
+     0,
+     36
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     0,
+     4
+    ]
+   ],
+   "served_filler_ops": []
+  },
+  "1": {
+   "kv_attention_ops": 36,
+   "compiled_attention_ops": 72,
+   "served": 0,
+   "unserved": 72,
+   "face_l_run": 0,
+   "link_start": 0,
+   "native_attention_cmds": 36,
+   "served_frame0": 0,
+   "ops_frame0": 36,
+   "kv_link_start_pulses": 36,
+   "kv_issue_minus_compiled_S": [
+    [
+     632,
+     "L",
+     35
+    ],
+    [
+     632,
+     "L0",
+     1
+    ]
+   ],
+   "unserved_user0_ops": [],
+   "served_filler_ops": []
+  },
+  "2": {
+   "kv_attention_ops": 35,
+   "compiled_attention_ops": 72,
+   "served": 0,
+   "unserved": 72,
+   "face_l_run": 0,
+   "link_start": 0,
+   "native_attention_cmds": 35,
+   "served_frame0": 0,
+   "ops_frame0": 36,
+   "kv_link_start_pulses": 35,
+   "kv_issue_minus_compiled_S": [
+    [
+     632,
+     "L",
+     34
+    ],
+    [
+     632,
+     "L0",
+     1
+    ]
+   ],
+   "unserved_user0_ops": [],
+   "served_filler_ops": []
+  },
+  "3": {
+   "kv_attention_ops": 0,
+   "compiled_attention_ops": 72,
+   "served": 0,
+   "unserved": 72,
+   "face_l_run": 0,
+   "link_start": 0,
+   "native_attention_cmds": 0,
+   "served_frame0": 0,
+   "ops_frame0": 36,
+   "kv_link_start_pulses": 0,
+   "kv_issue_minus_compiled_S": [],
+   "unserved_user0_ops": [],
+   "served_filler_ops": []
+  }
+ },
+ "face_totals": {
+  "q_runs": 36,
+  "kv_word_runs": 36,
+  "visibility": 36,
+  "complete": 36,
+  "l_go": 36,
+  "q_runs_unclaimed": 0,
+  "link_starts": 73,
+  "link_starts_unclaimed": 0,
+  "cs_users": [
+   [
+    "0",
+    "0"
+   ]
+  ]
+ },
+ "periods": {
+  "face_T": {
+   "token_starts": [
+    5355
+   ],
+   "deltas": []
+  },
+  "face_L0_h_start": {
+   "deltas": []
+  },
+  "d2d_seq": {
+   "token_cal_starts": [
+    5349,
+    298788,
+    592227
+   ],
+   "deltas": [
+    [
+     293439,
+     2
+    ]
+   ]
+  },
+  "kv_d2d_seq": {
+   "token_cal_starts": [
+    5360,
+    298799,
+    592238
+   ],
+   "deltas": [
+    [
+     293439,
+     2
+    ]
+   ]
+  },
+  "kv_programme": {
+   "user0_starts": [
+    5375,
+    298814,
+    592253
+   ],
+   "deltas": [
+    [
+     293439,
+     2
+    ]
+   ]
+  },
+  "c_seq_token_minus_face_L0_h": [
+   -1638
+  ],
+  "c_first_minus_k_first": -11
+ },
+ "faults": {
+  "face": [
+   [
+    298800,
+    "00100000000000"
+   ],
+   [
+    298801,
+    "00100000000001"
+   ]
+  ],
+  "ctlm_cal": [],
+  "ctlm_op": [
+   [
+    300428,
+    "0",
+    "0010"
+   ],
+   [
+    300429,
+    "1",
+    "0010"
+   ]
+  ],
+  "kseq": []
+ },
+ "emb_local_starts": [
+  {
+   "user": 0,
+   "frame_edge": 293170,
+   "next_L0_start": 295066,
+   "edges_before_next_L0": 1896
+  },
+  {
+   "user": 1,
+   "frame_edge": 304498,
+   "next_L0_start": 1470863,
+   "edges_before_next_L0": 1166365
+  }
+ ],
+ "face_fill_begin_frame_edges": [
+  5
+ ],
+ "kv_done": "0",
+ "rec": {
+  "overrides_or_findings": [
+   "CONTROL: face T END = 293502 (committed include 293439)",
+   "face T END differs from the committed include period"
+  ],
+  "user0_served": 36,
+  "user0_ops": 360,
+  "filler_served": {
+   "1": [
+    0,
+    72
+   ],
+   "2": [
+    0,
+    72
+   ],
+   "3": [
+    0,
+    72
+   ]
+  },
+  "first_faults": [
+   [
+    298800,
+    "face fault bits (boot prog cal emb prov rp head_tx head_mux armed go mu_hc obs cs face)",
+    "00100000000000"
+   ],
+   [
+    300428,
+    "ctlm op_fault / leaf l_fcode",
+    "0 0010"
+   ]
+  ],
+  "verdict": "INVALID-OVERRIDE",
+  "scope": "user 0 control plane only; fillers are reported, not part of this verdict",
+  "checker_offsets": {
+   "L0": {
+    "q": 560,
+    "kvw": 637,
+    "vis": 2756,
+    "cpl": 2758,
+    "cs": -1638
+   },
+   "L": {
+    "q": 560,
+    "kvw": 637,
+    "vis": 2756,
+    "cpl": 2758,
+    "cs": -11
+   }
+  },
+  "vis_cpl_shift_from_record_result_visible": 16,
+  "self_calibrated_offsets": {
+   "L0": {
+    "q": 560,
+    "kvw": 637,
+    "vis": 2756,
+    "cpl": 2758,
+    "cs": -1638
+   },
+   "L": {
+    "q": 560,
+    "kvw": 637,
+    "vis": 2756,
+    "cpl": 2758,
+    "cs": -11
+   }
+  },
+  "control": {
+   "face_T_end": 293502,
+   "sequencer_period": 293439,
+   "first_token_seq_start": 5349,
+   "first_mismatch_edge": 298788,
+   "mismatch_is": "sequencer start with no T flag",
+   "sequencer_token_starts": [
+    5349,
+    298788,
+    592227
+   ],
+   "face_token_starts": [
+    5355
+   ],
+   "face_fault_edge": 298800,
+   "face_fault_bits": [
+    "cal"
+   ],
+   "edges_after_mismatch": 12,
+   "earlier_starts_without_fault": 37
+  }
+ }
+}
