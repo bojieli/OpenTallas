@@ -9896,6 +9896,13 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
         # PAD-ABUT-STRIP-1: OpenRCX stops (ODB-0420) on that same metal inside the macro pin; strip it before final_report
         shutil.copyfile(Path(__file__).with_name("pad_abut_strip.tcl"), kd / "pad_abut_strip.tcl")
         (kd / "config.mk").write_text(pad_abut_strip_config((kd / "config.mk").read_text(), kd))
+    if t.get("hard_cores"):
+        # ABUT-NET (S81-COL-SEAMPAD 12-03): nets connected by abutting hard-core pins are dont_touch from PRE_GLOBAL_PLACE on
+        # (no port buffer, hold pad, repair or ECO cell may split them); derived from pin geometry in the placed DB.
+        # abut_nets.tcl itself is staged by kit_common_files above
+        hook = kd / "face_flops.tcl"
+        if hook.is_file():
+            hook.write_text("source /work/abut_nets.tcl\nuplevel #0 {ot_abut_dont_touch pre_gpl}\n" + hook.read_text())
     if t.get("chain_even"):
         # S81-RCK-4 11-07: register chains get equal hops after GPL, LAST in the release hook (before DPL); no netlist change
         shutil.copyfile(Path(__file__).with_name("chain_even.tcl"), kd / "chain_even.tcl")
