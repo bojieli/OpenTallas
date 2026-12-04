@@ -7523,7 +7523,14 @@ def clock_phase_tcl(P, tn, before_cts=False):
     so they must not be placed in the golden SDC or survive into CTS. Dedicated
     early core taps already include their signed internal tree and are excluded.
     """
-    ports = " ".join(n for n, _x, _y in clock_pins(P, tn))
+    names = [n for n, _x, _y in clock_pins(P, tn)]
+    # FUND-KVPV 12-03 (clock.core_tap_prects_latency, opt-in): ideal STA subtracts a core lib's clock tree from the tap's
+    # network latency; an early core tap with none puts the core pin clock at -tree (kv3_pv: -196.7 ps), so placement and
+    # zero-wire STA see every into-core path 250 ps too tight and every core-out path 250 ps too loose.  The same pre-CTS
+    # estimate as the other taps, cleared with them before CTS; the golden SDC and propagated timing are unchanged.
+    if (P.types[tn].get("clock") or {}).get("core_tap_prects_latency"):
+        names += [n for n in dict.fromkeys(r[0] for r in core_tap_rows(P, tn)) if n not in names]
+    ports = " ".join(names)
     if before_cts:
         return ("# Clear only the pre-CTS LOCAL network estimate; preserve early core source latencies.\n"
                 f"unset_clock_latency -clock clk [get_ports {{{ports}}}]\n"

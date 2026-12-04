@@ -761,6 +761,7 @@ SCHEMA = {
                                            "multiply_by": {"type": "integer", "minimum": 1, "maximum": 64},
                                            "basis": {"type": "string", "minLength": 1}}}},
                         # Default-off: bounded same-bit delay-chain clock affinity before CTS.
+                        "core_tap_prects_latency": {"type": "boolean"},
                         "tap_chain_affinity": {"type": "object", "additionalProperties": False,
                             "properties": {"radius_um": _pos,
                                            "max_group": {"type": "integer", "minimum": 2, "maximum": 1200}}},

@@ -413,3 +413,22 @@ def _eq(d, txt):
     (d / "a.v").write_text(CELLS + RTL.replace("module top", "module top_a") + txt.replace("module top", "module top_b") + tb)
     subprocess.run(["iverilog", "-g2005", "-o", str(d / "a.out"), str(d / "a.v")], check=True)
     return subprocess.run(["vvp", str(d / "a.out")], check=True, capture_output=True, text=True).stdout
+
+
+def test_core_tap_prects_latency_knob(monkeypatch):
+    """FUND-KVPV 12-03: default pre-CTS estimate names only the plan clock pins; the knob adds the early core tap ports to the
+    estimate and to its removal before CTS."""
+    import gen_phys as g
+
+    class P:
+        types = {"t": {"clock": {}}}
+    monkeypatch.setattr(g, "clock_pins", lambda P, tn: [("clk", 0, 0)])
+    monkeypatch.setattr(g, "core_tap_rows", lambda P, tn, *a, **k: [("clk_c0", "u", "p", 0.0, 227.6), ("clk_c0", "u", "q", 0.0, 227.6)])
+    monkeypatch.setattr(g, "insertion_binding", lambda P, tn: {"tt": 250.0})
+    monkeypatch.setattr(g, "tap_window_ps", lambda P, tn: 0)
+    monkeypatch.setattr(g, "edge_split_ports", lambda P, tn: [])
+    off = g.clock_phase_tcl(P, "t") + g.clock_phase_tcl(P, "t", before_cts=True)
+    assert "clk_c0" not in off
+    P.types["t"]["clock"]["core_tap_prects_latency"] = True
+    assert "set_clock_latency -clock clk 250.0000 [get_ports {clk clk_c0}]" in g.clock_phase_tcl(P, "t")
+    assert "unset_clock_latency -clock clk [get_ports {clk clk_c0}]" in g.clock_phase_tcl(P, "t", before_cts=True)
