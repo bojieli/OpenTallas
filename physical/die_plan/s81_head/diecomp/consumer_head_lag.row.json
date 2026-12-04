@@ -22,6 +22,7 @@
  ],
  "scopes": [
   "lane:<type>:<bus>",
+  "lane:<type>:<bus>:<lane id> (one lane of a shared bus)",
   "latch:<type> (0 cycles)"
  ],
  "outputs": [
@@ -184,10 +185,23 @@
  },
  "x_exact_status": "STATIC (copies / derivations only); no functional bench of a lagged die was run by this lane",
  "x_not_injected": [
-  "mu/rx unit benches (tb_head_mu_nr, tb_head_rx_nr): no lane-delay parameter",
-  "mesh benches: no die-lane parameter",
-  "host benches: no die-lane parameter",
-  "serdes benches: no die-lane parameter"
+  "mu (tb_head_mu_nr), rx (tb_head_rx_nr): no die lane crosses the bench boundary",
+  "serdes lockstep, host split lockstep: a delay on the shared input cannot be observed"
  ],
- "x_hand_steps": "physical/die_plan/s81_head/diecomp/consumer_head_lag.steps.md"
+ "x_hand_steps": "physical/die_plan/s81_head/diecomp/consumer_head_lag.steps.md",
+ "x_lag_inputs": [
+  "autoloop.lag.v1",
+  "diecomp.lock.v0 count-align lane entries (tools/diecomp/count_align.py plus)"
+ ],
+ "x_bench_lag": [
+  "python3",
+  "tools/diecomp/head_bench_lag.py",
+  "run",
+  "--bench",
+  "mesh|host_ctl",
+  "--lanes",
+  "{out}/physical/die_plan/s81_head/lat/s81_head_latency.json",
+  "--out",
+  "{bench_dir}"
+ ]
 }

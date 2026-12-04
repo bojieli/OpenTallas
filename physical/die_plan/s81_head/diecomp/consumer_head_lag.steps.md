@@ -36,8 +36,16 @@ latency.lanes table is the read-back lag), SC = its sidecar, ROOTS = plan / snap
    (base PASS; split with KCRED 32 PASS, A/B release gap 0). This lane ran no bench. Not injected: rs0/rs3 delay,
    coll_*_d / _u changes outside the cut provider, asymmetric forward / return (record die_effective lists them),
    per-lane peer delays (EAST-LAT: coll0 +1 more fails; die coll skew NOT MEASURED, no check here covers it).
-10. mu/rx, mesh, host, serdes leaf benches have no lane-delay parameter: lane injection is NOT BUILT for them. Each
-    needs a delay parameter in its bench on the die-lane ports (bench source change by its owner).
+10. Die-lane delay in other leaf benches, by generator (committed benches are not edited; no delay = committed bytes):
+
+        python3 tools/diecomp/head_bench_lag.py run --bench mesh|host_ctl --lanes LANE_TABLE --out DIR      # via ot-run
+
+    mesh = m_tx lane, coll down + up lanes, m_rx lane of the authority's worst TP4 path (--path LINK for another);
+    host_ctl = host_tx / host_rx between ctl and host (the peer collective lanes of that bench are not delayed).
+    NOT INJECTABLE: mu (tb_head_mu_nr) and rx (tb_head_rx_nr) have no die lane at their boundary; the serdes and host
+    split benches are locksteps on a shared input, where a delay cannot be observed.
+11. Count-align / one-lane changes: --lag takes the die lock (diecomp.lock.v0) or lag scope
+    lane:<type>:<bus>:<lane id>. The plan must carry the new lane cycles (re-bound); the lock alone moves nothing.
 
 ## Constants that do not follow the lag record
 

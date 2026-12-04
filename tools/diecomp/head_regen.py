@@ -16,7 +16,10 @@ that plan's lane table, never computed as old + requested delta).
 
 It chains tools/s81_head/head_sched_authority.py (gen) and tools/s81_head_die_model.py; it is not a second authority.
 Lag scopes: lane:<type>:<bus> (every lane landing there must have moved by >= delta_cycles against the committed
-authority) and latch:<type> (0 cycles).  Anything else, and rate / access other than 1, is refused (no consumer).
+authority), lane:<type>:<bus>:<lane id> (that one lane of a shared bus; id as in the plan / lane table) and
+latch:<type> (0 cycles).  Anything else, and rate / access other than 1, is refused (no consumer).
+--lag also takes a die lock (schema diecomp.lock.v0, tools/diecomp/count_align.py plus): every entry with
+count_aligned_cycles becomes a per-lane entry; crossings of one lane add.
 Not run here: bind, phys kits, START numbers, count-align re-solve (consumer_head_lag.steps.md).  Stdlib only."""
 import argparse
 import hashlib
@@ -38,6 +41,7 @@ LAT = 'physical/die_plan/s81_head/lat/'
 AUTH = LAT + 's81_head_authority.json'
 DIE_JSON = 'results/uarch/s81_head_die.json'
 LOOPS = LAT + 's81_head_loops.json'
+LOCK_SCHEMA = 'diecomp.lock.v0'
 OUTPUTS = (AUTH, LAT + 's81_head_latency.json', LAT + 's81_head_lat_pkg.sv', LAT + 'PROVENANCE.json', LOOPS, DIE_JSON)
 LAG_FILE = 'physical/die_plan/s81_head/autoloop_lag.json'
 RTL = 'rtl/dsrom_sys/s81_head/'
@@ -333,12 +337,35 @@ def plan_check(view, plan, sidecar):
 
 
 # ------------------------------------------------------------------------------------------------ regen
+def lock_lag(lock):
+    """die lock -> lag table with per-lane scopes; an entry of a form this consumer cannot read is refused"""
+    need(lock.get('die') == 'HEAD', 'lock is for die %s' % lock.get('die'))
+    entries = []
+    for key, e in sorted(lock['entries'].items()):
+        c = e.get('count_aligned_cycles')
+        need(c and str(e.get('lag_scope', '')).startswith('lane:') and e.get('lane'),
+             'lock entry %s: only count-align lane entries are read (NO-CONSUMER)' % key)
+        d = c['to'] - c['from']
+        need(d >= 0, 'lock entry %s removes cycles' % key)
+        entries.append(dict(type=e['lag_scope'].split(':')[1], scope='%s:%s' % (e['lag_scope'], e['lane']),
+                            delta_cycles=d, rate=e.get('rate', 1), access_cycles=e.get('access_cycles', 1),
+                            request=key, generator_args=[]))
+    total = {}
+    for e in entries:
+        lane = e['scope'].rsplit(':', 1)[1]
+        total[lane] = total.get(lane, 0) + e['delta_cycles']
+    stated = {k: v['delta_cycles'] for k, v in (lock.get('lag_delta_per_lane') or {}).items()}
+    need(not stated or stated == total, 'lock lag_delta_per_lane differs from its entries')
+    return dict(die='HEAD', entries=entries)
+
+
 def load_active(lag_path):
     """-> (active lag entries, all entries).  Absent file or empty / all-zero table: ([], ...)"""
     import cutreq
     if not lag_path or not Path(lag_path).exists():
         return [], []
-    t = cutreq.load_lag(str(lag_path))
+    head = json.loads(Path(lag_path).read_text()) if Path(lag_path).stat().st_size else {}
+    t = lock_lag(head) if head.get('schema') == LOCK_SCHEMA else cutreq.load_lag(str(lag_path))
     need(t['die'] == 'HEAD', 'lag record is for die %s' % t['die'])
     act = []
     for e in t['entries']:
@@ -347,7 +374,7 @@ def load_active(lag_path):
         need(e['rate'] == 1 and e['access_cycles'] == 1,
              '%s: rate %d / access %d has no HEAD consumer (NO-CONSUMER)' % (e['scope'], e['rate'], e['access_cycles']))
         s = e['scope'].split(':')
-        need(len(s) == 3 and s[0] == 'lane', '%s: scope has no HEAD consumer (NO-CONSUMER)' % e['scope'])
+        need(len(s) in (3, 4) and s[0] == 'lane', '%s: scope has no HEAD consumer (NO-CONSUMER)' % e['scope'])
         act.append(e)
     return act, t['entries']
 
@@ -359,9 +386,12 @@ def read_back(raw, base_lanes, entries):
     now = {k: v['cycles'] for k, v in raw['latency']['lanes'].items()}
     want = {}
     for e in entries:
-        _, tn, bus = e['scope'].split(':')
+        _, tn, bus, *one = e['scope'].split(':')
         ids = dst_lanes(raw, tn, bus)
         need(ids, '%s: no lane lands there' % e['scope'])
+        if one:
+            need(one[0] in ids, '%s: lane %s does not land on that bus' % (e['scope'], one[0]))
+            ids = one
         for i in ids:
             want[i] = want.get(i, 0) + e['delta_cycles']
     short = sorted(i for i, d in want.items() if now.get(i, 0) - base_lanes.get(i, 0) < d)
