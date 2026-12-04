@@ -31,7 +31,11 @@ from xml.etree import ElementTree
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import view_sources as VS  # noqa: E402
+
+try:
+    import view_sources as VS  # noqa: E402
+except ImportError:                      # a tool copy without it: no database is known, everything behaves as before
+    VS = None
 
 HERE = Path(__file__).resolve().parent
 PYA = HERE / "merged_gds_drc_pya.py"
@@ -71,14 +75,13 @@ DEFAULT_HALO_UM = 1.0          # F5: the only halo the gate accepts (verdicts re
 MAX_HALO_UM = WINDOW_MARGIN_UM  # no marker exists outside the window, so a larger halo is meaningless and a negative one empties the HARDCORE zone
 
 
-# tool_sha256 of main's merged_gds_drc.py + merged_gds_drc_pya.py before stage 1: a verdict that tool wrote stays valid in legacy
-# mode while its other bindings hold (a kit re-signed with these tools must not turn NOT RUN because stage 1 changed the tool).
-# AT LANDING it must still be main's value; append the new one if main changed either file.
+# tool_sha256 of the merged_gds_drc.py + merged_gds_drc_pya.py this change replaced: a verdict they wrote stays valid while its
+# other bindings hold (the digest flags must not turn a PASS into NOT RUN).  AT LANDING it must still be main's value.
 PRIOR_TOOL_SHA256 = ("9fb0b747b1491cfea5fea09189e9266a8cfcc3dc1f257f256899af36ec58d0d8",)
 
 
 def tool_sha256():
-    return hashlib.sha256(Path(__file__).read_bytes() + PYA.read_bytes() + Path(VS.__file__).read_bytes()).hexdigest()
+    return hashlib.sha256(Path(__file__).read_bytes() + PYA.read_bytes()).hexdigest()
 
 
 def sha256_file(path):
@@ -616,23 +619,24 @@ def pack_dirs():
     return [Path(x) for x in sorted(glob.glob("/srv/opentallas-scratch*/claude/COREGDS-PACK"))]
 
 
-def core_db_sha(src):
-    """sha256 of the routed ODB a core input stands for: the .odb itself, or db_sha256 of a core GDS's .gds.json; else None"""
-    src = str(src)
-    if src.endswith(".odb"):
-        return sha256_file(src)
-    if src.endswith(".gds"):
-        d = str(_gds_meta(src).get("db_sha256") or "")
-        return d if re.fullmatch(r"[0-9a-f]{64}", d) else None
-    return None
-
-
 def _gds_meta(gds):
     try:
         meta = json.loads(Path(gds).with_suffix(".gds.json").read_text())
     except (OSError, ValueError):
         return {}
     return meta if isinstance(meta, dict) else {}
+
+
+def core_db_sha(src):
+    """sha256 of the routed ODB a core input stands for: the .odb itself, or db_sha256 of a core GDS's .gds.json; else None"""
+    src = str(src)
+    try:
+        if src.endswith(".odb"):
+            return sha256_file(src)
+        d = str(_gds_meta(src).get("db_sha256") or "") if src.endswith(".gds") else ""
+    except OSError:
+        return None
+    return d if re.fullmatch(r"[0-9a-f]{64}", d) else None
 
 
 _REGISTRY = {}
@@ -649,119 +653,121 @@ def _view_registry(master):
 
 
 def view_source(lef):
-    """-> (source ODB sha256 or None, why not) of the bound view `lef`: <view>.odb.sha beside it ("<db sha> <LEF sha> [note]",
-    the LEF sha is required and must be these bytes), else the explicit registry by these LEF bytes / the Liberty beside them"""
-    lef = Path(lef)
-    master = macro_name(lef)
-    for side in (lef.with_suffix(".odb.sha"), lef.parent / (master + ".odb.sha")):
-        if side.is_file():
-            f = side.read_text().lower().split()
-            if not f or not re.fullmatch(r"[0-9a-f]{64}", f[0]):
-                return None, "unreadable %s" % side
-            if len(f) < 2 or f[1] != sha256_file(lef):
-                return None, "%s %s" % (side, "does not say which LEF bytes it is for" if len(f) < 2 else "was written for other LEF bytes")
-            return f[0], None
-    res = VS.resolve(master, _view_registry(master), VS.kit_libs(lef, master), lambda: VS.geom_of_lef(lef.read_text(), master),
-                     sha256_file(lef))
+    """-> (source ODB sha256 or None, why not) of the bound view `lef`: <view>.odb.sha beside it ("<db sha> <LEF sha> [note]"),
+    else the explicit registry by these LEF bytes / the Liberty beside them.  Never raises: what cannot be read names nothing"""
+    if VS is None:
+        return None, "view_sources.py is not beside this tool"
+    try:
+        lef = Path(lef)
+        master = macro_name(lef)
+        for side in (lef.with_suffix(".odb.sha"), lef.parent / (master + ".odb.sha")):
+            if side.is_file():
+                f = side.read_text().lower().split()
+                if not f or not re.fullmatch(r"[0-9a-f]{64}", f[0]):
+                    return None, "unreadable %s" % side
+                if len(f) < 2 or f[1] != sha256_file(lef):
+                    return None, "%s %s" % (side, "does not say which LEF bytes it is for" if len(f) < 2 else "was written for other LEF bytes")
+                return f[0], None
+        res = VS.resolve(master, _view_registry(master), VS.kit_libs(lef, master), lambda: VS.geom_of_lef(lef.read_text(), master),
+                         sha256_file(lef))
+    except Exception as exc:  # noqa: BLE001 - a flag, never a gate
+        return None, "source database not looked up: %s: %s" % (type(exc).__name__, exc)
     return (res["odb"], None) if res["odb"] else (None, "view names no source database (no %s.odb.sha): %s" % (master, res["why"]))
 
 
-def core_gds_check(lef):
-    """-> (the core GDS of exactly the build the bound view was cut from, or None; why every candidate was refused).  A
-    candidate is <view>.gds beside the LEF, else the pack entry of exactly these LEF bytes (master + sha256 prefix).  The view
-    must name its source database, the candidate's .gds.json db_sha256 must equal it and a view_lef_sha256 in it must be
-    these bytes.  Never a silent pick."""
-    lef = Path(lef)
+def _candidates(lef):
+    """the core GDS a bound view may take, in search order: <view>.gds beside the LEF, then the pack entries of these LEF bytes"""
+    out = [Path(lef).with_suffix(".gds")]
     try:
-        lef_sha = sha256_file(lef)
-        key = "%s__%s.gds" % (macro_name(lef), lef_sha[:12])
-        found = [g for g in [lef.with_suffix(".gds")] + [d / key for d in pack_dirs()] if g.is_file()]
-    except (OSError, ValueError) as exc:
-        return None, [str(exc)]
-    try:
-        want, unnamed = view_source(lef) if found else (None, None)
-    except (OSError, ValueError) as exc:
-        if not VS.legacy():
-            return None, [str(exc)]
-        want, unnamed = None, "view source not readable: %s" % exc
-    pick = pick_core([(g, _gds_meta(g), core_db_sha(g)) for g in found], lef_sha, want, unnamed, VS.legacy())
-    return pick["core"], pick["refused"]
-
-
-def pick_core(candidates, lef_sha, want, unnamed, legacy):
-    """the one choice among core GDS candidates [(gds, its .gds.json, the database it names or None)] in search order, for a
-    view whose source database is `want` (None: unidentified, `unnamed` says why).  -> dict(core, refused, exact, reason)
-    Exact: the first candidate naming `want` (for these LEF bytes).  legacy only: an unidentified view takes the first
-    candidate, and an identified one may take a candidate that names no database; both are exact: false with the reason."""
-    refused, undigested = [], None
-    for g, meta, db in candidates:
-        if not want:
-            refused.append("%s: %s" % (g, unnamed))
-        elif meta.get("view_lef_sha256") not in (None, lef_sha):
-            refused.append("%s: cut for other view bytes" % g)
-        elif not db:
-            refused.append("%s: no .gds.json db_sha256" % g)
-            undigested = undigested or g
-        elif db != want:
-            refused.append("%s: core database %s, the view was cut from %s" % (g, db[:16], want))
-        else:
-            return dict(core=g, refused=refused, exact=True, reason=None)
-    if legacy and candidates and not want:
-        return dict(core=candidates[0][0], refused=[], exact=False, reason=str(unnamed))
-    if legacy and undigested is not None:
-        return dict(core=undigested, refused=refused, exact=False,
-                    reason="core GDS %s names no database (view cut from %s)" % (undigested, want[:16]))
-    return dict(core=None, refused=refused, exact=False, reason="; ".join(refused) or None)
-
-
-def core_exactness(lef, core):
-    """did `core` (the GDS chosen for the bound view `lef`) come from exactly the database the view was cut from?"""
-    try:
-        want, unnamed = view_source(lef)
-        lef_sha = sha256_file(lef)
-    except (OSError, ValueError) as exc:
-        return dict(exact=False, reason=str(exc))
-    got = pick_core([(core, _gds_meta(core), core_db_sha(core))], lef_sha, want, unnamed, VS.legacy())
-    return dict(exact=got["exact"], reason=got["reason"])
+        key = "%s__%s.gds" % (macro_name(lef), sha256_file(lef)[:12])
+    except OSError:
+        key = None
+    if key:
+        out += [d / key for d in pack_dirs()]
+    return [g for g in out if g.is_file()]
 
 
 def core_gds_of(lef):
-    """the real core layout of a bound view (core_gds_check).  -> Path or None"""
-    return core_gds_check(lef)[0]
+    """the real core layout of a bound view: the candidate cut from exactly the database the view was cut from when both are
+    known (SIGNOFF-INTEG 12-03), else the first one found as before.  -> Path or None"""
+    found = _candidates(lef)
+    if not found:
+        return None
+    want = view_source(lef)[0]
+    if want:
+        for g in found:
+            if core_db_sha(g) == want and _gds_meta(g).get("view_lef_sha256") in (None, sha256_file(lef)):
+                return g
+    return found[0]
+
+
+def core_flag(lef, gds):
+    """what is known about the layout `gds` filling the view `lef`: exact true / false / unknown with both database shas"""
+    want, why = view_source(lef)
+    got = core_db_sha(gds) if gds else None
+    exact = "unknown" if not want or not got else "true" if want == got else "false"
+    out = dict(exact=exact, view_db=want, core_db=got)
+    if why:
+        out["why"] = why
+    return out
+
+
+def exact_of(flags):
+    """one flag for a set of cores: false if any is, else unknown if any is, else true"""
+    got = {f["exact"] for f in flags.values()}
+    return "false" if "false" in got else "unknown" if "unknown" in got else "true"
+
+
+def _first_gds_of(lef):
+    """the layout chosen before databases were known: <view>.gds beside the LEF, else the first pack entry"""
+    g = Path(lef).with_suffix(".gds")
+    if g.is_file():
+        return g
+    try:
+        key = "%s__%s.gds" % (macro_name(lef), sha256_file(lef)[:12])
+    except OSError:
+        return None
+    for d in pack_dirs():
+        if (d / key).is_file():
+            return d / key
+    return None
+
+
+def _selection(lefs, choose):
+    """(cores, allow_empty regex, {master: (lef, gds)}) of one way of choosing the core layouts"""
+    cores, empty, used = [], [], {}
+    for l in lefs:
+        m = macro_name(l)
+        g = choose(l)
+        if g is not None:
+            cores.append((m, str(g)))
+            empty += [re.escape(c) for c in nested_memories(g)]
+            used[m] = (l, str(g))
+        else:
+            empty.append(re.escape(m))
+    return cores, "|".join(sorted(set(empty), key=empty.index)) or "", used
 
 
 def kit_plan(kit):
-    """-> dict(required, gated views, cores [(master, gds)], lefs, allow_empty, parent_def, design) for a kit dir"""
+    """-> dict(required, gated views, cores [(master, gds)], lefs, allow_empty, parent_def, design, exact, core_exact) for a kit
+    dir; first_selection = (cores, allow_empty) as chosen without database knowledge, when that differs"""
     kit = Path(kit)
     lefs = sorted(str(p) for p in (kit / "macros").glob("*.lef")) if (kit / "macros").is_dir() else []
     gated = [l for l in lefs if needs_gate(l)]
-    cores, empty, source, refused, exact = [], [], {}, {}, {}
-    for l in lefs:
-        m = macro_name(l)
-        g, why = core_gds_check(l)
-        if g is not None:
-            exact[m] = core_exactness(l, g)
-            try:
-                source[m] = view_source(l)[0]
-            except (OSError, ValueError):
-                if not VS.legacy():
-                    raise
-                source[m] = None
-            cores.append((m, str(g)))
-            empty += [re.escape(c) for c in nested_memories(g)]
-        else:
-            if why:
-                refused[m] = why                  # a core GDS is there and may not be used: never an "allowed empty" macro
-            empty.append(re.escape(m))
+    cores, allow_empty, used = _selection(lefs, core_gds_of)
+    first, first_empty, _ = _selection(lefs, _first_gds_of)
+    flags = {m: core_flag(l, g) for m, (l, g) in used.items()}
+    extra = dict(exact=exact_of(flags), core_exact=flags)
+    if (first, first_empty) != (cores, allow_empty):
+        extra["first_selection"] = dict(cores=first, allow_empty=first_empty)
     design = None
     cfg = kit / "config.mk"
     if cfg.is_file():
         mm = re.search(r"^export\s+DESIGN_NAME\s*\??=\s*(\S+)", cfg.read_text(), re.M)
         design = mm.group(1) if mm else None
     defs = sorted(kit.glob("run/results/asap7/*/base/6_final.def"))
-    return dict(required=bool(gated), gated=gated, cores=cores, lefs=lefs, allow_empty="|".join(sorted(set(empty), key=empty.index)) or "",
-                parent_def=str(defs[-1]) if defs else None, design=design, view_src_odb_sha256=source, refused_core_gds=refused,
-                core_exact=exact, exact=all(x["exact"] for x in exact.values()) and not refused, unidentified_mode=VS.unidentified_mode())
+    return dict(required=bool(gated), gated=gated, cores=cores, lefs=lefs, allow_empty=allow_empty,
+                parent_def=str(defs[-1]) if defs else None, design=design, **extra)
 
 
 def nested_memories(gds):
@@ -792,11 +798,9 @@ def kit_run(a):
         (out / "verdict.json").write_text(json.dumps(dict(verdict="NOT-REQUIRED", **kp), indent=1))
         return 0
     miss = [Path(g).name for g in kp["gated"] if core_gds_of(g) is None]
-    if miss or kp["refused_core_gds"] or not kp["parent_def"] or not kp["design"]:
-        problems = ["exact-abstract view without its core GDS: %s" % miss] if miss else []
-        if kp["refused_core_gds"]:
-            problems.append("core GDS not usable: %s" % kp["refused_core_gds"])
-        v = dict(verdict="ERROR", problems=problems or ["no 6_final.def / DESIGN_NAME in the kit"], **kp)
+    if miss or not kp["parent_def"] or not kp["design"]:
+        v = dict(verdict="ERROR", problems=["exact-abstract view without its core GDS: %s" % miss] if miss else
+                 ["no 6_final.def / DESIGN_NAME in the kit"], **kp)
         (out / "verdict.json").write_text(json.dumps(v, indent=1))
         print(json.dumps(v)[:400])
         return 2
@@ -805,10 +809,12 @@ def kit_run(a):
                             image=a.image, mem_gb=a.mem_gb, local=a.local, deck=a.deck)
     rc = run(ns)
     p = out / "verdict.json"
-    if p.is_file():                              # which build each core layout is: visible beside the verdict
+    try:                                          # which build each core layout is: flags beside the verdict
         v = json.loads(p.read_text())
-        v.update({k: kp[k] for k in ("exact", "core_exact", "unidentified_mode")})
+        v.update(exact=kp["exact"], core_exact=kp["core_exact"])
         p.write_text(json.dumps(v, indent=1))
+    except (OSError, ValueError, KeyError):
+        pass
     return rc
 
 
@@ -857,26 +863,23 @@ def core_gds(a):
 
 def _binding_ok(v, kp):
     """F4/F5/F6: a PASS counts only for THIS parent DEF, the pinned deck, the fixed halo and the kit-derived allow-empty regex"""
-    try:
-        if not (kp.get("parent_def") is not None and v.get("parent_def_sha256") == sha256_file(kp["parent_def"])
-                and v.get("deck_sha256") == PINNED_BEOL_DECK_SHA256 and v.get("deck") == "beol"
-                and v.get("halo_um") == DEFAULT_HALO_UM and v.get("allow_empty") == (kp.get("allow_empty") or "")
-                and (v.get("tool_sha256") == tool_sha256()                                  # N2: tool and core GDS content bound too
-                     or (VS.legacy() and "core_db_sha256" not in v and v.get("tool_sha256") in PRIOR_TOOL_SHA256))
-                and v.get("core_sha256") == {m: sha256_file(g) for m, g in kp.get("cores", [])}):
-            return False
-        # SIGNOFF-INTEG 12-03: the PASS names the database of every core it judged, and it is the bound view's source
-        now = {m: core_db_sha(g) for m, g in kp.get("cores", [])}
-        src = {m: d for m, d in (kp.get("view_src_odb_sha256") or {}).items() if d}
-        judged = v.get("core_db_sha256")
-        if VS.legacy():                          # a database nobody names is not asked for; a named one still binds
-            # compared only where the verdict named a database: a .gds.json added later beside unchanged GDS bytes (digest
-            # backfill; core_sha256 above binds the bytes) does not void a legacy PASS
-            return (judged is None or all(judged.get(m) in (None, now.get(m)) for m in now)) and all(
-                now.get(m) in (None, d) for m, d in src.items())
-        return judged == now and all(now.values()) and all(now.get(m) == d for m, d in src.items())
-    except OSError:
-        return False
+    return _bound_selection(v, kp) is not None
+
+
+def _bound_selection(v, kp):
+    """the (cores, allow_empty) the verdict is bound to: today's choice, or the one made without database knowledge (a database
+    named after the run must not unbind the verdict); None when neither"""
+    for sel in [kp] + ([kp["first_selection"]] if kp.get("first_selection") else []):
+        try:
+            if (kp.get("parent_def") is not None and v.get("parent_def_sha256") == sha256_file(kp["parent_def"])
+                    and v.get("deck_sha256") == PINNED_BEOL_DECK_SHA256 and v.get("deck") == "beol"
+                    and v.get("halo_um") == DEFAULT_HALO_UM and v.get("allow_empty") == (sel.get("allow_empty") or "")
+                    and v.get("tool_sha256") in (tool_sha256(),) + PRIOR_TOOL_SHA256       # N2: tool and core GDS content bound too
+                    and v.get("core_sha256") == {m: sha256_file(g) for m, g in sel.get("cores", [])}):
+                return sel
+        except OSError:
+            pass
+    return None
 
 
 def gate_check(kit):
@@ -891,10 +894,17 @@ def gate_check(kit):
         return dict(verdict="NOT RUN", reason="exact-abstract views %s bound; no merged-GDS DRC verdict at %s"
                     % ([Path(g).name for g in kp["gated"]], p))
     verdict = v.get("verdict")
-    if verdict != "FAIL" and (verdict != "PASS" or v.get("mode") != FLAT_MODE or kp.get("refused_core_gds") or not _binding_ok(v, kp)):
+    if verdict != "FAIL" and (verdict != "PASS" or v.get("mode") != FLAT_MODE or not _binding_ok(v, kp)):
         verdict = "NOT RUN"
-    return dict(verdict=verdict, refused_core_gds=kp.get("refused_core_gds") or {},
-                exact=kp.get("exact"), core_exact=kp.get("core_exact"), unidentified_mode=kp.get("unidentified_mode"),
+    sel = _bound_selection(v, kp) or kp                   # flags of the layouts the verdict judged
+    views = {}
+    for l in kp.get("lefs") or []:
+        try:
+            views[macro_name(l)] = l
+        except OSError:
+            pass
+    flags = {m: core_flag(views[m], g) for m, g in sel.get("cores", []) if m in views}
+    return dict(verdict=verdict, exact=exact_of(flags), core_exact=flags,
                 problems=v.get("problems"), new_hardcore=v.get("new_hardcore"), new_parent=v.get("new_parent"),
                 new_unchecked=v.get("new_unchecked"), gated=[Path(g).name for g in kp["gated"]], source=str(p))
 

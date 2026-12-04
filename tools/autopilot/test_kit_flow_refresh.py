@@ -241,7 +241,7 @@ def test_a_refreshed_tool_brings_the_new_file_it_imports(tmp_path, capsys):
     assert json.loads((kit / "flow_refresh.jsonl").read_text().splitlines()[-1])["replaced"] == []
 
 
-def test_a_source_without_the_imported_file_changes_nothing(tmp_path):
+def test_a_source_without_the_imported_file_never_defers_the_stage(tmp_path):
     rt, kit, old = _mgd(str(tmp_path), with_dep=False)
-    assert K.main(["--kit", str(kit), "--stage", "route", "--rt", str(rt)]) == K.PARTIAL_RC
-    assert (kit / "merged_gds_drc.py").read_bytes() == old and not (kit / "view_sources.py").exists()
+    assert K.main(["--kit", str(kit), "--stage", "route", "--rt", str(rt)]) == 0
+    assert (kit / "merged_gds_drc.py").read_bytes() != old and not (kit / "view_sources.py").exists()

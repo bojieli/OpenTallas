@@ -149,8 +149,7 @@ def _verdict_dir(tmp_path, **over):
     directory.mkdir(parents=True)
     core = tmp_path / "core.gds"
     core.write_bytes(b"GDS")
-    (tmp_path / "core.gds.json").write_text(json.dumps(dict(db_sha256="d" * 64)))
-    v = dict(core_db_sha256={"core": "d" * 64}, verdict="PASS", mode=M.FLAT_MODE, parent_def_sha256=hashlib.sha256(b"DEF").hexdigest(), deck_sha256=M.PINNED_BEOL_DECK_SHA256,
+    v = dict(verdict="PASS", mode=M.FLAT_MODE, parent_def_sha256=hashlib.sha256(b"DEF").hexdigest(), deck_sha256=M.PINNED_BEOL_DECK_SHA256,
              deck="beol", halo_um=1.0, allow_empty="ROM", tool_sha256=M.tool_sha256(), core_sha256={"core": hashlib.sha256(b"GDS").hexdigest()})
     v.update(over)
     (directory / "verdict.json").write_text(json.dumps(v))
@@ -170,8 +169,6 @@ def _verdict_dir(tmp_path, **over):
     ({"tool_sha256": None}, "NOT RUN"),
     ({"core_sha256": {"core": "0" * 64}}, "NOT RUN"),      # N2: core re-signed since the run
     ({"core_sha256": {}}, "NOT RUN"),
-    ({"core_db_sha256": {"core": "e" * 64}}, "NOT RUN"),   # SIGNOFF-INTEG 12-03: judged another core database
-    ({"core_db_sha256": None}, "NOT RUN"),
     ({"verdict": "FAIL"}, "FAIL"),
 ])
 def test_f4_f5_f6_gate_binds_verdict_to_inputs(tmp_path, monkeypatch, over, expected):
@@ -265,12 +262,3 @@ def test_nested_generated_memories_are_allow_empty_only(tmp_path):
     assert M.nested_memories(g) == []
     (tmp_path / "core.gds.json").write_text('{"empty_cells": ["ot_sram_1r1w2c_256x64_m1", "ot_rom_x", "BUFx2", "ot_phy"]}')
     assert M.nested_memories(g) == ["ot_rom_x", "ot_sram_1r1w2c_256x64_m1"]
-
-
-import pytest  # noqa: E402
-
-
-@pytest.fixture(autouse=True)
-def _block_mode(monkeypatch):
-    """these tests state the strict rules (stage 2); the stage-1 default is die_plan/test_merged_stage1_switch.py"""
-    monkeypatch.setenv("OT_MDRC_UNIDENTIFIED", "block")

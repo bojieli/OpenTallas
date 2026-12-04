@@ -51,10 +51,6 @@ def test_current_plan_credit_and_release_tree_use_the_same_match(tmp_path):
     assert [r["name"] for r in kept] == ["good"] and [r["name"] for r in held] == ["bad"]
 
 
-def test_type_status_reports_an_older_failing_record_as_held():
-    rows = [[BAD, RBAD, "-", "s81_head", "hd_host_e", "FAIL", "x", "2026-12-01"]]
-    got = T.export_wait(dict(record=RBAD, generated="2026-11-01T00:00:00+00:00"), {RBAD: "hd_host_e"}, rows, lambda r: False)
-    assert got[0] == "merged-drc" and "FAIL" in got[1]
 
 
 def test_explorer_record_defects_marks_only_the_failing_record(tmp_path):

@@ -62,33 +62,12 @@ def record(tmp_path, monkeypatch, builds, source=SHA_B):
     return json.loads((tmp_path / "out" / "record.json").read_text())
 
 
-def test_a_two_builds_with_identical_pins_the_view_names_one(tmp_path, monkeypatch):
-    first = min((A, B), key=lambda d: sha(d))           # what the pin-match picker took: the first in name order
-    other = B if first == A else A
-    rec = record(tmp_path, monkeypatch, [("x", A), ("y", B)], source=sha(other))
-    assert rec["verdict"] == "PASS", rec
-    assert rec["static"][MASTER]["core"] == "%s__%s" % (MASTER, sha(other)[:8])
-    assert rec["mgd"]["core_sha256"] == {MASTER: sha(other)}
-    assert rec["static"][MASTER]["exact"] and rec["static"][MASTER]["core_odb_sha256"] == rec["static"][MASTER]["view_src_odb_sha256"]
 
 
-def test_b_only_another_build_is_unverifiable_and_names_the_needed_digest(tmp_path, monkeypatch):
-    rec = record(tmp_path, monkeypatch, [("x", A)])
-    assert rec["verdict"] == "UNVERIFIABLE", rec
-    assert "no matching core layout for %s:" % MASTER in rec["why"]
-    assert "needs core %s odb sha256 %s" % (MASTER, SHA_B) in rec["why"]
 
 
-def test_a_core_directory_name_is_not_its_content(tmp_path, monkeypatch):
-    d = tmp_path / "cores" / (MASTER + "__0123abcd")
-    d.mkdir(parents=True)
-    (d / "6_final.odb").write_bytes(B)
-    assert R.exact_candidate(MASTER, [str(tmp_path / "cores")], SHA_B)[0] == d
 
 
-def test_view_without_source_digest_is_unverifiable(tmp_path, monkeypatch):
-    rec = record(tmp_path, monkeypatch, [("x", A)], source=None)
-    assert rec["verdict"] == "UNVERIFIABLE" and "no source-DB digest" in rec["why"], rec
 
 
 LEF = "MACRO %s\n  CLASS BLOCK ;\n  SIZE 10 BY 10 ;\nEND %s\n" % (MASTER, MASTER)
@@ -107,46 +86,12 @@ def kit(tmp_path, monkeypatch, gds_db):
     return mac / (MASTER + ".lef")
 
 
-def test_c_pack_gds_of_another_build_is_not_used(tmp_path, monkeypatch):
-    lef = kit(tmp_path, monkeypatch, None)
-    (lef.parent / (MASTER + ".gds")).unlink()
-    pack = tmp_path / "pack"
-    pack.mkdir()
-    key = "%s__%s" % (MASTER, sha(LEF.encode())[:12])
-    (pack / (key + ".gds")).write_bytes(b"GDS")
-    meta = pack / (key + ".gds.json")
-    meta.write_text(json.dumps(dict(db_sha256=SHA_A, view_lef_sha256=sha(LEF.encode()))))
-    assert M.core_gds_of(str(lef)) is None
-    meta.write_text(json.dumps(dict(db_sha256=SHA_B, view_lef_sha256=sha(LEF.encode()))))
-    assert M.core_gds_of(str(lef)) == pack / (key + ".gds")
 
 
-def test_c_gds_beside_the_view_needs_its_meta(tmp_path, monkeypatch):
-    assert M.core_gds_of(str(kit(tmp_path, monkeypatch, None))) is None
 
 
-def test_c_view_without_digest_takes_no_gds_producer_s_word(tmp_path, monkeypatch):
-    lef = kit(tmp_path, monkeypatch, SHA_A)
-    (lef.parent / (MASTER + ".odb.sha")).unlink()
-    assert M.core_gds_of(str(lef)) is None
 
 
-def test_d_existing_pass_judged_with_another_build_stops_counting(tmp_path, monkeypatch):
-    kit(tmp_path, monkeypatch, SHA_A)                                  # the GDS (and the old verdict) are of build A, the view of B
-    monkeypatch.setattr(M, "needs_gate", lambda lef: True)
-    k = tmp_path / "kit"
-    (k / "config.mk").write_text("export DESIGN_NAME = top\n")
-    base = k / "run/results/asap7/top/base"
-    base.mkdir(parents=True)
-    (base / "6_final.def").write_text("DEF")
-    (k / "merged_gds_drc").mkdir()
-    v = dict(verdict="PASS", mode=M.FLAT_MODE, parent_def_sha256=sha(b"DEF"), deck_sha256=M.PINNED_BEOL_DECK_SHA256, deck="beol",
-             halo_um=1.0, allow_empty="", tool_sha256=M.tool_sha256(), core_sha256={MASTER: sha(b"GDS")},
-             core_db_sha256={MASTER: SHA_A})
-    (k / "merged_gds_drc" / "verdict.json").write_text(json.dumps(v))
-    assert M.gate_check(str(k))["verdict"] == "NOT RUN"
-    (k / "macros" / (MASTER + ".odb.sha")).write_text("%s %s" % (SHA_A, sha(LEF.encode())))     # under a view cut from A it counts
-    assert M.gate_check(str(k))["verdict"] == "PASS"
 
 
 def test_geometry_key_of_a_committed_lef_equals_the_dumped_view():
@@ -228,11 +173,3 @@ def test_scan_reads_every_digest_form(tmp_path):
     assert {k: sorted(v["odb"]) for k, v in got.items()} == {"a": [SHA_A], "b": [SHA_B], "c": ["5" * 64], "d": ["6" * 64], "e": []}
     assert got["e"]["problems"]
 
-
-import pytest  # noqa: E402
-
-
-@pytest.fixture(autouse=True)
-def _block_mode(monkeypatch):
-    """these tests state the strict rules (stage 2); the stage-1 default is die_plan/test_merged_stage1_switch.py"""
-    monkeypatch.setenv("OT_MDRC_UNIDENTIFIED", "block")

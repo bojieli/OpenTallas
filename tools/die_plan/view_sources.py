@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Which routed database was a bound hard-core view cut from?  (SIGNOFF-INTEG 12-03, hole B.)
+"""Which routed database was a bound hard-core view cut from?  (SIGNOFF-INTEG 12-03.)
 
-The merged-layout DRC must fill a parent's hard core with the layout of exactly the database its bound view (LEF/lib) was cut
-from.  Pin metal cannot tell builds apart (S81 LL* d85 vs n6; dsfd_node_NNfd 8b35d3fe vs 4bcf0ec3), so the selection key is
-the source database sha256 recorded by the view directory:
+REPORT AND SELECT ONLY (owner 12-03): when the answer is known and that exact database / GDS is offered, the merged-layout DRC
+picks it; otherwise it picks and judges exactly as it did before, and the verdict says exact: false or unknown.  Nothing is
+refused, held or uncounted because of this.  The source database is the one recorded by the view directory:
 
   odb.sha | <master>.odb.sha                              the view producer's statement
   <master>.gds.json   db_sha256 with view_lef_sha256      the core GDS cut for exactly this LEF
@@ -48,29 +48,6 @@ import sys
 from pathlib import Path
 
 SCHEMA = "opentallas.view_sources.v1"
-# SIGNOFF-INTEG 12-03, stage 1 (COORD): what a bound view whose source database is NOT identified (no digest, unknown view,
-# ambiguous; or a core GDS naming no database) does in the kit merged-GDS gate, the record job and the counting rule.
-#   "legacy"  as before these rules (old candidate pick / GDS acceptance, a PASS counts), recorded as exact: false with the reason
-#   "block"   nothing passes without the exact build (stage 2: flip the default once the digest backfill is done)
-# A database that IS identified is binding in both modes.  Every reader asks unidentified_mode(); nothing else reads the variable.
-# STAGE 2 TODO (not done here):
-#   - flip the default in code (UNIDENTIFIED_DEFAULT): sealed kit jobs do not get the environment variable;
-#   - the core GDS pack key needs the database digest, not only the view LEF bytes (dsfd_qbank_S LEF 31134d92 belongs to two
-#     builds, 9449f1c8 and 21dc0752).
-UNIDENTIFIED_ENV = "OT_MDRC_UNIDENTIFIED"
-UNIDENTIFIED_DEFAULT = "legacy"
-
-
-def unidentified_mode():
-    mode = (os.environ.get(UNIDENTIFIED_ENV) or UNIDENTIFIED_DEFAULT).strip().lower()
-    if mode not in ("legacy", "block"):             # a typo must not turn sign-offs into NOT RUN
-        sys.stderr.write("WARNING: %s must be legacy or block, not %r: using legacy\n" % (UNIDENTIFIED_ENV, mode))
-        return "legacy"
-    return mode
-
-
-def legacy():
-    return unidentified_mode() == "legacy"
 GEOM_SCHEMA = "opentallas.lef_geometry.v1"
 HEX = re.compile(r"^[0-9a-f]{64}$")
 SCAN_DIRS = ("physical", "results")

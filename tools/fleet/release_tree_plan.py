@@ -572,6 +572,13 @@ def _mdrc_gate():
     raise RuntimeError('merged_drc_gate.py not found beside %s or in ../autopilot' % here)
 
 
+def _mdrc_index_held(dnc_path):
+    """{INDEX hold key: identities (ODB sha, record id) measured FAIL under it}.  Not caught: an INDEX hold that cannot be
+    resolved must stop the count, not vanish"""
+    m = _mdrc_gate()
+    return m.index_held_by_key(dnc_path, pathlib.Path(dnc_path).parent / m.VERDICTS.rsplit('/', 1)[-1])
+
+
 def _mdrc_superseded(dnc_path):
     """COREGDS-R2: hold keys whose every record now has a LATEST merged-DRC verdict PASS (lanes/MERGED-DRC.tsv beside the DNC file)"""
     try:
@@ -581,31 +588,9 @@ def _mdrc_superseded(dnc_path):
         return set()
 
 
-def _mdrc_index_held(dnc_path):
-    """{INDEX hold key: identities (ODB sha, record id) it stops}.  Not caught: an INDEX hold that cannot be resolved must
-    stop the count, not vanish"""
-    m = _mdrc_gate()
-    return m.index_held_by_key(dnc_path, pathlib.Path(dnc_path).parent / m.VERDICTS.rsplit('/', 1)[-1])
-
-
-def _mdrc_voided_rows(dnc_path):
-    """one synthetic HOLD for the records a proven-NONEXACT merged-DRC row leaves pending (COORD 12-03, any date)"""
-    ledger = pathlib.Path(dnc_path).parent / 'MERGED-DRC.tsv'
-    try:
-        if 'nonexact:NONEXACT' not in ledger.read_text():
-            return []
-    except FileNotFoundError:
-        return []
-    ids = _mdrc_gate().voided_pending(ledger)
-    if not ids:
-        return []
-    return [dict(host='MERGED-DRC', dir='NONEXACT/', state='HOLD', date='', ids=ids,
-                 reason='merged DRC pending: its PASS judged another core build than the bound view was cut from (lanes/MERGED-DRC.tsv)')]
-
-
 def dnc_rows(path=None):
     try: lines = pathlib.Path(path or COUNT_DNC).read_text().splitlines()
-    except Exception: return _mdrc_voided_rows(path or COUNT_DNC)
+    except Exception: return []
     sup = _mdrc_superseded(path or COUNT_DNC)
     indexed = (_mdrc_index_held(path or COUNT_DNC)
                if any(l.startswith('INDEX:') and 'KNOWN-DEFECT[C-MERGED-DRC]' in l for l in lines) else {})
@@ -621,7 +606,7 @@ def dnc_rows(path=None):
             out.append(dict(host=h, dir=d.rstrip('/') + '/', state=st, reason=f[2] if len(f) > 2 else '', date=f[3] if len(f) > 3 else ''))
             if h == 'INDEX' and 'KNOWN-DEFECT[C-MERGED-DRC]' in ln:
                 out[-1]['ids'] = indexed.get(h + ':' + d.rstrip('/') + '/', set())
-    return out + _mdrc_voided_rows(path or COUNT_DNC)
+    return out
 
 
 def dnc_hit(r, rows):

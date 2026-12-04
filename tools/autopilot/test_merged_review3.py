@@ -55,13 +55,6 @@ def unit():
     return dict(die="s81", element="col", odb_sha="c" * 64, record="r", where="-", signoff=sig, dir="/nonexistent")
 
 
-def test_d_a_run_without_geometry_never_proves_another_build_from_the_libraries():
-    reg = [dict(entry("v", B, None, "odb.sha"), master="ot_core")]
-    run = lambda judged, geom: dict(name="s81__col__cccccccc", static={"ot_core": dict(judged_odb_sha256=judged)},
-                                    geom={"ot_core": geom} if geom else {})
-    assert Q.classify(unit(), [run(A, None)], reg)[0] == "UNPROVEN"
-    assert Q.classify(unit(), [run(A, "g")], reg)[0] == "NONEXACT"
-    assert Q.classify(unit(), [run(B, None)], reg)[0] == "EXACT"
 
 
 def test_e_the_store_is_scanned_once_per_master_in_a_process(tmp_path, monkeypatch):
@@ -78,11 +71,3 @@ def test_e_the_store_is_scanned_once_per_master_in_a_process(tmp_path, monkeypat
     second = VS.with_store([], ["m", "n"], str(tmp_path))
     assert calls == [["m"], ["n"]] and list(second[0]["odb"]) == [A]
 
-
-import pytest  # noqa: E402
-
-
-@pytest.fixture(autouse=True)
-def _block_mode(monkeypatch):
-    """these tests state the strict rules (stage 2); the stage-1 default is die_plan/test_merged_stage1_switch.py"""
-    monkeypatch.setenv("OT_MDRC_UNIDENTIFIED", "block")

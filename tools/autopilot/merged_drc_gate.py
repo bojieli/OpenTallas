@@ -5,28 +5,15 @@ merge, so there is nothing to check).  Records signed off before SINCE stay coun
 real violation are held by mark-only KNOWN-DEFECT rows in lanes/COUNT-DO-NOT-COUNT.tsv.  Records signed off from SINCE on count
 only with a PASS row in lanes/MERGED-DRC.tsv (tools/autopilot/merged_drc_queue.py writes it):
 
-  odb_sha <tab> record_sha <tab> host:signoff_dir <tab> die <tab> element <tab> PASS|FAIL|UNVERIFIABLE|ERROR|NONEXACT <tab> detail
-  <tab> date <tab> tool sha <tab> exact:<master>=<core odb sha>;... | nonexact:...
-
-COORD 12-03: a PASS proven (by content digest) to have judged another core build than the bound one does not satisfy the
-full-layout-DRC rule, whatever the record's date: its appended row (column 10 "nonexact:NONEXACT") leaves the record pending, not
-counted, until an exact PASS.  Rows that merely cannot be proven leave records signed before SINCE counted.
-
-SIGNOFF-INTEG 12-03 (exact core builds): column 10 states whether every hard core judged was the database the bound view was
-cut from.  With OT_MDRC_UNIDENTIFIED=block (view_sources.py) a PASS marked nonexact, or dated EXACT_SINCE or later without an
-exact mark, is no PASS; in the stage-1 default "legacy" it counts.  In both modes an appended NONEXACT row
-(merged_drc_queue.py audit --publish) voids the earlier unmarked PASS rows of that ODB: the record is pending again.  Rows are
-never edited, and a FAIL stands until a newer exact verdict.
+  odb_sha <tab> record_sha <tab> host:signoff_dir <tab> die <tab> element <tab> PASS|FAIL|UNVERIFIABLE|ERROR <tab> detail <tab> date
 
 Pure functions without imports from the checkout: the counter's remote record scan embeds them as source (REMOTE_PY).
 """
-import os
 import re
 
 GENERATED = r"^(ot_sram_|ot_rom_4096|ctl_sram_|d2d_sram_|ot_rf_|fakeram|qkd_hbm3e_phy|ot_qfd_serdes_112g)"
 SINCE = "2026-11-30T09:30:00"          # UTC, the record's `generated` stamp
 VERDICTS = "lanes/MERGED-DRC.tsv"
-EXACT_SINCE = "2026-12-04"             # ledger date column from which a PASS must carry the exact-core mark
 
 
 def mgd_hard_macros(record):
@@ -73,64 +60,12 @@ def _rows(path):
     return rows
 
 
-PROVEN_NONEXACT = "nonexact:NONEXACT"
-
-
-def row_exact(f):
-    return len(f) > 9 and f[9].startswith("exact:")
-
-
-_VIEW_SOURCES = []
-
-
-def unidentified_legacy():
-    """view_sources.legacy(), the one reading of OT_MDRC_UNIDENTIFIED; view_sources.py is beside this file (flat hub / runner
-    copy) or in ../die_plan (checkout)"""
-    if not _VIEW_SOURCES:
-        import importlib.util
-        here = os.path.dirname(os.path.abspath(__file__))
-        for p in (os.path.join(here, "view_sources.py"), os.path.join(here, "..", "die_plan", "view_sources.py")):
-            if os.path.isfile(p):
-                spec = importlib.util.spec_from_file_location("mdrc_view_sources", p)
-                mod = importlib.util.module_from_spec(spec)
-                spec.loader.exec_module(mod)
-                _VIEW_SOURCES.append(mod)
-                break
-        else:
-            raise RuntimeError("view_sources.py not found beside %s or in ../die_plan" % here)
-    return _VIEW_SOURCES[0].legacy()
-
-
-def effective_rows(rows):
-    """the rows that may decide.  A PASS that is not exact does not: when a later NONEXACT row of the same ODB voids it, when it
-    follows a proven NONEXACT row of that ODB, and in block mode also when it is marked nonexact or too new to be unmarked
-    (unidentified_legacy: in legacy mode such a PASS counts as before)."""
-    voided, proven = {}, {}
-    for i, f in enumerate(rows):
-        if f[5] == "NONEXACT":
-            voided[f[0]] = i
-            if len(f) > 9 and f[9] == PROVEN_NONEXACT:
-                proven.setdefault(f[0], i)
-    out = []
-    for i, f in enumerate(rows):
-        if f[5] == "PASS" and not row_exact(f):
-            if i < voided.get(f[0], -1) or i > proven.get(f[0], len(rows)):
-                continue
-            # block mode: an unmarked PASS counts only when its date column proves it older than the rule (missing /
-            # unreadable: it is not)
-            old = len(f) > 7 and re.fullmatch(r"\d{4}-\d\d-\d\d", f[7]) and f[7] < EXACT_SINCE
-            if (not old or (len(f) > 9 and f[9].startswith("nonexact"))) and not unidentified_legacy():
-                continue
-        out.append(f)
-    return out
-
-
 def latest_verdicts(rows):
     """COREGDS-R2 (COORD 12-01): the LATEST decisive verdict per ODB wins (the ledger is append-only, so file order is time order).
     A FAIL from a tool older than the in-tool witness fix (3904d958155) is superseded by any newer PASS/FAIL row of the same ODB; UNVERIFIABLE /
     ERROR rows decide nothing.  Optional 9th column = the tool sha that judged the row (informative).  -> {odb_sha: row}"""
     last = {}
-    for f in effective_rows(rows):
+    for f in rows:
         if f[5] in ("PASS", "FAIL") and f[0]:
             last[f[0]] = f
     return last
@@ -163,25 +98,11 @@ def superseded_holds(path):
     return {k for k, v in by_key.items() if v and all(x == "PASS" for x in v)}
 
 
-def voided_pending(verdicts_path):
-    """-> {odb sha, record sha, ...} of the records a proven-NONEXACT row leaves pending: not counted whatever their date, until
-    a deciding PASS stands again.  A missing ledger voids nothing; any other read failure raises."""
-    if not os.path.exists(verdicts_path):
-        return set()
-    with open(verdicts_path):
-        pass
-    rows = _rows(verdicts_path)
-    latest = latest_verdicts(rows)
-    bad = {f[0] for f in rows if f[5] == "NONEXACT" and len(f) > 9 and f[9] == PROVEN_NONEXACT
-           and (latest.get(f[0]) or [""] * 6)[5] != "PASS"}
-    return bad | {f[1] for f in rows if f[0] in bad and f[1]}
-
-
 def index_held_by_key(dnc_path, verdicts_path):
     """-> {"INDEX:<die>/<element>/": {odb sha, record sha, ...}} of the records each such merged-DRC HOLD stops: the key names an
     export with no host directory, so it is resolved through the ledger to exactly those ODBs whose LATEST decisive verdict
-    under that key is FAIL (another build of the element with a PASS stays counted).  A hold with an unreadable ledger raises:
-    a hold never disappears silently."""
+    under that key is a measured FAIL (another build of the element with a PASS stays counted).  A hold with an unreadable
+    ledger raises: a hold never disappears silently."""
     keys = set()
     try:
         with open(dnc_path) as fh:

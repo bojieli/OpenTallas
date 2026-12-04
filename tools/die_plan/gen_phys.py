@@ -60,8 +60,8 @@ def name_core_databases(kd, core_views, base):
     """SIGNOFF-INTEG 12-03: macros/<master>.odb.sha for every core view whose staged LEF bytes name exactly one source database.
     core_views = [(master, resolved source LEF or Liberty path)]: each view's own directory is read (checkout or git view cache),
     plus OT_VIEW_SOURCES and the signed-record store where there is one; OT_VIEW_TREE_SCAN=1 also walks the checkout `base`.
-    A kit cannot find this later; a view that names none leaves no file: the merged-DRC gate then judges it as before and says
-    exact: false (OT_MDRC_UNIDENTIFIED legacy, the default) or reads NOT RUN (block).
+    A kit cannot find this later; a view that names none leaves no file: the merged-DRC step then picks and judges as before and
+    flags exact: unknown.
     -> {master: sha or None}"""
     import merged_drc_record as MDR
     import view_sources as VS
@@ -8931,10 +8931,7 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
             placed.append({"inst": inst, "inst_db": inst_db, "master": mod, "lef": lef_file, "x": x, "y": y, "o": o})
         try:
             name_core_databases(kd, core_views, base)
-        except Exception as e:                       # legacy mode: a digest that cannot be looked up is a missing one
-            import view_sources as VS
-            if not VS.legacy():
-                raise
+        except Exception as e:                       # a flag, never a gate
             print("OT_CORE_DB_UNNAMED kit %s: source databases not looked up (%s: %s)" % (kd.name, type(e).__name__, e))
         # KW-FIX-44 11-10 (COORD, DIE-S81-85 bksel vC2 P at y 201.96: half an M4 pitch off, 1000 DRT-0418 + DRT-0073):
         # a macro whose signal pins miss the kit's routing tracks moves to the nearest on-track origin (row / site grid

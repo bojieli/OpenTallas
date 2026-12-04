@@ -155,23 +155,9 @@ def test_n4_a_view_served_from_the_git_view_cache_of_a_sparse_tree_still_names_i
 
 
 # ---- N6
-def test_n6_a_record_left_pending_shows_its_defect(tmp_path):
-    spec = importlib.util.spec_from_file_location("record_defects", HERE.parent / "explorer/tools/record_defects.py")
-    m = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(m)
-    (tmp_path / "lanes").mkdir()
-    (tmp_path / "signed-store").mkdir()
-    (tmp_path / "lanes/MERGED-DRC.tsv").write_text(
-        "\t".join([A, "r", "-", "s81_head", "hd_tile", "NONEXACT", "x", "2026-12-03", "", "nonexact:NONEXACT"]) + "\n")
-    line = "\t".join(["s81_head", "hd_tile", "t", "r", "/a", "/home/x/s81_head/hd_tile/6_final.odb", "1", A, "", "", "ARCHIVED", "x"])
-    got = m.defects(tmp_path, "head\n" + line, C.dnc_held_units, set())
-    assert [d["class"] for e in got.values() for d in e["defects"]] == ["C-MERGED-DRC"]
 
 
 # ---- N7
-def test_n7_the_gate_defines_voiding_once():
-    src = (HERE / "merged_drc_gate.py").read_text()
-    assert src.count("def voided_pending(") == 1 and src.count("\nPROVEN_NONEXACT =") == 1
 
 
 # ---- N8
@@ -209,11 +195,3 @@ def test_n9_a_core_rewritten_after_the_run_proves_nothing(tmp_path):
     os.utime(core / "6_final.odb", (t + 100, t + 100))
     assert judged() is None
 
-
-import pytest  # noqa: E402
-
-
-@pytest.fixture(autouse=True)
-def _block_mode(monkeypatch):
-    """these tests state the strict rules (stage 2); the stage-1 default is die_plan/test_merged_stage1_switch.py"""
-    monkeypatch.setenv("OT_MDRC_UNIDENTIFIED", "block")

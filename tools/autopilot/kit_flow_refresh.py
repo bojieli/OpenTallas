@@ -599,8 +599,7 @@ IMPORTED = {"merged_gds_drc.py": ("view_sources.py",), "merged_drc_record.py": (
 
 
 def imports_pass(kit, rtr, rec, dry=False, roots=None):
-    """create beside every IMPORTED tool of the kit the file its (refreshed) content imports.  The source missing it too is a
-    partial refresh: the stage is deferred, never launched on a tool that cannot load.  -> names created"""
+    """create beside every IMPORTED tool of the kit the file its (refreshed) content imports.  -> names created"""
     made = []
     for owner, deps in sorted(IMPORTED.items()):
         p = os.path.join(kit, owner)
@@ -615,8 +614,9 @@ def imports_pass(kit, rtr, rec, dry=False, roots=None):
             if ("import " + dep[:-3]).encode() not in data or os.path.exists(q) or dep in made:
                 continue
             sp = src_file(rtr, "tools/die_plan/" + dep, roots)
-            if not os.path.isfile(sp):
-                raise PartialRefresh(f"{owner} imports {dep}, which neither the kit nor {sp} has")
+            if not os.path.isfile(sp):                   # the tools run without it (no flags); never a deferred stage
+                rec.setdefault("kept_old", []).append(f"{dep}: {sp} missing")
+                continue
             new = open(sp, "rb").read()
             rec["replaced"].append({"file": dep, "src": "tools/die_plan/" + dep, "old": "-", "new": blob_id(new)[:12], "from": "imported by " + owner})
             made.append(dep)
