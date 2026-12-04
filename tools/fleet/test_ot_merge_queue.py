@@ -1101,6 +1101,17 @@ class TickStall(unittest.TestCase):
             M.run_group("trap '' TERM; sleep 30 & wait", 0.2, term_grace=0.2)
         self.assertLess(_t.monotonic() - t0, 5)
 
+    def test_run_group_kills_child_with_closed_pipes(self):
+        import time as _t
+        with tempfile.TemporaryDirectory() as tmp:
+            ready, survived = Path(tmp) / "ready", Path(tmp) / "survived"
+            cmd = ' (trap "" TERM; touch "$1"; sleep 1.5; touch "$2") >&- 2>&- & wait'
+            with self.assertRaises(subprocess.TimeoutExpired):
+                M.run_group(["bash", "-c", cmd, "_", str(ready), str(survived)], 0.5, term_grace=0.5)
+            self.assertTrue(ready.is_file(), "the descendant did not start")
+            _t.sleep(1.5)
+            self.assertFalse(survived.exists())
+
     def test_await_item_sets_a_slow_item_aside(self):
         import concurrent.futures as CF, threading
         from unittest.mock import patch

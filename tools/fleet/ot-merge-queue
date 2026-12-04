@@ -1592,7 +1592,7 @@ def gate_record(full, base, it):
 def run_group(cmd, timeout, *, cwd="/", term_grace=15):
     """Run in a separate process group and terminate its children on timeout."""
     p = S.Popen(cmd, shell=isinstance(cmd, str), stdout=S.PIPE, stderr=S.PIPE, text=True,
-                cwd=cwd, stdin=S.DEVNULL, start_new_session=True)
+                cwd=cwd, start_new_session=True)
     try:
         out, err = p.communicate(timeout=timeout)
     except S.TimeoutExpired:
@@ -1601,13 +1601,15 @@ def run_group(cmd, timeout, *, cwd="/", term_grace=15):
         except ProcessLookupError:
             pass
         try:
-            out, err = p.communicate(timeout=term_grace)
+            p.communicate(timeout=term_grace)
         except S.TimeoutExpired:
-            try:
-                os.killpg(p.pid, signal.SIGKILL)
-            except ProcessLookupError:
-                pass
-            out, err = p.communicate()
+            pass
+        # A descendant can outlive the leader and close its output pipes.
+        try:
+            os.killpg(p.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        out, err = p.communicate()
         raise S.TimeoutExpired(cmd, timeout, output=(out or "").encode())
     return S.CompletedProcess(cmd, p.returncode, out, err)
 
