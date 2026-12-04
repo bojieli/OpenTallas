@@ -37,7 +37,7 @@ def ctx(tmp_path, **kw):
     return c
 
 
-CFG = dict(E.DEFAULTS)
+CFG = dict(E.DEFAULTS, auto=["s81col"])
 
 
 def test_setup_wns_forms():
@@ -170,10 +170,13 @@ def test_in_progress_is_called_again(tmp_path):
     assert again == [("S81", "t")] and rows[("S81", "t")]["verdict"] == "RUNNING" and ev == []
     calls = []
     ok = lambda argv, **kw: calls.append(argv) or subprocess.CompletedProcess(argv, 0, "", "")
-    assert E.call_again(coord, CFG, rows, ("S81", "t"), 2000, run=ok, active=lambda u: False) == ""
+    reg = families(tmp_path, [{"type": "t", "die": "S81", "family": "s81col", "adapter": ["x"]}])
+    base = dict(CFG, families_path=reg)
+    assert E.call_again(coord, dict(base, auto=[]), rows, ("S81", "t"), 1500, run=ok, active=lambda u: False) == "" and not calls
+    assert E.call_again(coord, base, rows, ("S81", "t"), 2000, run=ok, active=lambda u: False) == ""
     assert "--type t --kit /k --host epyc8" in calls[0][-1] and rows[("S81", "t")]["unit"] != "al-x" and rows[("S81", "t")]["attempts"] == "1"
     # a type that came under the redesign hold in the meantime is not continued
-    cfg = dict(CFG, redesign_rows=[{"die": "S81", "rx": "t", "family": "f"}])
+    cfg = dict(base, redesign_rows=[{"die": "S81", "rx": "t", "family": "f"}])
     assert E.call_again(coord, cfg, rows, ("S81", "t"), 3000, run=ok, active=lambda u: False).startswith("HELD-REDESIGN")
     assert len(calls) == 1 and L.OWNED.count(rows[("S81", "t")]["verdict"]) == 0
 
@@ -257,22 +260,48 @@ def test_publisher(tmp_path):
     assert A.publisher(str(tmp_path), "QC") == "COORD"
 
 
-def test_tick_dry_end_to_end(tmp_path, monkeypatch, capsys):
+def hub(tmp_path, monkeypatch, auto):
     coord = tmp_path / "coord"
     (coord / "lanes/posts").mkdir(parents=True)
     (coord / "autopilot").mkdir()
     (coord / "autopilot/kit_wave_state.json").write_text('{"items":{}}')
-    r = row()
-    (coord / "lanes/TYPE-STATUS.tsv").write_text("# h\n" + "\t".join(COLS) + "\n" + "\t".join(r[c] for c in COLS) + "\n")
-    (coord / "autopilot/autoloop.json").write_text(json.dumps({"rt": str(tmp_path / "nort")}))
+    rows = [row(die="QC", type="cbn_q", host="epyc8", kit="/q/kit-wave/qwen_compute/e/items/cbn_q/attempt_1/gen/cbn_q"),
+            row(die="HEAD", type="hd_x", kit="/h/kit-wave/s81_head/e/items/hd_x/attempt_1/gen/hd_x")]
+    (coord / "lanes/TYPE-STATUS.tsv").write_text("# h\n" + "\t".join(COLS) + "\n" + "".join("\t".join(r[c] for c in COLS) + "\n" for r in rows))
+    rt = tmp_path / "rt/tools/autoloop"
+    rt.mkdir(parents=True)
+    (rt / "families.json").write_text(json.dumps({"schema": "autoloop.families.v1", "families": [
+        {"type": "cbn_.*", "die": "QC", "family": "qc", "adapter": ["x"]}, {"type": "hd_.*", "die": "HEAD", "family": "head", "adapter": ["x"]}]}))
+    (rt / "autoloop.py").write_text("print('--die --type --kit')\n")
+    (coord / "autopilot/autoloop.json").write_text(json.dumps({"rt": str(tmp_path / "rt"), "auto": auto}))
     monkeypatch.setattr(E, "hub_clients", lambda: [])
-    assert E.tick(str(coord), plan_only=True) == 0
-    text = (coord / "lanes/AUTOLOOP-DRY.tsv").read_text()
-    assert "col_a__t1" in text and not (coord / "lanes/AUTOLOOP.tsv").exists()
     monkeypatch.setattr(E, "post", lambda *a: None)
-    assert E.tick(str(coord), mode="live") == 0                # live asked, driver absent -> dry
-    assert not (coord / "lanes/AUTOLOOP.tsv").exists()
-    assert "dry (driver" in capsys.readouterr().out
+    launched = []
+    monkeypatch.setattr(E, "launch", lambda coord, cfg, d, *a, **kw: launched.append(d["type"]) or "LAUNCHED " + d["type"])
+    return str(coord), launched
+
+
+def test_tick_empty_auto_list_only_shows(tmp_path, monkeypatch):
+    coord, launched = hub(tmp_path, monkeypatch, [])
+    assert E.tick(coord, plan_only=True) == 0 and not os.path.exists(L.path(coord))      # plan: list only
+    assert E.tick(coord) == 0 and launched == []
+    assert {k: r["verdict"] for k, r in L.read(coord).items()} == {("QC", "cbn_q"): "NOT-AUTO", ("HEAD", "hd_x"): "NOT-AUTO"}
+    assert L.owned(coord) == {} and "cbn_q" in open(os.path.join(coord, "lanes/AUTOLOOP-DRY.tsv")).read()
+
+
+def test_tick_auto_is_per_family(tmp_path, monkeypatch):
+    coord, launched = hub(tmp_path, monkeypatch, ["QC/qc"])
+    assert E.tick(coord) == 0 and launched == ["cbn_q"]
+    assert L.read(coord)[("HEAD", "hd_x")]["verdict"] == "NOT-AUTO"
+    del launched[:]
+    assert E.tick(coord, mode="dry") == 0 and launched == []                              # dry overrides the list
+
+
+def test_auto_list_does_not_lift_the_redesign_hold(tmp_path):
+    d = E.decide([row()], ctx(tmp_path, redesign=REDESIGN), {}, dict(CFG, driver_holds=True))[0]
+    assert d["action"] == "HELD-REDESIGN" and d["analyse"]
+    d = E.decide([row()], ctx(tmp_path, redesign=REDESIGN), {}, dict(CFG, driver_holds=True, auto=[]))[0]
+    assert d["action"] == "HELD-REDESIGN" and not d["analyse"]
 
 
 REDESIGN = E.redesign_rows(open(os.path.join(HERE, "redesign.tsv")).read())
@@ -307,7 +336,7 @@ def test_held_redesign(tmp_path):
     put_log(rows[k]["unit"], 10)
     ev, again = E.reconcile(coord, cfg, rows, 1100, active=lambda u: False, state=lambda *a: (None, ""))
     assert again == [k] and rows[k]["step"] == "waiting"
-    cfg["redesign_rows"] = REDESIGN
+    cfg.update(redesign_rows=REDESIGN, families_path=c["families"])
     assert E.call_again(coord, cfg, rows, k, 1200, run=ok, active=lambda u: False) == ""
     put_log(rows[k]["unit"], 30)
     ev, again = E.reconcile(coord, cfg, rows, 1300, active=lambda u: False, state=lambda *a: ({"families": {"FF": 2}}, "s"))
@@ -341,3 +370,5 @@ def test_representative_may_loop(tmp_path):
     run = dict(c, noprog=[{"host": "epyc10", "stage": "4_1_cts", "kit": rep["kit"]}])
     assert E.decide([row()], run, {}, cfg)[0]["action"] == "WATCH"
     assert E.decide([row(type="col_b")], c, {}, cfg)[0]["action"] == "HELD-REDESIGN"
+
+

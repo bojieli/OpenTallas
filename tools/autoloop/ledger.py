@@ -6,6 +6,7 @@ Every other watcher reads ownership from here (type_status owner, OWNERS.tsv, no
   ledger.py update --die D --type T [--iter N] [--step S] [--wns PS] [--families F] [--verdict V] [--host H] [--unit U] [--note TEXT]
 
 verdicts: WATCH (another lane holds a live job on the type: never duplicated), NOADAPTER (no registered family adapter yet),
+NOT-AUTO (adapter registered, launching not enabled for the family),
 HELD-REDESIGN (family under redesign, not a representative: classification / cut request only, no rebuild),
 LAUNCHING / RUNNING (an autoloop run owns it), PASS (loop passed, adoption pending), ADOPTED (plan row emitted),
 STUCK (loop stopped with per-bundle reasons: released), ERROR (the run died without a verdict).
@@ -20,7 +21,7 @@ import time
 
 COLS = ("die", "type", "iter", "step", "wns_ps", "families", "verdict", "host", "unit", "updated", "kit", "launched", "attempts", "fp", "note")
 OWNED = ("LAUNCHING", "RUNNING", "PASS", "ADOPTED")
-VERDICTS = ("WATCH", "NOADAPTER", "HELD-REDESIGN", "STUCK", "ERROR") + OWNED
+VERDICTS = ("WATCH", "NOADAPTER", "NOT-AUTO", "HELD-REDESIGN", "STUCK", "ERROR") + OWNED
 OWNER = "AUTOLOOP"
 SHORT = {"s81": "S81", "s81_head": "HEAD", "qwen_compute": "QC", "qwen_kvsys": "KV", "hbm": "HBM"}
 LONG = {v: k for k, v in SHORT.items()}
