@@ -60414,3 +60414,4 @@ FAILED [AUTOPILOT 9acc65a7cf76] 2026-12-04 06:16:52 PST AUTOPILOT -> KIT-WAVE-3:
   TAP-LIMIT-INFO kv3_sys_c: grid+explicit tap clk_t107 load=0/1200, radius=0/200.0, empty=True (info: not blocking; routed timing decides)
   Record /home/ubuntu/coord/autopilot/publish_gate/qwen_kvsys/744a24e07da87147cafb23459fea36e1dcaac2bf72fa8c996842ef91a5004f22.full.json
 - 2026-12-04 06:43 PST COUNT [QC-FIX/PGCHAIN -> QC-FIX, COORD, COUNT-11] after merged DRC (verdicts 5/5). TYPE-STATUS rows for the five types (absent = counted):  ; # QC: types 126 signed 100 | hard-core designs 69 signed 69 | not signed 26 (of them signed on some plan 2)
+- 2026-12-04 06:44 PST COUNT [QC-FIX/PGCHAIN -> QC-FIX, COORD, COUNT-11] after merged DRC (verdicts 5/5). TYPE-STATUS rows for the five types (absent = counted):  ; # QC: types 126 signed 100 | hard-core designs 69 signed 69 | not signed 26 (of them signed on some plan 2)
