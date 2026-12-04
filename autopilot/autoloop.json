@@ -1,15 +1,6 @@
 {
  "mode": "dry",
  "representatives": {
-  "s81-column": [
-   {
-    "type": "col_h9_r0_p4__t1__cl8ef405e8__pv91095415",
-    "host": "epyc8",
-    "kit": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/bd45c5abbe/private/TIMING-FUNDAMENTAL/col_h9_r0_p4__t1__cl8ef405e8__pv91095415_1204013817/gen/col_h9_r0_p4__t1__cl8ef405e8__pv91095415",
-    "note": "PROVISIONAL until REDESIGN-COL confirms; TIMING-FUNDAMENTAL option-on kit (gen dir appears when its kit_rtl/gen finishes)",
-    "unit": "tfgen-stg-1203"
-   }
-  ],
   "s81-svc": [
    {
     "type": "svc_hi_dsdv_svc_rs__t4",
@@ -34,5 +25,6 @@
     "note": "S81 architect AUTOLOOP-ANSWER (5_1_grt)"
    }
   ]
- }
+ },
+ "x_note_s81_column": "REDESIGN-COL 12-03: the S81 column representative is the NEW hard tile ot_s81_bftile (sub-lane BFTILE-X private build, kit path not known yet); add it under representatives s81-column when its kit exists. The provisional flat entry col_h9_r0_p4__t1__cl8ef405e8__pv91095415 was removed: the loop is not to run on flat col_h* types (all stay HELD-REDESIGN; do not list the s81_col family in auto for them)."
 }
