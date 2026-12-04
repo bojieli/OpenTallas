@@ -550,6 +550,8 @@ def main():
         (o / "recipes_tile.json").write_text(json.dumps({
             "_default": {"util": 0.55, "sigmax": "M7", "face_flops": True},
             var: {"face_skip": ["rel_i"],
+                  **({"seam_in_min": f"physical/die_plan/qwen_kvsys/tiles/seam/seam_in_min_{var[-2:]}.json"}
+                     if (repo / f"physical/die_plan/qwen_kvsys/tiles/seam/seam_in_min_{var[-2:]}.json").is_file() else {}),
                   "clock_taps": {"core_taps": [[CORE_TAPS[k][0], f"u_head{head}_e{k}"] for k in EVEN],
                                  "follow": ["^(rl_|u_rs_|u_rt_|rs0_|rs_)"]},
                   "timed_face": {"buses": timed, "ruling": "REP-KV tile contract (owner-approved KV redesign 2026-12-03)",

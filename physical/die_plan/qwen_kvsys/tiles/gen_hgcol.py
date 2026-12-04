@@ -499,6 +499,9 @@ def main():
                                      "the tile adds no logic; timed through the signed child ETM.  rel_i: one synchronised "
                                      "release into a relay flop at each tap region (timed port -> flop)"},
             "face_skip": ["rel_i"],
+            # construct 3: face-in hold / setup timed against the neighbouring tiles' own clock (measured, seam.py)
+            **({"seam_in_min": "physical/die_plan/qwen_kvsys/tiles/seam/seam_in_min_o.json"}
+               if (repo / "physical/die_plan/qwen_kvsys/tiles/seam/seam_in_min_o.json").is_file() else {}),
             "clock_taps": {"core_taps": [[CORE_TAPS[k][0], f"u_e{k}"] for k in ODD], "follow": ["^(rel_c|u_rt_|rs0_|rs_)"]},
             "ft_pairs": [[f"{n}_i", f"{n}_o"] for n, _, _, _ in THRU]}}, indent=1) + "\n")
     (o / "kit_rtl/kv3_hgcol/kit_rtl.json").write_text('{"hard_macros": {}}\n')

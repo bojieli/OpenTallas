@@ -23,6 +23,7 @@
   "face_skip": [
    "rel_i"
   ],
+  "seam_in_min": "physical/die_plan/qwen_kvsys/tiles/seam/seam_in_min_o.json",
   "clock_taps": {
    "core_taps": [
     [
