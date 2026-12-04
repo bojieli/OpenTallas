@@ -33,3 +33,4 @@
   serdes: ot_pdie_serdes*.sv defines | have: OT_S81_RCK_RELAY4, OT_S81_LPL_MIDVLD etc. | missing on main: OT_S81_LPL_LOCALVLD (kit-local patch only), registered LPL read select +1 rck, u_chn boundary +1 rck (rep serdes__t1__clb45db5be intel2).
   seqhost (clock tap binding row, NEARMISS owns) / gunit (core pin relay row): planned, no writer -> adapter REFUSED.
 - 2026-12-03 18:20 PST DONE [AUTOLOOP] ot-push-main otpush-tolerant-swine-478204 on tolerant-swine: rc=0 after 20 s, ended 18:20:09, log none, cmd: ot-push-main 
+- 2026-12-03 18:20 PST DONE [AUTOLOOP] ot-run oth-ubuntu-716393-1796350565 on tolerant-swine: rc=0 after 260 s, ended 18:20:20, log /srv/opentallas-scratch2/claude/AUTOLOOP/GEN-KV/sta_v8e3.otrun.log, cmd: --mem 64 --threads 4 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/AUTOLOOP/GEN-KV/sta --stage /srv/opentallas-scratch2/claude/kw43-w
