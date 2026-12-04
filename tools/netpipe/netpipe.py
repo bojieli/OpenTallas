@@ -375,7 +375,8 @@ def measured_pairs(g, pj, target):
         if k not in out or p['slack'] < out[k]: out[k] = p['slack']
     return [dict(start=list(a), end=list(b), slack=s) for (a, b), s in sorted(out.items(), key=lambda kv: kv[1])]
 
-def _esc(s): return re.sub(r'([\[\]\*\?\\])', r'\\\1', s)
+def _esc(s):          # OpenDB instance names already carry the glob escapes (r\[1\]); only bare metacharacters get one
+    return re.sub(r'(?<!\\)([\[\]\*\?])', r'\\\1', s)
 
 def report_args(g, pairs, cap=2000):
     """report_checks argument lists (one per measured pair that exists by name in the current netlist), and the unmatched"""
@@ -428,8 +429,9 @@ def filter_paths(g, pj, request):
 
 # ------------------------------------------------------------------ pre-place paths
 def pre_paths(g, reach=REACH_UM, period=PERIOD_PS, unc=60.0, setup=25.0, clk2q=60.0, max_nodes=20000):
-    """paths between fixed objects (macro pins, ports, already inserted np_ flops) whose Manhattan span needs more registers
-    than the netlist has.  Delay model: span * (budget per cycle / reach); arrivals only set where the solver may cut."""
+    """paths between fixed objects (macro pins, ports) whose Manhattan span needs more registers than the netlist has.  Already
+    inserted np_ flops count as stages (they are unplaced, never a position); pairs with the design's own flops in between are
+    left to post mode; strap ports are static configuration, never staged.  Delay model: span * (budget per cycle / reach); arrivals only set where the solver may cut."""
     nodes = {n['id']: n for n in g['nodes']}; nets = {n['id']: n for n in g['nets']}
     fwd = {}; srcs = {}
     for net in g['nets']:
@@ -439,10 +441,10 @@ def pre_paths(g, reach=REACH_UM, period=PERIOD_PS, unc=60.0, setup=25.0, clk2q=6
         if not data: continue
         fwd.setdefault(d[0], []).extend((s[0], net['id'], s[1]) for s in data)
         n = nodes[d[0]]
-        if n['kind'] in ('macro', 'in') or n['name'].startswith('np_'):
-            k_ = (n['name'], ac.pinbase(d[1])) if n['kind'] == 'macro' else (('', re.sub(r'\[\d+\]$', '', n['name'])) if n['kind'] == 'in' else ('', 'np_q'))
+        if n['kind'] in ('macro', 'in') and not (n['kind'] == 'in' and re.search(r'(?i)(?<![a-z])strap', n['name'])):
+            k_ = (n['name'], ac.pinbase(d[1])) if n['kind'] == 'macro' else ('', re.sub(r'\[\d+\]$', '', n['name']))
             e_ = srcs.setdefault(k_, ([], set())); e_[0].append(d[0]); e_[1].add(net['id'])
-    def fixed(n): return n['kind'] in ('macro', 'out') or n['name'].startswith('np_')
+    def fixed(n): return n['kind'] in ('macro', 'out')
     Pp = period - unc - setup; cyc = Pp - clk2q
     out = []; worst = {}
     for key, (ss, first_nets) in sorted(srcs.items()):
@@ -458,7 +460,7 @@ def pre_paths(g, reach=REACH_UM, period=PERIOD_PS, unc=60.0, setup=25.0, clk2q=6
             for w, nid, pin in fwd.get(v, ()):
                 if prev[v] is None and v in ss and nid not in first_nets: continue     # only this source bundle's pins
                 m = nodes[w]
-                inc = 1 if (m['kind'] in ('seq', 'latch') and not m['name'].startswith('np_')) else 0
+                inc = 1 if m['kind'] in ('seq', 'latch') else 0
                 r = regs[v] + inc
                 if w in regs and regs[w] <= r: continue
                 regs[w] = r; prev[w] = (v, nid); root[w] = root[v]
@@ -472,11 +474,11 @@ def pre_paths(g, reach=REACH_UM, period=PERIOD_PS, unc=60.0, setup=25.0, clk2q=6
             while prev[v] is not None:
                 u, nid = prev[v]; chain.append((u, nid)); v = u
             chain.reverse()
-            nreg = sum(1 for u, _ in chain[1:] if nodes[u]['kind'] in ('seq', 'latch') and not nodes[u]['name'].startswith('np_'))
-            need = int(-(-(span - 1e-6) // reach)) - 1 - nreg
-            if need < 1: continue
-            if nreg:          # existing station flops: the placer spreads them, nothing to add until placed (post mode)
+            regs_ = [nodes[u]['name'] for u, _ in chain[1:] if nodes[u]['kind'] in ('seq', 'latch')]
+            if any(not x.startswith('np_') for x in regs_):   # existing station flops: placed with their neighbours, post mode judges
                 continue
+            need = int(-(-(span - 1e-6) // reach)) - 1 - len(regs_)
+            if need < 1: continue
             m = len(chain)
             delay = span / reach * cyc
             pts = []

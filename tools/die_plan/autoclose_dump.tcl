@@ -195,11 +195,14 @@ proc acl_dump {dir iter {nograph 0}} {
   sta::redirect_file_begin $dir/rep_$iter.txt
   if {[info exists ::acl_report_args]} {
     # caller names the paths (netpipe iter: the measured start / end pairs, any slack)
-    foreach a $::acl_report_args { if {[catch {report_checks -path_delay max -group_path_count 1 -endpoint_path_count 1 {*}$a -format full_clock_expanded -fields {input_pins} -digits 2} e]} { puts "ACL report_checks $a: $e" } }
+    # eval: each entry carries [get_pins {..}] substitutions
+    set acl_rerr {}
+    foreach a $::acl_report_args { if {[catch {eval "report_checks -path_delay max -group_path_count 1 -endpoint_path_count 1 $a -format full_clock_expanded -fields {input_pins} -digits 2"} e]} { lappend acl_rerr "$a: $e" } }
   } else {
     report_checks -path_delay max -group_path_count $npath -endpoint_path_count 1 -slack_max $target -format full_clock_expanded -fields {input_pins} -digits 2
   }
   sta::redirect_file_end
+  if {[info exists acl_rerr] && [llength $acl_rerr]} { puts "ACL report_checks failed for [llength $acl_rerr] paths: [lindex $acl_rerr 0]" }
   set rf [open $dir/rep_$iter.txt]
   set ph [open $dir/paths_$iter.json w]
   fconfigure $ph -buffering full -buffersize 4000000

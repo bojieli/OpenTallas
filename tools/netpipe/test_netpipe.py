@@ -135,6 +135,10 @@ def test_iter_measured_pairs_scaled_and_cut():
     layer, _ = solve(g, 600, pj=scaled)
     assert layer['cuts']
 
+def test_report_arg_names_escaped_once():
+    assert np_._esc('u.r\\[1\\]\\[443\\]$_DFF_P_') == 'u.r\\[1\\]\\[443\\]$_DFF_P_'
+    assert np_._esc('bc_o01[3]') == 'bc_o01\\[3\\]'
+
 def test_iter_stacks_layers_and_state():
     _, g = word()
     l1, _ = solve(g, 385); g1 = apply_names(g, l1)
@@ -165,6 +169,14 @@ def test_pre_paths_long_macro_hop():
     layer, _ = np_.solve_layer(g, pj, None, 1, env=dict(ENV, NP_MODE='pre'))
     assert [c['net'] for c in layer['cuts']] == ['far'] and layer['cuts'][0]['clk_net'] == 'clk'
     assert abs(layer['cuts'][0]['x'] - 1000 / 3) < 1
+    # the inserted stages count towards the need and are never positions: need 2 -> 1 -> 0
+    g1 = apply_names(g, layer); pj1 = np_.pre_paths(g1)
+    assert [p['need'] for p in pj1['paths']] == [1]
+    l2, _ = np_.solve_layer(g1, pj1, np_.ac_state([layer]), 2, env=dict(ENV, NP_MODE='pre'))
+    assert l2['cuts'] and np_.pre_paths(apply_names(g1, l2))['paths'] == []
+    # strap ports are static: not staged
+    g['nodes'][0] = dict(id=0, name='strap_id[0]', kind='in', master='PORT', x=0, y=0)
+    assert np_.pre_paths(dict(nodes=g['nodes'], nets=[g['nets'][0]]))['paths'] == []
 
 def test_no_failing_path_leaves_db_byte_identical():
     d = tempfile.mkdtemp(); kit = os.path.join(d, 'kit'); out = os.path.join(d, 'out'); os.makedirs(out); os.makedirs(kit)
