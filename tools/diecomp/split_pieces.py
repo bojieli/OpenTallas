@@ -24,6 +24,35 @@ def canon(v):
     return json.dumps(v, sort_keys=True)
 
 
+def under(name, prefix):
+    """literal hierarchical membership (never a regex: brackets in instance names are characters, not classes)"""
+    return name == prefix or (name.startswith(prefix) and name[len(prefix)] in "./[")
+
+
+def check_assignment(base_type, pieces, assign):
+    """assign = {literal instance prefix: piece type}.  Every hard core of the unsplit type must match exactly one
+    prefix, every prefix must match something, and each piece must hold exactly the cores assigned to it.
+    pieces = {piece type: its type dict}.  -> {prefix: matched count}"""
+    names = [c["inst"] for c in base_type.get("hard_cores", [])]
+    count = {p: 0 for p in assign}
+    want = {t: set() for t in pieces}
+    for n in names:
+        hit = [p for p in assign if under(n, p)]
+        if len(hit) != 1:
+            raise SplitPassError(f"hard core {n} matches {len(hit)} of the assigned prefixes")
+        count[hit[0]] += 1
+        want[assign[hit[0]]].add(n)
+    empty = [p for p, c in count.items() if not c]
+    if empty:
+        raise SplitPassError(f"assigned prefix matches no hard core: {empty}")
+    for tn, t in pieces.items():
+        got = {c["inst"] for c in t.get("hard_cores", [])}
+        if got != want[tn]:
+            raise SplitPassError(f"{tn}: holds {len(got)} hard cores, assignment says {len(want[tn])} "
+                                 f"(missing {sorted(want[tn] - got)[:3]}, foreign {sorted(got - want[tn])[:3]})")
+    return count
+
+
 def legalise_taps(plan, pieces, S, RT, plan_path):
     """move a piece's reset.local_taps_um entries that collide with a clock tap / another entry / a blockage to the
     nearest free site on the 2.16-um grid.  -> [dict(type, from, to)]"""
@@ -98,6 +127,61 @@ def legalise_macros(t, tn, gap=4.32, step=2.16, edge=4.32, tap_clear=8.64):
     return moved
 
 
+def pins_of(plan, tn):
+    return plan["partition_types"][tn]["clock"].get("landing_contract", {}).get("pins", [])
+
+
+def keep_sites(plan, base_plan, pieces):
+    """a pin the stock split already carries keeps its physical row (hand relay seats survive the recompose);
+    only pins new in this compose take the composed site.  -> count restored"""
+    n = 0
+    for tn in pieces:
+        old = {p["name"]: p for p in pins_of(base_plan, tn)}
+        rows = pins_of(plan, tn)
+        for k, p in enumerate(rows):
+            if p["name"] in old and canon(old[p["name"]]) != canon(p):
+                rows[k] = copy.deepcopy(old[p["name"]])
+                n += 1
+    return n
+
+
+def seat_relays(plan, existing=()):
+    """one origin driving several relay partitions: each further cland_relay__<part> edge gets its own out pin
+    cland_rstart_out_<n> (existing form, clock_landings.py), seated on the face that abuts <part>, with <part>'s
+    cland_rstart_in directly opposite.  Only abutting pairs are seated; others are left as composed."""
+    parts = {p["name"]: p for p in plan["partitions"]}
+    size = {n: plan["partition_types"][p["type"]]["outline_um"] for n, p in parts.items()}
+    edges = [e for e in plan["clock"]["landing_network"]["edges"] if str(e["id"]).startswith("cland_relay__")]
+    used, seated = {}, []
+    for e in sorted(edges, key=lambda e: (e["id"] not in existing, e["id"])):   # existing relays keep their pin
+        a, b = e["src"]["part"], e["dst"]["part"]
+        used.setdefault(a, set())
+        if e["src"]["bus"] not in used[a]:
+            used[a].add(e["src"]["bus"])
+            continue
+        (ax, ay), (bx, by) = parts[a]["origin_um"], parts[b]["origin_um"]
+        if abs(ay - by) > 1e-3 or parts[a].get("orient", "R0") != "R0" or parts[b].get("orient", "R0") != "R0":
+            continue
+        if abs(ax + size[a][0] - bx) < 1e-3:
+            fa, fb = "E", "W"
+        elif abs(bx + size[b][0] - ax) < 1e-3:
+            fa, fb = "W", "E"
+        else:
+            continue
+        name = f"cland_rstart_out_{len(used[a])}"
+        ta, tb = parts[a]["type"], parts[b]["type"]
+        src = next(p for p in pins_of(plan, ta) if p["name"] == "cland_rstart_out")
+        dst = next(p for p in pins_of(plan, tb) if p["name"] == "cland_rstart_in")
+        y = src["xy_um"][1]
+        x = {"E": lambda t: round(plan["partition_types"][t]["outline_um"][0] - 2.656, 6), "W": lambda t: 2.656}
+        pins_of(plan, ta).append(dict(copy.deepcopy(src), name=name, xy_um=[x[fa](ta), y]))
+        dst["xy_um"] = [x[fb](tb), y]
+        e["src"]["bus"] = name
+        used[a].add(name)
+        seated.append(dict(edge=e["id"], pin=name, y_um=y, faces=[fa, fb]))
+    return seated
+
+
 def graft(base_plan, base_side, full_plan, full_side, pieces):
     """-> (plan, sidecar, report): the stock split output with only the pieces' composed rows taken from the full
     compose.  Network edges are the full compose's only where an end touches a piece."""
@@ -127,23 +211,29 @@ def graft(base_plan, base_side, full_plan, full_side, pieces):
                    if canon(old.get(k)) != canon(new.get(k)) and not touches(old.get(k) or new.get(k))]
     merged = [e for k, e in old.items() if not touches(e)] + [e for e in new.values() if touches(e)]
     plan["clock"]["landing_network"]["edges"] = merged
+    restored = keep_sites(plan, base_plan, pieces)
+    relays = seat_relays(plan, {e["id"] for e in old.values()})
     side.pop("recompose_required", None)
     others = [t for t in base_plan["partition_types"] if t not in pieces]
     if any(canon(base_plan["partition_types"][t]) != canon(plan["partition_types"][t]) for t in others) or any(
             canon(base_side["collector"]["types"].get(t)) != canon(side["collector"]["types"].get(t)) for t in others):
         raise SplitPassError("a type outside the pieces changed")
-    rep = dict(pieces=sorted(pieces), partitions=sorted(names), edges_before=len(old), edges_after=len(merged),
+    rep = dict(pin_sites_kept=restored, relays_seated=relays, pieces=sorted(pieces), partitions=sorted(names), edges_before=len(old), edges_after=len(merged),
                edges_changed_touching=sum(canon(old.get(k)) != canon(new.get(k)) for k in set(old) | set(new)) - len(changed_far),
                edges_full_compose_would_change_elsewhere=len(changed_far), other_types_identical=len(others))
     return plan, side, rep
 
 
-def run(plan_path, side_path, pieces, outdir, observer=None, monitor="region", floor=()):
+def run(plan_path, side_path, pieces, outdir, observer=None, monitor="region", floor=(), base=None, assign=None):
     import clock_landing_plan as LP
     import reset_tree as RT
     import schema as S
     base_plan = json.loads(Path(plan_path).read_text())
     base_side = json.loads(Path(side_path).read_text())
+    matched = None
+    if assign:
+        base_type = json.loads(Path(base).read_text())["partition_types"][pieces[0]]
+        matched = check_assignment(base_type, {tn: base_plan["partition_types"][tn] for tn in pieces}, assign)
     work = copy.deepcopy(base_plan)
     floored = [m for tn in floor for m in legalise_macros(work["partition_types"][tn], tn)]
     moved = legalise_taps(work, pieces, S, RT, plan_path)
@@ -155,6 +245,7 @@ def run(plan_path, side_path, pieces, outdir, observer=None, monitor="region", f
         full_plan, full_side = LP.compose(work, copy.deepcopy(base_side), plan_path=str(plan_path), observer_part=part,
                                           observer=obs, monitor=monitor)
     plan, side, rep = graft(base_plan, base_side, full_plan, full_side, pieces)
+    rep["hard_cores_by_prefix"] = matched
     rep["reset_taps_moved"] = moved
     rep["macros_moved"] = dict(count=len(floored), max_um=max((m["um"] for m in floored), default=0),
                                total_um=round(sum(m["um"] for m in floored), 1), rows=floored)
@@ -173,11 +264,14 @@ def main(argv=None):
     ap.add_argument("--pieces", required=True)
     ap.add_argument("--tools", required=True, help="tools/die_plan matching the plan")
     ap.add_argument("--out", required=True)
+    ap.add_argument("--base", help="the unsplit plan (for --assign)")
+    ap.add_argument("--assign", help="literal prefix=piece,...: checked against the base type's hard cores")
     ap.add_argument("--legalise-macros", default="", help="pieces whose hard cores are re-floored without overlap")
     a = ap.parse_args(argv)
     sys.path[:0] = [a.tools, str(Path(a.tools).parent)]
     try:
-        rep = run(a.plan, a.sidecar, a.pieces.split(","), a.out, floor=[x for x in a.legalise_macros.split(",") if x])
+        rep = run(a.plan, a.sidecar, a.pieces.split(","), a.out, floor=[x for x in a.legalise_macros.split(",") if x], base=a.base,
+                  assign=dict(x.split("=") for x in a.assign.split(",")) if a.assign else None)
         rep["macros_moved"].pop("rows")
         print(json.dumps(rep))
     except SplitPassError as exc:

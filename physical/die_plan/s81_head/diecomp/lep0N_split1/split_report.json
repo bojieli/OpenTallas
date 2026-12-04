@@ -1,4 +1,16 @@
 {
+ "pin_sites_kept": 28,
+ "relays_seated": [
+  {
+   "edge": "cland_relay__lep0N_h",
+   "pin": "cland_rstart_out_1",
+   "y_um": 747.36,
+   "faces": [
+    "E",
+    "W"
+   ]
+  }
+ ],
  "pieces": [
   "hd_lep0N",
   "hd_lep0N_h"
@@ -12,6 +24,11 @@
  "edges_changed_touching": 3,
  "edges_full_compose_would_change_elsewhere": 0,
  "other_types_identical": 26,
+ "hard_cores_by_prefix": {
+  "u_rg0": 6,
+  "u_rg3": 6,
+  "u_core": 25
+ },
  "reset_taps_moved": [
   {
    "type": "hd_lep0N",
