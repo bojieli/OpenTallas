@@ -26,6 +26,7 @@ import rows_s81_svc_defines as ROW  # noqa: E402
 
 TOOL = 'tools/die_plan/rows_s81_svc_defines.py'
 BENCH = 'tools/autoloop/adapters/s81_svc_bench.py'
+CAL = 'tools/autoloop/adapters/s81_svc_cal.py'
 TYPE_RE = re.compile(r'svc_(hi|lo)_')
 REP = 'svc_hi_dsdv_svc_rs__t4'
 ALL_SVC = 'all 16 svc slices, hi and lo together (die-wide as-built define: every svc_* type)'
@@ -39,18 +40,23 @@ KNOBS = {
     'RDREG': ('OT_S81_SVC_PBUF_RDREG', None, 'svc:all-slices:pbuf SRAM word captured before formatting', 0, '--rdreg'),
 }
 
+# the score-exchange taps: a tap stage cuts only arcs LAUNCHED by the tap (t_* -> SE assembler, rt_* -> P word path);
+# (regex over the launch side, regex over the capture side, knob).  A path launched by a tap-fed register (pp_v -> ...) is
+# downstream of the stage and is not cut by it.
+TAPS = [(r'(u_sx|hrow).*(?<![a-z])rt_(o|d|v)(?![a-z])', r'.', 'PTAP'),
+        (r'(u_sx|hrow).*(?<![a-z])t_(o|v|y|m|row|last|f)(?![a-z])', r'se_(acc|d|v|flag|nxt)(?![a-z])', 'SETAP')]
+
 # first match wins: (regex over every name of the bundle, knob or None, reason when None)
 RULES = [
     (r'attn_i\b|attn_i\[|cland', None, 'svc cland forwarded-clock latch class: judged an ideal-clock artefact until a CTS '
      'database exists (review C6)'),
     (r'svc_pc|\bqrq\b|u_pc\w*[./].*\brq\b', 'PCPIPE', ''),
-    (r'se_acc|\bse_d\b|\bse_v\b|\bse_flag\b|se_nxt|\bt_(v|y|m|row|last)\b', 'SETAP', ''),
-    (r'phold|\bpp_d\b|\bpp_v\b|\bpph\b|\bphd\b|\brt_(d|v|o)\b|\brtp\b', 'PTAP', ''),
     (r'native_memory', None, 'native_memory 2-cycle writers are planned, not written (review C4)'),
     (r'pfire|pk_n|ra_n|u_pbuf_mem\.(ra_q|byp_v|\S*r_addr)', None, 'pbuf look-ahead ADDRESS side: OT_S81_SVC_PBUF_RDREG registers only the read word, '
      'it leaves pfire -> pk_n -> ra_n unchanged; no knob cuts the address arc'),
     (r'u_pbuf\w*[./].*(rd|prw)|\bprw\b|u_p_source', 'RDREG', ''),
-    (r'hrow\w*[./].*\bl_(i|v|d)\b|\bpl_v\b|\bl_i\b', None, 'controller -> hrow l_i stage OT_SVC_LTAP_D is planned, not written (review C1)'),
+    (r'hrow\S*[./ ].*(?<![a-z])l_(i|v|d)(?![a-z])|(?<![a-z])pl_v(?![a-z])', None, 'controller -> hrow l_i stage OT_SVC_LTAP_D is planned, not written (review C1)'),
+    (r'u_bin_', None, 'landing bin -> controller: relay stations per landing group are planned, not written (review C3)'),
     (r'w_mask|\bpq\b|u_irg', None, 'ingress pq -> bank broadcast: registered copy per bank is planned, not written (review C7)'),
     (r'u_att\b|u_att[./_]|dsdv_svc_att|\bak_', 'ATT_K', ''),
     (r'u_su_|su_sm|dsdv_sm_so|u_sm\b|g_smt_|u_sms_|u_smq', None, 'su-memory boundary stage OT_SVC_SMTAP_D is planned, not written (review C3)'),
@@ -66,12 +72,41 @@ def knob_of(q):
     if q['construct'] == 'rate':
         return None, 'no svc rate / phase-enable knob'
     t = C.text_of(q)
+    side = {k: ' '.join(str(v) for v in (q['bundle'].get(k) or {}).values()) for k in ('from', 'to')}
+    for src, dst, knob in TAPS:
+        if re.search(src, side['from']) and re.search(dst, side['to']):
+            return (None, 'no multicycle access on a tap arc') if q['construct'] == 'multicycle' else (knob, '')
     for rx, knob, why in RULES:
         if re.search(rx, t):
             if q['construct'] == 'multicycle' and knob != 'RDREG':
                 return None, 'no multicycle access on this arc (knob %s is a stage)' % knob
             return knob, why
     return None, 'no svc depth knob matches this bundle'
+
+
+def consumers(depth, defs):
+    """exact_check x_prepare / x_consumers: the compiler dates (lower_svc) move by exactly the declared depths; the SE tap
+    moves no date and is covered by the closing profile's PIO slack.  PCPIPE has no calendar consumer (elastic under DQ
+    credits): exact_check reports its lag uncovered until one exists."""
+    cal = ['{python}', CAL]
+    prep = cal + ['dump', '--out', '{out}/cal']
+    for d in defs:
+        prep += ['--define', d]
+    scope = lambda *k: '|'.join(re.escape(KNOBS[x][2]) for x in k if x in depth)
+    delta = lambda k, key: 2 * depth[k] if k == 'ATT_K' else (depth[k] if key == 'P_ARR' else 0)
+    cons = []
+    for key, knobs in (('P_ARR', ('ATT_K', 'PTAP')), ('PV_LAT', ('ATT_K',)), ('SOT_W_LAT', ('ATT_K',))):
+        have = [k for k in knobs if k in depth]
+        if have:
+            cons.append({'scope': scope(*have), 'type': 'json_delta', 'off': '{out}/cal/off_%s.json' % key,
+                         'on': '{out}/cal/on_%s.json' % key, 'keys': key, 'delta': sum(delta(k, key) for k in have)})
+    if 'SETAP' in depth:
+        cons.append({'scope': scope('SETAP'), 'type': 'argv', 'argv': cal + ['pio-slack', '--setap', str(depth['SETAP'])],
+                     'mutation': cal + ['pio-slack', '--setap', '13']})
+    if 'RDREG' in depth:
+        cons.append({'scope': scope('RDREG'), 'type': 'argv', 'argv': cal + ['pio-slack', '--setap', '0'],
+                     'mutation': cal + ['pio-slack', '--setap', '13']})
+    return [prep], cons
 
 
 def probe(a):
@@ -147,12 +182,22 @@ def apply(a, req):
         return ['{python}', BENCH, '--mode', mode, '--out', '{out}/svcbench'] + bench
     exact = {'bench_off': run('off'), 'bench_on': run('on'),
              'mutations': [{'name': 'shifted-calendar', 'argv': run('mutant'), 'expect': 'FAIL'}],
-             'lag_table': 'physical/die_plan/s81/autoloop_lag.json',
+             'lag_table': cutreq_lag(a.root),
              'x_run': {'mem': 150, 'threads': 16, 'disk': 30, 'hosts': 'epyc13'}}
+    exact['x_prepare'], exact['x_consumers'] = consumers(depth, defs)
+    if a.asbuilt:
+        asb = os.path.abspath(a.asbuilt)
+        exact['x_identity'] = [{'regen': ['{python}', TOOL, asb, '{out}/identity.json', '{out}/identity_report.json',
+                                          '--asbuilt', asb], 'out': '{out}/identity.json', 'ref': asb}]
     rebuild = {'types': [req['type']], 'spec': 'reprove (%s reprove) then row_gate with the row of %s; svc route only after '
                'the SVC-SCHED schedule event (ROM from the bind, tools/s81_dv/svc_rs/svc_sched_from_bind.py)' % (TOOL, spec),
                'x_ruling': 'redesign: rebuild the representative %s only' % REP}
     return C.finish('s81_svc', a, req, results, outputs, new_plan, exact, rebuild)
+
+
+def cutreq_lag(root):
+    p = C.cutreq.lag_path(root, 'S81')
+    return os.path.relpath(p, root) if os.path.abspath(root) == C.ROOT else p
 
 
 def extra(p):
