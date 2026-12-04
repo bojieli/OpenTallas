@@ -1,0 +1,1 @@
+- 2026-12-03 18:03 PST START K5 hub part: kv3_hub_Wi/Wo. Reading kit evidence (read-only); Eo/C findings only.
