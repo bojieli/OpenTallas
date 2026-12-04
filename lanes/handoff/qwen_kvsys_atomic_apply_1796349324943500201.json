@@ -1,0 +1,70 @@
+{
+ "die": "qwen_kvsys",
+ "prior": {
+  "src": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r5b_pub_1203",
+  "event": "KV-A5t9-g6v6r3-c2100k-r5b-1203",
+  "plan": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r5b_pub_1203/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-PUB-R5-B.json",
+  "plan_sha256": "5c1f0ed01c3bc8ad60b1b4b1bc5afb0ed1ee049cf2d953178edd36ced1732e4d",
+  "kit_rtl": {
+   "mode": "bind",
+   "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r5f_pub_1203/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_C3_ROW6.json",
+   "bind_out": "/srv/opentallas-scratch2/claude/KV-PUB-R5/combF/gateF/bind",
+   "note": "C2+LOCKUP plan c0d7e4edb5e9, whole-die strict bind on rt 0f577ea58aef (12-01)"
+  }
+ },
+ "marker": {
+  "die": "qwen_kvsys",
+  "tree": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r5f_pub_1203",
+  "manifest_hash": "134d423be01b1661c75a2aca13e82d007091d81ff5004b5c081476f71bd281b1",
+  "main_sha": "dd297e399df541db0560340b9a1d0b91bccbdaf1",
+  "plan": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r5f_pub_1203/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-PUB-R5-F.json",
+  "plan_sha256": "11ede0580d2cb37da3675d34ddb1d874c3827c3a20de56690c6bad81f6335bb6",
+  "asbuilt": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r5f_pub_1203/physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_C3_ROW6.json",
+  "bind_out": "/srv/opentallas-scratch2/claude/KV-PUB-R5/combF/gateF/bind",
+  "hosts": [
+   "epyc10",
+   "epyc8",
+   "epyc7",
+   "epyc9",
+   "epyc13",
+   "intel2"
+  ],
+  "smoke": "PASS",
+  "smoke_detail": "PC-v1 corridor ops + RSPLIT-DEEP (19 pc_v1 types, zero cycles) + CBC unseat (4 kv3_pc types, zero cycles; place probe DPL legal, independent review ACCEPT) on gate B: whole-die strict bind 0 errors, LATCHECK fail 0 unobserved 0.",
+  "config": {
+   "event": "KV-A5t9-g6v6r3-c2100l-r5f-1203",
+   "pilot_item": "kv3_sys_c",
+   "gen_args": [
+    "--hold-ff-margin",
+    "0",
+    "--clock-landing",
+    "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r5f_pub_1203/physical/die_plan/qwen_kvsys/plan_of_record/sidecar_kvdie_row6_1201.json"
+   ],
+   "review_before_route": {
+    "event": "KV-A5t9-g6v6r3-c2100l-r5f-1203",
+    "items": [
+     "kv3_hgi",
+     "kv3_hgi_v7",
+     "kv3_pv_v1n",
+     "kv3_hgi_v6"
+    ],
+    "all_items": true,
+    "required": true
+   },
+   "tools_sha": "ffa76bf3fc1c"
+  },
+  "src_manifest_sha": "134d423be01b1661c75a2aca13e82d007091d81ff5004b5c081476f71bd281b1",
+  "status": "ADOPTED reviewed tuple",
+  "written_by": "root-authorized lane atomic apply"
+ },
+ "published_gen_import": {
+  "status": "NORMAL-GEN"
+ },
+ "pilot": "NONE",
+ "guard": "/home/ubuntu/coord/autopilot/tree_checks/0f6aed7f9c35f0b468824bd8f320b10b2b707fcdf7f90f0e3843d81181439cfa/result.json",
+ "candidate": "/srv/opentallas-scratch2/claude/KV-PUB-R6/marker-f.json",
+ "optimistic": false,
+ "warnings": [
+  "APPLY-KEPT tools_sha: the die follows rt/current (was 'current'); the candidate seal rt ffa76bf3fc1c is kept as tools_sha_sealed (config.tools_sha_pin true pins it)"
+ ]
+}
