@@ -55917,3 +55917,4 @@ Bench verdict sent to DIECOMP. NO post-CTS / GRT / routed number for any arm.
 - 2026-12-03 20:01 PST CANCELLED [FLEET-WATCH-1015 -> KV-OWN-HG-R2, KV-OWN-HG-R3, KV-INT-R3] UNSIGNABLE watchdog cancelled 1 job(s) (>3 h, measured unable to sign; ot-run --cancel --reason design): epyc9 oth-ubuntu-605096-1796321107 kv3_hgi_v1 (GRT overflow flat: overflow 42023 at iteration 5 -> 42024 at iteration 10: flat for 5 iterations; job age 9.9 h; NOTICE ; he job's scope; per-host '0 scope(s)' lines above mean nothing was left to stop)). Evidence lanes/CANCEL-UNSIGNABLE-1120.tsv; kit dirs kept.
   [redirect] KV-OWN-HG-R2 -> KV-INT-R3 (chain end KV-OWN-HG-R3 is dead per LIVE-LANES.tsv; die integrator)
   [redirect] KV-OWN-HG-R2 -> KV-OWN-HG-R3 (stood down; chain KV-OWN-HG-R2 > KV-OWN-HG-R3)
+- 2026-12-03 20:01 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: HEAD hd_host_e PLACE-GP owner HEAD-R7 (60 min since queued, epyc7). 
