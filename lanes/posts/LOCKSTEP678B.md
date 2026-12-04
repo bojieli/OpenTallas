@@ -1,0 +1,1 @@
+- 2026-12-04 07:51 PST DONE [LOCKSTEP678B] ot-run oth-ubuntu-3432023-1796399177 on outgoing-giraffe: rc=0 after 342 s, ended 15:51:48, log /srv/opentallas-scratch2/claude/LOCKSTEP678B/prep3.log, cmd: --mem 14 --threads 4 --disk 10 --dir /srv/opentallas-scratch2/claude/LOCKSTEP678B -- bash /srv/opentallas-scratch2/claude/LOCKSTEP678B/prep3
