@@ -57,8 +57,17 @@ def solve(plan, libs, files, tools):
     import die_sta_related as sta
     sta.CPPR_LCA = True
     types = {r["name"]: r["type"] for r in plan["partitions"]}
-    pairs = sorted({(p["src"]["part"], p["dst"]["part"]) for p in plan["ports"] if p["src"]["part"] in types and p["dst"]["part"] in types})
-    reports, constraint_rows = {}, []
+    forward_ids = {
+        edge["id"].removeprefix("cland_clk__")
+        for edge in plan["clock"]["landing_network"]["edges"]
+        if edge["kind"] == "clock" and edge["id"].startswith("cland_clk__")
+    }
+    pairs = {}
+    for p in plan["ports"]:
+        a, b = p["src"]["part"], p["dst"]["part"]
+        if a in types and b in types:
+            pairs.setdefault((a, b), set()).add("forwarded" if p["id"] in forward_ids else "plain")
+    reports, constraint_rows, plain_constraints = {}, [], []
     for corner, file in files.items():
         meta = load(file)
         ranges = sta.clock_cppr_ranges(meta)
@@ -76,12 +85,15 @@ def solve(plan, libs, files, tools):
             bound_hi = hi + vb["max_rise"] - va["min_rise"]
             cls = ("same-type/" if at == bt else "unlike-type/") + (
                 "same-region" if launch["cppr_node"] == capture["cppr_node"] else "cross-region")
-            rows.append(dict(src=a, dst=b, src_type=at, dst_type=bt, **{"class": cls},
+            mode = "+".join(sorted(pairs[(a, b)]))
+            rows.append(dict(src=a, dst=b, src_type=at, dst_type=bt, mode=mode, **{"class": cls},
                              declared_ps=round(max(abs(lo), abs(hi)), 3),
                              view_bound_ps=round(max(abs(bound_lo), abs(bound_hi)), 3),
                              view_bound_detail_ps=[round(bound_lo, 3), round(bound_hi, 3)],
                              insertion_midpoint_delta_ps=round(0.5 * (vb["min_rise"] + vb["max_rise"] - va["min_rise"] - va["max_rise"]), 3)))
         constraint_rows.extend(rows)
+        with_plain = [row for row in rows if "plain" in row["mode"]]
+        plain_constraints.extend(with_plain)
         midpoints = {typ: 0.5 * (row["min_rise"] + row["max_rise"]) for typ, row in pin.items()}
         groups = sorted(midpoints, key=midpoints.get)
         reports[corner] = {
@@ -92,6 +104,11 @@ def solve(plan, libs, files, tools):
             "primary_taps": len(taps),
             "total_plan_pairs": len(pairs),
             "by_class": summarize(rows),
+            "forwarded_only_pairs": sum(r["mode"] == "forwarded" for r in rows),
+            "plain_pairs": len(with_plain),
+            "plain_only_pairs": sum(r["mode"] == "plain" for r in rows),
+            "plain_by_class": summarize(with_plain),
+            "worst_plain_pair": max(with_plain, key=lambda r: r["view_bound_ps"], default=None),
             "aggregate_insertion_span_ps": round(max(midpoints.values())-min(midpoints.values()), 3),
             "aggregate_insertion_extrema": [groups[0], groups[-1]],
             "max_direct_pair_midpoint_delta_ps": max((abs(r["insertion_midpoint_delta_ps"]) for r in rows), default=None),
@@ -99,7 +116,8 @@ def solve(plan, libs, files, tools):
             "maximum_archived_clk_tree_late_ps": max(row["max_rise"] for row in pin.values()),
             "worst_aggregate_bounds": sorted(rows, key=lambda r: r["view_bound_ps"], reverse=True)[:12],
         }
-    reports["common_type_offset_fit"] = offset_fit(constraint_rows)
+    reports["common_type_offset_fit_all_primary_roots_only"] = offset_fit(constraint_rows)
+    reports["common_type_offset_fit_plain"] = offset_fit(plain_constraints) if plain_constraints else None
     return reports
 
 def main():
@@ -107,6 +125,6 @@ def main():
     report = solve(load(plan), load(libs), {"tt": tt, "ff": ff}, tools)
     out.write_text(json.dumps(report, indent=2, sort_keys=True)+"\n")
     for corner, row in report.items():
-        print(corner, {k:v for k,v in row.items() if k not in ("aggregate_warning", "worst_aggregate_bounds")})
+        print(corner, {k:v for k,v in row.items() if k not in ("aggregate_warning", "worst_aggregate_bounds")} if row else row)
 if __name__ == "__main__":
     main()

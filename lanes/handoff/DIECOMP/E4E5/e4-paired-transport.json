@@ -1,0 +1,517 @@
+{
+  "common_type_offset_fit_all_primary_roots_only": {
+    "best_aggregate_ceiling_ps": 749.316,
+    "check_at_80": false,
+    "diagnostic_offsets_ps": {
+      "hd_ctl": 269.3215,
+      "hd_ctl_e": 269.3215,
+      "hd_ctl_n": 269.3215,
+      "hd_host_n": 269.3215,
+      "hd_mesh": 269.3215,
+      "hd_spn_end": 269.3215,
+      "hd_spn_eshim_rx": 269.3215,
+      "hd_spn_eshim_tx": 269.3215,
+      "hd_spn_wshim_rx": 269.3215,
+      "hd_spn_wshim_tx": 269.3215,
+      "hd_st_k5": 269.3215,
+      "hd_st_m": 269.3215,
+      "hd_st_n3_transit": 269.3215,
+      "hd_st_n3_turn": 213.331,
+      "hd_st_n4": 269.3215,
+      "hd_st_str": 269.3215,
+      "hd_st_turn": 169.983,
+      "hd_turn_a": 0.0,
+      "hd_turn_b": 269.3215
+    }
+  },
+  "common_type_offset_fit_plain": {
+    "best_aggregate_ceiling_ps": 183.585,
+    "check_at_80": false,
+    "diagnostic_offsets_ps": {
+      "hd_ctl": 24.242,
+      "hd_ctl_e": 24.242,
+      "hd_ctl_n": 8.999,
+      "hd_spn_end": 10.149,
+      "hd_spn_eshim_rx": 24.242,
+      "hd_spn_eshim_tx": 0.0,
+      "hd_spn_wshim_rx": 24.242,
+      "hd_spn_wshim_tx": 24.242
+    }
+  },
+  "ff": {
+    "aggregate_insertion_extrema": [
+      "hd_host_n",
+      "hd_spn_eshim_tx"
+    ],
+    "aggregate_insertion_span_ps": 54.915,
+    "aggregate_warning": "The primary clk aggregate min/max is not the related data-pin launch/capture latency; view_bound widens both endpoints, and is deliberately not a measured path or a rejection criterion.",
+    "by_class": {
+      "unlike-type/cross-region": {
+        "beyond_80": 42,
+        "max_declared_ps": 846.374,
+        "max_view_bound_ps": 916.02,
+        "pairs": 42
+      },
+      "unlike-type/same-region": {
+        "beyond_80": 8,
+        "max_declared_ps": 93.732,
+        "max_view_bound_ps": 193.734,
+        "pairs": 8
+      }
+    },
+    "forwarded_only_pairs": 42,
+    "max_direct_pair_midpoint_delta_ps": 33.037,
+    "maximum_archived_clk_tree_late_ps": 414.02069,
+    "minimum_archived_clk_tree_early_ps": 251.33362,
+    "pairs": 50,
+    "path": "/srv/opentallas-scratch2/claude/DIE-INTEG-1201/CLKBAY/r22/r22b/arr/proof/tap_arrivals_FF.json",
+    "plain_by_class": {
+      "unlike-type/same-region": {
+        "beyond_80": 8,
+        "max_declared_ps": 93.732,
+        "max_view_bound_ps": 193.734,
+        "pairs": 8
+      }
+    },
+    "plain_only_pairs": 8,
+    "plain_pairs": 8,
+    "primary_taps": 359,
+    "specialized_pairs": 0,
+    "total_plan_pairs": 420,
+    "worst_aggregate_bounds": [
+      {
+        "class": "unlike-type/cross-region",
+        "declared_ps": 846.374,
+        "dst": "turnE0b",
+        "dst_type": "hd_turn_b",
+        "insertion_midpoint_delta_ps": -4.307,
+        "mode": "forwarded",
+        "src": "turnE0a",
+        "src_type": "hd_turn_a",
+        "view_bound_detail_ps": [
+          -916.02,
+          159.445
+        ],
+        "view_bound_ps": 916.02
+      },
+      {
+        "class": "unlike-type/cross-region",
+        "declared_ps": 721.35,
+        "dst": "turnE2b",
+        "dst_type": "hd_turn_b",
+        "insertion_midpoint_delta_ps": -4.307,
+        "mode": "forwarded",
+        "src": "turnE2a",
+        "src_type": "hd_turn_a",
+        "view_bound_detail_ps": [
+          -790.996,
+          265.362
+        ],
+        "view_bound_ps": 790.996
+      },
+      {
+        "class": "unlike-type/cross-region",
+        "declared_ps": 717.157,
+        "dst": "turnE1b",
+        "dst_type": "hd_turn_b",
+        "insertion_midpoint_delta_ps": -4.307,
+        "mode": "forwarded",
+        "src": "turnE1a",
+        "src_type": "hd_turn_a",
+        "view_bound_detail_ps": [
+          -786.803,
+          277.797
+        ],
+        "view_bound_ps": 786.803
+      },
+      {
+        "class": "unlike-type/cross-region",
+        "declared_ps": 704.226,
+        "dst": "turnE3b",
+        "dst_type": "hd_turn_b",
+        "insertion_midpoint_delta_ps": -4.307,
+        "mode": "forwarded",
+        "src": "turnE3a",
+        "src_type": "hd_turn_a",
+        "view_bound_detail_ps": [
+          -773.872,
+          308.099
+        ],
+        "view_bound_ps": 773.872
+      },
+      {
+        "class": "unlike-type/cross-region",
+        "declared_ps": 698.982,
+        "dst": "turnE4b",
+        "dst_type": "hd_turn_b",
+        "insertion_midpoint_delta_ps": -4.307,
+        "mode": "forwarded",
+        "src": "turnE4a",
+        "src_type": "hd_turn_a",
+        "view_bound_detail_ps": [
+          -768.628,
+          296.897
+        ],
+        "view_bound_ps": 768.628
+      },
+      {
+        "class": "unlike-type/cross-region",
+        "declared_ps": 692.327,
+        "dst": "turnW4b",
+        "dst_type": "hd_turn_b",
+        "insertion_midpoint_delta_ps": -4.307,
+        "mode": "forwarded",
+        "src": "turnW4a",
+        "src_type": "hd_turn_a",
+        "view_bound_detail_ps": [
+          -761.973,
+          305.071
+        ],
+        "view_bound_ps": 761.973
+      },
+      {
+        "class": "unlike-type/cross-region",
+        "declared_ps": 669.837,
+        "dst": "turnW1b",
+        "dst_type": "hd_turn_b",
+        "insertion_midpoint_delta_ps": -4.307,
+        "mode": "forwarded",
+        "src": "turnW1a",
+        "src_type": "hd_turn_a",
+        "view_bound_detail_ps": [
+          -739.483,
+          335.905
+        ],
+        "view_bound_ps": 739.483
+      },
+      {
+        "class": "unlike-type/cross-region",
+        "declared_ps": 677.5,
+        "dst": "sst2",
+        "dst_type": "hd_st_str",
+        "insertion_midpoint_delta_ps": -0.634,
+        "mode": "forwarded",
+        "src": "sst1",
+        "src_type": "hd_st_turn",
+        "view_bound_detail_ps": [
+          -738.052,
+          -418.165
+        ],
+        "view_bound_ps": 738.052
+      },
+      {
+        "class": "unlike-type/cross-region",
+        "declared_ps": 677.5,
+        "dst": "sst1",
+        "dst_type": "hd_st_turn",
+        "insertion_midpoint_delta_ps": 0.634,
+        "mode": "forwarded",
+        "src": "sst2",
+        "src_type": "hd_st_str",
+        "view_bound_detail_ps": [
+          418.165,
+          738.052
+        ],
+        "view_bound_ps": 738.052
+      },
+      {
+        "class": "unlike-type/cross-region",
+        "declared_ps": 672.468,
+        "dst": "sst9",
+        "dst_type": "hd_st_str",
+        "insertion_midpoint_delta_ps": -0.634,
+        "mode": "forwarded",
+        "src": "sst10",
+        "src_type": "hd_st_turn",
+        "view_bound_detail_ps": [
+          -733.02,
+          -409.542
+        ],
+        "view_bound_ps": 733.02
+      },
+      {
+        "class": "unlike-type/cross-region",
+        "declared_ps": 672.468,
+        "dst": "sst10",
+        "dst_type": "hd_st_turn",
+        "insertion_midpoint_delta_ps": 0.634,
+        "mode": "forwarded",
+        "src": "sst9",
+        "src_type": "hd_st_str",
+        "view_bound_detail_ps": [
+          409.542,
+          733.02
+        ],
+        "view_bound_ps": 733.02
+      },
+      {
+        "class": "unlike-type/cross-region",
+        "declared_ps": 665.128,
+        "dst": "nst9",
+        "dst_type": "hd_st_str",
+        "insertion_midpoint_delta_ps": -0.634,
+        "mode": "forwarded",
+        "src": "nst10",
+        "src_type": "hd_st_turn",
+        "view_bound_detail_ps": [
+          -725.681,
+          -401.982
+        ],
+        "view_bound_ps": 725.681
+      }
+    ],
+    "worst_plain_pair": {
+      "class": "unlike-type/same-region",
+      "declared_ps": 78.063,
+      "dst": "sp5_xe_o_shim",
+      "dst_type": "hd_spn_eshim_tx",
+      "insertion_midpoint_delta_ps": 21.878,
+      "mode": "plain",
+      "src": "sp5",
+      "src_type": "hd_spn_end",
+      "view_bound_detail_ps": [
+        -130.689,
+        193.734
+      ],
+      "view_bound_ps": 193.734
+    }
+  },
+  "tt": {
+    "aggregate_insertion_extrema": [
+      "hd_host_n",
+      "hd_mesh"
+    ],
+    "aggregate_insertion_span_ps": 52.487,
+    "aggregate_warning": "The primary clk aggregate min/max is not the related data-pin launch/capture latency; view_bound widens both endpoints, and is deliberately not a measured path or a rejection criterion.",
+    "by_class": {
+      "unlike-type/cross-region": {
+        "beyond_80": 42,
+        "max_declared_ps": 939.172,
+        "max_view_bound_ps": 1018.638,
+        "pairs": 42
+      },
+      "unlike-type/same-region": {
+        "beyond_80": 8,
+        "max_declared_ps": 108.849,
+        "max_view_bound_ps": 198.828,
+        "pairs": 8
+      }
+    },
+    "forwarded_only_pairs": 42,
+    "max_direct_pair_midpoint_delta_ps": 44.273,
+    "maximum_archived_clk_tree_late_ps": 509.04758,
+    "minimum_archived_clk_tree_early_ps": 329.09106,
+    "pairs": 50,
+    "path": "/srv/opentallas-scratch2/claude/DIE-INTEG-1201/CLKBAY/r22/r22b/arr/proof/tap_arrivals_TT.json",
+    "plain_by_class": {
+      "unlike-type/same-region": {
+        "beyond_80": 8,
+        "max_declared_ps": 108.849,
+        "max_view_bound_ps": 198.828,
+        "pairs": 8
+      }
+    },
+    "plain_only_pairs": 8,
+    "plain_pairs": 8,
+    "primary_taps": 359,
+    "specialized_pairs": 0,
+    "total_plan_pairs": 420,
+    "worst_aggregate_bounds": [
+      {
+        "class": "unlike-type/cross-region",
+        "declared_ps": 939.172,
+        "dst": "turnE0b",
+        "dst_type": "hd_turn_b",
+        "insertion_midpoint_delta_ps": -1.927,
+        "mode": "forwarded",
+        "src": "turnE0a",
+        "src_type": "hd_turn_a",
+        "view_bound_detail_ps": [
+          -1018.638,
+          162.189
+        ],
+        "view_bound_ps": 1018.638
+      },
+      {
+        "class": "unlike-type/cross-region",
+        "declared_ps": 802.897,
+        "dst": "turnE1b",
+        "dst_type": "hd_turn_b",
+        "insertion_midpoint_delta_ps": -1.927,
+        "mode": "forwarded",
+        "src": "turnE1a",
+        "src_type": "hd_turn_a",
+        "view_bound_detail_ps": [
+          -882.363,
+          295.591
+        ],
+        "view_bound_ps": 882.363
+      },
+      {
+        "class": "unlike-type/cross-region",
+        "declared_ps": 789.951,
+        "dst": "turnE3b",
+        "dst_type": "hd_turn_b",
+        "insertion_midpoint_delta_ps": -1.927,
+        "mode": "forwarded",
+        "src": "turnE3a",
+        "src_type": "hd_turn_a",
+        "view_bound_detail_ps": [
+          -869.417,
+          326.908
+        ],
+        "view_bound_ps": 869.417
+      },
+      {
+        "class": "unlike-type/cross-region",
+        "declared_ps": 788.02,
+        "dst": "turnE2b",
+        "dst_type": "hd_turn_b",
+        "insertion_midpoint_delta_ps": -1.927,
+        "mode": "forwarded",
+        "src": "turnE2a",
+        "src_type": "hd_turn_a",
+        "view_bound_detail_ps": [
+          -867.486,
+          301.323
+        ],
+        "view_bound_ps": 867.486
+      },
+      {
+        "class": "unlike-type/cross-region",
+        "declared_ps": 779.242,
+        "dst": "turnE4b",
+        "dst_type": "hd_turn_b",
+        "insertion_midpoint_delta_ps": -1.927,
+        "mode": "forwarded",
+        "src": "turnE4a",
+        "src_type": "hd_turn_a",
+        "view_bound_detail_ps": [
+          -858.709,
+          324.178
+        ],
+        "view_bound_ps": 858.709
+      },
+      {
+        "class": "unlike-type/cross-region",
+        "declared_ps": 769.804,
+        "dst": "sst2",
+        "dst_type": "hd_st_str",
+        "insertion_midpoint_delta_ps": 0.086,
+        "mode": "forwarded",
+        "src": "sst1",
+        "src_type": "hd_st_turn",
+        "view_bound_detail_ps": [
+          -848.655,
+          -469.058
+        ],
+        "view_bound_ps": 848.655
+      },
+      {
+        "class": "unlike-type/cross-region",
+        "declared_ps": 769.804,
+        "dst": "sst1",
+        "dst_type": "hd_st_turn",
+        "insertion_midpoint_delta_ps": -0.086,
+        "mode": "forwarded",
+        "src": "sst2",
+        "src_type": "hd_st_str",
+        "view_bound_detail_ps": [
+          469.058,
+          848.655
+        ],
+        "view_bound_ps": 848.655
+      },
+      {
+        "class": "unlike-type/cross-region",
+        "declared_ps": 758.144,
+        "dst": "turnW4b",
+        "dst_type": "hd_turn_b",
+        "insertion_midpoint_delta_ps": -1.927,
+        "mode": "forwarded",
+        "src": "turnW4a",
+        "src_type": "hd_turn_a",
+        "view_bound_detail_ps": [
+          -837.611,
+          332.854
+        ],
+        "view_bound_ps": 837.611
+      },
+      {
+        "class": "unlike-type/cross-region",
+        "declared_ps": 756.43,
+        "dst": "sst9",
+        "dst_type": "hd_st_str",
+        "insertion_midpoint_delta_ps": 0.086,
+        "mode": "forwarded",
+        "src": "sst10",
+        "src_type": "hd_st_turn",
+        "view_bound_detail_ps": [
+          -835.281,
+          -456.609
+        ],
+        "view_bound_ps": 835.281
+      },
+      {
+        "class": "unlike-type/cross-region",
+        "declared_ps": 756.43,
+        "dst": "sst10",
+        "dst_type": "hd_st_turn",
+        "insertion_midpoint_delta_ps": -0.086,
+        "mode": "forwarded",
+        "src": "sst9",
+        "src_type": "hd_st_str",
+        "view_bound_detail_ps": [
+          456.609,
+          835.281
+        ],
+        "view_bound_ps": 835.281
+      },
+      {
+        "class": "unlike-type/cross-region",
+        "declared_ps": 750.456,
+        "dst": "nst9",
+        "dst_type": "hd_st_str",
+        "insertion_midpoint_delta_ps": 0.086,
+        "mode": "forwarded",
+        "src": "nst10",
+        "src_type": "hd_st_turn",
+        "view_bound_detail_ps": [
+          -829.307,
+          -449.231
+        ],
+        "view_bound_ps": 829.307
+      },
+      {
+        "class": "unlike-type/cross-region",
+        "declared_ps": 750.456,
+        "dst": "nst10",
+        "dst_type": "hd_st_turn",
+        "insertion_midpoint_delta_ps": -0.086,
+        "mode": "forwarded",
+        "src": "nst9",
+        "src_type": "hd_st_str",
+        "view_bound_detail_ps": [
+          449.231,
+          829.307
+        ],
+        "view_bound_ps": 829.307
+      }
+    ],
+    "worst_plain_pair": {
+      "class": "unlike-type/same-region",
+      "declared_ps": 87.283,
+      "dst": "ctl_nstrip",
+      "dst_type": "hd_ctl_n",
+      "insertion_midpoint_delta_ps": 6.363,
+      "mode": "plain",
+      "src": "ctl",
+      "src_type": "hd_ctl",
+      "view_bound_detail_ps": [
+        -168.342,
+        198.828
+      ],
+      "view_bound_ps": 198.828
+    }
+  }
+}
