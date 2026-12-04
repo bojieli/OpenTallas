@@ -53,3 +53,4 @@
 - 2026-12-03 21:41 PST LAUNCH [FABLE-REVIEW-QC-HEAD/SL-STRUCT -> COORD] sle_su_c place+geom spec /home/ubuntu/coord/autopilot/private_specs/FABLE-REVIEW-QC-HEAD/suc_seat_sle_su_c_1203
 - 2026-12-03 21:42 PST LAUNCH [FABLE-REVIEW-QC-HEAD/SL-STRUCT -> COORD] slw_su_c__cl19bb38ef place+geom spec /home/ubuntu/coord/autopilot/private_specs/FABLE-REVIEW-QC-HEAD/suc_seat_slw_su_c__cl19bb38ef_1203
 - 2026-12-03 21:44 PST LAUNCH [FABLE-REVIEW-QC-HEAD/SL-STRUCT -> COORD] slw_su_c__cl92142dac place+geom spec /home/ubuntu/coord/autopilot/private_specs/FABLE-REVIEW-QC-HEAD/suc_seat_slw_su_c__cl92142dac_1203
+- 2026-12-03 21:47 PST DONE [FABLE-REVIEW-QC-HEAD] ot-run oth-ubuntu-4103026-1796361168 on tolerant-swine: rc=0 after 2103 s, ended 21:47:41, log /srv/opentallas-scratch2/claude/FABLE-REVIEW-QC-HEAD/CB-PGVIEW/kit_cbx89.log, cmd: --mem 16 --threads 4 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/FABLE-REVIEW-QC-HEAD/CB-PGVIEW -- bash eco_kit_check.sh cbx89 cbx_
