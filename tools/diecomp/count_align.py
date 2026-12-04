@@ -11,6 +11,8 @@ is run unchanged.  This pass only
      a floor copy of the plan; declared face-register cycles, which head_current_ca re-adds, are taken out of the floor),
   2. compares the solve with the lock (any rise is a lane latency change and is reported, never absorbed),
   3. writes the generated lock (absolute values, tool sha, arrival sha) and applies the cycles to a copy of the plan.
+     No lock is written when a locked cycle count does not hold (scoped + --baseline-report: when it does not hold on a
+     changed crossing or did hold before the change).
 mode full:   every crossing takes the solve's cycles / K / depth.
 mode scoped: only crossings whose endpoints or K differ from --base-sidecar are replaced, by the relay identity of
              count_align_bind.bind_parts (K_new = K_base - delta(relay stages dst) + delta(relay stages src)); every other
@@ -108,6 +110,15 @@ def carry(plan, side, lock):
                 differ=sorted(p for p in set(new) | set(have) if new.get(p) != have.get(p))[:20])
 
 
+def lock_parts(plan, side, parts):
+    """`parts` in the compiler lock's form (relays and their origins), by the compiler's own filter (landing.migrate)"""
+    for d in ("die_plan", "diecomp"):
+        sys.path.insert(0, str(TOOLS / d))
+    sys.path.insert(0, str(TOOLS))
+    from diecomp import landing as L
+    return L.migrate(plan, dict(side, count_aligned=dict(side["count_aligned"], parts=parts)), "sidecar")[1]["parts"]
+
+
 def run_solver(a, floor_plan, extra):
     """head_current_ca.main() unchanged; only the planner command line gets the floor and the record-form options"""
     sys.path.insert(0, str(TOOLS / "s81_head"))
@@ -151,6 +162,9 @@ def main(argv=None):
     ap.add_argument("--core-tt", type=float, default=450)
     ap.add_argument("--core-ff", type=float, default=380)
     ap.add_argument("--clock-cell", default="inv")
+    ap.add_argument("--baseline-report", help="report.json of the same solve form on the unchanged die: scoped mode then "
+                    "refuses only rises that are on a changed crossing or are not already in the baseline")
+    ap.add_argument("--reuse-solve", action="store_true", help="do not run the solver; read --out/ca (arrival shas checked)")
     ap.add_argument("--plan-extra", default=" ".join(RECORD_EXTRA))
     a = ap.parse_args(argv)
     if a.mode == "scoped" and not a.base_sidecar:
@@ -182,13 +196,20 @@ def main(argv=None):
     if not a.regions:
         a.regions = str(out / "regions.json")
         Path(a.regions).write_text(json.dumps(dict(part_region=region_map(plan, side))))
-    err = run_solver(a, out / "floor_plan.json", a.plan_extra.split())
     run = Path(a.run)
+    shas = {c: sha(run / f"out_{c}" / f"arr_{c}.txt") for c in ("TT", "FF")}
+    if a.reuse_solve:
+        old = load(out / "report.json")
+        if old["provenance"]["arrivals"] != shas or old["provenance"]["plan_sha256"] != sha(a.plan):
+            raise SystemExit("count_align: --reuse-solve: the solve in --out was made from other arrivals / another plan")
+        err = old.get("solver_error")
+    else:
+        err = run_solver(a, out / "floor_plan.json", a.plan_extra.split())
     prov = dict(tool="tools/diecomp/count_align.py", tool_sha256=sha(__file__), mode=a.mode,
                 solver_sha256={n: sha(TOOLS / n) for n in ("die_plan/count_align_plan.py", "die_plan/count_align_bind.py",
                                                            "s81_head/head_current_ca.py", "s81_head/landed_phase_ocv.py")},
                 plan_sha256=sha(a.plan), sidecar_sha256=sha(a.sidecar), regions_sha256=sha(a.regions), planner_extra=a.plan_extra,
-                arrivals={c: sha(run / f"out_{c}" / f"arr_{c}.txt") for c in ("TT", "FF")},
+                arrivals=shas,
                 clock_tree_sha256=sha(run / "clk" / "tree.json"), core_latency_ps={"TT": a.core_tt, "FF": a.core_ff})
     summary = None
     if (out / "ca" / "plan.json").is_file():
@@ -213,19 +234,30 @@ def main(argv=None):
                                               ("K", "depth", "sched_lat", "d_lo_ps", "d_hi_ps", "margin_lo_ps",
                                                "margin_hi_ps")}) for r in scoped[1]]
         c = rep["compare"]
-        consistent = not (c["rises"] or c["missing"] or c["extra"])
-        rep["lane_latency_consistent"] = consistent
+        bad = set(c["rises"])
+        if a.mode == "scoped" and a.baseline_report:
+            was = load(a.baseline_report)["compare"]["rises"]
+            ch = {r["port"] for r in scoped[1]}
+            bad = {p for p, v in c["rises"].items() if p in ch or was.get(p) != v}
+            c["rises_in_baseline"] = sorted(set(c["rises"]) - bad)
+            rep["provenance"]["baseline_report_sha256"] = sha(a.baseline_report)
+        c["rises_blocking"] = sorted(bad)
+        consistent = not (bad or c["missing"] or c["extra"])
+        rep["lane_latency_consistent"] = not (c["rises"] or c["missing"] or c["extra"])
+        rep["lock_written"] = consistent
         rep["compare"]["rise_endpoints"] = {p: [bind["ports"][p].get("src_part"), bind["ports"][p].get("dst_part")]
                                             for p in c["rises"]}
         if consistent:
             if a.mode == "full":
                 ports = {p: {k: bind["ports"][p][k] for k in ("K", "depth", "sched_lat", "freg")} for p in sorted(got)}
-                parts = bind["parts"]
+                parts = lock_parts(plan, side, bind["parts"])
+                tree = dict(root=bind["root"], regions={v["region"]: bind["regions"].get(v["region"], {})
+                                                        for v in parts.values()})
             else:
-                ports, parts = scoped[0], side["count_aligned"]["parts"]
+                ports, parts, tree = scoped[0], lock_parts(plan, side, side["count_aligned"]["parts"]), {}
             newlock = dict(lock or {}, sched_lat={p: int(ports[p]["sched_lat"]) for p in sorted(ports)},
                            K={p: int(ports[p]["K"]) for p in sorted(ports)},
-                           depth={p: int(ports[p]["depth"]) for p in sorted(ports)}, parts=parts, generated=prov)
+                           depth={p: int(ports[p]["depth"]) for p in sorted(ports)}, parts=parts, generated=prov, **tree)
             newlock.setdefault("schema", "diecomp.lock.count_align.v0")
             (out / "count_align.lock.json").write_text(json.dumps(newlock, indent=0, sort_keys=True) + "\n")
             applied = copy.deepcopy(load(a.plan))
@@ -240,7 +272,7 @@ def main(argv=None):
     if "compare" in short:
         short["compare"] = {k: (len(v) if isinstance(v, (dict, list)) else v) for k, v in short["compare"].items()}
     print(json.dumps(short)[:4000])
-    return 0 if bind and rep.get("lane_latency_consistent") and not err else 1
+    return 0 if bind and rep.get("lock_written") and not err else 1
 
 
 if __name__ == "__main__":
