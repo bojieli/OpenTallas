@@ -1469,6 +1469,8 @@ def dly_lockup_cfg(budgets, tn):
         out["pad_min_stations"] = int(c["pad_min_stations"])
     if c.get("inst_seg"):
         out["inst_seg"] = dict(c["inst_seg"])
+    if (c.get("no_latch") or {}).get(tn):  # AUTOLOOP/GEN-KV: exact type only, measured delay->delay latches wired through
+        out["no_latch_re"] = list(c["no_latch"][tn])
     if c.get("out_latch_re"):              # LANDFACE 11-29: these reader registers count as hard-core reads (u_fl_<base>_o latch)
         out["core_re"] = str(c["out_latch_re"])
     return out
@@ -6676,7 +6678,11 @@ def _scan_obs_layers(lef):
 # no via on them.  Every placed macro with a connect layer now gets its macro grid, and whether the grid can LAND is
 # judged from geometry at the placement (core_pg_unreached): some views (qfd_tile_n[kl], qkd_hr_phy_adp) carry the
 # child's own strap-layer PG as OBS exactly on the tile strap phase, so every tile strap is cut over every pin and the
-# grid lands no via at all; a view with a blanket OBS likewise.  Such a hard core is a generation error, never a skip.
+# grid lands no via at all; a view with a blanket OBS likewise.
+# PG-CORECONN-4R 12-03 (COORD, owner "paperwork must not block"): the static judgement is REPORT-ONLY.  Such a macro is
+# generated as before the judgement existed (implicit default over a strap-layer OBS: no macro grid, pdn.tcl comment)
+# and listed as PG-MACRO-UNREACHABLE (stderr, kit pg_macro_reach.json, kit_preflight macro_pg_connect, G0 WARN).
+# Unpowered routed DBs are caught by the sign-off pg_connectivity check, which measures them.
 _OBS_RECTS = {}
 CORE_PG_VIA_RUN_UM = 0.096         # least run of a pin under a tile strap for a via (pin shorter: the whole pin)
 CORE_PG_OBS_SPACE_UM = 0.024       # strap-layer OBS this close beside the pin cuts the strap
@@ -6823,6 +6829,52 @@ def core_pg_unreached(pdn, macros, core_ll, root=None, exclude=(), published=())
         elif any(k < tot for k, tot in got.values()):
             partial.append((inst, ", ".join(f"{n} {k}/{tot}" for n, (k, tot) in sorted(got.items()))))
     return dead, partial
+
+
+def core_pg_tile_pdn(t):
+    """(tile-grid pdn.tcl text, core lower-left) of partition type dict `t`, as its kit carries the tile straps."""
+    ca = kit_core_area(t) if t.get("outline_um") else (CORE_MARGIN_UM, CORE_MARGIN_UM)
+    return (pdn_die_phase(PDN, ca) if pg_die_phase_on() else PDN), ca[:2]
+
+
+def core_pg_reach_line(f):
+    """the one machine-readable warning line of a PG-MACRO-UNREACHABLE finding."""
+    return (f"PG-MACRO-UNREACHABLE type={f['type']} macro={f['macro']} master={f['master']} net={f['net']} "
+            f"reason={f['reason']}")
+
+
+def core_pg_findings(P, tn, pdn, macros, core_ll, root=None, exclude=(), published=()):
+    """(findings, partial) of a type kit's final pdn.tcl, REPORT-ONLY (PG-CORECONN-4R): one finding per placed macro
+    whose supplies the static judgement says get no via (no connect layer; no tile strap over any pin shape; no macro
+    grid because core_pg_connect is false).  ValueError only for an opted-in macro with a reachable connect rule that
+    the pdn text does not wire (a generator inconsistency, not a view property)."""
+    import cores as C
+    on = core_pg_on(P, tn)
+    bad = core_pg_unconnected(pdn, macros, root, exclude=exclude, strict=_core_pg_strict(P, tn), published=set(published))
+    dead, partial = core_pg_unreached(pdn, macros, core_ll, root, exclude=exclude, published=set(published))
+    dead = {i: (hi, nets) for i, hi, nets in dead}
+    unlanded = {b[0]: b for b in bad}
+    if on:
+        broken = [b for b in bad if b[1] != "unreachable" and b[0] not in dead]
+        if broken:
+            raise ValueError(f"type {tn}: core_pg_connect leaves macro PG pins unconnected: {broken[:4]}")
+    off = "" if on else "; core_pg_connect=false"
+    out = []
+    for inst, mod, lef, *_ in macros:
+        if inst in dead:
+            hi, net = dead[inst]
+            why = (f"no tile {hi} strap reaches the pins at this placement; "
+                   + ("no macro grid" if inst in unlanded else "macro grid emitted") + off)
+        elif inst in unlanded and unlanded[inst][1] == "unreachable":
+            got = macro_pg_pin_layers(C.resolve(lef, root))
+            net = "/".join(p for p in ("VDD", "VSS") if not any(l in CORE_PG_UP for l in got[p])) or "VDD/VSS"
+            why = f"no connect layer; no macro grid{off}: {unlanded[inst][2][:200]}"
+        elif inst in unlanded:
+            net, why = "VDD/VSS", "no macro grid" + off
+        else:
+            continue
+        out.append(dict(type=tn, macro=inst, master=mod, net=net, reason=" ".join(why.split())))
+    return out, partial
 
 
 def core_pg_landing(lef, strict=True):
@@ -6977,38 +7029,50 @@ def core_pg_on(P, tn):
 
 
 def _core_pg_strict(P, tn):
-    """explicit core_pg_connect: true.  Since PG-CORECONN-4 a macro without landable PG geometry is a hard error either
-    way (its view must be regenerated with reachable PG pins); kept for the callers' signature."""
+    """explicit core_pg_connect: true keeps the hard error on a macro LEF without a PG connect layer; the implicit
+    default skips such a macro with a pdn.tcl comment (reported PG-MACRO-UNREACHABLE)."""
     return P.types[tn].get("core_pg_connect") is True
 
 
 def core_pg_grids(P, tn, macros, root=None, exclude=()):
     """pdn.tcl lines of an opt-in type (core_pg_connect): one CORE macro grid per PG pin layer over the type's placed
     macros (hard_cores + hardened contents, minus `exclude` = PHY-domain macros), add_pdn_connect pin layer -> tile
-    strap layer.  [] when switched off or the type places no macro.  ValueError (all offenders listed) when a macro's
-    supply pins cannot be reached by any connect rule (PG-CORECONN-4: never a skip)."""
+    strap layer.  [] when switched off or the type places no macro.  The implicit default leaves out, with a pdn.tcl
+    comment, a view without a connect layer, and a view with a strap-layer OBS none of whose strap crossings can via a
+    supply at this placement (core_pg_unreached; reported by core_pg_findings, never an error).  Explicit true raises
+    on a view without a connect layer."""
     if not core_pg_on(P, tn):
         return []
     import cores as C
-    groups, unreachable, published = {}, [], []
+    groups, skipped, published = {}, [], []
     halo = core_pg_halos(P, tn)
-    for inst, _mod, lef, *_ in macros:
+    strict = _core_pg_strict(P, tn)
+    for m in macros:
+        inst, lef = m[0], m[2]
         if inst in exclude:
             continue
         try:
-            mode = core_pg_mode(C.resolve(lef, root), _core_pg_strict(P, tn))
+            path = C.resolve(lef, root)
+            mode = core_pg_mode(path, strict)
         except ValueError as ex:
-            unreachable.append(f"{inst}: {ex}")
+            if strict:
+                raise
+            skipped.append((inst, str(ex)))
             continue
         if mode[0] == "publish":
             published.append(inst)
-        else:
-            groups.setdefault(mode[1:] + (halo.get(inst, 0.0),), []).append(inst)
-    if unreachable:
-        raise ValueError(f"type {tn}: {len(unreachable)} hard-core macro(s) whose supply pins no connect rule reaches "
-                         "(regenerate the view with reachable PG pins): " + "; ".join(unreachable[:4]))
-    t = [f"# PG-CORECONN-3: macro {i} M7 PG straps published as tile VDD/VSS pins (pg_publish.tcl); die M8 lands them"
-         for i in published]
+            continue
+        lo, hi = mode[1:]
+        if not strict and hi in macro_obs_layers(path):
+            pdn, ll = core_pg_tile_pdn(P.types[tn])
+            if core_pg_unreached(pdn, [m], ll, root)[0]:
+                skipped.append((inst, f"{path}: {lo} PG pins buried under OBS on {hi}; no landing for core_pg_connect"))
+                continue
+        groups.setdefault(mode[1:] + (halo.get(inst, 0.0),), []).append(inst)
+    t = [f"# PG-CORECONN-2 (default-on): macro {i} skipped, view has no landable PG geometry: {e[:200]}"
+         for i, e in skipped]
+    t += [f"# PG-CORECONN-3: macro {i} M7 PG straps published as tile VDD/VSS pins (pg_publish.tcl); die M8 lands them"
+          for i in published]
     for (lo, hi, h), insts in sorted(groups.items(), key=lambda kv: (int(kv[0][0][1:]), kv[0][2])):
         g = f"core_pg_{lo}" if not h else f"core_pg_{lo}_h{round(h * 1000)}"
         hs = "0" if not h else _fmt_um(h)
@@ -9099,22 +9163,20 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
         if cg:
             pdn += "\n".join(cg) + "\n"
     pg_pub = core_pg_published(P, tn, macros, root, exclude={i for d in phy_doms for i in d[4]})
-    # PG-CORECONN-4: judged for every kit with placed macros, core_pg_connect: false included (a hard core without a
-    # PG grid is unpowered; PHY-domain macros are landed by their region's macro grid)
-    bad = core_pg_unconnected(pdn, macros, root, exclude={i for d in phy_doms for i in d[4]},
-                              strict=_core_pg_strict(P, tn), published=set(pg_pub))
-    if bad:
-        raise ValueError(f"type {tn}: core_pg_connect leaves macro PG pins unconnected: {bad[:4]}")
     if pg_die_phase_on():
         pdn = pdn_die_phase(pdn, kit_core_area(t))
-    # PG-CORECONN-4: the final tile straps against every placed macro's supply pins: a hard core no strap can via is
-    # unpowered -> generation error (PHY-domain macros: their region grid; published M7 views: the die M8 grid)
-    dead, partial = core_pg_unreached(pdn, macros, kit_core_area(t)[:2], root,
-                                      exclude={i for d in phy_doms for i in d[4]}, published=set(pg_pub))
-    if dead:
-        raise ValueError(f"type {tn}: {len(dead)} hard core(s) whose supply pins no tile strap reaches at their placement "
-                         "(the view's strap-layer OBS cuts every strap over them; regenerate the view with reachable PG "
-                         "pins): " + "; ".join(f"{i} {n} under {h}" for i, h, n in dead[:6]))
+    # PG-CORECONN-4R: the final tile straps against every placed macro's supply pins, core_pg_connect: false included
+    # (PHY-domain macros: their region grid; published M7 views: the die M8 grid).  Report-only; sign-off
+    # pg_connectivity judges the routed DB.
+    pg_find, partial = core_pg_findings(P, tn, pdn, macros, kit_core_area(t)[:2], root,
+                                        exclude={i for d in phy_doms for i in d[4]}, published=pg_pub)
+    for f in pg_find:
+        print(core_pg_reach_line(f), file=sys.stderr, flush=True)
+    if pg_find:
+        (kd / "pg_macro_reach.json").write_text(json.dumps(
+            dict(schema="opentallas.pg_macro_reach.v1", report_only=True, type=tn, findings=pg_find), indent=1) + "\n")
+    else:
+        (kd / "pg_macro_reach.json").unlink(missing_ok=True)
     for i, txt in partial[:20]:
         print(f"gen phys: WARN OT_PG_PARTIAL type {tn}: {i}: only some PG pin shapes can be viad ({txt})", flush=True)
     if os.environ.get("OT_S81_SVC_LIVE_SITES") == "1":
@@ -9815,16 +9877,43 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
         # them FIRM through DPL; their bands are a timing/reach contract.
         hook = kd / "face_flops_release.tcl"
         hook.write_text(hook.read_text() + """
-set cland_refirm 0
+# CLAND-REFIRM-SITE (FRK-DPL 12-03, kv3_pc__cl5a95b461 / hub_C DPL-0033 "Site aligned check failed (1)"): a landing flop a
+# later pass moved (a plan relay_sites row, then stage_balance.tcl: exact balance coordinates, status PLACED for DPL) is no
+# longer a packed seat; re-FIRMing it there froze it off the site grid.  Only a cell on a row site, in the row's
+# orientation, is re-FIRMed; any other stays PLACED and DPL seats it.
+set cland_rows [dict create]
+foreach cland_r [$ff_blk getRows] {
+ lassign [$cland_r getOrigin] cland_rx cland_ry
+ dict lappend cland_rows $cland_ry [list $cland_rx [$cland_r getSiteCount] [$cland_r getSpacing] [$cland_r getOrient]]
+}
+proc ot_cland_on_site {rows i} {
+ set b [$i getBBox]; set x [$b xMin]; set y [$b yMin]
+ if {![dict exists $rows $y]} { return 0 }
+ foreach row [dict get $rows $y] {
+  lassign $row x0 n dx o
+  if {$x >= $x0 && $x < $x0 + $n * $dx && ($x - $x0) % $dx == 0} {
+   set want [expr {$o in {R0 MY} ? {R0 MY} : {MX R180}}]
+   return [expr {[$i getOrient] in $want}]
+  }
+ }
+ return 0
+}
+set cland_refirm 0; set cland_offsite 0
 set cland_fh [open $::env(RESULTS_DIR)/ot_face_flops.txt r]
 foreach cland_line [split [read $cland_fh] "\n"] {
  set cland_fields [split $cland_line "\t"]
  if {![string match "cland:*" [lindex $cland_fields 1]]} continue
  set cland_i [$ff_blk findInst [lindex $cland_fields 0]]
  if {$cland_i eq "NULL"} { error "OT_CLAND placed instance disappeared before DPL" }
+ if {![ot_cland_on_site $cland_rows $cland_i]} {
+  $cland_i setPlacementStatus PLACED; incr cland_offsite
+  if {$cland_offsite <= 8} { puts "OT_CLAND_OFFSITE [$cland_i getName] moved off its site by a later pass: left PLACED for DPL" }
+  continue
+ }
  $cland_i setPlacementStatus FIRM; incr cland_refirm
 }
 close $cland_fh
+if {$cland_offsite} { puts "OT_CLAND left $cland_offsite off-site cells PLACED for DPL" }
 puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
 """ + CLAND_RELEASE_GROWN_TCL)
     # CODEX-PICKUP-KV 11-01 (KV HHP joint event): plan relay_sites keys naming EXISTING clock-landing ring flops
@@ -10362,6 +10451,9 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
         # setup; a row + POST_CTS hook only where the capture edge alone does not give it (cland_fclk_target.py)
         import cland_fclk_target
         cland_fclk_target.emit(P, tn, land_slots, kd, unit_ps=LIB_TIME_UNIT_PS)
+        # CLAND-FCLK-SLEW 12-03: static plan precheck of the hard-landing forwarded clocks + the fail-closed post-CTS slew check
+        import cland_fclk_slew
+        cland_fclk_slew.emit(land_slots, kd)
     if land_slots is not None:                  # face_guard reads it beside pins.json (count-aligned landing rings)
         (kd / "land_slots.json").write_text(json.dumps(land_slots, indent=1) + "\n")
     port_pins = port_bind_pin_records(P, tn, pins, bump_ports)

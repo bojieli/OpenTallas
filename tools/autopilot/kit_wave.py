@@ -16526,7 +16526,7 @@ LAUNCH_SAFE_PROF = {"n": 0, "active": False, "t": {}}
 # underscore fields of the config (host status, pick charges ...) except the ones the input gates read (LAUNCH_SAFE_KEY_FIELDS).
 LAUNCH_SAFE_CACHEABLE = [None]
 LAUNCH_SAFE_KEY_FIELDS = ("_unblocks", "_alt_spent", "_disk_fall", "_hub_disk_low", "_famcause")
-LAUNCH_GATES = ("scheduler_current", "hub_launch_held", "event_pending_wait", "lbl_launch_refused", "same_input_repeat_refused", "tool_skew_refuse", "struct_stop_gate",
+LAUNCH_GATES = ("scheduler_current", "hub_launch_held", "event_pending_wait", "family_hold_refused", "lbl_launch_refused", "same_input_repeat_refused", "tool_skew_refuse", "struct_stop_gate",
                 "gen_env_outside_tree", "repeat_inputs_now", "fail_key_gate", "live_progressing_attempt", "disk_cap_refusal", "note_unblock_launch")
 
 
@@ -18366,6 +18366,55 @@ def event_pending_wait(AP, cfg, st, die, now=None):
     return True
 
 
+def _family_signed(AP, st, die, patterns, since):
+    """'' or the representative whose sign-off after `since` lifts a family redesign hold: a wave row of the die, or an autopilot job
+    (private representative kits) whose kit path names the representative"""
+    hit = lambda name: any(fnmatch.fnmatchcase(str(name), p) for p in patterns)
+    for r in (st.get("items") or {}).values():
+        if r.get("die") == die and hit(r.get("item")) and "SIGNED" in (r.get("q_status"), r.get("status")) \
+                and float(r.get("updated") or 0) >= since:
+            return str(r.get("item"))
+    try:
+        jobs = json.loads((Path(AP.AP_DIR) / "state.json").read_text()).get("jobs") or {}
+    except (OSError, ValueError, AttributeError, TypeError):
+        return ""
+    for j in jobs.values():
+        if j.get("die") != die or j.get("status") != "SIGNED" or float(j.get("updated") or 0) < since:
+            continue
+        for part in str(j.get("kit") or "").split("/"):
+            if hit(part):
+                return part
+    return ""
+
+
+def family_hold_refused(AP, cfg, st, die, item):
+    """OWNER 12-03: no NEW variant build in a family under redesign until its representative signs off.  cfg family_hold = {name:
+    {die, match: [globs], exempt: [globs of the redesign representatives], lift_on: [globs, default exempt], since, why, lifted}}.
+    Only launch() asks (picks, relaunches, retries, arms): running builds, enqueue, route, sign-off, merged DRC, export, ECO and
+    private lane builds are untouched.  A representative signed after `since` lifts its family (recorded in the state).  True = hold"""
+    for name, f in (cfg.get("family_hold") or {}).items():
+        if not isinstance(f, dict) or f.get("lifted") or f.get("die") != die:
+            continue
+        hit = lambda key: any(fnmatch.fnmatchcase(str(item), p) for p in (f.get(key) or ()))
+        if not hit("match") or hit("exempt"):
+            continue
+        lifted = st.setdefault("family_hold_lifted", {})
+        if lifted.get(name) == f.get("since"):
+            continue
+        rep = _family_signed(AP, st, die, list(f.get("lift_on") or f.get("exempt") or ()), float(f.get("since") or 0))
+        if rep:
+            lifted[name] = f.get("since")
+            AP.log(f"KIT-WAVE FAMILY-REDESIGN-LIFT {name}: representative {rep} signed off; the family launches again")
+            continue
+        seen = st.setdefault("family_hold_seen", {}).setdefault(name, {})
+        if not seen:
+            AP.log(f"KIT-WAVE FAMILY-REDESIGN-HOLD {name}: no new {die} build of this family until its representative signs "
+                   f"({str(f.get('why') or '')[:200]})")
+        seen[str(item)] = time.time()
+        return True
+    return False
+
+
 def active_spec_controller(AP, unit_prefix, spec_path):
     """Find an active hub controller with this exact run-item spec, even if its state row was lost."""
     active = AP.active_unit_set() if hasattr(AP, "active_unit_set") else None
@@ -18624,6 +18673,8 @@ def launch(AP, cfg, st, die, r, hub, delay_s=0.0):
     if hub_launch_held(cfg, die, r.get("item")):          # WAVE-FLOW-R 11-17: the hub floor holds hub writers only
         return None
     if event_pending_wait(AP, cfg, st, die):              # FLEET-WATCH-R5 (FABLE-FLOW-0800 class d)
+        return None
+    if family_hold_refused(AP, cfg, st, die, r.get("item")):   # OWNER 12-03 family redesign hold (not cached: reads the state)
         return None
     LAUNCH_SAFE_CACHEABLE[0] = True                       # TICK-FAST: from here to the attempt lookup every refusal is a function of the key's inputs
     if lbl_launch_refused(AP, cfg, st, die, r):           # LAUNCH-GUARD 11-23 FIX 1: LOOK-BEFORE-LAUNCH from lanes/VIS-COVERAGE.tsv

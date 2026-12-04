@@ -73,6 +73,68 @@ proc lp_put {inst x y} {
   $inst setLocation [expr {int($x)}] [expr {int($y)}]
   if {[$inst getPlacementStatus] eq "UNPLACED"} { $inst setPlacementStatus PLACED }
 }
+# C-LPEVEN-STALE-CHAIN (NEARMISS/KV 12-03, kv3_hub_Eo u_pc_lp_seq_g_fan_2_u_fan_kc_i_0): timing-driven GPL has already buffered a
+# stage's legs at its GPL seat.  Moving only the flop left the polarity inverter there: kc_e/q[32] (60,1403) -> INV (961,962) ->
+# stage moved to (515,1174), 1,500 um for a 680 um leg, TT -110 after CTS.  For every stage moved more than
+# OT_LP_EVEN_UNCHAIN_MIN_UM (20) the 1-load BUF / INV chain on its D and Q / QN side is taken apart: resizer-named buffers are
+# removed (repair_design, which runs next, buffers the real leg), inverters (polarity, no netlist change) are re-seated next to
+# the stage.  FIRM / LOCKED / COVER, dont_touch cells / nets and port nets end the chain.  OT_LP_EVEN_UNCHAIN=0 turns it off.
+proc lp_env {k d} { return [expr {[info exists ::env($k)] ? $::env($k) : $d}] }
+proc lp_chain_cell {inst} {
+  set m [[$inst getMaster] getName]
+  if {![string match "BUF*" $m] && ![string match "INV*" $m]} { return 0 }
+  return [expr {![$inst isDoNotTouch] && [$inst getPlacementStatus] ni {FIRM LOCKED COVER}}]
+}
+proc lp_pin_net {inst dir} { foreach it [$inst getITerms] { if {[$it $dir] && [$it getSigType] ni {POWER GROUND}} { set n [$it getNet]; if {$n ne "NULL"} { return $n } } }; return "" }
+proc lp_nload {net} { set n 0; foreach t [$net getITerms] { if {[$t isInputSignal]} { incr n } }; return $n }
+# -> the 1-load BUF / INV cells on flop i, D side (backward) and Q / QN side (forward)
+proc lp_chain {i} {
+  set out {}
+  foreach it [$i getITerms] {
+    set mt [[$it getMTerm] getName]
+    if {$mt ne "D" && $mt ne "Q" && $mt ne "QN"} continue
+    set net [$it getNet]
+    for {set d 0} {$d < 60 && $net ne "NULL" && $net ne ""} {incr d} {
+      if {[$net isDoNotTouch] || [llength [$net getBTerms]] || [lp_nload $net] != 1} break
+      set far ""
+      foreach t [$net getITerms] { if {[expr {$mt eq "D" ? [$t isOutputSignal] : [$t isInputSignal]}]} { set far $t } }
+      if {$far eq ""} break
+      set c [$far getInst]
+      if {![lp_chain_cell $c]} break
+      lappend out $c
+      set net [lp_pin_net $c [expr {$mt eq "D" ? "isInputSignal" : "isOutputSignal"}]]
+    }
+  }
+  return $out
+}
+# -> {buffers removed, inverters re-seated}
+proc lp_unchain {moved} {
+  set nb 0; set ni 0; array set done {}
+  foreach i $moved {
+    foreach c [lp_chain $i] {
+      set nm [$c getName]
+      if {[info exists done($nm)]} continue
+      set done($nm) 1
+      if {[string match "INV*" [[$c getMaster] getName]]} {
+        set b [$i getBBox]; set x [$b xMax]; set y [$b yMin]
+        $c setPlacementStatus PLACED
+        $c setLocation $x $y
+        incr ni
+        continue
+      }
+      if {![regexp {^(wire|place|split|rebuffer|max_length|max_cap|load_slew|fanout)[0-9]+$} [lindex [split $nm /] end]]} continue
+      set an [lp_pin_net $c isInputSignal]; set yn [lp_pin_net $c isOutputSignal]
+      if {$an eq "" || $yn eq "" || [llength [$yn getBTerms]] || [$yn isDoNotTouch] || [$an isDoNotTouch]} continue
+      set loads {}
+      foreach t [$yn getITerms] { if {[$t isInputSignal]} { lappend loads $t } }
+      foreach t $loads { $t disconnect; $t connect $an }
+      odb::dbInst_destroy $c
+      odb::dbNet_destroy $yn
+      incr nb
+    }
+  }
+  return [list $nb $ni]
+}
 proc lp_dnet {inst} { foreach it [$inst getITerms] { if {[[$it getMTerm] getName] eq "D"} { return [$it getNet] } }; return "" }
 proc lp_qnet {inst} { foreach it [$inst getITerms] { if {[$it isOutputSignal]} { return [$it getNet] } }; return "" }
 # group the stage flops: key = u_pc_lp_X + bit
@@ -84,6 +146,7 @@ foreach i [$lp_blk getInsts] {
   lappend lp_grp($x,$b) $i
 }
 set lp_n 0; set lp_moved 0; set lp_skipped 0; set lp_worst0 0; set lp_worst1 0
+set lp_far {}; set lp_umin [expr {round([lp_env OT_LP_EVEN_UNCHAIN_MIN_UM 20] * $lp_dbu)}]
 foreach key [array names lp_grp] {
   set fl $lp_grp($key); set D [llength $fl]
   # order by connectivity: the head stage is the one whose D net is not driven by another flop of the group
@@ -114,13 +177,21 @@ foreach key [array names lp_grp] {
   if {$w0 <= $lp_min} { if {$w0 > $lp_worst1} { set lp_worst1 $w0 }; incr lp_skipped; continue }
   for {set j 0} {$j < $D} {incr j} {
     set f [expr {double($j+1)/($D+1)}]
-    lp_put [lindex $seq $j] [expr {$hx+($tx-$hx)*$f}] [expr {$hy+($ty-$hy)*$f}]
+    set s [lindex $seq $j]; lassign [lp_ctr [$s getBBox]] ox oy
+    lp_put $s [expr {$hx+($tx-$hx)*$f}] [expr {$hy+($ty-$hy)*$f}]
+    lassign [lp_ctr [$s getBBox]] nx ny
+    if {abs($nx-$ox) + abs($ny-$oy) > $lp_umin} { lappend lp_far $s }
     incr lp_moved
   }
   set px $hx; set py $hy; set w1 0
   foreach s $seq { lassign [lp_ctr [$s getBBox]] x y; set w1 [expr {max($w1, abs($x-$px)+abs($y-$py))}]; set px $x; set py $y }
   set w1 [expr {max($w1, abs($tx-$px)+abs($ty-$py))}]
   if {$w1 > $lp_worst1} { set lp_worst1 $w1 }
+}
+# after every chain is seated: unchaining earlier would change the driver / load trace of the chains still to be sited
+if {[lp_env OT_LP_EVEN_UNCHAIN 1] eq "1"} {
+  lassign [lp_unchain $lp_far] lp_ub lp_ui
+  puts "OT_LP_EVEN unchain: [llength $lp_far] stages moved far; $lp_ub stale leg buffers removed, $lp_ui leg inverters re-seated"
 }
 puts "OT_LP_EVEN chains $lp_n moved_stages $lp_moved left $lp_skipped worst_hop_um before [expr {$lp_worst0/double($lp_dbu)}] after [expr {$lp_worst1/double($lp_dbu)}] firm_kept $::lp_firm_skip"
 }

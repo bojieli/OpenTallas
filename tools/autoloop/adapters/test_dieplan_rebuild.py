@@ -1,0 +1,86 @@
+"""AUTOLOOP rebuild launcher: argv construction, refusals, chain order (no ssh, no systemd)."""
+import json
+import os
+import shutil
+import sys
+import tempfile
+import types
+import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import dieplan_rebuild as B  # noqa: E402
+
+SRC = '/s/snap'
+CFG = {'work_root': '/w/default', 'dies': {'qwen_compute': {'src': SRC, 'event': 'ev1', 'work_root': '/w/qc',
+       'plan': SRC + '/physical/die_plan/qwen_compute/plan_of_record/p.json', 'kit_rtl': {'asbuilt': SRC + '/a/asbuilt.json'}}}}
+RESP = {'die': 'QC', 'type': 'cbx_q10__cl89936551_h', 'iter': 0, 'outputs': [{}], 'rebuild': {'types': ['cbx_q10__cl89936551_h']}}
+
+
+def chain(resp=RESP, state='/a'):
+    return B.make_chain(resp, state + '/rebuild_lag/lag.json', 'ab' * 32, CFG, 'epyc13', '/rt/abc', '/root')
+
+
+class Rebuild(unittest.TestCase):
+    def test_argv(self):
+        c = chain()
+        self.assertEqual(c['kit_dir'], '/w/qc/qwen_compute/ev1/private/AUTOLOOP/'
+                         'cbx_q10__cl89936551_h_i0_abababab/gen/cbx_q10__cl89936551_h')
+        self.assertEqual(c['gate'][c['gate'].index('--hosts') + 1], 'epyc13')
+        remote = c['gate'][-1]
+        for want in ('--base physical/die_plan/qwen_compute/plan_of_record/p.json', '--asbuilt a/asbuilt.json',
+                     '--types cbx_q10__cl89936551_h', '--keep-fork', 'rows_autoloop_lane.py::{in} {out} {report} --die QC --lag'):
+            self.assertIn(want, remote)
+        self.assertTrue(os.path.isfile(B.ROW))
+        spec = c['specs'][0]['argv']
+        self.assertEqual(spec[3:6], ['private-spec', 'qwen_compute', 'cbx_q10__cl89936551_h'])
+        self.assertEqual(spec[spec.index('--goal') + 1], 'route')
+        self.assertEqual(spec[spec.index('--lane') + 1], 'AUTOLOOP')
+        self.assertNotIn('--hosts', spec)
+        self.assertEqual(c, chain())                                       # deterministic = idempotent names
+
+    def test_later_iterations_keep_the_earlier_stages(self):
+        d = tempfile.mkdtemp(prefix='alrb_')
+        self.addCleanup(shutil.rmtree, d, True)
+        e = lambda i: {'type': 't', 'scope': 'lane:t:b', 'request': 't/%d/r' % i}
+        cur, tab = os.path.join(d, 'lag.json'), os.path.join(d, 'tab.json')
+        json.dump({'entries': [e(1)]}, open(cur, 'w'))
+        json.dump({'entries': [e(0), e(1), dict(e(0), type='u')]}, open(tab, 'w'))
+        self.assertEqual(B.accumulated(cur, tab, 't')['entries'], [e(0), e(1)])
+        self.assertEqual(B.accumulated(cur, os.path.join(d, 'none'), 't')['entries'], [e(1)])
+
+    def test_widened_types_each_get_a_kit(self):
+        r = dict(RESP, rebuild={'types': ['other']})
+        c = chain(r)
+        self.assertEqual(c['types'], ['cbx_q10__cl89936551_h', 'other'])
+        self.assertEqual(len({s['work'] for s in c['specs']}), 2)
+
+    def test_refusals(self):
+        with self.assertRaises(B.Refuse):
+            B.make_chain(dict(RESP, die='HEAD'), '/a/lag.json', 'ab' * 32, CFG, 'h', '/rt')
+        row = 'QC\tcbx_q10__cl89936551_h\ttype\tRUNNING\tlive: intel1 5_1_grt (KIT-WAVE)'
+        self.assertTrue(B.live_job(row, 'QC', 'cbx_q10__cl89936551_h').startswith('LIVE-JOB'))
+        self.assertEqual(B.live_job(row, 'QC', 'cbx_q10__cl89936551'), '')
+        self.assertTrue(B.hold_row('QC\tt\tread FF hold\n', 'QC', 't').startswith('HOLD'))
+
+    def test_chain_order_and_gate_failure(self):
+        d = tempfile.mkdtemp(prefix='alrb_')
+        self.addCleanup(shutil.rmtree, d, True)
+        c = chain(state=d)
+        c['state'] = d
+        seen = []
+
+        def run(argv, **kw):
+            seen.append(argv)
+            ready = argv[0] == 'ssh' and argv[-1].startswith('cat ')
+            return types.SimpleNamespace(returncode=0, stdout=json.dumps({'plan': {'path': '/g/plan.json'}}) if ready else '')
+        self.assertEqual(B.run_chain(c, run, lambda *a: None), 0)
+        flat = [' '.join(a) for a in seen]
+        self.assertIn('--plan /g/plan.json', flat[-2])
+        self.assertIn('run-item', flat[-1])
+        bad = lambda argv, **kw: types.SimpleNamespace(returncode=1 if argv[-1].startswith('cat ') else 0, stdout='')
+        self.assertEqual(B.run_chain(c, bad, lambda *a: None), 1)
+        self.assertIn('ROW-READY', open(os.path.join(d, 'FAILED')).read())
+
+
+if __name__ == '__main__':
+    unittest.main()

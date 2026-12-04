@@ -128,7 +128,17 @@ def pick_owner(die, fam, live, posts, now, live_h):
     return "COORD"
 
 
-def kit_failures(state, now, window_h):
+def autoloop_owned(coord):
+    """AUTOLOOP/WIRE: {(die short, type)} the automatic timing loop owns; {} without the ledger tool"""
+    try:
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "autoloop"))
+        import ledger
+    except ImportError:
+        return {}
+    return {(ledger.LONG.get(d, d), t): r for (d, t), r in ledger.owned(str(coord)).items()}
+
+
+def kit_failures(state, now, window_h, looped=None):
     """[(die, item, cls, stage, reason, n, last)] of fail_sigs rows whose item is still failed and failed within the window."""
     sigs = state.get("fail_sigs") or {}
     items = state.get("items") or {}
@@ -136,6 +146,7 @@ def kit_failures(state, now, window_h):
     for k, v in items.items():
         if v.get("status") in LIVE_STATUS:
             open_.add("|".join(k.split("|")[:2]))
+    looped = looped or {}
     out = []
     for k, v in sigs.items():
         if k not in open_ or now - v.get("last", 0) > window_h * 3600:
@@ -149,6 +160,8 @@ def kit_failures(state, now, window_h):
         if "signal 15" in reason or v.get("cls") == "STOPPED":
             continue
         die, item = k.split("|", 1)
+        if (die, item) in looped and re.search(r"SETUP|setup", "%s %s" % (v.get("cls", ""), reason)):
+            continue                               # AUTOLOOP/WIRE: a setup failure of a type the loop owns is already worked
         out.append((die, item, v.get("cls", ""), v.get("stage", ""), reason, v.get("n", 1), v.get("last", 0)))
     return out
 
@@ -171,7 +184,7 @@ def build_classes(coord, state, posts, now, window_h, live_h):
         c["items"][name] = t
         c["fams"].add(fam)
 
-    for die, item, cls, stage, reason, n, last in kit_failures(state, now, window_h):
+    for die, item, cls, stage, reason, n, last in kit_failures(state, now, window_h, autoloop_owned(coord)):
         label = f"{die}/{stage}/{cls}"
         forced = next((ln for rx, ln in S81_RULES if re.search(rx, item)), DIE_DEFAULT["s81"]) if die == "s81" else ""
         add(die, "kit", label + " " + mask(reason)[:60], item, family(item), last,

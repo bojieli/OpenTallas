@@ -1,0 +1,12 @@
+new_flop	bits	D_source	sink_cluster (xy um, r838 placed DB)	seat_needed	note
+u_ep.sq_p5	3	strap sq (u_bin_i_idhg_Q_N_y/q ~334,780-1060)	u_ep.first_row + u_ep.g_ch[*].first_ja (~300,500-670)	balance (STAGEBAL or seat ~320,720-850)	zero-logic strap stage; wirelength alone does not centre it
+u_ep.first_row	1	sq_p5 decode	u_ep.row_in_q[511:0] (281-334,489-585)	no	one sink cluster
+u_ep.g_ch[0..3].first_ja	1 each	sq_p5 decode	u_ep.g_ch[h].ja_q[31:0] (280-316,496-673)	no	one per bank
+u_ep.sq_p7	3	strap sq	u_ep.sq_q7	balance	zero-logic strap stage towards the r_me compare
+u_ep.sq_q7 (existing, D now sq_p7)	3	sq_p7	r_me -> u_e0..3.w_ce_in (x~1235,y 687-929) and xd (570,993)	check with A2 (zero detect)	only strap part of stl->u_e*
+u_ep.eo_s	8	strap sq -> EO mult	u_ep.eo_q	balance	strap stage
+u_ep.eo_q (existing, D now eo_s)	8	eo_s	exp_age adder (617,1145)	no	operand copy beside adder
+u_ep.start_a	1	qi[0] (qq[0]'s D)	schedule_age, schedule_active, exp_age (611-623,1135-1147)	no	qq[0] is now copy (b): tb_sr, sio[0], xd/mc/stl/tokd/f, u_sa/u_sb
+u_ep.u_sa.v_sc, g_sc	1+1	u_sa emit / sg (seq regs ~586,1100)	u_sc0/u_sc1 r_ce_in (1236,760-807)	yes (~950,900) or STAGEBAL	two hops of ~450 um each
+u_ep.u_sa.gam_sc, k_sc	4+4	u_sa gm / kk	u_sc0/u_sc1 r_addr_in (1236,760-807)	yes (~950,900) or STAGEBAL	as above; originals v/g/gam/k now also keep
+u_ep.g_xa[0..3].sc_rg (replaces u_ep.sc_rg)	1 each	a_g = u_sa.g (597,801)	u_ep.xa slice i (65 flops)	no	one per xa slice
