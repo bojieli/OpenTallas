@@ -54681,3 +54681,4 @@ Withdrawn: the loop-driver build and per-family surveys I started at COORD's ear
   7 Ownership: type_status owner, ownership.py, noprog_watchdog owner_of, fail_route read the ledger (tools/autoloop/ledger.py).
   8 Close: rebuild = kit_wave.py private-spec --goal route (copies wave env) -> sign-off hook -> auto_export -> count (no new step); plan change -> adopt step emits a ROW-READY via tools/die_plan/row_gate.py (existing row path, no new gate).
   9 Dry-run until CORE autoloop.py is on main and families.json has >=1 adapter.
+- 2026-12-03 18:05 PST STATE ADMIT-TUNE-1 HOURLY kill report (earlyoom openroad/all, plan-guard SIGKILLs, median victim RSS):  intel1=0/0 guard=0 medRSS_GB=0; intel2=0/0 guard=0 medRSS_GB=0; epyc2=0/0 guard=0 medRSS_GB=0; epyc7=2/603 guard=1 medRSS_GB=0; epyc8=0/0 guard=0 medRSS_GB=0; epyc9=0/0 guard=0 medRSS_GB=0; epyc10=0/0 guard=0 medRSS_GB=0; TOTAL earlyoom=603 guard=1
