@@ -1034,13 +1034,14 @@ class PackGuard(unittest.TestCase):
             calls.append(args)
             return subprocess.CompletedProcess(args, 0, "", "")
 
-        def expired(cmd, **kwargs):
-            self.assertEqual(cmd[:4], ["timeout", "--kill-after=15s", "900s", "git"])
-            self.assertIsNone(kwargs["timeout"])
-            calls.append(cmd[4:])
-            return subprocess.CompletedProcess(cmd, 124, "", "")
+        def expired(cmd, timeout, **kwargs):
+            self.assertEqual(timeout, 900)
+            self.assertEqual(cmd[0], "git")
+            self.assertEqual(kwargs["cwd"], d)
+            calls.append(cmd[1:])
+            raise subprocess.TimeoutExpired(cmd, 900)
 
-        with patch.object(M, "git", side_effect=git), patch.object(M, "run", side_effect=expired), patch.object(M, "log"):
+        with patch.object(M, "git", side_effect=git), patch.object(M, "run_group", side_effect=expired), patch.object(M, "log"):
             M.pack_guard(d)
         shutil.rmtree(d)
         return [c[0] for c in calls]
@@ -1060,7 +1061,7 @@ class PackGuard(unittest.TestCase):
         from unittest.mock import patch
         d = self._packs(M.PACK_REPACK + 1)
         with patch.object(M, "live_pack_processes", return_value=[123]), patch.object(M, "git") as git, \
-                patch.object(M, "run") as repack, patch.object(M, "log"):
+                patch.object(M, "run_group") as repack, patch.object(M, "log"):
             M.pack_guard(d)
         git.assert_not_called()
         repack.assert_not_called()
@@ -1092,6 +1093,13 @@ class TickStall(unittest.TestCase):
         with self.assertRaises(subprocess.TimeoutExpired):
             M.run_group("sleep 30 & sleep 30", 1)
         self.assertLess(_t.time() - t0, 10)
+
+    def test_run_group_escalates_when_child_ignores_term(self):
+        import time as _t
+        t0 = _t.monotonic()
+        with self.assertRaises(subprocess.TimeoutExpired):
+            M.run_group("trap '' TERM; sleep 30 & wait", 0.2, term_grace=0.2)
+        self.assertLess(_t.monotonic() - t0, 5)
 
     def test_await_item_sets_a_slow_item_aside(self):
         import concurrent.futures as CF, threading
