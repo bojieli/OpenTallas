@@ -1,3 +1,4 @@
 - 2026-12-03 18:00 PST START: lane FRK-HOLDFLOW (K3): noprog watchdog HOLD-STALL on working pregrt_ff_hold + RSZ-0060 max buffer count.
 - 2026-12-03 18:15 PST DONE [FRK-HOLDFLOW] ot-push-main otpush-tolerant-swine-232706 on tolerant-swine: rc=0 after 0 s, ended 18:15:01, log none, cmd: ot-push-main --help
 - 2026-12-03 18:15 PST DONE [FRK-HOLDFLOW] ot-push-main otpush-tolerant-swine-239011 on tolerant-swine: rc=0 after 29 s, ended 18:15:35, log /srv/opentallas-scratch2/claude/FRK-HOLDFLOW/push1.out, cmd: ot-push-main 
+- 2026-12-03 18:19 PST DONE [FRK-HOLDFLOW] ot-push-main otpush-tolerant-swine-427832 on tolerant-swine: rc=0 after 17 s, ended 18:19:07, log none, cmd: ot-push-main 
