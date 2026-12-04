@@ -9,7 +9,7 @@ PLAN defaults to <request kit dir>/kit_plan.json (the die plan the kit was gener
          rst_n lockup included): remove the lockups and their HB4 pads (0 cycles).  Exactness: exact_check's netlist rule
          with exact_lockup.py on the kit's real bound RTL, liberty and SDC (fetched from the kit).  Lane constructs carry
          no netlist proof yet, so exact_check fails them (NO-STRUCTURAL).
-  lane   a PORT(in) / FF / MACRO stage on an input lane pad (u_bin_<bus> / u_lpad_<bus>): +n on every lane into that bus on
+  lane   a stage for a hop INSIDE an input lane pad chain (u_bin_<bus> / u_lpad_<bus> -> u_lpad_<bus>): +n on every lane into that bus on
          every instance (lane min_cycles).  Consumers (family level): plan latency table -> bind lane pads, LATCHECK,
          latency_consumers.  Die-level calendars belong to DIECOMP; this adapter states the lag and stops at the table.
   cb16   (QC) a lane stage into a cb* partition: applied only with its consumer, the CB16 phase re-solve (cb16.py /
@@ -56,27 +56,18 @@ def endpoints(bundle):
 
 
 def find_pad(q):
-    """-> (bus, after rank | None) for a bundle on an input lane pad, else None.  after = the failing hop's start rank
-    (-1 = in-boundary flop -> r[0])."""
+    """-> (bus, after rank | None) ONLY for a hop inside one input lane pad chain (u_bin_<bus> / u_lpad_<bus> rank ->
+    u_lpad_<bus> rank): a new pad rank splits that hop and nothing else.  A path that leaves the pad (u_lpad.q -> a rank
+    of the partition), or that ends before it (input port -> landing ring / in-boundary flop), is NOT shortened by lane
+    latency: None.  after = the failing hop's start rank (-1 = in-boundary flop -> r[0])."""
     frm, to = endpoints(q['bundle'])
     mf, mt = PAD.search(frm), PAD.search(to)
-    if mt and mt.group(1) == 'lpad':
-        bus = mt.group(2)
-        if mf and mf.group(2) == bus:
-            if mf.group(1) == 'bin':
-                return bus, -1
-            return bus, (int(mf.group(3)) if mf.group(3) is not None else worst_rank(q, bus))
-        return bus, None
-    if mf:
-        return mf.group(2), (int(mf.group(3)) if mf.group(1) == 'lpad' and mf.group(3) is not None else None)
-    if mt:
-        return mt.group(2), None
-    if q['family'] == 'PORT' and q['ask'].get('side') == 'in':
-        for k in ('from', 'to'):
-            e = q['bundle'].get(k) or {}
-            if not e.get('inst') and e.get('pin_or_port'):
-                return re.sub(r'\[.*$', '', e['pin_or_port']), None
-    return None
+    if not (mf and mt and mt.group(1) == 'lpad' and mf.group(2) == mt.group(2)):
+        return None
+    bus = mt.group(2)
+    if mf.group(1) == 'bin':
+        return bus, -1
+    return bus, (int(mf.group(3)) if mf.group(3) is not None else worst_rank(q, bus))
 
 
 def worst_rank(q, bus):
@@ -118,8 +109,9 @@ def decide(die, raw, type_id, q, cb16=False):
                                 'are generated (asked %s / %s)' % (fam, con))
     p = find_pad(q)
     if p is None:
-        return 'refuse', refuse(rid, 'NO-GENERATOR-KNOB: %s -> %s is not an input lane pad bundle; ranks inside the '
-                                'partition need their own RTL / seat row' % (frm, to))
+        return 'refuse', refuse(rid, 'NO-GENERATOR-KNOB: %s -> %s is not a hop inside one input lane pad chain; added lane '
+                                'latency does not shorten it, and ranks inside the partition need their own RTL / seat row'
+                                % (frm, to))
     bus, after = p
     if bus not in {b['name'] for b in t.get('buses', []) if b.get('dir') == 'in'}:
         return 'refuse', refuse(rid, 'NO-GENERATOR-KNOB: %s has no input bus %s' % (type_id, bus))

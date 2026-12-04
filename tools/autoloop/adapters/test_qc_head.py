@@ -99,6 +99,18 @@ class QcHead(unittest.TestCase):
             self.assertEqual(again, new)
             self.assertTrue(rep['skipped'])
 
+    def test_paths_that_leave_or_precede_the_pad_are_not_lane_stages(self):
+        leave = one('r1', 'u_bound.u_lpad_b_i.q[0]$_DFF_P_', 'u_bound.u_u_core_rank.q')             # pad -> internal rank
+        land = one('r2', '', 'u_bound.u_cland_b_i/u_ring.sd_c', family='PORT', ask={'stages': 1, 'side': 'in'})
+        land['bundle']['from']['pin_or_port'] = 'b_i'                                             # port -> landing ring
+        binp = one('r3', 'u_bound.u_bin_b_i/q[0]', 'u_bound.u_ist_x_0/q')                          # boundary flop -> station
+        for q in (leave, land, binp):
+            self.assertIsNone(dieplan.find_pad(q), q['id'])
+        got = self.apply(qc.DIE, 'slx', [leave, land, binp])['results']
+        self.assertEqual({x['status'] for x in got}, {'REFUSED'})
+        self.assertTrue(all(x['reason'].startswith('NO-GENERATOR-KNOB') for x in got))
+        self.assertEqual(dieplan.find_pad(one('r4', 'u_bound.u_bin_b_i/q[0]', 'u_bound.u_lpad_b_i.r[0][0]')), ('b_i', -1))
+
     def test_whole_array_bundle_takes_the_rank_of_the_worst_path(self):
         q = one('r1', 'u_bound.u_lpad_b_i.r', 'u_bound.u_lpad_b_i.r')
         q['bundle']['from']['pin_or_port'], q['bundle']['to']['pin_or_port'] = 'QN', 'D'
