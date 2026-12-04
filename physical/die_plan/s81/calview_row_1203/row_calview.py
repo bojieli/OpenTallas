@@ -22,6 +22,12 @@ for name, only in (("ot_s81_sstn_base566", None), ("ot_s81_sstn_payload536", "st
     side = json.loads((dst / "station_depth.json").read_text())
     for n, s in side["view_lib_sha256"].items():
         assert hashlib.sha256((dst / n).read_bytes()).hexdigest() == s, ("sidecar does not cover the tree lib", name, n)
+dst = Path.cwd() / C / "dsfd_qbank_S_prov_1101"
+side = json.loads((HERE / "qbank_S_station_depth.json").read_text())
+for n, s in side["view_lib_sha256"].items():
+    assert hashlib.sha256((dst / n).read_bytes()).hexdigest() == s, ("sidecar does not cover the tree lib", "dsfd_qbank_S", n)
+if not (dst / "station_depth.json").exists():
+    shutil.copyfile(HERE / "qbank_S_station_depth.json", dst / "station_depth.json")
 man = json.loads((HERE / "views/ot_s81_sstn_base566/MANIFEST.json").read_text())
 for n, s in man["files"].items():
     assert hashlib.sha256((Path.cwd() / C / "ot_s81_sstn_base566" / n).read_bytes()).hexdigest() == s, n
