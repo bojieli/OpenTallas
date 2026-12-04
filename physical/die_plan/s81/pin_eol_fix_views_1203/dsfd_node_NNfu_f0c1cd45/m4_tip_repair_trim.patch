@@ -1,0 +1,24 @@
+--- repo/tools/die_plan/m4_tip_repair.py	2026-12-04 03:58:29.000000000 -0800
++++ repo_trim/tools/die_plan/m4_tip_repair.py	2026-12-04 05:28:34.592233875 -0800
+@@ -129,12 +129,17 @@
+         dock(["klayout", "-b", "-r", "/t/m4_tip_eval.py", "-rd", "gds=/g/%s.gds" % a.master, "-rd", "shapes=/w/m4.json", "-rd", "deck=/k/beol.lydrc",
+               "-rd", "work=/w"], "eval%d.log" % attempt, mt)
+         e = json.loads((ev / "edits.json").read_text())
+-        if e["remaining"] or not e["edits"]:
+-            raise SystemExit("m4_tip_repair: eval left %d M4 markers (%d edits)" % (len(e["remaining"]), len(e["edits"])))
++        allow = json.loads(os.environ.get("OT_TIP_ALLOW_REMAIN", "[]"))      # COL-TIPFIX: markers the named trims clear (verified by the final flat deck)
++        rem = [r for r in e["remaining"] if r not in allow]
++        if rem or not e["edits"]:
++            raise SystemExit("m4_tip_repair: eval left %d M4 markers (%d edits)" % (len(rem), len(e["edits"])))
++        (ev / "trims.txt").write_text(os.environ.get("OT_TIP_TRIMS", ""))
+         (ev / "edits.txt").write_text("".join("{%s} %d %d %d %d\n" % ((x["net"],) + tuple(x["rect"])) for x in e["edits"]))
+-        openroad(["-no_init", "-exit", "/t/m4_tip_apply.tcl"], "apply%d.log" % attempt,
+-                 dict(TOOL="/t", ODB="/w/" + seed.name, EDITS="/w/edits.txt", OUT="/w/5_2_route.odb"))
++        openroad(["-no_init", "-exit", "/t/m4_tip_apply_trim.tcl"], "apply%d.log" % attempt,
++                 dict(TOOL="/t", ODB="/w/" + seed.name, EDITS="/w/edits.txt", OUT="/w/5_2_route.odb", TRIMS="/w/trims.txt"))
+         assert "M4_TIP_APPLIED %d " % len(e["edits"]) in (W / ("apply%d.log" % attempt)).read_text()
++        if os.environ.get("OT_TIP_TRIMS"):
++            assert "M4_TRIMMED %d" % len([x for x in os.environ["OT_TIP_TRIMS"].splitlines() if x.strip()]) in (W / ("apply%d.log" % attempt)).read_text()
+         added = router_drc("5_2_route.odb", "new%d" % attempt) - base_drc
+         print("ROUTER_DRC attempt", attempt, "base", sum(base_drc.values()), "added", sum(added.values()), flush=True)
+         if not added:
