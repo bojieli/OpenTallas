@@ -33,9 +33,13 @@ Refusals (only while the kit has no 3_place.odb: a kit already past place gets a
     "read by nothing".  A knob gen_phys TRANSLATES into another config line (gen_phys.ENV_CONFIG_FORMS: OT_GRT_CONG_ITERS ->
     GLOBAL_ROUTE_ARGS ... -congestion_iterations N) is checked in that form first: line present (or a no-op value) = consumed,
     line missing = FAIL.  Keys consumed elsewhere by design are declared in the spec (ab.env_only = [...]); run-item prints the verdict.
+source "tile-spec" (REDESIGN-COL 12-03): a hand-composed tile kit (no bind, not a wave die item).  The record names a reference
+WAVE kit record {reference: {file, sha256}}; its wave_env must be exactly that record's env, env may differ only on plan-derived
+or declared A/B keys, gen_args differences need gen_args_why.  Anything else is refused like a hand-built kit.
 Only exit 14 refuses; a crash of this checker (any other rc) never stops the kit.
 """
 import base64
+import hashlib
 import json
 import os
 import re
@@ -208,7 +212,11 @@ def judge(rec, config_text, placed=False, kit_path=""):
                "`kit_wave.py private-spec DIE ITEM [--plan P] [--tree T] [--overlay O]` + `kit_wave.py run-item SPEC`")
         return _soft(placed, [why])
     src = rec.get("source")
-    if src not in ("wave", "private-spec"):
+    if src == "tile-spec":                               # REDESIGN-COL: hand-composed tile kit, judged against a pinned wave kit record
+        why = tile_spec_reference(rec)
+        if why:
+            return _soft(placed, [f"ENV-PROVENANCE FAIL: tile-spec: {why}"])
+    if src not in ("wave", "private-spec", "tile-spec"):
         return _soft(placed, [f"ENV-PROVENANCE FAIL: source {src!r}: run-item on a spec that is neither a wave attempt nor a private-spec output "
                               f"(a copied spec.json carries an old env); make one with `kit_wave.py private-spec`"])
     allowed = set(PLAN_DERIVED_KEYS) | set(rec.get("plan_derived") or [])
@@ -245,7 +253,7 @@ def judge(rec, config_text, placed=False, kit_path=""):
                 lines.append(f"ENV-PROVENANCE FAIL: copied wave kit (record written in {copied}) with config.mk OT_* exports edited after run-item "
                              f"(a hand-built kit): {', '.join(cd[:12])}; build private kits with `kit_wave.py private-spec` + `run-item`")
             else:
-                lines.append(("ENV-PROVENANCE FAIL" if src == "private-spec" else "ENV-PROVENANCE NOTE")
+                lines.append(("ENV-PROVENANCE FAIL" if src in ("private-spec", "tile-spec") else "ENV-PROVENANCE NOTE")
                              + ": config.mk OT_* exports changed after run-item recorded them (hand edit?): " + ", ".join(cd[:12]))
         elif copied:
             lines.append(f"ENV-PROVENANCE NOTE: kit copied from {copied} (config.mk unchanged)")
@@ -255,6 +263,31 @@ def judge(rec, config_text, placed=False, kit_path=""):
     lines.insert(0, f"ENV-PROVENANCE PASS: source {src} {rec.get('die')}/{rec.get('item')} env=wave"
                  + (f"+{len(diff)}({','.join(diff[:8])})" if diff else "") + (f" A/B {n} key(s): {ab.get('why')}" if n else ""))
     return True, lines
+
+
+def tile_spec_reference(rec):
+    """'' when rec['wave_env'] is exactly the env of the wave record named by rec['reference'] = {file, sha256}, that record
+    is a wave record, and every declared env difference carries a reason; else why not.  gen_args differences must be listed."""
+    ref = rec.get("reference") or {}
+    txt = _read(str(ref.get("file") or ""))
+    if txt is None:
+        return "reference wave record not readable"
+    if hashlib.sha256(txt.encode()).hexdigest() != ref.get("sha256"):
+        return "reference wave record sha256 differs"
+    try:
+        w = json.loads(txt)
+    except ValueError:
+        return "reference wave record is not JSON"
+    if w.get("source") != "wave" or not w.get("env"):
+        return "reference is not a wave record"
+    if (rec.get("wave_env") or {}) != w["env"]:
+        return "wave_env is not the reference record's env"
+    dropped = set(w.get("gen_args") or []) ^ set(rec.get("gen_args") or [])
+    if dropped and not str(rec.get("gen_args_why") or "").strip():
+        return "gen_args differ from the reference without gen_args_why: " + " ".join(sorted(dropped))[:300]
+    if list(rec.get("wave_gen_args") or []) != list(w.get("gen_args") or []):
+        return "wave_gen_args is not the reference record's gen_args"
+    return ""
 
 
 def copied_from(rec, kit_path):
