@@ -1,0 +1,9 @@
+- 2026-12-03 23:48 PST INVENTORY [CLK-APPLY -> STRATEGY, COORD, CORE-CLK-COMP, FUND-CLOCK] report-only, probes 23:30-23:50 PST. NOTHING applied: no kit changed, no CTS re-run, no job submitted (STRATEGY change of order). TSV lanes/handoff/CLK-APPLY/INVENTORY.tsv (host, kit dir, stage DB, owner, OT_CORE_LAT, FF file, tool status). Check = core_clock_comp.py @92df0ae6656, never writes. All MEASURED (files read); "kit" = kit dir.
+  PRE-CTS, live, with hard cores: 186 kits / 170 types (S81 127/116, KV 39/36, QC 9/8, HEAD 1, private containers 10/9). Failing setup/hold after CTS+: 57 types (S81 33, KV 18, QC 6), all with 3_place + 4_cts on disk (12 also 5_route).
+  Offset today: OT_CORE_LAT on in every kit read (off: 0); tool reports 0 ZERO and 0 MISSING cores. So "zero offset" is not the state; SDC early tap rows are extra where early_ps > 0.
+  Kits flagged pre-CTS: S81 127/127, KV 1/39, QC 6/9, HEAD 1/1, private 5/10. Failing set: S81 27/33 (4 UNKNOWN), KV 1/18, QC 4/6. Nearly all flags are ETM_MAX (legacy extremum): S81 pre-CTS cores ETM_MAX 3610 / OK 1737 / DECLARED 861 (declared leads, never changed).
+  STALE (outside lib min..max +-15) cores: pre-CTS only private kits (10 cores); failing QC 5, S81 12 cores. KV and S81 pre-CTS: 0. Kit names in the TSV (tool_counts).
+  core_latency_ff.txt present: S81 pre-CTS 0/127 (TT-only balancing), failing S81 6 yes / 23 no / 4 UNKNOWN; KV pre-CTS 33/39, failing 16/18; QC pre-CTS 1/9, failing 0/6.
+  Pre-CTS no-latency condition (early tap port, FUND-KVPV knob): pre-CTS kits S81 119, KV 38, QC 9, private 9; failing S81 26, KV 17, QC 6.
+  Not covered: 21 live autopilot jobs with no readable kit yet (WAIT-PARENT/GEOM/PATH-GATE; 7 of them HBM) = UNKNOWN. QC kits without hard cores excluded.
+  NEXT: no controlled pair (census shows no setup or hold gain for any type so far). If FUND-CLOCK posts a gaining type: one private-copy off/on CTS pair for it, not on epyc13. Nothing running.
