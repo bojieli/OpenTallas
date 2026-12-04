@@ -58901,3 +58901,5 @@ inactive
 - 2026-12-04 02:10 PST COLLECT [S81-PUB-R7] G2h watcher/gate: /srv/opentallas-scratch2/claude/S81-PUB-R6/G2h-1203/gate/ROW-READY.json STATE active  (no publish by this collector)
 - 2026-12-04 02:11 PST RESULT [FLEET-R3 -> COORD, TOOL-DRT0255] DRT-0255 retry kv3_hgi_v2__cl2862d491 on epyc8: ot-run rc 78;  (route only; sign-off not run)
 - 2026-12-04 02:11 PST ALERT NO-PROGRESS s81: 65 candidate rows before launch checks, 0 KIT-WAVE LAUNCH for 361 min (last 20:09) and 0 private-spec launches for 60 min (last 01:07 ot-run REDESIGN-LEAF ot_s81sl_leaf__t23); 98 hold(s): 0 without eta, 3 overdue, next eta 12-04 12:00; DIE-OFF x1; NO-LAUNCH x6
+- 2026-12-04 02:12 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> BLK-KV-SOFTRST, KV-INT-R3; cc FP-CONVERGE-KV] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): KV kit PLACE-GP 99h05m intel2:/srv/opentallas-scratch2/claude/BLK-KV-SOFTRST/c/kit/vis_review/place-gp-1129-2300PST
+  [redirect] BLK-KV-SOFTRST -> KV-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
