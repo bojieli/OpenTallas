@@ -112,11 +112,11 @@
   }
  },
  "types_view_backed": 13,
- "input_sha": "52b3239f1b7ccf4086adf87020dd77cbf0e3dbed0f651e2f7fe68888d63066bc",
+ "input_sha": "84bb950e73d1a7abd587e34a93f11651975c03f3777868d6369f08ba0da45f6a",
  "unbound_ports": 0,
  "floorplan_tree": {
   "instance_tokens": 359,
-  "gaps": 71,
+  "gaps": 57,
   "free_offset_instances": 0
  },
  "floorplan_origin_mismatch": 0,
@@ -156,6 +156,67 @@
   ],
   "lock_leaf_fields": 447
  },
+ "reserved_sites_pass": {
+  "hd_tile": {
+   "stored": 6519,
+   "derived": 1293,
+   "exact": 1166,
+   "keep": 5353,
+   "drop": 127
+  },
+  "hd_serdes": {
+   "stored": 283,
+   "derived": 177,
+   "exact": 88,
+   "keep": 195,
+   "drop": 89,
+   "stays_carried": true
+  },
+  "hd_mesh": {
+   "stored": 298,
+   "derived": 298,
+   "exact": 287,
+   "keep": 11,
+   "drop": 11
+  },
+  "hd_lep0N_w": {
+   "stored": 106,
+   "derived": 100,
+   "exact": 50,
+   "keep": 56,
+   "drop": 50,
+   "stays_carried": true
+  },
+  "hd_lep0N": {
+   "stored": 303,
+   "derived": 213,
+   "exact": 134,
+   "keep": 169,
+   "drop": 79
+  },
+  "hd_spn_wshim_rx": {
+   "stored": 180,
+   "derived": 180,
+   "exact": 180,
+   "keep": 0,
+   "drop": 0
+  },
+  "hd_host_e": {
+   "stored": 46,
+   "derived": 46,
+   "exact": 46,
+   "keep": 0,
+   "drop": 0
+  },
+  "hd_host_w": {
+   "stored": 112,
+   "derived": 100,
+   "exact": 0,
+   "keep": 112,
+   "drop": 100,
+   "stays_carried": true
+  }
+ },
  "seed_groups": {
   "G00_labels": {
    "carry_leaf_fields": 0,
@@ -163,7 +224,7 @@
    "port_ids": 42
   },
   "G01_reserved_sites": {
-   "carry_leaf_fields": 31423
+   "carry_leaf_fields": 24907
   },
   "G02_landing_network": {
    "carry_leaf_fields": 8022
@@ -194,7 +255,7 @@
   },
   "G11_placement": {
    "carry_leaf_fields": 906,
-   "floorplan_tokens": 430,
+   "floorplan_tokens": 416,
    "core_place": 1466,
    "content_place": 8,
    "orient": 40
@@ -215,5 +276,5 @@
    "stations": 10
   }
  },
- "seed_carry_leaf_fields": 75219
+ "seed_carry_leaf_fields": 68703
 }

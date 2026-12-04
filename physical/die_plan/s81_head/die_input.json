@@ -7,6 +7,7 @@
   "tech": "asap7"
  },
  "policy": {
+  "seal_um": 103.68,
   "period_ps": 833,
   "setup_limit_ps": -42,
   "reach_um": 405.0,
@@ -3350,6 +3351,30 @@
      "sp5_xe_o_shim",
      "sp5_be_i_shim"
     ]
+   }
+  },
+  "reserved_sites": {
+   "types": {
+    "hd_tile": {
+     "layers": "M1-M4",
+     "stack_layers": null
+    },
+    "hd_mesh": {
+     "layers": "M1-M2",
+     "stack_layers": "M3-M7"
+    },
+    "hd_lep0N": {
+     "layers": "M1-M2",
+     "stack_layers": "M3-M7"
+    },
+    "hd_spn_wshim_rx": {
+     "layers": "M1-M2",
+     "stack_layers": "M3-M7"
+    },
+    "hd_host_e": {
+     "layers": "M1-M2",
+     "stack_layers": "M3-M7"
+    }
    }
   }
  },

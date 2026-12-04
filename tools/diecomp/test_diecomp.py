@@ -14,6 +14,7 @@ import extract as X  # noqa: E402
 import floorplan as FPL  # noqa: E402
 import input as I  # noqa: E402
 import landing as L  # noqa: E402
+import reserved as R  # noqa: E402
 
 ROOT = HERE.parents[1]
 TINY = ROOT / "tools/die_plan/examples/tiny_plan.json"
@@ -101,3 +102,21 @@ def test_landing_crossings_and_stale_lock():
     assert table["count_aligned"]["ports"] == {"p0": {"sched_lat": 2}}
     with pytest.raises(ValueError, match="stale"):
         L.table(plan, dict(regions={}), lock)
+
+
+def test_reserved_sites_split_and_apply_reproduce_the_stored_list():
+    row = lambda x: dict(kind="die_clock_tree", rect_um=[x, 0, x + 1, 1], route_layers="M1-M2")  # noqa: E731
+    stored, derived = [row(0), row(2), row(4)], [row(2), row(6)]
+    keep, drop, hit = R.split(stored, derived)
+    assert (hit, keep, drop) == (1, [row(0), row(4)], [row(6)])
+    plan = {"partition_types": {"t": {"clock": {}}}}
+    R.apply(plan, {"t": derived}, {"types": {"t": {}}}, {"t": keep}, {"t": drop})
+    assert plan["partition_types"]["t"]["clock"]["reserved_sites_um"] == sorted(stored, key=R.key)
+
+
+def test_reserved_sites_refuses_a_tree_that_changed(tmp_path):
+    tree = tmp_path / "tree.json"
+    tree.write_text("{}")
+    lock = dict(schema=R.LOCK_SCHEMA, tree=dict(locator=str(tree), sha256="0" * 64))
+    with pytest.raises(ValueError, match="re-lock"):
+        R.derive({}, {"types": {}}, lock)

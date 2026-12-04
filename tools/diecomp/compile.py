@@ -710,7 +710,7 @@ def apply_carry(plan, ops):
     return plan
 
 
-def compile_die(inp, seed=None, root=None, carry=True, plan_path=None, lock=None):
+def compile_die(inp, seed=None, root=None, carry=True, plan_path=None, lock=None, clock_lock=None):
     """-> (plan, lag, report, Die).  Raises CompileError / FloorplanError.  plan_path: where the plan's relative view
     / pin-table files resolve (schema.Plan)."""
     root = Path(root or HERE.parents[1])
@@ -740,6 +740,15 @@ def compile_die(inp, seed=None, root=None, carry=True, plan_path=None, lock=None
         net, landing_report = L.network(D.plan, land, lock, plan_path)
         D.plan["clock"].setdefault("landing_network", {}).update(net)
         apply_carry(D.plan, late)
+    sites = inp["clock"].get("reserved_sites") if clock_lock else None
+    sites_report = None
+    if sites:                                           # after the clock: reserve the die clock cells' sites
+        import reserved as R
+        derived = R.derive(D.plan, sites, clock_lock, plan_path)
+        R.apply(D.plan, derived, sites, D.seed.get("reserved_keep"), D.seed.get("reserved_drop"))
+        sites_report = dict(types=len(sites["types"]), derived=sum(map(len, derived.values())),
+                            seed_keep=sum(map(len, (D.seed.get("reserved_keep") or {}).values())),
+                            seed_drop=sum(map(len, (D.seed.get("reserved_drop") or {}).values())))
     carried_latency = any(op[1][0] == "latency" for op in ops)
     if carried_latency:                                 # latency is never carried: recomputed on the final plan
         raise CompileError("seed carries latency fields: latency is compiler output only")
@@ -748,7 +757,7 @@ def compile_die(inp, seed=None, root=None, carry=True, plan_path=None, lock=None
                   compiler_constants=D.k, partitions=len(D.plan["partitions"]), types=len(D.plan["partition_types"]),
                   ports=len(D.plan["ports"]), lanes=len(D.plan["lanes"]), seed_counts=seed_counts(D.seed),
                   pin_windows_auto=len(D.allocated), pin_conflicts=[list(map(str, x)) for x in D.conflicts],
-                  slot_conflicts=[list(x) for x in D.slot_conflicts], stations_resized=resized, landing=landing_report)
+                  slot_conflicts=[list(x) for x in D.slot_conflicts], stations_resized=resized, landing=landing_report, reserved_sites=sites_report)
     return D.plan, lag, report, D
 
 
@@ -797,6 +806,8 @@ def seed_counts(seed):
         c[k] = len(seed.get(k, []))
     c["stations"] = sum(len(v) for v in (seed.get("stations") or {}).values())
     c["core_place_insts"] = sum(len(v.get("insts", {})) for v in seed.get("core_place", {}).values())
+    for k in ("reserved_keep", "reserved_drop"):
+        c[k] = sum(len(v) for v in (seed.get(k) or {}).values())
     c["carry_ops"] = len(seed.get("carry", []))
     c["carry_leaf_fields"] = sum(leaves(op[2]) if op[0] == "set" else 1 for op in seed.get("carry", []))
     return c
@@ -816,6 +827,7 @@ def main(argv=None):
     ap.add_argument("--no-seed", action="store_true")
     ap.add_argument("--no-carry", action="store_true", help="compile without the carried state (measurement)")
     ap.add_argument("--lock", help="measured count-align solve (default: <input dir>/diecomp/count_align.lock.json)")
+    ap.add_argument("--clock-lock", help="die clock tree lock (default: <input dir>/diecomp/die_clock.lock.json)")
     ap.add_argument("--views", action="append", default=[])
     ap.add_argument("--tools", help="tools/die_plan that matches the die's plan schema")
     ap.add_argument("--plan-root", help="plan path whose directory resolves relative pin tables")
@@ -841,7 +853,12 @@ def main(argv=None):
         lock = read_json(lp) if lp.is_file() else None
         if inp["clock"].get("landing") and lock is None:
             raise CompileError(f"die declares clock.landing but there is no count-align lock at {lp}")
-        plan, lag, report, _ = compile_die(inp, seed, a.root, carry=not a.no_carry, plan_path=a.plan_root, lock=lock)
+        cp = Path(a.clock_lock) if a.clock_lock else Path(a.input).parent / "diecomp" / "die_clock.lock.json"
+        clock_lock = read_json(cp) if cp.is_file() else None
+        if inp["clock"].get("reserved_sites") and clock_lock is None:
+            raise CompileError(f"die declares clock.reserved_sites but there is no die clock lock at {cp}")
+        plan, lag, report, _ = compile_die(inp, seed, a.root, carry=not a.no_carry, plan_path=a.plan_root, lock=lock,
+                                           clock_lock=clock_lock if not a.no_carry else None)
     except (CompileError, FPL.FloorplanError, I.InputError) as exc:
         print(f"diecomp FAIL: {exc}")
         return 1
