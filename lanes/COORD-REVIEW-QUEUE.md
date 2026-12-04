@@ -59534,3 +59534,5 @@ FAILED [AUTOPILOT 12e65826063a] 2026-12-04 03:20:09 PST AUTOPILOT -> KIT-WAVE-3:
   [redirect] KV-OWN-RSTREACH -> KV-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-04 04:10 PST HOST-UP epyc8 after 10 min
 - 2026-12-04 04:11 PST HOST-UP epyc13 after 6 min
+- 2026-12-04 04:11 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> KV-PHYS-R4, KV-INT-R3; cc FP-CONVERGE-KV] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): KV kv3_hub_Eo PLACE-GP 18h05m epyc9:/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100h-c3-1201/private/KV-PHYS-R4/kv3_hub_Eo_1203062413/gen/kv3_hub_Eo/vis_review/place-gp-1203-1000PST
+  [redirect] KV-PHYS-R4 -> KV-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
