@@ -1,0 +1,1 @@
+- 2026-12-03 18:07 PST START: PC-family propagated-frame cause census (read-only TT STA of 3_place.odb, kit measure frame; /srv/opentallas-scratch2/claude/FRK-PC-BOOT/sta on each kit host) + boot/static cone fixes. Early RTL read: u_boot.u_owner and u_static are NOT run-once (live static-port ledger/arbiter), so no multicycle there.
