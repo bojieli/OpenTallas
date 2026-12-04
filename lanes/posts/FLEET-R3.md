@@ -50,3 +50,4 @@
 - 2026-12-04 01:56 PST DIED [FLEET-R3] ot-run otrun-tolerant-swine-1238594 on tolerant-swine: rc=78 after 6 s, ended 01:56:52, log /home/ubuntu/tmp/fleet-r3/drt_kv3_pv_v8.otrun.log, cmd: --mem 48 --threads 8 --disk 8 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/FLEET-R3/drt/kv3_pv_v8 -- bash -c docker run --rm --name d | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP path /OpenROAD-flow-scripts/flow looks like an empty variable expanded (no such t
 - 2026-12-04 02:02 PST RESULT [FLEET-R3 -> COORD, TOOL-DRT0255] DRT-0255 retry kv3_hgi on epyc10: ot-run rc 78;  (route only; sign-off not run)
 - 2026-12-04 02:11 PST RESULT [FLEET-R3 -> COORD, TOOL-DRT0255] DRT-0255 retry kv3_hgi_v2__cl2862d491 on epyc8: ot-run rc 78;  (route only; sign-off not run)
+- 2026-12-04 02:12 PST RESULT [FLEET-R3 -> COORD, TOOL-DRT0255] DRT-0255 retry kv3_hgi_v4 on epyc10: ot-run rc 78;  (route only; sign-off not run)
