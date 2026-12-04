@@ -59558,3 +59558,11 @@ FAILED [AUTOPILOT 12e65826063a] 2026-12-04 03:20:09 PST AUTOPILOT -> KIT-WAVE-3:
   [redirect] QC-ALLFIX -> QC-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-04 12:12 ROUTE-DONE [REDESIGN-COL/BFTILE-X, sonnet review] epyc7 bftile/gen3 rc 0 host loved-redfish end 2026-12-04 12:11:40 UTC 
 - 2026-12-04 04:13 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> QC-INT-R3; cc FP-CONVERGE-QC] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): QC tt_ctlm PLACE-GP 74h35m epyc13:/srv/opentallas-scratch2/claude/QC-INT-R3/tt_proof2_b7d798867af6/route/gen/tt_ctlm/vis_review/place-gp-1201-0130PST
+- 2026-12-04 PST PLANNER P1 BFTILE: sign-off finished (rc 0, NOT SIGNED). TT +185.23, FF hold +2.96, route DRC 0, antenna 0, PG 17 macros with 0 open, pins 1228/1228. Only merged DRC fails, with 779 markers:
+  - SHORT.M4 318: the same-pin PIN-EXTEND artifact. Diagnosed by S81-MDRC 12-02 and waived 12-01; the witness needs the 3 missing core ODBs.
+  - M4.S.5 390 and M5.S.5 50: core-internal patch-tip projections. Fix: rebind to the tip-repaired views (m4_tip_repair.py 91c6fe9070d; NNfd 4bcf0ec3316b, LLd 625a3c960387) and re-run merged DRC only. No parent re-route.
+  - V4 15 and others 6: still to classify.
+  The ETILE takes the same rebind before routing. e13 control/data depth: the tile equals the as-built netlist, so the lock-step mismatch lives only in the station-stage generator (SEATFIX).
+- KV: the two ownerless KV-PUB-R4 hg kits (TT -279/-395 at CTS, superseded) were cancelled by KV-SPREAD-PREP. QC glue kit replicated to 5 hosts.
+- 2026-12-04 04:13 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> QC-R3-FW, QC-INT-R3; cc FP-CONVERGE-QC] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): QC slw_fw_v3 PLACE-GP 103h05m epyc13:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qc_2100_combined_77f2_1126/private/QC-R3-FW/slw_fw_v3_1130033319/gen/slw_fw_v3/vis_review/place-gp-1129-2100PST
+  [redirect] QC-R3-FW -> QC-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
