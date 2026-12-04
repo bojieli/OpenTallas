@@ -1428,3 +1428,7 @@
   NO-PROGRESS epyc9 s81_c085 drt stage 50.3 h job 50.3 h: no new meaningful log line for 20.3 h; last: elapsed time = 24:05:24, memory = 115066.14 (MB).
   NO-PROGRESS epyc13 cbn_q01__cldd6ea846 signoff stage 1.1 h job 1.1 h: empty log, cpu idle (hung)
   NO-PROGRESS epyc13 cbn_q01__cldd6ea846 signoff stage 1.1 h job 1.1 h: empty log, cpu idle (hung)
+- 2026-12-03 23:23 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-03 23:22 PST: 278 running jobs, PROGRESSING 244, PLATEAU 7, SLOW 24, NO-PROGRESS 3 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS intel2 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 55.4 h job 57.9 h: no new meaningful log line for 55.4 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS intel2 svc_hi_dsdv_svc_rs__t6 3_5_place_dp stage 54.6 h job 57.7 h: no new meaningful log line for 54.6 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc9 s81_c085 drt stage 51.3 h job 51.3 h: no new meaningful log line for 20.3 h; last: elapsed time = 24:05:24, memory = 115066.14 (MB).
