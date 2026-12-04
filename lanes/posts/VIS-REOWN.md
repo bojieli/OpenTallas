@@ -10847,3 +10847,5 @@
   [redirect] TOOL-STAGEBAL -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-04 08:20 PST REVIEW NEEDED [VIS-REOWN -> QC-FIX, FP-CONVERGE-QC, QC-INT-R3; cc STAGE-PLATEAU] Landed render(s) with no verdict after 30 min. Please spawn your own Fable/Opus review now and append the verdict row to lanes/VIS-QUEUE.tsv (same kit + checkpoint): ? sle_ctl__cla4f6f12f PLACE-GP render epyc7:/srv/opentallas-scratch2/claude/QC-FIX/SLECTL/full_1203/gen/sle_ctl__cla4f6f12f/vis_review/place-gp-1204-0745PST (35 min)
   [redirect] FP-CONVERGE-QC -> QC-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-04 08:20 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> TOOL-WIREPIPE, COORD; cc FP-CONVERGE-KV] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): KV kv3_pv_v4 PLACE-GP 128h05m epyc9:/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-D28/items/kv3_pv_v4/attempt_2/gen/kv3_pv_v4/vis_review/place-gp-1129-0000PST
+  [redirect] TOOL-WIREPIPE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
