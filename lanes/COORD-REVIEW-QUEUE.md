@@ -59328,3 +59328,4 @@ FAILED [AUTOPILOT 12e65826063a] 2026-12-04 03:20:09 PST AUTOPILOT -> KIT-WAVE-3:
    "path": "/srv/opentallas-scratch2/claude/SVC-SCHED/ADOPT/gate-1203/row_svc_tornpad.py",
    "args": "{in} {out} {report}",
    "sha256": "9bd6  -> adopt ONE event only on PASS
+- 2026-12-04 03:30 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: S81 ot_s81sl_leaf__t12 PLACE-GP owner BLK-S81-LPADRST (60 min since queued, epyc13). 
