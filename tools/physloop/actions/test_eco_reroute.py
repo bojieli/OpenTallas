@@ -50,3 +50,8 @@ def test_apply_refuses(tmp_path, cls, why):
     assert E.main(["apply", "--request", str(tmp_path / "r.json"), "--out", str(tmp_path / "o")]) == 3
     r = json.loads((tmp_path / "o" / "phys_response.json").read_text())["results"]
     assert r[0]["status"] == "REFUSED" and r[0]["reason"].startswith(why)
+
+
+def test_still_there():
+    m = E.parse_markers(RPT)
+    assert E.still_there(m, m[:1]) == m[:1] and E.still_there(m, []) == []

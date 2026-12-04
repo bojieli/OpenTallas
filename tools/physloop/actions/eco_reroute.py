@@ -11,7 +11,9 @@ The input is never modified.  Everything is a report: no gate, no publication, n
   eco_reroute.py apply    --request phys_request.json --out DIR      (PHYSLOOP registry contract; exit 0 applied, 3 refused)
   eco_reroute.py verify   --db SEED.odb --edited E.odb --work DIR                              (control (a) / (b))
   eco_reroute.py plant    --db R.odb --work DIR                                                (control (b): planted short)
-exit 0 = 0 markers (verify: 0 added) / request written or none needed, 1 = markers remain (STUCK) / added (apply: 3), 2 = error.
+pass = router DRVs 0, no marker added against the seed, no original marker left (post_edit_drc on a clean route reports a few
+standalone-only markers, so the full count alone cannot be 0).
+exit 0 = pass (verify: 0 added) / request written or none needed, 1 = markers remain (STUCK) / added (apply: 3), 2 = error.
 M4 deck line-end markers (merged_drc M4.S.3/4/5) are not router markers: that ladder is tools/die_plan/m4_tip_repair.py."""
 import argparse, collections, hashlib, json, os, re, shutil, subprocess, sys
 from pathlib import Path
@@ -68,7 +70,7 @@ class Kit:
         self.image = image or (eco_loop.kit_image(self.dir) if self.dir else "openroad/orfs:asap7lock")
         self.vars = {}
         if self.dir:
-            names = "FASTROUTE_TCL MIN_ROUTING_LAYER MAX_ROUTING_LAYER VIA_IN_PIN_MIN_LAYER VIA_IN_PIN_MAX_LAYER SET_RC_TCL RCX_RULES TC_LIB_FILES BC_LIB_FILES".split()
+            names = "FASTROUTE_TCL MIN_ROUTING_LAYER MAX_ROUTING_LAYER VIA_IN_PIN_MIN_LAYER VIA_IN_PIN_MAX_LAYER MIN_CLK_ROUTING_LAYER ROUTING_LAYER_ADJUSTMENT SET_RC_TCL RCX_RULES TC_LIB_FILES BC_LIB_FILES".split()
             sh = "source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1; for v in %s; do echo \"$v=$(make --no-print-directory -s -C /OpenROAD-flow-scripts/flow DESIGN_CONFIG=/work/config.mk print-$v 2>/dev/null | sed -n \"s/^$v *[:=] *//p\" | tail -n 1)\"; done" % " ".join(names)
             txt = subprocess.run(["docker", "run", "--rm", "--network", "none", "-v", "%s:/work:ro" % self.dir, self.image, "bash", "-lc", sh],
                                  capture_output=True, text=True, check=True).stdout
@@ -79,8 +81,9 @@ class Kit:
         if v.get("MIN_ROUTING_LAYER"):
             e.update(ER_MIN_LAYER=v["MIN_ROUTING_LAYER"], ER_MAX_LAYER=v["MAX_ROUTING_LAYER"], MIN_ROUTING_LAYER=v["MIN_ROUTING_LAYER"],
                      MAX_ROUTING_LAYER=v["MAX_ROUTING_LAYER"])
-        if v.get("FASTROUTE_TCL"):
-            e["ER_FASTROUTE_TCL"] = v["FASTROUTE_TCL"]
+        if v.get("FASTROUTE_TCL"):          # the variables a platform FASTROUTE_TCL reads (as eco2_run.sh)
+            e.update(ER_FASTROUTE_TCL=v["FASTROUTE_TCL"], MIN_CLK_ROUTING_LAYER=v.get("MIN_CLK_ROUTING_LAYER") or v.get("MIN_ROUTING_LAYER", "M2"),
+                     ROUTING_LAYER_ADJUSTMENT=v.get("ROUTING_LAYER_ADJUSTMENT", ""))
         a = []
         for k, f in (("VIA_IN_PIN_MIN_LAYER", "-via_in_pin_bottom_layer"), ("VIA_IN_PIN_MAX_LAYER", "-via_in_pin_top_layer")):
             if v.get(k):
@@ -94,8 +97,13 @@ def session(kit, db, out, mode, a, extra=None):
     out = Path(out).resolve()
     out.mkdir(parents=True, exist_ok=True)
     shutil.copy2(HERE / "eco_reroute.tcl", out / "eco_reroute.tcl")
+    shutil.copy2(HERE.parent.parent / "die_plan" / "clk_freeze.tcl", out / "clk_freeze.tcl")
     db = Path(db).resolve()
     env = dict(kit.env(), ER_DB="/db/" + db.name, ER_OUT="/out", ER_MODE=mode, ER_THREADS=str(a.threads), **(extra or {}))
+    sdc = Path(getattr(a, "sdc", None) or "")
+    if sdc.is_file() and kit.vars.get("TC_LIB_FILES") and mode not in ("facts", "plant"):
+        shutil.copy2(sdc, out / "kit.sdc")
+        env.update(ER_SDC="/out/kit.sdc", ER_LIBS=kit.vars["TC_LIB_FILES"])
     cmd = ["docker", "run", "--rm", "--network", "none", "--cpus=%s" % a.threads, "--memory=%sg" % a.mem, "--memory-swap=%sg" % a.mem,
            "--user", "%d:%d" % (os.getuid(), os.getgid()), "-v", "%s:/db:ro" % db.parent, "-v", "%s:/out" % out]
     if kit.dir:
@@ -111,6 +119,14 @@ def session(kit, db, out, mode, a, extra=None):
 
 def full_check(kit, db, a):
     return post_edit_drc.check(str(Path(db).resolve()), kit.image, str(a.threads), str(a.mem))
+
+
+def still_there(markers, originals):
+    """markers of a full check that sit on an original route marker (same layer, boxes intersect)"""
+    def hit(a, b):
+        p, q = a["bbox_um"], b["bbox_um"]
+        return a["layer"] == b["layer"] and p[0] <= q[2] and q[0] <= p[2] and p[1] <= q[3] and q[1] <= p[3]
+    return [m for m in markers if any(hit(m, o) for o in originals)]
 
 
 def totals(text):
@@ -210,25 +226,31 @@ def cmd_run(a):
         a.db = a.db or r["kit"]["db"]
         a.drc_rpt = a.drc_rpt or r["sensor"]["reports"][0]["path"]
         a.kit = a.kit or r["kit"]["dir"] or None
+    if a.kit and not a.sdc:
+        a.sdc = kit_files(a.kit)[2] or None
     before = sha(a.db)
     seed = work / "seed.odb"
     if not seed.is_file():
         shutil.copy2(a.db, seed)
     kit = Kit(a.kit, a.image)
-    seed_rpt = full_check(kit, seed, a)
-    (work / "seed_check.rpt").write_text(seed_rpt)
+    cached = work / "seed_check.rpt"          # of work/seed.odb, only ever written here: a re-run in the same --work keeps it
+    seed_rpt = cached.read_text() if cached.is_file() else full_check(kit, seed, a)
+    cached.write_text(seed_rpt)
     route_ms = parse_markers(Path(a.drc_rpt).read_text(errors="replace")) if a.drc_rpt else []
-    targets = route_ms + parse_markers(seed_rpt)
+    # the router's own report is the DRC of record; a standalone check_drc also marks same-net line ends on a clean route
+    # (post_edit_drc), so without a report the check's markers are the originals
+    originals = route_ms or parse_markers(seed_rpt)
+    targets = list(originals)
     res = {"seed": {"db": str(a.db), "sha": before, "route_report_markers": len(route_ms), "check_drc_markers": len(parse_markers(seed_rpt)),
                     "by_rule": totals(seed_rpt)}, "passes": []}
     print("SEED route report %d, check_drc %d %s" % (len(route_ms), len(parse_markers(seed_rpt)), totals(seed_rpt)), flush=True)
-    if not targets:
+    if not originals:
         status, reason = "ALREADY", "seed has 0 markers"
-    elif max(len(route_ms), len(parse_markers(seed_rpt))) > MAX_MARKERS:
+    elif len(originals) > MAX_MARKERS:
         status, reason = "REFUSED", "NOT-MY-CLASS"
     else:
         status, reason = "REFUSED", "STUCK"
-        best_db, best_n = seed, len(parse_markers(seed_rpt)) or len(route_ms)
+        best_db, best_n = seed, len(originals)
         for name, mode, margin in [x for x in LADDER if x[0] in a.rungs.split(",")]:
             d = work / ("rung_" + name)
             d.mkdir(exist_ok=True)
@@ -247,17 +269,20 @@ def cmd_run(a):
             added = drc_markers(new) - drc_markers(seed_rpt)
             dm = re.search(r"drvs (\d+)", p["session"])
             n, drvs = len(parse_markers(new)), int(dm.group(1)) if dm else -1
-            p.update(drt_drvs=drvs, check_drc_markers=n, added_vs_seed=sum(added.values()), by_rule=totals(new), edited=str(d / "edited.odb"))
+            added_n, orig_left = sum(added.values()), still_there(parse_markers(new), originals)
+            p.update(drt_drvs=drvs, check_drc_markers=n, added_vs_seed=added_n, original_left=len(orig_left), by_rule=totals(new), edited=str(d / "edited.odb"))
             (d / "in.odb").unlink()
-            print("RUNG %s: drt %d, check_drc %d, added vs seed %d | %s" % (name, drvs, n, sum(added.values()), p["session"]), flush=True)
-            if drvs == 0 and n == 0:
-                status, reason, best_db, best_n = "APPLIED", "0 markers at rung " + name, d / "edited.odb", 0
+            print("RUNG %s: drt %d, check_drc %d, added vs seed %d, original left %d | %s" % (name, drvs, n, added_n, len(orig_left), p["session"]), flush=True)
+            if drvs == 0 and added_n == 0 and not orig_left:
+                status, reason, best_db, best_n = "APPLIED", "0 route markers, 0 added at rung " + name, d / "edited.odb", 0
                 break
-            left = parse_markers(new) + parse_markers((d / "drt.rpt").read_text(errors="replace") if (d / "drt.rpt").is_file() else "")
+            drt_ms = parse_markers((d / "drt.rpt").read_text(errors="replace") if (d / "drt.rpt").is_file() else "")
+            left = drt_ms + still_there(parse_markers(new), originals) + parse_markers("".join(post_edit_drc.raw_entries(new, added)))
             if left:
                 targets = left
-            if max(n, drvs) < best_n:
-                best_db, best_n = d / "edited.odb", max(n, drvs)
+            score = max(drvs, len(orig_left) + added_n)
+            if score >= 0 and score < best_n:
+                best_db, best_n = d / "edited.odb", score
         res["best"] = {"db": str(best_db), "markers": best_n}
         if status != "APPLIED":
             rows = facts(kit, best_db, targets, work / "stuck_facts", a)
@@ -265,7 +290,7 @@ def cmd_run(a):
             reason = "STUCK: " + ", ".join("%s x%d" % kv for kv in collections.Counter(x["class"] for x in res["stuck"]).items())
     final = Path(res.get("best", {}).get("db", seed))
     if a.timing:
-        sdc = a.sdc or (str(Path(a.drc_rpt).parent / "5_1_grt.sdc") if a.drc_rpt and (Path(a.drc_rpt).parent / "5_1_grt.sdc").is_file() else "")
+        sdc = a.sdc or ""
         res["timing_info"] = {"basis": "kit SDC + in-session extraction, NOT sign-off", "seed": timing(kit, seed, sdc, work / "timing_seed", a)}
         if final != seed:
             res["timing_info"]["edited"] = timing(kit, final, sdc, work / "timing_edited", a)
