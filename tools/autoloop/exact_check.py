@@ -767,6 +767,14 @@ def check(ctx, only=None):
                 return dict(verdict='FAIL', errors=['ERROR: %s: %s' % (type(e).__name__, str(e)[:900])]), []
         if 'off_identity' in want:
             layers['off_identity'] = guard('off', lambda: (off_identity(ctx), []))[0]
+        reseat_only = bool(ctx.exact.get('x_reseat')) and not any(changes(e) for e in lags.values()) and ctx.resp.get('x_action') == 'reseat'
+        if ctx.exact.get('x_reseat'):                    # re-seat: netlist unchanged + legal seats (exact_reseat.py)
+            import exact_reseat as RX
+            for name, v, m in RX.layers(ctx):
+                layers[name] = v
+                muts += m
+        if reseat_only:                                  # nothing is added or delayed: no netlist retiming / consumer / bench
+            want = []
         for name, fn in (('structural', lambda: structural(ctx, lags)), ('consumers', lambda: consumers(ctx, lags))):
             if name in want:
                 layers[name], m = guard(name, fn)
@@ -816,6 +824,9 @@ def check(ctx, only=None):
     merr = [m for m in muts if m['verdict'] not in ('PASS', 'FAIL')]
     ok = not errs and layers and all(v['verdict'] == 'PASS' for v in layers.values()) and not merr
     verdict = 'CHECK-BLIND' if (blind or (ok and unobserved)) and not errs else ('PASS' if ok else 'FAIL')
+    if (verdict == 'FAIL' and not errs and not merr and not blind and layers.get('reseat_netlist', {}).get('verdict') == 'PENDING'
+            and all(v['verdict'] == 'PASS' for k, v in layers.items() if k != 'reseat_netlist')):
+        verdict = 'PENDING'                              # a check not run yet: never PASS, not a defect (DIECOMP v1.7)
     if layers.get('structural', {}).get('x_clock_untraced') and not errs:
         verdict = 'CHECK-BLIND'                          # a sink clock not proven to be the latch clock: nothing to judge by
     if only and verdict == 'PASS':

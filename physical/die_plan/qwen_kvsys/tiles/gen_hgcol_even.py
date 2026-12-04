@@ -30,6 +30,10 @@ GATHER = {2: ["u_hst2_g", "u_hst2_t1", "u_hst2_t2"], 3: ["u_hst3_g", "u_head2_u_
 RESULT = {2: ["u_hst2_s1", "u_hst2_s2"], 3: ["u_hst3_s1", "u_head2_u_fts"]}
 CORE_SITE = {0: (73.44, 17.28, "MX"), 2: (73.44, 388.8, "R0"), 4: (73.44, 656.64, "R0"), 6: (73.44, 941.76, "R0")}
 CLK_XY = (160.008, 630.024)
+# tap plan (DIECOMP v1.3b): soft taps in the gaps between the cores, one tap per nested core at its mid height
+SOFT_TAPS = {"clk": CLK_XY, "clk_t1": (160.008, 311.04), "clk_t2": (160.008, 908.28), "clk_t3": (160.008, 1337.04)}
+CORE_TAPS = {0: ("clk_c1", 30.024, 125.28), 2: ("clk_c2", 30.024, 496.8), 4: ("clk_c3", 30.024, 764.64),
+             6: ("clk_c4", 30.024, 1049.76)}
 VIEW = {"kv3_head_eighth_e0": "physical/die_plan/qwen_kvsys/hgclk_1030/views/kv3_head_eighth_e0",
         "kv3_head_eighth_e2": "physical/die_plan/qwen_kvsys/plan_of_record/views_e2s/kv3_head_eighth_e2",
         "kv3_head_eighth_e6": "physical/die_plan/qwen_kvsys/hgclk_1030/views/kv3_head_eighth_e6_37e42e90"}
@@ -94,6 +98,7 @@ def odd_driven(insts, head):
 
 def ports(var):
     p = [("clk", "input", 1), ("rel_i", "input", 1), ("strap_hid", "input", 2)]
+    p += [(n, "input", 1) for n in list(SOFT_TAPS)[1:] + [CORE_TAPS[k][0] for k in EVEN]]
     for k in ODD:
         for j in (0, 1):
             p.append((f"fk_e{k}_{j}_o", "output", G.FT))
@@ -163,7 +168,7 @@ def build(insts, stm, widths, text, var, gold=False):
                 e = "2'b" + re.search(rf"parameter \[1:0\] {p} = 2'b([01]{{2}})", text).group(1)
             elif mod == "ot_dp_rtail" and port == "d":
                 assert e == "ri_head2_u_score_rst_n_q[0]", (n, e)
-                e = "rel_i" if gold else "rel_q"
+                e = "rel_i" if gold else f"rl_{n}"
             else:
                 def sub(m):
                     name, rng = m.group(1), m.group(2) or ""
@@ -218,21 +223,38 @@ def tile_rtl(insts, stm, widths, text, var):
          "    parameter integer MUT = 0    // negative controls of the exactness bench only", ") ("]
     s.append(",\n".join(G.decl(*p) for p in port_list))
     s.append(");")
-    s.append("    // own reset: one face flop, then D=2 tails (the flat D=3 release edge)")
-    s.append("    (* keep *) reg rel_q;")
-    s.append("    always @(posedge clk) rel_q <= rel_i;")
+    s.append("    // own reset: every tail has its own registered relay straight from rel_i, placed and clocked with the tail (one")
+    s.append("    // reset relay per tap region).  Flat tails: relay + D=2 (the flat D=3 release edge)")
+    tails = [n for n, mod, params, cc in body if mod == "ot_dp_rtail"]
+    for n in tails:
+        s.append(f"    (* keep *) reg rl_{n};")
+        s.append(f"    always @(posedge clk) rl_{n} <= rel_i;")
     for n, w, ep, _ in THRU:
         if ep and n != own:
+            s.append(f"    (* keep *) reg rs0_{n};")
+            s.append(f"    always @(posedge clk) rs0_{n} <= rel_i;")
             s.append(f"    (* keep *) reg rs_{n};")
-            s.append(f"    always @(posedge clk) rs_{n} <= rel_q;")
+            s.append(f"    always @(posedge clk) rs_{n} <= rs0_{n};")
             s.append(f"    wire rn_{n};")
             s.append(f"    ot_dp_rtail #(.D(1)) u_rt_{n} (.clk(clk), .a(1'b1), .d(rs_{n}), .q(rn_{n}));")
-    s += declare(body, widths, port_list, extra=("rel_q",))
+    s += declare(body, widths, port_list, extra=tuple(f"rl_{n}" for n in tails))
     for k in port_list:
         pass
-    s.append("    // the flat column, verbatim (sealed R5f bind instance statements)")
+    s.append("    // the flat column, verbatim (sealed R5f bind instance statements).  Input latches (ot_dp_lk): ONE per core and")
+    s.append("    // source (kept): synthesis had folded the identical latches of all four cores into one copy beside one core, so the")
+    s.append("    // other three cores were reached across the whole column (place setup -498 ps).  Same data, same phase.")
+    first = {}
     for n, mod, params, cc in body:
-        s.append(inst_text(n, mod, params, cc))
+        if mod != "ot_dp_lk":
+            s.append(inst_text(n, mod, params, cc))
+            continue
+        core = re.match(r"u_lk_nk_head\d+_(e\d)_", n).group(1)
+        key = (core, params.replace(" ", ""), cc["d"].replace(" ", ""))
+        if key in first:
+            s.append(f"    assign {cc['q']} = {first[key]};   // {n}: this core's copy")
+        else:
+            first[key] = cc["q"]
+            s.append(inst_text(n, mod, params, cc))
     s.append("    // front buses to the odd tile: the even cores' own port flops, same cycle as flat")
     for key, port in ren.items():
         if key.startswith("__out__"):
@@ -242,8 +264,10 @@ def tile_rtl(insts, stm, widths, text, var):
             else:
                 s.append(f"    assign {port} = {src};")
     s.append("    // head result onto the W->E bus (bit 34 = the bus epoch, constant after release)")
+    s.append("    (* keep *) reg rs0_own;")
+    s.append("    always @(posedge clk) rs0_own <= rel_i;")
     s.append("    (* keep *) reg rs_own;")
-    s.append("    always @(posedge clk) rs_own <= rel_q;")
+    s.append("    always @(posedge clk) rs_own <= rs0_own;")
     s.append(f"    assign {own}_o[33:0] = {res};")
     s.append(f"    assign {own}_o[34] = rs_own;")
     s.append("    // feed-through budget: one rank per bus crossing the column")
@@ -425,7 +449,10 @@ def make_pins(insts, var, odd_pins, views):
             pins.append(dict(name=n.replace("_o[", "_i["), layer="M4", x=W, y=p["y"]))
         elif n.startswith(("a_", "b_")):
             pins.append(dict(name=n, layer="M4", x=p["x"], y=p["y"]))      # same faces: columns abut in one orientation
-    pins.append(dict(name="clk", layer="M5", x=CLK_XY[0], y=CLK_XY[1]))
+    for n, (x, y) in SOFT_TAPS.items():
+        pins.append(dict(name=n, layer="M5", x=x, y=y))
+    for n, x, y in CORE_TAPS.values():
+        pins.append(dict(name=n, layer="M5", x=x, y=y))
     used = {p["y"] for p in pins if p["x"] == 0.0}
     y = G.m4(626.0)
     for name in ("rel_i", "strap_hid[0]", "strap_hid[1]"):
@@ -471,7 +498,10 @@ def main():
         mods = sorted({insts[n][0] for n in select(insts, head)})
         sub = [re.search(rf"^module {m}\b.*?^endmodule", cells, re.M | re.S).group(0)
                for m in sorted(set(mods) | {"ot_dp_st", "ot_dp_rtail"}) if re.search(rf"^module {m}\b", cells, re.M)]
-        (o / "rtl/hgcol_cells.sv").write_text("`timescale 1ns/1ps\n// verbatim from the R5f bind_cells.sv\n" + "\n".join(sub) + "\n")
+        sub = [x.replace("output reg  [W-1:0] q\n);\n    always @(*)", "(* keep *) output reg  [W-1:0] q   // one per core\n);\n    always @(*)")
+               if x.startswith("module ot_dp_lk") else x for x in sub]
+        assert sum("(* keep *) output reg" in x for x in sub) == 1, "ot_dp_lk not marked"
+        (o / "rtl/hgcol_cells.sv").write_text("`timescale 1ns/1ps\n// verbatim from the R5f bind_cells.sv (ot_dp_lk: keep added)\n" + "\n".join(sub) + "\n")
         # leaf RTL of the column (verbatim bound files); score4 from the bound source of the R5f tree
         files = [o / f"rtl/{var}.sv", o / "rtl/hgcol_cells.sv"]
         for f in leaf:
@@ -493,7 +523,7 @@ def main():
         for n, d, w in port_list:
             decls[n] = [d, w - 1, 0]
             for b in range(w):
-                cls[n if w == 1 else f"{n}[{b}]"] = "clk" if n == "clk" else ("in" if d == "input" else "out")
+                cls[n if w == 1 else f"{n}[{b}]"] = "clk" if n.startswith("clk") else ("in" if d == "input" else "out")
         for x in ("i", "o"):
             del decls[f"a_be_{x}"]
             for h in (0, 1):
@@ -516,10 +546,15 @@ def main():
             partition_types=dict(kv3_hgcol=dict(hard_cores=[dict(inst="e", module=var, outline_um=[W, H],
                                                                   pins_file="pins.json")]))), indent=1) + "\n")
         own = "b_r0" if v["far"] else "b_r1"
-        timed = [f"fk_e{k}_{j}_o" for k in ODD for j in (0, 1)] + ["a_bt_i", "a_bt_o", f"a_be{v['e_lo'] // 16}_i", f"a_be{v['e_lo'] // 16}_o", f"{own}_i", f"{own}_o", "strap_hid"]
+        timed = ["rel_i"] + [f"fk_e{k}_{j}_o" for k in ODD for j in (0, 1)] + ["a_bt_i", "a_bt_o", f"a_be{v['e_lo'] // 16}_i", f"a_be{v['e_lo'] // 16}_o", f"{own}_i", f"{own}_o", "strap_hid"]
         (o / "recipes_tile.json").write_text(json.dumps({
             "_default": {"util": 0.55, "sigmax": "M7", "face_flops": True},
-            var: {"timed_face": {"buses": timed, "ruling": "REP-KV tile contract (owner-approved KV redesign 2026-12-03)",
+            var: {"face_skip": ["rel_i"],
+                  **({"seam_in_min": f"physical/die_plan/qwen_kvsys/tiles/seam/seam_in_min_{var[-2:]}.json"}
+                     if (repo / f"physical/die_plan/qwen_kvsys/tiles/seam/seam_in_min_{var[-2:]}.json").is_file() else {}),
+                  "clock_taps": {"core_taps": [[CORE_TAPS[k][0], f"u_head{head}_e{k}"] for k in EVEN],
+                                 "follow": ["^(rl_|u_rs_|u_rt_|rs0_|rs_)"]},
+                  "timed_face": {"buses": timed, "ruling": "REP-KV tile contract (owner-approved KV redesign 2026-12-03)",
                                  "reason": "front buses and the near/far result leave from signed-core / score port flops; the "
                                            "broadcast taps its own feed-through bus, so those rank pins share their input with the tap (rank + local tap / transparent-low latch "
                                            "into the core's input flop); the replaced bus input is unused; hid is a die strap"},

@@ -744,6 +744,18 @@ def check(kit, plan_dir=None, contract=False, *, plan=None):
     checks['macro_pg_connect'] = dict(verdict='PASS', errors=[], advisory=_mpg)
     for _line in _mpg:
         print('KIT_PREFLIGHT ADVISORY macro_pg_connect: ' + _line, flush=True)
+    # CORE-CLK-COMP (OWNER 12-03): report-only, never an issue: cores whose balance value is zero / stale against the lib
+    try:
+        import core_clock_comp
+        _ccc = core_clock_comp.check(kit)
+        _ccl = core_clock_comp.lines(_ccc) if _ccc['flagged'] or _ccc['prects']['without_latency'] else []
+    except ImportError:        # a kit staged before CORE-CLK-COMP carries no core_clock_comp.py
+        _ccl = []
+    except (OSError, ValueError, KeyError, TypeError, IndexError) as error:
+        _ccl = [f'core_clock_comp unreadable ({type(error).__name__}: {error})']
+    checks['core_clock_comp'] = dict(verdict='PASS', errors=[], advisory=_ccl)
+    for _line in _ccl:
+        print('KIT_PREFLIGHT ADVISORY core_clock_comp: ' + _line, flush=True)
     _nbc = no_bc_corner(kit)
     checks['no_bc_corner'] = dict(verdict='PASS', errors=[], advisory=_nbc)
     for _line in _nbc:

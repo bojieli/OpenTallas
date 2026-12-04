@@ -44,7 +44,7 @@ def dump_json(o, p):
 
 DEF_OPTS = dict(port_in='skip', clk_latency='skip', reset_free=False, static_re=None, elastic_re=None, bundle_re=None, bundles=None,
                 async_re=None, recovery='skip', latch='skip', latch_frac=0.5, arc_wire=False,
-                lane_keys=None, lane_groups=None)
+                lane_keys=None, lane_groups=None, static_set=None)
 
 def mkopts(**kw):
     o = dict(DEF_OPTS); o.update({k: v for k, v in kw.items() if k in DEF_OPTS and v is not None}); return o
@@ -74,6 +74,7 @@ def build_model(g, o):
     ere = re.compile(o['elastic_re']) if o.get('elastic_re') else None
     lkeys = set(o.get('lane_keys') or ())
     are = re.compile(o['async_re']) if o.get('async_re') else None
+    sset = set(o.get('static_set') or ())       # net names that are not data edges at all (clock / reset distribution): never retimed
     piece = {}
     def mk(i, pin):
         if kind[i] == 'macro' and ((ere is not None and ere.search(name[i])) or
@@ -93,7 +94,7 @@ def build_model(g, o):
             if s[2] == 'clk': nclk[idx[s[0]]] = j
         d = net.get('drv')
         extra = net.get('drivers') or []
-        if not d or kind[idx[d[0]]] == 'tie' or (sre and sre.search(net.get('name', ''))) or (are and are.search(net.get('name', ''))):
+        if not d or kind[idx[d[0]]] == 'tie' or (sre and sre.search(net.get('name', ''))) or (sset and net.get('name') in sset) or (are and are.search(net.get('name', ''))):
             nsrc.append(-1); ns.append(len(ev)); static_nets += 1; continue
         u0 = idx[d[0]]
         if extra or net.get('inout') or net.get('multi'):
@@ -842,7 +843,7 @@ def _solve1(g, pj, o=None, budget=None, state=None, it=None, price=64, unc=60, s
     if o.get('elastic_re'): assumptions.append('A-ELASTIC: macros matching elastic_re split per pin bundle (exact only for independent feedthrough bundles)')
     if o.get('reset_free'): assumptions.append('A-RESET: async reset connections dropped; lagged nodes with async reset are not re-timed')
     if o.get('async_re'): assumptions.append('A-ASYNC: nets matching async_re are domain crossings, not edges')
-    stats = dict(flops_added=len(cuts), nets_cut=len(cuts), paths_cut=len(accepted), max_flow=flow,
+    stats = dict(flops_added=sum(c.get('stages', 1) for c in cuts), nets_cut=len(cuts), paths_cut=len(accepted), max_flow=flow,
                  paths_failing=len(paths), deferred=len(deferred), loop_bound=len(loop_bound), skipped=len(skipped),
                  domains=len(M['domains']), nodes=M['N'], comps=nc, time_s=tm)
     wc = Counter(); wex = {}; wsk = Counter()
@@ -1167,8 +1168,8 @@ def is_register(n):
     if k == 'comb': return False
     return not re.search(r'_(inv|i)$', n['name'])
 
-def cert(before, after, state, verbose=True):
-    """returns (ok, message)"""
+def cert(before, after, state, verbose=True, info=None):
+    """returns (ok, message).  info (dict): filled with 'lag' = {output bundle: cycles} read from the netlist"""
     o = dict(state.get('opts') or mkopts())
     lanes_ = [e for e in state.get('lane_lag', []) if e.get('n', 0) > 0]      # declared exceptions: lag is absorbed by these lane bundles only
     lkeys = set()
@@ -1298,8 +1299,9 @@ def cert(before, after, state, verbose=True):
         return i
     sre = re.compile(o['static_re']) if o.get('static_re') else None
     are_ = re.compile(o['async_re']) if o.get('async_re') else None
+    sset = set(o.get('static_set') or ())
     for (dn, dp, sn, sp, role, k, nname), v in ca.items():
-        if (sre and sre.search(nname or '')) or (are_ and are_.search(nname or '')):      # P10: static / async nets are not edges
+        if (nname in sset) or (sre and sre.search(nname or '')) or (are_ and are_.search(nname or '')):      # P10: static / async nets are not edges
             if k: return False, 'FAIL flop on static/async connection %s->%s' % (dn, sn)
             continue
         if role == 'static' or (role == 'areset' and o.get('reset_free')):
@@ -1319,8 +1321,16 @@ def cert(before, after, state, verbose=True):
         kk = k[:5]
         if kk in seen and seen[kk] != k[5]: return False, 'FAIL parallel connections %s->%s with different k' % (k[0], k[2])
         seen[kk] = k[5]
+    # the registers per bit between two ends is the SUM over the entries that name them (one lane cut in several layers or on both
+    # sides of an existing station); only declared lanes carry a contract, auto-widened ones are informational (the DSU above is the proof)
+    declared = {}
     for e in lanes_:
         if not (e.get('src') and e.get('dst')) or e['src'].get('inst') == '<port>' or e['dst'].get('inst') == '<port>': continue
+        k_ = (e['src']['inst'], e['src']['bus'], e['dst']['inst'], e['dst']['bus'])
+        d_ = declared.setdefault(k_, dict(e, n=0, declared=False))
+        d_['n'] += e['n']; d_['declared'] = d_['declared'] or e.get('declared', True)
+    for e in declared.values():
+        if not e['declared']: continue
         try: a_ = modeli(e['src']['inst'], e['src']['bus']); b_ = modeli(e['dst']['inst'], e['dst']['bus'])
         except KeyError: return False, 'FAIL lane %s unknown instance' % (e['dst'],)
         if find(a_) == find(b_) and off[b_] - off[a_] != e['n']:
@@ -1343,6 +1353,7 @@ def cert(before, after, state, verbose=True):
         b = M['nbund'][i]
         if b in lagb and lagb[b] != v: return False, 'FAIL output bundle %s bits have different lag (node %s)' % (b, names[i])
         lagb[b] = v
+    if info is not None: info['lag'] = dict(lagb)
     for (k, b), i in M['first'].items():
         if k != 'out': continue
         if lagb.get(b, 0) != state.get('lag', {}).get(b, 0):

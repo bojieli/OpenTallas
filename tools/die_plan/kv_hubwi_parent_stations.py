@@ -383,6 +383,106 @@ def reset_relays(out, load, items):
     return out, decl, cells, rows
 
 
+# ---- FUND-KVHUB 12-03: optional core bypass (OFF unless --bypass FILE is given) ---------------------------------
+# dead: a FIFO prefix of a core whose write enable is constant 0 in this parent (checked here, fail closed): the FIFO is
+#   never written, so it is always empty and rd has no effect (push = wr && !wfull, pop = rd && !rempty).  The parent nets
+#   take the constants (rempty 1, rdata 0, ovf 0) and the core pins rd / wdata are tied 0.  0 cycles.
+# soft: a FIFO prefix rebuilt as the SAME ot_link_afifo with the SAME parameters as soft logic of the parent, so the
+#   placer may put it beside its producer and consumer.  0 cycles.  Needs every prefix of the instance to be dead or soft
+#   (the hard core instance leaves the netlist; +define+KVHW_WIRE keeps the original instance for the wire-form LEC).
+def const_zero(text, net):
+    n = re.escape(net.strip()) + r"(?![\w$.\[])"
+    seq = re.findall(rf"(?<![\w$.\\]){n}\s*<=\s*([^;]+);", text)
+    comb = re.findall(rf"^\s*assign\s+{n}\s*=\s*([^;]+);", text, re.M)
+    blocking = re.findall(rf"^\s*{n}\s*=\s*([^;]+);", text, re.M)
+    rhs = seq + comb + blocking
+    return bool(rhs) and all(r.strip() in ("1'h0", "1'b0") for r in rhs)
+
+
+def either(orig, new):
+    return f"\n`ifdef KVHW_WIRE\n      {orig}\n`else\n      {new}\n`endif\n    "
+
+
+def member_params(wrapper, member):
+    m = re.search(r"\bot_link_afifo\s*(#\((?:[^()]|\([^()]*\))*\))\s*%s\s*\(" % re.escape(member), wrapper)
+    if not m:
+        raise GenError(f"core_bypass soft {member}: the wrapper has no ot_link_afifo member of that name")
+    return m.group(1)
+
+
+def core_bypass(text, load, items):
+    """-> (new text, rows)"""
+    end = text.index("\nendmodule", text.index("module "))
+    out, tail = text[:end], text[end:]
+    rows = []
+    for it in items:
+        inst, dead, soft = it["inst"], list(it.get("dead", [])), list(it.get("soft", []))
+        if not dead and not soft:
+            raise GenError(f"core_bypass {inst}: neither dead nor soft")
+        insts = core_insts(out)
+        mod, a, conns = core_conns(out, insts, inst)
+        ports = wrapper_ports(load(mod))
+        clk = conns["ck"].group(2).strip()
+        prefixes = sorted({p[:p.rindex("__") + 2] for p in ports if "__" in p})
+        for p in dead + soft:
+            if p not in prefixes:
+                raise GenError(f"core_bypass {inst}: no port prefix {p!r}")
+        if soft and sorted(dead + soft) != prefixes:
+            raise GenError(f"core_bypass {inst}: soft needs every prefix covered ({prefixes})")
+        expr = {n: m.group(2).strip() for n, m in conns.items()}
+        sp = {n: (e + " " if e.startswith("\\") else e) for n, e in expr.items()}
+        assigns, decl, edits, cells = [], [], {}, []
+        for p in dead:
+            need = [p + n for n in ("wr", "wdata", "rd", "rdata", "rempty")]
+            if any(n not in expr for n in need):
+                raise GenError(f"core_bypass dead {inst}.{p}: unconnected FIFO port")
+            if not const_zero(out, expr[p + "wr"]):
+                raise GenError(f"core_bypass dead {inst}.{p}: write enable {expr[p + 'wr']!r} is not constant 0")
+            if any(expr[p + n].startswith("kvhw_") for n in ("rd", "rdata", "rempty")):
+                raise GenError(f"core_bypass dead {inst}.{p}: a parent stage sits on this FIFO (drop its fifo_pipe)")
+            consts = {"rempty": "1'b1", "rdata": f"{{{ports[p + 'rdata'][1]}{{1'b0}}}}", "ovf": "1'b0", "wfull": "1'b0"}
+            for n, v in consts.items():
+                if p + n in expr and ports[p + n][0] == "output" and expr[p + n]:
+                    w = f"kvhw_dead_{inst[len('host__'):]}__{p}{n}"
+                    decl.append(f"  wire [{ports[p + n][1] - 1}:0] {w};")
+                    assigns.append(f"  assign {sp[p + n]} = {v};")
+                    edits[p + n] = w
+            edits[p + "rd"] = "1'b0"
+            edits[p + "wdata"] = f"{{{ports[p + 'wdata'][1]}{{1'b0}}}}"
+            rows.append(dict(kind="core_bypass_dead", inst=inst, prefix=p, cycles=0, wr=expr[p + "wr"],
+                             tied={n: edits[n] for n in (p + "rd", p + "wdata")}))
+        if not soft:
+            body_at = {n: (a + conns[n].start(2), a + conns[n].end(2)) for n in edits}
+            for n in sorted(edits, key=lambda n: -body_at[n][0]):
+                x, y = body_at[n]
+                out = out[:x] + either(out[x:y], edits[n]) + out[y:]
+        else:
+            for p in soft:
+                member = p.rstrip("_")
+                par = member_params(load(mod), member)
+                need = [p + n for n in ("wr", "wdata", "wfull", "wrst_n", "rd", "rdata", "rempty", "rrst_n")]
+                if any(not expr.get(n) for n in need):
+                    raise GenError(f"core_bypass soft {inst}.{p}: unconnected FIFO port")
+                c = lambda n: sp[p + n] if p + n in sp else ""
+                cells.append(f"  ot_link_afifo {par} u_kvhw_soft_{member} (.wclk({clk}), .wrst_n({c('wrst_n')}), .wr({c('wr')}), "
+                             f".wdata({c('wdata')}), .wfull({c('wfull')}), .wfreed(), .ovf({c('ovf')}), .rclk({clk}), "
+                             f".rrst_n({c('rrst_n')}), .rd({c('rd')}), .rempty({c('rempty')}), .rdata({c('rdata')}), .rcount());")
+                rows.append(dict(kind="core_bypass_soft", inst=inst, prefix=p, module="ot_link_afifo", params=par, cycles=0, clk=clk))
+            m = re.search(rf"^[ \t]*{mod}\s+{inst}\s*\(.*?\n\s*\);", out, re.M | re.S)
+            if not m:
+                raise GenError(f"core_bypass {inst}: instance text not found")
+            out = (out[:m.start()] + "`ifdef KVHW_WIRE\n" + m.group(0) + "\n`else\n  // FUND-KVHUB core bypass: " + inst
+                   + " rebuilt in the parent\n" + "\n".join(cells) + "\n`endif" + out[m.end():])
+            assigns = [x for x in assigns]
+            rows.append(dict(kind="core_bypass_removed_core", inst=inst, module=mod))
+        if not soft:
+            at = out.index("\n  wire ") + 1
+            out = out[:at] + "\n".join(decl) + "\n" + out[at:]
+        if assigns:
+            out += "\n`ifndef KVHW_WIRE\n  // FUND-KVHUB core bypass: never-written FIFO observers\n" + "\n".join(assigns) + "\n`endif"
+    return out + tail, rows
+
+
 def generate(src, wrappers_dir, spec):
     """wrappers from DIR/<module>/<module>.sv"""
     return generate_text(src, lambda mod: (Path(wrappers_dir) / mod / f"{mod}.sv").read_text(), spec)
@@ -480,15 +580,34 @@ def main(argv=None):
     ap.add_argument("--dir", required=True)
     ap.add_argument("--spec")
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--bypass", help="optional core-bypass file (default: none, output unchanged)")
+    ap.add_argument("--out", help="output directory (required with --bypass; default DIR)")
     a = ap.parse_args(argv)
+    if a.bypass and not a.out:
+        print("PARENT_STATIONS_REFUSED --bypass needs --out (it never overwrites the bound parent)")
+        return 2
     d = Path(a.dir)
     spec = json.loads(Path(a.spec or d / "parent_stations_spec.json").read_text())
     try:
-        out, rec = generate((d / "parent_src.sv").read_text(), d / "wrappers_s", spec)
+        by = json.loads(Path(a.bypass).read_text()) if a.bypass else None
+        if by:
+            drop = {(x["inst"], x["prefix"]) for x in by.get("drop_fifo_pipes", [])}
+            have = {(x["inst"], x["prefix"]) for x in spec.get("fifo_pipes", [])}
+            if drop - have:
+                raise GenError(f"drop_fifo_pipes: not in the spec: {sorted(drop - have)}")
+            spec = dict(spec, fifo_pipes=[x for x in spec.get("fifo_pipes", []) if (x["inst"], x["prefix"]) not in drop])
+        src = (d / "parent_src.sv").read_text()
+        out, rec = generate(src, d / "wrappers_s", spec)
+        if by:
+            out, rows = core_bypass(out, lambda m: (d / "wrappers_s" / m / f"{m}.sv").read_text(), by["core_bypass"])
+            rec = dict(rec, parent_sha256=hashlib.sha256(out.encode()).hexdigest(), bypass=by, rows=rec["rows"] + rows)
     except GenError as e:
         print(f"PARENT_STATIONS_REFUSED {e}")
         return 2
     txt = json.dumps(rec, indent=1) + "\n"
+    if a.out:
+        d = Path(a.out)
+        d.mkdir(parents=True, exist_ok=True)
     if a.check:
         ok = (d / "parent.sv").read_text() == out and (d / "parent_stations.json").read_text() == txt
         print("PARENT_STATIONS_CHECK", "OK" if ok else "STALE")

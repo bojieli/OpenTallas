@@ -91,7 +91,8 @@ def test_hubwi_parent_current():
     # KVT-HUBWI 12-01: the lockup latches make the ingest / order inputs half-cycle paths (-163 ps with zero wire): removed
     assert kinds.count("latch") == 0 and kinds.count("station") >= 30 and kinds.count("input_station") == 2
     assert not any(ps.NEVER.search(r["port"]) for r in rec["rows"] if r["kind"] in ("station", "latch"))
-    assert kinds.count("fifo_pipe") == 3 and kinds.count("reset_relay") == 4 and kinds.count("follow") == 1
+    # 12-02 2a121efcd42 added the u_rx__ read stage: a 4th fifo_pipe
+    assert kinds.count("fifo_pipe") == 4 and kinds.count("reset_relay") == 4 and kinds.count("follow") == 1
 
 
 FPWRAP = """module qkd_hr_f (ck, f_rd, f_rdata, f_rempty, f_rrst_n, o_rst_n);
@@ -147,3 +148,43 @@ def test_fifo_pipe_fail_closed():
     spec = {"fifo_pipes": [{"inst": "host__qkd_hr_f", "prefix": "f_", "side": "read", "quiet": ["_9_"]}]}
     with pytest.raises(ps.GenError, match="quiet _9_"):
         ps.generate_text(FPPARENT, {"qkd_hr_f": FPWRAP}, spec)
+
+
+CDC = """module qkd_hr_c (ck, u_rx__rd, u_rx__rdata, u_rx__rempty, u_rx__wdata, u_rx__wr);
+    input  wire ck;
+    input  wire [0:0] u_rx__rd;
+    output wire [7:0] u_rx__rdata;
+    output wire [0:0] u_rx__rempty;
+    input  wire [7:0] u_rx__wdata;
+    input  wire [0:0] u_rx__wr;
+endmodule
+"""
+CDC_PARENT = """module top (ck_a, i);
+  wire e, pop, wrq;
+  wire [7:0] head;
+  reg irv;
+  always @(posedge ck_a) irv <= 1'h0;
+  qkd_hr_c host__qkd_hr_c (
+    .ck(ck_a),
+    .u_rx__rd(pop),
+    .u_rx__rdata(head),
+    .u_rx__rempty(e),
+    .u_rx__wdata(8'd0),
+    .u_rx__wr(irv)
+  );
+  assign pop = !e;
+endmodule
+"""
+
+
+def test_core_bypass_dead():
+    out, rows = ps.core_bypass(CDC_PARENT, {"qkd_hr_c": CDC}.__getitem__, [{"inst": "host__qkd_hr_c", "dead": ["u_rx__"]}])
+    assert "assign e = 1'b1;" in out and "assign head = {8{1'b0}};" in out
+    assert "`ifdef KVHW_WIRE\n      pop\n`else\n      1'b0\n`endif" in out
+    assert rows[0]["cycles"] == 0
+
+
+def test_core_bypass_refuses_a_live_write_enable():
+    live = CDC_PARENT.replace("irv <= 1'h0;", "irv <= i;")
+    with pytest.raises(ps.GenError, match="not constant 0"):
+        ps.core_bypass(live, {"qkd_hr_c": CDC}.__getitem__, [{"inst": "host__qkd_hr_c", "dead": ["u_rx__"]}])

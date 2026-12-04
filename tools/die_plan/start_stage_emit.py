@@ -569,7 +569,25 @@ def manifest_sv(doc):
     ids = [s["id"] for s in st] + [r["id"] for s in st for r in s.get("reset_relays", ())]
     if any(not re.fullmatch(r"\w+", i) for i in ids):
         raise StageError("START stage / relay id is not an identifier")
-    outs = doc["die_outputs"]
+    groups = {}
+    logical = set()
+    for output in doc["die_outputs"]:
+        net = output["net"]
+        name = output.get("logical_net", net)
+        if name in logical or ("logical_net" in output and name == net):
+            raise StageError(f"duplicate or invalid logical START die output {name}")
+        logical.add(name)
+        groups.setdefault(net, []).append(output)
+    outs = []
+    for net, group in groups.items():
+        driver = [output for output in group if "logical_net" not in output]
+        if len(driver) != 1 or any(
+            (output["stage"], output.get("launch", "rise"))
+            != (driver[0]["stage"], driver[0].get("launch", "rise"))
+            for output in group
+        ):
+            raise StageError(f"START die output {net} has conflicting drivers")
+        outs.append(driver[0])
     ports = [f"    input  wire {p}" for p in sorted(doc["reset_ports"])]
     for s in st:
         ports.append(f"    input  wire {s['clock_port']}")

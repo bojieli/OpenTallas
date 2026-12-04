@@ -9,6 +9,7 @@ sidecar), which leaves the two pieces' landing rows RAW_RECOMPOSE_REQUIRED.
 import argparse
 import contextlib
 import copy
+import hashlib
 import io
 import json
 import os
@@ -18,6 +19,8 @@ from pathlib import Path
 
 
 HERE = Path(__file__).resolve().parent
+sys.path.append(str(HERE))
+sys.path.append(str(HERE.parent / "autoloop"))
 
 
 class SplitPassError(ValueError):
@@ -26,6 +29,10 @@ class SplitPassError(ValueError):
 
 def canon(v):
     return json.dumps(v, sort_keys=True)
+
+
+def canon_sha(v):
+    return hashlib.sha256(canon(v).encode()).hexdigest()
 
 
 def under(name, prefix):
@@ -308,40 +315,47 @@ def restore_straps(plan, refloored, keep_type, pieces, cut_um, axis=0):
     return n
 
 
-def legalise_stations(t, tn, step=2.16, reach=405.0):
-    """internal station sites inside a hard core are moved to the nearest free point (least displacement, across the
-    chain first).  -> (moved rows, longest leg after)"""
+def legalise_stations(t, tn, step=2.16, reach=405.0, sweeps=3):
+    """internal station sites inside a hard core are re-seated: each takes the free point that minimises the longer of
+    its two legs (swept over the chain).  No station is added or removed.  -> (moved rows, longest leg after)"""
     w, h = t["outline_um"]
     boxes = [(c["origin_um"][0], c["origin_um"][1], c["origin_um"][0] + c["outline_um"][0],
               c["origin_um"][1] + c["outline_um"][1]) for c in t.get("hard_cores", [])]
-    taken = [tuple(p) for x in t.get("internal_stations", []) for p in x.get("regs_um", [])]
+    taken = {tuple(p) for x in t.get("internal_stations", []) for p in x.get("regs_um", [])}
 
     def inside(x, y):
         return any(a - 1e-6 < x < c + 1e-6 and b - 1e-6 < y < d + 1e-6 for a, b, c, d in boxes)
+
+    def man(a, b):
+        return abs(a[0] - b[0]) + abs(a[1] - b[1])
     moved, worst = [], 0.0
     for row in t.get("internal_stations", []):
         regs = row.get("regs_um", [])
-        for i, (x, y) in enumerate(regs):
-            if not inside(x, y):
-                continue
-            new = None
-            for k in range(1, int(max(w, h) / step) + 1):
-                d = round(k * step, 6)
-                for dx, dy in ((0, d), (0, -d), (d, 0), (-d, 0)):
-                    nx, ny = round(x + dx, 6), round(y + dy, 6)
-                    if 0 < nx < w and 0 < ny < h and not inside(nx, ny) and (nx, ny) not in taken:
-                        new = [nx, ny]
-                        break
-                if new:
-                    break
-            if not new:
-                raise SplitPassError(f"{tn}: no free site for a station of {row['conn']} at {[x, y]}")
-            moved.append({"type": tn, "conn": row["conn"], "from": [x, y], "to": new})
-            regs[i] = new
-            taken.append(tuple(new))
-        if "from_um" in row and "to_um" in row:
+        bad = [i for i, (x, y) in enumerate(regs) if inside(x, y)]
+        ends = "from_um" in row and "to_um" in row
+        if bad:
+            before = {i: list(regs[i]) for i in bad}
+            lo = [min(p[k] for p in [row["from_um"], row["to_um"], *regs]) - reach for k in (0, 1)]
+            hi = [max(p[k] for p in [row["from_um"], row["to_um"], *regs]) + reach for k in (0, 1)]
+            free = [(round(i * step, 6), round(j * step, 6))
+                    for i in range(max(1, int(lo[0] / step)), int(min(hi[0], w - step) / step) + 1)
+                    for j in range(max(1, int(lo[1] / step)), int(min(hi[1], h - step) / step) + 1)]
+            free = [p for p in free if not inside(*p)]
+            if not free:
+                raise SplitPassError(f"{tn}: no free site for the stations of {row['conn']}")
+            for _ in range(sweeps):
+                for i in bad:
+                    prev = regs[i - 1] if i else (row["from_um"] if ends else before[i])
+                    nxt = regs[i + 1] if i + 1 < len(regs) else (row["to_um"] if ends else before[i])
+                    best = min((p for p in free if p not in taken or list(p) == regs[i]),
+                               key=lambda p: (max(man(prev, p), man(p, nxt)), man(p, before[i]), p))
+                    taken.discard(tuple(regs[i]))
+                    regs[i] = list(best)
+                    taken.add(best)
+            moved += [{"type": tn, "conn": row["conn"], "from": before[i], "to": regs[i]} for i in bad]
+        if ends:
             chain = [row["from_um"], *regs, row["to_um"]]
-            worst = max([worst] + [abs(a[0] - b[0]) + abs(a[1] - b[1]) for a, b in zip(chain, chain[1:])])
+            worst = max([worst] + [man(a, b) for a, b in zip(chain, chain[1:])])
     return moved, round(worst, 3)
 
 
@@ -355,6 +369,12 @@ def apply_constant_edits(plan, edits):
         if have is not None and int(have) not in (e["old"], e["new"]):
             raise SplitPassError(f"{e['type']}.{e['inst']}.{e['param']} is {have}, expected {e['old']}")
         hit[0]["params"][e["param"]] = str(e["new"]) if isinstance(have, str) or have is None else e["new"]
+        # the native stage groups record the parameters of their content and the placement step requires equality
+        ng = plan["partition_types"][e["type"]].get("clock", {}).get("landing_contract", {}).get("native_stage_groups")
+        if ng:
+            for head in ng.get("contents", [ng]):
+                if head.get("content") == e["inst"] and "params" in head:
+                    head["params"] = copy.deepcopy(hit[0]["params"])
     return len(edits)
 
 
@@ -481,7 +501,7 @@ def graft(base_plan, base_side, full_plan, full_side, pieces):
 
 
 def run(plan_path, side_path, pieces, outdir, observer=None, monitor="region", floor=(), base=None, assign=None, reset_parents=None,
-        exports_from=None, cut_um=None, tools=None, split_report=None, dropped_keys=()):
+        exports_from=None, cut_um=None, tools=None, split_report=None, dropped_keys=(), die_lock=None):
     import clock_landing_plan as LP
     import reset_tree as RT
     import schema as S
@@ -545,6 +565,18 @@ def run(plan_path, side_path, pieces, outdir, observer=None, monitor="region", f
         rep["credit_loops"] = credit_loops(plan, loops, out, plan_path)
     else:
         rep["credit_loops"] = dict(not_run="no head_loops.py beside this tool")
+    if die_lock:                                    # measured extra stages (count-align etc.), generated, not hand edits
+        import lock_stages as LS
+        import cutreq as C
+        lock = C.load_lock(die_lock, "HEAD")
+        record_file = out / "loops_record.json"
+        record = json.loads(record_file.read_text()) if record_file.is_file() else None
+        blocked = LS.blocked_by_loops(plan, lock, record)
+        plan, done = LS.apply(plan, lock, blocked)
+        plan["latency"] = dict(lanes=LS.latency(plan, plan_path))
+        (out / "EQUIVALENCE_PENDING.json").write_text(json.dumps(LS.pending(done, canon_sha(plan), [
+            "lane calendars without a consumer", "count-align K / straps from one START + count-align solve"]), indent=1) + "\n")
+        rep["die_lock"] = dict(applied=done, blocked=blocked, loops_checked=bool(record))
     (out / "plan_split.json").write_text(json.dumps(plan, indent=1) + "\n")
     (out / "sidecar_split.json").write_text(json.dumps(side) + "\n")
     (out / "split_report.json").write_text(json.dumps(rep, indent=1) + "\n")
@@ -563,6 +595,7 @@ def main(argv=None):
     ap.add_argument("--exports-from", help="re-floored unsplit plan holding the raw-reset START export rows to restore")
     ap.add_argument("--cut", type=float, help="cut position along x (um), for --exports-from")
     ap.add_argument("--split-report", help="type_split report.json: declare the provable compose drops")
+    ap.add_argument("--die-lock", help="die_lock.json: apply its measured extra stages (lock_stages.py)")
     ap.add_argument("--split-spec", help="diecomp split spec (its type_split.drop_clock_keys are declared drops)")
     ap.add_argument("--assign", help="literal prefix=piece,...: checked against the base type's hard cores")
     ap.add_argument("--legalise-macros", default="", help="pieces whose hard cores are re-floored without overlap")
@@ -572,7 +605,7 @@ def main(argv=None):
         rep = run(a.plan, a.sidecar, a.pieces.split(","), a.out, floor=[x for x in a.legalise_macros.split(",") if x], base=a.base,
                   assign=dict(x.split("=") for x in a.assign.split(",")) if a.assign else None,
                   reset_parents=dict(x.split("=") for x in a.reset_parent.split(",")) if a.reset_parent else None,
-                  exports_from=a.exports_from, cut_um=a.cut, tools=a.tools, split_report=a.split_report,
+                  exports_from=a.exports_from, cut_um=a.cut, tools=a.tools, split_report=a.split_report, die_lock=a.die_lock,
                   dropped_keys=json.loads(Path(a.split_spec).read_text())["type_split"].get("drop_clock_keys", [])
                   if a.split_spec else ())
         rep["macros_moved"].pop("rows")

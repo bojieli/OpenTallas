@@ -9,6 +9,10 @@ PLAN defaults to <request kit dir>/kit_plan.json (the die plan the kit was gener
          rst_n lockup included): remove the lockups and their HB4 pads (0 cycles).  Exactness: exact_check's netlist rule
          with exact_lockup.py on the kit's real bound RTL, liberty and SDC (fetched from the kit).  Lane constructs carry
          no netlist proof yet, so exact_check fails them (NO-STRUCTURAL).
+  reseat (x_action=reseat, 0 cycles, netlist unchanged) re-place the pad-rank seats of one input bus (plan relay_sites,
+         tools/autoloop/reseat.py) when a planned leg, routed round the hard cores, is over 405 um.  Asked as construct
+         "reseat"; with AUTOLOOP_RESEAT=1 also tried first for a distance-dominated stage ask on a pad chain.  Exactness
+         (exact.x_reseat, exact_reseat.py): plan differs in those seats only; bound netlist identity after the row gate.
   lane   a stage for a hop INSIDE an input lane pad chain (u_bin_<bus> / u_lpad_<bus> -> u_lpad_<bus>): +n on every lane into that bus on
          every instance (lane min_cycles).  Consumers (family level): plan latency table -> bind lane pads, LATCHECK,
          latency_consumers.  Die-level calendars belong to DIECOMP; this adapter states the lag and stops at the table.
@@ -31,6 +35,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
 ROW = 'tools/die_plan/rows_autoloop_lane.py'    # applied by dieplan_rebuild.py through the row gate
 BENCH = 'tools/autoloop/adapters/dieplan_bench.py'
+RESEAT_CHECK = 'tools/autoloop/exact_reseat.py'
 PRICE = {'tok_s_pct': -0.03, 'basis': 'DERIVED'}      # one lane cycle (TIMING-FUNDAMENTAL 12-03 section 6, per lane class)
 
 PAD = re.compile(r'(?:^|[./])u_(lpad|bin)_([A-Za-z0-9_]+?)(?:\.(?:r\[(\d+)\]|r|q)(?![A-Za-z0-9_])|/|\[|$)')
@@ -84,12 +89,58 @@ def refuse(rid, reason, widen=None):
     return r
 
 
+def distance_share(q):
+    """wire + buffer share of the data delay of the worst path (None when the report gives none)"""
+    e = q['evidence']
+    d = e.get('x_data_ps') or 0
+    return ((e.get('x_wire_ps') or 0) + (e.get('x_buf_ps') or 0)) / d if d else None
+
+
+def ps_per_um(q):
+    """measured wire + buffer delay per um of the failing path itself"""
+    e = q['evidence']
+    um = e.get('x_detour_path_um') or e.get('path_um') or e.get('dist_um') or 0
+    return ((e.get('x_wire_ps') or 0) + (e.get('x_buf_ps') or 0)) / um if um else None
+
+
+def reseat_info(raw, type_id, q):
+    """-> (bus, solve report) when the bundle is a pad chain with seats to move, else (None, why)"""
+    import reseat as RS
+    p = find_pad(q)
+    if p is None:
+        return None, ('no seat solver for %s -> %s: only input pad chains u_lpad_<bus>.r[k] are re-seated (a seat move of '
+                      'other registers needs a placement-solver field the plan generator does not have)' % tuple(endpoints(q['bundle'])))
+    try:
+        r = RS.solve(raw['partition_types'][type_id], p[0])
+    except RS.ReseatError as x:
+        return None, str(x)
+    if not r['sites']:
+        return None, ('every seated leg of u_lpad_%s is within %.0f um round the cores (or cannot be shortened): the seats '
+                      'are not the cause' % (p[0], RS.REACH_UM))
+    return p[0], r
+
+
+def reseat_first(q):
+    """opt-in: a distance-dominated stage ask is tried as a 0-cycle re-seat first"""
+    return (os.environ.get('AUTOLOOP_RESEAT') == '1' and q['construct'] == 'stage' and q['family'] != 'RESET'
+            and not LATCH.search(endpoints(q['bundle'])[0]) and (distance_share(q) or 0) >= 0.5)
+
+
 def decide(die, raw, type_id, q, cb16=False):
     """-> ('latch', None) | ('lane', (bus, after, stages, lane ids)) | ('refuse', result)"""
     import rows_autoloop_lane as R
     rid, fam, con = q['id'], q['family'], q['construct']
     frm, to = endpoints(q['bundle'])
     t = raw['partition_types'][type_id]
+    if con == 'reseat' and not LATCH.search(frm):
+        bus, info = reseat_info(raw, type_id, q)
+        if bus is None:
+            return 'refuse', refuse(rid, 'NO-GENERATOR-KNOB: ' + info)
+        return 'reseat', (bus, info)
+    if reseat_first(q):
+        bus, info = reseat_info(raw, type_id, q)
+        if bus is not None:
+            return 'reseat', (bus, info)
     if LATCH.search(frm):
         c = (raw.get('clock') or {}).get('core_input_lockup')
         if c and type_id not in (c.get('no_latch') or []):
@@ -242,7 +293,7 @@ def run_apply(die, req, raw, plan_path, out, root=ROOT, lag_table=True, kit_get=
     if tn not in raw['partition_types']:
         raise SystemExit('%s adapter: plan has no type %s' % (die.name, tn))
     os.makedirs(out, exist_ok=True)
-    results, lanes_seen, latch_done = [], {}, False
+    results, lanes_seen, latch_done, seats_seen = [], {}, False, {}
     cb, inp = None, None
     if die.reduction and die.reduction.fullmatch(tn):
         import cb16 as cb
@@ -250,13 +301,38 @@ def run_apply(die, req, raw, plan_path, out, root=ROOT, lag_table=True, kit_get=
     bound = kit_get('rtl/%s_bound.sv' % tn) if kit_get else None
     bound_text = open(bound, errors='replace').read() if bound else ''
     for q in req['requests']:
-        special = None if LATCH.search(endpoints(q['bundle'])[0]) else in_partition(die, raw, tn, q, bound_text)
+        special = None if (LATCH.search(endpoints(q['bundle'])[0]) or q['construct'] == 'reseat' or reseat_first(q)) else in_partition(die, raw, tn, q, bound_text)
         if special:
             results.append(special)
             continue
         kind, info = decide(die, raw, tn, q, cb16=bool(have))
         if kind == 'refuse':
             results.append(info)
+            continue
+        if kind == 'reseat':
+            bus, r = info
+            if bus in seats_seen:
+                results.append({'id': q['id'], 'status': 'ALREADY', 'reason': 'seats of %s are moved by request %s' % (bus, seats_seen[bus])})
+                continue
+            seats_seen[bus] = q['id']
+            per = ps_per_um(q)
+            gain = round(r['gain_um'] * per, 1) if per else None
+            results.append({'id': q['id'], 'status': 'WIDENED', 'x_action': 'reseat',
+                            'reason': 're-seat of u_lpad_%s on every instance of the type: %d of %d bit chain(s), worst planned leg '
+                            '%.0f -> %.0f um round the cores, %d chain(s) left over reach; 0 cycles' % (
+                                bus, r['moved_bits'], r['bits'], r['old_max_leg_um'], r['new_max_leg_um'], r['over_reach_after']),
+                            'generator': {'tool': ROW, 'args': ['--die', die.name]},
+                            'cut': {'bundles': [{'name': '%s.u_lpad_%s' % (tn, bus), 'bits': r['bits']}],
+                                    'instances': 'all instances of the type'},
+                            'lag': [{'scope': 'reseat:%s:%s' % (tn, bus), 'delta_cycles': 0, 'rate': 1, 'access_cycles': 1,
+                                     'x_scope_kind': 'region'}],
+                            'price': {'tok_s_pct': 0.0, 'basis': 'DERIVED'},
+                            'x_reseat': {'bus': bus, 'seats_moved': len(r['sites']), 'old_max_leg_um': r['old_max_leg_um'],
+                                         'new_max_leg_um': r['new_max_leg_um'], 'over_reach_after': r['over_reach_after'],
+                                         'x_predicted_wire_gain_um': r['gain_um'], 'x_ps_per_um': round(per, 3) if per else None,
+                                         'x_predicted_wire_gain_ps': gain, 'wns_ps': q['evidence']['wns_ps'],
+                                         'basis': 'DERIVED: longest planned leg x measured wire+buffer ps/um of the failing path'},
+                            'x_abs': {'relay_sites_moved': len(r['sites'])}})
             continue
         if kind == 'latch':
             args = ['--die', die.name]
@@ -315,7 +391,7 @@ def run_apply(die, req, raw, plan_path, out, root=ROOT, lag_table=True, kit_get=
         rep = R.apply(new, entries)
         after = {x['id']: x for x in new['lanes']}
         for r in results:
-            if r['status'] != 'WIDENED':
+            if r['status'] != 'WIDENED' or r.get('x_action') == 'reseat':
                 continue
             if 'x_lanes' in r:          # absolute knob state after the cut (die lockfile "abs")
                 r['x_abs'] = {'lane_min_cycles': {i: after[i]['min_cycles'] for i in r['x_lanes']}}
@@ -356,6 +432,15 @@ def run_apply(die, req, raw, plan_path, out, root=ROOT, lag_table=True, kit_get=
             proof = lockup_proof(raw, tn, kit_get)
             if proof:
                 resp['exact']['x_structural'] = {'lockups': proof}
+        if seats_seen:
+            resp['x_equivalence'] = 'PENDING: bound netlist identity is checked after the row gate (exact_reseat.py netlist)'
+            resp['exact']['x_reseat'] = {'plan_off': os.path.abspath(plan_path), 'plan_on': os.path.abspath(out_plan), 'types': [tn]}
+            if not lanes_seen and not latch_done:
+                resp['x_action'] = 'reseat'
+                geo = ['python3', RESEAT_CHECK, 'geometry', '--types', tn, '--off', os.path.abspath(plan_path), '--on']
+                resp['exact']['bench_on'] = geo + [os.path.abspath(out_plan)]
+                resp['exact']['bench_off'] = resp['exact']['x_identity'][0]['regen']
+                resp['exact']['mutations'] = [{'name': 'option-ignored', 'argv': geo + [os.path.abspath(plan_path)], 'expect': 'FAIL'}]
         resp['rebuild'] = {'types': rep['types'] or [tn],
                            'spec': 'python3 tools/autoloop/adapters/dieplan_rebuild.py --apply %s' % shlex.quote(os.path.abspath(out))}
         if cbrep:
@@ -409,13 +494,22 @@ def probe_info(die, raw, tn):
     if red:
         import cb16
         cb_in = bool(cb16.configured())
+    import reseat as RS
+    over = []
+    for b in sorted(buses):
+        try:
+            if RS.solve(t, b)['sites']:
+                over.append(b)
+        except RS.ReseatError:
+            pass
     lane = ('NO: CB16 tree leg, needs the die-level phase re-solve (NO-CONSUMER)' if red and not cb_in else
             'PARTIAL: input lane pad bundles, with the CB16 re-solve of the live bind (refused if it cannot run)' if red else
             'PARTIAL: input lane pad bundles only' if any(buses.values()) else 'NO: no input lanes')
     return {'type': tn, 'die': die.name, 'in_bus_lanes': buses,
             'support': {'FF': lane, 'PORT': lane + '; output side NO', 'MACRO': ('PARTIAL: lockup/pad form (0 cycles)' if latch else lane),
                         'LOOP': 'NO: no schedule regeneration / phase enable', 'RESET': 'NO: no reset rank row',
-                        'RESEAT': 'NO: no automatic legal-seat solver'}}
+                        'RESEAT': ('PARTIAL: input pad chains over reach round the cores (%s)' % ', '.join(over)
+                                   if over else 'NO: no seated input pad chain is over reach')}}
 
 
 def main(die, argv=None):
