@@ -294,7 +294,7 @@ def main(argv=None):
         hard = sorted(m for m in views if not generated(m))
         if not hard:
             return done("NA", why="only generated memory / hard-IP abstract macros (no layout exists)" if views else "no macro instances")
-        chosen, missing, static = {}, {}, {}
+        chosen, missing, static, usual = {}, {}, {}, {}      # usual[m] = the pick without database knowledge, where it differs
         for m in hard:
             want, unnamed, geom = named_source(m, views[m], registry, libs.get(m))
             best, tried, matched = None, [], []
@@ -319,16 +319,19 @@ def main(argv=None):
                         continue
                     try:
                         c = json.loads((extract(d / "6_final.odb", cache / d.name) / "self.json").read_text())
-                    except RuntimeError as e:
-                        tried.append("%s: %s" % (d.name, e))
-                        continue
-                    ok, total = pin_match(views[m], c)
-                    tried.append("%s: %d/%d signal pins" % (d.name, ok, total))
-                    if ok == total:
+                        ok, total = pin_match(views[m], c)
+                        tried.append("%s: %d/%d signal pins" % (d.name, ok, total))
+                        if ok != total:
+                            continue
                         chk = false_pg_ports(views[m], c)
                         chk["extra_pin_metal"] = extra_pin_metal(views[m], c)
-                        exact = (d, c, chk)
-                        break
+                    except Exception as e:  # noqa: BLE001 - an extra build that cannot be read is not offered
+                        tried.append("%s: %s: %s" % (d.name, type(e).__name__, e))
+                        continue
+                    exact = (d, c, chk)
+                    break
+                if exact and (best is None or exact[0] != best[0]):
+                    usual[m] = (best, tried, want)
                 best = exact or best
             got = odb_sha(best[0] / "6_final.odb") if best else None
             static[m] = dict(view=view_key(views[m]), view_geom=geom, view_lib_sha256=libs.get(m) or {}, view_src_odb_sha256=want,
@@ -352,33 +355,66 @@ def main(argv=None):
             pdef = plain_def(a.def_, out / "parent.def")
         else:                                       # old exports carry only the database
             pdef = write_def(a.odb, out)
-        lefs = {m: out / "p" / "lef" / (m + ".lef") for m in views}
-        cores = []
-        # S81-MDRC-R3 12-03: the same-pin witness needs each core's signed ODB; a DEF core carries none, so every SHORT of such a
-        # core stayed gating.  Name the ODB beside the chosen DEF (merged_gds_drc.core_odbs reads OT_MDRC_CORE_ODB_MAP).
-        odb_map = core_odb_map(chosen, out)
-        for m, d in sorted(chosen.items()):
-            ext = cache / d.name
-            for lef in sorted((ext / "lef").glob("*.lef")):          # macros inside the core (SRAMs): LEF needed to read its DEF
-                lefs.setdefault(lef.stem, lef)
-            src = next((d / f for f in ("6_final.def", "6_final.def.zst") if (d / f).is_file()), None)
-            if src is None:
-                cores.append("%s=%s" % (m, d / "6_final.odb"))
-            else:
-                (out / "coredef" / m).mkdir(parents=True, exist_ok=True)
-                cores.append("%s=%s" % (m, plain_def(src, out / "coredef" / m / (m + ".def"))))
-        empty = sorted(set(lefs) - set(chosen))
-        cmd = [sys.executable, "-I", str(HERE / "merged_gds_drc.py"), "run", "--parent-def", str(pdef), "--design", parent["design"],
-               "--out", str(out / "mgd"), "--mem-gb", str(a.mem_gb)]
-        for c in cores:
-            cmd += ["--core", c]
-        for lef in lefs.values():
-            cmd += ["--lef", str(lef)]
-        if empty:
-            cmd += ["--allow-empty", "^(%s)$" % "|".join(re.escape(m) for m in empty)]
-        (out / "mgd_cmd.json").write_text(json.dumps(cmd))
-        subprocess.call(cmd, env=dict(os.environ, OT_MDRC_CORE_ODB_MAP=str(odb_map)))
-        v = json.loads((out / "mgd" / "verdict.json").read_text())
+
+        def merged():
+            """one merged run with the cores in `chosen` -> the merged_gds_drc verdict"""
+            lefs = {m: out / "p" / "lef" / (m + ".lef") for m in views}
+            cores = []
+            # S81-MDRC-R3 12-03: the same-pin witness needs each core's signed ODB; a DEF core carries none, so every SHORT of such a
+            # core stayed gating.  Name the ODB beside the chosen DEF (merged_gds_drc.core_odbs reads OT_MDRC_CORE_ODB_MAP).
+            odb_map = core_odb_map(chosen, out)
+            for m, d in sorted(chosen.items()):
+                ext = cache / d.name
+                for lef in sorted((ext / "lef").glob("*.lef")):          # macros inside the core (SRAMs): LEF needed to read its DEF
+                    lefs.setdefault(lef.stem, lef)
+                src = next((d / f for f in ("6_final.def", "6_final.def.zst") if (d / f).is_file()), None)
+                if src is None:
+                    cores.append("%s=%s" % (m, d / "6_final.odb"))
+                else:
+                    (out / "coredef" / m).mkdir(parents=True, exist_ok=True)
+                    cores.append("%s=%s" % (m, plain_def(src, out / "coredef" / m / (m + ".def"))))
+            empty = sorted(set(lefs) - set(chosen))
+            cmd = [sys.executable, "-I", str(HERE / "merged_gds_drc.py"), "run", "--parent-def", str(pdef), "--design", parent["design"],
+                   "--out", str(out / "mgd"), "--mem-gb", str(a.mem_gb)]
+            for c in cores:
+                cmd += ["--core", c]
+            for lef in lefs.values():
+                cmd += ["--lef", str(lef)]
+            if empty:
+                cmd += ["--allow-empty", "^(%s)$" % "|".join(re.escape(m) for m in empty)]
+            (out / "mgd_cmd.json").write_text(json.dumps(cmd))
+            subprocess.call(cmd, env=dict(os.environ, OT_MDRC_CORE_ODB_MAP=str(odb_map)))
+            v = json.loads((out / "mgd" / "verdict.json").read_text())
+            return v
+
+        v, error, raised = None, None, None
+        try:
+            v = merged()
+            if v["verdict"] not in ("PASS", "FAIL"):
+                error = str(v.get("problems"))[:300]
+        except Exception as e:  # noqa: BLE001
+            raised, error = e, "%s: %s" % (type(e).__name__, str(e)[:300])
+        if error and usual:                          # the exact pick gave no measured verdict: once more with the usual pick
+            if (out / "mgd").is_dir():
+                shutil.rmtree(out / "mgd.exact", ignore_errors=True)
+                os.replace(out / "mgd", out / "mgd.exact")
+            reason = "the run with the exact build gave no measured verdict (%s); judged with the usual pick" % error
+            for m, (first, tried, want) in usual.items():
+                got = odb_sha(first[0] / "6_final.odb") if first else None
+                static[m].update(exact="false", exact_why=reason, core_odb_sha256=got, core=None, pg_ports=None)
+                chosen.pop(m, None)
+                if first is None:
+                    missing[m] = tried or ["no signed core DB found"]
+                else:
+                    chosen[m] = first[0]
+                    static[m].update(core=first[0].name, pg_ports=first[2])
+            rec.update(static=static, missing_cores=missing, exact="false", exact_reason=reason)
+            if not chosen:
+                return done("UNVERIFIABLE", why="no matching core layout for %s: regenerate the core GDS from the core DB that built the view"
+                            % ", ".join(sorted(missing)))
+            v = merged()
+        elif raised is not None:
+            raise raised
         rec.update(mgd={k: v.get(k) for k in ("verdict", "problems", "new_hardcore", "gating_categories", "new_parent", "new_unchecked",
                                               "parent_def_sha256", "core_sha256", "core_db_sha256", "tool_sha256", "deck_sha256", "hard_cores")})
         if v["verdict"] in ("PASS", "FAIL"):

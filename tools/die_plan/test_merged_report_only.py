@@ -120,7 +120,7 @@ def test_a_tool_copy_without_view_sources_behaves_as_before(tmp_path):
     assert r.returncode == 0 and r.stdout.split() == ["None"] * 4, r.stderr[-400:]
 
 
-def record_run(tmp_path, monkeypatch, named, builds, exact_builds=(), pins=lambda n: (1, 1)):
+def record_run(tmp_path, monkeypatch, named, builds, exact_builds=(), pins=lambda n: (1, 1), call=None):
     """merged_drc_record with extraction and the merged run replaced.  builds = {dir: (content, false PG ports)}"""
     def offer(root, names):
         for n, content in names:
@@ -141,13 +141,13 @@ def record_run(tmp_path, monkeypatch, named, builds, exact_builds=(), pins=lambd
         (out / "self.json").write_text(json.dumps(dict(name=Path(odb).parent.name)))
         return out
 
-    def call(cmd, env=None):
+    def passing(cmd, env=None):
         out = Path(cmd[cmd.index("--out") + 1])
         out.mkdir(parents=True, exist_ok=True)
         (out / "verdict.json").write_text(json.dumps(dict(verdict="PASS", cores=[c for c in cmd if c.startswith("ot_core=")])))
         return 0
     monkeypatch.setattr(MDR, "extract", extract)
-    monkeypatch.setattr(MDR.subprocess, "call", call)
+    monkeypatch.setattr(MDR.subprocess, "call", call or passing)
     monkeypatch.setattr(MDR, "view_key", lambda v: "k")
     monkeypatch.setattr(MDR, "pin_match", lambda v, c: pins(c["name"]))
     monkeypatch.setattr(MDR, "false_pg_ports", lambda v, c: dict(false=false[c["name"]]))
@@ -239,3 +239,100 @@ def test_a_runner_copy_without_view_sources_still_runs(tmp_path, monkeypatch):
     monkeypatch.setattr(Q.G, "mgd_hard_macros", lambda r: ["ot_core"])
     u = dict(die="d", element="e", odb_sha=A, dir=str(tmp_path), signoff={})
     assert Q.run_one(u, [u])["verdict"] == "PASS" and not any("view_sources.py" in c for c in sent)
+
+
+def failing_first(first):
+    """a merged run whose first call gives no measured verdict (an ERROR verdict, or an exception) and then PASSes"""
+    calls = []
+
+    def run(cores, out):
+        calls.append(list(cores))
+        if len(calls) == 1:
+            if first == "raise":
+                raise OSError("klayout died")
+            out.mkdir(parents=True, exist_ok=True)
+            (out / "verdict.json").write_text(json.dumps(dict(verdict=first, problems=["x"])))
+            return
+        out.mkdir(parents=True, exist_ok=True)
+        (out / "verdict.json").write_text(json.dumps(dict(verdict="PASS")))
+    return calls, run
+
+
+@pytest.mark.parametrize("first,verdict,runs", [("ERROR", "PASS", 2), ("raise", "PASS", 2), ("FAIL", "FAIL", 1)])
+def test_record_falls_back_to_the_usual_pick(tmp_path, monkeypatch, first, verdict, runs):
+    calls, run = failing_first(first)
+    rec = record_run(tmp_path, monkeypatch, H(b"two"), TWO,
+                     call=lambda cmd, env=None: run([c for c in cmd if c.startswith("ot_core=")], Path(cmd[cmd.index("--out") + 1])) or 0)
+    assert rec["verdict"] == verdict and len(calls) == runs
+    if runs == 2:
+        assert "ot_core__b" in calls[0][0] and "ot_core__a" in calls[1][0]
+        assert rec["static"]["ot_core"]["core"] == "ot_core__a" and rec["exact"] == "false" and "usual pick" in rec["exact_reason"]
+        row = Q.row_of(dict(odb_sha=A, record=B, where="-", die="d", element="e"), rec, "2026-12-09")
+        assert row[5] == "PASS" and row[9].startswith("exact=false;") and "reason=" in row[9]
+
+
+def test_record_skips_an_extra_build_that_cannot_be_read(tmp_path, monkeypatch):
+    extra = {"ot_core__" + H(b"far"): (b"far", 0)}
+
+    def pins(name):
+        if name == "ot_core__" + H(b"far"):
+            raise ValueError("bad self.json")
+        return (1, 1)
+    rec = record_run(tmp_path, monkeypatch, H(b"far"), TWO, extra, pins=pins)
+    assert rec["verdict"] == "PASS" and rec["static"]["ot_core"]["core"] == "ot_core__a" and rec["exact"] == "false"
+
+
+@pytest.mark.parametrize("first,verdict,runs", [("ERROR", "PASS", 2), ("NOT-FLAT", "PASS", 2), ("raise", "PASS", 2), ("FAIL", "FAIL", 1)])
+def test_kit_step_falls_back_to_the_usual_pick(tmp_path, monkeypatch, first, verdict, runs):
+    k, _ = kit(tmp_path, monkeypatch, beside=B, pack=A, sidecar=A)
+    (k / "config.mk").write_text("export DESIGN_NAME = x\n")
+    d = k / "run/results/asap7/x/base"
+    d.mkdir(parents=True)
+    (d / "6_final.def").write_text("DESIGN x ;\n")
+    calls, run = failing_first(first)
+    monkeypatch.setattr(M, "run", lambda ns: run(ns.core, Path(ns.out)) or 0)
+    M.main(["kit", "--kit", str(k), "--local"])
+    v = json.loads((k / "merged_gds_drc/verdict.json").read_text())
+    assert v["verdict"] == verdict and len(calls) == runs and "pack" in calls[0][0]
+    if runs == 2:
+        assert "macros" in calls[1][0] and v["exact"] == "false" and "usual pick" in v["exact_reason"]
+    else:
+        assert v["exact"] == "true"
+
+
+def test_mains_current_tool_digest_is_accepted():
+    """fails when main changed merged_gds_drc.py / merged_gds_drc_pya.py and its digest was not appended to PRIOR_TOOL_SHA256"""
+    h = hashlib.sha256()
+    for f in ("merged_gds_drc.py", "merged_gds_drc_pya.py"):
+        r = subprocess.run(["git", "-C", str(HERE), "show", "origin/main:tools/die_plan/" + f], capture_output=True, timeout=120)
+        if r.returncode:
+            pytest.skip("no origin/main here")
+        h.update(r.stdout)
+    assert h.hexdigest() in M.PRIOR_TOOL_SHA256 | {M.tool_sha256()}
+
+
+def test_store_hashes_are_cached(tmp_path, monkeypatch):
+    d = tmp_path / "store" / "ot_core__1"
+    d.mkdir(parents=True)
+    (d / "6_final.odb").write_bytes(b"far")
+    monkeypatch.setattr(Q, "STATE", tmp_path / "state")
+    assert Q.store_shas(tmp_path / "store") == {H(b"far"): str(d)}
+    monkeypatch.setattr(Q, "file_sha", lambda p: pytest.fail("hashed again"))
+    assert Q.store_shas(tmp_path / "store") == {H(b"far"): str(d)}
+
+
+def test_the_exact_offer_is_removed_after_the_run(tmp_path, monkeypatch):
+    sent, pushed = [], []
+    monkeypatch.setattr(Q, "push", lambda s, d: pushed.append(d))
+    monkeypatch.setattr(Q, "core_exports", lambda *a: {})
+    monkeypatch.setattr(Q, "exact_offer", lambda *a: ([], {"ot_core__" + A: str(tmp_path)}))
+    monkeypatch.setattr(Q, "note_tried", lambda *a: None)
+    monkeypatch.setattr(Q, "sh", lambda host, cmd, *a, **k: sent.append(cmd) or '{"verdict": "PASS"}')
+    monkeypatch.setattr(Q.subprocess, "run", lambda *a, **k: sent.append("RUN"))
+    monkeypatch.setattr(Q.G, "mgd_hard_macros", lambda r: ["ot_core"])
+    u = dict(die="d", element="e", odb_sha=A, dir=str(tmp_path), signoff={})
+    Q.run_one(u, [u])
+    offer = "%s/core-exact/%s" % (Q.WORK, Q.name_of(u))
+    assert offer + "/ot_core__" + A in pushed
+    gone = [i for i, c in enumerate(sent) if "rmtree" in c and offer in c]
+    assert gone and gone[0] > sent.index("RUN")

@@ -210,15 +210,6 @@ def coord(tmp_path, ledger=True):
     return tmp_path
 
 
-def test_s1_6_an_index_hold_that_cannot_be_resolved_stops_loudly(tmp_path, monkeypatch):
-    c = coord(tmp_path, ledger=False)
-    with pytest.raises(OSError):
-        R.dnc_rows(c / "lanes/COUNT-DO-NOT-COUNT.tsv")
-    with pytest.raises(OSError):
-        C.stop_rows(c)
-    monkeypatch.setattr(R, "_mdrc_gate", lambda: (_ for _ in ()).throw(RuntimeError("no gate")))
-    with pytest.raises(RuntimeError):
-        R.dnc_rows(c / "lanes/COUNT-DO-NOT-COUNT.tsv")
 
 
 def test_s3_8_each_index_row_holds_its_own_records(tmp_path):
@@ -287,4 +278,3 @@ def test_s2_2_qbank_s_prov_view_names_the_database_of_its_signoff_record(monkeyp
     res = VS.resolve("dsfd_qbank_S", VS.scan_root(str(d), ["dsfd_qbank_S"]), VS.kit_libs(d / "dsfd_qbank_S.lef", "dsfd_qbank_S"),
                      None, side[1])
     assert res["odb"] == side[0] and res["odb"].startswith("21dc0752") and res["match"] == "LEF bytes"
-

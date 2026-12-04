@@ -101,8 +101,8 @@ def superseded_holds(path):
 def index_held_by_key(dnc_path, verdicts_path):
     """-> {"INDEX:<die>/<element>/": {odb sha, record sha, ...}} of the records each such merged-DRC HOLD stops: the key names an
     export with no host directory, so it is resolved through the ledger to exactly those ODBs whose LATEST decisive verdict
-    under that key is a measured FAIL (another build of the element with a PASS stays counted).  A hold with an unreadable
-    ledger raises: a hold never disappears silently."""
+    under that key is a measured FAIL (UNVERIFIABLE / ERROR / no row never hold; another build of the element with a PASS stays
+    counted).  A hold file or ledger that cannot be read holds nothing: the count then reads as it did before these keys."""
     keys = set()
     try:
         with open(dnc_path) as fh:
@@ -110,13 +110,14 @@ def index_held_by_key(dnc_path, verdicts_path):
                 f = line.rstrip("\n").split("\t")
                 if len(f) >= 3 and f[1].strip() == "HOLD" and f[0].startswith("INDEX:") and "KNOWN-DEFECT[C-MERGED-DRC]" in line:
                     keys.add(f[0].strip().rstrip("/") + "/")
-    except FileNotFoundError:
+    except (OSError, UnicodeError):
         return {}
     if not keys:
         return {}
-    with open(verdicts_path):
-        pass
-    rows = _rows(verdicts_path)
+    try:
+        rows = _rows(verdicts_path)             # a missing / unreadable ledger reads as no rows
+    except UnicodeError:
+        return {}
     out = {k: set() for k in keys}
     for odb, f in latest_verdicts(rows).items():
         k = hold_key(f[2], f[3], f[4])

@@ -6,6 +6,8 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 HERE = Path(__file__).resolve().parent
 for p in (HERE, HERE.parent / "fleet", HERE.parent / "die_plan"):
     sys.path.insert(0, str(p))
@@ -61,3 +63,33 @@ def test_explorer_record_defects_marks_only_the_failing_record(tmp_path):
     (c / "signed-store").mkdir()
     got = m.defects(c, "\n".join(["head"] + index_lines()), C.dnc_held_units, set())
     assert [e["record"] for e in got.values()] == [RBAD]
+
+
+@pytest.mark.parametrize("verdict", ["UNVERIFIABLE", "ERROR", None])
+def test_only_a_measured_fail_is_held(tmp_path, verdict):
+    c = coord(tmp_path)
+    row = "\t".join([BAD, RBAD, "-", "s81_head", "hd_host_e", verdict or "", "x", "2026-12-01"]) + "\n"
+    (c / "lanes" / "MERGED-DRC.tsv").write_text(row if verdict else "")
+    assert C.dnc_held_units(c, index_lines(), ledger=tmp_path / "none") == set()
+    assert C.stop_rows(c)[1] == [] or not [h for h in C.stop_rows(c)[1] if h.startswith("odb:")]
+    recs = [dict(name="bad", top="hd_host_e", generated="g", scan_host="intel1", path="/p/bad", odb_sha=BAD, store_id=RBAD)]
+    assert R.split_dnc(recs, R.dnc_rows(c / "lanes" / "COUNT-DO-NOT-COUNT.tsv"))[1] == []
+
+
+@pytest.mark.parametrize("break_it", ["missing", "directory"])
+def test_an_unreadable_ledger_counts_as_before(tmp_path, break_it):
+    c = coord(tmp_path)
+    ledger = c / "lanes" / "MERGED-DRC.tsv"
+    ledger.unlink()
+    if break_it == "directory":
+        ledger.mkdir()
+    assert C.merged_drc_gate.index_held(c / "lanes" / "COUNT-DO-NOT-COUNT.tsv", ledger) == set()
+    assert C.dnc_held_units(c, index_lines(), ledger=tmp_path / "none") == set()
+    assert not [h for h in C.stop_rows(c)[1] if h.startswith("odb:")]
+    recs = [dict(name="bad", top="hd_host_e", generated="g", scan_host="intel1", path="/p/bad", odb_sha=BAD, store_id=RBAD)]
+    assert R.split_dnc(recs, R.dnc_rows(c / "lanes" / "COUNT-DO-NOT-COUNT.tsv"))[1] == []
+    spec = importlib.util.spec_from_file_location("record_defects", HERE.parent / "explorer" / "tools" / "record_defects.py")
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    (c / "signed-store").mkdir()
+    assert m.defects(c, "\n".join(["head"] + index_lines()), C.dnc_held_units, set()) == {}

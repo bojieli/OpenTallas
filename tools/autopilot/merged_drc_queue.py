@@ -211,12 +211,29 @@ def file_sha(path):
 
 
 def store_shas(store=None):
-    """-> {sha256 of a stored 6_final.odb: its directory}"""
+    """-> {sha256 of a stored 6_final.odb: its directory}; hashes are kept in STATE by path, size and mtime"""
     store = Path(store or CORE_STORE)
-    out = {}
+    cache = STATE / "store-sha.json"
+    try:
+        known = json.loads(cache.read_text())
+    except (OSError, ValueError):
+        known = {}
+    out, new = {}, False
     for d in sorted(store.glob("*__*")) if store.is_dir() else ():
-        if (d / "6_final.odb").is_file():
-            out[file_sha(d / "6_final.odb")] = str(d)
+        odb = d / "6_final.odb"
+        if not odb.is_file():
+            continue
+        st = odb.stat()
+        key = "%s:%d:%d" % (odb, st.st_size, st.st_mtime_ns)
+        if key not in known:
+            known[key], new = file_sha(odb), True
+        out[known[key]] = str(d)
+    if new:
+        try:
+            STATE.mkdir(parents=True, exist_ok=True)
+            cache.write_text(json.dumps(known))
+        except OSError:
+            pass
     return out
 
 
@@ -243,8 +260,11 @@ def exact_mark(record):
     static = record.get("static") or {}
     if not static:
         return "exact=unknown"
-    return "exact=%s;%s" % (record.get("exact") or "unknown", ";".join(
+    mark = "exact=%s;%s" % (record.get("exact") or "unknown", ";".join(
         "%s=%s:%s" % (m, s.get("view_src_odb_sha256") or "-", s.get("core_odb_sha256") or "-") for m, s in sorted(static.items())))
+    if record.get("exact_reason"):
+        mark += ";reason=" + re.sub(r"\s+", " ", str(record["exact_reason"]))[:300]
+    return mark
 
 
 def row_of(u, record, date):
@@ -457,17 +477,21 @@ def run_one(u, units):
     exact = ""
     if extra or reg:
         try:
+            offer = "%s/core-exact/%s" % (WORK, name)                # this record's own; removed after its run
             for key, d in extra.items():
-                push(d, "%s/core-exact/%s" % (WORK, key))
-            sh(HOST, "mkdir -p %s/core-exact && cat > %s/view_sources.json" % (WORK, base),
-               json.dumps(dict(schema=VS.SCHEMA, entries=reg)))
-            exact = " --exact-cores %s/core-exact --view-sources %s/view_sources.json" % (WORK, base)
+                push(d, "%s/%s" % (offer, key))
+            sh(HOST, "mkdir -p %s && cat > %s/view_sources.json" % (offer, base), json.dumps(dict(schema=VS.SCHEMA, entries=reg)))
+            exact = " --exact-cores %s --view-sources %s/view_sources.json" % (offer, base)
         except Exception as e:  # noqa: BLE001 - never a gate
             print("MDRC exact builds not staged for %s: %s: %s" % (u["element"], type(e).__name__, e), flush=True)
     cmd = ("cd / && ot-run --priority die --disk 8 --mem 70 --threads 8 --hosts %s --dir %s -- env OT_MDRC_NET_WITNESS=1 python3 -I %s/tool/merged_drc_record.py --odb %s/6_final.odb "
            "--def %s/%s --cores %s/core --core-cache %s/out/cores --out %s/out/drc/%s%s"
            % (HOST, WORK, WORK, base, base, dfile, WORK, WORK, WORK, name, exact))
-    subprocess.run(SSH + [HUB, cmd], timeout=6 * 3600)
+    try:
+        subprocess.run(SSH + [HUB, cmd], timeout=6 * 3600)
+    finally:
+        if reg or extra:
+            drop_exact_offer(name)
     note_tried(u, units)
     try:
         return json.loads(sh(HOST, "cat %s/out/drc/%s/record.json" % (WORK, name)))
@@ -531,6 +555,15 @@ def named(units, prefixes):
         if any(len(p) >= 8 and u["odb_sha"].startswith(p) for p in prefixes) and G.mgd_hard_macros(u["signoff"]):
             out.setdefault(u["odb_sha"], u)
     return list(out.values())
+
+
+def drop_exact_offer(name):
+    """remove the exact builds copied for one record (WORK/core-exact/<record>); a failure only leaves the copies"""
+    try:
+        sh(HOST, "python3 -I -c 'import shutil,sys; shutil.rmtree(sys.argv[1], ignore_errors=True)' %s"
+           % shlex.quote("%s/core-exact/%s" % (WORK, name)))
+    except Exception as e:  # noqa: BLE001
+        print("MDRC exact offer not removed for %s: %s" % (name, e), flush=True)
 
 
 def claim(name):

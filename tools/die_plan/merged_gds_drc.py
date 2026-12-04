@@ -25,6 +25,7 @@ import json
 import os
 import re
 import shlex
+import shutil
 import subprocess
 import sys
 from xml.etree import ElementTree
@@ -77,7 +78,8 @@ MAX_HALO_UM = WINDOW_MARGIN_UM  # no marker exists outside the window, so a larg
 
 # tool_sha256 of the merged_gds_drc.py + merged_gds_drc_pya.py this change replaced: a verdict they wrote stays valid while its
 # other bindings hold (the digest flags must not turn a PASS into NOT RUN).  AT LANDING it must still be main's value.
-PRIOR_TOOL_SHA256 = ("9fb0b747b1491cfea5fea09189e9266a8cfcc3dc1f257f256899af36ec58d0d8",)
+# A SET: if main changes either file before landing, append main's digest (test_merged_report_only checks it).
+PRIOR_TOOL_SHA256 = {"9fb0b747b1491cfea5fea09189e9266a8cfcc3dc1f257f256899af36ec58d0d8"}
 
 
 def tool_sha256():
@@ -754,8 +756,11 @@ def kit_plan(kit):
     kit = Path(kit)
     lefs = sorted(str(p) for p in (kit / "macros").glob("*.lef")) if (kit / "macros").is_dir() else []
     gated = [l for l in lefs if needs_gate(l)]
-    cores, allow_empty, used = _selection(lefs, core_gds_of)
-    first, first_empty, _ = _selection(lefs, _first_gds_of)
+    first, first_empty, first_used = _selection(lefs, _first_gds_of)
+    try:
+        cores, allow_empty, used = _selection(lefs, core_gds_of)
+    except Exception:  # noqa: BLE001 - an exact layout that cannot be read is not picked
+        cores, allow_empty, used = first, first_empty, first_used
     flags = {m: core_flag(l, g) for m, (l, g) in used.items()}
     extra = dict(exact=exact_of(flags), core_exact=flags)
     if (first, first_empty) != (cores, allow_empty):
@@ -807,13 +812,38 @@ def kit_run(a):
     ns = argparse.Namespace(parent_def=kp["parent_def"], design=kp["design"], core=["%s=%s" % c for c in kp["cores"]],
                             lef=kp["lefs"], allow_empty=kp["allow_empty"], halo_um=a.halo_um, out=str(out), hier=getattr(a, "hier", False),
                             image=a.image, mem_gb=a.mem_gb, local=a.local, deck=a.deck)
-    rc = run(ns)
+    alt = kp.get("first_selection")
+    differs = bool(alt) and alt["cores"] != kp["cores"]
     p = out / "verdict.json"
+    flags = dict(exact=kp["exact"], core_exact=kp["core_exact"])
+    rc, error, raised = None, None, None
+    try:
+        rc = run(ns)
+        got = json.loads(p.read_text()).get("verdict")
+        if got not in ("PASS", "FAIL"):
+            error = "verdict %s: %s" % (got, str(json.loads(p.read_text()).get("problems"))[:300])
+    except Exception as e:  # noqa: BLE001
+        raised, error = e, "%s: %s" % (type(e).__name__, str(e)[:300])
+    if error and differs:                         # the exact pick gave no measured verdict: once more with the usual pick
+        aside = out / "exact_attempt"
+        shutil.rmtree(aside, ignore_errors=True)
+        aside.mkdir()
+        for f in list(out.iterdir()):
+            if f != aside:
+                os.replace(f, aside / f.name)
+        ns.core, ns.allow_empty = ["%s=%s" % tuple(c) for c in alt["cores"]], alt["allow_empty"]
+        views = {macro_name(l): l for l in kp["lefs"]}
+        used = {m: core_flag(views[m], g) for m, g in alt["cores"]}
+        flags = dict(exact="false", core_exact=used, exact_reason="the run with the exact build gave no measured verdict (%s); "
+                     "judged with the usual pick" % error)
+        rc = run(ns)
+    elif raised is not None:
+        raise raised
     try:                                          # which build each core layout is: flags beside the verdict
         v = json.loads(p.read_text())
-        v.update(exact=kp["exact"], core_exact=kp["core_exact"])
+        v.update(flags)
         p.write_text(json.dumps(v, indent=1))
-    except (OSError, ValueError, KeyError):
+    except (OSError, ValueError):
         pass
     return rc
 
@@ -874,7 +904,7 @@ def _bound_selection(v, kp):
             if (kp.get("parent_def") is not None and v.get("parent_def_sha256") == sha256_file(kp["parent_def"])
                     and v.get("deck_sha256") == PINNED_BEOL_DECK_SHA256 and v.get("deck") == "beol"
                     and v.get("halo_um") == DEFAULT_HALO_UM and v.get("allow_empty") == (sel.get("allow_empty") or "")
-                    and v.get("tool_sha256") in (tool_sha256(),) + PRIOR_TOOL_SHA256       # N2: tool and core GDS content bound too
+                    and v.get("tool_sha256") in {tool_sha256()} | PRIOR_TOOL_SHA256       # N2: tool and core GDS content bound too
                     and v.get("core_sha256") == {m: sha256_file(g) for m, g in sel.get("cores", [])}):
                 return sel
         except OSError:

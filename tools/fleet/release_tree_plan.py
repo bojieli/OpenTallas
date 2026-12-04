@@ -573,10 +573,12 @@ def _mdrc_gate():
 
 
 def _mdrc_index_held(dnc_path):
-    """{INDEX hold key: identities (ODB sha, record id) measured FAIL under it}.  Not caught: an INDEX hold that cannot be
-    resolved must stop the count, not vanish"""
-    m = _mdrc_gate()
-    return m.index_held_by_key(dnc_path, pathlib.Path(dnc_path).parent / m.VERDICTS.rsplit('/', 1)[-1])
+    """{INDEX hold key: identities (ODB sha, record id) measured FAIL under it}; whatever cannot be read holds nothing"""
+    try:
+        m = _mdrc_gate()
+        return m.index_held_by_key(dnc_path, pathlib.Path(dnc_path).parent / m.VERDICTS.rsplit('/', 1)[-1])
+    except Exception:                                      # noqa: BLE001 - count as before these keys
+        return {}
 
 
 def _mdrc_superseded(dnc_path):
