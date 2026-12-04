@@ -40,17 +40,20 @@ module kv3_hgcol_o #(
     input  wire [34:0] b_r1_i,
     output wire [34:0] b_r1_o
 );
-    // own reset tails (rel_i = the synchronised release of the type's reset spine)
+    // own reset tails (rel_i = the synchronised release of the type's reset spine): one face flop, then D=2 tails
+    // (= the flat form's D=3 tail per core, same release edge)
+    (* keep *) reg rel_q;
+    always @(posedge clk) rel_q <= rel_i;
     wire rn_r1;
-    ot_dp_rtail #(.D(3)) u_rt_r1 (.clk(clk), .a(1'b1), .d(rel_i), .q(rn_r1));
+    ot_dp_rtail #(.D(2)) u_rt_r1 (.clk(clk), .a(1'b1), .d(rel_q), .q(rn_r1));
     wire rn_r3;
-    ot_dp_rtail #(.D(3)) u_rt_r3 (.clk(clk), .a(1'b1), .d(rel_i), .q(rn_r3));
+    ot_dp_rtail #(.D(2)) u_rt_r3 (.clk(clk), .a(1'b1), .d(rel_q), .q(rn_r3));
     wire rn_r5;
-    ot_dp_rtail #(.D(3)) u_rt_r5 (.clk(clk), .a(1'b1), .d(rel_i), .q(rn_r5));
+    ot_dp_rtail #(.D(2)) u_rt_r5 (.clk(clk), .a(1'b1), .d(rel_q), .q(rn_r5));
     wire rn_r7;
-    ot_dp_rtail #(.D(3)) u_rt_r7 (.clk(clk), .a(1'b1), .d(rel_i), .q(rn_r7));
+    ot_dp_rtail #(.D(2)) u_rt_r7 (.clk(clk), .a(1'b1), .d(rel_q), .q(rn_r7));
     wire rn_th;
-    ot_dp_rtail #(.D(3)) u_rt_th (.clk(clk), .a(1'b1), .d(rel_i), .q(rn_th));
+    ot_dp_rtail #(.D(2)) u_rt_th (.clk(clk), .a(1'b1), .d(rel_q), .q(rn_th));
     // one pipelined hop at the tile boundary: the even->odd front buses
     wire [232:0] fk_e1_0;
     generate if (FACE == 1) begin : g_fk_e1_0

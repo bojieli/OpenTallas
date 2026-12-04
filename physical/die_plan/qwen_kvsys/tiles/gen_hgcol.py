@@ -138,13 +138,16 @@ def tile_rtl(cores, strapv):
          ") ("]
     s.append(",\n".join(decl(*p) for p in ports(strapv)))
     s.append(");")
-    s.append("    // own reset tails (rel_i = the synchronised release of the type's reset spine)")
+    s.append("    // own reset tails (rel_i = the synchronised release of the type's reset spine): one face flop, then D=2 tails")
+    s.append("    // (= the flat form's D=3 tail per core, same release edge)")
+    s.append("    (* keep *) reg rel_q;")
+    s.append("    always @(posedge clk) rel_q <= rel_i;")
     ranks = sorted({n for r in cores for n in r["rst"].values()})
     for n in ranks:
         s.append(f"    wire rn_r{n};")
-        s.append(f"    ot_dp_rtail #(.D(3)) u_rt_r{n} (.clk(clk), .a(1'b1), .d(rel_i), .q(rn_r{n}));")
+        s.append(f"    ot_dp_rtail #(.D(2)) u_rt_r{n} (.clk(clk), .a(1'b1), .d(rel_q), .q(rn_r{n}));")
     s.append("    wire rn_th;")
-    s.append("    ot_dp_rtail #(.D(3)) u_rt_th (.clk(clk), .a(1'b1), .d(rel_i), .q(rn_th));")
+    s.append("    ot_dp_rtail #(.D(2)) u_rt_th (.clk(clk), .a(1'b1), .d(rel_q), .q(rn_th));")
     s.append("    // one pipelined hop at the tile boundary: the even->odd front buses")
     for r in cores:
         for j, t in enumerate(sorted(r["stin"])):
@@ -439,6 +442,14 @@ def main():
         schema="opentallas.kv.core_rtl.v1", module="kv3_hgcol_o", type="kv3_hgcol", inst="o", port_decl=decls,
         pin_class=cls, report=dict(straps=[], added=[], gap_bits=[], clock_nets=None),
         files=[rel(o / "rtl/kv3_hgcol_o.sv"), rel(o / "rtl/hgcol_cells.sv")]), indent=1) + "\n")
+    outs = [f"kp_e{k}_{j}_o" for k in ODD for j in (0, 1)]
+    (o / "recipes_tile.json").write_text(json.dumps({
+        "_default": {"util": 0.55, "sigmax": "M7", "face_flops": True},
+        "kv3_hgcol_o": {
+            "timed_face": {"buses": outs, "ruling": "REP-KV tile contract (owner-approved KV redesign 2026-12-03)",
+                           "reason": "driven directly by the signed head_eighth cores' own port flops (stk kp/kpv/gf); "
+                                     "the tile adds no logic; timed through the signed child ETM"},
+            "ft_pairs": [[f"{n}_i", f"{n}_o"] for n, _, _, _ in THRU]}}, indent=1) + "\n")
     (o / "kit_rtl/kv3_hgcol/kit_rtl.json").write_text('{"hard_macros": {}}\n')
     children = {m: str(Path(hcs[m]["lef"]).parent) for m in views}
     (o / "hard_children_o.json").write_text(json.dumps(dict(
