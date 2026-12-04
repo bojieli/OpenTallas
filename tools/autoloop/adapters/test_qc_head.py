@@ -111,6 +111,25 @@ class QcHead(unittest.TestCase):
         self.assertTrue(all(x['reason'].startswith('NO-GENERATOR-KNOB') for x in got))
         self.assertEqual(dieplan.find_pad(one('r4', 'u_bound.u_bin_b_i/q[0]', 'u_bound.u_lpad_b_i.r[0][0]')), ('b_i', -1))
 
+    def test_in_partition_paths_get_the_leaf_consumer_or_closure_answer(self):
+        bound = ('module slx (input wire clk);\n    wire [7:0] b_i_q;\n'
+                 '    ot_dp_dly #(.W(8), .D(3)) u_lpad_b_i (.clk(clk), .d(b_i), .q(b_i_q));\n'
+                 '    qfd_dv_s5_red2p1_leaf u_u_red (\n        .ck(clk), .l_out(b_i_q[3:0]));\n'
+                 '    vrd u_u_crl (.ck(clk), .d(b_i_q));\n    assign z = ~b_i_q;\nendmodule\n')
+        raw = json.load(open(self.pp))
+        ir = one('r1', 'u_bound.u_u_red.ir', 'u_bound.u_u_red.ic')
+        os.environ['AUTOLOOP_LEAF_BIND'] = os.path.join(self.d, 'nobind')
+        self.addCleanup(os.environ.pop, 'AUTOLOOP_LEAF_BIND', None)
+        got = dieplan.in_partition(qc.DIE, raw, 'slx', ir, bound)
+        self.assertEqual(got['status'], 'REFUSED')
+        self.assertIn('IN_STAGES 2 -> 3', got['reason'])
+        self.assertTrue(got['reason'].startswith('NO-CONSUMER'))
+        pad = one('r2', 'u_bound.u_lpad_b_i.q[0]', 'u_bound.u_u_crl.q')
+        got = dieplan.in_partition(qc.DIE, raw, 'slx', pad, bound)
+        self.assertTrue(got['reason'].startswith('INEXACT-AS-ASKED'), got)
+        self.assertIn('b_i', got['widen_to'])
+        self.assertIsNone(dieplan.in_partition(qc.DIE, raw, 'slx', one('r3', *PADHOP), bound))
+
     def test_whole_array_bundle_takes_the_rank_of_the_worst_path(self):
         q = one('r1', 'u_bound.u_lpad_b_i.r', 'u_bound.u_lpad_b_i.r')
         q['bundle']['from']['pin_or_port'], q['bundle']['to']['pin_or_port'] = 'QN', 'D'

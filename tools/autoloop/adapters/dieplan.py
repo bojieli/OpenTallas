@@ -125,6 +125,74 @@ def decide(die, raw, type_id, q, cb16=False):
     return 'lane', (bus, after, q['ask']['stages'], ids)
 
 
+# register-count parameters of leaf masters (plan form: partition_types[T].leaf_params): the rank pairs of the stage and
+# the output pins the added edge delays (qfd_dv_s5_red2p1_leaf header: red_* and fault +1, rd_v exact, busy covers)
+LEAF_KNOBS = {'qfd_dv_s5_red2p1_leaf': dict(param='IN_STAGES', default=2, ranks={('ir', 'ic'), ('ir', 'ir')},
+                                          outputs=['red_we', 'red_addr', 'red_data', 'fault'])}
+INREG = re.compile(r'^u_bound\.(u_[A-Za-z0-9_]+)\.([A-Za-z_]\w*)')
+
+
+def leaf_bind_dir(die):
+    """the die's finished bind readable on this host: $AUTOLOOP_LEAF_BIND, else the wave config's bind_out"""
+    d = os.environ.get('AUTOLOOP_LEAF_BIND')
+    if not d and die.name == 'QC':
+        try:
+            c = json.load(open(os.path.join(os.environ.get('OT_COORD') or os.path.expanduser('~/coord'), 'autopilot/kit_wave.json')))
+            d = c['dies']['qwen_compute']['kit_rtl']['bind_out']
+        except (OSError, ValueError, KeyError):
+            return None
+    return d if d and os.path.isfile(os.path.join(d, 'bind_sinks.json')) else None
+
+
+def in_partition(die, raw, tn, q, bound_text):
+    """requests whose path is inside the partition -> a REFUSED result with the exact reason, or None (not such a path).
+    (a) both ends in one leaf with a register-count parameter: the lag consumer (leaf_consumer.py) decides;
+    (b) input lane pad output -> a leaf register: the word closure (stage_cut.py) decides."""
+    frm, to = endpoints(q['bundle'])
+    mf, mt = INREG.match(frm), INREG.match(to)
+    if not mt or not bound_text:
+        return None
+    import leaf_consumer as LC
+    import stage_cut as SC
+    rid = q['id']
+    inst = mt.group(1)
+    mm = re.search(r'(?m)^[ \t]*([A-Za-z_]\w*)[ \t]*(?:#[ \t]*\([^;\n]*\))?[ \t]+%s[ \t]*\(' % re.escape(inst), bound_text)
+    if not mm:
+        return None
+    master = mm.group(1)
+    knob = LEAF_KNOBS.get(master)
+    if mf and mf.group(1) == inst and knob and (mf.group(2), mt.group(2)) in knob['ranks']:
+        local = inst
+        entry = dict(type=tn, scope='leafparam:%s:%s:%s' % (tn, local, knob['param']), delta_cycles=q['ask'].get('stages', 1),
+                     rate=1, access_cycles=1, request='%s/0/%s' % (tn, rid),
+                     generator_args=['--value', str(knob['default'] + q['ask'].get('stages', 1)), '--outputs', ','.join(knob['outputs'])])
+        head = '%s %s: %s %d -> %d' % (master, inst, knob['param'], knob['default'], knob['default'] + q['ask'].get('stages', 1))
+        bind = leaf_bind_dir(die)
+        if not bind:
+            return refuse(rid, 'NO-CONSUMER: %s; no finished bind of the die readable on this host to find its readers' % head)
+        load = lambda f: json.load(open(os.path.join(bind, f)))
+        try:
+            LC.consume(entry, raw, load('bind_names.json'), load('bind_sinks.json'), load('bind_latency_consumers.json')['contracts'])
+        except LC.Refused as e:
+            r = refuse(rid, str(e).replace('NO-CONSUMER: ', 'NO-CONSUMER: %s; ' % head, 1))
+            r['x_leaf'] = dict(entry=entry, readers=getattr(e, 'record', {}).get('readers'))
+            return r
+        return refuse(rid, 'NO-GENERATOR-KNOB: %s has a latency reader, but the response block of a leaf-parameter stage '
+                      '(exact.x_instage) is not wired yet' % head)
+    pad = PAD.search(frm)
+    if pad and pad.group(1) == 'lpad' and not PAD.search(to):
+        port = 'd' if re.search(r'(?ms)\b%s[ \t]*\([^;]*?\.d\(' % re.escape(inst), bound_text) else None
+        if not port:
+            return None
+        c = SC.closure(bound_text, [(inst, port)], q['ask'].get('stages', 1))
+        if c['reason'].startswith('INEXACT-AS-ASKED'):
+            r = refuse(rid, c['reason'] + '; closure: %d leaf-port words, %d flattened readers' % (len(c['words']), c['n_other_readers']),
+                       widen='whole input set of the partition: %s' % ', '.join(c['lanes']))
+            return r
+        return refuse(rid, c['reason'])
+    return None
+
+
 def sha12(path):
     h = hashlib.sha256()
     with open(path, 'rb') as f:
@@ -179,7 +247,13 @@ def run_apply(die, req, raw, plan_path, out, root=ROOT, lag_table=True, kit_get=
     if die.reduction and die.reduction.fullmatch(tn):
         import cb16 as cb
     have = cb.configured() if cb else None
+    bound = kit_get('rtl/%s_bound.sv' % tn) if kit_get else None
+    bound_text = open(bound, errors='replace').read() if bound else ''
     for q in req['requests']:
+        special = None if LATCH.search(endpoints(q['bundle'])[0]) else in_partition(die, raw, tn, q, bound_text)
+        if special:
+            results.append(special)
+            continue
         kind, info = decide(die, raw, tn, q, cb16=bool(have))
         if kind == 'refuse':
             results.append(info)
