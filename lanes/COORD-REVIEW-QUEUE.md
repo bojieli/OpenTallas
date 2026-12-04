@@ -60842,3 +60842,5 @@ FAILED [AUTOPILOT eb2127cfaf6c] 2026-12-04 08:18:17 PST AUTOPILOT -> KIT-WAVE-12
   NO-PROGRESS intel2 svc_hi_dsdv_svc_rs__t6 3_5_place_dp stage 63.6 h job 66.7 h: no new meaningful log line for 63.6 h; last: [INFO DPL-1101] Legalizing using diamond search.
   NO-PROGRESS epyc9 s81_c085 drt stage 60.3 h job 60.3 h: no new meaningful log line for 20.0 h; last: elapsed time = 52:24:07, memory = 116526.10 (MB).
   NO-PROGRESS epyc13 kit gate_b.ys stage 7.1 h job 8.9 h: no new meaningful log line for 7.0 h; last: Time spent: 58% 2x opt_clean (67 sec), 19% 2x read_json (22 sec), ...
+- 2026-12-04 08:23 PST KIT-WAVE [qwen_compute] -> QC die owner (QC-INT-R3): 2 event(s): cbx_q10__cl89936551_h route FAIL TIMING (post-cts-hold: FAIL_POSTCTS FAIL_POSTCTS SETUP_TRIAGE pre-route setup estimate below the stop (PLAN-TRIAGE, not routed): OT_POSTCTS_GATE TT (global_routing) pin) job eb2127cfaf6c; cbx_q10__cl89936551_h LAUNCHED (kw-qwenco-cbxq10cl89936551h-2-1236)
+- 2026-12-04 08:23 PST KIT-WAVE [qwen_kvsys] -> KV die owner (KV-102): 1 event(s): kv3_pv_v5e queue job 402bc3af4fff CANCELLED -> row CANCELLED (retry kv3_pv_v5e@3 relaunches)
