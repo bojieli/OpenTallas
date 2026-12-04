@@ -17,7 +17,7 @@
     },
     "late_valid": {
       "exit_code": 1,
-      "log": "FATAL: /tmp/s81-dec3.tk4A/redesign/tb_vni_transport.sv:25: VNI valid skew bit 0 expected 1 actual 0\n       Time: 4 Scope: tb_vni_transport.$ivl_for_loop0"
+      "log": "FATAL: tb_vni_transport.sv:25: VNI valid skew bit 0 expected 1 actual 0\n       Time: 4 Scope: tb_vni_transport.$ivl_for_loop0"
     }
   }
 }

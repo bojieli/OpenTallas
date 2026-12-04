@@ -1,13 +1,20 @@
 """Exercise exact VNI station storage and keep the full SU consumer verdict distinct."""
+import argparse
 import hashlib
 import json
 import re
 import subprocess
 from pathlib import Path
 
-directory = Path(__file__).parent
-slice_source = directory / "ot_s81sl_slice.sv"
-vp_source = directory / "ot_s81sl_vp.sv"
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--slice-source", type=Path, required=True)
+parser.add_argument("--vp-source", type=Path, required=True)
+parser.add_argument("--out", type=Path, required=True)
+args = parser.parse_args()
+directory = args.out.resolve()
+directory.mkdir(parents=True, exist_ok=True)
+slice_source = args.slice_source
+vp_source = args.vp_source
 slice_text = slice_source.read_text()
 vp_text = vp_source.read_text()
 seam = re.search(r"ot_s81sl_cst #\(\.W\(([\d +]+)\), \.V\((\d+)\), \.D\(CS_VNI_D\)\) u_cst_vni .*?;", slice_text, re.S)
@@ -60,8 +67,9 @@ for key, depth, mutation in (("off", 0, []), ("on", 1, []),
     subprocess.run(["iverilog", "-g2012", "-s", "tb_vni_transport", f"-Ptb_vni_transport.D={depth}",
                     *mutation, "-o", binary, dut, tb], check=True)
     run = subprocess.run(["vvp", binary], text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-    (directory / f"vni_transport_{key}.log").write_text(run.stdout)
-    result[key] = dict(exit_code=run.returncode, log=run.stdout.strip())
+    log = run.stdout.replace(str(directory) + "/", "")
+    (directory / f"vni_transport_{key}.log").write_text(log)
+    result[key] = dict(exit_code=run.returncode, log=log.strip())
 assert result["off"]["exit_code"] == result["on"]["exit_code"] == 0
 assert result["late_valid"]["exit_code"] == 1 and "VNI valid skew" in result["late_valid"]["log"]
 receipt = dict(scope="production VNI transport primitive at exact width, with every data bit driven; full SU consumer remains unobserved",

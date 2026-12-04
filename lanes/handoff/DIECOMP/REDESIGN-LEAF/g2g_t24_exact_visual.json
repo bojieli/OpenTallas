@@ -1,0 +1,101 @@
+{
+  "event": "33aebeb712",
+  "type": "ot_s81sl_leaf__t24__cl81374cd8",
+  "attempt": 2,
+  "stage": "3_place",
+  "host": "epyc7",
+  "odb": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/ot_s81sl_leaf__t24__cl81374cd8/attempt_2/gen/ot_s81sl_leaf__t24__cl81374cd8/run/results/asap7/dp_ot_s81sl_leaf__t24__cl81374cd8/base/3_place.odb",
+  "odb_sha256": "c7d3d7b40c11356c5af74808f51bdd33769a978add218a97a499d4f632688b85",
+  "render_sha256": {
+    "layout.png": "152d93d9d7c7b63b1cc2a6dd17ce4bfd0947b7df9991efba24cdb2125535199d",
+    "auto_geom.png": "42824d8325b8c12a67ecb10595b9f364226f1450a37df98e9abbdda38165764a"
+  },
+  "verdict": "BAD",
+  "use": "exact current baseline for separate reset-tree and LPAD landing data geometry",
+  "auto_metrics": {
+    "r2r_max": 866.16,
+    "r2r_worst": "u_bound.u_lpad_leafdn_i0.q\\[594\\]$_DFF_P_ -> u_bound.u_y_xd_u_lf3_u_vp_u_rr_rst_n_in_0_0.q$_DFF_P_",
+    "pin_reg_max": 308.92,
+    "channel_v_max": 1.735,
+    "r2r_captures_gt405": 141
+  },
+  "dpl": {
+    "detailedplace__design__violations": 0,
+    "detailedplace__timing__setup__ws": -346.12,
+    "detailedplace__timing__hold__ws": -21.9052
+  },
+  "detected_over_cycle_bits": 5,
+  "worst_placed_groups": [
+    {
+      "src": "u_bound.u_lpad_leafdn_i0.q",
+      "end": "u_bound.u_y_xd_u_lf3_u_vp_u_rr_rst_n_in_0_0.q",
+      "cls": "NEED-STATION",
+      "bits": 1,
+      "over_reach": 1,
+      "over_cycle": 1,
+      "max_um": 866,
+      "mean_um": 866,
+      "max_bufs": 7,
+      "est_ps": 1074,
+      "row": "2/337um"
+    },
+    {
+      "src": "u_bound.u_lpad_leafdn_i0.r",
+      "end": "u_bound.u_lpad_leafdn_i0.q",
+      "cls": "NEED-STATION",
+      "bits": 595,
+      "over_reach": 1,
+      "over_cycle": 1,
+      "max_um": 855,
+      "mean_um": 239,
+      "max_bufs": 7,
+      "est_ps": 1060,
+      "row": "2/337um"
+    },
+    {
+      "src": "u_bound.u_y_xd_u_lf3_u_vp_u_rr_rst_n_in_0_0.q",
+      "end": "u_bound.u_u_lf3_u_vp_u_rr.rst_n__rs1",
+      "cls": "NEED-STATION",
+      "bits": 5,
+      "over_reach": 3,
+      "over_cycle": 2,
+      "max_um": 666,
+      "mean_um": 429,
+      "max_bufs": 6,
+      "est_ps": 826,
+      "row": "none"
+    },
+    {
+      "src": "u_bound.u_y_xd_lpad_leafdn_i0_d_k0_4.q",
+      "end": "u_bound.u_lpad_leafdn_i0.r",
+      "cls": "NEED-STATION",
+      "bits": 1,
+      "over_reach": 1,
+      "over_cycle": 1,
+      "max_um": 648,
+      "mean_um": 648,
+      "max_bufs": 5,
+      "est_ps": 804,
+      "row": "2/337um"
+    }
+  ],
+  "reset_worst": {
+    "net": "drv:u_bound.u_y_xd_u_lf3_u_vp_u_rr_rst_n_in_0_0.q$_DFF_P_",
+    "src": "RN",
+    "drv": "i129891",
+    "drv_xy": [
+      1051.92,
+      481.0
+    ],
+    "fanout": 49,
+    "hpwl_um": 1477.1,
+    "far_um": 666.3,
+    "regions": 4,
+    "in_macro": 0,
+    "in_macro_sinks": [],
+    "flags": [
+      "far",
+      "hpwl"
+    ]
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "type": "ot_s81sl_leaf__t74",
+  "host": "epyc9",
+  "station": "t74_court2",
+  "scope": "existing first full GRT pass; final kit still running at sample",
+  "prev_control_overflow": 10000,
+  "prev_court_overflow": 2412,
+  "full_pass_overflow": 651,
+  "threshold": 500,
+  "temporary_log_sha256": "640459be09b2045196d4a20d75e51ecde79241013ccd955c3f3389b2588fd280",
+  "report_sha256": "9307ad3990a08af7217b1a9e20f96e6a39ed5113a2196be30f835bfebf9af86b",
+  "marker_sum": 59,
+  "bins": [
+    {
+      "axis": "Vertical",
+      "x": 750,
+      "y": 125,
+      "congestion": 39
+    },
+    {
+      "axis": "Vertical",
+      "x": 975,
+      "y": 300,
+      "congestion": 9
+    },
+    {
+      "axis": "Horizontal",
+      "x": 975,
+      "y": 300,
+      "congestion": 7
+    },
+    {
+      "axis": "Vertical",
+      "x": 750,
+      "y": 150,
+      "congestion": 2
+    },
+    {
+      "axis": "Vertical",
+      "x": 725,
+      "y": 150,
+      "congestion": 1
+    },
+    {
+      "axis": "Vertical",
+      "x": 950,
+      "y": 375,
+      "congestion": 1
+    }
+  ]
+}

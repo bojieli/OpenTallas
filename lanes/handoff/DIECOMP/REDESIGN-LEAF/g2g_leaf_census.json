@@ -1,0 +1,2212 @@
+{
+  "scope": "G2g authored plan inventory, authored banks do not imply mapped ownership",
+  "g2g": "33aebeb712",
+  "ordinary": {
+    "types": 75,
+    "inst": 75,
+    "outlines": 16,
+    "zero_ft": 2,
+    "transport_bits": 229854,
+    "installed_bit_stages": 1330135,
+    "widest_ft_type": "ot_s81sl_leaf__t72",
+    "widest_ft_bits": 7786,
+    "complete_lanes": 60
+  },
+  "kv": {
+    "types": 5,
+    "inst": 5,
+    "outlines": 3,
+    "zero_ft": 0,
+    "transport_bits": 18390,
+    "installed_bit_stages": 93515,
+    "widest_ft_type": "ot_s81sl_kv_leaf__t2",
+    "widest_ft_bits": 8898,
+    "complete_lanes": 0
+  },
+  "all": {
+    "types": 80,
+    "inst": 80,
+    "outlines": 17,
+    "zero_ft": 2,
+    "transport_bits": 248244,
+    "installed_bit_stages": 1423650,
+    "widest_ft_type": "ot_s81sl_kv_leaf__t2",
+    "widest_ft_bits": 8898,
+    "complete_lanes": 60
+  },
+  "types": [
+    {
+      "type": "ot_s81sl_kv_leaf__t1",
+      "instances": 1,
+      "outline_um": [
+        1442.88,
+        1278.72
+      ],
+      "hard_cores": 24,
+      "soft_banks": 18,
+      "authored_final_hc_lanes": [],
+      "feedthrough_slots": 8,
+      "feedthrough_bits": 2409,
+      "feedthrough_bit_stages": 10530
+    },
+    {
+      "type": "ot_s81sl_kv_leaf__t2",
+      "instances": 1,
+      "outline_um": [
+        4682.88,
+        2125.44
+      ],
+      "hard_cores": 0,
+      "soft_banks": 0,
+      "authored_final_hc_lanes": [],
+      "feedthrough_slots": 23,
+      "feedthrough_bits": 8898,
+      "feedthrough_bit_stages": 53985
+    },
+    {
+      "type": "ot_s81sl_kv_leaf__t3",
+      "instances": 1,
+      "outline_um": [
+        1442.88,
+        1226.88
+      ],
+      "hard_cores": 24,
+      "soft_banks": 22,
+      "authored_final_hc_lanes": [],
+      "feedthrough_slots": 9,
+      "feedthrough_bits": 3626,
+      "feedthrough_bit_stages": 14504
+    },
+    {
+      "type": "ot_s81sl_kv_leaf__t4",
+      "instances": 1,
+      "outline_um": [
+        1442.88,
+        1226.88
+      ],
+      "hard_cores": 24,
+      "soft_banks": 18,
+      "authored_final_hc_lanes": [],
+      "feedthrough_slots": 7,
+      "feedthrough_bits": 2361,
+      "feedthrough_bit_stages": 10112
+    },
+    {
+      "type": "ot_s81sl_kv_leaf__t5",
+      "instances": 1,
+      "outline_um": [
+        1442.88,
+        1226.88
+      ],
+      "hard_cores": 24,
+      "soft_banks": 27,
+      "authored_final_hc_lanes": [],
+      "feedthrough_slots": 5,
+      "feedthrough_bits": 1096,
+      "feedthrough_bit_stages": 4384
+    },
+    {
+      "type": "ot_s81sl_leaf__t1",
+      "instances": 1,
+      "outline_um": [
+        1512.0,
+        1356.48
+      ],
+      "hard_cores": 27,
+      "soft_banks": 35,
+      "authored_final_hc_lanes": [],
+      "feedthrough_slots": 20,
+      "feedthrough_bits": 5949,
+      "feedthrough_bit_stages": 36651
+    },
+    {
+      "type": "ot_s81sl_leaf__t10",
+      "instances": 1,
+      "outline_um": [
+        1512.0,
+        1226.88
+      ],
+      "hard_cores": 27,
+      "soft_banks": 102,
+      "authored_final_hc_lanes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "feedthrough_slots": 8,
+      "feedthrough_bits": 2628,
+      "feedthrough_bit_stages": 16382
+    },
+    {
+      "type": "ot_s81sl_leaf__t11",
+      "instances": 1,
+      "outline_um": [
+        1442.88,
+        1226.88
+      ],
+      "hard_cores": 27,
+      "soft_banks": 100,
+      "authored_final_hc_lanes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "feedthrough_slots": 5,
+      "feedthrough_bits": 1218,
+      "feedthrough_bit_stages": 7677
+    },
+    {
+      "type": "ot_s81sl_leaf__t12",
+      "instances": 1,
+      "outline_um": [
+        1442.88,
+        1356.48
+      ],
+      "hard_cores": 27,
+      "soft_banks": 101,
+      "authored_final_hc_lanes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "feedthrough_slots": 14,
+      "feedthrough_bits": 4147,
+      "feedthrough_bit_stages": 25184
+    },
+    {
+      "type": "ot_s81sl_leaf__t13",
+      "instances": 1,
+      "outline_um": [
+        1442.88,
+        1226.88
+      ],
+      "hard_cores": 27,
+      "soft_banks": 102,
+      "authored_final_hc_lanes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "feedthrough_slots": 5,
+      "feedthrough_bits": 2662,
+      "feedthrough_bit_stages": 17298
+    },
+    {
+      "type": "ot_s81sl_leaf__t14",
+      "instances": 1,
+      "outline_um": [
+        1442.88,
+        1278.72
+      ],
+      "hard_cores": 27,
+      "soft_banks": 103,
+      "authored_final_hc_lanes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "feedthrough_slots": 13,
+      "feedthrough_bits": 4577,
+      "feedthrough_bit_stages": 24426
+    },
+    {
+      "type": "ot_s81sl_leaf__t15",
+      "instances": 1,
+      "outline_um": [
+        1442.88,
+        1226.88
+      ],
+      "hard_cores": 27,
+      "soft_banks": 101,
+      "authored_final_hc_lanes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "feedthrough_slots": 3,
+      "feedthrough_bits": 684,
+      "feedthrough_bit_stages": 3276
+    },
+    {
+      "type": "ot_s81sl_leaf__t16",
+      "instances": 1,
+      "outline_um": [
+        1442.88,
+        1278.72
+      ],
+      "hard_cores": 27,
+      "soft_banks": 100,
+      "authored_final_hc_lanes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "feedthrough_slots": 11,
+      "feedthrough_bits": 3312,
+      "feedthrough_bit_stages": 18336
+    },
+    {
+      "type": "ot_s81sl_leaf__t17",
+      "instances": 1,
+      "outline_um": [
+        1442.88,
+        1503.36
+      ],
+      "hard_cores": 27,
+      "soft_banks": 99,
+      "authored_final_hc_lanes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "feedthrough_slots": 9,
+      "feedthrough_bits": 3263,
+      "feedthrough_bit_stages": 18351
+    },
+    {
+      "type": "ot_s81sl_leaf__t2",
+      "instances": 1,
+      "outline_um": [
+        1512.0,
+        1226.88
+      ],
+      "hard_cores": 27,
+      "soft_banks": 49,
+      "authored_final_hc_lanes": [
+        0,
+        1,
+        5,
+        6,
+        7,
+        9,
+        10,
+        15
+      ],
+      "feedthrough_slots": 11,
+      "feedthrough_bits": 4464,
+      "feedthrough_bit_stages": 24242
+    },
+    {
+      "type": "ot_s81sl_leaf__t21",
+      "instances": 1,
+      "outline_um": [
+        1494.72,
+        1356.48
+      ],
+      "hard_cores": 27,
+      "soft_banks": 53,
+      "authored_final_hc_lanes": [],
+      "feedthrough_slots": 11,
+      "feedthrough_bits": 2750,
+      "feedthrough_bit_stages": 15328
+    },
+    {
+      "type": "ot_s81sl_leaf__t22",
+      "instances": 1,
+      "outline_um": [
+        1494.72,
+        1226.88
+      ],
+      "hard_cores": 27,
+      "soft_banks": 100,
+      "authored_final_hc_lanes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "feedthrough_slots": 10,
+      "feedthrough_bits": 3893,
+      "feedthrough_bit_stages": 21586
+    },
+    {
+      "type": "ot_s81sl_leaf__t23",
+      "instances": 1,
+      "outline_um": [
+        1494.72,
+        1278.72
+      ],
+      "hard_cores": 27,
+      "soft_banks": 100,
+      "authored_final_hc_lanes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "feedthrough_slots": 11,
+      "feedthrough_bits": 4672,
+      "feedthrough_bit_stages": 25453
+    },
+    {
+      "type": "ot_s81sl_leaf__t24__cl2456157b",
+      "instances": 1,
+      "outline_um": [
+        1494.72,
+        1226.88
+      ],
+      "hard_cores": 27,
+      "soft_banks": 100,
+      "authored_final_hc_lanes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "feedthrough_slots": 5,
+      "feedthrough_bits": 2093,
+      "feedthrough_bit_stages": 12051
+    },
+    {
+      "type": "ot_s81sl_leaf__t24__cl81374cd8",
+      "instances": 1,
+      "outline_um": [
+        1546.56,
+        1226.88
+      ],
+      "hard_cores": 27,
+      "soft_banks": 100,
+      "authored_final_hc_lanes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "feedthrough_slots": 5,
+      "feedthrough_bits": 2093,
+      "feedthrough_bit_stages": 12051
+    },
+    {
+      "type": "ot_s81sl_leaf__t25__cl431c660f",
+      "instances": 1,
+      "outline_um": [
+        1546.56,
+        1226.88
+      ],
+      "hard_cores": 27,
+      "soft_banks": 52,
+      "authored_final_hc_lanes": [],
+      "feedthrough_slots": 3,
+      "feedthrough_bits": 828,
+      "feedthrough_bit_stages": 3864
+    },
+    {
+      "type": "ot_s81sl_leaf__t25__cl55642d17",
+      "instances": 1,
+      "outline_um": [
+        1494.72,
+        1226.88
+      ],
+      "hard_cores": 27,
+      "soft_banks": 100,
+      "authored_final_hc_lanes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "feedthrough_slots": 3,
+      "feedthrough_bits": 828,
+      "feedthrough_bit_stages": 3864
+    },
+    {
+      "type": "ot_s81sl_leaf__t26",
+      "instances": 1,
+      "outline_um": [
+        1494.72,
+        1278.72
+      ],
+      "hard_cores": 27,
+      "soft_banks": 101,
+      "authored_final_hc_lanes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "feedthrough_slots": 7,
+      "feedthrough_bits": 2142,
+      "feedthrough_bit_stages": 11538
+    },
+    {
+      "type": "ot_s81sl_leaf__t27",
+      "instances": 1,
+      "outline_um": [
+        1442.88,
+        1226.88
+      ],
+      "hard_cores": 27,
+      "soft_banks": 100,
+      "authored_final_hc_lanes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "feedthrough_slots": 0,
+      "feedthrough_bits": 0,
+      "feedthrough_bit_stages": 0
+    },
+    {
+      "type": "ot_s81sl_leaf__t28",
+      "instances": 1,
+      "outline_um": [
+        1598.4,
+        1278.72
+      ],
+      "hard_cores": 27,
+      "soft_banks": 102,
+      "authored_final_hc_lanes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "feedthrough_slots": 13,
+      "feedthrough_bits": 5434,
+      "feedthrough_bit_stages": 51877
+    },
+    {
+      "type": "ot_s81sl_leaf__t29",
+      "instances": 1,
+      "outline_um": [
+        1494.72,
+        1226.88
+      ],
+      "hard_cores": 27,
+      "soft_banks": 101,
+      "authored_final_hc_lanes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "feedthrough_slots": 3,
+      "feedthrough_bits": 1541,
+      "feedthrough_bit_stages": 8026
+    },
+    {
+      "type": "ot_s81sl_leaf__t3",
+      "instances": 1,
+      "outline_um": [
+        1512.0,
+        1278.72
+      ],
+      "hard_cores": 27,
+      "soft_banks": 52,
+      "authored_final_hc_lanes": [
+        5,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        15
+      ],
+      "feedthrough_slots": 16,
+      "feedthrough_bits": 6282,
+      "feedthrough_bit_stages": 37921
+    },
+    {
+      "type": "ot_s81sl_leaf__t30",
+      "instances": 1,
+      "outline_um": [
+        1494.72,
+        1226.88
+      ],
+      "hard_cores": 27,
+      "soft_banks": 100,
+      "authored_final_hc_lanes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "feedthrough_slots": 1,
+      "feedthrough_bits": 276,
+      "feedthrough_bit_stages": 1104
+    },
+    {
+      "type": "ot_s81sl_leaf__t31",
+      "instances": 1,
+      "outline_um": [
+        1442.88,
+        1356.48
+      ],
+      "hard_cores": 27,
+      "soft_banks": 102,
+      "authored_final_hc_lanes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "feedthrough_slots": 10,
+      "feedthrough_bits": 2530,
+      "feedthrough_bit_stages": 13708
+    },
+    {
+      "type": "ot_s81sl_leaf__t32",
+      "instances": 1,
+      "outline_um": [
+        1442.88,
+        1226.88
+      ],
+      "hard_cores": 27,
+      "soft_banks": 100,
+      "authored_final_hc_lanes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "feedthrough_slots": 9,
+      "feedthrough_bits": 3673,
+      "feedthrough_bit_stages": 19256
+    },
+    {
+      "type": "ot_s81sl_leaf__t33",
+      "instances": 1,
+      "outline_um": [
+        1442.88,
+        1278.72
+      ],
+      "hard_cores": 27,
+      "soft_banks": 100,
+      "authored_final_hc_lanes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "feedthrough_slots": 12,
+      "feedthrough_bits": 4939,
+      "feedthrough_bit_stages": 25058
+    },
+    {
+      "type": "ot_s81sl_leaf__t34",
+      "instances": 1,
+      "outline_um": [
+        1442.88,
+        1226.88
+      ],
+      "hard_cores": 27,
+      "soft_banks": 101,
+      "authored_final_hc_lanes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "feedthrough_slots": 6,
+      "feedthrough_bits": 2360,
+      "feedthrough_bit_stages": 14339
+    },
+    {
+      "type": "ot_s81sl_leaf__t35",
+      "instances": 1,
+      "outline_um": [
+        1442.88,
+        1226.88
+      ],
+      "hard_cores": 27,
+      "soft_banks": 101,
+      "authored_final_hc_lanes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "feedthrough_slots": 4,
+      "feedthrough_bits": 1095,
+      "feedthrough_bit_stages": 5484
+    },
+    {
+      "type": "ot_s81sl_leaf__t36",
+      "instances": 1,
+      "outline_um": [
+        1442.88,
+        1356.48
+      ],
+      "hard_cores": 27,
+      "soft_banks": 101,
+      "authored_final_hc_lanes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "feedthrough_slots": 10,
+      "feedthrough_bits": 2331,
+      "feedthrough_bit_stages": 13865
+    },
+    {
+      "type": "ot_s81sl_leaf__t37",
+      "instances": 1,
+      "outline_um": [
+        1442.88,
+        1226.88
+      ],
+      "hard_cores": 27,
+      "soft_banks": 54,
+      "authored_final_hc_lanes": [],
+      "feedthrough_slots": 4,
+      "feedthrough_bits": 1828,
+      "feedthrough_bit_stages": 10860
+    },
+    {
+      "type": "ot_s81sl_leaf__t38",
+      "instances": 1,
+      "outline_um": [
+        1442.88,
+        1226.88
+      ],
+      "hard_cores": 27,
+      "soft_banks": 99,
+      "authored_final_hc_lanes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "feedthrough_slots": 6,
+      "feedthrough_bits": 3093,
+      "feedthrough_bit_stages": 15467
+    },
+    {
+      "type": "ot_s81sl_leaf__t39",
+      "instances": 1,
+      "outline_um": [
+        1442.88,
+        1278.72
+      ],
+      "hard_cores": 27,
+      "soft_banks": 103,
+      "authored_final_hc_lanes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "feedthrough_slots": 8,
+      "feedthrough_bits": 3131,
+      "feedthrough_bit_stages": 13912
+    },
+    {
+      "type": "ot_s81sl_leaf__t4",
+      "instances": 1,
+      "outline_um": [
+        1512.0,
+        1226.88
+      ],
+      "hard_cores": 27,
+      "soft_banks": 39,
+      "authored_final_hc_lanes": [],
+      "feedthrough_slots": 6,
+      "feedthrough_bits": 2389,
+      "feedthrough_bit_stages": 13530
+    },
+    {
+      "type": "ot_s81sl_leaf__t40__cl86ea32b3",
+      "instances": 1,
+      "outline_um": [
+        1442.88,
+        1226.88
+      ],
+      "hard_cores": 27,
+      "soft_banks": 101,
+      "authored_final_hc_lanes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "feedthrough_slots": 2,
+      "feedthrough_bits": 552,
+      "feedthrough_bit_stages": 2484
+    },
+    {
+      "type": "ot_s81sl_leaf__t40__cl86ea32b3__sid5S",
+      "instances": 1,
+      "outline_um": [
+        1442.88,
+        1226.88
+      ],
+      "hard_cores": 27,
+      "soft_banks": 101,
+      "authored_final_hc_lanes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "feedthrough_slots": 2,
+      "feedthrough_bits": 552,
+      "feedthrough_bit_stages": 2484
+    },
+    {
+      "type": "ot_s81sl_leaf__t40__clf8bbdae1",
+      "instances": 1,
+      "outline_um": [
+        1442.88,
+        1226.88
+      ],
+      "hard_cores": 27,
+      "soft_banks": 52,
+      "authored_final_hc_lanes": [],
+      "feedthrough_slots": 2,
+      "feedthrough_bits": 552,
+      "feedthrough_bit_stages": 2484
+    },
+    {
+      "type": "ot_s81sl_leaf__t41",
+      "instances": 1,
+      "outline_um": [
+        1442.88,
+        1278.72
+      ],
+      "hard_cores": 27,
+      "soft_banks": 52,
+      "authored_final_hc_lanes": [],
+      "feedthrough_slots": 6,
+      "feedthrough_bits": 1866,
+      "feedthrough_bit_stages": 9738
+    },
+    {
+      "type": "ot_s81sl_leaf__t42",
+      "instances": 1,
+      "outline_um": [
+        1442.88,
+        1226.88
+      ],
+      "hard_cores": 27,
+      "soft_banks": 99,
+      "authored_final_hc_lanes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "feedthrough_slots": 0,
+      "feedthrough_bits": 0,
+      "feedthrough_bit_stages": 0
+    },
+    {
+      "type": "ot_s81sl_leaf__t43",
+      "instances": 1,
+      "outline_um": [
+        1503.36,
+        1226.88
+      ],
+      "hard_cores": 27,
+      "soft_banks": 54,
+      "authored_final_hc_lanes": [],
+      "feedthrough_slots": 8,
+      "feedthrough_bits": 4347,
+      "feedthrough_bit_stages": 24586
+    },
+    {
+      "type": "ot_s81sl_leaf__t44__clf4ea6d4b",
+      "instances": 1,
+      "outline_um": [
+        1442.88,
+        1226.88
+      ],
+      "hard_cores": 27,
+      "soft_banks": 105,
+      "authored_final_hc_lanes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "feedthrough_slots": 4,
+      "feedthrough_bits": 1817,
+      "feedthrough_bit_stages": 10671
+    },
+    {
+      "type": "ot_s81sl_leaf__t44__clf6cf8492",
+      "instances": 1,
+      "outline_um": [
+        1442.88,
+        1278.72
+      ],
+      "hard_cores": 27,
+      "soft_banks": 104,
+      "authored_final_hc_lanes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "feedthrough_slots": 5,
+      "feedthrough_bits": 2485,
+      "feedthrough_bit_stages": 12675
+    },
+    {
+      "type": "ot_s81sl_leaf__t45",
+      "instances": 1,
+      "outline_um": [
+        1442.88,
+        1356.48
+      ],
+      "hard_cores": 27,
+      "soft_banks": 103,
+      "authored_final_hc_lanes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "feedthrough_slots": 9,
+      "feedthrough_bits": 3141,
+      "feedthrough_bit_stages": 17936
+    },
+    {
+      "type": "ot_s81sl_leaf__t46",
+      "instances": 1,
+      "outline_um": [
+        1442.88,
+        1226.88
+      ],
+      "hard_cores": 27,
+      "soft_banks": 100,
+      "authored_final_hc_lanes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "feedthrough_slots": 11,
+      "feedthrough_bits": 4406,
+      "feedthrough_bit_stages": 26644
+    },
+    {
+      "type": "ot_s81sl_leaf__t47",
+      "instances": 1,
+      "outline_um": [
+        1442.88,
+        1278.72
+      ],
+      "hard_cores": 27,
+      "soft_banks": 101,
+      "authored_final_hc_lanes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "feedthrough_slots": 10,
+      "feedthrough_bits": 4396,
+      "feedthrough_bit_stages": 27200
+    },
+    {
+      "type": "ot_s81sl_leaf__t5",
+      "instances": 1,
+      "outline_um": [
+        1512.0,
+        1226.88
+      ],
+      "hard_cores": 27,
+      "soft_banks": 89,
+      "authored_final_hc_lanes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "feedthrough_slots": 4,
+      "feedthrough_bits": 1124,
+      "feedthrough_bit_stages": 5344
+    },
+    {
+      "type": "ot_s81sl_leaf__t50",
+      "instances": 1,
+      "outline_um": [
+        1442.88,
+        1278.72
+      ],
+      "hard_cores": 27,
+      "soft_banks": 101,
+      "authored_final_hc_lanes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "feedthrough_slots": 6,
+      "feedthrough_bits": 1866,
+      "feedthrough_bit_stages": 10158
+    },
+    {
+      "type": "ot_s81sl_leaf__t51",
+      "instances": 1,
+      "outline_um": [
+        1442.88,
+        1226.88
+      ],
+      "hard_cores": 27,
+      "soft_banks": 57,
+      "authored_final_hc_lanes": [],
+      "feedthrough_slots": 4,
+      "feedthrough_bits": 1817,
+      "feedthrough_bit_stages": 10671
+    },
+    {
+      "type": "ot_s81sl_leaf__t52",
+      "instances": 1,
+      "outline_um": [
+        1442.88,
+        1226.88
+      ],
+      "hard_cores": 27,
+      "soft_banks": 100,
+      "authored_final_hc_lanes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "feedthrough_slots": 13,
+      "feedthrough_bits": 5755,
+      "feedthrough_bit_stages": 27967
+    },
+    {
+      "type": "ot_s81sl_leaf__t53__cl958451dd",
+      "instances": 1,
+      "outline_um": [
+        1442.88,
+        1226.88
+      ],
+      "hard_cores": 27,
+      "soft_banks": 101,
+      "authored_final_hc_lanes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "feedthrough_slots": 4,
+      "feedthrough_bits": 2530,
+      "feedthrough_bit_stages": 13247
+    },
+    {
+      "type": "ot_s81sl_leaf__t53__clb66fa5cb",
+      "instances": 1,
+      "outline_um": [
+        1442.88,
+        1226.88
+      ],
+      "hard_cores": 27,
+      "soft_banks": 101,
+      "authored_final_hc_lanes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "feedthrough_slots": 4,
+      "feedthrough_bits": 2530,
+      "feedthrough_bit_stages": 12650
+    },
+    {
+      "type": "ot_s81sl_leaf__t54__cl501e5681",
+      "instances": 1,
+      "outline_um": [
+        1442.88,
+        1226.88
+      ],
+      "hard_cores": 27,
+      "soft_banks": 101,
+      "authored_final_hc_lanes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "feedthrough_slots": 2,
+      "feedthrough_bits": 1265,
+      "feedthrough_bit_stages": 5060
+    },
+    {
+      "type": "ot_s81sl_leaf__t54__cl706d9749",
+      "instances": 1,
+      "outline_um": [
+        1442.88,
+        1226.88
+      ],
+      "hard_cores": 27,
+      "soft_banks": 101,
+      "authored_final_hc_lanes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "feedthrough_slots": 2,
+      "feedthrough_bits": 1265,
+      "feedthrough_bit_stages": 5060
+    },
+    {
+      "type": "ot_s81sl_leaf__t55",
+      "instances": 1,
+      "outline_um": [
+        1546.56,
+        1226.88
+      ],
+      "hard_cores": 27,
+      "soft_banks": 100,
+      "authored_final_hc_lanes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "feedthrough_slots": 10,
+      "feedthrough_bits": 2534,
+      "feedthrough_bit_stages": 17025
+    },
+    {
+      "type": "ot_s81sl_leaf__t56",
+      "instances": 1,
+      "outline_um": [
+        1546.56,
+        1356.48
+      ],
+      "hard_cores": 27,
+      "soft_banks": 50,
+      "authored_final_hc_lanes": [],
+      "feedthrough_slots": 16,
+      "feedthrough_bits": 5549,
+      "feedthrough_bit_stages": 30942
+    },
+    {
+      "type": "ot_s81sl_leaf__t57",
+      "instances": 1,
+      "outline_um": [
+        1546.56,
+        1226.88
+      ],
+      "hard_cores": 27,
+      "soft_banks": 100,
+      "authored_final_hc_lanes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "feedthrough_slots": 10,
+      "feedthrough_bits": 4186,
+      "feedthrough_bit_stages": 22998
+    },
+    {
+      "type": "ot_s81sl_leaf__t58",
+      "instances": 1,
+      "outline_um": [
+        1546.56,
+        1278.72
+      ],
+      "hard_cores": 27,
+      "soft_banks": 100,
+      "authored_final_hc_lanes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "feedthrough_slots": 14,
+      "feedthrough_bits": 4997,
+      "feedthrough_bit_stages": 24968
+    },
+    {
+      "type": "ot_s81sl_leaf__t59",
+      "instances": 1,
+      "outline_um": [
+        1546.56,
+        1226.88
+      ],
+      "hard_cores": 27,
+      "soft_banks": 101,
+      "authored_final_hc_lanes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "feedthrough_slots": 4,
+      "feedthrough_bits": 1104,
+      "feedthrough_bit_stages": 5520
+    },
+    {
+      "type": "ot_s81sl_leaf__t6",
+      "instances": 1,
+      "outline_um": [
+        1512.0,
+        1278.72
+      ],
+      "hard_cores": 27,
+      "soft_banks": 53,
+      "authored_final_hc_lanes": [],
+      "feedthrough_slots": 12,
+      "feedthrough_bits": 3752,
+      "feedthrough_bit_stages": 21796
+    },
+    {
+      "type": "ot_s81sl_leaf__t60",
+      "instances": 1,
+      "outline_um": [
+        1546.56,
+        1278.72
+      ],
+      "hard_cores": 27,
+      "soft_banks": 101,
+      "authored_final_hc_lanes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "feedthrough_slots": 12,
+      "feedthrough_bits": 3732,
+      "feedthrough_bit_stages": 19620
+    },
+    {
+      "type": "ot_s81sl_leaf__t61",
+      "instances": 1,
+      "outline_um": [
+        1546.56,
+        1226.88
+      ],
+      "hard_cores": 27,
+      "soft_banks": 101,
+      "authored_final_hc_lanes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "feedthrough_slots": 10,
+      "feedthrough_bits": 3683,
+      "feedthrough_bit_stages": 22724
+    },
+    {
+      "type": "ot_s81sl_leaf__t62",
+      "instances": 1,
+      "outline_um": [
+        1546.56,
+        1278.72
+      ],
+      "hard_cores": 27,
+      "soft_banks": 100,
+      "authored_final_hc_lanes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "feedthrough_slots": 15,
+      "feedthrough_bits": 5986,
+      "feedthrough_bit_stages": 36715
+    },
+    {
+      "type": "ot_s81sl_leaf__t65",
+      "instances": 1,
+      "outline_um": [
+        1494.72,
+        1356.48
+      ],
+      "hard_cores": 27,
+      "soft_banks": 98,
+      "authored_final_hc_lanes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "feedthrough_slots": 17,
+      "feedthrough_bits": 5532,
+      "feedthrough_bit_stages": 31800
+    },
+    {
+      "type": "ot_s81sl_leaf__t66",
+      "instances": 1,
+      "outline_um": [
+        1494.72,
+        1226.88
+      ],
+      "hard_cores": 27,
+      "soft_banks": 100,
+      "authored_final_hc_lanes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "feedthrough_slots": 11,
+      "feedthrough_bits": 4169,
+      "feedthrough_bit_stages": 25150
+    },
+    {
+      "type": "ot_s81sl_leaf__t67",
+      "instances": 1,
+      "outline_um": [
+        1494.72,
+        1278.72
+      ],
+      "hard_cores": 27,
+      "soft_banks": 100,
+      "authored_final_hc_lanes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "feedthrough_slots": 16,
+      "feedthrough_bits": 5987,
+      "feedthrough_bit_stages": 35938
+    },
+    {
+      "type": "ot_s81sl_leaf__t68",
+      "instances": 1,
+      "outline_um": [
+        1494.72,
+        1226.88
+      ],
+      "hard_cores": 27,
+      "soft_banks": 100,
+      "authored_final_hc_lanes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "feedthrough_slots": 6,
+      "feedthrough_bits": 2094,
+      "feedthrough_bit_stages": 12057
+    },
+    {
+      "type": "ot_s81sl_leaf__t69",
+      "instances": 1,
+      "outline_um": [
+        1494.72,
+        1226.88
+      ],
+      "hard_cores": 27,
+      "soft_banks": 101,
+      "authored_final_hc_lanes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "feedthrough_slots": 4,
+      "feedthrough_bits": 829,
+      "feedthrough_bit_stages": 3869
+    },
+    {
+      "type": "ot_s81sl_leaf__t7",
+      "instances": 1,
+      "outline_um": [
+        1512.0,
+        1226.88
+      ],
+      "hard_cores": 27,
+      "soft_banks": 54,
+      "authored_final_hc_lanes": [],
+      "feedthrough_slots": 6,
+      "feedthrough_bits": 2389,
+      "feedthrough_bit_stages": 14377
+    },
+    {
+      "type": "ot_s81sl_leaf__t70",
+      "instances": 1,
+      "outline_um": [
+        1494.72,
+        1278.72
+      ],
+      "hard_cores": 27,
+      "soft_banks": 100,
+      "authored_final_hc_lanes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "feedthrough_slots": 12,
+      "feedthrough_bits": 3457,
+      "feedthrough_bit_stages": 21426
+    },
+    {
+      "type": "ot_s81sl_leaf__t71",
+      "instances": 1,
+      "outline_um": [
+        1494.72,
+        1226.88
+      ],
+      "hard_cores": 27,
+      "soft_banks": 100,
+      "authored_final_hc_lanes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "feedthrough_slots": 6,
+      "feedthrough_bits": 2094,
+      "feedthrough_bit_stages": 12057
+    },
+    {
+      "type": "ot_s81sl_leaf__t72",
+      "instances": 1,
+      "outline_um": [
+        1494.72,
+        1278.72
+      ],
+      "hard_cores": 27,
+      "soft_banks": 101,
+      "authored_final_hc_lanes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "feedthrough_slots": 20,
+      "feedthrough_bits": 7786,
+      "feedthrough_bit_stages": 51195
+    },
+    {
+      "type": "ot_s81sl_leaf__t73",
+      "instances": 1,
+      "outline_um": [
+        1494.72,
+        1226.88
+      ],
+      "hard_cores": 27,
+      "soft_banks": 100,
+      "authored_final_hc_lanes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "feedthrough_slots": 10,
+      "feedthrough_bits": 3893,
+      "feedthrough_bit_stages": 20746
+    },
+    {
+      "type": "ot_s81sl_leaf__t74",
+      "instances": 1,
+      "outline_um": [
+        1494.72,
+        1226.88
+      ],
+      "hard_cores": 27,
+      "soft_banks": 102,
+      "authored_final_hc_lanes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "feedthrough_slots": 8,
+      "feedthrough_bits": 2628,
+      "feedthrough_bit_stages": 16382
+    },
+    {
+      "type": "ot_s81sl_leaf__t75",
+      "instances": 1,
+      "outline_um": [
+        1555.2,
+        1278.72
+      ],
+      "hard_cores": 27,
+      "soft_banks": 100,
+      "authored_final_hc_lanes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "feedthrough_slots": 14,
+      "feedthrough_bits": 6423,
+      "feedthrough_bit_stages": 39587
+    },
+    {
+      "type": "ot_s81sl_leaf__t8",
+      "instances": 1,
+      "outline_um": [
+        1598.4,
+        1278.72
+      ],
+      "hard_cores": 27,
+      "soft_banks": 102,
+      "authored_final_hc_lanes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "feedthrough_slots": 20,
+      "feedthrough_bits": 7786,
+      "feedthrough_bit_stages": 53473
+    },
+    {
+      "type": "ot_s81sl_leaf__t9",
+      "instances": 1,
+      "outline_um": [
+        1512.0,
+        1226.88
+      ],
+      "hard_cores": 27,
+      "soft_banks": 101,
+      "authored_final_hc_lanes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "feedthrough_slots": 10,
+      "feedthrough_bits": 3893,
+      "feedthrough_bit_stages": 20746
+    }
+  ]
+}
