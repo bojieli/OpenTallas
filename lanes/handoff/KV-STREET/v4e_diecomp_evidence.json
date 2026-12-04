@@ -1,0 +1,99 @@
+{
+  "purpose": "Measured v4e evidence for DIECOMP/T3 hop-latch boundaries and DIECOMP/T4 demand back-test. This is qualification input, not die_input.json or an executable row.",
+  "die": "qwen_kvsys",
+  "partition_type": "kv3_pv_v4e",
+  "logical_path": {
+    "bundle": "i_astk_E owner response data",
+    "observed_branch": "t_87_sg2 DFF to negative-level lockup latch to pvg1.p0.87 sg0 DFF",
+    "bit_count": 128,
+    "launch_edge": "falling latch gate",
+    "capture_edge": "rising flop",
+    "period_ps": 833,
+    "nominal_latch_to_capture_phase_ps": 416.5,
+    "declared_new_cycles": 0,
+    "clock_tap_witnesses": [
+      {
+        "launch": "clk_t55",
+        "latch": "clk_t55",
+        "capture": "clk_t14",
+        "branches": 112
+      },
+      {
+        "launch": "clk_t55",
+        "latch": "clk_t55",
+        "capture": "clk_t30",
+        "branches": 14
+      },
+      {
+        "launch": "clk_t58",
+        "latch": "clk_t58",
+        "capture": "clk_t14",
+        "branches": 2
+      }
+    ],
+    "macro_obstacle": "pvg1_p1 divides the paths; endpoints on opposite sides in y use the east corridor"
+  },
+  "identity": {
+    "source_trial_plan_sha256": "99793e6e91e33e8c48f0658d798e04aa6d0aa7be16c4d70da0742e43de3b3814",
+    "current_die_plan_sha256": "11ede0580d2cb37da3675d34ddb1d874c3827c3a20de56690c6bad81f6335bb6",
+    "both_exact_type_row_canonical_sha256": "b0ac4ee952bf1e5bdf8c656fc45e799b3a35293a3e9b0d803c522cb8672989eb",
+    "qualification_limit": "C3 and R5F type rows and budgets are equal; their die-level clock.landing_network differs."
+  },
+  "evidence": {
+    "c2_widened_signal_grt": {
+      "candidate": "d087e0c52009",
+      "first_full_signal_overflow": 56107,
+      "post_repair_overflow_marker_count": 1,
+      "ff_setup_wns_ps": -78.77,
+      "ff_setup_endpoint_bit": 98,
+      "serial_data_repeaters": 13,
+      "measured_latch_q_to_capture_d_ps": 370.23,
+      "scoped_ff_hold_wns_ps": 7.02,
+      "scoped_ff_hold_violators": 0,
+      "terminal": "operator cancellation during GRT metrics; final GRT ODB missing",
+      "source": "epyc13:/srv/opentallas-scratch2/claude/kv-street-dec1-v4e-recover/v4e_grt_terminal.json"
+    },
+    "c3_public_attempt_2": {
+      "queue_id": "d46b526a69d8",
+      "ff_posthook_cts_setup_wns_ps": -94.58,
+      "worst_bit": 95,
+      "place_odb_sha256": "97aa4d5a622a2fba12a75abecee91cb197523fc7056b15e84232e8474bfddd3f",
+      "cts_odb_sha256": "db3f2fb29c61bc5f47fda180fda094820f605b7b22a757c4109c1207d7219129",
+      "terminal": "route controller cancelled with exit 143"
+    },
+    "c3_private_candidate": {
+      "gate_plan_sha256": "6bd0acc9bda170a5873f96983f58eaab2a5f2589acdbf935f792e606b5e9c8b7",
+      "gate_runtime": "b2c8b65166ec",
+      "gate_verdict": "READY",
+      "tap_phase_readback": "128/128 branches preserved in read-only checkpoint replay",
+      "site_alignment_before": 67,
+      "site_alignment_after": 67,
+      "site_alignment_new_witnesses": 0,
+      "max_manhattan_um": {
+        "launch_to_latch_before": 200.61,
+        "launch_to_latch_projected": 264.924,
+        "latch_to_capture_before": 200.988,
+        "latch_to_capture_projected": 131.328
+      },
+      "native_placement_terminal": "FAIL master drift for bit 9 after DLY spread repair; physical candidate unqualified",
+      "evidence_directory": "epyc9:/srv/opentallas-scratch2/claude/kv-street-c3-v4e-1203",
+      "report_sha256": "0813ad327bb3b92e0380f9194f6c75033af5a8ee6aa46241758c9c10f703df6d",
+      "phase_replay_log_sha256": "75d4dc855c583bacb757d28e42de041f265bf7190f66796732e2b6b0564deb3d",
+      "path_trace_sha256": "76f98c6259bcc3b1f65fac09f3743a7400aac1f8463704883c53129460888562"
+    },
+    "current_baseline": {
+      "queue_id": "f1007fb9e114",
+      "attempt": 3,
+      "event": "KV-A5t9-g6v6r3-c2100j-k3hgr-1203",
+      "status_as_of": "2026-12-03 19:27 PST",
+      "stage": "CTS in progress"
+    }
+  },
+  "compiler_inputs": [
+    "Treat the bound lockup boundary as a half-cycle capture leg and derive the launch and capture tap ancestry independently. Preserve the measured phase relation for each branch.",
+    "Estimate both legs separately in ps with extracted latch and DFF arcs, real clock insertion/skew, buffer delays and obstruction-induced detours. The longest projected path by distance alone does not establish timing closure.",
+    "Assign seats using the mapped master and width at the actual placement hook after resizer actions. Recheck actual row occupancy and master identity, and key topology receipts to that checkpoint.",
+    "Keep reconvergent word members and their latency consumers tied to compiler lag. This evidence establishes no need for an additional pipeline cycle or access-cycle change.",
+    "Use first signal overflow and post-repair residual overflow as separate demand-model observations. Neither this case nor the candidate has terminal sign-off evidence."
+  ]
+}
