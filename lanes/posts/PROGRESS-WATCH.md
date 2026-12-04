@@ -937,3 +937,4 @@
 - 2026-12-04 03:14 PST ALERT NO-PROGRESS s81: 67 candidate rows before launch checks, 0 KIT-WAVE LAUNCH for 424 min (last 20:09) and 0 private-spec launches for 60 min (last 01:07 ot-run REDESIGN-LEAF ot_s81sl_leaf__t23); 98 hold(s): 0 without eta, 3 overdue, next eta 12-04 12:00; DIE-OFF x1; NO-LAUNCH x9
 - 2026-12-04 03:24 PST ALERT STUCK-STATE qwen_kvsys: 21 current-plan row(s) CANCELLED/SUPERSEDED with no successor for 60+ min (e.g. kv3_hg_v1__r889141819, 2026-12-03 17:50)
 - 2026-12-04 03:45 PST ALERT NO-PROGRESS qwen_kvsys: 26 candidate rows before launch checks, 0 KIT-WAVE LAUNCH for 604 min (last 17:41) and 0 private-spec launches for 60 min (last 23:26 ot-run KV-PUB-R4 kv3_hg_v1p4); 2 hold(s): 0 without eta, 2 overdue; NO-LAUNCH x10
+- 2026-12-04 03:55 PST ALERT STUCK-STATE s81: 56 current-plan row(s) CANCELLED/SUPERSEDED with no successor for 60+ min (e.g. col_h10_r1__t1__cld01bb4ae, 2026-12-03 17:37)
