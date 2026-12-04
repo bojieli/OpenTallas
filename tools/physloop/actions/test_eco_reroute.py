@@ -1,0 +1,52 @@
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import eco_reroute as E  # noqa: E402
+
+RPT = """violation type: Metal Spacing
+\tsrcs: net:u_bound.u_bin/net1 net:VSS
+\tbbox = (516.1890, 256.5160) - (516.2040, 256.5170) on Layer M3
+violation type: Short
+\tsrcs: net:a\\[3\\] inst:u_mac
+\tbbox = ( 1.0000, 2.0000 ) - ( 1.5000, 2.5000 ) on Layer M2
+"""
+
+
+def test_parse_markers():
+    m = E.parse_markers(RPT)
+    assert [x["layer"] for x in m] == ["M3", "M2"]
+    assert m[0]["srcs"] == ["net:u_bound.u_bin/net1", "net:VSS"] and m[1]["bbox_um"] == [1.0, 2.0, 1.5, 2.5]
+
+
+def test_write_marks_dedup(tmp_path):
+    assert E.write_marks(tmp_path / "m", E.parse_markers(RPT) * 2) == 2
+
+
+def test_classify_facts():
+    rows = [{"kinds": ["net:signal", "net:pg"], "macros": []}, {"kinds": ["inst:macro", "net:signal"], "macros": ["m"]},
+            {"kinds": ["net:signal", "net:signal"], "macros": []}]
+    assert E.classify_facts(rows) == ["DRC-PG", "DRC-VIEW-PIN", "DRC-RESIDUAL"]
+
+
+def test_no_request_on_clean_report(tmp_path):
+    (tmp_path / "r.rpt").write_text("")
+    assert E.main(["classify", "--db", "x", "--drc-rpt", str(tmp_path / "r.rpt"), "--work", str(tmp_path / "w")]) == 0
+    assert not (tmp_path / "w" / "phys_request.json").exists()
+
+
+def _req(cls, kit):
+    return {"schema": "physloop.request.v1", "die": "d", "type": "t", "kit": {"dir": str(kit), "db": ""}, "sensor": {"reports": []},
+            "requests": [{"id": "p001", "class": cls, "region": {}, "evidence": {}, "action": ""}]}
+
+
+@pytest.mark.parametrize("cls,why", [("DRC-ROUTER-ABORT", "NOT-MY-CLASS"), ("DRC-PG", "NO-TOOL")])
+def test_apply_refuses(tmp_path, cls, why):
+    """another class, or a kit whose route never wrote a database: refused, exit 3, nothing run"""
+    (tmp_path / "r.json").write_text(json.dumps(_req(cls, tmp_path)))
+    assert E.main(["apply", "--request", str(tmp_path / "r.json"), "--out", str(tmp_path / "o")]) == 3
+    r = json.loads((tmp_path / "o" / "phys_response.json").read_text())["results"]
+    assert r[0]["status"] == "REFUSED" and r[0]["reason"].startswith(why)
