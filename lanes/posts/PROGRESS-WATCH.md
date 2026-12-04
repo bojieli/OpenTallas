@@ -913,3 +913,4 @@
 - 2026-12-03 20:00 PST ALERT STUCK-STATE qwen_kvsys: 14 current-plan row(s) CANCELLED/SUPERSEDED with no successor for 60+ min (e.g. kv3_hg_v1__r889141819, 2026-12-03 17:50)
 - 2026-12-03 20:21 PST ALERT NO-PROGRESS qwen_kvsys: 20 candidate rows before launch checks, 0 KIT-WAVE LAUNCH for 160 min (last 17:41) and 0 private-spec launches for 60 min (last 18:05 ot-run KV-PUB-R4 kv3_hg_v1p5); 2 hold(s): 0 without eta, 2 overdue; NO-LAUNCH x3
 - 2026-12-03 20:31 PST ALERT STUCK-STATE s81: 38 current-plan row(s) CANCELLED/SUPERSEDED with no successor for 60+ min (e.g. col_h10_r1__t1__cld01bb4ae, 2026-12-03 17:37)
+- 2026-12-03 20:52 PST ALERT NO-ADVANCE s81: 3 item(s) with 2+ attempts in 6 h ending on the same failing stage with an unchanged input digest (svc_lo_dsdv_svc_rs_w__t1 x2@place, svc_lo_dsdv_svc_rs__t7 x2@place, slice_station__t47 x2@place)

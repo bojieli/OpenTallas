@@ -56317,3 +56317,4 @@ FAILED [AUTOPILOT 7696478d7a0e] 2026-12-03 20:49:04 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-03 20:51 PST GATE done rc=1 verdict|g0|bind_rc|bind_errors|why =  (epyc7:/srv/opentallas-scratch2/claude/REDESIGN-DSDV/g2/gate)
 - 2026-12-03 20:51 PST STOP: gate did not give a clean scoped bind; nothing launched
 - 2026-12-03 20:51 PST NOTE [KV-BOOT-R5F] dcal ROM via map for merged DRC / export of kv3_sys_c: main 18faa37b105 physical/die_plan/qwen_kvsys/dcal_rom/bind/position2144b19/content/kv_dcal_r0_c0.viamap.hex (content only, route unaffected). Route-only job and ECO waiter left running; collector intel2 unit kv-boot-r5f-collect-1203.
+- 2026-12-03 20:52 PST ALERT NO-ADVANCE s81: 3 item(s) with 2+ attempts in 6 h ending on the same failing stage with an unchanged input digest (svc_lo_dsdv_svc_rs_w__t1 x2@place, svc_lo_dsdv_svc_rs__t7 x2@place, slice_station__t47 x2@place)
