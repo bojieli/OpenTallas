@@ -248,14 +248,51 @@ def finish(ch):
     return 0
 
 
-def pick_host(cfg, die):
+TREE_GB = 70                                   # the kept gate fork (59.6 GB measured 12-03) plus its bind
+SCRATCH_ROOTS = ('/srv/opentallas-scratch3', '/srv/opentallas-scratch2', '/srv/opentallas-scratch')
+
+
+def fork_guard_gb(size_gb):
+    """ot-tree-fork's destination disk floor (its documented formula, defaults): never overridden here"""
+    return max(150.0, min(0.10 * size_gb, 300.0))
+
+
+def pick_place(probes):
+    """pure.  probes: {host: [(root, size_gb, avail_gb)]} of hosts that hold the die source (and the pre-row files).
+    -> (host, root) with the largest room left above the fork floor; None when no disk can take the tree"""
+    best = None
+    for host, rows in sorted(probes.items()):
+        for root, size, avail in rows:
+            margin = avail - TREE_GB - fork_guard_gb(size)
+            if margin >= 0 and (best is None or margin > best[0]):
+                best = (margin, host, root)
+    return None if best is None else best[1:]
+
+
+def probe_hosts(cfg, die, types):
     g = GATE[die]
-    r = sh([OTRUN, '--pick', '--mem', str(g['mem']), '--threads', str(g['threads']), '--disk', str(g['disk']),
-            '--dir', cfg['dies'][g['die']]['src']])
-    lines = r.stdout.strip().splitlines()
-    if r.returncode or not lines or len(lines[-1].split()) != 1:
-        raise Refuse('NO-HOST: ot-run --pick found no host with the die source and %d GB' % g['mem'])
-    return lines[-1].strip()
+    d = cfg['dies'][g['die']]
+    need = [d['src']] + [script for rx, script, _ in g.get('pre_rows', []) if any(re.fullmatch(rx, t) for t in types)]
+    test = ' && '.join('test -e %s' % Q(p) for p in need)
+    cmd = '%s && for r in %s; do test -d $r/claude && df -BG --output=size,avail $r | tail -1 | sed "s|^|$r |"; done' % (test, ' '.join(SCRATCH_ROOTS))
+    out = {}
+    for host in sorted(set(d.get('gen_hosts') or []) | set(d.get('hosts') or [])):
+        try:
+            r = sh(['ssh', '-o', 'ControlPath=none', '-o', 'ConnectTimeout=8', host, cmd], timeout=60)
+        except subprocess.SubprocessError:
+            continue
+        rows = [(p[0], float(p[1].rstrip('G')), float(p[2].rstrip('G'))) for p in (l.split() for l in r.stdout.splitlines()) if len(p) == 3]
+        if rows:
+            out[host] = rows
+    return out
+
+
+def pick_host(cfg, die, types):
+    """-> (host, scratch root): memory is admitted by ot-run (it queues); the disk floor of the tree fork decides where"""
+    got = pick_place(probe_hosts(cfg, die, types))
+    if got is None:
+        raise Refuse('NO-HOST: no host with the die source has a disk that takes a %d-GB tree fork above its floor' % TREE_GB)
+    return got
 
 
 def unit_alive(unit):
@@ -292,7 +329,7 @@ def main(argv=None):
         cfg = json.load(open(a.config))
         if die not in GATE:
             raise Refuse('NOT-SUPPORTED: %s rebuild needs its prep / published-wrapper row path, not wired in this launcher' % die)
-        host = a.host or pick_host(cfg, die)
+        host, root = (a.host, '/srv/opentallas-scratch2') if a.host else pick_host(cfg, die, resp['rebuild'].get('types') or [tn])
         sub_dir = {'QC': 'qwen_compute', 'HEAD': 's81_head'}[die]
         doc = accumulated(lag, os.path.join('physical/die_plan', sub_dir, 'autoloop_lag.json'), tn)
         text = json.dumps(doc, indent=1, sort_keys=True) + '\n'
@@ -301,7 +338,8 @@ def main(argv=None):
         if not a.dry:
             os.makedirs(os.path.dirname(lag), exist_ok=True)
             open(lag, 'w').write(text)
-        ch = make_chain(resp, lag, sha, cfg, host, os.path.realpath(RT))
+        ch = make_chain(resp, lag, sha, cfg, host, os.path.realpath(RT),
+                        os.environ.get('AUTOLOOP_REBUILD_ROOT') or root + '/claude/AUTOLOOP/rebuild')
         unit = ['systemd-run', '--user', '--collect', '--unit', ch['unit'], '/usr/bin/python3', '-I',
                 os.path.abspath(__file__), '--chain', saved]
         if a.dry:

@@ -86,6 +86,13 @@ class Rebuild(unittest.TestCase):
         self.assertEqual(B.accumulated(cur, tab, 't')['entries'], [e(0), e(1)])
         self.assertEqual(B.accumulated(cur, os.path.join(d, 'none'), 't')['entries'], [e(1)])
 
+    def test_place_follows_the_fork_disk_floor(self):
+        s2 = lambda avail: ('/srv/opentallas-scratch2', 7393.0, float(avail))
+        small = ('/srv/opentallas-scratch3', 457.0, 260.0)
+        self.assertEqual(B.pick_place({'a': [s2(217)], 'b': [s2(232), small]}), ('b', '/srv/opentallas-scratch3'))
+        self.assertIsNone(B.pick_place({'a': [s2(369)]}))                          # 369 - 70 < 300
+        self.assertEqual(B.pick_place({'a': [s2(500)], 'b': [small]}), ('a', '/srv/opentallas-scratch2'))
+
     def test_widened_types_each_get_a_kit(self):
         r = dict(RESP, rebuild={'types': ['other']})
         c = chain(r)
