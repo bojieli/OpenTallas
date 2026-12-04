@@ -164,7 +164,8 @@ def test_ot6_drt_top_wrongway():
     routing layer so that layer gets wrong-way edges; unset keeps the stock bound.  Fixture: the DEF's pin a is off-track in y"""
     assert series("series_ot6")[:-1] == series("series_ot5") and series("series_ot6")[-1] == "80-drt-top-wrongway.patch"
     files, hunks = patch_files(HERE / "80-drt-top-wrongway.patch")
-    assert files == ["src/drt/src/dr/FlexGridGraph.cpp", "src/drt/src/io/io.cpp"] and hunks >= 3
+    assert files == ["src/drt/src/dr/FlexDR.cpp", "src/drt/src/dr/FlexGridGraph.cpp", "src/drt/src/io/io.cpp"] and hunks >= 4
+    assert "9180," in (HERE / "80-drt-top-wrongway.patch").read_text()           # the witness line
     t = (HERE / "80-drt-top-wrongway.patch").read_text()
     assert 'std::getenv("OT_DRT_TOP_WRONGWAY")' in t
     assert ': getTech()->getTopLayerNum();' in t                                  # unset -> stock donor bound
@@ -175,5 +176,5 @@ def test_ot6_drt_top_wrongway():
     ya = int(re.search(r"- a \+ NET n .*? LAYER M8 .*?FIXED \( \d+ (\d+) \)", d).group(1))
     assert (ya - y0) % step != 0
     r = (HERE / "regress_drt_top_wrongway.sh").read_text()
-    for m in ("SYN abort DRT-0255", "SYN violations 0", "M2-M9"):
+    for m in ("SYN abort DRT-0255", "SYN violations 0", "M2-M9", "DRT-9180"):
         assert m in r

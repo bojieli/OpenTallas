@@ -1,3 +1,28 @@
+--- a/src/drt/src/dr/FlexDR.cpp
++++ b/src/drt/src/dr/FlexDR.cpp
+@@ -11,6 +11,7 @@
+ #include <cmath>
+ #include <cstdint>
+ #include <cstdio>
++#include <cstdlib>
+ #include <fstream>
+ #include <iomanip>
+ #include <ios>
+@@ -2132,6 +2133,14 @@ int FlexDR::main()
+       "detailed routing", std::min(64, router_cfg_->END_ITERATION), {});
+ 
+   init();
++  // OpenTallas 80: witness that OT_DRT_TOP_WRONGWAY reached this process
++  const char* ot_wrongway_env = std::getenv("OT_DRT_TOP_WRONGWAY");
++  if (ot_wrongway_env != nullptr && std::string(ot_wrongway_env) == "1") {
++    logger_->info(DRT,
++                  9180,
++                  "OT_DRT_TOP_WRONGWAY=1: the top routing layer keeps "
++                  "wrong-way edges.");
++  }
+   frTime t;
+   bool incremental = false;
+   bool hasFixed = false;
 --- a/src/drt/src/dr/FlexGridGraph.cpp
 +++ b/src/drt/src/dr/FlexGridGraph.cpp
 @@ -5,10 +5,12 @@
@@ -13,7 +38,7 @@
  #include <vector>
  
  #include "db/infra/frPoint.h"
-@@ -214,10 +216,20 @@
+@@ -214,10 +216,20 @@ void FlexGridGraph::initEdges(const frDesign* design,
    // initialize grid graph
    frMIdx zIdx = 0;
    dieBox_ = design->getTopBlock()->getDieBox();
@@ -37,7 +62,7 @@
        nonPrefLayerNum = layerNum - 2;
 --- a/src/drt/src/io/io.cpp
 +++ b/src/drt/src/io/io.cpp
-@@ -3322,17 +3322,19 @@
+@@ -3322,17 +3322,19 @@ void io::Parser::readTechAndLibs(odb::dbDatabase* db)
    }
  
    const int max_routing_layer = block->getMaxRoutingLayer();

@@ -382,3 +382,33 @@ def test_vt_kit_appends_fillers_and_flop_libraries_once(tmp_path):
     t = cfg.read_text()
     assert "FILLER_ASAP7_75t_SL" in t and "SEQ_SLVT_TT" in t and "SEQ_LVT_FF" in t
     assert X.vt_kit(tmp_path, "lvt+slvt") is False
+
+
+@pytest.mark.parametrize("opt", [None, "1"])
+def test_drt_top_wrongway_opt_in_reaches_the_session_container(tmp_path, opt):
+    """TOOL-DRT0255: eco2_run.sh with OT_ECO2_DRT_TOP_WRONGWAY=1 runs image ot6, passes the setting into the container and the container
+    script exports OT_DRT_TOP_WRONGWAY for openroad; unset keeps the caller's image (fake docker records the command)."""
+    import os
+    import subprocess
+    kit = tmp_path / "kit"
+    base = kit / "run" / "results" / "asap7" / "n" / "base"
+    base.mkdir(parents=True)
+    for f in ("6_final.odb", "6_final.spef"):
+        (base / f).write_text("x")
+    (tmp_path / "clk_freeze.tcl").write_text("#\n")
+    bindir = tmp_path / "bin"
+    bindir.mkdir()
+    (bindir / "docker").write_text('#!/bin/sh\n[ "$1" = run ] && printf "%s\\n" "$@" > "$FAKE_ARGS"\nexit 0\n')
+    (bindir / "docker").chmod(0o755)
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("OT_ECO", "OT_KIT", "OT_DRT"))}
+    env.update(PATH=f"{bindir}:{env['PATH']}", FAKE_ARGS=str(tmp_path / "args"), OT_ECO2_CLK_FREEZE=str(tmp_path / "clk_freeze.tcl"),
+               OT_ECO_IMAGE="openroad/orfs:asap7lock-ot5")
+    if opt:
+        env["OT_ECO2_DRT_TOP_WRONGWAY"] = opt
+    run = Path(__file__).resolve().parent / "eco2_run.sh"
+    subprocess.run(["bash", str(run), str(kit), str(tmp_path / "out")], env=env, check=True, capture_output=True)
+    args = (tmp_path / "args").read_text()
+    assert ("openroad/orfs:asap7lock-ot6" in args.splitlines()) == bool(opt)
+    assert ("openroad/orfs:asap7lock-ot5" in args.splitlines()) == (not opt)
+    assert ("OT_ECO2_DRT_TOP_WRONGWAY=1" in args.splitlines()) == bool(opt)
+    assert "ww=${OT_ECO2_DRT_TOP_WRONGWAY:-$(pv OT_DRT_TOP_WRONGWAY)}" in args and "export OT_DRT_TOP_WRONGWAY=1" in args
