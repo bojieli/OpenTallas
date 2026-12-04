@@ -174,6 +174,21 @@ class Evidence(unittest.TestCase):
         self.assertEqual(self.verdict(inputs=[dict(theirs=a, mine=b)], path_map=pm), 'PASS')
         self.assertEqual(self.verdict(inputs=[dict(theirs=a, mine=c)], path_map=pm), 'ERROR')
 
+    def test_blind_adopted_mutant_is_check_blind_even_without_a_netlist_proof(self):
+        lag = dict(scope='t|s', delta_cycles=1, rate=1, access_cycles=1)
+        self.p('lag.json', json.dumps(dict(schema='autoloop.lag.v1', entries=[dict(lag, type='t')])))
+        resp = dict(schema='autoloop.cut_response.v1', die='SYN', type='t', iter=0,
+                    results=[dict(id='r1', status='APPLIED', lag=[lag], cut=dict(bundles=[dict(name='u_s.dv')]))],
+                    exact=dict(bench_off=['x'], bench_on=['x'], lag_table='lag.json',
+                               mutations=[dict(name='skew', argv=['x'], expect='FAIL', x_covers=[dict(member=r'dv$', consumer='.')])],
+                               x_verdict=dict(pass_re=r'^B PASS', fail_re=r'^B FAIL')))
+        self.resp = self.p('r.json', json.dumps(resp))
+        run = dict(log=self.log, done_re='^DONE')
+        out = C.check(self.ctx(runs={'off': run, 'on': run, 'skew': run}))
+        self.assertEqual(out['verdict'], 'CHECK-BLIND', out['layers'])
+        self.assertEqual(out['layers']['structural']['verdict'], 'FAIL')
+        self.assertEqual([(c['member'], c['status']) for c in out['coverage']], [('u_s.dv', 'UNOBSERVED')])
+
     def test_json_inputs_ignore_only_the_named_keys(self):
         a = self.p('a.json', json.dumps(dict(x=1, spec='/p/a')))
         b = self.p('b.json', json.dumps(dict(x=1, spec='/q/b')))

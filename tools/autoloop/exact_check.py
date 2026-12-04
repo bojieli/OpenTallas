@@ -621,7 +621,9 @@ def check(ctx, only=None):
                 layers[name], m = guard(name, fn)
                 muts += m
         if 'bench' in want:
-            if any(v['verdict'] != 'PASS' for v in layers.values()):
+            # a run not made yet is not paid for after a failed layer; finished (adopted / replayed) runs cost nothing and
+            # are always judged, or a blind mutant would hide behind another layer's FAIL
+            if ctx.runner not in ('evidence', 'replay') and any(v['verdict'] != 'PASS' for v in layers.values()):
                 layers['bench'] = dict(verdict='SKIPPED', errors=['an earlier layer failed'])
             else:
                 layers['bench'], m = guard('bench', lambda: bench(ctx))
@@ -637,6 +639,10 @@ def check(ctx, only=None):
             logs[m['name']] = '\n'.join(Path(f).read_text(errors='replace') for f in files if f and Path(f).is_file())
         cells = COV.finish(ctx.cover['cells'], ctx.cover['members'], lags, layers.get('consumers', {}).get('consumers'),
                            [m for m in muts if m['layer'] == 'consumers'], bm, spec_muts, logs)
+    elif any(m['layer'] == 'bench' for m in muts):           # no netlist proof: the matrix still lists every cut member
+        bm = [m for m in muts if m['layer'] == 'bench']
+        spec_muts = list(ctx.exact.get('mutations') or []) + list((ctx.evidence or {}).get('extra_mutations') or [])
+        cells = COV.without_netlist(resp_lags=ctx.resp, bench_muts=bm, spec_muts=spec_muts)
     unobserved = [c for c in cells if c['status'] == 'UNOBSERVED']
     blind = [m for m in muts if m['verdict'] == 'PASS']
     merr = [m for m in muts if m['verdict'] not in ('PASS', 'FAIL')]

@@ -194,3 +194,24 @@ def finish(cells, mem, lags, consumer_detail, consumer_muts, bench_muts, spec_mu
         if c['status'] == 'NOT-FED':
             c['note'] = 'no net of this member reaches the class without crossing another hard block'
     return cells
+
+
+def without_netlist(resp_lags, bench_muts, spec_muts):
+    """matrix when no netlist proof exists: lag entry x cut member, consumer classes unknown; a cell is OBSERVED only if
+    a bench mutant that declares it (x_covers.member) FAILED"""
+    cells = []
+    for r in resp_lags.get('results', []):
+        if r.get('status') not in ('APPLIED', 'WIDENED'):
+            continue
+        for e in r.get('lag', []):
+            for b in (r.get('cut') or {}).get('bundles', []) or [dict(name='*')]:
+                seen, tried = [], []
+                for m in bench_muts:
+                    spec = next((x for x in spec_muts if x.get('name') == m['name']), {})
+                    if any(re.search(c['member'], b['name']) for c in spec.get('x_covers') or []):
+                        tried.append('%s=%s' % (m['name'], m['verdict']))
+                        if m['verdict'] == 'FAIL':
+                            seen.append('bench ' + m['name'])
+                cells.append(dict(entry=e['scope'], member=b['name'], consumer='(not resolved: no netlist proof)', fed=True,
+                                  observed_by=seen, mutants_tried=tried, status='OBSERVED' if seen else 'UNOBSERVED'))
+    return cells
