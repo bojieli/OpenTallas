@@ -50,3 +50,4 @@
 - 2026-12-04 03:59 PST DONE [REDESIGN-COL] ot-run oth-ubuntu-190888-1796385112 on loved-redfish: rc=0 after 456 s, ended 11:59:19, log /srv/opentallas-scratch2/claude/REDESIGN-COL/bftile/etile/place.otrun.log, cmd: --mem 32 --threads 16 --disk 30 --dir /srv/opentallas-scratch2/claude/REDESIGN-COL/bftile/etile/gen -- bash ./run_stage.sh place
 - 2026-12-04 11:59 ETILE-PLACE-DONE [REDESIGN-COL/BFTILE-X] epyc7 bftile/etile/gen rc 0 host loved-redfish end 2026-12-04 11:59:18 UTC (render review next)
 - 2026-12-04 04:01 PST DIED [REDESIGN-COL] ot-push-main otpush-dear-crayfish-364985 on dear-crayfish: rc=4 after 3 s, ended 04:01:18, log none, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
+- 2026-12-04 04:01 PST DONE [REDESIGN-COL] ot-push-main otpush-dear-crayfish-377519 on dear-crayfish: rc=0 after 26 s, ended 04:01:51, log none, cmd: ot-push-main --no-test
