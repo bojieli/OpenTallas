@@ -59398,3 +59398,4 @@ FAILED [AUTOPILOT 12e65826063a] 2026-12-04 03:20:09 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-04 03:46 PST DIED [mq1] ot-push-main otpush-tolerant-swine-3850630 on tolerant-swine: rc=3 after 0 s, ended 03:46:07, log none, cmd: ot-push-main  | class=PUSH-CONFLICT cause=ot-push-main rc 3, no log line
 - 2026-12-04 03:46 PST DIED [mq1] ot-push-main otpush-tolerant-swine-3849786 on tolerant-swine: rc=4 after 2 s, ended 03:46:07, log none, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
 - 2026-12-04 03:46 PST DIED [mq1] ot-push-main otpush-tolerant-swine-3853890 on tolerant-swine: rc=4 after 2 s, ended 03:46:13, log none, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
+- 2026-12-04 03:46 PST DIED [mq1] ot-push-main otpush-tolerant-swine-3859097 on tolerant-swine: rc=4 after 2 s, ended 03:46:24, log none, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line

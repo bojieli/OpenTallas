@@ -137,3 +137,5 @@
 - 2026-12-04 03:46 PST DONE [mq1] ot-push-main otpush-tolerant-swine-3851994 on tolerant-swine: rc=0 after 3 s, ended 03:46:11, log none, cmd: ot-push-main 
 - 2026-12-04 03:46 PST DIED [mq1] ot-push-main otpush-tolerant-swine-3853890 on tolerant-swine: rc=4 after 2 s, ended 03:46:13, log none, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
 - 2026-12-04 03:46 PST DONE [mq1] ot-push-main otpush-tolerant-swine-3859092 on tolerant-swine: rc=0 after 0 s, ended 03:46:22, log none, cmd: ot-push-main 
+- 2026-12-04 03:46 PST DIED [mq1] ot-push-main otpush-tolerant-swine-3859097 on tolerant-swine: rc=4 after 2 s, ended 03:46:24, log none, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
+- 2026-12-04 03:46 PST DONE [mq1] ot-push-main otpush-tolerant-swine-3859099 on tolerant-swine: rc=0 after 2 s, ended 03:46:24, log none, cmd: ot-push-main 
