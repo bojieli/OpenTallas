@@ -413,6 +413,46 @@ def seat_sinks(t, moved_boxes):
 
 
 # ------------------------------------------------------------------------------------------------- apply
+def reseat_face_bus(t, moved_boxes, reach=200.0):
+    """REDESIGN-LEAF 12-04 (t74 stations 298 leafup_o0 / 299 leafdn_i0 fell inside a moved vn_b: `move` refused station_in_core):
+    a face-bus station stage (conn "bus:") whose bit sites or register stand under a moved core takes the nearest legal translate
+    of the whole stage block (clear of every core + halo, the outline, the soft banks and the other stages), regs_um with it.
+    A stage that stands clear is untouched; none found within `reach` -> ValueError (the move refuses, base restored).
+    -> [{row, stage, d}]"""
+    B = [b[1:] for b in H.boxes(t)]
+    inn = lambda p: any(b[0] + 1e-6 < p[0] < b[2] - 1e-6 and b[1] + 1e-6 < p[1] < b[3] - 1e-6 for b in B)    # noqa: E731
+    mb = [tuple(b) for b in moved_boxes]
+    near = lambda p: any(b[0] - 1.0 < p[0] < b[2] + 1.0 and b[1] - 1.0 < p[1] < b[3] + 1.0 for b in mb)       # noqa: E731
+    hard = hard_rects(t)
+    occ = Occ()
+    for b in (t.get("clock") or {}).get("soft_reg_banks") or []:
+        for c in cells(b["bit_sites_um"], b["bit_site_cell_um"]):
+            occ.add(c)
+    st = [e for e in t.get("internal_stations") or [] if str(e.get("conn", "")).startswith("bus:") and e.get("bit_sites_um")]
+    todo = [(e, j) for e in st for j, blk in enumerate(e["bit_sites_um"])
+            if any(inn(p) and near(p) for p in blk) or (j < len(e.get("regs_um") or []) and inn(e["regs_um"][j]) and near(e["regs_um"][j]))]
+    skip = {(id(e), j) for e, j in todo}
+    for e in st:
+        for j, blk in enumerate(e["bit_sites_um"]):
+            if (id(e), j) not in skip:
+                for c in cells(blk, e["bit_site_cell_um"]):
+                    occ.add(c)
+    out = []
+    for e, j in todo:
+        blk, cell = e["bit_sites_um"][j], e["bit_site_cell_um"]
+        d = legalise(t, blk, cell, (0.0, 0.0), hard, occ, reach=reach)
+        if d is None:
+            raise ValueError(f"face-bus {e['conn']} stage {j}: no legal block within {reach:g} um of its site")
+        e["bit_sites_um"][j] = shift_sites(blk, *d)
+        if j < len(e.get("regs_um") or []):
+            e["regs_um"][j] = [round(e["regs_um"][j][0] + d[0], 4), round(e["regs_um"][j][1] + d[1], 4)]
+        for c in cells(e["bit_sites_um"][j], cell):
+            occ.add(c)
+        e["note"] = (e.get("note") or "") + " | REDESIGN-LEAF face-bus stage re-seated for a moved core"
+        out.append(dict(row=e["conn"], stage=j, d=[round(d[0], 3), round(d[1], 3)]))
+    return out
+
+
 def apply_moves(P, tn, moves, root=None):
     """moves = {inst: (x, y) new origin}.  Edits P type tn in place; on refusal the base type is restored."""
     t = P["partition_types"][tn]
@@ -435,6 +475,7 @@ def apply_moves(P, tn, moves, root=None):
         if why:
             raise ValueError(why)
         r["seated"] = len(LR.seat(t))
+        r["face_bus"] = reseat_face_bus(t, [corebox(t)[n] for n in moves])
         hf = LR.fix_hops(t, base.get("internal_stations") or [])
         r["hop_fix"] = dict(resited=len(hf["resited"]), grown=len(hf["grown"]), left=len(hf["left"]))
         if hf["grown"] or hf["left"]:

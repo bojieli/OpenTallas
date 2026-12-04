@@ -160,5 +160,35 @@ class Resite(unittest.TestCase):
         self.assertEqual(P["partition_types"]["t"], base)
 
 
+
+class FaceBus(unittest.TestCase):
+    """REDESIGN-LEAF 12-04: t74 face-bus stations 298 / 299 stood inside a moved vn_b and `move` refused station_in_core"""
+    def _t(self):
+        t = tiny()
+        sites = [[200.0 + k * 1.08, 400.0] for k in range(8)]                      # stage 0 under vn_a (86.4..432 x 302.4..475.2)
+        t["internal_stations"].append(dict(conn="bus:leafup_o0", bits=8, from_um=[200.0, 0.0], to_um=[200.0, 600.0],
+                                           regs_um=[[200.0, 400.0]], bit_sites_um=[sites], bit_site_cell_um=[1.08, 0.27]))
+        return t
+
+    def test_stage_under_moved_core_is_reseated(self):
+        t = self._t()
+        out = R.reseat_face_bus(t, [R.corebox(t)["u_lf.u_vn.u_a"]])
+        self.assertEqual(len(out), 1)
+        e = t["internal_stations"][-1]
+        B = [b[1:] for b in R.H.boxes(t)]
+        for p in e["bit_sites_um"][0] + e["regs_um"]:
+            self.assertFalse(any(b[0] < p[0] < b[2] and b[1] < p[1] < b[3] for b in B), p)
+
+    def test_stage_clear_of_cores_is_untouched(self):
+        t = self._t()
+        t["internal_stations"][-1]["bit_sites_um"] = [[[200.0 + k * 1.08, 700.0] for k in range(8)]]
+        t["internal_stations"][-1]["regs_um"] = [[200.0, 700.0]]
+        self.assertEqual(R.reseat_face_bus(t, [R.corebox(t)["u_lf.u_vn.u_a"]]), [])
+
+    def test_no_room_refuses(self):
+        t = self._t()
+        with self.assertRaises(ValueError):
+            R.reseat_face_bus(t, [R.corebox(t)["u_lf.u_vn.u_a"]], reach=1.0)
+
 if __name__ == "__main__":
     unittest.main()
