@@ -118,6 +118,7 @@
    "rs": "lpr_c_u_t0__payload"
   }
  ],
+ "control_comp": {},
  "flop_bits": 1100,
  "emission_delta": {
   "col_h9": {
@@ -161,10 +162,7 @@
   "spec": "results/arch/s81_station_stage_1203/col_h9_t0/twin/col_h9_stg_spec.json",
   "schedule": "results/arch/s81_station_stage_1203/col_h9_t0/twin/col_h9_schedule.json",
   "base_schedule": "results/arch/s81_station_stage_1203/col_h9_t0/twin/col_h9_base_schedule.json",
-  "committed_schedule_stale_hashes": [
-   "rtl/v41die/ot_s81_cfg7_seq.sv",
-   "rtl/v41die/ot_s81_cfg7_seq_bfp.sv"
-  ],
+  "committed_schedule_stale_hashes": [],
   "element_added_edges": {
    "e0": 1,
    "e1": 1,
@@ -333,6 +331,6 @@
    "12": 1,
    "14": 1
   },
-  "traced_input_bits": 27963
+  "traced_input_bits": 28056
  }
 }

@@ -18,6 +18,11 @@ Exactness is not assumed.  The same relays are put into the flat landed-parent s
       cfg_v of every q pair must move by exactly the traced value, the go_tag lead unchanged.
 The twin schedule is the record the compiler / bench reads (FRAME_SCHED); map.json carries the emission delta.
 
+The emission is LINE STABLE (check_stable): the binder names unnamed glue cells ($src_<hash>, asbuilt.glue_source_names)
+from their source line.column, and the die plan seats them by that name (relay_sites).  The option therefore adds no
+line; the new wires and relay of a station go on the station's own line, directly in front of it, so every statement
+that was not cut keeps its line and column.
+
   frame_band_plan.py --master col_h9 --from IN.sv --station-stage u_t0 --twin-dir results/... --out OUT.sv --map MAP.json
 """
 from __future__ import annotations
@@ -34,6 +39,7 @@ import station_depth as SD  # noqa: E402
 
 COMPILER = ROOT / 'results/arch/s81_dv_1016/frame_l4_cluster/compiler'
 PREFIX = 'u_y_stg_'
+KNOWN_TOP = {'x', 'xo', 'ret', 'xk', 'xok', 'lk', 'cr', 'cr_s', 'rst_n', 'clk'}     # top ports of the flat twin
 ELEMENTS = ('ot_v41_rom_elem_q_qxpq_w10', 'dsfd_bf_front_roots', 'dsfd_bf_front_static')
 _PAREN = r'\((?:[^()]|\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))*\)'
 
@@ -118,7 +124,7 @@ def targets(ins, names, auto_companion=True):
 
 
 # ------------------------------------------------------------------------------------------------ the transform
-def stage_module(body, stations, ports=None, allow_partial=False, next_net=None):
+def stage_module(body, stations, ports=None, allow_partial=False, next_net=None, comps=None):
     """one module body -> (new body, [edit records]).  ports / allow_partial: bench mutants only (an incomplete cut);
     the generator CLI never passes them."""
     ins = instances(body)
@@ -136,6 +142,9 @@ def stage_module(body, stations, ports=None, allow_partial=False, next_net=None)
         if ports is not None:
             fw = [p for p in fw if (t, p) in ports]
         need('ck' in c and 'rs' in c, 'station without ck / rs', t)
+        eol = body.find('\n', it['close'])
+        tail = _blank_comments(body)[it['close'] + 1:eol if eol >= 0 else len(body)]
+        need(tail.strip() == ';', 'a statement follows the station on its line: its source column would move', t)
         for p in fw:
             expr, a, b = c[p]
             bits = bits_of(expr)
@@ -165,20 +174,78 @@ def stage_module(body, stations, ports=None, allow_partial=False, next_net=None)
             new = [f'n{next_net[0] + k}' for k in range(w)]
             next_net[0] += w
             ne = new[0] if w == 1 and not expr.startswith('{') else '{' + ', '.join(new) + '}'
-            edits.append((a, b, ne))
-            decl = '\n'.join('    wire ' + ', '.join(new[k:k + 16]) + ';' for k in range(0, w, 16))
+            edits.append((a, b, ne + '\n' * body[a:b].count('\n')))
+            one = ' '.join(expr.split())
             adds.setdefault(t, []).append(
-                f'    // station stage (frame_station_stage.py): {t}.{p} {w} b +1 edge at the source\n{decl}\n'
-                f'    {rm}{rparam} {rname} (.ck({c["ck"][0]}), .rs({c["rs"][0]}), .i({ne}), .o({expr}));\n')
+                f'/* station stage (frame_station_stage.py): {t}.{p} {w} b +1 edge at the source */ wire {", ".join(new)}; '
+                f'{rm}{rparam} {rname} (.ck({" ".join(c["ck"][0].split())}), .rs({" ".join(c["rs"][0].split())}), '
+                f'.i({ne}), .o({one})); ')
             log.append(dict(station=t, port=p, width=w, relay=rname, master=rm, master_of=like[0] if like else None,
                             sinks=dict(sorted(sinks.items())), ck=c['ck'][0], rs=c['rs'][0], new_first=new[0]))
-    for t, lines in adds.items():
-        ls = body.rfind('\n', 0, ins[t]['start']) + 1
-        edits.append((ls, ls, ''.join(lines)))
+    clog = []
+    for el, pins in sorted((comps or {}).items()):        # control compensation: see compensation()
+        if el not in ins:
+            continue
+        it = ins[el]
+        c = it['conns']
+        need('ck' in c and 'rs' in c, 'element without ck / rs', el)
+        eol = body.find('\n', it['close'])
+        need(_blank_comments(body)[it['close'] + 1:eol if eol >= 0 else len(body)].strip() == ';',
+             'a statement follows the element on its line: its source column would move', el)
+        for pin, k in sorted(pins.items()):
+            expr, a, b = c[pin]
+            bits = bits_of(expr)
+            need(bits and len(set(bits)) == len(bits) and re.fullmatch(r'\{[^{}]*\}|[A-Za-z_]\w*(\[\d+\])?', expr),
+                 'unsupported control expression', el, pin, expr[:80])
+            for n, o in ins.items():
+                for q, (e, _, _) in o['conns'].items():
+                    if (n, q) != (el, pin) and set(bits) & set(bits_of(e)):
+                        need(q in ('o', 'q') or q.startswith('o'), 'control net has a second reader', el, pin, n, q)
+            w = len(bits)
+            chain, src = [], ' '.join(expr.split())
+            for j in range(k):
+                new = [f'n{next_net[0] + m}' for m in range(w)]
+                next_net[0] += w
+                ne = '{' + ', '.join(new) + '}' if (w > 1 or expr.startswith('{')) else new[0]
+                rname = f'{PREFIX}{el[2:]}_{pin}_c{j}'
+                need(rname not in ins, 'relay name taken', rname)
+                adds.setdefault(el, []).append(
+                    f'/* station stage control comp (frame_station_stage.py): {el}.{pin} {w} b +1 edge */ wire {", ".join(new)}; '
+                    f'ot_s81_rly #(.W({w}), .RSREG(1)) {rname} (.ck({" ".join(c["ck"][0].split())}), '
+                    f'.rs({" ".join(c["rs"][0].split())}), .i({src}), .o({ne})); ')
+                clog.append(dict(station=el, port=pin, width=w, relay=rname, master='ot_s81_rly', master_of=None, sinks={},
+                                 ck=c['ck'][0], rs=c['rs'][0], new_first=new[0], comp=True))
+                src = ne
+            edits.append((a, b, src + '\n' * body[a:b].count('\n')))
+    for t, chunks in adds.items():
+        edits.append((ins[t]['start'], ins[t]['start'], ''.join(chunks)))
+    old_body = body
     for a, b, s in sorted(edits, reverse=True):
         body = body[:a] + s + body[b:]
     check_cut(body, log)
-    return body, log
+    check_stable(old_body, body, log + clog)
+    return body, log + clog
+
+
+def check_stable(before, after, log):
+    """source positions (the input of the binder's $src_ glue names) are unchanged: same number of lines, only station
+    lines differ, and on such a line the text in front of the station is byte identical"""
+    a, b = before.split('\n'), after.split('\n')
+    need(len(a) == len(b), 'line count changed', len(a), len(b))
+    ins = instances(before)
+    first = {}
+    for t in {r['station'] for r in log}:
+        st = ins[t]['start']
+        first[before.count('\n', 0, st)] = st - (before.rfind('\n', 0, st) + 1)
+    spans = set()
+    for t in {r['station'] for r in log}:
+        spans |= set(range(before.count('\n', 0, ins[t]['start']), before.count('\n', 0, ins[t]['close']) + 1))
+    for n, (x, y) in enumerate(zip(a, b)):
+        if x == y:
+            continue
+        need(n in spans, 'a line outside the cut stations changed', n + 1)
+        if n in first:
+            need(x[:first[n]] == y[:first[n]], 'text in front of the station moved', n + 1)
 
 
 def check_cut(body, log):
@@ -213,7 +280,15 @@ def check_cut(body, log):
             need(set(bits_of(ins[n]['conns'][q][0])) & set(old), 'sink lost', s)
 
 
-def stage_sv(text, module_re, stations, ports=None, allow_partial=False):
+def add_header(text, note):
+    """the generator note, without adding a line (check_stable): at the end of the first comment line, else at the end"""
+    first, sep, rest = text.partition('\n')
+    if first.startswith('//'):
+        return f'{first} | {note}{sep}{rest}'
+    return f'{text}// {note}\n'
+
+
+def stage_sv(text, module_re, stations, ports=None, allow_partial=False, comps=None):
     """apply stage_module to every module of text whose name matches module_re and holds the stations"""
     nxt = [max([int(x) for x in re.findall(r'\bn(\d+)\b', text)] or [0]) + 1]
     out, log, done = text, [], []
@@ -226,7 +301,7 @@ def stage_sv(text, module_re, stations, ports=None, allow_partial=False):
         if not have:
             continue
         need(have == list(stations), 'module holds only part of the named stations', name, have)
-        nb, lg = stage_module(body, stations, ports, allow_partial, nxt)
+        nb, lg = stage_module(body, stations, ports, allow_partial, nxt, comps)
         out = out[:a] + nb + out[b:]
         log = [dict(module=name, **r) for r in lg] + log
         done.append(name)
@@ -245,8 +320,15 @@ def column_paths(spec_path):
     p.plan()
     kids = {i['inst']: i for i in p.insts}
 
+    net_re = r'\b(?:sk_n\d+_\d+|n\d+|ga_e\d+_\w+)\b'      # ga_e<k>_{cfg,go,f_prog}<j>_<b>: the BF fronts' own sequencer nets
+
     def bits(ex):
-        return re.findall(r'\b(?:sk_n\d+_\d+|n\d+)\b', ex)
+        return re.findall(net_re, ex)
+    for i in p.insts:                  # a net spelled in a way the trace does not know would silently be "not column fed"
+        for pin, ex in i['conns'].items():
+            rest = [t for t in re.findall(r"(?<![\w'])[A-Za-z_]\w*", ex)
+                    if not re.fullmatch(net_re.replace(r'\b', ''), t) and t not in KNOWN_TOP]
+            need(not rest, 'unknown net spelling in the flat twin (the trace would skip it)', i['inst'], pin, rest[:3])
     drv = {}
     for i in p.insts:
         for pin, ex in i['conns'].items():
@@ -316,7 +398,36 @@ def check_delta(base, twin, mods, source='u_cf.'):
     return d
 
 
-def twin(master, stations, twin_dir, ports=None, allow_partial=False, check=True):
+CONTROL_PINS = ('cfg', 'go', 'f_prog', 'cfg_a', 'cfg_d', 'cfg_v', 'go_tag')
+
+
+def compensation(master, stations, twin_dir):
+    """{element: {control pin: edges}}: the traced extra edges of an element's configuration / go / programme inputs (they come
+    from its own sequencer, timed by the column word, and are not cut by the station stage) against its data inputs
+    (x / xb, behind the cut stations).  A BF front behind u_t6 -> u_t7 -> u_t8 gets +3 on data and only +2 on cfg: the missing edge
+    is added at the element's control pins, so every input of every element moves by the same number of edges."""
+    spec_p = COMPILER / f'{master}_spec.json'
+    r = twin(master, stations, twin_dir, check=False)
+    base, mods = column_paths(spec_p)
+    new, _ = column_paths(ROOT / r['spec'])
+    per = {}
+    for (inst, pin, _), (t, e) in base.items():
+        if t.startswith('u_cf.'):
+            per.setdefault(inst, {}).setdefault(pin, set()).add(new[(inst, pin, _)][1] - e)
+    comps = {}
+    for inst, pins in per.items():
+        need(all(len(v) == 1 for v in pins.values()), 'one pin of an element moved by different amounts', inst)
+        d = {p: next(iter(v)) for p, v in pins.items()}
+        top = max(d.values())
+        low = {p: top - v for p, v in d.items() if v < top}
+        need(all(p in CONTROL_PINS for p in low), 'a non-control pin is behind the data inputs of its element', inst,
+             sorted(low))
+        if low:
+            comps[inst] = low
+    return comps
+
+
+def twin(master, stations, twin_dir, ports=None, allow_partial=False, check=True, comps=None):
     """flat landed-parent twin of the frame with the same stage: source + spec + schedule under twin_dir (inside the
     repository), traced (check_delta) and priced (inband_shift).  check=False: bench mutants (write only)."""
     od = Path(twin_dir)
@@ -326,10 +437,10 @@ def twin(master, stations, twin_dir, ports=None, allow_partial=False, check=True
     spec_p = COMPILER / f'{master}_spec.json'
     spec = json.loads(spec_p.read_text())
     src, = spec['sources']
-    text, log = stage_sv((ROOT / src).read_text(), re.escape(spec['top']), stations, ports, allow_partial)
+    text, log = stage_sv((ROOT / src).read_text(), re.escape(spec['top']), stations, ports, allow_partial, comps)
     sv = od / f'{spec["top"]}_stg.sv'
-    sv.write_text(f'// GENERATED by tools/s81_dv/frame_station_stage.py (--station-stage {",".join(stations)}) from {src}\n'
-                  + text)
+    sv.write_text(add_header(text, f'GENERATED by tools/s81_dv/frame_station_stage.py (--station-stage '
+                                   f'{",".join(stations)}) from {src}'))
     s2 = dict(spec, sources=[str(sv.relative_to(ROOT))])
     if 'rtl/dsrom_sys/s81_glue/ot_s81_rly.sv' not in s2['child_sources']:
         s2['child_sources'] = s2['child_sources'] + ['rtl/dsrom_sys/s81_glue/ot_s81_rly.sv']
@@ -381,20 +492,22 @@ def twin(master, stations, twin_dir, ports=None, allow_partial=False, check=True
 def run(master, from_sv, stations, twin_dir, out, map_out):
     """the generator option: re-time the plan contents file and record the schedule shift (refuses unless exact)"""
     text = Path(from_sv).read_text()
-    new, log = stage_sv(text, rf'{master}_l4_lp_r\d\w*', stations)
-    res = twin(master, stations, twin_dir)
+    comps = compensation(master, stations, Path(twin_dir) / 'pre')
+    new, log = stage_sv(text, rf'{master}_l4_lp_r\d\w*', stations, comps=comps)
+    res = twin(master, stations, twin_dir, comps=comps)
 
     def sig(lg):
         return sorted({(r['station'], r['port'], r['width'], r['master']) for r in lg})
     need(sig(log) == sig(res['edits']), 'plan contents and flat twin were cut differently', sig(log), sig(res['edits']))
     rel = Path(from_sv).resolve()
     rel = rel.relative_to(ROOT) if rel.is_relative_to(ROOT) else Path(from_sv)
-    Path(out).write_text(f'// GENERATED by tools/s81_dv/frame_band_plan.py --station-stage {",".join(stations)} --from {rel}: '
-                         'one relay stage on every forward output of the named column station(s).\n' + new)
+    Path(out).write_text(add_header(new, f'GENERATED by tools/s81_dv/frame_band_plan.py --station-stage '
+                                    f'{",".join(stations)} --from {rel}: one relay stage on every forward output of the '
+                                    'named column station(s).'))
     el = res['element_added_edges']
     m = dict(schema='opentallas.s81.station_stage.v1', source=str(rel), station_stage=list(stations),
-             plan_edits=[{k: v for k, v in r.items() if k != 'new_first'} for r in log],
-             flop_bits=sum(r['width'] for r in log if r['module'] == log[0]['module']),
+             plan_edits=[{k: v for k, v in r.items() if k != 'new_first'} for r in log], control_comp=comps,
+             flop_bits=sum(r['width'] for r in log if r['module'] == log[0]['module'] and not r.get('comp')),
              emission_delta={master: dict(elements=el, pair_off=res['pair_off'], schedule=res['schedule'],
                                           note='every listed element emits `added` edges later; compile / bench with '
                                                'this frame schedule (FRAME_SCHED)')},
