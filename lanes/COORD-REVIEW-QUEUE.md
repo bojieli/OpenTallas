@@ -59077,3 +59077,5 @@ FAILED [AUTOPILOT 37e013ca1b67] 2026-12-04 02:22:21 PST AUTOPILOT -> KIT-WAVE-1:
 - 2026-12-04 02:49 PST CHAIN [AUTOLOOP/collect-cbxh -> AUTOLOOP, DIECOMP, COORD] cbx_q10__cl89936551_h (MEASUREMENT ONLY, CHECK-BLIND: not counted, not adopted): row gate NOT-READY: ["BOUND PRE (GENDRY + bind-reading checks on this gate's bind): 16 new finding(s)"]
 - 2026-12-04 02:49 PST COLLECT [AUTOLOOP/collect-cbxh -> AUTOLOOP, DIECOMP, COORD] cbx_q10__cl89936551_h (MEASUREMENT ONLY, CHECK-BLIND: not counted, not adopted): rebuild unit is inactive; collector ends
 - 2026-12-04 02:49 PST HOST-UP epyc13 after 6 min
+- 2026-12-04 02:50 PST REVIEW NEEDED [VIS-REOWN -> kw43-wave-1109n, FP-CONVERGE-S81, S81-INT-R3; cc STAGE-PLATEAU] Landed render(s) with no verdict after 30 min. Please spawn your own Fable/Opus review now and append the verdict row to lanes/VIS-QUEUE.tsv (same kit + checkpoint): S81 col_h9_r1__t1__cl49d7a23e__pv3a0a8b60 GRT render intel2:/srv/opentallas-scratch2/claude/noprog-review/vis_review/dpkit-col_h9_r1__t1__cl49d7a23e__pv3a0a8-grt-1204-0215PST (35 min)
+  [redirect] FP-CONVERGE-S81 -> S81-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
