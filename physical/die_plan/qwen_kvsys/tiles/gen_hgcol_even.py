@@ -240,9 +240,21 @@ def tile_rtl(insts, stm, widths, text, var):
     s += declare(body, widths, port_list, extra=tuple(f"rl_{n}" for n in tails))
     for k in port_list:
         pass
-    s.append("    // the flat column, verbatim (sealed R5f bind instance statements)")
+    s.append("    // the flat column, verbatim (sealed R5f bind instance statements).  Input latches (ot_dp_lk): ONE per core and")
+    s.append("    // source (kept): synthesis had folded the identical latches of all four cores into one copy beside one core, so the")
+    s.append("    // other three cores were reached across the whole column (place setup -498 ps).  Same data, same phase.")
+    first = {}
     for n, mod, params, cc in body:
-        s.append(inst_text(n, mod, params, cc))
+        if mod != "ot_dp_lk":
+            s.append(inst_text(n, mod, params, cc))
+            continue
+        core = re.match(r"u_lk_nk_head\d+_(e\d)_", n).group(1)
+        key = (core, params.replace(" ", ""), cc["d"].replace(" ", ""))
+        if key in first:
+            s.append(f"    assign {cc['q']} = {first[key]};   // {n}: this core's copy")
+        else:
+            first[key] = cc["q"]
+            s.append(inst_text(n, mod, params, cc))
     s.append("    // front buses to the odd tile: the even cores' own port flops, same cycle as flat")
     for key, port in ren.items():
         if key.startswith("__out__"):
@@ -486,7 +498,10 @@ def main():
         mods = sorted({insts[n][0] for n in select(insts, head)})
         sub = [re.search(rf"^module {m}\b.*?^endmodule", cells, re.M | re.S).group(0)
                for m in sorted(set(mods) | {"ot_dp_st", "ot_dp_rtail"}) if re.search(rf"^module {m}\b", cells, re.M)]
-        (o / "rtl/hgcol_cells.sv").write_text("`timescale 1ns/1ps\n// verbatim from the R5f bind_cells.sv\n" + "\n".join(sub) + "\n")
+        sub = [x.replace("output reg  [W-1:0] q\n);\n    always @(*)", "(* keep *) output reg  [W-1:0] q   // one per core\n);\n    always @(*)")
+               if x.startswith("module ot_dp_lk") else x for x in sub]
+        assert sum("(* keep *) output reg" in x for x in sub) == 1, "ot_dp_lk not marked"
+        (o / "rtl/hgcol_cells.sv").write_text("`timescale 1ns/1ps\n// verbatim from the R5f bind_cells.sv (ot_dp_lk: keep added)\n" + "\n".join(sub) + "\n")
         # leaf RTL of the column (verbatim bound files); score4 from the bound source of the R5f tree
         files = [o / f"rtl/{var}.sv", o / "rtl/hgcol_cells.sv"]
         for f in leaf:

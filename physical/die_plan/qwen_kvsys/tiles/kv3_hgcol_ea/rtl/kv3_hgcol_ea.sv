@@ -246,7 +246,9 @@ module kv3_hgcol_ea #(
     wire [0:0] rs_ri_head2_u_score_rst_n_r8;
     wire [31:0] w_head2_u_score_sc_o;
     wire [0:0] w_head2_u_score_sf_o;
-    // the flat column, verbatim (sealed R5f bind instance statements)
+    // the flat column, verbatim (sealed R5f bind instance statements).  Input latches (ot_dp_lk): ONE per core and
+    // source (kept): synthesis had folded the identical latches of all four cores into one copy beside one core, so the
+    // other three cores were reached across the whole column (place setup -498 ps).  Same data, same phase.
     kv3_head_eighth_e0  u_head2_e0 (
         .g_front_0_u_front__c_in(lk_head2_e0_g_front_0_u_front_c_in),
         .g_front_0_u_front__clk(clk),
@@ -380,22 +382,10 @@ module kv3_hgcol_ea #(
         .clk(clk),
         .d(rs_ri_head2_u_score_rst_n_r0[0]),
         .q(lk_head2_e0_g_front_0_u_front_rst_n));
-    ot_dp_lk #(.W(1)) u_lk_nk_head2_e0_g_t_0_u_stin_rst_n (
-        .clk(clk),
-        .d(rs_ri_head2_u_score_rst_n_r0[0]),
-        .q(lk_head2_e0_g_t_0_u_stin_rst_n));
-    ot_dp_lk #(.W(1)) u_lk_nk_head2_e0_g_t_0_u_stk_rst_n (
-        .clk(clk),
-        .d(rs_ri_head2_u_score_rst_n_r0[0]),
-        .q(lk_head2_e0_g_t_0_u_stk_rst_n));
-    ot_dp_lk #(.W(1)) u_lk_nk_head2_e0_g_t_1_u_stin_rst_n (
-        .clk(clk),
-        .d(rs_ri_head2_u_score_rst_n_r0[0]),
-        .q(lk_head2_e0_g_t_1_u_stin_rst_n));
-    ot_dp_lk #(.W(1)) u_lk_nk_head2_e0_g_t_1_u_stk_rst_n (
-        .clk(clk),
-        .d(rs_ri_head2_u_score_rst_n_r0[0]),
-        .q(lk_head2_e0_g_t_1_u_stk_rst_n));
+    assign lk_head2_e0_g_t_0_u_stin_rst_n = lk_head2_e0_g_front_0_u_front_rst_n;   // u_lk_nk_head2_e0_g_t_0_u_stin_rst_n: this core's copy
+    assign lk_head2_e0_g_t_0_u_stk_rst_n = lk_head2_e0_g_front_0_u_front_rst_n;   // u_lk_nk_head2_e0_g_t_0_u_stk_rst_n: this core's copy
+    assign lk_head2_e0_g_t_1_u_stin_rst_n = lk_head2_e0_g_front_0_u_front_rst_n;   // u_lk_nk_head2_e0_g_t_1_u_stin_rst_n: this core's copy
+    assign lk_head2_e0_g_t_1_u_stk_rst_n = lk_head2_e0_g_front_0_u_front_rst_n;   // u_lk_nk_head2_e0_g_t_1_u_stk_rst_n: this core's copy
     ot_dp_lk #(.W(14)) u_lk_nk_head2_e0_u_kt_gf_in (
         .clk(clk),
         .d({w_head2_g_t_15_u_kst1_gf_o[0], w_head2_g_t_14_u_kst1_gf_o[0], w_head2_g_t_13_u_kst1_gf_o[0], w_head2_g_t_12_u_kst1_gf_o[0], w_head2_g_t_11_u_kst1_gf_o[0], w_head2_g_t_10_u_kst1_gf_o[0], w_head2_g_t_9_u_kst1_gf_o[0], w_head2_g_t_8_u_kst1_gf_o[0], w_head2_g_t_7_u_kst1_gf_o[0], w_head2_g_t_6_u_kst1_gf_o[0], w_head2_g_t_5_u_kst1_gf_o[0], w_head2_g_t_4_u_kst1_gf_o[0], w_head2_g_t_3_u_kst1_gf_o[0], w_head2_g_t_2_u_kst1_gf_o[0]}),
@@ -444,22 +434,10 @@ module kv3_hgcol_ea #(
         .clk(clk),
         .d(rs_ri_head2_u_score_rst_n_r2[0]),
         .q(lk_head2_e2_g_front_1_u_front_rst_n));
-    ot_dp_lk #(.W(1)) u_lk_nk_head2_e2_g_t_4_u_stin_rst_n (
-        .clk(clk),
-        .d(rs_ri_head2_u_score_rst_n_r2[0]),
-        .q(lk_head2_e2_g_t_4_u_stin_rst_n));
-    ot_dp_lk #(.W(1)) u_lk_nk_head2_e2_g_t_4_u_stk_rst_n (
-        .clk(clk),
-        .d(rs_ri_head2_u_score_rst_n_r2[0]),
-        .q(lk_head2_e2_g_t_4_u_stk_rst_n));
-    ot_dp_lk #(.W(1)) u_lk_nk_head2_e2_g_t_5_u_stin_rst_n (
-        .clk(clk),
-        .d(rs_ri_head2_u_score_rst_n_r2[0]),
-        .q(lk_head2_e2_g_t_5_u_stin_rst_n));
-    ot_dp_lk #(.W(1)) u_lk_nk_head2_e2_g_t_5_u_stk_rst_n (
-        .clk(clk),
-        .d(rs_ri_head2_u_score_rst_n_r2[0]),
-        .q(lk_head2_e2_g_t_5_u_stk_rst_n));
+    assign lk_head2_e2_g_t_4_u_stin_rst_n = lk_head2_e2_g_front_1_u_front_rst_n;   // u_lk_nk_head2_e2_g_t_4_u_stin_rst_n: this core's copy
+    assign lk_head2_e2_g_t_4_u_stk_rst_n = lk_head2_e2_g_front_1_u_front_rst_n;   // u_lk_nk_head2_e2_g_t_4_u_stk_rst_n: this core's copy
+    assign lk_head2_e2_g_t_5_u_stin_rst_n = lk_head2_e2_g_front_1_u_front_rst_n;   // u_lk_nk_head2_e2_g_t_5_u_stin_rst_n: this core's copy
+    assign lk_head2_e2_g_t_5_u_stk_rst_n = lk_head2_e2_g_front_1_u_front_rst_n;   // u_lk_nk_head2_e2_g_t_5_u_stk_rst_n: this core's copy
     ot_dp_lk #(.W(4)) u_lk_nk_head2_e4_g_front_3_u_front_c_in (
         .clk(clk),
         .d(a_bt_i[3:0]),
@@ -492,22 +470,10 @@ module kv3_hgcol_ea #(
         .clk(clk),
         .d(rs_ri_head2_u_score_rst_n_r4[0]),
         .q(lk_head2_e4_g_front_3_u_front_rst_n));
-    ot_dp_lk #(.W(1)) u_lk_nk_head2_e4_g_t_12_u_stin_rst_n (
-        .clk(clk),
-        .d(rs_ri_head2_u_score_rst_n_r4[0]),
-        .q(lk_head2_e4_g_t_12_u_stin_rst_n));
-    ot_dp_lk #(.W(1)) u_lk_nk_head2_e4_g_t_12_u_stk_rst_n (
-        .clk(clk),
-        .d(rs_ri_head2_u_score_rst_n_r4[0]),
-        .q(lk_head2_e4_g_t_12_u_stk_rst_n));
-    ot_dp_lk #(.W(1)) u_lk_nk_head2_e4_g_t_13_u_stin_rst_n (
-        .clk(clk),
-        .d(rs_ri_head2_u_score_rst_n_r4[0]),
-        .q(lk_head2_e4_g_t_13_u_stin_rst_n));
-    ot_dp_lk #(.W(1)) u_lk_nk_head2_e4_g_t_13_u_stk_rst_n (
-        .clk(clk),
-        .d(rs_ri_head2_u_score_rst_n_r4[0]),
-        .q(lk_head2_e4_g_t_13_u_stk_rst_n));
+    assign lk_head2_e4_g_t_12_u_stin_rst_n = lk_head2_e4_g_front_3_u_front_rst_n;   // u_lk_nk_head2_e4_g_t_12_u_stin_rst_n: this core's copy
+    assign lk_head2_e4_g_t_12_u_stk_rst_n = lk_head2_e4_g_front_3_u_front_rst_n;   // u_lk_nk_head2_e4_g_t_12_u_stk_rst_n: this core's copy
+    assign lk_head2_e4_g_t_13_u_stin_rst_n = lk_head2_e4_g_front_3_u_front_rst_n;   // u_lk_nk_head2_e4_g_t_13_u_stin_rst_n: this core's copy
+    assign lk_head2_e4_g_t_13_u_stk_rst_n = lk_head2_e4_g_front_3_u_front_rst_n;   // u_lk_nk_head2_e4_g_t_13_u_stk_rst_n: this core's copy
     ot_dp_lk #(.W(4)) u_lk_nk_head2_e6_g_front_3_u_front_c_in (
         .clk(clk),
         .d(a_bt_i[3:0]),
@@ -540,22 +506,10 @@ module kv3_hgcol_ea #(
         .clk(clk),
         .d(rs_ri_head2_u_score_rst_n_r6[0]),
         .q(lk_head2_e6_g_front_3_u_front_rst_n));
-    ot_dp_lk #(.W(1)) u_lk_nk_head2_e6_g_t_12_u_stin_rst_n (
-        .clk(clk),
-        .d(rs_ri_head2_u_score_rst_n_r6[0]),
-        .q(lk_head2_e6_g_t_12_u_stin_rst_n));
-    ot_dp_lk #(.W(1)) u_lk_nk_head2_e6_g_t_12_u_stk_rst_n (
-        .clk(clk),
-        .d(rs_ri_head2_u_score_rst_n_r6[0]),
-        .q(lk_head2_e6_g_t_12_u_stk_rst_n));
-    ot_dp_lk #(.W(1)) u_lk_nk_head2_e6_g_t_13_u_stin_rst_n (
-        .clk(clk),
-        .d(rs_ri_head2_u_score_rst_n_r6[0]),
-        .q(lk_head2_e6_g_t_13_u_stin_rst_n));
-    ot_dp_lk #(.W(1)) u_lk_nk_head2_e6_g_t_13_u_stk_rst_n (
-        .clk(clk),
-        .d(rs_ri_head2_u_score_rst_n_r6[0]),
-        .q(lk_head2_e6_g_t_13_u_stk_rst_n));
+    assign lk_head2_e6_g_t_12_u_stin_rst_n = lk_head2_e6_g_front_3_u_front_rst_n;   // u_lk_nk_head2_e6_g_t_12_u_stin_rst_n: this core's copy
+    assign lk_head2_e6_g_t_12_u_stk_rst_n = lk_head2_e6_g_front_3_u_front_rst_n;   // u_lk_nk_head2_e6_g_t_12_u_stk_rst_n: this core's copy
+    assign lk_head2_e6_g_t_13_u_stin_rst_n = lk_head2_e6_g_front_3_u_front_rst_n;   // u_lk_nk_head2_e6_g_t_13_u_stin_rst_n: this core's copy
+    assign lk_head2_e6_g_t_13_u_stk_rst_n = lk_head2_e6_g_front_3_u_front_rst_n;   // u_lk_nk_head2_e6_g_t_13_u_stk_rst_n: this core's copy
     ot_qkh_head_kst_native #(.D(1)) u_head2_g_t_2_u_kst1 (
         .clk(clk),
         .gf_i(kp_e1_0_i[33]),

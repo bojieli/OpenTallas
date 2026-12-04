@@ -7,7 +7,8 @@
 #   follow   REGEX        flops matching REGEX move to the tap that clocks most of the flops they drive (data or async
 #                         pins, through combinational cells), repeated until stable (reset relays and release tails)
 # Instance names are matched with ODB escape backslashes removed.  A line that selects nothing is an error.
-proc ot_tb_isff {i} { return [string match *DFF* [[$i getMaster] getName]] }
+# sequential cells that take a clock tap: flops and latches (a pin latch in front of a core input is a bank member too)
+proc ot_tb_isff {i} { return [regexp {DFF|^DLL|^DHL} [[$i getMaster] getName]] }
 proc ot_tb_clk {i} {
   foreach it [$i getITerms] { if {[[$it getMTerm] getName] in {CLK CLKN}} { return $it } }
   return ""

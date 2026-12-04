@@ -1943,6 +1943,18 @@ def main():
         import straps as STR
         STR.write_kit(kd, straps, source=f"plan hard_cores[{cj['inst']}] straps/parent_id_straps + core.json id_strap")
     ioa = sender_min_ports(cj, clks, rsts, list(straps or ()))
+    # REP-KV2 seam_in_min (DIECOMP v1.3b: face-in hold is timed tile-to-tile against the neighbour tile's real clock):
+    # recipe key naming a JSON {"in_min_ps": {port: ps}, "basis": ...} measured from the neighbouring tiles' own CTS
+    # (earliest data arrival at the abutting output port minus this kit's FF virtual-clock latency); those ports take that
+    # min input delay, every other input keeps the kit contract.  Opt-in; absent = unchanged.
+    if rec.get("seam_in_min"):
+        if ioa or a.seam_hold:
+            raise SystemExit(f"{tid}: recipe seam_in_min and OT_IO_HOLD / --seam-hold are different input-hold contracts")
+        sm = json.loads((REPO / rec["seam_in_min"]).read_text())["in_min_ps"]
+        bad = sorted(p for p in sm if p not in cj["port_decl"] or cj["port_decl"][p][0] != "input" or p in clks)
+        if bad or not sm:
+            raise SystemExit(f"{tid}: seam_in_min ports are not data inputs of the core: {bad[:6]}")
+        ioa = {p: round(float(v), 1) for p, v in sm.items()}
     bad_rel = sorted(set(a.related_clock) - set(clks))
     if bad_rel:
         raise SystemExit(f"{tid}: --related-clock {bad_rel} is not a clock-class port of the core ({clks})")

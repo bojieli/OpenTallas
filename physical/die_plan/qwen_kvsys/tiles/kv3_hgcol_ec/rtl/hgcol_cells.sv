@@ -1,5 +1,5 @@
 `timescale 1ns/1ps
-// verbatim from the R5f bind_cells.sv
+// verbatim from the R5f bind_cells.sv (ot_dp_lk: keep added)
 module ot_dp_dly #(parameter integer W = 1, parameter integer D = 1) (
     input  wire         clk,
     input  wire [W-1:0] d,
@@ -30,7 +30,7 @@ endmodule
 module ot_dp_lk #(parameter integer W = 1) (
     input  wire         clk,
     input  wire [W-1:0] d,
-    output reg  [W-1:0] q
+    (* keep *) output reg  [W-1:0] q   // one per core
 );
     always @(*) if (!clk) q = d;  // Verilog-2001 latch (read_verilog without -sv; yosys infers $dlatch)
 endmodule
