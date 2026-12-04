@@ -2,21 +2,21 @@
 """NETPIPE kit-flow hook (NETPIPE/FLOW 2026-12-03).  Stdlib only; the insertion itself is netpipe_run.sh KITDIR MODE OUTDIR.
 
 Opt-in OT_NETPIPE = 1 (post: after placement, before CTS, when the measured propagated post-place TT setup is below the target or
-the type already failed setup) | pre (also before global placement); unset / 0 = nothing differs.  After a pass whose CTS / GRT /
-routed TT setup is below the target the kit is run again from CTS on a new placed DB (mode iter), bounded by NP_MAXITER.  No gate
-of its own: a tool failure keeps the original DB and the flow goes on.
+the type already failed setup) | pre (also before global placement); unset / 0 = nothing differs.  ONE insertion per kit, never a
+loop here: the only iterator is tools/autoloop/autoloop.py, which asks the adapter again with a new cut_request; that kit carries
+the earlier cuts' state and inserts once more from the failing run's stage DB (netpipe.conf "report", tool mode iter).
 
-No gain, no change: netpipe.odb is swapped in only if the kit's own measurement shows a better TNS or fewer failing
-endpoints (post: on netpipe.odb before the swap; iter: against the previous pass at the same stage, else the previous DB is
-restored and rebuilt).  Rows NO-GAIN in netpipe_iters.tsv carry both measurements.
+No gain, no change (post mode): netpipe.odb is swapped in only if the kit's own measurement of it shows a better TNS or fewer
+failing endpoints; a NO-GAIN row in netpipe_iters.tsv carries both measurements.  An insertion from a CTS / GRT / route report
+cannot be judged in the post-place frame: the driver's progress test judges it on the built kit.
 
 Existing rules it keeps: a placed DB netpipe changed never enters detailed route without a rendered-review verdict naming its
 sha256 (netpipe_odb=) in hub lanes/GEOM-REVIEW.md -- a route goal runs through GRT, then stops (WAIT-VISUAL-NETPIPE, exit 78).
-The post-place setup stop: with netpipe on the kit enters post mode first; a netpiped DB still below the stop goes on to CTS only
-if its failing set shrank, else the stop ends the kit with netpipe_residue.json.
+The post-place setup stop: with netpipe on the kit enters post mode first; a gaining DB still below the stop goes on to CTS, with
+nothing kept the stop ends the kit (netpipe_residue.json).  A tool failure keeps the original DB and the flow goes on.
 
-Kit files: netpipe.conf (settings), np_tools/ (this tool and the die_plan files it uses), netpipe/ (tool outputs, run.json,
-iter<N>/ = every earlier pass's reports and markers), netpipe_iters.tsv (measured wns / tns / failing count per stage and pass),
+Kit files: netpipe.conf (settings), np_tools/ (this tool and the die_plan files it uses), netpipe/ (tool outputs, run.json),
+, netpipe_iters.tsv (measured wns / tns / failing count per stage and pass),
 results base: <stage>.pre_netpipe.odb = the original DB, netpipe records; <stage>.sdc carries "# OT_NETPIPE_APPLIED".
 """
 import argparse
@@ -36,14 +36,14 @@ HERE = os.path.dirname(os.path.realpath(__file__))
 MARK = "# NETPIPE-HOOK"
 APPLIED = "# OT_NETPIPE_APPLIED"
 STAGE_GOALS = ("place", "cts", "grt", "route", "finish")
-ITER_GOALS = ("cts", "grt", "route", "finish")
+MEASURE_GOALS = ("cts", "grt", "route", "finish")
 RECORDS = ("netpipe_lag.json", "EQUIVALENCE_PENDING.json", "netpipe_report.json", "netpipe_residue.json", "cut_response.json", "cert.json")
 DIE_PLAN_FILES = ("autoclose*", "tt_setup_repair.tcl", "tt_path_dump.tcl", "loop_strip.tcl", "postplace_setup_stop.py")
 STAGE_DB = {"place": "3_place.odb", "cts": "4_cts.odb", "grt": "5_1_grt.odb"}
 PATH_N = 20000
 RESUME_ALIAS = {"finish": "route"}
 VISUAL_ACCEPT = ("GOOD", "OK", "ISSUES-ACCEPT")                  # kit_wave.VISUAL_ACCEPT
-DEFAULTS = {"mode": "post", "target_ps": -42.0, "maxiter": 3, "prior_fail": False, "guard_ps": None, "request": None}
+DEFAULTS = {"mode": "post", "target_ps": -42.0, "prior_fail": False, "guard_ps": None, "request": None, "report": None, "iter": 0}
 
 
 def image():
@@ -98,7 +98,7 @@ def conf_from_env(env, base=None):
     c = dict(DEFAULTS, **(base or {}))
     if env.get("OT_NETPIPE", "").strip():
         c["mode"] = mode_of(env["OT_NETPIPE"])
-    for key, name, cast in (("target_ps", "NP_TARGET_PS", float), ("guard_ps", "NP_GUARD_PS", float), ("maxiter", "NP_MAXITER", int)):
+    for key, name, cast in (("target_ps", "NP_TARGET_PS", float), ("guard_ps", "NP_GUARD_PS", float)):
         if env.get(name, "").strip():
             c[key] = cast(env[name])
     if env.get("OT_NETPIPE_PRIOR_FAIL", "").strip() == "1":
@@ -194,14 +194,10 @@ def iters_row(kit, stage, m, action):
     new = not os.path.exists(path)
     with open(path, "a") as f:
         if new:
-            f.write("time\tpass\tstage\twns_ps\ttns_ps\tnfail\taction\tdb\n")
-        f.write("\t".join(str(x) for x in (time.strftime("%Y-%m-%dT%H:%M:%S"), iter_state(kit)["pass"], stage,
+            f.write("time\titer\tstage\twns_ps\ttns_ps\tnfail\taction\tdb\n")
+        f.write("\t".join(str(x) for x in (time.strftime("%Y-%m-%dT%H:%M:%S"), conf_of(kit).get("iter", 0), stage,
                                           *("?" if m.get(k) is None else m.get(k) for k in ("wns", "tns", "nfail")),
                                           action, m.get("db", "?"))) + "\n")
-
-
-def iter_state(kit):
-    return read_json(os.path.join(kit, "netpipe", "iter_state.json"), None) or {"pass": 0, "prev": None}
 
 
 def measure(kit, stage, name=None):
@@ -334,7 +330,6 @@ def apply_stage(kit, which, tool_mode, report=None, judge=None):
         os.replace(new, new + ".prev")
     env = dict(os.environ, NP_DB=orig, NP_TARGET_PS="%g" % conf["target_ps"], NP_MEM=str(conf.get("mem", 16)),
                NP_THREADS=str(conf.get("cpus", 8)), NP_IMAGE=image())
-    env.pop("NP_MAXITER", None)                          # here it bounds the kit iterations; the tool keeps its own default
     frame = os.path.join(kit, "tt_setup_repair.tcl")     # time in the kit's own frame when it has the dump hook point
     if "return [list $max_hop $length $span $stages]" in read_text(frame):
         env["WP_TT_FRAME"] = frame
@@ -344,7 +339,7 @@ def apply_stage(kit, which, tool_mode, report=None, judge=None):
         if val is not None:
             env[name] = str(val)
     tool = os.path.join(kit, "np_tools", "netpipe", "netpipe_run.sh")
-    logf = os.path.join(kit, "netpipe", "%s_p%d.log" % (tool_mode, iter_state(kit)["pass"]))
+    logf = os.path.join(kit, "netpipe", "%s_i%d.log" % (tool_mode, conf_of(kit).get("iter", 0)))
     with open(logf, "w") as f:
         rc = subprocess.run(["bash", tool, kit, tool_mode, out], env=env, stdout=f, stderr=subprocess.STDOUT).returncode
     if rc not in (0, 3):                                 # includes a failed self-check of the tool (clock / reset reached)
@@ -380,7 +375,7 @@ def host_setup(kit, goal, mem, cpus):
     c = conf_from_env(os.environ, base)
     c.update(mem=int(mem), cpus=int(cpus), kit_host=os.path.abspath(kit), goal=goal)
     write_json(os.path.join(os.path.abspath(kit), "netpipe", "run.json"), c)
-    log("mode %s target %g ps maxiter %d prior_fail %s" % (c["mode"], c["target_ps"], c["maxiter"], c["prior_fail"]))
+    log("mode %s target %g ps iter %d prior_fail %s" % (c["mode"], c["target_ps"], c.get("iter", 0), c["prior_fail"]))
 
 
 def resume_at(kit, start, **extra):
@@ -536,6 +531,25 @@ def post_insert(kit, before):
     return changed
 
 
+def insert_from_report(kit, conf):
+    """the driver's next iteration: ONE more insertion, from the failing run's stage DB named in netpipe.conf -> 100 | 0"""
+    done = os.path.join(kit, "netpipe", "report_done")
+    report = os.path.join(kit, conf["report"])
+    if os.path.exists(done):
+        return 0
+    if not os.path.isfile(report):
+        log("ERROR report DB %s missing: nothing inserted" % report)
+        return 0
+    changed = apply_stage(kit, "post", "iter", report=report)
+    open(done, "a").close()
+    after = in_container(kit, "measure", ["place"]) or {}
+    iters_row(kit, "place", after, "iter:inserted from %s" % conf["report"] if changed else "iter:nothing added from %s" % conf["report"])
+    if changed:
+        resume_at(kit, "cts")
+        return 100
+    return 0
+
+
 def pre_run(kit, goal, mem, cpus, runner):
     """host, before the runner's own work.  -> 0 go on | 100 a new placed DB is in, restart the runner | the rc of a failed
     place run (the kit's own failure).  The insertion itself never stops a kit."""
@@ -571,6 +585,8 @@ def pre_run(kit, goal, mem, cpus, runner):
         if not have("3_place.odb"):
             return 0
         base = base_dir(kit)
+        if conf.get("report"):
+            return insert_from_report(kit, conf)
         if applied(os.path.join(base, "3_place.sdc"), "post"):
             log("post: 3_place.odb already carries netpipe stages")
             return 0
@@ -618,31 +634,7 @@ def in_container(kit, sub, args):
     return out
 
 
-def archive(kit, n, goal):
-    """every report and marker of the pass that just failed moves to netpipe/iter<n>/ (never overwritten)"""
-    dst = os.path.join(kit, "netpipe", "iter%d" % n)
-    while os.path.exists(dst):
-        dst += "_again"
-    os.makedirs(dst)
-    base = base_dir(kit)
-    for sub in ("logs", "reports"):
-        src = os.path.join(kit, "run", sub)
-        if os.path.isdir(src):
-            shutil.copytree(src, os.path.join(dst, sub), symlinks=True)
-    move = [p for p in glob.glob(os.path.join(base, "*")) if re.match(r"[456]_", os.path.basename(p)) or p.endswith((".lef", ".lib", ".gds"))]
-    for pat in ("FAIL_POSTCTS", "FAIL_route", "FAIL_GRT_MODE", "PROBE_STOPS.log", "PROBE.json", "signoff", "signoff_*", "postcts_*", "tt_paths*",
-                "tt_setup_*.log", "tt_corr*", "hold_gate.log", "pregrt_ff_hold*.log", "grt_policy.json", "HOLD_SKIPPED_SETUP",
-                "place_setup_stop.json", "postplace_setup.log"):
-        move += [p for p in glob.glob(os.path.join(kit, pat)) if not p.endswith((".tcl", ".py", ".on", ".sh"))]
-    for p in move:
-        shutil.move(p, os.path.join(dst, os.path.basename(p)))
-    log_ = os.path.join(kit, "run_%s.log" % goal)
-    if os.path.isfile(log_):
-        shutil.copy2(log_, dst)
-    return dst
-
-
-def latest_stage(kit, goal, rc, signoff_dir):
+def latest_stage(kit, signoff_dir):
     """-> measurement of the furthest stage this pass produced, or None"""
     base = base_dir(kit)
     if not base:
@@ -660,104 +652,32 @@ def latest_stage(kit, goal, rc, signoff_dir):
     return None
 
 
-def save_before_iteration(kit):
-    base, np_dir = base_dir(kit), os.path.join(kit, "netpipe")
-    for ext in (".odb", ".sdc"):
-        shutil.copy2(os.path.join(base, "3_place" + ext), os.path.join(base, "3_place.iter_prev" + ext))
-    keep = os.path.join(np_dir, "iter_prev")
-    os.makedirs(keep, exist_ok=True)
-    got = snapshot(os.path.join(np_dir, "np"))
-    for name in RECORDS + ("netpipe_state.json",):
-        if os.path.exists(os.path.join(keep, name)):
-            os.remove(os.path.join(keep, name))
-        if name in got:
-            with open(os.path.join(keep, name), "wb") as f:
-                f.write(got[name])
-
-
-def revert_iteration(kit):
-    """the DB, records and state of the pass before the iteration that gained nothing"""
-    base, np_dir = base_dir(kit), os.path.join(kit, "netpipe")
-    for ext in (".sdc", ".odb"):
-        shutil.copyfile(os.path.join(base, "3_place.iter_prev" + ext), os.path.join(base, "3_place%s.np_tmp" % ext))
-        os.replace(os.path.join(base, "3_place%s.np_tmp" % ext), os.path.join(base, "3_place" + ext))
-    out = os.path.join(np_dir, "np")
-    set_aside(out, snapshot(os.path.join(np_dir, "iter_prev")), "nogain")
-    if not placed_changed(kit):                          # the iteration was the first insertion: nothing is netpiped now
-        if os.path.exists(os.path.join(np_dir, "swapped_np")):
-            os.remove(os.path.join(np_dir, "swapped_np"))
-        for d in (np_dir, kit, base):
-            for name in RECORDS:
-                if os.path.isfile(os.path.join(d, name)):
-                    os.replace(os.path.join(d, name), os.path.join(d, name + ".reverted"))
-    publish(kit)
-
-
 def end(kit, goal, rc, signoff_dir):
-    """-> 100: a new placed DB is in and the runner must run again from CTS; else 0"""
+    """records into the results / sign-off dirs and the measured TT setup of the furthest stage of this run.  Never restarts."""
     kit = os.path.abspath(kit)
-    conf = conf_of(kit)
-    if conf["mode"] == "off":
+    if conf_of(kit)["mode"] == "off":
         return 0
     publish(kit, signoff_dir or None)
-    if goal not in ITER_GOALS:
+    if goal not in MEASURE_GOALS or int(rc) in (130, 137, 143) or not placed_changed(kit):
         return 0
-    st = iter_state(kit)
-
-    def stop(why, m=None):
-        iters_row(kit, (m or {}).get("stage", "-"), m or {}, "stop:" + why)
-        log("iteration ends: %s (pass %d, rc %s)" % (why, st["pass"], rc))
-        return 0
-    if st.get("final"):
-        return stop("NO-SHRINK of the failing set: previous DB restored and rebuilt, residue in netpipe_residue.json")
-    if int(rc) in (130, 137, 143):
-        return stop("run killed")
-    m = latest_stage(kit, goal, int(rc), signoff_dir)
+    m = latest_stage(kit, signoff_dir)
     if m is None:
-        return stop("no CTS / GRT / route stage of this pass to measure")
+        return 0
     if m.get("measure"):
         m = in_container(kit, "measure", [m["stage"]]) or m
-    if m.get("wns") is None:
-        return stop("%s TT setup not measured" % m["stage"], m)
-    if m["wns"] >= conf["target_ps"]:
-        return stop("setup at target", m)
-    p = st["prev"]
-    if p and p["stage"] == m["stage"] and not gain(m, p):
-        iters_row(kit, m["stage"], m, "iter:NO-GAIN (previous pass %s; this pass %s): previous DB restored" % (text_of(p), text_of(m)))
-        revert_iteration(kit)
-        d = archive(kit, st["pass"], goal)
-        write_json(os.path.join(kit, "netpipe", "iter_state.json"), dict(st, **{"pass": st["pass"] + 1, "final": True}))
-        resume_at(kit, "cts", netpipe_pass=st["pass"] + 1)
-        log("iteration without gain: rerun from CTS on the previous placed DB; evidence in %s" % d)
-        return 100
-    if st["pass"] >= conf["maxiter"]:
-        return stop("NP_MAXITER %d reached, residue in netpipe/np/netpipe_residue.json" % conf["maxiter"], m)
-    if m["db"] == "?":
-        return stop("no routed DB for the tool", m)
-    save_before_iteration(kit)
-    if not apply_stage(kit, "post", "iter", report=os.path.join(base_dir(kit), m["db"])):
-        return stop("netpipe iter added nothing", m)
-    iters_row(kit, m["stage"], m, "iter")
-    d = archive(kit, st["pass"], goal)
-    write_json(os.path.join(kit, "netpipe", "iter_state.json"), {"pass": st["pass"] + 1, "prev": m})
-    rj = os.path.join(kit, "resume.json")
-    if os.path.exists(rj):
-        shutil.copy2(rj, os.path.join(d, "resume.json"))
-    resume_at(kit, "cts", netpipe_pass=st["pass"] + 1)   # netpipe_pass renews the resume's done list
-    log("iteration %d: rerun from CTS on the new placed DB; pass %d evidence in %s" % (st["pass"] + 1, st["pass"], d))
-    return 100
+    iters_row(kit, m["stage"], m, "measured (rc %s)" % rc)
+    return 0
 
 
 def finish(kit, goal, rc, signoff_dir):
     """end of a runner pass -> 100 run again | 102 WAIT-VISUAL | 0.  NP_ROUTE_GOAL = the route goal this pass ran as grt."""
     kit = os.path.abspath(kit)
     try:
-        r = end(kit, goal, rc, signoff_dir)
+        end(kit, goal, rc, signoff_dir)
     except Exception as exc:
         log("ERROR end step: %s: %s (kit verdict unchanged)" % (type(exc).__name__, exc))
-        r = 0
-    if r == 100 or not os.environ.get("NP_ROUTE_GOAL") or int(rc) != 0:
-        return r
+    if not os.environ.get("NP_ROUTE_GOAL") or int(rc) != 0:
+        return 0
     resume_at(kit, "route")                              # CTS and GRT of this DB are done: the next run is the route
     return 102 if route_held(kit) else 100
 
@@ -793,12 +713,14 @@ def main(argv=None):
         p.add_argument("--mode", default="post", choices=("post", "pre"))
         p.add_argument("--prior-fail", action="store_true")
         p.add_argument("--request", help="cut_request.json (autoloop) to force the bundles")
-        p.add_argument("--target-ps", type=float); p.add_argument("--maxiter", type=int); p.add_argument("--guard-ps", type=float)
+        p.add_argument("--target-ps", type=float); p.add_argument("--guard-ps", type=float)
+        p.add_argument("--report", help="stage DB of the failing run, relative to KIT (the driver's next iteration)")
+        p.add_argument("--iter", type=int, default=0)
         o = p.parse_args(a)
         conf = conf_from_env(os.environ, {"mode": o.mode})
         conf["mode"] = o.mode
         conf["prior_fail"] = conf["prior_fail"] or o.prior_fail
-        for k in ("target_ps", "maxiter", "guard_ps"):
+        for k in ("target_ps", "guard_ps", "report", "iter"):
             if getattr(o, k) is not None:
                 conf[k] = getattr(o, k)
         if o.request:
