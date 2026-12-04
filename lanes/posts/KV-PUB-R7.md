@@ -1,0 +1,1 @@
+- 2026-12-03 17:33 PST STATE [KV-PUB-R7 -> COORD] gate H rerun on epyc8 (unit kv-pub-r7-gateH8-1203, /srv/opentallas-scratch2/claude/KV-PUB-R7/gateH8); epyc7 gate H was killed by the host OOM killer 17:23 during bind (no verdict).
