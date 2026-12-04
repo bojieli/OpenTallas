@@ -1,4 +1,5 @@
 """KV-CAL2-I: the cross-die link / dependency check of the KV boot image against the compute-die calendar."""
+import hashlib
 import shutil
 from pathlib import Path
 
@@ -9,6 +10,9 @@ from tools.qwen_static_schedule import mu_kv_link_check as C
 from tools.qwen_static_schedule import mu_qc_cal as Q
 
 OLD = Q.IMAGE                                                            # results/rtl/kv_img_mu833_1203_vreq
+SUCC = Q.ROOT / "results/rtl/kv_img_mu833_1203_f5link"
+# image records made before this check existed; every OTHER kv image record must carry link/ and PASS
+LEGACY = {"kv_img_mu833_1203_vreq", "kv_b15_mu833_1025"}
 
 
 @pytest.fixture(autouse=True)
@@ -127,3 +131,29 @@ def test_leaf_rom_without_the_anchor_rebase_fails(successor):
     fails = C.check(C.load(successor, Q.OUT / "candidate_link", successor / "link/pair_calendar.json",
                            successor / "link/kv_bench_starts.txt"))[0]
     assert any(f.startswith("[stage]") for f in fails), fails
+
+
+def test_successor_record_passes(successor):
+    assert C.main(["--image", str(SUCC)]) == 0
+    fails, rec = C.check(C.load(SUCC, SUCC / "link/dv", SUCC / "link/pair_calendar.json", SUCC / "link/kv_bench_starts.txt"))
+    assert fails == []
+    assert (rec["H"], rec["stage_instances"], rec["gap_words_equal"], rec["ownership"][1]) == (1467195, 288, 144, 296889)
+    for name in ("target1.hex", "target3.hex"):                          # the record is the frame compiled today
+        assert (SUCC / name).read_bytes() == (successor / name).read_bytes(), name
+    for p in (successor / "link/dv").glob("*.me*"):
+        assert (SUCC / "link/dv" / p.name).read_bytes() == p.read_bytes(), p.name
+
+
+def test_every_new_kv_image_record_passes():
+    recs = sorted(p.parent for g in ("kv_img*/target1.hex", "kv_b15*/target1.hex") for p in (Q.ROOT / "results/rtl").glob(g))
+    new = [p for p in recs if p.name not in LEGACY]
+    assert SUCC in new
+    for p in new:
+        assert (p / "link").is_dir(), f"{p.name}: no link/ bundle (pair calendar, token starts, compute calendar ROMs)"
+        assert C.main(["--image", str(p)]) == 0, p.name
+
+
+def test_old_record_bytes_unchanged():
+    for ln in (OLD / "targets.sha256").read_text().split("\n"):
+        if ln.strip() and not ln.split()[1].startswith("..") and (OLD / ln.split()[1]).is_file():
+            assert hashlib.sha256((OLD / ln.split()[1]).read_bytes()).hexdigest() == ln.split()[0]

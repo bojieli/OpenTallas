@@ -573,6 +573,9 @@ def plan_phase(master, pairs, mat, x, nseg, seed=1, iters=4000, land_e=None, seg
         sroot = Path(os.environ.get('OT_S81_FRAME_SOURCE_ROOT') or os.environ.get('OT_S81_SELECTED_SOURCE_ROOT') or ROOT)
         for f, sha in schedule['source_sha256'].items():
             assert hashlib.sha256((sroot/f).read_bytes()).hexdigest() == sha, f'stale landed schedule: {f}'
+        # S81-CALVIEW 12-03: a qbank pin cycle in the bound kit (frame_band_plan.py --qb-pin-cycle) must be in this calendar
+        import frame_pin_cycle
+        frame_pin_cycle.gate(master, schedule, sroot)
         assert land_e is not None, 'landed frame schedule requires the actual cfifo landing E'
         assert schedule['topology']['master'] == master
         topo = schedule['topology']

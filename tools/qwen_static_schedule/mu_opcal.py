@@ -447,6 +447,28 @@ def l0_q_wait(placed):
     return (t - t0) - b["l0_at"]
 
 
+def frame_clashes(sched, H):
+    """independent whole-frame check: every resource's windows over all users, 3 frame copies; no two users share an
+    edge, and one user's own units only on the mu_calendar.SELF_OK resources"""
+    per = {}
+    for u, seq in sched.items():
+        for n, t0, b in seq:
+            for res, iv in b["windows"].items():
+                for a, bb in iv:
+                    r0 = (a + t0) % H                          # the residue: t0 may lie frames beyond H
+                    for kk in (-1, 0, 1):
+                        per.setdefault(res, []).append((r0 + kk * H, r0 + bb - a + kk * H, u, n))
+    clashes = []
+    for res, lst in per.items():
+        if res in M.SELF_OK:                  # kv.lp: one user's own events may share an edge (done + next start)
+            pairs = M.other_user_overlaps({(a, b, u) for a, b, u, _ in lst})     # others not, nested ones included
+            clashes += [(res, x + (None,), y + (None,)) for x, y in pairs]
+        else:                                 # nothing may share: sorted neighbours disjoint <=> all pairs disjoint
+            lst.sort()
+            clashes += [(res, x, y) for x, y in zip(lst, lst[1:]) if y[0] < x[1]]
+    return clashes
+
+
 def compile_frame(F=16, p=None, layers=36, starts=None, filler_tokens=None):
     """periodic NU-user op-granular calendar over a frame of F latency-user tokens; ScheduleError on any collision.
     filler_tokens (KV-PROG17 10-20): at most this many whole tokens per filler a frame (None = as many as fit)"""
@@ -534,24 +556,7 @@ def compile_frame(F=16, p=None, layers=36, starts=None, filler_tokens=None):
             break
         if ntok[k] == 0:
             raise ScheduleError(f"user {k}: no whole token fits the frame (F = {F})")
-    # independent whole-frame check: every resource's windows over all users, 3 frame copies, pairwise disjoint
-    per = {}
-    for u, seq in sched.items():
-        for n, t0, b in seq:
-            for res, iv in b["windows"].items():
-                for a, bb in iv:
-                    r0 = (a + t0) % H                          # the residue: t0 may lie frames beyond H
-                    for kk in (-1, 0, 1):
-                        per.setdefault(res, []).append((r0 + kk * H, r0 + bb - a + kk * H, u, n))
-    clashes = []
-    for res, lst in per.items():
-        lst.sort()
-        if res in M.SELF_OK:                                           # kv.lp: one user's own events may share
-            lst = sorted({(a, b, u) for a, b, u, _ in lst})              # an edge (done + next start); others not
-            lst = [(a, b, u, None) for a, b, u in lst]
-        for x, y in zip(lst, lst[1:]):
-            if y[0] < x[1] and not (res in M.SELF_OK and x[2] == y[2]):
-                clashes.append((res, x, y))
+    clashes = frame_clashes(sched, H)
     if clashes:
         raise ScheduleError(f"frame collision: {clashes[:3]}")
     ref = [(n, i * T + sum(b["length"] for _, b in u0[:j]))

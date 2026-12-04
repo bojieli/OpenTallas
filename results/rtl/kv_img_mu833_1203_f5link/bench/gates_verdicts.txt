@@ -1,0 +1,25 @@
+STATIC_SCHEDULE PASS {"F": 5, "mu_words": 471, "checks": {"events": 2880, "event_cycles": 2320, "service_windows": 288, "collisions": 0}, "tokens_per_frame": {"0": 5, "1": 1, "2": 1, "3": 1}, "aggregate_tok_s": 6543.1}
+ACTUAL_NATIVE_MU471_IMAGE_PASS
+DEFAULT_AGES0_LOCKSTEP_PASS
+ACTUAL_DISPATCH_DCFG_AGES96_PASS
+KV_LINK_CHECK_PASS {"F": 5, "H": 1467195, "T": 293439, "front": 1627, "stage_instances": 288, "dependent_commands": 2304, "o_proj_min_margin": {"edges": 39, "issue": 2777, "visible": 2738}, "q_send": 599, "attention_command": 607, "o_proj_command": 2777, "result_visible": 2738, "link_messages": 21072, "unit_windows": {"su": 1504, "me": 1216, "emb": 8, "cp.cmd": 4120, "cp.start": 383}, "emb_margin": 1899, "ownership": [291538, 296889], "gap_words_equal": 144}
+KV_TOKEN_GATE PASS
+bench inputs: event edges 4640 H 1467195 starts {0: [0, 293439, 586878, 880317, 1173756], 1: [2041], 2: [311504], 3: [620967]} collide shift 198
+MU_KV_BOOT tb_mu_kv_boot rc=0: PASS MU_KV_BOOT: 471-word MU image through the boot dispatcher; 16 starts (4 users, 2 frames), 4064 event edges equal the compiled list, 16 tokens done, user 0 == MU 0 on 2530 edges, no fault
+MU_KV_BOOT kb_sealwrong rc=0: FAIL MU_KV_BOOT: layer programme not configured by the boot path (configured 0, lprg fault 04, dispatcher fault 80)
+MUTANT kb_sealwrong CAUGHT: FAIL MU_KV_BOOT: layer programme not configured by the boot path (configured 0, lprg fault 04, dispatcher fault 80)
+MU_KV_BOOT kb_u0gap rc=0: FAIL MU_KV_BOOT: user 0 differs from MU 0 (pulses) cyc 42704 (rel 41688) mu mask 200 ref mask 201 epoch 0000 lprg fault 00 boot fault 00
+MUTANT kb_u0gap CAUGHT: FAIL MU_KV_BOOT: user 0 differs from MU 0 (pulses) cyc 42704 (rel 41688) mu mask 200 ref mask 201 epoch 0000 lprg fault 00 boot fault 00
+MU_KV_BOOT kb_collide rc=0: FAIL MU_KV_BOOT: layer programme / dispatcher fault cyc 3256 (rel 2240) mu mask 011 ref mask 010 epoch 0000 lprg fault 10 boot fault 00
+MUTANT kb_collide CAUGHT: FAIL MU_KV_BOOT: layer programme / dispatcher fault cyc 3256 (rel 2240) mu mask 011 ref mask 010 epoch 0000 lprg fault 10 boot fault 00
+MU_KV_BOOT kb_gapnot rc=0: FAIL MU_KV_BOOT: layer programme not configured by the boot path (configured 0, lprg fault 01, dispatcher fault 00)
+MUTANT kb_gapnot CAUGHT: FAIL MU_KV_BOOT: layer programme not configured by the boot path (configured 0, lprg fault 01, dispatcher fault 00)
+MU_KV_BOOT tb_mu_kv_boot rc=0: FAIL MU_KV_BOOT: event kinds differ from the compiled list cyc 13859 (rel 12843) mu mask 000 ref mask 000 epoch 0000 lprg fault 00 boot fault 00
+OLD-IMAGE-AGAINST-NEW-EVENTS CAUGHT: FAIL MU_KV_BOOT: event kinds differ from the compiled list cyc 13859 (rel 12843) mu mask 000 ref mask 000 epoch 0000 lprg fault 00 boot fault 00
+QC_CAL {'frame_equality': 'PASS', 'link_calendar': 'PASS', 'unit_windows_as_played': 'PASS'} gap words 144 stage begins 288 layer commands 4032
+KV_LINK_CHECK_PASS {"F": 5, "H": 1467195, "T": 293439, "front": 1627, "stage_instances": 288, "dependent_commands": 2304, "o_proj_min_margin": {"edges": 39, "issue": 2777, "visible": 2738}, "q_send": 599, "attention_command": 607, "o_proj_command": 2777, "result_visible": 2738, "link_messages": 21072, "unit_windows": {"su": 1504, "me": 1216, "emb": 8, "cp.cmd": 4120, "cp.start": 383}, "emb_margin": 1899, "ownership": [291538, 296889], "gap_words_equal": 144}
+FINDING [link-slot] compute attention command at layer edge 383 (q record at 375) != link calendar q send 599 (command 607)
+FINDING [causality] o_proj issues at layer edge 2199, before the KV RESULT is visible at 2738 (user 0 token 0 stage 1; 570 early commands)
+FINDING [unit] stream unit double booked: user 0 L35.residual [288216,288481) and user 1 L0.rmsnorm1 [288368,288369) (frame edges mod H; 3 pairs)
+KV_LINK_CHECK_FAIL {"F": 5, "H": 1467195, "T": 293439, "front": 1627, "stage_instances": 288, "dependent_commands": 2304, "o_proj_min_margin": {"edges": -539, "issue": 2199, "visible": 2738}, "q_send": 599, "attention_command": 383, "o_proj_command": 2199, "result_visible": 2738, "link_messages": 21072, "unit_windows": {"su": 1504, "me": 1216, "emb": 8, "cp.cmd": 4120, "cp.start": 369}, "emb_margin": 1899, "ownership": [288090, 293441], "gap_words_equal": 144}
+KV-CAL2-I-GATES-PASS
