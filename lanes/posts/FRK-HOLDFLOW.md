@@ -1,0 +1,1 @@
+- 2026-12-03 18:00 PST START: lane FRK-HOLDFLOW (K3): noprog watchdog HOLD-STALL on working pregrt_ff_hold + RSZ-0060 max buffer count.
