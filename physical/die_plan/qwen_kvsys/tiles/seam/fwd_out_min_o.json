@@ -1,0 +1,26 @@
+{
+ "schema": "opentallas.kv.fwd_out_min.v1",
+ "tile": "kv3_hgcol_o",
+ "corner": "ff",
+ "unit": "ps",
+ "note": "earliest FF data arrival at each output bank, clock edge at the co-timed tap pins, from the placed-CTS measurement p1_o (pre-route, pre-repair); sender fwd_out_min per bank for the receiving even tile hold budget (DIECOMP v1.9a). Output hold vs the virtual clock (a_bt_o worst -40) is NOT gated here.",
+ "basis_sha256": "29392321e4a9d8fe7dec4633f0b23bcd20e9a34777ef624c720e0e03a956e259",
+ "fwd_out_min_ps": {
+  "a_be_o": 285.4,
+  "a_bt_o": 198.9,
+  "a_ft0_o": 212.0,
+  "a_ft2_o": 208.0,
+  "a_ft5_o": 210.1,
+  "b_ft6_o": 264.1,
+  "b_r0_o": 297.6,
+  "b_r1_o": 299.5,
+  "kp_e1_0_o": 498.3,
+  "kp_e1_1_o": 494.3,
+  "kp_e3_0_o": 485.3,
+  "kp_e3_1_o": 480.2,
+  "kp_e5_0_o": 467.7,
+  "kp_e5_1_o": 503.2,
+  "kp_e7_0_o": 469.1,
+  "kp_e7_1_o": 503.7
+ }
+}
