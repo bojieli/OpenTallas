@@ -933,3 +933,4 @@ time	die	class	state	posted	text
 2026-12-03 20:31:43	s81	STUCK-STATE	alert	yes	STUCK-STATE s81: 38 current-plan row(s) CANCELLED/SUPERSEDED with no successor for 60+ min (e.g. col_h10_r1__t1__cld01bb4ae, 2026-12-03 17:37)
 2026-12-03 20:52:03	s81	NO-ADVANCE	alert	yes	NO-ADVANCE s81: 3 item(s) with 2+ attempts in 6 h ending on the same failing stage with an unchanged input digest (svc_lo_dsdv_svc_rs_w__t1 x2@place, svc_lo_dsdv_svc_rs__t7 x2@place, slice_station__t47 x2@place)
 2026-12-03 21:02:20	qwen_kvsys	STUCK-STATE	alert	yes	STUCK-STATE qwen_kvsys: 17 current-plan row(s) CANCELLED/SUPERSEDED with no successor for 60+ min (e.g. kv3_hg_v1__r889141819, 2026-12-03 17:50)
+2026-12-03 21:12:39	hbm	PARKED	parked	no	PARKED hbm: DIE-OFF is intentional (parked), not alerting
