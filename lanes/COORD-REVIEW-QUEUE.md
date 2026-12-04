@@ -54334,3 +54334,4 @@ FAILED [AUTOPILOT 86f693b1af28] 2026-12-03 17:14:45 PST AUTOPILOT -> KIT-WAVE-5:
   [redirect] QC-R3-NKIF -> QC-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-03 17:16 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> QC-R3-OVERSIZE, QC-INT-R3; cc FP-CONVERGE-QC] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): QC qc_cland_w515_ns_d7064_synth0 PLACE-GP 105h24m epyc13:/srv/opentallas-scratch2/claude/QC-R3-OVERSIZE/split/rk/qc_cland_w515_ns_d7064/kits/qc_cland_w515_ns_d7064_synth0/vis_review/place-gp-1129-0745PST
   [redirect] QC-R3-OVERSIZE -> QC-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-03 17:17 PST HOST-DOWN hub since 12-04 01:15 UTC: rc 255
