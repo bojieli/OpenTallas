@@ -253,3 +253,14 @@ Withdrawn: the loop-driver build and per-family surveys I started at COORD's ear
 - 2026-12-03 18:26 PST DONE [TIMING-FUNDAMENTAL] ot-run oth-ubuntu-1736117-1796349060 on outgoing-giraffe: rc=0 after 2108 s, ended 02:26:03, log /srv/opentallas-scratch2/claude/TIMING-FUNDAMENTAL/gen/s4/spec_stg/kit_rtl.live.log, cmd: --mem 16 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/bd45c5abbe/private/TIMING-FUNDAMENTAL/col_h
 - 2026-12-03 18:41 PST DONE [TIMING-FUNDAMENTAL] ot-run oth-ubuntu-3686120-1796351172 on outgoing-giraffe: rc=0 after 894 s, ended 02:41:00, log /srv/opentallas-scratch2/claude/TIMING-FUNDAMENTAL/gen/s4/spec_stg/type_overlay.live.log, cmd: --mem 8 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/bd45c5abbe/private/TIMING-FUNDAMENTAL/col_h9
 - 2026-12-03 18:52 PST DONE [TIMING-FUNDAMENTAL] ot-run oth-ubuntu-3718075-1796351206 on outgoing-giraffe: rc=0 after 1547 s, ended 02:52:27, log /srv/opentallas-scratch2/claude/TIMING-FUNDAMENTAL/gen/s4/spec_ctl/gen.live.log, cmd: --mem 16 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/bd45c5abbe/private/TIMING-FUNDAMENTAL/col_h
+
+## 13. State 12-03 19:50 PST (hub clock)
+Merged-tree bench verdict (branch merged with main f40d1a48b51; logs ~/TIMING-FUNDAMENTAL/gen/logs/s3m_*.log), MEASURED:
+ lock-step stage on PASS (1,500 edges, 339 pins, 0 mismatches); framed base exit 0; stale calendar FAIL (PLAN_MISMATCH 365 vs 366);
+ xa-only FAIL (framed: wrong data; lock-step 55,511 mismatches); payload omitted FAIL in lock-step (6,030), framed bench blind (exit 0).
+ Same verdicts as pre-merge. No separate framed "stage on" log on the merged tree (pre-merge run only): lock-step carries it.
+S4 kits, epyc8, both units active, watcher hub PID 2134078 appends stage lines to gen/RESULT.md:
+ control tfgen-ctl2-1203 (kit ..._1203230103): placement done. POST-PLACE ESTIMATE (ideal clock; not closure): setup ws +90.9, tns 0.
+ option-on tfgen-stg-1203 (kit ..._1204013817): started 17:40, still in kit generation / seal (last file 19:25). No timing yet.
+ CONFOUND: the two units run different runtimes (control rt 30bf713df733, option-on rt 41d42dad56ae), not the same as intended.
+ NO post-CTS / post-GRT / routed number for either arm yet.
