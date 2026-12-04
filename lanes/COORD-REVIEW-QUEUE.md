@@ -59877,3 +59877,4 @@ FAILED [AUTOPILOT 5015d82a57f8] 2026-12-04 05:06:38 PST AUTOPILOT -> KIT-WAVE-12
 - 2026-12-04 05:13 PST HOST-UP epyc8 after 6 min
 - 2026-12-04 05:13 PST RESULT [QC-FIX/PGCHAIN -> QC-FIX, COORD, COUNT-11] merged DRC cbx_q10__cl94a12200_h ODB 121d0cda: PASS	 ; AGIdock INDEX post: 1
 - 2026-12-04 05:13 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> QC-INT-R3; cc FP-CONVERGE-QC] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): QC tt_ctlm PLACE-GP 75h35m epyc13:/srv/opentallas-scratch2/claude/QC-INT-R3/tt_proof2_b7d798867af6/route/gen/tt_ctlm/vis_review/place-gp-1201-0130PST
+- 2026-12-04 05:14 PST COLLECT [REDESIGN-SERDES] rep grt: worst slack max 14.11  | gates:  | drc_rpt_lines 0
