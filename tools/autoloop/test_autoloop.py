@@ -228,6 +228,10 @@ class T(unittest.TestCase):
         n = len(self.w.calls)
         self.assertEqual(self.loop().run(), A.STUCK)          # nothing changed: final, no job
         self.assertEqual(len(self.w.calls), n)
+        lp = self.loop()                                      # adapters / launcher code changed: the record is dropped
+        lp.st["inputs"] = dict(lp.st["inputs"], adapters="old")
+        lp.reopen({"host": lp.st["kit0"]["host"], "dir": lp.st["kit0"]["dir"]})
+        self.assertNotIn("rebuild_failed", lp.st)
         self.allow.write_text("{}")                           # an input changed: re-apply, same response -> not rebuilt
         self.w.rebuild_rc = 0
         lp = self.loop()

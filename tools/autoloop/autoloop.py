@@ -360,6 +360,8 @@ class Loop:
         elif changed and s["verdict"] in ("STUCK", "REBUILD-FAILED"):
             self.note("families.json / allowlist / adapters changed: retry")
             s.update(step="measure", verdict="RUNNING", job=None, errors=0, stuck={}, refused={})
+            if (s.get("inputs") or {}).get("adapters") != self.inputs()["adapters"]:
+                s.pop("rebuild_failed", None)   # the failure may have been the launcher's (an adapters/ file): launch again
         elif changed and s["verdict"] == "HELD-REDESIGN":
             self.note("families.json / allowlist changed: re-evaluate the hold")
             s.update(step="rebuild", verdict="RUNNING", job=None, errors=0)

@@ -153,8 +153,9 @@ def make_chain(resp, lag, lag_sha, cfg, host, rt, now_root=SCRATCH):
               % (yosys, LANE, Q(plan + '.drop_list'), ' '.join(Q(a) for a in gate)))
     stage = [['ssh', '-o', 'ControlPath=none', host, 'mkdir -p %s/ledger' % Q(work)],
              ['scp', '-q', '-o', 'ControlPath=none', ROW, *extra_stage, lag, '%s:%s/' % (host, work)]]
+    pre_dirs = sorted({os.path.dirname(script) for rx, script, _ in g.get('pre_rows', []) if any(re.fullmatch(rx, t) for t in types)})
     otrun = [OTRUN, '--die', '--mem', str(g['mem']), '--threads', str(g['threads']), '--disk', str(g['disk']),
-             '--hosts', host, '--dir', work, '--stage', work, '--stage', src, '--stage', rt] + (['--stage', cb['bind']] if cb else []) + ['--', 'bash', '-c', remote]
+             '--hosts', host, '--dir', work, '--stage', work, '--stage', src, '--stage', rt] + (['--stage', cb['bind']] if cb else []) + [x for p in pre_dirs for x in ('--stage', p)] + ['--no-spill', '--', 'bash', '-c', remote]
     specs = []
     for t in types:
         w = kit_work if t == tn else kit_work.replace('/%s_i' % tn, '/%s_i' % t)

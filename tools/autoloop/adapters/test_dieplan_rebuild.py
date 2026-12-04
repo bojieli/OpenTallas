@@ -59,6 +59,9 @@ class Rebuild(unittest.TestCase):
         remote = c['gate'][-1]
         self.assertLess(remote.index('rows_qc_pgtop_views.py'), remote.index('rows_autoloop_lane.py'))
         self.assertIn('exact_lockup.py', ' '.join(c['rebound'][-1]))
+        staged = [c['gate'][i + 1] for i, a in enumerate(c['gate']) if a == '--stage']
+        self.assertIn('/srv/opentallas-scratch2/claude/qc-views-pgtop-1203', staged)      # ot-run isolation: declared
+        self.assertIn('--no-spill', c['gate'])                                            # tree and kit stay on one host
         self.assertIn('/gate/bind/rtl/cbx_q10__cl89936551_h.sv', ' '.join(c['rebound'][-1]))
         self.assertEqual(chain(state=d)['rebound'], [])
         seen, posts = [], []
