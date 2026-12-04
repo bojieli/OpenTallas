@@ -70,7 +70,7 @@ class T(unittest.TestCase):
         self.bad(lambda r: r.pop("die"), "die: missing")
         self.bad(lambda r: r.update(die="HBM"), "die: must be one of")
         self.bad(lambda r: r.update(zzz=1), "zzz: unknown key")
-        self.bad(lambda r: r["kit"].update(stage="place"), "kit.stage")
+        self.bad(lambda r: r["kit"].update(stage="synth"), "kit.stage")
         self.bad(lambda r: r["clock"].update(propagated=False), "clock.propagated")
         self.bad(lambda r: r["clock"].update(limit_ps=-100), "clock.limit_ps")
         self.bad(lambda r: r["summary"].update(n_endpoints=17), "summary.by_family: sums")
