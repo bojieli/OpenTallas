@@ -1045,3 +1045,5 @@
   [redirect] NETPIPE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-04 07:30 PST NOTICE [FLEET-WATCH-1015 -> KV-OWN-PV-R2, KV-INT-R3] UNSIGNABLE watchdog (owner rule 11-20, >3 h and measured unable to sign): 1 job(s): epyc13 oth-ubuntu-218445-1796331711 kv3_pv_v5e (5_1_grt.tmp.log latest setup WNS -397.30 ps (< -300, gate TT >= -42); job age 18.4 h > 3 h; 26 GB, listed since 07:30). Each is cancelled by ot-run --cancel <unit> 30 min after this post unless KV-OWN-PV-R2 posts 'KEEP <unit> <why>' (bash ~/coord/bin/post.sh KV-OWN-PV-R2 "KEEP oth-... why").
   [redirect] KV-OWN-PV-R2 -> KV-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-04 07:31 PST NOTICE [FLEET-WATCH-1015 -> NETPIPE, COORD] GRT-LABEL watchdog: 1 job(s) with a GRT DESIGN-FAIL label whose overflow has been flat or rising for >= 3 h: epyc10 oth-ubuntu-2300069-1796368970 kit (DESIGN-FAIL: overflow 3607 at round 10 > 1000; overflow 2698 -> 3607 over 3.8 h; job 5.9 h, 13 GB). Notice only, the watchdog does not cancel: NETPIPE decides (ot-run --cancel <unit>) or posts 'KEEP <unit> <why>'.
+  [redirect] NETPIPE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
