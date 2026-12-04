@@ -3,11 +3,11 @@
 set -u
 ROOT=$(cd "${1:?root}" && pwd); OUT=${2:?out}; mkdir -p "$OUT"; OUT=$(cd "$OUT" && pwd)
 V=${VERILATOR:-$HOME/.local/opentallas-tools/verilator-5.050/bin/verilator}
-B=$ROOT/physical/die_plan/qwen_kvsys/bind/kv_host_wi; H=$ROOT/rtl/test/kvhw_hubwi_pipes
+B=${KVHW_BIND:-$ROOT/physical/die_plan/qwen_kvsys/bind/kv_host_wi}; H=$ROOT/rtl/test/kvhw_hubwi_pipes
 run() { c=$1; m=$1; [ $c = base ] && m=""; D=$OUT/$c
   python3 -I "$H/gen_kvhw_parent_tb.py" "$B" "$D" $m || return 1
   "$V" --binary --timing -O1 --public-flat-rw -Wno-fatal -Wno-lint -Wno-style -Wno-MULTIDRIVEN -Wno-UNOPTFLAT -Wno-WIDTH -Wno-PINMISSING \
-    --top-module tb_kvhw_parent -Mdir "$D/obj" -j 4 -o sim "$D/tb.sv" "$D/stubs.sv" "$D/parent_mut.sv" "$ROOT/rtl/physical/ot_fdi_join2.sv" > "$D/build.log" 2>&1 \
+    --top-module tb_kvhw_parent -Mdir "$D/obj" -j 4 -o sim "$D/tb.sv" "$D/stubs.sv" "$D/parent_mut.sv" "$ROOT/rtl/physical/ot_fdi_join2.sv" "$ROOT/rtl/link/ot_link_afifo.sv" > "$D/build.log" 2>&1 \
     || { echo "KVHW_PARENT $c: BUILD-ERR"; grep %Error "$D/build.log" | head; return 1; }
   "$D/obj/sim" > "$D/sim.log" 2>&1; echo "KVHW_PARENT $c: $(grep -E '^(PASS|FAIL)' "$D/sim.log" | tail -1)"; }
 rc=0
