@@ -65,6 +65,25 @@ endmodule
 """
 
 
+TB = """`timescale 1ps/1ps
+module tb;
+    reg clk = 0; reg [1:0] x = 0; wire [2:0] ya, yb; wire za, zb; integer n, bad = 0;
+    top_a a (.clk(clk), .x_i(x), .y_o(ya), .z_o(za));
+    top_b b (.clk(clk), .x_i(x), .y_o(yb), .z_o(zb));
+    always #416 clk = ~clk;
+    initial begin
+        for (n = 0; n < 400; n = n + 1) begin
+            @(negedge clk); x = $random;
+            @(posedge clk); #1;
+            if (n > 60 && (ya !== yb || za !== zb)) bad = bad + 1;
+        end
+        if (bad == 0) $display("DLK_EQ PASS"); else $display("DLK_EQ FAIL %0d", bad);
+        $finish;
+    end
+endmodule
+"""
+
+
 def run(**kw):
     kw.setdefault("cores", ["u_pvg0_p1"])
     kw.setdefault("tail_groups", 2)
@@ -143,23 +162,7 @@ def test_nothing_selected_is_identity():
 @pytest.mark.skipif(shutil.which("iverilog") is None, reason="iverilog not installed")
 def test_same_outputs_iverilog(tmp_path):
     txt, lat, st = run()
-    tb = """`timescale 1ps/1ps
-module tb;
-    reg clk = 0; reg [1:0] x = 0; wire [2:0] ya, yb; wire za, zb; integer n, bad = 0;
-    top_a a (.clk(clk), .x_i(x), .y_o(ya), .z_o(za));
-    top_b b (.clk(clk), .x_i(x), .y_o(yb), .z_o(zb));
-    always #416 clk = ~clk;
-    initial begin
-        for (n = 0; n < 400; n = n + 1) begin
-            @(negedge clk); x = $random;
-            @(posedge clk); #1;
-            if (n > 60 && (ya !== yb || za !== zb)) bad = bad + 1;
-        end
-        if (bad == 0) $display("DLK_EQ PASS"); else $display("DLK_EQ FAIL %0d", bad);
-        $finish;
-    end
-endmodule
-"""
+    tb = TB
     (tmp_path / "a.v").write_text(CELLS + RTL.replace("module top", "module top_a") + txt.replace("module top", "module top_b") + tb)
     subprocess.run(["iverilog", "-g2005", "-o", str(tmp_path / "a.out"), str(tmp_path / "a.v")], check=True)
     out = subprocess.run(["vvp", str(tmp_path / "a.out")], check=True, capture_output=True, text=True).stdout
@@ -379,3 +382,34 @@ endmodule
     subprocess.run(["iverilog", "-g2005", "-o", str(tmp_path / "a.out"), str(tmp_path / "a.v")], check=True)
     out = subprocess.run(["vvp", str(tmp_path / "a.out")], check=True, capture_output=True, text=True).stdout
     assert ("DLK_EQ FAIL" if mutant else "DLK_EQ PASS") in out, out
+
+
+def test_core_face_no_out_latch_and_last_stage_alone(tmp_path):
+    """FUND-KVPV 12-03: core_face drops every u_fl_*_o latch, the core-read line ends in a 1-stage instance; same stages; the
+    default is unchanged; the netlist is cycle-equal to the unsplit one and a one-stage-longer face (unpriced +1 lag) is not."""
+    base = run()
+    assert run(core_face=False)[0] == base[0]
+    for tg in (0, 2):
+        txt, lat, st = run(core_face=True, tail_groups=tg)
+        code = "\n".join(l for l in txt.splitlines() if not l.lstrip().startswith("//"))
+        assert not [l for l in lat if l["kind"] == "out"] and "_o (.clk" not in txt
+        assert st["stages"] == run(tail_groups=tg)[2]["stages"] and st["core_face_lines"] == 3
+        for n in ("u_pd5_x_0_pvg0_p1_25", "u_pd5_x_1_pvg0_p1_25", "u_pd5_x_0_pvg0_p1_29"):
+            segs = re.findall(r"\.D\((\d+)\)\) %s(_sg(\d+))? " % n, code)
+            assert sum(int(a) for a, _b, _c in segs) == 5
+            assert max(segs, key=lambda t: int(t[2] or 0))[0] == "1"
+        if shutil.which("iverilog"):
+            assert "DLK_EQ PASS" in _eq(tmp_path / str(tg), txt)
+            mut, n = re.subn(r"\.D\(1\)\) (u_pd5_x_0_pvg0_p1_25_sg\d+)", r".D(2)) \1", txt)
+            if n:
+                last = sorted(re.findall(r"u_pd5_x_0_pvg0_p1_25_sg\d+(?= \(\.clk)", txt), key=lambda s: int(s.rsplit("sg", 1)[1]))[-1]
+                mut = re.sub(r"\.D\(1\)\) %s " % last, ".D(2)) %s " % last, txt)
+                assert mut != txt and "DLK_EQ FAIL" in _eq(tmp_path / ("m%d" % tg), mut)
+
+
+def _eq(d, txt):
+    d.mkdir(parents=True, exist_ok=True)
+    tb = TB
+    (d / "a.v").write_text(CELLS + RTL.replace("module top", "module top_a") + txt.replace("module top", "module top_b") + tb)
+    subprocess.run(["iverilog", "-g2005", "-o", str(d / "a.out"), str(d / "a.v")], check=True)
+    return subprocess.run(["vvp", str(d / "a.out")], check=True, capture_output=True, text=True).stdout

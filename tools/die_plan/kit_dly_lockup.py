@@ -44,8 +44,14 @@ OT_TAP_CAP_RECHECK=0).
 
 Usage: kit_dly_lockup.py RTL.sv [--out OUT.sv] [--report R.json] [--seg 8] [--inst-re RE] [--cores CORE_CLOCKS.json]
                          [--core-re RE] [--guard NAME] [--tail-groups 0] [--no-unchain] [--pad-min-stations 0]
+                         [--core-face]
   --cores   kit_core_clocks.json of the kit ({"rows": [{"instance": ...}]}): the hard-core instances
   --guard   put the latches under `ifdef NAME (else plain wires); default: unguarded
+CORE FACE (core_face, FUND-KVPV 12-03, opt-in): a line read by a hard core gets NO out latch.  Its last stage is split off as a
+1-stage instance (<name>_sg<last>, the core face flop: seat it at the core pin band on the core's own clock tap) with the usual
+segment lockup in front of it; flop -> core pin is then a full-cycle path instead of the half-cycle latch -> core path.  Same
+stage count, 0 cycles.  Hold on flop -> core pin rests on the face flop sharing the core pin's tap branch (tap banks).
+
 Never run = no change.  The split alone (no latch) is the same circuit: D stages in the same order on the same clock.
 """
 import json
@@ -79,7 +85,7 @@ PAD_RE = re.compile(r"u_pd\d+_")
 
 
 def apply(txt, seg=8, inst_re=DEFAULT_RE, cores=(), core_re=None, guard=None, tail_groups=0, core_types=(), unchain=True,
-          pad_min_stations=0, inst_seg=None, no_latch_re=None):
+          pad_min_stations=0, inst_seg=None, no_latch_re=None, core_face=False):
     if seg < 1:
         raise LkError("seg must be >= 1")
     mod = re.search(r"\bmodule\s+\w+\s*(#\((?:[^()]|\([^()]*\))*\))?\s*\(", txt)
@@ -148,7 +154,8 @@ def apply(txt, seg=8, inst_re=DEFAULT_RE, cores=(), core_re=None, guard=None, ta
                 if w in qdrv:
                     core_read.add(w)
     for x in sel.values():
-        x["out"] = x["q"] in core_read
+        x["out"] = x["q"] in core_read and not core_face
+        x["face"] = x["q"] in core_read and bool(core_face)
     for x in sel.values():
         m = IDENT.match(x["d"].strip())
         src = qdrv.get(m.group(0)) if m else None
@@ -196,6 +203,8 @@ def apply(txt, seg=8, inst_re=DEFAULT_RE, cores=(), core_re=None, guard=None, ta
         if x["out"]:
             qn = wire(f"{x['q']}__pl", W)
             lat.append(dict(inst=fresh(f"u_fl_{base}_o"), W=W, d=qn, q=x["q"], kind="out", of=name, clk=x["clk"]))
+        if x["face"] and sizes[-1] > 1:                     # the core face flop is its own 1-stage instance
+            sizes = sizes[:-1] + [sizes[-1] - 1, 1]
         if len(sizes) == 1 and not x["in"] and not x["out"] and not x["unch"]:
             continue
         ind = re.match(r"[ \t]*", body[x["span"][0]:]).group(0)
@@ -240,11 +249,13 @@ def apply(txt, seg=8, inst_re=DEFAULT_RE, cores=(), core_re=None, guard=None, ta
                  stages=sum(x["W"] * x["D"] for x in sel.values()), unchained=nunch, unchained_stages=unch_stages)
     if nolatch:
         stats["dropped"] = dropped
+    if core_face:
+        stats["core_face_lines"] = sum(1 for x in sel.values() if x["face"])
     return txt[:hdr_end] + body, lat, stats
 
 
 def apply_kit(rtl_dir, seg=8, tail_groups=0, core_types=(), cores=(), unchain=True, pad_min_stations=0, inst_seg=None, core_re=None, module=None,
-              no_latch_re=None):
+              no_latch_re=None, core_face=False):
     """gen_phys entry (budgets.r_dly_lockup): the post-pass on every staged *_bound.sv of the kit that instantiates a delay cell.
     inst_seg gives smaller segment limits for exact bound instance names, retaining the type default for all other lines.
     core_re (plan key out_latch_re, LANDFACE 11-29): instances whose name fullmatches it read like a hard core, so a delay line
@@ -263,7 +274,7 @@ def apply_kit(rtl_dir, seg=8, tail_groups=0, core_types=(), cores=(), unchain=Tr
         if "ot_dp_dly" not in src:
             continue
         txt, lat, stats = apply(src, seg=seg, tail_groups=tail_groups, core_types=core_types, cores=cores, unchain=unchain,
-                                pad_min_stations=pad_min_stations, inst_seg=inst_seg, core_re=core_re, no_latch_re=no_latch_re)
+                                pad_min_stations=pad_min_stations, inst_seg=inst_seg, core_re=core_re, no_latch_re=no_latch_re, core_face=core_face)
         if txt != src:
             tmp = f.with_name(f.name + ".dlk_tmp")
             tmp.write_text(txt)
@@ -291,7 +302,8 @@ def main(argv):
     txt, lat, stats = apply(rtl.read_text(), seg=int(opt("--seg", "8")), inst_re=opt("--inst-re", DEFAULT_RE), cores=cores,
                             core_re=opt("--core-re"), guard=opt("--guard"),
                             tail_groups=int(opt("--tail-groups", "0")), unchain="--no-unchain" not in argv,
-                            pad_min_stations=int(opt("--pad-min-stations", "0")))
+                            pad_min_stations=int(opt("--pad-min-stations", "0")),
+                            core_face="--core-face" in argv)
     tmp = out.with_name(out.name + ".dlk_tmp")
     tmp.write_text(txt)
     tmp.replace(out)

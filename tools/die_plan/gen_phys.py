@@ -1504,6 +1504,8 @@ def dly_lockup_cfg(budgets, tn):
         out["inst_seg"] = dict(c["inst_seg"])
     if (c.get("no_latch") or {}).get(tn):  # AUTOLOOP/GEN-KV: exact type only, measured delay->delay latches wired through
         out["no_latch_re"] = list(c["no_latch"][tn])
+    if c.get("core_face"):          # FUND-KVPV 12-03: no out latch at hard-core pins; last stage = full-cycle face flop
+        out["core_face"] = True
     if c.get("out_latch_re"):              # LANDFACE 11-29: these reader registers count as hard-core reads (u_fl_<base>_o latch)
         out["core_re"] = str(c["out_latch_re"])
     return out
