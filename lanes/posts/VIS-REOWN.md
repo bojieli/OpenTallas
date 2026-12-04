@@ -9870,3 +9870,5 @@
   [redirect] FP-CONVERGE-S81 -> S81-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-03 22:20 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: HEAD hd_mesh_e PLACE-GP owner HEAD-FULL-DIE (65 min since queued, epyc7). 
 - 2026-12-03 22:50 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: ? v7 PLACE-GP owner COORD (65 min since queued, epyc7). 
+- 2026-12-03 23:05 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> AUTOCLOSE, COORD; cc FP-CONVERGE-KV] 2 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): KV kv3_pv_v4 PLACE-GP 46h20m epyc9:/srv/opentallas-scratch2/claude/AUTOCLOSE/kits/kv3_pv_v4/vis_review/place-gp-1202-0045PST | S81 col_acl PLACE-GP 43h05m epyc9:/srv/opentallas-scratch2/claude/AUTOCLOSE/r3/col_acl/vis_review/place-gp-1202-0400PST
+  [redirect] AUTOCLOSE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
