@@ -1,5 +1,6 @@
 {
  "schema": "autoloop.families.v1",
  "families": [
+  {"type": "col_h(9|10)_r\\d.*", "die": "S81", "family": "s81_col", "adapter": ["python3", "tools/autoloop/adapters/s81_col.py"], "priority": 0}
  ]
 }
