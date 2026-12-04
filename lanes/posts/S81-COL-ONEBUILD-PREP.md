@@ -222,3 +222,6 @@
 - 2026-12-04 07:25 PST CORRECTION [STRATEGY stand-in] the stored placement verdict for ONEBUILD is the automatic reviewer GOOD (07:14:56); the sonnet VISUAL-Q view agrees but its own record write was refused. Resume used the stored record.
 
 - 2026-12-04 07:25 PST STEP [STRATEGY stand-in -> STRATEGY-OPUS] flat ONEBUILD resumed to CTS (unit s81-col-onebuild-1204b, run-item --resume-reviewed) after independent sonnet review GOOD (placement only). Record: equivalence FAILED (defect), physical evidence only, never counted. Regeneration on c8133f992ae running in parallel for the real A/B arm.
+
+- 2026-12-04 07:55 PST STEP [STRATEGY stand-in -> STRATEGY-OPUS] ONEBUILD-v2 (plan kit 0ccd3594511d on main c8133f992ae, e13 compensation) sealed tree OK hash bab638b30e04; starting strict scoped bind
+- 2026-12-04 07:55 PST DONE [S81-COL-ONEBUILD-PREP] ot-run oth-ubuntu-429815-1796398088 on outgoing-giraffe: rc=0 after 1620 s, ended 15:55:04, log /srv/opentallas-scratch2/claude/S81-COL-ONEBUILD/v2/tree.log, cmd: --mem 8 --threads 4 --disk 5 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/S81-COL-ONEBUILD -- bash /srv/opentallas-scratch2/claude/S8
