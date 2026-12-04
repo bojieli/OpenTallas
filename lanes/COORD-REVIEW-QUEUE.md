@@ -58811,3 +58811,5 @@ FAILED [AUTOPILOT 6427056644c9] 2026-12-04 01:29:15 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-04 01:37:55 PST AUTO-RESIGN [AUTOPILOT -> COORD, die owners] s81/col_h9_r2__t1__cl774acf45__pve3ab90e7 near miss enters late-ECO on flow-20261117-ya-s81: TT 145.16 FF -61.39 DRC 0, fails drv,hold_ff
 - 2026-12-04 01:38 PST HOST-UP epyc13 after 5 min
 - 2026-12-04 01:39 PST DIED [DIECOMP] ot-run oth-ubuntu-3750136-1796377143 on tolerant-swine: rc=1 after 17 s, ended 01:39:16, log /srv/opentallas-scratch2/claude/DIECOMP/E1/optA.log, cmd: --mem 16 --threads 3 --disk 5 --hosts intel2 --dir /srv/opentallas-scratch2/claude/DIECOMP/E1 --stage /srv/opentallas-scratch2/claude/kw45/s | class=SETUP cause=FileNotFoundError: [Errno 2] No such file or directory: '/srv/opentallas-scratch2/claude/DIECOMP/E1/cuts/tree/
+- 2026-12-04 01:40 PST HOST-UP epyc13 after 6 min
+- 2026-12-04 01:40 PST COLLECT [QC-FIX/slwfe -> QC-FIX, COORD, QC-PUB-R6] pre-CTS GRT (adj off) knee-split form total overflow: '0' (live form pre-CTS at adj 0.40 measured 9, so pre-CTS is NOT predictive); log epyc13:/srv/opentallas-scratch2/claude/QC-FIX/SLWFE/probe/grt/new_off
