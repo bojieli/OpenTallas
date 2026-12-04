@@ -114,8 +114,10 @@ open(%(calls)r, "a").write(script + " " + a[a.index("--memory") + 1] + " " + a[a
 if os.environ.get("FAKE_SLEEP"):
     import time
     time.sleep(float(os.environ["FAKE_SLEEP"]))
-if os.environ.get("FAKE_RC"):
-    sys.exit(int(os.environ["FAKE_RC"]))
+if os.environ.get("FAKE_RC_GAPS") and any("added_digest" in x for x in a):
+    sys.exit(int(os.environ["FAKE_RC_GAPS"]))
+if os.environ.get("FAKE_RC") or (os.environ.get("FAKE_RC_AFTER") and not script.endswith("route_digest.py")):
+    sys.exit(int(os.environ.get("FAKE_RC") or os.environ["FAKE_RC_AFTER"]))
 w = mounts["/w"]
 def local(p):
     return w + p[2:] if p.startswith("/w/") else mounts[p]
@@ -144,6 +146,8 @@ else:
     tag = script[3:-4]
     d = load("/in/%%s.odb" %% tag)
     open(w + "/%%s.drc.rpt" %% tag, "w").write(d["drc"])
+    if "ndr.txt" in open(local(script)).read():
+        open(w + "/%%s.ndr.txt" %% tag, "w").write("\\n".join(d.get("special") or []))
     if "check_antennas" in open(local(script)).read():
         print("OT_ANT_NETS %%d" %% d["ant"])
     print("OT_CHECK_DRC_DONE")
@@ -202,7 +206,9 @@ class Kit:
 
 def unmeasured(rec, c, count=0, why=""):
     """not re-measured: the DRC verdict is exactly what the router's record gives (as without any binding), and the record says so"""
-    assert (c["binding"], c["count"], c["warn"]) == ("UNBOUND", count, "edited after route, DRC not re-measured"), c
+    b = rec["route"]["binding"]
+    want = "edited after route, DRC not re-measured" if b.get("edited") else "route binding not established (%s)" % " ".join((b.get("why") or b["reason"]).split())[:200]
+    assert (c["binding"], c["count"], c["warn"]) == ("UNBOUND", count, want), c
     assert c["verdict"] == ("NOT RUN" if count is None else "PASS" if count == 0 else "FAIL") and why in c["reason"], c
     assert blocked(rec) == (c["verdict"] != "PASS") and "recheck_need_gb" not in rec
     assert not any("bound" in r or "re-check" in r or "re-measured" in r for r in rec["reasons"]), rec["reasons"]
@@ -796,6 +802,48 @@ def test_the_exemption_needs_database_attributes_and_a_measured_legal_gap(tmp_pa
     k, f = noseed(tmp_path, iter0=mark, special=special, **kw)
     rec, c = k.signoff()
     assert c["iter0"]["bad"] == count and (c["verdict"], c["count"]) == ("PASS", 0), c
+
+
+def test_an_added_clock_artefact_marker_is_set_aside_and_a_real_added_marker_still_counts(tmp_path):
+    """a false FAIL: an edit at a clock / NDR net makes check_drc add its phantom M1/M2 spacing marker (legal measured gap)"""
+    k = Kit(tmp_path)
+    k.router()
+    odb(k.base / "6_final.odb", drc=CLK_ARTEFACT, master="INV_L", special=("a",))
+    rec, c = k.signoff()
+    assert (c["verdict"], c["count"], c["binding"]) == ("PASS", 0, "RECHECKED added=0") and drc_clear(rec), c
+    assert c["added_exempt"] == 1 and "set aside" in c["note"] and "/w/route_digest.py" == k.sessions()[-1]
+    k = Kit(tmp_path / "b")
+    k.router()
+    odb(k.base / "6_final.odb", drc=CLK_ARTEFACT + MARK % 1, master="INV_L")          # not a clock net: both count
+    rec, c = k.signoff()
+    assert (c["verdict"], c["count"], c["binding"]) == ("FAIL", 2, "RECHECKED added=2") and "added_exempt" not in c
+
+
+def test_a_failed_exemption_measurement_keeps_the_other_added_markers(tmp_path):
+    """the gap session of the clock-artefact exemption fails: a real added marker beside the artefact still FAILs the sign-off;
+    an artefact alone stays as unmeasured (router record plus warning)"""
+    k = Kit(tmp_path)
+    k.router()
+    odb(k.base / "6_final.odb", drc=CLK_ARTEFACT + MARK % 1, master="INV_L", special=("a",))
+    rec, c = k.signoff(env=dict(FAKE_RC_GAPS="1"))
+    assert (c["verdict"], c["count"], c["binding"]) == ("FAIL", 2, "RECHECKED added=2") and "added_exempt" not in c
+    k = Kit(tmp_path / "b")
+    k.router()
+    odb(k.base / "6_final.odb", drc=CLK_ARTEFACT, master="INV_L", special=("a",))
+    rec, c = k.signoff(env=dict(FAKE_RC_GAPS="1"))
+    unmeasured(rec, c, 0, "geometry digest did not run")
+
+
+def test_the_warning_says_edited_only_when_an_edit_is_known(tmp_path):
+    import route_sweep as RS
+    k = Kit(tmp_path)
+    odb(k.base / "6_final.odb")
+    rec, c = k.signoff(env=dict(OT_ROUTE_BIND="off"))
+    assert c["warn"].startswith("route binding not established (off") and RS.row("p", rec, True) is None
+    k.router()
+    odb(k.base / "6_final.odb", master="INV_L")
+    rec, c = k.signoff(env=dict(FAKE_RC_AFTER="1"))                        # the digest differs, then check_drc fails
+    assert c["warn"] == "edited after route, DRC not re-measured" and RS.row("p", rec, True)
 
 
 def test_the_flows_own_output_is_not_digested(tmp_path):

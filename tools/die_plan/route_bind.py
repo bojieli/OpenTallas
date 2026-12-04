@@ -540,12 +540,15 @@ class Session:
             raise RuntimeError("geometry digest wrote no usable record (%s)" % out)
         return d
 
-    def check_drc(self, odb, tag, antenna=False):
+    def check_drc(self, odb, tag, antenna=False, special=False):
         """drt::check_drc of one database (and check_antennas) -> (report text, antenna violating nets or None)"""
         self.fits("check_drc", odb)
         rpt = self.work / (tag + ".drc.rpt")
         rpt.unlink(missing_ok=True)
         tcl = "read_db /in/%s.odb\ndrt::check_drc -output_file /w/%s.drc.rpt\nputs OT_CHECK_DRC_DONE\n" % (tag, tag)
+        if special:                              # clock / non-default-rule nets, for exempt()
+            tcl += ('set f [open /w/%s.ndr.txt w]\nforeach n [[ord::get_db_block] getNets] {\n  set r [$n getNonDefaultRule]\n'
+                    '  if {[$n getSigType] eq "CLOCK" || ($r ne "NULL" && $r ne "")} { puts $f [$n getName] }\n}\nclose $f\n' % tag)
         if antenna:
             tcl += 'if {[catch {check_antennas} n]} { puts "OT_ANT_ERROR $n" } else { puts "OT_ANT_NETS $n" }\n'
         (self.work / (tag + ".tcl")).write_text(tcl)
@@ -641,6 +644,22 @@ def previous_iter0(base, kit, odb_sha, image, tool):
     return None
 
 
+def edit_known(b, base, kit):
+    """evidence that the signed database WAS edited after route (else an unbound record only says the binding was not
+    established): the digest differs, an ECO tool left a router copy or a receipt, or an editing post-route hook ran"""
+    try:
+        if (b.get("digest") or {}).get("equal") is False:
+            return "geometry digest differs from the router database"
+        if (Path(base) / ROUTED_COPY).exists() or any(e.get("kind") in ("router", "post_edit") for e in receipts(base)):
+            return "an ECO tool left a router copy or a receipt"
+        hooks = [h for h in post_route_hooks(base, kit) if not audit_hook(h, kit)]
+        if hooks:
+            return "editing post-route hook %s" % ", ".join(os.path.basename(h) for h in hooks)
+    except Exception:  # noqa: BLE001 - a diagnostic field only
+        pass
+    return None
+
+
 # ---- the binding -----------------------------------------------------------------------------------------------------
 def _digest_summary(d):
     return {k: d.get(k) for k in ("seed_digest", "final_digest", "equal", "added_fillers", "rejected", "rejected_why", "difference",
@@ -657,7 +676,7 @@ def bind(odb, base, kit, report_drc, report_source, out, image, docker="sudo doc
              antenna=report_antenna, antenna_source=None, evidence=None, rechecked_state=None, need_gb=None, at=now())
 
     def unbound(why):
-        b.update(state="UNBOUND", drc=None, reason="%s (%s)" % (UNBOUND, why))
+        b.update(state="UNBOUND", drc=None, reason="%s (%s)" % (UNBOUND, why), why=why, edited=edit_known(b, base, kit))
         return b
 
     def done(state, drc, how, added=None):
@@ -731,13 +750,32 @@ def bind(odb, base, kit, report_drc, report_source, out, image, docker="sudo doc
             if not o or o.get("unresolved"):
                 return unbound("open check of the edited database incomplete: %s" % (o and o.get("first")))
             a, _ = s.check_drc(seed["path"], "seed")
-            c, ant = s.check_drc(odb, "final", antenna=True)
+            c, ant = s.check_drc(odb, "final", antenna=True, special=True)
             new = PED.drc_markers(c) - PED.drc_markers(a)
+            # the clock / NDR M1/M2 artefact of this check can also appear as an ADDED marker at an edited clock net: the same
+            # measured-gap exemption as iteration 0, measured on the signed database; exempt markers are recorded, not counted
+            nets = work / "final.ndr.txt"
+            special = {G.plain(x) for x in nets.read_text().split()} if nets.is_file() else set()
+            ask = sorted(m for m in new if exempt(m, dict(inst_on_net=True, notch_clear=True, gap=10 ** 9, spacing=0), special))
+            free = []
+            if ask:
+                try:
+                    gaps = s.digest(odb, odb, b["odb_sha256"], tag="added_digest", metal=True, markers=ask).get("gaps") or {}
+                except Exception:       # the gap measurement failed: other added markers are still measured defects and count
+                    if not any(m not in ask for m in new):
+                        raise
+                    gaps = {}
+                free = [m for m in ask if exempt(m, gaps.get(m), special)]
+                for m in free:
+                    del new[m]
             n = sum(new.values())
             entries = "".join(PED.raw_entries(c, new))
             (work / "added_markers.rpt").write_text(entries)
             b["markers"] = dict(file=str(work / "added_markers.rpt"), seed=sum(PED.drc_markers(a).values()),
-                                final=sum(PED.drc_markers(c).values()), added=sorted(new.elements())[:50])
+                                final=sum(PED.drc_markers(c).values()), added=sorted(new.elements())[:50],
+                                exempt=len(free), exempt_first=free[:20])
+            if free:
+                b["note"] = "%d added clock/NDR M1/M2 spacing marker(s) with a measured legal gap set aside, not counted" % len(free)
             b["antenna"], b["antenna_source"] = ant, "check_antennas on the final database"
             count = None if seed_count is None else seed_count + n + o["open"]
             b["rechecked_state"] = "RECHECKED"

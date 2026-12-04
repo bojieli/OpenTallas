@@ -2428,6 +2428,13 @@ ROUTE_VERIFIED = ("BOUND-IDENTICAL", "BOUND-GEOMETRY", "BOUND-RECEIPT", "RECHECK
 ROUTE_WARN = "edited after route, DRC not re-measured"        # route_rule.WARN, here too: route_rule.py may be what is missing
 
 
+def route_warn(b):
+    """the warning of an unbound record: 'edited after route' only when an edit is known, else that the binding was not established"""
+    if b.get("edited"):
+        return ROUTE_WARN
+    return "route binding not established (%s)" % " ".join(str(b.get("why") or b.get("reason")).split())[:200]
+
+
 def bind_route(disc, route, out, image=IMAGE, docker="sudo docker", consumed_sha=None):
     """SIGNOFF-INTEG A 12-03: a database edited after detail routing gets its DRC measured again (route_bind.py).  route["drc"]
     changes only when the exact signed database was bound or measured; whatever cannot be established leaves the router's record as
@@ -2482,10 +2489,12 @@ def drc_check(route):
                                                           "reused_from", "bad", "open_nets")}
         if b.get("antenna_source"):
             kw["antenna_measured"] = b.get("antenna")           # information: the antenna check keeps the router's record
+        if (b.get("markers") or {}).get("exempt"):
+            kw["added_exempt"] = b["markers"]["exempt"]
         if b.get("note"):
             kw["note"] = b["note"]
         if state == "UNBOUND":
-            kw["reason"], kw["warn"] = b.get("reason"), ROUTE_WARN
+            kw["reason"], kw["warn"] = b.get("reason"), route_warn(b)
         elif b.get("markers"):
             kw["added_markers"] = b["markers"].get("file")
     return ("NOT RUN" if count is None else ("PASS" if count == 0 else "FAIL")), kw
@@ -3491,7 +3500,7 @@ def cmd_run(a):
     rec["face_guard"] = run_face_guard(disc, (ports or {}).get("clock_ports", ()), out / "tt" / "libraries.json")
     rec["route"] = bind_route(disc, route_counts(disc), out, a.image, a.docker, consumed)
     if (rec["route"].get("binding") or {}).get("state") == "UNBOUND":
-        print(f"SIGNOFF WARN route: {ROUTE_WARN} ({str(rec['route']['binding'].get('reason'))[:300]})", flush=True)
+        print(f"SIGNOFF WARN route: {route_warn(rec['route']['binding'])} ({str(rec['route']['binding'].get('reason'))[:300]})", flush=True)
     rec["latch_swap"] = latch_swap_check(disc)
     # PG-AUDIT 12-03: after the corner sessions (their memory is free again); ODB only
     rec["pg_connectivity"] = run_pg_connectivity(disc, out, a.image, a.docker)
