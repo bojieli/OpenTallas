@@ -53,6 +53,35 @@ def first_fault(ev):
     return sorted(c)
 
 
+CAL_REF_RECORD = ROOT / 'results/rtl/kv_img_mu833_1203_f5link'   # record the committed reference offsets were taken on
+
+
+def adjust_calib(cal):
+    """rec mode: the committed reference offsets, with the face visibility / complete slots moved by exactly the change of
+    the record's own result-visible edge (link_check.json result_visible); every other offset is unchanged"""
+    rv = lambda r: json.loads((r / 'link_check.json').read_text())['result_visible']
+    d = rv(REC) - rv(CAL_REF_RECORD)
+    return {k: {n: (v + d if n in ('vis', 'cpl') else v) for n, v in c.items()} for k, c in cal.items()}, d
+
+
+def control_witness(man, ev):
+    """a face-period CONTROL run: the first edge at which the face T calendar and the sequencer disagree, and the face's
+    first fault edge / bits"""
+    if man.get('face_T_end') is None: return None
+    seq_p = man['compute_include']['D2D_TOKEN_PERIOD']; face_p = man['face_T_end']
+    if face_p == seq_p: return None
+    tok = [c for c, lay in ev['SCS'] if lay == '0']
+    first = min(tok[0] + seq_p, tok[0] + face_p)
+    ff = next(((c, b) for c, b in ev['FF'] if set(b) != {'0'}), None)
+    names = 'boot prog cal emb prov_q rp head_tx head_mux armed go mu_hc obs_q cs face'.split()
+    return dict(face_T_end=face_p, sequencer_period=seq_p, first_token_seq_start=tok[0], first_mismatch_edge=first,
+                mismatch_is='sequencer start with no T flag' if seq_p < face_p else 'T flag with no sequencer start',
+                sequencer_token_starts=tok[:3], face_token_starts=[c for c, in ev['TGO']][:3],
+                face_fault_edge=ff[0] if ff else None, face_fault_bits=[n for n, b in zip(names, ff[1]) if b == '1'] if ff else [],
+                edges_after_mismatch=(ff[0] - first) if ff else None,
+                earlier_starts_without_fault=sum(c < first for c, lay in ev['SCS']))
+
+
 def parse(p):
     ev = defaultdict(list)
     for ln in open(p):
@@ -181,6 +210,8 @@ if __name__ == '__main__':
     man = json.loads(Path(a.manifest).read_text()) if a.manifest else None
     if man: set_record(ROOT / man['record'])
     cal = json.loads(Path(a.calib).read_text())['calib'] if a.calib else None
+    dvis = None
+    if man and cal: cal, dvis = adjust_calib(cal)
     r, _, ev = analyse(a.log, cal, a.frames)
     if man:
         bad = audit(man)
@@ -191,7 +222,9 @@ if __name__ == '__main__':
         r['rec'] = dict(overrides_or_findings=bad, user0_served=u0['served'], user0_ops=u0['compiled_attention_ops'],
                         filler_served={str(k): [r['users'][k]['served'], r['users'][k]['compiled_attention_ops']] for k in (1, 2, 3)},
                         first_faults=ff[:6], verdict='INVALID-OVERRIDE' if bad else ('PASS' if ok else 'FAIL'),
-                        scope='user 0 control plane only; fillers are reported, not part of this verdict')
+                        scope='user 0 control plane only; fillers are reported, not part of this verdict',
+                        checker_offsets=r['calib'], vis_cpl_shift_from_record_result_visible=dvis,
+                        self_calibrated_offsets=analyse(a.log, None, a.frames)[0]['calib'], control=control_witness(man, ev))
     s = json.dumps(r, indent=1)
     if a.out: Path(a.out).write_text(s + '\n')
     print(s)
