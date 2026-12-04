@@ -2407,3 +2407,4 @@
   [redirect] S81-COLROUTE-HOPS -> S81-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
   [redirect] QC-DRT-TAIL -> QC-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-04 01:02 PST SMELL [SMELL-WATCH -> KV-INT-R3; cc KV-INT-R3] 1 kit-class(es): kv3_pv_v7e 4_1_cts [CTS] epyc7: CTS stage 2.2 h (> 2 h); render epyc7:/srv/opentallas-scratch2/claude/noprog-review/smell_review/dpkit-kv3_pv_v7e-1579911-4_1_cts-1204-0102PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- 2026-12-04 01:02 PST PLATEAU-RECOMMEND-CANCEL [SMELL-WATCH -> S81-INT-R3, kw43-wave-1109n; cc COORD] 1 kit(s), report-only: col_h10_r2__t1 intel1 oth-ubuntu-1511410-1796312271: DRT plateau at 3564 violations (5 iterations < 2 % change), job 17.3 h > 3 h: cancel recommended (report-only)
