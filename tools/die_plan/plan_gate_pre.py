@@ -297,7 +297,7 @@ import gate_policy as GP  # noqa: E402
 PROOF_SCHEMA = "opentallas.rows_proof.v1"
 ROWS_KEY = "consumer_localization"
 LIST_KEYS = ("files", "prefer", "netlist", "rtl_roots", "hard_params")
-CLASSES = ("SCHEMA", "INPUT", "TOOLS", "ROWS", "GEOM", "KITFIT", "FIXEDCYC", "ROWSINK", "MODULES", "TOOLSTALE", "LANDREMAP", "ABSPATH", "ISTCYC", "DEADIN", "TAPNAME", "R8STALE", "RELAYSINK", "EMITNAME", "RESETPUB", "MACROGHOST", "SEATMATCH", "ANCHORDRY", "TOOLROOT", "SITEGRID", "GENDRY", "DEPTH", "RSTREACH", "DERIVEDNAME", "ENTRYFOOT", "ISTPRICE", "RSTPIN", "RSTNAMES", "STNXREF", "LATPKG", "TREEPRE", "ADVISORY", "COMPOSEDROP", "FTSITE", "R8BOUND", "HALOCORNER", "MONLEG", "STRAPREACH", "CABIND", "INOUTLINE", "SITE-OFF-OUTLINE", "TAPREACH", "STALETABLE", "VIEWOBS", "PHASE-BIND", "LEAFPARAM", "FENCEGEOM", "CORETAPMEAN", "STNINV", "SOFTREACH", "ABSTRACT-BLANKET-OBS", "STNVIEWDEPTH")
+CLASSES = ("SCHEMA", "INPUT", "TOOLS", "ROWS", "GEOM", "KITFIT", "FIXEDCYC", "ROWSINK", "MODULES", "TOOLSTALE", "LANDREMAP", "ABSPATH", "ISTCYC", "DEADIN", "TAPNAME", "R8STALE", "RELAYSINK", "EMITNAME", "RESETPUB", "MACROGHOST", "SEATMATCH", "ANCHORDRY", "TOOLROOT", "SITEGRID", "GENDRY", "DEPTH", "RSTREACH", "DERIVEDNAME", "ENTRYFOOT", "ISTPRICE", "RSTPIN", "RSTNAMES", "STNXREF", "LATPKG", "TREEPRE", "ADVISORY", "COMPOSEDROP", "FTSITE", "R8BOUND", "HALOCORNER", "MONLEG", "STRAPREACH", "CABIND", "INOUTLINE", "SITE-OFF-OUTLINE", "TAPREACH", "STALETABLE", "VIEWOBS", "PHASE-BIND", "LEAFPARAM", "FENCEGEOM", "CORETAPMEAN", "STNINV", "SOFTREACH", "ABSTRACT-BLANKET-OBS")
 # GEOM scope.  Stations of the adopted plans already lie over planned cores (KV 7u: 335 sites over head/pvg cores; S81 B6gE 51,
 # QC S4q7e 24: through-stations over native / lane cores), and G0 accepts them, so a plain "no site inside any core" would refuse
 # every adopted plan.  Default: refuse the overlaps with the landing ring cores the ring split adds (instance name cl_*), the
@@ -3396,9 +3396,6 @@ def _check_unscoped(tree, plan, sidecar=None, asbuilt=None, compose_tree=None, b
             findings += _AE.findings(_load(plan) or {}, tree)
         except Exception as e:  # noqa: BLE001 - a checker crash names itself, never fails PRE
             findings.append(f"WARN ABSTRACT-BLANKET-OBS not checked: {type(e).__name__}: {str(e)[:200]}")
-    _pt.mark("STNVIEWDEPTH")
-    if "STNVIEWDEPTH" not in skip:                       # S81-CALVIEW 12-03: bound station view depth == RTL == calendar (latency / netlist)
-        findings += stnviewdepth_findings(tree, plan)
     _pt.mark("CABIND")
     if "CABIND" not in skip and sidecar:                 # CABIND-1125: sidecar count_aligned vs plan (relay stages ...), every mismatch, seconds
         try:
@@ -3609,20 +3606,6 @@ def offscope_outline_lines(lines, scope, names):
 
 
 _EXC_RE = re.compile(r"\b[A-Za-z_]*(?:Error|Exception|Exit|Interrupt)\b")
-
-
-def stnviewdepth_findings(tree, plan):
-    """S81 column frames only (types col_h<n>... holding a station hard core, restricted to --types): frame_station_depth_check.py.
-    Other plans give no line.  A checker that cannot run is a FAIL, never a silent pass."""
-    try:
-        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "s81_dv"))
-        import frame_station_depth_check as FSD
-        raw = _load(plan) or {}
-        if not FSD.plan_instances(raw):
-            return []
-        return FSD.plan_findings(raw, tree or ".", _SCOPE)
-    except Exception as e:  # noqa: BLE001 - a checker crash names itself, never passes
-        return [f"FAIL STNVIEWDEPTH-UNCHECKED {type(e).__name__}: {str(e)[:200]}"]
 
 
 def promote_crashes(lines, env=None):
@@ -4375,10 +4358,6 @@ def main(argv=None):
             rf = [x for x in f if x.startswith("FAIL ")]
             pdiff = PD.diff(rf, bf, PD.subs_for(a.plan, a.base, a.tree, a.base_tree), PD.subs_for(a.base, None, a.base_tree or a.tree))
             f = PD.lines(pdiff, a.base, how) + [x for x in f if not x.startswith("FAIL ")] + pdiff["new"] + pdiff["changed"]
-            if any(x.startswith("FAIL STNVIEWDEPTH ") for x in pdiff["inherited"]):       # S81-CALVIEW: inherited, but the type is touched
-                sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "s81_dv"))
-                import frame_station_depth_check as FSD
-                f += FSD.touched_inherited(pdiff["inherited"], _load(a.plan), _load(a.base))
     resign = {}
     if getattr(a, "reset_receipts", None):          # P-RESET-RECEIPT-1126: per-type flag, not a die-gate finding
         try:

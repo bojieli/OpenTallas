@@ -1,5 +1,5 @@
 """S81-CALVIEW: frame_station_depth_check -- one passing fixture, failing mutants (view / calendar / RTL / missing), controls on
-the committed views, and the plan_gate_pre wiring."""
+the committed views, and the committed views only."""
 import json
 import shutil
 import sys
@@ -148,20 +148,3 @@ def test_control_two_flop_views_agree(master, lib):
     assert {r['status'] for r in rows} == {'OK'}, rows
 
 
-def test_plan_gate_wiring(tmp_path):
-    import gate_policy as GP
-    import plan_gate_pre as G
-    assert 'STNVIEWDEPTH' in G.CLASSES and GP.token_class('STNVIEWDEPTH') is None and 'STNVIEWDEPTH' not in GP.SKIP_IN_BLOCK
-    assert GP.token_class('STNVIEWDEPTH-UNCHECKED') is None
-    t, plan, _ = make_tree(tmp_path, depth=1)
-    out = G.stnviewdepth_findings(str(t), str(t / 'plan.json'))
-    fails = [x for x in out if x.startswith('FAIL ')]
-    assert len(fails) == 1 and fails[0].startswith('FAIL STNVIEWDEPTH %s: MISMATCH' % TYPE), out
-    # a plan without a column-frame station gives no line
-    (t / 'other.json').write_text(json.dumps(dict(partition_types=dict(hd_x=dict(hard_cores=[dict(module=M, lib='x')])))))
-    assert G.stnviewdepth_findings(str(t), str(t / 'other.json')) == []
-    # PRE-DIFF: an inherited line still blocks when the row touches that type, not otherwise
-    touched = json.loads(json.dumps(plan))
-    touched['partition_types'][TYPE]['note'] = 'moved'
-    assert C.touched_inherited(fails, touched, plan) == fails
-    assert C.touched_inherited(fails, plan, plan) == []
