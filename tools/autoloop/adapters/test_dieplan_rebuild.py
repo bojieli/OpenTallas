@@ -23,13 +23,14 @@ def chain(resp=RESP, state='/a'):
 class Rebuild(unittest.TestCase):
     def test_argv(self):
         c = chain()
-        self.assertEqual(c['kit_dir'], '/w/qc/qwen_compute/kit-wave/qwen_compute/ev1/private/AUTOLOOP/'
+        self.assertEqual(c['kit_dir'], '/w/qc/qwen_compute/ev1/private/AUTOLOOP/'
                          'cbx_q10__cl89936551_h_i0_abababab/gen/cbx_q10__cl89936551_h')
         self.assertEqual(c['gate'][c['gate'].index('--hosts') + 1], 'epyc13')
         remote = c['gate'][-1]
         for want in ('--base physical/die_plan/qwen_compute/plan_of_record/p.json', '--asbuilt a/asbuilt.json',
                      '--types cbx_q10__cl89936551_h', '--keep-fork', 'rows_autoloop_lane.py::{in} {out} {report} --die QC --lag'):
             self.assertIn(want, remote)
+        self.assertTrue(os.path.isfile(B.ROW))
         spec = c['specs'][0]['argv']
         self.assertEqual(spec[3:6], ['private-spec', 'qwen_compute', 'cbx_q10__cl89936551_h'])
         self.assertEqual(spec[spec.index('--goal') + 1], 'route')

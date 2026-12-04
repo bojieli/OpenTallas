@@ -30,6 +30,7 @@ SCRATCH = os.environ.get('AUTOLOOP_REBUILD_ROOT', '/srv/opentallas-scratch2/clau
 RT = '/srv/opentallas-scratch2/claude/rt/current'
 OTRUN = os.path.expanduser('~/.local/bin/ot-run')
 LANE = 'AUTOLOOP'
+ROW = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'die_plan', 'rows_autoloop_lane.py')
 # per-die gate inputs the die lanes pass to row_gate that the wave config does not carry
 GATE = {'QC': dict(die='qwen_compute',
                    r8_pin='physical/die_plan/qwen_compute/qc_start_1106/runtime/zz_r8_s29q101O_g0.json.gz',
@@ -114,8 +115,8 @@ def make_chain(resp, lag, lag_sha, cfg, host, rt, now_root=SCRATCH):
     types = resp['rebuild'].get('types') or [tn]
     if tn not in types:
         types = [tn] + types
-    kit_work = '%s/%s/kit-wave/%s/%s/private/%s/%s_i%d_%s' % (
-        d.get('work_root') or cfg['work_root'], g['die'], g['die'], d['event'], LANE, tn, resp['iter'], lag_sha[:8])
+    kit_work = '%s/%s/%s/private/%s/%s_i%d_%s' % (
+        d.get('work_root') or cfg['work_root'], g['die'], d['event'], LANE, tn, resp['iter'], lag_sha[:8])
     unit = 'autoloop-rebuild-%s-i%d-%s' % (tn.replace('_', '-'), resp['iter'], lag_sha[:8])
     row = "script:%s/rows_autoloop_lane.py::{in} {out} {report} --die %s --lag %s/lag.json" % (work, die, work)
     yosys = '$HOME/.local/opentallas-tools/yosys-0.68/bin/yosys'
@@ -133,7 +134,7 @@ def make_chain(resp, lag, lag_sha, cfg, host, rt, now_root=SCRATCH):
               'exec %s --env OT_BIND_YOSYS="$OT_BIND_YOSYS" ${OT_COMPOSE_DROP_LIST:+--env OT_COMPOSE_DROP_LIST="$OT_COMPOSE_DROP_LIST"}'
               % (yosys, LANE, Q(plan + '.drop_list'), ' '.join(Q(a) for a in gate)))
     stage = [['ssh', '-o', 'ControlPath=none', host, 'mkdir -p %s/ledger' % Q(work)],
-             ['scp', '-q', '-o', 'ControlPath=none', rt + '/tools/die_plan/rows_autoloop_lane.py', lag, '%s:%s/' % (host, work)]]
+             ['scp', '-q', '-o', 'ControlPath=none', ROW, lag, '%s:%s/' % (host, work)]]
     otrun = [OTRUN, '--die', '--mem', str(g['mem']), '--threads', str(g['threads']), '--disk', str(g['disk']),
              '--hosts', host, '--dir', work, '--', 'bash', '-c', remote]
     specs = []
@@ -263,9 +264,6 @@ def main(argv=None):
             for line in kit_lines(ch):
                 print('DRY ' + line)
             return 0
-        missing = [f for f in (os.path.join(ch['rt'], 'tools/die_plan/rows_autoloop_lane.py'),) if not os.path.exists(f)]
-        if missing:
-            raise Refuse('RT-STALE: %s not in the promoted runtime yet' % missing[0])
         os.makedirs(state, exist_ok=True)
         json.dump(ch, open(saved, 'w'), indent=1)
         r = sh(unit)
