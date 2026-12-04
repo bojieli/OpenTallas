@@ -112,6 +112,10 @@ RECORDS = {
                          prev='403.2 (10-19 compose incl. LH-REPRICE3)'),
 }
 
+# KV-COSIM-M 12-03: no compute + KV pair co-simulation covers this schedule, and the bound compute-die RTL has no filler
+# face / link / embedding / token-return path (tools/uarch_model.py qwen_kv_mu_frame_price holds the verdict rule).
+QWEN_MU_COMPILED_ONLY = 'COMPILED-ONLY, not a system rate: filler-user path unverified on the bound RTL'
+
 FLAGS = [
     'S81 MTP 2,653.9 accepted tok/s is BELOW the owner floor (DS ROM MTP > ~3,000, owner 10-15); AR 836.0 is -31% vs the 1,212.6 compose (owner ledger: <= 15% total/design); S81-WQBP candidate 901.8/2,832 still below the floor. Coordinator/owner decision needed. S81-RATE3 real-die compiled 966.2 AR / 2,998.2 MTP (012a3a074) is a compiler component only: full-stage NOT ADMITTED (FIN repair e551b1e9a local), so it is not the record.',
     'HBM-Qwen 372.2 tok/s as-built (softmax reductions ingress-bound); HH-6 pre-tree + MAX bind is the release lever (est ~990, unmeasured). HBM-RATE7 (main c87a7bd14) composes 1,341.1 DS / 1,011.3 Qwen component-only; COLLFUSE PRETREE TB/runner source-map owed before it becomes a measured record.',
@@ -162,7 +166,7 @@ def curve(ix):
                     grade='PARTIAL (%.1f%% REL, KV attention DIAG)' % q['ar_pct']))
     u, pu, ag, note = q['mu']
     pts.append(dict(design='qwen_rom', mode='AR', users=u, per_user_tok_s=pu, aggregate_tok_s=ag, per_user_note=note + ' (slowest shown)',
-                    grade='DIAG (OVL link schedule, not release gen3)'))
+                    grade=QWEN_MU_COMPILED_ONLY + '; DIAG (OVL link schedule, not release gen3)', compiled_only=True))
     for d in ('hbm_gen_ds', 'hbm_gen_qwen'):
         w = RECORDS[d]
         pts.append(dict(design=d, mode='AR', users=1, per_user_tok_s=w['ar'], aggregate_tok_s=w['ar'],
@@ -187,7 +191,8 @@ def plot(cv, path):
     lab = dict(ds_rom='DS ROM S81 (520 dies)', qwen_rom='Qwen ROM (compute+KV)', hbm_gen_ds='HBM-DS d4g', hbm_gen_qwen='HBM-Qwen d4g')
     for d in col:
         for mode, mk in (('AR', 'o'), ('MTP', 's')):
-            ps = sorted([p for p in cv['points'] if p['design'] == d and p['mode'] == mode], key=lambda p: p['users'])
+            ps = sorted([p for p in cv['points'] if p['design'] == d and p['mode'] == mode and not p.get('compiled_only')],
+                        key=lambda p: p['users'])
             if not ps:
                 continue
             ax.plot([p['per_user_tok_s'] for p in ps], [p['aggregate_tok_s'] for p in ps], marker=mk, color=col[d],
@@ -260,7 +265,7 @@ def build():
             rate = (f"{r['mu_ar'][0]}u AR {r['mu_ar'][2]:,} agg ({r['mu_ar'][1]:,}/user) / "
                     f"{r['mu_mtp'][0]}u MTP {r['mu_mtp'][2]:,} agg ({r['mu_mtp'][1]:,}/user)")
         elif d == 'qwen_rom':
-            rate = f"{r['mu'][0]}u {r['mu'][2]:,} agg (OVL link schedule, DIAG)"
+            rate = f"{r['mu'][0]}u {r['mu'][2]:,} agg (OVL link schedule, DIAG; {QWEN_MU_COMPILED_ONLY})"
         else:
             rate = '-'
         cells[f'{d}.{u}'] = dict(design=d, users='1-user' if u == '1u' else 'multi-user', verdict=verdict(d, u, rows), rate=rate,
