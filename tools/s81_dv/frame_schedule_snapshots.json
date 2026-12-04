@@ -33,10 +33,6 @@
    "sha256": "6fcc0a955701f2a593f7b74d43887d574f45bcc1baa96cb1a4876041717e1a84",
    "why": "10-27 as-built extraction of the plan kit of that date: 11 of 36 sources moved since (plan kit, as-built seams); not re-extracted (needs yosys elaboration against a bound plan); lower_xs.qualify_frame_source refuses it while stale"
   },
-  "results/arch/s81_dv_1016/frame_lp/asb_schedule/col_h10_l4_lp_asb_x_schedule.json": {
-   "sha256": "8f5e5b3aa37f508689dc3f501cf13b211afe80d3a8fda1f1e86640442af42d68",
-   "why": "10-27 as-built extraction of the plan kit of that date: 11 of 36 sources moved since (plan kit, as-built seams); not re-extracted (needs yosys elaboration against a bound plan); lower_xs.qualify_frame_source refuses it while stale"
-  },
   "results/arch/s81_dv_1016/frame_lp_plan_r3/col_h10_schedule_r3plus.json": {
    "sha256": "74ef3d8472775ebe8188528fa1b417166cec64689ed6bdaa3604e333696b675e",
    "why": "10-22/23 vector-landed LP re-cut record: 17 of 27 sources moved since; re-extraction on current RTL CHANGES content (2-flop stations dc23a738f34: control / return link edges, root_link 13 -> 16; hand-added r3_plus deltas), so it is kept as the dated record"

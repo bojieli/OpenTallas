@@ -3,7 +3,7 @@
 
 An as-built frame compiles only with its own extracted schedule AND a PASS plan-latency check bound (sha256) to that
 exact schedule file; missing / FAIL / unbound checks raise.  Also checks the committed extraction for col_h10_asb_x
-(validation on the LP twin all PASS; plan check FAIL lists the frame_int seams) so the compiler fails closed on it.
+(validation on the LP twin all PASS; plan check PASS since the 12-04 fresh extraction) so the compiler fails closed on the GB provider qualification.
 """
 import hashlib
 import json
@@ -99,8 +99,10 @@ def main():
         del os.environ['OT_S81_SELECTED_ASBUILT_MANIFEST']
     c = json.loads((ROOT / 'results/arch/s81_dv_1016/frame_lp/asb_schedule' / (M + '_check.json')).read_text())
     assert c['validation']['links'] > 0 and not c['validation']['fails'], c['validation']['fails']
-    assert c['verdict'] == 'FAIL' and all(f.startswith('frame_int ') for f in c['fails']), c['fails']
-    expect_raise(lambda: X.source_frame_schedule(M), 'frame_int'); n += 1
+    # H10-EXTRACT 12-04: fresh extraction on current main (manifest now lists the gb_split element file): plan check PASS, source hashes
+    # fresh; the compiler still fails closed because every station is a GB station and no one-edge-early GO/TAG provider is qualified
+    assert c['verdict'] == 'PASS' and not c['fails'], c['fails']
+    expect_raise(lambda: X.source_frame_schedule(M), 'qualified one-edge-early'); n += 1
     print(f'test_asb_schedule_gate {n}/{n} PASS')
 
 
