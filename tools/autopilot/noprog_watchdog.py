@@ -302,6 +302,8 @@ def judge(res, anchors, now, window=WINDOW_S, improve=MIN_IMPROVE, exact=False, 
         # ends, 8,697 s, TNS -52k -> 0; 12 such kits were stopped at 2 h).  scan() still calls it hung when the CPU is idle.
         if zero_needs_growth and "TNS" in res["name"] and len(ser) < ONE_ROW_MIN:
             return ONE_ROW, f"repair pass in flight: one {res['name']} row, not a measurement of progress", detail
+        if zero_needs_growth and "TNS" in res["name"] and not before:     # a new pass's table: nothing a window old to compare with
+            return "YOUNG", f"current repair table younger than {window / 3600:g} h", detail
         # WAVE-PREPNR-1115: a series that restarted inside the window (GRT rounds restart the table) keeps the evidence age of
         # the stage: the baseline is the series start, not "no data" (18 h flat GRT jobs were YOUNG)
         bb = min(before) if before else pts[0][1]

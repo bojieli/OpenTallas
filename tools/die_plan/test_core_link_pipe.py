@@ -121,3 +121,15 @@ def test_lp_even_never_moves_a_firm_seat():
     assert "FIRM" in body[guard:guard + 80] and "LOCKED" in body[guard:guard + 80]
     assert guard < body.index("$inst setLocation")                     # the status check comes before any move
     assert "firm_kept" in src                                       # the count is logged
+
+
+def test_lp_even_unchains_the_legs_of_a_moved_stage():
+    # C-LPEVEN-STALE-CHAIN (NEARMISS/KV 12-03, hub_Eo kc_i_0): GPL's inverter stayed at the old seat of a moved stage
+    from pathlib import Path as _P
+    src = (_P(__file__).resolve().parent / "lp_even.tcl").read_text()
+    assert src.index("lp_unchain $lp_far") > src.index("lp_put $s ")          # after every stage is seated
+    body = src[src.index("proc lp_unchain"):src.index("proc lp_dnet")]
+    assert "setLocation" in body and "dbInst_destroy" in body and "INV" in body
+    cell = src[src.index("proc lp_chain_cell"):src.index("proc lp_pin_net")]
+    assert "FIRM" in cell and "isDoNotTouch" in cell
+    assert "OT_LP_EVEN_UNCHAIN 1" in src
