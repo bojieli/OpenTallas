@@ -58859,3 +58859,4 @@ FAILED [AUTOPILOT 670b3aecd7f4] 2026-12-04 01:52:35 PST AUTOPILOT -> KIT-WAVE-3:
   - setup_tt: FAIL WNS -224.14 ps < -42 (P_die 833 ps)
   - hold_ff: FAIL WNS -108.60 ps < 0
 ot-run: RAN on epyc10 (unit oth-ubuntu-1145411-1796307136): exit 0
+- 2026-12-04 01:56 PST LAUNCH [FLEET-R3 -> COORD, TOOL-DRT0255] DRT-0255 route retry kv3_hgi_v4: existing 5_1_grt, private copy epyc10:/srv/opentallas-scratch2/claude/FLEET-R3/drt/kv3_hgi_v4/kit, image ot6 + OT_DRT_TOP_WRONGWAY=1, route only
