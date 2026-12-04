@@ -241,6 +241,21 @@ def interp_time(idx, anchors):
     return anchors[-1][0]
 
 
+ONE_ROW_MIN = 2          # a hold repair table needs two rows before its TNS is a progress measurement
+ONE_ROW = "NO-DATA"
+ONE_ROW_WHY = "repair pass in flight: one "
+HUNG_CORES = 0.05
+
+
+def one_row_hung(r, window):
+    """-> why text when a one-row hold repair row is a hung process (CPU idle and its log silent for the step window), else ''."""
+    if r.get("verdict") != ONE_ROW or not str(r.get("why") or "").startswith(ONE_ROW_WHY):
+        return ""
+    if r.get("cores_now") is None or r["cores_now"] >= HUNG_CORES or float(r.get("log_age_h") or 0) * 3600 < window:
+        return ""
+    return f"one repair row, log silent {r['log_age_h']} h (cpu idle: hung)"
+
+
 EST_MARGIN = 1.25      # line times that are interpolated (no own samples over a full window yet) get a 25 % longer window
 
 
@@ -282,6 +297,11 @@ def judge(res, anchors, now, window=WINDOW_S, improve=MIN_IMPROVE, exact=False, 
             return "YOUNG", f"stage {span / 3600:.1f} h < {YOUNG_S / 3600:g} h", detail
         if span < window:
             return "YOUNG", f"evidence {span / 3600:.1f} h < {window / 3600:g} h", detail
+        # HOLDFLOW-1203 (owner 11-30: cancel only what can never sign off): a hold repair table with one row (the iteration-0 row)
+        # is not a measurement of no progress -- without -verbose RSZ prints nothing more until the pass ends (kv3_pv_v1e: 12,344
+        # ends, 8,697 s, TNS -52k -> 0; 12 such kits were stopped at 2 h).  scan() still calls it hung when the CPU is idle.
+        if zero_needs_growth and "TNS" in res["name"] and len(ser) < ONE_ROW_MIN:
+            return ONE_ROW, f"repair pass in flight: one {res['name']} row, not a measurement of progress", detail
         # WAVE-PREPNR-1115: a series that restarted inside the window (GRT rounds restart the table) keeps the evidence age of
         # the stage: the baseline is the series start, not "no data" (18 h flat GRT jobs were YOUNG)
         bb = min(before) if before else pts[0][1]
@@ -1348,8 +1368,11 @@ def scan(now=None, act=False, probe_s=4):
             c1 = cpu_usec(cg)
             if c1 is not None:
                 r["cores_now"] = round((c1 - c0) / 1e6 / max(t1 - t_probe, 1e-3), 2)
-        if r["verdict"] == "NO-PROGRESS" and r.get("cores_now") is not None and r["cores_now"] < 0.05:
+        if r["verdict"] == "NO-PROGRESS" and r.get("cores_now") is not None and r["cores_now"] < HUNG_CORES:
             r["why"] += " (cpu idle: hung)"
+        hung = one_row_hung(r, step_window(r.get("log"))[0])
+        if hung:
+            r.update(verdict="NO-PROGRESS", why=hung)
         if r.get("drt_vals"):
             apply_plateau_v2(r)
     for r in rows:

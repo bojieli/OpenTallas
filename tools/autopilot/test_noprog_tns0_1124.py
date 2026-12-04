@@ -56,8 +56,8 @@ def test_tns0_single_row_before_window_is_progress():
 def test_nonzero_flat_tns_still_no_progress():
     now = 1_000_000.0
     anchors = [(now - 5 * H, 0), (now - 2.5 * H, 10)]
-    v, _, _ = W.judge(res([(2, 188478.0)], 9, 10), anchors, now, window=2 * H, exact=True, zero_needs_growth=True)
-    assert v == "NO-PROGRESS"
+    v, _, _ = W.judge(res([(2, 188478.0), (9, 188478.0)], 9, 10), anchors, now, window=2 * H, exact=True, zero_needs_growth=True)
+    assert v == "NO-PROGRESS"     # two rows (HOLDFLOW-1203: one row alone is not a measurement)
     # TNS that fell to 0 earlier but is negative again (last row non-zero): judged as before
     v, _, _ = W.judge(res([(2, 0.0), (9, 495634.0)], 9, 10), anchors, now, window=2 * H, exact=True, zero_needs_growth=True)
     assert v == "NO-PROGRESS"
