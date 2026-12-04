@@ -42,6 +42,15 @@ def test_two_flat_rows_still_judged():
     assert v == "NO-PROGRESS", why
 
 
+def test_new_pass_table_younger_than_window_is_not_judged():
+    # with -verbose a new pass prints rows 0, 10 within seconds in an old step: no window of that table exists yet
+    res = {"name": "repair_TNS", "series": [(6, 36704.0), (9, 36600.0)], "growth_idx": 9, "n": 10}
+    now = 1_000_000.0
+    anchors = [(now - 5 * H, 0), (now - 600, 5), (now - 60, 10)]
+    v, why, _ = W.judge(res, anchors, now, window=2 * H, exact=True, zero_needs_growth=True)
+    assert v == "YOUNG", (v, why)
+
+
 def test_pregrt_repair_prints_progress_rows():
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "die_plan"))
     import pregrt_ff_hold as P

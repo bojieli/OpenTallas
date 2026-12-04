@@ -1,0 +1,132 @@
+{
+ "schema": "opentallas.qwen_kv.mu_pair_cosim_rec.v1",
+ "stage": "BEFORE (origin/main images, as bound, no override)",
+ "source_sha": "375652563e3839cc0d789c38a32f28f6a6089467",
+ "image": "results/rtl/kv_img_mu833_1203_f5link",
+ "frames_simulated": 2,
+ "frame": {
+  "T": 293439,
+  "H": 1467195
+ },
+ "verdict": "FAIL",
+ "user0": {
+  "served": 36,
+  "ops": 360
+ },
+ "fillers_served": {
+  "1": [
+   0,
+   72
+  ],
+  "2": [
+   0,
+   72
+  ],
+  "3": [
+   0,
+   72
+  ]
+ },
+ "overrides": [],
+ "first_faults": [
+  [
+   300365,
+   "ctlm op_fault / leaf l_fcode",
+   "0 0010"
+  ],
+  [
+   2064901,
+   "ctlm u_cal fault_code",
+   "000010"
+  ]
+ ],
+ "faults": {
+  "face": [],
+  "ctlm_cal": [
+   [
+    2064901,
+    "000010"
+   ]
+  ],
+  "ctlm_op": [
+   [
+    300365,
+    "0",
+    "0010"
+   ],
+   [
+    300366,
+    "1",
+    "0010"
+   ]
+  ],
+  "kseq": []
+ },
+ "constants": {
+  "compute_face_include": {
+   "path": "rtl/qwen_sys/d2d_static_20261015/d2d_cal_image_qc_pair.svh",
+   "D2D_ADM_OFS": 72,
+   "D2D_ADM_LEN": 1281,
+   "D2D_FIRST_TOKEN": 1357,
+   "D2D_TOKEN_PERIOD": 293376,
+   "D2D_CAL_OFS": -8
+  },
+  "kv_die_profile_rom": {
+   "path": "physical/die_plan/qwen_kvsys/dcal_rom/profiles/cal_pair1024/kv_dcal_r0_c0.viamap.hex",
+   "PERIOD": 293376,
+   "FIRST_OFS": 1176,
+   "ADM_OFS": 72,
+   "ADM_LEN": 1100,
+   "TX_SEG2": 10,
+   "RX_SEG2": 11
+  },
+  "record_include": {
+   "D2D_ADM_OFS": 72,
+   "D2D_ADM_LEN": 1258,
+   "D2D_FIRST_TOKEN": 1334,
+   "D2D_TOKEN_PERIOD": 293376,
+   "D2D_CAL_OFS": null
+  },
+  "face_T_end": 293376,
+  "kv_programme_T": 293439
+ },
+ "measured": {
+  "compute_token_cal_start_minus_kv": 170,
+  "compiled_c_minus_k": 8,
+  "d2d_seq_period": [
+   [
+    293376,
+    10
+   ]
+  ],
+  "kv_seq_period": [
+   [
+    293376,
+    10
+   ]
+  ],
+  "kv_programme_period": [
+   [
+    293439,
+    9
+   ]
+  ],
+  "face_fault": []
+ },
+ "checker_offsets": "fixed: results/rtl/kv_cosim_mu_1203/logs/aln.json calib (not self-calibrated)",
+ "reference_asb_2026_12_03": "results/rtl/kv_cosim_mu_1203 run asb: 36/360, op_fault 0010 at 300365, ctlm cal fault at 2064901 (KV end then = record K half in a bench wrapper)",
+ "kv_end": "qkd_d2d_cal_seq_pin_bc4 (physical/die_plan/qwen_kvsys/dcal_rom/bind/position2144b19, main blob) with profile ROM cal_pair1024; that viamap blob (628d8518) is the content under bind/position2144b19/content on the bind staging commits 498db87763b / 0a4fadded89 (not on main); the live C2 bind tree on the fleet was not re-read",
+ "bench_limits": [
+  "face ROM (bench-built from record user0_face_starts / pair_calendar, END = include D2D_TOKEN_PERIOD): the record carries no face ROM",
+  "QSLOT bursts: 32 beats 40 edges before the link calendar q data slots (bench booking, qc_prog_roms emits none)",
+  "face E calendar: rtl/test/qwen_split/sys_face_bench_events.json (bench list)",
+  "PW1023 XPF1 footer inserted in the face program copy",
+  "program-store consumed-write observers; tt_layer_context_v and dh_user tied 0 (tb_mu_pair.sv)",
+  "KV frame time 0 = KV-end token cal_start + 16 edges (the host context -> layer programme start path is not in the vehicle)",
+  "one fwd_epoch edge drives compute face and KV tile on the same edge (package / die epoch relays not modelled)",
+  "KV link boot words: record target11 presented on bcfg_* by the bench (dispatcher form; qkd_kvs_ctl link_cfg not wired)",
+  "control plane only: no arithmetic datapath, D2D PHY / flits, inter-die records, result records, embedding rows; embedding provider and compute D2D master not instantiated",
+  "KV programme starts are the record link/kv_bench_starts.txt (no host RTL); KV event list is the 2026-12-03 gate copy of this record"
+ ],
+ "commands": "ot-run --mem 24 --threads 12 --hosts epyc10 --priority die --dir /srv/opentallas-scratch2/claude/KV-PERIOD/C -- bash rtl/test/mu_qwen_pair/run_rec.sh WORK results/rtl/kv_img_mu833_1203_f5link rtl/qwen_sys/d2d_static_20261015/d2d_cal_image_qc_pair.svh physical/die_plan/qwen_kvsys/dcal_rom/profiles/cal_pair1024/kv_dcal_r0_c0.viamap.hex results/rtl/kv_cosim_mu_1203/kvin/bench_events.txt.gz"
+}
