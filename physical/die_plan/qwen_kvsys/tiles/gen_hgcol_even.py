@@ -96,6 +96,11 @@ def odd_driven(insts, head):
     return odd, out
 
 
+BC_STAGE = False      # --bc-stage
+MID_BT = False        # --mid-bt
+STAGED = []
+
+
 def ports(var):
     p = [("clk", "input", 1), ("rel_i", "input", 1), ("strap_hid", "input", 2)]
     p += [(n, "input", 1) for n in list(SOFT_TAPS)[1:] + [CORE_TAPS[k][0] for k in EVEN]]
@@ -254,6 +259,13 @@ def tile_rtl(insts, stm, widths, text, var):
             s.append(f"    assign {cc['q']} = {first[key]};   // {n}: this core's copy")
         else:
             first[key] = cc["q"]
+            if BC_STAGE and cc["d"].lstrip().startswith(("a_bt_i", "a_be_i", "w_hst")):
+                # +1 broadcast stage (STRATEGY / owner 12-03: registers first, equivalence later; EQUIVALENCE_PENDING)
+                w = int(re.search(r"\.W\((\d+)\)", params).group(1))
+                r = f"bcq_{n[5:]}"
+                s.append(f"    (* keep *) reg [{w - 1}:0] {r};\n    always @(posedge clk) {r} <= {cc['d']};")
+                cc = dict(cc, d=r)
+                STAGED.append(n)
             s.append(inst_text(n, mod, params, cc))
     s.append("    // front buses to the odd tile: the even cores' own port flops, same cycle as flat")
     for key, port in ren.items():
@@ -461,6 +473,27 @@ def make_pins(insts, var, odd_pins, views):
         used.add(y)
         pins.append(dict(name=name, layer="M4", x=0.0, y=y))
     assert "a_bt_i[0]" in opp
+    if MID_BT:
+        # broadcast + result buses in one contiguous band around mid-core height (probe: the odd tile must take the same y)
+        move = lambda n: re.match(r"(a_bt|a_be|a_be[01]|b_r[01])_[io]\[", n)
+        mine = [p for p in pins if move(p["name"])]
+        keep = [p for p in pins if not move(p["name"])]
+        taken = {round((p["y"] - 0.024) / 0.048) for p in keep if p["layer"] == "M4"}
+        bits = []
+        for p in mine:
+            b = re.sub(r"_[io]\[", "[", p["name"])
+            if b not in bits:
+                bits.append(b)
+        k = round((600.0 - len(bits) * 0.096 - 0.024) / 0.048)
+        y_of = {}
+        for b in bits:
+            while any(k + d in taken for d in (-1, 0, 1)):
+                k += 1
+            y_of[b] = round(0.024 + k * 0.048, 3)
+            k += 4
+        for p in mine:
+            p["y"] = y_of[re.sub(r"_[io]\[", "[", p["name"])]
+        print("MID_BT", len(bits), "bits, band", min(y_of.values()), max(y_of.values()))
     return pins
 
 
@@ -471,7 +504,12 @@ def main():
     ap.add_argument("--repo", required=True, type=Path)
     ap.add_argument("--odd", required=True, type=Path, help="generated odd-tile directory (pins)")
     ap.add_argument("--out", required=True, type=Path)
+    ap.add_argument("--bc-stage", action="store_true", help="+1 register on the broadcast into the core latches (EQUIVALENCE_PENDING)")
+    ap.add_argument("--mid-bt", action="store_true", help="broadcast and result pins in a mid-face band (probe)")
+    ap.add_argument("--no-banks", action="store_true", help="core taps carry only the core clock pin")
     a = ap.parse_args()
+    global BC_STAGE, MID_BT
+    BC_STAGE, MID_BT = a.bc_stage, a.mid_bt
     repo = a.repo.resolve()
     plan_path = a.src / "physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-PUB-R5-F.json"
     assert G.sha(plan_path) == G.PLAN_SHA
@@ -494,7 +532,15 @@ def main():
 
         for d in ("rtl", "tb", "kit_rtl/kv3_hgcol"):
             (o / d).mkdir(parents=True, exist_ok=True)
+        STAGED.clear()
         (o / f"rtl/{var}.sv").write_text(tile_rtl(insts, stm, widths, text, var))
+        if BC_STAGE:
+            assert STAGED, "--bc-stage staged nothing"
+            (o / "EQUIVALENCE_PENDING.json").write_text(json.dumps(dict(
+                equivalence="PENDING", changes=[dict(kind="stage", where=f"{var}: broadcast into the core input latches ({len(STAGED)} latches)",
+                                                     cycles=1)],
+                lag_consumers_missing=["even-core front data +1: even front buses to the odd tile, K-tree lane alignment, score, calendar"],
+                plan_sha=G.PLAN_SHA, lane="REP-KV2"), indent=1) + "\n")
         mods = sorted({insts[n][0] for n in select(insts, head)})
         sub = [re.search(rf"^module {m}\b.*?^endmodule", cells, re.M | re.S).group(0)
                for m in sorted(set(mods) | {"ot_dp_st", "ot_dp_rtail"}) if re.search(rf"^module {m}\b", cells, re.M)]
@@ -549,10 +595,10 @@ def main():
         timed = ["rel_i"] + [f"fk_e{k}_{j}_o" for k in ODD for j in (0, 1)] + ["a_bt_i", "a_bt_o", f"a_be{v['e_lo'] // 16}_i", f"a_be{v['e_lo'] // 16}_o", f"{own}_i", f"{own}_o", "strap_hid"]
         (o / "recipes_tile.json").write_text(json.dumps({
             "_default": {"util": 0.55, "sigmax": "M7", "face_flops": True},
-            var: {"face_skip": ["rel_i"],
+            var: {"face_skip": ["rel_i"], **({"face_skip_inst": "^bcq_"} if BC_STAGE else {}),
                   **({"seam_in_min": f"physical/die_plan/qwen_kvsys/tiles/seam/seam_in_min_{var[-2:]}.json"}
                      if (repo / f"physical/die_plan/qwen_kvsys/tiles/seam/seam_in_min_{var[-2:]}.json").is_file() else {}),
-                  "clock_taps": {"core_taps": [[CORE_TAPS[k][0], f"u_head{head}_e{k}"] for k in EVEN],
+                  "clock_taps": {"banks": not a.no_banks, "core_taps": [[CORE_TAPS[k][0], f"u_head{head}_e{k}"] for k in EVEN],
                                  "follow": ["^(rl_|u_rs_|u_rt_|rs0_|rs_)"]},
                   "timed_face": {"buses": timed, "ruling": "REP-KV tile contract (owner-approved KV redesign 2026-12-03)",
                                  "reason": "front buses and the near/far result leave from signed-core / score port flops; the "

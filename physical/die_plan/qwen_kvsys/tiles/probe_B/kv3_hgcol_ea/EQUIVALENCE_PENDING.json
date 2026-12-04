@@ -1,0 +1,15 @@
+{
+ "equivalence": "PENDING",
+ "changes": [
+  {
+   "kind": "stage",
+   "where": "kv3_hgcol_ea: broadcast into the core input latches (28 latches)",
+   "cycles": 1
+  }
+ ],
+ "lag_consumers_missing": [
+  "even-core front data +1: even front buses to the odd tile, K-tree lane alignment, score, calendar"
+ ],
+ "plan_sha": "11ede0580d2cb37da3675d34ddb1d874c3827c3a20de56690c6bad81f6335bb6",
+ "lane": "REP-KV2"
+}

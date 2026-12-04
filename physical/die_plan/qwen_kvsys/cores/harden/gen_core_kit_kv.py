@@ -886,7 +886,7 @@ def clock_tap_plan(kd, cfg, tool_dir, ctp, clks, tid):
     for f in ("clock_taps.tcl", "tap_banks.tcl"):
         shutil.copyfile(Path(tool_dir) / f, kd / f)
     (kd / "core_taps.txt").write_text("".join(f"{p} {i} * 0 0\n" for p, i in cores))
-    (kd / "tap_banks.txt").write_text("".join(f"corebank {p} {i}\n" for p, i in cores)
+    (kd / "tap_banks.txt").write_text("".join(f"corebank {p} {i}\n" for p, i in cores if ctp.get("banks", True))
                                       + "".join(f"follow {r}\n" for r in ctp.get("follow", [])))
     prev = [l for l in cfg if l.startswith("export PRE_CTS_TCL = ") or l.startswith("override export PRE_CTS_TCL = ")]
     if len(prev) != 1:
@@ -2064,6 +2064,11 @@ def main():
                     "set ff_unreg [open $::env(RESULTS_DIR)/ot_unreg_pins.txt w]")
     ff = ff.replace("    if {$f eq \"\"} { incr ff_miss; continue }",
                     "    if {$f eq \"\"} { incr ff_miss; puts $ff_unreg \"$pass\\t$nm\"; continue }")
+    if rec.get("face_skip_inst"):   # REP-KV2: a second flop on a face input (a mid-way stage) is never the face register
+        old = "      if {[ff_is_ff $i]} { return $i }\n      if {![ff_is_buf $i]} continue\n      foreach o [ff_sig_iterms $i out] { lappend todo [$o getNet] }"
+        assert ff.count(old) == 1, "face_flops.tcl input walker changed"
+        ff = ff.replace(old, "      if {[ff_is_ff $i] && ![regexp {%s} [$i getName]]} { return $i }\n" % rec["face_skip_inst"]
+                        + old.split("\n", 1)[1])
     (kd / "face_flops.tcl").write_text(ff)
     shutil.copyfile(tool / "face_flops_release.tcl", kd / "face_flops_release.tcl")
     # KV 10-25 structural flow basis (owner rule 10-25 c; FLOW 9f716b354 defaults for new kits, now also for KV hard cores):
