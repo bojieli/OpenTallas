@@ -1,0 +1,12 @@
+# tools/openroad_patches series for openroad/orfs:asap7lock-ot6 (ot5 + 80: detailed-route wrong-way edges on the top routing layer, backport of OpenROAD b960d4b1d2; cures the DRT-0255 abort on an off-track row of that layer; opt-in OT_DRT_TOP_WRONGWAY=1, unset = ot5 routing; applied in order with patch -p1 at the OpenROAD source root)
+00-grt-transition-mode-v3.patch
+10-grt-net-layer-range.patch
+20-gpl-td-top-overflow.patch
+30-rsz-blockage-aware-sites.patch
+40-rsz-dont-touch-skip.patch
+50-est-net-layer-rc.patch
+60-rsz-remove-buffers-list.patch
+70-rsz-dont-touch-skip-default.patch
+71-grt-overflow-iter-log.patch
+72-grt-layer-budget-residual.patch
+80-drt-top-wrongway.patch
