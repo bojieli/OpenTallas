@@ -290,46 +290,62 @@ def token_units(p, segs, grp, filler, layers=36):
     names = [g for g, _ in op_groups(p)]
     out = []
     front = p.get("dv_l0_front", 0) if p.get("dv_l0_reserve") else 0
+    if p.get("emb_wait") is not None and (p.get("dv_l0_front") or p.get("dv_l0_reserve")):
+        raise ScheduleError("emb_wait and dv_l0_front / dv_l0_reserve both place the L0 front: choose one")
     kvr = p.get("kv_lp_rows")      # MU-KV-BOOT 10-19 (opt-in): the KV layer programme's own edges as resource kv.lp
     for i in range(layers):
         blk = M.layer_block(p, l0=(i == 0))
         extra = blk["length"] - p["layer_period"]
+        wait = M.emb_wait_edges(p) if i == 0 else 0                  # opt-in (KV-CAL-C): L0 commands play after the wait
         kv0 = blk["windows"]["kvs"][0][0] if kvr else 0                # the KV stage begins kv0 before its kvs window
         if not filler:
-            w = _merge(blk["windows"], lay_cp)
+            w = _merge(blk["windows"], _cp(segs[1], -wait, start=wait) if wait else lay_cp)
             if front and i == 0:
                 w = l0_front_windows(w, front)
             if kvr:
-                w = _merge(w, kv_lp_windows(kvr[i], 0))
+                w = _merge(w, kv_lp_windows(kvr[i], 0, p.get("emb_wait") is not None))
             out.append((f"L{i}", dict(windows=w, length=blk["length"], kind="layer", stage=i + 1,
-                                      **({"kv_begin": 0} if kvr else {}))))
+                                      **({"kv_begin": 0} if kvr else {}), **({"play_ofs": wait} if wait else {}))))
             continue
         ops = blk["ops"]
         for gi, g in enumerate(names):
             gg = grp[g]
-            a = ops[gg["ops"][0]][0]
+            lead = wait if gi == 0 else 0                            # the first group's unit holds the embedding wait
+            a = ops[gg["ops"][0]][0] - lead
             b = blk["length"] if gi == len(names) - 1 else ops[gg["ops"][-1]][1]
             # the group's commands at their image offsets from the group's image start (an L0 qkv is longer: its
             # slack is after its commands, the next group opens later = a wait the leaf plays)
             gent = [e for e in segs[1][gg["first"]:gg["first"] + gg["cnt"]]]
-            cp = _cp(gent, gg["a"], start=gg["T_prev"] - gg["a"])
+            cp = _cp(gent, gg["a"] - lead, start=gg["T_prev"] - gg["a"] + lead)
             gw = _merge(_cut(blk["windows"], a, b), cp)
             if front and i == 0 and gi == 0:
                 gw = l0_front_windows(gw, front)
             kb = {}
             if kvr and "kvs" in gw:                                     # rigid with this group's kvs window
                 kb = dict(kv_begin=gw["kvs"][0][0] - kv0)                 # the KV stage begin, from the group start
-                gw = _merge(gw, kv_lp_windows(kvr[i], kb["kv_begin"]))
+                gw = _merge(gw, kv_lp_windows(kvr[i], kb["kv_begin"], p.get("emb_wait") is not None))
+            if p.get("emb_wait") is not None:                        # opt-in: the leaf ROM's prefetch spacing
+                gw = _merge(gw, _leaf_gap(cp))
             out.append((f"L{i}.{g}", dict(windows=gw, length=b - a, kind="group",
                                           stage=i + 1, group=g, l0_extra=extra, **kb,
-                          **({"l0_at": a} if front and i == 0 else {}))))
+                                          **({"play_ofs": lead} if lead else {}),
+                                          **({"l0_at": a} if (front or p.get("emb_wait") is not None) and i == 0 else {}))))
+    lg = filler and p.get("emb_wait") is not None
     for n, b in M.head_blocks(p):
         if n == "head":
-            out.append((n, dict(windows=_merge(b["windows"], tok_cp), length=b["length"], kind="token", stage=0)))
+            out.append((n, dict(windows=_merge(b["windows"], tok_cp, _leaf_gap(tok_cp) if lg else {}),
+                                length=b["length"], kind="token", stage=0)))
         else:
-            out.append((n, dict(windows=_merge(b["windows"], head_cp), length=b["length"], kind="chunk",
-                                stage=LAST_STAGE)))
+            out.append((n, dict(windows=_merge(b["windows"], head_cp, _leaf_gap(head_cp) if lg else {}),
+                                length=b["length"], kind="chunk", stage=LAST_STAGE)))
     return out
+
+
+def _leaf_gap(cp):
+    """KV-CAL-C (emb_wait frames): every filler start the leaf may play holds the leaf ROM for LEAF_MIN_GAP edges (the
+    as-built frames of record satisfy the spacing without it; with the matrix unit no longer over-booked, units of two
+    fillers can otherwise start 1 edge apart)"""
+    return {"cp.leaf": [(a, a + LEAF_MIN_GAP) for a, _ in cp["cp.start"]]}
 
 
 def l0_front_windows(w, front):
@@ -340,12 +356,13 @@ def l0_front_windows(w, front):
             for r, iv in w.items()}
 
 
-def kv_lp_windows(row, b):
+def kv_lp_windows(row, b, es=False):
     """MU-KV-BOOT 10-19: unit windows of one KV layer-programme stage that begins at b (stage_start, the 8 roots,
     stage_done = b + stage_end): qkd_static_kv_layer_programme_mu faults when two users' events share an edge"""
     offs = sorted({0, row["stage_end"]} | {row[k] for k in M.KV_LP_ROOTS[:8]})
     go = {row[k] for k in M.KV_GO_ROOTS}                 # launches: + META_HOLD_CORE (another user's go faults inside)
-    return {"kv.lp": [(b + o, b + o + (M.KV_META_HOLD + 1 if o in go else 1)) for o in offs],
+    return {**({M.KV_ES: [(b + row["writer_start"], b + row["expected_quiet"])]} if es else {}),
+            "kv.lp": [(b + o, b + o + (M.KV_META_HOLD + 1 if o in go else 1)) for o in offs],
             # the attention programme's exclusive busy span [issue, run + 1784] on the KV programme's own frame
             "kv.att": [(b + row["attention_issue"], b + row["attention_run"] + M.KV_ATT_END + 1)]}
 
@@ -430,6 +447,28 @@ def l0_q_wait(placed):
     return (t - t0) - b["l0_at"]
 
 
+def frame_clashes(sched, H):
+    """independent whole-frame check: every resource's windows over all users, 3 frame copies; no two users share an
+    edge, and one user's own units only on the mu_calendar.SELF_OK resources"""
+    per = {}
+    for u, seq in sched.items():
+        for n, t0, b in seq:
+            for res, iv in b["windows"].items():
+                for a, bb in iv:
+                    r0 = (a + t0) % H                          # the residue: t0 may lie frames beyond H
+                    for kk in (-1, 0, 1):
+                        per.setdefault(res, []).append((r0 + kk * H, r0 + bb - a + kk * H, u, n))
+    clashes = []
+    for res, lst in per.items():
+        if res in M.SELF_OK:                  # kv.lp: one user's own events may share an edge (done + next start)
+            pairs = M.other_user_overlaps({(a, b, u) for a, b, u, _ in lst})     # others not, nested ones included
+            clashes += [(res, x + (None,), y + (None,)) for x, y in pairs]
+        else:                                 # nothing may share: sorted neighbours disjoint <=> all pairs disjoint
+            lst.sort()
+            clashes += [(res, x, y) for x, y in zip(lst, lst[1:]) if y[0] < x[1]]
+    return clashes
+
+
 def compile_frame(F=16, p=None, layers=36, starts=None, filler_tokens=None):
     """periodic NU-user op-granular calendar over a frame of F latency-user tokens; ScheduleError on any collision.
     filler_tokens (KV-PROG17 10-20): at most this many whole tokens per filler a frame (None = as many as fit)"""
@@ -498,8 +537,8 @@ def compile_frame(F=16, p=None, layers=36, starts=None, filler_tokens=None):
                 placed.append((n, tt, b))
                 tt += b["length"]
             else:
-                w = l0_q_wait(placed) if p.get("dv_l0_reserve") else 0
-                if w:                       # opt-in (KV-CAL-B): L0 up to the q group is rigid from the token start (the
+                w = l0_q_wait(placed) if p.get("dv_l0_reserve") or p.get("emb_wait") is not None else 0
+                if w:                       # opt-ins (KV-CAL-B / C): L0 up to the q group is rigid from the token start (the
                     for n, t0, b in placed:  # compute die cannot start it before the embedding of that KV stage lands)
                         R.remove(b["windows"], t0, k)
                     t = max(t + w, R.earliest(uf[0][1]["windows"], t + w, k))
@@ -517,24 +556,7 @@ def compile_frame(F=16, p=None, layers=36, starts=None, filler_tokens=None):
             break
         if ntok[k] == 0:
             raise ScheduleError(f"user {k}: no whole token fits the frame (F = {F})")
-    # independent whole-frame check: every resource's windows over all users, 3 frame copies, pairwise disjoint
-    per = {}
-    for u, seq in sched.items():
-        for n, t0, b in seq:
-            for res, iv in b["windows"].items():
-                for a, bb in iv:
-                    r0 = (a + t0) % H                          # the residue: t0 may lie frames beyond H
-                    for kk in (-1, 0, 1):
-                        per.setdefault(res, []).append((r0 + kk * H, r0 + bb - a + kk * H, u, n))
-    clashes = []
-    for res, lst in per.items():
-        lst.sort()
-        if res in M.SELF_OK:                                           # kv.lp: one user's own events may share
-            lst = sorted({(a, b, u) for a, b, u, _ in lst})              # an edge (done + next start); others not
-            lst = [(a, b, u, None) for a, b, u in lst]
-        for x, y in zip(lst, lst[1:]):
-            if y[0] < x[1] and not (res in M.SELF_OK and x[2] == y[2]):
-                clashes.append((res, x, y))
+    clashes = frame_clashes(sched, H)
     if clashes:
         raise ScheduleError(f"frame collision: {clashes[:3]}")
     ref = [(n, i * T + sum(b["length"] for _, b in u0[:j]))
@@ -549,7 +571,49 @@ def compile_frame(F=16, p=None, layers=36, starts=None, filler_tokens=None):
     check_root_merge(cal)
     if p.get("check_emb", True):
         cal["emb_checked"] = check_emb_after_result(cal)
+    if p.get("emb_wait") is not None:
+        cal["leaf_anchor"] = M.emb_wait_edges(p)          # the leaf's time 0 = the latency user's L0 stage start
+        cal["emb_wait_checked"] = check_emb_wait(cal)
+        leaf_list(cal)                                    # the frame must be playable by the leaf (gap, fields, ROM)
+    elif p.get("dv_l0_front"):                            # opt-in (KV-CAL-B), KV-CAL2-H 12-03: the face starts the latency
+        cal["leaf_anchor"] = int(p["dv_l0_front"])        # user's L0 at the front and the RTL leaf anchors its frame
+        leaf_list(cal)                                    # counter on that h_start: ROM times are relative to it
     return cal
+
+
+def check_emb_wait(cal):
+    """KV-CAL-C (opt-in emb_wait): independent of the reservations, from the playback itself: (a) every command a user
+    fires is on one of that user's reserved cp.cmd edges; (b) no user fires a command inside its own embedding wait;
+    (c) the embedding path holds of different token starts are disjoint over the cyclic frame.  Raises ScheduleError;
+    returns dict(fires, waits)."""
+    H, W = cal["H"], M.emb_wait_edges(cal["inputs"])
+    reserved, waits, holds = set(), {}, []
+    for u, seq in cal["schedule"].items():
+        for n, t0, b in seq:
+            for a, _ in b["windows"].get("cp.cmd", []):
+                reserved.add(((t0 + a) % H, u))
+            for a, bb in b["windows"].get(M.EMB_ROW, []):
+                waits.setdefault(u, []).append((t0 + a) % H)
+                holds.append(((t0 + a) % H, bb - a, u))
+    holds.sort()
+    for (a, n, u), (b, _, v) in zip(holds, holds[1:] + [(holds[0][0] + H, 0, holds[0][2])]):
+        if b < a + n:
+            raise ScheduleError(f"two embedding fetches overlap: user {u} from {a} for {n}, user {v} from {b}")
+    for u, seq in cal["schedule"].items():
+        t_l0 = None
+        for n, t0, b in seq:
+            if "l0_at" in b and b.get("group", "").startswith("rmsnorm1"):
+                t_l0 = t0
+            elif "l0_at" in b and "attention" in b.get("group", "") and t0 - t_l0 != b["l0_at"]:
+                raise ScheduleError(f"user {u}: layer-0 q group at {t0} is not rigid from the token start {t_l0} (the KV "
+                                    "die lands the embedding and expects the q record at fixed edges of its stage 1)")
+    fires = playback(cal)["fires"]
+    for t, u, _ in fires:
+        if (t % H, u) not in reserved:
+            raise ScheduleError(f"user {u}: command at {t % H} is not on a reserved cp.cmd edge")
+        if any((t - s) % H < W for s in waits.get(u, [])):
+            raise ScheduleError(f"user {u}: command at {t % H} inside its own embedding wait")
+    return dict(fires=len(fires), waits=len(holds))
 
 
 def check_root_merge(cal):
@@ -606,7 +670,7 @@ def playback(cal):
                     run[3] = gi                                  # no wait: the run keeps playing
                 else:
                     close()
-                    run = [t0 + g["T_prev"] - g["a"] + late, b["stage"], gi, gi, first_unit, anchor]
+                    run = [t0 + g["T_prev"] - g["a"] + b.get("play_ofs", 0) + late, b["stage"], gi, gi, first_unit, anchor]
                     first_unit = False
                 prev_end = t0 + b["length"]
                 continue
@@ -614,7 +678,7 @@ def playback(cal):
             seg = {"layer": 1, "chunk": 2, "token": 0}[b["kind"]]
             f, cnt = desc[seg]
             src = "face" if u == 0 else "leaf"
-            S = t0 + (front if b["kind"] == "layer" and b["stage"] == 1 else 0)
+            S = t0 + b.get("play_ofs", 0) + (front if b["kind"] == "layer" and b["stage"] == 1 else 0)   # opt-ins
             starts.append((S, u, b["stage"], f, cnt, src, first_unit and u != 0))
             first_unit = False
             play(S, u, segs[seg], 0)
@@ -629,8 +693,8 @@ def leaf_list(cal, pb=None):
     """the leaf ROM entries (filler starts), sorted by t_rom = (S - 1) mod H: the leaf consumes an entry on the edge its
     frame counter equals t_rom and presents the start (registered) on the next edge = S"""
     pb = pb or playback(cal)
-    H = cal["H"]
-    L = sorted(((S - 1) % H, u, stg, f, cnt, fl) for S, u, stg, f, cnt, src, fl in pb["starts"] if src == "leaf")
+    H, A = cal["H"], cal.get("leaf_anchor", 0)              # A: opt-in emb_wait, calendar time of the leaf's anchor
+    L = sorted(((S - A - 1) % H, u, stg, f, cnt, fl) for S, u, stg, f, cnt, src, fl in pb["starts"] if src == "leaf")
     ts = [x[0] for x in L]
     if len(set(ts)) != len(ts):
         raise ScheduleError("two leaf starts on one edge")

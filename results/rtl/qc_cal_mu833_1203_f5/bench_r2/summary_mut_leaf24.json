@@ -1,0 +1,93 @@
+{
+ "mut": 24,
+ "cases": [
+  "kvf5"
+ ],
+ "emb_t": null,
+ "res_skew": 0,
+ "c10": {
+  "kvf5": {
+   "filler_contexts": 77,
+   "per_user": {
+    "1": 36,
+    "2": 36,
+    "3": 5
+   },
+   "user0_contexts": 1
+  }
+ },
+ "kvf5": {
+  "H": 1467195,
+  "T": 293439,
+  "ncyc": 1498295,
+  "K": 0,
+  "C": 1,
+  "starts": 333,
+  "starts_per_user": {
+   "0": 229,
+   "1": 48,
+   "2": 48,
+   "3": 8
+  },
+  "fires": 3453,
+  "fires_per_user": {
+   "0": 2442,
+   "1": 478,
+   "2": 478,
+   "3": 55
+  },
+  "emb": 7,
+  "seg": 261,
+  "c7_filler_emb": 2,
+  "c7_bad": 2,
+  "c7_user0": {
+   "emb": 5,
+   "equal_just_computed": 0,
+   "note": "user 0 EMB sends tok_b[0] = the face stage-0 start token (no ss5 result write for user 0)"
+  },
+  "emb_t": 60,
+  "c8_ctxu_mu": [
+   0,
+   36,
+   36,
+   5
+  ],
+  "res_lat": 60,
+  "leaf_entries": 144,
+  "head_identity_window": [
+   1100,
+   288220
+  ],
+  "measured_frame1": {},
+  "compiled": [
+   {
+    "user": 0,
+    "tokens_per_frame": 5,
+    "tok_s": 4089.4
+   },
+   {
+    "user": 1,
+    "tokens_per_frame": 1,
+    "tok_s": 817.9
+   },
+   {
+    "user": 2,
+    "tokens_per_frame": 1,
+    "tok_s": 817.9
+   },
+   {
+    "user": 3,
+    "tokens_per_frame": 1,
+    "tok_s": 817.9
+   }
+  ]
+ },
+ "verdict": "FAIL",
+ "fails": [
+  "kvf5 C3 u_cal starts != compiled playback (333 vs 333; missing [(287834, 1, 1, 1, 0, 9), (290754, 1, 1, 1, 12, 10), (294642, 1, 1, 1, 24, 13)]; extra [(287835, 1, 1, 1, 0, 9), (290755, 1, 1, 1, 12, 10), (294643, 1, 1, 1, 24, 13)])",
+  "kvf5 C4 command fires != compiled (got 3453 want 3453; missing 1011 e.g. [(287843, 1, 77884452878022414427957444938303507), (287858, 1, 77884452878022418465434807245473797)]; extra 1011 e.g. [(287844, 1, 77884452878022414427957444938303507), (287859, 1, 77884452878022418465434807245473797)])",
+  "kvf5 C5 EMB (cycle, user, tok[, pos]) != compiled bank (got 7 want 7; missing [(588987, 1, 4099), (1175865, 2, 8195)]; extra [(588988, 1, 4099), (1175866, 2, 8195)])",
+  "kvf5 C5 SEG (cycle, user, tok[, pos]) != compiled bank (got 261 want 261; missing [(288219, 1, 16, 8465, 8180), (299611, 1, 16, 8465, 8180)]; extra [(288220, 1, 16, 8465, 8180), (299612, 1, 16, 8465, 8180)])",
+  "kvf5 C7 filler EMB != its just-computed token (2 of 2 wrong, want 2; e.g. [(588988, 1, 4099), (1175866, 2, 8195)])"
+ ]
+}

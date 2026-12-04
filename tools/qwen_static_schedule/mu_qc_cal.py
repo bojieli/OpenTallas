@@ -46,6 +46,7 @@ MUTANTS = {                 # name -> text the refusal must contain
     "old_playback": "cross-die layer command",
     "successor_vs_image": "KV GAP table",
     "link_model_windows": "before the KV RESULT",
+    "leaf_anchor": "leaf ROM anchor",
 }
 
 
@@ -154,13 +155,13 @@ def check_unit_windows(cal, front):
                         per.setdefault(res, []).append((r0 + k * H, r0 + bb - a + k * H, u, n))
     bad = []
     for res, lst in sorted(per.items()):
-        lst.sort()
-        if res in M.SELF_OK:
-            lst = sorted({(a, b, u, None) for a, b, u, _ in lst})
-        for x, y in zip(lst, lst[1:]):
-            if y[0] < x[1] and not (res in M.SELF_OK and x[2] == y[2]):
-                bad.append(f"unit collision on {res}: user {x[2]} {x[3]} [{x[0]},{x[1]}) and user {y[2]} {y[3]} [{y[0]},{y[1]})")
-                break
+        if res in M.SELF_OK:                  # one user's own events may share; two users' not, nested ones included
+            pairs = [(x + (None,), y + (None,)) for x, y in M.other_user_overlaps({(a, b, u) for a, b, u, _ in lst})]
+        else:                                 # nothing may share: sorted neighbours disjoint <=> all pairs disjoint
+            lst.sort()
+            pairs = [(x, y) for x, y in zip(lst, lst[1:]) if y[0] < x[1]]
+        for x, y in pairs[:1]:
+            bad.append(f"unit collision on {res}: user {x[2]} {x[3]} [{x[0]},{x[1]}) and user {y[2]} {y[3]} [{y[0]},{y[1]})")
     return bad
 
 
@@ -285,6 +286,12 @@ def check(cal, d):
     pb = O.playback(cal)
     lf, nl, nw = check_layer_commands(cal, pb, begins, front)
     fails += lf
+    # the RTL leaf (qfd_sys_face_mu_dhuser OPSEG) anchors its frame counter on the latency user's first stage-1 h_start:
+    # the leaf ROM times must be relative to exactly that frame time
+    anchor = min(S for S, u, stg, f, n, src, _ in pb["starts"] if src == "face" and stg == 1) % H
+    if cal.get("leaf_anchor", 0) != anchor:
+        fails.append(f"cross-die: leaf ROM anchor {cal.get('leaf_anchor', 0)} != the latency user's L0 face start {anchor}: "
+                     f"every filler start would play {(anchor - cal.get('leaf_anchor', 0)) % H} edges late")
     # the latency user's face stage starts = the pair link calendar's layer starts
     T = cal["T"]
     face = {(S // T, stg): S % T for S, u, stg, f, n, src, _ in pb["starts"] if src == "face" and 1 <= stg <= 36}
@@ -308,7 +315,7 @@ def check(cal, d):
         starts.setdefault(S % H, []).append(u)
     if any(len(v) > 1 for v in edges.values()) or any(len(v) > 1 for v in starts.values()):
         fails.append("unit collision on cp: two users' commands or starts on one edge")
-    rec = dict(frame=got, filler_first_starts=first, token_starts=st, gap_words_equal=144 - len(ndiff),
+    rec = dict(frame=got, leaf_anchor=cal.get("leaf_anchor", 0), filler_first_starts=first, token_starts=st, gap_words_equal=144 - len(ndiff),
                kv_stage_begins=len(begins), layer_commands_checked=nl, layer_commands_waiting_off_the_q_group=nw,
                l0_front=front, emb_to_next_l0_min=margin,
                ownership_deadline=own[2], face_stage_starts_checked=36 * cal["frame_tokens"])
@@ -326,6 +333,9 @@ def mutant(name, d):
     if name == "successor_vs_image":                       # the candidate frame must not pass against the KV image of record
         return full_check(build(d, link=True), d)
     cal = build(d)
+    if name == "leaf_anchor":                              # the leaf ROM built relative to the token start (12-03 defect)
+        del cal["leaf_anchor"]
+        return full_check(cal, d)
     if name == "link_model_windows":                       # the priced model op windows against the link calendar
         return check_link(cal, d)
     if name == "old_playback":                             # merged filler L0 runs / face L0 at the token start

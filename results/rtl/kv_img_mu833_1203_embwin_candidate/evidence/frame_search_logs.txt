@@ -1,0 +1,12 @@
+== es_F2_s1.log (before the layer-0 rigidity rule)
+F 2 REFUSED kv_frame_search: no collision-free frame in 400 tries
+== es_F2_s2.log (before the layer-0 rigidity rule)
+F 2 starts [7901, -3080, -503] H 586878 T 293439 tokens {0: 2, 1: 1, 2: 1, 3: 1} lat 4089.4 agg 10223.6 {'events': 1800, 'event_cycles': 1489, 'service_windows': 180, 'collisions': 0} {'fires': 2390, 'waits': 5} 5
+== es_F2_s3.log (before the layer-0 rigidity rule)
+F 2 starts [-5794, 10884, 11718] H 586878 T 293439 tokens {0: 2, 1: 1, 2: 1, 3: 1} lat 4089.4 agg 10223.6 {'events': 1800, 'event_cycles': 1485, 'service_windows': 180, 'collisions': 0} {'fires': 2390, 'waits': 5} 5
+== es_F3_s1.log (before the layer-0 rigidity rule)
+F 3 starts [2003, 297445, 592887] H 880317 T 293439 tokens {0: 3, 1: 1, 2: 1, 3: 1} lat 4089.4 agg 8178.9 {'events': 2160, 'event_cycles': 1742, 'service_windows': 216, 'collisions': 0} {'fires': 2868, 'waits': 6} 6
+== es_F4_s1.log (before the layer-0 rigidity rule)
+F 4 starts [2003, 297445, 592887] H 1173756 T 293439 tokens {0: 4, 1: 1, 2: 1, 3: 1} lat 4089.4 agg 7156.5 {'events': 2520, 'event_cycles': 2031, 'service_windows': 252, 'collisions': 0} {'fires': 3346, 'waits': 7} 7
+== es_F5_s1.log (before the layer-0 rigidity rule)
+F 5 starts [2003, 297445, 592887] H 1467195 T 293439 tokens {0: 5, 1: 1, 2: 1, 3: 1} lat 4089.4 agg 6543.1 {'events': 2880, 'event_cycles': 2320, 'service_windows': 288, 'collisions': 0} {'fires': 3824, 'waits': 8} 8

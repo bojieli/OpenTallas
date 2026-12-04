@@ -859,7 +859,11 @@ def _admit_static_host(source, work, requested, wait, *args):
     """Run on the tree's host, inside an existing lease or an ordinary new scope."""
     work = Path(work)
     work.mkdir(parents=True, exist_ok=True)
-    threads = min(int(requested), len(os.sched_getaffinity(0)))
+    # FLEET-R3 12-03: the die-class PRE is admitted at once, so its 48-worker pools landed on a busy host whatever its load
+    # (epyc8 96 cores: 1-minute load 90 -> 250+, 5-minute 400, every waiting CTS stage held by the load cap).  Still admitted
+    # at once, but the pools take only the idle cores, never fewer than 16.
+    ncpu = len(os.sched_getaffinity(0))
+    threads = min(int(requested), ncpu, max(16, ncpu - int(os.getloadavg()[0])))
     env = os.environ.copy()
     fleet_state = Path("/var/tmp/ot-heavy")
     parent = env.get("OT_HEAVY_UNIT", "")
@@ -879,6 +883,9 @@ def _admit_static_host(source, work, requested, wait, *args):
         env.pop("OT_HEAVY_DIECLASS", None)
         env["OT_HEAVY_PRIO"] = "die"
     env["OT_RUN_THREADS"] = env["OT_HEAVY_THREADS"] = str(threads)
+    # FLEET-R3 12-03: the static PRE work dirs measure about 1 GB; undeclared it counted as a 60 GB die reservation and refused
+    # other publish jobs on its host
+    env.setdefault("OT_HEAVY_DISK_GB", "8")
     if env.get("OT_RESET_POOL_J", "").isdigit():
         env["OT_RESET_POOL_J"] = str(min(int(env["OT_RESET_POOL_J"]), threads))
     with tempfile.TemporaryDirectory(prefix="pre-admission-", dir=work) as tmp:
@@ -1028,7 +1035,10 @@ def dry_gen(cfg_text, die, item, kind, work_root, hub, gen_host, run_unit=True, 
     code = ("import sys,runpy;sys.path.insert(0,%r);sys.argv=['kit_wave.py','run-item',%r];"
             "runpy.run_path(%r,run_name='__main__')" % (str(HERE), str(jd / "spec.json"), str(HERE / "kit_wave.py")))
     with open(jd / "unit.log", "w") as lg:
-        p = subprocess.run([sys.executable, "-I", "-c", code], stdout=lg, stderr=subprocess.STDOUT, timeout=6 * 3600)
+        # FLEET-R3 12-03: a publish waits on this dry gen; its stages pass the load / thread caps (ot-run --crit; memory and disk
+        # floors unchanged) instead of queueing for hours behind kit stages.  OT_RUN_CRIT=0 by the caller keeps the queue.
+        p = subprocess.run([sys.executable, "-I", "-c", code], stdout=lg, stderr=subprocess.STDOUT, timeout=6 * 3600,
+                           env={"OT_RUN_CRIT": "1", **os.environ})
     try:
         res = json.loads((jd / "result.json").read_text())
     except (OSError, ValueError):

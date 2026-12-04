@@ -704,7 +704,7 @@ def move_lanes(t, sd, gs, near=30.0, budgets=None, root=None):
     """rigid lane moves (same orient): the lane, every clock / landing record of that lane (inst / name prefix),
     the end points of station rows on it, and the registers of those rows near the old lane box (hi rows: the
     per-lane stages >= gs only; the shared banks are re-sited by `sites`) move by the lane's delta."""
-    L = {h["inst"]: h for h in t["hard_cores"] if LN.search(h["inst"])}
+    L = {h["inst"]: h for h in t["hard_cores"]}          # lanes, and any other hard core named in sd (leaf_resite)
     D, old = {}, {}
     for inst, v in sd.items():
         h = L[inst]
