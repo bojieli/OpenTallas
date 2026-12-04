@@ -27,6 +27,7 @@ import physio as P  # noqa: E402
 import kitgeom as KG  # noqa: E402
 import hotspot_census as HC  # noqa: E402  (parse_cong, clusters, gcell_pitch)
 import drc_classify as DC  # noqa: E402  (iter_report)
+import registry as R  # noqa: E402
 
 GRT_PASS = 500            # the fleet's existing GRT rule
 DIEWIDE_FRAC = 0.25       # INTERFACE: > 25 % of gcells over
@@ -38,7 +39,7 @@ MASS_MIN = 1000
 SEAM_UM = 0.5             # macros closer than this abut
 NEAR_UM = 0.5             # a marker this close to a macro boundary is at its pins / view
 MAX_REGIONS = 24
-BUNDLE = ("tools/physloop/phys_classify.py", "tools/physloop/physio.py", "tools/physloop/kitgeom.py",
+BUNDLE = ("tools/physloop/registry.py", "tools/physloop/actions.json", "tools/physloop/phys_classify.py", "tools/physloop/physio.py", "tools/physloop/kitgeom.py",
           "tools/geom/hotspot_census.py", "tools/die_region_drt/drc_classify.py")
 
 
@@ -61,13 +62,14 @@ def find_files(kit, run_dir=""):
     logs = "run/logs/*/*/base/"
     reps = "run/reports/*/*/base/"
     for key, pats in (("grt_log", (logs + "5_1_grt.log", logs + "5_1_grt.tmp.log")),
-                      ("route_log", (logs + "5_2_route.log", logs + "5_2_route.tmp.log"))):
+                      ("route_log", (logs + "5_2_route.log", logs + "5_2_route.tmp.log")), ("flat_log", ("5_2_route.log", "drt.log"))):
         f[key] = ""
         for r in roots:
             c = _glob([r], *pats)
             if c:
                 f[key] = newest(c)
                 break
+    f["route_log"] = f["route_log"] or f.pop("flat_log")
     f["run_logs"] = _glob(roots, "run_grt.log", "run_route.log", "run_place.log")
     f["cong"] = ""
     for r in roots:
@@ -77,7 +79,7 @@ def find_files(kit, run_dir=""):
             break
     f["drc"], f["drc_iter"] = "", None
     for r in roots:
-        final = _glob([r], reps + "5_route_drc.rpt")
+        final = _glob([r], reps + "5_route_drc.rpt") or _glob([r], "5_route_drc.rpt", "drt_drc.rpt")
         its = _glob([r], reps + "5_route_drc.rpt-*.rpt")
         if final:
             f["drc"] = newest(final)
@@ -282,7 +284,7 @@ def top_nets(markers, bbox, n=12):
             c.update(m["nets"])
     hier = HC.hier_counts(c)
     named = [(k, v) for k, v in c.most_common() if not re.fullmatch(r"(net\d+|_\d+_)", k)]
-    return [k.replace("\\", "") for k, _ in named[:n]], hier.most_common(5)
+    return [k.replace("\\", "") for k, _ in named[:n]], hier.most_common(5), len(c)
 
 
 def cong_requests(req, files, summary, geo):
@@ -297,12 +299,14 @@ def cong_requests(req, files, summary, geo):
     frac = 0.0
     if geo["die"]:
         frac = hot / max(1.0, HC._area(geo["die"]) / (gx * gy))
+    # the router's report is capped (about 20000 markers): then only part of the logged overflow can be placed on the die
+    located = round(min(1.0, msum / max(1, summary["total"])), 3)
     req["sensor"].update(gcells_over=hot, gcells_over_frac=round(frac, 4), gcell_um=[round(gx, 3), round(gy, 3)],
-                         marker_overflow=msum, markers_capped=len(markers) >= 20000)
+                         marker_overflow=msum, markers_capped=located < 0.9, map_located_share=located)
     if frac > DIEWIDE_FRAC:
-        nets, hier = top_nets(markers, geo["die"])
+        nets, hier, n_nets = top_nets(markers, geo["die"])
         P.add_request(req, "CONG-DIEWIDE", {"bbox_um": list(geo["die"]), "between": [], "width_um": 0},
-                      {"overflow": summary["total"], "share": 1.0, "gcells_over_frac": round(frac, 3), "top_nets": nets, "top_hier": hier,
+                      {"overflow": summary["total"], "share": 1.0, "gcells_over_frac": round(frac, 3), "top_nets": nets, "top_hier": hier, "n_nets": n_nets,
                        "layers": {k: v["overflow"] for k, v in summary["by_layer"].items() if v["overflow"]}})
         return
     clusters, _ = HC.clusters(markers)
@@ -311,11 +315,13 @@ def cong_requests(req, files, summary, geo):
     covered = 0
     for s in spots[:MAX_REGIONS]:
         cls, region, ex = classify_spot(s, geo)
-        nets, hier = top_nets(markers, s["bbox"])
+        nets, hier, n_nets = top_nets(markers, s["bbox"])
         covered += s["ov"]
+        zero = sum(m["ov"] for m in markers if m["cap"] <= 0 and _inbox(s["bbox"], (m["x0"] + m["x1"]) / 2, (m["y0"] + m["y1"]) / 2))
         ev = {"overflow": s["ov"], "share": round(s["ov"] / msum, 3), "h": s["H"], "v": s["V"],
+              "ov_zero_capacity": round(min(1.0, zero / max(1, s["ov"])), 3),
               "layers": {k: v["overflow"] for k, v in summary["by_layer"].items() if v["overflow"]},
-              "layers_scope": "block total (the GRT markers carry no layer)", "top_nets": nets, "top_hier": hier}
+              "layers_scope": "block total (the GRT markers carry no layer)", "top_nets": nets, "top_hier": hier, "n_nets": n_nets}
         ev.update(ex)
         P.add_request(req, cls, region, ev)
     req["sensor"]["spots_share_covered"] = round(covered / msum, 3)
@@ -326,14 +332,18 @@ def cong_requests(req, files, summary, geo):
 
 # ------------------------------------------------------------------------------------------------ DRC
 def route_log_facts(files):
-    f = {"counts": [], "errors": [], "stop": "", "done": False}
+    f = {"counts": [], "errors": [], "stop": "", "done": False, "partial": None}
     logs = [files["route_log"]] if files["route_log"] else [p for p in files["run_logs"] if p.endswith("run_route.log")]
-    rx = re.compile(r"DRT-0199|\[ERROR|^Error:|OT_DRT_NO_PROGRESS|DRT-0198")
+    rx = re.compile(r"DRT-0199|\[ERROR|^Error:|OT_DRT_NO_PROGRESS|DRT-0198|% with \d+ violations")
     for p in logs:
         for ln in _lines(p, rx):
             m = re.search(r"DRT-0199\]\s+Number of violations = (\d+)", ln)
+            part = None if m else re.search(r"% with (\d+) violations", ln)
             if m:
                 f["counts"].append(int(m.group(1)))
+                f["partial"] = None
+            elif part:                       # inside an iteration that never ended
+                f["partial"] = int(part.group(1))
             elif "DRT-0198" in ln:
                 f["done"] = True
             elif "OT_DRT_NO_PROGRESS" in ln:
@@ -372,6 +382,9 @@ def marker_class(vtype, srcs, box, layer, geo, seams, macro_names):
     nets = [KG.norm(n) for k, n in srcs if k == "net"]
     if any(n in DC.PG_NETS for n in nets) and (any(n not in DC.PG_NETS for n in nets) or len(srcs) > len(nets)):
         return "DRC-PG"
+    # "Rect Only" is a landing-shape rule, not a wire against an abstract's obstruction or pin stub
+    if vtype.startswith("Rect"):
+        return ""
     insts = [KG.norm(n) for k, n in srcs if k == "inst"]
     if any(i in macro_names for i in insts):
         return "DRC-VIEW-PIN"
@@ -439,13 +452,14 @@ def falling(counts):
 
 
 def drc_requests(req, files, facts, geo, shapes):
-    macro_names = {m["name"] for m in geo["macros"]}
     seams = abutments(geo["macros"])
     markers = list(DC.iter_report(files["drc"])) if files["drc"] else []
+    macro_names = {m["name"] for m in geo["macros"]}
+    macro_names |= KG.hard_instances(req["kit"]["dir"], {n for m in markers for k, n in m[1] if k == "inst"} - macro_names)
     sensor = req["sensor"]
     sensor.update(markers_total=len(markers), by_rule=dict(collections.Counter("%s %s" % (m[0], m[3]) for m in markers).most_common(20)),
                   drc_report_iter=files["drc_iter"], iteration_counts=facts["counts"][-12:], stop=facts["stop"],
-                  last_count=facts["counts"][-1] if facts["counts"] else None, seams=len(seams))
+                  last_count=facts["partial"] if facts["partial"] is not None else facts["counts"][-1] if facts["counts"] else None, seams=len(seams))
     abort = [e for e in facts["errors"] if e["code"].startswith("DRT-")]
     if abort and not facts["stop"]:
         e = abort[0]
@@ -460,6 +474,15 @@ def drc_requests(req, files, facts, geo, shapes):
         return
     if not markers:
         n = sensor["last_count"]
+        if n is not None and n >= MASS_MIN:
+            ev = {"count": n, "share": 1.0, "markers": [], "falling": falling(facts["counts"]), "grt_overflow": sensor["overflow_total"]}
+            if sensor["overflow_total"] > GRT_PASS:
+                P.add_request(req, "DRC-MASS", {"bbox_um": [], "between": [], "width_um": 0}, ev)
+            else:
+                ev["why"] = ("route log counts %d violations, no DRC report was written, and GRT overflow %d is within the rule: "
+                             "neither markers nor a congestion map to place them" % (n, sensor["overflow_total"]))
+                P.add_request(req, P.UNCLASSIFIED, {"bbox_um": [], "between": [], "width_um": 0}, ev)
+            return
         if n == 0 or (n is None and not files["drc"]) or (files["drc"] and files["drc_iter"] is None and facts["done"]):
             if n:
                 P.add_request(req, P.UNCLASSIFIED, {"bbox_um": [], "between": [], "width_um": 0},
@@ -527,7 +550,7 @@ def drc_requests(req, files, facts, geo, shapes):
                 between = sorted({short(m["name"]) for i in it[:20] for m in geo["macros"]
                                   if _inbox(m["bbox"], i["bbox_um"][0], i["bbox_um"][1], 1.0)})[:3]
             nets = collections.Counter(n for i in it for n in re.findall(r"net:(\S+)", i["srcs"]))
-            ev = {"count": len(it), "share": round(len(it) / total, 3), "top_nets": [n for n, _ in nets.most_common(10)],
+            ev = {"count": len(it), "total": total, "share": round(len(it) / total, 3), "top_nets": [n for n, _ in nets.most_common(10)],
                   "nets": len(nets), "rules": dict(collections.Counter("%s %s" % (i["rule"], i["layer"]) for i in it).most_common(8)),
                   "shapes_probed": bool(shapes), "markers": it[:10]}
             if g.get("n_spots"):
@@ -543,8 +566,7 @@ def drc_requests(req, files, facts, geo, shapes):
 # ------------------------------------------------------------------------------------------------ one kit
 def pick_sensor(files, facts, grt):
     """what failed, from what the kit actually reached"""
-    drc_ran = bool(files["route_log"] or files["drc"] or facts["counts"] or facts["errors"])
-    if drc_ran and (files["drc"] or facts["counts"] or any(e["code"].startswith("DRT-") for e in facts["errors"])):
+    if files["drc"] or facts["counts"] or facts["partial"] is not None or any(e["code"].startswith("DRT-") for e in facts["errors"]):
         # a route older than the GRT log is from an earlier attempt
         rl, gl = facts.get("log", ""), (grt or {}).get("log", "")
         if rl and gl and grt["total"] > GRT_PASS and os.path.getmtime(gl) > os.path.getmtime(rl) + 60:
@@ -572,7 +594,7 @@ def classify(die, type_id, kit, run_dir="", shapes_file="", plan="", iter_=0, se
     stage = "route" if kind == "drt" else "grt"
     res = glob.glob(os.path.join(run_dir or kit, "run/results/*/*/base"))
     if res:
-        for n in (("5_route.odb", "5_2_route.odb", "5_1_grt.odb") if kind == "drt" else ("5_1_grt.odb", "4_cts.odb", "3_place.odb")):
+        for n in (("6_final.odb", "5_route.odb", "5_2_route.odb", "5_1_grt.odb") if kind == "drt" else ("5_1_grt.odb", "4_cts.odb", "3_place.odb")):
             c = os.path.join(res[0], n)
             if os.path.isfile(c) and os.path.getsize(c):
                 db = c
@@ -632,14 +654,21 @@ def run_remote(a, tools_root=None):
     """copy the stdlib tool bundle to the kit host, classify there (read-only on the kit), bring phys_request.json back"""
     root = tools_root or os.path.dirname(os.path.dirname(HERE))
     ssh = ["ssh", "-o", "ControlPath=none", "-o", "ConnectTimeout=10", a.host]
-    dest = scratch_of(a.host)
+    base = scratch_of(a.host)
+    sha = P.sha_obj([P.sha_file(os.path.join(root, f)) for f in BUNDLE])
+    dest = "%s/%s" % (base, sha)
     key = P.sha_obj([a.die, a.type, a.kit, a.run_dir])
-    out = "%s/out/%s" % (dest, key)
+    out = "%s/out/%s" % (base, key)
     tar = subprocess.Popen(["tar", "-C", root, "-cf", "-"] + list(BUNDLE), stdout=subprocess.PIPE)
-    subprocess.run(ssh + ["mkdir -p %s %s && tar --no-overwrite-dir -C %s -xf -" % (dest, out, dest)], stdin=tar.stdout, check=True, timeout=120)
+    tmp = "%s/.tmp-%s-$$" % (base, sha)
+    subprocess.run(ssh + ["mkdir -p %s %s && if [ -d %s ]; then cat >/dev/null; else mkdir %s && tar -C %s -xf - && { mv -T %s %s 2>/dev/null || true; }; fi; "
+                          "test -f %s/tools/physloop/phys_classify.py" % (base, out, dest, tmp, tmp, tmp, dest, dest)],
+                   stdin=tar.stdout, check=True, timeout=120)
     tar.wait()
     cmd = ["nice", "-n", "5", "python3", "-B", "%s/tools/physloop/phys_classify.py" % dest, "local", "--die", a.die, "--type", a.type,
            "--kit", a.kit, "--out", out, "--iter", str(a.iter), "--host-name", a.host, "--plan", a.plan]
+    if a.sensor != "auto":
+        cmd += ["--sensor", a.sensor]
     if a.run_dir:
         cmd += ["--run-dir", a.run_dir]
     if a.shapes:
@@ -685,6 +714,7 @@ def main(argv=None):
             if a.host_name:
                 req["kit"]["host"] = a.host_name
         apply_verdicts(req, load_verdicts(a.verdicts, a.type))
+        R.fill_actions(req)
     except (P.PhysError, subprocess.SubprocessError, ValueError) as e:
         print("phys_classify: %s" % e, file=sys.stderr)
         return 2

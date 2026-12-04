@@ -91,6 +91,26 @@ def instance_masters(kit, masters):
     return out
 
 
+def hard_instances(kit, names):
+    """which of these instance names are hard macros / hardened children in the kit netlist (master is not a std cell)"""
+    want = {norm(n) for n in names}
+    out = set()
+    if not want:
+        return out
+    rx = re.compile(r"^\s*([A-Za-z_]\w*)\s+(?:#\s*\([^;]*?\)\s*)?(\\\S+|[A-Za-z_][\w$]*)\s*\(")
+    for p in ("1_synth_odb.v",):
+        try:
+            f = open(os.path.join(kit, p), errors="replace")
+        except OSError:
+            continue
+        with f:
+            for ln in f:
+                m = rx.match(ln)
+                if m and norm(m.group(2)) in want and "ASAP7" not in m.group(1):
+                    out.add(norm(m.group(2)))
+    return out
+
+
 def macros_from_review(kit):
     rows = _read(os.path.join(kit, "review", "macros.tsv")).splitlines()
     out = []
@@ -103,8 +123,27 @@ def macros_from_review(kit):
     return out
 
 
+def kit_bases(kit):
+    """the kit directory and, for an ECO copy (.../eco*/x1), the kit it was copied from"""
+    out = [kit.rstrip("/")]
+    up = os.path.dirname(out[0])
+    if re.fullmatch(r"x\d+", os.path.basename(out[0])) and os.path.basename(up).startswith("eco"):
+        out.append(os.path.dirname(up))
+    return out
+
+
+def dump_die(path):
+    with open(path, errors="replace") as f:
+        for ln in f:
+            if ln.startswith("D\t"):
+                return tuple(map(float, ln.split("\t")[1:5]))
+    return None
+
+
 def macros_from_dump(kit):
     cands = sorted(glob.glob(os.path.join(kit, "smell_review", "*", "geom*.tsv")), key=os.path.getmtime, reverse=True)
+    # the item's own dump of this type, when the run directory was pruned
+    cands += glob.glob(os.path.join(kit, "..", "..", "geom", "geom.tsv"))
     for p in cands:
         out = []
         with open(p, errors="replace") as f:
@@ -165,6 +204,14 @@ def _mirror(x, y, w, h, orient):
 
 def load(kit):
     """-> {"die", "macros", "source", "faces": [{"owner", "face", "line", "pins": [coord along face]}]}"""
+    for base in kit_bases(kit):
+        g = _load(base)
+        if g["die"] or g["macros"]:
+            return g
+    return g
+
+
+def _load(kit):
     die = config_die(kit)
     lefs = kit_lefs(kit)
     macros, source = macros_from_review(kit), "review/macros.tsv"
@@ -172,6 +219,8 @@ def load(kit):
         macros, source = macros_from_dump(kit)
     if not macros:
         macros, source = macros_from_place(kit, lefs), "macro_place.tcl+macros/*.lef"
+    if not die and source.endswith(".tsv") and os.path.isfile(source):
+        die = dump_die(source)
     if not die:
         m = re.search(r'"die"\s*:\s*\[([^\]]*)\]', _read(os.path.join(kit, "review", "layout.json"))[:4000])
         if m:
