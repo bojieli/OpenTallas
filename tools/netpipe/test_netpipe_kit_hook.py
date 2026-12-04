@@ -19,6 +19,11 @@ GEN_PHYS = HERE.parent / "die_plan" / "gen_phys.py"
 FAKE_TOOL = r"""#!/bin/bash
 # KITDIR MODE OUTDIR
 K=$1; MODE=$2; O=$3
+if [ -f $K/tool_selfcheck ]; then     # the tool's own check failed: report written, DB renamed, rc 1
+  mkdir -p $O; echo bad > $O/netpipe.BADCLOCK.odb
+  echo '{"clock_check":{"bad_flops":2}}' > $O/netpipe_report.json; echo '{"bad":1}' > $O/netpipe_lag.json
+  echo '{"bad":1}' > $O/netpipe_state.json; echo x >> $K/tool_calls; exit 1
+fi
 echo "$MODE NP_DB=$(basename $NP_DB) NP_REPORT=${NP_REPORT:+$(basename $NP_REPORT)} NP_REQUEST=${NP_REQUEST:+set}" >> $K/tool_calls
 [ -f $K/tool_fail ] && exit 1
 [ -f $K/tool_noop ] && exit 0
@@ -27,17 +32,24 @@ mkdir -p $O
 echo '{"schema":"netpipe.lag.v1","stages":1}' > $O/netpipe_lag.json
 echo "{\"equivalence\":\"PENDING\",\"lane\":\"NETPIPE\",\"changes\":[{\"kind\":\"stage\",\"where\":\"$MODE\",\"cycles\":1}]}" > $O/EQUIVALENCE_PENDING.json
 echo '{}' > $O/netpipe_report.json
+echo '{}' > $O/netpipe_residue.json
 """
 
 FAKE_OPENROAD = r"""#!/bin/bash
-# measure: wns from KIT/wns_<db stem> (default 0), nfail rows from KIT/nfail
+# measure: wns / tns from KIT/wns_<db stem>, KIT/tns_<db stem>; by default netpipe.odb (the candidate) has the better TNS
 K=${ODB%/run/results/*}
 S=$(basename $ODB .odb)
 W=$(cat $K/wns_$S 2>/dev/null || echo 0)
-echo "OT_TT_SETUP_REPAIR measure TT setup wns $W tns -1000.00"
+case $S in
+  3_place) T=$(cat $K/tns_$S 2>/dev/null || echo -1000) ;;
+  3_place.np_candidate) T=$(cat $K/tns_$S 2>/dev/null || echo -10) ;;
+  *) T=$(( ${W%.*} * 10 )) ;;
+esac
+echo "OT_TT_SETUP_REPAIR measure TT setup wns $W tns $T"
 n=$(cat $K/nfail 2>/dev/null || echo 3)
 for i in $(seq 1 $n); do printf 'E\tp%s\t%s\n' $i $W; done > $OT_TT_PATH_DUMP
 """
+
 
 # the runner's shape the patch needs, and its make-like behaviour (existing stage files are not remade)
 FAKE_RUNNER = r"""#!/bin/bash
@@ -277,10 +289,36 @@ def test_iteration_is_bounded_and_keeps_every_pass(kit, src):
     assert grt_rows(kit)[-1][6].startswith("stop:NP_MAXITER") and grt_rows(kit)[-1][5] == "3"
 
 
-def test_iteration_stops_on_no_shrink(kit, src):
-    drive(kit, src, [-200, -200, -200], nfail=5, maxiter=5)
-    assert len(calls(kit)) == 2
-    assert grt_rows(kit)[-1][6].startswith("stop:NO-SHRINK")
+def test_iteration_without_gain_restores_the_previous_db(kit, src):
+    drive(kit, src, [-200, -200, -200, -200], nfail=5, maxiter=5)
+    assert len(calls(kit)) == 2                                       # post, iter; no second iteration
+    assert (base(kit) / "3_place.odb").read_text() == "fp\nplaced\npost 1\n"
+    assert [x for x in runs(kit) if "inner=0" in x] == ["grt inner=0 resume=cts"] * 3
+    text = (kit / "netpipe_iters.tsv").read_text()
+    assert "iter:NO-GAIN (previous pass wns=-200.0 tns=-2000.0 nfail=5; this pass wns=-200.0" in text
+    assert (kit / "netpipe_iters.tsv").read_text().splitlines()[-1].split("\t")[6].startswith("stop:NO-SHRINK")
+    assert json.loads((kit / "netpipe_lag.json").read_text())["stages"] == 1
+
+
+@pytest.mark.parametrize("cand_wns,cand_tns", [(-150, -1000), (-60, -1200)])
+def test_post_without_gain_keeps_the_original_db(kit, src, cand_wns, cand_tns):
+    setup(kit, src)                                                   # a better WNS alone is not a gain
+    (kit / "wns_3_place").write_text("-150")
+    (kit / "wns_3_place.np_candidate").write_text(str(cand_wns))
+    (kit / "tns_3_place.np_candidate").write_text(str(cand_tns))
+    assert pre(kit) == 0
+    assert (base(kit) / "3_place.odb").read_text() == "fp\nplaced\n" and not N.placed_changed(str(kit))
+    assert not (kit / "netpipe_lag.json").exists() and not (kit / "resume.json").exists()
+    assert not list(base(kit).glob("*np_candidate*")) and (kit / "netpipe_residue.json").exists()
+    row = [ln for ln in (kit / "netpipe_iters.tsv").read_text().splitlines() if "NO-GAIN" in ln][0]
+    assert "before wns=-150.0 tns=-1000.0" in row and "netpipe wns=%.1f tns=%.1f" % (cand_wns, cand_tns) in row
+    assert pre(kit) == 0 and len(calls(kit)) == 1                     # not tried again on the same DB
+    assert N.route_held(str(kit)) is False
+
+
+def test_fewer_failing_endpoints_is_a_gain():
+    assert N.gain({"tns": -5, "nfail": 2}, {"tns": -5, "nfail": 3})
+    assert not N.gain({"wns": -1, "tns": None, "nfail": None}, {"wns": -9, "tns": -5, "nfail": 3})
 
 
 def test_iteration_stops_at_target(kit, src):
@@ -403,7 +441,7 @@ STOP_OPENROAD = r"""#!/bin/bash
 K=${ODB%/run/results/*}
 W=$(cat $K/wns_orig)
 if grep -q '^post' $ODB; then W=$(cat $K/wns_new); fi
-echo "OT_TT_SETUP_REPAIR measure TT setup wns $W tns -1000.00"
+echo "OT_TT_SETUP_REPAIR measure TT setup wns $W tns $(( W * 10 ))"
 printf 'E\tp\t%s\n' $W > $OT_TT_PATH_DUMP
 """
 
@@ -415,15 +453,15 @@ def test_post_place_stop_enters_netpipe_first(kit, src, tmp_path, new, goes_on):
     (kit / "postplace_setup_stop.on").write_text("-300\n")
     (kit / "wns_orig").write_text("-500")
     (kit / "wns_new").write_text(str(new))
-    assert pre(kit) == 100 and len(calls(kit)) == 1
+    assert pre(kit) == (100 if goes_on else 0) and len(calls(kit)) == 1
     text = (kit / "netpipe_iters.tsv").read_text()
-    assert "post:inserted" in text and "%.1f" % new in text
+    assert "%.1f" % new in text
     flag = float((kit / "postplace_setup_stop.on").read_text())
-    if new < -300 and goes_on:
+    if goes_on and new < -300:
         assert flag < -1e8 and "residue shrank: on to CTS" in text
     else:
         assert flag == -300                                          # at or above the stop it passes by itself; else it ends there
-        assert ("residue not shrunk" in text) == (not goes_on)
+    assert ("residue not shrunk" in text) == (not goes_on) and ("NO-GAIN" in text) == (not goes_on)
 
 
 def test_post_place_stop_unchanged_when_netpipe_off(kit, src, monkeypatch):
@@ -441,3 +479,26 @@ def test_post_place_stop_stays_when_nothing_is_inserted(kit, src):
     assert pre(kit) == 0
     assert (kit / "postplace_setup_stop.on").read_text() == "-300\n"
     assert "residue not shrunk" in (kit / "netpipe_iters.tsv").read_text()
+
+
+def test_failed_self_check_keeps_the_original_db(kit, src):
+    setup(kit, src, prior_fail=True)
+    (kit / "tool_selfcheck").write_text("")
+    assert pre(kit) == 0
+    assert (base(kit) / "3_place.odb").read_text() == "fp\nplaced\n"
+    assert not N.placed_changed(str(kit)) and not (kit / "netpipe_lag.json").exists()
+    assert not (kit / "netpipe" / "np" / "netpipe_state.json").exists()
+
+
+def test_failed_iteration_leaves_the_earlier_records_in_force(kit, src):
+    setup(kit, src, prior_fail=True)
+    pre(kit)
+    db, lag = (base(kit) / "3_place.odb").read_text(), (kit / "netpipe" / "np" / "netpipe_lag.json").read_text()
+    (base(kit) / "5_1_grt.odb").write_text("x")
+    (kit / "wns_5_1_grt").write_text("-300")
+    (kit / "tool_selfcheck").write_text("")
+    assert N.end(str(kit), "grt", 6, "") == 0
+    assert (base(kit) / "3_place.odb").read_text() == db
+    assert (kit / "netpipe" / "np" / "netpipe_lag.json").read_text() == lag
+    assert json.loads((kit / "netpipe_lag.json").read_text()) == json.loads(lag)
+    assert list((kit / "netpipe" / "np").glob("failed_*/netpipe_report.json"))

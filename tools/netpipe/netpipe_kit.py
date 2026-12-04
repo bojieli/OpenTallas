@@ -6,6 +6,10 @@ the type already failed setup) | pre (also before global placement); unset / 0 =
 routed TT setup is below the target the kit is run again from CTS on a new placed DB (mode iter), bounded by NP_MAXITER.  No gate
 of its own: a tool failure keeps the original DB and the flow goes on.
 
+No gain, no change: netpipe.odb is swapped in only if the kit's own measurement shows a better TNS or fewer failing
+endpoints (post: on netpipe.odb before the swap; iter: against the previous pass at the same stage, else the previous DB is
+restored and rebuilt).  Rows NO-GAIN in netpipe_iters.tsv carry both measurements.
+
 Existing rules it keeps: a placed DB netpipe changed never enters detailed route without a rendered-review verdict naming its
 sha256 (netpipe_odb=) in hub lanes/GEOM-REVIEW.md -- a route goal runs through GRT, then stops (WAIT-VISUAL-NETPIPE, exit 78).
 The post-place setup stop: with netpipe on the kit enters post mode first; a netpiped DB still below the stop goes on to CTS only
@@ -200,10 +204,10 @@ def iter_state(kit):
     return read_json(os.path.join(kit, "netpipe", "iter_state.json"), None) or {"pass": 0, "prev": None}
 
 
-def measure(kit, stage):
+def measure(kit, stage, name=None):
     """TT setup of a stage DB in the kit's own frame (tt_setup_repair.tcl measure mode, read only). -> dict(wns, tns, nfail, db)"""
     conf = conf_of(kit)
-    db = os.path.join(base_dir(kit), STAGE_DB[stage])
+    db = os.path.join(base_dir(kit), name or STAGE_DB[stage])
     res = {"stage": stage, "db": os.path.basename(db), "wns": None, "tns": None, "nfail": None}
     tcl = os.path.join(kit, "tt_setup_repair.tcl")
     if "OT_TT_PATH_DUMP" not in read_text(tcl):          # an older kit copy cannot list endpoints: one frame for wns and count
@@ -212,7 +216,8 @@ def measure(kit, stage):
         return res
     out = os.path.join(kit, "netpipe")
     os.makedirs(out, exist_ok=True)
-    dump = os.path.join(out, "meas_%s.tsv" % stage)
+    tag = stage if not name else os.path.splitext(name)[0]
+    dump = os.path.join(out, "meas_%s.tsv" % tag)
     if os.path.exists(dump):
         os.remove(dump)
     env = dict(os.environ, OT_TT_SETUP_MEASURE="1", ODB=db, OT_TT_PATH_DUMP=dump, OT_TT_PATH_N=str(PATH_N))
@@ -220,7 +225,7 @@ def measure(kit, stage):
         env["OT_POSTPLACE_WORST"] = "1"
     if stage == "grt":
         env["OT_TT_SETUP_RC"] = "grt"
-    logf = os.path.join(out, "meas_%s.log" % stage)
+    logf = os.path.join(out, "meas_%s.log" % tag)
     with open(logf, "w") as f:
         subprocess.run(["openroad", "-exit", tcl], env=env, stdout=f, stderr=subprocess.STDOUT)
     m = re.findall(r"OT_TT_SETUP_REPAIR\s+measure\s+TT setup wns\s+(-?[0-9.eE+]+)(?:\s+tns\s+(-?[0-9.eE+]+))?", read_text(logf))
@@ -272,7 +277,29 @@ def publish(kit, signoff_dir=None):
                 write_json(os.path.join(os.path.abspath(d), name), doc)
 
 
-def apply_stage(kit, which, tool_mode, report=None):
+def set_aside(out, before, why):
+    """the records and state a rejected tool run wrote move to out/<why>_<n>/; the ones of the DB in the kit stay in force"""
+    dst = os.path.join(out, "%s_%d" % (why, time.time_ns()))
+    for name in RECORDS + ("netpipe_state.json",):
+        path = os.path.join(out, name)
+        if os.path.isfile(path):
+            os.makedirs(dst, exist_ok=True)
+            os.replace(path, os.path.join(dst, name))
+        if name in before:
+            with open(path, "wb") as f:
+                f.write(before[name])
+
+
+def snapshot(out):
+    got = {}
+    for name in RECORDS + ("netpipe_state.json",):
+        if os.path.isfile(os.path.join(out, name)):
+            with open(os.path.join(out, name), "rb") as f:
+                got[name] = f.read()
+    return got
+
+
+def apply_stage(kit, which, tool_mode, report=None, judge=None):
     """run the inserter on the ORIGINAL DB of stage `which` (pre: 2_floorplan, post/iter: 3_place) and swap the result in.
     -> True when the kit's DB changed.  Any failure leaves the DB as it was."""
     conf = conf_of(kit)
@@ -301,6 +328,7 @@ def apply_stage(kit, which, tool_mode, report=None):
         log("ERROR %s carries netpipe stages but %s is not in this kit: nothing inserted (stages are never stacked)" % (db, orig))
         return False
     os.makedirs(out, exist_ok=True)
+    before = snapshot(out)                               # the records and state of the DB now in the kit
     new = os.path.join(out, "netpipe.odb")
     if os.path.exists(new):
         os.replace(new, new + ".prev")
@@ -319,11 +347,19 @@ def apply_stage(kit, which, tool_mode, report=None):
     logf = os.path.join(kit, "netpipe", "%s_p%d.log" % (tool_mode, iter_state(kit)["pass"]))
     with open(logf, "w") as f:
         rc = subprocess.run(["bash", tool, kit, tool_mode, out], env=env, stdout=f, stderr=subprocess.STDOUT).returncode
-    if rc not in (0, 3):
+    if rc not in (0, 3):                                 # includes a failed self-check of the tool (clock / reset reached)
+        set_aside(out, before, "failed")
         log("ERROR netpipe_run.sh %s rc %d (%s): %s kept, flow continues" % (tool_mode, rc, logf, os.path.basename(db)))
         return False
     if not os.path.isfile(new) or filecmp.cmp(new, db, shallow=False) or filecmp.cmp(new, orig, shallow=False):
         log("%s: nothing to do (rc %d, %s)" % (tool_mode, rc, logf))
+        return False
+    if judge and not judge(new):                         # added latency with no measured gain is not kept
+        residue = os.path.join(out, "netpipe_residue.json")
+        if os.path.isfile(residue):
+            shutil.copy(residue, os.path.join(kit, "netpipe_residue.json"))
+        set_aside(out, before, "nogain")
+        log("%s: NO-GAIN, %s kept" % (tool_mode, os.path.basename(db)))
         return False
     text = read_text(sdc)
     if not applied(sdc, which):
@@ -455,31 +491,49 @@ def restore_stop(kit):
         os.remove(keep)
 
 
-def shrunk(new, old):
-    """fewer failing endpoints or a better WNS (the rule between iterations too)"""
-    return (None not in (new.get("wns"), old.get("wns")) and new["wns"] > old["wns"]) or (
-        None not in (new.get("nfail"), old.get("nfail")) and new["nfail"] < old["nfail"])
+def gain(new, old):
+    """in the kit's own measurement: TNS better or fewer failing endpoints (a better WNS alone is not a gain)"""
+    return any(None not in (new.get(k), old.get(k)) and better(new[k], old[k])
+               for k, better in (("tns", lambda a, b: a > b), ("nfail", lambda a, b: a < b)))
 
 
-def after_insert(kit, before, changed):
-    """the kit's post-place stop (flag file, read by run_kit.sh) against the measurement on netpipe.odb: still below it and
-    the residue shrank -> this DB goes on to CTS (the flag value is set aside, kept in netpipe/); else the stop ends the kit."""
-    after = in_container(kit, "measure", ["place"]) or {} if changed else before
-    if changed:
-        iters_row(kit, "place", after, "post:inserted")
+def text_of(m):
+    return "wns=%s tns=%s nfail=%s" % tuple("?" if m.get(k) is None else m[k] for k in ("wns", "tns", "nfail"))
+
+
+def post_insert(kit, before):
+    """post mode: netpipe.odb is measured as the kit measures its placed DB BEFORE it is swapped in -> True when swapped.
+    Post-place stop (flag file read by run_kit.sh): a gaining DB still below it goes on to CTS (the flag value is set aside,
+    kept in netpipe/); with nothing kept the stop ends the kit, residue in netpipe_residue.json."""
+    after = {}
+
+    def judge(candidate):
+        stem = os.path.join(base_dir(kit), "3_place.np_candidate")
+        shutil.copyfile(candidate, stem + ".odb")
+        shutil.copyfile(os.path.join(base_dir(kit), "3_place.sdc"), stem + ".sdc")
+        try:
+            after.update(in_container(kit, "measure", ["place", "3_place.np_candidate.odb"]) or {})
+        finally:
+            os.remove(stem + ".odb")
+            os.remove(stem + ".sdc")
+        if gain(after, before):
+            return True
+        iters_row(kit, "place", after, "post:NO-GAIN netpipe.odb rejected, original kept (before %s; netpipe %s)" % (text_of(before), text_of(after)))
+        with open(os.path.join(kit, "netpipe", "post_nogain"), "w") as f:
+            f.write(odb_sha(kit))
+        return False
+    changed = apply_stage(kit, "post", "post", judge=judge)
     stop = stop_ps(kit)
-    if stop is None or after.get("wns") is None or not after["wns"] < stop:
-        return
-    if changed and shrunk(after, before):
-        os.makedirs(os.path.join(kit, "netpipe"), exist_ok=True)
-        shutil.copy2(os.path.join(kit, "postplace_setup_stop.on"), os.path.join(kit, "netpipe", "postplace_setup_stop.on.orig"))
-        write_text(os.path.join(kit, "postplace_setup_stop.on"), "-1000000000\n")
-        iters_row(kit, "place", after, "post:below stop %g, residue shrank: on to CTS" % stop)
-        return
-    residue = os.path.join(kit, "netpipe", "np", "netpipe_residue.json")
-    if os.path.isfile(residue):
-        shutil.copy(residue, os.path.join(kit, "netpipe_residue.json"))
-    iters_row(kit, "place", after, "stop:below stop %g, residue not shrunk (netpipe_residue.json)" % stop)
+    if changed:
+        iters_row(kit, "place", after, "post:inserted (before %s)" % text_of(before))
+        if stop is not None and after.get("wns") is not None and after["wns"] < stop:
+            os.makedirs(os.path.join(kit, "netpipe"), exist_ok=True)
+            shutil.copy2(os.path.join(kit, "postplace_setup_stop.on"), os.path.join(kit, "netpipe", "postplace_setup_stop.on.orig"))
+            write_text(os.path.join(kit, "postplace_setup_stop.on"), "-1000000000\n")
+            iters_row(kit, "place", after, "post:below stop %g, residue shrank: on to CTS" % stop)
+    elif stop is not None and before.get("wns") is not None and before["wns"] < stop:
+        iters_row(kit, "place", before, "stop:below stop %g, residue not shrunk (netpipe_residue.json)" % stop)
+    return changed
 
 
 def pre_run(kit, goal, mem, cpus, runner):
@@ -520,6 +574,9 @@ def pre_run(kit, goal, mem, cpus, runner):
         if applied(os.path.join(base, "3_place.sdc"), "post"):
             log("post: 3_place.odb already carries netpipe stages")
             return 0
+        if read_text(os.path.join(kit, "netpipe", "post_nogain")) == odb_sha(kit):
+            log("post: this placed DB already had NO-GAIN, kept as it is")
+            return 0
         why = "previous setup failure" if conf["prior_fail"] or conf.get("request") else None
         m = in_container(kit, "measure", ["place"]) or {}
         if why is None and m.get("wns") is not None and m["wns"] < conf["target_ps"]:
@@ -531,9 +588,7 @@ def pre_run(kit, goal, mem, cpus, runner):
             return 0
         log("post: entered, " + why)
         restore_stop(kit)
-        changed = apply_stage(kit, "post", "post")
-        after_insert(kit, m, changed)
-        if changed:
+        if post_insert(kit, m):
             resume_at(kit, "cts")
             return 100
     except Exception as exc:
@@ -605,6 +660,39 @@ def latest_stage(kit, goal, rc, signoff_dir):
     return None
 
 
+def save_before_iteration(kit):
+    base, np_dir = base_dir(kit), os.path.join(kit, "netpipe")
+    for ext in (".odb", ".sdc"):
+        shutil.copy2(os.path.join(base, "3_place" + ext), os.path.join(base, "3_place.iter_prev" + ext))
+    keep = os.path.join(np_dir, "iter_prev")
+    os.makedirs(keep, exist_ok=True)
+    got = snapshot(os.path.join(np_dir, "np"))
+    for name in RECORDS + ("netpipe_state.json",):
+        if os.path.exists(os.path.join(keep, name)):
+            os.remove(os.path.join(keep, name))
+        if name in got:
+            with open(os.path.join(keep, name), "wb") as f:
+                f.write(got[name])
+
+
+def revert_iteration(kit):
+    """the DB, records and state of the pass before the iteration that gained nothing"""
+    base, np_dir = base_dir(kit), os.path.join(kit, "netpipe")
+    for ext in (".sdc", ".odb"):
+        shutil.copyfile(os.path.join(base, "3_place.iter_prev" + ext), os.path.join(base, "3_place%s.np_tmp" % ext))
+        os.replace(os.path.join(base, "3_place%s.np_tmp" % ext), os.path.join(base, "3_place" + ext))
+    out = os.path.join(np_dir, "np")
+    set_aside(out, snapshot(os.path.join(np_dir, "iter_prev")), "nogain")
+    if not placed_changed(kit):                          # the iteration was the first insertion: nothing is netpiped now
+        if os.path.exists(os.path.join(np_dir, "swapped_np")):
+            os.remove(os.path.join(np_dir, "swapped_np"))
+        for d in (np_dir, kit, base):
+            for name in RECORDS:
+                if os.path.isfile(os.path.join(d, name)):
+                    os.replace(os.path.join(d, name), os.path.join(d, name + ".reverted"))
+    publish(kit)
+
+
 def end(kit, goal, rc, signoff_dir):
     """-> 100: a new placed DB is in and the runner must run again from CTS; else 0"""
     kit = os.path.abspath(kit)
@@ -620,6 +708,8 @@ def end(kit, goal, rc, signoff_dir):
         iters_row(kit, (m or {}).get("stage", "-"), m or {}, "stop:" + why)
         log("iteration ends: %s (pass %d, rc %s)" % (why, st["pass"], rc))
         return 0
+    if st.get("final"):
+        return stop("NO-SHRINK of the failing set: previous DB restored and rebuilt, residue in netpipe_residue.json")
     if int(rc) in (130, 137, 143):
         return stop("run killed")
     m = latest_stage(kit, goal, int(rc), signoff_dir)
@@ -631,13 +721,20 @@ def end(kit, goal, rc, signoff_dir):
         return stop("%s TT setup not measured" % m["stage"], m)
     if m["wns"] >= conf["target_ps"]:
         return stop("setup at target", m)
+    p = st["prev"]
+    if p and p["stage"] == m["stage"] and not gain(m, p):
+        iters_row(kit, m["stage"], m, "iter:NO-GAIN (previous pass %s; this pass %s): previous DB restored" % (text_of(p), text_of(m)))
+        revert_iteration(kit)
+        d = archive(kit, st["pass"], goal)
+        write_json(os.path.join(kit, "netpipe", "iter_state.json"), dict(st, **{"pass": st["pass"] + 1, "final": True}))
+        resume_at(kit, "cts", netpipe_pass=st["pass"] + 1)
+        log("iteration without gain: rerun from CTS on the previous placed DB; evidence in %s" % d)
+        return 100
     if st["pass"] >= conf["maxiter"]:
         return stop("NP_MAXITER %d reached, residue in netpipe/np/netpipe_residue.json" % conf["maxiter"], m)
-    p = st["prev"]
-    if p and p["stage"] == m["stage"] and not shrunk(m, p):
-        return stop("NO-SHRINK of the failing set, residue in netpipe/np/netpipe_residue.json", m)
     if m["db"] == "?":
         return stop("no routed DB for the tool", m)
+    save_before_iteration(kit)
     if not apply_stage(kit, "post", "iter", report=os.path.join(base_dir(kit), m["db"])):
         return stop("netpipe iter added nothing", m)
     iters_row(kit, m["stage"], m, "iter")
@@ -685,7 +782,7 @@ def main(argv=None):
     if cmd == "end":
         return finish(a[0], a[1], a[2], a[3] if len(a) > 3 else "")
     if cmd == "measure":
-        write_json(os.path.join(os.path.abspath(a[0]), "netpipe", "last_measure.json"), measure(a[0], a[1]))
+        write_json(os.path.join(os.path.abspath(a[0]), "netpipe", "last_measure.json"), measure(a[0], a[1], a[2] if len(a) > 2 else None))
         return 0
     if cmd == "patch-runner":
         sys.stdout.write(patch_runner(read_text(a[0])))
