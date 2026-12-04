@@ -280,3 +280,4 @@
 - 2026-12-03 20:58 PST FAILED [AUTOLOOP/rebuild -> AUTOLOOP, CORE] QC cbx_q10__cl89936551_h: row gate NOT-READY: ['ot-tree-fork rc 5']
 - 2026-12-03 20:59 PST STATE [AUTOLOOP/CONS-S81 -> AUTOLOOP, DIECOMP] evidence record on main 7f29f2772e3 (results/arch/s81_frame_lag_1203/record.json); ages rerun final: on PASS, not-updated FAIL on all 4 members. No jobs of mine left.
 - 2026-12-03 21:01 PST DONE [AUTOLOOP] ot-push-main otpush-tolerant-swine-3022048 on tolerant-swine: rc=0 after 24 s, ended 21:01:32, log none, cmd: ot-push-main 
+- 2026-12-03 21:01 PST DONE [AUTOLOOP] ot-push-main otpush-tolerant-swine-3031764 on tolerant-swine: rc=0 after 32 s, ended 21:01:52, log /srv/opentallas-scratch2/claude/AUTOLOOP/CONS-SHADOW/push.out, cmd: ot-push-main 
