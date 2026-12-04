@@ -173,11 +173,11 @@ def apply_script(tree, adapter, request, out_rel, jobdir):
         "cd %s || exit 90" % Q(str(tree)),
         "git fetch -q origin && git checkout -q -f --detach origin/main || exit 90",
         # a lag table left by an earlier type's apply is not this one's input (nothing here is ever pushed from this tree)
-        "git clean -q -f -- 'physical/die_plan/*/autoloop_lag.json'",
+        "git clean -q -f -- 'physical/die_plan/*/autoloop_lag.json' 'physical/die_plan/*/die_lock.json'",
         "rm -rf %s; mkdir -p %s" % (Q(str(out)), Q(str(out))),
         run, "rc=$?",
         "cp -a %s/. %s/" % (Q(str(out)), Q(str(jobdir))),
-        "for f in physical/die_plan/*/autoloop_lag.json; do [ -f $f ] && cp $f %s/autoloop_lag.json; done" % Q(str(jobdir)),
+        "for f in physical/die_plan/*/autoloop_lag.json physical/die_plan/*/die_lock.json; do [ -f $f ] && cp $f %s/; done" % Q(str(jobdir)),
         "exit $rc", ""])
     (jobdir / "apply.sh").write_text(inner)
     return "mkdir -p %s\nflock %s.lock bash %s\n" % (Q(str(tree.parent)), Q(str(tree)), Q(str(jobdir / "apply.sh")))

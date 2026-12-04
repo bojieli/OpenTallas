@@ -10355,6 +10355,9 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
         # setup; a row + POST_CTS hook only where the capture edge alone does not give it (cland_fclk_target.py)
         import cland_fclk_target
         cland_fclk_target.emit(P, tn, land_slots, kd, unit_ps=LIB_TIME_UNIT_PS)
+        # CLAND-FCLK-SLEW 12-03: static plan precheck of the hard-landing forwarded clocks + the fail-closed post-CTS slew check
+        import cland_fclk_slew
+        cland_fclk_slew.emit(land_slots, kd)
     if land_slots is not None:                  # face_guard reads it beside pins.json (count-aligned landing rings)
         (kd / "land_slots.json").write_text(json.dumps(land_slots, indent=1) + "\n")
     port_pins = port_bind_pin_records(P, tn, pins, bump_ports)
