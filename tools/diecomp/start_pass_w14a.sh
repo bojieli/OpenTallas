@@ -8,7 +8,7 @@ SRC=/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w14a_1130
 B=$SRC/physical/die_plan/s81_head/prep/NF15f/prep_r18w14a_int_1130
 M=/srv/opentallas-scratch2/claude/DIE-INTEG-1201/HEADSTART/run/provider_v3_1201/mesh_map/hd_mesh.json.gz
 OUT=${1:-$ST/repro_w14a}
-/usr/bin/time -v python3 -B ${TOOLS:-$ST/pass_tree/tools}/diecomp/start_pass.py \
+/usr/bin/time -v python3 -B ${TOOLS:-$(cd "$(dirname "$0")/.." && pwd)}/diecomp/start_pass.py \
   --plan $B/source_plan.json --sidecar $B/source_sidecar.json --repo-root $SRC \
   --stages $R/in/start_stages_w6c.json \
   --arr TT=$R/r22b/arr/proof/tap_arrivals_TT.json --arr FF=$R/r22b/arr/proof/tap_arrivals_FF.json \
