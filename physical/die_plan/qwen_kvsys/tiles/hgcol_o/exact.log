@@ -1,0 +1,4 @@
+HGCOL_O MUT=0 cycles=1999 mismatches=0 thru=0 nonzero=15832 PASS
+HGCOL_O MUT=1 cycles=1999 mismatches=990 thru=0 nonzero=15832 FAIL
+HGCOL_O MUT=2 cycles=1999 mismatches=1979 thru=0 nonzero=15832 FAIL
+EXACT-GATE PASS
