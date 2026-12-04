@@ -57,11 +57,31 @@ CAL_REF_RECORD = ROOT / 'results/rtl/kv_img_mu833_1203_f5link'   # record the co
 
 
 def adjust_calib(cal):
-    """rec mode: the committed reference offsets, with the face visibility / complete slots moved by exactly the change of
-    the record's own result-visible edge (link_check.json result_visible); every other offset is unchanged"""
-    rv = lambda r: json.loads((r / 'link_check.json').read_text())['result_visible']
-    d = rv(REC) - rv(CAL_REF_RECORD)
-    return {k: {n: (v + d if n in ('vis', 'cpl') else v) for n, v in c.items()} for k, c in cal.items()}, d
+    """Move the expected slots only when the committed record says they moved."""
+    from qwen_split.qc_prog_roms import l_pattern
+
+    def slots(record):
+        pair = json.loads((record / 'link/pair_calendar.json').read_text())
+        starts = {'L0': (1, pair['program']['layers'][0]['start']), 'L': (0, 0)}
+        kvw = {}
+        for name, (segment, start) in starts.items():
+            pattern = l_pattern(pair['messages'], segment, start, pair['die_stages'], 8)
+            words = sorted((cycle, arg & 3) for cycle, kind, arg in pattern if kind == 3)
+            if not words or words != [(words[0][0] + bit, bit) for bit in range(4)]:
+                raise ValueError(f'{name}: malformed compiled KVSLOT group: {words}')
+            kvw[name] = words[0][0]
+        visible = json.loads((record / 'link_check.json').read_text())['result_visible']
+        return kvw, visible
+
+    old_kvw, old_visible = slots(CAL_REF_RECORD)
+    new_kvw, visible = slots(REC)
+    dvis = visible - old_visible
+    adjusted = {}
+    for kind, offsets in cal.items():
+        if offsets['kvw'] != old_kvw[kind]:
+            raise ValueError(f'{kind}: baseline calibration disagrees with the committed KVSLOT')
+        adjusted[kind] = dict(offsets, kvw=new_kvw[kind], vis=offsets['vis'] + dvis, cpl=offsets['cpl'] + dvis)
+    return adjusted, dvis
 
 
 def control_witness(man, ev):
