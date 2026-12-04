@@ -48384,7 +48384,8 @@
      "OT_PG_DIE_PHASE": "1",
      "OT_PG_TRACK_TRUTH": "1",
      "OT_PG_PIN_CHECK": "warn",
-     "OT_CLAND_STRIP_DENS": "1.0"
+     "OT_CLAND_STRIP_DENS": "1.0",
+     "OT_GRT_LAYER_ADJ": "0"
     },
     "slw_hc1__cl3449ea95": {
      "OT_GRT_TRANSITION_MODE": "edge_outline",
