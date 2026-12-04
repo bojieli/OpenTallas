@@ -598,3 +598,4 @@
 - 2026-12-04 05:09 PST HOST-DOWN epyc8 since 12-04 13:07 UTC: timeout
 - 2026-12-04 05:13 PST HOST-UP epyc8 after 5 min
 - 2026-12-04 05:13 PST HOST-UP epyc8 after 6 min
+- 2026-12-04 08:30 PST HOST-DOWN epyc13 since 12-04 16:28 UTC: Timeout, server 84.32.189.120 not responding.
