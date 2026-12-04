@@ -91,15 +91,16 @@ def control_witness(man, ev):
     seq_p = man['compute_include']['D2D_TOKEN_PERIOD']; face_p = man['face_T_end']
     if face_p == seq_p: return None
     tok = [c for c, lay in ev['SCS'] if lay == '0']
-    first = min(tok[0] + seq_p, tok[0] + face_p)
+    first = tok[0] + min(seq_p, face_p) if tok else None
     ff = next(((c, b) for c, b in ev['FF'] if set(b) != {'0'}), None)
     names = 'boot prog cal emb prov_q rp head_tx head_mux armed go mu_hc obs_q cs face'.split()
-    return dict(face_T_end=face_p, sequencer_period=seq_p, first_token_seq_start=tok[0], first_mismatch_edge=first,
-                mismatch_is='sequencer start with no T flag' if seq_p < face_p else 'T flag with no sequencer start',
+    mismatch = 'sequencer start with no T flag' if seq_p < face_p else 'T flag with no sequencer start'
+    return dict(face_T_end=face_p, sequencer_period=seq_p, first_token_seq_start=tok[0] if tok else None,
+                first_mismatch_edge=first, mismatch_is=mismatch if tok else 'first sequencer token start missing',
                 sequencer_token_starts=tok[:3], face_token_starts=[c for c, in ev['TGO']][:3],
                 face_fault_edge=ff[0] if ff else None, face_fault_bits=[n for n, b in zip(names, ff[1]) if b == '1'] if ff else [],
-                edges_after_mismatch=(ff[0] - first) if ff else None,
-                earlier_starts_without_fault=sum(c < first for c, lay in ev['SCS']))
+                edges_after_mismatch=(ff[0] - first) if ff and first is not None else None,
+                earlier_starts_without_fault=sum(c < first for c, _ in ev['SCS']) if first is not None else 0)
 
 
 def parse(p):
