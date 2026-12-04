@@ -2,34 +2,33 @@
 """route_bind: tie the router's DRC record to the exact final database a sign-off signs (SIGNOFF-INTEG A 12-03).
 
 The sign-off's DRC count is the router's own report.  A database edited after detail routing without a re-route kept the old count
-(dsfd_node_NNfd 673d5d49: SIGNED with 3 real Lef58EolKeepOut markers).  signoff.py calls bind() for every sign-off; the result is
-checks.drc of the record.  Order:
+(dsfd_node_NNfd 673d5d49: SIGNED with 3 real Lef58EolKeepOut markers).  signoff.py calls bind() for every sign-off, which measures
+the DRC of such a database again.  It is a measurement, never a gate (OWNER 12-03: signed off = timing pass, DRC 0, detailed route
+in the web explorer; nothing blocks on a missing record).  Order:
 
   1 seed = a routed checkpoint beside the signed database that is ANCHORED: the sha1 ORFS printed for the pre-hook router database
     (OT_PREHOOK_ODB, route_rule.py) or, only when every post-route hook merely reads, for 5_2_route.odb; or a router receipt whose
     report and log files still hash to what it states
-  2 signed database byte-identical to the seed                                                -> BOUND-IDENTICAL
+  2 signed database byte-identical to the seed                                  -> BOUND-IDENTICAL, the router count stands
   3 a receipt (route_binding.json beside the database, or an earlier sign-off record of the kit) names the sha256 of the signed
-    database and its evidence files verify and re-count (router and sign-off receipts only: a
-    post-edit receipt carries no open check)                                                  -> BOUND-RECEIPT
-  4 routed-geometry digest of seed and signed database equal (route_digest.py)                 -> BOUND-GEOMETRY
+    database and its evidence files verify and re-count (router and sign-off receipts only: a post-edit receipt carries no open
+    check)                                                                      -> BOUND-RECEIPT
+  4 routed-geometry digest of seed and signed database equal (route_digest.py)  -> BOUND-GEOMETRY, the router count stands
   5 else drt::check_drc on both (ADDED = final - seed, as a multiset), an open check of every signal net and check_antennas on the
-    signed database: count = report count + added + open nets                                  -> RECHECKED
-  6 no seed and no receipt, and the database belongs to the legacy set (route_rule.eligible): detailed_route -droute_end_iter 0 on
-    it; a count > 0 fails, and it passes only when the iteration changed no geometry.  The only markers set aside: M1/M2 Metal
-    Spacing at a CLOCK or non-default-rule net (database attributes) where the measured geometry keeps the default spacing
-    (exempt()).  The result is re-used for the same database, image and binding code        -> RECHECKED-ROUTER-ITER0
-  otherwise                                                                                    -> UNBOUND: the drc check is NOT RUN
-Before route_rule.CUTOVER_UTC signoff.py records the binding without blocking on it, except a defect measured on the exact
-database (added markers, opened nets); the whole binding then has one wall-time budget (30 min, OT_ROUTE_BIND_BUDGET_S; expiry =
-UNBOUND "budget") and the legacy iteration is tried once.  OT_ROUTE_BIND=off: UNBOUND "off", no memory request; from the cutover
-on that reads NOT RUN, never PASS.
+    signed database: count = report count + added + open nets                   -> RECHECKED
+  6 no seed and no receipt: one detailed_route -droute_end_iter 0 on the signed database; markers and open nets count; a zero
+    count is accepted only when the iteration changed no geometry.  The only markers set aside: M1/M2 Metal Spacing at a CLOCK or
+    non-default-rule net (database attributes) where the measured geometry keeps the default spacing (exempt()).  Re-used for the
+    same database, image and binding code                                       -> RECHECKED-ROUTER-ITER0
+  otherwise (no memory, no time, no module, no usable database)                 -> UNBOUND: the sign-off's DRC verdict is what the
+    router record gives, and the record carries the reason and the warning route_rule.WARN (route_sweep.py lists them)
 (A bare check_drc is not comparable with zero: it marks same-net line ends on clean routes.)
+The whole call has one wall-time budget: 30 min, OT_ROUTE_BIND_BUDGET_S (the ECO flows, which know they edited, ask for 3 h).
+OT_ROUTE_BIND=off: UNBOUND "off".
 
 MEMORY.  The sessions run after the timing corners, inside the memory the sign-off job was admitted with (their containers are
-capped at it).  Nothing starts that is known not to fit, and an OOM kill is reported as one: the drc check is NOT RUN with
-"re-check needs N GB", the record carries recheck_need_gb, and signoff_chain / autopilot / auto-resign / the wave chain run the
-sign-off alone again at that size.  A clean kit needs only the geometry digest.
+capped at it).  Nothing starts that is known not to fit, and an OOM kill is reported as one: UNBOUND "re-check needs N GB"
+(binding.need_gb), for whoever measures it later.  A clean kit needs only the geometry digest.
 Measured 12-03 (peak container memory; wall times on loaded 96-128 thread hosts):
   6_final.odb   digest                 check_drc (per database)   router iteration 0
     4.5 MB      0.14 GB      8 s         1.0 GB      3 s            -
@@ -85,8 +84,7 @@ DIGEST_FILES = ("route_digest.py", "route_geom.py")
 NEED = ((30, dict(digest=2, check_drc=4, iter0=6)), (100, dict(digest=2, check_drc=24, iter0=16)),
         (300, dict(digest=3, check_drc=28, iter0=32)), (1000, dict(digest=12, check_drc=32, iter0=64)),
         (2000, dict(digest=24, check_drc=64, iter0=128)))
-ITER0_IMAGES = ("openroad/orfs:asap7lock-ot5", "openroad/orfs:latest")
-TOOL_FILES = ("route_bind.py", "route_digest.py", "route_geom.py", "route_rule.py")      # a legacy result is re-used only by the same code
+TOOL_FILES = ("route_bind.py", "route_digest.py", "route_geom.py", "route_rule.py")      # an iteration-0 result is re-used only by the same code
 # highest layer any signal wire of the database uses (DEF NETS section), at least M3: the router iteration's top layer
 TOP_AWK = ('/^NETS /{f=1} /^END NETS/{f=0} f{for(i=1;i<NF;i++)if(($i=="ROUTED"||$i=="NEW")&&$(i+1)~/^M[0-9]+$/)'
            '{n=substr($(i+1),2)+0;if(n>m)m=n}} END{if(m<3)m=3;print m}')
@@ -113,13 +111,12 @@ puts OT_ITER0_DONE
 _SERIAL = itertools.count()
 
 
-# before the cutover the whole binding of one sign-off gets this much wall time (it only reports then); from the cutover on there is
-# no such cap, only the per-session limits of timeout_s
-REPORT_BUDGET_S = 1800
+BUDGET_S = 1800             # wall time of the whole binding of one sign-off (OT_ROUTE_BIND_BUDGET_S)
+ECO_BUDGET_S = 10800        # what the ECO flows ask for: they know their database was edited
 
 
 class Budget(RuntimeError):
-    """the report-only binding used up its wall time"""
+    """the binding used up its wall time"""
 
 
 class Oom(RuntimeError):
@@ -436,7 +433,7 @@ def run_logged(cmd, log, limit=None):
 class Session:
     def __init__(self, work, image, docker, runner, mem, deadline=None):
         self.work, self.image, self.docker, self.runner, self.mem = work, image, docker, runner, mem
-        self.deadline = deadline                # time.monotonic() by which every session of a report-only binding must end
+        self.deadline = deadline                # time.monotonic() by which every session of this binding must end
 
     def left(self, tag):
         """seconds of the budget that remain (None = no budget); raises Budget when none do"""
@@ -444,7 +441,7 @@ class Session:
             return None
         left = self.deadline - time.monotonic()
         if left <= 0:
-            raise Budget("budget: the report-only route binding ran out of its wall time before / in the %s session" % tag)
+            raise Budget("budget: the route re-measurement ran out of its wall time before / in the %s session" % tag)
         return left
 
     def fits(self, kind, odb):
@@ -545,7 +542,7 @@ def hidden_metal(d):
 
 
 def exempt(marker, info, special):
-    """the legacy exemption: a re-check artefact seen on router-clean, never-edited builds is an M1/M2 Metal Spacing marker at the
+    """the iteration-0 exemption: a re-check artefact seen on router-clean, never-edited builds is an M1/M2 Metal Spacing marker at the
     stacked access of a clock or non-default-rule net.  Exempt only when the database's own attributes make a source net such a net
     (special: sigType CLOCK or a non-default rule), an instance source is on that net, AND the measured geometry (route_geom.measure,
     info) shows no violation: two sources apart by at least the layer's default spacing, or (one source) no gap in that net's own
@@ -565,32 +562,21 @@ def exempt(marker, info, special):
     return len(m["srcs"]) == 2 and gap is not None and gap > 0 and info.get("spacing") is not None and gap >= info["spacing"]
 
 
-def iter0(s, odb, odb_sha, kit, once=False):
-    """detailed_route -droute_end_iter 0 on the final database -> dict(markers, exempt ..., antenna, digest, image, top_layer)"""
-    tops = []
-    if kit and (Path(kit) / "config.mk").is_file():
-        tops = re.findall(r"^[ \t]*(?:override[ \t]+)?(?:export[ \t]+)?MAX_ROUTING_LAYER[ \t]*[:+?]?=[ \t]*(M\d+)",
-                          (Path(kit) / "config.mk").read_text(errors="replace"), re.M)[-1:]
-    tops = list(dict.fromkeys(["auto"] + tops + ["M7", "M9"]))          # auto = the highest layer the database is routed on
-    images = list(dict.fromkeys((s.image,) + ITER0_IMAGES))
-    if once:                                    # report only: the sign-off image and the database's own top layer, one attempt
-        images, tops = images[:1], tops[:1]
+def iter0(s, odb, odb_sha):
+    """one detailed_route -droute_end_iter 0 on the final database, up to its highest routed layer
+    -> dict(markers, exempt ..., antenna, digest, image, top_layer)"""
     after, rpt = s.work / "after.odb", s.work / "iter0.drc.rpt"
-    last = ""
     s.fits("iter0", odb)
     try:
-        for image, top in itertools.product(images, tops):
-            after.unlink(missing_ok=True)
-            rpt.unlink(missing_ok=True)
-            (s.work / "iter0.tcl").write_text(ITER0_TCL.replace("@TOP@", top).replace("@AWK@", TOP_AWK))
-            rc, log = s.run("iter0", [(odb, "/in/final.odb", True)],
-                            ["-threads", str(min(8, os.cpu_count() or 8)), "-no_init", "-exit", "/w/iter0.tcl"], image=image,
-                            size=os.path.getsize(odb), kind="iter0")
-            if rc == 0 and "OT_ITER0_DONE" in log and rpt.is_file() and after.is_file():
-                break
-            last = "%s %s rc %s: %s" % (image, top, rc, " ".join(re.findall(r"^\[ERROR[^\n]*", log, re.M)[:2])[:200])
-        else:
-            raise RuntimeError("router iteration 0 did not run (%s)" % last)
+        after.unlink(missing_ok=True)
+        rpt.unlink(missing_ok=True)
+        (s.work / "iter0.tcl").write_text(ITER0_TCL.replace("@TOP@", "auto").replace("@AWK@", TOP_AWK))
+        rc, log = s.run("iter0", [(odb, "/in/final.odb", True)],
+                        ["-threads", str(min(8, os.cpu_count() or 8)), "-no_init", "-exit", "/w/iter0.tcl"],
+                        size=os.path.getsize(odb), kind="iter0")
+        if rc or "OT_ITER0_DONE" not in log or not rpt.is_file() or not after.is_file():
+            raise RuntimeError("router iteration 0 did not run (%s rc %s: %s)"
+                               % (s.image, rc, " ".join(re.findall(r"^\[ERROR[^\n]*", log, re.M)[:2])[:200]))
         used = re.findall(r"^OT_TOP_LAYER (M\d+)\s*$", log, re.M)
         special = {G.plain(x) for x in (s.work / "ndr.txt").read_text().split()}
         found = list(PED.drc_markers(rpt.read_text(errors="replace")).elements())
@@ -603,7 +589,7 @@ def iter0(s, odb, odb_sha, kit, once=False):
         return dict(markers=len(left), first=sorted(left)[:20], total=len(found), exempt=len(free),
                     exempt_nets=sorted({n for m in free for k, n in G.parse_marker(m)["srcs"] if k == "net"}),
                     measured=[dict(marker=m, **gaps[m]) for m in sorted(gaps)[:20]],
-                    antenna=int(a[-1]) if a else None, digest=d, image=image, top_layer=used[-1] if used else top)
+                    antenna=int(a[-1]) if a else None, digest=d, image=s.image, top_layer=used[-1] if used else None)
     finally:
         after.unlink(missing_ok=True)
 
@@ -615,38 +601,15 @@ def tool_sha():
     return h.hexdigest()[:16]
 
 
-def legacy_time(base, odb_sha, here=HERE):
-    """when the database of this results base was routed, for the legacy cutover -> (epoch seconds or None, what dates it).
-    The route log's own time counts only when its sha1 line names the checkpoint that is there: a pass that routed again can keep
-    an older log beside its new database.  Otherwise the newest of 5_2_route.odb / 5_2_route.json (and that log) counts."""
-    base, lg = Path(base), route_log(base)
-    routed = base / "5_2_route.odb"
-    if lg is not None:
-        text = log_text(base)
-        names = LOG_HASH.findall(text)[-1:] + RULE.PREHOOK_LINE.findall(text)[-1:]
-        there = [routed] if routed.is_file() else candidates(base)
-        if any(_hash(p, "sha1").startswith(h) for p in there for h in names):
-            return lg.stat().st_mtime, "route log naming the checkpoint beside it"
-    j = None if lg is None else lg.with_suffix(".json")
-    ts = [p.stat().st_mtime for p in (routed, j) if p is not None and p.is_file()]
-    late = None if lg is None or RULE.before_cutover(datetime.datetime.fromtimestamp(lg.stat().st_mtime, datetime.timezone.utc)) \
-        else lg.stat().st_mtime
-    if not ts:
-        return late, "route log at / after the cutover" if late else "nothing dates the route"
-    if odb_sha in RULE.legacy_index(here) and late is None:
-        return None, "listed"                                     # the snapshot proves its age; a copy's file times do not
-    return max(ts + ([late] if late else [])), "newest of 5_2_route.odb / 5_2_route.json"
-
-
-def previous_legacy(base, kit, odb_sha, image, tool):
-    """an earlier sign-off's iteration-0 result for the same database, requested image and binding code, with its report and log
-    still intact -> (record path, binding) or None"""
+def previous_iter0(base, kit, odb_sha, image, tool):
+    """an earlier sign-off's iteration-0 result for the same database, image and binding code, with its report and log still
+    intact -> (record path, binding) or None"""
     for p in record_paths(base, kit):
         try:
             b = json.loads(Path(p).read_text())["route"]["binding"]
-            lg = b["legacy"]
-            if (b["schema"], b["state"], b["odb_sha256"], lg["requested_image"], lg["tool"]) == (SCHEMA, RULE.LEGACY, odb_sha, image, tool) \
-                    and isinstance(b["drc"], int) and evidence_count(os.path.dirname(p), lg["evidence"]) == lg["markers_total"]:
+            it = b["iter0"]
+            if (b["schema"], b["state"], b["odb_sha256"], it["image"], it["tool"]) == (SCHEMA, RULE.ITER0, odb_sha, image, tool) \
+                    and isinstance(b["drc"], int) and evidence_count(os.path.dirname(p), it["evidence"]) == it["markers_total"]:
                 return p, b
         except (OSError, ValueError, KeyError, TypeError, AttributeError):
             continue
@@ -660,13 +623,12 @@ def _digest_summary(d):
 
 
 def bind(odb, base, kit, report_drc, report_source, out, image, docker="sudo docker", runner=run_logged, consumed_sha=None,
-         report_antenna=None, drc_rpt=None, here=HERE, enforced=True):
+         report_antenna=None, drc_rpt=None):
     """-> the route binding record of the signed database `odb` (never raises; a failure is UNBOUND).  consumed_sha = the sha256
-    the timing sessions started from: a database that changes during the sign-off is not bound.  enforced=False (before the
-    cutover): one wall-time budget for the whole call (OT_ROUTE_BIND_BUDGET_S) and one attempt of the legacy router iteration.
-    OT_ROUTE_BIND=off: nothing is evaluated, UNBOUND."""
+    the timing sessions started from: a database that changes during the sign-off is not bound.  The whole call has one wall-time
+    budget (OT_ROUTE_BIND_BUDGET_S).  OT_ROUTE_BIND=off: nothing is evaluated, UNBOUND."""
     b = dict(schema=SCHEMA, state="UNBOUND", odb=str(odb), odb_sha256=None, seed=None, digest=None, added=None, markers=None,
-             receipt=None, legacy=None, report_drc=report_drc, report_source=report_source, drc=None, source=None, reason=None,
+             receipt=None, iter0=None, report_drc=report_drc, report_source=report_source, drc=None, source=None, reason=None,
              antenna=report_antenna, antenna_source=None, evidence=None, rechecked_state=None, need_gb=None, at=now())
 
     def unbound(why):
@@ -691,9 +653,8 @@ def bind(odb, base, kit, report_drc, report_source, out, image, docker="sudo doc
             except OSError:
                 pass
             return unbound("off: OT_ROUTE_BIND=off")
-        if not enforced:
-            b["budget_s"] = float(os.environ.get("OT_ROUTE_BIND_BUDGET_S") or REPORT_BUDGET_S)
-            deadline = time.monotonic() + b["budget_s"]
+        b["budget_s"] = float(os.environ.get("OT_ROUTE_BIND_BUDGET_S") or BUDGET_S)
+        deadline = time.monotonic() + b["budget_s"]
         odb, base = Path(odb), Path(base)
         b["odb_sha256"] = sha256(odb)
         if consumed_sha and consumed_sha != b["odb_sha256"]:
@@ -756,55 +717,50 @@ def bind(odb, base, kit, report_drc, report_source, out, image, docker="sudo doc
                       seed["log"])
             return done("RECHECKED", count, "final DB differs from the router DB (%s): check_drc added %d markers, %d open nets"
                         % (",".join(sorted(d.get("difference") or {})), n, o["open"]), n)
-        when, dated = legacy_time(base, b["odb_sha256"], here)
-        basis = RULE.eligible(b["odb_sha256"], when, here)
-        if not basis:
-            return unbound("%s, no binding receipt; not in the legacy set" % why)
-        iso = None if when is None else datetime.datetime.fromtimestamp(when, datetime.timezone.utc).isoformat(timespec="seconds")
+        why = "%s, no binding receipt" % why
         tool = tool_sha()
-        prior = previous_legacy(base, kit, b["odb_sha256"], image, tool)
+        prior = previous_iter0(base, kit, b["odb_sha256"], image, tool)
         if prior:
             p, old_b = prior
             Path(out).mkdir(parents=True, exist_ok=True)
             for k in ("rpt", "log"):
-                src, dst = Path(p).parent / old_b["legacy"]["evidence"][k], Path(out) / old_b["legacy"]["evidence"][k]
+                src, dst = Path(p).parent / old_b["iter0"]["evidence"][k], Path(out) / old_b["iter0"]["evidence"][k]
                 if src.resolve() != dst.resolve():
                     shutil.copyfile(src, dst)
             b["digest"], b["antenna"], b["antenna_source"] = old_b["digest"], old_b["antenna"], old_b["antenna_source"]
-            b["legacy"] = dict(old_b["legacy"], basis=basis, route_log_utc=iso, dated_by=dated, reused_from=p)
+            b["iter0"] = dict(old_b["iter0"], reused_from=p)
             if report_drc is None:
                 b["report_source"] = "router iteration 0"
-            bad = old_b["legacy"]["bad"]
-            return done(RULE.LEGACY, max(bad, report_drc or 0), "router iteration 0 of these bytes reused from %s: %d findings; %s"
-                        % (p, bad, basis))
+            bad = old_b["iter0"]["bad"]
+            return done(RULE.ITER0, max(bad, report_drc or 0), "router iteration 0 of these bytes reused from %s: %d findings"
+                        % (p, bad))
         work.mkdir(parents=True, exist_ok=True)
-        r = iter0(s, odb, b["odb_sha256"], kit, once=not enforced)
+        r = iter0(s, odb, b["odb_sha256"])
         d = r["digest"]
         o = d.get("opens") or {}
         b["digest"] = _digest_summary(d)
         if hidden_metal(d):
-            return unbound(hidden_metal(d))
+            return unbound("%s; %s" % (why, hidden_metal(d)))
         bad = r["markers"] + (o.get("open") or 0)
-        b["legacy"] = dict(basis=basis, why_no_seed=why, image=r["image"], requested_image=image, tool=tool, top_layer=r["top_layer"],
-                           markers_total=r["total"], markers_exempt=r["exempt"], exempt_nets=r["exempt_nets"], first=r["first"],
-                           measured=r["measured"], open_nets=o.get("open"), bad=bad, route_log_utc=iso, dated_by=dated, evidence=None)
+        if bad == 0 and (not d["equal"] or o.get("unresolved") or o.get("open") is None):
+            return unbound("%s; router iteration 0 %s: no silent repair is accepted" % (
+                why, "changed the geometry (%s)" % ",".join(sorted(d["difference"])) if not d["equal"] else "left the open check incomplete"))
+        b["iter0"] = dict(why_no_seed=why, image=r["image"], tool=tool, top_layer=r["top_layer"], markers_total=r["total"],
+                          markers_exempt=r["exempt"], exempt_nets=r["exempt_nets"], first=r["first"], measured=r["measured"],
+                          open_nets=o.get("open"), bad=bad, evidence=None)
         b["antenna"], b["antenna_source"] = r["antenna"], "check_antennas on the final database (iteration 0 session)"
         if report_drc is None:
             b["report_source"] = "router iteration 0"
-        count = max(bad, report_drc or 0)
-        how = "detailed_route -droute_end_iter 0 on the final DB (%s, M2-%s): %d markers (%d clock/NDR M1/M2 exempt), %s open nets; %s" \
-            % (r["image"], r["top_layer"], r["markers"], r["exempt"], o.get("open"), basis)
-        if count == 0 and (not d["equal"] or o.get("unresolved") or o.get("open") is None):
-            return unbound("router iteration 0 %s: no silent repair is accepted" % (
-                "changed the geometry (%s)" % ",".join(sorted(d["difference"])) if not d["equal"] else "left the open check incomplete"))
+        how = "detailed_route -droute_end_iter 0 on the final DB (%s, M2-%s): %d markers (%d clock/NDR M1/M2 exempt), %s open nets" \
+            % (r["image"], r["top_layer"], r["markers"], r["exempt"], o.get("open"))
         if d["equal"] and not o.get("unresolved") and o.get("open") is not None:
             try:
                 Path(out).mkdir(parents=True, exist_ok=True)
-                b["legacy"]["evidence"] = write_evidence(out, b["odb_sha256"], (work / "iter0.drc.rpt").read_text(errors="replace"),
-                                                         work / "iter0.log")
+                b["iter0"]["evidence"] = write_evidence(out, b["odb_sha256"], (work / "iter0.drc.rpt").read_text(errors="replace"),
+                                                        work / "iter0.log")
             except OSError:
                 pass
-        return done(RULE.LEGACY, count, how, None)
+        return done(RULE.ITER0, max(bad, report_drc or 0), how, None)
     except Budget as exc:
         return unbound(str(exc))
     except Oom as exc:

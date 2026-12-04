@@ -60,12 +60,10 @@ CHECKS (each PASS / FAIL / NOT RUN; SIGNED only if every blocking check PASSes):
   face_guard    tools/die_plan/face_guard.py on the synthesized netlist (<base>/1_synth.v | 1_2_yosys.v), with
                 the kit pins.json when present                                                              blocking
   drc           routed DRC count = 0 (ORFS 5_2_route.json detailedroute__route__drc_errors, else the record /
-                5_route_drc.rpt), BOUND to the exact database that is signed (route_bind.py: byte-identical or geometry-
-                equal to the router's own checkpoint, a receipt naming these bytes, or the router count plus the
-                check_drc markers the later edits ADDED and open nets, antenna then re-measured; databases of the frozen
-                legacy set without a checkpoint: router iteration 0); an unbound count is NOT RUN.  Before
-                route_rule.CUTOVER_UTC the binding is recorded only (verdict = router count), except
-                added markers / opens measured on the exact database                                    blocking
+                5_route_drc.rpt); a database edited after route gets its DRC measured again (route_bind.py): added
+                check_drc markers and open nets, or router iteration 0 without a router checkpoint, within the job's
+                memory and a wall budget.  What cannot be measured keeps the router's count and the record carries
+                "edited after route, DRC not re-measured" (never a reason to fail)                    blocking
   antenna       antenna violating nets = 0 (5_2_route.json detailedroute__antenna__violating__nets)         blocking
   pg_connectivity (PG-AUDIT 12-03) physical supply connectivity of the final routed ODB, run on every block     blocking
                 (pg_connectivity.py / .tcl, ODB only, same image): every supply ITerm on a supply net, no macro without a
@@ -406,7 +404,7 @@ def container_path_preflight(libconfig, work, corner):
 SIGNOFF_BUNDLE = ("signoff.py", "sdc_lint.py", "face_guard.py", "io_hold_qualification.py", "pair_skew.tcl", "clock_family.tcl",
                   "kit_modes.py", "data_droop.py", "core_io_reference.py", "signoff_profile.py",
                   "netlist_alias_check.py", "fwd_pad_check.py", "pg_connectivity.py", "pg_connectivity.tcl",
-                  "route_bind.py", "route_digest.py", "route_geom.py", "route_rule.py", "route_legacy_index.txt", "post_edit_drc.py",
+                  "route_bind.py", "route_digest.py", "route_geom.py", "route_rule.py", "post_edit_drc.py",
                   "route_prehook.py")
 # P-MERGED-GDS-NOT-RUN (QC-DRT-ECO-R2 11-26): an ECO pass dir runs the STAGED signoff.py; without these three the merged-GDS gate import fails and the
 # fail-closed branch records "NOT RUN" on kits that bind only generated memory macros (gate_check = not applicable): 5 QC kits held by that alone.
@@ -427,9 +425,8 @@ def _common_flow(source, name):
 
 
 # the route-binding family of SIGNOFF_BUNDLE.  A bundle copy needs all of it; a RUN without it (a kit whose signoff.py was refreshed
-# alone) goes on and its drc binding reports itself not run: recorded only before the cutover, NOT RUN from it on (bind_route)
-ROUTE_BINDING_BUNDLE = ("route_bind.py", "route_digest.py", "route_geom.py", "route_rule.py", "route_legacy_index.txt",
-                        "post_edit_drc.py", "route_prehook.py")
+# alone) goes on: the DRC verdict is the router's record and the record says it was not re-measured (bind_route)
+ROUTE_BINDING_BUNDLE = ("route_bind.py", "route_digest.py", "route_geom.py", "route_rule.py", "post_edit_drc.py", "route_prehook.py")
 
 
 def signoff_bundle_sources(source=HERE, running=False):
@@ -2402,59 +2399,40 @@ def odb_sha_before(disc):
         return None
 
 
-# route_rule.CUTOVER_UTC, repeated for the one case where route_rule.py itself is missing (a test holds the two equal)
-ROUTE_CUTOVER_FALLBACK = "2026-12-07T00:00:00+00:00"
+ROUTE_WARN = "edited after route, DRC not re-measured"        # route_rule.WARN, here too: route_rule.py may be what is missing
 
 
-def _before(when, cutover):
-    """is the ISO time `when` (default now) before `cutover`?  An unreadable time is not"""
-    try:
-        t = datetime.datetime.now(datetime.timezone.utc) if when is None else datetime.datetime.fromisoformat(str(when))
-        return t < datetime.datetime.fromisoformat(cutover)
-    except (ValueError, TypeError):
-        return False
-
-
-def bind_route(disc, route, out, image=IMAGE, docker="sudo docker", consumed_sha=None, generated=None):
-    """SIGNOFF-INTEG A 12-03: the router's DRC count is used only when it describes the exact database signed (route_bind.py).
-    route["drc"] becomes the bound count (report count + markers added after routing), None when it cannot be bound."""
-    # one cutover for sign-off, export and count (route_rule.CUTOVER_UTC): a record written before it reports the binding and keeps
-    # the router's verdict, unless a defect was measured on this exact database
-    try:
-        import route_rule as RR
-        enforced = RR.enforcing(generated)
-    except Exception:  # noqa: BLE001 - a kit that got this signoff.py without its binding modules: the same date, from here
-        enforced = not _before(generated, ROUTE_CUTOVER_FALLBACK)
+def bind_route(disc, route, out, image=IMAGE, docker="sudo docker", consumed_sha=None):
+    """SIGNOFF-INTEG A 12-03: a database edited after detail routing gets its DRC measured again (route_bind.py).  route["drc"]
+    changes only when the exact signed database was bound or measured; whatever cannot be established leaves the router's record as
+    the verdict's source, and says so.  Nothing here ever blocks a sign-off on a missing record (OWNER 12-03)."""
     try:
         import route_bind as RB
         b = RB.bind(disc["odb"], disc["base"], disc.get("kit"), route.get("drc"), route.get("drc_source"), out, image, docker,
-                    consumed_sha=consumed_sha, report_antenna=route.get("antenna_nets"), drc_rpt=disc.get("drc_rpt"), enforced=enforced)
-        RB.remember(disc["base"], b, out)
-    except Exception as exc:  # noqa: BLE001 - fail closed
+                    consumed_sha=consumed_sha, report_antenna=route.get("antenna_nets"), drc_rpt=disc.get("drc_rpt"))
+    except Exception as exc:  # noqa: BLE001 - a missing module or a binding error is not a design result
         b = dict(state="UNBOUND", report_drc=route.get("drc"), drc=None, source=None,
                  reason=f"route DRC record not bound to the final database (binding not evaluated: {type(exc).__name__}: {str(exc)[:200]})")
-    b["enforced"] = enforced
-    if not b["enforced"] and not measured_defect(b):
-        return dict(route, binding=b)
-    r = dict(route, binding=b, drc=b.get("drc"), drc_source=b.get("source") or route.get("drc_source"))
-    if not b["enforced"] and r["drc"] is None:          # no router report: the measured findings alone
-        r["drc"] = int(b.get("added") or 0) + int(((b.get("digest") or {}).get("opens") or {}).get("open") or 0)
-    if b.get("state") == "UNBOUND":
-        r["drc"] = b["report_drc"] if (b.get("report_drc") or 0) > 0 else None       # a reported violation still FAILs
-    elif b.get("antenna_source"):
-        # the database is not the router's: its antenna count is the one measured on it (None = not measured -> NOT RUN)
-        r["antenna_nets"], r["antenna_source"] = b.get("antenna"), b["antenna_source"]
+    else:
+        try:
+            RB.remember(disc["base"], b, out)
+        except Exception:  # noqa: BLE001 - only a later sign-off's shortcut
+            pass
+    r = dict(route, binding=b)
+    if b.get("state") != "UNBOUND":
+        count = b.get("drc")
+        if count is None:                       # no router report to add to: what was measured as added still counts
+            count = measured_added(b) or None
+        if count is not None:
+            r["drc"], r["drc_source"] = count, b.get("source")
     return r
 
 
-def measured_defect(b):
-    """added router markers or opened nets measured on the exact signed database (this sign-off's re-check, or the receipt of
-    one for these bytes): fails before the cutover too"""
-    if b.get("state") == "RECHECKED":
-        return bool(b.get("added") or ((b.get("digest") or {}).get("opens") or {}).get("open"))
-    if b.get("state") == "BOUND-RECEIPT" and b.get("rechecked_state") == "RECHECKED":
-        return (b.get("drc") or 0) > (b.get("report_drc") or 0)
-    return False
+def measured_added(b):
+    """router markers added after route plus nets opened, measured on the signed database against its router checkpoint"""
+    if b.get("state") != "RECHECKED":
+        return 0
+    return int(b.get("added") or 0) + int(((b.get("digest") or {}).get("opens") or {}).get("open") or 0)
 
 
 def drc_check(route):
@@ -2468,22 +2446,18 @@ def drc_check(route):
                   seed=b.get("seed"), digest={k: (b.get("digest") or {}).get(k) for k in
                                               ("seed_digest", "final_digest", "equal", "added_fillers")} if b.get("digest") else None,
                   report_count=b.get("report_drc"), added=b.get("added"))
-        if b.get("enforced") is False:
-            kw["report_only"] = not measured_defect(b)      # True = the binding is recorded, the verdict is the router's count
-            kw["bound_count"] = b.get("drc")
         if (b.get("digest") or {}).get("untapered"):
             kw["untapered"] = b["digest"]["untapered"]
         opens = (b.get("digest") or {}).get("opens")
         if opens:
             kw["open_nets"] = opens.get("open")
-        if b.get("legacy"):
-            kw["legacy"] = {k: b["legacy"].get(k) for k in ("basis", "route_log_utc", "image", "top_layer", "markers_total",
-                                                             "markers_exempt", "exempt_nets", "dated_by", "reused_from")}
+        if b.get("iter0"):
+            kw["iter0"] = {k: b["iter0"].get(k) for k in ("image", "top_layer", "markers_total", "markers_exempt", "exempt_nets",
+                                                          "reused_from")}
+        if b.get("antenna_source"):
+            kw["antenna_measured"] = b.get("antenna")           # information: the antenna check keeps the router's record
         if state == "UNBOUND":
-            kw["reason"] = b.get("reason")
-            if b.get("enforced") is False:          # report only: nothing here may read as a request for a larger job
-                kw["reason"] = re.sub(r"re-check needs (\d+) GB: ", r"re-check did not fit the job's memory (\1 GB wanted, report only): ",
-                                      str(kw["reason"]))
+            kw["reason"], kw["warn"] = b.get("reason"), ROUTE_WARN
         elif b.get("markers"):
             kw["added_markers"] = b["markers"].get("file")
     return ("NOT RUN" if count is None else ("PASS" if count == 0 else "FAIL")), kw
@@ -3479,10 +3453,9 @@ def cmd_run(a):
         if proof:
             rec["clock_period_evidence"] = proof
     rec["face_guard"] = run_face_guard(disc, (ports or {}).get("clock_ports", ()), out / "tt" / "libraries.json")
-    rec["route"] = bind_route(disc, route_counts(disc), out, a.image, a.docker, consumed, rec.get("generated"))
-    if (rec["route"].get("binding") or {}).get("need_gb") and rec["route"]["binding"].get("enforced"):
-        # signoff_chain / autopilot / auto-resign / the wave chain re-admit the sign-off at this size (RECHECK_MEM)
-        rec["recheck_need_gb"], rec["recheck_image"] = rec["route"]["binding"]["need_gb"], a.image
+    rec["route"] = bind_route(disc, route_counts(disc), out, a.image, a.docker, consumed)
+    if (rec["route"].get("binding") or {}).get("state") == "UNBOUND":
+        print(f"SIGNOFF WARN route: {ROUTE_WARN} ({str(rec['route']['binding'].get('reason'))[:300]})", flush=True)
     rec["latch_swap"] = latch_swap_check(disc)
     # PG-AUDIT 12-03: after the corner sessions (their memory is free again); ODB only
     rec["pg_connectivity"] = run_pg_connectivity(disc, out, a.image, a.docker)

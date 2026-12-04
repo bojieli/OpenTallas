@@ -960,12 +960,20 @@ def _sibling(name):
     return importlib.import_module(name)
 
 
+def signoff_env(env=None):
+    """the environment of a sign-off of an ECO result: it knows its database was edited, so the route re-measurement gets a larger
+    wall budget (route_bind.ECO_BUDGET_S) unless one is set"""
+    e = dict(os.environ if env is None else env)
+    e.setdefault("OT_ROUTE_BIND_BUDGET_S", "10800")
+    return e
+
+
 def wrap_pass_hook(pd):
     """SIGNOFF-INTEG A: the ECO routes again, so the pass dir's post-route hook runs behind the router-database save"""
     try:
         prehook = _sibling("route_prehook")
         return prehook.announce(pd, prehook.wrap(pd, force=True))
-    except (ImportError, OSError, ValueError) as exc:
+    except Exception as exc:  # noqa: BLE001 - never an ECO result
         print(f"ECO_ROUTE_BIND pass hook not wrapped: {type(exc).__name__}: {exc}", flush=True)
         return None
 
@@ -996,7 +1004,7 @@ def pass_route_receipt(pd):
             bind.router_receipt(odb, rpt, "eco_loop prd route", log, antenna=m.get("detailedroute__antenna__violating__nets"), drc=drc)
             return dict(odb=str(odb), drc=drc)
         return dict(skipped="no routed results base under %s" % pd)
-    except (ImportError, OSError, ValueError, KeyError) as exc:
+    except Exception as exc:  # noqa: BLE001 - never an ECO result
         return dict(skipped="%s: %s" % (type(exc).__name__, str(exc)[:200]))
 
 
@@ -1170,7 +1178,7 @@ def iterate(n, src, root, kit, runner, so, mode, hm, mem, cpus, run, image=IMAGE
         if aside:
             it["stage_resume_set_aside"] = aside
         # RESYNTH-GUARD is skipped while resume.json exists; keep that for this post, which runs no make chain
-        step("signoff", ["bash", pr, d, "post", mem, cpus], **({"env": dict(os.environ, OT_ALLOW_RESYNTH="1")} if aside else {}))
+        step("signoff", ["bash", pr, d, "post", mem, cpus], env=signoff_env(dict(os.environ, OT_ALLOW_RESYNTH="1") if aside else None))
     else:
         rc = step("abstract", ["bash", "-c", ABSTRACT_SH, "eco_abstract", d, cpus, mem, eimg, docker(),
                                "1" if hold_mm(kit) else "0"])
@@ -1181,7 +1189,7 @@ def iterate(n, src, root, kit, runner, so, mode, hm, mem, cpus, run, image=IMAGE
             return end("ERROR", "do-generate_abstract failed (run_eco_abstract.log)")
         step("signoff", [sys.executable, "-I", d / "signoff.py", "run", "--run-dir", d / "run", "--kit", d,
                          "--out", d / "signoff", "--image", image, "--corners", "tt,ff"],
-             env=dict(os.environ, SIGNOFF_DOCKER=os.environ.get("SIGNOFF_DOCKER", "docker")))
+             env=signoff_env(dict(os.environ, SIGNOFF_DOCKER=os.environ.get("SIGNOFF_DOCKER", "docker"))))
     so_rec = newest_signoff(d, ts - 1)
     if not so_rec:
         hit = oom(it["rc"].get("signoff"), "ECO sign-off")
@@ -1192,11 +1200,6 @@ def iterate(n, src, root, kit, runner, so, mode, hm, mem, cpus, run, image=IMAGE
     rec = load(so_rec)
     it["base"] = (rec.get("inputs") or {}).get("base")
     it["metrics"] = metrics(rec, so_rec)
-    need = int(rec.get("recheck_need_gb") or 0)
-    if need and not it["metrics"]["signed"]:
-        it["recheck"] = dict(need_gb=need, record=str(so_rec), base=it["base"], kit=str(d), image=rec.get("recheck_image"),
-                             flow_tag=rec.get("flow_tag"))
-        return end("RECHECK_MEM", f"the route re-check of this ECO result needs {need} GB; the pass is kept for a larger sign-off job")
     return end("SIGNED" if it["metrics"]["signed"] else "NOT_SIGNED")
 
 
@@ -1430,7 +1433,7 @@ def _run_loop(kit, base_signoff, root=None, runner=None, max_iter=None, hold_mar
     res["route_hold_form"] = dict(requested=bool(route_hold_form), declared=declared)
 
     def done(verdict, reason):
-        if (capskew_enabled() and verdict not in ("PASS", "ABORTED", "ECO_OOM", "ERROR", "RECHECK_MEM") and capskew_case(base_rec)
+        if (capskew_enabled() and verdict not in ("PASS", "ABORTED", "ECO_OOM", "ERROR") and capskew_case(base_rec)
                 and "capskew" not in res):
             root.mkdir(parents=True, exist_ok=True)
             r = capskew_fallback(res, kit, base_signoff, base_rec, root, run, tools)
@@ -1500,9 +1503,6 @@ def _run_loop(kit, base_signoff, root=None, runner=None, max_iter=None, hold_mar
             it = iterate(n, src, root, kit, runner, so, "final", hold_margin, mem, cpus, run, image, prev=prev,
                          tag="f", repair_rc=repair_rc, trim=not keep)
             res["iterations"].append(it)
-        if it.get("status") == "RECHECK_MEM":
-            res["recheck"], best, verdict, stop = it["recheck"], it, "RECHECK_MEM", f"iteration {n}: {it.get('reason')}"
-            break
         m = it.get("metrics")
         if not m:
             stop = f"iteration {n}: {it.get('reason')}"

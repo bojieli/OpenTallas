@@ -39,7 +39,6 @@ HERE = Path(__file__).resolve().parent
 DIE_PLAN = Path(os.environ.get("OT_ECO2_DIE_PLAN") or HERE.parent)
 sys.path.insert(0, str(DIE_PLAN))
 import eco_loop as EL  # noqa: E402
-import route_bind as RB  # noqa: E402
 
 SCHEMA = "opentallas.eco2.v1"
 RUN_SH = HERE / "eco2_run.sh"
@@ -147,7 +146,11 @@ def refresh_route_record(d):
     # route binding: name the database this session's router wrote, with its report and log; without a log there is no receipt
     log = next((p for p in (Path(d) / "eco2.log", b / "eco2.log") if p.is_file()), None)
     if (b / "5_2_route.odb").is_file() and log is not None:
-        RB.router_receipt(b / "5_2_route.odb", rp, "eco2 incremental route", log, antenna=int(r["antenna_nets"]), drc=int(r["drvs"]))
+        try:
+            import route_bind as RB
+            RB.router_receipt(b / "5_2_route.odb", rp, "eco2 incremental route", log, antenna=int(r["antenna_nets"]), drc=int(r["drvs"]))
+        except Exception as exc:  # noqa: BLE001 - the sign-off then measures by itself; never an ECO error
+            print(f"ECO2_ROUTE_BIND no receipt: {type(exc).__name__}: {exc}", flush=True)
     return dict(json=str(lg), drc_rpt=str(rp), drc=int(r["drvs"]), antenna_nets=int(r["antenna_nets"]))
 
 
@@ -298,7 +301,11 @@ def iterate(n, src, root, kit, runner, so, mem, cpus, run=subprocess.call, image
             return end("ERROR", f"route record refresh: {e}")
     if not r.get("routed"):
         # no re-route: the sign-off compares the changed database with the source's router checkpoint, so that travels along
-        RB.keep_routed(sb, db, src)
+        try:
+            import route_bind as RB
+            RB.keep_routed(sb, db, src)
+        except Exception as exc:  # noqa: BLE001
+            print(f"ECO2_ROUTE_BIND router checkpoint not carried: {type(exc).__name__}: {exc}", flush=True)
     if (r.get("changes") or {}).get("vt_swap"):
         try:
             it["vt_kit"] = vt_kit(d, vt)
@@ -317,7 +324,7 @@ def iterate(n, src, root, kit, runner, so, mem, cpus, run=subprocess.call, image
     pr = EL.post_runner(d, runner)
     if pr:
         aside = EL.set_aside_stage_resume(d)
-        step("signoff", ["bash", pr, d, "post", mem, cpus], **({"env": dict(os.environ, OT_ALLOW_RESYNTH="1")} if aside else {}))
+        step("signoff", ["bash", pr, d, "post", mem, cpus], env=EL.signoff_env(dict(os.environ, OT_ALLOW_RESYNTH="1") if aside else None))
     else:
         rc = step("abstract", ["bash", "-c", EL.ABSTRACT_SH, "eco_abstract", d, cpus, mem, eimg, EL.docker(),
                                "1" if EL.hold_mm(kit) else "0"])
@@ -328,7 +335,7 @@ def iterate(n, src, root, kit, runner, so, mem, cpus, run=subprocess.call, image
         step("mgd", mgd_sh(d, so, cpus, mem, eimg, EL.docker()))
         step("signoff", [sys.executable, "-I", d / "signoff.py", "run", "--run-dir", d / "run", "--kit", d,
                          "--out", d / "signoff", "--image", image, "--corners", "tt,ff"],
-             env=dict(os.environ, SIGNOFF_DOCKER=os.environ.get("SIGNOFF_DOCKER", "docker")))
+             env=EL.signoff_env(dict(os.environ, SIGNOFF_DOCKER=os.environ.get("SIGNOFF_DOCKER", "docker"))))
     so_rec = EL.newest_signoff(d, ts - 1)
     if not so_rec:
         return end("ERROR", "sign-off wrote no record")

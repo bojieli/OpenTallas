@@ -843,7 +843,6 @@ if so:
     c = d.get("checks") or {}
     out["signoff"] = {"path": so[-1], "verdict": d.get("verdict"), "local_verdict": d.get("local_verdict"),
         "release_qualified": d.get("release_qualified"), "parent_qualification": d.get("parent_qualification"), "reasons": d.get("reasons"),
-        "recheck_need_gb": d.get("recheck_need_gb"),
         "profile": d.get("profile"), "signed_period_ps": d.get("signed_period_ps"),
         "internal_hold": d.get("internal_hold"), "checks": {"fwd_pads": c.get("fwd_pads")},
         "fails": sorted(k for k, v in c.items() if isinstance(v, dict) and v.get("verdict") == "FAIL"),
@@ -4307,21 +4306,6 @@ EARLYOOM_NEAR_S = 60
 OOMKILL_MAX = 4
 
 
-MAX_RECHECK_RESUBMITS = 2
-
-
-def recheck_need_of(chain, signoff, started=0):
-    """SIGNOFF-INTEG A: GB the sign-off's route re-check asks for (chain receipt of this run, else the record's recheck_need_gb, which
-    signoff.py sets only when the route binding is enforced), else 0.  Never read from reason text."""
-    chain = chain or {}
-    if chain.get("verdict") == "RECHECK_MEM" and chain.get("started", 0) >= started - 120 and chain.get("need_gb"):
-        return int(chain["need_gb"])
-    try:
-        return int((signoff if isinstance(signoff, dict) else {}).get("recheck_need_gb") or 0)
-    except (TypeError, ValueError):
-        return 0
-
-
 def is_earlyoom_kill(reasons):
     """Whether finish attached a host journal match to an otherwise bare signal."""
     return str(reasons or "").startswith("earlyoom SIGTERM on ")
@@ -4427,15 +4411,7 @@ def finish(st, j, c, client):
     if c.get("pregrt_hold_fallback"):                # R-CLOCK (COORD 11-13 07:2x): advisory, recorded, never a class
         j["pregrt_hold_fallback"] = c["pregrt_hold_fallback"]
         log(f"PREGRT_HOLD_FALLBACK {j['id']} {j['die']}/{j['type']}: {c['pregrt_hold_fallback'][:200]}")
-    need = recheck_need_of(c.get("chain"), c.get("signoff"), j.get("started", 0))
     log(f"CLASSIFY {j['id']} {j['die']}/{j['type']} -> {cls} ({kind}): {reasons[:240]}")
-    if cls != "SIGNED" and need and need > int(j.get("mem_gb") or 0) and need <= 512 and not j.get("adopted") \
-            and int(j.get("recheck_retries") or 0) < MAX_RECHECK_RESUBMITS:
-        j["recheck_retries"] = int(j.get("recheck_retries") or 0) + 1
-        j["mem_gb"] = need
-        submit(st, j, f"(resubmit {j['recheck_retries']}/{MAX_RECHECK_RESUBMITS}: sign-off route re-check needs --mem {need}; "
-                      "resumes the run dir, sign-off only)")
-        return
     if cls == "CRASH" and kind in INFRA_KINDS and not j.get("adopted"):
         why = wave_superseded(j)
         if why:

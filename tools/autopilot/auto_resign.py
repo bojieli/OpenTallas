@@ -60,8 +60,6 @@ STATE = "auto_resign_state.json"
 LOG_TSV = "auto_resign.tsv"
 SUGGEST = "auto_resign_suggest.tsv"
 REGISTRY = "lanes/AUTO-RESIGN.tsv"
-BINDING_QUEUE = os.environ.get("OT_AR_BINDING_QUEUE") or os.path.join(os.environ.get("OT_AUTO_EXPORT_STATE") or os.path.expanduser(
-    "~/.local/state/ot-auto-export"), "resign_queue.tsv")            # written by auto_export.hold_for_binding on this host
 HOLD = "lanes/AUTO-RESIGN-HOLD.tsv"
 REVOKED = "lanes/COUNT-REVOKED.tsv"
 RETIRED = "RETIRED_SIGNOFFS.tsv"
@@ -318,7 +316,7 @@ def judge(c, p, ctx, it):
     why = hold_hit(ctx["holds"], c["die"], names)
     if why:
         return "SKIP", "HELD " + why
-    why = "" if c.get("resign_held") else credited(ctx["cache"], c["die"], names)     # a held record may be credited yet not exported
+    why = credited(ctx["cache"], c["die"], names)
     if why:
         return "SKIP", "already credited: " + why
     # FLOW-OPS-0900 11-21 (class e): a wave result whose src flow manifest equals a released tag's is promoted by the autopilot
@@ -491,7 +489,6 @@ so = jl(os.path.join(o, "signoff", "signoff.json"))
 if isinstance(so, dict):
     c = so.get("checks") or {}
     out["signoff"] = dict(verdict=so.get("verdict"), local=so.get("local_verdict"), reasons=(so.get("reasons") or [])[:4],
-                          recheck_need_gb=so.get("recheck_need_gb"),
                           tt=(c.get("setup_tt") or {}).get("wns_ps"), ff=(c.get("hold_ff") or {}).get("wns_ps"),
                           drc=(c.get("drc") or {}).get("count"))
 le = jl(os.path.join(o, "lec", "lec.json"))
@@ -870,15 +867,6 @@ def job_argv(AP, c, p, d, out, tag, bc, mem, anyhost=False):
             ["--source-record", p["record"]] if p.get("record") else [])
 
 
-def recheck_need(res):
-    """SIGNOFF-INTEG A: GB the re-sign's route re-check asks for (the record's recheck_need_gb, set only when the route binding is
-    enforced; never read from reason text), else 0"""
-    try:
-        return int((res.get("signoff") or {}).get("recheck_need_gb") or 0)
-    except (TypeError, ValueError):
-        return 0
-
-
 def classify(client, res, tag):
     """(status, why): RECORDED | INFRA | INFRA_OOM | FAILED"""
     pv = res.get("prov") or {}
@@ -954,10 +942,6 @@ def poll_row(AP, cid, it, notices):
                   why="NO-HOST %s; next tick placed like any ot-run job (staged inputs), infra budget unchanged" % why[:200])
         AP.log("AUTO-RESIGN %s/%s: %s" % (it["die"], it["name"], it["why"]))
         return
-    elif status != "RECORDED" and recheck_need(res) > int(it.get("mem", MEM_GB)) and recheck_need(res) <= 512 and it.get("recheck", 0) < 2:
-        it["recheck"] = it.get("recheck", 0) + 1
-        it["mem"] = recheck_need(res)
-        it.update(status="PENDING", why="route re-check needs --mem %s; relaunch" % it["mem"])
     elif status in ("INFRA", "INFRA_OOM") and it.get("infra", 0) < MAX_INFRA:
         it["infra"] = it.get("infra", 0) + 1
         if status == "INFRA_OOM":
@@ -1179,13 +1163,7 @@ def candidates(AP, ap_dir):
     except OSError:
         kits = {}
     cm = getattr(AP.KW, "core_module", lambda x: x) if hasattr(AP, "KW") else (lambda x: x)
-    try:                                                    # auto_export: records held for want of a route binding
-        held = parse_registry(Path(BINDING_QUEUE).read_text(errors="replace"))
-    except OSError:
-        held = []
-    for c in held:
-        c["resign_held"] = True
-    return wave_candidates(AP.load_state().get("jobs") or {}, kits, cm) + parse_registry(AP.read_coord(REGISTRY)) + held
+    return wave_candidates(AP.load_state().get("jobs") or {}, kits, cm) + parse_registry(AP.read_coord(REGISTRY))
 
 
 def eco_summary(AP, items, cands):

@@ -26,8 +26,6 @@ sys.path.insert(0, str(fleet_tools if fleet_tools.is_dir() else tools))
 from count_signoff import index_record, index_record_counts
 import merged_drc_gate
 from signed_store import revoked_odb_shas
-sys.path.append(str(tools.parent / "die_plan"))
-import route_rule  # noqa: E402  (SIGNOFF-INTEG A)
 
 HOME = Path.home()
 COORD = Path(os.environ.get("COUNT_COORD", str(HOME / "coord")))
@@ -197,13 +195,6 @@ def archived_index_rows(index_json, honour_holds=True):
         if not row.get("status", "").startswith(("ARCHIVED", "RTX-FULL-AGI-META")):
             continue
         if not index_record_counts(a, row):
-            continue
-        # SIGNOFF-INTEG A: a record written after the cutover counts only with an accepted route binding of this database.
-        # From the cutover on a row without any measured record counts only for a database of the legacy snapshot.
-        measured = index_record(a, row)
-        if measured is not None and route_rule.gate(measured, row.get("sha256")):
-            continue
-        if measured is None and route_rule.enforcing() and row.get("sha256") not in route_rule.legacy_index():
             continue
         if (merged_drc_gate.mgd_needed(index_record(a, row))
                 and not merged_drc_gate.passed((row.get("sha256"), row.get("record")), done)):

@@ -39,8 +39,6 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.append(str(HERE))
-import route_bind as RB  # noqa: E402
 MARK = "# ---- KW-FIX-24 11-06: STD hold violators by startpoint kind"
 FF_BLOCK = r'''proc so_ep_ps {t} { if {$t eq "" || [regexp -nocase {inf|nan} $t]} { return "nan" }; return [format %.2f $t] }
 set fh [open /out/ep_ff.tsv w]
@@ -380,8 +378,13 @@ def main(argv=None):
         if f.is_file() and f.name in ("1_2_yosys.v", "6_final.v", "6_final.sdc", "clock_period.txt"):
             shutil.copy(f, b2 / f.name)
     shutil.copy(out / "ins" / "route" / "hei_drc.rpt", sr / "reports" / base.parent.parent.name / base.parent.name / "base" / "5_route_drc.rpt")
-    RB.router_receipt(b2 / "6_final.odb", out / "ins" / "route" / "hei_drc.rpt", "internal hold ECO incremental route",
-                      out / "ins" / "route.log")   # this copy is the router's own database
+    try:                                  # route binding: this copy is the database the ECO's router wrote
+        sys.path.append(str(HERE))
+        import route_bind as RB
+        RB.router_receipt(b2 / "6_final.odb", out / "ins" / "route" / "hei_drc.rpt", "internal hold ECO incremental route", out / "ins" / "route.log")
+    except Exception as exc:  # noqa: BLE001 - the sign-off then measures by itself
+        print("ROUTE_BIND no receipt: %s: %s" % (type(exc).__name__, exc), flush=True)
+    os.environ.setdefault("OT_ROUTE_BIND_BUDGET_S", "10800")    # an edited database: the re-measurement gets a larger budget
     env2 = dict(os.environ, OT_SIGNOFF_PROFILE="minimal")
     run(signoff_cmd(rt, b2, kit, a.name, out / "so_out", a.sign_image), out / "so.log", False, env=env2, cwd=str(rt))
     sj = out / "so_out" / "signoff.json"

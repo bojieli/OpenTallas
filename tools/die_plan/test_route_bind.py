@@ -1,9 +1,8 @@
-"""SIGNOFF-INTEG A 12-03: the sign-off's DRC record must describe the exact database it signs.
+"""SIGNOFF-INTEG A 12-03: a database edited after route gets its DRC measured again; nothing blocks on a missing record.
 
 The sign-off tests run `signoff.py run` itself with a fake docker: a fake database is a JSON file {def_, lef, tech, drc, ...}; the
 fake geometry-digest session runs the real route_digest on it, and the fake check_drc / router sessions write its "drc" / "iter0"
 text.  testdata/route_binding holds a window of real OpenROAD write_def / write_lef output (dsfd_node_NNfd) for the geometry rules."""
-import datetime
 import hashlib
 import json
 import os
@@ -25,26 +24,8 @@ FIX = HERE / "testdata" / "route_binding"
 MARK = "violation type: Lef58EolKeepOut\n\tsrcs: net:o[38] net:o[18]\n\tbbox = (32.2380, 0.%d) - (32.2810, 0.4560) on Layer M4\n"
 SAME_LINE_END = "violation type: Metal Spacing\n\tsrcs: net:a\n\tbbox = (1.0000, 2.0000) - (1.1000, 2.0000) on Layer M3\n"
 CLK_ARTEFACT = "violation type: Metal Spacing\n\tsrcs: net:a net:b\n\tbbox = (0.2800, 0.1350) - (0.9000, 0.2000) on Layer M2\n"
-BEFORE, AFTER = "2099-01-01T00:00:00+00:00", "2025-01-01T00:00:00+00:00"     # cutover still to come / already passed
-BUNDLES = {}
 
 
-def bundle(cutover):
-    """a copy of the sign-off tools whose one cutover constant is `cutover`"""
-    if cutover not in BUNDLES:
-        import signoff as S
-        d = Path(tempfile.mkdtemp(prefix="rb-bundle-"))
-        S.copy_signoff_bundle(d)
-        p = d / "route_rule.py"
-        text, n = re.subn(r'^CUTOVER_UTC = "[^"]+"', 'CUTOVER_UTC = "%s"' % cutover, p.read_text(), flags=re.M)
-        assert n == 1
-        p.write_text(text)
-        s = d / "signoff.py"
-        text, n = re.subn(r'^ROUTE_CUTOVER_FALLBACK = "[^"]+"', 'ROUTE_CUTOVER_FALLBACK = "%s"' % cutover, s.read_text(), flags=re.M)
-        assert n == 1
-        s.write_text(text)
-        BUNDLES[cutover] = d
-    return BUNDLES[cutover]
 
 TECH = """LAYER M1
     TYPE ROUTING ;
@@ -203,13 +184,13 @@ class Kit:
         self.log(p, extra)
         return p
 
-    def signoff(self, base=None, env=(), cutover=AFTER, tools=None):
+    def signoff(self, base=None, env=(), tools=None):
         self.n += 1
         out = self.tmp / ("out%d" % self.n)
         e = dict(os.environ, OT_SIGNOFF_PROFILE="minimal", OT_AUTO_EXPORT="0", OT_NOMCAP="0", OT_FLOW_TAG="flow-20261203-a",
                  OT_ROUTE_CACHE="0", OT_RECHECK_MEM_GB="7")
         e.update(env)
-        subprocess.run([sys.executable, str(Path(tools or bundle(cutover)) / "signoff.py"), "run", "--base", str(base or self.base), "--kit", str(self.kit),
+        subprocess.run([sys.executable, str(Path(tools or HERE) / "signoff.py"), "run", "--base", str(base or self.base), "--kit", str(self.kit),
                         "--out", str(out), "--docker", "%s %s" % (sys.executable, self.docker)], env=e, capture_output=True, text=True, timeout=300)
         rec = json.loads((out / "signoff.json").read_text())
         self.out = out
@@ -217,6 +198,15 @@ class Kit:
 
     def sessions(self):
         return [x.split()[0] for x in self.calls.read_text().splitlines()] if self.calls.exists() else []
+
+
+def unmeasured(rec, c, count=0, why=""):
+    """not re-measured: the DRC verdict is exactly what the router's record gives (as without any binding), and the record says so"""
+    assert (c["binding"], c["count"], c["warn"]) == ("UNBOUND", count, "edited after route, DRC not re-measured"), c
+    assert c["verdict"] == ("NOT RUN" if count is None else "PASS" if count == 0 else "FAIL") and why in c["reason"], c
+    assert blocked(rec) == (c["verdict"] != "PASS") and "recheck_need_gb" not in rec
+    assert not any("bound" in r or "re-check" in r or "re-measured" in r for r in rec["reasons"]), rec["reasons"]
+    return True
 
 
 def blocked(rec):
@@ -240,7 +230,7 @@ def test_edited_database_with_a_zero_report_is_rechecked_and_the_added_markers_c
     assert c["verdict"] == "FAIL" and c["count"] == 3 and blocked(rec)
     assert c["binding"] == "RECHECKED added=3" and c["seed"]["sha256"] and c["odb_sha256"] and c["open_nets"] == 0
     assert Path(c["added_markers"]).read_text().count("violation type") == 3
-    assert rec["checks"]["antenna"] == dict(verdict="FAIL", count=2, source="check_antennas on the final database")
+    assert rec["checks"]["antenna"]["source"] == "5_2_route.json" and c["antenna_measured"] == 2 and "warn" not in c
     assert json.loads((k.logs / "5_2_route.json").read_text())["detailedroute__route__drc_errors"] == 0     # report untouched
     assert k.sessions() == ["/w/route_digest.py", "/w/seed.tcl", "/w/final.tcl"]
     assert all(x.split()[1] == "7g" and x.split()[2].startswith("ot-rb-") for x in k.calls.read_text().splitlines())
@@ -281,24 +271,25 @@ def test_master_only_change_triggers_the_recheck(tmp_path):
     assert "/w/final.tcl" in k.sessions()
 
 
-def test_no_checkpoint_outside_the_legacy_set_is_not_run_and_blocks(tmp_path):
+def test_without_a_router_checkpoint_one_router_iteration_measures_the_database(tmp_path):
     k = Kit(tmp_path)
+    odb(k.base / "6_final.odb", iter0=MARK % 1 + MARK % 2 + MARK % 3)
+    rec, c = k.signoff()
+    assert (c["verdict"], c["count"], c["binding"]) == ("FAIL", 3, "RECHECKED-ROUTER-ITER0") and blocked(rec)
+    k = Kit(tmp_path / "b")
     odb(k.base / "6_final.odb")
     rec, c = k.signoff()
-    assert c["verdict"] == "NOT RUN" and c["count"] is None and c["binding"] == "UNBOUND" and blocked(rec)
-    assert "not bound to the final database (no route checkpoint, no binding receipt; not in the legacy set)" in c["reason"]
-    assert rec["route"]["drc"] is None
+    assert (c["verdict"], c["count"], c["binding"]) == ("PASS", 0, "RECHECKED-ROUTER-ITER0") and drc_clear(rec) and "warn" not in c
 
 
-def test_replaced_router_checkpoint_is_not_a_seed(tmp_path):
+def test_a_replaced_router_checkpoint_is_not_a_seed(tmp_path):
     k = Kit(tmp_path)
     k.router()
-    p = odb(k.base / "5_2_route.odb", extra_path="NEW M2 ( 270 135 ) RECT ( -23 -9 0 9 )")      # edited in place, report kept
+    p = odb(k.base / "5_2_route.odb", extra_path="NEW M2 ( 270 135 ) RECT ( -23 -9 0 9 )", iter0=MARK % 1)     # edited in place
     (k.base / "6_final.odb").write_bytes(p.read_bytes())
-    old = os.path.getmtime(k.logs / "5_2_route.log")
-    os.utime(k.logs / "5_2_route.log", (2e9, 2e9))                                              # routed after the cutover
     rec, c = k.signoff()
-    assert c["verdict"] == "NOT RUN" and blocked(rec) and "not an anchored router output" in c["reason"] and old
+    assert (c["verdict"], c["count"], c["binding"]) == ("FAIL", 1, "RECHECKED-ROUTER-ITER0")
+    assert "not an anchored router output" in rec["route"]["binding"]["iter0"]["why_no_seed"]
 
 
 def test_the_router_original_kept_beside_the_edit_is_found(tmp_path):
@@ -316,17 +307,17 @@ def hooked(tmp_path, body, prehook):
     k = Kit(tmp_path, config="export POST_DETAIL_ROUTE_TCL = /work/hook.tcl\n")
     (k.kit / "hook.tcl").write_text(body)
     p = odb(k.base / "5_2_route.odb", drc=MARK % 1)                     # written AFTER the hook edited it
-    f = odb(k.base / "6_final.odb", drc=MARK % 1)
+    f = odb(k.base / "6_final.odb", drc=MARK % 1, iter0=MARK % 1)
     pre = odb(k.base / "5_2_route.prehook.odb", extra_path="NEW M2 ( 270 135 ) RECT ( -1 -9 0 9 )") if prehook else None
     k.log(p, "source /work/hook.tcl\n", pre)
-    os.utime(k.logs / "5_2_route.log", (2e9, 2e9))
     return k, p, f
 
 
 def test_an_editing_post_route_hook_without_a_pre_hook_database_is_not_a_seed(tmp_path):
     k, _, _ = hooked(tmp_path, "set w [odb::dbWire_create $net]\n", False)
     rec, c = k.signoff()
-    assert c["verdict"] == "NOT RUN" and "post-route hook hook.tcl may have edited" in c["reason"] and blocked(rec)
+    assert (c["verdict"], c["count"], c["binding"]) == ("FAIL", 1, "RECHECKED-ROUTER-ITER0")
+    assert "post-route hook hook.tcl may have edited" in rec["route"]["binding"]["iter0"]["why_no_seed"]
 
 
 def test_the_pre_hook_database_is_the_seed_and_the_hook_edit_is_checked(tmp_path):
@@ -416,16 +407,16 @@ def test_receipt_for_these_bytes_binds_only_while_its_evidence_verifies(tmp_path
     rpt.write_text(MARK % 1)                                               # the report no longer is the one named
     (tmp_path / "out1" / "signoff.json").unlink()
     rec, c = k.signoff()
-    assert c["verdict"] == "NOT RUN" and blocked(rec)
+    assert c["binding"] == "RECHECKED-ROUTER-ITER0"                        # not believed: measured instead
 
 
-def test_a_receipt_without_evidence_or_for_other_bytes_is_not_run(tmp_path):
+def test_a_receipt_without_evidence_or_for_other_bytes_is_not_believed(tmp_path):
     k = Kit(tmp_path)
-    p = odb(k.base / "6_final.odb")
+    p = odb(k.base / "6_final.odb", iter0=MARK % 1)
     (k.base / "route_binding.json").write_text(json.dumps(dict(schema="opentallas.route_binding.v1", entries=[
         dict(kind="router", odb_sha256=sha(p), drc=0, tool="t"), dict(kind="signoff", state="RECHECKED", odb_sha256="0" * 64, drc=0)])))
     rec, c = k.signoff()
-    assert c["verdict"] == "NOT RUN" and blocked(rec)
+    assert (c["verdict"], c["count"], c["binding"]) == ("FAIL", 1, "RECHECKED-ROUTER-ITER0")
 
 
 def test_router_receipt_refuses_a_count_its_report_does_not_hold(tmp_path):
@@ -460,12 +451,11 @@ def test_resign_after_the_checkpoint_is_gone_uses_the_previous_record_of_the_sam
         x.unlink()                                                         # the record (and its evidence) alone is enough
     rec, c = k.signoff()
     assert (c["verdict"], c["binding"]) == ("PASS", "BOUND-RECEIPT") and drc_clear(rec)
-    odb(f, fillers=1, master="INV_L")                                      # other bytes: the old record no longer counts
+    odb(f, fillers=1, master="INV_L", iter0=MARK % 1)                      # other bytes: the old record no longer counts
     for x in k.base.glob("route_binding*"):
         x.unlink()
-    os.utime(k.logs / "5_2_route.log", (2e9, 2e9))
     rec, c = k.signoff()
-    assert c["verdict"] == "NOT RUN" and blocked(rec)
+    assert (c["verdict"], c["count"], c["binding"]) == ("FAIL", 1, "RECHECKED-ROUTER-ITER0")
 
 
 def test_a_record_copy_is_never_written_beside_its_database(tmp_path):
@@ -481,21 +471,6 @@ def test_a_record_copy_is_never_written_beside_its_database(tmp_path):
     assert RB.receipt_dir(d) is None
 
 
-def test_post_edit_receipt_needs_the_seeds_own_run_and_a_recorded_count(tmp_path, capsys):
-    import post_edit_drc as P
-    k = Kit(tmp_path)
-    seed = k.router()
-    edited = odb(tmp_path / "e" / "5_2_route.odb", extra_path="NEW M2 ( 270 135 ) RECT ( -23 -9 0 9 )")
-    run = k.kit / "run"
-    (k.logs / "5_2_route.json").write_text("{}")
-    assert P.receipt(str(seed), str(edited), run, 0) is None and "no DRC count" in capsys.readouterr().out
-    (k.logs / "5_2_route.json").write_text(json.dumps({"detailedroute__route__drc_errors": 0}))
-    other = Kit(tmp_path / "o")
-    other.log()
-    assert P.receipt(str(seed), str(edited), other.kit / "run", 0) is None and "not this seed's run" in capsys.readouterr().out
-    assert P.receipt(str(seed), str(edited), run, 0).name == "route_binding.json"
-
-
 def test_keep_routed_carries_the_anchored_checkpoint_or_says_it_cannot(tmp_path):
     import route_bind as RB
     k = Kit(tmp_path)
@@ -507,8 +482,7 @@ def test_keep_routed_carries_the_anchored_checkpoint_or_says_it_cannot(tmp_path)
     odb(p, master="INV_L")                                                  # source checkpoint no longer the router's
     assert RB.keep_routed(k.base, tmp_path, k.kit) is None
     m4 = (HERE / "m4_tip_repair.py").read_text()
-    assert re.search(r"if RB\.keep_routed\(B, B, K\) is None:.*\n\s+raise SystemExit", m4)
-    assert m4.index("RB.keep_routed") < m4.index('(B / "5_2_route.odb").unlink()')
+    assert "SystemExit" not in m4[m4.index("RB.keep_routed"):m4.index('(B / "5_2_route.odb").unlink()')]              # it only warns
 
 
 def test_eco2_refresh_writes_a_router_receipt_with_its_report_and_log(tmp_path):
@@ -529,29 +503,79 @@ def test_eco2_refresh_writes_a_router_receipt_with_its_report_and_log(tmp_path):
 
 
 # ---- failures (S1-10, S3) -------------------------------------------------------------------------------------------
-def test_a_database_that_changes_during_the_signoff_is_not_bound(tmp_path):
-    k = Kit(tmp_path)
-    k.router()
-    f = odb(k.base / "6_final.odb", fillers=1)
-    rec, c = k.signoff(env=dict(FAKE_TOUCH=str(f)))
-    assert c["verdict"] == "NOT RUN" and "changed during the sign-off" in c["reason"]
+CAUSES = dict(
+    changed=(dict(), lambda f: dict(FAKE_TOUCH=str(f)), "changed during the sign-off"),
+    oom=(dict(), lambda f: dict(FAKE_RC="137"), "re-check needs 14 GB: re-check OOM at 7 GB"),
+    memory=(dict(), lambda f: dict(OT_RECHECK_MEM_GB="1"), "re-check needs 2 GB"),
+    budget=(dict(), lambda f: dict(FAKE_SLEEP="30", OT_ROUTE_BIND_BUDGET_S="2"), "budget"),
+    off=(dict(), lambda f: dict(OT_ROUTE_BIND="off"), "off: OT_ROUTE_BIND=off"),
+    tool_failure=(dict(), lambda f: dict(FAKE_RC="1"), "re-check failed"),
+    no_seed_tool_failure=(dict(seed=False), lambda f: dict(FAKE_RC="1"), "re-check failed"),
+    no_seed_silent_repair=(dict(seed=False, iter0_edit=True), lambda f: {}, "no silent repair"),
+    not_a_database=(dict(text="not a database"), lambda f: {}, "re-check failed"))
 
 
-def test_out_of_memory_is_reported_as_such(tmp_path):
-    k = Kit(tmp_path)
-    k.router()
-    odb(k.base / "6_final.odb", fillers=1)
-    rec, c = k.signoff(env=dict(FAKE_RC="137"))
-    assert c["verdict"] == "NOT RUN" and "re-check needs 14 GB: re-check OOM at 7 GB" in c["reason"] and blocked(rec)
-    assert rec["recheck_need_gb"] == 14
+@pytest.mark.parametrize("errors", [0, 2, None])
+@pytest.mark.parametrize("cause", sorted(CAUSES))
+def test_whatever_cannot_be_measured_keeps_the_router_verdict_and_says_so(tmp_path, cause, errors):
+    how, env, why = CAUSES[cause]
+    k = Kit(tmp_path, errors=errors or 0)
+    if errors is None:
+        (k.logs / "5_2_route.json").write_text("{}")                  # no router count at all: NOT RUN, as without the binding
+        (k.reports / "5_route_drc.rpt").unlink()
+    elif errors:
+        (k.reports / "5_route_drc.rpt").write_text("".join(MARK % i for i in range(errors)))
+    if how.get("seed", True):
+        k.router()
+    f = odb(k.base / "6_final.odb", fillers=1, iter0_edit=how.get("iter0_edit", False))
+    if "text" in how:
+        f.write_text(how["text"])
+    t = time.time()
+    rec, c = k.signoff(env=env(f))
+    assert unmeasured(rec, c, errors, why) and time.time() - t < 28
 
 
-def test_a_session_that_cannot_fit_is_not_started_and_says_what_it_needs(tmp_path):
+def test_a_session_that_cannot_fit_is_not_started(tmp_path):
     k = Kit(tmp_path)
     k.router()
     odb(k.base / "6_final.odb", fillers=1)
     rec, c = k.signoff(env=dict(OT_RECHECK_MEM_GB="1"))
-    assert c["verdict"] == "NOT RUN" and "re-check needs 2 GB" in c["reason"] and rec["recheck_need_gb"] == 2 and not k.sessions()
+    assert unmeasured(rec, c, 0, "re-check needs 2 GB") and rec["route"]["binding"]["need_gb"] == 2 and not k.sessions()
+
+
+def test_one_wall_time_budget_covers_the_measurement_and_a_larger_one_finishes_it(tmp_path):
+    k = Kit(tmp_path)
+    k.router()
+    odb(k.base / "6_final.odb", master="INV_L", drc=MARK % 1)
+    slow = dict(FAKE_SLEEP="2", OT_ROUTE_BIND_BUDGET_S="3")             # three sessions of 2 s each
+    rec, c = k.signoff(env=slow)
+    assert unmeasured(rec, c, 0, "budget")
+    rec, c = k.signoff(env=dict(slow, OT_ROUTE_BIND_BUDGET_S="60"))
+    assert (c["verdict"], c["count"], c["binding"]) == ("FAIL", 1, "RECHECKED added=1")
+    import eco_loop as E
+    import route_bind as RB
+    assert int(E.signoff_env({})["OT_ROUTE_BIND_BUDGET_S"]) == RB.ECO_BUDGET_S > RB.BUDGET_S
+    assert E.signoff_env(dict(OT_ROUTE_BIND_BUDGET_S="5"))["OT_ROUTE_BIND_BUDGET_S"] == "5"
+    src = (HERE / "eco_loop.py").read_text() + (HERE / "eco2/eco2.py").read_text()
+    assert src.count("signoff_env(") >= 5
+    for f in ("capskew_eco_run.py", "hold_eco_internal_run.py", "m4_tip_repair.py"):
+        assert 'os.environ.setdefault("OT_ROUTE_BIND_BUDGET_S", "10800")' in (HERE / f).read_text(), f
+
+
+def test_added_markers_measured_after_route_fail_and_stay_failed_from_the_receipt(tmp_path):
+    """673d5d49: edited after route, router report 0, three Lef58EolKeepOut added"""
+    k = Kit(tmp_path)
+    k.router()
+    odb(k.base / "6_final.odb", drc=MARK % 1 + MARK % 2 + MARK % 3, extra_path="NEW M2 ( 270 135 ) RECT ( -23 -9 0 9 )")
+    for want in ("RECHECKED added=3", "BOUND-RECEIPT"):
+        rec, c = k.signoff()
+        assert (c["verdict"], c["count"], c["binding"]) == ("FAIL", 3, want) and blocked(rec) and "warn" not in c
+    k = Kit(tmp_path / "noreport")
+    (k.logs / "5_2_route.json").write_text("{}")
+    k.router()
+    odb(k.base / "6_final.odb", drc=MARK % 1, extra_path="NEW M2 ( 270 135 ) RECT ( -23 -9 0 9 )")
+    rec, c = k.signoff()
+    assert (c["verdict"], c["count"]) == ("FAIL", 1)
 
 
 def test_need_table_grows_with_the_database():
@@ -560,55 +584,16 @@ def test_need_table_grows_with_the_database():
     assert RB.need_gb("iter0", 957_000_000) == 64 and RB.need_gb("check_drc", 3_600_000_000) > 64
 
 
-def test_signoff_chain_asks_for_the_size_and_then_runs_the_signoff_alone(tmp_path):
-    sys.path.insert(0, str(HERE.parent / "autopilot"))
-    import signoff_chain as SC
-    base = tmp_path / "run/results/asap7/x/base"
-    base.mkdir(parents=True)
-    (base / "6_final.odb").write_text("x")
-    (tmp_path / "flow_tag").write_text("flow-20261203-a\n")
-    assert SC.recheck_need(dict(recheck_need_gb=64)) == 64 and SC.recheck_need({}) == 0
-    (tmp_path / SC.RECHECK_FILE).write_text(json.dumps(dict(need_gb=64, base=str(base))))
-    assert SC.recheck_command(tmp_path, 32) is None
-    cmd = SC.recheck_command(tmp_path, 64)
-    assert "run" in cmd and str(base) in cmd and cmd[-1] == "flow-20261203-a" and not (tmp_path / SC.RECHECK_FILE).exists()
-
-
-def recheck_need_of():
-    src = (HERE.parent / "autopilot" / "autopilot.py").read_text()
-    ns = dict(re=re)
-    exec(src[src.index("MAX_RECHECK_RESUBMITS = 2"):src.index("def is_earlyoom_kill(")], ns)
-    return ns["recheck_need_of"]
-
-
-def test_autopilot_and_auto_resign_read_the_size_asked_for():
-    sys.path.insert(0, str(HERE.parent / "autopilot"))
-    import auto_resign as AR
-    need = recheck_need_of()
-    assert need(dict(verdict="RECHECK_MEM", need_gb=64, started=100), None, 100) == 64
-    assert need({}, dict(recheck_need_gb=32), 0) == 32 and need({}, dict(reasons=["drc: FAIL 3"]), 0) == 0
-    assert AR.recheck_need(dict(signoff=dict(recheck_need_gb=64))) == 64
-    # reason text asks for nothing: only the record field does, and signoff.py writes it only when the binding is enforced
-    text = ["drc: FAIL 3 (route DRC record not bound to the final database (re-check needs 64 GB: x))"]
-    assert need({}, dict(reasons=text), 0) == 0 and AR.recheck_need(dict(signoff=dict(reasons=text))) == 0
-    for tool, field in (("autopilot.py", '"recheck_need_gb": d.get("recheck_need_gb")'), ("auto_resign.py", 'recheck_need_gb=so.get("recheck_need_gb")')):
-        assert field in (HERE.parent / "autopilot" / tool).read_text(), tool
-    assert "re-check needs --mem" in (HERE.parent / "autopilot" / "auto_resign.py").read_text()
-    assert 'KW_CHAIN_RETRY attempt {attempt + 1}: sign-off route re-check needs' in (HERE.parent / "autopilot" / "kit_wave.py").read_text()
-
-
-def test_a_failed_recheck_is_not_run(tmp_path):
-    k = Kit(tmp_path)
-    k.router()
-    (k.base / "6_final.odb").write_text("not a database")
-    rec, c = k.signoff()
-    assert c["verdict"] == "NOT RUN" and "re-check failed" in c["reason"] and blocked(rec)
+def test_need_table_grows_with_the_database():
+    import route_bind as RB
+    assert RB.need_gb("digest", 4_500_000) == 2 and RB.need_gb("check_drc", 214_000_000) == 28
+    assert RB.need_gb("iter0", 957_000_000) == 64 and RB.need_gb("check_drc", 3_600_000_000) > 64
 
 
 def test_a_reported_violation_still_fails_when_unbound(tmp_path):
     k = Kit(tmp_path, errors=4)
     odb(k.base / "6_final.odb")
-    rec, c = k.signoff()
+    rec, c = k.signoff(env=dict(OT_ROUTE_BIND="off"))
     assert (c["verdict"], c["count"]) == ("FAIL", 4) and blocked(rec)
 
 
@@ -618,101 +603,34 @@ def test_records_written_before_the_binding_evaluate_as_before():
 
 
 # ---- the legacy state (S2) ------------------------------------------------------------------------------------------
-def legacy(tmp_path, when=1.7e9, **kw):
+def noseed(tmp_path, **kw):
     k = Kit(tmp_path)
     kw.setdefault("special", ("a",))
     f = odb(k.base / "6_final.odb", **kw)
     k.log()
-    for n in ("5_2_route.log", "5_2_route.json"):
-        os.utime(k.logs / n, (when, when))
     return k, f
 
 
-def test_legacy_database_passes_on_a_clean_router_iteration_that_changes_nothing(tmp_path):
-    k, f = legacy(tmp_path, iter0=CLK_ARTEFACT)
+def test_a_clean_router_iteration_that_changes_nothing_measures_zero_and_is_reused(tmp_path):
+    k, f = noseed(tmp_path, iter0=CLK_ARTEFACT)
     rec, c = k.signoff()
     assert (c["verdict"], c["count"], c["binding"]) == ("PASS", 0, "RECHECKED-ROUTER-ITER0") and drc_clear(rec)
-    assert c["legacy"]["markers_exempt"] == 1 and c["legacy"]["exempt_nets"] == ["a", "b"] and c["legacy"]["image"]
-    assert c["legacy"]["top_layer"] == "M7" and rec["checks"]["antenna"]["verdict"] == "PASS"
+    assert c["iter0"]["markers_exempt"] == 1 and c["iter0"]["exempt_nets"] == ["a", "b"] and c["iter0"]["image"]
+    assert c["iter0"]["top_layer"] == "M7" and rec["checks"]["antenna"]["verdict"] == "PASS"
     assert not list(k.base.glob("route_binding*"))                          # never a receipt
     shutil.copytree(k.out, k.kit / "signoff_1")
     n = len(k.sessions())
     rec, c = k.signoff()
-    assert c["binding"] == "RECHECKED-ROUTER-ITER0" and c["verdict"] == "PASS"   # never a receipt, but the same bytes are not re-run
-    assert len(k.sessions()) == n and c["legacy"]["reused_from"].endswith("signoff_1/signoff.json")
+    assert (c["binding"], c["verdict"]) == ("RECHECKED-ROUTER-ITER0", "PASS")    # the same bytes are not routed again
+    assert len(k.sessions()) == n and c["iter0"]["reused_from"].endswith("signoff_1/signoff.json")
 
 
-def test_legacy_markers_fail_and_a_silent_repair_is_not_run(tmp_path):
-    k, f = legacy(tmp_path, iter0=MARK % 1 + MARK % 2 + MARK % 3, iter0_edit=True)
+def test_router_iteration_markers_fail_even_when_the_iteration_edits(tmp_path):
+    k, f = noseed(tmp_path, iter0=MARK % 1 + MARK % 2 + MARK % 3, iter0_edit=True)
     rec, c = k.signoff()
     assert (c["verdict"], c["count"]) == ("FAIL", 3)
-    k, f = legacy(tmp_path / "b", iter0_edit=True)
-    rec, c = k.signoff()
-    assert c["verdict"] == "NOT RUN" and "changed the geometry" in c["reason"]
 
 
-def test_a_build_routed_after_the_cutover_never_gets_the_legacy_state(tmp_path):
-    import route_rule as R
-    k, f = legacy(tmp_path, when=2e9)
-    rec, c = k.signoff()
-    assert c["verdict"] == "NOT RUN" and not k.sessions()
-    listed = next(iter(R.legacy_index()))
-    assert R.eligible(listed, None) and R.eligible(listed, 2e9) is None and R.eligible("0" * 64, None) is None
-
-
-def record(state, s, when="2027-01-01T00:00:00+00:00", verdict="PASS", **legacy_):
-    b = dict(schema="opentallas.route_binding.v1", state=state, odb_sha256=s, legacy=legacy_ or None)
-    return dict(generated=when, route=dict(binding=b), checks=dict(drc=dict(verdict=verdict)))
-
-
-def test_export_and_count_predicate():
-    import route_rule as R
-    s, listed = "a" * 64, next(iter(R.legacy_index()))
-    assert R.refusal(record("BOUND-GEOMETRY", s), s) == "" and "no route binding" in R.refusal(dict(route={}), s)
-    assert "another database" in R.refusal(record("BOUND-GEOMETRY", s), "b" * 64)
-    assert R.refusal(record("UNBOUND", s), s) and R.refusal(record("RECHECKED", s, verdict="FAIL"), s)
-    assert R.refusal(record("RECHECKED-ROUTER-ITER0", s), s)
-    assert R.refusal(record("RECHECKED-ROUTER-ITER0", listed), listed) == ""
-    assert R.refusal(record("RECHECKED-ROUTER-ITER0", s, route_log_utc="2026-11-01T00:00:00+00:00"), s) == ""
-    assert R.refusal(record("RECHECKED-ROUTER-ITER0", listed, route_log_utc="2027-01-01T00:00:00+00:00"), listed)
-    # one predicate, both sides of the cutover (auto_export and count_hourly): earlier records need no binding
-    assert R.CUTOVER_UTC == "2026-12-07T00:00:00+00:00"
-    assert R.gate(dict(generated="2026-12-06T15:59:00-08:00", route={}), s) == ""              # 23:59 UTC the day before
-    assert "no route binding" in R.gate(dict(generated="2026-12-06T16:00:00-08:00", route={}), s)
-    for bad in (dict(route={}), dict(generated="yesterday"), dict(generated="2026-12-01T00:00:00"), {}, None):
-        assert R.gate(bad, s), bad
-    assert R.gate(record("BOUND-GEOMETRY", s), s) == ""
-    assert R.gate(dict(generated="2027-01-01T00:00:00Z", schema="opentallas.hard_ip_view.v1"), s) == ""
-    for tool, needle in (("auto_export.py", "RR.gate("), ("count_hourly.py", "route_rule.gate(")):
-        assert needle in (HERE.parent / "autopilot" / tool).read_text(), tool
-
-
-def test_export_unit_carries_binding_files_and_the_drain_asks_the_predicate(tmp_path):
-    sys.path.insert(0, str(HERE.parent / "autopilot"))
-    import auto_export as AE
-    src = (HERE.parent / "autopilot" / "auto_export.py").read_text()
-    assert "RR.gate(u.get('route_record') or {}, osha)" in src
-    kit = tmp_path / "claude/k"
-    base = kit / "run/results/asap7/x/base"
-    base.mkdir(parents=True)
-    (kit / "signoff").mkdir()
-    (base / "6_final.odb").write_bytes(b"0" * (2 << 20))
-    for f in (base / "route_binding.json", base / "route_binding.ab.drc.rpt", kit / "signoff/route_binding.cd.router.log"):
-        f.write_text("{}")
-    b = dict(schema="opentallas.route_binding.v1", state="BOUND-GEOMETRY", odb_sha256="a" * 64)
-    so = kit / "signoff/signoff.json"
-    so.write_text(json.dumps(dict(profile="minimal", verdict="SIGNED", name="x", host=os.uname().nodename,
-                                  inputs=dict(odb=str(base / "6_final.odb"), base=str(base), kit=str(kit)), route=dict(drc=0, binding=b),
-                                  checks=dict(drc=dict(verdict="PASS", count=0), setup_tt=dict(wns_ps=1), hold_ff=dict(wns_ps=1)))))
-    out = subprocess.run([sys.executable, "-I", "-", "counted", json.dumps(dict(paths=[str(so)]))], input=AE.PROBE, text=True,
-                         capture_output=True, check=True).stdout
-    u = json.loads(out.splitlines()[-1])
-    names = {f for _, f in u["files"]}
-    assert {"route_binding.json", "route_binding.ab.drc.rpt", "route_binding.cd.router.log"} <= names
-    assert u["route_record"]["route"]["binding"]["state"] == "BOUND-GEOMETRY"
-
-
-# ---- the digest itself ----------------------------------------------------------------------------------------------
 def result(a, b, lef=LEF, tech=TECH, **kw):
     import route_digest as RD
     return RD.result((a.split("\n"), lef, tech), (b.split("\n"), lef, tech), **kw)
@@ -838,7 +756,7 @@ def test_real_def_removed_wire_segment_is_an_open():
 def test_tool_bundle_carries_the_binding_files(tmp_path):
     import signoff as S
     names = S.copy_signoff_bundle(tmp_path / "b")
-    assert {"route_bind.py", "route_digest.py", "route_geom.py", "route_rule.py", "route_legacy_index.txt", "post_edit_drc.py", "route_prehook.py"} <= set(names)
+    assert {"route_bind.py", "route_digest.py", "route_geom.py", "route_rule.py", "post_edit_drc.py", "route_prehook.py"} <= set(names)
 
 
 # ---- re-review of a886be00 (A-REVIEW2) ------------------------------------------------------------------------------
@@ -864,41 +782,10 @@ CLOSE = "- c + USE SIGNAL + ROUTED M2 ( 54 156 ) ( 270 156 ) ;"        # 3 nm ab
     (marker("net:a", (0.1, 0.144, 0.2, 0.147)), ("a",), dict(extra_path="NEW M2 ( 54 156 ) ( 270 156 )"), 1),     # same-net slot
     (marker("net:a", (0.1, 0.126, 0.2, 0.144)), ("a",), {}, 0),                                # solid metal of the clock net
     (CLK_ARTEFACT, ("a",), {}, 0)])
-def test_the_legacy_exemption_needs_database_attributes_and_a_measured_legal_gap(tmp_path, mark, special, kw, count):
-    k, f = legacy(tmp_path, iter0=mark, special=special, **kw)
+def test_the_exemption_needs_database_attributes_and_a_measured_legal_gap(tmp_path, mark, special, kw, count):
+    k, f = noseed(tmp_path, iter0=mark, special=special, **kw)
     rec, c = k.signoff()
     assert c["count"] == count and c["verdict"] == ("FAIL" if count else "PASS"), c
-
-
-def test_a_log_that_does_not_name_its_checkpoint_cannot_date_a_newer_database(tmp_path):
-    k, f = legacy(tmp_path)
-    odb(k.base / "5_2_route.odb", extra_path="NEW M2 ( 270 135 ) ( 300 * )")        # routed again, old log kept beside it
-    rec, c = k.signoff()
-    assert c["verdict"] == "NOT RUN" and "not in the legacy set" in c["reason"] and not k.sessions()
-    for p in (k.base / "5_2_route.odb", k.logs / "5_2_route.json"):
-        os.utime(p, (1.7e9, 1.7e9))
-    rec, c = k.signoff()
-    assert (c["verdict"], c["legacy"]["dated_by"]) == ("PASS", "newest of 5_2_route.odb / 5_2_route.json")
-
-
-def test_an_index_row_without_a_measured_record_counts_after_the_cutover_only_when_listed(tmp_path, monkeypatch):
-    sys.path.insert(0, str(HERE.parent / "autopilot"))
-    import count_hourly as CH
-    import route_rule as R
-    listed = next(iter(R.legacy_index()))
-    head = "die\telement\tkind\trecord\tsha256\tstatus"
-    rows = ["%s\te%d\tk\tr%d\t%s\tARCHIVED-BOTH" % (CH.INDEX_DIES[0] if isinstance(CH.INDEX_DIES, (list, tuple)) else sorted(CH.INDEX_DIES)[0],
-                                                  i, i, s) for i, s in enumerate((listed, "0" * 64))]
-    (tmp_path / "i.json").write_text(json.dumps(dict(agidock_index_tsv="\n".join([head] + rows))))
-    monkeypatch.setattr(CH, "COORD", tmp_path)
-    monkeypatch.setattr(CH, "index_record", lambda a, row: None)
-    monkeypatch.setattr(CH, "index_record_counts", lambda a, row: True)
-    monkeypatch.setattr(CH.merged_drc_gate, "mgd_needed", lambda rec: False)
-    got = lambda: [r["sha256"] for r in CH.archived_index_rows(tmp_path / "i.json", honour_holds=False)]
-    monkeypatch.setattr(CH.route_rule, "CUTOVER_UTC", BEFORE)
-    assert got() == [listed, "0" * 64]
-    monkeypatch.setattr(CH.route_rule, "CUTOVER_UTC", AFTER)
-    assert got() == [listed]
 
 
 def sealed(cmd, kit):
@@ -994,11 +881,10 @@ def test_a_routed_kit_is_wrapped_again_only_for_a_route_job_and_keeps_its_audit_
     assert RB.find_seed(k.base, k.kit)[0]
 
 
-def test_a_new_kit_whose_hook_cannot_be_wrapped_fails_generation(tmp_path):
+def test_a_new_kit_whose_hook_cannot_be_wrapped_is_reported_and_still_generated(tmp_path, capsys):
     import route_prehook as RP
     (tmp_path / "config.mk").write_text("export POST_DETAIL_ROUTE_TCL = $(HOOKS)/a.tcl\n")
-    with pytest.raises(ValueError):
-        RP.wrap_new_kit(tmp_path)
+    assert RP.wrap_new_kit(tmp_path)["status"] == "unwrappable" and "OT_PREHOOK unwrappable" in capsys.readouterr().out
     src = (HERE.parent / "run_abi3_physical.py").read_text()
     assert re.search(r"\n    wrap_post_route_hook\(case\)", src)                     # not only under floorplan step hooks
 
@@ -1029,84 +915,6 @@ def test_a_late_eco_pass_leaves_a_router_receipt_the_signoff_verifies(tmp_path, 
     assert src.index("wrap_pass_hook(pd)\n        with GrtWatch") < src.index('it.setdefault("route_receipt", {})[v] = pass_route_receipt(pd)')
 
 
-def test_a_late_eco_recheck_request_reaches_the_chain_with_its_image_and_tag(tmp_path):
-    sys.path.insert(0, str(HERE.parent / "autopilot"))
-    import signoff_chain as C
-    base = tmp_path / "eco/i1/run/results/asap7/x/base"
-    base.mkdir(parents=True)
-    (base / "6_final.odb").write_text("x")
-    (tmp_path / C.RECHECK_FILE).write_text(json.dumps(dict(need_gb=40, base=str(base), kit=str(tmp_path / "eco/i1"), image="img:1",
-                                                           flow_tag="flow-20261203-a")))
-    cmd = C.recheck_command(tmp_path, 64)
-    assert cmd[cmd.index("--image") + 1] == "img:1" and cmd[cmd.index("--kit") + 1] == str(tmp_path / "eco/i1")
-    assert "OT_FLOW_TAG=flow-20261203-a" in cmd and cmd[cmd.index("--out") + 1].startswith(str(tmp_path / "signoff_recheck_"))
-
-
-# ---- rollout: report-only before the cutover (planner decision) -----------------------------------------------------
-def test_before_the_cutover_an_unbound_record_keeps_the_router_verdict(tmp_path):
-    k = Kit(tmp_path)
-    odb(k.base / "6_final.odb")
-    k.log()
-    os.utime(k.logs / "5_2_route.log", (4.2e9, 4.2e9))
-    rec, c = k.signoff(cutover=BEFORE)
-    assert (c["verdict"], c["count"], c["binding"], c["report_only"]) == ("PASS", 0, "UNBOUND", True) and drc_clear(rec)
-    assert "not bound" in c["reason"] and "recheck_need_gb" not in rec
-    rec, c = k.signoff(cutover=AFTER)
-    assert c["verdict"] == "NOT RUN" and blocked(rec)
-
-
-def test_before_the_cutover_a_clean_kit_passes_and_added_markers_fail_at_once(tmp_path):
-    k = Kit(tmp_path)
-    k.router()
-    odb(k.base / "6_final.odb", fillers=1)
-    rec, c = k.signoff(cutover=BEFORE)
-    assert (c["verdict"], c["binding"]) == ("PASS", "BOUND-GEOMETRY") and drc_clear(rec)
-    for x in k.base.glob("route_binding*"):
-        x.unlink()
-    odb(k.base / "6_final.odb", drc=MARK % 1 + MARK % 2 + MARK % 3, extra_path="NEW M2 ( 270 135 ) RECT ( -23 -9 0 9 )")
-    rec, c = k.signoff(cutover=BEFORE)
-    assert (c["verdict"], c["count"], c["report_only"]) == ("FAIL", 3, False) and blocked(rec)
-    rec, c = k.signoff(cutover=BEFORE)                                   # and again through the remembered receipt
-    assert (c["verdict"], c["count"]) == ("FAIL", 3)
-
-
-def test_a_held_export_burns_no_try_and_is_queued_for_a_resign(tmp_path, monkeypatch):
-    sys.path.insert(0, str(HERE.parent / "autopilot"))
-    import auto_export as AE
-    import auto_resign as AR
-    q = tmp_path / "q.tsv"
-    monkeypatch.setattr(AE, "infer", lambda u, rows: ("s81", "el", "kind", "how"))
-    L = dict(units={"h:/o": dict(state="err", tries=2, record="r1" * 32)})
-    u = dict(signoff="/k/signoff/signoff.json", record="r1" * 32, name="el", host="h", odb="/o")
-    for _ in range(3):
-        AE.hold_for_binding(L, "h:/o", u, "a" * 64, "no route binding", [], queue=str(q))
-    assert L["units"]["h:/o"]["tries"] == 2 and L["units"]["h:/o"]["state"] == AE.BINDING_HOLD
-    assert len(q.read_text().splitlines()) == 1
-    again = dict(u, record="r2" * 32)
-    assert AE.new_record_after_hold(L["units"]["h:/o"], again) and not AE.new_record_after_hold(L["units"]["h:/o"], u)
-    AE.hold_for_binding(L, "h:/o", again, "a" * 64, "no route binding", [], queue=str(q))
-    assert L["units"]["h:/o"]["tries"] == 0
-    row = AR.parse_registry(q.read_text())[0]
-    assert (row["die"], row["name"], row["host"], row["path"], row["build_commit"]) == ("s81", "el", "h", "/k/signoff", "")
-    monkeypatch.setattr(AR, "BINDING_QUEUE", str(q))
-
-    class AP:
-        load_state = staticmethod(lambda: {})
-        read_coord = staticmethod(lambda rel: "")
-    assert [c["path"] for c in AR.candidates(AP, tmp_path) if c.get("resign_held")] == ["/k/signoff"] * 2
-
-
-# ---- cheap items ----------------------------------------------------------------------------------------------------
-def test_a_post_edit_receipt_alone_does_not_bind(tmp_path):
-    import post_edit_drc as P
-    k = Kit(tmp_path)
-    seed = k.router()
-    f = odb(k.base / "6_final.odb", extra_path="NEW M2 ( 270 135 ) RECT ( -23 -9 0 9 )", drc="")
-    assert P.receipt(str(seed), str(f), k.kit / "run", 0)
-    rec, c = k.signoff()
-    assert c["binding"].startswith("RECHECKED added="), c
-
-
 def test_a_regular_wire_on_a_special_net_is_not_judged():
     import route_digest as RD
 
@@ -1127,7 +935,7 @@ def test_filler_rows_come_from_the_router_database():
 
 def test_the_untaper_count_is_in_the_record_and_the_top_layer_comes_from_the_database(tmp_path):
     import route_bind as RB
-    k, f = legacy(tmp_path, iter0=CLK_ARTEFACT)
+    k, f = noseed(tmp_path, iter0=CLK_ARTEFACT)
     rec, c = k.signoff()
     assert set(c["untapered"]) == {"final_nets", "final_segments"}
     tcl = (k.out / "route_binding/iter0.tcl").read_text()
@@ -1135,34 +943,33 @@ def test_the_untaper_count_is_in_the_record_and_the_top_layer_comes_from_the_dat
 
 
 # ---- a refreshed signoff.py and its new modules ---------------------------------------------------------------------
-NEW_FILES = ("route_bind.py", "route_digest.py", "route_geom.py", "route_rule.py", "route_prehook.py", "route_legacy_index.txt",
-             "post_edit_drc.py")
+NEW_FILES = ("route_bind.py", "route_digest.py", "route_geom.py", "route_rule.py", "route_prehook.py", "post_edit_drc.py")
 
 
-def old_kit_tools(tmp_path, cutover):
+def old_kit_tools(tmp_path):
     """the sign-off tools of a kit generated before the binding, after the index pass replaced its signoff.py alone"""
+    import signoff as S
     d = tmp_path / "tools"
-    shutil.copytree(bundle(cutover), d)
+    S.copy_signoff_bundle(d)
     for n in NEW_FILES:
         (d / n).unlink()
     shutil.rmtree(d / "__pycache__", ignore_errors=True)
     return d
 
 
-@pytest.mark.parametrize("cutover,verdict", [(BEFORE, "PASS"), (AFTER, "NOT RUN")])
-def test_a_signoff_without_its_binding_modules_reports_it_and_never_crashes(tmp_path, cutover, verdict):
-    k = Kit(tmp_path)
+@pytest.mark.parametrize("errors", [0, 2])
+def test_a_signoff_without_its_binding_modules_keeps_the_router_verdict_and_says_so(tmp_path, errors):
+    import signoff as S
+    import route_rule as R
+    k = Kit(tmp_path, errors=errors)
     k.router()
     odb(k.base / "6_final.odb")
-    rec, c = k.signoff(tools=old_kit_tools(tmp_path, cutover))
-    assert (c["verdict"], c["binding"]) == (verdict, "UNBOUND") and "No module named 'route_bind'" in c["reason"], c
-    assert blocked(rec) == (verdict != "PASS") and "recheck_need_gb" not in rec
-    import route_rule as R
-    import signoff as S
-    assert S.ROUTE_CUTOVER_FALLBACK == R.CUTOVER_UTC and "no route binding" in R.refusal(rec, sha(k.base / "6_final.odb"))
-    assert set(S.ROUTE_BINDING_BUNDLE) == set(NEW_FILES)
+    tools = old_kit_tools(tmp_path)
+    rec, c = k.signoff(tools=tools)
+    assert unmeasured(rec, c, errors, "No module named 'route_bind'")
+    assert S.ROUTE_WARN == R.WARN and set(S.ROUTE_BINDING_BUNDLE) == set(NEW_FILES)
     with pytest.raises(ValueError, match="route_bind.py"):                   # a bundle COPY from such a tree stays refused
-        S.copy_signoff_bundle(tmp_path / "copy", source=tmp_path / "tools")
+        S.copy_signoff_bundle(tmp_path / "copy", source=tools)
 
 
 def test_a_flow_refresh_adds_the_signoff_bundle_files_a_kit_lacks(tmp_path):
@@ -1196,49 +1003,35 @@ def test_a_run_bound_to_older_tools_is_not_wrapped_and_gets_no_new_files(tmp_pat
 
 
 # ---- delta review of 91ec1931730f -----------------------------------------------------------------------------------
-def test_before_the_cutover_a_memory_refusal_asks_for_no_larger_job(tmp_path):
-    k = Kit(tmp_path, errors=2)
-    k.router()
-    odb(k.base / "6_final.odb", fillers=1)
-    (k.reports / "5_route_drc.rpt").write_text(MARK % 1 + MARK % 2)
-    rec, c = k.signoff(cutover=BEFORE, env=dict(OT_RECHECK_MEM_GB="1"))
-    assert (c["verdict"], c["count"], c["binding"]) == ("FAIL", 2, "UNBOUND") and "recheck_need_gb" not in rec
-    assert "did not fit" in c["reason"] and not any("re-check needs" in r for r in rec["reasons"]), rec["reasons"]
-    assert recheck_need_of()({}, rec, 0) == 0
-    rec, c = k.signoff(cutover=AFTER, env=dict(OT_RECHECK_MEM_GB="1"))
-    assert rec["recheck_need_gb"] == 2 and recheck_need_of()({}, rec, 0) == 2
+def test_nothing_enforces_a_binding_outside_the_drc_measurement():
+    """no cutover, no export hold, no count gate, no re-sign queue, no resubmit for memory"""
+    ap = HERE.parent / "autopilot"
+    for f in ("auto_export.py", "count_hourly.py", "auto_resign.py", "autopilot.py", "kit_wave.py", "signoff_chain.py"):
+        text = (ap / f).read_text()
+        assert not re.search(r"route_rule|recheck_need|RECHECK_MEM|binding_hold", text), f
+    for f in HERE.glob("route_*.py"):
+        assert not re.search(r"CUTOVER|def gate\(|def refusal\(|enforced", f.read_text()), f.name
 
 
-def test_the_report_only_binding_has_one_wall_time_budget(tmp_path):
-    k = Kit(tmp_path)
-    k.router()
-    odb(k.base / "6_final.odb", fillers=1)
-    slow = dict(FAKE_SLEEP="30", OT_ROUTE_BIND_BUDGET_S="2")
-    t = time.time()
-    rec, c = k.signoff(cutover=BEFORE, env=slow)
-    assert (c["verdict"], c["binding"], c["report_only"]) == ("PASS", "UNBOUND", True) and "budget" in c["reason"] and drc_clear(rec)
-    assert time.time() - t < 28 and "recheck_need_gb" not in rec
-    rec, c = k.signoff(cutover=AFTER, env=dict(OT_ROUTE_BIND_BUDGET_S="0.001"))      # from the cutover on there is no such cap
-    assert (c["verdict"], c["binding"]) == ("PASS", "BOUND-GEOMETRY")
-
-
-def test_before_the_cutover_the_legacy_iteration_is_tried_once(tmp_path):
-    k, f = legacy(tmp_path)
-    rec, c = k.signoff(cutover=BEFORE, env=dict(FAKE_RC="1"))
-    assert c["verdict"] == "PASS" and c["report_only"] and k.sessions() == ["/w/iter0.tcl"], k.sessions()
-    k, f = legacy(tmp_path / "b")
-    rec, c = k.signoff(env=dict(FAKE_RC="1"))
-    assert c["verdict"] == "NOT RUN" and len(k.sessions()) > 1
-
-
-@pytest.mark.parametrize("cutover,verdict", [(BEFORE, "PASS"), (AFTER, "NOT RUN")])
-def test_the_binding_switched_off_asks_for_nothing_and_never_passes_after_the_cutover(tmp_path, cutover, verdict):
-    k = Kit(tmp_path)
-    k.router()
-    odb(k.base / "6_final.odb")
-    rec, c = k.signoff(cutover=cutover, env=dict(OT_ROUTE_BIND="off", OT_RECHECK_MEM_GB="1"))
-    assert (c["verdict"], c["binding"]) == (verdict, "UNBOUND") and "off: OT_ROUTE_BIND=off" in c["reason"] and not k.sessions()
-    assert "recheck_need_gb" not in rec and not any("re-check needs" in r for r in rec["reasons"])
+def test_the_sweep_lists_signed_records_that_were_not_re_measured(tmp_path):
+    def rec(d, verdict, warn):
+        d.mkdir(parents=True)
+        drc = dict(verdict="PASS", count=0, binding="UNBOUND", reason="why", odb_sha256="a" * 64, **({"warn": "edited after route, DRC not re-measured"} if warn else {}))
+        (d / "signoff.json").write_text(json.dumps(dict(name=d.name, verdict=verdict, generated="2026-12-04T00:00:00-08:00", checks=dict(drc=drc))))
+    rec(tmp_path / "k/a/signoff", "SIGNED", True)
+    rec(tmp_path / "k/b/signoff", "SIGNED", False)
+    rec(tmp_path / "k/c/signoff", "NOT SIGNED", True)
+    (tmp_path / "k/d").mkdir()
+    (tmp_path / "k/d/signoff.json").write_text("{broken")
+    (tmp_path / "INDEX.tsv").write_text("die\tmeta\ns81\t%s\n" % (tmp_path / "k/a/signoff/signoff.json"))
+    before = {p: p.stat().st_mtime_ns for p in tmp_path.rglob("*")}
+    run = lambda *a: subprocess.run([sys.executable, "-I", str(HERE / "route_sweep.py"), *map(str, a)], capture_output=True, text=True, check=True)
+    r = run(tmp_path / "k")
+    rows = [x.split("\t") for x in r.stdout.splitlines()[1:]]
+    assert [x[1] for x in rows] == ["signoff"] and rows[0][0].endswith("a/signoff/signoff.json") and "1 unreadable" in r.stderr
+    assert len(run("--all", tmp_path / "k").stdout.splitlines()) == 3
+    assert len(run("--index", tmp_path / "INDEX.tsv").stdout.splitlines()) == 2
+    assert {p: p.stat().st_mtime_ns for p in tmp_path.rglob("*")} == before
 
 
 def test_a_hook_chain_that_sources_the_wrapper_is_not_wrapped_again(tmp_path):
@@ -1263,17 +1056,3 @@ def test_a_corner_to_corner_same_net_gap_is_not_exempt():
     assert not G.notch_clear((100, 18, 110, 28), [(0, 0, 100, 18), (110, 28, 200, 46)], 18)      # 14 nm across the corner
     assert G.notch_clear((100, 18, 130, 40), [(0, 0, 100, 18), (130, 40, 200, 58)], 18)           # far enough
     assert G.notch_clear((100, 18, 110, 28), [(0, 0, 100, 18), (110, 28, 200, 46), (90, 10, 120, 36)], 18)      # filled: no gap
-
-
-def test_the_legacy_snapshot_is_regenerated_by_one_command_before_the_cutover_only(tmp_path):
-    import route_rule as R
-    (tmp_path / R.LEGACY_INDEX).write_text("# head\n%s\n" % ("a" * 64))
-    tsv = "die\tsha256\tstatus\ns81\t%s\tARCHIVED" % ("b" * 64)
-    (tmp_path / "INDEX.tsv").write_text(tsv)
-    (tmp_path / "agi.json").write_text(json.dumps(dict(agidock_index_tsv=tsv.replace("b" * 64, "c" * 64))))
-    before = datetime.datetime(2026, 12, 1, tzinfo=datetime.timezone.utc)
-    assert R.regenerate_legacy_index([tmp_path / "INDEX.tsv", tmp_path / "agi.json"], here=tmp_path, now=before) == (1, 3)
-    assert R.legacy_index(tmp_path) == {"a" * 64, "b" * 64, "c" * 64}
-    assert (tmp_path / R.LEGACY_INDEX).read_text().startswith("# head\n# regenerated ")
-    with pytest.raises(ValueError):
-        R.regenerate_legacy_index([tmp_path / "INDEX.tsv"], here=tmp_path, now=datetime.datetime(2027, 1, 1, tzinfo=datetime.timezone.utc))

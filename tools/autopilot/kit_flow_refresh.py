@@ -447,10 +447,20 @@ OBS_LINE = "if {[file exists /work/obs_gcell_cap.tcl]} { source /work/obs_gcell_
 
 
 def patch_post_drt(kit, rtr, rec, dry=False, roots=None, stage=None):
+    """_patch_post_drt, never deferring a stage: the wrapper only helps a later re-measurement"""
+    try:
+        return _patch_post_drt(kit, rtr, rec, dry, roots, stage)
+    except Exception as e:                               # noqa: BLE001
+        rec.pop("_wrap", None)
+        print(f"KIT_FLOW_REFRESH OT_PREHOOK not applied: {type(e).__name__}: {e}", flush=True)
+        return False
+
+
+def _patch_post_drt(kit, rtr, rec, dry=False, roots=None, stage=None):
     """SIGNOFF-INTEG A: before a kit reaches detail route, its post-route hook is wrapped so the router's database is saved first
     (tools/die_plan/route_prehook.py).  A routed kit is wrapped only for a route-stage job (it routes again).  refresh() calls this
     after the consumed-input filter: the change concerns the route step alone, so config.mk keeps its time and the kit its resume
-    plan (settle_wrap).  Not wrapped = the sign-off reports the drc check NOT RUN, never a PASS."""
+    plan (settle_wrap).  Not wrapped = a sign-off of a database edited by that hook cannot compare it with the router's."""
     import importlib.util
     p = src_file(rtr, "tools/die_plan/route_prehook.py", roots)      # the SOURCE rt's copy only: a run bound to an older rt is not changed
     if not os.path.isfile(p):
