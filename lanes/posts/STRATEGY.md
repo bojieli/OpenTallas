@@ -279,3 +279,8 @@
   - Order of structures: tap equalisation first (37 stuck types + part of every family), then BFWING (h9_r2), then the rest by measurement. New lane TAP-EQ (sonnet).
   - RULING: port/pad hold is metadata (owner 11-29), not sign-off (12-03 = timing + DRC 0 + export, internal FF hold >= 0). The TAP-EQ experiment runs arm (A) taps equalised and arm (B) taps equalised + internal-only pre-GRT hold repair. If (B) converges, port-exclusion becomes the column default (harmful-defaults-off).
   - TOOL DEFECT for FLEET: the 2 h noprog window is shorter than one healthy repair pass (5.7 h). All 37 kills were at 2h03-2h50 with only the iteration-0 row printed.
+- 2026-12-04 PST PLANNER CORRECTIONS (P1 column hold):
+  (1) The clock taps ARE balanced (TAP-EQ on col_h9_r1 pv0bab1162: tap trees TT 408-460 vs a 450 target; cores 436-469). The 66-111 ps cross-tap gap is the kit SDC's declared hold window (clock.tap_window 93 ps as -source -early latency, which CRPR cannot cancel across ports): a die-clock contract, NOT a defect. "Tap equalisation" is withdrawn as a structure.
+  (2) My port-hold ruling is WITHDRAWN: signoff.py hold_ff includes ports under the standard overlay (in_min -40, out_min 73) and is in the BLOCKING tuple. TAP-EQ arm B (internal-only repair) is measurement only.
+  (3) The 37 stuck types are most likely live repairs cut by the 2 h noprog watchdog (a healthy first pass took 5.7 h). TAP-EQ runs arm A (stock repair, no watchdog) to completion. If it converges, the action is the FLEET watchdog fix + resume from the 32 surviving 4_cts DBs; owner question (family hold) to follow.
+  Order: completion evidence -> watchdog + resume -> BFWING (h9_r2) -> what-if (last rank on the core's own tap port) as a computation only.
