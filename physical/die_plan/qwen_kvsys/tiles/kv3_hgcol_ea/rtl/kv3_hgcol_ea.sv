@@ -746,10 +746,10 @@ module kv3_hgcol_ea #(
     ot_dp_st #(.W(1)) u_ft_a_ft0 (.clk(clk), .rst_n(rn_a_ft0), .d(a_ft0_i[0:0]), .ea(a_ft0_i[1]), .q(a_ft0_o[0:0]), .eq(a_ft0_o[1]));
     ot_dp_st #(.W(48)) u_ft_a_ft2 (.clk(clk), .rst_n(rn_a_ft2), .d(a_ft2_i[47:0]), .ea(a_ft2_i[48]), .q(a_ft2_o[47:0]), .eq(a_ft2_o[48]));
     ot_dp_st #(.W(15)) u_ft_a_ft5 (.clk(clk), .rst_n(rn_a_ft5), .d(a_ft5_i[14:0]), .ea(a_ft5_i[15]), .q(a_ft5_o[14:0]), .eq(a_ft5_o[15]));
-    reg [1558:0] a_bt_q;
+    (* keep *) reg [1558:0] a_bt_q;
     always @(posedge clk) a_bt_q <= a_bt_i;
     assign a_bt_o = a_bt_q;
-    reg [31:0] a_be_q;
+    (* keep *) reg [31:0] a_be_q;
     always @(posedge clk) a_be_q <= a_be_i;
     assign a_be_o = a_be_q;
     ot_dp_st #(.W(1056)) u_ft_b_ft6 (.clk(clk), .rst_n(rn_b_ft6), .d(b_ft6_i[1055:0]), .ea(b_ft6_i[1056]), .q(b_ft6_o[1055:0]), .eq(b_ft6_o[1056]));

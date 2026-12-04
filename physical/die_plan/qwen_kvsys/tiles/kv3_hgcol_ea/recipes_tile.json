@@ -17,12 +17,14 @@
     "fk_e7_1_o",
     "a_bt_i",
     "a_be_i",
+    "a_bt_o",
+    "a_be_o",
     "b_r0_i",
     "b_r0_o",
     "strap_hid"
    ],
    "ruling": "REP-KV tile contract (owner-approved KV redesign 2026-12-03)",
-   "reason": "front buses and the near/far result leave from signed-core / score port flops; the broadcast taps its own feed-through bus (rank + local tap / transparent-low latch into the core's input flop); the replaced bus input is unused; hid is a die strap"
+   "reason": "front buses and the near/far result leave from signed-core / score port flops; the broadcast taps its own feed-through bus, so those rank pins share their input with the tap (rank + local tap / transparent-low latch into the core's input flop); the replaced bus input is unused; hid is a die strap"
   },
   "ft_pairs": [
    [

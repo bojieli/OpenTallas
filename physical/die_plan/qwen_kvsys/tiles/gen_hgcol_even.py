@@ -247,7 +247,8 @@ def tile_rtl(insts, stm, widths, text, var):
             s.append(f"    ot_dp_st #(.W({w})) u_ft_{n} (.clk(clk), .rst_n(rn_{n}), .d({n}_i[{w - 1}:0]), .ea({n}_i[{w}]), "
                      f".q({n}_o[{w - 1}:0]), .eq({n}_o[{w}]));")
         else:
-            s.append(f"    reg [{w - 1}:0] {n}_q;")
+            # keep: the near column's first local gather stage has the same D; the die rank must stay its own face flop
+            s.append(f"    (* keep *) reg [{w - 1}:0] {n}_q;")
             s.append(f"    always @(posedge clk) {n}_q <= {n}_i;")
             s.append(f"    assign {n}_o = {n}_q;")
     s += ["endmodule", "`default_nettype wire", ""]
@@ -488,12 +489,12 @@ def main():
             partition_types=dict(kv3_hgcol=dict(hard_cores=[dict(inst="e", module=var, outline_um=[W, H],
                                                                   pins_file="pins.json")]))), indent=1) + "\n")
         own = "b_r0" if v["far"] else "b_r1"
-        timed = [f"fk_e{k}_{j}_o" for k in ODD for j in (0, 1)] + ["a_bt_i", "a_be_i", f"{own}_i", f"{own}_o", "strap_hid"]
+        timed = [f"fk_e{k}_{j}_o" for k in ODD for j in (0, 1)] + ["a_bt_i", "a_be_i", "a_bt_o", "a_be_o", f"{own}_i", f"{own}_o", "strap_hid"]
         (o / "recipes_tile.json").write_text(json.dumps({
             "_default": {"util": 0.55, "sigmax": "M7", "face_flops": True},
             var: {"timed_face": {"buses": timed, "ruling": "REP-KV tile contract (owner-approved KV redesign 2026-12-03)",
                                  "reason": "front buses and the near/far result leave from signed-core / score port flops; the "
-                                           "broadcast taps its own feed-through bus (rank + local tap / transparent-low latch "
+                                           "broadcast taps its own feed-through bus, so those rank pins share their input with the tap (rank + local tap / transparent-low latch "
                                            "into the core's input flop); the replaced bus input is unused; hid is a die strap"},
                   "ft_pairs": [[f"{n}_i", f"{n}_o"] for n, _, _, _ in THRU if n not in (own, "a_bt", "a_be")]}}, indent=1) + "\n")
         (o / "provenance.json").write_text(json.dumps(dict(plan_sha256=G.PLAN_SHA, wrapper_sha256=G.sha(wrap), head=head,
