@@ -2138,3 +2138,6 @@
 - 2026-12-03 16:11 PST ALERT FULL-DIE-CHECK [publish_gate] qwen_kvsys tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r5b_pub_1203 (plan 5c1f0ed01c3b): the after-apply full check found BLOCKING-class failure(s) pre_g0. pre_g0: /200.0, empty=True (info: not blocking; routed timing decides)
   TAP-LIMIT-INFO kv3_sys_c: grid+explicit tap clk_t107 load=0/1200, radius=0/200.0, empty=True (info: not blocking; routed timing decides)
   Record /home/ubuntu/coord/autopilot/publish_gate/qwen_kvsys/c0b25a698d4d5707eeb6f9f3479b9042912864e6b5b6df250704215b941327dd.full.json
+- 2026-12-03 18:12 PST ALERT FULL-DIE-CHECK [publish_gate] qwen_kvsys tree /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r5f_pub_1203 (plan 11ede0580d2c): the after-apply full check found BLOCKING-class failure(s) pre_g0. pre_g0: /200.0, empty=True (info: not blocking; routed timing decides)
+  TAP-LIMIT-INFO kv3_sys_c: grid+explicit tap clk_t107 load=0/1200, radius=0/200.0, empty=True (info: not blocking; routed timing decides)
+  Record /home/ubuntu/coord/autopilot/publish_gate/qwen_kvsys/134d423be01b1661c75a2aca13e82d007091d81ff5004b5c081476f71bd281b1.full.json
