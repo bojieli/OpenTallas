@@ -214,6 +214,13 @@ def test_hold_delay_nets_not_cut():
     layer, _ = solve(g, 385)
     assert not {c['net'] for c in layer['cuts']} & np_.hold_nets(g)
 
+def test_kit_pad_chain_never_split_upstream():
+    b = Bld(); clk = b.node('clk', 'in'); x = b.node('x', 'in'); a = flop(b, 'a', x, clk)
+    d = gate(b, 'drv', 'buf', [a], 100)
+    p1 = gate(b, 'u_r8b_strap_r8pad_u_t_1_n_a_in', 'buf', [d], 300); p2 = gate(b, 'u_r8b_strap_r8pad_u_t_1_n_a_in2', 'buf', [p1], 300)
+    z = flop(b, 'z', p2, clk); o = b.node('q[0]', 'out'); b.conn(z, o, 'I'); g = b.g()
+    assert {'drv_o', 'u_r8b_strap_r8pad_u_t_1_n_a_in_o'} <= np_.hold_nets(g)
+
 def test_macro_clock_without_prects_latency_not_cut():
     nodes = [dict(id=0, name='core', kind='macro', master='M', x=0, y=0), dict(id=1, name='f', kind='seq', master='DFFHQNx2', x=900, y=0),
              dict(id=2, name='clk_c0', kind='in', master='PORT', x=0, y=0), dict(id=3, name='clk', kind='in', master='PORT', x=0, y=0)]

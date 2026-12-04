@@ -153,7 +153,7 @@ def self_check(g, async_pins=None, prefix='np_'):
                 if nodes[sk[0]].get('kind') == 'comb': st.extend(out_nets.get(sk[0], []))
     return bad
 
-HOLD_NAME_RE = r'(ot_dp_dly|u_dly|\.dly_|dly_cnt|hold_pad|hold_buf)'      # kit hold / delay structures: never split by a register
+HOLD_NAME_RE = r'(ot_dp_dly|u_dly|\.dly_|dly_cnt|hold_pad|hold_buf|(?<![a-z])r\d+pad|_pad_|pad_u_|strap)'      # kit hold / delay structures: never split by a register
 HOLD_MASTER_RE = r'^(HB\d|DLY)'
 
 def hold_nets(g):
