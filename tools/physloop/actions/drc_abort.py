@@ -130,6 +130,33 @@ def run_arm(cmd, outdir):
     return res
 
 
+def walk(run, state, outdir):
+    """Re-classify loop: run(rung) -> outcome dict; walks the ladder until DRC 0, a handoff, or the ladder is exhausted.
+    state.json keeps rungs tried and aborts seen, so a restart resumes at the next rung.  'generator' is never run here
+    (owner-lane rows), so reaching it ends as stuck:NEEDS-PLAN-ROW."""
+    path = os.path.join(outdir, "state.json")
+    state.setdefault("tried", [])
+    state.setdefault("aborts", [])
+    rung = next((r for r in RUNGS if r not in state["tried"]), "generator")
+    while rung != "generator":
+        res = run(rung)
+        state["tried"].append(rung)
+        act, why = next_step(state, res) if res["outcome"] != "FAILED-NO-VERDICT" else ("stuck", "arm gave no verdict")
+        if res["outcome"] == "ABORT":
+            state["aborts"].append([res.get("net"), res.get("box_dbu")])
+        state.update(action=act, why=why, last=res)
+        os.makedirs(outdir, exist_ok=True)
+        json.dump(state, open(path, "w"), indent=1)
+        print("DRCABORT_NEXT %s (%s)" % (act, why), flush=True)
+        if not act.startswith("apply:"):
+            return act
+        rung = act.split(":", 1)[1]
+    state.update(action="stuck:NEEDS-PLAN-ROW", why="router-side rungs exhausted")
+    os.makedirs(outdir, exist_ok=True)
+    json.dump(state, open(path, "w"), indent=1)
+    return state["action"]
+
+
 def apply(a):
     import physio as P
     req = P.load_request(a.request)
@@ -141,6 +168,27 @@ def apply(a):
             P.add_result(resp, q["id"], "REFUSED", reason="NOT-MY-CLASS")
             continue
         rung = "keepout" if a.rung == "auto" else a.rung
+        if a.rung == "auto" and a.run and len(box) == 4 and os.path.isfile(db):
+            qdir = os.path.join(a.out, q["id"] + ("_clip%d" % a.clip_um if a.clip_um else ""))
+            state = json.load(open(os.path.join(qdir, "state.json"))) if os.path.isfile(os.path.join(qdir, "state.json")) else {}
+
+            def run(r, box=box, qdir=qdir):
+                keep = keepout_spec(box, a.margin_um) if r == "keepout" else ""
+                out = os.path.join(qdir, r)
+                return run_arm(arm_command(r, db, out, box, a.clip_um, keep, a.threads, a.mem, or_bin=a.or_bin), out)
+
+            end = walk(run, state, qdir)
+            if end.startswith("stuck"):
+                P.add_result(resp, q["id"], "REFUSED", reason="NEEDS-PLAN-ROW")
+            else:
+                done = state["tried"][-1] if state.get("tried") else rung
+                P.add_result(resp, q["id"], "APPLIED", tool={"path": "tools/physloop/actions/drc_abort.py",
+                             "args": ["--rung", done]}, abs={"rungs_tried": state["tried"], "next": end,
+                             "outcome": state.get("last", {})}, checked=True)
+                odb = os.path.join(qdir, done, "routed.odb")
+                if os.path.isfile(odb):
+                    P.add_output(resp, odb, kit.get("db_sha", ""))
+            continue
         if rung == "generator":
             P.add_result(resp, q["id"], "REFUSED", reason="NEEDS-PLAN-ROW")
             continue
