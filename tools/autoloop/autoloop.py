@@ -280,7 +280,8 @@ def apply_script(tree, adapter, request, out_rel, jobdir, host=None):
         prep.append("if systemctl --user list-units 'autoloop-rebuild-*' --state=active,activating --no-legend --full 2>/dev/null | grep -qF %s; "
                     "then echo TREE-IN-USE by a rebuild unit; exit 75; fi" % Q(str(tree) + "/"))
     prep += [
-        "git fetch -q origin && git checkout -q -f --detach origin/main || exit 90",
+        # the refspec is explicit: a warm mirror has no remote HEAD to fetch
+        "git fetch -q origin +refs/heads/main:refs/remotes/origin/main && git checkout -q -f --detach origin/main || exit 90",
         "git sparse-checkout add %s || exit 90" % " ".join(Q(c) for c in CONE.split(",")),
         # a lag table left by an earlier type's apply is not this one's input (nothing here is ever pushed from this tree)
         "git clean -q -f -- 'physical/die_plan/*/autoloop_lag.json' 'physical/die_plan/*/die_lock.json'",
