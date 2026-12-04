@@ -92,7 +92,7 @@ def test_a_database_difference_never_stops_the_kit_step(tmp_path, monkeypatch):
     assert v["verdict"] == "PASS" and v["exact"] == "false" and v["core_exact"]["ot_core"]["view_db"] == A
 
 
-@pytest.mark.parametrize("tool", [None, "9fb0b747b1491cfea5fea09189e9266a8cfcc3dc1f257f256899af36ec58d0d8"])
+@pytest.mark.parametrize("tool", [None] + sorted(M.PRIOR_TOOL_SHA256))
 def test_a_pass_stays_a_pass_when_a_database_is_named_later(tmp_path, monkeypatch, tool):
     k, lef = kit(tmp_path, monkeypatch, beside=B, pack=A)
     v = verdict_of(plan(k), tool)
