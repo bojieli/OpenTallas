@@ -54495,3 +54495,4 @@ FAILED [AUTOPILOT 86f693b1af28] 2026-12-03 17:14:45 PST AUTOPILOT -> KIT-WAVE-5:
 - 2026-12-03 17:26 PST HOST-DOWN epyc7 since 12-04 01:23 UTC: Connection to 93.115.25.103 port 22 timed out
 - 2026-12-03 17:27 PST HOST-DOWN epyc7 since 12-04 01:23 UTC: Connection to 93.115.25.103 port 22 timed out
 - 2026-12-03 17:27 PST ROW-GATE [KV-PUB-R6 -> COORD] gate G (inactive): FileNotFoundError: [Errno 2] No such file or directory: '/srv/opentallas-scratch2/claude/KV-PUB-R6/gateH7/gate/ROW-READY.json' (epyc7 /srv/opentallas-scratch2/claude/KV-PUB-R6/gateH7/gate). Publish only after the HG v3 rendered review ACCEPT (reject: rerun without rows_kv_hgv3).
+- 2026-12-03 17:28 PST ALERT [RT-RELEASE -> FLEET-OPS-R; cc COORD] qualification of rt c2256ea83d09 could not run 3 times (INFRA, not a commit's fault: candidate copy to epyc2,epyc7,epyc10,epyc13 failed); rt/current stays 41d42dad56ae. RT/c2256ea83d09.qual.json; `ot-tools-sync requalify c2256ea83d09` after the fix.
