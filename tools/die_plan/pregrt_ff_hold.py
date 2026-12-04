@@ -285,14 +285,16 @@ proc pg_rr_budget {insts} {
   }
   return [expr {max(500, int(ceil(0.005 * $insts)))}]
 }
+# HOLDFLOW-1203: -verbose prints a progress row (TNS, buffers) every 10 endpoints; without it one pass is silent for hours
+# (12k ends = 2.4 h) and the no-progress watchdog has nothing to measure.  Printing only: the repair is unchanged.
 proc pg_repair_hold {tag margin insts} {
   if {$tag ne "rr"} {
-    repair_timing -hold -hold_margin $margin -max_buffer_percent 100
+    repair_timing -hold -hold_margin $margin -max_buffer_percent 100 -verbose
     return 0
   }
   set budget [pg_rr_budget $insts]
   set pct [format %.6f [expr {min(100.0, 100.0 * $budget / max(1, $insts))}]]
-  if {[catch {repair_timing -hold -hold_margin $margin -max_buffer_percent $pct} err opts]} {
+  if {[catch {repair_timing -hold -hold_margin $margin -max_buffer_percent $pct -verbose} err opts]} {
     if {![regexp {RSZ-0060|Max buffer count} $err]} { return -options $opts $err }
     return 1
   }
@@ -307,6 +309,8 @@ set pg_rr_guard [expr {[info exists ::env(OT_HOLD_SETUP_GUARD_PS)] && [string is
 # A pad tool error falls back to repair_timing for that pass.  The TT setup headroom check is per endpoint (ot_hold_pad), the
 # whole-build accept test (pg_verdict) and the rr setup guard stay as they are.
 @PG_HOLD_SCOPE@@PG_HOLD_PAD_PROCS@
+# ABUT-NET: abutted macro-pin nets are dont_touch for this build (no pad, no repair buffer)
+if {[llength [info procs ot_abut_dont_touch]]} { ot_abut_dont_touch pregrt }
 set pg_pad_mode [expr {[info exists ::env(OT_PREGRT_HOLD_PAD)] && $::env(OT_PREGRT_HOLD_PAD) in {0 rr all} ? $::env(OT_PREGRT_HOLD_PAD) : "@PG_HOLD_PAD@"}]
 proc pg_pad_on {tag} { expr {$::pg_pad_mode eq "all" || ($::pg_pad_mode eq "rr" && $tag eq "rr")} }
 set pg_pad_last -1
@@ -395,15 +399,24 @@ if {[catch {
   # kv3_hroot: 12k hold cells, wns +5.0, then the negotiation legalizer left 79 overlaps in FIRM landing rings, DPL-0033,
   # FALLBACK, and the whole debt went back to the GRT repair (stalled -19.7 / 580).  Order: negotiation legalizer, then
   # the diamond search; if overlaps still remain keep the repaired DB, log the count, later stages re-legalize.
+  # PREGRT-KIT-DPL (FRK-DPL 12-03, 8 KV hg kits DPL-0036): a kit that selects the diamond legalizer (DETAIL_PLACEMENT_ARGS,
+  # core-wide max displacement) legalizes the hold cells with those args, as CTS and GRT do.  The negotiation pass ran
+  # 45-50 min without converging and the +/-500-site diamond retry left 254-615 overlaps the GRT legalizer then removed.
   set pg_legal negotiation; set pg_ovl 0
-  if {[catch {detailed_placement; check_placement -verbose} pg_dpe]} {
-    puts "OT_PREGRT_FF_HOLD legalize negotiation failed ([lindex [split $pg_dpe "\n"] 0]); retry detailed_placement -use_diamond_legalizer"
+  set pg_kd ""
+  if {![catch {set pg_f [open [file join [file dirname [file normalize [info script]]] config.mk]]}]} {
+    regexp -line {^export DETAIL_PLACEMENT_ARGS *= *(.*-use_diamond_legalizer.*)$} [read $pg_f] -> pg_kd; close $pg_f
+  }
+  set pg_kd [string trim $pg_kd]
+  if {$pg_kd ne ""} { set pg_legal kit-diamond }
+  if {[catch {if {$pg_kd eq ""} { detailed_placement; check_placement -verbose } else { detailed_placement {*}$pg_kd; check_placement -verbose }} pg_dpe]} {
+    puts "OT_PREGRT_FF_HOLD legalize $pg_legal failed ([lindex [split $pg_dpe "\n"] 0]); retry detailed_placement -use_diamond_legalizer"
     set pg_legal diamond
     if {[catch {detailed_placement -use_diamond_legalizer} pg_dpe2]} { puts "OT_PREGRT_FF_HOLD legalize diamond error ([lindex [split $pg_dpe2 "\n"] 0])" }
     set pg_rep [file join [file dirname [file normalize [info script]]] pregrt_ff_hold_check_placement.rpt]
     if {[catch {check_placement -verbose -report_file_name $pg_rep} pg_dpe3]} {
       set pg_legal diamond+overlaps
-      if {[catch {set pg_f [open $pg_rep]; set pg_ovl [regexp -all -line {overlaps|overlap} [read $pg_f]]; close $pg_f}]} { set pg_ovl unknown }
+      if {[catch {set pg_f [open $pg_rep]; set pg_ovl [regexp -all {"visited"} [read $pg_f]]; close $pg_f}]} { set pg_ovl unknown }
       puts "OT_PREGRT_FF_HOLD legalize RESIDUE overlap_lines $pg_ovl ([lindex [split $pg_dpe3 "\n"] 0]): repaired DB kept, later stages re-legalize"
     }
   }
@@ -653,7 +666,8 @@ def config_lines(t):
 
 def tail_text(amin=-1):
     """TAIL with the AUTO threshold and the planned hold pad (hold_pad.tcl + the gen-time mode) filled in."""
-    pad = (Path(__file__).resolve().parent / PAD_TCL).read_text().rstrip("\n")
+    here = Path(__file__).resolve().parent
+    pad = (here / "abut_nets.tcl").read_text() + (here / PAD_TCL).read_text().rstrip("\n")
     return TAIL.replace("@PG_AUTO_MIN@", str(int(amin))).replace("@PG_HOLD_SCOPE@", ('if {![info exists ::env(OT_HOLD_PAD_SCOPE)]} { set ::env(OT_HOLD_PAD_SCOPE) "zlxt" }\n' if pad_scope() else "")).replace("@PG_HOLD_PAD_PROCS@", pad).replace("@PG_HOLD_PAD@", pad_mode())
 
 
@@ -682,7 +696,8 @@ def install(t, kd, *, rc_basis="placement"):
     return True
 
 
-REFRESH_FILES = ("pregrt_ff_hold.py", PAD_TCL, SAME_LEAF_TCL)      # what a host needs to run refresh() without a checkout
+ABUT_TCL = "abut_nets.tcl"
+REFRESH_FILES = ("pregrt_ff_hold.py", PAD_TCL, SAME_LEAF_TCL, ABUT_TCL)      # what a host needs to run refresh() without a checkout
 
 
 def refresh(kit, env=None):

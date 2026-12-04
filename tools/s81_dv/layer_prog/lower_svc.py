@@ -142,6 +142,17 @@ def set_tap_dates(se_d, p_d, pio_se_move=0):
     PIO_TAP = int(pio_se_move) * int(se_d)
     SVC_SETAP_D, SVC_PTAP_D = int(se_d), int(p_d)
 set_tap_dates(int(os.environ.get('OT_SVC_SETAP_D', '0')), int(os.environ.get('OT_SVC_PTAP_D', '0')), int(os.environ.get('OT_SVC_PIO_SE_MOVE', '0')))
+# AUTOLOOP (12-03): the schedule reads the depths the bound die was built with.  --svc-asbuilt FILE (or env OT_SVC_ASBUILT)
+# names the as-built manifest whose defines carry OT_SVC_ATT_K / OT_SVC_SETAP_D / OT_SVC_PTAP_D; unset = nothing changes.
+def depths_from_asbuilt(path):
+    """-> {'ATT_K', 'SETAP_D', 'PTAP_D'} of an as-built manifest's define list (0 where absent)"""
+    have = dict(str(d).partition('=')[::2] for d in json.loads(Path(path).read_text()).get('defines', []))
+    return {k: int(have.get('OT_SVC_' + k) or 0) for k in ('ATT_K', 'SETAP_D', 'PTAP_D')}
+def apply_asbuilt_dates(path):
+    d = depths_from_asbuilt(path)
+    set_att_k(d['ATT_K'])
+    set_tap_dates(d['SETAP_D'], d['PTAP_D'], int(os.environ.get('OT_SVC_PIO_SE_MOVE', '0')))
+    return d
 # S10-SVC UATT-LOOP (12-02) attention loop relief (rtl `OT_SVC_ATT_LOOPX, dsdv_svc_att).  L1: the P-feed enable is issued LX_PE_N
 # cycles ahead and relayed, so the GO word needs PO >= LX_PE_N + 1 (rtl fault 31).  L5 / L6 / L1 / L2 move no date.  Off by
 # default (SVC_LX_PE_N = 0: no rule).  Env OT_SVC_ATT_LOOPX=1 (OT_SVC_LX_PE_N, default 3) or lower_svc --svc-loopx.
@@ -1383,6 +1394,8 @@ def main(argv=None):
     ap.add_argument('--svc-cut-k', type=int, default=None,
                     help='uniform attention-cut depth K on all 16 slices (rtl -DOT_SVC_ATT_K=K): P_ARR / PV_LAT / SOT_W_LAT + 2K; default env OT_SVC_ATT_K else 0')
     ap.add_argument('--svc-loopx', action='store_true', help='rtl -DOT_SVC_ATT_LOOPX build: apply its compiler rules (see set_loopx)')
+    ap.add_argument('--svc-asbuilt', default=os.environ.get('OT_SVC_ASBUILT'),
+                    help='bound as-built manifest: take the svc depth dates from its defines (see depths_from_asbuilt)')
     ap.add_argument('--timing-profile', choices=tuple(SERVICE_TIMING), default='legacy_fg3')
     ap.add_argument('--compressed-only', action='store_true', help='compressed layer: base + selection mutants only')
     ap.add_argument('--pio-safe', type=int, default=0, help='also emit base_safe with PIO this many edges later')
@@ -1397,6 +1410,8 @@ def main(argv=None):
                          '(run_svc_bench.sh builds PV_IDENTITY=1, whose launch check faults without an owner); '
                          "'none' lowers the identity-off images for a PV_IDENTITY=0 build")
     a = ap.parse_args(argv)
+    if a.svc_asbuilt:
+        apply_asbuilt_dates(a.svc_asbuilt)
     if a.svc_cut_k is not None:
         set_att_k(a.svc_cut_k)
     if a.svc_loopx and not SVC_LX_PE_N:

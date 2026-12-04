@@ -71,6 +71,8 @@ if {$vt ne ""} {
 }
 foreach c $::corners { set_mode $c }
 foreach c $::corners { define_scene $c -mode $c -liberty $libs($c) }
+# ABUT-NET (S81-COL-SEAMPAD): a database older than the rule gets its abutted macro-pin nets marked here
+if {[file isfile [file join $tools abut_nets.tcl]]} { source [file join $tools abut_nets.tcl]; ot_abut_dont_touch eco2 }
 # resizer RC: platform layer / wire RC (ORFS SET_RC_TCL) + placement estimate for every net, then the routed SPEF into
 # every scene over it: nets the ECO creates or changes keep the estimate, all others time on their routed RCX parasitics
 if {[env_or OT_ECO2_SETRC ""] ne ""} { source $::env(OT_ECO2_SETRC) } else { error "OT_ECO2 no SET_RC_TCL: ECO nets would be timed with zero wire RC" }
@@ -364,6 +366,14 @@ for {set ::round 1} {$::round <= $rounds} {incr ::round} {
       if {$nm ni $drcn} { lappend drcn $nm }
     }
   }
+  # a routed-DRC marker between a signal net and a frozen clock net is repaired from the signal side: the clock wire
+  # stays (a marker nothing but frozen nets can clear remains in the report and fails the DRC gate)
+  set drck {}
+  foreach nm $drcn {
+    if {[dict exists $clk $nm]} { say "DRC marker net $nm is a frozen clock net: kept, not ripped"; continue }
+    lappend drck $nm
+  }
+  set drcn $drck
   foreach nm [concat $dirty $drcn] {
     if {[dict exists $clk $nm]} { error "OT_ECO2 ECO/DRC rip would touch frozen clock net $nm" }
   }

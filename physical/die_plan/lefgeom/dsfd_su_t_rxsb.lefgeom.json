@@ -1,0 +1,8 @@
+{
+ "schema": "opentallas.lef_geometry.v1",
+ "master": "dsfd_su_t_rxsb",
+ "lefs": {
+  "0f7b809f163731dfc7c0da22faba582e04e65756307694f14461893e23dd8dd5": "f376ea560d94e69e"
+ },
+ "evidence": "0f7b809f1637 from intel1:/srv/opentallas-scratch2/claude/S81-INT-R3-VIEWS/kits/dsfd_su_t_rxsb_c/run/results/asap7/kl_dsfd_su_t_rxsb_c/base/dsfd_su_t_rxsb.lef (the LEF files signed-store records of this core list, read 2026-12-03, sha256 checked)"
+}

@@ -181,6 +181,15 @@ def test_repeat_call_with_hold_met_runs_no_chunk():
     assert "OT_HOLD_DONE" not in out and len(hold) >= 2
 
 
+def test_repeat_call_at_zero_violators_below_done_ws_runs_no_chunk():
+    # HOLDFLOW-1203 (KV pv_v1): ws +6 (< OT_HOLD_DONE_WS 10) with 0 violators; the first chunk ended the session, a later call must not repeat it
+    again = "\nrepair_timing_helper -hold_margin 40 -max_buffer_percent 100\n"
+    e = {k: v for k, v in os.environ.items() if not k.startswith("OT_HOLD")}
+    e.update({"OT_HOLD_CHUNK_S": "0", "OT_HOLD_CHUNK_BUF_MIN": "20"})
+    out = tcl(MOCK.replace("[MODEL]", "3.0") % (ZV + "\nset ::ws 3.0\nset ::tns 0.0", GUARD + again), e)
+    assert len([c for c in calls(out) if "-hold" in c]) == 1 and "OT_HOLD_DONE: hold ws 6.00 >= 0 ps" in out, out
+
+
 def sdclog(out):
     return [l for l in out.splitlines() if l.startswith("SDCLOG")][0]
 

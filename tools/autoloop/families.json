@@ -1,0 +1,13 @@
+{
+ "schema": "autoloop.families.v1",
+ "families": [
+  {"type": "col_h(9|10)_r\\d.*", "die": "S81", "family": "s81_col", "adapter": ["python3", "tools/autoloop/adapters/s81_col.py"], "priority": 0},
+  {"type": ".+", "die": "QC", "family": "qc", "adapter": ["python3", "tools/autoloop/adapters/qc.py"], "priority": 0},
+  {"type": "hd_.+", "die": "HEAD", "family": "head", "adapter": ["python3", "tools/autoloop/adapters/head.py"], "priority": 0},
+  {"type": "(ot_s81sl_leaf|ot_s81sl_kv_leaf)__.*", "die": "S81", "family": "s81_leaf", "adapter": ["python3", "tools/autoloop/adapters/s81_leaf.py"], "priority": 0},
+  {"type": "dsdv_slice_.*", "die": "S81", "family": "s81_dsdv", "adapter": ["python3", "tools/autoloop/adapters/s81_dsdv.py"], "priority": 0},
+  {"type": "svc_(hi|lo)_.*", "die": "S81", "family": "s81_svc", "adapter": ["python3", "tools/autoloop/adapters/s81_svc.py"], "priority": 0},
+  {"type": "(serdes|seqhost|gunit)__.*|ot_s81_sstn_.*", "die": "S81", "family": "s81_misc", "adapter": ["python3", "tools/autoloop/adapters/s81_misc.py"], "priority": 0},
+  {"type": "(kv\\d+_.*|sys_c)", "die": "KV", "family": "kv", "adapter": ["python3", "tools/autoloop/adapters/kv.py"], "priority": 0}
+ ]
+}

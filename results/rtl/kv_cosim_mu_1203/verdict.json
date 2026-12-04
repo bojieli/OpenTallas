@@ -1,0 +1,412 @@
+{
+ "schema": "opentallas.qwen_kv.mu_pair_cosim.v1",
+ "source_sha": "2a46610655c2e388f8fbd943c2b5d21d73f5782a",
+ "image": "results/rtl/kv_img_mu833_1203_f5link",
+ "frames_simulated": 2,
+ "vehicle_main": "aln (bench what-if: face T END and both D2D sequencer periods = frame T 293439)",
+ "users": {
+  "0": {
+   "kv_attention_ops": 360,
+   "served": 360,
+   "unserved": 0,
+   "face_l_run": 360,
+   "link_start": 360,
+   "native_attention_cmds": 360
+  },
+  "1": {
+   "kv_attention_ops": 72,
+   "served": 0,
+   "unserved": 72,
+   "face_l_run": 0,
+   "link_start": 0,
+   "native_attention_cmds": 72
+  },
+  "2": {
+   "kv_attention_ops": 72,
+   "served": 0,
+   "unserved": 72,
+   "face_l_run": 0,
+   "link_start": 0,
+   "native_attention_cmds": 72
+  },
+  "3": {
+   "kv_attention_ops": 72,
+   "served": 0,
+   "unserved": 72,
+   "face_l_run": 0,
+   "link_start": 0,
+   "native_attention_cmds": 72
+  }
+ },
+ "controls": {
+  "C1": "PASS",
+  "C2": "PASS",
+  "C3": "PASS",
+  "C4": "PASS"
+ },
+ "control_detail": {
+  "C1": {
+   "user0_served_frame0": 180,
+   "two_frames": 360
+  },
+  "C2": {
+   "face_events_identical": true,
+   "face_event_lines": 15238,
+   "filler_events_nu1": 0
+  },
+  "C3": {
+   "unserved_user0": [
+    [
+     0,
+     5
+    ],
+    [
+     0,
+     5
+    ],
+    [
+     0,
+     5
+    ],
+    [
+     0,
+     5
+    ],
+    [
+     0,
+     5
+    ],
+    [
+     0,
+     7
+    ],
+    [
+     0,
+     7
+    ],
+    [
+     0,
+     7
+    ],
+    [
+     0,
+     7
+    ],
+    [
+     0,
+     7
+    ]
+   ],
+   "mutant_faults": {
+    "face": [],
+    "ctlm_cal": [],
+    "ctlm_op": [],
+    "kseq": []
+   }
+  },
+  "C4": {
+   "user": 1,
+   "stage": 3,
+   "served_without_force": 0,
+   "served_with_force": 1,
+   "inj_faults": {
+    "face": [],
+    "ctlm_cal": [],
+    "ctlm_op": [],
+    "kseq": []
+   }
+  }
+ },
+ "face_totals": {
+  "q_runs": 360,
+  "kv_word_runs": 360,
+  "visibility": 360,
+  "complete": 360,
+  "l_go": 361,
+  "q_runs_unclaimed": 0,
+  "link_starts": 361,
+  "link_starts_unclaimed": 1,
+  "cs_users": [
+   [
+    "0",
+    "0"
+   ]
+  ]
+ },
+ "periods": {
+  "face_T": 293376,
+  "d2d_seq": 293376,
+  "kv_programme": 293439,
+  "frame_T": 293439,
+  "bound_d2d_image_period": 293376,
+  "runs": {
+   "asb": {
+    "face_T": [
+     [
+      293376,
+      10
+     ]
+    ],
+    "d2d_seq": [
+     [
+      293376,
+      10
+     ]
+    ],
+    "kv_d2d_seq": [
+     [
+      293376,
+      10
+     ]
+    ],
+    "kv_programme": [
+     [
+      293439,
+      9
+     ]
+    ],
+    "face_fault": [],
+    "ctlm_cal_fault": [
+     [
+      2064901,
+      "000010"
+     ]
+    ],
+    "ctlm_op_fault": [
+     [
+      300365,
+      "0",
+      "0010"
+     ],
+     [
+      300366,
+      "1",
+      "0010"
+     ]
+    ],
+    "kseq_fault": [],
+    "user0_served": 36,
+    "user0_ops": 360,
+    "F0_abs": 5360,
+    "c_first_token_minus_k_first": 15,
+    "kv_issue_minus_compiled_S_user0": [
+     [
+      613,
+      "L",
+      350
+     ],
+     [
+      613,
+      "L0",
+      10
+     ]
+    ]
+   },
+   "mix": {
+    "face_T": [
+     [
+      293439,
+      10
+     ]
+    ],
+    "d2d_seq": [
+     [
+      293376,
+      10
+     ]
+    ],
+    "kv_d2d_seq": [
+     [
+      293376,
+      10
+     ]
+    ],
+    "kv_programme": [
+     [
+      293439,
+      9
+     ]
+    ],
+    "face_fault": [],
+    "ctlm_cal_fault": [],
+    "ctlm_op_fault": [],
+    "kseq_fault": [],
+    "user0_served": 36,
+    "user0_ops": 360,
+    "F0_abs": 5360,
+    "c_first_token_minus_k_first": 15,
+    "kv_issue_minus_compiled_S_user0": [
+     [
+      613,
+      "L",
+      350
+     ],
+     [
+      613,
+      "L0",
+      10
+     ]
+    ]
+   },
+   "aln": {
+    "face_T": [
+     [
+      293439,
+      10
+     ]
+    ],
+    "d2d_seq": [
+     [
+      293439,
+      10
+     ]
+    ],
+    "kv_d2d_seq": [
+     [
+      293439,
+      10
+     ]
+    ],
+    "kv_programme": [
+     [
+      293439,
+      9
+     ]
+    ],
+    "face_fault": [],
+    "ctlm_cal_fault": [],
+    "ctlm_op_fault": [],
+    "kseq_fault": [],
+    "user0_served": 360,
+    "user0_ops": 360,
+    "F0_abs": 5360,
+    "c_first_token_minus_k_first": 15,
+    "kv_issue_minus_compiled_S_user0": [
+     [
+      613,
+      "L",
+      350
+     ],
+     [
+      613,
+      "L0",
+      10
+     ]
+    ]
+   }
+  }
+ },
+ "emb_local_starts": [
+  {
+   "user": 0,
+   "frame_edge": 293170,
+   "next_L0_start": 295066,
+   "edges_before_next_L0": 1896
+  },
+  {
+   "user": 1,
+   "frame_edge": 304498,
+   "next_L0_start": 1470863,
+   "edges_before_next_L0": 1166365
+  },
+  {
+   "user": 0,
+   "frame_edge": 586609,
+   "next_L0_start": 588505,
+   "edges_before_next_L0": 1896
+  },
+  {
+   "user": 2,
+   "frame_edge": 613961,
+   "next_L0_start": 1780326,
+   "edges_before_next_L0": 1166365
+  },
+  {
+   "user": 0,
+   "frame_edge": 880048,
+   "next_L0_start": 881944,
+   "edges_before_next_L0": 1896
+  },
+  {
+   "user": 3,
+   "frame_edge": 923424,
+   "next_L0_start": 2089789,
+   "edges_before_next_L0": 1166365
+  },
+  {
+   "user": 0,
+   "frame_edge": 1173487,
+   "next_L0_start": 1175383,
+   "edges_before_next_L0": 1896
+  },
+  {
+   "user": 0,
+   "frame_edge": 1466926,
+   "next_L0_start": 1468822,
+   "edges_before_next_L0": 1896
+  },
+  {
+   "user": 0,
+   "frame_edge": 1760365,
+   "next_L0_start": 1762261,
+   "edges_before_next_L0": 1896
+  },
+  {
+   "user": 1,
+   "frame_edge": 1771693,
+   "next_L0_start": null,
+   "edges_before_next_L0": null
+  },
+  {
+   "user": 0,
+   "frame_edge": 2053804,
+   "next_L0_start": 2055700,
+   "edges_before_next_L0": 1896
+  },
+  {
+   "user": 2,
+   "frame_edge": 2081156,
+   "next_L0_start": null,
+   "edges_before_next_L0": null
+  },
+  {
+   "user": 0,
+   "frame_edge": 2347243,
+   "next_L0_start": 2349139,
+   "edges_before_next_L0": 1896
+  },
+  {
+   "user": 3,
+   "frame_edge": 2390619,
+   "next_L0_start": null,
+   "edges_before_next_L0": null
+  },
+  {
+   "user": 0,
+   "frame_edge": 2640682,
+   "next_L0_start": 2642578,
+   "edges_before_next_L0": 1896
+  },
+  {
+   "user": 0,
+   "frame_edge": 2934121,
+   "next_L0_start": null,
+   "edges_before_next_L0": null
+  }
+ ],
+ "face_fill_begin_frame_edges": [
+  5,
+  293444,
+  586883,
+  880322,
+  1173761,
+  1467200,
+  1760639,
+  2054078,
+  2347517,
+  2640956,
+  2934395
+ ],
+ "filler_path_verified": false,
+ "multi_user_verdict": "COMPILED-ONLY"
+}

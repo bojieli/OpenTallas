@@ -1,0 +1,23 @@
+{
+ "parts": [
+  "PREHIT",
+  "A1",
+  "A2",
+  "A3",
+  "G"
+ ],
+ "leaves": {
+  "rtl/qwen_sys/kv_plan_leaves_1023/qkd_astk_ep_s_e.sv": {
+   "pre": "8b607f368dc2a550fd964b1c465d1c97453b04c14a3540230ddf91e4a6a4d641",
+   "post": "ae8e4d1f0f531b1fe3347358a1987e3f2f2ec20003f95e86a56184a76d8b26b0"
+  },
+  "rtl/qwen_sys/split_20261014/qkd_astk_er_owner_st.sv": {
+   "pre": "90641a5123a7693cea743541901a07a4933658ee3ed0c6da8160f075ab42b960",
+   "post": "b384b5eb89d75c56cc51c50b57d867e225c23bb1ec74264d09529a94824a84b1"
+  },
+  "rtl/qwen_sys/kv_plan_leaves_1023/qkd_astk_er_owner_st_head.sv": {
+   "pre": "dcda53962340308dff1bb78f7891132573e494183bfc89260bb9c6bf48a425f7",
+   "post": "c252b989e0d84cc81e1f124fa8cd9b10d4398550723432df06cad3e91e73a81a"
+  }
+ }
+}

@@ -1,0 +1,16 @@
+{
+ "schema": "autoloop.lag.v1",
+ "die": "SYN",
+ "plan": "fixture",
+ "entries": [
+  {
+   "rate": 1,
+   "access_cycles": 1,
+   "scope": "t|q",
+   "delta_cycles": 1,
+   "type": "ff_stage",
+   "request": "ff_stage/0/r001",
+   "generator_args": []
+  }
+ ]
+}

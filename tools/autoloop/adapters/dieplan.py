@@ -1,0 +1,273 @@
+#!/usr/bin/env python3
+"""AUTOLOOP shared library of the die_plan-family adapters (QC, HEAD).  Use qc.py / head.py.
+
+  <die>.py probe --type T [--plan PLAN]
+  <die>.py apply --request cut_request.json --out DIR [--plan PLAN] [--root REPO] [--no-lag-table]
+
+PLAN defaults to <request kit dir>/kit_plan.json (the die plan the kit was generated from).  Constructs:
+  latch  a request that starts at a core-input lockup / pad (u_lk_nk_* / u_pc_nk_*) of the type: remove the lockup and its
+         HB4 pads (0 cycles).
+  lane   a PORT(in) / FF / MACRO stage on an input lane pad (u_bin_<bus> / u_lpad_<bus>): +n on every lane into that bus on
+         every instance (lane min_cycles).  Consumers (family level): plan latency table -> bind lane pads, LATCHECK,
+         latency_consumers.  Die-level calendars belong to DIECOMP; this adapter states the lag and stops at the table.
+Everything else is REFUSED with a code.  Exit 0 all APPLIED/WIDENED/ALREADY, 3 any REFUSED, other tool error.
+"""
+import argparse
+import copy
+import hashlib
+import json
+import os
+import re
+import shlex
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
+ROW = 'tools/die_plan/rows_autoloop_lane.py'    # applied by dieplan_rebuild.py through the row gate
+BENCH = 'tools/autoloop/adapters/dieplan_bench.py'
+PRICE = {'tok_s_pct': -0.03, 'basis': 'DERIVED'}      # one lane cycle (TIMING-FUNDAMENTAL 12-03 section 6, per lane class)
+
+PAD = re.compile(r'(?:^|[./])u_(lpad|bin)_([A-Za-z0-9_]+?)(?:\.(?:r\[(\d+)\]|r|q)(?![A-Za-z0-9_])|/|\[|$)')
+LATCH = re.compile(r'(?:^|[./])u_(?:lk|pc)_nk_')
+
+
+class Die:
+    def __init__(self, name, tool, reduction_types=None):
+        self.name = name
+        self.tool = tool
+        # partition types whose input lanes are legs of a fixed-phase reduction tree (CB16): a lane stage there needs the
+        # whole-tree phase re-solve (physical/die_plan/qwen_compute/bind/cb16_dag.py on a rebound die), not run by any row
+        self.reduction = re.compile(reduction_types) if reduction_types else None
+
+
+def strip_inst(s):
+    return re.sub(r'\$_[A-Z0-9_]+_.*$', '', s or '')
+
+
+def endpoints(bundle):
+    return [strip_inst((bundle.get(k) or {}).get('inst', '')) + '/' + (bundle.get(k) or {}).get('pin_or_port', '')
+            for k in ('from', 'to')]
+
+
+def find_pad(q):
+    """-> (bus, after rank | None) for a bundle on an input lane pad, else None.  after = the failing hop's start rank
+    (-1 = in-boundary flop -> r[0])."""
+    frm, to = endpoints(q['bundle'])
+    mf, mt = PAD.search(frm), PAD.search(to)
+    if mt and mt.group(1) == 'lpad':
+        bus = mt.group(2)
+        if mf and mf.group(2) == bus:
+            if mf.group(1) == 'bin':
+                return bus, -1
+            return bus, (int(mf.group(3)) if mf.group(3) is not None else worst_rank(q, bus))
+        return bus, None
+    if mf:
+        return mf.group(2), (int(mf.group(3)) if mf.group(1) == 'lpad' and mf.group(3) is not None else None)
+    if mt:
+        return mt.group(2), None
+    if q['family'] == 'PORT' and q['ask'].get('side') == 'in':
+        for k in ('from', 'to'):
+            e = q['bundle'].get(k) or {}
+            if not e.get('inst') and e.get('pin_or_port'):
+                return re.sub(r'\[.*$', '', e['pin_or_port']), None
+    return None
+
+
+def worst_rank(q, bus):
+    """rank of the launch flop of the worst path when the bundle names the whole pad array (CORE classify: u_lpad_<bus>.r)"""
+    wp = q['evidence'].get('worst_path') or ['']
+    m = re.search(r'u_lpad_%s\.r\[(\d+)\]\[' % re.escape(bus), wp[0])
+    return int(m.group(1)) if m else None
+
+
+def refuse(rid, reason, widen=None):
+    r = {'id': rid, 'status': 'REFUSED', 'reason': reason}
+    if widen:
+        r['widen_to'] = widen
+    return r
+
+
+def decide(die, raw, type_id, q):
+    """-> ('latch', None) | ('lane', (bus, after, stages, lane ids)) | ('refuse', result)"""
+    import rows_autoloop_lane as R
+    rid, fam, con = q['id'], q['family'], q['construct']
+    frm, to = endpoints(q['bundle'])
+    t = raw['partition_types'][type_id]
+    if LATCH.search(frm) and fam != 'RESET':
+        c = (raw.get('clock') or {}).get('core_input_lockup')
+        if c and type_id not in (c.get('no_latch') or []):
+            return 'latch', None
+        return 'refuse', refuse(rid, 'NO-GENERATOR-KNOB: %s has no core-input lockup left to remove; the residual pad path '
+                                'needs a seat change' % type_id)
+    if fam == 'RESET' or con == 'reset':
+        return 'refuse', refuse(rid, 'NO-GENERATOR-KNOB: no registered reset-tree rank row for the %s wavefront reset' % die.name)
+    if fam == 'LOOP' or q['evidence'].get('loop_true') is True:
+        return 'refuse', refuse(rid, 'LOOP-NEEDS-RATE: a true loop through the hard cores; no schedule regeneration and no '
+                                'phase-enable knob for this die')
+    if q['ask'].get('x_outside_loop'):
+        return 'refuse', refuse(rid, 'NO-GENERATOR-KNOB: the ask requires a stage proven outside a loop; this adapter has no '
+                                'loop membership for lane pads')
+    if con != 'stage':
+        return 'refuse', refuse(rid, 'NO-GENERATOR-KNOB: only the register stage on an input lane pad and the lockup form '
+                                'are generated (asked %s / %s)' % (fam, con))
+    p = find_pad(q)
+    if p is None:
+        return 'refuse', refuse(rid, 'NO-GENERATOR-KNOB: %s -> %s is not an input lane pad bundle; ranks inside the '
+                                'partition need their own RTL / seat row' % (frm, to))
+    bus, after = p
+    if bus not in {b['name'] for b in t.get('buses', []) if b.get('dir') == 'in'}:
+        return 'refuse', refuse(rid, 'NO-GENERATOR-KNOB: %s has no input bus %s' % (type_id, bus))
+    ids = R.dst_lanes(raw, type_id, bus)
+    if not ids:
+        return 'refuse', refuse(rid, 'NO-GENERATOR-KNOB: no lane lands on %s.%s' % (type_id, bus))
+    if die.reduction and die.reduction.fullmatch(type_id):
+        return 'refuse', refuse(rid, 'NO-CONSUMER: %s.%s is a leg of the fixed-phase CB16 reduction tree (both legs of a node '
+                                'must arrive on one edge); the lag needs the whole-tree phase re-solve on a rebound die'
+                                % (type_id, bus), widen='cb16 phase re-solve (die level, lane DIECOMP)')
+    return 'lane', (bus, after, q['ask']['stages'], ids)
+
+
+def sha12(path):
+    h = hashlib.sha256()
+    with open(path, 'rb') as f:
+        for c in iter(lambda: f.read(1 << 20), b''):
+            h.update(c)
+    return h.hexdigest()[:12]
+
+
+def imports(root):
+    for p in (os.path.join(root, 'tools/die_plan'), os.path.join(root, 'tools/autoloop')):
+        if p not in sys.path:
+            sys.path.insert(0, p)
+
+
+def run_apply(die, req, raw, plan_path, out, root=ROOT, lag_table=True):
+    """library entry: -> response dict (also writes OUT/cut_response.json, OUT/plan.json, OUT/lag.json, the lag table)"""
+    imports(root)
+    import cutreq
+    import rows_autoloop_lane as R
+    if req['die'] != die.name:
+        raise SystemExit('%s adapter: request is for die %s' % (die.name, req['die']))
+    tn = req['type']
+    if tn not in raw['partition_types']:
+        raise SystemExit('%s adapter: plan has no type %s' % (die.name, tn))
+    os.makedirs(out, exist_ok=True)
+    results, lanes_seen, latch_done = [], {}, False
+    for q in req['requests']:
+        kind, info = decide(die, raw, tn, q)
+        if kind == 'refuse':
+            results.append(info)
+            continue
+        if kind == 'latch':
+            args = ['--die', die.name]
+            if latch_done:
+                results.append({'id': q['id'], 'status': 'ALREADY', 'reason': 'covered by the lockup form of this response'})
+                continue
+            latch_done = True
+            results.append({'id': q['id'], 'status': 'WIDENED', 'reason': 'every core-input lockup of the type (0 cycles)',
+                            'generator': {'tool': ROW, 'args': args},
+                            'cut': {'bundles': [{'name': 'core_input_lockup', 'bits': q['bundle']['bits']}],
+                                    'instances': 'all instances of the type'},
+                            'lag': [{'scope': 'latch:' + tn, 'delta_cycles': 0, 'rate': 1, 'access_cycles': 1}],
+                            'price': {'tok_s_pct': 0.0, 'basis': 'DERIVED'}})
+            continue
+        bus, after, n, ids = info
+        if bus in lanes_seen:
+            results.append({'id': q['id'], 'status': 'ALREADY', 'reason': 'bus %s is staged by request %s' % (bus, lanes_seen[bus])})
+            continue
+        lanes_seen[bus] = q['id']
+        args = ['--die', die.name] + (['--after', str(after)] if after is not None else [])
+        width = max(R.lane_width(raw, i) for i in ids)
+        results.append({'id': q['id'], 'status': 'WIDENED', 'reason': 'whole bus %s (data + epoch) on all %d lane(s) into the type'
+                        % (bus, len(ids)),
+                        'generator': {'tool': ROW, 'args': args},
+                        'cut': {'bundles': [{'name': '%s.%s' % (tn, bus), 'bits': width}],
+                                'instances': '%d lanes, every instance of the type' % len(ids)},
+                        'lag': [{'scope': 'lane:%s:%s' % (tn, bus), 'delta_cycles': n, 'rate': 1, 'access_cycles': 1}],
+                        'price': dict(PRICE), 'x_lanes': ids})
+    resp = {'schema': cutreq.RESPONSE_SCHEMA, 'die': die.name, 'type': tn, 'iter': req['iter'],
+            'request_sha': cutreq.request_sha(req), 'results': results, 'outputs': [], 'new_plan': '', 'exact': {}, 'rebuild': {}}
+    if any(r['status'] == 'WIDENED' for r in results):
+        entries = cutreq.response_lag_entries(req, resp)
+        new = copy.deepcopy(raw)
+        rep = R.apply(new, entries)
+        after = {x['id']: x for x in new['lanes']}
+        for r in results:
+            if r['status'] != 'WIDENED':
+                continue
+            if 'x_lanes' in r:          # absolute knob state after the cut (die lockfile "abs")
+                r['x_abs'] = {'lane_min_cycles': {i: after[i]['min_cycles'] for i in r['x_lanes']}}
+            else:
+                r['x_abs'] = {'core_input_lockup_removed': True}
+        out_plan = os.path.join(out, 'plan.json')
+        with open(out_plan, 'w') as f:
+            f.write(json.dumps(new, indent=1, ensure_ascii=False) + '\n')
+        json.dump(rep, open(os.path.join(out, 'row_report.json'), 'w'), indent=1)
+        lag_local = os.path.join(os.path.abspath(out), 'lag.json')
+        cutreq.write_json(cutreq.merge_lag(cutreq.empty_lag(die.name), entries, req.get('plan'))[0], lag_local)
+        if lag_table:
+            p = cutreq.lag_path(root, die.name)
+            table, ch = cutreq.merge_lag(cutreq.load_lag(p, die.name), entries, req.get('plan'))
+            if ch:
+                cutreq.write_json(table, p)
+        resp['outputs'] = [{'path': out_plan, 'sha_before': sha12(plan_path), 'sha_after': sha12(out_plan)}]
+        resp['new_plan'] = out_plan
+        resp['x_other_types'] = [t for t in rep['types'] if t != tn]
+        base = ['python3', BENCH]
+        tail = ['--die', die.name, '--plan', os.path.abspath(plan_path), '--lag', lag_local]
+        muts = [('stale-latency-table', 'mut-stale-table')]
+        if lanes_seen:
+            muts += [('one-instance-missed', 'mut-one-instance'), ('half-word-delayed', 'mut-half-word')]
+        if latch_done:
+            muts += [('extra-register-for-latch', 'mut-latch-register')]
+        resp['exact'] = {'bench_off': base + ['off'] + tail, 'bench_on': base + ['on'] + tail,
+                         'mutations': [{'name': m, 'argv': base + [c] + tail, 'expect': 'FAIL'} for m, c in muts],
+                         'lag_table': lag_local}
+        resp['rebuild'] = {'types': rep['types'] or [tn],
+                           'spec': 'python3 tools/autoloop/adapters/dieplan_rebuild.py --apply %s' % shlex.quote(os.path.abspath(out))}
+    errs = cutreq.check_response(resp, req)
+    if errs:
+        raise SystemExit('%s adapter: response invalid: %s' % (die.name, '; '.join(errs)))
+    cutreq.write_json(resp, os.path.join(out, 'cut_response.json'))
+    if lag_table and resp['outputs']:
+        cutreq.record_lock(root, req, resp)
+    return resp
+
+
+def probe_info(die, raw, tn):
+    import rows_autoloop_lane as R
+    t = raw['partition_types'][tn]
+    c = (raw.get('clock') or {}).get('core_input_lockup') or {}
+    latch = bool(c) and tn not in (c.get('no_latch') or []) and tn in (c.get('latch_except_hb4_by_type') or {})
+    buses = {b['name']: len(R.dst_lanes(raw, tn, b['name'])) for b in t.get('buses', []) if b.get('dir') == 'in'}
+    red = bool(die.reduction and die.reduction.fullmatch(tn))
+    lane = ('NO: CB16 tree leg, needs the die-level phase re-solve (NO-CONSUMER)' if red else
+            'PARTIAL: input lane pad bundles only' if any(buses.values()) else 'NO: no input lanes')
+    return {'type': tn, 'die': die.name, 'in_bus_lanes': buses,
+            'support': {'FF': lane, 'PORT': lane + '; output side NO', 'MACRO': ('PARTIAL: lockup/pad form (0 cycles)' if latch else lane),
+                        'LOOP': 'NO: no schedule regeneration / phase enable', 'RESET': 'NO: no reset rank row',
+                        'RESEAT': 'NO: no automatic legal-seat solver'}}
+
+
+def main(die, argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest='cmd', required=True)
+    p = sub.add_parser('probe'); p.add_argument('--type', required=True); p.add_argument('--plan', required=True)
+    q = sub.add_parser('apply'); q.add_argument('--request', required=True); q.add_argument('--out', required=True)
+    q.add_argument('--plan'); q.add_argument('--no-lag-table', action='store_true')
+    for x in (p, q):
+        x.add_argument('--root', default=ROOT)
+    a = ap.parse_args(argv)
+    a.root = os.path.abspath(a.root)
+    imports(a.root)
+    import cutreq
+    if a.cmd == 'probe':
+        print(json.dumps(probe_info(die, json.load(open(a.plan)), a.type), indent=1))
+        return 0
+    req = cutreq.load_request(a.request)
+    plan = a.plan or os.path.join(req['kit']['dir'], 'kit_plan.json')
+    resp = run_apply(die, req, json.load(open(plan)), plan, a.out, a.root, not a.no_lag_table)
+    bad = sum(r['status'] == 'REFUSED' for r in resp['results'])
+    print('%s adapter: %d request(s), %d refused -> %s' % (die.name, len(resp['results']), bad,
+                                                           os.path.join(a.out, 'cut_response.json')))
+    return 3 if bad else 0

@@ -1,0 +1,46 @@
+"""DPL35-RELEGAL (FRK-DPL 12-03, kv3_hub_C): grt183_make.sh adds one detailed_placement to the 3_5 stage only when
+check_placement fails after improve_placement / mirroring.
+    python3 -m pytest -q tools/die_plan/test_dpl35_relegal.py"""
+import os
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+WRAP = ROOT / "physical/common_flow/grt183_make.sh"
+DP = ('proc do_dpl { } {\n  set dpl_args {-use_diamond_legalizer -max_displacement {2160 1677}}\n  log_cmd optimize_mirroring\n\n'
+      '  utl::info FLW 12 "Placement violations [check_placement -verbose]."\n}\n')
+
+
+def wrap(tmp, cfg=""):
+    w, s = tmp / "work", tmp / "scripts"
+    w.mkdir()
+    s.mkdir()
+    (w / "config.mk").write_text(cfg)
+    (s / "global_route.tcl").write_text("")
+    (s / "detail_place.tcl").write_text(DP)
+    e = dict(os.environ, OT_GRT183_WORK=str(w), OT_GRT183_SCRIPTS=str(s), OT_GRT183_RESUME="0")
+    for _ in range(2):
+        p = subprocess.run(["bash", str(WRAP), "true"], env=e, capture_output=True, text=True)
+        assert p.returncode == 0, p.stdout + p.stderr
+    return (s / "detail_place.tcl").read_text()
+
+
+def test_patched_once_and_opt_out(tmp_path):
+    (tmp_path / "a").mkdir()
+    assert wrap(tmp_path / "a").count(";# OT_DPL35_RELEGAL") == 1
+    (tmp_path / "b").mkdir()
+    assert wrap(tmp_path / "b", "export OT_DPL35_RELEGAL = 0\n") == DP
+
+
+@pytest.mark.skipif(not shutil.which("tclsh"), reason="no tclsh")
+@pytest.mark.parametrize("bad,want", [(0, "mirror check report"), (1, "mirror check dpl|-use_diamond_legalizer|-max_displacement|2160 1677 report")])
+def test_behaviour(tmp_path, bad, want):
+    t = tmp_path / "t.tcl"
+    t.write_text("set ::log {}\nset ::bad %d\nnamespace eval utl { proc info {args} {} }\n"
+                 "proc check_placement {args} { if {[llength $args]} { lappend ::log report; return } ; lappend ::log check; if {$::bad} { error DPL-0033 } }\n"
+                 "proc log_cmd {c args} { if {$c eq \"optimize_mirroring\"} { lappend ::log mirror } else { lappend ::log [join [linsert $args 0 dpl] |] } }\n"
+                 % bad + wrap(tmp_path) + "do_dpl\nputs [join $::log { }]\n")
+    assert subprocess.run(["tclsh", str(t)], capture_output=True, text=True, check=True).stdout.strip().splitlines()[-1] == want
