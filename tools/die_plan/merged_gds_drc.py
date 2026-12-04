@@ -71,6 +71,12 @@ DEFAULT_HALO_UM = 1.0          # F5: the only halo the gate accepts (verdicts re
 MAX_HALO_UM = WINDOW_MARGIN_UM  # no marker exists outside the window, so a larger halo is meaningless and a negative one empties the HARDCORE zone
 
 
+# tool_sha256 of main's merged_gds_drc.py + merged_gds_drc_pya.py before stage 1: a verdict that tool wrote stays valid in legacy
+# mode while its other bindings hold (a kit re-signed with these tools must not turn NOT RUN because stage 1 changed the tool).
+# AT LANDING it must still be main's value; append the new one if main changed either file.
+PRIOR_TOOL_SHA256 = ("9fb0b747b1491cfea5fea09189e9266a8cfcc3dc1f257f256899af36ec58d0d8",)
+
+
 def tool_sha256():
     return hashlib.sha256(Path(__file__).read_bytes() + PYA.read_bytes() + Path(VS.__file__).read_bytes()).hexdigest()
 
@@ -855,7 +861,8 @@ def _binding_ok(v, kp):
         if not (kp.get("parent_def") is not None and v.get("parent_def_sha256") == sha256_file(kp["parent_def"])
                 and v.get("deck_sha256") == PINNED_BEOL_DECK_SHA256 and v.get("deck") == "beol"
                 and v.get("halo_um") == DEFAULT_HALO_UM and v.get("allow_empty") == (kp.get("allow_empty") or "")
-                and v.get("tool_sha256") == tool_sha256()                                   # N2: tool and core GDS content bound too
+                and (v.get("tool_sha256") == tool_sha256()                                  # N2: tool and core GDS content bound too
+                     or (VS.legacy() and "core_db_sha256" not in v and v.get("tool_sha256") in PRIOR_TOOL_SHA256))
                 and v.get("core_sha256") == {m: sha256_file(g) for m, g in kp.get("cores", [])}):
             return False
         # SIGNOFF-INTEG 12-03: the PASS names the database of every core it judged, and it is the bound view's source

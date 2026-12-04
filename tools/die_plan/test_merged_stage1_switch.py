@@ -259,3 +259,21 @@ def test_an_older_runners_tried_file_is_read(tmp_path, monkeypatch):
     assert Q.retry_ready(u, rows, units)
     # a voided record last run by an older runner is run once under these rules
     assert Q.retry_ready(u, [row("PASS"), row("NONEXACT", G.PROVEN_NONEXACT)], units)
+
+
+def test_a_pass_written_by_mains_tool_stays_valid_in_legacy(tmp_path, monkeypatch):
+    (tmp_path / "macros").mkdir()
+    lef = view(tmp_path / "macros", meta=False)
+    (tmp_path / "x.def").write_text("DESIGN x ;\n")
+    monkeypatch.setattr(M, "needs_gate", lambda l: True)
+    kp = M.kit_plan(tmp_path)
+    kp["parent_def"] = str(tmp_path / "x.def")
+    v = dict(parent_def_sha256=M.sha256_file(tmp_path / "x.def"), deck_sha256=M.PINNED_BEOL_DECK_SHA256, deck="beol",
+             halo_um=M.DEFAULT_HALO_UM, allow_empty=kp["allow_empty"], core_sha256={"ot_core": M.sha256_file(lef.with_suffix(".gds"))},
+             tool_sha256="9fb0b747b1491cfea5fea09189e9266a8cfcc3dc1f257f256899af36ec58d0d8")      # as main wrote it
+    assert M._binding_ok(v, kp)
+    assert not M._binding_ok(dict(v, tool_sha256="0" * 64), kp)                  # any other tool
+    assert not M._binding_ok(dict(v, core_sha256={"ot_core": A}), kp)            # the other bindings still hold
+    assert not M._binding_ok(dict(v, parent_def_sha256=A), kp)
+    mode(monkeypatch, "block")
+    assert not M._binding_ok(v, kp)
