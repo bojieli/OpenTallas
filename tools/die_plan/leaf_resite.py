@@ -312,7 +312,7 @@ def ft_groups(t):
                 yield f, j, row
 
 
-def resite_banks(t, base, moved):
+def resite_banks(t, base, moved, targets=None, occ_extra=()):
     """moved: {inst: (old box, (dx, dy))}.  Re-sites clock.soft_reg_banks and ft bit-site stages of t (base = the type
     before the move).  -> (report, refusal or None)"""
     rep = dict(banks=0, ft=0, max_um=0.0)
@@ -340,6 +340,8 @@ def resite_banks(t, base, moved):
                 if station_site(t, ln, c, 0) is None:
                     return rep, f"lane bank {b['id']} has no station rows to follow"
                 target = moved[inst][1]                   # a stage past the station depth stands at the lane end
+        elif targets and b["id"] in targets:
+            target = targets[b["id"]]
         else:
             bb = bank_box(b)
             for n, (ob, d) in moved.items():
@@ -358,7 +360,7 @@ def resite_banks(t, base, moved):
             ftodo.append((f, j, row, cell))
     ids = {id(b) for b, _ in todo}
     fids = {(id(f), j) for f, j, _, _ in ftodo}
-    occ = Occ()
+    occ = Occ(occ_extra)
     for b in banks:
         if id(b) not in ids:
             for c in cells(b["bit_sites_um"], b["bit_site_cell_um"]):
@@ -480,6 +482,608 @@ def apply_court(P, tn, rect, mv, root=None, anywhere=False, tries=8):
     return r
 
 
+# ------------------------------------------------------------------------------------------------- explicit floorplan
+# REDESIGN-LEAF (12-03): `place` = a drawn core floorplan (explicit lower-left, orient) applied to one leaf type, every
+# rider re-sited with it.  Unlike `move` the cores may change orientation, so a rider is carried by the core's rigid
+# transform (mirror included), station rows are re-routed between their transformed pins with the SAME stage count, and
+# every link over reach is REPORTED with the stage count that would pass (0 cycles are never added here).
+TRACK_OFF = {"R0": [0.108, 0.012], "MY": [0.132, 0.012], "MX": [0.108, 0.012], "R180": [0.132, 0.012]}   # per orientation; gen's macro_grid_snap re-checks
+VP = "u_lf.u_vp."
+LINK_PAT = dict(sw=("u_vs.sw_d",), swr=("u_vsw.o_f", "u_vs.sw_ri"), y=("u_vn.u_b.y", "u_vn.u_b.y_v", "u_vn.u_b.y_i"), vni=("u_vn.u_b.n_pre",))
+
+
+def layout_insts(t, L):
+    """{inst: (x, y, orient)} of a drawn layout {cores: {name: {kind, x, y, w, h, orient}}}; lane slots are assigned to
+    lanes by the Hungarian least total centre move.  Refuses a size mismatch or a core without a slot."""
+    hc = {h["inst"]: h for h in t["hard_cores"]}
+    fixed = dict(vn_a="u_lf.u_vn.u_a", vn_b="u_lf.u_vn.u_b", ve_m="u_lf.u_ve.u_m", ve_s="u_lf.u_ve.u_s", vsw="u_lf.u_vsw",
+                 vs="u_lf.u_vs", vq="u_lf.u_vq", rxsf="u_lf.u_rxsf", rxsb="u_lf.u_rxsb", b0=VP + "u_b0", b1=VP + "u_b1")
+    slots = {n: c for n, c in L["cores"].items() if c["kind"] == "lane"}
+    lanes = sorted(lanes_of(t), key=lambda n: int(re.search(r"g_ln\[(\d+)\]", n)[1]))
+    if len(slots) != len(lanes) or set(fixed.values()) | set(lanes) != set(hc) or set(L["cores"]) != set(fixed) | set(slots):
+        raise ValueError("layout and type do not name the same cores")
+    names = sorted(slots, key=lambda n: int(n[2:]))
+
+    def centre_move(i, n):
+        h, c = hc[i], slots[n]
+        return abs(h["origin_um"][0] - c["x"]) + abs(h["origin_um"][1] - c["y"])
+    a = LR.hungarian([[centre_move(i, n) for n in names] for i in lanes])
+    pick = {lanes[k]: names[a[k]] for k in range(len(lanes))}
+    pick.update({v: k for k, v in fixed.items()})
+    out = {}
+    for inst, n in pick.items():
+        c, h = L["cores"][n], hc[inst]
+        if abs(c["w"] - h["outline_um"][0]) > 1e-3 or abs(c["h"] - h["outline_um"][1]) > 1e-3:
+            raise ValueError(f"{inst}: layout size {c['w']}x{c['h']} != plan {h['outline_um']}")
+        out[inst] = (c["x"], c["y"], c["orient"], n)
+    return out
+
+
+def xform(old, new):
+    """point map of a core's rigid move old record -> new record (placed box = origin + track_offset; MX / MY mirrors)"""
+    w, h = old["outline_um"]
+    a = [old["origin_um"][i] + old.get("track_offset_um", [0, 0])[i] for i in (0, 1)]
+    b = [new["origin_um"][i] + new.get("track_offset_um", [0, 0])[i] for i in (0, 1)]
+    o0, o1 = old.get("orient", "R0"), new.get("orient", "R0")
+    fx = (o0 in ("MY", "R180")) != (o1 in ("MY", "R180"))
+    fy = (o0 in ("MX", "R180")) != (o1 in ("MX", "R180"))
+
+    def f(p):
+        x, y = p[0] - a[0], p[1] - a[1]
+        return [round(b[0] + (w - x if fx else x), 4), round(b[1] + (h - y if fy else y), 4)] + list(p[2:])
+    return f
+
+
+def core_of(s, insts):
+    s = str(s).removeprefix("core:")
+    return next((i for i in sorted(insts, key=len, reverse=True) if s == i or s.startswith(i + ".")), None)
+
+
+def free_site(t, B, p, n, rad=40):
+    """nearest 4.32-grid point to p clear of the cores where an n-flop bank seats"""
+    W, Ht = t["outline_um"]
+    for r in range(rad):
+        for s in sorted([(p[0] + dx * G, p[1] + dy * G) for dx in range(-r, r + 1) for dy in {-(r - abs(dx)), r - abs(dx)}], key=lambda s: md(s, p)):
+            if LR.EDGE <= s[0] <= W - LR.EDGE and LR.EDGE <= s[1] <= Ht - LR.EDGE and H.clear(s, B) >= 4.32 and H.seat_bank(s, n, B, t["outline_um"])["ok"]:
+                return [round(s[0], 3), round(s[1], 3)]
+    return None
+
+
+def need_stages(L):
+    return max(1, int(math.ceil(L / HOP - 1e-9)) - 1)
+
+
+def row_name(e):
+    return f"{str(e.get('launch', e.get('conn'))).removeprefix('core:')} -> {str(e.get('capture'))[:40]}"
+
+
+def route_row(t, RT, B, a, b, D, n):
+    """D clean sites at equal arc on the shortest free path a -> b.  -> (sites, path length) or (None, length)"""
+    pts = RT.path(a, b)
+    if pts is None:
+        return None, None
+    Lp = LR.plen(pts)
+    sites = [free_site(t, B, LR.at(pts, Lp * (j + 1) / (D + 1)), n) for j in range(D)]
+    return (None if any(s is None for s in sites) else sites), Lp
+
+
+def place_stations(t, base, X, court, face_pins):
+    """station rows between their transformed ends.  X: {inst: point map}.  -> (rows report, refusals)"""
+    insts = [h["inst"] for h in t["hard_cores"]]
+    B = H.boxes(t)
+    rep, ref = [], []
+    face = []
+    for e in t.get("internal_stations") or []:
+        if str(e.get("conn", "")).startswith("bus:"):
+            face.append(e)
+            continue
+        a, b = core_of(e.get("launch"), insts), core_of(e.get("capture"), insts)
+        if a is None or b is None:
+            ref.append(f"station row without two core ends: {row_name(e)}")
+            continue
+        e["from_um"], e["to_um"] = X[a](e["from_um"]), X[b](e["to_um"])
+    RT = LR.Router(t)
+    for inst in sorted(lanes_of(t)):
+        for (c, i), es in sorted(lane_groups(t).items()):
+            if i != inst:
+                continue
+        r, why = resite_lane_rows(t, {inst})
+        rep += r
+        if why:
+            L = max((x["path_um"] for x in r), default=0.0)
+            ref.append(f"{inst}: {why}; path {L:.0f} um needs {need_stages(L)} stages")
+    lane_ids = {id(e) for es in lane_groups(t).values() for e in es}
+    for e in t.get("internal_stations") or []:
+        if id(e) in lane_ids or str(e.get("conn", "")).startswith("bus:") or not e.get("regs_um"):
+            continue
+        D = len(e["regs_um"])
+        sites, Lp = route_row(t, RT, B, e["from_um"], e["to_um"], D, e.get("bits", 1) + 1)
+        if sites is None:
+            ref.append(f"no free path / bank site for {row_name(e)} ({e.get('bits')} b, {D} stages, path {Lp})")
+            continue
+        e["regs_um"] = sites
+        w = max(LR._hops(e))
+        rep.append(dict(cls="link", row=row_name(e), bits=e.get("bits"), stages=D, path_um=round(Lp, 1), worst_hop_um=round(w, 1)))
+        if w > HOP + 1e-6:
+            ref.append(f"hop {w:.0f} um > {HOP:g} on {row_name(e)} with {D} stages; path {Lp:.0f} um needs {need_stages(Lp)} stages")
+        e["note"] = (e.get("note") or "") + " | REDESIGN-LEAF re-routed for the drawn core floorplan"
+    # face-bus rows with per-bit / per-stage exact seats
+    occ = Occ()
+    for b_ in (t.get("clock") or {}).get("soft_reg_banks") or []:
+        pass
+    hard = hard_rects(t)
+    for e, eo in [(e, eo) for e, eo in zip(t["internal_stations"], base["internal_stations"]) if str(e.get("conn", "")).startswith("bus:")]:
+        name = e["conn"][4:]
+        bs, cell = e["bit_sites_um"], e["bit_site_cell_um"]
+        D, N = len(bs), e["bits"]
+        old = eo["bit_sites_um"]
+        spread = max(p[0] for p in old[0]) - min(p[0] for p in old[0])
+        if spread < 40.0:                      # one compact block per stage (leafdn): face -> consumer centre
+            end = [round(court[0], 3), round(court[1], 3)]
+            pts = RT.path(e["from_um"], end)
+            Lp = LR.plen(pts)
+            e["to_um"] = end
+            for j in range(D):
+                p = LR.at(pts, Lp * (j + 1) / (D + 1))
+                cx, cy = (sum(q[k] for q in old[j]) / N for k in (0, 1))
+                d = legalise(t, old[j], cell, (p[0] - cx, p[1] - cy), hard, occ, reach=160.0)
+                if d is None:
+                    ref.append(f"no legal block for {name} stage {j} near {p}")
+                    continue
+                bs[j] = shift_sites(old[j], *d)
+                e["regs_um"][j] = [round(eo["regs_um"][j][0] + d[0], 4), round(eo["regs_um"][j][1] + d[1], 4)]
+                for c_ in cells(bs[j], cell):
+                    occ.add(c_)
+            w = max(LR._hops(e))
+            rep.append(dict(cls="face-block", row=name, bits=N, stages=D, path_um=round(Lp, 1), worst_hop_um=round(w, 1), end=end))
+        else:                                  # per-bit seats (leafup): the source pin of a bit = 2*s0 - s1, carried by its core
+            cache, worst, lost, owners, dmax = {}, 0.0, 0, {}, 0.0
+            soft, A, carried = [], anchors_of(base), {}
+            order = sorted(range(D), key=lambda j: j)
+            ends = []
+            for i in range(N):
+                c = (2 * old[0][i][0] - old[1][i][0], 2 * old[0][i][1] - old[1][i][1])
+                own = min((max(bx[1] - c[0], 0, c[0] - bx[3]) + max(bx[2] - c[1], 0, c[1] - bx[4]), bx[0]) for bx in H.boxes(base))
+                if own[0] > 40.0:                  # soft-logic source: carried like any unplaced soft point (hop still checked)
+                    c1 = list(carry(c, base, t, X, A, carried))
+                    soft.append(dict(bit=i, was=[round(v, 3) for v in c], now=c1))
+                else:
+                    c1 = X[own[1]](list(c)) if own[1] in X else list(c)
+                    owners[own[1]] = owners.get(own[1], 0) + 1
+                ends.append(c1)
+                f = face_pins[(name, i)]
+                key = (round(c1[0] / 30), round(c1[1] / 30))
+                if key not in cache:
+                    cache[key] = RT.path(c1, list(f))
+                pts = cache[key]
+                pts = [list(c1)] + pts[1:-1] + [list(f)] if pts else [list(c1), list(f)]
+                Lp = LR.plen(pts)
+                dmax = max(dmax, Lp)
+                chain = [list(f)]
+                for j in range(D):
+                    p = LR.at(pts, Lp * (j + 1) / (D + 1))
+                    d = legalise(t, [list(p)], cell, (0.0, 0.0), hard, occ, reach=160.0)
+                    if d is None:
+                        lost += 1
+                        continue
+                    bs[j][i] = [round(p[0] + d[0], 4), round(p[1] + d[1], 4)]
+                    for c_ in cells([bs[j][i]], cell):
+                        occ.add(c_)
+                    chain.insert(1, bs[j][i])
+                chain.append(c1)
+                worst = max(worst, max(md(p, q) for p, q in zip(chain, chain[1:])))
+            if lost:
+                ref.append(f"{name}: {lost} bit seats without a legal spot")
+            e["regs_um"] = []
+            for j in range(D):                 # representative chain of the row = per-stage mean seat (the mean end below)
+                m_ = [round(sum(p[k] for p in bs[j]) / N, 3) for k in (0, 1)]
+                e["regs_um"].append(m_ if H.clear(m_, H.boxes(t)) > 0 else free_site(t, H.boxes(t), m_, 1, rad=80))
+            e["to_um"] = [round(sum(p[k] for p in ends) / N, 3) for k in (0, 1)]
+            rep.append(dict(cls="face-per-bit", row=name, bits=N, stages=D, path_um=round(dmax, 1), worst_hop_um=round(worst, 1), source_cores=owners, soft_sourced=soft))
+            if worst > HOP + 1e-6:
+                ref.append(f"hop {worst:.0f} um > {HOP:g} on {name} per-bit seats with {D} stages; longest path {dmax:.0f} um needs {need_stages(dmax)} stages")
+        e["note"] = (e.get("note") or "") + " | REDESIGN-LEAF face seats re-sited for the drawn core floorplan"
+    return rep, ref, occ
+
+
+def sink_key(inst):
+    return "u_u_lf0_" + re.sub(r"[.\[\]]+", "_", inst.removeprefix("u_lf.")).strip("_")
+
+
+def relax_sites(sites, todo, _near, peers, free, outline, reach=260.0, step=G):
+    """each site of `todo` -> the clear grid point (within `reach`) with the least worst Manhattan leg to peers(name),
+    ties by the least move; taken only when it improves.  -> number of sites moved"""
+    n = 0
+    W, Ht = outline
+    for k in todo:
+        P_ = [p for p in peers(k) if p]
+        if not P_:
+            continue
+        x0, y0 = sites[k][0], sites[k][1]
+        cur = max(md((x0, y0), p) for p in P_)
+        best = (cur, 0.0, None)
+        r = int(reach / step)
+        for i in range(-r, r + 1):
+            for j in range(-(r - abs(i)), r - abs(i) + 1):
+                q = (x0 + i * step, y0 + j * step)
+                if not (LR.EDGE <= q[0] <= W - LR.EDGE and LR.EDGE <= q[1] <= Ht - LR.EDGE):
+                    continue
+                w = max(md(q, p) for p in P_)
+                key = (max(w, HOP - 20.0), md(q, (x0, y0)))
+                if key < (best[0], best[1]) and w < cur - 1e-6 and free(q):
+                    best = (key[0], key[1], q)
+        if best[2]:
+            sites[k] = [round(best[2][0], 3), round(best[2][1], 3)] + list(sites[k][2:])
+            n += 1
+    return n
+
+
+def reset_chains(rs):
+    """stage names of the two declared reset chains found in relay_sites.  lpad leafdn[594]: `common` stages (one flop),
+    then `branch` stages with one clone per tail rs<n>.  u_vp reset input: `stem` stages, then the `clones` of the last."""
+    num = lambda k: int(re.search(r"_0_(\d+)\.q", k)[1])
+    nat = lambda k: int(k.rsplit("__rs", 1)[1])
+    lp = [k for k in rs if k.startswith("u_y_xd_lpad_leafdn_i0_d_0_")]
+    branch = sorted({k.split("__")[0] for k in lp if "__rs" in k}, key=num)
+    common = sorted((k for k in lp if "__rs" not in k and k not in branch), key=num)
+    tails = ["rs%d" % i for i in sorted({nat(k) for k in lp if "__rs" in k})]
+    vr = [k for k in rs if k.startswith("u_y_xd_u_lf0_u_vp_u_rr_rst_n_in_")]
+    stem = sorted((k for k in vr if "__rs" not in k), key=num)
+    clones = sorted((k for k in vr if "__rs" in k), key=nat)
+    return common, branch, tails, stem, clones
+
+
+def place_relays(t, base, X, court, face_pins):
+    """relay_sites (core reset relays, lane reset tree, the leafdn[594] landing reset tree) re-seated on the new geometry.
+    No netlist row changes: relay_split / relay_depth stay.  -> (report, legs over reach)"""
+    rs, rs0 = t.get("relay_sites") or {}, base.get("relay_sites") or {}
+    if not rs:
+        return {}, []
+    insts = [h["inst"] for h in t["hard_cores"]]
+    cname = {sink_key(i): i for i in insts}
+    lane = {int(re.search(r"g_ln\[(\d+)\]", i)[1]): i for i in insts if H.LN.search(i)}
+    split, union = {}, set()
+    for row in t.get("relay_split") or []:
+        split[row["flop"]] = [x for c in row["clones"] for x in c["sinks"]]
+        union.add(row["flop"])
+        for c in row["clones"]:
+            split[c["name"]] = c["sinks"]
+    st0, st1 = lane_groups(base), lane_groups(t)
+
+    def stage_mean(g, inst, c, j):
+        es = [e for e in g.get((c, inst), []) if len(e["regs_um"]) > j]
+        return es and [sum(e["regs_um"][j][k] for e in es) / len(es) for k in (0, 1)]
+
+    def link_stage(typ, j, T):
+        pat = LINK_PAT[typ]
+        for e in T["internal_stations"]:
+            L = str(e.get("launch", ""))
+            if L.endswith(pat) and len(e.get("regs_um") or []) > j:
+                return list(e["regs_um"][j])
+
+    def static(s):
+        """(old, new) of a sink with a plan position that is not itself a relay"""
+        if s in cname:
+            i = cname[s]
+            h0 = next(h for h in base["hard_cores"] if h["inst"] == i)
+            c = [h0["origin_um"][k] + h0["outline_um"][k] / 2 for k in (0, 1)]
+            return c, X[i](c)
+        m = re.match(r"g_u_lf0_u_vp_g_ln_(\d+)_u_cst_(h[io])_gd_s_(\d+)_u", s)
+        if m:
+            a, b = stage_mean(st0, lane[int(m[1])], m[2], int(m[3])), stage_mean(st1, lane[int(m[1])], m[2], int(m[3]))
+            return (a, b) if a and b else None
+        m = re.match(r"g_u_lf0_u_cst_(sw|swr|y|vni)_gd_s_(\d+)_u", s)
+        if m:
+            a, b = link_stage(m[1], int(m[2]), base), link_stage(m[1], int(m[2]), t)
+            return (a, b) if a and b else None
+        return None
+
+    done = {}
+    old_c = [0.0, 0.0]
+    softs = [v for k, v in rs0.items() if re.match(r"u_u_lf0_u_vp_u_rr\.(rst_n|relay_q\[0\])\[[0-3]\]$", k)]
+    if softs:
+        old_c = [sum(v[k] for v in softs) / len(softs) for k in (0, 1)]
+
+    def anchor(p):
+        d = min((max(bx[1] - p[0], 0, p[0] - bx[3]) + max(bx[2] - p[1], 0, p[1] - bx[4]), bx[0]) for bx in H.boxes(base))
+        return X[d[1]](list(p)) if d[1] in X else list(p)
+
+    def solve(k, stack=()):
+        if k in done:
+            return done[k]
+        p = rs0[k]
+        m = re.match(r"u_(u_lf0_u\w*?crr\w*)/q", k)
+        q = None
+        if m:                                      # a core reset relay stands at its core's reset pin
+            nm = m[1].replace("_crr", "")
+            core = cname.get("u_" + nm) or next((i for key, i in cname.items() if key == "u_" + nm), None)
+            if core:
+                q = X[core](list(p))
+        m = re.match(r"u_u_lf0_u_vp_u_rr\.(?:rst_n|relay_q\[0\])\[(\d+)\]$", k)
+        if q is None and m:
+            j = int(m[1])
+            if j >= 4 and (j - 4) in lane:          # relay j serves lane j - 4 (relay_split rows 6/16/17/18 -> lanes 2/12/13/14)
+                q = X[lane[j - 4]](list(p))
+            else:                                   # 0..3 serve vp soft logic (driver, writer, SRAM): the court, same offsets
+                q = [court[0] + 0.5 * (p[0] - old_c[0]), court[1] + 0.5 * (p[1] - old_c[1])]
+        if q is None:
+            dv = []
+            for s in split.get(k, []):
+                if s in rs0 and s != k and s not in stack:
+                    n = solve(s, stack + (k,))
+                    dv.append((n[0] - rs0[s][0], n[1] - rs0[s][1]))
+                else:
+                    r = static(s)
+                    if r:
+                        dv.append((r[1][0] - r[0][0], r[1][1] - r[0][1]))
+            if dv:
+                q = [p[0] + sum(d[0] for d in dv) / len(dv), p[1] + sum(d[1] for d in dv) / len(dv)]
+            else:
+                q = anchor(p)
+        W, Ht = t["outline_um"]
+        done[k] = [round(min(max(q[0], LR.EDGE), W - LR.EDGE), 3), round(min(max(q[1], LR.EDGE), Ht - LR.EDGE), 3)] + list(p[2:])
+        return done[k]
+
+    def isentry(k):
+        return k.startswith("u_y_xd_") or k.startswith("u_lpad_leafdn_i0.r[0]")
+    for k in rs0:
+        if not isentry(k):
+            solve(k)
+    # lpad leafdn[594] tree: common y_xd_0..2 from the pin, then per branch y_xd_3 -> y_xd_4 -> r -> q at equal arc
+    RT = LR.Router(t)
+
+    def spread(a, b, n):
+        pts = RT.path(a, b) or [list(a), list(b)]
+        L = LR.plen(pts)
+        return [list(LR.at(pts, L * (j + 1) / (n + 1))) for j in range(n)]
+    common, branch, tails, stem, clones = reset_chains(rs0)
+    heads = [k for k in done if re.match(r"u_lpad_leafdn_i0\.q\[594\]__rs\d+$", k)]
+    if heads:
+        pin = list(face_pins[("leafdn_i0", 594)])
+        cen = [sum(done[k][i] for k in heads) / len(heads) for i in (0, 1)]
+        com = spread(pin, cen, 2 * len(common))[:len(common)]
+        for key, v in zip(common, com):
+            done[key] = v
+        br = []
+        for n in tails:
+            sp = spread(com[-1], done[f"u_lpad_leafdn_i0.q[594]__{n}"][:2], len(branch) + 1)
+            for key, v in zip([f"{x}__{n}" for x in branch] + [f"u_lpad_leafdn_i0.r[0][594]__{n}"], sp):
+                done[key] = v
+            br.append(sp)
+        for j, key in enumerate(branch):
+            if key in rs0:
+                done[key] = [sum(sp[j][i] for sp in br) / len(br) for i in (0, 1)]
+    if stem:
+        src = done.get("u_lpad_leafdn_i0.q[594]__rs4") or anchor(rs0[stem[0]])
+        ends = [done.get("u_u_lf0_u_vp_u_rr.sync_q[0]__" + c.rsplit("__", 1)[1]) for c in clones]
+        ends = [e for e in ends if e] or [done.get("u_u_lf0_u_vp_u_rr.sync_q[0]") or anchor(rs0[stem[-1]])]
+        dst = [sum(e[i] for e in ends) / len(ends) for i in (0, 1)]
+        for k, v in zip(stem, spread(src[:2], dst, len(stem) + (1 if clones else 0))):
+            done[k] = v
+        for c in clones:
+            e = done.get("u_u_lf0_u_vp_u_rr.sync_q[0]__" + c.rsplit("__", 1)[1]) or dst
+            done[c] = spread(done[stem[-1]][:2], e[:2], 1)[0]
+    for k in rs0:
+        if k not in done:
+            done[k] = anchor(rs0[k])
+    B = H.boxes(t)
+    for k, v in done.items():
+        if H.clear(v, B) < 4.32:
+            q = free_site(t, B, v, 2, rad=60)
+            if q is None:
+                raise ValueError(f"relay site {k}: no clear point near {v}")
+            v = q + list(v[2:])
+        rs[k] = [round(v[0], 3), round(v[1], 3)] + list(v[2:])
+
+    def where(n, sites, T):
+        if n in sites:
+            return sites[n]
+        if n == "pin leafdn[594]":
+            return face_pins[("leafdn_i0", 594)]
+        r = static(n)
+        return r and (r[0] if T is base else r[1])
+
+    def legs(sites, T):
+        out = {}
+        for k, ss in split.items():
+            if k not in sites or k in union:
+                continue
+            for s in ss:
+                if s in sites:
+                    out[(k, s)] = md(sites[k], sites[s])
+                else:
+                    r = static(s)
+                    if r:
+                        out[(k, s)] = md(sites[k], r[0] if T is base else r[1])
+        common, branch, tails, stem, clones = reset_chains(rs0)
+        for n in tails:
+            ch = common + [f"{x}__{n}" for x in branch] + [f"u_lpad_leafdn_i0.r[0][594]__{n}", f"u_lpad_leafdn_i0.q[594]__{n}"]
+            if all(c in sites for c in ch):
+                out[("pin leafdn[594]", ch[0])] = md(face_pins[("leafdn_i0", 594)], sites[ch[0]])
+                for a, b in zip(ch, ch[1:]):
+                    out[(a, b)] = md(sites[a], sites[b])
+        for a, b in list(zip(stem, stem[1:])) + [(stem[-1], c) for c in clones if stem]:
+            if a in sites and b in sites:
+                out[(a, b)] = md(sites[a], sites[b])
+        return out
+    # a core reset relay stands at its pin; every other relay on an over-reach leg moves to the min-max point of its legs
+    fixed = lambda k: bool(re.match(r"u_u_lf0_u\w*?crr\w*/q$", k)) or k not in rs
+    def free(q):
+        return H.clear(q, B) >= 4.32
+    for _ in range(6):
+        cur = legs(rs, t)
+        inc = {}
+        for (a_, b_), v in cur.items():
+            inc.setdefault(a_, []).append(b_)
+            inc.setdefault(b_, []).append(a_)
+        todo = sorted({n for k, v in cur.items() if v > HOP for n in k if not fixed(n)})
+        changed = relax_sites(rs, todo, {n: [p for p in (where(m, rs, t) for m in inc[n]) if p] for n in todo},
+                              lambda n: [where(m, rs, t) for m in inc[n]], free, t["outline_um"])
+        if not changed:
+            break
+    a, b = legs(rs0, base), legs(rs, t)
+    over = sorted(([k[0], k[1], round(v, 1)] for k, v in b.items() if v > HOP), key=lambda r: -r[2])
+    return dict(sites=len(rs), legs=len(b), max_leg_um=[round(max(a.values(), default=0), 1), round(max(b.values(), default=0), 1)],
+                legs_over_405=[sum(v > HOP for v in a.values()), len(over)]), over
+
+
+def anchors_of(base):
+    """(distance-to-point, point map key) anchors of the base type: core boxes and station registers"""
+    st = []
+    for i, e in enumerate(base.get("internal_stations") or []):
+        for j, r in enumerate(e.get("regs_um") or []):
+            st.append((r[0], r[1], i, j))
+    return H.boxes(base), st
+
+
+def carry(p, base, t, X, A, cache):
+    """new position of a point of unplaced soft logic: carried by its nearest anchor (core box -> the core's rigid map,
+    station register -> that register's displacement); an estimate until a placed dump of the new floorplan exists"""
+    B, st = A
+    dc = min((max(bx[1] - p[0], 0, p[0] - bx[3]) + max(bx[2] - p[1], 0, p[1] - bx[4]), bx[0]) for bx in B)
+    ds = min((abs(p[0] - x) + abs(p[1] - y), i, j) for x, y, i, j in st) if st else (1e9, 0, 0)
+    if dc[0] <= ds[0] and dc[1] in X:
+        q = X[dc[1]]([p[0], p[1]])
+    else:
+        e, eo = t["internal_stations"][ds[1]], base["internal_stations"][ds[1]]
+        q = [p[0] + e["regs_um"][ds[2]][0] - eo["regs_um"][ds[2]][0], p[1] + e["regs_um"][ds[2]][1] - eo["regs_um"][ds[2]][1]]
+    key = (round(q[0]), round(q[1]))
+    if key not in cache:
+        W, Ht = t["outline_um"]
+        q = [min(max(q[0], LR.EDGE), W - LR.EDGE), min(max(q[1], LR.EDGE), Ht - LR.EDGE)]
+        if H.clear(q, H.boxes(t)) < 2.16:
+            q = free_site(t, H.boxes(t), q, 1, rad=80) or q
+        cache[key] = [round(q[0], 3), round(q[1], 3)]
+    return cache[key]
+
+
+def place_sinks(tn, t, base, X, plan_path, bins_out):
+    """clock sink inventory (sink points + the native sink bins) carried to the new floorplan, bins recomposed with the new
+    plan rows (sink_bins_compose)"""
+    A, cache, rep = anchors_of(base), {}, {}
+    ck = t.get("clock") or {}
+    for key in ("sink_sites_um", "reach_fix_sinks"):
+        for r in ck.get(key) or []:
+            r[0], r[1] = carry(r, base, t, X, A, cache)
+        rep[key] = len(ck.get(key) or [])
+    if ck.get("sink_bins_file"):
+        import taps as TP, sink_bins_compose as SC
+        src = TP.input_path(ck["sink_bins_file"], Path(plan_path).resolve().parent)
+        doc = json.loads(Path(src).read_text())
+        nat = doc.get("native_bins_file")
+        if not nat:
+            raise ValueError("sink bins have no native base to carry")
+        nd = json.loads(Path(TP.input_path(nat, Path(plan_path).resolve().parent)).read_text())
+        b = nd["bin_um"]
+        acc = {}
+        for x, y, n in nd["bins"]:
+            k = SC.snap(*carry((x, y), base, t, X, A, cache), b)
+            acc[k] = acc.get(k, 0) + n
+        nd["bins"] = [[k[0], k[1], v] for k, v in sorted(acc.items())]
+        nd["source"] = f"REDESIGN-LEAF estimate: {nat} carried to the drawn floorplan by nearest core / station anchor; NOT a placed dump"
+        bins_out = Path(bins_out).resolve()
+        bins_out.mkdir(parents=True, exist_ok=True)
+        natp = bins_out / f"{tn}__native_carried.json"
+        natp.write_text(json.dumps(nd))
+        rep.update(native_regs=sum(v[2] for v in nd["bins"]), native_bins=str(natp), composed_from=nat)
+    return rep
+
+
+def apply_layout(P, tn, layout, plan_path, root=None, bins_out=None):
+    t = P["partition_types"][tn]
+    base = copy.deepcopy(t)
+    new = layout_insts(t, layout)
+    r = dict(type=tn, layout=layout.get("name"), lanes={n: v[3] for n, v in sorted(new.items()) if H.LN.search(n)}, refusals=[])
+    if any(abs(t["outline_um"][i] - layout["outline_um"][i]) > 1e-3 for i in (0, 1)):
+        raise ValueError(f"outline {t['outline_um']} != layout {layout['outline_um']}")
+    if t.get("ft_slots"):
+        raise ValueError("place: a type with feed-throughs is not handled")
+    X, moves = {}, {}
+    for h in t["hard_cores"]:
+        x, y, o, _ = new[h["inst"]]
+        h0 = copy.deepcopy(h)
+        if o != h.get("orient", "R0"):
+            h["orient"] = o
+            h["track_offset_um"] = list(TRACK_OFF[o])
+        h["origin_um"] = [round(x, 4), round(y, 4)]
+        X[h["inst"]] = xform(h0, h)
+        moves[h["inst"]] = [h0["origin_um"], h0.get("orient", "R0"), h["origin_um"], o]
+    r["moves"] = moves
+    B = H.boxes(t)
+    ov = [(a, b) for i, (a, *ra) in enumerate(B) for b, *rb in B[i + 1:] if hit(ra, rb, -0.001)]
+    if ov:
+        raise ValueError(f"core overlap: {ov[:3]}")
+    insts = set(moves)
+
+    def walk(o):
+        if isinstance(o, dict):
+            inst = o.get("inst") if o.get("inst") in insts else next((k for k in insts if str(o.get("name", "")).startswith(k + ".")), None)
+            if inst:
+                for k in ("xy", "pin_um", "tap_um"):
+                    if isinstance(o.get(k), list) and len(o[k]) >= 2 and all(isinstance(v, (int, float)) for v in o[k][:2]):
+                        o[k] = X[inst](o[k])
+            for v in o.values():
+                walk(v)
+        elif isinstance(o, list):
+            for v in o:
+                walk(v)
+    walk(t.get("clock") or {})
+    import gen_phys, reach_fix as RF
+    RF.set_repo(root)
+    raw, _ = RF.load_raw(str(plan_path))
+    face_pins = {(n, b): (x, y) for n, b, _, x, y, f in gen_phys.type_pins(RF.plan_obj(raw, str(plan_path)), tn)}
+    c = layout["court"]
+    court = ((c[0] + c[1]) / 2, (c[2] + c[3]) / 2)
+    r["stations"], ref, focc = place_stations(t, base, X, court, face_pins)
+    r["refusals"] += ref
+    aim = layout.get("aim") or {}              # {soft bank id of a 1-flop core link: pin-level midpoint}
+    for bid, xy in aim.items():
+        m = re.match(r"g_u_lf0_u_cst_(sw|swr|y|vni)_gd_s_(\d+)_u$", bid)
+        for e in t["internal_stations"]:
+            L_ = str(e.get("launch", ""))
+            if m and e.get("regs_um") and L_.endswith(LINK_PAT[m[1]]):
+                e["regs_um"][int(m[2])] = list(xy)
+                e["note"] = (e.get("note") or "") + " | REDESIGN-LEAF station at the pin-level midpoint"
+                w_ = max(LR._hops(e))
+                r["stations"].append(dict(cls="aimed", row=row_name(e), bank=bid, site=list(xy), worst_hop_um=round(w_, 1)))
+                if w_ > HOP + 1e-6:
+                    r["refusals"].append(f"hop {w_:.0f} um > {HOP:g} on {row_name(e)} after the pin-level aim")
+    r["relays"], r["relay_legs_over"] = place_relays(t, base, X, court, face_pins)
+    r["seated"] = len(LR.seat(t))
+    # station-following soft banks that are not lane banks
+    targets = {}
+    for b in (t.get("clock") or {}).get("soft_reg_banks") or []:
+        m = re.match(r"g_u_lf0_u_cst_(sw|swr|y|vni)_gd_s_(\d+)_u$", b["id"])
+        if b["id"] in aim:
+            cur = centroid(b)
+            targets[b["id"]] = (aim[b["id"]][0] - cur[0], aim[b["id"]][1] - cur[1])
+        elif m:
+            for e, eo in zip(t["internal_stations"], base["internal_stations"]):
+                if str(e.get("launch", "")).endswith(LINK_PAT[m[1]]) and e.get("regs_um"):
+                    j = int(m[2])
+                    cur = centroid(b)
+                    off = (cur[0] - eo["regs_um"][j][0], cur[1] - eo["regs_um"][j][1])
+                    if abs(off[0]) + abs(off[1]) > DRIFT:
+                        off = (0.0, 0.0)
+                    targets[b["id"]] = (e["regs_um"][j][0] + off[0] - cur[0], e["regs_um"][j][1] + off[1] - cur[1])
+                    break
+    old = {n: lbox_of(h) for n, h in ((h["inst"], h) for h in base["hard_cores"])}
+    r["banks"], why = resite_banks(t, base, {n: (old[n], (t_o[0] - old[n][0], t_o[1] - old[n][1])) for n, t_o in ((h["inst"], h["origin_um"]) for h in t["hard_cores"])},
+                                   targets=targets, occ_extra=[c_ for e in t["internal_stations"] if e.get("bit_sites_um") for row in e["bit_sites_um"] for c_ in cells(row, e["bit_site_cell_um"])])
+    if why:
+        r["refusals"].append(why)
+    r["sinks_seated"] = seat_sinks(t, [corebox(t)[n] for n in moves])
+    r["core_taps"] = len(H.retap_lanes(t, insts, root=root, budgets=P.get("budgets")))
+    try:
+        r["added_taps_moved"] = H.clear_added_taps(t, only=insts, budgets=P.get("budgets"))
+    except SystemExit as e:
+        r["refusals"].append(str(e))
+    if bins_out:
+        r["sinks"] = place_sinks(tn, t, base, X, plan_path, bins_out)
+    t["note"] = t.get("note", "") + f" | REDESIGN-LEAF 12-03: drawn core floorplan {layout.get('name')} applied (leaf_resite.py place)"
+    return r
+
+
 # ------------------------------------------------------------------------------------------------- check
 def stale_items(t):
     """{family: set of keys} of sites standing inside a core box, and rows over reach: what a move leaves behind"""
@@ -505,7 +1109,7 @@ def stale_items(t):
     for i, e in enumerate(t.get("internal_stations") or []):
         if not e.get("regs_um"):
             continue
-        if any(inn(p) for p in e["regs_um"]):
+        if any(inn(p) for p in e["regs_um"]) or any(inn(p) for row in e.get("bit_sites_um") or [] for p in row):
             out["station_in_core"].add(i)
         if e.get("from_um") and e.get("to_um") and max(LR._hops(e)) > HOP + 1e-6:
             out["hop_over"].add(i)
@@ -629,9 +1233,56 @@ def anchor_check(plan, types, root):
     return fail
 
 
+def place_main(a, P, base):
+    """place: one drawn floorplan on one type.  Writes {out} always (a refused link stands in the report, the plan is then
+    for review / private probe only) and exits 2 when anything was refused."""
+    (tn, _), = sel(P, a.types)
+    out = Path(a.out).resolve()
+    bins = Path(a.bins_out or str(out) + ".sink_bins").resolve()
+    layout = json.load(open(a.layout))
+    r = apply_layout(P, tn, layout, a.plan, a.root, bins)
+    rep = [r]
+    t = P["partition_types"][tn]
+    if r.get("sinks", {}).get("native_bins"):
+        import sink_bins_compose as SC, sink_bins_from_place as SB
+        t["clock"]["sink_bins_file"] = r["sinks"]["native_bins"]
+        natp = Path(r["sinks"]["native_bins"])
+        doc, srep = SC.compose_bins(P, tn, json.loads(natp.read_text()), str(natp), SC._sha(natp), None)
+        comp = bins / f"{tn}__composed.json"
+        comp.write_text(json.dumps(doc) + "\n")
+        retap = SB.apply_bins(P, {tn: str(comp)}, str(Path(a.plan).resolve()))
+        t = P["partition_types"][tn]
+        r["sinks"].update(composed=str(comp), composed_n=doc.get("n"), added=doc.get("added"), apply_bins=str(retap)[:1500])
+    with tempfile.TemporaryDirectory() as tmp:
+        mid, bp, fixed = Path(tmp) / "mid.json", Path(tmp) / "base.json", Path(tmp) / "fixed.json"
+        json.dump(P, open(mid, "w"))
+        json.dump(base, open(bp, "w"))
+        if a.reach:
+            ev, rc = reach_run("fix", mid, [tn], a.root, tmp, ["--out-plan", str(fixed), "--classes", "1,2,4,5", "--ref-plan", str(bp)])
+            P = json.load(open(fixed))
+            r["sinks_seated_after_reach_fix"] = seat_sinks(P["partition_types"][tn], [corebox(P["partition_types"][tn])[n] for n in r["moves"]])
+            json.dump(P, open(fixed, "w"))
+            f, tab = reach_compare(bp, fixed, [tn], a.root, tmp)
+            f += anchor_check(fixed, [tn], a.root)
+            r["reach_fix"] = dict(rc=rc, applied=ev.get("applied"), cycles_added=ev.get("cycles_added"), event=ev)
+            r["reach"] = tab
+            r["refusals"] += ["reach: " + x for x in f]
+    r["check"] = check_type(tn, P["partition_types"][tn], base["partition_types"][tn])
+    r["refusals"] += ["check: " + x for x in r["check"]["fail"]]
+    json.dump(rep, open(a.report, "w"), indent=1)
+    json.dump(P, open(out, "w"))
+    Path(str(out) + ".drop_list").write_text(
+        f"partition_types.{tn}.clock.landing_contract.collector_tree* # leaf_resite place: the reset tree is re-solved for the drawn floorplan\n")
+    print("LEAF_RESITE_PLACE", tn, "REFUSALS", len(r["refusals"]))
+    for x in r["refusals"]:
+        print("  ", x[:400])
+    print("LEAF_RESITE_PLACE relays", r.get("relays"), "reach", r.get("reach"))
+    return 2 if r["refusals"] else 0
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=("survey", "court", "move", "check"))
+    ap.add_argument("cmd", choices=("survey", "court", "move", "check", "place"))
     ap.add_argument("plan")
     ap.add_argument("out", nargs="?")
     ap.add_argument("report", nargs="?")
@@ -641,6 +1292,8 @@ def main():
     ap.add_argument("--base")
     ap.add_argument("--anywhere", action="store_true", help="court: tier 2 slots (outside the court, any side of vn) when no lane-side slot exists")
     ap.add_argument("--json")
+    ap.add_argument("--layout", help="place: drawn floorplan JSON {name, outline_um, court, cores{name:{kind,x,y,w,h,orient}}}")
+    ap.add_argument("--bins-out", help="place: directory for the carried / recomposed clock sink bins (default <out>.sink_bins)")
     ap.add_argument("--court", type=float, default=COURT)
     ap.add_argument("--margin", type=float, default=MARGIN)
     ap.add_argument("--reach", action="store_true", help="check: also reach_fix classes 1,2,4,5 and the reset anchors; court/move: run reach_fix fix first")
@@ -697,6 +1350,8 @@ def main():
         return 1 if fail else 0
     plan_env(a.plan, a.root)
     base = copy.deepcopy(P)
+    if a.cmd == "place":
+        return place_main(a, P, base)
     jobs = {}
     if a.cmd == "court":
         for tn, t in sel(P, a.types):
