@@ -1,0 +1,1 @@
+- 2026-12-03 22:36 PST DONE [FUND-CLOCK] ot-run oth-ubuntu-1171693-1796366002 on dear-crayfish: rc=0 after 220 s, ended 22:36:57, log none, cmd: --mem 12 --threads 4 --hosts epyc2 --dir /srv/opentallas-scratch2/claude/FUND-CLOCK/head -- bash -c python3 -s dump.py > dump.log 2>&1
