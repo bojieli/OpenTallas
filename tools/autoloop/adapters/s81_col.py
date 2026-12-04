@@ -3,6 +3,10 @@
 
   s81_col.py probe --type T [--root REPO]
   s81_col.py apply --request cut_request.json --out DIR [--root REPO] [--from PLAN_KIT.sv] [--no-lag-table]
+                   [--die-consumer MANIFEST]   (default off: the response is unchanged without it)
+--die-consumer: the exact block also names the die-level consumer of the lag (tools/s81_dv/frame_lag_regen.py, run by
+bind_s81_current.sh with FRAME_LAG set): its regeneration from this response's lag, its check with one must-fail control
+per word member and for a stale calendar, and the bench mutant of each member (exact_check: x_die_consumer).
 
 A request bundle is mapped to the frame generator with no per-type table: the start instance named in the bound netlist
 (u_bound.u_u_[r<n>_]<inst>...) is looked up in the plan-kit module <master>_l4_lp_r<n>; a column station (u_t<k>, its
@@ -121,6 +125,27 @@ def probe(a):
     return 0
 
 
+DIE_TOOL = 'tools/s81_dv/frame_lag_regen.py'
+
+
+def die_consumer(a, req, results, members, env, exact, sh):
+    """opt-in: private lag table of this response, die-level regeneration and its must-fail controls"""
+    import cutreq
+    lagp = os.path.join(os.path.abspath(a.out), 'die_lag.json')
+    resp = {'results': results}
+    table, _ = cutreq.merge_lag(cutreq.empty_lag('S81'), cutreq.response_lag_entries(req, resp), req.get('plan'))
+    cutreq.write_json(table, lagp)
+    drop = 'MUT_DROP=' + ' '.join(members)
+    env.append(drop)                      # prep (and the lock runs) see the member mutants
+    exact['x_prep'] = env + exact['x_prep'][exact['x_prep'].index('bash'):]
+    exact['mutations'] += [{'name': 'drop-' + m, 'argv': sh('lock', 'drop_' + m.replace('.', '_'), exact['x_bench_out']),
+                            'expect': 'FAIL'} for m in members]
+    exact['x_prepare'] = [['{python}', DIE_TOOL, 'regen', '--lag', lagp, '--manifest', a.die_consumer, '--out',
+                           '{out}/die']]
+    exact['x_die_consumer'] = {'tool': DIE_TOOL, 'lag': lagp, 'manifest': a.die_consumer, 'members': members,
+                               'scopes': sorted({e['scope'] for e in table['entries']})}
+
+
 def apply(a):
     sys.path.insert(0, os.path.join(a.root, 'tools/autoloop'))
     import cutreq
@@ -199,6 +224,10 @@ def apply(a):
                                    {'name': 'stale-calendar', 'argv': sh('seam', 'stale', bo), 'expect': 'FAIL'}],
                      'lag_table': os.path.join(rel, 'twin', master + '_schedule.json'),
                      'x_prep': sh('prep', bo), 'x_bench_on_framed': sh('seam', 'stg', bo)}
+            if a.die_consumer:
+                exact['x_bench_out'] = bo
+            if a.die_consumer:
+                die_consumer(a, req, results, sorted(c['name'] for c in cut), env, exact, sh)
             rebuild = {'types': [req['type']], 'spec': 'bash tools/autoloop/adapters/s81_col_rebuild.sh %s %s'
                        % (req['type'], new_plan)}
     order = {q['id']: i for i, q in enumerate(req['requests'])}
@@ -230,6 +259,7 @@ def main(argv=None):
     p = sub.add_parser('probe'); p.add_argument('--type', required=True)
     q = sub.add_parser('apply'); q.add_argument('--request', required=True); q.add_argument('--out', required=True)
     q.add_argument('--no-lag-table', action='store_true')
+    q.add_argument('--die-consumer', metavar='MANIFEST', default=os.environ.get('OT_AUTOLOOP_S81_DIE_CONSUMER', ''))
     for x in (p, q):
         x.add_argument('--root', default=ROOT); x.add_argument('--from', dest='src')
     a = ap.parse_args(argv)

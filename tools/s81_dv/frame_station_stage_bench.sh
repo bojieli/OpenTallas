@@ -8,6 +8,8 @@
 #                stale (stg RTL, committed schedule, must FAIL)   xaonly / nopay (twin schedule)
 #   lock <n>     random-column-word lock-step of twin <n> against base, every element pin shifted by the recorded delta:
 #                stg must PASS; xaonly / nopay must FAIL
+# MUT_DROP="inst.port ..." (default unset): prep also writes mutants drop_<inst>_<port> = the stage on every member of the
+#   column word but that one (lock drop_... must FAIL)
 set -u
 MODE=$1
 if [ $MODE = prep ]; then O=$2; else N=$2; O=$3; fi
@@ -27,6 +29,13 @@ if [ $MODE = prep ]; then
   for v in stg xaonly nopay; do cat $O/${v}_plan.sv $F/${M}_l4_lp_plan_btop.sv > $O/$v.sv; done
   for v in stg xaonly nopay; do
     python3 tools/s81_dv/frame_station_stage.py lockstep --base $O/base.sv --map $O/map.json --out-tb $O/tb_$v.sv --out-base $O/base_renamed.sv || exit 1
+  done
+  for q in ${MUT_DROP:-}; do
+    n=drop_${q//./_}
+    p=$(python3 -c "import json,sys;m=json.load(open(sys.argv[1]));print(','.join(sorted({e['station']+'.'+e['port'] for e in m['plan_edits']}-{sys.argv[2]})))" $O/map.json $q) || exit 1
+    python3 tools/s81_dv/frame_station_stage.py mutant --master $M --from $F/${M}_l4_lp_plan.sv --ports $p --out $O/${n}_plan.sv || exit 1
+    cat $O/${n}_plan.sv $F/${M}_l4_lp_plan_btop.sv > $O/$n.sv
+    python3 tools/s81_dv/frame_station_stage.py lockstep --base $O/base.sv --map $O/map.json --out-tb $O/tb_$n.sv --out-base $O/base_renamed.sv || exit 1
   done
   python3 tools/s81_dv/frame_bench.py gen --master $M --out $O/vec --seed 1 --plan --nseg 4 --K 2048 --land-e 2 \
     --frame-schedule $CMT --cycles 3000 > $O/gen.log 2>&1 || { echo VEC_FAIL; tail -3 $O/gen.log; exit 1; }

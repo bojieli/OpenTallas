@@ -90,5 +90,35 @@ class Adapter(unittest.TestCase):
         self.assertEqual(resp['outputs'], [])
 
 
+@unittest.skipUnless(all(os.path.exists(p) for p in NEEDS), 'frame generator inputs are not in this sparse checkout')
+class DieConsumerOption(unittest.TestCase):
+    """--die-consumer is opt-in: without it the response is the former one; with it it names the die-level consumer and a
+    mutant per word member"""
+    setUp = Adapter.setUp
+
+    def apply(self, *extra):
+        rq = os.path.join(self.d, 'cut_request.json')
+        json.dump(request([one('r001', 'u_bound.u_u_r0_u_t0/xa[0]', 'u_bound.u_u_r0_u_y_xa_1_0.u.o[0]')]), open(rq, 'w'))
+        out = os.path.join(self.d, 'out')
+        env = {k: v for k, v in os.environ.items() if k != 'OT_AUTOLOOP_S81_DIE_CONSUMER'}
+        r = subprocess.run([sys.executable, os.path.join(HERE, 's81_col.py'), 'apply', '--request', rq, '--out', out,
+                            '--no-lag-table'] + list(extra), capture_output=True, text=True, env=env)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        return json.load(open(os.path.join(out, 'cut_response.json'))), out
+
+    def test_option(self):
+        off, _ = self.apply()
+        self.assertFalse({'x_die_consumer', 'x_prepare', 'x_bench_out'} & set(off['exact']))
+        self.assertEqual(len(off['exact']['mutations']), 3)
+        on, out = self.apply('--die-consumer', 'physical/die_plan/s81/bind/asbuilt_b178_coll_pd7d.json')
+        members = ['u_t0.cc', 'u_t0.xa', 'u_t0.xb', 'u_t0__payload.o']
+        self.assertEqual(on['exact']['x_die_consumer']['members'], members)
+        self.assertEqual([m['name'] for m in on['exact']['mutations'][3:]], ['drop-' + m for m in members])
+        self.assertIn('MUT_DROP=' + ' '.join(members), on['exact']['x_prep'])
+        lag = cutreq.load_lag(os.path.join(out, 'die_lag.json'), 'S81')
+        self.assertEqual([(e['scope'], e['delta_cycles']) for e in lag['entries']], [('frame:col_h9:station:u_t0', 1)])
+        for k in ('results', 'outputs', 'new_plan', 'rebuild'):
+            self.assertEqual(on[k], off[k], k)
+
 if __name__ == '__main__':
     unittest.main()
