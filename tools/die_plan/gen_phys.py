@@ -2943,6 +2943,19 @@ def pad_abut_wire_config(mk, kd):
     return mk[:m.start()] + m.group(1) + "/work/post_drt_chain.tcl" + mk[m.end():]
 
 
+def seam_tip_config(mk, kd):
+    """config.mk text with seam_tip_final.tcl as the LAST POST_DETAIL_ROUTE step (HEAD-FULL-DIE/HOSTE 12-03): 1 nm router patch tips beside
+    macro pins (M4/M5.S.5 in the merged layout) are cut after the final detail route.  An existing hook line runs first through a chain file."""
+    m = re.search(r"^((?:override\s+)?export\s+POST_DETAIL_ROUTE_TCL\s*=\s*)(\S+)\s*$", mk, re.M)
+    if not m:
+        return mk.rstrip("\n") + "\nexport POST_DETAIL_ROUTE_TCL = /work/seam_tip_final.tcl\n"
+    if m.group(2) in ("/work/seam_tip_final.tcl", "/work/post_drt_seam_chain.tcl"):
+        return mk
+    (Path(kd) / "post_drt_seam_chain.tcl").write_text("# GENERATED (SEAM-TIP-FINAL): POST_DETAIL_ROUTE steps in order\n"
+                                                      f"source {m.group(2)}\nsource /work/seam_tip_final.tcl\n")
+    return mk[:m.start()] + m.group(1) + "/work/post_drt_seam_chain.tcl" + mk[m.end():]
+
+
 def pad_abut_strip_config(mk, kd):
     """PAD-ABUT-STRIP-1 (S81-FIX-OPUS 11-17, lever 5): config.mk text with PRE_FINAL_REPORT_TCL = pad_abut_strip.tcl, the partner of
     pad_abut_wire.tcl: the in-pin pad segments are removed again before OpenRCX (ODB-0420 tilepin inside iterm).  An existing
@@ -10022,6 +10035,10 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
         shutil.copyfile(Path(__file__).with_name("pad_abut_strip.tcl"), kd / "pad_abut_strip.tcl")
         (kd / "config.mk").write_text(pad_abut_strip_config((kd / "config.mk").read_text(), kd))
     if t.get("hard_cores"):
+        # SEAM-TIP-FINAL: the macro-seam patch tips are cut after the final detail route (no route step may follow it)
+        for _f in ("seam_tip_final.tcl", "clk_freeze.tcl"):
+            shutil.copyfile(Path(__file__).with_name(_f), kd / _f)
+        (kd / "config.mk").write_text(seam_tip_config((kd / "config.mk").read_text(), kd))
         # ABUT-NET (S81-COL-SEAMPAD 12-03): nets connected by abutting hard-core pins are dont_touch from PRE_GLOBAL_PLACE on
         # (no port buffer, hold pad, repair or ECO cell may split them); derived from pin geometry in the placed DB.
         # abut_nets.tcl itself is staged by kit_common_files above

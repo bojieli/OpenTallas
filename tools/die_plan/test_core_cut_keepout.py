@@ -1,0 +1,20 @@
+"""Rule from the measured hd_host_e V5.S.1-2-3 marker: a parent via on a core pin beside the core's own via of that net."""
+import core_cut_keepout as K
+
+
+def test_only_cuts_near_a_signal_pin_are_obstructions():
+    got = K.cut_obs({"V5": [[200172, 272, 200196, 304], [100000, 100000, 100024, 100032]]}, {"M5": [(200172, 0, 200196, 315)]})
+    assert got == {"V5": [(200172, 272, 200196, 304)]}
+
+
+def test_splice_only_adds_to_obs(tmp_path):
+    lef = tmp_path / "a.lef"
+    lef.write_text("MACRO m\n  SIZE 1.000 BY 1.000 ;\n  PIN a\n    PORT\n      LAYER M5 ;\n        RECT 0.500 0.000 0.524 0.300 ;\n"
+                   "    END\n  END a\n  PIN VDD\n    USE POWER ;\n    PORT\n      LAYER M5 ;\n        RECT 0.700 0.000 0.724 0.900 ;\n    END\n  END VDD\n"
+                   "  OBS\n      LAYER M1 ;\n        RECT 0 0 1 1 ;\n  END\nEND m\n")
+    W, H, pins, sig = K.lef_pins(lef)
+    assert (W, H) == (1000, 1000) and sig == {"M5": [(500, 0, 524, 300)]} and len(pins["M5"]) == 2
+    K.splice(lef, tmp_path / "b.lef", K.cut_obs({"V5": [[500, 272, 524, 304], [700, 500, 724, 532]]}, sig))
+    new = (tmp_path / "b.lef").read_text()
+    assert "LAYER V5 ;\n        RECT 0.500 0.272 0.524 0.304 ;" in new and "RECT 0.700 0.500" not in new
+    assert all(ln in new for ln in lef.read_text().splitlines())

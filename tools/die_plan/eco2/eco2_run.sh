@@ -26,6 +26,7 @@ test -f $B/$SEED -a -f $B/$SPEF || { echo "eco2_run: $B lacks $SEED / $SPEF"; ex
 mkdir -p "$OUT"; OUT=$(cd "$OUT" && pwd -P); LOG=${OT_ECO2_LOG:-$OUT/eco2.log}
 TOOLS=${OT_ECO2_TOOLDIR:-$OUT/eco2_tools}; mkdir -p $TOOLS; TOOLS=$(cd $TOOLS && pwd -P)
 [ "$HERE" = "$TOOLS" ] || cp --remove-destination $HERE/eco2_session.tcl $HERE/eco_changes.tcl $TOOLS/
+[ -f $HERE/../seam_tip_final.tcl ] && cp --remove-destination $HERE/../seam_tip_final.tcl $TOOLS/
 CF=${OT_ECO2_CLK_FREEZE:-$HERE/../clk_freeze.tcl}; cp --remove-destination $CF $TOOLS/clk_freeze.tcl
 SDCM=; SDCF=/base/4_cts.sdc
 # the kit sign-off's own per-corner sessions (constraint blocks) + SDC dirs

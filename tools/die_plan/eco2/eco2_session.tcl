@@ -126,6 +126,13 @@ proc ot_eco2_seam_trim {} {
   }
   say "seam trim: $n RECT patch tips pulled back on [dict size $per] nets ($skip on clock nets skipped)"
 }
+# SEAM-TIP-FINAL: the macro-seam patch tips DRT writes back on every route are cut right before the routed DB is saved (after the last DRT)
+proc ot_eco2_seam_tip {} {
+  if {[env_or OT_SEAM_TIP 1] ne "1"} return
+  set f [file join $::env(OT_ECO2_TOOLS) seam_tip_final.tcl]
+  if {![llength [info procs ot_seam_tip_final]]} { set ::ot_seam_tip_no_run 1; source $f }
+  ot_seam_tip_final
+}
 proc ot_eco2_seam_clear {} { foreach o $::seam_obs { odb::dbObstruction_destroy $o }; set ::seam_obs {} }
 set ::so_form {}
 proc ot_eco2_constrain {c} {
@@ -454,6 +461,7 @@ for {set ::round 1} {$::round <= $rounds} {incr ::round} {
   # the routed DB is written BEFORE the RCX: extract_parasitics re-orders every dbWire of the design (KV kv3_sys_SD_v1
   # rcx4: clk_freeze_check saw all 1497 clock wires changed with 0 kept nets re-routed); the finish extracts its own
   ot_eco2_seam_clear
+  ot_eco2_seam_tip
   write_db $out/5_2_route.odb
   set ::db_written $::round
   # RCX of the routed DB (ORFS final_report form), then both scenes re-timed on it
@@ -477,7 +485,10 @@ if {[llength $::routed_measures] && [gate_worse [lindex $::routed_measures end] 
 }
 # a session that routed and re-extracted wrote its DB before the RCX (above); otherwise (no route / no RCX) write it now
 ot_eco2_seam_clear
-if {![info exists ::db_written] || $::db_written != $::last_routed_round} { write_db $out/5_2_route.odb }
+if {![info exists ::db_written] || $::db_written != $::last_routed_round} {
+  if {$::last_routed_round > 0} { ot_eco2_seam_tip }
+  write_db $out/5_2_route.odb
+}
 ot_eco_write_changes $out/eco_changes.jsonl $changes [dict create seed $::env(OT_ECO2_ODB) phases $phases]
 set fh [open $out/eco2_result.json w]
 set ms [lmap m $::measures {format "{\"tag\":\"%s\",\"tt_setup\":%s,\"tt_tns\":%s,\"ff_hold\":%s,\"t\":%s}" [dict get $m tag] [dict get $m tt_setup] [dict get $m tt_tns] [dict get $m ff_hold] [dict get $m t]}]
