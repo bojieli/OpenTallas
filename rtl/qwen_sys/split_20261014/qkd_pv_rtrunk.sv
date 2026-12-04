@@ -87,6 +87,30 @@ module qkd_rlyi_258s (
     input  wire [257:0] y,
     output wire [257:0] b
 );
+    // KV-SYSC 11-29 (FABLE-KV-PV-CLKRST Row G, RLYI-SELREP): OT_QKD_RLYI_SELREP32 replicates the registered select once per
+    // 32-bit slice (9 kept copies: 8 x 32 + 2 bits), as OT_PV_VPORT_SELREP32 does for the vport select.  Every copy takes the
+    // same s on the same edge, so each equals s_r in every cycle: same schedule, 0 cycles, same function.  Undefined = unchanged.
+`ifdef OT_QKD_RLYI_SELREP32
+    (* keep = 1, dont_touch = 1 *) reg [8:0] s_rc;
+    reg [257:0] r;
+    wire [257:0] s_sel;
+    integer k;
+    genvar gi;
+    generate for (gi = 0; gi < 258; gi = gi + 1) begin : g_sel
+        assign s_sel[gi] = s_rc[gi / 32];
+    end endgenerate
+    always @(posedge ck) begin
+        s_rc <= {9{s}};
+`ifdef OT_QKD_RLYI_MUT
+        for (k = 0; k < 258; k = k + 1) r[k] <= (s_sel[k] ? y[k] : a[k]) ^ (k == 0);
+`elsif OT_QKD_RLYI_SMUT
+        r <= s ? y : a;
+`else
+        for (k = 0; k < 258; k = k + 1) r[k] <= s_sel[k] ? y[k] : a[k];
+`endif
+    end
+    assign b = r;
+`else
     reg s_r;
     reg [257:0] r;
     always @(posedge ck) begin
@@ -100,6 +124,7 @@ module qkd_rlyi_258s (
 `endif
     end
     assign b = r;
+`endif
 endmodule
 
 module qkd_pv_rs_hd_r #(

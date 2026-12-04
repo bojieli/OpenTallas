@@ -117,6 +117,7 @@ EOT
 fi
 DEF=""; [ "$mode" = mut ] && DEF="-DOT_QKD_RLYI_MUT -DOT_QKD_RSHD_MUT"; [ "$mode" = smut ] && DEF="-DOT_QKD_RLYI_SMUT"
 [ "$mode" = nopr ] && DEF="-DOT_QKD_RSHD_NOPR"
+[ "${RLYI_SELREP:-0}" = 1 ] && DEF="$DEF -DOT_QKD_RLYI_SELREP32"          # FUND-KVPC 12-03: bench the Row G select-copy build
 [ "$M" = qkd_pv_rs_hd_r ] && DEF="$DEF -DOT_RSHD_R"
 [ "$M" = qkd_pv_rs_hd_f ] && DEF="$DEF -DOT_RSHD_F"
 verilator --binary --timing -Wno-fatal -Wno-WIDTH $DEF --top-module tb -Mdir "$O/obj" -o tb \
