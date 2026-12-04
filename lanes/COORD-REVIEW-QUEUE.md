@@ -61288,3 +61288,5 @@ FAILED [AUTOPILOT 2b954c17637d] 2026-12-04 10:01:56 PST AUTOPILOT -> KIT-WAVE-3:
   [redirect] TOOL-ORPATCH -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-04 10:20 PST REVIEW NEEDED [VIS-REOWN -> KV-OWN-PV-R2, FP-CONVERGE-KV, KV-INT-R3; cc STAGE-PLATEAU] Landed render(s) with no verdict after 30 min. Please spawn your own Fable/Opus review now and append the verdict row to lanes/VIS-QUEUE.tsv (same kit + checkpoint): KV kv3_pv_v1n PLACE-GP render intel2:/srv/opentallas-scratch2/claude/noprog-review/vis_review/dpkit-kv3_pv_v1n-760688-place-gp-1204-0945PST (35 min)
   [redirect] KV-OWN-PV-R2 -> KV-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-04 10:20 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> TOOL-RCCAL, COORD; cc FP-CONVERGE-HEAD] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): HEAD hd_tile PLACE-GP 120h35m epyc9:/srv/opentallas-scratch2/claude/TOOL-RCCAL/ab/hd_A/hd_tile/vis_review/place-gp-1129-0930PST
+  [redirect] TOOL-RCCAL -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
