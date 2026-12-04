@@ -1,0 +1,560 @@
+{
+ "die": "qwen_compute",
+ "prior": {
+  "src": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002m_1201_ttclk",
+  "event": "qwen_compute_qc_r002m_1201_ttclk",
+  "plan": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002m_1201_ttclk/physical/die_plan/qwen_compute/plan_of_record/plan_roll_qwen_compute_r002m.json",
+  "plan_sha256": "081d10e994109a459388bc7f66ba8314880c4a02752213583052a647e1b05c50",
+  "kit_rtl": {
+   "mode": "bind",
+   "asbuilt": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002n_1203/physical/die_plan/qwen_compute/qc_start_1106/runtime/asbuilt_c1p_1125.json",
+   "bind_out": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002n_1203_bind",
+   "note": "QC-PUB-R6 r002n (plan 8074debbbe35) strict bind re-homed and sealed.",
+   "note_codex_qc4": "Exact cached-asbuilt strict bind replay --strict RC0 01:31:36 PST,377parts119types1921crossings790393bits,n_errors0/unbound0/undriven0; no verify/elab rerun. Fresh output /srv/opentallas-scratch2/claude/codex-watch-qc-1107/bind_strict. Compound private assembly base main0290971a0fd + approved overlayee1cea45f143; resulting tree661bf2ad9c. Branch pin identifies approved event, not entire assembly. Type/module AUTO-RESIGN holds enforce uncredited status until integration/current-tag re-sign/source qualification.",
+   "note_kvbr1": "KV-BIND-REGEN-1 2026-11-12 03:06 PST: kit asbuilt -> runtime/asbuilt_sw2_pv_bound5ef1.json = byte copy of the manifest the s27 bind was made with (kw43/src_qcsw2_hc0_por15c asbuilt_sw2_pv.json sha 5ef173b0f491, the s25/s26 manifest), placed in the s27 tree so the clock table resolves to sidecar 27b0eca895ef; bind_matches 123/123. The tree's asbuilt_sw2_pv.json (ad39098247af, + DIE-QC-97 st_b substitute_inst) does NOT bind strictly: rebind kw45/qcs27in/bind_s27_ab27 RC 1, 30 R8_STALE on dvs_W5 (land_r8 table depth 10 vs bound 11 after the mrep substitution). Revert: kit_rtl_prev_kvbr1."
+  }
+ },
+ "marker": {
+  "die": "qwen_compute",
+  "tree": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002n_1203",
+  "plan": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002n_1203/physical/die_plan/qwen_compute/plan_of_record/plan_roll_qwen_compute_r002n.json",
+  "plan_sha256": "8074debbbe353d003cfd7335fe4885acd34cff996a7bc810093e99d246a18af7",
+  "manifest_hash": "eb8b82d40b158c1f2ade7b97b3759efbc17df9b546afacf9d60faf4a63898d30",
+  "hosts": [
+   "epyc8",
+   "epyc7",
+   "intel1"
+  ],
+  "main_sha": "eb1e73448bd042684261a13c50cd0fb5ce21a513",
+  "asbuilt": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002n_1203/physical/die_plan/qwen_compute/qc_start_1106/runtime/asbuilt_c1p_1125.json",
+  "bind_out": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002n_1203_bind",
+  "config": {
+   "event": "qwen_compute_qc_r002n_1203",
+   "gen_hosts": [
+    "epyc8",
+    "epyc9",
+    "epyc10",
+    "epyc13"
+   ],
+   "tools_sha": "current",
+   "kit_rtl": {
+    "mode": "bind",
+    "asbuilt": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002n_1203/physical/die_plan/qwen_compute/qc_start_1106/runtime/asbuilt_c1p_1125.json",
+    "bind_out": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002n_1203_bind",
+    "note": "QC-PUB-R6 r002n (plan 8074debbbe35) strict bind re-homed and sealed."
+   },
+   "review_before_route": {
+    "event": "qwen_compute_qc_r002n_1203",
+    "all_items": true,
+    "required": true,
+    "wait_plan_visual": {
+     "note": "WAIT-PLAN-VISUAL: the 24 types changed vs r002m",
+     "items": []
+    }
+   },
+   "resign_items": {
+    "sle_fe_v1__cl8210183c": {
+     "since": 1796019480,
+     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    },
+    "sle_fw_v1__cl9d029624": {
+     "since": 1796019480,
+     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    },
+    "sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b": {
+     "since": 1796019480,
+     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    },
+    "sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9": {
+     "since": 1795519396.0,
+     "why": "TYPE-CONTRACT-SPEC SDC audit 11-24 (COORD ruling): kept row carried onto the current plan; its kit SDC differs from a fresh current-plan generation (or kit+plan gone while counted): UNMEASURED@3 COUNTED"
+    },
+    "sle_st_b_v1__pv0e7b1dcc": {
+     "since": 1796019480,
+     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    },
+    "sle_st_b_v2__cl14c98df5__pv41c959f3": {
+     "since": 1796019480,
+     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    },
+    "sle_st_b_v2__cl14c98df5__pvcd986c42": {
+     "since": 1796019480,
+     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    },
+    "sle_stm_v1__cl27746664": {
+     "since": 1795519396.0,
+     "why": "TYPE-CONTRACT-SPEC SDC audit 11-24 (COORD ruling): kept row carried onto the current plan; its kit SDC differs from a fresh current-plan generation (or kit+plan gone while counted): SDC-DIFF@3 COUNTED"
+    },
+    "slw_fw_v2__cl8537f156": {
+     "since": 1796019480,
+     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    },
+    "slw_fw_v2__cl8f84514c": {
+     "since": 1796019480,
+     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    },
+    "slw_hc1__cl68f9248e__cl144ee7b3": {
+     "since": 1796034468,
+     "why": "r002i changes the type (QC-R3-D2PIN, plan 65a44d7b99c0)"
+    },
+    "slw_hc2__cla3497502__cl16607c7a": {
+     "since": 1795519396.0,
+     "why": "TYPE-CONTRACT-SPEC SDC audit 11-24 (COORD ruling): kept row carried onto the current plan; its kit SDC differs from a fresh current-plan generation (or kit+plan gone while counted): SDC-DIFF@3 COUNTED"
+    },
+    "slw_hc3__clccfc3e6b__pv39aac7a1": {
+     "since": 1795519396.0,
+     "why": "TYPE-CONTRACT-SPEC SDC audit 11-24 (COORD ruling): kept row carried onto the current plan; its kit SDC differs from a fresh current-plan generation (or kit+plan gone while counted): UNMEASURED@2 COUNTED"
+    },
+    "slw_hc3__cld86a7ad4__pvfd488b8f": {
+     "since": 1796019480,
+     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    },
+    "slw_sc_v1__cl63e5a7a2": {
+     "since": 1796019480,
+     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    },
+    "slw_sc_v1__cl64543eaf__cl5e017c6f": {
+     "since": 1796019480,
+     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    },
+    "slw_st_b_v1__cl6357f1cc__pv6ace3e48": {
+     "since": 1795519396.0,
+     "why": "TYPE-CONTRACT-SPEC SDC audit 11-24 (COORD ruling): kept row carried onto the current plan; its kit SDC differs from a fresh current-plan generation (or kit+plan gone while counted): UNMEASURED@2 COUNTED"
+    },
+    "slw_su_l1__cla2a78701": {
+     "since": 1796371889,
+     "why": "r002n changes the type (QC-PUB-R6, plan 8074debbbe35)"
+    },
+    "slw_su_l1__clcc9d0155": {
+     "since": 1796371889,
+     "why": "r002n changes the type (QC-PUB-R6, plan 8074debbbe35)"
+    },
+    "cbf_q00__cl1b5a6458": {
+     "since": 1796371889,
+     "why": "r002n changes the type (QC-PUB-R6, plan 8074debbbe35)"
+    },
+    "cbf_q00_s2": {
+     "since": 1796371889,
+     "why": "r002n changes the type (QC-PUB-R6, plan 8074debbbe35)"
+    },
+    "cbf_q01_s2": {
+     "since": 1796371889,
+     "why": "r002n changes the type (QC-PUB-R6, plan 8074debbbe35)"
+    },
+    "coll_core": {
+     "since": 1796119118,
+     "why": "r002k changes the type (QC-INT-R3, plan ba5cefb507d0)"
+    },
+    "coll_ft__cl78c7b300": {
+     "since": 1796019480,
+     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    },
+    "coll_ftc": {
+     "since": 1795971600,
+     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    },
+    "coll_ftn": {
+     "since": 1796019480,
+     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    },
+    "coll_s": {
+     "since": 1796019480,
+     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    },
+    "coll_ucie": {
+     "since": 1795971600,
+     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    },
+    "glue": {
+     "since": 1796371889,
+     "why": "r002n changes the type (QC-PUB-R6, plan 8074debbbe35)"
+    },
+    "native59": {
+     "since": 1796019480,
+     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    },
+    "sle_ctl__cla4f6f12f": {
+     "since": 1796371889,
+     "why": "r002n changes the type (QC-PUB-R6, plan 8074debbbe35)"
+    },
+    "sle_fe_v1__cl1cbb7497": {
+     "since": 1796019480,
+     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    },
+    "sle_fe_v2": {
+     "since": 1796019480,
+     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    },
+    "sle_fe_v3": {
+     "since": 1795971600,
+     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    },
+    "sle_fw_v1__clf58b4dfb": {
+     "since": 1795971600,
+     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    },
+    "sle_fw_v2__cl6740750e": {
+     "since": 1796019480,
+     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    },
+    "sle_fw_v2__cl69f5e854": {
+     "since": 1796019480,
+     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    },
+    "sle_fw_v3": {
+     "since": 1796019480,
+     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    },
+    "sle_hc0__cl05696ed1": {
+     "since": 1795971600,
+     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    },
+    "sle_hc0__cl929603c0__cl38badc56": {
+     "since": 1796019480,
+     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    },
+    "sle_hc0__cl929603c0__cl4baa7c9c__pv1c2f9baa__pv48712631": {
+     "since": 1795971600,
+     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    },
+    "sle_hc0__cl929603c0__cl4baa7c9c__pv1c2f9baa__pv6e886d59": {
+     "since": 1795971600,
+     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    },
+    "sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304": {
+     "since": 1795971600,
+     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    },
+    "sle_hc1__cl22c1ff36__pve230954c": {
+     "since": 1796019480,
+     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    },
+    "sle_hc1__cl22c1ff36__pve289215f": {
+     "since": 1796019480,
+     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    },
+    "sle_hc1__cl7d360508__pv77c16c8a": {
+     "since": 1796019480,
+     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    },
+    "sle_hc1__cl7d360508__pv97423966": {
+     "since": 1796019480,
+     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    },
+    "sle_hc2__cl9c4c4509__cl3edce1b8": {
+     "since": 1795971600,
+     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    },
+    "sle_sc_v1__cl115da35f": {
+     "since": 1796019480,
+     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    },
+    "sle_sc_v1__cl7479a5ec": {
+     "since": 1796019480,
+     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    },
+    "sle_sc_v2": {
+     "since": 1796019480,
+     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    },
+    "sle_sc_v3": {
+     "since": 1796019480,
+     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    },
+    "sle_st_a_v1__cl67389ecd": {
+     "since": 1796019480,
+     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    },
+    "sle_st_a_v1__cl989804f6__cl18eece69": {
+     "since": 1796019480,
+     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    },
+    "sle_st_a_v1__cl989804f6__cled3c1d7b": {
+     "since": 1796019480,
+     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    },
+    "sle_st_a_v2__pv30dda31f__pv88773f93": {
+     "since": 1796019480,
+     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    },
+    "sle_st_a_v2__pv30dda31f__pvd2ec7769": {
+     "since": 1796019480,
+     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    },
+    "sle_st_a_v2__pv4242de79": {
+     "since": 1796019480,
+     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    },
+    "sle_st_b_v1__pvc5a85fd4__pv7b7fafb4": {
+     "since": 1796019480,
+     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    },
+    "sle_st_b_v2__clfde1249e": {
+     "since": 1796019480,
+     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    },
+    "sle_stm_v1__clbe630b9c": {
+     "since": 1796019480,
+     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    },
+    "sle_stm_v2__cl55be2264": {
+     "since": 1796019480,
+     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    },
+    "sle_stm_v2__cl7b3062fa": {
+     "since": 1795971600,
+     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    },
+    "sle_stm_v3": {
+     "since": 1795971600,
+     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    },
+    "sle_su_c": {
+     "since": 1796371889,
+     "why": "r002n changes the type (QC-PUB-R6, plan 8074debbbe35)"
+    },
+    "sle_su_l0__cl086d85ba": {
+     "since": 1795971600,
+     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    },
+    "sle_su_l0__cl7a55c676": {
+     "since": 1795971600,
+     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    },
+    "sle_su_l1__cl5ea486db": {
+     "since": 1796034468,
+     "why": "r002i changes the type (QC-R3-D2PIN, plan 65a44d7b99c0)"
+    },
+    "sle_su_l1__clc6d66f5b": {
+     "since": 1796034468,
+     "why": "r002i changes the type (QC-R3-D2PIN, plan 65a44d7b99c0)"
+    },
+    "slw_fe_v1__cl95cd1d0c": {
+     "since": 1796019480,
+     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    },
+    "slw_fe_v1__clfe325744__cl08d14f0d": {
+     "since": 1796119118,
+     "why": "r002k changes the type (QC-INT-R3, plan ba5cefb507d0)"
+    },
+    "slw_fe_v1__clfe325744__cldb4efe33": {
+     "since": 1796019480,
+     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    },
+    "slw_fe_v2__cle312294d": {
+     "since": 1796019480,
+     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    },
+    "slw_fw_v1__clf51c11d8__cl592e3d37": {
+     "since": 1796019480,
+     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    },
+    "slw_fw_v3": {
+     "since": 1796019480,
+     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    },
+    "slw_hc0__cl4f54b7a3__pvd0aa3ddc": {
+     "since": 1795971600,
+     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    },
+    "slw_hc0__cl4f54b7a3__pvde134a90": {
+     "since": 1795971600,
+     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    },
+    "slw_hc1__cl3449ea95": {
+     "since": 1796034468,
+     "why": "r002i changes the type (QC-R3-D2PIN, plan 65a44d7b99c0)"
+    },
+    "slw_hc1__cl68f9248e__cle683a076": {
+     "since": 1796019480,
+     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    },
+    "slw_hc2__cl6bcaba89": {
+     "since": 1796034468,
+     "why": "r002i changes the type (QC-R3-D2PIN, plan 65a44d7b99c0)"
+    },
+    "slw_hc3__cld86a7ad4__pv6c2c33ed": {
+     "since": 1796019480,
+     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    },
+    "slw_sc_v1__cl64543eaf__cl4590432d": {
+     "since": 1796019480,
+     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    },
+    "slw_sc_v2": {
+     "since": 1796019480,
+     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    },
+    "slw_sc_v3": {
+     "since": 1795971600,
+     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    },
+    "slw_st_a_v1__clb036e152": {
+     "since": 1796019480,
+     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    },
+    "slw_st_a_v1__clfc5867a6__pvdf8e5ca4": {
+     "since": 1796019480,
+     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    },
+    "slw_st_a_v1__clfc5867a6__pvf82a6c28": {
+     "since": 1796019480,
+     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    },
+    "slw_st_a_v2__cl9f076a5c": {
+     "since": 1796019480,
+     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    },
+    "slw_st_a_v2__clf4365a62": {
+     "since": 1796019480,
+     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    },
+    "slw_st_b_v1__cl6357f1cc__pvffd43fdc": {
+     "since": 1796019480,
+     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    },
+    "slw_st_b_v1__cle6023ec2": {
+     "since": 1795971600,
+     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    },
+    "slw_st_b_v2__pva66d0f22__pv3d7bec84": {
+     "since": 1796019480,
+     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    },
+    "slw_st_b_v2__pva66d0f22__pvb80e2003": {
+     "since": 1796019480,
+     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    },
+    "slw_st_b_v2__pvc2ec5bfb": {
+     "since": 1795971600,
+     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    },
+    "slw_stm_v1__cle34a73c3": {
+     "since": 1796019480,
+     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    },
+    "slw_stm_v2__cl1ca9c415": {
+     "since": 1796019480,
+     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    },
+    "slw_stm_v2__cl9beb65e6": {
+     "since": 1796019480,
+     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    },
+    "slw_stm_v3": {
+     "since": 1796019480,
+     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    },
+    "slw_su_c__cl19bb38ef": {
+     "since": 1796371889,
+     "why": "r002n changes the type (QC-PUB-R6, plan 8074debbbe35)"
+    },
+    "slw_su_c__cl92142dac": {
+     "since": 1796371889,
+     "why": "r002n changes the type (QC-PUB-R6, plan 8074debbbe35)"
+    },
+    "slw_su_l0__cl1a1c1f8f": {
+     "since": 1795971600,
+     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    },
+    "slw_su_l0__cl1e5219ea": {
+     "since": 1795971600,
+     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    },
+    "slw_su_l0__cl76fb247e": {
+     "since": 1795971600,
+     "why": "QC r002 form changes the type (QC-R3-D2PIN r002h2, plan a7d4afc1fb3e)"
+    },
+    "tt_ctlm": {
+     "since": 1796175100,
+     "why": "r002m changes the type (QC-INT-R3, plan 081d10e99410)"
+    },
+    "phy_serdes_b": {
+     "since": 1796034468,
+     "why": "r002i changes the type (QC-R3-D2PIN, plan 65a44d7b99c0)"
+    },
+    "sle_hc2__clcc5e3e61": {
+     "since": 1796034468,
+     "why": "r002i changes the type (QC-R3-D2PIN, plan 65a44d7b99c0)"
+    },
+    "slw_hc0__cl1bc59e1c": {
+     "since": 1796034468,
+     "why": "r002i changes the type (QC-R3-D2PIN, plan 65a44d7b99c0)"
+    },
+    "cbf_q11": {
+     "since": 1796371889,
+     "why": "r002n changes the type (QC-PUB-R6, plan 8074debbbe35)"
+    },
+    "cbn_q00__cld7bf7197": {
+     "since": 1796371889,
+     "why": "r002n changes the type (QC-PUB-R6, plan 8074debbbe35)"
+    },
+    "cbn_q01__cldd6ea846": {
+     "since": 1796371889,
+     "why": "r002n changes the type (QC-PUB-R6, plan 8074debbbe35)"
+    },
+    "cbn_q11__cl49ae4555": {
+     "since": 1796371889,
+     "why": "r002n changes the type (QC-PUB-R6, plan 8074debbbe35)"
+    },
+    "cbn_q11__cl5cc92dfe": {
+     "since": 1796371889,
+     "why": "r002n changes the type (QC-PUB-R6, plan 8074debbbe35)"
+    },
+    "cbx_q10__cl89936551": {
+     "since": 1796371889,
+     "why": "r002n changes the type (QC-PUB-R6, plan 8074debbbe35)"
+    },
+    "cbf_q01": {
+     "since": 1796371889,
+     "why": "r002n changes the type (QC-PUB-R6, plan 8074debbbe35)"
+    },
+    "cbn_q00__cl622f65d2": {
+     "since": 1796371889,
+     "why": "r002n changes the type (QC-PUB-R6, plan 8074debbbe35)"
+    },
+    "cbn_q00__cldbcda913": {
+     "since": 1796371889,
+     "why": "r002n changes the type (QC-PUB-R6, plan 8074debbbe35)"
+    },
+    "cbn_q01__clab6e67f2": {
+     "since": 1796371889,
+     "why": "r002n changes the type (QC-PUB-R6, plan 8074debbbe35)"
+    },
+    "cbn_q01__cld9ff4c40": {
+     "since": 1796371889,
+     "why": "r002n changes the type (QC-PUB-R6, plan 8074debbbe35)"
+    },
+    "cbx_q10__cl94a12200_h": {
+     "since": 1796371889,
+     "why": "r002n changes the type (QC-PUB-R6, plan 8074debbbe35)"
+    },
+    "cbf_q00__cl870de686": {
+     "since": 1796371889,
+     "why": "r002n changes the type (QC-PUB-R6, plan 8074debbbe35)"
+    },
+    "cbx_q10__cl89936551_h": {
+     "since": 1796371889,
+     "why": "r002n changes the type (QC-PUB-R6, plan 8074debbbe35)"
+    }
+   }
+  },
+  "remap_base": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002m_1201_ttclk/physical/die_plan/qwen_compute/plan_of_record/plan_roll_qwen_compute_r002m.json",
+  "smoke": "PASS",
+  "smoke_scope": "r002n whole row gate READY (QC-PUB-R6 12-03): G0 0, PRE 0 new, PRE-GENDRY 0, strict bind 0, LAT die 1922/1922, four LATPKG matches",
+  "src_manifest_sha": "eb8b82d40b158c1f2ade7b97b3759efbc17df9b546afacf9d60faf4a63898d30",
+  "status": "ADOPTED reviewed tuple",
+  "written_by": "root-authorized lane atomic apply"
+ },
+ "published_gen_import": {
+  "status": "NORMAL-GEN"
+ },
+ "pilot": "NONE",
+ "guard": "/home/ubuntu/coord/autopilot/tree_checks/528632d4e73828e28bb1738a6bc1142a323b2b36f0da2095bdccc5f99f613aa6/result.json",
+ "candidate": "/home/ubuntu/coord/lanes/handoff/QC-PUB-R6/pub_n/candidate.json",
+ "optimistic": true,
+ "warnings": [
+  "ADVISORY publish_gate: publish gate: no PASS record /home/ubuntu/coord/autopilot/publish_gate/qwen_compute/eb8b82d40b158c1f2ade7b97b3759efbc17df9b546afacf9d60faf4a63898d30.json (run tools/autopilot/publish_gate.py run on this candidate first)",
+  "ADVISORY source guard not ready: {'state': None, 'full_ok': None, 'running': None}"
+ ]
+}
