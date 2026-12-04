@@ -772,6 +772,10 @@ def check(ctx, only=None):
         cells = COV.without_netlist(resp_lags=ctx.resp, bench_muts=bm, spec_muts=spec_muts)
     if instage and ctx.cover.get('instage') is not None:
         cells = instage_cells(ctx, lags, layers, muts)
+    if not errs and not only:                               # DIECOMP v1.4: lag is measured, not predicted
+        import exact_asbuilt
+        layers['asbuilt'], more = exact_asbuilt.judge(ctx, lags, layers, muts, run_bench)
+        cells = list(cells) + more
     unobserved = [c for c in cells if c['status'] == 'UNOBSERVED']
     blind = [m for m in muts if m['verdict'] == 'PASS']
     merr = [m for m in muts if m['verdict'] not in ('PASS', 'FAIL')]

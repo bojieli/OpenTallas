@@ -288,6 +288,9 @@ def check_response(resp, req=None):
         _obj(errs, "rebuild", rb, {"types": "strlist", "spec": "nstr"})
         if changed and rb.get("types") == []:
             errs.append("rebuild.types: empty although a construct was applied")
+    ab = resp.get("x_asbuilt")
+    if ab is not None:
+        _obj(errs, "x_asbuilt", ab, {"leaf_internal": "nstr"})
     if req is not None:
         for k in ("die", "type", "iter"):
             if resp.get(k) != req.get(k):
@@ -322,6 +325,10 @@ def check_lag(t):
         if k in seen:
             errs.append("%s: duplicate (request, type, scope) %s" % (p, k))
         seen.add(k)
+        if e.get("x_predicted") is False and not (e.get("x_asbuilt") or e.get("x_leaf_internal")):
+            errs.append("%s: x_predicted false without x_asbuilt or x_leaf_internal (a predicted lag reported as as-built)" % p)
+        if e.get("x_predicted") is True and e.get("x_asbuilt"):
+            errs.append("%s: x_predicted true carries x_asbuilt" % p)
         if isinstance(e.get("request"), str) and not re.fullmatch(r"[^/]+/\d+/[^/]+", e["request"]):
             errs.append("%s.request: must be \"<type>/<iter>/<id>\", got %s" % (p, json.dumps(e["request"])))
     return errs
@@ -398,17 +405,78 @@ def empty_lag(die, plan=""):
     return {"schema": LAG_SCHEMA, "die": die, "plan": plan, "entries": []}
 
 
+# ---------------------------------------------------------------- measured lag (DIECOMP v1.4)
+MEASURED_SCHEMA = "diecomp.lag.v1"      # the die lag.json read back from the re-bound die (tools/diecomp/kv_lag.py readback)
+
+
+def leaf_internal(resp):
+    ab = resp.get("x_asbuilt")
+    return ab.get("leaf_internal", "") if isinstance(ab, dict) else ""
+
+
+def changes_cycles(resp):
+    """does any applied result claim a cycle / rate / access change?"""
+    return any(l["delta_cycles"] or l["rate"] > 1 or l["access_cycles"] > 1
+               for r in resp["results"] if r["status"] in ("APPLIED", "WIDENED") for l in r.get("lag", []))
+
+
+def read_measured_lag(path, die=None, request_lag=None):
+    """Read the die's as-built lag.json.  The moved set is recomputed from the members' ages (before: base_bound /
+    base_landed, after: bound / landed), never taken from a label or from request + delta.
+    -> {"moved": {lane: delta of the deepest landed age, None for a new member}, "requested": [lanes], "source": shas}"""
+    try:
+        with open(path, "rb") as f:
+            raw = f.read()
+        t = json.loads(raw)
+        if t["schema"] != MEASURED_SCHEMA:
+            raise ValueError("schema %r, expected %s" % (t["schema"], MEASURED_SCHEMA))
+        if die and t["die"] != die:
+            raise ValueError("die %s, expected %s" % (t["die"], die))
+        bind = t["source"]["bus_groups_sha256"]
+        base = t["source"]["base_bus_groups_sha256"]
+        if not bind or not base:
+            raise ValueError("source names no bind")
+        want = t["source"].get("request_lag_sha256")
+        if request_lag is not None and os.path.isfile(request_lag):
+            with open(request_lag, "rb") as f:
+                if want != hashlib.sha256(f.read()).hexdigest():
+                    raise ValueError("read back for another request lag table (stale record)")
+        moved, requested = {}, []
+        if not t["lanes"]:
+            raise ValueError("no lanes")
+        for lane, row in t["lanes"].items():
+            ms = row["members"]
+            diff = [m for m in ms if (m["bound"], m["landed"]) != (m["base_bound"], m["base_landed"])]
+            if bool(diff) != bool(row["moved"]):
+                raise ValueError("lane %s: the label moved=%r disagrees with its ages" % (lane, row["moved"]))
+            if row["requested"]:
+                requested.append(lane)
+            if diff:
+                new = any(m["base_landed"] is None for m in ms)
+                moved[lane] = None if new else max(m["landed"] for m in ms) - max(m["base_landed"] for m in ms)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as e:
+        raise CutError(str(path), ["measured lag: %s: %s" % (type(e).__name__, e)])
+    return {"moved": moved, "requested": sorted(requested),
+            "source": {"bind_sha": bind, "base_bind_sha": base, "ages_sha": hashlib.sha256(raw).hexdigest()}}
+
+
 def response_lag_entries(req, resp):
-    """Table entries of every APPLIED / WIDENED / ALREADY result that states a lag."""
+    """Table entries of every APPLIED / WIDENED / ALREADY result that states a lag.  These are the REQUEST record: each is
+    x_predicted (the die's lag is only what the read-back lag.json says) unless the adapter declares leaf_internal."""
     out = []
     for q in resp["results"]:
         if q["status"] == "REFUSED":
             continue
         args = list(q.get("generator", {}).get("args", []))
         for l in q.get("lag", []):
-            out.append({"type": req["type"], "scope": l["scope"], "delta_cycles": l["delta_cycles"], "rate": l["rate"],
-                        "access_cycles": l["access_cycles"], "request": request_key(req["type"], req["iter"], q["id"]),
-                        "generator_args": args})
+            e = {"type": req["type"], "scope": l["scope"], "delta_cycles": l["delta_cycles"], "rate": l["rate"],
+                 "access_cycles": l["access_cycles"], "request": request_key(req["type"], req["iter"], q["id"]),
+                 "generator_args": args}
+            if leaf_internal(resp):
+                e.update(x_predicted=False, x_leaf_internal=leaf_internal(resp))
+            else:
+                e["x_predicted"] = True
+            out.append(e)
     return out
 
 
@@ -480,13 +548,19 @@ def _lock_totals(e):
     seats = [x["reseat"] for x in d if x.get("reseat") is not None]
     e["reseat"] = seats[-1] if seats else None
     absolute = [s["abs"] for s in e["sources"] if "abs" in s]
+    e["x_predicted"] = any(s.get("x_predicted", True) for s in e["sources"])
+    built = [s["x_asbuilt"] for s in e["sources"] if "x_asbuilt" in s]
+    if built:
+        e["x_asbuilt"] = built[-1]
+    else:
+        e.pop("x_asbuilt", None)
     if absolute:      # the knob state the adapter reported after the latest cut; the sums above stay as provisional
         e["abs"] = absolute[-1]
     else:
         e.pop("abs", None)
 
 
-def lock_facts(req, resp):
+def lock_facts(req, resp, asbuilt=None):
     """-> [(key, entry fields, source)] of every lag scope of the APPLIED / WIDENED results (REFUSED / ALREADY give none).
     req = the request the adapter was given (its construct says what delta_cycles counts: stages or reset stages)."""
     byid = {q["id"]: q for q in req["requests"]}
@@ -518,6 +592,12 @@ def lock_facts(req, resp):
                       "dataflow": None, "generator": {"tool": r["generator"]["tool"], "args": list(r["generator"]["args"])}}
             src = {"request_key": request_key(req["type"], req["iter"], r["id"]), "iter": req["iter"],
                    "request_sha": request_sha(req), "delta": delta}
+            if asbuilt:
+                src.update(x_predicted=False, x_asbuilt=dict(asbuilt))
+            elif leaf_internal(resp):
+                src.update(x_predicted=False, x_leaf_internal=leaf_internal(resp))
+            else:
+                src["x_predicted"] = True
             state = lag.get("x_abs", r.get("x_abs"))
             if state is not None:
                 if not isinstance(state, dict):
@@ -529,11 +609,11 @@ def lock_facts(req, resp):
     return out
 
 
-def merge_lock(lock, req, resp):
+def merge_lock(lock, req, resp, asbuilt=None):
     """-> (new lock, changed).  Idempotent per request key (its earlier sources are replaced); stages / reset stages are the
     SUM over distinct request keys, access_cycles / rate the MAX, the last re-seat wins."""
     new = copy.deepcopy(lock)
-    facts = lock_facts(req, resp)
+    facts = lock_facts(req, resp, asbuilt)
     keys = {src["request_key"] for _k, _f, src in facts}
     touched = set()
     for k, e in new["entries"].items():
@@ -608,7 +688,7 @@ def _tool_shas(root, resp):
     return resp
 
 
-def record_lock(root, req, resp):
+def record_lock(root, req, resp, asbuilt=None):
     """THE call of an adapter after it wrote its response: merge the APPLIED / WIDENED facts into
     <root>/physical/die_plan/<die>/die_lock.json.  -> (path, changed); nothing is written when nothing changes.
     Optional: result (or lag item) key "x_abs": {...} = the ABSOLUTE knob state after the cut; stored as entry field
@@ -619,7 +699,7 @@ def record_lock(root, req, resp):
     fd = os.open(os.path.dirname(path), os.O_RDONLY)
     try:
         fcntl.flock(fd, fcntl.LOCK_EX)
-        new, changed = merge_lock(load_lock(path, req["die"]), req, _tool_shas(root, resp))
+        new, changed = merge_lock(load_lock(path, req["die"]), req, _tool_shas(root, resp), asbuilt)
         if changed:
             tmp = "%s.tmp.%d" % (path, os.getpid())
             with open(tmp, "w") as f:

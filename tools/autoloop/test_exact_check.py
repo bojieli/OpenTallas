@@ -187,7 +187,7 @@ class Evidence(unittest.TestCase):
     def test_blind_adopted_mutant_is_check_blind_even_without_a_netlist_proof(self):
         lag = dict(scope='t|s', delta_cycles=1, rate=1, access_cycles=1)
         self.p('lag.json', json.dumps(dict(schema='autoloop.lag.v1', entries=[dict(lag, type='t')])))
-        resp = dict(schema='autoloop.cut_response.v1', die='SYN', type='t', iter=0,
+        resp = dict(schema='autoloop.cut_response.v1', die='SYN', type='t', iter=0, x_asbuilt=dict(leaf_internal='synthetic: no die'),
                     results=[dict(id='r1', status='APPLIED', lag=[lag], cut=dict(bundles=[dict(name='u_s.dv')]))],
                     exact=dict(bench_off=['x'], bench_on=['x'], lag_table='lag.json',
                                mutations=[dict(name='skew', argv=['x'], expect='FAIL', x_covers=[dict(member=r'dv$', consumer='.')])],
@@ -277,7 +277,7 @@ class InStage(unittest.TestCase):
             self.put('cal_on.json', json.dumps(dict(red=10 + cal_delta, other=3)))
             ex['x_consumers'] = [dict(scope='.*', type='json_delta', off=os.path.join(self.d, 'cal_off.json'),
                                       on=os.path.join(self.d, 'cal_on.json'), keys='red', covers=list(covers))]
-        resp = dict(schema='autoloop.cut_response.v1', die='SYN', type='syn', iter=0,
+        resp = dict(schema='autoloop.cut_response.v1', die='SYN', type='syn', iter=0, x_asbuilt=dict(leaf_internal='synthetic: stage inside the leaf'),
                     results=[dict(id='r1', status='APPLIED', lag=[lag], cut=dict(bundles=[]))], exact=ex)
         p = self.put(tag + '.json', json.dumps(resp))
         return C.check(C.Ctx(p, os.path.join(self.d, 'out_' + tag), self.d, 'local'))

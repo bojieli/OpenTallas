@@ -80,6 +80,7 @@ def emit(root):
         else:
             muts.append(dict(name='stale calendar (lag omitted)', argv=sim('off', 'on', f['off_s']), expect='FAIL'))
         resp = dict(schema='autoloop.cut_response.v1', die='SYN', type=name, iter=0, request_sha='fixture',
+                    x_asbuilt=dict(leaf_internal='synthetic unit fixture: no die lane exists'),
                     results=[dict(id='r001', status='APPLIED', reason='', generator=dict(tool='fixture', args=[]),
                                   cut=dict(bundles=[], instances='all'), lag=lag, price=dict(tok_s_pct=0, basis='MODEL'))],
                     outputs=[], new_plan='fixture',
