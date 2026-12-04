@@ -61,6 +61,8 @@ DRIVER = Path(os.environ.get("AUTOLOOP_DRIVER", "/srv/opentallas-scratch2/claude
 HUB = os.environ.get("OT_HUB_NAME", "intel2")
 HELD_TYPES = {"KV": re.compile(r".*"), "S81": re.compile(r"(col_|ot_s81sl_|svc_|dsdv_|serdes).*")}
 MAX_TOOL_ERRORS = 3
+# sparse cone of the driver tree (adapters read their generator inputs from it; a missing input is a tool error)
+CONE = os.environ.get("AUTOLOOP_CONE", "tools,rtl,physical/die_plan,physical/common_flow,results/arch/s81_slice4_pincycles_1111")
 REPORTS = ("signoff/tt/ep_tt.tsv", "postcts_paths_TT.tsv", "tt_paths_cts.tsv", "place_setup_stop.json", "postplace_paths_TT.tsv")
 WAIT_REFUSALS = ("LIVE-JOB", "HOLD", "NO-HOST")
 CLASSIFY_MEM = int(os.environ.get("AUTOLOOP_CLASSIFY_MEM", "48"))
@@ -135,9 +137,11 @@ class World:
 
     def kit_state(self, host, kit):
         """'running' (a flow container of this kit is live) | 'done' (a verdict / sign-off record, nothing live) | 'idle'"""
-        base = os.path.basename(re.sub(r"/eco[^/]*/x[0-9]+/?$", "", kit.rstrip("/")))
-        sh = ("docker ps --format '{{.Names}}' | grep -c -F -- %s; test -d %s && ls %s %s/signoff 2>/dev/null | grep -c -E '^(signoff.json|FAIL_|PROBE|DONE)'"
-              % (Q("dpkit-%s-" % base), Q(kit), Q(kit), Q(kit)))
+        # live = a container that mounts this kit directory (or, for an eco copy, its parent); names repeat across kits
+        k = re.sub(r"/eco[^/]*/x[0-9]+/?$", "", kit.rstrip("/"))
+        pat = "(^| )%s(/| |$)" % re.escape(k).replace("/", "/")
+        sh = ("docker ps -q | xargs -r docker inspect -f '{{range .Mounts}}{{.Source}} {{end}}' 2>/dev/null | grep -c -E -- %s; "
+              "test -d %s && ls %s %s/signoff 2>/dev/null | grep -c -E '^(signoff.json|FAIL_|PROBE|DONE)'" % (Q(pat), Q(kit), Q(kit), Q(kit)))
         r = subprocess.run(["ssh", "-o", "ControlPath=none", "-o", "ConnectTimeout=10", host, sh], capture_output=True, text=True, timeout=90)
         n = r.stdout.split()
         if r.returncode == 255 or len(n) < 1:
@@ -204,7 +208,7 @@ def apply_script(tree, adapter, request, out_rel, jobdir):
                    + argv + ["apply", "--request", str(request), "--out", str(out)])
     inner = "\n".join([
         "set -u",
-        "[ -d %s ] || python3 -I %s --cone tools,rtl,physical/die_plan %s || exit 90" % (Q(str(tree)), Q(clone), Q(str(tree))),
+        "[ -d %s ] || python3 -I %s --cone %s %s || exit 90" % (Q(str(tree)), Q(clone), Q(CONE), Q(str(tree))),
         "cd %s || exit 90" % Q(str(tree)),
         "git fetch -q origin && git checkout -q -f --detach origin/main || exit 90",
         # a lag table left by an earlier type's apply is not this one's input (nothing here is ever pushed from this tree)
