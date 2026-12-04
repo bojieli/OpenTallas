@@ -1,0 +1,50 @@
+{
+ "base": {
+  "window": 10357,
+  "total": 9285,
+  "slack": 1072,
+  "vs_calendar": -1072,
+  "rows": {
+   "xb_ingress": 162,
+   "x_fill_and_return": 156,
+   "bundle": 8420,
+   "tile_merge_pipe": 66,
+   "spine_merge_fire": 12,
+   "rank_merge": 459,
+   "mtp_seq_token_former": 6,
+   "out_hop_issue": 4
+  }
+ },
+ "p9": {
+  "window": 10357,
+  "total": 9289,
+  "slack": 1068,
+  "vs_calendar": -1068,
+  "rows": {
+   "xb_ingress": 162,
+   "x_fill_and_return": 158,
+   "bundle": 8420,
+   "tile_merge_pipe": 66,
+   "spine_merge_fire": 12,
+   "rank_merge": 461,
+   "mtp_seq_token_former": 6,
+   "out_hop_issue": 4
+  }
+ },
+ "checks": {
+  "calendar_window": "PASS",
+  "lep_stage_tuple": "PASS",
+  "adder_skew_sk": "PASS",
+  "kcred": "PASS",
+  "bq": "PASS",
+  "hold_edges": "PASS",
+  "die_model": "PASS"
+ },
+ "constants": {
+  "value": 10357,
+  "status": "NOT DERIVABLE FROM LAG",
+  "needs": "the system token-pass calendar (position period); consumer = margin below",
+  "merge_deadline_margin_cycles": 711,
+  "margin_cycles": 1068
+ }
+}

@@ -164,3 +164,65 @@ def test_mutation_table():
     assert [r for r in rows if r[2] != r[3]] == []
     assert {(c, n) for c, n, _, got, _ in rows if got == 'UNOBSERVED'} == UNOBSERVED
     assert {c for c, _, _, got, _ in rows if got == 'FAIL'} == {n for n, _ in R.CHECKS}
+
+
+# ---------------------------------------------------------------- per-lane scope: the nine count-align crossings (+1)
+LOCK = HERE / 'testdata/head_plus1_nine.lock.json'
+WANT = HERE / 'testdata/head_plus1_calendar.json'
+NINE = {'host_rx': 1, 'host_tx': 1, 'm0S_rx': 1, 'm0S_tx': 1, 'm7S_rx': 2, 'm7S_tx': 1, 'sp_b5': 1, 'sp_x3': 1}
+
+
+def calendar_of(out):
+    lat = json.loads((out / R.DIE_JSON).read_text())['latency']
+    return dict(window=lat['calendar_head_window'], total=lat['total'], slack=lat['calendar_head_window'] - lat['total'],
+                vs_calendar=lat['vs_calendar'], rows=lat['rows'])
+
+
+def test_lock_through_the_public_command_reproduces_calign(tmp_path, stub):
+    p, _ = plan_files(tmp_path, NINE)
+    assert run(tmp_path, LOCK, p) == 0
+    want = json.loads(WANT.read_text())
+    assert calendar_of(tmp_path / 'out') == want['p9']
+    rec = json.loads((tmp_path / 'out/head_constants.json').read_text())
+    assert {k: v['after'] - v['before'] for k, v in rec['moved_lanes'].items()} == NINE
+    assert rec['checks'] == want['checks']
+
+
+def test_bus_scope_over_selects_on_the_shared_buses(tmp_path, stub, capsys):
+    p, _ = plan_files(tmp_path, NINE)
+    assert run(tmp_path, lag_file(tmp_path, ('hd_mesh', 'm_tx_i', 1)), p) == 1          # m7N_tx did not move
+    assert 'm7N_tx' in capsys.readouterr().out
+
+
+@pytest.mark.parametrize('lane,sibling,calendar_differs', [
+    ('m0S_tx', 'm7N_tx', False), ('m7S_tx', 'm7N_tx', True), ('sp_b5', 'sp_b4', False), ('sp_x3', 'sp_x4', False)])
+def test_plus_one_on_a_sibling_lane_is_observed(tmp_path, stub, lane, sibling, calendar_differs):
+    moved = dict(NINE)
+    moved[sibling] = moved.get(sibling, 0) + moved.pop(lane)
+    p, _ = plan_files(tmp_path, moved)
+    assert run(tmp_path, LOCK, p) == 1                      # the lock names `lane`, the die moved its sibling: refused
+    lock = json.loads(LOCK.read_text())
+    lock.pop('lag_delta_per_lane')
+    for e in lock['entries'].values():
+        if e['lane'] == lane:
+            e['lane'] = sibling
+    f = tmp_path / 'sib.lock.json'
+    f.write_text(json.dumps(lock))
+    assert run(tmp_path, f, p) == 0
+    out = tmp_path / 'out'
+    assert (out / R.LAT / 's81_head_latency.json').read_bytes() != (ROOT / R.LAT / 's81_head_latency.json').read_bytes()
+    moved_rec = json.loads((out / 'head_constants.json').read_text())['moved_lanes']
+    assert sibling in moved_rec and lane not in moved_rec
+    # spine siblings lie on the same worst path, so the calendar numbers are physically equal there
+    assert (calendar_of(out) != json.loads(WANT.read_text())['p9']) == calendar_differs
+
+
+def test_lane_not_on_the_bus_is_refused(tmp_path, stub, capsys):
+    p, _ = plan_files(tmp_path, {'sp_x3': 1})
+    assert run(tmp_path, lag_file(tmp_path, ('hd_mesh', 'm_tx_i', 1), scope='lane:hd_mesh:m_tx_i:sp_x3'), p) == 1
+    assert 'does not land on that bus' in capsys.readouterr().out
+
+
+def test_one_lane_scope_in_an_ordinary_lag_file(tmp_path, stub):
+    p, _ = plan_files(tmp_path, {'sp_x3': 1})
+    assert run(tmp_path, lag_file(tmp_path, ('hd_spn', 'x_i', 1), scope='lane:hd_spn:x_i:sp_x3'), p) == 0

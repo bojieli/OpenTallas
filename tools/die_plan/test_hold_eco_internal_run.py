@@ -226,3 +226,17 @@ def test_out_pad_rows_and_flags(tmp_path):
         assert need in ins
     with pytest.raises(SystemExit):
         R.main(["--base", "x", "--kit", "x", "--name", "x", "--out", "x", "--allow-port-nets"])
+
+
+def test_filler_refill_helpers():
+    R = _supplied_module()
+    assert R.filler_removed("OT_HEI inserted 9 HB4 at 3 capture pins, removed 10 filler cells (radius 7.2 um)") == 10
+    assert R.filler_removed("OT_HEI inserted 9 HB4 at 3 capture pins, removed 0 filler cells") == 0
+    t = R.refill_tcl("/d/x.odb")
+    assert "filler_placement" in t and "write_db /d/x.odb" in t and "EMPTY_SITES_AFTER" in t
+    assert "EMPTY_SITES" in R.empty_census_tcl("/d/y.odb")
+    assert R.parse_sites("a\nEMPTY_SITES_AFTER 42\n", "EMPTY_SITES_AFTER") == 42
+    assert R.refill_verdict(100, 100) == [] and R.refill_verdict(100, 90) == []
+    assert R.refill_verdict(100, 101) and "not refilled" in R.refill_verdict(100, 5000)[0]    # sites left empty FAIL
+    assert R.refill_verdict(None, 3)
+
