@@ -43,6 +43,57 @@ class Resite(unittest.TestCase):
         self.assertEqual([n for n, _ in R.sel(P, "kv_leaf__t4")], ["ot_s81sl_kv_leaf__t4"])
         self.assertEqual(len(R.sel(P, r"^ot_s81sl_(kv_)?leaf__t")), 2)
 
+    def test_xform_mirror(self):
+        """an orientation change carries a rider by the mirrored map, not by the origin delta (non-lane cores)"""
+        old = dict(origin_um=[100.0, 200.0], outline_um=[140.4, 140.4], orient="R0", track_offset_um=[0.108, 0.012])
+        new = dict(origin_um=[500.0, 300.0], outline_um=[140.4, 140.4], orient="MY", track_offset_um=[0.132, 0.012])
+        p = R.xform(old, new)([100.108, 250.012])          # a pin on the old west face
+        self.assertAlmostEqual(p[0], 500.132 + 140.4, 3)    # now on the east face
+        self.assertAlmostEqual(p[1], 350.012, 3)
+
+    def test_layout_names_and_lane_pick(self):
+        t = dict(outline_um=[1000.0, 800.0], hard_cores=[])
+        sizes = dict(vn_a=("u_lf.u_vn.u_a", 356.4, 164.16), vn_b=("u_lf.u_vn.u_b", 356.4, 172.8), ve_m=("u_lf.u_ve.u_m", 172.8, 345.6),
+                     ve_s=("u_lf.u_ve.u_s", 172.8, 345.6), vsw=("u_lf.u_vsw", 224.64, 224.64), vs=("u_lf.u_vs", 172.8, 172.8),
+                     vq=("u_lf.u_vq", 172.8, 129.6), rxsf=("u_lf.u_rxsf", 140.4, 140.4), rxsb=("u_lf.u_rxsb", 140.4, 140.4),
+                     b0=("u_lf.u_vp.u_b0", 169.368, 29.16), b1=("u_lf.u_vp.u_b1", 169.368, 29.16))
+        cores = {}
+        for n, (i, w, h) in sizes.items():
+            t["hard_cores"].append(dict(inst=i, origin_um=[0.0, 0.0], outline_um=[w, h]))
+            cores[n] = dict(kind=n, x=0.0, y=0.0, w=w, h=h, orient="MY")
+        for k, y in ((0, 500.0), (1, 100.0)):
+            t["hard_cores"].append(dict(inst=f"u_lf.u_vp.g_ln[{k}].u_l", origin_um=[700.0, y], outline_um=[114.48, 114.48]))
+        cores["ln0"] = dict(kind="lane", x=700.0, y=90.0, w=114.48, h=114.48, orient="R0")
+        cores["ln1"] = dict(kind="lane", x=700.0, y=510.0, w=114.48, h=114.48, orient="R0")
+        out = R.layout_insts(t, dict(cores=cores))
+        self.assertEqual(out["u_lf.u_vp.g_ln[0].u_l"][3], "ln1")     # least move, not the name
+        self.assertEqual(out["u_lf.u_vn.u_a"][3], "vn_a")
+        del cores["b1"]
+        with self.assertRaises(ValueError):
+            R.layout_insts(t, dict(cores=cores))
+
+    def test_station_seats_in_core_fail(self):
+        base = tiny()
+        t = copy.deepcopy(base)
+        t["internal_stations"][0]["bit_sites_um"] = [[[200.0, 400.0]], [[464.0, 360.0]]]
+        c = R.check_type("t", t, base)
+        self.assertTrue(any(f.startswith("station_in_core") for f in c["fail"]), c["fail"])
+
+    def test_xform_all_orients_round_trip(self):
+        old = dict(origin_um=[100.0, 200.0], outline_um=[224.64, 224.64], orient="MY", track_offset_um=[0.132, 0.012])
+        new = dict(origin_um=[43.2, 69.12], outline_um=[224.64, 224.64], orient="R180", track_offset_um=[0.132, 0.012])
+        p = R.xform(old, new)([110.0, 205.0])
+        q = R.xform(new, old)(p)
+        self.assertAlmostEqual(q[0], 110.0, 3)
+        self.assertAlmostEqual(q[1], 205.0, 3)
+        self.assertEqual(set(R.TRACK_OFF), {"R0", "MY", "MX", "R180"})
+
+    def test_relax_sites_min_max(self):
+        sites = {"r": [10.0, 10.0]}
+        n = R.relax_sites(sites, ["r"], None, lambda k: [(100.0, 100.0), (500.0, 100.0)], lambda q: True, [1000.0, 1000.0])
+        self.assertEqual(n, 1)
+        self.assertLessEqual(max(abs(sites["r"][0] - x) + abs(sites["r"][1] - y) for x, y in ((100, 100), (500, 100))), 405.0)
+
     def test_bare_move_is_stale(self):
         """a lane moved without its riders: banks left off their station / under the core fail the check"""
         base = tiny()
