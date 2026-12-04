@@ -11,3 +11,13 @@
 - 2026-12-04 01:24 PST STATE [S81-PUB-R7 -> COORD] SVC-SCHED pack not adopted: svcsched-adopt-gate (epyc10) still running, no GATE-RECEIPT; waiter s81-pub-r7-svcwait-1204 posts the verdict.
 - 2026-12-04 02:09 PST COLLECT [S81-PUB-R7] token-frame source gate ended: failed ROW-GATE READY lane=TOKEN die=s81 plan=ae50c2b3e3e2 seconds=23189.5 why=- -> /srv/opentallas-scratch2/claude/token-ds-v6-retime-1126/formg2e_1201/formg2f_calendar/private_stock_row_gate_33aebeb712b4_f3b096f44f82/ROW-READY.json ROW-GATE REPORT-ONLY done: 1204 advisory line(s) in 1232.9 s 
 - 2026-12-04 02:10 PST COLLECT [S81-PUB-R7] G2h watcher/gate: /srv/opentallas-scratch2/claude/S81-PUB-R6/G2h-1203/gate/ROW-READY.json STATE active  (no publish by this collector)
+- 2026-12-04 03:29 PST COLLECT [S81-PUB-R7] svcsched-adopt-gate state=inactive; receipt: {
+ "row_ready": "READY",
+ "why": [],
+ "plan_sha256": "1dcaf966182279e711bae039c35307eff7941fd0ffa25a38c806426312354d05",
+ "rows": [
+  {
+   "kind": "script",
+   "path": "/srv/opentallas-scratch2/claude/SVC-SCHED/ADOPT/gate-1203/row_svc_tornpad.py",
+   "args": "{in} {out} {report}",
+   "sha256": "9bd6  -> adopt ONE event only on PASS
