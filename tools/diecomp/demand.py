@@ -20,6 +20,15 @@ Case input (text, optionally gzip), written by odb_dump.py or by hand / by a pla
   DIE x0 y0 x1 y1 | TRK layer H|V n_tracks | PG layer um2 | OBS master layer um2 | MAS id name w h is_macro
   INS master_id llx lly urx ury status(2 = plan seat: fixed) | PIN name x y | NET C|S pin... (pin = i<ins index> | p<x>,<y>[,ins]) [*bits]
 
+BACK-TEST (2026-12-03, backtest.py / backtest_table.py; headline = rebal map, passes 3, overflow read at sweep["1.0"]):
+  NOT TRUSTED FOR SIZING in any mode.  34 S81 leaf kits with measured GRT:
+  --place db  (post-CTS positions)  Spearman 0.74; fail(>=1000)/clean TP/FN/FP/TN 23/3/3/5 (holdout 18 kits 12/3/2/1);
+              total within 1.5x on 3/26 (median 2.9x high); 94 % (mean) of measured overflow inside the top 1 % tiles.
+  --place own (no P&R)              Spearman 0.04 at the headline setting (best of any setting 0.49); location 0.3.
+  plan seats fixed + own placer     Spearman 0.48 (best 0.59); location 0.3.
+  db blurred to 25 / 50 / 100 um    Spearman 0.78 / 0.59 / 0.45; totals 30x / 127x / 413x high.
+  Use it only to LOCATE hot spots of an already placed database.
+
   demand.py CASE [--place db|own] [--passes N] [--json OUT] [--map OUT.tsv.gz] [--congestion congestion.rpt]
 """
 import argparse
@@ -43,7 +52,7 @@ P = dict(
     derate="M2:0.53,M3:0.54,M4:0.575,M5:0.58,M6:0.53,M7:0.616,M8:0.648",
     ceiling=0.80,         # utilisation ceiling a tile may reach before it counts as overflow
     max_fanout=200,       # larger nets are buffered by the flow; skipped here
-    passes=0,             # rebalance passes over multi-tile segments
+    passes=3,             # rebalance passes over multi-tile segments
     detour_tiles=3,       # how far outside its box a rebalanced segment may go
     place_density=0.25,   # PLACE_DENSITY of the S81 kits; bins above it are spread
     cluster_cells=24,     # cells per placement cluster
@@ -52,6 +61,8 @@ P = dict(
     anchor0=0.02,         # pseudo-anchor weight per spreading iteration (grows linearly)
     bin_um=17.1,          # spreading bin
     cut_step_um=20.0,
+    coarse_um=0.0,        # --place db only, > 0: std cells are blurred to a random point of their coarse_um bin (plan seats and
+                          # macros stay): measures how accurate a placement the demand model needs
     seed=1,
 )
 
@@ -782,7 +793,9 @@ def measured(path, G):
     """per-tile overflow of an OpenROAD GRT congestion report"""
     mh, mv = [0.0] * (G.nx * G.ny), [0.0] * (G.nx * G.ny)
     kind, over = None, 0
-    for line in opn(path):
+    with opn(path) as f:
+        lines = f.readlines()
+    for line in lines:
         s = line.strip()
         if s.startswith("violation type"):
             kind = "H" if "Horizontal" in s else "V"
@@ -840,6 +853,12 @@ def run(case, p, mode, congestion=None, mapout=None):
     t0 = time.time()
     G = Grid(case, p)
     pos = db_positions(case, G)
+    if mode == "db" and p["coarse_um"] > 0:
+        rng, B = random.Random(p["seed"]), p["coarse_um"]
+        for i, r in enumerate(case.ins):
+            if not case.mas[r[0]][3] and r[5] != 2:
+                x, y = pos[i]
+                pos[i] = (min(G.W - 0.01, (int(x // B) + rng.random()) * B), min(G.H - 0.01, (int(y // B) + rng.random()) * B))
     if mode == "own":
         pos.update(place(case, G, p))
     ox, oy = G.x0, G.y0
