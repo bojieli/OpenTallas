@@ -11,18 +11,18 @@
 set -u
 MODE=$1
 if [ $MODE = prep ]; then O=$2; else N=$2; O=$3; fi
-M=col_h9; F=rtl/dsrom_sys/s81_dv/frame_lp/plan
+M=${MASTER:-col_h9}; F=rtl/dsrom_sys/s81_dv/frame_lp/plan
 TD=${TWIN_DIR:-results/arch/s81_station_stage_1203/col_h9_t0/bench}
 # BASE calendar = the unstaged frame's schedule re-extracted on the same RTL (frame_station_stage.py twin)
 export PYTHONDONTWRITEBYTECODE=1
 CMT=$TD/twin/${M}_base_schedule.json
 if [ $MODE = prep ]; then
   mkdir -p $O $TD
-  python3 tools/s81_dv/frame_band_plan.py --master $M --from $F/${M}_l4_lp_plan.sv --station-stage u_t0 --twin-dir $TD/twin \
+  python3 tools/s81_dv/frame_band_plan.py --master $M --from $F/${M}_l4_lp_plan.sv --station-stage ${STATIONS:-u_t0} --twin-dir $TD/twin \
     --out $O/stg_plan.sv --map $O/map.json || exit 1
   cp $O/map.json $TD/map.json
-  python3 tools/s81_dv/frame_station_stage.py mutant --from $F/${M}_l4_lp_plan.sv --ports u_t0.xa --out $O/xaonly_plan.sv || exit 1
-  python3 tools/s81_dv/frame_station_stage.py mutant --from $F/${M}_l4_lp_plan.sv --ports u_t0.xa,u_t0.xb,u_t0.cc --out $O/nopay_plan.sv || exit 1
+  python3 tools/s81_dv/frame_station_stage.py mutant --from $F/${M}_l4_lp_plan.sv --ports ${MUT_ONE:-u_t0.xa} --out $O/xaonly_plan.sv || exit 1
+  python3 tools/s81_dv/frame_station_stage.py mutant --from $F/${M}_l4_lp_plan.sv --ports ${MUT_NOPAY:-u_t0.xa,u_t0.xb,u_t0.cc} --out $O/nopay_plan.sv || exit 1
   cat $F/${M}_l4_lp_plan.sv $F/${M}_l4_lp_plan_btop.sv > $O/base.sv
   for v in stg xaonly nopay; do cat $O/${v}_plan.sv $F/${M}_l4_lp_plan_btop.sv > $O/$v.sv; done
   for v in stg xaonly nopay; do
@@ -37,7 +37,7 @@ S1=$TD/twin/${M}_schedule.json
 if [ $MODE = seam ]; then
   case $N in base) TW=$O/base.sv; SC=$CMT ;; stg) TW=$O/stg.sv; SC=$S1 ;; stale) TW=$O/stg.sv; SC=$CMT ;;
              xaonly|nopay) TW=$O/$N.sv; SC=$S1 ;; *) exit 3 ;; esac
-  TWIN=$TW FRAME_SCHED=$SC XO_LAT=2 MUTS=base J=${J:-8} bash tools/s81_dv/frame_seam_bench.sh $O/seam_$N h9 > $O/seam_$N.log 2>&1
+  TWIN=$TW FRAME_SCHED=$SC XO_LAT=2 MUTS=base J=${J:-8} bash tools/s81_dv/frame_seam_bench.sh $O/seam_$N ${M#col_} > $O/seam_$N.log 2>&1
   rc=$?; grep -h '^SEAM_BENCH' $O/seam_$N.log; echo "SEAM_EXIT $N $rc"; exit 0
 fi
 if [ $MODE = lock ]; then
