@@ -1,0 +1,241 @@
+import json
+import os
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import autoloop as A  # noqa: E402
+import cutreq as C  # noqa: E402
+from test_cutreq import request, response  # noqa: E402
+
+
+class FakeWorld(A.World):
+    """jobs finish at submit time; each step's behaviour is scripted"""
+
+    def __init__(self):
+        self.n = 2                      # endpoints the next measure reports
+        self.refuse = set()             # constructs the adapter refuses
+        self.exact = "PASS"
+        self.state = "done"
+        self.calls = []
+        self.rcs = {}
+        self.pending = False
+
+    def submit(self, d, unit):
+        step = d.name.rstrip("0123456789")
+        self.calls.append(step)
+        rc = 0
+        if step == "measure":
+            r = request()
+            it = int(d.parent.name[2:])
+            r["iter"] = it
+            if not self.n:
+                r["requests"] = []
+                r["summary"] = {"wns_ps": 0.0, "tns_ps": 0.0, "n_endpoints": 0, "by_family": {f: 0 for f in C.FAMILIES}}
+            else:
+                r["summary"].update(n_endpoints=self.n, by_family=dict(r["summary"]["by_family"], FF=self.n))
+            C.dump(r, str(d / "cut_request.json"))
+        elif step == "apply":
+            req = C.load_request(str(d / "cut_request.json"))
+            if req["requests"][0]["construct"] in self.refuse:
+                resp, rc = response(req, "REFUSED"), 3
+                resp["results"][0]["reason"] = getattr(self, "reason", resp["results"][0]["reason"])
+            else:
+                resp = response(req)
+            resp["iter"] = req["iter"]
+            resp["rebuild"] = {"types": ["col_x"], "spec": getattr(self, "spec", "bash rebuild.sh")} if rc == 0 else {}
+            C.write_json(resp, str(d / "cut_response.json"))
+        elif step == "exact":
+            (d / "exact.json").write_text(json.dumps({"verdict": self.exact}))
+            rc = 0 if self.exact == "PASS" else 1
+        elif step == "rebuild":
+            rc = getattr(self, "rebuild_rc", 0)
+            out = "AUTOLOOP_KIT h2 /new/kit%s\nAUTOLOOP_UNIT u1\n" % d.parent.name if rc == 0 else "no free host\n"
+            (d / "rebuild.out").write_text(out)
+        self.rcs[unit] = rc
+
+    def poll(self, d, unit):
+        return None if self.pending else self.rcs[unit]
+
+    def kit_state(self, host, kit):
+        return self.state
+
+    def unit_active(self, unit):
+        return getattr(self, "unit_on", False)
+
+    def mirror(self, *a):
+        pass
+
+
+class T(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        self.fam = self.root / "families.json"
+        C.write_json({"schema": C.FAMILIES_SCHEMA, "families": [{"type": "col_x|qc_x", "die": d, "family": "f", "adapter": ["python3", "a.py"]} for d in ("QC", "S81")]}, str(self.fam))
+        self.allow = self.root / "autoloop.json"
+        self.w = FakeWorld()
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def loop(self, die="QC", t="col_x", kit="/k"):
+        w = self.w
+        real = w.submit
+
+        def submit(d, unit):
+            real(d, unit)
+            for f in ("cut_request.json", "cut_response.json"):
+                p = d / f
+                if p.is_file():
+                    o = json.loads(p.read_text())
+                    o["die"] = die
+                    if f == "cut_response.json":
+                        o["request_sha"] = C.request_sha(C.load_request(str(d / "cut_request.json")))
+                    p.write_text(json.dumps(o))
+        w2 = FakeWorld.__new__(FakeWorld)
+        w2.__dict__ = w.__dict__
+        w2.submit = submit
+        return A.Loop(die, t, kit, "h", self.root / "state", self.allow, str(self.fam), w2, self.root / "tree")
+
+    def test_full_pass(self):
+        lp = self.loop()
+        self.assertEqual(lp.run(), A.WAIT)                    # measured, applied, checked, rebuild launched
+        self.assertEqual(self.w.calls, ["measure", "apply", "exact", "rebuild"])
+        self.assertEqual((lp.st["iter"], lp.st["kit"]["host"], lp.st["step"]), (1, "h2", "measure"))
+        lp.save()
+        self.w.state = "running"
+        self.assertEqual(self.loop().run(), A.WAIT)           # resumed, same original kit argument
+        self.w.state, self.w.unit_on = "idle", True
+        self.assertEqual(self.loop().run(), A.WAIT)           # the launch unit is still active
+        self.w.state, self.w.n, self.w.unit_on = "done", 0, False
+        lp = self.loop()
+        self.assertEqual(lp.run(), A.PASS)
+        self.assertEqual(lp.st["verdict"], "PASS")
+        lp.save()
+        self.assertEqual(self.loop().run(), A.PASS)
+        self.assertIn("PASS", A.status_line(A.status_rows(self.root / "state")[0]))
+
+    def test_pending_job_is_not_resubmitted(self):
+        self.w.pending = True
+        lp = self.loop()
+        self.assertEqual(lp.run(), A.WAIT)
+        self.assertEqual(lp.run(), A.WAIT)
+        self.assertEqual(self.w.calls, ["measure"])
+
+    def test_refused_takes_alternative_then_stuck(self):
+        self.w.refuse = {"stage"}
+        lp = self.loop()
+        self.assertEqual(lp.run(), A.WAIT)
+        self.assertIn("FF:u_t0.xa=multicycle", lp.st["history"][0]["applied"])
+        self.w.calls.clear()
+        self.w.refuse = {"stage", "multicycle"}
+        lp = self.loop(t="qc_x")
+        lp.st["type"] = "qc_x"
+        self.assertEqual(self.loop(kit="/k2").run(), A.STUCK)
+
+    def test_rebuild_contract(self):
+        self.w.rebuild_rc = 3
+        lp = self.loop()
+        self.assertEqual(lp.run(), A.STUCK)
+        self.assertEqual((lp.st["verdict"], "no free host" in lp.st["reason"]), ("REBUILD-FAILED", True))
+        lp.save()
+        n = len(self.w.calls)
+        self.assertEqual(self.loop().run(), A.STUCK)          # nothing changed: final, no job
+        self.assertEqual(len(self.w.calls), n)
+        self.allow.write_text("{}")                           # an input changed: re-apply, same response -> not rebuilt
+        self.w.rebuild_rc = 0
+        lp = self.loop()
+        self.assertEqual(lp.run(), A.STUCK)
+        self.assertEqual(self.w.calls.count("rebuild"), 1)
+        lp.save()
+        self.w.spec = "bash rebuild.sh --v2"                  # the response changed: rebuilt
+        self.allow.write_text("{ }")
+        lp = self.loop()
+        self.assertEqual(lp.run(), A.WAIT)
+        self.assertEqual((lp.st["kit"]["host"], lp.st["kit_unit"], lp.st["iter"]), ("h2", "u1", 1))
+
+    def test_rebuild_spec_must_be_a_command(self):
+        self.w.spec = "private kit of the new plan row"
+        lp = self.loop()
+        self.assertEqual(lp.run(), A.STUCK)
+        self.assertIn("REBUILD-NOT-EXECUTABLE", lp.st["reason"])
+        self.assertTrue(A.runnable("X=1 bash tools/a.sh t", ".") and A.runnable("python3 tools/x.py", "."))
+        self.assertRaises(ValueError, A.parse_rebuild, "AUTOLOOP_KIT a /b\nAUTOLOOP_KIT a /c\n")
+
+    def test_rebuild_stub_command_end_to_end(self):
+        import subprocess
+        j = self.root / "job"
+        j.mkdir()
+        st = {"die": "QC", "type": "t", "iter": 0, "kit": {"host": "h", "dir": "/k"}}
+        spec = "bash -c 'echo AUTOLOOP_KIT epyc7 /x/$AUTOLOOP_TYPE'"
+        r = subprocess.run(["bash"], input=A.rebuild_script(self.root, spec, st, j, j), text=True, capture_output=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(A.parse_rebuild((j / "rebuild.out").read_text()), ({"host": "epyc7", "dir": "/x/t"}, ""))
+
+    def test_no_consumer_is_not_retried(self):
+        self.w.refuse = {"stage"}
+        self.w.reason = "NO-CONSUMER: no calendar"
+        lp = self.loop()
+        self.assertEqual(lp.run(), A.STUCK)
+        self.assertEqual(self.w.calls, ["measure", "apply"])
+
+    def test_no_progress_is_stuck(self):
+        lp = self.loop()
+        lp.run()
+        self.assertEqual(lp.run(), A.STUCK)                    # same failing set, same construct
+        self.assertIn("NO-PROGRESS", lp.st["reason"])
+
+    def test_exact_fail_is_stuck(self):
+        self.w.exact = "CHECK-BLIND"
+        lp = self.loop()
+        self.assertEqual(lp.run(), A.STUCK)
+        self.assertNotIn("rebuild", self.w.calls)
+
+    def test_no_adapter(self):
+        lp = self.loop(t="other")
+        self.assertEqual(lp.run(), A.STUCK)
+        self.assertIn("NO-ADAPTER", lp.st["reason"])
+
+    def test_held_redesign_and_representative(self):
+        lp = self.loop("S81")
+        self.assertEqual(lp.run(), A.HELD)
+        self.assertEqual(self.w.calls, ["measure", "apply", "exact"])
+        lp.save()
+        self.assertEqual(self.loop("S81").run(), A.HELD)       # nothing changed: final, no new job
+        self.assertEqual(len(self.w.calls), 3)
+        self.allow.write_text(json.dumps({"representatives": {"S81": {"col": [{"type": "col_x", "host": "h9", "kit": "/rep"}]}}}))
+        self.w.pending = True
+        lp = self.loop("S81")
+        self.assertEqual(lp.run(), A.WAIT)
+        self.assertEqual((lp.st["kit"], lp.st["step"]), ({"host": "h9", "dir": "/rep"}, "measure"))
+        self.assertNotIn("rebuild", self.w.calls)
+
+    def test_held_rule(self):
+        self.assertTrue(A.held("KV", "kv3_pv") and A.held("S81", "ot_s81sl_leaf__t1") and A.held("S81", "serdes__t13"))
+        self.assertFalse(A.held("S81", "seqhost__t1") or A.held("QC", "cbn_q00") or A.held("HEAD", "hd_x"))
+        self.allow.write_text(json.dumps({"representatives": []}))
+        self.assertEqual(A.representatives(self.allow), {})
+
+    def test_tool_error_three_times(self):
+        def bad(d, unit):
+            self.w.rcs[unit] = 1
+        self.w.submit = bad
+        lp = A.Loop("QC", "col_x", "/k", "h", self.root / "state", self.allow, str(self.fam), self.w, self.root / "tree")
+        self.assertEqual([lp.run(), lp.run(), lp.run()], [A.ERROR, A.ERROR, A.STUCK])
+
+    def test_scripts_are_valid_bash(self):
+        import subprocess
+        st = {"die": "QC", "type": "t", "iter": 0, "kit": {"host": "epyc7", "dir": "/k with space"}}
+        d = self.root / "it0" / "x1"
+        d.mkdir(parents=True)
+        for s in (A.measure_script(st, d), A.apply_script(self.root / "tree", ["python3", "tools/a.py"], d / "r.json", "autoloop_out/x", d),
+                  (d / "apply.sh").read_text(), A.exact_script(self.root, d / "r.json", d),
+                  A.rebuild_script(self.root, "bash x.sh a", st, d, d)):
+            self.assertEqual(subprocess.run(["bash", "-n"], input=s, text=True).returncode, 0, s)
+
+
+if __name__ == "__main__":
+    unittest.main()

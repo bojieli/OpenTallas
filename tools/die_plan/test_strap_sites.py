@@ -40,3 +40,28 @@ def test_native_count_sites_move_only_measured_opposite_bits():
     assert not (18 <= x <= 22 and 88 <= y <= 92)
     assert row["max_after_um"] < 10
     assert t["count_straps"][0]["sites_um"][0] == [20, 4.32]
+
+
+def test_landing_count_straps_move_next_to_the_ring_they_feed():
+    """CB-STRAP-HOME-1203: a count strap tied at the die centre that feeds a ring behind a tile is re-sited; a near one stays"""
+    from types import SimpleNamespace
+
+    t = {"outline_um": [1235.52, 2540.16],
+         "hard_cores": [dict(inst="u_t22", origin_um=[77.76, 69.12], outline_um=[457.92, 1157.76])],
+         "count_straps": [{"name": "strap_ca_k_na_i22", "width": 2, "layer": "M5",
+                           "sites_um": [[622.104, 1304.64], [613.464, 1308.96]]},
+                          {"name": "strap_ca_k_up", "width": 1, "layer": "M5", "sites_um": [[600.0, 1320.0]]}],
+         "clock": {"landing_contract": {"bands": {"na_i22": {"rect_um": [19.44, 17.28, 71.28, 106.128]},
+                                                  "up": {"rect_um": [590.0, 1200.0, 640.0, 1290.0]}}}}}
+    P = SimpleNamespace(types={"cb": t}, layers={})
+    import landing_contract as LC
+    snap, LC.on_track = LC.on_track, lambda P_, layer, x, y: (x, y)
+    try:
+        census = SS.landing_count_census(P, "cb")
+        rows, skipped = SS.site_placed_count_straps(P, "cb", census, far_over_macro=True)
+    finally:
+        LC.on_track = snap
+    assert not skipped
+    assert list(rows) == ["strap_ca_k_na_i22"]
+    assert rows["strap_ca_k_na_i22"]["moved_bits"] == [0, 1]
+    assert rows["strap_ca_k_na_i22"]["max_before_um"] > 1700 and rows["strap_ca_k_na_i22"]["max_after_um"] < 100

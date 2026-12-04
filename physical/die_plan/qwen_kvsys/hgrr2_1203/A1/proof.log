@@ -1,0 +1,14 @@
+proof  eq             PROVEN equiv cells=11866 proven=11866 unproven=0
+proof  dcopy          PROVEN 
+proof  settle2        PROVEN start cycle 4, outputs + exp_age compared cycles 8..11
+mutant varying_id     REFUTED equiv cells=11861 proven=11848 unproven=13
+mutant dcopy_sc_late  REFUTED 
+mutant settle1        REFUTED start cycle 3, outputs + exp_age compared cycles 7..10
+mutant first_ja_dec   REFUTED equiv cells=11866 proven=11738 unproven=128
+mutant q7_xor         REFUTED equiv cells=11866 proven=11865 unproven=1
+mutant eo_plus1       REFUTED equiv cells=11866 proven=11862 unproven=4
+mutant sc_late        REFUTED equiv cells=11866 proven=11862 unproven=4
+mutant start_late     REFUTED equiv cells=11866 proven=11865 unproven=1
+mutant v_noclear      REFUTED equiv cells=11866 proven=11864 unproven=2
+mutant k_late         REFUTED equiv cells=11866 proven=11858 unproven=8
+PASS

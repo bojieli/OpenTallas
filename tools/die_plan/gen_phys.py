@@ -1469,6 +1469,8 @@ def dly_lockup_cfg(budgets, tn):
         out["pad_min_stations"] = int(c["pad_min_stations"])
     if c.get("inst_seg"):
         out["inst_seg"] = dict(c["inst_seg"])
+    if (c.get("no_latch") or {}).get(tn):  # AUTOLOOP/GEN-KV: exact type only, measured delay->delay latches wired through
+        out["no_latch_re"] = list(c["no_latch"][tn])
     if c.get("out_latch_re"):              # LANDFACE 11-29: these reader registers count as hard-core reads (u_fl_<base>_o latch)
         out["core_re"] = str(c["out_latch_re"])
     return out
@@ -10355,6 +10357,9 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
         # setup; a row + POST_CTS hook only where the capture edge alone does not give it (cland_fclk_target.py)
         import cland_fclk_target
         cland_fclk_target.emit(P, tn, land_slots, kd, unit_ps=LIB_TIME_UNIT_PS)
+        # CLAND-FCLK-SLEW 12-03: static plan precheck of the hard-landing forwarded clocks + the fail-closed post-CTS slew check
+        import cland_fclk_slew
+        cland_fclk_slew.emit(land_slots, kd)
     if land_slots is not None:                  # face_guard reads it beside pins.json (count-aligned landing rings)
         (kd / "land_slots.json").write_text(json.dumps(land_slots, indent=1) + "\n")
     port_pins = port_bind_pin_records(P, tn, pins, bump_ports)

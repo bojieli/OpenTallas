@@ -1,0 +1,4 @@
+PASS tb_ot_dp_efault_stage_hg MUT 0 (fault cycles 19307 17466)
+CAUGHT FAIL tb_ot_dp_efault_stage 11754 mismatches MUT 1
+CAUGHT FAIL tb_ot_dp_efault_stage 2428 mismatches MUT 2
+SUMMARY fail 0

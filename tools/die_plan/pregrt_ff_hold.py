@@ -285,14 +285,16 @@ proc pg_rr_budget {insts} {
   }
   return [expr {max(500, int(ceil(0.005 * $insts)))}]
 }
+# HOLDFLOW-1203: -verbose prints a progress row (TNS, buffers) every 10 endpoints; without it one pass is silent for hours
+# (12k ends = 2.4 h) and the no-progress watchdog has nothing to measure.  Printing only: the repair is unchanged.
 proc pg_repair_hold {tag margin insts} {
   if {$tag ne "rr"} {
-    repair_timing -hold -hold_margin $margin -max_buffer_percent 100
+    repair_timing -hold -hold_margin $margin -max_buffer_percent 100 -verbose
     return 0
   }
   set budget [pg_rr_budget $insts]
   set pct [format %.6f [expr {min(100.0, 100.0 * $budget / max(1, $insts))}]]
-  if {[catch {repair_timing -hold -hold_margin $margin -max_buffer_percent $pct} err opts]} {
+  if {[catch {repair_timing -hold -hold_margin $margin -max_buffer_percent $pct -verbose} err opts]} {
     if {![regexp {RSZ-0060|Max buffer count} $err]} { return -options $opts $err }
     return 1
   }

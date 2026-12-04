@@ -174,3 +174,30 @@ def test_check_with_core_flags_a_power_port_without_core_metal(tmp_path, capsys)
     core["pg"]["POWER"].append(["M5", 3.0, 1.0, 3.024, 9.0])
     (tmp_path / "self.json").write_text(json.dumps(core))
     assert V.main(["check", str(tmp_path / "v.lef"), "--core", str(tmp_path / "self.json")]) == 0
+
+
+def test_reparent_stubs_moves_own_conductor_only():
+    lef = """MACRO m
+  SIZE 10 BY 10 ;
+  PIN a
+    USE SIGNAL ;
+    PORT
+      LAYER M4 ;
+        RECT 0.000 1.000 0.084 1.024 ;
+    END
+  END a
+  OBS
+    LAYER M4 ;
+      RECT 0.084 1.000 0.195 1.024 ;
+      RECT 0.195 1.000 0.266 1.024 ;
+      RECT 0.084 2.000 0.195 2.024 ;
+      RECT 0.266 1.000 5.000 1.024 ;
+  END
+END m
+"""
+    new, n = V.reparent_stubs(lef)
+    assert n == {"M4": 2}
+    head, obs = new.split("  OBS\n")
+    assert "0.084 1.000 0.195" in head and "0.195 1.000 0.266" in head
+    assert "0.084 2.000" in obs and "0.266 1.000 5.000" in obs
+    assert sorted(l.split()[1:] for l in new.splitlines() if "RECT" in l) == sorted(l.split()[1:] for l in lef.splitlines() if "RECT" in l)

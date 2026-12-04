@@ -16,6 +16,12 @@ W=${OT_GRT183_WORK:-/work}
 S=${OT_GRT183_SCRIPTS:-/OpenROAD-flow-scripts/flow/scripts}/global_route.tcl
 HOOK="source /work/grt183_resume.tcl"
 case " $* " in *" print-"*) exec "$@";; esac
+# OT_PG_MACRO_REACH (PG-AUDIT/EARLYCHK 12-03): disposable container copies of pdn.tcl / detail_place.tcl check, before the
+# stage writes its DB, that every hard-macro supply pin shape reaches the block PG grid.  Only that measured defect stops the
+# make step; a patch / check that cannot run is report-only.  Inert without the kit files.  No config opt-out.
+if [ -f "$W/pg_macro_reach.py" ] && [ -f "$W/pg_macro_reach.tcl" ]; then
+  python3 -I "$W/pg_macro_reach.py" patch "$(dirname "$S")" "$W" || echo "OT_PG_MACRO_REACH NOT_RUN (report only): hook not installed"
+fi
 # KW-FIX-24/LEAFREP 11-06 (COORD 20:0x (5) / 20:2x (6)): clk_leaf_repeat default-on for every kit carrying
 # /work/clk_leaf_repeat_default.tcl (tools/die_plan/core_flow.stage_grt183).  Disposable container copies of the ORFS
 # scripts, before any opt-out below: cts.tcl sources it right before 'source_step_tcl POST CTS' (::ot_clr_default:
