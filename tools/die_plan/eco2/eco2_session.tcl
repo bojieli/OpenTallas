@@ -136,7 +136,7 @@ proc ot_eco2_seam_trim {} {
 }
 # SEAM-TIP-FINAL: the macro-seam patch tips DRT writes back on every route are cut right before the routed DB is saved (after the last DRT)
 proc ot_eco2_seam_tip {} {
-  if {[env_or OT_SEAM_TIP 1] ne "1"} return
+  if {[env_or OT_SEAM_TIP 0] ne "1"} return   ;# OFF: the cut leaves M5 corner-spacing violations (hd_host_e)
   set f [file join $::env(OT_ECO2_TOOLS) seam_tip_final.tcl]
   if {![llength [info procs ot_seam_tip_final]]} { set ::ot_seam_tip_no_run 1; source $f }
   ot_seam_tip_final

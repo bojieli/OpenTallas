@@ -4,7 +4,7 @@
 # the patches back (hd_host_e: a seam ECO trimmed 15 shapes, its own re-route restored all 30 markers).  Marker free: every parent RECT patch
 # whose projection overlaps the tip of an abstract shape (pin or OBS) of a BLOCK instance on the adjacent track by 1..MAX_NM nm is pulled back to
 # that tip.  Nothing else moves; clock (non plain ROUTED) wires are never edited.  No detailed_route may run afterwards.
-#   POST_DETAIL_ROUTE_TCL, or standalone: read_db, source this file, write_db.   env OT_SEAM_TIP_REPORT=file  OT_SEAM_TIP_MAX_NM=4
+# MEASURED 12-03: OFF in every flow.  On hd_host_e all 15 cuts violate tech-LEF M5 corner spacing (a parent end level with or just short of a pin\n# tip on the adjacent track needs >= 32 nm along-track gap); the router adds the 1 nm overlap to satisfy it.  Diagnostic / opt-in only.\n#   POST_DETAIL_ROUTE_TCL, or standalone: read_db, source this file, write_db.   env OT_SEAM_TIP_REPORT=file  OT_SEAM_TIP_MAX_NM=4
 if {![llength [info procs ot_clk_wire_ops]]} { source [file join [file dirname [info script]] clk_freeze.tcl] }
 
 # macro abstract shape tips: ::ot_tip($layer,lo|hi,coord) = list of {t0 t1} across-track spans; M4 runs in x, M5 in y

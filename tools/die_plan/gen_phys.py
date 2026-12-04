@@ -10034,8 +10034,8 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
         # PAD-ABUT-STRIP-1: OpenRCX stops (ODB-0420) on that same metal inside the macro pin; strip it before final_report
         shutil.copyfile(Path(__file__).with_name("pad_abut_strip.tcl"), kd / "pad_abut_strip.tcl")
         (kd / "config.mk").write_text(pad_abut_strip_config((kd / "config.mk").read_text(), kd))
-    if t.get("hard_cores"):
-        # SEAM-TIP-FINAL: the macro-seam patch tips are cut after the final detail route (no route step may follow it)
+    if t.get("hard_cores") and os.environ.get("OT_SEAM_TIP_FINAL") == "1":
+        # SEAM-TIP-FINAL (OFF by default: the cut re-creates tech-LEF M5 corner-spacing violations on hd_host_e, 15 of 15): the macro-seam patch tips are cut after the final detail route (no route step may follow it)
         for _f in ("seam_tip_final.tcl", "clk_freeze.tcl"):
             shutil.copyfile(Path(__file__).with_name(_f), kd / _f)
         (kd / "config.mk").write_text(seam_tip_config((kd / "config.mk").read_text(), kd))
