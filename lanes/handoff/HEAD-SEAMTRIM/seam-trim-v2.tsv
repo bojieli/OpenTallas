@@ -1,0 +1,50 @@
+launcher	port	receiver	rport	kind	bits	neg_bits	FFhold	TTsetup	new_class	mix_action	edited_type	pad_need_ps	HB4	TTsetup_after_est	FFhold_after_est	provisional
+hd_serdes	coll_o0	hd_ctl_n	w3u_i	forwarded	515	515	-223.3	748.6	0	launcher fclk trim	hd_serdes	-	-	418.6	22.7	0
+hd_serdes	coll_o0	hd_st_k5	u_i	forwarded	515	515	-177.7	721.9	0	launcher fclk trim	hd_serdes	-	-	391.9	68.3	0
+hd_serdes	coll_o0	hd_st_turn	u_i	forwarded	2060	2060	-172.5	686.0	0	launcher fclk trim	hd_serdes	-	-	356.0	73.5	0
+hd_st_str	u_o	hd_st_n3_transit	u2_i	forwarded	515	515	-169.1	773.6	0	launcher fclk trim	hd_st_str	-	-	531.6	11.3	0
+hd_lep0N_w	coll_o1	hd_st_n4	d1_i	forwarded	513	513	-164.6	732.1	0	launcher fclk trim	hd_lep0N_w	-	-	490.1	15.8	0
+hd_serdes	coll_o0	hd_lep0N_w	coll_i0	forwarded	515	512	-137.8	636.8	0	launcher fclk trim	hd_serdes	-	-	306.8	108.2	0
+hd_st_str	u_o	hd_mesh	coll_ib	forwarded	1545	1543	-134.1	681.1	0	launcher fclk trim	hd_st_str	-	-	439.1	46.3	0
+hd_ctl	h_tx_o	hd_spn	hd_i	forwarded	278	278	-132.4	795.6	1	receiver pad	hd_spn	132.4	5	485.6	35.6	1
+hd_ctl	lepk_o0	hd_lep0N	lepk_i0	forwarded	1105	1105	-132.3	724.2	1	receiver pad	hd_lep0N	132.3	5	414.2	35.7	1
+hd_serdes	coll_o0	hd_st_n3_turn	u1_i	forwarded	515	205	-122.6	610.4	0	launcher fclk trim	hd_serdes	-	-	280.4	123.4	0
+hd_tile	o	hd_turn_a	t_i	forwarded	6792	6689	-104.2	680.8	0	launcher fclk trim	hd_tile	-	-	526.8	10.6	0
+hd_tile	o	hd_spn_wshim_rx	link_i	forwarded	3396	3382	-101.3	619.0	0	launcher fclk trim	hd_tile	-	-	465.0	13.5	0
+hd_tile	o	hd_tile	i	forwarded	135840	67620	-100.7	479.7	0	launcher fclk trim	hd_tile	-	-	325.7	14.1	0
+hd_serdes	coll_o0	hd_mesh	coll_ia	forwarded	1545	430	-99.4	564.8	0	launcher fclk trim	hd_serdes	-	-	234.8	146.6	0
+hd_st_n3_transit	u2_o	hd_st_n4	u2_i	forwarded	515	515	-96.4	787.7	0	receiver pad	hd_st_n4	96.4	4	539.7	38.0	0
+hd_ctl	x_o	hd_spn	x_i	forwarded	566	566	-96.3	726.0	1	receiver pad	hd_spn	96.3	4	478.0	38.1	1
+hd_spn_end	b_o	hd_spn	b_i	forwarded	566	566	-95.6	700.6	1	receiver pad	hd_spn	95.6	4	452.6	38.8	1
+hd_st_str	d_o	hd_st_turn	d_i	forwarded	2052	2048	-94.9	771.0	0	launcher fclk trim	hd_st_str	-	-	617.0	19.9	0
+hd_spn_wshim_rx	link_o	hd_spn	bw_i	plain	2830	1263	-88.3	550.6	1	receiver pad	hd_spn	88.3	3	364.6	12.5	1
+hd_ctl_n	w3d_o	hd_serdes	coll_i0	forwarded	513	513	-86.5	715.7	0	receiver pad	hd_serdes	86.5	3	529.7	14.3	0
+hd_host_e	coll_o1	hd_serdes	coll_i0	forwarded	513	513	-80.5	739.9	0	launcher fclk trim	hd_host_e	-	-	607.9	17.9	0
+hd_st_n3_turn	u1_o	hd_st_n4	u1_i	forwarded	515	515	-79.1	809.0	0	receiver pad	hd_st_n4	79.1	3	623.0	21.7	0
+hd_mesh	coll_oa	hd_serdes	coll_i0	forwarded	1539	1539	-76.2	750.2	0	receiver pad	hd_serdes	76.2	3	564.2	24.6	0
+hd_serdes	coll_o0	hd_host_e	coll_i1	forwarded	515	238	-66.2	615.1	0	launcher fclk trim	hd_serdes	-	-	285.1	179.8	0
+hd_mesh	coll_ob	hd_st_str	d_i	forwarded	1539	1539	-65.9	703.8	0	receiver pad	hd_st_str	65.9	3	517.8	34.9	0
+hd_spn_wshim_rx	link_o	hd_spn_end	bw_i	plain	566	434	-59.0	508.7	0	die instance tap shift	-	-	-	449.6	0.0	0
+hd_st_n3_turn	d1_o	hd_serdes	coll_i0	forwarded	513	513	-56.5	772.2	0	receiver pad	hd_serdes	56.5	2	648.2	10.7	0
+hd_spn_end	hu_o	hd_spn	hu_i	forwarded	277	277	-54.5	711.8	1	receiver pad	hd_spn	54.5	2	587.8	12.7	1
+hd_tile	o	hd_spn_eshim_rx	link_i	forwarded	3396	424	-43.5	571.6	0	launcher fclk trim	hd_tile	-	-	417.6	71.3	0
+hd_ctl	n_tx_o	hd_ctl_e	n_tx_ft_i	plain	65	65	-42.2	632.3	0	die instance tap shift	-	-	-	590.2	0.0	0
+hd_ctl_n	w3u_o	hd_lep0N	coll_i3	forwarded	515	19	-41.6	392.9	1	receiver pad	hd_lep0N	41.6	2	268.9	25.6	1
+hd_st_n4	u2_o	hd_lep0N_w	coll_i2	forwarded	515	248	-37.5	541.7	0	receiver pad	hd_lep0N_w	37.5	2	417.7	29.7	0
+hd_spn_end	hd_o	hd_host_n	h_tx_ft_i	forwarded	278	96	-32.2	668.2	0	receiver pad	hd_host_n	32.2	2	544.2	35.0	0
+hd_ctl	unit_o0	hd_ctl_n	unit_ft_i	plain	46	46	-27.6	614.2	0	die instance tap shift	-	-	-	586.6	0.0	0
+hd_spn_end	xw_o	hd_spn_wshim_tx	link_i	plain	566	461	-27.3	495.0	0	die instance tap shift	-	-	-	467.7	0.0	0
+hd_spn_end	au_o	hd_spn	au_i	forwarded	65	65	-26.1	730.8	1	receiver pad	hd_spn	26.1	2	606.8	41.1	1
+hd_lep0N_w	coll_o2	hd_st_n4	d2_i	forwarded	513	204	-21.8	709.9	0	launcher fclk trim	hd_lep0N_w	-	-	665.9	11.0	0
+hd_ctl	b7_tx_o	hd_spn	bd_i	forwarded	65	60	-20.4	715.3	1	receiver pad	hd_spn	20.4	1	653.3	13.2	1
+hd_spn_end	bu_o	hd_spn	bu_i	forwarded	65	62	-20.2	705.1	1	receiver pad	hd_spn	20.2	1	643.1	13.4	1
+hd_mesh	m_rx_o	hd_mesh_e	m_rx_ft_i	plain	195	82	-20.0	632.6	0	receiver pad	hd_mesh_e	20.0	1	570.6	13.6	0
+hd_ctl	a_tx_o	hd_spn	ad_i	forwarded	65	63	-19.1	720.1	1	receiver pad	hd_spn	19.1	1	658.1	14.5	1
+hd_host_n	bd_o	hd_st_m	tx_i	forwarded	65	62	-18.3	745.3	0	launcher fclk trim	hd_host_n	-	-	701.3	14.5	0
+hd_host_n	ad_o	hd_st_k5	tx_i	forwarded	65	65	-16.5	764.0	0	launcher fclk trim	hd_host_n	-	-	720.0	16.3	0
+hd_st_k5	u_o	hd_host_w	coll_i0	forwarded	515	2	-14.3	549.2	1	receiver pad	hd_host_w	14.3	1	487.2	19.3	1
+hd_spn_end	xe_o	hd_spn_eshim_tx	link_i	plain	566	162	-13.8	625.1	0	die instance tap shift	-	-	-	611.3	0.0	0
+hd_mesh_e	m_tx_ft_o	hd_mesh	m_tx_i	plain	195	27	-12.1	582.3	0	die instance tap shift	-	-	-	582.3	0.0	0
+hd_st_n4	u1_o	hd_lep0N_w	coll_i1	forwarded	515	20	-10.5	327.9	0	receiver pad	hd_lep0N_w	10.5	1	265.9	23.1	0
+hd_host_n	bu_o	hd_spn_end	bu_i	forwarded	65	55	-8.6	751.6	0	launcher fclk trim	hd_host_n	-	-	707.6	24.2	0
+hd_st_n3_transit	d2_o	hd_st_str	d_i	forwarded	513	14	-5.2	649.8	0	receiver pad	hd_st_str	5.2	1	587.8	28.4	0
