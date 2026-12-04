@@ -264,3 +264,13 @@ S4 kits, epyc8, both units active, watcher hub PID 2134078 appends stage lines t
  option-on tfgen-stg-1203 (kit ..._1204013817): started 17:40, still in kit generation / seal (last file 19:25). No timing yet.
  CONFOUND: the two units run different runtimes (control rt 30bf713df733, option-on rt 41d42dad56ae), not the same as intended.
  NO post-CTS / post-GRT / routed number for either arm yet.
+
+## 14. State 12-03 ~20:10 PST
+Third arm launched on COORD instruction: ctl41 = unchanged control driven from rt 41d42dad56ae, unit tfgen-ctl41-1203, kit ..._1204035132,
+in arms.tsv. Env diff ctl vs stg: none besides tree/bind paths, source seal, scoped bind. Result tools 462abf85354a in all arms; later
+stage flow files follow rt/current in every arm (not pinnable for a route goal), so the runtime confound is reduced, not removed.
+BLOCKER: route-goal kits stop at WAIT-VISUAL after placement. ctl is there now (unit inactive, post-place est. +90.86 = original).
+The builder did not self-approve. An independent Fable reviewer (not the builder) is reviewing the ctl renders and will file per the
+flow's procedure only if eligible and only with its own verdict; stg and ctl41 follow when they have renders.
+Bench verdict sent to DIECOMP. NO post-CTS / GRT / routed number for any arm.
+- 2026-12-03 19:59 PST DONE [TIMING-FUNDAMENTAL] ot-run oth-ubuntu-3839730-1796356579 on outgoing-giraffe: rc=0 after 183 s, ended 03:59:15, log /srv/opentallas-scratch2/claude/TIMING-FUNDAMENTAL/gen/s4/spec_ctl41/kit_rtl.live.log, cmd: --mem 16 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/bd45c5abbe/private/TIMING-FUNDAMENTAL/col_h
