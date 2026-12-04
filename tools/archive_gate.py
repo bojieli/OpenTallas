@@ -164,10 +164,19 @@ def apply(cache, gate=None):
             if not isinstance(s, dict): continue
             pend = {}
             for k in list(s):
-                ok, miss = g.check(die, names_of[sk](k))
+                # ABUTMENT (OWNER 12-03): a type composed of tiles has no unit of its own; every tile must be archived
+                tiles = (ent.get('abutment_credited') or {}).get(k) if sk == 'signed_types' else None
+                if tiles:
+                    got = [g.check(die, [m]) for m in tiles]
+                    bad = [dict(miss or {}, tile=m) for m, (o, miss) in zip(tiles, got) if not o]
+                    ok, miss = (None, bad[0]) if bad else ('abutment tiles: ' + '; '.join(o for o, _ in got), None)
+                    packed = all(g.view_pack(die, [m]) for m in tiles)
+                else:
+                    ok, miss = g.check(die, names_of[sk](k))
+                    packed = sk == 'signed_designs' or g.view_pack(die, names_of[sk](k))
                 if ok:
                     basis[k] = ok
-                    if sk != 'signed_designs' and not g.view_pack(die, names_of[sk](k)): novp.append(k)
+                    if not packed: novp.append(k)
                 else: pend[k] = s.pop(k); why[k] = miss
             ent[pk] = pend; cnt[sk] = len(s); cnt[pk] = len(pend)
         cnt['no_view_pack'] = len(novp)

@@ -235,6 +235,7 @@ def any_plan_members(cache, rows):
             k.add(x)
         for x in list(e.get("signed_types") or {}) + list(e.get("signed_cores") or {}) + list(e.get("signed_designs") or {}):
             sk.add(x)
+        sk.update(e.get("abutment_tiles") or [])      # OWNER 12-03: an abutted type counts once; its tiles are not units of their own
     dfr, ret = {}, {}
     alias, gone = count_alias.aliases(), count_alias.retired()
     for die, el, kind in rows:

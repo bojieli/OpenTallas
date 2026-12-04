@@ -2005,6 +2005,58 @@ NETLIST_INHERIT_SCHEMA = 'opentallas.netlist_inherit.v1'
 INHERIT_SCHEMAS = (INHERIT_SCHEMA, NETLIST_INHERIT_SCHEMA)
 
 
+# ABUTMENT (OWNER 12-03 "count it once the tiles are signed"): a type DIECOMP composes of abutted tiles counts when every tile is signed off.
+# The mapping is read ONLY from origin/main physical/die_plan/<die>/diecomp/composition.json (generated; hub handoff/DIECOMP/INPUT-SCHEMA.md
+# v1.1 / v1.1a, schema diecomp.composition.v1).  Seam DRC, seam timing and port hold are die-level obligations: reported, never gating.
+def composition_doc(die, read=None):
+    def git(path):
+        o = sh(['git', '-C', str(REPO), 'show', 'origin/main:' + path], 60)
+        return o.stdout if o.returncode == 0 else None
+    text = (read or git)('physical/die_plan/%s/diecomp/composition.json' % die)
+    if not text:
+        return {}
+    doc = json.loads(text)
+    if doc.get('schema') != 'diecomp.composition.v1':
+        raise ValueError('composition.json of %s: schema %r' % (die, doc.get('schema')))
+    return doc
+
+
+def abutment_credit(die, st, tm, doc, recs, names):
+    """-> (credited {type: [tile module]}, waiting {type: [why]}, tiles set, obligations {type: [..]}); st gains the credited types.  A tile
+    is signed when a record that survived every count filter (timing, DRC, merged DRC, holds, revocations) bears its module name; a contract /
+    lef_sha256 given for a tile must also be on that record."""
+    credited, waiting, tiles_seen, obligations = {}, {}, set(), {}
+    by_type = doc.get('types') or {}
+    for k, m in tm.items():
+        entry = by_type.get(k) or by_type.get(m)
+        if not isinstance(entry, dict) or entry.get('form') != 'abutted':
+            continue
+        tiles = entry.get('tiles') or []
+        tiles_seen.update(t['module'] for t in tiles if isinstance(t, dict) and t.get('module'))
+        obligations[k] = ['%s %s' % (o.get('kind'), o.get('status')) for o in entry.get('obligations') or []]
+        if k in st:
+            continue
+        if entry.get('glue') != 'none' or not tiles or not all(isinstance(t, dict) and t.get('module') and int(t.get('count') or 0) >= 1 for t in tiles):
+            waiting[k] = ['composition entry unusable (needs glue "none" and tiles with module and count)']
+            continue
+        refs, why = [], []
+        for t in tiles:
+            hit = [r for r in recs if t['module'] in rec_keys(r) and not name_retired(r, die, names, (t['module'],))
+                   and all(not t.get(a) or r.get(a) == t[a] for a in ('contract', 'lef_sha256'))]
+            if not hit:
+                why.append('tile %s not signed off%s' % (t['module'], ' with the listed contract / LEF' if t.get('contract') or t.get('lef_sha256') else ''))
+                continue
+            r = max(hit, key=lambda x: str(x.get('generated') or ''))
+            refs.append(r['scan_host'] + ':' + r['path'] if r['scan_host'] != 'origin/main' else r['path'])
+        if why:
+            waiting[k] = why
+            continue
+        credited[k] = [t['module'] for t in tiles]
+        note = ' ABUTMENT ' + ','.join('%sx%d' % (t['module'], int(t['count'])) for t in tiles)
+        st[k] = [x + note for x in refs]
+    return credited, waiting, tiles_seen, obligations
+
+
 def inherit_rows(path=None):
     """autopilot/inherit_members.tsv (S81-COL-INHERIT 11-14): die, member type, representative type, record json path, record sha256.  -> [dict]"""
     out = []
@@ -2251,6 +2303,11 @@ def refresh(log=lambda *a: None, old=None):
                     for k in ent['digest_kept']: ut.pop(k, None)
                 except Exception as e:
                     errs.append('DIGEST-KEEP %s: %s' % (d, e))
+            try:   # after digest-keep: an abutment credit is recomputed from its tiles each refresh, never carried by the ledger
+                got = abutment_credit(ent['die'], st, tm, composition_doc(ent['die']), recs, names)
+                ent['abutment_credited'], ent['abutment_waiting'], ent['abutment_tiles'], ent['abutment_obligations'] = got[0], got[1], sorted(got[2]), got[3]
+            except Exception as e:
+                errs.append('ABUTMENT %s: %s' % (d, e))
             if ent.get('designs') is not None:
                 rp = fetch_rec_pins([r_ for m in core_recs for _, r_ in core_recs[m]], log) if core_recs else {}
                 ent['signed_designs'], ent['design_unmatched'] = credit_designs(ent['designs'], design_rows.get(d) or {}, core_recs, rp)
