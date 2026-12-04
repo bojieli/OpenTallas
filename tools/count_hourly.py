@@ -121,6 +121,84 @@ def dnc_held_units(coord, index_lines, ledger=None):
     return out
 
 
+def revoked_index_units(coord, index_lines, ledger=None):
+    """FFLIB-RETIME 12-03: lanes/COUNT-REVOKED.tsv rows keyed 'sha256:<6_final.v>' or '<scan_host>:<view dir>' must stop the any-plan
+    (AGIdock INDEX) count too; revoked_odb_shas reads the 'odb:' keys only, so ten revoked records stayed counted (hd_serdes
+    ce0645e8, a PHY rail defect, among them).  A row matches an INDEX record by name (element, variant base, record name / top) and
+    netlist sha (signed-store entry, export ledger) or by a record place under the view dir (store aliases / origin, INDEX src,
+    ledger).  -> {(die, element, record, odb sha)} to drop.  A netlist known to neither source cannot match: use an 'odb:' key."""
+    revs = []
+    try:
+        for ln in (Path(coord) / "lanes" / "COUNT-REVOKED.tsv").read_text().splitlines():
+            f = [x.strip() for x in ln.split("\t")]
+            if ln.strip() and not ln.startswith("#") and len(f) >= 3 and f[1] and f[2] and not f[2].startswith(("odb:", "odb_sha256:")):
+                revs.append((f[1], f[2]))
+    except OSError:
+        pass
+    if not revs:
+        return set()
+    units = {}
+    try:
+        doc = json.loads(Path(ledger or HOME / ".local/state/ot-auto-export/ledger.json").read_text()).get("units") or {}
+        for u in doc.values():                      # one routed DB can have several ledger units, not all with file shas
+            if isinstance(u, dict) and u.get("odb_sha"):
+                units.setdefault(u["odb_sha"], []).append(u)
+    except (OSError, ValueError, AttributeError):
+        pass
+    by_name = {}
+    for name, key in revs:
+        by_name.setdefault(name, []).append(key)
+    out = set()
+    for ln in index_lines:
+        f = ln.split("\t")
+        if len(f) < 8:
+            continue
+        e = {}
+        if len(f[3]) == 64:
+            try:
+                with gzip.open(Path(coord) / "signed-store" / "records" / f[3][:2] / (f[3] + ".json.gz"), "rt") as fh:
+                    e = json.load(fh)
+            except (OSError, EOFError, ValueError):
+                pass
+        names = {f[1], VARIANT.sub("", f[1])}
+        for v in (e.get("name"), e.get("top")):
+            if isinstance(v, str) and v:
+                names |= {v, v[3:] if v.startswith("dp_") else v}
+        keys = [k for n in names for k in by_name.get(n, ())]
+        if not keys:
+            continue
+        us = units.get(f[7]) or []
+        nets = {e.get("netlist_sha")} | {(u.get("shas") or {}).get("6_final.v") for u in us}
+        nets -= {None, ""}
+        places = [str(a).partition(":")[::2] for a in (e.get("aliases") or []) + [e.get("origin")] if a]
+        places += [(u["host"], u["signoff"]) for u in us if u.get("host") and u.get("signoff")]
+        m = re.search(r"(?:^|\s)([\w.-]+):(/\S+)", f[11] if len(f) > 11 else "")
+        if m:
+            places.append((m.group(1), m.group(2)))
+        for k in keys:
+            if k.startswith("sha256:"):
+                hit = k[7:] in nets
+            else:
+                h, _, d = k.partition(":")
+                hit = bool(d) and any(ph == h and str(path).startswith(d.rstrip("/") + "/") for ph, path in places)
+            if hit:
+                out.add((f[0], f[1], f[3], f[7]))
+                break
+    return out
+
+
+def drop_revoked(listing):
+    """the mirrored INDEX without the records a COUNT-REVOKED netlist-sha / host:dir row names (revoked_index_units)"""
+    lines = (listing.get("agidock_index_tsv") or "").splitlines()
+    gone = revoked_index_units(COORD, lines[1:])
+    if not gone:
+        return listing
+    def key(ln):
+        f = ln.split(chr(9))
+        return (f[0], f[1], f[3], f[7]) if len(f) >= 8 else None
+    return dict(listing, agidock_index_tsv=chr(10).join(lines[:1] + [ln for ln in lines[1:] if key(ln) not in gone]))
+
+
 def index_rows(index_json, honour_holds=True):
     """-> [(die, element, kind)] of the ARCHIVED rows of the AGIdock INDEX.tsv the counter mirrored in agidock_archive_index.json"""
     try:
@@ -128,6 +206,7 @@ def index_rows(index_json, honour_holds=True):
     except (OSError, ValueError):
         return []
     rows = []
+    a = drop_revoked(a)
     revoked = revoked_odb_shas(COORD)
     lines = (a.get("agidock_index_tsv") or "").splitlines()[1:]
     held = dnc_held_units(COORD, lines) if honour_holds else set()
