@@ -1,0 +1,38 @@
+launcher	port	receiver	rport	kind	bits	neg_bits	FFhold_before	TTsetup_before	trim_bufs	FFhold_after_est	TTsetup_after_est	form	launcher_class	die_tap_only_FFhold
+hd_serdes	coll_o0	hd_ctl_n	w3u_i	forwarded	515	515	-223.3	748.6	15	22.7	418.6	delete 6 private ot_fwb + re-fork 9 stages earlier	resign	-127.2
+hd_serdes	coll_o0	hd_st_k5	u_i	forwarded	515	515	-177.7	721.9	15	68.3	391.9	delete 6 private ot_fwb + re-fork 9 stages earlier	resign	-127.2
+hd_serdes	coll_o0	hd_st_turn	u_i	forwarded	2060	2060	-172.5	686.0	15	73.5	356.0	delete 6 private ot_fwb + re-fork 9 stages earlier	resign	-127.2
+hd_st_str	u_o	hd_st_n3_transit	u2_i	forwarded	515	515	-169.1	773.6	11	11.3	531.6	delete 11 of 16 private ot_fwb	signed/other	-143.4
+hd_lep0N_w	coll_o1	hd_st_n4	d1_i	forwarded	513	513	-164.6	732.1	11	15.8	490.1	delete 0 private ot_fwb + re-fork 11 stages earlier	resign	-9.0
+hd_serdes	coll_o0	hd_lep0N_w	coll_i0	forwarded	515	512	-137.8	636.8	15	108.2	306.8	delete 6 private ot_fwb + re-fork 9 stages earlier	resign	-127.2
+hd_st_str	u_o	hd_mesh	coll_ib	forwarded	1545	1543	-134.1	681.1	11	46.3	439.1	delete 11 of 16 private ot_fwb	signed/other	-143.4
+hd_serdes	coll_o0	hd_st_n3_turn	u1_i	forwarded	515	205	-122.6	610.4	15	123.4	280.4	delete 6 private ot_fwb + re-fork 9 stages earlier	resign	-127.2
+hd_tile	o	hd_turn_a	t_i	forwarded	6792	6689	-104.2	680.8	7	10.6	526.8	delete 0 private ot_fwb + re-fork 7 stages earlier	resign	-37.2
+hd_tile	o	hd_spn_wshim_rx	link_i	forwarded	3396	3382	-101.3	619.0	7	13.5	465.0	delete 0 private ot_fwb + re-fork 7 stages earlier	resign	-37.2
+hd_tile	o	hd_tile	i	forwarded	135840	67620	-100.7	479.7	7	14.1	325.7	delete 0 private ot_fwb + re-fork 7 stages earlier	resign	-37.2
+hd_serdes	coll_o0	hd_mesh	coll_ia	forwarded	1545	430	-99.4	564.8	15	146.6	234.8	delete 6 private ot_fwb + re-fork 9 stages earlier	resign	-127.2
+hd_st_n3_transit	u2_o	hd_st_n4	u2_i	forwarded	515	515	-96.4	787.7	7	18.4	633.7	delete 5 private ot_fwb + re-fork 2 stages earlier	signed/other	-93.2
+hd_st_str	d_o	hd_st_turn	d_i	forwarded	2052	2048	-94.9	771.0	7	19.9	617.0	delete 7 of 16 private ot_fwb	signed/other	-94.9
+hd_ctl_n	w3d_o	hd_serdes	coll_i0	forwarded	513	513	-86.5	715.7	6	11.9	583.7	delete 6 of 11 private ot_fwb	signed/other	-76.1
+hd_host_e	coll_o1	hd_serdes	coll_i0	forwarded	513	513	-80.5	739.9	6	17.9	607.9	delete 6 of 13 private ot_fwb	resign	-61.3
+hd_st_n3_turn	u1_o	hd_st_n4	u1_i	forwarded	515	515	-79.1	809.0	6	19.3	677.0	delete 6 of 8 private ot_fwb	signed/other	-79.1
+hd_mesh	coll_oa	hd_serdes	coll_i0	forwarded	1539	1539	-76.2	750.2	6	22.2	618.2	delete 5 private ot_fwb + re-fork 1 stages earlier	signed/other	-70.0
+hd_serdes	coll_o0	hd_host_e	coll_i1	forwarded	515	238	-66.2	615.1	15	179.8	285.1	delete 6 private ot_fwb + re-fork 9 stages earlier	resign	-127.2
+hd_mesh	coll_ob	hd_st_str	d_i	forwarded	1539	1539	-65.9	703.8	5	16.1	593.8	delete 4 private ot_fwb + re-fork 1 stages earlier	signed/other	-53.5
+hd_spn_wshim_rx	link_o	hd_spn_end	bw_i	plain	566	434	-59.0	508.7	0	0.0	449.6	die instance tap shift	signed/other	0.0
+hd_st_n3_turn	d1_o	hd_serdes	coll_i0	forwarded	513	513	-56.5	772.2	5	25.5	662.2	delete 5 of 8 private ot_fwb	signed/other	-56.5
+hd_tile	o	hd_spn_eshim_rx	link_i	forwarded	3396	424	-43.5	571.6	7	71.3	417.6	delete 0 private ot_fwb + re-fork 7 stages earlier	resign	-37.2
+hd_ctl	n_tx_o	hd_ctl_e	n_tx_ft_i	plain	65	65	-42.2	632.3	0	0.0	590.2	die instance tap shift	signed/other	0.0
+hd_st_n4	u2_o	hd_lep0N_w	coll_i2	forwarded	515	248	-37.5	541.7	3	11.7	475.7	delete 0 private ot_fwb + re-fork 3 stages earlier	signed/other	-37.5
+hd_spn_end	hd_o	hd_host_n	h_tx_ft_i	forwarded	278	96	-32.2	668.2	3	17.0	602.2	delete 3 of 8 private ot_fwb	signed/other	-23.6
+hd_ctl	unit_o0	hd_ctl_n	unit_ft_i	plain	46	46	-27.6	614.2	0	0.0	586.6	die instance tap shift	signed/other	0.0
+hd_spn_end	xw_o	hd_spn_wshim_tx	link_i	plain	566	461	-27.3	495.0	0	0.0	467.7	die instance tap shift	signed/other	0.0
+hd_lep0N_w	coll_o2	hd_st_n4	d2_i	forwarded	513	204	-21.8	709.9	2	11.0	665.9	delete 0 private ot_fwb + re-fork 2 stages earlier	resign	-21.8
+hd_mesh	m_rx_o	hd_mesh_e	m_rx_ft_i	plain	195	82	-20.0	632.6	0	-20.0	644.6	NOT die-fixable: receiver pad mesh_e	signed/other	-20.0
+hd_host_n	bd_o	hd_st_m	tx_i	forwarded	65	62	-18.3	745.3	2	14.5	701.3	delete 2 of 12 private ot_fwb	signed/other	-18.3
+hd_host_n	ad_o	hd_st_k5	tx_i	forwarded	65	65	-16.5	764.0	2	16.3	720.0	delete 2 of 6 private ot_fwb	signed/other	-16.5
+hd_spn_end	xe_o	hd_spn_eshim_tx	link_i	plain	566	162	-13.8	625.1	0	0.0	611.3	die instance tap shift	signed/other	0.0
+hd_mesh_e	m_tx_ft_o	hd_mesh	m_tx_i	plain	195	27	-12.1	582.3	0	0.0	582.3	die instance tap shift	resign	0.0
+hd_st_n4	u1_o	hd_lep0N_w	coll_i1	forwarded	515	20	-10.5	327.9	2	22.3	283.9	delete 0 private ot_fwb + re-fork 2 stages earlier	signed/other	-10.5
+hd_host_n	bu_o	hd_spn_end	bu_i	forwarded	65	55	-8.6	751.6	2	24.2	707.6	delete 2 of 16 private ot_fwb	signed/other	-8.6
+hd_st_n3_transit	d2_o	hd_st_str	d_i	forwarded	513	14	-5.2	649.8	1	11.2	627.8	delete 1 of 1 private ot_fwb	signed/other	-1.6
