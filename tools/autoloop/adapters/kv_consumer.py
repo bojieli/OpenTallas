@@ -121,6 +121,9 @@ def response(req, raw, plan_path, out, lane_results, conf, lag_table, image_chan
                         "lag": [{"scope": "lane:%s:%s" % (tn, bus), "delta_cycles": n, "rate": 1, "access_cycles": 1}],
                         # upper bound: every layer waits once per layer for this lane; the regenerated frame T is the measure
                         "price": {"tok_s_pct": round(-100.0 * n * LAYERS / PERIOD_RECORD, 4), "basis": "DERIVED"},
+                        # INPUT-SCHEMA v1.4: lag[] is the REQUEST; what the die has is read back after the re-bind
+                        # (exact.x_measured_lag), so this result is predicted and not exact by itself
+                        "x_predicted": True, "x_exact": False,
                         "x_lanes": ids})
     resp = {"results": results}
     entries = C.response_lag_entries(req, resp)
@@ -162,7 +165,7 @@ def response(req, raw, plan_path, out, lane_results, conf, lag_table, image_chan
                            regen + lagged + ["--base-bind", conf["bind"], "--rebind", "--out", "{out}/on",
                                              "--old-target1", "{out}/off/img/cmp_mu833/target1.hex"]],
              "bench_off": chk + ["--regen", "{out}/off", "--bus-groups", base],
-             "bench_on": bench_on, "mutations": muts, "lag_table": str(local),
+             "bench_on": bench_on, "mutations": muts, "lag_table": str(local), "x_measured_lag": "{out}/on/lag.json",
              "x_consumers": [{"scope": __import__("re").escape("lane:%s:%s" % (tn, b)), "type": "argv", "argv": bench_on,
                               "mutation": stale} for b in done]}
     rebuild = {"types": [tn], "spec": "row script:%s::{in} {out} {report} --die KV --lag %s" % (ROW_TOOL, local)}

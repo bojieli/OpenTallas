@@ -8,6 +8,7 @@ A lag table is autoloop.lag.v1 (physical/die_plan/qwen_kvsys/autoloop_lag.json).
                       a compute-die knob of the pair profile (no QC lane -> knob map exists; written by hand or by its owner)
 Any other scope with a cycle change is an error: a lag is never ignored.
 
+  kv_lag.py readback --plan P --lag L --base-bus-groups A --bus-groups B --json lag.json   the MEASURED lag (schema v1.4)
   kv_lag.py bind-check --plan P --lag L --base-bus-groups A --bus-groups B     does bind B carry the lag, lane by lane
   kv_lag.py check --regen OUT --plan P --lag L --base-bus-groups A --bus-groups B --tree T
                       is OUT the calendar of bind B + lag L (stale calendar / one lane not shifted / stale include or
@@ -160,6 +161,23 @@ def bind_check(base_bg, bg, delta):
     return bad, dict(lagged_members=seen, absorbed=absorbed, compensated=other)
 
 
+def readback(base_bg, bg, requested, shas=None):
+    """diecomp lag.json (INPUT-SCHEMA v1.4): what the re-bound die HAS, never request + delta.  Absolute bound / landed ages
+    of every member of every lane, the base ages beside them, and which lanes moved ('requested' | 'compensated' | '')."""
+    a, b = members(base_bg), members(bg)
+    lanes = {}
+    for k in sorted(b):
+        lane = b[k][0]
+        row = lanes.setdefault(lane, dict(requested=requested.get(lane, 0), moved="", members=[]))
+        base = a.get(k)
+        m = dict(sink=k[0], port=k[1], source=k[2], bound=b[k][2], landed=b[k][3],
+                 base_bound=None if base is None else base[2], base_landed=None if base is None else base[3])
+        row["members"].append(m)
+        if base is None or base[2:] != b[k][2:]:
+            row["moved"] = "requested" if lane in requested else "compensated"
+    return dict(schema="diecomp.lag.v1", die="KV", source=shas or {}, lanes=lanes)
+
+
 def revert_lane(base_bg, bg, lane):
     """bg with the members of one lane put back to their base depths"""
     a = members(base_bg)
@@ -257,6 +275,11 @@ def check_regen(regen, bg_path, base_bg_path, delta, tree, xdie=True):
     bg = load_json(bg_path)
     bad += ["BIND " + x for x in bind_check(load_json(base_bg_path), bg, delta)[0][:12]]
     rec = json.loads((regen / "regen.json").read_text())
+    measured = regen / "lag.json"
+    if not measured.is_file():
+        bad.append("LAG-RECORD missing: the regen wrote no measured lag.json")
+    elif json.loads(measured.read_text())["lanes"] != readback(load_json(base_bg_path), bg, delta)["lanes"]:
+        bad.append("LAG-RECORD stale: lag.json is not what this bind has")
     with tempfile.TemporaryDirectory() as td:
         got = prep_of(tree, bg_path, regen, td)
     if "refused" in got:
@@ -302,7 +325,7 @@ def observe(regen, bg_path, base_bg_path, delta, tree):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=("bind-check", "check", "observe"))
+    ap.add_argument("cmd", choices=("bind-check", "check", "observe", "readback"))
     ap.add_argument("--plan")
     ap.add_argument("--lag")
     ap.add_argument("--base-bus-groups", required=True)
@@ -320,6 +343,15 @@ def main(argv=None):
     with tempfile.TemporaryDirectory() as td:
         if a.revert_lane:
             bgp = with_bind_side(revert_lane(load_json(base), load_json(bgp), a.revert_lane), bgp, td)
+        if a.cmd == "readback":
+            got = readback(load_json(base), load_json(bgp), delta, dict(base_bus_groups_sha256=sha(base), bus_groups_sha256=sha(bgp),
+                                                                       request_lag_sha256=sha(a.lag) if a.lag else None))
+            text = json.dumps(got, indent=0) + "\n"
+            if a.json:
+                Path(a.json).write_text(text)
+            moved = {k: v["moved"] for k, v in got["lanes"].items() if v["moved"]}
+            print("KV_LAG readback lanes", len(got["lanes"]), "moved", json.dumps(moved))
+            return 0
         if a.cmd == "bind-check":
             bad, facts = bind_check(load_json(base), load_json(bgp), delta)
         elif a.cmd == "check":
@@ -330,7 +362,7 @@ def main(argv=None):
                     p = with_bind_side(revert_lane(base_obj, on_obj, lane), bgp, td + "/" + lane)
                     got = check_regen(a.regen, p, base, delta, a.tree, xdie=False)
                     # the bus_groups hash alone is an identity check, not an observation of this lane
-                    seen = [x for x in got if not x.startswith("CALENDAR was compiled from another")]
+                    seen = [x for x in got if not x.startswith(("CALENDAR was compiled from another", "LAG-RECORD"))]
                     facts[lane] = "FAIL" if seen else "UNOBSERVED"
                     print("MOVED_LANE", lane, "mutation", facts[lane])
                     if not seen:

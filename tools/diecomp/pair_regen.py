@@ -19,6 +19,7 @@ the token period stays the frame compiler's T (run_mu833.sh ONE-PERIOD) and xdie
   6 gates    token gate (static schedule, boot ABI, cross-die link) + compute command calendar equality; full = + the
              tb_mu_kv_boot RTL bench with its 4 mutants and the old-GAP-words control
   7 record   OUT/record (the record layout) + xdie_period_check.py
+  OUT/lag.json: the measured lag (diecomp.lag.v1), read back from the bind: every lane member's as-built ages.
   OUT/regen.json: every input and output by sha256.  Empty lag + the bound bind = the committed files byte for byte
   (OUT/identity.json against --record-base).  --install copies include, profile and gen script into REPO.
 Exit 0 all PASS, 1 a check failed, 2 usage / lag refused, 4 the compiler refused (no single period).  Stdlib only."""
@@ -327,6 +328,12 @@ def main(argv=None):
     report = json.loads((img / "cmp_mu833/report.json").read_text())
     T = report["mu_frame"]["T"]
     rv = recipe_values((img / "RECIPE").read_text())
+
+    # INPUT-SCHEMA v1.4: the lag record is read back from the bind this calendar is compiled from, never request + delta
+    basef = L.bus_groups_file(a.base_bind) if a.base_bind else bgf
+    measured = L.readback(L.load_json(basef), L.load_json(bgf), lanes, dict(
+        base_bus_groups_sha256=L.sha(basef), bus_groups_sha256=L.sha(bgf), request_lag_sha256=L.sha(lag) if lag else None))
+    (out / "lag.json").write_text(json.dumps(measured, indent=0) + "\n")
 
     # the stale-calendar check (kv_lag.py) re-runs the calendar's prep: it must reproduce this build's prep from this bind
     with tempfile.TemporaryDirectory() as td:

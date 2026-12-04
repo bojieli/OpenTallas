@@ -64,6 +64,17 @@ class Lag(unittest.TestCase):
         self.assertTrue(L.bind_check(late, L.revert_lane(late, soaked, "L1"), delta)[0])
 
 
+class Readback(unittest.TestCase):
+    def test_measured_not_predicted(self):
+        base = bg(("a", "L1", 5), ("c", "L3", 9), ("d", "L4", 2))
+        on = bg(("a", "L1", 6), ("c", "L3", 10), ("d", "L4", 2))
+        got = L.readback(base, on, {"L1": 1})["lanes"]
+        self.assertEqual({k: v["moved"] for k, v in got.items()}, {"L1": "requested", "L3": "compensated", "L4": ""})
+        self.assertEqual((got["L3"]["requested"], got["L3"]["members"][0]["landed"], got["L3"]["members"][0]["base_landed"]), (0, 10, 9))
+        predicted = L.readback(base, bg(("a", "L1", 6), ("c", "L3", 9), ("d", "L4", 2)), {"L1": 1})["lanes"]
+        self.assertNotEqual(got, predicted)
+
+
 class Regen(unittest.TestCase):
     def test_gen_script_off_is_byte_identical_and_on_moves_the_value(self):
         text = (REPO / PROFILE["gen_script"]).read_text()
