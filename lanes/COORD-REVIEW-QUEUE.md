@@ -59715,3 +59715,6 @@ FAILED [AUTOPILOT b329f721b7d6] 2026-12-04 04:34:22 PST AUTOPILOT -> KIT-WAVE-12
 - 2026-12-04 04:45 PST HOST-UP epyc8 after 11 min
 - 2026-12-04 04:45 PST GRT-FLAT watchdog cancelled 1 wave attempt(s) (class PLAN design:grt_flat_overflow): s81/col_h9_r0_p3__t1__cl31d0dc4b@3 20.6 GB
   [filed under] FLEET-WATCH-R8: FLEET-WATCH-2000 stood down (chain FLEET-WATCH-2000 > FLEET-WATCH-R3 > FLEET-WATCH-R8)
+- 2026-12-04 04:46 PST CANCELLED [FLEET-WATCH-1015 -> KV-OWN-HG-R2, KV-OWN-HG-R3, KV-INT-R3] DESIGN-FAIL watchdog (LAUNCH-GUARD 11-23; STAGE-PLATEAU 11-25 DRT-PLATEAU / HOLD-STALL): 1 container unit(s) measured unable to sign (GRT failed, DRT plateau or flat pregrt_ff_hold TNS) epyc10 oth-ubuntu-2909794-1796345357 kv3_hgi_v1 5_1_grt 11.9 h [DESIGN-FAIL GRT-LABEL] (GRT-LABEL DESIGN-FAIL: overflow 83207 at round 10 > 1000; overflow 76888 -> 83207, no 2 % fall in 3.3 h; grt rounds 2 overflow 5:90440 -> 10:83207; 23.3 GB; me/ubuntu/.local/bin/kit_wave.py': [Errno 2] No such file or directory). Evidence lanes/CANCEL-DESIGN-FAIL.tsv; kit dirs kept; no unchanged retry.
+  [redirect] KV-OWN-HG-R2 -> KV-INT-R3 (chain end KV-OWN-HG-R3 is dead per LIVE-LANES.tsv; die integrator)
+  [redirect] KV-OWN-HG-R2 -> KV-OWN-HG-R3 (stood down; chain KV-OWN-HG-R2 > KV-OWN-HG-R3)
