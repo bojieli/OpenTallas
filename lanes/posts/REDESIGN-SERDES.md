@@ -19,3 +19,7 @@ density.png layout.png marks.tsv render.log smells.json smells.one  | next: rend
 - 2026-12-04 01:13 PST COLLECT [REDESIGN-SERDES] rep cts: worst slack max -572.13  | gates:  | drc_rpt_lines 0
 - 2026-12-04 00:57 PST REVIEW [REDESIGN-SERDES independent] t1_breg_b 3_place.odb sha256 b3b0231858f8 PASS: no macro overlap/blocked pins/unroutable channel; io_pma_rck -250 = lockup->u_chn clock class (CHN_CK_PAD must reach it, 14-buffer cap risk); watch post-CTS FF on SRAM rck branch. File t1_breg_b/independent_review.txt
 - $(date '+%Y-%m-%d %H:%M PST') VISUAL [REDESIGN-SERDES t1_breg_b place] sonnet review: PASS (no sign-off-blocking defect). File /srv/opentallas-scratch2/claude/REDESIGN-SERDES/t1_breg_b/visual_review.json
+- 2026-12-04 01:56 PST COLLECT [REDESIGN-SERDES] serdes__t16 route: ENDED
+  - setup_tt: FAIL WNS -224.14 ps < -42 (P_die 833 ps)
+  - hold_ff: FAIL WNS -108.60 ps < 0
+ot-run: RAN on epyc10 (unit oth-ubuntu-1145411-1796307136): exit 0
