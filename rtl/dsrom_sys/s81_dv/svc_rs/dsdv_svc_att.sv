@@ -133,7 +133,8 @@
 // moves with it.  Allocation / full flags (fq_w in f_full, q_have, x_n) stay where they were.  Data copies are kept
 // registers per face (ot_hdc_v41x_kreg), so each can be placed at its own memory.  Compiler (lower_svc --svc-wstg):
 // P_ARR + 1, KPV + 1, landing minima + 1 (ROWS), + 2 (WIN_LOAD), + 3 (SEL_IDS).
-// OT_SVC_ATT_WSTG_MUT=n (bench negative controls): face n takes the LIVE data with the registered valid / address:
+// OT_SVC_ATT_WSTG_MUT=n (or _MUTSEL + +WSMUT=n; bench negative controls): face n takes the LIVE data / address with the
+// registered valid:
 // 1 sw, 2 qmem, 3 pmem, 4 land PC ports, 5 fq, 6 sel_held, 7 pvq, 8 land ROWS.
 `ifdef OT_SVC_ATT_LOOPX
 `define OT_SVC_LX_L5
@@ -244,7 +245,10 @@ module dsdv_svc_att #(
     wire rn_a = rst_n, rn_e = rst_n;
 `endif
     localparam integer D = 32, TD = 32, NL = 4, NT = NL * (D / TD), R = TD / H;
-`ifdef OT_SVC_ATT_WSTG_MUT
+`ifdef OT_SVC_ATT_WSTG_MUTSEL
+    integer WSM;                                      // bench only: +WSMUT=n picks the mutant at run time
+    initial if (!$value$plusargs("WSMUT=%d", WSM)) WSM = 0;
+`elsif OT_SVC_ATT_WSTG_MUT
     localparam integer WSM = `OT_SVC_ATT_WSTG_MUT;
 `else
     localparam integer WSM = 0;
