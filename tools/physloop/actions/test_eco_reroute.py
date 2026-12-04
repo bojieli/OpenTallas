@@ -6,6 +6,8 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import eco_reroute as E  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import physio as P  # noqa: E402
 
 RPT = """violation type: Metal Spacing
 \tsrcs: net:u_bound.u_bin/net1 net:VSS
@@ -48,7 +50,9 @@ def test_apply_refuses(tmp_path, cls, why):
     """another class, or a kit whose route never wrote a database: refused, exit 3, nothing run"""
     (tmp_path / "r.json").write_text(json.dumps(_req(cls, tmp_path)))
     assert E.main(["apply", "--request", str(tmp_path / "r.json"), "--out", str(tmp_path / "o")]) == 3
-    r = json.loads((tmp_path / "o" / "phys_response.json").read_text())["results"]
+    resp = json.loads((tmp_path / "o" / "phys_response.json").read_text())
+    P.check_response(resp, _req(cls, tmp_path))          # the registry driver's own validator
+    r = resp["results"]
     assert r[0]["status"] == "REFUSED" and r[0]["reason"].startswith(why)
 
 

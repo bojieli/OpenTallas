@@ -318,11 +318,52 @@ def kit_files(kit):
             newest("run/results/asap7/*/base/5_1_grt.sdc"))
 
 
+SSH = ["ssh", "-o", "ControlPath=none", "-o", "ConnectTimeout=20"]
+
+
+def remote_host(host):
+    """the ssh alias of the kit's host when it is not this machine, else "" (the driver calls adapters on the hub)"""
+    if not host:
+        return ""
+    name = subprocess.run(SSH + ["-n", host, "hostname"], capture_output=True, text=True, timeout=60).stdout.strip()
+    if not name:
+        raise SystemExit("eco_reroute: cannot reach kit host %s" % host)
+    return "" if name == os.uname().nodename else host
+
+
+def apply_remote(a, req, host, out):
+    """copy this tool + the request to the kit host, run apply there under ot-run on that host, fetch the response"""
+    tag = "%s_%s_i%s" % (req["die"] or "die", req["type"] or "type", req.get("iter", 0))
+    rd = "/srv/%s/claude/PHYSLOOP/drcres/auto/%s" % ("opentallas-scratch3" if host == "epyc2" else "opentallas-scratch2", re.sub(r"\W", "_", tag))
+    tools = HERE.parent.parent
+    files = ["die_plan/post_edit_drc.py", "die_plan/eco_loop.py", "die_plan/clk_freeze.tcl", "physloop/actions/eco_reroute.py",
+             "physloop/actions/eco_reroute.tcl", "physloop/actions/timing.tcl"]
+    tar = subprocess.run(["tar", "-C", str(tools), "-cf", "-"] + files, capture_output=True, check=True).stdout
+    subprocess.run(SSH + [host, "mkdir -p %s/tools && tar -C %s/tools -xf -" % (rd, rd)], input=tar, check=True)
+    subprocess.run(SSH + [host, "cat > %s/phys_request.json" % rd], input=Path(a.request).read_bytes(), check=True)
+    cmd = ("python3 -u -I %s/tools/physloop/actions/eco_reroute.py apply --local --request %s/phys_request.json --out %s/out --threads %d --mem %d"
+           " --end-iter %d --rungs %s%s" % (rd, rd, rd, a.threads, a.mem, a.end_iter, a.rungs, " --timing" if a.timing else ""))
+    # ot-run pins to the kit host: the routed database is host-local
+    rc = subprocess.run(SSH + ["-n", host, "cd %s && $HOME/.local/bin/ot-run --mem %d --threads %d --hosts $(hostname) --dir %s -- %s"
+                              % (rd, a.mem + 4, a.threads, rd, cmd)]).returncode
+    got = subprocess.run(SSH + ["-n", host, "cat %s/out/phys_response.json" % rd], capture_output=True)
+    if rc not in (0, 3) or got.returncode:
+        print("eco_reroute: remote apply on %s rc %s (%s)" % (host, rc, rd), file=sys.stderr)
+        return 2
+    resp = json.loads(got.stdout)
+    resp["remote"] = {"host": host, "dir": rd}
+    (out / "phys_response.json").write_text(json.dumps(resp, indent=1) + "\n")
+    return rc
+
+
 def cmd_apply(a):
     """the registry entry: one ECO ladder over the kit's routed database answers every DRC marker entry of the request"""
     req = json.loads(Path(a.request).read_text())
     out = Path(a.out).resolve()
     out.mkdir(parents=True, exist_ok=True)
+    host = "" if a.local else remote_host(req["kit"].get("host", ""))
+    if host:
+        return apply_remote(a, req, host, out)
     kdir = a.kit or req["kit"].get("dir") or ""
     found = kit_files(kdir) if kdir else ("", "", "")
     a.db = a.db or req["kit"].get("db") or found[0]
@@ -386,6 +427,7 @@ def main(argv=None):
     ap.add_argument("--threads", type=int, default=8)
     ap.add_argument("--mem", type=int, default=48)
     ap.add_argument("--timing", action="store_true")
+    ap.add_argument("--local", action="store_true", help="apply: this machine holds the kit (set by the remote form)")
     a = ap.parse_args(argv)
     if not (a.out if a.op == "apply" else a.work) or (a.op == "apply" and not a.request):
         ap.error("apply needs --request and --out; every other op needs --work")
