@@ -202,6 +202,14 @@ def view_registry(masters, units):
     return [e for m in want for e in _REGISTRY[m]]
 
 
+def file_sha(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 22), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
 def store_shas(store=None):
     """-> {sha256 of a stored 6_final.odb: its directory}"""
     store = Path(store or CORE_STORE)

@@ -213,3 +213,14 @@ def test_a_failing_exact_lookup_offers_nothing_and_raises_nothing(monkeypatch):
     monkeypatch.setattr(Q, "view_registry", boom)
     monkeypatch.setattr(Q.G, "mgd_hard_macros", lambda r: ["ot_core"])
     assert Q.exact_offer(dict(signoff={}, element="e"), []) == ([], {})
+
+
+def test_the_exact_build_in_the_core_store_is_offered(tmp_path, monkeypatch):
+    d = tmp_path / "store" / "ot_core__12345678"
+    d.mkdir(parents=True)
+    (d / "6_final.odb").write_bytes(b"far")
+    monkeypatch.setattr(Q, "CORE_STORE", tmp_path / "store")
+    monkeypatch.setattr(Q, "view_registry", lambda m, u: [])
+    monkeypatch.setattr(Q.G, "mgd_hard_macros", lambda r: ["ot_core"])
+    monkeypatch.setattr(VS, "possible", lambda m, reg, libs=None: [H(b"far")])
+    assert Q.exact_offer(dict(signoff={}, element="e"), [])[1] == {"ot_core__" + H(b"far"): str(d)}
