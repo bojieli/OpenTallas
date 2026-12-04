@@ -6930,7 +6930,11 @@
     "kv3_sys_c": "owner=KV-INT-R3 eta=2026-11-30 09:00 | SYSC-SEATKEY measured: gen_lint seat_miss FAIL, 8 UNKNOWN u_d2d_kv.u_core.u_reset_regions.rst_n[4]__rs* keys (REVIEW-NOW-KV relaunch 18:20); fix in the 11-30 09:00 compose. + owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted"
    },
    "launch_plan_review_required_prev_kvintr3_1129": true,
-   "tools_sha_sealed": "ffa76bf3fc1c"
+   "tools_sha_sealed": "ffa76bf3fc1c",
+   "event_pending": {
+    "event": "FAMILY-REDESIGN-HOLD-1203",
+    "since": 1796350445
+   }
   },
   "s81": {
    "enabled": true,
@@ -44320,6 +44324,10 @@
    },
    "hold_items_released_s81idle1203": {
     "gunit__t1": "released 12-03 18:01 PST S81-IDLE: lift term met: the private owner lane S81-ROWS-R2-OWNERLESS is dead (PARK-STALE 12-02), its gunit route4 kit never generated (logs dir only) and no gunit process is live; the delta is adopted (FormG2f/G2g 33aebeb712 carry the GUNIT rows, 42 types incl. gunit changed). No BAD review on the current block. | was: owner=S81-ROWS-R2-OWNERLESS eta=2026-12-02 04:00 [HOLDS-R2 12-01 18:45 PST re-own from stopped lane S81-OWNERLESS (was eta 2026-12-01 08:00): private builds of these types are live or counted (no KIT-WAVE duplicate), lift when the private owner reports or its delta is adopted] [S81-FORMG2, COORD relay 12-01 02:2x] live private build of this type (S81-OWNERLESS / S81-OWN lanes): no KIT-WAVE duplicate on FormG2c/d adoption. Lift: the private owner reports its verdict or its delta is adopted."
+   },
+   "event_pending": {
+    "event": "FAMILY-REDESIGN-HOLD-1203",
+    "since": 1796350445
    }
   },
   "s81_head": {
