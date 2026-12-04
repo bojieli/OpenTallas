@@ -435,7 +435,8 @@ def audit(units, rows, locations):
 
 def run_one(u, units):
     name = name_of(u)
-    missing = [t for t in TOOLS if not tool_src(t).is_file()]
+    # view_sources.py only adds flags and exact picks: a runner copy without it runs as before (older cron hand list)
+    missing = [t for t in TOOLS if t != "view_sources.py" and not tool_src(t).is_file()]
     if missing:
         raise SystemExit("merged_drc_queue: runner copy lacks %s (fetch every `tool-files` entry)" % " ".join(missing))
     macros = set(G.mgd_hard_macros(u["signoff"]))
@@ -445,6 +446,8 @@ def run_one(u, units):
     sh(HOST, "mkdir -p %s/{tool,out/cores,out/drc/%s,core}" % (WORK, name))
     for t in TOOLS:
         src = tool_src(t)
+        if not src.is_file():
+            continue
         dst = "%s/tool/%s" % (WORK, t)
         tmp = shlex.quote(dst + ".tmp." + uuid.uuid4().hex)          # a running record must never read a half-written tool
         sh(HOST, "cat > %s && mv -f %s %s" % (tmp, tmp, shlex.quote(dst)), src.read_text())

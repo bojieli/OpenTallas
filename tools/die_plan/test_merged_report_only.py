@@ -224,3 +224,18 @@ def test_the_exact_build_in_the_core_store_is_offered(tmp_path, monkeypatch):
     monkeypatch.setattr(Q.G, "mgd_hard_macros", lambda r: ["ot_core"])
     monkeypatch.setattr(VS, "possible", lambda m, reg, libs=None: [H(b"far")])
     assert Q.exact_offer(dict(signoff={}, element="e"), [])[1] == {"ot_core__" + H(b"far"): str(d)}
+
+
+def test_a_runner_copy_without_view_sources_still_runs(tmp_path, monkeypatch):
+    sent = []
+    real = Q.tool_src
+    monkeypatch.setattr(Q, "tool_src", lambda n: tmp_path / "absent" if n == "view_sources.py" else real(n))
+    monkeypatch.setattr(Q, "push", lambda *a: None)
+    monkeypatch.setattr(Q, "core_exports", lambda *a: {})
+    monkeypatch.setattr(Q, "exact_offer", lambda *a: ([], {}))
+    monkeypatch.setattr(Q, "note_tried", lambda *a: None)
+    monkeypatch.setattr(Q, "sh", lambda host, cmd, *a, **k: sent.append(cmd) or '{"verdict": "PASS"}')
+    monkeypatch.setattr(Q.subprocess, "run", lambda *a, **k: None)
+    monkeypatch.setattr(Q.G, "mgd_hard_macros", lambda r: ["ot_core"])
+    u = dict(die="d", element="e", odb_sha=A, dir=str(tmp_path), signoff={})
+    assert Q.run_one(u, [u])["verdict"] == "PASS" and not any("view_sources.py" in c for c in sent)
