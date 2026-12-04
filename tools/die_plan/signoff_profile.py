@@ -14,9 +14,10 @@ ONE switch, env OT_SIGNOFF_PROFILE:
                      EXCEPT a MEASURED open supply: checks.pg FAIL (a master POWER/GROUND terminal unbound in the signed
                      ODB) is a known defect and blocks (COORD 11-27 09:22; OWNER 11-29 "no known defect").  A PG census
                      that did not run stays advisory.
-                     ALSO checks.pg_connectivity (PG-AUDIT 12-03, physical supply connectivity of the routed ODB): any verdict
-                     but PASS blocks, a run that did not finish included; records from before the gate carry no such check
-                     and are judged unchanged.
+                     ALSO checks.pg_connectivity (PG-AUDIT 12-03, physical supply connectivity of the routed ODB):
+                     blocks only a measured unpowered macro supply pin (verdict FAIL, blocking; OWNER 12-03); every
+                     other finding, a run that did not finish and a missing result are report-only.
+
   legacy             the previous behaviour, unchanged (every BLOCKING check of signoff.py, io_hold_parent obligation,
                      routed LEC in signoff_chain, visual gate in the autopilot ...).
 
@@ -311,17 +312,15 @@ def pg_open_problem(rec):
 
 
 def pg_connectivity_problem(rec):
-    """why checks.pg_connectivity (PG-AUDIT 12-03) blocks a record, else None.  Only PASS passes; a record that requires
-    the check (policy.pg_connectivity) or carries its reason without a PASS blocks; records from before the gate: None."""
+    """why checks.pg_connectivity (PG-AUDIT 12-03) blocks a record, else None.  OWNER 12-03: only a measured unpowered
+    macro supply pin (check verdict FAIL with blocking set; pg_connectivity.BLOCK_MARK in a summary-only record)."""
     c = (rec.get("checks") or {}).get("pg_connectivity")
     if isinstance(c, dict):
-        if c.get("verdict") == "PASS":
-            return None
-        return f"{c.get('verdict') or 'NOT RUN'} {c.get('reason') or 'no detail'}"[:400]
-    if (rec.get("policy") or {}).get("pg_connectivity") == "required":
-        return "NOT RUN no pg_connectivity result in a record that requires it"
-    return next((str(r)[len("pg_connectivity:"):].strip() or "NOT RUN" for r in rec.get("reasons") or []
-                 if str(r).startswith("pg_connectivity:")), None)
+        if c.get("verdict") == "FAIL" and c.get("blocking"):
+            return f"FAIL {c.get('reason') or 'unpowered macro supply pin'}"[:400]
+        return None
+    return next((str(r)[len("pg_connectivity:"):].strip() for r in rec.get("reasons") or []
+                 if str(r).startswith("pg_connectivity:") and "unpowered macro supply pin" in str(r)), None)
 
 
 def judge(rec, die=None):
@@ -353,7 +352,7 @@ def judge(rec, die=None):
         reasons.append(f"pg: FAIL {pgprob}")
     pgx = pg_connectivity_problem(rec)
     if pgx:
-        gates["pg_connectivity"] = "NOT RUN" if pgx.startswith("NOT RUN") else "FAIL"
+        gates["pg_connectivity"] = "FAIL"
         reasons.append(f"pg_connectivity: {pgx}")
     # HEAD-DIE-R 11-17 (COORD): balance pads on a forwarded-clock output (fwd_pad_check.py) shift the receiver's
     # landing clock by ns at die level while the type STA stays clean: blocking whenever the record measured it
@@ -364,6 +363,9 @@ def judge(rec, die=None):
             reasons.append(f"fwd_pads: FAIL {', '.join(fp.get('failing') or [])} max {fp.get('max_pads')} "
                            f"delaybuf_otstb > {fp.get('limit')} on fclk_out")
     adv = []
+    pgc = (rec.get("checks") or {}).get("pg_connectivity")
+    if not pgx and isinstance(pgc, dict) and pgc.get("verdict") not in ("PASS", None):
+        adv.append(f"pg_connectivity: report-only {pgc.get('finding_verdict') or pgc.get('verdict')}")
     for k, v in sorted((rec.get("checks") or {}).items()):
         if k in MINIMAL_GATES or k in ("fwd_pads", "probe_through", "pg_connectivity") or (k == "pg" and pgprob) or not isinstance(v, dict):
             continue

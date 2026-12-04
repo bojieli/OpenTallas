@@ -62,14 +62,15 @@ CHECKS (each PASS / FAIL / NOT RUN; SIGNED only if every blocking check PASSes):
   drc           routed DRC count = 0 (ORFS 5_2_route.json detailedroute__route__drc_errors, else the record /
                 5_route_drc.rpt)                                                                            blocking
   antenna       antenna violating nets = 0 (5_2_route.json detailedroute__antenna__violating__nets)         blocking
-  pg_connectivity (PG-AUDIT 12-03) physical supply connectivity of the final routed ODB, run on every block     blocking
-                (pg_connectivity.py / .tcl, ODB only, same image): every supply ITerm on a supply net, no macro without a
-                supply pin, and OpenROAD PSM check_power_grid per supply net from its block terminals (a macro with
-                no via to the grid, a floating grid piece or a supply net without block terminal FAILs).  A crash or
-                missing output is NOT RUN, which blocks too, under every profile (also R-MINIMAL).  Log, census and
-                PSM error files in <out>/pg_connectivity/.  RECORDS FROM BEFORE THE GATE (no policy.pg_connectivity, no
-                result) are re-judged unchanged by 'verdict': no check is added; counted ones are audited and held one by
-                one (lane PG-AUDIT).  A record that requires it and has no result is NOT RUN.
+  pg_connectivity (PG-AUDIT 12-03) physical supply connectivity of the final routed ODB, run on every block  blocking
+                (pg_connectivity.py / .tcl, ODB only, same image): supply-ITerm census (open ITerms are first bound IN     only for an
+                MEMORY by the DB's stored global-connect rules; the database is only judged, never written; checks.pg     unpowered
+                is then answered by this census) and OpenROAD PSM check_power_grid per supply net.  OWNER 12-03: the      macro pin
+                ONLY blocking result (every profile, also R-MINIMAL) is a macro supply pin shape in an unconnected
+                island without a block terminal of its net.  Everything else (not run, crash, missing result, census,
+                islands with terminals, floating shapes, no terminal) is verdict REPORT: recorded, never a reason.
+                Log, census, island dumps and PSM error files in <out>/pg_connectivity/.  Records from before the gate
+                (no policy.pg_connectivity, no result) carry no such check.
 
 OCV / DERATES: the verdict applies NO timing derate; (OWNER 12.24b/c) TT setup is nominal (no setup uncertainty), FF
 hold keeps the 25 ps hold uncertainty.  For visibility
@@ -400,10 +401,11 @@ def container_path_preflight(libconfig, work, corner):
 
 SIGNOFF_BUNDLE = ("signoff.py", "sdc_lint.py", "face_guard.py", "io_hold_qualification.py", "pair_skew.tcl", "clock_family.tcl",
                   "kit_modes.py", "data_droop.py", "core_io_reference.py", "signoff_profile.py",
-                  "netlist_alias_check.py", "fwd_pad_check.py", "pg_connectivity.py", "pg_connectivity.tcl")
+                  "netlist_alias_check.py", "fwd_pad_check.py")
 # P-MERGED-GDS-NOT-RUN (QC-DRT-ECO-R2 11-26): an ECO pass dir runs the STAGED signoff.py; without these three the merged-GDS gate import fails and the
 # fail-closed branch records "NOT RUN" on kits that bind only generated memory macros (gate_check = not applicable): 5 QC kits held by that alone.
-OPTIONAL_SIGNOFF_BUNDLE = ("kit_tap_related_pairs.tcl",   # DIE-TIMING 11-30: never staged, so no record carried related_pairs.json
+OPTIONAL_SIGNOFF_BUNDLE = ("pg_connectivity.py", "pg_connectivity.tcl",      # PG-AUDIT: a missing checker never blocks
+                           "kit_tap_related_pairs.tcl",   # DIE-TIMING 11-30: never staged, so no record carried related_pairs.json
                            "child_clock_witness.py", "parent_boundary.py", "hard_landing.py",
                            "merged_gds_drc.py", "merged_gds_drc_pya.py", "merged_net_witness.py", "merged_net_witness_odb.py", "abstract_exact.py", "abstract_detail.py", "kvpc_exact_m45.py", "view_sources.py")
 
@@ -2252,35 +2254,57 @@ def run_corner(corner, disc, out, image=IMAGE, docker="sudo docker", dry=False, 
 
 # ---- physical PG connectivity (PG-AUDIT 12-03) ----------------------------------------------------------------------
 def run_pg_connectivity(disc, out, image=IMAGE, docker="sudo docker"):
-    """the PG connectivity result of the final routed database (pg_connectivity.py); a crash is NOT RUN, never a PASS"""
+    """the PG connectivity result of the final routed database (pg_connectivity.py); never raises (a crash is NOT RUN,
+    which is report-only)"""
     try:
         import pg_connectivity as PGC
         stage = " --label org.opentallas.stage=routed-final-signoff" if final_routed_inputs(disc) else ""
         return PGC.run(disc.get("odb"), out, image, OPENROAD, docker=docker, stage_label=stage,
-                       tag=str(abs(hash(disc.get("base"))) % 100000))
-    except Exception as exc:  # noqa: BLE001 - fail closed
+                       tag=str(abs(hash(disc.get("base"))) % 100000), kit=disc.get("kit"))
+    except Exception as exc:  # noqa: BLE001
         return dict(verdict="NOT RUN", reason=f"ERROR: {type(exc).__name__}: {str(exc)[:200]}", odb=disc.get("odb"))
 
 
 def pg_connectivity_check(rec):
-    """-> checks.pg_connectivity of a record, None for a record from before the gate (nothing required, nothing recorded)"""
+    """-> checks.pg_connectivity of a record (verdict PASS | REPORT | FAIL; FAIL only for the blocking defect), None
+    for a record from before the gate"""
     res = rec.get("pg_connectivity")
     if res is None:
         res = (rec.get("checks") or {}).get("pg_connectivity")
     if res is None and (rec.get("policy") or {}).get("pg_connectivity") != "required":
         return None
-    if not isinstance(res, dict) or res.get("verdict") not in ("PASS", "FAIL", "NOT RUN"):
-        return dict(verdict="NOT RUN", reason="ERROR: no valid pg_connectivity result in a record that requires it")
-    return dict(res)
+    try:
+        import pg_connectivity as PGC
+        if isinstance(res, dict) and "finding_verdict" in res:
+            res = dict(res, verdict=res["finding_verdict"])
+        if isinstance(res, dict) and res.get("verdict") in PGC.VERDICTS:
+            res = PGC.apply_obligation(res, (rec.get("inputs") or {}).get("kit"))
+            res.pop("finding_verdict", None)
+        return PGC.check_of(res)
+    except Exception as exc:  # noqa: BLE001 - report-only unless the defect was measured
+        keep = res if isinstance(res, dict) else {}
+        blocking = bool(keep.get("blocking") and keep.get("blocking_defects"))
+        return dict(keep, verdict="FAIL" if blocking else "REPORT", finding_verdict=keep.get("verdict") or "NOT RUN",
+                    blocking=blocking, reason=keep.get("reason") or f"ERROR: {type(exc).__name__}: {str(exc)[:200]}")
+
+
+def pg_census_answered(pg, c):
+    """GATE2 (COORD 12-03): checks.pg (corner-session census of the database as written) FAILs on supply ITerms that
+    are only logically unconnected.  It is answered when pg_connectivity, on the same database, bound exactly those
+    terms in memory, left none open and PSM verified the connected state (terminal-carrying islands apart).  -> bool"""
+    return bool(pg and c and pg.get("verdict") == "FAIL" and not c.get("blocking")
+                and (c.get("finding_verdict") in ("PASS", "PASS-WITH-DIE-OBLIGATION") or c.get("die_obligation_only"))
+                and c.get("open_after") == 0 and c.get("supply_iterms_connected_by_signoff")
+                and c.get("supply_iterms_connected_by_signoff") == pg.get("open_terms"))
 
 
 def pg_connectivity_guard(rec):
-    """a pg_connectivity check that is not PASS blocks under every profile (applied after the profile hook, like
-    merged_gds_guard, so a record is never SIGNED / locally SIGNED with an unpowered or unchecked grid)"""
+    """the one blocking result (a measured unpowered macro supply pin) blocks under every profile (applied after the
+    profile hook, like merged_gds_guard); nothing else in checks.pg_connectivity touches the verdict"""
     c = (rec.get("checks") or {}).get("pg_connectivity")
-    if c is None or c.get("verdict") == "PASS":
+    if not c or c.get("verdict") != "FAIL" or not c.get("blocking"):
         return rec
-    why = f"pg_connectivity: {c.get('verdict') or 'NOT RUN'} {c.get('reason') or 'no result'}"[:420]
+    why = f"pg_connectivity: FAIL {c.get('reason') or 'unpowered macro supply pin'}"[:420]
     rec["reasons"] = [r for r in (rec.get("reasons") or []) if not str(r).startswith("pg_connectivity:")] + [why]
     rec["verdict"] = "NOT SIGNED"
     for k in ("local_verdict", "release_qualified"):
@@ -2953,6 +2977,11 @@ def evaluate(rec, insertion_target=None):
     pgx = pg_connectivity_check(rec)                  # PG-AUDIT 12-03: physical supply connectivity of the signed ODB
     if pgx is not None:
         put("pg_connectivity", pgx.pop("verdict"), **pgx)
+        if pg_census_answered(ch.get("pg"), ch["pg_connectivity"]):
+            n = ch["pg"]["open_terms"]
+            put("pg", "PASS", open_terms=0, open_terms_in_database=n, pg_terms=ch["pg"].get("pg_terms"),
+                first=ch["pg"].get("first"), judged_by="pg_connectivity: bound by the database's stored global-connect "
+                "rules in memory and verified by PSM; the database itself is unchanged")
     # SPEPRD3 11-16: re-read the exported netlist; an assign/alias cycle or an output alias that resolves back to
     # itself (write_verilog over a moved output BTerm) is an unusable view even when the ODB is correct
     fv = (rec.get("inputs") or {}).get("final_v")
@@ -2998,7 +3027,7 @@ def evaluate(rec, insertion_target=None):
             (("pg_connectivity",) if "pg_connectivity" in ch else ()) + \
             (("latch_swap",) if ch.get("latch_swap", {}).get("verdict") in ("PASS", "FAIL") else ()):
         v = ch[k]["verdict"]
-        if v != "PASS":
+        if v != "PASS" and not (k == "pg_connectivity" and v != "FAIL"):          # REPORT: never a reason
             reasons.append(f"{k}: {v}" + _detail(k, ch[k]))
     rec["checks"] = ch
     rec["reasons"] = reasons

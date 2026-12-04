@@ -27,6 +27,14 @@ proc say {args} { puts "OT_ECO2 [expr {[clock seconds]-$::t0}]s [join $args]"; f
 set tools [env_or OT_ECO2_TOOLS [file dirname [info script]]]
 source [file join $tools clk_freeze.tcl]
 source [file join $tools eco_changes.tcl]
+source [file join $tools pg_connect.tcl]
+# PG-AUDIT/GATE2 12-03: cells this session creates (buffers, pads, fillers) get their supply ITerms bound by the
+# database's stored global-connect rules (dont_touch cells included) before every DB it writes; supply ITerms only,
+# no geometry change.  Never blocks the ECO (OWNER 12-03): what cannot be bound is reported; the sign-off judges.
+proc ot_eco2_pg {} {
+  if {![llength [[ord::get_db_block] getGlobalConnects]]} { say "pg: no stored global-connect rules"; return }
+  if {[catch {ot_pg_connect_all eco2; ot_pg_require_bound eco2} err]} { say "pg: WARNING $err" }
+}
 set out $::env(OT_ECO2_OUT)
 set_thread_count [env_or OT_ECO2_THREADS 8]
 
@@ -462,6 +470,7 @@ for {set ::round 1} {$::round <= $rounds} {incr ::round} {
   # rcx4: clk_freeze_check saw all 1497 clock wires changed with 0 kept nets re-routed); the finish extracts its own
   ot_eco2_seam_clear
   ot_eco2_seam_tip
+  ot_eco2_pg
   write_db $out/5_2_route.odb
   set ::db_written $::round
   # RCX of the routed DB (ORFS final_report form), then both scenes re-timed on it
@@ -485,6 +494,7 @@ if {[llength $::routed_measures] && [gate_worse [lindex $::routed_measures end] 
 }
 # a session that routed and re-extracted wrote its DB before the RCX (above); otherwise (no route / no RCX) write it now
 ot_eco2_seam_clear
+ot_eco2_pg
 if {![info exists ::db_written] || $::db_written != $::last_routed_round} {
   if {$::last_routed_round > 0} { ot_eco2_seam_tip }
   write_db $out/5_2_route.odb

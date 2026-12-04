@@ -28,6 +28,8 @@ TOOLS=${OT_ECO2_TOOLDIR:-$OUT/eco2_tools}; mkdir -p $TOOLS; TOOLS=$(cd $TOOLS &&
 [ "$HERE" = "$TOOLS" ] || cp --remove-destination $HERE/eco2_session.tcl $HERE/eco_changes.tcl $TOOLS/
 [ -f $HERE/../seam_tip_final.tcl ] && cp --remove-destination $HERE/../seam_tip_final.tcl $TOOLS/
 CF=${OT_ECO2_CLK_FREEZE:-$HERE/../clk_freeze.tcl}; cp --remove-destination $CF $TOOLS/clk_freeze.tcl
+PGCON=$HERE/pg_connect.tcl; [ -f $PGCON ] || PGCON=$HERE/../pg_connect.tcl
+[ "$PGCON" -ef $TOOLS/pg_connect.tcl ] || cp --remove-destination $PGCON $TOOLS/pg_connect.tcl
 SDCM=; SDCF=/base/4_cts.sdc
 # the kit sign-off's own per-corner sessions (constraint blocks) + SDC dirs
 SOM=(); for c in tt ff; do C=$(echo $c | tr a-z A-Z)

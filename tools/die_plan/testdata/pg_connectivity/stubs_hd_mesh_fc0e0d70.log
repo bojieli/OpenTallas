@@ -1,0 +1,8 @@
+PGCHK NET VDD POWER sshapes=1128378 bterms=1 iterms=2431467
+PGCHK NET VSS GROUND sshapes=1113355 bterms=1 iterms=2431467
+PGCHK INSTS total=2431467 macros=110 macros_without_supply_pin=0 open_macro_supply_iterms=0 open_stdcell_supply_iterms=0
+PGCHK PSM net=VDD mode=bterm rc=1 msg=PSM-0069
+PGCHK ISL net=VDD unconnected_shapes=1 unconnected_insts=0 dump=isl_VDD.tsv
+PGCHK PSM net=VSS mode=bterm rc=1 msg=PSM-0069
+PGCHK ISL net=VSS unconnected_shapes=1 unconnected_insts=0 dump=isl_VSS.tsv
+PGCHK VERDICT FAIL psm_VDD_unconnected,psm_VSS_unconnected

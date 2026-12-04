@@ -263,8 +263,8 @@ def iterate(n, src, root, kit, runner, so, mem, cpus, run=subprocess.call, image
         # the runner runs from the iteration's own copy: bash reads a script as it goes, so a tool update (rt/current
         # moving, a redeploy) under a multi-hour session would otherwise be read mid-run
         (d / "eco2_tools").mkdir(parents=True, exist_ok=True)
-        for f in (RUN_SH.name, "eco2_session.tcl", "eco_changes.tcl"):
-            shutil.copy2(HERE / f, d / "eco2_tools" / f)
+        for f in (RUN_SH.name, "eco2_session.tcl", "eco_changes.tcl", "../pg_connect.tcl"):
+            shutil.copy2(HERE / f, d / "eco2_tools" / Path(f).name)
         shutil.copy2(DIE_PLAN / "seam_tip_final.tcl", d / "eco2_tools" / "seam_tip_final.tcl")
         shutil.copy2(HERE.parent / "abut_nets.tcl", d / "eco2_tools" / "abut_nets.tcl")
         run_sh = d / "eco2_tools" / RUN_SH.name

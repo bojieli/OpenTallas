@@ -41,7 +41,9 @@ def compact(rec):
         v = (rec.get("checks") or {}).get(k)
         if isinstance(v, dict):
             ch[k] = {x: v.get(x) for x in ("verdict", "count", "wns_ps", "sdc_wns_ps", "port_only_needs_parent",
-                                           "violators") if x in v}
+                                           "violators", "blocking", "finding_verdict") if x in v}
+            if k == "pg_connectivity" and v.get("blocking"):
+                ch[k]["reason"] = str(v.get("reason"))[:300]
     return dict(verdict=rec.get("verdict"), local_verdict=rec.get("local_verdict"), name=rec.get("name"), probe=rec.get("probe"),
                 checks=ch, reasons=(rec.get("reasons") or [])[:12], route=rec.get("route") or {},
                 kit=(rec.get("inputs") or {}).get("kit"), base=(rec.get("inputs") or {}).get("base"),
