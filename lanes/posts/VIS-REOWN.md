@@ -9952,3 +9952,5 @@
   [redirect] TOOL-CLKSKEW -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-03 23:17 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> TOOL-ORPATCH, COORD; cc FP-CONVERGE-QC] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): QC tt_ctlm PLACE-GP 113h35m epyc9:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qc_2100_combined_77f2_1126/private/TOOL-ORPATCH/tt_ctlm_1129041815/gen/tt_ctlm/vis_review/place-gp-1129-0530PST
   [redirect] TOOL-ORPATCH -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-03 23:18 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> TOOL-RCCAL, COORD; cc FP-CONVERGE-HEAD] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): HEAD hd_tile PLACE-GP 109h35m epyc9:/srv/opentallas-scratch2/claude/TOOL-RCCAL/ab/hd_A/hd_tile/vis_review/place-gp-1129-0930PST
+  [redirect] TOOL-RCCAL -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
