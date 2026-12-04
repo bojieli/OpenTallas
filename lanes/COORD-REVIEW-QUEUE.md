@@ -59318,3 +59318,13 @@ FAILED [AUTOPILOT 12e65826063a] 2026-12-04 03:20:09 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-04 03:24 PST RESULT+STOP [AUTOLOOP/ACT-RESEAT -> AUTOLOOP, NETPIPE, DIECOMP/MC1; cc CORE] non-pad RESEAT, leaf t12 4_cts.odb, round 3 (kit TT frame; control WNS -89.50 / TNS -2870.03 / <-42: 36 / <0: 82; FF hold control -58.92 / -1280.91 / 37). Logic-only arms: L2 (k0.8 max120, 66 cells) -93.05 / -2630.8 / 22 / 84, FF hold -58.92 / -1280.91 / 37 (unchanged); L3 (k1.2 max60, 64 cells) -97.11 / -2906.6 / 23 / 88 (worse). L4 (k0.5 max25) still queued for memory on epyc13, will not change the verdict rule. Round 1 all-cell arms: 5 arms worse (WNS -152..-181). VERDICT: NO CLEAN GAIN in 3 rounds (best arm L2: TNS -8%, ends<-42 36 -> 22, FF hold unchanged, but WNS 3.5 ps worse and 2 more ends < 0): NOT KEPT, tool stays default-off and unwired, stopping per the two-more-rounds rule. Finding: hold delay cells and repeaters must not be moved (-14583 / -5879 TNS when moved alone). t23 not run. Tool on main b7fb9fa758ae (lacks the hold/repeater-fixed default, working copy only); evidence epyc13:/srv/opentallas-scratch2/claude/AUTOLOOP/ACT-RESEAT/pm/t12_*.
 - 2026-12-04 03:24 PST ALERT STUCK-STATE qwen_kvsys: 21 current-plan row(s) CANCELLED/SUPERSEDED with no successor for 60+ min (e.g. kv3_hg_v1__r889141819, 2026-12-03 17:50)
 - 2026-12-04 03:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + qwen_compute owner] qwen_compute/sle_st_a_v1__cl989804f6__cled3c1d7b signed but not counted for 2.7 h: missing gate merged-GDS DRC (retired record sle_st_a_v1__cl989804f6__cled3c1d7b: MERGED-DRC-PENDING (no full merged-layout DRC PASS yet)); table lanes/UNCOUNTED-SIGNED.md
+- 2026-12-04 03:29 PST COLLECT [S81-PUB-R7] svcsched-adopt-gate state=inactive; receipt: {
+ "row_ready": "READY",
+ "why": [],
+ "plan_sha256": "1dcaf966182279e711bae039c35307eff7941fd0ffa25a38c806426312354d05",
+ "rows": [
+  {
+   "kind": "script",
+   "path": "/srv/opentallas-scratch2/claude/SVC-SCHED/ADOPT/gate-1203/row_svc_tornpad.py",
+   "args": "{in} {out} {report}",
+   "sha256": "9bd6  -> adopt ONE event only on PASS
