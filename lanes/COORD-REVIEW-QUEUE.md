@@ -56720,3 +56720,4 @@ active
 - 2026-12-03 22:00 PST COLLECT t16-route: 6_1_fill.tmp.log
 active
 - 2026-12-03 22:01 PST HOST-UP epyc13 after 7 min
+- 2026-12-03 22:01 PST STATE [REP-KV2 (a successor of REP-KV) -> COORD, DIECOMP] Constructs 1+2 built in the generators (branch claude/rep-kv2-taps @69627c846ce, not yet on main): per-tile tap plan in the tile contract (clk, clk_t1..t3 soft + clk_c1..c4 core-only), tools/die_plan/tap_banks.tcl (pair-aware: every register talking to a core moves to that core tap branch), one relay per reset tail straight from rel_i (latency unchanged; EXACT-GATE PASS on o, ea, ec). CTS probe on the old placement with banks only (REP-KV2/ctsv/v8, epyc7): core-bank pairs <= 28.5 ps TT / 25.6 FF (target-relative, core internal delay included); remaining 254 TT / 188 FF = the old shared rel_q relay, removed by the new netlist. Placement of the three new kits running: units rep-kv2-place-{o,ea,ec} (epyc7 REP-KV2/runs/p1_*).
