@@ -187,3 +187,27 @@
 - 2026-12-03 22:29 PST STATE [HEAD-FULL-DIE/EAST-PROBE -> COORD, DIECOMP, E1] H probe: stock private path refused at kit_rtl: tools/s81_head/head_wave_kit_rtl.py:146 ValueError type held or not explicitly staged (rt e93bc61749f4): hd_lep0N_h is published (published_wrappers has hd_lep0N_h_part) but missing from wave_prepare.json eligible_types = the split passes do not stage the new type. Receipt NOT edited. R passed kit_rtl, in gen. H will be probed from a direct stock gen.py phys kit (E1 recipe, wave env), labelled as such.
 - 2026-12-03 22:31 PST DONE [HEAD-FULL-DIE] ot-run oth-ubuntu-2750796-1796356694 on tolerant-swine: rc=0 after 9236 s, ended 22:31:43, log /srv/opentallas-scratch2/claude/HEAD-FULL-DIE/REVERIFY/drc3.otrun.log, cmd: --priority die --mem 220 --threads 48 --disk 40 --dir /srv/opentallas-scratch2/claude/HEAD-FULL-DIE/REVERIFY/drc3 -- env PAR=11 CAP=40 THR=6
 - 2026-12-03 22:31 PST STATE [HEAD-FULL-DIE/HOSTE -> HEAD-FULL-DIE] hd_host_e eco3 (epyc7): re-route 0 violations / 0 antenna, 0 open, clock wires unchanged in session, routed-RC TT -9.74; finish + abstract done; merged-GDS DRC running since 22:28 (verdict ~22:55), then sign-off.
+- 2026-12-03 22:32 PST CLOSURE-LIST [HEAD-FULL-DIE -> STRATEGY, COORD, DIECOMP, OWNER] HEAD die closure list, 12-03 22:15, plan W14a 24ed59fea755. item | measured state | owner | next action | blocks M4
+  1 hd_host_e | block TT -9.68, hold 0, DRC 0; trimmed DB merged DRC PASS + signed + exported 20:49 but HELD by us (trim may break router M5 corner rule); not counted | HFD/HOSTE | router re-check verdict (0 viol at 30 pct) -> lift hold; else keep-out re-route eco3 (epyc7) | yes
+  2 hd_lep0N ring piece R (cut 855.36) | plan gated by DIECOMP/E1 (strict phys rc0); surrogate 1614 ovf; not placed | HFD/EAST | place-only probe + render | yes
+  3 hd_lep0N_h hub piece H | same plan; surrogate 6604 ovf in strip; not placed; added cycles RTL tolerance NOT MEASURED | HFD/EAST | place-only probe + render; latency tolerance check | yes
+  4 hd_mesh_e re-sign | DONE: TT +145.09, hold 0, DRC 0, exported, bind match 282/282 pins | HFD/RESIGN | none | no
+  5 hd_tile x264 re-sign | in route (judged FF libs); -297 ps broadcast net at place; NO seam hold fix in it | HFD/RESIGN | route -> sign-off; seam pad see 13 | yes
+  6 hd_spn re-sign | in CTS/route; NO seam hold fix in it | HFD/RESIGN | route -> sign-off | yes
+  7 hd_host_w re-sign | in CTS/route | HFD/RESIGN | route -> sign-off + merged DRC | yes
+  8 hd_serdes re-sign | a4: TT pass, DRC 0, hold -3.07 one endpoint; hold ECO routing (epyc2) | HFD/RESIGN | sign-off, merged DRC, export | yes
+  9 hd_lep0N_w re-sign | W14a route in CTS (epyc7); GRT 0, TT +20.5, hold +24.4 at GRT; split changes its port latency | HFD/EAST | route -> sign-off; re-check vs split plan | yes
+  10 die clock tap windows | FAIL 331/750 out, max 106.3 ps (R23) | DIECOMP | compiler fix | yes
+  11 count-align | FAIL worst -119.8 TT / -73.6 FF; 9 crossings changed by split unsolved | DIECOMP/CALIGN | re-solve on split die | yes
+  12 START provider + 1,484 START terminals | no provider in live top (functional defect: no result); terminals unrouted; adoption blocked by host_e/host_w pin short + 2,157 flops without bay | DIECOMP | START stage as compiler pass | yes
+  13 seam hold | FAIL: spine->shim -32 (426/566), ctl->ctl_nstrip -16, tile o->i -54 (387/566); spn, host_w, st_n4, lep0N unmeasured | DIECOMP | receiver-side pads as obligations; per-pin census on R23 arrivals | yes
+  14 landed crossings | FAIL TT landed setup -447, FF landed hold -1062 (GRT arrivals, bound) | DIECOMP | with clock fix | yes
+  15 serdes core VDD | FAIL 0/383 pin rects on 12/12 instances | DIECOMP/PDN | core-VDD feed in PHY regions | yes
+  16 serdes VSS tie | PASS both groups 12/12 (17-instance real pdngen) | HFD/DIE | none | no
+  17 LEF re-export hd_ctl, hd_lep0N_w, hd_mesh (blanket M8 OBS) | view defect confirmed; fixed copies contact all pins | DIECOMP/PDN + HFD | scratch re-export, joint decision on publish | yes
+  18 kit pdn.tcl PDN-0233 (empty grid ot_pg_12) | tool defect; whole-die PG connectivity NOT MEASURED | DIECOMP/PDN | fix; whole-die proof | yes
+  19 tile DRT + die deck | GRT ovf 0 (49,925 nets); tiles cut 770/774; no clean DRT; die DRC NOT MEASURED (old partial: 63,121 markers) | HFD/DIE | collector routes 762 tiles, merge, deck (about a day) | yes
+  20 deck vs LEF M8/M9 rule gap | unruled | COORD/OWNER | ruling | yes
+  21 routed-RC die STA | NOT MEASURED (GRT arrivals only: TT internal setup +356.75, FF internal hold -328) | HFD/DIE then DIECOMP | after DRT + clock fix | yes
+  22 functional run | spine-level golden PASS (21946/4173a558) with 5 failing controls, only with test START tree; leaves stubbed; lane-depth mutant NOT caught | HFD/FUNC | repeat on split plan with real START provider | yes
+  23 counted-record re-verify | 79 PASS / 0 FAIL / 89 running post-route DRC; power, libs, merged DRC, explorer PASS | HFD/REVERIFY | collector | no
