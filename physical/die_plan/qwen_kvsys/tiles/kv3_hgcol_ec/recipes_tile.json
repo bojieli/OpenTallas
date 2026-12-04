@@ -16,9 +16,9 @@
     "fk_e7_0_o",
     "fk_e7_1_o",
     "a_bt_i",
-    "a_be_i",
     "a_bt_o",
-    "a_be_o",
+    "a_be1_i",
+    "a_be1_o",
     "b_r1_i",
     "b_r1_o",
     "strap_hid"
@@ -46,6 +46,10 @@
    [
     "b_r0_i",
     "b_r0_o"
+   ],
+   [
+    "a_be0_i",
+    "a_be0_o"
    ]
   ]
  }

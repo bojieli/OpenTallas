@@ -31,8 +31,10 @@ module kv3_hgcol_ea #(
     output wire [15:0] a_ft5_o,
     input  wire [1558:0] a_bt_i,
     output wire [1558:0] a_bt_o,
-    input  wire [31:0] a_be_i,
-    output wire [31:0] a_be_o,
+    input  wire [15:0] a_be0_i,
+    input  wire [15:0] a_be1_i,
+    output wire [15:0] a_be0_o,
+    output wire [15:0] a_be1_o,
     input  wire [1056:0] b_ft6_i,
     output wire [1056:0] b_ft6_o,
     input  wire [34:0] b_r0_i,
@@ -326,7 +328,7 @@ module kv3_hgcol_ea #(
         .q(lk_head2_e0_g_front_0_u_front_c_in));
     ot_dp_lk #(.W(16)) u_lk_nk_head2_e0_g_front_0_u_front_e_in (
         .clk(clk),
-        .d(a_be_i[15:0]),
+        .d(a_be0_i[15:0]),
         .q(lk_head2_e0_g_front_0_u_front_e_in));
     ot_dp_lk #(.W(12)) u_lk_nk_head2_e0_g_front_0_u_front_lt_in (
         .clk(clk),
@@ -390,7 +392,7 @@ module kv3_hgcol_ea #(
         .q(lk_head2_e2_g_front_1_u_front_c_in));
     ot_dp_lk #(.W(16)) u_lk_nk_head2_e2_g_front_1_u_front_e_in (
         .clk(clk),
-        .d(a_be_i[15:0]),
+        .d(a_be0_i[15:0]),
         .q(lk_head2_e2_g_front_1_u_front_e_in));
     ot_dp_lk #(.W(12)) u_lk_nk_head2_e2_g_front_1_u_front_lt_in (
         .clk(clk),
@@ -438,7 +440,7 @@ module kv3_hgcol_ea #(
         .q(lk_head2_e4_g_front_3_u_front_c_in));
     ot_dp_lk #(.W(16)) u_lk_nk_head2_e4_g_front_3_u_front_e_in (
         .clk(clk),
-        .d(a_be_i[15:0]),
+        .d(a_be0_i[15:0]),
         .q(lk_head2_e4_g_front_3_u_front_e_in));
     ot_dp_lk #(.W(12)) u_lk_nk_head2_e4_g_front_3_u_front_lt_in (
         .clk(clk),
@@ -486,7 +488,7 @@ module kv3_hgcol_ea #(
         .q(lk_head2_e6_g_front_3_u_front_c_in));
     ot_dp_lk #(.W(16)) u_lk_nk_head2_e6_g_front_3_u_front_e_in (
         .clk(clk),
-        .d(a_be_i[15:0]),
+        .d(a_be0_i[15:0]),
         .q(lk_head2_e6_g_front_3_u_front_e_in));
     ot_dp_lk #(.W(12)) u_lk_nk_head2_e6_g_front_3_u_front_lt_in (
         .clk(clk),
@@ -749,9 +751,12 @@ module kv3_hgcol_ea #(
     (* keep *) reg [1558:0] a_bt_q;
     always @(posedge clk) a_bt_q <= a_bt_i;
     assign a_bt_o = a_bt_q;
-    (* keep *) reg [31:0] a_be_q;
-    always @(posedge clk) a_be_q <= a_be_i;
-    assign a_be_o = a_be_q;
+    (* keep *) reg [15:0] a_be0_q;
+    always @(posedge clk) a_be0_q <= a_be0_i;
+    assign a_be0_o = a_be0_q;
+    (* keep *) reg [15:0] a_be1_q;
+    always @(posedge clk) a_be1_q <= a_be1_i;
+    assign a_be1_o = a_be1_q;
     ot_dp_st #(.W(1056)) u_ft_b_ft6 (.clk(clk), .rst_n(rn_b_ft6), .d(b_ft6_i[1055:0]), .ea(b_ft6_i[1056]), .q(b_ft6_o[1055:0]), .eq(b_ft6_o[1056]));
     ot_dp_st #(.W(34)) u_ft_b_r1 (.clk(clk), .rst_n(rn_b_r1), .d(b_r1_i[33:0]), .ea(b_r1_i[34]), .q(b_r1_o[33:0]), .eq(b_r1_o[34]));
 endmodule

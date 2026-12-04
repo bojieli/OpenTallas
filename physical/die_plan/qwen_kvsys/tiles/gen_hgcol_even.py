@@ -106,6 +106,13 @@ def ports(var):
     return p
 
 
+def split_be(text_):
+    """a_be[31:0] -> a_be0 (bits 15:0) and a_be1 (31:16) in the emitted tile text / pin names"""
+    text_ = re.sub(r"\ba_be_([io])\[(\d+):(\d+)\]",
+                   lambda m: f"a_be{int(m.group(3)) // 16}_{m.group(1)}[{int(m.group(2)) % 16}:{int(m.group(3)) % 16}]", text_)
+    return re.sub(r"\ba_be_([io])\[(\d+)\]", lambda m: f"a_be{int(m.group(2)) // 16}_{m.group(1)}[{int(m.group(2)) % 16}]", text_)
+
+
 def build(insts, stm, widths, text, var, gold=False):
     v = VAR[var]
     head, far = v["head"], v["far"]
@@ -252,7 +259,18 @@ def tile_rtl(insts, stm, widths, text, var):
             s.append(f"    always @(posedge clk) {n}_q <= {n}_i;")
             s.append(f"    assign {n}_o = {n}_q;")
     s += ["endmodule", "`default_nettype wire", ""]
-    return "\n".join(s)
+    t = "\n".join(s)
+    for d in ("input", "output"):
+        x = d[0]
+        t, n = re.subn(rf"( *{d} +wire) \[31:0\] a_be_{x}\b", rf"\1 [15:0] a_be0_{x},\n\1 [15:0] a_be1_{x}", t)
+        assert n == 1, d
+    old = "    (* keep *) reg [31:0] a_be_q;\n    always @(posedge clk) a_be_q <= a_be_i;\n    assign a_be_o = a_be_q;"
+    assert old in t
+    t = t.replace(old, "\n".join(f"    (* keep *) reg [15:0] a_be{h}_q;\n    always @(posedge clk) a_be{h}_q <= a_be{h}_i;\n"
+                                 f"    assign a_be{h}_o = a_be{h}_q;" for h in (0, 1)))
+    t = split_be(t)
+    assert not re.search(r"\ba_be_[io]\b", t)
+    return t
 
 
 def gold_rtl(insts, stm, widths, text, var):
@@ -351,6 +369,9 @@ def tb_rtl(var):
              ", ".join([f".{n}({n})" for n, _, _ in ins] + [f".{n}({n}_g)" for n, _, _ in outs]) + ");")
     thr = []
     for n, w, ep, _ in THRU:
+        if n == "a_be":
+            thr += [".a_be0_i(a_be_i[15:0])", ".a_be1_i(a_be_i[31:16])", ".a_be0_o(a_be_o[15:0])", ".a_be1_o(a_be_o[31:16])"]
+            continue
         thr.append(f".{n}_i({n}_i)")
         thr.append(f".{n}_o({n}_o)")
     s.append(f"    {var} #(.MUT(MUT)) t (.clk(clk), .rel_i(rel_i), .strap_hid(strap_hid), " +
@@ -473,6 +494,12 @@ def main():
             decls[n] = [d, w - 1, 0]
             for b in range(w):
                 cls[n if w == 1 else f"{n}[{b}]"] = "clk" if n == "clk" else ("in" if d == "input" else "out")
+        for x in ("i", "o"):
+            del decls[f"a_be_{x}"]
+            for h in (0, 1):
+                decls[f"a_be{h}_{x}"] = ["input" if x == "i" else "output", 15, 0]
+        cls = {split_be(k): c for k, c in cls.items()}
+        pins = [dict(p, name=split_be(p["name"])) for p in pins]
         assert set(cls) == {p["name"] for p in pins}, sorted(set(cls) ^ {p["name"] for p in pins})[:10]
         (o / "pins.json").write_text(json.dumps(dict(schema="opentallas.die_plan.core_pins.v1", core=var, pins=pins)) + "\n")
         files += [o / "rtl/score4_src.sv"]
@@ -489,14 +516,15 @@ def main():
             partition_types=dict(kv3_hgcol=dict(hard_cores=[dict(inst="e", module=var, outline_um=[W, H],
                                                                   pins_file="pins.json")]))), indent=1) + "\n")
         own = "b_r0" if v["far"] else "b_r1"
-        timed = [f"fk_e{k}_{j}_o" for k in ODD for j in (0, 1)] + ["a_bt_i", "a_be_i", "a_bt_o", "a_be_o", f"{own}_i", f"{own}_o", "strap_hid"]
+        timed = [f"fk_e{k}_{j}_o" for k in ODD for j in (0, 1)] + ["a_bt_i", "a_bt_o", f"a_be{v['e_lo'] // 16}_i", f"a_be{v['e_lo'] // 16}_o", f"{own}_i", f"{own}_o", "strap_hid"]
         (o / "recipes_tile.json").write_text(json.dumps({
             "_default": {"util": 0.55, "sigmax": "M7", "face_flops": True},
             var: {"timed_face": {"buses": timed, "ruling": "REP-KV tile contract (owner-approved KV redesign 2026-12-03)",
                                  "reason": "front buses and the near/far result leave from signed-core / score port flops; the "
                                            "broadcast taps its own feed-through bus, so those rank pins share their input with the tap (rank + local tap / transparent-low latch "
                                            "into the core's input flop); the replaced bus input is unused; hid is a die strap"},
-                  "ft_pairs": [[f"{n}_i", f"{n}_o"] for n, _, _, _ in THRU if n not in (own, "a_bt", "a_be")]}}, indent=1) + "\n")
+                  "ft_pairs": [[f"{n}_i", f"{n}_o"] for n, _, _, _ in THRU if n not in (own, "a_bt", "a_be")] +
+                              [[f"a_be{1 - v['e_lo'] // 16}_i", f"a_be{1 - v['e_lo'] // 16}_o"]]}}, indent=1) + "\n")
         (o / "provenance.json").write_text(json.dumps(dict(plan_sha256=G.PLAN_SHA, wrapper_sha256=G.sha(wrap), head=head,
                                                            far=v["far"], flat_instances=len(select(insts, head))), indent=1) + "\n")
         print(var, json.dumps(dict(pins=len(pins), flat_instances=len(select(insts, head)), cores=sorted(ecores))))
