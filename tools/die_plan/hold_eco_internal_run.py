@@ -196,6 +196,53 @@ def supplied_room(tt_endpoints_tsv, rows, min_room_ps, hb4_tt_ps):
     return out
 
 
+EMPTY_TCL = r"""set blk [ord::get_db_block]
+set rows [dict create]; set tot 0
+foreach r [$blk getRows] { set bb [$r getBBox]; set sw [[$r getSite] getWidth]
+  dict lappend rows [$bb yMin] [list [$bb xMin] [$bb xMax] $sw]
+  set tot [expr {$tot + ([$bb xMax]-[$bb xMin])/$sw}] }
+set occ 0
+foreach i [$blk getInsts] { set m [$i getMaster]; if {[$m isBlock]} continue
+  set bb [$i getBBox]; set y [$bb yMin]; if {![dict exists $rows $y]} continue
+  set sw [lindex [lindex [dict get $rows $y] 0] 2]
+  set occ [expr {$occ + ([$bb xMax]-[$bb xMin])/$sw}] }
+"""
+FILL_CELLS_R = "FILLERxp5_ASAP7_75t_R FILLER_ASAP7_75t_R DECAPx1_ASAP7_75t_R DECAPx2_ASAP7_75t_R DECAPx4_ASAP7_75t_R DECAPx6_ASAP7_75t_R DECAPx10_ASAP7_75t_R"
+
+
+def empty_census_tcl(db):
+    """FILL-REFILL: print the empty row sites (site-exact, whole block) of a database; read-only"""
+    return "read_db %s\n%sputs \"EMPTY_SITES [expr {$tot-$occ}]\"\nexit\n" % (db, EMPTY_TCL)
+
+
+def refill_tcl(db, cells=FILL_CELLS_R, prefix="FILLER_ECO_"):
+    """FILL-REFILL: refill every empty row site of the routed ECO database with filler / decap cells (ORFS 6_1_fill's filler_placement)"""
+    return ("read_db %s\n%sputs \"EMPTY_SITES_BEFORE [expr {$tot-$occ}]\"\nfiller_placement -prefix %s {%s}\n%s"
+            "puts \"EMPTY_SITES_AFTER [expr {$tot-$occ}]\"\nwrite_db %s\nputs FILL_DONE\nexit\n") % (db, EMPTY_TCL, prefix, cells, EMPTY_TCL, db)
+
+
+def parse_sites(text, key):
+    import re
+    m = re.findall(r"^%s (\d+)" % key, text, re.M)
+    return int(m[-1]) if m else None
+
+
+def filler_removed(drv_log):
+    """the number of filler cells the insert removed (0 when none: no refill is needed)"""
+    import re
+    m = re.search(r"removed (\d+) filler cells", drv_log)
+    return int(m.group(1)) if m else 0
+
+
+def refill_verdict(input_empty, after_empty, tol=0):
+    """-> [] when the ECO left no more empty sites than its input database had, else the violation text"""
+    if input_empty is None or after_empty is None:
+        return ["filler refill produced no site census"]
+    if after_empty > input_empty + tol:
+        return ["empty row sites after the ECO %d > %d in the input database (removed fillers not refilled)" % (after_empty, input_empty)]
+    return []
+
+
 def libs_from_receipt(path):
     """(all liberty paths, the standard-cell ones) of a sign-off corner's libraries.json (the exact lists that corner was timed with)"""
     libs = [x["path"] for x in json.loads(Path(path).read_text())["libraries"]]
@@ -459,6 +506,24 @@ def main(argv=None):
         res["limits"]["violations"] = [msg]
         return finish(4, "REFUSED by limits: " + msg)
 
+    # 4b. FILL-REFILL (main, whenever the insert removed filler cells): refill the freed sites on the routed DB before sign-off
+    n_removed = filler_removed(drv_log)
+    res["filler_removed"] = n_removed
+    if n_removed:
+        for name, odb, src in (("fill_in", out / "in", "6_final.odb"), ("fill_out", out / "ins" / "route", "hei_routed.odb")):
+            (out / (name + ".tcl")).write_text(empty_census_tcl("/d/" + src) if name == "fill_in" else refill_tcl("/d/" + src))
+        def ora(tcl, dpath, ro):
+            return subprocess.run(["docker", "run", "--rm"] + user + ["-v", "%s:/d%s" % (dpath, ":ro" if ro else ""), "-v", "%s:/t.tcl:ro" % tcl,
+                                   a.image, OPENROAD, "-no_init", "-exit", "/t.tcl"], capture_output=True, text=True).stdout
+        txt_in = ora(out / "fill_in.tcl", out / "in", True)
+        txt_out = ora(out / "fill_out.tcl", out / "ins" / "route", False)
+        (out / "fill.log").write_text(txt_in + txt_out)
+        e_in, e_after = parse_sites(txt_in, "EMPTY_SITES"), parse_sites(txt_out, "EMPTY_SITES_AFTER")
+        res["fill"] = {"empty_sites_input": e_in, "empty_sites_before_refill": parse_sites(txt_out, "EMPTY_SITES_BEFORE"), "empty_sites_after": e_after}
+        fv = refill_verdict(e_in, e_after) if "FILL_DONE" in txt_out else ["filler refill did not finish (fill.log)"]
+        if fv:
+            res["limits"]["violations"] = fv
+            return finish(4, "REFUSED: " + "; ".join(fv))
     # 5. final sign-off on the re-routed DB
     sr = out / "so_run"
     b2 = sr / "results" / base.parent.parent.name / base.parent.name / "base"
