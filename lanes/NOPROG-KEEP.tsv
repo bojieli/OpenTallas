@@ -21,3 +21,5 @@ qwen_compute.t.slw_hc2__cla3497502__cldc737267	FLOW-OPS-R2	same job (type ident)
 kv3_hgi_1124155644	KV-OWN-RSTREACH	combined HEADLEG2+HGI-LEAF ship form; noprog cancelled GRT 3x while converging (COORD ruling 11-24)
 kv3_hgi_v2__cl2862d491_1124155702	KV-OWN-RSTREACH	combined hgi_v2 ship form (COORD ruling 11-24 19:5x)
 #RETIRED kv3_hgi_1124155644	KV-ALLFIX	COORD FLOW-0930 K-05 (11-25 09:30 PST) ordered cancel over this KEEP; kit ended DRT-0255 17:22 UTC, ot-run --cancel found nothing left; the KEEP row above is retired (delete it)
+qwen_compute_qc_r002m_1201_ttclk/items/slw_su_l1__clcc9d0155/attempt_5/	QC-FIX	FABLE-REVIEW 12-03: DRT at 2 markers, let DRT end so the DRC-seeded eco2 has a routed DB
+qwen_compute_qc_r002m_1201_ttclk/items/sle_st_a_v2__pv4242de79/attempt_3/	QC-FIX	FABLE-REVIEW 12-03: DRT at 6 violations (a10 was SIGTERMed), let DRT END so the residue can be route-ECOed
