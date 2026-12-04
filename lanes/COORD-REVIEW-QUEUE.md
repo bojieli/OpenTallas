@@ -61473,3 +61473,4 @@ FAILED [AUTOPILOT 38aaefc37d64] 2026-12-04 11:12:01 PST AUTOPILOT -> KIT-WAVE-3:
   [redirect] TOOL-AB -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-04 11:20 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> TOOL-CLKSKEW, COORD; cc FP-CONVERGE-KV] 2 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): KV A PLACE-GP 126h35m epyc9:/srv/opentallas-scratch2/claude/TOOL-CLKSKEW/ab/A/kv3_pv_v4/vis_review/place-gp-1129-0430PST | KV B PLACE-GP 125h05m epyc9:/srv/opentallas-scratch2/claude/TOOL-CLKSKEW/ab/B/kv3_pv_v4/vis_review/place-gp-1129-0600PST
   [redirect] TOOL-CLKSKEW -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-04 11:20 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: S81 svc_hi_dsdv_svc_rs__t4 PLACE-GP owner REDESIGN-SVC (65 min since queued, intel2). 
