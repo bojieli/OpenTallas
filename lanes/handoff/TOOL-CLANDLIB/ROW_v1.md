@@ -9,7 +9,7 @@ Machine tables beside this file: ROW_v1.tsv (all 88 live cland masters), COUNTED
 Per master in ROW_v1.tsv (part a-RECUT): old/new TT/FF lib sha256, routed ODB + SPEF sha256 and location, view sign-off record, fclk insertion TT/FF, new lib paths.
 Verified 12-03 by hashing the files: old = bytes in the live wave view dirs (QC also = prov_view_sources dirs), new = census files, QC ODB+SPEF on AGIdock,
 KV ODB+SPEF in the epyc8 kit dirs (KV ODB has no AGIdock copy; keep epyc8 fable-fix-kv-hub/r3/rk until published; rtx-pro copy per INDEX not checked). 0 mismatches with the census TSVs.
-New libs live in intel2:/srv/opentallas-scratch2/claude/TOOL-CLANDLIB/census-{kv/newlibs,qc/corr}/ (ot-hold 168 h from 12-03; renew until published).
+New libs live in intel2:/srv/opentallas-scratch2/claude/TOOL-CLANDLIB/census-{kv/newlibs,qc/corr}/ (ot-hold lease only to 12-04 18:23 PST, 24 h cap; durable copies of all 28 beside this file in newlibs/*.lib.gz, gunzip and check the sha).
 
 ### Files a publisher replaces (none of these view dirs is on main; they exist in the wave trees)
 - wave source tree (in a new sealed snapshot, never in place in the sealed one): <wave_view_dir>/<m>_tt.lib and _ff.lib (ROW_v1.tsv column wave_view_dir)
@@ -22,7 +22,11 @@ New libs live in intel2:/srv/opentallas-scratch2/claude/TOOL-CLANDLIB/census-{kv
   A lib-only swap is therefore invisible to block identity: no row is relaunched or re-checked by itself. The publisher must name the touched types below. Wave probe prov_deps has no item on these 14 today.
 - NEW view dir paths (tried as <dir>_fclk1203): block + norm sha change for QC 21 items (11 user types + 10 core items) and KV 7 (3 user types + 4 cores); die_ctx unchanged;
   gate_scope touched QC 11 / KV 3 types (neighbours 58 / 11). This moves the counted users off their current-plan block, so it risks the current-plan count.
-@PRE@
+- Stock PRE-DIFF (plan_gate_pre.py check --tier block --base, rt 41d42dad56ae; candidate = symlink overlay of the live tree with only the TT/FF libs swapped, hub row/ov_{qc,kv} on epyc7):
+  QC PASS, all classes, findings 0 / new 0 / inherited 0 (685 s). KV PASS on rt_launch_tree.sh launch trees with OT_PRE_INPUT_STOP=0, findings 0 / new 0 (183 s).
+  (Two earlier KV attempts are not evidence: bare rt tools on the wave tree stopped at inherited SCHEMA input findings; the wave tree's own tool has no --tier.)
+- KV publisher MUST regenerate the 4 clock_contract.json: they pin the OLD TT lib sha (view_lib_sha256), so with the new libs PRE CORETAPMEAN only LISTs "4 core view(s) ... carry no measured mean, not judged" (selected liberty does not match clock contract). PRE-DIFF does not count that LIST line.
+- Not run: strict bind / LATCHECK / publish gate on the swapped views, die STA, merged DRC (LEF and layout unchanged).
 
 ### Touched user types in the live plans
 - QC (11): counted, re-timed: sle_st_a_v1__cl67389ecd, sle_st_a_v1__cl989804f6__cl18eece69, sle_st_a_v2__pv30dda31f__pv88773f93, sle_st_a_v2__pv30dda31f__pvd2ec7769, slw_st_a_v1__clb036e152, slw_st_a_v1__clfc5867a6__pvdf8e5ca4, slw_st_a_v1__clfc5867a6__pvf82a6c28, slw_st_a_v2__cl9f076a5c.
