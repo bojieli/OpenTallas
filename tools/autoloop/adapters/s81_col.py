@@ -161,6 +161,11 @@ def apply(a):
                 '--map', os.path.join(rel, 'map.json')]
         r = subprocess.run([sys.executable, TOOL] + argv, cwd=a.root, capture_output=True, text=True)
         open(os.path.join(a.out, 'generator.log'), 'w').write(r.stdout + r.stderr)
+        if r.returncode != 0 and 'StageError' not in r.stdout + r.stderr:
+            # not a refusal of the cut: the generator itself could not run (e.g. inputs missing from a sparse checkout)
+            sys.stderr.write((r.stdout + r.stderr)[-2000:])
+            raise SystemExit('s81_col: generator tool error (rc %d), no response written; log %s'
+                             % (r.returncode, os.path.join(a.out, 'generator.log')))
         if r.returncode != 0:
             tail = (r.stdout + r.stderr).strip().splitlines()[-1:] or ['']
             for rid in per:
