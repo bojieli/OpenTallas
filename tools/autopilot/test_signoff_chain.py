@@ -241,7 +241,8 @@ class ChainTest(unittest.TestCase):
         self.assertEqual(continue_kit(k, "runner.sh", "route", 48, 8, run), 1)
         rec = json.loads(max(k.glob("autopilot_chain*.json")).read_text())
         self.assertEqual(rec["verdict"], "NOT_SIGNED")
-        self.assertIn("pg=NOT RUN", rec["reason"])
+        self.assertIn("drv=", rec["reason"])
+        self.assertNotIn("pg=", rec["reason"])
         self.assertFalse(any("--netlist" in c for c in calls))
 
 

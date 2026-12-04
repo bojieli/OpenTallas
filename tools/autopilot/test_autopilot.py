@@ -448,11 +448,10 @@ class TestClassify(Base):
     def test_signed(self):
         self.assertEqual(self.ap.classify(so("SIGNED", 1, 1, ()), {"exit": 0})[0], "SIGNED")
 
-    def test_signed_needs_pg_census(self):
-        # FLOW 10-26: a kit signoff.py without the PG census (or with open supply terminals) is not a sign-off
-        for pg in (None, "NOT RUN", "FAIL"):
-            self.assertEqual(self.ap.classify(so("SIGNED", 1, 1, (), pg=pg), {"exit": 0})[:2], ("STRUCTURAL", "pg-unbound"), pg)
-        self.assertEqual(self.ap.classify(so("NOT SIGNED", 1, 1, ("pg",), pg="FAIL"), {})[0], "STRUCTURAL")
+    def test_signed_does_not_need_pg_census(self):
+        # COORD 12-03: the supply-binding census is report-only
+        for pg in (None, "NOT RUN", "REPORT", "FAIL"):
+            self.assertEqual(self.ap.classify(so("SIGNED", 1, 1, (), pg=pg), {"exit": 0})[0], "SIGNED", pg)
 
     def test_near_miss_hold(self):
         self.assertEqual(self.ap.classify(so(ff=-29.9), {"exit": 0})[0], "NEAR-MISS")

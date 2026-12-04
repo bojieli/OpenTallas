@@ -11,9 +11,7 @@ ONE switch, env OT_SIGNOFF_PROFILE:
                      everything else (LEC pre/post, antenna, DRV slew/cap/fanout, clock insertion band, sdc_lint,
                      face_guard, G0/G0C, preflight, visual verdict, io_hold_parent receipts, kit-window
                      contract, no-blind-retry, route-hold / visual-wait states) is ADVISORY: reported, never blocking.
-                     EXCEPT a MEASURED open supply: checks.pg FAIL (a master POWER/GROUND terminal unbound in the signed
-                     ODB) is a known defect and blocks (COORD 11-27 09:22; OWNER 11-29 "no known defect").  A PG census
-                     that did not run stays advisory.
+                     checks.pg (supply-binding census of the corner sessions) is advisory too (COORD 12-03).
                      ALSO checks.pg_connectivity (PG-AUDIT 12-03, physical supply connectivity of the routed ODB):
                      blocks only a measured unpowered macro supply pin (verdict FAIL, blocking; OWNER 12-03); every
                      other finding, a run that did not finish and a missing result are report-only.
@@ -301,16 +299,6 @@ def probe_signoff(rec):
             or any(str(reason).startswith("probe_through: FAIL") for reason in rec.get("reasons") or []))
 
 
-def pg_open_problem(rec):
-    """the reason a record has a MEASURED open supply, else None (census absent / NOT RUN is not a measurement)"""
-    pg = (rec.get("checks") or {}).get("pg")
-    if isinstance(pg, dict) and pg.get("verdict") == "FAIL":
-        n = pg.get("open_terms")
-        return "open supply terminals" + ("" if n is None else f" {n}") + (f" first {pg['first']}" if pg.get("first") else "")
-    return next((str(r)[len("pg: FAIL"):].strip() or "open supply terminals" for r in rec.get("reasons") or []
-                 if str(r).startswith("pg: FAIL")), None)
-
-
 def pg_connectivity_problem(rec):
     """why checks.pg_connectivity (PG-AUDIT 12-03) blocks a record, else None.  OWNER 12-03: only a measured unpowered
     macro supply pin (check verdict FAIL with blocking set; pg_connectivity.BLOCK_MARK in a summary-only record)."""
@@ -346,10 +334,6 @@ def judge(rec, die=None):
                                                             + (f"at signed period {sp:g} ps" if sp is not None else f"(P_die {die_period_ps(die):g} ps)")))
     if gates["hold_ff"] != "PASS":
         reasons.append(f"hold_ff: {gates['hold_ff']}" + ("" if ff is None else f" WNS {ff:+.2f} ps < {HOLD_MIN_PS:g}"))
-    pgprob = pg_open_problem(rec)
-    if pgprob:
-        gates["pg"] = "FAIL"
-        reasons.append(f"pg: FAIL {pgprob}")
     pgx = pg_connectivity_problem(rec)
     if pgx:
         gates["pg_connectivity"] = "FAIL"
@@ -366,14 +350,18 @@ def judge(rec, die=None):
     pgc = (rec.get("checks") or {}).get("pg_connectivity")
     if not pgx and isinstance(pgc, dict) and pgc.get("verdict") not in ("PASS", None):
         adv.append(f"pg_connectivity: report-only {pgc.get('finding_verdict') or pgc.get('verdict')}")
+    census = (rec.get("checks") or {}).get("pg")
+    if isinstance(census, dict) and census.get("verdict") == "REPORT":
+        n = census.get("open_terms")
+        adv.append(f"pg: report-only {census.get('finding_verdict')}" + ("" if n is None else f" open_terms {n}"))
     for k, v in sorted((rec.get("checks") or {}).items()):
-        if k in MINIMAL_GATES or k in ("fwd_pads", "probe_through", "pg_connectivity") or (k == "pg" and pgprob) or not isinstance(v, dict):
+        if k in MINIMAL_GATES or k in ("fwd_pads", "probe_through", "pg_connectivity") or not isinstance(v, dict):
             continue
         if v.get("verdict") not in ("PASS", "REPORT", "WARN", None):
             adv.append(f"{k}: {v.get('verdict')}")
     for r in rec.get("reasons") or []:          # summary-only records (autopilot job 'signoff')
         k = str(r).split(":", 1)[0]
-        if k not in MINIMAL_GATES and k not in ("probe_through", "pg_connectivity") and not (k == "pg" and pgprob) and not any(a.startswith(k + ":") for a in adv):
+        if k not in MINIMAL_GATES and k not in ("probe_through", "pg_connectivity") and not any(a.startswith(k + ":") for a in adv):
             adv.append(str(r)[:160])
     if probe_signoff(rec):      # OWNER rule 11-29 ~22:20: probe-through is metadata, it no longer excludes a record
         adv.append("probe_through: probe-through kit (metadata)")

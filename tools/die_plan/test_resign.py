@@ -199,7 +199,7 @@ def test_auto_is_stricter(env, case):
     elif case == 'gate_fail':
         rec['checks'] = dict(GATES, hold_ff={'verdict': 'FAIL'})
     elif case == 'gate_missing':
-        rec['checks'] = {k: v for k, v in GATES.items() if k != 'pg'}
+        rec['checks'] = {k: v for k, v in GATES.items() if k != 'drc'}
     so.write_text(json.dumps(rec))
     lec = Path(env['d'], 'lec', 'lec.json')
     if case == 'not_shown':

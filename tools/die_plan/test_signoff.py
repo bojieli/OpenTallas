@@ -476,19 +476,19 @@ def test_ff_bound_ps_cli_requires_bound_ff_and_contract():
         assert e.value.code == 2
 
 
-def test_pg_census_blocks():
-    # FLOW 10-26: supply terminals of the signed ODB (s8b d73a0fbb938f: 216 open on dont_touch spine buffers)
+def test_pg_census_is_report_only():
+    # FLOW 10-26 census; COORD 12-03: open or unmeasured supply terms are recorded, never a reason
     rec = signoff.evaluate(record())
     assert rec["checks"]["pg"]["verdict"] == "PASS" and rec["checks"]["pg"]["pg_terms"] == 2000
     rec = signoff.evaluate(record(pg_open=216))
-    assert rec["verdict"] == "NOT SIGNED" and rec["checks"]["pg"]["verdict"] == "FAIL"
-    assert rec["checks"]["pg"]["open_terms"] == 216 and rec["checks"]["pg"]["first"] == "u1/VDD"
-    assert any(r.startswith("pg: FAIL 216 of 2000") for r in rec["reasons"])
+    assert rec["verdict"] == "SIGNED" and not rec["reasons"]
+    c = rec["checks"]["pg"]
+    assert (c["verdict"], c["finding_verdict"], c["open_terms"], c["first"]) == ("REPORT", "FAIL", 216, "u1/VDD")
     rec = record()
     for c in rec["corners"].values():
         c["pg_open"] = c["pg_terms"] = None              # older session text without the census
     rec = signoff.evaluate(rec)
-    assert rec["verdict"] == "NOT SIGNED" and rec["checks"]["pg"]["verdict"] == "NOT RUN"
+    assert rec["verdict"] == "SIGNED" and rec["checks"]["pg"]["finding_verdict"] == "NOT RUN"
 
 
 def test_pg_census_in_session_after_read_db():

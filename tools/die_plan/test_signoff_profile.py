@@ -289,18 +289,13 @@ def test_native_generated_clock_cannot_replace_the_measured_primary():
     assert SP.judge(row)["verdict"] == "NOT SIGNED"
 
 
-def test_measured_open_supply_blocks_unrun_census_does_not():
-    # P-PG-OPEN-INSERTED-CELLS: hd_tile eco 11-24 signed minimal with 1545410 unbound PG terminals (fillers after the ECO)
-    bad = rec(extra=dict(pg=dict(verdict="FAIL", open_terms=1545410, pg_terms=1807102, first="FILLER_1_1/VDD")))
-    j = SP.judge(bad)
-    assert j["verdict"] == "NOT SIGNED" and j["gates"]["pg"] == "FAIL"
-    assert j["reasons"] == ["pg: FAIL open supply terminals 1545410 first FILLER_1_1/VDD"]
-    assert not any(a.startswith("pg:") for a in j["advisories"])
-    SP.apply(bad)
-    assert bad["verdict"] == "NOT SIGNED"
-    assert SP.judge(bad)["verdict"] == "NOT SIGNED"                       # re-judging an applied record holds
-    for pg in (dict(verdict="PASS", open_terms=0), dict(verdict="NOT RUN")):
-        assert SP.judge(rec(extra=dict(pg=pg)))["verdict"] == "SIGNED"
+def test_open_supply_terminals_are_report_only():
+    # COORD 12-03: the supply-binding census never blocks, measured or not
+    for pg in (dict(verdict="FAIL", open_terms=1545410, first="FILLER_1_1/VDD"),
+               dict(verdict="REPORT", finding_verdict="FAIL", open_terms=4), dict(verdict="NOT RUN"), dict(verdict="PASS")):
+        j = SP.judge(rec(extra=dict(pg=pg)))
+        assert j["verdict"] == "SIGNED" and "pg" not in j["gates"] and not j["reasons"]
+        assert any(a.startswith("pg:") for a in j["advisories"]) == (pg["verdict"] != "PASS")
     summary = dict(drc=0, tt_wns=1.0, reasons=["pg: FAIL open_terms 2"],
                    internal_hold=dict(schema="opentallas.internal_ff_hold.v1", complete=True, wns_ps=0.0, violators=0))
-    assert SP.judge(summary)["verdict"] == "NOT SIGNED"
+    assert SP.judge(summary)["verdict"] == "SIGNED"

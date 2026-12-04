@@ -328,7 +328,31 @@ def test_census_only_db_passes_after_global_connect_with_both_numbers(monkeypatc
 @pytest.mark.parametrize("open_terms", [121, 123])
 def test_corner_census_is_only_answered_for_exactly_the_connected_terms(open_terms):
     rec = signoff.evaluate(census_record(PGC.parse(CAP_LD, 0), open_terms))
-    assert rec["verdict"] == "NOT SIGNED" and rec["checks"]["pg"]["verdict"] == "FAIL"
+    c = rec["checks"]["pg"]
+    assert rec["verdict"] == "SIGNED" and (c["verdict"], c["finding_verdict"]) == ("REPORT", "FAIL")
+
+
+@pytest.mark.parametrize("profile", ["minimal", "legacy"])
+def test_census_only_without_pg_connectivity_leaves_the_verdict(monkeypatch, profile):
+    monkeypatch.setenv("OT_SIGNOFF_PROFILE", profile)
+    base = signoff.evaluate(record())["verdict"]
+    rec = census_record(None, 122)                       # required, but no result at all
+    del rec["policy"]["pg_connectivity"]                 # and a record from before the gate
+    for r in (rec, census_record(None, 122)):
+        r = signoff.evaluate(r)
+        assert r["verdict"] == base == "SIGNED" and not r["reasons"]
+        assert r["checks"]["pg"]["open_terms"] == 122 and r["checks"]["pg"]["verdict"] == "REPORT"
+        j = SP.judge(r)
+        assert j["verdict"] == "SIGNED" and any(a.startswith("pg: report-only FAIL open_terms 122") for a in j["advisories"])
+
+
+def test_run_records_why_a_missing_checker_did_not_run(tmp_path, monkeypatch):
+    monkeypatch.setitem(sys.modules, "pg_connectivity", None)           # import fails, as in a bundle without it
+    r = signoff.run_pg_connectivity(dict(odb=str(tmp_path / "x.odb"), base=str(tmp_path)), tmp_path / "out")
+    assert r["verdict"] == "NOT RUN" and "pg_connectivity" in r["reason"]
+    rec = signoff.evaluate(new_record(r))
+    c = rec["checks"]["pg_connectivity"]
+    assert rec["verdict"] == "SIGNED" and c["verdict"] == "REPORT" and c["reason"] == r["reason"]
 
 
 @pytest.mark.parametrize("old,new,reason", [
@@ -341,7 +365,7 @@ def test_census_findings_are_report_only_and_do_not_answer_the_corner_census(old
     assert r["verdict"] == "FAIL" and reason in r["reason"] and not r["blocking"]
     info_only(signoff.evaluate(new_record(r)), "FAIL")
     rec = signoff.evaluate(census_record(r, 122))                  # checks.pg (FLOW 10-26) is its own, older gate
-    assert rec["checks"]["pg"]["verdict"] == "FAIL" and not pg_reasons(rec)
+    assert rec["checks"]["pg"]["finding_verdict"] == "FAIL" and rec["verdict"] == "SIGNED" and not rec["reasons"]
 
 
 def test_inconsistent_connect_line_never_passes():
