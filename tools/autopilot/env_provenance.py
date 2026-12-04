@@ -33,9 +33,9 @@ Refusals (only while the kit has no 3_place.odb: a kit already past place gets a
     "read by nothing".  A knob gen_phys TRANSLATES into another config line (gen_phys.ENV_CONFIG_FORMS: OT_GRT_CONG_ITERS ->
     GLOBAL_ROUTE_ARGS ... -congestion_iterations N) is checked in that form first: line present (or a no-op value) = consumed,
     line missing = FAIL.  Keys consumed elsewhere by design are declared in the spec (ab.env_only = [...]); run-item prints the verdict.
-source "tile-spec" (REDESIGN-COL 12-03): a hand-composed tile kit (no bind, not a wave die item).  The record names a reference
-WAVE kit record {reference: {file, sha256}}; its wave_env must be exactly that record's env, env may differ only on plan-derived
-or declared A/B keys, gen_args differences need gen_args_why.  Anything else is refused like a hand-built kit.
+source "tile-spec" (REDESIGN-COL 12-03): a hand-composed tile kit (no bind, not a wave die item), judged against a REAL wave
+kit record (tile_spec_reference): env may differ only on PLAN_DERIVED_KEYS or declared A/B keys, every config.mk OT_* export
+that differs from the reference kit needs a config_diff reason, gen_args differences need gen_args_why.
 Only exit 14 refuses; a crash of this checker (any other rc) never stops the kit.
 """
 import base64
@@ -213,13 +213,13 @@ def judge(rec, config_text, placed=False, kit_path=""):
         return _soft(placed, [why])
     src = rec.get("source")
     if src == "tile-spec":                               # REDESIGN-COL: hand-composed tile kit, judged against a pinned wave kit record
-        why = tile_spec_reference(rec)
+        why = tile_spec_reference(rec, config_text)
         if why:
             return _soft(placed, [f"ENV-PROVENANCE FAIL: tile-spec: {why}"])
     if src not in ("wave", "private-spec", "tile-spec"):
         return _soft(placed, [f"ENV-PROVENANCE FAIL: source {src!r}: run-item on a spec that is neither a wave attempt nor a private-spec output "
                               f"(a copied spec.json carries an old env); make one with `kit_wave.py private-spec`"])
-    allowed = set(PLAN_DERIVED_KEYS) | set(rec.get("plan_derived") or [])
+    allowed = set(PLAN_DERIVED_KEYS) | (set() if src == "tile-spec" else set(rec.get("plan_derived") or []))
     ab = rec.get("ab") or {}
     ab_keys = set(ab.get("keys") or [])
     if ab_keys and not str(ab.get("why") or "").strip():
@@ -265,11 +265,15 @@ def judge(rec, config_text, placed=False, kit_path=""):
     return True, lines
 
 
-def tile_spec_reference(rec):
-    """'' when rec['wave_env'] is exactly the env of the wave record named by rec['reference'] = {file, sha256}, that record
-    is a wave record, and every declared env difference carries a reason; else why not.  gen_args differences must be listed."""
+def tile_spec_reference(rec, config_text):
+    """'' when the tile-spec record is judged against a REAL wave kit record; else why not.
+    reference = {file, sha256}: file is named kit_env_provenance.json, has this schema, source wave, the same die, sits in the
+    directory its own "kit" field names, under a /kit-wave/ root.  wave_env / wave_gen_args are that record's; differing
+    gen_args (compared as lists) need gen_args_why.  Every OT_* export of the tile's config.mk that differs from the reference
+    record's config_ot must be listed in config_diff {KEY: reason} (plan-derived keys aside)."""
     ref = rec.get("reference") or {}
-    txt = _read(str(ref.get("file") or ""))
+    path = str(ref.get("file") or "")
+    txt = _read(path)
     if txt is None:
         return "reference wave record not readable"
     if hashlib.sha256(txt.encode()).hexdigest() != ref.get("sha256"):
@@ -278,15 +282,26 @@ def tile_spec_reference(rec):
         w = json.loads(txt)
     except ValueError:
         return "reference wave record is not JSON"
-    if w.get("source") != "wave" or not w.get("env"):
+    if os.path.basename(path) != RECORD or w.get("schema") != SCHEMA or w.get("source") != "wave" or not w.get("env"):
         return "reference is not a wave record"
+    home = os.path.realpath(os.path.dirname(path))
+    if not w.get("kit") or os.path.realpath(str(w["kit"])) != home or "/kit-wave/" not in home + "/":
+        return "reference record is not in the wave kit that wrote it"
+    if w.get("die") != rec.get("die"):
+        return "reference is another die"
     if (rec.get("wave_env") or {}) != w["env"]:
         return "wave_env is not the reference record's env"
-    dropped = set(w.get("gen_args") or []) ^ set(rec.get("gen_args") or [])
-    if dropped and not str(rec.get("gen_args_why") or "").strip():
-        return "gen_args differ from the reference without gen_args_why: " + " ".join(sorted(dropped))[:300]
     if list(rec.get("wave_gen_args") or []) != list(w.get("gen_args") or []):
         return "wave_gen_args is not the reference record's gen_args"
+    if list(rec.get("gen_args") or []) != list(w.get("gen_args") or []) and not str(rec.get("gen_args_why") or "").strip():
+        return "gen_args differ from the reference without gen_args_why"
+    if config_text is None or not isinstance(w.get("config_ot"), dict):
+        return "no config.mk / reference config_ot to compare"
+    why = rec.get("config_diff") or {}
+    bad = [k for k in env_diff(w["config_ot"], config_ot(config_text))
+           if k not in PLAN_DERIVED_KEYS and not str(why.get(k) or "").strip()]
+    if bad:
+        return "config.mk differs from the reference wave kit without a config_diff reason on: " + ", ".join(bad[:20])
     return ""
 
 
