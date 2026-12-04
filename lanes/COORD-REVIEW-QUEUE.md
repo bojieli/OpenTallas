@@ -61618,3 +61618,5 @@ FAILED [AUTOPILOT 9d1085e142b9] 2026-12-04 11:47:41 PST AUTOPILOT -> KIT-WAVE-3:
   [redirect] QC-R3-SUCPAD -> QC-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-04 12:15 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> QC-TIMING-SUC, QC-INT-R3; cc FP-CONVERGE-QC] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): QC slw_su_c__cl19bb38ef PLACE-GP 78h35m epyc13:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002l_1201/private/QC-TIMING-SUC/slw_su_c__cl19bb38ef_1201115400/gen/slw_su_c__cl19bb38ef/vis_review/place-gp-1201-0530PST
   [redirect] QC-TIMING-SUC -> QC-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-04 12:15 PST GRT-FLAT watchdog cancelled 1 wave attempt(s) (class PLAN design:grt_flat_overflow): s81/col_h10_r1__t1__cl95b37463__pv1a6ec9c2@2 18.9 GB
+  [filed under] FLEET-WATCH-R8: FLEET-WATCH-2000 stood down (chain FLEET-WATCH-2000 > FLEET-WATCH-R3 > FLEET-WATCH-R8)
