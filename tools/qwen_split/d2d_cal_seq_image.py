@@ -56,7 +56,12 @@ def emit(caldir, out):
     lines.append(f'localparam integer D2D_ADM_OFS = {adm["ofs"]};      // admission cal_start, edges after the epoch strobe')
     lines.append(f'localparam integer D2D_ADM_LEN = {adm["len"]};    // admission run length (all calendars idle)')
     lines.append(f'localparam integer D2D_FIRST_TOKEN = {adm["first_token_ofs"]};  // first token cal_start, edges after the epoch strobe')
-    lines.append(f'localparam integer D2D_TOKEN_PERIOD = {prog["token_period"]};  // compiled token period (token path totals padded to a 768-edge multiple)')
+    # KV-PERIOD 12-03: an explicit pair period (d2d_link_calendar --token-period, align != 768) says so; historical images
+    # keep their comment byte for byte
+    pad = prog.get('token_period_pad') or {}
+    why = ('token path totals padded to a 768-edge multiple' if pad.get('align', 768) == 768 else
+           f"the pair's ONE token period = frame T; unpadded token path {pad.get('unpadded')}, link idle {pad.get('pad_edges')} edges")
+    lines.append(f'localparam integer D2D_TOKEN_PERIOD = {prog["token_period"]};  // compiled token period ({why})')
     # QXF-LINK 2026-10-18 (F4): the die masters' producer capture latency, compiled with the same program: the die GEN sets
     # qfd_d2d_static #(.TXDP(D2D_TXDP_C)) / qkd_d2d_static #(.TXDP(D2D_TXDP_K)) from these (no default exists in the RTL)
     for end in ('C', 'K'):

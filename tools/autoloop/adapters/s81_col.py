@@ -161,6 +161,11 @@ def apply(a):
                 '--map', os.path.join(rel, 'map.json')]
         r = subprocess.run([sys.executable, TOOL] + argv, cwd=a.root, capture_output=True, text=True)
         open(os.path.join(a.out, 'generator.log'), 'w').write(r.stdout + r.stderr)
+        if r.returncode != 0 and 'StageError' not in r.stdout + r.stderr:
+            # not a refusal of the cut: the generator itself could not run (e.g. inputs missing from a sparse checkout)
+            sys.stderr.write((r.stdout + r.stderr)[-2000:])
+            raise SystemExit('s81_col: generator tool error (rc %d), no response written; log %s'
+                             % (r.returncode, os.path.join(a.out, 'generator.log')))
         if r.returncode != 0:
             tail = (r.stdout + r.stderr).strip().splitlines()[-1:] or ['']
             for rid in per:
@@ -207,6 +212,7 @@ def apply(a):
         raise SystemExit('s81_col: response invalid: ' + '; '.join(errs))
     cutreq.write_json(resp, os.path.join(a.out, 'cut_response.json'))
     if stations and not a.no_lag_table:
+        cutreq.record_lock(a.root, req, resp)      # DIECOMP lockfile physical/die_plan/s81/die_lock.json
         p = cutreq.lag_path(a.root, 'S81')
         table, ch = cutreq.merge_lag(cutreq.load_lag(p, 'S81'), cutreq.response_lag_entries(req, resp), req.get('plan'))
         if ch:

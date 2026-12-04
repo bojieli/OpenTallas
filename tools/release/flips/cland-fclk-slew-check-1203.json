@@ -1,0 +1,9 @@
+{
+ "id": "cland-fclk-slew-check-1203",
+ "knob": "OT_CLAND_FCLK_SLEW_CHECK",
+ "to": "1",
+ "owner": "TOOL-CLANDLIB",
+ "tool_ab": {
+  "exempt": "read-only post-CTS check: no netlist, placement, SDC or result change (clocks it propagates are restored). It only stops a kit whose hard-macro forwarded-clock pin slew is over the place limit. On real DBs: PASS on KV HG CTS (132.4 ps) and GRT (82.9 ps), FAIL on a bare placed DB (3 of 7, 538 ps)."
+ }
+}

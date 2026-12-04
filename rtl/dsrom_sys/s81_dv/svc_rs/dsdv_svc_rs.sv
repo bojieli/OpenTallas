@@ -537,9 +537,28 @@ module dsdv_svc_rs_c #(
     for (genvar gi = 0; gi < 16; gi++) begin : g_pbw
         assign pb_wd[16*gi +: 16] = bf16(w_d[32*gi +: 32]);
     end
-    wire [7:0] pk_n = go ? 8'd0 : pfire ? pk + 1'b1 : pk;
+`ifdef OT_SVC_PBUF_RAQ
+    // REDESIGN-SVC (12-03): the pbuf read address is the pk flop, not its next value.  pk moves only on go / pfire and no
+    // pfire follows either on the next edge (P beats are 2 cycles apart, the first at jcs == pio), so in every pfire cycle
+    // pk of the previous edge == pk: same word, same edge (0 cycles), and the pfire -> pk + 1 -> r_addr path is gone.
+`ifdef OT_SVC_PBUF_RAQ_MUT
+    reg [7:0] pk_z; always @(posedge ck) pk_z <= pk;  // bench negative control: address one edge staler
+    wire [7:0] pk_ra = pk_z;
+`else
+    wire [7:0] pk_ra = pk;
+`endif
+`ifndef SYNTHESIS
+    reg raq_moved;
+    always @(posedge ck) begin
+        raq_moved <= rn && (go || pfire);
+        if (rn && pfire && raq_moved) $display("SVC_RAQ_CADENCE %m t=%0t pk=%0d", $time, pk);
+    end
+`endif
+`else
+    wire [7:0] pk_ra = go ? 8'd0 : pfire ? pk + 1'b1 : pk;
+`endif
     dsdv_svc_mem_ar #(.W(256), .DEPTH(40), .AW(6), .MACRO(1), .MUT(MEM_MUT)) u_pbuf_mem (
-        .clk(ck), .ra_n(pk_n[7:2]), .we(pb_w), .wa(pb_n), .wd(pb_wd), .rd(prw));
+        .clk(ck), .ra_n(pk_ra[7:2]), .we(pb_w), .wa(pb_n), .wd(pb_wd), .rd(prw));
 `ifndef SYNTHESIS
     reg [7:0] tb_pk; reg [5:0] tb_pb_n;
     always @(posedge ck) if (rn) begin tb_pk <= pk; tb_pb_n <= pb_n; end

@@ -18,6 +18,15 @@
 # At most `budget` cells per call (0 = OT_HOLD_PAD_MAX_CELLS, default max(2000, 5 % of the instances)), worst endpoints first.
 # Writes <dir>/hold_pad_<tag>.tsv (endpoint, hold slack, TT setup slack, cells) and one summary line; returns the cell count.
 # Standalone use (route-keeping ECOs): source hold_pad.tcl; ot_hold_pad eco 20 ; then legalize + incremental route.
+# ABUT-NET (S81-COL-SEAMPAD): ends on nets connected by abutting macro pins (or dont_touch) are never padded
+if {![llength [info procs ot_abut_net]] && [file isfile [file join [file dirname [info script]] abut_nets.tcl]]} {
+  source [file join [file dirname [info script]] abut_nets.tcl]
+}
+proc ot_hp_untouchable {net} {
+  if {$net eq "NULL"} { return 0 }
+  if {![catch {$net isDoNotTouch} d] && [string is true -strict $d]} { return 1 }
+  expr {[llength [info procs ot_abut_net]] && [ot_abut_on] && [ot_abut_net $net]}
+}
 proc ot_hp_env {k d} { expr {[info exists ::env($k)] && [string is double -strict $::env($k)] ? $::env($k) : $d} }
 # KV-HOLD-STRUCT 11-25: OPT-IN scope of the family-margin pad (OT_HOLD_PAD_SCOPE=zlxt; default off = every end below the margin).
 # Keeps an end only when its worst hold path is (a) ZERO-LOGIC: the D net is driven by a register through buffers / inverters only
@@ -76,7 +85,7 @@ proc ot_hold_pad {tag margin {budget 0} {dir ""}} {
   set async [dict create]
   foreach p [all_registers -async_pins] { dict set async [get_full_name $p] 1 }
   # 1. hold ends below the margin, worst first
-  set ends {}; set skip 0; set scope [expr {[info exists ::env(OT_HOLD_PAD_SCOPE)] && $::env(OT_HOLD_PAD_SCOPE) eq "zlxt"}]; set sdrop 0; set sunk 0
+  set ends {}; set skip 0; set abut 0; set scope [expr {[info exists ::env(OT_HOLD_PAD_SCOPE)] && $::env(OT_HOLD_PAD_SCOPE) eq "zlxt"}]; set sdrop 0; set sunk 0
   foreach pe [find_timing_paths -path_delay min -group_path_count 3000000 -endpoint_path_count 1 -slack_max [expr {$margin - 1e-3}]] {
     set s [get_property $pe slack]
     set pin [get_property $pe endpoint]
@@ -89,6 +98,7 @@ proc ot_hold_pad {tag margin {budget 0} {dir ""}} {
     set blkend 0
     if {[$m isBlock] && [ot_hp_env OT_HOLD_PAD_BLOCK 1] != 0 && [[$it getMTerm] getIoType] eq "INPUT" && [[$it getMTerm] getSigType] eq "SIGNAL"} { set blkend 1 }
     if {(!$blkend && ([$m isBlock] || ![$m isSequential])) || [$it getNet] eq "NULL" || [[$it getNet] getSigType] eq "CLOCK"} { incr skip; continue }
+    if {[ot_hp_untouchable [$it getNet]]} { incr abut; continue }
     set mt [$it getMTerm]
     if {[$mt getSigType] in {RESET SCAN CLOCK} || [regexp {^(SETN|RESETN|SN|RN|SET|RESET|CLR|PRE)$} [$mt getName]]} { incr skip; continue }
     set end [list $s $pin $it [get_full_name $pin]]
@@ -161,6 +171,7 @@ proc ot_hold_pad {tag margin {budget 0} {dir ""}} {
   close $fp
   puts [format "OT_HOLD_PAD %s margin %.1f ends %d padded %d cells %d (%s %.0f ps FF / %.0f ps TT, floor %.1f) setup_blocked %d setup_cut %d clamped %d over_budget %d (budget %d) skipped_nonreg %d secs %d" \
     $tag $margin [llength $ends] $k $tot $cell $ff_ps $tt_ps $floor $blocked $cut $clamped $over $budget $skip [expr {[clock seconds] - $t0}]]
+  puts "OT_HOLD_PAD $tag skipped_abut $abut (abutted / dont_touch nets: no pad)"
   if {$scope} { puts "OT_HOLD_PAD $tag scope zlxt: scope_dropped $sdrop scope_unk $sunk kept [llength $ends]" }
   return $tot
 }

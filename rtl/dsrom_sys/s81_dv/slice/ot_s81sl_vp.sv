@@ -542,7 +542,15 @@ module ot_s81sl_cst #(parameter integer W = 1, parameter integer V = 1, paramete
         for (j = 0; j < D; j = j + 1) begin : s
             ot_s81sl_cst1 #(.W(W), .V(V)) u (.clk(clk), .rst_n(rst_n), .d(cd[j]), .dv(cv[j]), .q(cd[j + 1]), .qv(cv[j + 1]));
         end
-        assign q = cd[D]; assign qv = cv[D];
+        assign q = cd[D];
+`ifndef OT_S81SL_CST_MUT_LATEV
+        assign qv = cv[D];
+`else
+        // bench mutant (AUTOLOOP leaf check): valid leaves one station after its data on every staged chain
+        reg [V-1:0] lv;
+        always @(posedge clk or negedge rst_n) if (!rst_n) lv <= {V{1'b0}}; else lv <= cv[D];
+        assign qv = lv;
+`endif
     end endgenerate
 endmodule
 /* verilator lint_on UNUSEDSIGNAL */

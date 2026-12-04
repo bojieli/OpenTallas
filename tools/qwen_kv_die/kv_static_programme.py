@@ -224,6 +224,11 @@ LINK_ARGS = ['--txl', '6', '--phy', '5', '--profile', 'program', '--die-stages',
              '--pinreg'] + (['--mu'] if LINK_MU else []) + (['--emb-window', str(int(LINK_EMB_WIN))] if LINK_EMB_WIN else []) + (['--rope'] if LINK_ROPE else []) \
     + (['--head-prepare-edges', LINK_HEAD_PREP] if LINK_HEAD_PREP else []) \
     + (['--compute-record-txd', LINK_COMPUTE_RECORD_TXD] if LINK_COMPUTE_RECORD_TXD else [])
+# KV-PERIOD 12-03: ONE token period for the pair.  OT_KV_TOKEN_PERIOD = the frame T (run_mu833.sh learns it from the frame
+# compiler and refuses a build whose image / programme / frame disagree); the link calendar idles up to it, period-align 1
+# (common 833 ps clock).  Unset = the historical 768-padded token path.
+if os.environ.get('OT_KV_TOKEN_PERIOD'):
+    LINK_ARGS += ['--token-period', str(int(os.environ['OT_KV_TOKEN_PERIOD'])), '--period-align', '1']
 #            + --token-path (decompressed in link_calendar)
 T_MAX = 8192
 CONTROLLER_CORE = os.environ.get('OT_KV_CONTROLLER_CORE', '0') == '1'

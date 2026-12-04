@@ -1,0 +1,67 @@
+{
+ "frame_equality": {
+  "verdict": "PASS",
+  "failures": [],
+  "frame": {
+   "F": 5,
+   "H": 1467195,
+   "T": 293439,
+   "tokens_per_frame": [
+    5,
+    1,
+    1,
+    1
+   ]
+  },
+  "leaf_anchor": 1627,
+  "filler_first_starts": [
+   2041,
+   311504,
+   620967
+  ],
+  "token_starts": {
+   "0": [
+    0,
+    293439,
+    586878,
+    880317,
+    1173756
+   ],
+   "1": [
+    2041
+   ],
+   "2": [
+    311504
+   ],
+   "3": [
+    620967
+   ]
+  },
+  "gap_words_equal": 144,
+  "kv_stage_begins": 288,
+  "layer_commands_checked": 4032,
+  "layer_commands_waiting_off_the_q_group": 76,
+  "l0_front": 1627,
+  "emb_to_next_l0_min": 1899,
+  "ownership_deadline": 296908,
+  "face_stage_starts_checked": 180
+ },
+ "link_calendar": {
+  "verdict": "PASS",
+  "failures": [],
+  "q_send": 599,
+  "attn_end": 2788,
+  "kv_result_last_arrive": 2733,
+  "kv_result_visible": 2754,
+  "o_proj_issue": 2796,
+  "attention_seg_issue": 607,
+  "attention_op": [
+   599,
+   2788
+  ]
+ },
+ "unit_windows_as_played": {
+  "verdict": "PASS",
+  "failures": []
+ }
+}

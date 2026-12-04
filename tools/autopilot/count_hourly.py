@@ -87,12 +87,15 @@ def dnc_held_units(coord, index_lines, ledger=None):
         units = {u["odb_sha"]: (u.get("host"), u.get("signoff")) for u in doc.values() if isinstance(u, dict) and u.get("odb_sha")}
     except (OSError, ValueError, AttributeError):
         pass
+    indexed = merged_drc_gate.index_held(Path(coord) / "lanes" / "COUNT-DO-NOT-COUNT.tsv", Path(coord) / merged_drc_gate.VERDICTS)
     out = set()
     for ln in index_lines:
         f = ln.split("\t")
         if len(f) < 8:
             continue
         rid, places = f[3], []
+        if rid and (rid in indexed or f[7] in indexed):    # an INDEX:<die>/<element>/ hold: this record's own latest verdict is FAIL
+            out.add(rid)
         try:
             with gzip.open(Path(coord) / "signed-store" / "records" / rid[:2] / (rid + ".json.gz"), "rt") as fh:
                 e = json.load(fh)
@@ -184,9 +187,14 @@ def archived_index_rows(index_json, honour_holds=True):
     held = dnc_held_units(COORD, lines[1:]) if honour_holds else set()      # COORD ruling 11-29
     done = merged_drc_gate.load_passed(COORD / merged_drc_gate.VERDICTS)     # OWNER 11-30: new macro blocks need a PASS
     gone = revoked_index_units(COORD, lines[1:])
+    # "INDEX:<die>/<element>/" merged-DRC holds name no host directory: resolved to the ODBs measured FAIL under them
+    indexed = merged_drc_gate.index_held(Path(COORD) / "lanes" / "COUNT-DO-NOT-COUNT.tsv",
+                                         Path(COORD) / merged_drc_gate.VERDICTS) if honour_holds else set()
     for ln in lines[1:]:
         row = dict(zip(head, ln.split("\t")))
         if row.get("record") in held:
+            continue
+        if row.get("sha256") in indexed or (row.get("record") and row.get("record") in indexed):
             continue
         if row.get("die") not in INDEX_DIES or row.get("sha256") in revoked:
             continue
@@ -248,6 +256,8 @@ def stop_rows(coord):
                 hold.append(f[0].strip())
     except OSError:
         pass
+    hold += ["odb:" + x for x in sorted(merged_drc_gate.index_held(Path(coord) / "lanes" / "COUNT-DO-NOT-COUNT.tsv",
+                                                                  Path(coord) / merged_drc_gate.VERDICTS))]
     return rev, hold
 
 
@@ -305,6 +315,9 @@ def credit_archived(cache, units, ledger, rev, hold, alias=None):
                 stop = stop or any(h == hh and pp.startswith(d.rstrip("/") + "/") for hh, pp in places if pp)
         for k in hold:
             h, _, d = k.partition(":")
+            if h == "odb":
+                stop = stop or d == u.get("odb_sha")
+                continue
             stop = stop or (bool(signoff) and h == host and signoff.startswith(d.rstrip("/") + "/"))
         if stop:
             continue

@@ -1,0 +1,14 @@
+== attempt 1 Thu Dec  3 15:18:09 PST 2026
+ot-run: intel1         admits   157 GB (avail 443, reserve 0, fresh 0, peak 118.9, headroom 0, waiters 11/328 GB, oldest 0.2 h) load 146/112 running 47 disk 147 GB 
+ot-run: -> intel1
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/883d38f2d3d5 (current; TOOLSTALE reference for the whole run)
+ot-heavy: admitted on key-cardinal as oth-ubuntu-2847709-1796339892 after 161 s
+ot_s81_sstn_base566 TT rc 0 wrote 1 
+ot_s81_sstn_base566 FF rc 0 wrote 1 
+ot_s81_sstn_base566 SS rc 0 wrote 1 
+8ece88527470516737a01b40f4bccc2caa771ee2f2d2dddd1c73ccb03e135965  /srv/opentallas-scratch2/claude/S81-CALVIEW/A/regen/ot_s81_sstn_base566/out_ff.lib
+032d96ad448526bea09bdde2c35ace2aedde8c374760b789e635e5a2bc539c3a  /srv/opentallas-scratch2/claude/S81-CALVIEW/A/regen/ot_s81_sstn_base566/out_ss.lib
+49e5a4a34883727bc0a7bc9e271e1edde34249b315b87e27b0655bda0a51131a  /srv/opentallas-scratch2/claude/S81-CALVIEW/A/regen/ot_s81_sstn_base566/out_tt.lib
+ot-run: RAN on intel1 (unit oth-ubuntu-2847709-1796339892): exit 0
+== attempt 1 rc 0 Thu Dec  3 15:21:13 PST 2026
+EXPORT_LOOP_END

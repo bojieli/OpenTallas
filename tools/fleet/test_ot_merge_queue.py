@@ -1030,7 +1030,18 @@ class PackGuard(unittest.TestCase):
     def _calls(self, n):
         from unittest.mock import patch
         d = self._packs(n); calls = []
-        with patch.object(M, "git", side_effect=lambda *a, **k: calls.append(a) or subprocess.CompletedProcess([], 0, "", "")), patch.object(M, "log"):
+        def git(*args, **kwargs):
+            calls.append(args)
+            return subprocess.CompletedProcess(args, 0, "", "")
+
+        def expired(cmd, timeout, **kwargs):
+            self.assertEqual(timeout, 900)
+            self.assertEqual(cmd[0], "git")
+            self.assertEqual(kwargs["cwd"], d)
+            calls.append(cmd[1:])
+            raise subprocess.TimeoutExpired(cmd, 900)
+
+        with patch.object(M, "git", side_effect=git), patch.object(M, "run_group", side_effect=expired), patch.object(M, "log"):
             M.pack_guard(d)
         shutil.rmtree(d)
         return [c[0] for c in calls]
@@ -1041,7 +1052,7 @@ class PackGuard(unittest.TestCase):
     def test_many_packs_midx_only(self):
         self.assertEqual(self._calls(M.PACK_LIMIT + 1), ["multi-pack-index"])
 
-    def test_huge_pack_count_repacks_then_midx_never_gc(self):
+    def test_repack_deadline_still_allows_midx(self):
         c = self._calls(M.PACK_REPACK + 1)
         self.assertEqual(c, ["repack", "multi-pack-index"])
         self.assertNotIn("gc", c); self.assertNotIn("prune", c)
@@ -1049,9 +1060,11 @@ class PackGuard(unittest.TestCase):
     def test_progressing_pack_is_preserved_without_second_repack(self):
         from unittest.mock import patch
         d = self._packs(M.PACK_REPACK + 1)
-        with patch.object(M, "live_pack_processes", return_value=[123]), patch.object(M, "git") as git, patch.object(M, "log"):
+        with patch.object(M, "live_pack_processes", return_value=[123]), patch.object(M, "git") as git, \
+                patch.object(M, "run_group") as repack, patch.object(M, "log"):
             M.pack_guard(d)
         git.assert_not_called()
+        repack.assert_not_called()
         shutil.rmtree(d)
 
     def test_live_pack_process_match_is_repository_and_executable_exact(self):
@@ -1080,6 +1093,24 @@ class TickStall(unittest.TestCase):
         with self.assertRaises(subprocess.TimeoutExpired):
             M.run_group("sleep 30 & sleep 30", 1)
         self.assertLess(_t.time() - t0, 10)
+
+    def test_run_group_escalates_when_child_ignores_term(self):
+        import time as _t
+        t0 = _t.monotonic()
+        with self.assertRaises(subprocess.TimeoutExpired):
+            M.run_group("trap '' TERM; sleep 30 & wait", 0.2, term_grace=0.2)
+        self.assertLess(_t.monotonic() - t0, 5)
+
+    def test_run_group_kills_child_with_closed_pipes(self):
+        import time as _t
+        with tempfile.TemporaryDirectory() as tmp:
+            ready, survived = Path(tmp) / "ready", Path(tmp) / "survived"
+            cmd = ' (trap "" TERM; touch "$1"; sleep 1.5; touch "$2") >&- 2>&- & wait'
+            with self.assertRaises(subprocess.TimeoutExpired):
+                M.run_group(["bash", "-c", cmd, "_", str(ready), str(survived)], 0.5, term_grace=0.5)
+            self.assertTrue(ready.is_file(), "the descendant did not start")
+            _t.sleep(1.5)
+            self.assertFalse(survived.exists())
 
     def test_await_item_sets_a_slow_item_aside(self):
         import concurrent.futures as CF, threading

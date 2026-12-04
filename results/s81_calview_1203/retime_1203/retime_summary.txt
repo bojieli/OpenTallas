@@ -1,0 +1,4 @@
+types 93 complete 92 CTS-or-later 84 FF station-input viol up 84 of those CTS+ 84
+no-new-viol CTS+ []
+new FF st-in wns range -118.88 -5.41 nviol max 1162
+TT station negative []

@@ -1615,9 +1615,9 @@ def drain(a):
             scan_done.set()
     if scan:      # a daemon thread: a drain that reached its budget exits without waiting for the scan
         threading.Thread(target=_scan, daemon=True).start()
-    t1 = time.time()
     seen, listed = set(), []
     stop = [False]
+    spent = [0.0]     # seconds spent exporting.  COUNT-RULE 12-03: the budget counted wall time, so a scan longer than it was dropped for ever
     guard_dirty = [False]
     last_poll = [time.time()]
 
@@ -1639,14 +1639,16 @@ def drain(a):
         if todo or what == 'spool':
             say('%d candidate DBs (%d from spool), %s, scan=%s' % (len(todo), sum(u['via'] == 'spool' for u in todo), what, scan))
         for u in todo:
-            if time.time() - t1 > a.budget_s:
+            if spent[0] > a.budget_s:
                 say('budget reached; rest next tick')
                 stop[0] = True
                 return
+            began = time.time()
             try:      # one broken unit never stops the units behind it
                 export_one(u)
             except Exception as e:      # noqa: BLE001
                 say('export %s:%s failed: %r' % (u.get('host'), u.get('odb'), e))
+            spent[0] += time.time() - began
             if repoll:
                 poll_spool()
 

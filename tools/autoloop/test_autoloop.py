@@ -41,16 +41,19 @@ class FakeWorld(A.World):
             req = C.load_request(str(d / "cut_request.json"))
             if req["requests"][0]["construct"] in self.refuse:
                 resp, rc = response(req, "REFUSED"), 3
+                resp["results"][0]["reason"] = getattr(self, "reason", resp["results"][0]["reason"])
             else:
                 resp = response(req)
             resp["iter"] = req["iter"]
-            resp["rebuild"] = {"types": ["col_x"], "spec": "bash rebuild.sh"} if rc == 0 else {}
+            resp["rebuild"] = {"types": ["col_x"], "spec": getattr(self, "spec", "bash rebuild.sh")} if rc == 0 else {}
             C.write_json(resp, str(d / "cut_response.json"))
         elif step == "exact":
             (d / "exact.json").write_text(json.dumps({"verdict": self.exact}))
             rc = 0 if self.exact == "PASS" else 1
         elif step == "rebuild":
-            (d / "rebuild.json").write_text(json.dumps({"host": "h2", "dir": "/new/kit%s" % d.parent.name}))
+            rc = getattr(self, "rebuild_rc", 0)
+            out = "AUTOLOOP_KIT h2 /new/kit%s\nAUTOLOOP_UNIT u1\n" % d.parent.name if rc == 0 else getattr(self, "rebuild_out", "no free host\n")
+            (d / "rebuild.out").write_text(out)
         self.rcs[unit] = rc
 
     def poll(self, d, unit):
@@ -58,6 +61,15 @@ class FakeWorld(A.World):
 
     def kit_state(self, host, kit):
         return self.state
+
+    def unit_state(self, unit):
+        return getattr(self, "unit", "inactive")
+
+    def kit_reports(self, host, kit):
+        return getattr(self, "reports", True)
+
+    def run_spec(self, tree, spec):
+        return getattr(self, "spec_rc", 0), getattr(self, "spec_out", "")
 
     def mirror(self, *a):
         pass
@@ -102,7 +114,12 @@ class T(unittest.TestCase):
         lp.save()
         self.w.state = "running"
         self.assertEqual(self.loop().run(), A.WAIT)           # resumed, same original kit argument
-        self.w.state, self.w.n = "done", 0
+        self.w.state, self.w.unit = "idle", "active"
+        self.assertEqual(self.loop().run(), A.WAIT)           # the launch unit is still active
+        self.w.unit, self.w.reports = "inactive", False
+        self.assertEqual(self.loop().run(), A.WAIT)           # no report yet: waiting, never stuck
+        self.assertEqual(self.w.calls.count("measure"), 1)    # and the old kit is not measured again
+        self.w.state, self.w.n, self.w.reports = "done", 0, True
         lp = self.loop()
         self.assertEqual(lp.run(), A.PASS)
         self.assertEqual(lp.st["verdict"], "PASS")
@@ -128,11 +145,96 @@ class T(unittest.TestCase):
         lp.st["type"] = "qc_x"
         self.assertEqual(self.loop(kit="/k2").run(), A.STUCK)
 
+    def test_rebuild_contract(self):
+        self.w.rebuild_rc = 3
+        lp = self.loop()
+        self.assertEqual(lp.run(), A.STUCK)
+        self.assertEqual((lp.st["verdict"], "no free host" in lp.st["reason"]), ("REBUILD-FAILED", True))
+        lp.save()
+        n = len(self.w.calls)
+        self.assertEqual(self.loop().run(), A.STUCK)          # nothing changed: final, no job
+        self.assertEqual(len(self.w.calls), n)
+        self.allow.write_text("{}")                           # an input changed: re-apply, same response -> not rebuilt
+        self.w.rebuild_rc = 0
+        lp = self.loop()
+        self.assertEqual(lp.run(), A.STUCK)
+        self.assertEqual(self.w.calls.count("rebuild"), 1)
+        lp.save()
+        self.w.spec = "bash rebuild.sh --v2"                  # the response changed: rebuilt
+        self.allow.write_text("{ }")
+        lp = self.loop()
+        self.assertEqual(lp.run(), A.WAIT)
+        self.assertEqual((lp.st["kit"]["host"], lp.st["kit_unit"], lp.st["iter"]), ("h2", "u1", 1))
+
+    def test_live_job_or_hold_is_waiting(self):
+        for reason in ("LIVE-JOB: QC col_x has a running job", "HOLD: owner hold", "NO-HOST: none"):
+            self.w = FakeWorld()
+            self.w.rebuild_rc, self.w.rebuild_out = 2, reason + "\n"
+            lp = self.loop(t="qc_x", kit="/k" + reason[:4])
+            lp.dir = lp.dir / reason[:4]
+            lp.state_path = lp.dir / "s.json"
+            self.assertEqual(lp.run(), A.WAIT)
+            self.assertEqual((lp.st["verdict"], lp.st["step"]), ("RUNNING", "rebuild"))
+            self.w.rebuild_rc = 0
+            self.assertEqual(lp.run(), A.WAIT)
+            self.assertEqual((self.w.calls.count("rebuild"), lp.st["iter"]), (2, 1))
+
+    def test_failed_chain_of_a_launched_kit(self):
+        for setup in (dict(unit="failed"), dict(spec_rc=2, spec_out="CHAIN-FAILED: row gate ended without ROW-READY"),
+                      dict(state="done", reports=False)):
+            self.w = FakeWorld()
+            lp = self.loop(t="qc_x", kit="/k%d" % len(setup))
+            lp.dir = lp.dir / str(list(setup))
+            lp.state_path = lp.dir / "s.json"
+            self.assertEqual(lp.run(), A.WAIT)
+            self.w.__dict__.update(setup)
+            self.assertEqual(lp.run(), A.STUCK, setup)
+            self.assertEqual((lp.st["verdict"], lp.st["iter"], lp.st["kit"]["host"]), ("REBUILD-FAILED", 0, "h"), setup)
+
+    def test_rebuild_spec_must_be_a_command(self):
+        self.w.spec = "private kit of the new plan row"
+        lp = self.loop()
+        self.assertEqual(lp.run(), A.STUCK)
+        self.assertIn("REBUILD-NOT-EXECUTABLE", lp.st["reason"])
+        self.assertTrue(A.runnable("X=1 bash tools/a.sh t", ".") and A.runnable("python3 tools/x.py", "."))
+        self.assertRaises(ValueError, A.parse_rebuild, "AUTOLOOP_KIT a /b\nAUTOLOOP_KIT a /c\n")
+
+    def test_rebuild_stub_command_end_to_end(self):
+        import subprocess
+        j = self.root / "job"
+        j.mkdir()
+        st = {"die": "QC", "type": "t", "iter": 0, "kit": {"host": "h", "dir": "/k"}}
+        spec = "bash -c 'echo AUTOLOOP_KIT epyc7 /x/$AUTOLOOP_TYPE'"
+        r = subprocess.run(["bash"], input=A.rebuild_script(self.root, spec, st, j, j), text=True, capture_output=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(A.parse_rebuild((j / "rebuild.out").read_text()), ({"host": "epyc7", "dir": "/x/t"}, ""))
+
+    def test_no_consumer_is_not_retried(self):
+        self.w.refuse = {"stage"}
+        self.w.reason = "NO-CONSUMER: no calendar"
+        lp = self.loop()
+        self.assertEqual(lp.run(), A.STUCK)
+        self.assertEqual(self.w.calls, ["measure", "apply"])
+
     def test_no_progress_is_stuck(self):
         lp = self.loop()
         lp.run()
         self.assertEqual(lp.run(), A.STUCK)                    # same failing set, same construct
         self.assertIn("NO-PROGRESS", lp.st["reason"])
+
+    def test_stale_paths_is_not_a_pass(self):
+        real = self.w.submit
+
+        def submit(d, unit):
+            self.w.n = 0
+            real(d, unit)
+            r = json.loads((d / "cut_request.json").read_text())
+            r["x_stale_paths"] = {"why": "rejected"}
+            (d / "cut_request.json").write_text(json.dumps(r))
+        self.w.submit = submit
+        lp = A.Loop("QC", "col_x", "/k", "h", self.root / "state", self.allow, str(self.fam), self.w, self.root / "tree")
+        self.assertEqual(lp.run(), A.STUCK)
+        self.assertIn("STALE-PATHS", lp.st["reason"])
 
     def test_exact_fail_is_stuck(self):
         self.w.exact = "CHECK-BLIND"
@@ -172,6 +274,38 @@ class T(unittest.TestCase):
         lp = A.Loop("QC", "col_x", "/k", "h", self.root / "state", self.allow, str(self.fam), self.w, self.root / "tree")
         self.assertEqual([lp.run(), lp.run(), lp.run()], [A.ERROR, A.ERROR, A.STUCK])
 
+    def test_measure_stages_readonly_runtime_and_isolates_batch_attempts(self):
+        import subprocess
+        from unittest.mock import patch
+
+        source = self.root / "source"
+        tool = source / "autoloop"
+        tool.mkdir(parents=True)
+        (tool / "classify.py").write_text("")
+        tool.chmod(0o555)
+        tcl = source / "die_plan"
+        tcl.mkdir()
+        for name in ("tt_setup_repair.tcl", "tt_path_dump.tcl", "loop_strip.tcl"):
+            (tcl / name).write_text(name)
+        bin_dir = self.root / "bin"
+        bin_dir.mkdir()
+        (bin_dir / "ssh").write_text('#!/bin/bash\nexec bash -c "${@: -1}"\n')
+        (bin_dir / "ot-run").write_text('#!/bin/bash\nwhile [[ $1 != --dir ]]; do shift; done\ntest -f "$2/tool/classify.py" && cp "$2/die_plan/tt_setup_repair.tcl" "$2/out/summary.tsv"\n')
+        for name in ("ssh", "ot-run"):
+            (bin_dir / name).chmod(0o755)
+        env = dict(os.environ, PATH=str(bin_dir) + ":" + os.environ["PATH"])
+        driver = self.root / "driver"
+        st = {"die": "KV", "type": "t", "iter": 0, "kit": {"host": "epyc10", "dir": "/k"}}
+        with patch.object(A, "DRIVER", driver):
+            for stamp in ("old", "new"):
+                jobdir = self.root / "batch" / stamp / "KV" / "t" / "measure1"
+                jobdir.mkdir(parents=True)
+                result = subprocess.run(["bash"], input=A.measure_script(st, jobdir, tool),
+                                        text=True, env=env, capture_output=True)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual((jobdir / "summary.tsv").read_text(), "tt_setup_repair.tcl")
+        self.assertEqual(len(list((driver / "KV" / "t").iterdir())), 2)
+
     def test_scripts_are_valid_bash(self):
         import subprocess
         st = {"die": "QC", "type": "t", "iter": 0, "kit": {"host": "epyc7", "dir": "/k with space"}}
@@ -179,7 +313,7 @@ class T(unittest.TestCase):
         d.mkdir(parents=True)
         for s in (A.measure_script(st, d), A.apply_script(self.root / "tree", ["python3", "tools/a.py"], d / "r.json", "autoloop_out/x", d),
                   (d / "apply.sh").read_text(), A.exact_script(self.root, d / "r.json", d),
-                  A.rebuild_script(self.root, {"rebuild": {"spec": "bash x.sh a"}}, st, d, d)):
+                  A.rebuild_script(self.root, "bash x.sh a", st, d, d)):
             self.assertEqual(subprocess.run(["bash", "-n"], input=s, text=True).returncode, 0, s)
 
 

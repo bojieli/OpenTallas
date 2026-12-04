@@ -13,7 +13,7 @@ normal flow) -> measure the new kit -> ...
 Exit codes of `run`:
    0  PASS           0 endpoints < -42 ps on a routed kit: hand to the normal sign-off chain
   10  IN PROGRESS    call again later
-  20  STUCK          per-bundle reason in the state file (a report, not a gate)
+  20  STUCK          per-bundle reason in the state file (a report, not a gate); also verdict REBUILD-FAILED
   30  HELD-REDESIGN  S81 col/leaf/svc/dsdv/serdes and all KV (owner 12-03): measured, classified, applied and checked, NOT
                      rebuilt; final until the allowlist or the kit changes
    1  tool error     (the same step is retried by the next call; after 3 in a row it becomes STUCK)
@@ -23,10 +23,16 @@ item.  Every attempt keeps its own directory it<N>/<step><k>/; nothing is overwr
 Allowlist: ~/coord/autopilot/autoloop.json key "representatives" (any nesting; entries "<type>" or {"type","host","kit"}).
 A representative's rebuild is its owner lane's kit: the driver adopts the kit named in the entry, it never launches one.
 
-Rebuild command contract (non-held types): cut_response rebuild.x_argv (list) or rebuild.spec (a "bash ..." / "python3 ..."
-line), run with cwd = the driver tree and env AUTOLOOP_DIE/TYPE/ITER/KIT/HOST/APPLY (dir of cut_response.json) / OUT.
-It launches the private kit through the normal flow (goal route), returns at once, and writes $OUT/rebuild.json
-{"host": "...", "dir": "<new kit dir>"}.
+Rebuild contract (non-held types): cut_response rebuild.spec is ONE shell command line, run on the hub from the root of
+the driver tree (env AUTOLOOP_DIE/TYPE/ITER/KIT/HOST/APPLY/OUT for information).  Idempotent and non-blocking (its heavy
+steps go through ot-run / the kit launcher); exit 0 once the kit is launched or already exists, printing exactly one line
+`AUTOLOOP_KIT <host> <kit dir>` (optionally `AUTOLOOP_UNIT <unit>`).  Nonzero exit: its last line is the reason.  A
+refusal starting LIVE-JOB / HOLD / NO-HOST is waiting (exit 10, run again by a later call); TOOL-ERROR is a tool error;
+anything else is verdict REBUILD-FAILED (exit 20), run again only when the response changes.  A spec that is not a
+runnable command: STUCK REBUILD-NOT-EXECUTABLE.
+After a launch the kit may not exist, or have no report, for hours: exit 10.  While its unit is active, a flow container
+runs, or no report with a propagated number exists, nothing is measured (and the old kit is never measured again).  A
+failed unit, a failing re-run of the (idempotent) spec, or a kit that ended without any such report: REBUILD-FAILED.
 """
 import argparse
 import hashlib
@@ -34,6 +40,7 @@ import json
 import os
 import re
 import shlex
+import shutil
 import socket
 import subprocess
 import sys
@@ -54,6 +61,10 @@ DRIVER = Path(os.environ.get("AUTOLOOP_DRIVER", "/srv/opentallas-scratch2/claude
 HUB = os.environ.get("OT_HUB_NAME", "intel2")
 HELD_TYPES = {"KV": re.compile(r".*"), "S81": re.compile(r"(col_|ot_s81sl_|svc_|dsdv_|serdes).*")}
 MAX_TOOL_ERRORS = 3
+# sparse cone of the driver tree (adapters read their generator inputs from it; a missing input is a tool error)
+CONE = os.environ.get("AUTOLOOP_CONE", "tools,rtl,physical/die_plan,physical/common_flow,results/arch/s81_slice4_pincycles_1111")
+REPORTS = ("signoff/tt/ep_tt.tsv", "postcts_paths_TT.tsv", "tt_paths_cts.tsv", "place_setup_stop.json", "postplace_paths_TT.tsv")
+WAIT_REFUSALS = ("LIVE-JOB", "HOLD", "NO-HOST")
 CLASSIFY_MEM = int(os.environ.get("AUTOLOOP_CLASSIFY_MEM", "48"))
 Q = shlex.quote
 
@@ -105,7 +116,9 @@ class World:
     def submit(self, jobdir, unit):
         env = dict(os.environ)
         env.setdefault("XDG_RUNTIME_DIR", "/run/user/%d" % os.getuid())
-        sh = "bash %s > %s 2>&1; echo $? > %s" % (Q(str(jobdir / "cmd.sh")), Q(str(jobdir / "log")), Q(str(jobdir / "rc")))
+        # a user unit starts without the login PATH: ot-run lives in ~/.local/bin
+        sh = "export HOME=%s PATH=%s; bash %s > %s 2>&1; echo $? > %s" % (
+            Q(str(HOME)), Q("%s/.local/bin:/usr/local/bin:/usr/bin:/bin" % HOME), Q(str(jobdir / "cmd.sh")), Q(str(jobdir / "log")), Q(str(jobdir / "rc")))
         r = subprocess.run(["systemd-run", "--user", "--collect", "--quiet", "--unit", unit, "bash", "-c", sh], env=env, capture_output=True, text=True)
         if r.returncode:
             raise RuntimeError("systemd-run failed: %s" % r.stderr.strip())
@@ -126,9 +139,11 @@ class World:
 
     def kit_state(self, host, kit):
         """'running' (a flow container of this kit is live) | 'done' (a verdict / sign-off record, nothing live) | 'idle'"""
-        base = os.path.basename(re.sub(r"/eco[^/]*/x[0-9]+/?$", "", kit.rstrip("/")))
-        sh = ("docker ps --format '{{.Names}}' | grep -c -F -- %s; test -d %s && ls %s %s/signoff 2>/dev/null | grep -c -E '^(signoff.json|FAIL_|PROBE|DONE)'"
-              % (Q("dpkit-%s-" % base), Q(kit), Q(kit), Q(kit)))
+        # live = a container that mounts this kit directory (or, for an eco copy, its parent); names repeat across kits
+        k = re.sub(r"/eco[^/]*/x[0-9]+/?$", "", kit.rstrip("/"))
+        pat = "(^| )%s(/| |$)" % re.escape(k).replace("/", "/")
+        sh = ("docker ps -q | xargs -r docker inspect -f '{{range .Mounts}}{{.Source}} {{end}}' 2>/dev/null | grep -c -E -- %s; "
+              "test -d %s && ls %s %s/signoff 2>/dev/null | grep -c -E '^(signoff.json|FAIL_|PROBE|DONE)'" % (Q(pat), Q(kit), Q(kit), Q(kit)))
         r = subprocess.run(["ssh", "-o", "ControlPath=none", "-o", "ConnectTimeout=10", host, sh], capture_output=True, text=True, timeout=90)
         n = r.stdout.split()
         if r.returncode == 255 or len(n) < 1:
@@ -136,6 +151,27 @@ class World:
         if int(n[0]) > 0:
             return "running"
         return "done" if len(n) > 1 and int(n[1]) > 0 else "idle"
+
+    def unit_state(self, unit):
+        """'active' | 'failed' | 'inactive' (ended or collected)"""
+        env = dict(os.environ)
+        env.setdefault("XDG_RUNTIME_DIR", "/run/user/%d" % os.getuid())
+        r = subprocess.run(["systemctl", "--user", "is-active", unit], env=env, capture_output=True, text=True).stdout.strip()
+        return "active" if r in ("active", "activating", "deactivating", "reloading") else "failed" if r == "failed" else "inactive"
+
+    def kit_reports(self, host, kit):
+        """does the kit hold a report with a propagated number (measure.py's sources)?"""
+        names = " ".join(Q(kit.rstrip("/") + "/" + n) for n in REPORTS)
+        r = subprocess.run(["ssh", "-o", "ControlPath=none", "-o", "ConnectTimeout=10", host, "ls -d %s 2>/dev/null | head -1" % names],
+                           capture_output=True, text=True, timeout=90)
+        if r.returncode == 255:
+            raise RuntimeError("cannot query kit on %s: %s" % (host, r.stderr.strip()[:200]))
+        return bool(r.stdout.strip())
+
+    def run_spec(self, tree, spec):
+        """the rebuild command is idempotent and non-blocking: asking again is how its chain state is read"""
+        r = subprocess.run(["bash", "-c", spec], cwd=str(tree), capture_output=True, text=True, timeout=600)
+        return r.returncode, r.stdout + "\n" + r.stderr
 
     def mirror(self, host, kit, text):
         try:
@@ -148,17 +184,25 @@ class World:
 # ------------------------------------------------------------ job scripts
 def measure_script(st, jobdir, tool=HERE):
     die, t, k = st["die"], st["type"], st["kit"]
-    r = "%s/%s/%s/%s" % (DRIVER, die, t, jobdir.parent.name + "-" + jobdir.name)
+    # Different batch stamps can measure the same type in a directory named measure1.
+    attempt = hashlib.sha256(str(jobdir.resolve()).encode()).hexdigest()[:12]
+    r = str(DRIVER / die / t / (jobdir.name + "-" + attempt))
     ssh = "ssh -o ControlPath=none %s" % Q(k["host"])
     stage = " ".join("--stage %s" % Q(x) for x in (r, k["dir"]))
     return "\n".join([
-        "set -u",
-        "%s %s || exit 90" % (ssh, Q("mkdir -p %s/tool %s/out" % (r, r))),
-        "tar -C %s --exclude=__pycache__ -cf - . | %s %s || exit 90" % (Q(str(tool)), ssh, Q("tar -C %s/tool -xf -" % r)),
-        "ot-run --mem %d --threads 2 --hosts %s --dir %s %s -- python3 -B %s/tool/classify.py run --die %s --type %s --kit %s --host %s --iter %d --out %s/out"
+        "set -uo pipefail",
+        "%s %s || exit 90" % (ssh, Q("mkdir -p %s/tool %s/die_plan %s/out" % (r, r, r))),
+        # Immutable RT archives record the source directory mode on ".".
+        "tar -C %s --exclude=__pycache__ -cf - . | %s %s || exit 90"
+        % (Q(str(tool)), ssh, Q("tar --no-overwrite-dir -C %s/tool -xf -" % r)),
+        # The classifier also looks beside its tool directory for the post-place Tcl.
+        "tar -C %s -cf - tt_setup_repair.tcl tt_path_dump.tcl loop_strip.tcl | %s %s || exit 90"
+        % (Q(str(Path(tool).parent / "die_plan")), ssh, Q("tar -C %s/die_plan -xf -" % r)),
+        # --disk: the job writes reports and one netlist-fact file (< 1 GB); the default 20 GB holds it on a filling disk
+        "ot-run --mem %d --threads 2 --disk 3 --hosts %s --dir %s %s -- python3 -B %s/tool/classify.py run --die %s --type %s --kit %s --host %s --iter %d --out %s/out"
         % (CLASSIFY_MEM, Q(k["host"]), Q(r), stage, r, die, Q(t), Q(k["dir"]), Q(k["host"]), st["iter"], r),
         "rc=$?",
-        "%s %s | tar -C %s -xf -" % (ssh, Q("cd %s/out && tar -cf - $(ls cut_request.json summary.tsv records.json *.log 2>/dev/null)" % r), Q(str(jobdir))),
+        "%s %s | tar -C %s -xf - 2>/dev/null" % (ssh, Q("cd %s/out && tar --exclude=postplace_paths_TT.tsv --exclude=graph.json -cf - ." % r), Q(str(jobdir))),
         "exit $rc", ""])
 
 
@@ -166,18 +210,20 @@ def apply_script(tree, adapter, request, out_rel, jobdir):
     clone = "%s/ot-lane-clone" % (REPO / "tools/fleet")
     argv = [adapter[0]] + [str(tree / a) if a.endswith(".py") else a for a in adapter[1:]]
     out = tree / out_rel
-    run = " ".join(Q(a) for a in argv + ["apply", "--request", str(request), "--out", str(out)])
+    mem = os.environ.get("AUTOLOOP_APPLY_MEM", "16")
+    run = " ".join(Q(a) for a in ["ot-run", "--mem", mem, "--threads", "4", "--disk", "8", "--hosts", HUB, "--dir", str(tree), "--stage", str(tree), "--"]
+                   + argv + ["apply", "--request", str(request), "--out", str(out)])
     inner = "\n".join([
         "set -u",
-        "[ -d %s ] || python3 -I %s --cone tools,rtl,physical/die_plan %s || exit 90" % (Q(str(tree)), Q(clone), Q(str(tree))),
+        "[ -d %s ] || python3 -I %s --cone %s %s || exit 90" % (Q(str(tree)), Q(clone), Q(CONE), Q(str(tree))),
         "cd %s || exit 90" % Q(str(tree)),
         "git fetch -q origin && git checkout -q -f --detach origin/main || exit 90",
         # a lag table left by an earlier type's apply is not this one's input (nothing here is ever pushed from this tree)
-        "git clean -q -f -- 'physical/die_plan/*/autoloop_lag.json'",
+        "git clean -q -f -- 'physical/die_plan/*/autoloop_lag.json' 'physical/die_plan/*/die_lock.json'",
         "rm -rf %s; mkdir -p %s" % (Q(str(out)), Q(str(out))),
         run, "rc=$?",
         "cp -a %s/. %s/" % (Q(str(out)), Q(str(jobdir))),
-        "for f in physical/die_plan/*/autoloop_lag.json; do [ -f $f ] && cp $f %s/autoloop_lag.json; done" % Q(str(jobdir)),
+        "for f in physical/die_plan/*/autoloop_lag.json physical/die_plan/*/die_lock.json; do [ -f $f ] && cp $f %s/; done" % Q(str(jobdir)),
         "exit $rc", ""])
     (jobdir / "apply.sh").write_text(inner)
     return "mkdir -p %s\nflock %s.lock bash %s\n" % (Q(str(tree.parent)), Q(str(tree)), Q(str(jobdir / "apply.sh")))
@@ -188,12 +234,51 @@ def exact_script(tree, response, jobdir):
         Q(str(tree)), Q(str(tree / "tools/autoloop/exact_check.py")), Q(str(response)), Q(str(jobdir)), Q(str(tree)))
 
 
-def rebuild_script(tree, resp, st, apply_dir, jobdir):
-    rb = resp["rebuild"]
-    argv = rb.get("x_argv") or shlex.split(rb.get("spec", ""))
+def runnable(spec, tree):
+    """is rebuild.spec a command line (and not a description)?  Its first word after VAR=value must name a program."""
+    if not spec or "\n" in spec.strip():
+        return False
+    try:
+        words = shlex.split(spec)
+    except ValueError:
+        return False
+    while words and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*=.*", words[0]):
+        words = words[1:]
+    if not words:
+        return False
+    w = words[0]
+    if "/" in w:
+        return (Path(w) if os.path.isabs(w) else Path(tree) / w).is_file()
+    return w in ("bash", "sh", "env", "python3", "timeout", "flock", "cd") or shutil.which(w) is not None and len(words) > 1 and (
+        words[1].startswith("-") or "/" in words[1])
+
+
+def last_line(text):
+    lines = [x.strip() for x in text.splitlines() if x.strip()]
+    return lines[-1][:400] if lines else "no output"
+
+
+def response_sha(resp):
+    """what a rebuild depends on: the response without its attempt-specific directory names and counters"""
+    text = C.canonical({k: v for k, v in resp.items() if k not in ("iter", "request_sha")})
+    return hashlib.sha256(re.sub(r"it\d+[_/]apply\d+", "it_apply", text).encode()).hexdigest()
+
+
+def rebuild_script(tree, spec, st, apply_dir, jobdir):
     env = dict(AUTOLOOP_DIE=st["die"], AUTOLOOP_TYPE=st["type"], AUTOLOOP_ITER=str(st["iter"]), AUTOLOOP_KIT=st["kit"]["dir"],
-               AUTOLOOP_HOST=st["kit"]["host"], AUTOLOOP_APPLY=str(apply_dir), AUTOLOOP_OUT=str(jobdir), OUT=str(jobdir))
-    return "cd %s || exit 90\nenv %s %s\n" % (Q(str(tree)), " ".join("%s=%s" % (k, Q(v)) for k, v in env.items()), " ".join(Q(a) for a in argv))
+               AUTOLOOP_HOST=st["kit"]["host"], AUTOLOOP_APPLY=str(apply_dir), AUTOLOOP_OUT=str(jobdir))
+    return "cd %s || exit 90\nflock -s %s.lock env %s bash -c %s > %s 2> %s\nrc=$?\ncat %s %s\nexit $rc\n" % (
+        Q(str(tree)), Q(str(tree)), " ".join("%s=%s" % (k, Q(v)) for k, v in env.items()), Q(spec),
+        Q(str(jobdir / "rebuild.out")), Q(str(jobdir / "rebuild.err")), Q(str(jobdir / "rebuild.out")), Q(str(jobdir / "rebuild.err")))
+
+
+def parse_rebuild(text):
+    """-> (kit dict, unit or "") from the command's stdout; ValueError unless exactly one AUTOLOOP_KIT line"""
+    kits = re.findall(r"^AUTOLOOP_KIT[ \t]+(\S+)[ \t]+(\S.*?)[ \t]*$", text, re.M)
+    if len(kits) != 1:
+        raise ValueError("%d AUTOLOOP_KIT lines (exactly one expected)" % len(kits))
+    units = re.findall(r"^AUTOLOOP_UNIT[ \t]+(\S+)", text, re.M)
+    return {"host": kits[0][0], "dir": kits[0][1].rstrip("/")}, units[-1] if units else ""
 
 
 # ------------------------------------------------------------ driver
@@ -214,7 +299,11 @@ class Loop:
                        "wns_ps": None, "n_endpoints": None, "by_family": {}, "inputs": self.inputs()}
 
     def inputs(self):
-        return {"families": sha_of(self.families), "allowlist": sha_of(self.allowlist)}
+        h = hashlib.sha256()
+        for p in sorted((HERE / "adapters").glob("*")):
+            if p.is_file():
+                h.update(p.name.encode() + p.read_bytes())
+        return {"families": sha_of(self.families), "allowlist": sha_of(self.allowlist), "adapters": h.hexdigest()[:12]}
 
     def reopen(self, given):
         """a final verdict is re-opened only when what it depended on changed"""
@@ -224,8 +313,8 @@ class Loop:
         if new_kit:
             self.note("new kit given %s:%s" % (given["host"], given["dir"]))
             s.update(kit0=given, kit=dict(given), step="measure", verdict="RUNNING", job=None, errors=0, stuck={}, refused={}, iter=s["iter"] + 1)
-        elif changed and s["verdict"] == "STUCK":
-            self.note("families.json / allowlist changed: retry")
+        elif changed and s["verdict"] in ("STUCK", "REBUILD-FAILED"):
+            self.note("families.json / allowlist / adapters changed: retry")
             s.update(step="measure", verdict="RUNNING", job=None, errors=0, stuck={}, refused={})
         elif changed and s["verdict"] == "HELD-REDESIGN":
             self.note("families.json / allowlist changed: re-evaluate the hold")
@@ -286,10 +375,52 @@ class Loop:
         return ERROR
 
     # -------------------------------------------------------- steps; each returns an exit code or None (= go on)
+    def new_kit_wait(self):
+        """None = the kit the loop launched / adopted has finished and has a report; else the exit code of this call"""
+        s = self.st
+        host, kit, unit = s["kit"]["host"], s["kit"]["dir"], s.get("kit_unit", "")
+        us = self.world.unit_state(unit) if unit else ""
+        state = self.world.kit_state(host, kit)
+        if state == "running" or us == "active":
+            self.note("new kit running (%s %s)" % (state, us))
+            return WAIT
+        if us == "failed":
+            return self.launch_failed("unit %s failed" % unit)
+        if s.get("rebuild_spec"):
+            rc, out = self.world.run_spec(self.tree, s["rebuild_spec"])
+            if rc != 0:
+                reason = last_line(out)
+                if reason.startswith(WAIT_REFUSALS) or reason.startswith("TOOL-ERROR"):
+                    self.note("waiting: " + reason)
+                    return WAIT
+                return self.launch_failed("rc %s: %s" % (rc, reason))
+        if not self.world.kit_reports(host, kit):
+            if state == "done":
+                return self.launch_failed("the new kit ended without any report with a propagated number")
+            self.note("new kit has no report yet")
+            return WAIT
+        if state != "done" and not unit:
+            self.note("new kit not finished")
+            return WAIT
+        return None
+
+    def launch_failed(self, reason):
+        s = self.st
+        back = s.pop("before_rebuild", None)
+        if back:
+            s.update(kit=back["kit"], iter=back["iter"])
+        s.update(new_kit=False, kit_unit="", rebuild_spec="")
+        return self.rebuild_failed(s.get("rebuild_sha", ""), reason)
+
     def step_measure(self):
         s = self.st
         if not s.get("job"):
-            if self.world.kit_state(s["kit"]["host"], s["kit"]["dir"]) == "running":
+            # a kit the loop launched or adopted is measured once it has finished; a kit it was given, unless it is running
+            if s.get("new_kit"):
+                rc = self.new_kit_wait()
+                if rc is not None:
+                    return rc
+            elif self.world.kit_state(s["kit"]["host"], s["kit"]["dir"]) == "running":
                 self.note("kit still running")
                 return WAIT
         rc, d = self.job("measure", lambda d: measure_script(s, d))
@@ -300,10 +431,14 @@ class Loop:
         req = C.load_request(str(d / "cut_request.json"))
         s["request"] = str(d / "cut_request.json")
         s["errors"] = 0
+        s.update(new_kit=False, kit_unit="", rebuild_spec="")
+        s.pop("before_rebuild", None)
         sm = req["summary"]
         bundles = sorted("%s:%s" % (q["family"], q["bundle"]["name"]) for q in req["requests"])
         s.update(wns_ps=sm["wns_ps"], n_endpoints=sm["n_endpoints"], by_family={k: v for k, v in sm["by_family"].items() if v}, stage=req["kit"]["stage"])
         prev = s["history"][-1] if s["history"] else None
+        if req.get("x_stale_paths"):
+            return self.stuck("STALE-PATHS: " + req["x_stale_paths"].get("why", "path dump of a rejected database"))
         if sm["n_endpoints"] == 0:
             if req["kit"]["stage"] == "route":
                 s["verdict"] = "PASS"
@@ -376,7 +511,8 @@ class Loop:
             name = "%s:%s" % (q["family"], q["bundle"]["name"])
             if r["status"] == "REFUSED":
                 s["refused"].setdefault(name, {})[q["construct"]] = r["reason"]
-                if q["alternatives"] and not r["reason"].startswith("NOT-MY-FAMILY"):
+                # NO-CONSUMER is a report: this cut is not applied, nothing else of the type is held
+                if q["alternatives"] and not r["reason"].startswith(("NOT-MY-FAMILY", "NO-CONSUMER")):
                     retry = True
                 else:
                     s["stuck"][name] = r["reason"]
@@ -434,29 +570,51 @@ class Loop:
                 self.note("HELD-REDESIGN: the representative kit is already measured")
                 return HELD
             self.note("representative: adopting the owner lane's kit %s:%s" % (new["host"], new["dir"]))
-            s.update(kit=new, iter=s["iter"] + 1, step="measure", refused={})
+            s.update(kit=new, iter=s["iter"] + 1, step="measure", refused={}, new_kit=True, kit_unit="", rebuild_spec="")
             return None
         resp = C.load_response(s["response"])
-        argv = resp["rebuild"].get("x_argv") or shlex.split(resp["rebuild"].get("spec", ""))
-        if not argv or os.path.basename(argv[0]) not in ("bash", "python3", "env", "sh"):
-            return self.stuck("REBUILD-NOT-EXECUTABLE: rebuild.spec is not a bash/python3 command and there is no x_argv: %r" % resp["rebuild"].get("spec"))
-        rc, d = self.job("rebuild", lambda d: rebuild_script(self.tree, resp, s, Path(s["response"]).parent, d))
+        spec = resp["rebuild"].get("spec", "")
+        if not runnable(spec, self.tree):
+            return self.stuck("REBUILD-NOT-EXECUTABLE: rebuild.spec is not a runnable command line: %r" % spec[:300])
+        sha = response_sha(resp)
+        if s.get("rebuild_failed", {}).get("response_sha") == sha:
+            return self.rebuild_failed(sha, s["rebuild_failed"]["reason"] + " (response unchanged: not run again)")
+        rc, d = self.job("rebuild", lambda d: rebuild_script(self.tree, spec, s, Path(s["response"]).parent, d))
         if rc is None:
             return WAIT
-        try:
-            nk = json.loads((d / "rebuild.json").read_text())
-            nk = {"host": nk["host"], "dir": nk["dir"].rstrip("/")}
-        except (OSError, ValueError, KeyError) as e:
-            return self.tool_error("rebuild rc %s, no usable rebuild.json: %s (%s/log)" % (rc, e, d))
+        out = (d / "rebuild.out").read_text(errors="replace") if (d / "rebuild.out").is_file() else ""
+        err = (d / "rebuild.err").read_text(errors="replace") if (d / "rebuild.err").is_file() else ""
+        if rc == -1:
+            return self.tool_error("rebuild job vanished without an exit status (%s)" % d)
         if rc != 0:
-            return self.tool_error("rebuild command rc %s (%s/log)" % (rc, d))
-        self.note("rebuild launched: %s:%s" % (nk["host"], nk["dir"]))
-        s.update(kit=nk, iter=s["iter"] + 1, step="measure", refused={}, errors=0)
+            reason = last_line(out + "\n" + err)
+            if reason.startswith(WAIT_REFUSALS):
+                self.note("waiting: " + reason)
+                return WAIT
+            if reason.startswith("TOOL-ERROR"):
+                return self.tool_error("rebuild: %s (%s/log)" % (reason, d))
+            return self.rebuild_failed(sha, "rc %s: %s (%s/log)" % (rc, reason, d))
+        try:
+            nk, unit = parse_rebuild(out)
+        except ValueError as e:
+            return self.rebuild_failed(sha, "exit 0 but %s (%s/log)" % (e, d))
+        self.note("rebuild launched: %s:%s %s" % (nk["host"], nk["dir"], unit))
+        s.pop("rebuild_failed", None)
+        s.update(before_rebuild={"kit": s["kit"], "iter": s["iter"]}, rebuild_spec=spec, rebuild_sha=sha,
+                 kit=nk, kit_unit=unit, new_kit=True, iter=s["iter"] + 1, step="measure", refused={}, errors=0)
         return WAIT
+
+    def rebuild_failed(self, sha, reason):
+        self.st["rebuild_failed"] = {"response_sha": sha, "reason": reason.split(" (response unchanged")[0]}
+        self.st["verdict"] = "REBUILD-FAILED"
+        self.st["reason"] = reason
+        self.st["step"] = "apply"      # a re-opened loop asks the adapter again and rebuilds only a changed response
+        self.note("REBUILD-FAILED " + reason)
+        return STUCK
 
     def run(self):
         s = self.st
-        done = {"PASS": PASS, "STUCK": STUCK, "HELD-REDESIGN": HELD}
+        done = {"PASS": PASS, "STUCK": STUCK, "REBUILD-FAILED": STUCK, "HELD-REDESIGN": HELD}
         if s["verdict"] in done:
             return done[s["verdict"]]
         for _ in range(12):
@@ -480,7 +638,7 @@ def status_rows(root, die=None, type_id=None):
         if (die and s["die"] != die) or (type_id and s["type"] != type_id):
             continue
         rows.append({"die": s["die"], "type": s["type"], "iter": s["iter"], "wns_ps": s.get("wns_ps"), "endpoints": s.get("n_endpoints"),
-                     "families": s.get("by_family", {}), "step": s["step"], "verdict": s["verdict"], "reason": s.get("reason", "") if s["verdict"] == "STUCK" else "",
+                     "families": s.get("by_family", {}), "step": s["step"], "verdict": s["verdict"], "reason": s.get("reason", "") if s["verdict"] in ("STUCK", "REBUILD-FAILED") else "",
                      "kit": s["kit"], "updated": s.get("updated", "")})
     return rows
 

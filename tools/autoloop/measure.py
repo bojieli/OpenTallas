@@ -27,7 +27,6 @@ from pathlib import Path
 
 OPENROAD = "/OpenROAD-flow-scripts/tools/install/OpenROAD/bin/openroad"
 HERE = Path(__file__).resolve().parent
-RT_TCL = "/srv/opentallas-scratch2/claude/rt/current/tools/die_plan"
 LIMIT = -42.0
 ROW = re.compile(r"^\s*(?:[-\d.]+\s+){0,3}?(-?\d+\.\d+)\s+(-?\d+\.\d+)\s+[v^]\s+(\S+)\s+\(([^()\s]+)\)\s*$")
 
@@ -197,15 +196,39 @@ def route_source(kit):
     if not nonempty(odb):
         base = find_base(kit)
         odb = base / "6_final.odb" if base else Path("/nonexistent")
+    note = "signoff TT, SPEF, propagated"
     if not nonempty(odb):
-        raise MeasureError("signoff reports present but the routed database is gone (%s)" % inp.get("odb"))
+        # the netlist pass only needs the instances: an earlier database of the same kit will do (the timing stays the sign-off's)
+        base = find_base(kit)
+        odb = next((base / f for f in ("5_2_route.odb", "5_1_grt.odb", "4_cts.odb") if base and nonempty(base / f)), None)
+        if odb is None:
+            raise MeasureError("signoff reports present but no routed / GRT / CTS database is left (%s)" % inp.get("odb"))
+        note += "; netlist facts from " + odb.name
     recs = parse_ep(read(ep))
     log = kit / "signoff/tt/sta.log"
     reports = [str(ep)]
     if log.is_file():
         recs = attach_paths(recs, parse_rpt(read(log)))
         reports.append(str(log))
-    return dict(stage="route", odb=odb, records=recs, reports=reports, capped=False, frame="signoff TT, SPEF, propagated")
+    return dict(stage="route", odb=odb, records=recs, reports=reports, capped=False, frame=note)
+
+
+def rejected_cts_repair(kit):
+    """The CTS TT setup repair dumps tt_paths_cts.tsv from the REPAIRED database and only then decides keep / restore
+    (tt_setup_keep.py).  -> None when that database was kept (or no repair ran), else dict(before_wns_ps, repaired_wns_ps).
+    Same rule as tt_setup_keep.py on the same two logs (tt_setup_keep.log does not label its cts / grt lines)."""
+    def num(name, tag):
+        try:
+            m = re.findall(r"OT_TT_SETUP_REPAIR %s TT setup wns (-?[0-9.]+) tns (-?[0-9.]+)" % tag, read(kit / name))
+        except OSError:
+            return None
+        return (float(m[-1][0]), float(m[-1][1])) if m else None
+    if not (kit / "tt_setup_measure.log").is_file():
+        return None
+    b, a = num("tt_setup_repair.log", "before"), num("tt_setup_measure.log", "measure")
+    if b and a and not (a[0] < b[0] - 0.01 or a[1] < b[1] - 0.01) and (a[0] > b[0] + 0.01 or a[1] > b[1] + 0.01):
+        return None
+    return dict(before_wns_ps=b[0] if b else None, repaired_wns_ps=a[0] if a else None)
 
 
 def tsv_source(kit, stage):
@@ -214,13 +237,18 @@ def tsv_source(kit, stage):
     odb = db_for(kit, stage)
     if not nonempty(t) or odb is None:
         return None
+    frame = {"grt": "post-CTS gate TT, GRT RC, propagated", "cts": "CTS measure TT, propagated"}[stage]
+    rej = rejected_cts_repair(kit) if stage == "cts" else None
+    if rej and (rej["before_wns_ps"] is None or rej["before_wns_ps"] < LIMIT):
+        # no pre-repair path dump exists: report the kept database as stale rather than classify the rejected one
+        rej.update(dump=str(t), why="CTS setup repair rejected (RESTORE): the path dump is of a database the kit did not keep")
+        return dict(stage=stage, odb=odb, records=[], reports=[], capped=False, frame=frame, stale_paths=rej)
     recs, _n, capped = parse_tsv(read(t))
     reports = [str(t)]
     rpt = kit / "postcts_paths_TT.rpt"
     if stage == "grt" and rpt.is_file():
         recs = attach_paths(recs, parse_rpt(read(rpt)))
         reports.append(str(rpt))
-    frame = {"grt": "post-CTS gate TT, GRT RC, propagated", "cts": "CTS measure TT, propagated"}[stage]
     return dict(stage=stage, odb=odb, records=recs, reports=reports, capped=capped, frame=frame)
 
 
@@ -252,34 +280,43 @@ def run_log(cmd, log):
         return subprocess.run(cmd, stdout=f, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL).returncode
 
 
+def retime_script(kit, repo=None):
+    """-> (script path in the container, extra mounts): the kit's own tt_setup_repair.tcl when it has the post-place
+    measure with a path dump, else (older kits) the current one shipped with this tool in die_plan/."""
+    def able(p):
+        t = p.read_text(errors="replace") if p.is_file() else ""
+        return "OT_POSTPLACE_WORST" in t and "OT_TT_PATH_DUMP" in t
+    if able(kit / "tt_setup_repair.tcl"):
+        return "/work/tt_setup_repair.tcl", []
+    for d in [Path(repo)] if repo else [HERE / "die_plan", HERE.parent / "die_plan"]:
+        if able(d / "tt_setup_repair.tcl") and (d / "tt_path_dump.tcl").is_file():
+            return "/aldp/tt_setup_repair.tcl", [(d, "/aldp", "ro")]
+    raise MeasureError("no tt_setup_repair.tcl with a post-place measure and path dump; cannot re-time read-only")
+
+
 def retime_place(kit, out, odb, n=40000):
-    """read-only TT STA of the saved placed DB with the kit's own tt_setup_repair.tcl in measure mode (post-place frame)."""
-    tcl = kit / "tt_setup_repair.tcl"
-    if not tcl.is_file() or "OT_POSTPLACE_WORST" not in tcl.read_text(errors="replace") or "OT_TT_PATH_DUMP" not in tcl.read_text(errors="replace"):
-        raise MeasureError("the kit's tt_setup_repair.tcl has no post-place measure / path dump; cannot re-time read-only")
-    mounts = [(kit, "/work", "ro"), (out, "/out", "rw")]
+    """read-only TT STA of the saved placed DB with tt_setup_repair.tcl in measure mode (the kit's post-place frame)."""
+    script, extra = retime_script(kit)
+    mounts = [(kit, "/work", "ro"), (out, "/out", "rw")] + extra
     env = {"OT_TT_SETUP_MEASURE": "1", "OT_POSTPLACE_WORST": "1", "ODB": "/work/" + str(odb.relative_to(kit)),
            "OT_TT_PATH_DUMP": "/out/postplace_paths_TT.tsv", "OT_TT_PATH_N": str(n), "OT_TT_PATH_REPORT": "/out/postplace_paths_TT.rpt"}
     if (kit / "nomcap").is_dir():
         env["OT_NOMCAP_DIR"] = "/work/nomcap"
-    for f in ("kit_effective_env.json",):
-        try:
-            for k, v in json.loads((kit / f).read_text()).items():
-                env.setdefault(k, str(v))
-        except (OSError, ValueError):
-            pass
-    # the kit mount is read-only: any scratch the session writes under /work goes to /out
-    script = (kit / "tt_setup_repair.tcl").read_text()
+    try:
+        for k, v in json.loads((kit / "kit_effective_env.json").read_text()).items():
+            env.setdefault(k, str(v))
+    except (OSError, ValueError, AttributeError):
+        pass
     for img in images(kit):
         if not image_ok(img):
             continue
         for stale in ("postplace_paths_TT.tsv", "postplace_paths_TT.rpt"):
             (out / stale).unlink(missing_ok=True)
-        cmd = docker_cmd(img, mounts, env, ["-exit", "/work/tt_setup_repair.tcl"], "autoloop-retime")
+        cmd = docker_cmd(img, mounts, env, ["-exit", script], "autoloop-retime")
         rc = run_log(cmd, out / "retime.log")
         if nonempty(out / "postplace_paths_TT.tsv"):
             return img, rc, " ".join(map(shlex.quote, cmd))
-    raise MeasureError("read-only post-place re-time failed, see %s (script %d bytes)" % (out / "retime.log", len(script)))
+    raise MeasureError("read-only post-place re-time with %s failed, see %s" % (script, out / "retime.log"))
 
 
 def place_record(kit):
@@ -329,7 +366,8 @@ def collect(kit, out, stage="auto"):
                 continue
             odb = s.pop("odb")
             records = finish(s.pop("records"))
-            meta = dict(s, kit=str(k), odb=str(odb), odb_sha=sha_file(odb) if nonempty(odb) else "")
+            rep = next((p for p in s.get("reports", []) if nonempty(p)), None)
+            meta = dict(s, kit=str(k), odb=str(odb), odb_sha=sha_file(odb) if nonempty(odb) else "", report_sha=sha_file(rep) if rep else "")
             doc = dict(meta=meta, records=records)
             (out / "records.json").write_text(json.dumps(doc) + "\n")
             return doc

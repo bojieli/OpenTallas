@@ -142,6 +142,45 @@ class T(unittest.TestCase):
             self.assertEqual(C.load_lag(p, "S81"), t4)
             self.assertRaises(C.CutError, C.load_lag, p, "KV")
 
+    def test_lock(self):
+        r = request()
+        p = response(r)
+        with tempfile.TemporaryDirectory() as d:
+            path, ch = C.record_lock(d, r, p)
+            self.assertTrue(ch and path.endswith("physical/die_plan/s81/die_lock.json"))
+            first = open(path).read()
+            self.assertEqual(C.record_lock(d, r, p), (path, False))          # replay changes nothing
+            self.assertEqual(open(path).read(), first)
+            t = C.load_lock(path, "S81")
+            self.assertEqual(json.loads(C.lock_text(t)), t)
+            self.assertEqual(len(first.splitlines()), 3)                     # header, one entry line, closer
+            e = t["entries"]["col_x|col_x|u_t0.xa"]
+            self.assertEqual((e["min_stages"], e["access_cycles"], e["rate"], e["reset_stages"], e["reseat"], e["dataflow"], e["scope"]),
+                             (1, 1, 1, 0, None, None, "edge"))
+            r1 = dict(r, iter=1)
+            C.record_lock(d, r1, response(r1))                               # a later iteration adds its stages
+            e = C.load_lock(path, "S81")["entries"]["col_x|col_x|u_t0.xa"]
+            self.assertEqual((e["min_stages"], [s["iter"] for s in e["sources"]]), (2, [0, 1]))
+            for st in ("REFUSED", "ALREADY"):
+                r2 = dict(r, iter=2)
+                self.assertFalse(C.record_lock(d, r2, response(r2, st))[1])
+            seat = copy.deepcopy(r)
+            seat["iter"] = 3
+            seat["requests"][0].update(family="RESEAT", construct="reseat", ask={"reseat": {"from": "a", "to": "b"}}, alternatives=[])
+            p3 = response(seat)
+            p3["results"][0]["lag"] = [{"scope": "col_x|seat", "delta_cycles": 0, "rate": 1, "access_cycles": 1}]
+            C.record_lock(d, seat, p3)
+            e = C.load_lock(path, "S81")["entries"]["col_x|col_x|seat"]
+            self.assertEqual((e["scope"], e["reseat"], e["min_stages"]), ("region", {"from": "a", "to": "b"}, 0))
+            self.assertRaises(C.CutError, C.load_lock, path, "KV")
+            ra = dict(r, iter=4, x_source={"report_sha": "rr"})
+            pa = response(ra)
+            pa["results"][0]["x_abs"] = {"stages": 3}
+            C.record_lock(d, ra, pa)
+            e = C.load_lock(path, "S81")["entries"]["col_x|col_x|u_t0.xa"]
+            self.assertEqual((e["abs"], e["min_stages"]), ({"stages": 3, "tool_sha": "", "report_sha": "rr"}, 3))
+            self.assertFalse(C.record_lock(d, ra, pa)[1])
+
     def test_families(self):
         self.assertIsInstance(C.load_families()["families"], list)
         with tempfile.TemporaryDirectory() as d:
