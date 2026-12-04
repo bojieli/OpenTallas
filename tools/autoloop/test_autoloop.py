@@ -52,7 +52,7 @@ class FakeWorld(A.World):
             rc = 0 if self.exact == "PASS" else 1
         elif step == "rebuild":
             rc = getattr(self, "rebuild_rc", 0)
-            out = "AUTOLOOP_KIT h2 /new/kit%s\nAUTOLOOP_UNIT u1\n" % d.parent.name if rc == 0 else "no free host\n"
+            out = "AUTOLOOP_KIT h2 /new/kit%s\nAUTOLOOP_UNIT u1\n" % d.parent.name if rc == 0 else getattr(self, "rebuild_out", "no free host\n")
             (d / "rebuild.out").write_text(out)
         self.rcs[unit] = rc
 
@@ -62,8 +62,14 @@ class FakeWorld(A.World):
     def kit_state(self, host, kit):
         return self.state
 
-    def unit_active(self, unit):
-        return getattr(self, "unit_on", False)
+    def unit_state(self, unit):
+        return getattr(self, "unit", "inactive")
+
+    def kit_reports(self, host, kit):
+        return getattr(self, "reports", True)
+
+    def run_spec(self, tree, spec):
+        return getattr(self, "spec_rc", 0), getattr(self, "spec_out", "")
 
     def mirror(self, *a):
         pass
@@ -108,9 +114,12 @@ class T(unittest.TestCase):
         lp.save()
         self.w.state = "running"
         self.assertEqual(self.loop().run(), A.WAIT)           # resumed, same original kit argument
-        self.w.state, self.w.unit_on = "idle", True
+        self.w.state, self.w.unit = "idle", "active"
         self.assertEqual(self.loop().run(), A.WAIT)           # the launch unit is still active
-        self.w.state, self.w.n, self.w.unit_on = "done", 0, False
+        self.w.unit, self.w.reports = "inactive", False
+        self.assertEqual(self.loop().run(), A.WAIT)           # no report yet: waiting, never stuck
+        self.assertEqual(self.w.calls.count("measure"), 1)    # and the old kit is not measured again
+        self.w.state, self.w.n, self.w.reports = "done", 0, True
         lp = self.loop()
         self.assertEqual(lp.run(), A.PASS)
         self.assertEqual(lp.st["verdict"], "PASS")
@@ -156,6 +165,31 @@ class T(unittest.TestCase):
         lp = self.loop()
         self.assertEqual(lp.run(), A.WAIT)
         self.assertEqual((lp.st["kit"]["host"], lp.st["kit_unit"], lp.st["iter"]), ("h2", "u1", 1))
+
+    def test_live_job_or_hold_is_waiting(self):
+        for reason in ("LIVE-JOB: QC col_x has a running job", "HOLD: owner hold", "NO-HOST: none"):
+            self.w = FakeWorld()
+            self.w.rebuild_rc, self.w.rebuild_out = 2, reason + "\n"
+            lp = self.loop(t="qc_x", kit="/k" + reason[:4])
+            lp.dir = lp.dir / reason[:4]
+            lp.state_path = lp.dir / "s.json"
+            self.assertEqual(lp.run(), A.WAIT)
+            self.assertEqual((lp.st["verdict"], lp.st["step"]), ("RUNNING", "rebuild"))
+            self.w.rebuild_rc = 0
+            self.assertEqual(lp.run(), A.WAIT)
+            self.assertEqual((self.w.calls.count("rebuild"), lp.st["iter"]), (2, 1))
+
+    def test_failed_chain_of_a_launched_kit(self):
+        for setup in (dict(unit="failed"), dict(spec_rc=2, spec_out="CHAIN-FAILED: row gate ended without ROW-READY"),
+                      dict(state="done", reports=False)):
+            self.w = FakeWorld()
+            lp = self.loop(t="qc_x", kit="/k%d" % len(setup))
+            lp.dir = lp.dir / str(list(setup))
+            lp.state_path = lp.dir / "s.json"
+            self.assertEqual(lp.run(), A.WAIT)
+            self.w.__dict__.update(setup)
+            self.assertEqual(lp.run(), A.STUCK, setup)
+            self.assertEqual((lp.st["verdict"], lp.st["iter"], lp.st["kit"]["host"]), ("REBUILD-FAILED", 0, "h"), setup)
 
     def test_rebuild_spec_must_be_a_command(self):
         self.w.spec = "private kit of the new plan row"
