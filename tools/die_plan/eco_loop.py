@@ -861,6 +861,17 @@ $DK run --rm --name eco-abs-$$ --cpus="$CPUS" --memory="${MEM}g" --memory-swap="
   make DESIGN_CONFIG=/work/config.mk WORK_HOME=/work/run FLOW_VARIANT=base NUM_CORES=$CPUS do-generate_abstract $ABS_CORNERS" > "$D/run_eco_abstract.log" 2>&1
 rc=$?
 $DK run --rm -v "$D":/work "$IMAGE" chown -R $(id -u):$(id -g) /work >/dev/null 2>&1
+# M8-GRANT-LEF 12-03: do-generate_abstract blankets a granted layer; the kit flow (gen_phys run_kit) then rewrites the LEF with
+# m8_grant.py fixlef.  A kit that carries m8_grant.json gets the same step here (signed ctl / lep0N_w / mesh ECO views had blanket M8).
+if [ $rc = 0 ] && [ -f "$D/m8_grant.json" ]; then
+  n=0
+  for L in "$D"/run/results/asap7/*/base/*.lef; do
+    [ -f "$L" ] || continue
+    python3 -I "$D/m8_grant.py" fixlef --grant "$D/m8_grant.json" "$L" >> "$D/run_eco_abstract.log" 2>&1 || exit 9
+    n=$((n+1))
+  done
+  if [ $n = 0 ]; then echo "M8GRANT: m8_grant.json but no abstract LEF under run/results" >> "$D/run_eco_abstract.log"; exit 9; fi
+fi
 exit $rc
 '''
 
