@@ -128,6 +128,18 @@ def analyse(log, calib=None, frames=2):
     ev = parse(log)
     att, aofs, embf, _ = compiled()
     hs = [c for c, st in ev['H'] if st == '1']
+    if not hs or not ev['END']:
+        expected = Counter(user for _, user, _ in att)
+        issued = Counter(int(user) for _, user, _, mask in ev['KVE'] if int(mask) & 16)
+        users = {user: dict(compiled_attention_ops=frames * expected[user], kv_attention_ops=issued[user], served=0)
+                 for user in range(4)}
+        missing = []
+        if not hs:
+            missing.append('first host launch')
+        if not ev['END']:
+            missing.append('terminal END')
+        return dict(F0_abs=hs[0] - 1627 if hs else None, end_abs=None, calib=calib, users=users,
+                    faults={}, kv_done=None, trace_missing=missing), [], ev
     F0 = hs[0] - 1627
     q = runs32(ev['Q'])
     kvw = {c for c, i in ev['KVW'] if i == '0'}
