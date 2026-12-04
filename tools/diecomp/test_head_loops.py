@@ -153,3 +153,23 @@ def test_credit_ok_plus_one_on_split_lanes_1_2_fails_at_the_hard_maximum(lane):
     assert max(rtt) == 33 and not C.replace(C.live_stages(), kcred=32).credit_ok(rx_rtt=rtt)
     with pytest.raises(ValueError):
         C.replace(C.live_stages(), kcred=33)
+
+
+def test_east_hoist_option_a_is_traced_and_keeps_kcred_28():
+    """C0 hoist (LEP0N-EAST-SPLIT-1 option A): hub module ot_s81hd_lep0N_noidx_hubx, coll0 legs through u_c0.  The loops trace and
+    the live KCRED 28 suffices: RX round trips 18/24/24/25 (the hoist bench's values)."""
+    r, _ = rec('hoist')
+    k = r['kcred']
+    assert (k['live'], k['need'], k['value'], k['case'], k['plan_edits']) == (28, 25, 28, 'LIVE-SUFFICES', [])
+    assert [x['rx_rtt'] for x in r['loops']] == [18, 24, 24, 25]
+
+
+def test_east_hoist_coll0_legs_cross_u_c0_and_a_renamed_module_loses_them():
+    """the u_c0 pass-through puts the coll0 provider lane L1 in the trace; without it (module renamed: control) the legs vanish"""
+    raw = copy.deepcopy(plan('hoist'))
+    assert L.derive(raw, L.lane_table(raw))['coll0_provider_lanes'] == dict(in_lanes={'L1': 2}, out_lanes={})
+    for t in raw['partition_types'].values():
+        for c in t.get('contents', []):
+            if c.get('module') == 'ot_s81hd_lep0N_c0':
+                c['module'] = 'ot_s81hd_lep0N_c0_renamed'
+    assert L.derive(raw, L.lane_table(raw))['coll0_provider_lanes'] == dict(in_lanes={}, out_lanes={})

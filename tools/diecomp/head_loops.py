@@ -93,6 +93,10 @@ def _graph(raw):
         if core and 'hubc' in str(core.get('module')):       # the hub core passes the coll0 legs through its stages
             add((part, 'pin:u_core.coll_i0'), (part, 'pin:u_core.c0i_x'))
             add((part, 'pin:u_core.c0o_x'), (part, 'pin:u_core.coll_o0'))
+        for c in t.get('contents', []):               # hoisted coll0 stages (ot_s81hd_lep0N_c0): the same two legs, in u_c0
+            if str(c.get('module')) == 'ot_s81hd_lep0N_c0':
+                add((part, 'pin:%s.coll_i' % c['inst']), (part, 'pin:%s.coll_ix' % c['inst']))
+                add((part, 'pin:%s.coll_ox' % c['inst']), (part, 'pin:%s.coll_o' % c['inst']))
     return g
 
 
@@ -121,8 +125,8 @@ def _insts(raw, rx):
 
 def trace(raw):
     """-> (hub (part, type, content), {k: dict(region..., ret=[lanes], fwd=[lanes])}, coll0 dict)"""
-    hubs = _insts(raw, r'ot_s81hd_lep0N_\w*hubc')
-    need(len(hubs) >= 1, 'no hub core (ot_s81hd_lep0N_*hubc) in the plan')
+    hubs = _insts(raw, r'ot_s81hd_lep0N_\w*hub[cx]')
+    need(len(hubs) >= 1, 'no hub core (ot_s81hd_lep0N_*hubc|hubx) in the plan')
     hub = hubs[0]                                   # every instance of the type has the same loop; the first is traced
     g = _graph(raw)
     regions = {}
