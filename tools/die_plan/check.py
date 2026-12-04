@@ -792,8 +792,10 @@ def check_faces(P, R, face_pins):
                   f"({mx / win:.2f}/um > {per:g})", part=part)
     for pid, pr in P.ports.items():
         if len(pr["layers"]) > B["face_pin_layers"]:
-            ends = [(pr[k]["part"], pr["face"] if k == "src" else OPP[pr["face"]]) for k in ("src", "dst")
-                    if pr[k]["part"] != DIE_PART]
+            # For a die input, face already refers to its receiving partition.
+            src_is_die = pr["src"]["part"] == DIE_PART
+            ends = [(pr[k]["part"], pr["face"] if k == "src" or src_is_die else OPP[pr["face"]])
+                    for k in ("src", "dst") if pr[k]["part"] != DIE_PART]
             if not ends or not all(set(pr["layers"]) <= set(P.ptype(pt).get("face_layers", {}).get(
                     P.type_face(pt, df), [])) for pt, df in ends):
                 R.err("faces", f"port {pid}: {len(pr['layers'])} pin layers > {B['face_pin_layers']} "
