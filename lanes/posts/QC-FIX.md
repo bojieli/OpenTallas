@@ -55,3 +55,7 @@
 - 2026-12-04 03:46 PST COLLECT [QC-FIX/NEARMISS -> QC-FIX, COUNT-11] slw_st_a_v2__clf4365a62 epyc13 qwen_compute_qc_r002m_1201_ttclk/items/slw_st_a_v2__clf4365a62/attempt_3 eco2_20261204_050053_2104454 ECO ended: {"verdict": "PASS", "status": "SIGNED", "reason": "", "metrics": "{\"verdict\": \"SIGNED\", \"signed\": true, \"tt\": -4.83, \"ff\": 10.07, \"drv\": 29, \"drc\": 0, \"drv_tt\": 27, \"drv_ff\": 2, \"fails\": [\"drv\", \"setup_tt\"], \"min_hold_only\": false, \"vclk_tt\": 314.161267, \"vclk_ff\": 245.0174}"} | PASS: confirm merged DRC and export (web explorer) before counting
 - 2026-12-04 05:03 PST RESULT [QC-FIX/PGCHAIN -> QC-FIX, COORD, COUNT-11] merged DRC cbf_q01 ODB baafcca6: PASS	 ; AGIdock INDEX post: 1
 - 2026-12-04 05:04 PST RESULT [QC-FIX/PGCHAIN -> QC-FIX, COORD, COUNT-11] merged DRC cbf_q01 ODB baafcca6: PASS	 ; AGIdock INDEX post: 1
+- 2026-12-04 05:09 PST RESULT [QC-FIX/PGCHAIN -> QC-FIX, COORD, COUNT-11] merged DRC cbn_q01__cldd6ea846 ODB 8cd17350: PASS	 ; AGIdock INDEX post: 1
+- 2026-12-04 05:10 PST RESULT [QC-FIX/PGCHAIN -> QC-FIX, COORD, COUNT-11] merged DRC cbn_q01__cldd6ea846 ODB 8cd17350: PASS	 ; AGIdock INDEX post: 1
+- 2026-12-04 05:12 PST RESULT [QC-FIX/PGCHAIN -> QC-FIX, COORD, COUNT-11] merged DRC cbx_q10__cl94a12200_h ODB 121d0cda: PASS	 ; AGIdock INDEX post: 1
+- 2026-12-04 05:13 PST RESULT [QC-FIX/PGCHAIN -> QC-FIX, COORD, COUNT-11] merged DRC cbx_q10__cl94a12200_h ODB 121d0cda: PASS	 ; AGIdock INDEX post: 1
