@@ -20,8 +20,20 @@ def _restore():
     M.KV_ATT_END, M.KV_LINK = keep[1], keep[2]
 
 
-def _old():
-    return C.load(OLD, Q.OUT / "dv", Q.INPUTS / "pair_calendar.json", Q.INPUTS / "kv_bench_starts.txt")
+@pytest.fixture(scope="module")
+def old_rom(tmp_path_factory):
+    """the compute calendar ROMs of the image of record's frame, compiled now (the committed ones of
+    qc_cal_mu833_1203_f5 predate the leaf anchor rebase, KV-CAL2-H)"""
+    keep = dict(M.KV_PHASE), M.KV_ATT_END
+    p = tmp_path_factory.mktemp("old") / "dv"
+    C.emit_calendar(Q.build(Q.load()), p)
+    M.KV_PHASE.update(keep[0])
+    M.KV_ATT_END = keep[1]
+    return p
+
+
+def _old(dv):
+    return C.load(OLD, dv, Q.INPUTS / "pair_calendar.json", Q.INPUTS / "kv_bench_starts.txt")
 
 
 def _words(path, words):
@@ -46,7 +58,7 @@ def successor(tmp_path_factory):
     own[1] += 2                                                          # the c32 guard lead of the bound die
     _words(p / "target3.hex", own)
     shutil.copyfile(Q.INPUTS / "pair_calendar.json", p / "link/pair_calendar.json")
-    shutil.copytree(Q.OUT / "candidate_link", p / "link/dv")
+    C.emit_calendar(cal, p / "link/dv")
     H = cal["H"]
     two = sorted((s + k * H, u, i + k * len(ss)) for u, ss in d2["starts"].items() for i, s in enumerate(ss) for k in (0, 1))
     (p / "link/kv_bench_starts.txt").write_text("".join(f"{s} {u} {i}\n" for s, u, i in two))
@@ -62,15 +74,15 @@ def _mutant(successor, tmp_path, name, index, f):
     return C.check(C.load(d, d / "link/dv", d / "link/pair_calendar.json", d / "link/kv_bench_starts.txt"))[0]
 
 
-def test_old_image_of_record_fails_with_the_named_findings():
-    fails, rec = C.check(_old())
+def test_old_image_of_record_fails_with_the_named_findings(old_rom):
+    fails, rec = C.check(_old(old_rom))
     assert rec["o_proj_command"] == 2199 and rec["result_visible"] == 2738
     assert any(f.startswith("[causality] o_proj issues at layer edge 2199, before the KV RESULT is visible at 2738")
                for f in fails), fails
     assert any(f.startswith("[unit] stream unit double booked: user 0 L35.residual") and "user 1 L0.rmsnorm1" in f
                for f in fails), fails
     assert any(f.startswith("[link-slot] compute attention command") for f in fails), fails
-    assert C.main(["--image", str(OLD), "--cal", str(Q.OUT / "dv"), "--pair", str(Q.INPUTS / "pair_calendar.json"),
+    assert C.main(["--image", str(OLD), "--cal", str(old_rom), "--pair", str(Q.INPUTS / "pair_calendar.json"),
                    "--starts", str(Q.INPUTS / "kv_bench_starts.txt")]) == 1
 
 
@@ -93,8 +105,8 @@ def test_ownership_bit_flipped_fails(successor, tmp_path):
     assert any(f.startswith("[ownership] target3 deadline") for f in fails), fails
 
 
-def test_old_calendar_against_the_successor_image_fails(successor):
-    fails = C.check(C.load(successor, Q.OUT / "dv", Q.INPUTS / "pair_calendar.json", successor / "link/kv_bench_starts.txt"))[0]
+def test_old_calendar_against_the_successor_image_fails(successor, old_rom):
+    fails = C.check(C.load(successor, old_rom, Q.INPUTS / "pair_calendar.json", successor / "link/kv_bench_starts.txt"))[0]
     assert any(f.startswith("[causality]") for f in fails), fails
 
 
@@ -108,3 +120,10 @@ def test_filler_start_moved_onto_the_latency_user_fails(successor, tmp_path):
     (d / "link/dv/leaf_rom.memh").write_text("".join(f"{w:018x}\n" for w in rom))
     fails = C.check(C.load(d, d / "link/dv", d / "link/pair_calendar.json", d / "link/kv_bench_starts.txt"))[0]
     assert any(f.startswith("[stage]") or f.startswith("[unit]") for f in fails), fails
+
+
+def test_leaf_rom_without_the_anchor_rebase_fails(successor):
+    """the committed candidate_link ROM (times relative to frame edge 0): the RTL leaf plays every filler 1627 late"""
+    fails = C.check(C.load(successor, Q.OUT / "candidate_link", successor / "link/pair_calendar.json",
+                           successor / "link/kv_bench_starts.txt"))[0]
+    assert any(f.startswith("[stage]") for f in fails), fails
