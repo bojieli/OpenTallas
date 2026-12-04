@@ -615,3 +615,4 @@
 - 2026-12-04 11:54 PST HOST-UP epyc8 after 6 min
 - 2026-12-04 11:55 PST HOST-UP epyc8 after 7 min
 - 2026-12-04 11:55 PST HOST-UP epyc8 after 7 min
+- 2026-12-04 15:48 PST HOST-DOWN eager-sunfish since 12-04 23:45 UTC: ssh: Could not resolve hostname eager-sunfish: Temporary failure in name resolution
