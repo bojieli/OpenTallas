@@ -126,8 +126,10 @@ def evidence(response, their_root, their_out, their_twin, their_logs, bench_out,
     seam = lambda n: dict(log='%s/seam_%s.log' % (their_out, n), done_re=r'^SEAM_BENCH_EXIT ')
     runs = {'off': seam('base'), 'on0': lock('stg'), 'on1': seam('stg'), 'one-port-only': lock('xaonly'),
             'payload-omitted': lock('nopay'), 'stale-calendar': seam('stale')}
+    rel = lambda p: p.split(their_root.rstrip('/') + '/')[-1]
+    pm = [['%s/vec' % their_out, str(Path(bench_out).resolve() / 'vec')], [rel(their_twin), twin]]
     Path(out).write_text(json.dumps(dict(**{'from': source}, response_sha=hashlib.sha256(Path(response).read_bytes()).hexdigest(),
-                                         inputs=inputs, runs=runs), indent=1) + '\n')
+                                         path_map=pm, inputs=inputs, runs=runs), indent=1) + '\n')
 
 
 def main(argv=None):

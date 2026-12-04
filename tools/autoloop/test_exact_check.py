@@ -166,6 +166,14 @@ class Evidence(unittest.TestCase):
         with self.assertRaises(C.CheckError):
             self.ctx(response_sha='0')
 
+    def test_path_map_rewrites_directories_only(self):
+        a = self.p('a.args', '+DIR=/their/vec +T=1')
+        b = self.p('b.args', '+DIR=/mine/vec +T=1')
+        c = self.p('c.args', '+DIR=/mine/vec +T=2')
+        pm = [['/their/vec', '/mine/vec']]
+        self.assertEqual(self.verdict(inputs=[dict(theirs=a, mine=b)], path_map=pm), 'PASS')
+        self.assertEqual(self.verdict(inputs=[dict(theirs=a, mine=c)], path_map=pm), 'ERROR')
+
     def test_json_inputs_ignore_only_the_named_keys(self):
         a = self.p('a.json', json.dumps(dict(x=1, spec='/p/a')))
         b = self.p('b.json', json.dumps(dict(x=1, spec='/q/b')))

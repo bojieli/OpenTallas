@@ -145,9 +145,12 @@ def judge(rc, text, pass_re=None, fail_re=None):
     return {0: 'PASS', 1: 'FAIL'}.get(rc, 'ERROR')
 
 
-def _canon(path, ignore):
-    """bytes of a file, or for JSON the sorted leaves minus the ignored ones (paths / source-hash keys)"""
+def _canon(path, ignore, path_map=()):
+    """bytes of a file, or for JSON the sorted leaves minus the ignored ones (paths / source-hash keys); path_map
+    [[their directory, mine]] rewrites the run's own directory names, nothing else"""
     b = Path(path).read_bytes()
+    for old, new in path_map:
+        b = b.replace(old.encode(), new.encode())
     if ignore is None:
         return hashlib.sha256(b).hexdigest()
     rx = re.compile(ignore) if ignore else None
@@ -177,9 +180,10 @@ def evidence_inputs(ctx, run=None):
                     errs.append('evidence input missing: %s / %s' % (a, b))
                     continue
                 ig = it.get('json_ignore') if a.suffix == '.json' else None
-                ha, hb = _canon(a, ig), _canon(b, ig)
+                pm = [[ctx.x(o), ctx.x(n)] for o, n in ctx.evidence.get('path_map', [])]
+                ha, hb = _canon(a, ig, pm), _canon(b, ig)
                 rows.append(dict(theirs=str(a), mine=str(b), sha_theirs=sha(a), sha_mine=sha(b), equal=ha == hb,
-                                 compared='json minus %s' % ig if ig is not None else 'bytes', mtime=a.stat().st_mtime))
+                                 compared=('json minus %s' % ig if ig is not None else 'bytes') + (' after path_map' if pm and sha(a) != sha(b) else ''), mtime=a.stat().st_mtime))
                 if ha != hb and it.get('accept_diff'):          # a named, recorded difference (never silent)
                     rows[-1]['accepted_difference'] = it['accept_diff']
                 elif ha != hb:

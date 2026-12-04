@@ -191,4 +191,6 @@ def finish(cells, mem, lags, consumer_detail, consumer_muts, bench_muts, spec_mu
                                   observed_by=['bench ' + m['name']], note='bench-only cell'))
     for c in cells:
         c['status'] = 'NOT-FED' if not c['fed'] else ('OBSERVED' if c['observed_by'] else 'UNOBSERVED')
+        if c['status'] == 'NOT-FED':
+            c['note'] = 'no net of this member reaches the class without crossing another hard block'
     return cells
