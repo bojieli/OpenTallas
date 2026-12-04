@@ -1,0 +1,31 @@
+{
+ "schema": "opentallas.qwen_kv.pair_cosim_period.v1",
+ "image": "results/rtl/kv_img_mu833_1203_onet",
+ "source_sha": "d838cb3fdcfd4db7eebd5ff8a008ea7fed759631",
+ "mode": "rec",
+ "T": 293439,
+ "checker": "rtl/test/mu_qwen_pair at main (153be5c83bc): expected KVSLOT group derived from the committed pair calendar",
+ "user0": {
+  "served": 360,
+  "ops": 360
+ },
+ "fillers": {
+  "1": {
+   "served": 0,
+   "ops": 72
+  },
+  "2": {
+   "served": 0,
+   "ops": 72
+  },
+  "3": {
+   "served": 0,
+   "ops": 72
+  }
+ },
+ "single_user_verdict": "PASS",
+ "filler_path_verified": false,
+ "multi_user_verdict": "NOT-VERIFIED (deferred, owner 12-03)",
+ "scope": "control plane only; face L/E calendars and QSLOT bookings are bench-built; no datapath, PHY, records or die-level run",
+ "note": "logs/rec_first_monitor.json is the first checker pass (false fail on an inherited KVSLOT offset 632; committed ROM schedules 637..640); kept, not overwritten"
+}
