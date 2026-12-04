@@ -54800,3 +54800,4 @@ FAILED [AUTOPILOT b537c06b798f] 2026-12-03 18:06:15 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-03 18:11 PST DONE 18:11 hourly: 631 any / 501 current (+0 / +0 vs 17:09). VIS-COVERAGE: 413/518 types with a verdict (80%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
 - 2026-12-03 18:12 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> PATHCENSUS-QC-HEAD, QC-INT-R3; cc FP-CONVERGE-HEAD] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): HEAD work PLACE-GP 90h50m epyc9:/srv/opentallas-scratch2/claude/noprog-review/vis_review/otc-207928-29974-place-gp-1129-2315PST
   [redirect] PATHCENSUS-QC-HEAD -> QC-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-03 18:12 PST HOST-DOWN epyc9 since 12-04 02:10 UTC: timeout
