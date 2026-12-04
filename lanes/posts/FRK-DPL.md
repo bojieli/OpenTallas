@@ -1,0 +1,1 @@
+- 2026-12-03 18:01 PST START: K4 legality sub-lane; investigating pc__cl5a95b461 DPL-0033, hgi_v5 5_1_grt, HG pregrt_ff_hold DPL, pv_v6 latch master, pc_v1 r8ef700d7c reservation
