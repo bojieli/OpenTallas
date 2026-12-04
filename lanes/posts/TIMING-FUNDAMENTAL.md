@@ -276,3 +276,18 @@ Bench verdict sent to DIECOMP. NO post-CTS / GRT / routed number for any arm.
 - 2026-12-03 19:59 PST DONE [TIMING-FUNDAMENTAL] ot-run oth-ubuntu-3839730-1796356579 on outgoing-giraffe: rc=0 after 183 s, ended 03:59:15, log /srv/opentallas-scratch2/claude/TIMING-FUNDAMENTAL/gen/s4/spec_ctl41/kit_rtl.live.log, cmd: --mem 16 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/bd45c5abbe/private/TIMING-FUNDAMENTAL/col_h
 - 2026-12-03 20:09 PST DONE [TIMING-FUNDAMENTAL] ot-run oth-ubuntu-3964970-1796356765 on outgoing-giraffe: rc=0 after 614 s, ended 04:09:32, log /srv/opentallas-scratch2/claude/TIMING-FUNDAMENTAL/gen/s4/spec_ctl41/type_overlay.live.log, cmd: --mem 8 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/bd45c5abbe/private/TIMING-FUNDAMENTAL/col_h9
 - 2026-12-03 20:35 PST DONE [TIMING-FUNDAMENTAL] ot-run oth-ubuntu-210019-1796357411 on outgoing-giraffe: rc=0 after 1521 s, ended 04:35:26, log /srv/opentallas-scratch2/claude/TIMING-FUNDAMENTAL/gen/s4/spec_ctl41/gen.live.log, cmd: --mem 16 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/bd45c5abbe/private/TIMING-FUNDAMENTAL/col_h
+
+## 15. Stall diagnosis 12-03 21:35 PST (hub clock; all MEASURED on epyc8/epyc10)
+ctl and ctl41 are NOT stalled: after placement review the stage jobs roamed to epyc10 and log there (epyc8 view is silent).
+ ctl  (kit ..._1203230103, container dpkit-...-2792101 on epyc10): 4_1_cts.log done 21:05 PST, now 4_2_tapbal_grt (log 21:30).
+ ctl41 (kit ..._1204035132, container dpkit-...-3665433 on epyc10): placement, 3_5_place_dp at 21:31.
+stg (option-on, kit ..._1204013817) IS slow, not dead: gen stage unit oth-ubuntu-970270-1796352798 (epyc8, 16 GB scope), process
+ 971461 = ot_action.py run --stage gen. Cause: the option-on arm reads a PRIVATE UNSEALED fork of the tree (tree_stg, 77.6 GB,
+ 336,588 files; log line "not a sealed read-only tree; its reads are keyed file by file"), so the action cache hashes every file
+ it touches and inserts each into the shared ot-store hash.sqlite (1.9 GB) while holding ot-store/.gc.lock; it sits in
+ balance_dirty_pages (state D) on a host at load 195. In 2 h 41 min: 90.9 GB read, 10.5 GB written, 286 s CPU. It still advances
+ (+1 GB read in ~2 min at 21:33). gen itself wrote run_kit.sh at 19:25; what remains is this keying. Remaining amount NOT known.
+Action: left running (a kill restarts the 90 GB keying; nothing is duplicated). No relaunch done. If gen has not ended by ~22:35
+the alternative is one relaunch of the stg arm from a SEALED copy of tree_stg (so reads are keyed once per tree, as for ctl).
+Side effect to know: this process holds ot-store/.gc.lock on epyc8 for the whole time.
+- 2026-12-03 21:36 PST DIED [TIMING-FUNDAMENTAL] ot-run oth-ubuntu-2747724-1796356815 on outgoing-giraffe: rc=255 after 5754 s, ended 05:35:52 env=wave+0, log /srv/opentallas-scratch2/claude/TIMING-FUNDAMENTAL/gen/s4/spec_ctl/chain_a1.live.log, cmd: --mem 48 --threads 8 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/bd45c5abbe/private/TIMING-FUNDAMENTAL/col_h | class=SSH-DROP cause=ot-run: NOT COMPLETED: the command started on epyc10 (unit oth-ubuntu-2747724-1796356815) but the connection e
