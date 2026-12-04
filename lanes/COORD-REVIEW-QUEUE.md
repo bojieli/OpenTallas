@@ -60471,3 +60471,5 @@ FAILED [AUTOPILOT 9acc65a7cf76] 2026-12-04 06:16:52 PST AUTOPILOT -> KIT-WAVE-3:
   [redirect] AUTOCLOSE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-04 15:04 ETILE-ROUTE-DONE [REDESIGN-COL/BFTILE-X] epyc7 bftile/etile/gen  (merged DRC / signoff record in stage_route.out)
 - 2026-12-04 07:05 PST HOST-REPORT 2026-12-04 07:05 | tolera L111.39/112 units0 free294G | key-ca L130.49/112 units27 free394G | dear-c L93.55/128 units24 free131G | loved- L215.14/96 units37 free861G | outgoi L148.95/96 units47 free715G | renewe L156.71/96 units48 free631G | civil- L109.23/96 units32 free1163G | mighty L124.34/96 units36 free223G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
+- 2026-12-04 07:05 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> BLK-KV-SOFTRST, KV-INT-R3; cc FP-CONVERGE-KV] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): KV kit PLACE-GP 104h05m intel2:/srv/opentallas-scratch2/claude/BLK-KV-SOFTRST/c/kit/vis_review/place-gp-1129-2300PST
+  [redirect] BLK-KV-SOFTRST -> KV-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
