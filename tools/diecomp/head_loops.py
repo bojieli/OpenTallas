@@ -13,6 +13,8 @@ Rule: round trip <= KCRED (below it the pair A/B releases collide).  KCRED has a
                        bind format); default the plan's latency.lanes
   head_loops.py check  --record R --lane-cycles F                record fresh against the lane table, and the rule
   head_loops.py mutations --record R --lane-cycles F             +1 on each loop lane without regeneration
+  head_loops.py bench [--record R]                               generated tb_head_lepk_stages -D parameters; the lep
+                       bench takes them as case "die" (env HEAD_LANE_DEFS)
 Stdlib only."""
 import argparse
 import copy
@@ -200,6 +202,27 @@ def derive(raw, cycles, root=ROOT, lanes_source='plan latency.lanes'):
                 dependents=DEPENDENTS)
 
 
+BENCH_PARAMS = ('KTX', 'KTR', 'TXI', 'KRX', 'PIN', 'POUT', 'PLW', 'COL0', 'RXH', 'KCRED')
+
+
+def bench_defines(record, native, base):
+    """tb_head_lepk_stages defines of one die: native hub stages plus the die lanes inside the provider cut.
+    native = hub u_core params (authority lep_stage_tuple); base = the record of the die the native COL0 was chosen on.
+    KRX / TXI: record die_effective.  COL0: native + the largest coll0 leg growth over base (the bench has one count
+    for both legs).  Coll0 lanes outside the provider cut (coll_*_d / _u) are not in it."""
+    need(all(len(v) == 4 and max(v) <= 15 for v in (record['die_effective']['KRX'], record['die_effective']['TXI'])),
+         'a lane needs more than 15 stages: not a tb_head_lepk_stages tuple')
+    grow = [sum(record['coll0_provider_lanes'][k].values()) - sum(base['coll0_provider_lanes'][k].values())
+            for k in ('in_lanes', 'out_lanes')]
+    col0 = int(native['COL0']) + max(0, *grow)
+    need(col0 <= 15, 'COL0 above 15')
+    word = lambda v: "16'h" + ''.join('%x' % v[k] for k in (3, 2, 1, 0))
+    val = dict(native, TXI=word(record['die_effective']['TXI']), KRX=word(record['die_effective']['KRX']), COL0=col0,
+               KCRED=record['kcred']['value'])
+    val.setdefault('KTR', val['KTX'])
+    return ['-D%s_DUT=%s' % (k, val[k]) for k in BENCH_PARAMS]
+
+
 def lane_table(path_or_raw):
     t = path_or_raw if isinstance(path_or_raw, dict) else json.loads(Path(path_or_raw).read_text())
     t = t.get('latency', {}).get('lanes') or t.get('lanes')
@@ -254,6 +277,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest='cmd', required=True)
     d = sub.add_parser('derive'); d.add_argument('--plan', required=True); d.add_argument('--lane-cycles'); d.add_argument('--out')
+    b = sub.add_parser('bench', help='generated tb_head_lepk_stages defines (default: the committed W14a record)')
+    b.add_argument('--record'); b.add_argument('--base'); b.add_argument('--authority')
     for n in ('check', 'mutations'):
         c = sub.add_parser(n); c.add_argument('--record', required=True); c.add_argument('--lane-cycles', required=True)
     a = ap.parse_args(argv)
@@ -270,6 +295,13 @@ def main(argv=None):
             print('HEAD_LOOPS KCRED live %d need %d value %d max %d %s; RX rtt %s' % (
                 k['live'], k['need'], k['value'], k['hard_max'], k['case'], [x['rx_rtt'] for x in r['loops']]))
             return 1 if k['case'] == 'STATION-BUDGET' else 0
+        if a.cmd == 'bench':
+            lat = ROOT / 'physical/die_plan/s81_head/lat'
+            base = json.loads(Path(a.base or lat / 's81_head_loops.json').read_text())
+            rec = json.loads(Path(a.record).read_text()) if a.record else base
+            native = json.loads(Path(a.authority or lat / 's81_head_authority.json').read_text())['lep_stage_tuple']
+            print(' '.join(bench_defines(rec, native, base)))
+            return 0
         rec, cyc = json.loads(Path(a.record).read_text()), lane_table(a.lane_cycles)
         if a.cmd == 'check':
             got = check(rec, cyc)

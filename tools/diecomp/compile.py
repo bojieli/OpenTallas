@@ -839,6 +839,7 @@ def main(argv=None):
     ap.add_argument("--plan-root", help="plan path whose directory resolves relative pin tables")
     ap.add_argument("--out", help="output directory (default: <input dir>/diecomp, never the live die_plan.json)")
     ap.add_argument("--root", default=str(HERE.parents[1]))
+    ap.add_argument("--die-lock", help="die_lock.json: apply its ft-station entries (station_pass.py); default none")
     a = ap.parse_args(argv)
     if a.tools and Path(a.tools).resolve() != TOOLS.resolve():
         os.environ["DIECOMP_DIE_PLAN_TOOLS"] = a.tools
@@ -869,10 +870,30 @@ def main(argv=None):
     except (CompileError, FPL.FloorplanError, I.InputError) as exc:
         print(f"diecomp FAIL: {exc}")
         return 1
+    pending = None
+    if a.die_lock:                                      # opt-in post-compile pass; no ft entry = nothing changes
+        import station_pass as SP
+        reqs = SP.requests(read_json(a.die_lock))
+        if reqs:
+            new, station = SP.apply(plan, reqs, a.plan_root or out / "die_plan.json", a.tools)
+            out.mkdir(parents=True, exist_ok=True)
+            (out / "station_report.json").write_text(json.dumps(station, indent=1) + "\n")
+            if new is None:
+                for r in station["refused"]:
+                    print(f"diecomp FAIL: station pass {r['code']} {r['slot']}: {r['why']}")
+                return 1
+            plan = new
+            for lid, row in lag["lanes"].items():
+                row.update(new["latency"]["lanes"].get(lid, {}))
+            pending = (SP, station)
     out.mkdir(parents=True, exist_ok=True)
     (out / "die_plan.json").write_text(json.dumps(plan, indent=1) + "\n")
     (out / "lag.json").write_text(json.dumps(lag, indent=1, sort_keys=True) + "\n")
     (out / "report.json").write_text(json.dumps(report, indent=1) + "\n")
+    if pending:
+        SP, station = pending
+        mark = SP.pending(station, SP.sha(out / "die_plan.json"), "diecomp/compile --die-lock")
+        (out / "EQUIVALENCE_PENDING.json").write_text(json.dumps(mark, indent=1) + "\n")
     print(f"diecomp: {report['types']} types, {report['partitions']} partitions, {report['ports']} ports, "
           f"{report['lanes']} lanes; seeds {report['seed_counts']} -> {out}")
     return 0
