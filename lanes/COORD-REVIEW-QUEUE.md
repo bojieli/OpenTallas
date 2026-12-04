@@ -58814,3 +58814,4 @@ FAILED [AUTOPILOT 6427056644c9] 2026-12-04 01:29:15 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-04 01:40 PST HOST-UP epyc13 after 6 min
 - 2026-12-04 01:40 PST COLLECT [QC-FIX/slwfe -> QC-FIX, COORD, QC-PUB-R6] pre-CTS GRT (adj off) knee-split form total overflow: '0' (live form pre-CTS at adj 0.40 measured 9, so pre-CTS is NOT predictive); log epyc13:/srv/opentallas-scratch2/claude/QC-FIX/SLWFE/probe/grt/new_off
 - 2026-12-04 01:40 PST ALERT NO-PROGRESS qwen_kvsys: 48 eligible rows, 0 KIT-WAVE LAUNCH for 479 min (last 17:41) and 0 private-spec launches for 60 min (last 23:26 ot-run KV-PUB-R4 kv3_hg_v1p4); 2 hold(s): 0 without eta, 2 overdue; NO-LAUNCH x9
+- 2026-12-04 01:40 PST HOST-UP epyc13 after 7 min
