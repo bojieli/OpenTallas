@@ -3,7 +3,9 @@
 autopilot/auto_export.py and autopilot/count_hourly.py.  Pure python, no dependency on the rest of the tree."""
 import datetime
 import hashlib
+import json
 import re
+import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -54,8 +56,9 @@ def enforcing(when=None):
 
 
 def eligible(odb_sha, route_log_mtime, here=HERE):
-    """may the legacy state be used for this database? -> basis text or None.  route_log_mtime: epoch seconds or None.
-    A route log written at / after the cutover rules it out whatever else holds."""
+    """may the legacy state be used for this database? -> basis text or None.  route_log_mtime: the epoch seconds that date its
+    route (route_bind.legacy_time) or None.  A date at / after the cutover rules it out whatever else holds; without a date only a
+    database of the legacy snapshot is eligible."""
     when = None if route_log_mtime is None else datetime.datetime.fromtimestamp(route_log_mtime, datetime.timezone.utc)
     if when is not None and not before_cutover(when):
         return None
@@ -101,9 +104,45 @@ def gate(record, odb_sha, here=HERE):
     return refusal(record, odb_sha, here) if binding_required(record) else ""
 
 
+def snapshot_shas(path):
+    """routed-database sha256s of one signed index: an INDEX.tsv (column sha256) or the AGIdock listing (agidock_index_tsv)"""
+    text = Path(path).read_text(errors="replace")
+    if text.lstrip().startswith("{"):
+        text = json.loads(text).get("agidock_index_tsv") or ""
+    lines = text.splitlines()
+    column = lines[0].split("\t").index("sha256")
+    return {f[column] for f in (x.split("\t") for x in lines[1:]) if len(f) > column and re.fullmatch(r"[0-9a-f]{64}", f[column])}
+
+
+def regenerate_legacy_index(sources, here=HERE, now=None):
+    """add the databases of the given signed indexes to the legacy snapshot; refused from the cutover on -> (before, after)"""
+    if enforcing(now):
+        raise ValueError("the cutover %s has passed: the legacy snapshot is frozen" % CUTOVER_UTC)
+    old = legacy_index(here)
+    found = set()
+    for p in sources:
+        got = snapshot_shas(p)
+        if not got:
+            raise ValueError("%s names no routed database" % p)
+        found |= got
+    p = Path(here) / LEGACY_INDEX
+    head = [x for x in (p.read_text().split("\n") if p.is_file() else []) if x.startswith("#")]
+    stamp = "# regenerated %s: %d databases (route_rule.py legacy-index)" % (
+        datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"), len(old | found))
+    head = [x for x in head if not x.startswith("# regenerated ")] + [stamp]
+    p.write_text("\n".join(head + sorted(old | found)) + "\n")
+    return len(old), len(old | found)
+
+
 def sha256_file(path):
     h = hashlib.sha256()
     with open(path, "rb") as f:
         for block in iter(lambda: f.read(1 << 20), b""):
             h.update(block)
     return h.hexdigest()
+
+
+if __name__ == "__main__":
+    if len(sys.argv) < 3 or sys.argv[1] != "legacy-index":
+        sys.exit("usage: route_rule.py legacy-index INDEX.tsv|agidock_archive_index.json [...]")
+    print("legacy snapshot: %d -> %d databases" % regenerate_legacy_index(sys.argv[2:]))

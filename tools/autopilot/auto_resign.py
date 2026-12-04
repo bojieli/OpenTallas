@@ -491,6 +491,7 @@ so = jl(os.path.join(o, "signoff", "signoff.json"))
 if isinstance(so, dict):
     c = so.get("checks") or {}
     out["signoff"] = dict(verdict=so.get("verdict"), local=so.get("local_verdict"), reasons=(so.get("reasons") or [])[:4],
+                          recheck_need_gb=so.get("recheck_need_gb"),
                           tt=(c.get("setup_tt") or {}).get("wns_ps"), ff=(c.get("hold_ff") or {}).get("wns_ps"),
                           drc=(c.get("drc") or {}).get("count"))
 le = jl(os.path.join(o, "lec", "lec.json"))
@@ -870,9 +871,12 @@ def job_argv(AP, c, p, d, out, tag, bc, mem, anyhost=False):
 
 
 def recheck_need(res):
-    """SIGNOFF-INTEG A: GB the re-sign's route re-check asks for, else 0"""
-    m = re.search(r"re-check needs (\d+) GB", " ".join(str(x) for x in ((res.get("signoff") or {}).get("reasons") or [])))
-    return int(m.group(1)) if m else 0
+    """SIGNOFF-INTEG A: GB the re-sign's route re-check asks for (the record's recheck_need_gb, set only when the route binding is
+    enforced; never read from reason text), else 0"""
+    try:
+        return int((res.get("signoff") or {}).get("recheck_need_gb") or 0)
+    except (TypeError, ValueError):
+        return 0
 
 
 def classify(client, res, tag):

@@ -3,6 +3,7 @@
 The sign-off tests run `signoff.py run` itself with a fake docker: a fake database is a JSON file {def_, lef, tech, drc, ...}; the
 fake geometry-digest session runs the real route_digest on it, and the fake check_drc / router sessions write its "drc" / "iter0"
 text.  testdata/route_binding holds a window of real OpenROAD write_def / write_lef output (dsfd_node_NNfd) for the geometry rules."""
+import datetime
 import hashlib
 import json
 import os
@@ -129,6 +130,9 @@ script = a[-1]
 if not script.startswith("/w/"):
     sys.exit(0)                                   # a timing corner session: nothing to measure here
 open(%(calls)r, "a").write(script + " " + a[a.index("--memory") + 1] + " " + a[a.index("--name") + 1] + "\n")
+if os.environ.get("FAKE_SLEEP"):
+    import time
+    time.sleep(float(os.environ["FAKE_SLEEP"]))
 if os.environ.get("FAKE_RC"):
     sys.exit(int(os.environ["FAKE_RC"]))
 w = mounts["/w"]
@@ -570,16 +574,25 @@ def test_signoff_chain_asks_for_the_size_and_then_runs_the_signoff_alone(tmp_pat
     assert "run" in cmd and str(base) in cmd and cmd[-1] == "flow-20261203-a" and not (tmp_path / SC.RECHECK_FILE).exists()
 
 
+def recheck_need_of():
+    src = (HERE.parent / "autopilot" / "autopilot.py").read_text()
+    ns = dict(re=re)
+    exec(src[src.index("MAX_RECHECK_RESUBMITS = 2"):src.index("def is_earlyoom_kill(")], ns)
+    return ns["recheck_need_of"]
+
+
 def test_autopilot_and_auto_resign_read_the_size_asked_for():
     sys.path.insert(0, str(HERE.parent / "autopilot"))
     import auto_resign as AR
-    assert AR.recheck_need(dict(signoff=dict(reasons=["drc: NOT RUN (route ... (re-check needs 64 GB: x))"]))) == 64
-    src = (HERE.parent / "autopilot" / "autopilot.py").read_text()
-    fn = src[src.index("MAX_RECHECK_RESUBMITS = 2"):src.index("def is_earlyoom_kill(")]
-    ns = dict(re=re)
-    exec(fn, ns)
-    assert ns["recheck_need_of"](dict(verdict="RECHECK_MEM", need_gb=64, started=100), "", 100) == 64
-    assert ns["recheck_need_of"]({}, "drc: NOT RUN (re-check needs 32 GB: y)") == 32 and ns["recheck_need_of"]({}, "drc: FAIL 3") == 0
+    need = recheck_need_of()
+    assert need(dict(verdict="RECHECK_MEM", need_gb=64, started=100), None, 100) == 64
+    assert need({}, dict(recheck_need_gb=32), 0) == 32 and need({}, dict(reasons=["drc: FAIL 3"]), 0) == 0
+    assert AR.recheck_need(dict(signoff=dict(recheck_need_gb=64))) == 64
+    # reason text asks for nothing: only the record field does, and signoff.py writes it only when the binding is enforced
+    text = ["drc: FAIL 3 (route DRC record not bound to the final database (re-check needs 64 GB: x))"]
+    assert need({}, dict(reasons=text), 0) == 0 and AR.recheck_need(dict(signoff=dict(reasons=text))) == 0
+    for tool, field in (("autopilot.py", '"recheck_need_gb": d.get("recheck_need_gb")'), ("auto_resign.py", 'recheck_need_gb=so.get("recheck_need_gb")')):
+        assert field in (HERE.parent / "autopilot" / tool).read_text(), tool
     assert "re-check needs --mem" in (HERE.parent / "autopilot" / "auto_resign.py").read_text()
     assert 'KW_CHAIN_RETRY attempt {attempt + 1}: sign-off route re-check needs' in (HERE.parent / "autopilot" / "kit_wave.py").read_text()
 
@@ -1180,3 +1193,87 @@ def test_a_run_bound_to_older_tools_is_not_wrapped_and_gets_no_new_files(tmp_pat
     before = (K / "config.mk").read_text()
     KFR.refresh(str(K), "grt", rt=str(rt))
     assert (K / "config.mk").read_text() == before and not list(K.glob("route_*"))
+
+
+# ---- delta review of 91ec1931730f -----------------------------------------------------------------------------------
+def test_before_the_cutover_a_memory_refusal_asks_for_no_larger_job(tmp_path):
+    k = Kit(tmp_path, errors=2)
+    k.router()
+    odb(k.base / "6_final.odb", fillers=1)
+    (k.reports / "5_route_drc.rpt").write_text(MARK % 1 + MARK % 2)
+    rec, c = k.signoff(cutover=BEFORE, env=dict(OT_RECHECK_MEM_GB="1"))
+    assert (c["verdict"], c["count"], c["binding"]) == ("FAIL", 2, "UNBOUND") and "recheck_need_gb" not in rec
+    assert "did not fit" in c["reason"] and not any("re-check needs" in r for r in rec["reasons"]), rec["reasons"]
+    assert recheck_need_of()({}, rec, 0) == 0
+    rec, c = k.signoff(cutover=AFTER, env=dict(OT_RECHECK_MEM_GB="1"))
+    assert rec["recheck_need_gb"] == 2 and recheck_need_of()({}, rec, 0) == 2
+
+
+def test_the_report_only_binding_has_one_wall_time_budget(tmp_path):
+    k = Kit(tmp_path)
+    k.router()
+    odb(k.base / "6_final.odb", fillers=1)
+    slow = dict(FAKE_SLEEP="30", OT_ROUTE_BIND_BUDGET_S="2")
+    t = time.time()
+    rec, c = k.signoff(cutover=BEFORE, env=slow)
+    assert (c["verdict"], c["binding"], c["report_only"]) == ("PASS", "UNBOUND", True) and "budget" in c["reason"] and drc_clear(rec)
+    assert time.time() - t < 28 and "recheck_need_gb" not in rec
+    rec, c = k.signoff(cutover=AFTER, env=dict(OT_ROUTE_BIND_BUDGET_S="0.001"))      # from the cutover on there is no such cap
+    assert (c["verdict"], c["binding"]) == ("PASS", "BOUND-GEOMETRY")
+
+
+def test_before_the_cutover_the_legacy_iteration_is_tried_once(tmp_path):
+    k, f = legacy(tmp_path)
+    rec, c = k.signoff(cutover=BEFORE, env=dict(FAKE_RC="1"))
+    assert c["verdict"] == "PASS" and c["report_only"] and k.sessions() == ["/w/iter0.tcl"], k.sessions()
+    k, f = legacy(tmp_path / "b")
+    rec, c = k.signoff(env=dict(FAKE_RC="1"))
+    assert c["verdict"] == "NOT RUN" and len(k.sessions()) > 1
+
+
+@pytest.mark.parametrize("cutover,verdict", [(BEFORE, "PASS"), (AFTER, "NOT RUN")])
+def test_the_binding_switched_off_asks_for_nothing_and_never_passes_after_the_cutover(tmp_path, cutover, verdict):
+    k = Kit(tmp_path)
+    k.router()
+    odb(k.base / "6_final.odb")
+    rec, c = k.signoff(cutover=cutover, env=dict(OT_ROUTE_BIND="off", OT_RECHECK_MEM_GB="1"))
+    assert (c["verdict"], c["binding"]) == (verdict, "UNBOUND") and "off: OT_ROUTE_BIND=off" in c["reason"] and not k.sessions()
+    assert "recheck_need_gb" not in rec and not any("re-check needs" in r for r in rec["reasons"])
+
+
+def test_a_hook_chain_that_sources_the_wrapper_is_not_wrapped_again(tmp_path):
+    import route_prehook as RP
+    (tmp_path / "config.mk").write_text("export POST_DETAIL_ROUTE_TCL = /work/outer.tcl\n")
+    (tmp_path / "outer.tcl").write_text("source /work/inner.tcl\n")
+    (tmp_path / "inner.tcl").write_text("puts x\nsource /work/%s\n" % RP.NAME)
+    assert RP.wrap(tmp_path, force=True)["status"] == "already" and not (tmp_path / RP.NAME).exists()
+
+
+@pytest.mark.skipif(not shutil.which("tclsh"), reason="no tclsh")
+def test_a_router_database_that_cannot_be_saved_never_fails_the_route(tmp_path):
+    import route_prehook as RP
+    script = ("proc write_db {f} {error {No space left on device}}\nset ::env(RESULTS_DIR) %s\nset ::all_args {-output_drc x}\n"
+              % tmp_path) + RP.SNIPPET + "puts ROUTE_GOES_ON\n"
+    r = subprocess.run(["tclsh"], input=script, capture_output=True, text=True)
+    assert r.returncode == 0 and "OT_PREHOOK_FAILED" in r.stdout and "ROUTE_GOES_ON" in r.stdout and "OT_PREHOOK_ODB" not in r.stdout
+
+
+def test_a_corner_to_corner_same_net_gap_is_not_exempt():
+    import route_geom as G
+    assert not G.notch_clear((100, 18, 110, 28), [(0, 0, 100, 18), (110, 28, 200, 46)], 18)      # 14 nm across the corner
+    assert G.notch_clear((100, 18, 130, 40), [(0, 0, 100, 18), (130, 40, 200, 58)], 18)           # far enough
+    assert G.notch_clear((100, 18, 110, 28), [(0, 0, 100, 18), (110, 28, 200, 46), (90, 10, 120, 36)], 18)      # filled: no gap
+
+
+def test_the_legacy_snapshot_is_regenerated_by_one_command_before_the_cutover_only(tmp_path):
+    import route_rule as R
+    (tmp_path / R.LEGACY_INDEX).write_text("# head\n%s\n" % ("a" * 64))
+    tsv = "die\tsha256\tstatus\ns81\t%s\tARCHIVED" % ("b" * 64)
+    (tmp_path / "INDEX.tsv").write_text(tsv)
+    (tmp_path / "agi.json").write_text(json.dumps(dict(agidock_index_tsv=tsv.replace("b" * 64, "c" * 64))))
+    before = datetime.datetime(2026, 12, 1, tzinfo=datetime.timezone.utc)
+    assert R.regenerate_legacy_index([tmp_path / "INDEX.tsv", tmp_path / "agi.json"], here=tmp_path, now=before) == (1, 3)
+    assert R.legacy_index(tmp_path) == {"a" * 64, "b" * 64, "c" * 64}
+    assert (tmp_path / R.LEGACY_INDEX).read_text().startswith("# head\n# regenerated ")
+    with pytest.raises(ValueError):
+        R.regenerate_legacy_index([tmp_path / "INDEX.tsv"], here=tmp_path, now=datetime.datetime(2027, 1, 1, tzinfo=datetime.timezone.utc))

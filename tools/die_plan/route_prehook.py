@@ -23,8 +23,13 @@ MARK = "# OT_PREHOOK_WRAPPER (SIGNOFF-INTEG A)"
 SNIPPET = """# OT_PREHOOK (SIGNOFF-INTEG A): at POST_DETAIL_ROUTE keep the router's database before any hook edits it; the sign-off compares with it
 if {![info exists ::ot_prehook_saved] && [info exists ::all_args] && [lsearch -exact $::all_args -output_drc] >= 0} {
   set ::ot_prehook_saved 1
-  write_db $::env(RESULTS_DIR)/5_2_route.prehook.odb
-  puts "OT_PREHOOK_ODB sha1 [lindex [exec sha1sum $::env(RESULTS_DIR)/5_2_route.prehook.odb] 0] 5_2_route.prehook.odb"
+  if {[catch {
+    write_db $::env(RESULTS_DIR)/5_2_route.prehook.odb
+    puts "OT_PREHOOK_ODB sha1 [lindex [exec sha1sum $::env(RESULTS_DIR)/5_2_route.prehook.odb] 0] 5_2_route.prehook.odb"
+  } ot_prehook_error]} {
+    puts "OT_PREHOOK_FAILED: router database not saved, the route goes on and its sign-off cannot bind to it: $ot_prehook_error"
+    catch {file delete $::env(RESULTS_DIR)/5_2_route.prehook.odb}
+  }
 }
 """
 DECL = re.compile(r"^([ \t]*(?:override[ \t]+)?(?:export[ \t]+)?POST_DETAIL_ROUTE_TCL[ \t]*([:+?]?=)[ \t]*)([^\n]*?)[ \t]*$", re.M)
@@ -55,6 +60,26 @@ def _read(path):
 INPUTS = ".kw_inputs.json"                    # kit_resume.INPUTS_FILE: the kit's recorded input list
 
 
+SOURCES = re.compile(r"^[ \t]*source[ \t]+(?:-\S+[ \t]+)*(\S+)", re.M)
+
+
+def sources_wrapper(kit, path, read=_read, seen=()):
+    """does this hook (a /work or /src path), directly or through what it sources, source the wrapper?"""
+    local = {"/work/": "", "/src/": "src/"}
+    hit = next((k for k in local if path.startswith(k)), None)
+    if hit is None or path in seen or len(seen) > 8:
+        return False
+    try:
+        text = read(os.path.join(str(kit), local[hit] + path[len(hit):])).decode(errors="replace")
+    except OSError:
+        return False
+    for target in SOURCES.findall(text):
+        target = target.strip('"{}')
+        if os.path.basename(target) == NAME or sources_wrapper(kit, target, read, seen + (path,)):
+            return True
+    return False
+
+
 def wrap(kit, config="config.mk", write=_write, force=False, read=_read):
     """-> None (no post-route hook), or dict(status=wrapped|already|routed|unwrappable, original=...).  read / write let a
     caller with a transaction (kit_flow_refresh) see and stage its own pending bytes."""
@@ -68,8 +93,8 @@ def wrap(kit, config="config.mk", write=_write, force=False, read=_read):
         return None
     last = decls[-1]
     value = last.group(3)
-    if os.path.basename(value) == NAME:
-        return dict(status="already", original=None)
+    if os.path.basename(value) == NAME or sources_wrapper(kit, value, read):
+        return dict(status="already", original=None)         # wrapping a chain that sources the wrapper would never end
     if not force and routed(kit):
         return dict(status="routed", original=value)
     if last.group(2) == "+=" or not re.fullmatch(r"/[A-Za-z0-9_.+/-]+", value):

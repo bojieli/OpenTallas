@@ -579,14 +579,32 @@ def gap_between(a, b):
     return (dx * dx + dy * dy) ** 0.5
 
 
+def covered(box, rects):
+    """is the area `box` inside the union of rects"""
+    x0, y0, x1, y1 = box
+    rs = [r for r in rects if r[0] < x1 and x0 < r[2] and r[1] < y1 and y0 < r[3]]
+    xs = sorted({x0, x1} | {v for r in rs for v in (r[0], r[2]) if x0 < v < x1})
+    ys = sorted({y0, y1} | {v for r in rs for v in (r[1], r[3]) if y0 < v < y1})
+    return all(any(r[0] <= (a + b) / 2 <= r[2] and r[1] <= (c + d) / 2 <= r[3] for r in rs)
+               for a, b in zip(xs, xs[1:]) for c, d in zip(ys, ys[1:]))
+
+
 def notch_clear(box, rects, spacing):
     """one net's own metal at a marker box: True when the net has metal there and no gap between its shapes (across x or across y,
-    anywhere in the box) is narrower than `spacing`, i.e. there is no same-net notch or slot below the default spacing"""
+    anywhere in the box) is narrower than `spacing`, and no two of its shapes face each other corner to corner closer than that
+    across room at the box that its metal does not fill, i.e. there is no same-net notch or slot below the default spacing"""
     x0, y0, x1, y1 = box
     wx0, wy0, wx1, wy1 = x0 - spacing, y0 - spacing, x1 + spacing, y1 + spacing
     rs = [r for r in rects if r[0] < wx1 and wx0 < r[2] and r[1] < wy1 and wy0 < r[3]]
     if not any(r[0] <= x1 and x0 <= r[2] and r[1] <= y1 and y0 <= r[3] for r in rs):
         return False
+    for i, p in enumerate(rs):                              # corner to corner
+        for q in rs[i + 1:]:
+            dx, dy = max(q[0] - p[2], p[0] - q[2]), max(q[1] - p[3], p[1] - q[3])
+            if dx > 0 and dy > 0 and dx * dx + dy * dy < spacing * spacing:
+                g = (min(p[2], q[2]), min(p[3], q[3]), max(p[0], q[0]), max(p[1], q[1]))
+                if g[0] <= x1 and x0 <= g[2] and g[1] <= y1 and y0 <= g[3] and not covered(g, rs):
+                    return False
     for a in (0, 1):                                       # a = the axis the gap is measured along
         b = 1 - a
         lo, hi = (x0, y0)[a], (x1, y1)[a]

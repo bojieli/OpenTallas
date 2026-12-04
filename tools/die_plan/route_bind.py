@@ -21,7 +21,9 @@ checks.drc of the record.  Order:
     (exempt()).  The result is re-used for the same database, image and binding code        -> RECHECKED-ROUTER-ITER0
   otherwise                                                                                    -> UNBOUND: the drc check is NOT RUN
 Before route_rule.CUTOVER_UTC signoff.py records the binding without blocking on it, except a defect measured on the exact
-database (added markers, opened nets).
+database (added markers, opened nets); the whole binding then has one wall-time budget (30 min, OT_ROUTE_BIND_BUDGET_S; expiry =
+UNBOUND "budget") and the legacy iteration is tried once.  OT_ROUTE_BIND=off: UNBOUND "off", no memory request; from the cutover
+on that reads NOT RUN, never PASS.
 (A bare check_drc is not comparable with zero: it marks same-net line ends on clean routes.)
 
 MEMORY.  The sessions run after the timing corners, inside the memory the sign-off job was admitted with (their containers are
@@ -59,6 +61,7 @@ import signal
 import subprocess
 import sys
 import threading
+import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -108,6 +111,15 @@ write_db /w/after.odb
 puts OT_ITER0_DONE
 """
 _SERIAL = itertools.count()
+
+
+# before the cutover the whole binding of one sign-off gets this much wall time (it only reports then); from the cutover on there is
+# no such cap, only the per-session limits of timeout_s
+REPORT_BUDGET_S = 1800
+
+
+class Budget(RuntimeError):
+    """the report-only binding used up its wall time"""
 
 
 class Oom(RuntimeError):
@@ -422,8 +434,18 @@ def run_logged(cmd, log, limit=None):
 
 
 class Session:
-    def __init__(self, work, image, docker, runner, mem):
+    def __init__(self, work, image, docker, runner, mem, deadline=None):
         self.work, self.image, self.docker, self.runner, self.mem = work, image, docker, runner, mem
+        self.deadline = deadline                # time.monotonic() by which every session of a report-only binding must end
+
+    def left(self, tag):
+        """seconds of the budget that remain (None = no budget); raises Budget when none do"""
+        if self.deadline is None:
+            return None
+        left = self.deadline - time.monotonic()
+        if left <= 0:
+            raise Budget("budget: the report-only route binding ran out of its wall time before / in the %s session" % tag)
+        return left
 
     def fits(self, kind, odb):
         """refuse before starting a container that is known not to fit (no silent OOM kill)"""
@@ -436,7 +458,18 @@ class Session:
         name = "ot-rb-%d-%d-%s" % (os.getpid(), next(_SERIAL), tag)
         log = self.work / (tag + ".log")
         cmd = docker_cmd(self.docker, image or self.image, mounts + [(self.work, "/w", False)], args, env, self.mem, name)
-        rc = run_logged(cmd, log, timeout_s(size)) if self.runner is run_logged and size else self.runner(cmd, log)
+        left = self.left(tag)
+        if self.runner is run_logged:
+            limit = timeout_s(size or 10 ** 12)
+            try:
+                rc = run_logged(cmd, log, limit if left is None else min(limit, left))
+            except subprocess.TimeoutExpired:
+                self.left(tag)                  # the budget's end is reported as such
+                raise
+        else:
+            rc = self.runner(cmd, log)
+            if rc:
+                self.left(tag)
         text = log.read_text(errors="replace") if log.is_file() else ""
         if rc in (137, -9) or "std::bad_alloc" in text:
             raise Oom("re-check OOM at %d GB (%s session, rc %s)" % (self.mem, tag, rc), max(2 * self.mem, need_gb(kind, size)))
@@ -532,7 +565,7 @@ def exempt(marker, info, special):
     return len(m["srcs"]) == 2 and gap is not None and gap > 0 and info.get("spacing") is not None and gap >= info["spacing"]
 
 
-def iter0(s, odb, odb_sha, kit):
+def iter0(s, odb, odb_sha, kit, once=False):
     """detailed_route -droute_end_iter 0 on the final database -> dict(markers, exempt ..., antenna, digest, image, top_layer)"""
     tops = []
     if kit and (Path(kit) / "config.mk").is_file():
@@ -540,6 +573,8 @@ def iter0(s, odb, odb_sha, kit):
                           (Path(kit) / "config.mk").read_text(errors="replace"), re.M)[-1:]
     tops = list(dict.fromkeys(["auto"] + tops + ["M7", "M9"]))          # auto = the highest layer the database is routed on
     images = list(dict.fromkeys((s.image,) + ITER0_IMAGES))
+    if once:                                    # report only: the sign-off image and the database's own top layer, one attempt
+        images, tops = images[:1], tops[:1]
     after, rpt = s.work / "after.odb", s.work / "iter0.drc.rpt"
     last = ""
     s.fits("iter0", odb)
@@ -625,9 +660,11 @@ def _digest_summary(d):
 
 
 def bind(odb, base, kit, report_drc, report_source, out, image, docker="sudo docker", runner=run_logged, consumed_sha=None,
-         report_antenna=None, drc_rpt=None, here=HERE):
+         report_antenna=None, drc_rpt=None, here=HERE, enforced=True):
     """-> the route binding record of the signed database `odb` (never raises; a failure is UNBOUND).  consumed_sha = the sha256
-    the timing sessions started from: a database that changes during the sign-off is not bound."""
+    the timing sessions started from: a database that changes during the sign-off is not bound.  enforced=False (before the
+    cutover): one wall-time budget for the whole call (OT_ROUTE_BIND_BUDGET_S) and one attempt of the legacy router iteration.
+    OT_ROUTE_BIND=off: nothing is evaluated, UNBOUND."""
     b = dict(schema=SCHEMA, state="UNBOUND", odb=str(odb), odb_sha256=None, seed=None, digest=None, added=None, markers=None,
              receipt=None, legacy=None, report_drc=report_drc, report_source=report_source, drc=None, source=None, reason=None,
              antenna=report_antenna, antenna_source=None, evidence=None, rechecked_state=None, need_gb=None, at=now())
@@ -646,7 +683,17 @@ def bind(odb, base, kit, report_drc, report_source, out, image, docker="sudo doc
         def stop(num, frame):
             raise KeyboardInterrupt("signal %d" % num)
         old = signal.signal(signal.SIGTERM, stop)
+    deadline = None
     try:
+        if os.environ.get("OT_ROUTE_BIND", "").strip().lower() == "off":
+            try:
+                b["odb_sha256"] = sha256(odb)
+            except OSError:
+                pass
+            return unbound("off: OT_ROUTE_BIND=off")
+        if not enforced:
+            b["budget_s"] = float(os.environ.get("OT_ROUTE_BIND_BUDGET_S") or REPORT_BUDGET_S)
+            deadline = time.monotonic() + b["budget_s"]
         odb, base = Path(odb), Path(base)
         b["odb_sha256"] = sha256(odb)
         if consumed_sha and consumed_sha != b["odb_sha256"]:
@@ -680,7 +727,7 @@ def bind(odb, base, kit, report_drc, report_source, out, image, docker="sudo doc
                     pass
             return done("BOUND-RECEIPT", drc, "receipt for these DB bytes: %s %s" % (r["kind"], r["path"]), r["added"])
         work = (Path(out) / "route_binding").resolve()
-        s = Session(work, image, docker, runner, mem_cap_gb())
+        s = Session(work, image, docker, runner, mem_cap_gb(), deadline)
         if seed:
             work.mkdir(parents=True, exist_ok=True)
             d = s.digest(seed["path"], odb, seed["sha256"])
@@ -731,7 +778,7 @@ def bind(odb, base, kit, report_drc, report_source, out, image, docker="sudo doc
             return done(RULE.LEGACY, max(bad, report_drc or 0), "router iteration 0 of these bytes reused from %s: %d findings; %s"
                         % (p, bad, basis))
         work.mkdir(parents=True, exist_ok=True)
-        r = iter0(s, odb, b["odb_sha256"], kit)
+        r = iter0(s, odb, b["odb_sha256"], kit, once=not enforced)
         d = r["digest"]
         o = d.get("opens") or {}
         b["digest"] = _digest_summary(d)
@@ -758,6 +805,8 @@ def bind(odb, base, kit, report_drc, report_source, out, image, docker="sudo doc
             except OSError:
                 pass
         return done(RULE.LEGACY, count, how, None)
+    except Budget as exc:
+        return unbound(str(exc))
     except Oom as exc:
         b["need_gb"] = exc.need
         return unbound(str(exc))

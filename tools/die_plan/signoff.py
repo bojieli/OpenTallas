@@ -2418,21 +2418,22 @@ def _before(when, cutover):
 def bind_route(disc, route, out, image=IMAGE, docker="sudo docker", consumed_sha=None, generated=None):
     """SIGNOFF-INTEG A 12-03: the router's DRC count is used only when it describes the exact database signed (route_bind.py).
     route["drc"] becomes the bound count (report count + markers added after routing), None when it cannot be bound."""
-    try:
-        import route_bind as RB
-        b = RB.bind(disc["odb"], disc["base"], disc.get("kit"), route.get("drc"), route.get("drc_source"), out, image, docker,
-                    consumed_sha=consumed_sha, report_antenna=route.get("antenna_nets"), drc_rpt=disc.get("drc_rpt"))
-        RB.remember(disc["base"], b, out)
-    except Exception as exc:  # noqa: BLE001 - fail closed
-        b = dict(state="UNBOUND", report_drc=route.get("drc"), drc=None, source=None,
-                 reason=f"route DRC record not bound to the final database (binding not evaluated: {type(exc).__name__}: {str(exc)[:200]})")
     # one cutover for sign-off, export and count (route_rule.CUTOVER_UTC): a record written before it reports the binding and keeps
     # the router's verdict, unless a defect was measured on this exact database
     try:
         import route_rule as RR
-        b["enforced"] = RR.enforcing(generated)
+        enforced = RR.enforcing(generated)
     except Exception:  # noqa: BLE001 - a kit that got this signoff.py without its binding modules: the same date, from here
-        b["enforced"] = not _before(generated, ROUTE_CUTOVER_FALLBACK)
+        enforced = not _before(generated, ROUTE_CUTOVER_FALLBACK)
+    try:
+        import route_bind as RB
+        b = RB.bind(disc["odb"], disc["base"], disc.get("kit"), route.get("drc"), route.get("drc_source"), out, image, docker,
+                    consumed_sha=consumed_sha, report_antenna=route.get("antenna_nets"), drc_rpt=disc.get("drc_rpt"), enforced=enforced)
+        RB.remember(disc["base"], b, out)
+    except Exception as exc:  # noqa: BLE001 - fail closed
+        b = dict(state="UNBOUND", report_drc=route.get("drc"), drc=None, source=None,
+                 reason=f"route DRC record not bound to the final database (binding not evaluated: {type(exc).__name__}: {str(exc)[:200]})")
+    b["enforced"] = enforced
     if not b["enforced"] and not measured_defect(b):
         return dict(route, binding=b)
     r = dict(route, binding=b, drc=b.get("drc"), drc_source=b.get("source") or route.get("drc_source"))
@@ -2480,6 +2481,9 @@ def drc_check(route):
                                                              "markers_exempt", "exempt_nets", "dated_by", "reused_from")}
         if state == "UNBOUND":
             kw["reason"] = b.get("reason")
+            if b.get("enforced") is False:          # report only: nothing here may read as a request for a larger job
+                kw["reason"] = re.sub(r"re-check needs (\d+) GB: ", r"re-check did not fit the job's memory (\1 GB wanted, report only): ",
+                                      str(kw["reason"]))
         elif b.get("markers"):
             kw["added_markers"] = b["markers"].get("file")
     return ("NOT RUN" if count is None else ("PASS" if count == 0 else "FAIL")), kw
