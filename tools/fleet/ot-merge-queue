@@ -250,7 +250,10 @@ def pack_guard(repo=REPO):
         return n
     try:
         if n > PACK_REPACK:
-            r = git("repack", "-d", "-q", "--geometric=2", "--write-midx", cwd=repo, check=False, timeout=None)
+            # Git can remain CPU-active without writing a pack. Bound the entire
+            # repack process group so the queue timer can run the next tick.
+            r = run(["timeout", "--kill-after=15s", "900s", "git", "repack", "-d", "-q",
+                     "--geometric=2", "--write-midx"], cwd=repo, timeout=None)
             log(f"pack guard: {n} packs, geometric repack rc={r.returncode} -> {pack_count(repo)} packs")
         r = git("multi-pack-index", "write", cwd=repo, check=False, timeout=900)
         log(f"pack guard: {n} packs, multi-pack-index write rc={r.returncode}")

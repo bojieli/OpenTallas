@@ -1030,7 +1030,17 @@ class PackGuard(unittest.TestCase):
     def _calls(self, n):
         from unittest.mock import patch
         d = self._packs(n); calls = []
-        with patch.object(M, "git", side_effect=lambda *a, **k: calls.append(a) or subprocess.CompletedProcess([], 0, "", "")), patch.object(M, "log"):
+        def git(*args, **kwargs):
+            calls.append(args)
+            return subprocess.CompletedProcess(args, 0, "", "")
+
+        def expired(cmd, **kwargs):
+            self.assertEqual(cmd[:4], ["timeout", "--kill-after=15s", "900s", "git"])
+            self.assertIsNone(kwargs["timeout"])
+            calls.append(cmd[4:])
+            return subprocess.CompletedProcess(cmd, 124, "", "")
+
+        with patch.object(M, "git", side_effect=git), patch.object(M, "run", side_effect=expired), patch.object(M, "log"):
             M.pack_guard(d)
         shutil.rmtree(d)
         return [c[0] for c in calls]
@@ -1041,7 +1051,7 @@ class PackGuard(unittest.TestCase):
     def test_many_packs_midx_only(self):
         self.assertEqual(self._calls(M.PACK_LIMIT + 1), ["multi-pack-index"])
 
-    def test_huge_pack_count_repacks_then_midx_never_gc(self):
+    def test_repack_deadline_still_allows_midx(self):
         c = self._calls(M.PACK_REPACK + 1)
         self.assertEqual(c, ["repack", "multi-pack-index"])
         self.assertNotIn("gc", c); self.assertNotIn("prune", c)
@@ -1049,9 +1059,11 @@ class PackGuard(unittest.TestCase):
     def test_progressing_pack_is_preserved_without_second_repack(self):
         from unittest.mock import patch
         d = self._packs(M.PACK_REPACK + 1)
-        with patch.object(M, "live_pack_processes", return_value=[123]), patch.object(M, "git") as git, patch.object(M, "log"):
+        with patch.object(M, "live_pack_processes", return_value=[123]), patch.object(M, "git") as git, \
+                patch.object(M, "run") as repack, patch.object(M, "log"):
             M.pack_guard(d)
         git.assert_not_called()
+        repack.assert_not_called()
         shutil.rmtree(d)
 
     def test_live_pack_process_match_is_repository_and_executable_exact(self):
