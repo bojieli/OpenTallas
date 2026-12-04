@@ -175,7 +175,21 @@ def explicit_owner(coord, die, items, live):
     return ""
 
 
-def kit_failures(state, now, window_h):
+def autoloop_owned(coord):
+    """AUTOLOOP/WIRE: {(die long name, type)} the automatic timing loop owns (runtime tools/autoloop/ledger.py); {} without it"""
+    tools = Path(RUNTIME_FAIL_ROUTE).parent.parent / "autoloop"
+    if not (tools / "ledger.py").is_file():
+        return {}                                          # the runtime does not carry the loop yet
+    try:
+        sys.path.insert(0, str(tools))
+        import ledger
+        return {(ledger.LONG.get(d, d), t): r for (d, t), r in ledger.owned(str(coord)).items()}
+    except Exception as e:                                 # an ownership read never stops the relay
+        print(f"fail_route: autoloop ledger not read: {e}", file=sys.stderr)
+        return {}
+
+
+def kit_failures(state, now, window_h, looped=None):
     """[(die, item, cls, stage, reason, n, last)] of fail_sigs rows whose item is still failed and failed within the window."""
     sigs = state.get("fail_sigs") or {}
     items = state.get("items") or {}
@@ -183,6 +197,7 @@ def kit_failures(state, now, window_h):
     for k, v in items.items():
         if v.get("status") in LIVE_STATUS:
             open_.add("|".join(k.split("|")[:2]))
+    looped = looped or {}
     out = []
     for k, v in sigs.items():
         if k not in open_ or now - v.get("last", 0) > window_h * 3600:
@@ -191,6 +206,8 @@ def kit_failures(state, now, window_h):
         if "signal 15" in reason or v.get("cls") == "STOPPED":
             continue
         die, item = k.split("|", 1)
+        if (die, item) in looped and re.search(r"SETUP|setup", "%s %s" % (v.get("cls", ""), reason)):
+            continue                               # AUTOLOOP/WIRE: a setup failure of a type the loop owns is already worked
         out.append((die, item, v.get("cls", ""), v.get("stage", ""), reason, v.get("n", 1), v.get("last", 0)))
     return out
 
@@ -213,7 +230,7 @@ def build_classes(coord, state, posts, now, window_h, live_h, status=None):
         c["items"][name] = t
         c["fams"].add(fam)
 
-    for die, item, cls, stage, reason, n, last in kit_failures(state, now, window_h):
+    for die, item, cls, stage, reason, n, last in kit_failures(state, now, window_h, autoloop_owned(coord)):
         label = f"{die}/{stage}/{cls}"
         forced = next((ln for rx, ln in S81_RULES if re.search(rx, item)), DIE_DEFAULT["s81"]) if die == "s81" else ""
         add(die, "kit", label + " " + mask(reason)[:60], item, family(item), last,
