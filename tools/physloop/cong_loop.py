@@ -78,6 +78,8 @@ def macros_of(src, arm, out):
 
 
 def classify(a, arm, out):
+    # the probe copy has no review/ dump: give the classifier the macro rects as this arm placed them
+    macros_of(a.src, arm, os.path.join(arm, "kit", "review"))
     subprocess.run([sys.executable, os.path.join(HERE, "phys_classify.py"), "local", "--die", a.die, "--type", a.type,
                     "--kit", os.path.join(arm, "kit"), "--out", out], check=True)
     return os.path.join(out, "phys_request.json")
