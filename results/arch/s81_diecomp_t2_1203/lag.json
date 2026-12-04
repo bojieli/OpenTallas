@@ -1,0 +1,162 @@
+{
+ "die": "s81",
+ "generator_delta": {
+  "elements": {
+   "e0": 1,
+   "e1": 1,
+   "e10": 1,
+   "e11": 1,
+   "e12": 1,
+   "e13": 1,
+   "e14": 1,
+   "e2": 1,
+   "e3": 1,
+   "e4": 1,
+   "e5": 1,
+   "e6": 1,
+   "e7": 1,
+   "e8": 1,
+   "e9": 1
+  },
+  "note": "every listed element emits `added` edges later; compile / bench with this frame schedule (FRAME_SCHED)",
+  "pair_off": {
+   "0": 1,
+   "1": 1,
+   "10": 1,
+   "11": 1,
+   "12": 1,
+   "14": 1,
+   "2": 1,
+   "3": 1,
+   "5": 1,
+   "6": 1,
+   "7": 1,
+   "9": 1
+  },
+  "schedule": "work/e2/plus1/gen/kit/twin/col_h9_schedule.json"
+ },
+ "input_sha": "abf3780f11c8fb2b75a53b46552e73aa1738f36ecb811c563efa03d39156ede9",
+ "lock_sha": "34ee9663724bc55dedf880840ee2062c72985409c8e5292cff1181f759c2706a",
+ "schema": "diecomp.lag.v0",
+ "type": "col_h9_r0_p4__t1__cl8ef405e8__pv91095415",
+ "types": {
+  "col_h9_r0_p4__t1__cl8ef405e8__pv91095415": [
+   {
+    "access_cycles": 1,
+    "delta_cycles": 1,
+    "rate": 1,
+    "scope": "frame:col_h9:station:u_t0"
+   }
+  ]
+ },
+ "words": {
+  "u_r0.u_t0.cc": {
+   "added": 1,
+   "bits": 15,
+   "core_depth": 2,
+   "cycles": 3,
+   "dataflow": "colword_t0",
+   "lag_scope": "frame:col_h9:station:u_t0",
+   "module": "ot_s81_sstn_base566"
+  },
+  "u_r0.u_t0.xa": {
+   "added": 1,
+   "bits": 283,
+   "core_depth": 2,
+   "cycles": 3,
+   "dataflow": "colword_t0",
+   "lag_scope": "frame:col_h9:station:u_t0",
+   "module": "ot_s81_sstn_base566"
+  },
+  "u_r0.u_t0.xb": {
+   "added": 1,
+   "bits": 266,
+   "core_depth": 2,
+   "cycles": 3,
+   "dataflow": "colword_t0",
+   "lag_scope": "frame:col_h9:station:u_t0",
+   "module": "ot_s81_sstn_base566"
+  },
+  "u_r0.u_t0__payload.o": {
+   "added": 1,
+   "bits": 536,
+   "core_depth": 2,
+   "cycles": 3,
+   "dataflow": "colword_t0",
+   "lag_scope": "frame:col_h9:station:u_t0",
+   "module": "ot_s81_sstn_payload536"
+  },
+  "u_r0.u_t1.cc": {
+   "added": 0,
+   "bits": 15,
+   "core_depth": 2,
+   "cycles": 2,
+   "dataflow": "colword_t1",
+   "lag_scope": "frame:col_h9:station:u_t1",
+   "module": "ot_s81_sstn_base566"
+  },
+  "u_r0.u_t1.xa": {
+   "added": 0,
+   "bits": 283,
+   "core_depth": 2,
+   "cycles": 2,
+   "dataflow": "colword_t1",
+   "lag_scope": "frame:col_h9:station:u_t1",
+   "module": "ot_s81_sstn_base566"
+  },
+  "u_r0.u_t1.xb": {
+   "added": 0,
+   "bits": 266,
+   "core_depth": 2,
+   "cycles": 2,
+   "dataflow": "colword_t1",
+   "lag_scope": "frame:col_h9:station:u_t1",
+   "module": "ot_s81_sstn_base566"
+  },
+  "u_r0.u_t1__payload.o": {
+   "added": 0,
+   "bits": 536,
+   "core_depth": 2,
+   "cycles": 2,
+   "dataflow": "colword_t1",
+   "lag_scope": "frame:col_h9:station:u_t1",
+   "module": "ot_s81_sstn_payload536"
+  },
+  "u_r0.u_t2.cc": {
+   "added": 0,
+   "bits": 15,
+   "core_depth": 2,
+   "cycles": 2,
+   "dataflow": "colword_t2",
+   "lag_scope": "frame:col_h9:station:u_t2",
+   "module": "ot_s81_sstn_base566"
+  },
+  "u_r0.u_t2.xa": {
+   "added": 0,
+   "bits": 283,
+   "core_depth": 2,
+   "cycles": 2,
+   "dataflow": "colword_t2",
+   "lag_scope": "frame:col_h9:station:u_t2",
+   "module": "ot_s81_sstn_base566"
+  },
+  "u_r0.u_t2.xb": {
+   "added": 0,
+   "bits": 266,
+   "core_depth": 2,
+   "cycles": 2,
+   "dataflow": "colword_t2",
+   "lag_scope": "frame:col_h9:station:u_t2",
+   "module": "ot_s81_sstn_base566"
+  },
+  "u_r0.u_t2__payload.o": {
+   "added": 0,
+   "bits": 536,
+   "core_depth": 2,
+   "cycles": 2,
+   "dataflow": "colword_t2",
+   "lag_scope": "frame:col_h9:station:u_t2",
+   "module": "ot_s81_sstn_payload536"
+  }
+ }
+}

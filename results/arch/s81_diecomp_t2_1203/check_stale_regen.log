@@ -1,0 +1,6 @@
+CHECK 259 outputs, 259 out of date (lock)
+VIEW STALE-BOUND-REGENERATED ot_s81_sstn_base566 lib_ff bound 7cc7f2958bf2 signed 8ece88527470 x3
+VIEW STALE-BOUND-REGENERATED ot_s81_sstn_base566 lib_ss bound b40e75977c2e signed 032d96ad4485 x3
+VIEW STALE-BOUND-REGENERATED ot_s81_sstn_base566 lib_tt bound fbbb6eddac31 signed b4ab080ac445 x3
+REGENERATED 253, RETIRED 6 of 259; STALE (cannot regenerate with these options) 0
+CHECK_EXIT 0

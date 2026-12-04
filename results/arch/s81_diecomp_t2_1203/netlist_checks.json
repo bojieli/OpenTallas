@@ -1,0 +1,1617 @@
+{
+ "closure": {
+  "frame:col_h9:station:u_t0": {
+   "computed_not_declared": [
+    "u_t0.so"
+   ],
+   "declared_not_computed": [],
+   "outputs": [
+    {
+     "declared": true,
+     "first_sinks": [
+      "u_cf.st",
+      "u_s0.lc",
+      "u_s1.lc",
+      "u_s10.lc",
+      "u_s11.lc",
+      "u_s12.lc",
+      "u_s13.lc",
+      "u_s14.lc",
+      "u_s2.lc",
+      "u_s3.lc",
+      "u_s4.lc",
+      "u_s5.lc",
+      "u_s6.lc",
+      "u_s7.lc",
+      "u_s8.lc",
+      "u_s9.lc",
+      "u_t0.si",
+      "u_t1.si",
+      "u_t2.si",
+      "u_t3.si",
+      "u_t4.si",
+      "u_t5.si",
+      "u_t6.si",
+      "u_t7.si",
+      "u_t8.cci"
+     ],
+     "forward": true,
+     "output": "u_t0.cc",
+     "shared_cfifo_pins": [
+      "u_cf.ri",
+      "u_cf.st"
+     ],
+     "sinks_shared_with_declared_cone": 1012,
+     "width": 15
+    },
+    {
+     "declared": false,
+     "first_sinks": [
+      "u_cf.st"
+     ],
+     "forward": false,
+     "output": "u_t0.so",
+     "shared_cfifo_pins": [
+      "u_cf.ri",
+      "u_cf.st"
+     ],
+     "sinks_shared_with_declared_cone": 1012,
+     "width": 2
+    },
+    {
+     "declared": true,
+     "first_sinks": [
+      "u_e0.xs_b",
+      "u_e0.xs_e0",
+      "u_e0.xs_p",
+      "u_e0.xs_pos",
+      "u_e0.xs_q0",
+      "u_e0.xs_sv",
+      "u_e0.xs_v",
+      "u_e1.xs_b",
+      "u_e1.xs_e0",
+      "u_e1.xs_p",
+      "u_e1.xs_pos",
+      "u_e1.xs_q0",
+      "u_e1.xs_sv",
+      "u_e1.xs_v",
+      "u_e10.xs_b",
+      "u_e10.xs_e0",
+      "u_e10.xs_p",
+      "u_e10.xs_pos",
+      "u_e10.xs_q0",
+      "u_e10.xs_sv",
+      "u_e10.xs_v",
+      "u_e11.xs_b",
+      "u_e11.xs_e0",
+      "u_e11.xs_p",
+      "u_e11.xs_pos",
+      "u_e11.xs_q0",
+      "u_e11.xs_sv",
+      "u_e11.xs_v",
+      "u_e12.xs_b",
+      "u_e12.xs_e0",
+      "u_e12.xs_p",
+      "u_e12.xs_pos",
+      "u_e12.xs_q0",
+      "u_e12.xs_sv",
+      "u_e12.xs_v",
+      "u_e13.x0",
+      "u_e13.xb_data",
+      "u_e14.xs_b",
+      "u_e14.xs_e0",
+      "u_e14.xs_p"
+     ],
+     "forward": true,
+     "output": "u_t0.xa",
+     "shared_cfifo_pins": [
+      "u_cf.ri",
+      "u_cf.st"
+     ],
+     "sinks_shared_with_declared_cone": 1012,
+     "width": 283
+    },
+    {
+     "declared": true,
+     "first_sinks": [
+      "u_e0.xs_e1",
+      "u_e0.xs_q1",
+      "u_e1.xs_e1",
+      "u_e1.xs_q1",
+      "u_e10.xs_e1",
+      "u_e10.xs_q1",
+      "u_e11.xs_e1",
+      "u_e11.xs_q1",
+      "u_e12.xs_e1",
+      "u_e12.xs_q1",
+      "u_e13.x1",
+      "u_e13.xb_data",
+      "u_e14.xs_e1",
+      "u_e14.xs_q1",
+      "u_e2.xs_e1",
+      "u_e2.xs_q1",
+      "u_e3.xs_e1",
+      "u_e3.xs_q1",
+      "u_e4.x1",
+      "u_e4.xb_data",
+      "u_e5.xs_e1",
+      "u_e5.xs_q1",
+      "u_e6.xs_e1",
+      "u_e6.xs_q1",
+      "u_e7.xs_e1",
+      "u_e7.xs_q1",
+      "u_e8.x1",
+      "u_e8.xb_data",
+      "u_e9.xs_e1",
+      "u_e9.xs_q1"
+     ],
+     "forward": true,
+     "output": "u_t0.xb",
+     "shared_cfifo_pins": [
+      "u_cf.ri",
+      "u_cf.st"
+     ],
+     "sinks_shared_with_declared_cone": 1012,
+     "width": 266
+    },
+    {
+     "declared": true,
+     "first_sinks": [
+      "u_e13.xb_data",
+      "u_e13.xb_meta",
+      "u_e4.xb_data",
+      "u_e4.xb_meta",
+      "u_e8.xb_data",
+      "u_e8.xb_meta"
+     ],
+     "forward": true,
+     "output": "u_t0__payload.o",
+     "shared_cfifo_pins": [
+      "u_cf.ri",
+      "u_cf.st"
+     ],
+     "sinks_shared_with_declared_cone": 1012,
+     "width": 536
+    }
+   ],
+   "side_inputs": [
+    "u_t0.c0",
+    "u_t0.c1",
+    "u_t0.e0",
+    "u_t0.e1",
+    "u_t0.nf",
+    "u_t0.si"
+   ]
+  }
+ },
+ "coverage_expected": {
+  "frame:col_h9:station:u_t0|u_t0.cc": {
+   "u_c0_0": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c0_1": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c0_2": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c0_3": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c0_4": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c0_5": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c0_6": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c10_0": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c10_1": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c10_2": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c10_3": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c10_4": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c10_5": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c10_6": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c11_0": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c11_1": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c11_2": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c11_3": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c11_4": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c11_5": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c11_6": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c12_0": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c12_1": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c12_2": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c12_3": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c12_4": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c12_5": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c12_6": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c13_0": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c13_1": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c13_2": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c13_3": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c13_4": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c13_5": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c13_6": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c14_0": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c14_1": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c14_2": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c14_3": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c14_4": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c14_5": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c14_6": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c1_0": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c1_1": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c1_2": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c1_3": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c1_4": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c1_5": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c1_6": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c2_0": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c2_1": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c2_2": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c2_3": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c2_4": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c2_5": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c2_6": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c3_0": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c3_1": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c3_2": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c3_3": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c3_4": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c3_5": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c3_6": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c4_0": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c4_1": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c4_2": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c4_3": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c4_4": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c4_5": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c4_6": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c5_0": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c5_1": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c5_2": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c5_3": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c5_4": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c5_5": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c5_6": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c6_0": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c6_1": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c6_2": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c6_3": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c6_4": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c6_5": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c6_6": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c7_0": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c7_1": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c7_2": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c7_3": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c7_4": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c7_5": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c7_6": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c8_0": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c8_1": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c8_2": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c8_3": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c8_4": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c8_5": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c8_6": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c9_0": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c9_1": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c9_2": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c9_3": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c9_4": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c9_5": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_c9_6": {
+    "module": "ot_rom_4096x72_m8",
+    "observable": false,
+    "pins": [
+     "addr_in",
+     "ce_in"
+    ]
+   },
+   "u_e0": {
+    "module": "ot_v41_rom_elem_q_qxpq_w10",
+    "observable": true,
+    "pins": [
+     "cfg_a",
+     "cfg_d",
+     "cfg_v",
+     "go",
+     "go_tag"
+    ]
+   },
+   "u_e1": {
+    "module": "ot_v41_rom_elem_q_qxpq_w10",
+    "observable": true,
+    "pins": [
+     "cfg_a",
+     "cfg_d",
+     "cfg_v",
+     "go",
+     "go_tag"
+    ]
+   },
+   "u_e10": {
+    "module": "ot_v41_rom_elem_q_qxpq_w10",
+    "observable": true,
+    "pins": [
+     "cfg_a",
+     "cfg_d",
+     "cfg_v",
+     "go",
+     "go_tag"
+    ]
+   },
+   "u_e11": {
+    "module": "ot_v41_rom_elem_q_qxpq_w10",
+    "observable": true,
+    "pins": [
+     "cfg_a",
+     "cfg_d",
+     "cfg_v",
+     "go",
+     "go_tag"
+    ]
+   },
+   "u_e12": {
+    "module": "ot_v41_rom_elem_q_qxpq_w10",
+    "observable": true,
+    "pins": [
+     "cfg_a",
+     "cfg_d",
+     "cfg_v",
+     "go",
+     "go_tag"
+    ]
+   },
+   "u_e14": {
+    "module": "ot_v41_rom_elem_q_qxpq_w10",
+    "observable": true,
+    "pins": [
+     "cfg_a",
+     "cfg_d",
+     "cfg_v",
+     "go",
+     "go_tag"
+    ]
+   },
+   "u_e2": {
+    "module": "ot_v41_rom_elem_q_qxpq_w10",
+    "observable": true,
+    "pins": [
+     "cfg_a",
+     "cfg_d",
+     "cfg_v",
+     "go",
+     "go_tag"
+    ]
+   },
+   "u_e3": {
+    "module": "ot_v41_rom_elem_q_qxpq_w10",
+    "observable": true,
+    "pins": [
+     "cfg_a",
+     "cfg_d",
+     "cfg_v",
+     "go",
+     "go_tag"
+    ]
+   },
+   "u_e4": {
+    "module": "dsfd_bf_front_roots",
+    "observable": true,
+    "pins": [
+     "cfg",
+     "f_prog",
+     "go"
+    ]
+   },
+   "u_e5": {
+    "module": "ot_v41_rom_elem_q_qxpq_w10",
+    "observable": true,
+    "pins": [
+     "cfg_a",
+     "cfg_d",
+     "cfg_v",
+     "go",
+     "go_tag"
+    ]
+   },
+   "u_e6": {
+    "module": "ot_v41_rom_elem_q_qxpq_w10",
+    "observable": true,
+    "pins": [
+     "cfg_a",
+     "cfg_d",
+     "cfg_v",
+     "go",
+     "go_tag"
+    ]
+   },
+   "u_e7": {
+    "module": "ot_v41_rom_elem_q_qxpq_w10",
+    "observable": true,
+    "pins": [
+     "cfg_a",
+     "cfg_d",
+     "cfg_v",
+     "go",
+     "go_tag"
+    ]
+   },
+   "u_e8": {
+    "module": "dsfd_bf_front_roots",
+    "observable": true,
+    "pins": [
+     "cfg",
+     "f_prog",
+     "go"
+    ]
+   },
+   "u_e9": {
+    "module": "ot_v41_rom_elem_q_qxpq_w10",
+    "observable": true,
+    "pins": [
+     "cfg_a",
+     "cfg_d",
+     "cfg_v",
+     "go",
+     "go_tag"
+    ]
+   },
+   "u_s0": {
+    "module": "ot_s81_cfg7_seq",
+    "observable": false,
+    "pins": [
+     "lc"
+    ]
+   },
+   "u_s1": {
+    "module": "ot_s81_cfg7_seq",
+    "observable": false,
+    "pins": [
+     "lc"
+    ]
+   },
+   "u_s10": {
+    "module": "ot_s81_cfg7_seq",
+    "observable": false,
+    "pins": [
+     "lc"
+    ]
+   },
+   "u_s11": {
+    "module": "ot_s81_cfg7_seq",
+    "observable": false,
+    "pins": [
+     "lc"
+    ]
+   },
+   "u_s12": {
+    "module": "ot_s81_cfg7_seq",
+    "observable": false,
+    "pins": [
+     "lc"
+    ]
+   },
+   "u_s13": {
+    "module": "ot_s81_cfg7_seq_bfp",
+    "observable": false,
+    "pins": [
+     "lc"
+    ]
+   },
+   "u_s14": {
+    "module": "ot_s81_cfg7_seq",
+    "observable": false,
+    "pins": [
+     "lc"
+    ]
+   },
+   "u_s2": {
+    "module": "ot_s81_cfg7_seq",
+    "observable": false,
+    "pins": [
+     "lc"
+    ]
+   },
+   "u_s3": {
+    "module": "ot_s81_cfg7_seq",
+    "observable": false,
+    "pins": [
+     "lc"
+    ]
+   },
+   "u_s4": {
+    "module": "ot_s81_cfg7_seq_bfp",
+    "observable": false,
+    "pins": [
+     "lc"
+    ]
+   },
+   "u_s5": {
+    "module": "ot_s81_cfg7_seq",
+    "observable": false,
+    "pins": [
+     "lc"
+    ]
+   },
+   "u_s6": {
+    "module": "ot_s81_cfg7_seq",
+    "observable": false,
+    "pins": [
+     "lc"
+    ]
+   },
+   "u_s7": {
+    "module": "ot_s81_cfg7_seq",
+    "observable": false,
+    "pins": [
+     "lc"
+    ]
+   },
+   "u_s8": {
+    "module": "ot_s81_cfg7_seq_bfp",
+    "observable": false,
+    "pins": [
+     "lc"
+    ]
+   },
+   "u_s9": {
+    "module": "ot_s81_cfg7_seq",
+    "observable": false,
+    "pins": [
+     "lc"
+    ]
+   }
+  },
+  "frame:col_h9:station:u_t0|u_t0.xa": {
+   "u_e0": {
+    "module": "ot_v41_rom_elem_q_qxpq_w10",
+    "observable": true,
+    "pins": [
+     "xs_b",
+     "xs_e0",
+     "xs_p",
+     "xs_pos",
+     "xs_q0",
+     "xs_sv",
+     "xs_v"
+    ]
+   },
+   "u_e1": {
+    "module": "ot_v41_rom_elem_q_qxpq_w10",
+    "observable": true,
+    "pins": [
+     "xs_b",
+     "xs_e0",
+     "xs_p",
+     "xs_pos",
+     "xs_q0",
+     "xs_sv",
+     "xs_v"
+    ]
+   },
+   "u_e10": {
+    "module": "ot_v41_rom_elem_q_qxpq_w10",
+    "observable": true,
+    "pins": [
+     "xs_b",
+     "xs_e0",
+     "xs_p",
+     "xs_pos",
+     "xs_q0",
+     "xs_sv",
+     "xs_v"
+    ]
+   },
+   "u_e11": {
+    "module": "ot_v41_rom_elem_q_qxpq_w10",
+    "observable": true,
+    "pins": [
+     "xs_b",
+     "xs_e0",
+     "xs_p",
+     "xs_pos",
+     "xs_q0",
+     "xs_sv",
+     "xs_v"
+    ]
+   },
+   "u_e12": {
+    "module": "ot_v41_rom_elem_q_qxpq_w10",
+    "observable": true,
+    "pins": [
+     "xs_b",
+     "xs_e0",
+     "xs_p",
+     "xs_pos",
+     "xs_q0",
+     "xs_sv",
+     "xs_v"
+    ]
+   },
+   "u_e13": {
+    "module": "dsfd_bf_front_roots",
+    "observable": true,
+    "pins": [
+     "x0",
+     "xb_data"
+    ]
+   },
+   "u_e14": {
+    "module": "ot_v41_rom_elem_q_qxpq_w10",
+    "observable": true,
+    "pins": [
+     "xs_b",
+     "xs_e0",
+     "xs_p",
+     "xs_pos",
+     "xs_q0",
+     "xs_sv",
+     "xs_v"
+    ]
+   },
+   "u_e2": {
+    "module": "ot_v41_rom_elem_q_qxpq_w10",
+    "observable": true,
+    "pins": [
+     "xs_b",
+     "xs_e0",
+     "xs_p",
+     "xs_pos",
+     "xs_q0",
+     "xs_sv",
+     "xs_v"
+    ]
+   },
+   "u_e3": {
+    "module": "ot_v41_rom_elem_q_qxpq_w10",
+    "observable": true,
+    "pins": [
+     "xs_b",
+     "xs_e0",
+     "xs_p",
+     "xs_pos",
+     "xs_q0",
+     "xs_sv",
+     "xs_v"
+    ]
+   },
+   "u_e4": {
+    "module": "dsfd_bf_front_roots",
+    "observable": true,
+    "pins": [
+     "x0",
+     "xb_data"
+    ]
+   },
+   "u_e5": {
+    "module": "ot_v41_rom_elem_q_qxpq_w10",
+    "observable": true,
+    "pins": [
+     "xs_b",
+     "xs_e0",
+     "xs_p",
+     "xs_pos",
+     "xs_q0",
+     "xs_sv",
+     "xs_v"
+    ]
+   },
+   "u_e6": {
+    "module": "ot_v41_rom_elem_q_qxpq_w10",
+    "observable": true,
+    "pins": [
+     "xs_b",
+     "xs_e0",
+     "xs_p",
+     "xs_pos",
+     "xs_q0",
+     "xs_sv",
+     "xs_v"
+    ]
+   },
+   "u_e7": {
+    "module": "ot_v41_rom_elem_q_qxpq_w10",
+    "observable": true,
+    "pins": [
+     "xs_b",
+     "xs_e0",
+     "xs_p",
+     "xs_pos",
+     "xs_q0",
+     "xs_sv",
+     "xs_v"
+    ]
+   },
+   "u_e8": {
+    "module": "dsfd_bf_front_roots",
+    "observable": true,
+    "pins": [
+     "x0",
+     "xb_data"
+    ]
+   },
+   "u_e9": {
+    "module": "ot_v41_rom_elem_q_qxpq_w10",
+    "observable": true,
+    "pins": [
+     "xs_b",
+     "xs_e0",
+     "xs_p",
+     "xs_pos",
+     "xs_q0",
+     "xs_sv",
+     "xs_v"
+    ]
+   }
+  },
+  "frame:col_h9:station:u_t0|u_t0.xb": {
+   "u_e0": {
+    "module": "ot_v41_rom_elem_q_qxpq_w10",
+    "observable": true,
+    "pins": [
+     "xs_e1",
+     "xs_q1"
+    ]
+   },
+   "u_e1": {
+    "module": "ot_v41_rom_elem_q_qxpq_w10",
+    "observable": true,
+    "pins": [
+     "xs_e1",
+     "xs_q1"
+    ]
+   },
+   "u_e10": {
+    "module": "ot_v41_rom_elem_q_qxpq_w10",
+    "observable": true,
+    "pins": [
+     "xs_e1",
+     "xs_q1"
+    ]
+   },
+   "u_e11": {
+    "module": "ot_v41_rom_elem_q_qxpq_w10",
+    "observable": true,
+    "pins": [
+     "xs_e1",
+     "xs_q1"
+    ]
+   },
+   "u_e12": {
+    "module": "ot_v41_rom_elem_q_qxpq_w10",
+    "observable": true,
+    "pins": [
+     "xs_e1",
+     "xs_q1"
+    ]
+   },
+   "u_e13": {
+    "module": "dsfd_bf_front_roots",
+    "observable": true,
+    "pins": [
+     "x1",
+     "xb_data"
+    ]
+   },
+   "u_e14": {
+    "module": "ot_v41_rom_elem_q_qxpq_w10",
+    "observable": true,
+    "pins": [
+     "xs_e1",
+     "xs_q1"
+    ]
+   },
+   "u_e2": {
+    "module": "ot_v41_rom_elem_q_qxpq_w10",
+    "observable": true,
+    "pins": [
+     "xs_e1",
+     "xs_q1"
+    ]
+   },
+   "u_e3": {
+    "module": "ot_v41_rom_elem_q_qxpq_w10",
+    "observable": true,
+    "pins": [
+     "xs_e1",
+     "xs_q1"
+    ]
+   },
+   "u_e4": {
+    "module": "dsfd_bf_front_roots",
+    "observable": true,
+    "pins": [
+     "x1",
+     "xb_data"
+    ]
+   },
+   "u_e5": {
+    "module": "ot_v41_rom_elem_q_qxpq_w10",
+    "observable": true,
+    "pins": [
+     "xs_e1",
+     "xs_q1"
+    ]
+   },
+   "u_e6": {
+    "module": "ot_v41_rom_elem_q_qxpq_w10",
+    "observable": true,
+    "pins": [
+     "xs_e1",
+     "xs_q1"
+    ]
+   },
+   "u_e7": {
+    "module": "ot_v41_rom_elem_q_qxpq_w10",
+    "observable": true,
+    "pins": [
+     "xs_e1",
+     "xs_q1"
+    ]
+   },
+   "u_e8": {
+    "module": "dsfd_bf_front_roots",
+    "observable": true,
+    "pins": [
+     "x1",
+     "xb_data"
+    ]
+   },
+   "u_e9": {
+    "module": "ot_v41_rom_elem_q_qxpq_w10",
+    "observable": true,
+    "pins": [
+     "xs_e1",
+     "xs_q1"
+    ]
+   }
+  },
+  "frame:col_h9:station:u_t0|u_t0__payload.o": {
+   "u_e13": {
+    "module": "dsfd_bf_front_roots",
+    "observable": true,
+    "pins": [
+     "xb_data",
+     "xb_meta"
+    ]
+   },
+   "u_e4": {
+    "module": "dsfd_bf_front_roots",
+    "observable": true,
+    "pins": [
+     "xb_data",
+     "xb_meta"
+    ]
+   },
+   "u_e8": {
+    "module": "dsfd_bf_front_roots",
+    "observable": true,
+    "pins": [
+     "xb_data",
+     "xb_meta"
+    ]
+   }
+  }
+ },
+ "netlist": "flat landed-parent spec netlist results/arch/s81_dv_1016/frame_l4_cluster/compiler/col_h9_spec.json (not the die-bound netlist)"
+}

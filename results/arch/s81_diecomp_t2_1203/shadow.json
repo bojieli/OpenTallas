@@ -1,0 +1,683 @@
+{
+ "added": {
+  "colword_t0": 1,
+  "colword_t1": 1,
+  "colword_t2": 1
+ },
+ "generator_refused": "generator.on.kit: rc 1:   File \"/srv/opentallas-scratch2/claude/DIECOMP/T2/tools/s81_dv/frame_station_stage.py\", line 47, in need |     raise StageError(' '.join(str(w) for w in what)) | frame_station_stage.StageError: plan contents and flat twin were cut differently [('u_t0', 'cc', 15, 'dsfd_rly_15_SN'), ('u_t0', 'xa', 283, 'dsfd_rly_283_EW'), ('u_t0', 'xb', 266, 'dsfd_rly_266_EW'), ('u_t0__payload', 'o', 536, 'dsfd_rly_536_SN'), ('u_t1', 'cc', 15, 'dsfd_rly_15_SN'), ('u_t1', 'xa', 283, 'ot_s81_rly'), ('u_t1', 'xb', 266, 'ot_s81_rly'), ('u_t1__payload', 'o', 536, 'dsfd_rly_536_SW'), ('u_t2', ",
+ "holders": [
+  {
+   "keys": [
+    "RESPONSE_LAT",
+    "VM_LAT",
+    "lane_latency"
+   ],
+   "n_named": 7,
+   "named_by_tools": [
+    "tools/s81_dv/dv_price.py",
+    "tools/throughput_budget/build.py",
+    "tools/throughput/accepted_cost.py",
+    "tools/qwen_reuse/reuse_1015.py"
+   ],
+   "path": "results/arch/accepted_cost_ledger_1013.json"
+  },
+  {
+   "keys": [
+    "x_shift"
+   ],
+   "n_named": 1,
+   "named_by_tools": [
+    "tools/s81_dv/dv_land_pilot.py"
+   ],
+   "path": "results/arch/s81_dv_1016/bind8/mk_table_p4l2.py"
+  },
+  {
+   "keys": [
+    "ot_hdc_fp32_add_lat_CUTS_must_match_LAT",
+    "ot_hdc_fp32_mul_lat_CUTS_must_match_LAT"
+   ],
+   "n_named": 0,
+   "named_by_tools": [],
+   "path": "results/arch/s81_dv_1016/bind_mu4_1019/port_bind_mu4a.json"
+  },
+  {
+   "keys": [
+    "ot_hdc_fp32_add_lat_CUTS_must_match_LAT",
+    "ot_hdc_fp32_mul_lat_CUTS_must_match_LAT"
+   ],
+   "n_named": 0,
+   "named_by_tools": [],
+   "path": "results/arch/s81_dv_1016/bind_mu4_1019/port_bind_mu4b.json"
+  },
+  {
+   "keys": [
+    "ot_hdc_fp32_add_lat_CUTS_must_match_LAT",
+    "ot_hdc_fp32_mul_lat_CUTS_must_match_LAT"
+   ],
+   "n_named": 0,
+   "named_by_tools": [],
+   "path": "results/arch/s81_dv_1016/bind_mu4_1019/port_bind_mu4c.json"
+  },
+  {
+   "keys": [
+    "ot_hdc_fp32_add_lat_CUTS_must_match_LAT",
+    "ot_hdc_fp32_mul_lat_CUTS_must_match_LAT"
+   ],
+   "n_named": 17,
+   "named_by_tools": [
+    "tools/tile_dedupe_1015.py",
+    "tools/die_completeness.py",
+    "tools/tile_fill_audit_1015/driver.py",
+    "tools/s81_dv/die_sta_classify.py"
+   ],
+   "path": "results/arch/s81_dv_1016/bind_p4l3_die8/port_bind.json"
+  },
+  {
+   "keys": [
+    "ot_hdc_fp32_add_lat_CUTS_must_match_LAT",
+    "ot_hdc_fp32_mul_lat_CUTS_must_match_LAT"
+   ],
+   "n_named": 17,
+   "named_by_tools": [
+    "tools/tile_dedupe_1015.py",
+    "tools/die_completeness.py",
+    "tools/tile_fill_audit_1015/driver.py",
+    "tools/s81_dv/die_sta_classify.py"
+   ],
+   "path": "results/arch/s81_dv_1016/bind_p4l3_g123/port_bind.json"
+  },
+  {
+   "keys": [
+    "ot_hdc_fp32_add_lat_CUTS_must_match_LAT",
+    "ot_hdc_fp32_mul_lat_CUTS_must_match_LAT"
+   ],
+   "n_named": 17,
+   "named_by_tools": [
+    "tools/tile_dedupe_1015.py",
+    "tools/die_completeness.py",
+    "tools/tile_fill_audit_1015/driver.py",
+    "tools/s81_dv/die_sta_classify.py"
+   ],
+   "path": "results/arch/s81_dv_1016/bind_p4l3_g8/port_bind.json"
+  },
+  {
+   "keys": [
+    "ot_hdc_fp32_add_lat_CUTS_must_match_LAT",
+    "ot_hdc_fp32_mul_lat_CUTS_must_match_LAT"
+   ],
+   "n_named": 17,
+   "named_by_tools": [
+    "tools/tile_dedupe_1015.py",
+    "tools/die_completeness.py",
+    "tools/tile_fill_audit_1015/driver.py",
+    "tools/s81_dv/die_sta_classify.py"
+   ],
+   "path": "results/arch/s81_dv_1016/bind_p4l3_g8_svcp/port_bind.json"
+  },
+  {
+   "keys": [
+    "ot_hdc_fp32_add_lat_CUTS_must_match_LAT",
+    "ot_hdc_fp32_mul_lat_CUTS_must_match_LAT"
+   ],
+   "n_named": 0,
+   "named_by_tools": [],
+   "path": "results/arch/s81_dv_1016/bind_p4l3_mu/port_bind_mab.json"
+  },
+  {
+   "keys": [
+    "ot_hdc_fp32_add_lat_CUTS_must_match_LAT",
+    "ot_hdc_fp32_mul_lat_CUTS_must_match_LAT"
+   ],
+   "n_named": 0,
+   "named_by_tools": [],
+   "path": "results/arch/s81_dv_1016/bind_p4l3_mu/port_bind_mu.json"
+  },
+  {
+   "keys": [
+    "ot_hdc_fp32_add_lat_CUTS_must_match_LAT",
+    "ot_hdc_fp32_mul_lat_CUTS_must_match_LAT"
+   ],
+   "n_named": 0,
+   "named_by_tools": [],
+   "path": "results/arch/s81_dv_1016/bind_p4l3_mu3_strict/port_bind_main_mu3d.json"
+  },
+  {
+   "keys": [
+    "ot_hdc_fp32_add_lat_CUTS_must_match_LAT",
+    "ot_hdc_fp32_mul_lat_CUTS_must_match_LAT"
+   ],
+   "n_named": 0,
+   "named_by_tools": [],
+   "path": "results/arch/s81_dv_1016/bind_p4l3_mu_next/port_bind_mab.json"
+  },
+  {
+   "keys": [
+    "ot_hdc_fp32_add_lat_CUTS_must_match_LAT",
+    "ot_hdc_fp32_mul_lat_CUTS_must_match_LAT"
+   ],
+   "n_named": 0,
+   "named_by_tools": [],
+   "path": "results/arch/s81_dv_1016/bind_p4l3_mu_next/port_bind_mu.json"
+  },
+  {
+   "keys": [
+    "ot_hdc_fp32_add_lat_CUTS_must_match_LAT",
+    "ot_hdc_fp32_mul_lat_CUTS_must_match_LAT"
+   ],
+   "n_named": 17,
+   "named_by_tools": [
+    "tools/tile_dedupe_1015.py",
+    "tools/die_completeness.py",
+    "tools/tile_fill_audit_1015/driver.py",
+    "tools/s81_dv/die_sta_classify.py"
+   ],
+   "path": "results/arch/s81_dv_1016/bind_p4m_g8r/port_bind.json"
+  },
+  {
+   "keys": [
+    "path_edges",
+    "station_depth_measured",
+    "station_path_at_measure"
+   ],
+   "n_named": 2,
+   "named_by_tools": [
+    "tools/s81_dv/frame_schedule.py",
+    "tools/s81_dv/frame_return_plan.py"
+   ],
+   "path": "results/arch/s81_dv_1016/frame/return_plan/emission.json"
+  },
+  {
+   "keys": [
+    "x_shift"
+   ],
+   "n_named": 0,
+   "named_by_tools": [],
+   "path": "results/arch/s81_dv_1016/frame/return_plan/plan_col_h9_l4_E2_K2048_s4.json"
+  },
+  {
+   "keys": [
+    "x_shift"
+   ],
+   "n_named": 0,
+   "named_by_tools": [],
+   "path": "results/arch/s81_dv_1016/frame/return_plan/plan_col_h9_l4_E4_K2048_s4.json"
+  },
+  {
+   "keys": [
+    "x_shift"
+   ],
+   "n_named": 0,
+   "named_by_tools": [],
+   "path": "results/arch/s81_dv_1016/frame/return_plan/plan_col_h9_l4_E5_K2048_s4.json"
+  },
+  {
+   "keys": [
+    "added_edges",
+    "x_shift"
+   ],
+   "n_named": 4,
+   "named_by_tools": [
+    "tools/s81_dv/frame_bench.py",
+    "tools/s81_dv/cap_sukv_2130/resume_r3.py",
+    "tools/s81_dv/cap_sukv_2130/run.py",
+    "tools/s81_dv/layer_prog/lower_xs.py"
+   ],
+   "path": "results/arch/s81_dv_1016/frame_l4_cluster/compiler/bench_lp_1019/col_h9_0/vec_plan/return_plan.json"
+  },
+  {
+   "keys": [
+    "added_edges",
+    "x_shift"
+   ],
+   "n_named": 4,
+   "named_by_tools": [
+    "tools/s81_dv/frame_bench.py",
+    "tools/s81_dv/cap_sukv_2130/resume_r3.py",
+    "tools/s81_dv/cap_sukv_2130/run.py",
+    "tools/s81_dv/layer_prog/lower_xs.py"
+   ],
+   "path": "results/arch/s81_dv_1016/frame_l4_cluster/compiler/bench_lp_1019/col_h9_landread/vec_plan/return_plan.json"
+  },
+  {
+   "keys": [
+    "added_edges",
+    "x_shift"
+   ],
+   "n_named": 4,
+   "named_by_tools": [
+    "tools/s81_dv/frame_bench.py",
+    "tools/s81_dv/cap_sukv_2130/resume_r3.py",
+    "tools/s81_dv/cap_sukv_2130/run.py",
+    "tools/s81_dv/layer_prog/lower_xs.py"
+   ],
+   "path": "results/arch/s81_dv_1016/frame_l4_cluster/compiler/bench_lp_1019/col_h9_reset/vec_plan/return_plan.json"
+  },
+  {
+   "keys": [
+    "added_edges",
+    "x_shift"
+   ],
+   "n_named": 4,
+   "named_by_tools": [
+    "tools/s81_dv/frame_bench.py",
+    "tools/s81_dv/cap_sukv_2130/resume_r3.py",
+    "tools/s81_dv/cap_sukv_2130/run.py",
+    "tools/s81_dv/layer_prog/lower_xs.py"
+   ],
+   "path": "results/arch/s81_dv_1016/frame_l4_cluster/compiler/bench_lp_1019/col_h9_unland/vec_plan/return_plan.json"
+  },
+  {
+   "keys": [
+    "added_edges"
+   ],
+   "n_named": 0,
+   "named_by_tools": [],
+   "path": "results/arch/s81_dv_1016/frame_l4_cluster/compiler/col_h9_l4_lp_record.json"
+  },
+  {
+   "keys": [
+    "added_edges"
+   ],
+   "n_named": 0,
+   "named_by_tools": [],
+   "path": "results/arch/s81_dv_1016/frame_l4_cluster/compiler/vg/col_h9_l4_lp_record.json"
+  },
+  {
+   "keys": [
+    "added_edges"
+   ],
+   "n_named": 1,
+   "named_by_tools": [
+    "tools/s81_dv/frame_schedule_fresh.py"
+   ],
+   "path": "results/arch/s81_dv_1016/frame_l4_cluster/compiler/vg/col_h9_schedule.json"
+  },
+  {
+   "keys": [
+    "added_edges"
+   ],
+   "n_named": 0,
+   "named_by_tools": [],
+   "path": "results/arch/s81_dv_1016/frame_l4_cluster/compiler/vgc/col_h9_l4_lp_record.json"
+  },
+  {
+   "keys": [
+    "added_edges"
+   ],
+   "n_named": 1,
+   "named_by_tools": [
+    "tools/s81_dv/frame_schedule_fresh.py"
+   ],
+   "path": "results/arch/s81_dv_1016/frame_l4_cluster/compiler/vgc/col_h9_schedule.json"
+  },
+  {
+   "keys": [
+    "XO_LAT"
+   ],
+   "n_named": 0,
+   "named_by_tools": [],
+   "path": "results/arch/s81_dv_1016/frame_lp_plan_r3/seam_bench.json"
+  },
+  {
+   "keys": [
+    "ot_hdc_fp32_add_lat_CUTS_must_match_LAT",
+    "ot_hdc_fp32_mul_lat_CUTS_must_match_LAT"
+   ],
+   "n_named": 0,
+   "named_by_tools": [],
+   "path": "results/arch/s81_dv_1016/smwire_1019/port_bind_mu5.json"
+  },
+  {
+   "keys": [
+    "added_edges",
+    "path_edges"
+   ],
+   "n_named": 1,
+   "named_by_tools": [
+    "tools/s81_dv/frame_schedule_fresh.py"
+   ],
+   "path": "results/arch/s81_slice4_pincycles_1111/qbpc/col_h9_schedule.json"
+  },
+  {
+   "keys": [
+    "XO_LAT"
+   ],
+   "n_named": 0,
+   "named_by_tools": [],
+   "path": "results/arch/s81_slice4_pincycles_1111/qbpc/seam_bench_qbpc.json"
+  },
+  {
+   "keys": [
+    "emission_delta",
+    "pair_off"
+   ],
+   "n_named": 0,
+   "named_by_tools": [],
+   "path": "results/arch/s81_station_stage_1203/col_h9_t0/map_kit.json"
+  },
+  {
+   "keys": [
+    "emission_delta",
+    "pair_off"
+   ],
+   "n_named": 0,
+   "named_by_tools": [],
+   "path": "results/arch/s81_station_stage_1203/col_h9_t0/map_sim.json"
+  },
+  {
+   "keys": [
+    "added_edges",
+    "path_edges"
+   ],
+   "n_named": 0,
+   "named_by_tools": [],
+   "path": "results/arch/s81_station_stage_1203/col_h9_t0/twin/col_h9_base_schedule.json"
+  },
+  {
+   "keys": [
+    "added_edges",
+    "path_edges"
+   ],
+   "n_named": 1,
+   "named_by_tools": [
+    "tools/s81_dv/frame_schedule_fresh.py"
+   ],
+   "path": "results/arch/s81_station_stage_1203/col_h9_t0/twin/col_h9_schedule.json"
+  },
+  {
+   "keys": [
+    "DX_E_LAT"
+   ],
+   "n_named": 1,
+   "named_by_tools": [
+    "tools/s81_dv/frame_plan_events.py"
+   ],
+   "path": "physical/die_plan/s81/delta_romq_split_1106.py"
+  },
+  {
+   "keys": [
+    "LAT_ATTNH__SVC_0__SVC_1",
+    "LAT_ATTNH__SVC_10__SVC_11",
+    "LAT_ATTNH__SVC_14__SVC_15",
+    "LAT_ATTNH__SVC_15__SVC_14",
+    "LAT_ATTNH__SVC_2__SVC_3",
+    "LAT_ATTNH__SVC_3__SVC_2",
+    "LAT_ATTNH__SVC_4__SVC_5",
+    "LAT_ATTNH__SVC_5__SVC_4"
+   ],
+   "n_named": 102,
+   "named_by_tools": [
+    "tools/s81_dv/frame_schedule_asb.py",
+    "tools/s81_dv/frame_band_plan.py",
+    "tools/s81_dv/current_source_assembly.py",
+    "tools/s81_dv/frame_plan_events.py"
+   ],
+   "path": "physical/die_plan/s81/die_plan.json"
+  },
+  {
+   "keys": [
+    "LDLY",
+    "added_edges",
+    "emission_cycles",
+    "emission_delta",
+    "fixed_cycles",
+    "lane_latency",
+    "min_cycles",
+    "pair_off"
+   ],
+   "n_named": 0,
+   "named_by_tools": [],
+   "path": "physical/die_plan/s81/diecomp/col_h9_r0_p4.input.json"
+  },
+  {
+   "keys": [
+    "added_edges"
+   ],
+   "n_named": 0,
+   "named_by_tools": [],
+   "path": "physical/die_plan/s81/final_1109/xs_asb_schedule/col_h10_l4_lp_asb_x_schedule.json"
+  },
+  {
+   "keys": [
+    "fixed_cycles"
+   ],
+   "n_named": 0,
+   "named_by_tools": [],
+   "path": "physical/die_plan/s81/final_1109/xs_asb_schedule/col_h9_l4_lp_asb_nx_check.json"
+  },
+  {
+   "keys": [
+    "added_edges"
+   ],
+   "n_named": 0,
+   "named_by_tools": [],
+   "path": "physical/die_plan/s81/final_1109/xs_asb_schedule/col_h9_l4_lp_asb_nx_schedule.json"
+  },
+  {
+   "keys": [
+    "fixed_cycles"
+   ],
+   "n_named": 0,
+   "named_by_tools": [],
+   "path": "physical/die_plan/s81/final_1109/xs_asb_schedule/col_h9_l4_lp_asb_x_check.json"
+  },
+  {
+   "keys": [
+    "added_edges"
+   ],
+   "n_named": 0,
+   "named_by_tools": [],
+   "path": "physical/die_plan/s81/final_1109/xs_asb_schedule/col_h9_l4_lp_asb_x_schedule.json"
+  },
+  {
+   "keys": [
+    "fixed_cycles"
+   ],
+   "n_named": 2,
+   "named_by_tools": [
+    "tools/s81_dv/frame_band_plan.py",
+    "tools/s81_dv/frame_seam_pipe.py"
+   ],
+   "path": "physical/die_plan/s81/gen_plan_v4.py"
+  },
+  {
+   "keys": [
+    "emission_delta",
+    "fixed_cycles"
+   ],
+   "n_named": 9,
+   "named_by_tools": [
+    "tools/s81_dv/frame_schedule_asb.py",
+    "tools/s81_dv/frame_seam_ref.py",
+    "tools/s81_dv/frame_core_reset_plan.py",
+    "tools/s81_dv/frame_station_stage.py"
+   ],
+   "path": "tools/s81_dv/frame_band_plan.py"
+  },
+  {
+   "keys": [
+    "LDLY"
+   ],
+   "n_named": 1,
+   "named_by_tools": [
+    "tools/s81_dv/frame_vg_kit.py"
+   ],
+   "path": "tools/s81_dv/frame_kit.py"
+  },
+  {
+   "keys": [
+    "ELEM_LAT",
+    "added_edges",
+    "path_edges",
+    "station_depth_measured",
+    "station_path_at_measure",
+    "x_shift"
+   ],
+   "n_named": 7,
+   "named_by_tools": [
+    "tools/s81_dv/dv_layer_compile.py",
+    "tools/s81_dv/frame_band_plan.py",
+    "tools/s81_dv/frame_bench.py",
+    "tools/s81_dv/frame_wrap.py"
+   ],
+   "path": "tools/s81_dv/frame_return_plan.py"
+  },
+  {
+   "keys": [
+    "added_edges",
+    "path_edges",
+    "station_depth_measured",
+    "station_path_at_measure"
+   ],
+   "n_named": 8,
+   "named_by_tools": [
+    "tools/s81_dv/station_depth.py",
+    "tools/s81_dv/frame_schedule_asb.py",
+    "tools/s81_dv/frame_schedule_fresh.py",
+    "tools/s81_dv/frame_station_stage.py"
+   ],
+   "path": "tools/s81_dv/frame_schedule.py"
+  },
+  {
+   "keys": [
+    "added_edges",
+    "fixed_cycles"
+   ],
+   "n_named": 8,
+   "named_by_tools": [
+    "tools/s81_dv/pin_cycle_consumers.py",
+    "tools/s81_dv/frame_return_plan.py",
+    "tools/die_plan/relay_depth.py",
+    "tools/s81_dv/layer_prog/frame_root.py"
+   ],
+   "path": "tools/s81_dv/frame_schedule_asb.py"
+  },
+  {
+   "keys": [
+    "emission_delta",
+    "pair_off"
+   ],
+   "n_named": 1,
+   "named_by_tools": [
+    "tools/s81_dv/frame_band_plan.py"
+   ],
+   "path": "tools/s81_dv/frame_station_stage.py"
+  },
+  {
+   "keys": [
+    "added_edges",
+    "x_shift"
+   ],
+   "n_named": 2,
+   "named_by_tools": [
+    "tools/s81_dv/layer_prog/xs_capacity.py",
+    "tools/s81_dv/layer_prog/xs_place.py"
+   ],
+   "path": "tools/s81_dv/layer_prog/lower_xs.py"
+  },
+  {
+   "keys": [
+    "LDLY",
+    "x_shift"
+   ],
+   "n_named": 3,
+   "named_by_tools": [
+    "tools/s81_dv/sm_target/smwire_cal.py",
+    "tools/s81_dv/layer_prog/xs_place.py",
+    "tools/s81_dv/bf_asbuilt_1101/bench_leaf_latency.py"
+   ],
+   "path": "tools/s81_dv/layer_prog/xs_bf.py"
+  },
+  {
+   "keys": [
+    "ret_edge_offsets_vs_plan"
+   ],
+   "n_named": 9,
+   "named_by_tools": [
+    "tools/s81_dv/layer_prog/xs_bf.py",
+    "tools/s81_dv/layer_prog/xs_calendar.py",
+    "tools/s81_dv/layer_prog/final_ffn_transport.py",
+    "tools/s81_dv/layer_prog/lower_xs.py"
+   ],
+   "path": "tools/s81_dv/layer_prog/xs_place.py"
+  },
+  {
+   "keys": [
+    "GO_LAT"
+   ],
+   "n_named": 0,
+   "named_by_tools": [],
+   "path": "tools/s81_dv/tokfunc/dense_xs_program.py"
+  },
+  {
+   "keys": [
+    "fixed_cycles"
+   ],
+   "n_named": 180,
+   "named_by_tools": [
+    "tools/qwen_vm_target_context_audit.py",
+    "tools/hbm_die_v15_subnet.py",
+    "tools/hbm_loader_native_burst_gate.py",
+    "tools/dsrom_s81_fulldie.py"
+   ],
+   "path": "tools/die_plan/bind.py"
+  },
+  {
+   "keys": [
+    "OT_CORE_LAT",
+    "fixed_cycles"
+   ],
+   "n_named": 20,
+   "named_by_tools": [
+    "tools/qwen_kv_die/kv_head_kst.py",
+    "tools/autopilot/kit_wave.py",
+    "tools/autopilot/env_provenance.py",
+    "tools/autopilot/flow_guard.py"
+   ],
+   "path": "tools/die_plan/gen_phys.py"
+  },
+  {
+   "keys": [
+    "fixed_cycles"
+   ],
+   "n_named": 18,
+   "named_by_tools": [
+    "tools/s81_dv/frame_plan_events.py",
+    "tools/s81_head/head_tile_hop_delta.py",
+    "tools/die_plan/ist_rows.py",
+    "tools/die_plan/lane_asbuilt_latency.py"
+   ],
+   "path": "tools/die_plan/kit_istations.py"
+  },
+  {
+   "keys": [
+    "fixed_cycles"
+   ],
+   "n_named": 13,
+   "named_by_tools": [
+    "tools/autopilot/ot_build.py",
+    "tools/autopilot/bind_doom.py",
+    "tools/autopilot/publish_gate.py",
+    "tools/die_plan/row_gate.py"
+   ],
+   "path": "tools/die_plan/plan_gate_pre.py"
+  },
+  {
+   "keys": [
+    "fixed_cycles",
+    "lane_latency",
+    "min_cycles"
+   ],
+   "n_named": 31,
+   "named_by_tools": [
+    "tools/run_world_model_study.py",
+    "tools/run_world_model_landscape_study.py",
+    "tools/precheck/event_census.py",
+    "tools/autopilot/plan_visual_review.py"
+   ],
+   "path": "tools/die_plan/schema.py"
+  }
+ ],
+ "named_by_a_tool": 33,
+ "unchanged_latency_holders": 60
+}

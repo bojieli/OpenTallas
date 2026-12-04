@@ -1,0 +1,16 @@
+dsfd_rly_283_EW ref=+1 def=none => SUCCESS!
+dsfd_rly_283_EW ref=+1 def=-DOT_S81_RLY_RSSLICE => SUCCESS!
+dsfd_rly_283_EW ref=+2 def=none => FAIL!
+dsfd_rly_283_EW ref=+2 def=-DOT_S81_RLY_RSSLICE => FAIL!
+dsfd_rly_266_EW ref=+1 def=none => SUCCESS!
+dsfd_rly_266_EW ref=+1 def=-DOT_S81_RLY_RSSLICE => SUCCESS!
+dsfd_rly_266_EW ref=+2 def=none => FAIL!
+dsfd_rly_266_EW ref=+2 def=-DOT_S81_RLY_RSSLICE => FAIL!
+dsfd_rly_15_SN ref=+1 def=none => SUCCESS!
+dsfd_rly_15_SN ref=+1 def=-DOT_S81_RLY_RSSLICE => SUCCESS!
+dsfd_rly_15_SN ref=+2 def=none => FAIL!
+dsfd_rly_15_SN ref=+2 def=-DOT_S81_RLY_RSSLICE => FAIL!
+dsfd_rly_536_SN ref=+1 def=none => SUCCESS!
+dsfd_rly_536_SN ref=+1 def=-DOT_S81_RLY_RSSLICE => SUCCESS!
+dsfd_rly_536_SN ref=+2 def=none => FAIL!
+dsfd_rly_536_SN ref=+2 def=-DOT_S81_RLY_RSSLICE => FAIL!

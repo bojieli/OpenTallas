@@ -1,0 +1,1159 @@
+{
+ "binding": [
+  {
+   "bench": "work/e2/plus1/bench/out/stg_plan.sv",
+   "equal": true,
+   "generator": "work/e2/plus1/gen/sim/col_h9_l4_lp_plan.sv"
+  },
+  {
+   "bench": "work/e2/plus1/bench/td/twin/col_h9_schedule.json",
+   "equal": true,
+   "generator": "work/e2/plus1/gen/kit/twin/col_h9_schedule.json"
+  }
+ ],
+ "coverage": {
+  "frame:col_h9:station:u_t0|u_t0.cc": {
+   "u_c0_0": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c0_1": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c0_2": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c0_3": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c0_4": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c0_5": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c0_6": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c10_0": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c10_1": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c10_2": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c10_3": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c10_4": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c10_5": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c10_6": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c11_0": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c11_1": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c11_2": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c11_3": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c11_4": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c11_5": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c11_6": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c12_0": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c12_1": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c12_2": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c12_3": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c12_4": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c12_5": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c12_6": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c13_0": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c13_1": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c13_2": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c13_3": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c13_4": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c13_5": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c13_6": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c14_0": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c14_1": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c14_2": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c14_3": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c14_4": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c14_5": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c14_6": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c1_0": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c1_1": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c1_2": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c1_3": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c1_4": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c1_5": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c1_6": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c2_0": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c2_1": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c2_2": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c2_3": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c2_4": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c2_5": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c2_6": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c3_0": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c3_1": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c3_2": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c3_3": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c3_4": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c3_5": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c3_6": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c4_0": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c4_1": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c4_2": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c4_3": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c4_4": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c4_5": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c4_6": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c5_0": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c5_1": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c5_2": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c5_3": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c5_4": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c5_5": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c5_6": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c6_0": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c6_1": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c6_2": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c6_3": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c6_4": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c6_5": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c6_6": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c7_0": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c7_1": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c7_2": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c7_3": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c7_4": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c7_5": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c7_6": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c8_0": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c8_1": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c8_2": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c8_3": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c8_4": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c8_5": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c8_6": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c9_0": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c9_1": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c9_2": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c9_3": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c9_4": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c9_5": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_c9_6": {
+    "pins_fed": 2,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_e0": {
+    "pins_failing": 4,
+    "pins_fed": 5,
+    "pins_silent": [
+     "go"
+    ],
+    "verdict": "FAIL"
+   },
+   "u_e1": {
+    "pins_failing": 4,
+    "pins_fed": 5,
+    "pins_silent": [
+     "go"
+    ],
+    "verdict": "FAIL"
+   },
+   "u_e10": {
+    "pins_failing": 4,
+    "pins_fed": 5,
+    "pins_silent": [
+     "go"
+    ],
+    "verdict": "FAIL"
+   },
+   "u_e11": {
+    "pins_failing": 4,
+    "pins_fed": 5,
+    "pins_silent": [
+     "go"
+    ],
+    "verdict": "FAIL"
+   },
+   "u_e12": {
+    "pins_failing": 4,
+    "pins_fed": 5,
+    "pins_silent": [
+     "go"
+    ],
+    "verdict": "FAIL"
+   },
+   "u_e14": {
+    "pins_failing": 4,
+    "pins_fed": 5,
+    "pins_silent": [
+     "go"
+    ],
+    "verdict": "FAIL"
+   },
+   "u_e2": {
+    "pins_failing": 4,
+    "pins_fed": 5,
+    "pins_silent": [
+     "go"
+    ],
+    "verdict": "FAIL"
+   },
+   "u_e3": {
+    "pins_failing": 4,
+    "pins_fed": 5,
+    "pins_silent": [
+     "go"
+    ],
+    "verdict": "FAIL"
+   },
+   "u_e4": {
+    "pins_failing": 1,
+    "pins_fed": 3,
+    "pins_silent": [
+     "f_prog",
+     "go"
+    ],
+    "verdict": "FAIL"
+   },
+   "u_e5": {
+    "pins_failing": 4,
+    "pins_fed": 5,
+    "pins_silent": [
+     "go"
+    ],
+    "verdict": "FAIL"
+   },
+   "u_e6": {
+    "pins_failing": 4,
+    "pins_fed": 5,
+    "pins_silent": [
+     "go"
+    ],
+    "verdict": "FAIL"
+   },
+   "u_e7": {
+    "pins_failing": 4,
+    "pins_fed": 5,
+    "pins_silent": [
+     "go"
+    ],
+    "verdict": "FAIL"
+   },
+   "u_e8": {
+    "pins_failing": 1,
+    "pins_fed": 3,
+    "pins_silent": [
+     "f_prog",
+     "go"
+    ],
+    "verdict": "FAIL"
+   },
+   "u_e9": {
+    "pins_failing": 4,
+    "pins_fed": 5,
+    "pins_silent": [
+     "go"
+    ],
+    "verdict": "FAIL"
+   },
+   "u_s0": {
+    "pins_fed": 1,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_s1": {
+    "pins_fed": 1,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_s10": {
+    "pins_fed": 1,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_s11": {
+    "pins_fed": 1,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_s12": {
+    "pins_fed": 1,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_s13": {
+    "pins_fed": 1,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_s14": {
+    "pins_fed": 1,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_s2": {
+    "pins_fed": 1,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_s3": {
+    "pins_fed": 1,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_s4": {
+    "pins_fed": 1,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_s5": {
+    "pins_fed": 1,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_s6": {
+    "pins_fed": 1,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_s7": {
+    "pins_fed": 1,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_s8": {
+    "pins_fed": 1,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   },
+   "u_s9": {
+    "pins_fed": 1,
+    "verdict": "UNOBSERVED",
+    "why": "the bench has no probe on its pins"
+   }
+  },
+  "frame:col_h9:station:u_t0|u_t0.xa": {
+   "u_e0": {
+    "pins_failing": 7,
+    "pins_fed": 7,
+    "pins_silent": [],
+    "verdict": "FAIL"
+   },
+   "u_e1": {
+    "pins_failing": 7,
+    "pins_fed": 7,
+    "pins_silent": [],
+    "verdict": "FAIL"
+   },
+   "u_e10": {
+    "pins_failing": 7,
+    "pins_fed": 7,
+    "pins_silent": [],
+    "verdict": "FAIL"
+   },
+   "u_e11": {
+    "pins_failing": 7,
+    "pins_fed": 7,
+    "pins_silent": [],
+    "verdict": "FAIL"
+   },
+   "u_e12": {
+    "pins_failing": 7,
+    "pins_fed": 7,
+    "pins_silent": [],
+    "verdict": "FAIL"
+   },
+   "u_e13": {
+    "pins_failing": 2,
+    "pins_fed": 2,
+    "pins_silent": [],
+    "verdict": "FAIL"
+   },
+   "u_e14": {
+    "pins_failing": 7,
+    "pins_fed": 7,
+    "pins_silent": [],
+    "verdict": "FAIL"
+   },
+   "u_e2": {
+    "pins_failing": 7,
+    "pins_fed": 7,
+    "pins_silent": [],
+    "verdict": "FAIL"
+   },
+   "u_e3": {
+    "pins_failing": 7,
+    "pins_fed": 7,
+    "pins_silent": [],
+    "verdict": "FAIL"
+   },
+   "u_e4": {
+    "pins_failing": 2,
+    "pins_fed": 2,
+    "pins_silent": [],
+    "verdict": "FAIL"
+   },
+   "u_e5": {
+    "pins_failing": 7,
+    "pins_fed": 7,
+    "pins_silent": [],
+    "verdict": "FAIL"
+   },
+   "u_e6": {
+    "pins_failing": 7,
+    "pins_fed": 7,
+    "pins_silent": [],
+    "verdict": "FAIL"
+   },
+   "u_e7": {
+    "pins_failing": 7,
+    "pins_fed": 7,
+    "pins_silent": [],
+    "verdict": "FAIL"
+   },
+   "u_e8": {
+    "pins_failing": 2,
+    "pins_fed": 2,
+    "pins_silent": [],
+    "verdict": "FAIL"
+   },
+   "u_e9": {
+    "pins_failing": 7,
+    "pins_fed": 7,
+    "pins_silent": [],
+    "verdict": "FAIL"
+   }
+  },
+  "frame:col_h9:station:u_t0|u_t0.xb": {
+   "u_e0": {
+    "pins_failing": 2,
+    "pins_fed": 2,
+    "pins_silent": [],
+    "verdict": "FAIL"
+   },
+   "u_e1": {
+    "pins_failing": 2,
+    "pins_fed": 2,
+    "pins_silent": [],
+    "verdict": "FAIL"
+   },
+   "u_e10": {
+    "pins_failing": 2,
+    "pins_fed": 2,
+    "pins_silent": [],
+    "verdict": "FAIL"
+   },
+   "u_e11": {
+    "pins_failing": 2,
+    "pins_fed": 2,
+    "pins_silent": [],
+    "verdict": "FAIL"
+   },
+   "u_e12": {
+    "pins_failing": 2,
+    "pins_fed": 2,
+    "pins_silent": [],
+    "verdict": "FAIL"
+   },
+   "u_e13": {
+    "pins_failing": 2,
+    "pins_fed": 2,
+    "pins_silent": [],
+    "verdict": "FAIL"
+   },
+   "u_e14": {
+    "pins_failing": 2,
+    "pins_fed": 2,
+    "pins_silent": [],
+    "verdict": "FAIL"
+   },
+   "u_e2": {
+    "pins_failing": 2,
+    "pins_fed": 2,
+    "pins_silent": [],
+    "verdict": "FAIL"
+   },
+   "u_e3": {
+    "pins_failing": 2,
+    "pins_fed": 2,
+    "pins_silent": [],
+    "verdict": "FAIL"
+   },
+   "u_e4": {
+    "pins_failing": 2,
+    "pins_fed": 2,
+    "pins_silent": [],
+    "verdict": "FAIL"
+   },
+   "u_e5": {
+    "pins_failing": 2,
+    "pins_fed": 2,
+    "pins_silent": [],
+    "verdict": "FAIL"
+   },
+   "u_e6": {
+    "pins_failing": 2,
+    "pins_fed": 2,
+    "pins_silent": [],
+    "verdict": "FAIL"
+   },
+   "u_e7": {
+    "pins_failing": 2,
+    "pins_fed": 2,
+    "pins_silent": [],
+    "verdict": "FAIL"
+   },
+   "u_e8": {
+    "pins_failing": 2,
+    "pins_fed": 2,
+    "pins_silent": [],
+    "verdict": "FAIL"
+   },
+   "u_e9": {
+    "pins_failing": 2,
+    "pins_fed": 2,
+    "pins_silent": [],
+    "verdict": "FAIL"
+   }
+  },
+  "frame:col_h9:station:u_t0|u_t0__payload.o": {
+   "u_e13": {
+    "pins_failing": 2,
+    "pins_fed": 2,
+    "pins_silent": [],
+    "verdict": "FAIL"
+   },
+   "u_e4": {
+    "pins_failing": 2,
+    "pins_fed": 2,
+    "pins_silent": [],
+    "verdict": "FAIL"
+   },
+   "u_e8": {
+    "pins_failing": 2,
+    "pins_fed": 2,
+    "pins_silent": [],
+    "verdict": "FAIL"
+   }
+  }
+ },
+ "runs": [
+  {
+   "evidence": "SEAM_BENCH h9 base: FRAME_SET col_h9 MUT=0 set=plan pass=1 fail=0 seam_mismatch_lines=0  ",
+   "expect": "PASS",
+   "got": "PASS",
+   "inputs_equal": {
+    "schedule": true,
+    "{bo}/{n}.sv": true
+   },
+   "inputs_sha256": {
+    "{bo}/{n}.sv": "8d122e2189de0afcf9d76ba4133101ce3fe48912c9f5437ec936147a1dee245f"
+   },
+   "log": "/home/ubuntu/TIMING-FUNDAMENTAL/gen/logs/s3m_seam_base.log",
+   "log_sha256": "2ab7588dcb6127860173c459006e7ce9a3ba922151fbcb5ab35038f7b8cc9bfa",
+   "mode": "seam",
+   "n": "base",
+   "name": "seam_base",
+   "role": "off==golden",
+   "source": "ADOPTED"
+  },
+  {
+   "evidence": "SEAM_BENCH h9 base: FRAME_SET col_h9 MUT=0 set=plan pass=1 fail=0 seam_mismatch_lines=0  ",
+   "expect": "PASS",
+   "got": "PASS",
+   "inputs_equal": {
+    "schedule": true,
+    "{bo}/{n}.sv": true
+   },
+   "inputs_sha256": {
+    "{bo}/{n}.sv": "a06f89e52a5338faa4586a1af9d558c3c5d9be7764b60d6c842db0f7879c4162"
+   },
+   "log": "/home/ubuntu/TIMING-FUNDAMENTAL/gen/logs/s3m_stg_stale_x.log",
+   "log_sha256": "42c7a94f99c337d44dcac9cf4087ade99b87ec0493c1fcfead5b1ee284185b8a",
+   "mode": "seam",
+   "n": "stg",
+   "name": "seam_stg",
+   "role": "on==golden+lag",
+   "source": "ADOPTED"
+  },
+  {
+   "evidence": "STAGE_LOCKSTEP PASS ",
+   "expect": "PASS",
+   "got": "PASS",
+   "inputs_equal": {
+    "{bo}/base_renamed.sv": true,
+    "{bo}/tb_{n}.sv": true,
+    "{bo}/{n}.sv": true
+   },
+   "inputs_sha256": {
+    "{bo}/base_renamed.sv": "d6807f5f4fb89465767086e927965becf1bd39714d602c286d6a2aeb70510e4a",
+    "{bo}/tb_{n}.sv": "4bee508d12d39e7a87a60b84ae1bf16f02e144b8b911f292864552d91813369a",
+    "{bo}/{n}.sv": "a06f89e52a5338faa4586a1af9d558c3c5d9be7764b60d6c842db0f7879c4162"
+   },
+   "log": "/home/ubuntu/TIMING-FUNDAMENTAL/gen/logs/s3m_lock_stg.log",
+   "log_sha256": "baa09ad0643b284785e0f3dc3e89325cdd6ca90517d8dfd25b8ec7b1418134e4",
+   "mode": "lock",
+   "n": "stg",
+   "name": "lock_stg",
+   "role": "on==golden+lag",
+   "source": "ADOPTED"
+  },
+  {
+   "evidence": "SEAM_BENCH h9 base: FRAME_SET col_h9 MUT=0 set=plan pass=0 fail=1 seam_mismatch_lines=0 PLAN_MISMATCH predicted 12 ret words, got 12; first diff ((365, 0, (0, 2, 4), 1192719192, 0), (366, 0, (0, 2, 4), 1192719192, 0))  ",
+   "expect": "FAIL",
+   "got": "FAIL",
+   "inputs_equal": {
+    "schedule": true,
+    "{bo}/{n}.sv": true
+   },
+   "inputs_sha256": {
+    "{bo}/{n}.sv": "a06f89e52a5338faa4586a1af9d558c3c5d9be7764b60d6c842db0f7879c4162"
+   },
+   "log": "/home/ubuntu/TIMING-FUNDAMENTAL/gen/logs/s3m_stg_stale_x.log",
+   "log_sha256": "42c7a94f99c337d44dcac9cf4087ade99b87ec0493c1fcfead5b1ee284185b8a",
+   "mode": "seam",
+   "n": "stale",
+   "name": "seam_stale",
+   "obj_from": [
+    "{bo}/seam_stg/base/obj",
+    "{bo}/seam_stale/base/obj"
+   ],
+   "role": "mutation",
+   "source": "ADOPTED"
+  },
+  {
+   "evidence": "SEAM_BENCH h9 base: FRAME_SET col_h9 MUT=0 set=plan pass=0 fail=1 seam_mismatch_lines=0 MISMATCH edge 366 row 0 lo 0 k 2 n 4 got 46c38a0a/0 want 47177358/0 MISMATCH edge 367 row 1 lo 0 k 2 n 4 got c6d0f5ac/0 want c7e960cb/0  ",
+   "expect": "FAIL",
+   "got": "FAIL",
+   "inputs_equal": {
+    "schedule": true,
+    "{bo}/{n}.sv": true
+   },
+   "inputs_sha256": {
+    "{bo}/{n}.sv": "e54d34cdb645b35484d3a58a0a169f8d08a17b2d9273a373e09248c249573141"
+   },
+   "log": "/home/ubuntu/TIMING-FUNDAMENTAL/gen/logs/s3m_seam_xaonly.log",
+   "log_sha256": "a4ac35b361cee2a92d702d44167c6164f64a7ba48748e536ad348ed4790551b7",
+   "mode": "seam",
+   "n": "xaonly",
+   "name": "seam_xaonly",
+   "role": "mutation",
+   "source": "ADOPTED"
+  },
+  {
+   "evidence": "STAGE_LOCKSTEP FAIL edges=1500 compared_pins=339 mismatch_samples=5",
+   "expect": "FAIL",
+   "got": "FAIL",
+   "inputs_equal": {
+    "{bo}/base_renamed.sv": true,
+    "{bo}/tb_{n}.sv": true,
+    "{bo}/{n}.sv": true
+   },
+   "inputs_sha256": {
+    "{bo}/base_renamed.sv": "d6807f5f4fb89465767086e927965becf1bd39714d602c286d6a2aeb70510e4a",
+    "{bo}/tb_{n}.sv": "4bee508d12d39e7a87a60b84ae1bf16f02e144b8b911f292864552d91813369a",
+    "{bo}/{n}.sv": "e54d34cdb645b35484d3a58a0a169f8d08a17b2d9273a373e09248c249573141"
+   },
+   "log": "/home/ubuntu/TIMING-FUNDAMENTAL/gen/logs/s3m_lock_xaonly.log",
+   "log_sha256": "cfa9b7c3f5694a72bebf52836a4292453636fc3f0ee1d7534524e7f7f55bed4f",
+   "mode": "lock",
+   "n": "xaonly",
+   "name": "lock_xaonly",
+   "role": "mutation",
+   "source": "ADOPTED"
+  },
+  {
+   "evidence": "SEAM_BENCH h9 base: FRAME_SET col_h9 MUT=0 set=plan pass=1 fail=0 seam_mismatch_lines=0  ",
+   "expect": "PASS",
+   "got": "PASS",
+   "inputs_equal": {
+    "schedule": true,
+    "{bo}/{n}.sv": true
+   },
+   "inputs_sha256": {
+    "{bo}/{n}.sv": "e5760bd36496dd2d9107f6e5ba91701f3bc6bf66782ec10b80516711de46b93d"
+   },
+   "log": "/home/ubuntu/TIMING-FUNDAMENTAL/gen/logs/s3m_seam_nopay.log",
+   "log_sha256": "c297700abcbc288599245e6b473c1f6f459e23433cb62cee882eab3dcc0ba333",
+   "mode": "seam",
+   "n": "nopay",
+   "name": "seam_nopay_blind",
+   "role": "blindness-probe",
+   "source": "ADOPTED"
+  },
+  {
+   "evidence": "STAGE_LOCKSTEP FAIL edges=1500 compared_pins=339 mismatch_samples=7",
+   "expect": "FAIL",
+   "got": "FAIL",
+   "inputs_sha256": {
+    "{bo}/base_renamed.sv": "d6807f5f4fb89465767086e927965becf1bd39714d602c286d6a2aeb70510e4a",
+    "{bo}/tb_{n}.sv": "4bee508d12d39e7a87a60b84ae1bf16f02e144b8b911f292864552d91813369a",
+    "{bo}/{n}.sv": "f480a9142bc972a380ebfb925fbf1a061db02e147ca48142c0f045feebaabc12"
+   },
+   "log": "work/e2/plus1/bench/lock_drop_u_t0_xa.log",
+   "log_sha256": "4a98848996603e840534b4aad6e9aa9b29179873e8d5108154b107a09fe0e567",
+   "member": "frame:col_h9:station:u_t0|u_t0.xa",
+   "mode": "lock",
+   "n": "drop_u_t0_xa",
+   "name": "lock_drop_u_t0_xa",
+   "role": "mutation-member",
+   "source": "RUN"
+  },
+  {
+   "evidence": "STAGE_LOCKSTEP FAIL edges=1500 compared_pins=339 mismatch_samples=2",
+   "expect": "FAIL",
+   "got": "FAIL",
+   "inputs_sha256": {
+    "{bo}/base_renamed.sv": "d6807f5f4fb89465767086e927965becf1bd39714d602c286d6a2aeb70510e4a",
+    "{bo}/tb_{n}.sv": "4bee508d12d39e7a87a60b84ae1bf16f02e144b8b911f292864552d91813369a",
+    "{bo}/{n}.sv": "80ea20753d951d07c2de74908d005e7cc8ee3224f311fca6afbda6c2fe983269"
+   },
+   "log": "work/e2/plus1/bench/lock_drop_u_t0_xb.log",
+   "log_sha256": "988486b8f1f286193bf308b0b3215542eaa83d6e0670dce7275f24c7432c3c66",
+   "member": "frame:col_h9:station:u_t0|u_t0.xb",
+   "mode": "lock",
+   "n": "drop_u_t0_xb",
+   "name": "lock_drop_u_t0_xb",
+   "role": "mutation-member",
+   "source": "RUN"
+  },
+  {
+   "evidence": "STAGE_LOCKSTEP FAIL edges=1500 compared_pins=339 mismatch_samples=2",
+   "expect": "FAIL",
+   "got": "FAIL",
+   "inputs_sha256": {
+    "{bo}/base_renamed.sv": "d6807f5f4fb89465767086e927965becf1bd39714d602c286d6a2aeb70510e4a",
+    "{bo}/tb_{n}.sv": "4bee508d12d39e7a87a60b84ae1bf16f02e144b8b911f292864552d91813369a",
+    "{bo}/{n}.sv": "4ff1ffcbf34113e143827de07dc07898d443001032d53928066f96f6e1bb0433"
+   },
+   "log": "work/e2/plus1/bench/lock_drop_u_t0_cc.log",
+   "log_sha256": "a1adf64f5bc502fb9f5c13134d4ad74969553d015569319792781c7cbcc4817a",
+   "member": "frame:col_h9:station:u_t0|u_t0.cc",
+   "mode": "lock",
+   "n": "drop_u_t0_cc",
+   "name": "lock_drop_u_t0_cc",
+   "role": "mutation-member",
+   "source": "RUN"
+  },
+  {
+   "evidence": "STAGE_LOCKSTEP FAIL edges=1500 compared_pins=339 mismatch_samples=6",
+   "expect": "FAIL",
+   "got": "FAIL",
+   "inputs_equal": {
+    "{bo}/base_renamed.sv": true,
+    "{bo}/tb_{n}.sv": true,
+    "{bo}/{n}.sv": true
+   },
+   "inputs_sha256": {
+    "{bo}/base_renamed.sv": "d6807f5f4fb89465767086e927965becf1bd39714d602c286d6a2aeb70510e4a",
+    "{bo}/tb_{n}.sv": "4bee508d12d39e7a87a60b84ae1bf16f02e144b8b911f292864552d91813369a",
+    "{bo}/{n}.sv": "e5760bd36496dd2d9107f6e5ba91701f3bc6bf66782ec10b80516711de46b93d"
+   },
+   "log": "/home/ubuntu/TIMING-FUNDAMENTAL/gen/logs/s3m_lock_nopay.log",
+   "log_sha256": "6ed89dcdd27caae5f0cd611191601f29e6d9c820f4d59fda460439ab6115017f",
+   "member": "frame:col_h9:station:u_t0|u_t0__payload.o",
+   "mode": "lock",
+   "n": "drop_u_t0__payload_o",
+   "name": "lock_drop_u_t0__payload_o",
+   "role": "mutation-member",
+   "run_log": "/srv/opentallas-scratch2/claude/DIECOMP/T2_aux/tf/s3m/lock_nopay/run.log",
+   "source": "ADOPTED"
+  }
+ ]
+}
