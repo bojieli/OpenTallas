@@ -1,0 +1,112 @@
+{
+ "F0_abs": null,
+ "end_abs": null,
+ "calib": {
+  "L0": {
+   "q": 560,
+   "kvw": 637,
+   "vis": 2756,
+   "cpl": 2758,
+   "cs": -1638
+  },
+  "L": {
+   "q": 560,
+   "kvw": 637,
+   "vis": 2756,
+   "cpl": 2758,
+   "cs": -11
+  }
+ },
+ "users": {
+  "0": {
+   "compiled_attention_ops": 360,
+   "kv_attention_ops": 0,
+   "served": 0
+  },
+  "1": {
+   "compiled_attention_ops": 72,
+   "kv_attention_ops": 0,
+   "served": 0
+  },
+  "2": {
+   "compiled_attention_ops": 72,
+   "kv_attention_ops": 0,
+   "served": 0
+  },
+  "3": {
+   "compiled_attention_ops": 72,
+   "kv_attention_ops": 0,
+   "served": 0
+  }
+ },
+ "faults": {},
+ "kv_done": null,
+ "trace_missing": [
+  "first host launch",
+  "terminal END"
+ ],
+ "rec": {
+  "overrides_or_findings": [
+   "CONTROL: face T END = 293376 (committed include 293439)",
+   "face T END differs from the committed include period"
+  ],
+  "user0_served": 0,
+  "user0_ops": 360,
+  "filler_served": {
+   "1": [
+    0,
+    72
+   ],
+   "2": [
+    0,
+    72
+   ],
+   "3": [
+    0,
+    72
+   ]
+  },
+  "first_faults": [
+   [
+    102,
+    "face fault bits (boot prog cal emb prov rp head_tx head_mux armed go mu_hc obs cs face)",
+    "00100000000000"
+   ]
+  ],
+  "verdict": "INVALID-OVERRIDE",
+  "scope": "user 0 control plane only; fillers are reported, not part of this verdict",
+  "checker_offsets": {
+   "L0": {
+    "q": 560,
+    "kvw": 637,
+    "vis": 2756,
+    "cpl": 2758,
+    "cs": -1638
+   },
+   "L": {
+    "q": 560,
+    "kvw": 637,
+    "vis": 2756,
+    "cpl": 2758,
+    "cs": -11
+   }
+  },
+  "vis_cpl_shift_from_record_result_visible": 16,
+  "self_calibrated_offsets": null,
+  "control": {
+   "face_T_end": 293376,
+   "sequencer_period": 293439,
+   "first_token_seq_start": null,
+   "first_mismatch_edge": null,
+   "mismatch_is": "first sequencer token start missing",
+   "sequencer_token_starts": [],
+   "face_token_starts": [],
+   "face_fault_edge": 102,
+   "face_fault_bits": [
+    "cal"
+   ],
+   "edges_after_mismatch": null,
+   "earlier_starts_without_fault": 0
+  }
+ }
+}
