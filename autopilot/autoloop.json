@@ -1,5 +1,4 @@
 {
- "mode": "dry",
  "representatives": {
   "s81-svc": [
    {
@@ -26,5 +25,6 @@
    }
   ]
  },
- "x_note_s81_column": "REDESIGN-COL 12-03: the S81 column representative is the NEW hard tile ot_s81_bftile (sub-lane BFTILE-X private build, kit path not known yet); add it under representatives s81-column when its kit exists. The provisional flat entry col_h9_r0_p4__t1__cl8ef405e8__pv91095415 was removed: the loop is not to run on flat col_h* types (all stay HELD-REDESIGN; do not list the s81_col family in auto for them)."
+ "x_note_s81_column": "REDESIGN-COL 12-03: the S81 column representative is the NEW hard tile ot_s81_bftile (sub-lane BFTILE-X private build, kit path not known yet); add it under representatives s81-column when its kit exists. The provisional flat entry col_h9_r0_p4__t1__cl8ef405e8__pv91095415 was removed: the loop is not to run on flat col_h* types (all stay HELD-REDESIGN; do not list the s81_col family in auto for them).",
+ "auto": []
 }
