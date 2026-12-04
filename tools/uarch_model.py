@@ -387,20 +387,23 @@ def qwen_central_vm_control_leaf_model(observer=False):
         token_latency_change_edges=0, qualification='sizing only; actual mapped area/CTS/route/native pins pending')
 
 
-def qwen_kv_headcol_tile_price(layers=36, token_cycles=293439, clock_ps=833):
-    """REP-KV (owner-approved KV redesign 2026-12-03): the head-column tile adds ONE register at the tile face on the
-    eight 233-bit even->odd front buses of a head; the even tile pads its own K-tree lanes by one stage so every lane
-    stays uniform.  Net: the head K-scan result is one core cycle later.  Priced fully serial (one head result per layer
-    per output token, no overlap credit).  token_cycles = the KV pair period of record (KV-PERIOD).  Not measured by a
-    die simulation; the static KV calendar must take +1 on the head result lanes before any assembly is adopted."""
-    added = layers
-    return dict(schema='opentallas.qwen-kv-headcol-tile.v1', opt_in_default=False, macs_per_cycle=0,
-        clock_ps=clock_ps, added_cycles_per_head_result=1, head_results_per_token=layers,
-        added_cycles_per_token=added, token_cycles_basis=token_cycles,
-        added_ns_per_token=added * clock_ps / 1000.0,
-        single_user_rate_loss=added / (token_cycles + added),
+def qwen_kv_headcol_tile_price(layers=36, token_cycles=293439, clock_ps=833, absorb_kst=True):
+    """REP-KV (owner-approved KV redesign 2026-12-03): the odd head-column tile has ONE register at its face on the eight
+    233-bit even->odd front buses of a head, and releases its cores' reset one edge later, so the cores run one edge
+    late in whole.  absorb_kst=True (the design): the flat form's first parent K-tree input stage (u_kst0) of those eight
+    lanes is removed, so the K-tree sees every lane on the same cycle as before: 0 added cycles (column bench: tile +
+    one kst == flat + two kst, mutants fail).  absorb_kst=False prices keeping both stages: +1 per head result, fully
+    serial, one head result per layer per token.  The even tile and the die assembly are not built or measured."""
+    added = 0 if absorb_kst else 1
+    return dict(schema='opentallas.qwen-kv-headcol-tile.v2', opt_in_default=False, macs_per_cycle=0,
+        clock_ps=clock_ps, hop_registers_added=1, parent_kst_stages_removed=int(bool(absorb_kst)),
+        added_cycles_per_head_result=added, head_results_per_token=layers,
+        added_cycles_per_token=added * layers, token_cycles_basis=token_cycles,
+        added_ns_per_token=added * layers * clock_ps / 1000.0,
+        single_user_rate_loss=added * layers / (token_cycles + added * layers),
         boundary_bits_per_cycle_per_head=8 * 233, added_flops_per_odd_tile=8 * 233,
-        feedthrough_ranks_added=0, consumer_wired=False, measured=False)
+        removed_parent_flops_per_head=(8 * 34 if absorb_kst else 0), feedthrough_ranks_added=0,
+        measured='column bench only' if absorb_kst else False)
 
 
 def s81_head_l4_retime_model(adder_latency=4):

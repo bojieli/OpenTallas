@@ -41,17 +41,21 @@ module kv3_hgcol_o #(
     output wire [34:0] b_r1_o
 );
     // own reset tails (rel_i = the synchronised release of the type's reset spine): one face flop, then D=2 tails
-    // (= the flat form's D=3 tail per core, same release edge)
+    // The core tails are one edge LATER than the flat D=3 tails: all core inputs are delayed by exactly one cycle
     (* keep *) reg rel_q;
     always @(posedge clk) rel_q <= rel_i;
     wire rn_r1;
-    ot_dp_rtail #(.D(2)) u_rt_r1 (.clk(clk), .a(1'b1), .d(rel_q), .q(rn_r1));
+    wire rd_r1 = (MUT == 3) ? rel_i : rel_q;   // mutation 3: reset release not delayed with the data
+    ot_dp_rtail #(.D(3)) u_rt_r1 (.clk(clk), .a(1'b1), .d(rd_r1), .q(rn_r1));
     wire rn_r3;
-    ot_dp_rtail #(.D(2)) u_rt_r3 (.clk(clk), .a(1'b1), .d(rel_q), .q(rn_r3));
+    wire rd_r3 = (MUT == 3) ? rel_i : rel_q;   // mutation 3: reset release not delayed with the data
+    ot_dp_rtail #(.D(3)) u_rt_r3 (.clk(clk), .a(1'b1), .d(rd_r3), .q(rn_r3));
     wire rn_r5;
-    ot_dp_rtail #(.D(2)) u_rt_r5 (.clk(clk), .a(1'b1), .d(rel_q), .q(rn_r5));
+    wire rd_r5 = (MUT == 3) ? rel_i : rel_q;   // mutation 3: reset release not delayed with the data
+    ot_dp_rtail #(.D(3)) u_rt_r5 (.clk(clk), .a(1'b1), .d(rd_r5), .q(rn_r5));
     wire rn_r7;
-    ot_dp_rtail #(.D(2)) u_rt_r7 (.clk(clk), .a(1'b1), .d(rel_q), .q(rn_r7));
+    wire rd_r7 = (MUT == 3) ? rel_i : rel_q;   // mutation 3: reset release not delayed with the data
+    ot_dp_rtail #(.D(3)) u_rt_r7 (.clk(clk), .a(1'b1), .d(rd_r7), .q(rn_r7));
     wire rn_th;
     ot_dp_rtail #(.D(2)) u_rt_th (.clk(clk), .a(1'b1), .d(rel_q), .q(rn_th));
     // one pipelined hop at the tile boundary: the even->odd front buses

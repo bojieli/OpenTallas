@@ -6,9 +6,12 @@
 One tile = the four ODD head_eighth cores of one head (e1, e3, e5, e7; columns B and D of kv3_hgi are the same netlist),
 built with the core flow (gen_core_kit_kv.py --hard-children, cores nested untouched):
   * the eight 233-bit front -> station buses from the even column get ONE register at the tile W face (the one pipelined
-    hop of the boundary, +1 cycle; the even tile pays +1 on its own K-tree lanes so every lane stays uniform);
-  * the station outputs (kp / kpv / gf) leave from the cores' own port flops (the even tile's existing kst rank is the
-    receiving hop, 0 cycles);
+    hop of the boundary), and every other input of the odd cores that varies in time (the reset release) is delayed by the
+    same one cycle, so each core's outputs are exactly the flat outputs one cycle later;
+  * the flat form's FIRST K-tree input stage (parent ot_qkh_head_kst_native u_kst0) of those eight lanes is removed in
+    the receiving (even) tile: the stage has moved from behind the core to in front of it.  NET 0 added cycles.  (Padding
+    instead is impossible: lanes 0 and 1 of the K-tree live inside the signed e0 core.)
+  * the station outputs (kp / kpv / gf) leave from the cores' own port flops into the even tile's remaining kst rank;
   * feed-through budget per face = one rank of every bus that crosses the column (no new stations: the rank is one of
     the die stations the flat type already had);
   * one clock pin (own tap), own reset tails.
@@ -139,13 +142,14 @@ def tile_rtl(cores, strapv):
     s.append(",\n".join(decl(*p) for p in ports(strapv)))
     s.append(");")
     s.append("    // own reset tails (rel_i = the synchronised release of the type's reset spine): one face flop, then D=2 tails")
-    s.append("    // (= the flat form's D=3 tail per core, same release edge)")
+    s.append("    // The core tails are one edge LATER than the flat D=3 tails: all core inputs are delayed by exactly one cycle")
     s.append("    (* keep *) reg rel_q;")
     s.append("    always @(posedge clk) rel_q <= rel_i;")
     ranks = sorted({n for r in cores for n in r["rst"].values()})
     for n in ranks:
         s.append(f"    wire rn_r{n};")
-        s.append(f"    ot_dp_rtail #(.D(2)) u_rt_r{n} (.clk(clk), .a(1'b1), .d(rel_q), .q(rn_r{n}));")
+        s.append(f"    wire rd_r{n} = (MUT == 3) ? rel_i : rel_q;   // mutation 3: reset release not delayed with the data")
+        s.append(f"    ot_dp_rtail #(.D(3)) u_rt_r{n} (.clk(clk), .a(1'b1), .d(rd_r{n}), .q(rn_r{n}));")
     s.append("    wire rn_th;")
     s.append("    ot_dp_rtail #(.D(2)) u_rt_th (.clk(clk), .a(1'b1), .d(rel_q), .q(rn_th));")
     s.append("    // one pipelined hop at the tile boundary: the even->odd front buses")
@@ -198,9 +202,6 @@ def gold_rtl(insts, cores, strapv):
         for j, t in enumerate(sorted(r["stin"])):
             assert r["stin"][t]["cr_i"][1] == r["stin"][t]["dr_i"][1]
             ren[r["stin"][t]["cr_i"][1]] = f"fk_e{r['k']}_{j}_i"
-        for j, t in enumerate(sorted(r["stk"])):
-            for bit, f in (("[31:0]", "kp_o"), ("[32]", "kpv_o"), ("[33]", "gf_o")):
-                ren[f"w_head{head}_e{r['k']}_g_t_{t}_u_stk_{f}"] = f"kp_e{r['k']}_{j}_o{bit}"
     s = ["// GENERATED: the odd column as the sealed R5f flat wrapper wires it (gold of the exactness bench)",
          "`timescale 1ns/1ps", "module hgcol_o_gold ("]
     s.append(",\n".join(decl(*p) for p in ports(strapv) if not p[0].startswith(("a_", "b_"))))
@@ -222,7 +223,30 @@ def gold_rtl(insts, cores, strapv):
                         e = b + e[len(a):]
                         break
             cc.append(f".{port}({e})")
+        for t in sorted(r["stk"]):
+            for f, n in (("kp_o", 32), ("kpv_o", 1), ("gf_o", 1)):
+                s.append(f"    wire [{n - 1}:0] w_head{head}_e{r['k']}_g_t_{t}_u_stk_{f};")
         s.append(f"    {mod} u_e{r['k']} (\n        " + ",\n        ".join(cc) + ");")
+        for j, mt in enumerate(sorted(r["stk"])):
+            # the lane number of the die is the parent's (a reused master keeps its own port names)
+            net = f"w_head{head}_e{r['k']}_g_t_{mt}_u_stk_kp_o[31:0]"
+            lane = [n for n, (m2, c2, _) in insts.items()
+                    if m2 == "ot_qkh_head_kst_native" and c2.get("kp_i") == net]
+            assert len(lane) == 1 and lane[0].endswith("_u_kst0"), (net, lane)
+            t = int(re.search(r"_g_t_(\d+)_u_kst0$", lane[0]).group(1))
+            for st in (0, 1):
+                m2, c2, p2 = insts[f"u_head{head}_g_t_{t}_u_kst{st}"]
+                assert m2 == "ot_qkh_head_kst_native" and ".D(1)" in p2.replace(" ", "")
+                if st == 0:
+                    assert c2["kp_i"] == net, (t, c2["kp_i"])
+                    for f, n in (("kp_o", 32), ("kpv_o", 1), ("gf_o", 1)):
+                        s.append(f"    wire [{n - 1}:0] w_head{head}_g_t_{t}_u_kst0_{f};")
+                cc2 = dict(c2)
+                if st == 1:
+                    o = f"kp_e{r['k']}_{j}_o"
+                    cc2.update(kp_o=o + "[31:0]", kpv_o=o + "[32]", gf_o=o + "[33]")
+                s.append(f"    ot_qkh_head_kst_native {p2} u_t{t}_kst{st} (" +
+                         ", ".join(f".{a}({b})" for a, b in cc2.items()) + ");")
     s += ["endmodule", ""]
     return "\n".join(s)
 
@@ -250,7 +274,9 @@ def core_stubs(cores, lefs):
                 f"    wire [233:0] x{t} = {{1'b0, {cr}, {dr}}};\n"
                 f"    wire [33:0] h{t} = x{t}[33:0] ^ {{x{t}[66:34], x{t}[67]}} ^ x{t}[101:68] ^ {{x{t}[134:102], x{t}[135]}}"
                 f" ^ x{t}[169:136] ^ {{x{t}[202:170], x{t}[203]}} ^ {{4'b0, x{t}[233:204]}} ^ {{32'b0, strap_bsel}};\n"
-                f"    always @(posedge {r['clk'][0]}) {{{st['gf_o']}, {st['kpv_o']}, {st['kp_o']}}} <= {rst} ? h{t} : 34'b0;")
+                f"    reg [15:0] ph{t};   // free-running phase since this core's own reset release\n"
+                f"    always @(posedge {r['clk'][0]}) ph{t} <= {rst} ? ph{t} + 16'd1 : 16'd0;\n"
+                f"    always @(posedge {r['clk'][0]}) {{{st['gf_o']}, {st['kpv_o']}, {st['kp_o']}}} <= {rst} ? h{t} ^ {{18'b0, ph{t}}} : 34'b0;")
         out.append(f"module {m} (\n" + ",\n".join(pr) + "\n);\n" + "\n".join(body) + "\nendmodule\n")
     return "\n".join(out)
 
@@ -258,23 +284,23 @@ def core_stubs(cores, lefs):
 def tb_rtl(strapv):
     p = [q for q in ports(strapv) if not q[0].startswith(("a_", "b_"))]
     ins = [q for q in p if q[1] == "input" and q[0] not in ("clk", "rel_i")]
+    # the receiving (even) tile keeps exactly one kst rank on these lanes
     outs = [q for q in p if q[1] == "output"]
-    s = ["`timescale 1ns/1ps", "module tb #(parameter integer MUT = 0);", "    reg clk = 0; always #5 clk = ~clk;",
+    s = ["`timescale 1ns/1ps", "module tb #(parameter integer MUT = 0, parameter integer KD = 1);", "    reg clk = 0; always #5 clk = ~clk;",
          "    reg rel_i = 0;"]
     for n, _, w in ins:
-        s.append(f"    reg [{w - 1}:0] {n} = 0, {n}_d = 0;")
+        s.append(f"    reg [{w - 1}:0] {n} = 0;")
     for n, _, w in outs:
-        s.append(f"    wire [{w - 1}:0] {n}_g, {n}_t;")
+        s.append(f"    wire [{w - 1}:0] {n}_g, {n}_t, {n}_c;")
+        s.append(f"    ot_qkh_head_kst_native #(.D(KD)) k_{n} (.clk(clk), .kp_i({n}_c[31:0]), .kpv_i({n}_c[32]), "
+                 f".gf_i({n}_c[33]), .kp_o({n}_t[31:0]), .kpv_o({n}_t[32]), .gf_o({n}_t[33]));")
     for n, w, ep, _ in THRU:
         s.append(f"    reg [{w + ep - 1}:0] {n}_i = 0, {n}_p = 0;\n    wire [{w + ep - 1}:0] {n}_o;")
-    # gold sees the hop-delayed buses; the tile registers them itself
-    s.append("    hgcol_o_gold g (.clk(clk), .rel_i(rel_i)," + ",".join(f".{n}({n}_d)" for n, _, _ in ins) + "," +
+    s.append("    hgcol_o_gold g (.clk(clk), .rel_i(rel_i)," + ",".join(f".{n}({n})" for n, _, _ in ins) + "," +
              ",".join(f".{n}({n}_g)" for n, _, _ in outs) + ");")
     s.append("    kv3_hgcol_o #(.MUT(MUT)) t (.clk(clk), .rel_i(rel_i)," + ",".join(f".{n}({n})" for n, _, _ in ins) + "," +
-             ",".join(f".{n}({n}_t)" for n, _, _ in outs) + "," +
+             ",".join(f".{n}({n}_c)" for n, _, _ in outs) + "," +
              ",".join(f".{n}_i({n}_i), .{n}_o({n}_o)" for n, _, _, _ in THRU) + ");")
-    for n, _, _ in ins:
-        s.append(f"    always @(posedge clk) {n}_d <= {n};")
     for n, w, ep, _ in THRU:
         s.append(f"    always @(posedge clk) {n}_p <= {n}_i;")
     s.append("    integer cyc = 0, err = 0, terr = 0, i, nz = 0;")
@@ -293,8 +319,8 @@ def tb_rtl(strapv):
     for n, w, ep, _ in THRU:
         s.append(f"        if ({n}_o !== {n}_p) terr = terr + 1;")
     s.append("    end end")
-    s.append('    initial begin repeat (2000) @(posedge clk); $display("HGCOL_O MUT=%0d cycles=%0d mismatches=%0d thru=%0d '
-             'nonzero=%0d %s", MUT, cyc, err, terr, nz, (err == 0 && terr == 0 && nz > 1000) ? "PASS" : "FAIL"); $finish; end')
+    s.append('    initial begin repeat (2000) @(posedge clk); $display("HGCOL_O KD=%0d MUT=%0d cycles=%0d mismatches=%0d thru=%0d '
+             'nonzero=%0d %s", KD, MUT, cyc, err, terr, nz, (err == 0 && terr == 0 && nz > 1000) ? "PASS" : "FAIL"); $finish; end')
     s.append("endmodule\n")
     return "\n".join(s)
 
@@ -422,6 +448,7 @@ def main():
         sub.append(re.search(rf"^module {m}\b.*?^endmodule", cells, re.M | re.S).group(0))
     (o / "rtl/hgcol_cells.sv").write_text("`timescale 1ns/1ps\n// verbatim from the R5f bind_cells.sv\n" + "\n".join(sub) + "\n")
     (o / "tb/gold.sv").write_text(gold_rtl(insts, c2, strapv))
+    (o / "tb/kst.sv").write_text((repo / "rtl/qwen_sys/split_20261014/ot_qkh_head_kst.sv").read_text())
     (o / "tb/stubs.sv").write_text(core_stubs(c2, views))
     (o / "tb/tb.sv").write_text(tb_rtl(strapv))
     pins, budget = make_pins(c2, views)
