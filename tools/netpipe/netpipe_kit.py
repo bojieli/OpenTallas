@@ -148,6 +148,24 @@ def install(kit, conf, src=HERE):
     open(os.path.join(kit, ".keep_stage_odbs"), "a").close()                      # iteration restarts need the stage DBs
 
 
+# DEFAULT-ON FOR QC (COORD+OWNER 12-04, prepared OFF).  THE FLIP: change this ONE line to  AUTO_QC_DEFAULT = "1"
+# (after PROOF shows a routed result on cbn_q00__cl622f65d2).  OT_NETPIPE_AUTO_QC=0|1 in the gen env overrides it either way;
+# OT_NETPIPE=0 forces off; an explicit OT_NETPIPE=1|pre wins on any die.  Only die QC; every other die stays off.
+AUTO_QC_DEFAULT = "0"
+QC_DIES = ("QC", "qwen_compute")
+
+
+def auto_env(env, die):
+    """the gen env with OT_NETPIPE=1 added when the QC switch is on: the kit then enters post mode by itself only if its measured
+    post-place TT setup is below the target (no prior_fail), and a failing CTS / GRT stage is handed on to the driver's next
+    iteration (netpipe.conf report).  Unchanged env otherwise."""
+    env = dict(env)
+    on = env.get("OT_NETPIPE_AUTO_QC", "").strip() or AUTO_QC_DEFAULT
+    if die in QC_DIES and on not in ("", "0") and not env.get("OT_NETPIPE", "").strip():
+        env["OT_NETPIPE"] = "1"
+    return env
+
+
 def install_generated(out, kits, env=None, src=HERE):
     """gen_phys, only when OT_NETPIPE is set and not 0: out/run_kit.sh patched, every generated kit opted in"""
     env = os.environ if env is None else env

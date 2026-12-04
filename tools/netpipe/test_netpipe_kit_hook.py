@@ -153,10 +153,8 @@ def test_off_is_byte_identical(tmp_path, src, env):
     assert tree(out) == before
 
 
-def test_runner_literal_has_no_netpipe_and_generator_is_guarded():
+def test_runner_literal_has_no_netpipe():
     assert "netpipe" not in run_kit_text().lower()
-    s = GEN_PHYS.read_text()
-    assert re.search(r'if os\.environ\.get\("OT_NETPIPE", ""\)\.strip\(\) not in \("", "0"\):[^\n]*\n(\s+[^\n]*\n){0,4}\s+netpipe_kit\.install_generated\(out, kits\)', s)
 
 
 def test_patch_adds_only_two_host_blocks_and_parses(tmp_path):
@@ -468,3 +466,44 @@ def test_failed_iteration_leaves_the_earlier_records_in_force(kit, src):
     assert (kit / "netpipe" / "np" / "netpipe_lag.json").read_text() == lag
     assert json.loads((kit / "netpipe_lag.json").read_text()) == json.loads(lag)
     assert list((kit / "netpipe" / "np").glob("failed_*/netpipe_report.json"))
+
+
+# ---------------------------------------------------------------- default-on switch for QC (prepared off)
+def test_auto_qc_switch(monkeypatch):
+    assert N.AUTO_QC_DEFAULT == "0"                                    # off today: the flip is this one line
+    for env, die, want in [({}, "QC", None), ({"OT_NETPIPE_AUTO_QC": "1"}, "QC", "1"), ({"OT_NETPIPE_AUTO_QC": "1"}, "qwen_compute", "1"),
+                           ({"OT_NETPIPE_AUTO_QC": "1"}, "KV", None), ({"OT_NETPIPE_AUTO_QC": "1"}, "S81", None),
+                           ({"OT_NETPIPE_AUTO_QC": "1", "OT_NETPIPE": "0"}, "QC", "0"),
+                           ({"OT_NETPIPE_AUTO_QC": "0"}, "QC", None), ({"OT_NETPIPE": "pre"}, "KV", "pre")]:
+        assert N.auto_env(env, die).get("OT_NETPIPE") == want, (env, die)
+    monkeypatch.setattr(N, "AUTO_QC_DEFAULT", "1")                     # the flipped state
+    assert N.auto_env({}, "QC")["OT_NETPIPE"] == "1" and "OT_NETPIPE" not in N.auto_env({}, "HEAD")
+    assert "OT_NETPIPE" not in N.auto_env({"OT_NETPIPE_AUTO_QC": "0"}, "QC")        # env forces off
+    assert N.auto_env({"OT_NETPIPE": "0"}, "QC")["OT_NETPIPE"] == "0"
+
+
+def test_auto_qc_installs_post_mode_without_prior_fail(tmp_path, src):
+    out = tmp_path / "gen"
+    (out / "typ").mkdir(parents=True)
+    (out / "run_kit.sh").write_text(run_kit_text())
+    before = tree(out)
+    N.install_generated(out, [out / "typ"], N.auto_env({}, "QC"), src)          # switch off: identical
+    assert tree(out) == before
+    N.install_generated(out, [out / "typ"], N.auto_env({"OT_NETPIPE_AUTO_QC": "1"}, "KV"), src)
+    assert tree(out) == before
+    N.install_generated(out, [out / "typ"], N.auto_env({"OT_NETPIPE_AUTO_QC": "1"}, "QC"), src)
+    c = json.loads((out / "typ" / "netpipe.conf").read_text())
+    assert c["mode"] == "post" and c["prior_fail"] is False
+
+
+def test_auto_qc_enters_only_when_setup_fails(kit, src):
+    setup(kit, src)                                                    # as installed by the QC switch
+    (kit / "wns_3_place").write_text("-10")
+    assert pre(kit) == 0 and calls(kit) == []
+    (kit / "wns_3_place").write_text("-150")
+    assert pre(kit) == 100 and len(calls(kit)) == 1
+
+
+def test_gen_phys_hook_is_guarded():
+    s = GEN_PHYS.read_text()
+    assert "netpipe_kit.auto_env(os.environ, _np_die)" in s

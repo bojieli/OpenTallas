@@ -12703,10 +12703,12 @@ def write_phys(raw, out, rtl_root=None, types=None, util=0.5, proof=False, kit_r
             route_prehook.wrap_new_kit(k)
     except Exception as e:  # noqa: BLE001 - protective only: never a generation failure
         print(f"OT_PREHOOK not applied: {type(e).__name__}: {e}", flush=True)
-    if os.environ.get("OT_NETPIPE", "").strip() not in ("", "0"):    # NETPIPE opt-in; unset = kit and runner byte-identical
+    _np_die = P.die.get("name") if isinstance(getattr(P, "die", None), dict) else None
+    if os.environ.get("OT_NETPIPE", "").strip() not in ("", "0") or os.environ.get("OT_NETPIPE_AUTO_QC", "").strip() not in ("", "0") \
+            or _np_die in ("QC", "qwen_compute"):                   # NETPIPE opt-in / QC auto switch; both off = kit and runner byte-identical
         sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "netpipe"))
         import netpipe_kit
-        netpipe_kit.install_generated(out, kits)
+        netpipe_kit.install_generated(out, kits, env=netpipe_kit.auto_env(os.environ, _np_die))
     _bound_cap_scope.close()
     return kits
 
