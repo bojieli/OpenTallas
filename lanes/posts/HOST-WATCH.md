@@ -427,3 +427,4 @@
 - 2026-12-03 15:47 PST HOST-UP epyc8 after 8 min
 - 2026-12-03 15:49 PST HOST-UP epyc8 after 10 min
 - 2026-12-03 16:41 PST HOST-DOWN intel2 since 12-04 00:34 UTC: Timeout, server 185.8.106.226 not responding.
+- 2026-12-03 16:42 PST HOST-UP intel2 after 8 min
