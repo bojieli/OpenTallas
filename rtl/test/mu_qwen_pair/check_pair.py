@@ -1,0 +1,148 @@
+#!/usr/bin/env python3
+"""KV-COSIM-P checker: for every KV attention op (user, token, layer) of a tb_mu_pair log, is it served on the compute
+die?  Compiled windows: the attention command of (user, stage) decoded from the record's compute ROMs
+(mu_kv_link_check.decode_calendar); layer start S = that edge - the attention command's segment offset (607).  Served =
+exactly at the offsets calibrated on user 0 (token 0, L0 and L1): the face's 32-beat q_slot run, 4 kv_word_slots,
+visibility_slot, complete_slot AND a D2D sequencer cal_start of the layer.  Each face event can serve one op (user 0
+claims first).  KV ops = attention_issue pulses of the KV control DUT, paired with the compiled op by (user, stage) in
+time order.    check_pair.py --log RUN.log [--calib NOMINAL.json] [--out OUT.json] [--frames 2]"""
+import argparse, json, sys
+from collections import Counter, defaultdict
+from pathlib import Path
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[2]
+sys.path.insert(0, str(ROOT / 'tools'))
+from qwen_static_schedule import mu_kv_link_check as L   # noqa: E402
+REC = ROOT / 'results/rtl/kv_img_mu833_1203_f5link'
+H, T = 1467195, 293439
+
+
+def parse(p):
+    ev = defaultdict(list)
+    for ln in open(p):
+        s = ln.split()
+        ev[s[1]].append((int(s[0]),) + tuple(s[2:]))
+    return ev
+
+
+def compiled():
+    fires, _starts, seg_off = L.decode_calendar(REC / 'link/dv', T, H)
+    att = sorted((e, u, st) for e, u, st, o, off, c in fires if o == 'attention')
+    emb = sorted((e, u, st) for e, u, st, o, off, c in fires if o == 'emb')
+    return att, seg_off['attention'], emb, fires
+
+
+def runs32(q):
+    """start edges of complete 32-beat q_slot runs"""
+    s = {(c, int(b)) for c, b in q}
+    return sorted(c for c, b in s if b == 0 and all((c + i, i) in s for i in range(32)))
+
+
+def analyse(log, calib=None, frames=2):
+    ev = parse(log)
+    att, aofs, embf, _ = compiled()
+    hs = [c for c, st in ev['H'] if st == '1']
+    F0 = hs[0] - 1627
+    q = runs32(ev['Q'])
+    kvw = {c for c, i in ev['KVW'] if i == '0'}
+    vis = {x[0] for x in ev['VIS']}; cpl = {x[0] for x in ev['CPL']}
+    # link start = the face sequencer's own cal_start with its run index (cs_start, cs_layer): run 0 = token run (L0),
+    # run l = layer l's start (stage l + 1).  Keys (edge, run).
+    lk = {(c, int(l)) for c, l in ev['SCS'] if l != '63'}
+    ops = []
+    for k in range(frames):
+        for e, u, st in att:
+            S = k * H + e - aofs
+            ops.append(dict(u=u, frame=k, stage=st, S=S))
+    ops.sort(key=lambda o: (o['u'], o['S']))
+    if calib is None:
+        calib = {}
+        for stg in (1, 2):
+            S = next(o['S'] for o in ops if o['u'] == 0 and o['stage'] == stg and o['frame'] == 0)
+            base = F0 + S
+            nxt = lambda coll: min((c - base for c in coll if c >= base - 1700), default=None)
+            nxt0 = lambda coll: min((c - base for c in coll if c >= base - 40), default=None)
+            c = dict(q=nxt0(q), kvw=nxt0(kvw), vis=nxt0(vis), cpl=nxt0(cpl))
+            ref = base - 1627 if stg == 1 else base
+            c['cs'] = min((x - base for x, l in lk if l == stg - 1 and abs(x - ref) < 200), default=None)
+            calib['L0' if stg == 1 else 'L'] = c
+    used = {k: set() for k in ('q', 'kvw', 'vis', 'cpl', 'cs')}
+    for o in sorted(ops, key=lambda o: (o['u'] != 0, o['S'])):
+        c = calib['L0' if o['stage'] == 1 else 'L']
+        base = F0 + o['S']
+        sets = dict(q=set(q), kvw=kvw, vis=vis, cpl=cpl, cs=lk)
+        got = {}
+        for k in used:
+            x = None if c[k] is None else base + c[k]
+            if k == 'cs' and x is not None:
+                x = (x, o['stage'] - 1)
+            got[k] = x is not None and x in sets[k] and x not in used[k]
+            if got[k]: used[k].add(x)
+        o['face_l_run'] = all(got[k] for k in ('q', 'kvw', 'vis', 'cpl'))
+        o['link_start'] = got['cs']
+        o['served'] = o['face_l_run'] and o['link_start']
+        o['abs_S'] = base
+    last = max(c for c, *_ in ev['END'])
+    # KV side
+    kvbase = int(ev['END'][0][4])
+    kvops = defaultdict(list)
+    for c, u, st, m in ev['KVE']:
+        if int(m) & 16: kvops[int(u)].append((c - kvbase, int(st)))
+    kvlink = Counter(int(u) for c, u, st, m in ev['KVE'] if int(m) & 128)
+    users = {}
+    for u in range(4):
+        mine = [o for o in ops if o['u'] == u]
+        kv = sorted(kvops[u])
+        offs = Counter(); unpaired = 0
+        for i, o in enumerate(mine):
+            if i < len(kv):
+                offs[(kv[i][0] - o['S'], 'L0' if o['stage'] == 1 else 'L')] += 1
+                o['kv_issue_frame'] = kv[i][0]; o['kv_stage'] = kv[i][1]
+            else: unpaired += 1
+        segs = sorted(c for c, uu, base in ev['SEG'] if int(uu) == u and base == '16')
+        users[u] = dict(kv_attention_ops=len(kv), compiled_attention_ops=len(mine), served=sum(o['served'] for o in mine),
+                        unserved=sum(not o['served'] for o in mine), face_l_run=sum(o['face_l_run'] for o in mine),
+                        link_start=sum(o['link_start'] for o in mine), native_attention_cmds=len(segs),
+                        served_frame0=sum(o['served'] for o in mine if o['frame'] == 0),
+                        ops_frame0=sum(o['frame'] == 0 for o in mine), kv_link_start_pulses=kvlink[u],
+                        kv_issue_minus_compiled_S=[[k[0], k[1], n] for k, n in sorted(offs.items(), key=lambda x: -x[1])[:6]],
+                        unserved_user0_ops=[(o['frame'], o['stage']) for o in mine if u == 0 and not o['served']][:40],
+                        served_filler_ops=[(o['frame'], o['stage']) for o in mine if u and o['served']][:10])
+    face_totals = dict(q_runs=len(q), kv_word_runs=len(kvw), visibility=len(vis), complete=len(cpl),
+                       l_go=len(ev['LGO']), q_runs_unclaimed=len(set(q) - used['q']), link_starts=len(lk), link_starts_unclaimed=len(lk - used['cs']),
+                       cs_users=sorted({(a, b) for c, sg, a, b in ev['CS']}))
+    d = lambda v: sorted(Counter(b - a for a, b in zip(v, v[1:])).items())
+    tgo = [c for c, in ev['TGO']]
+    seqtok = [c - 0 for c, lay in ev['SCS'] if lay == '0']
+    kseq = [c for c, sg, lay in ev['KCS'] if lay == '0']
+    kst = [c for c, u, k in ev['KST'] if u == '0']
+    face_l0 = [c for c, st in ev['H'] if st == '1']
+    periods = dict(face_T=dict(token_starts=tgo[:12], deltas=d(tgo)), face_L0_h_start=dict(deltas=d(face_l0)),
+                   d2d_seq=dict(token_cal_starts=seqtok[:12], deltas=d(seqtok)), kv_d2d_seq=dict(token_cal_starts=kseq[:12], deltas=d(kseq)),
+                   kv_programme=dict(user0_starts=kst[:12], deltas=d(kst)),
+                   c_seq_token_minus_face_L0_h=[b - a for a, b in zip(face_l0, [x for x in seqtok])][:12],
+                   c_first_minus_k_first=(seqtok[0] - kseq[0]) if seqtok and kseq else None)
+    ff = [(c, v) for c, v in ev['FF']]
+    faults = dict(face=[x for x in ff if set(x[1]) != {'0'}][:6], ctlm_cal=ev['CALF'][:4], ctlm_op=[x for x in ev['OPF'] if x[1] != '0' or x[2] != '0000'][:6],
+                  kseq=ev['KSEQF'][:2])
+    # embedding: compute LOCAL EMB per user, frame time, against the user's next L0 attention layer start
+    emb = []
+    for c, u in ev['EMB']:
+        u = int(u); t = c - F0
+        l0 = sorted(o['S'] for o in ops if o['u'] == u and o['stage'] == 1)
+        nx = [s for s in l0 if s > t]
+        emb.append(dict(user=u, frame_edge=t, next_L0_start=nx[0] if nx else None, edges_before_next_L0=(nx[0] - t) if nx else None))
+    fills = [c - F0 for c, in ev['FILL']]
+    return dict(F0_abs=F0, end_abs=last, calib=calib, users=users, face_totals=face_totals, periods=periods, faults=faults,
+                emb_local_starts=emb, face_fill_begin_frame_edges=fills[:14], kv_done=ev['END'][0][2]), ops, ev
+
+
+if __name__ == '__main__':
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--log', required=True); ap.add_argument('--calib'); ap.add_argument('--out'); ap.add_argument('--frames', type=int, default=2)
+    a = ap.parse_args()
+    cal = json.loads(Path(a.calib).read_text())['calib'] if a.calib else None
+    r, _, _ = analyse(a.log, cal, a.frames)
+    s = json.dumps(r, indent=1)
+    if a.out: Path(a.out).write_text(s + '\n')
+    print(s)
