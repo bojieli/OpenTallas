@@ -3,15 +3,14 @@
   rows_s81_dsdv_xfin_reg.py IN_PLAN OUT_PLAN REPORT   (cwd = launch tree)
 RTL: writes the repo ot_s81dv_norm.sv (parameters default off in source) with the three defines prepended; the tree file
 must be the exact pre-change source.  The new source sits beside this script as ot_s81dv_norm.sv.
-Plan (dsdv_slice_lepw_mu_C__t1): u_stream0 / u_stream1 ROMs seated beside u_ctl (were 0.65 mm above it, ROM -> r1_w
+Plan (dsdv_slice_lepw_mu_C__t1): u_stream1 ROM seated beside u_ctl (was 0.65 mm above it, ROM -> r1_w
 one cycle); the per-core delivery copy flops seated above their finish core's input pins."""
 import hashlib, json, os, sys
 REL = 'rtl/dsrom_sys/s81_dv/ot_s81dv_norm.sv'
 BASE = '0494f446bc097bc7e24d01a89c8df59790b493dac5ddfdbe378a93dc23d3b719'
 HEAD = '`define OT_S81DV_DLQ\n`define OT_S81DV_EOQ\n`define OT_S81DV_RSTQ\n'
 TYPE = 'dsdv_slice_lepw_mu_C__t1'
-ROMS = {'u_xg.u_s.u_stream0': ([380.16, 889.932], [380.16, 311.052]),
-        'u_xg.u_s.u_stream1': ([380.16, 1062.732], [380.16, 380.172])}
+ROMS = {'u_xg.u_s.u_stream1': ([380.16, 1062.732], [432.0, 449.292])}   # free of taps / stations / relays
 NF_COPY = 'u_xf_src_d66f413fa3df64afbfb9_q'          # g_dlv_n d_r: copy of the delivery word for u_f
 sha = lambda b: hashlib.sha256(b).hexdigest()
 
@@ -26,7 +25,7 @@ def seat(plan):
                     sys.exit('row: %s is at %s, expected %s' % (k, c['origin_um'], old))
                 c['origin_um'] = list(new)
                 done.append(k)
-    if len(done) != 2:
+    if len(done) != len(ROMS):
         sys.exit('row: ROMs found %s' % done)
     regs = []
     for h in t['hard_cores']:
