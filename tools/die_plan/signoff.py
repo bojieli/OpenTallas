@@ -1326,7 +1326,7 @@ if {[catch {
     set e [get_property $pe endpoint]; set s [get_property $pe startpoint]
     set en [get_full_name $e]
     set sk [expr {[llength [get_ports -quiet [get_full_name $s]]] ? "port" : "reg"}]
-    set ek [expr {[llength [get_ports -quiet $en]] ? "port" : "reg"}]
+    set ek [expr {[llength [get_ports -quiet $en]] ? "port" : "reg"}]; if {$ek eq "reg" && ![catch {[[[sta::sta_to_db_pin [get_pins -quiet $en]] getInst] getMaster] isBlock} so_blk] && $so_blk} {set ek macro}
     puts $fh "$en\t[get_full_name $s]\t$sk\t$ek\t[so_ep_ps [get_property $pe slack]]"; incr so_ep_n
   }
   close $fh

@@ -40,6 +40,13 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 MARK = "# ---- KW-FIX-24 11-06: STD hold violators by startpoint kind"
+# FLEET-R3 12-03: a hard-core input pin is a "macro" capture (the plan refuses an unknown pin labelled "reg": SIGNOFF-INTEG 6de57923,
+# u_lane6/c_i[0] -> "no endpoint selected").  OLD_EK = the label line of sessions written before this, upgraded when re-dumped
+OLD_EK = 'set ek [expr {[llength [get_ports -quiet $en]] ? "port" : "reg"}]'
+NEW_EK = ('set ek [expr {[llength [get_ports -quiet $en]] ? "port" : "reg"}]; '
+          'if {$ek eq "reg" && ![catch {[[[sta::sta_to_db_pin [get_pins -quiet $en]] getInst] getMaster] isBlock} so_blk] && $so_blk} {set ek macro}')
+
+
 FF_BLOCK = r'''proc so_ep_ps {t} { if {$t eq "" || [regexp -nocase {inf|nan} $t]} { return "nan" }; return [format %.2f $t] }
 set fh [open /out/ep_ff.tsv w]
 puts $fh "endpoint\tstartpoint\tstart_kind\tend_kind\tff_hold_slack_ps"
@@ -47,7 +54,7 @@ foreach pe [find_timing_paths -path_delay min -slack_max 0 -group_path_count 100
   set e [get_property $pe endpoint]; set s [get_property $pe startpoint]
   set en [get_full_name $e]
   set sk [expr {[llength [get_ports -quiet [get_full_name $s]]] ? "port" : "reg"}]
-  set ek [expr {[llength [get_ports -quiet $en]] ? "port" : "reg"}]
+  set ek [expr {[llength [get_ports -quiet $en]] ? "port" : "reg"}]; if {$ek eq "reg" && ![catch {[[[sta::sta_to_db_pin [get_pins -quiet $en]] getInst] getMaster] isBlock} so_blk] && $so_blk} {set ek macro}
   puts $fh "$en\t[get_full_name $s]\t$sk\t$ek\t[so_ep_ps [get_property $pe slack]]"
 }
 close $fh
@@ -121,7 +128,7 @@ def check_limits(endpoints_tsv, plan_tsv, max_worst_ps=15.0, max_ends=100, min_r
             rows.append(line.split("\t"))
     if len(rows) > max_ends:
         viol.append("padded_ends %d > %d" % (len(rows), max_ends))
-    for pin, n in rows:
+    for pin, n, *_ in rows:            # macro-pin plan rows carry a third column ("macro")
         room = setup.get(pin, 1e6) - int(n) * hb4_tt_ps
         if room < min_room_ps:
             viol.append("setup_room %s %.1f ps < %g (TT setup %.1f, %s x %.1f)" % (pin, room, min_room_ps, setup.get(pin, 1e6), n, hb4_tt_ps))
@@ -155,6 +162,8 @@ def patch_session(text, corner):
     if text.count(MARK) != 1:
         raise SystemExit("sign-off session.tcl has no unique %r marker (signoff.py version mismatch)" % MARK)
     if "/out/ep_%s.tsv" % corner in text:
+        if NEW_EK not in text:
+            text = text.replace(OLD_EK, NEW_EK)
         return text                      # ROUTE-LOSS 11-18: a current signoff.py writes the table itself (signoff.ep_dump_tcl)
     return text.replace(MARK, (FF_BLOCK if corner == "ff" else TT_BLOCK) + MARK)
 
@@ -163,6 +172,12 @@ def native_tables(so):
     """ROUTE-LOSS 11-18: True when the sign-off dir already holds both endpoint tables of its own sessions (ff/ep_ff.tsv, tt/ep_tt.tsv,
     each newer than its sta.log start = written by that session), so the two dump sessions are not run again"""
     so = Path(so)
+    try:
+        s = (so / "ff" / "session.tcl").read_text()
+        if OLD_EK in s and NEW_EK not in s:
+            return False                  # its table calls hard-core input pins "reg": dump again with the upgraded session
+    except OSError:
+        pass
     for c in ("ff", "tt"):
         f = so / c / ("ep_%s.tsv" % c)
         try:
