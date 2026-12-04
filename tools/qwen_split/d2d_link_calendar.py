@@ -448,6 +448,10 @@ def main():
                     help="program profile: pad the token period up to a multiple of this many core edges (default 768, "
                          "coordinator 10-17 KVJ-E2: 768 core edges = 625 HBM beats, so every token run starts at one HBM-beat "
                          "phase and the KV die's compiled core->HBM phase launches hold for every token); 1 = no padding")
+    ap.add_argument("--token-period", type=int, default=None,
+                    help="program profile: the ONE token period of the pair (KV-PERIOD 12-03: the frame T the KV programme and "
+                         "the compute T calendar are compiled to). The token ends with idle edges up to it; refused when it is "
+                         "shorter than the unpadded token path or not a multiple of --period-align. Unset = the padded path")
     ap.add_argument("--kv-codec", type=int, default=None,
                     help="with --die-stages: KV attention codec edges as instantiated (1 as-built, 2 with .LAND(1)); required")
     ap.add_argument("--die-stages", default=None,
@@ -541,6 +545,12 @@ def main():
             raise SystemExit("--period-align must be >= 1")
         raw = layout["token_period"]
         layout["token_period"] = -(-raw // a.period_align) * a.period_align
+        if a.token_period is not None:
+            if a.token_period < raw:
+                raise SystemExit(f"--token-period {a.token_period} is shorter than the unpadded token path {raw}")
+            if a.token_period % a.period_align:
+                raise SystemExit(f"--token-period {a.token_period} is not a multiple of --period-align {a.period_align}")
+            layout["token_period"] = a.token_period
         layout["token_period_pad"] = dict(unpadded=raw, align=a.period_align, pad_edges=layout["token_period"] - raw,
                                           why="core 625 u x 768 = HBM 768 u x 625: a token period that is a multiple of 768 "
                                               "core edges starts every token run at one HBM-beat phase (KV phase launches)")
