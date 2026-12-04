@@ -58667,3 +58667,4 @@ active
   [redirect] S7 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-04 01:14 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> S81-CRS4, S81-INT-R3; cc FP-CONVERGE-S81] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): S81 col_h10_r2__t1__cl1f5d6c2a__pv0c1de895 PLACE-GP 71h05m epyc13:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/s81_formg2_hp_parentpilot_m3reserve_1130/private/S81-CRS4/col_h10_r2__t1__cl1f5d6c2a__pv0c1de895_1201081144/gen/col_h10_r2__t1__cl1f5d6c2a__pv0c1de895/vis_review/place-gp-1201-0200PST
   [redirect] S81-CRS4 -> S81-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-04 01:14 PST ALERT STUCK-STATE qwen_kvsys: 19 current-plan row(s) CANCELLED/SUPERSEDED with no successor for 60+ min (e.g. kv3_hg_v1__r889141819, 2026-12-03 17:50)
