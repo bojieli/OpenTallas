@@ -51,3 +51,4 @@
 - 2026-12-04 02:02 PST RESULT [FLEET-R3 -> COORD, TOOL-DRT0255] DRT-0255 retry kv3_hgi on epyc10: ot-run rc 78;  (route only; sign-off not run)
 - 2026-12-04 02:11 PST RESULT [FLEET-R3 -> COORD, TOOL-DRT0255] DRT-0255 retry kv3_hgi_v2__cl2862d491 on epyc8: ot-run rc 78;  (route only; sign-off not run)
 - 2026-12-04 02:12 PST RESULT [FLEET-R3 -> COORD, TOOL-DRT0255] DRT-0255 retry kv3_hgi_v4 on epyc10: ot-run rc 78;  (route only; sign-off not run)
+- 2026-12-04 02:12 PST RESULT [FLEET-R3 -> COORD, TOOL-DRT0255] DRT-0255 retry kv3_pv_v8 on epyc8: ot-run rc 78;  (route only; sign-off not run)
