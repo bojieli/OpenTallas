@@ -15,6 +15,9 @@ Scopes (lag entry):
                       and replica groups, and the plan latency table (HEAD latency table + LATCHECK, QC bind latency table)
                       is recomputed here by gen.latency_table.  generator_args ["--after", "<k>"]: the failing pad hop is
                       r[k] -> next, so the FIRM relay seats above k move up and the new rank k+1.. floats between them.
+  reseat:<type>:<bus> 0 cycles: re-place the FIRM seats u_lpad_<bus>.r[k] of the bits whose longest core-avoiding leg is over
+                      405 um (tools/autoloop/reseat.py; relay_sites values only, netlist unchanged).  Applied to the plan given,
+                      so the seats are recomputed on the live plan; nothing over reach = skipped, byte copy.
   latch:<type>        0 cycles: clock.core_input_lockup.no_latch + zero HB4 pads for <type> (form of QC-R3-NKIF /
                       PATHCENSUS C-NK-LOCKUP-HALF-CYCLE-1).
 Opt-in --cb16-bind BASEBIND --cb16-asbuilt AB [--cb16-repair-base]: after the lanes, run the CB16 phase re-solve
@@ -33,6 +36,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(Path.cwd() / "tools" / "die_plan"))
 sys.path.append(str(HERE))
+sys.path.append(str(HERE.parent / "autoloop"))
 
 DIE_DIR = {"QC": "qwen_compute", "HEAD": "s81_head", "KV": "qwen_kvsys"}
 
@@ -110,11 +114,25 @@ def apply_latch(raw, tn):
 
 def apply(raw, entries):
     """edit `raw` in place by the lag entries; -> report dict"""
-    rep = dict(row="AUTOLOOP-LANE", lanes={}, latch=[], seats_moved=0, intended_drops=[], types=[], skipped=[])
+    rep = dict(row="AUTOLOOP-LANE", lanes={}, latch=[], reseat={}, seats_moved=0, intended_drops=[], types=[], skipped=[])
     lane_e = [e for e in entries if e["scope"].startswith("lane:")]
     for e in entries:
         s = e["scope"].split(":")
-        if s[0] == "latch" and len(s) == 2:
+        if s[0] == "reseat" and len(s) == 3:
+            if e["delta_cycles"] or e["rate"] != 1 or e["access_cycles"] != 1:
+                raise RowError("%s: a re-seat carries 0 cycles" % e["scope"])
+            import reseat as RS
+            try:
+                r = RS.apply_sites(raw, s[1], s[2])
+            except RS.ReseatError as x:
+                raise RowError("%s: %s" % (e["scope"], x))
+            if r["sites"]:
+                rep["reseat"]["%s:%s" % (s[1], s[2])] = dict(r, sites=len(r["sites"]), unfixed=len(r["unfixed"]))
+                rep["seats_moved"] += len(r["sites"])
+                rep["types"].append(s[1])
+            else:
+                rep["skipped"].append(e["request"])
+        elif s[0] == "latch" and len(s) == 2:
             if e["delta_cycles"]:
                 raise RowError("%s: a latch form change carries 0 cycles" % e["scope"])
             if apply_latch(raw, s[1]):
@@ -203,9 +221,9 @@ def main(argv=None):
         types = set(raw["partition_types"])
         entries = [e for e in entries if e["type"] in types]
         if a.die == "KV":       # the KV table also carries the 0-cycle entries of rows_kv_autoloop.py
-            entries = [e for e in entries if e["delta_cycles"] or e["scope"].startswith(("lane:", "latch:"))]
-    rep = apply(raw, entries) if entries else dict(row="AUTOLOOP-LANE", lanes={}, latch=[], types=[], intended_drops=[])
-    if rep["lanes"] or rep["latch"]:
+            entries = [e for e in entries if e["delta_cycles"] or e["scope"].startswith(("lane:", "latch:", "reseat:"))]
+    rep = apply(raw, entries) if entries else dict(row="AUTOLOOP-LANE", lanes={}, latch=[], reseat={}, types=[], intended_drops=[])
+    if rep["lanes"] or rep["latch"] or rep.get("reseat"):
         Path(a.plan_out).write_text(json.dumps(raw, indent=1, ensure_ascii=False) + "\n")
     else:
         shutil.copyfile(a.plan_in, a.plan_out)
@@ -223,7 +241,7 @@ def main(argv=None):
         res = json.loads((Path(out) / "resolve.json").read_text())
         rep["cb16"] = {k: res.get(k) for k in ("verdict", "changed_tables", "adds", "root_added", "types_pads_changed")}
     Path(a.report).write_text(json.dumps(rep, indent=1) + "\n")
-    print("rows_autoloop_lane: %d lane(s), latch %s" % (len(rep["lanes"]), rep["latch"]))
+    print("rows_autoloop_lane: %d lane(s), latch %s, reseat %s" % (len(rep["lanes"]), rep["latch"], sorted(rep.get("reseat") or {})))
     return 0
 
 
