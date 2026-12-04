@@ -69,16 +69,31 @@ def test_ambiguous_source_group_depth_refused(rows):
         P.plan_pc_group_extra(_plan({'kv3_pc_x': {'relay_depth': rows}}))
 
 
-def test_mixed_deployed_depth_refused_before_calendar_build():
-    types = {
-        'kv3_pc_extra': {'relay_depth': _source_rows(1)},
-        'kv3_pc_original': {},
-        'kv3_pc_unused': {'relay_depth': _source_rows(3)},
-    }
-    plan = _plan(types, partitions=[{'type': 'kv3_pc_original'}, {'type': 'kv3_pc_extra'}])
+def _placed(deep=('WS_1', 'WN_1', 'ES_1', 'EN_1')):
+    return [{'name': f'pc_{s}_{g}', 'type': 'kv3_pc_extra' if f'{s}_{g}' in deep else 'kv3_pc_original'}
+            for s in P.STACKS for g in range(8)]
+
+
+def test_mixed_deployed_depth_compiles_deepest_and_pads_the_others():
+    types = {'kv3_pc_extra': {'relay_depth': _source_rows(1)}, 'kv3_pc_original': {},
+             'kv3_pc_unused': {'relay_depth': _source_rows(3)}}
+    plan = _plan(types, partitions=_placed())
     assert P.plan_pc_group_depths(plan) == {'kv3_pc_extra': 1, 'kv3_pc_original': 0}
-    with pytest.raises(ValueError, match='D=0: kv3_pc_original; D=1: kv3_pc_extra'):
-        P.plan_pc_group_extra(plan)
+    assert P.plan_pc_group_extra(plan) == 1
+    pads = P.plan_pc_group_pads(plan)
+    assert len(pads) == 28 and set(pads.values()) == {1} and not {'WS_1', 'WN_1', 'ES_1', 'EN_1'} & set(pads)
+
+
+def test_uniform_depth_has_no_pads():
+    types = {'kv3_pc_extra': {'relay_depth': _source_rows(1)}, 'kv3_pc_original': {'relay_depth': _source_rows(1)}}
+    assert P.plan_pc_group_pads(_plan(types, partitions=_placed())) == {}
+    assert P.plan_pc_group_pads(None) == {}
+
+
+def test_mixed_depth_without_all_groups_refused():
+    types = {'kv3_pc_extra': {'relay_depth': _source_rows(1)}, 'kv3_pc_original': {}}
+    with pytest.raises(ValueError, match='32 calendar groups'):
+        P.plan_pc_group_pads(_plan(types, partitions=_placed()[:31]))
 
 
 def test_only_deployed_pc_types_price_the_shared_calendar():

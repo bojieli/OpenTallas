@@ -41,6 +41,7 @@ import importlib.util
 import json
 import math
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -635,15 +636,39 @@ def plan_pc_group_depths(plan_path=None):
     return result
 
 
+PC_GROUP_NAME = re.compile(r'^pc_((?:WS|WN|ES|EN)_[0-7])$')
+
+
+def plan_pc_group_pads(plan_path=None):
+    """KV-BOOT-R5F 12-03: per calendar group (WS_0 .. EN_7), how many edges this group's controller programmes must start
+    LATER so that every PC sees its commands at the absolute edge of a compile of its OWN depth: pad = max depth - depth.
+    The one global controller go is early enough for the deepest group; a shallower group waits in its ROM programme.
+    Returns only non-zero pads.  A uniform-depth plan (or no plan) returns {} (unchanged image)."""
+    path = plan_path or os.environ.get('OT_KV_PLAN_JSON')
+    by_type = plan_pc_group_depths(path)
+    if len(set(by_type.values())) <= 1:
+        return {}
+    placed = json.loads(Path(path).read_text()).get('partitions')
+    if placed is None:
+        raise ValueError('mixed group-bus depths need placed PC instances to assign them to calendar groups')
+    depth = {}
+    for part in placed:
+        if not part['type'].startswith('kv3_pc'):
+            continue
+        m = PC_GROUP_NAME.match(part.get('name', ''))
+        if not m or m.group(1) in depth:
+            raise ValueError(f'PC instance {part.get("name")!r}: expected one pc_<stack>_<group> instance per calendar group')
+        depth[m.group(1)] = by_type[part['type']]
+    if len(depth) != 32:
+        raise ValueError(f'mixed group-bus depths need all 32 calendar groups, plan places {len(depth)}')
+    top = max(depth.values())
+    return {g: top - d for g, d in sorted(depth.items()) if d != top}
+
+
 def plan_pc_group_extra(plan_path=None):
-    """Return the one group-bus depth supported by the shared HBM calendar."""
-    by_type = plan_pc_group_depths(plan_path)
-    depths = set(by_type.values())
-    if len(depths) <= 1:
-        return depths.pop() if depths else 0
-    summary = '; '.join(f'D={depth}: {", ".join(name for name, d in by_type.items() if d == depth)}'
-                        for depth in sorted(depths))
-    raise ValueError(f'shared PC calendar needs one group-bus depth across deployed types ({summary})')
+    """The group-bus depth the shared timing (global go, H0) is compiled at: the DEEPEST deployed group; shallower groups
+    are padded in their own controller programmes (plan_pc_group_pads)."""
+    return max(plan_pc_group_depths(plan_path).values(), default=0)
 
 
 def cal_pin_edges(pr):
@@ -669,7 +694,7 @@ def profile(kind, ages=None):
                 v_rl=ages['pv']['RL'], d_rl=ages['pv']['RL'] - 19,
                 pv_result_extra=int(ages['pv'].get('RESULT_TRUNK_EXTRA', 0)),
                 attn_service_pad=int(os.environ.get('OT_KV_ATTN_SERVICE_PAD', '0')), d_qk=QKH32.calendar_d_qk(ages['qk']['QK_ISSUE_AGE'], AC.QK_CONSUME),
-                phase=ages['phase_launch'], link_ages=L, ld=L['return_to_landing_ld']['LD'], rc=3, landing_uncertainty=1 + plan_pc_landing_extra(), cal_pin_edges=CAL_PIN_EDGES + plan_pc_group_extra(),
+                phase=ages['phase_launch'], link_ages=L, ld=L['return_to_landing_ld']['LD'], rc=3, landing_uncertainty=1 + plan_pc_landing_extra(), cal_pin_edges=CAL_PIN_EDGES + plan_pc_group_extra(), pc_group_pads=plan_pc_group_pads(),
                 rd_shape=dict(K=RD_SHAPE_K, V=RD_SHAPE_V), astk_law=astk_law() if ASTK_EXPAND else None,
                 # KV-BOOTAGE 10-19: the result face's boot F_DLY (kv_bootage image; 1 = the closed face law, unchanged)
                 f_dly=((ages.get('boot_ages') or {}).get('attn') or {}).get('F_DLY') or 1,
@@ -1332,12 +1357,17 @@ def compile_all(pr, epoch=0x0b0b, program_words=None, workdir=None, die_cfg_word
     # ---- per-PC controller calendars (targets 6..9): K and V RD reservations + the command template ----
     e_v = e_k + d_hbm_floor + (1 if pr['crossing'] else 0)
     ctrl = {}
+    pads = pr.get('pc_group_pads') or {}
+    pc_pad = {SKC.physical_pc(s, g, q): pads.get(f'{stn}_{g}', 0)
+              for s, stn in enumerate(STACKS) for g in range(8) for q in range(4)}
+    if set(pads) - {f'{stn}_{g}' for stn in STACKS for g in range(8)}:
+        raise ValueError(f'PC group pads name unknown calendar groups {sorted(pads)}')
     for s in range(4):
         for pcl in range(32):
             pc = 32 * s + pcl
             pl = plans[pc]
-            kr = runs_from_edges(pl['k']['issue'], e_k - pl['k']['issue'][0], 1)
-            vr = runs_from_edges(pl['v']['issue'], e_v - pl['v']['issue'][0], 1)
+            kr = runs_from_edges(pl['k']['issue'], e_k + pc_pad[pc] - pl['k']['issue'][0], 1)
+            vr = runs_from_edges(pl['v']['issue'], e_v + pc_pad[pc] - pl['v']['issue'][0], 1)
             k0, v0 = kr[0].edge, vr[0].edge
             cmds = [CCI.Run(k0 + o, **kw) for o, kw in K_CMDS] + [CCI.Run(v0 + o, **kw) for o, kw in V_CMDS]
             runs = sorted(cmds + kr + vr, key=lambda r: r.edge)
@@ -1350,7 +1380,7 @@ def compile_all(pr, epoch=0x0b0b, program_words=None, workdir=None, die_cfg_word
             for w in z['words']:
                 words += [w & ((1 << 64) - 1), w >> 64]     # cfg addr[4] selects the high half: addr n -> low, 16+n -> high
             lo, hi = words[0::2], words[1::2]
-            ctrl[pc] = dict(runs=len(runs), k_first=k0, v_first=v0, words=lo + hi)
+            ctrl[pc] = dict(runs=len(runs), k_first=k0, v_first=v0, pad=pc_pad[pc], words=lo + hi)
     ctrl_targets = {6 + s: [w for pcl in range(32) for w in ctrl[32 * s + pcl]['words']] for s in range(4)}
 
     # ---- phase legality of the launches at every token phase ----
