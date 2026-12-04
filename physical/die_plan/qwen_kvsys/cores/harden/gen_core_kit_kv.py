@@ -2047,7 +2047,9 @@ def main():
     # ck[0]/rst_n[0] even though the contract names its bus ck/rst_n.  Without
     # the suffix, face_flops treats CLK/reset loads as data and steals a real
     # data flop's anchor before its own port is visited.
-    skip = "^(" + "|".join(re.escape(n) for n in clks + rsts + list(rec.get("face_skip", []))) + r")(\[[0-9]+\])?$"
+    skip = "^(" + "|".join(re.escape(n) for n in clks + rsts) + r")(\[[0-9]+\])?$"
+    if rec.get("face_skip"):   # REP-KV2: recipe inputs that are not face-registered (a release fanned to relay flops)
+        skip = skip.replace("^(", "^(" + "".join(re.escape(n) + "|" for n in rec["face_skip"]), 1)
     ff = (tool / "face_flops.tcl").read_text()
     ff, replacements = re.subn(r"^set ff_skip_re \{[^}\n]*\}",
                                lambda _: "set ff_skip_re {" + skip + "}", ff, flags=re.M)
@@ -2218,10 +2220,10 @@ def main():
     if mod == "qkd_ahub" and cj.get("clock_split", {}).get("native_roles") == 7:
         import ahub_clock7
         cfg = ahub_clock7.stage_anchors(kd, cfg)
-    # CTS-HOOK-PORT-1: plan-built core tree -> shared PRE/POST_CTS hook (no plan tree: kit unchanged)
-    MS.plan_tree_cts(kd, cfg)
     if ctp:
         cfg = clock_tap_plan(kd, cfg, tool, ctp, clks, tid)
+    # CTS-HOOK-PORT-1: plan-built core tree -> shared PRE/POST_CTS hook (no plan tree: kit unchanged)
+    MS.plan_tree_cts(kd, cfg)
     cfg, wave_env = wave_env_cfg(cfg)   # WAVE-ENV-CORE-1122: env-only knobs -> config.mk (the container gets no host env)
     (kd / "config.mk").write_text("\n".join(cfg) + "\n")
     if wave_env.get("OT_PGCAP") == "1" and not _gen_phys().pgcap_install(kd):
