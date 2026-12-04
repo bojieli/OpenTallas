@@ -67,6 +67,19 @@
 `else
 `define OT_S81SL_VP_CFX_DEFAULT 0
 `endif
+// HIDD (CONG-ARCH/CI-LEAF 12-03; congestion of the vp -> lane "hi" station chain; default 0 = the netlist above exactly;
+// OT_S81SL_VP_HIDD sets 1): every distinct vp -> lane bit is carried once.  The coefficient words are not carried as 160 held
+// bits a lane: the coefficient WRITE (cfw 5 b select, cfd word of the lane's copy KK = lane / 4, 32 b) goes through the same
+// CS_HI_E station stages and the hold register (160 b, per lane) sits after the last stage, replacing the glue's cf.  A group
+// stage (CS_HI_GS > 0) carries each distinct stream slot (element II = lane % 4) and coefficient word (KK) of the group once
+// and the lane pins are expanded after it.  Lane pins c0..c3 / p, y, r0..r3 and v have the same value in the same cycle as
+// with HIDD 0 for every CS_HI_D >= 0 (a reset in mid-POST may lose coefficient writes in flight; the next POST rewrites all
+// five rows before its lanes issue).  No port and no latency changes.
+`ifdef OT_S81SL_VP_HIDD
+`define OT_S81SL_VP_HIDD_DEFAULT 1
+`else
+`define OT_S81SL_VP_HIDD_DEFAULT 0
+`endif
 module ot_s81sl_vp #(
     parameter integer ML = 7,
     parameter integer AL = 6,
@@ -88,6 +101,7 @@ module ot_s81sl_vp #(
     parameter integer CS_HO_GS = 0,
     parameter integer CS_H_G = 4,
     parameter integer HQX = 0,
+    parameter integer HIDD = `OT_S81SL_VP_HIDD_DEFAULT,  // carry each distinct vp -> lane bit once (see HIDD above)
     parameter integer CFX = `OT_S81SL_VP_CFX_DEFAULT,  // +1 cycle on the hc_post POST path, cf written register to register (see CFX above)
     parameter integer SR = `OT_S81SL_VP_SR_DEFAULT, parameter integer CFR = 0  // CFR (TYPE-SAFE-5 11-10): the SR cf row-select flops alone (0 cycles; see g_cfs)
 ) (
@@ -311,6 +325,7 @@ module ot_s81sl_vp #(
         if (dv && dop == OP_POST && dsi < 8'd5)
             for (int i = 0; i < 4; i = i + 1)
                 cf[4 * dsi + i] <= q1r[32 * i +: 32];   // bench mutant: the old order (comb rows a0..a0+3, post a0+4)
+    wire [4:0] cfw = 5'd0; wire [127:0] cfd = 128'd0;
 `endif
     // POST step s >= 5 (cycle T): the y row read and the h half-row request (hr) leave together; the y row is at q in
     // T + 2 (macro + output register) and at yrow_d[2] in T + 5, the h half row at hqd_c in T + 5 (hr out flop, vn pin
@@ -350,21 +365,46 @@ module ot_s81sl_vp #(
     reg  lane_v; reg [31:0] lr [0:15][0:3]; reg [31:0] ly [0:15];
     // S81-PLAN R3: lane station trees (see CS_HI_* / CS_HO_*).  Lane bundle (256 b): {p, c3, c2, c1, c0, y, r3..r0 high
     // halves} (r*[15:0] are constant 0 at the lane: not carried).
-    localparam integer NG = 16 / CS_H_G, GW = 256 * CS_H_G;
+    // HIDD: group bundle = HNI stream slots {y, r3..r0 high halves} (96 b) + HNK coefficient write words (32 b), valid bits
+    // {cfw[4:0], v}; lane stage bundle = {coefficient write word, y, r3..r0} (128 b) + the same 6 valid bits.
+    localparam integer HNI = (CS_H_G < 4) ? CS_H_G : 4, HNK = (CS_H_G > 4) ? CS_H_G / 4 : 1;
+    localparam integer NG = 16 / CS_H_G, GW = (HIDD != 0) ? 96 * HNI + 32 * HNK : 256 * CS_H_G;
+    localparam integer LW = (HIDD != 0) ? 128 : 256, HV = (HIDD != 0) ? 6 : 1;
     localparam integer SRO = (SR != 0) ? 1 : 0;              // SR: one more per-lane output station (write-back + 1)
     initial begin
         if (CS_H_G < 1 || 16 % CS_H_G != 0) $fatal(1, "ot_s81sl_vp: CS_H_G must divide 16");
         if (CS_HI_GS < 0 || CS_HI_GS > CS_HI_D || CS_HO_GS < 0 || CS_HO_GS > CS_HO_D || HQX < 0)
             $fatal(1, "ot_s81sl_vp: station depths must satisfy 0 <= CS_H*_GS <= CS_H*_D, HQX >= 0");
         if (SR != 0 && SR != 1) $fatal(1, "ot_s81sl_vp: SR must be 0 or 1");
+        if (HIDD != 0 && HIDD != 1) $fatal(1, "ot_s81sl_vp: HIDD must be 0 or 1");
+`ifdef OT_S81SL_VP_MUT_POSTLAST
+        if (HIDD != 0) $fatal(1, "ot_s81sl_vp: HIDD has no OT_S81SL_VP_MUT_POSTLAST form");
+`endif
     end
-    wire [4095:0] hi_s, hi_g; wire [NG-1:0] hiv_g;            // lane input bundles at the glue / after the group stages
+    wire [NG*GW-1:0] hi_s, hi_g; wire [NG*HV-1:0] hiv_s, hiv_g;  // lane input bundles at the glue / after the group stages
+    genvar hg, hs;
+    generate if (HIDD != 0) begin : g_hidd_src
+        for (hg = 0; hg < NG; hg = hg + 1) begin : g_g
+            assign hiv_s[HV * hg +: HV] = {cfw, lane_v};
+            for (hs = 0; hs < HNI; hs = hs + 1) begin : g_s
+                localparam integer SL = CS_H_G * hg + hs;
+                assign hi_s[GW * hg + 96 * hs +: 96] = {ly[SL], lr[SL][3][31:16], lr[SL][2][31:16], lr[SL][1][31:16], lr[SL][0][31:16]};
+            end
+            for (hs = 0; hs < HNK; hs = hs + 1) begin : g_k
+                assign hi_s[GW * hg + 96 * HNI + 32 * hs +: 32] = cfd[32 * ((CS_H_G * hg) / 4 + hs) +: 32];
+            end
+        end
+    end else begin : g_full_src
+        for (hg = 0; hg < NG; hg = hg + 1) begin : g_g
+            assign hiv_s[hg] = lane_v;
+        end
+    end endgenerate
     wire [16 * 18 - 1:0] ho_l;                               // lane output bundles {fault, vo, o[31:16]} after the per-lane stages
     wire [16 * 18 - 1:0] ho_g;                               // ... after the group stages (= what the glue reads)
     genvar gl, gg;
     generate for (gg = 0; gg < NG; gg = gg + 1) begin : g_hig
-        ot_s81sl_cst #(.W(GW), .V(1), .D(CS_HI_GS)) u_cst (.clk(clk), .rst_n(rs_p), .d(hi_s[GW * gg +: GW]), .dv(lane_v),
-            .q(hi_g[GW * gg +: GW]), .qv(hiv_g[gg]));
+        ot_s81sl_cst #(.W(GW), .V(HV), .D(CS_HI_GS)) u_cst (.clk(clk), .rst_n(rs_p), .d(hi_s[GW * gg +: GW]), .dv(hiv_s[HV * gg +: HV]),
+            .q(hi_g[GW * gg +: GW]), .qv(hiv_g[HV * gg +: HV]));
     end endgenerate
     generate for (gg = 0; gg < NG; gg = gg + 1) begin : g_hog
         // per group: data o (16 b a lane), valid/control {fault, vo} (2 b a lane)
@@ -379,24 +419,47 @@ module ot_s81sl_vp #(
     end endgenerate
     generate for (gl = 0; gl < 16; gl = gl + 1) begin : g_ln
         localparam integer KK = gl / 4, II = gl % 4;
-        wire [255:0] li; wire liv, lvn, lfn; wire [31:16] lon; wire [15:0] lq; wire [1:0] lqv;
-        assign hi_s[256 * gl +: 256] = {cf[16 + KK], cf[12 + KK], cf[8 + KK], cf[4 + KK], cf[KK], ly[gl],
-                                        lr[gl][3][31:16], lr[gl][2][31:16], lr[gl][1][31:16], lr[gl][0][31:16]};
+        wire [LW-1:0] ld, li; wire [HV-1:0] liv; wire [255:0] lp; wire lvn, lfn; wire [31:16] lon; wire [15:0] lq; wire [1:0] lqv;
+        localparam integer GGI = gl / CS_H_G, MM = gl % CS_H_G;
+        if (HIDD == 0) begin : g_full
+            assign hi_s[256 * gl +: 256] = {cf[16 + KK], cf[12 + KK], cf[8 + KK], cf[4 + KK], cf[KK], ly[gl],
+                                            lr[gl][3][31:16], lr[gl][2][31:16], lr[gl][1][31:16], lr[gl][0][31:16]};
+            assign ld = hi_g[256 * gl +: 256];
+        end else begin : g_dd
+            assign ld = {hi_g[GW * GGI + 96 * HNI + 32 * (MM / 4) +: 32], hi_g[GW * GGI + 96 * (MM % HNI) +: 96]};
+        end
 `ifndef OT_S81SL_CST_MUT_LANE
         localparam integer HIM = 0;
 `else
         localparam integer HIM = (gl == 5) ? 1 : 0;   // bench mutant: lane 5 one input station deeper than its peers
 `endif
-        ot_s81sl_cst #(.W(256), .V(1), .D(CS_HI_D - CS_HI_GS + HIM)) u_cst_hi (.clk(clk), .rst_n(rs_p),
-            .d(hi_g[256 * gl +: 256]), .dv(hiv_g[gl / CS_H_G]), .q(li), .qv(liv));
+        ot_s81sl_cst #(.W(LW), .V(HV), .D(CS_HI_D - CS_HI_GS + HIM)) u_cst_hi (.clk(clk), .rst_n(rs_p),
+            .d(ld), .dv(hiv_g[HV * GGI +: HV]), .q(li), .qv(liv));
+        // the lane pin bundle {p, c3, c2, c1, c0, y, r3..r0}; HIDD: the coefficient words live here, behind the last station
+        if (HIDD == 0) begin : g_pin
+            assign lp = li;
+        end else begin : g_hold
+            reg [159:0] ch;                                   // {p, c3, c2, c1, c0} of copy KK
+`ifndef OT_S81SL_VP_MUT_HIDD
+            wire [4:0] hsel = liv[5:1]; wire [31:0] hwd = li[127:96];
+`else
+            reg [4:0] hsel; reg [31:0] hwd;                   // bench mutant: the coefficient write lands one edge late
+            always @(posedge clk) begin hsel <= liv[5:1]; hwd <= li[127:96]; end
+`endif
+            always @(posedge clk) begin
+                if (hsel[0]) ch[128 +: 32] <= hwd;            // cfw[0] = post row
+                for (int j = 1; j < 5; j = j + 1) if (hsel[j]) ch[32 * (j - 1) +: 32] <= hwd;   // comb row j - 1
+            end
+            assign lp = {ch, li[95:0]};
+        end
 `ifndef OT_S81SL_VP_HARD
-        ot_dsrom_su_hcpost_lane_pr #(.ML(ML), .AL(AL)) u_l (.clk(clk), .rst_n(rs_p), .v(liv),
+        ot_dsrom_su_hcpost_lane_pr #(.ML(ML), .AL(AL)) u_l (.clk(clk), .rst_n(rs_p), .v(liv[0]),
 `else
         // hardened cluster: the closed s81sl_hcpl view (its kit fixes ML 7 / AL 6; no #() on a hard child)
-        ot_dsrom_su_hcpost_lane_pr u_l (.clk(clk), .rst_n(rs_p), .v(liv),
+        ot_dsrom_su_hcpost_lane_pr u_l (.clk(clk), .rst_n(rs_p), .v(liv[0]),
 `endif
-            .r0(li[15:0]), .r1(li[31:16]), .r2(li[47:32]), .r3(li[63:48]),   // V1: BF16 rows, width-exact pins
-            .y(li[95:64]), .c0(li[127:96]), .c1(li[159:128]), .c2(li[191:160]), .c3(li[223:192]), .p(li[255:224]),
+            .r0(lp[15:0]), .r1(lp[31:16]), .r2(lp[47:32]), .r3(lp[63:48]),   // V1: BF16 rows, width-exact pins
+            .y(lp[95:64]), .c0(lp[127:96]), .c1(lp[159:128]), .c2(lp[191:160]), .c3(lp[223:192]), .p(lp[255:224]),
             .vo(lvn), .o(lon), .fault(lfn));
         ot_s81sl_cst #(.W(16), .V(2), .D(CS_HO_D - CS_HO_GS + SRO)) u_cst_ho (.clk(clk), .rst_n(rs_p), .d(lon), .dv({lfn, lvn}),
             .q(lq), .qv(lqv));
