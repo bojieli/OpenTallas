@@ -54778,3 +54778,4 @@ FAILED [AUTOPILOT b537c06b798f] 2026-12-03 18:06:15 PST AUTOPILOT -> KIT-WAVE-3:
   [redirect] HEAD-R7 -> HEAD-R18 (stood down; chain HEAD-R7 > HEAD-R18)
 - 2026-12-03 18:09 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> KV-OWN-HUB-R2, KV-INT-R3; cc FP-CONVERGE-KV] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): KV kv3_hub_Ei PLACE-GP 175h35m epyc12:/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-r6-publish-1125/private/KV-OWN-HUB-R2/kv3_hub_Ei_1125213935/gen/kv3_hub_Ei/vis_review/place-gp-1126-1030PST
   [redirect] KV-OWN-HUB-R2 -> KV-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-03 18:10 PST HOST-DOWN epyc7 since 12-04 02:07 UTC: timeout
