@@ -430,3 +430,4 @@
 - 2026-12-03 16:42 PST HOST-UP intel2 after 8 min
 - 2026-12-03 16:54 PST HOST-DOWN hub since 12-04 00:53 UTC: rc 255
 - 2026-12-03 16:58 PST HOST-UP hub after 5 min
+- 2026-12-03 17:01 PST HOST-DOWN hub since 12-04 00:59 UTC: rc 255
