@@ -1,0 +1,5 @@
+KV3_HGCOL_EC MUT=0 NBC=1 KPD=1 front_mismatch=0 result_mismatch=0 thru=0 nonzero=4312/539 PASS
+KV3_HGCOL_EC MUT=1 NBC=1 KPD=1 front_mismatch=268 result_mismatch=0 thru=0 nonzero=4312/539 FAIL
+KV3_HGCOL_EC MUT=0 NBC=0 KPD=1 front_mismatch=4312 result_mismatch=539 thru=0 nonzero=4312/539 FAIL
+KV3_HGCOL_EC MUT=0 NBC=1 KPD=0 front_mismatch=1078 result_mismatch=539 thru=0 nonzero=4312/539 FAIL
+EXACT-GATE PASS
