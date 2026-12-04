@@ -46,3 +46,10 @@ def test_conflicts_and_wrong_bytes_refused(tmp_path):
     (root / "v").mkdir()
     (root / "v/qfd.lef").write_text("KEEP")
     assert R.main(argv) == 1 and (root / "v/qfd.lef").read_text() == "KEEP"
+
+
+def test_output_outside_the_tree_installs_into_the_input_plans_tree(tmp_path):
+    root, plan, argv = _setup(tmp_path)
+    (tmp_path / "work").mkdir()
+    argv[1] = str(tmp_path / "work/apply_0.json")                 # row_gate's form
+    assert R.main(argv) == 0 and (root / "v/qfd.lef").read_text() == "NEW"

@@ -10,7 +10,7 @@ vias M6 -> M7.  Signal pins, SIZE, lib and every other OBS are unchanged; 0 cycl
 
 Every hard_cores[] entry of a listed module must hold the replaced view path (already the new one counts as applied);
 anything else is a conflict (exit 1, nothing written).  View bytes are bound by path + sha256 (VIEWS_PGTOP_1203.json):
-the row installs them under ROOT (default: the tree that holds PLAN_OUT) from --views-dir or the listed source dirs,
+the row installs them under ROOT (default: the tree that holds PLAN_IN, else PLAN_OUT) from --views-dir or the listed source dirs,
 never overwriting a different file."""
 import argparse
 import hashlib
@@ -78,11 +78,14 @@ def install(modules, root, sources):
     return done
 
 
-def tree_root(path):
-    for p in Path(path).resolve().parents:
-        if (p / "physical/die_plan/qwen_compute").is_dir():
-            return p
-    raise ValueError(f"{path}: not inside a tree holding physical/die_plan/qwen_compute (give --tree)")
+def tree_root(*paths):
+    """the tree holding the first of `paths` that lies in one (row_gate hands the input plan inside the forked tree and
+    an output plan in its work dir)."""
+    for path in paths:
+        for p in Path(path).resolve().parents:
+            if (p / "physical/die_plan/qwen_compute").is_dir():
+                return p
+    raise ValueError(f"{paths}: no path inside a tree holding physical/die_plan/qwen_compute (give --tree)")
 
 
 def main(argv=None):
@@ -99,7 +102,7 @@ def main(argv=None):
     plan = json.loads(Path(a.plan_in).read_text())
     try:
         changed, applied, types = repin(plan, modules)
-        root = Path(a.tree) if a.tree else tree_root(a.plan_out)
+        root = Path(a.tree) if a.tree else tree_root(a.plan_in, a.plan_out)
         sources = ([a.views_dir] if a.views_dir else []) + spec["source_dirs"]
         files = install(modules, root, sources)
     except ValueError as ex:
