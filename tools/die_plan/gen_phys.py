@@ -12674,6 +12674,10 @@ def write_phys(raw, out, rtl_root=None, types=None, util=0.5, proof=False, kit_r
             if (out / f).is_file():
                 (Path(k) / f).write_text((out / f).read_text())
     (out / "run_kit.sh").chmod(0o755)
+    if os.environ.get("OT_NETPIPE", "").strip() not in ("", "0"):    # NETPIPE opt-in; unset = kit and runner byte-identical
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "netpipe"))
+        import netpipe_kit
+        netpipe_kit.install_generated(out, kits)
     _bound_cap_scope.close()
     return kits
 
