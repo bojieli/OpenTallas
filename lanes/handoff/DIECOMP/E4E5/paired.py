@@ -17,13 +17,48 @@ def summarize(items):
         cur["beyond_80"] += row["view_bound_ps"] > 80
     return grouped
 
+def offset_fit(rows):
+    """Minimax two-corner common per-type offsets via difference constraints."""
+    types = sorted({r[k] for r in rows for k in ("src_type", "dst_type")})
+    ids = {name: i for i, name in enumerate(types)}
+
+    def feasible(ceiling):
+        edges = []
+        for row in rows:
+            a, b = ids[row["src_type"]], ids[row["dst_type"]]
+            low, high = row["view_bound_detail_ps"]
+            edges.extend(((a, b, ceiling - high), (b, a, ceiling + low)))
+        d = [0.0] * len(types)
+        for _ in types:
+            changed = False
+            for a, b, value in edges:
+                if d[b] > d[a] + value + 1e-6:
+                    d[b] = d[a] + value
+                    changed = True
+            if not changed:
+                return {t: round(d[i] - min(d), 4) for t, i in ids.items()}
+        return None
+
+    low, high = 0.0, max((r["view_bound_ps"] for r in rows), default=0.0) + 1
+    for _ in range(32):
+        mid = (low + high) / 2
+        if feasible(mid) is None:
+            low = mid
+        else:
+            high = mid
+    offsets = feasible(high)
+    return dict(check_at_80=feasible(80) is not None,
+                best_aggregate_ceiling_ps=round(high, 3),
+                diagnostic_offsets_ps=offsets)
+
+
 def solve(plan, libs, files, tools):
     sys.path.insert(0, str(tools))
     import die_sta_related as sta
     sta.CPPR_LCA = True
     types = {r["name"]: r["type"] for r in plan["partitions"]}
     pairs = sorted({(p["src"]["part"], p["dst"]["part"]) for p in plan["ports"] if p["src"]["part"] in types and p["dst"]["part"] in types})
-    reports = {}
+    reports, constraint_rows = {}, []
     for corner, file in files.items():
         meta = load(file)
         ranges = sta.clock_cppr_ranges(meta)
@@ -46,6 +81,7 @@ def solve(plan, libs, files, tools):
                              view_bound_ps=round(max(abs(bound_lo), abs(bound_hi)), 3),
                              view_bound_detail_ps=[round(bound_lo, 3), round(bound_hi, 3)],
                              insertion_midpoint_delta_ps=round(0.5 * (vb["min_rise"] + vb["max_rise"] - va["min_rise"] - va["max_rise"]), 3)))
+        constraint_rows.extend(rows)
         midpoints = {typ: 0.5 * (row["min_rise"] + row["max_rise"]) for typ, row in pin.items()}
         groups = sorted(midpoints, key=midpoints.get)
         reports[corner] = {
@@ -63,6 +99,7 @@ def solve(plan, libs, files, tools):
             "maximum_archived_clk_tree_late_ps": max(row["max_rise"] for row in pin.values()),
             "worst_aggregate_bounds": sorted(rows, key=lambda r: r["view_bound_ps"], reverse=True)[:12],
         }
+    reports["common_type_offset_fit"] = offset_fit(constraint_rows)
     return reports
 
 def main():

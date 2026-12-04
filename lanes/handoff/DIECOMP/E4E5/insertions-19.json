@@ -1,0 +1,6827 @@
+{
+  "hd_ctl": {
+    "ff": {
+      "path": "/srv/opentallas-scratch2/claude/auto-resign/eco/s81_head/hd_ctl__32610931/x1/signoff/ot_s81hd_ctl_ff.lib",
+      "pins": {
+        "clk": {
+          "max_fall": 388.53488,
+          "max_rise": 368.14905,
+          "min_fall": 298.22079,
+          "min_rise": 281.48575
+        },
+        "clk_t1": {
+          "max_fall": 388.53488,
+          "max_rise": 368.14905,
+          "min_fall": 298.22079,
+          "min_rise": 281.48575
+        },
+        "clk_t10": {
+          "max_fall": 388.53488,
+          "max_rise": 368.14905,
+          "min_fall": 298.22079,
+          "min_rise": 281.48575
+        },
+        "clk_t11": {
+          "max_fall": 388.53488,
+          "max_rise": 368.14905,
+          "min_fall": 298.22079,
+          "min_rise": 281.48575
+        },
+        "clk_t12": {
+          "max_fall": 388.53488,
+          "max_rise": 368.14905,
+          "min_fall": 298.22079,
+          "min_rise": 281.48575
+        },
+        "clk_t13": {
+          "max_fall": 388.53488,
+          "max_rise": 368.14905,
+          "min_fall": 298.22079,
+          "min_rise": 281.48575
+        },
+        "clk_t14": {
+          "max_fall": 388.53488,
+          "max_rise": 368.14905,
+          "min_fall": 298.22079,
+          "min_rise": 281.48575
+        },
+        "clk_t15": {
+          "max_fall": 388.53488,
+          "max_rise": 368.14905,
+          "min_fall": 298.22079,
+          "min_rise": 281.48575
+        },
+        "clk_t16": {
+          "max_fall": 388.53488,
+          "max_rise": 368.14905,
+          "min_fall": 298.22079,
+          "min_rise": 281.48575
+        },
+        "clk_t17": {
+          "max_fall": 388.53488,
+          "max_rise": 368.14905,
+          "min_fall": 298.22079,
+          "min_rise": 281.48575
+        },
+        "clk_t18": {
+          "max_fall": 388.53488,
+          "max_rise": 368.14905,
+          "min_fall": 298.22079,
+          "min_rise": 281.48575
+        },
+        "clk_t19": {
+          "max_fall": 388.53488,
+          "max_rise": 368.14905,
+          "min_fall": 298.22079,
+          "min_rise": 281.48575
+        },
+        "clk_t2": {
+          "max_fall": 388.53488,
+          "max_rise": 368.14905,
+          "min_fall": 298.22079,
+          "min_rise": 281.48575
+        },
+        "clk_t20": {
+          "max_fall": 388.53488,
+          "max_rise": 368.14905,
+          "min_fall": 298.22079,
+          "min_rise": 281.48575
+        },
+        "clk_t21": {
+          "max_fall": 388.53488,
+          "max_rise": 368.14905,
+          "min_fall": 298.22079,
+          "min_rise": 281.48575
+        },
+        "clk_t22": {
+          "max_fall": 388.53488,
+          "max_rise": 368.14905,
+          "min_fall": 298.22079,
+          "min_rise": 281.48575
+        },
+        "clk_t23": {
+          "max_fall": 388.53488,
+          "max_rise": 368.14905,
+          "min_fall": 298.22079,
+          "min_rise": 281.48575
+        },
+        "clk_t24": {
+          "max_fall": 388.53488,
+          "max_rise": 368.14905,
+          "min_fall": 298.22079,
+          "min_rise": 281.48575
+        },
+        "clk_t25": {
+          "max_fall": 388.53488,
+          "max_rise": 368.14905,
+          "min_fall": 298.22079,
+          "min_rise": 281.48575
+        },
+        "clk_t26": {
+          "max_fall": 388.53488,
+          "max_rise": 368.14905,
+          "min_fall": 298.22079,
+          "min_rise": 281.48575
+        },
+        "clk_t27": {
+          "max_fall": 388.53488,
+          "max_rise": 368.14905,
+          "min_fall": 298.22079,
+          "min_rise": 281.48575
+        },
+        "clk_t28": {
+          "max_fall": 388.53488,
+          "max_rise": 368.14905,
+          "min_fall": 298.22079,
+          "min_rise": 281.48575
+        },
+        "clk_t29": {
+          "max_fall": 388.53488,
+          "max_rise": 368.14905,
+          "min_fall": 298.22079,
+          "min_rise": 281.48575
+        },
+        "clk_t3": {
+          "max_fall": 388.53488,
+          "max_rise": 368.14905,
+          "min_fall": 298.22079,
+          "min_rise": 281.48575
+        },
+        "clk_t30": {
+          "max_fall": 388.53488,
+          "max_rise": 368.14905,
+          "min_fall": 298.22079,
+          "min_rise": 281.48575
+        },
+        "clk_t31": {
+          "max_fall": 388.53488,
+          "max_rise": 368.14905,
+          "min_fall": 298.22079,
+          "min_rise": 281.48575
+        },
+        "clk_t32": {
+          "max_fall": 388.53488,
+          "max_rise": 368.14905,
+          "min_fall": 298.22079,
+          "min_rise": 281.48575
+        },
+        "clk_t33": {
+          "max_fall": 388.53488,
+          "max_rise": 368.14905,
+          "min_fall": 298.22079,
+          "min_rise": 281.48575
+        },
+        "clk_t34": {
+          "max_fall": 388.53488,
+          "max_rise": 368.14905,
+          "min_fall": 298.22079,
+          "min_rise": 281.48575
+        },
+        "clk_t35": {
+          "max_fall": 388.53488,
+          "max_rise": 368.14905,
+          "min_fall": 298.22079,
+          "min_rise": 281.48575
+        },
+        "clk_t36": {
+          "max_fall": 388.53488,
+          "max_rise": 368.14905,
+          "min_fall": 298.22079,
+          "min_rise": 281.48575
+        },
+        "clk_t37": {
+          "max_fall": 388.53488,
+          "max_rise": 368.14905,
+          "min_fall": 298.22079,
+          "min_rise": 281.48575
+        },
+        "clk_t38": {
+          "max_fall": 388.53488,
+          "max_rise": 368.14905,
+          "min_fall": 298.22079,
+          "min_rise": 281.48575
+        },
+        "clk_t39": {
+          "max_fall": 388.53488,
+          "max_rise": 368.14905,
+          "min_fall": 298.22079,
+          "min_rise": 281.48575
+        },
+        "clk_t4": {
+          "max_fall": 388.53488,
+          "max_rise": 368.14905,
+          "min_fall": 298.22079,
+          "min_rise": 281.48575
+        },
+        "clk_t40": {
+          "max_fall": 388.53488,
+          "max_rise": 368.14905,
+          "min_fall": 298.22079,
+          "min_rise": 281.48575
+        },
+        "clk_t41": {
+          "max_fall": 388.53488,
+          "max_rise": 368.14905,
+          "min_fall": 298.22079,
+          "min_rise": 281.48575
+        },
+        "clk_t42": {
+          "max_fall": 388.53488,
+          "max_rise": 368.14905,
+          "min_fall": 298.22079,
+          "min_rise": 281.48575
+        },
+        "clk_t43": {
+          "max_fall": 388.53488,
+          "max_rise": 368.14905,
+          "min_fall": 298.22079,
+          "min_rise": 281.48575
+        },
+        "clk_t44": {
+          "max_fall": 388.53488,
+          "max_rise": 368.14905,
+          "min_fall": 298.22079,
+          "min_rise": 281.48575
+        },
+        "clk_t45": {
+          "max_fall": 388.53488,
+          "max_rise": 368.14905,
+          "min_fall": 298.22079,
+          "min_rise": 281.48575
+        },
+        "clk_t46": {
+          "max_fall": 388.53488,
+          "max_rise": 368.14905,
+          "min_fall": 298.22079,
+          "min_rise": 281.48575
+        },
+        "clk_t47": {
+          "max_fall": 388.53488,
+          "max_rise": 368.14905,
+          "min_fall": 298.22079,
+          "min_rise": 281.48575
+        },
+        "clk_t48": {
+          "max_fall": 388.53488,
+          "max_rise": 368.14905,
+          "min_fall": 298.22079,
+          "min_rise": 281.48575
+        },
+        "clk_t49": {
+          "max_fall": 388.53488,
+          "max_rise": 368.14905,
+          "min_fall": 298.22079,
+          "min_rise": 281.48575
+        },
+        "clk_t5": {
+          "max_fall": 388.53488,
+          "max_rise": 368.14905,
+          "min_fall": 298.22079,
+          "min_rise": 281.48575
+        },
+        "clk_t50": {
+          "max_fall": 388.53488,
+          "max_rise": 368.14905,
+          "min_fall": 298.22079,
+          "min_rise": 281.48575
+        },
+        "clk_t51": {
+          "max_fall": 388.53488,
+          "max_rise": 368.14905,
+          "min_fall": 298.22079,
+          "min_rise": 281.48575
+        },
+        "clk_t52": {
+          "max_fall": 388.53488,
+          "max_rise": 368.14905,
+          "min_fall": 298.22079,
+          "min_rise": 281.48575
+        },
+        "clk_t53": {
+          "max_fall": 388.53488,
+          "max_rise": 368.14905,
+          "min_fall": 298.22079,
+          "min_rise": 281.48575
+        },
+        "clk_t54": {
+          "max_fall": 388.53488,
+          "max_rise": 368.14905,
+          "min_fall": 298.22079,
+          "min_rise": 281.48575
+        },
+        "clk_t55": {
+          "max_fall": 388.53488,
+          "max_rise": 368.14905,
+          "min_fall": 298.22079,
+          "min_rise": 281.48575
+        },
+        "clk_t56": {
+          "max_fall": 388.53488,
+          "max_rise": 368.14905,
+          "min_fall": 298.22079,
+          "min_rise": 281.48575
+        },
+        "clk_t57": {
+          "max_fall": 388.53488,
+          "max_rise": 368.14905,
+          "min_fall": 298.22079,
+          "min_rise": 281.48575
+        },
+        "clk_t58": {
+          "max_fall": 388.53488,
+          "max_rise": 368.14905,
+          "min_fall": 298.22079,
+          "min_rise": 281.48575
+        },
+        "clk_t59": {
+          "max_fall": 388.53488,
+          "max_rise": 368.14905,
+          "min_fall": 298.22079,
+          "min_rise": 281.48575
+        },
+        "clk_t6": {
+          "max_fall": 388.53488,
+          "max_rise": 368.14905,
+          "min_fall": 298.22079,
+          "min_rise": 281.48575
+        },
+        "clk_t60": {
+          "max_fall": 388.53488,
+          "max_rise": 368.14905,
+          "min_fall": 298.22079,
+          "min_rise": 281.48575
+        },
+        "clk_t61": {
+          "max_fall": 388.53488,
+          "max_rise": 368.14905,
+          "min_fall": 298.22079,
+          "min_rise": 281.48575
+        },
+        "clk_t62": {
+          "max_fall": 388.53488,
+          "max_rise": 368.14905,
+          "min_fall": 298.22079,
+          "min_rise": 281.48575
+        },
+        "clk_t63": {
+          "max_fall": 388.53488,
+          "max_rise": 368.14905,
+          "min_fall": 298.22079,
+          "min_rise": 281.48575
+        },
+        "clk_t7": {
+          "max_fall": 388.53488,
+          "max_rise": 368.14905,
+          "min_fall": 298.22079,
+          "min_rise": 281.48575
+        },
+        "clk_t8": {
+          "max_fall": 388.53488,
+          "max_rise": 368.14905,
+          "min_fall": 298.22079,
+          "min_rise": 281.48575
+        },
+        "clk_t9": {
+          "max_fall": 388.53488,
+          "max_rise": 368.14905,
+          "min_fall": 298.22079,
+          "min_rise": 281.48575
+        },
+        "fclk_in_a_rx_i": {
+          "max_fall": 70.84721,
+          "max_rise": 68.29017,
+          "min_fall": 63.55794,
+          "min_rise": 61.04538
+        },
+        "fclk_in_b7_rx_i": {
+          "max_fall": 71.07626,
+          "max_rise": 68.30282,
+          "min_fall": 65.64887,
+          "min_rise": 63.00691
+        },
+        "fclk_in_b_i": {
+          "max_fall": 126.2152,
+          "max_rise": 120.71295,
+          "min_fall": 104.95832,
+          "min_rise": 100.8484
+        },
+        "fclk_in_h_rx_i": {
+          "max_fall": 101.91686,
+          "max_rise": 97.36313,
+          "min_fall": 81.61638,
+          "min_rise": 78.54223
+        },
+        "fclk_in_lepk_i0": {
+          "max_fall": 192.26949,
+          "max_rise": 181.71672,
+          "min_fall": 150.40524,
+          "min_rise": 144.29591
+        }
+      },
+      "sha256": "48d9a64cd0c34769f995fe2605d76b56d5b2ac344ec6ffb6cbd01840a9bd8dea"
+    },
+    "odb_prefix": "f0936b698c2c",
+    "tt": {
+      "path": "/srv/opentallas-scratch2/claude/auto-resign/eco/s81_head/hd_ctl__32610931/x1/signoff/ot_s81hd_ctl_tt.lib",
+      "pins": {
+        "clk": {
+          "max_fall": 524.29675,
+          "max_rise": 478.77008,
+          "min_fall": 417.33893,
+          "min_rise": 373.84131
+        },
+        "clk_t1": {
+          "max_fall": 524.29675,
+          "max_rise": 478.77008,
+          "min_fall": 417.33893,
+          "min_rise": 373.84131
+        },
+        "clk_t10": {
+          "max_fall": 524.29675,
+          "max_rise": 478.77008,
+          "min_fall": 417.33893,
+          "min_rise": 373.84131
+        },
+        "clk_t11": {
+          "max_fall": 524.29675,
+          "max_rise": 478.77008,
+          "min_fall": 417.33893,
+          "min_rise": 373.84131
+        },
+        "clk_t12": {
+          "max_fall": 524.29675,
+          "max_rise": 478.77008,
+          "min_fall": 417.33893,
+          "min_rise": 373.84131
+        },
+        "clk_t13": {
+          "max_fall": 524.29675,
+          "max_rise": 478.77008,
+          "min_fall": 417.33893,
+          "min_rise": 373.84131
+        },
+        "clk_t14": {
+          "max_fall": 524.29675,
+          "max_rise": 478.77008,
+          "min_fall": 417.33893,
+          "min_rise": 373.84131
+        },
+        "clk_t15": {
+          "max_fall": 524.29675,
+          "max_rise": 478.77008,
+          "min_fall": 417.33893,
+          "min_rise": 373.84131
+        },
+        "clk_t16": {
+          "max_fall": 524.29675,
+          "max_rise": 478.77008,
+          "min_fall": 417.33893,
+          "min_rise": 373.84131
+        },
+        "clk_t17": {
+          "max_fall": 524.29675,
+          "max_rise": 478.77008,
+          "min_fall": 417.33893,
+          "min_rise": 373.84131
+        },
+        "clk_t18": {
+          "max_fall": 524.29675,
+          "max_rise": 478.77008,
+          "min_fall": 417.33893,
+          "min_rise": 373.84131
+        },
+        "clk_t19": {
+          "max_fall": 524.29675,
+          "max_rise": 478.77008,
+          "min_fall": 417.33893,
+          "min_rise": 373.84131
+        },
+        "clk_t2": {
+          "max_fall": 524.29675,
+          "max_rise": 478.77008,
+          "min_fall": 417.33893,
+          "min_rise": 373.84131
+        },
+        "clk_t20": {
+          "max_fall": 524.29675,
+          "max_rise": 478.77008,
+          "min_fall": 417.33893,
+          "min_rise": 373.84131
+        },
+        "clk_t21": {
+          "max_fall": 524.29675,
+          "max_rise": 478.77008,
+          "min_fall": 417.33893,
+          "min_rise": 373.84131
+        },
+        "clk_t22": {
+          "max_fall": 524.29675,
+          "max_rise": 478.77008,
+          "min_fall": 417.33893,
+          "min_rise": 373.84131
+        },
+        "clk_t23": {
+          "max_fall": 524.29675,
+          "max_rise": 478.77008,
+          "min_fall": 417.33893,
+          "min_rise": 373.84131
+        },
+        "clk_t24": {
+          "max_fall": 524.29675,
+          "max_rise": 478.77008,
+          "min_fall": 417.33893,
+          "min_rise": 373.84131
+        },
+        "clk_t25": {
+          "max_fall": 524.29675,
+          "max_rise": 478.77008,
+          "min_fall": 417.33893,
+          "min_rise": 373.84131
+        },
+        "clk_t26": {
+          "max_fall": 524.29675,
+          "max_rise": 478.77008,
+          "min_fall": 417.33893,
+          "min_rise": 373.84131
+        },
+        "clk_t27": {
+          "max_fall": 524.29675,
+          "max_rise": 478.77008,
+          "min_fall": 417.33893,
+          "min_rise": 373.84131
+        },
+        "clk_t28": {
+          "max_fall": 524.29675,
+          "max_rise": 478.77008,
+          "min_fall": 417.33893,
+          "min_rise": 373.84131
+        },
+        "clk_t29": {
+          "max_fall": 524.29675,
+          "max_rise": 478.77008,
+          "min_fall": 417.33893,
+          "min_rise": 373.84131
+        },
+        "clk_t3": {
+          "max_fall": 524.29675,
+          "max_rise": 478.77008,
+          "min_fall": 417.33893,
+          "min_rise": 373.84131
+        },
+        "clk_t30": {
+          "max_fall": 524.29675,
+          "max_rise": 478.77008,
+          "min_fall": 417.33893,
+          "min_rise": 373.84131
+        },
+        "clk_t31": {
+          "max_fall": 524.29675,
+          "max_rise": 478.77008,
+          "min_fall": 417.33893,
+          "min_rise": 373.84131
+        },
+        "clk_t32": {
+          "max_fall": 524.29675,
+          "max_rise": 478.77008,
+          "min_fall": 417.33893,
+          "min_rise": 373.84131
+        },
+        "clk_t33": {
+          "max_fall": 524.29675,
+          "max_rise": 478.77008,
+          "min_fall": 417.33893,
+          "min_rise": 373.84131
+        },
+        "clk_t34": {
+          "max_fall": 524.29675,
+          "max_rise": 478.77008,
+          "min_fall": 417.33893,
+          "min_rise": 373.84131
+        },
+        "clk_t35": {
+          "max_fall": 524.29675,
+          "max_rise": 478.77008,
+          "min_fall": 417.33893,
+          "min_rise": 373.84131
+        },
+        "clk_t36": {
+          "max_fall": 524.29675,
+          "max_rise": 478.77008,
+          "min_fall": 417.33893,
+          "min_rise": 373.84131
+        },
+        "clk_t37": {
+          "max_fall": 524.29675,
+          "max_rise": 478.77008,
+          "min_fall": 417.33893,
+          "min_rise": 373.84131
+        },
+        "clk_t38": {
+          "max_fall": 524.29675,
+          "max_rise": 478.77008,
+          "min_fall": 417.33893,
+          "min_rise": 373.84131
+        },
+        "clk_t39": {
+          "max_fall": 524.29675,
+          "max_rise": 478.77008,
+          "min_fall": 417.33893,
+          "min_rise": 373.84131
+        },
+        "clk_t4": {
+          "max_fall": 524.29675,
+          "max_rise": 478.77008,
+          "min_fall": 417.33893,
+          "min_rise": 373.84131
+        },
+        "clk_t40": {
+          "max_fall": 524.29675,
+          "max_rise": 478.77008,
+          "min_fall": 417.33893,
+          "min_rise": 373.84131
+        },
+        "clk_t41": {
+          "max_fall": 524.29675,
+          "max_rise": 478.77008,
+          "min_fall": 417.33893,
+          "min_rise": 373.84131
+        },
+        "clk_t42": {
+          "max_fall": 524.29675,
+          "max_rise": 478.77008,
+          "min_fall": 417.33893,
+          "min_rise": 373.84131
+        },
+        "clk_t43": {
+          "max_fall": 524.29675,
+          "max_rise": 478.77008,
+          "min_fall": 417.33893,
+          "min_rise": 373.84131
+        },
+        "clk_t44": {
+          "max_fall": 524.29675,
+          "max_rise": 478.77008,
+          "min_fall": 417.33893,
+          "min_rise": 373.84131
+        },
+        "clk_t45": {
+          "max_fall": 524.29675,
+          "max_rise": 478.77008,
+          "min_fall": 417.33893,
+          "min_rise": 373.84131
+        },
+        "clk_t46": {
+          "max_fall": 524.29675,
+          "max_rise": 478.77008,
+          "min_fall": 417.33893,
+          "min_rise": 373.84131
+        },
+        "clk_t47": {
+          "max_fall": 524.29675,
+          "max_rise": 478.77008,
+          "min_fall": 417.33893,
+          "min_rise": 373.84131
+        },
+        "clk_t48": {
+          "max_fall": 524.29675,
+          "max_rise": 478.77008,
+          "min_fall": 417.33893,
+          "min_rise": 373.84131
+        },
+        "clk_t49": {
+          "max_fall": 524.29675,
+          "max_rise": 478.77008,
+          "min_fall": 417.33893,
+          "min_rise": 373.84131
+        },
+        "clk_t5": {
+          "max_fall": 524.29675,
+          "max_rise": 478.77008,
+          "min_fall": 417.33893,
+          "min_rise": 373.84131
+        },
+        "clk_t50": {
+          "max_fall": 524.29675,
+          "max_rise": 478.77008,
+          "min_fall": 417.33893,
+          "min_rise": 373.84131
+        },
+        "clk_t51": {
+          "max_fall": 524.29675,
+          "max_rise": 478.77008,
+          "min_fall": 417.33893,
+          "min_rise": 373.84131
+        },
+        "clk_t52": {
+          "max_fall": 524.29675,
+          "max_rise": 478.77008,
+          "min_fall": 417.33893,
+          "min_rise": 373.84131
+        },
+        "clk_t53": {
+          "max_fall": 524.29675,
+          "max_rise": 478.77008,
+          "min_fall": 417.33893,
+          "min_rise": 373.84131
+        },
+        "clk_t54": {
+          "max_fall": 524.29675,
+          "max_rise": 478.77008,
+          "min_fall": 417.33893,
+          "min_rise": 373.84131
+        },
+        "clk_t55": {
+          "max_fall": 524.29675,
+          "max_rise": 478.77008,
+          "min_fall": 417.33893,
+          "min_rise": 373.84131
+        },
+        "clk_t56": {
+          "max_fall": 524.29675,
+          "max_rise": 478.77008,
+          "min_fall": 417.33893,
+          "min_rise": 373.84131
+        },
+        "clk_t57": {
+          "max_fall": 524.29675,
+          "max_rise": 478.77008,
+          "min_fall": 417.33893,
+          "min_rise": 373.84131
+        },
+        "clk_t58": {
+          "max_fall": 524.29675,
+          "max_rise": 478.77008,
+          "min_fall": 417.33893,
+          "min_rise": 373.84131
+        },
+        "clk_t59": {
+          "max_fall": 524.29675,
+          "max_rise": 478.77008,
+          "min_fall": 417.33893,
+          "min_rise": 373.84131
+        },
+        "clk_t6": {
+          "max_fall": 524.29675,
+          "max_rise": 478.77008,
+          "min_fall": 417.33893,
+          "min_rise": 373.84131
+        },
+        "clk_t60": {
+          "max_fall": 524.29675,
+          "max_rise": 478.77008,
+          "min_fall": 417.33893,
+          "min_rise": 373.84131
+        },
+        "clk_t61": {
+          "max_fall": 524.29675,
+          "max_rise": 478.77008,
+          "min_fall": 417.33893,
+          "min_rise": 373.84131
+        },
+        "clk_t62": {
+          "max_fall": 524.29675,
+          "max_rise": 478.77008,
+          "min_fall": 417.33893,
+          "min_rise": 373.84131
+        },
+        "clk_t63": {
+          "max_fall": 524.29675,
+          "max_rise": 478.77008,
+          "min_fall": 417.33893,
+          "min_rise": 373.84131
+        },
+        "clk_t7": {
+          "max_fall": 524.29675,
+          "max_rise": 478.77008,
+          "min_fall": 417.33893,
+          "min_rise": 373.84131
+        },
+        "clk_t8": {
+          "max_fall": 524.29675,
+          "max_rise": 478.77008,
+          "min_fall": 417.33893,
+          "min_rise": 373.84131
+        },
+        "clk_t9": {
+          "max_fall": 524.29675,
+          "max_rise": 478.77008,
+          "min_fall": 417.33893,
+          "min_rise": 373.84131
+        },
+        "fclk_in_a_rx_i": {
+          "max_fall": 92.26681,
+          "max_rise": 85.37045,
+          "min_fall": 85.03442,
+          "min_rise": 78.10928
+        },
+        "fclk_in_b7_rx_i": {
+          "max_fall": 92.20786,
+          "max_rise": 85.14018,
+          "min_fall": 86.94201,
+          "min_rise": 79.91341
+        },
+        "fclk_in_b_i": {
+          "max_fall": 156.48759,
+          "max_rise": 146.47984,
+          "min_fall": 135.51138,
+          "min_rise": 126.48857
+        },
+        "fclk_in_h_rx_i": {
+          "max_fall": 125.02876,
+          "max_rise": 117.85555,
+          "min_fall": 105.48851,
+          "min_rise": 99.06466
+        },
+        "fclk_in_lepk_i0": {
+          "max_fall": 232.40071,
+          "max_rise": 216.61862,
+          "min_fall": 195.98634,
+          "min_rise": 181.86346
+        }
+      },
+      "sha256": "fb7858d3c0d9da058a5991ccd9c1d72024bba1c28e8b28bbd0171067ef0616ba"
+    }
+  },
+  "hd_ctl_e": {
+    "ff": {
+      "path": "/home/ubuntu/signed-export-1114/s81_head/hd_ctl_e__ax_a350408a61/ot_s81hd_ctl_estrip_ff.lib",
+      "pins": {
+        "clk": {
+          "max_fall": 374.17163,
+          "max_rise": 354.83389,
+          "min_fall": 302.43558,
+          "min_rise": 286.28891
+        },
+        "clk_t1": {
+          "max_fall": 374.17163,
+          "max_rise": 354.83389,
+          "min_fall": 302.43558,
+          "min_rise": 286.28891
+        },
+        "clk_t2": {
+          "max_fall": 374.17163,
+          "max_rise": 354.83389,
+          "min_fall": 302.43558,
+          "min_rise": 286.28891
+        },
+        "clk_t3": {
+          "max_fall": 374.17163,
+          "max_rise": 354.83389,
+          "min_fall": 302.43558,
+          "min_rise": 286.28891
+        },
+        "fclk_in_n_rx_ft_i": {
+          "max_fall": 89.44096,
+          "max_rise": 85.70504,
+          "min_fall": 77.34808,
+          "min_rise": 74.26386
+        }
+      },
+      "sha256": "9cd652f303c5a631e465327e9915f8eed6037212c2f2b0354c0e3e769a4bd868"
+    },
+    "odb_prefix": "a350408a",
+    "tt": {
+      "path": "/home/ubuntu/signed-export-1114/s81_head/hd_ctl_e__ax_a350408a61/ot_s81hd_ctl_estrip_tt.lib",
+      "pins": {
+        "clk": {
+          "max_fall": 513.45026,
+          "max_rise": 461.72238,
+          "min_fall": 417.17569,
+          "min_rise": 377.36118
+        },
+        "clk_t1": {
+          "max_fall": 513.45026,
+          "max_rise": 461.72238,
+          "min_fall": 417.17569,
+          "min_rise": 377.36118
+        },
+        "clk_t2": {
+          "max_fall": 513.45026,
+          "max_rise": 461.72238,
+          "min_fall": 417.17569,
+          "min_rise": 377.36118
+        },
+        "clk_t3": {
+          "max_fall": 513.45026,
+          "max_rise": 461.72238,
+          "min_fall": 417.17569,
+          "min_rise": 377.36118
+        },
+        "fclk_in_n_rx_ft_i": {
+          "max_fall": 111.79924,
+          "max_rise": 104.37888,
+          "min_fall": 99.55254,
+          "min_rise": 92.54152
+        }
+      },
+      "sha256": "6211534ba51de0438f90d01059b62fb5957c01f97f58b8ddfb3b434ede88fb6b"
+    }
+  },
+  "hd_ctl_n": {
+    "ff": {
+      "path": "/home/ubuntu/signed-export-1114/s81_head/hd_ctl_n__ax_98ab6a16c0/ot_s81hd_ctl_nstrip_ff.lib",
+      "pins": {
+        "clk": {
+          "max_fall": 399.53378,
+          "max_rise": 376.61765,
+          "min_fall": 308.06714,
+          "min_rise": 291.00571
+        },
+        "clk_t1": {
+          "max_fall": 399.53378,
+          "max_rise": 376.61765,
+          "min_fall": 308.06714,
+          "min_rise": 291.00571
+        },
+        "clk_t10": {
+          "max_fall": 399.53378,
+          "max_rise": 376.61765,
+          "min_fall": 308.06714,
+          "min_rise": 291.00571
+        },
+        "clk_t11": {
+          "max_fall": 399.53378,
+          "max_rise": 376.61765,
+          "min_fall": 308.06714,
+          "min_rise": 291.00571
+        },
+        "clk_t12": {
+          "max_fall": 399.53378,
+          "max_rise": 376.61765,
+          "min_fall": 308.06714,
+          "min_rise": 291.00571
+        },
+        "clk_t13": {
+          "max_fall": 399.53378,
+          "max_rise": 376.61765,
+          "min_fall": 308.06714,
+          "min_rise": 291.00571
+        },
+        "clk_t14": {
+          "max_fall": 399.53378,
+          "max_rise": 376.61765,
+          "min_fall": 308.06714,
+          "min_rise": 291.00571
+        },
+        "clk_t15": {
+          "max_fall": 399.53378,
+          "max_rise": 376.61765,
+          "min_fall": 308.06714,
+          "min_rise": 291.00571
+        },
+        "clk_t16": {
+          "max_fall": 399.53378,
+          "max_rise": 376.61765,
+          "min_fall": 308.06714,
+          "min_rise": 291.00571
+        },
+        "clk_t17": {
+          "max_fall": 399.53378,
+          "max_rise": 376.61765,
+          "min_fall": 308.06714,
+          "min_rise": 291.00571
+        },
+        "clk_t18": {
+          "max_fall": 399.53378,
+          "max_rise": 376.61765,
+          "min_fall": 308.06714,
+          "min_rise": 291.00571
+        },
+        "clk_t19": {
+          "max_fall": 399.53378,
+          "max_rise": 376.61765,
+          "min_fall": 308.06714,
+          "min_rise": 291.00571
+        },
+        "clk_t2": {
+          "max_fall": 399.53378,
+          "max_rise": 376.61765,
+          "min_fall": 308.06714,
+          "min_rise": 291.00571
+        },
+        "clk_t20": {
+          "max_fall": 399.53378,
+          "max_rise": 376.61765,
+          "min_fall": 308.06714,
+          "min_rise": 291.00571
+        },
+        "clk_t21": {
+          "max_fall": 399.53378,
+          "max_rise": 376.61765,
+          "min_fall": 308.06714,
+          "min_rise": 291.00571
+        },
+        "clk_t22": {
+          "max_fall": 399.53378,
+          "max_rise": 376.61765,
+          "min_fall": 308.06714,
+          "min_rise": 291.00571
+        },
+        "clk_t23": {
+          "max_fall": 399.53378,
+          "max_rise": 376.61765,
+          "min_fall": 308.06714,
+          "min_rise": 291.00571
+        },
+        "clk_t3": {
+          "max_fall": 399.53378,
+          "max_rise": 376.61765,
+          "min_fall": 308.06714,
+          "min_rise": 291.00571
+        },
+        "clk_t4": {
+          "max_fall": 399.53378,
+          "max_rise": 376.61765,
+          "min_fall": 308.06714,
+          "min_rise": 291.00571
+        },
+        "clk_t5": {
+          "max_fall": 399.53378,
+          "max_rise": 376.61765,
+          "min_fall": 308.06714,
+          "min_rise": 291.00571
+        },
+        "clk_t6": {
+          "max_fall": 399.53378,
+          "max_rise": 376.61765,
+          "min_fall": 308.06714,
+          "min_rise": 291.00571
+        },
+        "clk_t7": {
+          "max_fall": 399.53378,
+          "max_rise": 376.61765,
+          "min_fall": 308.06714,
+          "min_rise": 291.00571
+        },
+        "clk_t8": {
+          "max_fall": 399.53378,
+          "max_rise": 376.61765,
+          "min_fall": 308.06714,
+          "min_rise": 291.00571
+        },
+        "clk_t9": {
+          "max_fall": 399.53378,
+          "max_rise": 376.61765,
+          "min_fall": 308.06714,
+          "min_rise": 291.00571
+        },
+        "fclk_in_ctrl_ft_i": {
+          "max_fall": 58.09242,
+          "max_rise": 55.85485,
+          "min_fall": 54.46232,
+          "min_rise": 52.44361
+        },
+        "fclk_in_lep_fault_ft_i": {
+          "max_fall": 53.74012,
+          "max_rise": 51.79005,
+          "min_fall": 47.78378,
+          "min_rise": 45.74343
+        },
+        "fclk_in_lw_ft_i": {
+          "max_fall": 45.85243,
+          "max_rise": 44.10812,
+          "min_fall": 44.07882,
+          "min_rise": 42.36655
+        },
+        "fclk_in_w3d_i": {
+          "max_fall": 217.01918,
+          "max_rise": 206.09309,
+          "min_fall": 165.23622,
+          "min_rise": 157.04805
+        },
+        "fclk_in_w3u_i": {
+          "max_fall": 205.56439,
+          "max_rise": 194.18727,
+          "min_fall": 171.69771,
+          "min_rise": 163.93344
+        }
+      },
+      "sha256": "7b47f9bab42f985c5961004fa21787327f96f8f6a54051ce0df9b6c39ac7f057"
+    },
+    "odb_prefix": "98ab6a16",
+    "tt": {
+      "path": "/home/ubuntu/signed-export-1114/s81_head/hd_ctl_n__ax_98ab6a16c0/ot_s81hd_ctl_nstrip_tt.lib",
+      "pins": {
+        "clk": {
+          "max_fall": 537.0589,
+          "max_rise": 485.38568,
+          "min_fall": 421.62057,
+          "min_rise": 379.95129
+        },
+        "clk_t1": {
+          "max_fall": 537.0589,
+          "max_rise": 485.38568,
+          "min_fall": 421.62057,
+          "min_rise": 379.95129
+        },
+        "clk_t10": {
+          "max_fall": 537.0589,
+          "max_rise": 485.38568,
+          "min_fall": 421.62057,
+          "min_rise": 379.95129
+        },
+        "clk_t11": {
+          "max_fall": 537.0589,
+          "max_rise": 485.38568,
+          "min_fall": 421.62057,
+          "min_rise": 379.95129
+        },
+        "clk_t12": {
+          "max_fall": 537.0589,
+          "max_rise": 485.38568,
+          "min_fall": 421.62057,
+          "min_rise": 379.95129
+        },
+        "clk_t13": {
+          "max_fall": 537.0589,
+          "max_rise": 485.38568,
+          "min_fall": 421.62057,
+          "min_rise": 379.95129
+        },
+        "clk_t14": {
+          "max_fall": 537.0589,
+          "max_rise": 485.38568,
+          "min_fall": 421.62057,
+          "min_rise": 379.95129
+        },
+        "clk_t15": {
+          "max_fall": 537.0589,
+          "max_rise": 485.38568,
+          "min_fall": 421.62057,
+          "min_rise": 379.95129
+        },
+        "clk_t16": {
+          "max_fall": 537.0589,
+          "max_rise": 485.38568,
+          "min_fall": 421.62057,
+          "min_rise": 379.95129
+        },
+        "clk_t17": {
+          "max_fall": 537.0589,
+          "max_rise": 485.38568,
+          "min_fall": 421.62057,
+          "min_rise": 379.95129
+        },
+        "clk_t18": {
+          "max_fall": 537.0589,
+          "max_rise": 485.38568,
+          "min_fall": 421.62057,
+          "min_rise": 379.95129
+        },
+        "clk_t19": {
+          "max_fall": 537.0589,
+          "max_rise": 485.38568,
+          "min_fall": 421.62057,
+          "min_rise": 379.95129
+        },
+        "clk_t2": {
+          "max_fall": 537.0589,
+          "max_rise": 485.38568,
+          "min_fall": 421.62057,
+          "min_rise": 379.95129
+        },
+        "clk_t20": {
+          "max_fall": 537.0589,
+          "max_rise": 485.38568,
+          "min_fall": 421.62057,
+          "min_rise": 379.95129
+        },
+        "clk_t21": {
+          "max_fall": 537.0589,
+          "max_rise": 485.38568,
+          "min_fall": 421.62057,
+          "min_rise": 379.95129
+        },
+        "clk_t22": {
+          "max_fall": 537.0589,
+          "max_rise": 485.38568,
+          "min_fall": 421.62057,
+          "min_rise": 379.95129
+        },
+        "clk_t23": {
+          "max_fall": 537.0589,
+          "max_rise": 485.38568,
+          "min_fall": 421.62057,
+          "min_rise": 379.95129
+        },
+        "clk_t3": {
+          "max_fall": 537.0589,
+          "max_rise": 485.38568,
+          "min_fall": 421.62057,
+          "min_rise": 379.95129
+        },
+        "clk_t4": {
+          "max_fall": 537.0589,
+          "max_rise": 485.38568,
+          "min_fall": 421.62057,
+          "min_rise": 379.95129
+        },
+        "clk_t5": {
+          "max_fall": 537.0589,
+          "max_rise": 485.38568,
+          "min_fall": 421.62057,
+          "min_rise": 379.95129
+        },
+        "clk_t6": {
+          "max_fall": 537.0589,
+          "max_rise": 485.38568,
+          "min_fall": 421.62057,
+          "min_rise": 379.95129
+        },
+        "clk_t7": {
+          "max_fall": 537.0589,
+          "max_rise": 485.38568,
+          "min_fall": 421.62057,
+          "min_rise": 379.95129
+        },
+        "clk_t8": {
+          "max_fall": 537.0589,
+          "max_rise": 485.38568,
+          "min_fall": 421.62057,
+          "min_rise": 379.95129
+        },
+        "clk_t9": {
+          "max_fall": 537.0589,
+          "max_rise": 485.38568,
+          "min_fall": 421.62057,
+          "min_rise": 379.95129
+        },
+        "fclk_in_ctrl_ft_i": {
+          "max_fall": 73.64698,
+          "max_rise": 69.26317,
+          "min_fall": 70.23321,
+          "min_rise": 65.96043
+        },
+        "fclk_in_lep_fault_ft_i": {
+          "max_fall": 67.8852,
+          "max_rise": 63.13598,
+          "min_fall": 61.54483,
+          "min_rise": 56.67426
+        },
+        "fclk_in_lw_ft_i": {
+          "max_fall": 59.58378,
+          "max_rise": 55.07251,
+          "min_fall": 57.97773,
+          "min_rise": 53.48779
+        },
+        "fclk_in_w3d_i": {
+          "max_fall": 264.84308,
+          "max_rise": 246.61372,
+          "min_fall": 204.03395,
+          "min_rise": 190.11101
+        },
+        "fclk_in_w3u_i": {
+          "max_fall": 245.30217,
+          "max_rise": 228.76759,
+          "min_fall": 213.78448,
+          "min_rise": 199.74069
+        }
+      },
+      "sha256": "93ad4642059cf0c025bf18e77c3dc3c657de305179140105f995502af3858bd2"
+    }
+  },
+  "hd_host_n": {
+    "ff": {
+      "path": "/home/ubuntu/signed-export-1114/s81_head/hd_host_n__ax_e028b95da2/ot_s81hd_host_nstrip_ff.lib",
+      "pins": {
+        "clk": {
+          "max_fall": 373.49719,
+          "max_rise": 353.12518,
+          "min_fall": 264.87134,
+          "min_rise": 251.33362
+        },
+        "clk_t1": {
+          "max_fall": 373.49719,
+          "max_rise": 353.12518,
+          "min_fall": 264.87134,
+          "min_rise": 251.33362
+        },
+        "clk_t2": {
+          "max_fall": 373.49719,
+          "max_rise": 353.12518,
+          "min_fall": 264.87134,
+          "min_rise": 251.33362
+        },
+        "clk_t3": {
+          "max_fall": 373.49719,
+          "max_rise": 353.12518,
+          "min_fall": 264.87134,
+          "min_rise": 251.33362
+        },
+        "clk_t4": {
+          "max_fall": 373.49719,
+          "max_rise": 353.12518,
+          "min_fall": 264.87134,
+          "min_rise": 251.33362
+        },
+        "clk_t5": {
+          "max_fall": 373.49719,
+          "max_rise": 353.12518,
+          "min_fall": 264.87134,
+          "min_rise": 251.33362
+        },
+        "clk_t6": {
+          "max_fall": 373.49719,
+          "max_rise": 353.12518,
+          "min_fall": 264.87134,
+          "min_rise": 251.33362
+        },
+        "clk_t7": {
+          "max_fall": 373.49719,
+          "max_rise": 353.12518,
+          "min_fall": 264.87134,
+          "min_rise": 251.33362
+        },
+        "clk_t8": {
+          "max_fall": 373.49719,
+          "max_rise": 353.12518,
+          "min_fall": 264.87134,
+          "min_rise": 251.33362
+        },
+        "fclk_in_ad_i": {
+          "max_fall": 72.16694,
+          "max_rise": 69.44825,
+          "min_fall": 67.11032,
+          "min_rise": 64.41546
+        },
+        "fclk_in_au_i": {
+          "max_fall": 91.36153,
+          "max_rise": 87.55571,
+          "min_fall": 79.84541,
+          "min_rise": 76.69788
+        },
+        "fclk_in_bd_i": {
+          "max_fall": 73.77338,
+          "max_rise": 70.93346,
+          "min_fall": 67.4722,
+          "min_rise": 64.74924
+        },
+        "fclk_in_bu_i": {
+          "max_fall": 84.92218,
+          "max_rise": 81.55153,
+          "min_fall": 76.44141,
+          "min_rise": 73.5429
+        },
+        "fclk_in_h_tx_ft_i": {
+          "max_fall": 88.95301,
+          "max_rise": 85.66492,
+          "min_fall": 75.56239,
+          "min_rise": 72.89076
+        }
+      },
+      "sha256": "92c1c11024a061ea97e351519e02b0bb9fcf7336d0650fa339c79342ebd423c1"
+    },
+    "odb_prefix": "e028b95d",
+    "tt": {
+      "path": "/home/ubuntu/signed-export-1114/s81_head/hd_host_n__ax_e028b95da2/ot_s81hd_host_nstrip_tt.lib",
+      "pins": {
+        "clk": {
+          "max_fall": 510.9118,
+          "max_rise": 459.9595,
+          "min_fall": 363.41141,
+          "min_rise": 329.09106
+        },
+        "clk_t1": {
+          "max_fall": 510.9118,
+          "max_rise": 459.9595,
+          "min_fall": 363.41141,
+          "min_rise": 329.09106
+        },
+        "clk_t2": {
+          "max_fall": 510.9118,
+          "max_rise": 459.9595,
+          "min_fall": 363.41141,
+          "min_rise": 329.09106
+        },
+        "clk_t3": {
+          "max_fall": 510.9118,
+          "max_rise": 459.9595,
+          "min_fall": 363.41141,
+          "min_rise": 329.09106
+        },
+        "clk_t4": {
+          "max_fall": 510.9118,
+          "max_rise": 459.9595,
+          "min_fall": 363.41141,
+          "min_rise": 329.09106
+        },
+        "clk_t5": {
+          "max_fall": 510.9118,
+          "max_rise": 459.9595,
+          "min_fall": 363.41141,
+          "min_rise": 329.09106
+        },
+        "clk_t6": {
+          "max_fall": 510.9118,
+          "max_rise": 459.9595,
+          "min_fall": 363.41141,
+          "min_rise": 329.09106
+        },
+        "clk_t7": {
+          "max_fall": 510.9118,
+          "max_rise": 459.9595,
+          "min_fall": 363.41141,
+          "min_rise": 329.09106
+        },
+        "clk_t8": {
+          "max_fall": 510.9118,
+          "max_rise": 459.9595,
+          "min_fall": 363.41141,
+          "min_rise": 329.09106
+        },
+        "fclk_in_ad_i": {
+          "max_fall": 93.44608,
+          "max_rise": 86.43053,
+          "min_fall": 88.36698,
+          "min_rise": 81.29336
+        },
+        "fclk_in_au_i": {
+          "max_fall": 113.59108,
+          "max_rise": 106.46305,
+          "min_fall": 102.2234,
+          "min_rise": 95.33089
+        },
+        "fclk_in_bd_i": {
+          "max_fall": 95.10831,
+          "max_rise": 88.05283,
+          "min_fall": 88.75417,
+          "min_rise": 81.65248
+        },
+        "fclk_in_bu_i": {
+          "max_fall": 106.98903,
+          "max_rise": 99.86436,
+          "min_fall": 98.88152,
+          "min_rise": 91.97686
+        },
+        "fclk_in_h_tx_ft_i": {
+          "max_fall": 111.8251,
+          "max_rise": 105.21054,
+          "min_fall": 98.58903,
+          "min_rise": 92.34817
+        }
+      },
+      "sha256": "edd15d7903d1eb939c490489e228f60dbc0ad6459c77be7deef9f5b2469edcd0"
+    }
+  },
+  "hd_mesh": {
+    "ff": {
+      "path": "/srv/opentallas-scratch2/claude/auto-resign/eco/s81_head/hd_mesh__ad470d87/x1/signoff/ot_s81hd_mesh_ep_ff.lib",
+      "pins": {
+        "clk": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t1": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t10": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t100": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t101": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t102": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t103": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t104": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t105": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t106": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t107": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t108": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t109": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t11": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t110": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t111": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t112": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t113": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t114": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t12": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t13": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t14": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t15": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t16": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t17": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t18": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t19": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t2": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t20": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t21": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t22": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t23": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t24": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t25": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t26": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t27": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t28": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t29": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t3": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t30": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t31": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t32": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t33": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t34": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t35": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t36": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t37": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t38": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t39": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t4": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t40": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t41": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t42": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t43": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t44": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t45": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t46": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t47": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t48": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t49": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t5": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t50": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t51": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t52": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t53": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t54": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t55": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t56": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t57": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t58": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t59": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t6": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t60": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t61": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t62": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t63": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t64": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t65": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t66": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t67": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t68": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t69": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t7": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t70": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t71": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t72": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t73": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t74": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t75": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t76": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t77": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t78": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t79": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t8": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t80": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t81": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t82": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t83": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t84": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t85": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t86": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t87": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t88": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t89": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t9": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t90": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t91": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t92": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t93": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t94": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t95": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t96": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t97": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t98": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "clk_t99": {
+          "max_fall": 437.54077,
+          "max_rise": 407.22308,
+          "min_fall": 315.6192,
+          "min_rise": 297.38461
+        },
+        "fclk_in_coll_ia": {
+          "max_fall": 129.41487,
+          "max_rise": 123.51774,
+          "min_fall": 96.00487,
+          "min_rise": 92.37934
+        },
+        "fclk_in_coll_ib": {
+          "max_fall": 128.64293,
+          "max_rise": 123.39703,
+          "min_fall": 99.77891,
+          "min_rise": 96.0527
+        }
+      },
+      "sha256": "f123fb42ca9f15d6932281cbb104a431b3c9dddc83a4ff9f6a1cf1857a1cac42"
+    },
+    "odb_prefix": "fc0e0d70a653",
+    "tt": {
+      "path": "/srv/opentallas-scratch2/claude/auto-resign/eco/s81_head/hd_mesh__ad470d87/x1/signoff/ot_s81hd_mesh_ep_tt.lib",
+      "pins": {
+        "clk": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t1": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t10": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t100": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t101": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t102": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t103": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t104": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t105": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t106": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t107": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t108": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t109": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t11": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t110": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t111": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t112": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t113": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t114": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t12": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t13": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t14": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t15": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t16": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t17": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t18": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t19": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t2": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t20": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t21": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t22": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t23": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t24": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t25": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t26": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t27": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t28": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t29": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t3": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t30": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t31": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t32": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t33": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t34": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t35": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t36": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t37": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t38": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t39": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t4": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t40": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t41": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t42": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t43": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t44": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t45": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t46": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t47": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t48": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t49": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t5": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t50": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t51": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t52": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t53": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t54": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t55": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t56": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t57": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t58": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t59": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t6": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t60": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t61": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t62": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t63": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t64": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t65": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t66": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t67": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t68": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t69": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t7": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t70": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t71": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t72": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t73": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t74": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t75": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t76": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t77": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t78": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t79": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t8": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t80": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t81": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t82": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t83": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t84": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t85": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t86": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t87": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t88": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t89": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t9": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t90": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t91": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t92": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t93": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t94": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t95": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t96": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t97": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t98": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "clk_t99": {
+          "max_fall": 562.03601,
+          "max_rise": 509.04758,
+          "min_fall": 425.85663,
+          "min_rise": 384.97781
+        },
+        "fclk_in_coll_ia": {
+          "max_fall": 159.75581,
+          "max_rise": 149.15172,
+          "min_fall": 126.05827,
+          "min_rise": 117.15136
+        },
+        "fclk_in_coll_ib": {
+          "max_fall": 158.41772,
+          "max_rise": 149.51277,
+          "min_fall": 130.12491,
+          "min_rise": 121.39649
+        }
+      },
+      "sha256": "53bf5c22f1d78937dff33d3ae2e6bdc84f9e294fcdb8a75bb2bf3cce9fdcb98e"
+    }
+  },
+  "hd_spn_end": {
+    "ff": {
+      "path": "/home/ubuntu/signed-export-1114/s81_head/hd_spn_end__ax_97f5279c01/ot_s81hd_spn_end_strip_ff.lib",
+      "pins": {
+        "clk": {
+          "max_fall": 392.66968,
+          "max_rise": 372.1828,
+          "min_fall": 316.2861,
+          "min_rise": 298.35022
+        },
+        "clk_t1": {
+          "max_fall": 392.66968,
+          "max_rise": 372.1828,
+          "min_fall": 316.2861,
+          "min_rise": 298.35022
+        },
+        "clk_t10": {
+          "max_fall": 392.66968,
+          "max_rise": 372.1828,
+          "min_fall": 316.2861,
+          "min_rise": 298.35022
+        },
+        "clk_t11": {
+          "max_fall": 392.66968,
+          "max_rise": 372.1828,
+          "min_fall": 316.2861,
+          "min_rise": 298.35022
+        },
+        "clk_t12": {
+          "max_fall": 392.66968,
+          "max_rise": 372.1828,
+          "min_fall": 316.2861,
+          "min_rise": 298.35022
+        },
+        "clk_t13": {
+          "max_fall": 392.66968,
+          "max_rise": 372.1828,
+          "min_fall": 316.2861,
+          "min_rise": 298.35022
+        },
+        "clk_t14": {
+          "max_fall": 392.66968,
+          "max_rise": 372.1828,
+          "min_fall": 316.2861,
+          "min_rise": 298.35022
+        },
+        "clk_t15": {
+          "max_fall": 392.66968,
+          "max_rise": 372.1828,
+          "min_fall": 316.2861,
+          "min_rise": 298.35022
+        },
+        "clk_t16": {
+          "max_fall": 392.66968,
+          "max_rise": 372.1828,
+          "min_fall": 316.2861,
+          "min_rise": 298.35022
+        },
+        "clk_t17": {
+          "max_fall": 392.66968,
+          "max_rise": 372.1828,
+          "min_fall": 316.2861,
+          "min_rise": 298.35022
+        },
+        "clk_t18": {
+          "max_fall": 392.66968,
+          "max_rise": 372.1828,
+          "min_fall": 316.2861,
+          "min_rise": 298.35022
+        },
+        "clk_t19": {
+          "max_fall": 392.66968,
+          "max_rise": 372.1828,
+          "min_fall": 316.2861,
+          "min_rise": 298.35022
+        },
+        "clk_t2": {
+          "max_fall": 392.66968,
+          "max_rise": 372.1828,
+          "min_fall": 316.2861,
+          "min_rise": 298.35022
+        },
+        "clk_t20": {
+          "max_fall": 392.66968,
+          "max_rise": 372.1828,
+          "min_fall": 316.2861,
+          "min_rise": 298.35022
+        },
+        "clk_t21": {
+          "max_fall": 392.66968,
+          "max_rise": 372.1828,
+          "min_fall": 316.2861,
+          "min_rise": 298.35022
+        },
+        "clk_t22": {
+          "max_fall": 392.66968,
+          "max_rise": 372.1828,
+          "min_fall": 316.2861,
+          "min_rise": 298.35022
+        },
+        "clk_t23": {
+          "max_fall": 392.66968,
+          "max_rise": 372.1828,
+          "min_fall": 316.2861,
+          "min_rise": 298.35022
+        },
+        "clk_t24": {
+          "max_fall": 392.66968,
+          "max_rise": 372.1828,
+          "min_fall": 316.2861,
+          "min_rise": 298.35022
+        },
+        "clk_t25": {
+          "max_fall": 392.66968,
+          "max_rise": 372.1828,
+          "min_fall": 316.2861,
+          "min_rise": 298.35022
+        },
+        "clk_t26": {
+          "max_fall": 392.66968,
+          "max_rise": 372.1828,
+          "min_fall": 316.2861,
+          "min_rise": 298.35022
+        },
+        "clk_t27": {
+          "max_fall": 392.66968,
+          "max_rise": 372.1828,
+          "min_fall": 316.2861,
+          "min_rise": 298.35022
+        },
+        "clk_t28": {
+          "max_fall": 392.66968,
+          "max_rise": 372.1828,
+          "min_fall": 316.2861,
+          "min_rise": 298.35022
+        },
+        "clk_t29": {
+          "max_fall": 392.66968,
+          "max_rise": 372.1828,
+          "min_fall": 316.2861,
+          "min_rise": 298.35022
+        },
+        "clk_t3": {
+          "max_fall": 392.66968,
+          "max_rise": 372.1828,
+          "min_fall": 316.2861,
+          "min_rise": 298.35022
+        },
+        "clk_t30": {
+          "max_fall": 392.66968,
+          "max_rise": 372.1828,
+          "min_fall": 316.2861,
+          "min_rise": 298.35022
+        },
+        "clk_t31": {
+          "max_fall": 392.66968,
+          "max_rise": 372.1828,
+          "min_fall": 316.2861,
+          "min_rise": 298.35022
+        },
+        "clk_t32": {
+          "max_fall": 392.66968,
+          "max_rise": 372.1828,
+          "min_fall": 316.2861,
+          "min_rise": 298.35022
+        },
+        "clk_t33": {
+          "max_fall": 392.66968,
+          "max_rise": 372.1828,
+          "min_fall": 316.2861,
+          "min_rise": 298.35022
+        },
+        "clk_t34": {
+          "max_fall": 392.66968,
+          "max_rise": 372.1828,
+          "min_fall": 316.2861,
+          "min_rise": 298.35022
+        },
+        "clk_t35": {
+          "max_fall": 392.66968,
+          "max_rise": 372.1828,
+          "min_fall": 316.2861,
+          "min_rise": 298.35022
+        },
+        "clk_t36": {
+          "max_fall": 392.66968,
+          "max_rise": 372.1828,
+          "min_fall": 316.2861,
+          "min_rise": 298.35022
+        },
+        "clk_t37": {
+          "max_fall": 392.66968,
+          "max_rise": 372.1828,
+          "min_fall": 316.2861,
+          "min_rise": 298.35022
+        },
+        "clk_t38": {
+          "max_fall": 392.66968,
+          "max_rise": 372.1828,
+          "min_fall": 316.2861,
+          "min_rise": 298.35022
+        },
+        "clk_t39": {
+          "max_fall": 392.66968,
+          "max_rise": 372.1828,
+          "min_fall": 316.2861,
+          "min_rise": 298.35022
+        },
+        "clk_t4": {
+          "max_fall": 392.66968,
+          "max_rise": 372.1828,
+          "min_fall": 316.2861,
+          "min_rise": 298.35022
+        },
+        "clk_t40": {
+          "max_fall": 392.66968,
+          "max_rise": 372.1828,
+          "min_fall": 316.2861,
+          "min_rise": 298.35022
+        },
+        "clk_t41": {
+          "max_fall": 392.66968,
+          "max_rise": 372.1828,
+          "min_fall": 316.2861,
+          "min_rise": 298.35022
+        },
+        "clk_t42": {
+          "max_fall": 392.66968,
+          "max_rise": 372.1828,
+          "min_fall": 316.2861,
+          "min_rise": 298.35022
+        },
+        "clk_t43": {
+          "max_fall": 392.66968,
+          "max_rise": 372.1828,
+          "min_fall": 316.2861,
+          "min_rise": 298.35022
+        },
+        "clk_t44": {
+          "max_fall": 392.66968,
+          "max_rise": 372.1828,
+          "min_fall": 316.2861,
+          "min_rise": 298.35022
+        },
+        "clk_t45": {
+          "max_fall": 392.66968,
+          "max_rise": 372.1828,
+          "min_fall": 316.2861,
+          "min_rise": 298.35022
+        },
+        "clk_t46": {
+          "max_fall": 392.66968,
+          "max_rise": 372.1828,
+          "min_fall": 316.2861,
+          "min_rise": 298.35022
+        },
+        "clk_t47": {
+          "max_fall": 392.66968,
+          "max_rise": 372.1828,
+          "min_fall": 316.2861,
+          "min_rise": 298.35022
+        },
+        "clk_t48": {
+          "max_fall": 392.66968,
+          "max_rise": 372.1828,
+          "min_fall": 316.2861,
+          "min_rise": 298.35022
+        },
+        "clk_t49": {
+          "max_fall": 392.66968,
+          "max_rise": 372.1828,
+          "min_fall": 316.2861,
+          "min_rise": 298.35022
+        },
+        "clk_t5": {
+          "max_fall": 392.66968,
+          "max_rise": 372.1828,
+          "min_fall": 316.2861,
+          "min_rise": 298.35022
+        },
+        "clk_t50": {
+          "max_fall": 392.66968,
+          "max_rise": 372.1828,
+          "min_fall": 316.2861,
+          "min_rise": 298.35022
+        },
+        "clk_t51": {
+          "max_fall": 392.66968,
+          "max_rise": 372.1828,
+          "min_fall": 316.2861,
+          "min_rise": 298.35022
+        },
+        "clk_t52": {
+          "max_fall": 392.66968,
+          "max_rise": 372.1828,
+          "min_fall": 316.2861,
+          "min_rise": 298.35022
+        },
+        "clk_t53": {
+          "max_fall": 392.66968,
+          "max_rise": 372.1828,
+          "min_fall": 316.2861,
+          "min_rise": 298.35022
+        },
+        "clk_t54": {
+          "max_fall": 392.66968,
+          "max_rise": 372.1828,
+          "min_fall": 316.2861,
+          "min_rise": 298.35022
+        },
+        "clk_t55": {
+          "max_fall": 392.66968,
+          "max_rise": 372.1828,
+          "min_fall": 316.2861,
+          "min_rise": 298.35022
+        },
+        "clk_t56": {
+          "max_fall": 392.66968,
+          "max_rise": 372.1828,
+          "min_fall": 316.2861,
+          "min_rise": 298.35022
+        },
+        "clk_t57": {
+          "max_fall": 392.66968,
+          "max_rise": 372.1828,
+          "min_fall": 316.2861,
+          "min_rise": 298.35022
+        },
+        "clk_t58": {
+          "max_fall": 392.66968,
+          "max_rise": 372.1828,
+          "min_fall": 316.2861,
+          "min_rise": 298.35022
+        },
+        "clk_t59": {
+          "max_fall": 392.66968,
+          "max_rise": 372.1828,
+          "min_fall": 316.2861,
+          "min_rise": 298.35022
+        },
+        "clk_t6": {
+          "max_fall": 392.66968,
+          "max_rise": 372.1828,
+          "min_fall": 316.2861,
+          "min_rise": 298.35022
+        },
+        "clk_t60": {
+          "max_fall": 392.66968,
+          "max_rise": 372.1828,
+          "min_fall": 316.2861,
+          "min_rise": 298.35022
+        },
+        "clk_t61": {
+          "max_fall": 392.66968,
+          "max_rise": 372.1828,
+          "min_fall": 316.2861,
+          "min_rise": 298.35022
+        },
+        "clk_t62": {
+          "max_fall": 392.66968,
+          "max_rise": 372.1828,
+          "min_fall": 316.2861,
+          "min_rise": 298.35022
+        },
+        "clk_t63": {
+          "max_fall": 392.66968,
+          "max_rise": 372.1828,
+          "min_fall": 316.2861,
+          "min_rise": 298.35022
+        },
+        "clk_t64": {
+          "max_fall": 392.66968,
+          "max_rise": 372.1828,
+          "min_fall": 316.2861,
+          "min_rise": 298.35022
+        },
+        "clk_t65": {
+          "max_fall": 392.66968,
+          "max_rise": 372.1828,
+          "min_fall": 316.2861,
+          "min_rise": 298.35022
+        },
+        "clk_t66": {
+          "max_fall": 392.66968,
+          "max_rise": 372.1828,
+          "min_fall": 316.2861,
+          "min_rise": 298.35022
+        },
+        "clk_t67": {
+          "max_fall": 392.66968,
+          "max_rise": 372.1828,
+          "min_fall": 316.2861,
+          "min_rise": 298.35022
+        },
+        "clk_t7": {
+          "max_fall": 392.66968,
+          "max_rise": 372.1828,
+          "min_fall": 316.2861,
+          "min_rise": 298.35022
+        },
+        "clk_t8": {
+          "max_fall": 392.66968,
+          "max_rise": 372.1828,
+          "min_fall": 316.2861,
+          "min_rise": 298.35022
+        },
+        "clk_t9": {
+          "max_fall": 392.66968,
+          "max_rise": 372.1828,
+          "min_fall": 316.2861,
+          "min_rise": 298.35022
+        },
+        "fclk_in_ad_i": {
+          "max_fall": 69.12065,
+          "max_rise": 66.42475,
+          "min_fall": 64.25999,
+          "min_rise": 61.64498
+        },
+        "fclk_in_au_i": {
+          "max_fall": 71.81822,
+          "max_rise": 69.08738,
+          "min_fall": 64.68143,
+          "min_rise": 62.07394
+        },
+        "fclk_in_bd_i": {
+          "max_fall": 70.53247,
+          "max_rise": 67.84641,
+          "min_fall": 64.53748,
+          "min_rise": 61.89992
+        },
+        "fclk_in_bu_i": {
+          "max_fall": 71.95239,
+          "max_rise": 69.22112,
+          "min_fall": 65.67047,
+          "min_rise": 63.06425
+        },
+        "fclk_in_hd_i": {
+          "max_fall": 86.17074,
+          "max_rise": 82.9908,
+          "min_fall": 74.7481,
+          "min_rise": 72.14663
+        },
+        "fclk_in_hu_i": {
+          "max_fall": 84.59561,
+          "max_rise": 81.44888,
+          "min_fall": 74.74771,
+          "min_rise": 72.05899
+        },
+        "fclk_in_x_i": {
+          "max_fall": 125.16371,
+          "max_rise": 119.86916,
+          "min_fall": 100.58598,
+          "min_rise": 96.61023
+        }
+      },
+      "sha256": "1a632f3d7bb91cbc09de7c1630858e37c960ea633e13fb09f84f04d83a55ecaa"
+    },
+    "odb_prefix": "97f5279c",
+    "tt": {
+      "path": "/home/ubuntu/signed-export-1114/s81_head/hd_spn_end__ax_97f5279c01/ot_s81hd_spn_end_strip_tt.lib",
+      "pins": {
+        "clk": {
+          "max_fall": 533.91162,
+          "max_rise": 481.59778,
+          "min_fall": 442.50598,
+          "min_rise": 395.99954
+        },
+        "clk_t1": {
+          "max_fall": 533.91162,
+          "max_rise": 481.59778,
+          "min_fall": 442.50598,
+          "min_rise": 395.99954
+        },
+        "clk_t10": {
+          "max_fall": 533.91162,
+          "max_rise": 481.59778,
+          "min_fall": 442.50598,
+          "min_rise": 395.99954
+        },
+        "clk_t11": {
+          "max_fall": 533.91162,
+          "max_rise": 481.59778,
+          "min_fall": 442.50598,
+          "min_rise": 395.99954
+        },
+        "clk_t12": {
+          "max_fall": 533.91162,
+          "max_rise": 481.59778,
+          "min_fall": 442.50598,
+          "min_rise": 395.99954
+        },
+        "clk_t13": {
+          "max_fall": 533.91162,
+          "max_rise": 481.59778,
+          "min_fall": 442.50598,
+          "min_rise": 395.99954
+        },
+        "clk_t14": {
+          "max_fall": 533.91162,
+          "max_rise": 481.59778,
+          "min_fall": 442.50598,
+          "min_rise": 395.99954
+        },
+        "clk_t15": {
+          "max_fall": 533.91162,
+          "max_rise": 481.59778,
+          "min_fall": 442.50598,
+          "min_rise": 395.99954
+        },
+        "clk_t16": {
+          "max_fall": 533.91162,
+          "max_rise": 481.59778,
+          "min_fall": 442.50598,
+          "min_rise": 395.99954
+        },
+        "clk_t17": {
+          "max_fall": 533.91162,
+          "max_rise": 481.59778,
+          "min_fall": 442.50598,
+          "min_rise": 395.99954
+        },
+        "clk_t18": {
+          "max_fall": 533.91162,
+          "max_rise": 481.59778,
+          "min_fall": 442.50598,
+          "min_rise": 395.99954
+        },
+        "clk_t19": {
+          "max_fall": 533.91162,
+          "max_rise": 481.59778,
+          "min_fall": 442.50598,
+          "min_rise": 395.99954
+        },
+        "clk_t2": {
+          "max_fall": 533.91162,
+          "max_rise": 481.59778,
+          "min_fall": 442.50598,
+          "min_rise": 395.99954
+        },
+        "clk_t20": {
+          "max_fall": 533.91162,
+          "max_rise": 481.59778,
+          "min_fall": 442.50598,
+          "min_rise": 395.99954
+        },
+        "clk_t21": {
+          "max_fall": 533.91162,
+          "max_rise": 481.59778,
+          "min_fall": 442.50598,
+          "min_rise": 395.99954
+        },
+        "clk_t22": {
+          "max_fall": 533.91162,
+          "max_rise": 481.59778,
+          "min_fall": 442.50598,
+          "min_rise": 395.99954
+        },
+        "clk_t23": {
+          "max_fall": 533.91162,
+          "max_rise": 481.59778,
+          "min_fall": 442.50598,
+          "min_rise": 395.99954
+        },
+        "clk_t24": {
+          "max_fall": 533.91162,
+          "max_rise": 481.59778,
+          "min_fall": 442.50598,
+          "min_rise": 395.99954
+        },
+        "clk_t25": {
+          "max_fall": 533.91162,
+          "max_rise": 481.59778,
+          "min_fall": 442.50598,
+          "min_rise": 395.99954
+        },
+        "clk_t26": {
+          "max_fall": 533.91162,
+          "max_rise": 481.59778,
+          "min_fall": 442.50598,
+          "min_rise": 395.99954
+        },
+        "clk_t27": {
+          "max_fall": 533.91162,
+          "max_rise": 481.59778,
+          "min_fall": 442.50598,
+          "min_rise": 395.99954
+        },
+        "clk_t28": {
+          "max_fall": 533.91162,
+          "max_rise": 481.59778,
+          "min_fall": 442.50598,
+          "min_rise": 395.99954
+        },
+        "clk_t29": {
+          "max_fall": 533.91162,
+          "max_rise": 481.59778,
+          "min_fall": 442.50598,
+          "min_rise": 395.99954
+        },
+        "clk_t3": {
+          "max_fall": 533.91162,
+          "max_rise": 481.59778,
+          "min_fall": 442.50598,
+          "min_rise": 395.99954
+        },
+        "clk_t30": {
+          "max_fall": 533.91162,
+          "max_rise": 481.59778,
+          "min_fall": 442.50598,
+          "min_rise": 395.99954
+        },
+        "clk_t31": {
+          "max_fall": 533.91162,
+          "max_rise": 481.59778,
+          "min_fall": 442.50598,
+          "min_rise": 395.99954
+        },
+        "clk_t32": {
+          "max_fall": 533.91162,
+          "max_rise": 481.59778,
+          "min_fall": 442.50598,
+          "min_rise": 395.99954
+        },
+        "clk_t33": {
+          "max_fall": 533.91162,
+          "max_rise": 481.59778,
+          "min_fall": 442.50598,
+          "min_rise": 395.99954
+        },
+        "clk_t34": {
+          "max_fall": 533.91162,
+          "max_rise": 481.59778,
+          "min_fall": 442.50598,
+          "min_rise": 395.99954
+        },
+        "clk_t35": {
+          "max_fall": 533.91162,
+          "max_rise": 481.59778,
+          "min_fall": 442.50598,
+          "min_rise": 395.99954
+        },
+        "clk_t36": {
+          "max_fall": 533.91162,
+          "max_rise": 481.59778,
+          "min_fall": 442.50598,
+          "min_rise": 395.99954
+        },
+        "clk_t37": {
+          "max_fall": 533.91162,
+          "max_rise": 481.59778,
+          "min_fall": 442.50598,
+          "min_rise": 395.99954
+        },
+        "clk_t38": {
+          "max_fall": 533.91162,
+          "max_rise": 481.59778,
+          "min_fall": 442.50598,
+          "min_rise": 395.99954
+        },
+        "clk_t39": {
+          "max_fall": 533.91162,
+          "max_rise": 481.59778,
+          "min_fall": 442.50598,
+          "min_rise": 395.99954
+        },
+        "clk_t4": {
+          "max_fall": 533.91162,
+          "max_rise": 481.59778,
+          "min_fall": 442.50598,
+          "min_rise": 395.99954
+        },
+        "clk_t40": {
+          "max_fall": 533.91162,
+          "max_rise": 481.59778,
+          "min_fall": 442.50598,
+          "min_rise": 395.99954
+        },
+        "clk_t41": {
+          "max_fall": 533.91162,
+          "max_rise": 481.59778,
+          "min_fall": 442.50598,
+          "min_rise": 395.99954
+        },
+        "clk_t42": {
+          "max_fall": 533.91162,
+          "max_rise": 481.59778,
+          "min_fall": 442.50598,
+          "min_rise": 395.99954
+        },
+        "clk_t43": {
+          "max_fall": 533.91162,
+          "max_rise": 481.59778,
+          "min_fall": 442.50598,
+          "min_rise": 395.99954
+        },
+        "clk_t44": {
+          "max_fall": 533.91162,
+          "max_rise": 481.59778,
+          "min_fall": 442.50598,
+          "min_rise": 395.99954
+        },
+        "clk_t45": {
+          "max_fall": 533.91162,
+          "max_rise": 481.59778,
+          "min_fall": 442.50598,
+          "min_rise": 395.99954
+        },
+        "clk_t46": {
+          "max_fall": 533.91162,
+          "max_rise": 481.59778,
+          "min_fall": 442.50598,
+          "min_rise": 395.99954
+        },
+        "clk_t47": {
+          "max_fall": 533.91162,
+          "max_rise": 481.59778,
+          "min_fall": 442.50598,
+          "min_rise": 395.99954
+        },
+        "clk_t48": {
+          "max_fall": 533.91162,
+          "max_rise": 481.59778,
+          "min_fall": 442.50598,
+          "min_rise": 395.99954
+        },
+        "clk_t49": {
+          "max_fall": 533.91162,
+          "max_rise": 481.59778,
+          "min_fall": 442.50598,
+          "min_rise": 395.99954
+        },
+        "clk_t5": {
+          "max_fall": 533.91162,
+          "max_rise": 481.59778,
+          "min_fall": 442.50598,
+          "min_rise": 395.99954
+        },
+        "clk_t50": {
+          "max_fall": 533.91162,
+          "max_rise": 481.59778,
+          "min_fall": 442.50598,
+          "min_rise": 395.99954
+        },
+        "clk_t51": {
+          "max_fall": 533.91162,
+          "max_rise": 481.59778,
+          "min_fall": 442.50598,
+          "min_rise": 395.99954
+        },
+        "clk_t52": {
+          "max_fall": 533.91162,
+          "max_rise": 481.59778,
+          "min_fall": 442.50598,
+          "min_rise": 395.99954
+        },
+        "clk_t53": {
+          "max_fall": 533.91162,
+          "max_rise": 481.59778,
+          "min_fall": 442.50598,
+          "min_rise": 395.99954
+        },
+        "clk_t54": {
+          "max_fall": 533.91162,
+          "max_rise": 481.59778,
+          "min_fall": 442.50598,
+          "min_rise": 395.99954
+        },
+        "clk_t55": {
+          "max_fall": 533.91162,
+          "max_rise": 481.59778,
+          "min_fall": 442.50598,
+          "min_rise": 395.99954
+        },
+        "clk_t56": {
+          "max_fall": 533.91162,
+          "max_rise": 481.59778,
+          "min_fall": 442.50598,
+          "min_rise": 395.99954
+        },
+        "clk_t57": {
+          "max_fall": 533.91162,
+          "max_rise": 481.59778,
+          "min_fall": 442.50598,
+          "min_rise": 395.99954
+        },
+        "clk_t58": {
+          "max_fall": 533.91162,
+          "max_rise": 481.59778,
+          "min_fall": 442.50598,
+          "min_rise": 395.99954
+        },
+        "clk_t59": {
+          "max_fall": 533.91162,
+          "max_rise": 481.59778,
+          "min_fall": 442.50598,
+          "min_rise": 395.99954
+        },
+        "clk_t6": {
+          "max_fall": 533.91162,
+          "max_rise": 481.59778,
+          "min_fall": 442.50598,
+          "min_rise": 395.99954
+        },
+        "clk_t60": {
+          "max_fall": 533.91162,
+          "max_rise": 481.59778,
+          "min_fall": 442.50598,
+          "min_rise": 395.99954
+        },
+        "clk_t61": {
+          "max_fall": 533.91162,
+          "max_rise": 481.59778,
+          "min_fall": 442.50598,
+          "min_rise": 395.99954
+        },
+        "clk_t62": {
+          "max_fall": 533.91162,
+          "max_rise": 481.59778,
+          "min_fall": 442.50598,
+          "min_rise": 395.99954
+        },
+        "clk_t63": {
+          "max_fall": 533.91162,
+          "max_rise": 481.59778,
+          "min_fall": 442.50598,
+          "min_rise": 395.99954
+        },
+        "clk_t64": {
+          "max_fall": 533.91162,
+          "max_rise": 481.59778,
+          "min_fall": 442.50598,
+          "min_rise": 395.99954
+        },
+        "clk_t65": {
+          "max_fall": 533.91162,
+          "max_rise": 481.59778,
+          "min_fall": 442.50598,
+          "min_rise": 395.99954
+        },
+        "clk_t66": {
+          "max_fall": 533.91162,
+          "max_rise": 481.59778,
+          "min_fall": 442.50598,
+          "min_rise": 395.99954
+        },
+        "clk_t67": {
+          "max_fall": 533.91162,
+          "max_rise": 481.59778,
+          "min_fall": 442.50598,
+          "min_rise": 395.99954
+        },
+        "clk_t7": {
+          "max_fall": 533.91162,
+          "max_rise": 481.59778,
+          "min_fall": 442.50598,
+          "min_rise": 395.99954
+        },
+        "clk_t8": {
+          "max_fall": 533.91162,
+          "max_rise": 481.59778,
+          "min_fall": 442.50598,
+          "min_rise": 395.99954
+        },
+        "clk_t9": {
+          "max_fall": 533.91162,
+          "max_rise": 481.59778,
+          "min_fall": 442.50598,
+          "min_rise": 395.99954
+        },
+        "fclk_in_ad_i": {
+          "max_fall": 90.18803,
+          "max_rise": 83.08984,
+          "min_fall": 85.58554,
+          "min_rise": 78.51329
+        },
+        "fclk_in_au_i": {
+          "max_fall": 92.9754,
+          "max_rise": 85.94029,
+          "min_fall": 85.87009,
+          "min_rise": 78.82365
+        },
+        "fclk_in_bd_i": {
+          "max_fall": 91.63531,
+          "max_rise": 84.54961,
+          "min_fall": 85.81281,
+          "min_rise": 78.71738
+        },
+        "fclk_in_bu_i": {
+          "max_fall": 93.09814,
+          "max_rise": 86.07785,
+          "min_fall": 86.97632,
+          "min_rise": 79.94154
+        },
+        "fclk_in_hd_i": {
+          "max_fall": 109.11722,
+          "max_rise": 102.55963,
+          "min_fall": 97.65228,
+          "min_rise": 91.25921
+        },
+        "fclk_in_hu_i": {
+          "max_fall": 107.17727,
+          "max_rise": 100.54686,
+          "min_fall": 97.70568,
+          "min_rise": 91.35751
+        },
+        "fclk_in_x_i": {
+          "max_fall": 156.14476,
+          "max_rise": 146.4632,
+          "min_fall": 130.70378,
+          "min_rise": 121.57331
+        }
+      },
+      "sha256": "4b2610c222bcb0826ecdf62ee1a5233dfab574c5c12da35fa404d3b521a847b9"
+    }
+  },
+  "hd_spn_eshim_rx": {
+    "ff": {
+      "path": "/home/ubuntu/signed-export-1114/s81_head/hd_spn_eshim_rx__ax_37a20c4fb6/ot_s81hd_spn_eshim_rx_ff.lib",
+      "pins": {
+        "clk": {
+          "max_fall": 374.80386,
+          "max_rise": 352.40848,
+          "min_fall": 302.01553,
+          "min_rise": 285.68414
+        },
+        "clk_t1": {
+          "max_fall": 374.80386,
+          "max_rise": 352.40848,
+          "min_fall": 302.01553,
+          "min_rise": 285.68414
+        },
+        "clk_t2": {
+          "max_fall": 374.80386,
+          "max_rise": 352.40848,
+          "min_fall": 302.01553,
+          "min_rise": 285.68414
+        },
+        "clk_t3": {
+          "max_fall": 374.80386,
+          "max_rise": 352.40848,
+          "min_fall": 302.01553,
+          "min_rise": 285.68414
+        },
+        "clk_t4": {
+          "max_fall": 374.80386,
+          "max_rise": 352.40848,
+          "min_fall": 302.01553,
+          "min_rise": 285.68414
+        },
+        "fclk_in_link_i": {
+          "max_fall": 156.55766,
+          "max_rise": 150.50056,
+          "min_fall": 131.85986,
+          "min_rise": 126.66827
+        }
+      },
+      "sha256": "04888d1a61426b17c6c9740367c14561b2f862819ef6239d42592e214b3b8448"
+    },
+    "odb_prefix": "37a20c4f",
+    "tt": {
+      "path": "/home/ubuntu/signed-export-1114/s81_head/hd_spn_eshim_rx__ax_37a20c4fb6/ot_s81hd_spn_eshim_rx_tt.lib",
+      "pins": {
+        "clk": {
+          "max_fall": 495.39871,
+          "max_rise": 449.09052,
+          "min_fall": 418.86884,
+          "min_rise": 379.02106
+        },
+        "clk_t1": {
+          "max_fall": 495.39871,
+          "max_rise": 449.09052,
+          "min_fall": 418.86884,
+          "min_rise": 379.02106
+        },
+        "clk_t2": {
+          "max_fall": 495.39871,
+          "max_rise": 449.09052,
+          "min_fall": 418.86884,
+          "min_rise": 379.02106
+        },
+        "clk_t3": {
+          "max_fall": 495.39871,
+          "max_rise": 449.09052,
+          "min_fall": 418.86884,
+          "min_rise": 379.02106
+        },
+        "clk_t4": {
+          "max_fall": 495.39871,
+          "max_rise": 449.09052,
+          "min_fall": 418.86884,
+          "min_rise": 379.02106
+        },
+        "fclk_in_link_i": {
+          "max_fall": 195.79399,
+          "max_rise": 183.83362,
+          "min_fall": 170.24965,
+          "min_rise": 158.60469
+        }
+      },
+      "sha256": "126a18d4478d0cbe6776786a303096b7fd45953ac4c71f2d1f7864988b73f974"
+    }
+  },
+  "hd_spn_eshim_tx": {
+    "ff": {
+      "path": "/home/ubuntu/signed-export-1114/s81_head/hd_spn_eshim_tx__ax_e430faed25/ot_s81hd_spn_eshim_tx_ff.lib",
+      "pins": {
+        "clk": {
+          "max_fall": 440.68588,
+          "max_rise": 414.02069,
+          "min_fall": 318.3725,
+          "min_rise": 300.26743
+        },
+        "clk_t1": {
+          "max_fall": 440.68588,
+          "max_rise": 414.02069,
+          "min_fall": 318.3725,
+          "min_rise": 300.26743
+        },
+        "clk_t2": {
+          "max_fall": 440.68588,
+          "max_rise": 414.02069,
+          "min_fall": 318.3725,
+          "min_rise": 300.26743
+        },
+        "clk_t3": {
+          "max_fall": 440.68588,
+          "max_rise": 414.02069,
+          "min_fall": 318.3725,
+          "min_rise": 300.26743
+        }
+      },
+      "sha256": "5a1064673195d6eea2aa88bd9c6dde7c83bbb2b4ed9340e33e2e9ae754fe5bb6"
+    },
+    "odb_prefix": "e430faed",
+    "tt": {
+      "path": "/home/ubuntu/signed-export-1114/s81_head/hd_spn_eshim_tx__ax_e430faed25/ot_s81hd_spn_eshim_tx_tt.lib",
+      "pins": {
+        "clk": {
+          "max_fall": 532.44128,
+          "max_rise": 489.41995,
+          "min_fall": 444.75729,
+          "min_rise": 397.96823
+        },
+        "clk_t1": {
+          "max_fall": 532.44128,
+          "max_rise": 489.41995,
+          "min_fall": 444.75729,
+          "min_rise": 397.96823
+        },
+        "clk_t2": {
+          "max_fall": 532.44128,
+          "max_rise": 489.41995,
+          "min_fall": 444.75729,
+          "min_rise": 397.96823
+        },
+        "clk_t3": {
+          "max_fall": 532.44128,
+          "max_rise": 489.41995,
+          "min_fall": 444.75729,
+          "min_rise": 397.96823
+        }
+      },
+      "sha256": "5e1af3203b32c7c3dc196cb761647024d21324cdc90d50775dd323041133ba44"
+    }
+  },
+  "hd_spn_wshim_rx": {
+    "ff": {
+      "path": "/home/ubuntu/signed-export-1114/s81_head/hd_spn_wshim_rx__ax_a5ea4f0eb4/ot_s81hd_spn_wshim_rx_ff.lib",
+      "pins": {
+        "clk": {
+          "max_fall": 373.78345,
+          "max_rise": 352.59735,
+          "min_fall": 314.95361,
+          "min_rise": 297.15387
+        },
+        "clk_t1": {
+          "max_fall": 373.78345,
+          "max_rise": 352.59735,
+          "min_fall": 314.95361,
+          "min_rise": 297.15387
+        },
+        "clk_t10": {
+          "max_fall": 373.78345,
+          "max_rise": 352.59735,
+          "min_fall": 314.95361,
+          "min_rise": 297.15387
+        },
+        "clk_t11": {
+          "max_fall": 373.78345,
+          "max_rise": 352.59735,
+          "min_fall": 314.95361,
+          "min_rise": 297.15387
+        },
+        "clk_t12": {
+          "max_fall": 373.78345,
+          "max_rise": 352.59735,
+          "min_fall": 314.95361,
+          "min_rise": 297.15387
+        },
+        "clk_t13": {
+          "max_fall": 373.78345,
+          "max_rise": 352.59735,
+          "min_fall": 314.95361,
+          "min_rise": 297.15387
+        },
+        "clk_t14": {
+          "max_fall": 373.78345,
+          "max_rise": 352.59735,
+          "min_fall": 314.95361,
+          "min_rise": 297.15387
+        },
+        "clk_t15": {
+          "max_fall": 373.78345,
+          "max_rise": 352.59735,
+          "min_fall": 314.95361,
+          "min_rise": 297.15387
+        },
+        "clk_t16": {
+          "max_fall": 373.78345,
+          "max_rise": 352.59735,
+          "min_fall": 314.95361,
+          "min_rise": 297.15387
+        },
+        "clk_t2": {
+          "max_fall": 373.78345,
+          "max_rise": 352.59735,
+          "min_fall": 314.95361,
+          "min_rise": 297.15387
+        },
+        "clk_t3": {
+          "max_fall": 373.78345,
+          "max_rise": 352.59735,
+          "min_fall": 314.95361,
+          "min_rise": 297.15387
+        },
+        "clk_t4": {
+          "max_fall": 373.78345,
+          "max_rise": 352.59735,
+          "min_fall": 314.95361,
+          "min_rise": 297.15387
+        },
+        "clk_t5": {
+          "max_fall": 373.78345,
+          "max_rise": 352.59735,
+          "min_fall": 314.95361,
+          "min_rise": 297.15387
+        },
+        "clk_t6": {
+          "max_fall": 373.78345,
+          "max_rise": 352.59735,
+          "min_fall": 314.95361,
+          "min_rise": 297.15387
+        },
+        "clk_t7": {
+          "max_fall": 373.78345,
+          "max_rise": 352.59735,
+          "min_fall": 314.95361,
+          "min_rise": 297.15387
+        },
+        "clk_t8": {
+          "max_fall": 373.78345,
+          "max_rise": 352.59735,
+          "min_fall": 314.95361,
+          "min_rise": 297.15387
+        },
+        "clk_t9": {
+          "max_fall": 373.78345,
+          "max_rise": 352.59735,
+          "min_fall": 314.95361,
+          "min_rise": 297.15387
+        },
+        "fclk_in_link_i": {
+          "max_fall": 154.11034,
+          "max_rise": 146.43285,
+          "min_fall": 107.64356,
+          "min_rise": 103.53291
+        }
+      },
+      "sha256": "609b44095afb3d7825180edac8f1d941df6b11abd6612479d8009c37cc58a305"
+    },
+    "odb_prefix": "a5ea4f0e",
+    "tt": {
+      "path": "/home/ubuntu/signed-export-1114/s81_head/hd_spn_wshim_rx__ax_a5ea4f0eb4/ot_s81hd_spn_wshim_rx_tt.lib",
+      "pins": {
+        "clk": {
+          "max_fall": 522.96948,
+          "max_rise": 467.2724,
+          "min_fall": 433.42786,
+          "min_rise": 388.98856
+        },
+        "clk_t1": {
+          "max_fall": 522.96948,
+          "max_rise": 467.2724,
+          "min_fall": 433.42786,
+          "min_rise": 388.98856
+        },
+        "clk_t10": {
+          "max_fall": 522.96948,
+          "max_rise": 467.2724,
+          "min_fall": 433.42786,
+          "min_rise": 388.98856
+        },
+        "clk_t11": {
+          "max_fall": 522.96948,
+          "max_rise": 467.2724,
+          "min_fall": 433.42786,
+          "min_rise": 388.98856
+        },
+        "clk_t12": {
+          "max_fall": 522.96948,
+          "max_rise": 467.2724,
+          "min_fall": 433.42786,
+          "min_rise": 388.98856
+        },
+        "clk_t13": {
+          "max_fall": 522.96948,
+          "max_rise": 467.2724,
+          "min_fall": 433.42786,
+          "min_rise": 388.98856
+        },
+        "clk_t14": {
+          "max_fall": 522.96948,
+          "max_rise": 467.2724,
+          "min_fall": 433.42786,
+          "min_rise": 388.98856
+        },
+        "clk_t15": {
+          "max_fall": 522.96948,
+          "max_rise": 467.2724,
+          "min_fall": 433.42786,
+          "min_rise": 388.98856
+        },
+        "clk_t16": {
+          "max_fall": 522.96948,
+          "max_rise": 467.2724,
+          "min_fall": 433.42786,
+          "min_rise": 388.98856
+        },
+        "clk_t2": {
+          "max_fall": 522.96948,
+          "max_rise": 467.2724,
+          "min_fall": 433.42786,
+          "min_rise": 388.98856
+        },
+        "clk_t3": {
+          "max_fall": 522.96948,
+          "max_rise": 467.2724,
+          "min_fall": 433.42786,
+          "min_rise": 388.98856
+        },
+        "clk_t4": {
+          "max_fall": 522.96948,
+          "max_rise": 467.2724,
+          "min_fall": 433.42786,
+          "min_rise": 388.98856
+        },
+        "clk_t5": {
+          "max_fall": 522.96948,
+          "max_rise": 467.2724,
+          "min_fall": 433.42786,
+          "min_rise": 388.98856
+        },
+        "clk_t6": {
+          "max_fall": 522.96948,
+          "max_rise": 467.2724,
+          "min_fall": 433.42786,
+          "min_rise": 388.98856
+        },
+        "clk_t7": {
+          "max_fall": 522.96948,
+          "max_rise": 467.2724,
+          "min_fall": 433.42786,
+          "min_rise": 388.98856
+        },
+        "clk_t8": {
+          "max_fall": 522.96948,
+          "max_rise": 467.2724,
+          "min_fall": 433.42786,
+          "min_rise": 388.98856
+        },
+        "clk_t9": {
+          "max_fall": 522.96948,
+          "max_rise": 467.2724,
+          "min_fall": 433.42786,
+          "min_rise": 388.98856
+        },
+        "fclk_in_link_i": {
+          "max_fall": 186.05634,
+          "max_rise": 174.00589,
+          "min_fall": 138.33801,
+          "min_rise": 129.28654
+        }
+      },
+      "sha256": "da0d64a893305d1f2707f0c70e5efb5aafbc0b012b92aad5e8c025ad5cddb09d"
+    }
+  },
+  "hd_spn_wshim_tx": {
+    "ff": {
+      "path": "/home/ubuntu/signed-export-1114/s81_head/hd_spn_wshim_tx__ax_6123686adf/ot_s81hd_spn_wshim_tx_ff.lib",
+      "pins": {
+        "clk": {
+          "max_fall": 372.47137,
+          "max_rise": 351.91919,
+          "min_fall": 319.19189,
+          "min_rise": 302.66235
+        },
+        "clk_t1": {
+          "max_fall": 372.47137,
+          "max_rise": 351.91919,
+          "min_fall": 319.19189,
+          "min_rise": 302.66235
+        },
+        "clk_t2": {
+          "max_fall": 372.47137,
+          "max_rise": 351.91919,
+          "min_fall": 319.19189,
+          "min_rise": 302.66235
+        },
+        "clk_t3": {
+          "max_fall": 372.47137,
+          "max_rise": 351.91919,
+          "min_fall": 319.19189,
+          "min_rise": 302.66235
+        },
+        "clk_t4": {
+          "max_fall": 372.47137,
+          "max_rise": 351.91919,
+          "min_fall": 319.19189,
+          "min_rise": 302.66235
+        },
+        "clk_t5": {
+          "max_fall": 372.47137,
+          "max_rise": 351.91919,
+          "min_fall": 319.19189,
+          "min_rise": 302.66235
+        },
+        "clk_t6": {
+          "max_fall": 372.47137,
+          "max_rise": 351.91919,
+          "min_fall": 319.19189,
+          "min_rise": 302.66235
+        },
+        "clk_t7": {
+          "max_fall": 372.47137,
+          "max_rise": 351.91919,
+          "min_fall": 319.19189,
+          "min_rise": 302.66235
+        }
+      },
+      "sha256": "048d69f808d1252c76afac0ee8a6607ea153fcfad74ce8eda5a2e11ca072ef87"
+    },
+    "odb_prefix": "6123686a",
+    "tt": {
+      "path": "/home/ubuntu/signed-export-1114/s81_head/hd_spn_wshim_tx__ax_6123686adf/ot_s81hd_spn_wshim_tx_tt.lib",
+      "pins": {
+        "clk": {
+          "max_fall": 498.77863,
+          "max_rise": 446.92395,
+          "min_fall": 434.05496,
+          "min_rise": 393.71582
+        },
+        "clk_t1": {
+          "max_fall": 498.77863,
+          "max_rise": 446.92395,
+          "min_fall": 434.05496,
+          "min_rise": 393.71582
+        },
+        "clk_t2": {
+          "max_fall": 498.77863,
+          "max_rise": 446.92395,
+          "min_fall": 434.05496,
+          "min_rise": 393.71582
+        },
+        "clk_t3": {
+          "max_fall": 498.77863,
+          "max_rise": 446.92395,
+          "min_fall": 434.05496,
+          "min_rise": 393.71582
+        },
+        "clk_t4": {
+          "max_fall": 498.77863,
+          "max_rise": 446.92395,
+          "min_fall": 434.05496,
+          "min_rise": 393.71582
+        },
+        "clk_t5": {
+          "max_fall": 498.77863,
+          "max_rise": 446.92395,
+          "min_fall": 434.05496,
+          "min_rise": 393.71582
+        },
+        "clk_t6": {
+          "max_fall": 498.77863,
+          "max_rise": 446.92395,
+          "min_fall": 434.05496,
+          "min_rise": 393.71582
+        },
+        "clk_t7": {
+          "max_fall": 498.77863,
+          "max_rise": 446.92395,
+          "min_fall": 434.05496,
+          "min_rise": 393.71582
+        }
+      },
+      "sha256": "740adddbe90fa7e0dc6857da031e4d1153d738ad54de7a70db875f4afcc2a8a3"
+    }
+  },
+  "hd_st_k5": {
+    "ff": {
+      "path": "/home/ubuntu/signed-export-1114/s81_head/hd_st_k5__ax_db22e890b4/ot_s81hd_st_k5_ff.lib",
+      "pins": {
+        "clk": {
+          "max_fall": 395.82855,
+          "max_rise": 377.02731,
+          "min_fall": 303.49866,
+          "min_rise": 287.11734
+        },
+        "clk_t1": {
+          "max_fall": 395.82855,
+          "max_rise": 377.02731,
+          "min_fall": 303.49866,
+          "min_rise": 287.11734
+        },
+        "clk_t10": {
+          "max_fall": 395.82855,
+          "max_rise": 377.02731,
+          "min_fall": 303.49866,
+          "min_rise": 287.11734
+        },
+        "clk_t11": {
+          "max_fall": 395.82855,
+          "max_rise": 377.02731,
+          "min_fall": 303.49866,
+          "min_rise": 287.11734
+        },
+        "clk_t12": {
+          "max_fall": 395.82855,
+          "max_rise": 377.02731,
+          "min_fall": 303.49866,
+          "min_rise": 287.11734
+        },
+        "clk_t13": {
+          "max_fall": 395.82855,
+          "max_rise": 377.02731,
+          "min_fall": 303.49866,
+          "min_rise": 287.11734
+        },
+        "clk_t14": {
+          "max_fall": 395.82855,
+          "max_rise": 377.02731,
+          "min_fall": 303.49866,
+          "min_rise": 287.11734
+        },
+        "clk_t15": {
+          "max_fall": 395.82855,
+          "max_rise": 377.02731,
+          "min_fall": 303.49866,
+          "min_rise": 287.11734
+        },
+        "clk_t16": {
+          "max_fall": 395.82855,
+          "max_rise": 377.02731,
+          "min_fall": 303.49866,
+          "min_rise": 287.11734
+        },
+        "clk_t17": {
+          "max_fall": 395.82855,
+          "max_rise": 377.02731,
+          "min_fall": 303.49866,
+          "min_rise": 287.11734
+        },
+        "clk_t18": {
+          "max_fall": 395.82855,
+          "max_rise": 377.02731,
+          "min_fall": 303.49866,
+          "min_rise": 287.11734
+        },
+        "clk_t19": {
+          "max_fall": 395.82855,
+          "max_rise": 377.02731,
+          "min_fall": 303.49866,
+          "min_rise": 287.11734
+        },
+        "clk_t2": {
+          "max_fall": 395.82855,
+          "max_rise": 377.02731,
+          "min_fall": 303.49866,
+          "min_rise": 287.11734
+        },
+        "clk_t20": {
+          "max_fall": 395.82855,
+          "max_rise": 377.02731,
+          "min_fall": 303.49866,
+          "min_rise": 287.11734
+        },
+        "clk_t21": {
+          "max_fall": 395.82855,
+          "max_rise": 377.02731,
+          "min_fall": 303.49866,
+          "min_rise": 287.11734
+        },
+        "clk_t22": {
+          "max_fall": 395.82855,
+          "max_rise": 377.02731,
+          "min_fall": 303.49866,
+          "min_rise": 287.11734
+        },
+        "clk_t23": {
+          "max_fall": 395.82855,
+          "max_rise": 377.02731,
+          "min_fall": 303.49866,
+          "min_rise": 287.11734
+        },
+        "clk_t24": {
+          "max_fall": 395.82855,
+          "max_rise": 377.02731,
+          "min_fall": 303.49866,
+          "min_rise": 287.11734
+        },
+        "clk_t25": {
+          "max_fall": 395.82855,
+          "max_rise": 377.02731,
+          "min_fall": 303.49866,
+          "min_rise": 287.11734
+        },
+        "clk_t26": {
+          "max_fall": 395.82855,
+          "max_rise": 377.02731,
+          "min_fall": 303.49866,
+          "min_rise": 287.11734
+        },
+        "clk_t27": {
+          "max_fall": 395.82855,
+          "max_rise": 377.02731,
+          "min_fall": 303.49866,
+          "min_rise": 287.11734
+        },
+        "clk_t28": {
+          "max_fall": 395.82855,
+          "max_rise": 377.02731,
+          "min_fall": 303.49866,
+          "min_rise": 287.11734
+        },
+        "clk_t29": {
+          "max_fall": 395.82855,
+          "max_rise": 377.02731,
+          "min_fall": 303.49866,
+          "min_rise": 287.11734
+        },
+        "clk_t3": {
+          "max_fall": 395.82855,
+          "max_rise": 377.02731,
+          "min_fall": 303.49866,
+          "min_rise": 287.11734
+        },
+        "clk_t30": {
+          "max_fall": 395.82855,
+          "max_rise": 377.02731,
+          "min_fall": 303.49866,
+          "min_rise": 287.11734
+        },
+        "clk_t31": {
+          "max_fall": 395.82855,
+          "max_rise": 377.02731,
+          "min_fall": 303.49866,
+          "min_rise": 287.11734
+        },
+        "clk_t32": {
+          "max_fall": 395.82855,
+          "max_rise": 377.02731,
+          "min_fall": 303.49866,
+          "min_rise": 287.11734
+        },
+        "clk_t33": {
+          "max_fall": 395.82855,
+          "max_rise": 377.02731,
+          "min_fall": 303.49866,
+          "min_rise": 287.11734
+        },
+        "clk_t34": {
+          "max_fall": 395.82855,
+          "max_rise": 377.02731,
+          "min_fall": 303.49866,
+          "min_rise": 287.11734
+        },
+        "clk_t35": {
+          "max_fall": 395.82855,
+          "max_rise": 377.02731,
+          "min_fall": 303.49866,
+          "min_rise": 287.11734
+        },
+        "clk_t4": {
+          "max_fall": 395.82855,
+          "max_rise": 377.02731,
+          "min_fall": 303.49866,
+          "min_rise": 287.11734
+        },
+        "clk_t5": {
+          "max_fall": 395.82855,
+          "max_rise": 377.02731,
+          "min_fall": 303.49866,
+          "min_rise": 287.11734
+        },
+        "clk_t6": {
+          "max_fall": 395.82855,
+          "max_rise": 377.02731,
+          "min_fall": 303.49866,
+          "min_rise": 287.11734
+        },
+        "clk_t7": {
+          "max_fall": 395.82855,
+          "max_rise": 377.02731,
+          "min_fall": 303.49866,
+          "min_rise": 287.11734
+        },
+        "clk_t8": {
+          "max_fall": 395.82855,
+          "max_rise": 377.02731,
+          "min_fall": 303.49866,
+          "min_rise": 287.11734
+        },
+        "clk_t9": {
+          "max_fall": 395.82855,
+          "max_rise": 377.02731,
+          "min_fall": 303.49866,
+          "min_rise": 287.11734
+        },
+        "fclk_in_d_i": {
+          "max_fall": 124.77652,
+          "max_rise": 119.52563,
+          "min_fall": 101.38529,
+          "min_rise": 97.67805
+        },
+        "fclk_in_rx_i": {
+          "max_fall": 72.31921,
+          "max_rise": 69.57516,
+          "min_fall": 65.75729,
+          "min_rise": 63.22248
+        },
+        "fclk_in_tx_i": {
+          "max_fall": 71.98403,
+          "max_rise": 69.26176,
+          "min_fall": 66.45972,
+          "min_rise": 63.85648
+        },
+        "fclk_in_u_i": {
+          "max_fall": 129.80583,
+          "max_rise": 124.13674,
+          "min_fall": 101.269,
+          "min_rise": 97.36357
+        }
+      },
+      "sha256": "8f749043ee17cdf69459f471d285e61e463b7c8a34297c92f37128b31157ecfc"
+    },
+    "odb_prefix": "db22e890",
+    "tt": {
+      "path": "/home/ubuntu/signed-export-1114/s81_head/hd_st_k5__ax_db22e890b4/ot_s81hd_st_k5_tt.lib",
+      "pins": {
+        "clk": {
+          "max_fall": 523.43945,
+          "max_rise": 476.96652,
+          "min_fall": 409.67514,
+          "min_rise": 371.22766
+        },
+        "clk_t1": {
+          "max_fall": 523.43945,
+          "max_rise": 476.96652,
+          "min_fall": 409.67514,
+          "min_rise": 371.22766
+        },
+        "clk_t10": {
+          "max_fall": 523.43945,
+          "max_rise": 476.96652,
+          "min_fall": 409.67514,
+          "min_rise": 371.22766
+        },
+        "clk_t11": {
+          "max_fall": 523.43945,
+          "max_rise": 476.96652,
+          "min_fall": 409.67514,
+          "min_rise": 371.22766
+        },
+        "clk_t12": {
+          "max_fall": 523.43945,
+          "max_rise": 476.96652,
+          "min_fall": 409.67514,
+          "min_rise": 371.22766
+        },
+        "clk_t13": {
+          "max_fall": 523.43945,
+          "max_rise": 476.96652,
+          "min_fall": 409.67514,
+          "min_rise": 371.22766
+        },
+        "clk_t14": {
+          "max_fall": 523.43945,
+          "max_rise": 476.96652,
+          "min_fall": 409.67514,
+          "min_rise": 371.22766
+        },
+        "clk_t15": {
+          "max_fall": 523.43945,
+          "max_rise": 476.96652,
+          "min_fall": 409.67514,
+          "min_rise": 371.22766
+        },
+        "clk_t16": {
+          "max_fall": 523.43945,
+          "max_rise": 476.96652,
+          "min_fall": 409.67514,
+          "min_rise": 371.22766
+        },
+        "clk_t17": {
+          "max_fall": 523.43945,
+          "max_rise": 476.96652,
+          "min_fall": 409.67514,
+          "min_rise": 371.22766
+        },
+        "clk_t18": {
+          "max_fall": 523.43945,
+          "max_rise": 476.96652,
+          "min_fall": 409.67514,
+          "min_rise": 371.22766
+        },
+        "clk_t19": {
+          "max_fall": 523.43945,
+          "max_rise": 476.96652,
+          "min_fall": 409.67514,
+          "min_rise": 371.22766
+        },
+        "clk_t2": {
+          "max_fall": 523.43945,
+          "max_rise": 476.96652,
+          "min_fall": 409.67514,
+          "min_rise": 371.22766
+        },
+        "clk_t20": {
+          "max_fall": 523.43945,
+          "max_rise": 476.96652,
+          "min_fall": 409.67514,
+          "min_rise": 371.22766
+        },
+        "clk_t21": {
+          "max_fall": 523.43945,
+          "max_rise": 476.96652,
+          "min_fall": 409.67514,
+          "min_rise": 371.22766
+        },
+        "clk_t22": {
+          "max_fall": 523.43945,
+          "max_rise": 476.96652,
+          "min_fall": 409.67514,
+          "min_rise": 371.22766
+        },
+        "clk_t23": {
+          "max_fall": 523.43945,
+          "max_rise": 476.96652,
+          "min_fall": 409.67514,
+          "min_rise": 371.22766
+        },
+        "clk_t24": {
+          "max_fall": 523.43945,
+          "max_rise": 476.96652,
+          "min_fall": 409.67514,
+          "min_rise": 371.22766
+        },
+        "clk_t25": {
+          "max_fall": 523.43945,
+          "max_rise": 476.96652,
+          "min_fall": 409.67514,
+          "min_rise": 371.22766
+        },
+        "clk_t26": {
+          "max_fall": 523.43945,
+          "max_rise": 476.96652,
+          "min_fall": 409.67514,
+          "min_rise": 371.22766
+        },
+        "clk_t27": {
+          "max_fall": 523.43945,
+          "max_rise": 476.96652,
+          "min_fall": 409.67514,
+          "min_rise": 371.22766
+        },
+        "clk_t28": {
+          "max_fall": 523.43945,
+          "max_rise": 476.96652,
+          "min_fall": 409.67514,
+          "min_rise": 371.22766
+        },
+        "clk_t29": {
+          "max_fall": 523.43945,
+          "max_rise": 476.96652,
+          "min_fall": 409.67514,
+          "min_rise": 371.22766
+        },
+        "clk_t3": {
+          "max_fall": 523.43945,
+          "max_rise": 476.96652,
+          "min_fall": 409.67514,
+          "min_rise": 371.22766
+        },
+        "clk_t30": {
+          "max_fall": 523.43945,
+          "max_rise": 476.96652,
+          "min_fall": 409.67514,
+          "min_rise": 371.22766
+        },
+        "clk_t31": {
+          "max_fall": 523.43945,
+          "max_rise": 476.96652,
+          "min_fall": 409.67514,
+          "min_rise": 371.22766
+        },
+        "clk_t32": {
+          "max_fall": 523.43945,
+          "max_rise": 476.96652,
+          "min_fall": 409.67514,
+          "min_rise": 371.22766
+        },
+        "clk_t33": {
+          "max_fall": 523.43945,
+          "max_rise": 476.96652,
+          "min_fall": 409.67514,
+          "min_rise": 371.22766
+        },
+        "clk_t34": {
+          "max_fall": 523.43945,
+          "max_rise": 476.96652,
+          "min_fall": 409.67514,
+          "min_rise": 371.22766
+        },
+        "clk_t35": {
+          "max_fall": 523.43945,
+          "max_rise": 476.96652,
+          "min_fall": 409.67514,
+          "min_rise": 371.22766
+        },
+        "clk_t4": {
+          "max_fall": 523.43945,
+          "max_rise": 476.96652,
+          "min_fall": 409.67514,
+          "min_rise": 371.22766
+        },
+        "clk_t5": {
+          "max_fall": 523.43945,
+          "max_rise": 476.96652,
+          "min_fall": 409.67514,
+          "min_rise": 371.22766
+        },
+        "clk_t6": {
+          "max_fall": 523.43945,
+          "max_rise": 476.96652,
+          "min_fall": 409.67514,
+          "min_rise": 371.22766
+        },
+        "clk_t7": {
+          "max_fall": 523.43945,
+          "max_rise": 476.96652,
+          "min_fall": 409.67514,
+          "min_rise": 371.22766
+        },
+        "clk_t8": {
+          "max_fall": 523.43945,
+          "max_rise": 476.96652,
+          "min_fall": 409.67514,
+          "min_rise": 371.22766
+        },
+        "clk_t9": {
+          "max_fall": 523.43945,
+          "max_rise": 476.96652,
+          "min_fall": 409.67514,
+          "min_rise": 371.22766
+        },
+        "fclk_in_d_i": {
+          "max_fall": 155.15483,
+          "max_rise": 145.33369,
+          "min_fall": 131.82506,
+          "min_rise": 123.06173
+        },
+        "fclk_in_rx_i": {
+          "max_fall": 93.6814,
+          "max_rise": 86.67727,
+          "min_fall": 87.3075,
+          "min_rise": 80.47866
+        },
+        "fclk_in_tx_i": {
+          "max_fall": 93.24052,
+          "max_rise": 86.30977,
+          "min_fall": 88.15021,
+          "min_rise": 81.29093
+        },
+        "fclk_in_u_i": {
+          "max_fall": 159.94667,
+          "max_rise": 149.77159,
+          "min_fall": 131.71719,
+          "min_rise": 122.72988
+        }
+      },
+      "sha256": "e3d9d8531654546e0919405bf39a7797211ed25ff6d75a3097b3d85cd5e52cab"
+    }
+  },
+  "hd_st_m": {
+    "ff": {
+      "path": "/home/ubuntu/signed-export-1114/s81_head/hd_st_m__ax_39faa3b05f/ot_s81hd_st_m_ff.lib",
+      "pins": {
+        "clk": {
+          "max_fall": 384.63583,
+          "max_rise": 365.20612,
+          "min_fall": 315.13242,
+          "min_rise": 298.35107
+        },
+        "clk_t1": {
+          "max_fall": 384.63583,
+          "max_rise": 365.20612,
+          "min_fall": 315.13242,
+          "min_rise": 298.35107
+        },
+        "clk_t2": {
+          "max_fall": 384.63583,
+          "max_rise": 365.20612,
+          "min_fall": 315.13242,
+          "min_rise": 298.35107
+        },
+        "clk_t3": {
+          "max_fall": 384.63583,
+          "max_rise": 365.20612,
+          "min_fall": 315.13242,
+          "min_rise": 298.35107
+        },
+        "clk_t4": {
+          "max_fall": 384.63583,
+          "max_rise": 365.20612,
+          "min_fall": 315.13242,
+          "min_rise": 298.35107
+        },
+        "clk_t5": {
+          "max_fall": 384.63583,
+          "max_rise": 365.20612,
+          "min_fall": 315.13242,
+          "min_rise": 298.35107
+        },
+        "clk_t6": {
+          "max_fall": 384.63583,
+          "max_rise": 365.20612,
+          "min_fall": 315.13242,
+          "min_rise": 298.35107
+        },
+        "fclk_in_rx_i": {
+          "max_fall": 70.92271,
+          "max_rise": 68.11037,
+          "min_fall": 66.00587,
+          "min_rise": 63.30855
+        },
+        "fclk_in_tx_i": {
+          "max_fall": 70.17686,
+          "max_rise": 67.58157,
+          "min_fall": 65.22582,
+          "min_rise": 62.64137
+        }
+      },
+      "sha256": "84c20c1ed464448d9ba6f3173c5b953998693049c675468d8e8f3a51cd632538"
+    },
+    "odb_prefix": "39faa3b0",
+    "tt": {
+      "path": "/home/ubuntu/signed-export-1114/s81_head/hd_st_m__ax_39faa3b05f/ot_s81hd_st_m_tt.lib",
+      "pins": {
+        "clk": {
+          "max_fall": 518.96204,
+          "max_rise": 470.14676,
+          "min_fall": 430.64453,
+          "min_rise": 390.63666
+        },
+        "clk_t1": {
+          "max_fall": 518.96204,
+          "max_rise": 470.14676,
+          "min_fall": 430.64453,
+          "min_rise": 390.63666
+        },
+        "clk_t2": {
+          "max_fall": 518.96204,
+          "max_rise": 470.14676,
+          "min_fall": 430.64453,
+          "min_rise": 390.63666
+        },
+        "clk_t3": {
+          "max_fall": 518.96204,
+          "max_rise": 470.14676,
+          "min_fall": 430.64453,
+          "min_rise": 390.63666
+        },
+        "clk_t4": {
+          "max_fall": 518.96204,
+          "max_rise": 470.14676,
+          "min_fall": 430.64453,
+          "min_rise": 390.63666
+        },
+        "clk_t5": {
+          "max_fall": 518.96204,
+          "max_rise": 470.14676,
+          "min_fall": 430.64453,
+          "min_rise": 390.63666
+        },
+        "clk_t6": {
+          "max_fall": 518.96204,
+          "max_rise": 470.14676,
+          "min_fall": 430.64453,
+          "min_rise": 390.63666
+        },
+        "fclk_in_rx_i": {
+          "max_fall": 91.83771,
+          "max_rise": 84.6897,
+          "min_fall": 87.0703,
+          "min_rise": 79.97854
+        },
+        "fclk_in_tx_i": {
+          "max_fall": 91.46417,
+          "max_rise": 84.52368,
+          "min_fall": 86.5209,
+          "min_rise": 79.57032
+        }
+      },
+      "sha256": "a2ebd081df5b0bfdfb4208d3c49e5f08a6163a191a15208242e46586e6c8067b"
+    }
+  },
+  "hd_st_n3_transit": {
+    "ff": {
+      "path": "/home/ubuntu/signed-export-1114/s81_head/hd_st_n3_transit__ax_1835e54c14/ot_s81hd_st_n3_transit_ff.lib",
+      "pins": {
+        "clk": {
+          "max_fall": 395.37988,
+          "max_rise": 372.85904,
+          "min_fall": 314.54462,
+          "min_rise": 297.34229
+        },
+        "clk_t1": {
+          "max_fall": 395.37988,
+          "max_rise": 372.85904,
+          "min_fall": 314.54462,
+          "min_rise": 297.34229
+        },
+        "clk_t10": {
+          "max_fall": 395.37988,
+          "max_rise": 372.85904,
+          "min_fall": 314.54462,
+          "min_rise": 297.34229
+        },
+        "clk_t11": {
+          "max_fall": 395.37988,
+          "max_rise": 372.85904,
+          "min_fall": 314.54462,
+          "min_rise": 297.34229
+        },
+        "clk_t12": {
+          "max_fall": 395.37988,
+          "max_rise": 372.85904,
+          "min_fall": 314.54462,
+          "min_rise": 297.34229
+        },
+        "clk_t13": {
+          "max_fall": 395.37988,
+          "max_rise": 372.85904,
+          "min_fall": 314.54462,
+          "min_rise": 297.34229
+        },
+        "clk_t14": {
+          "max_fall": 395.37988,
+          "max_rise": 372.85904,
+          "min_fall": 314.54462,
+          "min_rise": 297.34229
+        },
+        "clk_t2": {
+          "max_fall": 395.37988,
+          "max_rise": 372.85904,
+          "min_fall": 314.54462,
+          "min_rise": 297.34229
+        },
+        "clk_t3": {
+          "max_fall": 395.37988,
+          "max_rise": 372.85904,
+          "min_fall": 314.54462,
+          "min_rise": 297.34229
+        },
+        "clk_t4": {
+          "max_fall": 395.37988,
+          "max_rise": 372.85904,
+          "min_fall": 314.54462,
+          "min_rise": 297.34229
+        },
+        "clk_t5": {
+          "max_fall": 395.37988,
+          "max_rise": 372.85904,
+          "min_fall": 314.54462,
+          "min_rise": 297.34229
+        },
+        "clk_t6": {
+          "max_fall": 395.37988,
+          "max_rise": 372.85904,
+          "min_fall": 314.54462,
+          "min_rise": 297.34229
+        },
+        "clk_t7": {
+          "max_fall": 395.37988,
+          "max_rise": 372.85904,
+          "min_fall": 314.54462,
+          "min_rise": 297.34229
+        },
+        "clk_t8": {
+          "max_fall": 395.37988,
+          "max_rise": 372.85904,
+          "min_fall": 314.54462,
+          "min_rise": 297.34229
+        },
+        "clk_t9": {
+          "max_fall": 395.37988,
+          "max_rise": 372.85904,
+          "min_fall": 314.54462,
+          "min_rise": 297.34229
+        },
+        "fclk_in_d2_i": {
+          "max_fall": 122.41286,
+          "max_rise": 117.11858,
+          "min_fall": 98.28882,
+          "min_rise": 94.62767
+        },
+        "fclk_in_u2_i": {
+          "max_fall": 118.93447,
+          "max_rise": 114.17022,
+          "min_fall": 98.35982,
+          "min_rise": 94.642
+        }
+      },
+      "sha256": "d752c0143a460d4603b13d2860751176018806fc566a9787976088ec793372e9"
+    },
+    "odb_prefix": "1835e54c",
+    "tt": {
+      "path": "/home/ubuntu/signed-export-1114/s81_head/hd_st_n3_transit__ax_1835e54c14/ot_s81hd_st_n3_transit_tt.lib",
+      "pins": {
+        "clk": {
+          "max_fall": 531.66412,
+          "max_rise": 477.74011,
+          "min_fall": 427.11868,
+          "min_rise": 386.06152
+        },
+        "clk_t1": {
+          "max_fall": 531.66412,
+          "max_rise": 477.74011,
+          "min_fall": 427.11868,
+          "min_rise": 386.06152
+        },
+        "clk_t10": {
+          "max_fall": 531.66412,
+          "max_rise": 477.74011,
+          "min_fall": 427.11868,
+          "min_rise": 386.06152
+        },
+        "clk_t11": {
+          "max_fall": 531.66412,
+          "max_rise": 477.74011,
+          "min_fall": 427.11868,
+          "min_rise": 386.06152
+        },
+        "clk_t12": {
+          "max_fall": 531.66412,
+          "max_rise": 477.74011,
+          "min_fall": 427.11868,
+          "min_rise": 386.06152
+        },
+        "clk_t13": {
+          "max_fall": 531.66412,
+          "max_rise": 477.74011,
+          "min_fall": 427.11868,
+          "min_rise": 386.06152
+        },
+        "clk_t14": {
+          "max_fall": 531.66412,
+          "max_rise": 477.74011,
+          "min_fall": 427.11868,
+          "min_rise": 386.06152
+        },
+        "clk_t2": {
+          "max_fall": 531.66412,
+          "max_rise": 477.74011,
+          "min_fall": 427.11868,
+          "min_rise": 386.06152
+        },
+        "clk_t3": {
+          "max_fall": 531.66412,
+          "max_rise": 477.74011,
+          "min_fall": 427.11868,
+          "min_rise": 386.06152
+        },
+        "clk_t4": {
+          "max_fall": 531.66412,
+          "max_rise": 477.74011,
+          "min_fall": 427.11868,
+          "min_rise": 386.06152
+        },
+        "clk_t5": {
+          "max_fall": 531.66412,
+          "max_rise": 477.74011,
+          "min_fall": 427.11868,
+          "min_rise": 386.06152
+        },
+        "clk_t6": {
+          "max_fall": 531.66412,
+          "max_rise": 477.74011,
+          "min_fall": 427.11868,
+          "min_rise": 386.06152
+        },
+        "clk_t7": {
+          "max_fall": 531.66412,
+          "max_rise": 477.74011,
+          "min_fall": 427.11868,
+          "min_rise": 386.06152
+        },
+        "clk_t8": {
+          "max_fall": 531.66412,
+          "max_rise": 477.74011,
+          "min_fall": 427.11868,
+          "min_rise": 386.06152
+        },
+        "clk_t9": {
+          "max_fall": 531.66412,
+          "max_rise": 477.74011,
+          "min_fall": 427.11868,
+          "min_rise": 386.06152
+        },
+        "fclk_in_d2_i": {
+          "max_fall": 151.83472,
+          "max_rise": 141.79773,
+          "min_fall": 128.36781,
+          "min_rise": 119.47629
+        },
+        "fclk_in_u2_i": {
+          "max_fall": 148.65353,
+          "max_rise": 139.48285,
+          "min_fall": 128.38435,
+          "min_rise": 119.45697
+        }
+      },
+      "sha256": "02fa4d4cf3120cb43694d80d62625d6be34e77ffd58a8ce7b29e3807c32b1a09"
+    }
+  },
+  "hd_st_n3_turn": {
+    "ff": {
+      "path": "/home/ubuntu/signed-export-1114/s81_head/hd_st_n3_turn__ax_ec0e39f336/ot_s81hd_st_n3_turn_ff.lib",
+      "pins": {
+        "clk": {
+          "max_fall": 388.30002,
+          "max_rise": 364.97882,
+          "min_fall": 304.3844,
+          "min_rise": 289.47516
+        },
+        "clk_t1": {
+          "max_fall": 388.30002,
+          "max_rise": 364.97882,
+          "min_fall": 304.3844,
+          "min_rise": 289.47516
+        },
+        "clk_t10": {
+          "max_fall": 388.30002,
+          "max_rise": 364.97882,
+          "min_fall": 304.3844,
+          "min_rise": 289.47516
+        },
+        "clk_t11": {
+          "max_fall": 388.30002,
+          "max_rise": 364.97882,
+          "min_fall": 304.3844,
+          "min_rise": 289.47516
+        },
+        "clk_t12": {
+          "max_fall": 388.30002,
+          "max_rise": 364.97882,
+          "min_fall": 304.3844,
+          "min_rise": 289.47516
+        },
+        "clk_t13": {
+          "max_fall": 388.30002,
+          "max_rise": 364.97882,
+          "min_fall": 304.3844,
+          "min_rise": 289.47516
+        },
+        "clk_t14": {
+          "max_fall": 388.30002,
+          "max_rise": 364.97882,
+          "min_fall": 304.3844,
+          "min_rise": 289.47516
+        },
+        "clk_t15": {
+          "max_fall": 388.30002,
+          "max_rise": 364.97882,
+          "min_fall": 304.3844,
+          "min_rise": 289.47516
+        },
+        "clk_t16": {
+          "max_fall": 388.30002,
+          "max_rise": 364.97882,
+          "min_fall": 304.3844,
+          "min_rise": 289.47516
+        },
+        "clk_t17": {
+          "max_fall": 388.30002,
+          "max_rise": 364.97882,
+          "min_fall": 304.3844,
+          "min_rise": 289.47516
+        },
+        "clk_t18": {
+          "max_fall": 388.30002,
+          "max_rise": 364.97882,
+          "min_fall": 304.3844,
+          "min_rise": 289.47516
+        },
+        "clk_t19": {
+          "max_fall": 388.30002,
+          "max_rise": 364.97882,
+          "min_fall": 304.3844,
+          "min_rise": 289.47516
+        },
+        "clk_t2": {
+          "max_fall": 388.30002,
+          "max_rise": 364.97882,
+          "min_fall": 304.3844,
+          "min_rise": 289.47516
+        },
+        "clk_t20": {
+          "max_fall": 388.30002,
+          "max_rise": 364.97882,
+          "min_fall": 304.3844,
+          "min_rise": 289.47516
+        },
+        "clk_t21": {
+          "max_fall": 388.30002,
+          "max_rise": 364.97882,
+          "min_fall": 304.3844,
+          "min_rise": 289.47516
+        },
+        "clk_t3": {
+          "max_fall": 388.30002,
+          "max_rise": 364.97882,
+          "min_fall": 304.3844,
+          "min_rise": 289.47516
+        },
+        "clk_t4": {
+          "max_fall": 388.30002,
+          "max_rise": 364.97882,
+          "min_fall": 304.3844,
+          "min_rise": 289.47516
+        },
+        "clk_t5": {
+          "max_fall": 388.30002,
+          "max_rise": 364.97882,
+          "min_fall": 304.3844,
+          "min_rise": 289.47516
+        },
+        "clk_t6": {
+          "max_fall": 388.30002,
+          "max_rise": 364.97882,
+          "min_fall": 304.3844,
+          "min_rise": 289.47516
+        },
+        "clk_t7": {
+          "max_fall": 388.30002,
+          "max_rise": 364.97882,
+          "min_fall": 304.3844,
+          "min_rise": 289.47516
+        },
+        "clk_t8": {
+          "max_fall": 388.30002,
+          "max_rise": 364.97882,
+          "min_fall": 304.3844,
+          "min_rise": 289.47516
+        },
+        "clk_t9": {
+          "max_fall": 388.30002,
+          "max_rise": 364.97882,
+          "min_fall": 304.3844,
+          "min_rise": 289.47516
+        },
+        "fclk_in_d1_i": {
+          "max_fall": 122.48941,
+          "max_rise": 117.69526,
+          "min_fall": 96.50941,
+          "min_rise": 92.88352
+        },
+        "fclk_in_u1_i": {
+          "max_fall": 120.33874,
+          "max_rise": 115.76165,
+          "min_fall": 96.18056,
+          "min_rise": 92.59919
+        }
+      },
+      "sha256": "4a8954d6125e12c66079701691e1a9dd1d23c39599993b5e97ae17db13288116"
+    },
+    "odb_prefix": "ec0e39f3",
+    "tt": {
+      "path": "/home/ubuntu/signed-export-1114/s81_head/hd_st_n3_turn__ax_ec0e39f336/ot_s81hd_st_n3_turn_tt.lib",
+      "pins": {
+        "clk": {
+          "max_fall": 518.26526,
+          "max_rise": 467.19211,
+          "min_fall": 406.66608,
+          "min_rise": 376.81738
+        },
+        "clk_t1": {
+          "max_fall": 518.26526,
+          "max_rise": 467.19211,
+          "min_fall": 406.66608,
+          "min_rise": 376.81738
+        },
+        "clk_t10": {
+          "max_fall": 518.26526,
+          "max_rise": 467.19211,
+          "min_fall": 406.66608,
+          "min_rise": 376.81738
+        },
+        "clk_t11": {
+          "max_fall": 518.26526,
+          "max_rise": 467.19211,
+          "min_fall": 406.66608,
+          "min_rise": 376.81738
+        },
+        "clk_t12": {
+          "max_fall": 518.26526,
+          "max_rise": 467.19211,
+          "min_fall": 406.66608,
+          "min_rise": 376.81738
+        },
+        "clk_t13": {
+          "max_fall": 518.26526,
+          "max_rise": 467.19211,
+          "min_fall": 406.66608,
+          "min_rise": 376.81738
+        },
+        "clk_t14": {
+          "max_fall": 518.26526,
+          "max_rise": 467.19211,
+          "min_fall": 406.66608,
+          "min_rise": 376.81738
+        },
+        "clk_t15": {
+          "max_fall": 518.26526,
+          "max_rise": 467.19211,
+          "min_fall": 406.66608,
+          "min_rise": 376.81738
+        },
+        "clk_t16": {
+          "max_fall": 518.26526,
+          "max_rise": 467.19211,
+          "min_fall": 406.66608,
+          "min_rise": 376.81738
+        },
+        "clk_t17": {
+          "max_fall": 518.26526,
+          "max_rise": 467.19211,
+          "min_fall": 406.66608,
+          "min_rise": 376.81738
+        },
+        "clk_t18": {
+          "max_fall": 518.26526,
+          "max_rise": 467.19211,
+          "min_fall": 406.66608,
+          "min_rise": 376.81738
+        },
+        "clk_t19": {
+          "max_fall": 518.26526,
+          "max_rise": 467.19211,
+          "min_fall": 406.66608,
+          "min_rise": 376.81738
+        },
+        "clk_t2": {
+          "max_fall": 518.26526,
+          "max_rise": 467.19211,
+          "min_fall": 406.66608,
+          "min_rise": 376.81738
+        },
+        "clk_t20": {
+          "max_fall": 518.26526,
+          "max_rise": 467.19211,
+          "min_fall": 406.66608,
+          "min_rise": 376.81738
+        },
+        "clk_t21": {
+          "max_fall": 518.26526,
+          "max_rise": 467.19211,
+          "min_fall": 406.66608,
+          "min_rise": 376.81738
+        },
+        "clk_t3": {
+          "max_fall": 518.26526,
+          "max_rise": 467.19211,
+          "min_fall": 406.66608,
+          "min_rise": 376.81738
+        },
+        "clk_t4": {
+          "max_fall": 518.26526,
+          "max_rise": 467.19211,
+          "min_fall": 406.66608,
+          "min_rise": 376.81738
+        },
+        "clk_t5": {
+          "max_fall": 518.26526,
+          "max_rise": 467.19211,
+          "min_fall": 406.66608,
+          "min_rise": 376.81738
+        },
+        "clk_t6": {
+          "max_fall": 518.26526,
+          "max_rise": 467.19211,
+          "min_fall": 406.66608,
+          "min_rise": 376.81738
+        },
+        "clk_t7": {
+          "max_fall": 518.26526,
+          "max_rise": 467.19211,
+          "min_fall": 406.66608,
+          "min_rise": 376.81738
+        },
+        "clk_t8": {
+          "max_fall": 518.26526,
+          "max_rise": 467.19211,
+          "min_fall": 406.66608,
+          "min_rise": 376.81738
+        },
+        "clk_t9": {
+          "max_fall": 518.26526,
+          "max_rise": 467.19211,
+          "min_fall": 406.66608,
+          "min_rise": 376.81738
+        },
+        "fclk_in_d1_i": {
+          "max_fall": 152.37273,
+          "max_rise": 142.82764,
+          "min_fall": 126.73834,
+          "min_rise": 117.83065
+        },
+        "fclk_in_u1_i": {
+          "max_fall": 150.34363,
+          "max_rise": 141.07533,
+          "min_fall": 126.47195,
+          "min_rise": 117.68811
+        }
+      },
+      "sha256": "7d2f0092d83dec3b1f4e7bd626f1794b5724db16ad14da974466cd0f5ee1a94b"
+    }
+  },
+  "hd_st_n4": {
+    "ff": {
+      "path": "/home/ubuntu/signed-export-1114/s81_head/hd_st_n4__ax_112bac3789/ot_s81hd_st_n4_ff.lib",
+      "pins": {
+        "clk": {
+          "max_fall": 381.6228,
+          "max_rise": 358.78928,
+          "min_fall": 320.38849,
+          "min_rise": 301.9559
+        },
+        "clk_t1": {
+          "max_fall": 381.6228,
+          "max_rise": 358.78928,
+          "min_fall": 320.38849,
+          "min_rise": 301.9559
+        },
+        "clk_t10": {
+          "max_fall": 381.6228,
+          "max_rise": 358.78928,
+          "min_fall": 320.38849,
+          "min_rise": 301.9559
+        },
+        "clk_t11": {
+          "max_fall": 381.6228,
+          "max_rise": 358.78928,
+          "min_fall": 320.38849,
+          "min_rise": 301.9559
+        },
+        "clk_t12": {
+          "max_fall": 381.6228,
+          "max_rise": 358.78928,
+          "min_fall": 320.38849,
+          "min_rise": 301.9559
+        },
+        "clk_t13": {
+          "max_fall": 381.6228,
+          "max_rise": 358.78928,
+          "min_fall": 320.38849,
+          "min_rise": 301.9559
+        },
+        "clk_t14": {
+          "max_fall": 381.6228,
+          "max_rise": 358.78928,
+          "min_fall": 320.38849,
+          "min_rise": 301.9559
+        },
+        "clk_t15": {
+          "max_fall": 381.6228,
+          "max_rise": 358.78928,
+          "min_fall": 320.38849,
+          "min_rise": 301.9559
+        },
+        "clk_t16": {
+          "max_fall": 381.6228,
+          "max_rise": 358.78928,
+          "min_fall": 320.38849,
+          "min_rise": 301.9559
+        },
+        "clk_t17": {
+          "max_fall": 381.6228,
+          "max_rise": 358.78928,
+          "min_fall": 320.38849,
+          "min_rise": 301.9559
+        },
+        "clk_t18": {
+          "max_fall": 381.6228,
+          "max_rise": 358.78928,
+          "min_fall": 320.38849,
+          "min_rise": 301.9559
+        },
+        "clk_t19": {
+          "max_fall": 381.6228,
+          "max_rise": 358.78928,
+          "min_fall": 320.38849,
+          "min_rise": 301.9559
+        },
+        "clk_t2": {
+          "max_fall": 381.6228,
+          "max_rise": 358.78928,
+          "min_fall": 320.38849,
+          "min_rise": 301.9559
+        },
+        "clk_t20": {
+          "max_fall": 381.6228,
+          "max_rise": 358.78928,
+          "min_fall": 320.38849,
+          "min_rise": 301.9559
+        },
+        "clk_t21": {
+          "max_fall": 381.6228,
+          "max_rise": 358.78928,
+          "min_fall": 320.38849,
+          "min_rise": 301.9559
+        },
+        "clk_t22": {
+          "max_fall": 381.6228,
+          "max_rise": 358.78928,
+          "min_fall": 320.38849,
+          "min_rise": 301.9559
+        },
+        "clk_t23": {
+          "max_fall": 381.6228,
+          "max_rise": 358.78928,
+          "min_fall": 320.38849,
+          "min_rise": 301.9559
+        },
+        "clk_t24": {
+          "max_fall": 381.6228,
+          "max_rise": 358.78928,
+          "min_fall": 320.38849,
+          "min_rise": 301.9559
+        },
+        "clk_t25": {
+          "max_fall": 381.6228,
+          "max_rise": 358.78928,
+          "min_fall": 320.38849,
+          "min_rise": 301.9559
+        },
+        "clk_t26": {
+          "max_fall": 381.6228,
+          "max_rise": 358.78928,
+          "min_fall": 320.38849,
+          "min_rise": 301.9559
+        },
+        "clk_t27": {
+          "max_fall": 381.6228,
+          "max_rise": 358.78928,
+          "min_fall": 320.38849,
+          "min_rise": 301.9559
+        },
+        "clk_t28": {
+          "max_fall": 381.6228,
+          "max_rise": 358.78928,
+          "min_fall": 320.38849,
+          "min_rise": 301.9559
+        },
+        "clk_t29": {
+          "max_fall": 381.6228,
+          "max_rise": 358.78928,
+          "min_fall": 320.38849,
+          "min_rise": 301.9559
+        },
+        "clk_t3": {
+          "max_fall": 381.6228,
+          "max_rise": 358.78928,
+          "min_fall": 320.38849,
+          "min_rise": 301.9559
+        },
+        "clk_t30": {
+          "max_fall": 381.6228,
+          "max_rise": 358.78928,
+          "min_fall": 320.38849,
+          "min_rise": 301.9559
+        },
+        "clk_t4": {
+          "max_fall": 381.6228,
+          "max_rise": 358.78928,
+          "min_fall": 320.38849,
+          "min_rise": 301.9559
+        },
+        "clk_t5": {
+          "max_fall": 381.6228,
+          "max_rise": 358.78928,
+          "min_fall": 320.38849,
+          "min_rise": 301.9559
+        },
+        "clk_t6": {
+          "max_fall": 381.6228,
+          "max_rise": 358.78928,
+          "min_fall": 320.38849,
+          "min_rise": 301.9559
+        },
+        "clk_t7": {
+          "max_fall": 381.6228,
+          "max_rise": 358.78928,
+          "min_fall": 320.38849,
+          "min_rise": 301.9559
+        },
+        "clk_t8": {
+          "max_fall": 381.6228,
+          "max_rise": 358.78928,
+          "min_fall": 320.38849,
+          "min_rise": 301.9559
+        },
+        "clk_t9": {
+          "max_fall": 381.6228,
+          "max_rise": 358.78928,
+          "min_fall": 320.38849,
+          "min_rise": 301.9559
+        },
+        "fclk_in_d1_i": {
+          "max_fall": 136.38713,
+          "max_rise": 131.82018,
+          "min_fall": 99.67549,
+          "min_rise": 95.94859
+        },
+        "fclk_in_d2_i": {
+          "max_fall": 130.92416,
+          "max_rise": 125.13687,
+          "min_fall": 101.18661,
+          "min_rise": 97.48399
+        },
+        "fclk_in_u1_i": {
+          "max_fall": 124.78035,
+          "max_rise": 119.61339,
+          "min_fall": 97.58339,
+          "min_rise": 94.04528
+        },
+        "fclk_in_u2_i": {
+          "max_fall": 128.05006,
+          "max_rise": 122.37683,
+          "min_fall": 100.54213,
+          "min_rise": 96.82117
+        }
+      },
+      "sha256": "acee92ca5637c0e0ce42906c9294a669b467da29428f08876e50ca812278632e"
+    },
+    "odb_prefix": "112bac37",
+    "tt": {
+      "path": "/home/ubuntu/signed-export-1114/s81_head/hd_st_n4__ax_112bac3789/ot_s81hd_st_n4_tt.lib",
+      "pins": {
+        "clk": {
+          "max_fall": 516.91388,
+          "max_rise": 464.60568,
+          "min_fall": 444.90701,
+          "min_rise": 398.85275
+        },
+        "clk_t1": {
+          "max_fall": 516.91388,
+          "max_rise": 464.60568,
+          "min_fall": 444.90701,
+          "min_rise": 398.85275
+        },
+        "clk_t10": {
+          "max_fall": 516.91388,
+          "max_rise": 464.60568,
+          "min_fall": 444.90701,
+          "min_rise": 398.85275
+        },
+        "clk_t11": {
+          "max_fall": 516.91388,
+          "max_rise": 464.60568,
+          "min_fall": 444.90701,
+          "min_rise": 398.85275
+        },
+        "clk_t12": {
+          "max_fall": 516.91388,
+          "max_rise": 464.60568,
+          "min_fall": 444.90701,
+          "min_rise": 398.85275
+        },
+        "clk_t13": {
+          "max_fall": 516.91388,
+          "max_rise": 464.60568,
+          "min_fall": 444.90701,
+          "min_rise": 398.85275
+        },
+        "clk_t14": {
+          "max_fall": 516.91388,
+          "max_rise": 464.60568,
+          "min_fall": 444.90701,
+          "min_rise": 398.85275
+        },
+        "clk_t15": {
+          "max_fall": 516.91388,
+          "max_rise": 464.60568,
+          "min_fall": 444.90701,
+          "min_rise": 398.85275
+        },
+        "clk_t16": {
+          "max_fall": 516.91388,
+          "max_rise": 464.60568,
+          "min_fall": 444.90701,
+          "min_rise": 398.85275
+        },
+        "clk_t17": {
+          "max_fall": 516.91388,
+          "max_rise": 464.60568,
+          "min_fall": 444.90701,
+          "min_rise": 398.85275
+        },
+        "clk_t18": {
+          "max_fall": 516.91388,
+          "max_rise": 464.60568,
+          "min_fall": 444.90701,
+          "min_rise": 398.85275
+        },
+        "clk_t19": {
+          "max_fall": 516.91388,
+          "max_rise": 464.60568,
+          "min_fall": 444.90701,
+          "min_rise": 398.85275
+        },
+        "clk_t2": {
+          "max_fall": 516.91388,
+          "max_rise": 464.60568,
+          "min_fall": 444.90701,
+          "min_rise": 398.85275
+        },
+        "clk_t20": {
+          "max_fall": 516.91388,
+          "max_rise": 464.60568,
+          "min_fall": 444.90701,
+          "min_rise": 398.85275
+        },
+        "clk_t21": {
+          "max_fall": 516.91388,
+          "max_rise": 464.60568,
+          "min_fall": 444.90701,
+          "min_rise": 398.85275
+        },
+        "clk_t22": {
+          "max_fall": 516.91388,
+          "max_rise": 464.60568,
+          "min_fall": 444.90701,
+          "min_rise": 398.85275
+        },
+        "clk_t23": {
+          "max_fall": 516.91388,
+          "max_rise": 464.60568,
+          "min_fall": 444.90701,
+          "min_rise": 398.85275
+        },
+        "clk_t24": {
+          "max_fall": 516.91388,
+          "max_rise": 464.60568,
+          "min_fall": 444.90701,
+          "min_rise": 398.85275
+        },
+        "clk_t25": {
+          "max_fall": 516.91388,
+          "max_rise": 464.60568,
+          "min_fall": 444.90701,
+          "min_rise": 398.85275
+        },
+        "clk_t26": {
+          "max_fall": 516.91388,
+          "max_rise": 464.60568,
+          "min_fall": 444.90701,
+          "min_rise": 398.85275
+        },
+        "clk_t27": {
+          "max_fall": 516.91388,
+          "max_rise": 464.60568,
+          "min_fall": 444.90701,
+          "min_rise": 398.85275
+        },
+        "clk_t28": {
+          "max_fall": 516.91388,
+          "max_rise": 464.60568,
+          "min_fall": 444.90701,
+          "min_rise": 398.85275
+        },
+        "clk_t29": {
+          "max_fall": 516.91388,
+          "max_rise": 464.60568,
+          "min_fall": 444.90701,
+          "min_rise": 398.85275
+        },
+        "clk_t3": {
+          "max_fall": 516.91388,
+          "max_rise": 464.60568,
+          "min_fall": 444.90701,
+          "min_rise": 398.85275
+        },
+        "clk_t30": {
+          "max_fall": 516.91388,
+          "max_rise": 464.60568,
+          "min_fall": 444.90701,
+          "min_rise": 398.85275
+        },
+        "clk_t4": {
+          "max_fall": 516.91388,
+          "max_rise": 464.60568,
+          "min_fall": 444.90701,
+          "min_rise": 398.85275
+        },
+        "clk_t5": {
+          "max_fall": 516.91388,
+          "max_rise": 464.60568,
+          "min_fall": 444.90701,
+          "min_rise": 398.85275
+        },
+        "clk_t6": {
+          "max_fall": 516.91388,
+          "max_rise": 464.60568,
+          "min_fall": 444.90701,
+          "min_rise": 398.85275
+        },
+        "clk_t7": {
+          "max_fall": 516.91388,
+          "max_rise": 464.60568,
+          "min_fall": 444.90701,
+          "min_rise": 398.85275
+        },
+        "clk_t8": {
+          "max_fall": 516.91388,
+          "max_rise": 464.60568,
+          "min_fall": 444.90701,
+          "min_rise": 398.85275
+        },
+        "clk_t9": {
+          "max_fall": 516.91388,
+          "max_rise": 464.60568,
+          "min_fall": 444.90701,
+          "min_rise": 398.85275
+        },
+        "fclk_in_d1_i": {
+          "max_fall": 166.86397,
+          "max_rise": 157.69969,
+          "min_fall": 129.53166,
+          "min_rise": 120.43391
+        },
+        "fclk_in_d2_i": {
+          "max_fall": 161.34622,
+          "max_rise": 151.00545,
+          "min_fall": 131.71848,
+          "min_rise": 122.99988
+        },
+        "fclk_in_u1_i": {
+          "max_fall": 154.72113,
+          "max_rise": 144.81192,
+          "min_fall": 128.24081,
+          "min_rise": 119.55792
+        },
+        "fclk_in_u2_i": {
+          "max_fall": 158.40295,
+          "max_rise": 148.14685,
+          "min_fall": 131.00865,
+          "min_rise": 122.24294
+        }
+      },
+      "sha256": "96caf9356bc06d82fa0ea3c4019399fa861dae459a4dae5589b12d4170b8af5e"
+    }
+  },
+  "hd_st_str": {
+    "ff": {
+      "path": "/home/ubuntu/signed-export-1114/s81_head/hd_st_str__ax_1ca61e990b/ot_s81hd_st_str_ff.lib",
+      "pins": {
+        "clk": {
+          "max_fall": 378.63391,
+          "max_rise": 358.8609,
+          "min_fall": 319.13199,
+          "min_rise": 301.80154
+        },
+        "clk_t1": {
+          "max_fall": 378.63391,
+          "max_rise": 358.8609,
+          "min_fall": 319.13199,
+          "min_rise": 301.80154
+        },
+        "clk_t10": {
+          "max_fall": 378.63391,
+          "max_rise": 358.8609,
+          "min_fall": 319.13199,
+          "min_rise": 301.80154
+        },
+        "clk_t11": {
+          "max_fall": 378.63391,
+          "max_rise": 358.8609,
+          "min_fall": 319.13199,
+          "min_rise": 301.80154
+        },
+        "clk_t12": {
+          "max_fall": 378.63391,
+          "max_rise": 358.8609,
+          "min_fall": 319.13199,
+          "min_rise": 301.80154
+        },
+        "clk_t13": {
+          "max_fall": 378.63391,
+          "max_rise": 358.8609,
+          "min_fall": 319.13199,
+          "min_rise": 301.80154
+        },
+        "clk_t14": {
+          "max_fall": 378.63391,
+          "max_rise": 358.8609,
+          "min_fall": 319.13199,
+          "min_rise": 301.80154
+        },
+        "clk_t15": {
+          "max_fall": 378.63391,
+          "max_rise": 358.8609,
+          "min_fall": 319.13199,
+          "min_rise": 301.80154
+        },
+        "clk_t16": {
+          "max_fall": 378.63391,
+          "max_rise": 358.8609,
+          "min_fall": 319.13199,
+          "min_rise": 301.80154
+        },
+        "clk_t17": {
+          "max_fall": 378.63391,
+          "max_rise": 358.8609,
+          "min_fall": 319.13199,
+          "min_rise": 301.80154
+        },
+        "clk_t18": {
+          "max_fall": 378.63391,
+          "max_rise": 358.8609,
+          "min_fall": 319.13199,
+          "min_rise": 301.80154
+        },
+        "clk_t19": {
+          "max_fall": 378.63391,
+          "max_rise": 358.8609,
+          "min_fall": 319.13199,
+          "min_rise": 301.80154
+        },
+        "clk_t2": {
+          "max_fall": 378.63391,
+          "max_rise": 358.8609,
+          "min_fall": 319.13199,
+          "min_rise": 301.80154
+        },
+        "clk_t20": {
+          "max_fall": 378.63391,
+          "max_rise": 358.8609,
+          "min_fall": 319.13199,
+          "min_rise": 301.80154
+        },
+        "clk_t3": {
+          "max_fall": 378.63391,
+          "max_rise": 358.8609,
+          "min_fall": 319.13199,
+          "min_rise": 301.80154
+        },
+        "clk_t4": {
+          "max_fall": 378.63391,
+          "max_rise": 358.8609,
+          "min_fall": 319.13199,
+          "min_rise": 301.80154
+        },
+        "clk_t5": {
+          "max_fall": 378.63391,
+          "max_rise": 358.8609,
+          "min_fall": 319.13199,
+          "min_rise": 301.80154
+        },
+        "clk_t6": {
+          "max_fall": 378.63391,
+          "max_rise": 358.8609,
+          "min_fall": 319.13199,
+          "min_rise": 301.80154
+        },
+        "clk_t7": {
+          "max_fall": 378.63391,
+          "max_rise": 358.8609,
+          "min_fall": 319.13199,
+          "min_rise": 301.80154
+        },
+        "clk_t8": {
+          "max_fall": 378.63391,
+          "max_rise": 358.8609,
+          "min_fall": 319.13199,
+          "min_rise": 301.80154
+        },
+        "clk_t9": {
+          "max_fall": 378.63391,
+          "max_rise": 358.8609,
+          "min_fall": 319.13199,
+          "min_rise": 301.80154
+        },
+        "fclk_in_d_i": {
+          "max_fall": 139.01225,
+          "max_rise": 135.04997,
+          "min_fall": 104.46588,
+          "min_rise": 100.47629
+        },
+        "fclk_in_u_i": {
+          "max_fall": 124.22819,
+          "max_rise": 119.46631,
+          "min_fall": 98.10947,
+          "min_rise": 94.34441
+        }
+      },
+      "sha256": "602032fe906039b5174bd1bd1df1f4197d832f2e4936ffbaa84e7f5251eae1a6"
+    },
+    "odb_prefix": "1ca61e99",
+    "tt": {
+      "path": "/home/ubuntu/signed-export-1114/s81_head/hd_st_str__ax_1ca61e990b/ot_s81hd_st_str_tt.lib",
+      "pins": {
+        "clk": {
+          "max_fall": 516.20013,
+          "max_rise": 466.37238,
+          "min_fall": 434.87213,
+          "min_rise": 394.34207
+        },
+        "clk_t1": {
+          "max_fall": 516.20013,
+          "max_rise": 466.37238,
+          "min_fall": 434.87213,
+          "min_rise": 394.34207
+        },
+        "clk_t10": {
+          "max_fall": 516.20013,
+          "max_rise": 466.37238,
+          "min_fall": 434.87213,
+          "min_rise": 394.34207
+        },
+        "clk_t11": {
+          "max_fall": 516.20013,
+          "max_rise": 466.37238,
+          "min_fall": 434.87213,
+          "min_rise": 394.34207
+        },
+        "clk_t12": {
+          "max_fall": 516.20013,
+          "max_rise": 466.37238,
+          "min_fall": 434.87213,
+          "min_rise": 394.34207
+        },
+        "clk_t13": {
+          "max_fall": 516.20013,
+          "max_rise": 466.37238,
+          "min_fall": 434.87213,
+          "min_rise": 394.34207
+        },
+        "clk_t14": {
+          "max_fall": 516.20013,
+          "max_rise": 466.37238,
+          "min_fall": 434.87213,
+          "min_rise": 394.34207
+        },
+        "clk_t15": {
+          "max_fall": 516.20013,
+          "max_rise": 466.37238,
+          "min_fall": 434.87213,
+          "min_rise": 394.34207
+        },
+        "clk_t16": {
+          "max_fall": 516.20013,
+          "max_rise": 466.37238,
+          "min_fall": 434.87213,
+          "min_rise": 394.34207
+        },
+        "clk_t17": {
+          "max_fall": 516.20013,
+          "max_rise": 466.37238,
+          "min_fall": 434.87213,
+          "min_rise": 394.34207
+        },
+        "clk_t18": {
+          "max_fall": 516.20013,
+          "max_rise": 466.37238,
+          "min_fall": 434.87213,
+          "min_rise": 394.34207
+        },
+        "clk_t19": {
+          "max_fall": 516.20013,
+          "max_rise": 466.37238,
+          "min_fall": 434.87213,
+          "min_rise": 394.34207
+        },
+        "clk_t2": {
+          "max_fall": 516.20013,
+          "max_rise": 466.37238,
+          "min_fall": 434.87213,
+          "min_rise": 394.34207
+        },
+        "clk_t20": {
+          "max_fall": 516.20013,
+          "max_rise": 466.37238,
+          "min_fall": 434.87213,
+          "min_rise": 394.34207
+        },
+        "clk_t3": {
+          "max_fall": 516.20013,
+          "max_rise": 466.37238,
+          "min_fall": 434.87213,
+          "min_rise": 394.34207
+        },
+        "clk_t4": {
+          "max_fall": 516.20013,
+          "max_rise": 466.37238,
+          "min_fall": 434.87213,
+          "min_rise": 394.34207
+        },
+        "clk_t5": {
+          "max_fall": 516.20013,
+          "max_rise": 466.37238,
+          "min_fall": 434.87213,
+          "min_rise": 394.34207
+        },
+        "clk_t6": {
+          "max_fall": 516.20013,
+          "max_rise": 466.37238,
+          "min_fall": 434.87213,
+          "min_rise": 394.34207
+        },
+        "clk_t7": {
+          "max_fall": 516.20013,
+          "max_rise": 466.37238,
+          "min_fall": 434.87213,
+          "min_rise": 394.34207
+        },
+        "clk_t8": {
+          "max_fall": 516.20013,
+          "max_rise": 466.37238,
+          "min_fall": 434.87213,
+          "min_rise": 394.34207
+        },
+        "clk_t9": {
+          "max_fall": 516.20013,
+          "max_rise": 466.37238,
+          "min_fall": 434.87213,
+          "min_rise": 394.34207
+        },
+        "fclk_in_d_i": {
+          "max_fall": 168.54678,
+          "max_rise": 158.2057,
+          "min_fall": 133.45158,
+          "min_rise": 123.92716
+        },
+        "fclk_in_u_i": {
+          "max_fall": 161.91853,
+          "max_rise": 150.33594,
+          "min_fall": 127.77113,
+          "min_rise": 118.54483
+        }
+      },
+      "sha256": "6f545d8501350e7078976216500aed3cb87fb2cd9b90960cdb30c670bd0497ff"
+    }
+  },
+  "hd_st_turn": {
+    "ff": {
+      "path": "/home/ubuntu/signed-export-1114/s81_head/hd_st_turn__ax_03e3f57313/ot_s81hd_st_turn_ff.lib",
+      "pins": {
+        "clk": {
+          "max_fall": 384.02563,
+          "max_rise": 362.3541,
+          "min_fall": 315.95276,
+          "min_rise": 299.57568
+        },
+        "clk_t1": {
+          "max_fall": 384.02563,
+          "max_rise": 362.3541,
+          "min_fall": 315.95276,
+          "min_rise": 299.57568
+        },
+        "clk_t10": {
+          "max_fall": 384.02563,
+          "max_rise": 362.3541,
+          "min_fall": 315.95276,
+          "min_rise": 299.57568
+        },
+        "clk_t11": {
+          "max_fall": 384.02563,
+          "max_rise": 362.3541,
+          "min_fall": 315.95276,
+          "min_rise": 299.57568
+        },
+        "clk_t12": {
+          "max_fall": 384.02563,
+          "max_rise": 362.3541,
+          "min_fall": 315.95276,
+          "min_rise": 299.57568
+        },
+        "clk_t13": {
+          "max_fall": 384.02563,
+          "max_rise": 362.3541,
+          "min_fall": 315.95276,
+          "min_rise": 299.57568
+        },
+        "clk_t14": {
+          "max_fall": 384.02563,
+          "max_rise": 362.3541,
+          "min_fall": 315.95276,
+          "min_rise": 299.57568
+        },
+        "clk_t15": {
+          "max_fall": 384.02563,
+          "max_rise": 362.3541,
+          "min_fall": 315.95276,
+          "min_rise": 299.57568
+        },
+        "clk_t16": {
+          "max_fall": 384.02563,
+          "max_rise": 362.3541,
+          "min_fall": 315.95276,
+          "min_rise": 299.57568
+        },
+        "clk_t17": {
+          "max_fall": 384.02563,
+          "max_rise": 362.3541,
+          "min_fall": 315.95276,
+          "min_rise": 299.57568
+        },
+        "clk_t18": {
+          "max_fall": 384.02563,
+          "max_rise": 362.3541,
+          "min_fall": 315.95276,
+          "min_rise": 299.57568
+        },
+        "clk_t19": {
+          "max_fall": 384.02563,
+          "max_rise": 362.3541,
+          "min_fall": 315.95276,
+          "min_rise": 299.57568
+        },
+        "clk_t2": {
+          "max_fall": 384.02563,
+          "max_rise": 362.3541,
+          "min_fall": 315.95276,
+          "min_rise": 299.57568
+        },
+        "clk_t20": {
+          "max_fall": 384.02563,
+          "max_rise": 362.3541,
+          "min_fall": 315.95276,
+          "min_rise": 299.57568
+        },
+        "clk_t21": {
+          "max_fall": 384.02563,
+          "max_rise": 362.3541,
+          "min_fall": 315.95276,
+          "min_rise": 299.57568
+        },
+        "clk_t22": {
+          "max_fall": 384.02563,
+          "max_rise": 362.3541,
+          "min_fall": 315.95276,
+          "min_rise": 299.57568
+        },
+        "clk_t23": {
+          "max_fall": 384.02563,
+          "max_rise": 362.3541,
+          "min_fall": 315.95276,
+          "min_rise": 299.57568
+        },
+        "clk_t24": {
+          "max_fall": 384.02563,
+          "max_rise": 362.3541,
+          "min_fall": 315.95276,
+          "min_rise": 299.57568
+        },
+        "clk_t25": {
+          "max_fall": 384.02563,
+          "max_rise": 362.3541,
+          "min_fall": 315.95276,
+          "min_rise": 299.57568
+        },
+        "clk_t26": {
+          "max_fall": 384.02563,
+          "max_rise": 362.3541,
+          "min_fall": 315.95276,
+          "min_rise": 299.57568
+        },
+        "clk_t27": {
+          "max_fall": 384.02563,
+          "max_rise": 362.3541,
+          "min_fall": 315.95276,
+          "min_rise": 299.57568
+        },
+        "clk_t28": {
+          "max_fall": 384.02563,
+          "max_rise": 362.3541,
+          "min_fall": 315.95276,
+          "min_rise": 299.57568
+        },
+        "clk_t29": {
+          "max_fall": 384.02563,
+          "max_rise": 362.3541,
+          "min_fall": 315.95276,
+          "min_rise": 299.57568
+        },
+        "clk_t3": {
+          "max_fall": 384.02563,
+          "max_rise": 362.3541,
+          "min_fall": 315.95276,
+          "min_rise": 299.57568
+        },
+        "clk_t30": {
+          "max_fall": 384.02563,
+          "max_rise": 362.3541,
+          "min_fall": 315.95276,
+          "min_rise": 299.57568
+        },
+        "clk_t31": {
+          "max_fall": 384.02563,
+          "max_rise": 362.3541,
+          "min_fall": 315.95276,
+          "min_rise": 299.57568
+        },
+        "clk_t32": {
+          "max_fall": 384.02563,
+          "max_rise": 362.3541,
+          "min_fall": 315.95276,
+          "min_rise": 299.57568
+        },
+        "clk_t33": {
+          "max_fall": 384.02563,
+          "max_rise": 362.3541,
+          "min_fall": 315.95276,
+          "min_rise": 299.57568
+        },
+        "clk_t34": {
+          "max_fall": 384.02563,
+          "max_rise": 362.3541,
+          "min_fall": 315.95276,
+          "min_rise": 299.57568
+        },
+        "clk_t35": {
+          "max_fall": 384.02563,
+          "max_rise": 362.3541,
+          "min_fall": 315.95276,
+          "min_rise": 299.57568
+        },
+        "clk_t4": {
+          "max_fall": 384.02563,
+          "max_rise": 362.3541,
+          "min_fall": 315.95276,
+          "min_rise": 299.57568
+        },
+        "clk_t5": {
+          "max_fall": 384.02563,
+          "max_rise": 362.3541,
+          "min_fall": 315.95276,
+          "min_rise": 299.57568
+        },
+        "clk_t6": {
+          "max_fall": 384.02563,
+          "max_rise": 362.3541,
+          "min_fall": 315.95276,
+          "min_rise": 299.57568
+        },
+        "clk_t7": {
+          "max_fall": 384.02563,
+          "max_rise": 362.3541,
+          "min_fall": 315.95276,
+          "min_rise": 299.57568
+        },
+        "clk_t8": {
+          "max_fall": 384.02563,
+          "max_rise": 362.3541,
+          "min_fall": 315.95276,
+          "min_rise": 299.57568
+        },
+        "clk_t9": {
+          "max_fall": 384.02563,
+          "max_rise": 362.3541,
+          "min_fall": 315.95276,
+          "min_rise": 299.57568
+        },
+        "fclk_in_d_i": {
+          "max_fall": 130.1037,
+          "max_rise": 124.38902,
+          "min_fall": 101.90315,
+          "min_rise": 98.18445
+        },
+        "fclk_in_u_i": {
+          "max_fall": 128.79225,
+          "max_rise": 123.69644,
+          "min_fall": 96.68827,
+          "min_rise": 93.1218
+        }
+      },
+      "sha256": "c1a662c4945aab6fd4dac415c60a1140ce85eae843f9f836b5d5b746d29ff732"
+    },
+    "odb_prefix": "03e3f573",
+    "tt": {
+      "path": "/home/ubuntu/signed-export-1114/s81_head/hd_st_turn__ax_03e3f57313/ot_s81hd_st_turn_tt.lib",
+      "pins": {
+        "clk": {
+          "max_fall": 524.50293,
+          "max_rise": 473.19287,
+          "min_fall": 424.57639,
+          "min_rise": 387.34988
+        },
+        "clk_t1": {
+          "max_fall": 524.50293,
+          "max_rise": 473.19287,
+          "min_fall": 424.57639,
+          "min_rise": 387.34988
+        },
+        "clk_t10": {
+          "max_fall": 524.50293,
+          "max_rise": 473.19287,
+          "min_fall": 424.57639,
+          "min_rise": 387.34988
+        },
+        "clk_t11": {
+          "max_fall": 524.50293,
+          "max_rise": 473.19287,
+          "min_fall": 424.57639,
+          "min_rise": 387.34988
+        },
+        "clk_t12": {
+          "max_fall": 524.50293,
+          "max_rise": 473.19287,
+          "min_fall": 424.57639,
+          "min_rise": 387.34988
+        },
+        "clk_t13": {
+          "max_fall": 524.50293,
+          "max_rise": 473.19287,
+          "min_fall": 424.57639,
+          "min_rise": 387.34988
+        },
+        "clk_t14": {
+          "max_fall": 524.50293,
+          "max_rise": 473.19287,
+          "min_fall": 424.57639,
+          "min_rise": 387.34988
+        },
+        "clk_t15": {
+          "max_fall": 524.50293,
+          "max_rise": 473.19287,
+          "min_fall": 424.57639,
+          "min_rise": 387.34988
+        },
+        "clk_t16": {
+          "max_fall": 524.50293,
+          "max_rise": 473.19287,
+          "min_fall": 424.57639,
+          "min_rise": 387.34988
+        },
+        "clk_t17": {
+          "max_fall": 524.50293,
+          "max_rise": 473.19287,
+          "min_fall": 424.57639,
+          "min_rise": 387.34988
+        },
+        "clk_t18": {
+          "max_fall": 524.50293,
+          "max_rise": 473.19287,
+          "min_fall": 424.57639,
+          "min_rise": 387.34988
+        },
+        "clk_t19": {
+          "max_fall": 524.50293,
+          "max_rise": 473.19287,
+          "min_fall": 424.57639,
+          "min_rise": 387.34988
+        },
+        "clk_t2": {
+          "max_fall": 524.50293,
+          "max_rise": 473.19287,
+          "min_fall": 424.57639,
+          "min_rise": 387.34988
+        },
+        "clk_t20": {
+          "max_fall": 524.50293,
+          "max_rise": 473.19287,
+          "min_fall": 424.57639,
+          "min_rise": 387.34988
+        },
+        "clk_t21": {
+          "max_fall": 524.50293,
+          "max_rise": 473.19287,
+          "min_fall": 424.57639,
+          "min_rise": 387.34988
+        },
+        "clk_t22": {
+          "max_fall": 524.50293,
+          "max_rise": 473.19287,
+          "min_fall": 424.57639,
+          "min_rise": 387.34988
+        },
+        "clk_t23": {
+          "max_fall": 524.50293,
+          "max_rise": 473.19287,
+          "min_fall": 424.57639,
+          "min_rise": 387.34988
+        },
+        "clk_t24": {
+          "max_fall": 524.50293,
+          "max_rise": 473.19287,
+          "min_fall": 424.57639,
+          "min_rise": 387.34988
+        },
+        "clk_t25": {
+          "max_fall": 524.50293,
+          "max_rise": 473.19287,
+          "min_fall": 424.57639,
+          "min_rise": 387.34988
+        },
+        "clk_t26": {
+          "max_fall": 524.50293,
+          "max_rise": 473.19287,
+          "min_fall": 424.57639,
+          "min_rise": 387.34988
+        },
+        "clk_t27": {
+          "max_fall": 524.50293,
+          "max_rise": 473.19287,
+          "min_fall": 424.57639,
+          "min_rise": 387.34988
+        },
+        "clk_t28": {
+          "max_fall": 524.50293,
+          "max_rise": 473.19287,
+          "min_fall": 424.57639,
+          "min_rise": 387.34988
+        },
+        "clk_t29": {
+          "max_fall": 524.50293,
+          "max_rise": 473.19287,
+          "min_fall": 424.57639,
+          "min_rise": 387.34988
+        },
+        "clk_t3": {
+          "max_fall": 524.50293,
+          "max_rise": 473.19287,
+          "min_fall": 424.57639,
+          "min_rise": 387.34988
+        },
+        "clk_t30": {
+          "max_fall": 524.50293,
+          "max_rise": 473.19287,
+          "min_fall": 424.57639,
+          "min_rise": 387.34988
+        },
+        "clk_t31": {
+          "max_fall": 524.50293,
+          "max_rise": 473.19287,
+          "min_fall": 424.57639,
+          "min_rise": 387.34988
+        },
+        "clk_t32": {
+          "max_fall": 524.50293,
+          "max_rise": 473.19287,
+          "min_fall": 424.57639,
+          "min_rise": 387.34988
+        },
+        "clk_t33": {
+          "max_fall": 524.50293,
+          "max_rise": 473.19287,
+          "min_fall": 424.57639,
+          "min_rise": 387.34988
+        },
+        "clk_t34": {
+          "max_fall": 524.50293,
+          "max_rise": 473.19287,
+          "min_fall": 424.57639,
+          "min_rise": 387.34988
+        },
+        "clk_t35": {
+          "max_fall": 524.50293,
+          "max_rise": 473.19287,
+          "min_fall": 424.57639,
+          "min_rise": 387.34988
+        },
+        "clk_t4": {
+          "max_fall": 524.50293,
+          "max_rise": 473.19287,
+          "min_fall": 424.57639,
+          "min_rise": 387.34988
+        },
+        "clk_t5": {
+          "max_fall": 524.50293,
+          "max_rise": 473.19287,
+          "min_fall": 424.57639,
+          "min_rise": 387.34988
+        },
+        "clk_t6": {
+          "max_fall": 524.50293,
+          "max_rise": 473.19287,
+          "min_fall": 424.57639,
+          "min_rise": 387.34988
+        },
+        "clk_t7": {
+          "max_fall": 524.50293,
+          "max_rise": 473.19287,
+          "min_fall": 424.57639,
+          "min_rise": 387.34988
+        },
+        "clk_t8": {
+          "max_fall": 524.50293,
+          "max_rise": 473.19287,
+          "min_fall": 424.57639,
+          "min_rise": 387.34988
+        },
+        "clk_t9": {
+          "max_fall": 524.50293,
+          "max_rise": 473.19287,
+          "min_fall": 424.57639,
+          "min_rise": 387.34988
+        },
+        "fclk_in_d_i": {
+          "max_fall": 160.24554,
+          "max_rise": 149.85329,
+          "min_fall": 132.61386,
+          "min_rise": 123.98942
+        },
+        "fclk_in_u_i": {
+          "max_fall": 159.22614,
+          "max_rise": 149.60321,
+          "min_fall": 127.4742,
+          "min_rise": 118.77162
+        }
+      },
+      "sha256": "9f0a6fe4bc2ee1dddd9f05a5fef8b8be7be820f579c58e91326e4c3e5fcd5518"
+    }
+  },
+  "hd_turn_a": {
+    "ff": {
+      "path": "/home/ubuntu/signed-export-1114/s81_head/hd_turn_a__ax_d1ad218386/ot_s81hd_turn_a_ff.lib",
+      "pins": {
+        "clk": {
+          "max_fall": 386.02988,
+          "max_rise": 365.51654,
+          "min_fall": 318.05463,
+          "min_rise": 301.04712
+        },
+        "clk_t1": {
+          "max_fall": 386.02988,
+          "max_rise": 365.51654,
+          "min_fall": 318.05463,
+          "min_rise": 301.04712
+        },
+        "clk_t2": {
+          "max_fall": 386.02988,
+          "max_rise": 365.51654,
+          "min_fall": 318.05463,
+          "min_rise": 301.04712
+        },
+        "clk_t3": {
+          "max_fall": 386.02988,
+          "max_rise": 365.51654,
+          "min_fall": 318.05463,
+          "min_rise": 301.04712
+        },
+        "clk_t4": {
+          "max_fall": 386.02988,
+          "max_rise": 365.51654,
+          "min_fall": 318.05463,
+          "min_rise": 301.04712
+        },
+        "clk_t5": {
+          "max_fall": 386.02988,
+          "max_rise": 365.51654,
+          "min_fall": 318.05463,
+          "min_rise": 301.04712
+        },
+        "clk_t6": {
+          "max_fall": 386.02988,
+          "max_rise": 365.51654,
+          "min_fall": 318.05463,
+          "min_rise": 301.04712
+        },
+        "fclk_in_t_i": {
+          "max_fall": 174.9808,
+          "max_rise": 167.67108,
+          "min_fall": 132.34558,
+          "min_rise": 126.98299
+        }
+      },
+      "sha256": "43d7355d9af9c901505cca7d7c9ef6feda3e08f6f82b3259e2bb191038d74c41"
+    },
+    "odb_prefix": "d1ad2183",
+    "tt": {
+      "path": "/home/ubuntu/signed-export-1114/s81_head/hd_turn_a__ax_d1ad218386/ot_s81hd_turn_a_tt.lib",
+      "pins": {
+        "clk": {
+          "max_fall": 518.21875,
+          "max_rise": 469.7373,
+          "min_fall": 439.06256,
+          "min_rise": 396.16025
+        },
+        "clk_t1": {
+          "max_fall": 518.21875,
+          "max_rise": 469.7373,
+          "min_fall": 439.06256,
+          "min_rise": 396.16025
+        },
+        "clk_t2": {
+          "max_fall": 518.21875,
+          "max_rise": 469.7373,
+          "min_fall": 439.06256,
+          "min_rise": 396.16025
+        },
+        "clk_t3": {
+          "max_fall": 518.21875,
+          "max_rise": 469.7373,
+          "min_fall": 439.06256,
+          "min_rise": 396.16025
+        },
+        "clk_t4": {
+          "max_fall": 518.21875,
+          "max_rise": 469.7373,
+          "min_fall": 439.06256,
+          "min_rise": 396.16025
+        },
+        "clk_t5": {
+          "max_fall": 518.21875,
+          "max_rise": 469.7373,
+          "min_fall": 439.06256,
+          "min_rise": 396.16025
+        },
+        "clk_t6": {
+          "max_fall": 518.21875,
+          "max_rise": 469.7373,
+          "min_fall": 439.06256,
+          "min_rise": 396.16025
+        },
+        "fclk_in_t_i": {
+          "max_fall": 214.68721,
+          "max_rise": 201.92896,
+          "min_fall": 170.18393,
+          "min_rise": 158.45941
+        }
+      },
+      "sha256": "c813e32153781fcdb86323a358ec3ef554cf9632df2811df0802c83e42638544"
+    }
+  },
+  "hd_turn_b": {
+    "ff": {
+      "path": "/home/ubuntu/signed-export-1114/s81_head/hd_turn_b__ax_4acee67e55/ot_s81hd_turn_b_ff.lib",
+      "pins": {
+        "clk": {
+          "max_fall": 383.73071,
+          "max_rise": 362.07983,
+          "min_fall": 313.06686,
+          "min_rise": 295.87057
+        },
+        "clk_t1": {
+          "max_fall": 383.73071,
+          "max_rise": 362.07983,
+          "min_fall": 313.06686,
+          "min_rise": 295.87057
+        },
+        "clk_t2": {
+          "max_fall": 383.73071,
+          "max_rise": 362.07983,
+          "min_fall": 313.06686,
+          "min_rise": 295.87057
+        },
+        "clk_t3": {
+          "max_fall": 383.73071,
+          "max_rise": 362.07983,
+          "min_fall": 313.06686,
+          "min_rise": 295.87057
+        },
+        "clk_t4": {
+          "max_fall": 383.73071,
+          "max_rise": 362.07983,
+          "min_fall": 313.06686,
+          "min_rise": 295.87057
+        },
+        "fclk_in_t_i": {
+          "max_fall": 118.85515,
+          "max_rise": 114.08772,
+          "min_fall": 99.98152,
+          "min_rise": 96.29405
+        }
+      },
+      "sha256": "21af4cf31d18106fd0e07c0d41a33cac9b541232f82fe9b7b0eb040310f1d4de"
+    },
+    "odb_prefix": "4acee67e",
+    "tt": {
+      "path": "/home/ubuntu/signed-export-1114/s81_head/hd_turn_b__ax_4acee67e55/ot_s81hd_turn_b_tt.lib",
+      "pins": {
+        "clk": {
+          "max_fall": 522.56982,
+          "max_rise": 471.77194,
+          "min_fall": 430.27264,
+          "min_rise": 390.271
+        },
+        "clk_t1": {
+          "max_fall": 522.56982,
+          "max_rise": 471.77194,
+          "min_fall": 430.27264,
+          "min_rise": 390.271
+        },
+        "clk_t2": {
+          "max_fall": 522.56982,
+          "max_rise": 471.77194,
+          "min_fall": 430.27264,
+          "min_rise": 390.271
+        },
+        "clk_t3": {
+          "max_fall": 522.56982,
+          "max_rise": 471.77194,
+          "min_fall": 430.27264,
+          "min_rise": 390.271
+        },
+        "clk_t4": {
+          "max_fall": 522.56982,
+          "max_rise": 471.77194,
+          "min_fall": 430.27264,
+          "min_rise": 390.271
+        },
+        "fclk_in_t_i": {
+          "max_fall": 148.86676,
+          "max_rise": 139.44859,
+          "min_fall": 130.59821,
+          "min_rise": 121.95007
+        }
+      },
+      "sha256": "d85988103759d06ac41429659257434786fb325404e1d3b1dc80e09ed5dc24f6"
+    }
+  }
+}
