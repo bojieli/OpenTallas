@@ -9382,11 +9382,11 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
     if lerr:
         raise sdc_lint.SdcLintError(f"type {tn}: constraint.sdc fails sdc_lint ({len(lerr)}): " + "; ".join(lerr[:8]))
     clat = core_latency_files(P, tn, kd, root, **core_mean_contract_options(P, tn, trial=trial))
-    # CORE-CLK-COMP (OWNER 12-03): every placed core's balance value against its bound Liberty (TT + FF), report-only
-    # unless gen env OT_CORE_CLOCK_COMP=1 (stale / ETM-max / missing rows then take the one-offset lib value)
+    # CORE-CLK-COMP (OWNER 12-03): report-only record of every placed core's balance value beside its bound Liberty
+    # (never changes the kit; OT_CORE_CLOCK_COMP=1 is refused until the boundary-slack solver exists)
     import core_clock_comp as CCC
-    clat["rows"] = CCC.kit_pass(kd, tn, clat["rows"], [(m[0], m[1]) for m in macros], float(ib["tt"]),
-                                float(ib["ff"]) / float(ib["tt"]), os.environ.get("OT_CORE_CLOCK_COMP") == "1")
+    CCC.kit_pass(kd, clat["rows"], [(m[0], m[1]) for m in macros], float(ib["tt"]), float(ib["ff"]) / float(ib["tt"]),
+                 os.environ.get("OT_CORE_CLOCK_COMP") == "1")
     core_area = kit_core_area(t)
     forest = any(Path(f).name == "ot_pl_land_reset_forest.sv" for f in srcs)
     halo_ring = macro_halo_ring(t)
