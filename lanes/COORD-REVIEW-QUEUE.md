@@ -55940,3 +55940,4 @@ Bench verdict sent to DIECOMP. NO post-CTS / GRT / routed number for any arm.
   [redirect] AUTOCLOSE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-03 20:05 PST PLATEAU-REPAIR [SMELL-WATCH -> kw43-wave-1109n, QC-DRT-TAIL, QC-INT-R3; cc COORD] 1 kit(s), report-only: sle_st_a_v2 epyc13 oth-ubuntu-2178975-1796327966: DRT plateau at 13 violations (5 iterations < 2 % change): DRC-repair / ECO-route candidate
   [redirect] QC-DRT-TAIL -> QC-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-03 20:05 PST HOST-REPORT 2026-12-03 20:05 | tolera L59.67/112 units0 free261G | key-ca L209.09/112 units38 free74G | dear-c L181.53/128 units42 free86G | loved- L123.89/96 units36 free276G | outgoi L215.37/96 units77 free183G | renewe L197.44/96 units62 free139G | civil- L98.89/96 units50 free300G | mighty L247.97/96 units56 free290G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
