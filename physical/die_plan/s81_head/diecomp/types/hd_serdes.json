@@ -1,0 +1,125 @@
+{
+ "schema": "diecomp.input.v1",
+ "level": "type",
+ "id": "hd_serdes",
+ "module": "ot_s81hd_serdes",
+ "provisional": true,
+ "why_provisional": "no LEF of this module on this host",
+ "outline_um": [
+  2885.76,
+  1226.88
+ ],
+ "ports": [
+  {
+   "name": "coll_i0",
+   "kind": "data",
+   "leaf": "u_phy.coll_i0",
+   "dir": "in",
+   "width": 512,
+   "face": "S"
+  },
+  {
+   "name": "coll_o0",
+   "kind": "data",
+   "leaf": "u_phy.coll_o0",
+   "dir": "out",
+   "width": 514,
+   "face": "S"
+  }
+ ],
+ "cores": [
+  {
+   "inst": "u_phy.u_link.u_dec.u_dly.u_dmem",
+   "module": "ot_sram_1r1w2c_64x546_m1",
+   "outline_um": [
+    178.632,
+    81.0
+   ],
+   "views": {
+    "lef": {
+     "sha256": "ee8c6e5560e5b0741370cdca2a15dca10df25fe0b45cb3e2b2d18fc175f305a4",
+     "locator": "physical/asap7_memory_macros_v2/ot_sram_1r1w2c_64x546_m1/ot_sram_1r1w2c_64x546_m1.lef"
+    },
+    "lib": {
+     "sha256": "0e6668f4417a0a449784d60e1ec8545cb9eb750d92591e9639523795b796a058",
+     "locator": "physical/asap7_memory_macros_v2/ot_sram_1r1w2c_64x546_m1/ot_sram_1r1w2c_64x546_m1_tt.lib"
+    }
+   }
+  },
+  {
+   "inst": "u_phy.u_link.u_dec.u_out.u_cmem",
+   "module": "ot_sram_1r1w_32x546_m1",
+   "outline_um": [
+    177.768,
+    81.0
+   ],
+   "views": {
+    "lef": {
+     "sha256": "d6e37f1b4ee5d9a3aa208940491ed5095b646fae19a8f29f0cd2341a2035f1a6",
+     "locator": "physical/asap7_memory_macros_v2/ot_sram_1r1w_32x546_m1/ot_sram_1r1w_32x546_m1.lef"
+    },
+    "lib": {
+     "sha256": "6fd25b08829e040b4089f00701d64711ed6b3bf331fd37328bbafc58d003cf1c",
+     "locator": "physical/asap7_memory_macros_v2/ot_sram_1r1w_32x546_m1/ot_sram_1r1w_32x546_m1_tt.lib"
+    }
+   }
+  },
+  {
+   "inst": "u_phy.u_link.u_dec.u_chn",
+   "module": "ot_s81_kp4_dchn",
+   "outline_um": [
+    276.48,
+    138.24
+   ],
+   "views": {
+    "lef": {
+     "sha256": "16155b5365b05f92666d964fd5e3a05c26cc5855bcb6d6ce9207bc27b6974ddb",
+     "locator": "results/head_core_clockfreeze_release/kp4_e13a_corner/ot_s81_kp4_dchn.lef"
+    },
+    "lib": {
+     "sha256": "e240e3b283041ef69f5e21e3004f64375fc02131141dc1e0f629b6d906c8a8f2",
+     "locator": "results/head_core_clockfreeze_release/kp4_e13a_corner/ot_s81_kp4_dchn_tt.lib"
+    }
+   }
+  }
+ ],
+ "glue": {
+  "sources": [
+   "rtl/dsrom_sys/s81_head/ot_s81hd_serdes_link.sv",
+   "rtl/dsrom_sys/s81_link/ot_pdie_serdes.sv",
+   "rtl/dsrom_sys/s81_link/ot_s81_kp4_common.sv",
+   "rtl/dsrom_sys/s81_link/ot_s81_kp4_enc.sv",
+   "rtl/dsrom_sys/s81_link/ot_s81_kp4_dec.sv",
+   "rtl/dsrom_sys/s81_link/ot_s81_kp4_bm.sv",
+   "rtl/dsrom_sys/s81_link/ot_s81_kp4_dchn.sv",
+   "rtl/dsrom_sys/s81_link/ot_s81_kp4_ddly.sv",
+   "rtl/dsrom_sys/s81_link/ot_s81_kp4_dout.sv",
+   "rtl/dsrom_sys/s81_link/ot_s81_kp4_dsyn.sv",
+   "physical/asap7_memory_macros/ot_sram_1r1w2c_64x546_m1/ot_sram_1r1w2c_64x546_m1_bb.v",
+   "physical/asap7_memory_macros/ot_sram_1r1w_32x546_m1/ot_sram_1r1w_32x546_m1_bb.v",
+   "rtl/dsrom_sys/s81_head/ot_s81hd_serdes_link_ls.sv",
+   "rtl/dsrom_sys/s81_link/ot_pdie_serdes_locksafe.sv"
+  ],
+  "contents": [
+   {
+    "inst": "u_phy",
+    "module": "ot_s81hd_serdes_link_ls",
+    "status": "reuse",
+    "bind": {
+     "ck": "clk",
+     "rst_n": "rst_n",
+     "pma_tx": "pad:pma_tx",
+     "pma_tck": "pad:pma_tck",
+     "pma_rx": "pad:pma_rx",
+     "pma_rck": "pad:pma_rck",
+     "pma_lock": "pad:pma_lock"
+    },
+    "note": "layer-die KP4 link (ot_pdie_serdes) + {st, rx} packing, 0 added cycles (ot_s81hd_serdes_link); PMA pins = type pads (HEAD-BIND-4); OWNER 11-02 17:55 warm-reset sequencer (ot_pdie_pma_reset_hold, 2+64 rck edges)",
+    "params": {
+     "LOCKSAFE": 1,
+     "HOLD_EDGES": 64
+    }
+   }
+  ]
+ }
+}

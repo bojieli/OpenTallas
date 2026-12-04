@@ -1,0 +1,407 @@
+{
+ "pin_sites_kept": 28,
+ "relays_seated": [
+  {
+   "edge": "cland_relay__lep0N_h",
+   "pin": "cland_rstart_out_1",
+   "y_um": 747.36,
+   "faces": [
+    "E",
+    "W"
+   ]
+  }
+ ],
+ "pieces": [
+  "hd_lep0N",
+  "hd_lep0N_h"
+ ],
+ "partitions": [
+  "lep0N",
+  "lep0N_h"
+ ],
+ "edges_before": 1749,
+ "edges_after": 1752,
+ "edges_changed_touching": 3,
+ "edges_full_compose_would_change_elsewhere": 0,
+ "other_types_identical": 26,
+ "reset_parents": {
+  "lep0N_h": "lep0N"
+ },
+ "reserved_stack_windows_moved": 88,
+ "exports_restored": [
+  {
+   "port": "rst_start_raw_0",
+   "piece": "hd_lep0N_h"
+  },
+  {
+   "port": "rst_start_raw_1",
+   "piece": "hd_lep0N_h"
+  },
+  {
+   "port": "rst_start_raw_2",
+   "piece": "hd_lep0N_h"
+  },
+  {
+   "port": "rst_start_raw_4",
+   "piece": "hd_lep0N_h"
+  },
+  {
+   "port": "rst_start_raw_5",
+   "piece": "hd_lep0N_h"
+  }
+ ],
+ "exports_derived_types_changed": [],
+ "exports_log": [
+  "hd_lep0N_h.rst_start_raw_4: declared open on every instance (no die-level reader)",
+  "hd_lep0N_h.rst_start_raw_5: declared open on every instance (no die-level reader)",
+  "{\"changed\": 5}"
+ ],
+ "hard_cores_by_prefix": {
+  "u_rg0": 6,
+  "u_rg3": 6,
+  "u_core": 25
+ },
+ "reset_taps_moved": [
+  {
+   "type": "hd_lep0N",
+   "from": [
+    8.64,
+    8.64
+   ],
+   "to": [
+    8.64,
+    10.8
+   ]
+  },
+  {
+   "type": "hd_lep0N_h",
+   "from": [
+    77.76,
+    172.8
+   ],
+   "to": [
+    110.16,
+    172.8
+   ]
+  }
+ ],
+ "macros_moved": {
+  "count": 24,
+  "max_um": 347.76,
+  "total_um": 4227.1,
+  "rows": [
+   {
+    "type": "hd_lep0N_h",
+    "inst": "u_core.u.u_land.g_sram.g_t[1].g_128.u_m",
+    "from": [
+     5.700988,
+     248.75
+    ],
+    "to": [
+     20.820988,
+     231.47
+    ],
+    "um": 32.4
+   },
+   {
+    "type": "hd_lep0N_h",
+    "inst": "u_core.u.u_land.g_sram.g_t[0].g_128.u_m",
+    "from": [
+     5.700988,
+     291.95
+    ],
+    "to": [
+     12.180988,
+     186.11
+    ],
+    "um": 112.32
+   },
+   {
+    "type": "hd_lep0N_h",
+    "inst": "u_core.u.u_land.g_sram.g_t[2].g_128.u_m",
+    "from": [
+     5.700988,
+     350.0
+    ],
+    "to": [
+     12.180988,
+     401.84
+    ],
+    "um": 58.32
+   },
+   {
+    "type": "hd_lep0N_h",
+    "inst": "u_core.u.u_land.g_sram.g_t[3].g_128.u_m",
+    "from": [
+     5.700988,
+     393.2
+    ],
+    "to": [
+     12.180988,
+     140.48
+    ],
+    "um": 259.2
+   },
+   {
+    "type": "hd_lep0N_h",
+    "inst": "u_core.u.u_land.g_sram.g_t[4].g_128.u_m",
+    "from": [
+     5.700988,
+     436.4
+    ],
+    "to": [
+     12.180988,
+     95.12
+    ],
+    "um": 347.76
+   },
+   {
+    "type": "hd_lep0N_h",
+    "inst": "u_core.u.u_lep.u.g_rx[0].g_sa.g_true_sram.u_rx_mem.g_bank[1].u_m",
+    "from": [
+     26.999949,
+     544.332
+    ],
+    "to": [
+     26.999949,
+     589.692
+    ],
+    "um": 45.36
+   },
+   {
+    "type": "hd_lep0N_h",
+    "inst": "u_core.u.u_lep.u.g_rx[0].g_sa.g_true_sram.u_rx_mem.g_bank[2].u_m",
+    "from": [
+     29.512936,
+     544.332
+    ],
+    "to": [
+     16.552936,
+     615.612
+    ],
+    "um": 84.24
+   },
+   {
+    "type": "hd_lep0N_h",
+    "inst": "u_core.u.u_lep.u.g_rx[3].g_sa.g_true_sram.u_rx_mem.g_bank[0].u_m",
+    "from": [
+     31.734059,
+     550.812
+    ],
+    "to": [
+     31.734059,
+     453.612
+    ],
+    "um": 97.2
+   },
+   {
+    "type": "hd_lep0N_h",
+    "inst": "u_core.u.u_lep.u.g_rx[3].g_sa.g_true_sram.u_rx_mem.g_bank[1].u_m",
+    "from": [
+     33.613852,
+     550.812
+    ],
+    "to": [
+     102.733852,
+     490.332
+    ],
+    "um": 129.6
+   },
+   {
+    "type": "hd_lep0N_h",
+    "inst": "u_core.u.u_lep.u.g_rx[3].g_sa.g_true_sram.u_rx_mem.g_bank[2].u_m",
+    "from": [
+     35.483752,
+     550.812
+    ],
+    "to": [
+     16.043752,
+     663.132
+    ],
+    "um": 131.76
+   },
+   {
+    "type": "hd_lep0N_h",
+    "inst": "u_core.u.u_lep.u.g_rx[0].g_sa.g_true_sram.u_rx_mem.g_bank[3].u_m",
+    "from": [
+     25.792924,
+     589.692
+    ],
+    "to": [
+     105.712924,
+     632.892
+    ],
+    "um": 123.12
+   },
+   {
+    "type": "hd_lep0N_h",
+    "inst": "u_core.u.u_lep.u.g_rx[0].g_sa.g_true_sram.u_rx_mem.g_bank[4].u_m",
+    "from": [
+     27.66777,
+     589.692
+    ],
+    "to": [
+     12.54777,
+     708.492
+    ],
+    "um": 133.92
+   },
+   {
+    "type": "hd_lep0N_h",
+    "inst": "u_core.u.u_lep.u.g_rx[3].g_sa.g_true_sram.u_rx_mem.g_bank[3].u_m",
+    "from": [
+     31.753847,
+     596.172
+    ],
+    "to": [
+     105.193847,
+     706.332
+    ],
+    "um": 183.6
+   },
+   {
+    "type": "hd_lep0N_h",
+    "inst": "u_core.u.u_lep.u.g_rx[3].g_sa.g_true_sram.u_rx_mem.g_bank[4].u_m",
+    "from": [
+     33.603959,
+     596.172
+    ],
+    "to": [
+     33.603959,
+     807.852
+    ],
+    "um": 211.68
+   },
+   {
+    "type": "hd_lep0N_h",
+    "inst": "u_core.u.u_lep.u.g_rx[1].g_sa.g_true_sram.u_rx_mem.g_bank[0].u_m",
+    "from": [
+     10.121387,
+     622.092
+    ],
+    "to": [
+     12.281387,
+     833.772
+    ],
+    "um": 213.84
+   },
+   {
+    "type": "hd_lep0N_h",
+    "inst": "u_core.u.u_lep.u.g_rx[1].g_sa.g_true_sram.u_rx_mem.g_bank[1].u_m",
+    "from": [
+     12.21884,
+     622.092
+    ],
+    "to": [
+     109.41884,
+     749.532
+    ],
+    "um": 224.64
+   },
+   {
+    "type": "hd_lep0N_h",
+    "inst": "u_core.u.u_lep.u.g_rx[1].g_sa.g_true_sram.u_rx_mem.g_bank[2].u_m",
+    "from": [
+     14.311347,
+     622.092
+    ],
+    "to": [
+     14.311347,
+     859.692
+    ],
+    "um": 237.6
+   },
+   {
+    "type": "hd_lep0N_h",
+    "inst": "u_core.u.u_lep.u.g_rx[1].g_sa.g_true_sram.u_rx_mem.g_bank[3].u_m",
+    "from": [
+     16.403853,
+     622.092
+    ],
+    "to": [
+     16.403853,
+     375.852
+    ],
+    "um": 246.24
+   },
+   {
+    "type": "hd_lep0N_h",
+    "inst": "u_core.u.u_lep.u.g_rx[1].g_sa.g_true_sram.u_rx_mem.g_bank[4].u_m",
+    "from": [
+     10.076866,
+     667.452
+    ],
+    "to": [
+     89.996866,
+     807.852
+    ],
+    "um": 220.32
+   },
+   {
+    "type": "hd_lep0N_h",
+    "inst": "u_core.u.u_lep.u.g_rx[2].g_sa.g_true_sram.u_rx_mem.g_bank[0].u_m",
+    "from": [
+     12.333442,
+     667.452
+    ],
+    "to": [
+     12.333442,
+     885.612
+    ],
+    "um": 218.16
+   },
+   {
+    "type": "hd_lep0N_h",
+    "inst": "u_core.u.u_lep.u.g_rx[2].g_sa.g_true_sram.u_rx_mem.g_bank[1].u_m",
+    "from": [
+     14.219006,
+     667.452
+    ],
+    "to": [
+     68.219006,
+     833.772
+    ],
+    "um": 220.32
+   },
+   {
+    "type": "hd_lep0N_h",
+    "inst": "u_core.u.u_lep.u.g_rx[2].g_sa.g_true_sram.u_rx_mem.g_bank[2].u_m",
+    "from": [
+     16.10457,
+     667.452
+    ],
+    "to": [
+     16.10457,
+     911.532
+    ],
+    "um": 244.08
+   },
+   {
+    "type": "hd_lep0N_h",
+    "inst": "u_core.u.u_lep.u.g_rx[2].g_sa.g_true_sram.u_rx_mem.g_bank[3].u_m",
+    "from": [
+     10.527027,
+     712.812
+    ],
+    "to": [
+     71.007027,
+     879.132
+    ],
+    "um": 226.8
+   },
+   {
+    "type": "hd_lep0N_h",
+    "inst": "u_core.u.u_lep.u.g_rx[2].g_sa.g_true_sram.u_rx_mem.g_bank[4].u_m",
+    "from": [
+     13.035891,
+     712.812
+    ],
+    "to": [
+     13.035891,
+     937.452
+    ],
+    "um": 224.64
+   }
+  ]
+ }
+}

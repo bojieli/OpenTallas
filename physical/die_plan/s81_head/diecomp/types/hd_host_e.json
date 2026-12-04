@@ -1,0 +1,444 @@
+{
+ "schema": "diecomp.input.v1",
+ "level": "type",
+ "id": "hd_host_e",
+ "module": "ot_s81hd_host_e_ep",
+ "provisional": true,
+ "why_provisional": "no LEF of this module on this host",
+ "outline_um": [
+  656.64,
+  570.24
+ ],
+ "ports": [
+  {
+   "name": "coll_i1",
+   "kind": "data",
+   "leaf": "u_core.coll_i1",
+   "dir": "in",
+   "width": 514,
+   "face": "S"
+  },
+  {
+   "name": "coll_o1",
+   "kind": "data",
+   "leaf": "u_core.coll_o1",
+   "dir": "out",
+   "width": 512,
+   "face": "S"
+  },
+  {
+   "name": "l1_rx_o",
+   "kind": "data",
+   "leaf": "u_core.l1_rx_o",
+   "dir": "out",
+   "width": 558,
+   "face": "W"
+  },
+  {
+   "name": "l1_tx_i",
+   "kind": "data",
+   "leaf": "u_core.l1_tx_i",
+   "dir": "in",
+   "width": 554,
+   "face": "W"
+  }
+ ],
+ "cores": [
+  {
+   "inst": "u_core.u_lane1.u_ln.u.u_gb.u_sf.g_bank[0].u_m",
+   "module": "ot_sram_1r1w2c_32x64_m1",
+   "outline_um": [
+    31.992,
+    17.304
+   ],
+   "views": {
+    "lef": {
+     "sha256": "d7a029998af5a52564714748de1529d82273b118f2bae53658f5af92ed148d2b",
+     "locator": "physical/asap7_memory_macros_v2/ot_sram_1r1w2c_32x64_m1/ot_sram_1r1w2c_32x64_m1.lef"
+    },
+    "lib": {
+     "sha256": "fd9dfbb0ab5127026d7024a5c59cac0d87b57a6ea42cf9c547abb3e501a2cbe7",
+     "locator": "physical/asap7_memory_macros_v2/ot_sram_1r1w2c_32x64_m1/ot_sram_1r1w2c_32x64_m1_tt.lib"
+    }
+   }
+  },
+  {
+   "inst": "u_core.u_lane1.u_ln.u.u_gb.u_sf.g_bank[1].u_m",
+   "module": "ot_sram_1r1w2c_32x64_m1",
+   "outline_um": [
+    31.992,
+    17.304
+   ],
+   "views": {
+    "lef": {
+     "sha256": "d7a029998af5a52564714748de1529d82273b118f2bae53658f5af92ed148d2b",
+     "locator": "physical/asap7_memory_macros_v2/ot_sram_1r1w2c_32x64_m1/ot_sram_1r1w2c_32x64_m1.lef"
+    },
+    "lib": {
+     "sha256": "fd9dfbb0ab5127026d7024a5c59cac0d87b57a6ea42cf9c547abb3e501a2cbe7",
+     "locator": "physical/asap7_memory_macros_v2/ot_sram_1r1w2c_32x64_m1/ot_sram_1r1w2c_32x64_m1_tt.lib"
+    }
+   }
+  },
+  {
+   "inst": "u_core.u_lane1.u_ln.u.u_gb.u_sf.g_bank[2].u_m",
+   "module": "ot_sram_1r1w2c_32x64_m1",
+   "outline_um": [
+    31.992,
+    17.304
+   ],
+   "views": {
+    "lef": {
+     "sha256": "d7a029998af5a52564714748de1529d82273b118f2bae53658f5af92ed148d2b",
+     "locator": "physical/asap7_memory_macros_v2/ot_sram_1r1w2c_32x64_m1/ot_sram_1r1w2c_32x64_m1.lef"
+    },
+    "lib": {
+     "sha256": "fd9dfbb0ab5127026d7024a5c59cac0d87b57a6ea42cf9c547abb3e501a2cbe7",
+     "locator": "physical/asap7_memory_macros_v2/ot_sram_1r1w2c_32x64_m1/ot_sram_1r1w2c_32x64_m1_tt.lib"
+    }
+   }
+  },
+  {
+   "inst": "u_core.u_lane1.u_ln.u.u_gb.u_sf.g_bank[3].u_m",
+   "module": "ot_sram_1r1w2c_32x64_m1",
+   "outline_um": [
+    31.992,
+    17.304
+   ],
+   "views": {
+    "lef": {
+     "sha256": "d7a029998af5a52564714748de1529d82273b118f2bae53658f5af92ed148d2b",
+     "locator": "physical/asap7_memory_macros_v2/ot_sram_1r1w2c_32x64_m1/ot_sram_1r1w2c_32x64_m1.lef"
+    },
+    "lib": {
+     "sha256": "fd9dfbb0ab5127026d7024a5c59cac0d87b57a6ea42cf9c547abb3e501a2cbe7",
+     "locator": "physical/asap7_memory_macros_v2/ot_sram_1r1w2c_32x64_m1/ot_sram_1r1w2c_32x64_m1_tt.lib"
+    }
+   }
+  },
+  {
+   "inst": "u_core.u_lane1.u_ln.u.u_gb.u_sf.g_bank[4].u_m",
+   "module": "ot_sram_1r1w2c_32x64_m1",
+   "outline_um": [
+    31.992,
+    17.304
+   ],
+   "views": {
+    "lef": {
+     "sha256": "d7a029998af5a52564714748de1529d82273b118f2bae53658f5af92ed148d2b",
+     "locator": "physical/asap7_memory_macros_v2/ot_sram_1r1w2c_32x64_m1/ot_sram_1r1w2c_32x64_m1.lef"
+    },
+    "lib": {
+     "sha256": "fd9dfbb0ab5127026d7024a5c59cac0d87b57a6ea42cf9c547abb3e501a2cbe7",
+     "locator": "physical/asap7_memory_macros_v2/ot_sram_1r1w2c_32x64_m1/ot_sram_1r1w2c_32x64_m1_tt.lib"
+    }
+   }
+  },
+  {
+   "inst": "u_core.u_lane1.u_ln.u.u_gb.u_sf.g_bank[5].u_m",
+   "module": "ot_sram_1r1w2c_32x64_m1",
+   "outline_um": [
+    31.992,
+    17.304
+   ],
+   "views": {
+    "lef": {
+     "sha256": "d7a029998af5a52564714748de1529d82273b118f2bae53658f5af92ed148d2b",
+     "locator": "physical/asap7_memory_macros_v2/ot_sram_1r1w2c_32x64_m1/ot_sram_1r1w2c_32x64_m1.lef"
+    },
+    "lib": {
+     "sha256": "fd9dfbb0ab5127026d7024a5c59cac0d87b57a6ea42cf9c547abb3e501a2cbe7",
+     "locator": "physical/asap7_memory_macros_v2/ot_sram_1r1w2c_32x64_m1/ot_sram_1r1w2c_32x64_m1_tt.lib"
+    }
+   }
+  },
+  {
+   "inst": "u_core.u_lane1.u_ln.u.u_gb.u_sf.g_bank[6].u_m",
+   "module": "ot_sram_1r1w2c_32x64_m1",
+   "outline_um": [
+    31.992,
+    17.304
+   ],
+   "views": {
+    "lef": {
+     "sha256": "d7a029998af5a52564714748de1529d82273b118f2bae53658f5af92ed148d2b",
+     "locator": "physical/asap7_memory_macros_v2/ot_sram_1r1w2c_32x64_m1/ot_sram_1r1w2c_32x64_m1.lef"
+    },
+    "lib": {
+     "sha256": "fd9dfbb0ab5127026d7024a5c59cac0d87b57a6ea42cf9c547abb3e501a2cbe7",
+     "locator": "physical/asap7_memory_macros_v2/ot_sram_1r1w2c_32x64_m1/ot_sram_1r1w2c_32x64_m1_tt.lib"
+    }
+   }
+  },
+  {
+   "inst": "u_core.u_lane1.u_ln.u.u_gb.u_sf.g_bank[7].u_m",
+   "module": "ot_sram_1r1w2c_32x64_m1",
+   "outline_um": [
+    31.992,
+    17.304
+   ],
+   "views": {
+    "lef": {
+     "sha256": "d7a029998af5a52564714748de1529d82273b118f2bae53658f5af92ed148d2b",
+     "locator": "physical/asap7_memory_macros_v2/ot_sram_1r1w2c_32x64_m1/ot_sram_1r1w2c_32x64_m1.lef"
+    },
+    "lib": {
+     "sha256": "fd9dfbb0ab5127026d7024a5c59cac0d87b57a6ea42cf9c547abb3e501a2cbe7",
+     "locator": "physical/asap7_memory_macros_v2/ot_sram_1r1w2c_32x64_m1/ot_sram_1r1w2c_32x64_m1_tt.lib"
+    }
+   }
+  },
+  {
+   "inst": "u_core.u_lane1.u_ln.u.u_gb.u_sf.g_bank[8].u_m",
+   "module": "ot_sram_1r1w2c_32x64_m1",
+   "outline_um": [
+    31.992,
+    17.304
+   ],
+   "views": {
+    "lef": {
+     "sha256": "d7a029998af5a52564714748de1529d82273b118f2bae53658f5af92ed148d2b",
+     "locator": "physical/asap7_memory_macros_v2/ot_sram_1r1w2c_32x64_m1/ot_sram_1r1w2c_32x64_m1.lef"
+    },
+    "lib": {
+     "sha256": "fd9dfbb0ab5127026d7024a5c59cac0d87b57a6ea42cf9c547abb3e501a2cbe7",
+     "locator": "physical/asap7_memory_macros_v2/ot_sram_1r1w2c_32x64_m1/ot_sram_1r1w2c_32x64_m1_tt.lib"
+    }
+   }
+  },
+  {
+   "inst": "u_core.u_lane1.u_ln.u.u_gb.u_sf.g_bank[9].u_m",
+   "module": "ot_sram_1r1w2c_32x64_m1",
+   "outline_um": [
+    31.992,
+    17.304
+   ],
+   "views": {
+    "lef": {
+     "sha256": "d7a029998af5a52564714748de1529d82273b118f2bae53658f5af92ed148d2b",
+     "locator": "physical/asap7_memory_macros_v2/ot_sram_1r1w2c_32x64_m1/ot_sram_1r1w2c_32x64_m1.lef"
+    },
+    "lib": {
+     "sha256": "fd9dfbb0ab5127026d7024a5c59cac0d87b57a6ea42cf9c547abb3e501a2cbe7",
+     "locator": "physical/asap7_memory_macros_v2/ot_sram_1r1w2c_32x64_m1/ot_sram_1r1w2c_32x64_m1_tt.lib"
+    }
+   }
+  },
+  {
+   "inst": "u_core.u_lane1.u_ln.u.u_ski.u_head.g_bank[0].u_m",
+   "module": "ot_sram_1r1w2c_32x64_m1",
+   "outline_um": [
+    31.992,
+    17.304
+   ],
+   "views": {
+    "lef": {
+     "sha256": "d7a029998af5a52564714748de1529d82273b118f2bae53658f5af92ed148d2b",
+     "locator": "physical/asap7_memory_macros_v2/ot_sram_1r1w2c_32x64_m1/ot_sram_1r1w2c_32x64_m1.lef"
+    },
+    "lib": {
+     "sha256": "fd9dfbb0ab5127026d7024a5c59cac0d87b57a6ea42cf9c547abb3e501a2cbe7",
+     "locator": "physical/asap7_memory_macros_v2/ot_sram_1r1w2c_32x64_m1/ot_sram_1r1w2c_32x64_m1_tt.lib"
+    }
+   }
+  },
+  {
+   "inst": "u_core.u_lane1.u_ln.u.u_ski.u_head.g_bank[1].u_m",
+   "module": "ot_sram_1r1w2c_32x64_m1",
+   "outline_um": [
+    31.992,
+    17.304
+   ],
+   "views": {
+    "lef": {
+     "sha256": "d7a029998af5a52564714748de1529d82273b118f2bae53658f5af92ed148d2b",
+     "locator": "physical/asap7_memory_macros_v2/ot_sram_1r1w2c_32x64_m1/ot_sram_1r1w2c_32x64_m1.lef"
+    },
+    "lib": {
+     "sha256": "fd9dfbb0ab5127026d7024a5c59cac0d87b57a6ea42cf9c547abb3e501a2cbe7",
+     "locator": "physical/asap7_memory_macros_v2/ot_sram_1r1w2c_32x64_m1/ot_sram_1r1w2c_32x64_m1_tt.lib"
+    }
+   }
+  },
+  {
+   "inst": "u_core.u_lane1.u_ln.u.u_ski.u_head.g_bank[2].u_m",
+   "module": "ot_sram_1r1w2c_32x64_m1",
+   "outline_um": [
+    31.992,
+    17.304
+   ],
+   "views": {
+    "lef": {
+     "sha256": "d7a029998af5a52564714748de1529d82273b118f2bae53658f5af92ed148d2b",
+     "locator": "physical/asap7_memory_macros_v2/ot_sram_1r1w2c_32x64_m1/ot_sram_1r1w2c_32x64_m1.lef"
+    },
+    "lib": {
+     "sha256": "fd9dfbb0ab5127026d7024a5c59cac0d87b57a6ea42cf9c547abb3e501a2cbe7",
+     "locator": "physical/asap7_memory_macros_v2/ot_sram_1r1w2c_32x64_m1/ot_sram_1r1w2c_32x64_m1_tt.lib"
+    }
+   }
+  },
+  {
+   "inst": "u_core.u_lane1.u_ln.u.u_ski.u_head.g_bank[3].u_m",
+   "module": "ot_sram_1r1w2c_32x64_m1",
+   "outline_um": [
+    31.992,
+    17.304
+   ],
+   "views": {
+    "lef": {
+     "sha256": "d7a029998af5a52564714748de1529d82273b118f2bae53658f5af92ed148d2b",
+     "locator": "physical/asap7_memory_macros_v2/ot_sram_1r1w2c_32x64_m1/ot_sram_1r1w2c_32x64_m1.lef"
+    },
+    "lib": {
+     "sha256": "fd9dfbb0ab5127026d7024a5c59cac0d87b57a6ea42cf9c547abb3e501a2cbe7",
+     "locator": "physical/asap7_memory_macros_v2/ot_sram_1r1w2c_32x64_m1/ot_sram_1r1w2c_32x64_m1_tt.lib"
+    }
+   }
+  },
+  {
+   "inst": "u_core.u_lane1.u_ln.u.u_ski.u_head.g_bank[4].u_m",
+   "module": "ot_sram_1r1w2c_32x64_m1",
+   "outline_um": [
+    31.992,
+    17.304
+   ],
+   "views": {
+    "lef": {
+     "sha256": "d7a029998af5a52564714748de1529d82273b118f2bae53658f5af92ed148d2b",
+     "locator": "physical/asap7_memory_macros_v2/ot_sram_1r1w2c_32x64_m1/ot_sram_1r1w2c_32x64_m1.lef"
+    },
+    "lib": {
+     "sha256": "fd9dfbb0ab5127026d7024a5c59cac0d87b57a6ea42cf9c547abb3e501a2cbe7",
+     "locator": "physical/asap7_memory_macros_v2/ot_sram_1r1w2c_32x64_m1/ot_sram_1r1w2c_32x64_m1_tt.lib"
+    }
+   }
+  },
+  {
+   "inst": "u_core.u_lane1.u_ln.u.u_ski.u_head.g_bank[5].u_m",
+   "module": "ot_sram_1r1w2c_32x64_m1",
+   "outline_um": [
+    31.992,
+    17.304
+   ],
+   "views": {
+    "lef": {
+     "sha256": "d7a029998af5a52564714748de1529d82273b118f2bae53658f5af92ed148d2b",
+     "locator": "physical/asap7_memory_macros_v2/ot_sram_1r1w2c_32x64_m1/ot_sram_1r1w2c_32x64_m1.lef"
+    },
+    "lib": {
+     "sha256": "fd9dfbb0ab5127026d7024a5c59cac0d87b57a6ea42cf9c547abb3e501a2cbe7",
+     "locator": "physical/asap7_memory_macros_v2/ot_sram_1r1w2c_32x64_m1/ot_sram_1r1w2c_32x64_m1_tt.lib"
+    }
+   }
+  },
+  {
+   "inst": "u_core.u_lane1.u_ln.u.u_ski.u_head.g_bank[6].u_m",
+   "module": "ot_sram_1r1w2c_32x64_m1",
+   "outline_um": [
+    31.992,
+    17.304
+   ],
+   "views": {
+    "lef": {
+     "sha256": "d7a029998af5a52564714748de1529d82273b118f2bae53658f5af92ed148d2b",
+     "locator": "physical/asap7_memory_macros_v2/ot_sram_1r1w2c_32x64_m1/ot_sram_1r1w2c_32x64_m1.lef"
+    },
+    "lib": {
+     "sha256": "fd9dfbb0ab5127026d7024a5c59cac0d87b57a6ea42cf9c547abb3e501a2cbe7",
+     "locator": "physical/asap7_memory_macros_v2/ot_sram_1r1w2c_32x64_m1/ot_sram_1r1w2c_32x64_m1_tt.lib"
+    }
+   }
+  },
+  {
+   "inst": "u_core.u_lane1.u_ln.u.u_ski.u_head.g_bank[7].u_m",
+   "module": "ot_sram_1r1w2c_32x64_m1",
+   "outline_um": [
+    31.992,
+    17.304
+   ],
+   "views": {
+    "lef": {
+     "sha256": "d7a029998af5a52564714748de1529d82273b118f2bae53658f5af92ed148d2b",
+     "locator": "physical/asap7_memory_macros_v2/ot_sram_1r1w2c_32x64_m1/ot_sram_1r1w2c_32x64_m1.lef"
+    },
+    "lib": {
+     "sha256": "fd9dfbb0ab5127026d7024a5c59cac0d87b57a6ea42cf9c547abb3e501a2cbe7",
+     "locator": "physical/asap7_memory_macros_v2/ot_sram_1r1w2c_32x64_m1/ot_sram_1r1w2c_32x64_m1_tt.lib"
+    }
+   }
+  },
+  {
+   "inst": "u_core.u_lane1.u_ln.u.u_ski.u_head.g_bank[8].u_m",
+   "module": "ot_sram_1r1w2c_32x64_m1",
+   "outline_um": [
+    31.992,
+    17.304
+   ],
+   "views": {
+    "lef": {
+     "sha256": "d7a029998af5a52564714748de1529d82273b118f2bae53658f5af92ed148d2b",
+     "locator": "physical/asap7_memory_macros_v2/ot_sram_1r1w2c_32x64_m1/ot_sram_1r1w2c_32x64_m1.lef"
+    },
+    "lib": {
+     "sha256": "fd9dfbb0ab5127026d7024a5c59cac0d87b57a6ea42cf9c547abb3e501a2cbe7",
+     "locator": "physical/asap7_memory_macros_v2/ot_sram_1r1w2c_32x64_m1/ot_sram_1r1w2c_32x64_m1_tt.lib"
+    }
+   }
+  },
+  {
+   "inst": "u_core.u_lane1.u_ln.u.u_epc",
+   "module": "ot_s81hd_he_epc",
+   "outline_um": [
+    224.64,
+    492.48
+   ],
+   "views": {
+    "lef": {
+     "sha256": "749af4baf9cb24ecdb3bdcf45e4dd66cd452b50e7069507756775f3b0660b04c",
+     "locator": "physical/die_plan/s81_head/plan_of_record/l48hp1_h2/views/ot_s81hd_he_epc.lef"
+    },
+    "lib": {
+     "sha256": "f663e343abd8b282e11f619f52caf3fb2de6d47a99b9a3f62c7d0ae808cea47d",
+     "locator": "physical/die_plan/s81_head/prep/eco99_south_g2/i1/views/ot_s81hd_he_epc_tt.lib"
+    }
+   }
+  }
+ ],
+ "glue": {
+  "sources": [
+   "rtl/link/ot_link_crc32.sv",
+   "rtl/lib/ot_rst_relay_tree3.sv",
+   "rtl/dsrom_sys/s81_ph/coll/ot_s81ph_ckbuf.sv",
+   "rtl/lib/ot_sram_oldread_b64.sv",
+   "rtl/lib/ot_sram_showahead_b64.sv",
+   "rtl/common/ot_link_credit_rx_b64.sv",
+   "rtl/common/ot_link_credit_tx_rc.sv",
+   "rtl/dsrom_sys/s81_ph/ot_s81ph_link_ep_safe4.sv",
+   "rtl/dsrom_sys/s81_ph/ot_s81ph_link_gbx_safe3.sv",
+   "rtl/dsrom_sys/s81_ph/coll/ot_s81ph_coll_lane_safe4.sv",
+   "physical/asap7_memory_macros_v2/ot_sram_1r1w2c_32x64_m1/ot_sram_1r1w2c_32x64_m1_bb.v",
+   "physical/asap7_memory_macros_v2/ot_sram_1r1w2c_256x64_m1/ot_sram_1r1w2c_256x64_m1_bb.v",
+   "rtl/dsrom_sys/s81_head/ot_s81hd_util.sv",
+   "rtl/dsrom_sys/s81_head/ot_s81hd_lsc_parts.sv",
+   "rtl/dsrom_sys/s81_head/ot_s81hd_beat_link.sv",
+   "rtl/dsrom_sys/s81_head/ot_s81hd_best64.sv",
+   "rtl/dsrom_sys/s81_head/ot_s81hd_he_epc.sv",
+   "rtl/dsrom_sys/s81_head/ot_s81hd_mesh_ep_core.sv",
+   "rtl/dsrom_sys/s81_head/ot_s81hd_host_e_core.sv"
+  ],
+  "contents": [
+   {
+    "inst": "u_core",
+    "module": "ot_s81hd_host_e_core",
+    "status": "new",
+    "bind": {
+     "ck": "clk",
+     "rst_n": "rst_n"
+    },
+    "params": {},
+    "note": "DH55-HSPLIT: lane1 (CH_B[1]) only; seam l1_rx_o (E RX pin flops) / l1_tx_i (lane tx pin flops)"
+   }
+  ]
+ }
+}

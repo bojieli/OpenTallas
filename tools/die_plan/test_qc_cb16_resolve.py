@@ -3,6 +3,7 @@
   dvs.u_s -> tap of c16_A.u_t_0_1 (partition p0) and c16_A.u_t_1_1 (p1); node c16_A.u_t_0_0 (p0) adds
   n_a <- u_t_0_1.t_out (inside p0) and n_b <- u_t_1_1.t_out (crossing p1 -> p0, lane lc); root -> dvs.u_r."""
 import copy
+import gzip
 import hashlib
 import json
 import os
@@ -22,9 +23,10 @@ import qc_cb16_resolve as C  # noqa: E402
 TOOL = str(HERE / "qc_cb16_resolve.py")
 TN = "cbn_q00__x"
 MUTS = ("stale-phase-table", "one-leg-not-shifted", "one-lane-missed", "half-word")
-S, T01, T11, T00 = "dvs.u_s", "c16_A.u_t_0_1", "c16_A.u_t_1_1", "c16_A.u_t_0_0"
+S, S1 = "dvs_E0.u_core.u_sub.u_xh0", "dvs_E0.u_core.u_sub.u_xh1"
+T01, T11, T00 = "c16_A.u_t_0_1", "c16_A.u_t_1_1", "c16_A.u_t_0_0"
 # (lane, sink leaf, port, source pin, as-built, bound, source partition, sink partition)
-CROSS = [("la", T01, "tap", S + ".o", 1, 2, "src", "p0"), ("lb", T11, "tap", S + ".o", 1, 3, "src", "p1"),
+CROSS = [("la", T01, "tap", S + ".s_d", 1, 2, "src", "p0"), ("lb", T11, "tap", S1 + ".s_d", 1, 3, "src", "p1"),
          ("lc", T00, "n_b", T11 + ".t_out", 2, 3, "p1", "p0"), ("ld", "dvs.u_r", "rs", T00 + ".n_y", 1, 2, "p0", "src")]
 
 
@@ -51,7 +53,14 @@ def plan():
     return p
 
 
-def fixture(d, na_pad=1):
+def regen_record(o0=0):
+    """param_regen.json of the bind: S_PAD = o0 on column 0 (only non-zero values are listed as changed params)"""
+    return {"changed": [{"inst": S, "param": "S_PAD", "asbuilt": "0", "bound": o0}] if o0 else [], "derived": [],
+            "record": {"qc_fabric_transport": {"slices": {"E0": {"column_pads": {"S": [o0, 0, 0, 0], "N": [0, 0, 0, 0]},
+                                                                  "roots": {}}}}}}
+
+
+def fixture(d, na_pad=1, o0=0):
     """a finished bind + die tree.  Shifts: tap p0 +1, tap p1 +2, lc +1: n_b arrives at +3, n_a at +1 + na_pad.
     na_pad=2 is the coherent base; na_pad=1 is the stale table."""
     d = Path(d)
@@ -74,6 +83,7 @@ def fixture(d, na_pad=1):
               landing=[dict(sink=k[0], src_part=k[1], sink_part=k[2], members=v) for k, v in sorted(land.items())],
               internal=[dict(sink=T00, sink_port="n_a", source=T01 + ".t_out", asbuilt_stages=1, landed_stages=1 + na_pad)])
     (bind / "bind_sinks.json").write_text(json.dumps(sinks))
+    (bind / "param_regen.json").write_text(json.dumps(regen_record(o0)))
     (bind / "bus_groups.json").write_text(json.dumps(bg))
     (bind / "bind_names.json").write_text(json.dumps({"p0.a": T00, "p0.b": T01, "p1.a": T11}))
     p = plan()
@@ -161,6 +171,25 @@ class Resolve(unittest.TestCase):
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertEqual(json.loads(Path(tree, "rt/cb16.json").read_text())["members"][0]["pad"], pad, sub)
 
+    def test_column_head_pad_is_read_from_the_bind_and_never_assumed(self):
+        bind, tree = fixture(self.d / "h", 1, o0=1)             # S_PAD 1 on column 0: coherent with the 1-cycle table
+        audit = lambda: tool("audit", "--bind", bind, "--tree", tree, "--asbuilt", "rt/ab.json")
+        a = audit()
+        self.assertEqual(a.returncode, 0, a.stdout + a.stderr)
+        p = Path(bind, "param_regen.json")
+        p.write_text(json.dumps(regen_record(0)))               # the offset dropped: the old (false) verdict
+        self.assertEqual(audit().returncode, 1)
+        p.write_text(json.dumps(dict(regen_record(1), changed=[])))      # entry missing, record says 1
+        a = audit()
+        self.assertEqual(a.returncode, 3, a.stdout)
+        self.assertIn("lacks the S_PAD entry", a.stdout)
+        p.write_text("{}")
+        self.assertIn("SOURCE-OFFSET", audit().stdout)
+        p.unlink()
+        a = audit()
+        self.assertEqual(a.returncode, 3, a.stdout)
+        self.assertIn("param_regen.json is absent", a.stdout)
+
     def test_tables_that_do_not_reproduce_the_bind_are_refused(self):
         bind, tree = fixture(self.d / "m", 2)
         s = json.loads(Path(bind, "bind_sinks.json").read_text())
@@ -172,6 +201,53 @@ class Resolve(unittest.TestCase):
                  "--lag", lag(self.d / "lag.json"), "--out", str(self.d / "o"))
         self.assertEqual(r.returncode, 3)
         self.assertIn("BASE-MODEL", r.stdout)
+
+
+class LiveR002m(unittest.TestCase):
+    """the CB16 timing graph of the live QC bind r002m (depths, as-built depths, head pads, roots record), pinned in
+    fixtures/qc_cb16_r002m.json.gz.  Controls are lane QC-CB16's bench strap cases (claude/qc-cb16-bench-1203:
+    runs.sh C1 +SBF=2, C2 +STN=0), which FAILED in simulation while the bound straps (1) PASSED."""
+
+    @classmethod
+    def setUpClass(cls):
+        with gzip.open(HERE / "fixtures/qc_cb16_r002m.json.gz", "rt") as f:
+            cls.fx = json.load(f)
+
+    def graph(self):
+        edges = {"%s %s" % (l, p): dict(leaf=l, port=p, src=s, sport=sp, depth=d, asbuilt=a)
+                 for l, p, s, sp, d, a in self.fx["edges"]}
+        g = dict(edges=edges)
+        g["source_offsets"] = C.source_offsets(g, self.fx["param_regen"])
+        return g
+
+    def run_model(self, g, strap=None):
+        dep = {k: [(None, e["depth"])] for k, e in g["edges"].items()}
+        for key, new in (strap or {}).items():
+            dep[key] = [(None, g["edges"][key]["depth"] + new - 1)]          # bound strap value is 1
+        sig, legs = C.arrivals(g, C.shifts(g, dep))
+        return sig, legs, [n for n, _ in C.misaligned(legs)]
+
+    def test_all_nodes_aligned_and_roots_match_the_bind_record(self):
+        g = self.graph()
+        sig, legs, bad = self.run_model(g)
+        self.assertEqual((len(legs), bad), (720, []))
+        self.assertEqual(C.record_roots(g, sig, self.fx["param_regen"]), (48, 48))
+
+    def test_without_the_head_pads_the_old_false_192_returns(self):
+        g = self.graph()
+        g["source_offsets"] = {}
+        sig, legs, bad = self.run_model(g)
+        self.assertEqual(len(bad), 192)
+        self.assertIn("c16_E0_0.u_t_0_1", bad)
+        self.assertLess(C.record_roots(g, sig, self.fx["param_regen"])[0], 48)
+
+    def test_bench_strap_controls_are_flagged(self):
+        _, legs, bad = self.run_model(self.graph(), {"c16_E0_0.u_t_0_1 n_a": 2})          # C1
+        self.assertIn("c16_E0_0.u_t_0_1", bad)
+        self.assertEqual(legs["c16_E0_0.u_t_0_1"]["n_a"] - legs["c16_E0_0.u_t_0_1"]["n_b"], 1)
+        _, legs, bad = self.run_model(self.graph(), {"c16_E0_2.u_t_0_1 n_a": 0})          # C2
+        self.assertIn("c16_E0_2.u_t_0_1", bad)
+        self.assertEqual(legs["c16_E0_2.u_t_0_1"]["n_a"] - legs["c16_E0_2.u_t_0_1"]["n_b"], -1)
 
 
 @unittest.skipUnless(shutil.which("iverilog"), "iverilog needed for the plan bench")
@@ -202,15 +278,19 @@ class Adapter(unittest.TestCase):
         self.assertTrue(resp["results"][0]["reason"].startswith("NO-CONSUMER: %s.nb_i00 is a leg" % TN))
         self.assertEqual(resp["exact"], {})
 
-    def test_applied_with_consumer_and_exact_passes(self):
+    def test_applied_with_consumer_exact_layers_pass_and_lag_is_predicted(self):
         import exact_check
         _, out, resp = self.apply(str(self.d / "cfg.json"), "y")
         self.assertEqual(resp["results"][0]["status"], "WIDENED", resp["results"][0]["reason"])
         self.assertEqual(resp["x_cb16"]["cluster_root_added"], {"c16_A": 1})
         self.assertFalse(resp["x_cb16"]["repair_base"])
         v = exact_check.check_response(str(out / "cut_response.json"), str(self.d / "exact"), root=str(ROOT), runner="local")
-        self.assertEqual(v["verdict"], "PASS", json.dumps(v, indent=1)[:6000])
-        self.assertFalse(v["blind"] or v["unobserved"])
+        # every layer the consumer can show passes; the lag itself is PREDICTED (no re-bound die read back yet), which
+        # exact_check judges CHECK-BLIND (INPUT-SCHEMA v1.4) -- and that is the only unobserved cell
+        self.assertEqual({k: x["verdict"] for k, x in v["layers"].items() if x["verdict"] != "PASS"}, {}, json.dumps(v)[:4000])
+        self.assertEqual(v["verdict"], "CHECK-BLIND")
+        self.assertFalse(v["blind"])
+        self.assertEqual([u.split(" | ")[2].split(" ")[0] for u in v["unobserved"]], ["PREDICTED-LAG"])
 
     def test_stale_live_table_refuses_the_cut(self):
         shutil.rmtree(self.d / "f")
