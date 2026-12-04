@@ -1,0 +1,7210 @@
+{
+ "dataflow": [
+  {
+   "id": "L341",
+   "route": [
+    {
+     "dst": {
+      "bus": "ft0_i",
+      "part": "io_E5"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "o_dNd_kv_att_tx_beat",
+      "part": "sys_c"
+     },
+     "width": 5
+    },
+    {
+     "dst": {
+      "bus": "ft16_i",
+      "part": "hgi_EN_0"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft0_o",
+      "part": "io_E5"
+     },
+     "width": 5
+    },
+    {
+     "dst": {
+      "bus": "ft12_i",
+      "part": "hgi_EN_1"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft16_o",
+      "part": "hgi_EN_0"
+     },
+     "width": 5
+    },
+    {
+     "dst": {
+      "bus": "ft12_i",
+      "part": "hgi_EN_2"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft12_o",
+      "part": "hgi_EN_1"
+     },
+     "width": 5
+    },
+    {
+     "dst": {
+      "bus": "ft12_i",
+      "part": "hgi_EN_3"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft12_o",
+      "part": "hgi_EN_2"
+     },
+     "width": 5
+    },
+    {
+     "dst": {
+      "bus": "ft12_i",
+      "part": "hgi_EN_4"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft12_o",
+      "part": "hgi_EN_3"
+     },
+     "width": 5
+    },
+    {
+     "dst": {
+      "bus": "ft12_i",
+      "part": "hgi_EN_5"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft12_o",
+      "part": "hgi_EN_4"
+     },
+     "width": 5
+    },
+    {
+     "dst": {
+      "bus": "ft12_i",
+      "part": "hgi_EN_6"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft12_o",
+      "part": "hgi_EN_5"
+     },
+     "width": 5
+    },
+    {
+     "dst": {
+      "bus": "ft12_i",
+      "part": "hgi_EN_7"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft12_o",
+      "part": "hgi_EN_6"
+     },
+     "width": 5
+    },
+    {
+     "dst": {
+      "bus": "ft43_i",
+      "part": "hub_Ei"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft12_o",
+      "part": "hgi_EN_7"
+     },
+     "width": 5
+    },
+    {
+     "dst": {
+      "bus": "i_dNd_kv_att_tx_beat",
+      "part": "hub_C"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft43_o",
+      "part": "hub_Ei"
+     },
+     "width": 5
+    }
+   ],
+   "timing": "fixed:2"
+  },
+  {
+   "id": "L342",
+   "route": [
+    {
+     "dst": {
+      "bus": "ft1_i",
+      "part": "io_E5"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "o_dNd_kv_att_tx_kind",
+      "part": "sys_c"
+     },
+     "width": 4
+    },
+    {
+     "dst": {
+      "bus": "ft17_i",
+      "part": "hgi_EN_0"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft1_o",
+      "part": "io_E5"
+     },
+     "width": 4
+    },
+    {
+     "dst": {
+      "bus": "ft13_i",
+      "part": "hgi_EN_1"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft17_o",
+      "part": "hgi_EN_0"
+     },
+     "width": 4
+    },
+    {
+     "dst": {
+      "bus": "ft13_i",
+      "part": "hgi_EN_2"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft13_o",
+      "part": "hgi_EN_1"
+     },
+     "width": 4
+    },
+    {
+     "dst": {
+      "bus": "ft13_i",
+      "part": "hgi_EN_3"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft13_o",
+      "part": "hgi_EN_2"
+     },
+     "width": 4
+    },
+    {
+     "dst": {
+      "bus": "ft13_i",
+      "part": "hgi_EN_4"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft13_o",
+      "part": "hgi_EN_3"
+     },
+     "width": 4
+    },
+    {
+     "dst": {
+      "bus": "ft13_i",
+      "part": "hgi_EN_5"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft13_o",
+      "part": "hgi_EN_4"
+     },
+     "width": 4
+    },
+    {
+     "dst": {
+      "bus": "ft13_i",
+      "part": "hgi_EN_6"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft13_o",
+      "part": "hgi_EN_5"
+     },
+     "width": 4
+    },
+    {
+     "dst": {
+      "bus": "ft13_i",
+      "part": "hgi_EN_7"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft13_o",
+      "part": "hgi_EN_6"
+     },
+     "width": 4
+    },
+    {
+     "dst": {
+      "bus": "ft42_i",
+      "part": "hub_Ei"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft13_o",
+      "part": "hgi_EN_7"
+     },
+     "width": 4
+    },
+    {
+     "dst": {
+      "bus": "i_dNd_kv_att_tx_kind",
+      "part": "hub_C"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft42_o",
+      "part": "hub_Ei"
+     },
+     "width": 4
+    }
+   ],
+   "timing": "fixed:2"
+  },
+  {
+   "id": "L343",
+   "route": [
+    {
+     "dst": {
+      "bus": "ft2_i",
+      "part": "io_E5"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "o_dNd_kv_att_tx_slot",
+      "part": "sys_c"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft18_i",
+      "part": "hgi_EN_0"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft2_o",
+      "part": "io_E5"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft14_i",
+      "part": "hgi_EN_1"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft18_o",
+      "part": "hgi_EN_0"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft14_i",
+      "part": "hgi_EN_2"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft14_o",
+      "part": "hgi_EN_1"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft14_i",
+      "part": "hgi_EN_3"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft14_o",
+      "part": "hgi_EN_2"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft14_i",
+      "part": "hgi_EN_4"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft14_o",
+      "part": "hgi_EN_3"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft14_i",
+      "part": "hgi_EN_5"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft14_o",
+      "part": "hgi_EN_4"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft14_i",
+      "part": "hgi_EN_6"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft14_o",
+      "part": "hgi_EN_5"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft14_i",
+      "part": "hgi_EN_7"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft14_o",
+      "part": "hgi_EN_6"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft41_i",
+      "part": "hub_Ei"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft14_o",
+      "part": "hgi_EN_7"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "i_dNd_kv_att_tx_slot",
+      "part": "hub_C"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft41_o",
+      "part": "hub_Ei"
+     },
+     "width": 1
+    }
+   ],
+   "timing": "fixed:2"
+  },
+  {
+   "id": "L344",
+   "route": [
+    {
+     "dst": {
+      "bus": "ft0_i",
+      "part": "io_W3"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "o_dNd_kv_emb_tx_slot",
+      "part": "sys_c"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft17_i",
+      "part": "hgi_WN_0"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft0_o",
+      "part": "io_W3"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft13_i",
+      "part": "hgi_WN_1"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft17_o",
+      "part": "hgi_WN_0"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft13_i",
+      "part": "hgi_WN_2"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft13_o",
+      "part": "hgi_WN_1"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft13_i",
+      "part": "hgi_WN_3"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft13_o",
+      "part": "hgi_WN_2"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft13_i",
+      "part": "hgi_WN_4"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft13_o",
+      "part": "hgi_WN_3"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft13_i",
+      "part": "hgi_WN_5"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft13_o",
+      "part": "hgi_WN_4"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft13_i",
+      "part": "hgi_WN_6"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft13_o",
+      "part": "hgi_WN_5"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft13_i",
+      "part": "hgi_WN_7"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft13_o",
+      "part": "hgi_WN_6"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "i_dNd_kv_emb_tx_slot",
+      "part": "hub_Wi"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft13_o",
+      "part": "hgi_WN_7"
+     },
+     "width": 1
+    }
+   ],
+   "timing": "fixed:5"
+  },
+  {
+   "id": "L345",
+   "route": [
+    {
+     "dst": {
+      "bus": "ft3_i",
+      "part": "io_E5"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "o_dNd_kv_kvn_word_generation",
+      "part": "sys_c"
+     },
+     "width": 2
+    },
+    {
+     "dst": {
+      "bus": "ft19_i",
+      "part": "hgi_EN_0"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft3_o",
+      "part": "io_E5"
+     },
+     "width": 2
+    },
+    {
+     "dst": {
+      "bus": "ft15_i",
+      "part": "hgi_EN_1"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft19_o",
+      "part": "hgi_EN_0"
+     },
+     "width": 2
+    },
+    {
+     "dst": {
+      "bus": "ft15_i",
+      "part": "hgi_EN_2"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft15_o",
+      "part": "hgi_EN_1"
+     },
+     "width": 2
+    },
+    {
+     "dst": {
+      "bus": "ft15_i",
+      "part": "hgi_EN_3"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft15_o",
+      "part": "hgi_EN_2"
+     },
+     "width": 2
+    },
+    {
+     "dst": {
+      "bus": "ft15_i",
+      "part": "hgi_EN_4"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft15_o",
+      "part": "hgi_EN_3"
+     },
+     "width": 2
+    },
+    {
+     "dst": {
+      "bus": "ft15_i",
+      "part": "hgi_EN_5"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft15_o",
+      "part": "hgi_EN_4"
+     },
+     "width": 2
+    },
+    {
+     "dst": {
+      "bus": "ft15_i",
+      "part": "hgi_EN_6"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft15_o",
+      "part": "hgi_EN_5"
+     },
+     "width": 2
+    },
+    {
+     "dst": {
+      "bus": "ft15_i",
+      "part": "hgi_EN_7"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft15_o",
+      "part": "hgi_EN_6"
+     },
+     "width": 2
+    },
+    {
+     "dst": {
+      "bus": "ft40_i",
+      "part": "hub_Ei"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft15_o",
+      "part": "hgi_EN_7"
+     },
+     "width": 2
+    },
+    {
+     "dst": {
+      "bus": "i_dNd_kv_kvn_word_generation",
+      "part": "hub_C"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft40_o",
+      "part": "hub_Ei"
+     },
+     "width": 2
+    }
+   ],
+   "timing": "fixed:4"
+  },
+  {
+   "id": "L346",
+   "route": [
+    {
+     "dst": {
+      "bus": "ft4_i",
+      "part": "io_E5"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "o_dNd_kv_kvn_word_identity",
+      "part": "sys_c"
+     },
+     "width": 59
+    },
+    {
+     "dst": {
+      "bus": "ft20_i",
+      "part": "hgi_EN_0"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft4_o",
+      "part": "io_E5"
+     },
+     "width": 59
+    },
+    {
+     "dst": {
+      "bus": "ft16_i",
+      "part": "hgi_EN_1"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft20_o",
+      "part": "hgi_EN_0"
+     },
+     "width": 59
+    },
+    {
+     "dst": {
+      "bus": "ft16_i",
+      "part": "hgi_EN_2"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft16_o",
+      "part": "hgi_EN_1"
+     },
+     "width": 59
+    },
+    {
+     "dst": {
+      "bus": "ft16_i",
+      "part": "hgi_EN_3"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft16_o",
+      "part": "hgi_EN_2"
+     },
+     "width": 59
+    },
+    {
+     "dst": {
+      "bus": "ft16_i",
+      "part": "hgi_EN_4"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft16_o",
+      "part": "hgi_EN_3"
+     },
+     "width": 59
+    },
+    {
+     "dst": {
+      "bus": "ft16_i",
+      "part": "hgi_EN_5"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft16_o",
+      "part": "hgi_EN_4"
+     },
+     "width": 59
+    },
+    {
+     "dst": {
+      "bus": "ft16_i",
+      "part": "hgi_EN_6"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft16_o",
+      "part": "hgi_EN_5"
+     },
+     "width": 59
+    },
+    {
+     "dst": {
+      "bus": "ft16_i",
+      "part": "hgi_EN_7"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft16_o",
+      "part": "hgi_EN_6"
+     },
+     "width": 59
+    },
+    {
+     "dst": {
+      "bus": "ft39_i",
+      "part": "hub_Ei"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft16_o",
+      "part": "hgi_EN_7"
+     },
+     "width": 59
+    },
+    {
+     "dst": {
+      "bus": "i_dNd_kv_kvn_word_identity",
+      "part": "hub_C"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft39_o",
+      "part": "hub_Ei"
+     },
+     "width": 59
+    }
+   ],
+   "timing": "fixed:5"
+  },
+  {
+   "id": "L347",
+   "route": [
+    {
+     "dst": {
+      "bus": "ft1_i",
+      "part": "io_W3"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "o_dNd_kv_lpf",
+      "part": "sys_c"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft18_i",
+      "part": "hgi_WN_0"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft1_o",
+      "part": "io_W3"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft14_i",
+      "part": "hgi_WN_1"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft18_o",
+      "part": "hgi_WN_0"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft14_i",
+      "part": "hgi_WN_2"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft14_o",
+      "part": "hgi_WN_1"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft14_i",
+      "part": "hgi_WN_3"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft14_o",
+      "part": "hgi_WN_2"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft14_i",
+      "part": "hgi_WN_4"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft14_o",
+      "part": "hgi_WN_3"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft14_i",
+      "part": "hgi_WN_5"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft14_o",
+      "part": "hgi_WN_4"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft14_i",
+      "part": "hgi_WN_6"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft14_o",
+      "part": "hgi_WN_5"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft14_i",
+      "part": "hgi_WN_7"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft14_o",
+      "part": "hgi_WN_6"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "i_dNd_kv_lpf",
+      "part": "hub_Wi"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft14_o",
+      "part": "hgi_WN_7"
+     },
+     "width": 1
+    }
+   ],
+   "timing": "fixed:5"
+  },
+  {
+   "id": "L348",
+   "route": [
+    {
+     "dst": {
+      "bus": "ft2_i",
+      "part": "io_W3"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "o_dNd_kv_lup",
+      "part": "sys_c"
+     },
+     "width": 2
+    },
+    {
+     "dst": {
+      "bus": "ft19_i",
+      "part": "hgi_WN_0"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft2_o",
+      "part": "io_W3"
+     },
+     "width": 2
+    },
+    {
+     "dst": {
+      "bus": "ft15_i",
+      "part": "hgi_WN_1"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft19_o",
+      "part": "hgi_WN_0"
+     },
+     "width": 2
+    },
+    {
+     "dst": {
+      "bus": "ft15_i",
+      "part": "hgi_WN_2"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft15_o",
+      "part": "hgi_WN_1"
+     },
+     "width": 2
+    },
+    {
+     "dst": {
+      "bus": "ft15_i",
+      "part": "hgi_WN_3"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft15_o",
+      "part": "hgi_WN_2"
+     },
+     "width": 2
+    },
+    {
+     "dst": {
+      "bus": "ft15_i",
+      "part": "hgi_WN_4"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft15_o",
+      "part": "hgi_WN_3"
+     },
+     "width": 2
+    },
+    {
+     "dst": {
+      "bus": "ft15_i",
+      "part": "hgi_WN_5"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft15_o",
+      "part": "hgi_WN_4"
+     },
+     "width": 2
+    },
+    {
+     "dst": {
+      "bus": "ft15_i",
+      "part": "hgi_WN_6"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft15_o",
+      "part": "hgi_WN_5"
+     },
+     "width": 2
+    },
+    {
+     "dst": {
+      "bus": "ft15_i",
+      "part": "hgi_WN_7"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft15_o",
+      "part": "hgi_WN_6"
+     },
+     "width": 2
+    },
+    {
+     "dst": {
+      "bus": "i_dNd_kv_lup",
+      "part": "hub_Wi"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft15_o",
+      "part": "hgi_WN_7"
+     },
+     "width": 2
+    }
+   ],
+   "timing": "fixed:5"
+  },
+  {
+   "id": "L349",
+   "route": [
+    {
+     "dst": {
+      "bus": "ft3_i",
+      "part": "io_W3"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "o_dNd_kv_rcy",
+      "part": "sys_c"
+     },
+     "width": 32
+    },
+    {
+     "dst": {
+      "bus": "ft20_i",
+      "part": "hgi_WN_0"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft3_o",
+      "part": "io_W3"
+     },
+     "width": 32
+    },
+    {
+     "dst": {
+      "bus": "ft16_i",
+      "part": "hgi_WN_1"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft20_o",
+      "part": "hgi_WN_0"
+     },
+     "width": 32
+    },
+    {
+     "dst": {
+      "bus": "ft16_i",
+      "part": "hgi_WN_2"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft16_o",
+      "part": "hgi_WN_1"
+     },
+     "width": 32
+    },
+    {
+     "dst": {
+      "bus": "ft16_i",
+      "part": "hgi_WN_3"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft16_o",
+      "part": "hgi_WN_2"
+     },
+     "width": 32
+    },
+    {
+     "dst": {
+      "bus": "ft16_i",
+      "part": "hgi_WN_4"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft16_o",
+      "part": "hgi_WN_3"
+     },
+     "width": 32
+    },
+    {
+     "dst": {
+      "bus": "ft16_i",
+      "part": "hgi_WN_5"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft16_o",
+      "part": "hgi_WN_4"
+     },
+     "width": 32
+    },
+    {
+     "dst": {
+      "bus": "ft16_i",
+      "part": "hgi_WN_6"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft16_o",
+      "part": "hgi_WN_5"
+     },
+     "width": 32
+    },
+    {
+     "dst": {
+      "bus": "ft16_i",
+      "part": "hgi_WN_7"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft16_o",
+      "part": "hgi_WN_6"
+     },
+     "width": 32
+    },
+    {
+     "dst": {
+      "bus": "i_dNd_kv_rcy",
+      "part": "hub_Wi"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft16_o",
+      "part": "hgi_WN_7"
+     },
+     "width": 32
+    }
+   ],
+   "timing": "fixed:5"
+  },
+  {
+   "id": "L350",
+   "route": [
+    {
+     "dst": {
+      "bus": "ft4_i",
+      "part": "io_W3"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "o_dNd_kv_rec_rx",
+      "part": "sys_c"
+     },
+     "width": 552
+    },
+    {
+     "dst": {
+      "bus": "ft21_i",
+      "part": "hgi_WN_0"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft4_o",
+      "part": "io_W3"
+     },
+     "width": 552
+    },
+    {
+     "dst": {
+      "bus": "ft17_i",
+      "part": "hgi_WN_1"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft21_o",
+      "part": "hgi_WN_0"
+     },
+     "width": 552
+    },
+    {
+     "dst": {
+      "bus": "ft17_i",
+      "part": "hgi_WN_2"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft17_o",
+      "part": "hgi_WN_1"
+     },
+     "width": 552
+    },
+    {
+     "dst": {
+      "bus": "ft17_i",
+      "part": "hgi_WN_3"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft17_o",
+      "part": "hgi_WN_2"
+     },
+     "width": 552
+    },
+    {
+     "dst": {
+      "bus": "ft17_i",
+      "part": "hgi_WN_4"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft17_o",
+      "part": "hgi_WN_3"
+     },
+     "width": 552
+    },
+    {
+     "dst": {
+      "bus": "ft17_i",
+      "part": "hgi_WN_5"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft17_o",
+      "part": "hgi_WN_4"
+     },
+     "width": 552
+    },
+    {
+     "dst": {
+      "bus": "ft17_i",
+      "part": "hgi_WN_6"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft17_o",
+      "part": "hgi_WN_5"
+     },
+     "width": 552
+    },
+    {
+     "dst": {
+      "bus": "ft17_i",
+      "part": "hgi_WN_7"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft17_o",
+      "part": "hgi_WN_6"
+     },
+     "width": 552
+    },
+    {
+     "dst": {
+      "bus": "i_dNd_kv_rec_rx",
+      "part": "hub_Wi"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft17_o",
+      "part": "hgi_WN_7"
+     },
+     "width": 552
+    }
+   ],
+   "timing": "fixed:5"
+  },
+  {
+   "id": "L351",
+   "route": [
+    {
+     "dst": {
+      "bus": "ft5_i",
+      "part": "io_E5"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "o_dNd_kv_rx_payload",
+      "part": "sys_c"
+     },
+     "width": 548
+    },
+    {
+     "dst": {
+      "bus": "ft21_i",
+      "part": "hgi_EN_0"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft5_o",
+      "part": "io_E5"
+     },
+     "width": 548
+    },
+    {
+     "dst": {
+      "bus": "ft17_i",
+      "part": "hgi_EN_1"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft21_o",
+      "part": "hgi_EN_0"
+     },
+     "width": 548
+    },
+    {
+     "dst": {
+      "bus": "ft17_i",
+      "part": "hgi_EN_2"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft17_o",
+      "part": "hgi_EN_1"
+     },
+     "width": 548
+    },
+    {
+     "dst": {
+      "bus": "ft17_i",
+      "part": "hgi_EN_3"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft17_o",
+      "part": "hgi_EN_2"
+     },
+     "width": 548
+    },
+    {
+     "dst": {
+      "bus": "ft17_i",
+      "part": "hgi_EN_4"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft17_o",
+      "part": "hgi_EN_3"
+     },
+     "width": 548
+    },
+    {
+     "dst": {
+      "bus": "ft17_i",
+      "part": "hgi_EN_5"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft17_o",
+      "part": "hgi_EN_4"
+     },
+     "width": 548
+    },
+    {
+     "dst": {
+      "bus": "ft17_i",
+      "part": "hgi_EN_6"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft17_o",
+      "part": "hgi_EN_5"
+     },
+     "width": 548
+    },
+    {
+     "dst": {
+      "bus": "ft17_i",
+      "part": "hgi_EN_7"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft17_o",
+      "part": "hgi_EN_6"
+     },
+     "width": 548
+    },
+    {
+     "dst": {
+      "bus": "ft38_i",
+      "part": "hub_Ei"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft17_o",
+      "part": "hgi_EN_7"
+     },
+     "width": 548
+    },
+    {
+     "dst": {
+      "bus": "i_dNd_kv_rx_payload",
+      "part": "hub_C"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft38_o",
+      "part": "hub_Ei"
+     },
+     "width": 548
+    }
+   ],
+   "timing": "fixed:4"
+  },
+  {
+   "id": "L352",
+   "route": [
+    {
+     "dst": {
+      "bus": "ft6_i",
+      "part": "io_E5"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "o_dNd_kv_skw",
+      "part": "sys_c"
+     },
+     "width": 12
+    },
+    {
+     "dst": {
+      "bus": "ft22_i",
+      "part": "hgi_EN_0"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft6_o",
+      "part": "io_E5"
+     },
+     "width": 12
+    },
+    {
+     "dst": {
+      "bus": "ft18_i",
+      "part": "hgi_EN_1"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft22_o",
+      "part": "hgi_EN_0"
+     },
+     "width": 12
+    },
+    {
+     "dst": {
+      "bus": "ft18_i",
+      "part": "hgi_EN_2"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft18_o",
+      "part": "hgi_EN_1"
+     },
+     "width": 12
+    },
+    {
+     "dst": {
+      "bus": "ft18_i",
+      "part": "hgi_EN_3"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft18_o",
+      "part": "hgi_EN_2"
+     },
+     "width": 12
+    },
+    {
+     "dst": {
+      "bus": "ft18_i",
+      "part": "hgi_EN_4"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft18_o",
+      "part": "hgi_EN_3"
+     },
+     "width": 12
+    },
+    {
+     "dst": {
+      "bus": "ft18_i",
+      "part": "hgi_EN_5"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft18_o",
+      "part": "hgi_EN_4"
+     },
+     "width": 12
+    },
+    {
+     "dst": {
+      "bus": "ft18_i",
+      "part": "hgi_EN_6"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft18_o",
+      "part": "hgi_EN_5"
+     },
+     "width": 12
+    },
+    {
+     "dst": {
+      "bus": "ft18_i",
+      "part": "hgi_EN_7"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft18_o",
+      "part": "hgi_EN_6"
+     },
+     "width": 12
+    },
+    {
+     "dst": {
+      "bus": "ft37_i",
+      "part": "hub_Ei"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft18_o",
+      "part": "hgi_EN_7"
+     },
+     "width": 12
+    },
+    {
+     "dst": {
+      "bus": "i_dNd_kv_skw",
+      "part": "hub_C"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft37_o",
+      "part": "hub_Ei"
+     },
+     "width": 12
+    }
+   ],
+   "timing": "fixed:1"
+  },
+  {
+   "id": "L353",
+   "route": [
+    {
+     "dst": {
+      "bus": "ft7_i",
+      "part": "io_E5"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "o_dNd_kv_srx",
+      "part": "sys_c"
+     },
+     "width": 522
+    },
+    {
+     "dst": {
+      "bus": "ft23_i",
+      "part": "hgi_EN_0"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft7_o",
+      "part": "io_E5"
+     },
+     "width": 522
+    },
+    {
+     "dst": {
+      "bus": "ft19_i",
+      "part": "hgi_EN_1"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft23_o",
+      "part": "hgi_EN_0"
+     },
+     "width": 522
+    },
+    {
+     "dst": {
+      "bus": "ft19_i",
+      "part": "hgi_EN_2"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft19_o",
+      "part": "hgi_EN_1"
+     },
+     "width": 522
+    },
+    {
+     "dst": {
+      "bus": "ft19_i",
+      "part": "hgi_EN_3"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft19_o",
+      "part": "hgi_EN_2"
+     },
+     "width": 522
+    },
+    {
+     "dst": {
+      "bus": "ft19_i",
+      "part": "hgi_EN_4"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft19_o",
+      "part": "hgi_EN_3"
+     },
+     "width": 522
+    },
+    {
+     "dst": {
+      "bus": "ft19_i",
+      "part": "hgi_EN_5"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft19_o",
+      "part": "hgi_EN_4"
+     },
+     "width": 522
+    },
+    {
+     "dst": {
+      "bus": "ft19_i",
+      "part": "hgi_EN_6"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft19_o",
+      "part": "hgi_EN_5"
+     },
+     "width": 522
+    },
+    {
+     "dst": {
+      "bus": "ft19_i",
+      "part": "hgi_EN_7"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft19_o",
+      "part": "hgi_EN_6"
+     },
+     "width": 522
+    },
+    {
+     "dst": {
+      "bus": "ft36_i",
+      "part": "hub_Ei"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft19_o",
+      "part": "hgi_EN_7"
+     },
+     "width": 522
+    },
+    {
+     "dst": {
+      "bus": "i_dNd_kv_srx",
+      "part": "hub_C"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft36_o",
+      "part": "hub_Ei"
+     },
+     "width": 522
+    }
+   ],
+   "timing": "fixed:7"
+  },
+  {
+   "id": "L354",
+   "route": [
+    {
+     "dst": {
+      "bus": "ft5_i",
+      "part": "io_W3"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "o_dNd_kv_svc_d1",
+      "part": "sys_c"
+     },
+     "width": 174
+    },
+    {
+     "dst": {
+      "bus": "ft22_i",
+      "part": "hgi_WN_0"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft5_o",
+      "part": "io_W3"
+     },
+     "width": 174
+    },
+    {
+     "dst": {
+      "bus": "ft18_i",
+      "part": "hgi_WN_1"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft22_o",
+      "part": "hgi_WN_0"
+     },
+     "width": 174
+    },
+    {
+     "dst": {
+      "bus": "ft18_i",
+      "part": "hgi_WN_2"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft18_o",
+      "part": "hgi_WN_1"
+     },
+     "width": 174
+    },
+    {
+     "dst": {
+      "bus": "ft18_i",
+      "part": "hgi_WN_3"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft18_o",
+      "part": "hgi_WN_2"
+     },
+     "width": 174
+    },
+    {
+     "dst": {
+      "bus": "ft18_i",
+      "part": "hgi_WN_4"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft18_o",
+      "part": "hgi_WN_3"
+     },
+     "width": 174
+    },
+    {
+     "dst": {
+      "bus": "ft18_i",
+      "part": "hgi_WN_5"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft18_o",
+      "part": "hgi_WN_4"
+     },
+     "width": 174
+    },
+    {
+     "dst": {
+      "bus": "ft18_i",
+      "part": "hgi_WN_6"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft18_o",
+      "part": "hgi_WN_5"
+     },
+     "width": 174
+    },
+    {
+     "dst": {
+      "bus": "ft18_i",
+      "part": "hgi_WN_7"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft18_o",
+      "part": "hgi_WN_6"
+     },
+     "width": 174
+    },
+    {
+     "dst": {
+      "bus": "i_dNd_kv_svc",
+      "part": "hub_Wi"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft18_o",
+      "part": "hgi_WN_7"
+     },
+     "width": 174
+    }
+   ],
+   "timing": "fixed:5"
+  },
+  {
+   "id": "L355",
+   "route": [
+    {
+     "dst": {
+      "bus": "ft8_i",
+      "part": "io_E5"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "o_dNd_kv_svc",
+      "part": "sys_c"
+     },
+     "width": 174
+    },
+    {
+     "dst": {
+      "bus": "ft24_i",
+      "part": "hgi_EN_0"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft8_o",
+      "part": "io_E5"
+     },
+     "width": 174
+    },
+    {
+     "dst": {
+      "bus": "ft20_i",
+      "part": "hgi_EN_1"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft24_o",
+      "part": "hgi_EN_0"
+     },
+     "width": 174
+    },
+    {
+     "dst": {
+      "bus": "ft20_i",
+      "part": "hgi_EN_2"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft20_o",
+      "part": "hgi_EN_1"
+     },
+     "width": 174
+    },
+    {
+     "dst": {
+      "bus": "ft20_i",
+      "part": "hgi_EN_3"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft20_o",
+      "part": "hgi_EN_2"
+     },
+     "width": 174
+    },
+    {
+     "dst": {
+      "bus": "ft20_i",
+      "part": "hgi_EN_4"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft20_o",
+      "part": "hgi_EN_3"
+     },
+     "width": 174
+    },
+    {
+     "dst": {
+      "bus": "ft20_i",
+      "part": "hgi_EN_5"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft20_o",
+      "part": "hgi_EN_4"
+     },
+     "width": 174
+    },
+    {
+     "dst": {
+      "bus": "ft20_i",
+      "part": "hgi_EN_6"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft20_o",
+      "part": "hgi_EN_5"
+     },
+     "width": 174
+    },
+    {
+     "dst": {
+      "bus": "ft20_i",
+      "part": "hgi_EN_7"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft20_o",
+      "part": "hgi_EN_6"
+     },
+     "width": 174
+    },
+    {
+     "dst": {
+      "bus": "ft35_i",
+      "part": "hub_Ei"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft20_o",
+      "part": "hgi_EN_7"
+     },
+     "width": 174
+    },
+    {
+     "dst": {
+      "bus": "i_dNd_kv_svc",
+      "part": "hub_C"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft35_o",
+      "part": "hub_Ei"
+     },
+     "width": 174
+    }
+   ],
+   "timing": "fixed:8"
+  },
+  {
+   "id": "L356",
+   "route": [
+    {
+     "dst": {
+      "bus": "ft6_i",
+      "part": "io_W3"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "o_dcal_dob",
+      "part": "sys_c"
+     },
+     "width": 3
+    },
+    {
+     "dst": {
+      "bus": "ft23_i",
+      "part": "hgi_WN_0"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft6_o",
+      "part": "io_W3"
+     },
+     "width": 3
+    },
+    {
+     "dst": {
+      "bus": "ft19_i",
+      "part": "hgi_WN_1"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft23_o",
+      "part": "hgi_WN_0"
+     },
+     "width": 3
+    },
+    {
+     "dst": {
+      "bus": "ft19_i",
+      "part": "hgi_WN_2"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft19_o",
+      "part": "hgi_WN_1"
+     },
+     "width": 3
+    },
+    {
+     "dst": {
+      "bus": "ft19_i",
+      "part": "hgi_WN_3"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft19_o",
+      "part": "hgi_WN_2"
+     },
+     "width": 3
+    },
+    {
+     "dst": {
+      "bus": "ft19_i",
+      "part": "hgi_WN_4"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft19_o",
+      "part": "hgi_WN_3"
+     },
+     "width": 3
+    },
+    {
+     "dst": {
+      "bus": "ft19_i",
+      "part": "hgi_WN_5"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft19_o",
+      "part": "hgi_WN_4"
+     },
+     "width": 3
+    },
+    {
+     "dst": {
+      "bus": "ft19_i",
+      "part": "hgi_WN_6"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft19_o",
+      "part": "hgi_WN_5"
+     },
+     "width": 3
+    },
+    {
+     "dst": {
+      "bus": "ft19_i",
+      "part": "hgi_WN_7"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft19_o",
+      "part": "hgi_WN_6"
+     },
+     "width": 3
+    },
+    {
+     "dst": {
+      "bus": "i_dcal_dob",
+      "part": "hub_Wi"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft19_o",
+      "part": "hgi_WN_7"
+     },
+     "width": 3
+    }
+   ],
+   "timing": "fixed:9"
+  },
+  {
+   "id": "L357",
+   "route": [
+    {
+     "dst": {
+      "bus": "ft9_i",
+      "part": "io_E5"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "o_dcal_flt",
+      "part": "sys_c"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft25_i",
+      "part": "hgi_EN_0"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft9_o",
+      "part": "io_E5"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft21_i",
+      "part": "hgi_EN_1"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft25_o",
+      "part": "hgi_EN_0"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft21_i",
+      "part": "hgi_EN_2"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft21_o",
+      "part": "hgi_EN_1"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft21_i",
+      "part": "hgi_EN_3"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft21_o",
+      "part": "hgi_EN_2"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft21_i",
+      "part": "hgi_EN_4"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft21_o",
+      "part": "hgi_EN_3"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft21_i",
+      "part": "hgi_EN_5"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft21_o",
+      "part": "hgi_EN_4"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft21_i",
+      "part": "hgi_EN_6"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft21_o",
+      "part": "hgi_EN_5"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft21_i",
+      "part": "hgi_EN_7"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft21_o",
+      "part": "hgi_EN_6"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "i_dcal_flt",
+      "part": "hub_Ei"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft21_o",
+      "part": "hgi_EN_7"
+     },
+     "width": 1
+    }
+   ],
+   "timing": "fixed:13"
+  },
+  {
+   "id": "L358",
+   "route": [
+    {
+     "dst": {
+      "bus": "ft7_i",
+      "part": "io_W3"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "o_dcal_lay",
+      "part": "sys_c"
+     },
+     "width": 6
+    },
+    {
+     "dst": {
+      "bus": "ft24_i",
+      "part": "hgi_WN_0"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft7_o",
+      "part": "io_W3"
+     },
+     "width": 6
+    },
+    {
+     "dst": {
+      "bus": "ft20_i",
+      "part": "hgi_WN_1"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft24_o",
+      "part": "hgi_WN_0"
+     },
+     "width": 6
+    },
+    {
+     "dst": {
+      "bus": "ft20_i",
+      "part": "hgi_WN_2"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft20_o",
+      "part": "hgi_WN_1"
+     },
+     "width": 6
+    },
+    {
+     "dst": {
+      "bus": "ft20_i",
+      "part": "hgi_WN_3"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft20_o",
+      "part": "hgi_WN_2"
+     },
+     "width": 6
+    },
+    {
+     "dst": {
+      "bus": "ft20_i",
+      "part": "hgi_WN_4"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft20_o",
+      "part": "hgi_WN_3"
+     },
+     "width": 6
+    },
+    {
+     "dst": {
+      "bus": "ft20_i",
+      "part": "hgi_WN_5"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft20_o",
+      "part": "hgi_WN_4"
+     },
+     "width": 6
+    },
+    {
+     "dst": {
+      "bus": "ft20_i",
+      "part": "hgi_WN_6"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft20_o",
+      "part": "hgi_WN_5"
+     },
+     "width": 6
+    },
+    {
+     "dst": {
+      "bus": "ft20_i",
+      "part": "hgi_WN_7"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft20_o",
+      "part": "hgi_WN_6"
+     },
+     "width": 6
+    },
+    {
+     "dst": {
+      "bus": "i_dcal_lay",
+      "part": "hub_Wi"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft20_o",
+      "part": "hgi_WN_7"
+     },
+     "width": 6
+    }
+   ],
+   "timing": "fixed:None"
+  },
+  {
+   "id": "L359",
+   "route": [
+    {
+     "dst": {
+      "bus": "ft10_i",
+      "part": "io_E5"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "o_dcal_tks",
+      "part": "sys_c"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft26_i",
+      "part": "hgi_EN_0"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft10_o",
+      "part": "io_E5"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft22_i",
+      "part": "hgi_EN_1"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft26_o",
+      "part": "hgi_EN_0"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft22_i",
+      "part": "hgi_EN_2"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft22_o",
+      "part": "hgi_EN_1"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft22_i",
+      "part": "hgi_EN_3"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft22_o",
+      "part": "hgi_EN_2"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft22_i",
+      "part": "hgi_EN_4"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft22_o",
+      "part": "hgi_EN_3"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft22_i",
+      "part": "hgi_EN_5"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft22_o",
+      "part": "hgi_EN_4"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft22_i",
+      "part": "hgi_EN_6"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft22_o",
+      "part": "hgi_EN_5"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft22_i",
+      "part": "hgi_EN_7"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft22_o",
+      "part": "hgi_EN_6"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft34_i",
+      "part": "hub_Ei"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft22_o",
+      "part": "hgi_EN_7"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "i_dcal_tks",
+      "part": "hub_C"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft34_o",
+      "part": "hub_Ei"
+     },
+     "width": 1
+    }
+   ],
+   "timing": "fixed:11"
+  },
+  {
+   "id": "L643",
+   "route": [
+    {
+     "dst": {
+      "bus": "ft2_i",
+      "part": "hgi_WN_7"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "o_host_boot_go_d1",
+      "part": "hub_Wi"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft2_i",
+      "part": "hgi_WN_6"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft2_o",
+      "part": "hgi_WN_7"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft2_i",
+      "part": "hgi_WN_5"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft2_o",
+      "part": "hgi_WN_6"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft2_i",
+      "part": "hgi_WN_4"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft2_o",
+      "part": "hgi_WN_5"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft2_i",
+      "part": "hgi_WN_3"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft2_o",
+      "part": "hgi_WN_4"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft2_i",
+      "part": "hgi_WN_2"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft2_o",
+      "part": "hgi_WN_3"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft2_i",
+      "part": "hgi_WN_1"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft2_o",
+      "part": "hgi_WN_2"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft6_i",
+      "part": "hgi_WN_0"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft2_o",
+      "part": "hgi_WN_1"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft10_i",
+      "part": "io_W3"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft6_o",
+      "part": "hgi_WN_0"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "i_host_boot_go",
+      "part": "sys_c"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft10_o",
+      "part": "io_W3"
+     },
+     "width": 1
+    }
+   ],
+   "timing": "fixed:4"
+  },
+  {
+   "id": "L662",
+   "route": [
+    {
+     "dst": {
+      "bus": "ft3_i",
+      "part": "hgi_WN_7"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "o_host_die_rst_n_d1",
+      "part": "hub_Wi"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft3_i",
+      "part": "hgi_WN_6"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft3_o",
+      "part": "hgi_WN_7"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft3_i",
+      "part": "hgi_WN_5"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft3_o",
+      "part": "hgi_WN_6"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft3_i",
+      "part": "hgi_WN_4"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft3_o",
+      "part": "hgi_WN_5"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft3_i",
+      "part": "hgi_WN_3"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft3_o",
+      "part": "hgi_WN_4"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft3_i",
+      "part": "hgi_WN_2"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft3_o",
+      "part": "hgi_WN_3"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft3_i",
+      "part": "hgi_WN_1"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft3_o",
+      "part": "hgi_WN_2"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft7_i",
+      "part": "hgi_WN_0"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft3_o",
+      "part": "hgi_WN_1"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft11_i",
+      "part": "io_W3"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft7_o",
+      "part": "hgi_WN_0"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "i_host_die_rst_n",
+      "part": "sys_c"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft11_o",
+      "part": "io_W3"
+     },
+     "width": 1
+    }
+   ],
+   "timing": "fixed:3"
+  },
+  {
+   "id": "L664",
+   "route": [
+    {
+     "dst": {
+      "bus": "ft1_i",
+      "part": "sys_c"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "o_host_fdi",
+      "part": "io_W3"
+     },
+     "width": 522
+    },
+    {
+     "dst": {
+      "bus": "ft11_i",
+      "part": "io_E5"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft1_o",
+      "part": "sys_c"
+     },
+     "width": 522
+    },
+    {
+     "dst": {
+      "bus": "ft0_i",
+      "part": "io_E6"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft11_o",
+      "part": "io_E5"
+     },
+     "width": 522
+    },
+    {
+     "dst": {
+      "bus": "i_host_fdi",
+      "part": "sys_SE"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft0_o",
+      "part": "io_E6"
+     },
+     "width": 522
+    }
+   ],
+   "timing": "fixed:3"
+  },
+  {
+   "id": "L708",
+   "route": [
+    {
+     "dst": {
+      "bus": "ft5_i",
+      "part": "hgi_WN_7"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "o_host_host_drained_local",
+      "part": "hub_Wi"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft5_i",
+      "part": "hgi_WN_6"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft5_o",
+      "part": "hgi_WN_7"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft5_i",
+      "part": "hgi_WN_5"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft5_o",
+      "part": "hgi_WN_6"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft5_i",
+      "part": "hgi_WN_4"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft5_o",
+      "part": "hgi_WN_5"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft5_i",
+      "part": "hgi_WN_3"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft5_o",
+      "part": "hgi_WN_4"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft5_i",
+      "part": "hgi_WN_2"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft5_o",
+      "part": "hgi_WN_3"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft5_i",
+      "part": "hgi_WN_1"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft5_o",
+      "part": "hgi_WN_2"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft9_i",
+      "part": "hgi_WN_0"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft5_o",
+      "part": "hgi_WN_1"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft12_i",
+      "part": "io_W3"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft9_o",
+      "part": "hgi_WN_0"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "i_host_host_drained_local",
+      "part": "sys_c"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft12_o",
+      "part": "io_W3"
+     },
+     "width": 1
+    }
+   ],
+   "timing": "fixed:4"
+  },
+  {
+   "id": "L746",
+   "route": [
+    {
+     "dst": {
+      "bus": "i_host_link_rst_n",
+      "part": "sys_c"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "o_host_link_rst_n",
+      "part": "io_W3"
+     },
+     "width": 1
+    }
+   ],
+   "timing": "fixed:9"
+  },
+  {
+   "id": "L747",
+   "route": [
+    {
+     "dst": {
+      "bus": "ft12_i",
+      "part": "io_E5"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "o_host_link_rst_n",
+      "part": "sys_c"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft1_i",
+      "part": "io_E6"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft12_o",
+      "part": "io_E5"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "i_host_link_rst_n",
+      "part": "sys_SE"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft1_o",
+      "part": "io_E6"
+     },
+     "width": 1
+    }
+   ],
+   "timing": "fixed:9"
+  },
+  {
+   "id": "L749",
+   "route": [
+    {
+     "dst": {
+      "bus": "ft7_i",
+      "part": "hgi_WN_7"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "o_host_lrc",
+      "part": "hub_Wi"
+     },
+     "width": 2
+    },
+    {
+     "dst": {
+      "bus": "ft7_i",
+      "part": "hgi_WN_6"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft7_o",
+      "part": "hgi_WN_7"
+     },
+     "width": 2
+    },
+    {
+     "dst": {
+      "bus": "ft7_i",
+      "part": "hgi_WN_5"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft7_o",
+      "part": "hgi_WN_6"
+     },
+     "width": 2
+    },
+    {
+     "dst": {
+      "bus": "ft7_i",
+      "part": "hgi_WN_4"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft7_o",
+      "part": "hgi_WN_5"
+     },
+     "width": 2
+    },
+    {
+     "dst": {
+      "bus": "ft7_i",
+      "part": "hgi_WN_3"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft7_o",
+      "part": "hgi_WN_4"
+     },
+     "width": 2
+    },
+    {
+     "dst": {
+      "bus": "ft7_i",
+      "part": "hgi_WN_2"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft7_o",
+      "part": "hgi_WN_3"
+     },
+     "width": 2
+    },
+    {
+     "dst": {
+      "bus": "ft7_i",
+      "part": "hgi_WN_1"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft7_o",
+      "part": "hgi_WN_2"
+     },
+     "width": 2
+    },
+    {
+     "dst": {
+      "bus": "ft11_i",
+      "part": "hgi_WN_0"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft7_o",
+      "part": "hgi_WN_1"
+     },
+     "width": 2
+    },
+    {
+     "dst": {
+      "bus": "ft13_i",
+      "part": "io_W3"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft11_o",
+      "part": "hgi_WN_0"
+     },
+     "width": 2
+    },
+    {
+     "dst": {
+      "bus": "i_host_lrc",
+      "part": "sys_c"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft13_o",
+      "part": "io_W3"
+     },
+     "width": 2
+    }
+   ],
+   "timing": "fixed:3"
+  },
+  {
+   "id": "L750",
+   "route": [
+    {
+     "dst": {
+      "bus": "ft8_i",
+      "part": "hgi_WN_7"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "o_host_program_begin_v",
+      "part": "hub_Wi"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft8_i",
+      "part": "hgi_WN_6"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft8_o",
+      "part": "hgi_WN_7"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft8_i",
+      "part": "hgi_WN_5"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft8_o",
+      "part": "hgi_WN_6"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft8_i",
+      "part": "hgi_WN_4"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft8_o",
+      "part": "hgi_WN_5"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft8_i",
+      "part": "hgi_WN_3"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft8_o",
+      "part": "hgi_WN_4"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft8_i",
+      "part": "hgi_WN_2"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft8_o",
+      "part": "hgi_WN_3"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft8_i",
+      "part": "hgi_WN_1"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft8_o",
+      "part": "hgi_WN_2"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft12_i",
+      "part": "hgi_WN_0"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft8_o",
+      "part": "hgi_WN_1"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft14_i",
+      "part": "io_W3"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft12_o",
+      "part": "hgi_WN_0"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "i_host_program_begin_v",
+      "part": "sys_c"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft14_o",
+      "part": "io_W3"
+     },
+     "width": 1
+    }
+   ],
+   "timing": "fixed:3"
+  },
+  {
+   "id": "L751",
+   "route": [
+    {
+     "dst": {
+      "bus": "ft9_i",
+      "part": "hgi_WN_7"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "o_host_rec_tx",
+      "part": "hub_Wi"
+     },
+     "width": 549
+    },
+    {
+     "dst": {
+      "bus": "ft9_i",
+      "part": "hgi_WN_6"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft9_o",
+      "part": "hgi_WN_7"
+     },
+     "width": 549
+    },
+    {
+     "dst": {
+      "bus": "ft9_i",
+      "part": "hgi_WN_5"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft9_o",
+      "part": "hgi_WN_6"
+     },
+     "width": 549
+    },
+    {
+     "dst": {
+      "bus": "ft9_i",
+      "part": "hgi_WN_4"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft9_o",
+      "part": "hgi_WN_5"
+     },
+     "width": 549
+    },
+    {
+     "dst": {
+      "bus": "ft9_i",
+      "part": "hgi_WN_3"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft9_o",
+      "part": "hgi_WN_4"
+     },
+     "width": 549
+    },
+    {
+     "dst": {
+      "bus": "ft9_i",
+      "part": "hgi_WN_2"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft9_o",
+      "part": "hgi_WN_3"
+     },
+     "width": 549
+    },
+    {
+     "dst": {
+      "bus": "ft9_i",
+      "part": "hgi_WN_1"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft9_o",
+      "part": "hgi_WN_2"
+     },
+     "width": 549
+    },
+    {
+     "dst": {
+      "bus": "ft13_i",
+      "part": "hgi_WN_0"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft9_o",
+      "part": "hgi_WN_1"
+     },
+     "width": 549
+    },
+    {
+     "dst": {
+      "bus": "ft15_i",
+      "part": "io_W3"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft13_o",
+      "part": "hgi_WN_0"
+     },
+     "width": 549
+    },
+    {
+     "dst": {
+      "bus": "i_host_rec_tx",
+      "part": "sys_c"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft15_o",
+      "part": "io_W3"
+     },
+     "width": 549
+    }
+   ],
+   "timing": "fixed:2"
+  },
+  {
+   "id": "L752",
+   "route": [
+    {
+     "dst": {
+      "bus": "ft10_i",
+      "part": "hgi_WN_7"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "o_host_token_epoch",
+      "part": "hub_Wi"
+     },
+     "width": 16
+    },
+    {
+     "dst": {
+      "bus": "ft10_i",
+      "part": "hgi_WN_6"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft10_o",
+      "part": "hgi_WN_7"
+     },
+     "width": 16
+    },
+    {
+     "dst": {
+      "bus": "ft10_i",
+      "part": "hgi_WN_5"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft10_o",
+      "part": "hgi_WN_6"
+     },
+     "width": 16
+    },
+    {
+     "dst": {
+      "bus": "ft10_i",
+      "part": "hgi_WN_4"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft10_o",
+      "part": "hgi_WN_5"
+     },
+     "width": 16
+    },
+    {
+     "dst": {
+      "bus": "ft10_i",
+      "part": "hgi_WN_3"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft10_o",
+      "part": "hgi_WN_4"
+     },
+     "width": 16
+    },
+    {
+     "dst": {
+      "bus": "ft10_i",
+      "part": "hgi_WN_2"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft10_o",
+      "part": "hgi_WN_3"
+     },
+     "width": 16
+    },
+    {
+     "dst": {
+      "bus": "ft10_i",
+      "part": "hgi_WN_1"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft10_o",
+      "part": "hgi_WN_2"
+     },
+     "width": 16
+    },
+    {
+     "dst": {
+      "bus": "ft14_i",
+      "part": "hgi_WN_0"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft10_o",
+      "part": "hgi_WN_1"
+     },
+     "width": 16
+    },
+    {
+     "dst": {
+      "bus": "ft16_i",
+      "part": "io_W3"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft14_o",
+      "part": "hgi_WN_0"
+     },
+     "width": 16
+    },
+    {
+     "dst": {
+      "bus": "i_host_token_epoch",
+      "part": "sys_c"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft16_o",
+      "part": "io_W3"
+     },
+     "width": 16
+    }
+   ],
+   "timing": "fixed:2"
+  },
+  {
+   "id": "L1427",
+   "route": [
+    {
+     "dst": {
+      "bus": "ft55_i",
+      "part": "hub_Ei"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "o_kvs_attn_attn__tx_payload",
+      "part": "hub_C"
+     },
+     "width": 548
+    },
+    {
+     "dst": {
+      "bus": "ft2_i",
+      "part": "hgi_EN_7"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft55_o",
+      "part": "hub_Ei"
+     },
+     "width": 548
+    },
+    {
+     "dst": {
+      "bus": "ft2_i",
+      "part": "hgi_EN_6"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft2_o",
+      "part": "hgi_EN_7"
+     },
+     "width": 548
+    },
+    {
+     "dst": {
+      "bus": "ft2_i",
+      "part": "hgi_EN_5"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft2_o",
+      "part": "hgi_EN_6"
+     },
+     "width": 548
+    },
+    {
+     "dst": {
+      "bus": "ft2_i",
+      "part": "hgi_EN_4"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft2_o",
+      "part": "hgi_EN_5"
+     },
+     "width": 548
+    },
+    {
+     "dst": {
+      "bus": "ft2_i",
+      "part": "hgi_EN_3"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft2_o",
+      "part": "hgi_EN_4"
+     },
+     "width": 548
+    },
+    {
+     "dst": {
+      "bus": "ft2_i",
+      "part": "hgi_EN_2"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft2_o",
+      "part": "hgi_EN_3"
+     },
+     "width": 548
+    },
+    {
+     "dst": {
+      "bus": "ft2_i",
+      "part": "hgi_EN_1"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft2_o",
+      "part": "hgi_EN_2"
+     },
+     "width": 548
+    },
+    {
+     "dst": {
+      "bus": "ft6_i",
+      "part": "hgi_EN_0"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft2_o",
+      "part": "hgi_EN_1"
+     },
+     "width": 548
+    },
+    {
+     "dst": {
+      "bus": "ft13_i",
+      "part": "io_E5"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft6_o",
+      "part": "hgi_EN_0"
+     },
+     "width": 548
+    },
+    {
+     "dst": {
+      "bus": "i_kvs_attn_attn__tx_payload",
+      "part": "sys_c"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft13_o",
+      "part": "io_E5"
+     },
+     "width": 548
+    }
+   ],
+   "timing": "fixed:6"
+  },
+  {
+   "id": "L1428",
+   "route": [
+    {
+     "dst": {
+      "bus": "ft56_i",
+      "part": "hub_Ei"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "o_kvs_attn_attn__tx_valid",
+      "part": "hub_C"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft3_i",
+      "part": "hgi_EN_7"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft56_o",
+      "part": "hub_Ei"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft3_i",
+      "part": "hgi_EN_6"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft3_o",
+      "part": "hgi_EN_7"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft3_i",
+      "part": "hgi_EN_5"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft3_o",
+      "part": "hgi_EN_6"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft3_i",
+      "part": "hgi_EN_4"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft3_o",
+      "part": "hgi_EN_5"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft3_i",
+      "part": "hgi_EN_3"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft3_o",
+      "part": "hgi_EN_4"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft3_i",
+      "part": "hgi_EN_2"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft3_o",
+      "part": "hgi_EN_3"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft3_i",
+      "part": "hgi_EN_1"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft3_o",
+      "part": "hgi_EN_2"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft7_i",
+      "part": "hgi_EN_0"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft3_o",
+      "part": "hgi_EN_1"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft14_i",
+      "part": "io_E5"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft7_o",
+      "part": "hgi_EN_0"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "i_kvs_attn_attn__tx_valid",
+      "part": "sys_c"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft14_o",
+      "part": "io_E5"
+     },
+     "width": 1
+    }
+   ],
+   "timing": "fixed:None"
+  },
+  {
+   "id": "L1431",
+   "route": [
+    {
+     "dst": {
+      "bus": "ft58_i",
+      "part": "hub_Ei"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "o_kvs_ctl_boot__link_cfg_addr",
+      "part": "hub_C"
+     },
+     "width": 6
+    },
+    {
+     "dst": {
+      "bus": "ft4_i",
+      "part": "hgi_EN_7"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft58_o",
+      "part": "hub_Ei"
+     },
+     "width": 6
+    },
+    {
+     "dst": {
+      "bus": "ft4_i",
+      "part": "hgi_EN_6"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft4_o",
+      "part": "hgi_EN_7"
+     },
+     "width": 6
+    },
+    {
+     "dst": {
+      "bus": "ft4_i",
+      "part": "hgi_EN_5"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft4_o",
+      "part": "hgi_EN_6"
+     },
+     "width": 6
+    },
+    {
+     "dst": {
+      "bus": "ft4_i",
+      "part": "hgi_EN_4"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft4_o",
+      "part": "hgi_EN_5"
+     },
+     "width": 6
+    },
+    {
+     "dst": {
+      "bus": "ft4_i",
+      "part": "hgi_EN_3"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft4_o",
+      "part": "hgi_EN_4"
+     },
+     "width": 6
+    },
+    {
+     "dst": {
+      "bus": "ft4_i",
+      "part": "hgi_EN_2"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft4_o",
+      "part": "hgi_EN_3"
+     },
+     "width": 6
+    },
+    {
+     "dst": {
+      "bus": "ft4_i",
+      "part": "hgi_EN_1"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft4_o",
+      "part": "hgi_EN_2"
+     },
+     "width": 6
+    },
+    {
+     "dst": {
+      "bus": "ft8_i",
+      "part": "hgi_EN_0"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft4_o",
+      "part": "hgi_EN_1"
+     },
+     "width": 6
+    },
+    {
+     "dst": {
+      "bus": "ft15_i",
+      "part": "io_E5"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft8_o",
+      "part": "hgi_EN_0"
+     },
+     "width": 6
+    },
+    {
+     "dst": {
+      "bus": "i_kvs_ctl_boot__link_cfg_addr",
+      "part": "sys_c"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft15_o",
+      "part": "io_E5"
+     },
+     "width": 6
+    }
+   ],
+   "timing": "fixed:8"
+  },
+  {
+   "id": "L1432",
+   "route": [
+    {
+     "dst": {
+      "bus": "ft59_i",
+      "part": "hub_Ei"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "o_kvs_ctl_boot__link_cfg_data",
+      "part": "hub_C"
+     },
+     "width": 32
+    },
+    {
+     "dst": {
+      "bus": "ft5_i",
+      "part": "hgi_EN_7"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft59_o",
+      "part": "hub_Ei"
+     },
+     "width": 32
+    },
+    {
+     "dst": {
+      "bus": "ft5_i",
+      "part": "hgi_EN_6"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft5_o",
+      "part": "hgi_EN_7"
+     },
+     "width": 32
+    },
+    {
+     "dst": {
+      "bus": "ft5_i",
+      "part": "hgi_EN_5"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft5_o",
+      "part": "hgi_EN_6"
+     },
+     "width": 32
+    },
+    {
+     "dst": {
+      "bus": "ft5_i",
+      "part": "hgi_EN_4"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft5_o",
+      "part": "hgi_EN_5"
+     },
+     "width": 32
+    },
+    {
+     "dst": {
+      "bus": "ft5_i",
+      "part": "hgi_EN_3"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft5_o",
+      "part": "hgi_EN_4"
+     },
+     "width": 32
+    },
+    {
+     "dst": {
+      "bus": "ft5_i",
+      "part": "hgi_EN_2"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft5_o",
+      "part": "hgi_EN_3"
+     },
+     "width": 32
+    },
+    {
+     "dst": {
+      "bus": "ft5_i",
+      "part": "hgi_EN_1"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft5_o",
+      "part": "hgi_EN_2"
+     },
+     "width": 32
+    },
+    {
+     "dst": {
+      "bus": "ft9_i",
+      "part": "hgi_EN_0"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft5_o",
+      "part": "hgi_EN_1"
+     },
+     "width": 32
+    },
+    {
+     "dst": {
+      "bus": "ft16_i",
+      "part": "io_E5"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft9_o",
+      "part": "hgi_EN_0"
+     },
+     "width": 32
+    },
+    {
+     "dst": {
+      "bus": "i_kvs_ctl_boot__link_cfg_data",
+      "part": "sys_c"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft16_o",
+      "part": "io_E5"
+     },
+     "width": 32
+    }
+   ],
+   "timing": "fixed:9"
+  },
+  {
+   "id": "L1433",
+   "route": [
+    {
+     "dst": {
+      "bus": "ft60_i",
+      "part": "hub_Ei"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "o_kvs_ctl_boot__link_cfg_rx_we",
+      "part": "hub_C"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft6_i",
+      "part": "hgi_EN_7"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft60_o",
+      "part": "hub_Ei"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft6_i",
+      "part": "hgi_EN_6"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft6_o",
+      "part": "hgi_EN_7"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft6_i",
+      "part": "hgi_EN_5"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft6_o",
+      "part": "hgi_EN_6"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft6_i",
+      "part": "hgi_EN_4"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft6_o",
+      "part": "hgi_EN_5"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft6_i",
+      "part": "hgi_EN_3"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft6_o",
+      "part": "hgi_EN_4"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft6_i",
+      "part": "hgi_EN_2"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft6_o",
+      "part": "hgi_EN_3"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft6_i",
+      "part": "hgi_EN_1"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft6_o",
+      "part": "hgi_EN_2"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft10_i",
+      "part": "hgi_EN_0"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft6_o",
+      "part": "hgi_EN_1"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft17_i",
+      "part": "io_E5"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft10_o",
+      "part": "hgi_EN_0"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "i_kvs_ctl_boot__link_cfg_rx_we",
+      "part": "sys_c"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft17_o",
+      "part": "io_E5"
+     },
+     "width": 1
+    }
+   ],
+   "timing": "fixed:10"
+  },
+  {
+   "id": "L1434",
+   "route": [
+    {
+     "dst": {
+      "bus": "ft61_i",
+      "part": "hub_Ei"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "o_kvs_ctl_boot__link_cfg_tx_we",
+      "part": "hub_C"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft7_i",
+      "part": "hgi_EN_7"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft61_o",
+      "part": "hub_Ei"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft7_i",
+      "part": "hgi_EN_6"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft7_o",
+      "part": "hgi_EN_7"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft7_i",
+      "part": "hgi_EN_5"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft7_o",
+      "part": "hgi_EN_6"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft7_i",
+      "part": "hgi_EN_4"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft7_o",
+      "part": "hgi_EN_5"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft7_i",
+      "part": "hgi_EN_3"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft7_o",
+      "part": "hgi_EN_4"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft7_i",
+      "part": "hgi_EN_2"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft7_o",
+      "part": "hgi_EN_3"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft7_i",
+      "part": "hgi_EN_1"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft7_o",
+      "part": "hgi_EN_2"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft11_i",
+      "part": "hgi_EN_0"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft7_o",
+      "part": "hgi_EN_1"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft18_i",
+      "part": "io_E5"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft11_o",
+      "part": "hgi_EN_0"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "i_kvs_ctl_boot__link_cfg_tx_we",
+      "part": "sys_c"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft18_o",
+      "part": "io_E5"
+     },
+     "width": 1
+    }
+   ],
+   "timing": "fixed:10"
+  },
+  {
+   "id": "L1445",
+   "route": [
+    {
+     "dst": {
+      "bus": "ft62_i",
+      "part": "hub_Ei"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "o_kvs_ctl_kvi",
+      "part": "hub_C"
+     },
+     "width": 61
+    },
+    {
+     "dst": {
+      "bus": "ft8_i",
+      "part": "hgi_EN_7"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft62_o",
+      "part": "hub_Ei"
+     },
+     "width": 61
+    },
+    {
+     "dst": {
+      "bus": "ft8_i",
+      "part": "hgi_EN_6"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft8_o",
+      "part": "hgi_EN_7"
+     },
+     "width": 61
+    },
+    {
+     "dst": {
+      "bus": "ft8_i",
+      "part": "hgi_EN_5"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft8_o",
+      "part": "hgi_EN_6"
+     },
+     "width": 61
+    },
+    {
+     "dst": {
+      "bus": "ft8_i",
+      "part": "hgi_EN_4"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft8_o",
+      "part": "hgi_EN_5"
+     },
+     "width": 61
+    },
+    {
+     "dst": {
+      "bus": "ft8_i",
+      "part": "hgi_EN_3"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft8_o",
+      "part": "hgi_EN_4"
+     },
+     "width": 61
+    },
+    {
+     "dst": {
+      "bus": "ft8_i",
+      "part": "hgi_EN_2"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft8_o",
+      "part": "hgi_EN_3"
+     },
+     "width": 61
+    },
+    {
+     "dst": {
+      "bus": "ft8_i",
+      "part": "hgi_EN_1"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft8_o",
+      "part": "hgi_EN_2"
+     },
+     "width": 61
+    },
+    {
+     "dst": {
+      "bus": "ft12_i",
+      "part": "hgi_EN_0"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft8_o",
+      "part": "hgi_EN_1"
+     },
+     "width": 61
+    },
+    {
+     "dst": {
+      "bus": "ft19_i",
+      "part": "io_E5"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft12_o",
+      "part": "hgi_EN_0"
+     },
+     "width": 61
+    },
+    {
+     "dst": {
+      "bus": "i_kvs_ctl_kvi",
+      "part": "sys_c"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft19_o",
+      "part": "io_E5"
+     },
+     "width": 61
+    }
+   ],
+   "timing": "fixed:4"
+  },
+  {
+   "id": "L1451",
+   "route": [
+    {
+     "dst": {
+      "bus": "ft65_i",
+      "part": "hub_Ei"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "o_kvs_ctl_oobs__kv_active_local",
+      "part": "hub_C"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft9_i",
+      "part": "hgi_EN_7"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft65_o",
+      "part": "hub_Ei"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft9_i",
+      "part": "hgi_EN_6"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft9_o",
+      "part": "hgi_EN_7"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft9_i",
+      "part": "hgi_EN_5"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft9_o",
+      "part": "hgi_EN_6"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft9_i",
+      "part": "hgi_EN_4"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft9_o",
+      "part": "hgi_EN_5"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft9_i",
+      "part": "hgi_EN_3"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft9_o",
+      "part": "hgi_EN_4"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft9_i",
+      "part": "hgi_EN_2"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft9_o",
+      "part": "hgi_EN_3"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft9_i",
+      "part": "hgi_EN_1"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft9_o",
+      "part": "hgi_EN_2"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft13_i",
+      "part": "hgi_EN_0"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft9_o",
+      "part": "hgi_EN_1"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft20_i",
+      "part": "io_E5"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft13_o",
+      "part": "hgi_EN_0"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "i_kvs_ctl_oobs__kv_active_local",
+      "part": "sys_c"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft20_o",
+      "part": "io_E5"
+     },
+     "width": 1
+    }
+   ],
+   "timing": "fixed:5"
+  },
+  {
+   "id": "L1452",
+   "route": [
+    {
+     "dst": {
+      "bus": "ft66_i",
+      "part": "hub_Ei"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "o_kvs_ctl_oobs__kv_drained_local",
+      "part": "hub_C"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft10_i",
+      "part": "hgi_EN_7"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft66_o",
+      "part": "hub_Ei"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft10_i",
+      "part": "hgi_EN_6"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft10_o",
+      "part": "hgi_EN_7"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft10_i",
+      "part": "hgi_EN_5"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft10_o",
+      "part": "hgi_EN_6"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft10_i",
+      "part": "hgi_EN_4"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft10_o",
+      "part": "hgi_EN_5"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft10_i",
+      "part": "hgi_EN_3"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft10_o",
+      "part": "hgi_EN_4"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft10_i",
+      "part": "hgi_EN_2"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft10_o",
+      "part": "hgi_EN_3"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft10_i",
+      "part": "hgi_EN_1"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft10_o",
+      "part": "hgi_EN_2"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft14_i",
+      "part": "hgi_EN_0"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft10_o",
+      "part": "hgi_EN_1"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft21_i",
+      "part": "io_E5"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft14_o",
+      "part": "hgi_EN_0"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "i_kvs_ctl_oobs__kv_drained_local",
+      "part": "sys_c"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft21_o",
+      "part": "io_E5"
+     },
+     "width": 1
+    }
+   ],
+   "timing": "fixed:5"
+  },
+  {
+   "id": "L1453",
+   "route": [
+    {
+     "dst": {
+      "bus": "ft67_i",
+      "part": "hub_Ei"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "o_kvs_ctl_oobs__kv_flush_local",
+      "part": "hub_C"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft11_i",
+      "part": "hgi_EN_7"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft67_o",
+      "part": "hub_Ei"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft11_i",
+      "part": "hgi_EN_6"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft11_o",
+      "part": "hgi_EN_7"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft11_i",
+      "part": "hgi_EN_5"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft11_o",
+      "part": "hgi_EN_6"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft11_i",
+      "part": "hgi_EN_4"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft11_o",
+      "part": "hgi_EN_5"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft11_i",
+      "part": "hgi_EN_3"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft11_o",
+      "part": "hgi_EN_4"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft11_i",
+      "part": "hgi_EN_2"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft11_o",
+      "part": "hgi_EN_3"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft11_i",
+      "part": "hgi_EN_1"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft11_o",
+      "part": "hgi_EN_2"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft15_i",
+      "part": "hgi_EN_0"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft11_o",
+      "part": "hgi_EN_1"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft22_i",
+      "part": "io_E5"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft15_o",
+      "part": "hgi_EN_0"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "i_kvs_ctl_oobs__kv_flush_local",
+      "part": "sys_c"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft22_o",
+      "part": "io_E5"
+     },
+     "width": 1
+    }
+   ],
+   "timing": "fixed:5"
+  },
+  {
+   "id": "L1524",
+   "route": [
+    {
+     "dst": {
+      "bus": "ft11_i",
+      "part": "hgi_WN_7"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "o_kvs_emb_rowtx__emb_tx_payload",
+      "part": "hub_Wi"
+     },
+     "width": 548
+    },
+    {
+     "dst": {
+      "bus": "ft11_i",
+      "part": "hgi_WN_6"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft11_o",
+      "part": "hgi_WN_7"
+     },
+     "width": 548
+    },
+    {
+     "dst": {
+      "bus": "ft11_i",
+      "part": "hgi_WN_5"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft11_o",
+      "part": "hgi_WN_6"
+     },
+     "width": 548
+    },
+    {
+     "dst": {
+      "bus": "ft11_i",
+      "part": "hgi_WN_4"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft11_o",
+      "part": "hgi_WN_5"
+     },
+     "width": 548
+    },
+    {
+     "dst": {
+      "bus": "ft11_i",
+      "part": "hgi_WN_3"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft11_o",
+      "part": "hgi_WN_4"
+     },
+     "width": 548
+    },
+    {
+     "dst": {
+      "bus": "ft11_i",
+      "part": "hgi_WN_2"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft11_o",
+      "part": "hgi_WN_3"
+     },
+     "width": 548
+    },
+    {
+     "dst": {
+      "bus": "ft11_i",
+      "part": "hgi_WN_1"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft11_o",
+      "part": "hgi_WN_2"
+     },
+     "width": 548
+    },
+    {
+     "dst": {
+      "bus": "ft15_i",
+      "part": "hgi_WN_0"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft11_o",
+      "part": "hgi_WN_1"
+     },
+     "width": 548
+    },
+    {
+     "dst": {
+      "bus": "ft17_i",
+      "part": "io_W3"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft15_o",
+      "part": "hgi_WN_0"
+     },
+     "width": 548
+    },
+    {
+     "dst": {
+      "bus": "i_kvs_emb_rowtx__emb_tx_payload",
+      "part": "sys_c"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft17_o",
+      "part": "io_W3"
+     },
+     "width": 548
+    }
+   ],
+   "timing": "fixed:2"
+  },
+  {
+   "id": "L1525",
+   "route": [
+    {
+     "dst": {
+      "bus": "ft12_i",
+      "part": "hgi_WN_7"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "o_kvs_emb_rowtx__emb_tx_v",
+      "part": "hub_Wi"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft12_i",
+      "part": "hgi_WN_6"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft12_o",
+      "part": "hgi_WN_7"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft12_i",
+      "part": "hgi_WN_5"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft12_o",
+      "part": "hgi_WN_6"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft12_i",
+      "part": "hgi_WN_4"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft12_o",
+      "part": "hgi_WN_5"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft12_i",
+      "part": "hgi_WN_3"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft12_o",
+      "part": "hgi_WN_4"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft12_i",
+      "part": "hgi_WN_2"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft12_o",
+      "part": "hgi_WN_3"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft12_i",
+      "part": "hgi_WN_1"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft12_o",
+      "part": "hgi_WN_2"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft16_i",
+      "part": "hgi_WN_0"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft12_o",
+      "part": "hgi_WN_1"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft18_i",
+      "part": "io_W3"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft16_o",
+      "part": "hgi_WN_0"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "i_kvs_emb_rowtx__emb_tx_v",
+      "part": "sys_c"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft18_o",
+      "part": "io_W3"
+     },
+     "width": 1
+    }
+   ],
+   "timing": "fixed:3"
+  },
+  {
+   "id": "L2046",
+   "route": [
+    {
+     "dst": {
+      "bus": "ft3_i",
+      "part": "io_E6"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "o_serdes_E_tx_up",
+      "part": "sys_SE"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft24_i",
+      "part": "io_E5"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft3_o",
+      "part": "io_E6"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "i_serdes_E_tx_up",
+      "part": "sys_c"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft24_o",
+      "part": "io_E5"
+     },
+     "width": 1
+    }
+   ],
+   "timing": "fixed:3"
+  },
+  {
+   "id": "L2047",
+   "route": [
+    {
+     "dst": {
+      "bus": "ft9_i",
+      "part": "io_W3"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "o_serdes_E_tx_up",
+      "part": "sys_c"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft26_i",
+      "part": "hgi_WN_0"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft9_o",
+      "part": "io_W3"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft22_i",
+      "part": "hgi_WN_1"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft26_o",
+      "part": "hgi_WN_0"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft22_i",
+      "part": "hgi_WN_2"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft22_o",
+      "part": "hgi_WN_1"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft22_i",
+      "part": "hgi_WN_3"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft22_o",
+      "part": "hgi_WN_2"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft22_i",
+      "part": "hgi_WN_4"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft22_o",
+      "part": "hgi_WN_3"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft22_i",
+      "part": "hgi_WN_5"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft22_o",
+      "part": "hgi_WN_4"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft22_i",
+      "part": "hgi_WN_6"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft22_o",
+      "part": "hgi_WN_5"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "ft22_i",
+      "part": "hgi_WN_7"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft22_o",
+      "part": "hgi_WN_6"
+     },
+     "width": 1
+    },
+    {
+     "dst": {
+      "bus": "i_serdes_E_tx_up",
+      "part": "hub_Wi"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "ft22_o",
+      "part": "hgi_WN_7"
+     },
+     "width": 1
+    }
+   ],
+   "timing": "fixed:7"
+  },
+  {
+   "id": "L2050",
+   "route": [
+    {
+     "dst": {
+      "bus": "i_serdes_W_tx_up",
+      "part": "sys_c"
+     },
+     "kind": "data",
+     "src": {
+      "bus": "o_serdes_W_tx_up",
+      "part": "io_W3"
+     },
+     "width": 1
+    }
+   ],
+   "timing": "fixed:7"
+  }
+ ],
+ "die": "qwen_kvsys",
+ "hints": {
+  "ft_slots": [
+   {
+    "in_face": "W",
+    "name": "ft1",
+    "note": "PATH-KV-SYSC2 (GEOM F1): per-bit turn columns W x 525-650 / E x 1512-1640, turn stations on the bit column (corner, 7-row bank y 690, corner), planar W order, N corridor y 829.44-970.38; SYS_C3 PHY shoreline +43.2um, north-corridor stages3..6 shifted equally; pins/counts/cycles unchanged | DIE-KV-99 vN2 11-12: regs_um = in-face window point + bit-site centroid per station (plan readers saw the straight-path fallback across the UCIe clock keepout); bit sites unchanged",
+    "out_face": "E",
+    "regs_um": [
+     [
+      0.0,
+      489.0248
+     ],
+     [
+      292.6755,
+      489.0412
+     ],
+     [
+      586.6077,
+      489.0092
+     ],
+     [
+      585.8502,
+      689.7664
+     ],
+     [
+      586.7956,
+      942.8555
+     ],
+     [
+      916.296,
+      942.8446
+     ],
+     [
+      1245.7963,
+      942.8446
+     ],
+     [
+      1575.288,
+      942.8555
+     ],
+     [
+      1576.2536,
+      689.7437
+     ],
+     [
+      1575.1695,
+      561.0714
+     ],
+     [
+      1860.9779,
+      561.1214
+     ],
+     [
+      2146.3036,
+      561.1534
+     ]
+    ],
+    "stations": 12,
+    "width": 522
+   }
+  ],
+  "internal_stations": [
+   {
+    "capture": "face bus o_host_link_rst_n",
+    "conn": "bus:o_host_link_rst_n",
+    "from_um": [
+     0.0,
+     589.066
+    ],
+    "launch": "bus i_host_link_rst_n",
+    "note": "SYS_C UCIe north detour (PATH-KV-SYSC2): own trunk y 816.48 below the ft1 corridor, legs at x 665.28 / 1494.72 between the ft1 turn bands and the VDDPHY domain; <=405um; SYS_C3 trunk shifted equally to859.68um | KV-PLAN-R2 D27 (c) fwd_reach 300: 8 -> 9 stations, max hop 332.6 -> 280.2 um",
+    "regs_um": [
+     [
+      266.136,
+      589.066
+     ],
+     [
+      532.272,
+      589.066
+     ],
+     [
+      665.28,
+      722.194
+     ],
+     [
+      793.93,
+      859.68
+     ],
+     [
+      1060.065,
+      859.68
+     ],
+     [
+      1326.201,
+      859.68
+     ],
+     [
+      1494.72,
+      762.063
+     ],
+     [
+      1613.68,
+      628.935
+     ],
+     [
+      1893.864,
+      628.935
+     ]
+    ],
+    "to_um": [
+     2160.0,
+     628.935
+    ]
+   },
+   {
+    "capture": "face bus o_serdes_E_tx_up",
+    "conn": "bus:o_serdes_E_tx_up",
+    "from_um": [
+     2160.0,
+     1003.431
+    ],
+    "launch": "bus i_serdes_E_tx_up",
+    "note": "KV-PLAN3F v3.9f fwd_reach (KV-KITS 10-25): tap-tree forward leg i_serdes_E_tx_up -> o_serdes_E_tx_up 2191 um, 5 FIRM stations in channels, hop 365 <= 405 | KV-PLAN-R2 D27 (a): 5 -> 7 stations, max hop 365.1 -> 273.8 um",
+    "regs_um": [
+     [
+      1886.18,
+      1003.431
+     ],
+     [
+      1612.36,
+      1003.431
+     ],
+     [
+      1338.54,
+      1003.431
+     ],
+     [
+      1064.72,
+      1003.431
+     ],
+     [
+      790.901,
+      1003.431
+     ],
+     [
+      517.081,
+      1003.431
+     ],
+     [
+      243.261,
+      1003.431
+     ]
+    ],
+    "to_um": [
+     0.0,
+     972.872
+    ]
+   },
+   {
+    "bits": 1,
+    "capture": "face:E",
+    "conn": "bus:o_dcal_flt",
+    "from_um": [
+     578.88,
+     469.025
+    ],
+    "note": "R-REACH-2 (RULEBOOK 11-13): 2316 um round the macro barrier to reach_home dcal: 6 FIRM station(s), +6 cycle(s) | KV-OPEN-INCORE: in-core stations re-sited onto the street (re-routed round cores)",
+    "regs_um": [
+     [
+      578.88,
+      805.29
+     ],
+     [
+      867.182,
+      853.254
+     ],
+     [
+      1203.447,
+      853.254
+     ],
+     [
+      1528.859,
+      842.4
+     ],
+     [
+      1790.578,
+      773.28
+     ],
+     [
+      2121.416,
+      773.28
+     ]
+    ],
+    "to_um": [
+     2148.0,
+     469.025
+    ]
+   },
+   {
+    "bits": 1,
+    "capture": "face:E",
+    "conn": "bus:o_dcal_tks",
+    "from_um": [
+     578.88,
+     483.84
+    ],
+    "note": "R-REACH-2 (RULEBOOK 11-13): 2277 um round the macro barrier to reach_home dcal: 6 FIRM station(s), +6 cycle(s) | KV-OPEN-INCORE: in-core stations re-sited onto the street (re-routed round cores)",
+    "regs_um": [
+     [
+      578.88,
+      814.503
+     ],
+     [
+      870.791,
+      853.254
+     ],
+     [
+      1201.454,
+      853.254
+     ],
+     [
+      1521.262,
+      842.4
+     ],
+     [
+      1777.377,
+      773.28
+     ],
+     [
+      2102.613,
+      773.28
+     ]
+    ],
+    "to_um": [
+     2148.0,
+     493.432
+    ]
+   },
+   {
+    "bits": 5,
+    "capture": "face:E",
+    "conn": "bus:o_dNd_kv_att_tx_beat",
+    "from_um": [
+     1252.8,
+     950.4
+    ],
+    "note": "R-REACH-2 (RULEBOOK 11-13): 834 um round the macro barrier to reach_home d2d_phyN: 2 FIRM station(s), +2 cycle(s)",
+    "regs_um": [
+     [
+      1555.2,
+      950.4
+     ],
+     [
+      1851.606,
+      893.97
+     ]
+    ],
+    "to_um": [
+     2148.0,
+     837.3753
+    ]
+   },
+   {
+    "bits": 4,
+    "capture": "face:E",
+    "conn": "bus:o_dNd_kv_att_tx_kind",
+    "from_um": [
+     1252.8,
+     954.72
+    ],
+    "note": "R-REACH-2 (RULEBOOK 11-13): 810 um round the macro barrier to reach_home d2d_phyN: 2 FIRM station(s), +2 cycle(s)",
+    "regs_um": [
+     [
+      1555.2,
+      954.72
+     ],
+     [
+      1851.606,
+      910.17
+     ]
+    ],
+    "to_um": [
+     2148.0,
+     865.3666
+    ]
+   },
+   {
+    "bits": 1,
+    "capture": "face:E",
+    "conn": "bus:o_dNd_kv_att_tx_slot",
+    "from_um": [
+     1252.8,
+     959.04
+    ],
+    "note": "R-REACH-2 (RULEBOOK 11-13): 785 um round the macro barrier to reach_home d2d_phyN: 2 FIRM station(s), +2 cycle(s)",
+    "regs_um": [
+     [
+      1555.2,
+      959.04
+     ],
+     [
+      1851.606,
+      922.59
+     ]
+    ],
+    "to_um": [
+     2148.0,
+     886.0059
+    ]
+   },
+   {
+    "bits": 2,
+    "capture": "face:E",
+    "conn": "bus:o_dNd_kv_kvn_word_generation",
+    "from_um": [
+     1125.0,
+     939.6
+    ],
+    "note": "R-REACH-2 (RULEBOOK 11-13): 760 um round the macro barrier to reach_home d2d_phyN: 2 FIRM station(s), +2 cycle(s) | row C: from_um = placed u_kvn.word_data cluster, 4 stations equal arc, max hop 372 um",
+    "regs_um": [
+     [
+      1496.577,
+      939.6
+     ],
+     [
+      1868.153,
+      939.6
+     ],
+     [
+      2148.0,
+      847.87
+     ],
+     [
+      2148.0,
+      476.294
+     ]
+    ],
+    "to_um": [
+     2148.0,
+     104.717
+    ]
+   },
+   {
+    "bits": 59,
+    "capture": "face:E",
+    "conn": "bus:o_dNd_kv_kvn_word_identity",
+    "from_um": [
+     1125.0,
+     939.6
+    ],
+    "note": "R-REACH-2 (RULEBOOK 11-13): 731 um round the macro barrier to reach_home d2d_phyN: 2 FIRM station(s), +2 cycle(s) | KV-PLAN-R2 D27 (b): 2 -> 5 stations, max hop 772.6 -> 250.6 um, source re-measured at the placed kvn cluster [1450.0, 939.6] (KV-SYSC-1119) | row C: from_um = placed u_kvn.word_data cluster, 5 stations equal arc, max hop 305 um",
+    "regs_um": [
+     [
+      1429.778,
+      939.6
+     ],
+     [
+      1734.556,
+      939.6
+     ],
+     [
+      2039.334,
+      939.6
+     ],
+     [
+      2148.0,
+      743.488
+     ],
+     [
+      2148.0,
+      438.71
+     ]
+    ],
+    "to_um": [
+     2148.0,
+     133.932
+    ]
+   },
+   {
+    "bits": 548,
+    "capture": "face:E",
+    "conn": "bus:o_dNd_kv_rx_payload",
+    "from_um": [
+     1125.0,
+     939.6
+    ],
+    "note": "R-REACH-2 (RULEBOOK 11-13): 656 um round the macro barrier to reach_home d2d_phyN: 1 FIRM station(s), +1 cycle(s) | KV-PLAN-R2 D27 (b): 1 -> 4 stations, max hop 772.6 -> 285.8 um, source re-measured at the placed kvn cluster [1450.0, 939.6] (KV-SYSC-1119) | row C: from_um = placed u_kvn.word_data cluster, 4 stations equal arc, max hop 351 um",
+    "regs_um": [
+     [
+      1475.791,
+      939.6
+     ],
+     [
+      1826.582,
+      939.6
+     ],
+     [
+      2148.0,
+      910.226
+     ],
+     [
+      2148.0,
+      559.435
+     ]
+    ],
+    "to_um": [
+     2148.0,
+     208.644
+    ]
+   },
+   {
+    "bits": 12,
+    "capture": "face:E",
+    "conn": "bus:o_dNd_kv_skw",
+    "from_um": [
+     2142.72,
+     859.68
+    ],
+    "note": "R-REACH-2 (RULEBOOK 11-13): 586 um round the macro barrier to reach_home d2d_phyN: 1 FIRM station(s), +1 cycle(s)",
+    "regs_um": [
+     [
+      2142.72,
+      566.921
+     ]
+    ],
+    "to_um": [
+     2148.0,
+     279.443
+    ]
+   },
+   {
+    "bits": 522,
+    "capture": "face:E",
+    "conn": "bus:o_dNd_kv_srx",
+    "from_um": [
+     1450.0,
+     939.6
+    ],
+    "note": "R-REACH-2 (RULEBOOK 11-13): 517 um round the macro barrier to reach_home d2d_phyN: 1 FIRM station(s), +1 cycle(s) | KV-PLAN-R2 D27 (b): 1 -> 4 stations, max hop 772.6 -> 257.9 um, source re-measured at the placed kvn cluster [1450.0, 939.6] (KV-SYSC-1119)",
+    "regs_um": [
+     [
+      1707.905,
+      939.6
+     ],
+     [
+      1965.81,
+      939.6
+     ],
+     [
+      2142.72,
+      858.604
+     ],
+     [
+      2143.258,
+      601.237
+     ]
+    ],
+    "to_um": [
+     2148.0,
+     348.074
+    ]
+   },
+   {
+    "bits": 174,
+    "capture": "face:E",
+    "conn": "bus:o_dNd_kv_svc",
+    "from_um": [
+     1238.0,
+     939.6
+    ],
+    "note": "R-REACH-2 (RULEBOOK 11-13): 435 um round the macro barrier to reach_home d2d_phyN: 1 FIRM station(s), +1 cycle(s) | KV-PLAN-R2 D27 (b): 1 -> 4 stations, max hop 984.6 -> 283.9 um, source re-measured at the placed kvn cluster [1238.0, 939.6] (KV-SYSC-1119)",
+    "regs_um": [
+     [
+      1521.88,
+      939.6
+     ],
+     [
+      1805.759,
+      939.6
+     ],
+     [
+      2089.639,
+      939.6
+     ],
+     [
+      2142.72,
+      708.802
+     ]
+    ],
+    "to_um": [
+     2148.0,
+     430.202
+    ]
+   },
+   {
+    "bits": 1,
+    "capture": "face:W",
+    "conn": "bus:o_dNd_kv_emb_tx_slot",
+    "from_um": [
+     959.04,
+     859.68
+    ],
+    "note": "R-REACH-2 (RULEBOOK 11-13): 1773 um round the macro barrier to reach_home d2d_phyN: 5 FIRM station(s), +5 cycle(s)",
+    "regs_um": [
+     [
+      663.608,
+      859.68
+     ],
+     [
+      368.176,
+      859.68
+     ],
+     [
+      159.144,
+      773.28
+     ],
+     [
+      12.0,
+      624.993
+     ],
+     [
+      12.0,
+      329.561
+     ]
+    ],
+    "to_um": [
+     12.0,
+     34.129
+    ]
+   },
+   {
+    "bits": 1,
+    "capture": "face:W",
+    "conn": "bus:o_dNd_kv_lpf",
+    "from_um": [
+     959.04,
+     859.68
+    ],
+    "note": "R-REACH-2 (RULEBOOK 11-13): 1744 um round the macro barrier to reach_home d2d_phyN: 5 FIRM station(s), +5 cycle(s) | KV-OPEN-INCORE: in-core stations re-sited onto the street (re-routed round cores)",
+    "regs_um": [
+     [
+      668.378,
+      859.68
+     ],
+     [
+      647.163,
+      590.232
+     ],
+     [
+      356.501,
+      590.232
+     ],
+     [
+      314.712,
+      341.359
+     ],
+     [
+      302.662,
+      62.746
+     ]
+    ],
+    "to_um": [
+     12.0,
+     62.746
+    ]
+   },
+   {
+    "bits": 2,
+    "capture": "face:W",
+    "conn": "bus:o_dNd_kv_lup",
+    "from_um": [
+     959.04,
+     859.68
+    ],
+    "note": "R-REACH-2 (RULEBOOK 11-13): 1715 um round the macro barrier to reach_home d2d_phyN: 5 FIRM station(s), +5 cycle(s) | KV-OPEN-INCORE: in-core stations re-sited onto the street (re-routed round cores)",
+    "regs_um": [
+     [
+      673.162,
+      859.68
+     ],
+     [
+      447.005,
+      799.958
+     ],
+     [
+      447.005,
+      514.08
+     ],
+     [
+      314.712,
+      360.495
+     ],
+     [
+      297.878,
+      91.45
+     ]
+    ],
+    "to_um": [
+     12.0,
+     91.45
+    ]
+   },
+   {
+    "bits": 32,
+    "capture": "face:W",
+    "conn": "bus:o_dNd_kv_rcy",
+    "from_um": [
+     959.04,
+     859.68
+    ],
+    "note": "R-REACH-2 (RULEBOOK 11-13): 1684 um round the macro barrier to reach_home d2d_phyN: 4 FIRM station(s), +4 cycle(s) | KV-PLAN-R2 D27b (r3) census 300: 4 -> 5 stations, max hop 336.9 -> 280.7 um",
+    "regs_um": [
+     [
+      678.326,
+      859.68
+     ],
+     [
+      407.86,
+      849.432
+     ],
+     [
+      127.145,
+      849.432
+     ],
+     [
+      12.0,
+      683.863
+     ],
+     [
+      12.0,
+      403.149
+     ]
+    ],
+    "to_um": [
+     12.0,
+     122.435
+    ]
+   },
+   {
+    "bits": 552,
+    "capture": "face:W",
+    "conn": "bus:o_dNd_kv_rec_rx",
+    "from_um": [
+     1125.0,
+     939.6
+    ],
+    "note": "R-REACH-2 (RULEBOOK 11-13): 1607 um round the macro barrier to reach_home d2d_phyN: 4 FIRM station(s), +4 cycle(s) | KV-PLAN-R2 D27b (r3) census 300: 4 -> 5 stations, max hop 321.5 -> 267.9 um | row C: from_um = placed u_kvn.word_data cluster, 5 stations equal arc, max hop 309 um",
+    "regs_um": [
+     [
+      816.109,
+      939.6
+     ],
+     [
+      507.217,
+      939.6
+     ],
+     [
+      198.326,
+      939.6
+     ],
+     [
+      12.0,
+      817.035
+     ],
+     [
+      12.0,
+      508.143
+     ]
+    ],
+    "to_um": [
+     12.0,
+     199.252
+    ]
+   },
+   {
+    "bits": 174,
+    "capture": "face:W",
+    "conn": "bus:o_dNd_kv_svc_d1",
+    "from_um": [
+     959.04,
+     859.68
+    ],
+    "note": "R-REACH-2 (RULEBOOK 11-13): 1519 um round the macro barrier to reach_home d2d_phyN: 4 FIRM station(s), +4 cycle(s) | KV-PLAN-R2 D27 (b): 4 -> 5 stations, max hop 303.8 -> 253.1 um, re-spaced on its polyline",
+    "regs_um": [
+     [
+      705.904,
+      859.68
+     ],
+     [
+      463.015,
+      849.432
+     ],
+     [
+      209.879,
+      849.432
+     ],
+     [
+      12.0,
+      794.174
+     ],
+     [
+      12.0,
+      541.038
+     ]
+    ],
+    "to_um": [
+     12.0,
+     287.901
+    ]
+   },
+   {
+    "bits": 1,
+    "conn": "bus:i_host_boot_go",
+    "from_um": [
+     12.0,
+     388.487
+    ],
+    "launch": "face:W",
+    "note": "R-REACH-2 (RULEBOOK 11-13): 1418 um round the macro barrier to reach_home d2d_phyN: 4 FIRM station(s), +4 cycle(s) | KV-OPEN-INCORE: in-core stations re-sited onto the street (re-routed round cores)",
+    "regs_um": [
+     [
+      12.0,
+      672.134
+     ],
+     [
+      204.748,
+      763.032
+     ],
+     [
+      478.147,
+      773.28
+     ],
+     [
+      675.393,
+      859.68
+     ]
+    ],
+    "to_um": [
+     959.04,
+     859.68
+    ]
+   },
+   {
+    "bits": 1,
+    "conn": "bus:i_host_die_rst_n",
+    "from_um": [
+     12.0,
+     417.048
+    ],
+    "launch": "face:W",
+    "note": "R-REACH-2 (RULEBOOK 11-13): 1390 um round the macro barrier to reach_home d2d_phyN: 4 FIRM station(s), +4 cycle(s) | KV-OPEN-INCORE: in-core stations re-sited onto the street (re-routed round cores)",
+    "regs_um": [
+     [
+      12.0,
+      694.982
+     ],
+     [
+      135.485,
+      849.432
+     ],
+     [
+      413.419,
+      849.432
+     ],
+     [
+      681.106,
+      859.68
+     ]
+    ],
+    "to_um": [
+     959.04,
+     859.68
+    ]
+   },
+   {
+    "bits": 1,
+    "conn": "bus:i_host_host_drained_local",
+    "from_um": [
+     12.0,
+     560.754
+    ],
+    "launch": "face:W",
+    "note": "R-REACH-2 (RULEBOOK 11-13): 1246 um round the macro barrier to reach_home d2d_phyN: 3 FIRM station(s), +3 cycle(s) | KV-PLAN-R2 D27b (r3) census 300: 3 -> 4 stations, max hop 311.5 -> 249.2 um",
+    "regs_um": [
+     [
+      24.566,
+      797.381
+     ],
+     [
+      211.46,
+      859.68
+     ],
+     [
+      460.654,
+      859.68
+     ],
+     [
+      709.847,
+      859.68
+     ]
+    ],
+    "to_um": [
+     959.04,
+     859.68
+    ]
+   },
+   {
+    "bits": 1,
+    "conn": "bus:i_host_link_rst_n",
+    "from_um": [
+     12.0,
+     589.066
+    ],
+    "launch": "face:W",
+    "note": "R-REACH-2 (RULEBOOK 11-13): 1218 um round the macro barrier to reach_home d2d_phyN: 3 FIRM station(s), +3 cycle(s) | KV-PLAN-R2 D27b (r3) census 300: 3 -> 4 stations, max hop 304.4 -> 243.5 um | KV-OPEN-INCORE: in-core stations re-sited onto the street (re-routed round cores)",
+    "regs_um": [
+     [
+      56.047,
+      788.55
+     ],
+     [
+      238.696,
+      849.432
+     ],
+     [
+      482.226,
+      849.432
+     ],
+     [
+      715.509,
+      859.68
+     ]
+    ],
+    "to_um": [
+     959.04,
+     859.68
+    ]
+   },
+   {
+    "bits": 2,
+    "conn": "bus:i_host_lrc",
+    "from_um": [
+     12.0,
+     617.467
+    ],
+    "launch": "face:W",
+    "note": "R-REACH-2 (RULEBOOK 11-13): 1189 um round the macro barrier to reach_home d2d_phyN: 3 FIRM station(s), +3 cycle(s)",
+    "regs_um": [
+     [
+      67.1,
+      859.68
+     ],
+     [
+      364.413,
+      859.68
+     ],
+     [
+      661.727,
+      859.68
+     ]
+    ],
+    "to_um": [
+     959.04,
+     859.68
+    ]
+   },
+   {
+    "bits": 1,
+    "conn": "bus:i_host_program_begin_v",
+    "from_um": [
+     12.0,
+     646.076
+    ],
+    "launch": "face:W",
+    "note": "R-REACH-2 (RULEBOOK 11-13): 1161 um round the macro barrier to reach_home d2d_phyN: 3 FIRM station(s), +3 cycle(s)",
+    "regs_um": [
+     [
+      88.557,
+      859.68
+     ],
+     [
+      378.718,
+      859.68
+     ],
+     [
+      668.879,
+      859.68
+     ]
+    ],
+    "to_um": [
+     959.04,
+     859.68
+    ]
+   },
+   {
+    "bits": 549,
+    "conn": "bus:i_host_rec_tx",
+    "from_um": [
+     12.0,
+     720.269
+    ],
+    "launch": "face:W",
+    "note": "R-REACH-2 (RULEBOOK 11-13): 1086 um round the macro barrier to reach_home d2d_phyN: 3 FIRM station(s), +3 cycle(s) | KV-OPEN-INCORE: in-core stations re-sited onto the street (re-routed round cores)",
+    "regs_um": [
+     [
+      154.45,
+      849.432
+     ],
+     [
+      426.062,
+      849.432
+     ],
+     [
+      687.427,
+      859.68
+     ]
+    ],
+    "to_um": [
+     959.04,
+     859.68
+    ]
+   },
+   {
+    "bits": 16,
+    "conn": "bus:i_host_token_epoch",
+    "from_um": [
+     12.0,
+     795.51
+    ],
+    "launch": "face:W",
+    "note": "R-REACH-2 (RULEBOOK 11-13): 1011 um round the macro barrier to reach_home d2d_phyN: 2 FIRM station(s), +2 cycle(s) | KV-PLAN-R2 D27b (r3) census 300: 2 -> 3 stations, max hop 337.1 -> 252.8 um",
+    "regs_um": [
+     [
+      264.803,
+      795.51
+     ],
+     [
+      453.435,
+      859.68
+     ],
+     [
+      706.237,
+      859.68
+     ]
+    ],
+    "to_um": [
+     959.04,
+     859.68
+    ]
+   },
+   {
+    "bits": 548,
+    "conn": "bus:i_kvs_emb_rowtx__emb_tx_payload",
+    "from_um": [
+     12.0,
+     870.662
+    ],
+    "launch": "face:W",
+    "note": "R-REACH-2 (RULEBOOK 11-13): 947 um round the macro barrier to reach_home d2d_phyN: 2 FIRM station(s), +2 cycle(s) | KV-PLAN-R2 D27 (b): 2 -> 3 stations, max hop 315.7 -> 236.8 um, re-spaced on its polyline",
+    "regs_um": [
+     [
+      248.76,
+      870.662
+     ],
+     [
+      485.52,
+      870.662
+     ],
+     [
+      722.28,
+      870.662
+     ]
+    ],
+    "to_um": [
+     959.04,
+     870.662
+    ]
+   },
+   {
+    "bits": 1,
+    "conn": "bus:i_kvs_emb_rowtx__emb_tx_v",
+    "from_um": [
+     12.0,
+     944.559
+    ],
+    "launch": "face:W",
+    "note": "R-REACH-2 (RULEBOOK 11-13): 947 um round the macro barrier to reach_home d2d_phyN: 2 FIRM station(s), +2 cycle(s) | KV-PLAN-R2 D27 (b): 2 -> 3 stations, max hop 315.7 -> 236.8 um, re-spaced on its polyline",
+    "regs_um": [
+     [
+      248.76,
+      944.559
+     ],
+     [
+      485.52,
+      944.559
+     ],
+     [
+      722.28,
+      944.559
+     ]
+    ],
+    "to_um": [
+     959.04,
+     944.559
+    ]
+   },
+   {
+    "bits": 1,
+    "conn": "bus:i_serdes_W_tx_up",
+    "from_um": [
+     12.0,
+     1001.185
+    ],
+    "launch": "face:W",
+    "note": "R-REACH-2 (RULEBOOK 11-13): 947 um round the macro barrier to reach_home d2d_phyN: 2 FIRM station(s), +2 cycle(s) | KV-PLAN-R2 D27 (b): 2 -> 3 stations, max hop 315.7 -> 236.8 um, re-spaced on its polyline",
+    "regs_um": [
+     [
+      248.76,
+      1001.185
+     ],
+     [
+      485.52,
+      1001.185
+     ],
+     [
+      722.28,
+      1001.185
+     ]
+    ],
+    "to_um": [
+     959.04,
+     1001.185
+    ]
+   },
+   {
+    "bit_site_cell_um": [
+     1.404,
+     0.27
+    ],
+    "bit_sites_um": [
+     [
+      [
+       1107.216,
+       985.5
+      ],
+      [
+       1108.62,
+       985.5
+      ],
+      [
+       1879.092,
+       985.5
+      ],
+      [
+       1111.428,
+       985.5
+      ]
+     ],
+     [
+      [
+       1087.182,
+       985.5
+      ],
+      [
+       1088.586,
+       985.5
+      ],
+      [
+       1597.59,
+       985.5
+      ],
+      [
+       1091.394,
+       985.5
+      ]
+     ],
+     [
+      [
+       1062.18,
+       985.5
+      ],
+      [
+       1063.584,
+       985.5
+      ],
+      [
+       1316.034,
+       985.5
+      ],
+      [
+       1066.392,
+       985.5
+      ]
+     ],
+     [
+      [
+       1031.724,
+       985.5
+      ],
+      [
+       1033.128,
+       985.5
+      ],
+      [
+       1034.532,
+       985.5
+      ],
+      [
+       1035.936,
+       985.5
+      ]
+     ],
+     [
+      [
+       750.168,
+       985.5
+      ],
+      [
+       751.572,
+       985.5
+      ],
+      [
+       752.976,
+       985.5
+      ],
+      [
+       754.38,
+       985.5
+      ]
+     ],
+     [
+      [
+       468.666,
+       985.5
+      ],
+      [
+       470.07,
+       985.5
+      ],
+      [
+       471.474,
+       985.5
+      ],
+      [
+       472.878,
+       985.5
+      ]
+     ],
+     [
+      [
+       187.11,
+       985.5
+      ],
+      [
+       188.514,
+       985.5
+      ],
+      [
+       189.918,
+       985.5
+      ],
+      [
+       191.322,
+       985.5
+      ]
+     ],
+     [
+      [
+       37.692,
+       853.47
+      ],
+      [
+       39.096,
+       853.47
+      ],
+      [
+       40.5,
+       853.47
+      ],
+      [
+       41.904,
+       853.47
+      ]
+     ],
+     [
+      [
+       37.692,
+       571.86
+      ],
+      [
+       39.096,
+       571.86
+      ],
+      [
+       40.5,
+       571.86
+      ],
+      [
+       41.904,
+       571.86
+      ]
+     ]
+    ],
+    "bits": 3,
+    "capture": "face flop",
+    "conn": "bus:o_dcal_dob",
+    "from_um": [
+     2142.72,
+     1003.431
+    ],
+    "launch": "bus i_serdes_E_tx_up (bit 2)",
+    "note": "KV-PLAN-R2 D27 (a) L356 (FABLE-PD-KV-1500 row 2): bound RTL forwards i_serdes_E_tx_up on o_dcal_dob[2]; 9 FIRM exact-bank stages: bit 2 E ring -> W pin 2815 um at <= 282 um hops (trunk y 985.5, column x 40.5), bits 0/1 (dcal transport_fault / emb_tx_slot) + epoch banked beside the dcal writers; +9 cycles on L356 | row C (R-DOB): bits 0/1/3 stages 0-2 beside the d2d-core source (1110/1090/1065, 985.5), stages 3-8 on the shared trunk; was all 9 at the W face (54,200)",
+    "regs_um": [
+     [
+      1879.092,
+      985.5
+     ],
+     [
+      1597.59,
+      985.5
+     ],
+     [
+      1316.034,
+      985.5
+     ],
+     [
+      1034.532,
+      985.5
+     ],
+     [
+      752.976,
+      985.5
+     ],
+     [
+      471.474,
+      985.5
+     ],
+     [
+      189.918,
+      985.5
+     ],
+     [
+      40.5,
+      853.47
+     ],
+     [
+      40.5,
+      571.86
+     ]
+    ],
+    "to_um": [
+     0.0,
+     330.83
+    ]
+   },
+   {
+    "bits": 32,
+    "conn": "bus:i_kvs_ctl_boot__link_cfg_data",
+    "from_um": [
+     2148.0,
+     820.78
+    ],
+    "launch": "face:E",
+    "note": "KV-PLAN-R2 D27 (b) KV-SYSC-1119 link_cfg (no row before): E face -> u_link cfg [1065.0, 939.6], 1202 um, 4 FIRM stations at <= 240 um, +4 cycles (same count on data/addr/rx_we/tx_we) | KV-OWN-RSTREACH 11-24 SYSC-LPAD: stations re-sited on the u_bin -> u_dcal route (was to u_link [1065.0, 939.6]; placed lpad.q -> u_dcal 1075.6 um); legs [203.04, 384.48, 388.8, 384.48, 401.76] um, 4 stations kept (0 cycles)",
+    "regs_um": [
+     [
+      1942.32,
+      877.49
+     ],
+     [
+      1728.0,
+      934.2
+     ],
+     [
+      1352.16,
+      957.96
+     ],
+     [
+      972.0,
+      949.32
+     ],
+     [
+      639.36,
+      884.52
+     ]
+    ],
+    "to_um": [
+     432.0,
+     691.2
+    ]
+   },
+   {
+    "bits": 6,
+    "conn": "bus:i_kvs_ctl_boot__link_cfg_addr",
+    "from_um": [
+     2148.0,
+     793.485
+    ],
+    "launch": "face:E",
+    "note": "KV-PLAN-R2 D27 (b) KV-SYSC-1119 link_cfg (no row before): E face -> u_link cfg [1065.0, 939.6], 1229 um, 4 FIRM stations at <= 246 um, +4 cycles (same count on data/addr/rx_we/tx_we) | KV-OWN-RSTREACH 11-24 SYSC-LPAD: stations re-sited on the u_bin -> u_dcal route (was to u_link [1065.0, 939.6]; placed lpad.q -> u_dcal 1075.6 um); legs [203.04, 384.48, 388.8, 384.48, 401.76] um, 4 stations kept (0 cycles)",
+    "regs_um": [
+     [
+      1942.32,
+      869.783
+     ],
+     [
+      1736.64,
+      946.08
+     ],
+     [
+      1352.16,
+      946.08
+     ],
+     [
+      972.0,
+      937.44
+     ],
+     [
+      652.32,
+      872.64
+     ]
+    ],
+    "to_um": [
+     432.0,
+     691.2
+    ]
+   },
+   {
+    "bits": 1,
+    "conn": "bus:i_kvs_ctl_boot__link_cfg_rx_we",
+    "from_um": [
+     2148.0,
+     847.659
+    ],
+    "launch": "face:E",
+    "note": "KV-PLAN-R2 D27 (b) KV-SYSC-1119 link_cfg (no row before): E face -> u_link cfg [1065.0, 939.6], 1175 um, 4 FIRM stations at <= 235 um, +4 cycles (same count on data/addr/rx_we/tx_we) | KV-OWN-RSTREACH 11-24 SYSC-LPAD: stations re-sited on the u_bin -> u_dcal route (was to u_link [1065.0, 939.6]; placed lpad.q -> u_dcal 1075.6 um); legs [203.04, 384.48, 388.8, 384.48, 401.76] um, 4 stations kept (0 cycles)",
+    "regs_um": [
+     [
+      1942.32,
+      884.854
+     ],
+     [
+      1736.64,
+      922.05
+     ],
+     [
+      1356.48,
+      942.84
+     ],
+     [
+      972.0,
+      925.56
+     ],
+     [
+      652.32,
+      860.76
+     ]
+    ],
+    "to_um": [
+     432.0,
+     691.2
+    ]
+   },
+   {
+    "bits": 1,
+    "conn": "bus:i_kvs_ctl_boot__link_cfg_tx_we",
+    "from_um": [
+     2148.0,
+     871.955
+    ],
+    "launch": "face:E",
+    "note": "KV-PLAN-R2 D27 (b) KV-SYSC-1119 link_cfg (no row before): E face -> u_link cfg [1065.0, 939.6], 1151 um, 4 FIRM stations at <= 230 um, +4 cycles (same count on data/addr/rx_we/tx_we) | KV-OWN-RSTREACH 11-24 SYSC-LPAD: stations re-sited on the u_bin -> u_dcal route (was to u_link [1065.0, 939.6]; placed lpad.q -> u_dcal 1075.6 um); legs [203.04, 384.48, 388.8, 384.48, 401.76] um, 4 stations kept (0 cycles)",
+    "regs_um": [
+     [
+      1938.0,
+      891.062
+     ],
+     [
+      1723.68,
+      910.17
+     ],
+     [
+      1360.8,
+      948.51
+     ],
+     [
+      967.68,
+      957.15
+     ],
+     [
+      643.68,
+      879.39
+     ]
+    ],
+    "to_um": [
+     432.0,
+     691.2
+    ]
+   },
+   {
+    "bits": 548,
+    "conn": "bus:i_kvs_attn_attn__tx_payload",
+    "from_um": [
+     2148.0,
+     698.9
+    ],
+    "launch": "face:E",
+    "note": "FAM-KV-HUBC-SYSC-R2 row C: E face (pins y 653-744) -> d2d att_tx_payload consumer (placed median 850.6, 995.5), 1594 um, 6 FIRM stations, max hop 280 um, +6 cycles (reprice)",
+    "regs_um": [
+     [
+      2060.0,
+      870.0
+     ],
+     [
+      1850.0,
+      940.0
+     ],
+     [
+      1620.0,
+      940.0
+     ],
+     [
+      1390.0,
+      940.0
+     ],
+     [
+      1160.0,
+      940.0
+     ],
+     [
+      930.0,
+      940.0
+     ]
+    ],
+    "to_um": [
+     850.6,
+     995.5
+    ]
+   },
+   {
+    "bits": 1,
+    "conn": "bus:i_serdes_E_tx_up",
+    "from_um": [
+     2148.0,
+     1003.431
+    ],
+    "launch": "face:E",
+    "note": "KV-ALLFIX-SYSC S3 (11-23): mirror of bus:i_serdes_W_tx_up to reach_home d2d_phyN; bin->c_serdes_up 1284 um -101.6 ps on kit kv3_sys_c_1123041646 5_1_grt; 3 FIRM stations, max hop 299.5 um, +3 cycles",
+    "regs_um": [
+     [
+      1850.76,
+      1001.185
+     ],
+     [
+      1553.52,
+      1001.185
+     ],
+     [
+      1256.28,
+      1001.185
+     ]
+    ],
+    "to_um": [
+     959.04,
+     1001.185
+    ]
+   }
+  ],
+  "outline_um": [
+   2160.0,
+   1036.8
+  ]
+ },
+ "instances": [
+  {
+   "id": "sys_c",
+   "type": "kv3_sys_c"
+  }
+ ],
+ "links": [
+  {
+   "id": "QC-KV",
+   "period": "link calendar and token period are hashed link rows (open: see obligations)",
+   "rx": "qwen_kvsys.sys_c.u_d2d_kv",
+   "rx_module": "qkd_d2d_static_sfm",
+   "rx_params_bound": {
+    "FEG": "1",
+    "NL": "2",
+    "NTX": "3",
+    "OBS1_COMPAT": "1",
+    "SAFE_RC": "1",
+    "SRAMV": "2",
+    "TXDP": "32'h039ba2ae"
+   },
+   "status_codec": "v1",
+   "tx": "qwen_compute.u_d2d_rom",
+   "tx_module": "qfd_d2d_static_ovl_sf7_obs1"
+  }
+ ],
+ "obligations": [
+  {
+   "inst": "u_bound.u_dcal.u_profile",
+   "kind": "rom_profile",
+   "why": "the token period is T 293439 (main cbd0b0125d6); the sys_c calendar ROM must carry dcal_rom/profiles/cal_pair_onet_1203 (KV-PERIOD-R, adoption held on PC calendar IDs)"
+  }
+ ],
+ "policy": {
+  "grid_um": 8.64,
+  "period_ps": 833,
+  "reach_um": 405.0
+ },
+ "schema": "diecomp.input.v0",
+ "source": {
+  "kv_bound_rtl_sha256": "7a3e533adfc69bd6ae98dffba7b766b6c45fafc9c37b5877e6007857919632c7",
+  "plan": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r5f_pub_1203/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-PUB-R5-F.json",
+  "plan_sha256": "11ede0580d2cb37da3675d34ddb1d874c3827c3a20de56690c6bad81f6335bb6",
+  "qc_bound_rtl_sha256": "9741a29a86f132a174fea6bcd388e05ad208814242bb359a7e481eca1da4c366"
+ },
+ "types": [
+  {
+   "buses": [
+    {
+     "dir": "out",
+     "kind": "data",
+     "name": "o_dNd_kv_att_tx_beat",
+     "width": 5
+    },
+    {
+     "dir": "out",
+     "kind": "data",
+     "name": "o_dNd_kv_att_tx_kind",
+     "width": 4
+    },
+    {
+     "dir": "out",
+     "kind": "data",
+     "name": "o_dNd_kv_att_tx_slot",
+     "width": 1
+    },
+    {
+     "dir": "out",
+     "kind": "data",
+     "name": "o_dNd_kv_kvn_word_generation",
+     "width": 2
+    },
+    {
+     "dir": "out",
+     "kind": "data",
+     "name": "o_dNd_kv_kvn_word_identity",
+     "width": 59
+    },
+    {
+     "dir": "out",
+     "kind": "data",
+     "name": "o_dNd_kv_rx_payload",
+     "width": 548
+    },
+    {
+     "dir": "out",
+     "kind": "data",
+     "name": "o_dNd_kv_skw",
+     "width": 12
+    },
+    {
+     "dir": "out",
+     "kind": "data",
+     "name": "o_dNd_kv_srx",
+     "width": 522
+    },
+    {
+     "dir": "out",
+     "kind": "data",
+     "name": "o_dNd_kv_svc",
+     "width": 174
+    },
+    {
+     "dir": "out",
+     "kind": "data",
+     "name": "o_dcal_flt",
+     "width": 1
+    },
+    {
+     "dir": "out",
+     "kind": "data",
+     "name": "o_dcal_tks",
+     "width": 1
+    },
+    {
+     "dir": "out",
+     "kind": "data",
+     "name": "o_host_link_rst_n",
+     "width": 1
+    },
+    {
+     "dir": "in",
+     "kind": "data",
+     "name": "i_kvs_attn_attn__tx_payload",
+     "width": 548
+    },
+    {
+     "dir": "in",
+     "kind": "data",
+     "name": "i_kvs_attn_attn__tx_valid",
+     "width": 1
+    },
+    {
+     "dir": "in",
+     "kind": "data",
+     "name": "i_kvs_ctl_boot__link_cfg_addr",
+     "width": 6
+    },
+    {
+     "dir": "in",
+     "kind": "data",
+     "name": "i_kvs_ctl_boot__link_cfg_data",
+     "width": 32
+    },
+    {
+     "dir": "in",
+     "kind": "data",
+     "name": "i_kvs_ctl_boot__link_cfg_rx_we",
+     "width": 1
+    },
+    {
+     "dir": "in",
+     "kind": "data",
+     "name": "i_kvs_ctl_boot__link_cfg_tx_we",
+     "width": 1
+    },
+    {
+     "dir": "in",
+     "kind": "data",
+     "name": "i_kvs_ctl_kvi",
+     "width": 61
+    },
+    {
+     "dir": "in",
+     "kind": "data",
+     "name": "i_kvs_ctl_oobs__kv_active_local",
+     "width": 1
+    },
+    {
+     "dir": "in",
+     "kind": "data",
+     "name": "i_kvs_ctl_oobs__kv_drained_local",
+     "width": 1
+    },
+    {
+     "dir": "in",
+     "kind": "data",
+     "name": "i_kvs_ctl_oobs__kv_flush_local",
+     "width": 1
+    },
+    {
+     "dir": "in",
+     "kind": "data",
+     "name": "i_serdes_E_tx_up",
+     "width": 1
+    },
+    {
+     "dir": "out",
+     "kind": "data",
+     "name": "o_dNd_kv_emb_tx_slot",
+     "width": 1
+    },
+    {
+     "dir": "out",
+     "kind": "data",
+     "name": "o_dNd_kv_lpf",
+     "width": 1
+    },
+    {
+     "dir": "out",
+     "kind": "data",
+     "name": "o_dNd_kv_lup",
+     "width": 2
+    },
+    {
+     "dir": "out",
+     "kind": "data",
+     "name": "o_dNd_kv_rcy",
+     "width": 32
+    },
+    {
+     "dir": "out",
+     "kind": "data",
+     "name": "o_dNd_kv_rec_rx",
+     "width": 552
+    },
+    {
+     "dir": "out",
+     "kind": "data",
+     "name": "o_dNd_kv_svc_d1",
+     "width": 174
+    },
+    {
+     "dir": "out",
+     "kind": "data",
+     "name": "o_dcal_dob",
+     "width": 3
+    },
+    {
+     "dir": "out",
+     "kind": "data",
+     "name": "o_dcal_lay",
+     "width": 6
+    },
+    {
+     "dir": "in",
+     "kind": "data",
+     "name": "i_host_boot_go",
+     "width": 1
+    },
+    {
+     "dir": "in",
+     "kind": "data",
+     "name": "i_host_die_rst_n",
+     "width": 1
+    },
+    {
+     "dir": "in",
+     "kind": "data",
+     "name": "i_host_host_drained_local",
+     "width": 1
+    },
+    {
+     "dir": "in",
+     "kind": "data",
+     "name": "i_host_link_rst_n",
+     "width": 1
+    },
+    {
+     "dir": "in",
+     "kind": "data",
+     "name": "i_host_lrc",
+     "width": 2
+    },
+    {
+     "dir": "in",
+     "kind": "data",
+     "name": "i_host_program_begin_v",
+     "width": 1
+    },
+    {
+     "dir": "in",
+     "kind": "data",
+     "name": "i_host_rec_tx",
+     "width": 549
+    },
+    {
+     "dir": "in",
+     "kind": "data",
+     "name": "i_host_token_epoch",
+     "width": 16
+    },
+    {
+     "dir": "in",
+     "kind": "data",
+     "name": "i_kvs_emb_rowtx__emb_tx_payload",
+     "width": 548
+    },
+    {
+     "dir": "in",
+     "kind": "data",
+     "name": "i_kvs_emb_rowtx__emb_tx_v",
+     "width": 1
+    },
+    {
+     "dir": "out",
+     "kind": "data",
+     "name": "o_serdes_E_tx_up",
+     "width": 1
+    },
+    {
+     "dir": "in",
+     "kind": "data",
+     "name": "i_serdes_W_tx_up",
+     "width": 1
+    }
+   ],
+   "form": "custom block (macros + glue, no hard cores)",
+   "id": "kv3_sys_c",
+   "leaf_params": [
+    {
+     "from": "links[0].status_codec",
+     "local_re": "d2d_kv",
+     "module": "qkd_d2d_static_sfm",
+     "params": {
+      "OBS1_COMPAT": 1
+     }
+    }
+   ],
+   "macros": [
+    {
+     "inst": "u_bound.u_d2d_kv.u_core.u_end.u_link.g_bank[0].u_store.g_p288.u_sram",
+     "module": "d2d_sram_1r1w_64x137_m1_r2c2_p288",
+     "orient": "R0",
+     "origin_um": [
+      1000.0,
+      866.0
+     ],
+     "views": {
+      "lef": "7a5ff93c1de1b01a36138557afae16c14958309713bbf8d8833e9f201af99d2c",
+      "lib": "8381347fd8a3528b10e09365c16227a147333aa80a2e3bfad83540824d69fded"
+     }
+    },
+    {
+     "inst": "u_bound.u_d2d_kv.u_core.u_end.u_link.g_bank[1].u_store.g_p288.u_sram",
+     "module": "d2d_sram_1r1w_64x137_m1_r2c2_p288",
+     "orient": "R0",
+     "origin_um": [
+      1070.0,
+      866.0
+     ],
+     "views": {
+      "lef": "7a5ff93c1de1b01a36138557afae16c14958309713bbf8d8833e9f201af99d2c",
+      "lib": "8381347fd8a3528b10e09365c16227a147333aa80a2e3bfad83540824d69fded"
+     }
+    },
+    {
+     "inst": "u_bound.u_d2d_kv.u_core.u_end.u_link.g_bank[2].u_store.g_p288.u_sram",
+     "module": "d2d_sram_1r1w_64x137_m1_r2c2_p288",
+     "orient": "R0",
+     "origin_um": [
+      1310.0,
+      866.0
+     ],
+     "views": {
+      "lef": "7a5ff93c1de1b01a36138557afae16c14958309713bbf8d8833e9f201af99d2c",
+      "lib": "8381347fd8a3528b10e09365c16227a147333aa80a2e3bfad83540824d69fded"
+     }
+    },
+    {
+     "inst": "u_bound.u_d2d_kv.u_core.u_end.u_link.g_bank[3].u_store.g_p288.u_sram",
+     "module": "d2d_sram_1r1w_64x137_m1_r2c2_p288",
+     "orient": "R0",
+     "origin_um": [
+      1380.0,
+      866.0
+     ],
+     "views": {
+      "lef": "7a5ff93c1de1b01a36138557afae16c14958309713bbf8d8833e9f201af99d2c",
+      "lib": "8381347fd8a3528b10e09365c16227a147333aa80a2e3bfad83540824d69fded"
+     }
+    },
+    {
+     "inst": "u_bound.u_ucie_rom",
+     "module": "ot_qkvd_ucie_x64_phy",
+     "orient": "R0",
+     "origin_um": [
+      691.2,
+      60.48
+     ],
+     "views": {
+      "lef": "6c4592f91445a011dd8c8d06e05f064cd1f2a3185500a4d47a69907157b435b6",
+      "lib": "537f8ff84c45c96ac72b3080080fa955505636f96a9016061b9860155f1b52cb"
+     }
+    },
+    {
+     "inst": "u_bound.u_dcal.u_profile",
+     "module": "ot_rom_64x32_m2",
+     "orient": "R0",
+     "origin_um": [
+      415.572,
+      635.404
+     ],
+     "views": {
+      "lef": "b8d3693aa69951f2ec6c4a773bc07a4df0ec7afafcf7f32ad0d572951ea5ee8f",
+      "lib": "90beef37de0705d00e7b7ff86fa792410e9ba1093fd3bda79c077582c0de373a"
+     }
+    }
+   ],
+   "verilog_defines": [
+    "OT_KV_SYSC_WEST_ABORT_CRC_EARLY"
+   ]
+  }
+ ]
+}

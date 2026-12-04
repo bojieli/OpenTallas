@@ -236,3 +236,38 @@ def test_cli_census_lanelat_lanes(tmp_path, capsys):
                   "--lanes", "L344,L355"])
     out = capsys.readouterr().out
     assert rc == 0 and "QC-KV:lanelat" in out and "lane L344" in out and "lane L355" in out
+
+
+# KV-SYSC 12-03: the KV D2D masters accept STATUS-v1 by default, so a plan that drops the leaf param cannot recreate the defect.
+REPO = Path(__file__).resolve().parents[2]
+KV_MASTERS = ("qkd_d2d_static_core_sfm", "qkd_d2d_static_sfm", "qkd_d2d_static_ovl_sfm")
+
+
+def _tree(tmp_path, text):
+    d = tmp_path / "tree" / PA.D2D_DIR
+    d.mkdir(parents=True)
+    (d / "ot_qwen_d2d_sfm.sv").write_text(text)
+    return str(tmp_path / "tree")
+
+
+def test_checked_in_kv_masters_default_to_v1_accept():
+    for m in KV_MASTERS:
+        assert PA.module_default(str(REPO), m, "OBS1_COMPAT") == 1, m
+
+
+def test_omitted_param_matches_with_checked_in_source(tmp_path):
+    rec = PA.gate("qwen_kvsys", str(REPO), kv(tmp_path), {"qwen_compute": ("/none", qc(tmp_path))})
+    assert rec["pairs"][0]["state"] == "MATCH"
+
+
+def test_mutated_default_0_is_caught(tmp_path):
+    src = (REPO / PA.D2D_DIR / "ot_qwen_d2d_sfm.sv").read_text()
+    mut = src.replace("integer OBS1_COMPAT = 1", "integer OBS1_COMPAT = 0")
+    assert mut != src
+    rec = PA.gate("qwen_kvsys", _tree(tmp_path, mut), kv(tmp_path), {"qwen_compute": ("/none", qc(tmp_path))})
+    assert rec["pairs"][0]["state"] == "MISMATCH"
+
+
+def test_explicit_0_still_fails_with_checked_in_source(tmp_path):
+    rec = PA.gate("qwen_kvsys", str(REPO), kv(tmp_path, 0), {"qwen_compute": ("/none", qc(tmp_path))})
+    assert rec["pairs"][0]["state"] == "MISMATCH"

@@ -2,7 +2,7 @@
 """peer_abi: cross-die interface ABI guard ([P-PEER-ABI], R3-PEERABI 11-27).
 
 Every cross-die interface pair of the live plans must agree on the interface ABI of its two ends.  A die is built and signed
-alone, so nothing else notices that one end changed (or never changed) its wrapper: KV sys_c kept OBS1_COMPAT=0 while the live
+alone, so nothing else notices that one end changed (or never changed) its wrapper: KV sys_c once kept OBS1_COMPAT=0 while the live
 QC C9 d2d master emits STATUS-v1 (qfd_d2d_static_ovl_sf7_obs1); the KV status receiver then faults on the first status frame
 (rx_sf legacy validator: bad_extension = |d[511:156]).  Neither die's PRE/G0/bind sees it.
 
@@ -55,8 +55,10 @@ DIE_ROLE = {"qwen_compute": "qc", "qwen_kvsys": "kv", "s81": "s81", "s81_head": 
 ROLE_DIE = {v: k for k, v in DIE_ROLE.items()}
 LINK_DIR = "rtl/dsrom_sys/s81_link"
 INST = {"qc": ("qfd_d2d_static", "u_d2d_rom"), "kv": ("qkd_d2d_static", "u_d2d_kv")}
-# module parameters whose default is not 0 when the instance leaves them out (none of the status params today)
+# an instance that leaves OBS1_COMPAT out takes the default of the module declaration in the tree being judged (KV-SYSC 12-03:
+# the KV masters default to 1 on main; older trees declare 0).  Unreadable declaration -> 0.
 OBS1_COMPAT_DEFAULT = 0
+D2D_DIR = "rtl/qwen_sys/d2d_static_20261015"
 
 
 # ----------------------------------------------------------------------------------------------- parsing
@@ -142,6 +144,20 @@ def _d2d_instance(role, tree, bind_out):
     return None, f"no {prefix}* instance {inst} in {[str(d) for d in dirs]}"
 
 
+def module_default(tree, module, param):
+    """integer default of `param` in the `module` declaration under the tree's d2d sources, else None"""
+    for f in sorted(Path(tree or "/nonexistent", D2D_DIR).glob("*.sv")):
+        m = re.search(r"\bmodule\s+%s\b" % re.escape(module), f.read_text(errors="replace"))
+        if not m:
+            continue
+        head = f.read_text(errors="replace")[m.end():]
+        head = re.sub(r"//[^\n]*", "", head)
+        head = head[:head.find(");")]
+        d = re.search(r"\b%s\s*=\s*(\d+)\b" % re.escape(param), head)
+        return int(d.group(1)) if d else None
+    return None
+
+
 # ----------------------------------------------------------------------------------------------- descriptors
 def describe_status_end(role, tree, bind_out):
     """QC: status TX codec of u_d2d_rom.  KV: status RX accept set of u_d2d_kv."""
@@ -153,7 +169,10 @@ def describe_status_end(role, tree, bind_out):
     if role == "qc":
         d["status_tx"] = "v1" if mod.endswith("_obs1") else "legacy"
     else:
-        c = _int(params.get("OBS1_COMPAT"), OBS1_COMPAT_DEFAULT)
+        c = _int(params.get("OBS1_COMPAT"))
+        if c is None and "OBS1_COMPAT" not in params:
+            c = module_default(tree, mod, "OBS1_COMPAT")
+        c = OBS1_COMPAT_DEFAULT if c is None else c
         d["OBS1_COMPAT"] = c
         d["status_rx_accepts"] = ["legacy", "v1"] if (c or mod.endswith("_obs1")) else ["legacy"]
     return d
