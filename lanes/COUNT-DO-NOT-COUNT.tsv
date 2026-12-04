@@ -584,3 +584,4 @@ epyc13:/srv/opentallas-scratch2/claude/SIGNOFF-INTEG/a-code-run/ro4/unb	HOLD	SIG
 epyc13:/srv/opentallas-scratch2/claude/SIGNOFF-INTEG/a-code-run/ro4/x3	HOLD	SIGNOFF-INTEG A-CODE reproduction copies 12-03: never count, never export 	2026-12-03
 epyc13:/srv/opentallas-scratch2/claude/SIGNOFF-INTEG/a-code-run/ro5/unb	HOLD	SIGNOFF-INTEG A-CODE reproduction copies 12-03: never count, never export 	2026-12-03
 epyc13:/srv/opentallas-scratch2/claude/SIGNOFF-INTEG/a-code-run/ro5/x3	HOLD	SIGNOFF-INTEG A-CODE reproduction copies 12-03: never count, never export 	2026-12-03
+epyc7:/srv/opentallas-scratch2/claude/REDESIGN-COL/bftile/gen3/ot_s81_bftile__t1/signoff/	HOLD	KNOWN-DEFECT[C-MERGED-DRC]: ot_s81_bftile__t1: full merged-layout DRC of its own DEF FAILS (460 new markers at hard cores {'M4.S.5': 390, 'M5.S.5': 50, 'V4.S.1-2-3': 14, 'M6.S.3': 2, 'M4.S.4': 2, 'SHORT.M5': 1, 'V4.M5.AUX.2': 1}; route DRC only saw the macro abstracts); MERGED-DRC 2026-12-04	2026-12-04
