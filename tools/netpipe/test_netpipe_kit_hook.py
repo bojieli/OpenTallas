@@ -78,7 +78,7 @@ def kit(tmp_path, src, monkeypatch):
     k = tmp_path / "gen" / "typ"
     base = k / "run" / "results" / "asap7" / "d" / "base"
     base.mkdir(parents=True)
-    (k / "tt_setup_repair.tcl").write_text("# fake\n")
+    (k / "tt_setup_repair.tcl").write_text("# fake OT_TT_PATH_DUMP\n")
     bindir = tmp_path / "bin"
     bindir.mkdir()
     exe(bindir / "openroad", FAKE_OPENROAD)

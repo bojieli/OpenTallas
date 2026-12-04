@@ -199,7 +199,7 @@ def measure(kit, stage):
     db = os.path.join(base_dir(kit), STAGE_DB[stage])
     res = {"stage": stage, "db": os.path.basename(db), "wns": None, "tns": None, "nfail": None}
     tcl = os.path.join(kit, "tt_setup_repair.tcl")
-    if not os.path.isfile(tcl):
+    if "OT_TT_PATH_DUMP" not in read_text(tcl):          # an older kit copy cannot list endpoints: one frame for wns and count
         tcl = os.path.join(kit, "np_tools", "die_plan", "tt_setup_repair.tcl")
     if not os.path.isfile(db) or not os.path.isfile(tcl):
         return res
