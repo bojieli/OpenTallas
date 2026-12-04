@@ -59061,3 +59061,4 @@ FAILED [AUTOPILOT 37e013ca1b67] 2026-12-04 02:22:21 PST AUTOPILOT -> KIT-WAVE-1:
 - 2026-12-04 02:33 PST HOST-UP epyc13 after 6 min
 - 2026-12-04 02:35 PST HOST-UP epyc13 after 7 min
 - 2026-12-04 02:37 PST HOST-UP epyc13 after 9 min
+- 2026-12-04 02:41 PST COLLECT [FABLE-REVIEW-QC-HEAD/CB-ROUTE -> COORD; cc PG-AUDIT] cb route row gate (cb_all2.ops 72af1a2665c3 on r002m) ended: verdict NOT-READY why ["BOUND PRE (GENDRY + bind-reading checks on this gate's bind): 17 new finding(s)"] g0 PASS pre_new 0 bind_err 0 pre_gendry_rc 1 ; record epyc13:/srv/opentallas-scratch2/claude/FABLE-REVIEW-QC-HEAD/CB-ROUTE/gate_1203c/gate/ROW-READY.json; gate only, no route.
