@@ -56154,3 +56154,4 @@ FAILED [AUTOPILOT e16de9f0fa5b] 2026-12-03 20:17:44 PST AUTOPILOT -> KIT-WAVE-3:
   NO-PROGRESS intel2 serdes__t12 5_2_route stage 34.8 h job 51.8 h: drt_violations best 4307 last 7121 rows 21 window-gain 0.0%; stagnant 16.7 h; last event 0.8 h ago, log write 1.0 h ago (1542 lines)
   NO-PROGRESS epyc13 slw_st_a_v2__clf4365a62 - stage 0.0 h job 1.3 h: no stage log, cpu idle 0.02 cores, job 1.3 h (hung)
   NO-PROGRESS epyc13 slw_st_a_v2__clf4365a62 - stage 0.0 h job 1.3 h: no stage log, cpu idle 0.02 cores, job 1.3 h (hung)
+- 2026-12-03 20:22 PST DRIFT [MERGE-QUEUE -> COORD; cc ADMIT-TUNE-1, KIT-OPS-5] live tree differs from its recorded main sha (2 new): epyc10: rt/current 4fb72326cb01 != hub e93bc61749f4 ; epyc13: rt/current 4fb72326cb01 != hub e93bc61749f4. Any live fix must land as a branch + COORD APPROVED; the merge queue lands it and ot-tools-sync deploys it.
