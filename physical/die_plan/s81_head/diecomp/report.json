@@ -1,0 +1,75 @@
+{
+ "schema": "diecomp.report.v0",
+ "input_sha": "52b3239f1b7ccf4086adf87020dd77cbf0e3dbed0f651e2f7fe68888d63066bc",
+ "seeded": true,
+ "notes": [],
+ "compiler_constants": {
+  "seal_um": 8.64,
+  "rep_um": 450.0,
+  "reach_margin": 0.9,
+  "tap_layer": "M9",
+  "auto_pins_per_um": 4.0,
+  "auto_gap_um": 8.0,
+  "pg_grid": [
+   {
+    "layer": "M8",
+    "width_um": 0.48,
+    "pitch_um": 8.64,
+    "offset_um": 4.32,
+    "nets": [
+     "VDD",
+     "VSS"
+    ]
+   },
+   {
+    "layer": "M9",
+    "width_um": 0.48,
+    "pitch_um": 8.64,
+    "offset_um": 4.32,
+    "nets": [
+     "VDD",
+     "VSS"
+    ]
+   }
+  ],
+  "die_layers": [
+   "M8",
+   "M9"
+  ],
+  "die_use": [
+   "clock_spine",
+   "pg"
+  ],
+  "phy_zone_guard_um": 63.64
+ },
+ "partitions": 359,
+ "types": 27,
+ "ports": 473,
+ "lanes": 334,
+ "seed_counts": {
+  "floorplan_instance_tokens": 359,
+  "floorplan_gaps": 71,
+  "floorplan_free_offsets": 0,
+  "pin_anchors": 54,
+  "pin_overrides": 20,
+  "orient": 40,
+  "routes": 0,
+  "port_ids": 42,
+  "slot_names": 139,
+  "stations": 10,
+  "core_place_insts": 246,
+  "carry_ops": 1922,
+  "carry_leaf_fields": 75219
+ },
+ "pin_windows_auto": 0,
+ "pin_conflicts": [],
+ "slot_conflicts": [],
+ "stations_resized": [],
+ "landing": {
+  "crossings": 427,
+  "regions": 327,
+  "edges": 1749,
+  "settle_locked": 88,
+  "settle_compose_floor": 334
+ }
+}

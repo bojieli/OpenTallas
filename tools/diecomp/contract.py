@@ -66,6 +66,20 @@ def contracts(raw, S, plan_path=None, views=None):
     return out
 
 
+def view_labels(inp, records=None):
+    """{type: {view_sha256, record, record_match}}.  records = {view sha: record id} from tools/diecomp/manifest.py
+    (the one record index / hasher); a view no record holds is labelled UNKNOWN-RECORD, never silently trusted."""
+    out = {}
+    for c in inp["cores"]:
+        ref = (c.get("views") or {}).get("lef")
+        if not ref:
+            out[c["id"]] = dict(view_sha256=None, record=None, basis="plan-only")
+            continue
+        rid = (records or {}).get(ref["sha256"])
+        out[c["id"]] = dict(view_sha256=ref["sha256"], record=rid, basis="record" if rid else "view-not-in-newest-record")
+    return out
+
+
 def compare(a, b, types=None):
     """-> {type: [sections that differ]} ([] = contract unchanged)"""
     res = {}

@@ -554,6 +554,7 @@ class Die:
                          width=row["width"], kind=kind)
                 n, port = s if s[0] != "@die" else d
                 core = self.inst[n]["core"]
+                seeded_io = self.seed.get("io_geom", {}).get(lid)
                 g = self.anchor_core().get((core, port))
                 if g is None:
                     face = tface(self.orient[n], row["io"]["face"])
@@ -561,6 +562,10 @@ class Die:
                     g = xform(self.orient[n], self.origin[n], self.size[n], g, False)
                 dg = xform(self.orient[n], self.origin[n], self.size[n], g, True)
                 q.update(face=dg[0], window_um=dg[1], layers=dg[2], order=dg[3])
+                if seeded_io:
+                    q.update(seeded_io)
+                    if "order" not in seeded_io:
+                        q.pop("order", None)
                 ports.append(q)
                 ids.append(q["id"])
             else:
@@ -705,7 +710,7 @@ def apply_carry(plan, ops):
     return plan
 
 
-def compile_die(inp, seed=None, root=None, carry=True, plan_path=None):
+def compile_die(inp, seed=None, root=None, carry=True, plan_path=None, lock=None):
     """-> (plan, lag, report, Die).  Raises CompileError / FloorplanError.  plan_path: where the plan's relative view
     / pin-table files resolve (schema.Plan)."""
     root = Path(root or HERE.parents[1])
@@ -726,7 +731,15 @@ def compile_die(inp, seed=None, root=None, carry=True, plan_path=None):
         from ft_reach import resize as ft_resize
         resized = ft_resize(D.plan, reach_um=D.reach, margin=D.k["reach_margin"])
     ops = D.seed.get("carry", []) if carry else []
-    apply_carry(D.plan, ops)
+    land = inp["clock"].get("landing") if lock else None
+    late = [op for op in ops if land and op[1][:2] == ["clock", "landing_network"]]
+    apply_carry(D.plan, [op for op in ops if op not in late])
+    landing_report = None
+    if land:                                            # owned pass: needs the rest of the plan in place
+        import landing as L
+        net, landing_report = L.network(D.plan, land, lock, plan_path)
+        D.plan["clock"].setdefault("landing_network", {}).update(net)
+        apply_carry(D.plan, late)
     carried_latency = any(op[1][0] == "latency" for op in ops)
     if carried_latency:                                 # latency is never carried: recomputed on the final plan
         raise CompileError("seed carries latency fields: latency is compiler output only")
@@ -735,7 +748,7 @@ def compile_die(inp, seed=None, root=None, carry=True, plan_path=None):
                   compiler_constants=D.k, partitions=len(D.plan["partitions"]), types=len(D.plan["partition_types"]),
                   ports=len(D.plan["ports"]), lanes=len(D.plan["lanes"]), seed_counts=seed_counts(D.seed),
                   pin_windows_auto=len(D.allocated), pin_conflicts=[list(map(str, x)) for x in D.conflicts],
-                  slot_conflicts=[list(x) for x in D.slot_conflicts], stations_resized=resized)
+                  slot_conflicts=[list(x) for x in D.slot_conflicts], stations_resized=resized, landing=landing_report)
     return D.plan, lag, report, D
 
 
@@ -802,6 +815,7 @@ def main(argv=None):
     ap.add_argument("--seed")
     ap.add_argument("--no-seed", action="store_true")
     ap.add_argument("--no-carry", action="store_true", help="compile without the carried state (measurement)")
+    ap.add_argument("--lock", help="measured count-align solve (default: <input dir>/diecomp/count_align.lock.json)")
     ap.add_argument("--views", action="append", default=[])
     ap.add_argument("--tools", help="tools/die_plan that matches the die's plan schema")
     ap.add_argument("--plan-root", help="plan path whose directory resolves relative pin tables")
@@ -823,7 +837,11 @@ def main(argv=None):
             if path:
                 p = Path(path)
                 seed = read_json(p if p.is_file() else Path(a.input).parent / path)
-        plan, lag, report, _ = compile_die(inp, seed, a.root, carry=not a.no_carry, plan_path=a.plan_root)
+        lp = Path(a.lock) if a.lock else Path(a.input).parent / "diecomp" / "count_align.lock.json"
+        lock = read_json(lp) if lp.is_file() else None
+        if inp["clock"].get("landing") and lock is None:
+            raise CompileError(f"die declares clock.landing but there is no count-align lock at {lp}")
+        plan, lag, report, _ = compile_die(inp, seed, a.root, carry=not a.no_carry, plan_path=a.plan_root, lock=lock)
     except (CompileError, FPL.FloorplanError, I.InputError) as exc:
         print(f"diecomp FAIL: {exc}")
         return 1

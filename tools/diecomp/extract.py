@@ -38,6 +38,7 @@ GROUPS = [
     ("G13_other", r"", "no pass named yet"),
 ]
 LABEL_GROUP = "G00_labels"
+DIE_IO = "@die"
 
 
 def names_of(path):
@@ -120,7 +121,7 @@ def arrays(rows):
 
 
 class Extract:
-    def __init__(self, plan_path, views, root):
+    def __init__(self, plan_path, views, root, sidecar=None):
         import census as C
         import compile as K
         import floorplan as FPL
@@ -133,6 +134,10 @@ class Extract:
         self.P = self.S.Plan(copy.deepcopy(self.raw), self.plan_path)
         self.view_dirs = [Path(d) for d in views]
         self.report = dict(plan=str(plan_path), plan_sha256=V.sha(self.plan_path))
+        self.landing_intent = self.lock = None
+        if sidecar:
+            import landing as L
+            self.landing_intent, self.lock = L.migrate(self.raw, json.loads(Path(sidecar).read_text()), V.sha(sidecar))
 
     # ------------------------------------------------------------------------------------------ die + type files
     def view_of(self, tn):
@@ -228,6 +233,8 @@ class Extract:
             row = dict(id=ln["id"], **{"from": f"{a['src']['part']}.{a['src']['bus']}",
                                        "to": f"{b['dst']['part']}.{b['dst']['bus']}"},
                        width=a["width"], kind=a.get("kind", "data"), timing="scheduled" if ln.get("param") else "unknown")
+            if DIE_IO in (a["src"]["part"], b["dst"]["part"]):
+                row["io"] = dict(face=a.get("face"))
             if ln.get("param"):
                 row["consumer"] = ln["param"]
                 consumers[ln["param"]] = dict(id=ln["param"], kind="param")
@@ -242,7 +249,8 @@ class Extract:
                             values=dict(strap_row0="ROW0", strap_ten="TEN")))
         d = raw["die"]
         die = dict(schema=self.I.SCHEMA, level="die", die={k: d[k] for k in ("name", "label", "tech") if k in d},
-                   policy=dict(period_ps=d["period_ps"], setup_limit_ps=-42, reach_um=d["reach_um"],
+                   policy=dict(seal_um=round(min(min(p["origin_um"]) for p in raw["partitions"]), 4),
+                               period_ps=d["period_ps"], setup_limit_ps=-42, reach_um=d["reach_um"],
                                rep_um=d.get("rep_um", 450.0), signal_max=d["layer_budget"]["partition_signal_max"],
                                grid_um=d["grid_um"], growth="free"),
                    types=[dict(id=t, file=f"types/{t}.json", sha256=self.I.digest(types[t])) for t in types],
@@ -254,6 +262,8 @@ class Extract:
                               **{k: raw["reset"][k] for k in ("sync_stages", "data_reset", "epoch_bit", "release")
                                  if k in raw["reset"]}),
                    hints=dict(seed="diecomp/seed.json.gz"))
+        if self.landing_intent:
+            die["clock"]["landing"] = self.landing_intent
         self.die, self.types = die, types
         self.report["views"] = view_report
         self.report["types_view_backed"] = sum(1 for v in view_report.values() if v["lef"])
@@ -266,8 +276,13 @@ class Extract:
         for ln in raw["lanes"]:
             prs = [P.ports[i] for i in ln["ports"]]
             for pr in prs:
-                if S.DIE_PART in (pr["src"]["part"], pr["dst"]["part"]) or "face" not in pr:
-                    raise SystemExit(f"{pr['id']}: die-IO or geometry-less port: extract does not cover it")
+                if "face" not in pr:
+                    raise SystemExit(f"{pr['id']}: geometry-less port: extract does not cover it")
+            if any(S.DIE_PART in (pr["src"]["part"], pr["dst"]["part"]) for pr in prs):
+                if len(prs) != 1:
+                    raise SystemExit(f"{ln['id']}: multi-hop die-IO lane: extract does not cover it")
+                paths[ln["id"]] = None
+                continue
             nodes = [(prs[0]["src"]["part"], prs[0]["face"])]
             for a, b in zip(prs, prs[1:]):
                 nodes.append((a["dst"]["part"], S.OPP[a["face"]], b["face"]))
@@ -286,7 +301,7 @@ class Extract:
         rep = self.report
         parts = {p["name"]: p for p in raw["partitions"]}
         W, H = raw["die"]["outline_um"]
-        seal = 8.64
+        seal = inp["policy"]["seal_um"]
         rects = {n: P.rect(n) for n in parts}
         tree = self.FPL.slice_tree(rects, (seal, seal, W - seal, H - seal))
         rep["floorplan_tree"] = dict(zip(("instance_tokens", "gaps", "free_offset_instances"), self.FPL.size_of_tree(tree)))
@@ -345,6 +360,8 @@ class Extract:
         anchors_by = D.anchor_core()
         for row, s, d in D.flows:
             want = paths[row["id"]]
+            if want is None:
+                continue
             try:
                 got = D.route(row, s, d, anchors_by)
                 ok = [x[0] for x in got] == [x[0] for x in want]
@@ -359,6 +376,9 @@ class Extract:
         def count(orient, pins):
             D.orient, n = dict(orient), 0
             for row, s, d in D.flows:
+                if paths[row["id"]] is None:
+                    n += 1
+                    continue
                 try:
                     n += [tuple(x) for x in D.route(row, s, d, pins)] == [tuple(x) for x in paths[row["id"]]]
                 except K.CompileError:
@@ -393,7 +413,13 @@ class Extract:
             for x in t.get("internal_stations", []):
                 if "leaf_um" in x and "->" in x.get("conn", ""):
                     place.setdefault(tn, dict(insts={})).setdefault("leaf_um", {})[x["conn"].split("->")[0]] = x["leaf_um"]
-        full = dict(base, pin_anchors=anchors, pin_overrides=overrides, orient=dict(orient_seed), routes=route_seed,
+        io_geom = {}
+        for ln in raw["lanes"]:
+            if paths[ln["id"]] is None:
+                pr = P.ports[ln["ports"][0]]
+                io_geom[ln["id"]] = dict(face=pr["face"], window_um=pr["window_um"], layers=pr["layers"],
+                                         **({"order": pr["order"]} if "order" in pr else {}))
+        full = dict(base, io_geom=io_geom, pin_anchors=anchors, pin_overrides=overrides, orient=dict(orient_seed), routes=route_seed,
                     slot_names=slot_names, port_ids=port_ids, core_place=place, content_place=seats, stations={})
         # ft-only instance orientation + stations by distance
         for _ in range(2):
@@ -404,11 +430,19 @@ class Extract:
             full["orient"].update(wrong)
         rep["orientation"]["ft_only_seeded"] = len([n for n in full["orient"] if n not in with_ports])
         rep["slot_conflicts"] = report["slot_conflicts"][:20]
+        from ft_reach import resize as ft_resize
+        probe = copy.deepcopy(plan)
+        for tn, t in probe["partition_types"].items():
+            for s in t.get("ft_slots", []):
+                s["stations"] = D2.formula_stations[(tn, s["name"])]
+        full["stations"] = {}
+        ft_resize(probe, reach_um=D2.reach, margin=D2.k["reach_margin"])
+        solved = {(tn, s["name"]): s["stations"] for tn, t in probe["partition_types"].items() for s in t.get("ft_slots", [])}
         total = hit = 0
         for tn, t in raw["partition_types"].items():
             for s in t.get("ft_slots", []):
                 total += 1
-                f = D2.formula_stations.get((tn, s["name"]))
+                f = solved.get((tn, s["name"]))
                 if f == s["stations"]:
                     hit += 1
                 else:
@@ -420,6 +454,16 @@ class Extract:
         have = {k: v for k, v in plan.items() if k != "latency"}
         ops = structural_diff(have, want, K.keyed)
         full["carry"] = ops
+        if self.lock is not None:
+            ln = ["clock", "landing_network"]
+            rest = [op for op in ops if op[1][:2] != ln]
+            got = K.compile_die(inp, dict(full, carry=rest), self.root, plan_path=self.plan_path, lock=self.lock)[0]
+            left = structural_diff(got["clock"]["landing_network"], raw["clock"]["landing_network"], K.keyed, tuple(ln))
+            full["carry"] = rest + left
+            rep["landing_pass"] = dict(carried_before=sum(K.leaves(op[2]) for op in ops if op[1][:2] == ln and op[0] == "set"),
+                                       carried_after=sum(K.leaves(op[2]) if op[0] == "set" else 1 for op in left),
+                                       keys_still_carried=sorted({".".join(str(x) for x in names_of(op[1])[2:3]) for op in left}),
+                                       lock_leaf_fields=K.leaves(self.lock))
         return full
 
     def grouped(self, full):
@@ -433,6 +477,8 @@ class Extract:
         g["G11_placement"].update(floorplan=full["floorplan"], core_place=full["core_place"],
                                   content_place=full["content_place"], orient=full["orient"])
         g["G12_pin_windows"].update(pin_anchors=full["pin_anchors"], pin_overrides=full["pin_overrides"])
+        if full.get("io_geom"):
+            g["G12_pin_windows"]["io_geom"] = full["io_geom"]
         g["G14_routes"] = dict(action="router: derive these from dataflow", routes=full["routes"])
         g["G15_stations"] = dict(action="station solver (ps per hop)", stations=full["stations"])
         counts = {}
@@ -453,8 +499,8 @@ class Extract:
                     groups=dict(sorted(g.items())))
 
 
-def run(plan_path, out, views=(), root=None):
-    X = Extract(plan_path, views, root or HERE.parents[1])
+def run(plan_path, out, views=(), root=None, sidecar=None):
+    X = Extract(plan_path, views, root or HERE.parents[1], sidecar)
     die, types = X.files()
     out = Path(out)
     (out / "types").mkdir(parents=True, exist_ok=True)
@@ -468,6 +514,8 @@ def run(plan_path, out, views=(), root=None):
     inp, sha = X.I.load(out / "die_input.json", [str(v) for v in views])
     X.report["input_sha"] = sha
     X.report["unbound_ports"] = len(X.I.unbound(inp))
+    if X.lock is not None:
+        (out / "diecomp" / "count_align.lock.json").write_text(json.dumps(X.lock, indent=0, sort_keys=True) + "\n")
     full = X.seed(inp)
     seed = X.grouped(full)
     blob = json.dumps(seed, separators=(",", ":"), sort_keys=True).encode()
@@ -483,11 +531,12 @@ def main(argv=None):
     ap.add_argument("--out", required=True)
     ap.add_argument("--views", action="append", default=[])
     ap.add_argument("--root", default=str(HERE.parents[1]))
+    ap.add_argument("--sidecar", help="clock landing sidecar of the plan: enables the landing pass + count-align lock")
     a = ap.parse_args(argv)
     if a.tools and Path(a.tools).resolve() != Path(os.environ.get("DIECOMP_DIE_PLAN_TOOLS", "")).resolve():
         os.environ["DIECOMP_DIE_PLAN_TOOLS"] = a.tools
         os.execv(sys.executable, [sys.executable, "-B", __file__] + sys.argv[1:])
-    X, _, _ = run(a.plan, a.out, a.views, a.root)
+    X, _, _ = run(a.plan, a.out, a.views, a.root, a.sidecar)
     r = dict(X.report)
     r.pop("views")
     r["routes"] = {k: v for k, v in r["routes"].items() if k != "seeded"}

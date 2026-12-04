@@ -153,7 +153,8 @@ def by_lane(live, plans, S, plan_path):
 
 
 def lane_variants(inp, seed, root, plan_root, live, K):
-    """what lane latency needs: no carry / distance stations only / + fixed_cycles / + count-aligned landing"""
+    """what lane latency needs: no carry / distance stations only / + station seeds / + fixed_cycles (compile0 adds the
+    landing pass and everything else)"""
     flat = K.flat_seed(seed)
     ops = flat.get("carry", [])
 
@@ -166,12 +167,10 @@ def lane_variants(inp, seed, root, plan_root, live, K):
     land = lambda p: p[:2] == ["clock", "landing_network"]  # noqa: E731
     return {"distance_stations_no_carry": sub(lambda p: False, stations=False),
             "plus_station_seeds": sub(lambda p: False),
-            "plus_fixed_cycles": sub(fixed),
-            "plus_fixed_and_landing_network": sub(lambda p: fixed(p) or land(p)),
-            "compile0": sub(lambda p: True)}
+            "plus_fixed_cycles": sub(fixed)}
 
 
-def run(live_path, input_path, seed_path, plan_root=None, views=(), root=None, outdir=None):
+def run(live_path, input_path, seed_path, plan_root=None, views=(), root=None, outdir=None, lock_path=None):
     import census as C
     import compile as K
     import contract as CT
@@ -180,11 +179,15 @@ def run(live_path, input_path, seed_path, plan_root=None, views=(), root=None, o
     inp, sha = I.load(input_path, views)
     seed = K.read_json(seed_path)
     root = root or HERE.parents[1]
+    lp = Path(lock_path) if lock_path else Path(input_path).parent / "diecomp" / "count_align.lock.json"
+    lock = K.read_json(lp) if lp.is_file() else None
     plan0 = K.compile_die(inp, seed, root, carry=False, plan_path=plan_root)[0]
-    plan, lag, report, D = K.compile_die(inp, seed, root, carry=True, plan_path=plan_root)
+    plan, lag, report, D = K.compile_die(inp, seed, root, carry=True, plan_path=plan_root, lock=lock)
     inst_type = {n: i["core"] for n, i in I.instances(inp).items()}
     out, bad, extra = table(live, plan0, plan, K.flat_seed(seed), C, inst_type)
-    lanes = by_lane(live, lane_variants(inp, seed, root, plan_root, live, K), K.S, plan_root)
+    variants = lane_variants(inp, seed, root, plan_root, live, K)
+    variants["compile0"] = plan
+    lanes = by_lane(live, variants, K.S, plan_root)
     e0 = {}
     for name, q in (("without_carry", plan0), ("compile0", plan)):
         e0[name] = CT.compare(CT.contracts(live, K.S, plan_root), CT.contracts(q, K.S, plan_root))
@@ -194,7 +197,7 @@ def run(live_path, input_path, seed_path, plan_root=None, views=(), root=None, o
         (o / "die_plan.json").write_text(json.dumps(plan, indent=1) + "\n")
         (o / "lag.json").write_text(json.dumps(lag, indent=1, sort_keys=True) + "\n")
         (o / "report.json").write_text(json.dumps(report, indent=1) + "\n")
-    return dict(input_sha=sha, categories={k: dict(v) for k, v in out.items() if v}, unreproduced={k: v[:12] for k, v in bad.items()},
+    return dict(landing=report.get("landing"), input_sha=sha, categories={k: dict(v) for k, v in out.items() if v}, unreproduced={k: v[:12] for k, v in bad.items()},
                 extra_fields=len(extra), extra_sample=extra[:12], lanes=lanes, e0=e0, seed_counts=report["seed_counts"],
                 validate=K.S.validate(copy.deepcopy(plan)), validate_live=K.S.validate(copy.deepcopy(live)))
 
@@ -209,6 +212,7 @@ def render(res):
     n = sum(tot.values())
     lines.append(f"{'TOTAL':30}" + "".join(f"{tot.get(c, 0):8d} {100 * tot.get(c, 0) / n:4.0f}%" for c in CLASSES) + f"{n:9d}")
     lines.append(f"by lane: {json.dumps(res['lanes'])}")
+    lines.append(f"landing pass: {json.dumps(res.get('landing'))}")
     lines.append(f"extra fields compile 0 emits that the plan lacks: {res['extra_fields']} e.g. {res['extra_sample'][:6]}")
     for name, v in res["e0"].items():
         ch = {k: s for k, s in v.items() if s}
