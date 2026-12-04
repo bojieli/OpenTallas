@@ -3,6 +3,7 @@ import json
 import os
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 import types
@@ -120,6 +121,39 @@ class Rebuild(unittest.TestCase):
         self.assertTrue(B.live_job(row, 'QC', 'cbx_q10__cl89936551_h').startswith('LIVE-JOB'))
         self.assertEqual(B.live_job(row, 'QC', 'cbx_q10__cl89936551'), '')
         self.assertTrue(B.hold_row('QC\tt\tread FF hold\n', 'QC', 't').startswith('HOLD'))
+
+    def test_private_netpipe_probes_do_not_hold_the_rebuild_and_nothing_else_is_exempt(self):
+        row = lambda e: 'QC\tt\ttype\tSETUP\t%s' % e
+        arm = dict(paths=['/srv/s2/claude/NETPIPE/PROOF/run_arm.sh', '/srv/s2/claude/NETPIPE/PROOF/t/base'], goals=['grt'])
+        np = dict(paths=['/srv/s2/claude/NETPIPE/FLOW/t/kit/run_kit_netpipe.sh', '/srv/s2/claude/NETPIPE/FLOW/t/kit'], goals=['cts'])
+        ok = dict(runs=[arm, np], mounts=['/srv/s2/claude/NETPIPE/PROOF/t/base/kit'])
+        entry = row('live: epyc10 loop (NETPIPE); epyc10 cts (NETPIPE)')
+        self.assertEqual(B.live_job(entry, 'QC', 't', lambda h, t: ok), '')
+        self.assertTrue(B.live_job(entry, 'QC', 't'))                                       # no probe: held
+        route = dict(ok, runs=[dict(np, goals=['route'])])
+        outside = dict(ok, runs=[arm, dict(paths=['/srv/s2/claude/OTHER/k/run_kit.sh', '/srv/s2/claude/OTHER/k'], goals=['grt'])])
+        wave = dict(ok, mounts=['/srv/s2/claude/kw43/kit-wave/t'])
+        unknown = dict(ok, runs=[dict(arm, goals=[])])
+        for bad in (route, outside, wave, unknown, dict(runs=[], mounts=[]), None):
+            self.assertTrue(B.live_job(entry, 'QC', 't', lambda h, t: bad).startswith('LIVE-JOB'), bad)
+        for e in ('live: epyc10 loop (NETPIPE) +2', 'live: epyc9 5_1_grt (KIT-WAVE)', 'live: epyc10 loop (NETPIPE); epyc9 cts (KIT-WAVE)', 'RUNNING'):
+            self.assertTrue(B.live_job(row(e), 'QC', 't', lambda h, t: ok), e)
+        # the loop's own ledger row is not another job; another lane's autoloop-like text is
+        self.assertEqual(B.live_job(row('live: autoloop LAUNCHING iter 0 rebuild (intel2 al-x) (AUTOLOOP)'), 'QC', 't'), '')
+        self.assertTrue(B.live_job(row('live: epyc9 cts (AUTOLOOP)'), 'QC', 't'))
+
+    def test_probe_reads_runs_and_goals(self):
+        d = tempfile.mkdtemp(prefix='alrbp_')
+        self.addCleanup(shutil.rmtree, d, True)
+        arm = os.path.join(d, 'run_arm.sh')
+        open(arm, 'w').write('bash $A/run_kit.sh $K grt $MEM $CPUS > $A/run_kit.out 2>&1\n')
+        for name, text in (('ps', "#!/bin/sh\necho 'ARGS'\necho 'bash %s %s/t/base 48 8'\necho '/bin/bash /x/run_kit_netpipe.sh /x/t/kit cts 32 8'\n"
+                                  "echo 'python3 table.py t'\n" % (arm, d)), ('docker', '#!/bin/sh\nexit 0\n')):
+            open(os.path.join(d, name), 'w').write(text)
+            os.chmod(os.path.join(d, name), 0o755)
+        env = dict(os.environ, PATH=d + ':' + os.environ['PATH'])
+        r = subprocess.run([sys.executable, '-', 't'], input=B.PROBE, capture_output=True, text=True, env=env, check=True)
+        self.assertEqual([x['goals'] for x in json.loads(r.stdout)['runs']], [['grt'], ['cts']])
 
     def test_chain_order_and_gate_failure(self):
         d = tempfile.mkdtemp(prefix='alrb_')
