@@ -12,3 +12,5 @@
 - 2026-12-03 20:51 PST GATE done rc=1 verdict|g0|bind_rc|bind_errors|why =  (epyc7:/srv/opentallas-scratch2/claude/REDESIGN-DSDV/g2/gate)
 - 2026-12-03 20:51 PST STOP: gate did not give a clean scoped bind; nothing launched
 - 2026-12-03 20:52 PST [REDESIGN-DSDV] g2 first run: normalize refused (stream0/1 seat covered clock tap clk_t77). Row now moves only stream1 to (432.0,449.3) (checked free of taps/stations/relays); relaunch rdsgn-dsdv-g2b.
+- 2026-12-03 22:10 PST [REDESIGN-DSDV] RSTQ: ENG off/on/gap PASS, mutrstq FAILS; NORM on PASS, mutrstq FAILS. Merged: d8391b31bef.
+- 2026-12-03 22:10 PST DONE [REDESIGN-DSDV] ot-push-main otpush-tolerant-swine-869004 on tolerant-swine: rc=0 after 26 s, ended 22:10:04, log /tmp/rdsgn_push2.log, cmd: ot-push-main 
