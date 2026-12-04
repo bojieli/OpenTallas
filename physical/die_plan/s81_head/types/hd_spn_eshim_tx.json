@@ -1,0 +1,21 @@
+{
+ "schema": "diecomp.input.v1",
+ "level": "type",
+ "id": "hd_spn_eshim_tx",
+ "module": "ot_s81hd_spn_eshim_tx",
+ "provisional": true,
+ "why_provisional": "no LEF of this module on this host",
+ "outline_um": [
+  95.04,
+  1036.8
+ ],
+ "ports": [],
+ "ft": {
+  "faces": [
+   "E",
+   "W"
+  ],
+  "tracks": 565,
+  "stations": true
+ }
+}

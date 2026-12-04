@@ -1,0 +1,103 @@
+"""python3 -m pytest -q tools/diecomp/  (stdlib + tools/die_plan only)"""
+import copy
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import compile as K  # noqa: E402
+import contract as CT  # noqa: E402
+import extract as X  # noqa: E402
+import floorplan as FPL  # noqa: E402
+import input as I  # noqa: E402
+import landing as L  # noqa: E402
+
+ROOT = HERE.parents[1]
+TINY = ROOT / "tools/die_plan/examples/tiny_plan.json"
+
+
+@pytest.fixture(scope="module")
+def tiny(tmp_path_factory):
+    out = tmp_path_factory.mktemp("tiny")
+    _, inp, seed = X.run(TINY, out, (), ROOT)
+    return out, json.loads(TINY.read_text()), inp, seed
+
+
+def test_input_has_no_coordinates_or_stations(tiny):
+    out = tiny[0]
+    text = (out / "die_input.json").read_text()
+    assert "origin_um" not in text and "window_um" not in text and '"stations"' not in text
+
+
+def test_round_trip_tiny(tiny):
+    _, live, inp, seed = tiny
+    plan, lag, report, _ = K.compile_die(inp, seed, ROOT, plan_path=TINY)
+    want = {k: v for k, v in live.items() if k not in ("latency", "note")}
+    have = {k: v for k, v in plan.items() if k not in ("latency", "note")}
+    assert X.structural_diff(have, want, K.keyed) == []
+    model = K.S.Plan(copy.deepcopy(live), TINY)
+    for lane, row in lag["lanes"].items():
+        assert row["cycles"] == model.lane_latency(lane)["cycles"]
+    assert all(not v for v in CT.compare(CT.contracts(live, K.S, TINY), CT.contracts(plan, K.S, TINY)).values())
+
+
+def test_contract_sees_a_station_change(tiny):
+    _, live, _, _ = tiny
+    changed = copy.deepcopy(live)
+    changed["partition_types"]["mid"]["ft_slots"][0]["stations"] += 1
+    res = CT.compare(CT.contracts(live, K.S, TINY), CT.contracts(changed, K.S, TINY))
+    assert "ft_stations" in res["mid"] and "port_latency" in res["src"]
+
+
+def test_input_rejects_coordinates_and_station_counts(tiny):
+    inp = copy.deepcopy(tiny[2])
+    bad = copy.deepcopy(inp)
+    bad["instances"][0]["origin_um"] = [0, 0]
+    assert any("coordinate" in e for e in I.check(bad))
+    inp["dataflow"][0]["stations"] = 3
+    assert any("compiler output" in e for e in I.check(inp))
+
+
+def test_content_hash_ignores_hints(tiny):
+    inp = copy.deepcopy(tiny[2])
+    before = I.content_hash(inp)
+    inp["hints"] = {"seed": "other"}
+    assert I.content_hash(inp) == before
+    inp["policy"]["period_ps"] += 1
+    assert I.content_hash(inp) != before
+
+
+def test_slice_tree_reproduces_origins():
+    rects = {"a": (0, 0, 2, 1), "b": (0, 1, 1, 3), "c": (1, 1, 2, 3), "d": (3, 0, 4, 3)}
+    tree = FPL.slice_tree(rects, (0, 0, 4, 3))
+    size = {n: (r[2] - r[0], r[3] - r[1]) for n, r in rects.items()}
+    origins, gaps, outline = FPL.place(tree, size, 0.0)
+    assert {n: tuple(o) for n, o in origins.items()} == {n: (r[0], r[1]) for n, r in rects.items()}
+    assert outline == [4, 3] and gaps
+
+
+def test_seed_groups_flatten_and_latency_is_never_carried(tiny):
+    _, _, inp, seed = tiny
+    assert set(K.flat_seed(seed)) >= {"floorplan", "carry"}
+    bad = copy.deepcopy(seed)
+    bad["groups"]["G13_other"].setdefault("carry", []).append(["set", ["latency", "lanes", "x", "cycles"], 9])
+    with pytest.raises(K.CompileError):
+        K.compile_die(inp, bad, ROOT, plan_path=TINY)
+
+
+def test_landing_crossings_and_stale_lock():
+    plan = dict(partition_types={"t": dict(outline_um=[10, 10])},
+                partitions=[dict(name=n, type="t", origin_um=[10 * k, 0]) for k, n in enumerate("abc")],
+                ports=[dict(id="p0", src=dict(part="a"), dst=dict(part="b"), width=4),
+                       dict(id="p1", src=dict(part="b"), dst=dict(part="c"), width=4)],
+                lanes=[dict(id="l", ports=["p0", "p1"])])
+    lock = dict(schema=L.LOCK_SCHEMA, bind_schema="b", period_ps=833, root="r", pad=0, root_settle_cycles=1,
+                parts={}, regions={}, sched_lat={"p0": 2})
+    table = L.table(plan, dict(regions={"b": ["b", "c"]}), lock)
+    assert [r["port"] for r in table["ports"]] == ["p0"]           # p1 stays inside one region
+    assert table["count_aligned"]["ports"] == {"p0": {"sched_lat": 2}}
+    with pytest.raises(ValueError, match="stale"):
+        L.table(plan, dict(regions={}), lock)

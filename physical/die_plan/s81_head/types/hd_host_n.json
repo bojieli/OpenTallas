@@ -1,0 +1,23 @@
+{
+ "schema": "diecomp.input.v1",
+ "level": "type",
+ "id": "hd_host_n",
+ "module": "ot_s81hd_host_nstrip",
+ "provisional": true,
+ "why_provisional": "no LEF of this module on this host",
+ "outline_um": [
+  1442.88,
+  656.64
+ ],
+ "ports": [],
+ "ft": {
+  "faces": [
+   "E",
+   "N",
+   "S",
+   "W"
+  ],
+  "tracks": 809,
+  "stations": true
+ }
+}

@@ -1,0 +1,21 @@
+{
+ "schema": "diecomp.input.v1",
+ "level": "type",
+ "id": "hd_st_n3_transit",
+ "module": "ot_s81hd_st_n3_transit",
+ "views": {
+  "lef": {
+   "sha256": "66bb7de21f1e7a6e9ee7fadf13dd4f8e0d0614651f08d2e822d4031bf51f4e19",
+   "locator": "/srv/opentallas-scratch2/claude/autopilot/closed/s81_head/hd_st_n3_transit__6d2e187f0d/base/ot_s81hd_st_n3_transit.lef"
+  }
+ },
+ "ports": [],
+ "ft": {
+  "faces": [
+   "E",
+   "W"
+  ],
+  "tracks": 1026,
+  "stations": true
+ }
+}
