@@ -13,6 +13,7 @@
     "tools/*.py",
     "tools/die_plan/*",
     "tools/s81_head/*",
+    "tools/diecomp/*",
     "physical/die_plan/s81_head/lat/*",
     "results/uarch/*"
    ]
@@ -181,6 +182,23 @@
     "OT_PLAN_ROOT": "{live}:{snap}",
     "OT_REPO_ROOT": "{snap}"
    }
+  },
+  {
+   "name": "loops",
+   "tool": "tools/diecomp/head_loops.py derive",
+   "argv": [
+    "{python}",
+    "-B",
+    "{tree}/tools/diecomp/head_loops.py",
+    "derive",
+    "--plan",
+    "{live}/source_plan.json",
+    "--out",
+    "{tree}/physical/die_plan/s81_head/lat/s81_head_loops.json"
+   ],
+   "outputs": [
+    "{tree}/physical/die_plan/s81_head/lat/s81_head_loops.json"
+   ]
   },
   {
    "name": "die_model",

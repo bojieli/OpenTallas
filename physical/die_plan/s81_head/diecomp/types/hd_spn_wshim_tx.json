@@ -1,0 +1,21 @@
+{
+ "schema": "diecomp.input.v1",
+ "level": "type",
+ "id": "hd_spn_wshim_tx",
+ "module": "ot_s81hd_spn_wshim_tx",
+ "views": {
+  "lef": {
+   "sha256": "97c47b140e09e39d3d464f4ca98f234e23f9f8064144f7246bc8ec64facd2fec",
+   "locator": "/srv/opentallas-scratch2/claude/autopilot/closed/s81_head/hd_spn_wshim_tx__2dd0d8c9fd/base/ot_s81hd_spn_wshim_tx.lef"
+  }
+ },
+ "ports": [],
+ "ft": {
+  "faces": [
+   "E",
+   "W"
+  ],
+  "tracks": 565,
+  "stations": true
+ }
+}

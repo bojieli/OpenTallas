@@ -47,11 +47,15 @@ class FakeWorld(A.World):
                 resp = response(req)
             resp["iter"] = req["iter"]
             resp["rebuild"] = {"types": ["col_x"], "spec": getattr(self, "spec", "bash rebuild.sh")} if rc == 0 else {}
+            decl = getattr(self, "asbuilt", {"leaf_internal": "test unit: no die lane"})
+            if decl and rc == 0:
+                resp["x_asbuilt"] = decl
             C.write_json(resp, str(d / "cut_response.json"))
             tree_out = re.search(r"--out (\S+)", (d / "apply.sh").read_text()).group(1).strip("'")
             C.write_json(resp, tree_out + "/cut_response.json")
         elif step == "exact":
-            (d / "exact.json").write_text(json.dumps({"verdict": self.exact}))
+            layer = getattr(self, "layer", {"mode": "leaf-internal"})
+            (d / "exact.json").write_text(json.dumps({"verdict": self.exact, "layers": {"asbuilt": layer}}))
             rc = 0 if self.exact == "PASS" else 1
         elif step == "rebuild":
             rc = getattr(self, "rebuild_rc", 0)
@@ -110,7 +114,7 @@ class Isolation(unittest.TestCase):
         self.tree, self.state, bin_ = r / "tree", r / "coord_state/apply1", r / "bin"
         for d in (self.tree / "tools/autoloop", self.state, bin_):
             d.mkdir(parents=True)
-        for name, text in (("ot-run", FAKE_OTRUN), ("git", "#!/bin/sh\nexit 0\n")):
+        for name, text in (("ot-run", FAKE_OTRUN), ("git", "#!/bin/sh\nexit 0\n"), ("systemctl", "#!/bin/sh\nexit 0\n")):
             (bin_ / name).write_text(text)
             (bin_ / name).chmod(0o755)
         self.env = dict(os.environ, PATH="%s:%s" % (bin_, os.environ["PATH"]))
@@ -143,10 +147,84 @@ class Isolation(unittest.TestCase):
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertEqual(json.loads((d / "exact.json").read_text()), {"verdict": "PASS", "evidence": int(bool(ad))})
 
+    def test_tree_is_not_moved_under_a_rebuild_unit(self):
+        (self.root / "bin/systemctl").write_text("#!/bin/sh\necho autoloop-rebuild-x.service loaded active running\n")
+        r = self.sh(A.apply_script(self.tree, ["python3", "tools/a.py"], self.state / "cut_request.json", "results/o", self.state))
+        self.assertEqual((r.returncode, "TREE-IN-USE" in r.stdout), (75, True))
+
     def test_stand_in_refuses_an_outside_path(self):
         argv = A.otrun_argv(self.tree, 1, 1) + ["python3", str(self.tree / "tools/a.py"), "--request", str(self.state / "cut_request.json")]
         r = self.sh(" ".join(A.Q(a) for a in argv))
         self.assertEqual((r.returncode, "REFUSED" in r.stderr), (96, True))
+
+
+class AsBuilt(unittest.TestCase):
+    """DIECOMP v1.4: lag read back from the re-bound die; the must-fail cases"""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.d = Path(self.tmp.name)
+        self.req = request()
+        self.resp = response(self.req)
+        self.resp["results"][0]["x_lanes"] = ["L1"]
+        (self.d / "on.log").write_text("MOVED_LANE L1 FAIL\n")
+        self.write({"L1": (4, 3), "L2": (5, 4), "L3": (5, 5)})        # L2 moved although nobody asked
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def write(self, ages, label=None, requested=("L1",)):
+        lanes = {k: {"requested": 1 if k in requested else 0, "moved": (label or {}).get(k, "requested" if a != b else ""),
+                     "members": [{"sink": "s", "port": "p", "source": "q", "bound": a, "landed": a, "base_bound": b, "base_landed": b}]}
+                 for k, (a, b) in ages.items()}
+        (self.d / "measured.json").write_text(json.dumps({"schema": C.MEASURED_SCHEMA, "die": "S81", "lanes": lanes,
+                                                          "source": {"bus_groups_sha256": "bb", "base_bus_groups_sha256": "aa"}}))
+
+    def judge(self, lane_mutant=None, where="measured.json"):
+        import exact_asbuilt as E
+        ex = dict(self.resp["exact"], mutations=[{"name": "lane-not-shifted:L2", "argv": ["x"], "expect": "FAIL"}] if lane_mutant else [])
+        ex.pop("lag_table", None)
+        if where:
+            ex["x_measured_lag"] = where
+        ctx = type("X", (), dict(resp=self.resp, exact=ex, out=self.d / "out", path=lambda s, p: self.d / p))()
+        (self.d / "out").mkdir(exist_ok=True)
+        muts = [{"name": "drop", "verdict": "FAIL", "log": str(self.d / "on.log")}]
+        if lane_mutant:
+            muts.append({"name": "lane-not-shifted:L2", "verdict": lane_mutant})
+        return E.judge(ctx, {"col_x|u_t0.xa": {"delta_cycles": 1, "rate": 1, "access_cycles": 1}}, {}, muts, None)
+
+    def test_predicted_lag_cannot_be_exact(self):
+        layer, cells = self.judge(where=None)
+        self.assertEqual((layer["mode"], [c["status"] for c in cells]), ("predicted", ["UNOBSERVED"]))
+        e = C.response_lag_entries(self.req, self.resp)[0]
+        self.assertTrue(e["x_predicted"])
+        bad = dict(C.empty_lag("S81"), entries=[dict(e, x_predicted=False)])
+        self.assertRaises(C.CutError, C.validate, bad)                     # a predicted lag reported as as-built
+        self.assertEqual(self.judge(where="absent.json")[0]["verdict"], "FAIL")      # no silent skip
+
+    def test_moved_unrequested_lane_needs_its_own_mutation(self):
+        for mutant, want in ((None, "UNOBSERVED"), ("PASS", "UNOBSERVED"), ("FAIL", "OBSERVED")):
+            layer, cells = self.judge(mutant)
+            got = {c["member"]: c["status"] for c in cells}
+            self.assertEqual((layer["verdict"], got), ("PASS", {"L1": "OBSERVED", "L2": want}), mutant)
+
+    def test_forged_label_and_unmoved_request_fail(self):
+        self.write({"L1": (4, 3), "L2": (5, 4)}, label={"L2": ""})
+        self.assertEqual(self.judge()[0]["verdict"], "FAIL")
+        self.write({"L1": (3, 3), "L2": (5, 4)})
+        layer = self.judge("FAIL")[0]
+        self.assertEqual(layer["verdict"], "FAIL")
+        self.assertIn("REQUESTED-NOT-MOVED", layer["errors"][0])
+
+    def test_lock_carries_the_source(self):
+        root = str(self.d)
+        C.record_lock(root, self.req, self.resp)
+        key = "col_x|col_x|u_t0.xa"
+        self.assertTrue(C.load_lock(C.lock_path(root, "S81"), "S81")["entries"][key]["x_predicted"])
+        shas = {"bind_sha": "a", "ages_sha": "b"}
+        C.record_lock(root, self.req, self.resp, shas)
+        e = C.load_lock(C.lock_path(root, "S81"), "S81")["entries"][key]
+        self.assertEqual((e["x_predicted"], e["x_asbuilt"], e["min_stages"]), (False, shas, 1))
 
 
 class T(unittest.TestCase):
@@ -312,6 +390,22 @@ class T(unittest.TestCase):
         lp.run()
         self.assertEqual(lp.run(), A.STUCK)                    # same failing set, same construct
         self.assertIn("NO-PROGRESS", lp.st["reason"])
+
+    def test_predicted_lag_is_never_rebuilt(self):
+        self.w.asbuilt, self.w.layer = None, {"mode": "predicted"}
+        lp = self.loop(t="qc_x")
+        self.assertEqual(lp.run(), A.STUCK)                     # even though the (faked) exact check says PASS
+        self.assertIn("REBUILD-PREDICTED-LAG", lp.st["reason"])
+        self.assertNotIn("rebuild", self.w.calls)
+
+    def test_measured_lag_is_rebuilt_and_locked(self):
+        self.w.asbuilt = None
+        self.w.layer = {"mode": "measured", "moved": {"L1": 1}, "source": {"bind_sha": "b", "ages_sha": "a"}}
+        lp = self.loop(t="qc_x")
+        self.assertEqual(lp.run(), A.WAIT)
+        self.assertIn("rebuild", self.w.calls)
+        e = list(C.load_lock(C.lock_path(str(self.root / "tree"), "QC"), "QC")["entries"].values())[0]
+        self.assertEqual((e["x_predicted"], e["x_asbuilt"]["bind_sha"]), (False, "b"))
 
     def test_stale_paths_is_not_a_pass(self):
         real = self.w.submit

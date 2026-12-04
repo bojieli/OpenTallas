@@ -31,8 +31,8 @@ module kv3_hgcol_o #(
     output wire [15:0] a_ft5_o,
     input  wire [1558:0] a_bt_i,
     output wire [1558:0] a_bt_o,
-    input  wire [15:0] a_be_i,
-    output wire [15:0] a_be_o,
+    input  wire [31:0] a_be_i,
+    output wire [31:0] a_be_o,
     input  wire [1056:0] b_ft6_i,
     output wire [1056:0] b_ft6_o,
     input  wire [34:0] b_r0_i,
@@ -56,8 +56,32 @@ module kv3_hgcol_o #(
     wire rn_r7;
     wire rd_r7 = (MUT == 3) ? rel_i : rel_q;   // mutation 3: reset release not delayed with the data
     ot_dp_rtail #(.D(3)) u_rt_r7 (.clk(clk), .a(1'b1), .d(rd_r7), .q(rn_r7));
-    wire rn_th;
-    ot_dp_rtail #(.D(2)) u_rt_th (.clk(clk), .a(1'b1), .d(rel_q), .q(rn_th));
+    // feed-through valid bits: one local reset leaf per bus with a relay flop on the way (the buses sit up to 1.5 mm
+    // apart; one shared tail missed recovery by 68 ps at place).  Release depth 3 from rel_i, as a shared tail.
+    (* keep *) reg rs_a_ft0;
+    always @(posedge clk) rs_a_ft0 <= rel_q;
+    wire rn_a_ft0;
+    ot_dp_rtail #(.D(1)) u_rt_a_ft0 (.clk(clk), .a(1'b1), .d(rs_a_ft0), .q(rn_a_ft0));
+    (* keep *) reg rs_a_ft2;
+    always @(posedge clk) rs_a_ft2 <= rel_q;
+    wire rn_a_ft2;
+    ot_dp_rtail #(.D(1)) u_rt_a_ft2 (.clk(clk), .a(1'b1), .d(rs_a_ft2), .q(rn_a_ft2));
+    (* keep *) reg rs_a_ft5;
+    always @(posedge clk) rs_a_ft5 <= rel_q;
+    wire rn_a_ft5;
+    ot_dp_rtail #(.D(1)) u_rt_a_ft5 (.clk(clk), .a(1'b1), .d(rs_a_ft5), .q(rn_a_ft5));
+    (* keep *) reg rs_b_ft6;
+    always @(posedge clk) rs_b_ft6 <= rel_q;
+    wire rn_b_ft6;
+    ot_dp_rtail #(.D(1)) u_rt_b_ft6 (.clk(clk), .a(1'b1), .d(rs_b_ft6), .q(rn_b_ft6));
+    (* keep *) reg rs_b_r0;
+    always @(posedge clk) rs_b_r0 <= rel_q;
+    wire rn_b_r0;
+    ot_dp_rtail #(.D(1)) u_rt_b_r0 (.clk(clk), .a(1'b1), .d(rs_b_r0), .q(rn_b_r0));
+    (* keep *) reg rs_b_r1;
+    always @(posedge clk) rs_b_r1 <= rel_q;
+    wire rn_b_r1;
+    ot_dp_rtail #(.D(1)) u_rt_b_r1 (.clk(clk), .a(1'b1), .d(rs_b_r1), .q(rn_b_r1));
     // one pipelined hop at the tile boundary: the even->odd front buses
     wire [232:0] fk_e1_0;
     generate if (FACE == 1) begin : g_fk_e1_0
@@ -193,17 +217,17 @@ module kv3_hgcol_o #(
         .g_t_11_u_stk__gf_o(kp_e7_1_o[33]),
         .strap_bsel(2'b11));
     // feed-through budget: one rank per bus crossing the column
-    ot_dp_st #(.W(1)) u_ft_a_ft0 (.clk(clk), .rst_n(rn_th), .d(a_ft0_i[0:0]), .ea(a_ft0_i[1]), .q(a_ft0_o[0:0]), .eq(a_ft0_o[1]));
-    ot_dp_st #(.W(48)) u_ft_a_ft2 (.clk(clk), .rst_n(rn_th), .d(a_ft2_i[47:0]), .ea(a_ft2_i[48]), .q(a_ft2_o[47:0]), .eq(a_ft2_o[48]));
-    ot_dp_st #(.W(15)) u_ft_a_ft5 (.clk(clk), .rst_n(rn_th), .d(a_ft5_i[14:0]), .ea(a_ft5_i[15]), .q(a_ft5_o[14:0]), .eq(a_ft5_o[15]));
+    ot_dp_st #(.W(1)) u_ft_a_ft0 (.clk(clk), .rst_n(rn_a_ft0), .d(a_ft0_i[0:0]), .ea(a_ft0_i[1]), .q(a_ft0_o[0:0]), .eq(a_ft0_o[1]));
+    ot_dp_st #(.W(48)) u_ft_a_ft2 (.clk(clk), .rst_n(rn_a_ft2), .d(a_ft2_i[47:0]), .ea(a_ft2_i[48]), .q(a_ft2_o[47:0]), .eq(a_ft2_o[48]));
+    ot_dp_st #(.W(15)) u_ft_a_ft5 (.clk(clk), .rst_n(rn_a_ft5), .d(a_ft5_i[14:0]), .ea(a_ft5_i[15]), .q(a_ft5_o[14:0]), .eq(a_ft5_o[15]));
     reg [1558:0] a_bt_q;
     always @(posedge clk) a_bt_q <= a_bt_i;
     assign a_bt_o = a_bt_q;
-    reg [15:0] a_be_q;
+    reg [31:0] a_be_q;
     always @(posedge clk) a_be_q <= a_be_i;
     assign a_be_o = a_be_q;
-    ot_dp_st #(.W(1056)) u_ft_b_ft6 (.clk(clk), .rst_n(rn_th), .d(b_ft6_i[1055:0]), .ea(b_ft6_i[1056]), .q(b_ft6_o[1055:0]), .eq(b_ft6_o[1056]));
-    ot_dp_st #(.W(34)) u_ft_b_r0 (.clk(clk), .rst_n(rn_th), .d(b_r0_i[33:0]), .ea(b_r0_i[34]), .q(b_r0_o[33:0]), .eq(b_r0_o[34]));
-    ot_dp_st #(.W(34)) u_ft_b_r1 (.clk(clk), .rst_n(rn_th), .d(b_r1_i[33:0]), .ea(b_r1_i[34]), .q(b_r1_o[33:0]), .eq(b_r1_o[34]));
+    ot_dp_st #(.W(1056)) u_ft_b_ft6 (.clk(clk), .rst_n(rn_b_ft6), .d(b_ft6_i[1055:0]), .ea(b_ft6_i[1056]), .q(b_ft6_o[1055:0]), .eq(b_ft6_o[1056]));
+    ot_dp_st #(.W(34)) u_ft_b_r0 (.clk(clk), .rst_n(rn_b_r0), .d(b_r0_i[33:0]), .ea(b_r0_i[34]), .q(b_r0_o[33:0]), .eq(b_r0_o[34]));
+    ot_dp_st #(.W(34)) u_ft_b_r1 (.clk(clk), .rst_n(rn_b_r1), .d(b_r1_i[33:0]), .ea(b_r1_i[34]), .q(b_r1_o[33:0]), .eq(b_r1_o[34]));
 endmodule
 `default_nettype wire

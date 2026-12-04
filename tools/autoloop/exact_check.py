@@ -84,6 +84,10 @@ class Ctx:
     def complete(self):
         """a family whose adapter emits only the v1 exact keys: its x_ blocks are derived here (after x_prepare)"""
         import exact_s81col
+        if self.exact.get('x_instage'):
+            self.exact = complete_instage(self)
+            self.completed_by = 'exact_stage'
+            return
         if exact_s81col.applies(self.resp) and not self.exact.get('x_structural'):
             self.exact = exact_s81col.complete(self)
             self.completed_by = 'exact_s81col'
@@ -119,8 +123,14 @@ class Ctx:
         return [self.x(str(s)) for s in a]
 
 
+def tool_home(path):
+    """[$HOME/path, the account's real home/path]: a caller (or a leaky test) that repoints HOME does not lose the tools"""
+    import pwd
+    return [os.path.expanduser('~/' + path), os.path.join(pwd.getpwuid(os.getuid()).pw_dir, path)]
+
+
 def find_otrun():
-    for c in (shutil.which('ot-run'), os.path.expanduser('~/.local/bin/ot-run')):
+    for c in (shutil.which('ot-run'), *tool_home('.local/bin/ot-run')):
         if c and os.access(c, os.X_OK):
             return c
     return None
@@ -329,7 +339,7 @@ def off_identity(ctx):
 
 # ------------------------------------------------------------------------------------------------ structural
 def find_yosys():
-    for c in (os.environ.get('OT_YOSYS'), os.path.expanduser('~/.local/opentallas-tools/yosys-0.68/bin/yosys'),
+    for c in (os.environ.get('OT_YOSYS'), *tool_home('.local/opentallas-tools/yosys-0.68/bin/yosys'),
               shutil.which('yosys')):
         if c and os.access(c, os.X_OK):
             return c
@@ -354,7 +364,8 @@ def yosys_script(ctx, y, outj, work, gates=False):
     if y.get('lib'):
         lines.append(' '.join(['read_verilog -sv -lib'] + q + [str(ctx.path(f)) for f in y['lib']]))
     lines.append(' '.join(['read_verilog -sv'] + q + files))
-    lines.append('hierarchy -top %s -check' % y['top'])
+    par = ''.join(' -chparam %s %d' % (k, v) for k, v in sorted((y.get('params') or {}).items()))
+    lines.append('hierarchy -top %s%s -check' % (y['top'], par))
     lines += ['proc', 'setattr -mod -unset keep_hierarchy', 'setattr -unset keep_hierarchy', 'memory', 'opt_dff -keepdc',
               'techmap' if gates else 'simplemap',
               'rename -wire -suffix _reg t:$_*FF*_ t:$_*LATCH*_',       # per module: registers keep their own signal name
@@ -384,7 +395,9 @@ def netlist(ctx, n, side):
         rc = subprocess.run([find_yosys(), '-q', '-s', str(scr)], cwd=str(ctx.root), stdout=f, stderr=subprocess.STDOUT).returncode
     if rc or not outj.exists():
         raise CheckError('yosys failed for the %s netlist: %s' % (side, (work / 'yosys.log').read_text()[-800:]))
-    return EN.load(str(outj), y['top'])
+    j = json.loads(outj.read_text())
+    top = next((m for m, d in j['modules'].items() if d.get('attributes', {}).get('top')), y['top'])
+    return EN.load(j, top)
 
 
 def prove_structural(off, on, spec, lags, resp=None, cover=None):
@@ -437,6 +450,14 @@ def structural(ctx, lags):
             shas[side] = dict(netlist_sha=sha(p), sources={f: sha(ctx.path(f)) for f in n['yosys']['files'][-2:]})
             if not os.environ.get('OT_EXACT_KEEP'):
                 p.unlink()                                   # hundreds of MB; rebuilt from the pinned sources
+    if ctx.exact.get('x_instage'):
+        import exact_stage as ST
+        res, muts = prove_structural(nl['off'], nl['on'], spec, lags)
+        if res['verdict'] == 'PASS':
+            scope = spec['nodes'][-1]['scope']
+            ctx.cover['instage'] = ST.structural_cells(nl['off'], nl['on'], spec, lags, scope)
+        res['netlists'] = shas
+        return res, muts
     if not lk:
         res, muts = prove_structural(nl['off'], nl['on'], spec, lags, ctx.resp, ctx.cover)
         res['netlists'] = shas
@@ -458,6 +479,81 @@ def structural(ctx, lags):
         muts.append(dict(layer='structural', name='unlisted-register-dropped', expect='FAIL', verdict=r['verdict'],
                          why=(r['errors'] or [''])[0][:240]))
     return res, muts
+
+
+# ------------------------------------------------------------------------------------------------ in-partition stage
+def complete_instage(ctx):
+    """exact_stage family: generate the netlists, mutants, testbenches and the exact block's layers from x_instage"""
+    import exact_stage as ST
+    ex = dict(ctx.exact)
+    cfg = ex['x_instage']
+    lags = lag_entries(ctx.resp)
+    rel = ST.relations(cfg, lags)
+    step = cfg['on'] - cfg['off']
+    for s_ in {s for _, _, s in rel.values() if s}:
+        if lags[s_]['delta_cycles'] != step:
+            raise CheckError('lag entry %r says %+d, the parameter step is %+d (stale lag table)' % (s_, lags[s_]['delta_cycles'], step))
+    work = ctx.out / 'instage'
+    work.mkdir(parents=True, exist_ok=True)
+
+    def ydict(v):
+        return dict(files=cfg['files'], lib=cfg['core_bb'], top=cfg['top'], params={cfg['param']: v})
+    nls, raws = {}, {}
+    for side, v in (('off', cfg['off']), ('on', cfg['on']), ('over', cfg['on'] + 1)):
+        nls[side] = netlist(ctx, dict(yosys=ydict(v)), 'instage_' + side)
+        p = ctx.out / ('yosys_instage_%s' % side) / 'netlist.json'
+        raws[side] = (p, json.loads(p.read_text()))
+    off, on = nls['off'], nls['on']
+    core = sorted(n for n, c in on.cells.items() if not c['type'].startswith('$'))
+    spec = ST.spec_for(cfg, core, rel)
+    mem = ST.members(off, on)
+    if not mem:
+        raise CheckError('no added register feeds a core pin: the parameter does not stage the word')
+    ex['x_structural'] = dict(spec, netlist_off=dict(yosys_json=str(raws['off'][0])), netlist_on=dict(yosys_json=str(raws['on'][0])))
+    ks = {p: k for p, (_, k, _) in rel.items()}
+
+    def tb(name, dut, par, k):
+        f = work / ('tb_%s.sv' % name)
+        f.write_text(ST.testbench(off, cfg, rel, dut, par, k))
+        return str(f)
+
+    def argv(name, tbf, extra=()):
+        return ['{python}', str(Path(ST.__file__).resolve()), 'sim', '--tb', tbf, '--out', str(work / ('sim_' + name))] + \
+            [str(ctx.path(f)) for f in cfg['files'] + cfg['core_sim']] + list(extra)
+    top = cfg['top']
+    ex['bench_off'] = argv('off', tb('off', top, cfg['off'], {p: 0 for p in ks}))
+    ex['bench_on'] = argv('on', tb('on', top, cfg['on'], ks))
+    muts = []
+    onraw = raws['on'][1]
+    topname = next((m for m, d in onraw['modules'].items() if d.get('attributes', {}).get('top')), top)
+    todo = [('member-not-staged:%s' % pin, mem[pin]) for pin in sorted(mem)]
+    cov = ST.cover_registers(off, on, spec, lags)
+    if cov:
+        todo.append(('cover-not-extended:%s' % ','.join(cov)[:60], cov))
+    for i, (label, keys) in enumerate(todo):
+        name = '%s_mut%d' % (top, i)
+        vf = work / (name + '.v')
+        ST.write_verilog(find_yosys(), ST.drop_member(onraw, topname, on, keys, name), name, vf)
+        muts.append(dict(name=label, argv=argv('mut%d' % i, tb('mut%d' % i, name, None, ks), [str(vf)]), expect='FAIL'))
+    muts.append(dict(name='stage-count-off-by-one', argv=argv('over', tb('over', top, cfg['on'] + 1, ks)), expect='FAIL'))
+    muts.append(dict(name='stale-lag-table', argv=argv('stale', tb('stale', top, cfg['on'], {p: 0 for p in ks})), expect='FAIL'))
+    ex['mutations'] = muts + list(ex.get('mutations') or [])
+    ex['x_verdict'] = dict(pass_re=ST.PASS_RE, fail_re=ST.FAIL_RE)
+    ex.setdefault('x_run', dict(mem=12, threads=8, disk=10))
+    # option absent: the OFF bound netlist is the one the kit built, and the leaf's default is the off value
+    ex.setdefault('x_identity', [])
+    return ex
+
+
+def instage_boundary(ctx, lags):
+    import exact_stage as ST
+    cfg = ctx.exact['x_instage']
+    if not cfg.get('bound_off') or not cfg.get('bound_on'):
+        return dict(verdict='FAIL', errors=['NO-BOUNDARY: x_instage.bound_off / bound_on absent']), []
+    off, on = ctx.path(cfg['bound_off']), ctx.path(cfg['bound_on'])
+    errs, rows = ST.boundary(off.read_text(), on.read_text(), cfg, ST.relations(cfg, lags))
+    return dict(verdict='FAIL' if errs else 'PASS', errors=errs, readers=rows,
+                bound=dict(off=sha(off), on=sha(on))), []
 
 
 # ------------------------------------------------------------------------------------------------ consumers
@@ -497,8 +593,9 @@ def json_delta(off, on, keys, delta, ignore=None):
 
 def consumers(ctx, lags):
     cons = ctx.exact.get('x_consumers') or []
-    errs, muts, covered, detail = [], [], set(), []
+    errs, muts, covered, detail, marks = [], [], set(), [], []
     for i, c in enumerate(cons):
+        marks.append((len(errs), len(muts)))
         ss = [s for s in lags if re.fullmatch(c['scope'], s)]
         if not ss:
             errs.append('consumer %d: scope %r matches no lag entry' % (i, c['scope']))
@@ -545,6 +642,10 @@ def consumers(ctx, lags):
                 errs.append('consumer %d: an argv consumer needs a failing "mutation" argv' % i)
         else:
             errs.append('consumer %d: unknown type %r' % (i, c.get('type')))
+    marks.append((len(errs), len(muts)))
+    # consumers that raised no error and whose own mutant failed (they may claim coverage cells through "covers")
+    ctx.consumer_ok = {i for i in range(len(cons)) if marks[i + 1][0] == marks[i][0]
+                       and any(m['verdict'] == 'FAIL' for m in muts[marks[i][1]:marks[i + 1][1]])}
     for s, e in lags.items():
         if changes(e) and s not in covered:
             errs.append('NO-CONSUMER: lag entry %r is read by no verified calendar / schedule / latency table' % s)
@@ -593,6 +694,29 @@ def bench(ctx):
     return dict(verdict='PASS', errors=[], runs=[r for _, r in first]), muts
 
 
+def instage_cells(ctx, lags, layers, muts):
+    """coverage of an in-partition stage: (entry, word member) at the core pins (structure) and at the leaf outputs
+    (lock-step bench), and (entry, moved output, die reader) for every reader of the bound netlist"""
+    import exact_stage as ST
+    cells = list(ctx.cover['instage'])
+    bench = {m.get('name'): m['verdict'] for m in muts if m['layer'] == 'bench'}
+    for c in list(cells):
+        v = bench.get('member-not-staged:%s' % c['member'])
+        cells.append(dict(entry=c['entry'], member=c['member'], consumer='leaf:outputs (lock-step, real core)', fed=True,
+                          observed_by=['bench member-not-staged'] if v == 'FAIL' else [], mutant=v))
+    scope = cells[0]['entry'] if cells else ''
+    for name, v in bench.items():
+        if name.startswith('cover-not-extended:'):
+            cells.append(dict(entry=scope, member=name.split(':', 1)[1], consumer='leaf:cover-output (lock-step)', fed=True,
+                              observed_by=['bench cover-not-extended'] if v == 'FAIL' else [], mutant=v))
+    for c in cells:
+        c['status'] = 'OBSERVED' if c['observed_by'] else 'UNOBSERVED'
+    rows = layers.get('boundary', {}).get('readers') or []
+    cfg = ctx.exact['x_instage']
+    cells += ST.consumer_cells(rows, ST.relations(cfg, lags), ctx.exact.get('x_consumers') or [], getattr(ctx, 'consumer_ok', set()))
+    return cells
+
+
 def run_benches(response, out, root=None, runner=None, jobs=4):
     """LIBRARY: the bench layer alone (bench_off, bench_on, declared mutations) of a cut_response.json.
     -> (layer dict with verdict PASS|FAIL, [mutation results]); mutation verdict PASS = blind, ERROR = did not run"""
@@ -610,6 +734,7 @@ def check_response(response, out, root=None, runner=None, jobs=4, evidence=None,
 def check(ctx, only=None):
     layers, muts = {}, []
     want = only or ['off_identity', 'structural', 'consumers', 'bench']
+    instage = bool(ctx.exact.get('x_instage'))
     applied = [r for r in ctx.resp.get('results', []) if r.get('status') in ('APPLIED', 'WIDENED')]
     errs = []
     if not applied:
@@ -646,10 +771,18 @@ def check(ctx, only=None):
             if name in want:
                 layers[name], m = guard(name, fn)
                 muts += m
+        if instage:
+            layers['boundary'] = guard('boundary', lambda: instage_boundary(ctx, lags))[0]
+            if not ctx.exact.get('x_identity'):          # the knob absent IS the leaf default: BOUND-DIFF guards that
+                bad = [e for e in layers['boundary']['errors']
+                       if e.startswith(('BOUND-DIFF', 'INSTANCES', 'ERROR', 'NO-BOUNDARY'))]
+                layers['off_identity'] = dict(verdict='FAIL' if bad else 'PASS', errors=bad,
+                                              note='option absent = leaf parameter default; the OFF bound netlist has no override')
         if 'bench' in want:
             # a run not made yet is not paid for after a failed layer; finished (adopted / replayed) runs cost nothing and
             # are always judged, or a blind mutant would hide behind another layer's FAIL
-            if ctx.runner not in ('evidence', 'replay') and any(v['verdict'] != 'PASS' for v in layers.values()):
+            hold = [v for k_, v in layers.items() if not (instage and k_ in ('boundary', 'consumers'))]
+            if ctx.runner not in ('evidence', 'replay') and any(v['verdict'] != 'PASS' for v in hold):
                 layers['bench'] = dict(verdict='SKIPPED', errors=['an earlier layer failed'])
             else:
                 layers['bench'], m = guard('bench', lambda: bench(ctx))
@@ -669,6 +802,12 @@ def check(ctx, only=None):
         bm = [m for m in muts if m['layer'] == 'bench']
         spec_muts = list(ctx.exact.get('mutations') or []) + list((ctx.evidence or {}).get('extra_mutations') or [])
         cells = COV.without_netlist(resp_lags=ctx.resp, bench_muts=bm, spec_muts=spec_muts)
+    if instage and ctx.cover.get('instage') is not None:
+        cells = instage_cells(ctx, lags, layers, muts)
+    if not errs and not only:                               # DIECOMP v1.4: lag is measured, not predicted
+        import exact_asbuilt
+        layers['asbuilt'], more = exact_asbuilt.judge(ctx, lags, layers, muts, run_bench)
+        cells = list(cells) + more
     for u in ctx.exact.get('x_unobserved') or []:                  # declared by the family: never observed, never PASS
         cells.append(dict(entry=u.get('entry', '*'), member=u['member'], consumer=u['consumer'], fed=True, observed_by=[],
                           status='UNOBSERVED', note=u.get('why', '')))

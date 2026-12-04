@@ -74,7 +74,10 @@ class Netlist:
         for n, c in m.get('cells', {}).items():
             if c['type'] == '$scopeinfo':
                 continue
-            self.cells[n] = dict(type=c['type'], dirs=c.get('port_directions', {}), params=c.get('parameters', {}),
+            ty = c['type']
+            if ty.startswith('$paramod'):                 # a parameterised black box is a hard block, not a gate
+                ty = 'paramod:' + ty
+            self.cells[n] = dict(type=ty, dirs=c.get('port_directions', {}), params=c.get('parameters', {}),
                                  conn={p: list(b) for p, b in c['connections'].items()})
         names = {}
         for n, d in m.get('netnames', {}).items():
@@ -270,6 +273,61 @@ class Structural:
         if len(self.indep) != len(spec.get('independent', [])):
             self.err('BAD-SPEC', 'every independent entry needs a reason')
         self.used_scopes = set()
+        self.unstructured = [re.compile(u['match']) for u in spec.get('unstructured', []) if u.get('why')]
+        if len(self.unstructured) != len(spec.get('unstructured', [])):
+            self.err('BAD-SPEC', 'every unstructured entry needs a reason')
+
+    def _is_unstructured(self, label):
+        return any(r.search(label) for r in self.unstructured)
+
+    def unstructured_registers(self, keys):
+        """of the registers `keys` of ON, those whose Q reaches only unstructured outputs (through gates)"""
+        if not self.unstructured:
+            return set()
+        nl = self.on
+        skip, users = self._exclusive(nl), nl.users()
+        ports = {}
+        for pn, (d, bits) in nl.ports.items():
+            if d in ('output', 'inout'):
+                for i, b in enumerate(bits):
+                    ports.setdefault(b, []).append('%s[%d]' % (pn, i))
+        out = set()
+        for k in keys:
+            q = nl.cells[nl.regs[k]]['conn']['Q'][0]
+            use = users.get(q, [])
+            if all(n in skip for n, _ in use) and all(self._is_unstructured(l) for l in ports.get(q, [])) \
+                    and (use or ports.get(q)):
+                out.add(k)
+        return out
+
+    def _exclusive(self, nl):
+        """gate cells whose every fanout ends in an unstructured output: left to the bench, like the output itself"""
+        if not self.unstructured:
+            return set()
+        users, ports = nl.users(), {}
+        for pn, (d, bits) in nl.ports.items():
+            if d in ('output', 'inout'):
+                for i, b in enumerate(bits):
+                    ports.setdefault(b, []).append('%s[%d]' % (pn, i))
+        memo = {}
+
+        def dead(b):
+            work, seen = [b], set()
+            while work:
+                x = work.pop()
+                if x in seen:
+                    continue
+                seen.add(x)
+                if any(not self._is_unstructured(l) for l in ports.get(x, ())):
+                    return False
+                for n, p in users.get(x, ()):
+                    c = nl.cells[n]
+                    if not c['type'].startswith('$') or FF_RE.match(c['type']):
+                        return False
+                    work.extend(o for q, bits in c['conn'].items() if c['dirs'].get(q) == 'output' for o in bits)
+            return any(x in ports for x in seen)
+        return {n for n, c in nl.cells.items() if c['type'].startswith('$') and not FF_RE.match(c['type'])
+                and all(dead(o) for q, bits in c['conn'].items() if c['dirs'].get(q) == 'output' for o in bits)}
 
     def err(self, code, msg):
         if len(self.errors) < 4000:
@@ -410,6 +468,9 @@ class Structural:
     def check_function(self):
         ho, hn = self._hasher(self.off, set()), self._hasher(self.on, self.new)
         so, sn = self.sinks(self.off, self.common), self.sinks(self.on, self.common)
+        for d in (so, sn):
+            for k in [k for k in d if k.startswith('O:') and self._is_unstructured(k[2:])]:
+                del d[k]
         self._new_clocks()
         miss = sorted(set(so) ^ set(sn))
         if miss:
@@ -496,8 +557,9 @@ class Structural:
             return on.names.get(b, str(b))
         new_n = 0
         cone = self.cone
+        skip = self._exclusive(on)
         for n, c in on.cells.items():
-            if cone is not None and n not in cone:
+            if n in skip or (cone is not None and n not in cone):
                 continue
             t = c['type']
             if FF_RE.match(t):
@@ -610,6 +672,8 @@ class Structural:
             if dr in ('output', 'inout'):
                 for i, b in enumerate(bits):
                     label = '%s[%d]' % (pn, i)
+                    if self._is_unstructured(label):
+                        continue
                     if cone is not None and not (self.classify(label) == self.only):
                         continue
                     r = pick(nodes, label, 'nodes')
@@ -1038,6 +1102,7 @@ def netlist_mutations(off, on, spec, lags, base, max_groups=6):
     # the bank's initialisation release).  A pure reset construct has only reset registers: those are then the cut.
     rc = reset_class(on, base.rport_re, spec.get('reset_sources'))
     new = sorted(k for k in base.new if on.cells[on.regs[k]]['conn']['Q'][0] not in rc) or sorted(base.new)
+    new = sorted(set(new) - base.unstructured_registers(new))          # cover-only logic: mutated by its bench
     muts = []
     if new:
         muts.append(('drop-stage-one-bit:%s' % new[len(new) // 2], lambda: (bypass(on, [new[len(new) // 2]]), lags)))
@@ -1052,7 +1117,8 @@ def netlist_mutations(off, on, spec, lags, base, max_groups=6):
     acc = sorted(k for r in spec.get('access', []) for k in base.common if re.search(r['capture'], k))
     if acc:
         muts.append(('flip-multicycle-hold:%s' % acc[0], lambda: (const_enable(on, [acc[0]]), lags)))
-    port = next((('port', (pn, 0)) for pn, (d, b) in sorted(on.ports.items()) if d == 'output' and isinstance(b[0], int)), None)
+    port = next((('port', (pn, 0)) for pn, (d, b) in sorted(on.ports.items()) if d == 'output' and isinstance(b[0], int)
+                 and not base._is_unstructured('%s[0]' % pn)), None)
     reg = next((('reg', k) for k in sorted(base.common) if isinstance(on.cells[on.regs[k]]['conn']['D'][0], int)), None)
     target = reg or port
     blk = sorted(on.blocks)

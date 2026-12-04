@@ -283,6 +283,7 @@ ORPATCH_FLAG_KNOBS = (
     ("OT_RSZ_DNT_SKIP", r"1", "repair skips dont_touch loads / nets instead of RSZ-3006 (O5)"),
     ("OT_RSZ_BLOCKAGE_AWARE", r"1", "repeater / clone sites snapped out of macros and hard blockages (P2)"),
     ("OT_RSZ_BLOCKAGE_HALO_UM", r"[0-9]+(\.[0-9]+)?", "extra macro halo for P2 sites, um"),
+    ("OT_DRT_TOP_WRONGWAY", r"1", "detailed route keeps wrong-way edges on the top routing layer, cures DRT-0255 there (patch 80, ot6; DRT-9180)"),
 )
 
 
@@ -294,6 +295,8 @@ ORPATCH_PROFILES = {
     "ot5-res": {"OT_KIT_ORFS_IMAGE": "openroad/orfs:asap7lock-ot5", "OT_GRT_NET_LAYERS": "100 M6-M8", "OT_GRT_NET_LAYERS_SOFT": "1",
                 "OT_GRT_NET_LAYERS_BUDGET": "0.3", "OT_GRT_NET_LAYERS_RESIDUAL": "1", "OT_EST_NET_LAYERS": "1"},
 }
+# TOOL-DRT0255 12-04: opt-in only (no die default): ot5-res knobs on image ot6 with the patch-80 DRT fix on.
+ORPATCH_PROFILES["ot6-drt"] = {**ORPATCH_PROFILES["ot5-res"], "OT_KIT_ORFS_IMAGE": "openroad/orfs:asap7lock-ot6", "OT_DRT_TOP_WRONGWAY": "1"}
 
 
 def orpatch_env(env=None):

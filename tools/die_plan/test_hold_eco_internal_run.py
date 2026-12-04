@@ -175,3 +175,38 @@ def test_ep_tables_are_real_ps_and_legacy_x1e12_tables_still_merge(tmp_path):
         assert H.merge_endpoints(d, d / "m.tsv") == 2
         rows = [ln.split("\t") for ln in (d / "m.tsv").read_text().splitlines()[1:]]
         assert [(r[0], round(float(r[4]), 2), round(float(r[5]), 2)) for r in rows] == [("u/a/D", -17.56, -34.35), ("u/c/D", 0.0, 0.5)]
+
+import pytest
+from pathlib import Path
+
+
+def _supplied_module():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("hei_run_s", Path(__file__).resolve().parent / "hold_eco_internal_run.py")
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+def test_supplied_pad_table(tmp_path):
+    R = _supplied_module()
+    t = tmp_path / "pads.tsv"
+    t.write_text("# seam\nu_a/D\t2\nu_b/D\t1\n")
+    assert R.read_pad_table(t) == [("u_a/D", 2), ("u_b/D", 1)]
+    for bad in ("u_a/D\t0\n", "u_a/D 2\n", "u_a/D\t1\nu_a/D\t1\n", "# none\n"):
+        t.write_text(bad)
+        with pytest.raises(SystemExit):
+            R.read_pad_table(t)
+    tt = tmp_path / "ep_tt.tsv"
+    tt.write_text("endpoint\ttt_setup_slack_ps\nu_a/D\t500.0\nu_b/D\t10.0\n")
+    v = R.supplied_room(tt, [("u_a/D", 2), ("u_b/D", 1), ("u_c/D", 1)], 0.0, 40.0)
+    assert len(v) == 2 and v[0].startswith("setup_room u_b/D") and "unknown" in v[1]
+
+
+def test_netcheck_port_nets_opt_in_only():
+    R = _supplied_module()
+    assert R.netcheck_tcl() == R.NETCHECK and "port net on" in R.netcheck_tcl(False)
+    on = R.netcheck_tcl(True)
+    assert "port net on" not in on and "non-data net" in on and "clock pin" in on
+    with pytest.raises(SystemExit):
+        R.main(["--base", "x", "--kit", "x", "--name", "x", "--out", "x", "--allow-port-nets"])

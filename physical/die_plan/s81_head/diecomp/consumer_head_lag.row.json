@@ -1,0 +1,193 @@
+{
+ "id": "head_lag",
+ "kind": "calendar",
+ "die": "s81_head",
+ "lag": "physical/die_plan/s81_head/autoloop_lag.json",
+ "regen": [
+  "python3",
+  "tools/diecomp/head_regen.py",
+  "regen",
+  "--lag",
+  "{lag}",
+  "--plan",
+  "{plan}",
+  "--sidecar",
+  "{sidecar}",
+  "--plan-root",
+  "{plan_root}",
+  "--repo-root",
+  "{repo_root}",
+  "--out",
+  "{out}"
+ ],
+ "scopes": [
+  "lane:<type>:<bus>",
+  "latch:<type> (0 cycles)"
+ ],
+ "outputs": [
+  "physical/die_plan/s81_head/lat/s81_head_authority.json",
+  "physical/die_plan/s81_head/lat/s81_head_latency.json",
+  "physical/die_plan/s81_head/lat/s81_head_lat_pkg.sv",
+  "physical/die_plan/s81_head/lat/PROVENANCE.json",
+  "physical/die_plan/s81_head/lat/s81_head_loops.json",
+  "results/uarch/s81_head_die.json"
+ ],
+ "exact": {
+  "bench_off": [
+   "python3",
+   "tools/diecomp/head_regen.py",
+   "regen",
+   "--lag",
+   "/dev/null/absent",
+   "--out",
+   "{out}"
+  ],
+  "bench_on": [
+   "python3",
+   "tools/diecomp/head_regen.py",
+   "check",
+   "--dir",
+   "{out}",
+   "--plan",
+   "{plan}",
+   "--sidecar",
+   "{sidecar}"
+  ],
+  "mutations": [
+   {
+    "name": "stale-copies-against-rebound-plan",
+    "argv": [
+     "python3",
+     "tools/diecomp/head_regen.py",
+     "check",
+     "--plan",
+     "{plan}",
+     "--sidecar",
+     "{sidecar}"
+    ],
+    "expect": "FAIL"
+   },
+   {
+    "name": "stale-authority-existing-check",
+    "argv": [
+     "python3",
+     "tools/s81_head/head_sched_authority.py",
+     "check",
+     "--plan",
+     "{plan}",
+     "--sidecar",
+     "{sidecar}"
+    ],
+    "expect": "FAIL"
+   },
+   {
+    "name": "loop-lane-plus-one",
+    "argv": [
+     "python3",
+     "tools/diecomp/head_loops.py",
+     "mutations",
+     "--record",
+     "physical/die_plan/s81_head/lat/s81_head_loops.json",
+     "--lane-cycles",
+     "physical/die_plan/s81_head/lat/s81_head_latency.json"
+    ],
+    "expect": "every row stale=FAIL (exit 0)"
+   },
+   {
+    "name": "constant-mutation-table",
+    "argv": [
+     "python3",
+     "tools/diecomp/head_regen.py",
+     "mutations"
+    ],
+    "expect": "off-expectation 0"
+   }
+  ]
+ },
+ "x_bench_params": [
+  "python3",
+  "tools/diecomp/head_loops.py",
+  "bench",
+  "--record",
+  "{out}/physical/die_plan/s81_head/lat/s81_head_loops.json"
+ ],
+ "x_coverage": {
+  "calendar_window": {
+   "model window stale": "FAIL",
+   "issue_period copy stale (entry gate)": "FAIL",
+   "issue_period copy stale (schedule test)": "FAIL",
+   "head latency above the window": "FAIL",
+   "system calendar moved, every copy equally stale": "UNOBSERVED",
+   "head latency above the merge deadline copy": "FAIL",
+   "window lowered below the composed latency, every copy": "FAIL",
+   "spine lag +1100 (> slack), die record regenerated": "FAIL"
+  },
+  "lep_stage_tuple": {
+   "LEP record stale after a loop lane +1": "FAIL",
+   "authority tuple PIN stale": "FAIL",
+   "io piece POUT stale": "FAIL",
+   "region TXI stale": "FAIL",
+   "calendar drops KTR": "FAIL",
+   "history tuple NF15F edited (not live)": "UNOBSERVED"
+  },
+  "adder_skew_sk": {
+   "stale copy ot_s81hd_ctl_core.sv": "FAIL",
+   "stale copy ot_s81hd_ctl_hsf0_static.sv": "FAIL",
+   "stale copy ot_s81hd_xb_ingest.sv": "FAIL",
+   "stale copy ot_s81hd_xstore_replay.sv": "FAIL",
+   "stale copy head_native_fullweight.py": "FAIL",
+   "stale copy head_ctl_sram_capture_proof.py": "FAIL",
+   "stale copy head_source_model.py": "FAIL",
+   "stale copy s81_head_die_model.py": "FAIL",
+   "adder depth changes (tile SPLIT9 1 -> 0), copies stale": "FAIL",
+   "testbench literal SK stale": "UNOBSERVED"
+  },
+  "kcred": {
+   "live KCRED back to the RTL default 12": "FAIL",
+   "one end stale (region 1)": "FAIL",
+   "K stages grow past the depth (KTR lane 3 +15)": "FAIL",
+   "RTL default KCRED=12 edited (every live piece overrides)": "UNOBSERVED",
+   "measured RTT base stale (TX 15 -> 9)": "UNOBSERVED",
+   "seam lane L2 +1, loop record not regenerated": "FAIL",
+   "seam lane L5 +1, loop record not regenerated": "FAIL"
+  },
+  "bq": {
+   "ep_core default 6": "FAIL",
+   "split default 6": "FAIL",
+   "live mesh BQ 6": "FAIL",
+   "worse replay stall than the bench point (input stale)": "UNOBSERVED"
+  },
+  "hold_edges": {
+   "RTL default 63": "FAIL",
+   "event tool default 32": "FAIL",
+   "release check literal 32": "FAIL",
+   "live serdes param 32": "FAIL"
+  },
+  "die_model": {
+   "x_fill_and_return stale after a spine lane +1": "FAIL",
+   "rank_merge stale after a mesh lane +10": "FAIL",
+   "record row xb_ingress stale": "FAIL",
+   "record row x_fill_and_return stale": "FAIL",
+   "record row bundle stale": "FAIL",
+   "record row tile_merge_pipe stale": "FAIL",
+   "record row spine_merge_fire stale": "FAIL",
+   "record row rank_merge stale": "FAIL",
+   "record row mtp_seq_token_former stale": "FAIL",
+   "record row out_hop_issue stale": "FAIL",
+   "plan tile CMP_STAGES 4, model literal stale": "FAIL",
+   "a seventh spine level, model stale": "FAIL",
+   "xb_ingress source changes (lane into hd_ctl lw_i +5)": "UNOBSERVED",
+   "bundle RTL latency changes, literal stale": "UNOBSERVED",
+   "mtp_seq_token_former RTL changes, literal stale": "UNOBSERVED",
+   "out_hop_issue: ctl->hop die lane +5": "UNOBSERVED"
+  }
+ },
+ "x_exact_status": "STATIC (copies / derivations only); no functional bench of a lagged die was run by this lane",
+ "x_not_injected": [
+  "mu/rx unit benches (tb_head_mu_nr, tb_head_rx_nr): no lane-delay parameter",
+  "mesh benches: no die-lane parameter",
+  "host benches: no die-lane parameter",
+  "serdes benches: no die-lane parameter"
+ ],
+ "x_hand_steps": "physical/die_plan/s81_head/diecomp/consumer_head_lag.steps.md"
+}
