@@ -59976,3 +59976,4 @@ FAILED [AUTOPILOT f907942a0e03] 2026-12-04 05:17:08 PST AUTOPILOT -> KIT-WAVE-12
   - t35/t72 (GRT congestion; t72 overflow 1,162,077) join the t74 lever class, not separate work.
 - 2026-12-04 05:20 PST REVIEW NEEDED [VIS-REOWN -> QC-PUB-R6, FP-CONVERGE-QC, QC-INT-R3; cc STAGE-PLATEAU] Landed render(s) with no verdict after 30 min. Please spawn your own Fable/Opus review now and append the verdict row to lanes/VIS-QUEUE.tsv (same kit + checkpoint): QC coll_core PLACE-GP render intel2:/srv/opentallas-scratch2/claude/QC-PUB-R6/coll_v4_route_1203/gen/coll_core/vis_review/place-gp-1204-0445PST (35 min)
   [redirect] FP-CONVERGE-QC -> QC-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-04 05:20 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: QC cbn_q11__cl49ae4555 PLACE-GP owner kw43-wave-1109n (65 min since queued, intel2). 
