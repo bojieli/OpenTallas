@@ -1,7 +1,7 @@
 import argparse
 import hashlib
 import json
-from collections import Counter
+import re
 from pathlib import Path
 
 
@@ -19,6 +19,30 @@ def digest(path):
 
 def canonical_digest(value):
     return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+
+
+def verify_epoch_stages(wrapper, slots):
+    for slot in slots:
+        name, width, count = (slot[key] for key in ('name', 'width', 'stations'))
+        for direction, kind in (('i', 'input'), ('o', 'output')):
+            if not re.search(rf'\b{kind}\s+wire \[{width}:0\] {name}_{direction}\b', wrapper):
+                raise ValueError(f'Expected payload plus epoch at {name}_{direction}')
+        output = f'{name}_o'
+        upstream = f'cland_{name}_i'
+        for rank in range(count):
+            downstream = output if rank == count - 1 else f'{output}_s{rank}'
+            station = (
+                f'ot_dp_st #(.W({width})) u_ft_{output}_{rank} (.clk(clk), .rst_n(rst_n), '
+                f'.d({upstream}[{width - 1}:0]), .ea({upstream}[{width}]), '
+                f'.q({downstream}[{width - 1}:0]), .eq({downstream}[{width}]));'
+            )
+            if station not in wrapper:
+                raise ValueError(f'Expected intact payload and epoch chain at {name}/{rank}')
+            upstream = downstream
+        slot['native_interface_width'] = width + 1
+        slot['native_epoch_bit'] = width
+        slot['clock'] = 'clk'
+        slot['reset'] = 'rst_n'
 
 
 def extract(src, bind):
@@ -131,6 +155,8 @@ def extract(src, bind):
         {k: slot[k] for k in ('name', 'in_face', 'out_face', 'width', 'stations', 'regs_um')}
         for slot in part_type['ft_slots']
     ]
+    wrapper = (bind / 'rtl/kv3_hgi_part.sv').read_text()
+    verify_epoch_stages(wrapper, slots)
     freeze = {
         'schema': 'diecomp.input.v0', 'die': 'qwen_kvsys',
         'policy': {
@@ -173,6 +199,8 @@ def extract(src, bind):
             'type_outline_um': part_type['outline_um'], 'core_instances': instance_placement,
             'physical_feedthrough_slots': slots,
             'ft_payload_bit_cycles': sum(s['width'] * s['stations'] for s in slots),
+            'ft_epoch_bit_cycles': sum(s['stations'] for s in slots),
+            'ft_native_bit_cycles': sum(s['native_interface_width'] * s['stations'] for s in slots),
             'internal_station_bundles': part_type['internal_stations'],
             'relay_sites': len(part_type['relay_sites']),
         },

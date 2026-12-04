@@ -2757,6 +2757,8 @@
         "pins_sha256": "5c6618965366eb2190dc787da2424ce5fec77bc3a60f4320e9454390a99af7a1"
       }
     ],
+    "ft_epoch_bit_cycles": 22,
+    "ft_native_bit_cycles": 7767,
     "ft_payload_bit_cycles": 7745,
     "instances": [
       {
@@ -3166,8 +3168,11 @@
     ],
     "physical_feedthrough_slots": [
       {
+        "clock": "clk",
         "in_face": "E",
         "name": "ft0",
+        "native_epoch_bit": 1,
+        "native_interface_width": 2,
         "out_face": "W",
         "regs_um": [
           [
@@ -3191,12 +3196,16 @@
             611.685
           ]
         ],
+        "reset": "rst_n",
         "stations": 5,
         "width": 1
       },
       {
+        "clock": "clk",
         "in_face": "E",
         "name": "ft2",
+        "native_epoch_bit": 48,
+        "native_interface_width": 49,
         "out_face": "W",
         "regs_um": [
           [
@@ -3224,12 +3233,16 @@
             947.565
           ]
         ],
+        "reset": "rst_n",
         "stations": 6,
         "width": 48
       },
       {
+        "clock": "clk",
         "in_face": "E",
         "name": "ft5",
+        "native_epoch_bit": 15,
+        "native_interface_width": 16,
         "out_face": "W",
         "regs_um": [
           [
@@ -3249,12 +3262,16 @@
             365.445
           ]
         ],
+        "reset": "rst_n",
         "stations": 4,
         "width": 15
       },
       {
+        "clock": "clk",
         "in_face": "W",
         "name": "ft6",
+        "native_epoch_bit": 1056,
+        "native_interface_width": 1057,
         "out_face": "E",
         "regs_um": [
           [
@@ -3286,6 +3303,7 @@
             1365.255
           ]
         ],
+        "reset": "rst_n",
         "stations": 7,
         "width": 1056
       }
