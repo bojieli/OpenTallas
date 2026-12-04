@@ -189,14 +189,14 @@
       "bundle": 8420,
       "tile_merge_pipe": 66,
       "spine_merge_fire": 12,
-      "rank_merge": 361,
+      "rank_merge": 459,
       "mtp_seq_token_former": 6,
       "out_hop_issue": 4
     },
-    "total": 9187,
+    "total": 9285,
     "calendar_head_window": 10357,
-    "vs_calendar": -1170,
-    "ar_share": 0.00729,
+    "vs_calendar": -1072,
+    "ar_share": 0.00737,
     "note": "x fill / return counts 2 edges a tile (registered faces) + the spine stations at 364.5 um"
   },
   "throughput": {

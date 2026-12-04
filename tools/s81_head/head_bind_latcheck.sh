@@ -49,6 +49,9 @@ python3 -I -B tools/die_plan/gen_lane_latcheck.py "$PREP/source_plan.json" --rtl
   --landings "$O/gen/gen_clock_landings.json" --fixed-in-core \
   ${BASE_PREP:+--base-plan "$BASE_PREP/source_plan.json" --base-rtl "$BASE_PREP/published"} --tsv "$R/latcheck.tsv" --json "$R/latcheck.json" > "$R/latcheck.log" 2>&1
 LRC=$?; echo "LATCHECK_RC=$LRC $(tail -1 "$R/latcheck.log" | cut -c1-300)"
+# schedule authority (report here; blocking in CI by tools/s81_head/test_head_sched_authority.py): after adopting a plan
+# event run `head_sched_authority.py gen PLAN SIDECAR --event NAME` and commit the generated copies.
+python3 -B "$TOOLS/tools/s81_head/head_sched_authority.py" check --plan "$PREP/source_plan.json" --sidecar "$PREP/source_sidecar.json" 2>&1 | tee "$R/sched_authority.log" | tail -4
 ln -sfn "$D/$O" "$R/out"
 echo "HEAD_BIND_DONE bind=$BRC cohort=$CRC latcheck=$LRC out=$R"
 [ $CRC = 0 ] || exit 4
