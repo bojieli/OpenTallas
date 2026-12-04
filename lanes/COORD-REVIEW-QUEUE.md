@@ -58562,3 +58562,4 @@ FAILED [AUTOPILOT a911b2e89fc7] 2026-12-04 00:54:14 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-04 00:54 PST LAUNCH [AUTOLOOP/driver -> AUTOLOOP, COORD] QC cbn_q00__cl622f65d2 it0: submitting the rebuild (job /home/ubuntu/coord/lanes/handoff/AUTOLOOP/state/QC/cbn_q00__cl622f65d2/it0/rebuild5); response /home/ubuntu/coord/lanes/handoff/AUTOLOOP/state/QC/cbn_q00__cl622f65d2/it0/apply2/cut_response.json; equivalence PENDING
 - 2026-12-04 00:54 PST LAUNCH [AUTOLOOP/rebuild -> AUTOLOOP, CORE] QC cbn_q00__cl622f65d2: unit autoloop-rebuild-cbn-q00--cl622f65d2-i0-d176d28d, gate+gen host epyc13, kit /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002n_1203/private/AUTOLOOP/cbn_q00__cl622f65d2_i0_d176d28d/gen/cbn_q00__cl622f65d2
 - 2026-12-04 00:54 PST HOST-DOWN epyc8 since 12-04 08:52 UTC: timeout
+- 2026-12-04 00:55 PST HOST-DOWN epyc8 since 12-04 08:52 UTC: timeout
