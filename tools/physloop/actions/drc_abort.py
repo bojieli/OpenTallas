@@ -96,7 +96,7 @@ def keepout_spec(box, margin_um=10.0, layer="M8", dbu=1000):
     return "%s %d %d %d %d" % (layer, x0 - m, y0 - m, x1 + m, y1 + m)
 
 
-def arm_command(rung, db, outdir, box, clip_um=0, keepout="", threads=8, mem=64, end_iter=64, dbu=1000):
+def arm_command(rung, db, outdir, box, clip_um=0, keepout="", threads=8, mem=64, end_iter=64, dbu=1000, or_bin=""):
     """docker command of one arm; db is mounted read-only (the session never writes its input)."""
     os.makedirs(outdir, exist_ok=True)
     env = {"DA_ODB": "/db.odb", "DA_OUT": "/out", "DA_BOX": " ".join(map(str, box)), "DA_CLIP_HALF": str(int(clip_um * dbu)),
@@ -108,7 +108,11 @@ def arm_command(rung, db, outdir, box, clip_um=0, keepout="", threads=8, mem=64,
            "-v", "%s:/da:ro" % HERE]
     for k, v in sorted(env.items()):
         cmd += ["-e", "%s=%s" % (k, v)]
-    return cmd + [IMAGE[rung], "bash", "-lc", "source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1; "
+    image = IMAGE[rung]
+    if rung == "router" and or_bin:  # host without the patched image: mount the patched binary on the stock image
+        cmd += ["-v", "%s:/OpenROAD-flow-scripts/tools/install/OpenROAD/bin/openroad:ro" % os.path.abspath(or_bin)]
+        image = IMAGE["control"]
+    return cmd + [image, "bash", "-lc", "source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1; "
                   "openroad -no_init -exit /da/drc_abort_session.tcl"]
 
 
@@ -147,10 +151,10 @@ def apply(a):
             continue
         keep = keepout_spec(box, a.margin_um) if rung == "keepout" else ""
         out = os.path.join(a.out, "%s_%s%s" % (q["id"], rung, "_clip%d" % a.clip_um if a.clip_um else ""))
-        cmd = arm_command(rung, db, out, box, a.clip_um, keep, a.threads, a.mem)
+        cmd = arm_command(rung, db, out, box, a.clip_um, keep, a.threads, a.mem, or_bin=a.or_bin)
         P.add_result(resp, q["id"], "APPLIED", tool={"path": "tools/physloop/actions/drc_abort.py",
                                                      "args": ["--rung", rung, "--clip-um", str(a.clip_um)]},
-                     abs={"image": IMAGE[rung], "env": ENV.get(rung, {}), "keepout": keep}, checked=True)
+                     abs={"image": IMAGE[rung], "or_bin": a.or_bin, "env": ENV.get(rung, {}), "keepout": keep}, checked=True)
         P.set_verify(resp, "eco_drc", "python3 %s apply --request %s --out %s --rung %s --db %s --clip-um %d --run"
                      % (os.path.abspath(__file__), os.path.abspath(a.request), os.path.abspath(a.out), rung, db, a.clip_um))
         if a.run:
@@ -175,6 +179,7 @@ def main(argv=None):
     p.add_argument("--margin-um", type=float, default=10.0)
     p.add_argument("--threads", type=int, default=8)
     p.add_argument("--mem", type=int, default=64)
+    p.add_argument("--or-bin", default="", help="patched openroad binary for the router rung on a host without the image")
     p.add_argument("--run", action="store_true")
     p = sub.add_parser("outcome")
     p.add_argument("--log", required=True)
