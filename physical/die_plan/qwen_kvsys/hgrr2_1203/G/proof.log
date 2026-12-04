@@ -1,0 +1,7 @@
+G proof strap + raw (induction): PROVEN
+G mutant raw_wrong_bank: REFUTED
+G mutant raw_unstaged_addr: REFUTED
+G mutant raw_not_latched: REFUTED
+G mutant strap_no_start_term: REFUTED
+G mutant strap_low_bits_only: REFUTED
+G PROOFS PASS
