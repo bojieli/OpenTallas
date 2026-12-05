@@ -24,3 +24,6 @@ for trial, capture, launch, overall in (
 assert slacks("paired", "sc_capture.txt") == [69.393]
 assert slacks("paired", "sc_launch.txt") == [46.855]
 print("PASS: reset legs, row worst setup, and constrained port path for three trials")
+assert min(slacks("half_rate", "TT_checks.txt")) == 8.990
+assert min(slacks("half_rate", "FF_checks.txt")) == -397.890
+print("PASS: lower-rate TT/FF placement sensitivity")

@@ -1,0 +1,26 @@
+{
+  "type": "slw_st_a_v2__clf4365a62",
+  "odb_sha256": "f9cd9abb21bd7588dd7d99956d7af6c327b4c1788c07f1ee0223ed3652e01b99",
+  "signoff_sha256": "ff5acd0258f8624044b11bd949837b028533319c7c2be565c6eb360a77a29d3a",
+  "tt_setup_ps": -4.83,
+  "ff_hold_ps": 10.07,
+  "ff_sdc_hold_ps": 10.07,
+  "ff_violators": 0.0,
+  "ff_overlay": "applied vclk in_min -85 out_min 114.7",
+  "parent_qualification": "NEEDS_PARENT",
+  "router_drc": 0,
+  "fresh_final_odb_drc": 404,
+  "fresh_report_sha256": "093473982f811bffc5cbeba3bc40a917f9467c6062c38270deaff08b27f8a94d",
+  "merged_verdict": "PASS",
+  "merged_counts": {
+    "new_parent": 0,
+    "new_hardcore": 0,
+    "new_unchecked": 0
+  },
+  "merged_allow_empty": "^(ot_sram_1r1w_128x256_m1_r2c2|ot_sram_1r1w_32x64_m1)$",
+  "core_view_match": "unknown",
+  "view_complete": true,
+  "routed_lec": "EQUIVALENT",
+  "source_archive": "/srv/opentallas-scratch2/claude/autopilot/closed/qwen_compute/slw_st_a_v2__clf4365a62__eb1e73448b",
+  "merged_record": "/srv/opentallas-scratch2/claude/MERGED-DRC/out/drc/qwen_compute__slw_st_a_v2__clf4365a62__f9cd9abb/record.json"
+}
