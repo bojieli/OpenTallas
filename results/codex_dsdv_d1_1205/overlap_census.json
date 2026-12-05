@@ -1,0 +1,17 @@
+{
+  "stage": "post-CTS placement check before all-port hold repair",
+  "seed": "dsdv_slice_c1x_C__t3 866fe34574",
+  "odb_sha256": "0c8d20546ec527d281e7d9f49d61494d6edab9d46dd01a75d4f809f5a49412c0",
+  "categories": {
+    "Overlap_failures": 2501,
+    "Padding_failures": 2501
+  },
+  "unique_instances": 4900,
+  "overlap_count_by_50um_bin_origin": {
+    "450,300": 571,
+    "450,350": 1057,
+    "500,300": 308,
+    "500,350": 565
+  },
+  "source": "epyc9 CODEX-Q/d1/placement_check/placement.rpt"
+}

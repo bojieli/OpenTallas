@@ -1,0 +1,8 @@
+EDITED u_bound.u_u_lnl0 151308 596172 151332 596652 net=clk_c1 connected_map=2234
+EDITED u_bound.u_u_lnl1 462348 596172 462372 596652 net=clk_c4 connected_map=2234
+EDITED u_bound.u_u_lnl2 963468 596172 963492 596652 net=clk_c7 connected_map=2234
+EDITED u_bound.u_u_lnl3 1274508 596172 1274532 596652 net=clk_c10 connected_map=2234
+RELOAD ck_k u_bound.u_u_lnl0 151308 151332 net=clk_c1
+RELOAD ck_k u_bound.u_u_lnl1 462348 462372 net=clk_c4
+RELOAD ck_k u_bound.u_u_lnl2 963468 963492 net=clk_c7
+RELOAD ck_k u_bound.u_u_lnl3 1274508 1274532 net=clk_c10
