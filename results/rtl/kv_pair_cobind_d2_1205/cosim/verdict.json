@@ -180,7 +180,7 @@
    "overrides_or_findings": [
     "input changed since the run: results/rtl/kv_pair_cobind_d2_1205/link/pair_calendar.json"
    ],
-   "case": "only the KV die rebound (old compute include): NOT DETECTED by this vehicle (INVALID-OVERRIDE only because the control include is not the branch include)"
+   "case": "only the KV die rebound (old compute include): NOT DETECTED by this vehicle (re-check says INVALID-OVERRIDE only because the record calendar was replaced by the m1 copy, a path-string change, after that run)"
   }
  }
 }
