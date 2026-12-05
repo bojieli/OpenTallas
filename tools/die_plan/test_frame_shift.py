@@ -55,3 +55,29 @@ def test_normalize_sees_only_real_changes():
     assert rep["touched_types"] == []                       # without frame_base this is ["a"]: every tap would read as moved
     raw["partition_types"]["a"]["ft_slots"][0]["regs_um"].append([700.0, 9.0])
     assert RN.normalize_plan(base, raw, hooks=NOHOOK)["touched_types"] == ["a"]
+
+
+def test_identity_remap_reads_old_identity_in_the_unshifted_frame():
+    """a widened type re-solves its relay tree, so the shifted base no longer holds the bound relay; the identity is read on the
+    unshifted base, moved by dx, and the nearest same-depth same-kind NEW relay takes the reference (fails without the frame branch)"""
+    import landing_remap as LR
+
+    def mk():
+        br = {"name": "b", "base": "rst_rl_7", "stages": [{"original": "rst_rl_9"}]}
+        return {"partition_types": {"T": {"outline_um": [1000.0, 500.0], "clock": {"landing_raw_branches": [br]}}}}
+    base, raw = mk(), mk()
+    raw[FS.KEY] = {"T": [100.0, 200.0]}
+    sb = FS.shifted_base(base, raw)
+    OLD0 = {"rst_rl_7": (3, (500.0, 100.0), "wire"), "rst_rl_9": (4, (600.0, 100.0), "wire")}       # bound tree, old frame
+    SHIFTED_REBUILD = {"rst_rl_7": (3, (123.0, 9.0), "wire")}                                       # rebuilt on the wider outline: unrelated
+    NEW = {"rst_rl_7": (3, (123.0, 9.0), "wire"), "rst_rl_11": (4, (702.0, 100.0), "wire"), "rst_rl_12": (4, (900.0, 400.0), "wire"),
+           "rst_rl_13": (3, (601.0, 100.0), "wire")}
+    new = mk()
+
+    def ident(r, tn):
+        return OLD0 if r is base else NEW if r is new else SHIFTED_REBUILD
+    rec = LR.identity_remap(sb, new, ["T"], ident, tol_um=50.0)
+    assert [(r["old"], r["new"]) for r in rec] == [("rst_rl_9", "rst_rl_11"), ("rst_rl_7", "rst_rl_13")] or \
+        sorted((r["old"], r["new"]) for r in rec) == [("rst_rl_7", "rst_rl_13"), ("rst_rl_9", "rst_rl_11")]
+    plain = mk()
+    assert FS.origin_of(base) is None and LR._frame_dx(plain, "T") == 0.0

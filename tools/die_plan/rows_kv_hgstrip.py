@@ -41,11 +41,11 @@ def column_of(plan, regex):
 
 
 class Map:
-    def __init__(self, cols, s):
-        self.cols, self.s = cols, s
+    def __init__(self, cols, sw, se=None):
+        self.cols, self.s, self.se = cols, sw, sw if se is None else se
 
     def d_origin(self, x):          # origin shift of a partition whose west edge is x
-        return 2 * self.s * sum(1 for a, b in self.cols if b <= x + EPS)
+        return (self.s + self.se) * sum(1 for a, b in self.cols if b <= x + EPS)
 
     def inside(self, x):            # inside a grown column (west edge inclusive): +s on top
         return any(a - EPS <= x < b - EPS for a, b in self.cols)
@@ -195,17 +195,20 @@ def main(argv):
     import rigid_refloor as R
     import schema as S
     import frame_shift as FS
-    s = float(os.environ.get("KV_HGSTRIP_W", "129.6"))
+    s = float(os.environ.get("KV_HGSTRIP_WW") or os.environ.get("KV_HGSTRIP_W", "129.6"))       # west strip
+    se = float(os.environ.get("KV_HGSTRIP_WE") or os.environ.get("KV_HGSTRIP_W", "129.6"))      # east strip
+    tot = s + se
     rx = os.environ.get("KV_HGSTRIP_TYPES", r"^kv3_hgi")
     viol, rep = [], {}
-    if abs(s / G - round(s / G)) > 1e-6:
-        viol.append(f"strip {s} not on the {G} lattice")
+    for nm, v in (("west", s), ("east", se)):
+        if abs(v / G - round(v / G)) > 1e-6:
+            viol.append(f"{nm} strip {v} not on the {G} lattice")
     base = json.loads(Path(pin).read_text())
     plan = copy.deepcopy(base)
     pt, parts = plan["partition_types"], {p["name"]: p for p in plan["partitions"]}
     cols = column_of(plan, rx)
     rep["columns"] = cols
-    M = Map(cols, s)
+    M = Map(cols, s, se)
     # which partitions stand in a column: x range equals a column
     grown = {}
     for n, p in parts.items():
@@ -225,17 +228,17 @@ def main(argv):
     rep["grown_types"] = gtypes
     rep["grown_by_kind"] = {k: sum(1 for n in grown if n.startswith(k)) for k in ("hgi_", "hub_", "io_")}
     W0, H0 = plan["die"]["outline_um"]
-    newW = r6(W0 + 2 * s * len(cols))
+    newW = r6(W0 + tot * len(cols))
     # ---- types: widen once each
     old_types = {tn: copy.deepcopy(pt[tn]) for tn in gtypes}
     tstat = {}
     for tn in gtypes:
         t = pt[tn]
         w, h = t["outline_um"]
-        st = FS.shift_type(t, s, 2 * s)
+        st = FS.shift_type(t, s, tot)
         st['density_added_moved'] = len(FS.relegalize_density_added(plan, tn, pin))
         old_fs = (plan.get(FS.KEY) or {}).get(tn) or [0.0, 0.0]
-        plan.setdefault(FS.KEY, {})[tn] = [r6(old_fs[0] + s), r6(old_fs[1] + 2 * s)]
+        plan.setdefault(FS.KEY, {})[tn] = [r6(old_fs[0] + s), r6(old_fs[1] + tot)]
         # edge registers of the ft slots stay at the faces
         for sl in t.get("ft_slots") or []:
             for j, rg in enumerate(sl.get("regs_um") or []):
@@ -244,11 +247,11 @@ def main(argv):
                     rg[0] = r6(ox)
                     st["edge_reg_w"] = st.get("edge_reg_w", 0) + 1
                 elif abs(ox - w) < 0.5:
-                    rg[0] = r6(ox + 2 * s)
+                    rg[0] = r6(ox + tot)
                     st["edge_reg_e"] = st.get("edge_reg_e", 0) + 1
         ins = (plan.get("reset", {}).get("in_sites") or {}).get(tn)
         if isinstance(ins, list) and len(ins) == 2:
-            plan["reset"]["in_sites"][tn] = [r6(min(max(ins[0] + s, 0.0), w + 2 * s)), ins[1]]
+            plan["reset"]["in_sites"][tn] = [r6(min(max(ins[0] + s, 0.0), w + tot)), ins[1]]
         ren = {}
         if (t.get("clock") or {}).get("tap_mode", "grid") in ("grid", "grid+sinks", "grid+explicit"):
             ren = R.tap_renames({**pt, tn: old_types[tn]}, pt, plan, tn, (s, 0.0))
@@ -266,6 +269,7 @@ def main(argv):
         tstat[tn] = st
     rep["type_shift_counts"] = tstat
     rep["intended_drops"] = [f"DROP partition_types.{tn}.*  # x-shifted coordinate records of a grown type (identity keys carry coordinates)" for tn in gtypes]
+    rep["intended_drops"] += [f"DROP partition_types.{tn}.clock.added_taps*  # density/grid added taps renumber with the tap base (NORMALIZE TAPNAME)" for tn in gtypes]
     rep["tap_types"] = list(gtypes)
     # ---- partitions
     for n, p in parts.items():
@@ -378,7 +382,7 @@ def main(argv):
     if rep["hops_over_final"]:
         viol.append(f"{len(rep['hops_over_final'])} lanes over 405 um after the re-fit")
     Path(pout).write_text(json.dumps(plan, indent=1))
-    rep.update(strip_um=s, die_old=[W0, H0], die_new=[newW, H0], grown_x_um=2 * s * len(cols), violations=viol)
+    rep.update(strip_um=s, strip_east_um=se, die_old=[W0, H0], die_new=[newW, H0], grown_x_um=tot * len(cols), violations=viol)
     Path(report).write_text(json.dumps(rep, indent=1, default=str))
     print("KV_HGSTRIP", json.dumps({k: v for k, v in rep.items() if k not in ("type_shift_counts", "ft_slots_refit", "hops_over_final")}, default=str)[:3000])
     if viol:

@@ -230,7 +230,17 @@ def _set(node, path, v):
         node[path[-1]] = v
 
 
-def identity_remap(old_raw, new_raw, names, ident_fn, strict=True, skipped=None, preserve_paths=None):
+def _frame_dx(old_raw, tn):
+    """x shift (um) the plan declared for type tn when old_raw is a frame-shifted base (frame_shift.shifted_base), else 0"""
+    try:
+        import frame_shift as FS
+    except ImportError:
+        return 0.0
+    fo = FS.origin_of(old_raw)
+    return float((fo[1].get(tn) or [0.0])[0]) if fo else 0.0
+
+
+def identity_remap(old_raw, new_raw, names, ident_fn, strict=True, skipped=None, preserve_paths=None, tol_um=None):
     """PORTPAD-1122: rewrite stale same-path references by relay identity.  ident_fn(raw, tn) -> {name: identity}.
     -> [{type, path, old, new, identity}].  strict (identity mode, or a type reset_resel refused): a stale reference without a
     unique same-identity NEW relay, or a tree that does not build, raises RemapError; not strict (after a reset_resel that
@@ -253,6 +263,23 @@ def identity_remap(old_raw, new_raw, names, ident_fn, strict=True, skipped=None,
                 raise RemapError(f"{tn}: identity remap: reset tree not built: {type(e).__name__}: {str(e)[:200]}") from e
             skipped.append(f"{tn}: identity pass skipped (reset tree not built: {type(e).__name__})")
             continue
+        dx = _frame_dx(old_raw, tn)
+        if dx:
+            # FRAME-SHIFT: OLD is the base seen in the frame a row declared (frame_shift.py).  The shifted base re-solves its taps and
+            # relays on a wider outline, which is not the tree the plan names were bound to: read the identity on the UNSHIFTED base
+            # (the bound geometry) and move it by dx; the NEW relay is then the nearest same-depth, same-kind one within tol_um.
+            import frame_shift as FS
+            fo = FS.origin_of(old_raw)
+            try:
+                tb0 = ident_fn(FS.origin_of(old_raw)[0], tn)
+            except Exception as e:  # noqa: BLE001
+                tb0 = None
+                skipped.append(f"{tn}: frame identity not built ({type(e).__name__}); rebuilt shifted base used")
+            if tb0:
+                # a relay on the old EAST face (the port-pad chain at the east reset port) rides that face: +dw, not +dx
+                w0 = float(fo[0]["partition_types"][tn]["outline_um"][0])
+                dw = float(fo[1][tn][1])
+                tb = {n: (d, (round(xy[0] + (dw if xy[0] >= w0 - 0.5 else dx), 2), xy[1]) if xy else xy, k) for n, (d, xy, k) in tb0.items()}
         stale = {pth: v for pth, v in same.items() if tb.get(v) != tw.get(v)}
         if not stale:
             continue
@@ -262,6 +289,11 @@ def identity_remap(old_raw, new_raw, names, ident_fn, strict=True, skipped=None,
         bad = []
         for pth, v in sorted(stale.items()):
             cand = inv.get(tb.get(v), [])
+            if not cand and dx and tb.get(v):
+                d0, xy0, k0 = tb[v]
+                near = sorted(((abs(xy[0] - xy0[0]) + abs(xy[1] - xy0[1]), n) for n, (d, xy, k) in tw.items() if d == d0 and k == k0 and xy))
+                if near and near[0][0] <= float(tol_um or 405.0) and (len(near) == 1 or near[1][0] - near[0][0] > 1.0):
+                    cand = [near[0][1]]
             if len(cand) != 1:
                 bad.append(f"{pth} = {v} {tb.get(v)}: {len(cand)} NEW relay(s) of that identity")
                 continue
@@ -615,7 +647,7 @@ def _remap_plan(old_raw, new_raw, root, plan_dir, types=None, keep_anchor=False,
         ident_fn = lambda raw, tn: relay_identity_map(_tree_fn()(raw, tn))  # noqa: E731
     rn_maps, rn_trees = _rstnode_plan()
     if resets == "identity":                            # PORTPAD-1122: identity pass only
-        rec["identity"] = identity_remap(old_raw, new_raw, names, ident_fn)
+        rec["identity"] = identity_remap(old_raw, new_raw, names, ident_fn, tol_um=tol_um)
         rstnode_finish(new_raw, rn_maps, rn_trees, rec)
         rec["anchors"] = rerecord_anchors(old_raw, new_raw, names, root, _tree_fn(), _relay_um)
         return rec
@@ -641,12 +673,12 @@ def _remap_plan(old_raw, new_raw, root, plan_dir, types=None, keep_anchor=False,
                 raise RemapError(f"{tn}: reset_resel: {r['error']}")
             rec["resets"].append(dict(type=tn, **r))
         try:
-            rec["identity"] = identity_remap(old_raw, new_raw, [tn for tn in names if tn in rec["resel_fallback"]], ident_fn)
+            rec["identity"] = identity_remap(old_raw, new_raw, [tn for tn in names if tn in rec["resel_fallback"]], ident_fn, tol_um=tol_um)
             # A successful anchored START/local pick is authoritative even if
             # its generated name also happens to survive the tree edit.
             preserve = {tn: set(r.get("anchored_paths", ())) for tn, r in out.items()}
             rec["identity"] += identity_remap(old_raw, new_raw, [tn for tn in names if tn not in rec["resel_fallback"]], ident_fn,
-                                              strict=False, skipped=rec["skipped"], preserve_paths=preserve)
+                                              strict=False, skipped=rec["skipped"], preserve_paths=preserve, tol_um=tol_um)
         except RemapError as e:
             fb = "; ".join(f"{k}: reset_resel {v}" for k, v in rec["resel_fallback"].items())
             raise RemapError(str(e) + (f" (after {fb})" if fb else "")) from e

@@ -715,7 +715,7 @@ def gate(a):
                 repick = RN.step_raw_repick(braw, raw, str(L), plan.resolve(), row_types)
             bad = {tn: v for tn, v in repick.items() if isinstance(v, dict)}
             if bad:
-                raise ValueError(f"raw-branch repick failed: {json.dumps(bad)[:300]}")
+                raise ValueError(f"raw-branch repick failed: {json.dumps(bad)[:20000]}")
             import tap_offset_cover
 
             row_pattern = "^(?:" + "|".join(re.escape(tn) for tn in row_types) + ")$"
@@ -739,7 +739,7 @@ def gate(a):
                 R["tap_derive"]["collector_reattach"] = str(out / "collector_reattach.json")
             bad = {tn: v for tn, v in repick.items() if isinstance(v, dict)}
             if bad:
-                raise ValueError(f"raw-branch repick failed: {json.dumps(bad)[:300]}")
+                raise ValueError(f"raw-branch repick failed: {json.dumps(bad)[:20000]}")
             import tap_offset_cover
 
             density = tap_derive.density_results(raw, plan, tree, tap_types)
@@ -760,7 +760,7 @@ def gate(a):
             with RN.in_tree(L):
                 R["tap_reach"]["tap_offset_cover"] = tap_offset_cover.fill(raw, plan.resolve(), types=reach_pattern)
     except Exception as e:  # noqa: BLE001 - a normalize crash is a named NOT-READY, never a silent pass
-        nrep = dict(error=f"{type(e).__name__}: {str(e)[:400]}")
+        nrep = dict(error=f"{type(e).__name__}: {str(e)[:20000]}")
     (out / "normalize_plan.json").write_text(json.dumps(nrep, indent=1, default=str) + "\n")
     sec["normalize"] = round(time.time() - t0, 1)
     if nrep.get("error"):

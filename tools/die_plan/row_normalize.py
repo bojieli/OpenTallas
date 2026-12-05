@@ -451,6 +451,17 @@ def step_raw_repick(braw, raw, tree, plan_path, types):
     except Exception as e:  # noqa: BLE001 - named, fails the gate
         raw.clear()
         raw.update(snap)
+        if len(types) > 1:      # name EVERY failing type (remap_plan stops at the first): each type alone on the same snapshot
+            out = {}
+            for tn in types:
+                one = copy.deepcopy(snap)
+                try:
+                    LM.remap_plan(braw, one, str(tree or os.getcwd()), Path(plan_path).parent, {tn}, resets="resel", keep_xy=True)
+                    out[tn] = 0
+                except Exception as e1:  # noqa: BLE001
+                    out[tn] = {"failed": f"landing_remap resel {type(e1).__name__}: {str(e1)[:600]}"}
+            if any(isinstance(v, dict) for v in out.values()):
+                return out
         return {tn: {"failed": f"landing_remap resel {type(e).__name__}: {str(e)[:300]}"} for tn in types}
     return {tn: sum(1 for k in ("resets", "taps", "anchors") for x in rec.get(k) or [] if tn in json.dumps(x)) for tn in types}
 
