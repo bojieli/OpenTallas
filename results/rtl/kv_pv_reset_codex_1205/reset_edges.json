@@ -1,0 +1,584 @@
+{
+  "type": "kv3_pv_v8e",
+  "scope": "Static literal reset-tree edge and Manhattan reach checks",
+  "host": "epyc10",
+  "base": {
+    "path": "physical/die_plan/qwen_kvsys/plan_of_record/plan_row_REFLOOR-KV.json",
+    "sha256": "5974a7f6a57773dd911f1169c9432520e3086d03ce51831f7c45f1ce25f75971"
+  },
+  "original_gate": "/srv/opentallas-scratch2/claude/KV-PVSTRIP/gate9",
+  "runtime": {
+    "path": "/srv/opentallas-scratch3/claude/rt-data/57af52deda21",
+    "sha": "57af52deda21"
+  },
+  "input_sha256": {
+    "/srv/opentallas-scratch2/claude/KV-PVSTRIP/gate9/work/apply_0.json": "5e164fc3ed554636fc75464abd803a77f3698beb65b9cf1a32bd147431a74e05",
+    "/srv/opentallas-scratch2/claude/KV-PVSTRIP/gate9/plan.json": "3391758b3bc9eb1f393f3d42e40cfd14f2094caece2c4e2c3cc82318eabcab53",
+    "/srv/opentallas-scratch3/claude/CODEX-J/verified_candidate.json": "3c310c7abd9c59b10bee05da4747d97fe794fa250f449f413d6aef596f3648f4"
+  },
+  "checks": [
+    {
+      "phase": "base",
+      "branches": 3,
+      "checked_edges": 4,
+      "unmodeled": 3,
+      "bad": [],
+      "relay555": []
+    },
+    {
+      "phase": "row",
+      "branches": 3,
+      "checked_edges": 4,
+      "unmodeled": 3,
+      "bad": [
+        [
+          "fs_ft1_o",
+          "rst_rl_555",
+          "rst_rl_531",
+          "rst_rl_554"
+        ],
+        [
+          "fs_ft2_o",
+          "rst_rl_555",
+          "rst_rl_531",
+          "rst_rl_554"
+        ],
+        [
+          "fs_ft5_o",
+          "rst_rl_555",
+          "rst_rl_531",
+          "rst_rl_554"
+        ]
+      ],
+      "relay555": [
+        [
+          "fs_ft1_o",
+          "rst_rl_531",
+          "rst_rl_554"
+        ],
+        [
+          "fs_ft2_o",
+          "rst_rl_531",
+          "rst_rl_554"
+        ],
+        [
+          "fs_ft5_o",
+          "rst_rl_531",
+          "rst_rl_554"
+        ]
+      ]
+    },
+    {
+      "phase": "normalized",
+      "branches": 3,
+      "checked_edges": 4,
+      "unmodeled": 3,
+      "bad": [
+        [
+          "fs_ft1_o",
+          "rst_rl_555",
+          "rst_rl_495",
+          "rst_rl_554"
+        ],
+        [
+          "fs_ft2_o",
+          "rst_rl_555",
+          "rst_rl_495",
+          "rst_rl_554"
+        ],
+        [
+          "fs_ft5_o",
+          "rst_rl_555",
+          "rst_rl_495",
+          "rst_rl_554"
+        ]
+      ],
+      "relay555": [
+        [
+          "fs_ft1_o",
+          "rst_rl_495",
+          "rst_rl_554"
+        ],
+        [
+          "fs_ft2_o",
+          "rst_rl_495",
+          "rst_rl_554"
+        ],
+        [
+          "fs_ft5_o",
+          "rst_rl_495",
+          "rst_rl_554"
+        ]
+      ]
+    }
+  ],
+  "base_relay_kinds": [
+    {
+      "phase": "base",
+      "branch": "fs_ft1_o",
+      "planned": [
+        {
+          "q": "rst_rl_415",
+          "kind": "wire",
+          "depth": 8,
+          "d": "rst_rl_414",
+          "xy": [
+            829.32,
+            554.32
+          ]
+        },
+        {
+          "q": "rst_rl_418",
+          "kind": "wire",
+          "depth": 9,
+          "d": "rst_rl_415",
+          "xy": [
+            1060.944,
+            531.36
+          ]
+        }
+      ]
+    },
+    {
+      "phase": "base",
+      "branch": "fs_ft2_o",
+      "planned": [
+        {
+          "q": "rst_rl_415",
+          "kind": "wire",
+          "depth": 8,
+          "d": "rst_rl_414",
+          "xy": [
+            829.32,
+            554.32
+          ]
+        },
+        {
+          "q": "rst_rl_418",
+          "kind": "wire",
+          "depth": 9,
+          "d": "rst_rl_415",
+          "xy": [
+            1060.944,
+            531.36
+          ]
+        }
+      ]
+    },
+    {
+      "phase": "base",
+      "branch": "fs_ft5_o",
+      "planned": [
+        {
+          "q": "rst_rl_414",
+          "kind": "wire",
+          "depth": 7,
+          "d": "rst_rl_403",
+          "xy": [
+            554.32,
+            554.32
+          ]
+        },
+        {
+          "q": "rst_rl_415",
+          "kind": "wire",
+          "depth": 8,
+          "d": "rst_rl_414",
+          "xy": [
+            829.32,
+            554.32
+          ]
+        },
+        {
+          "q": "rst_rl_418",
+          "kind": "wire",
+          "depth": 9,
+          "d": "rst_rl_415",
+          "xy": [
+            1060.944,
+            531.36
+          ]
+        }
+      ]
+    }
+  ],
+  "normalized_relay_kinds": [
+    {
+      "phase": "normalized",
+      "branch": "fs_ft1_o",
+      "planned": [
+        {
+          "q": "rst_rl_495",
+          "kind": "pad",
+          "depth": 5,
+          "d": "rst_rl_494",
+          "xy": [
+            47.52,
+            936.6999999999999
+          ]
+        },
+        {
+          "q": "rst_rl_555",
+          "kind": "tap",
+          "depth": 9,
+          "d": "rst_rl_554",
+          "xy": [
+            967.68,
+            538.56
+          ]
+        }
+      ]
+    },
+    {
+      "phase": "normalized",
+      "branch": "fs_ft2_o",
+      "planned": [
+        {
+          "q": "rst_rl_495",
+          "kind": "pad",
+          "depth": 5,
+          "d": "rst_rl_494",
+          "xy": [
+            47.52,
+            936.6999999999999
+          ]
+        },
+        {
+          "q": "rst_rl_555",
+          "kind": "tap",
+          "depth": 9,
+          "d": "rst_rl_554",
+          "xy": [
+            967.68,
+            538.56
+          ]
+        }
+      ]
+    },
+    {
+      "phase": "normalized",
+      "branch": "fs_ft5_o",
+      "planned": [
+        {
+          "q": "rst_rl_494",
+          "kind": "pad",
+          "depth": 4,
+          "d": "rst_rl_493",
+          "xy": [
+            47.52,
+            936.6999999999999
+          ]
+        },
+        {
+          "q": "rst_rl_495",
+          "kind": "pad",
+          "depth": 5,
+          "d": "rst_rl_494",
+          "xy": [
+            47.52,
+            936.6999999999999
+          ]
+        },
+        {
+          "q": "rst_rl_555",
+          "kind": "tap",
+          "depth": 9,
+          "d": "rst_rl_554",
+          "xy": [
+            967.68,
+            538.56
+          ]
+        }
+      ]
+    },
+    {
+      "q": "rst_n_t30",
+      "kind": "tap",
+      "depth": 10,
+      "d": "rst_rl_195",
+      "xy": [
+        1062.24,
+        480.608
+      ]
+    },
+    {
+      "q": "rst_rl_195",
+      "kind": "wire",
+      "depth": 9,
+      "d": "rst_rl_192",
+      "xy": [
+        839.5139999999999,
+        531.36
+      ]
+    },
+    {
+      "q": "rst_rl_192",
+      "kind": "wire",
+      "depth": 8,
+      "d": "rst_rl_191",
+      "xy": [
+        790.56,
+        756.0000000000001
+      ]
+    },
+    {
+      "q": "rst_rl_191",
+      "kind": "wire",
+      "depth": 7,
+      "d": "rst_rl_190",
+      "xy": [
+        554.32,
+        760.57
+      ]
+    },
+    {
+      "q": "rst_rl_555",
+      "kind": "tap",
+      "depth": 9,
+      "d": "rst_rl_554",
+      "xy": [
+        967.68,
+        538.56
+      ]
+    }
+  ],
+  "retained_endpoint_walk": [
+    {
+      "branch": "fs_ft1_o",
+      "old": [
+        "rst_rl_495",
+        "rst_rl_555"
+      ],
+      "walk": [
+        "rst_rl_554",
+        "rst_rl_555"
+      ],
+      "depths": [
+        8,
+        9
+      ],
+      "hops_um": [
+        46.878,
+        195.566
+      ],
+      "over405": 0
+    },
+    {
+      "branch": "fs_ft2_o",
+      "old": [
+        "rst_rl_495",
+        "rst_rl_555"
+      ],
+      "walk": [
+        "rst_rl_554",
+        "rst_rl_555"
+      ],
+      "depths": [
+        8,
+        9
+      ],
+      "hops_um": [
+        53.395,
+        198.626
+      ],
+      "over405": 0
+    },
+    {
+      "branch": "fs_ft5_o",
+      "old": [
+        "rst_rl_494",
+        "rst_rl_495",
+        "rst_rl_555"
+      ],
+      "walk": [
+        "rst_rl_553",
+        "rst_rl_554",
+        "rst_rl_555"
+      ],
+      "depths": [
+        7,
+        8,
+        9
+      ],
+      "hops_um": [
+        227.815,
+        315.717,
+        271.552
+      ],
+      "over405": 0
+    }
+  ],
+  "ring_endpoint_walk": [
+    {
+      "face_um": [
+        1080.0,
+        422.475
+      ],
+      "tap": "rst_n_t30",
+      "site_um": [
+        1062.24,
+        480.608
+      ],
+      "ring_driver": "rst_rl_195",
+      "retained": [
+        "rst_rl_555",
+        "rst_rl_555",
+        "rst_rl_555"
+      ],
+      "collector": [
+        "rst_n_t30"
+      ]
+    },
+    {
+      "branch": "fs_ft1_o",
+      "old": [
+        "rst_rl_495",
+        "rst_rl_555"
+      ],
+      "walk": [
+        "rst_rl_192",
+        "rst_rl_195"
+      ],
+      "depths": [
+        8,
+        9
+      ],
+      "hops_um": [
+        247.156,
+        195.566
+      ],
+      "over405": 0
+    },
+    {
+      "branch": "fs_ft2_o",
+      "old": [
+        "rst_rl_495",
+        "rst_rl_555"
+      ],
+      "walk": [
+        "rst_rl_192",
+        "rst_rl_195"
+      ],
+      "depths": [
+        8,
+        9
+      ],
+      "hops_um": [
+        246.761,
+        198.626
+      ],
+      "over405": 0
+    },
+    {
+      "branch": "fs_ft5_o",
+      "old": [
+        "rst_rl_494",
+        "rst_rl_495",
+        "rst_rl_555"
+      ],
+      "walk": [
+        "rst_rl_191",
+        "rst_rl_192",
+        "rst_rl_195"
+      ],
+      "depths": [
+        7,
+        8,
+        9
+      ],
+      "hops_um": [
+        144.917,
+        315.717,
+        271.552
+      ],
+      "over405": 0
+    }
+  ],
+  "historical_bind": {
+    "schema": "opentallas.bind_errors_all.v1",
+    "verdict": "FAIL",
+    "n_errors": 1,
+    "by_class": {
+      "EMIT": 1
+    },
+    "by_type": {
+      "kv3_pv_v8e": 1
+    },
+    "errors": [
+      {
+        "cls": "EMIT",
+        "type": "kv3_pv_v8e",
+        "bus": null,
+        "side": null,
+        "stage": null,
+        "raw": null,
+        "error": "EMIT kv3_pv_v8e: kv3_pv_v8e: original rst_rl_555 D=rst_rl_554 != literal predecessor rst_rl_495"
+      }
+    ]
+  },
+  "next_step": "Generate a physical kit from this bound candidate and measure TT postplace setup.",
+  "strict_bind": {
+    "schema": "opentallas.bind_errors_all.v1",
+    "verdict": "PASS",
+    "n_errors": 0,
+    "by_class": {},
+    "by_type": {},
+    "errors": []
+  },
+  "strict_bind_summary": {
+    "partitions": 175,
+    "types": 93,
+    "crossings": 2908,
+    "crossing_bits": 486472,
+    "errors": 0,
+    "unbound": 0,
+    "tied": 0,
+    "undriven": 0,
+    "multiply_bound": 0,
+    "straps": 3094,
+    "plan_driven": 1935
+  },
+  "candidate_r8_prepass": {
+    "r8_table": "/srv/opentallas-scratch3/claude/CODEX-J/kit/physical/die_plan/qwen_kvsys/plan_of_record/r8_a5t9_hub_banks_1125_ace5b3.json",
+    "derived": "/srv/opentallas-scratch3/claude/CODEX-J/row-bind/r8_derived.json",
+    "members_old": 5956,
+    "members_new": 5956,
+    "changed": 0,
+    "added": 0,
+    "removed": 0,
+    "equal": true,
+    "head_r8_errors": 0,
+    "stale": 0,
+    "uncovered": 0,
+    "other_errors": 0
+  },
+  "candidate_pad_check": {
+    "summary": {
+      "banks": 512,
+      "members": 2122,
+      "v_members": 1092,
+      "e_members": 1030,
+      "bad": 0,
+      "worst_v": 0,
+      "worst_e": 0,
+      "verdict": "PASS"
+    },
+    "bad_hist": {}
+  },
+  "base_pad_check": {
+    "summary": {
+      "banks": 512,
+      "members": 2122,
+      "v_members": 1092,
+      "e_members": 1030,
+      "bad": 0,
+      "worst_v": 0,
+      "worst_e": 0,
+      "verdict": "PASS"
+    },
+    "bad_hist": {}
+  },
+  "emitted_ring_rtl": "ot_dp_rrelay u_cland_rst_ft0_i (.clk(clk), .d(rst_rl_195), .q(cland_reset_ft0_i));",
+  "emitted_type_sha256": "838dcdceee9e09446a56534dd18b2f8fe37b90790b4e941eb548f25d9e84a261",
+  "result": "Strict bind PASS, PV pad-law PASS. Physical sign-off pending."
+}
