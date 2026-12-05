@@ -65,10 +65,13 @@ def test_line_behaviour(tmp_path, kit, illegal, want):
     assert ("OT_GRT_DPL_ARGS residual" in p.stdout) == bool(illegal)
 
 
-@pytest.mark.parametrize("enabled,diamond_error,expect_retry", [
-    ("1", "DPL-0036", True), ("0", "DPL-0036", False), ("1", "unexpected error", False)
+@pytest.mark.parametrize("enabled,diamond_error,kit_args,expect_retry", [
+    ("1", "DPL-0036", "", True),
+    ("0", "DPL-0036", "", False),
+    ("1", "unexpected error", "", False),
+    ("1", "DPL-0036", "-max_displacement {5 1}", False),
 ])
-def test_full_core_retry(tmp_path, enabled, diamond_error, expect_retry):
+def test_full_core_retry(tmp_path, enabled, diamond_error, kit_args, expect_retry):
     """Replay the r2 failure sequence. A successful recovery must pass the original checker."""
     if not shutil.which("tclsh"):
         pytest.skip("tclsh unavailable")
@@ -95,7 +98,7 @@ unset ::env(OT_GRT_DPL_FULL_CORE_RETRY)
 set rc [catch {detailed_placement} result]
 puts "RESULT=$rc,$result,$::calls,$::checks"
 """)
-    env = dict(os.environ, DETAIL_PLACEMENT_ARGS="", OT_GRT_DPL_FULL_CORE_RETRY=enabled,
+    env = dict(os.environ, DETAIL_PLACEMENT_ARGS=kit_args, OT_GRT_DPL_FULL_CORE_RETRY=enabled,
                TEST_ERROR=diamond_error)
     out = subprocess.run(["tclsh", str(t)], capture_output=True, text=True, env=env, check=True).stdout
     if expect_retry:

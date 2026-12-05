@@ -181,7 +181,7 @@ line = ('set ::ot_grt_dpl_args [expr {[info exists ::env(DETAIL_PLACEMENT_ARGS)]
         'set da [expr {$kd ? $::ot_grt_dpl_args : "-use_diamond_legalizer"}]; '
         'puts "OT_GRT_DPL_ARGS residual: GRT detailed_placement left an illegal placement (rc $rc), one diamond pass: $da"; '
         'set rc [catch {uplevel 1 [list ::ot_grt_dpl_orig {*}$da]} res opts]; '
-        'if {!$rc} { return $res }; if {!$::ot_grt_full_retry || [llength $args] || $kd || ![string match *DPL-0036* $res]} { return -options $opts $res }; '
+        'if {!$rc} { return $res }; if {!$::ot_grt_full_retry || [llength $args] || [llength $::ot_grt_dpl_args] || ![string match *DPL-0036* $res]} { return -options $opts $res }; '
         'set block [ord::get_db_block]; set core [$block getCoreArea]; set dbu [$block getDbUnitsPerMicron]; '
         'set dx [expr {int(ceil(double([$core xMax]-[$core xMin])/$dbu))}]; '
         'set dy [expr {int(ceil(double([$core yMax]-[$core yMin])/$dbu))}]; '
