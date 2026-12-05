@@ -15,3 +15,16 @@
 - 2026-12-04 20:05 PST BLOCKED [NETAPPLY-S81 -> COORD] remaining reps NOT run: (1) kit paths for t74/t12/t27/t23, svc t4, col_h9_r2 pvdc7d4221 / col_h9_r1 pv0bab1162, lepw_mu_C__t1 not yet located (recursive scratch find timed out; need owner-lane post with current kit dir); (2) given t46 shows LATCH-END residue, leaf siblings t74/t12/t27/t23 likely identical class (same leaf RTL) - confirm cheaply with post mode on a slim 3_place copy before any CTS arm. SU_C skipped (QC-SEAT). S81 default stays OFF.
 - 2026-12-04 19:26 PST DONE [NETAPPLY] ot-run oth-ubuntu-1527766-1796439483 on civil-redfish: rc=0 after 1693 s, ended 03:26:11, log /srv/opentallas-scratch2/claude/NETAPPLY/coll_core/otrun.log, cmd: --mem 48 --threads 8 --dir /srv/opentallas-scratch2/claude/NETAPPLY/coll_core -- bash /srv/opentallas-scratch2/claude/NETAPPLY/probe.sh /srv
 - 2026-12-04 19:28 PST DONE [NETAPPLY] ot-run oth-ubuntu-1536067-1796439511 on civil-redfish: rc=0 after 1795 s, ended 03:28:21, log /srv/opentallas-scratch2/claude/NETAPPLY/glue/otrun.log, cmd: --mem 48 --threads 8 --dir /srv/opentallas-scratch2/claude/NETAPPLY/glue -- bash /srv/opentallas-scratch2/claude/NETAPPLY/probe.sh /srv/open
+
+## TOOL-HOLD2 result (2026-12-05, main 2a2fa82b19 + 3e9458fc21; knob OT_HOLD_TWOSCENE=1, default off)
+Two-scene (TT setup + FF hold, GRT RC) hold-only repair, -setup_margin = TT slack a buffer must leave; in-session keep guard (default 0.5 ps WNS / 1.0 ps TNS) + the outer hold_after_tt_keep.py guard (OT_HOLD_AFTER_TT_SETUP_TOL_PS, default 0.5).
+| DB | step | FF hold wns | TT setup wns | TT tns | cells | verdict |
+|---|---|---|---|---|---|---|
+| t74 pre_hat | before | 7.17 | -182.60 | -26749 | | |
+| t74 | old FF-only re-run | 27.74 | -280.53 | | | RESTORE (guard 0.5) |
+| t74 | two-scene, strict guard | 26.95 | -185.83 | -26810 | +287 | in-session REJECT |
+| t74 | two-scene, per-run OT_HOLD2_SETUP_TOL_PS=4 OT_HOLD2_TNS_TOL_PS=100 | 26.95 | -185.83 | -26810 | +287 | in-session KEEP; outer keep script KEEP only with OT_HOLD_AFTER_TT_SETUP_TOL_PS=4 (default 0.5 restored it; keep-script verdict re-run on the same numbers) |
+| t46 pre_hat | before | 0.77 | -48.94 | -85.35 | | |
+| t46 | two-scene, strict guard | 7.36 | -51.68 | -92.14 | +299 | RESTORE (rc 6) |
+Setup cost 3.2 ps vs 98 ps (old step) for +19.8 ps hold on t74. t46 not loosened: setup falls 2.7 ps, restored. NOTE: an adopter of the t74 override must set BOTH OT_HOLD2_* and OT_HOLD_AFTER_TT_SETUP_TOL_PS.
+Bench (tools/die_plan/bench_hold_twoscene.py): old FF-only buffers a negative-setup endpoint (TT -72.7 -> -129.9); new leaves it (-72.7) and still fixes hold on the positive-setup endpoint (cost: that negative-setup endpoint keeps its hold violation).
