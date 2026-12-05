@@ -61,6 +61,34 @@ merged-GDS sign-off) cut to M4-M9 / V3-V8, on the wires, vias and block pins of 
 router stacks NDR vias on different tracks (VIA78 on the M7 track, VIA89 on the M9 track): deck M8.L.1.  Patches only,
 routes unchanged.  HEAD rule windows: M8.L.1 13 / 6 / 3 -> 0 with 14 / 6 / 3 patches, no other class changed.
 
+## M8 / M9 deck corrections (HEAD-NDR 2026-12-05)
+
+Checked against the ASAP7 DRM (`asap7_pdk_r1p7/docs/asap7_drm_201207a.pdf`, 3.18, Tables 3.18.1 / 3.18.2 and Fig.
+3.18.1).  `die_deck.py` applies both corrections and also runs the uncorrected platform rules (`platform_upper` in
+`die_deck.json`).
+
+- `M8/M9.W.2-W.4`: the DRM asks width >= 60 / 80 / 120 nm for length 400-1200 / 1200-1800 / >= 1800 nm.  The platform
+  code tests `with_length(0..400)`, `(400..1200)`, `(1200..1800)`: one band short of its own messages; short 40 nm
+  metal is flagged and nothing >= 1800 nm is checked for 120 nm.
+- `M8/M9.S.4-S.8`: the platform code selects every polygon with an EDGE of length in the band, so a wire's run length
+  sets its spacing (any wire longer than 1 um would need 1 um).  Read that way S.1 (side-to-side 40 nm, both edges
+  >= 80 nm) and S.2 can never bind.  Fig. 3.18.1(b) labels the selecting dimension W1, drawn as the width of Fig.
+  3.18.1(a); the PDK tech LEF `SPACINGTABLE` of M8 / M9 is width-indexed (0.5 um only for width >= 0.5 um, 1 um for
+  width >= 1 um).  The deck now selects shapes by width (opening).  The table prose says "edges": this is a reading of
+  the figure and the LEF, not a foundry statement.
+
+Measured (HEAD R21, 8 stitched 600 um tiles x 8400-9600 y 12600-15000 um, 461 nets checked, 53 seam wires, 0 seam
+spacing violations; whole R21 die metal for the first row):
+
+| | platform M8/M9 | corrected M8/M9 | router DRC | fresh drt::check_drc (8 tiles) |
+|---|---|---|---|---|
+| whole die, 80 nm rule | 9,140 (11,313 all classes) | 37,278 (39,453 all classes) | - | - |
+| 8 tiles, 80 nm rule (route of record) | 680 | 1,522 | 3 | 4,691 |
+| 8 tiles, 3W rule `OT_DIECK_NDR3W` | 449 (270 M8.W.2, 179 S.7 / S.8) | 0 | 3 (M3 clock to obstruction) | 165 |
+
+Left in the region under the corrected deck: M4.S.5 106, M5.S.5 2 (112 / 2 before), V7.M8.AUX.2 (unsatisfiable).
+Die PG metal and block bodies are not in the deck layout.
+
 ## Router gcell speed
 
 600 um HEAD windows, 8 threads, windows of one row run side by side (user CPU, wall, peak memory); all end at router
@@ -112,12 +140,14 @@ over each cell (`die_plan/abstract_cutout.py`: die_trial `--cut-abstracts-under-
 
 `die_trial.reserve_rects` blocks 5 M8/M9 tracks along every planned die clock leg (2W2S wire + a shield each side).
 Those pieces are not metal and no net may cross them, the clock net included, so `full` and the windows replace them by
-a real non-default rule `OT_DIECK_NDR` on every die clock net (every signal net with a terminal on a `ck_*` cell):
+a real non-default rule `OT_DIECK_NDR3W` on every die clock net (every signal net with a terminal on a `ck_*` cell) and
+on every other signal net whose guides use M8 / M9 (reset, landing signals).  A checkpoint that carries the 80 nm
+`OT_DIECK_NDR` of before 2026-12-05 gets it replaced at load:
 
 | `--clock-ndr` | M8 / M9 width, spacing (ASAP7) | meaning |
 |---|---|---|
-| `footprint` (default) | 0.08, 0.16 um | 2W; spacing to the edge of the 5-track reservation (shields are not drawn) |
-| `0.08` | 0.08, 0.08 um | 2W2S only: for a die that draws its shields |
+| `footprint` (default) | 0.12, 0.14 um | 3W (M8.W.4); spacing to the edge of the 5-track reservation (shields are not drawn) |
+| `0.12` | 0.12, 0.12 um | 3W with the M8.S.6 minimum spacing: for a die that draws its shields |
 | `none` | - | no rule (the 2026-11-30 routes; A/B only) |
 
 Vias landing on M8/M9 get copies of VIA78 / VIA89 as wide as the wire (`addUseVia`), and the clock's own M8/M9 die

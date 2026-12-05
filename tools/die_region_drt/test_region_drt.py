@@ -70,8 +70,8 @@ class FullDieRoute(unittest.TestCase):
 class ClockRule(unittest.TestCase):
     def test_rule_is_the_kit_footprint(self):
         # ASAP7 M8/M9: minimum width 40, pitch 80 dbu -> 2W = 80, spacing to the 5-track footprint edge = 160
-        self.assertEqual(r.ndr_rule(40, 80), (80, 160))
-        self.assertEqual(r.ndr_rule(40, 80, 80), (80, 80))
+        self.assertEqual(r.ndr_rule(40, 80), (120, 140))
+        self.assertEqual(r.ndr_rule(40, 80, 80), (120, 80))
         kit = (Path(r.__file__).resolve().parent.parent / 'die_plan' / 'die_trial.py').read_text()
         self.assertEqual(int(re.search(r'(?m)^NDR_TRACKS = (\d+)', kit).group(1)), r.NDR_TRACKS)
 
@@ -82,7 +82,7 @@ class ClockRule(unittest.TestCase):
         self.assertLess(t.index('create_ndr -name OT_DIECK_NDR'), t.index('catch {global_route'))
         self.assertGreater(t.index('create_ndr'), t.index('M8 0.4'))
         self.assertIn('odb::dbObstruction_destroy', t)
-        self.assertIn('(5 * [$L getPitch] - 2 * [$L getWidth]) / 2.0', t)
+        self.assertIn('(5 * [$L getPitch] - 3 * [$L getWidth]) / 2.0', t)
         self.assertIn('0.08 * [$ot_blk getDbUnitsPerMicron]', r.ckpt_tcl(combo, '0.08'))
         self.assertNotIn('create_ndr', r.ckpt_tcl(combo, 'none'))
         with self.assertRaises(SystemExit):
@@ -101,11 +101,11 @@ class ClockRule(unittest.TestCase):
         self.assertEqual(r.box_gap((0, 0, 10, 10), (13, 14, 20, 20)), 5.0)
 
     def test_vias_and_window_terminals_follow_the_rule(self):
-        self.assertEqual(r.wide_via_box((-27, -20, 27, 20), 40), (-40, -40, 40, 40))
-        self.assertEqual(r.wide_via_box((-60, -20, 60, 20), 40), (-60, -40, 60, 40))
+        self.assertEqual(r.wide_via_box((-27, -20, 27, 20), 40), (-60, -60, 60, 60))
+        self.assertEqual(r.wide_via_box((-80, -20, 80, 20), 40), (-80, -60, 80, 60))
         # ASAP7 M8 / M9 min area 0.00752 um2: 0.080 wide metal needs 0.094 -> half length 48 dbu along the layer
-        self.assertEqual(r.wide_via_box((-27, -20, 27, 20), 40, 7520, True), (-48, -40, 48, 40))
-        self.assertEqual(r.wide_via_box((-20, -20, 20, 20), 40, 7520, False), (-40, -48, 40, 48))
+        self.assertEqual(r.wide_via_box((-27, -20, 27, 20), 40, 7520, True), (-60, -60, 60, 60))
+        self.assertEqual(r.wide_via_box((-20, -20, 20, 20), 40, 40000, False), (-60, -168, 60, 168))
         self.assertIn('[$l getArea]', r.ndr_tcl())
         self.assertIn('if {"$base/[$l getName]" eq "VIA89/M8"}', r.ndr_tcl())
         with self.assertRaises(SystemExit):          # 47-mm via metal: area scaled by dbu^2 twice (2026-12-01)
@@ -118,8 +118,8 @@ class ClockRule(unittest.TestCase):
         self.assertLess(t.index('addUseVia'), t.index('setNonDefaultRule'))
 
     def test_clock_tap_ports_take_the_rule_width(self):
-        self.assertEqual(r.widened_pin_box((380, 880, 420, 1200), 40), (360, 880, 440, 1200))
-        self.assertEqual(r.widened_pin_box((0, 0, 80, 320), 40), (0, 0, 80, 320))
+        self.assertEqual(r.widened_pin_box((380, 880, 420, 1200), 40), (340, 880, 460, 1200))
+        self.assertEqual(r.widened_pin_box((0, 0, 80, 320), 40), (-20, 0, 100, 320))
         self.assertIn('ports_widened=$ot_wide', r.ndr_tcl())
 
     def test_grt_layer_range_decides_whether_the_clock_layers_are_accounted(self):

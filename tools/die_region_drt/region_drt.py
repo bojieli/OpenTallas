@@ -309,7 +309,11 @@ def drop_clock_reservations(odb, block):
 # footprint: width = 2 x LEF minimum, spacing = (NDR_TRACKS x pitch - width) / 2 = the distance from the wire edge to the
 # edge of die_trial.reserve_rects (ASAP7 M8/M9: width 0.08, spacing 0.16 um).  "0.08" (2S alone) is for a die that draws
 # its shields.  "none" routes the clock without a rule (the 2026-11-30 behaviour, for A/B only).
-NDR_NAME = 'OT_DIECK_NDR'
+NDR_NAME = 'OT_DIECK_NDR3W'
+NDR_OLD = ('OT_DIECK_NDR',)            # the 2W (80 nm) rule of checkpoints before 12-05: replaced
+# HEAD-NDR 12-05: M8.W.4 (DRM Table 3.18.1) asks 120 nm on any M8 / M9 wire of length >= 1800 nm: 3 x LEF minimum.  The
+# footprint stays 5 tracks, so the spacing becomes 140 nm (>= 120 nm, M8.S.6 for a 120 nm wire).
+NDR_WIDTH_X = 3
 NDR_TRACKS = 5
 NDR_LAYERS = ('M8', 'M9')
 NDR_VIAS = ('VIA78', 'VIA89')          # default vias that land on an NDR layer: widened copies go into the rule
@@ -318,7 +322,7 @@ NDR_LONG_METAL = ('VIA89', 'M8')       # the one via metal made long enough for 
 
 def ndr_rule(width_min, pitch, spec='footprint'):
     """(width, spacing) of the die clock rule in the units of the inputs; spec = 'footprint' or a spacing"""
-    w = 2 * width_min
+    w = NDR_WIDTH_X * width_min
     return w, ((NDR_TRACKS * pitch - w) / 2 if spec == 'footprint' else float(spec))
 
 
@@ -327,7 +331,7 @@ def ndr_tcl(spec='footprint'):
     global route sees the same database as detailed route (a net that already carries a rule keeps it).  HEAD 2026-12-01:
     zero overflow, and the guides are byte-identical with and without this (README), so a track charge for the rule in the
     global route is not shown."""
-    s = '(%d * [$L getPitch] - 2 * [$L getWidth]) / 2.0' % NDR_TRACKS if spec == 'footprint' else \
+    s = '(%d * [$L getPitch] - %d * [$L getWidth]) / 2.0' % (NDR_TRACKS, NDR_WIDTH_X) if spec == 'footprint' else \
         '%g * [$ot_blk getDbUnitsPerMicron]' % float(spec)
     return r"""# die clock non-default rule (tools/die_region_drt)
 set ot_blk [ord::get_db_block]
@@ -345,7 +349,7 @@ if {[dict size $ot_ck]} {
   set ot_w {}; set ot_s {}
   foreach l {%LAYERS%} {
     set L [[ord::get_db_tech] findLayer $l]
-    lappend ot_w $l [expr {2 * [$L getWidth] / $ot_dbu}]
+    lappend ot_w $l [expr {%X% * [$L getWidth] / $ot_dbu}]
     lappend ot_s $l [expr {%SPACE% / $ot_dbu}]
   }
   create_ndr -name %NAME% -width $ot_w -spacing $ot_s
@@ -361,7 +365,7 @@ if {[dict size $ot_ck]} {
       set x0 [$q xMin]; set y0 [$q yMin]; set x1 [$q xMax]; set y1 [$q yMax]
       if {[$l getName] in {%LAYERS%}} {
         # half width h across; %LONG% also gets the length (along M8) at which that metal meets M8 min area on its own
-        set h [$l getWidth]; set ax $h; set ay $h
+        set h [expr {%X% * [$l getWidth] / 2}]; set ax $h; set ay $h
         if {"$base/[$l getName]" eq "%LONG%"} {
           # dbTechLayer getArea is in database units squared (ASAP7 M8: 7520), not um2
           set ax [expr {max(int(ceil([$l getArea] / (4.0 * $h) / 4.0)) * 4, $h)}]
@@ -386,7 +390,7 @@ if {[dict size $ot_ck]} {
       foreach bp [$bt getBPins] {
         set boxes {}; set grow 0
         foreach bx [$bp getBoxes] {
-          set l [$bx getTechLayer]; set ln [$l getName]; set h [$l getWidth]
+          set l [$bx getTechLayer]; set ln [$l getName]; set h [expr {%X% * [$l getWidth] / 2}]
           set x0 [$bx xMin]; set y0 [$bx yMin]; set x1 [$bx xMax]; set y1 [$bx yMax]
           if {$ln in {%LAYERS%}} {
             if {$x1 - $x0 < 2 * $h} { set c [expr {($x0 + $x1) / 2}]; set x0 [expr {$c - $h}]; set x1 [expr {$c + $h}]; set grow 1 }
@@ -414,7 +418,7 @@ if {[dict size $ot_ck]} {
 }
 """.replace('%LAYERS%', ' '.join(NDR_LAYERS)).replace('%SPACE%', s).replace('%NAME%', NDR_NAME) \
         .replace('%VIAS%', ' '.join(NDR_VIAS)) \
-        .replace('%LONG%', '/'.join(NDR_LONG_METAL))
+        .replace('%LONG%', '/'.join(NDR_LONG_METAL)).replace('%X%', str(NDR_WIDTH_X))
 
 
 def wide_via_box(box, layer_width, min_area=0.0, horizontal=True):
@@ -422,7 +426,7 @@ def wide_via_box(box, layer_width, min_area=0.0, horizontal=True):
     layer_width) across and, along the preferred direction, to the length at which it meets min_area (dbu^2) on its own.
     Shorter metal makes TritonRoute add a min-area patch at the layer's DEFAULT width, a 0.5-width step against the wide
     wire (Min Step on both edges; HEAD window 15552,16200, 2026-12-01)."""
-    h = layer_width
+    h = NDR_WIDTH_X * layer_width // 2
     a = max(h, -(-min_area // (4 * h) // 4) * 4)
     if a > 8 * h:
         raise SystemExit(f'DRD_FAIL: min-area via metal half length {a} for width {2 * h} (area in the wrong unit?)')
@@ -450,12 +454,13 @@ def add_wide_vias(odb, tech, rule):
 
 
 def widened_pin_box(box, layer_width):
-    """a pin box (x0, y0, x1, y1) on an NDR layer made at least the rule width (2 x layer_width) in both directions"""
-    out = list(box)
+    """a pin box (x0, y0, x1, y1) on an NDR layer made at least the rule width (NDR_WIDTH_X x layer_width) in both
+    directions"""
+    out, w = list(box), NDR_WIDTH_X * layer_width
     for a, b in ((0, 2), (1, 3)):
-        if out[b] - out[a] < 2 * layer_width:
+        if out[b] - out[a] < w:
             c = (out[a] + out[b]) // 2
-            out[a], out[b] = c - layer_width, c + layer_width
+            out[a], out[b] = c - w // 2, c - w // 2 + w
     return tuple(out)
 
 
@@ -497,18 +502,39 @@ def die_clock_nets(block):
     return out
 
 
+def upper_metal_nets(block):
+    """{name: net} of every signal net whose global-route guides use an NDR layer (reset, landing signals): the M8 / M9
+    width rules hold for them as for the clock"""
+    out = {}
+    for n in block.getNets():
+        if n.isSpecial() or n.getSigType() in ('POWER', 'GROUND'):
+            continue
+        if any(g.getLayer().getName() in NDR_LAYERS for g in n.getGuides()):
+            out[n.getName()] = n
+    return out
+
+
 def apply_clock_ndr(odb, block, tech, spec='footprint'):
     """the same rule in the database (checkpoints written without ndr_tcl; a net that has a rule keeps it)"""
     nets = die_clock_nets(block)
-    st = dict(rule=NDR_NAME if spec != 'none' else None, clock_nets=len(nets), assigned=0, kept_own_rule=0,
-              ports_widened=0)
-    if not nets or spec == 'none':
+    st = dict(rule=NDR_NAME if spec != 'none' else None, clock_nets=len(nets), upper_signal_nets=0, assigned=0,
+              replaced_old=0, kept_own_rule=0, ports_widened=0)
+    if spec == 'none':
+        return st
+    for k, n in upper_metal_nets(block).items():
+        if k not in nets:
+            nets[k] = n
+            st['upper_signal_nets'] += 1
+    if not nets:
         return st
     rule = block.findNonDefaultRule(NDR_NAME)
     for n in nets.values():
-        if n.getNonDefaultRule() is not None:
-            st['kept_own_rule'] += 1
-            continue
+        own = n.getNonDefaultRule()
+        if own is not None:
+            if own.getName() not in NDR_OLD:
+                st['kept_own_rule'] += 1
+                continue
+            st['replaced_old'] += 1
         if rule is None:
             rule = odb.dbTechNonDefaultRule.create(block, NDR_NAME)
             for lay in tech.getLayers():
@@ -2071,7 +2097,7 @@ def compare(a):
     print(json.dumps({k: out[k] for k in ('drc_total', 'drt_iterations', 'wirelength', 'vias', 'layer_contract', 'sta', 'net_cap')}, indent=1))
 
 
-NDR_HELP = ('die clock non-default rule: footprint (2W, spacing to the edge of the 5-track reservation), a spacing in '
+NDR_HELP = ('die clock non-default rule: footprint (3W, spacing to the edge of the 5-track reservation), a spacing in '
             'um (2W), or none')
 
 

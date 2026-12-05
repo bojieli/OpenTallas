@@ -87,3 +87,37 @@ def test_platform_deck_matched_via_clean_mismatch_flagged(tmp_path):
 
 def test_unsatisfiable_rules_reported_apart():
     assert D.split_markers({'V7.M8.AUX.2': 3, 'M8.S.8': 2}) == ({'M8.S.8': 2}, {'V7.M8.AUX.2': 3})
+
+
+UPPER = ''.join(f'm8.width({w}.nm, projection).edges.with_length({b}).output("M8.W.{k}", "x")\n'
+                for k, w, b in ((2, 60, '0..400.nm'), (3, 80, '400.nm..1200.nm'), (4, 120, '1200.nm..1800.nm'))) + \
+    'm9.space(1000.nm, projection).polygons.interacting(m9.edges.with_length(1000.nm..100.mm)).output("M9.S.8", "x")\n'
+
+
+def test_upper_metal_corrections_and_platform_form(tmp_path):
+    deck = DECK.replace('###   PAD', '###   M9\n' + UPPER + '###   PAD')
+    out = _cut(tmp_path, deck).stdout
+    assert 'with_length(400.nm..1200.nm).output("M8.W.2"' in out and 'with_length(1800.nm..100.mm).output("M8.W.4"' in out
+    assert 'interacting(m9.sized(-499.nm).sized(499.nm)).output("M9.S.8"' in out
+    raw = subprocess.run(['awk', '-v', 'upper=0', '-f', str(tmp_path / 'a.awk'), str(tmp_path / 'deck')],
+                         capture_output=True, text=True).stdout
+    assert UPPER in raw
+
+
+@pytest.mark.skipif(not (shutil.which('klayout') and PLATFORM_DECK.exists()), reason='needs klayout + ASAP7 platform deck')
+def test_platform_deck_upper_metal_synthetic(tmp_path):
+    """long 120 nm wires 120 apart are clean; a long 80 nm wire is M8.W.4; a 1 um strap needs 1 um"""
+    r = _cut(tmp_path, PLATFORM_DECK.read_text())
+    assert r.returncode == 0, r.stderr
+    (tmp_path / 'd.lydrc').write_text(r.stdout)
+    for name, boxes, want in (('clean', [(0, 0, 5000, 120), (0, 240, 5000, 360)], set()),
+                              ('narrow', [(0, 0, 5000, 80)], {'M8.W.4'}),
+                              ('close', [(0, 0, 5000, 120), (0, 220, 5000, 340)], {'M8.S.6'}),
+                              ('strap', [(0, 0, 5000, 1200), (0, 1800, 5000, 1920)], {'M8.S.8'})):
+        (tmp_path / 'm.py').write_text("import pya\nly = pya.Layout(); ly.dbu = 0.001; t = ly.create_cell('t')\n" +
+                                       ''.join(f"t.shapes(ly.layer(80, 0)).insert(pya.Box(*{b}))\n" for b in boxes) +
+                                       "ly.write(out)\n")
+        subprocess.run(['klayout', '-b', '-r', str(tmp_path / 'm.py'), '-rd', f'out={tmp_path}/{name}.gds'], check=True)
+        subprocess.run(['klayout', '-b', '-r', str(tmp_path / 'd.lydrc'), '-rd', f'in_gds={tmp_path}/{name}.gds',
+                        '-rd', f'report_file={tmp_path}/{name}.lyrdb'], check=True, capture_output=True)
+        assert set(D.markers(tmp_path / f'{name}.lyrdb')) == want, name
