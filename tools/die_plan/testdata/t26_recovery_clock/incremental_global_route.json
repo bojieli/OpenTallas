@@ -1,0 +1,30 @@
+{
+  "host": "epyc13",
+  "arm": "/srv/opentallas-scratch2/claude/CODEX-H2/route3",
+  "stage": "global route, estimated RC",
+  "period_ps": 833,
+  "constraints": "kit sign-off session with nominal pin capacitance, golden SDC, pin-flop-mean vclk rebind and per-port delay overlays",
+  "corners": {
+    "tt": {
+      "worst_pair": [
+        "u_bound.u_u_vp_u_wv.genblk1.g_line.line[38]$_DFF_PN0_/QN",
+        "u_bound.g_u_vp_driver_hw_d_q[104]$_DFF_P_/D",
+        "-25.712543"
+      ],
+      "vclk_ps": 445.470372,
+      "samples": 5087,
+      "pair_report_sha256": "91ac6be22000fe3a1706dd916f02cd2273c892d6acae0eee4e59c2b5f8b1f168"
+    },
+    "ff": {
+      "worst_pair": [
+        "arst_n",
+        "u_bound.u_rst_in/q$_DFF_P_/D",
+        "-13.399393"
+      ],
+      "vclk_ps": 346.137854,
+      "samples": 5087,
+      "pair_report_sha256": "c7ce13969d292eeff3fe5a1b17d66e2c9cd40aa4637e3fa5aa623f7a2f491553",
+      "negative_pairs": 1
+    }
+  }
+}
