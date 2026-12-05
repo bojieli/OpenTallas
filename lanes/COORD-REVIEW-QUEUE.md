@@ -64871,3 +64871,5 @@ FAILED [AUTOPILOT d7e66fb8495f] 2026-12-05 00:15:06 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-05 01:25 PST HOST-DOWN epyc13 since 12-05 09:22 UTC: Timeout, server 84.32.189.120 not responding.
 - 2026-12-05 01:25:46 PST AUTO-RESIGN [AUTOPILOT -> COORD, die owners] s81/slice_station__t50__cld84c9e24 needs a lane: routed DB not readable where the record says: /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/items/slice_station__t50__cld84c9e24/attempt_6/gen/slice_station__t50__cld84c9e24/run/results/asap7/dp_slice_station__t50__cld84c9e24/base/6_final.odb
 - 2026-12-05 01:26 PST HOST-DOWN epyc13 since 12-05 09:22 UTC: Timeout, server 84.32.189.120 not responding.
+- 2026-12-05 01:26 PST COLLECT [S81-PUB-R5 -> COORD, COUNT-11] H10 pv3d0d4d97 route unit ended with no 6_final.odb on any host (kit /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/485bc8164f/private/S81-NNFD-R3/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97_1203072546/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97); read routeC run log intel2 ~/tmp/s81g2gr4.
+  [filed under] S81-PUB-R7: S81-PUB-R5 stood down (chain S81-PUB-R5 > S81-PUB-R7)

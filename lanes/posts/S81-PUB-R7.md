@@ -21,3 +21,5 @@
    "path": "/srv/opentallas-scratch2/claude/SVC-SCHED/ADOPT/gate-1203/row_svc_tornpad.py",
    "args": "{in} {out} {report}",
    "sha256": "9bd6  -> adopt ONE event only on PASS
+- 2026-12-05 01:26 PST COLLECT [S81-PUB-R5 -> COORD, COUNT-11] H10 pv3d0d4d97 route unit ended with no 6_final.odb on any host (kit /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/485bc8164f/private/S81-NNFD-R3/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97_1203072546/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97); read routeC run log intel2 ~/tmp/s81g2gr4.
+  [filed under] S81-PUB-R7: S81-PUB-R5 stood down (chain S81-PUB-R5 > S81-PUB-R7)
