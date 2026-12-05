@@ -1,0 +1,10 @@
+OT_TAP_CORE u_bound.u_u_e13e.u_view/clk_c2 tap clk_c0 pin 13 + internal 435 = effective 448 ps (target 450, window 20) OK
+OT_TAP_CORE u_bound.u_u_e13e.u_view/clk_c0 tap clk_c1 pin 219 + internal 243 = effective 463 ps (target 450, window 20) OK
+OT_TAP_CORE u_bound.u_u_e13e.u_view/clk_c1 tap clk_c2 pin 219 + internal 243 = effective 462 ps (target 450, window 20) OK
+OT_TAP_CORE u_bound.u_u_e13w.u_view/clk_c2 tap clk_c3 pin 26 + internal 435 = effective 461 ps (target 450, window 20) OK
+OT_TAP_CORE u_bound.u_u_e13w.u_view/clk_c0 tap clk_c4 pin 216 + internal 243 = effective 460 ps (target 450, window 20) OK
+OT_TAP_CORE u_bound.u_u_e13w.u_view/clk_c1 tap clk_c5 pin 216 + internal 243 = effective 460 ps (target 450, window 20) OK
+OT_TAP_BALANCE done: 977 delay cells; tap mean insertion 405..469 ps (spread 63, target 450); empty taps 0 
+CODEX_CLOCK clknet_2_2_0_clk_t13 -> codex_io_e_launch_clock -> u_bound.u_u_e13/io_e
+OT_PG_BOUND cts_post pg_terms=453488 open=0
+OT_CTS_POST_TIMING setup_ws 69.13 setup_tns 0.0 hold_ws -49.33 hold_tns -21783.1 (after POST_CTS hooks; 4_cts_final.rpt is pre-hook)
