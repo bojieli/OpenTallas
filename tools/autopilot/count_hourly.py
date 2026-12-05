@@ -10,6 +10,8 @@ Otherwise release_tree_plan.py --force.  A scan that fails or leaves the cache u
 systemctl and the journal show it; a gap in the file stays a true gap.  The row has the same shape as the hand rows, with
 'auto' at the end; an hour already holding the same counts gets no new row.  Reads only; it credits nothing.
 """
+from collections import defaultdict, deque
+
 import fcntl
 import gzip
 import json
@@ -174,6 +176,28 @@ def revoked_index_units(coord, index_lines, ledger=None):
     return out
 
 
+def bound_child_ids(record):
+    """Exact ODB and sign-off IDs seen by either parent corner."""
+    for binding in (record.get("child_odb_bindings") or {}).values():
+        for views in binding.get("corners", {}).values():
+            for view in views:
+                for key in ("odb_sha256", "signoff_sha256"):
+                    if view.get(key):
+                        yield view[key]
+
+
+def held_parent_ids(parents, blocked):
+    """Follow child-to-parent edges, including grandparents and repeated instances."""
+    held = set()
+    queue = deque(blocked)
+    while queue:
+        for parent in parents.get(queue.popleft(), ()):
+            if parent not in held:
+                held.add(parent)
+                queue.append(parent)
+    return held
+
+
 def archived_index_rows(index_json, honour_holds=True):
     try:
         a = json.loads(Path(index_json).read_text())
@@ -190,8 +214,15 @@ def archived_index_rows(index_json, honour_holds=True):
     # "INDEX:<die>/<element>/" merged-DRC holds name no host directory: resolved to the ODBs measured FAIL under them
     indexed = merged_drc_gate.index_held(Path(COORD) / "lanes" / "COUNT-DO-NOT-COUNT.tsv",
                                          Path(COORD) / merged_drc_gate.VERDICTS) if honour_holds else set()
+    candidates = []
+    parents = defaultdict(set)
+    blocked = set(indexed) | set(held) | set(revoked)
+    for _, _, record_id, odb_sha in gone:
+        blocked.update(v for v in (record_id, odb_sha) if v)
     for ln in lines[1:]:
         row = dict(zip(head, ln.split("\t")))
+        if row.get("record") in held and row.get("sha256"):
+            blocked.add(row["sha256"])
         if row.get("record") in held:
             continue
         if row.get("sha256") in indexed or (row.get("record") and row.get("record") in indexed):
@@ -202,12 +233,20 @@ def archived_index_rows(index_json, honour_holds=True):
             continue
         if not row.get("status", "").startswith(("ARCHIVED", "RTX-FULL-AGI-META")):
             continue
+        record = index_record(a, row)
+        if blocked and isinstance(record, dict):
+            for child in bound_child_ids(record):
+                parents[child].update(v for v in (row.get("record"), row.get("sha256")) if v)
         if not index_record_counts(a, row):
             continue
-        if (merged_drc_gate.mgd_needed(index_record(a, row))
+        if (merged_drc_gate.mgd_needed(record)
                 and not merged_drc_gate.passed((row.get("sha256"), row.get("record")), done)):
             continue
-        yield row
+        candidates.append(row)
+    inherited = held_parent_ids(parents, blocked) if blocked else set()
+    for row in candidates:
+        if row.get("record") not in inherited and row.get("sha256") not in inherited:
+            yield row
 
 
 def index_rows(index_json):
