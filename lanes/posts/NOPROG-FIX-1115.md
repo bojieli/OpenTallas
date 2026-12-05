@@ -1562,3 +1562,6 @@
   NO-PROGRESS epyc8 kv3_hg_v1p5 tt_setup_repair_grt stage 13.2 h job 33.0 h: no new meaningful log line for 12.0 h; last: [WARNING GRT-0304] Fail to restore routing segments from guides for net net522204. The following pin
   NO-PROGRESS epyc10 work signoff stage 1.6 h job 1.6 h: empty log, cpu idle (hung)
   NO-PROGRESS epyc10 work signoff stage 1.6 h job 1.6 h: empty log, cpu idle (hung)
+- 2026-12-05 04:22 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-05 04:22 PST: 132 running jobs, PROGRESSING 121, PLATEAU 6, SLOW 3, NO-PROGRESS 2 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc9 s81_c085 drt stage 80.3 h job 80.3 h: no new meaningful log line for 20.0 h; last: elapsed time = 62:18:16, memory = 116649.23 (MB).
+  NO-PROGRESS epyc8 kv3_hg_v1p5 tt_setup_repair_grt stage 14.2 h job 34.0 h: no new meaningful log line for 13.0 h; last: [WARNING GRT-0304] Fail to restore routing segments from guides for net net522204. The following pin
