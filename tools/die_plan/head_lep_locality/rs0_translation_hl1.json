@@ -1,0 +1,98 @@
+{
+  "geometry_sha256": {
+    "R": "89c29a9442334f9b097955cd6d113bf902abed22766feeeb4121017e243373fd",
+    "H": "dccc1bf21fb89ee8c96ed51c9c2ee8b03887814c681b40643dc559fa7ff8a8d5"
+  },
+  "result": {
+    "R": {
+      "arcs": 2233,
+      "baseline": {
+        "max_um": 1007.424,
+        "over_405": 1675,
+        "over_580": 964
+      },
+      "minimax_offset_um": 492.453,
+      "translated": {
+        "max_um": 514.971,
+        "over_405": 219,
+        "over_580": 0
+      },
+      "limiting_arcs": [
+        [
+          372.924,
+          634.5,
+          "R",
+          "u_bin_i_rs0_p/q\\[36\\]$_DFF_P_",
+          "u_rg0.u_txl.g_tx\\[0\\].g_safe_write.u_m.g_slice\\[35\\].g_wpipe.addr_r2\\[8\\]$_DFF_PN0_"
+        ],
+        [
+          6.588000000000079,
+          -15.930000000000007,
+          "R",
+          "u_bin_i_rs0_p/q\\[0\\]$_DFF_P_",
+          "u_rg0.u_txl.g_tx\\[0\\].g_txi.g_s\\[0\\].u_st/v_o\\[10\\]$_DFF_PN0_"
+        ]
+      ]
+    },
+    "H": {
+      "arcs": 110,
+      "baseline": {
+        "max_um": 702.27,
+        "over_405": 65,
+        "over_580": 30
+      },
+      "minimax_offset_um": 236.979,
+      "translated": {
+        "max_um": 465.291,
+        "over_405": 29,
+        "over_580": 0
+      },
+      "limiting_arcs": [
+        [
+          68.58,
+          633.69,
+          "H",
+          "u_bout_o_rs0_p/q\\[68\\]$_DFF_P_",
+          "u_core.u.u_lep.u.genblk1.g_reset_mapped.u_rstr.g_local\\[420\\].local_r$_DFF_PN0_"
+        ],
+        [
+          160.27200000000002,
+          -68.03999999999999,
+          "H",
+          "u_bout_o_rs0_p/q\\[21\\]$_DFF_P_",
+          "u_core.u.u_lep.u.genblk1.g_reset_mapped.u_rstr.g_local\\[373\\].local_r$_DFF_PN0_"
+        ]
+      ]
+    },
+    "joint": {
+      "arcs": 2343,
+      "baseline": {
+        "max_um": 1007.424,
+        "over_405": 1740,
+        "over_580": 994
+      },
+      "minimax_offset_um": 389.556,
+      "translated": {
+        "max_um": 617.868,
+        "over_405": 468,
+        "over_580": 62
+      },
+      "limiting_arcs": [
+        [
+          372.924,
+          634.5,
+          "R",
+          "u_bin_i_rs0_p/q\\[36\\]$_DFF_P_",
+          "u_rg0.u_txl.g_tx\\[0\\].g_safe_write.u_m.g_slice\\[35\\].g_wpipe.addr_r2\\[8\\]$_DFF_PN0_"
+        ],
+        [
+          160.27200000000002,
+          -68.03999999999999,
+          "H",
+          "u_bout_o_rs0_p/q\\[21\\]$_DFF_P_",
+          "u_core.u.u_lep.u.genblk1.g_reset_mapped.u_rstr.g_local\\[373\\].local_r$_DFF_PN0_"
+        ]
+      ]
+    }
+  }
+}
