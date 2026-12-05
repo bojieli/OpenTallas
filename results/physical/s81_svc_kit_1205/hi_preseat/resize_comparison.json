@@ -1,0 +1,112 @@
+{
+  "svc_hi_dsdv_svc_rs__t1": {
+    "historical_resized": {
+      "metric": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/formg2esvcrows_1201/private/S81-SVC/svc_hi_dsdv_svc_rs__t1_1201120804/gen/svc_hi_dsdv_svc_rs__t1/run/logs/asap7/dp_svc_hi_dsdv_svc_rs__t1/base/3_4_place_resized.json",
+      "sha256": "86a9eb79725879ca4a1ef147010343d90c8c142658107a514a4a02c0bc086799",
+      "values": {
+        "placeopt__timing__setup__tns": -17633300.0,
+        "placeopt__timing__setup__ws": -1756.78,
+        "placeopt__design__instance__area": 1835090.0,
+        "placeopt__design__instance__count__stdcell": 782971
+      },
+      "inserted_buffers": 274270,
+      "nets_buffered": 55908
+    },
+    "nominal_resized": {
+      "metric": "/dev/shm/CODEX-Z/fallback/t1/kit/run/logs/asap7/dp_svc_hi_dsdv_svc_rs__t1/base/3_4_place_resized.json",
+      "sha256": "48303162ff6b1196335b291b4cbed3dffbe6fcf6470720c5260166f77402b097",
+      "values": {
+        "placeopt__timing__setup__tns": -33725200.0,
+        "placeopt__timing__setup__ws": -5623.11,
+        "placeopt__design__instance__area": 1816130.0,
+        "placeopt__design__instance__count__stdcell": 679873
+      },
+      "inserted_buffers": 171172,
+      "nets_buffered": 42455
+    },
+    "nominal_preseated": {
+      "metric": "/dev/shm/CODEX-Z/fallback/nominal-seat-t1/gen/svc_hi_dsdv_svc_rs__t1/run/logs/asap7/dp_svc_hi_dsdv_svc_rs__t1/base/3_5_place_dp.json",
+      "sha256": "4ed7c2618a43aa83f190a8de24319aff9a701d522d7e60a4ecc20b8668df88d6",
+      "values": {
+        "detailedplace__design__violations": 0,
+        "detailedplace__timing__setup__tns": -61199800.0,
+        "detailedplace__timing__setup__ws": -6200.75,
+        "detailedplace__design__instance__area": 1816130.0,
+        "detailedplace__design__instance__count__stdcell": 679873
+      },
+      "calibrated_placement_TT_ps": -6200.75,
+      "calibrated_evidence": "/dev/shm/CODEX-Z/fallback/nominal-seat-t1/detailed_place.log",
+      "station_report": "/dev/shm/CODEX-Z/fallback/nominal-seat-t1/gen/svc_hi_dsdv_svc_rs__t1/run/results/asap7/dp_svc_hi_dsdv_svc_rs__t1/base/stn_reach_check.json",
+      "station_sha256": "a44f9fe2880eac52782e32e45e17052929f360aa669e3476f58e097387b01f77",
+      "native_report_agrees": true
+    },
+    "original_preseated": {
+      "metric": "/dev/shm/CODEX-Z/hi/seat-t1/gen/svc_hi_dsdv_svc_rs__t1/run/logs/asap7/dp_svc_hi_dsdv_svc_rs__t1/base/3_5_place_dp.json",
+      "sha256": "d887261efd2b0961f197461942ee5ae7a3c4f17f0a5c584d295ab2a611c08f97",
+      "values": {
+        "detailedplace__design__violations": 0,
+        "detailedplace__timing__setup__tns": -54068900.0,
+        "detailedplace__timing__setup__ws": -5245.63,
+        "detailedplace__design__instance__area": 1835090.0,
+        "detailedplace__design__instance__count__stdcell": 782971
+      },
+      "calibrated_placement_TT_ps": -4791.73,
+      "calibrated_evidence": "/dev/shm/CODEX-Z/hi/seat-t1/calibrated-explicit.log"
+    }
+  },
+  "svc_hi_dsdv_svc_rs__t6": {
+    "historical_resized": {
+      "metric": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/formg2esvcrows_1201/private/S81-SVC/svc_hi_dsdv_svc_rs__t6_1201120833/gen/svc_hi_dsdv_svc_rs__t6/run/logs/asap7/dp_svc_hi_dsdv_svc_rs__t6/base/3_4_place_resized.json",
+      "sha256": "12155617c295226f90d382e8ee07d523af640cd2f6c7858d9545e23730e1f99c",
+      "values": {
+        "placeopt__timing__setup__tns": -13374800.0,
+        "placeopt__timing__setup__ws": -1963.46,
+        "placeopt__design__instance__area": 1839520.0,
+        "placeopt__design__instance__count__stdcell": 806651
+      },
+      "inserted_buffers": 262266,
+      "nets_buffered": 46497
+    },
+    "nominal_resized": {
+      "metric": "/dev/shm/CODEX-Z/fallback/t6/kit/run/logs/asap7/dp_svc_hi_dsdv_svc_rs__t6/base/3_4_place_resized.json",
+      "sha256": "832a415cc6b4ea384e299b48468152b955179cf9c5b922a45cc7366697afa73d",
+      "values": {
+        "placeopt__timing__setup__tns": -22341800.0,
+        "placeopt__timing__setup__ws": -2510.47,
+        "placeopt__design__instance__area": 1822170.0,
+        "placeopt__design__instance__count__stdcell": 710931
+      },
+      "inserted_buffers": 166546,
+      "nets_buffered": 38321
+    },
+    "nominal_preseated": {
+      "metric": "/dev/shm/CODEX-Z/fallback/nominal-seat-t6/gen/svc_hi_dsdv_svc_rs__t6/run/logs/asap7/dp_svc_hi_dsdv_svc_rs__t6/base/3_5_place_dp.json",
+      "sha256": "b82aa526ed7ed40c930c0525b8da468e23f21ee19e492173279a80406e31cfa3",
+      "values": {
+        "detailedplace__design__violations": 0,
+        "detailedplace__timing__setup__tns": -41932400.0,
+        "detailedplace__timing__setup__ws": -5028.72,
+        "detailedplace__design__instance__area": 1822170.0,
+        "detailedplace__design__instance__count__stdcell": 710931
+      },
+      "calibrated_placement_TT_ps": -5028.72,
+      "calibrated_evidence": "/dev/shm/CODEX-Z/fallback/nominal-seat-t6/detailed_place.log",
+      "station_report": "/dev/shm/CODEX-Z/fallback/nominal-seat-t6/gen/svc_hi_dsdv_svc_rs__t6/run/results/asap7/dp_svc_hi_dsdv_svc_rs__t6/base/stn_reach_check.json",
+      "station_sha256": "19caa7a9eea33799e15ec73e3fb2204cb1d9b1ee9829b0eaa395fa86bce2a68b",
+      "native_report_agrees": true
+    },
+    "original_preseated": {
+      "metric": "/dev/shm/CODEX-Z/hi/seat-t6/gen/svc_hi_dsdv_svc_rs__t6/run/logs/asap7/dp_svc_hi_dsdv_svc_rs__t6/base/3_5_place_dp.json",
+      "sha256": "04a76ed20d4cb053823a5faa955d3e53ecf4450e1c5a2702efe94e434d0f0052",
+      "values": {
+        "detailedplace__design__violations": 0,
+        "detailedplace__timing__setup__tns": -32330000.0,
+        "detailedplace__timing__setup__ws": -6662.34,
+        "detailedplace__design__instance__area": 1839520.0,
+        "detailedplace__design__instance__count__stdcell": 806651
+      },
+      "calibrated_placement_TT_ps": -6112.2,
+      "calibrated_evidence": "/dev/shm/CODEX-Z/hi/seat-t6/calibrated-explicit.log"
+    }
+  }
+}

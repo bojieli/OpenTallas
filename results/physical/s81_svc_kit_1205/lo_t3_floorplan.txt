@@ -1,0 +1,14 @@
+PG_PIN_CHECK RESULT PASS pins=12164 bad_pins=0 cells=0 bad_cells=0 fixed_under_crossing=0 band_um=80 dbu=1000
+OT_PG_RAIL_CHECK rows 118602 bad 0 (no rail 0, rail without stack via 0, both edges same polarity 0) PASS 
+write_db /work/run/results/asap7/dp_svc_lo_dsdv_svc_rs__t3/base/2_4_floorplan_pdn.odb
+Elapsed time: 16:10.43[h:]min:sec. CPU time: user 844.13 sys 14.34 (88%). Peak memory: 7133120KB.
+2_4_floorplan_pdn         .odb          970           6965 9fa325a211273d6353a5
+99010fb5613c4af1722c336701af9592445b272db0ce694b5a7434380bfc9d85  /dev/shm/CODEX-Z/lo3/svc_lo_dsdv_svc_rs__t3/run/logs/asap7/dp_svc_lo_dsdv_svc_rs__t3/base/2_4_floorplan_pdn.log
+a699998b8c65a90cf28863d94df7cb2a2691b95131095ecbe2bdddd108de2aff  /dev/shm/CODEX-Z/lo3/svc_lo_dsdv_svc_rs__t3/run/logs/asap7/dp_svc_lo_dsdv_svc_rs__t3/base/2_4_floorplan_pdn.json
+{
+	"flow__warnings__count": 310,
+	"flow__errors__count": 0,
+	"flow__warnings__count:PDN-0110": 280,
+	"flow__warnings__count:STA-1212": 1001,
+	"flow__warnings__type_count": 2
+}
