@@ -1,5 +1,4 @@
 hour	launches	fail_pre_pr	fail_pre_pr_by_class	fail_in_pr	fail_in_pr_by_stage	passes	preflight_refused	breakers_open
-2026-12-02 22	56	10	6x INFRA[<id>]: infra (INFRA-VIEW-MISSING: the die-owner / counted child view is not on any host) @<id>: INFRA-VI; 3x INFRA[design:pipeline]: infra (unit stopped from outside / disk floor wait: no design result) @pipeline: Trace; 1x UNCLASSIFIED[design:<id>]: unclassified failure @<id> (see log): GEN_LINT FAIL issues N <id>=PASS <id>=PASS <i	18	11x place; 4x env_effect; 3x geom_run	46	0	
 2026-12-02 23	105	4	4x INFRA[<id>]: infra (INFRA-VIEW-MISSING: the die-owner / counted child view is not on any host) @<id>: INFRA-VI	4	3x place; 1x env_effect	95	0	
 2026-12-03 01	18	1	1x INFRA[<id>]: infra (INFRA-VIEW-MISSING: the die-owner / counted child view is not on any host) @<id>: INFRA-VI	5	3x place; 1x env_effect; 1x geom_run	2	0	
 2026-12-03 02	117	5	4x INFRA[<id>]: infra (INFRA-VIEW-MISSING: the die-owner / counted child view is not on any host) @<id>: INFRA-VI; 1x INFRA[design:pipeline]: infra (unit stopped from outside / disk floor wait: no design result) @pipeline: Trace	7	7x place	40	0	
@@ -44,8 +43,9 @@ hour	launches	fail_pre_pr	fail_pre_pr_by_class	fail_in_pr	fail_in_pr_by_stage	pa
 2026-12-04 19	2	0		0		2	0	
 2026-12-04 20	1	0		0		6	0	
 2026-12-04 21	2	0		0		1	0	
+2026-12-04 22	1	0		0		3	0	
 
-# SKEW 2026-12-04 22:07 closure of tools/die_plan/gen.py, tools/die_plan/gen_phys.py, tools/die_plan/bind.py = 427 modules vs origin/main
+# SKEW 2026-12-04 23:07 closure of tools/die_plan/gen.py, tools/die_plan/gen_phys.py, tools/die_plan/bind.py = 427 modules vs origin/main
 die	host	tree	n_differ_from_main	modules
 hbm	epyc7	/srv/opentallas-scratch2/claude/kw45/src_hbm_main_d6b0b70323	430	tools/die_bind_unread_manifest.py tools/die_plan/abstract_cutout.py tools/die_plan/abstract_detail.py tools/die_plan/abstract_exact.py tools/die_plan/abut_netlist.py tools/die_plan/added_tap_recentre.py tools/die_plan/adv_bitscycle.py tools/die_plan/adv_bus_channel.py tools/die_plan/adv_clk_land_obs.py tools/die_plan/adv_fence_geom.py tools/die_plan/adv_fpconv.py tools/die_plan/adv_fpconv2.py tools/die_plan/adv_ft_outside.py tools/die_plan/adv_geom_static.py tools/die_plan/adv_ist_price.py tools/die_plan/adv_phase_bind.py tools/die_plan/adv_reset_names.py tools/die_plan/adv_route_demand.py tools/die_plan/adv_seatgap.py tools/die_plan/adv_site_collide.py ...
 hbm	epyc2	/srv/opentallas-scratch2/claude/kw45/src_hbm_main_d6b0b70323	431	tools/die_bind_unread_manifest.py tools/die_plan/abstract_cutout.py tools/die_plan/abstract_detail.py tools/die_plan/abstract_exact.py tools/die_plan/abut_netlist.py tools/die_plan/added_tap_recentre.py tools/die_plan/adv_bitscycle.py tools/die_plan/adv_bus_channel.py tools/die_plan/adv_clk_land_obs.py tools/die_plan/adv_fence_geom.py tools/die_plan/adv_fpconv.py tools/die_plan/adv_fpconv2.py tools/die_plan/adv_ft_outside.py tools/die_plan/adv_geom_static.py tools/die_plan/adv_ist_price.py tools/die_plan/adv_phase_bind.py tools/die_plan/adv_reset_names.py tools/die_plan/adv_route_demand.py tools/die_plan/adv_seatgap.py tools/die_plan/adv_site_collide.py ...
@@ -131,7 +131,7 @@ epyc13	noprog_stage.py	SAME
 
 # OT-RUN-DRIFT installed backend vs origin/main tools/fleet/ot-run
 host	backend	state	differing_lines
-tolerant-swine	/srv/opentallas-scratch2/claude/rt/57af52deda21/tools/fleet/ot-run	SAME	0
+tolerant-swine	/srv/opentallas-scratch2/claude/rt/8663299e0c99/tools/fleet/ot-run	SAME	0
 
 # HOSTNAME-RESOLUTION (ot-run needs the host's own name to resolve; fix = append '127.0.1.1 <name>' to /etc/hosts, backup first)
 host	hostname	ips	ok
