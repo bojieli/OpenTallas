@@ -11760,6 +11760,20 @@
     "r_reach_even": {
      "type": "boolean"
     },
+    "r_hdly_seat": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "minLength": 1
+       }
+      }
+     ]
+    },
     "r_dly_spread": {
      "anyOf": [
       {

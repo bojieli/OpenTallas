@@ -1397,6 +1397,16 @@ def dly_spread_mode(budgets, tn):
     return None
 
 
+def hdly_seat_on(budgets, tn):
+    """budgets.r_hdly_seat (S81-SVC-FORM 12-05, HDLY-SEAT in hdly_pad_seat.tcl): true = every type, [type base names] = the types whose
+    name starts with a listed base; absent / false / [] = off (kit byte-identical).  The kit then seats each u_hdly_ HB4 hold-pad chain at its
+    capture flop after GPL (OT_HDLY_SEAT = 1): the weak pads stop driving 40-125 um hops (t24 leaf ft1 -481.8 -> +10.3 ps in the placed-DB emulation)."""
+    v = budgets.get("r_hdly_seat", False)
+    if v is True:
+        return True
+    return bool(isinstance(v, list) and tn and any(b and str(tn).startswith(b) for b in v))
+
+
 def r8_core_seat_on(budgets, tn):
     """budgets.r_r8_core_seat (FABLE-FIX-QC-STRAP 11-21, R8-CORE-SEAT in core_input_chain.tcl): true = every type, [type base
     names] = the types whose name starts with a listed base; absent / false / [] = off (kit unchanged).  The kit then exports
@@ -10212,6 +10222,13 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
         if st_um:
             mk = (kd / "config.mk").read_text()
             (kd / "config.mk").write_text(mk.rstrip("\n") + f"\nexport OT_DLY_SPREAD_STATION_UM = {st_um:g}\n")
+    if hdly_seat_on(P.budgets, tn):
+        # HDLY-SEAT: pads of every u_hdly_ chain at their capture flop after GPL, before DPL (default off)
+        shutil.copyfile(Path(__file__).with_name("hdly_pad_seat.tcl"), kd / "hdly_pad_seat.tcl")
+        hook = kd / "face_flops_release.tcl"
+        hook.write_text(hook.read_text() + "\n# HDLY-SEAT (budgets.r_hdly_seat)\nsource /work/hdly_pad_seat.tcl\n")
+        mk = (kd / "config.mk").read_text()
+        (kd / "config.mk").write_text(mk.rstrip("\n") + "\nexport OT_HDLY_SEAT = 1\n")
     if core_input_place(P.raw, tn):
         for f_ in ("core_input_anchor.tcl", "core_input_chain.tcl", "place_wire_ratio.tcl", "core_input_q_reseat.tcl"):
             shutil.copyfile(Path(__file__).with_name(f_), kd / f_)
