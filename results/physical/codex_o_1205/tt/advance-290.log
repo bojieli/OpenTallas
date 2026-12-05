@@ -1,0 +1,243 @@
+OpenROAD 26Q3-1510-g6cb3f2b704 
+Features included (+) or not (-): +GPU +GUI +Python
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+[INFO ORD-0030] Using 4 thread(s).
+OT_NOMCAP r708 replaced 0 stock INVBUF/SEQ libraries from /nomcap
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120.lib.gz line 13178, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120.lib.gz line 13211, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120.lib.gz line 13244, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120.lib.gz line 13277, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120.lib.gz line 13310, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120.lib.gz line 13343, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120.lib.gz line 13376, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120.lib.gz line 14772, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120.lib.gz line 14805, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120.lib.gz line 14838, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_LVT_TT_nldm_211120.lib.gz line 13178, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_LVT_TT_nldm_211120.lib.gz line 13211, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_LVT_TT_nldm_211120.lib.gz line 13244, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_LVT_TT_nldm_211120.lib.gz line 13277, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_LVT_TT_nldm_211120.lib.gz line 13310, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_LVT_TT_nldm_211120.lib.gz line 13343, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_LVT_TT_nldm_211120.lib.gz line 13376, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_LVT_TT_nldm_211120.lib.gz line 14772, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_LVT_TT_nldm_211120.lib.gz line 14805, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_LVT_TT_nldm_211120.lib.gz line 14838, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_SLVT_TT_nldm_211120.lib.gz line 13178, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_SLVT_TT_nldm_211120.lib.gz line 13211, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_SLVT_TT_nldm_211120.lib.gz line 13244, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_SLVT_TT_nldm_211120.lib.gz line 13277, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_SLVT_TT_nldm_211120.lib.gz line 13310, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_SLVT_TT_nldm_211120.lib.gz line 13343, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_SLVT_TT_nldm_211120.lib.gz line 13376, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_SLVT_TT_nldm_211120.lib.gz line 14772, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_SLVT_TT_nldm_211120.lib.gz line 14805, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_SLVT_TT_nldm_211120.lib.gz line 14838, timing group from output port.
+OT_TIMING_LIBS TT exact_count 15 receipt /out/libraries.json
+SO PG 85554 0 -
+SO UNC_POLICY nominal setup 0 hold 25 kinds setup errors 0
+[WARNING STA-0450] virtual clock vclk can not be propagated.
+SO CORNER TT
+SO PARASITICS spef
+SO DESIGN ot_s81_bfwing__t1
+SO CELLS 42777
+SO CLOCK_ENDPOINT_MASTERS ot_v41_bf16_half ot_v41_bf_col3_c
+SO CLOCK_ENDPOINT_MAPPING_ERRORS 0
+SO CLOCK_PORTS clk clk_c0 clk_c1 clk_c2 clk_t1
+SO INPUTS a_ctr arst_n i1_bf i1_bk i1_t i1_v i2x_e0 i2x_e1 i2x_q0 i2x_q1 issue rst_n_pin so_idx so_n so_row ze_d
+SO OUTPUTS perr pnseg ppos prow pseg pv pval qy_bkf
+SO CLOCKS clk vclk
+SO VCLKS vclk
+SO PERIOD clk 833.000000
+SO PERIOD vclk 833.000000
+SO GENERATED_CLOCKS 
+SO SDC_WNS_MAX 77.88
+SO SDC_WNS_MIN -182.79
+SO SDC_TNS_MAX 0.00
+SO SDC_TNS_MIN -86384.27
+SO SDC_NVIOL_MAX 0
+SO SDC_NVIOL_MIN 608
+SO_PATH_BEGIN SDC_MAX
+Startpoint: rst_n_pin[0] (input port clocked by vclk)
+Endpoint: u_bound.u_c (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout     Cap    Slew   Delay    Time   Description
+-----------------------------------------------------------------------------
+                  0.00    0.00    0.00   clock vclk (rise edge)
+                        250.00  250.00   clock network delay (ideal)
+                         93.60  343.60 ^ input external delay
+     1   10.43   35.76   19.67  363.27 ^ rst_n_pin[0] (in)
+     1    5.08   11.71   16.54  379.81 ^ input568/Y (BUFx6f_ASAP7_75t_SL)
+                 13.98    2.62  382.43 ^ u_bound.u_c/rst_n_pin (ot_v41_bf_col3_c)
+                                382.43   data arrival time
+
+                        833.00  833.00   clock clk (rise edge)
+                       -547.57  285.43   clock source latency
+     1    3.02    0.00    0.00  285.43 ^ clk_c2 (in)
+                  0.18    0.06  285.49 ^ u_bound.u_c/clk (ot_v41_bf_col3_c)
+                          0.00  285.49   clock reconvergence pessimism
+                        174.83  460.31   library setup time
+                                460.31   data required time
+-----------------------------------------------------------------------------
+                                460.31   data required time
+                               -382.43   data arrival time
+-----------------------------------------------------------------------------
+                                 77.88   slack (MET)
+
+
+Startpoint: u_bound.u_c (rising edge-triggered flip-flop clocked by clk)
+Endpoint: pval[7] (output port clocked by vclk)
+Path Group: vclk
+Path Type: max
+
+Fanout     Cap    Slew   Delay    Time   Description
+-----------------------------------------------------------------------------
+                          0.00    0.00   clock clk (rise edge)
+                       -474.57 -474.57   clock source latency
+     1    3.02    0.00    0.00 -474.57 ^ clk_c2 (in)
+                  0.18    0.06 -474.51 ^ u_bound.u_c/clk (ot_v41_bf_col3_c)
+     1   19.84  101.11  542.86   68.35 ^ u_bound.u_c/pval[7] (ot_v41_bf_col3_c)
+     1   21.70   96.56   61.76  130.11 ^ output838/Y (BUFx2_ASAP7_75t_L)
+                109.74   18.51  148.62 ^ pval[7] (out)
+                                148.62   data arrival time
+
+                  0.00  833.00  833.00   clock vclk (rise edge)
+                        250.00 1083.00   clock network delay (ideal)
+                          0.00 1083.00   clock reconvergence pessimism
+                       -166.60  916.40   output external delay
+                                916.40   data required time
+-----------------------------------------------------------------------------
+                                916.40   data required time
+                               -148.62   data arrival time
+-----------------------------------------------------------------------------
+                                767.78   slack (MET)
+
+
+SO_PATH_END
+SO FF_VCLK applied mode pin_flop_mean clock vclk latency_ps -474.514541 samples 1 missing 0 clocks 1 forwarded_excluded 0
+SO OVERLAY applied vclk in_min -40 out_min 73
+SO STD_WNS_MAX 43.27
+SO STD_WNS_MIN -375.29
+SO STD_TNS_MAX 0.00
+SO STD_TNS_MIN -327279.65
+SO STD_NVIOL_MAX 0
+SO STD_NVIOL_MIN 1321
+Startpoint: rst_n_pin[0] (input port clocked by vclk)
+Endpoint: u_bound.u_c (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: min
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock vclk (rise edge)
+-474.515 -474.515   clock network delay (ideal)
+ -40.000 -514.515 ^ input external delay
+  19.666 -494.849 ^ rst_n_pin[0] (in)
+  16.545 -478.304 ^ input568/Y (BUFx6f_ASAP7_75t_SL)
+   2.624 -475.680 ^ u_bound.u_c/rst_n_pin (ot_v41_bf_col3_c)
+         -475.680   data arrival time
+
+   0.000    0.000   clock clk (rise edge)
+-474.570 -474.570   clock source latency
+   0.000 -474.570 ^ clk_c2 (in)
+   0.055 -474.515 ^ u_bound.u_c/clk (ot_v41_bf_col3_c)
+  12.500 -462.015   inter-clock uncertainty
+   0.000 -462.015   clock reconvergence pessimism
+ 361.625 -100.389   library hold time
+         -100.389   data required time
+-----------------------------------------------------------
+         -100.389   data required time
+          475.680   data arrival time
+-----------------------------------------------------------
+         -375.291   slack (VIOLATED)
+
+
+Startpoint: u_bound.u_c (rising edge-triggered flip-flop clocked by clk)
+Endpoint: ppos[0] (output port clocked by vclk)
+Path Group: vclk
+Path Type: min
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk (rise edge)
+-547.570 -547.570   clock source latency
+   0.000 -547.570 ^ clk_c2 (in)
+   0.055 -547.515 ^ u_bound.u_c/clk (ot_v41_bf_col3_c)
+ 522.845  -24.669 v u_bound.u_c/ppos[0] (ot_v41_bf_col3_c)
+  34.607    9.937 v output784/Y (BUFx2_ASAP7_75t_L)
+   7.006   16.943 v ppos[0] (out)
+           16.943   data arrival time
+
+   0.000    0.000   clock vclk (rise edge)
+-474.515 -474.515   clock network delay (ideal)
+  12.500 -462.015   inter-clock uncertainty
+   0.000 -462.015   clock reconvergence pessimism
+ -73.000 -535.015   output external delay
+         -535.015   data required time
+-----------------------------------------------------------
+         -535.015   data required time
+          -16.943   data arrival time
+-----------------------------------------------------------
+          551.958   slack (MET)
+
+
+Startpoint: u_bound.u_ha (rising edge-triggered flip-flop clocked by clk)
+Endpoint: u_bound.u_c (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk (rise edge)
+ -53.170  -53.170   clock source latency
+   0.000  -53.170 ^ clk_c0 (in)
+   0.063  -53.107 ^ u_bound.u_ha/clk (ot_v41_bf16_half)
+ 393.696  340.590 v u_bound.u_ha/oval[29] (ot_v41_bf16_half)
+   3.455  344.045 v u_bound.u_c/r_val_a[29] (ot_v41_bf_col3_c)
+          344.045   data arrival time
+
+ 833.000  833.000   clock clk (rise edge)
+-547.570  285.430   clock source latency
+   0.000  285.430 ^ clk_c2 (in)
+   0.055  285.485 ^ u_bound.u_c/clk (ot_v41_bf_col3_c)
+   0.000  285.485   clock reconvergence pessimism
+ 253.564  539.050   library setup time
+          539.050   data required time
+-----------------------------------------------------------
+          539.050   data required time
+         -344.045   data arrival time
+-----------------------------------------------------------
+          195.005   slack (MET)
+
+
+Startpoint: u_bound.u_c (rising edge-triggered flip-flop clocked by clk)
+Endpoint: pval[7] (output port clocked by vclk)
+Path Group: vclk
+Path Type: max
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk (rise edge)
+-474.570 -474.570   clock source latency
+   0.000 -474.570 ^ clk_c2 (in)
+   0.055 -474.515 ^ u_bound.u_c/clk (ot_v41_bf_col3_c)
+ 542.861   68.347 ^ u_bound.u_c/pval[7] (ot_v41_bf_col3_c)
+  61.759  130.105 ^ output838/Y (BUFx2_ASAP7_75t_L)
+  18.514  148.619 ^ pval[7] (out)
+          148.619   data arrival time
+
+ 833.000  833.000   clock vclk (rise edge)
+-474.515  358.485   clock network delay (ideal)
+   0.000  358.485   clock reconvergence pessimism
+-166.600  191.885   output external delay
+          191.885   data required time
+-----------------------------------------------------------
+          191.885   data required time
+         -148.619   data arrival time
+-----------------------------------------------------------
+           43.266   slack (MET)
+
+

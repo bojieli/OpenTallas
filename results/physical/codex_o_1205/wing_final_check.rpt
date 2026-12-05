@@ -1,0 +1,63 @@
+violation type: Lef58EolKeepOut
+	srcs: net:so_row[28]
+	bbox = (496.7280, 137.8490) - (496.7280, 137.8750) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:so_row[28]
+	bbox = (496.7280, 137.8490) - (496.7460, 137.8750) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:so_row[28]
+	bbox = (496.7460, 137.8490) - (496.7460, 137.8750) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:net783
+	bbox = (496.7640, 6.8090) - (496.7640, 6.8170) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:net783
+	bbox = (496.7640, 6.8090) - (496.7820, 6.8170) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:net1457
+	bbox = (496.7640, 144.2750) - (496.7640, 144.2950) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:net1457
+	bbox = (496.7640, 144.2750) - (496.7820, 144.2950) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:net783
+	bbox = (496.7820, 6.8090) - (496.7820, 6.8170) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:net1457
+	bbox = (496.7820, 144.2750) - (496.7820, 144.2950) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:net123
+	bbox = (496.7640, 77.5670) - (496.7640, 77.5730) on Layer M5
+violation type: Lef58EolKeepOut
+	srcs: net:net123
+	bbox = (496.7640, 77.5670) - (496.7880, 77.5730) on Layer M5
+violation type: Lef58EolKeepOut
+	srcs: net:net123
+	bbox = (496.7880, 77.5670) - (496.7880, 77.5730) on Layer M5
+violation type: Lef58SpacingEndOfLine
+	srcs: net:so_row[28]
+	bbox = (496.7280, 137.8490) - (496.7460, 137.8750) on Layer M3
+violation type: Lef58SpacingEndOfLine
+	srcs: net:net1457
+	bbox = (496.7640, 144.2750) - (496.7820, 144.2950) on Layer M3
+violation type: Lef58SpacingEndOfLine
+	srcs: net:net123
+	bbox = (496.7640, 77.5670) - (496.7880, 77.5730) on Layer M5
+violation type: Corner Spacing
+	srcs: net:net1106 net:net1387
+	bbox = (496.7460, 74.3450) - (496.7640, 74.3590) on Layer M3
+violation type: Corner Spacing
+	srcs: net:i2x_q0[227] net:net1402
+	bbox = (496.7460, 83.5610) - (496.7640, 83.5690) on Layer M3
+violation type: Corner Spacing
+	srcs: net:i2x_q1[100] net:i2x_q1[105]
+	bbox = (496.7460, 108.2030) - (496.7640, 108.2110) on Layer M3
+violation type: Corner Spacing
+	srcs: net:net380 net:net382
+	bbox = (496.7460, 116.1590) - (496.7640, 116.1670) on Layer M3
+violation type: Metal Spacing
+	srcs: net:net783
+	bbox = (496.7640, 6.8090) - (496.7820, 6.8170) on Layer M3
+violation type: Metal Spacing
+	srcs: net:net123
+	bbox = (496.7640, 77.5670) - (496.7880, 77.5730) on Layer M5
