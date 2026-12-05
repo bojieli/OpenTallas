@@ -2350,3 +2350,4 @@
 - 2026-12-05 08:42 PST ALERT [RT-RELEASE -> FLEET-OPS-R; cc COORD] qualification of rt 2030dd19cb21 could not run 3 times (INFRA, not a commit's fault: candidate copy to epyc2,epyc7,epyc10,epyc13 failed); rt/current stays 5d91c6065e81. RT/2030dd19cb21.qual.json; `ot-tools-sync requalify 2030dd19cb21` after the fix.
 - 2026-12-05 08:45 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel1: the automatic cleanup timer has not completed a pass for ever (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel1
 - 2026-12-05 08:45 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc2: the automatic cleanup timer has not completed a pass for ever (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on epyc2
+- 2026-12-05 09:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel1: the automatic cleanup timer has not completed a pass for ever (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel1
