@@ -118,3 +118,10 @@ def test_failfast_keeps_a_low_flat_route():
     high = [(str(i), 900) for i in range(9)] + [(str(i), 200) for i in range(9, 20)]
     assert F.drt_decide(high, c, resid=True)["rule"] == "DRT_STALL"
     assert F.drt_decide(low, dict(c, OT_FF_DRT_KEEP_LOW=0), resid=True)["violations"] == 2
+
+
+def test_an_earlier_apply_is_remembered(tmp_path):
+    (tmp_path / "drt_end_early.json").write_text('{"applied": true, "pid": 7}')
+    assert E.applied_before(str(tmp_path), [(7, 8)])
+    assert E.applied_before(str(tmp_path), [(9, 8)]) is None
+    assert E.applied_before(str(tmp_path), []) is None

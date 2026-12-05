@@ -140,6 +140,16 @@ def find_router(work, proc="/proc"):
     return out
 
 
+def applied_before(work, procs):
+    """the record of an earlier apply on THIS router process (drt_end_early.json, same pid) or None"""
+    try:
+        with open(os.path.join(work, "drt_end_early.json")) as f:
+            r = json.load(f)
+    except (OSError, ValueError):
+        return None
+    return r if r.get("applied") and len(procs) == 1 and r.get("pid") == procs[0][0] else None
+
+
 def maps(pid):
     out = []
     for line in open("/proc/%d/maps" % pid):
@@ -171,6 +181,10 @@ def main(argv=None):
         print("KEEP %s :: %s" % (why, json.dumps(rec)))
         return 3
     want, procs = run_params(text), find_router(a.work)
+    prior = applied_before(a.work, procs)
+    if prior:                                          # idempotent: a later pass (and the hub that missed the first one) still sees it as applied
+        print("APPLIED earlier %s" % json.dumps(prior))
+        return 0
     if want is None or len(procs) != 1:
         print("REFUSE: run command %s, %d detail_route processes on this work dir: nothing written" % ("read" if want else "not in log", len(procs)))
         return 4
