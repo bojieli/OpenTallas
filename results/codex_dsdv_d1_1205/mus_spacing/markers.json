@@ -1,0 +1,89 @@
+{
+  "design": "dsdv_slice_lepw_mus_LP__t2",
+  "seed": "866fe34574/attempt_3",
+  "units_per_micron": 1000,
+  "source": "epyc8 archived iteration report and same-kit 5_1_grt.odb",
+  "clock_pin_width_dbu": 48,
+  "rows": [
+    {
+      "instance": "u_bound.u_u_lnl0",
+      "bit": 276,
+      "marker_dbu": [
+        151236,
+        596172,
+        151296,
+        596256
+      ]
+    },
+    {
+      "instance": "u_bound.u_u_lnl0",
+      "bit": 277,
+      "marker_dbu": [
+        151344,
+        596172,
+        151404,
+        596256
+      ]
+    },
+    {
+      "instance": "u_bound.u_u_lnl1",
+      "bit": 276,
+      "marker_dbu": [
+        462276,
+        596172,
+        462336,
+        596256
+      ]
+    },
+    {
+      "instance": "u_bound.u_u_lnl1",
+      "bit": 277,
+      "marker_dbu": [
+        462384,
+        596172,
+        462444,
+        596256
+      ]
+    },
+    {
+      "instance": "u_bound.u_u_lnl2",
+      "bit": 276,
+      "marker_dbu": [
+        963396,
+        596172,
+        963456,
+        596256
+      ]
+    },
+    {
+      "instance": "u_bound.u_u_lnl2",
+      "bit": 277,
+      "marker_dbu": [
+        963504,
+        596172,
+        963564,
+        596256
+      ]
+    },
+    {
+      "instance": "u_bound.u_u_lnl3",
+      "bit": 276,
+      "marker_dbu": [
+        1274436,
+        596172,
+        1274496,
+        596256
+      ]
+    },
+    {
+      "instance": "u_bound.u_u_lnl3",
+      "bit": 277,
+      "marker_dbu": [
+        1274544,
+        596172,
+        1274604,
+        596256
+      ]
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+ "schema": "opentallas.pg_macro_reach.v1",
+ "verdict": "PASS",
+ "macros": 53,
+ "macros_unconnected": 0,
+ "pin_shapes": 4130,
+ "unconnected_pin_shapes": 0,
+ "unconnected": [],
+ "nets": {
+  "VDD": {
+   "special_wires": 444622,
+   "special_vias": 1438997,
+   "terminal_boxes": 168,
+   "macro_pin_shapes": 2085,
+   "components": 1,
+   "islands_with_own_terminal": 0,
+   "floating_pieces_without_macro_pin": 0
+  },
+  "VSS": {
+   "special_wires": 445338,
+   "special_vias": 1440868,
+   "terminal_boxes": 166,
+   "macro_pin_shapes": 2045,
+   "components": 1,
+   "islands_with_own_terminal": 0,
+   "floating_pieces_without_macro_pin": 0
+  }
+ },
+ "notes": [],
+ "stage": "grt"
+}

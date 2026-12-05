@@ -1,0 +1,24 @@
+violation type: Metal Spacing
+	srcs: net:clk_c1 net:u_bound.u_u_lep.li0_d\[276\]
+	bbox = (151.2360, 596.1720) - (151.2960, 596.2560) on Layer M5
+violation type: Metal Spacing
+	srcs: net:clk_c1 net:u_bound.u_u_lep.li0_d\[277\]
+	bbox = (151.3440, 596.1720) - (151.4040, 596.2560) on Layer M5
+violation type: Metal Spacing
+	srcs: net:clk_c4 net:u_bound.u_u_lep.li1_d\[276\]
+	bbox = (462.2760, 596.1720) - (462.3360, 596.2560) on Layer M5
+violation type: Metal Spacing
+	srcs: net:clk_c4 net:u_bound.u_u_lep.li1_d\[277\]
+	bbox = (462.3840, 596.1720) - (462.4440, 596.2560) on Layer M5
+violation type: Metal Spacing
+	srcs: net:clk_c7 net:u_bound.u_u_lep.li2_d\[276\]
+	bbox = (963.3960, 596.1720) - (963.4560, 596.2560) on Layer M5
+violation type: Metal Spacing
+	srcs: net:clk_c7 net:u_bound.u_u_lep.li2_d\[277\]
+	bbox = (963.5040, 596.1720) - (963.5640, 596.2560) on Layer M5
+violation type: Metal Spacing
+	srcs: net:clk_c10 net:u_bound.u_u_lep.li3_d\[276\]
+	bbox = (1274.4360, 596.1720) - (1274.4960, 596.2560) on Layer M5
+violation type: Metal Spacing
+	srcs: net:clk_c10 net:u_bound.u_u_lep.li3_d\[277\]
+	bbox = (1274.5440, 596.1720) - (1274.6040, 596.2560) on Layer M5
