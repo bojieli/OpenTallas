@@ -1,0 +1,47 @@
+OT_GRT_CLOCK_FIRST phase 1: 7536 clock nets routed in 119 s; phase 2: 287186 other nets, 72484 clock runs reserved
+M1         Vertical            0             0          0.00%
+M2         Horizontal   42393379      23721219          44.04%
+M3         Vertical     47669000      26954617          43.45%
+M4         Horizontal   37200297      27543942          25.96%
+M5         Vertical     35869484      23706993          33.91%
+M6         Horizontal   31869491      19549401          38.66%
+M7         Vertical     45218722      28935149          36.01%
+M8         Horizontal   36894990      26210265          28.96%
+[INFO GRT-9130] OT congestion iteration 1/50: 2D overflow 266434 (H 261563 V 4871) max 28 on 45717 edges, delta -195063.
+[INFO GRT-9130] OT congestion iteration 2/50: 2D overflow 144529 (H 136598 V 7931) max 30 on 26815 edges, delta -121905.
+[INFO GRT-9130] OT congestion iteration 3/50: 2D overflow 77965 (H 68950 V 9015) max 20 on 16524 edges, delta -66564.
+[INFO GRT-9130] OT congestion iteration 4/50: 2D overflow 69793 (H 56991 V 12802) max 18 on 14367 edges, delta -8172.
+[INFO GRT-9130] OT congestion iteration 5/50: 2D overflow 24086 (H 14851 V 9235) max 11 on 9167 edges, delta -45707.
+[INFO GRT-9130] OT congestion iteration 6/50: 2D overflow 16346 (H 9435 V 6911) max 10 on 6506 edges, delta -7740.
+[INFO GRT-9130] OT congestion iteration 7/50: 2D overflow 6854 (H 2113 V 4741) max 7 on 3839 edges, delta -9492.
+[INFO GRT-9130] OT congestion iteration 8/50: 2D overflow 453 (H 46 V 407) max 5 on 344 edges, delta -6401.
+[INFO GRT-9130] OT congestion iteration 9/50: 2D overflow 272 (H 20 V 252) max 6 on 216 edges, delta -181.
+[INFO GRT-9130] OT congestion iteration 10/50: 2D overflow 203 (H 16 V 187) max 4 on 166 edges, delta -69.
+[INFO GRT-9130] OT congestion iteration 11/50: 2D overflow 167 (H 8 V 159) max 4 on 138 edges, delta -36.
+[INFO GRT-9130] OT congestion iteration 12/50: 2D overflow 133 (H 8 V 125) max 3 on 114 edges, delta -34.
+[INFO GRT-9130] OT congestion iteration 13/50: 2D overflow 108 (H 3 V 105) max 3 on 94 edges, delta -25.
+[INFO GRT-9130] OT congestion iteration 14/50: 2D overflow 85 (H 1 V 84) max 2 on 75 edges, delta -23.
+[INFO GRT-9130] OT congestion iteration 15/50: 2D overflow 50 (H 2 V 48) max 2 on 45 edges, delta -35.
+[INFO GRT-9130] OT congestion iteration 16/50: 2D overflow 46 (H 1 V 45) max 1 on 46 edges, delta -4.
+[INFO GRT-9130] OT congestion iteration 17/50: 2D overflow 13 (H 3 V 10) max 2 on 11 edges, delta -33.
+[INFO GRT-9130] OT congestion iteration 18/50: 2D overflow 8 (H 1 V 7) max 1 on 8 edges, delta -5.
+[INFO GRT-9130] OT congestion iteration 19/50: 2D overflow 6 (H 2 V 4) max 1 on 6 edges, delta -2.
+[INFO GRT-9130] OT congestion iteration 20/50: 2D overflow 1 (H 0 V 1) max 1 on 1 edges, delta -5.
+[INFO GRT-9130] OT congestion iteration 21/50: 2D overflow 1 (H 0 V 1) max 1 on 1 edges, delta +0.
+[INFO GRT-9130] OT congestion iteration 22/50: 2D overflow 0 (H 0 V 0) max 0 on 0 edges, delta -1.
+[INFO GRT-9131] OT layer overflow after layer assignment: total 0 :: M2 ovf 0 edges 0 max 0 use 24.2%; M3 ovf 0 edges 0 max 0 use 18.0%; M4 ovf 0 edges 0 max 0 use 20.1%; M5 ovf 0 edges 0 max 0 use 11.5%; M6 ovf 0 edges 0 max 0 use 15.2%; M7 ovf 0 edges 0 max 0 use 4.8%; M8 ovf 0 edges 0 max 0 use 5.5%;
+[INFO GRT-9131] OT layer overflow final: total 0 :: M2 ovf 0 edges 0 max 0 use 24.2%; M3 ovf 0 edges 0 max 0 use 18.0%; M4 ovf 0 edges 0 max 0 use 20.1%; M5 ovf 0 edges 0 max 0 use 11.5%; M6 ovf 0 edges 0 max 0 use 15.2%; M7 ovf 0 edges 0 max 0 use 4.8%; M8 ovf 0 edges 0 max 0 use 5.5%;
+[INFO GRT-0111] Final number of vias: 2613252
+[INFO GRT-0112] Final usage 3D: 32479040
+M1                   0             0            0.00%             0 /  0 /  0
+M2            23721219       5746767           24.23%             0 /  0 /  0
+M3            26954617       4847949           17.99%             0 /  0 /  0
+M4            27543942       5532034           20.08%             0 /  0 /  0
+M5            23706993       2716981           11.46%             0 /  0 /  0
+M6            19549401       2969733           15.19%             0 /  0 /  0
+M7            28935149       1380553            4.77%             0 /  0 /  0
+M8            26210265       1445267            5.51%             0 /  0 /  0
+Total        176621586       24639284           13.95%             0 /  0 /  0
+[INFO GRT-0018] Total wirelength: 14664754 um
+[INFO GRT-0014] Routed nets: 285166
+OT_GRT_CLOCK_FIRST done in 10207 s: clock + signal routes merged (/work/run/results/asap7/dp_col_h9_r0_p3__t1__cl8ce97bcb__pvcd8810ba/base/5_1_grt.clock_first_all.seg)
