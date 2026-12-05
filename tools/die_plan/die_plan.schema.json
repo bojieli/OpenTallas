@@ -12171,6 +12171,17 @@
     }
    }
   },
+  "frame_shift_um": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "array",
+    "items": {
+     "type": "number"
+    },
+    "minItems": 2,
+    "maxItems": 2
+   }
+  },
   "gpl_td": {
    "type": "object",
    "additionalProperties": false,

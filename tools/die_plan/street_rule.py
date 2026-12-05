@@ -2302,7 +2302,7 @@ def _cx_l1(a, b):
     return abs(float(a[0]) - float(b[0])) + abs(float(a[1]) - float(b[1]))
 
 
-def _carry_cland_copies(old_tree, new_tree, reach_um=CLAND_COPY_REACH_UM, info=None):
+def _carry_cland_copies(old_tree, new_tree, reach_um=CLAND_COPY_REACH_UM, info=None, follow_depth=False):
     """PCTAP-CX-1124 / CX-REANCHOR-1125: plan-inserted collector relays (kind cland_copy, ROWS_KV-RCOLL-REBASE-RINS: X1.d = N,
     Xi+1.d = Xi) are not part of the solved reset tree, so a republished collector_tree dropped them while collector_children /
     local_sources still named them (KV pc_v1 rst_cx_3, pc_v3 rst_cx_2).  Carry each chain into new_tree.  The chain body (xy, depth, q)
@@ -2315,12 +2315,30 @@ def _carry_cland_copies(old_tree, new_tree, reach_um=CLAND_COPY_REACH_UM, info=N
         so the downstream latency is the old one by construction: N'.depth == N.depth);
       * no such relay (depth gone, nothing within reach, predecessor not in the old tree)  -> ValueError, the type is restored by the
         caller instead of left with a dangling reference (fail closed).
-    A chain whose predecessor is another cland_copy is carried after it.  info (a list) receives one dict per re-anchored head."""
+    A chain whose predecessor is another cland_copy is carried after it.  info (a list) receives one dict per re-anchored head.
+    follow_depth (FRAME-SHIFT 12-05, frame_shift_um types only; COORD approved +cycles): a type a row widened re-solves a deeper
+    reset tree (the east root is further from the contents), so the predecessor keeps its name / site but lands one level deeper.
+    The chain then follows the predecessor: it stays on the relay of the same name when that is the same kind within reach (else the
+    nearest same-kind relay within reach, nearest depth first), and every copy of the chain moves by the same depth delta
+    (info rows carry depth_delta; the delta is the +cycles the bound reset release of that chain takes)."""
     old = old_tree.get("relays") or []
     todo = [r for r in old if r.get("kind") == "cland_copy"]
     have = {r.get("q"): r for r in new_tree.get("relays") or []}
     oldq = {r.get("q"): r for r in old}
-    kept, rebase = [], {}
+    kept, rebase, dshift = [], {}, {}
+
+    def follow(r, o, p):
+        """-> (relay the chain hangs on, depth delta) for a chain whose predecessor lost its depth (follow_depth only)"""
+        kind_ok = lambda x: o.get("kind") is None or x.get("kind") == o.get("kind")  # noqa: E731
+        if p is not None and p.get("xy") and kind_ok(p) and p.get("depth") is not None and _cx_l1(p["xy"], r["xy"]) <= reach_um + 1e-9:
+            return p, int(p["depth"]) - int(o["depth"])
+        cand = [x for x in have.values() if x.get("kind") != "cland_copy" and x.get("xy") and kind_ok(x) and x.get("depth") is not None
+                and _cx_l1(x["xy"], r["xy"]) <= reach_um + 1e-9]
+        if not cand:
+            raise ValueError("cland_copy %s: predecessor %s moved and the re-solved tree has no %s relay within %g um of the chain head"
+                             % (r.get("q"), r.get("d"), o.get("kind") or "same-kind", reach_um))
+        n = min(cand, key=lambda x: (abs(int(x["depth"]) - int(o["depth"])), _cx_l1(x["xy"], r["xy"]), str(x.get("q"))))
+        return n, int(n["depth"]) - int(o["depth"])
 
     def reanchor(r, o, why):
         if not o or o.get("kind") == "cland_copy" or o.get("depth") is None:
@@ -2357,9 +2375,23 @@ def _carry_cland_copies(old_tree, new_tree, reach_um=CLAND_COPY_REACH_UM, info=N
                 if not same:
                     ok = (o.get("depth") is not None and p.get("depth") == o.get("depth") and p.get("xy")
                           and _cx_l1(p["xy"], r["xy"]) <= max(reach_um, _cx_l1(o["xy"], r["xy"]) if o.get("xy") else 0.0) + 1e-9)
-                    if not ok:
+                    if not ok and follow_depth and o.get("depth") is not None and o.get("kind") != "cland_copy":
+                        newd, dl = follow(r, o, p)
+                        if dl:
+                            dshift[r["q"]] = dl
+                        if newd is p:
+                            newd = None
+                        if info is not None:
+                            info.append(dict(q=r.get("q"), old_pred=r.get("d"), new_pred=(newd or p).get("q"), why="frame-shift: chain follows its predecessor",
+                                             hop_um=round(_cx_l1((newd or p)["xy"], r["xy"]), 3), depth=o.get("depth"), depth_delta=dl))
+                    elif not ok:
                         newd = reanchor(r, o, "moved in the re-solved tree")
             c = json.loads(json.dumps(r))
+            if follow_depth:
+                dl = dshift.get(r.get("q")) or dshift.get(r.get("d")) or 0
+                if dl:
+                    dshift[r["q"]] = dl
+                    c["depth"] = int(c["depth"]) + dl
             if newd is not None:
                 rebase[r.get("d")] = newd["q"]
                 c["d"] = newd["q"]
@@ -2412,7 +2444,8 @@ def reset_resel(P, Q, names, plan_path, near_um=25.0):
                 # collector sources / children are re-attached after this (collector_reattach.reattach_plan)
                 new = json.loads(json.dumps(tb))
                 cxi = []
-                cx = _carry_cland_copies(lc["collector_tree"], new, info=cxi)
+                fsq, fsp = (Q.get("frame_shift_um") or {}), (P.get("frame_shift_um") or {})
+                cx = _carry_cland_copies(lc["collector_tree"], new, info=cxi, follow_depth=fsq.get(tn) != fsp.get(tn))
                 if cx:
                     rec["cland_copy_kept"] = cx
                 if cxi:

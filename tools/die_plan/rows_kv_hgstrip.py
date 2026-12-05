@@ -272,7 +272,7 @@ def main(argv):
         tstat[tn] = st
     rep["type_shift_counts"] = tstat
     rep["intended_drops"] = [f"DROP partition_types.{tn}.*  # x-shifted coordinate records of a grown type (identity keys carry coordinates)" for tn in gtypes]
-    rep["intended_drops"] += [f"DROP partition_types.{tn}.clock.added_taps*  # density/grid added taps renumber with the tap base (NORMALIZE TAPNAME)" for tn in gtypes]
+    rep["normalize_drops"] = [f"partition_types.{tn}.clock.added_taps*  # density/grid added taps renumber with the tap base (NORMALIZE TAPNAME)" for tn in gtypes]
     rep["tap_types"] = list(gtypes)
     # ---- partitions
     for n, p in parts.items():

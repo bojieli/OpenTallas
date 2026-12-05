@@ -1,5 +1,6 @@
 """FRAME-SHIFT: a row that moves a type's contents east inside its frame declares it; NORMALIZE compares in the shifted frame."""
 import copy
+import pytest
 import sys
 from pathlib import Path
 
@@ -81,3 +82,61 @@ def test_identity_remap_reads_old_identity_in_the_unshifted_frame():
         sorted((r["old"], r["new"]) for r in rec) == [("rst_rl_7", "rst_rl_13"), ("rst_rl_9", "rst_rl_11")]
     plain = mk()
     assert FS.origin_of(base) is None and LR._frame_dx(plain, "T") == 0.0
+
+
+def test_cland_copy_chain_follows_a_deeper_predecessor_only_for_frame_shifted_types():
+    """a widened type re-solves a deeper reset tree: the chain keeps its predecessor and moves by the +1 depth (frame_shift_um types);
+    the stock rule (same depth required) still refuses it"""
+    import street_rule as SR
+
+    def old():
+        pred = dict(name="u_rst_n_t130", q="rst_n_t130", d="root", depth=10, kind="tap", xy=[1042.2, 523.8])
+        cx = [dict(name="u_rst_cx_0", q="rst_cx_0", d="rst_n_t130", depth=11, kind="cland_copy", base_node="rst_n_t130", xy=[697.5, 531.4]),
+              dict(name="u_rst_cx_1", q="rst_cx_1", d="rst_cx_0", depth=12, kind="cland_copy", base_node="rst_n_t130", xy=[352.8, 531.4])]
+        return dict(relays=[pred] + cx)
+
+    def new():       # the same tap node, one level deeper, 315 um from the chain head; the nearest depth-10 relay is far
+        return dict(relays=[dict(name="u_rst_n_t130", q="rst_n_t130", d="root", depth=11, kind="tap", xy=[750.6, 793.8]),
+                            dict(name="u_rst_n_t9", q="rst_n_t9", d="root", depth=10, kind="tap", xy=[1500.0, 1400.0])])
+    with pytest.raises(ValueError, match="moved in the re-solved tree"):
+        SR._carry_cland_copies(old(), new(), info=[])
+    nt, info = new(), []
+    SR._carry_cland_copies(old(), nt, info=info, follow_depth=True)
+    cp = {r["q"]: r for r in nt["relays"] if r.get("kind") == "cland_copy"}
+    assert [(cp[q]["d"], cp[q]["depth"], cp[q]["xy"]) for q in ("rst_cx_0", "rst_cx_1")] == \
+        [("rst_n_t130", 12, [697.5, 531.4]), ("rst_cx_0", 13, [352.8, 531.4])]
+    assert info and info[0]["depth_delta"] == 1 and info[0]["new_pred"] == "rst_n_t130"
+    same = new()
+    same["relays"][0]["depth"] = 10                      # nothing moved in depth: no delta even with follow_depth
+    SR._carry_cland_copies(old(), same, info=[], follow_depth=True)
+    assert [r["depth"] for r in same["relays"] if r.get("kind") == "cland_copy"] == [11, 12]
+
+
+def test_follow_depth_mutants_are_killed():
+    import inspect
+    import street_rule as SR
+    src = inspect.getsource(SR._carry_cland_copies)
+
+    def run(fn, far=False):
+        pred = dict(name="u_p", q="rst_n_t130", d="root", depth=10, kind="tap", xy=[1042.2, 523.8])
+        cx = [dict(name="u_c0", q="rst_cx_0", d="rst_n_t130", depth=11, kind="cland_copy", base_node="rst_n_t130", xy=[697.5, 531.4]),
+              dict(name="u_c1", q="rst_cx_1", d="rst_cx_0", depth=12, kind="cland_copy", base_node="rst_n_t130", xy=[352.8, 531.4])]
+        nt = dict(relays=[dict(name="u_n", q="rst_n_t130", d="root", depth=11, kind="tap", xy=[1500.0, 1400.0] if far else [750.6, 793.8])])
+        try:
+            fn(dict(relays=[pred] + cx), nt, info=[], follow_depth=True)
+        except ValueError as e:
+            return ("err", str(e)[:80])
+        return [(r["q"], r["d"], r["depth"]) for r in nt["relays"] if r.get("kind") == "cland_copy"]
+    good = (run(SR._carry_cland_copies), run(SR._carry_cland_copies, True))
+    assert good[1][0] == "err"
+    assert good[0] == [("rst_cx_0", "rst_n_t130", 12), ("rst_cx_1", "rst_cx_0", 13)]
+    for name, (a, b) in {
+        "delta not applied": ('c["depth"] = int(c["depth"]) + dl', "pass"),
+        "chain tail keeps old depth": ('dl = dshift.get(r.get("q")) or dshift.get(r.get("d")) or 0', 'dl = dshift.get(r.get("q")) or 0'),
+        "reach ignored": ("<= reach_um + 1e-9:\n            return p", "<= 1e9:\n            return p"),
+        "follow off": ("if not ok and follow_depth and", "if not ok and False and"),
+    }.items():
+        assert src.count(a) == 1, name
+        ns = dict(SR.__dict__)
+        exec(src.replace(a, b, 1), ns)
+        assert (run(ns["_carry_cland_copies"]), run(ns["_carry_cland_copies"], True)) != good, "mutant survived: " + name

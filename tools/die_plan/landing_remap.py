@@ -280,6 +280,7 @@ def identity_remap(old_raw, new_raw, names, ident_fn, strict=True, skipped=None,
                 w0 = float(fo[0]["partition_types"][tn]["outline_um"][0])
                 dw = float(fo[1][tn][1])
                 tb = {n: (d, (round(xy[0] + (dw if xy[0] >= w0 - 5.0 else dx), 2), xy[1]) if xy else xy, k) for n, (d, xy, k) in tb0.items()}
+        depth_delta = [0]
         stale = {pth: v for pth, v in same.items() if tb.get(v) != tw.get(v)}
         if not stale:
             continue
@@ -291,9 +292,14 @@ def identity_remap(old_raw, new_raw, names, ident_fn, strict=True, skipped=None,
             cand = inv.get(tb.get(v), [])
             if not cand and dx and tb.get(v):
                 d0, xy0, k0 = tb[v]
-                near = sorted(((abs(xy[0] - xy0[0]) + abs(xy[1] - xy0[1]), n) for n, (d, xy, k) in tw.items() if d == d0 and k == k0 and xy))
-                if near and near[0][0] <= float(tol_um or 405.0) and (len(near) == 1 or near[1][0] - near[0][0] > 1.0):
-                    cand = [near[0][1]]
+                # the widened type re-solves a deeper tree: try the type's established depth delta first, then 0, +1, +2, +3
+                for dd in dict.fromkeys([depth_delta[0], 0, 1, 2, 3]):
+                    near = sorted(((abs(xy[0] - xy0[0]) + abs(xy[1] - xy0[1]), n) for n, (d, xy, k) in tw.items()
+                                   if d == d0 + dd and k == k0 and xy))
+                    if near and near[0][0] <= float(tol_um or 405.0) and (len(near) == 1 or near[1][0] - near[0][0] > 1.0):
+                        cand = [near[0][1]]
+                        depth_delta[0] = dd
+                        break
             if len(cand) != 1:
                 bad.append(f"{pth} = {v} {tb.get(v)}: {len(cand)} NEW relay(s) of that identity")
                 continue

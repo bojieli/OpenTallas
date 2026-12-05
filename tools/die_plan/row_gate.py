@@ -262,6 +262,18 @@ def row_tap_types(work, n):
     return sorted(out)
 
 
+def row_normalize_drops(work, n):
+    """drop-list lines a script row names for what NORMALIZE does to its own output afterwards (report "normalize_drops": e.g. the
+    added taps of a widened density type renumber with the tap base, so the old names are gone from the final plan)"""
+    out = []
+    for i in range(n):
+        try:
+            out += [str(x) for x in json.loads((Path(work) / f"row_{i}_report.json").read_text()).get("normalize_drops") or []]
+        except (OSError, ValueError, AttributeError):
+            pass
+    return out
+
+
 def fork_sidecar(tree, asbuilt):
     """the as-built's clock_landing_table inside the fork TREE (the collector sources the strict bind reads), or None.  A table that
     resolves outside the fork is refused: it is the shared source tree."""
@@ -771,6 +783,7 @@ def gate(a):
     # C-TAP-LOAD: a tap_derive re-solves the taps of its types, so their stale clock.added_taps and per-port tap_offset rows (keyed on the
     # old tap names) are dropped by the derive itself: it declares them, no row op can.
     derived_drops = derived_drop_lines(tap_types, row_tap_types(work, len(specs)))
+    derived_drops += row_normalize_drops(work, len(specs))
     named, unnamed = CDG.seal(braw, raw, CDG.declared_pats(declared) + CDG.load_drop_list_lines([x for v in intend.values() for x in v] + derived_drops))
     R["compose_drops"] = dict(declared=len(named), undeclared=len(unnamed), first_undeclared=unnamed[:20])
     RN.dump(raw, plan)

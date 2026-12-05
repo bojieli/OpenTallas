@@ -2277,6 +2277,9 @@ SCHEMA["properties"]["tap_reach"] = {"type": "object", "additionalProperties": F
     "enable": {"type": ["integer", "boolean"]}, "radius_um": {"type": "number", "exclusiveMinimum": 0},
     "span_um": {"type": "number", "exclusiveMinimum": 0}, "rounds": {"type": "integer", "minimum": 1},
     "jobs": {"type": "integer", "minimum": 1}, "types": {"type": "string"}}}
+# FRAME-SHIFT (KV-DIEPLAN 12-05, frame_shift.py): {type: [dx, dw]} a row declared when it moved a type's contents east inside its widened frame
+SCHEMA["properties"]["frame_shift_um"] = {"type": "object", "additionalProperties": {
+    "type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2}}
 # GPL-TD (CLASS-OWNERS-B C-GPL-TD-INFLATION 11-26, gpl_td.py) and STREET-PG (C-STREET-R2 11-26, street_rule.plan_street_cfg): top-level
 # opt-in flags the generator / advisories already read; declared so PRE SCHEMA-UNKNOWN-KEY admits a plan that sets them (HEAD-EAST-R3
 # 11-26: the flag-ready probes used private plan copies and never met the schema check).  Value rules stay in gpl_td.spec.
