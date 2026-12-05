@@ -105,6 +105,7 @@ LINK = ['rtl/lib/ot_rst_pipe.sv', 'rtl/qwen_sys/split_20261014/ot_qwen_crc_paral
         'physical/asap7_memory_macros_v2/ot_sram_1r1w_64x512_m1_r2c2/ot_sram_1r1w_64x512_m1_r2c2.v',
         'rtl/test/mu_qwen_pair/mu_pair_link.sv']
 EPB = 11
+BOUND_EPOCH_EDGES = 5 + 3 + 5  # KV relay, modeled package, QC relay
 KTILE = ['physical/die_plan/qwen_kvsys/dcal_rom/bind/position2144b19/qkd_d2d_cal_seq_bc4_rom64.sv',
          'rtl/qwen_sys/d2d_static_20261015/ot_qwen_d2d_cal_seq_rom64_core.sv',
          'physical/asap7_memory_macros_v2/ot_rom_64x32_m2/ot_rom_64x32_m2.v']
@@ -160,6 +161,8 @@ def rec_mode(work, a):
     assert cimg in (face_include(), REC / 'd2d_cal_image.svh'), \
         f'--cimg {cimg} is neither the include the bound u_cseq reads ({face_include()}) nor the compute record\'s own image'
     link_on = not a.no_link
+    if a.bound_onet and (not link_on or a.qc_fdi or a.epb is not None):
+        raise ValueError('bound-onet uses the committed QC FDI and epoch paths')
     ctl_c = None
     if a.ctl_compute_period:                 # CONTROL: the compute die alone (face T END and sequencer) on another period
         cd = work / 'ctl'; cd.mkdir(parents=True, exist_ok=True)
@@ -212,9 +215,17 @@ def rec_mode(work, a):
         txc, txk = txdp(cimg, 'C'), txdp(krec / 'd2d_cal_image.svh', 'K')
         (sdir / 'mu_pair_link_cfg.svh').write_text(f"    localparam [31:0] MU_LINK_TXDP_C = 32'h{txc:08x};\n"
                                                    f"    localparam [31:0] MU_LINK_TXDP_K = 32'h{txk:08x};\n")
-        link = dict(txdp_c=f'{txc:08x}', txdp_k=f'{txk:08x}', epb=a.epb if a.epb is not None else EPB, phy_lat=5)
+        link = dict(txdp_c=f'{txc:08x}', txdp_k=f'{txk:08x}', epb=BOUND_EPOCH_EDGES if a.bound_onet else (a.epb if a.epb is not None else EPB),
+                    qc_fdi=int(a.bound_onet or a.qc_fdi), phy_lat=5)
+        if a.bound_onet:
+            with (sdir / 'mu_pair_link_cfg.svh').open('a') as cfg:
+                cfg.write("    localparam integer DEFAULT_EPB = 13, DEFAULT_QCFDI = 1;\n")
+        else:
+            with (sdir / 'mu_pair_link_cfg.svh').open('a') as cfg:
+                cfg.write("    localparam integer DEFAULT_EPB = 11, DEFAULT_QCFDI = 0;\n")
+        bench = [item for item in bench if not item.startswith('one fwd_epoch')]
         bench.append('D2D link: real die masters / slot link / PHY model (mu_pair_link.sv); its producers are tag shift '
-                     'registers of TXDP depth, the face->master relays (4/5/6) and the epoch package delay (EPB 11) are declared')
+                     'registers of TXDP depth, the face->master relays (4/5/6) and forwarded epoch path are declared in the link manifest')
         if a.epb is not None and a.epb != EPB:
             overrides.append(f'CONTROL: epoch package delay EPB = {a.epb} (declared {EPB})')
     else:
@@ -232,6 +243,8 @@ def rec_mode(work, a):
         if p.name == 'tb_mu_pair_kv.sv' or (sub is not None and p.parent == work / 'src_nu4_rec'):
             continue                                    # derived: clock / run base / end only (mk_kv_tb.py, in sources)
         sinputs.append(blob(p))
+    if sub is not None:
+        sinputs.append(blob(ROOT / CSEQ))
     sinputs += [blob(HERE / 'mk_kv_tb.py'), blob(HERE / 'run_pair.py'), blob(ROOT / 'rtl/test/mu_qwen_1018/tb_mu_kv_boot.sv')]
     plus = [f'+T11={krec}/target11.hex'] + ([f'+EPB={a.epb}'] if link_on and a.epb is not None else []) + ([f'+QCFDI={a.qc_fdi}'] if a.qc_fdi else [])
     man = dict(mode='rec', record=str(REC.relative_to(ROOT)), kv_record=str(krec.relative_to(ROOT)), link=link,
@@ -314,6 +327,7 @@ if __name__ == '__main__':
     ap.add_argument('--work', required=True); ap.add_argument('cmd', choices=['prep', 'build', 'run', 'rec'])
     ap.add_argument('--record'); ap.add_argument('--cimg'); ap.add_argument('--kviamap'); ap.add_argument('--events')
     ap.add_argument('--ctl-compute-period', type=int); ap.add_argument('--qc-fdi', type=int, default=0, choices=[0, 1])
+    ap.add_argument('--bound-onet', action='store_true', help='compose3 QC FDI station and 5+3+5 epoch path')
     ap.add_argument('--kv-record'); ap.add_argument('--no-link', action='store_true'); ap.add_argument('--epb', type=int)
     ap.add_argument('--tag', default='rec'); ap.add_argument('--ctl-face-period', type=int); ap.add_argument('--skip-build', action='store_true')
     ap.add_argument('names', nargs='*'); ap.add_argument('--verilator', default=str(Path.home() / '.local/opentallas-tools/verilator-5.050/bin/verilator'))

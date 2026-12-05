@@ -45,7 +45,7 @@ module mu_pair_link (
     function automatic [547:0] tag(input src, input [2:0] port, input [3:0] kind, input [4:0] beat);
         tag = {16'hD2D1, src, port, kind, beat, 519'd0};
     endfunction
-    integer epb = 11, qcfdi = 0; integer cyc = 0;
+    integer epb = DEFAULT_EPB, qcfdi = DEFAULT_QCFDI; integer cyc = 0;
     initial begin void'($value$plusargs("EPB=%d", epb)); void'($value$plusargs("QCFDI=%d", qcfdi)); end
     always @(posedge ck) cyc <= cyc + 1;
     // ---------------- forwarded epoch / link reset across the package
