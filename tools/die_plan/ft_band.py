@@ -280,26 +280,73 @@ def grow(t, width, sides=SIDES):
     return g
 
 
-def plan_row(raw, types_re, dx, width, sides=SIDES, reach=REACH, set_key=False):
-    """plan row (the probed A2 form): core block shifted +dx inside the unchanged outline (leaf_grow.shift_row: pins stay), then the ft
-    slots written onto the band as explicit plan sites (any generator realises them; set_key also writes partition_types.<t>.ft_band).  Refuses (ValueError) a type where the
-    shift does not fit or any multi-station ft slot is left out of the band.  -> report; raw is edited only when every type passes."""
+def shift_need(t, width):
+    """(dx, dy) core-block shift that gives the W and S sides the core-free band depth width + 2 margins (2.16 um lattice)."""
+    fd = free_depth(t)
+    need = width + 2 * MARGIN
+    return tuple(0.0 if fd[s] >= need - 1e-6 else round(math.ceil((need - fd[s]) / 2.16 - 1e-9) * 2.16, 4) for s in "WS")
+
+
+def shift_room(t):
+    """(E, N) room for an in-place shift of the core block (leaf_grow.shift_row margin rule)."""
+    import leaf_grow as LG
+    W, H = t["outline_um"]
+    tc = (t.get("clock") or {}).get("tap_clear_um")
+    m = max(8.0, 8.64 if tc is None else float(tc))
+    b = LG.core_boxes(t).values()
+    return W - m - max(x[2] for x in b), H - m - max(x[3] for x in b)
+
+
+def grow_outline(t, gx, gy):
+    """outline grows gx on E and gy on N (cores keep their place; E / N face points follow the face)."""
+    import leaf_grow as LG
+    b = LG.core_boxes(t).values()
+    LG.FT_MODE[0] = True
+    return LG.grow_row(t, gx, gy, ycut=max(x[3] for x in b) + 0.01, xcut=max(x[2] for x in b) + 0.01)
+
+
+def plan_row(raw, types_re, dx, width, sides=SIDES, reach=REACH, set_key=False, grow=False):
+    """plan row (the probed A2 form): core block shifted +dx / +dy inside the outline (leaf_grow.shift_row: pins stay), then the ft
+    slots written onto the band as explicit plan sites (any generator realises them; set_key also writes partition_types.<t>.ft_band).
+    dx None = per type, both axes, from the W / S band need (shift_need); a number = x shift only.  grow: a type whose shift does not
+    fit first grows its outline E / N by whole 8.64 um steps (die plan event: E / N face pins move).  Refuses (ValueError) a type where
+    the shift does not fit (grow off) or any multi-station ft slot is left out of the band.  -> report; raw is edited only when every
+    type passes."""
     import re, copy
     import leaf_grow as LG
     import schema as S
-    done, rep = {}, {}
+    done, rep, how = {}, {}, {}
     names = [tn for tn, t in raw["partition_types"].items() if re.search(types_re, tn) and t.get("ft_slots") and not t.get("hard")]
     if not names:
         raise ValueError("no ft type matches %r" % types_re)
     work = copy.deepcopy(raw)
+    grown = []
     for tn in names:
         LG.FT_MODE[0] = True
-        t = LG.shift_row(work["partition_types"][tn], dx) if dx else copy.deepcopy(work["partition_types"][tn])
-        bad = [x for x in (LG.check_rows(work["partition_types"][tn], t, tn) if dx else []) if "RASTER" not in x]   # outline unchanged: raster is the base one
-        if bad:
-            raise ValueError("%s: shift check %s" % (tn, "; ".join(bad)))
+        t = work["partition_types"][tn]
+        sx, sy = shift_need(t, width) if dx is None else (dx, 0.0)
+        g = [0.0, 0.0]
+        if grow:
+            room = shift_room(t)
+            g = [0.0 if s <= r + 1e-9 else math.ceil((s - r) / STEP - 1e-9) * STEP for s, r in zip((sx, sy), room)]
+            if any(g):
+                t = grow_outline(t, *g)
+                grown.append(tn)
+                work["partition_types"][tn] = t
+        base = t
+        if sx or sy:
+            t = LG.shift_row(base, sx, dy=sy)
+            bad = [x for x in LG.check_rows(base, t, tn) if "RASTER" not in x and not (sy and "y moved without --dy" in x)]   # outline unchanged by the shift
+            if bad:
+                raise ValueError("%s: shift check %s" % (tn, "; ".join(bad)))
+        else:
+            t = copy.deepcopy(base)
         t["ft_band"] = dict(width_um=float(width), sides=sides, reach_um=float(reach))
         work["partition_types"][tn] = t
+        how[tn] = dict(dx_um=sx, dy_um=sy, grow_um=g, outline_um=t["outline_um"])
+    if grown:
+        for tn, (ng, mp) in LG.retap_plan(work, None, grown).items():
+            how[tn]["retapped"] = len(mp)
     model = S.Plan(copy.deepcopy(work))
     for tn in names:
         slots, led = band_type(model, tn, model.types[tn])
@@ -310,7 +357,7 @@ def plan_row(raw, types_re, dx, width, sides=SIDES, reach=REACH, set_key=False):
         if not set_key:
             work["partition_types"][tn].pop("ft_band", None)
         done[tn] = work["partition_types"][tn]
-        rep[tn] = dict(dx_um=dx, ledger=led)
+        rep[tn] = dict(how[tn], ledger=led)
     raw["partition_types"].update(done)
     return rep
 
@@ -326,13 +373,13 @@ def main(argv=None):
     s.add_argument("plan"); s.add_argument("--types", required=True); s.add_argument("--width", type=float, default=40.0)
     r = sp.add_parser("row")
     r.add_argument("plan"); r.add_argument("out"); r.add_argument("report")
-    r.add_argument("--types", required=True); r.add_argument("--dx", type=float, required=True)
+    r.add_argument("--types", required=True); r.add_argument("--dx", type=float, help="x shift only; omit = per type x and y from the band need"); r.add_argument("--grow", action="store_true")
     r.add_argument("--width", type=float, default=60.0); r.add_argument("--sides", default=SIDES); r.add_argument("--reach", type=float, default=REACH); r.add_argument("--set-key", action="store_true")
     a = ap.parse_args(argv)
     import re
     P = json.load(open(a.plan))
     if a.cmd == "row":
-        rep = plan_row(P, a.types, a.dx, a.width, a.sides, a.reach, a.set_key)
+        rep = plan_row(P, a.types, a.dx, a.width, a.sides, a.reach, a.set_key, a.grow)
         Path(a.out).write_text(json.dumps(P, separators=(",", ":")))
         Path(a.report).write_text(json.dumps(rep, indent=1) + "\n")
         print({k: len(v["ledger"]) for k, v in rep.items()})

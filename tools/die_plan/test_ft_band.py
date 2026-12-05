@@ -93,3 +93,21 @@ def test_plan_row_refuses_when_no_ft_type_matches():
     import pytest
     with pytest.raises(ValueError):
         FB.plan_row({"partition_types": {"x": mk(cfg=False)}}, "nomatch", 0.0, 40.0)
+
+
+def test_shift_need_covers_w_and_s():
+    t = mk(cores=((15, 30, 400, 300),))
+    dx, dy = FB.shift_need(t, 60.0)
+    assert dx >= 68.64 - 13.0 - 1e-6 and dy >= 68.64 - 28.0 - 1e-6 and abs(dx / 2.16 - round(dx / 2.16)) < 1e-6
+
+
+def test_shift_row_y_moves_cores_not_pins():
+    import leaf_grow as LG
+    t = dict(outline_um=[600.0, 500.0], hard_cores=[dict(inst="c", origin_um=[20.0, 20.0], outline_um=[200.0, 200.0])],
+             buses=[dict(xy=[100.0, 500.0])])
+    g = LG.shift_row(t, 10.8, dy=21.6)
+    assert g["hard_cores"][0]["origin_um"] == [30.8, 41.6]
+    assert g["outline_um"] == [600.0, 500.0] and g["buses"][0]["xy"] == [100.0, 500.0]
+    import pytest
+    with pytest.raises(ValueError):
+        LG.shift_row(t, 0.0, dy=400.0)

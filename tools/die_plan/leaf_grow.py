@@ -34,6 +34,7 @@ FT_MODE = [True]          # True: ft slots pin-anchored; "ft": in-band ft points
 LEAF_RE = re.compile(r"^ot_s81sl_(kv_)?leaf__")
 SHIFT_MARGIN = [8.0]      # shift-in-place: E-band points are clamped to W - margin
 SHIFT_NEAR = 30.0         # shift-in-place: band points within this of the core block ride the full +dx
+SHIFT_NBAND = [None]      # shift-in-place with dy: N edge of the source core block; [cy, H-margin] is compressed like the E band
 SHIFT_EBAND = [None]      # shift-in-place: E edge of the source core block; the E band [cx, W-margin] is compressed, never clamped
 SHIFT_ONLY = [False]      # shift-in-place: outline and E/N face points stay, the core block translates east inside the original outline
 VE_MIN_GAP = 28.08        # ve_m|ve_s: never abut (386 mated M4 pins per side): gap >= this, or the source's own pin-aligned offset
@@ -70,7 +71,7 @@ def xform(pt, W, H, dx, dy, xcut, ycut, pinned):
     if pinned:
         if x >= W - EPS and not SHIFT_ONLY[0]:
             nx = x + dx
-        if dy and y >= H - EPS:
+        if dy and y >= H - EPS and not SHIFT_ONLY[0]:
             ny = y + dy
     else:
         if x >= xcut:
@@ -86,6 +87,11 @@ def xform(pt, W, H, dx, dy, xcut, ycut, pinned):
                 nx = x if x >= wm else (x + dx if x <= c0 else x + dx * (wm - x) / (wm - c0))
         if dy and y >= ycut:
             ny = y + dy
+            cy, hm = SHIFT_NBAND[0], H - SHIFT_MARGIN[0]
+            if SHIFT_ONLY[0] and cy is not None and y > cy:
+                near = max(0.0, min(SHIFT_NEAR, (hm - cy - dy) / 2.0))
+                c0 = cy + near
+                ny = y if y >= hm else (y + dy if y <= c0 else y + dy * (hm - y) / (hm - c0))
     return [pt[0] if nx == x else round(nx, 4), pt[1] if ny == y else round(ny, 4)] + list(pt[2:])
 
 
@@ -221,7 +227,7 @@ def core_boxes(t):
     return out
 
 
-def shift_row(t, dx, margin=8.0, xcut=None):
+def shift_row(t, dx, margin=8.0, xcut=None, dy=0.0, ycut=None):
     """SHIFT-IN-PLACE (Fable review of plan_c11grow5: growth overlapped the die neighbours): outline_um and every pin window
     stay, the core block (cores, taps, internal stations, in-band ft points, relay sites, reach-fix sinks) translates +dx
     east inside the ORIGINAL outline.  ValueError when a shifted core would end closer than margin to the E face."""
@@ -235,14 +241,20 @@ def shift_row(t, dx, margin=8.0, xcut=None):
     room = W - margin - max(b[2] for b in core_boxes(t).values())
     if dx > room + 1e-9:
         raise ValueError("shift %.2f um exceeds the E room %.2f um (outline %.2f, margin %.1f)" % (dx, room, W, margin))
+    y0 = min(h["origin_um"][1] for h in hc) if (ycut is None and hc) else (ycut or 0.0)
+    nroom = H - margin - max(b[3] for b in core_boxes(t).values())
+    if dy > nroom + 1e-9:
+        raise ValueError("shift %.2f um exceeds the N room %.2f um (outline %.2f, margin %.1f)" % (dy, nroom, H, margin))
+    SHIFT_NBAND[0] = max(b[3] for b in core_boxes(t).values()) if (hc and dy) else None
     SHIFT_ONLY[0] = True
     SHIFT_MARGIN[0] = margin
     SHIFT_EBAND[0] = max(b[2] for b in core_boxes(t).values()) if hc else None
     try:
-        g = grow_row(t, dx, 0.0, None, x0)
+        g = grow_row(t, dx, dy, y0 if dy else None, x0)
     finally:
         SHIFT_ONLY[0] = False
         SHIFT_EBAND[0] = None
+        SHIFT_NBAND[0] = None
     g["note"] = g["note"].replace("LEAF-GROW 11-25: outline", "LEAF-SHIFT 11-25: core block shifted in place (outline fixed)")
     return g
 
