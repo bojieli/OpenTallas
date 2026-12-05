@@ -1,0 +1,181 @@
+{
+  "generator": "tools/die_plan/macro_corridor.py",
+  "recipe": "form --layers M4 M5 --window-nm 0 96000 216000 120000 --window-nm 96000 0 120000 216000",
+  "host": "epyc9",
+  "directory": "/srv/opentallas-scratch2/claude/CODEX-AP",
+  "scope": "static signed-core geometry",
+  "views": [
+    {
+      "master": "kv3_head_eighth_e0",
+      "view_lef_sha256": "8169f9f4bf4303d85fd0b67b412539b5ac5fe495d1bb4a96852382de54d4e517",
+      "db_sha256": "77bf22569002fa5bcccceb030dafd6e65f53840b0eda3065e386ed66601a7914",
+      "gds_sha256": "2e2cfc784e6ed1f9e513ae109f54988580ed70b9429050045fd56500dc220917",
+      "layers": {
+        "M4": {
+          "guard_nm": 48,
+          "rectangles": 31571,
+          "clip_first_missing_um2": 0.90228
+        },
+        "M5": {
+          "guard_nm": 48,
+          "rectangles": 8194,
+          "clip_first_missing_um2": 0.160152
+        }
+      },
+      "windows_nm": [
+        [
+          0,
+          96000,
+          216000,
+          120000
+        ],
+        [
+          96000,
+          0,
+          120000,
+          216000
+        ]
+      ],
+      "corridor_lef_sha256": "e4e9b45a8f4ae583bb140b6b0e52fb694cb63d6a1466d92774aa7c772affdd83",
+      "empty_cells": [],
+      "pin_shapes_to_drawing": 1898
+    },
+    {
+      "master": "kv3_head_eighth_e2",
+      "view_lef_sha256": "04a8f2f4c0a8d6400419e1a5645a96a08b23e42b223aa2300d14312a66e94199",
+      "db_sha256": "2818b490504c3e6fabac8e7aab1491d954f11044042b9783c30bd813afacce38",
+      "gds_sha256": "ceeb549af7c126fac2de2471b40c0e0295a30be85300d4abec8741d0e21d0b38",
+      "layers": {
+        "M4": {
+          "guard_nm": 48,
+          "rectangles": 24446,
+          "clip_first_missing_um2": 0.8318399999999999
+        },
+        "M5": {
+          "guard_nm": 48,
+          "rectangles": 5517,
+          "clip_first_missing_um2": 0.113436
+        }
+      },
+      "windows_nm": [
+        [
+          0,
+          96000,
+          216000,
+          120000
+        ],
+        [
+          96000,
+          0,
+          120000,
+          216000
+        ]
+      ],
+      "corridor_lef_sha256": "2b6c90b189aa00348cb528b3e08fc8d9d585e57e3a15fe2c645e062f0c753230",
+      "empty_cells": [],
+      "pin_shapes_to_drawing": 1454
+    },
+    {
+      "master": "kv3_head_eighth_e6",
+      "view_lef_sha256": "33326630df92df20f4d2dcdeaba51574ff66246a37b43536d5c16d928a099281",
+      "db_sha256": "37e42e905c9d9df5465a1fe65697af3788f0ef2e02cdaf811703a48210aef4dd",
+      "gds_sha256": "6841950d920ec6ab650154cafac859694551be149368965eb34075cb814f4203",
+      "layers": {
+        "M4": {
+          "guard_nm": 48,
+          "rectangles": 26420,
+          "clip_first_missing_um2": 1.320828
+        },
+        "M5": {
+          "guard_nm": 48,
+          "rectangles": 5027,
+          "clip_first_missing_um2": 0.37332
+        }
+      },
+      "windows_nm": [
+        [
+          0,
+          96000,
+          216000,
+          120000
+        ],
+        [
+          96000,
+          0,
+          120000,
+          216000
+        ]
+      ],
+      "corridor_lef_sha256": "47090bc4b0fcc8edda35de2c61e4034ae16d2e96789d0329c46071f9d66c2491",
+      "empty_cells": [],
+      "pin_shapes_to_drawing": 1454
+    }
+  ],
+  "e2_pack_vs_rebuilt": {
+    "dbu_um": 0.00025,
+    "old_cells": 96,
+    "new_cells": 96,
+    "layers": {
+      "40": {
+        "0": {
+          "only_pack_um2": 0.0,
+          "only_rebuilt_um2": 1.8950399999999998
+        },
+        "2": {
+          "only_pack_um2": 0.0,
+          "only_rebuilt_um2": 0.0
+        },
+        "251": {
+          "only_pack_um2": 0.0,
+          "only_rebuilt_um2": 0.0
+        }
+      },
+      "45": {
+        "0": {
+          "only_pack_um2": 0.0,
+          "only_rebuilt_um2": 0.0
+        }
+      },
+      "50": {
+        "0": {
+          "only_pack_um2": 0.0,
+          "only_rebuilt_um2": 3.543024
+        },
+        "2": {
+          "only_pack_um2": 0.0,
+          "only_rebuilt_um2": 0.0
+        },
+        "251": {
+          "only_pack_um2": 0.0,
+          "only_rebuilt_um2": 0.0
+        }
+      },
+      "55": {
+        "0": {
+          "only_pack_um2": 0.0,
+          "only_rebuilt_um2": 0.0
+        }
+      },
+      "60": {
+        "0": {
+          "only_pack_um2": 0.0,
+          "only_rebuilt_um2": 0.0
+        }
+      },
+      "65": {
+        "0": {
+          "only_pack_um2": 0.0,
+          "only_rebuilt_um2": 0.0
+        }
+      },
+      "70": {
+        "0": {
+          "only_pack_um2": 0.0,
+          "only_rebuilt_um2": 0.0
+        }
+      },
+      "75": {},
+      "80": {}
+    }
+  }
+}
