@@ -1,0 +1,10 @@
+SO PG 7282162 0 -
+SO UNC_POLICY nominal setup 0 hold 25 kinds setup errors 0
+SO PARASITICS spef
+SO OVERLAY applied vclk in_min -85 out_min 85.6
+SO STD_WNS_MAX 123.32
+SO STD_WNS_MIN 11.23
+SO STD_TNS_MAX 0.00
+SO STD_TNS_MIN 0.00
+SO STD_NVIOL_MAX 0
+SO STD_NVIOL_MIN 0

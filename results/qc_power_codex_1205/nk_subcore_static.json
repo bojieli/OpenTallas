@@ -1,0 +1,64 @@
+{
+ "schema": "opentallas.merged_drc_record.v1",
+ "odb": "/srv/opentallas-scratch2/claude/MERGED-DRC/core/qfd_tile_nk_a0c__bfa23d1f/6_final.odb",
+ "odb_sha256": "bfa23d1f3970648140f3965ea90a5e66bf21a652a1baa7d6842e063ca845d145",
+ "design": "qfd_tile_nk_a0c",
+ "macros": {
+  "ot_qwen_tile_node": 1,
+  "ot_qwen_tile_romleaf": 10,
+  "ot_qwen_tile_lsl_rawfault_m3": 8
+ },
+ "static": {
+  "ot_qwen_tile_lsl_rawfault_m3": {
+   "view": "4859b83b3381",
+   "view_geom": "bc6031deb79aa76c",
+   "view_lib_sha256": {
+    "ff": "7bd0aca597671baa15aeed24f5d80ce928520f88fff6bdeb91fbaa76c7b06c24",
+    "tt": "73f6bade0756b5e39be284070f91316bbe8af8b0b62061fe1ebbe5543e7aefbc"
+   },
+   "view_src_odb_sha256": null,
+   "core_odb_sha256": null,
+   "exact": "unknown",
+   "exact_why": "bound view of ot_qwen_tile_lsl_rawfault_m3 is not among the known views (no source-DB digest)"
+  },
+  "ot_qwen_tile_node": {
+   "view": "0bcf2929256f",
+   "view_geom": "0ab5dc862c826c84",
+   "view_lib_sha256": {
+    "ff": "6c445b01c69dd4e5c4ddcfd49557106d2dbe7683b28e4213b87a1c98f3160040",
+    "tt": "ebfd470cb11555215eec8d694252d332f6ed3285cdd30a682c36311e9d08871b"
+   },
+   "view_src_odb_sha256": null,
+   "core_odb_sha256": null,
+   "exact": "unknown",
+   "exact_why": "bound view of ot_qwen_tile_node is not among the known views (no source-DB digest)"
+  },
+  "ot_qwen_tile_romleaf": {
+   "view": "292d0e632260",
+   "view_geom": "8d419f1d7f0386fb",
+   "view_lib_sha256": {
+    "ff": "ca24daa2f721436df5caf866fa45c2df4f9cf4e95652385b4a3db0a45cb16a8d",
+    "tt": "e98ea295abdf3b1ae7cd81a00ca81511fe278642d31be6d4cae47dd82162a3d5"
+   },
+   "view_src_odb_sha256": null,
+   "core_odb_sha256": null,
+   "exact": "unknown",
+   "exact_why": "bound view of ot_qwen_tile_romleaf is not among the known views (no source-DB digest)"
+  }
+ },
+ "missing_cores": {
+  "ot_qwen_tile_lsl_rawfault_m3": [
+   "no signed core DB found"
+  ],
+  "ot_qwen_tile_node": [
+   "ot_qwen_tile_node__78b36aae: 1044/2567 signal pins",
+   "ot_qwen_tile_node__7dd3b197: 1044/2567 signal pins"
+  ],
+  "ot_qwen_tile_romleaf": [
+   "ot_qwen_tile_romleaf__4fe0c00b: 527/528 signal pins"
+  ]
+ },
+ "exact": "unknown",
+ "verdict": "STATIC",
+ "why": null
+}

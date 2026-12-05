@@ -21,3 +21,20 @@ The newer r002o CBF database begins 61d58a29. It loads the corrected qfd_tile_nk
 ## SLE ECO record
 
 For sle_st_a_v2__pv4242de79 attempt_3 ECO x1, the FF endpoint table reproduces −119.88 ps and 1,036 input-start violations. The local minimal profile permits parent qualification when the complete internal FF census has zero violations. The record sets release_qualified false and reports a missing parent PASS. TT setup is −4.67 ps. The ECO router count is zero. The archived export and the hub merged-DRC PASS both name ODB d1fd73cad5de. `sle_timing.json` pins the signoff, endpoint and router metric sources.
+
+## Fresh final-database checks and the ROM-only merge
+
+| Routed database | TT setup (ps) | Raw FF hold (ps) | Router DRC | Fresh final drt::check_drc |
+| --- | ---: | ---: | ---: | ---: |
+| cbf_q00__cl1b5a6458, 61d58a29 | +11.74 | −108.15 | 0 | 1,022 |
+| cbf_q01, baafcca6 | +40.59 | −89.74 | 0 | 1,040 |
+| cbf_q01, b43803d2, private PG ECO | +32.13 | +11.23 | 0 recorded on seed | 1,110 |
+| sle_st_a_v2__pv4242de79, d1fd73ca | −4.67 | −119.88 | 0 | 541 |
+
+Three router counts were read directly from the corresponding kit's 5_2_route.json. For b43803d2 the available evidence is the archived signoff record of seed 57e3e92b, which attributes zero to its 5_2_route.json. The archive metadata names an x2 export while its embedded signoff inputs point to x1. No raw 5_2_route.json was recovered for this arm. The PG ECO changed only the power geometry. The written NETS, COMPONENTS and PINS sections match the seed byte-for-byte, including all signal routing. The timing replay used the seed's routed SPEF and the edited ODB, with the exact child FF library. The archived SPEF was not re-extracted. The private export is epyc13:/srv/opentallas-scratch3/claude/CODEX-D/cbf_q01_57_pg/. The two cbf_q01 records serve as controls outside the nine target rows.
+
+Each fresh drt::check_drc report in final_drc.json has its own SHA-256 and marker histogram. The hub records stock parent-level merged passes on baafcca6 and d1fd73ca. A stock parent-level pass on CBF permits additional unfilled child logic. For the actual NK build bfa23d1f, the child-layout inventory independently reproduced a static failure to establish a ROM-only-empty merge. Its eight ot_qwen_tile_lsl_rawfault_m3 instances have no matching database in the checked core inventory. Both node candidates match only 1,044 of 2,567 signal pins. The ROM wrapper candidate matches 527 of 528. See nk_subcore_static.json and the historical provider reference from results/qc_nl_legacy_terminal_1102. The wrapper contains logic around the raw ot_rom_4096x266_m8 macro.
+
+The release milestone therefore remains open. Recover the rawfault layout with GDS SHA-256 4d0e45e3328e8b0341fa1c32ad3520984ddfe0d6c0db7f8d598e2a0268e6f470, match its physical pins and PG to the NK view, and recover or rebuild the exact node and ROM wrapper. Run merged DRC with those logic bodies filled and only the raw ROM empty. The referenced rawfault archive is on retired intel1. Its recorded relative archive path was absent on the permitted hosts checked.
+
+In parallel the routed 61d58a29 hold experiment legally placed four HB4s at each of the two failing capture pins, removed seven filler cells and selected ten signal nets. Global routing emitted hei_grt.odb. The incremental detailed-route result and post-ECO timing were pending at the measured negative result. The hub's one-shot codex-d-qc-1205-collect.service collects this arm, both PSM checks and the permissive parent-level merged runs into the lane post. It runs fresh final DRC if the hold arm produces a final database. Production kits, holds and counts were not changed.

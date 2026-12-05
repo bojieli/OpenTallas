@@ -1,0 +1,66 @@
+[
+ {
+  "name": "row",
+  "host": "epyc10",
+  "odb_sha256": "61d58a295f71c915021cb72b1e0853805edc2506bec87e7c2ada03e44ccd6e70",
+  "check": "drt::check_drc on 6_final.odb",
+  "report": "/srv/opentallas-scratch3/claude/CODEX-D/drc_receipts/row_drc/drc.rpt",
+  "report_sha256": "65bcbca79915519f6dfd388a3ed8e3a9377a5ab628b8a190fbc3bd77e01c066d",
+  "markers": 1022,
+  "types": {
+   "Corner Spacing": 132,
+   "Lef58EolKeepOut": 614,
+   "Lef58SpacingEndOfLine": 116,
+   "Metal Spacing": 132,
+   "Min Width": 28
+  }
+ },
+ {
+  "name": "cbf",
+  "host": "epyc13",
+  "odb_sha256": "baafcca6cc2b71073a92926f5db69d85bcd8a078a6688fce2034c55e5aa1818c",
+  "check": "drt::check_drc on 6_final.odb",
+  "report": "/srv/opentallas-scratch3/claude/CODEX-D/drc_receipts/cbf_drc/drc.rpt",
+  "report_sha256": "beea55416e04f1cbff7215c26613c5412ab2f0197e3a4c64e335f615c368da3d",
+  "markers": 1040,
+  "types": {
+   "Corner Spacing": 112,
+   "Lef58EolKeepOut": 641,
+   "Lef58SpacingEndOfLine": 107,
+   "Metal Spacing": 161,
+   "Min Width": 19
+  }
+ },
+ {
+  "name": "c57",
+  "host": "epyc13",
+  "odb_sha256": "b43803d299a8d10a78c72cbcc5579f738d64628ab849f690012e402cdd394fcf",
+  "check": "drt::check_drc on 6_final.odb",
+  "report": "/srv/opentallas-scratch3/claude/CODEX-D/drc_receipts/c57_drc/drc.rpt",
+  "report_sha256": "13fb8f1e7f81e5cc39412051bacd331e60690bbf2076194f75515d0b21757b8c",
+  "markers": 1110,
+  "types": {
+   "Corner Spacing": 116,
+   "Lef58EolKeepOut": 665,
+   "Lef58SpacingEndOfLine": 128,
+   "Metal Spacing": 176,
+   "Min Width": 25
+  }
+ },
+ {
+  "name": "sle",
+  "host": "epyc13",
+  "odb_sha256": "d1fd73cad5de1bbffa27712fa88a1269781ad3535f532ee81f7fb6472fee71aa",
+  "check": "drt::check_drc on 6_final.odb",
+  "report": "/srv/opentallas-scratch3/claude/CODEX-D/drc_receipts/sle_drc/drc.rpt",
+  "report_sha256": "05f8a1fa60492ac372f646e39330699034b7f3ad4f1acfbaf6767fda5db49b9f",
+  "markers": 541,
+  "types": {
+   "Corner Spacing": 59,
+   "Lef58EolKeepOut": 323,
+   "Lef58SpacingEndOfLine": 71,
+   "Metal Spacing": 73,
+   "Min Width": 15
+  }
+ }
+]

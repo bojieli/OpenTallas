@@ -1,0 +1,31 @@
+{
+ "seed": {
+  "COMPONENTS": [
+   "272966734dafa7f369f98d1120ec93ef06efbc471661c844346de9becb86f3ff",
+   3641083
+  ],
+  "PINS": [
+   "2a7a8ec7f1f22863a16251a3bd0a94d9e239ab1eca47257927ff7b7276eb1418",
+   14055
+  ],
+  "NETS": [
+   "8cd7b024e33ba3c730067178cc20a5dc5a7dc96437c7bdbe6713ea311c8197bd",
+   5592288
+  ]
+ },
+ "eco": {
+  "COMPONENTS": [
+   "272966734dafa7f369f98d1120ec93ef06efbc471661c844346de9becb86f3ff",
+   3641083
+  ],
+  "PINS": [
+   "2a7a8ec7f1f22863a16251a3bd0a94d9e239ab1eca47257927ff7b7276eb1418",
+   14055
+  ],
+  "NETS": [
+   "8cd7b024e33ba3c730067178cc20a5dc5a7dc96437c7bdbe6713ea311c8197bd",
+   5592288
+  ]
+ },
+ "equal": true
+}
