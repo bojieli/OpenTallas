@@ -1,0 +1,76 @@
+{
+  "tile": "prE_ec",
+  "period_ps": 833,
+  "roof_crossing_branches": 958,
+  "roof_crossing_nets": 903,
+  "ret_iteration_10": {
+    "markers": 10415,
+    "markers_on_roof_crossing_nets": 10347,
+    "zero_capacity_markers": 9984,
+    "diagnostic": "Intermediate congestion report, not final overflow."
+  },
+  "upstream": {
+    "unique_launch_registers": 21,
+    "min_input_setup_slack_ps": 300.63096576826786,
+    "max_input_setup_slack_ps": 665.1688115799732,
+    "frame": "CUGR RC, full TT STA, same 833 ps constraint as trim."
+  },
+  "all_roof_repeater_test": {
+    "repeaters": 1916,
+    "placement_rc_tt_ps": -131.3968938908677,
+    "placement_rc_ff_ps": 4.05439572425356
+  },
+  "whole_macro_geometry": {
+    "kv3_head_eighth_e2": {
+      "layers": {
+        "M4": {
+          "rectangles": 100550,
+          "real_in_window_um2": 2029.904496,
+          "uncovered_um2": 0
+        },
+        "M5": {
+          "rectangles": 26072,
+          "real_in_window_um2": 3133.115208,
+          "uncovered_um2": 0
+        }
+      },
+      "source_sha256": "04a8f2f4c0a8d6400419e1a5645a96a08b23e42b223aa2300d14312a66e94199",
+      "lef_sha256": "6d0dd90268f81a17f29cbf29771ceadf6f7f1344ca36c558a1acb745ead0cba6",
+      "gds": "kv3_head_eighth_e2__04a8f2f4c0a8.gds"
+    },
+    "kv3_head_eighth_e6": {
+      "layers": {
+        "M4": {
+          "rectangles": 99159,
+          "real_in_window_um2": 1783.0560960000003,
+          "uncovered_um2": 0
+        },
+        "M5": {
+          "rectangles": 17945,
+          "real_in_window_um2": 3060.86844,
+          "uncovered_um2": 0
+        }
+      },
+      "source_sha256": "33326630df92df20f4d2dcdeaba51574ff66246a37b43536d5c16d928a099281",
+      "lef_sha256": "0547d7969c2052c2623ffbce2d19982228d607873902357d5f0a3ddbb172f406",
+      "gds": "kv3_head_eighth_e6__33326630df92.gds"
+    },
+    "kv3_head_eighth_e0": {
+      "layers": {
+        "M4": {
+          "rectangles": 137729,
+          "real_in_window_um2": 2447.87316,
+          "uncovered_um2": 0
+        },
+        "M5": {
+          "rectangles": 41942,
+          "real_in_window_um2": 3538.338912,
+          "uncovered_um2": 0
+        }
+      },
+      "source_sha256": "8169f9f4bf4303d85fd0b67b412539b5ac5fe495d1bb4a96852382de54d4e517",
+      "lef_sha256": "635d3e0e89df20f73124f3e3c09c3af996e23668c8e1902a2030ae3e4616e754",
+      "gds": "kv3_head_eighth_e0__8169f9f4bf43.gds"
+    }
+  }
+}
