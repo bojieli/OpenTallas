@@ -2844,3 +2844,5 @@
   [redirect] LEAF-FTSTRIP -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-05 08:31 PST PLATEAU-REPAIR [SMELL-WATCH -> kw43-wave-1109n, QC-DRT-TAIL, QC-INT-R3; cc COORD] 1 kit(s), report-only: slw_fe_v1 intel2 oth-ubuntu-315114-1796395409: DRT plateau at 5 violations (5 iterations < 2 % change): DRC-repair / ECO-route candidate
   [redirect] QC-DRT-TAIL -> QC-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-05 08:45 PST SMELL [SMELL-WATCH -> LEAF-REFLOOR, COORD; cc COORD] 1 kit-class(es): c120 4_1_cts [CTS] epyc7: CTS stage 2.1 h (> 2 h); render epyc7:/srv/opentallas-scratch2/claude/LEAF-REFLOOR/probe/c120/gen/ot_s81sl_leaf__t75/smell_review/4_1_cts-1205-0845PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+  [redirect] LEAF-REFLOOR -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
