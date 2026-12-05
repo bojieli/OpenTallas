@@ -11,8 +11,9 @@ import dataflow from './views/dataflow.js';
 import token from './views/token.js';
 import closure from './views/closure.js';
 import fleet from './views/fleet.js';
+import blockers from './views/blockers.js';
 
-const VIEWS = [overview, plan, layout, element, dataflow, token, closure, fleet];
+const VIEWS = [overview, plan, layout, element, dataflow, token, closure, fleet, blockers];
 
 async function boot() {
   const root = document.getElementById('root');

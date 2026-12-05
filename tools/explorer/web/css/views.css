@@ -31,3 +31,18 @@ pre.cmd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: var(-
 /* a pack of a design that is not signed off: view only, never counted */
 .uns-tag { font-size: var(--fs-xs); padding: 2px 8px; border-radius: 999px; border: 1px solid var(--s-queued); color: var(--s-queued); white-space: nowrap; }
 .uns-tag[hidden] { display: none; }
+
+/* blockers */
+.blockerspage { max-width: none; padding: 14px 16px 30px; }
+.diecards { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); align-items: start; }
+.diecard { cursor: pointer; gap: 6px; }
+.diecard:hover { border-color: var(--line-strong); }
+.clslist { display: flex; flex-direction: column; gap: 1px; max-height: 280px; overflow: auto; }
+button.cls { display: grid; grid-template-columns: minmax(0, 1fr) max-content 34px; gap: 8px; align-items: baseline; text-align: left; border: 0; border-radius: var(--r-s); background: none; padding: 2px 6px; cursor: pointer; font-size: var(--fs-s); color: var(--ink-2); }
+button.cls:hover { background: var(--surface-2); color: var(--ink); }
+button.cls[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent-ink); }
+button.cls .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+button.cls .num { font-variant-numeric: tabular-nums; color: var(--ink); } button.cls span:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+button.thbtn { border: 0; background: none; padding: 0; font: inherit; color: inherit; letter-spacing: inherit; cursor: pointer; }
+button.thbtn:focus-visible, .blockerspage tr:focus-visible, .diecard:focus-visible, button.cls:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.blockerspage table.grid td { max-width: 360px; }

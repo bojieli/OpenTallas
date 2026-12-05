@@ -22,6 +22,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / 'tools'))
 import record_meta   # noqa: E402
 sys.path.insert(0, str(HERE))
 import refresh_data   # noqa: E402
+import blockers_table   # noqa: E402  (per-type blocker table, written hourly by TABLE-AUTO)
 
 WEB = HERE / 'web'
 ENGINE = FV / 'explorer' / 'element'            # lv_worker.js, lv_decode.js, vendor/deck.gl (loaded as-is)
@@ -35,7 +36,7 @@ TYPES = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=u
          '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png',
          '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.map': 'application/json'}
 STALE_S = {'design_index': 3 * 3600, 'plan_now': 3 * 3600, 'compose': 3 * 3600, 'token_map': 26 * 3600,
-           'token': 7 * 86400, 'dataflow': None, 'coverage': 7 * 86400, 'store': None, 'fleet': 120, 'signed_audit': None, 'count': 6 * 3600, 'signoff_census': 6 * 3600, 'archive_index': None}
+           'token': 7 * 86400, 'dataflow': None, 'coverage': 7 * 86400, 'store': None, 'fleet': 120, 'blockers': 150 * 60, 'signed_audit': None, 'count': 6 * 3600, 'signoff_census': 6 * 3600, 'archive_index': None}
 LEGACY = {'/explorer': 'plan', '/explorer/': 'plan', '/explorer/design': 'plan', '/explorer/design/': 'plan',
           '/explorer/design/diemap.html': 'layout', '/explorer/element/': 'element', '/explorer/element': 'element',
           '/explorer/dataflow/': 'dataflow', '/explorer/dataflow': 'dataflow', '/explorer/token/': 'token', '/explorer/token': 'token',
@@ -43,7 +44,7 @@ LEGACY = {'/explorer': 'plan', '/explorer/': 'plan', '/explorer/design': 'plan',
 
 
 LEGACY_WORDS = [('element', 'element'), ('diemap', 'layout'), ('layout', 'layout'), ('dataflow', 'dataflow'), ('token', 'token'), ('coverage', 'closure'), ('release', 'closure'),
-                ('closure', 'closure'), ('status', 'closure'), ('design', 'plan'), ('plan', 'plan'), ('explorer', 'plan'), ('fleet', 'fleet'), ('overview', 'overview')]
+                ('closure', 'closure'), ('status', 'closure'), ('design', 'plan'), ('plan', 'plan'), ('explorer', 'plan'), ('fleet', 'fleet'), ('blockers', 'blockers'), ('blocker', 'blockers'), ('overview', 'overview')]
 
 
 def legacy_target(path, q):
@@ -322,6 +323,8 @@ def datasets():
         fleet_get('fleet'); f = _FLEET.get('fleet'); ferr = None
     except ApiError as e: ferr = e.detail
     add('fleet', 'Fleet hosts and jobs (fleet-viz collectors, 5 s poll)', f[2] if f and not ferr else None, 'tools/fleet_viz server.py pollers via ' + FLEET_API, ['fleet'], note=ferr, missing=bool(ferr))
+    bf = blockers_table.blockers_dir(OWN) / blockers_table.TSV
+    add('blockers', 'Per-type blocker table (TABLE-AUTO, hourly)', _mtime(bf), 'hub ~/coord/lanes/CLASS-OWNERS.tsv + TABLE-AUTO/SUMMARY.txt, copied by table_auto.py to ' + str(bf.parent), ['blockers'], missing=_mtime(bf) is None)
     ai = archive_index()['meta']
     add('archive_index', 'Signed-layout archive index (rtx-pro signed-export-1114 + closed_archive)', ai.get('generated'), 'tools/explorer/tools/archive_index.py on the archive host', ['element', 'closure'], note='%s export entries, %s closed rows' % (ai.get('export'), ai.get('closed')) if ai else None)
     au = signed_audit()
@@ -1105,6 +1108,9 @@ class H(BaseHTTPRequestHandler):
             return self.json('count', stamp, count)
         if p == 'records': return self.json('records:%s:%s' % (g('die'), g('plan')), (stamp, _mtime(ARCHIVE_INDEX), _layout_projection_stamp(), int(time.time() // 120)), lambda: records_list(g('die') or None, g('plan') or None))
         if p == 'archive/summary': return self.json('archive:summary', (stamp, _mtime(ARCHIVE_INDEX), _AUDIT.get('mtime'), _layout_projection_stamp(), int(time.time() // 120)), archive_summary)
+        if p == 'blockers':   # the hourly per-type blocker table (read-only; fresh whenever the hourly run replaced the files)
+            bd = blockers_table.blockers_dir(OWN)
+            return self.json('blockers', (_mtime(bd / blockers_table.TSV), _mtime(bd / blockers_table.SUM), _mtime(bd / blockers_table.LIVE), _mtime(bd / blockers_table.MAP), int(time.time() // 300)), lambda: blockers_table.load(OWN))
         if p == 'fleet/probe': return self.send(200, json.dumps(fleet_probe(), separators=(',', ':')).encode(), 'application/json', (('Cache-Control', 'no-store'),))
         if p.startswith('fleet/'): return self.gz(fleet_get(p[6:]), 'no-store')
         if p == 'coverage':
