@@ -68469,3 +68469,6 @@ local, 5_2_route.tmp.log, Completing 20% with 92793 violations., router DRC pend
 pad30, 5_2_route.tmp.log, Completing 10% with 25277 violations., router DRC pending, fresh 6_final pending, tt GRT estimate 0.0, ff GRT estimate 7.45
 intel2 station chains, 5_2_route.tmp.log tt GRT estimate 0.0, ff GRT estimate 7.45, router DRC pending, fresh 6_final pending
 intel2 seam repair,
+- 2026-12-05 10:13 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> KV-PHYS-R4, KV-INT-R3; cc FP-CONVERGE-KV] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): KV kv3_hub_Eo PLACE-GP 48h05m epyc9:/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100h-c3-1201/private/KV-PHYS-R4/kv3_hub_Eo_1203062413/gen/kv3_hub_Eo/vis_review/place-gp-1203-1000PST
+  [redirect] KV-PHYS-R4 -> KV-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
+2026-12-05T18:13:01+00:00 CODEX-T col_h9_r1__t1__cl49d7a23e__pv0a45e191 Private route: [INFO DRT-0165] Start pin access.. Source: Completing 30% with 5 violations.. Awaiting complete route DB and metrics.
