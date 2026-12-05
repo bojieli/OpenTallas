@@ -153,7 +153,8 @@ def final_short_check(d, image, cpus, mem, step):
                 raise ValueError(f"malformed Short marker in {report}: {marker}")
             if len({name for kind, name in info["srcs"] if kind == "net"}) > 1:
                 shorts += count
-    return dict(report=str(report), markers=sum(markers.values()), two_net_shorts=shorts)
+    return dict(report=str(report), image=image, odb_sha256=RB.sha256(odb), report_sha256=RB.sha256(report),
+                markers=sum(markers.values()), two_net_shorts=shorts)
 
 
 def refresh_route_record(d):

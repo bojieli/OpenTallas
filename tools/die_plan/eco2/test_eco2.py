@@ -411,8 +411,8 @@ def test_vt_kit_appends_fillers_and_flop_libraries_once(tmp_path):
     assert X.vt_kit(tmp_path, "lvt+slvt") is False
 
 
-@pytest.mark.parametrize("opt", [None, "1"])
-def test_drt_top_wrongway_opt_in_reaches_the_session_container(tmp_path, opt):
+@pytest.mark.parametrize("opt, fixed", [(False, False), (True, False), (False, True), (True, True)])
+def test_drt_opt_ins_reach_the_session_container(tmp_path, opt, fixed):
     """TOOL-DRT0255: eco2_run.sh with OT_ECO2_DRT_TOP_WRONGWAY=1 runs image ot6, passes the setting into the container and the container
     script exports OT_DRT_TOP_WRONGWAY for openroad; unset keeps the caller's image (fake docker records the command)."""
     import os
@@ -431,11 +431,15 @@ def test_drt_top_wrongway_opt_in_reaches_the_session_container(tmp_path, opt):
     env.update(PATH=f"{bindir}:{env['PATH']}", FAKE_ARGS=str(tmp_path / "args"), OT_ECO2_CLK_FREEZE=str(tmp_path / "clk_freeze.tcl"),
                OT_ECO_IMAGE="openroad/orfs:asap7lock-ot5")
     if opt:
-        env["OT_ECO2_DRT_TOP_WRONGWAY"] = opt
+        env["OT_ECO2_DRT_TOP_WRONGWAY"] = "1"
+    if fixed:
+        env["OT_ECO2_PRESERVE_FIXED"] = "1"
     run = Path(__file__).resolve().parent / "eco2_run.sh"
     subprocess.run(["bash", str(run), str(kit), str(tmp_path / "out")], env=env, check=True, capture_output=True)
     args = (tmp_path / "args").read_text()
-    assert ("openroad/orfs:asap7lock-ot6" in args.splitlines()) == bool(opt)
-    assert ("openroad/orfs:asap7lock-ot5" in args.splitlines()) == (not opt)
+    images = [arg for arg in args.splitlines() if arg.startswith("openroad/orfs:")]
+    version = 7 if fixed else 6 if opt else 5
+    assert images == [f"openroad/orfs:asap7lock-ot{version}"]
+    assert ("OT_DRT_PRESERVE_FIXED=1" in args.splitlines()) == fixed
     assert ("OT_ECO2_DRT_TOP_WRONGWAY=1" in args.splitlines()) == bool(opt)
     assert "ww=${OT_ECO2_DRT_TOP_WRONGWAY:-$(pv OT_DRT_TOP_WRONGWAY)}" in args and "export OT_DRT_TOP_WRONGWAY=1" in args

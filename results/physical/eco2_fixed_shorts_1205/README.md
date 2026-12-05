@@ -18,3 +18,9 @@ The production route and the reduced reproduction first reported zero in iterati
 All three reroutes preserved five complete clock routes and rebuilt all six data routes. The single-cell placement control applies to the reduction. See [measured controls](stock_controls.json), [pre-fill geometry](pre_fill_witness.tsv) and [data-pin geometry](pin-witness.tsv).
 
 From this directory, `python3 reduce_fixture.py 6_final.def regenerated.def` regenerates the canonical router fixture from the full signed DEF. Its SHA-256 is `1c19653198ae3fc3dd546d4982bc4ec68f6df93649c28d4da62826c44c720929`. The original reduction in the control summary retains the DEF writer's trailing spaces. Its geometry is identical.
+
+## Router fix
+
+With the same patched executable and original reduced placement, disabling fixed-wire protection gives router 0 / fresh 2. Enabling it gives router 1 / fresh 1. Both reports then name the same M2 clock/data pair and rectangle and have SHA-256 `5e8bb4380af7596482c1dab4a393627c4904931747abcbeee701ea78d4fe565f`. With the one-cell placement change and protection enabled, the router and fresh checks both give zero. Each arm preserves the five clock wire encodings and routes the six data nets. The tested executable has SHA-256 `2500c312c85fddd8dfba11df9c192158a39fd937cc51ea566c6dfe8cb01c2944`. [Build and replay commands](../../../tools/openroad_patches/regress_drt_fixed_clock.sh)
+
+ECO2 checks the finished database in a fresh OpenROAD process before sign-off. The iteration record stores the total marker count and two-net short count separately from the router count. A broken check or a two-net short stops the iteration. To use the router-side fix in a kit with the ot7 image built, enable `OT_ECO2_PRESERVE_FIXED=1`.

@@ -178,3 +178,11 @@ def test_ot6_drt_top_wrongway():
     r = (HERE / "regress_drt_top_wrongway.sh").read_text()
     for m in ("SYN abort DRT-0255", "SYN violations 0", "M2-M9", "DRT-9180"):
         assert m in r
+
+
+def test_ot7_preserves_fixed_routes_during_repair():
+    patch = "81-drt-preserve-fixed.patch"
+    assert series("series_ot7") == series("series_ot6") + [patch]
+    files, _ = patch_files(HERE / patch)
+    assert files == ["src/drt/src/dr/FlexDR_init.cpp"]
+    assert (HERE / "regress_drt_fixed_clock.sh").is_file()

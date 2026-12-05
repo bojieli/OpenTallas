@@ -22,6 +22,10 @@ IMAGE=${OT_ECO_IMAGE:-$(kit_image "$KIT")}
 # OT_ECO2_DRT_IMAGE) with OT_DRT_TOP_WRONGWAY=1; unset = the kit image, and a kit whose config.mk exports the knob keeps it.  DRT-9180
 # in eco2.log is the witness.
 [ "${OT_ECO2_DRT_TOP_WRONGWAY:-}" != 1 ] || IMAGE=${OT_ECO2_DRT_IMAGE:-openroad/orfs:asap7lock-ot6}
+# ot7 includes the ot6 top-layer patch. Only the ECO routing session needs the new engine.
+if [ "${OT_ECO2_PRESERVE_FIXED:-}" = 1 ]; then
+  IMAGE=${OT_ECO2_DRT_IMAGE:-openroad/orfs:asap7lock-ot7}
+fi
 DK=docker; docker ps >/dev/null 2>&1 || DK="sudo docker"
 B=$(ls -d $KIT/run/results/asap7/*/base | head -1)
 SEED=${OT_ECO2_SEED:-6_final.odb}; SPEF=${OT_ECO2_SPEF_NAME:-6_final.spef}
@@ -42,6 +46,7 @@ SOM=(); for c in tt ff; do C=$(echo $c | tr a-z A-Z)
 NCM=; [ -d $KIT/nomcap ] && [ "${OT_NOMCAP:-1}" != 0 ] && NCM="-v $KIT/nomcap:/nomcap:ro"
 if [ -n "$SDCD" ]; then SDCM="-v $SDCD:/sdc:ro"; SDCF=/sdc/golden.sdc; fi
 envs=(); for v in $(env | sed -n 's/^\(OT_ECO2_[A-Z_]*\)=.*/\1/p'); do envs+=(-e "$v=${!v}"); done
+if [ "${OT_ECO2_PRESERVE_FIXED:-}" = 1 ]; then envs+=(-e OT_DRT_PRESERVE_FIXED=1); fi
 $DK run --rm --name eco2-$(basename $OUT | cut -c1-40)-$$ --cpus=$TH --memory=${MEM}g --memory-swap=${MEM}g -u $(id -u):$(id -g) \
   -v $KIT:/work:ro -v $B:/base:ro $SDCM $NCM "${SOM[@]}" -v $OUT:/out -v $TOOLS:/tools:ro "${envs[@]}" \
   -e OT_ECO2_ODB=/base/$SEED -e OT_ECO2_SPEF=/base/$SPEF -e OT_ECO2_SDC=$SDCF -e OT_ECO2_OUT=/out -e OT_ECO2_TOOLS=/tools -e OT_ECO2_THREADS=$TH \

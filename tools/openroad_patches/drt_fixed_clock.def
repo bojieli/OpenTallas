@@ -1,0 +1,1931 @@
+VERSION 5.8 ;
+DIVIDERCHAR "/" ;
+BUSBITCHARS "[]" ;
+DESIGN sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304 ;
+UNITS DISTANCE MICRONS 1000 ;
+DIEAREA ( 0 0 ) ( 622080 717120 ) ;
+TRACKS X 40 DO 7776 STEP 80 LAYER M9 ;
+TRACKS Y 40 DO 8964 STEP 80 LAYER M9 ;
+TRACKS X 40 DO 7776 STEP 80 LAYER M8 ;
+TRACKS Y 40 DO 8964 STEP 80 LAYER M8 ;
+TRACKS X 32 DO 9720 STEP 64 LAYER M7 ;
+TRACKS Y 32 DO 11205 STEP 64 LAYER M7 ;
+TRACKS X 32 DO 9720 STEP 64 LAYER M6 ;
+TRACKS Y 32 DO 11205 STEP 64 LAYER M6 ;
+TRACKS X 24 DO 12960 STEP 48 LAYER M5 ;
+TRACKS Y 24 DO 14940 STEP 48 LAYER M5 ;
+TRACKS X 24 DO 12960 STEP 48 LAYER M4 ;
+TRACKS Y 24 DO 14940 STEP 48 LAYER M4 ;
+TRACKS X 9 DO 17280 STEP 36 LAYER M3 ;
+TRACKS Y 9 DO 19920 STEP 36 LAYER M3 ;
+TRACKS X 9 DO 17280 STEP 36 LAYER M2 ;
+TRACKS X 9 DO 17280 STEP 36 LAYER M2 ;
+TRACKS X 9 DO 17280 STEP 36 LAYER M2 ;
+TRACKS X 9 DO 17280 STEP 36 LAYER M2 ;
+TRACKS X 9 DO 17280 STEP 36 LAYER M2 ;
+TRACKS X 9 DO 17280 STEP 36 LAYER M2 ;
+TRACKS X 9 DO 17280 STEP 36 LAYER M2 ;
+TRACKS Y 45 DO 2656 STEP 270 LAYER M2 ;
+TRACKS Y 81 DO 2656 STEP 270 LAYER M2 ;
+TRACKS Y 117 DO 2656 STEP 270 LAYER M2 ;
+TRACKS Y 153 DO 2656 STEP 270 LAYER M2 ;
+TRACKS Y 189 DO 2656 STEP 270 LAYER M2 ;
+TRACKS Y 225 DO 2656 STEP 270 LAYER M2 ;
+TRACKS Y 270 DO 2655 STEP 270 LAYER M2 ;
+TRACKS X 9 DO 17280 STEP 36 LAYER M1 ;
+TRACKS Y 9 DO 19920 STEP 36 LAYER M1 ;
+GCELLGRID X 0 DO 1091 STEP 570 ;
+GCELLGRID Y 0 DO 1258 STEP 570 ;
+VIAS 6 ;
+    - via1_2_613440_18_1_17040_36_36 + VIARULE M2_M1 + CUTSIZE 18 18  + LAYERS M1 V1 M2  + CUTSPACING 18 18  + ENCLOSURE 0 0 2 0  + ROWCOL 1 17040  ;
+    - VIA23_1_3_36_36 + RECT M2 ( -50 -9 ) ( 50 9 ) + RECT M3 ( -45 -14 ) ( 45 14 ) + RECT V2 ( 27 -9 ) ( 45 9 ) + RECT V2 ( -9 -9 ) ( 9 9 ) + RECT V2 ( -45 -9 ) ( -27 9 ) ;
+    - VIA34_1_2_58_52 + RECT M3 ( -40 -17 ) ( 40 17 ) + RECT M4 ( -46 -12 ) ( 46 12 ) + RECT V3 ( 17 -12 ) ( 35 12 ) + RECT V3 ( -35 -12 ) ( -17 12 ) ;
+    - VIA45_1_2_58_58 + RECT M4 ( -52 -12 ) ( 52 12 ) + RECT M5 ( -60 -23 ) ( 60 23 ) + RECT V4 ( 17 -12 ) ( 41 12 ) + RECT V4 ( -41 -12 ) ( -17 12 ) ;
+    - via5_6_120_288_1_2_58_322 + VIARULE M6_M5widePWR1p152 + CUTSIZE 24 288  + LAYERS M5 V5 M6  + CUTSPACING 34 34  + ENCLOSURE 19 0 0 0  + ROWCOL 1 2  ;
+    - via6_7_288_288_4_1_322_66 + VIARULE M7_M6widePWR1p152 + CUTSIZE 288 32  + LAYERS M6 V6 M7  + CUTSPACING 34 34  + ENCLOSURE 0 29 0 0  + ROWCOL 4 1  ;
+END VIAS
+NONDEFAULTRULES 1 ;
+    - CTS_NDR_0
+      + LAYER M1 WIDTH 18 SPACING 36
+      + LAYER M2 WIDTH 18 SPACING 36
+      + LAYER M3 WIDTH 18 SPACING 36
+      + LAYER M4 WIDTH 24 SPACING 48
+      + LAYER M5 WIDTH 24 SPACING 48
+      + LAYER M6 WIDTH 32 SPACING 64
+      + LAYER M7 WIDTH 32 SPACING 64
+      + LAYER M8 WIDTH 40 SPACING 80
+      + LAYER M9 WIDTH 40 SPACING 80
+      + LAYER Pad WIDTH 40 SPACING 80
+    ;
+END NONDEFAULTRULES
+COMPONENTS 182 ;
+    - _292822_ INVx1_ASAP7_75t_R + PLACED ( 138510 7830 ) FS ;
+    - clkbuf_leaf_16_clk_t127 BUFx24_ASAP7_75t_R + SOURCE TIMING + FIXED ( 141696 12960 ) N ;
+    - clkbuf_leaf_18_clk_t7 BUFx24_ASAP7_75t_R + SOURCE TIMING + FIXED ( 155790 16200 ) N ;
+    - clkbuf_leaf_27_clk_t38 BUFx24_ASAP7_75t_R + SOURCE TIMING + FIXED ( 198612 22680 ) N ;
+    - clkbuf_leaf_31_clk_t33 BUFx24_ASAP7_75t_R + SOURCE TIMING + FIXED ( 198666 15660 ) N ;
+    - clkbuf_leaf_6_clk_t33 BUFx24_ASAP7_75t_R + SOURCE TIMING + FIXED ( 257526 8910 ) FS ;
+    - clkload1200 BUFx2_ASAP7_75t_R + SOURCE TIMING + FIXED ( 155790 16470 ) FS ;
+    - clkload538 BUFx2_ASAP7_75t_R + SOURCE TIMING + FIXED ( 141426 12960 ) N ;
+    - hold103569 BUFx2_ASAP7_75t_R + SOURCE TIMING + PLACED ( 159192 5940 ) N ;
+    - hold107932 BUFx2_ASAP7_75t_R + SOURCE TIMING + PLACED ( 138456 11340 ) N ;
+    - hold206590 HB4xp67_ASAP7_75t_R + SOURCE TIMING + PLACED ( 159138 10530 ) FS ;
+    - input1707 BUFx2_ASAP7_75t_L + SOURCE TIMING + PLACED ( 137916 11340 ) N ;
+    - input869 BUFx2_ASAP7_75t_L + SOURCE TIMING + PLACED ( 252396 7290 ) FS ;
+    - u_bound.u_bin_b_hw_i/hold204162 HB4xp67_ASAP7_75t_R + SOURCE TIMING + PLACED ( 138294 8640 ) N ;
+    - u_bound.u_bin_b_hw_i/hold204936 HB4xp67_ASAP7_75t_R + SOURCE TIMING + PLACED ( 252774 11070 ) FS ;
+    - u_bound.u_bin_b_hw_i/q\[1086\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 192240 6750 ) FS ;
+    - u_bound.u_bin_b_hw_i/q\[1090\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 194346 4860 ) N ;
+    - u_bound.u_bin_b_hw_i/q\[1092\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 194400 5130 ) FS ;
+    - u_bound.u_bin_b_hw_i/q\[1105\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 196560 5130 ) FS ;
+    - u_bound.u_bin_b_hw_i/q\[1106\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 196560 5670 ) FS ;
+    - u_bound.u_bin_b_hw_i/q\[1108\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 196560 5940 ) N ;
+    - u_bound.u_bin_b_hw_i/q\[1124\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 198720 7290 ) FS ;
+    - u_bound.u_bin_b_hw_i/q\[1150\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 200880 7560 ) N ;
+    - u_bound.u_bin_b_hw_i/q\[1163\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 206280 4320 ) N ;
+    - u_bound.u_bin_b_hw_i/q\[1419\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 250560 6210 ) FS ;
+    - u_bound.u_bin_b_hw_i/q\[1420\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 250560 6480 ) N ;
+    - u_bound.u_bin_b_hw_i/q\[1434\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 252720 6210 ) FS ;
+    - u_bound.u_bin_b_hw_i/q\[1446\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 254718 6480 ) N ;
+    - u_bound.u_bin_b_hw_i/q\[1450\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 252720 7290 ) FS ;
+    - u_bound.u_bin_b_hw_i/q\[1463\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 259200 4860 ) N ;
+    - u_bound.u_bin_b_hw_i/q\[1481\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 261360 5670 ) FS ;
+    - u_bound.u_bin_b_hw_i/q\[1484\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 261792 6210 ) FS ;
+    - u_bound.u_bin_b_hw_i/q\[1496\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 263520 6480 ) N ;
+    - u_bound.u_bin_b_hw_i/q\[867\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 156330 5670 ) FS ;
+    - u_bound.u_bin_b_hw_i/q\[879\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 157680 5130 ) FS ;
+    - u_bound.u_bin_b_hw_i/q\[883\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 158112 5940 ) N ;
+    - u_bound.u_bin_b_hw_i/q\[899\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 160920 7020 ) N ;
+    - u_bound.u_bin_b_hw_i/q\[925\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 162972 7560 ) N ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d/_3870_ NAND2x1_ASAP7_75t_R + PLACED ( 197532 24030 ) FS ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d/_3871_ NAND2x1_ASAP7_75t_R + PLACED ( 201042 28620 ) N ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d/_4017_ NAND2x1_ASAP7_75t_R + PLACED ( 205956 21600 ) N ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d/_4058_ NAND2x1_ASAP7_75t_R + PLACED ( 205038 25380 ) N ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d/_4696_ NAND2x1_ASAP7_75t_R + PLACED ( 198882 14580 ) N ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d/_4704_ NAND2x1_ASAP7_75t_R + PLACED ( 197640 14310 ) FS ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d/_4705_ NAND2x1_ASAP7_75t_R + PLACED ( 203580 14310 ) FS ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d/_5378_ NAND2x1_ASAP7_75t_R + PLACED ( 198126 25380 ) N ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d/_7004_ OA21x2_ASAP7_75t_R + PLACED ( 197856 24030 ) FS ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d/_7005_ OA21x2_ASAP7_75t_R + PLACED ( 201150 28890 ) FS ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d/_7151_ OA21x2_ASAP7_75t_R + PLACED ( 205578 21600 ) N ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d/_7192_ OA21x2_ASAP7_75t_R + PLACED ( 205146 25110 ) FS ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d/_7830_ OA21x2_ASAP7_75t_R + PLACED ( 198882 14850 ) FS ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d/_7838_ OA21x2_ASAP7_75t_R + PLACED ( 195750 16200 ) N ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d/_7839_ OA21x2_ASAP7_75t_R + PLACED ( 203526 15390 ) FS ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d/_8512_ OA21x2_ASAP7_75t_R + PLACED ( 197910 25650 ) FS ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d/fanout62259 BUFx4_ASAP7_75t_SL + SOURCE TIMING + PLACED ( 201528 29160 ) N ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d/load_slew108978 BUFx12f_ASAP7_75t_SL + SOURCE TIMING + PLACED ( 205254 28890 ) FS ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.q\[280\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 156924 16470 ) FS ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.q\[309\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 158490 13230 ) FS ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[0\]\[1079\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 193698 21330 ) FS ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[0\]\[1080\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 194292 14040 ) N ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[0\]\[1084\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 195642 11340 ) N ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[0\]\[1086\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 195534 13230 ) FS ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[0\]\[1099\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 197748 16470 ) FS ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[0\]\[1100\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 198558 9720 ) N ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[0\]\[1102\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 198774 11880 ) N ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[0\]\[1115\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 200286 11610 ) FS ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[0\]\[1118\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 200070 16740 ) N ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[0\]\[1144\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 202338 8370 ) FS ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[0\]\[1157\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 205416 6210 ) FS ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[0\]\[1413\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 252396 10530 ) FS ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[0\]\[1414\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 251532 10260 ) N ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[0\]\[1428\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 253260 9180 ) N ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[0\]\[1444\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 253476 8640 ) N ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[0\]\[1475\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 261792 8100 ) N ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[0\]\[1490\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 265086 8370 ) FS ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[0\]\[861\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 159786 9450 ) FS ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[0\]\[919\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 167184 19980 ) N ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[1\]\[1050\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 191538 23760 ) N ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[1\]\[1063\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 192672 14580 ) N ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[1\]\[1079\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 196128 24300 ) N ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[1\]\[1080\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 195534 23490 ) FS ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[1\]\[1081\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 195912 16470 ) FS ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[1\]\[1084\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 197694 12690 ) FS ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[1\]\[1086\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 196830 18090 ) FS ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[1\]\[1100\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 199692 14850 ) FS ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[1\]\[1102\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 201744 21330 ) FS ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[1\]\[1115\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 201366 11610 ) FS ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[1\]\[1118\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 201150 17820 ) N ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[1\]\[1144\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 204660 11880 ) N ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[1\]\[1157\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 203634 22140 ) N ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[1\]\[1414\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 252126 10800 ) N ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[1\]\[1428\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 253584 10260 ) N ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[1\]\[1444\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 254394 9180 ) N ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[1\]\[1490\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 265572 9180 ) N ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[1\]\[861\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 163134 9990 ) FS ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[2\]\[1049\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 191376 15660 ) N ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[2\]\[1050\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 193158 24030 ) FS ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[2\]\[1063\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 194292 15930 ) FS ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[2\]\[1080\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 198342 25110 ) FS ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[2\]\[1081\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 197316 22950 ) FS ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[2\]\[1084\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 198612 18900 ) N ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[2\]\[1086\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 199044 18630 ) FS ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[2\]\[1100\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 202284 21060 ) N ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[2\]\[1111\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 204660 19710 ) FS ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[2\]\[1118\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 202554 18630 ) FS ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[2\]\[1157\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 203418 23220 ) N ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[2\]\[1414\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 252288 12420 ) N ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[2\]\[1428\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 254286 11610 ) FS ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[2\]\[1444\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 254988 11340 ) N ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[2\]\[1490\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 266382 9990 ) FS ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[2\]\[295\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 148230 9990 ) FS ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[2\]\[873\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 171504 16200 ) N ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[2\]\[941\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 174042 17550 ) FS ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[3\]\[1049\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 192726 16470 ) FS ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[3\]\[1050\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 194724 25650 ) FS ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[3\]\[1070\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 197370 19440 ) N ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[3\]\[1081\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 198342 23490 ) FS ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[3\]\[1084\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 201582 19710 ) FS ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[3\]\[1086\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 201042 19440 ) N ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[3\]\[1118\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 206388 19710 ) FS ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[3\]\[1157\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 204120 26190 ) FS ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[3\]\[1170\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 199422 23490 ) FS ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[3\]\[1414\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 251100 15390 ) FS ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[3\]\[1444\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 255960 15120 ) N ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[3\]\[1490\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 267192 20520 ) N ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[3\]\[290\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 139266 11070 ) FS ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[3\]\[293\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 139104 11340 ) N ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[3\]\[295\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 149688 12150 ) FS ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[3\]\[318\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 143532 10800 ) N ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[3\]\[370\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 136188 12420 ) N ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[4\]\[1049\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 193806 17280 ) N ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[4\]\[1050\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 196776 26460 ) N ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[4\]\[1069\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 196884 20520 ) N ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[4\]\[1070\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 198558 19980 ) N ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[4\]\[1081\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 206442 23760 ) N ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[4\]\[1084\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 202824 20250 ) FS ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[4\]\[1086\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 204498 19170 ) FS ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[4\]\[1118\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 209142 21330 ) FS ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[4\]\[1414\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 250560 19710 ) FS ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[4\]\[1444\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 256608 15930 ) FS ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[4\]\[1490\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 268002 20790 ) FS ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[4\]\[280\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 140130 9720 ) N ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[4\]\[290\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 147042 11340 ) N ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[4\]\[293\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 150984 12150 ) FS ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[4\]\[308\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 137754 10800 ) N ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[5\]\[1070\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 200664 20790 ) FS ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[5\]\[1414\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 240246 20520 ) N ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[5\]\[1444\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 255906 20250 ) FS ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[5\]\[280\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 146394 10800 ) N ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[5\]\[290\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 154116 11610 ) FS ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[5\]\[293\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 153522 12960 ) N ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[5\]\[308\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 148986 15390 ) FS ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[5\]\[312\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 152388 11880 ) N ;
+    - u_bound.u_rrl_100/q$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 175770 17550 ) FS ;
+    - u_bound.u_rrl_101/q$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 174960 17010 ) FS ;
+    - u_bound.u_rrl_102/q$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 172962 17550 ) FS ;
+    - u_bound.u_rrl_98/q$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 176040 17010 ) FS ;
+    - u_bound.u_rrl_99/q$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 175824 17280 ) N ;
+    - u_bound.u_u_xh0.ib_c2\[120\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 132300 14580 ) N ;
+    - u_bound.u_u_xh0.ib_c2\[123\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 125712 15120 ) N ;
+    - u_bound.u_u_xh0.ib_c2\[130\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 176796 24840 ) N ;
+    - u_bound.u_u_xh0.ib_c2\[131\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 164322 25110 ) FS ;
+    - u_bound.u_u_xh0.ib_c2\[196\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 141642 16470 ) FS ;
+    - u_bound.u_u_xh0.ib_c2\[197\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 137268 16740 ) N ;
+    - u_bound.u_u_xh0.ib_c\[120\]$_DFFE_PP_ DFFHQNx1_ASAP7_75t_R + FIXED ( 114426 14310 ) FS ;
+    - u_bound.u_u_xh0.ib_c\[123\]$_DFFE_PP_ DFFHQNx1_ASAP7_75t_R + FIXED ( 113292 14310 ) FS ;
+    - u_bound.u_u_xh0.ib_c\[130\]$_DFFE_PP_ DFFHQNx1_ASAP7_75t_R + FIXED ( 152658 24840 ) N ;
+    - u_bound.u_u_xh0.ib_c\[131\]$_DFFE_PP_ DFFHQNx1_ASAP7_75t_R + FIXED ( 151038 25110 ) FS ;
+    - u_bound.u_u_xh0.ib_c\[196\]$_DFFE_PP_ DFFHQNx1_ASAP7_75t_R + FIXED ( 127980 16200 ) N ;
+    - u_bound.u_u_xh0.ib_c\[197\]$_DFFE_PP_ DFFHQNx1_ASAP7_75t_R + FIXED ( 127062 16470 ) FS ;
+    - u_bound.u_u_xh0.ib_q\[129\]$_DFFE_PP_ DFFHQNx1_ASAP7_75t_R + FIXED ( 124470 25920 ) N ;
+    - u_bound.u_u_xh0.ib_q\[130\]$_DFFE_PP_ DFFHQNx1_ASAP7_75t_R + FIXED ( 125334 24840 ) N ;
+    - u_bound.u_u_xh0.ib_q\[131\]$_DFFE_PP_ DFFHQNx1_ASAP7_75t_R + FIXED ( 123336 25110 ) FS ;
+    - u_bound.u_u_xh0.ib_q\[195\]$_DFFE_PP_ DFFHQNx1_ASAP7_75t_R + FIXED ( 112212 15660 ) N ;
+    - u_bound.u_u_xh0.ib_q\[233\]$_DFFE_PP_ DFFHQNx1_ASAP7_75t_R + FIXED ( 149796 11340 ) N ;
+    - u_bound.u_u_xh0.p_ib\[140\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 117288 27270 ) FS ;
+    - u_bound.u_u_xh0.p_ib\[233\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 145368 10530 ) FS ;
+    - u_bound.u_u_xh0.p_ib\[260\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 141912 10260 ) N ;
+    - u_bound.u_u_xh0.r_g\[9\]$_DFF_PN0_ DFFASRHQNx1_ASAP7_75t_R + FIXED ( 130356 27270 ) FS ;
+    - u_bound.u_u_xh0.r_ib\[129\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 123012 25380 ) N ;
+    - u_bound.u_u_xh0.r_ib\[233\]$_DFF_P_ DFFHQNx1_ASAP7_75t_R + FIXED ( 148284 11340 ) N ;
+    - u_bound.u_u_xh0.r_ib\[260\]$_DFF_P_ DFFHQNx2_ASAP7_75t_R + FIXED ( 144666 10800 ) N ;
+END COMPONENTS
+PINS 0 ;
+END PINS
+NETS 11 ;
+    - clknet_leaf_16_clk_t127 ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[2\]\[295\]$_DFF_P_ CLK ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[4\]\[280\]$_DFF_P_ CLK ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.q\[280\]$_DFF_P_ CLK ) ( u_bound.u_u_xh0.p_ib\[260\]$_DFF_P_ CLK ) ( u_bound.u_u_xh0.ib_c\[197\]$_DFFE_PP_ CLK ) ( u_bound.u_u_xh0.ib_c\[196\]$_DFFE_PP_ CLK ) ( clkload538 A )
+      ( u_bound.u_u_xh0.ib_q\[195\]$_DFFE_PP_ CLK ) ( u_bound.u_u_xh0.ib_c\[120\]$_DFFE_PP_ CLK ) ( u_bound.u_u_xh0.ib_c\[123\]$_DFFE_PP_ CLK ) ( u_bound.u_u_xh0.ib_c2\[123\]$_DFF_P_ CLK ) ( u_bound.u_u_xh0.ib_c2\[120\]$_DFF_P_ CLK ) ( u_bound.u_u_xh0.ib_c2\[197\]$_DFF_P_ CLK ) ( u_bound.u_u_xh0.ib_c2\[196\]$_DFF_P_ CLK ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[5\]\[308\]$_DFF_P_ CLK )
+      ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.q\[309\]$_DFF_P_ CLK ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[5\]\[293\]$_DFF_P_ CLK ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[4\]\[293\]$_DFF_P_ CLK ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[5\]\[290\]$_DFF_P_ CLK ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[5\]\[312\]$_DFF_P_ CLK ) ( u_bound.u_u_xh0.ib_q\[233\]$_DFFE_PP_ CLK ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[3\]\[295\]$_DFF_P_ CLK ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[3\]\[293\]$_DFF_P_ CLK )
+      ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[3\]\[290\]$_DFF_P_ CLK ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[4\]\[290\]$_DFF_P_ CLK ) ( u_bound.u_u_xh0.r_ib\[233\]$_DFF_P_ CLK ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[5\]\[280\]$_DFF_P_ CLK ) ( u_bound.u_u_xh0.r_ib\[260\]$_DFF_P_ CLK ) ( u_bound.u_u_xh0.p_ib\[233\]$_DFF_P_ CLK ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[3\]\[318\]$_DFF_P_ CLK ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[4\]\[308\]$_DFF_P_ CLK )
+      ( clkbuf_leaf_16_clk_t127 Y ) + USE CLOCK
+      + FIXED M2 ( 112869 15705 ) ( 113013 * )
+      NEW M3 ( 112869 15705 ) ( * 15777 )
+      NEW M2 ( 112293 15777 ) ( 112869 * )
+      NEW M3 ( 137385 16623 ) ( * 16785 )
+      NEW M3 ( 138069 16659 ) ( * 16857 )
+      NEW M2 ( 137385 16857 ) ( 138069 * )
+      NEW M3 ( 137385 16785 ) ( * 16857 )
+      NEW M2 ( 144837 10755 ) ( 145485 * )
+      NEW M2 ( 145485 10683 ) ( 145989 * )
+      NEW M3 ( 145485 10683 ) ( * 10755 )
+      NEW M2 ( 113013 14535 ) ( 113409 * )
+      NEW M3 ( 113949 14355 ) ( * 14535 )
+      NEW M2 ( 113409 14535 ) ( 113949 * )
+      NEW M3 ( 113013 14535 ) ( * 15705 )
+      NEW M3 ( 144837 10755 ) ( * 10917 )
+      NEW M3 ( 145989 10683 ) ( * 10881 )
+      NEW M3 ( 139077 16659 ) ( * 16857 )
+      NEW M2 ( 138069 16659 ) ( 139077 * )
+      NEW M2 ( 148293 10071 ) ( 148329 * )
+      NEW M2 ( 149085 15579 ) ( 149625 * )
+      NEW M3 ( 115605 14265 ) ( * 14355 )
+      NEW M2 ( 113949 14355 ) ( 115605 * )
+      NEW M3 ( 148401 10989 ) ( * 11385 )
+      NEW M2 ( 148293 10989 ) ( 148401 * )
+      NEW M3 ( 147141 11223 ) ( * 11421 )
+      NEW M2 ( 147141 11223 ) ( 147717 * )
+      NEW M3 ( 147717 10989 ) ( * 11223 )
+      NEW M2 ( 147717 10989 ) ( 148293 * )
+      NEW M3 ( 147141 10881 ) ( * 11223 )
+      NEW M2 ( 145989 10881 ) ( 147141 * )
+      NEW M3 ( 148293 10071 ) ( * 10989 )
+      NEW M3 ( 116937 14265 ) ( * 14499 )
+      NEW M2 ( 115605 14265 ) ( 116937 * )
+      NEW M2 ( 127125 16551 ) ( 127161 * )
+      NEW M3 ( 127125 15336 ) ( * 16551 )
+      NEW M4 ( 125793 15336 ) ( 127125 * )
+      NEW M3 ( 125793 15309 ) ( * 15336 )
+      NEW M2 ( 127665 16389 ) ( 128061 * )
+      NEW M3 ( 127665 16389 ) ( * 16623 )
+      NEW M2 ( 127125 16623 ) ( 127665 * )
+      NEW M3 ( 127125 16551 ) ( * 16623 )
+      NEW M3 ( 128061 16389 ) ( * 16392 )
+      NEW M3 ( 135333 16623 ) ( * 16695 )
+      NEW M2 ( 135333 16623 ) ( 137385 * )
+      NEW M2 ( 141705 16551 ) ( 141741 * )
+      NEW M3 ( 141705 14427 ) ( * 16551 )
+      NEW M2 ( 141525 14427 ) ( 141705 * )
+      NEW M3 ( 140805 16857 ) ( * 16965 )
+      NEW M2 ( 140805 16965 ) ( 141705 * )
+      NEW M3 ( 141705 16551 ) ( * 16965 )
+      NEW M2 ( 139077 16857 ) ( 140805 * )
+      NEW M3 ( 156897 13113 ) ( * 16515 )
+      NEW M2 ( 156897 16515 ) ( 157041 * )
+      NEW M2 ( 158085 13419 ) ( 158589 * )
+      NEW M3 ( 158085 13113 ) ( * 13419 )
+      NEW M2 ( 156897 13113 ) ( 158085 * )
+      NEW M2 ( 143613 10845 ) ( 143649 * )
+      NEW M3 ( 143613 10683 ) ( * 10845 )
+      NEW M2 ( 141993 10683 ) ( 143613 * )
+      NEW M3 ( 141993 10485 ) ( * 10683 )
+      NEW M2 ( 143613 10881 ) ( 144765 * )
+      NEW M3 ( 143613 10845 ) ( * 10881 )
+      NEW M3 ( 143613 10881 ) ( * 10917 )
+      NEW M3 ( 143109 10683 ) ( * 13005 )
+      NEW M2 ( 141453 13077 ) ( 141813 * )
+      NEW M3 ( 141813 13005 ) ( * 13077 )
+      NEW M2 ( 141813 13005 ) ( 143109 * )
+      NEW M3 ( 141525 13077 ) ( * 14427 )
+      NEW M2 ( 143613 10917 ) ( 144837 * )
+      NEW M2 ( 149877 11385 ) ( 149913 * )
+      NEW M3 ( 149877 10989 ) ( * 11385 )
+      NEW M2 ( 149769 12303 ) ( 149877 * )
+      NEW M3 ( 149877 11385 ) ( * 12303 )
+      NEW M2 ( 149625 12375 ) ( 149877 * )
+      NEW M3 ( 149877 12303 ) ( * 12375 )
+      NEW M2 ( 149877 12339 ) ( 151065 * )
+      NEW M2 ( 151965 12069 ) ( 152469 * )
+      NEW M3 ( 151965 12069 ) ( * 12339 )
+      NEW M2 ( 151065 12339 ) ( 151965 * )
+      NEW M3 ( 152181 11835 ) ( * 12069 )
+      NEW M2 ( 148401 10989 ) ( 149877 * )
+      NEW M3 ( 149625 12375 ) ( * 15579 )
+      NEW M3 ( 123309 14499 ) ( * 15309 )
+      NEW M2 ( 116937 14499 ) ( 123309 * )
+      NEW M2 ( 123309 15309 ) ( 125793 * )
+      NEW M3 ( 132705 16317 ) ( * 16695 )
+      NEW M2 ( 132381 16317 ) ( 132705 * )
+      NEW M3 ( 132381 16047 ) ( * 16317 )
+      NEW M2 ( 131373 16047 ) ( 132381 * )
+      NEW M3 ( 131373 16047 ) ( * 16119 )
+      NEW M2 ( 129465 16119 ) ( 131373 * )
+      NEW M3 ( 129465 16119 ) ( * 16281 )
+      NEW M2 ( 128853 16281 ) ( 129465 * )
+      NEW M3 ( 128853 16281 ) ( * 16392 )
+      NEW M3 ( 132417 14805 ) ( * 16317 )
+      NEW M4 ( 128061 16392 ) ( 128853 * )
+      NEW M2 ( 132705 16695 ) ( 135333 * )
+      NEW M2 ( 156717 13113 ) ( 156897 * )
+      NEW M2 ( 137853 11385 ) ( 139221 * )
+      NEW M3 ( 137853 10989 ) ( * 11385 )
+      NEW M2 ( 139221 11295 ) ( 139383 * )
+      NEW M3 ( 139221 11295 ) ( * 11385 )
+      NEW M3 ( 140229 9909 ) ( * 11025 )
+      NEW M2 ( 139221 11025 ) ( 140229 * )
+      NEW M3 ( 139221 11025 ) ( * 11295 )
+      NEW M3 ( 140769 10485 ) ( * 10575 )
+      NEW M2 ( 140229 10575 ) ( 140769 * )
+      NEW M2 ( 140769 10485 ) ( 142029 * )
+      NEW M2 ( 153603 13077 ) ( 153945 * )
+      NEW M3 ( 153945 12609 ) ( * 13077 )
+      NEW M2 ( 153945 12609 ) ( 156357 * )
+      NEW M3 ( 156357 12609 ) ( * 12735 )
+      NEW M2 ( 156357 12735 ) ( 156717 * )
+      NEW M3 ( 154233 11655 ) ( * 12609 )
+      NEW M3 ( 152865 11655 ) ( * 11835 )
+      NEW M2 ( 152865 11655 ) ( 154233 * )
+      NEW M2 ( 152181 11835 ) ( 152865 * )
+      NEW M3 ( 156717 12735 ) ( * 13113 )
+      NEW M2 ( 113013 15705 ) VIA23
+      NEW M2 ( 112869 15705 ) VIA23
+      NEW M2 ( 112869 15777 ) VIA23
+      NEW M1 ( 112293 15777 ) VIA12
+      NEW M1 ( 137385 16785 ) VIA12
+      NEW M2 ( 137385 16785 ) VIA23
+      NEW M2 ( 137385 16623 ) VIA23
+      NEW M2 ( 138069 16659 ) VIA23
+      NEW M2 ( 138069 16857 ) VIA23
+      NEW M2 ( 137385 16857 ) VIA23
+      NEW M1 ( 145485 10755 ) VIA12
+      NEW M2 ( 144837 10755 ) VIA23
+      NEW M2 ( 145989 10683 ) VIA23
+      NEW M2 ( 145485 10683 ) VIA23
+      NEW M2 ( 145485 10755 ) VIA23
+      NEW M1 ( 113409 14535 ) VIA12
+      NEW M2 ( 113013 14535 ) VIA23
+      NEW M2 ( 113949 14355 ) VIA23
+      NEW M2 ( 113949 14535 ) VIA23
+      NEW M1 ( 114543 14355 ) VIA12
+      NEW M2 ( 144837 10917 ) VIA23
+      NEW M2 ( 145989 10881 ) VIA23
+      NEW M2 ( 139077 16857 ) VIA23
+      NEW M2 ( 139077 16659 ) VIA23
+      NEW M2 ( 148293 10071 ) VIA23
+      NEW M1 ( 148329 10071 ) VIA12
+      NEW M2 ( 149625 15579 ) VIA23
+      NEW M1 ( 149085 15579 ) VIA12
+      NEW M2 ( 115605 14355 ) VIA23
+      NEW M2 ( 115605 14265 ) VIA23
+      NEW M1 ( 148401 11385 ) VIA12
+      NEW M2 ( 148401 11385 ) VIA23
+      NEW M2 ( 148401 10989 ) VIA23
+      NEW M2 ( 148293 10989 ) VIA23
+      NEW M1 ( 147141 11421 ) VIA12
+      NEW M2 ( 147141 11421 ) VIA23
+      NEW M2 ( 147141 11223 ) VIA23
+      NEW M2 ( 147717 11223 ) VIA23
+      NEW M2 ( 147717 10989 ) VIA23
+      NEW M2 ( 147141 10881 ) VIA23
+      NEW M1 ( 146493 10881 ) VIA12
+      NEW M2 ( 116937 14265 ) VIA23
+      NEW M2 ( 116937 14499 ) VIA23
+      NEW M1 ( 125793 15309 ) VIA12
+      NEW M1 ( 127161 16551 ) VIA12
+      NEW M2 ( 127125 16551 ) VIA23
+      NEW M3 ( 127125 15336 ) VIA34
+      NEW M3 ( 125793 15336 ) VIA34
+      NEW M2 ( 125793 15309 ) VIA23
+      NEW M1 ( 128061 16389 ) VIA12
+      NEW M2 ( 127665 16389 ) VIA23
+      NEW M2 ( 127665 16623 ) VIA23
+      NEW M2 ( 127125 16623 ) VIA23
+      NEW M3 ( 128061 16392 ) VIA34
+      NEW M2 ( 128061 16389 ) VIA23
+      NEW M2 ( 135333 16695 ) VIA23
+      NEW M2 ( 135333 16623 ) VIA23
+      NEW M1 ( 141741 16551 ) VIA12
+      NEW M2 ( 141705 16551 ) VIA23
+      NEW M2 ( 141705 14427 ) VIA23
+      NEW M2 ( 141525 14427 ) VIA23
+      NEW M2 ( 140805 16857 ) VIA23
+      NEW M2 ( 140805 16965 ) VIA23
+      NEW M2 ( 141705 16965 ) VIA23
+      NEW M2 ( 156897 13113 ) VIA23
+      NEW M2 ( 156897 16515 ) VIA23
+      NEW M1 ( 157041 16515 ) VIA12
+      NEW M1 ( 158589 13419 ) VIA12
+      NEW M2 ( 158085 13419 ) VIA23
+      NEW M2 ( 158085 13113 ) VIA23
+      NEW M1 ( 142029 10485 ) VIA12
+      NEW M1 ( 143649 10845 ) VIA12
+      NEW M2 ( 143613 10845 ) VIA23
+      NEW M2 ( 143613 10683 ) VIA23
+      NEW M2 ( 141993 10683 ) VIA23
+      NEW M2 ( 141993 10485 ) VIA23
+      NEW M1 ( 144765 10881 ) VIA12
+      NEW M2 ( 143613 10881 ) VIA23
+      NEW M2 ( 143613 10917 ) VIA23
+      NEW M1 ( 143109 13005 ) VIA12
+      NEW M2 ( 143109 13005 ) VIA23
+      NEW M2 ( 143109 10683 ) VIA23
+      NEW M1 ( 141453 13077 ) VIA12
+      NEW M2 ( 141813 13077 ) VIA23
+      NEW M2 ( 141813 13005 ) VIA23
+      NEW M2 ( 141525 13077 ) VIA23
+      NEW M1 ( 149913 11385 ) VIA12
+      NEW M2 ( 149877 11385 ) VIA23
+      NEW M2 ( 149877 10989 ) VIA23
+      NEW M1 ( 149769 12303 ) VIA12
+      NEW M2 ( 149877 12303 ) VIA23
+      NEW M2 ( 149625 12375 ) VIA23
+      NEW M2 ( 149877 12375 ) VIA23
+      NEW M1 ( 151065 12339 ) VIA12
+      NEW M2 ( 149877 12339 ) VIA23
+      NEW M1 ( 152469 12069 ) VIA12
+      NEW M2 ( 151965 12069 ) VIA23
+      NEW M2 ( 151965 12339 ) VIA23
+      NEW M2 ( 152181 11835 ) VIA23
+      NEW M2 ( 152181 12069 ) VIA23
+      NEW M2 ( 123309 14499 ) VIA23
+      NEW M2 ( 123309 15309 ) VIA23
+      NEW M2 ( 132705 16695 ) VIA23
+      NEW M2 ( 132705 16317 ) VIA23
+      NEW M2 ( 132381 16317 ) VIA23
+      NEW M2 ( 132381 16047 ) VIA23
+      NEW M2 ( 131373 16047 ) VIA23
+      NEW M2 ( 131373 16119 ) VIA23
+      NEW M2 ( 129465 16119 ) VIA23
+      NEW M2 ( 129465 16281 ) VIA23
+      NEW M2 ( 128853 16281 ) VIA23
+      NEW M3 ( 128853 16392 ) VIA34
+      NEW M1 ( 132417 14805 ) VIA12
+      NEW M2 ( 132417 14805 ) VIA23
+      NEW M2 ( 132417 16317 ) VIA23
+      NEW M2 ( 156717 13113 ) VIA23
+      NEW M1 ( 139221 11385 ) VIA12
+      NEW M2 ( 137853 11385 ) VIA23
+      NEW M1 ( 137853 10989 ) VIA12
+      NEW M2 ( 137853 10989 ) VIA23
+      NEW M1 ( 139383 11295 ) VIA12
+      NEW M2 ( 139221 11295 ) VIA23
+      NEW M2 ( 139221 11385 ) VIA23
+      NEW M1 ( 140229 9909 ) VIA12
+      NEW M2 ( 140229 9909 ) VIA23
+      NEW M2 ( 140229 11025 ) VIA23
+      NEW M2 ( 139221 11025 ) VIA23
+      NEW M2 ( 140769 10485 ) VIA23
+      NEW M2 ( 140769 10575 ) VIA23
+      NEW M2 ( 140229 10575 ) VIA23
+      NEW M1 ( 153603 13077 ) VIA12
+      NEW M2 ( 153945 13077 ) VIA23
+      NEW M2 ( 153945 12609 ) VIA23
+      NEW M2 ( 156357 12609 ) VIA23
+      NEW M2 ( 156357 12735 ) VIA23
+      NEW M2 ( 156717 12735 ) VIA23
+      NEW M1 ( 154233 11655 ) VIA12
+      NEW M2 ( 154233 11655 ) VIA23
+      NEW M2 ( 154233 12609 ) VIA23
+      NEW M2 ( 152865 11835 ) VIA23
+      NEW M2 ( 152865 11655 ) VIA23
+      NEW M2 ( 137385 16785 ) RECT ( -23 -9 0 9 )
+      NEW M2 ( 145485 10755 ) RECT ( -23 -9 0 9 )
+      NEW M2 ( 114543 14355 ) RECT ( -23 -9 0 9 )
+      NEW M2 ( 148401 11385 ) RECT ( -23 -9 0 9 )
+      NEW M2 ( 147141 11421 ) RECT ( -23 -9 0 9 )
+      NEW M2 ( 146493 10881 ) RECT ( 0 -9 23 9 )
+      NEW M3 ( 147717 10989 ) RECT ( -9 -23 9 -14 )
+      NEW M2 ( 125793 15309 ) RECT ( -23 -9 0 9 )
+      NEW M3 ( 128061 16392 ) RECT ( -9 0 9 20 )
+      NEW M2 ( 128061 16389 ) RECT ( -23 -9 0 9 )
+      NEW M3 ( 140805 16857 ) RECT ( -9 -23 9 -14 )
+      NEW M3 ( 158085 13113 ) RECT ( -9 -23 9 -14 )
+      NEW M2 ( 141993 10485 ) RECT ( -23 -9 0 9 )
+      NEW M2 ( 143109 13005 ) RECT ( -23 -9 0 9 )
+      NEW M2 ( 143109 10683 ) RECT ( -23 -9 0 9 )
+      NEW M2 ( 141525 13077 ) RECT ( -23 -9 0 9 )
+      NEW M3 ( 141813 13077 ) RECT ( -9 14 9 25 )
+      NEW M3 ( 149877 12339 ) RECT ( -9 -23 9 0 )
+      NEW M2 ( 152181 12069 ) RECT ( -23 -9 0 9 )
+      NEW M2 ( 132417 14805 ) RECT ( 0 -9 23 9 )
+      NEW M2 ( 132417 16317 ) RECT ( -23 -9 0 9 )
+      NEW M3 ( 131373 16119 ) RECT ( -9 14 9 23 )
+      NEW M3 ( 128853 16281 ) RECT ( -9 -17 9 -14 )
+      NEW M2 ( 137853 10989 ) RECT ( -23 -9 0 9 )
+      NEW M2 ( 139221 11385 ) RECT ( -23 -9 0 9 )
+      NEW M2 ( 140229 9909 ) RECT ( -23 -9 0 9 )
+      NEW M3 ( 140229 10575 ) RECT ( -9 -23 9 0 )
+      NEW M2 ( 154233 11655 ) RECT ( -23 -9 0 9 )
+      NEW M2 ( 154233 12609 ) RECT ( -23 -9 0 9 )  ;
+    - clknet_leaf_18_clk_t7 ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[1\]\[861\]$_DFF_P_ CLK ) ( u_bound.u_u_xh0.ib_c2\[130\]$_DFF_P_ CLK ) ( u_bound.u_rrl_98/q$_DFF_P_ CLK ) ( u_bound.u_u_xh0.ib_c2\[131\]$_DFF_P_ CLK ) ( clkload1200 A ) ( u_bound.u_u_xh0.p_ib\[140\]$_DFF_P_ CLK ) ( u_bound.u_u_xh0.r_ib\[129\]$_DFF_P_ CLK )
+      ( u_bound.u_u_xh0.ib_q\[131\]$_DFFE_PP_ CLK ) ( u_bound.u_u_xh0.ib_q\[130\]$_DFFE_PP_ CLK ) ( u_bound.u_u_xh0.ib_q\[129\]$_DFFE_PP_ CLK ) ( u_bound.u_u_xh0.r_g\[9\]$_DFF_PN0_ CLK ) ( u_bound.u_u_xh0.ib_c\[131\]$_DFFE_PP_ CLK ) ( u_bound.u_u_xh0.ib_c\[130\]$_DFFE_PP_ CLK ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[0\]\[919\]$_DFF_P_ CLK ) ( u_bound.u_rrl_100/q$_DFF_P_ CLK )
+      ( u_bound.u_rrl_99/q$_DFF_P_ CLK ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[2\]\[941\]$_DFF_P_ CLK ) ( u_bound.u_rrl_102/q$_DFF_P_ CLK ) ( u_bound.u_rrl_101/q$_DFF_P_ CLK ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[2\]\[873\]$_DFF_P_ CLK ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[3\]\[370\]$_DFF_P_ CLK ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[0\]\[861\]$_DFF_P_ CLK ) ( u_bound.u_bin_b_hw_i/q\[925\]$_DFF_P_ CLK )
+      ( u_bound.u_bin_b_hw_i/q\[899\]$_DFF_P_ CLK ) ( u_bound.u_bin_b_hw_i/q\[883\]$_DFF_P_ CLK ) ( u_bound.u_bin_b_hw_i/q\[867\]$_DFF_P_ CLK ) ( u_bound.u_bin_b_hw_i/q\[879\]$_DFF_P_ CLK ) ( clkbuf_leaf_18_clk_t7 Y ) + USE CLOCK
+      + FIXED M3 ( 130113 25263 ) ( * 25425 )
+      NEW M2 ( 128493 25425 ) ( 130113 * )
+      NEW M3 ( 128493 25425 ) ( * 25605 )
+      NEW M2 ( 127953 25605 ) ( 128493 * )
+      NEW M3 ( 127953 25533 ) ( * 25605 )
+      NEW M3 ( 145269 25227 ) ( * 25497 )
+      NEW M3 ( 152757 24795 ) ( * 24921 )
+      NEW M2 ( 152757 24795 ) ( 154053 * )
+      NEW M3 ( 154053 24795 ) ( * 24921 )
+      NEW M2 ( 151119 25263 ) ( 152325 * )
+      NEW M3 ( 152325 24921 ) ( * 25263 )
+      NEW M2 ( 152325 24921 ) ( 152757 * )
+      NEW M3 ( 150849 25263 ) ( * 25335 )
+      NEW M2 ( 150849 25263 ) ( 151119 * )
+      NEW M2 ( 176121 17163 ) ( 176337 * )
+      NEW M3 ( 176337 17163 ) ( * 17703 )
+      NEW M2 ( 176337 17703 ) ( 176409 * )
+      NEW M2 ( 175905 17361 ) ( 176085 * )
+      NEW M3 ( 176085 17163 ) ( * 17361 )
+      NEW M2 ( 176085 17163 ) ( 176121 * )
+      NEW M2 ( 175869 17739 ) ( 175905 * )
+      NEW M3 ( 175905 17361 ) ( * 17739 )
+      NEW M2 ( 175041 17199 ) ( 175293 * )
+      NEW M3 ( 175293 17199 ) ( * 17361 )
+      NEW M2 ( 175293 17361 ) ( 175905 * )
+      NEW M3 ( 175293 17163 ) ( * 17199 )
+      NEW M3 ( 130473 25263 ) ( * 27315 )
+      NEW M3 ( 145269 12303 ) ( * 12375 )
+      NEW M3 ( 159273 20403 ) ( * 20475 )
+      NEW M2 ( 167265 20061 ) ( 168705 * )
+      NEW M3 ( 168705 20061 ) ( * 20205 )
+      NEW M3 ( 168705 20025 ) ( * 20061 )
+      NEW M3 ( 125433 25029 ) ( * 25533 )
+      NEW M2 ( 125433 25533 ) ( 127953 * )
+      NEW M3 ( 130545 25263 ) ( * 25335 )
+      NEW M2 ( 130113 25263 ) ( 130545 * )
+      NEW M3 ( 146493 25335 ) ( * 25497 )
+      NEW M2 ( 145269 25497 ) ( 146493 * )
+      NEW M2 ( 146493 25335 ) ( 150849 * )
+      NEW M2 ( 154053 24921 ) ( 155925 * )
+      NEW M2 ( 163089 10179 ) ( 163233 * )
+      NEW M3 ( 173061 17235 ) ( * 17631 )
+      NEW M3 ( 173061 17163 ) ( * 17235 )
+      NEW M3 ( 174141 17163 ) ( * 17631 )
+      NEW M2 ( 173061 17163 ) ( 175293 * )
+      NEW M3 ( 146817 12375 ) ( * 12465 )
+      NEW M2 ( 146817 12465 ) ( 148041 * )
+      NEW M3 ( 148041 12105 ) ( * 12465 )
+      NEW M2 ( 145269 12375 ) ( 146817 * )
+      NEW M2 ( 157689 6165 ) ( 158229 * )
+      NEW M3 ( 157689 5859 ) ( * 6165 )
+      NEW M2 ( 157689 5319 ) ( 157761 * )
+      NEW M3 ( 157689 5319 ) ( * 5859 )
+      NEW M2 ( 155817 20295 ) ( 155889 * )
+      NEW M3 ( 155817 20295 ) ( * 20367 )
+      NEW M2 ( 155817 20367 ) ( 155925 * )
+      NEW M3 ( 155925 20367 ) ( * 24921 )
+      NEW M2 ( 155925 20475 ) ( 159273 * )
+      NEW M3 ( 176409 17703 ) ( * 24885 )
+      NEW M2 ( 176409 24885 ) ( 176913 * )
+      NEW M3 ( 117405 27225 ) ( * 27315 )
+      NEW M3 ( 133317 25320 ) ( * 25335 )
+      NEW M4 ( 133317 25320 ) ( 133497 * )
+      NEW M3 ( 133497 25299 ) ( * 25320 )
+      NEW M2 ( 133497 25299 ) ( 136557 * )
+      NEW M3 ( 136557 25299 ) ( * 25497 )
+      NEW M2 ( 130545 25335 ) ( 133317 * )
+      NEW M3 ( 142749 25224 ) ( * 25263 )
+      NEW M4 ( 142749 25224 ) ( 142965 * )
+      NEW M3 ( 142965 25224 ) ( * 25227 )
+      NEW M2 ( 142965 25227 ) ( 145269 * )
+      NEW M3 ( 148869 12033 ) ( * 12105 )
+      NEW M2 ( 148869 12033 ) ( 152325 * )
+      NEW M3 ( 152325 12033 ) ( * 12339 )
+      NEW M2 ( 148041 12105 ) ( 148869 * )
+      NEW M2 ( 159885 9639 ) ( 160749 * )
+      NEW M2 ( 155889 5859 ) ( 156429 * )
+      NEW M2 ( 156429 5859 ) ( 157689 * )
+      NEW M2 ( 155817 16551 ) ( 156141 * )
+      NEW M3 ( 156141 16245 ) ( * 16551 )
+      NEW M3 ( 155889 16551 ) ( * 20295 )
+      NEW M2 ( 160749 7983 ) ( 160821 * )
+      NEW M3 ( 160821 7785 ) ( * 7983 )
+      NEW M2 ( 160821 7785 ) ( 163089 * )
+      NEW M3 ( 161037 7245 ) ( * 7785 )
+      NEW M3 ( 161037 6165 ) ( * 7245 )
+      NEW M2 ( 158229 6165 ) ( 161037 * )
+      NEW M3 ( 160749 7983 ) ( * 9639 )
+      NEW M3 ( 163089 7785 ) ( * 10179 )
+      NEW M2 ( 171585 16317 ) ( 172125 * )
+      NEW M2 ( 122949 25605 ) ( 123129 * )
+      NEW M3 ( 122949 25605 ) ( * 27153 )
+      NEW M2 ( 122121 27153 ) ( 122949 * )
+      NEW M3 ( 122121 27153 ) ( * 27225 )
+      NEW M3 ( 123417 25263 ) ( * 25605 )
+      NEW M2 ( 123129 25605 ) ( 123417 * )
+      NEW M2 ( 124533 26001 ) ( 124569 * )
+      NEW M3 ( 124533 25767 ) ( * 26001 )
+      NEW M2 ( 124317 25767 ) ( 124533 * )
+      NEW M3 ( 124317 25605 ) ( * 25767 )
+      NEW M2 ( 123417 25605 ) ( 124317 * )
+      NEW M3 ( 124533 25497 ) ( * 25767 )
+      NEW M2 ( 117405 27225 ) ( 122121 * )
+      NEW M2 ( 124533 25497 ) ( 125433 * )
+      NEW M3 ( 136845 12456 ) ( * 12537 )
+      NEW M4 ( 136845 12456 ) ( 138825 * )
+      NEW M3 ( 138825 12456 ) ( * 12465 )
+      NEW M2 ( 138825 12465 ) ( 139365 * )
+      NEW M3 ( 139365 12375 ) ( * 12465 )
+      NEW M2 ( 139365 12375 ) ( 140049 * )
+      NEW M3 ( 140049 12303 ) ( * 12375 )
+      NEW M2 ( 136269 12537 ) ( 136845 * )
+      NEW M2 ( 140049 12303 ) ( 145269 * )
+      NEW M3 ( 137241 25299 ) ( * 25497 )
+      NEW M2 ( 137241 25299 ) ( 139041 * )
+      NEW M3 ( 139041 25299 ) ( * 25320 )
+      NEW M4 ( 139041 25320 ) ( 140121 * )
+      NEW M3 ( 140121 25263 ) ( * 25320 )
+      NEW M2 ( 136557 25497 ) ( 137241 * )
+      NEW M2 ( 140121 25263 ) ( 142749 * )
+      NEW M2 ( 155889 12537 ) ( 156141 * )
+      NEW M2 ( 152325 12339 ) ( 155889 * )
+      NEW M3 ( 155889 5859 ) ( * 12537 )
+      NEW M3 ( 156141 12537 ) ( * 16245 )
+      NEW M3 ( 164673 20025 ) ( * 20439 )
+      NEW M2 ( 163233 20439 ) ( 164673 * )
+      NEW M3 ( 163233 20424 ) ( * 20439 )
+      NEW M4 ( 162945 20424 ) ( 163233 * )
+      NEW M3 ( 162945 20403 ) ( * 20424 )
+      NEW M2 ( 159273 20403 ) ( 162945 * )
+      NEW M3 ( 164421 20439 ) ( * 25191 )
+      NEW M2 ( 164673 20025 ) ( 168705 * )
+      NEW M2 ( 171693 17163 ) ( 172125 * )
+      NEW M3 ( 171693 17163 ) ( * 20097 )
+      NEW M2 ( 169893 20097 ) ( 171693 * )
+      NEW M3 ( 169893 20097 ) ( * 20205 )
+      NEW M3 ( 172701 17163 ) ( * 17235 )
+      NEW M2 ( 172125 17163 ) ( 172701 * )
+      NEW M2 ( 168705 20205 ) ( 169893 * )
+      NEW M3 ( 172125 16317 ) ( * 17163 )
+      NEW M2 ( 172701 17235 ) ( 173061 * )
+      NEW M2 ( 130113 25263 ) VIA23
+      NEW M2 ( 130113 25425 ) VIA23
+      NEW M2 ( 128493 25425 ) VIA23
+      NEW M2 ( 128493 25605 ) VIA23
+      NEW M2 ( 127953 25605 ) VIA23
+      NEW M2 ( 127953 25533 ) VIA23
+      NEW M2 ( 130473 25263 ) VIA23
+      NEW M2 ( 145269 25227 ) VIA23
+      NEW M2 ( 145269 25497 ) VIA23
+      NEW M1 ( 152757 24921 ) VIA12
+      NEW M2 ( 152757 24921 ) VIA23
+      NEW M2 ( 152757 24795 ) VIA23
+      NEW M2 ( 154053 24795 ) VIA23
+      NEW M2 ( 154053 24921 ) VIA23
+      NEW M1 ( 151119 25263 ) VIA12
+      NEW M2 ( 152325 25263 ) VIA23
+      NEW M2 ( 152325 24921 ) VIA23
+      NEW M2 ( 150849 25335 ) VIA23
+      NEW M2 ( 150849 25263 ) VIA23
+      NEW M2 ( 160749 9639 ) VIA23
+      NEW M1 ( 176121 17163 ) VIA12
+      NEW M2 ( 176337 17163 ) VIA23
+      NEW M2 ( 176337 17703 ) VIA23
+      NEW M2 ( 176409 17703 ) VIA23
+      NEW M1 ( 175905 17361 ) VIA12
+      NEW M2 ( 176085 17361 ) VIA23
+      NEW M2 ( 176085 17163 ) VIA23
+      NEW M1 ( 175869 17739 ) VIA12
+      NEW M2 ( 175905 17739 ) VIA23
+      NEW M2 ( 175905 17361 ) VIA23
+      NEW M1 ( 175041 17199 ) VIA12
+      NEW M2 ( 175293 17199 ) VIA23
+      NEW M2 ( 175293 17361 ) VIA23
+      NEW M2 ( 175293 17163 ) VIA23
+      NEW M1 ( 176913 24885 ) VIA12
+      NEW M1 ( 130473 27315 ) VIA12
+      NEW M2 ( 130473 27315 ) VIA23
+      NEW M2 ( 145269 12303 ) VIA23
+      NEW M2 ( 145269 12375 ) VIA23
+      NEW M2 ( 159273 20475 ) VIA23
+      NEW M2 ( 159273 20403 ) VIA23
+      NEW M1 ( 167265 20061 ) VIA12
+      NEW M2 ( 168705 20061 ) VIA23
+      NEW M2 ( 168705 20205 ) VIA23
+      NEW M2 ( 168705 20025 ) VIA23
+      NEW M1 ( 125433 25029 ) VIA12
+      NEW M2 ( 125433 25029 ) VIA23
+      NEW M2 ( 125433 25533 ) VIA23
+      NEW M2 ( 125433 25497 ) VIA23
+      NEW M2 ( 130545 25263 ) VIA23
+      NEW M2 ( 130545 25335 ) VIA23
+      NEW M2 ( 146493 25497 ) VIA23
+      NEW M2 ( 146493 25335 ) VIA23
+      NEW M2 ( 155925 24921 ) VIA23
+      NEW M2 ( 163089 10179 ) VIA23
+      NEW M1 ( 163233 10179 ) VIA12
+      NEW M1 ( 164421 25191 ) VIA12
+      NEW M2 ( 164421 25191 ) VIA23
+      NEW M1 ( 173061 17631 ) VIA12
+      NEW M2 ( 173061 17631 ) VIA23
+      NEW M2 ( 173061 17235 ) VIA23
+      NEW M2 ( 173061 17163 ) VIA23
+      NEW M1 ( 174141 17631 ) VIA12
+      NEW M2 ( 174141 17631 ) VIA23
+      NEW M2 ( 174141 17163 ) VIA23
+      NEW M2 ( 146817 12375 ) VIA23
+      NEW M2 ( 146817 12465 ) VIA23
+      NEW M2 ( 148041 12465 ) VIA23
+      NEW M2 ( 148041 12105 ) VIA23
+      NEW M1 ( 158229 6165 ) VIA12
+      NEW M2 ( 157689 6165 ) VIA23
+      NEW M2 ( 157689 5859 ) VIA23
+      NEW M1 ( 157761 5319 ) VIA12
+      NEW M2 ( 157689 5319 ) VIA23
+      NEW M2 ( 155889 20295 ) VIA23
+      NEW M2 ( 155817 20295 ) VIA23
+      NEW M2 ( 155817 20367 ) VIA23
+      NEW M2 ( 155925 20367 ) VIA23
+      NEW M2 ( 155925 20475 ) VIA23
+      NEW M2 ( 176409 24885 ) VIA23
+      NEW M2 ( 117405 27225 ) VIA23
+      NEW M1 ( 117405 27315 ) VIA12
+      NEW M2 ( 117405 27315 ) VIA23
+      NEW M1 ( 136269 12537 ) VIA12
+      NEW M2 ( 133317 25335 ) VIA23
+      NEW M3 ( 133317 25320 ) VIA34
+      NEW M3 ( 133497 25320 ) VIA34
+      NEW M2 ( 133497 25299 ) VIA23
+      NEW M2 ( 136557 25299 ) VIA23
+      NEW M2 ( 136557 25497 ) VIA23
+      NEW M2 ( 142749 25263 ) VIA23
+      NEW M3 ( 142749 25224 ) VIA34
+      NEW M3 ( 142965 25224 ) VIA34
+      NEW M2 ( 142965 25227 ) VIA23
+      NEW M2 ( 148869 12105 ) VIA23
+      NEW M2 ( 148869 12033 ) VIA23
+      NEW M2 ( 152325 12033 ) VIA23
+      NEW M2 ( 152325 12339 ) VIA23
+      NEW M1 ( 159885 9639 ) VIA12
+      NEW M1 ( 156429 5859 ) VIA12
+      NEW M2 ( 155889 5859 ) VIA23
+      NEW M1 ( 156141 16245 ) VIA12
+      NEW M2 ( 156141 16245 ) VIA23
+      NEW M1 ( 155817 16551 ) VIA12
+      NEW M2 ( 156141 16551 ) VIA23
+      NEW M2 ( 155889 16551 ) VIA23
+      NEW M1 ( 163089 7785 ) VIA12
+      NEW M2 ( 163089 7785 ) VIA23
+      NEW M2 ( 160749 7983 ) VIA23
+      NEW M2 ( 160821 7983 ) VIA23
+      NEW M2 ( 160821 7785 ) VIA23
+      NEW M1 ( 161037 7245 ) VIA12
+      NEW M2 ( 161037 7245 ) VIA23
+      NEW M2 ( 161037 7785 ) VIA23
+      NEW M2 ( 161037 6165 ) VIA23
+      NEW M1 ( 171585 16317 ) VIA12
+      NEW M2 ( 172125 16317 ) VIA23
+      NEW M1 ( 123129 25605 ) VIA12
+      NEW M2 ( 122949 25605 ) VIA23
+      NEW M2 ( 122949 27153 ) VIA23
+      NEW M2 ( 122121 27153 ) VIA23
+      NEW M2 ( 122121 27225 ) VIA23
+      NEW M1 ( 123417 25263 ) VIA12
+      NEW M2 ( 123417 25263 ) VIA23
+      NEW M2 ( 123417 25605 ) VIA23
+      NEW M1 ( 124569 26001 ) VIA12
+      NEW M2 ( 124533 26001 ) VIA23
+      NEW M2 ( 124533 25767 ) VIA23
+      NEW M2 ( 124317 25767 ) VIA23
+      NEW M2 ( 124317 25605 ) VIA23
+      NEW M2 ( 124533 25497 ) VIA23
+      NEW M2 ( 136845 12537 ) VIA23
+      NEW M3 ( 136845 12456 ) VIA34
+      NEW M3 ( 138825 12456 ) VIA34
+      NEW M2 ( 138825 12465 ) VIA23
+      NEW M2 ( 139365 12465 ) VIA23
+      NEW M2 ( 139365 12375 ) VIA23
+      NEW M2 ( 140049 12375 ) VIA23
+      NEW M2 ( 140049 12303 ) VIA23
+      NEW M2 ( 137241 25497 ) VIA23
+      NEW M2 ( 137241 25299 ) VIA23
+      NEW M2 ( 139041 25299 ) VIA23
+      NEW M3 ( 139041 25320 ) VIA34
+      NEW M3 ( 140121 25320 ) VIA34
+      NEW M2 ( 140121 25263 ) VIA23
+      NEW M2 ( 156141 12537 ) VIA23
+      NEW M2 ( 155889 12537 ) VIA23
+      NEW M2 ( 155889 12339 ) VIA23
+      NEW M2 ( 164673 20025 ) VIA23
+      NEW M2 ( 164673 20439 ) VIA23
+      NEW M2 ( 163233 20439 ) VIA23
+      NEW M3 ( 163233 20424 ) VIA34
+      NEW M3 ( 162945 20424 ) VIA34
+      NEW M2 ( 162945 20403 ) VIA23
+      NEW M2 ( 164421 20439 ) VIA23
+      NEW M2 ( 172125 17163 ) VIA23
+      NEW M2 ( 171693 17163 ) VIA23
+      NEW M2 ( 171693 20097 ) VIA23
+      NEW M2 ( 169893 20097 ) VIA23
+      NEW M2 ( 169893 20205 ) VIA23
+      NEW M2 ( 172701 17235 ) VIA23
+      NEW M2 ( 172701 17163 ) VIA23
+      NEW M2 ( 130473 25263 ) RECT ( -23 -9 0 9 )
+      NEW M3 ( 130113 25425 ) RECT ( -9 14 9 23 )
+      NEW M2 ( 152757 24921 ) RECT ( -23 -9 0 9 )
+      NEW M2 ( 175905 17361 ) RECT ( -23 -9 0 9 )
+      NEW M2 ( 130473 27315 ) RECT ( -23 -9 0 9 )
+      NEW M2 ( 125433 25029 ) RECT ( -23 -9 0 9 )
+      NEW M3 ( 125433 25497 ) RECT ( -9 -23 9 0 )
+      NEW M2 ( 164421 25191 ) RECT ( -23 -9 0 9 )
+      NEW M2 ( 173061 17631 ) RECT ( -23 -9 0 9 )
+      NEW M2 ( 174141 17631 ) RECT ( -23 -9 0 9 )
+      NEW M2 ( 174141 17163 ) RECT ( -23 -9 0 9 )
+      NEW M3 ( 155925 20475 ) RECT ( -9 -23 9 0 )
+      NEW M2 ( 117405 27315 ) RECT ( -23 -9 0 9 )
+      NEW M3 ( 142965 25224 ) RECT ( -9 -20 9 0 )
+      NEW M2 ( 156141 16245 ) RECT ( -23 -9 0 9 )
+      NEW M2 ( 155889 16551 ) RECT ( -23 -9 0 9 )
+      NEW M2 ( 163089 7785 ) RECT ( -23 -9 0 9 )
+      NEW M2 ( 161037 7245 ) RECT ( -23 -9 0 9 )
+      NEW M2 ( 161037 7785 ) RECT ( -23 -9 0 9 )
+      NEW M2 ( 123417 25263 ) RECT ( -23 -9 0 9 )
+      NEW M3 ( 155889 12339 ) RECT ( -9 -23 9 0 )
+      NEW M2 ( 164421 20439 ) RECT ( -23 -9 0 9 )  ;
+    - clknet_leaf_27_clk_t38 ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[0\]\[1157\]$_DFF_P_ CLK ) ( u_bound.u_bin_b_hw_i/q\[1163\]$_DFF_P_ CLK ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[3\]\[1157\]$_DFF_P_ CLK ) ( u_bound.u_bin_b_hw_i/q\[1092\]$_DFF_P_ CLK ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[1\]\[1086\]$_DFF_P_ CLK ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[0\]\[1086\]$_DFF_P_ CLK ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[4\]\[1086\]$_DFF_P_ CLK )
+      ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[4\]\[1081\]$_DFF_P_ CLK ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[1\]\[1081\]$_DFF_P_ CLK ) ( u_bound.u_bin_b_hw_i/q\[1086\]$_DFF_P_ CLK ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[0\]\[1080\]$_DFF_P_ CLK ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[1\]\[1157\]$_DFF_P_ CLK ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[2\]\[1157\]$_DFF_P_ CLK ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[5\]\[1070\]$_DFF_P_ CLK ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[2\]\[1111\]$_DFF_P_ CLK )
+      ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[3\]\[1086\]$_DFF_P_ CLK ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[2\]\[1086\]$_DFF_P_ CLK ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[4\]\[1070\]$_DFF_P_ CLK ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[3\]\[1070\]$_DFF_P_ CLK ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[4\]\[1069\]$_DFF_P_ CLK ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[3\]\[1170\]$_DFF_P_ CLK ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[3\]\[1081\]$_DFF_P_ CLK ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[2\]\[1081\]$_DFF_P_ CLK )
+      ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[1\]\[1080\]$_DFF_P_ CLK ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[0\]\[1079\]$_DFF_P_ CLK ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[1\]\[1050\]$_DFF_P_ CLK ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[2\]\[1050\]$_DFF_P_ CLK ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[3\]\[1050\]$_DFF_P_ CLK ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[1\]\[1079\]$_DFF_P_ CLK ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[2\]\[1080\]$_DFF_P_ CLK ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[4\]\[1050\]$_DFF_P_ CLK )
+      ( clkbuf_leaf_27_clk_t38 Y ) + USE CLOCK
+      + FIXED M3 ( 191637 23715 ) ( * 23841 )
+      NEW M3 ( 192429 6705 ) ( * 6795 )
+      NEW M2 ( 192357 6795 ) ( 192429 * )
+      NEW M3 ( 206469 4545 ) ( * 6165 )
+      NEW M2 ( 206397 4545 ) ( 206469 * )
+      NEW M2 ( 194409 7443 ) ( 194481 * )
+      NEW M3 ( 196029 16389 ) ( * 16515 )
+      NEW M2 ( 195669 16389 ) ( 196029 * )
+      NEW M3 ( 196425 16389 ) ( * 16515 )
+      NEW M2 ( 196029 16389 ) ( 196425 * )
+      NEW M2 ( 196389 26685 ) ( 196893 * )
+      NEW M2 ( 194841 25875 ) ( 196389 * )
+      NEW M3 ( 194445 5355 ) ( * 6705 )
+      NEW M2 ( 194445 5355 ) ( 194517 * )
+      NEW M2 ( 192429 6705 ) ( 194445 * )
+      NEW M3 ( 194409 6705 ) ( * 7443 )
+      NEW M2 ( 194373 14157 ) ( 194625 * )
+      NEW M2 ( 195597 13311 ) ( 195633 * )
+      NEW M3 ( 195597 13311 ) ( * 13725 )
+      NEW M2 ( 194625 13725 ) ( 195597 * )
+      NEW M2 ( 195597 14193 ) ( 195669 * )
+      NEW M3 ( 195597 13725 ) ( * 14193 )
+      NEW M3 ( 195669 14193 ) ( * 16389 )
+      NEW M2 ( 205497 6255 ) ( 205533 * )
+      NEW M3 ( 205497 6165 ) ( * 6255 )
+      NEW M2 ( 204885 6165 ) ( 205497 * )
+      NEW M2 ( 205497 6165 ) ( 206469 * )
+      NEW M2 ( 196425 16515 ) ( 196929 * )
+      NEW M3 ( 199521 22797 ) ( * 23571 )
+      NEW M2 ( 199521 22797 ) ( 200205 * )
+      NEW M3 ( 198441 23445 ) ( * 23571 )
+      NEW M2 ( 198441 23445 ) ( 199521 * )
+      NEW M3 ( 197433 23175 ) ( * 23679 )
+      NEW M2 ( 197433 23679 ) ( 198441 * )
+      NEW M3 ( 198441 23571 ) ( * 23679 )
+      NEW M3 ( 198441 23679 ) ( * 25191 )
+      NEW M3 ( 206037 23715 ) ( * 23841 )
+      NEW M2 ( 206037 23841 ) ( 206541 * )
+      NEW M2 ( 196893 19485 ) ( 197487 * )
+      NEW M3 ( 196893 18171 ) ( * 19485 )
+      NEW M2 ( 196893 18171 ) ( 196929 * )
+      NEW M2 ( 197001 20565 ) ( 197037 * )
+      NEW M3 ( 197037 19485 ) ( * 20565 )
+      NEW M3 ( 198657 19395 ) ( * 20061 )
+      NEW M2 ( 197505 19395 ) ( 198657 * )
+      NEW M3 ( 197505 19395 ) ( * 19485 )
+      NEW M2 ( 197487 19485 ) ( 197505 * )
+      NEW M3 ( 199125 18783 ) ( * 19593 )
+      NEW M2 ( 198657 19593 ) ( 199125 * )
+      NEW M3 ( 199125 19593 ) ( * 19629 )
+      NEW M3 ( 196929 16515 ) ( * 18171 )
+      NEW M2 ( 204813 9135 ) ( 204885 * )
+      NEW M3 ( 204813 9135 ) ( * 11997 )
+      NEW M2 ( 204813 11997 ) ( 204885 * )
+      NEW M3 ( 204885 6165 ) ( * 9135 )
+      NEW M3 ( 204741 19017 ) ( * 19323 )
+      NEW M2 ( 204741 19017 ) ( 204885 * )
+      NEW M3 ( 204741 19323 ) ( * 19791 )
+      NEW M3 ( 204741 19791 ) ( * 21753 )
+      NEW M3 ( 204885 11997 ) ( * 19017 )
+      NEW M2 ( 193257 24219 ) ( 193761 * )
+      NEW M3 ( 193761 21411 ) ( * 24219 )
+      NEW M2 ( 193761 21411 ) ( 193797 * )
+      NEW M3 ( 193293 23715 ) ( * 24219 )
+      NEW M3 ( 195633 23445 ) ( * 23571 )
+      NEW M2 ( 193761 23445 ) ( 195633 * )
+      NEW M2 ( 196173 24381 ) ( 196209 * )
+      NEW M3 ( 196173 23643 ) ( * 24381 )
+      NEW M2 ( 195633 23643 ) ( 196173 * )
+      NEW M3 ( 195633 23571 ) ( * 23643 )
+      NEW M3 ( 196533 23445 ) ( * 23535 )
+      NEW M2 ( 196173 23535 ) ( 196533 * )
+      NEW M3 ( 196173 23535 ) ( * 23643 )
+      NEW M2 ( 196173 24417 ) ( 196389 * )
+      NEW M3 ( 196173 24381 ) ( * 24417 )
+      NEW M2 ( 191637 23715 ) ( 193293 * )
+      NEW M3 ( 196389 24417 ) ( * 26685 )
+      NEW M2 ( 196533 23445 ) ( 197433 * )
+      NEW M3 ( 203733 21753 ) ( * 22221 )
+      NEW M2 ( 200889 21753 ) ( 203733 * )
+      NEW M3 ( 203517 22221 ) ( * 23301 )
+      NEW M2 ( 203517 22221 ) ( 203733 * )
+      NEW M3 ( 204561 21753 ) ( * 23715 )
+      NEW M2 ( 204093 23715 ) ( 204561 * )
+      NEW M2 ( 200205 22797 ) ( 200889 * )
+      NEW M2 ( 203733 21753 ) ( 204741 * )
+      NEW M2 ( 204561 23715 ) ( 206037 * )
+      NEW M2 ( 194481 10305 ) ( 194625 * )
+      NEW M3 ( 194481 7443 ) ( * 10305 )
+      NEW M3 ( 194625 10305 ) ( * 14157 )
+      NEW M3 ( 200853 19521 ) ( * 19629 )
+      NEW M2 ( 200853 19521 ) ( 201141 * )
+      NEW M2 ( 200853 19629 ) ( 200889 * )
+      NEW M2 ( 200745 20979 ) ( 200889 * )
+      NEW M2 ( 199125 19629 ) ( 200853 * )
+      NEW M3 ( 200889 19629 ) ( * 22797 )
+      NEW M2 ( 204579 19323 ) ( 204741 * )
+      NEW M2 ( 204093 26235 ) ( 204237 * )
+      NEW M3 ( 204093 23715 ) ( * 26235 )
+      NEW M2 ( 191637 23715 ) VIA23
+      NEW M1 ( 191637 23841 ) VIA12
+      NEW M2 ( 191637 23841 ) VIA23
+      NEW M1 ( 198441 25191 ) VIA12
+      NEW M2 ( 198441 25191 ) VIA23
+      NEW M2 ( 192429 6705 ) VIA23
+      NEW M2 ( 192429 6795 ) VIA23
+      NEW M1 ( 192357 6795 ) VIA12
+      NEW M2 ( 206469 6165 ) VIA23
+      NEW M2 ( 206469 4545 ) VIA23
+      NEW M1 ( 206397 4545 ) VIA12
+      NEW M2 ( 194409 7443 ) VIA23
+      NEW M2 ( 194481 7443 ) VIA23
+      NEW M1 ( 196029 16515 ) VIA12
+      NEW M2 ( 196029 16515 ) VIA23
+      NEW M2 ( 196029 16389 ) VIA23
+      NEW M2 ( 195669 16389 ) VIA23
+      NEW M2 ( 196425 16515 ) VIA23
+      NEW M2 ( 196425 16389 ) VIA23
+      NEW M2 ( 196389 26685 ) VIA23
+      NEW M1 ( 196893 26685 ) VIA12
+      NEW M1 ( 194841 25875 ) VIA12
+      NEW M2 ( 196389 25875 ) VIA23
+      NEW M2 ( 194445 6705 ) VIA23
+      NEW M2 ( 194445 5355 ) VIA23
+      NEW M1 ( 194517 5355 ) VIA12
+      NEW M2 ( 194409 6705 ) VIA23
+      NEW M1 ( 194373 14157 ) VIA12
+      NEW M2 ( 194625 14157 ) VIA23
+      NEW M1 ( 195633 13311 ) VIA12
+      NEW M2 ( 195597 13311 ) VIA23
+      NEW M2 ( 195597 13725 ) VIA23
+      NEW M2 ( 194625 13725 ) VIA23
+      NEW M2 ( 195669 14193 ) VIA23
+      NEW M2 ( 195597 14193 ) VIA23
+      NEW M1 ( 205533 6255 ) VIA12
+      NEW M2 ( 205497 6255 ) VIA23
+      NEW M2 ( 205497 6165 ) VIA23
+      NEW M2 ( 204885 6165 ) VIA23
+      NEW M2 ( 196929 16515 ) VIA23
+      NEW M1 ( 200205 22797 ) VIA12
+      NEW M1 ( 199521 23571 ) VIA12
+      NEW M2 ( 199521 23571 ) VIA23
+      NEW M2 ( 199521 22797 ) VIA23
+      NEW M1 ( 198441 23571 ) VIA12
+      NEW M2 ( 198441 23571 ) VIA23
+      NEW M2 ( 198441 23445 ) VIA23
+      NEW M2 ( 199521 23445 ) VIA23
+      NEW M1 ( 197433 23175 ) VIA12
+      NEW M2 ( 197433 23175 ) VIA23
+      NEW M2 ( 197433 23679 ) VIA23
+      NEW M2 ( 198441 23679 ) VIA23
+      NEW M2 ( 197433 23445 ) VIA23
+      NEW M2 ( 206037 23715 ) VIA23
+      NEW M2 ( 206037 23841 ) VIA23
+      NEW M1 ( 206541 23841 ) VIA12
+      NEW M2 ( 204741 21753 ) VIA23
+      NEW M1 ( 196929 18171 ) VIA12
+      NEW M2 ( 196929 18171 ) VIA23
+      NEW M1 ( 197487 19485 ) VIA12
+      NEW M2 ( 196893 19485 ) VIA23
+      NEW M2 ( 196893 18171 ) VIA23
+      NEW M1 ( 197001 20565 ) VIA12
+      NEW M2 ( 197037 20565 ) VIA23
+      NEW M2 ( 197037 19485 ) VIA23
+      NEW M1 ( 198657 20061 ) VIA12
+      NEW M2 ( 198657 20061 ) VIA23
+      NEW M2 ( 198657 19395 ) VIA23
+      NEW M2 ( 197505 19395 ) VIA23
+      NEW M2 ( 197505 19485 ) VIA23
+      NEW M1 ( 199125 18783 ) VIA12
+      NEW M2 ( 199125 18783 ) VIA23
+      NEW M2 ( 199125 19593 ) VIA23
+      NEW M2 ( 198657 19593 ) VIA23
+      NEW M2 ( 199125 19629 ) VIA23
+      NEW M2 ( 204885 9135 ) VIA23
+      NEW M2 ( 204813 9135 ) VIA23
+      NEW M2 ( 204813 11997 ) VIA23
+      NEW M2 ( 204885 11997 ) VIA23
+      NEW M2 ( 204741 19323 ) VIA23
+      NEW M2 ( 204741 19017 ) VIA23
+      NEW M2 ( 204885 19017 ) VIA23
+      NEW M1 ( 204741 19791 ) VIA12
+      NEW M2 ( 204741 19791 ) VIA23
+      NEW M1 ( 193257 24219 ) VIA12
+      NEW M2 ( 193761 24219 ) VIA23
+      NEW M2 ( 193761 21411 ) VIA23
+      NEW M1 ( 193797 21411 ) VIA12
+      NEW M2 ( 193293 23715 ) VIA23
+      NEW M2 ( 193293 24219 ) VIA23
+      NEW M1 ( 195633 23571 ) VIA12
+      NEW M2 ( 195633 23571 ) VIA23
+      NEW M2 ( 195633 23445 ) VIA23
+      NEW M2 ( 193761 23445 ) VIA23
+      NEW M1 ( 196209 24381 ) VIA12
+      NEW M2 ( 196173 24381 ) VIA23
+      NEW M2 ( 196173 23643 ) VIA23
+      NEW M2 ( 195633 23643 ) VIA23
+      NEW M2 ( 196533 23445 ) VIA23
+      NEW M2 ( 196533 23535 ) VIA23
+      NEW M2 ( 196173 23535 ) VIA23
+      NEW M2 ( 196389 24417 ) VIA23
+      NEW M2 ( 196173 24417 ) VIA23
+      NEW M2 ( 200889 22797 ) VIA23
+      NEW M1 ( 203733 22221 ) VIA12
+      NEW M2 ( 203733 22221 ) VIA23
+      NEW M2 ( 203733 21753 ) VIA23
+      NEW M2 ( 200889 21753 ) VIA23
+      NEW M1 ( 203517 23301 ) VIA12
+      NEW M2 ( 203517 23301 ) VIA23
+      NEW M2 ( 203517 22221 ) VIA23
+      NEW M2 ( 204561 23715 ) VIA23
+      NEW M2 ( 204561 21753 ) VIA23
+      NEW M2 ( 204093 23715 ) VIA23
+      NEW M2 ( 194481 10305 ) VIA23
+      NEW M2 ( 194625 10305 ) VIA23
+      NEW M1 ( 204579 19323 ) VIA12
+      NEW M2 ( 200853 19629 ) VIA23
+      NEW M2 ( 200853 19521 ) VIA23
+      NEW M1 ( 201141 19521 ) VIA12
+      NEW M2 ( 200889 19629 ) VIA23
+      NEW M1 ( 200745 20979 ) VIA12
+      NEW M2 ( 200889 20979 ) VIA23
+      NEW M2 ( 204093 26235 ) VIA23
+      NEW M1 ( 204237 26235 ) VIA12
+      NEW M2 ( 191637 23841 ) RECT ( -23 -9 0 9 )
+      NEW M2 ( 198441 25191 ) RECT ( -23 -9 0 9 )
+      NEW M2 ( 196029 16515 ) RECT ( -23 -9 0 9 )
+      NEW M3 ( 196389 25875 ) RECT ( -9 -23 9 0 )
+      NEW M2 ( 194409 6705 ) RECT ( -23 -9 0 9 )
+      NEW M3 ( 194625 13725 ) RECT ( -9 -23 9 0 )
+      NEW M2 ( 199521 23571 ) RECT ( -23 -9 0 9 )
+      NEW M2 ( 198441 23571 ) RECT ( -23 -9 0 9 )
+      NEW M3 ( 199521 23445 ) RECT ( -9 -23 9 0 )
+      NEW M2 ( 197433 23175 ) RECT ( -23 -9 0 9 )
+      NEW M3 ( 197433 23445 ) RECT ( -9 -23 9 0 )
+      NEW M2 ( 196929 18171 ) RECT ( -23 -9 0 9 )
+      NEW M2 ( 197037 19485 ) RECT ( -23 -9 0 9 )
+      NEW M2 ( 198657 20061 ) RECT ( -23 -9 0 9 )
+      NEW M2 ( 197505 19485 ) RECT ( 0 -9 19 9 )
+      NEW M2 ( 199125 18783 ) RECT ( -23 -9 0 9 )
+      NEW M3 ( 198657 19593 ) RECT ( -9 -23 9 0 )
+      NEW M3 ( 196893 19485 ) RECT ( -9 14 9 23 )
+      NEW M2 ( 204741 19791 ) RECT ( -23 -9 0 9 )
+      NEW M2 ( 193293 24219 ) RECT ( -23 -9 0 9 )
+      NEW M2 ( 195633 23571 ) RECT ( -23 -9 0 9 )
+      NEW M3 ( 193761 23445 ) RECT ( -9 -23 9 0 )
+      NEW M2 ( 203733 22221 ) RECT ( -23 -9 0 9 )
+      NEW M3 ( 200889 21753 ) RECT ( -9 -23 9 0 )
+      NEW M2 ( 203517 23301 ) RECT ( -23 -9 0 9 )
+      NEW M2 ( 204561 21753 ) RECT ( -23 -9 0 9 )
+      NEW M3 ( 200889 20979 ) RECT ( -9 -23 9 0 )  ;
+    - clknet_leaf_31_clk_t33 ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[1\]\[1144\]$_DFF_P_ CLK ) ( u_bound.u_bin_b_hw_i/q\[1124\]$_DFF_P_ CLK ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[3\]\[1118\]$_DFF_P_ CLK ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[2\]\[1118\]$_DFF_P_ CLK ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[4\]\[1118\]$_DFF_P_ CLK ) ( u_bound.u_bin_b_hw_i/q\[1108\]$_DFF_P_ CLK ) ( u_bound.u_bin_b_hw_i/q\[1106\]$_DFF_P_ CLK )
+      ( u_bound.u_bin_b_hw_i/q\[1105\]$_DFF_P_ CLK ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[4\]\[1084\]$_DFF_P_ CLK ) ( u_bound.u_bin_b_hw_i/q\[1090\]$_DFF_P_ CLK ) ( u_bound.u_bin_b_hw_i/q\[1150\]$_DFF_P_ CLK ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[0\]\[1144\]$_DFF_P_ CLK ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[0\]\[1100\]$_DFF_P_ CLK ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[0\]\[1102\]$_DFF_P_ CLK ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[0\]\[1115\]$_DFF_P_ CLK )
+      ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[1\]\[1115\]$_DFF_P_ CLK ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[1\]\[1100\]$_DFF_P_ CLK ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[1\]\[1084\]$_DFF_P_ CLK ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[0\]\[1084\]$_DFF_P_ CLK ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[1\]\[1063\]$_DFF_P_ CLK ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[2\]\[1049\]$_DFF_P_ CLK ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[3\]\[1049\]$_DFF_P_ CLK ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[4\]\[1049\]$_DFF_P_ CLK )
+      ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[2\]\[1063\]$_DFF_P_ CLK ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[2\]\[1084\]$_DFF_P_ CLK ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[0\]\[1099\]$_DFF_P_ CLK ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[0\]\[1118\]$_DFF_P_ CLK ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[1\]\[1118\]$_DFF_P_ CLK ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[3\]\[1084\]$_DFF_P_ CLK ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[1\]\[1102\]$_DFF_P_ CLK ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[2\]\[1100\]$_DFF_P_ CLK )
+      ( clkbuf_leaf_31_clk_t33 Y ) + USE CLOCK
+      + FIXED M2 ( 192789 16551 ) ( 192825 * )
+      NEW M3 ( 192789 16008 ) ( * 16551 )
+      NEW M4 ( 192033 16008 ) ( 192789 * )
+      NEW M3 ( 192033 15777 ) ( * 16008 )
+      NEW M2 ( 191457 15777 ) ( 192033 * )
+      NEW M3 ( 193113 16623 ) ( * 16893 )
+      NEW M2 ( 192825 16623 ) ( 193113 * )
+      NEW M3 ( 192825 16551 ) ( * 16623 )
+      NEW M2 ( 198657 7479 ) ( 198801 * )
+      NEW M2 ( 198369 7479 ) ( 198657 * )
+      NEW M3 ( 199881 7515 ) ( * 7605 )
+      NEW M2 ( 199773 7605 ) ( 199881 * )
+      NEW M3 ( 199773 7605 ) ( * 7713 )
+      NEW M2 ( 198657 7713 ) ( 199773 * )
+      NEW M2 ( 192753 14697 ) ( 192825 * )
+      NEW M3 ( 192825 14697 ) ( * 16551 )
+      NEW M5 ( 198456 6168 ) ( * 6744 )
+      NEW M4 ( 198369 6744 ) ( 198456 * )
+      NEW M3 ( 198369 6744 ) ( * 7479 )
+      NEW M3 ( 194409 16155 ) ( * 16353 )
+      NEW M2 ( 194409 16353 ) ( 194553 * )
+      NEW M3 ( 194553 16353 ) ( * 16893 )
+      NEW M3 ( 196317 16083 ) ( * 16353 )
+      NEW M2 ( 194553 16353 ) ( 196317 * )
+      NEW M2 ( 193113 16893 ) ( 194553 * )
+      NEW M2 ( 196317 5175 ) ( 196677 * )
+      NEW M3 ( 196317 5085 ) ( * 5175 )
+      NEW M2 ( 195309 5085 ) ( 196317 * )
+      NEW M3 ( 195309 4941 ) ( * 5085 )
+      NEW M2 ( 194445 4941 ) ( 195309 * )
+      NEW M2 ( 196641 5859 ) ( 196785 * )
+      NEW M3 ( 196785 5175 ) ( * 5859 )
+      NEW M2 ( 196677 5175 ) ( 196785 * )
+      NEW M2 ( 196677 5985 ) ( 196785 * )
+      NEW M3 ( 196785 5859 ) ( * 5985 )
+      NEW M3 ( 197685 6165 ) ( * 6168 )
+      NEW M2 ( 197181 6165 ) ( 197685 * )
+      NEW M3 ( 197181 5985 ) ( * 6165 )
+      NEW M2 ( 196785 5985 ) ( 197181 * )
+      NEW M4 ( 197685 6168 ) ( 198456 * )
+      NEW M3 ( 199017 15345 ) ( * 15705 )
+      NEW M2 ( 197865 15345 ) ( 199017 * )
+      NEW M2 ( 199017 15075 ) ( 199809 * )
+      NEW M3 ( 199017 15075 ) ( * 15345 )
+      NEW M2 ( 199017 16587 ) ( 199341 * )
+      NEW M3 ( 199017 15705 ) ( * 16587 )
+      NEW M2 ( 199341 16821 ) ( 200169 * )
+      NEW M2 ( 196317 16083 ) ( 197865 * )
+      NEW M2 ( 197793 12879 ) ( 197865 * )
+      NEW M2 ( 198333 11961 ) ( 198873 * )
+      NEW M3 ( 198333 11961 ) ( * 12879 )
+      NEW M2 ( 197865 12879 ) ( 198333 * )
+      NEW M2 ( 200277 11799 ) ( 200385 * )
+      NEW M3 ( 200277 11799 ) ( * 11832 )
+      NEW M4 ( 199701 11832 ) ( 200277 * )
+      NEW M3 ( 199701 11832 ) ( * 11835 )
+      NEW M2 ( 198873 11835 ) ( 199701 * )
+      NEW M3 ( 198873 11835 ) ( * 11961 )
+      NEW M3 ( 197001 11421 ) ( * 11529 )
+      NEW M2 ( 197001 11529 ) ( 198261 * )
+      NEW M3 ( 198261 11529 ) ( * 11961 )
+      NEW M2 ( 198261 11961 ) ( 198333 * )
+      NEW M3 ( 198657 9909 ) ( * 11529 )
+      NEW M2 ( 198261 11529 ) ( 198657 * )
+      NEW M3 ( 197865 12879 ) ( * 16515 )
+      NEW M3 ( 198657 7479 ) ( * 9909 )
+      NEW M2 ( 198729 18945 ) ( 198765 * )
+      NEW M3 ( 198765 18855 ) ( * 18945 )
+      NEW M2 ( 198765 18855 ) ( 199773 * )
+      NEW M3 ( 199773 18855 ) ( * 19053 )
+      NEW M3 ( 199341 16587 ) ( * 18855 )
+      NEW M3 ( 204777 11835 ) ( * 11925 )
+      NEW M2 ( 206505 19935 ) ( 206793 * )
+      NEW M3 ( 205389 20061 ) ( * 20475 )
+      NEW M2 ( 205389 20061 ) ( 206073 * )
+      NEW M3 ( 206073 20061 ) ( * 20133 )
+      NEW M2 ( 206073 20133 ) ( 206793 * )
+      NEW M3 ( 206793 19935 ) ( * 21483 )
+      NEW M2 ( 200961 7677 ) ( 201105 * )
+      NEW M3 ( 201105 7677 ) ( * 8325 )
+      NEW M2 ( 201105 8325 ) ( 202437 * )
+      NEW M3 ( 202437 8325 ) ( * 8451 )
+      NEW M3 ( 200673 7515 ) ( * 7605 )
+      NEW M2 ( 200673 7605 ) ( 200961 * )
+      NEW M3 ( 200961 7605 ) ( * 7677 )
+      NEW M2 ( 199881 7515 ) ( 200673 * )
+      NEW M2 ( 201861 21285 ) ( 202401 * )
+      NEW M3 ( 201861 21285 ) ( * 21375 )
+      NEW M3 ( 208665 21375 ) ( * 21483 )
+      NEW M2 ( 208665 21375 ) ( 209259 * )
+      NEW M2 ( 206793 21483 ) ( 208665 * )
+      NEW M2 ( 195741 11421 ) ( 197001 * )
+      NEW M2 ( 193869 17361 ) ( 193905 * )
+      NEW M3 ( 193869 16893 ) ( * 17361 )
+      NEW M2 ( 201447 11763 ) ( 203841 * )
+      NEW M3 ( 203841 11763 ) ( * 11835 )
+      NEW M3 ( 201357 11799 ) ( * 11925 )
+      NEW M2 ( 201357 11925 ) ( 201429 * )
+      NEW M3 ( 201429 11763 ) ( * 11925 )
+      NEW M2 ( 201429 11763 ) ( 201447 * )
+      NEW M2 ( 200385 11799 ) ( 201357 * )
+      NEW M2 ( 203841 11835 ) ( 204777 * )
+      NEW M2 ( 202905 20403 ) ( 203445 * )
+      NEW M3 ( 203445 20295 ) ( * 20403 )
+      NEW M2 ( 203445 20295 ) ( 203913 * )
+      NEW M3 ( 203913 20295 ) ( * 20367 )
+      NEW M2 ( 203913 20367 ) ( 204561 * )
+      NEW M3 ( 204561 20367 ) ( * 20475 )
+      NEW M2 ( 202293 20403 ) ( 202905 * )
+      NEW M3 ( 201681 19791 ) ( * 20403 )
+      NEW M2 ( 201681 20403 ) ( 202293 * )
+      NEW M2 ( 202257 18675 ) ( 202671 * )
+      NEW M3 ( 202257 18675 ) ( * 18855 )
+      NEW M2 ( 201681 18855 ) ( 202257 * )
+      NEW M3 ( 201681 18855 ) ( * 19791 )
+      NEW M3 ( 201393 18981 ) ( * 19053 )
+      NEW M2 ( 201393 18981 ) ( 201681 * )
+      NEW M3 ( 201249 18009 ) ( * 19053 )
+      NEW M2 ( 199773 19053 ) ( 201393 * )
+      NEW M3 ( 202293 20403 ) ( * 21285 )
+      NEW M2 ( 204561 20475 ) ( 205389 * )
+      NEW M1 ( 192825 16551 ) VIA12
+      NEW M2 ( 192789 16551 ) VIA23
+      NEW M3 ( 192789 16008 ) VIA34
+      NEW M3 ( 192033 16008 ) VIA34
+      NEW M2 ( 192033 15777 ) VIA23
+      NEW M1 ( 191457 15777 ) VIA12
+      NEW M2 ( 192825 16551 ) VIA23
+      NEW M2 ( 193113 16893 ) VIA23
+      NEW M2 ( 193113 16623 ) VIA23
+      NEW M2 ( 192825 16623 ) VIA23
+      NEW M2 ( 193869 16893 ) VIA23
+      NEW M1 ( 198801 7479 ) VIA12
+      NEW M2 ( 198657 7479 ) VIA23
+      NEW M2 ( 198369 7479 ) VIA23
+      NEW M2 ( 199881 7515 ) VIA23
+      NEW M2 ( 199881 7605 ) VIA23
+      NEW M2 ( 199773 7605 ) VIA23
+      NEW M2 ( 199773 7713 ) VIA23
+      NEW M2 ( 198657 7713 ) VIA23
+      NEW M1 ( 192753 14697 ) VIA12
+      NEW M2 ( 192825 14697 ) VIA23
+      NEW M4 ( 198456 6168 ) VIA45
+      NEW M4 ( 198456 6744 ) VIA45
+      NEW M3 ( 198369 6744 ) VIA34
+      NEW M1 ( 194409 16155 ) VIA12
+      NEW M2 ( 194409 16155 ) VIA23
+      NEW M2 ( 194409 16353 ) VIA23
+      NEW M2 ( 194553 16353 ) VIA23
+      NEW M2 ( 194553 16893 ) VIA23
+      NEW M2 ( 196317 16083 ) VIA23
+      NEW M2 ( 196317 16353 ) VIA23
+      NEW M1 ( 196677 5175 ) VIA12
+      NEW M2 ( 196317 5175 ) VIA23
+      NEW M2 ( 196317 5085 ) VIA23
+      NEW M2 ( 195309 5085 ) VIA23
+      NEW M2 ( 195309 4941 ) VIA23
+      NEW M1 ( 194445 4941 ) VIA12
+      NEW M1 ( 196641 5859 ) VIA12
+      NEW M2 ( 196785 5859 ) VIA23
+      NEW M2 ( 196785 5175 ) VIA23
+      NEW M1 ( 196677 5985 ) VIA12
+      NEW M2 ( 196785 5985 ) VIA23
+      NEW M3 ( 197685 6168 ) VIA34
+      NEW M2 ( 197685 6165 ) VIA23
+      NEW M2 ( 197181 6165 ) VIA23
+      NEW M2 ( 197181 5985 ) VIA23
+      NEW M1 ( 197865 16515 ) VIA12
+      NEW M2 ( 197865 16515 ) VIA23
+      NEW M1 ( 199017 15705 ) VIA12
+      NEW M2 ( 199017 15705 ) VIA23
+      NEW M2 ( 199017 15345 ) VIA23
+      NEW M2 ( 197865 15345 ) VIA23
+      NEW M1 ( 199809 15075 ) VIA12
+      NEW M2 ( 199017 15075 ) VIA23
+      NEW M2 ( 199341 16587 ) VIA23
+      NEW M2 ( 199017 16587 ) VIA23
+      NEW M1 ( 200169 16821 ) VIA12
+      NEW M2 ( 199341 16821 ) VIA23
+      NEW M2 ( 197865 16083 ) VIA23
+      NEW M2 ( 206793 21483 ) VIA23
+      NEW M1 ( 197793 12879 ) VIA12
+      NEW M2 ( 197865 12879 ) VIA23
+      NEW M1 ( 198873 11961 ) VIA12
+      NEW M2 ( 198333 11961 ) VIA23
+      NEW M2 ( 198333 12879 ) VIA23
+      NEW M1 ( 200385 11799 ) VIA12
+      NEW M2 ( 200277 11799 ) VIA23
+      NEW M3 ( 200277 11832 ) VIA34
+      NEW M3 ( 199701 11832 ) VIA34
+      NEW M2 ( 199701 11835 ) VIA23
+      NEW M2 ( 198873 11835 ) VIA23
+      NEW M2 ( 198873 11961 ) VIA23
+      NEW M2 ( 197001 11421 ) VIA23
+      NEW M2 ( 197001 11529 ) VIA23
+      NEW M2 ( 198261 11529 ) VIA23
+      NEW M2 ( 198261 11961 ) VIA23
+      NEW M1 ( 198657 9909 ) VIA12
+      NEW M2 ( 198657 9909 ) VIA23
+      NEW M2 ( 198657 11529 ) VIA23
+      NEW M1 ( 198729 18945 ) VIA12
+      NEW M2 ( 198765 18945 ) VIA23
+      NEW M2 ( 198765 18855 ) VIA23
+      NEW M2 ( 199773 18855 ) VIA23
+      NEW M2 ( 199773 19053 ) VIA23
+      NEW M2 ( 199341 18855 ) VIA23
+      NEW M2 ( 204777 11835 ) VIA23
+      NEW M1 ( 204777 11925 ) VIA12
+      NEW M2 ( 204777 11925 ) VIA23
+      NEW M1 ( 206505 19935 ) VIA12
+      NEW M2 ( 206793 19935 ) VIA23
+      NEW M2 ( 205389 20475 ) VIA23
+      NEW M2 ( 205389 20061 ) VIA23
+      NEW M2 ( 206073 20061 ) VIA23
+      NEW M2 ( 206073 20133 ) VIA23
+      NEW M2 ( 206793 20133 ) VIA23
+      NEW M1 ( 200961 7677 ) VIA12
+      NEW M2 ( 201105 7677 ) VIA23
+      NEW M2 ( 201105 8325 ) VIA23
+      NEW M2 ( 202437 8325 ) VIA23
+      NEW M1 ( 202437 8451 ) VIA12
+      NEW M2 ( 202437 8451 ) VIA23
+      NEW M2 ( 200673 7515 ) VIA23
+      NEW M2 ( 200673 7605 ) VIA23
+      NEW M2 ( 200961 7605 ) VIA23
+      NEW M2 ( 200961 7677 ) VIA23
+      NEW M1 ( 202401 21285 ) VIA12
+      NEW M2 ( 201861 21285 ) VIA23
+      NEW M1 ( 201861 21375 ) VIA12
+      NEW M2 ( 201861 21375 ) VIA23
+      NEW M2 ( 202293 21285 ) VIA23
+      NEW M2 ( 208665 21483 ) VIA23
+      NEW M2 ( 208665 21375 ) VIA23
+      NEW M1 ( 209259 21375 ) VIA12
+      NEW M1 ( 195741 11421 ) VIA12
+      NEW M2 ( 193869 17361 ) VIA23
+      NEW M1 ( 193905 17361 ) VIA12
+      NEW M1 ( 201447 11763 ) VIA12
+      NEW M2 ( 203841 11763 ) VIA23
+      NEW M2 ( 203841 11835 ) VIA23
+      NEW M2 ( 201357 11799 ) VIA23
+      NEW M2 ( 201357 11925 ) VIA23
+      NEW M2 ( 201429 11925 ) VIA23
+      NEW M2 ( 201429 11763 ) VIA23
+      NEW M1 ( 202905 20403 ) VIA12
+      NEW M2 ( 203445 20403 ) VIA23
+      NEW M2 ( 203445 20295 ) VIA23
+      NEW M2 ( 203913 20295 ) VIA23
+      NEW M2 ( 203913 20367 ) VIA23
+      NEW M2 ( 204561 20367 ) VIA23
+      NEW M2 ( 204561 20475 ) VIA23
+      NEW M2 ( 202293 20403 ) VIA23
+      NEW M1 ( 201681 19791 ) VIA12
+      NEW M2 ( 201681 19791 ) VIA23
+      NEW M2 ( 201681 20403 ) VIA23
+      NEW M1 ( 202671 18675 ) VIA12
+      NEW M2 ( 202257 18675 ) VIA23
+      NEW M2 ( 202257 18855 ) VIA23
+      NEW M2 ( 201681 18855 ) VIA23
+      NEW M2 ( 201393 19053 ) VIA23
+      NEW M2 ( 201393 18981 ) VIA23
+      NEW M2 ( 201681 18981 ) VIA23
+      NEW M1 ( 201249 18009 ) VIA12
+      NEW M2 ( 201249 18009 ) VIA23
+      NEW M2 ( 201249 19053 ) VIA23
+      NEW M2 ( 192825 16551 ) RECT ( -23 -9 0 9 )
+      NEW M2 ( 193869 16893 ) RECT ( -23 -9 0 9 )
+      NEW M3 ( 198657 7713 ) RECT ( -9 -23 9 0 )
+      NEW M2 ( 194409 16155 ) RECT ( -23 -9 0 9 )
+      NEW M3 ( 197685 6168 ) RECT ( -9 0 9 20 )
+      NEW M2 ( 197865 16515 ) RECT ( -23 -9 0 9 )
+      NEW M2 ( 199017 15705 ) RECT ( -23 -9 0 9 )
+      NEW M3 ( 197865 15345 ) RECT ( -9 -23 9 0 )
+      NEW M3 ( 199341 16821 ) RECT ( -9 -23 9 0 )
+      NEW M3 ( 197865 16083 ) RECT ( -9 -23 9 0 )
+      NEW M3 ( 199701 11832 ) RECT ( -9 -20 9 0 )
+      NEW M2 ( 198873 11961 ) RECT ( -23 -9 0 9 )
+      NEW M2 ( 198657 9909 ) RECT ( -23 -9 0 9 )
+      NEW M2 ( 199341 18855 ) RECT ( -23 -9 0 9 )
+      NEW M2 ( 204777 11925 ) RECT ( -23 -9 0 9 )
+      NEW M3 ( 206793 20133 ) RECT ( -9 -23 9 0 )
+      NEW M2 ( 202437 8451 ) RECT ( -23 -9 0 9 )
+      NEW M2 ( 200961 7677 ) RECT ( -23 -9 0 9 )
+      NEW M2 ( 201861 21375 ) RECT ( -23 -9 0 9 )
+      NEW M2 ( 202293 21285 ) RECT ( -23 -9 0 9 )
+      NEW M2 ( 201447 11763 ) RECT ( 0 -9 19 9 )
+      NEW M2 ( 201681 19791 ) RECT ( -23 -9 0 9 )
+      NEW M3 ( 201681 18981 ) RECT ( -9 -23 9 0 )
+      NEW M2 ( 201249 18009 ) RECT ( 0 -9 23 9 )
+      NEW M2 ( 201249 19053 ) RECT ( -23 -9 0 9 )  ;
+    - clknet_leaf_6_clk_t33 ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[4\]\[1490\]$_DFF_P_ CLK ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[3\]\[1490\]$_DFF_P_ CLK ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[5\]\[1444\]$_DFF_P_ CLK ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[4\]\[1444\]$_DFF_P_ CLK ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[3\]\[1444\]$_DFF_P_ CLK ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[4\]\[1414\]$_DFF_P_ CLK ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[5\]\[1414\]$_DFF_P_ CLK )
+      ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[2\]\[1428\]$_DFF_P_ CLK ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[2\]\[1444\]$_DFF_P_ CLK ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[2\]\[1414\]$_DFF_P_ CLK ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[3\]\[1414\]$_DFF_P_ CLK ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[1\]\[1414\]$_DFF_P_ CLK ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[0\]\[1414\]$_DFF_P_ CLK ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[0\]\[1413\]$_DFF_P_ CLK ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[1\]\[1428\]$_DFF_P_ CLK )
+      ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[0\]\[1428\]$_DFF_P_ CLK ) ( u_bound.u_bin_b_hw_i/q\[1420\]$_DFF_P_ CLK ) ( u_bound.u_bin_b_hw_i/q\[1419\]$_DFF_P_ CLK ) ( u_bound.u_bin_b_hw_i/q\[1434\]$_DFF_P_ CLK ) ( u_bound.u_bin_b_hw_i/q\[1450\]$_DFF_P_ CLK ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[0\]\[1444\]$_DFF_P_ CLK ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[1\]\[1444\]$_DFF_P_ CLK ) ( u_bound.u_bin_b_hw_i/q\[1446\]$_DFF_P_ CLK )
+      ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[0\]\[1475\]$_DFF_P_ CLK ) ( u_bound.u_bin_b_hw_i/q\[1484\]$_DFF_P_ CLK ) ( u_bound.u_bin_b_hw_i/q\[1481\]$_DFF_P_ CLK ) ( u_bound.u_bin_b_hw_i/q\[1463\]$_DFF_P_ CLK ) ( u_bound.u_bin_b_hw_i/q\[1496\]$_DFF_P_ CLK ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[0\]\[1490\]$_DFF_P_ CLK ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[1\]\[1490\]$_DFF_P_ CLK ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d_f.r\[2\]\[1490\]$_DFF_P_ CLK )
+      ( clkbuf_leaf_6_clk_t33 Y ) + USE CLOCK
+      + FIXED M2 ( 265041 8415 ) ( 265203 * )
+      NEW M3 ( 265041 8415 ) ( * 8487 )
+      NEW M2 ( 263889 8487 ) ( 265041 * )
+      NEW M3 ( 263889 8325 ) ( * 8487 )
+      NEW M2 ( 262917 8325 ) ( 263889 * )
+      NEW M3 ( 262917 8145 ) ( * 8325 )
+      NEW M2 ( 265077 9405 ) ( 265689 * )
+      NEW M3 ( 265077 8415 ) ( * 9405 )
+      NEW M3 ( 265617 9297 ) ( * 9405 )
+      NEW M3 ( 262233 6399 ) ( * 6705 )
+      NEW M2 ( 262233 6705 ) ( 263637 * )
+      NEW M3 ( 262125 8145 ) ( * 8217 )
+      NEW M2 ( 261909 8217 ) ( 262125 * )
+      NEW M3 ( 261909 8145 ) ( * 8217 )
+      NEW M2 ( 262125 8145 ) ( 262917 * )
+      NEW M3 ( 266193 9297 ) ( * 10179 )
+      NEW M2 ( 266193 10179 ) ( 266481 * )
+      NEW M2 ( 265617 9297 ) ( 266193 * )
+      NEW M3 ( 261909 5859 ) ( * 6255 )
+      NEW M2 ( 261441 5859 ) ( 261909 * )
+      NEW M3 ( 261909 6255 ) ( * 8145 )
+      NEW M2 ( 261909 6399 ) ( 262233 * )
+      NEW M2 ( 252549 6255 ) ( 252837 * )
+      NEW M3 ( 252549 5895 ) ( * 6255 )
+      NEW M2 ( 252549 7335 ) ( 252837 * )
+      NEW M3 ( 252549 6255 ) ( * 7335 )
+      NEW M2 ( 253845 6705 ) ( 254835 * )
+      NEW M3 ( 253845 6705 ) ( * 7065 )
+      NEW M2 ( 252549 7065 ) ( 253845 * )
+      NEW M3 ( 253593 7065 ) ( * 8685 )
+      NEW M2 ( 254817 8955 ) ( 255249 * )
+      NEW M3 ( 255249 8793 ) ( * 8955 )
+      NEW M2 ( 256005 15201 ) ( 256041 * )
+      NEW M3 ( 256005 15039 ) ( * 15201 )
+      NEW M2 ( 254277 15039 ) ( 256005 * )
+      NEW M3 ( 254277 15039 ) ( * 15345 )
+      NEW M3 ( 256005 15201 ) ( * 16119 )
+      NEW M2 ( 256005 16119 ) ( 256689 * )
+      NEW M3 ( 244557 20601 ) ( * 20760 )
+      NEW M4 ( 244557 20760 ) ( 245493 * )
+      NEW M3 ( 245493 20760 ) ( * 20979 )
+      NEW M3 ( 254385 11565 ) ( * 11691 )
+      NEW M2 ( 254385 11565 ) ( 255105 * )
+      NEW M2 ( 253665 10377 ) ( 254385 * )
+      NEW M3 ( 254385 10377 ) ( * 11565 )
+      NEW M2 ( 254457 9369 ) ( 254493 * )
+      NEW M3 ( 254457 9369 ) ( * 9603 )
+      NEW M2 ( 254385 9603 ) ( 254457 * )
+      NEW M3 ( 254385 9603 ) ( * 10377 )
+      NEW M2 ( 254457 9297 ) ( 254817 * )
+      NEW M3 ( 254457 9297 ) ( * 9369 )
+      NEW M2 ( 253593 9135 ) ( 254457 * )
+      NEW M3 ( 254457 9135 ) ( * 9297 )
+      NEW M2 ( 253377 9225 ) ( 253593 * )
+      NEW M3 ( 253593 9135 ) ( * 9225 )
+      NEW M3 ( 252909 10305 ) ( * 10344 )
+      NEW M4 ( 252909 10344 ) ( 253269 * )
+      NEW M3 ( 253269 10344 ) ( * 10377 )
+      NEW M2 ( 253269 10377 ) ( 253665 * )
+      NEW M3 ( 253593 8685 ) ( * 9135 )
+      NEW M3 ( 254817 8955 ) ( * 9297 )
+      NEW M3 ( 256005 16119 ) ( * 20331 )
+      NEW M3 ( 250641 5895 ) ( * 6291 )
+      NEW M3 ( 250641 6291 ) ( * 6561 )
+      NEW M2 ( 250641 5895 ) ( 252549 * )
+      NEW M2 ( 250677 15435 ) ( 251217 * )
+      NEW M3 ( 251289 15345 ) ( * 15435 )
+      NEW M2 ( 251217 15435 ) ( 251289 * )
+      NEW M2 ( 251289 15345 ) ( 254277 * )
+      NEW M2 ( 257697 8955 ) ( 257877 * )
+      NEW M3 ( 257697 8793 ) ( * 8955 )
+      NEW M2 ( 257877 8955 ) ( 259065 * )
+      NEW M3 ( 259785 5859 ) ( * 5985 )
+      NEW M2 ( 259065 5985 ) ( 259785 * )
+      NEW M2 ( 255249 8793 ) ( 257697 * )
+      NEW M2 ( 259785 5859 ) ( 261441 * )
+      NEW M3 ( 241281 20601 ) ( * 20616 )
+      NEW M4 ( 241281 20616 ) ( 244161 * )
+      NEW M3 ( 244161 20475 ) ( * 20616 )
+      NEW M2 ( 244161 20475 ) ( 244449 * )
+      NEW M3 ( 244449 20475 ) ( * 20601 )
+      NEW M2 ( 240345 20601 ) ( 241281 * )
+      NEW M2 ( 244449 20601 ) ( 244557 * )
+      NEW M3 ( 252225 10989 ) ( * 11259 )
+      NEW M2 ( 252225 11259 ) ( 252369 * )
+      NEW M3 ( 252369 11259 ) ( * 12537 )
+      NEW M3 ( 252441 10575 ) ( * 11259 )
+      NEW M2 ( 252369 11259 ) ( 252441 * )
+      NEW M3 ( 252441 10305 ) ( * 10575 )
+      NEW M2 ( 251613 10377 ) ( 252045 * )
+      NEW M3 ( 252045 10305 ) ( * 10377 )
+      NEW M2 ( 252045 10305 ) ( 252441 * )
+      NEW M3 ( 252369 12537 ) ( * 15345 )
+      NEW M2 ( 252441 10305 ) ( 252909 * )
+      NEW M2 ( 252441 10575 ) ( 252513 * )
+      NEW M3 ( 250677 19935 ) ( * 20979 )
+      NEW M2 ( 245493 20979 ) ( 250677 * )
+      NEW M3 ( 250677 15435 ) ( * 19935 )
+      NEW M2 ( 259173 5085 ) ( 259317 * )
+      NEW M3 ( 259173 5013 ) ( * 5085 )
+      NEW M2 ( 259065 5013 ) ( 259173 * )
+      NEW M3 ( 259065 5013 ) ( * 8955 )
+      NEW M2 ( 266481 20565 ) ( 267309 * )
+      NEW M2 ( 267309 20979 ) ( 268101 * )
+      NEW M3 ( 267309 20565 ) ( * 20979 )
+      NEW M3 ( 266481 10179 ) ( * 20565 )
+      NEW M1 ( 256689 16119 ) VIA12
+      NEW M1 ( 265203 8415 ) VIA12
+      NEW M2 ( 265041 8415 ) VIA23
+      NEW M2 ( 265041 8487 ) VIA23
+      NEW M2 ( 263889 8487 ) VIA23
+      NEW M2 ( 263889 8325 ) VIA23
+      NEW M2 ( 262917 8325 ) VIA23
+      NEW M2 ( 262917 8145 ) VIA23
+      NEW M1 ( 265689 9405 ) VIA12
+      NEW M2 ( 265077 9405 ) VIA23
+      NEW M2 ( 265077 8415 ) VIA23
+      NEW M2 ( 265617 9297 ) VIA23
+      NEW M2 ( 265617 9405 ) VIA23
+      NEW M2 ( 262233 6399 ) VIA23
+      NEW M2 ( 262233 6705 ) VIA23
+      NEW M1 ( 263637 6705 ) VIA12
+      NEW M1 ( 261909 8145 ) VIA12
+      NEW M2 ( 261909 8145 ) VIA23
+      NEW M2 ( 262125 8145 ) VIA23
+      NEW M2 ( 262125 8217 ) VIA23
+      NEW M2 ( 261909 8217 ) VIA23
+      NEW M1 ( 266481 10179 ) VIA12
+      NEW M2 ( 266481 10179 ) VIA23
+      NEW M2 ( 266193 9297 ) VIA23
+      NEW M2 ( 266193 10179 ) VIA23
+      NEW M1 ( 261441 5859 ) VIA12
+      NEW M1 ( 261909 6255 ) VIA12
+      NEW M2 ( 261909 6255 ) VIA23
+      NEW M2 ( 261909 5859 ) VIA23
+      NEW M2 ( 261909 6399 ) VIA23
+      NEW M1 ( 252837 6255 ) VIA12
+      NEW M2 ( 252549 6255 ) VIA23
+      NEW M2 ( 252549 5895 ) VIA23
+      NEW M1 ( 252837 7335 ) VIA12
+      NEW M2 ( 252549 7335 ) VIA23
+      NEW M1 ( 254835 6705 ) VIA12
+      NEW M2 ( 253845 6705 ) VIA23
+      NEW M2 ( 253845 7065 ) VIA23
+      NEW M2 ( 252549 7065 ) VIA23
+      NEW M1 ( 253593 8685 ) VIA12
+      NEW M2 ( 253593 8685 ) VIA23
+      NEW M2 ( 253593 7065 ) VIA23
+      NEW M2 ( 254817 8955 ) VIA23
+      NEW M2 ( 255249 8955 ) VIA23
+      NEW M2 ( 255249 8793 ) VIA23
+      NEW M1 ( 256041 15201 ) VIA12
+      NEW M2 ( 256005 15201 ) VIA23
+      NEW M2 ( 256005 15039 ) VIA23
+      NEW M2 ( 254277 15039 ) VIA23
+      NEW M2 ( 254277 15345 ) VIA23
+      NEW M2 ( 256005 16119 ) VIA23
+      NEW M1 ( 240345 20601 ) VIA12
+      NEW M2 ( 244557 20601 ) VIA23
+      NEW M3 ( 244557 20760 ) VIA34
+      NEW M3 ( 245493 20760 ) VIA34
+      NEW M2 ( 245493 20979 ) VIA23
+      NEW M1 ( 254385 11691 ) VIA12
+      NEW M2 ( 254385 11691 ) VIA23
+      NEW M2 ( 254385 11565 ) VIA23
+      NEW M1 ( 255105 11565 ) VIA12
+      NEW M1 ( 253665 10377 ) VIA12
+      NEW M2 ( 254385 10377 ) VIA23
+      NEW M1 ( 254493 9369 ) VIA12
+      NEW M2 ( 254457 9369 ) VIA23
+      NEW M2 ( 254457 9603 ) VIA23
+      NEW M2 ( 254385 9603 ) VIA23
+      NEW M2 ( 254817 9297 ) VIA23
+      NEW M2 ( 254457 9297 ) VIA23
+      NEW M2 ( 253593 9135 ) VIA23
+      NEW M2 ( 254457 9135 ) VIA23
+      NEW M1 ( 253377 9225 ) VIA12
+      NEW M2 ( 253593 9225 ) VIA23
+      NEW M2 ( 252909 10305 ) VIA23
+      NEW M3 ( 252909 10344 ) VIA34
+      NEW M3 ( 253269 10344 ) VIA34
+      NEW M2 ( 253269 10377 ) VIA23
+      NEW M1 ( 252513 10575 ) VIA12
+      NEW M1 ( 256005 20331 ) VIA12
+      NEW M2 ( 256005 20331 ) VIA23
+      NEW M1 ( 250641 6291 ) VIA12
+      NEW M2 ( 250641 6291 ) VIA23
+      NEW M2 ( 250641 5895 ) VIA23
+      NEW M1 ( 250641 6561 ) VIA12
+      NEW M2 ( 250641 6561 ) VIA23
+      NEW M1 ( 251217 15435 ) VIA12
+      NEW M2 ( 250677 15435 ) VIA23
+      NEW M2 ( 251289 15345 ) VIA23
+      NEW M2 ( 251289 15435 ) VIA23
+      NEW M2 ( 252369 15345 ) VIA23
+      NEW M1 ( 257877 8955 ) VIA12
+      NEW M2 ( 257697 8955 ) VIA23
+      NEW M2 ( 257697 8793 ) VIA23
+      NEW M2 ( 259065 8955 ) VIA23
+      NEW M2 ( 259785 5859 ) VIA23
+      NEW M2 ( 259785 5985 ) VIA23
+      NEW M2 ( 259065 5985 ) VIA23
+      NEW M2 ( 241281 20601 ) VIA23
+      NEW M3 ( 241281 20616 ) VIA34
+      NEW M3 ( 244161 20616 ) VIA34
+      NEW M2 ( 244161 20475 ) VIA23
+      NEW M2 ( 244449 20475 ) VIA23
+      NEW M2 ( 244449 20601 ) VIA23
+      NEW M1 ( 252369 12537 ) VIA12
+      NEW M2 ( 252369 12537 ) VIA23
+      NEW M1 ( 252225 10989 ) VIA12
+      NEW M2 ( 252225 10989 ) VIA23
+      NEW M2 ( 252225 11259 ) VIA23
+      NEW M2 ( 252369 11259 ) VIA23
+      NEW M2 ( 252441 10575 ) VIA23
+      NEW M2 ( 252441 11259 ) VIA23
+      NEW M2 ( 252441 10305 ) VIA23
+      NEW M1 ( 251613 10377 ) VIA12
+      NEW M2 ( 252045 10377 ) VIA23
+      NEW M2 ( 252045 10305 ) VIA23
+      NEW M1 ( 250677 19935 ) VIA12
+      NEW M2 ( 250677 19935 ) VIA23
+      NEW M2 ( 250677 20979 ) VIA23
+      NEW M1 ( 259317 5085 ) VIA12
+      NEW M2 ( 259173 5085 ) VIA23
+      NEW M2 ( 259173 5013 ) VIA23
+      NEW M2 ( 259065 5013 ) VIA23
+      NEW M1 ( 267309 20565 ) VIA12
+      NEW M2 ( 266481 20565 ) VIA23
+      NEW M1 ( 268101 20979 ) VIA12
+      NEW M2 ( 267309 20979 ) VIA23
+      NEW M2 ( 267309 20565 ) VIA23
+      NEW M2 ( 265077 8415 ) RECT ( -23 -9 0 9 )
+      NEW M2 ( 265617 9405 ) RECT ( -23 -9 0 9 )
+      NEW M2 ( 261909 8145 ) RECT ( -23 -9 0 9 )
+      NEW M2 ( 266481 10179 ) RECT ( -23 -9 0 9 )
+      NEW M2 ( 261909 6255 ) RECT ( -23 -9 0 9 )
+      NEW M3 ( 261909 6399 ) RECT ( -9 -23 9 0 )
+      NEW M3 ( 252549 7065 ) RECT ( -9 -23 9 0 )
+      NEW M2 ( 253593 8685 ) RECT ( -23 -9 0 9 )
+      NEW M2 ( 253593 7065 ) RECT ( -23 -9 0 9 )
+      NEW M3 ( 244557 20601 ) RECT ( -9 -23 9 -14 )
+      NEW M2 ( 254385 11691 ) RECT ( -23 -9 0 9 )
+      NEW M2 ( 256005 20331 ) RECT ( -23 -9 0 9 )
+      NEW M2 ( 250641 6291 ) RECT ( -23 -9 0 9 )
+      NEW M2 ( 250641 6561 ) RECT ( -23 -9 0 9 )
+      NEW M2 ( 252369 15345 ) RECT ( -23 -9 0 9 )
+      NEW M3 ( 259065 5985 ) RECT ( -9 -23 9 0 )
+      NEW M2 ( 252369 12537 ) RECT ( -23 -9 0 9 )
+      NEW M2 ( 252225 10989 ) RECT ( -23 -9 0 9 )
+      NEW M2 ( 250677 19935 ) RECT ( 0 -9 23 9 )
+      NEW M2 ( 267309 20565 ) RECT ( -23 -9 0 9 )  ;
+    - net103568 ( hold206590 A ) ( hold103569 Y ) + USE SIGNAL
+      + ROUTED M4 ( 159144 10296 ) ( 159165 * )
+      NEW M3 ( 159165 10296 ) ( * 10611 )
+      NEW M4 ( 159144 6888 ) ( 159345 * )
+      NEW M5 ( 159144 6888 ) ( * 10296 )
+      NEW M3 ( 159345 6165 ) ( * 6888 )
+      NEW M4 ( 159144 10296 ) VIA45
+      NEW M3 ( 159165 10296 ) VIA34
+      NEW M1 ( 159165 10611 ) VIA12
+      NEW M2 ( 159165 10611 ) VIA23
+      NEW M4 ( 159144 6888 ) VIA45
+      NEW M3 ( 159345 6888 ) VIA34
+      NEW M1 ( 159345 6165 ) VIA12
+      NEW M2 ( 159345 6165 ) VIA23
+      NEW M4 ( 159144 10296 ) RECT ( -43 -12 0 12 )
+      NEW M2 ( 159165 10611 ) RECT ( 0 -9 23 9 )
+      NEW M2 ( 159345 6165 ) RECT ( -23 -9 0 9 )  ;
+    - net107931 ( _292822_ A ) ( hold107932 Y ) + USE SIGNAL
+      + ROUTED M2 ( 138537 8055 ) ( 138573 * )
+      NEW M3 ( 138573 8055 ) ( * 8280 )
+      NEW M4 ( 138573 8280 ) ( 138600 * )
+      NEW M4 ( 138600 10824 ) ( 138609 * )
+      NEW M5 ( 138600 8280 ) ( * 10824 )
+      NEW M2 ( 138609 11025 ) ( 138717 * )
+      NEW M3 ( 138717 11025 ) ( * 11385 )
+      NEW M2 ( 138681 11385 ) ( 138717 * )
+      NEW M3 ( 138609 10824 ) ( * 11025 )
+      NEW M1 ( 138537 8055 ) VIA12
+      NEW M2 ( 138573 8055 ) VIA23
+      NEW M3 ( 138573 8280 ) VIA34
+      NEW M4 ( 138600 8280 ) VIA45
+      NEW M4 ( 138600 10824 ) VIA45
+      NEW M3 ( 138609 10824 ) VIA34
+      NEW M2 ( 138609 11025 ) VIA23
+      NEW M2 ( 138717 11025 ) VIA23
+      NEW M2 ( 138717 11385 ) VIA23
+      NEW M1 ( 138681 11385 ) VIA12
+      NEW M4 ( 138573 8280 ) RECT ( -37 -12 0 12 )
+      NEW M3 ( 138573 8280 ) RECT ( -9 17 9 32 )
+      NEW M4 ( 138600 10824 ) RECT ( -55 -12 0 12 )  ;
+    - net1706 ( u_bound.u_bin_b_hw_i/hold204162 A ) ( input1707 Y ) + USE SIGNAL
+      + ROUTED M2 ( 138177 8829 ) ( 138321 * )
+      NEW M2 ( 138141 11385 ) ( 138177 * )
+      NEW M3 ( 138177 8829 ) ( * 11385 )
+      NEW M2 ( 138177 8829 ) VIA23
+      NEW M1 ( 138321 8829 ) VIA12
+      NEW M2 ( 138177 11385 ) VIA23
+      NEW M1 ( 138141 11385 ) VIA12 ;
+    - net868 ( u_bound.u_bin_b_hw_i/hold204936 A ) ( input869 Y ) + USE SIGNAL
+      + ROUTED M2 ( 252801 11187 ) ( 252981 * )
+      NEW M4 ( 252981 7944 ) ( 253032 * )
+      NEW M3 ( 252981 7944 ) ( * 11187 )
+      NEW M2 ( 252621 7335 ) ( 252657 * )
+      NEW M3 ( 252657 7209 ) ( * 7335 )
+      NEW M2 ( 252657 7209 ) ( 252837 * )
+      NEW M3 ( 252837 7032 ) ( * 7209 )
+      NEW M4 ( 252837 7032 ) ( 253032 * )
+      NEW M5 ( 253032 7032 ) ( * 7944 )
+      NEW M2 ( 252981 11187 ) VIA23
+      NEW M1 ( 252801 11187 ) VIA12
+      NEW M4 ( 253032 7944 ) VIA45
+      NEW M3 ( 252981 7944 ) VIA34
+      NEW M1 ( 252621 7335 ) VIA12
+      NEW M2 ( 252657 7335 ) VIA23
+      NEW M2 ( 252657 7209 ) VIA23
+      NEW M2 ( 252837 7209 ) VIA23
+      NEW M3 ( 252837 7032 ) VIA34
+      NEW M4 ( 253032 7032 ) VIA45 ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d/_6271_ ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d/_7838_ B ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d/_4704_ Y ) + USE SIGNAL
+      + ROUTED M3 ( 197757 14355 ) ( * 14520 )
+      NEW M4 ( 197613 14520 ) ( 197757 * )
+      NEW M3 ( 197613 14520 ) ( * 14712 )
+      NEW M4 ( 196209 14712 ) ( 197613 * )
+      NEW M2 ( 197757 14355 ) ( 197793 * )
+      NEW M2 ( 195957 16353 ) ( 196209 * )
+      NEW M3 ( 196209 14712 ) ( * 16353 )
+      NEW M1 ( 197793 14355 ) VIA12
+      NEW M2 ( 197757 14355 ) VIA23
+      NEW M3 ( 197757 14520 ) VIA34
+      NEW M3 ( 197613 14520 ) VIA34
+      NEW M3 ( 197613 14712 ) VIA34
+      NEW M3 ( 196209 14712 ) VIA34
+      NEW M2 ( 196209 16353 ) VIA23
+      NEW M1 ( 195957 16353 ) VIA12 ;
+    - u_bound.u_r8b_strap_r8pad_u_xh0_a_d/net62258 ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d/load_slew108978 A ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d/_8512_ A2 ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d/_7839_ A2 ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d/_7838_ A2 ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d/_7830_ A2 ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d/_7192_ A2 ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d/_7151_ A2 )
+      ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d/_7005_ A2 ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d/_7004_ A2 ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d/_5378_ B ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d/_4705_ B ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d/_4704_ B ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d/_4696_ B ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d/_4058_ B ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d/_4017_ B )
+      ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d/_3871_ B ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d/_3870_ B ) ( u_bound.u_r8b_strap_r8pad_u_xh0_a_d/fanout62259 Y ) + USE SIGNAL
+      + ROUTED M3 ( 198909 25497 ) ( * 25800 )
+      NEW M4 ( 198909 25800 ) ( 200925 * )
+      NEW M3 ( 200925 25800 ) ( * 25965 )
+      NEW M2 ( 200925 25965 ) ( 201357 * )
+      NEW M3 ( 201285 28503 ) ( * 28737 )
+      NEW M2 ( 201285 28503 ) ( 201357 * )
+      NEW M3 ( 201285 28737 ) ( * 28971 )
+      NEW M2 ( 201393 29205 ) ( 201681 * )
+      NEW M3 ( 201393 28935 ) ( * 29205 )
+      NEW M2 ( 201285 28935 ) ( 201393 * )
+      NEW M3 ( 201753 28737 ) ( * 29205 )
+      NEW M2 ( 201681 29205 ) ( 201753 * )
+      NEW M3 ( 201357 25965 ) ( * 28503 )
+      NEW M2 ( 197973 24147 ) ( 197991 * )
+      NEW M3 ( 197973 24147 ) ( * 24219 )
+      NEW M2 ( 197973 24219 ) ( 198045 * )
+      NEW M2 ( 197775 24147 ) ( 197973 * )
+      NEW M3 ( 198045 24219 ) ( * 25731 )
+      NEW M3 ( 198225 25335 ) ( * 25497 )
+      NEW M2 ( 198045 25335 ) ( 198225 * )
+      NEW M2 ( 198225 25497 ) ( 198909 * )
+      NEW M2 ( 205281 25191 ) ( 205497 * )
+      NEW M3 ( 205497 24651 ) ( * 25191 )
+      NEW M2 ( 205497 24651 ) ( 205569 * )
+      NEW M3 ( 205281 25191 ) ( * 25533 )
+      NEW M2 ( 205281 25533 ) ( 205533 * )
+      NEW M2 ( 205569 21789 ) ( 205713 * )
+      NEW M2 ( 205713 21717 ) ( 206199 * )
+      NEW M3 ( 205713 21717 ) ( * 21789 )
+      NEW M3 ( 205569 21789 ) ( * 24651 )
+      NEW M2 ( 205281 28935 ) ( 205533 * )
+      NEW M3 ( 202617 28737 ) ( * 28872 )
+      NEW M4 ( 202617 28872 ) ( 204777 * )
+      NEW M3 ( 204777 28872 ) ( * 28935 )
+      NEW M2 ( 204777 28935 ) ( 205281 * )
+      NEW M2 ( 201753 28737 ) ( 202617 * )
+      NEW M3 ( 205533 25533 ) ( * 28935 )
+      NEW M2 ( 199125 14697 ) ( 199161 * )
+      NEW M3 ( 199161 14616 ) ( * 14697 )
+      NEW M4 ( 199161 14616 ) ( 199176 * )
+      NEW M5 ( 199176 14616 ) ( * 14688 )
+      NEW M3 ( 199017 14895 ) ( * 14967 )
+      NEW M2 ( 199017 14895 ) ( 199161 * )
+      NEW M3 ( 199161 14697 ) ( * 14895 )
+      NEW M2 ( 197883 14427 ) ( 197901 * )
+      NEW M3 ( 197901 14427 ) ( * 14616 )
+      NEW M4 ( 197901 14616 ) ( 199161 * )
+      NEW M2 ( 203589 14463 ) ( 203823 * )
+      NEW M3 ( 203589 14463 ) ( * 14712 )
+      NEW M4 ( 203544 14712 ) ( 203589 * )
+      NEW M5 ( 203544 14688 ) ( * 14712 )
+      NEW M3 ( 203661 15435 ) ( * 15507 )
+      NEW M2 ( 203661 15435 ) ( 203805 * )
+      NEW M3 ( 203805 14463 ) ( * 15435 )
+      NEW M6 ( 199176 14688 ) ( 203544 * )
+      NEW M2 ( 198045 16857 ) ( 198117 * )
+      NEW M3 ( 198045 16857 ) ( * 24219 )
+      NEW M4 ( 198072 16200 ) ( 198117 * )
+      NEW M5 ( 198072 16096 ) ( * 16200 )
+      NEW M6 ( 196296 16096 ) ( 198072 * )
+      NEW M5 ( 196296 16096 ) ( * 16200 )
+      NEW M4 ( 195885 16200 ) ( 196296 * )
+      NEW M3 ( 195885 16200 ) ( * 16389 )
+      NEW M4 ( 198045 16200 ) ( 198072 * )
+      NEW M3 ( 198045 14616 ) ( * 16200 )
+      NEW M3 ( 198117 16200 ) ( * 16857 )
+      NEW M2 ( 198909 25497 ) VIA23
+      NEW M3 ( 198909 25800 ) VIA34
+      NEW M3 ( 200925 25800 ) VIA34
+      NEW M2 ( 200925 25965 ) VIA23
+      NEW M2 ( 201357 25965 ) VIA23
+      NEW M1 ( 198369 25497 ) VIA12
+      NEW M1 ( 201285 28737 ) VIA12
+      NEW M2 ( 201285 28737 ) VIA23
+      NEW M2 ( 201285 28503 ) VIA23
+      NEW M2 ( 201357 28503 ) VIA23
+      NEW M1 ( 201285 28971 ) VIA12
+      NEW M2 ( 201285 28971 ) VIA23
+      NEW M1 ( 201681 29205 ) VIA12
+      NEW M2 ( 201393 29205 ) VIA23
+      NEW M2 ( 201393 28935 ) VIA23
+      NEW M2 ( 201285 28935 ) VIA23
+      NEW M2 ( 201753 28737 ) VIA23
+      NEW M2 ( 201753 29205 ) VIA23
+      NEW M1 ( 197991 24147 ) VIA12
+      NEW M2 ( 197973 24147 ) VIA23
+      NEW M2 ( 197973 24219 ) VIA23
+      NEW M2 ( 198045 24219 ) VIA23
+      NEW M1 ( 197775 24147 ) VIA12
+      NEW M1 ( 198045 25731 ) VIA12
+      NEW M2 ( 198045 25731 ) VIA23
+      NEW M2 ( 198225 25497 ) VIA23
+      NEW M2 ( 198225 25335 ) VIA23
+      NEW M2 ( 198045 25335 ) VIA23
+      NEW M1 ( 205281 25191 ) VIA12
+      NEW M2 ( 205497 25191 ) VIA23
+      NEW M2 ( 205497 24651 ) VIA23
+      NEW M2 ( 205569 24651 ) VIA23
+      NEW M1 ( 205281 25533 ) VIA12
+      NEW M2 ( 205281 25533 ) VIA23
+      NEW M2 ( 205281 25191 ) VIA23
+      NEW M2 ( 205533 25533 ) VIA23
+      NEW M1 ( 205713 21789 ) VIA12
+      NEW M2 ( 205569 21789 ) VIA23
+      NEW M1 ( 206199 21717 ) VIA12
+      NEW M2 ( 205713 21717 ) VIA23
+      NEW M2 ( 205713 21789 ) VIA23
+      NEW M1 ( 205281 28935 ) VIA12
+      NEW M2 ( 205533 28935 ) VIA23
+      NEW M2 ( 202617 28737 ) VIA23
+      NEW M3 ( 202617 28872 ) VIA34
+      NEW M3 ( 204777 28872 ) VIA34
+      NEW M2 ( 204777 28935 ) VIA23
+      NEW M1 ( 199125 14697 ) VIA12
+      NEW M2 ( 199161 14697 ) VIA23
+      NEW M3 ( 199161 14616 ) VIA34
+      NEW M4 ( 199176 14616 ) VIA45
+      NEW M5 ( 199176 14688 ) VIA56
+      NEW M1 ( 199017 14967 ) VIA12
+      NEW M2 ( 199017 14967 ) VIA23
+      NEW M2 ( 199017 14895 ) VIA23
+      NEW M2 ( 199161 14895 ) VIA23
+      NEW M1 ( 197883 14427 ) VIA12
+      NEW M2 ( 197901 14427 ) VIA23
+      NEW M3 ( 197901 14616 ) VIA34
+      NEW M3 ( 198045 14616 ) VIA34
+      NEW M1 ( 203823 14463 ) VIA12
+      NEW M2 ( 203589 14463 ) VIA23
+      NEW M3 ( 203589 14712 ) VIA34
+      NEW M4 ( 203544 14712 ) VIA45
+      NEW M5 ( 203544 14688 ) VIA56
+      NEW M1 ( 203661 15507 ) VIA12
+      NEW M2 ( 203661 15507 ) VIA23
+      NEW M2 ( 203661 15435 ) VIA23
+      NEW M2 ( 203805 15435 ) VIA23
+      NEW M2 ( 203805 14463 ) VIA23
+      NEW M2 ( 198117 16857 ) VIA23
+      NEW M2 ( 198045 16857 ) VIA23
+      NEW M3 ( 198117 16200 ) VIA34
+      NEW M4 ( 198072 16200 ) VIA45
+      NEW M5 ( 198072 16096 ) VIA56
+      NEW M5 ( 196296 16096 ) VIA56
+      NEW M4 ( 196296 16200 ) VIA45
+      NEW M3 ( 195885 16200 ) VIA34
+      NEW M1 ( 195885 16389 ) VIA12
+      NEW M2 ( 195885 16389 ) VIA23
+      NEW M3 ( 198045 16200 ) VIA34
+      NEW M2 ( 198369 25497 ) RECT ( 0 -9 23 9 )
+      NEW M2 ( 201285 28737 ) RECT ( -23 -9 0 9 )
+      NEW M2 ( 201285 28971 ) RECT ( -23 -9 0 9 )
+      NEW M3 ( 201285 28935 ) RECT ( -9 -23 9 0 )
+      NEW M3 ( 201357 28503 ) RECT ( -9 14 9 23 )
+      NEW M2 ( 198045 25731 ) RECT ( -23 -9 0 9 )
+      NEW M3 ( 198045 25335 ) RECT ( -9 -23 9 0 )
+      NEW M2 ( 205281 25533 ) RECT ( -23 -9 0 9 )
+      NEW M2 ( 205281 25191 ) RECT ( -23 -9 0 9 )
+      NEW M2 ( 205713 21789 ) RECT ( -23 -9 0 9 )
+      NEW M4 ( 199161 14616 ) RECT ( -49 -12 0 12 )
+      NEW M2 ( 199017 14967 ) RECT ( -23 -9 0 9 )
+      NEW M4 ( 198045 14616 ) RECT ( -64 -12 0 12 )
+      NEW M5 ( 203544 14712 ) RECT ( -12 0 12 37 )
+      NEW M2 ( 203661 15507 ) RECT ( -23 -9 0 9 )
+      NEW M2 ( 203805 14463 ) RECT ( -23 -9 0 9 )
+      NEW M2 ( 195885 16389 ) RECT ( -23 -9 0 9 )
+      NEW M4 ( 198045 16200 ) RECT ( -57 -12 0 12 )  ;
+END NETS
+END DESIGN
