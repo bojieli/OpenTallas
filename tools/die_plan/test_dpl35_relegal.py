@@ -44,3 +44,24 @@ def test_behaviour(tmp_path, bad, want):
                  "proc log_cmd {c args} { if {$c eq \"optimize_mirroring\"} { lappend ::log mirror } else { lappend ::log [join [linsert $args 0 dpl] |] } }\n"
                  % bad + wrap(tmp_path) + "do_dpl\nputs [join $::log { }]\n")
     assert subprocess.run(["tclsh", str(t)], capture_output=True, text=True, check=True).stdout.strip().splitlines()[-1] == want
+
+
+def test_two_mode_legalization_preserves_residual_retry(tmp_path):
+    import runpy
+
+    patch = runpy.run_path(str(ROOT / "tools/orfs_hold_mm.py"))["patch_final_dpl"]
+    wrapped = wrap(tmp_path)
+    scripts = tmp_path / "scripts"
+    target = scripts / "detail_place.tcl"
+    assert patch(scripts) == "patched"
+    merged = target.read_text()
+    assert merged.count(";# OT_DPL35_RELEGAL") == 1
+    assert merged.index("OT_FINAL_DPL") < merged.index("OT_DPL35_RELEGAL") < merged.index("Placement violations")
+    assert patch(scripts) == "already patched"
+    assert target.read_text() == merged
+
+    altered = wrapped.replace('one more detailed_placement', 'unexpected retry')
+    target.write_text(altered)
+    with pytest.raises(SystemExit, match="unrecognized residual-site retry"):
+        patch(scripts)
+    assert target.read_text() == altered
