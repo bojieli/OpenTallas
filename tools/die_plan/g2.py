@@ -142,7 +142,7 @@ def die_probe(P, out, mem=64):
     for n, p in sorted(P.parts.items()):
         ck, rs = gen_phys.tap_points(P, P.parts[n]["type"])
         taps["clk"].append((n, P.to_die(n, ck)))
-        for tnm, tx, ty in gen_phys.clock_pins(P, P.parts[n]["type"])[1:]:     # R4 grid taps beyond tap 0
+        for tnm, tx, ty in gen_phys.die_normal_clock_pins(P, P.parts[n]["type"])[1:]:     # R4 grid taps beyond tap 0
             taps["clk"].append((f"{n}__{tnm}", P.to_die(n, (tx, ty))))
         taps["rst"].append((n, P.to_die(n, rs)))
         for i, tap in enumerate(P.ptype(n).get("clock", {}).get("taps", [])):

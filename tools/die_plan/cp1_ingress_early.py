@@ -26,7 +26,7 @@ def prepare(raw, target_ps=173.0):
         inputs = {b['name'] for b in t['buses'] if b['dir'] == 'in'}
         inputs |= {s['name']+'_i' for s in t.get('ft_slots', [])}
         external = inputs - set(hold)
-        taps = G.clock_pins(p, tn)
+        taps = G.die_normal_clock_pins(p, tn)
         selected = {}
         for bn, bit, _layer, x, y, face in G.type_pins(p, tn):
             if bn not in external:

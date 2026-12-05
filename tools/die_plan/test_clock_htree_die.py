@@ -106,3 +106,20 @@ def test_die_top_wires_feed_pin_only():
     raw["clock"].pop("htree")
     P0 = schema.Plan(raw)
     assert gen_rtl.die_top(P0, gen_rtl.bus_epochs(P0)) == base
+
+
+def test_kit_port_machinery_single_feed():
+    row = dict(part="a")
+    assert R.kit_port("t_a__clkr", row) == "clkr" and R.pair_tap_kind("t_a__clkr", row) == "reg"
+    assert R.glue_medians({("a", "clkr"): 5.0}) == {"a": 5.0}
+
+
+def test_die_normal_clock_pins(monkeypatch):
+    _patch(monkeypatch)
+    assert G.die_normal_clock_pins(_P(), "tH") == [("clkr", 50.0, 40.0)]
+    assert G.die_normal_clock_pins(_P(), "tO") == TAPS and G.die_normal_clock_pins(_P(False), "tH") == TAPS
+
+
+def test_tcl_feed_box_from_dbu():
+    t = (Path(G.__file__).with_name("clock_htree.tcl")).read_text()
+    assert "100]" not in t.split("# 3. feed pin")[1].split("# 4.")[0] and "0.025*$ht_dbu" in t

@@ -1484,7 +1484,7 @@ def _finish(raw,P,bytype,pports,side):
                 ec=next(e for e in t["clock"]["edge_clocks"] if e["port"]==b["name"])
                 ec["tap_um"]=point
             if pin["kind"]=="clock" and pin["dir"]=="out":
-                roots=GP.clock_pins(P,tn)
+                roots=GP.die_normal_clock_pins(P,tn)
                 if not roots:raise ValueError(f"{tn}: no normal clock tap to forward")
                 tap=min(roots,key=lambda r:abs(r[1]-point[0])+abs(r[2]-point[1]))[0]
                 if FORWARD_SOURCE=="clk":

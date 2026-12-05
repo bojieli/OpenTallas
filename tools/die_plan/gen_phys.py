@@ -7588,7 +7588,7 @@ def htree_feed_um(P, tn):
     return [float(f[0]), float(f[1])] if f else None
 
 
-HTREE_FEED_HALF_UM = 0.025       # clock_htree.tcl feed pin box: +-100 dbu around the feed point (ASAP7 4000 dbu / um)
+HTREE_FEED_HALF_UM = 0.025       # um: feed pin half box; clock_htree.tcl derives its dbu box from the tech dbu
 
 
 def htree_feed_pin(P, tn):
@@ -7610,6 +7610,12 @@ def die_clock_pins(P, tn):
     exist until the trunk replaces them."""
     f = htree_feed_pin(P, tn)
     return [f[:3]] if f else clock_pins(P, tn) + core_tap_pins(P, tn)
+
+
+def die_normal_clock_pins(P, tn):
+    """die-level view of clock_pins (grid taps only, no early core taps): the feed pin of an arm D type, else clock_pins unchanged."""
+    f = htree_feed_pin(P, tn)
+    return [f[:3]] if f else clock_pins(P, tn)
 
 
 def die_tap_pins(P, tn):

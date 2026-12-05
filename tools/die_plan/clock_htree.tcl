@@ -154,8 +154,9 @@ set ht_root [ht_mknet $ht_feed]
 set ht_bt [odb::dbBTerm_create $ht_root $ht_feed]
 $ht_bt setIoType INPUT
 set ht_bp [odb::dbBPin_create $ht_bt]
+set ht_half [expr {int(0.025*$ht_dbu)}]   ;# feed pin half box 0.025 um = gen_phys.HTREE_FEED_HALF_UM (was +-100 dbu at 4000 dbu/um)
 set ht_fxd [expr {int($ht_fx*$ht_dbu)}]; set ht_fyd [expr {int($ht_fy*$ht_dbu)}]
-odb::dbBox_create $ht_bp [$ht_tech findLayer [ht_env OT_HTREE_LAYER M9]] [expr {$ht_fxd-100}] [expr {$ht_fyd-100}] [expr {$ht_fxd+100}] [expr {$ht_fyd+100}]
+odb::dbBox_create $ht_bp [$ht_tech findLayer [ht_env OT_HTREE_LAYER M9]] [expr {$ht_fxd-$ht_half}] [expr {$ht_fyd-$ht_half}] [expr {$ht_fxd+$ht_half}] [expr {$ht_fyd+$ht_half}]
 $ht_bp setPlacementStatus FIRM
 # 4. tap drivers replace the tap bterms (the tap net keeps its name and loads)
 set ht_drv [dict create]; set ht_leaf [dict create]

@@ -107,7 +107,7 @@ def render(P, geo, R, out_png, title=None, extra=None, view=None, pre=None):
         ck = t.get("clock", {})
         # Render the same complete, snapped R4 grid + sink taps as the kit.
         # tap_um alone is only the root-nearest reference point, not its CTS inputs.
-        clock_xy = [P.to_die(n, (x, y)) for _, x, y in gen_phys.clock_pins(P, p["type"])]
+        clock_xy = [P.to_die(n, (x, y)) for _, x, y in gen_phys.die_normal_clock_pins(P, p["type"])]
         if clock_xy:            # hollow, under the stations (zorder 3.5 < stations 6): a tap never hides a station
             tx, ty = zip(*clock_xy)
             ax.plot(tx, ty, marker="*", ls="", ms=6 if small else 3, mfc="none", mec="darkorange", mew=0.6, zorder=3.5)

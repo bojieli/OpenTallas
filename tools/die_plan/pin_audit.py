@@ -132,8 +132,11 @@ def main():
     W, H = die.xMax() / dbu, die.yMax() / dbu
     want = {pin_key(p): p for p in json.load(open(os.environ["PINS"]))}
     clock_ports = declared_clock_ports(os.environ["PINS"])
+    feed_required = None
     if os.environ.get("OT_HTREE") == "1":      # arm D (plan clock.htree): the one feed pin replaces the tap ports (clock_htree.tcl)
-        clock_ports = clock_ports | {os.environ.get("OT_HTREE_FEED", "clkr")}
+        feed = os.environ.get("OT_HTREE_FEED", "clkr")
+        clock_ports = clock_ports | {feed}
+        feed_required = feed
     cs_evidence = load_count_strap_evidence(os.environ["PINS"])
     tied_straps = accepted_count_strap_bits(cs_evidence)
     warn_straps = (accepted_count_strap_bits(cs_evidence, unverified=True) - tied_straps) | (        # UNVERIFIED: report-only
@@ -170,6 +173,8 @@ def main():
         else:
             res["wrong_place"].append([n, p, lay[0]])
     res["missing"] = sorted(set(want) - seen)
+    if feed_required and not any(bt.getName() == feed_required for bt in block.getBTerms()):
+        res["missing"].append(feed_required)     # arm D: the one region feed pin must exist on the hardened block
     for k in ("missing", "wrong_layer", "wrong_place", "extra"):
         res[k + "_n"] = len(res[k])
         res[k] = res[k][:20]
