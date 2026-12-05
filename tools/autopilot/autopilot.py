@@ -1021,7 +1021,8 @@ pat = {"hold_structural": r"OT_HOLD_STRUCTURAL[^\n]*", "congestion": r"GRT-0116[
        "grt_timecap": r"OT_GRT_TIMECAP[^\n]*",
        "segfault": r"Segmentation fault[^\n]*|Signal 11 received[^\n]*|SIGSEGV[^\n]*|core dumped[^\n]*",
        "sigterm": r"\] Error 241\b[^\n]*",
-       "oom": r"Error 137[^\n]*|\] Error 247\b[^\n]*|\bKilled\b[^\n]*|[Oo]ut of memory[^\n]*|std::bad_alloc[^\n]*|OOMKilled[^\n]*",
+       # CANCEL-SEALED 12-05: "Killed   sleep N" is the shell reporting the wrapper's own watch loop after any outside kill, never memory evidence
+       "oom": r"Error 137[^\n]*|\] Error 247\b[^\n]*|\bKilled\b(?![ \t]+sleep\b)[^\n]*|[Oo]ut of memory[^\n]*|std::bad_alloc[^\n]*|OOMKilled[^\n]*",
        # design gates that print their verdict but write no FAIL_PREFLOOR/FAIL_POSTCTS marker (custom runners)
        "gate_fail": r"(?m)^(?:CORE_PREFLIGHT|KIT_PREFLIGHT|RP1_GATE|SDC_LINT|S6_GRT_GATE|OT_HOLD_GATE) FAIL\b[^\n]*",
        "orfs_error": r"\[ERROR [A-Z]+-\d+\][^\n]*"}
@@ -1938,6 +1939,24 @@ def signals_external(j, now=None):
     return None
 
 
+CANCEL_ARG_RE = re.compile(r"ot-run --cancel (?:--reason \S+ )?['\"]?(/srv/[^\s'\";)]+)")
+CANCEL_DONE_RE = re.compile(r"^\S+ --cancel ['\"](/srv/[^'\"]+)['\"] reason=")
+
+
+def cancel_names_job(line, path):
+    """CANCEL-SEALED (PLATEAU-ECO 12-05): a SEALED client's signals.log line carries `dir /srv/.../claude/ot-jobs:` (not the kit), so an explicit cancel of
+    its kit never matched, the job was filed infra-oom from the watch loop's own "Killed  sleep 1" and resubmitted with --mem 108 (09eb87eb008d,
+    col_h9_r1 pv62bca836, 12-05 08:52).  True when the line is an `ot-run --cancel <path>` whose path argument IS the job's kit path or a directory above
+    it that is at least the kit's own run directory: either the sender of the signal, or the finished-cancel record `--cancel '<path>' reason=...`."""
+    m = CANCEL_DONE_RE.match(line)
+    if not m and re.search(r" signal \d+ from ", line) and " -> ot-run pid " in line:
+        m = CANCEL_ARG_RE.search(line.split(" -> ot-run pid ", 1)[0])
+    if not m or not path:
+        return False
+    arg = m[1].rstrip("/")
+    return arg == path or (path.startswith(arg + "/") and "/items/" in arg or arg.startswith(path + "/"))
+
+
 def signals_cancel(j):
     """the ot-run signals.log line recording an explicit `ot-run --cancel` of this job's client (signal from an
     `ot-run --cancel` sender to the ot-run whose --dir is the job's kit, at or after this attempt started), or None"""
@@ -1947,8 +1966,8 @@ def signals_cancel(j):
         return None
     since = j.get("started", 0) - 60
     for line in reversed(lines):
-        if "ot-run --cancel" not in line or not re.search(r" signal \d+ from ", line) \
-                or f" dir {j['path']}: " not in line:
+        direct = "ot-run --cancel" in line and re.search(r" signal \d+ from ", line) and f" dir {j['path']}: " in line
+        if not direct and not cancel_names_job(line, str(j.get("path") or "").rstrip("/")):
             continue
         try:
             t = datetime.datetime.strptime(line.split(" ", 1)[0], "%Y-%m-%dT%H:%M:%S%z").timestamp()

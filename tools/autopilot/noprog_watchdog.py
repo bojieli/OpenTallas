@@ -3728,6 +3728,7 @@ def design_fail_pass(rows, seen, now, post=True, cancel=ot_run_cancel, wave_canc
     gfc = seen.setdefault("gf_cancelled", {})
     done_k = seen.setdefault("df_done", {})
     keeps = keep_posts()
+    keep_rows = read_lines(os.path.join(COORD, "lanes/NOPROG-KEEP.tsv"))     # PLATEAU-ECO 12-05: judged here too, not only by the host's synced copy
     units = {}
     for r in rows:
         k = f"{r.get('host')}|{r.get('unit') or r.get('container')}"
@@ -3742,6 +3743,8 @@ def design_fail_pass(rows, seen, now, post=True, cancel=ot_run_cancel, wave_canc
         cls = pls[0][0] if pls[0] else "DESIGN-FAIL GRT-LABEL"
         u = r["unit"]
         if u in keeps or decide_only(" ".join([r.get("container", ""), r.get("ident", ""), r.get("kit") or ""])):
+            continue
+        if keep_match(keep_rows, " ".join(str(x.get(f) or "") for x in rs for f in ("container", "ident", "kit", "work"))):
             continue
         ident = wave_identity(r.get("kit"))
         how = ""
