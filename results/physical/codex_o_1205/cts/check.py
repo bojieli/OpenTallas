@@ -16,3 +16,17 @@ for corner in ("ff", "tt"):
     assert lines[1:] == ["CONFIRMED u_ha clk_c0 rise", "CONFIRMED u_hb clk_c1 rise"]
     assert resume["half_edge_receipt"][corner]["arcs"] == 587
 print("PASS: routed child clock edges and full-column legal-placement PG receipt")
+
+rows = [line.split() for line in (base / "child_loads.txt").read_text().splitlines()]
+assert rows == [
+    ["WING_PORT", "clk", "0"], ["WING_PORT", "clk_t1", "0"],
+    ["WING_PORT", "clk_c0", "1", "u_bound.u_ha/clk"],
+    ["WING_PORT", "clk_c1", "1", "u_bound.u_hb/clk"],
+    ["WING_PORT", "clk_c2", "1", "u_bound.u_c/clk"],
+]
+walk = (base / "parent_walk.txt").read_text().splitlines()
+assert walk[-1] == "FULL_CLOCK_WALK_OK"
+assert {l.split()[1] for l in walk[:-1]} == {
+    f"u_bound.u_u_e13{side}.u_view/clk_c{tap}" for side in "ew" for tap in range(3)
+}
+print("PASS: five physical wing clock ports and six live parent core-clock endpoints")

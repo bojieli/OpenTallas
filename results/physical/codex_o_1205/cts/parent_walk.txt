@@ -1,0 +1,7 @@
+OT_TAP_CORE u_bound.u_u_e13e.u_view/clk_c2 tap clk_c0 pin -176 + internal 435 = effective 258 ps (target 450, window 20) WARN
+OT_TAP_CORE u_bound.u_u_e13e.u_view/clk_c0 tap clk_c1 pin -52 + internal 243 = effective 191 ps (target 450, window 20) WARN
+OT_TAP_CORE u_bound.u_u_e13e.u_view/clk_c1 tap clk_c2 pin -52 + internal 243 = effective 191 ps (target 450, window 20) WARN
+OT_TAP_CORE u_bound.u_u_e13w.u_view/clk_c2 tap clk_c3 pin -180 + internal 435 = effective 255 ps (target 450, window 20) WARN
+OT_TAP_CORE u_bound.u_u_e13w.u_view/clk_c0 tap clk_c4 pin -53 + internal 243 = effective 190 ps (target 450, window 20) WARN
+OT_TAP_CORE u_bound.u_u_e13w.u_view/clk_c1 tap clk_c5 pin -53 + internal 243 = effective 190 ps (target 450, window 20) WARN
+FULL_CLOCK_WALK_OK

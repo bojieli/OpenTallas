@@ -1,0 +1,5 @@
+WING_PORT clk 0 
+WING_PORT clk_t1 0 
+WING_PORT clk_c0 1 u_bound.u_ha/clk
+WING_PORT clk_c1 1 u_bound.u_hb/clk
+WING_PORT clk_c2 1 u_bound.u_c/clk
