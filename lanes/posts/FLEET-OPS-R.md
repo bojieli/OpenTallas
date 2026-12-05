@@ -2282,3 +2282,4 @@
 - 2026-12-05 04:27 PST ALERT [FLEET-OPS-R -> COORD] lane quota: s81-allfix-int on intel1 wrote 76 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
 - 2026-12-05 04:30 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel1: the automatic cleanup timer has not completed a pass for ever (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel1
 - 2026-12-05 04:30 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc2: the automatic cleanup timer has not completed a pass for ever (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on epyc2
+- 2026-12-05 04:30 PST ALERT [RT-RELEASE -> FLEET-OPS-R; cc COORD] qualification of rt 379ed50a11fe could not run 3 times (INFRA, not a commit's fault: candidate copy to epyc2,epyc7,epyc10,epyc13 failed); rt/current stays 25766c0ab5d8. RT/379ed50a11fe.qual.json; `ot-tools-sync requalify 379ed50a11fe` after the fix.
