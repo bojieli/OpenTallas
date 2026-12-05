@@ -1,0 +1,68 @@
+{
+  "period_ps": 833,
+  "source": "publish_gate.py static on epyc8",
+  "forms": {
+    "abut": {
+      "plan_sha256": "65d2f075fb62fb3de922a45796be830d622e8d55c50df41140ea3476b5b3cf83",
+      "checks": {
+        "schema": "PASS",
+        "hashes": "PASS",
+        "contained": "PASS",
+        "pre_g0": "PASS",
+        "foreign_tree": "PASS",
+        "bound_params": "PASS",
+        "peer_abi": "PASS",
+        "topology": "UNKNOWN"
+      },
+      "topology_reason": "no finished bind (bind_report.json) for the candidate: kit_topology not run per type",
+      "hashed_views": 31,
+      "pre": {
+        "result": "PASS",
+        "findings": 0,
+        "advisories": 0
+      },
+      "g0": {
+        "verdict": "PASS",
+        "errors": 0,
+        "warnings": 14647,
+        "pending_view": 0
+      },
+      "receipts": {
+        "static-abut.otlog": "fe24eaff03d18a9f62c08164862e3323a1b828c712ee60fe5c0468868a89492b",
+        "/srv/opentallas-scratch2/claude/CODEX-AH/static-abut/pre_gate.json": "3da705a3b0d4cb09cb8188bcf2fca6c36ffd0404d87b6fce472ba8269bae8ba6",
+        "/srv/opentallas-scratch2/claude/CODEX-AH/static-abut/g0-5ngff29o/g0_report.json": "d667aa937ea7029ea15e866e61b2b9df460ca0f4f975af67206ba2d38eeb62f0"
+      }
+    },
+    "gap": {
+      "plan_sha256": "25106b6b6ca9968523d348a3283fba3b5e2674730d07f3067c49f023ddf62582",
+      "checks": {
+        "schema": "PASS",
+        "hashes": "PASS",
+        "contained": "PASS",
+        "pre_g0": "PASS",
+        "foreign_tree": "PASS",
+        "bound_params": "PASS",
+        "peer_abi": "PASS",
+        "topology": "UNKNOWN"
+      },
+      "topology_reason": "no finished bind (bind_report.json) for the candidate: kit_topology not run per type",
+      "hashed_views": 31,
+      "pre": {
+        "result": "PASS",
+        "findings": 0,
+        "advisories": 0
+      },
+      "g0": {
+        "verdict": "PASS",
+        "errors": 0,
+        "warnings": 14653,
+        "pending_view": 0
+      },
+      "receipts": {
+        "static-phased.otlog": "4461571128c4c7944fdaccb86511e2a72e22fd17b612cc4bf0cb1db25c03d062",
+        "/srv/opentallas-scratch2/claude/CODEX-AH/static-gap_phased/pre_gate.json": "cee0668bf9a2cb85075fb5da251ab13eac8fd372f311260044607fffad7c33d4",
+        "/srv/opentallas-scratch2/claude/CODEX-AH/static-gap_phased/g0-hsv8owu_/g0_report.json": "08a918633016568f480956ec6779e9814c088e0e571ec598c348e53064a175f6"
+      }
+    }
+  }
+}
