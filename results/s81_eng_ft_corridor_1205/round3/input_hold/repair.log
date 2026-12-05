@@ -1,0 +1,6 @@
+OT_PREGRT_FF_HOLD before wns -117.65671817205248 endpoints 1122 insts 319350 setup_wns -17.75490872535554 scenes TC+BC guard 45
+OT_PREGRT_FF_HOLD class before port_in 1122 ws -117.66 same_tap 0 ws 0.00 cross_tap 0 ws 0.00 port_out 0 ws 0.00
+OT_PREGRT_FF_HOLD port scope vclk: 1159 inputs stay in the build, 2251 excepted
+OT_PREGRT_FF_HOLD legalize negotiation overlaps 0
+OT_PREGRT_FF_HOLD class after port_in 0 ws 0.00 same_tap 0 ws 0.00 cross_tap 0 ws 0.00 port_out 0 ws 0.00
+OT_PREGRT_FF_HOLD after wns 4.812650297526761 endpoints 0 cross_tap_wns 45.00341436949523 tap_ports 68 hold_cells 22139 insts 321654 setup_wns -17.75490872535554 (before -17.75490872535554) guard 45 locked 33933 secs 239
