@@ -133,12 +133,15 @@ def main(root):
         assert part["orient"] == "R0"
         bus["window_um"] = [round(v - origin_y, 6) for v in port["window_um"]]
     raw['die']['period_ps'] = 6000
-    # The SerDes TX pad is a wire copy of the die clock.
-    for part in raw["partition_types"].values():
-        for pin in part.get("clock", {}).get("pad_clock", {}).get("pins", []):
-            if pin.get("dir") == "out" and pin.get("source_clock_port") == "clk":
-                assert pin["period_ps"] == 833
-                pin["period_ps"] = raw["die"]["period_ps"]
+    # The TX clock forwards the die clock. The partner supplies a recovered
+    # clock of the same nominal rate to the production rate-matching FIFO.
+    phy = raw["partition_types"]["hd_serdes"]["clock"]["pad_clock"]
+    pins = {pin["name"]: pin for pin in phy["pins"]}
+    assert pins["pma_tck"]["source_clock_port"] == "clk"
+    assert pins["pma_rck"]["dir"] == "in"
+    for name in ("pma_tck", "pma_rck"):
+        assert pins[name]["period_ps"] == 833
+        pins[name]["period_ps"] = raw["die"]["period_ps"]
     checked = schema.Plan(raw).port_pins('L13_0')
     assert len(checked) == len(actual)
     for i, layer, ordinate in checked:

@@ -98,5 +98,61 @@
       },
       "saved_sha256": "8aa33f06666fbc7aec4f6c47cf515eee57d5e20aa14dd908006819cc0d71d5de"
     }
+  },
+  "plan_gate": {
+    "plan_sha256": "ecc7a99c7825a34da3ded9b612356840b122f216c50c3da2d2c78491ac428570",
+    "verdict": "PASS",
+    "errors": 0,
+    "pending_view": 0,
+    "warnings": 258,
+    "latency_lanes": 346,
+    "latency_passed": 346,
+    "plan_types": 28,
+    "partitions": 360,
+    "nominal_recovered_period_ps": 6000,
+    "bench_recovered_period_ps": 6001.8,
+    "native_targets": 12,
+    "guard_edges": 66,
+    "leaf_edges": 68,
+    "reset_proof_runs": {
+      "positive": {
+        "log": "single_v2_positive.log",
+        "returncode": 0,
+        "bench": "native_single_v2_tb.sv"
+      },
+      "early_hold": {
+        "log": "single_early_hold.log",
+        "returncode": 1,
+        "bench": "native_single_tb.sv"
+      },
+      "ignore_lock": {
+        "log": "single_ignore_lock.log",
+        "returncode": 1,
+        "bench": "native_single_tb.sv"
+      },
+      "leaf_reset": {
+        "log": "single_leaf_reset.log",
+        "returncode": 1,
+        "bench": "native_single_tb.sv"
+      },
+      "leaf_clock": {
+        "log": "single_v2_leaf_clock.log",
+        "returncode": 1,
+        "bench": "native_single_v2_tb.sv"
+      }
+    },
+    "reset_proof_sha256": "eef21f0bae29c7d248c61a516538801834a7fdf5fa0b8baf8b3699508a66860a",
+    "native_legacy_clock_mutant": "missed by the single-edge fixture, detected by the production two-edge fixture"
+  },
+  "original_period_rebuilt_cts_R_ps": {
+    "stage": "first paired placement, before PG correction, original 833 ps, placement RC",
+    "TT": {
+      "setup": -291.01010606533055,
+      "hold": -118.65969365650653
+    },
+    "FF": {
+      "setup": -214.53694462285594,
+      "hold": -104.70699349435326
+    }
   }
 }
