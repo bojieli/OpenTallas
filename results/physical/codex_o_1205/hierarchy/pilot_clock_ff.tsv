@@ -1,0 +1,24 @@
+e	clk_c0	min	rise	{119.393329 {20 default ^min clk ^ (clock prop) clk_src clk_c1 crpr_pin null}}
+e	clk_c0	min	fall	{132.217518 {23 default vmin clk v (clock prop) clk_src clk_c1 crpr_pin null}}
+e	clk_c0	max	rise	{164.393319 {24 default ^max clk ^ (clock prop) clk_src clk_c1 crpr_pin null}}
+e	clk_c0	max	fall	{177.217577 {27 default vmax clk v (clock prop) clk_src clk_c1 crpr_pin null}}
+e	clk_c1	min	rise	{120.399954 {60 default ^min clk ^ (clock prop) clk_src clk_c2 crpr_pin null}}
+e	clk_c1	min	fall	{133.223769 {63 default vmin clk v (clock prop) clk_src clk_c2 crpr_pin null}}
+e	clk_c1	max	rise	{164.399953 {64 default ^max clk ^ (clock prop) clk_src clk_c2 crpr_pin null}}
+e	clk_c1	max	fall	{177.223850 {67 default vmax clk v (clock prop) clk_src clk_c2 crpr_pin null}}
+e	clk_c2	min	rise	{24.032896 {6128 default ^min clk ^ (clock prop) clk_src clk_c0 crpr_pin clk_c0_tb0_d7/Y min}}
+e	clk_c2	min	fall	{32.024081 {6133 default vmin clk v (clock prop) clk_src clk_c0 crpr_pin clk_c0_tb0_d7/Y min}}
+e	clk_c2	max	rise	{49.032903 {6130 default ^max clk ^ (clock prop) clk_src clk_c0 crpr_pin clk_c0_tb0_d7/Y max}}
+e	clk_c2	max	fall	{57.024055 {6135 default vmax clk v (clock prop) clk_src clk_c0 crpr_pin clk_c0_tb0_d7/Y max}}
+w	clk_c0	min	rise	{139.962223 {76 default ^min clk ^ (clock prop) clk_src clk_c4 crpr_pin null}}
+w	clk_c0	min	fall	{152.842242 {79 default vmin clk v (clock prop) clk_src clk_c4 crpr_pin null}}
+w	clk_c0	max	rise	{162.962228 {80 default ^max clk ^ (clock prop) clk_src clk_c4 crpr_pin null}}
+w	clk_c0	max	fall	{175.842289 {83 default vmax clk v (clock prop) clk_src clk_c4 crpr_pin null}}
+w	clk_c1	min	rise	{141.968715 {84 default ^min clk ^ (clock prop) clk_src clk_c5 crpr_pin null}}
+w	clk_c1	min	fall	{154.848415 {87 default vmin clk v (clock prop) clk_src clk_c5 crpr_pin null}}
+w	clk_c1	max	rise	{162.968709 {88 default ^max clk ^ (clock prop) clk_src clk_c5 crpr_pin null}}
+w	clk_c1	max	fall	{175.848450 {91 default vmax clk v (clock prop) clk_src clk_c5 crpr_pin null}}
+w	clk_c2	min	rise	{30.483227 {6136 default ^min clk ^ (clock prop) clk_src clk_c3 crpr_pin clk_c3_tb0_d7/Y min}}
+w	clk_c2	min	fall	{38.744233 {6141 default vmin clk v (clock prop) clk_src clk_c3 crpr_pin clk_c3_tb0_d7/Y min}}
+w	clk_c2	max	rise	{41.483230 {6138 default ^max clk ^ (clock prop) clk_src clk_c3 crpr_pin clk_c3_tb0_d7/Y max}}
+w	clk_c2	max	fall	{49.744267 {6143 default vmax clk v (clock prop) clk_src clk_c3 crpr_pin clk_c3_tb0_d7/Y max}}

@@ -1,0 +1,14 @@
+{
+ "modules": {
+  "dsfd_bf_front_roots": {
+   "core_nets": 97038,
+   "port_nets": 3272,
+   "c_scale": 1.0,
+   "r_scale": 1.0,
+   "port_nets_kept_in_core": 0
+  }
+ },
+ "nets": 3272,
+ "skipped_multi_top": [],
+ "merged_die_nets": 3272
+}
