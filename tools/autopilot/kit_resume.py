@@ -50,6 +50,8 @@ RESUME_FILE = "resume.json"
 LINK_MIN = 1 << 20                  # smaller files are copied
 TEXT_MAX = 4 << 20                  # files scanned for references
 RUN_BIND_FILE = ".rt_pin_run.json"   # RUN-BIND stamp (kit_flow_refresh.RUN_BIND): rewritten at every stage, never a kit input
+IMAGE_FILES = ("orfs_image", "orfs_image.json")    # compared by image tag (image_scope), never as kit inputs
+NORM_EXT = (".tcl", ".py", ".sh", ".mk", ".sdc")  # files whose whole-line comments / blank lines carry no behaviour
 SKIP_TOP = {"run", "__pycache__", INPUTS_FILE, RESUME_FILE, ".keep", "resume_src", RUN_BIND_FILE, "kit_plan.json"}
 # P-STAGE-REFRESH-REWRITES-CONSUMED-INPUT (2.14, SHARED-LAUNCH 11-29): every top-level stamp the flow tooling rewrites at a stage is bookkeeping, never a
 # kit input (ot-tools-sync KIT_STAMP_RE: .rt_launch_ok, rt_pin*, kit_env_provenance.json, *stamp*).  RUN_BIND_FILE alone was named; the next stamp would
@@ -174,6 +176,11 @@ def sha256_file(p):
         for b in iter(lambda: f.read(1 << 20), b""):
             h.update(b)
     return h.hexdigest()
+
+
+def norm_text(text):
+    """text without blank lines, trailing blanks and WHOLE-LINE '#' comments (never a trailing comment: a '#' inside a string stays)"""
+    return "\n".join(ln.rstrip() for ln in text.splitlines() if ln.strip() and not ln.lstrip().startswith("#"))
 
 
 def runner_norm(text):
@@ -525,6 +532,63 @@ def image_info(image):
     return {"image": image, "id": None, "created": None}
 
 
+# TOOL-LIFECYCLE 12-04: a different ORFS image is no longer a blanket "synth" change.  The patched images openroad/orfs:asap7lock-otN are
+# the stock asap7lock binary plus the patch series of tools/openroad_patches/series_otN (docker ids differ per host by design, so the TAG is
+# the identity).  A patch changes a step only through the first stage that reads its DEFAULT behaviour (PATCH_STAGE: None = opt-in knob,
+# whose stage is the knob's own variable in RUNNER_VARS; log-only patches are None as well).  The image difference between two tags is the
+# symmetric difference of their series: its earliest default-effect stage, or None (no stage reads a difference).  Unknown tag / unknown
+# patch -> synth (full rebuild).  test_kit_resume.TestImageScope checks these tables against the series files.
+PATCH_STAGE = {"00-grt-transition-mode-v3.patch": None, "10-grt-net-layer-range.patch": None, "20-gpl-td-top-overflow.patch": None,
+               "30-rsz-blockage-aware-sites.patch": None, "40-rsz-dont-touch-skip.patch": None, "50-est-net-layer-rc.patch": None,
+               "60-rsz-remove-buffers-list.patch": "place", "70-rsz-dont-touch-skip-default.patch": "place",
+               "71-grt-overflow-iter-log.patch": None, "72-grt-layer-budget-residual.patch": None, "80-drt-top-wrongway.patch": None}
+_P = tuple(PATCH_STAGE)
+IMAGE_SERIES = {"openroad/orfs:asap7lock": (), "openroad/orfs:latest": (), "openroad/orfs": (),
+                "openroad/orfs:asap7lock-ot1": _P[:4], "openroad/orfs:asap7lock-ot2": _P[:6], "openroad/orfs:asap7lock-ot3": _P[:7],
+                "openroad/orfs:asap7lock-ot4": _P[:8], "openroad/orfs:asap7lock-ot5": _P[:10], "openroad/orfs:asap7lock-ot6": _P[:11]}
+IMAGE_ALIAS = {"openroad/orfs:latest": "openroad/orfs:asap7lock", "openroad/orfs": "openroad/orfs:asap7lock"}
+
+
+def image_tag(K=None, default="openroad/orfs:asap7lock"):
+    """the ORFS image tag a kit runs in: its K/orfs_image (gen_phys.write_orfs_image), else the tag stamped in K/orfs_image.json by the
+    run that built its checkpoint, else the default tag"""
+    if K:
+        try:
+            with open(os.path.join(K, "orfs_image")) as f:
+                t = f.readline().strip()
+            if t:
+                return t
+        except OSError:
+            pass
+        try:
+            with open(os.path.join(K, "orfs_image.json")) as f:
+                t = json.load(f).get("image")
+            if t:
+                return t
+        except (OSError, ValueError, AttributeError):
+            pass
+    return default
+
+
+def _series_key(tag):
+    t = IMAGE_ALIAS.get(tag, tag)
+    return t if t in IMAGE_SERIES else None
+
+
+def image_scope(old_tag, new_tag):
+    """-> (known, stage): the earliest step whose DEFAULT behaviour differs between two image tags.  known False = a tag or patch
+    this table does not know (the caller keeps the full-rebuild rule); known True and stage None = no step reads a difference."""
+    a, b = _series_key(old_tag), _series_key(new_tag)
+    if a is None or b is None:
+        return False, "synth"
+    stage = None
+    for patch in set(IMAGE_SERIES[a]) ^ set(IMAGE_SERIES[b]):
+        if patch not in PATCH_STAGE:
+            return False, "synth"
+        stage = minstage(stage, PATCH_STAGE[patch]) if stage else PATCH_STAGE[patch]
+    return True, stage
+
+
 def sender_budget_fingerprints(text):
     """Keep the exact parent release identity separate from physical inputs."""
     try:
@@ -675,7 +739,10 @@ def manifest(K, cutoff=None, runner=None, image="openroad/orfs:asap7lock", with_
          "runner": {"path": runner, "sha256_raw": hashlib.sha256(rtext.encode()).hexdigest() if rtext else None,
                     "sha256": hashlib.sha256(runner_norm(rtext).encode()).hexdigest() if rtext else None,
                     "resume_capable": MARKER in rtext},
-         "image": image_info(image)}
+         "image": image_info(image_tag(K, image))}
+    for rel in m["files"]:
+        if rel.endswith(NORM_EXT) and rel in texts:
+            m["files"][rel]["norm_sha256"] = hashlib.sha256(norm_text(texts[rel]).encode()).hexdigest()
     if "budget.json" in m["files"]:
         m["files"]["budget.json"].update(sender_budget_fingerprints(texts.get("budget.json", "")))
     topology = m["files"].get("kit_topology.json")
@@ -743,10 +810,13 @@ def changed_items(new, old):
     """[(category, kind, name)] of every input that differs between the two kit manifests"""
     out = []
     for rel in sorted(set(new["files"]) | set(old["files"])):
-        if rel == "config.mk":
-            continue                                    # compared per variable below
+        if rel == "config.mk" or rel in IMAGE_FILES:
+            continue                                    # config.mk per variable below; the image tag is compared by image_scope()
         a, b = new["files"].get(rel), old["files"].get(rel)
         if a and b and a["sha256"] == b["sha256"] and a["sha256"] is not None:
+            continue
+        if a and b and a.get("norm_sha256") and a["norm_sha256"] == b.get("norm_sha256"):
+            out.append((GATE, "file-inert", rel))        # comments / blank lines / trailing blanks only: no step can read a difference
             continue
         if rel == LANDING_CONTRACT:
             place_only = (a and b and a.get("landing_early_sha256") and a["landing_early_sha256"] == b.get("landing_early_sha256")
@@ -765,9 +835,14 @@ def changed_items(new, old):
         out.append((minstage(a and a["stage"], b and b["stage"]), "var", k))
     if not new["runner"]["sha256"] or new["runner"]["sha256"] != old["runner"]["sha256"]:
         out.append(("synth", "runner", new["runner"]["path"]))
-    ni, oi = (new.get("image") or {}).get("id"), (old.get("image") or {}).get("id")
-    if not ni or ni != oi:
-        out.append(("synth", "image", f"{oi} -> {ni}"))
+    ni, oi = (new.get("image") or {}), (old.get("image") or {})
+    if not ni.get("id") or ni.get("id") != oi.get("id"):
+        known, st = image_scope(oi.get("image"), ni.get("image"))
+        if known:
+            if st:
+                out.append((st, "image", f"{oi.get('image')} -> {ni.get('image')}"))
+        else:
+            out.append(("synth", "image", f"{oi.get('id')} -> {ni.get('id')}"))
     return out
 
 
@@ -820,6 +895,12 @@ def decide(new, old, allow_nochange=False, latest_start=None):
         d["why"] = f"runner {new['runner'].get('path')} has no {MARKER} support (core / KV / HBM runners rebuild)"
         return d
     created = _iso_ts((new.get("image") or {}).get("created") or "")
+    # the same known tag, or two known tags whose series differ only from a later step (image_scope), is proven by the series, not by dates
+    oim, nim = old.get("image") or {}, new.get("image") or {}
+    scoped = image_scope(oim.get("image"), nim.get("image"))
+    if scoped[0] and (oim.get("image") != nim.get("image") or oim.get("id") != nim.get("id")) \
+            and (scoped[1] is None or IDX[scoped[1]] >= IDX[start]):
+        created = 0
     first = min((v[1] for st in (ck.get("steps") or {}).values() for v in (st.get("outputs") or {}).values()), default=0)
     if created is None or created >= first:
         d["why"] = "ORFS image created after (or unknown vs) the old checkpoint: cannot prove the same tools"

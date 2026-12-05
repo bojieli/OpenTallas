@@ -3784,6 +3784,24 @@ def main():
                 hosts = _hold
             elif not _hold:
                 print(f"ot-run: WARNING: no candidate host holds the spec's path-only inputs ({_li[0]} ...); the job will end rc 99", file=sys.stderr)
+    if job and not os.environ.get("OT_RUN_NO_JOB_PREFLIGHT"):
+        # TOOL-LIFECYCLE 12-04: every input / work seed of the sealed job (store sha, path, fetch host, "need" files) must exist where the job
+        # will start, BEFORE it is queued (HEAD-BANDS rc 78 x3: a snapshot without provenance_bind.json failed after each queue wait).  Existence
+        # only: never load, memory or disk.  Hosts that cannot start it are dropped; none left = NOT-RUN SETUP now.
+        try:
+            import ot_job_preflight as OJP
+            _jk, _jm = OJP.preflight_file(job, hosts)
+        except Exception as _e:
+            OJP, _jk, _jm = None, hosts, {}
+            print(f"ot-run: job preflight skipped: {type(_e).__name__}: {_e}", file=sys.stderr)
+        for _h, _m in _jm.items():
+            print(f"ot-run: JOB INPUTS: {_h}: {'; '.join(_m[:3])}{' ...' if len(_m) > 3 else ''}", file=sys.stderr)
+        if _jm and not _jk:
+            _why = OJP.refusal(_jm)
+            print(f"ot-run: NOT RUN: {_why}", file=sys.stderr)
+            not_run(_why)
+        if _jm:
+            hosts = _jk
     if not job and not pick and not os.environ.get("OT_RUN_NO_NEEDS_CHECK"):
         # NEEDS_1115: skip hosts that lack the job's input paths (--needs and the command's own /srv paths); refuse when none has them
         if REPLICATE:

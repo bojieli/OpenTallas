@@ -324,6 +324,121 @@ class Fingerprint(unittest.TestCase):
         self.assertIn("image", d["why"])
 
 
+NOW_ISO = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time()))
+
+
+class TestImageScope(unittest.TestCase):
+    """TOOL-LIFECYCLE 12-04: an ORFS image difference is read by the patch series, not treated as a synth change; a comment-only
+    kit file change is inert.  The stage resume decision then follows the stage the difference first reaches."""
+    PATCHES = HERE.parent / "openroad_patches"
+    OT = "openroad/orfs:asap7lock-ot"
+
+    def setUp(self):
+        self.d = tempfile.mkdtemp()
+        self.saved = KR.image_info
+
+    def tearDown(self):
+        KR.image_info = self.saved
+        shutil.rmtree(self.d)
+
+    def fake(self, ids=None, created="2026-08-27T00:00:00Z"):
+        KR.image_info = lambda image: {"image": image, "id": (ids or {}).get(image, "sha256:" + image), "created": created}
+
+    def kit(self, name, image=None, extra=None, upto="cts", files=None):
+        f = dict(files or KIT_FILES)
+        if image:
+            f["orfs_image"] = image + "\n"
+        f.update(extra or {})
+        return make_kit(self.d, name, files=f, upto=upto)[1]
+
+    def test_tables_equal_the_series_files(self):
+        for n in range(1, 7):
+            lines = [x.strip() for x in (self.PATCHES / f"series_ot{n}").read_text().splitlines() if x.strip() and not x.lstrip().startswith("#")]
+            self.assertEqual(list(KR.IMAGE_SERIES[f"{self.OT}{n}"]), lines, n)
+        for patch in (self.PATCHES).glob("[0-9][0-9]-*.patch"):
+            self.assertIn(patch.name, KR.PATCH_STAGE)        # a new patch must be given its stage before any image carries it
+        self.assertEqual(KR.IMAGE_SERIES["openroad/orfs:asap7lock"], ())
+
+    def test_scope(self):
+        self.assertEqual(KR.image_scope(self.OT + "5", self.OT + "6"), (True, None))        # patch 80 is opt-in: its knob carries the stage
+        self.assertEqual(KR.image_scope(self.OT + "6", self.OT + "5"), (True, None))
+        self.assertEqual(KR.image_scope(self.OT + "3", self.OT + "4"), (True, "place"))     # patch 70: dont_touch skip is the default
+        self.assertEqual(KR.image_scope("openroad/orfs:asap7lock", self.OT + "6"), (True, "place"))
+        self.assertEqual(KR.image_scope("openroad/orfs:latest", "openroad/orfs:asap7lock"), (True, None))
+        self.assertEqual(KR.image_scope(self.OT + "6", self.OT + "6"), (True, None))
+        self.assertEqual(KR.image_scope("opentallas/orfs:asap7lock-grtoff", self.OT + "6")[0], False)
+        self.assertEqual(KR.image_scope(self.OT + "9", self.OT + "6")[0], False)
+
+    def decide(self, old_image, new_image, new_extra=None, old_extra=None, ids=None, created="2026-08-27T00:00:00Z"):
+        self.fake(ids, created)
+        oK = self.kit("old", old_image, old_extra)
+        nK = self.kit("new", new_image, new_extra, upto=None)
+        return KR.decide(man(nK, with_checkpoint=False), man(oK), allow_nochange=True)
+
+    def test_knob_only_image_step_resumes_at_grt_from_a_cts_checkpoint(self):
+        """ot5 -> ot6 with the DRT knob: only the route step reads it, the checkpoint ends at cts: resume at grt (the HEAD West f3b case)"""
+        d = self.decide(self.OT + "5", self.OT + "6", {"config.mk": CONFIG + "export OT_DRT_TOP_WRONGWAY = 1\n"}, created=NOW_ISO)
+        self.assertEqual((d["decision"], d["start"], d["reuse"]), ("resume", "grt", ["synth", "floorplan", "place", "cts"]), d)
+        self.assertIn(["route", "var", "OT_DRT_TOP_WRONGWAY"], d["changed"])
+        self.assertFalse([c for c in d["changed"] if c[1] == "image"], d["changed"])
+
+    def test_default_effect_patch_reaches_place(self):
+        """stock -> ot6 carries patch 70 (default on): the repair steps differ from place on, so the cts database is not reused"""
+        d = self.decide("openroad/orfs:asap7lock", self.OT + "6", created=NOW_ISO)
+        self.assertEqual((d["decision"], d["start"]), ("resume", "place"), d)
+        self.assertEqual(d["reuse"], ["synth", "floorplan"])
+        self.assertIn(["place", "image", "openroad/orfs:asap7lock -> " + self.OT + "6"], d["changed"])
+
+    def test_same_tag_rebuilt_per_host_is_the_same_tool(self):
+        """ot images get a different docker id on every host by design (ot-image-sync / TOOL-ORPATCH): the tag + series is the identity"""
+        self.fake()
+        oK = self.kit("old2", self.OT + "5")
+        KR.image_info = lambda image: {"image": image, "id": "sha256:new-host", "created": NOW_ISO}
+        nK = self.kit("new2", self.OT + "5", upto=None)
+        new = man(nK, with_checkpoint=False)
+        KR.image_info = lambda image: {"image": image, "id": "sha256:old-host", "created": "2026-08-27T00:00:00Z"}
+        old = man(oK)
+        d2 = KR.decide(new, old, allow_nochange=True)
+        self.assertEqual((d2["decision"], d2["start"]), ("resume", "grt"), d2)
+        self.assertFalse([c for c in d2["changed"] if c[1] == "image"])
+
+    def test_same_stock_image_created_after_checkpoint_still_refused(self):
+        self.fake(None, NOW_ISO)
+        oK = self.kit("old3")
+        nK = self.kit("new3", upto=None)
+        d = KR.decide(man(nK, with_checkpoint=False), man(oK), allow_nochange=True)
+        self.assertEqual(d["decision"], "full")
+        self.assertIn("image", d["why"])
+
+    def test_unknown_image_is_a_full_rebuild(self):
+        d = self.decide("opentallas/orfs:asap7lock-grtoff", self.OT + "6")
+        self.assertEqual((d["decision"], d["start"]), ("full", "synth"), d)
+        self.assertTrue([c for c in d["changed"] if c[1] == "image" and c[0] == "synth"])
+
+    def test_image_files_are_not_kit_inputs(self):
+        """orfs_image / orfs_image.json (the run stamp) differ between a kit and its relaunch without being an input of any step"""
+        self.fake()
+        oK = self.kit("old4", self.OT + "5", {"orfs_image.json": json.dumps({"image": self.OT + "5", "image_id": "x"})})
+        nK = self.kit("new4", self.OT + "5", upto=None)
+        self.assertFalse([c for c in KR.changed_items(man(nK, with_checkpoint=False), man(oK)) if c[2] in KR.IMAGE_FILES])
+        self.assertEqual(man(oK)["image"]["image"], self.OT + "5")
+        (Path(oK) / "orfs_image").unlink()
+        self.assertEqual(man(oK)["image"]["image"], self.OT + "5")                       # falls back to the run stamp
+        (Path(oK) / "orfs_image.json").unlink()
+        self.assertEqual(man(oK)["image"]["image"], "openroad/orfs:asap7lock")
+
+    def test_comment_only_edit_is_inert_but_a_trailing_comment_is_code(self):
+        self.fake()
+        oK = self.kit("old5")
+        n1 = self.kit("new5", extra={"make_tracks.tcl": "# new header\n\nmake_tracks M1   \n"}, upto=None)
+        d = KR.decide(man(n1, with_checkpoint=False), man(oK))
+        self.assertEqual((d["decision"], d["start"]), ("resume", "grt"), d)
+        self.assertIn(["gate", "file-inert", "make_tracks.tcl"], d["changed"])
+        n2 = self.kit("new6", extra={"make_tracks.tcl": "make_tracks M1 # other\n"}, upto=None)
+        d = KR.decide(man(n2, with_checkpoint=False), man(oK))
+        self.assertEqual(d["start"], "floorplan", d)            # not inert: the trailing text may be a string / argument
+
+
 class Checkpoint(unittest.TestCase):
     def setUp(self):
         fake_image()
