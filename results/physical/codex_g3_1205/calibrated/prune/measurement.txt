@@ -1,0 +1,13 @@
+b20af0749cda8d87705aae9181f93fab12631b401f3378ce552a63bf006021e2  legal.odb
+PRUNE PASS 0 changes 35 WNS -103.07554850872327
+PRUNE PASS 1 changes 9 WNS -103.07554850872327
+PRUNE PASS 2 changes 2 WNS -103.07554850872327
+PRUNE PASS 3 changes 1 WNS -103.07554850872327
+LEGAL WNS -103.07554850872327
+endpoints 5
+1 -103.076 u_bound.u_bin_i_host_host_rst_n/q g#_rep_# (rising edge-triggered flip-flop clocked by clk)
+1 -90.387 u_bound.u_hsl#.lpc_status# u_bound.u_hsl#.u_slice.u_station.fault_o
+1 -63.104 u_bound.u_bin_i_host_hbm_rst_n/q g#_rep_# (rising edge-triggered flip-flop clocked by clk)
+1 -55.986 i_kvpc_Q_N_o_next# u_bound.u_cland_i_kvpc_Q_N_o_next/u_ring.dch#.sd_c#
+1 -49.045 u_bound.u_slg.xe## u_bound.u_kvpc# (rising edge-triggered flip-flop clocked by clk)
+ot-run: RAN on epyc9 (unit oth-ubuntu-4080545-1796491888): exit 0

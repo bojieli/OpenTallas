@@ -1,0 +1,13 @@
+976d15ffa4192eecd006437b57bbf9c5f3ef0d0696d8550faa1c34e7d43df6d0  legal.odb
+SPLIT_ARCS 12 CELLS 70
+LEGAL WNS -103.07554850872327
+endpoints 24
+1 -103.076 u_bound.u_bin_i_host_host_rst_n/q g#_rep_# (rising edge-triggered flip-flop clocked by clk)
+1 -75.464 u_bound.u_slg.xe## u_bound.u_kvpc# (rising edge-triggered flip-flop clocked by clk)
+1 -65.338 u_bound.u_hsl#.lpc_status# u_bound.u_hsl#.u_slice.u_station.fault_o
+11 -64.06 i_kvpc_Q_N_o_next# u_bound.u_cland_i_kvpc_Q_N_o_next/u_ring.dch#.sd_c#
+1 -63.104 u_bound.u_bin_i_host_hbm_rst_n/q g#_rep_# (rising edge-triggered flip-flop clocked by clk)
+5 -62.924 cland_fstart_in_i_kvs_emb_px_tep# u_bound.u_cland_i_kvs_emb_px_tep/u_ring.s_d##
+2 -58.269 u_bound.u_lpad_i_idpc_Q_N_y.q# g#_rep_# (rising edge-triggered flip-flop clocked by clk)
+2 -44.591 cland_fstart_in_i_hsl_Q_N_co# u_bound.u_cland_i_hsl_Q_N_co/u_ring.s_d##
+ot-run: RAN on epyc9 (unit oth-ubuntu-4024138-1796491750): exit 0

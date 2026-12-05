@@ -1,0 +1,13 @@
+6139e1a8913a513a10284b58209056697ecf80767df6d7505d867d31fa1c3e02  legal.odb
+ROTATED g3_rep_1 2 positive repeaters
+ROTATED g3_rep_2 2 positive repeaters
+ROTATED g3_rep_4 2 positive repeaters
+ROTATED g3_rep_6 2 positive repeaters
+LEGAL WNS -75.46380217560346
+endpoints 20
+1 -75.464 u_bound.u_slg.xe## u_bound.u_kvpc# (rising edge-triggered flip-flop clocked by clk)
+1 -65.338 u_bound.u_hsl#.lpc_status# u_bound.u_hsl#.u_slice.u_station.fault_o
+11 -64.06 i_kvpc_Q_N_o_next# u_bound.u_cland_i_kvpc_Q_N_o_next/u_ring.dch#.sd_c#
+5 -62.924 cland_fstart_in_i_kvs_emb_px_tep# u_bound.u_cland_i_kvs_emb_px_tep/u_ring.s_d##
+2 -44.591 cland_fstart_in_i_hsl_Q_N_co# u_bound.u_cland_i_hsl_Q_N_co/u_ring.s_d##
+ot-run: RAN on epyc9 (unit oth-ubuntu-4099558-1796491921): exit 0

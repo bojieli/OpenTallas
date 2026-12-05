@@ -1,0 +1,9 @@
+4358543d3ecf5f4a09d530b78622b2d7777efb50dbb8209bb518784c11f8b0b4  legal.odb
+CONNECTED g3_rep_0 to _292489_/B polarity 1 distance 103.356
+LEGAL WNS -75.46380217560346
+endpoints 19
+1 -75.464 u_bound.u_slg.xe## u_bound.u_kvpc# (rising edge-triggered flip-flop clocked by clk)
+11 -64.06 i_kvpc_Q_N_o_next# u_bound.u_cland_i_kvpc_Q_N_o_next/u_ring.dch#.sd_c#
+5 -62.924 cland_fstart_in_i_kvs_emb_px_tep# u_bound.u_cland_i_kvs_emb_px_tep/u_ring.s_d##
+2 -44.591 cland_fstart_in_i_hsl_Q_N_co# u_bound.u_cland_i_hsl_Q_N_co/u_ring.s_d##
+ot-run: RAN on epyc9 (unit oth-ubuntu-47877-1796492203): exit 0
