@@ -47,7 +47,9 @@
         "complete_source_gate": true,
         "historical_verdict": "FAIL",
         "corrected_verdict": "PASS",
-        "pin_and_other_text_identical": true
+        "pin_and_other_text_identical": true,
+        "published_pack_lef_sha256": "de3bf772e5e036e86f8d6fdea240b16a1387513b4737e7bc6bafa08be9acf0c2",
+        "published_lef_bytes_identical_after_binding_comment": true
       }
     },
     {
@@ -92,7 +94,9 @@
         "complete_source_gate": true,
         "historical_verdict": "FAIL",
         "corrected_verdict": "PASS",
-        "pin_and_other_text_identical": true
+        "pin_and_other_text_identical": true,
+        "published_pack_lef_sha256": "070fb2655ae3171dcb6d6672ad86d6243f671828ff2aae537089f61098f0fa53",
+        "published_lef_bytes_identical_after_binding_comment": true
       }
     },
     {
@@ -137,7 +141,9 @@
         "complete_source_gate": true,
         "historical_verdict": "FAIL",
         "corrected_verdict": "PASS",
-        "pin_and_other_text_identical": true
+        "pin_and_other_text_identical": true,
+        "published_pack_lef_sha256": "3796388a99057dae5c2023533e5281a9e8ebb4ebcc389946903167a93960e9db",
+        "published_lef_bytes_identical_after_binding_comment": true
       }
     }
   ],

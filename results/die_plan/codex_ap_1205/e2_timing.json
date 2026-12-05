@@ -123,5 +123,57 @@
         "newly_negative": 0
       }
     }
+  },
+  "all_routing_layers": {
+    "projection": {
+      "instance": "u_head3_e2",
+      "orientation": "N",
+      "origin_nm": [
+        73440,
+        388800
+      ],
+      "segments": {
+        "M7": 1563,
+        "M6": 1752,
+        "M5": 1090,
+        "M4": 581
+      },
+      "parent_nets": 2148
+    },
+    "model": "Native OpenRCX with the ORFS 0.1 fF coupling threshold, signed SDC and signed corner libraries. Nominal-width NETS centerlines clipped to the N-oriented core. M1\u2013M9 scanned, M4\u2013M7 intersected. Excludes via enclosures, special nets, patch rectangles and switching aggressor timing.",
+    "paired": {
+      "TT": {
+        "before_ps": 58.866467491498774,
+        "after_ps": 57.71477763230194,
+        "worst_slack_delta_ps": -1.1516898591968356,
+        "unique_endpoints": 31941,
+        "endpoints_degraded_more_than_1ps": 1682,
+        "largest_degradation_ps": -14.519274729459084,
+        "largest_degradation_pin": "u_g_front_1_u_front.g_port.g_ft[0].u_rsc/q[15]$_DFF_PN0_/D",
+        "newly_negative": 0
+      },
+      "FF": {
+        "before_ps": 0.38447023496395893,
+        "after_ps": 0.34863778670100265,
+        "worst_slack_delta_ps": -0.035832448262956285,
+        "unique_endpoints": 31941,
+        "endpoints_degraded_more_than_1ps": 495,
+        "largest_degradation_ps": -2.9677649345597246,
+        "largest_degradation_pin": "u_g_front_1_u_front.row2[246]$_DFF_P_/D",
+        "newly_negative": 0
+      }
+    },
+    "evidence": {
+      "full_metal/segments.py": "2aeacbf8a0d27861c824d4bf4b47aa0e7571deaded8c2b82763a54bbb3a4634b",
+      "full_metal/segments.tsv": "5280d1c652631e972abd6586ad6d3f2b13214b3816a4b4ec903c0f3ae442a41c",
+      "full_metal/run.sh": "a9671b38f12ebd6626f315ffbdabbc8ff36623141963d214c662aed320f73b4e",
+      "full_metal/rcx.tcl": "e3e1f8542ae5708acfa6897276018990e289703f4f44a813d3cd81dbcbf71b41",
+      "full_metal/signed_sta.tcl": "42e65a223f795a1749b29416d9f54f357bd581fbb5e71dba7c02aab87358fb78",
+      "full_metal/signed_ff.tcl": "1c5923bd8187735685548856798351f92e143a57f93be97da321fd71ca68a5e3",
+      "full_metal/signed.crossings.TT.tsv": "d6caad1c8c5eef55998e09f3118212b4462bce6af65a27a2d3443fdf2bfe22c5",
+      "full_metal/signed.crossings.FF.tsv": "9c61146103fddb567919966689ceaf73617e9cec02e109660e9b710e72a4aff9",
+      "full_metal/crossings.spef": "ce4d913d894d187a1234401ca82b99f6f9c9522f79c46c6a4eb17f89474b2b62",
+      "full_metal/crossings.odb": "a1235283d683a37832b2fe6789e6479b3a0b29c4f082484ba4c7eb4c55e488fd"
+    }
   }
 }
