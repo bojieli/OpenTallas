@@ -93,3 +93,14 @@ def test_retired_strap_evidence_alias_row_is_flagged():
     alias = US.alias_map("s81_head\thd_lep0N_w_part\thd_lep0N_w\tnote\n")
     cache["retired_records"][0].pop("retired_type"); cache["retired_records"][0]["name"] = "hd_lep0N_w_part"
     assert len(US.rows_from_retired(cache, alias)) == 1
+
+
+def test_failed_merged_drc_is_not_shown_as_pending():
+    import uncounted_signed as us
+    rows = [dict(die="s81", name="col_x", gate="merged-GDS DRC", evidence="retired record col_x: MERGED-DRC-PENDING", t=None),
+            dict(die="s81", name="col_y", gate="merged-GDS DRC", evidence="e", t=None)]
+    md = "o\trec1234567890\tp\ts81\tcol_x\tFAIL\t1741 new markers\t2026-12-03\n" \
+         "o\tr2\tp\ts81\tcol_y\tFAIL\tm\t2026-12-03\no\tr3\tp\ts81\tcol_y\tPASS\t\t2026-12-04\n"
+    us.mark_merged_fail(rows, md)
+    assert rows[0]["gate"].startswith("merged-GDS DRC FAILED") and "1741" in rows[0]["evidence"]
+    assert rows[1]["gate"] == "merged-GDS DRC"

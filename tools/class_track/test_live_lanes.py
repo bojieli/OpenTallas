@@ -64,3 +64,16 @@ def test_running_job_lanes_reads_ot_run_dir(tmp_path):
         (tmp_path / pid / "cmdline").write_bytes(argv)
     (tmp_path / "self").mkdir()
     assert ll.running_job_lanes(str(tmp_path)) == {"kv-int-r3"}
+
+
+def test_iso_unbulleted_auto_dir_and_utc_stamps(tmp_path):
+    posts = tmp_path / "posts"
+    posts.mkdir()
+    (tmp_path / "posts-auto").mkdir()
+    (posts / "CODEX-A.md").write_text("2026-11-26T09:41:16-08:00 CODEX-A opened\n- 2026-11-26T09:14:30-08:00 CODEX-A x\n")
+    (posts / "J.md").write_text("")
+    (tmp_path / "posts-auto" / "J.md").write_text("- 2026-11-26 09:50 PST DONE [J] ot-run u on h: rc=0 after 1 s\n")
+    (posts / "U.md").write_text("- 2026-11-26 17:00 UTC x\n")
+    assert ll.last_post(str(posts), "CODEX-A") == "2026-11-26 09:41"
+    assert ll.last_post(str(posts), "J") == "2026-11-26 09:50"
+    assert ll.last_post(str(posts), "U") == "2026-11-26 09:00"

@@ -155,6 +155,24 @@ def rows_from_retired(cache, aliases=None):
     return [r for r in rows if r["gate"].startswith("strap") or (r["die"], r["name"]) not in strap]   # one gate per type: the later one is moot
 
 
+def mark_merged_fail(rows, text, aliases=None):
+    """TABLE-HYGIENE 12-05: a record retired as MERGED-DRC-PENDING whose merged-layout DRC has in fact run and FAILED (lanes/MERGED-DRC.tsv, no PASS for the
+    type) is not waiting on a gate: it was shown "merged DRC pending 80 h" while the same record had failed with 1741 markers two days earlier."""
+    seen = {}                                          # (die, type) -> {"PASS": date, "FAIL": (date, record, why)}
+    for ln in (text or "").splitlines():
+        f = ln.split("\t")
+        if len(f) >= 8 and f[5] in ("PASS", "FAIL"):
+            name = (aliases or {}).get((f[3], f[4]), f[4])
+            seen.setdefault((f[3], name), {})[f[5]] = (f[7], f[1], f[6])
+    for r in rows:
+        v = seen.get((r["die"], r["name"]), {})
+        if r["gate"] == "merged-GDS DRC" and "FAIL" in v and "PASS" not in v:
+            date, rec, why = v["FAIL"]
+            r["gate"] = "merged-GDS DRC FAILED (not pending: needs a new build)"
+            r["evidence"] = f"FAIL {date} record {rec[:12]}: {why}"[:200]
+    return rows
+
+
 def rows_from_spool(d=SPOOL_FAILED, done=()):
     out = []
     for r in sorted(glob.glob(str(Path(d) / "*.reason"))):
@@ -270,6 +288,14 @@ def main(argv=None):
     except (OSError, ValueError):
         state = {}
     rows = [r for r in rows if prescreen(r)[0]]
+    try:
+        alias = alias_map((coord / "lanes/COUNT-ALIAS.tsv").read_text())
+    except OSError:
+        alias = {}
+    try:
+        mark_merged_fail(rows, (coord / "lanes/MERGED-DRC.tsv").read_text(errors="replace"), alias)
+    except OSError:
+        pass
     due, new = judge(rows, state, now)
     for r in due:
         print(f"UNCOUNTED-SIGNED {r['die']} {r['name']}: gate {r['gate']}, {r['age_h']:.1f} h ({r['evidence'][:120]})")

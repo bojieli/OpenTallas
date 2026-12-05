@@ -11,13 +11,15 @@ spec columns: lane, die, classes, agent
 """
 import argparse
 import csv
+import datetime
 import os
 import re
 import sys
 
 COLS = ["lane", "die", "classes", "agent", "last_post", "status", "integrator"]
 INTEGRATOR = {"S81": "S81-INT-R3", "HEAD": "HEAD-INT-R3", "QC": "QC-INT-R3", "KV": "KV-INT-R3", "FLEET": "FLEET-OPS-R5"}
-STAMP = re.compile(r"^- (\d{4}-\d{2}-\d{2} \d{2}:\d{2})")
+# TABLE-HYGIENE 12-05: lanes also stamp "2026-12-05T08:14:30-08:00" / without the "- " bullet (CODEX-* posts were absent from LIVE-LANES.tsv)
+STAMP = re.compile(r"^(?:- )?(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2})(?::\d{2})?(Z| UTC)?")
 DIE_TOKEN = re.compile(r"(?:^|[-_.])(S81|HEAD|QC|KV|FLEET)(?:[-_.]|$)", re.I)
 
 
@@ -44,16 +46,30 @@ def post_file(posts_dir, lane):
     return p
 
 
-def last_post(posts_dir, lane):
-    last = ""
+def hub_stamp(day, hhmm, utc="", now=None):
+    """-> "YYYY-MM-DD HH:MM" on the hub clock (UTC-8 here, as `since` below); a stamp marked UTC, or one in the future (an epyc UTC clock labelled PST), is moved"""
+    now = now or datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=-8))).replace(tzinfo=None)
     try:
-        with open(post_file(posts_dir, lane), errors="replace") as fh:
-            for ln in fh:
-                m = STAMP.match(ln)
-                if m:
-                    last = m.group(1)
-    except OSError:
-        pass
+        t = datetime.datetime.strptime(day + " " + hhmm, "%Y-%m-%d %H:%M")
+    except ValueError:
+        return ""
+    if utc or t > now + datetime.timedelta(minutes=10):
+        t -= datetime.timedelta(hours=8)
+    return "" if t > now + datetime.timedelta(minutes=10) else t.strftime("%Y-%m-%d %H:%M")
+
+
+def last_post(posts_dir, lane):
+    """newest stamp in posts/<lane>.md and in posts-auto/<lane>.md (the ot-run automatic lines, split out 12-05: a running job is still lane activity)"""
+    last = ""
+    for d in (posts_dir, posts_dir.rstrip("/") + "-auto"):
+        try:
+            with open(post_file(d, lane), errors="replace") as fh:
+                for ln in fh:
+                    m = STAMP.match(ln)
+                    if m:
+                        last = max(last, hub_stamp(*m.groups(default="")))
+        except OSError:
+            pass
     return last
 
 
@@ -150,7 +166,6 @@ def main(argv=None):
         return 0
     since = ""
     if a.active_hours:
-        import datetime
         since = (datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=-8))) - datetime.timedelta(hours=a.active_hours)).strftime("%Y-%m-%d %H:%M")
     rows = build(read_tsv(a.spec), read_tsv(a.dead_from) if a.dead_from else [], a.posts, since, running_job_lanes() if since else ())
     live_rows = [x for x in rows if x["status"] == "live"] if a.dead_out else rows

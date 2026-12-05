@@ -262,3 +262,38 @@ def test_composed_rt_launch_tree_is_not_a_missing_input(tmp_path):
     # control: a plain input under the same absent tree is still refused
     r = run_local(tmp_path, ["bash", "-c", "cat %s/tools/x.json" % tree], str(tmp_path))
     assert r and r[0][0] == "refuse" and "missing input" in r[0][1]
+
+
+def test_outputs_named_by_format_flag_or_last_argument_do_not_refuse(tmp_path):
+    """TABLE-HYGIENE 12-05: the two false rc 78 refusals of 08:23-08:25 (abut_g0.py --tsv col_pairs.tsv; netjson.sh KIT .../net/v2.json)"""
+    (tmp_path / "abut.py").write_text("print(1)\n")
+    (tmp_path / "plan.json").write_text("{}\n")
+    r = run_local(tmp_path, ["python3", "-I", "abut.py", "plan", "plan.json", "--out", "col_pairs.json", "--tsv", "col_pairs.tsv"], str(tmp_path))
+    assert [x for x in r if x[0] == "refuse"] == []
+    root = "/srv/opentallas-scratch2/zz_no_such_lane"
+    r = run_local(tmp_path, ["python3", "abut.py", "--tsv", root + "/p.tsv"], str(tmp_path))
+    assert [x for x in r if x[0] == "refuse"] == []
+    # the trailing-output rule needs an existing parent under a scratch root; a missing input flag still refuses
+    r = run_local(tmp_path, ["python3", "abut.py", "--plan", "absent_plan.json"], str(tmp_path))
+    assert [x for x in r if x[0] == "refuse"]
+
+
+def test_trailing_output_rule_text():
+    """the rule is host-path based (scratch roots), so it is exercised here with the roots pointed at an existing directory"""
+    import tempfile
+    with tempfile.TemporaryDirectory() as d:
+        d = str(Path(d).resolve())
+        code = M.DEEP_PREFLIGHT_PY.replace('_ROOTS = ("/srv/opentallas-scratch2/", "/srv/opentallas-scratch/")', '_ROOTS = (%r,)' % (d + "/"))
+        for f in ("netjson.sh", "kit"):
+            (Path(d) / f).write_text("true\n")
+        (Path(d) / "net").mkdir()
+
+        def q(cmd):
+            r = subprocess.run([sys.executable, "-I", "-c", code], input=json.dumps({"d": d, "cmd": cmd}), capture_output=True, text=True)
+            assert r.returncode == 0, r.stderr
+            return M.deep_rows(r.stdout)
+
+        r = q(["bash", d + "/netjson.sh", d + "/kit", d + "/net/v2.json"])
+        assert [x[0] for x in r] == ["warn"] and "taken as the output" in r[0][1]
+        r = q(["bash", d + "/netjson.sh", d + "/absent_kit", d + "/net/v2.json"])
+        assert [x for x in r if x[0] == "refuse" and "absent_kit" in x[1]]

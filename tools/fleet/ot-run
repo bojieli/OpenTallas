@@ -475,6 +475,10 @@ if _sh:
 import shlex as _shlex
 _ROOTS = ("/srv/opentallas-scratch2/", "/srv/opentallas-scratch/")
 _OUTFLAG = _re.compile(r"(?:^o$|out|log|dir|dest|prefix|save|tmp|work|report|result|root)", _re.I)
+# TABLE-HYGIENE 12-05 (4 false rc 78 refusals 08:23-08:25: COL-EQUIV x3, COL-ABUT x1): a bare format flag (--tsv / --csv / --json F) names an output as
+# often as an input, and a script's LAST positional data path (netjson.sh KIT OUT.json) is its output more often than not: neither refuses.
+_FMTFLAG = _re.compile(r"^--?(?:tsv|csv|json|rpt)$", _re.I)
+_OUTEXT = _re.compile(r"\.(?:json|tsv|csv|log|rpt|txt)$", _re.I)
 _REDIR = (">", ">>", ">&", "&>", "&>>", "1>", "2>", "<<", "<<<")
 _OPS = (";", "&&", "||", "|", "(", ")", "&", "|&")
 # P-LAUNCH-SETUP VARPATH (S81-INT-R3-SEQHOST 11-29): `if ...; then v=/path/made/later; fi` made `then` the command and the assigned path an
@@ -529,6 +533,7 @@ def _cands(seq):
             prev = t
             continue
         isout = prev == ">" or bool(flag and _OUTFLAG.search(flag.lstrip("-"))) or bool(prev.startswith("-") and _OUTFLAG.search(prev.lstrip("-"))) or cmd in _OUTCMD
+        isout = isout or bool(_FMTFLAG.match(flag or prev))
         w = word.strip("\"',;")
         if w.startswith(_ROOTS) and ":" in w:
             w = w.split(":", 1)[0]       # docker -v SRC:DST[:ro] volume spec: only the host side is an input path
@@ -547,6 +552,10 @@ def _composed(seq):
 
 made, cand = _cands(_seqs(toks))
 made += _composed(_seqs(toks))
+_tail = None                              # TABLE-HYGIENE 12-05: `bash x.sh IN ... OUT.json` -- a trailing positional data path is warned, not refused
+if len(toks) >= 4 and os.path.basename(toks[0]) in ("bash", "sh", "python3", "python") and not any(t in ("-c", "-lc", "-m") for t in toks[1:3]) \
+        and not toks[-2].startswith("-") and toks[-1].startswith(_ROOTS) and _OUTEXT.search(toks[-1]):
+    _tail = toks[-1]
 _dd = (d or "").rstrip("/")
 _under = lambda p, b: bool(b) and (p == b or p.startswith(b + "/"))
 for p in dict.fromkeys(cand):
@@ -556,6 +565,9 @@ for p in dict.fromkeys(cand):
         continue                      # --dir not here yet (spill / autostage copies it) or a parent the job creates
     if any(p in r[1] for r in out):
         continue
+    if p == _tail and os.path.isdir(os.path.dirname(p)):
+        out.append(["warn", "last argument %s does not exist yet: taken as the output of the script" % p])
+        continue
     out.append(["refuse", "NOT-RUN SETUP missing input %s" % p])
 # P-LAUNCH-SETUP-FAIL b11 (COORD 11-27 patterns 2 and 4): (a) RELATIVE input files (file args of grep/cat/head/tail/sed/awk/python3/bash, redirect-in
 # sources, script args after input-ish flags) resolved against --dir (skipped when --dir is not here: spill / autostage), (b) `. FILE` / `source FILE`
@@ -564,7 +576,7 @@ for p in dict.fromkeys(cand):
 _BARE = ("if", "then", "elif", "else", "do", "while", "until", "!", "{", "}")
 _WRAP = ("time", "exec", "command", "nohup", "env", "sudo", "nice", "timeout", "ionice", "stdbuf", "xargs")
 _KNOWN_ROOT = ("srv", "home", "tmp", "var", "usr", "opt", "etc", "proc", "sys", "dev", "mnt", "run", "root", "bin", "lib", "lib64", "sbin", "boot", "media", "work")
-_INFLAG = _re.compile(r"^-{1,2}(?:in|input|inputs|infile|cfg|config|file|src|from|manifest|list|census|rows|plan|data|script|source|tsv|csv|yaml)(?:[-_](?:file|path))?$", _re.I)
+_INFLAG = _re.compile(r"^-{1,2}(?:in|input|inputs|infile|cfg|config|file|src|from|manifest|list|census|rows|plan|data|script|source|yaml)(?:[-_](?:file|path))?$", _re.I)
 _INEXT = _re.compile(r"\.(?:sh|py|tcl|sv|v|sdc|env|cfg|conf|yaml|yml|list|lef|def|lib|mk|ys)$")
 _RINEXT = _re.compile(r"\.[A-Za-z][A-Za-z0-9]{0,7}$")
 _RVAL = {"grep": ("-e", "-f", "-m", "-A", "-B", "-C", "--regexp", "--file", "--max-count", "--include", "--exclude", "--exclude-dir", "--color"),
