@@ -1,0 +1,1 @@
+- 2026-12-05 09:30 PST DONE [CODEX-S] ot-run oth-ubuntu-198684-1796489475 on mighty-parakeet: rc=0 after 2302 s, ended 17:29:33, log /srv/opentallas-scratch2/claude/CODEX-S/fresh/job.log, cmd: --mem 48 --threads 8 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/CODEX-S -- docker run --rm --cpus=8 --memory=48g -u 1000:1000 -v /
