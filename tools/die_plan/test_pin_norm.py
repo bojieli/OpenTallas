@@ -105,3 +105,9 @@ def test_density_preserving_assignment():
                 ("M4", 1, 7), ("M4", 3, 6), ("M4", 7, 5), ("M6", 2, None)])]
     got = PN.assign_existing_tracks(pins, 10, 0.5)
     assert got == {0: 7, 1: 3, 2: 1, 3: 2}
+
+
+def test_scalar_window_has_local_spare_tracks():
+    lo, hi = PN.allocated_window([10.008], ["M4", "M6"], LAYERS, 20, 0.6)
+    assert lo < 10.008 < hi and hi - lo < 0.5
+    assert S.usable_tracks(LAYERS["M4"], "M4", lo, hi) >= 2

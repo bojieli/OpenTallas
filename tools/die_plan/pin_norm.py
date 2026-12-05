@@ -112,6 +112,24 @@ def assign_existing_tracks(pins, length, edge_um):
     return result
 
 
+def allocated_window(coords, names, layers, length, pin_track_max):
+    """Small window around the actual pins with enough non-PG tracks for each bus layer."""
+    if not 0 < pin_track_max <= 1:
+        raise ValueError("pin_norm: pin_track_max must be in (0, 1]")
+    required = [(ln, math.ceil(len(coords[index::len(names)]) / pin_track_max - 1e-9))
+                for index, ln in enumerate(names)]
+    lo, hi = min(coords), max(coords)
+    step = max(layers[ln]["pitch_um"] for ln in names)
+    margin = 0.001
+    while True:
+        window = [round(max(0, lo - margin), 6), round(min(length, hi + margin), 6)]
+        if all(S.usable_tracks(layers[ln], ln, *window) >= count for ln, count in required):
+            return window
+        if window == [0, length]:
+            raise ValueError("pin_norm: bus exceeds the available face tracks")
+        margin += step
+
+
 def normalise_face(pins, length, layers, edge_um, used=None):
     """pins: [dict(key, layer, now, target or None)] of ONE face -> {key: coordinate}.  Seam pins are placed first (in
     target order), then the rest at their present place or the nearest free track."""
@@ -225,9 +243,9 @@ def normalise_type(raw, tn, root, edge_um=0.5, tracks=None, preserve_density=Fal
         b["pin_um"] = cs
         envelope = [round(min(cs) - 0.001, 6), round(max(cs) + 0.001, 6)]
         if preserve_density:
-            # Keep the bus routing allocation when core alignment clusters its bits.
-            lo, hi = sorted(b["window_um"])
-            envelope = [min(lo, envelope[0]), max(hi, envelope[1])]
+            face, names, _count = buses[name]
+            envelope = allocated_window(cs, names, P.layers, h if face in "EW" else w,
+                                        P.budgets["pin_track_max"])
         b["window_um"] = envelope
         report["buses"][name] = dict(face=buses[name][0], pins=len(cs))
     return new, report
