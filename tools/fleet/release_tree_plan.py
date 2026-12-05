@@ -1752,7 +1752,17 @@ def save_ledger(led, path=None):
     tmp = q.with_suffix('.tmp'); tmp.write_text(json.dumps(led, indent=1, sort_keys=True)); os.replace(tmp, q)
 
 
-def digest_keep(die, blocks, signed, ledger, live, plan_sha=None, now=None):
+def sibling_signed(k, ks, tm):
+    """GATE-HOLES 12-05: the sibling type a record names when it reaches plan type k only through the module k shares
+    with it, else None.  sle_fe_v2 (36 buses) counted on three dp_sle_fe_v3 (9 buses) databases, and cbf_q01_s2 sat as
+    'signed, archive key missing' on dp_cbf_q01 records while its own route was still running.  A record that names a
+    plan type signs that type; copies of it are credited only by the dedup / inherit rows.  A record that names no
+    plan type (run name = module) still credits every type of the module, as before."""
+    if k in ks: return None
+    return next((s for s, m in sorted(tm.items()) if s != k and m == tm.get(k) and s in ks), None)
+
+
+def digest_keep(die, blocks, signed, ledger, live, plan_sha=None, now=None, denied=None):
     """blocks {type: digest} of the counted plan; signed {type: [refs]} (name-matched, mutated: kept types added);
     ledger {die: {digest: {type, refs, plan_sha, ts}}} (mutated: this plan's counted types recorded); live = the
     '<host>:<path>' / path heads of every counted record in this refresh.  -> {type: why} for the kept types."""
@@ -1762,7 +1772,7 @@ def digest_keep(die, blocks, signed, ledger, live, plan_sha=None, now=None):
         if t in signed: continue
         e = L.get(b)
         if not e or not e.get('refs'): continue
-        refs = [r for r in e['refs'] if r.split(' ', 1)[0] in live]
+        refs = [r for r in e['refs'] if r.split(' ', 1)[0] in live and r.split(' ', 1)[0] not in (denied or {}).get(t, ())]
         if not refs: continue
         why = 'block %s unchanged: counted as %s in plan %s' % (b[:12], e.get('type'), e.get('plan_sha'))
         signed[t] = [r.split(DIGEST_TAG, 1)[0] + DIGEST_TAG + why for r in refs]
@@ -2095,6 +2105,7 @@ def refresh(log=lambda *a: None, old=None):
             ent['plan_types'] = tm   # carry_unreachable: a carried type must still be in the plan
             st, sc, ut, uc = {}, {}, {}, {}
             core_recs = {}
+            denied = {}                                 # type -> {ref head} refused by sibling_signed
             for r_ in recs:
                 ks = rec_keys(r_)
                 ref = r_['scan_host'] + ':' + r_['path'] if r_['scan_host'] != 'origin/main' else r_['path']
@@ -2116,6 +2127,9 @@ def refresh(log=lambda *a: None, old=None):
                 T, C = st, sc
                 for k, m in tm.items():
                     if k in ks or m in ks:
+                        if sibling_signed(k, ks, tm):
+                            denied.setdefault(k, set()).add(ref.split(' ', 1)[0])
+                            continue
                         why = name_retired(r_, ent['die'], names, (k, m))
                         if why: res['retired_records'].append(dict(r_, retired=why, retired_type=k))
                         elif k in STRAP_EVIDENCE_TYPES and strap_verdict(r_, srows):
@@ -2143,7 +2157,8 @@ def refresh(log=lambda *a: None, old=None):
             ent['signed_types'] = st; ent['signed_cores'] = sc
             if ent.get('type_blocks'):
                 try:
-                    ent['digest_kept'] = digest_keep(ent['die'], ent.pop('type_blocks'), st, ledger, live, ent.get('plan_sha'))
+                    ent['digest_kept'] = digest_keep(ent['die'], ent.pop('type_blocks'), st, ledger, live, ent.get('plan_sha'),
+                                                     denied=denied)
                     for k in ent['digest_kept']: ut.pop(k, None)
                 except Exception as e:
                     errs.append('DIGEST-KEEP %s: %s' % (d, e))
