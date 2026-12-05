@@ -452,6 +452,10 @@ def test_standalone_preflight_distinguishes_macro_geometry_coverage(kit, tmp_pat
     }
     assert not (kit / "preflight.json").exists()
 
+    (kit / "kit_plan.json").write_bytes(given.read_bytes())
+    _, packaged, _ = preflight("packaged")
+    assert packaged["macro_geometry"]["verdict"] == "FINDINGS"
+
     clean_rc, clean, _ = preflight("directory", "--plan-dir", str(pd))
     assert clean_rc == rc and clean["issues"] == skipped["issues"]
     assert clean["macro_geometry"]["verdict"] == "PASS"
@@ -466,6 +470,7 @@ def test_standalone_preflight_distinguishes_macro_geometry_coverage(kit, tmp_pat
     assert "KIT_MACRO_GEOMETRY FINDINGS" in log
     assert "column 0 x[4.32,24.32]" in scoped["contract_advisory"]["macro_channels"]["errors"][0]
 
+    (kit / "kit_plan.json").write_bytes((pd / "die_plan.json").read_bytes())
     monkeypatch.setenv("OT_LAUNCH_PLAN", str(given))
     _, env, _ = preflight("env")
     assert env["macro_geometry"] == scoped["macro_geometry"]

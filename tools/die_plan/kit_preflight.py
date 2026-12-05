@@ -809,6 +809,8 @@ def main(argv=None):
     args = ap.parse_args(argv)
     # Keep an existing --plan-dir authoritative unless the caller names an exact --plan.
     plan = args.plan or (os.environ.get('OT_LAUNCH_PLAN') if not args.plan_dir else None)
+    if not plan and not args.plan_dir and (args.kit / 'kit_plan.json').is_file():
+        plan = args.kit / 'kit_plan.json'
     record = check(args.kit, args.plan_dir, args.contract, plan=plan)
     if not args.no_emit:
         # latest verdict beside freeze.json (timestamped --out receipts stay immutable)
@@ -851,11 +853,11 @@ def main(argv=None):
         import launch_gates
     except ImportError:
         launch_gates = None
-    gate_lines = launch_gates.lines(args.kit, args.plan) if launch_gates else ['SKIP LAUNCH-GATES no-module']
+    gate_lines = launch_gates.lines(args.kit, plan) if launch_gates else ['SKIP LAUNCH-GATES no-module']
     # FP-CONVERGE-S81 (COORD FLOW-0930 S-08): SEAT-ORIENT from the PLAN (no kit seats needed), guarded import, report-only like the rest
     try:
         import seat_resite
-        gate_lines = list(gate_lines) + seat_resite.orient_lines(args.kit, args.plan)
+        gate_lines = list(gate_lines) + seat_resite.orient_lines(args.kit, plan)
     except ImportError:
         pass
     for line in gate_lines:
