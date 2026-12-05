@@ -14,6 +14,49 @@ PIN = re.compile(r"place_pin -pin_name \{([^}]+)\} -layer (\w+) -location \{(\S+
 BIT = re.compile(r"rs0_p\[(\d+)\]")
 
 
+def segment_windows(plan, port, origin_y, actual):
+    # Consecutive unchanged high bits use a common two-layer window. Reserve at
+    # least two off-PG tracks per occupied layer without sharing windows.
+    groups = []
+    bit = 0
+    while bit < len(actual):
+        if bit >= 110 and bit % 2 == 0:
+            groups.append([bit, bit + 1])
+            bit += 2
+        else:
+            groups.append([bit])
+            bit += 1
+    windows = {}
+    previous_high = -1
+    for group in sorted(groups, key=lambda g: min(actual[b] for b in g)):
+        sites = {b: round(origin_y * 1000) + actual[b] for b in group}
+        low, high = min(sites.values()), max(sites.values())
+        occupied_layers = {port["layers"][b % len(port["layers"])] for b in group}
+        best = None
+        for lower in range(low - 150, low + 1):
+            if lower <= previous_high:
+                continue
+            for upper in range(high, high + 151):
+                if best is not None and upper >= best[1]:
+                    break
+                mid = (lower + upper) / 2
+                # For these legal sites the immediately adjacent track sets
+                # bound the search. Verify the actual choice with pin_positions.
+                if any(abs(mid - y) > 32 for y in sites.values()):
+                    continue
+                window = [lower / 1000, upper / 1000]
+                if any(schema.usable_tracks(plan.layers[l], l, *window) < 2 for l in occupied_layers):
+                    continue
+                assigned = schema._window_pins(port, plan.layers, window, group)
+                if all(round(y * 1000) == sites[b] for b, _, y in assigned):
+                    best = (lower, upper)
+        if best is None:
+            raise ValueError(f"No disjoint window for {group}")
+        previous_high = best[1]
+        windows[group[0]] = dict(pins=len(group), window_um=[v / 1000 for v in best])
+    return [windows[i] for i in sorted(windows)]
+
+
 def main(root):
     raw = json.loads((root / 'kit_plan.json').read_text())
     plan = schema.Plan(raw)
@@ -79,11 +122,14 @@ def main(root):
         bit = int(BIT.search(line)[1])
         actual[bit] = round(float(line.split()[-2]) * 1000)
     port = next(port for port in raw['ports'] if port['id'] == 'L13_0')
-    port['segments'] = [dict(pins=1, window_um=[round(origin_y + actual[i] / 1000 + d, 6) for d in (-0.002, 0.002)]) for i in range(124)]
-    port['window_um'] = [min(v['window_um'][0] for v in port['segments']), max(v['window_um'][1] for v in port['segments'])]
+    segments = segment_windows(plan, port, origin_y, actual)
+    port["segments"] = segments
+    port["window_um"] = [min(v["window_um"][0] for v in segments),
+                         max(v["window_um"][1] for v in segments)]
     for endpoint in ("src", "dst"):
         part = plan.parts[port[endpoint]["part"]]
-        bus = next(b for b in raw["partition_types"][part["type"]]["buses"] if b["name"] == port[endpoint]["bus"])
+        buses = raw["partition_types"][part["type"]]["buses"]
+        bus = next(b for b in buses if b["name"] == port[endpoint]["bus"])
         assert part["orient"] == "R0"
         bus["window_um"] = [round(v - origin_y, 6) for v in port["window_um"]]
     raw['die']['period_ps'] = 6000

@@ -35,8 +35,7 @@ def summarize(arcs):
 def verify(root):
     results = {}
     seam = {}
-    for side, suffix, group in (("R", "1204213520", "u_bin_i_rs0_p"),
-                                ("H", "1204213514", "u_bout_o_rs0_p")):
+    for side, group in (("R", "u_bin_i_rs0_p"), ("H", "u_bout_o_rs0_p")):
         original = root / side / "before.tsv"
         saved = root / side / "seated.tsv"
         old, new = pins(original), pins(saved)

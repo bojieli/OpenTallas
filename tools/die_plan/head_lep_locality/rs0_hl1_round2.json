@@ -22,7 +22,19 @@
           "hold": 10.063505624624053
         }
       },
-      "plan_pin_check": "PLAN_PIN_MATCH R 9196 2e853aa6660cc64dd4a834a0e89f3aeef8792c9f435941c84a5a58afb240407a"
+      "plan_pin_check": "PLAN_PIN_MATCH R 9196 2e853aa6660cc64dd4a834a0e89f3aeef8792c9f435941c84a5a58afb240407a",
+      "cell_cost": {
+        "basis": "placed std-cell bbox sum, before and after",
+        "cell_count": [
+          121120,
+          126799
+        ],
+        "area_um2": [
+          18473.764,
+          19072.565
+        ],
+        "sequential_both": 30018
+      }
     },
     "H": {
       "checkpoint": "epyc10:/dev/shm/CODEX-E/r2/H/dualpad.pad.odb",
@@ -36,7 +48,55 @@
           "hold": 4.20713465747668
         }
       },
-      "plan_pin_check": "PLAN_PIN_MATCH H 9368 feae500d9ee3bdbdc72f5caa0c63ce574fd9eb732a1f1d5ded5e890379888190"
+      "plan_pin_check": "PLAN_PIN_MATCH H 9368 feae500d9ee3bdbdc72f5caa0c63ce574fd9eb732a1f1d5ded5e890379888190",
+      "cell_cost": {
+        "basis": "placed std-cell bbox sum, before and after",
+        "cell_count": [
+          299133,
+          343602
+        ],
+        "area_um2": [
+          57902.691,
+          62456.098
+        ],
+        "sequential_both": 59616
+      }
+    }
+  },
+  "geometry_same_stage": {
+    "R": {
+      "pins": 124,
+      "moved": 110,
+      "before": {
+        "arcs": 2233,
+        "max_um": 1007.424,
+        "over_405": 1552,
+        "over_580": 964
+      },
+      "after": {
+        "arcs": 2233,
+        "max_um": 588.438,
+        "over_405": 114,
+        "over_580": 11
+      },
+      "saved_sha256": "0b9432e6fe7ef19563afc7e19915ac1dd31dd686c368f23fd357410d35a9546b"
+    },
+    "H": {
+      "pins": 124,
+      "moved": 110,
+      "before": {
+        "arcs": 110,
+        "max_um": 702.27,
+        "over_405": 65,
+        "over_580": 30
+      },
+      "after": {
+        "arcs": 110,
+        "max_um": 608.526,
+        "over_405": 5,
+        "over_580": 1
+      },
+      "saved_sha256": "8aa33f06666fbc7aec4f6c47cf515eee57d5e20aa14dd908006819cc0d71d5de"
     }
   }
 }
