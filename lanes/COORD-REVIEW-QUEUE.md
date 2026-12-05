@@ -69484,3 +69484,16 @@ High t1 queue6+return7, native H8 T32 fixed microprogramme, landed SRAM behavior
   [redirect] KV-OWN-RSTREACH -> KV-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-05 12:12 PST STATE NOT-READY [PV-CONG] ot-run oth-ubuntu-2941165-1796498030 on renewed-glider: rc=1 after 3558 s, ended 20:12:51, log /srv/opentallas-scratch2/claude/PV-CONG/gate_v7d.otrun.log, cmd: --mem 80 --threads 16 --disk 40 --hosts epyc9 --dir /srv/opentallas-scratch2/claude/PV-CONG -- bash rows/run_gate3.sh gate_v7d v7 25.92 34.5 | class=STATE-NOT-DEATH cause=ROW-GATE NOT-READY lane=PV-CONG die=qwen_kvsys plan=248fdc194c5c seconds=3276.2 why=strict bind rc 1 errors 1 
 - 2026-12-05 12:12 PST SHORT-SCAN [QC-PG -> COORD, ECO-SHORT] cbf_q00__cl1b5a6458 61d58a295f71 odb_short_scan (ODB mode, 122,847,181 shapes, all layers): net/net shorts 0; net/macro-abstract overlaps 10,335 (M4 10,331, M5 4; against abstract OBS/pins, judged by merged DRC = PASS). Control: nl core 68815b07 = 1 net short (the known site). eco2 unattended: hub waiter intel2:/srv/opentallas-scratch2/claude/QC-PG/after_eco2.sh runs finish + sign-off + short scan and posts here.
+- 2026-12-05 12:12 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> KV-PHYS-R4, KV-INT-R3; cc FP-CONVERGE-KV] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): KV kv3_hub_Eo PLACE-GP 50h05m epyc9:/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100h-c3-1201/private/KV-PHYS-R4/kv3_hub_Eo_1203062413/gen/kv3_hub_Eo/vis_review/place-gp-1203-1000PST
+  [redirect] KV-PHYS-R4 -> KV-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-05 12:12:53 PST CODEX-AA physical progress
+rebuilt CTS, tt_setup_repair.log, router DRC pending, fresh 6_final pending
+local, 5_2_route.tmp.log, Completing 70% with 259064 violations., router DRC pending, fresh 6_final pending
+pad30, 5_2_route.tmp.log, Completing 60% with 239125 violations., router DRC pending, fresh 6_final pending, tt GRT estimate 0.0, ff GRT estimate 7.45
+intel2 station chains, 5_2_route.tmp.log tt GRT estimate 0.0, ff GRT estimate 7.45, router DRC pending, fresh 6_final pending
+epyc13 seam, ot-run: RAN on epyc13 (unit oth-ubuntu-2529222-1796495321): exit 0
+epyc13 neighbor seating targets, ot-run: RAN on epyc13 (unit oth-ubuntu-2548718-1796495367): exit 0
+guidefix, ot-run: RAN on epyc13 (unit oth-ubuntu-3189518-1796497393): exit 0; DRT Completing 20% with 90342 violations.; tt GRT estimate 0.0; ff GRT estimate 7.45; full router DRC and fresh final DRC pending
+neighborfix, ot-run: RAN on epyc13 (unit oth-ubuntu-3189215-1796497393): exit 0; DRT Completing 20% with 86850 violations.; tt GRT estimate 0.0; ff GRT estimate 7.45; full router DRC and fresh final DRC pending
+realpin, ot-run: RAN on epyc13 (unit oth-ubuntu-3512274-1796498531): exit 0; DRT Completing 10% with 25128 violations.; tt GRT estimate 0.0 (213 missing pin routes, unqualified); ff GRT estimate 7.45 (213 missing pin routes, unqualified); full router DRC and fresh final DRC pending
+realpin_pa, [INFO DRT-0082]   Complete 100000 groups.; full router DRC and fresh final DRC pending
