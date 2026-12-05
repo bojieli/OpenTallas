@@ -1,0 +1,128 @@
+SVCLOW_IMG dir=/srv/opentallas-scratch2/claude/CODEX-AJ/image/pio_early nq=818 T=128 jW=94 jE=84 go=1555 pv_frame=1779 exp_pv0=2324 exp_done=3358 hbm=2096 seed=1
+LXCFG lane_on 1
+WD cyc=0 idle=0 sig=0 sxf=0000000000000000 lf=0000000000000000
+WD cyc=500 idle=0 sig=1573 sxf=0000000000000000 lf=0000000000000000
+WD cyc=1000 idle=349 sig=2166 sxf=0000000000000000 lf=0000000000000000
+WD cyc=1500 idle=0 sig=2372 sxf=0000000000000000 lf=0000000000000000
+P MISMATCH root beat row 0 head 0 got 00000000 exp 3e470000
+P MISMATCH root beat row 0 head 1 got 00000000 exp 3e890000
+P MISMATCH root beat row 0 head 2 got 00000000 exp 3ef50000
+P MISMATCH root beat row 0 head 3 got 00000000 exp 3e670000
+P MISMATCH root beat row 0 head 4 got 00000000 exp 3e030000
+P MISMATCH root beat row 0 head 5 got 00000000 exp 3f210000
+P MISMATCH root beat row 0 head 6 got 00000000 exp 3e2a0000
+SVCEDGE EXP slice=8 cyc=1917 a=2
+SVCEDGE EXP slice=12 cyc=1917 a=1
+SVCEDGE EXP slice=8 cyc=1918 a=18
+SVCEDGE EXP slice=12 cyc=1918 a=17
+SVCEDGE EXP slice=8 cyc=1919 a=34
+SVCEDGE EXP slice=12 cyc=1919 a=33
+SVCEDGE EXP slice=8 cyc=1920 a=50
+SVCEDGE EXP slice=12 cyc=1920 a=49
+SVCEDGE EXP slice=8 cyc=1921 a=66
+SVCEDGE EXP slice=12 cyc=1921 a=65
+SVCEDGE EXP slice=8 cyc=1922 a=82
+SVCEDGE EXP slice=12 cyc=1922 a=81
+SVCEDGE EXP slice=8 cyc=1923 a=98
+SVCEDGE EXP slice=12 cyc=1923 a=97
+SVCEDGE EXP slice=8 cyc=1924 a=114
+SVCEDGE EXP slice=12 cyc=1924 a=113
+SVCEDGE EXP slice=10 cyc=1925 a=0
+SVCEDGE EXP slice=10 cyc=1926 a=16
+PF MISMATCH entry 11 word 1
+SVCEDGE EXP slice=10 cyc=1927 a=32
+PF MISMATCH entry 11 word 2
+SVCEDGE EXP slice=10 cyc=1928 a=48
+PF MISMATCH entry 11 word 3
+SVCEDGE EXP slice=2 cyc=1929 a=15
+SVCEDGE EXP slice=10 cyc=1929 a=64
+PF MISMATCH entry 11 word 4
+SVCEDGE EXP slice=2 cyc=1930 a=31
+SVCEDGE EXP slice=9 cyc=1930 a=3
+SVCEDGE EXP slice=10 cyc=1930 a=80
+PF MISMATCH entry 11 word 5
+SVCEDGE EXP slice=1 cyc=1931 a=13
+SVCEDGE EXP slice=2 cyc=1931 a=47
+SVCEDGE EXP slice=9 cyc=1931 a=19
+SVCEDGE EXP slice=10 cyc=1931 a=96
+PF MISMATCH entry 11 word 6
+SVCEDGE EXP slice=1 cyc=1932 a=29
+SVCEDGE EXP slice=2 cyc=1932 a=63
+SVCEDGE EXP slice=9 cyc=1932 a=35
+SVCEDGE EXP slice=10 cyc=1932 a=112
+SVCEDGE EXP slice=14 cyc=1932 a=6
+PF MISMATCH entry 11 word 7
+SVCEDGE EXP slice=1 cyc=1933 a=45
+SVCEDGE EXP slice=2 cyc=1933 a=79
+SVCEDGE EXP slice=9 cyc=1933 a=51
+SVCEDGE EXP slice=14 cyc=1933 a=22
+SVCEDGE EXP slice=1 cyc=1934 a=61
+SVCEDGE EXP slice=2 cyc=1934 a=95
+SVCEDGE EXP slice=9 cyc=1934 a=67
+SVCEDGE EXP slice=13 cyc=1934 a=5
+SVCEDGE EXP slice=14 cyc=1934 a=38
+SVCEDGE EXP slice=1 cyc=1935 a=77
+SVCEDGE EXP slice=2 cyc=1935 a=111
+SVCEDGE EXP slice=9 cyc=1935 a=83
+SVCEDGE EXP slice=13 cyc=1935 a=21
+SVCEDGE EXP slice=14 cyc=1935 a=54
+SVCEDGE EXP slice=1 cyc=1936 a=93
+SVCEDGE EXP slice=2 cyc=1936 a=127
+SVCEDGE EXP slice=9 cyc=1936 a=99
+SVCEDGE EXP slice=13 cyc=1936 a=37
+SVCEDGE EXP slice=14 cyc=1936 a=70
+SVCEDGE EXP slice=1 cyc=1937 a=109
+SVCEDGE EXP slice=9 cyc=1937 a=115
+SVCEDGE EXP slice=13 cyc=1937 a=53
+SVCEDGE EXP slice=14 cyc=1937 a=86
+SVCEDGE EXP slice=1 cyc=1938 a=125
+SVCEDGE EXP slice=13 cyc=1938 a=69
+SVCEDGE EXP slice=14 cyc=1938 a=102
+SVCEDGE EXP slice=13 cyc=1939 a=85
+SVCEDGE EXP slice=14 cyc=1939 a=118
+SVCEDGE EXP slice=13 cyc=1940 a=101
+SVCEDGE EXP slice=13 cyc=1941 a=117
+WD cyc=2000 idle=29 sig=6188 sxf=0000000000000000 lf=1111111111111111
+PV MISMATCH entry 5 tile 8 dim 256 head 0 got 00000000 f0 exp 3f2d3118 f0
+PV MISMATCH entry 5 tile 8 dim 256 head 1 got 00000000 f0 exp be74a5a0 f0
+PV MISMATCH entry 5 tile 8 dim 256 head 2 got 00000000 f0 exp bdf8c300 f0
+PV MISMATCH entry 5 tile 8 dim 256 head 3 got 00000000 f0 exp 3d628500 f0
+PV MISMATCH entry 5 tile 8 dim 256 head 4 got 00000000 f0 exp bea30da0 f0
+PV MISMATCH entry 5 tile 8 dim 256 head 5 got 00000000 f0 exp bdd461a0 f0
+PV MISMATCH entry 5 tile 8 dim 256 head 6 got 00000000 f0 exp bed10450 f0
+WD cyc=2500 idle=0 sig=11020 sxf=0000000000000000 lf=1111111111111111
+SO MISMATCH slice 4 head 8 row 0 a 204 m ff st 224
+SO MISMATCH slice 4 head 8 row 1 a 20c m ff st 224
+SO MISMATCH slice 4 head 8 row 2 a 214 m ff st 224
+SO MISMATCH slice 4 head 8 row 3 a 21c m ff st 224
+SO MISMATCH slice 4 head 8 row 4 a 224 m ff st 224
+SO MISMATCH slice 4 head 8 row 5 a 22c m ff st 224
+SO MISMATCH slice 4 head 8 row 6 a 234 m ff st 224
+WD cyc=3000 idle=0 sig=15333 sxf=0000000000000000 lf=1111111111111111
+WD cyc=3500 idle=126 sig=15746 sxf=0000000000000000 lf=1111111111111111
+WD cyc=4000 idle=626 sig=15746 sxf=0000000000000000 lf=1111111111111111
+WD cyc=4500 idle=1126 sig=15746 sxf=0000000000000000 lf=1111111111111111
+WD cyc=5000 idle=1626 sig=15746 sxf=0000000000000000 lf=1111111111111111
+WD cyc=5500 idle=2126 sig=15746 sxf=0000000000000000 lf=1111111111111111
+FAIL: watchdog cyc=5874 idle=2500 max_idle=2500 qi=818 n_done=0/0
+SXF mask_sid15_to_0=0000000000000000 lf_mask=1111111111111111 cyc=5874
+SXF sid=00 sx_fault=0 first_cyc=-1 slice_fault=1 a_fc=00000000
+SXF sid=01 sx_fault=0 first_cyc=-1 slice_fault=1 a_fc=00000000
+SXF sid=02 sx_fault=0 first_cyc=-1 slice_fault=1 a_fc=00000000
+SXF sid=03 sx_fault=0 first_cyc=-1 slice_fault=1 a_fc=00000000
+SXF sid=04 sx_fault=0 first_cyc=-1 slice_fault=1 a_fc=00000000
+SXF sid=05 sx_fault=0 first_cyc=-1 slice_fault=1 a_fc=00000000
+SXF sid=06 sx_fault=0 first_cyc=-1 slice_fault=1 a_fc=00000000
+SXF sid=07 sx_fault=0 first_cyc=-1 slice_fault=1 a_fc=00000000
+SXF sid=08 sx_fault=0 first_cyc=-1 slice_fault=1 a_fc=00000000
+SXF sid=09 sx_fault=0 first_cyc=-1 slice_fault=1 a_fc=00000000
+SXF sid=10 sx_fault=0 first_cyc=-1 slice_fault=1 a_fc=00000000
+SXF sid=11 sx_fault=0 first_cyc=-1 slice_fault=1 a_fc=00000000
+SXF sid=12 sx_fault=0 first_cyc=-1 slice_fault=1 a_fc=00000000
+SXF sid=13 sx_fault=0 first_cyc=-1 slice_fault=1 a_fc=00000000
+SXF sid=14 sx_fault=0 first_cyc=-1 slice_fault=1 a_fc=00000000
+SXF sid=15 sx_fault=0 first_cyc=-1 slice_fault=1 a_fc=00000000
+SXF golden sc_chk=2048 sc_err=0 ord_err=0 se_chk=1648 se_err=0 pv_chk=8192 pv_err=8192
+[5875000] %Fatal: tb_svc_lower.sv:291: Assertion failed in tb_svc_lower: FAIL: watchdog
+%Error: /srv/opentallas-scratch2/claude/SVC-SCHED/BENCH/gen/lx_fix/tb_svc_lower.sv:291: Verilog $stop
+Aborting...

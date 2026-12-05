@@ -80,5 +80,27 @@
     "pv_errors": 8192,
     "pv_checked": 8192,
     "watchdog_cycle": 5678
+  },
+  "replication": {
+    "seed": 2,
+    "cycles": 3680,
+    "score_values_exact": 2048,
+    "se_values_exact": 2048,
+    "pv_values_exact": 8192,
+    "words": 640,
+    "faults": 0,
+    "sha256": "ff28c798dda7aeb1538a2136d7a407b88884da4396b115df4a9e4d38642328b8"
+  },
+  "early_pio_control": {
+    "seed": 1,
+    "pio_nominal": 374,
+    "pio_mutant": 224,
+    "watchdog_cycle": 5874,
+    "pv_errors": 8192,
+    "pv_checked": 8192,
+    "score_errors": 0,
+    "se_checked_before_watchdog": 1648,
+    "se_errors": 0,
+    "sha256": "80c36107a1f58dfa210fd50b546f680436071ae21fa977334a7bd3444d9fea33"
   }
 }
