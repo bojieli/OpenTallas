@@ -1,0 +1,53 @@
+{
+  "type": "ot_s81sl_leaf__t74",
+  "flow": "geometry-only (no SDC loaded); release period 833 ps",
+  "case": "partial",
+  "iterations_completed": 10,
+  "wirelength_um": 11564002,
+  "routed_nets": 250612,
+  "global_route_elapsed": "00:30:45",
+  "resource": 197059749,
+  "demand": 19513064,
+  "layer_overflow": 726,
+  "log_sha256": "25671e803c8bac4d787939414123cf5211e21766de6ff82d0206f8ef8fee048b",
+  "channels_measured": 51,
+  "max_window": 0.9039681311881188,
+  "max_cut": 0.9452351485148515,
+  "channels_at_or_above_0p9": [
+    {
+      "a": "u_bound.u_u_lf4_u_vp_u_b0",
+      "b": "u_bound.u_u_lf4_u_vn_u_b",
+      "axis": "H",
+      "x0": 717.228,
+      "x1": 886.596,
+      "y0": 103.668,
+      "y1": 146.916,
+      "gap": 43.24799999999999,
+      "overlap": 169.36800000000005,
+      "peak_window_util": 0.9039681311881188,
+      "window_demand": 257103.0,
+      "window_capacity": 284416.0,
+      "start_um": 782.325,
+      "peak_cut_util": 0.9452351485148515,
+      "cut_count": 297,
+      "window_cut_count": 88
+    }
+  ],
+  "west_2d_deficit": 16,
+  "total_2d_deficit": 31,
+  "placement_selection": [
+    430,
+    434,
+    456,
+    461,
+    484,
+    525,
+    536,
+    537,
+    538,
+    548,
+    565,
+    583,
+    587
+  ]
+}
