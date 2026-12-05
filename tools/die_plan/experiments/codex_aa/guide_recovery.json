@@ -1,0 +1,46 @@
+{
+  "row": "col_h9_r0_p5__t1__pvee6f8140",
+  "clock_period_ps": 833,
+  "source_host": "epyc13",
+  "root": "/dev/shm/CODEX-AA",
+  "seam_before_guide_clear": "grt::GlobalRouter::mergeSegments signal 11 during global-route parasitic estimation in both corners",
+  "original_abutted_guideless": 823,
+  "new_abutted_with_stale_guides": 419,
+  "matched_cleared_net_list_sha256": "8344d0466aaef451bc14ebf3ac30db96e096cec28d294a0e729aaf1c22ba3a0a",
+  "neighbor_cells_moved": 1692,
+  "neighbor_flops_moved": 549,
+  "neighbor_mean_manhattan_displacement_um": 37.035,
+  "neighbor_max_manhattan_displacement_um": 53.73,
+  "neighbor_targets_sha256": "a6dfa338765a8dee859ce574045c6ab40d87f1f32f5c55bd7cfabc0c7001bc07",
+  "neighbor_moves_sha256": "6299470705a739cc364e37fa442115abe7689e5d1a5419fc681ddb87640d6c33",
+  "candidates": {
+    "guidefix": {
+      "odb_sha256": "5aa3730590abbfd7e78ee433ab14b537082791f55b7fce30675857800691c7d1",
+      "guide_sha256": "fcc29166373d778f7045cbf31c72fd71d1906846a0319923d9ae6f9447e65594",
+      "global_route_estimates": {
+        "TT": {
+          "setup_est_ps": 0.0,
+          "hold_est_ps": -25.16
+        },
+        "FF": {
+          "setup_est_ps": 73.12,
+          "hold_est_ps": 7.45
+        }
+      }
+    },
+    "neighborfix": {
+      "odb_sha256": "f75ecdc5d65713278c02dec922fd4954f011511b9bd1934843f2a6749188cbf1",
+      "guide_sha256": "c278f881f50edbd3c8b9a631cf788caa229ff9f7804e4ed3cf9d3222d4104aeb",
+      "global_route_estimates": {
+        "TT": {
+          "setup_est_ps": 0.0,
+          "hold_est_ps": -25.16
+        },
+        "FF": {
+          "setup_est_ps": 73.12,
+          "hold_est_ps": 7.45
+        }
+      }
+    }
+  }
+}
