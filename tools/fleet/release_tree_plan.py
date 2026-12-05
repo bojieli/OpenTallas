@@ -597,6 +597,8 @@ def dnc_rows(path=None):
     indexed = (_mdrc_index_held(path or COUNT_DNC)
                if any(l.startswith('INDEX:') and 'KNOWN-DEFECT[C-MERGED-DRC]' in l for l in lines) else {})
     out = []
+    try: gate = _mdrc_gate()
+    except Exception: gate = None                          # noqa: BLE001 - holds then match by host + path only, as before
     for ln in lines:
         if not ln.strip() or ln.startswith('#'): continue
         f = [x.strip() for x in ln.split('\t')]
@@ -606,6 +608,8 @@ def dnc_rows(path=None):
             if st == 'HOLD' and 'KNOWN-DEFECT[C-MERGED-DRC]' in ln and (h + ':' + d.rstrip('/') + '/') in sup:
                 st = 'CLEARED-SUPERSEDED'          # newer merged-DRC PASS of the same record(s); the row itself stays
             out.append(dict(host=h, dir=d.rstrip('/') + '/', state=st, reason=f[2] if len(f) > 2 else '', date=f[3] if len(f) > 3 else ''))
+            if st == 'HOLD' and gate is not None:      # ECO-SHORT 12-05: the record id (and, for geometry defects, the database) the row names
+                out[-1]['rec_ids'], out[-1]['odb_ids'] = gate.hold_ids(out[-1]['reason'])
             if h == 'INDEX' and 'KNOWN-DEFECT[C-MERGED-DRC]' in ln:
                 out[-1]['ids'] = indexed.get(h + ':' + d.rstrip('/') + '/', set())
     return out
@@ -617,7 +621,16 @@ def dnc_hit(r, rows):
             return row
         if row['state'] == 'HOLD' and row['host'] == r.get('scan_host') and any(str(r.get(a) or '').startswith(row['dir']) for a in ('path', 'routed_db')):
             return row
+        # ECO-SHORT 12-05 (COORD): a copy of the held record anywhere (record id), and for a geometry defect every record of the same
+        # database bytes (ODB sha); merged_drc_gate.hold_ids says which rows name what
+        if row['state'] == 'HOLD' and (_id_match(r.get('store_id'), row.get('rec_ids')) or _id_match(r.get('odb_sha'), row.get('odb_ids'))):
+            return row
     return None
+
+
+def _id_match(value, prefixes):
+    value = str(value or '')
+    return len(value) >= 12 and any(value.startswith(p) for p in (prefixes or ()))
 
 
 # STRAP-EVIDENCE-COUNT 11-24 (COORD after FABLE-FLOW 137fc4da1186 / FABLE-RC-ALL 00:39): for hd_lep0N and hd_lep0N_w the bind tie audit is the
