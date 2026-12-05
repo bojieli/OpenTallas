@@ -14,3 +14,14 @@ for key,val in [('scanned instances',226744),('stdCellPinNoAp',0),('macroNoAp',0
 assert 'Complete 13815 pins.' in pa and 'CODEX_PIN_ACCESS_COMPLETED' in pa and 'exit 0' in pa and 'DRT-0073' not in pa
 assert 'PRE_TT_REBIND_PASS 226823 5382' in (p/'checkpoint_rebind.log').read_text()
 print('PASS: exact armC source conductor correspondence, independent merged GDS and full-column pin access')
+view=(p/'live_rebind/validate.job').read_text()
+for side in 'ew':
+    for mode in ('min','max'):
+        sides=[re.search(fr'^CODEX_SEAM_MODEL {when} {side} {mode} (\S+) (\S+) ([\d.]+)$',view,re.M) for when in ('before','after')]
+        assert sides[0].groups()[:2]==sides[1].groups()[:2]
+        assert abs(float(sides[0][3])-float(sides[1][3]))<1
+assert 'GRT_PROBE_COMPLETE' in view and 'exit 0' in view
+grt=(p/'grt_ready_v4/run.job').read_text()
+assert re.search(r'^Total\s+[\d ]+[\d.]+%\s+1 /\s*11 / 1264$',grt,re.M)
+assert 'Routed nets: 133451' in grt and 'GRT_PROBE_COMPLETE' in grt
+print('PASS: native STA around physical-master replacement and GRT of the PA-qualified view')

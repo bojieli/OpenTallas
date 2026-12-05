@@ -1,0 +1,151 @@
+ot-run: DRAIN: epyc13 DRAINING (86 of 100000 GB scratch free): --dir /dev/shm/CODEX-O already holds data there, the job may run there
+ot-run: epyc13         admits   196 GB (avail 393, reserve 0, fresh 0, peak 112, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 191/96 running 36 disk 444 GB 
+ot-run: -> epyc13
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch3/claude/rt-data/193e964c8e2d (current; TOOLSTALE reference for the whole run)
+ot-heavy: request 28G is charged 6G (SIMPLE_PEAK: MemAvailable 393 - 48 headroom - 149 expected growth of 35 running [stage peaks 149 GB over 31 build procs] (x0) - 8 unstarted = 188 GB vs expected peak 6 GB of class 'validate.py' (p90 of its completed runs, else the request), admissible 188 GB); the cap stays 28G
+ot-heavy: admitted on mighty-parakeet as oth-ubuntu-1917983-1796507997 after 1 s
+OpenROAD 26Q3-1510-g6cb3f2b704 
+Features included (+) or not (-): +GPU +GUI +Python
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+[INFO ORD-0030] Using 6 thread(s).
+OT_NOMCAP r708 replaced 0 stock INVBUF/SEQ libraries from /nomcap
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120.lib.gz line 13178, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120.lib.gz line 13211, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120.lib.gz line 13244, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120.lib.gz line 13277, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120.lib.gz line 13310, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120.lib.gz line 13343, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120.lib.gz line 13376, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120.lib.gz line 14772, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120.lib.gz line 14805, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120.lib.gz line 14838, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_LVT_TT_nldm_211120.lib.gz line 13178, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_LVT_TT_nldm_211120.lib.gz line 13211, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_LVT_TT_nldm_211120.lib.gz line 13244, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_LVT_TT_nldm_211120.lib.gz line 13277, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_LVT_TT_nldm_211120.lib.gz line 13310, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_LVT_TT_nldm_211120.lib.gz line 13343, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_LVT_TT_nldm_211120.lib.gz line 13376, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_LVT_TT_nldm_211120.lib.gz line 14772, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_LVT_TT_nldm_211120.lib.gz line 14805, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_LVT_TT_nldm_211120.lib.gz line 14838, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_SLVT_TT_nldm_211120.lib.gz line 13178, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_SLVT_TT_nldm_211120.lib.gz line 13211, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_SLVT_TT_nldm_211120.lib.gz line 13244, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_SLVT_TT_nldm_211120.lib.gz line 13277, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_SLVT_TT_nldm_211120.lib.gz line 13310, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_SLVT_TT_nldm_211120.lib.gz line 13343, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_SLVT_TT_nldm_211120.lib.gz line 13376, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_SLVT_TT_nldm_211120.lib.gz line 14772, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_SLVT_TT_nldm_211120.lib.gz line 14805, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_SLVT_TT_nldm_211120.lib.gz line 14838, timing group from output port.
+OT_TIMING_LIBS TT exact_count 31 receipt /out/libraries.json
+[WARNING STA-0450] virtual clock vclk can not be propagated.
+CODEX_SEAM_MODEL before e min u_bound.u_u_e13/c1[468] u_bound.u_u_e13e.u_view/i2x_q1[167] 123.531654
+CODEX_SEAM_MODEL before e max u_bound.u_u_e13/c1[691] u_bound.u_u_e13e.u_view/so_row[123] 416.390991
+CODEX_SEAM_MODEL before w min u_bound.u_u_e13/c0[468] u_bound.u_u_e13w.u_view/i2x_q1[167] 97.465897
+CODEX_SEAM_MODEL before w max u_bound.u_u_e13/c0[567] u_bound.u_u_e13w.u_view/ze_d[0] 464.154877
+CODEX_WING_VIEW before 19328 source ot_s81_bfwing__t1
+[INFO ODB-0227] LEF file: /replacement.lef, created 1 library cells
+CODEX_WING_VIEW promoted two actual armC instances; pins 849 each; physical material audited on M2--M7; M8 stripes 2308.
+CODEX_SEAM_MODEL after e min u_bound.u_u_e13/c1[468] u_bound.u_u_e13e.u_view/i2x_q1[167] 124.065483
+CODEX_SEAM_MODEL after e max u_bound.u_u_e13/c1[691] u_bound.u_u_e13e.u_view/so_row[123] 416.237091
+CODEX_SEAM_MODEL after w min u_bound.u_u_e13/c0[468] u_bound.u_u_e13w.u_view/i2x_q1[167] 98.100945
+CODEX_SEAM_MODEL after w max u_bound.u_u_e13/c0[567] u_bound.u_u_e13w.u_view/ze_d[0] 464.477356
+Startpoint: u_bound.u_d7_6_Y_r115/q$_DFF_P_
+            (rising edge-triggered flip-flop clocked by clk)
+Endpoint: u_bound.u_u_y_x2_8_0.u.g_rsreg.rq$_DFF_PN0__rtap_clk_t10
+          (removal check against rising-edge clock clk)
+Path Group: asynchronous
+Path Type: min
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk (rise edge)
+ 370.104  370.104   clock network delay (propagated)
+   0.000  370.104 ^ u_bound.u_d7_6_Y_r115/q$_DFF_P_/CLK (DFFHQNx1_ASAP7_75t_R)
+  59.858  429.962 v u_bound.u_d7_6_Y_r115/q$_DFF_P_/QN (DFFHQNx1_ASAP7_75t_R)
+  16.965  446.927 ^ u_bound.u_d7_6_Y_r115/_1_/Y (INVx3_ASAP7_75t_R)
+  58.389  505.316 ^ otrmv_3/Y (HB4xp67_ASAP7_75t_R)
+   0.017  505.333 ^ u_bound.u_u_y_x2_8_0.u.g_rsreg.rq$_DFF_PN0__rtap_clk_t10/RESETN (DFFASRHQNx1_ASAP7_75t_R)
+          505.333   data arrival time
+
+   0.000    0.000   clock clk (rise edge)
+ 454.939  454.939   clock network delay (propagated)
+  25.000  479.938   clock uncertainty
+   0.000  479.938   clock reconvergence pessimism
+          479.938 ^ u_bound.u_u_y_x2_8_0.u.g_rsreg.rq$_DFF_PN0__rtap_clk_t10/CLK (DFFASRHQNx1_ASAP7_75t_R)
+  30.170  510.109   library removal time
+          510.109   data required time
+-----------------------------------------------------------
+          510.109   data required time
+         -505.333   data arrival time
+-----------------------------------------------------------
+           -4.776   slack (VIOLATED)
+
+
+Startpoint: u_bound.u_u_lpl_13_r.g_chunk[20].rc[0]$_SDFFE_PN0N_
+            (rising edge-triggered flip-flop clocked by clk)
+Endpoint: u_bound.u_u_lpl_13_r.g_chunk[20].wr$_DFF_P_
+          (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: min
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk (rise edge)
+ 347.121  347.121   clock network delay (propagated)
+   0.000  347.121 ^ u_bound.u_u_lpl_13_r.g_chunk[20].rc[0]$_SDFFE_PN0N_/CLK (DFFHQNx1_ASAP7_75t_R)
+  52.598  399.719 ^ u_bound.u_u_lpl_13_r.g_chunk[20].rc[0]$_SDFFE_PN0N_/QN (DFFHQNx1_ASAP7_75t_R)
+  13.713  413.432 v _53869_/Y (NAND2x1_ASAP7_75t_R)
+  17.904  431.336 v _00464_/Y (AND3x1_ASAP7_75t_R)
+   0.024  431.359 v u_bound.u_u_lpl_13_r.g_chunk[20].wr$_DFF_P_/D (DFFHQNx1_ASAP7_75t_R)
+          431.359   data arrival time
+
+   0.000    0.000   clock clk (rise edge)
+ 450.294  450.294   clock network delay (propagated)
+  25.000  475.294   clock uncertainty
+   0.000  475.294   clock reconvergence pessimism
+          475.294 ^ u_bound.u_u_lpl_13_r.g_chunk[20].wr$_DFF_P_/CLK (DFFHQNx1_ASAP7_75t_R)
+  19.653  494.947   library hold time
+          494.947   data required time
+-----------------------------------------------------------
+          494.947   data required time
+         -431.359   data arrival time
+-----------------------------------------------------------
+          -63.588   slack (VIOLATED)
+
+
+Startpoint: u_bound.u_rrl_46/q$_DFF_P_
+            (rising edge-triggered flip-flop clocked by clk)
+Endpoint: rst_o_3[0] (output port clocked by vclk)
+Path Group: vclk
+Path Type: min
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk (rise edge)
+ 338.659  338.659   clock network delay (propagated)
+   0.000  338.659 ^ u_bound.u_rrl_46/q$_DFF_P_/CLK (DFFHQNx1_ASAP7_75t_R)
+  64.235  402.894 ^ u_bound.u_rrl_46/q$_DFF_P_/QN (DFFHQNx1_ASAP7_75t_R)
+   7.139  410.033 v u_bound.u_rrl_46/_1_/Y (INVx3_ASAP7_75t_R)
+  16.481  426.514 v output13622/Y (BUFx2_ASAP7_75t_L)
+   0.024  426.538 v rst_o_3[0] (out)
+          426.538   data arrival time
+
+   0.000    0.000   clock vclk (rise edge)
+ 450.000  450.000   clock network delay (ideal)
+  12.500  462.500   inter-clock uncertainty
+   0.000  462.500   clock reconvergence pessimism
+ -11.000  451.500   output external delay
+          451.500   data required time
+-----------------------------------------------------------
+          451.500   data required time
+         -426.538   data arrival time
+-----------------------------------------------------------
+          -24.962   slack (VIOLATED)
+
+
+GRT_PROBE_COMPLETE
+ot-run: RAN on epyc13 (unit oth-ubuntu-1917983-1796507997): exit 0
