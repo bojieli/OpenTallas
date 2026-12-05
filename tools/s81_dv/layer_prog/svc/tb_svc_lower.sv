@@ -214,7 +214,8 @@ module tb_svc_lower;
     integer sed_fd = 0;                // ALLQ: every RTL SE operand row {slice, cycle, se_d 512} -> IMG/se_dump_s<seed>.hex
     initial begin #2; if (ALLQ != 0) begin pvd_fd = $fopen($sformatf("%0s/pv_dump_s%0d.hex", dir, seed), "w");
                                            sed_fd = $fopen($sformatf("%0s/se_dump_s%0d.hex", dir, seed), "w"); end end
-    reg [7:0] pvc [0:15]; reg [63:0] pvf [0:15];
+    // The schedule fixes the column: eight five-word packets per tile, in order.
+    reg [63:0] pvf [0:15];
     integer first_rt = -1, last_rt = -1, done_c [0:1], n_done [0:1];
     integer p_first = -1, p_last = -1, p_beats = 0, p_err = 0, p_chk = 0, pf_err = 0, we_first [0:15], we_last [0:15];
     integer pf_i [0:1], pf_n [0:1], pf_c [0:1], pf_lc [0:1];
@@ -330,11 +331,11 @@ module tb_svc_lower;
                     aq_last[k] = cyc;
                     if (aq_n[k] >= 320) pv_err = pv_err + 1;
                     else if (wi == 0) begin
-                        if (!pv_d[s][512]) pv_err = pv_err + 1;
-                        pvc[s] = pv_d[s][71:64]; pvf[s] = pv_d[s][63:0];
+                        if (pv_d[s][512] !== 1'b1 || pv_d[s][71:64] !== 8'((aq_n[k] / 5) % 8)) pv_err = pv_err + 1;
+                        pvf[s] = pv_d[s][63:0];
                     end else begin
-                        if (pv_d[s][512]) pv_err = pv_err + 1;
-                        dm = 32 * t + 8 * (wi - 1) + pvc[s];
+                        if (pv_d[s][512] !== 1'b0) pv_err = pv_err + 1;
+                        dm = 32 * t + 8 * (wi - 1) + (aq_n[k] / 5) % 8;
                         for (h = 0; h < H; h = h + 1) begin
                             pv_chk = pv_chk + 1;
                             if (pv_d[s][32*h +: 32] !== pvm[dm][h*33 +: 32] || pvf[s][16 * (wi - 1) + h] !== pvm[dm][h*33 + 32]) begin
@@ -356,11 +357,11 @@ module tb_svc_lower;
                     pv_last = cyc;
                     if (pv_n >= 160) pv_err = pv_err + 1;
                     else if (wi == 0) begin
-                        if (!pv_d[s][512]) pv_err = pv_err + 1;
-                        pvc[s] = pv_d[s][71:64]; pvf[s] = pv_d[s][63:0];
+                        if (pv_d[s][512] !== 1'b1 || pv_d[s][71:64] !== 8'((pv_n / 5) % 8)) pv_err = pv_err + 1;
+                        pvf[s] = pv_d[s][63:0];
                     end else begin
-                        if (pv_d[s][512]) pv_err = pv_err + 1;
-                        dm = 32 * t + 8 * (wi - 1) + pvc[s];
+                        if (pv_d[s][512] !== 1'b0) pv_err = pv_err + 1;
+                        dm = 32 * t + 8 * (wi - 1) + (pv_n / 5) % 8;
                         for (h = 0; h < H; h = h + 1) begin
                             pv_chk = pv_chk + 1;
                             if (pv_d[s][32*h +: 32] !== pvm[dm][h*33 +: 32] || pvf[s][16 * (wi - 1) + h] !== pvm[dm][h*33 + 32]) begin
