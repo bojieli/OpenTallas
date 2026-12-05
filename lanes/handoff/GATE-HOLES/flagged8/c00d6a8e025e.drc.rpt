@@ -1,0 +1,15 @@
+violation type: Lef58EolKeepOut
+	srcs: net:clknet_leaf_67_clk_regs net:u_fcore.c_codes\[314\]
+	bbox = (10.1880, 95.6390) - (10.1880, 95.6470) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:clknet_leaf_67_clk_regs net:u_fcore.c_codes\[314\]
+	bbox = (10.1880, 95.6390) - (10.2060, 95.6470) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:clknet_leaf_67_clk_regs net:u_fcore.c_codes\[314\]
+	bbox = (10.2060, 95.6390) - (10.2060, 95.6470) on Layer M3
+violation type: Lef58SpacingEndOfLine
+	srcs: net:clknet_leaf_67_clk_regs net:u_fcore.c_codes\[314\]
+	bbox = (10.1880, 95.6390) - (10.2060, 95.6470) on Layer M3
+violation type: Metal Spacing
+	srcs: net:clknet_leaf_67_clk_regs net:u_fcore.c_codes\[314\]
+	bbox = (10.1880, 95.6390) - (10.2060, 95.6470) on Layer M3

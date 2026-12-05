@@ -1,0 +1,12 @@
+counted INDEX rows 1334 unique records 1259
+class                        s81 s81_head qwen_compute qwen_kvsys hbm total
+DB-RECHECK-CONSISTENT          7        1            0          1   0 9
+EDITED-CHECKED-ADDED-0         2        1            1          0   0 4
+KIT-DELETED-CONSISTENT        46       48          125         86  71 376
+KIT-DELETED-UNVERIFIABLE     163       85          251         23  12 534
+LIVE-KIT-UNRESOLVED            0        0            1          0   0 1
+NO-EDIT-MTIME-CONSISTENT     124       38           68         25   1 256
+NOT-A-ROUTED-DB                0        0            4          0   3 7
+RE-ROUTED-OWN-REPORT          25        7           23          2   7 64
+RECHECK-FLAGGED                0        6            1          0   1 8
+router re-check reports used 512 flagged ['673d5d49ac4b', 'd1ad21838626', '403b75137016', 'c00d6a8e025e', 'f2c8b17e1677', 'cc35cdbc276d', 'dc3638300964', 'b89c81794768', '27077f92a77f']
