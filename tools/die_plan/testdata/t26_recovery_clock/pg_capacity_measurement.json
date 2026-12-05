@@ -1,0 +1,40 @@
+{
+  "design": "ot_s81sl_leaf__t26",
+  "period_ps": 833,
+  "parasitics": "global route estimate",
+  "corners": {
+    "pg-replay": {
+      "tt": {
+        "worst_ps": -8.779422,
+        "start": "u_bound.u_lk_xd_u_vp_u_rr_rst_n_in_0_1/q$_DLATCH_N_/Q",
+        "end": "u_bound.u_u_vp_u_rr.rst_n[6]$_DFF_PN0__rtap_clk_t83/RESETN"
+      },
+      "ff": {
+        "worst_ps": -26.865398,
+        "start": "u_bound.u_u_vs/x_wd[5]",
+        "end": "u_bound.g_u_vp_driver_xwd_c_q[5]$_DFF_P_/D",
+        "negative_end_pins": 45
+      }
+    },
+    "pg-hold": {
+      "tt": {
+        "worst_ps": -8.779422,
+        "start": "u_bound.u_lk_xd_u_vp_u_rr_rst_n_in_0_1/q$_DLATCH_N_/Q",
+        "end": "u_bound.u_u_vp_u_rr.rst_n[6]$_DFF_PN0__rtap_clk_t83/RESETN"
+      },
+      "ff": {
+        "worst_ps": 0.107941,
+        "start": "u_bound.u_u_vs/sw_d[156]",
+        "end": "u_bound.g_u_cst_sw_gd_s_0_u_src_33ccdfb0f6061fa4772d_q[220]$_DFF_P_/D",
+        "negative_end_pins": 0
+      }
+    }
+  },
+  "added_d_pin_pads": 45,
+  "sliver_gcells_cut": 45199,
+  "temporary_pg_obstructions_removed": 3360,
+  "pg_terms": 783958,
+  "pg_terms_open": 0,
+  "global_wirelength_um": 10300504,
+  "routed_nets": 271219
+}
