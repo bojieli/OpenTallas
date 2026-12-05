@@ -1,0 +1,66 @@
+{
+  "stage": "3_place",
+  "frame": "TT, ideal clocks, placement parasitics",
+  "reports_sha256": {
+    "base_capture.txt": "4a13c4b0f171df18a924d4c261b7a75cc93092a784d0aaef2fff6676f9e27908",
+    "base_launch.txt": "e82eb1222b253dab2e18e5b7d79d2942b94753b3de3607a4bf20f6ff8909cccb",
+    "base_overall.txt": "0dc4392e9cb3a4b975662ddfc69a93b2a730b328f0d7155f247dda00272cc69a",
+    "eco_capture.txt": "af6e4c0ec861c6426538393ca88825b1b053ad9fde27b863c87362309a11586c",
+    "eco_launch.txt": "ef7898ff66f7fbfeda4a25048d96b754651ea29a96157847bdde6fdf00efba23",
+    "eco_overall.txt": "15cfa22b687af302b863067afec0cd2ac8e5a4fbe1b469d67879ef1aca854dcc"
+  },
+  "measurements": {
+    "base": {
+      "capture": {
+        "start": "u_bound.u_rrl_32/q$_DFF_P_",
+        "end": "u_bound.u_u_suvm_u_vm8q_u_rsl1.q$_DFF_P_",
+        "group": "clk",
+        "setup_ps": -512.455
+      },
+      "launch": {
+        "start": "u_bound.u_u_suvm_u_vm8q_u_rsl1.q$_DFF_P_",
+        "end": "u_bound.u_u_suvm_u_vm8q_u_rsl2.q$_DFF_P_",
+        "group": "clk",
+        "setup_ps": 587.39
+      },
+      "overall": {
+        "start": "u_bound.u_rrl_32/q$_DFF_P_",
+        "end": "u_bound.u_u_suvm_u_vm8q_u_rsl1.q$_DFF_P_",
+        "group": "clk",
+        "setup_ps": -512.455
+      },
+      "worst_reported_port_path": {
+        "start": "x_su_l1_p1_i[63] (input port clocked by fclk_in_x_su_l1_p1_i)",
+        "end": "u_bound.u_cland_x_su_l1_p1_i/u_ring.dch[0].sd_c[191]$_DFFE_NP_",
+        "group": "fclk_in_x_su_l1_p1_i",
+        "setup_ps": -180.912
+      }
+    },
+    "eco": {
+      "capture": {
+        "start": "u_bound.u_rrl_32/q$_DFF_P_",
+        "end": "u_bound.u_u_suvm_u_vm8q_u_rsl1.q$_DFF_P_",
+        "group": "clk",
+        "setup_ps": 224.882
+      },
+      "launch": {
+        "start": "u_bound.u_u_suvm_u_vm8q_u_rsl1.q$_DFF_P_",
+        "end": "u_bound.u_u_suvm_u_vm8q_u_rsl2.q$_DFF_P_",
+        "group": "clk",
+        "setup_ps": -1809.849
+      },
+      "overall": {
+        "start": "u_bound.u_u_suvm_u_vm8q_u_rsl1.q$_DFF_P_",
+        "end": "u_bound.u_u_suvm_u_vm8q_u_rsl2.q$_DFF_P_",
+        "group": "clk",
+        "setup_ps": -1809.849
+      },
+      "worst_reported_port_path": {
+        "start": "x_su_l1_p1_i[63] (input port clocked by fclk_in_x_su_l1_p1_i)",
+        "end": "u_bound.u_cland_x_su_l1_p1_i/u_ring.dch[0].sd_c[191]$_DFFE_NP_",
+        "group": "fclk_in_x_su_l1_p1_i",
+        "setup_ps": -180.91
+      }
+    }
+  }
+}
