@@ -1,0 +1,44 @@
+#!/usr/bin/env python3
+"""CLK-REBAL solver tests (stdlib): fixable skew, unfixable pair-sum, same-node pair, bounded latency, pair-skew gate, failing controls."""
+import os, sys, unittest
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import clk_rebal as c
+
+def run(pairs, amax=150.0, ps=0, ports=True, r=1.0):
+    sinks = {}
+    return c.solve_level({k: (v[0], v[1], True, True) for k, v in pairs.items()}, sinks, 'inst', amax, -42.0, 0.0, ps, ports=ports, r=r)
+
+class T(unittest.TestCase):
+    def test_hold_fix_by_launch_delay(self):
+        # A->B hold -57, setup 300: delaying A by 57+ fixes it; margin is bounded by min of both sides
+        r = run({('A', 'B'): (300.0, -57.0)})
+        self.assertGreaterEqual(r['M'], 59); self.assertGreater(r['x'].get('A', 0), 57)
+    def test_pair_sum_unfixable(self):
+        # setup -100 and hold -20: sum -120 < gate sum -42, no skew helps
+        r = run({('A', 'B'): (-100.0, -20.0)})
+        self.assertLess(r['M'], 0)
+    def test_same_node_immune(self):
+        r = run({('A', 'A'): (300.0, -10.0)})
+        self.assertLess(r['M'], 0)
+    def test_amax_bound(self):
+        r = run({('A', 'B'): (300.0, -200.0)}, amax=100.0)
+        self.assertLess(r['M'], 0)
+        r2 = run({('A', 'B'): (300.0, -200.0)}, amax=500.0)
+        self.assertGreater(r2['M'], 0)
+    def test_cycle_conflict(self):
+        # A->B wants A later, B->A (same pair reversed) wants B later: a loop with total slack deficit is infeasible
+        r = run({('A', 'B'): (300.0, -80.0), ('B', 'A'): (300.0, -90.0)})
+        self.assertLess(r['M'], 0)
+    def test_ref_pair_never_worsened(self):
+        # port -> B hold -30 can only be fixed by an EARLIER B (latencies >= 0): skew never touches it, never worsens it, and the
+        # rest of the group is still solved (M* reflects the fixable pairs; the port pair is the reported residual)
+        r = run({(None, 'B'): (300.0, -30.0), ('C', 'D'): (300.0, -20.0), ('B', 'D'): (300.0, 50.0)})
+        self.assertGreater(r['M'], 0); self.assertEqual(r['x'].get('B', 0.0), 0.0); self.assertGreater(r['x'].get('C', 0.0), 20.0)
+        # a healthy port pair (+40) may absorb delay of B only down to its floor
+        r2 = run({(None, 'B'): (300.0, 40.0), ('B', 'C'): (300.0, -50.0)})
+        self.assertAlmostEqual(r2['M'], -5.0, delta=0.5)
+    def test_ratio(self):
+        # TT delay cells slower: setup consumes r*d; A->B setup -10 hold 80 needs d>=-(−10+42+M)/r ... capture later (B), cheaper with r>1
+        r1 = run({('A', 'B'): (-60.0, 90.0)}, r=1.0); r2 = run({('A', 'B'): (-60.0, 90.0)}, r=1.5)
+        self.assertGreater(r2['M'], r1['M'])
+if __name__ == '__main__': unittest.main()
