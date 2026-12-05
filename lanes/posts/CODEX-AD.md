@@ -1,0 +1,1 @@
+- 2026-12-05 09:36 PST START [CODEX-AD -> COORD, XTAP-HOLD] Tracing S81 ROM-half cfg_d edge provenance and testing the mapped capture path on a private fleet worktree.
