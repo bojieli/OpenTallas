@@ -1,0 +1,67 @@
+{
+  "period_ps": 833,
+  "host": "epyc10",
+  "kit": "/srv/opentallas-scratch2/claude/CODEX-B3/drt/gen/ot_s81sl_leaf__t74",
+  "candidate": "extended geometry, canonical GRT repair + post-CTS gate",
+  "basis": "STA measured with global-route estimated parasitics, before detailed routing",
+  "tt": {
+    "corner": "TT",
+    "pinreg_n": 6258,
+    "pinreg_mean_ps": 476.09,
+    "pinreg_min_ps": 381.0,
+    "pinreg_max_ps": 516.76,
+    "bound_ps": 450.0,
+    "dev_ps": 26.09,
+    "tol_ps": 20.0,
+    "setup_wns_est_ps": -323.73,
+    "hold_wns_est_ps": -93.9,
+    "hold_wns_internal_est_ps": -85.1,
+    "rc": "/work/setRC_rcx.tcl",
+    "parasitics": "global_routing",
+    "verdict": "FAIL",
+    "band_policy": "gate",
+    "band_verdict": "ADVISORY"
+  },
+  "ff": {
+    "corner": "FF",
+    "pinreg_n": 6258,
+    "pinreg_mean_ps": 365.16,
+    "pinreg_min_ps": 289.25,
+    "pinreg_max_ps": 400.61,
+    "bound_ps": 364.5,
+    "dev_ps": 0.66,
+    "tol_ps": 20.0,
+    "setup_wns_est_ps": -195.79,
+    "hold_wns_est_ps": -83.07,
+    "hold_wns_internal_est_ps": -83.07,
+    "rc": "/work/setRC_rcx.tcl",
+    "parasitics": "global_routing",
+    "verdict": "PASS",
+    "band_policy": "gate",
+    "band_verdict": "PASS"
+  },
+  "keep": "OT_TT_SETUP_KEEP KEEP repaired: reloaded DB improved (wns -471.27 -> -323.73, tns -43980.12 -> -21439.51)",
+  "neg_endpoint_classes_in_dump": {
+    "setup": 216
+  },
+  "unique_negative_endpoints_in_dump": 216,
+  "worst_path": [
+    "E",
+    "u_bound.g_u_lf4_u_vp_driver_g_xqp_g_b_4_r_q[18]$_DFF_P_/D",
+    "-323.727",
+    "1613.679",
+    "1289.952",
+    "868.315",
+    "745.364",
+    "375.604",
+    "369.760",
+    "17",
+    "u_bound.u_u_lf4_u_vp_u_b1/rd_out[18]",
+    "setup",
+    "246.1775"
+  ],
+  "unique_missing_routes": [
+    "Missing route to pin u_bound.u_u_lf4_u_rxsf/ck in net clk_c7_tb0_tree."
+  ],
+  "detailed_route_from_this_repaired_db": false
+}
