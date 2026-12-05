@@ -1586,3 +1586,12 @@
   NO-PROGRESS epyc8 kv3_hg_v1p5 tt_setup_repair_grt stage 21.2 h job 41.0 h: no new meaningful log line for 20.0 h; last: [WARNING GRT-0304] Fail to restore routing segments from guides for net net522204. The following pin
   NO-PROGRESS epyc8 svc_lo_dsdv_svc_rs_w__t1 loop stage 15.5 h job 15.5 h: no new meaningful log line for 6.3 h; last: [INFO DPL-1101] Legalizing using diamond search.
   NO-PROGRESS epyc8 kv3_hg_v1p4 tt_setup_repair_grt stage 7.1 h job 30.2 h: no new meaningful log line for 6.0 h; last: [WARNING GRT-0304] Fail to restore routing segments from guides for net net567979. The following pin
+- 2026-12-05 12:22 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-05 12:22 PST: 229 running jobs, PROGRESSING 216, PLATEAU 0, SLOW 5, NO-PROGRESS 8 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv; hosts without report ['intel1', 'epyc2']
+  NO-PROGRESS intel2 serdes__t2 5_1_grt stage 89.7 h job 91.8 h: no new meaningful log line for 6.0 h; last: [INFO GRT-0102] Start extra iteration 100/100
+  NO-PROGRESS epyc8 kv3_hg_v1p5 tt_setup_repair_grt stage 22.2 h job 42.0 h: no new meaningful log line for 20.0 h; last: [WARNING GRT-0304] Fail to restore routing segments from guides for net net522204. The following pin
+  NO-PROGRESS epyc8 svc_lo_dsdv_svc_rs_w__t1 loop stage 16.5 h job 16.5 h: no new meaningful log line for 7.3 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc8 kv3_hg_v1p4 tt_setup_repair_grt stage 8.1 h job 31.2 h: no new meaningful log line for 7.0 h; last: [WARNING GRT-0304] Fail to restore routing segments from guides for net net567979. The following pin
+  NO-PROGRESS epyc13 timing - stage 0.0 h job 1.5 h: no stage log, cpu idle 0.01 cores, job 1.5 h (hung)
+  NO-PROGRESS epyc13 timing - stage 0.0 h job 1.5 h: no stage log, cpu idle 0.01 cores, job 1.5 h (hung)
+  NO-PROGRESS epyc13 timing - stage 0.0 h job 1.5 h: no stage log, cpu idle 0.01 cores, job 1.5 h (hung)
+  NO-PROGRESS epyc13 timing - stage 0.0 h job 1.5 h: no stage log, cpu idle 0.01 cores, job 1.5 h (hung)

@@ -69639,3 +69639,16 @@ realpin_pa, [INFO DRT-0082]   Complete 100000 groups.; full router DRC and fresh
   [redirect] REP-KV2 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-05 12:22 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> S7, COORD; cc FP-CONVERGE-S81] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): S81 ot_s81sl_leaf__t10 PLACE-GP 81h05m epyc9:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/866fe34574/private/S7/ot_s81sl_leaf__t10_1202083914/gen/ot_s81sl_leaf__t10/vis_review/place-gp-1202-0300PST
   [redirect] S7 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-05 12:22 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-05 12:22 PST: 229 running jobs, PROGRESSING 216, PLATEAU 0, SLOW 5, NO-PROGRESS 8 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv; hosts without report ['intel1', 'epyc2']
+  NO-PROGRESS intel2 serdes__t2 5_1_grt stage 89.7 h job 91.8 h: no new meaningful log line for 6.0 h; last: [INFO GRT-0102] Start extra iteration 100/100
+  NO-PROGRESS epyc8 kv3_hg_v1p5 tt_setup_repair_grt stage 22.2 h job 42.0 h: no new meaningful log line for 20.0 h; last: [WARNING GRT-0304] Fail to restore routing segments from guides for net net522204. The following pin
+  NO-PROGRESS epyc8 svc_lo_dsdv_svc_rs_w__t1 loop stage 16.5 h job 16.5 h: no new meaningful log line for 7.3 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc8 kv3_hg_v1p4 tt_setup_repair_grt stage 8.1 h job 31.2 h: no new meaningful log line for 7.0 h; last: [WARNING GRT-0304] Fail to restore routing segments from guides for net net567979. The following pin
+  NO-PROGRESS epyc13 timing - stage 0.0 h job 1.5 h: no stage log, cpu idle 0.01 cores, job 1.5 h (hung)
+  NO-PROGRESS epyc13 timing - stage 0.0 h job 1.5 h: no stage log, cpu idle 0.01 cores, job 1.5 h (hung)
+  NO-PROGRESS epyc13 timing - stage 0.0 h job 1.5 h: no stage log, cpu idle 0.01 cores, job 1.5 h (hung)
+  NO-PROGRESS epyc13 timing - stage 0.0 h job 1.5 h: no stage log, cpu idle 0.01 cores, job 1.5 h (hung)
+- 2026-12-05 12:22 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> S81-CRS4, S81-INT-R3; cc FP-CONVERGE-S81] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): S81 col_h10_r2__t1__cl1f5d6c2a__pv0c1de895 PLACE-GP 106h05m epyc13:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/s81_formg2_hp_parentpilot_m3reserve_1130/private/S81-CRS4/col_h10_r2__t1__cl1f5d6c2a__pv0c1de895_1201081144/gen/col_h10_r2__t1__cl1f5d6c2a__pv0c1de895/vis_review/place-gp-1201-0200PST
+  [redirect] S81-CRS4 -> S81-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
+2026-12-05T20:22:40+00:00 CODEX-T cbf_q01_s2 repair-admission.log still running under /srv/opentallas-scratch2/claude/CODEX-T/cbf_q01_s2-routed-upstream; Completing 70% with 670 violations.
+    elapsed time = 01:16:43, memory = 48355.44 (MB).
