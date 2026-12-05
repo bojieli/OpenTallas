@@ -992,3 +992,4 @@
 - 2026-12-04 19:15 PST ALERT [PROGRESS-WATCH -> COORD] TICK-DEAD: no autopilot TICK-TIMES line since 18:46:08 (29 min; no launch or classify meanwhile) running tick started 18:48:50, last mark 'after geom'. Look: systemctl --user status autopilot.service; autopilot/tick_stack.log
 - 2026-12-04 19:15 PST ALERT STUCK-STATE s81: 68 current-plan row(s) CANCELLED/SUPERSEDED with no successor for 60+ min (e.g. col_h10_r1__t1__cl95b37463__pv799da6f8, 2026-12-04 05:37)
 - 2026-12-04 19:26 PST ALERT NO-PROGRESS s81: 106 candidate rows before launch checks, 0 KIT-WAVE LAUNCH for 597 min (last 09:28) and 0 private-spec launches for 60 min (last 18:21 ot-run REDESIGN-LEAF ot_s81sl_leaf__t46); 98 hold(s): 0 without eta, 96 overdue, next eta 12-05 12:00; NO-LAUNCH x1
+- 2026-12-04 19:46 PST ALERT STUCK-STATE qwen_kvsys: 30 current-plan row(s) CANCELLED/SUPERSEDED with no successor for 60+ min (e.g. kv3_hg_v1__r889141819, 2026-12-03 17:50)
