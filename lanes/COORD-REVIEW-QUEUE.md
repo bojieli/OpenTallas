@@ -70682,3 +70682,13 @@ Independent electrical repair from combined checkpoint: WNS -8402.09 ps and TNS 
   [redirect] AUTOCLOSE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-05 14:05 PST WAIT-STATE [KIT-WAVE -> S81-INT-R3, COORD] WAIT-FORM s81/svc_hi_dsdv_svc_rs__t1_rs: missing a changed form fingerprint for s81/svc_hi_dsdv_svc_rs__t1_rs, or a lanes/GEOM-REVIEW.md GOOD / OK / ISSUES-ACCEPT line for the rebuilt form; reviewer lane S81-INT-R3 (fallback INT-R3); reason: WAIT-FORM: exact kit epyc9:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/svc_hi_dsdv_svc_rs__t1_rs/attempt_4/gen/svc_hi_dsdv_svc_rs__t1_rs visual verdict BAD; rebuild on a changed form
   [redirect] S81-INT-R3 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-05 14:05 PST HOST-REPORT 2026-12-05 14:05 | tolera L155.41/112 units0 free421G | loved- L219.52/96 units43 free170G | outgoi L146.23/96 units45 free343G | renewe L402.76/96 units67 free265G | civil- L171.34/96 units50 free339G | mighty L196.48/96 units34 free86G | HOST-CAPS 2 flagged: intel1:unread epyc2:unread | TOOL-COPY ok
+2026-12-05T14:05:21-08:00 CODEX-AO FINAL. Q4 internal timing fix by physical child generation rebind, 833 ps. Branch claude/codex-ao-1205 @ 7a2fa2ad070e7927893654ed24d55b1b2b6dea46.
+- slw_su_l0__cl1a1c1f8f 9f815318ca06: TT +8.765988 ps, FF +4.046971 ps; router 0 / fresh final-ODB 521; 190111 registers. Matched INDEX.
+- slw_su_l0__cl1e5219ea 877cf0d354aa: TT +8.766099 ps, FF +4.046985 ps; router 0 / fresh final-ODB 488; 190208 registers. Matched INDEX.
+- slw_su_l0__cl76fb247e 10c177590a72: TT +8.765988 ps, FF +4.046985 ps; router 0 / fresh final-ODB 455; 190135 registers. Archival sibling, absent from supplied signed-export INDEX.
+- qfd_qc_su_lane_w_l0 73345c358712: router 0 / fresh final-ODB 584.
+- qfd_qc_su_lane_w_l1 bcadfa7b9d3c: router 0 / fresh final-ODB 649.
+- qfd_qc_su_lane_w_l2 913431e201e8: router 0 / fresh final-ODB 597.
+- qfd_qc_su_lane_w_l3 ba4c386c8bf2: router 0 / fresh final-ODB 614.
+Primary clean repeat has zero missing SPEF pin warnings and identical worst paths to the first measurement. Strict merged DRC OPEN (eight empty non-ROM SRAM instances), equivalence PENDING. No ECO, signed count, kit_wave, or main changes. 97 tests and 6 subtests passed. All lane compute units exited. No containers started. Retained seven databases on epyc8 under /srv/opentallas-scratch2/claude/CODEX-AO. Rebound signoff and evidence under results/codex_ao_1205/.
