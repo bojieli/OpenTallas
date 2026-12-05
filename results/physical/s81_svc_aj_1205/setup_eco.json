@@ -1,0 +1,19 @@
+{
+  "scope": "legal same-period post-placement setup-repair trial on the localized ECO",
+  "plan_period_ps": 833,
+  "input_wns_ps": -8402.09,
+  "input_tns_ps": -69091688,
+  "wns_ps": -10191.23,
+  "tns_ps": -69250536.0,
+  "retained_geometries": 868927,
+  "reseated_cells": 54,
+  "check_placement": "passed",
+  "sha256": {
+    "tt.tcl": "80568fe003f3cdc2f63fd7649141560df4ba5252b0b5001b6b9ae1b43d844299",
+    "setup_repaired.odb": "c9113b2974165b96fabe948fc3b18e275371057af13d29d3a0c0370e85163690",
+    "input.sdc": "bc7347fe3931423c1abdd67496b398cfb543fc0c08694387e570f7da9a84fc69",
+    "paths.rpt": "14db19f58fa4a5a00b03de7ae7a8034ee834300c3b3a6c205cb800cfaa4b147a",
+    "ends.rpt": "8abee138729310a72df29aa7f718c5747083c9d6fcdfbb916e0ff1643aa73fd2"
+  },
+  "unit": "oth-ubuntu-9139-1796507836"
+}
