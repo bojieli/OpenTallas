@@ -1,0 +1,36 @@
+{
+  "row": "col_h9_r0_p5__t1__pvee6f8140",
+  "scope": "Reduced detailed-route diagnostic, without other signal wires. No parent timing or sign-off result.",
+  "signal_nets": 3044,
+  "instances": 10507,
+  "clock_period_ps": 833,
+  "ref_host": "intel2",
+  "source": "/dev/shm/CODEX-AA/station_probe",
+  "results": {
+    "plain": {
+      "wire_um": 34931,
+      "vias": 23942,
+      "iteration_errors": [
+        637,
+        35,
+        43,
+        0
+      ],
+      "report_errors": 0,
+      "design_is_routed": true,
+      "log_sha256": "38bac923b84d1a0da48d691881ccda8dbe5c8b082a37a220ce4ce21d5d9408ca"
+    },
+    "chain": {
+      "wire_um": 19216,
+      "vias": 16796,
+      "iteration_errors": [
+        141,
+        2,
+        0
+      ],
+      "report_errors": 0,
+      "design_is_routed": true,
+      "log_sha256": "f5b5f61ca661994f92d2edc89a47b693949decdb1082a464138a948628317c0a"
+    }
+  }
+}
