@@ -1,0 +1,1 @@
+- 2026-12-05 08:15 PST DONE [HUBWI-RETIME] ot-run oth-ubuntu-3631896-1796487167 on mighty-parakeet: rc=0 after 178 s, ended 16:15:42, log /srv/opentallas-scratch2/claude/HUBWI-RETIME/otrun_hw.log, cmd: --mem 48 --threads 4 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/HUBWI-RETIME -- bash /srv/opentallas-scratch2/claude/HUBWI-RETIME/
