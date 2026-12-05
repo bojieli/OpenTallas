@@ -70503,3 +70503,4 @@ epyc9 btgroup active most_recent_odb=2_floorplan.odb |       410 |   0.2188 |  1
 epyc9 legalroute active | DONT_USE_CHECK PASS 1_2_yosys.v: no DONT_USE cell (*x1p*_ASAP7* *xp*_ASAP7* SDF* ICG*)
 epyc8 btstream active | 71. Executing FLATTEN pass (flatten design).
 epyc8 mus_eco active most_recent_odb=5_1_grt.odb | STAGE_RESUME skip make grt (reused step, start step 5)
+2026-12-05 13:45 PST | HEAD-PDN | East relay-station equivalence (tb_head_lepk_split, real split pieces, per-bus ranks of hl4) | MEASURED FAIL: A<->B pair release gap 1 < required 4 with hl4 stations (streams equal: ri 1420 rt 720 lw 80); control optA (hl1) PASS gap 4; mutants vdepth/KCRED12 FAIL. hl4 timing gains are NOT adoptable as seated; per-lane balance variants running | epyc7:/srv/opentallas-scratch2/claude/HEAD-PDN/eq
