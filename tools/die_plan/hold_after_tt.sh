@@ -66,7 +66,8 @@ OT_VCLK_CORNER=ff $MF grt CORNER=BC CORNERS=bc HOLD_SLACK_MARGIN=$HM > "$W/hold_
 if [ $rc != 0 ] || [ ! -s "$G" ]; then trap '' TERM INT HUP; done_restore "grt step rc $rc (hold_after_tt_grt.log)"; exit 0; fi
 fi
 if ! measure "$G" after; then trap '' TERM INT HUP; done_restore "measure failed after the step"; exit 0; fi
-KL=$(python3 -I "$W/hold_after_tt_keep.py" "$W/hat_before.txt" "$W/hat_after.txt" "${OT_HOLD_AFTER_TT_SETUP_TOL_PS:-0.5}"); k=$?
+TOL=${OT_HOLD_AFTER_TT_SETUP_TOL_PS:-$(sed -nE 's/^export OT_HOLD_AFTER_TT_SETUP_TOL_PS[[:space:]]*=[[:space:]]*([-0-9.eE+]+).*/\1/p' "$W/config.mk" 2>/dev/null | tail -1)}
+KL=$(python3 -I "$W/hold_after_tt_keep.py" "$W/hat_before.txt" "$W/hat_after.txt" "${TOL:-0.5}"); k=$?
 trap '' TERM INT HUP
 say "$KL"
 if [ $k = 0 ]; then

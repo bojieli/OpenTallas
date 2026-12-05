@@ -40,3 +40,10 @@ def test_bench_old_buffers_negative_setup_endpoint_new_does_not(tmp_path):
     r = subprocess.run([sys.executable, str(HERE / "bench_hold_twoscene.py"), str(work)], capture_output=True, text=True)
     assert "BENCH_CHECK" in r.stdout, r.stdout[-2000:] + r.stderr[-2000:]
     assert r.returncode == 0 and "FAIL" not in r.stdout, r.stdout[-3000:]
+
+
+def test_tolerance_knobs_reach_the_kit_through_config_mk():
+    gen = (HERE / "gen_phys.py").read_text()
+    for k in ("OT_HOLD_AFTER_TT_SETUP_TOL_PS", "OT_HOLD2_SETUP_TOL_PS", "OT_HOLD2_TNS_TOL_PS", "OT_HOLD2_SETUP_MARGIN"):
+        assert f"\"{k}\"" in gen and k in TCL + SH
+    assert "OT_HOLD_AFTER_TT_SETUP_TOL_PS" in SH and "config.mk" in SH.split("TOL=")[1].split("\n")[0]

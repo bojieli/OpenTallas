@@ -103,6 +103,22 @@ KIT_FLAGS = {
         "set": "gen env OT_VIEW_TREE_SCAN=1 also scans the base tree for views (view_sources.scan_root)",
         "budgets": (), "config": "OT_VIEW_TREE_SCAN", "consumer": "gen_phys.py",
         "default": "off (only the core view dirs, the signed store and OT_VIEW_SOURCES)"},
+    "OT_HOLD_AFTER_TT_SETUP_TOL_PS": {
+        "set": "gen env: TT setup wns the hold_after_tt.sh keep script may lose (ps) (TOOL-HOLD2; exported to config.mk only when set, read by hold_after_tt.sh / tt_setup_repair.tcl)",
+        "budgets": (), "config": "OT_HOLD_AFTER_TT_SETUP_TOL_PS", "consumer": "gen_phys.py",
+        "default": "0.5 ps"},
+    "OT_HOLD2_SETUP_TOL_PS": {
+        "set": "gen env: two-scene in-session guard, TT setup wns loss allowed (ps); per-run override (TOOL-HOLD2; exported to config.mk only when set, read by hold_after_tt.sh / tt_setup_repair.tcl)",
+        "budgets": (), "config": "OT_HOLD2_SETUP_TOL_PS", "consumer": "tt_setup_repair.tcl",
+        "default": "0.5 ps"},
+    "OT_HOLD2_TNS_TOL_PS": {
+        "set": "gen env: two-scene in-session guard, TT setup tns loss allowed (ps); per-run override (TOOL-HOLD2; exported to config.mk only when set, read by hold_after_tt.sh / tt_setup_repair.tcl)",
+        "budgets": (), "config": "OT_HOLD2_TNS_TOL_PS", "consumer": "tt_setup_repair.tcl",
+        "default": "1.0 ps"},
+    "OT_HOLD2_SETUP_MARGIN": {
+        "set": "gen env: TT setup slack (ps) a two-scene hold buffer must leave (TOOL-HOLD2; exported to config.mk only when set, read by hold_after_tt.sh / tt_setup_repair.tcl)",
+        "budgets": (), "config": "OT_HOLD2_SETUP_MARGIN", "consumer": "tt_setup_repair.tcl",
+        "default": "0 ps"},
 }
 
 # generator keys that predate the registry (frozen 11-27): a NEW key is not added here, it gets a KIT_FLAGS entry.

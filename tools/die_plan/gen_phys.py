@@ -9895,6 +9895,13 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
         cfg.append("export OT_HOLD_AFTER_TT = 1")       # HOLD-AFTER-TT: run_kit.sh runs hold_after_tt.sh after the GRT TT setup repair
         if os.environ.get("OT_HOLD_TWOSCENE", "").strip() == "1":
             cfg.append("export OT_HOLD_TWOSCENE = 1")   # TOOL-HOLD2 (default off): hold_after_tt.sh runs the two-scene TT-setup + FF-hold repair on GRT RC
+        for _hk in ("OT_HOLD_AFTER_TT_SETUP_TOL_PS", "OT_HOLD2_SETUP_TOL_PS", "OT_HOLD2_TNS_TOL_PS", "OT_HOLD2_SETUP_MARGIN"):
+            _hv = os.environ.get(_hk, "").strip()      # per-run keep-guard tolerances / margins: config.mk is the only path into the kit container (knob reach)
+            if _hv:
+                try:
+                    cfg.append(f"export {_hk} = {float(_hv):g}")
+                except ValueError:
+                    raise SystemExit(f"{_hk}={_hv!r} is not a number")
     if hold_ff_margin is not None:
         cfg += _HMF.config_lines(_fam, pregrt=_pregrt_ff_hold.enabled(t))     # HOLD-MARGIN-FAMILY: evidence + pre-route r2r target + setup guard
     cfg += tap_chain_affinity_exports(t)
