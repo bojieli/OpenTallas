@@ -5,8 +5,8 @@ import unittest
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-NEED = {"epyc2", "epyc7", "epyc8", "epyc9", "intel1"}
-RETIRED = {"epyc3", "epyc4", "epyc5", "epyc6"}      # epyc4 terminated 11-13
+NEED = {"epyc7", "epyc8", "epyc9"}
+RETIRED = {"epyc2", "epyc4", "epyc5", "epyc6", "intel1"}   # epyc2 + intel1 terminated 12-05 (HOST-RETIRE-1205)
 
 
 def hosts_of(fname, pat):

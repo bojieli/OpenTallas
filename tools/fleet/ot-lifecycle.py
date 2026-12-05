@@ -1949,7 +1949,7 @@ def hold_main(a):
 
 
 # ------------------------------------------------------------------ localhost driver (lifesnap + collect + count guard), COORD 18:5x
-HOSTS = ["intel1", "intel2", "epyc2", "epyc7", "epyc8", "epyc9", "epyc10", "epyc13"]
+HOSTS = ["intel2", "epyc7", "epyc8", "epyc9", "epyc10", "epyc13"]
 SSH = ["ssh", "-n", "-o", "ControlPath=none", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10"]
 LOG_TXT = os.path.expanduser("~/coord/autopilot/log.txt")
 
