@@ -1,5 +1,5 @@
 {
- "id": "flow-suite-1129d",
+ "id": "flow-suite-1205a",
  "note": "TOOL-RELEASE frozen flow regression suite: one representative per die x stage class. Edit only through main; the copy inside the last promoted rt judges the next candidate.",
  "checks": [
   {
@@ -62,7 +62,6 @@
    "class": "kit_rtl of a 77f2 type whose as-built lives in the publish_apply post-bind copy, on the bind host (P-KIT-REBASE-POSTBIND, real stage)",
    "alt_hosts": [
     "epyc7",
-    "epyc2",
     "epyc10"
    ]
   },
@@ -70,14 +69,12 @@
    "id": "LEC:s81:slice_station__t12",
    "kind": "command",
    "tier": "full",
-   "host": "epyc2",
+   "host": "epyc10",
    "timeout_s": 1800,
-   "cmd": "cd / && test -s /srv/opentallas-scratch2/claude/rt-qualify/inputs/lec_t12/kit2/run/results/asap7/dp_slice_station__t12/base/6_final.v || { echo INFRA-INPUT-MISSING; exit 255; }; mkdir -p {work} && python3 -I {rt}/tools/fleet/ot-run --mem 8 --threads 4 --hosts epyc2 --dir {work} --stage /srv/opentallas-scratch2/claude/rt-qualify/inputs/lec_t12/kit2 -- env OT_LEC_SUPERSET_VEC=1 python3 -I {rt}/tools/die_plan/lec.py /srv/opentallas-scratch2/claude/rt-qualify/inputs/lec_t12/kit2 --netlist /srv/opentallas-scratch2/claude/rt-qualify/inputs/lec_t12/kit2/run/results/asap7/dp_slice_station__t12/base/6_final.v --out {work} --mem 8 --jobs 4",
+   "cmd": "cd / && test -s /srv/opentallas-scratch2/claude/rt-qualify/inputs/lec_t12/kit2/run/results/asap7/dp_slice_station__t12/base/6_final.v || { echo INFRA-INPUT-MISSING; exit 255; }; mkdir -p {work} && python3 -I {rt}/tools/fleet/ot-run --mem 8 --threads 4 --hosts epyc10 --dir {work} --stage /srv/opentallas-scratch2/claude/rt-qualify/inputs/lec_t12/kit2 -- env OT_LEC_SUPERSET_VEC=1 python3 -I {rt}/tools/die_plan/lec.py /srv/opentallas-scratch2/claude/rt-qualify/inputs/lec_t12/kit2 --netlist /srv/opentallas-scratch2/claude/rt-qualify/inputs/lec_t12/kit2/run/results/asap7/dp_slice_station__t12/base/6_final.v --out {work} --mem 8 --jobs 4",
    "pass_marker": "LEC EQUIVALENT",
    "class": "routed LEC of a signed-off S81 type (6950 compare points), frozen lean kit",
    "alt_hosts": [
-    "epyc7",
-    "epyc10",
     "epyc13"
    ]
   },
@@ -91,7 +88,6 @@
    "cmd": "mkdir -p {work} && {qual}/../fleet/ot-run --crit --priority plan --plan-job g0 --mem 8 --threads 4 --hosts epyc7 --dir {work} -- bash {qual}/probes/die_compat.sh pre {rt} /srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w12_1126 physical/die_plan/s81_head/prep/NF15f/prep_r18w12_int_1126/source_plan.json physical/die_plan/s81_head/prep/NF15f/prep_r18w12_int_1126/source_sidecar.json - - - {work} -",
    "class": "PRE on the live HEAD plan W12",
    "alt_hosts": [
-    "epyc2",
     "epyc10",
     "epyc9",
     "epyc13"
@@ -107,7 +103,6 @@
    "cmd": "mkdir -p {work} && {qual}/../fleet/ot-run --crit --priority plan --plan-job g0 --mem 8 --threads 4 --hosts epyc7 --dir {work} -- bash {qual}/probes/die_compat.sh pre {rt} /srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w13s_1129 physical/die_plan/s81_head/prep/NF15f/prep_r18w13s_int_1129/source_plan.json physical/die_plan/s81_head/prep/NF15f/prep_r18w13s_int_1129/source_sidecar.json - physical/die_plan/s81_head/prep/NF15f/prep_r18w12_int_1126/source_plan.json - {work} -",
    "class": "PRE of the pending HEAD form W13s against the live W12 base (COMPOSEDROP: WARN before 68194089ef, FAIL after)",
    "alt_hosts": [
-    "epyc2",
     "epyc10",
     "epyc9",
     "epyc13"
@@ -123,7 +118,6 @@
    "cmd": "mkdir -p {work} && {qual}/../fleet/ot-run --crit --priority plan --plan-job g0 --mem 8 --threads 4 --hosts epyc7 --dir {work} -- bash {qual}/probes/die_compat.sh g0 {rt} /srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w13s_1129 physical/die_plan/s81_head/prep/NF15f/prep_r18w13s_int_1129/source_plan.json - - physical/die_plan/s81_head/prep/NF15f/prep_r18w12_int_1126/source_plan.json results/head_native_release_nf15f_r18w13s_1129/native_release_receipt.json {work} -",
    "class": "G0 of the pending HEAD form W13s",
    "alt_hosts": [
-    "epyc2",
     "epyc10",
     "epyc9",
     "epyc13"
@@ -140,7 +134,6 @@
    "class": "PRE on the live KV plan",
    "alt_hosts": [
     "epyc7",
-    "epyc2",
     "epyc10",
     "epyc9"
    ]
@@ -156,7 +149,6 @@
    "class": "PRE of the pending KV core8n candidate against the live base",
    "alt_hosts": [
     "epyc7",
-    "epyc2",
     "epyc10",
     "epyc9"
    ]
@@ -172,7 +164,6 @@
    "class": "G0 on the live KV plan",
    "alt_hosts": [
     "epyc7",
-    "epyc2",
     "epyc10",
     "epyc9"
    ]
@@ -188,7 +179,6 @@
    "class": "LATCHECK (lane as-built latency) on the KV bind of record",
    "alt_hosts": [
     "epyc7",
-    "epyc2",
     "epyc10",
     "epyc9"
    ]
@@ -204,7 +194,6 @@
    "class": "PRE on the live QC plan",
    "alt_hosts": [
     "epyc7",
-    "epyc2",
     "epyc10",
     "epyc9"
    ]
@@ -220,7 +209,6 @@
    "class": "G0 on the live QC plan",
    "alt_hosts": [
     "epyc7",
-    "epyc2",
     "epyc10",
     "epyc9"
    ]
@@ -236,7 +224,6 @@
    "class": "LATCHECK on the QC bind of record",
    "alt_hosts": [
     "epyc7",
-    "epyc2",
     "epyc10",
     "epyc9"
    ]
@@ -252,7 +239,6 @@
    "class": "PRE on the live S81 plan, scoped to two representative types (the full die PRE runs > 1 h)",
    "alt_hosts": [
     "epyc7",
-    "epyc2",
     "epyc10",
     "epyc9"
    ]
@@ -268,7 +254,6 @@
    "class": "LATCHECK on the S81 bind of record",
    "alt_hosts": [
     "epyc7",
-    "epyc2",
     "epyc10",
     "epyc9"
    ]

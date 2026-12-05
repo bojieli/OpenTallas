@@ -106,3 +106,11 @@ def test_terminated_constant():
     spec.loader.exec_module(m)
     assert m.TERMINATED_HOSTS == ("epyc11", "epyc12")
     assert not set(m.TERMINATED_HOSTS) & set(m.HOSTS)
+
+
+def test_runtime_follower_and_qualifier_suite_drop_epyc2_intel1():
+    """HOST-RETIRE 12-05 (OWNER): epyc2 and intel1 are terminated; every rt candidate copy to them failed and every qualification went INFRA."""
+    sync = (T / "fleet/ot-tools-sync").read_text()
+    live = [ln for ln in sync.splitlines() if re.match(r"(GEN_SMOKE_)?HOSTS = ", ln)]
+    assert len(live) == 2 and not any(re.search(r"epyc2|intel1", ln) for ln in live), live
+    assert not re.search(r"epyc2|intel1", (T / "release/flow_suite.json").read_text())
