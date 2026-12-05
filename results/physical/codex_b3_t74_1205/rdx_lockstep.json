@@ -1,0 +1,98 @@
+{
+  "scope": "Real VP RDX=0 reference and RDX=1 candidate with HIDD, SRAMREG, CFX, XSWPRE, XRB. Adjusted read-sourced calendar, default legal-stream bench; no full-chip equivalence claim.",
+  "t74_params": {
+    "CS_HI_D": 3,
+    "CS_HO_D": 2,
+    "CS_HI_GS": 0,
+    "CS_HO_GS": 0,
+    "CS_H_G": 4,
+    "HQX": 0
+  },
+  "stimulus": "FUND-LEAF/tb_vp_rdx.sv with explicit t74 station parameters on both DUTs",
+  "files_sha256": {
+    "rdx_tree/rtl/dsrom_sys/s81_dv/slice/ot_s81sl_vp.sv": "807a373e7aeced682244c684e384e74ebb18c131a9b80f6d9ff5a72c41feeea9",
+    "rdx/bench/tb_plan.sv": "196554d1cea5c484388ef829cb29a8376ed237dabb21d4569348363b5bf48121",
+    "rdx/bench/bench.sh": "be3c52dfdf3b09d761ed4339665875cebef032eca40cd9e4e786f2f0518ae346",
+    "rdx_tree/physical/die_plan/s81/plan_of_record/native_bind/asbuilt_b3_rdx_proved.json": "388493d006f4187fe9388227cbf50730fe5cad2613277bded7dab592c5eee1fd"
+  },
+  "results": [
+    {
+      "case": "candidate",
+      "seed": 1,
+      "cycles": 60000,
+      "result": "PASS",
+      "errors": 0,
+      "fault_cycles": 0,
+      "events": {
+        "wl": 432,
+        "lo": 478,
+        "x_q": 975,
+        "hw_hload": 912,
+        "hw_post": 1104,
+        "normr": 75,
+        "norm_imm": 61,
+        "s": 62,
+        "hr": 2000
+      }
+    },
+    {
+      "case": "candidate",
+      "seed": 2,
+      "cycles": 60000,
+      "result": "PASS",
+      "errors": 0,
+      "fault_cycles": 0,
+      "events": {
+        "wl": 456,
+        "lo": 496,
+        "x_q": 1096,
+        "hw_hload": 1152,
+        "hw_post": 1056,
+        "normr": 57,
+        "norm_imm": 59,
+        "s": 53,
+        "hr": 2064
+      }
+    },
+    {
+      "case": "candidate",
+      "seed": 3,
+      "cycles": 60000,
+      "result": "PASS",
+      "errors": 0,
+      "fault_cycles": 0,
+      "events": {
+        "wl": 512,
+        "lo": 513,
+        "x_q": 1429,
+        "hw_hload": 912,
+        "hw_post": 928,
+        "normr": 72,
+        "norm_imm": 58,
+        "s": 56,
+        "hr": 1744
+      }
+    },
+    {
+      "case": "stale",
+      "seed": 1,
+      "cycles": 60000,
+      "result": "FAIL",
+      "errors": 3630,
+      "fault_cycles": 0,
+      "events": {
+        "wl": 432,
+        "lo": 478,
+        "x_q": 975,
+        "hw_hload": 912,
+        "hw_post": 1104,
+        "normr": 75,
+        "norm_imm": 61,
+        "s": 62,
+        "hr": 2000
+      }
+    }
+  ],
+  "compiler_calendar": "RDX_CALENDAR PASS ",
+  "compiler_stale": "RDX_CALENDAR FAIL go_to_partial,vs_SW,vs_QB,vs_RA,vs_RB,vs_QR,LO_AFTER_CTL (stale consumer)"
+}
