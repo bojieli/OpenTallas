@@ -1,0 +1,215 @@
+{
+  "scope": "Diagnostic on original placed netlist including all repair buffers and pin load. Signal and clock wire R and C set to zero. Excluded from milestone.",
+  "period_ps": 833,
+  "wns_ps": -323.99,
+  "tns_ps": -442244.97,
+  "sample_size": 8000,
+  "below_minus42_count": 2637,
+  "sha256": {
+    "ends.rpt": "a518d4d2686149369fd0bb1bf9a3b026142a6c49a60c7d92b9407280b3fadd4f",
+    "paths.rpt": "edeabe2bc9603ea20ccd65b1892fb791bddede6158f3b644a1cb9f5b2cc0e5ea",
+    "read.tcl": "d3a3da0ed663ddd78b3e1d931019aefe58e854d09405ac1b2ede8d27e9ed0ece"
+  },
+  "families": [
+    {
+      "name": "u_bound.g_u_rsv_u_att_u_a_pmem_capture.older[]",
+      "minimum_ps": -323.99,
+      "below_minus42": 1024
+    },
+    {
+      "name": "u_bound.g_u_rsv_u_att_u_a_driver_sel_held_q[]",
+      "minimum_ps": -273.84,
+      "below_minus42": 512
+    },
+    {
+      "name": "u_bound.g_u_rsv_u_att_u_a_fq.native_memory[][]",
+      "minimum_ps": -256.09,
+      "below_minus42": 832
+    },
+    {
+      "name": "u_bound.g_u_rsv_u_att_u_a_src_f3a01b9b99e5383acd66_q[]",
+      "minimum_ps": -183.74,
+      "below_minus42": 34
+    },
+    {
+      "name": "u_bound.u_u_rsv_u_att_u_a_u_eng_g_t_1_g_ts_u_t_u_hc_g_h_5_u_c/ld_grp[]",
+      "minimum_ps": -177.54,
+      "below_minus42": 7
+    },
+    {
+      "name": "u_bound.u_u_rsv_u_att_u_a_u_eng_g_t_1_g_ts_u_t_u_hc_g_h_2_u_c/ld_grp[]",
+      "minimum_ps": -176.54,
+      "below_minus42": 7
+    },
+    {
+      "name": "u_bound.u_u_rsv_u_att_u_a_u_eng_g_t_1_g_ts_u_t_u_hc_g_h_6_u_c/ld_grp[]",
+      "minimum_ps": -174.15,
+      "below_minus42": 7
+    },
+    {
+      "name": "u_bound.u_u_rsv_u_att_u_a_u_eng_g_t_1_g_ts_u_t_u_hc_g_h_0_u_c/ld_grp[]",
+      "minimum_ps": -165.82,
+      "below_minus42": 7
+    },
+    {
+      "name": "u_bound.u_u_rsv_u_att_u_a_u_eng_g_t_1_g_ts_u_t_u_hc_g_h_7_u_c/ld_grp[]",
+      "minimum_ps": -163.57,
+      "below_minus42": 7
+    },
+    {
+      "name": "u_bound.u_u_rsv_u_att_u_a_u_eng_g_t_1_g_ts_u_t_u_hc_g_h_1_u_c/ld_grp[]",
+      "minimum_ps": -154.81,
+      "below_minus42": 7
+    },
+    {
+      "name": "u_bound.g_u_rsv_u_att_u_a_driver_fq_w_1_q[]",
+      "minimum_ps": -153.26,
+      "below_minus42": 5
+    },
+    {
+      "name": "u_bound.g_u_rsv_u_att_u_a_driver_fq_w_0_q[]",
+      "minimum_ps": -153.13,
+      "below_minus42": 5
+    },
+    {
+      "name": "u_bound.u_u_rsv_u_att_u_a_u_eng_g_t_1_g_ts_u_t_u_hc_g_h_4_u_c/ld_grp[]",
+      "minimum_ps": -141.36,
+      "below_minus42": 7
+    },
+    {
+      "name": "u_bound.u_u_rsv_u_att_u_a_u_eng_g_t_1_g_ts_u_t_u_hc_g_h_3_u_c/ld_grp[]",
+      "minimum_ps": -140.22,
+      "below_minus42": 7
+    },
+    {
+      "name": "u_bound.g_u_rsv_u_att_u_a_driver_pr_q[]",
+      "minimum_ps": -133.32,
+      "below_minus42": 6
+    },
+    {
+      "name": "u_bound.g_u_rsv_u_att_u_a_driver_land_need_q_q[]",
+      "minimum_ps": -124.79,
+      "below_minus42": 1
+    },
+    {
+      "name": "u_bound.u_u_rsv_u_att_u_a_u_eng_g_t_3_g_ts_u_t_u_hc_g_h_0_u_c/ld_grp[]",
+      "minimum_ps": -109.47,
+      "below_minus42": 7
+    },
+    {
+      "name": "u_bound.g_u_rsv_u_att_u_a_driver_sw_i_q[]",
+      "minimum_ps": -107.0,
+      "below_minus42": 5
+    },
+    {
+      "name": "u_bound.u_u_rsv_u_att_u_a_u_eng_g_t_3_g_ts_u_t_u_hc_g_h_7_u_c/ld_grp[]",
+      "minimum_ps": -99.57,
+      "below_minus42": 7
+    },
+    {
+      "name": "u_bound.g_u_rsv_u_att_u_a_driver_sw_r_q[]",
+      "minimum_ps": -99.04,
+      "below_minus42": 6
+    },
+    {
+      "name": "u_bound.u_u_rsv_u_att_u_a_u_eng_g_t_2_g_ts_u_t_u_hc_g_h_1_u_c/ld_grp[]",
+      "minimum_ps": -92.02,
+      "below_minus42": 7
+    },
+    {
+      "name": "u_bound.u_u_rsv_u_att_u_a_u_eng_g_t_3_g_ts_u_t_u_hc_g_h_6_u_c/ld_grp[]",
+      "minimum_ps": -89.03,
+      "below_minus42": 7
+    },
+    {
+      "name": "u_bound.u_u_rsv_u_att_u_a_u_eng_g_t_3_g_ts_u_t_u_hc_g_h_3_u_c/ld_grp[]",
+      "minimum_ps": -88.19,
+      "below_minus42": 7
+    },
+    {
+      "name": "u_bound.u_u_rsv_u_att_u_a_u_eng_g_t_2_g_ts_u_t_u_hc_g_h_0_u_c/ld_grp[]",
+      "minimum_ps": -81.69,
+      "below_minus42": 7
+    },
+    {
+      "name": "u_bound.u_u_rsv_u_att_u_a_u_eng_g_t_0_g_ts_u_t_u_hc_g_h_0_u_c/ld_grp[]",
+      "minimum_ps": -69.51,
+      "below_minus42": 7
+    },
+    {
+      "name": "u_bound.u_u_rsv_u_att_u_a_u_eng_g_t_3_g_ts_u_t_u_hc_g_h_4_u_c/ld_grp[]",
+      "minimum_ps": -66.43,
+      "below_minus42": 7
+    },
+    {
+      "name": "u_bound.u_u_rsv_u_att_u_a_u_eng_g_t_3_g_ts_u_t_u_hc_g_h_1_u_c/ld_grp[]",
+      "minimum_ps": -66.03,
+      "below_minus42": 7
+    },
+    {
+      "name": "u_bound.u_u_rsv_u_att_u_a_u_eng_g_t_2_g_ts_u_t_u_hc_g_h_5_u_c/ld_grp[]",
+      "minimum_ps": -64.2,
+      "below_minus42": 7
+    },
+    {
+      "name": "u_bound.u_u_rsv_u_att_u_a_u_eng_g_t_2_g_ts_u_t_u_hc_g_h_7_u_c/ld_grp[]",
+      "minimum_ps": -64.2,
+      "below_minus42": 7
+    },
+    {
+      "name": "u_bound.u_u_rsv_u_att_u_a_u_eng_g_t_2_g_ts_u_t_u_hc_g_h_1_u_c/ld_w2v",
+      "minimum_ps": -63.56,
+      "below_minus42": 1
+    },
+    {
+      "name": "u_bound.u_u_rsv_u_att_u_a_u_eng_g_t_0_g_ts_u_t_u_hc_g_h_1_u_c/ld_grp[]",
+      "minimum_ps": -58.92,
+      "below_minus42": 7
+    },
+    {
+      "name": "u_bound.u_u_rsv_u_att_u_a_u_eng_g_t_3_g_ts_u_t_u_hc_g_h_5_u_c/ld_grp[]",
+      "minimum_ps": -55.71,
+      "below_minus42": 6
+    },
+    {
+      "name": "u_bound.u_u_rsv_u_att_u_a_u_eng_g_t_3_g_ts_u_t_u_hc_g_h_2_u_c/ld_grp[]",
+      "minimum_ps": -55.12,
+      "below_minus42": 2
+    },
+    {
+      "name": "u_bound.u_u_rsv_u_att_u_a_u_eng_g_t_2_g_ts_u_t_u_hc_g_h_6_u_c/ld_grp[]",
+      "minimum_ps": -53.37,
+      "below_minus42": 6
+    },
+    {
+      "name": "u_bound.u_u_rsv_u_att_u_a_u_eng_g_t_2_g_ts_u_t_u_hc_g_h_0_u_c/ld_w2v",
+      "minimum_ps": -53.05,
+      "below_minus42": 1
+    },
+    {
+      "name": "u_bound.u_u_rsv_u_att_u_a_u_eng_g_t_2_g_ts_u_t_u_hc_g_h_4_u_c/ld_grp[]",
+      "minimum_ps": -49.22,
+      "below_minus42": 2
+    },
+    {
+      "name": "u_bound.u_u_rsv_u_att_u_a_u_eng_g_t_0_g_ts_u_t_u_hc_g_h_0_u_c/ld_w2v",
+      "minimum_ps": -46.11,
+      "below_minus42": 1
+    },
+    {
+      "name": "u_bound.g_u_rsv_u_att_u_a_u_land_mem_g_bank_3_writer.native_memory[][]",
+      "minimum_ps": -45.74,
+      "below_minus42": 46
+    },
+    {
+      "name": "u_bound.u_u_rsv_u_att_u_a_u_eng_g_t_2_g_ts_u_t_u_hc_g_h_5_u_c/ld_w2v",
+      "minimum_ps": -42.44,
+      "below_minus42": 1
+    },
+    {
+      "name": "u_bound.u_u_rsv_u_att_u_a_u_eng_g_t_2_g_ts_u_t_u_hc_g_h_7_u_c/ld_w2v",
+      "minimum_ps": -42.44,
+      "below_minus42": 1
+    }
+  ]
+}
