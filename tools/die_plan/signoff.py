@@ -658,9 +658,12 @@ def _sha_file(path):
     return h.hexdigest()
 
 
-def _child_view_provenance(liberty, master):
+def _child_view_provenance(liberty, master, source_view=None):
     seen = []
-    for d in dict.fromkeys([Path(liberty).parent, Path(os.path.realpath(liberty)).parent]):
+    dirs = [Path(liberty).parent, Path(os.path.realpath(liberty)).parent]
+    if source_view:
+        dirs.append(Path(source_view))
+    for d in dict.fromkeys(dirs):
         for f in (d / f'{master}.provenance.json', d / master / 'provenance.json', d / 'provenance.json'):
             if f in seen or not f.is_file():
                 continue
@@ -675,7 +678,7 @@ def _child_view_provenance(liberty, master):
 
 def _child_record(model):
     master, lib = model['master'], Path(model['liberty'])
-    pf, prov = _child_view_provenance(lib, master)
+    pf, prov = _child_view_provenance(lib, master, model.get("source_view"))
     if prov.get('views_status') != 'signoff':
         raise ValueError(f'{pf}: view status {prov.get("views_status")!r}, not a complete signed view')
     ex = prov.get('export') or {}
@@ -686,6 +689,10 @@ def _child_record(model):
     so = ex.get('signoff')
     if so and not Path(so).is_absolute():
         so = str((pf.parent / so).resolve())
+    if (not so or not Path(so).is_file()) and ex.get('signoff_sha256'):
+        portable = pf.parent / 'signoff.json'
+        if portable.is_file():
+            so = str(portable)
     if not so or not Path(so).is_file():
         raise ValueError(f'{pf}: child signoff.json {so} unavailable')
     raw = Path(so).read_bytes()
@@ -760,6 +767,30 @@ def apply_signed_child_etms(result, flow_tag):
     return result
 
 
+def child_source_views(kit):
+    """Original view directories when the kit has copied just the Liberty into macros/."""
+    kit = Path(kit)
+    try:
+        rows = json.loads((kit / "core_latency.json").read_text())["rows"]
+    except (OSError, ValueError, KeyError, TypeError):
+        return {}
+    try:
+        root = json.loads((kit / "kit_rtl_paths.json").read_text()).get("src_tree")
+    except (OSError, ValueError, AttributeError):
+        root = None
+    by_master = {}
+    for row in rows:
+        if not isinstance(row, dict) or not row.get("module") or not row.get("lib"):
+            continue
+        path = Path(row["lib"])
+        if not path.is_absolute():
+            if not root:
+                continue
+            path = Path(root) / path
+        by_master.setdefault(row["module"], set()).add(path.parent)
+    return {m: str(next(iter(dirs))) for m, dirs in by_master.items() if len(dirs) == 1}
+
+
 def consumed_clock_model_coverage(receipt_path, disc, masters, mapping_errors=0, flow_tag=None):
     """Map exact container-library receipt paths to their immutable host inputs."""
     try:
@@ -790,7 +821,10 @@ def consumed_clock_model_coverage(receipt_path, disc, masters, mapping_errors=0,
                 raise ValueError(f'consumed non-PDK Liberty host mapping unavailable: {source}')
             files.append(host); expected[str(host)] = row['sha256']; consumed[str(host)] = source
         result = clock_model_coverage(files, masters, expected)
+        views = child_source_views(root) if result['models'] else {}
         for model in result['models']:
+            if model['master'] in views:
+                model['source_view'] = views[model['master']]
             model['consumed_liberty'] = consumed[model['liberty']]
         result['library_receipt'] = str(receipt_path)
         return apply_signed_child_etms(result, os.environ.get(FLOW_TAG_ENV) if flow_tag is None else flow_tag)
@@ -3713,8 +3747,10 @@ def cmd_run(a):
     rec["face_guard"] = run_face_guard(disc, (ports or {}).get("clock_ports", ()), out / "tt" / "libraries.json")
     rec["route"] = bind_route(disc, route_counts(disc), out, a.image, a.docker, consumed)
     binding = rec["route"].get("binding") or {}
-    if consumed and consumed == binding.get("odb_sha256") and binding.get("state") in ROUTE_VERIFIED:
-        rec["routed_odb_sha256"] = consumed
+    if consumed:
+        final_sha = binding.get("odb_sha256") if binding.get("state") in ROUTE_VERIFIED else odb_sha_before(disc)
+        if consumed == final_sha:
+            rec["routed_odb_sha256"] = consumed
     if binding.get("state") == "UNBOUND":
         print(f"SIGNOFF WARN route: {route_warn(rec['route']['binding'])} ({str(rec['route']['binding'].get('reason'))[:300]})", flush=True)
     rec["latch_swap"] = latch_swap_check(disc)

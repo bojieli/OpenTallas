@@ -135,3 +135,23 @@ def test_legacy_child_without_database_digest_does_not_acquire_one(tmp_path):
     row = coverage(lib)["models"][0]
     assert "child_odb_binding" not in row
     assert "missing signed routed database digest" in row["child_odb_binding_miss"]
+
+
+def test_copied_kit_lib_and_relocated_signed_view(tmp_path):
+    kit, lib = build(tmp_path)
+    view = tmp_path / "views" / "child"
+    view.mkdir(parents=True)
+    meta = kit / "macros" / "child.provenance.json"
+    prov = json.loads(meta.read_text())
+    so = view / "signoff.json"
+    so.write_text(json.dumps(dict(verdict="SIGNED", routed_odb_sha256="f" * 64)))
+    prov["export"].update(signoff="/retired/kit/signoff.json", signoff_sha256=sha(so))
+    (view / "provenance.json").write_text(json.dumps(prov))
+    meta.unlink()
+    (kit / "core_latency.json").write_text(json.dumps(dict(rows=[
+        dict(inst="u_child", module="child", lib="views/child/child_tt.lib")])))
+    (kit / "kit_rtl_paths.json").write_text(json.dumps(dict(src_tree=str(tmp_path))))
+    rec = tmp_path / "libraries.json"
+    rec.write_text(json.dumps(dict(status="LOADED", libraries=[dict(path="/work/macros/child_tt.lib", sha256=sha(lib))])))
+    model = S.consumed_clock_model_coverage(rec, {"kit": str(kit)}, ["child"], flow_tag="")["models"][0]
+    assert model["child_odb_binding"]["odb_sha256"] == "f" * 64
