@@ -18,9 +18,10 @@ def project(bound, stations, return_pipe=False):
     baseline = json.loads((HERE / 'baseline.json').read_text())['sha256']
     assert digest(bound) == baseline[f's81p_{ROW}_bound.sv']
     assert digest(stations) == 'e19261dc6e09834f57c0de3e0ab60dcdd6a8394a00cec6d743aab94bdac7e378'
-    plan = json.loads((HERE / 'station_plan.json').read_text())
-    n = plan['write_transport_cycles']
-    assert len(plan['stage_centers_um']) == n == 6
+    all_sites = json.loads((HERE / 'all_macro_stations.json').read_text())
+    sites = all_sites['station_plan']['stage_centers_um']
+    n = len(sites)
+    assert n == 6 and all_sites['macro_rectangles'] == 98
     line, = [s for s in bound.splitlines() if 'g_u_rsv_u_att_u_a_pvq (' in s]
     ports = dict(re.findall(r'\.(\w+)\(([^()]+)\)', line))
     count = 'w_u_rsv_u_att_u_a_driver_pvw_Q[3:0]'
@@ -32,18 +33,20 @@ def project(bound, stations, return_pipe=False):
         .read_addr({ports['RD_ADDR']}), .committed(aj_committed), .word_out({ports['RD_DATA']})
     );"""
     declaration = '    wire [3:0] w_u_rsv_u_att_u_a_driver_pvw_Q;'
+    assert bound.count(declaration) == 1 and bound.count(count + ' == ' + read) == 1
     bound = bound.replace(declaration, declaration + '\n    wire [3:0] aj_committed;')
     bound = bound.replace(count + ' == ' + read, 'aj_committed == ' + read)
     source = RTL.read_text()
     module = source[source.index('module dsdv_svc_pvq_pipe '):]
     bound = bound.replace(line, instance) + '\n' + module
     hooks = []
-    for i, (x, y) in enumerate(plan['stage_centers_um']):
+    for i, (x, y) in enumerate(sites):
         hooks.extend(['set aj_prev $is_n', f'is_place {{*u_pvq_pipe*g_station?{i}?*}} {x} {y} AJ_PVQ_{i}',
                       f'if {{$is_n == $aj_prev}} {{error "missing P.V transport stage {i}"}}'])
+        hooks.extend(['set aj_prev $is_n', f'is_place {{*u_pvq_pipe.enable?{i + 1}?*}} {x} {y} AJ_PVQ_ENABLE_{i}',
+                          f'if {{$is_n - $aj_prev != 8}} {{error "incomplete P.V write enable stage {i}"}}'])
     if return_pipe:
-        return_plan = json.loads((HERE / 'return_plan.json').read_text())
-        centers = return_plan['stage_centers_um']
+        centers = all_sites['return_plan']['stage_centers_um']
         assert len(centers) == 7
         inputs = {'data': 'w_u_rsv_u_att_u_a_814_Y[512:0]',
                   'valid': 'w_u_rsv_u_att_u_a_driver_pv_ov_Q[0]',
@@ -64,8 +67,11 @@ def project(bound, stations, return_pipe=False):
         start = source.index('module dsdv_svc_pv_delivery ')
         bound += '\n' + source[start:source.index('endmodule', start) + len('endmodule')] + '\n'
         for i, (x, y) in enumerate(centers):
-            hooks.extend(['set aj_prev $is_n', f'is_place {{*u_pv_delivery*g_return?{i}?*}} {x} {y} AJ_RETURN_{i}',
-                          f'if {{$is_n == $aj_prev}} {{error "missing P.V return stage {i}"}}'])
+            # Mapped names on the pinned t1 netlist. Unused H8 payload lanes fold to constants.
+            data = f'data?{i+1}?*' if i < 6 else 'data_o?*'
+            hooks.extend(['set aj_prev $is_n', f'is_place {{*u_pv_delivery.{data}}} {x} {y} AJ_RETURN_{i}',
+                          f'is_place {{*u_pv_delivery.control?{i+1}?*}} {x} {y} AJ_RETURN_CONTROL_{i}',
+                          f'if {{$is_n - $aj_prev != 259}} {{error "incomplete P.V return stage {i}"}}'])
     stations = stations.replace('close $is_fh', '\n'.join(hooks) + '\nclose $is_fh')
     return bound, stations
 

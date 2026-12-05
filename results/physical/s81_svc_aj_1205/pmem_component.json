@@ -1,0 +1,25 @@
+{
+  "test": "Native P skid and masked storage, both unguarded payload words and control compared every edge.",
+  "clock_ps": 833,
+  "cycles": 4096,
+  "push": 1667,
+  "pop": 1576,
+  "writes": 4092,
+  "read_write_collisions": 439,
+  "odd_reads": 896,
+  "tail_reads": 766,
+  "warm_reset_edges": 74,
+  "push_during_reset": 37,
+  "negative_controls": {
+    "read_address": 517,
+    "read_age": 517,
+    "slot_select": 517
+  },
+  "baseline_older_worst_ps": -2702.08,
+  "baseline_older_endpoints_in_worst_8000": 1024,
+  "baseline_macros": 4,
+  "candidate_macros": 8,
+  "macro_master": "ot_sram_1r1w_256x256_m1_r0c0",
+  "unit": "oth-ubuntu-21648-1796497562",
+  "log_sha256": "04eed3fbc2ae3f4cadd60ad4b05638d4dc423543fcb016a93d3fb0a4e6c14fcb"
+}
