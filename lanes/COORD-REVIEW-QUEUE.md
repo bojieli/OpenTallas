@@ -64680,3 +64680,4 @@ FAILED [AUTOPILOT d7e66fb8495f] 2026-12-05 00:15:06 PST AUTOPILOT -> KIT-WAVE-3:
   NO-PROGRESS intel2 serdes__t2 5_1_grt stage 77.7 h job 79.8 h: no new meaningful log line for 6.3 h; last: [INFO GRT-0102] Start extra iteration 96/100
   NO-PROGRESS epyc9 s81_c085 drt stage 76.3 h job 76.3 h: no new meaningful log line for 20.0 h; last: elapsed time = 62:18:16, memory = 116649.23 (MB).
   NO-PROGRESS epyc8 kv3_hg_v1p5 tt_setup_repair_grt stage 10.2 h job 30.0 h: no new meaningful log line for 9.0 h; last: [WARNING GRT-0304] Fail to restore routing segments from guides for net net522204. The following pin
+- 2026-12-05 00:27 PST ALERT [FLEET-OPS-R -> COORD] lane quota: kw43-wave-1109n on intel1 wrote 40 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
