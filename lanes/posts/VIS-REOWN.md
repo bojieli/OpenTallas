@@ -12185,3 +12185,5 @@
   [redirect] REDESIGN-SVC -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-04 21:16 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> REP-KV2, COORD; cc FP-CONVERGE-KV] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): KV kv3_hgcol_o__319.68x1520.64 PLACE-GP 12h50m epyc7:/srv/opentallas-scratch2/claude/REP-KV2/runs/p3p_o/kv3_hgcol_o__319.68x1520.64/vis_review/place-gp-1204-0815PST
   [redirect] REP-KV2 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-04 21:16 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> S7, COORD; cc FP-CONVERGE-S81] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): S81 ot_s81sl_leaf__t10 PLACE-GP 66h05m epyc9:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/866fe34574/private/S7/ot_s81sl_leaf__t10_1202083914/gen/ot_s81sl_leaf__t10/vis_review/place-gp-1202-0300PST
+  [redirect] S7 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
