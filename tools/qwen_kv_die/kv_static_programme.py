@@ -242,6 +242,7 @@ CAL_PIN_EDGES = 2               # qkd_controller_hbm_calendar: event pin edge = 
 PUT_AFTER_GO = KC.SOURCED['put_after_go_hbm']
 # controller command template (run_controller_calendar_native.py, checked against the JEDEC core): per pass a
 # layer-row descriptor and a second command ahead of the RD reservation, at the bench's own leads.
+LD_RETURN_BASE = 2                                          # return slot input flop + output flop (KV-R5F-BENCH, tools/qwen_kv_die/ld_bench)
 K_CMDS = [(-110, dict(command=(256 << 20) | 1, layer_row=True)), (-40, dict(command=(1 << 31) | 1))]
 V_CMDS = [(-400, dict(command=(512 << 33) | (768 << 20) | 1, layer_row=True)), (-300, dict(command=(1 << 31) | 1))]
 # (the V pass keeps the bench's own leads: the K leads -110 / -40 fail the JEDEC core bench at the first V RD;
@@ -1347,9 +1348,19 @@ def compile_all(pr, epoch=0x0b0b, program_words=None, workdir=None, die_cfg_word
             if not (0 <= xu < 768 and 0 <= h0_l < 256 and 0 <= h0 - 3 < 256 and 0 <= pr['ld'] <= 8 and 0 <= pr['rc'] < 16):
                 raise ValueError(f'group {stn}{g}: calendar constant outside its field')
             ident = (s << 3) | g
+            # KV-R5F-BENCH 12-04 (opt-in OT_KV_LD_PER_GROUP=1, default off = image of record): the landing expected_put must meet the
+            # PC's actual_valid on the SAME edge.  Measured on the bound RTL (tools/qwen_kv_die/ld_bench/): actual_valid is
+            # r_put + 2 (return slot input flop + output flop) + the group-bus stages D of that group, so LD = 2 + D (image
+            # of record: LD 1 for every group).  D of a group = deepest compiled depth - its pad.
+            ld_g = pr['ld']
+            if os.environ.get('OT_KV_LD_PER_GROUP') == '1':
+                d_g = (pr.get('cal_pin_edges', CAL_PIN_EDGES) - CAL_PIN_EDGES) - (pr.get('pc_group_pads') or {}).get(f'{stn}_{g}', 0)
+                ld_g = LD_RETURN_BASE + d_g
+                if not 0 <= ld_g <= 8:
+                    raise ValueError(f'group {stn}{g}: LD {ld_g} outside its field')
             group[f'{stn}_{g}'] = dict(index=8 * s + g, pcs=pcs, K=dict(P0=kp0, GAP=kgap, n=len(k[0]['put'])),
                                        V=dict(P0=vp0, GAP=vgap, n=len(v[0]['put'])), H0_front=h0, H0_landing=h0_l, XU=xu,
-                                       landing_words=[ident, xu, h0_l, (pr['ld'] << 4) | pr['rc'], (kgap << 9) | kp0, (vgap << 9) | vp0],
+                                       landing_words=[ident, xu, h0_l, (ld_g << 4) | pr['rc'], (kgap << 9) | kp0, (vgap << 9) | vp0],
                                        front_words=[ident, 0, h0, 0, (kgap << 9) | kp0, (vgap << 9) | vp0])
     landing_words = [w for k_ in sorted(group, key=lambda n: group[n]['index']) for w in group[k_]['landing_words']]
     front_words = [w for k_ in sorted(group, key=lambda n: group[n]['index']) for w in group[k_]['front_words']]
