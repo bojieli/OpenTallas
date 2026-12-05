@@ -32,11 +32,13 @@ for name in sorted(names):
     # and adjacent-layer guides overlap through the full initial search box.
     main=snap(odb.Rect(px,py,qx,qy))
     for idx in range(1,5):
-        odb.dbGuide_create(net,layers[idx],layers[min(idx+1,4)],main,False)
+        odb.dbGuide_create(net,layers[idx],layers[idx+1] if idx<4 else layers[idx-1],main,False)
     for b,inst,term in pins:
-        r=snap(b)
-        g=odb.dbGuide_create(net,layers[0],layers[1],r,False)
-        g.setIsConnectedToTerm(True)
-        odb.dbGuide_create(net,layers[1],layers[0],r,False)
+        for x in range(xs[0]+((b.xMin()-xs[0])//dx)*dx,b.xMax(),dx):
+            for y in range(ys[0]+((b.yMin()-ys[0])//dy)*dy,b.yMax(),dy):
+                r=odb.Rect(x,y,x+dx,y+dy)
+                g=odb.dbGuide_create(net,layers[0],layers[1],r,False)
+                g.setIsConnectedToTerm(True)
+                odb.dbGuide_create(net,layers[1],layers[0],r,False)
     print("GUIDE_REPAIR",name,len(pins),main.xMin(),main.yMin(),main.xMax(),main.yMax(),flush=True)
 odb.write_db(db,str(out))

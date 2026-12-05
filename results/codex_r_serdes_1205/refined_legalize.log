@@ -1,0 +1,11 @@
+OpenROAD 26Q3-1510-g6cb3f2b704 
+Features included (+) or not (-): +GPU +GUI +Python
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+[INFO ORD-0030] Using 8 thread(s).
+CAPSKEW_INSERT targets 2127 cells 5104
+OT_PG_CONNECT capskew_eco rules=3 protected_rebound=0
+OT_PG_BOUND capskew_eco pg_terms=1354402 open=0
+CAPSKEW_MOVED 0 max_displacement_um 0.0 new 5104
+CAPSKEW_RIP nets 7220 wires_destroyed 2116
+CAPSKEW_INSERT_DONE
