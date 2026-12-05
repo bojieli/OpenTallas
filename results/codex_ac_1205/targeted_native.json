@@ -1,0 +1,54 @@
+{
+  "source": "aperture-grt.odb",
+  "period_ps": 833,
+  "functional_change": "same-edge duplication on 242 setup paths, including neighboring paths; 67 additional transparent-low macro hold lockups",
+  "in_session_incremental": {
+    "nets": 2520,
+    "tt_ps": 8.098188818579583,
+    "reported_overflow": 0,
+    "scope": "dirty nets only"
+  },
+  "saved_whole_tile_grt": {
+    "tt": {
+      "worst_ps": -253.1530550865779,
+      "below_gate": 2,
+      "new_clone_inputs": 0,
+      "macro_inputs": 1,
+      "worst_paths": [
+        [
+          -253.1530550865779,
+          "u_head3_e0/u_kt__gf_in[12]",
+          "lkf_nk_head3_e0_u_kt_gf_in[10]$_DFF_P_/QN"
+        ],
+        [
+          -64.48575033079008,
+          "u_head3_u_score.u_rof.q[0]$_DFF_PN0_/D",
+          "u_head3_e0/u_kt__g_f[0]"
+        ]
+      ]
+    },
+    "ff": {
+      "worst_ps": -214.12535719040716,
+      "below_gate": 131,
+      "new_clone_inputs": 129,
+      "macro_inputs": 0,
+      "worst_paths": [
+        [
+          -214.12535719040716,
+          "ac_clone_1631/D",
+          "a_bt_o[1137]$_DFF_P_/QN"
+        ],
+        [
+          -200.69246345046042,
+          "ac_clone_1423/D",
+          "a_bt_o[1233]$_DFF_P_/QN"
+        ],
+        [
+          -195.88816758122735,
+          "ac_clone_1039/D",
+          "a_bt_o[1256]$_DFF_P_/QN"
+        ]
+      ]
+    }
+  }
+}
