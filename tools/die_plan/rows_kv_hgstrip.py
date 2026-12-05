@@ -251,7 +251,10 @@ def main(argv):
                     st["edge_reg_e"] = st.get("edge_reg_e", 0) + 1
         ins = (plan.get("reset", {}).get("in_sites") or {}).get(tn)
         if isinstance(ins, list) and len(ins) == 2:
-            plan["reset"]["in_sites"][tn] = [r6(min(max(ins[0] + s, 0.0), w + tot)), ins[1]]
+            # the reset port sits on a face: west face stays west, east face rides the east face, interior sites move with the contents
+            ix = ins[0]
+            nx_ = ix if ix <= 12.0 else ix + tot if ix >= w - 12.0 else ix + s
+            plan["reset"]["in_sites"][tn] = [r6(min(max(nx_, 0.0), w + tot)), ins[1]]
         ren = {}
         if (t.get("clock") or {}).get("tap_mode", "grid") in ("grid", "grid+sinks", "grid+explicit"):
             ren = R.tap_renames({**pt, tn: old_types[tn]}, pt, plan, tn, (s, 0.0))

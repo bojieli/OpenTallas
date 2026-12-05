@@ -279,7 +279,7 @@ def identity_remap(old_raw, new_raw, names, ident_fn, strict=True, skipped=None,
                 # a relay on the old EAST face (the port-pad chain at the east reset port) rides that face: +dw, not +dx
                 w0 = float(fo[0]["partition_types"][tn]["outline_um"][0])
                 dw = float(fo[1][tn][1])
-                tb = {n: (d, (round(xy[0] + (dw if xy[0] >= w0 - 0.5 else dx), 2), xy[1]) if xy else xy, k) for n, (d, xy, k) in tb0.items()}
+                tb = {n: (d, (round(xy[0] + (dw if xy[0] >= w0 - 5.0 else dx), 2), xy[1]) if xy else xy, k) for n, (d, xy, k) in tb0.items()}
         stale = {pth: v for pth, v in same.items() if tb.get(v) != tw.get(v)}
         if not stale:
             continue
