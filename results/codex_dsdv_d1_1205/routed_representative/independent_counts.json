@@ -1,0 +1,18 @@
+{
+  "final_odb": "/srv/opentallas-scratch2/claude/CODEX-Q/nh_final/source_kit/run/results/asap7/dp_dsdv_slice_lepe_nh_mus_LP__t1/base/6_final.odb",
+  "final_sha256": "4ec8b09a0a23bcc4a3adbcdf8e38e3a26e020f71e6e267e2e6a9f4eec21e63b5",
+  "router_metric": "/srv/opentallas-scratch2/claude/CODEX-Q/nh_final/source_kit/run/logs/asap7/dp_dsdv_slice_lepe_nh_mus_LP__t1/base/5_2_route.json",
+  "router_drc": 4,
+  "fresh_drt_check_drc": 1145,
+  "comparison": "Original NEARMISS routed parent and fresh 6_final.odb; independent build",
+  "checker_image": "openroad/orfs:asap7lock",
+  "rules": {
+    "Metal Spacing": 146,
+    "Corner Spacing": 202,
+    "Lef58EolKeepOut": 655,
+    "Min Width": 37,
+    "Lef58SpacingEndOfLine": 105
+  },
+  "exact_original_records_in_fresh": 4,
+  "period_ps": 833
+}
