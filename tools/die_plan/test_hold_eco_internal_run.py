@@ -275,3 +275,11 @@ def test_copied_netlist_is_writable_even_from_a_readonly_source(tmp_path):
     dst.write_text("rewritten\n")                                            # what write_verilog does
     assert "write_verilog /b/6_final.v" in R.write_verilog_tcl() and "WV_DONE" in R.write_verilog_tcl()
     assert "copy_writable(f, b2 / f.name)" in (Path(R.__file__)).read_text()   # the driver copies through it
+
+
+def test_slot_radius_is_opt_in_and_set_before_the_insert():
+    R = _supplied_module()
+    assert R.drv_tcl() == R.DRV and "OT_HOLD_SLOT_RADIUS_UM" not in R.DRV
+    d = R.drv_tcl(40.0)
+    assert d.index("set ::env(OT_HOLD_SLOT_RADIUS_UM) 40\n") < d.index("source /ro/hold_eco_internal_insert.tcl")
+    assert d.replace("set ::env(OT_HOLD_SLOT_RADIUS_UM) 40\n", "") == R.DRV

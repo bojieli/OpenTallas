@@ -85,6 +85,18 @@ write_db /out/ins.odb
 puts "DRV done"
 exit
 '''
+
+
+def drv_tcl(slot_radius_um=None):
+    """the insert driver; slot_radius_um (opt-in) widens the free-site search around a capture pin (insert default 7.2 um): a hard-core
+    edge with hundreds of padded pins has no site that close (PARENT2 12-05: slw_su_l0 u_lane0/c_i[105]).  Recorded in RESULT.json."""
+    if slot_radius_um is None:
+        return DRV
+    mark = "source /ro/hold_eco_internal_insert.tcl\n"
+    assert DRV.count(mark) == 1
+    return DRV.replace(mark, "set ::env(OT_HOLD_SLOT_RADIUS_UM) %g\n" % slot_radius_um + mark)
+
+
 OPENROAD = "/OpenROAD-flow-scripts/tools/install/OpenROAD/bin/openroad"
 OBS = "read_db $::env(OBS_ODB)\nputs \"LIM obstructions [llength [[ord::get_db_block] getObstructions]]\"\nexit\n"
 NETCHECK = r"""foreach row [split [read [open /out/plan.tsv r]] "\n"] {
@@ -398,6 +410,7 @@ def main(argv=None):
     ap.add_argument("--plan-file", help="supplied per-pin pad table (capture_pin TAB n_hb4) instead of the planner (default off)")
     ap.add_argument("--skip-setup-room", action="store_true", help="with --plan-file: do not judge pre-insert setup room (port-load pins are not endpoints)")
     ap.add_argument("--allow-port-nets", action="store_true", help="with --plan-file: a capture pin on a net that has a block port is allowed")
+    ap.add_argument("--slot-radius-um", type=float, help="free-site search radius around a padded capture pin (default: the insert's 7.2)")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args(argv)
     if a.allow_port_nets and not a.plan_file:
@@ -489,7 +502,9 @@ def main(argv=None):
         return finish(4, "REFUSED by limits: " + "; ".join(viol))
     copy_writable(routed, out / "in" / "6_final.odb")           # a copy: the routed DB itself is never opened for writing
     shutil.copy(out / "plan.tsv", out / "ins" / "plan.tsv")
-    (out / "ins" / "drv.tcl").write_text(DRV)
+    (out / "ins" / "drv.tcl").write_text(drv_tcl(a.slot_radius_um))
+    if a.slot_radius_um is not None:
+        res["slot_radius_um"] = a.slot_radius_um
     (out / "ins" / "netcheck.tcl").write_text(netcheck_tcl(a.allow_port_nets))
     (out / "ins" / "obs.tcl").write_text(OBS)
 
