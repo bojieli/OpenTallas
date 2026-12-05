@@ -126,7 +126,7 @@ def type_sites(P, tn):
     import taps as TP
     t = P.types[tn]
     w, h = t["outline_um"]
-    ports = gen_phys.tap_pins(P, tn)
+    ports = gen_phys.die_tap_pins(P, tn)     # arm D: the one feed pin of the region
     entries = [(n, float(x), float(y)) for n, x, y in ports if n not in ("arst_n", "start_i")]
     pins = gen_phys.type_pins(P, tn)
     sinks = [(float(x), float(y), float(wt), "plan") for x, y, wt in TP.sink_sites(P, tn)]

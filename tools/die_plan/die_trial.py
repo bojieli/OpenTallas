@@ -458,7 +458,12 @@ def abstract_lef(P, tn, slots_only_pins=False, islands=None, module_name=None, l
         L += pin(f"{bus}[{bit}]", dirs.get(bus, "INPUT"), "SIGNAL", [(ln, *r)])
         npins += 1
     tw = gen_phys.LAYER_W.get(top, 0.032) / 2
-    for name, x, y in gen_phys.tap_pins(P, tn):
+    feed = gen_phys.htree_feed_pin(P, tn)
+    for name, x, y in gen_phys.die_tap_pins(P, tn):
+        if feed and name == feed[0]:       # arm D: the one feed pin on the trunk layer
+            hf = gen_phys.HTREE_FEED_HALF_UM
+            L += pin(name, "INPUT", "CLOCK", [(feed[3], x - hf, y - hf, x + hf, y + hf)])
+            continue
         half=gen_phys.tap_pin_height(P,tn,name)/2
         L += pin(name, "INPUT", "SIGNAL" if name == "arst_n" else "CLOCK",
                  [(top, x - tw, y - half, x + tw, y + half)])
@@ -528,7 +533,7 @@ def clock_taps(P):
     out = []
     for n, p in sorted(P.parts.items()):
         tn = p["type"]
-        for port, x, y in gen_phys.clock_pins(P, tn) + gen_phys.core_tap_pins(P, tn):
+        for port, x, y in gen_phys.die_clock_pins(P, tn):
             X, Y = P.to_die(n, (x, y))
             out.append((n, port, round(X, 3), round(Y, 3)))
     return out
@@ -6434,8 +6439,9 @@ def standin_netlist(P, tn, hold_contract=True, clock_contract=True):
     bits = defaultdict(int)
     for bus, bit, *_ in pins:
         bits[bus] = max(bits[bus], bit + 1)
-    ctaps = gen_phys.clock_pins(P, tn)
-    cores = gen_phys.core_tap_pins(P, tn)
+    _feed = gen_phys.htree_feed_pin(P, tn)      # arm D: the stand-in has the one feed pin (clock_htree.tcl removes the taps)
+    ctaps = [_feed[:3]] if _feed else gen_phys.clock_pins(P, tn)
+    cores = [] if _feed else gen_phys.core_tap_pins(P, tn)
     taps = ctaps + cores
     tapn = [n for n, _, _ in taps]
     dirs = {b["name"]: b["dir"] for b in t.get("buses", [])}
@@ -6450,7 +6456,7 @@ def standin_netlist(P, tn, hold_contract=True, clock_contract=True):
     # child.  Each gets ONE pin register at its own plan site on the nearest type tap, exactly like a data face flop,
     # so die STA times every wavefront / START hop (PATH-QC 10-25: without these ports die STA dropped 373 START nets
     # as 'port not found' and timed data seams only).  The partition-internal equal-depth relay tree is its own closure.
-    tp = {n: (x, y) for n, x, y in gen_phys.tap_pins(P, tn)}
+    tp = {n: (x, y) for n, x, y in gen_phys.die_tap_pins(P, tn)}
     rin = [(n,) + tuple(tp[n]) for n in ("arst_n", "start_i") if n in tp]
     rout = [tuple(r[:3]) for r in gen_phys.reset_out_pins(P, tn)]
     ports = [f"  input {n};" for n in tapn] + [f"  input {n};" for n, _, _ in rin] + \

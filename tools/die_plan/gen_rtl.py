@@ -805,7 +805,13 @@ def die_top(P, epochs, dropped=None, rtl_root=None):
     wires += iw
     insts += ii
     clock_conn = {}
-    clock_names = {tn: {n for n, _, _ in S.tap_grid(P, tn)} | {n for n, _, _, _ in S.core_taps(P, tn)}
+    import clock_htree as CH
+
+    def _feed(tn):       # arm D (plan clock.htree, default off): the hardened region exposes ONE feed pin instead of the tap ports
+        h = CH.cfg(getattr(P, "clock", None), tn)
+        return h["feed_pin"] if h else None
+    clock_names = {tn: ({_feed(tn)} if _feed(tn) else
+                        {n for n, _, _ in S.tap_grid(P, tn)} | {n for n, _, _, _ in S.core_taps(P, tn)})
                    for tn in {p["type"] for p in P.parts.values()}} if ic else {}
     for pn, rows in ic.items():
         for port, net in rows:
@@ -830,8 +836,10 @@ def die_top(P, epochs, dropped=None, rtl_root=None):
         t = P.types[p["type"]]
         # dropped taps (kit clock_taps.tcl: no sinks, COORD 10-23) stay unconnected: no dead spine drop
         dr = (dropped or {}).get(p["type"], ())
-        cs = [f"        .{n}({'' if n in dr else clock_conn.get((name,n), 'clk')})" for n, _, _ in S.tap_grid(P, p["type"])] + \
-            [f"        .{n}({clock_conn.get((name,n), 'clk')})" for n, _, _, _ in S.core_taps(P, p["type"])] + \
+        fd = _feed(p["type"])
+        cs = ([f"        .{fd}({clock_conn.get((name, fd), 'clk')})"] if fd else
+              [f"        .{n}({'' if n in dr else clock_conn.get((name,n), 'clk')})" for n, _, _ in S.tap_grid(P, p["type"])] +
+              [f"        .{n}({clock_conn.get((name,n), 'clk')})" for n, _, _, _ in S.core_taps(P, p["type"])]) + \
             [f"        .arst_n({rnet.get(name, 'rst_n')})"] + \
             [f"        .{n}({wouts.get(name, {}).get(n, '')})" for n, _, _ in RT.out_pins(P, p["type"])] + \
             ([f"        .start_i({snet[name]})"] if name in snet else []) + \

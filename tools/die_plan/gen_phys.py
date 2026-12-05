@@ -5005,7 +5005,7 @@ def insertion_binding(P, tn):
 
 def htree_cfg(P, tn):
     """plan clock.htree config of type tn (clock_htree.cfg), None = off (default: absent block or type not listed)."""
-    return CH.cfg(P.clock, tn)
+    return CH.cfg(getattr(P, "clock", None), tn)
 
 
 # COORD 10-23 16:58 SDC PROXY ruling: a seam counts clock uncertainty ONCE.  The kit SDC splits it half/half between
@@ -7586,6 +7586,39 @@ def htree_feed_um(P, tn):
     """explicit feed point [x, y] um of the region feed pin (plan clock.htree.feed_um), else None = die centre."""
     f = (P.clock.get("htree") or {}).get("feed_um")
     return [float(f[0]), float(f[1])] if f else None
+
+
+HTREE_FEED_HALF_UM = 0.025       # clock_htree.tcl feed pin box: +-100 dbu around the feed point (ASAP7 4000 dbu / um)
+
+
+def htree_feed_pin(P, tn):
+    """(port, x, y, layer) of the ONE region clock feed pin of an arm D type (plan clock.htree), None = off (default).  Same point as
+    clock_htree.tcl: plan clock.htree.feed_um when inside the outline, else the outline centre."""
+    h = htree_cfg(P, tn)
+    if not h:
+        return None
+    w, hh = P.types[tn]["outline_um"]
+    f = htree_feed_um(P, tn)
+    x, y = f if f and 0 <= f[0] <= w and 0 <= f[1] <= hh else (w / 2.0, hh / 2.0)
+    return (h["feed_pin"], round(x, 4), round(y, 4), h["layer"])
+
+
+def die_clock_pins(P, tn):
+    """DIE-LEVEL view of the clock taps of a type [(port, x, y)]: the one feed pin of an arm D type (clock_htree.tcl removes
+    every clk / clk_t<i> / clk_c<k> tap port after CTS, so the hardened region exposes only the feed), else clock_pins +
+    core_tap_pins (unchanged).  The KIT view (io.tcl, port_bind_pins, plan_pins, SDC lint) keeps tap_pins: the tap ports
+    exist until the trunk replaces them."""
+    f = htree_feed_pin(P, tn)
+    return [f[:3]] if f else clock_pins(P, tn) + core_tap_pins(P, tn)
+
+
+def die_tap_pins(P, tn):
+    """DIE-LEVEL tap_pins: the kit pin list with the tap-port set replaced by the feed pin for an arm D type (identity otherwise)."""
+    f = htree_feed_pin(P, tn)
+    if not f:
+        return tap_pins(P, tn)
+    gone = {n for n, _x, _y in clock_pins(P, tn) + core_tap_pins(P, tn)}
+    return [f[:3]] + [q for q in tap_pins(P, tn) if q[0] not in gone]
 
 
 def clock_phase_tcl(P, tn, before_cts=False):
@@ -13221,7 +13254,12 @@ def mock_lef(P, tn):
              "N": (x - lw, y - PIN_LEN_UM, x + lw, y), "S": (x - lw, y, x + lw, y + PIN_LEN_UM)}[f]
         L += pin(f"{bus}[{bit}]", dirs.get(bus, "INPUT"), "SIGNAL", [(ln, *r)])
     tw = LAYER_W.get(top, 0.032) / 2
-    for name, x, y in tap_pins(P, tn):
+    feed = htree_feed_pin(P, tn)
+    for name, x, y in die_tap_pins(P, tn):
+        if feed and name == feed[0]:       # arm D: the one feed pin on the trunk layer (clock_htree.tcl box)
+            L += pin(name, "INPUT", "CLOCK", [(feed[3], x - HTREE_FEED_HALF_UM, y - HTREE_FEED_HALF_UM,
+                                               x + HTREE_FEED_HALF_UM, y + HTREE_FEED_HALF_UM)])
+            continue
         half=tap_pin_height(P,tn,name)/2
         L += pin(name, "INPUT", "SIGNAL" if name in ("arst_n", "start_i") else "CLOCK",
                  [(top, x - tw, y - half, x + tw, y + half)])

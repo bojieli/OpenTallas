@@ -3042,6 +3042,14 @@ def kit_windows(pc, intra_override=None, plan=None):
                 wintra["basis"] += "; per port: its type's clock.tap_window.per_port_ps (early-side port of the pair)"
     else:
         wintra = dict(ps=0.0, basis="kit SDC: all taps of a partition on one ideal clock (no plan clock.tap_window)")
+    if pc.get("htree") and plan:
+        # CLK-ARMD (arm D): a region of a clock.htree type has ONE feed pin; its intra-region window is the measured padded tap
+        # spread clock.htree.window_ps (gen_phys.tap_window_ps), not the die tap_window; other regions keep the die W
+        hw = {p["name"]: float(pc["htree"]["window_ps"]) for p in plan.get("partitions", [])
+              if p.get("type") in (pc["htree"].get("types") or [])}
+        if hw:
+            wintra["per_region"] = {**(wintra.get("per_region") or {p["name"]: wintra["ps"] for p in plan.get("partitions", [])}), **hw}
+            wintra["basis"] += "; arm D regions: clock.htree.window_ps (one feed pin, measured padded tap spread)"
     hwin = dict(intra=wintra,
                 seam=wseam, seam_nearest_INFO=wseam)
     return hwin

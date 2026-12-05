@@ -132,6 +132,8 @@ def main():
     W, H = die.xMax() / dbu, die.yMax() / dbu
     want = {pin_key(p): p for p in json.load(open(os.environ["PINS"]))}
     clock_ports = declared_clock_ports(os.environ["PINS"])
+    if os.environ.get("OT_HTREE") == "1":      # arm D (plan clock.htree): the one feed pin replaces the tap ports (clock_htree.tcl)
+        clock_ports = clock_ports | {os.environ.get("OT_HTREE_FEED", "clkr")}
     cs_evidence = load_count_strap_evidence(os.environ["PINS"])
     tied_straps = accepted_count_strap_bits(cs_evidence)
     warn_straps = (accepted_count_strap_bits(cs_evidence, unverified=True) - tied_straps) | (        # UNVERIFIED: report-only

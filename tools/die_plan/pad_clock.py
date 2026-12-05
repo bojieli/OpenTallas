@@ -56,6 +56,7 @@ def pins(P, tn):
     periods = {}
     import gen_phys
     periods.update({n: float(P.die['period_ps']) for n, *_ in gen_phys.clock_pins(P, tn) + gen_phys.core_tap_pins(P, tn)})
+    periods.update({n: float(P.die['period_ps']) for n, *_ in gen_phys.die_clock_pins(P, tn)})    # arm D feed pin
     periods.update({n: float(P.die['period_ps']) * m for n, _x, _y, m in gen_phys.edge_clock_pins(P, tn)})
     for p in c['pins']:
         if not isinstance(p, dict) or required - set(p) or set(p) - required - {'source_clock_port', 'sink_pins', 'cdc', 'cdc_evidence', 'data_inputs', 'data_outputs', 'entries', 'star', 'die_trunk', 'export_insertion_ps'}:
