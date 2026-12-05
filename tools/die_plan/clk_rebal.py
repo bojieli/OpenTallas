@@ -265,9 +265,10 @@ def main():
         rat = [v['TT'][0] / v['FF'][0] for v in sinks.values() if v.get('TT') and v.get('FF') and v['TT'][0] and v['FF'][0]]
         ratio = a.ratio or (statistics.median(rat) if rat else 1.3)
         g, x = -42.0, 0.0
-        r = solve_level(pairs, sinks, 'inst', a.amax, g, x, a.pair_skew, ports=True, r=ratio)
+        NOP = not os.environ.get('CR_NO_PORTS')   # ports fixed by boundary pads: skew need not protect them
+        r = solve_level(pairs, sinks, 'inst', a.amax, g, x, a.pair_skew, ports=NOP, r=ratio)
         if r['M'] is not None and r['M'] > a.target:
-            ok, xx, cyc, gr, why = feasible(pairs, sinks, 'inst', a.target, a.amax, g, x, a.pair_skew, True, ratio)
+            ok, xx, cyc, gr, why = feasible(pairs, sinks, 'inst', a.target, a.amax, g, x, a.pair_skew, NOP, ratio)
             if ok: r = {'M': a.target, 'x': {n: v for n, v in xx.items() if v > 1e-6}}
         grp = groups_from_plan(None, sinks, r['x'])
         json.dump(grp, open(a.out, 'w'), indent=1)

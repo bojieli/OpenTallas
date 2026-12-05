@@ -37,6 +37,25 @@ class T(unittest.TestCase):
         # a healthy port pair (+40) may absorb delay of B only down to its floor
         r2 = run({(None, 'B'): (300.0, 40.0), ('B', 'C'): (300.0, -50.0)})
         self.assertAlmostEqual(r2['M'], -5.0, delta=0.5)
+    def test_no_ports_ignores_port_pair(self):
+        # a failing port pair caps M when ports are modelled; with ports excluded (boundary pad owns them) the internal pair is solved alone
+        pr = {(None, 'B'): (300.0, 40.0), ('B', 'C'): (300.0, -50.0)}
+        self.assertLess(run(pr, ports=True)['M'], 0)
+        self.assertGreater(run(pr, ports=False)['M'], 0)
+    def test_hold_extra_and_pin(self):
+        # CR_HOLD_EXTRA demands more hold margin on pairs ending at a macro pin; CR_PIN keeps an instance at zero latency
+        sinks = {'M': {'macro': True}}
+        pairs = {('A', 'M'): (300.0, -20.0, True, True)}
+        base = c.solve_level(pairs, sinks, 'inst', 50.0, -42.0, 0.0, 0)
+        c.HOLD_EXTRA = 30.0
+        try:
+            ex = c.solve_level(pairs, sinks, 'inst', 50.0, -42.0, 0.0, 0)
+            c.PIN_RE = '^A$'
+            pinned = c.solve_level(pairs, sinks, 'inst', 50.0, -42.0, 0.0, 0)
+        finally:
+            c.HOLD_EXTRA = 0.0; c.PIN_RE = ''
+        self.assertAlmostEqual(base['M'] - ex['M'], 30.0, delta=1.0)
+        self.assertLess(pinned['M'], ex['M'])
     def test_ratio(self):
         # TT delay cells slower: setup consumes r*d; A->B setup -10 hold 80 needs d>=-(−10+42+M)/r ... capture later (B), cheaper with r>1
         r1 = run({('A', 'B'): (-60.0, 90.0)}, r=1.0); r2 = run({('A', 'B'): (-60.0, 90.0)}, r=1.5)
