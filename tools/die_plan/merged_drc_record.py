@@ -41,6 +41,11 @@ def generated(master):
     return re.match(GENERATED, master) is not None
 
 
+def generated_rom(master):
+    """The memory compiler's ROM leaf names. Logic wrappers need their own layout."""
+    return re.fullmatch(r"ot_rom_\d+x\d+_m\d+", master) is not None
+
+
 def extract(odb, out, mem_gb=48):
     out = Path(out).resolve()
     if (out / "views.json").is_file() and (out / "self.json").is_file():
@@ -263,6 +268,8 @@ def main(argv=None):
     ap.add_argument("--signoff", help="the block's sign-off record (default: signoff.json beside --odb)")
     ap.add_argument("--core-cache", help="where core extractions are kept (default OUT/cores)")
     ap.add_argument("--out", required=True)
+    ap.add_argument("--rom-only-empty", action="store_true",
+                    help="require physical interiors for every instantiated non-ROM master, including nested cells")
     ap.add_argument("--static-only", action="store_true")
     ap.add_argument("--mem-gb", type=int, default=64)
     a = ap.parse_args(argv)
@@ -291,7 +298,10 @@ def main(argv=None):
         parent = json.loads((extract(a.odb, out / "p") / "views.json").read_text())
         views = parent["views"]
         rec.update(design=parent["design"], macros={m: v["insts"] for m, v in views.items()})
-        hard = sorted(m for m in views if not generated(m))
+        if a.rom_only_empty:
+            rec["empty_policy"] = "rom-only"
+        exempt = generated_rom if a.rom_only_empty else generated
+        hard = sorted(m for m in views if not exempt(m))
         if not hard:
             return done("NA", why="only generated memory / hard-IP abstract macros (no layout exists)" if views else "no macro instances")
         chosen, missing, static, usual = {}, {}, {}, {}      # usual[m] = the pick without database knowledge, where it differs
@@ -373,7 +383,7 @@ def main(argv=None):
                 else:
                     (out / "coredef" / m).mkdir(parents=True, exist_ok=True)
                     cores.append("%s=%s" % (m, plain_def(src, out / "coredef" / m / (m + ".def"))))
-            empty = sorted(set(lefs) - set(chosen))
+            empty = sorted(m for m in set(lefs) - set(chosen) if not a.rom_only_empty or generated_rom(m))
             cmd = [sys.executable, "-I", str(HERE / "merged_gds_drc.py"), "run", "--parent-def", str(pdef), "--design", parent["design"],
                    "--out", str(out / "mgd"), "--mem-gb", str(a.mem_gb)]
             for c in cores:
