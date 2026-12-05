@@ -70566,3 +70566,24 @@ Two controlled reruns from the identical 3_4 checkpoint are trying native legali
   4. fe703b846518 NOT re-read: no regenerated h16_n9_s11 exists (QC-PUB regenerated h16_n9_s10); record is NOT SIGNED, +7.23 / 0.
   5. Parent receipts: none bound a stale lib. My slw_su_l0 receipts (afv) bind lane / SRAM libs only; the QC ILM die run binds no child ETM (3 libs, no tail1).
   6. WIDER (static scan, not re-read): 39 of 673 *_ff.lib files in the export are the 25 C / 0.70 V form, 30 module names, e.g. ot_s81hd_elemA_cv / elemB_cv (3 copies each; 14 s81_head hd_tile / ot_s81hd_tile_p records name these modules), ot_v41_rom_elem_q_qxpq_w10_gb_hw (17 s81 col_h9 / col_h10 records name it), sta_region_nb0_h15_n9_s11 / h17_n7_s8, s81p_slice_station__t49 / t51, and 19 QC sle_* / slw_* partition-type libs. Name match is not proof of the bound bytes. list handoff/PARENT-HOLD/stale_ff.json. This class needs an owner; not done by me.
+## 13:55 PST update (final state of the scan; counter fixes)
+- SCAN COMPLETE for every export dir with a DEF: 1,374 dirs (464 FIXED-wired, 18 ECO-path, 109 plain DEF, 783 without a post-route-edit signature),
+  0 incomplete parses, 12 records with real different-net overlaps (table above); 0 hits among the 783 unedited dirs.
+  ODB-only records (no DEF in the export): ODB-mode scan done on 12 so far, 0 net/net shorts; the rest queue behind memory admission (serial copies).
+- S81 col_h9_r2__t1 pvdc7d4221 f13fab10 (ODB mode, 112,568,245 shapes, 75 hard-macro instances): net/net shorts 0. Net-vs-macro class: 15,146
+  overlaps, report-only; the 2,000 listed are all M3 nets against abstract obstructions; the net145045 site was not extracted by me. GATE-HOLES measured that site
+  at 0 nm (abutting) in the ODB; not held.
+- S81 gapped wing (39.85 um GAPPED form, internal FF hold only) record 7458e2d025a5: short scan of its own DEF 0 (254,504 shapes) and ODB with macro
+  shapes 0 / 0 (1,822,009 shapes, 3 macros); in-kit verdict.json PASS, new_hardcore/new_parent/new_unchecked 0/0/0, no empty or missing cell;
+  verdict parent DEF 7cfcf60a = DEF rewritten from ODB ee06d5df minus its 392 M8 routing blockages, byte-identical. PASS row added to
+  MERGED-DRC.tsv (coord a8bb8496). No hold row touched. The record is not exported yet (hub ledger has only 2c87809913eb for that ODB): no count yet.
+- COUNTER (COORD decisions): holds match by record id; geometry holds (C-ROUTE-DRC-REAL, C-CHILD-CORE-SHORT) also by ODB hash; evidence holds never
+  by ODB hash: main 6c82d0a162b, hub copies coord c0f23e3f.  Two INDEX rows of one ODB: a ledger unit's directory places only its own record
+  (the old code could hold 7458e2d025a5 through 2c87809913eb's directory depending on ledger order): main fe2603f6150, hub copy coord 21c58aee.
+  Newly held by the id/ODB match on the hub store (54,872 alias records): 5 copies: slice_station__t40__cl1ea9de02 c3372314464c + e76e9e0441bb
+  (ODB a71701b31d3a), slice_station__t42__cl4bd1432c 34adeb869956 (ODB 3c1d5d7450e3), qfd_tile_nl_a0c d760d3e4c96e (ODB 68815b07),
+  slw_hc3__clccfc3e6b__pv39aac7a1 5f0a6e959a94 (ot-jobs copy of a LEC-held record, by record id).
+- COUNT after the fixes, release-tree cache 13:41 vs 13:10: QC signed types 107 -> 106 (cbx_q10__cl89936551 out; cbx_q10__cl94a12200_h was already
+  out at 12:35). S81 48, HEAD 26, KV 10, HBM 4 unchanged. The types of the 5 newly held copies stay counted through other records
+  (their other exported records scanned short-free; the LEC-held slw_hc3 type through its epyc8 record).
+- Extra hold row: ot-jobs scan copy of cbx_q10__cl89936551 9c80533da34d (coord 73e51dc7).
