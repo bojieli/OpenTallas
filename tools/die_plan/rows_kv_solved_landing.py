@@ -140,6 +140,69 @@ def derive(plan, path, side, types):
     return summary
 
 
+def derive_starts(base, raw, path, types):
+    """Retain or reselect each previously registered START and local-reset source."""
+    import reset_anchor
+    import landing_solved_row as solved
+
+    before_plan = schema.Plan(base, path)
+    after_plan = schema.Plan(raw, path)
+    report = {}
+    for tn in types:
+        old_clock = before_plan.types[tn].get("clock", {})
+        clock = after_plan.types[tn].get("clock", {})
+        refs = []
+        for section in ("landing_reader_start", "landing_writer_start"):
+            old_branches = old_clock.get(section, {}).get("branches", {})
+            for bus, branch in clock.get(section, {}).get("branches", {}).items():
+                old_stages = old_branches.get(bus, {}).get("stages", [])
+                for index, (old_stage, stage) in enumerate(
+                    zip(old_stages, branch.get("stages", []))
+                ):
+                    refs.append((section, bus, index, old_stage, stage, "raw_reset"))
+        old_local = {r["name"]: r for r in old_clock.get("landing_local_resets", [])}
+        for reset in clock.get("landing_local_resets", []):
+            refs.append(
+                (
+                    "landing_local_resets",
+                    reset["name"],
+                    0,
+                    old_local.get(reset["name"], {}),
+                    reset,
+                    "raw",
+                )
+            )
+        refs = [r for r in refs if r[3].get(r[5], "").startswith("rst_rl_")]
+        if not refs:
+            continue
+        old = rt.for_type(before_plan, tn)
+        new = rt.for_type(after_plan, tn)
+        old_nodes = solved._index(old)
+        new_nodes = solved._index(new)
+        excluded = reset_anchor.ported(new)
+        report[tn] = []
+        for section, bus, index, previous, current, key in refs:
+            old_q, q, xy = previous[key], current[key], current["xy_um"]
+            node = new_nodes.get(q)
+            hop = (
+                sum(abs(a - b) for a, b in zip(node["xy"], xy, strict=True))
+                if node
+                else float("inf")
+            )
+            if (
+                q in excluded
+                or hop > 405
+                or solved.signature(old, old_nodes, old_q, rt.relay_cell)
+                != solved.signature(new, new_nodes, q, rt.relay_cell)
+            ):
+                hop, q = solved.derive_start(
+                    old, new, xy, old_q, excluded, rt.relay_cell, 405
+                )
+            current[key] = q
+            report[tn].append([section, bus, index, old_q, q, round(hop, 3)])
+    return report
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("plan", type=Path)
@@ -147,6 +210,9 @@ def main():
     parser.add_argument("report", type=Path)
     parser.add_argument("--sidecar", required=True, type=Path)
     parser.add_argument("--types", required=True, help="full-match expression")
+    parser.add_argument(
+        "--base", type=Path, help="prior plan supplying the registered START equations"
+    )
     args = parser.parse_args()
     raw = json.loads(args.plan.read_bytes())
     side = json.loads(args.sidecar.read_bytes())
@@ -154,7 +220,14 @@ def main():
     if not selected or args.out.resolve() == args.plan.resolve():
         parser.error("select at least one type and use a distinct output plan")
     plan_path = args.sidecar.parent / "die_plan.json"
+    starts = (
+        derive_starts(json.loads(args.base.read_bytes()), raw, plan_path, selected)
+        if args.base
+        else None
+    )
     result = derive(raw, plan_path, side, selected)
+    if starts is not None:
+        result = {"starts": starts, "branches": result}
     args.report.write_text(json.dumps(result, indent=1) + "\n")
     args.out.write_text(json.dumps(raw, indent=1) + "\n")
 
