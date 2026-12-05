@@ -40,6 +40,9 @@ DEFAULTS = {
     "OT_FF_DRT": 1, "OT_FF_DRT_ITER": 20, "OT_FF_DRT_MAX_VIOL": 10000, "OT_FF_DRT_MIN_DROP_PCT": 5, "OT_FF_DRT_WINDOW": 3,
     # FLOW-FIX-2045 (LONG-RUN-0300: KV kv3_io_cor 38 h in detail_route, iteration 51, violations bobbing around 250, no cap): (b2) DRT_STALL, below the 10000-violation floor of (b)
     "OT_FF_DRT_STALL": 1, "OT_FF_DRT_STALL_ITER": 40, "OT_FF_DRT_STALL_WINDOW": 12, "OT_FF_DRT_STALL_MIN_DROP_PCT": 1,
+    # PLATEAU-ECO 12-05: a flat route at or under this many violations is NOT stopped (a stop has no 5_2_route.odb: col_h9_r0_p5 pvf731e6ec lost a 2-violation
+    # route); the host watchdog ends it early with the database (tools/autopilot/drt_end_early.py) and the ECO-route follows.  0 = stop as before.
+    "OT_FF_DRT_KEEP_LOW": 20,
     "OT_FF_HOLD": 1, "OT_FF_HOLD_CAPS": 0,
     # MEM-RECLAIM-2200 (OWNER 11-20, flat-congestion case of the unsignable-job rule): (d) NOCONVERGE, see below
     "OT_FF_NOCONV": 1, "OT_FF_NOCONV_RESTARTS": 2, "OT_FF_NOCONV_MIN_GAIN_PCT": 20,
@@ -192,7 +195,10 @@ def drt_decide(series, c, resid=False):
     if not c["OT_FF_DRT"]:
         return None
     d = _drt_floor(series, c)
-    return d or drt_stall(series, c, resid)
+    if d:
+        return d
+    d = drt_stall(series, c, resid)
+    return None if d and d["violations"] <= c.get("OT_FF_DRT_KEEP_LOW", 0) else d
 
 
 def _drt_floor(series, c):

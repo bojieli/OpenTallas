@@ -205,7 +205,7 @@ def test_eco_handoff_launch_gates(tmp_path, monkeypatch):
     assert nw.eco_handoff(r, st, 1.0, run)[0] is False and calls == []                 # no enable file: report-only
     (tmp_path / "lanes/ECO-HANDOFF.live").write_text("1\n")
     assert nw.eco_handoff(dict(r, host="intel2"), st, 1.0, run)[0] is False and calls == []   # not a kit host
-    assert nw.eco_handoff(dict(r, host="epyc9"), st, 1.0, run)[0] is False and calls == []
+    assert nw.eco_handoff(dict(r, host="epyc2"), st, 1.0, run)[0] is False and calls == []                    # terminated host
     ok, why = nw.eco_handoff(r, st, 1.0, run)
     assert ok and len(calls) == 1 and calls[0][0] == "epyc8" and "mkdir" in open(nw.ECO_WAITER_SRC).read() and calls[0][2].startswith("#!/bin/bash")
     assert "grep -F -- /srv/x/gen/slw_fe_v1__cl" in calls[0][1]

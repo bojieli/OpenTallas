@@ -5,6 +5,7 @@ set -e
 D=$(cd "$(dirname "$0")" && pwd); EN=1; [ "$1" = --no-enable ] && { EN=0; shift; }
 for h in "$@"; do
   if [ "$h" = local ]; then R="bash -c"; CP() { cp "$1" "$HOME/$2"; }; else R="ssh -n -o ControlPath=none $h"; CP() { scp -q -o ControlPath=none "$1" "$h:$2"; }; fi
+  CP "$D/drt_end_early.py" '.local/bin/ot-drt-end-early'
   CP "$D/noprog_watchdog.py" '.local/bin/ot-noprog-watchdog.new'
   CP "$D/systemd/noprog.service" '.config/systemd/user/noprog.service.new'
   CP "$D/systemd/noprog.timer" '.config/systemd/user/noprog.timer.new'

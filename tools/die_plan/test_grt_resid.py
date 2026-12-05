@@ -43,7 +43,8 @@ def test_resid_over_threshold_or_spread_or_off_is_not_applied():
 def test_drt_flat_resid_stops_early_only_for_resid_kits():
     series = [("%d" % i, v) for i, v in enumerate([40, 30, 25, 22, 20, 19, 18, 18, 17, 17, 17, 17, 17, 17, 17, 17])]
     assert R.drt_decide(series, C) is None                                           # general rule waits for iteration 40
-    d = R.drt_decide(series, C, resid=True)
+    assert R.drt_decide(series, C, resid=True) is None                                # PLATEAU-ECO 12-05: flat at 17 <= 20 keeps routing (ended early with its DB)
+    d = R.drt_decide(series, dict(C, OT_FF_DRT_KEEP_LOW=0), resid=True)
     assert d and d["rule"] == "DRT_STALL" and "FLOW-GRT-RESID" in R.drt_line(d, stamp=False)
     assert R.drt_decide(series[:9], C, resid=True) is None                           # still gaining / too early
 

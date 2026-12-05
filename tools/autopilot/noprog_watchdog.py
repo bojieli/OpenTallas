@@ -71,6 +71,8 @@ NOISE = re.compile(r"GRT-0102|GRT-0273|RSZ-0104|STAGE-CAP|WATCHER (?:replaced|wo
 NOT_FLOW_LOG = re.compile(r"stage_odb_cap|heartbeat", re.I)     # whole log files that only carry such lines
 METRIC_COLS = ["Remaining", "Violations", "Viol", "TNS"]     # priority; TNS is taken as |TNS|
 GRT_HOLD_CHUNK = re.compile(r"^OT_HOLD_GUARD_GRT chunk (\d+): hold ws .*? tns (-?\d+(?:\.\d+)?) viol \d+,")
+GRT_HOLD_CAP = re.compile(r"^OT_HOLD_GUARD_GRT chunk (\d+): cap ")
+GRT_HOLD_START = re.compile(r"^OT_HOLD_GUARD_GRT start:")
 
 
 
@@ -135,6 +137,35 @@ def stage_kind(logname):
     return "other"
 
 
+def hold_chunk_in_flight(lines):
+    """HOLD-CHUNK-BASELINE (PLATEAU-ECO 12-05): the GRT hold guard repairs in chunks, and every chunk restarts the repair table.  Judging that fresh table
+    compared its one row with itself ("TNS best 27349.1 vs 27349.1 before window") and cancelled col_h9_r0_p5 pv8995e794 two minutes after a log write,
+    while its chunks took WNS -97.8 -> -19.2 ps and TNS -160149 -> -27349.  -> None when no chunk is in flight, else the series of THIS guard call:
+    [(line_idx, |TNS|)] of the completed chunks, then the newest row of the running chunk's table."""
+    cap = None
+    done = []
+    for i, ln in enumerate(lines):
+        if GRT_HOLD_START.match(ln):
+            cap, done = None, []
+        elif (m := GRT_HOLD_CAP.match(ln)):
+            cap = (i, int(m[1]))
+            if int(m[1]) == 1:
+                done = []
+        elif (m := GRT_HOLD_CHUNK.match(ln)):
+            done.append((i, abs(float(m[2]))))
+            if cap and int(m[1]) == cap[1]:
+                cap = None
+    if cap is None:
+        return None
+    for t in reversed(parse_tables(lines[cap[0]:])):
+        ts = table_series(t, "grt")
+        if ts and ts[0] == "TNS":
+            i, v = ts[1][-1]
+            done.append((cap[0] + i, v))
+            break
+    return done
+
+
 def extract(kind, text):
     """-> dict(name, series=[(line_idx, value)] lower is better or [], growth_idx = index of the last meaningful line, n = lines)"""
     lines = text.splitlines()
@@ -162,6 +193,14 @@ def extract(kind, text):
         if last is not None:
             res["active"] = [(i, float(DRT_PCT.search(lines[i]).group(1))) for i in pct if i > last]
         return res
+    if kind == "grt":
+        flight = hold_chunk_in_flight(lines)
+        if flight is not None:
+            if flight:
+                res["growth_idx"] = flight[-1][0]
+            if len(flight) > 1:
+                res["name"], res["series"] = "grt_hold_TNS", flight
+            return res
     if kind in ("grt", "other"):
         tbls = parse_tables(lines)
         act = tbls[-1] if tbls and not tbls[-1]["final"] else None
@@ -1416,6 +1455,10 @@ def scan(now=None, act=False, probe_s=4):
     sp, sn = smell_pending_write(rows, hostname)
     if sn and not os.path.exists(os.path.join(COORD, "bin/post.sh")):
         print(f"noprog smell: {sn} kit(s) smell on {hostname}; the hub is not reachable from this host, fallback file {sp}", file=sys.stderr)
+    try:
+        end_early_pass(rows, now, act)
+    except Exception as e:      # never stops the scan
+        print(f"noprog end-early pass failed: {e!r}", file=sys.stderr)
     reported = state.setdefault("reported", {})
     cancel_units = decide(rows, reported, now, act)
     actions = [do_cancel(u, [r for r in rows if r["unit"] == u and r["verdict"] in BAD_VERDICTS] if u is None else [r for r in rows if r["unit"] == u], now) for u in cancel_units] if act else []
@@ -1607,6 +1650,7 @@ def hub(now=None, post=True):
     except Exception as e:
         print(f"noprog plateau route failed: {e!r}", file=sys.stderr)
     try:
+        end_early_handoff(rows, seen, now, post=post)
         if plateau_act_pass(rows, seen, now, post=post):
             files.append("lanes/PLATEAU-ACT.tsv")
     except Exception as e:      # the act pass must never stop the other passes or the table commit
@@ -2212,7 +2256,7 @@ PLATEAU2_FALL = 0.05               # best violations fell >= 5 % in the window =
 PLATEAU2_LOW = 50                  # R2: flat and <= 50 = LOW (ECO-route at DRT end), flat and > 50 = DEAD
 PLATEAU2_ECO_MAX = 20              # R9 (QC-DRT-ECO-R2 11-26): at or under this many violations the kit is an ECO-route hand-off candidate; a silent log is a long stubborn-tile iteration, never DEAD
 ECO_HANDOFF_LIVE_FILE = "lanes/ECO-HANDOFF.live"    # COORD 11-26: absent = the ECO-HANDOFF line stays report-only; present = the watchdog arms one waiter per kit
-ECO_KIT_HOSTS = ("epyc7", "epyc8", "epyc10", "epyc13", "intel1")     # kit hosts only (CLAUDE-LANE-BRIEF-1126); never intel2, epyc9, epyc2
+ECO_KIT_HOSTS = ("epyc7", "epyc8", "epyc9", "epyc10", "epyc13")     # live kit hosts 12-05 (intel1 terminated; epyc9 back, owner: never pin)
 ECO_WAITER_DIR = "/srv/opentallas-scratch2/claude/QC-DRT-ECO"
 ECO_WAITER_SRC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "eco_handoff_waiter.sh")
 PLATEAU2_SILENT_H = 3.0            # R3: log silent this long while openroad burns CPU = no trend = DEAD
@@ -2309,6 +2353,78 @@ def twin_keepers(rows, classes):
         for x in g:
             if x is not keep and (x.get("host"), x.get("unit") or x.get("container")) != (keep.get("host"), keep.get("unit") or keep.get("container")):
                 out[x.get("unit") or x.get("container")] = f"{keep.get('host')} {keep.get('unit') or keep.get('container')} at {keep.get('plateau3'):g}"
+    return out
+
+
+# ---------------------------------------------------------------- DRT-END-EARLY (PLATEAU-ECO 12-05, P18): the plateau action ends a route
+# TritonRoute writes 5_2_route.odb only when it ends, so "ECO-route at DRT end" left 1-5 violation routes running for 20-90 h, and a cancel threw the
+# routed database away.  drt_end_early.py lowers END_ITERATION in the live router (it ends after the running iteration, normal outputs) and the hub arms
+# the ECO waiter at once.  Healthy flat low plateau: <= END_EARLY_MAX.  A route the stage rule would cancel as NO-PROGRESS: <= END_EARLY_STALLED_MAX, and
+# it is never cancelled at that count (a cancel loses the database; the route ends by itself at the last iteration anyway).  Switch: STATE_DIR/policy/drt-end-early.off.
+END_EARLY_MAX = 20
+END_EARLY_STALLED_MAX = 100
+END_EARLY_VERDICT = "END-EARLY"
+LOW_PLATEAU_VERDICT = "DRT-LOW-PLATEAU"
+
+
+def end_early_tool():
+    here = os.path.dirname(os.path.abspath(__file__))
+    for p in (os.path.join(here, "drt_end_early.py"), os.path.join(here, "ot-drt-end-early"), "/srv/opentallas-scratch2/claude/rt/current/tools/autopilot/drt_end_early.py"):
+        if os.path.isfile(p):
+            return p
+    return ""
+
+
+def end_early_pass(rows, now, act, run=subprocess.run, tool=None, off=None):
+    """HOST: for each running detailed route with a low violation count, run drt_end_early.py (it holds the flat-plateau rule and every safety check;
+    dry run unless act).  Sets row['end_early'] and, for a route that would otherwise be cancelled, a verdict that is never cancelled."""
+    if os.path.exists(os.path.join(STATE_DIR, "policy", "drt-end-early.off") if off is None else off):
+        return rows
+    tool = end_early_tool() if tool is None else tool
+    for r in rows:
+        if not str(r.get("stage") or "").startswith("5_2_route") or not r.get("work") or r.get("verdict") in ("KEEP", "EXCLUDED", "CANCEL-NOW"):
+            continue
+        its = []
+        try:
+            its = re.findall(r"Completing \d+% with (\d+) violations", read_text(r["log"]))
+        except (OSError, KeyError, TypeError):
+            pass
+        stalled = r.get("verdict") == "NO-PROGRESS"
+        limit = END_EARLY_STALLED_MAX if stalled else END_EARLY_MAX
+        if not its or not 0 < int(its[-1]) <= limit:
+            continue
+        n = int(its[-1])
+        if not tool:
+            r["end_early"] = "NO-TOOL drt_end_early.py not found on this host"
+        else:
+            cmd = ["sudo", "-n", sys.executable, "-I", tool, "--work", r["work"], "--max-viol", str(limit)] + (["--apply"] if act else [])
+            try:
+                p = run(cmd, capture_output=True, text=True, timeout=600)
+                r["end_early"] = ((p.stdout or p.stderr or "").strip().splitlines() or ["rc %s" % p.returncode])[-1][:600]
+                if p.returncode == 0:
+                    r.update(verdict=END_EARLY_VERDICT, why="flat low plateau at %d violations: %s" % (n, "route ends after the running iteration, ECO next" if act else "would end early (report mode)"),
+                             end_early_applied=bool(act), end_early_marks=n)
+                    continue
+            except (OSError, subprocess.SubprocessError) as e:
+                r["end_early"] = "FAILED %s" % e
+        if os.path.isfile(os.path.join(r["work"], "drt_end_early.json")) and "iteration %s is already" % "" not in r["end_early"] and stalled:
+            r.update(verdict=LOW_PLATEAU_VERDICT, why="%d violations; end-early already applied, waiting for the running iteration" % n)
+        elif stalled:
+            r.update(verdict=LOW_PLATEAU_VERDICT, why="%d violations (<= %d): not cancelled, the routed database is worth more than the slot; %s" % (n, limit, r["end_early"][:200]))
+    return rows
+
+
+def end_early_handoff(rows, seen, now, post=True, run=None):
+    """HUB: a route that was ended early gets its ECO waiter at once (same one-waiter-per-kit launcher as the plateau hand-off)."""
+    out = []
+    for r in rows:
+        if not r.get("end_early_applied"):
+            continue
+        ok, why = eco_handoff(r, seen.setdefault("eco_handoff", {}), now, run=run, max_marks=END_EARLY_STALLED_MAX)
+        line = "DRT-END-EARLY %s %s %s: %s violations, route ends after the running iteration; %s" % (r.get("host"), r.get("type"), r.get("unit") or r.get("container"), r.get("end_early_marks"), why)
+        out.append(line)
+        if post:
+            _post("PLATEAU-ECO", line)
     return out
 
 
@@ -2424,7 +2540,7 @@ def plateau_act_class(r):
     return None
 
 
-def eco_handoff(r, st, now, run=None):
+def eco_handoff(r, st, now, run=None, max_marks=PLATEAU2_ECO_MAX):
     """R9 launcher.  A LOW row at <= PLATEAU2_ECO_MAX violations on a kit host -> arm eco_handoff_waiter.sh for its kit (waits for the routed DB, ONE ECO attempt, < 5 % gain = P-ECO-NO-GAIN).
     At most one waiter per kit: the seen-state key, the waiter's own mkdir lock, and a host ps scan for any waiter already carrying the kit path.  -> (launched bool, text)."""
     run = run or run_host
@@ -2439,7 +2555,7 @@ def eco_handoff(r, st, now, run=None):
     if key in st:
         return False, "waiter already armed for this kit"
     name = re.sub(r"[^\w.-]", "_", os.path.basename(kit.rstrip("/")))[:60]
-    cmd = (f"cd {ECO_WAITER_DIR} 2>/dev/null || exit 4; test -d {shlex.quote(kit)} || exit 5; "
+    cmd = (f"mkdir -p {ECO_WAITER_DIR} && cd {ECO_WAITER_DIR} || exit 4; test -d {shlex.quote(kit)} || exit 5; "
            f"if ps -eo args | grep -F -- {shlex.quote(kit)} | grep -E 'waiter' | grep -v grep >/dev/null; then cat >/dev/null; echo EXISTS; exit 0; fi; "
            f"cat > eco_handoff_waiter.sh.new && mv -f eco_handoff_waiter.sh.new eco_handoff_waiter.sh && "
            f"nohup setsid bash eco_handoff_waiter.sh {name} {shlex.quote(kit)} {host} >/dev/null 2>&1 </dev/null & echo ARMED")
