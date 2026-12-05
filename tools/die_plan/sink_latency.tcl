@@ -10,7 +10,8 @@
 # Env: OT_SINKLAT_FILE  groups file (unset or empty = this script does nothing, no netlist or timing change)
 #      OT_SINKLAT_CELL  delay master (default HB4xp67_ASAP7_75t_R, the pad-flow precedent; else BUFx2_ASAP7_75t_R)
 #      OT_SINKLAT_MAX_STAGES per leaf (default 16)   OT_SINKLAT_REPORT_ONLY=1  count members, change nothing
-# Groups file, one group per line, TAB separated (# comments):  name  delay_ps  tol_ps  corner(ff|tt)  mode(sinks|drives)  regex
+# Groups file, one group per line, TAB separated (# comments):  name  delay_ps  tol_ps  corner(ff|tt)  mode(sinks|drives)  regex  [cell]
+#   cell (optional) = delay master of that group (default OT_SINKLAT_CELL)
 #   sinks : regex on the register INSTANCE name;  drives : regex on "inst/pin" of loads reached from the register Q
 #   through <= 3 buffer/inverter hops.  corner ff = measure with arrival_min (hold corner), tt = arrival_max.
 # A declared group matching no register is an ERROR (OT_SINKLAT_EMPTY): a stale regex must not pass silently.
@@ -22,15 +23,15 @@ namespace eval ::ot_sl {
     while {[gets $fh line] >= 0} {
       if {[string trim $line] eq "" || [string match "#*" [string trim $line]]} continue
       set f [split $line "\t"]
-      if {[llength $f] != 6} { close $fh; error "OT_SINKLAT_BAD_LINE: need 6 TAB fields, got [llength $f]: $line" }
-      lassign $f name delay tol corner mode re
+      if {[llength $f] != 6 && [llength $f] != 7} { close $fh; error "OT_SINKLAT_BAD_LINE: need 6 (or 7 with cell) TAB fields, got [llength $f]: $line" }
+      lassign $f name delay tol corner mode re cell
       if {![string is double -strict $delay] || $delay <= 0 || ![string is double -strict $tol] || $tol < 0} { close $fh; error "OT_SINKLAT_BAD_LINE: delay/tol: $line" }
       if {$corner ni {ff tt}} { close $fh; error "OT_SINKLAT_BAD_LINE: corner must be ff|tt: $line" }
       if {$mode ni {sinks drives}} { close $fh; error "OT_SINKLAT_BAD_LINE: mode must be sinks|drives: $line" }
       if {[catch {regexp -- $re ""} m]} { close $fh; error "OT_SINKLAT_BAD_LINE: regex: $m" }
       if {[lsearch -exact $names $name] >= 0} { close $fh; error "OT_SINKLAT_BAD_LINE: duplicate group $name" }
       lappend names $name
-      lappend out [dict create name $name delay $delay tol $tol corner $corner mode $mode re $re]
+      lappend out [dict create name $name delay $delay tol $tol corner $corner mode $mode re $re cell $cell]
     }
     close $fh
     if {![llength $out]} { error "OT_SINKLAT_BAD_FILE: $path declares no group" }
@@ -69,14 +70,9 @@ namespace eval ::ot_sl {
     set groups [parse $file]
     set blk [ord::get_db_block]
     set dbu [$blk getDbUnitsPerMicron]
-    set cellname [env OT_SINKLAT_CELL HB4xp67_ASAP7_75t_R]
-    set master ""
-    foreach l [[ord::get_db] getLibs] { set m [$l findMaster $cellname]; if {$m ne "NULL"} { set master $m; break } }
-    if {$master eq ""} { error "OT_SINKLAT_NO_CELL: $cellname is not in the loaded libraries" }
+    set defcell [env OT_SINKLAT_CELL HB4xp67_ASAP7_75t_R]
     set maxst [env OT_SINKLAT_MAX_STAGES 16]
     set ronly [env OT_SINKLAT_REPORT_ONLY 0]
-    set mi ""; set mo ""
-    foreach t [$master getMTerms] { if {[$t getSigType] ne "SIGNAL"} continue; if {[$t getIoType] eq "INPUT"} {set mi [$t getName]} elseif {[$t getIoType] eq "OUTPUT"} {set mo [$t getName]} }
     # registers: inst name -> {iterm stapin}
     set regs [dict create]
     foreach p [all_registers -clock_pins] {
@@ -90,6 +86,12 @@ namespace eval ::ot_sl {
     set ncells 0
     foreach g $groups {
       set gname [dict get $g name]; set re [dict get $g re]
+      set cellname [expr {[dict get $g cell] ne "" ? [dict get $g cell] : $defcell}]
+      set master ""
+      foreach l [[ord::get_db] getLibs] { set m [$l findMaster $cellname]; if {$m ne "NULL"} { set master $m; break } }
+      if {$master eq ""} { error "OT_SINKLAT_NO_CELL: $cellname is not in the loaded libraries" }
+      set mi ""; set mo ""
+      foreach t [$master getMTerms] { if {[$t getSigType] ne "SIGNAL"} continue; if {[$t getIoType] eq "INPUT"} {set mi [$t getName]} elseif {[$t getIoType] eq "OUTPUT"} {set mo [$t getName]} }
       set members {}
       dict for {name v} $regs {
         # odb stores bus names escaped (rx\[0\]$_DFF_P_): regexes are written against the plain name

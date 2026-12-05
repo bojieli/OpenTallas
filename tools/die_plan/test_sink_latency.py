@@ -88,3 +88,18 @@ def test_subtree_balance_treats_chain_as_terminal():
     i = src.index('string match "sinklat_*"')
     assert i < src.index("if {[stb::is_node $i]}")
     assert "continue" in src[i:i + 700]
+
+
+def test_stage_installs_balancer_and_cell(tmp_path):
+    tool = tmp_path / "tool"; tool.mkdir()
+    for f in ("sink_latency.tcl", "subtree_balance.tcl"):
+        (tool / f).write_text((HERE / f).read_text())
+    kit = tmp_path / "kit"; kit.mkdir()
+    (kit / "subtree_balance.tcl").write_text("old copy without the clause\n")
+    SL.stage_cfg(kit, CFG, [dict(G[0], cell="BUFx4_ASAP7_75t_R")], tool)
+    assert 'string match "sinklat_*"' in (kit / "subtree_balance.tcl").read_text()
+    assert (kit / "sink_latency.txt").read_text().splitlines()[-1].split("\t")[-1] == "BUFx4_ASAP7_75t_R"
+    (tool / "subtree_balance.tcl").write_text("no clause\n")
+    kit2 = tmp_path / "kit2"; kit2.mkdir(); (kit2 / "subtree_balance.tcl").write_text("x\n")
+    with pytest.raises(ValueError):
+        SL.stage_cfg(kit2, CFG, G, tool)
