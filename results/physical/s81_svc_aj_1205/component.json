@@ -42,5 +42,14 @@
     "compiler_tests_passed": 34,
     "unit": "oth-ubuntu-3421693-1796496610",
     "log_sha256": "a3f5987f5771fe1f5687617be86382b9db223d15a4e0607bc0243a3a5aedd717"
+  },
+  "regional_reset": {
+    "define": "OT_SVC_BCAST",
+    "queue_shift": 6,
+    "combined_shift": 13,
+    "words_per_form": 80,
+    "done_edges_per_form": 2,
+    "unit": "oth-ubuntu-294543-1796497870",
+    "log_sha256": "f58bf161c810cbb45dc34a12d4e6eab13e8a02dd81394ede64b4b515a039e6ea"
   }
 }

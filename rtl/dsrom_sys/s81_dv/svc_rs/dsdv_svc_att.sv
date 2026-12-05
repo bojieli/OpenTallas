@@ -743,7 +743,7 @@ module dsdv_svc_att #(
     reg [512:0] pv_od_src;
 `ifdef OT_SVC_PV_RETURN_STAGES
     dsdv_svc_pv_delivery #(.STAGES(`OT_SVC_PV_RETURN_STAGES)) u_pv_delivery (
-        .clk(clk), .rst_n(rst_n), .valid_i(pv_ov_src), .data_i(pv_od_src), .done_i(done_src),
+        .clk(clk), .rst_n(rn_a), .valid_i(pv_ov_src), .data_i(pv_od_src), .done_i(done_src),
         .valid_o(pv_ov), .data_o(pv_od), .done_o(done));
 `else
     assign {pv_ov, pv_od, done} = {pv_ov_src, pv_od_src, done_src};
@@ -851,7 +851,7 @@ module dsdv_svc_att #(
     wire [PA:0] pv_committed;
     wire [PVB-1:0] pb;
     dsdv_svc_pvq_pipe #(.WIDTH(PVB), .DEPTH(PVQ), .STAGES(`OT_SVC_PVQ_WRITE_PIPE))
-        u_pvq_pipe (.clk(clk), .rst_n(rst_n), .valid(pv_v), .write_count(pvw),
+        u_pvq_pipe (.clk(clk), .rst_n(rn_a), .valid(pv_v), .write_count(pvw),
                     .data({pv_c, pv_y, pv_f}), .read_addr(pvr[PA-1:0]),
                     .committed(pv_committed), .word_out(pb));
 `else
