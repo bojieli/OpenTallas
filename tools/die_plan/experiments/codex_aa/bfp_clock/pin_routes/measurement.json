@@ -1,0 +1,41 @@
+{
+  "row": "col_h9_r0_p5__t1__pvee6f8140",
+  "period_ps": 833,
+  "basis": "Whole-column saved global routes; TT and FF parasitic estimates",
+  "file_sha256": {
+    "../neighborfix/5_1_grt.odb": "f75ecdc5d65713278c02dec922fd4954f011511b9bd1934843f2a6749188cbf1",
+    "../realpin_pa/5_1_grt.odb": "d58e59107affd90f84a958c29fef615ce24066b8744c5afb755a5d74fbb82697",
+    "5_1_grt.odb": "895a747762bc95296a99c881a35555f063b331adf2de1a1baf3ef0f7cda3149b",
+    "selected.seg": "d7fe661c6a1c238fa4976b75b4eb3f3f0b5703dd11c33aa4a5cd841d546a90be",
+    "route.guide": "65e11adb5f9a2886b6819a2237be9e14052f938ba480399d2ddddd342bce6292"
+  },
+  "guided_nets": 337465,
+  "changed_guide_sets": 22,
+  "changed_outside_selection": 0,
+  "missing_pin_warnings_per_corner": {
+    "swapped_master": 213,
+    "regenerated_access": 22,
+    "repaired_guides": 0
+  },
+  "whole_native_congestion": {
+    "baseline": {
+      "resource": 180536504,
+      "demand": 25427373,
+      "total_congestion": 1445586
+    },
+    "stitched": {
+      "resource": 180569776,
+      "demand": 25427373,
+      "total_congestion": 1445583
+    }
+  },
+  "setup_tt_ps": 0.0,
+  "hold_ff_ps": 7.45,
+  "hold_internal_ff_ps": 7.76,
+  "replay": [
+    "Use archived neighborfix column as /src/5_1_grt.odb for refresh_pin_access.tcl with restricted BFP LEF /out/aa_bfp_real.lef and kit post_route_drv/eco_drt_pre.tcl at /out/eco_drt_pre.tcl.",
+    "Use the regenerated database as /src/5_1_grt.odb for stitch.tcl. Mount selected.seg and all_names.txt under /out. Both stages load the same 31 libraries through /helpers/libs.tcl and the kit SDC /work/constraint.sdc."
+  ],
+  "detailed_route_metrics": null,
+  "extracted_timing": null
+}
