@@ -26,7 +26,7 @@ def test_reseat_updates_both_contracts_and_emitted_rectangles():
     contract = typ["clock"]["landing_contract"]
     band = contract["bands"][row.BUS]
     assert contract["collector_local_sources"][0]["band"] == band
-    assert band["max_pin_to_band_hop_um"] == 406.168
+    assert band["max_pin_to_band_hop_um"] == pytest.approx(401.8475, abs=0.001)
     assert landing_place.band_rects(row.TYPE, row.BUS, band, typ) == [*row.BASE, row.SOUTH]
     once = deepcopy(plan)
     row.expand(plan)

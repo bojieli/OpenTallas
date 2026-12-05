@@ -1,0 +1,20 @@
+ot-heavy: admitted on outgoing-giraffe as oth-ubuntu-2953078-1796489701 after 1 s
+f5b0f15dd57f759f9e4ad3bb4bc1e6c3fc5382628553cfbf3c7a4096af894d38  /srv/opentallas-scratch2/claude/S10-SVC/row1-place-1202w3/svc_hi_dsdv_svc_rs__t3/kit-wave/kit/gen/svc_hi_dsdv_svc_rs__t3/run/results/asap7/dp_svc_hi_dsdv_svc_rs__t3/base/3_2_place_iop.odb
+2bb0ddf676053e8fcd19dbb9cac3828f97842f34032e564794e3c03ef63630dc  /srv/opentallas-scratch2/claude/S10-SVC/row1-place-1202w3/svc_hi_dsdv_svc_rs__t3/kit-wave/kit/gen/svc_hi_dsdv_svc_rs__t3/run/results/asap7/dp_svc_hi_dsdv_svc_rs__t3/base/2_floorplan.sdc
+35044445704a9b33d4d7af115a86a8bce64ab721979be5ad62ba31a11ad86098  landing_placement.tcl
+OT_FT_LANE on: 1126 slot bits, max placed station hop 388.0 um, 0 hops > 405 um (plan reach)
+OT_CELL_CENSUS stage=floorplan nontap=472667 tap_endcap=198787 macros=98 maxwire_est=+2117325 (OT_MAXWIRE_UM 100, nets measured 495349, unplaced 0) projected_nontap=2589992 cap=400000: WARN OVER_CAP (647.5% of cap; ADVISORY, run cap judged on non-tap)
+OT_CLAND multi-rect ring:attnh_i0+ff: rect 1/3 {384.48000 17.28000 495.72000 30.24000} from u_bound.u_cland_attnh_i0/u_ring.dch\[0\].sd_c\[0\]$_DFFE_NP_
+OT_CLAND multi-rect ring:attnh_i0+ff: rect 2/3 {479.41200 171.39600 543.24000 211.68000} from u_bound.u_cland_attnh_i0/u_ring.dch\[1\].sd_c\[44\]$_DFFE_NP_
+OT_CLAND multi-rect ring:attnh_i0+ff: rect 3/3 {518.40000 17.28000 786.24000 60.48000} from u_bound.u_cland_attnh_i0/u_ring.g_wreg.sl\[3\].ch\[19\].u_wen/q$_DFF_N_
+OT_CLAND ring_place=ff u_cland_attnh_i0: 6300 ring flops FIRM bit-major at spread 3.0538, 19892 ring logic cells left to global placement
+OT_CLAND placed 19405 actual mapped cells FIRM in nonoverlapping reserved bands/relay sites
+CODEX_RING_PASS group=attnh_i0 firm=6302 third_rect=4491 max_pin_centroid_to_cell_corner_um=393.2615
+ot-run: RAN on epyc8 (unit oth-ubuntu-2953078-1796489701): exit 0
+25c4c174dd0b03391a27fbd4ef937a9be58ce50fd2872ae45424c409ec60023c  plan_row_CODEX-Z_hop.json
+KIT_PREFLIGHT ADVISORY no_bc_corner: config.mk CORNERS has no bc corner (unset) and no abstract step passes CORNERS=tc bc: generate_abstract writes <mod>_typ.lib only, the signed view will lack <mod>_ff.lib (INCOMPLETE)
+KIT_PREFLIGHT PASS issues 0
+KIT_MACRO_GEOMETRY PASS (advisory) macro_channels=PASS clock_entry_clear=PASS macro_pin_grid=PASS reserved_macro_pin_access=NA
+SKIP RELAY-ORIENT no-module
+SKIP LAUNCH-GATES no-module
+ot-run: RAN on epyc8 (unit oth-ubuntu-2916355-1796489662): exit 0

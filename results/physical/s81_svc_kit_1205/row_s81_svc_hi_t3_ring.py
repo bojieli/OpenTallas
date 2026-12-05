@@ -6,7 +6,7 @@ from pathlib import Path
 TYPE = "svc_hi_dsdv_svc_rs__t3"
 BUS = "attnh_i0"
 BASE = [[384.48, 17.28, 495.72, 30.24], [479.412, 171.396, 543.24, 211.68]]
-SOUTH = [518.4, 17.28, 786.24, 60.48]
+SOUTH = [518.4, 17.28, 781.92, 60.48]
 
 
 def crosses(box):
