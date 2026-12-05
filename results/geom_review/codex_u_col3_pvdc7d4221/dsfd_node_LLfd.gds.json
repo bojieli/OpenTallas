@@ -1,0 +1,11 @@
+{
+ "master": "dsfd_node_LLfd",
+ "empty_cells": [],
+ "dbu": 0.00025,
+ "pin_shapes_to_drawing": 216,
+ "db": "/srv/opentallas-scratch2/claude/CODEX-U/bound/dsfd_node_LLfd.odb",
+ "gds": "/srv/opentallas-scratch2/claude/CODEX-U/bound/dsfd_node_LLfd.gds",
+ "db_sha256": "6e611fdfc18b0b2d85410e845e27e1811b00451ae4d9a00584526eeba0966777",
+ "view_lef": "/srv/opentallas-scratch2/claude/CODEX-U/kit/macros/dsfd_node_LLfd.lef",
+ "view_lef_sha256": "b6405c298205070be484d57bb1c4e25b92d375f31edfcf061646e854132153d1"
+}

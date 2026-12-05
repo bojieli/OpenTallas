@@ -1,0 +1,10 @@
+COL3_NATIVE_VIA inst=u_bound.u_u_e13e.u_view.u_c net=VDD rails=46/46 crossings=228
+COL3_NATIVE_VIA inst=u_bound.u_u_e13w.u_view.u_c net=VDD rails=46/46 crossings=228
+COL3_NATIVE_VIA inst=u_bound.u_u_e13e.u_view.u_c net=VSS rails=46/46 crossings=261
+COL3_NATIVE_VIA inst=u_bound.u_u_e13w.u_view.u_c net=VSS rails=46/46 crossings=261
+COL3_GRID_DBU 1000
+COL3_DIRECT_BTERM inst=u_bound.u_u_e13e.u_view.u_c net=VDD rails=46/46 via_paths=228
+COL3_DIRECT_BTERM inst=u_bound.u_u_e13w.u_view.u_c net=VDD rails=46/46 via_paths=228
+COL3_DIRECT_BTERM inst=u_bound.u_u_e13e.u_view.u_c net=VSS rails=46/46 via_paths=261
+COL3_DIRECT_BTERM inst=u_bound.u_u_e13w.u_view.u_c net=VSS rails=46/46 via_paths=261
+COL3_DIRECT_BTERM PASS exact M5/M6/M7 connectivity for both macros and both supplies

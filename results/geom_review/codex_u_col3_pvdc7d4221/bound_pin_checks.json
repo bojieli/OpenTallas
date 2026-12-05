@@ -1,0 +1,109 @@
+{
+ "dsfd_node_LLfd": {
+  "size": [
+   43.2,
+   77.76
+  ],
+  "outline": "(0,0;43.2,77.76)",
+  "nrect": 216,
+  "touching": 216,
+  "label_same": 201,
+  "sample": [],
+  "labels": 198,
+  "pins": 198
+ },
+ "dsfd_node_LLfu": {
+  "size": [
+   43.2,
+   77.76
+  ],
+  "outline": "(0,0;43.2,77.76)",
+  "nrect": 216,
+  "touching": 216,
+  "label_same": 201,
+  "sample": [],
+  "labels": 198,
+  "pins": 198
+ },
+ "dsfd_node_NNfu": {
+  "size": [
+   43.2,
+   77.76
+  ],
+  "outline": "(0,0;43.2,77.76)",
+  "nrect": 221,
+  "touching": 221,
+  "label_same": 206,
+  "sample": [],
+  "labels": 204,
+  "pins": 204
+ },
+ "ot_s81_cfg7_seq_bfp": {
+  "size": [
+   30.24,
+   60.48
+  ],
+  "outline": "(0,0;30.24,60.481)",
+  "nrect": 1171,
+  "touching": 648,
+  "label_same": 638,
+  "sample": [
+   [
+    "a[0]",
+    40,
+    "(336,73152;340,73248)"
+   ],
+   [
+    "a[10]",
+    40,
+    "(336,76992;340,77088)"
+   ],
+   [
+    "a[11]",
+    40,
+    "(336,77376;340,77472)"
+   ]
+  ],
+  "labels": 637,
+  "pins": 637
+ },
+ "ot_s81_sstn_payload536": {
+  "size": [
+   86.4,
+   25.92
+  ],
+  "outline": "(0,0;86.4,25.92)",
+  "nrect": 1110,
+  "touching": 1110,
+  "label_same": 1076,
+  "sample": [],
+  "labels": 1076,
+  "pins": 1076
+ },
+ "ot_v41_rom_elem_q_qxpq_w10_gb_he": {
+  "size": [
+   268.38,
+   221.4
+  ],
+  "outline": "(0,0;268.38,221.4)",
+  "nrect": 794,
+  "touching": 794,
+  "label_same": 676,
+  "sample": [],
+  "labels": 676,
+  "pins": 676
+ },
+ "ot_v41_rom_elem_q_qxpq_w10_gb_hw": {
+  "size": [
+   268.38,
+   221.4
+  ],
+  "outline": "(0,0;268.38,221.4)",
+  "nrect": 794,
+  "touching": 794,
+  "label_same": 676,
+  "sample": [],
+  "labels": 676,
+  "pins": 676
+ }
+}

@@ -1,0 +1,301 @@
+{
+ "odb": "/work/run/results/asap7/dp_col_h9_r2__t1__clce45cab5__pvdc7d4221/base/6_final.odb",
+ "master": "ot_v41_bf_col3_c",
+ "nets": {
+  "VDD": {
+   "shapes": {
+    "M7": 165,
+    "M6": 370,
+    "M5": 1444,
+    "M2": 11521,
+    "M1": 11521,
+    "M3": 388428
+   },
+   "vias": {
+    "M5-M6": 91857,
+    "M4-M5": 414258,
+    "M6-M7": 44715,
+    "M3-M4": 388428,
+    "M2-M3": 388428,
+    "M1-M2": 11521
+   },
+   "bterm_boxes": {
+    "M7": 165
+   }
+  },
+  "VSS": {
+   "shapes": {
+    "M7": 166,
+    "M6": 370,
+    "M5": 1446,
+    "M2": 11496,
+    "M1": 11496,
+    "M3": 387931
+   },
+   "vias": {
+    "M5-M6": 92006,
+    "M4-M5": 413446,
+    "M6-M7": 45028,
+    "M3-M4": 387931,
+    "M2-M3": 387931,
+    "M1-M2": 11496
+   },
+   "bterm_boxes": {
+    "M7": 166
+   }
+  }
+ },
+ "instances": {
+  "u_bound.u_u_e13e.u_view.u_c": {
+   "orient": "MY",
+   "origin_um": [
+    717.228,
+    959.052
+   ],
+   "supplies": {
+    "VSS": {
+     "iterm_net": "VSS",
+     "pin_layers": [
+      "M5"
+     ],
+     "m5_rails": 46,
+     "rails_with_full_chain_to_bterm": 46,
+     "depth_histogram_none_via56_m6_via67_m7_bterm": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      46
+     ],
+     "m5_m6_vias_on_rails": 261,
+     "rails_touched_by_opposite_supply": 0,
+     "chains_touching_opposite_supply": 0,
+     "first_chain_um": {
+      "m5_pin": [
+       724.632,
+       963.349,
+       724.752,
+       1153.475
+      ],
+      "via_M5_M6": [
+       724.632,
+       965.184,
+       724.752,
+       965.472
+      ],
+      "m6_stripe": [
+       442.752,
+       965.184,
+       742.032,
+       965.472
+      ],
+      "via_M6_M7": [
+       444.624,
+       965.184,
+       444.912,
+       965.472
+      ],
+      "m7_stripe": [
+       444.624,
+       4.311,
+       444.912,
+       1222.569
+      ],
+      "bterm_M7": [
+       444.624,
+       4.311,
+       444.912,
+       1222.569
+      ]
+     },
+     "open_sample": []
+    },
+    "VDD": {
+     "iterm_net": "VDD",
+     "pin_layers": [
+      "M5"
+     ],
+     "m5_rails": 46,
+     "rails_with_full_chain_to_bterm": 46,
+     "depth_histogram_none_via56_m6_via67_m7_bterm": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      46
+     ],
+     "m5_m6_vias_on_rails": 228,
+     "rails_touched_by_opposite_supply": 0,
+     "chains_touching_opposite_supply": 0,
+     "first_chain_um": {
+      "m5_pin": [
+       724.44,
+       963.363,
+       724.56,
+       1153.461
+      ],
+      "via_M5_M6": [
+       724.44,
+       965.568,
+       724.56,
+       965.856
+      ],
+      "m6_stripe": [
+       453.648,
+       965.568,
+       730.416,
+       965.856
+      ],
+      "via_M6_M7": [
+       453.648,
+       965.568,
+       453.936,
+       965.856
+      ],
+      "m7_stripe": [
+       453.648,
+       4.311,
+       453.936,
+       1222.569
+      ],
+      "bterm_M7": [
+       453.648,
+       4.311,
+       453.936,
+       1222.569
+      ]
+     },
+     "open_sample": []
+    }
+   }
+  },
+  "u_bound.u_u_e13w.u_view.u_c": {
+   "orient": "R0",
+   "origin_um": [
+    259.308,
+    959.052
+   ],
+   "supplies": {
+    "VSS": {
+     "iterm_net": "VSS",
+     "pin_layers": [
+      "M5"
+     ],
+     "m5_rails": 46,
+     "rails_with_full_chain_to_bterm": 46,
+     "depth_histogram_none_via56_m6_via67_m7_bterm": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      46
+     ],
+     "m5_m6_vias_on_rails": 261,
+     "rails_touched_by_opposite_supply": 0,
+     "chains_touching_opposite_supply": 0,
+     "first_chain_um": {
+      "m5_pin": [
+       460.032,
+       963.349,
+       460.152,
+       1153.475
+      ],
+      "via_M5_M6": [
+       460.032,
+       965.184,
+       460.152,
+       965.472
+      ],
+      "m6_stripe": [
+       442.752,
+       965.184,
+       742.032,
+       965.472
+      ],
+      "via_M6_M7": [
+       444.624,
+       965.184,
+       444.912,
+       965.472
+      ],
+      "m7_stripe": [
+       444.624,
+       4.311,
+       444.912,
+       1222.569
+      ],
+      "bterm_M7": [
+       444.624,
+       4.311,
+       444.912,
+       1222.569
+      ]
+     },
+     "open_sample": []
+    },
+    "VDD": {
+     "iterm_net": "VDD",
+     "pin_layers": [
+      "M5"
+     ],
+     "m5_rails": 46,
+     "rails_with_full_chain_to_bterm": 46,
+     "depth_histogram_none_via56_m6_via67_m7_bterm": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      46
+     ],
+     "m5_m6_vias_on_rails": 228,
+     "rails_touched_by_opposite_supply": 0,
+     "chains_touching_opposite_supply": 0,
+     "first_chain_um": {
+      "m5_pin": [
+       460.224,
+       963.363,
+       460.344,
+       1153.461
+      ],
+      "via_M5_M6": [
+       460.224,
+       965.568,
+       460.344,
+       965.856
+      ],
+      "m6_stripe": [
+       453.648,
+       965.568,
+       730.416,
+       965.856
+      ],
+      "via_M6_M7": [
+       453.648,
+       965.568,
+       453.936,
+       965.856
+      ],
+      "m7_stripe": [
+       453.648,
+       4.311,
+       453.936,
+       1222.569
+      ],
+      "bterm_M7": [
+       453.648,
+       4.311,
+       453.936,
+       1222.569
+      ]
+     },
+     "open_sample": []
+    }
+   }
+  }
+ },
+ "verdict": "PASS"
+}
