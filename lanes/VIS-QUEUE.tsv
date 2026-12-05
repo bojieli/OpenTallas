@@ -664,3 +664,4 @@ t	type	die	checkpoint	render	status	owner	kit	review
 1796504404	ec_2400	?	PLACE-GP	intel2:/dev/shm/CODEX-C/west_broadcast_ec/ec_2400/vis_review/place-gp-1205-1300PST	RENDERED	COORD	/dev/shm/CODEX-C/west_broadcast_ec/ec_2400	LOG	WNS 0.0 TNS 0.0 n<-150 0 T 2400
 1796506205	serdes__t1__clb45db5be	S81	PLACE-GP	intel2:/srv/opentallas-scratch2/claude/SERDES-CENSUS/oqrf_resume/gen/serdes__t1__clb45db5be/vis_review/place-gp-1205-1330PST	RENDERED	SERDES-CENSUS	/srv/opentallas-scratch2/claude/SERDES-CENSUS/oqrf_resume/gen/serdes__t1__clb45db5be	LOG
 1796508005	serdes__t1__clb45db5be	S81	GRT	intel2:/srv/opentallas-scratch2/claude/SERDES-CENSUS/oqrf_resume/gen/serdes__t1__clb45db5be/vis_review/grt-1205-1400PST	RENDERED	SERDES-CENSUS	/srv/opentallas-scratch2/claude/SERDES-CENSUS/oqrf_resume/gen/serdes__t1__clb45db5be	LOG
+1796509805	center-way	KV	GRT	intel2:/dev/shm/CODEX-Y/v7/center-way/vis_review/grt-1205-1430PST	rendering	KV-ALLFIX	/dev/shm/CODEX-Y/v7/center-way	LOG
