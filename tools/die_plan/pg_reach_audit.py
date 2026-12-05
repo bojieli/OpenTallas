@@ -264,15 +264,64 @@ def audit_plan(plan_path, root=None, tools=None):
     return dict(plan=str(plan_path), masters=masters, unresolved=sorted(unresolved), parts=dict(npart))
 
 
+def carve_pg_windows(text, y_origin, layer="M6", band=0.84, pitch=4.32, ll=4.32, strap_off=1.968, pair=0.384):
+    """patched copy of a LEF view: every `layer` OBS RECT is cut by full-width PG access bands, one per tile strap pair (VSS strap
+    centre ll + strap_off + k x pitch, VDD strap `pair` above it), `band` um high and centred on the pair, in the macro frame of a macro
+    whose origin sits at y_origin.  For a blanket OBS this gives the macro an M6 window per strap pair, so pdngen keeps the straps whole
+    and vias the M5 pins.  The macro's own routing must be re-checked against the windows (a real fix is a view regeneration with the
+    windows reserved); this is the abstract-level equivalent.  Only strap lattices of the placement in y_origin are served: a view
+    placed off that phase needs a wider `band` (the windows then cover `band` of every `pitch`)."""
+    m = re.search(r"^\s*OBS\b", text, re.M)
+    if not m:
+        return text
+    H = parse_lef(text)["size"][1]
+    bands, k = [], math.floor((y_origin - ll - strap_off) / pitch) - 1
+    while True:
+        c = ll + strap_off + pair / 2 + k * pitch - y_origin
+        k += 1
+        if c - band / 2 > H:
+            break
+        bands.append((c - band / 2, c + band / 2))
+    out, lay = [], None
+    for ln in text[m.start():].splitlines():
+        s = ln.split()
+        if s[:1] == ["LAYER"]:
+            lay = s[1]
+        if s[:1] == ["RECT"] and lay == layer and len(s) >= 5:
+            pieces = [tuple(map(float, s[1:5]))]
+            for lo, hi in bands:
+                nxt = []
+                for x0, y0, x1, y1 in pieces:
+                    if y1 <= lo or y0 >= hi:
+                        nxt.append((x0, y0, x1, y1))
+                        continue
+                    if y0 < lo:
+                        nxt.append((x0, y0, x1, lo))
+                    if y1 > hi:
+                        nxt.append((x0, hi, x1, y1))
+                pieces = nxt
+            out += ["      RECT %.4f %.4f %.4f %.4f ;" % p for p in pieces]
+        else:
+            out.append(ln)
+    return text[:m.start()] + "\n".join(out) + "\n"
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
     a = sub.add_parser("lef"); a.add_argument("lefs", nargs="+")
+    c = sub.add_parser("carve"); c.add_argument("lef"); c.add_argument("out"); c.add_argument("y_origin", type=float)
+    c.add_argument("--band", type=float, default=0.84)
     b = sub.add_parser("plan"); b.add_argument("plan"); b.add_argument("--root"); b.add_argument("--out")
     a = ap.parse_args(argv)
     if a.cmd == "lef":
         for f in a.lefs:
             print(Path(f).name, json.dumps(audit_view(parse_lef(Path(f).read_text(errors="replace")))))
+        return 0
+    if a.cmd == "carve":
+        txt = carve_pg_windows(Path(a.lef).read_text(errors="replace"), a.y_origin, band=a.band)
+        Path(a.out).write_text(txt)
+        print(json.dumps(audit_view(parse_lef(txt))))
         return 0
     res = audit_plan(a.plan, a.root)
     bad = {m: r for m, r in res["masters"].items() if r["view"].get("verdict") in ("UNREACHABLE", "MARGINAL", "PUBLISH_UNREACHABLE", "PUBLISH_MARGINAL")}

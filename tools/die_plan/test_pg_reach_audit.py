@@ -93,3 +93,16 @@ def test_jog_below_threshold_when_a_site_exists():
 def test_marginal_one_lane():
     obs = [r for r in dense_rows() if not (14.0 < r[1] < 16.0)]
     assert audit(lef(obs))["verdict"] == "MARGINAL"
+
+
+def test_carve_pg_windows_gives_blanket_obs_lanes():
+    text = lef([(0.0, 0.0, 40.0, 30.0)])
+    assert audit(text)["verdict"] == "UNREACHABLE"
+    r = audit(A.carve_pg_windows(text, 4.332))
+    assert r["free_lanes"] >= 5 and r["verdict"] in ("OK", "PARTIAL")
+
+
+def test_carve_keeps_other_layers_and_pins():
+    text = lef([(0.0, 0.0, 40.0, 30.0)])
+    out = A.carve_pg_windows(text, 4.332)
+    assert A.parse_lef(out)["pins"] == A.parse_lef(text)["pins"] and "RECT 0.0000 0.0000 40.0000" in out
