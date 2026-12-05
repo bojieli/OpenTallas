@@ -1,0 +1,1 @@
+- 2026-12-04 18:14 PST DONE [KV-SPLITREF] ot-run oth-ubuntu-2672385-1796436636 on outgoing-giraffe: rc=0 after 245 s, ended 02:14:39, log /srv/opentallas-scratch2/claude/KV-SPLITREF/ref_orig.otrun.log, cmd: --mem 100 --threads 8 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/KV-SPLITREF -- bash ./ref_orig.sh
