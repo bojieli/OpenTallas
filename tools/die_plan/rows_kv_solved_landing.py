@@ -205,6 +205,16 @@ def derive_starts(base, raw, path, types):
     return report
 
 
+def derive_selected(raw, plan_path, side, type_pattern, base=None):
+    """Apply the same row after all geometry and tap changes, before the plan is sealed."""
+    selected = [t for t in raw["partition_types"] if re.fullmatch(type_pattern, t)]
+    if not selected:
+        raise ValueError(f"no partition types match {type_pattern!r}")
+    starts = derive_starts(base, raw, plan_path, selected) if base is not None else None
+    branches = derive(raw, plan_path, side, selected)
+    return branches if starts is None else {"starts": starts, "branches": branches}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("plan", type=Path)
@@ -218,18 +228,12 @@ def main():
     args = parser.parse_args()
     raw = json.loads(args.plan.read_bytes())
     side = json.loads(args.sidecar.read_bytes())
-    selected = [t for t in raw["partition_types"] if re.fullmatch(args.types, t)]
-    if not selected or args.out.resolve() == args.plan.resolve():
-        parser.error("select at least one type and use a distinct output plan")
-    plan_path = args.sidecar.parent / "die_plan.json"
-    starts = (
-        derive_starts(json.loads(args.base.read_bytes()), raw, plan_path, selected)
-        if args.base
-        else None
+    if args.out.resolve() == args.plan.resolve():
+        parser.error("use a distinct output plan")
+    result = derive_selected(
+        raw, args.sidecar.parent / "die_plan.json", side, args.types,
+        base=json.loads(args.base.read_bytes()) if args.base else None,
     )
-    result = derive(raw, plan_path, side, selected)
-    if starts is not None:
-        result = {"starts": starts, "branches": result}
     args.report.write_text(json.dumps(result, indent=1) + "\n")
     args.out.write_text(json.dumps(raw, indent=1) + "\n")
 
