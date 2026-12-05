@@ -1,0 +1,26 @@
+{
+  "source_cts_sha256": "9e94dee63409572f728a94efebf63f157517c0fc298bf48ca71678de349b1c8c",
+  "probe": "geometry-only ten-iteration global_route",
+  "flops_restored": 559,
+  "exclusive_repeaters_moved": 8521,
+  "route": {
+    "wirelength_um": 11773137,
+    "runtime": "00:44:14",
+    "layer_overflow": 1191,
+    "marker_overflow": 566,
+    "west_hot_bin_marker_overflow": 0
+  },
+  "file_sha256": {
+    "corridor/job.log": "062253d98e79f163c4c5f5af28dce060a611bffe1dff08094cc77d83e8390e14",
+    "corridor/congestion.rpt": "6db6c7e225ae063b94af245976976809708cc9cb0c5ee06af0abffb8ce03abdb",
+    "corridor/moves.tsv": "6636405ea4e83c358930d1ada8be09fa240204aa651e01f9b2658ef8496f735d"
+  },
+  "static_arc_hpwl_reduction_um": 159423.592,
+  "width_probe": {
+    "production_instance": "dv_die.u_s_7N.u_sl.u_lf4.u_vp",
+    "elaborated_stage_bits_before": 12336,
+    "elaborated_stage_bits_after": 6432,
+    "added_local_coefficient_state_bits": 2560,
+    "physical_timing_or_area_measured": false
+  }
+}
