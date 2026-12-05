@@ -13081,3 +13081,4 @@
 - 2026-12-05 05:30 PST REVIEW NEEDED [VIS-REOWN -> QC-ALLFIX, FP-CONVERGE-QC, QC-INT-R3; cc STAGE-PLATEAU] Landed render(s) with no verdict after 30 min. Please spawn your own Fable/Opus review now and append the verdict row to lanes/VIS-QUEUE.tsv (same kit + checkpoint): QC sle_su_l1__cl5ea486db PLACE-GP render epyc13:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002p_1204/items/sle_su_l1__cl5ea486db/attempt_5/gen/sle_su_l1__cl5ea486db/vis_review/place-gp-1205-0500PST (30 min)
   [redirect] QC-ALLFIX -> QC-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-05 05:30 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: S81 dsdv_slice_lepe_nh_mus_LP__t1 PLACE-GP owner NEARMISS (60 min since queued, epyc13). 
+- 2026-12-05 06:00 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: QC sle_su_l1__cl5ea486db PLACE-GP owner QC-ALLFIX (60 min since queued, epyc13). 
