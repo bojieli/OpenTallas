@@ -1,0 +1,30 @@
+ot-run: epyc7          admits   101 GB (avail 395, reserve 0, fresh 0, peak 35.7, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 194/96 running 56 disk 491 GB 
+ot-run: -> epyc7
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/5d91c6065e81 (current; TOOLSTALE reference for the whole run)
+ot-heavy: admitted on loved-redfish as oth-ubuntu-2878733-1796490584 after 1 s
+COMPARE o_head_Q_N_N__u_fts_s_b diffs=0 active=495
+COMPARE o_hst_Q_N_N_sN_s_b diffs=0 active=495
+COMPARE ft0_o diffs=0 active=680
+COMPARE ft2_o diffs=0 active=854
+COMPARE ft5_o diffs=0 active=856
+COMPARE ft6_o diffs=0 active=0
+COMPARE fclk_out_ft0_o diffs=0 active=0
+COMPARE cland_fstart_out_ft0_o diffs=0 active=720
+COMPARE fclk_out_ft2_o diffs=0 active=0
+COMPARE cland_fstart_out_ft2_o diffs=0 active=720
+COMPARE fclk_out_ft5_o diffs=0 active=0
+COMPARE cland_fstart_out_ft5_o diffs=0 active=721
+COMPARE fclk_out_ft6_o diffs=0 active=0
+COMPARE cland_fstart_out_ft6_o diffs=0 active=720
+COMPARE fclk_out_o_head_Q_N_N__u_fts_s_b diffs=0 active=0
+COMPARE cland_fstart_out_o_head_Q_N_N__u_fts_s_b diffs=0 active=720
+COMPARE fclk_out_o_hst_Q_N_N_sN_s_b diffs=0 active=0
+COMPARE cland_fstart_out_o_hst_Q_N_N_sN_s_b diffs=0 active=721
+COMPARE cland_raw_reset_out diffs=0 active=823
+COMPARE cland_tstart_out diffs=0 active=721
+COMPARE cland_up_ready diffs=0 active=678
+COMPARE cland_up_fault diffs=0 active=0
+COMPARE fclk_out_cland_up diffs=0 active=0
+TOTAL comparisons 861 failures 0
+tb.sv:412: $finish called at 9250000 (1ps)
+ot-run: RAN on epyc7 (unit oth-ubuntu-2878733-1796490584): exit 0

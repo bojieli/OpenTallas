@@ -1,0 +1,21 @@
+ot-run: epyc10         admits   212 GB (avail 449, reserve 0, fresh 0, peak 293.3, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 182/96 running 41 disk 480 GB 
+ot-run: -> epyc10
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch3/claude/rt-data/5d91c6065e81 (current; TOOLSTALE reference for the whole run)
+ot-heavy: request 12G is charged 7G (SIMPLE_PEAK: MemAvailable 446 - 48 headroom - 189 expected growth of 43 running [stage peaks 189 GB over 31 build procs] (x0) - 24 unstarted = 185 GB vs expected peak 7 GB of class 'coherent.sh' (p90 of its completed runs, else the request), admissible 185 GB); the cap stays 12G
+ot-heavy: admitted on civil-redfish as oth-ubuntu-2779056-1796490197 after 2 s
+{
+  "manifest": "kv_dcal.personalisation.json",
+  "image": "kv_dcal.hex",
+  "viamap": "kv_dcal_r0_c0.viamap.hex",
+  "check": {
+    "verdict": "PASS",
+    "macro": "ot_rom_64x32_m2",
+    "instances": 1,
+    "words_checked": 64,
+    "content_signature": "37b7bfc6",
+    "errors": []
+  },
+  "manifest_sha256": "b331757af613ce8a571502f4f654441e2f3d49c9e3609f0330cb843bf1168e1e"
+}
+XDIE_PERIOD PASS record /dev/shm/CODEX-C/calendar1/coherent3/record T 293439 failures 0
+ot-run: RAN on epyc10 (unit oth-ubuntu-2779056-1796490197): exit 0

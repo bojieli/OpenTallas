@@ -1,0 +1,16 @@
+ot-run: epyc8          admits    40 GB (avail 320, reserve 0, fresh 0, peak 28.3, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 286/96 running 50 disk 483 GB 
+ot-run: -> epyc8
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/5d91c6065e81 (current; TOOLSTALE reference for the whole run)
+ot-heavy: admitted on outgoing-giraffe as oth-ubuntu-3639164-1796490689 after 1 s
+OpenROAD 26Q3-1510-g6cb3f2b704 
+Features included (+) or not (-): +GPU +GUI +Python
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+[INFO ORD-0030] Using 2 thread(s).
+OT_PG_MACRO_REACH bound_iop PASS: 2 hard macro(s), 40 supply pin shapes connected
+OT_PG_MACRO_REACH bound_iop time: 15.499 s
+Bound reset cut rr_a M4 61.464
+Bound reset cut rr_t10 M4 61.656
+Bound reset cut rst_rl_204 M4 61.848
+Bound reset cut rst_n M4 62.040
+ot-run: RAN on epyc8 (unit oth-ubuntu-3639164-1796490689): exit 0

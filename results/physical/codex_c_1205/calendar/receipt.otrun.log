@@ -1,0 +1,6 @@
+ot-run: epyc10         admits   155 GB (avail 415, reserve 0, fresh 0, peak 313.2, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 220/96 running 53 disk 479 GB 
+ot-run: -> epyc10
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch3/claude/rt-data/5d91c6065e81 (current; TOOLSTALE reference for the whole run)
+ot-heavy: admitted on civil-redfish as oth-ubuntu-2928589-1796490408 after 1 s
+KV profile byte-identical to deployed ROM profile. F-only token-start and pair checks PASS {'F': 5, 'H': 1467195, 'T': 293439, 'link_token_period': 293439, 'record_image_period': 293439, 'compute_image_period': 293439}
+ot-run: RAN on epyc10 (unit oth-ubuntu-2928589-1796490408): exit 0

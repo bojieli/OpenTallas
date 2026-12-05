@@ -1,0 +1,11 @@
+ot-run: epyc7          admits    70 GB (avail 332, reserve 0, fresh 0, peak 27.7, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 238/96 running 56 disk 489 GB 
+ot-run: -> epyc7
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/5d91c6065e81 (current; TOOLSTALE reference for the whole run)
+ot-heavy: admitted on loved-redfish as oth-ubuntu-3037351-1796490869 after 1 s
+OpenROAD 26Q3-1510-g6cb3f2b704 
+Features included (+) or not (-): +GPU +GUI +Python
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+[INFO ORD-0030] Using 2 thread(s).
+38 sites 12 hard pin anchors
+ot-run: RAN on epyc7 (unit oth-ubuntu-3037351-1796490869): exit 0

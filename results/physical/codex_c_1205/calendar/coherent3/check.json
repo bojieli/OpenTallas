@@ -1,0 +1,16 @@
+{
+ "schema": "opentallas.qwen_pair.xdie_period_check.v1",
+ "verdict": "PASS",
+ "record": "/dev/shm/CODEX-C/calendar1/coherent3/record",
+ "compute_image": "/dev/shm/CODEX-C/calendar1/coherent3/compute/d2d_cal_image.svh",
+ "kv_profiles": [],
+ "facts": {
+  "F": 5,
+  "H": 1467195,
+  "T": 293439,
+  "link_token_period": 293439,
+  "record_image_period": 293439,
+  "compute_image_period": 293439
+ },
+ "failures": []
+}

@@ -1,0 +1,618 @@
+[
+  {
+    "name": "strap_ca_efall",
+    "reference": "cland_tstart_in",
+    "anchor_um": [
+      271.648,
+      324.0
+    ],
+    "gap_um": 1.28,
+    "site_um": [
+      272.928,
+      324.0
+    ],
+    "hard_pin_rects_um": []
+  },
+  {
+    "name": "strap_ca_k_ft0_i[0]",
+    "reference": "fclk_in_ft0_i",
+    "anchor_um": [
+      1388.896,
+      8.416
+    ],
+    "gap_um": 1.28,
+    "site_um": [
+      1387.616,
+      8.416
+    ],
+    "hard_pin_rects_um": []
+  },
+  {
+    "name": "strap_ca_k_ft0_i[1]",
+    "reference": "fclk_in_ft0_i",
+    "anchor_um": [
+      1388.896,
+      8.416
+    ],
+    "gap_um": 1.28,
+    "site_um": [
+      1390.176,
+      8.416
+    ],
+    "hard_pin_rects_um": []
+  },
+  {
+    "name": "strap_ca_k_ft0_i[2]",
+    "reference": "fclk_in_ft0_i",
+    "anchor_um": [
+      1388.896,
+      8.416
+    ],
+    "gap_um": 2.56,
+    "site_um": [
+      1386.336,
+      8.416
+    ],
+    "hard_pin_rects_um": []
+  },
+  {
+    "name": "strap_ca_k_ft0_i[3]",
+    "reference": "fclk_in_ft0_i",
+    "anchor_um": [
+      1388.896,
+      8.416
+    ],
+    "gap_um": 2.56,
+    "site_um": [
+      1391.456,
+      8.416
+    ],
+    "hard_pin_rects_um": []
+  },
+  {
+    "name": "strap_ca_k_ft0_i[4]",
+    "reference": "fclk_in_ft0_i",
+    "anchor_um": [
+      1388.896,
+      8.416
+    ],
+    "gap_um": 2.56,
+    "site_um": [
+      1388.896,
+      5.856
+    ],
+    "hard_pin_rects_um": []
+  },
+  {
+    "name": "strap_ca_k_ft0_i[5]",
+    "reference": "fclk_in_ft0_i",
+    "anchor_um": [
+      1388.896,
+      8.416
+    ],
+    "gap_um": 2.56,
+    "site_um": [
+      1388.896,
+      10.976
+    ],
+    "hard_pin_rects_um": []
+  },
+  {
+    "name": "strap_ca_k_ft2_i[0]",
+    "reference": "fclk_in_ft2_i",
+    "anchor_um": [
+      1388.896,
+      276.256
+    ],
+    "gap_um": 1.28,
+    "site_um": [
+      1387.616,
+      276.256
+    ],
+    "hard_pin_rects_um": []
+  },
+  {
+    "name": "strap_ca_k_ft2_i[1]",
+    "reference": "fclk_in_ft2_i",
+    "anchor_um": [
+      1388.896,
+      276.256
+    ],
+    "gap_um": 1.28,
+    "site_um": [
+      1390.176,
+      276.256
+    ],
+    "hard_pin_rects_um": []
+  },
+  {
+    "name": "strap_ca_k_ft2_i[2]",
+    "reference": "fclk_in_ft2_i",
+    "anchor_um": [
+      1388.896,
+      276.256
+    ],
+    "gap_um": 2.56,
+    "site_um": [
+      1386.336,
+      276.256
+    ],
+    "hard_pin_rects_um": []
+  },
+  {
+    "name": "strap_ca_k_ft2_i[3]",
+    "reference": "fclk_in_ft2_i",
+    "anchor_um": [
+      1388.896,
+      276.256
+    ],
+    "gap_um": 2.56,
+    "site_um": [
+      1388.896,
+      273.696
+    ],
+    "hard_pin_rects_um": []
+  },
+  {
+    "name": "strap_ca_k_ft2_i[4]",
+    "reference": "fclk_in_ft2_i",
+    "anchor_um": [
+      1388.896,
+      276.256
+    ],
+    "gap_um": 2.56,
+    "site_um": [
+      1391.456,
+      276.256
+    ],
+    "hard_pin_rects_um": []
+  },
+  {
+    "name": "strap_ca_k_ft2_i[5]",
+    "reference": "fclk_in_ft2_i",
+    "anchor_um": [
+      1388.896,
+      276.256
+    ],
+    "gap_um": 2.56,
+    "site_um": [
+      1388.896,
+      278.816
+    ],
+    "hard_pin_rects_um": []
+  },
+  {
+    "name": "strap_ca_k_ft5_i[0]",
+    "reference": "fclk_in_ft5_i",
+    "anchor_um": [
+      1388.896,
+      299.616
+    ],
+    "gap_um": 1.28,
+    "site_um": [
+      1387.616,
+      299.616
+    ],
+    "hard_pin_rects_um": []
+  },
+  {
+    "name": "strap_ca_k_ft5_i[1]",
+    "reference": "fclk_in_ft5_i",
+    "anchor_um": [
+      1388.896,
+      299.616
+    ],
+    "gap_um": 1.28,
+    "site_um": [
+      1390.176,
+      299.616
+    ],
+    "hard_pin_rects_um": []
+  },
+  {
+    "name": "strap_ca_k_ft5_i[2]",
+    "reference": "fclk_in_ft5_i",
+    "anchor_um": [
+      1388.896,
+      299.616
+    ],
+    "gap_um": 2.56,
+    "site_um": [
+      1386.336,
+      299.616
+    ],
+    "hard_pin_rects_um": []
+  },
+  {
+    "name": "strap_ca_k_ft5_i[3]",
+    "reference": "fclk_in_ft5_i",
+    "anchor_um": [
+      1388.896,
+      299.616
+    ],
+    "gap_um": 2.56,
+    "site_um": [
+      1391.456,
+      299.616
+    ],
+    "hard_pin_rects_um": []
+  },
+  {
+    "name": "strap_ca_k_ft5_i[4]",
+    "reference": "fclk_in_ft5_i",
+    "anchor_um": [
+      1388.896,
+      299.616
+    ],
+    "gap_um": 2.56,
+    "site_um": [
+      1388.896,
+      297.056
+    ],
+    "hard_pin_rects_um": []
+  },
+  {
+    "name": "strap_ca_k_ft5_i[5]",
+    "reference": "fclk_in_ft5_i",
+    "anchor_um": [
+      1388.896,
+      299.616
+    ],
+    "gap_um": 2.56,
+    "site_um": [
+      1388.896,
+      302.176
+    ],
+    "hard_pin_rects_um": []
+  },
+  {
+    "name": "strap_ca_k_ft6_i[0]",
+    "reference": "hard macro pin rectangle",
+    "anchor_um": [
+      56.55,
+      219.624
+    ],
+    "gap_um": 2.562,
+    "site_um": [
+      59.104,
+      219.616
+    ],
+    "hard_pin_rects_um": [
+      [
+        56.508,
+        219.612,
+        56.592,
+        219.636
+      ]
+    ]
+  },
+  {
+    "name": "strap_ca_k_ft6_i[1]",
+    "reference": "hard macro pin rectangle",
+    "anchor_um": [
+      56.55,
+      219.816
+    ],
+    "gap_um": 3.826,
+    "site_um": [
+      59.104,
+      221.088
+    ],
+    "hard_pin_rects_um": [
+      [
+        56.508,
+        219.804,
+        56.592,
+        219.828
+      ]
+    ]
+  },
+  {
+    "name": "strap_ca_k_ft6_i[2]",
+    "reference": "hard macro pin rectangle",
+    "anchor_um": [
+      56.55,
+      220.008
+    ],
+    "gap_um": 3.842,
+    "site_um": [
+      60.384,
+      220.0
+    ],
+    "hard_pin_rects_um": [
+      [
+        56.508,
+        219.996,
+        56.592,
+        220.02
+      ]
+    ]
+  },
+  {
+    "name": "strap_ca_k_ft6_i[3]",
+    "reference": "hard macro pin rectangle",
+    "anchor_um": [
+      56.55,
+      220.2
+    ],
+    "gap_um": 5.106,
+    "site_um": [
+      59.104,
+      222.752
+    ],
+    "hard_pin_rects_um": [
+      [
+        56.508,
+        220.188,
+        56.592,
+        220.212
+      ]
+    ]
+  },
+  {
+    "name": "strap_ca_k_ft6_i[4]",
+    "reference": "hard macro pin rectangle",
+    "anchor_um": [
+      56.55,
+      220.392
+    ],
+    "gap_um": 5.106,
+    "site_um": [
+      60.384,
+      221.664
+    ],
+    "hard_pin_rects_um": [
+      [
+        56.508,
+        220.38,
+        56.592,
+        220.404
+      ]
+    ]
+  },
+  {
+    "name": "strap_ca_k_ft6_i[5]",
+    "reference": "hard macro pin rectangle",
+    "anchor_um": [
+      56.55,
+      220.584
+    ],
+    "gap_um": 5.122,
+    "site_um": [
+      59.104,
+      218.016
+    ],
+    "hard_pin_rects_um": [
+      [
+        56.508,
+        220.572,
+        56.592,
+        220.596
+      ]
+    ]
+  },
+  {
+    "name": "strap_ca_k_i_ectl_Q_N_eN[0]",
+    "reference": "fclk_in_i_ectl_Q_N_eN",
+    "anchor_um": [
+      114.464,
+      646.944
+    ],
+    "gap_um": 1.28,
+    "site_um": [
+      113.184,
+      646.944
+    ],
+    "hard_pin_rects_um": []
+  },
+  {
+    "name": "strap_ca_k_i_ectl_Q_N_eN[1]",
+    "reference": "fclk_in_i_ectl_Q_N_eN",
+    "anchor_um": [
+      114.464,
+      646.944
+    ],
+    "gap_um": 1.28,
+    "site_um": [
+      115.744,
+      646.944
+    ],
+    "hard_pin_rects_um": []
+  },
+  {
+    "name": "strap_ca_k_i_ectl_Q_N_eN[2]",
+    "reference": "fclk_in_i_ectl_Q_N_eN",
+    "anchor_um": [
+      114.464,
+      646.944
+    ],
+    "gap_um": 2.56,
+    "site_um": [
+      114.464,
+      644.384
+    ],
+    "hard_pin_rects_um": []
+  },
+  {
+    "name": "strap_ca_k_i_ectl_Q_N_eN[3]",
+    "reference": "fclk_in_i_ectl_Q_N_eN",
+    "anchor_um": [
+      114.464,
+      646.944
+    ],
+    "gap_um": 2.56,
+    "site_um": [
+      111.904,
+      646.944
+    ],
+    "hard_pin_rects_um": []
+  },
+  {
+    "name": "strap_ca_k_i_ectl_Q_N_eN[4]",
+    "reference": "fclk_in_i_ectl_Q_N_eN",
+    "anchor_um": [
+      114.464,
+      646.944
+    ],
+    "gap_um": 2.56,
+    "site_um": [
+      117.024,
+      646.944
+    ],
+    "hard_pin_rects_um": []
+  },
+  {
+    "name": "strap_ca_k_i_ectl_Q_N_eN[5]",
+    "reference": "fclk_in_i_ectl_Q_N_eN",
+    "anchor_um": [
+      114.464,
+      646.944
+    ],
+    "gap_um": 3.84,
+    "site_um": [
+      113.184,
+      644.384
+    ],
+    "hard_pin_rects_um": []
+  },
+  {
+    "name": "strap_ca_k_i_ectl_Q_N_tN[0]",
+    "reference": "hard macro pin rectangle",
+    "anchor_um": [
+      78.582,
+      1269.096
+    ],
+    "gap_um": 2.546,
+    "site_um": [
+      81.12,
+      1269.088
+    ],
+    "hard_pin_rects_um": [
+      [
+        78.54,
+        1269.084,
+        78.624,
+        1269.108
+      ]
+    ]
+  },
+  {
+    "name": "strap_ca_k_i_ectl_Q_N_tN[1]",
+    "reference": "hard macro pin rectangle",
+    "anchor_um": [
+      78.582,
+      1269.288
+    ],
+    "gap_um": 3.81,
+    "site_um": [
+      81.12,
+      1270.56
+    ],
+    "hard_pin_rects_um": [
+      [
+        78.54,
+        1269.276,
+        78.624,
+        1269.3
+      ]
+    ]
+  },
+  {
+    "name": "strap_ca_k_i_ectl_Q_N_tN[2]",
+    "reference": "hard macro pin rectangle",
+    "anchor_um": [
+      78.582,
+      1269.48
+    ],
+    "gap_um": 3.826,
+    "site_um": [
+      82.4,
+      1269.472
+    ],
+    "hard_pin_rects_um": [
+      [
+        78.54,
+        1269.468,
+        78.624,
+        1269.492
+      ]
+    ]
+  },
+  {
+    "name": "strap_ca_k_i_ectl_Q_N_tN[3]",
+    "reference": "hard macro pin rectangle",
+    "anchor_um": [
+      78.582,
+      1269.672
+    ],
+    "gap_um": 5.09,
+    "site_um": [
+      81.12,
+      1272.224
+    ],
+    "hard_pin_rects_um": [
+      [
+        78.54,
+        1269.66,
+        78.624,
+        1269.684
+      ]
+    ]
+  },
+  {
+    "name": "strap_ca_k_i_ectl_Q_N_tN[4]",
+    "reference": "hard macro pin rectangle",
+    "anchor_um": [
+      78.582,
+      1269.864
+    ],
+    "gap_um": 5.09,
+    "site_um": [
+      82.4,
+      1271.136
+    ],
+    "hard_pin_rects_um": [
+      [
+        78.54,
+        1269.852,
+        78.624,
+        1269.876
+      ]
+    ]
+  },
+  {
+    "name": "strap_ca_k_i_ectl_Q_N_tN[5]",
+    "reference": "hard macro pin rectangle",
+    "anchor_um": [
+      78.582,
+      1270.056
+    ],
+    "gap_um": 5.106,
+    "site_um": [
+      81.12,
+      1267.488
+    ],
+    "hard_pin_rects_um": [
+      [
+        78.54,
+        1270.044,
+        78.624,
+        1270.068
+      ]
+    ]
+  },
+  {
+    "name": "strap_ca_pad[0]",
+    "reference": "cland_tstart_in",
+    "anchor_um": [
+      271.648,
+      324.0
+    ],
+    "gap_um": 1.28,
+    "site_um": [
+      270.368,
+      324.0
+    ],
+    "hard_pin_rects_um": []
+  }
+]

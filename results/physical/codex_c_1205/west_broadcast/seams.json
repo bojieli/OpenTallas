@@ -1,0 +1,22 @@
+{
+  "A|B": {
+    "matching_port_sites": 4921,
+    "unmatched_west_face": [
+      "rel_i"
+    ]
+  },
+  "B|C": {
+    "matching_port_sites": 2785,
+    "unmatched_west_face": [
+      "rel_i",
+      "strap_hid[0]",
+      "strap_hid[1]"
+    ]
+  },
+  "C|D": {
+    "matching_port_sites": 4921,
+    "unmatched_west_face": [
+      "rel_i"
+    ]
+  }
+}

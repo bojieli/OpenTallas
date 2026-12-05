@@ -45,13 +45,12 @@ def emit_module():
                 conn(f"{leg}_e{e}_{j}_{direction}",f"{pair}_{leg}_e{e}_{j}")
         for direction,delta in (("i",0),("o",1)):
             index=i+delta
-            unused = i==3 and direction=="i"
-            conn("a_bt_"+direction,"1559'b0" if unused else f"bt[{index}]")
+            conn("a_bt_"+direction,f"bt[{index}]")
             if even:
                 for h in range(2):
                     conn(f"a_be{h}_{direction}",f"be[{index}][{16*h+15}:{16*h}]")
             else:
-                conn("a_be_"+direction,"32'b0" if unused else f"be[{index}]")
+                conn("a_be_"+direction,f"be[{index}]")
             for name in widths:
                 conn(f"{name}_{direction}",f"{name}[{i+(1-delta if name.startswith('a_') else delta)}]")
         module = ("kv3_hgcol_ea" if i==0 else "kv3_hgcol_ec") if even else "kv3_hgcol_o"
