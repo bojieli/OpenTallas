@@ -1,0 +1,11 @@
+63b29ee3e29a99e6b6960155e62179bbf7eaad6944de5a48642a92d7a33733f6  reuse-grt.odb
+kv3_head_eighth_e0 de3bf772e5e036e86f8d6fdea240b16a1387513b4737e7bc6bafa08be9acf0c2
+kv3_head_eighth_e2 070fb2655ae3171dcb6d6672ad86d6243f671828ff2aae537089f61098f0fa53
+kv3_head_eighth_e6 3796388a99057dae5c2023533e5281a9e8ebb4ebcc389946903167a93960e9db
+AC_REBOUND_GUIDES 51624
+Total         61874249       4368605            7.06%             0 /  0 /  0
+[INFO GRT-0014] Routed nets: 51624
+reuse-grt-ff.log:AC_GRT_STA ff worst 0.8415490560285327
+reuse-grt-tt.log:AC_GRT_STA tt worst -5.0591753211298425
+reuse-grt-ff.log:0
+reuse-grt-tt.log:0
