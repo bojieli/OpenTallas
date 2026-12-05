@@ -2425,6 +2425,97 @@ def run_corner(corner, disc, out, image=IMAGE, docker="sudo docker", dry=False, 
     return res
 
 
+# ---- child binding (QC-PARENT-ECO 12-05, FABLE-REVIEW-R3 Q4) ---------------------------------------------------------
+# Parent slw_su_l0__cl1a1c1f8f was hold-padded against the 11-04 lane cores and fails FF hold by 50-92 ps on 338-744
+# register-start endpoints with the counted 11-24 lane cores; nothing in the parent record named the children it was
+# timed with, so the counter could not see the stale pairing (nor a held child, ECO-SHORT 12-05).  Every record now
+# lists, per macro master, the sha256 of the Liberty it consumed in each corner and of its LEF, and -- where one of
+# the sources below proves it -- the child's routed ODB sha256 and sign-off record sha256.  Information only: never
+# a reason, never raises.  Sources of the child identity, first hit wins, each accepted only when it names the very
+# Liberty this sign-off consumed:
+#   1. <libdir>/child_binding.json   {"schema": "opentallas.child_binding.v1", "children": {master: {odb_sha256,
+#      record_sha256, libs: {tt: sha256, ff: sha256}}}}   written by whoever stages the macro views (kit bind, ECO);
+#   2. the signed view provenance next to the Liberty (export_view.py): files_sha256 names the Liberty, the record is
+#      export.signoff_sha256 and the ODB is hashed from export.odb when that file is still there and unchanged since;
+#   3. $OT_CHILD_INDEX = an export lib index (tools/fleet/child_binding_census.py index): {"libs": {lib sha256:
+#      {record, odb_sha256, element}}}.
+CHILD_INDEX_ENV = "OT_CHILD_INDEX"
+CHILD_LIB_RE = re.compile(r"^(.*)_(ss|tt|ff|typ|tc|bc|wc)\.lib(?:\.gz)?$", re.I)
+
+
+def _child_identity(master, libdir, digests, index):
+    """(dict(odb_sha256, record_sha256, source), None) or (None, why not) for one macro master"""
+    why = []
+    try:
+        doc = json.loads((libdir / "child_binding.json").read_text())
+        row = (doc.get("children") or {}).get(master)
+        if row:
+            named = {c: v for c, v in (row.get("libs") or {}).items() if c in digests}
+            if named and all(digests[c] == v for c, v in named.items()) and row.get("odb_sha256"):
+                return dict(odb_sha256=row["odb_sha256"], record_sha256=row.get("record_sha256"),
+                            source=f"child_binding.json ({','.join(sorted(named))} lib sha256 equal)"), None
+            why.append("child_binding.json names another Liberty or no ODB")
+    except (OSError, ValueError, AttributeError):
+        pass
+    for corner, digest in sorted(digests.items()):
+        try:
+            name = next(f for f in sorted(os.listdir(libdir)) if CHILD_LIB_RE.match(f) and _sha_file(libdir / f) == digest)
+            pf, prov = _child_view_provenance(libdir / name, master)
+        except (OSError, ValueError, StopIteration):
+            continue
+        ex = prov.get("export") or {}
+        files = ex.get("files_sha256") or prov.get("files_sha256") or {}
+        if digest not in [v for k, v in files.items() if Path(k).name == name]:
+            why.append(f"{pf.name} names another {name}")
+            continue
+        odb, sha = ex.get("odb"), None
+        if odb and Path(odb).is_file() and ex.get("odb_not_newer_than_signoff") is not False:
+            so = ex.get("signoff")
+            if not so or not Path(so).is_file() or os.path.getmtime(odb) <= os.path.getmtime(so) + 60:
+                sha = _sha_file(odb)
+        if sha or ex.get("signoff_sha256"):
+            return dict(odb_sha256=sha, record_sha256=ex.get("signoff_sha256"),
+                        source=f"view provenance {pf} ({corner} lib sha256 equal)"), None
+    for corner, digest in sorted(digests.items()):
+        row = ((index or {}).get("libs") or {}).get(digest)
+        if row and row.get("odb_sha256"):
+            return dict(odb_sha256=row["odb_sha256"], record_sha256=row.get("record"),
+                        source=f"{CHILD_INDEX_ENV} ({corner} lib sha256)"), None
+    return None, "; ".join(why) or "no child_binding.json, signed view provenance or index entry names the consumed Liberty"
+
+
+def child_bindings(corners, index=None):
+    """the children block of a sign-off record: [{master, libs, lef_sha256, odb_sha256, record_sha256, source | miss}]
+    from the macro Liberty files the finished corners consumed (corners.<c>.macro_libs)."""
+    out = dict(schema="opentallas.signoff_children.v1", masters=[], bound=0, unbound=0,
+               rule="QC-PARENT-ECO 12-05 (FABLE-REVIEW-R3 Q4): a parent record names the child views it was timed with; "
+                    "information only")
+    try:
+        if index is None and os.environ.get(CHILD_INDEX_ENV):
+            index = json.loads(Path(os.environ[CHILD_INDEX_ENV]).read_text())
+    except (OSError, ValueError):
+        index = None
+    seen = {}
+    for corner, cj in sorted((corners or {}).items()):
+        for lib in (cj or {}).get("macro_libs") or []:
+            m = CHILD_LIB_RE.match(Path(lib).name)
+            master = m.group(1) if m else Path(lib).name
+            row = seen.setdefault(master, dict(master=master, libs={}, libdir=Path(lib).parent))
+            try:
+                row["libs"][corner] = _sha_file(lib)
+            except OSError as exc:
+                row.setdefault("errors", []).append(f"{Path(lib).name}: {exc.__class__.__name__}")
+    for master, row in sorted(seen.items()):
+        libdir = row.pop("libdir")
+        lef = libdir / f"{master}.lef"
+        row["lef_sha256"] = _sha_file(lef) if lef.is_file() else None
+        child, miss = _child_identity(master, libdir, row["libs"], index) if row["libs"] else (None, "no Liberty hashed")
+        row.update(child or dict(odb_sha256=None, record_sha256=None, miss=miss))
+        out["bound" if row.get("odb_sha256") else "unbound"] += 1
+        out["masters"].append(row)
+    return out
+
+
 # ---- physical PG connectivity (PG-AUDIT 12-03) ----------------------------------------------------------------------
 def run_pg_connectivity(disc, out, image=IMAGE, docker="sudo docker"):
     """the PG connectivity result of the final routed database (pg_connectivity.py); never raises (a crash is NOT RUN,
@@ -3691,6 +3782,10 @@ def cmd_run(a):
     rec["latch_swap"] = latch_swap_check(disc)
     # PG-AUDIT 12-03: after the corner sessions (their memory is free again); ODB only
     rec["pg_connectivity"] = run_pg_connectivity(disc, out, a.image, a.docker)
+    rec["children"] = child_bindings(rec["corners"])   # QC-PARENT-ECO 12-05: which child views this record was timed with
+    if rec["children"]["unbound"]:
+        print(f"SIGNOFF ADVISORY children: {rec['children']['unbound']} of {len(rec['children']['masters'])} macro masters "
+              f"without a proven child ODB sha256 (Liberty and LEF sha256 recorded)")
     evaluate(rec, a.insertion_target)
     band = insertion_band_record(disc["kit"]) if disc.get("kit") else None   # KW-FIX-4/BAND: information for die STA, not a reason
     if band is not None:
