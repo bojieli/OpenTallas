@@ -167,6 +167,18 @@ def scan(shapes, dbu=1000, max_list=2000, kind=None):
 
 
 # ---------------------------------------------------------------- database side (inside openroad -python)
+def place_rect(inst, x0, y0, x1, y1):
+    """a master-frame rectangle on the placed instance (orientation + placed bounding box; dbTransform.apply(Rect) is not
+    callable from the openroad -python binding of the asap7lock images: TypeError dbTransform_apply)"""
+    m = inst.getMaster()
+    w, h = m.getWidth(), m.getHeight()
+    f = {"R0": lambda x, y: (x, y), "R180": lambda x, y: (w - x, h - y), "MX": lambda x, y: (x, h - y), "MY": lambda x, y: (w - x, y),
+         "R90": lambda x, y: (h - y, x), "R270": lambda x, y: (y, w - x), "MXR90": lambda x, y: (y, x),
+         "MYR90": lambda x, y: (h - y, w - x)}[str(inst.getOrient())]
+    a, b, bb = f(x0, y0), f(x1, y1), inst.getBBox()
+    return (bb.xMin() + min(a[0], b[0]), bb.yMin() + min(a[1], b[1]), bb.xMin() + max(a[0], b[0]), bb.yMin() + max(a[1], b[1]))
+
+
 def load_odb(path, macro=True, special=True):
     import odb
     db = odb.dbDatabase.create()
@@ -236,16 +248,13 @@ def load_odb(path, macro=True, special=True):
             if not m.isBlock():
                 continue
             stats["macros"] += 1
-            tr = inst.getTransform()
             iname = inst.getName()
             oid = S.owner("inst:%s:OBS" % iname)
             for b in m.getObstructions():
                 tl = b.getTechLayer()
                 if tl is None:
                     continue
-                r = odb.Rect(b.xMin(), b.yMin(), b.xMax(), b.yMax())
-                tr.apply(r)
-                S.add(tl.getName(), r.xMin(), r.yMin(), r.xMax(), r.yMax(), oid)
+                S.add(tl.getName(), *place_rect(inst, b.xMin(), b.yMin(), b.xMax(), b.yMax()), oid)
             for itm in inst.getITerms():
                 n = itm.getNet()
                 pid = S.owner("inst:%s:PIN:%s" % (iname, n.getName() if n is not None else "<open>" + itm.getMTerm().getName()))
@@ -254,9 +263,7 @@ def load_odb(path, macro=True, special=True):
                         tl = b.getTechLayer()
                         if tl is None:
                             continue
-                        r = odb.Rect(b.xMin(), b.yMin(), b.xMax(), b.yMax())
-                        tr.apply(r)
-                        S.add(tl.getName(), r.xMin(), r.yMin(), r.xMax(), r.yMax(), pid)
+                        S.add(tl.getName(), *place_rect(inst, b.xMin(), b.yMin(), b.xMax(), b.yMax()), pid)
     return S, block.getDefUnits(), stats, block.getName()
 
 
