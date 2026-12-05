@@ -1,0 +1,32 @@
+{
+  "host": "epyc13",
+  "artifact_dir": "/srv/opentallas-scratch2/claude/CODEX-H2/route2",
+  "prepared_odb_sha256": "eb8b5fc117357916ba712824a1aa52ecd36b77d11195cb1897731b917e887379",
+  "clock_driver": "clkbuf_1_1_1_clk_t31",
+  "rc": "placement estimate after legalization, before route",
+  "period_ps": 833,
+  "input_D_pads": 212,
+  "output_Q_pads": 1068,
+  "worst_tt_ps": -16.98,
+  "worst_ff_ps": 5.84,
+  "worst_tt_recovery": [
+    "u_bound.u_lk_xd_u_vp_u_rr_rst_n_in_0_1/q$_DLATCH_N_/Q",
+    "u_bound.u_u_vp_u_rr.rst_n[6]$_DFF_PN0__rtap_clk_t83/RESETN",
+    10.35
+  ],
+  "worst_ff_boundary": [
+    "leafdn_i0[201]",
+    "u_bound.u_bin_leafdn_i0/q[201]$_DFF_P_/D",
+    8.87
+  ],
+  "sha256": {
+    "edit.tcl": "8303197049a151083f299b54012535651b113b8db2a419e58f82afd850c6983a",
+    "prepare.tcl": "4ac578d434bbd28033d8069443f9affc54730f9677ef3384a570c87d1024e352",
+    "prepare.log": "c10af6e27830896be1abf63cb2a08c75a9fd5c237cc0feba52eda31481cb1989",
+    "pairs_FF_min.tsv": "1786f91db5292e10d9e81cc4fc8933fcc64900407b52a15b47caed8393bd6697",
+    "check/pairs_TT_max.tsv": "f9e32622d1f087ad0ff633e004f35c466b8487e4e17fc04ff64ed4b1c2f218a0",
+    "check/pairs_FF_min.tsv": "903d78768f8aa6aa07cd2979a68ff7a538eb12df4748f9f9a0e113d83a3d81c1",
+    "check/TT.log": "c4756228225accf2a476cede3ccac8ba1efd4ef7d572f7df7fae323885614765",
+    "check/FF.log": "718c2fcd0cbea048c6a6a6bcafaedead8d1b802c819b5696c7d236753716b697"
+  }
+}
