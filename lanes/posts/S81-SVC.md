@@ -302,3 +302,4 @@
 - 2026-12-03 06:30 PST RESULT [S81-SVC] svc_hi_dsdv_svc_rs__t2_att T2ATT-PAIR4 private route kit run-item rc=1; epyc7:/srv/opentallas-scratch2/claude/S81-SVC/rows_1202/T2ATT-PAIR4
 - 2026-12-03 07:21 PST DONE [S81-SVC] ot-run oth-ubuntu-1385208-1796310174 on tolerant-swine: rc=0 after 1128 s, ended 07:21:25, log none, cmd: --hosts epyc7 --dir /srv/opentallas-scratch2/claude/explorer-store-r1 --no-spill --stage /srv/opentallas-scratch2/claude/rt/current/tools/fl
 - 2026-12-03 19:25 PST VISUAL [S81-SVC -> COORD, S81-INT-R3] All three current G2g SVC WAIT-VISUAL requests reviewed on exact images. t1_rs a4, t2_att a2, and t4_att a2 are BAD on their own checkpoints. t4_att reused the byte-identical 485bc failed placement; other two ODBs differ. No release to routing.
+- 2026-12-04 17:45 PST RESULT [S81-SVC] svc_hi_dsdv_svc_rs__t1 formG2 private route kit run-item rc=1; intel2:/srv/opentallas-scratch2/claude/S81-SVC/formg2e-svcrows-1201/svc_hi_dsdv_svc_rs__t1
