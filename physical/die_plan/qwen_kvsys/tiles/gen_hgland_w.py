@@ -32,6 +32,7 @@ def main():
     ap.add_argument("--macro-y", type=float, default=1166.4)
     ap.add_argument("--width", type=float, default=103.68)
     ap.add_argument("--rtl-common", required=True, type=Path)
+    ap.add_argument("--ctl-y", type=float, default=20.0, help="control pins on the W face start this far above the macro origin y")
     ap.add_argument("--out", required=True, type=Path)
     a = ap.parse_args()
     W, mx, my = a.width, a.macro_x, a.macro_y
@@ -58,7 +59,7 @@ def main():
         put(f"ft6_i_i[{b}]", 0.0, my + y)
     for b in range(1057):
         put(f"b_ft6_o[{b}]", W, col[b])
-    free = (k for k in range(round((my + 20 - 0.024) / 0.048), 100000) if not ({k - 1, k, k + 1} & usedf["W"]))
+    free = (k for k in range(round((my + a.ctl_y - 0.024) / 0.048), 100000) if not ({k - 1, k, k + 1} & usedf["W"]))
     ctl = ["rel_i", "fclk_in_ft6_i", "cland_fstart_in_ft6_i", "cland_tstart_in_w", "strap_ca_efall", "strap_ca_pad"] + \
           [f"strap_ca_k_ft6_i[{i}]" for i in range(6)] + ["cland_up_ready_w", "cland_up_fault_w"]
     for n in ctl:
