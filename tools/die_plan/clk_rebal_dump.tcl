@@ -18,7 +18,19 @@ if {[info exists ::env(CR_SPEF)] && $::env(CR_SPEF) ne "" && [file exists $::env
   if {[file exists /work/setRC_rcx.tcl]} { source /work/setRC_rcx.tcl }
   estimate_parasitics -placement
 }
-if {[info exists ::env(CR_VCLK)] && $::env(CR_VCLK) ne "" && [llength $virt]} { set_clock_latency -source $::env(CR_VCLK) [lindex $virt 0] }
+# signoff frame (vclk_corner.tcl + signoff.py FF overlay): FF core-tap overlay, bound FF vclk insertion, boundary-hold overlay (input min -40, output min 0)
+if {$corner eq "FF" && [info exists ::env(CR_OVERLAY)] && $::env(CR_OVERLAY) ne "" && [file exists $::env(CR_OVERLAY)]} { read_sdc $::env(CR_OVERLAY); puts "OT_CR_OVERLAY $::env(CR_OVERLAY)" }
+if {[info exists ::env(CR_VCLK)] && $::env(CR_VCLK) ne "" && [llength $virt]} {
+  set_clock_latency -source $::env(CR_VCLK) [lindex $virt 0]
+  if {$corner eq "FF" && [llength $virt] == 1} {
+    set ckp {}
+    foreach c [all_clocks] { foreach s [get_property $c sources] { if {[llength [get_ports -quiet [get_full_name $s]]]} { lappend ckp [get_full_name $s] } } }
+    set din {}
+    foreach p [all_inputs] { if {[get_full_name $p] ni $ckp} { lappend din $p } }
+    if {[llength $din]} { set_input_delay -min -40 -clock [lindex $virt 0] $din }
+    if {[llength [all_outputs]]} { set_output_delay -min 0 -clock [lindex $virt 0] [all_outputs] }
+  }
+}
 set smax $::env(CR_SMAX); set K $::env(CR_K)
 set fh [open $out/pairs_${corner}_${mode}.tsv w]
 set n 0; set w 1e9

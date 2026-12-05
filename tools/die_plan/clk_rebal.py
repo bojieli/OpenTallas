@@ -215,14 +215,57 @@ def census_one(d, levels, amax, gs, gh, ps, K=8, smax=300.0):
                       'GATE-LIMITED' if ok('theory_inst') or ok('theory_inst_noport') else 'NOT-FIXABLE-BY-SKEW')
     return row
 
+def worst(d):
+    S, H, sinks, cnt, top = load(d)
+    return (min(S.values()) if S else None), (min(H.values()) if H else None)
+
+def accept(base, new, gs, gh, eps=0.5):
+    """keep-only-if-better: KEEP when the worst gate margin improves by > eps and no gate that passed before fails now; else RESTORE (caller keeps the old DB)"""
+    bs, bh = worst(base); ns, nh = worst(new)
+    if None in (bs, bh, ns, nh): return {'decision': 'RESTORE', 'why': 'missing dump'}
+    mb, mn = min(bs - gs, bh - gh), min(ns - gs, nh - gh)
+    reg = [g for g, b, n in (('setup', bs - gs, ns - gs), ('hold', bh - gh, nh - gh)) if b >= 0 and n < 0]
+    keep = (mn > mb + eps) and not reg
+    return {'decision': 'KEEP' if keep else 'RESTORE', 'margin_before': round(mb, 2), 'margin_after': round(mn, 2), 'setup_ws_before': bs, 'setup_ws_after': ns,
+            'hold_ws_before': bh, 'hold_ws_after': nh, 'regressed_gates': reg}
+
+def groups_from_plan(plan, sinks, level_inst_plan, quant=0.0, min_ps=8.0, corner='ff'):
+    """per-sink plan {inst: add_ps_FF} -> TOOL-SINKLAT declaration list: sinks with (quantised) equal delay share one group (regex on instance names)"""
+    import re
+    bins = collections.defaultdict(list)
+    for inst, a in level_inst_plan.items():
+        if a >= min_ps: bins[round(a / 10.0) * 10 if not quant else round(a / quant) * quant].append(inst)
+    out = []
+    for dly, mem in sorted(bins.items()):
+        out.append({'name': 'rb%d' % dly, 'sinks': '^(' + '|'.join(re.escape(m) for m in sorted(mem)) + ')$', 'delay_ps': float(max(dly, min_ps)), 'tol_ps': 6.0, 'corner': corner})
+    return out
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sp = ap.add_subparsers(dest='cmd', required=True)
+    pa = sp.add_parser('accept'); pa.add_argument('base'); pa.add_argument('new'); pa.add_argument('--gs', type=float, default=-42.0); pa.add_argument('--gh', type=float, default=0.0)
+    pg = sp.add_parser('groups'); pg.add_argument('dir'); pg.add_argument('--out', required=True); pg.add_argument('--target', type=float, default=10.0); pg.add_argument('--amax', type=float, default=150.0)
+    pg.add_argument('--pair-skew', type=float, default=80.0); pg.add_argument('--ratio', type=float, default=0.0)
     for n in ('census', 'solve'):
         p = sp.add_parser(n); p.add_argument('dirs', nargs='+'); p.add_argument('--amax', type=float, default=150.0)
         p.add_argument('--gs', type=float, default=-42.0); p.add_argument('--gh', type=float, default=0.0)
         p.add_argument('--pair-skew', type=float, default=80.0); p.add_argument('--levels', default='inst,leaf'); p.add_argument('--level', default='leaf'); p.add_argument('--ratio', type=float, default=0.0, help='TT/FF delay ratio of the delay cells (default: median sink arrival ratio)'); p.add_argument('--target', type=float, default=10.0, help='plan: stop at this margin over the gates (ps), smallest latencies'); p.add_argument('--internal-only', action='store_true', help='solve: ignore port / virtual-clock pairs (fixed reference)')
     a = ap.parse_args()
+    if a.cmd == 'accept':
+        r = accept(a.base, a.new, a.gs, a.gh); print(json.dumps(r)); sys.exit(0 if r['decision'] == 'KEEP' else 3)
+    if a.cmd == 'groups':
+        import statistics
+        S, H, sinks, cnt, top = load(a.dir); pairs = build_pairs(S, H, cnt, top, 8, 300.0, 300.0)
+        rat = [v['TT'][0] / v['FF'][0] for v in sinks.values() if v.get('TT') and v.get('FF') and v['TT'][0] and v['FF'][0]]
+        ratio = a.ratio or (statistics.median(rat) if rat else 1.3)
+        g, x = -42.0, 0.0
+        r = solve_level(pairs, sinks, 'inst', a.amax, g, x, a.pair_skew, ports=True, r=ratio)
+        if r['M'] is not None and r['M'] > a.target:
+            ok, xx, cyc, gr, why = feasible(pairs, sinks, 'inst', a.target, a.amax, g, x, a.pair_skew, True, ratio)
+            if ok: r = {'M': a.target, 'x': {n: v for n, v in xx.items() if v > 1e-6}}
+        grp = groups_from_plan(None, sinks, r['x'])
+        json.dump(grp, open(a.out, 'w'), indent=1)
+        print('predicted margin %s (before %.2f); %d sinks in %d groups' % (r['M'], baseline(pairs, g, x)[0], len(r['x']), len(grp))); return
     if a.cmd == 'census':
         lv = a.levels.split(',')
         for d in a.dirs:
