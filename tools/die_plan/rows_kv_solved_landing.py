@@ -66,13 +66,13 @@ def _derive(plan, path, side, types, *, keep_origin):
         if len(endpoints) != 1:
             raise ValueError((tn, endpoints))
         preferred = next(iter(endpoints))
-        if keep_origin:
-            actual, _ = origin_raw.pick_origin_raw(
-                [(q, None) for q in candidates],
-                plan_raw=ck.get("landing_origin_raw"), legacy_first=True,
-            )
-            if actual != preferred:
-                raise ValueError(f"{tn}: bound origin {actual} differs from branch terminal {preferred}")
+        actual, _ = origin_raw.pick_origin_raw(
+            [(q, None) for q in candidates],
+            plan_raw=ck.get("landing_origin_raw"), legacy_first=True,
+        )
+        if keep_origin and actual != preferred:
+            raise ValueError(f"{tn}: bound origin {actual} differs from branch terminal {preferred}")
+        signature = RawBranches.literal_signature(actual, nodes)
         sphere = hr.Raster(*t["outline_um"], list(placement_boxes(t).values()))
         dist = lambda a, b: sum(abs(x - y) for x, y in zip(a, b))
 
@@ -88,6 +88,8 @@ def _derive(plan, path, side, types, *, keep_origin):
         feasible = []
         for terminal in candidates:
             if (keep_origin or preferred.startswith("cland_reset_")) and terminal != preferred:
+                continue
+            if terminal != actual and (signature is None or RawBranches.literal_signature(terminal, nodes) != signature):
                 continue
             worst = 0
             for br in branches:
