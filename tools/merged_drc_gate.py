@@ -32,6 +32,12 @@ def mgd_hard_macros(record):
 def mgd_needed(record, since="2026-11-30T09:30:00"):
     """True when this record counts only with a merged-DRC PASS"""
     from datetime import datetime, timezone
+    # GATE-HOLES 12-05 (COORD): a record that itself says its merged-layout DRC is open or failed binds a hard-core view and
+    # never counts without a PASS row, whatever its date
+    checks = (record or {}).get("checks") if isinstance(record, dict) else None
+    own = (checks or {}).get("merged_gds_drc") if isinstance(checks, dict) else None
+    if isinstance(own, dict) and own.get("verdict") in ("NOT RUN", "FAIL", "ERROR", "UNVERIFIABLE", "PENDING"):
+        return True
 
     def as_utc(timestamp):
         stamp = datetime.fromisoformat(str(timestamp).replace("Z", "+00:00"))

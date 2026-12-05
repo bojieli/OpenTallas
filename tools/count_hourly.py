@@ -67,6 +67,10 @@ def merged_drc_pending(listing, f, done):
                 rec = signed_store.unblob(json.load(fh).get("signoff_json"))
         except Exception:  # noqa: BLE001 - no record: nothing known about its macros
             rec = None
+    if rec is None and len(f) > 11 and "record verdict NOT SIGNED" in f[11]:
+        # GATE-HOLES 12-05: a fresh export of a NOT SIGNED record whose sign-off is not readable yet (listing / store lag) is
+        # not counted on its row text; it waits for the record (or a merged-DRC PASS row)
+        return not merged_drc_gate.passed((f[7], f[3]), done)
     return merged_drc_gate.mgd_needed(rec) and not merged_drc_gate.passed((f[7], f[3]), done)
 
 
