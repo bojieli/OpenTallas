@@ -1,0 +1,15 @@
+parent_element	parent_record	child_generation	method	ff_hold_register_to_register	violating_endpoints	worst_ps
+slw_su_l0__cl1a1c1f8f	96fee7704ed7	lanes l0 l1 2026-11-24	flat unstitched (QC-PARENT-ECO)	FAIL	1247	-92.43
+slw_su_l0__cl1a1c1f8f	96fee7704ed7	lanes 2026-11-03/04 published 0C/0.77V FF libs	ETM + record FF overlay	PASS	0	+8.21 (least through-lane slack)
+slw_su_l0__cl1e5219ea	6893bd29d5f8	lanes 2026-11-03/04 published FF libs	ETM + record FF overlay	PASS	0	+27.98
+slw_su_l0__cl76fb247e	6051d1a44ca6	lanes 2026-11-03/04 published FF libs	ETM + record FF overlay	PASS	0	+38.81
+sle_su_l0__cl086d85ba	436f85ce96ea	lanes 2026-11-03/04 routed	stitched flat + record FF overlay	PASS	0	+4.05
+sle_su_l0__cl7a55c676	3cf01dd8e66d	lanes 2026-11-03/04 routed	stitched flat + record FF overlay	PASS	0	+3.45
+sle_su_l0__cl086d85ba	436f85ce96ea	lanes l0 l1 2026-11-24	flat unstitched + record FF overlay	FAIL	953	-77.95
+sle_su_l0__cl7a55c676	3cf01dd8e66d	lanes l0 l1 2026-11-24	flat unstitched + record FF overlay	FAIL	568	-58.51
+slw_su_l1__cla2a78701	913a48bbdc71	lanes l4-l7 2026-11-03 (repo views, consumed)	ETM + record FF overlay	PASS	0	+43.50
+slw_su_l1__cla2a78701	913a48bbdc71	lanes l4-l7 2026-11-24	ETM + record FF overlay	FAIL	428	-61.70
+slw_su_l1__clcc9d0155	221e2c49d93d	lanes l4-l7 2026-11-03 (repo views, consumed)	ETM + record FF overlay	PASS	0	+36.95
+slw_su_l1__clcc9d0155	221e2c49d93d	lanes l4-l7 2026-11-24	ETM + record FF overlay	FAIL	280	-55.92
+qkd_ahub	1b7a7fc59278	ot_nhb_zh consumed view 478af7f087e3	ETM (single-clock parent)	PASS	0	+22.39 (least through-child slack)
+qkd_ahub	1b7a7fc59278	ot_nhb_zh record 281bb3b82bac (2026-11-21)	ETM (single-clock parent)	FAIL	629	-97.16

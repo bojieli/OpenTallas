@@ -1,0 +1,124 @@
+P2 col_h9_r2__t1__clce45cab5__pv7a260fc0__85751f318cfc new u_bound.u_u_n23 dsfd_node_NNfd data=136 clk=1 viol=0 reg_start=0 worst_viol=0 worst_in=3.017253 worst_out=233.102707
+P2 col_h9_r2__t1__clce45cab5__pv7a260fc0__85751f318cfc new u_bound.u_u_n27 dsfd_node_NNfd data=136 clk=1 viol=1 reg_start=1 worst_viol=-52.521709 worst_in=-52.521709 worst_out=233.872528
+P2 col_h9_r2__t1__clce45cab5__pv7a260fc0__85751f318cfc new u_bound.u_u_s14 ot_s81_cfg7_seq data=356 clk=1 viol=0 reg_start=0 worst_viol=0 worst_in=164.679459 worst_out=UNTIMED
+P2 col_h9_r2__t1__clce45cab5__pv7a260fc0__85751f318cfc new u_bound.u_u_s11 ot_s81_cfg7_seq data=356 clk=1 viol=0 reg_start=0 worst_viol=0 worst_in=149.442963 worst_out=UNTIMED
+P2 col_h9_r2__t1__clce45cab5__pv7a260fc0__85751f318cfc new u_bound.u_u_s12 ot_s81_cfg7_seq data=356 clk=1 viol=0 reg_start=0 worst_viol=0 worst_in=194.743759 worst_out=UNTIMED
+P2 col_h9_r2__t1__clce45cab5__pv7a260fc0__85751f318cfc new u_bound.u_u_s10 ot_s81_cfg7_seq data=356 clk=1 viol=0 reg_start=0 worst_viol=0 worst_in=151.059311 worst_out=UNTIMED
+P2_WNS col_h9_r2__t1__clce45cab5__pv7a260fc0__85751f318cfc new hold_wns=-52.52170941386729 nviol=321
+P2 qkd_ahub__1b7a7fc59278 new u_leaf.g_zh[1].u_zh ot_nhb_zh data=271 clk=1 viol=187 reg_start=187 worst_viol=-89.531830 worst_in=-89.53183 worst_out=198.104675
+P2 qkd_ahub__1b7a7fc59278 new u_leaf.g_zh[0].u_zh ot_nhb_zh data=271 clk=1 viol=135 reg_start=135 worst_viol=-97.158646 worst_in=-97.158646 worst_out=188.080139
+P2 qkd_ahub__1b7a7fc59278 new u_leaf.g_zh[3].u_zh ot_nhb_zh data=271 clk=1 viol=173 reg_start=173 worst_viol=-83.903465 worst_in=-83.903465 worst_out=152.581894
+P2 qkd_ahub__1b7a7fc59278 new u_leaf.g_zh[2].u_zh ot_nhb_zh data=271 clk=1 viol=134 reg_start=134 worst_viol=-96.140930 worst_in=-96.14093 worst_out=122.726776
+P2_WNS qkd_ahub__1b7a7fc59278 new hold_wns=-97.15864263091633 nviol=904
+P2 qkd_ahub__1b7a7fc59278 old u_leaf.g_zh[1].u_zh ot_nhb_zh data=271 clk=1 viol=0 reg_start=0 worst_viol=0 worst_in=28.532537 worst_out=158.995682
+P2 qkd_ahub__1b7a7fc59278 old u_leaf.g_zh[0].u_zh ot_nhb_zh data=271 clk=1 viol=0 reg_start=0 worst_viol=0 worst_in=23.912483 worst_out=141.393616
+P2 qkd_ahub__1b7a7fc59278 old u_leaf.g_zh[3].u_zh ot_nhb_zh data=271 clk=1 viol=0 reg_start=0 worst_viol=0 worst_in=26.295244 worst_out=112.046677
+P2 qkd_ahub__1b7a7fc59278 old u_leaf.g_zh[2].u_zh ot_nhb_zh data=271 clk=1 viol=0 reg_start=0 worst_viol=0 worst_in=22.391256 worst_out=80.477684
+P2_WNS qkd_ahub__1b7a7fc59278 old hold_wns=-32.7801676003093 nviol=275
+P2 qkd_ahub__4627d6c4f645 new u_leaf.g_zh[1].u_zh ot_nhb_zh data=271 clk=1 viol=187 reg_start=187 worst_viol=-89.531830 worst_in=-89.53183 worst_out=198.104675
+P2 qkd_ahub__4627d6c4f645 new u_leaf.g_zh[0].u_zh ot_nhb_zh data=271 clk=1 viol=135 reg_start=135 worst_viol=-97.158646 worst_in=-97.158646 worst_out=188.080139
+P2 qkd_ahub__4627d6c4f645 new u_leaf.g_zh[3].u_zh ot_nhb_zh data=271 clk=1 viol=173 reg_start=173 worst_viol=-83.903465 worst_in=-83.903465 worst_out=152.581894
+P2 qkd_ahub__4627d6c4f645 new u_leaf.g_zh[2].u_zh ot_nhb_zh data=271 clk=1 viol=134 reg_start=134 worst_viol=-96.140930 worst_in=-96.14093 worst_out=122.726776
+P2_WNS qkd_ahub__4627d6c4f645 new hold_wns=-97.15864263091633 nviol=904
+P2 qkd_ahub__4627d6c4f645 old u_leaf.g_zh[1].u_zh ot_nhb_zh data=271 clk=1 viol=0 reg_start=0 worst_viol=0 worst_in=28.532537 worst_out=158.995682
+P2 qkd_ahub__4627d6c4f645 old u_leaf.g_zh[0].u_zh ot_nhb_zh data=271 clk=1 viol=0 reg_start=0 worst_viol=0 worst_in=23.912483 worst_out=141.393616
+P2 qkd_ahub__4627d6c4f645 old u_leaf.g_zh[3].u_zh ot_nhb_zh data=271 clk=1 viol=0 reg_start=0 worst_viol=0 worst_in=26.295244 worst_out=112.046677
+P2 qkd_ahub__4627d6c4f645 old u_leaf.g_zh[2].u_zh ot_nhb_zh data=271 clk=1 viol=0 reg_start=0 worst_viol=0 worst_in=22.391256 worst_out=80.477684
+P2_WNS qkd_ahub__4627d6c4f645 old hold_wns=-32.7801676003093 nviol=275
+P2 qkd_ahub__eco-kvahub-e new u_leaf.g_zh[0].u_zh ot_nhb_zh data=271 clk=1 viol=135 reg_start=135 worst_viol=-90.832512 worst_in=-90.832512 worst_out=183.492004
+P2 qkd_ahub__eco-kvahub-e new u_leaf.g_zh[3].u_zh ot_nhb_zh data=271 clk=1 viol=175 reg_start=175 worst_viol=-91.107841 worst_in=-91.107841 worst_out=156.845428
+P2 qkd_ahub__eco-kvahub-e new u_leaf.g_zh[2].u_zh ot_nhb_zh data=271 clk=1 viol=134 reg_start=134 worst_viol=-94.385612 worst_in=-94.385612 worst_out=160.107544
+P2 qkd_ahub__eco-kvahub-e new u_leaf.g_zh[1].u_zh ot_nhb_zh data=271 clk=1 viol=183 reg_start=183 worst_viol=-80.329468 worst_in=-80.329468 worst_out=196.515472
+P2_WNS qkd_ahub__eco-kvahub-e new hold_wns=-94.38561081565398 nviol=908
+P2 sle_st_a_v1__cl67389ecd__7d1d2be3bf84 new u_bound.u_u_r1 qfd_dv_s8_station_tail1_h17_n9_s10_bt3 data=402 clk=1 viol=0 reg_start=0 worst_viol=0 worst_in=69.251595 worst_out=70.498856
+P2 sle_st_a_v1__cl67389ecd__7d1d2be3bf84 new u_bound.u_u_r2 qfd_dv_s8_station_tail1_h17_n9_s10_bt3 data=402 clk=1 viol=0 reg_start=0 worst_viol=0 worst_in=72.352669 worst_out=89.300209
+P2 sle_st_a_v1__cl67389ecd__7d1d2be3bf84 new u_bound.u_u_r0 qfd_dv_s8_station_tail1_h17_n9_s10_bt3 data=402 clk=1 viol=0 reg_start=0 worst_viol=0 worst_in=88.727043 worst_out=22.183283
+P2 sle_st_a_v1__cl67389ecd__7d1d2be3bf84 new u_bound.u_u_r3 qfd_dv_s8_station_tail1_h17_n9_s10_bt3 data=402 clk=1 viol=0 reg_start=0 worst_viol=0 worst_in=69.962387 worst_out=169.101913
+P2_WNS sle_st_a_v1__cl67389ecd__7d1d2be3bf84 new hold_wns=-84.52565070562046 nviol=1038
+P2 sle_st_a_v1__cl67389ecd__7d1d2be3bf84 old u_bound.u_cland_rs_s0 sta_cland_w515_s_s10 data=536 clk=1 viol=0 reg_start=0 worst_viol=0 worst_in=68.302307 worst_out=38.880039
+P2_WNS sle_st_a_v1__cl67389ecd__7d1d2be3bf84 old hold_wns=-84.52565070562046 nviol=1038
+P2 sle_st_a_v1__cl67389ecd__9c48bfdf2bd2 new u_bound.u_u_r1 qfd_dv_s8_station_tail1_h17_n9_s10_bt3 data=402 clk=1 viol=0 reg_start=0 worst_viol=0 worst_in=67.451736 worst_out=68.040154
+P2 sle_st_a_v1__cl67389ecd__9c48bfdf2bd2 new u_bound.u_u_r2 qfd_dv_s8_station_tail1_h17_n9_s10_bt3 data=402 clk=1 viol=0 reg_start=0 worst_viol=0 worst_in=76.894531 worst_out=80.613625
+P2 sle_st_a_v1__cl67389ecd__9c48bfdf2bd2 new u_bound.u_u_r3 qfd_dv_s8_station_tail1_h17_n9_s10_bt3 data=402 clk=1 viol=0 reg_start=0 worst_viol=0 worst_in=67.556641 worst_out=166.221252
+P2 sle_st_a_v1__cl67389ecd__9c48bfdf2bd2 new u_bound.u_u_r0 qfd_dv_s8_station_tail1_h17_n9_s10_bt3 data=402 clk=1 viol=0 reg_start=0 worst_viol=0 worst_in=88.088387 worst_out=14.792945
+P2_WNS sle_st_a_v1__cl67389ecd__9c48bfdf2bd2 new hold_wns=-77.53227257883559 nviol=1038
+P2 sle_st_a_v1__cl67389ecd__9c48bfdf2bd2 old u_bound.u_cland_rs_s0 sta_cland_w515_s_s10 data=536 clk=1 viol=0 reg_start=0 worst_viol=0 worst_in=68.116974 worst_out=41.616432
+P2_WNS sle_st_a_v1__cl67389ecd__9c48bfdf2bd2 old hold_wns=-77.53227257883559 nviol=1038
+P2 sle_st_a_v1__cl989804f6__cl18eece69__0be5e8840ff4 new u_bound.u_u_r1 qfd_dv_s8_station_tail1_h17_n7_s8_bt3 data=402 clk=1 viol=0 reg_start=0 worst_viol=0 worst_in=55.039474 worst_out=54.037804
+P2 sle_st_a_v1__cl989804f6__cl18eece69__0be5e8840ff4 new u_bound.u_u_r0 qfd_dv_s8_station_tail1_h17_n7_s8_bt3 data=402 clk=1 viol=0 reg_start=0 worst_viol=0 worst_in=61.505692 worst_out=32.983143
+P2 sle_st_a_v1__cl989804f6__cl18eece69__0be5e8840ff4 new u_bound.u_u_r2 qfd_dv_s8_station_tail1_h17_n7_s8_bt3 data=402 clk=1 viol=0 reg_start=0 worst_viol=0 worst_in=66.176567 worst_out=47.320538
+P2 sle_st_a_v1__cl989804f6__cl18eece69__0be5e8840ff4 new u_bound.u_u_r3 qfd_dv_s8_station_tail1_h17_n7_s8_bt3 data=402 clk=1 viol=0 reg_start=0 worst_viol=0 worst_in=72.02285 worst_out=143.787567
+P2_WNS sle_st_a_v1__cl989804f6__cl18eece69__0be5e8840ff4 new hold_wns=-85.32685703233048 nviol=1036
+P2 sle_st_a_v1__cl989804f6__cl18eece69__0be5e8840ff4 old u_bound.u_cland_rs_s0 sta_cland_w515_s_s10 data=536 clk=1 viol=0 reg_start=0 worst_viol=0 worst_in=64.450249 worst_out=52.508636
+P2_WNS sle_st_a_v1__cl989804f6__cl18eece69__0be5e8840ff4 old hold_wns=-85.32685703233048 nviol=1036
+P2 sle_st_a_v1__cl989804f6__cl18eece69__a5b1f9bde228 new u_bound.u_u_r3 qfd_dv_s8_station_tail1_h17_n7_s8_bt3 data=402 clk=1 viol=0 reg_start=0 worst_viol=0 worst_in=78.881638 worst_out=145.586075
+P2 sle_st_a_v1__cl989804f6__cl18eece69__a5b1f9bde228 new u_bound.u_u_r1 qfd_dv_s8_station_tail1_h17_n7_s8_bt3 data=402 clk=1 viol=0 reg_start=0 worst_viol=0 worst_in=62.476913 worst_out=61.696926
+P2 sle_st_a_v1__cl989804f6__cl18eece69__a5b1f9bde228 new u_bound.u_u_r0 qfd_dv_s8_station_tail1_h17_n7_s8_bt3 data=402 clk=1 viol=0 reg_start=0 worst_viol=0 worst_in=53.490669 worst_out=41.888577
+P2 sle_st_a_v1__cl989804f6__cl18eece69__a5b1f9bde228 new u_bound.u_u_r2 qfd_dv_s8_station_tail1_h17_n7_s8_bt3 data=402 clk=1 viol=0 reg_start=0 worst_viol=0 worst_in=69.644806 worst_out=54.956623
+P2_WNS sle_st_a_v1__cl989804f6__cl18eece69__a5b1f9bde228 new hold_wns=10.35346812423916 nviol=0
+P2 sle_st_a_v1__cl989804f6__cl18eece69__a5b1f9bde228 old u_bound.u_cland_rs_s0 sta_cland_w515_s_s10 data=536 clk=1 viol=0 reg_start=0 worst_viol=0 worst_in=61.951862 worst_out=53.063389
+P2_WNS sle_st_a_v1__cl989804f6__cl18eece69__a5b1f9bde228 old hold_wns=10.35346812423916 nviol=0
+P2 sle_st_a_v1__cl989804f6__cled3c1d7b__966b6c064ef8 new u_bound.u_u_r1 qfd_dv_s8_station_tail1_h17_n7_s8_bt3 data=402 clk=1 viol=0 reg_start=0 worst_viol=0 worst_in=100.749825 worst_out=55.115356
+P2 sle_st_a_v1__cl989804f6__cled3c1d7b__966b6c064ef8 new u_bound.u_u_r0 qfd_dv_s8_station_tail1_h17_n7_s8_bt3 data=402 clk=1 viol=0 reg_start=0 worst_viol=0 worst_in=76.520584 worst_out=29.159618
+P2 sle_st_a_v1__cl989804f6__cled3c1d7b__966b6c064ef8 new u_bound.u_u_r3 qfd_dv_s8_station_tail1_h17_n7_s8_bt3 data=402 clk=1 viol=0 reg_start=0 worst_viol=0 worst_in=66.06424 worst_out=152.463989
+P2 sle_st_a_v1__cl989804f6__cled3c1d7b__966b6c064ef8 new u_bound.u_u_r2 qfd_dv_s8_station_tail1_h17_n7_s8_bt3 data=402 clk=1 viol=0 reg_start=0 worst_viol=0 worst_in=77.999786 worst_out=17.563257
+P2_WNS sle_st_a_v1__cl989804f6__cled3c1d7b__966b6c064ef8 new hold_wns=-80.35287745089323 nviol=1036
+P2 sle_st_a_v1__cl989804f6__cled3c1d7b__966b6c064ef8 old u_bound.u_cland_rs_s0 sta_cland_w515_s_s10 data=536 clk=1 viol=0 reg_start=0 worst_viol=0 worst_in=43.02758 worst_out=49.323574
+P2_WNS sle_st_a_v1__cl989804f6__cled3c1d7b__966b6c064ef8 old hold_wns=-80.35287745089323 nviol=1036
+P2 slw_st_a_v1__clb036e152__aa44ea78c8ca new u_bound.u_u_r0 qfd_dv_s8_station_tail1_h16_n9_s11_bt3 data=402 clk=1 viol=0 reg_start=0 worst_viol=0 worst_in=71.713455 worst_out=32.361588
+P2 slw_st_a_v1__clb036e152__aa44ea78c8ca new u_bound.u_u_r3 qfd_dv_s8_station_tail1_h16_n9_s11_bt3 data=402 clk=1 viol=0 reg_start=0 worst_viol=0 worst_in=70.002571 worst_out=145.53418
+P2 slw_st_a_v1__clb036e152__aa44ea78c8ca new u_bound.u_u_r1 qfd_dv_s8_station_tail1_h16_n9_s11_bt3 data=402 clk=1 viol=0 reg_start=0 worst_viol=0 worst_in=86.715996 worst_out=78.560104
+P2 slw_st_a_v1__clb036e152__aa44ea78c8ca new u_bound.u_u_r2 qfd_dv_s8_station_tail1_h16_n9_s11_bt3 data=402 clk=1 viol=0 reg_start=0 worst_viol=0 worst_in=66.318466 worst_out=84.75795
+P2_WNS slw_st_a_v1__clb036e152__aa44ea78c8ca new hold_wns=11.309592196866829 nviol=0
+P2 slw_st_a_v1__clb036e152__aa44ea78c8ca old u_bound.u_cland_rs_s0 sta_cland_w515_s_s10 data=536 clk=1 viol=0 reg_start=0 worst_viol=0 worst_in=63.134441 worst_out=46.279926
+P2_WNS slw_st_a_v1__clb036e152__aa44ea78c8ca old hold_wns=11.309592196866829 nviol=0
+P2 slw_st_a_v1__clb036e152__e51172713063 new u_bound.u_u_r0 qfd_dv_s8_station_tail1_h16_n9_s11_bt3 data=402 clk=1 viol=0 reg_start=0 worst_viol=0 worst_in=71.238754 worst_out=41.590675
+P2 slw_st_a_v1__clb036e152__e51172713063 new u_bound.u_u_r1 qfd_dv_s8_station_tail1_h16_n9_s11_bt3 data=402 clk=1 viol=0 reg_start=0 worst_viol=0 worst_in=98.372948 worst_out=69.157982
+P2 slw_st_a_v1__clb036e152__e51172713063 new u_bound.u_u_r2 qfd_dv_s8_station_tail1_h16_n9_s11_bt3 data=402 clk=1 viol=0 reg_start=0 worst_viol=0 worst_in=63.283321 worst_out=71.909981
+P2 slw_st_a_v1__clb036e152__e51172713063 new u_bound.u_u_r3 qfd_dv_s8_station_tail1_h16_n9_s11_bt3 data=402 clk=1 viol=0 reg_start=0 worst_viol=0 worst_in=61.876156 worst_out=154.49675
+P2_WNS slw_st_a_v1__clb036e152__e51172713063 new hold_wns=-73.35772296726186 nviol=1036
+P2 slw_st_a_v1__clb036e152__e51172713063 old u_bound.u_cland_rs_s0 sta_cland_w515_s_s10 data=536 clk=1 viol=0 reg_start=0 worst_viol=0 worst_in=65.334267 worst_out=56.729675
+P2_WNS slw_st_a_v1__clb036e152__e51172713063 old hold_wns=-73.35772296726186 nviol=1036
+P2 slw_st_a_v1__clfc5867a6__pvdf8e5ca4__0abf78b119ed new u_bound.u_u_r3 qfd_dv_s8_station_tail1_h15_n9_s11_bt3 data=402 clk=1 viol=0 reg_start=0 worst_viol=0 worst_in=78.50631 worst_out=165.570496
+P2 slw_st_a_v1__clfc5867a6__pvdf8e5ca4__0abf78b119ed new u_bound.u_u_r0 qfd_dv_s8_station_tail1_h15_n9_s11_bt3 data=402 clk=1 viol=0 reg_start=0 worst_viol=0 worst_in=71.82695 worst_out=28.317682
+P2 slw_st_a_v1__clfc5867a6__pvdf8e5ca4__0abf78b119ed new u_bound.u_u_r1 qfd_dv_s8_station_tail1_h15_n9_s11_bt3 data=402 clk=1 viol=0 reg_start=0 worst_viol=0 worst_in=72.726074 worst_out=67.232109
+P2 slw_st_a_v1__clfc5867a6__pvdf8e5ca4__0abf78b119ed new u_bound.u_u_r2 qfd_dv_s8_station_tail1_h15_n9_s11_bt3 data=402 clk=1 viol=0 reg_start=0 worst_viol=0 worst_in=53.479553 worst_out=85.016884
+P2_WNS slw_st_a_v1__clfc5867a6__pvdf8e5ca4__0abf78b119ed new hold_wns=-71.08411110383491 nviol=1036
+P2 slw_st_a_v1__clfc5867a6__pvdf8e5ca4__0abf78b119ed old u_bound.u_cland_rs_s0 sta_cland_w515_s_s10 data=536 clk=1 viol=0 reg_start=0 worst_viol=0 worst_in=79.614395 worst_out=44.797417
+P2_WNS slw_st_a_v1__clfc5867a6__pvdf8e5ca4__0abf78b119ed old hold_wns=-71.08411110383491 nviol=1036
+P2 slw_st_a_v1__clfc5867a6__pvdf8e5ca4__51f4efbeac6d new u_bound.u_u_r3 qfd_dv_s8_station_tail1_h15_n9_s11_bt3 data=402 clk=1 viol=0 reg_start=0 worst_viol=0 worst_in=74.581413 worst_out=164.798615
+P2 slw_st_a_v1__clfc5867a6__pvdf8e5ca4__51f4efbeac6d new u_bound.u_u_r2 qfd_dv_s8_station_tail1_h15_n9_s11_bt3 data=402 clk=1 viol=0 reg_start=0 worst_viol=0 worst_in=62.652287 worst_out=56.568443
+P2 slw_st_a_v1__clfc5867a6__pvdf8e5ca4__51f4efbeac6d new u_bound.u_u_r1 qfd_dv_s8_station_tail1_h15_n9_s11_bt3 data=402 clk=1 viol=0 reg_start=0 worst_viol=0 worst_in=81.222 worst_out=67.601395
+P2 slw_st_a_v1__clfc5867a6__pvdf8e5ca4__51f4efbeac6d new u_bound.u_u_r0 qfd_dv_s8_station_tail1_h15_n9_s11_bt3 data=402 clk=1 viol=0 reg_start=0 worst_viol=0 worst_in=67.302094 worst_out=28.112623
+P2_WNS slw_st_a_v1__clfc5867a6__pvdf8e5ca4__51f4efbeac6d new hold_wns=-70.6639194429109 nviol=1036
+P2 slw_st_a_v1__clfc5867a6__pvdf8e5ca4__51f4efbeac6d old u_bound.u_cland_rs_s0 sta_cland_w515_s_s10 data=536 clk=1 viol=0 reg_start=0 worst_viol=0 worst_in=80.91748 worst_out=40.045189
+P2_WNS slw_st_a_v1__clfc5867a6__pvdf8e5ca4__51f4efbeac6d old hold_wns=-70.6639194429109 nviol=1036
+P2 slw_st_a_v1__clfc5867a6__pvf82a6c28__0ec104dafe29 new u_bound.u_u_r1 qfd_dv_s8_station_tail1_h16_n9_s11_bt3 data=402 clk=1 viol=0 reg_start=0 worst_viol=0 worst_in=94.043259 worst_out=53.519604
+P2 slw_st_a_v1__clfc5867a6__pvf82a6c28__0ec104dafe29 new u_bound.u_u_r3 qfd_dv_s8_station_tail1_h16_n9_s11_bt3 data=402 clk=1 viol=0 reg_start=0 worst_viol=0 worst_in=72.271019 worst_out=192.639938
+P2 slw_st_a_v1__clfc5867a6__pvf82a6c28__0ec104dafe29 new u_bound.u_u_r0 qfd_dv_s8_station_tail1_h16_n9_s11_bt3 data=402 clk=1 viol=0 reg_start=0 worst_viol=0 worst_in=77.196503 worst_out=38.764214
+P2 slw_st_a_v1__clfc5867a6__pvf82a6c28__0ec104dafe29 new u_bound.u_u_r2 qfd_dv_s8_station_tail1_h16_n9_s11_bt3 data=402 clk=1 viol=0 reg_start=0 worst_viol=0 worst_in=68.843124 worst_out=62.498062
+P2_WNS slw_st_a_v1__clfc5867a6__pvf82a6c28__0ec104dafe29 new hold_wns=-63.133581948120494 nviol=1036
+P2 slw_st_a_v1__clfc5867a6__pvf82a6c28__0ec104dafe29 old u_bound.u_cland_rs_s0 sta_cland_w515_s_s10 data=536 clk=1 viol=0 reg_start=0 worst_viol=0 worst_in=100.915108 worst_out=44.011101
+P2_WNS slw_st_a_v1__clfc5867a6__pvf82a6c28__0ec104dafe29 old hold_wns=-63.133581948120494 nviol=1036
+P2 slw_st_a_v1__clfc5867a6__pvf82a6c28__7c70cadaf8c2 new u_bound.u_u_r3 qfd_dv_s8_station_tail1_h16_n9_s11_bt3 data=402 clk=1 viol=0 reg_start=0 worst_viol=0 worst_in=71.720215 worst_out=180.805115
+P2 slw_st_a_v1__clfc5867a6__pvf82a6c28__7c70cadaf8c2 new u_bound.u_u_r1 qfd_dv_s8_station_tail1_h16_n9_s11_bt3 data=402 clk=1 viol=0 reg_start=0 worst_viol=0 worst_in=75.27137 worst_out=57.922028
+P2 slw_st_a_v1__clfc5867a6__pvf82a6c28__7c70cadaf8c2 new u_bound.u_u_r0 qfd_dv_s8_station_tail1_h16_n9_s11_bt3 data=402 clk=1 viol=0 reg_start=0 worst_viol=0 worst_in=70.829842 worst_out=28.465813
+P2 slw_st_a_v1__clfc5867a6__pvf82a6c28__7c70cadaf8c2 new u_bound.u_u_r2 qfd_dv_s8_station_tail1_h16_n9_s11_bt3 data=402 clk=1 viol=0 reg_start=0 worst_viol=0 worst_in=67.699402 worst_out=64.856148
+P2_WNS slw_st_a_v1__clfc5867a6__pvf82a6c28__7c70cadaf8c2 new hold_wns=-64.28810287604144 nviol=1036
+P2 slw_st_a_v1__clfc5867a6__pvf82a6c28__7c70cadaf8c2 old u_bound.u_cland_rs_s0 sta_cland_w515_s_s10 data=536 clk=1 viol=0 reg_start=0 worst_viol=0 worst_in=79.833794 worst_out=47.270798
+P2_WNS slw_st_a_v1__clfc5867a6__pvf82a6c28__7c70cadaf8c2 old hold_wns=-64.28810287604144 nviol=1036
+P2 slw_su_l1__cla2a78701__913a48bbdc71 new u_bound.u_lane4 qfd_qc_su_lane_w_l4 data=763 clk=1 viol=4 reg_start=4 worst_viol=-4.400924 worst_in=-4.400924 worst_out=28.390596
+P2 slw_su_l1__cla2a78701__913a48bbdc71 new u_bound.u_lane5 qfd_qc_su_lane_w_l5 data=763 clk=1 viol=0 reg_start=0 worst_viol=0 worst_in=26.215696 worst_out=93.262314
+P2 slw_su_l1__cla2a78701__913a48bbdc71 new u_bound.u_lane6 qfd_qc_su_lane_w_l6 data=763 clk=1 viol=0 reg_start=0 worst_viol=0 worst_in=46.32106 worst_out=51.570663
+P2 slw_su_l1__cla2a78701__913a48bbdc71 new u_bound.u_lane7 qfd_qc_su_lane_w_l7 data=763 clk=1 viol=0 reg_start=0 worst_viol=0 worst_in=1.815936 worst_out=73.397896
+P2_WNS slw_su_l1__cla2a78701__913a48bbdc71 new hold_wns=-75.4943471866905 nviol=6
+P2 slw_su_l1__clcc9d0155__221e2c49d93d new u_bound.u_lane4 qfd_qc_su_lane_w_l4 data=763 clk=1 viol=16 reg_start=16 worst_viol=-20.657850 worst_in=-20.65785 worst_out=46.415371
+P2 slw_su_l1__clcc9d0155__221e2c49d93d new u_bound.u_lane5 qfd_qc_su_lane_w_l5 data=763 clk=1 viol=0 reg_start=0 worst_viol=0 worst_in=8.475054 worst_out=87.248848
+P2 slw_su_l1__clcc9d0155__221e2c49d93d new u_bound.u_lane6 qfd_qc_su_lane_w_l6 data=763 clk=1 viol=0 reg_start=0 worst_viol=0 worst_in=92.565147 worst_out=39.42799
+P2 slw_su_l1__clcc9d0155__221e2c49d93d new u_bound.u_lane7 qfd_qc_su_lane_w_l7 data=763 clk=1 viol=0 reg_start=0 worst_viol=0 worst_in=14.181545 worst_out=67.377739
+P2_WNS slw_su_l1__clcc9d0155__221e2c49d93d new hold_wns=-70.1492339244259 nviol=18
+P2 slw_su_l1__clcc9d0155__b576c3c0df0c new u_bound.u_lane4 qfd_qc_su_lane_w_l4 data=763 clk=1 viol=8 reg_start=8 worst_viol=-18.561541 worst_in=-18.561541 worst_out=50.95438
+P2 slw_su_l1__clcc9d0155__b576c3c0df0c new u_bound.u_lane5 qfd_qc_su_lane_w_l5 data=763 clk=1 viol=0 reg_start=0 worst_viol=0 worst_in=18.109653 worst_out=86.429947
+P2 slw_su_l1__clcc9d0155__b576c3c0df0c new u_bound.u_lane6 qfd_qc_su_lane_w_l6 data=763 clk=1 viol=0 reg_start=0 worst_viol=0 worst_in=71.685089 worst_out=41.052578
+P2 slw_su_l1__clcc9d0155__b576c3c0df0c new u_bound.u_lane7 qfd_qc_su_lane_w_l7 data=763 clk=1 viol=0 reg_start=0 worst_viol=0 worst_in=7.660789 worst_out=68.889702
+P2_WNS slw_su_l1__clcc9d0155__b576c3c0df0c new hold_wns=-59.140262368253175 nviol=10
