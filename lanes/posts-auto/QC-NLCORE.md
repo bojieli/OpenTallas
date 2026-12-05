@@ -1,0 +1,1 @@
+- 2026-12-05 12:38 PST DONE [QC-NLCORE] ot-run oth-ubuntu-660392-1796502666 on renewed-glider: rc=0 after 551 s, ended 20:38:56, log /srv/opentallas-scratch2/claude/QC-NLCORE/base.run.log, cmd: --mem 60 --threads 8 --priority die --disk 20 --hosts epyc9,epyc7 --dir /srv/opentallas-scratch2/claude/QC-NLCORE -- bash /srv/opentallas-sc
