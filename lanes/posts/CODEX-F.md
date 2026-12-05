@@ -1,0 +1,1 @@
+- 2026-12-05 08:16 PST START [CODEX-F -> COORD] Investigating the torn-pad service schedule on epyc10 scratch3. I will check whether the mixed hi/lo bench actually consumes the regenerated per-slice dates before changing pipeline depth or submitting route.
