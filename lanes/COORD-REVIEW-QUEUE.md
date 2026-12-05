@@ -69695,3 +69695,33 @@ realpin_pa, [INFO DRT-0082]   Complete 100000 groups.; full router DRC and fresh
 2026-12-05T12:27:26-08:00
 v7e clock-column ECO: the whole signal global-router solve finished its 10 congestion iterations and routed 365071 signal nets, wire 20590229 µm, with no GRT-0229. Final 2D overflow 159968, native 3D table 163245 overflow (max H26/V26); 8410 clock nets had zero overflow. Post-GRT repair is still active. v7 DRT: 200391 provisional at 30% iteration 0 vs 205814 historic. The real upper-layer arm is also now in full native DRT on epyc7. v7 FF-only 3_place.odb and 3_place.sdc both exist; DPL measured zero adjacent overlaps/spacing/padding violations. Corrected an unnecessary make alias do-3_place.sdc after verifying the emitted SDC and byte-identical 3_5/3_place ODB, CTS submitted.
 Disk: lane data uses tmpfs (4–12%). Independently checked actual shared Docker roots: EPYC 96–99%, intel2 Docker 86%/scratch 88%. No bulk lane results were put on EPYC scratch. Intel2 fresh ot-run admission has recovered; the 243-pin W113 request-ring child with identical archived parent RTL and 833 ps clk/fclk is now admitted on intel2; the old generic image stopped on a tool/flow patch mismatch. Adapting new EPYC stages to keep writes off their full shared Docker volumes. No target-row 5_2 count or 6_final ODB yet.
+Lane NETCENSUS-ALL, 2026-12-05 12:27 PST. Rows: ~/coord/lanes/CLASS-OWNERS.tsv (HBM 105 parked, not censused): S81 354, KV 83, QC 24, HEAD 1 = 462. TSV: ~/coord/lanes/NETCENSUS.tsv. No builds, no CTS/route, inserter-only runs through ot-run (unpinned per type to the host that holds its database), outputs under <scratch2>/NETCENSUS/out/<type>/ on each host.
+## Not finished / errors
+- S81 col_h9_r1__t1__cl49d7a23e__pv36da905c NOT-FINISHED rc=None: no result file [epyc9]
+- S81 gunit__t1 TOOL-ERROR rc=1: 07 invalid command name "NULL" netpipe: OpenROAD failed rc=1 (see /srv/opentallas-scratch2/NETCENSUS/out/gunit__t1/iter/loop.log) [epyc9]
+- S81 ot_s81sl_leaf__t57 TOOL-ERROR rc=1: llas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/18a2688b741/items/ot_s81sl_leaf__t57/gen/ot_s81sl_leaf__t57/config.mk' [epyc2 (host terminated 12-05; output not retrievable)]
+- S81 dsdv_slice_c1x_C__t5 TOOL-ERROR rc=1: no result file [epyc2 (host terminated 12-05; output not retrievable)]
+- S81 svc_hi_dsdv_svc_rs__t6_rs NOT-FINISHED rc=3: no result file [epyc8]
+- S81 svc_hi_dsdv_svc_rs__t2 NOT-FINISHED rc=3: no result file [epyc8]
+- S81 svc_hi_dsdv_svc_rs__t2_att NOT-FINISHED rc=3: no result file [epyc8]
+- S81 svc_hi_dsdv_svc_rs__t4_att NOT-FINISHED rc=3: no result file [epyc9]
+- S81 svc_lo_dsdv_svc_rs__t6 NOT-FINISHED rc=3: no result file [epyc10]
+- S81 svc_lo_dsdv_svc_rs__t4 NOT-FINISHED rc=3: no result file [epyc10]
+- S81 svc_lo_dsdv_svc_rs_w__t1 NOT-FINISHED rc=None: no result file [epyc8]
+- S81 svc_lo_dsdv_svc_rs__t3 NOT-FINISHED rc=3: no result file [epyc10]
+- S81 svc_lo_dsdv_svc_rs__t5 NOT-FINISHED rc=3: no result file [epyc10]
+- QC cbn_q11__cl49ae4555 TOOL-ERROR rc=1: sults base under /srv/opentallas-scratch3/claude/ot-jobs/cbn_q11__cl49ae4555-route-dear-crayfish-2242556-1796388116/work, found 0 [epyc2 (host terminated 12-05; output not retrievable)]
+- KV kv3_hub_Wi NOT-FINISHED rc=3: no result file [epyc13]
+- KV kv3_pc_v1__cl23f6a148 NOT-FINISHED rc=3: no result file [epyc10]
+- KV kv3_pc_v1__cl4ea58a5c__r8c9cba7ae NOT-FINISHED rc=3: no result file [epyc13]
+- KV kv3_pc_v1__cl7f648944__r817e6c402 NOT-FINISHED rc=3: no result file [epyc9]
+- KV kv3_pc_v1__cl7f648944__r8c6505067 NOT-FINISHED rc=3: no result file [epyc10]
+- KV kv3_pc_v1__cl4ea58a5c__r8afe1e027 NOT-FINISHED rc=None: no result file [intel1 (host terminated 12-05; output not retrievable)]
+- Predicted after-WNS is the inserter-only placed frame; the keep-only-on-gain accept test of the real loop was not run, so rows where after is worse than before would be rejected, not applied.
+- meas_frame_* columns are netpipe's re-timing of the type's own CTS/GRT/final DB. Placed-frame ideal-clock numbers hide latch-start and clock-latency failures.
+- Tool frame: kit tt_setup_repair.tcl where usable, else the repository frame at a5eb1499f4c.
+- PHYSLOOP/AUTOLOOP congestion and DRC tools were not run (they need a live route session); CANNOT-* classes have no register-insertion lever.
+- epyc2 and intel1 were terminated after the runs; results collected from them earlier are retained in the TSV, their output directories are gone.
+- 2026-12-05 12:27 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> TOOLCRASH, COORD; cc FP-CONVERGE-QC] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): QC cbf_q01 PLACE-GP 109h05m epyc13:/srv/opentallas-scratch2/claude/TOOLCRASH/cbf_q01_nopath/gen/cbf_q01/vis_review/place-gp-1130-2300PST
+  [redirect] TOOLCRASH -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-05T12:27:42-08:00 Physical checkpoints observed | hi t1 4_1_cts.tmp.log, newest DB 3_place.odb | hi t6 4_1_cts.tmp.log, newest DB 3_place.odb | hi t3 3_5_place_dp.tmp.log, newest DB 3_4_place_resized.odb | lo t3 3_3_place_gp.tmp.log, newest DB 3_2_place_iop.odb
