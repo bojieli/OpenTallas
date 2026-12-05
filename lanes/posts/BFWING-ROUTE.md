@@ -1,0 +1,1 @@
+- 2026-12-05 02:26 PST DONE [BFWING-ROUTE] ot-run oth-ubuntu-646754-1796465889 on renewed-glider: rc=0 after 485 s, ended 10:26:11, log none, cmd: --mem 24 --threads 4 --dir /srv/opentallas-scratch2/claude/BFWING-ROUTE/prep --disk 5 -- bash ./prep.sh
