@@ -1,0 +1,33 @@
+{
+  "routed_seed": "intel2:REDESIGN-SERDES/t1_breg_b/gen/serdes__t1__clb45db5be",
+  "tt_rows_through_600ps": 56513,
+  "tt_distinct_endpoints": 55878,
+  "tt_gate_failures_ps": {
+    "u_bound.u_core.u_enc.p_d[25]$_DFF_P_/D": -111.04,
+    "u_bound.u_rrl_235/state$_DFF_P_/D": -92.78,
+    "u_bound.u_core.u_enc.pi0[63]$_DFF_P_/D": -44.24,
+    "u_bound.u_rrl_573/state$_DFF_P_/D": -43.53
+  },
+  "ff_failing_endpoints": 2097,
+  "ff_worst_ps": -200.43,
+  "ff_rank100_ps": -141.5,
+  "ff_all_classes": {
+    "reg to reg": 1898,
+    "port to reg": 199
+  },
+  "ff_top100_classes": {
+    "reg to reg": 100
+  },
+  "ff_with_reported_tt": 1243,
+  "shared_failing_endpoints": [],
+  "router_drc": 0,
+  "control": "epyc8:SERDES-CENSUS/census/serdes__t1__clfe1f0815_grt_sf at 5_1_grt.odb",
+  "control_TT_top100": {
+    "SRAM to register": 35,
+    "CHN macro to register": 12,
+    "register to register": 53
+  },
+  "control_FF_top100": {
+    "register to port": 100
+  }
+}
