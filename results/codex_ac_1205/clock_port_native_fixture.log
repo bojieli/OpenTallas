@@ -1,0 +1,26 @@
+original
+AC_PORT_FIXTURE old_wires=5 nets=5 insts=5 bterms=5
+[INFO DRT-0199]   Number of violations = 3.
+[INFO DRT-0199]   Number of violations = 3.
+[INFO DRT-0199]   Number of violations = 3.
+Error: clk_c4 1 pin not visited #guides = 64
+Error: clk_t1 1 pin not visited #guides = 10
+Error: clk_t2 1 pin not visited #guides = 10
+[ERROR DRT-0206] checkConnectivity error.
+Error: clock_fixture.tcl, 15 DRT-0206
+landed
+AC_PORT_FIXTURE old_wires=5 nets=5 insts=5 bterms=5
+AC_CLOCK_LANDINGS patched=5
+[INFO DRT-0199]   Number of violations = 3.
+[INFO DRT-0199]   Number of violations = 3.
+[INFO DRT-0199]   Number of violations = 3.
+Error: clk_t1 1 pin not visited #guides = 11
+Error: clk_t2 1 pin not visited #guides = 11
+Error: clk_c4 1 pin not visited #guides = 66
+[ERROR DRT-0206] checkConnectivity error.
+Error: clock_fixture.tcl, 15 DRT-0206
+rereoute
+AC_PORT_FIXTURE old_wires=5 nets=5 insts=5 bterms=5
+[INFO DRT-0199]   Number of violations = 8.
+[INFO DRT-0199]   Number of violations = 0.
+AC_PORT_FIXTURE completion routed=1
