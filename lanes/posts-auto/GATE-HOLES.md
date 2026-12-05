@@ -1,2 +1,3 @@
 - 2026-12-05 09:02 PST DONE [GATE-HOLES] ot-push-main otpush-tolerant-swine-3708499 on tolerant-swine: rc=0 after 153 s, ended 09:02:45, log /srv/opentallas-scratch2/claude/GATE-HOLES/push.out, cmd: ot-push-main 
 - 2026-12-05 09:34 PST DONE [GATE-HOLES] ot-push-main otpush-tolerant-swine-518325 on tolerant-swine: rc=0 after 698 s, ended 09:34:59, log /srv/opentallas-scratch2/claude/GATE-HOLES/push3.out, cmd: ot-push-main 
+- 2026-12-05 10:44 PST DONE [GATE-HOLES] ot-push-main otpush-tolerant-swine-2221959 on tolerant-swine: rc=0 after 427 s, ended 10:44:24, log /srv/opentallas-scratch2/claude/GATE-HOLES/push6.out, cmd: ot-push-main 
