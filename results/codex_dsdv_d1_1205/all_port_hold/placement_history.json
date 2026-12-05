@@ -1,0 +1,43 @@
+{
+  "original_hold_odb_sha256": "89f42b341121c3c4bc7cd352b820358262de3f09a990a6de635c3b5aeac13807",
+  "legal_postcts_sha256": "89f42b341121c3c4bc7cd352b820358262de3f09a990a6de635c3b5aeac13807",
+  "unique_unfixed_signal_buffers_relocated": 2509,
+  "rounds": [
+    {
+      "before": 2461,
+      "after": 138,
+      "moved": 2366,
+      "max_manhattan_um": 73.71,
+      "median_manhattan_um": 51.489000000000004
+    },
+    {
+      "before": 138,
+      "after": 7,
+      "moved": 136,
+      "max_manhattan_um": 74.034,
+      "median_manhattan_um": 54.972
+    },
+    {
+      "before": 7,
+      "after": 0,
+      "moved": 7,
+      "max_manhattan_um": 61.02,
+      "median_manhattan_um": 50.166
+    }
+  ],
+  "recomputed_placement": {
+    "before": {
+      "Overlap_failures": 2461,
+      "Padding_failures": 2461
+    },
+    "after": {
+      "Overlap_failures": 0,
+      "Padding_failures": 0
+    },
+    "native_control_return": 1,
+    "native_seated_return": 0,
+    "old_cached_report_equals_original": true,
+    "clean_replay_wrote_report": false
+  },
+  "source": "epyc9:/srv/opentallas-scratch2/claude/CODEX-Q/hold_all/seat"
+}
