@@ -64867,3 +64867,4 @@ FAILED [AUTOPILOT d7e66fb8495f] 2026-12-05 00:15:06 PST AUTOPILOT -> KIT-WAVE-3:
   NO-PROGRESS epyc9 s81_c085 drt stage 77.3 h job 77.3 h: no new meaningful log line for 20.0 h; last: elapsed time = 62:18:16, memory = 116649.23 (MB).
   NO-PROGRESS epyc8 kv3_hg_v1p5 tt_setup_repair_grt stage 11.2 h job 31.0 h: no new meaningful log line for 10.0 h; last: [WARNING GRT-0304] Fail to restore routing segments from guides for net net522204. The following pin
 - 2026-12-05 01:23 PST ALERT STUCK-STATE s81: 71 current-plan row(s) CANCELLED/SUPERSEDED with no successor for 60+ min (e.g. col_h10_r1__t1__cl95b37463__pv799da6f8, 2026-12-04 05:37)
+- 2026-12-05 01:23 PST KIT-WAVE [s81] -> S81 die owner (DIE-S81-92): 1 event(s): col_h9_r1__t1__cl49d7a23e__pv11c696bc queue job 401d54ca08f6 CANCELLED -> row CANCELLED (retry col_h9_r1__t1__cl49d7a23e__pv11c696bc@5 relaunches)
