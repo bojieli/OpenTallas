@@ -7,3 +7,4 @@
 - 2026-12-05 02:33 PST DIED [KV-DIEPLAN] ot-push-main otpush-loved-redfish-1158323 on loved-redfish: rc=1 after 916 s, ended 10:33:52, log none, cmd: ot-push-main  | class=PUSH-REFUSED cause=ot-push-main rc 1, no log line
 - 2026-12-05 02:39 PST DIED [KV-DIEPLAN] ot-push-main otpush-loved-redfish-1987717 on loved-redfish: rc=2 after 12 s, ended 10:39:14, log none, cmd: ot-push-main  | class=PUSH-REFUSED cause=ot-push-main rc 2, no log line
 - 2026-12-05 02:47 PST DIED [KV-DIEPLAN] ot-push-main otpush-loved-redfish-2358649 on loved-redfish: rc=4 after 86 s, ended 10:47:17, log /tmp/push7.out, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=TESTS FAILED rc=2; nothing pushed | ot-push-main: rc 4: TESTS FAILED rc=2; nothing pushed
+- 2026-12-05 02:53 PST DONE [KV-DIEPLAN] ot-push-main otpush-loved-redfish-2678883 on loved-redfish: rc=0 after 91 s, ended 10:53:42, log /tmp/push8.out, cmd: ot-push-main 
