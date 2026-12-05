@@ -2211,6 +2211,17 @@ def main():
     # (face_flops.tcl: after io placement, before GPL); refused without a slice once required unless --trial
     ms = MS.kit_apply(kd, hc["module"], [w, h], a.master_slice, plan, a.trial, kind="core",
                       gpl_hook=kd / "face_flops.tcl")
+    # TOOL-SINKLAT 12-04: recipe "sink_latency" = [{name, sinks|drives, delay_ps, tol_ps, corner}] -> per-sink-group clock
+    # latency chain after leaf_affinity (tools/die_plan/sink_latency.{py,tcl}); no key = no file, config.mk unchanged
+    if rec.get("sink_latency"):
+        import importlib.util as _ilu
+        _sp = _ilu.spec_from_file_location("sink_latency", Path(a.tool) / "sink_latency.py")
+        _sl = _ilu.module_from_spec(_sp)
+        _sp.loader.exec_module(_sl)
+        try:
+            cfg = _sl.stage_cfg(kd, cfg, rec["sink_latency"], Path(a.tool))
+        except ValueError as e:
+            raise SystemExit(f"{tid}: {e}")
     # --cts-setup-only edits POST_CTS BEFORE the shared hook (CTS-HOOK-PORT-1: no cfg edit after it); with a plan tree
     # the hook prepends its report-only lines to post_cts_setup.tcl, which then sources the previous POST_CTS hook
     if a.cts_setup_only:

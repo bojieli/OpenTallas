@@ -135,6 +135,13 @@ proc stb::build {p} {
     foreach it [$net getITerms] {
       if {![$it isInputSignal]} continue
       set i [$it getInst]
+      if {[string match "sinklat_*" [$i getName]]} {
+        # TOOL-SINKLAT: a declared per-sink-group latency chain (sink_latency.tcl) is a TERMINAL of the balanced tree: its input is
+        # the sink (arrival before the chain), so the deliberate added latency is neither the target nor balanced away.
+        lappend ::stb::sinks($p,$node) "[$i getName]/[[$it getMTerm] getName]"; incr ns
+        set ::stb::par([$i getName]/[[$it getMTerm] getName]) $par
+        continue
+      }
       if {[stb::is_node $i]} {
         set on [stb::out_net $i]
         if {$on eq "" || [dict exists $seen [$i getName]]} continue
