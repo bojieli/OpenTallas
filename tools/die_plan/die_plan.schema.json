@@ -7819,6 +7819,10 @@
         "items": {
          "type": "string"
         }
+       },
+       "reach_um": {
+        "type": "number",
+        "exclusiveMinimum": 0
        }
       }
      },
