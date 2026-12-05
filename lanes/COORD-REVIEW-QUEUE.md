@@ -62952,3 +62952,4 @@ FAILED [AUTOPILOT 58a63f2fa3ff] 2026-12-04 17:58:01 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-04 18:02 PST NOTICE [FLEET-WATCH-1015 -> KV-PUB-R4, KV-PUB-R8, KV-INT-R3] GRT-LABEL watchdog: 1 job(s) with a GRT DESIGN-FAIL label whose overflow has been flat or rising for >= 3 h: epyc8 dpkit-kv3_hg_v1p4-4169238 kv3_hg_v1p4 (DESIGN-FAIL: GRT-0273 (clock NDR dropped under congestion); overflow 46252 -> 46252 over 4.0 h; job 12.8 h, 28 GB). Notice only, the watchdog does not cancel: KV-PUB-R4 decides (ot-run --cancel <unit>) or posts 'KEEP <unit> <why>'.
   [redirect] KV-PUB-R4 -> KV-INT-R3 (chain end KV-PUB-R8 is dead per LIVE-LANES.tsv; die integrator)
   [redirect] KV-PUB-R4 -> KV-PUB-R8 (stood down; chain KV-PUB-R4 > KV-PUB-R8)
+- 2026-12-04 18:02 PST PLATEAU-MID [SMELL-WATCH -> S81-INT-R3, kw43-wave-1109n; cc COORD] 1 kit(s), report-only: col_h9_r2__t1 epyc8 oth-ubuntu-684393-1796414751: DRT plateau at 190 violations (5 iterations < 2 % change)
