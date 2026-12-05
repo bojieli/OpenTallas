@@ -1,0 +1,29 @@
+{
+  "baseline": {
+    "log_sha256": "d48a054b1e1b82945e4ce90bd6f1568c95b28395961403644844ab02e3abc1e7",
+    "unit": "oth-ubuntu-2933921-1796489683",
+    "result": [
+      "CODEX_W before sink=u_bound.u_u_c5_0/clk net=u_bound_u_u_c5_0_clk_cbp1_tree existing=u_bound_u_u_c5_0_clk_cep0_tree buffer=u_bound_u_u_c5_0_clk_cep0_d0",
+      "CODEX_W baseline reproduced exact NULL at tree setSigType CLOCK"
+    ]
+  },
+  "collision": {
+    "log_sha256": "d8fd032eceb7bbcd781811e48064a2f453ed4d73323d9a7999f751207e93ba28",
+    "unit": "oth-ubuntu-2715673-1796489423",
+    "result": [
+      "CODEX_W before sink=u_bound.u_u_c5_0/clk net=u_bound_u_u_c5_0_clk_cbp1_tree existing=u_bound_u_u_c5_0_clk_cep0_tree buffer=u_bound_u_u_c5_0_clk_cep0_d0",
+      "CODEX_W passed old=u_bound_u_u_c5_0_clk_cep0_tree new=u_bound_u_u_c5_0_clk_cep0_r1_tree source=clk_t1_tb1_n5 added=1"
+    ]
+  },
+  "row": "col_h9_r1__t1__cl49d7a23e__pvc25aad1b",
+  "host": "epyc8",
+  "period_ps": 833,
+  "tool": "OpenROAD 26Q3-1510-g6cb3f2b704",
+  "before": "7bc54191886c667a62c996d06abcfdd925784837",
+  "after": "c66a6061fc442e7e39db68b6fe4e7135356788f2",
+  "input": {
+    "4_cts.odb": "7f7b4b2fb5bbe53b2f4ad8dac8cf7438044e96c2f785652d15e3653be6d292b6",
+    "4_cts.sdc": "f7171a0484abfeb44aa913e5a10d1de24d70fb00603003ea5720d03d724f761e"
+  },
+  "scope": "Replay of one recorded tb_hang_path call, verified at both buffer terminals. No routed timing or DRC measured by this test."
+}
