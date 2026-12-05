@@ -1,0 +1,1 @@
+- 2026-12-05 09:07 PST DONE [CODEX-R] ot-run oth-ubuntu-2924487-1796489391 on renewed-glider: rc=0 after 1060 s, ended 17:07:26, log none, cmd: --hosts epyc9 --mem 68 --threads 4 --disk 1 --dir /dev/shm/CODEX-R --no-spill -- python3 /dev/shm/CODEX-R/census.py /srv/opentallas-scratch3
