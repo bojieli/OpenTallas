@@ -1,0 +1,179 @@
+{
+ "schema": "opentallas.kv.pair_regen.v1",
+ "bind": "/srv/opentallas-scratch2/claude/KV-DIEPLAN/merge3/m3/bind",
+ "installed": {
+  "physical/die_plan/qwen_kvsys/bind/kvbind1025/pair_image_txdp.json": "e49cf3a1834cb741c01aeb13ebfa2aeba6b4321ad9ec4cb7fd1dc595b1ba6b6d",
+  "rtl/qwen_sys/d2d_static_20261015/d2d_cal_image_qc_pair.svh": "618d8214a8d92c2d9ffb46452e32099b89aa4b168e6fd3753104a1250a9853ab",
+  "physical/die_plan/qwen_kvsys/dcal_rom/profiles/cal_pair_regen/kv_dcal.hex": "5b49acdd8e9e7a384386786b00bc4bed9455687e3f7eb193eeea4abce1a57a4c",
+  "physical/die_plan/qwen_kvsys/dcal_rom/bind/position2144b19/content/kv_dcal.hex": "5b49acdd8e9e7a384386786b00bc4bed9455687e3f7eb193eeea4abce1a57a4c",
+  "physical/die_plan/qwen_kvsys/dcal_rom/profiles/cal_pair_regen/kv_dcal.personalisation.json": "c6f0e697681b52b1df49060563542c8f3b37e287d802288b661a96b7aa48fd05",
+  "physical/die_plan/qwen_kvsys/dcal_rom/bind/position2144b19/content/kv_dcal.personalisation.json": "c6f0e697681b52b1df49060563542c8f3b37e287d802288b661a96b7aa48fd05",
+  "physical/die_plan/qwen_kvsys/dcal_rom/profiles/cal_pair_regen/kv_dcal.profile.json": "6163e9440a8cc94bf8e0242e17c30bd74ecff0b11922a536982905933a8e8fd8",
+  "physical/die_plan/qwen_kvsys/dcal_rom/bind/position2144b19/content/kv_dcal.profile.json": "6163e9440a8cc94bf8e0242e17c30bd74ecff0b11922a536982905933a8e8fd8",
+  "physical/die_plan/qwen_kvsys/dcal_rom/profiles/cal_pair_regen/kv_dcal_r0_c0.viamap.hex": "594c8161522fa73fc2d756434e94f98ca2d231cce8d4d331878d69ae138c593e",
+  "physical/die_plan/qwen_kvsys/dcal_rom/bind/position2144b19/content/kv_dcal_r0_c0.viamap.hex": "594c8161522fa73fc2d756434e94f98ca2d231cce8d4d331878d69ae138c593e",
+  "physical/die_plan/qwen_kvsys/dcal_rom/bind/position2144b19/content/kv_dcal.viamap.hex": "594c8161522fa73fc2d756434e94f98ca2d231cce8d4d331878d69ae138c593e",
+  "physical/die_plan/qwen_kvsys/boot_v36/image_pair_regen/target0.hex": "c172c7510d7b02131f911b7b36b7b2ba49166ddae15eaa778d1503afe4ca32e8",
+  "physical/die_plan/qwen_kvsys/boot_v36/image_pair_regen/target1.hex": "7922fc55eb72a1d4fe081a47af1903bf405ffb84e2ea6411a66c6c8473140c1e",
+  "physical/die_plan/qwen_kvsys/boot_v36/image_pair_regen/target2.hex": "c9372c3a40d428ed3cdf0a4e76d7535b1d6b2a5890ca56be16d89676f59a9578",
+  "physical/die_plan/qwen_kvsys/boot_v36/image_pair_regen/target3.hex": "b5e96a054cdfbb51b6aefdbd3b62971c5a6e5a7a49b9129f8d6de486541f6e63",
+  "physical/die_plan/qwen_kvsys/boot_v36/image_pair_regen/target4.hex": "b81be2ee35774b7ad95289ba7baa25430257af6aeb0cd203fbf3bf14bc755628",
+  "physical/die_plan/qwen_kvsys/boot_v36/image_pair_regen/target5.hex": "cbc4a0d7a61e9008ac8a03e015b448afd4dd8e437a6b383233a01dcbbf224de4",
+  "physical/die_plan/qwen_kvsys/boot_v36/image_pair_regen/target6.hex": "8aab176f09cbad8b962bad3c673138e6426c1092b98a63d3dd87a3a9d1e0bf09",
+  "physical/die_plan/qwen_kvsys/boot_v36/image_pair_regen/target7.hex": "8aab176f09cbad8b962bad3c673138e6426c1092b98a63d3dd87a3a9d1e0bf09",
+  "physical/die_plan/qwen_kvsys/boot_v36/image_pair_regen/target8.hex": "8aab176f09cbad8b962bad3c673138e6426c1092b98a63d3dd87a3a9d1e0bf09",
+  "physical/die_plan/qwen_kvsys/boot_v36/image_pair_regen/target9.hex": "8aab176f09cbad8b962bad3c673138e6426c1092b98a63d3dd87a3a9d1e0bf09",
+  "physical/die_plan/qwen_kvsys/boot_v36/image_pair_regen/target10.hex": "40cb4b257acfbbce87db0559482f511ce201b45be2c02b8d39e575e2110c9376",
+  "physical/die_plan/qwen_kvsys/boot_v36/image_pair_regen/target11.hex": "0aed69f961ecff69e516939d0e6c3cbd8b59e2fa326e71e3e907c2d3ad545711",
+  "physical/die_plan/qwen_kvsys/boot_v36/image_pair_regen/target12.hex": "56bcd1a5cdcad8f101a30f84417ef38a1ee7bbaaa15c7e9160cbaed5dbe3bee2",
+  "physical/die_plan/qwen_kvsys/boot_v36/image_pair_regen/target13.hex": "58a96caa3fe4a2e764e0c50b2e1ec241fe3099fd76aca99c6e99f09f8b53d6bc",
+  "physical/die_plan/qwen_kvsys/boot_v36/image_pair_regen/boot_bundle.json": "335d0863025be71fa866cac9b4edf6fca9e6a69a3dbe857ce7718b803009a052",
+  "physical/die_plan/qwen_kvsys/boot_v36/image_pair_regen/compile.env": "c2b6bc1b0ccbc740e5e3f7ecd14b68a372af7e0decdbfb77504f2e4aedae42f0",
+  "physical/die_plan/qwen_kvsys/boot_v36/image_pair_regen/RECIPE": "ecdada000a73d865ef8c0c81fffaca54758919aaecf00ad83c73029aab5749a3",
+  "physical/die_plan/qwen_kvsys/boot_v36/image_pair_regen/d2d_cal_image.svh": "618d8214a8d92c2d9ffb46452e32099b89aa4b168e6fd3753104a1250a9853ab",
+  "physical/die_plan/qwen_kvsys/boot_v36/image_pair_regen/SHA256SUMS": "04a4573269504d86bda88777deec583c142ecf29678febe7e66987f5debde2e3"
+ },
+ "tools": "/srv/opentallas-scratch2/claude/KV-DIEPLAN-E/apply",
+ "recipe": "/srv/opentallas-scratch2/claude/KV-DIEPLAN-E/apply/tools/die_plan/kv_pair_pins/pair_recipe.json",
+ "values": {
+  "KST": "97,97,95,95,95,77,77",
+  "HOST_REC_RT": 161,
+  "EMB_RT": 155,
+  "ZB_ADD": 97
+ },
+ "trigger": [
+  "seams"
+ ],
+ "pad": 164,
+ "F": 5,
+ "H": 1467195,
+ "aggregate_tok_s": 6543.1,
+ "image_changed": {
+  "D2D_ADM_LEN": [
+   1270,
+   1288
+  ],
+  "D2D_CAL_OFS": [
+   -2,
+   -10
+  ],
+  "D2D_FIRST_TOKEN": [
+   1346,
+   1364
+  ],
+  "D2D_TOKEN_PERIOD": [
+   293376,
+   293439
+  ],
+  "D2D_TXDP_C": [
+   251728397,
+   352391699
+  ],
+  "D2D_TXDP_K": [
+   60071337,
+   60728752
+  ]
+ },
+ "compute_cobind_required": true,
+ "period": {
+  "T_record": 293439,
+  "T": 293439,
+  "delta": 0,
+  "tok_s_record": 4089.4,
+  "tok_s": 4089.4
+ },
+ "verify": {
+  "facts": {
+   "F": 5,
+   "H": 1467195,
+   "T": 293439,
+   "link_token_period": 293439,
+   "record_image_period": 293439,
+   "compute_image_period": 293439
+  },
+  "link_check": {
+   "schema": "opentallas.qwen.kv_cross_die_link_check.v1",
+   "verdict": "PASS",
+   "findings": [],
+   "F": 5,
+   "H": 1467195,
+   "T": 293439,
+   "front": 1627,
+   "stage_instances": 288,
+   "dependent_commands": 2304,
+   "o_proj_min_margin": {
+    "edges": 42,
+    "issue": 2808,
+    "visible": 2766
+   },
+   "q_send": 599,
+   "attention_command": 607,
+   "o_proj_command": 2808,
+   "result_visible": 2766,
+   "link_messages": 21072,
+   "unit_windows": {
+    "su": 1504,
+    "me": 1216,
+    "emb": 8,
+    "cp.cmd": 4120,
+    "cp.start": 383
+   },
+   "emb_margin": 1899,
+   "ownership": [
+    291593,
+    296914
+   ],
+   "gap_words_equal": 144
+  }
+ },
+ "pair_record": {
+  "schema": "opentallas.kv.pair_image_txdp.v1",
+  "status": "CURRENT_BOUND_TRANSPORT_ONLY_FULL_PAIR_PROGRAMME_PENDING",
+  "D2D_TXDP_K": [
+   176,
+   165,
+   158,
+   3
+  ],
+  "D2D_TXDP_C": [
+   19,
+   18,
+   1,
+   21
+  ],
+  "sv_literal": "32'h039ea5b0",
+  "XDIE_SEAM_K": "97,97,95,95,95,77,77",
+  "XDIE_DIE_STAGES": "7,7,7,8,8,8/97,97,95,95,95,77,77",
+  "source": {
+   "kv": "KV-PAIR-REGEN: run_mu833.sh on /srv/opentallas-scratch2/claude/KV-DIEPLAN/merge3/m3/bind (KST 97,97,95,95,95,77,77 HRT 161 EMBRT 155 ZB_ADD 97 pad 164 T 293439).  QC must bind the SAME image.",
+   "qc": "Selected QC V2r10 C record18, CST 7,8,8,8,8,8, package K-C=-8",
+   "kv_prev": "KV-PLAN-R6 2026-11-22 KV-D28 seal: run_mu833.sh on the D28 strict bind (all rows in, after the one R8 refresh); KST 95,95,93,93,93,77,77 HRT 158 EMBRT 152 -> img_bnd D2D_TXDP_K 32'h039ba2ae. QC must bind the SAME image."
+  },
+  "formula": "KV byte0 = KS_TXS + codec2 + SK_TXP + pinreg2; byte1 = 2 + HOST_REC_RT + pinreg2 (HOST record port 2 + landed record_send_kind 86 out + record_tx_observed_v 67 back, kst.py --host-rt; TOK-KV-4 10-29); byte2 = 1 + EMB_RT + pinreg2 (embedding row port 2: landed d2d_kv.emb_tx_slot -> kvs_emb 83 out + kvs_emb row -> d2d_kv 62 back = 145; measured kvfn6-P slot 41592 -> row valid 41740 = 148, kst.py --emb-rt; KV-FN-7 10-31); byte3 unchanged",
+  "note": "Transport constants only. Both dies must bind the same subsequently qualified programme; oldv7/B48 image is not authority. TOK-KV-4 10-29: byte1 was 4 (HOST assumed next to d2d_kv); the bound KV first token epoch aborted at the first HOST record capture (new_fault bit 7, record 153 edges late). The pair calendar image must be compiled with D2D_HOST_STAGES=153 (run_mu833.sh HRT). KV-024 (DIE-KV-37-RC 10-29): K0 was 170 from bind5 seams (SK_TXP 78); the bind of record has SK_TXP 77 -> K0 169. regen_kv_2350.txdp now re-derives K, XDIE_SEAM_K and HOST_REC_RT from the bind and FAILS on any difference from this record. KV-FN-7 10-31: byte2 was 3 (kvs_emb assumed next to d2d_kv); the bound KV aborted at the first embedding row header slot kv 41597 (new_fault bit 7, far emb_words 0). The pair image must be compiled with D2D_EMB_STAGES=145 (run_mu833.sh EMBRT): K port-2 slots move 145 earlier, capture/write/compute arrival unchanged (emb_fill margin 970 -> 825).",
+  "HOST_REC_RT": 161,
+  "EMB_RT": 155,
+  "kv_boot_image": {
+   "dir": "physical/die_plan/qwen_kvsys/boot_v36/image_pair_regen",
+   "boot_bundle_sha256": "335d0863025be71fa866cac9b4edf6fca9e6a69a3dbe857ce7718b803009a052",
+   "targets_sha256": {
+    "target0.hex": "c172c7510d7b02131f911b7b36b7b2ba49166ddae15eaa778d1503afe4ca32e8",
+    "target1.hex": "7922fc55eb72a1d4fe081a47af1903bf405ffb84e2ea6411a66c6c8473140c1e",
+    "target2.hex": "c9372c3a40d428ed3cdf0a4e76d7535b1d6b2a5890ca56be16d89676f59a9578",
+    "target3.hex": "b5e96a054cdfbb51b6aefdbd3b62971c5a6e5a7a49b9129f8d6de486541f6e63",
+    "target4.hex": "b81be2ee35774b7ad95289ba7baa25430257af6aeb0cd203fbf3bf14bc755628",
+    "target5.hex": "cbc4a0d7a61e9008ac8a03e015b448afd4dd8e437a6b383233a01dcbbf224de4",
+    "target6.hex": "8aab176f09cbad8b962bad3c673138e6426c1092b98a63d3dd87a3a9d1e0bf09",
+    "target7.hex": "8aab176f09cbad8b962bad3c673138e6426c1092b98a63d3dd87a3a9d1e0bf09",
+    "target8.hex": "8aab176f09cbad8b962bad3c673138e6426c1092b98a63d3dd87a3a9d1e0bf09",
+    "target9.hex": "8aab176f09cbad8b962bad3c673138e6426c1092b98a63d3dd87a3a9d1e0bf09",
+    "target10.hex": "40cb4b257acfbbce87db0559482f511ce201b45be2c02b8d39e575e2110c9376",
+    "target11.hex": "0aed69f961ecff69e516939d0e6c3cbd8b59e2fa326e71e3e907c2d3ad545711",
+    "target12.hex": "56bcd1a5cdcad8f101a30f84417ef38a1ee7bbaaa15c7e9160cbaed5dbe3bee2",
+    "target13.hex": "58a96caa3fe4a2e764e0c50b2e1ec241fe3099fd76aca99c6e99f09f8b53d6bc"
+   },
+   "lanes_sha256": "1bd52d440dbf0db8d27a06071b5ad956044e4a9225ddf07c160781aee0b6911f"
+  }
+ },
+ "verdict": "PASS"
+}

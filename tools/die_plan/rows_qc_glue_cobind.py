@@ -9,7 +9,7 @@ from pathlib import Path
 REL = "rtl/qwen_sys/d2d_static_20261015/d2d_cal_image_qc_pair.svh"
 BASE = "500288f9077c44fd921c3a03a79abd91e5ea3fbf27d59de8154644b1e14c18cc"   # live QC r002n/o/p = results/rtl/kv_img_mu833_1203_onet
 NEW = "618d8214a8d92c2d9ffb46452e32099b89aa4b168e6fd3753104a1250a9853ab"
-RECORD = "results/rtl/kv_pair_m2_fdi_1205"
+RECORD = "results/rtl/kv_pair_apply_m3_1205"
 
 
 def run(src, plan_in, plan_out, report, tree):

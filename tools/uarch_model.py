@@ -10459,7 +10459,7 @@ def dsrom_s81_head_result_hook(roots=128):
         source_binding='One active actual capture command; hold native core idle until carried DN matched acceptance. Fault never publishes a token or clears owner.')
 
 
-def qwen_kv_mu_frame_price(record="results/rtl/kv_img_mu833_1203_onet/price.json",
+def qwen_kv_mu_frame_price(record="results/rtl/kv_pair_apply_m3_1205/price.json",
                            cosim_record="results/rtl/kv_cosim_mu_1203/verdict.json"):
     """KV-BOOT 12-03: the KV die's compiled 4-user frame (boot image of record on the VREQ row; KV-CAL2-I link-calendar
     frame).  Compiled rate = whole tokens in the frame / frame length.  The latency user is the single-user token; the

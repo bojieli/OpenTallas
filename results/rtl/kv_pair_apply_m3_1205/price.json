@@ -1,0 +1,55 @@
+{
+ "schema": "opentallas.qwen_kv.mu_frame_price.v1",
+ "grade": "compiled calendar + static cross-die link check + linked control-plane pair bench (not a die-level system run); package delay declared",
+ "plan": "KV die replan compiled on the gate m3 netlist inputs (plan 4357ce824925) x QC compose3, link phy 6 / CAL_OFS -10; candidate, applies only with the KV row",
+ "clock_hz": 1200000000,
+ "frame": {
+  "F": 5,
+  "H": 1467195,
+  "T_latency_user": 293439,
+  "tokens_per_frame": [
+   5,
+   1,
+   1,
+   1
+  ],
+  "filler_first_starts": [
+   2047,
+   311510,
+   620973
+  ],
+  "token_starts": {
+   "0": [
+    0,
+    293439,
+    586878,
+    880317,
+    1173756
+   ],
+   "1": [
+    2047
+   ],
+   "2": [
+    311510
+   ],
+   "3": [
+    620973
+   ]
+  }
+ },
+ "tok_s": {
+  "latency_user": 4089.4,
+  "filler_each": 817.9,
+  "aggregate": 6543.1
+ },
+ "added": {
+  "attention_service_pad": 164,
+  "RL": 231
+ },
+ "package_delay": {
+  "edges": 3,
+  "basis": "DECLARED, NOT MEASURED: the 3 package edges of the forwarded epoch path (behind CAL_OFS -10 = EP_SKEW 3 - (KV relay 5 + package 3 + QC relay 5)) are the value the RTL states (ot_qwen_d2d_recovery BUMP 3, qkd_d2d_cal_seq EP_SKEW 3); the repository holds no package timing model, extraction or measurement"
+ },
+ "cross_die": "compute calendar = link/dv; d2d_cal_image.svh == rtl/qwen_sys/d2d_static_20261015/d2d_cal_image_qc_pair.svh; KV calendar ROM = kv_dcal.profile.json / kv_profile",
+ "multi_user": "aggregate and filler rates are COMPILED ONLY (filler path not verified by any pair co-simulation)"
+}
