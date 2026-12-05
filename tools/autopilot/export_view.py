@@ -150,6 +150,10 @@ def export(kit, signoff, out_root, die, base=None, lec=None, src_commit=None, fl
         if not kitblk.get("pins_sha256"):
             kitblk.update(pins_sha256=sha256(pf), pins_sha256_basis="kit pins.json (no freeze/core pins_sha256)")
     odb = os.path.join(base, "6_final.odb")
+    odb_sha = sha256(odb) if os.path.isfile(odb) else None
+    signed_sha = sdoc.get("routed_odb_sha256")
+    if signed_sha and odb_sha != signed_sha:
+        problems.append("exported 6_final.odb differs from the routed database timed by signoff")
     gen = parse_time(sdoc.get("generated"))
     fresh = None
     if os.path.isfile(odb) and gen is not None:
@@ -166,7 +170,7 @@ def export(kit, signoff, out_root, die, base=None, lec=None, src_commit=None, fl
                           exported=datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
                           kit=kit, base=base, signoff=os.path.realpath(signoff), signoff_sha256=sha256(signoff),
                           signoff_generated=sdoc.get("generated"), odb=odb if os.path.isfile(odb) else None,
-                          odb_not_newer_than_signoff=fresh, lec=lec, note=note, lib_basis=lib_basis or None,
+                          odb_sha256=odb_sha, odb_not_newer_than_signoff=fresh, lec=lec, note=note, lib_basis=lib_basis or None,
                           files_sha256={k: sha256(v) for k, v in sorted(view["files"].items())})
     gates.update(view_complete=not problems, view_problems=problems)
     lef_src = view["files"].get(f"{mod}.lef") if mod else None

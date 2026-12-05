@@ -716,6 +716,9 @@ def child_odb_binding(model, record):
             digest = binding.get('odb_sha256')
     if not isinstance(digest, str) or not re.fullmatch(r'[a-f0-9]{64}', digest):
         raise ValueError(f'{so}: missing signed routed database digest')
+    exported = prov['export'].get('odb_sha256')
+    if exported is not None and exported != digest:
+        raise ValueError(f'{pf}: exported database differs from signed routed database')
     return dict(odb_sha256=digest, signoff_sha256=record_sha, liberty_sha256=model['liberty_sha256'])
 
 

@@ -84,6 +84,21 @@ class TestExportView(unittest.TestCase):
         self.assertIn("m_tt.lib", prov["export"]["lib_basis"])
         self.assertEqual((out / "m" / "m_ff.lib").read_text(), LIB)
 
+    def test_export_rejects_replaced_odb_even_when_timestamp_is_older(self):
+        kit, _ = mk_run(self.tmp.name)
+        record = kit / "signoff" / "signoff.json"
+        doc = json.loads(record.read_text())
+        odb = next(Path(self.tmp.name).rglob("6_final.odb"))
+        doc["routed_odb_sha256"] = EV.sha256(odb)
+        record.write_text(json.dumps(doc))
+        odb.write_bytes(b"other routed generation")
+        out = Path(self.tmp.name) / "views"
+        result = EV.export(str(kit), str(record), str(out), "qwen_compute")
+        self.assertFalse(result["complete"])
+        prov = json.loads((out / "m" / "provenance.json").read_text())
+        self.assertEqual(prov["export"]["odb_sha256"], EV.sha256(odb))
+        self.assertTrue(prov["export"]["odb_not_newer_than_signoff"])
+
     def test_upper_case_ff_etm_is_used(self):
         kit, _ = mk_run(self.tmp.name, kit_libs=False)
         bc = next(Path(self.tmp.name).rglob("m_bc.lib"))
