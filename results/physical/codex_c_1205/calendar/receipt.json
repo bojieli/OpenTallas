@@ -1,0 +1,935 @@
+{
+  "R5f_lane_receipt": {
+    "lanes": 2746,
+    "passed": 2746,
+    "failed": 0,
+    "unobserved": 0,
+    "delta": {},
+    "classes": {},
+    "verdict": "PASS"
+  },
+  "R5f_lane_receipt_sha": "a700121c7b8f2dbeaf4f84e2817d63ce00e6342976d902264b4ab4c56903550d",
+  "cases": {
+    "B0F0": {
+      "status": "COMPILED_NOT_QUALIFIED",
+      "T": 293439,
+      "F": 5,
+      "H": 1467195,
+      "compile_status": "0",
+      "image_sha": "500288f9077c44fd921c3a03a79abd91e5ea3fbf27d59de8154644b1e14c18cc",
+      "image_changed_targets": [],
+      "target_hashes": {
+        "target0.hex": "c172c7510d7b02131f911b7b36b7b2ba49166ddae15eaa778d1503afe4ca32e8",
+        "target1.hex": "0044df1f249e35ed6956f18966daeaab03d8cce2126af00c7938be80f407f26c",
+        "target10.hex": "f89774b81127120b4384c7c739e11d8592885bd9cd989f18e22bff2dd0f435d7",
+        "target11.hex": "bf0ffe26c3a1e4d57be6fdcfb6530c6c95b2ee7440a2ad6bf2f1eb5026ff7bd6",
+        "target12.hex": "58e4d81a7a2775fdc301ee16a92e47e6e3fcb365b74e0950d589ec4043bb40eb",
+        "target13.hex": "7ff2cc0c4ecbad4f2a17a3f7e43b63eadb01b9046580770345dd18f578d945f3",
+        "target2.hex": "c9372c3a40d428ed3cdf0a4e76d7535b1d6b2a5890ca56be16d89676f59a9578",
+        "target3.hex": "5c17636786c9db5aa9b17a241264bcfa341bdc6963c342915b2040d70f7fac34",
+        "target4.hex": "59d1f75618fa837912b35c2e85ee052e5cafb5539ef6b8181d78f28b234e2010",
+        "target5.hex": "cbc4a0d7a61e9008ac8a03e015b448afd4dd8e437a6b383233a01dcbbf224de4",
+        "target6.hex": "69044eecd72f52cc441bda010461cf3efe41505ff747a6f964831c25bc28dad1",
+        "target7.hex": "69044eecd72f52cc441bda010461cf3efe41505ff747a6f964831c25bc28dad1",
+        "target8.hex": "69044eecd72f52cc441bda010461cf3efe41505ff747a6f964831c25bc28dad1",
+        "target9.hex": "69044eecd72f52cc441bda010461cf3efe41505ff747a6f964831c25bc28dad1"
+      },
+      "archived_targets_identical": 14,
+      "changed_sink_members": [],
+      "affected_schedule_paths": {
+        "pvrs_WS_2_0": 37,
+        "pvrs_ES_2_0": 35
+      },
+      "schedule_parameters": {
+        "vport_ES_2": {
+          "sides": [
+            80,
+            52
+          ],
+          "sides_equal": false,
+          "RT": 89,
+          "WP": 65,
+          "O": 67,
+          "W": 132,
+          "RL0": 225,
+          "DQ": 0
+        },
+        "vport_WS_2": {
+          "sides": [
+            73,
+            46
+          ],
+          "sides_equal": false,
+          "RT": 82,
+          "WP": 60,
+          "O": 66,
+          "W": 126,
+          "RL0": 212,
+          "DQ": 13
+        }
+      },
+      "compiler_bus_count": 706,
+      "mapped_broadcast_relay_buses": [],
+      "request_pad_deltas": {},
+      "service_pad": {
+        "need": 1817,
+        "worst_T": 7937,
+        "base_service_end": 1665,
+        "pad": 152,
+        "v_rl": 225,
+        "d_rl": 206,
+        "pv_result_extra": 0,
+        "f_dly": 1
+      },
+      "deployed_pair_check": "PASS",
+      "deployed_pair_failures": []
+    },
+    "B4F0": {
+      "status": "COMPILED_NOT_QUALIFIED",
+      "T": 293439,
+      "F": 5,
+      "H": 1467195,
+      "compile_status": "0",
+      "image_sha": "500288f9077c44fd921c3a03a79abd91e5ea3fbf27d59de8154644b1e14c18cc",
+      "image_changed_targets": [],
+      "target_hashes": {
+        "target0.hex": "c172c7510d7b02131f911b7b36b7b2ba49166ddae15eaa778d1503afe4ca32e8",
+        "target1.hex": "0044df1f249e35ed6956f18966daeaab03d8cce2126af00c7938be80f407f26c",
+        "target10.hex": "f89774b81127120b4384c7c739e11d8592885bd9cd989f18e22bff2dd0f435d7",
+        "target11.hex": "bf0ffe26c3a1e4d57be6fdcfb6530c6c95b2ee7440a2ad6bf2f1eb5026ff7bd6",
+        "target12.hex": "58e4d81a7a2775fdc301ee16a92e47e6e3fcb365b74e0950d589ec4043bb40eb",
+        "target13.hex": "7ff2cc0c4ecbad4f2a17a3f7e43b63eadb01b9046580770345dd18f578d945f3",
+        "target2.hex": "c9372c3a40d428ed3cdf0a4e76d7535b1d6b2a5890ca56be16d89676f59a9578",
+        "target3.hex": "5c17636786c9db5aa9b17a241264bcfa341bdc6963c342915b2040d70f7fac34",
+        "target4.hex": "59d1f75618fa837912b35c2e85ee052e5cafb5539ef6b8181d78f28b234e2010",
+        "target5.hex": "cbc4a0d7a61e9008ac8a03e015b448afd4dd8e437a6b383233a01dcbbf224de4",
+        "target6.hex": "69044eecd72f52cc441bda010461cf3efe41505ff747a6f964831c25bc28dad1",
+        "target7.hex": "69044eecd72f52cc441bda010461cf3efe41505ff747a6f964831c25bc28dad1",
+        "target8.hex": "69044eecd72f52cc441bda010461cf3efe41505ff747a6f964831c25bc28dad1",
+        "target9.hex": "69044eecd72f52cc441bda010461cf3efe41505ff747a6f964831c25bc28dad1"
+      },
+      "archived_targets_identical": 14,
+      "changed_sink_members": [
+        {
+          "lane": "L408",
+          "sink": "hst_ES_4_2_g",
+          "port": "e_a",
+          "bits": [
+            [
+              0,
+              15
+            ]
+          ],
+          "before": 9,
+          "after": 13
+        },
+        {
+          "lane": "L408",
+          "sink": "hst_ES_4_2_g",
+          "port": "ti_a",
+          "bits": [
+            [
+              0,
+              15
+            ]
+          ],
+          "before": 9,
+          "after": 13
+        },
+        {
+          "lane": "L411",
+          "sink": "hst_ES_4_2_g",
+          "port": "ti_a",
+          "bits": [
+            [
+              16,
+              1558
+            ]
+          ],
+          "before": 9,
+          "after": 13
+        },
+        {
+          "lane": "L411",
+          "sink": "hst_ES_4_3_g",
+          "port": "e_a",
+          "bits": [
+            [
+              0,
+              15
+            ]
+          ],
+          "before": 9,
+          "after": 13
+        },
+        {
+          "lane": "L408",
+          "sink": "hst_ES_4_3_g",
+          "port": "ti_a",
+          "bits": [
+            [
+              0,
+              15
+            ]
+          ],
+          "before": 9,
+          "after": 13
+        },
+        {
+          "lane": "L411",
+          "sink": "hst_ES_4_3_g",
+          "port": "ti_a",
+          "bits": [
+            [
+              16,
+              1558
+            ]
+          ],
+          "before": 9,
+          "after": 13
+        },
+        {
+          "lane": "L472",
+          "sink": "hst_WS_4_2_g",
+          "port": "e_a",
+          "bits": [
+            [
+              0,
+              15
+            ]
+          ],
+          "before": 9,
+          "after": 13
+        },
+        {
+          "lane": "L472",
+          "sink": "hst_WS_4_2_g",
+          "port": "ti_a",
+          "bits": [
+            [
+              0,
+              15
+            ]
+          ],
+          "before": 9,
+          "after": 13
+        },
+        {
+          "lane": "L475",
+          "sink": "hst_WS_4_2_g",
+          "port": "ti_a",
+          "bits": [
+            [
+              16,
+              1558
+            ]
+          ],
+          "before": 9,
+          "after": 13
+        },
+        {
+          "lane": "L475",
+          "sink": "hst_WS_4_3_g",
+          "port": "e_a",
+          "bits": [
+            [
+              0,
+              15
+            ]
+          ],
+          "before": 9,
+          "after": 13
+        },
+        {
+          "lane": "L472",
+          "sink": "hst_WS_4_3_g",
+          "port": "ti_a",
+          "bits": [
+            [
+              0,
+              15
+            ]
+          ],
+          "before": 9,
+          "after": 13
+        },
+        {
+          "lane": "L475",
+          "sink": "hst_WS_4_3_g",
+          "port": "ti_a",
+          "bits": [
+            [
+              16,
+              1558
+            ]
+          ],
+          "before": 9,
+          "after": 13
+        }
+      ],
+      "affected_schedule_paths": {
+        "pvrs_WS_2_0": 37,
+        "pvrs_ES_2_0": 35
+      },
+      "schedule_parameters": {
+        "vport_ES_2": {
+          "sides": [
+            80,
+            52
+          ],
+          "sides_equal": false,
+          "RT": 89,
+          "WP": 65,
+          "O": 67,
+          "W": 132,
+          "RL0": 225,
+          "DQ": 0
+        },
+        "vport_WS_2": {
+          "sides": [
+            73,
+            46
+          ],
+          "sides_equal": false,
+          "RT": 82,
+          "WP": 60,
+          "O": 66,
+          "W": 126,
+          "RL0": 212,
+          "DQ": 13
+        }
+      },
+      "compiler_bus_count": 706,
+      "mapped_broadcast_relay_buses": [],
+      "request_pad_deltas": {},
+      "service_pad": {
+        "need": 1817,
+        "worst_T": 7937,
+        "base_service_end": 1665,
+        "pad": 152,
+        "v_rl": 225,
+        "d_rl": 206,
+        "pv_result_extra": 0,
+        "f_dly": 1
+      },
+      "deployed_pair_check": "PASS",
+      "deployed_pair_failures": []
+    },
+    "B0F3": {
+      "status": "COMPILED_NOT_QUALIFIED",
+      "T": 293439,
+      "F": 5,
+      "H": 1467195,
+      "compile_status": "0",
+      "image_sha": "b85bf16b38f4d55399155736222eb77cec3797af3bdbbbef984f03a993ab3fb2",
+      "image_changed_targets": [
+        "target1.hex",
+        "target10.hex",
+        "target11.hex",
+        "target3.hex",
+        "target6.hex",
+        "target7.hex",
+        "target8.hex",
+        "target9.hex"
+      ],
+      "target_hashes": {
+        "target0.hex": "c172c7510d7b02131f911b7b36b7b2ba49166ddae15eaa778d1503afe4ca32e8",
+        "target1.hex": "23489e42256df98b7c0e3ce288db6963e49c1010ad4de0dac798c368e604b24e",
+        "target10.hex": "584794e669aceb085b9c0e274a8ba7872b693b10509c4e1ac7cdb71c76e94c25",
+        "target11.hex": "023d973b6994029f7c5d10a0d9f5cb6ab04deb499e429454849877669600dcf5",
+        "target12.hex": "58e4d81a7a2775fdc301ee16a92e47e6e3fcb365b74e0950d589ec4043bb40eb",
+        "target13.hex": "7ff2cc0c4ecbad4f2a17a3f7e43b63eadb01b9046580770345dd18f578d945f3",
+        "target2.hex": "c9372c3a40d428ed3cdf0a4e76d7535b1d6b2a5890ca56be16d89676f59a9578",
+        "target3.hex": "aee7e9220a887d5a03cd99e0517a26c7ed33405761ce02b6fd2b69c4830674c4",
+        "target4.hex": "59d1f75618fa837912b35c2e85ee052e5cafb5539ef6b8181d78f28b234e2010",
+        "target5.hex": "cbc4a0d7a61e9008ac8a03e015b448afd4dd8e437a6b383233a01dcbbf224de4",
+        "target6.hex": "ecee960be097c2220bb458e8e3bf8ddd93e8aecb25a0128d977d43cdc53858b3",
+        "target7.hex": "ecee960be097c2220bb458e8e3bf8ddd93e8aecb25a0128d977d43cdc53858b3",
+        "target8.hex": "ecee960be097c2220bb458e8e3bf8ddd93e8aecb25a0128d977d43cdc53858b3",
+        "target9.hex": "ecee960be097c2220bb458e8e3bf8ddd93e8aecb25a0128d977d43cdc53858b3"
+      },
+      "archived_targets_identical": 6,
+      "changed_sink_members": [
+        {
+          "lane": "L2114",
+          "sink": "vport_ES_2",
+          "port": "in0_d",
+          "bits": [
+            [
+              0,
+              1023
+            ]
+          ],
+          "before": 35,
+          "after": 38
+        },
+        {
+          "lane": "L2114",
+          "sink": "vport_ES_2",
+          "port": "in0_epoch",
+          "bits": [
+            [
+              0,
+              15
+            ]
+          ],
+          "before": 35,
+          "after": 38
+        },
+        {
+          "lane": "L2114",
+          "sink": "vport_ES_2",
+          "port": "in0_t",
+          "bits": [
+            [
+              0,
+              13
+            ]
+          ],
+          "before": 35,
+          "after": 38
+        },
+        {
+          "lane": "L2114",
+          "sink": "vport_ES_2",
+          "port": "in0_valid",
+          "bits": [
+            [
+              0,
+              0
+            ]
+          ],
+          "before": 35,
+          "after": 38
+        },
+        {
+          "lane": "L2114",
+          "sink": "vport_ES_2",
+          "port": "in0_vflag",
+          "bits": [
+            [
+              0,
+              0
+            ]
+          ],
+          "before": 35,
+          "after": 38
+        },
+        {
+          "lane": "L2463",
+          "sink": "vport_WS_2",
+          "port": "in0_d",
+          "bits": [
+            [
+              0,
+              1023
+            ]
+          ],
+          "before": 37,
+          "after": 40
+        },
+        {
+          "lane": "L2463",
+          "sink": "vport_WS_2",
+          "port": "in0_epoch",
+          "bits": [
+            [
+              0,
+              15
+            ]
+          ],
+          "before": 37,
+          "after": 40
+        },
+        {
+          "lane": "L2463",
+          "sink": "vport_WS_2",
+          "port": "in0_t",
+          "bits": [
+            [
+              0,
+              13
+            ]
+          ],
+          "before": 37,
+          "after": 40
+        },
+        {
+          "lane": "L2463",
+          "sink": "vport_WS_2",
+          "port": "in0_valid",
+          "bits": [
+            [
+              0,
+              0
+            ]
+          ],
+          "before": 37,
+          "after": 40
+        },
+        {
+          "lane": "L2463",
+          "sink": "vport_WS_2",
+          "port": "in0_vflag",
+          "bits": [
+            [
+              0,
+              0
+            ]
+          ],
+          "before": 37,
+          "after": 40
+        }
+      ],
+      "affected_schedule_paths": {
+        "pvrs_WS_2_0": 40,
+        "pvrs_ES_2_0": 38
+      },
+      "schedule_parameters": {
+        "vport_ES_2": {
+          "sides": [
+            83,
+            52
+          ],
+          "sides_equal": false,
+          "RT": 92,
+          "WP": 65,
+          "O": 67,
+          "W": 132,
+          "RL0": 228,
+          "DQ": 0
+        },
+        "vport_WS_2": {
+          "sides": [
+            76,
+            46
+          ],
+          "sides_equal": false,
+          "RT": 85,
+          "WP": 60,
+          "O": 66,
+          "W": 126,
+          "RL0": 215,
+          "DQ": 13
+        }
+      },
+      "compiler_bus_count": 706,
+      "mapped_broadcast_relay_buses": [],
+      "request_pad_deltas": {
+        "vport_WS_0": 3,
+        "vport_WS_1": 3,
+        "vport_WS_3": 3,
+        "vport_WN_0": 3,
+        "vport_WN_1": 3,
+        "vport_WN_2": 3,
+        "vport_WN_3": 3,
+        "vport_ES_1": 3,
+        "vport_ES_3": 3,
+        "vport_EN_0": 3,
+        "vport_EN_1": 3,
+        "vport_EN_3": 3
+      },
+      "service_pad": {
+        "need": 1820,
+        "worst_T": 7937,
+        "base_service_end": 1665,
+        "pad": 155,
+        "v_rl": 228,
+        "d_rl": 209,
+        "pv_result_extra": 0,
+        "f_dly": 1
+      },
+      "deployed_pair_check": "FAIL",
+      "deployed_pair_failures": [
+        "R5 compute-end image D2D_CAL_C_RX_IMG 02a07020035e10002a380c1f != record pair image 02a07020035e10002a440c1f",
+        "R5 compute-end image D2D_CAL_K_TX_IMG 00087020035e100027700c1f != record pair image 00087020035e1000277c0c1f"
+      ]
+    },
+    "B4F3": {
+      "status": "COMPILED_NOT_QUALIFIED",
+      "T": 293439,
+      "F": 5,
+      "H": 1467195,
+      "compile_status": "0",
+      "image_sha": "b85bf16b38f4d55399155736222eb77cec3797af3bdbbbef984f03a993ab3fb2",
+      "image_changed_targets": [
+        "target1.hex",
+        "target10.hex",
+        "target11.hex",
+        "target3.hex",
+        "target6.hex",
+        "target7.hex",
+        "target8.hex",
+        "target9.hex"
+      ],
+      "target_hashes": {
+        "target0.hex": "c172c7510d7b02131f911b7b36b7b2ba49166ddae15eaa778d1503afe4ca32e8",
+        "target1.hex": "23489e42256df98b7c0e3ce288db6963e49c1010ad4de0dac798c368e604b24e",
+        "target10.hex": "584794e669aceb085b9c0e274a8ba7872b693b10509c4e1ac7cdb71c76e94c25",
+        "target11.hex": "023d973b6994029f7c5d10a0d9f5cb6ab04deb499e429454849877669600dcf5",
+        "target12.hex": "58e4d81a7a2775fdc301ee16a92e47e6e3fcb365b74e0950d589ec4043bb40eb",
+        "target13.hex": "7ff2cc0c4ecbad4f2a17a3f7e43b63eadb01b9046580770345dd18f578d945f3",
+        "target2.hex": "c9372c3a40d428ed3cdf0a4e76d7535b1d6b2a5890ca56be16d89676f59a9578",
+        "target3.hex": "aee7e9220a887d5a03cd99e0517a26c7ed33405761ce02b6fd2b69c4830674c4",
+        "target4.hex": "59d1f75618fa837912b35c2e85ee052e5cafb5539ef6b8181d78f28b234e2010",
+        "target5.hex": "cbc4a0d7a61e9008ac8a03e015b448afd4dd8e437a6b383233a01dcbbf224de4",
+        "target6.hex": "ecee960be097c2220bb458e8e3bf8ddd93e8aecb25a0128d977d43cdc53858b3",
+        "target7.hex": "ecee960be097c2220bb458e8e3bf8ddd93e8aecb25a0128d977d43cdc53858b3",
+        "target8.hex": "ecee960be097c2220bb458e8e3bf8ddd93e8aecb25a0128d977d43cdc53858b3",
+        "target9.hex": "ecee960be097c2220bb458e8e3bf8ddd93e8aecb25a0128d977d43cdc53858b3"
+      },
+      "archived_targets_identical": 6,
+      "changed_sink_members": [
+        {
+          "lane": "L408",
+          "sink": "hst_ES_4_2_g",
+          "port": "e_a",
+          "bits": [
+            [
+              0,
+              15
+            ]
+          ],
+          "before": 9,
+          "after": 13
+        },
+        {
+          "lane": "L408",
+          "sink": "hst_ES_4_2_g",
+          "port": "ti_a",
+          "bits": [
+            [
+              0,
+              15
+            ]
+          ],
+          "before": 9,
+          "after": 13
+        },
+        {
+          "lane": "L411",
+          "sink": "hst_ES_4_2_g",
+          "port": "ti_a",
+          "bits": [
+            [
+              16,
+              1558
+            ]
+          ],
+          "before": 9,
+          "after": 13
+        },
+        {
+          "lane": "L411",
+          "sink": "hst_ES_4_3_g",
+          "port": "e_a",
+          "bits": [
+            [
+              0,
+              15
+            ]
+          ],
+          "before": 9,
+          "after": 13
+        },
+        {
+          "lane": "L408",
+          "sink": "hst_ES_4_3_g",
+          "port": "ti_a",
+          "bits": [
+            [
+              0,
+              15
+            ]
+          ],
+          "before": 9,
+          "after": 13
+        },
+        {
+          "lane": "L411",
+          "sink": "hst_ES_4_3_g",
+          "port": "ti_a",
+          "bits": [
+            [
+              16,
+              1558
+            ]
+          ],
+          "before": 9,
+          "after": 13
+        },
+        {
+          "lane": "L472",
+          "sink": "hst_WS_4_2_g",
+          "port": "e_a",
+          "bits": [
+            [
+              0,
+              15
+            ]
+          ],
+          "before": 9,
+          "after": 13
+        },
+        {
+          "lane": "L472",
+          "sink": "hst_WS_4_2_g",
+          "port": "ti_a",
+          "bits": [
+            [
+              0,
+              15
+            ]
+          ],
+          "before": 9,
+          "after": 13
+        },
+        {
+          "lane": "L475",
+          "sink": "hst_WS_4_2_g",
+          "port": "ti_a",
+          "bits": [
+            [
+              16,
+              1558
+            ]
+          ],
+          "before": 9,
+          "after": 13
+        },
+        {
+          "lane": "L475",
+          "sink": "hst_WS_4_3_g",
+          "port": "e_a",
+          "bits": [
+            [
+              0,
+              15
+            ]
+          ],
+          "before": 9,
+          "after": 13
+        },
+        {
+          "lane": "L472",
+          "sink": "hst_WS_4_3_g",
+          "port": "ti_a",
+          "bits": [
+            [
+              0,
+              15
+            ]
+          ],
+          "before": 9,
+          "after": 13
+        },
+        {
+          "lane": "L475",
+          "sink": "hst_WS_4_3_g",
+          "port": "ti_a",
+          "bits": [
+            [
+              16,
+              1558
+            ]
+          ],
+          "before": 9,
+          "after": 13
+        },
+        {
+          "lane": "L2114",
+          "sink": "vport_ES_2",
+          "port": "in0_d",
+          "bits": [
+            [
+              0,
+              1023
+            ]
+          ],
+          "before": 35,
+          "after": 38
+        },
+        {
+          "lane": "L2114",
+          "sink": "vport_ES_2",
+          "port": "in0_epoch",
+          "bits": [
+            [
+              0,
+              15
+            ]
+          ],
+          "before": 35,
+          "after": 38
+        },
+        {
+          "lane": "L2114",
+          "sink": "vport_ES_2",
+          "port": "in0_t",
+          "bits": [
+            [
+              0,
+              13
+            ]
+          ],
+          "before": 35,
+          "after": 38
+        },
+        {
+          "lane": "L2114",
+          "sink": "vport_ES_2",
+          "port": "in0_valid",
+          "bits": [
+            [
+              0,
+              0
+            ]
+          ],
+          "before": 35,
+          "after": 38
+        },
+        {
+          "lane": "L2114",
+          "sink": "vport_ES_2",
+          "port": "in0_vflag",
+          "bits": [
+            [
+              0,
+              0
+            ]
+          ],
+          "before": 35,
+          "after": 38
+        },
+        {
+          "lane": "L2463",
+          "sink": "vport_WS_2",
+          "port": "in0_d",
+          "bits": [
+            [
+              0,
+              1023
+            ]
+          ],
+          "before": 37,
+          "after": 40
+        },
+        {
+          "lane": "L2463",
+          "sink": "vport_WS_2",
+          "port": "in0_epoch",
+          "bits": [
+            [
+              0,
+              15
+            ]
+          ],
+          "before": 37,
+          "after": 40
+        },
+        {
+          "lane": "L2463",
+          "sink": "vport_WS_2",
+          "port": "in0_t",
+          "bits": [
+            [
+              0,
+              13
+            ]
+          ],
+          "before": 37,
+          "after": 40
+        },
+        {
+          "lane": "L2463",
+          "sink": "vport_WS_2",
+          "port": "in0_valid",
+          "bits": [
+            [
+              0,
+              0
+            ]
+          ],
+          "before": 37,
+          "after": 40
+        },
+        {
+          "lane": "L2463",
+          "sink": "vport_WS_2",
+          "port": "in0_vflag",
+          "bits": [
+            [
+              0,
+              0
+            ]
+          ],
+          "before": 37,
+          "after": 40
+        }
+      ],
+      "affected_schedule_paths": {
+        "pvrs_WS_2_0": 40,
+        "pvrs_ES_2_0": 38
+      },
+      "schedule_parameters": {
+        "vport_ES_2": {
+          "sides": [
+            83,
+            52
+          ],
+          "sides_equal": false,
+          "RT": 92,
+          "WP": 65,
+          "O": 67,
+          "W": 132,
+          "RL0": 228,
+          "DQ": 0
+        },
+        "vport_WS_2": {
+          "sides": [
+            76,
+            46
+          ],
+          "sides_equal": false,
+          "RT": 85,
+          "WP": 60,
+          "O": 66,
+          "W": 126,
+          "RL0": 215,
+          "DQ": 13
+        }
+      },
+      "compiler_bus_count": 706,
+      "mapped_broadcast_relay_buses": [],
+      "request_pad_deltas": {
+        "vport_WS_0": 3,
+        "vport_WS_1": 3,
+        "vport_WS_3": 3,
+        "vport_WN_0": 3,
+        "vport_WN_1": 3,
+        "vport_WN_2": 3,
+        "vport_WN_3": 3,
+        "vport_ES_1": 3,
+        "vport_ES_3": 3,
+        "vport_EN_0": 3,
+        "vport_EN_1": 3,
+        "vport_EN_3": 3
+      },
+      "service_pad": {
+        "need": 1820,
+        "worst_T": 7937,
+        "base_service_end": 1665,
+        "pad": 155,
+        "v_rl": 228,
+        "d_rl": 209,
+        "pv_result_extra": 0,
+        "f_dly": 1
+      },
+      "deployed_pair_check": "FAIL",
+      "deployed_pair_failures": [
+        "R5 compute-end image D2D_CAL_C_RX_IMG 02a07020035e10002a380c1f != record pair image 02a07020035e10002a440c1f",
+        "R5 compute-end image D2D_CAL_K_TX_IMG 00087020035e100027700c1f != record pair image 00087020035e1000277c0c1f"
+      ]
+    }
+  }
+}

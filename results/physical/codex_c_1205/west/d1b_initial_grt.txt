@@ -1,0 +1,17 @@
+[INFO GRT-0096] Final congestion report:
+Layer         Resource        Demand        Usage (%)    Max H / Max V / Total Congestion
+---------------------------------------------------------------------------------------
+M1                   0             0            0.00%             0 /  0 /  0
+M2             3739638         60662            1.62%             0 /  0 /  0
+M3             4266235        893501           20.94%             0 /  0 /  0
+M4             4295284         40204            0.94%             0 /  0 /  0
+M5             4126384        544907           13.21%             0 /  0 /  0
+M6             2646448         60353            2.28%             0 /  0 /  0
+M7             3151212        807725           25.63%             0 /  0 /  0
+---------------------------------------------------------------------------------------
+Total         22225201       2407352           10.83%             0 /  0 /  0
+
+[INFO GRT-0018] Total wirelength: 1393608 um
+[INFO GRT-0014] Routed nets: 14054
+[INFO GRT-0303] Global routing runtime = 00:08:22
+Took 503 seconds: global_route -congestion_report_file /work/run/reports/asap7/hc_kv3_hgland_w__112_32x1520_64/base/congestion.rpt -congestion_iterations 30 -congestion_report_iter_step 5 -verbose -resistance_aware

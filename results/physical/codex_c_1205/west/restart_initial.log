@@ -1,0 +1,6 @@
+ready asserted at cycle 54
+ready asserted at cycle 770
+HGLANDW cycles=1500 mismatches=1 ready_cycles=1334 valid_cycles=702 changes=1352 FAIL
+startup/restart mismatch=0 ready_edges=2 valid_edges=355
+FATAL: tb.sv:63: restart contract failed
+       Time: 1500700  Scope: tb

@@ -1,0 +1,17 @@
+{
+  "identical_except_timestamps": false,
+  "streams": [
+    {
+      "path": "/srv/opentallas-scratch2/claude/COREGDS-PACK/kv3_head_eighth_e2__04a8f2f4c0a8.gds",
+      "sha256_without_dates": "496dc28bd5954136e5257eaaa7daf324845df702fe47c95690997522cb74a7a3",
+      "records": 18759493,
+      "timestamp_records": 97
+    },
+    {
+      "path": "reexport.gds",
+      "sha256_without_dates": "2fce7f484dd8a211ec1b45265f8ff5a3d6b1a2f268df26686102eb130dacd2d4",
+      "records": 18769671,
+      "timestamp_records": 97
+    }
+  ]
+}

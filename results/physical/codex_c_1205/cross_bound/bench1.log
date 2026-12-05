@@ -1,0 +1,9 @@
+ot-run: epyc7          admits   105 GB (avail 402, reserve 0, fresh 0, peak 42.2, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 118/96 running 44 disk 498 GB 
+ot-run: -> epyc7
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/5d91c6065e81 (current; TOOLSTALE reference for the whole run)
+ot-heavy: admitted on loved-redfish as oth-ubuntu-2187571-1796489488 after 1 s
+reference.sv:14: syntax error
+reference.sv:14: error: Invalid module item.
+reference.sv:34: syntax error
+reference.sv:34: error: Invalid module item.
+ot-run: RAN on epyc7 (unit oth-ubuntu-2187571-1796489488): exit 4

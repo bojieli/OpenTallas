@@ -1,0 +1,9 @@
+KV3_HGCOL_EA MUT=0 NBC=1 KPD=1 front_mismatch=0 result_mismatch=0 thru=0 nonzero=4312/539 PASS
+KV3_HGCOL_EA MUT=0 NBC=0 KPD=1 front_mismatch=4312 result_mismatch=539 thru=0 nonzero=4312/539 FAIL
+KV3_HGCOL_EA MUT=1 NBC=1 KPD=1 front_mismatch=268 result_mismatch=0 thru=0 nonzero=4312/539 FAIL
+KV3_HGCOL_EC MUT=0 NBC=3 KPD=1 front_mismatch=0 result_mismatch=0 thru=0 nonzero=4312/539 PASS
+KV3_HGCOL_EC MUT=0 NBC=2 KPD=1 front_mismatch=4312 result_mismatch=539 thru=0 nonzero=4312/539 FAIL
+KV3_HGCOL_EC MUT=1 NBC=3 KPD=1 front_mismatch=268 result_mismatch=0 thru=0 nonzero=4312/539 FAIL
+HGCOL_O KD=1 MUT=0 cycles=1999 mismatches=0 thru=0 nonzero=15832 PASS
+HGCOL_O KD=1 MUT=2 cycles=1999 mismatches=1979 thru=0 nonzero=15832 FAIL
+ot-run: RAN on epyc7 (unit oth-ubuntu-2285288-1796489653): exit 0

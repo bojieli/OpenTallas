@@ -1,0 +1,4 @@
+RETIME tt setup_unc 0.0 setup_ws_ps 217.110 raw_hold_ws_ps -12.999
+RETIME tt setup_unc 60.0 setup_ws_ps 157.110 raw_hold_ws_ps -12.999
+RETIME ff setup_unc 0.0 setup_ws_ps 268.085 raw_hold_ws_ps -21.339
+RETIME ff setup_unc 60.0 setup_ws_ps 211.237 raw_hold_ws_ps -21.339

@@ -1,0 +1,10 @@
+ot-run: DRAIN: epyc10 DRAINING (288 of 300 GB scratch free): --dir /dev/shm/CODEX-C/calendar1 already holds data there, the job may run there
+ot-run: epyc10         admits   151 GB (avail 425, reserve 0, fresh 0, peak 245.1, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 219/96 running 47 disk 482 GB 
+ot-run: -> epyc10
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch3/claude/rt-data/5d91c6065e81 (current; TOOLSTALE reference for the whole run)
+ot-heavy: admitted on civil-redfish as oth-ubuntu-2623778-1796489891 after 1 s
+B0F0 exit=0: XDIE_PERIOD PASS record /dev/shm/CODEX-C/calendar1/B0F0/against_current_pair T 293439 failures 0
+B4F0 exit=0: XDIE_PERIOD PASS record /dev/shm/CODEX-C/calendar1/B4F0/against_current_pair T 293439 failures 0
+B0F3 exit=1: XDIE_PERIOD FAIL record /dev/shm/CODEX-C/calendar1/B0F3/against_current_pair T 293439 failures 2
+B4F3 exit=1: XDIE_PERIOD FAIL record /dev/shm/CODEX-C/calendar1/B4F3/against_current_pair T 293439 failures 2
+ot-run: RAN on epyc10 (unit oth-ubuntu-2623778-1796489891): exit 0

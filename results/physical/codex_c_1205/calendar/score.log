@@ -1,0 +1,10 @@
+ot-run: epyc7          admits    84 GB (avail 361, reserve 0, fresh 0, peak 38.5, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 139/96 running 48 disk 495 GB 
+ot-run: -> epyc7
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/5d91c6065e81 (current; TOOLSTALE reference for the whole run)
+ot-heavy: admitted on loved-redfish as oth-ubuntu-2385759-1796489815 after 1 s
+variant=0 score_writes=343 wrong_head_words=0
+variant=1 score_writes=343 wrong_head_words=686
+variant=2 score_writes=343 wrong_head_words=686
+variant=3 score_writes=343 wrong_head_words=0
+/srv/opentallas-scratch3/claude/CODEX-C/repo/results/physical/codex_c_1205/calendar/tb_score.sv:37: $finish called at 1040000 (1ps)
+ot-run: RAN on epyc7 (unit oth-ubuntu-2385759-1796489815): exit 0

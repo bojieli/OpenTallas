@@ -1,0 +1,21 @@
+{
+  "master": "kv3_head_eighth_e1",
+  "same_hierarchy": true,
+  "same_after_pin_metal": true,
+  "blanket_drawing_differences": [
+    [
+      40,
+      0,
+      "kv3_head_eighth_e1",
+      534,
+      2.153088
+    ],
+    [
+      50,
+      0,
+      "kv3_head_eighth_e1",
+      12,
+      0.16127999999999998
+    ]
+  ]
+}

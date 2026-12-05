@@ -1,0 +1,7 @@
+ot-run: DRAIN: epyc10 DRAINING (291 of 300 GB scratch free): --dir /dev/shm/CODEX-C/calendar1 already holds data there, the job may run there
+ot-run: epyc10         admits   197 GB (avail 402, reserve 0, fresh 0, peak 374.3, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 108/96 running 35 disk 488 GB 
+ot-run: -> epyc10
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch3/claude/rt-data/5d91c6065e81 (current; TOOLSTALE reference for the whole run)
+ot-heavy: admitted on civil-redfish as oth-ubuntu-2452963-1796489566 after 1 s
+patched /dev/shm/CODEX-C/calendar1/root/tools/qwen_kv_die/kv_static_programme.py
+ot-run: RAN on epyc10 (unit oth-ubuntu-2452963-1796489566): exit 0

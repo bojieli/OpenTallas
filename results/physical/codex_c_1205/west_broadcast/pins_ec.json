@@ -1,0 +1,10 @@
+{
+  "database": "3_2_place_iop.odb",
+  "odb_sha256": "c432d4cc65b327276cdf7a2511ba866ff7836f0102d79dbc983678fed69e274f",
+  "design": "kv3_hgcol_ec",
+  "pin_count": {
+    "o": 1591,
+    "i": 1591
+  },
+  "mismatched_pins": []
+}

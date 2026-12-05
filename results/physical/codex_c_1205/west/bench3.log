@@ -1,0 +1,2 @@
+HGLANDW cycles=1500 mismatches=0 ready_cycles=1400 valid_cycles=732 changes=1400 PASS
+tb3.sv:46: $finish called at 1500700 (1ps)

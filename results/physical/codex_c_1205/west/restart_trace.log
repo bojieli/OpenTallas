@@ -1,0 +1,8 @@
+ready asserted at cycle 54
+baseline vs R5f at         705 epochs 0/0 diff-count         556
+modified vs delayed R5f at         708 epochs 0/0 diff-count         542
+ready asserted at cycle 770
+HGLANDW cycles=1500 mismatches=1 ready_cycles=1334 valid_cycles=702 changes=1352 FAIL
+startup/restart mismatch=0 ready_edges=2 valid_edges=355
+original vs R5f mismatches=1 modified vs delayed original mismatches=0
+tb.sv:81: $finish called at 1500700 (1ps)

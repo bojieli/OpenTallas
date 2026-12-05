@@ -1,0 +1,8 @@
+{
+  "instances": 320016,
+  "nets": 211808,
+  "guides_on_failure_net": 31,
+  "old_guide_hits_on_failure_worker": 1,
+  "reopened_guide_hits_on_failure_worker": 0,
+  "dbu": 1000
+}
