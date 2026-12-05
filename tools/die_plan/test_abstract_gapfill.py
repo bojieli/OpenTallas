@@ -108,3 +108,36 @@ def test_cli_cuts_json_roundtrip(tmp_path):
     out = str(tmp_path / "n.lef")
     assert G.main(["fill", "--lef", lef, "--exact", ex, "--out", out, "--cuts", str(cj), "--cut-layers", "V4"]) == 0
     assert "RECT 9.99 4 10 4.024 ;" in Path(out).read_text()
+
+
+def test_wall_closes_every_layer_and_cut_except_pin_notches(tmp_path):
+    lef = _w(tmp_path, "v.lef", HEAD)
+    cj = tmp_path / "c.json"
+    cj.write_text(json.dumps({"V3": [[4000, 20, 4024, 44], [7000, 2000, 7024, 2024]]}))
+    out = str(tmp_path / "w.lef")
+    assert G.main(["wall", "--lef", lef, "--out", out, "--top", "M5", "--notch-um", "0.048", "--cuts", str(cj)]) == 0
+    assert G.preserved(lef, out)
+    routing, cutl, st = G.wall_fill(lef, "M5", 48, {"V3": [[4000, 20, 4024, 44], [7000, 2000, 7024, 2024]]})
+    assert set(routing) == {"M1", "M2", "M3", "M4", "M5"} and set(cutl) == {"V1", "V2", "V3", "V4"}
+    # pin a is on M3: V3, M4, V4, M5 carry a notch around (4,0)-(4.018,0.04); V1/V2 and M1/M2 do not
+    assert st["V3"]["notches"] == 1 and st["V2"]["notches"] == 0
+    cov = lambda rs, x, y: any(r[0] <= x < r[2] and r[1] <= y < r[3] for r in rs)  # noqa: E731
+    assert cov(cutl["V3"], 7000, 2000) and not cov([r for r in cutl["V3"] if r[2] - r[0] > 100], 4005, 10)   # open at the pin, closed elsewhere
+    assert [4000, 20, 4024, 44] in [list(r) for r in cutl["V3"]]                                              # the real cut in the notch stays
+    assert cov(routing["M4"], 7000, 2000) and not cov(routing["M4"], 4005, 10)
+
+
+def test_wall_old_view_has_open_cuts_new_has_none(tmp_path):
+    lef = _w(tmp_path, "v.lef", HEAD)
+    old_cuts = [l for l in Path(lef).read_text().splitlines() if "LAYER V" in l]
+    out = str(tmp_path / "w.lef")
+    G.main(["wall", "--lef", lef, "--out", out, "--top", "M5"])
+    assert not old_cuts and "LAYER V4 ;" in Path(out).read_text()
+
+
+def test_margin_reports_lost_tracks(tmp_path):
+    lef = _w(tmp_path, "v.lef", HEAD)
+    out = str(tmp_path / "w.lef")
+    G.main(["wall", "--lef", lef, "--out", out, "--top", "M5"])
+    b, a = G.margin(lef, layers=("M4", "M5")), G.margin(out, layers=("M4", "M5"))
+    assert a["M5"]["free_track_um"] < b["M5"]["free_track_um"] and a["M5"]["free_area_pct"] < 10

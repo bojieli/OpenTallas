@@ -15,6 +15,9 @@ This tool adds exactly the missing geometry and nothing else (PINs, SIZE, FOREIG
       new OBS = (exact metal not in OBS+PIN) grown by min spacing, clipped to the macro, minus the SIGNAL pin shapes (the router
       must still land on its pins); plus one exact OBS rect per core cut (cut spacing is then enforced by the router's cut DRC)
       inside --cut-band-um of the macro outline or of a signal pin.
+  python3 -I abstract_gapfill.py wall --lef view.lef --out wall.lef [--top M5] [--notch-um 0.048] [--cuts cuts.json]
+      solid wall on every layer M1..top and cut layer V1..top-1 over the whole macro, minus a notch (pin shape + margin) on every
+      layer/cut layer at or above each pin's layer; real cuts inside the notches stay OBS.  `margin` reports the lost over-core tracks.
   python3 -I abstract_gapfill.py check --lef new.lef --exact exact_b0.lef [--layers M4,M5]       rc 0 iff no real metal is uncovered
   python3 -I abstract_gapfill.py cuts-tcl --odb core.odb --out cuts.json                         OpenROAD-python extractor script path
 exact_b0.lef = `write_abstract_lef -bloat_factor 0` of the core's ODB (abstract_exact.py tcl).  A view whose exact export is
@@ -187,6 +190,125 @@ def check_cmd(a):
     return 1 if bad else 0
 
 
+# ---------------------------------------------------------------------------------------------------------------- WALL form
+# OWNER 12-05 (any cost): solid-wall OBS on EVERY layer up to the view's top OBS layer, cut layers included, with PIN NOTCHES.
+# The core is a closed box to the router except at its pins: a signal/PG pin on layer p opens a notch (pin shape grown by
+# --notch-um) on every routing layer >= p and every cut layer >= p up to the wall top; inside a notch the REAL core metal (the
+# existing exact OBS) and the REAL core cuts (cuts.json) stay obstructions, so the router lands on the pin and nowhere else.
+_NUM = re.compile(r"[A-Za-z]+(\d+)$")
+
+
+def lnum(name):
+    m = _NUM.match(name)
+    return int(m.group(1)) if m else None
+
+
+def all_pin_rects(lines):
+    """[(layer, nm rect)] of every pin shape (signal and PG)"""
+    out, pin, lay = [], None, None
+    for ln in lines:
+        s = ln.strip()
+        m = _PINHEAD.match(ln)
+        if m and not ln.startswith("    "):
+            pin, lay = m.group(1), None
+            continue
+        if pin is None:
+            continue
+        ml = re.match(r"LAYER\s+(\S+)\s*;", s)
+        if ml:
+            lay = ml.group(1)
+            continue
+        mr = AE._RECT.match(ln)
+        if mr and lay:
+            out.append((lay, tuple(AE._nm(v) for v in mr.groups())))
+        if s == "END %s" % pin:
+            pin = None
+        if s == "OBS":
+            break
+    return out
+
+
+def wall_top(lef, default="M5"):
+    """highest routing layer the view has OBS on (the wall is only built up to there; the layers above stay open for the parent)"""
+    _, _, bo, _ = AE.layer_rects(lef)
+    ls = [lnum(L) for L in bo if L.startswith("M") and lnum(L)]
+    return "M%d" % max(ls) if ls else default
+
+
+def wall_fill(lef, top=None, notch_nm=0, cuts=None):
+    """-> (routing {layer: [nm rect]}, cut {layer: [nm rect]}, stats).  New OBS only; nothing is ever removed."""
+    W, H, bo, bp = AE.layer_rects(lef)
+    Wn, Hn = AE._nm(W), AE._nm(H)
+    box = (0, 0, Wn, Hn)
+    top = top or wall_top(lef)
+    tn = lnum(top)
+    pins = all_pin_rects(Path(lef).read_text().splitlines())
+    routing, cutl, st = {}, {}, {}
+    for k in range(1, tn + 1):
+        L = "M%d" % k
+        notch = [_grow([r], notch_nm, Wn, Hn)[0] for (pl, r) in pins if lnum(pl) is not None and lnum(pl) <= k]
+        add = K.union_minus([box], notch + bo.get(L, []))
+        routing[L] = add
+        st[L] = dict(notches=len(notch), wall_rects=len(add), wall_um2=round(K._area(add), 3))
+    for k in range(1, tn):
+        V = "V%d" % k
+        notch = [_grow([r], notch_nm, Wn, Hn)[0] for (pl, r) in pins if lnum(pl) is not None and lnum(pl) <= k]
+        add = K.union_minus([box], notch)
+        keep = []
+        for c in (cuts or {}).get(V, []):
+            c = tuple(int(v) for v in c)
+            if any(n[0] < c[2] and n[2] > c[0] and n[1] < c[3] and n[3] > c[1] for n in notch):
+                keep.append(c)
+        cutl[V] = add + sorted(set(keep))
+        st[V] = dict(notches=len(notch), wall_rects=len(add), real_cuts_in_notches=len(keep))
+    return routing, cutl, st
+
+
+def margin(lef, top=None, layers=("M4", "M5"), pitch_nm=48):
+    """over-core routing margin of a view: per layer % of the macro area free of OBS and the free track length (um, tracks every pitch_nm)"""
+    W, H, bo, bp = AE.layer_rects(lef)
+    Wn, Hn = AE._nm(W), AE._nm(H)
+    out = {}
+    for L in layers:
+        obs = K.union_minus(bo.get(L, []), [])
+        free_a = Wn * Hn - sum((r[2] - r[0]) * (r[3] - r[1]) for r in obs)
+        horiz = L in ("M4", "M6")
+        # tracks run along x for M4/M6, along y for M5/M7
+        n = (Hn if horiz else Wn) // pitch_nm
+        span = Wn if horiz else Hn
+        free_len = 0
+        idx = {}
+        for r in obs:
+            for t in range(max(0, (r[1] if horiz else r[0]) // pitch_nm), min(n, ((r[3] if horiz else r[2]) // pitch_nm) + 1)):
+                idx.setdefault(t, []).append((r[0], r[2]) if horiz else (r[1], r[3]))
+        for t in range(n):
+            iv = sorted(idx.get(t, []))
+            cur, used = 0, 0
+            for a, b in iv:
+                a = max(a, cur)
+                if b > a:
+                    used += b - a
+                    cur = b
+            free_len += span - used
+        out[L] = dict(free_area_pct=round(100.0 * free_a / (Wn * Hn), 3), free_track_um=round(free_len / 1000.0, 1),
+                      total_track_um=round(n * span / 1000.0, 1))
+    return out
+
+
+def wall_cmd(a):
+    cuts = json.load(open(a.cuts)) if a.cuts else None
+    top = a.top or wall_top(a.lef)
+    routing, cutl, st = wall_fill(a.lef, top, int(round(a.notch_um * 1000)), cuts)
+    write(a.lef, a.out, routing, cutl)
+    rec = dict(schema="opentallas.abstract_wall.v1", lef=str(a.lef), out=str(a.out), top=top, notch_um=a.notch_um, layers=st,
+               preserved=preserved(a.lef, a.out), margin_before=margin(a.lef, top), margin_after=margin(a.out, top))
+    rec["verdict"] = "OK" if rec["preserved"] else "CHECK-FAIL"
+    if a.receipt:
+        Path(a.receipt).write_text(json.dumps(rec, indent=1))
+    print(json.dumps(rec, indent=1))
+    return 0 if rec["verdict"] == "OK" else 2
+
+
 CUTS_PY = r'''
 # run: openroad -python -no_init -exit this.py   (env CUTS_ODB, CUTS_OUT)  -> {"V4": [[x0,y0,x1,y1] nm, ...]} of every via cut of every net
 import json, os, odb
@@ -238,6 +360,16 @@ def main(argv=None):
     c.add_argument("--lef", required=True)
     c.add_argument("--exact", required=True)
     c.add_argument("--layers", default=",".join(DEFAULT_LAYERS))
+    w = sub.add_parser("wall", help="solid-wall OBS on every layer up to the view top, cut layers included, with pin notches")
+    w.add_argument("--lef", required=True)
+    w.add_argument("--out", required=True)
+    w.add_argument("--top", help="top wall layer (default: highest routing layer with OBS in the view)")
+    w.add_argument("--notch-um", type=float, default=0.0, help="pin notch margin around each pin shape (0 = the pin shape only)")
+    w.add_argument("--cuts", help="cuts.json: real core cuts kept as OBS inside the notches")
+    w.add_argument("--receipt")
+    mg = sub.add_parser("margin", help="over-core free area / free track length of a view")
+    mg.add_argument("--lef", required=True)
+    mg.add_argument("--layers", default="M4,M5")
     t = sub.add_parser("cuts-script", help="write the OpenROAD-python cut extractor to --out")
     t.add_argument("--out", required=True)
     a = ap.parse_args(argv)
@@ -245,6 +377,11 @@ def main(argv=None):
         return fill_cmd(a)
     if a.cmd == "check":
         return check_cmd(a)
+    if a.cmd == "wall":
+        return wall_cmd(a)
+    if a.cmd == "margin":
+        print(json.dumps(margin(a.lef, layers=tuple(a.layers.split(","))), indent=1))
+        return 0
     Path(a.out).write_text(CUTS_PY)
     return 0
 
