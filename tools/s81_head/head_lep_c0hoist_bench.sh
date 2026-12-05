@@ -67,6 +67,11 @@ dispatch() {
     opta_c0x2)    run $1 $K "${OPTA[@]}" -DOT_S81HD_LEPK_MUT_C0HOIST=2 ;;
     opta_c0x4)    run $1 $K "${OPTA[@]}" -DOT_S81HD_LEPK_MUT_C0HOIST=4 ;;
     opta_k12)     run $1 -DKCRED_DUT=12 "${OPTA[@]}" ;;
+    # PLAN=<plan.json>: option A with the per-bus seam ranks of that plan (relay stations per cut lane)
+    plan)         run $1 $K "${OPTA[@]}" $(python3 -I $R/tools/s81_head/head_lep_seam_defines.py "$PLAN") ;;
+    plan_vdepth)  run $1 $K "${OPTA[@]}" $(python3 -I $R/tools/s81_head/head_lep_seam_defines.py "$PLAN") -DOT_S81HD_LEPK_MUT_VDEPTH ;;
+    v_*)          run $1 $K "${OPTA[@]}" $(cat "$VDIR/$1") ;;
+    plan_k12)     run $1 -DKCRED_DUT=12 "${OPTA[@]}" $(python3 -I $R/tools/s81_head/head_lep_seam_defines.py "$PLAN") ;;
     *) echo "unknown case $1"; return 1 ;;
   esac
 }

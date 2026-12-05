@@ -138,6 +138,38 @@ endmodule
 `ifndef RXA_DUT
 `define RXA_DUT 16'h0440
 `endif
+// HEAD-PDN 12-05: per-bus seam ranks (a plan that seats relay stations per cut lane is not symmetric in h2r / r2h /
+// rs).  Each defaults to the lumped SEAM12 / SEAM03 value, so the existing cases are unchanged.
+`ifndef SEAM_H2R0
+`define SEAM_H2R0 `SEAM03
+`endif
+`ifndef SEAM_H2R1
+`define SEAM_H2R1 `SEAM12
+`endif
+`ifndef SEAM_H2R2
+`define SEAM_H2R2 `SEAM12
+`endif
+`ifndef SEAM_H2R3
+`define SEAM_H2R3 `SEAM03
+`endif
+`ifndef SEAM_R2H0
+`define SEAM_R2H0 `SEAM03
+`endif
+`ifndef SEAM_R2H1
+`define SEAM_R2H1 `SEAM12
+`endif
+`ifndef SEAM_R2H2
+`define SEAM_R2H2 `SEAM12
+`endif
+`ifndef SEAM_R2H3
+`define SEAM_R2H3 `SEAM03
+`endif
+`ifndef SEAM_RS0
+`define SEAM_RS0 `SEAM03
+`endif
+`ifndef SEAM_RS3
+`define SEAM_RS3 `SEAM03
+`endif
 module tb_split_dly #(parameter integer W=1, parameter integer N=0)(input wire ck, input wire[W-1:0]d, output wire[W-1:0]q);
   generate if (N == 0) begin : g_0 assign q = d; end else begin : g_n
     reg [W-1:0] s [0:N-1]; integer j;
@@ -155,7 +187,6 @@ module tb_head_lepk_split_dut(
   input wire lepf_i0, input wire [44:0] unit_i0,
   output wire [31:0] ctrl_o0, output wire fault_o0, output wire [10:0] lw_o);
   localparam integer PIN = `PIN_DUT, POUT = `POUT_DUT, KCRED = `KCRED_DUT, WKR = `W_KR_DUT;
-  localparam integer S12 = `SEAM12, S03 = `SEAM03;
   wire [PIN+POUT-1:0] io_rs; wire [1149:0] pin_x; wire [1136:0] pout_x;
   wire [573:0] h2r_h [0:3], h2r_r [0:3]; wire [557:0] r2h_h [0:3], r2h_r [0:3];
   wire [122:0] rs0_h, rs0_r, rs3_h, rs3_r;
@@ -163,11 +194,13 @@ module tb_head_lepk_split_dut(
   wire [513:0] c3i_r; wire [511:0] c3o_r;
   genvar l;
   generate for (l = 0; l < 4; l = l + 1) begin : g_seam
-    tb_split_dly #(.W(574), .N((l == 1 || l == 2) ? S12 : S03)) u_h2r(.ck(ck), .d(h2r_h[l]), .q(h2r_r[l]));
-    tb_split_dly #(.W(558), .N((l == 1 || l == 2) ? S12 : S03)) u_r2h(.ck(ck), .d(r2h_r[l]), .q(r2h_h[l]));
+    tb_split_dly #(.W(574), .N(l == 0 ? `SEAM_H2R0 : l == 1 ? `SEAM_H2R1 : l == 2 ? `SEAM_H2R2 : `SEAM_H2R3))
+      u_h2r(.ck(ck), .d(h2r_h[l]), .q(h2r_r[l]));
+    tb_split_dly #(.W(558), .N(l == 0 ? `SEAM_R2H0 : l == 1 ? `SEAM_R2H1 : l == 2 ? `SEAM_R2H2 : `SEAM_R2H3))
+      u_r2h(.ck(ck), .d(r2h_r[l]), .q(r2h_h[l]));
   end endgenerate
-  tb_split_dly #(.W(123), .N(S03)) u_rs0d(.ck(ck), .d(rs0_h), .q(rs0_r));
-  tb_split_dly #(.W(123), .N(S03)) u_rs3d(.ck(ck), .d(rs3_h), .q(rs3_r));
+  tb_split_dly #(.W(123), .N(`SEAM_RS0)) u_rs0d(.ck(ck), .d(rs0_h), .q(rs0_r));
+  tb_split_dly #(.W(123), .N(`SEAM_RS3)) u_rs3d(.ck(ck), .d(rs3_h), .q(rs3_r));
   tb_split_dly #(.W(514), .N(`SEAM_C3)) u_c3i(.ck(ck), .d(coll_i3), .q(c3i_r));
   tb_split_dly #(.W(512), .N(`SEAM_C3)) u_c3o(.ck(ck), .d(c3o_r), .q(coll_o3));
 `ifdef OT_LEPK_SPLIT_HOIST
