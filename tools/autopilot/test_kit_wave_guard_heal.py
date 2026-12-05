@@ -109,6 +109,38 @@ class SrcHeal(unittest.TestCase):
         self.assertEqual(KW.sync_die_inputs(FakeAP(), self.cfg(), run=lambda a, inp=None: 3), [])
 
 
+class GateTreeLink(unittest.TestCase):
+    """KV-SRC 12-05: gate4 bind.f names <gate>/tree/... (CoW path); every gen host listed 61 files missing and the die launched nothing for 26 h"""
+    SRC = "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r6_refloor_1204"
+    GATE = "/srv/opentallas-scratch2/claude/REFLOOR-KV/gate4"
+
+    def cfg(self, miss):
+        d = {"gen_host": "epyc10", "gen_hosts": ["epyc10", "epyc9"], "src": self.SRC, "kit_rtl": {"bind_out": self.GATE + "/bind"}}
+        return {"dies": {"qwen_kvsys": d}, "_src_incomplete": {"epyc9": {"qwen_kvsys": "; ".join(m + " missing" for m in miss)}}}
+
+    def test_missing_gate_tree_files_get_the_sealed_tree_link_not_a_copy(self):
+        calls = []
+        c = self.cfg([self.GATE + "/tree/rtl/a.sv", self.GATE + "/tree/rtl/b.sv"])
+        done = KW.sync_die_inputs(FakeAP(), c, run=lambda argv, inp=None: calls.append(argv[-1]) or 0)
+        self.assertEqual(len(calls), 1, calls)                                   # one ln, no tar copy
+        self.assertIn("ln -s " + self.SRC + " " + self.GATE + "/tree", calls[0])
+        self.assertIn("test ! -e", calls[0])                                     # never replaces an existing tree
+        self.assertEqual(done, [("epyc9", "qwen_kvsys", 0, "epyc9")])
+
+    def test_other_missing_files_still_copy(self):
+        calls = []
+        other = "/srv/opentallas-scratch2/claude/REFLOOR-KV/gate4/bind/x.json"
+        c = self.cfg([self.GATE + "/tree/rtl/a.sv", other])
+        KW.sync_die_inputs(FakeAP(), c, run=lambda argv, inp=None: calls.append(argv[-1]) or 0)
+        self.assertTrue(any("x.json" in x for x in calls[1:]), calls)
+        self.assertFalse(any("a.sv" in x for x in calls[1:]), calls)
+
+    def test_no_link_without_a_sealed_src(self):
+        c = self.cfg([self.GATE + "/tree/rtl/a.sv"])
+        c["dies"]["qwen_kvsys"]["src"] = ""
+        self.assertIsNone(KW.gate_tree_link(c["dies"]["qwen_kvsys"], [self.GATE + "/tree/rtl/a.sv"]))
+
+
 class BindFetch(unittest.TestCase):
     def test_no_4gb_skip_in_the_bind_fetch(self):
         src = Path(KW.__file__).read_text()

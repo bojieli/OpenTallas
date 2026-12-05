@@ -7113,6 +7113,19 @@ def heal_host_bad(detached, stt, host, hub=""):
     return ""
 
 
+def gate_tree_link(d, paths):
+    """(<gate>/tree, die src) when some of the missing paths sit under <dirname(bind_out)>/tree/ and the die has a sealed src, else None.  The gate run's bind.f names its sources
+    under that CoW path; on a replicated host only the sealed src exists, so the probe listed 61 files missing (KV REFLOOR gate4, 26 h without a launch)."""
+    kr = d.get("kit_rtl") if isinstance(d.get("kit_rtl"), dict) else {}
+    bo, src = str(kr.get("bind_out") or "").rstrip("/"), str(d.get("src") or "").rstrip("/")
+    if not bo.startswith("/") or not _ITEM_SYNC_OK.match(src):
+        return None
+    link = os.path.dirname(bo) + "/tree"
+    if not _ITEM_SYNC_OK.match(link) or not any(p.startswith(link + "/") for p in paths):
+        return None
+    return link, src
+
+
 def sync_die_inputs(AP, cfg, run=None):
     """SRC-HEAL-1116 (COORD 11-16: epyc9 lacked bind_cells.sv + the cb*.sv bind files, the rows were dropped as BIND-STALE): a die input file
     that the SRC-INCOMPLETE probe lists as missing on a gen host is copied from a gen host of the same die whose probe for that die is
@@ -7147,6 +7160,21 @@ def sync_die_inputs(AP, cfg, run=None):
             paths = sorted({p[:-len(" missing")].strip() for p in str(why).split("; ")
                             if p.endswith(" missing") and ": " not in p})
             paths = [p for p in paths if _ITEM_SYNC_OK.match(p) and ".." not in p.split("/")]
+            # KV-SRC 12-05: a gate bind.f names its HDL sources under <gate>/tree/ (the CoW overlay path of the gate run, a symlink to the sealed tree, never a copied dir);
+            # a host that holds the sealed die src but no <gate>/tree link gets the link, not a copy of a tree that exists there already
+            _lnk = gate_tree_link(d, paths)
+            if _lnk:
+                _gl, _tgt = _lnk
+                _lcmd = f"test -d {shlex.quote(_tgt)} && test ! -e {shlex.quote(_gl)} && ln -s {shlex.quote(_tgt)} {shlex.quote(_gl)}; test -e {shlex.quote(_gl)}"
+                try:
+                    _lrc = run(ssh + [h, _lcmd])
+                except Exception as e:
+                    _lrc = 1
+                    AP.log(f"KIT-WAVE SRC-LINK {die}: {h}: skipped: {e}")
+                if _lrc == 0:
+                    AP.log(f"KIT-WAVE SRC-LINK {die}: {h}: {_gl} -> {_tgt} (gate bind.f sources resolve through the sealed tree; re-probe follows)")
+                    done.append((h, die, 0, h))
+                paths = [p for p in paths if not p.startswith(_gl + "/")]
             if not paths:
                 continue
             hosts = [x for x in list(d.get("gen_hosts") or []) + [d.get("gen_host")] if x]
