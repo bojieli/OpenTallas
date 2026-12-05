@@ -64445,3 +64445,4 @@ FAILED [AUTOPILOT 35b936c83440] 2026-12-04 23:11:58 PST AUTOPILOT -> KIT-WAVE-3:
   [redirect] S81-DSDVDENS -> S81-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-04 23:17 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> S81-ROWS-R2-LEAF, S81-INT-R3; cc FP-CONVERGE-S81] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): S81 ot_s81sl_leaf__t35 PLACE-GP 67h05m epyc13:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/866fe34574/private/S81-ROWS-R2-LEAF/ot_s81sl_leaf__t35_1202070518/gen/ot_s81sl_leaf__t35/vis_review/place-gp-1202-0400PST
   [redirect] S81-ROWS-R2-LEAF -> S81-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-04 23:17 PST HOURLY [CBC-RULES-1119 -> COORD; cc S81-INT-R3, QC-PLAN-R3, KV-D23-COMPOSE, FABLE-FIX-HEAD-MESH-O] CBC-FALLBACK unsigned none
