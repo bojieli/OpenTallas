@@ -1,0 +1,255 @@
+{
+ "matched": {
+  "expectation_met": true,
+  "line": "REC VERDICT PASS bench PASS user0 360 / 360 link OK",
+  "source_sha": "51dcc6840b2bb48c38e9b351fb7fde308f8c22d0",
+  "unit": "oth-ubuntu-2606683-1796514729",
+  "d2d_link": {
+   "present": true,
+   "ok": true,
+   "why": [],
+   "c_sent": 13714,
+   "k_sent": 12707,
+   "c_got": 12707,
+   "k_got": 13714,
+   "c_chk": 12707,
+   "k_chk": 13343,
+   "c_bad": 0,
+   "k_bad": 0,
+   "c_inflight": 0,
+   "k_inflight": 0,
+   "k_status": 371,
+   "epb": 13,
+   "frames_per_token": {
+    "C": 1371,
+    "K": 1263
+   },
+   "txdp_c": "15011213",
+   "txdp_k": "039ea5b0",
+   "kv_minus_compute_master_cal_start": [
+    [
+     -10,
+     12
+    ]
+   ],
+   "master_faults": [],
+   "first_mismatch": []
+  }
+ },
+ "old-kv": {
+  "expectation_met": true,
+  "line": "REC VERDICT INVALID-OVERRIDE bench FAIL user0 0 / 360 link ['D2D master fault', 'consumer mismatch', 'compute frames lost', 'fewer than 10 token runs of frames']",
+  "source_sha": "51dcc6840b2bb48c38e9b351fb7fde308f8c22d0",
+  "unit": "oth-ubuntu-2608698-1796514731",
+  "d2d_link": {
+   "present": true,
+   "ok": false,
+   "why": [
+    "D2D master fault",
+    "consumer mismatch",
+    "compute frames lost",
+    "fewer than 10 token runs of frames"
+   ],
+   "c_sent": 3,
+   "k_sent": 2,
+   "c_got": 2,
+   "k_got": 0,
+   "c_chk": 2,
+   "k_chk": 0,
+   "c_bad": 2,
+   "k_bad": 1,
+   "c_inflight": 0,
+   "k_inflight": 0,
+   "k_status": 0,
+   "epb": 13,
+   "frames_per_token": {
+    "C": 1371,
+    "K": 1263
+   },
+   "txdp_c": "15011213",
+   "txdp_k": "039ea5b0",
+   "kv_minus_compute_master_cal_start": [
+    [
+     -10,
+     1
+    ]
+   ],
+   "master_faults": [
+    [
+     5362,
+     "K",
+     "fault",
+     "0",
+     "abort",
+     "1",
+     "endf",
+     "0",
+     "cause",
+     "00000100"
+    ],
+    [
+     5555,
+     "C",
+     "fault",
+     "0",
+     "abort",
+     "1",
+     "endf",
+     "0",
+     "cause",
+     "00000100"
+    ]
+   ],
+   "first_mismatch": [
+    [
+     5363,
+     "1300000000"
+    ]
+   ]
+  }
+ },
+ "old-compute": {
+  "expectation_met": true,
+  "line": "REC VERDICT INVALID-OVERRIDE bench FAIL user0 0 / 360 link ['D2D master fault', 'consumer mismatch', 'KV frames lost', 'fewer than 10 token runs of frames']",
+  "source_sha": "51dcc6840b2bb48c38e9b351fb7fde308f8c22d0",
+  "unit": "oth-ubuntu-2612284-1796514734",
+  "d2d_link": {
+   "present": true,
+   "ok": false,
+   "why": [
+    "D2D master fault",
+    "consumer mismatch",
+    "KV frames lost",
+    "fewer than 10 token runs of frames"
+   ],
+   "c_sent": 0,
+   "k_sent": 2,
+   "c_got": 0,
+   "k_got": 0,
+   "c_chk": 0,
+   "k_chk": 0,
+   "c_bad": 2,
+   "k_bad": 1,
+   "c_inflight": 0,
+   "k_inflight": 0,
+   "k_status": 0,
+   "epb": 13,
+   "frames_per_token": {
+    "C": 1371,
+    "K": 1263
+   },
+   "txdp_c": "15011213",
+   "txdp_k": "039ea5b0",
+   "kv_minus_compute_master_cal_start": [
+    [
+     -10,
+     1
+    ]
+   ],
+   "master_faults": [
+    [
+     4265,
+     "C",
+     "fault",
+     "0",
+     "abort",
+     "1",
+     "endf",
+     "0",
+     "cause",
+     "00001000"
+    ],
+    [
+     5366,
+     "K",
+     "fault",
+     "0",
+     "abort",
+     "1",
+     "endf",
+     "0",
+     "cause",
+     "00000100"
+    ]
+   ],
+   "first_mismatch": [
+    [
+     4267,
+     "031a5a33a2"
+    ]
+   ]
+  }
+ },
+ "wrong-period": {
+  "expectation_met": true,
+  "line": "REC VERDICT INVALID-OVERRIDE bench FAIL user0 36 / 360 link ['D2D master fault', 'consumer mismatch', 'compute frames lost', 'fewer than 10 token runs of frames']",
+  "source_sha": "51dcc6840b2bb48c38e9b351fb7fde308f8c22d0",
+  "unit": "oth-ubuntu-2613676-1796514736",
+  "d2d_link": {
+   "present": true,
+   "ok": false,
+   "why": [
+    "D2D master fault",
+    "consumer mismatch",
+    "compute frames lost",
+    "fewer than 10 token runs of frames"
+   ],
+   "c_sent": 1374,
+   "k_sent": 1265,
+   "c_got": 1265,
+   "k_got": 1372,
+   "c_chk": 1265,
+   "k_chk": 1335,
+   "c_bad": 2,
+   "k_bad": 0,
+   "c_inflight": 0,
+   "k_inflight": 0,
+   "k_status": 37,
+   "epb": 13,
+   "frames_per_token": {
+    "C": 1371,
+    "K": 1263
+   },
+   "txdp_c": "15011213",
+   "txdp_k": "039ea5b0",
+   "kv_minus_compute_master_cal_start": [
+    [
+     -10,
+     2
+    ]
+   ],
+   "master_faults": [
+    [
+     298777,
+     "K",
+     "fault",
+     "0",
+     "abort",
+     "1",
+     "endf",
+     "0",
+     "cause",
+     "00001000"
+    ],
+    [
+     298931,
+     "C",
+     "fault",
+     "0",
+     "abort",
+     "1",
+     "endf",
+     "0",
+     "cause",
+     "00000100"
+    ]
+   ],
+   "first_mismatch": [
+    [
+     298932,
+     "031a5a3062"
+    ]
+   ]
+  }
+ }
+}
