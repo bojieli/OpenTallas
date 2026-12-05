@@ -11,7 +11,7 @@ The input is never modified.  Everything is a report: no gate, no publication, n
   eco_reroute.py apply    --request phys_request.json --out DIR      (PHYSLOOP registry contract; exit 0 applied, 3 refused)
   eco_reroute.py verify   --db SEED.odb --edited E.odb --work DIR                              (control (a) / (b))
   eco_reroute.py plant    --db R.odb --work DIR                                                (control (b): planted short)
-pass = router DRVs 0, no marker added against the seed, no original marker left (post_edit_drc on a clean route reports a few
+pass = router DRVs 0, 0 geometry shorts on all layers (short_scan.py, also required of an "already clean" seed), no marker added against the seed, no original marker left (post_edit_drc on a clean route reports a few
 standalone-only markers, so the full count alone cannot be 0).
 exit 0 = pass (verify: 0 added) / request written or none needed, 1 = markers remain (STUCK) / added (apply: 3), 2 = error.
 M4 deck line-end markers (merged_drc M4.S.3/4/5) are not router markers: that ladder is tools/die_plan/m4_tip_repair.py."""
@@ -115,6 +115,31 @@ def session(kit, db, out, mode, a, extra=None):
         rc = subprocess.run(cmd, stdout=f, stderr=subprocess.STDOUT).returncode
     log = (out / "session.log").read_text(errors="replace")
     return rc, log
+
+
+def short_scan(kit, db, out, a):
+    """geometry short scan of db on all layers (short_scan.py) -> its report, or {"error": ...} when it could not be measured.
+    The router's own count is not enough: an ECO route that reported 0 violations carried 6 clock-vs-data M2 shorts, the clock nets
+    being held on their pre-ECO fixed wires (DRC-INTEG 12-05, record c72dabec9742)."""
+    out, db = Path(out).resolve(), Path(db).resolve()
+    out.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(HERE / "short_scan.py", out / "short_scan.py")
+    rep = out / "short_scan.json"
+    if rep.is_file():
+        rep.unlink()
+    cmd = ["docker", "run", "--rm", "--network", "none", "--memory=%sg" % a.mem, "--memory-swap=%sg" % a.mem, "--user", "%d:%d" % (os.getuid(), os.getgid()),
+           "-v", "%s:/db:ro" % db.parent, "-v", "%s:/out" % out, "-e", "SS_DB=/db/" + db.name, "-e", "SS_OUT=/out/short_scan.json",
+           kit.image, OR, "-python", "-no_init", "-exit", "/out/short_scan.py"]
+    p = subprocess.run(cmd, capture_output=True, text=True)
+    (out / "short_scan.log").write_text(p.stdout + p.stderr)
+    if p.returncode or not rep.is_file():
+        return {"error": "short scan rc %d (%s/short_scan.log)" % (p.returncode, out)}
+    return json.loads(rep.read_text())
+
+
+def short_markers(ss):
+    """short-scan examples in the marker form of parse_markers()"""
+    return [{"rule": "Geometry Short", "layer": e["layer"], "bbox_um": e["bbox_um"], "srcs": ["net:" + n for n in e["nets"]]} for e in ss.get("examples", [])]
 
 
 def full_check(kit, db, a):
@@ -245,11 +270,18 @@ def cmd_run(a):
     # (post_edit_drc), so without a report the check's markers are the originals
     originals = route_ms or parse_markers(seed_rpt)
     targets = list(originals)
-    res = {"seed": {"db": str(a.db), "sha": before, "route_report_markers": len(route_ms), "check_drc_markers": len(parse_markers(seed_rpt)),
+    seed_ss = None
+    if not originals:                       # a route that claims 0 markers is believed only with a clean geometry scan
+        seed_ss = short_scan(kit, seed, work / "seed_shorts", a)
+        originals = short_markers(seed_ss)
+        targets = list(originals)
+    res = {"seed": {"geometry_shorts": None if seed_ss is None else seed_ss.get("shorts", seed_ss.get("error")), "db": str(a.db), "sha": before, "route_report_markers": len(route_ms), "check_drc_markers": len(parse_markers(seed_rpt)),
                     "by_rule": totals(seed_rpt)}, "passes": []}
     print("SEED route report %d, check_drc %d %s" % (len(route_ms), len(parse_markers(seed_rpt)), totals(seed_rpt)), flush=True)
-    if not originals:
-        status, reason = "ALREADY", "seed has 0 markers"
+    if seed_ss is not None and "error" in seed_ss:
+        status, reason = "REFUSED", "SHORT-SCAN-FAILED: " + seed_ss["error"]
+    elif not originals:
+        status, reason = "ALREADY", "seed has 0 markers and 0 geometry shorts"
     elif len(originals) > MAX_MARKERS:
         status, reason = "REFUSED", "NOT-MY-CLASS"
     else:
@@ -274,17 +306,20 @@ def cmd_run(a):
             dm = re.search(r"drvs (\d+)", p["session"])
             n, drvs = len(parse_markers(new)), int(dm.group(1)) if dm else -1
             added_n, orig_left = sum(added.values()), still_there(parse_markers(new), originals)
+            ss = short_scan(kit, d / "edited.odb", d, a)
+            shorts = ss.get("shorts", -1)                  # -1 = not measured: never a pass
+            p.update(geometry_shorts=shorts, short_scan_error=ss.get("error", ""))
             p.update(drt_drvs=drvs, check_drc_markers=n, added_vs_seed=added_n, original_left=len(orig_left), by_rule=totals(new), edited=str(d / "edited.odb"))
             (d / "in.odb").unlink()
-            print("RUNG %s: drt %d, check_drc %d, added vs seed %d, original left %d | %s" % (name, drvs, n, added_n, len(orig_left), p["session"]), flush=True)
-            if drvs == 0 and added_n == 0 and not orig_left:
-                status, reason, best_db, best_n = "APPLIED", "0 route markers, 0 added at rung " + name, d / "edited.odb", 0
+            print("RUNG %s: drt %d, check_drc %d, added vs seed %d, original left %d, geometry shorts %d | %s" % (name, drvs, n, added_n, len(orig_left), shorts, p["session"]), flush=True)
+            if drvs == 0 and added_n == 0 and not orig_left and shorts == 0:
+                status, reason, best_db, best_n = "APPLIED", "0 route markers, 0 added, 0 geometry shorts at rung " + name, d / "edited.odb", 0
                 break
             drt_ms = parse_markers((d / "drt.rpt").read_text(errors="replace") if (d / "drt.rpt").is_file() else "")
-            left = drt_ms + still_there(parse_markers(new), originals) + parse_markers("".join(post_edit_drc.raw_entries(new, added)))
+            left = drt_ms + still_there(parse_markers(new), originals) + parse_markers("".join(post_edit_drc.raw_entries(new, added))) + short_markers(ss)
             if left:
                 targets = left
-            score = max(drvs, len(orig_left) + added_n)
+            score = max(drvs, len(orig_left) + added_n, shorts) if shorts >= 0 else -1
             if score >= 0 and score < best_n:
                 best_db, best_n = d / "edited.odb", score
         res["best"] = {"db": str(best_db), "markers": best_n}
