@@ -66965,3 +66965,4 @@ Defect found: BFWING wing boundary pins are on the die grid but NOT across from 
   [redirect] LEAF-FTSTRIP -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-05 08:31 PST PLATEAU-REPAIR [SMELL-WATCH -> kw43-wave-1109n, QC-DRT-TAIL, QC-INT-R3; cc COORD] 1 kit(s), report-only: slw_fe_v1 intel2 oth-ubuntu-315114-1796395409: DRT plateau at 5 violations (5 iterations < 2 % change): DRC-repair / ECO-route candidate
   [redirect] QC-DRT-TAIL -> QC-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-05 08:31 PST ALERT STUCK-STATE s81: 72 current-plan row(s) CANCELLED/SUPERSEDED with no successor for 60+ min (e.g. col_h10_r1__t1__cl95b37463__pv799da6f8, 2026-12-04 05:37)
