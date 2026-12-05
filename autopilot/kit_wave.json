@@ -38858,9 +38858,6 @@
      "id": "col3-pg-omission-33aebeb712-1201",
      "plan_sha": "33aebeb712b43bdd5c0228be4e40b5b5730a588a5e120d153a9c4e8d097cad4a",
      "items": [
-      "col_h10_r0_p1__t1__cl574cc59d__pvd7af8531",
-      "col_h10_r0_p4__t1__pvcc166a6d",
-      "col_h10_r0_p4__t1__pvd11cc58b",
       "col_h9_r0_p1__t1__pvb49c16c8",
       "col_h9_r0_p2__t1__cl0045af7b__pv622a6f97",
       "col_h9_r0_p2__t1__cl0045af7b__pv6882e5ea",
@@ -38873,7 +38870,6 @@
       "col_h9_r0_p3__t1__cl8ce97bcb__pv625eef47",
       "col_h9_r0_p3__t1__cl8ce97bcb__pvc11684b5",
       "col_h9_r0_p3__t1__cl8ce97bcb__pvd2159f4a",
-      "col_h9_r0_p4__t1__cl8ef405e8__pv89bf360c",
       "col_h9_r0_p4__t1__cl8ef405e8__pv91095415",
       "col_h9_r0_p4__t1__clcb2fbfe8__pv3544fb31",
       "col_h9_r0_p4__t1__clcb2fbfe8__pvec137455",
@@ -38881,10 +38877,6 @@
       "col_h9_r0_p5__t1__pv8995e794",
       "col_h9_r0_p5__t1__pvbca8d846",
       "col_h9_r0_p5__t1__pvc1b82625",
-      "col_h9_r0_p5__t1__pvc93af856",
-      "col_h9_r0_p5__t1__pvee6f8140",
-      "col_h9_r0_p5__t1__pvf71da13a",
-      "col_h9_r0_p5__t1__pvf731e6ec",
       "col_h9_r1__t1__cl49d7a23e__pv0a45e191",
       "col_h9_r1__t1__cl49d7a23e__pv2f96c04f",
       "col_h9_r1__t1__cl49d7a23e__pvac06e607",
@@ -39102,6 +39094,70 @@
        "audit_sha256": "80dfa6723c90eeb7f311edf809113c4352935e69020f3dec4b38ffcd96d3883a",
        "odb_sha12": "750a53bb604c",
        "visual": "S81-PUB-R5 GEOM VERDICT 12-03"
+      },
+      {
+       "item": "col_h10_r0_p4__t1__pvcc166a6d",
+       "attempt": 1,
+       "kit": "epyc8:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/col_h10_r0_p4__t1__pvcc166a6d/gen/col_h10_r0_p4__t1__pvcc166a6d",
+       "native_audit": "epyc8:/srv/opentallas-scratch2/claude/S81-COL3-PDN/audit_g2g/driver.log",
+       "audit_sha256": "9081dd8b88f05e20ce8220e340b66636e0dd9a24100a6c4c0012fd67d55d8049",
+       "visual": "S81-COL3-PDN 12-05 floorplan PDN plot (pvcc166a6d, S81-COL3-PDN/audit_g2g/pvcc166a6d.png); native 46/46 M5 rails VDD+VSS both COL3, direct M5/M6/M7-to-BTerm PASS on the exact 33aebeb712 2_floorplan.odb; COORD 12-05 release decision"
+      },
+      {
+       "item": "col_h10_r0_p4__t1__pvd11cc58b",
+       "attempt": 1,
+       "kit": "epyc8:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/col_h10_r0_p4__t1__pvd11cc58b/gen/col_h10_r0_p4__t1__pvd11cc58b",
+       "native_audit": "epyc8:/srv/opentallas-scratch2/claude/S81-COL3-PDN/audit_g2g/driver.log",
+       "audit_sha256": "9081dd8b88f05e20ce8220e340b66636e0dd9a24100a6c4c0012fd67d55d8049",
+       "visual": "S81-COL3-PDN 12-05 floorplan PDN plot (pvcc166a6d, S81-COL3-PDN/audit_g2g/pvcc166a6d.png); native 46/46 M5 rails VDD+VSS both COL3, direct M5/M6/M7-to-BTerm PASS on the exact 33aebeb712 2_floorplan.odb; COORD 12-05 release decision"
+      },
+      {
+       "item": "col_h9_r0_p5__t1__pvee6f8140",
+       "attempt": 1,
+       "kit": "epyc8:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/col_h9_r0_p5__t1__pvee6f8140/gen/col_h9_r0_p5__t1__pvee6f8140",
+       "native_audit": "epyc8:/srv/opentallas-scratch2/claude/S81-COL3-PDN/audit_g2g/driver.log",
+       "audit_sha256": "9081dd8b88f05e20ce8220e340b66636e0dd9a24100a6c4c0012fd67d55d8049",
+       "visual": "S81-COL3-PDN 12-05 floorplan PDN plot (pvcc166a6d, S81-COL3-PDN/audit_g2g/pvcc166a6d.png); native 46/46 M5 rails VDD+VSS both COL3, direct M5/M6/M7-to-BTerm PASS on the exact 33aebeb712 2_floorplan.odb; COORD 12-05 release decision"
+      },
+      {
+       "item": "col_h9_r0_p5__t1__pvf731e6ec",
+       "attempt": 1,
+       "kit": "epyc8:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/col_h9_r0_p5__t1__pvf731e6ec/gen/col_h9_r0_p5__t1__pvf731e6ec",
+       "native_audit": "epyc8:/srv/opentallas-scratch2/claude/S81-COL3-PDN/audit_g2g/driver.log",
+       "audit_sha256": "9081dd8b88f05e20ce8220e340b66636e0dd9a24100a6c4c0012fd67d55d8049",
+       "visual": "S81-COL3-PDN 12-05 floorplan PDN plot (pvcc166a6d, S81-COL3-PDN/audit_g2g/pvcc166a6d.png); native 46/46 M5 rails VDD+VSS both COL3, direct M5/M6/M7-to-BTerm PASS on the exact 33aebeb712 2_floorplan.odb; COORD 12-05 release decision"
+      },
+      {
+       "item": "col_h9_r0_p5__t1__pvc93af856",
+       "attempt": 1,
+       "kit": "epyc7:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/col_h9_r0_p5__t1__pvc93af856/gen/col_h9_r0_p5__t1__pvc93af856",
+       "native_audit": "epyc7:/srv/opentallas-scratch2/claude/S81-COL3-PDN/audit_g2g/driver.log",
+       "audit_sha256": "862257548e920355cdb80f90ebfff90fe974e9e9f46991df282ce17110370233",
+       "visual": "S81-COL3-PDN 12-05 floorplan PDN plot (pvcc166a6d, S81-COL3-PDN/audit_g2g/pvcc166a6d.png); native 46/46 M5 rails VDD+VSS both COL3, direct M5/M6/M7-to-BTerm PASS on the exact 33aebeb712 2_floorplan.odb; COORD 12-05 release decision"
+      },
+      {
+       "item": "col_h9_r0_p5__t1__pvf71da13a",
+       "attempt": 1,
+       "kit": "epyc9:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/col_h9_r0_p5__t1__pvf71da13a/gen/col_h9_r0_p5__t1__pvf71da13a",
+       "native_audit": "epyc9:/srv/opentallas-scratch2/claude/S81-COL3-PDN/audit_g2g/driver.log",
+       "audit_sha256": "caca1023c591aabafa6b8d24832f55bf61f5644e281b58c25afe09af75268f6e",
+       "visual": "S81-COL3-PDN 12-05 floorplan PDN plot (pvcc166a6d, S81-COL3-PDN/audit_g2g/pvcc166a6d.png); native 46/46 M5 rails VDD+VSS both COL3, direct M5/M6/M7-to-BTerm PASS on the exact 33aebeb712 2_floorplan.odb; COORD 12-05 release decision"
+      },
+      {
+       "item": "col_h10_r0_p1__t1__cl574cc59d__pvd7af8531",
+       "attempt": 3,
+       "kit": "epyc8:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/col_h10_r0_p1__t1__cl574cc59d__pvd7af8531/attempt_3/gen/col_h10_r0_p1__t1__cl574cc59d__pvd7af8531",
+       "static_pdn_sha256": "bb45d17b6fb2d3130fbf707783cfcf8286a8abcd180c2c55f5f7cba4fbf9e6b8",
+       "static_proof": "33aebeb712 pdn.tcl carries both COL3 macros in core_pg_M5 grid, 0 PG-CORECONN-2 skips; no 2_floorplan.odb yet; backstop = sign-off pg_connectivity check",
+       "visual": "COORD 12-05 release decision (static)"
+      },
+      {
+       "item": "col_h9_r0_p4__t1__cl8ef405e8__pv89bf360c",
+       "attempt": 4,
+       "kit": "epyc9:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/col_h9_r0_p4__t1__cl8ef405e8__pv89bf360c/attempt_4/gen/col_h9_r0_p4__t1__cl8ef405e8__pv89bf360c",
+       "static_pdn_sha256": "0835b2d859d4a7bbd71acd8cfbf7a472e74f7b29313aa4dfe917ad28d8159a37",
+       "static_proof": "33aebeb712 pdn.tcl carries both COL3 macros in core_pg_M5 grid, 0 PG-CORECONN-2 skips; no 2_floorplan.odb yet; backstop = sign-off pg_connectivity check",
+       "visual": "COORD 12-05 release decision (static)"
       }
      ]
     },
