@@ -1,0 +1,118 @@
+{
+  "row": "kv3_pv_v7",
+  "period_ps": 833,
+  "log": "epyc10:/dev/shm/CODEX-Y/v7-views/physical.log",
+  "masters": {
+    "kv3_pv_pair": {
+      "instances": 8,
+      "pins": 1670,
+      "clock_classes_restored": [
+        "s1__clk[0]"
+      ],
+      "obs_before": 10221,
+      "obs_after": 251529,
+      "layers": [
+        "M4",
+        "M5"
+      ],
+      "base_sha256": "25ada09fdd3be06646804a725d7d828bf962fdc92e2f6c5458c1f2f1d7c2fa39",
+      "out_sha256": "6216df818b34a867da5f8caec47a6a71a45486807366f62c60cfbf1976217ace"
+    },
+    "kv_cland_w1057_ew_94a44": {
+      "instances": 1,
+      "pins": 2163,
+      "clock_classes_restored": [
+        "clk",
+        "fclk"
+      ],
+      "obs_before": 7,
+      "obs_after": 45091,
+      "layers": [
+        "M4",
+        "M5"
+      ],
+      "base_sha256": "b75795be78d69f83616d1832c0bd4970d80cef1e1afc07920d4c86089463f1bd",
+      "out_sha256": "68371e714a8af1d17b4891d7c8683d4e61007127bfdb3b6123f3ed8b36cee321"
+    },
+    "kv_cland_w1057_ns_94a44": {
+      "instances": 1,
+      "pins": 2163,
+      "clock_classes_restored": [
+        "clk",
+        "fclk"
+      ],
+      "obs_before": 7,
+      "obs_after": 63109,
+      "layers": [
+        "M4",
+        "M5"
+      ],
+      "base_sha256": "8db779b5687c41a3c2bb8fafce82883787706e46df85657da45647e3230445c3",
+      "out_sha256": "787b6a73b6925d1e771981483295051a25c2011bd06d29195efe39cbaa8ea691"
+    },
+    "kv_cland_w257_ns_69586": {
+      "instances": 1,
+      "pins": 539,
+      "clock_classes_restored": [
+        "clk",
+        "fclk"
+      ],
+      "obs_before": 7,
+      "obs_after": 14776,
+      "layers": [
+        "M4",
+        "M5"
+      ],
+      "base_sha256": "0ba70d218a284c1f503199f67afdae249b825df50f18ccc0336e299050e398b1",
+      "out_sha256": "5b2490d2bbdd11c90cea481349e9d5a986895c4752ab2b96a2230afb6a22830a"
+    },
+    "kv_cland_w259_ns_fce84": {
+      "instances": 1,
+      "pins": 543,
+      "clock_classes_restored": [
+        "clk",
+        "fclk"
+      ],
+      "obs_before": 7,
+      "obs_after": 15313,
+      "layers": [
+        "M4",
+        "M5"
+      ],
+      "base_sha256": "4b25c2cf530025eeb67f8b38ad0ac76902880371f66ed19ecc8be8a06b212187",
+      "out_sha256": "b3b83d05bbab235c41ab11bcbf8ad699b8ec986bc88ab8a38b32e03c87937640"
+    },
+    "ot_qwen_tp8_pv_join_t": {
+      "instances": 2,
+      "pins": 4623,
+      "clock_classes_restored": [
+        "clk"
+      ],
+      "obs_before": 7,
+      "obs_after": 39237,
+      "layers": [
+        "M5"
+      ],
+      "base_sha256": "dd2dfba96f1989dd9381274a92e885b312b490fa7c5d7586d8796f49d0dd34a0",
+      "out_sha256": "22a1da211a7d9dadd58ee989f618a5624b6830717b2798179e392bd9d0dfe503"
+    }
+  },
+  "matched_at": "4_cts.odb with request ring spread in both cases",
+  "model": "routecut (static, max layer M8, 5 um bins)",
+  "predicted": {
+    "stock": {
+      "overflow_h": 107,
+      "overflow_v": 166,
+      "n_cuts": 0,
+      "usage": 0.196,
+      "verdict": "PASS"
+    },
+    "open": {
+      "overflow_h": 207,
+      "overflow_v": 54,
+      "n_cuts": 0,
+      "usage": 0.1745,
+      "verdict": "PASS"
+    }
+  }
+}
