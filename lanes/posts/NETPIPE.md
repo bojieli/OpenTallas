@@ -101,3 +101,4 @@
     base | post-place TT -397.36/-38006/109 | post-CTS TT -46.87/-1348.45/1, FF int hold 5.2 (n<0 0) | post-GRT TT -250.08/-22273.01/105, FF int hold 21.6 (n<0 0) | run_kit rc=6
     np   | post-place TT -138.32/-772/6 | post-CTS TT -4.62/-9.44/0, FF int hold 5.24 (n<0 0) | post-GRT TT -46.44/-310.47/2, FF int hold 14.08 (n<0 0) | run_kit rc=0
     files: epyc10:/srv/opentallas-scratch2/claude/NETPIPE/PROOF/cbn_q00__cl622f65d2/{base,np}/rep_final/ (final 4_cts.odb / 5_1_grt.odb; db sha in *.db.sha256); kit logs run_grt.log
+- 2026-12-04 17:44 PST DONE [NETPIPE] ot-push-main otpush-tolerant-swine-3100563 on tolerant-swine: rc=0 after 0 s, ended 17:44:58, log none, cmd: ot-push-main --help
