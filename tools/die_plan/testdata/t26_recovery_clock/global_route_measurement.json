@@ -1,0 +1,35 @@
+{
+  "TT": {
+    "worst_pair": [
+      "u_bound.u_u_vp_u_b0/rd_out[108]",
+      "u_bound.g_u_vp_driver_g_xqp_g_b_3_r_q[12]$_DFF_P_/D",
+      "-2.87"
+    ],
+    "rows_below_150ps": 2137,
+    "pair_dump_sha256": "33225a77783b1738fde08384609882a62fab79ed2aa2bf4e7c6fef170c193eb7",
+    "worst_target_recovery": [
+      "u_bound.u_lk_xd_u_vp_u_rr_rst_n_in_0_1/q$_DLATCH_N_/Q",
+      "u_bound.u_u_vp_u_rr.rst_n[6]$_DFF_PN0__rtap_clk_t83/RESETN",
+      "7.08"
+    ]
+  },
+  "FF": {
+    "worst_pair": [
+      "arst_n",
+      "u_bound.u_rst_in/q$_DFF_P_/D",
+      "4.99"
+    ],
+    "rows_below_150ps": 57609,
+    "pair_dump_sha256": "a0a93a59192826c1a7f819e13f68765553b48f9dc8d136c71b20e1771c0078cc"
+  },
+  "stage": "global route",
+  "rc": "global routing estimate",
+  "period_ps": 833,
+  "global_route_host": "epyc8",
+  "timing_host": "epyc9",
+  "artifact_path": "/srv/opentallas-scratch2/claude/CODEX-H2/fastroute",
+  "odb_sha256": "88d3dde85645ae2827e735e02b966d6fc3c058fe03e12e1098e6c35b19de5fc1",
+  "wire_um": 10235006,
+  "routed_nets": 271124,
+  "global_overflow": 27829
+}
