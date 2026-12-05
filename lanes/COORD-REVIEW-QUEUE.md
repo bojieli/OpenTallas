@@ -67939,3 +67939,4 @@ Fleet-tool incident: the deployed ot-run --cancel exact-unit command stopped the
 Standard-flow bank: OT_RESERVED_SITES kind=landing_ring_bank rects=2 area_um2=3256.692.
 Declaration arm: elaborated design JSON present; TYPE-DEFINES: 4 define-variant elab(s) started alongside the base elab (3 parallel; OT_BIND_ELAB_JOBS). VP body arm: elaborated design JSON present; bind: TREE-PRECHECK LIST TREE-PRECHECK 0 warning(s) in 44.9 s (report only).
 Source and physical evidence under epyc9:/srv/opentallas-scratch2/claude/CODEX-B3/. Detailed-route and final-ODB measurements pending.
+- 2026-12-05 09:39 PST DIED [CODEX-Z] ot-run oth-ubuntu-432512-1796492285 on outgoing-giraffe: rc=1 after 60 s, ended 17:39:00, log none, cmd: --strict-host --hosts epyc8 --no-spill --mem 12 --threads 1 --disk 1 --dir /dev/shm/CODEX-Z/street -- python3 -I price.py | class=NO-LOG cause=rc 1 after 60 s: no log at none (the job named no log; stdout/stderr were not files)
