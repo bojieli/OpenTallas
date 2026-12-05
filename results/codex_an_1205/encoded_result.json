@@ -1,0 +1,98 @@
+{
+  "host": "epyc10",
+  "directory": "/srv/opentallas-scratch2/claude/CODEX-AN",
+  "odb_sha256": "5680a6cb227d7d1cb575e425e204cb31ff83a90e090c0020dbb0ed36ef497b34",
+  "seed_odb_sha256": "68815b07d435a0ad938127d6d1769a9d23100c9a30303b4229a0d02ad4d34a11",
+  "odb_scan": {
+    "schema": "opentallas.odb_short_scan.v1",
+    "shapes": 22118204,
+    "shorts": 0,
+    "short_pairs": 0,
+    "macro_overlaps": 9328,
+    "per_layer": {
+      "M2": {
+        "shapes": 1284183,
+        "net": 0,
+        "macro": 0
+      },
+      "M3": {
+        "shapes": 1444516,
+        "net": 0,
+        "macro": 0
+      },
+      "M1": {
+        "shapes": 275230,
+        "net": 0,
+        "macro": 0
+      },
+      "V1": {
+        "shapes": 16124502,
+        "net": 0,
+        "macro": 0
+      },
+      "V2": {
+        "shapes": 946653,
+        "net": 0,
+        "macro": 0
+      },
+      "M4": {
+        "shapes": 623405,
+        "net": 0,
+        "macro": 8910
+      },
+      "V3": {
+        "shapes": 406438,
+        "net": 0,
+        "macro": 0
+      },
+      "M5": {
+        "shapes": 351876,
+        "net": 0,
+        "macro": 418
+      },
+      "V4": {
+        "shapes": 349018,
+        "net": 0,
+        "macro": 0
+      },
+      "M6": {
+        "shapes": 123018,
+        "net": 0,
+        "macro": 0
+      },
+      "M7": {
+        "shapes": 35277,
+        "net": 0,
+        "macro": 0
+      },
+      "V6": {
+        "shapes": 23452,
+        "net": 0,
+        "macro": 0
+      },
+      "V5": {
+        "shapes": 130600,
+        "net": 0,
+        "macro": 0
+      },
+      "RVTN": {
+        "shapes": 18,
+        "net": 0,
+        "macro": 0
+      },
+      "RVTP": {
+        "shapes": 18,
+        "net": 0,
+        "macro": 0
+      }
+    }
+  },
+  "scan_report_sha256": "0e020a2d5ce3588df14a25e0a8b16c3607d7c59e60d3dff97de782e91bb7e173",
+  "def_comparison": {
+    "net": "clknet_leaf_3_ck_de",
+    "seed_other": "4658af58f44218bc0deb70d5487e51c8eb6a3a4fa1c6576d81480499bdb31f4a",
+    "repaired_other": "4658af58f44218bc0deb70d5487e51c8eb6a3a4fa1c6576d81480499bdb31f4a",
+    "seed_net": "9875159b88c2a3a885ecb71102e1556c86aa73dd4f177707272771921c33e000",
+    "repaired_net": "ef0c95c774310fe5af121ccc586fcc8c60d41c34f43bb8429019bb1f2eff3412"
+  }
+}
