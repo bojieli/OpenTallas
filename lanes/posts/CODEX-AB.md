@@ -7,3 +7,7 @@
 - 2026-12-05T10:17:56-08:00 Replay status. Full p5 Completing 30% with 119082 violations.. r2 4_2_tapbal_grt.log | p2 3_5_place_dp.tmp.log | p3 3_3_place_gp.tmp.log.
 - 2026-12-05T10:48:00-08:00 Replay status. Full p5 Completing 50% with 223075 violations.. r2 4_2_tapbal_grt.log | p2 4_1_cts.tmp.log | p3 3_5_place_dp.tmp.log.
 - 2026-12-05T11:18:04-08:00 Replay status. Full p5 Completing 60% with 233371 violations.. r2 4_2_tapbal_grt.log | p2 4_1_cts.tmp.log | p3 4_1_cts.tmp.log.
+- 2026-12-05T11:48:08-08:00 Replay status. Full p5 Completing 70% with 256492 violations.. r2 4_2_tapbal_grt.log | p2 4_1_cts.tmp.log | p3 4_1_cts.tmp.log.
+- 2026-12-05T12:18:12-08:00 Replay status. Full p5 Completing 80% with 271580 violations.. r2 4_2_tapbal_grt.log | p2 4_2_tapbal_grt.log | p3 4_1_cts.tmp.log.
+- 2026-12-05T12:48:16-08:00 Replay status. Full p5 Completing 90% with 292412 violations.. r2 5_1_grt.tmp.log | p2 4_2_tapbal_grt.log | p3 4_1_cts.tmp.log.
+- 2026-12-05T13:18:20-08:00 Replay status. Full p5 [INFO DRT-0195] Start 1st optimization iteration.. r2 5_1_grt.tmp.log | p2 4_2_tapbal_grt.log | p3 4_2_tapbal_grt.log.
