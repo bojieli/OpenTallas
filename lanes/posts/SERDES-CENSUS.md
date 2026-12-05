@@ -1,0 +1,1 @@
+- 2026-12-05 08:19 PST DONE [SERDES-CENSUS] ot-run oth-ubuntu-316214-1796487325 on loved-redfish: rc=0 after 264 s, ended 16:19:44, log /srv/opentallas-scratch2/claude/CLK-REBAL/census/serdes__t1__clfe1f0815/otrun.log, cmd: --mem 32 --threads 4 --hosts loved-redfish --dir /srv/opentallas-scratch2/claude/CLK-REBAL -- bash /srv/opentallas-scratch2/claude/CLK-REBAL
