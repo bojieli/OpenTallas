@@ -1,5 +1,4 @@
 time	host	lane	mode	targets	rc	waited_s	timeout	ended
-2026-11-28 01:01:39	viable-ram	HEAD-PROBE-R3	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w12_1126/private/HEAD-PROBE-R3/hd_st_n4_1128003833/gen/hd_st_n4:cts	0	482	no	-
 2026-11-28 21:27:28	tolerant-swine	-	pid	1123640	2	0	no	-
 2026-11-28 21:27:28	tolerant-swine	-	pid	999999999	66	0	no	-
 2026-11-28 21:27:28	tolerant-swine	-	status	oth-abc	3	0	no	-
@@ -6485,6 +6484,14 @@ time	host	lane	mode	targets	rc	waited_s	timeout	ended
 2026-12-05 00:52:16	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/0b299b0993/private/S81-SERDES/serdes__t4_1201122442/gen/serdes__t4:grt	124	1800	yes	-
 2026-12-05 00:58:28	outgoing-giraffe	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/formg2e_colproof/private/S81-COLROUTE-HOPS/col_h9_r1__t1__cl49d7a23e__pv0a45e191_1201172019/gen/col_h9_r1__t1__cl49d7a23e__pv0a45e191:route	124	1812	yes	-
 2026-12-05 00:59:19	tolerant-swine	QC-FIX	kit	/srv/opentallas-scratch2/claude/QC-FIX/SLECTL/full_1203/gen/sle_ctl__cla4f6f12f:route	124	1845	yes	-
+2026-12-05 01:01:30	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/0b299b0993/private/S81-SERDES/serdes__t2_1201122132/gen/serdes__t2:grt	124	1800	yes	-
+2026-12-05 01:11:11	tolerant-swine	S81-G2G-R4	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/485bc8164f/private/S81-NNFD-R3/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97_1203072546/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97:route	124	1810	yes	-
+2026-12-05 01:13:54	tolerant-swine	S81-G2G-R4	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/485bc8164f/private/S81-NNFD-R3/col_h10_r0_p1__t1__cl574cc59d__pvd7af8531_1203072433/gen/col_h10_r0_p1__t1__cl574cc59d__pvd7af8531:grt	124	1812	yes	-
+2026-12-05 01:14:21	tolerant-swine	HEAD-WEST	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w14a_1130/private/HEAD-WEST/hd_lep0N_w_1204183458/gen/hd_lep0N_w:grt	124	1846	yes	-
+2026-12-05 01:19:30	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002o_1204/private/AUTOLOOP/cbn_q00__cl622f65d2_i0_d176d28d/gen/cbn_q00__cl622f65d2:route	124	1816	yes	-
+2026-12-05 01:21:11	tolerant-swine	-	kit	/srv/opentallas-scratch3/claude/QC-PUB-R6/coll_v4_route_1203/gen/coll_core:cts	124	1818	yes	-
+2026-12-05 01:22:17	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/0b299b0993/private/S81-SERDES/serdes__t4_1201122442/gen/serdes__t4:grt	124	1800	yes	-
+2026-12-05 01:23:15	tolerant-swine	S81-G2G-R4	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/485bc8164f/private/S81-NNFD-R3/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97_1203072546/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97:route	1	724	no	-
 2026-12-05 01:28:38	outgoing-giraffe	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/formg2e_colproof/private/S81-COLROUTE-HOPS/col_h9_r1__t1__cl49d7a23e__pv0a45e191_1201172019/gen/col_h9_r1__t1__cl49d7a23e__pv0a45e191:route	124	1810	yes	-
 2026-12-05 01:58:48	outgoing-giraffe	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/formg2e_colproof/private/S81-COLROUTE-HOPS/col_h9_r1__t1__cl49d7a23e__pv0a45e191_1201172019/gen/col_h9_r1__t1__cl49d7a23e__pv0a45e191:route	124	1810	yes	-
 2026-12-05 02:28:57	outgoing-giraffe	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/formg2e_colproof/private/S81-COLROUTE-HOPS/col_h9_r1__t1__cl49d7a23e__pv0a45e191_1201172019/gen/col_h9_r1__t1__cl49d7a23e__pv0a45e191:route	124	1809	yes	-
@@ -6500,3 +6507,4 @@ time	host	lane	mode	targets	rc	waited_s	timeout	ended
 2026-12-05 07:30:25	outgoing-giraffe	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/formg2e_colproof/private/S81-COLROUTE-HOPS/col_h9_r1__t1__cl49d7a23e__pv0a45e191_1201172019/gen/col_h9_r1__t1__cl49d7a23e__pv0a45e191:route	124	1809	yes	-
 2026-12-05 08:00:34	outgoing-giraffe	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/formg2e_colproof/private/S81-COLROUTE-HOPS/col_h9_r1__t1__cl49d7a23e__pv0a45e191_1201172019/gen/col_h9_r1__t1__cl49d7a23e__pv0a45e191:route	124	1808	yes	-
 2026-12-05 08:30:43	outgoing-giraffe	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/formg2e_colproof/private/S81-COLROUTE-HOPS/col_h9_r1__t1__cl49d7a23e__pv0a45e191_1201172019/gen/col_h9_r1__t1__cl49d7a23e__pv0a45e191:route	124	1809	yes	-
+2026-12-05 09:00:53	outgoing-giraffe	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/formg2e_colproof/private/S81-COLROUTE-HOPS/col_h9_r1__t1__cl49d7a23e__pv0a45e191_1201172019/gen/col_h9_r1__t1__cl49d7a23e__pv0a45e191:route	124	1810	yes	-
