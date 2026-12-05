@@ -1,0 +1,42 @@
+{
+  "host": "epyc13",
+  "arm": "/srv/opentallas-scratch2/claude/CODEX-H2/resetpad",
+  "stage": "global route, estimated RC",
+  "period_ps": 833,
+  "constraints": "same nominal sign-off Tcl and per-port overlays as incremental_global_route.json",
+  "physical_edit": "second HB4 in series at reset input flop D",
+  "corner": {
+    "tt": {
+      "worst_pair": [
+        "u_bound.u_u_vp_u_wv.genblk1.g_line.line[38]$_DFF_PN0_/QN",
+        "u_bound.g_u_vp_driver_hw_d_q[104]$_DFF_P_/D",
+        "-25.712543"
+      ],
+      "vclk_ps": 445.470372,
+      "samples": 5087,
+      "pair_report_sha256": "91ac6be22000fe3a1706dd916f02cd2273c892d6acae0eee4e59c2b5f8b1f168",
+      "session_sha256": "60da0fe22eb0d1d056f31ce8a07a29c13ee1133a4e72d6202a006ab06f9f6318"
+    },
+    "ff": {
+      "worst_pair": [
+        "u_bound.g_u_vp_driver_g_sr_wd1_r_q[9]$_DFF_P_/QN",
+        "u_bound.u_u_vp_u_b1/wd_in[9]",
+        "2.141704"
+      ],
+      "vclk_ps": 346.137854,
+      "samples": 5087,
+      "pair_report_sha256": "0ab7fa36f83b92c40154bcf4f0622ceb3b5697e08da02e394134c925cbda78ec",
+      "session_sha256": "c88899cb395e84de5e88aa04136e6128c6a53f96e9d84d56d0c7d8e5b9747f4b",
+      "reset_pair": [
+        "arst_n",
+        "u_bound.u_rst_in/q$_DFF_P_/D",
+        "30.152575"
+      ]
+    }
+  },
+  "nets": 271125,
+  "wirelength_um": 10398972,
+  "pg_bound": 783770,
+  "pg_open": 0,
+  "max_placement_displacement_um": 0.3
+}
