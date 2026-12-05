@@ -1,0 +1,3 @@
+Warning: DEF UNITS does not match reader DBU (DEF UNITS is 1000 and corresponds to a DBU of 0.001, but reader DBU is set to 0.00025) (line=5, cell=, file=parent.def)
+ERROR: RuntimeError: cells with neither GDS nor allow_empty: ['ot_sram_1r1w2c_64x546_m1', 'ot_sram_1r1w_32x546_m1']
+  /tool/merged_gds_drc_pya.py:169

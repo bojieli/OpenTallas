@@ -57,3 +57,20 @@ def test_published_table_has_one_entry_per_ledger_pass():
             assert tsv["coverage"] == "UNKNOWN"
         else:
             assert tsv["coverage"] == ("NON_ROM_EMPTY" if empty - rom else "ROM_ONLY_EMPTY" if rom else "NO_EMPTY")
+
+
+def test_first_affected_family_regenerated_stream():
+    import json
+    from pathlib import Path
+
+    root = Path(__file__).parent
+    rows = json.loads((root / "hierarchy.json").read_text())
+    first = next(row for row in rows if row["empty_non_rom"])
+    assert first["row"] == 20
+    stream = root / "strict-family" / "row20" / "merged"
+    cells = json.loads((stream / "parent_cells.json").read_bytes())
+    assert cells["missing"] == first["empty_non_rom"]
+    assert not cells["empty_allowed"]
+    assert set(cells["filled"]) == set(first["parent_instances"]) - set(cells["missing"])
+    assert json.loads((stream / "run_meta.json").read_bytes())["parent_def_sha256"] == first["parent_def_sha256"]
+    assert json.loads((stream / "verdict.json").read_bytes())["verdict"] == "ERROR"

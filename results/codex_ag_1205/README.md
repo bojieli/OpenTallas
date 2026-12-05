@@ -31,6 +31,15 @@ The [replacement feasibility experiment](replacement-sram/) implements each comp
 
 The [strict native row 20 replay](strict-family/row20/merged/parent_cells.json) used both regenerated SRAM LEFs, the raw signed parent DEF and the signed decoder-channel DEF. KLayout regenerated and placed the decoder channel, whose GDS sidecar records 1,069 pin shapes converted to drawing geometry and zero empty cells. With an empty allowance, the parent stream builder named both SRAM masters as missing. The native verdict is ERROR before deck measurement. The record supplies no merged DRC marker count.
 
+The [FRONT3 replay](strict-family/front3/merged/parent_cells.json) reused the regenerated channel GDS. The three bound macro views match between the two parents. FRONT3 also stopped on the same two SRAM cells before deck execution.
+
+| Signed routed block at 833 ps | Archived TT setup | Archived FF hold | Router DRC | Fresh final-ODB diagnostic |
+|---|---:|---:|---:|---:|
+| S81 decoder, row 20 | +14.15 ps | −76.34 ps | 0 | 1,396 |
+| S81 decoder FRONT3, row 25 | +11.53 ps | −69.42 ps | 0 | 1,344 |
+
+The hash-verified sign-off record sources row 20's router count to `5_2_route.json`. The raw metrics file was unavailable. For FRONT3, the raw router file and signed record agree. Both internal-only FF hold censuses show 0 ps and both full FF checks record FAIL. The [diagnostic measurements](family-diagnostics.json) include the per-type counts, report hashes and signed-source bindings. The standalone diagnostic has no effect on the router count or on acceptance.
+
 ## Reproduction
 
 Run `inventory.py --lane LANE --archive MERGED_DRC --out OUTPUT` under fleet admission. The lane root contains the ledger, the two signed-export manifests from [primary records](primary-records/), staged exported sources under `export/`, and full-digest ODB-only inventories under `instances/`. The archive contains `rec/`, `out/drc/` and `out/cores/`. The lane's additional authenticated station-tail core is under `extra-core/`. Optional `--prepare` caches routed DEF component counts and full uncompressed digests. The classifier validates the DEF COMPONENTS count and includes the remainder of the DEF in the digest. For ODB-only sources, `odb_instances.py` verifies the signed digest before OpenROAD reads the placed block instances. Run `pytest -q results/codex_ag_1205/test_inventory.py` from the worktree to check membership, evidence classification and parser behavior.

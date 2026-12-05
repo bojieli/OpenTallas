@@ -1,0 +1,48 @@
+[
+  {
+    "row": 20,
+    "design": "ot_s81_kp4_dec_lp_core",
+    "odb_sha256": "54eccc634c3f695b377ababf48e5dbd5b5d352418b65ab06c8b8f66f2ee8cd7d",
+    "signoff_sha256": "3c97e0c7318777487c8cf0eefe4ed4143132e440aff5e4365e2db7a54426f4e4",
+    "period_ps": 833.0,
+    "archived_tt_setup_ps": 14.15,
+    "archived_ff_hold_ps": -76.34,
+    "internal_ff_hold_ps": 0.0,
+    "archived_ff_gate": "FAIL",
+    "router_drc": 0,
+    "router_source": "/srv/opentallas-scratch2/claude/fam-s81-serdes-build/dec_j6c/work/orfs/logs/asap7/opentallas_ot_s81_kp4_dec_lp_core_asap7_ref_dec_j6c/base/5_2_route.json",
+    "router_metrics_sha256": null,
+    "fresh_diagnostic": 1396,
+    "fresh_types": {
+      "Metal Spacing": 198,
+      "Lef58EolKeepOut": 848,
+      "Corner Spacing": 154,
+      "Min Width": 40,
+      "Lef58SpacingEndOfLine": 156
+    },
+    "fresh_report_sha256": "734cf6c8edb520ba1e2871aa92a94a16e069f21f6b839fed569373c598206261"
+  },
+  {
+    "row": 25,
+    "design": "ot_s81_kp4_dec_lp_core_front3",
+    "odb_sha256": "ad1d562422d253f83fa21c41a871a4fe112a2d7ff3959e3a61df301ecffd46cd",
+    "signoff_sha256": "10d308ba46b298775928f491621dcf6ac264c6fb3efb993fa3dd57d847892192",
+    "period_ps": 833.0,
+    "archived_tt_setup_ps": 11.53,
+    "archived_ff_hold_ps": -69.42,
+    "internal_ff_hold_ps": 0.0,
+    "archived_ff_gate": "FAIL",
+    "router_drc": 0,
+    "router_source": "/srv/opentallas-scratch2/claude/fam-s81-serdes-r7/build/decf3_r7a/work/orfs/logs/asap7/opentallas_ot_s81_kp4_dec_lp_core_front3_asap7_ref_decf3_r7a/base/5_2_route.json",
+    "router_metrics_sha256": "532cd24c7c153ed654898746231c2117d34319d1ff9b11da0756522b6362761b",
+    "fresh_diagnostic": 1344,
+    "fresh_types": {
+      "Metal Spacing": 185,
+      "Lef58EolKeepOut": 809,
+      "Corner Spacing": 180,
+      "Lef58SpacingEndOfLine": 141,
+      "Min Width": 29
+    },
+    "fresh_report_sha256": "021d9a0526d03c4fb427a24fe6fca7136f0fa95bbdc6638f79bbc57500b0ba6f"
+  }
+]
