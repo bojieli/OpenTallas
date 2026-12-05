@@ -1,0 +1,244 @@
+{
+  "parent_odb_sha256": "9f815318ca06e8a64445f19dea06c6f19bfd31ffecbc26ed761728bf34d75681",
+  "parent_signoff_sha256": "96fee7704ed7950605e044c12ac1c9a6da572fd4d8c52522d08cf9f18e167424",
+  "period_ps": 833,
+  "corners": {
+    "FF": {
+      "paths": {
+        "DATA0": {
+          "slack_ps": 17.686657,
+          "start": "u_bound.u_ist_x_su_c_i__u_lane0_0_2/q[30]$_DFF_P_/QN",
+          "end": "u_bound.u_lane0/u_u_lrly0.c_wrom[30]$_DFF_P_/D"
+        },
+        "DATA1": {
+          "slack_ps": 40.406593,
+          "start": "u_bound.u_ist_x_su_c_p1_i__u_lane1_3_2/q[546]$_DFF_P_/QN",
+          "end": "u_bound.u_lane1/u_u_lrly1.u_pa.q[37]$_DFF_P_/D"
+        },
+        "DATA2": {
+          "slack_ps": 178.491638,
+          "start": "u_bound.u_ist_x_su_c_p1_i__u_lane2_1_2/q[218]$_DFF_P_/QN",
+          "end": "u_bound.u_lane2/u_u_lrly2.u_pa.q[157]$_DFF_P_/D"
+        },
+        "DATA3": {
+          "slack_ps": 144.156082,
+          "start": "u_bound.u_ist_x_su_c_p1_i__u_lane3_0_2/q[738]$_DFF_P_/QN",
+          "end": "u_bound.u_lane3/u_u_lrly3.u_pa.q[5]$_DFF_P_/D"
+        },
+        "INTERNAL": {
+          "slack_ps": 4.046971,
+          "start": "u_bound.u_lane3/u_u_rsq3.u_rsq.g_nr[1].g_h.d_h.genblk1.g_line.line[291]$_DFF_P_/QN",
+          "end": "u_bound.u_lane3/u_u_rsq3.u_rsq.g_nr[1].g_h.d_h.genblk1.g_line.line[323]$_DFF_P_/D"
+        }
+      },
+      "registers": 190111,
+      "log_sha256": "12f208b1f19e6f7dc5bafc5c883d96e5395190cdacf88b3b4fcd4bb054a36b26",
+      "unmatched_forwarded_clock_spef_warnings": 382
+    },
+    "TT": {
+      "paths": {
+        "DATA0": {
+          "slack_ps": 521.724304,
+          "start": "u_bound.u_ist_x_su_c_p1_i__u_lane0_2_2/q[515]$_DFF_P_/QN",
+          "end": "u_bound.u_lane0/u_u_lrly0.u_pa.q[38]$_DFF_P_/D"
+        },
+        "DATA1": {
+          "slack_ps": 490.964661,
+          "start": "u_bound.u_ist_x_su_c_i__u_lane1_1_2/q[89]$_DFF_P_/QN",
+          "end": "u_bound.u_lane1/u_u_lrly1.c_wrom[89]$_DFF_P_/D"
+        },
+        "DATA2": {
+          "slack_ps": 309.296875,
+          "start": "u_bound.u_ist_x_su_c_i__u_lane2_2_2/q[747]$_DFF_P_/QN",
+          "end": "u_bound.u_lane2/u_u_lrly2.u_pd.q[48]$_DFF_P_/D"
+        },
+        "DATA3": {
+          "slack_ps": 279.57193,
+          "start": "u_bound.u_ist_x_su_c_i__u_lane3_3_2/q[471]$_DFF_P_/QN",
+          "end": "u_bound.u_lane3/u_u_lrly3.u_bd.q[215]$_DFF_P_/D"
+        },
+        "INTERNAL": {
+          "slack_ps": 8.765988,
+          "start": "u_bound.u_lane2/u_u_head2.u_h.u_lane.md_y[5]$_DFF_P_/QN",
+          "end": "u_bound.u_lane2/u_u_head2.u_h.u_lane.u_md.u.s1_rows[215]$_DFF_P_/D"
+        }
+      },
+      "registers": 190111,
+      "log_sha256": "7c8b829921e664c6192d0805b38e6786dcfdee3fa842d0c81b23494cc22c0fab",
+      "unmatched_forwarded_clock_spef_warnings": 382
+    }
+  },
+  "child_odb_bindings": {
+    "u_bound.u_lane0": {
+      "instance": "u_bound.u_lane0",
+      "master": "qfd_qc_su_lane_w_l0",
+      "odb_sha256": "73345c358712c6c67eb3cc37389d66231b639837f62aaba64fdf27b876e757bc",
+      "signoff_sha256": "5714b9251e1554bbb04d7109154074055405ccb12c0758a93c28fb4ecbd443bc",
+      "netlist_sha256": "798bd92038c12f1b2ab36884a2e737cce2b7157a3527ce0ee074ad6b12af49ec",
+      "spef_sha256": "162ab4fd08b3df9d6bf21dc630cd9735c34259b779228f84a44a5cfa7963a440",
+      "view_provenance_path": "physical/die_plan/qwen_compute/qcviews_1111/views/qfd_qc_su_lane_w_l0/provenance.json",
+      "view_provenance_sha256": "7e93337e7d505b1ab644a0c1f1322aaed7d11f720a48f271d7a5b804f24f1348",
+      "published_liberty_sha256": {
+        "tt": "a56f64fa5f1b60f745b88cc1573a732becd914750613bd306037b884703d8078",
+        "ff": "6fb8d836798908cb7519263efd019ecb33b65856e99d36ad8ae29e9a3084aac3"
+      },
+      "legacy_parent_liberty_sha256": {
+        "tt": "a56f64fa5f1b60f745b88cc1573a732becd914750613bd306037b884703d8078",
+        "ff": "5cea2ba514bd47aa87e1ac3ba0450313cc94771c7748339ee62a1779e2c4e823"
+      },
+      "legacy_parent_liberty_matches": {
+        "tt": true,
+        "ff": false
+      }
+    },
+    "u_bound.u_lane1": {
+      "instance": "u_bound.u_lane1",
+      "master": "qfd_qc_su_lane_w_l1",
+      "odb_sha256": "bcadfa7b9d3c0c758397f2d89263200e4797a9140a98542a29101556ac10748b",
+      "signoff_sha256": "03304c118ca1ae0fca0dfd67bfea06b395d95aab8778180243f98870c39c53b3",
+      "netlist_sha256": "b8b5c3752775dfe4a70603ada307bc7e66fdae4559488068e6f4312ffde6ecbf",
+      "spef_sha256": "036dfdc92e54142d14e7b4c206ef45835a379dadf337d3c760f98fb395c18a61",
+      "view_provenance_path": "physical/die_plan/qwen_compute/qcviews_1111/views/qfd_qc_su_lane_w_l1/provenance.json",
+      "view_provenance_sha256": "31d6e11bc38445cb365f2f9818b07d58397cfe6dceb8e96d8d40501801bf3616",
+      "published_liberty_sha256": {
+        "tt": "38aedbdff18c7a57a01d3c1a624faaf246fa08e4d9797a1456f9da6731041b54",
+        "ff": "a10752df86223cf3874dbd2474266e6291d40e94dc0bd67341c98fbb9ae68cd5"
+      },
+      "legacy_parent_liberty_sha256": {
+        "tt": "38aedbdff18c7a57a01d3c1a624faaf246fa08e4d9797a1456f9da6731041b54",
+        "ff": "02d81208a6320df37fdc3b1171cbbf9dc8809ce1cf34371072f3339e6b1321a4"
+      },
+      "legacy_parent_liberty_matches": {
+        "tt": true,
+        "ff": false
+      }
+    },
+    "u_bound.u_lane2": {
+      "instance": "u_bound.u_lane2",
+      "master": "qfd_qc_su_lane_w_l2",
+      "odb_sha256": "913431e201e88bb5e4c3d46f17ee14a691fdeebd9e5759c61d55daa09db4f034",
+      "signoff_sha256": "cea30b08a30d209f6f84947380db22a6397efbde8decf17d6f9108b1e206983c",
+      "netlist_sha256": "f873553956fcf9455ef7f0021015e85a711ebe3de51c3a974f0091a3dd140a96",
+      "spef_sha256": "5caf8504e5b72b70662ab431cfbe60c2ce09e699c34b418f18c36ab2f3ba5546",
+      "view_provenance_path": "physical/die_plan/qwen_compute/qcviews_1111/views/qfd_qc_su_lane_w_l2/provenance.json",
+      "view_provenance_sha256": "556ec5eabf5b2094934f9adfdf4eaf60e262b3feae9cb9a5f2a419fcd1443850",
+      "published_liberty_sha256": {
+        "tt": "1ef7dde491dbe1bdf3320c60568f13d5001e089f6c34e4e698b9d7324c9d235e",
+        "ff": "eabd7a82a7e35a7067de0eeec8ac50b6f1ba429c5b6e383957766325b638cbe1"
+      },
+      "legacy_parent_liberty_sha256": {
+        "tt": "1ef7dde491dbe1bdf3320c60568f13d5001e089f6c34e4e698b9d7324c9d235e",
+        "ff": "d25be3613b2621c03aab30fe78d81ee3bd141fb287c849a20d949234c8279b14"
+      },
+      "legacy_parent_liberty_matches": {
+        "tt": true,
+        "ff": false
+      }
+    },
+    "u_bound.u_lane3": {
+      "instance": "u_bound.u_lane3",
+      "master": "qfd_qc_su_lane_w_l3",
+      "odb_sha256": "ba4c386c8bf2a1cb8e5a5e6a20ea56325567cb8f171956ef00dafb4f85ff4405",
+      "signoff_sha256": "de41d1a93219df9aa7099610f4fe998e868d39ab2e5c197b333255b7181245bd",
+      "netlist_sha256": "6d9d54a0b96c7efbacec1510610fa98579c4e23b145ffa53c736d451bb9a5c76",
+      "spef_sha256": "07a065bd7e4ea8691450583693475cb8bff89decc8739e79bb650a0ba496877f",
+      "view_provenance_path": "physical/die_plan/qwen_compute/qcviews_1111/views/qfd_qc_su_lane_w_l3/provenance.json",
+      "view_provenance_sha256": "64a5888813fb1209c6ea984d06b7c9fd4f923a4ab277c4d9fb64306b888b88e9",
+      "published_liberty_sha256": {
+        "tt": "3fa7ef8335580ba4fc8fa52f8547d03680d80c609feb45f1e31c21401aebacab",
+        "ff": "2e930ab16cec826b6db8d67053a4a0b6e4006c38220ed128bd668c0738777812"
+      },
+      "legacy_parent_liberty_sha256": {
+        "tt": "3fa7ef8335580ba4fc8fa52f8547d03680d80c609feb45f1e31c21401aebacab",
+        "ff": "664bba73397b906c7a898e693b6bbfff5509d88a69984c95f9d295e87886b066"
+      },
+      "legacy_parent_liberty_matches": {
+        "tt": true,
+        "ff": false
+      }
+    }
+  },
+  "geometry": [
+    {
+      "master": "qfd_qc_su_lane_w_l0",
+      "pins": 1064,
+      "rectangles": 1064,
+      "missing": 0,
+      "extra": 0,
+      "missing_examples": [],
+      "extra_examples": []
+    },
+    {
+      "master": "qfd_qc_su_lane_w_l1",
+      "pins": 1010,
+      "rectangles": 1010,
+      "missing": 0,
+      "extra": 0,
+      "missing_examples": [],
+      "extra_examples": []
+    },
+    {
+      "master": "qfd_qc_su_lane_w_l2",
+      "pins": 1010,
+      "rectangles": 1010,
+      "missing": 0,
+      "extra": 0,
+      "missing_examples": [],
+      "extra_examples": []
+    },
+    {
+      "master": "qfd_qc_su_lane_w_l3",
+      "pins": 1010,
+      "rectangles": 1010,
+      "missing": 0,
+      "extra": 0,
+      "missing_examples": [],
+      "extra_examples": []
+    }
+  ],
+  "stitch": {
+    "modules": {
+      "qfd_qc_su_lane_w_l0": {
+        "core_nets": 279143,
+        "port_nets": 1064,
+        "c_scale": 1.0,
+        "r_scale": 1.0,
+        "port_nets_kept_in_core": 0
+      },
+      "qfd_qc_su_lane_w_l1": {
+        "core_nets": 278303,
+        "port_nets": 1010,
+        "c_scale": 1.0,
+        "r_scale": 1.0,
+        "port_nets_kept_in_core": 0
+      },
+      "qfd_qc_su_lane_w_l2": {
+        "core_nets": 279866,
+        "port_nets": 1010,
+        "c_scale": 1.0,
+        "r_scale": 1.0,
+        "port_nets_kept_in_core": 0
+      },
+      "qfd_qc_su_lane_w_l3": {
+        "core_nets": 274269,
+        "port_nets": 1010,
+        "c_scale": 1.0,
+        "r_scale": 1.0,
+        "port_nets_kept_in_core": 0
+      }
+    },
+    "nets": 4094,
+    "skipped_multi_top": [],
+    "merged_die_nets": 4094
+  },
+  "router_json": "parent_router.json",
+  "router_drc": 0,
+  "fresh_parent_drc_prior": {
+    "count": 521,
+    "branch": "claude/codex-af-1205",
+    "commit": "b54a3b4ccc",
+    "source": "results/codex_af_1205/qc_parent_receipt.json"
+  },
+  "same_odb_fresh_rerun": "RUNNING",
+  "equivalence": "PENDING"
+}
