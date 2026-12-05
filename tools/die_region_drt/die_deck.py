@@ -20,10 +20,16 @@ GDS = {'M1': 19, 'M2': 20, 'M3': 30, 'M4': 40, 'M5': 50, 'M6': 60, 'M7': 70, 'M8
        'V1': 21, 'V2': 25, 'V3': 35, 'V4': 45, 'V5': 55, 'V6': 65, 'V7': 75, 'V8': 85}
 SECTIONS = ('M4', 'V4', 'M5', 'V5', 'M6', 'V6', 'M7', 'V7', 'M8', 'V8', 'M9', 'V3')
 AWK = ('{sub(/\\r$/, "")}\n'
+       # HEAD-PDN 12-05: the platform deck checks the upper-metal width of V5 / V7 along the wrong axis (M6 / M8 are
+       # horizontal, like M4 whose rule V3.M4.AUX.2 uses angle 0): it flags every width-matched via inside a wire.
+       '/output\\("V(5\\.M6|7\\.M8)\\.AUX\\.2"/ {if (!sub(/with_angle\\(90\\)/, "with_angle(0)")) {print "AUX2 anchor moved" > "/dev/stderr"; bad=1; exit 7}}\n'
        '/^info\\("DRC section"\\)/ {print; drc=1; keep=0; next}\n'
        'drc && /^###/ {keep = ($2 ~ /^(%s)$/); if (keep) print; next}\n'
        '!drc || keep {print}\n'
-       'END {print "</text>"; print "</klayout-macro>"}\n' % '|'.join(SECTIONS))
+       'END {if (bad) exit 7; print "</text>"; print "</klayout-macro>"}\n' % '|'.join(SECTIONS))
+
+
+DECK_PATCHES = 'V5.M6.AUX.2 / V7.M8.AUX.2 edge angle 90 -> 0 (horizontal upper metal)'
 
 
 def export():
@@ -100,7 +106,7 @@ def run(argv):
                          '-v', f'{out}:/o', '-v', f'{odbp.parent}:/db:ro', a.image, 'bash', '-c',
                          sh + '; rc=$?; chmod -R a+rwX /o; exit $rc']).returncode
     log = (out / 'export.log').read_text() if (out / 'export.log').exists() else ''
-    rep = dict(rc=rc, odb=str(odbp), fill=re.findall(r'DRD_FILL (.*)', log), deck='platform asap7.lydrc, sections ' + ' '.join(SECTIONS),
+    rep = dict(rc=rc, odb=str(odbp), deck_patches=DECK_PATCHES, fill=re.findall(r'DRD_FILL (.*)', log), deck='platform asap7.lydrc, sections ' + ' '.join(SECTIONS),
                deck_sha256=(out / 'deck.sha256').read_text().split()[0] if (out / 'deck.sha256').exists() else None,
                export=re.findall(r'DRD_GDSX_DONE (.*)', (out / 'export.log').read_text()) if (out / 'export.log').exists() else None,
                markers=markers(out / 'die.lyrdb') if rc == 0 else None)
