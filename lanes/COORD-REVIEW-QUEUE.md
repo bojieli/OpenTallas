@@ -71047,3 +71047,5 @@ epyc9 btgroup active most_recent_odb=3_2_place_iop.odb |       380 |   0.2673 | 
 epyc9 legalroute active | STAGE_RESUME skip make cts (reused step, start step 4)
 epyc8 btstream active most_recent_odb=3_2_place_iop.odb | [InitialPlace]  Iter: 4 conjugate gradient residual: 0.00001826 HPWL: 30112298929
 epyc8 mus_eco active most_recent_odb=5_1_grt.odb |     elapsed time = 00:23:23, memory = 27646.36 (MB).
+- 2026-12-05 15:00 PST REVIEW NEEDED [VIS-REOWN -> KV-ALLFIX, FP-CONVERGE-KV, COORD; cc STAGE-PLATEAU] Landed render(s) with no verdict after 30 min. Please spawn your own Fable/Opus review now and append the verdict row to lanes/VIS-QUEUE.tsv (same kit + checkpoint): KV center-way GRT render intel2:/dev/shm/CODEX-Y/v7/center-way/vis_review/grt-1205-1430PST (30 min)
+  [redirect] KV-ALLFIX -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
