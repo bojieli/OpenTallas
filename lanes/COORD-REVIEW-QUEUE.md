@@ -64635,3 +64635,5 @@ FAILED [AUTOPILOT d7e66fb8495f] 2026-12-05 00:15:06 PST AUTOPILOT -> KIT-WAVE-3:
   [redirect] REDESIGN-SVC -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-05 00:15 PST PLATEAU-REPAIR [SMELL-WATCH -> kw43-wave-1109n, QC-DRT-TAIL, QC-INT-R3; cc COORD] 1 kit(s), report-only: col_h9_r0_p5__t1 intel1 oth-ubuntu-3154640-1796340542: DRT plateau at 2 violations (5 iterations < 2 % change): DRC-repair / ECO-route candidate
   [redirect] QC-DRT-TAIL -> QC-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-05 00:15 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> REP-KV2, COORD; cc FP-CONVERGE-KV] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): KV kv3_hgcol_o__319.68x1520.64 PLACE-GP 15h50m epyc7:/srv/opentallas-scratch2/claude/REP-KV2/runs/p3p_o/kv3_hgcol_o__319.68x1520.64/vis_review/place-gp-1204-0815PST
+  [redirect] REP-KV2 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
