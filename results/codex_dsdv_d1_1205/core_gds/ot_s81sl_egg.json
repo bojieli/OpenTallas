@@ -1,0 +1,18 @@
+{
+  "master": "ot_s81sl_egg",
+  "source_def_sha256": "e7b01f107d45668b524691cfc9975fed7eb3069751a0f80af86a9b56819cca03",
+  "view_lef_sha256": "6c4bb870c9c2f00f348a2b8d8c34a2786d4ba5b270d8c27cbaee644e36691b05",
+  "signed_records": [
+    "8cbf2493f09b95f72477ceaedd47e9878a90b770750740ba50da362b08877654"
+  ],
+  "gds_sha256": "5d4a12646aa3f85c6a686c57e52cad1d2b8a79b6eac4e4e20c112c46167b682d",
+  "gds_bytes": 127673924,
+  "empty_cells": [],
+  "pin_shapes_to_drawing": 289,
+  "local_kits": [
+    "restore",
+    "spread",
+    "btgroup",
+    "legalroute"
+  ]
+}
