@@ -1,0 +1,36 @@
+{
+  "trim": {
+    "arm": "trim",
+    "overflow": 80,
+    "routed_nets": 50536,
+    "tt_ps": -866.3371166206892,
+    "ff_ps": -883.5877620462451,
+    "meets_milestone_timing_and_overflow": false
+  },
+  "aperture": {
+    "arm": "aperture",
+    "overflow": 4,
+    "routed_nets": 50536,
+    "tt_ps": -392.4591778364789,
+    "ff_ps": -150.59142881800713,
+    "meets_milestone_timing_and_overflow": false
+  },
+  "three_iteration_register_clone": {
+    "routed_nets": 50910,
+    "overflow": 27531,
+    "tt_ps": -14.908074834236329,
+    "tt_missing_route_warnings": 0,
+    "ff_ps": 0.8294892583753534,
+    "ff_missing_route_warnings": 0
+  },
+  "uniform_front_cut": {
+    "mode": "one added positive edge on front data, controls and reset. Upstream model/calendar integration and full equivalence pending.",
+    "timing_stage": "placement RC",
+    "tt_ps": -148.64554091497124,
+    "ff_ps": -304.01223327000145,
+    "front_capture_paths": 3232,
+    "positive_edge_stages": 2395,
+    "clock_groups": 258,
+    "all_original_signal_and_port_terminals_of_aligned_base_verified": 125035
+  }
+}
