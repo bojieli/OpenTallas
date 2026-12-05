@@ -65643,3 +65643,4 @@ FAILED [AUTOPILOT 8aaead843cda] 2026-12-05 03:35:35 PST AUTOPILOT -> KIT-WAVE-3:
   Losers: pad ECO TT -289 (FF -0.8); SINKLAT HB4 TT +112/FF -157, BUFx4 TT +122/FF -150 (pair skew 170-290; staged before balancer patch e3d7e28394f).
   Plan row: none yet; KV-DIEPLAN told; export spool entry for kit_w6b needs parking until the row exists.
   NEXT: east soft landings (eN, ft0, ft2, ft5) + bench, then kv3_hgi composition. Not started.
+- 2026-12-05 03:42 PST DIED [LEAF-REFLOOR] ot-run oth-ubuntu-1787054-1796466948 on loved-redfish: rc=2 after 4027 s, ended 11:42:46, log /srv/opentallas-scratch2/claude/LEAF-REFLOOR/probe/b80.otrun.log, cmd: --mem 40 --threads 8 --dir /srv/opentallas-scratch2/claude/LEAF-REFLOOR/probe/b80 -- bash gen/run_kit.sh gen/ot_s81sl_leaf__t75 grt 40 8 | class=ROUTE-FAIL cause=FAIL_route make exit 2: 3_3_place_gp.log: Error: global_place.tcl, 5 OT_CLAND no legal nonoverlapping row/site
