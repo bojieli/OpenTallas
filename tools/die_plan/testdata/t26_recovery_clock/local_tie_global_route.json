@@ -1,0 +1,35 @@
+{
+  "host": "epyc13",
+  "stage": "global route",
+  "source": "resetpad/5_1_grt.odb",
+  "stock_router_failure": "route3 DRT-0255, iteration 1; net292 worker AP layers M8/M6",
+  "net292": {
+    "master": "TIEHIx1_ASAP7_75t_R",
+    "pin": "SETN",
+    "guides_before": 91,
+    "guides_after": 2,
+    "original_iterms": 4,
+    "remaining_iterms": 2,
+    "old_new_manhattan_dbu": [
+      [
+        111672,
+        972
+      ],
+      [
+        179658,
+        540
+      ]
+    ],
+    "dbu_per_um": 1000
+  },
+  "clones": 44,
+  "original_shared_nets": 15,
+  "max_clone_to_sink_dbu": 2862,
+  "routed_nets": 271169,
+  "global_wirelength_um": 10394788,
+  "pg_terms": 783858,
+  "pg_open": 0,
+  "placement_max_displacement_um": 7.9,
+  "changes_sha256": "460aac7b20ce1e0a76778af67abcf7d13e25d6336c623ddc94661c778946e868",
+  "local_checks_sha256": "b81b20339b1ad268eaea063faa10bf413b8bf5d41b7a6077497fa0ee5f558bf0"
+}
