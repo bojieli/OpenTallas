@@ -1,0 +1,2 @@
+2026-12-05T08:41:16-08:00 CODEX-N opened P7 on epyc9. Reproduced a7 verdict inventory from archived output, 36 M4.S.5 and 4 M5.S.5. Checking physical shape ownership before selecting a generator change.
+- 2026-12-05 08:45 PST DIED [CODEX-N] ot-run oth-ubuntu-2821496-1796489112 on renewed-glider: rc=14 after 8 s, ended 16:45:16, log none, cmd: --hosts epyc9 --dir /dev/shm/CODEX-N --threads 16 --mem 48 --disk 8 -- bash route.sh | class=SETUP cause=command could not start (rc 14)
