@@ -1,0 +1,22 @@
+{
+  "restore": {
+    "netlist_sha256": "927d4fa88602e300ec2edc75995b731cf23620e9d173a32e08dd0fcae602d398",
+    "mapped_dff_instance_types": {
+      "DFFHQNx1_ASAP7_75t_R": 56550,
+      "DFFLQNx1_ASAP7_75t_R": 8994,
+      "DFFASRHQNx1_ASAP7_75t_R": 1412
+    },
+    "complete_grouped_data_q_bits": 0,
+    "direct_bt_d_bits": 1024
+  },
+  "btgroup": {
+    "netlist_sha256": "0242fc65126a98e8f6ceec2499cbef9f316264fbabaa4a90441636dc21e6f2c8",
+    "mapped_dff_instance_types": {
+      "DFFHQNx1_ASAP7_75t_R": 61670,
+      "DFFLQNx1_ASAP7_75t_R": 8994,
+      "DFFASRHQNx1_ASAP7_75t_R": 1412
+    },
+    "complete_grouped_data_q_bits": 6144,
+    "direct_bt_d_bits": 0
+  }
+}
