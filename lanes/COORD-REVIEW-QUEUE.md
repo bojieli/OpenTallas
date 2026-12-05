@@ -65599,3 +65599,4 @@ FAILED [AUTOPILOT 2a710adce7f6] 2026-12-05 03:13:37 PST AUTOPILOT -> KIT-WAVE-12
   NO-PROGRESS epyc8 kv3_hg_v1p5 tt_setup_repair_grt stage 13.2 h job 33.0 h: no new meaningful log line for 12.0 h; last: [WARNING GRT-0304] Fail to restore routing segments from guides for net net522204. The following pin
   NO-PROGRESS epyc10 work signoff stage 1.6 h job 1.6 h: empty log, cpu idle (hung)
   NO-PROGRESS epyc10 work signoff stage 1.6 h job 1.6 h: empty log, cpu idle (hung)
+- 2026-12-05 03:22 PST DIED [MDRC-ABSTRACT] ot-run oth-ubuntu-2248722-1796467416 on loved-redfish: rc=2 after 2338 s, ended 11:22:29, log /srv/opentallas-scratch2/claude/MDRC-ABSTRACT/arm_solid/route.otrun.log, cmd: --mem 32 --threads 16 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/MDRC-ABSTRACT/arm_solid -- bash run_kit.sh ot_s81_bftile__t1 route | class=ROUTE-FAIL cause=FAIL_route [ERROR DRT-0073] No access point for u_bound.u_u_e13e.u_view.u_c/h_w_a[118] (ot_v41_bf_col3_c).
