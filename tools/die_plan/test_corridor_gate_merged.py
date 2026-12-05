@@ -81,3 +81,25 @@ def test_marked_corridor_requires_gate_and_binds_merged_inputs(tmp_path, monkeyp
     assert not M.corridor_sources_match([lef], [("syn_core", gds)], v)
     lef.write_text(lef.read_text() + "\n")
     assert not M.corridor_binding(v, [lef])
+
+
+def test_first_published_views_bind_by_pack_and_sidecar(tmp_path, monkeypatch):
+    kit, lef, pack = _kit(tmp_path, monkeypatch)
+    lines = lef.read_text().splitlines(keepends=True)
+    assert lines[0].startswith("# OT_MACRO_CORRIDOR")
+    lef.write_text("".join(lines[1:]))
+    sha = M.sha256_file(lef)
+    old = next(pack.glob("*.gds"))
+    meta = json.loads(old.with_suffix(".gds.json").read_text())
+    meta["view_lef_sha256"] = meta["corridor"]["lef_sha256"] = sha
+    gds = pack / f"syn_core__{sha[:12]}.gds"
+    gds.hardlink_to(old)
+    gds.with_suffix(".gds.json").write_text(json.dumps(meta))
+    assert M.corridor_inputs([lef]) == {"syn_core": sha}
+    assert M.corridor_stream(lef) == meta["gds_sha256"]
+    proof = dict(meta["corridor"], gds_sha256=meta["gds_sha256"])
+    lef.with_suffix(".corridor.json").write_text(json.dumps(proof))
+    assert M.corridor_stream(lef) == meta["gds_sha256"]
+    lef.write_text(lef.read_text() + "\n")
+    with pytest.raises(ValueError, match="invalid corridor receipt"):
+        M.corridor_stream(lef)

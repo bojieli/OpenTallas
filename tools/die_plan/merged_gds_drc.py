@@ -302,7 +302,27 @@ def corridor_stream(lef):
         if not match:
             raise ValueError(f"invalid corridor stream binding in {lef}")
         return match[1]
-    return None
+    # The first published shared views carry their binding in the pack and
+    # .corridor.json sidecar. Keep those exact LEF bytes usable for routing.
+    sidecar = Path(lef).with_suffix(".corridor.json")
+    receipt = None
+    if sidecar.is_file():
+        receipt = json.loads(sidecar.read_text())
+        expected = receipt.get("gds_sha256")
+    else:
+        for gds in _candidates(lef):
+            meta = _gds_meta(gds)
+            if "corridor" in meta:
+                receipt = meta["corridor"]
+                expected = meta.get("gds_sha256")
+                break
+    if receipt is None:
+        return None
+    if (not isinstance(receipt, dict) or receipt.get("verdict") != "PASS"
+            or receipt.get("lef_sha256") != sha256_file(lef)
+            or not re.fullmatch(r"[0-9a-f]{64}", str(expected))):
+        raise ValueError(f"invalid corridor receipt for {lef}")
+    return expected
 
 
 def corridor_inputs(lefs):
