@@ -1,0 +1,52 @@
+{
+ "blocking": false,
+ "schema": "opentallas.pg_connectivity.v1",
+ "verdict": "PASS",
+ "reason": null,
+ "tcl_verdict": "PASS",
+ "tcl_reasons": [],
+ "errors": [],
+ "rc": 0,
+ "nets": {
+  "VDD": {
+   "type": "POWER",
+   "sshapes": 1752656,
+   "bterms": 1,
+   "iterms": 3213972,
+   "psm": {
+    "mode": "bterm",
+    "rc": 0,
+    "msg": "1"
+   }
+  },
+  "VSS": {
+   "type": "GROUND",
+   "sshapes": 1750743,
+   "bterms": 1,
+   "iterms": 3213972,
+   "psm": {
+    "mode": "bterm",
+    "rc": 0,
+    "msg": "1"
+   }
+  }
+ },
+ "instances": 3213972,
+ "macros": 75,
+ "macros_without_supply_pin": 0,
+ "open_macro_supply_iterms": 0,
+ "open_stdcell_supply_iterms": 0,
+ "open_before_global_connect": 0,
+ "open_after": 0,
+ "supply_iterms_connected_by_signoff": 0,
+ "open_by_master": {},
+ "unconnected_instances": [],
+ "unconnected_instance_messages": 0,
+ "unconnected_nodes": [],
+ "unconnected_node_messages": 0,
+ "odb": "/srv/opentallas-scratch2/claude/COL3-PG/kit/run/results/asap7/dp_col_h9_r2__t1__clce45cab5__pvdc7d4221/base/6_final.odb",
+ "image": "openroad/orfs:asap7lock",
+ "odb_sha256": "0522ab7c7f3f5bdae30d51f8fb1380db92bfda280ce036dbac7fc4d2a3be6262",
+ "log": "/srv/opentallas-scratch2/claude/COL3-PG/psm/pg_connectivity/pg_check.log",
+ "wall_s": 3342.9
+}

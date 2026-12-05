@@ -1,0 +1,12 @@
+{
+ "router_record": 0,
+ "standalone_final": 1045,
+ "by_type": {
+  "Metal Spacing": 136,
+  "Corner Spacing": 144,
+  "Lef58EolKeepOut": 617,
+  "Min Width": 30,
+  "Lef58SpacingEndOfLine": 118
+ },
+ "touching_col3_bbox": 0
+}
