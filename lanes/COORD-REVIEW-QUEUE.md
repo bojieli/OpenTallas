@@ -65332,3 +65332,4 @@ FAILED [AUTOPILOT 1f866c8e6612] 2026-12-05 02:20:56 PST AUTOPILOT -> KIT-WAVE-12
   [filed under] QC-PUB-R7: QC-PUB-R6 stood down (chain QC-PUB-R6 > QC-PUB-R7)
 - 2026-12-05 02:27 PST HOST-DOWN intel1 since 12-05 10:24 UTC: Timeout, server 185.8.107.41 not responding.
 - 2026-12-05 02:27 PST ALERT [FLEET-OPS-R -> CLEAN-AGGR; cc COORD] lane quota: kw45 on intel1 wrote 64 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); CLEAN-AGGR prunes superseded event trees and replicas no live or queued row references
+- 2026-12-05 02:28 PST HOST-DOWN intel1 since 12-05 10:24 UTC: Timeout, server 185.8.107.41 not responding.
