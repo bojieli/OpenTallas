@@ -1,0 +1,32 @@
+[
+  {
+    "type": "svc_hi_dsdv_svc_rs__t1",
+    "kit": "intel2:/dev/shm/CODEX-Z/hi/seat-t1/gen/svc_hi_dsdv_svc_rs__t1",
+    "placed_sha256": "7f061ebfd221240e14b41ef157865b0a92549b9e7cd510289f91e2fbfb87d02b",
+    "sdc_sha256": "bc7347fe3931423c1abdd67496b398cfb543fc0c08694387e570f7da9a84fc69",
+    "input_sha256": "4f95ec6f3dce85e689f87701147f12f99a0605ca38c77ee0da21244545bd598b",
+    "clock_ps": 833,
+    "metrics": "/dev/shm/CODEX-Z/hi/seat-t1/gen/svc_hi_dsdv_svc_rs__t1/run/logs/asap7/dp_svc_hi_dsdv_svc_rs__t1/base/3_5_place_dp.json",
+    "metrics_sha256": "d887261efd2b0961f197461942ee5ae7a3c4f17f0a5c584d295ab2a611c08f97",
+    "design_violations": 0,
+    "tt_setup_stock_placement_rc_ps": -5245.63,
+    "packing": [
+      "preseated 610791 cells across 10752 row heights; displacement (DBU) average 24705 max 381517"
+    ]
+  },
+  {
+    "type": "svc_hi_dsdv_svc_rs__t6",
+    "kit": "intel2:/dev/shm/CODEX-Z/hi/seat-t6/gen/svc_hi_dsdv_svc_rs__t6",
+    "placed_sha256": "f26294fd58e747cf5e9f442f7533b3ee74c2058166b53bbabe5af6b538fb80ac",
+    "sdc_sha256": "ba677aafd820478e07b8909442af537e9b94fece6c285936bbc56959aa4159f1",
+    "input_sha256": "6e511fc101bb1cafa749dbf0a7d756de78672d457f02a507e26295e3394c090c",
+    "clock_ps": 833,
+    "metrics": "/dev/shm/CODEX-Z/hi/seat-t6/gen/svc_hi_dsdv_svc_rs__t6/run/logs/asap7/dp_svc_hi_dsdv_svc_rs__t6/base/3_5_place_dp.json",
+    "metrics_sha256": "04a76ed20d4cb053823a5faa955d3e53ecf4450e1c5a2702efe94e434d0f0052",
+    "design_violations": 0,
+    "tt_setup_stock_placement_rc_ps": -6662.34,
+    "packing": [
+      "preseated 645814 cells across 10752 row heights; displacement (DBU) average 23987 max 349630"
+    ]
+  }
+]
