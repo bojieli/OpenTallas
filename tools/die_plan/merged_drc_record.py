@@ -390,7 +390,7 @@ def main(argv=None):
         v, error, raised = None, None, None
         try:
             v = merged()
-            if v["verdict"] not in ("PASS", "FAIL"):
+            if v["verdict"] not in ("PASS", "FAIL") and not v.get("nested_logic_empty"):
                 error = str(v.get("problems"))[:300]
         except Exception as e:  # noqa: BLE001
             raised, error = e, "%s: %s" % (type(e).__name__, str(e)[:300])
@@ -416,7 +416,8 @@ def main(argv=None):
         elif raised is not None:
             raise raised
         rec.update(mgd={k: v.get(k) for k in ("verdict", "problems", "new_hardcore", "gating_categories", "new_parent", "new_unchecked",
-                                              "parent_def_sha256", "core_sha256", "core_db_sha256", "tool_sha256", "deck_sha256", "hard_cores")})
+                                              "parent_def_sha256", "core_sha256", "core_db_sha256", "tool_sha256", "deck_sha256", "hard_cores",
+                                              "nested_logic_checked", "nested_logic_empty")})
         if v["verdict"] in ("PASS", "FAIL"):
             Path(pdef).unlink(missing_ok=True)
             shutil.rmtree(out / "coredef", ignore_errors=True)
@@ -424,6 +425,10 @@ def main(argv=None):
                 (out / "mgd" / g).unlink(missing_ok=True)
         if v["verdict"] == "FAIL":
             return done("FAIL", why="%s new markers at hard cores %s" % (v.get("new_hardcore"), v.get("gating_categories")))
+        if v.get("nested_logic_empty"):         # COUNT-INTEG 12-05: the form retry_ready() reads
+            names = sorted({c for cells in v["nested_logic_empty"].values() for c in cells})
+            return done("UNVERIFIABLE", why="no matching core layout for %s: these logic cells are empty inside the filled core(s) %s"
+                        % (", ".join(names), ", ".join(sorted(v["nested_logic_empty"]))))
         if v["verdict"] != "PASS":
             return done("ERROR", why=str(v.get("problems"))[:600])
         if missing:

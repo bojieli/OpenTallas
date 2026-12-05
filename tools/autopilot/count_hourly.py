@@ -73,6 +73,8 @@ def dnc_held_units(coord, index_lines, ledger=None):
             f = ln.split("\t")
             if "KNOWN-DEFECT[C-MERGED-DRC]" in ln and f[0].strip().rstrip("/") + "/" in sup:
                 continue                    # COREGDS-R2: the LATEST merged-DRC verdict of that record is PASS
+            if len(f) > 2 and merged_drc_gate.logic_released(f[2], Path(coord) / merged_drc_gate.VERDICTS):
+                continue                    # COUNT-INTEG 12-05: a filled merged-DRC PASS ends a logic-empty evidence hold
             if not ln.startswith("#") and len(f) >= 2 and f[1].strip() == "HOLD" and ":" in f[0]:
                 h, _, d = f[0].strip().partition(":")
                 holds.append((h, d.rstrip("/") + "/"))
@@ -103,6 +105,8 @@ def dnc_held_units(coord, index_lines, ledger=None):
         if len(f) < 8:
             continue
         rid, places = f[3], []
+        if "%s/%s/" % (f[0], f[1]) in by_host.get("INDEXROW", ()):      # COUNT-INTEG 12-05: this INDEX row only (its record also serves another name)
+            out.add("INDEXROW:%s/%s" % (f[0], f[1]))
         if rid and (rid in indexed or f[7] in indexed):    # an INDEX:<die>/<element>/ hold: this record's own latest verdict is FAIL
             out.add(rid)
         if rid and (merged_drc_gate.id_match(rid, rec_ids) or merged_drc_gate.id_match(f[7], odb_ids)):
@@ -202,7 +206,7 @@ def archived_index_rows(index_json, honour_holds=True):
                                          Path(COORD) / merged_drc_gate.VERDICTS) if honour_holds else set()
     for ln in lines[1:]:
         row = dict(zip(head, ln.split("\t")))
-        if row.get("record") in held:
+        if row.get("record") in held or "INDEXROW:%s/%s" % (row.get("die"), row.get("element")) in held:
             continue
         if row.get("sha256") in indexed or (row.get("record") and row.get("record") in indexed):
             continue

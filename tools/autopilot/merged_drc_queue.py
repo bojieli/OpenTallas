@@ -118,13 +118,21 @@ def note_tried(u, units):
     (STATE / ("tried-" + u["odb_sha"][:16])).write_text(json.dumps(sorted(core_exports(units, set(G.mgd_hard_macros(u["signoff"]))))))
 
 
+def tried_unchanged(u, units):
+    try:
+        tried = json.loads((STATE / ("tried-" + u["odb_sha"][:16])).read_text())
+    except (OSError, ValueError):
+        return False
+    return tried == sorted(core_exports(units, set(G.mgd_hard_macros(u["signoff"]))))
+
+
 def held(u, text):
     """True when lanes/COUNT-DO-NOT-COUNT.tsv holds this unit's database as a known defect (by sign-off directory, or by its ODB sha beside the
     design name): its merged DRC can never make it count.  Pending-check holds are not known defects and stay queued."""
     for line in text.splitlines():
         f = line.split("\t")
-        if len(f) < 3 or f[1] != "HOLD" or not f[2].startswith("KNOWN-DEFECT"):
-            continue
+        if len(f) < 3 or f[1] != "HOLD" or not f[2].startswith("KNOWN-DEFECT") or f[2].startswith(G.LOGIC_EMPTY_HOLD):
+            continue                          # a logic-empty hold is missing evidence: only a new run can end it
         if u["where"] != "-" and (u["where"].rstrip("/") + "/").startswith(f[0].rstrip("/") + "/"):
             return True
         if u["odb_sha"][:8] in f[2] and u["element"] in line:
@@ -141,8 +149,8 @@ def held(u, text):
     design name): its merged DRC can never make it count.  Pending-check holds are not known defects and stay queued."""
     for line in text.splitlines():
         f = line.split("\t")
-        if len(f) < 3 or f[1] != "HOLD" or not f[2].startswith("KNOWN-DEFECT"):
-            continue
+        if len(f) < 3 or f[1] != "HOLD" or not f[2].startswith("KNOWN-DEFECT") or f[2].startswith(G.LOGIC_EMPTY_HOLD):
+            continue                          # a logic-empty hold is missing evidence: only a new run can end it
         if u["where"] != "-" and (u["where"].rstrip("/") + "/").startswith(f[0].rstrip("/") + "/"):
             return True
         if u["odb_sha"][:8] in f[2] and u["element"] in line:
@@ -158,14 +166,25 @@ def has_def(d):
     return not os.path.isdir(d) or any(os.path.isfile(os.path.join(d, f)) for f in ("6_final.def.zst", "6_final.def"))
 
 
-def pending(units, rows, since=G.SINCE):
+def reopened(text):
+    """record id prefixes under a logic-empty hold: their old unmarked PASS rows decide nothing for the queue"""
+    return {k for line in text.splitlines() for f in [line.split("\t")] if len(f) > 2 and f[1] == "HOLD" and f[2].startswith(G.LOGIC_EMPTY_HOLD)
+            for k in re.findall(r"\brecord ([0-9a-f]{12,64})\b", f[2])}
+
+
+def pending(units, rows, since=G.SINCE, reopen=frozenset()):
     """units that need a merged DRC and have no verdict row yet; one per ODB"""
     have = {x for r in rows if r[5] not in RETRYABLE for x in (r[0], r[1]) if x}
     out, seen = [], set()
     for u in units:
-        if not G.mgd_needed(u["signoff"], since) or u["odb_sha"] in have or (u["record"] and u["record"] in have):
+        again = bool(u["record"]) and any(u["record"].startswith(k) for k in reopen)
+        known = have if not again else {x for r in rows if r[5] not in RETRYABLE and not (
+            r[5] == "PASS" and G.FILLED_MARK not in "\t".join(r[6:])) for x in (r[0], r[1]) if x}
+        if not G.mgd_needed(u["signoff"], since) or u["odb_sha"] in known or (u["record"] and u["record"] in known):
             continue
-        if not retry_ready(u, rows, units):
+        if again and tried_unchanged(u, units):
+            continue
+        if not retry_ready(u, [r for r in rows if not (again and r[5] == "PASS" and G.FILLED_MARK not in "\t".join(r[6:]))], units):
             continue
         if u.get("dir") and not has_def(u["dir"]):
             # FLEET-HEALTH 12-05: five exports without a DEF were re-submitted every run, died NOT-RUN "missing input 6_final.def" and wrote no row
@@ -336,7 +355,10 @@ def row_of(u, record, date):
     verdict = record.get("verdict")
     verdict = {"NA": "PASS", "STATIC": "ERROR"}.get(verdict, verdict)
     detail = re.sub(r"\s+", " ", str(record.get("why") or ""))[:500]
-    tool = str(((record.get("mgd") or {}).get("tool_sha256")) or "")[:12]       # which merged_gds_drc.py judged it
+    mgd = record.get("mgd") or {}
+    if verdict == "PASS" and mgd.get("nested_logic_checked") and not mgd.get("nested_logic_empty"):
+        detail = (detail + " " if detail else "") + G.FILLED_MARK
+    tool = str(mgd.get("tool_sha256") or "")[:12]       # which merged_gds_drc.py judged it
     return [u["odb_sha"], u["record"], u["where"], u["die"], u["element"], verdict, detail, date, tool, exact_mark(record)]
 
 
@@ -603,8 +625,8 @@ def main(argv=None):
             tally[x.split("\t")[4]] = tally.get(x.split("\t")[4], 0) + 1
         print("PASS records", len(lines), json.dumps(tally, sort_keys=True))
         return 0
-    todo = named(units, a.only) if a.only else pending(units, hub_rows())
     holds = hub_holds()
+    todo = named(units, a.only) if a.only else pending(units, hub_rows(), reopen=reopened(holds))
     for u in [u for u in todo if held(u, holds)]:
         print("held, not queued:", name_of(u))
         todo.remove(u)

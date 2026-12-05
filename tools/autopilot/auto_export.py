@@ -776,6 +776,11 @@ def infer(u, rows):
     part = str(u.get('name') or '')
     part = part[3:] if part.startswith('dp_') else ''
     el = hint.get('element') or (w and w.group(2)) or part or u.get('top') or u.get('name') or 'unknown'
+    # COUNT-INTEG 12-05 (COORD): a child landing macro signed inside a parent kit (<kit>/macros/landing/<macro>/...) is that macro, not
+    # the parent item: bc6130f064dd (kq_sle_cland_w517_n_s10) was exported, and counted, as sle_ctl__cla4f6f12f ("die by wave path")
+    child = re.search(r'/macros/landing/([^/]+)/(?:[^/]+/)*[^/]+\.json$', u['signoff'])
+    if child and (not hint.get('element') or (w and hint['element'] == w.group(2))):
+        el, hint = child.group(1), dict(hint, kind='c')
     el = re.sub(r'[^A-Za-z0-9_.-]', '_', el)
     by_el = collections.Counter((r[0], r[2]) for r in rows if r[1] == el and r[0] in DIES)
     kind = hint.get('kind') or (by_el.most_common(1)[0][0][1] if by_el else ('c' if re.search(r'core', u['signoff']) else 't'))

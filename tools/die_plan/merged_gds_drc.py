@@ -542,6 +542,30 @@ def _bind(v, out):
     return v
 
 
+# COUNT-INTEG 12-05 (COORD): generated memories and ROM leaves have no layout and may be empty inside a core; any OTHER empty cell
+# inside a filled core is logic that this run never checked.  Seen as a false PASS: core DEF qfd_tile_nk_a0c built with
+# --allow-empty over ot_qwen_tile_node / ot_qwen_tile_lsl_rawfault_m3 while parent_cells listed nothing empty.
+NESTED_MAY_BE_EMPTY = r"^(ot_sram_|ot_rom_4096|ctl_sram_|d2d_sram_|ot_rf_|fakeram|qkd_hbm3e_phy|ot_qfd_serdes_112g)|(^|_)rom(leaf)?(_|$)"
+
+
+def nested_logic_empty(out, cores):
+    """-> {core master: [logic cells its layout carries empty]}, from the <core>.gds.json of every filled core (built in the run, or
+    beside a core GDS input)"""
+    metas = {p.name[len("core_"):-len(".gds.json")]: p for p in Path(out).glob("core_*.gds.json")}
+    for m, src in cores or ():
+        if str(src).endswith(".gds"):
+            for p in (Path(str(src) + ".json"), Path(src).with_suffix(".gds.json")):
+                if p.is_file():
+                    metas[m] = p
+                    break
+    got = {}
+    for m, p in sorted(metas.items()):
+        cells = sorted(c for c in json.loads(p.read_text()).get("empty_cells") or [] if not re.search(NESTED_MAY_BE_EMPTY, c))
+        if cells:
+            got[m] = cells
+    return got
+
+
 def _verdict(a, out):
     (out / "verdict.json").unlink(missing_ok=True)
     if (out / "run_meta.json").is_file() and not (out / "run_complete").is_file():
@@ -563,6 +587,13 @@ def _verdict(a, out):
     else:
         v = judge(hier or {}, cells)
     _bind(v, out)
+    empty = nested_logic_empty(out, getattr(a, "_witness_cores", None))
+    v["nested_logic_checked"] = True
+    if empty:
+        v["nested_logic_empty"] = empty
+        if v["verdict"] == "PASS":
+            v["verdict"] = "UNVERIFIABLE"
+            v["problems"] = list(v.get("problems") or []) + ["logic cells are empty inside the filled core(s): %s" % empty]
     if v["verdict"] == "PASS" and not (out / "run_meta.json").is_file():
         v["verdict"] = "NOT-BOUND"        # N4: a re-judged legacy dir has no parent-DEF/core/deck binding: evidence only, never a PASS
         v["problems"] = list(v.get("problems") or []) + ["no run_meta.json: verdict is not bound to a parent DEF / core GDS"]
