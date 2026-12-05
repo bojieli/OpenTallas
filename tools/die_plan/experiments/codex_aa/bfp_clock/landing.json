@@ -1,0 +1,228 @@
+{
+  "row": "col_h9_r0_p5__t1__pvee6f8140",
+  "scope": "Reduced geometry and connectivity diagnostic",
+  "clock_period_ps": 833,
+  "signal_nets": 30,
+  "instances": 475,
+  "grid_dbu_per_um": 1000,
+  "archived_child_odb_sha256": "ba6f142adeaaa0e64e5348c8551aefbe4ecfdd51600d1c3e93ae00736ba2bfa1",
+  "native_master_comparison": {
+    "total_mterms": 637,
+    "different_count": 1,
+    "old_origin": [
+      250668,
+      950388
+    ],
+    "new_origin": [
+      250668,
+      950388
+    ],
+    "old_size": [
+      30240,
+      60480
+    ],
+    "new_size": [
+      30240,
+      60480
+    ],
+    "different": {
+      "clk[0]": {
+        "stock": [
+          [
+            [
+              "M5",
+              4464,
+              29365,
+              15960,
+              30899
+            ]
+          ],
+          [
+            [
+              "M5",
+              15108,
+              30000,
+              15156,
+              30480
+            ]
+          ]
+        ],
+        "restricted": [
+          [
+            [
+              "M5",
+              15108,
+              30000,
+              15156,
+              30480
+            ]
+          ]
+        ]
+      }
+    }
+  },
+  "fixture_results": {
+    "bfp_probe": {
+      "design_is_routed": true,
+      "router_fixture_errors": 0,
+      "iterations": [
+        1,
+        1,
+        0
+      ],
+      "physical_contact": {
+        "instance": "u_bound.u_u_r0_u_s4",
+        "net": "u_bound_u_u_r0_u_s4_clk_0__ce0_tree",
+        "pose": [
+          250668,
+          889908,
+          "MX"
+        ],
+        "original_m5": [
+          265776,
+          919908,
+          265824,
+          920388
+        ],
+        "expanded_m5": [
+          255132,
+          919489,
+          266628,
+          921023
+        ],
+        "grt_guides_original": 1,
+        "grt_guides_expanded": 1,
+        "has_wire": true,
+        "actual_contact": {
+          "wire": 0,
+          "via": 0,
+          "patch": 0
+        },
+        "expanded_contact": {
+          "wire": 0,
+          "via": 1,
+          "patch": 0
+        }
+      },
+      "parent_child_conductor_overlap": {
+        "instance": "u_bound.u_u_r0_u_s4",
+        "child_net": "clk[0]",
+        "parent_net": "u_bound_u_u_r0_u_s4_clk_0__ce0_tree",
+        "layers": {
+          "M5": {
+            "child_shapes": 3,
+            "parent_shapes": 5,
+            "touching_pairs": 0,
+            "positive_area_pairs": 0
+          },
+          "M4": {
+            "child_shapes": 4,
+            "parent_shapes": 3,
+            "touching_pairs": 0,
+            "positive_area_pairs": 0
+          },
+          "M3": {
+            "child_shapes": 3,
+            "parent_shapes": 3,
+            "touching_pairs": 0,
+            "positive_area_pairs": 0
+          },
+          "M1": {
+            "child_shapes": 1,
+            "parent_shapes": 1,
+            "touching_pairs": 0,
+            "positive_area_pairs": 0
+          },
+          "M2": {
+            "child_shapes": 2,
+            "parent_shapes": 3,
+            "touching_pairs": 0,
+            "positive_area_pairs": 0
+          }
+        }
+      },
+      "log_sha256": "0901aa626eae1ecf8322ce33555bb2cb85ec16fd97016ba17a804195788b3f32"
+    },
+    "bfp_unique": {
+      "design_is_routed": true,
+      "router_fixture_errors": 0,
+      "iterations": [
+        1,
+        1,
+        0
+      ],
+      "physical_contact": {
+        "instance": "u_bound.u_u_r0_u_s4",
+        "net": "u_bound_u_u_r0_u_s4_clk_0__ce0_tree",
+        "pose": [
+          250668,
+          889908,
+          "MX"
+        ],
+        "original_m5": [
+          265776,
+          919908,
+          265824,
+          920388
+        ],
+        "expanded_m5": [
+          255132,
+          919489,
+          266628,
+          921023
+        ],
+        "grt_guides_original": 1,
+        "grt_guides_expanded": 1,
+        "has_wire": true,
+        "actual_contact": {
+          "wire": 0,
+          "via": 1,
+          "patch": 0
+        },
+        "expanded_contact": {
+          "wire": 0,
+          "via": 1,
+          "patch": 0
+        }
+      },
+      "parent_child_conductor_overlap": {
+        "instance": "u_bound.u_u_r0_u_s4",
+        "child_net": "clk[0]",
+        "parent_net": "u_bound_u_u_r0_u_s4_clk_0__ce0_tree",
+        "layers": {
+          "M5": {
+            "child_shapes": 3,
+            "parent_shapes": 5,
+            "touching_pairs": 3,
+            "positive_area_pairs": 3
+          },
+          "M4": {
+            "child_shapes": 4,
+            "parent_shapes": 3,
+            "touching_pairs": 0,
+            "positive_area_pairs": 0
+          },
+          "M3": {
+            "child_shapes": 3,
+            "parent_shapes": 3,
+            "touching_pairs": 0,
+            "positive_area_pairs": 0
+          },
+          "M1": {
+            "child_shapes": 1,
+            "parent_shapes": 1,
+            "touching_pairs": 0,
+            "positive_area_pairs": 0
+          },
+          "M2": {
+            "child_shapes": 2,
+            "parent_shapes": 3,
+            "touching_pairs": 0,
+            "positive_area_pairs": 0
+          }
+        }
+      },
+      "log_sha256": "4f2097b362a0685193b3ab218884f8e48e0ee34ed647ac20fd7931f41824e92a"
+    }
+  }
+}

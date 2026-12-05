@@ -1,0 +1,33 @@
+{
+  "row": "col_h9_r0_p5__t1__pvee6f8140",
+  "clock_period_ps": 833,
+  "fixture": "Diagnostic only. Includes station data nets and all nets with a guide in the historical hotspot in either placement. Other signals are absent.",
+  "hotspot_um": [
+    1000,
+    150,
+    1050,
+    200
+  ],
+  "plain_guides": 5957,
+  "chain_guides": 5338,
+  "union_guides": 6044,
+  "union_sha256": "bcc9bc47e6a98e6fbe3781e5ae3840081f5369b1540c8bd6b54e08677ed94d03",
+  "signal_nets": 6288,
+  "instances": 10992,
+  "input_odb_sha256": "3c76ae13e32632899d9e9fe68c4be6b85d3fd4174d1edb510a5e0dc59319a533",
+  "placement": "complete station chains, healed seams and reseated BS1",
+  "design_is_routed": true,
+  "route_wire_um": 231961,
+  "vias": 80627,
+  "iteration_errors": [
+    4963,
+    909,
+    488,
+    104,
+    66,
+    0
+  ],
+  "router_report_errors": 0,
+  "source": "intel2:/dev/shm/CODEX-AA/window_probe/neighbor/drt.job",
+  "log_sha256": "e92af28de58305a61c67547ef7a5b4c23ab146ac2eb3bea87bad92cbe6d2a128"
+}
