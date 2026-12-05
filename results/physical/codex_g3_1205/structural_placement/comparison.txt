@@ -1,0 +1,10 @@
+phy_repace
+OT_TT_SETUP_REPAIR measure TT setup wns -1079.43 tns -2145195.38
+OT_POSTPLACE_WORST start=u_bound.u_bin_i_phy_Q__sN_piN_d2/q[133]$_DFF_P_ end=u_bound.u_kvpc2 hop_um=403.5 path_um=1970.5 span_um=1354.6 stages=19
+PHY_REPACE chains 892 moved 12577
+Total Placement Failures:          0
+phy_short
+OT_TT_SETUP_REPAIR measure TT setup wns -1017.60 tns -2130578.43
+OT_POSTPLACE_WORST start=u_bound.u_bin_i_phy_Q__sN_piN_d1/q[115]$_DFF_P_ end=u_bound.u_kvpc1 hop_um=411.3 path_um=1823.9 span_um=1395.7 stages=19
+PHY_REPACE chains 123 moved 1774
+Total Placement Failures:          0
