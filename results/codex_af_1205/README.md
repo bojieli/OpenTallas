@@ -33,3 +33,16 @@ On the measured epyc8 host, the native wing driver image tag openroad/orfs:lates
 Bulk staging files can be recovered from the permanent signed export by the ODB digest and metadata path in the tables. The secondary QC parent ODB 99cdd755321045876dad01e0daf5143378243021c8a3b42f723fb14ab7e29d8f used for the initial ETM-only diagnostic had router DRC 0 and a fresh final-ODB diagnostic count of 1,068. The stitched receipt uses 9f815318ca06.
 
 The as-patched reread used the implementation's source-latency rebinding verbatim. In 18 exported SDCs the source-free clock already had an explicit ideal **network** latency. OpenSTA adds that value to the new source latency. For decoder front3, 989.1113 ps plus the sampled FF source latency of 702.066535 ps yields the 1691.1779 ps clock arrival printed in the output-port report. The −966.1167 ps result is therefore a double-counted reference. The as-patched table retains this observation. Its worst endpoints are chosen across *all* reported clock groups and matched to the recorded global slack within 0.0002 ps.
+
+The four indexed wing golden FF SDCs all assign 250 ps as *source* latency to vclk and have no separate vclk network latency. The wing phase sweep replaces that source setting. Its pass/fail window is unaffected by the historical implementation-SDC issue.
+
+For the two decoder controls, measured global FF WNS before applying the overlay, after applying the native rebind, and after also clearing the inherited network latency was as follows. Each comparison used the same routed ODB, source SDC and parasitics.
+
+| S81 record | Exported SDC alone | Native rebind and −40/0 IO | Rebind with zero virtual network latency |
+| --- | ---: | ---: | ---: |
+| dec front3 ad1d562422 | −561.3292 | −966.1167 | −65.9297 |
+| dec core 54eccc634c | −561.5393 | −965.5019 | −63.7835 |
+
+The diagnostic change sets only the source-free clock's network latency to zero. Its sampled FF source latency is retained. This experiment does not alter the project sign-off gate or establish parent timing for these decoder records.
+
+The effective-reference results for all 29 records are in `missing_reference_normalized.tsv`. The 18 affected rows reproduce the original as-patched WNS in the same STA process before clearing network latency. The other 11 reuse their measured results and are labeled individually. After this correction 26 records have a negative worst path, each starting at an input port. Three meet hold. The 18 reread reports and executed Tcl are in `normalized_paths.rpt` and `normalized_inputs.tar.gz`. These block IO-budget experiments and the two physical QC parent paths answer different questions.
