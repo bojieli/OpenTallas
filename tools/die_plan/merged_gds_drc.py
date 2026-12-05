@@ -79,7 +79,8 @@ MAX_HALO_UM = WINDOW_MARGIN_UM  # no marker exists outside the window, so a larg
 # tool_sha256 of the merged_gds_drc.py + merged_gds_drc_pya.py this change replaced: a verdict they wrote stays valid while its
 # other bindings hold (the digest flags must not turn a PASS into NOT RUN).  AT LANDING it must still be main's value.
 # A SET: if main changes either file before landing, append main's digest (test_merged_report_only checks it).
-PRIOR_TOOL_SHA256 = {"9fb0b747b1491cfea5fea09189e9266a8cfcc3dc1f257f256899af36ec58d0d8",
+PRIOR_TOOL_SHA256 = {"659813deeb3bd75b0b9606066f58214b7929a437aa3adf361979654f893dada7",
+                     "9fb0b747b1491cfea5fea09189e9266a8cfcc3dc1f257f256899af36ec58d0d8",
                      "cffa411baa2bbd72f82e9b95055c5f3013e9f1f48dc71bb69dc1090b2aa725c8"}     # f5d86f3007e (core ODBs by digest)
 
 
@@ -292,12 +293,40 @@ def judge(cmp, cells, hier=None):
     return v
 
 
+def corridor_stream(lef):
+    with open(lef) as stream:
+        line = stream.readline().strip()
+    if line.startswith("# OT_MACRO_CORRIDOR"):
+        match = re.fullmatch(r"# OT_MACRO_CORRIDOR ([0-9a-f]{64})", line)
+        if not match:
+            raise ValueError(f"invalid corridor stream binding in {lef}")
+        return match[1]
+    return None
+
+
+def corridor_inputs(lefs):
+    return {macro_name(lef): sha256_file(lef) for lef in lefs if corridor_stream(lef)}
+
+
+def corridor_binding(verdict, lefs):
+    views = corridor_inputs(lefs)
+    if not views:
+        return not verdict.get("corridor_lef_sha256")
+    streams = verdict.get("core_sha256") or {}
+    return (verdict.get("corridor_lef_sha256") == views
+            and all(streams.get(macro_name(lef)) == corridor_stream(lef)
+                    for lef in lefs if corridor_stream(lef))
+            and all(name.startswith("ot_rom_") for name in verdict.get("empty_allowed", [])))
+
+
 def needs_gate(lef_path):
     """True when a hard-core view lets the parent route over the core on a routing layer while its lower layers keep the
     blanket form: the abstract_exact / kvpc_exact_m45 splice signature (M1 one blanket rect, some of M4-M6 detailed and
     < 80 % covered).  Generated macros (no routed DB) never need it."""
     import abstract_exact as AE
     try:
+        if corridor_stream(lef_path):
+            return True
         cov = AE.coverage(lef_path, ("M1", "M4", "M5", "M6"))
     except Exception:  # noqa: BLE001
         return True      # F5: an unreadable view must not turn the gate into NOT-REQUIRED
@@ -392,7 +421,10 @@ def run(a):
     meta = dict(parent_def=os.path.realpath(a.parent_def), parent_def_sha256=sha256_file(a.parent_def), allow_empty=a.allow_empty or "",
                 halo_um=float(a.halo_um), deck=getattr(a, "deck", "beol"), cores=sorted(m for m, _ in cores),
                 tool_sha256=tool_sha256(), core_sha256={m: sha256_file(src) for m, src in cores},
+                corridor_lef_sha256=corridor_inputs(a.lef),
                 core_db_sha256={m: core_db_sha(src) for m, src in cores})
+    if meta["corridor_lef_sha256"] and not corridor_binding(meta, a.lef):
+        raise ValueError("corridor LEF requires the original, byte-matched core stream")
     (out / "run_meta.json").write_text(json.dumps(meta, indent=1))
     try:
         return _run(a, out, cores)
@@ -562,6 +594,11 @@ def _verdict(a, out):
     else:
         v = judge(hier or {}, cells)
     _bind(v, out)
+    if v.get("corridor_lef_sha256"):
+        unexpected = [name for name in v.get("empty_allowed", []) if not name.startswith("ot_rom_")]
+        if unexpected:
+            v["verdict"] = "FAIL"
+            v.setdefault("problems", []).append(f"non-ROM empty cells in corridor tile: {unexpected}")
     if v["verdict"] == "PASS" and not (out / "run_meta.json").is_file():
         v["verdict"] = "NOT-BOUND"        # N4: a re-judged legacy dir has no parent-DEF/core/deck binding: evidence only, never a PASS
         v["problems"] = list(v.get("problems") or []) + ["no run_meta.json: verdict is not bound to a parent DEF / core GDS"]
@@ -920,7 +957,7 @@ def core_gds(a):
         return 2
     os.replace(work / "core.gds", out)
     meta = json.loads((work / "core.gds.json").read_text())
-    meta.update(db=src, gds=str(out), db_sha256=sha256_file(src))
+    meta.update(db=src, gds=str(out), db_sha256=sha256_file(src), gds_sha256=sha256_file(out))
     if getattr(a, "view_lef", None):
         meta.update(view_lef=os.path.realpath(a.view_lef), view_lef_sha256=sha256_file(a.view_lef))
     out.with_suffix(".gds.json").write_text(json.dumps(meta, indent=1))
@@ -942,6 +979,7 @@ def _bound_selection(v, kp):
                     and v.get("deck_sha256") == PINNED_BEOL_DECK_SHA256 and v.get("deck") == "beol"
                     and v.get("halo_um") == DEFAULT_HALO_UM and v.get("allow_empty") == (sel.get("allow_empty") or "")
                     and v.get("tool_sha256") in {tool_sha256()} | PRIOR_TOOL_SHA256       # N2: tool and core GDS content bound too
+                    and corridor_binding(v, kp.get("lefs", []))
                     and v.get("core_sha256") == {m: sha256_file(g) for m, g in sel.get("cores", [])}):
                 return sel
         except OSError:
@@ -971,7 +1009,7 @@ def gate_check(kit):
         except OSError:
             pass
     flags = {m: core_flag(views[m], g) for m, g in sel.get("cores", []) if m in views}
-    return dict(verdict=verdict, exact=exact_of(flags), core_exact=flags,
+    return dict(verdict=verdict, corridor_lef_sha256=corridor_inputs(kp.get("lefs", [])), exact=exact_of(flags), core_exact=flags,
                 problems=v.get("problems"), new_hardcore=v.get("new_hardcore"), new_parent=v.get("new_parent"),
                 new_unchecked=v.get("new_unchecked"), gated=[Path(g).name for g in kp["gated"]], source=str(p))
 
