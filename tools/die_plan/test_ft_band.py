@@ -1,0 +1,89 @@
+"""LEAF-FTSTRIP: ft_band places ft register banks in a core-free perimeter band; off = unchanged; tests fail on the old (no-band) form."""
+import copy, sys
+from pathlib import Path
+import numpy as np
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+import ft_band as FB
+
+W, H = 600.0, 500.0
+
+
+def mk(cfg=True, cores=((80, 80, 520, 420),)):
+    t = dict(outline_um=[W, H], hard_cores=[dict(inst="c%d" % i, origin_um=[a, b], outline_um=[c - a, d - b]) for i, (a, b, c, d) in enumerate(cores)],
+             ft_slots=[dict(name="ft0", width=7, stations=3, in_face="N", out_face="S")])
+    if cfg:
+        t["ft_band"] = dict(width_um=40.0, sides="WSEN")
+    return t
+
+
+def pins(slot, x=300.0):
+    n = slot["width"] + 1
+    a = np.array([(x + i * 0.2, H) for i in range(n)]); b = np.array([(x + i * 0.2, 0.0) for i in range(n)])
+    return {**{(slot["name"] + "_i", i): tuple(a[i]) for i in range(n)}, **{(slot["name"] + "_o", i): tuple(b[i]) for i in range(n)}}
+
+
+def test_off_is_identity():
+    t = mk(cfg=False)
+    out, led = FB.band_type(None, "t", t, pins=pins(t["ft_slots"][0]))
+    assert out == t["ft_slots"] and led == []
+
+
+def test_band_places_every_station_in_band_not_in_core():
+    t = mk()
+    out, led = FB.band_type(None, "t", t, pins=pins(t["ft_slots"][0]))
+    assert led[0]["form"] == "band", led
+    s = out[0]
+    assert len(s["bit_sites_um"]) == 2 and all(len(st) == 8 for st in s["bit_sites_um"])
+    for st in s["bit_sites_um"]:
+        for x, y in st:
+            in_core = 80 < x < 520 and 80 < y < 420
+            assert not in_core
+            # band: within 50 um of the outline (width 40 + margin)
+            assert min(x, y, W - x, H - y) < 50
+    assert max(led[0]["hops_um"]) <= FB.REACH
+
+
+def test_no_usable_side_keeps_slot():
+    t = mk(cores=((10, 80, 590, 420),))
+    t["ft_band"]["sides"] = "W"
+    out, led = FB.band_type(None, "t", t, pins=pins(t["ft_slots"][0]))
+    assert led[0]["form"] == "kept" and out[0].get("bit_sites_um") is None
+
+
+def test_old_behaviour_differs_without_option():
+    # the no-option slot carries no band sites; with the option every internal station is on the rail
+    a, _ = FB.band_type(None, "t", mk(cfg=False), pins=pins(mk()["ft_slots"][0]))
+    b, _ = FB.band_type(None, "t", mk(), pins=pins(mk()["ft_slots"][0]))
+    assert "bit_sites_um" not in a[0] and "bit_sites_um" in b[0]
+
+
+def test_hop_over_budget_keeps_slot():
+    t = mk(); t["ft_slots"][0]["stations"] = 2
+    out, led = FB.band_type(None, "t", t, pins=pins(t["ft_slots"][0]), reach=100.0)
+    assert led[0]["form"] == "kept" and "hop" in led[0]["reason"]
+
+
+def test_grow_needed_steps():
+    t = mk(cores=((10, 80, 590, 420),))
+    g = FB.grow_needed(t, 40.0)
+    assert g["W"] > 0 and g["W"] % FB.STEP < 1e-6 and g["S"] == 0.0 or g["S"] >= 0
+    assert FB.free_depth(t)["W"] < 40 + 2 * FB.MARGIN
+
+
+def test_unusable_face_enters_through_adjacent_rail():
+    t = mk(cores=((10, 80, 520, 420),))      # W unusable; a W-face slot runs along the face margin onto the S rail
+    t["ft_slots"][0].update(in_face="W", out_face="E", stations=4)
+    n = t["ft_slots"][0]["width"] + 1
+    pn = {**{("ft0_i", i): (0.0, 40.0 + i * .2) for i in range(n)}, **{("ft0_o", i): (W, 40.0 + i * .2) for i in range(n)}}
+    out, led = FB.band_type(None, "t", t, pins=pn)
+    assert led[0]["form"] == "band", led
+    for st in out[0]["bit_sites_um"]:
+        for x, y in st:
+            assert not (80 < x < 520 and 80 < y < 420)
+
+
+def test_ledger_reports_stations_needed_when_ring_is_long():
+    t = mk(cores=((10, 80, 520, 420),)); t["ft_band"]["sides"] = "SEN"; t["ft_slots"][0]["stations"] = 2
+    out, led = FB.band_type(None, "t", t, pins=pins(t["ft_slots"][0]))
+    assert led[0]["form"] == "kept" and led[0]["need_stations"] > 2

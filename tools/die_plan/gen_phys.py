@@ -10478,6 +10478,16 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
         ft_kit_slots = list(t.get("ft_slots", []) or [])
         ft_spread_ledger = [dict(form="clump", reason=f"ft_spread error {type(ex).__name__}: {ex}")]
         print(f"[gen] {tn}: FT_SPREAD ADVISORY {type(ex).__name__}: {ex} (plan sites only)")
+    # LEAF-FTSTRIP 12-05: partition_types.<t>.ft_band = {width_um, sides, slots}: ft register banks on a rail in a core-free perimeter
+    # band (ft_band.py docstring).  Default OFF (key absent = this block does nothing); a slot that cannot be banded keeps its form.
+    if t.get("ft_band"):
+        import ft_band
+        try:
+            ft_kit_slots, ft_band_ledger = ft_band.band_type(P, tn, t, slots=ft_kit_slots)
+            (kd / "ft_band.json").write_text(json.dumps(dict(type=tn, cfg=t["ft_band"], slots=ft_band_ledger), indent=1) + "\n")
+            print(f"[gen] {tn}: FT_BAND {sum(1 for r in ft_band_ledger if r.get(form) == band)} of {len(ft_band_ledger)} slots banded")
+        except Exception as ex:               # advisory form: plan / spread sites stay
+            print(f"[gen] {tn}: FT_BAND ADVISORY {type(ex).__name__}: {ex} (spread sites kept)")
     # FIX-S81-VPW 11-17 (FABLE-CLOSURE-STRATEGY lever 6.2): explicit sites on the kit core site/row grid by construction
     from ft_bit_sites import snap_slots as ft_bit_sites_snap
     # FT-SITE-SNAP / FT-SITE-OFFCORE (S81-OWN-LEAF 11-24): clamp into CORE_AREA rows, colliding bits -> nearest free site

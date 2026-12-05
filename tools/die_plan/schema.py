@@ -2036,6 +2036,11 @@ SCHEMA["properties"]["partitions"]["items"]["properties"]["spare_ends"] = {
     "type": "array", "uniqueItems": True, "items": _name}
 # TYPE-SAFE-2 11-06: gen-time ft station spread opt-out (ft_spread.py; absent = on)
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["ft_spread"] = {"type": "boolean"}
+# LEAF-FTSTRIP 12-05: ft register banks in a core-free perimeter band (ft_band.py); absent = off
+SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["ft_band"] = {
+    "type": "object", "additionalProperties": False,
+    "properties": {"width_um": {"type": "number", "exclusiveMinimum": 0}, "sides": {"type": "string", "pattern": "^[WSEN]+$"},
+                   "slots": {"type": ["array", "null"], "items": {"type": "string"}}}}
 # FT-HOP-M2-WIRE 11-12 (GEN-CLASS-1): per-type repeater pitch of the ft-station hop nets (gen_phys FT_HOP_MAXWIRE_UM; 0 = off)
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["ft_hop_maxwire_um"] = {"type": "number", "minimum": 0}
 # QC-R3-PHYSB-F 11-30: per-type ORFS MACRO_ROWS_HALO_X/Y (gen_phys.macro_rows_halo_cfg); absent = platform 2 2
