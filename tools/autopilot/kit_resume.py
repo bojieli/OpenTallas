@@ -135,6 +135,14 @@ RUNNER_VARS = {
     "OT_PREGRT_HOLD_R2R_CHUNK_BUFS": "cts",
     "OT_PREGRT_SKIP_SETUP_PS": "cts",
 }
+# TOOL-ORPATCH image knobs (gen_phys.ORPATCH_FLAG_KNOBS + OT_GRT_NET_LAYERS): the patched OpenROAD binary reads them, no kit script names them.
+# Each maps to the first step whose tool call reads it (TOOL-RESUME 12-04: OT_DRT_TOP_WRONGWAY was unmapped -> synth -> resume_cts_refused).
+RUNNER_VARS.update({"OT_DRT_TOP_WRONGWAY": "route",                                   # detailed_route wrong-way edges on the top layer (patch 80)
+                    "OT_GRT_NET_LAYERS": "grt", "OT_GRT_NET_LAYERS_SOFT": "grt", "OT_GRT_NET_LAYERS_BUDGET": "grt",
+                    "OT_GRT_NET_LAYERS_RESIDUAL": "grt", "OT_GRT_ITER_LOG": "grt",     # global_route layer promotion / log format
+                    "OT_EST_NET_LAYERS": "place",                                      # placement-stage promoted-net RC estimate
+                    "OT_RSZ_DNT_SKIP": "place", "OT_RSZ_BLOCKAGE_AWARE": "place",      # repair_design / repair_timing: first run in place (resize)
+                    "OT_RSZ_BLOCKAGE_HALO_UM": "place"})
 # ORFS variables first read after synthesis (anything else: synth, i.e. a full rebuild)
 VAR_STAGE = {}
 for _s, _vs in (("floorplan", "DIE_AREA CORE_AREA CORE_UTILIZATION CORE_ASPECT_RATIO CORE_MARGIN IO_CONSTRAINTS PDN_TCL "

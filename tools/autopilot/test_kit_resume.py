@@ -121,6 +121,18 @@ class Fingerprint(unittest.TestCase):
         self.assertEqual(m["checkpoint"]["upto"], "grt")
         self.assertIn(f"{BASE}/4_cts.odb", m["run_files"])
 
+    def test_orpatch_image_knobs_resume_at_their_stage(self):
+        """TOOL-RESUME 12-04: OT_DRT_TOP_WRONGWAY (ot6 patch 80) added alone restarts at route, not a synth rebuild
+        (it was unmapped: resume_cts_refused on the HEAD West f3b route); the other image knobs map to the step that reads them"""
+        want = {"OT_DRT_TOP_WRONGWAY": ("1", "route"), "OT_GRT_NET_LAYERS": ("100 M6-M8", "grt"), "OT_GRT_NET_LAYERS_SOFT": ("1", "grt"),
+                "OT_GRT_NET_LAYERS_BUDGET": ("0.3", "grt"), "OT_GRT_NET_LAYERS_RESIDUAL": ("1", "grt"), "OT_GRT_ITER_LOG": ("0", "grt"),
+                "OT_EST_NET_LAYERS": ("1", "place"), "OT_RSZ_DNT_SKIP": ("1", "place"), "OT_RSZ_BLOCKAGE_AWARE": ("1", "place"),
+                "OT_RSZ_BLOCKAGE_HALO_UM": ("2.0", "place")}
+        for var, (val, stage) in want.items():
+            dec, start, d = self.start(lambda f, var=var, val=val: f.__setitem__("config.mk", f["config.mk"] + f"export {var} = {val}\n"))
+            self.assertEqual((dec, start), ("resume", stage), (var, d))
+            self.assertEqual(KR.config_var_stages({var: val}, {}, {})[var], stage)
+
     def test_change_at_each_step(self):
         def cfg(var, val):
             return lambda f: f.__setitem__("config.mk", re.sub(rf"(?m)^(export {var} = ).*$", rf"\g<1>{val}", f["config.mk"]))
