@@ -1,0 +1,6 @@
+171664663ec49f28b3a9d50df7a2e3b1b1ea2c43db70cd03c13ec51387ec49c7  seed.odb
+f698881a1f7f40df94d7238a5191c6b2c6b5c5b6d7e82cd3cb876c40e1d972d5  legal.odb
+CONNECTED g3_rep_0 to _292490_/B polarity 1 distance 122.904
+LEGAL WNS -41.71196738025963
+endpoints 0
+ot-run: RAN on epyc9 (unit oth-ubuntu-190521-1796492471): exit 0

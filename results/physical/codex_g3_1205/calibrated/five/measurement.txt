@@ -1,0 +1,10 @@
+b20af0749cda8d87705aae9181f93fab12631b401f3378ce552a63bf006021e2  seed.odb
+171664663ec49f28b3a9d50df7a2e3b1b1ea2c43db70cd03c13ec51387ec49c7  legal.odb
+ROTATED g3_rep_4 2 positive repeaters
+ROTATED g3_rep_6 2 positive repeaters
+CONNECTED g3_rep_0 to _292489_/B polarity 1 distance 103.356
+LANDING 637092 5670 towards 516504 96
+LEGAL WNS -58.478555565144724
+endpoints 1
+1 -58.479 u_bound.u_hsl#.lpc_status# u_bound.u_hsl#.u_slice.u_station.fault_o
+ot-run: RAN on epyc9 (unit oth-ubuntu-112454-1796492337): exit 0
