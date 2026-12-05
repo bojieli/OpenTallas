@@ -1,0 +1,84 @@
+{
+  "moves": [
+    {
+      "instance": "u_bound.u_u_s_2S_u_lp_u_xg.u_s.g_bank[0].g_mac[0].u_mem",
+      "from": [
+        77760,
+        587532
+      ],
+      "to": [
+        77760,
+        1062732
+      ],
+      "status": "LOCKED",
+      "mapped_pins": 821
+    },
+    {
+      "instance": "u_bound.u_u_s_2S_u_lp_u_xg.u_s.g_bank[0].g_mac[1].u_mem",
+      "from": [
+        77760,
+        760332
+      ],
+      "to": [
+        77760,
+        1105932
+      ],
+      "status": "LOCKED",
+      "mapped_pins": 821
+    },
+    {
+      "instance": "u_bound.u_u_s_2S_u_lp_u_xg.u_s.g_bank[0].g_mac[4].u_mem",
+      "from": [
+        77760,
+        1062732
+      ],
+      "to": [
+        77760,
+        587532
+      ],
+      "status": "LOCKED",
+      "mapped_pins": 821
+    },
+    {
+      "instance": "u_bound.u_u_s_2S_u_lp_u_xg.u_s.g_bank[0].g_mac[5].u_mem",
+      "from": [
+        77760,
+        1105932
+      ],
+      "to": [
+        77760,
+        760332
+      ],
+      "status": "LOCKED",
+      "mapped_pins": 821
+    },
+    {
+      "instance": "u_bound.u_u_s_2S_u_lp_u_xg.u_s.g_bank[2].g_mac[3].u_mem",
+      "from": [
+        898560,
+        190092
+      ],
+      "to": [
+        898560,
+        855372
+      ],
+      "status": "LOCKED",
+      "mapped_pins": 821
+    },
+    {
+      "instance": "u_bound.u_u_s_2S_u_lp_u_xg.u_s.g_bank[2].g_mac[7].u_mem",
+      "from": [
+        898560,
+        855372
+      ],
+      "to": [
+        898560,
+        190092
+      ],
+      "status": "LOCKED",
+      "mapped_pins": 821
+    }
+  ],
+  "sram_slots": 24,
+  "master": "ot_sram_1r1w_128x256_m1_r2c2"
+}

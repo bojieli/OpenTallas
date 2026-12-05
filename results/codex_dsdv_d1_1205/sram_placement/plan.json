@@ -1,0 +1,338 @@
+{
+  "unit": "DBU (1000 per micron)",
+  "basis": "static macro origins, matched R0 SRAM footprints; no routed timing inference",
+  "old_group_diameters": [
+    432000,
+    699840,
+    328320,
+    216000,
+    915840,
+    622080
+  ],
+  "new_group_diameters": [
+    129600,
+    354240,
+    328320,
+    216000,
+    743040,
+    129600
+  ],
+  "old_sum_pairwise": 10981440,
+  "new_sum_pairwise": 7162560,
+  "moved": 6,
+  "sum_movement": 2972160,
+  "map": [
+    {
+      "instance": "u_bound.u_u_s_2S_u_lp_u_xg.u_s.g_bank[0].g_mac[0].u_mem",
+      "from_slot": 0,
+      "to_slot": 4,
+      "old_xy": [
+        77760,
+        587532
+      ],
+      "new_xy": [
+        77760,
+        1062732
+      ]
+    },
+    {
+      "instance": "u_bound.u_u_s_2S_u_lp_u_xg.u_s.g_bank[0].g_mac[1].u_mem",
+      "from_slot": 1,
+      "to_slot": 5,
+      "old_xy": [
+        77760,
+        760332
+      ],
+      "new_xy": [
+        77760,
+        1105932
+      ]
+    },
+    {
+      "instance": "u_bound.u_u_s_2S_u_lp_u_xg.u_s.g_bank[0].g_mac[2].u_mem",
+      "from_slot": 2,
+      "to_slot": 2,
+      "old_xy": [
+        77760,
+        976332
+      ],
+      "new_xy": [
+        77760,
+        976332
+      ]
+    },
+    {
+      "instance": "u_bound.u_u_s_2S_u_lp_u_xg.u_s.g_bank[0].g_mac[3].u_mem",
+      "from_slot": 3,
+      "to_slot": 3,
+      "old_xy": [
+        77760,
+        1019532
+      ],
+      "new_xy": [
+        77760,
+        1019532
+      ]
+    },
+    {
+      "instance": "u_bound.u_u_s_2S_u_lp_u_xg.u_s.g_bank[0].g_mac[4].u_mem",
+      "from_slot": 4,
+      "to_slot": 0,
+      "old_xy": [
+        77760,
+        1062732
+      ],
+      "new_xy": [
+        77760,
+        587532
+      ]
+    },
+    {
+      "instance": "u_bound.u_u_s_2S_u_lp_u_xg.u_s.g_bank[0].g_mac[5].u_mem",
+      "from_slot": 5,
+      "to_slot": 1,
+      "old_xy": [
+        77760,
+        1105932
+      ],
+      "new_xy": [
+        77760,
+        760332
+      ]
+    },
+    {
+      "instance": "u_bound.u_u_s_2S_u_lp_u_xg.u_s.g_bank[0].g_mac[6].u_mem",
+      "from_slot": 6,
+      "to_slot": 6,
+      "old_xy": [
+        241920,
+        570252
+      ],
+      "new_xy": [
+        241920,
+        570252
+      ]
+    },
+    {
+      "instance": "u_bound.u_u_s_2S_u_lp_u_xg.u_s.g_bank[0].g_mac[7].u_mem",
+      "from_slot": 7,
+      "to_slot": 7,
+      "old_xy": [
+        241920,
+        613452
+      ],
+      "new_xy": [
+        241920,
+        613452
+      ]
+    },
+    {
+      "instance": "u_bound.u_u_s_2S_u_lp_u_xg.u_s.g_bank[1].g_mac[0].u_mem",
+      "from_slot": 8,
+      "to_slot": 8,
+      "old_xy": [
+        241920,
+        768972
+      ],
+      "new_xy": [
+        241920,
+        768972
+      ]
+    },
+    {
+      "instance": "u_bound.u_u_s_2S_u_lp_u_xg.u_s.g_bank[1].g_mac[1].u_mem",
+      "from_slot": 9,
+      "to_slot": 9,
+      "old_xy": [
+        241920,
+        855372
+      ],
+      "new_xy": [
+        241920,
+        855372
+      ]
+    },
+    {
+      "instance": "u_bound.u_u_s_2S_u_lp_u_xg.u_s.g_bank[1].g_mac[2].u_mem",
+      "from_slot": 10,
+      "to_slot": 10,
+      "old_xy": [
+        241920,
+        1054092
+      ],
+      "new_xy": [
+        241920,
+        1054092
+      ]
+    },
+    {
+      "instance": "u_bound.u_u_s_2S_u_lp_u_xg.u_s.g_bank[1].g_mac[3].u_mem",
+      "from_slot": 11,
+      "to_slot": 11,
+      "old_xy": [
+        241920,
+        1097292
+      ],
+      "new_xy": [
+        241920,
+        1097292
+      ]
+    },
+    {
+      "instance": "u_bound.u_u_s_2S_u_lp_u_xg.u_s.g_bank[1].g_mac[4].u_mem",
+      "from_slot": 12,
+      "to_slot": 12,
+      "old_xy": [
+        406080,
+        924492
+      ],
+      "new_xy": [
+        406080,
+        924492
+      ]
+    },
+    {
+      "instance": "u_bound.u_u_s_2S_u_lp_u_xg.u_s.g_bank[1].g_mac[5].u_mem",
+      "from_slot": 13,
+      "to_slot": 13,
+      "old_xy": [
+        406080,
+        967692
+      ],
+      "new_xy": [
+        406080,
+        967692
+      ]
+    },
+    {
+      "instance": "u_bound.u_u_s_2S_u_lp_u_xg.u_s.g_bank[1].g_mac[6].u_mem",
+      "from_slot": 14,
+      "to_slot": 14,
+      "old_xy": [
+        406080,
+        1097292
+      ],
+      "new_xy": [
+        406080,
+        1097292
+      ]
+    },
+    {
+      "instance": "u_bound.u_u_s_2S_u_lp_u_xg.u_s.g_bank[1].g_mac[7].u_mem",
+      "from_slot": 15,
+      "to_slot": 15,
+      "old_xy": [
+        406080,
+        1140492
+      ],
+      "new_xy": [
+        406080,
+        1140492
+      ]
+    },
+    {
+      "instance": "u_bound.u_u_s_2S_u_lp_u_xg.u_s.g_bank[2].g_mac[0].u_mem",
+      "from_slot": 16,
+      "to_slot": 16,
+      "old_xy": [
+        570240,
+        777612
+      ],
+      "new_xy": [
+        570240,
+        777612
+      ]
+    },
+    {
+      "instance": "u_bound.u_u_s_2S_u_lp_u_xg.u_s.g_bank[2].g_mac[1].u_mem",
+      "from_slot": 17,
+      "to_slot": 17,
+      "old_xy": [
+        734400,
+        276492
+      ],
+      "new_xy": [
+        734400,
+        276492
+      ]
+    },
+    {
+      "instance": "u_bound.u_u_s_2S_u_lp_u_xg.u_s.g_bank[2].g_mac[2].u_mem",
+      "from_slot": 18,
+      "to_slot": 18,
+      "old_xy": [
+        734400,
+        414732
+      ],
+      "new_xy": [
+        734400,
+        414732
+      ]
+    },
+    {
+      "instance": "u_bound.u_u_s_2S_u_lp_u_xg.u_s.g_bank[2].g_mac[3].u_mem",
+      "from_slot": 19,
+      "to_slot": 23,
+      "old_xy": [
+        898560,
+        190092
+      ],
+      "new_xy": [
+        898560,
+        855372
+      ]
+    },
+    {
+      "instance": "u_bound.u_u_s_2S_u_lp_u_xg.u_s.g_bank[2].g_mac[4].u_mem",
+      "from_slot": 20,
+      "to_slot": 20,
+      "old_xy": [
+        898560,
+        233292
+      ],
+      "new_xy": [
+        898560,
+        233292
+      ]
+    },
+    {
+      "instance": "u_bound.u_u_s_2S_u_lp_u_xg.u_s.g_bank[2].g_mac[5].u_mem",
+      "from_slot": 21,
+      "to_slot": 21,
+      "old_xy": [
+        898560,
+        276492
+      ],
+      "new_xy": [
+        898560,
+        276492
+      ]
+    },
+    {
+      "instance": "u_bound.u_u_s_2S_u_lp_u_xg.u_s.g_bank[2].g_mac[6].u_mem",
+      "from_slot": 22,
+      "to_slot": 22,
+      "old_xy": [
+        898560,
+        319692
+      ],
+      "new_xy": [
+        898560,
+        319692
+      ]
+    },
+    {
+      "instance": "u_bound.u_u_s_2S_u_lp_u_xg.u_s.g_bank[2].g_mac[7].u_mem",
+      "from_slot": 23,
+      "to_slot": 19,
+      "old_xy": [
+        898560,
+        855372
+      ],
+      "new_xy": [
+        898560,
+        190092
+      ]
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "restore": {
+    "synth__design__instance__count": 353330,
+    "synth__design__instance__area": 593314,
+    "synth__design__instance__area__stdcell": 52912.1,
+    "synth__design__instance__area__macros": 540401,
+    "source_sha256": "af13f5fcc46afc7b03614c676381248a8c4cd595c4fbc193c90c28e57f6afac5"
+  },
+  "btgroup": {
+    "synth__design__instance__count": 359096,
+    "synth__design__instance__area": 594758,
+    "synth__design__instance__area__stdcell": 54357,
+    "synth__design__instance__area__macros": 540401,
+    "source_sha256": "38ec7af27729b22d1737df0f637cc87c6b1944979f619624f30666aeabd8a13e"
+  }
+}
