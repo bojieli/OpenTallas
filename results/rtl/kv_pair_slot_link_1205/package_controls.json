@@ -1,0 +1,17 @@
+[
+  {
+    "case": "record_1203_package_0",
+    "epoch_delay": 10,
+    "measurement": "LINK_FAULT cycle=4255 compute=04 kv=00 c_rx=0 k_rx=0 c_first=0 k_first=0 c_period=0 k_period=0"
+  },
+  {
+    "case": "record_1203_package_2",
+    "epoch_delay": 12,
+    "measurement": "LINK_FAULT cycle=4256 compute=08 kv=00 c_rx=0 k_rx=0 c_first=0 k_first=0 c_period=0 k_period=0"
+  },
+  {
+    "case": "record_1203_package_3",
+    "epoch_delay": 13,
+    "measurement": "LINK_FAULT cycle=4256 compute=08 kv=00 c_rx=0 k_rx=0 c_first=0 k_first=0 c_period=0 k_period=0"
+  }
+]

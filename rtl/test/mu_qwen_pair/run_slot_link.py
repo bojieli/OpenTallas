@@ -5,7 +5,6 @@ import gzip
 import hashlib
 import json
 from pathlib import Path
-import re
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -45,23 +44,49 @@ def read_starts(lines):
     return starts
 
 
-def compare_control_trace(actual_path, reference):
+def compare_control_trace(actual_path, reference, epoch_delay):
     actual = read_starts(actual_path.read_text().splitlines())
     with gzip.open(reference, "rt") as f:
         control = read_starts(f)
-    shifts = {}
+    # Control SCS is inside the face (EP_SKEW -9, one input capture).
+    # Its shared epoch also lacks our modeled inter-die delay. KCS is
+    # already the BC4 output on the same KV epoch in both runs.
+    shifts = {"SCS": epoch_delay + 8, "KCS": 0}
     for side, launches in actual.items():
         if len(launches) != 361 or len(control[side]) != 362:
             raise ValueError(f"{side}: incomplete two-frame replay")
         # The prior trace extends into the first start of the following frame.
-        matched = zip(launches, control[side][:-1], strict=True)
-        shifts_and_layers = {(edge - ctrl, layer == ctrl_layer)
-                             for (edge, layer), (ctrl, ctrl_layer) in matched}
-        if len(shifts_and_layers) != 1 or not next(iter(shifts_and_layers))[1]:
-            raise ValueError(f"{side}: live starts differ from {reference}")
-        shifts[side] = shifts_and_layers.pop()[0]
+        for (edge, layer), (ctrl, ctrl_layer) in zip(launches, control[side][:-1], strict=True):
+            if layer != ctrl_layer or edge != ctrl + shifts[side]:
+                raise ValueError(f"{side}: live start {edge}/{layer} differs from {ctrl}/{ctrl_layer}")
     return dict(starts_per_die=361, trace=str(reference.relative_to(ROOT)),
                 live_minus_trace_edges=shifts)
+
+
+def check_measurement(name, verdict):
+    # 04 = missing scheduled flit; 08 = unexpected flit. A boot error,
+    # missing simulator output or a failure on the other end is a test error.
+    causes = {
+        "old_compute": ("compute", "04"),
+        "old_kv_profile": ("kv", "04"),
+        "wrong_compute_period": ("kv", "08"),
+        "old_kv_entire": ("compute", "08"),
+        "record_1203_shared_epoch": ("compute", "04"),
+        "record_1203_package_0": ("compute", "04"),
+        "record_1203_package_2": ("compute", "08"),
+        "record_1203_package_3": ("compute", "08"),
+    }
+    if name in ("matched", "record_1203"):
+        if not verdict.startswith("LINK_PASS "):
+            raise ValueError(f"{name}: {verdict}")
+        return
+    end, cause = causes[name]
+    fields = dict(item.split("=") for item in verdict.split()[1:])
+    if not verdict.startswith("LINK_FAULT ") or fields.get(end) != cause:
+        raise ValueError(f"{name}: {verdict}")
+    if name == "wrong_compute_period":
+        if fields["c_period"] != "293376" or min(int(fields[k]) for k in ("c_rx", "k_rx")) == 0:
+            raise ValueError(f"{name}: expected traffic before the first short period")
 
 
 def run(out):
@@ -81,7 +106,12 @@ def run(out):
         ("wrong_compute_period", 2, NEW, NEW / "kv_profile", 11),
         ("record_1203", 1, OLD, OLD_PROFILE, 11),
         ("old_kv_entire", 0, OLD, OLD_PROFILE, 11),
-        ("record_1203_shared_epoch", 1, OLD, OLD_PROFILE, 0)]
+        ("record_1203_shared_epoch", 1, OLD, OLD_PROFILE, 0),
+        # The two bound dies have five relay edges each. Vary only the
+        # package term around the one-edge value assumed by the image.
+        ("record_1203_package_0", 1, OLD, OLD_PROFILE, 10),
+        ("record_1203_package_2", 1, OLD, OLD_PROFILE, 12),
+        ("record_1203_package_3", 1, OLD, OLD_PROFILE, 13)]
     for name, select, record, profile, delay in cases:
         calendar = json.loads((record / "link/pair_calendar.json").read_text())
         assert calendar["phy_compiled"] == 7 and calendar["txl"] == 6 and calendar["ofs"] == -8
@@ -105,16 +135,12 @@ def run(out):
         print(name, res.stdout, res.stderr, flush=True)
         res.check_returncode()
         verdict, = [x for x in res.stdout.splitlines() if x.startswith("LINK_")]
-        expected = "LINK_PASS" if name in ("matched", "record_1203") else "LINK_FAULT"
-        if not verdict.startswith(expected):
-            raise RuntimeError(f"{name}: {verdict}")
-        if expected == "LINK_FAULT" and not re.search(r"(compute|kv)=0[48]", verdict):
-            raise RuntimeError(f"{name}: expected a missing or unexpected frame: {verdict}")
+        check_measurement(name, verdict)
         comparison = None
-        if expected == "LINK_PASS":
+        if name in ("matched", "record_1203"):
             reference = (NEW / "cosim/pos/rec.log.gz" if select == 0 else
                          RESULTS / "kv_period_1203/cosim_after/logs/rec.log.gz")
-            comparison = compare_control_trace(d / "starts.log", reference)
+            comparison = compare_control_trace(d / "starts.log", reference, delay)
         rows.append(dict(case=name, epoch_delay=delay, compute_select=select,
                          kv_target=str(target.relative_to(ROOT)), kv_profile=str(media.relative_to(ROOT)),
                          kv_profile_sha256=hashlib.sha256(media.read_bytes()).hexdigest(),

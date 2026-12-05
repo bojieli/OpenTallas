@@ -1,0 +1,86 @@
+[
+  {
+    "case": "matched",
+    "epoch_delay": 11,
+    "compute_select": 0,
+    "kv_target": "results/rtl/kv_pair_cobind_d2_1205/target11.hex",
+    "kv_profile": "results/rtl/kv_pair_cobind_d2_1205/kv_profile/kv_dcal_r0_c0.viamap.hex",
+    "kv_profile_sha256": "5da9c109c447743257fccbda748afd40307a881c8cfc9722c26151f193db5320",
+    "control_trace": {
+      "starts_per_die": 361,
+      "trace": "results/rtl/kv_pair_cobind_d2_1205/cosim/pos/rec.log.gz",
+      "live_minus_trace_edges": {
+        "SCS": 19,
+        "KCS": 0
+      }
+    },
+    "measurement": "LINK_PASS cycle=2939700 c_to_k=13711 k_to_c=12632 c_first=5371 k_first=5363 c_period=293439 k_period=293439 starts=361/361"
+  },
+  {
+    "case": "old_compute",
+    "epoch_delay": 11,
+    "compute_select": 1,
+    "kv_target": "results/rtl/kv_pair_cobind_d2_1205/target11.hex",
+    "kv_profile": "results/rtl/kv_pair_cobind_d2_1205/kv_profile/kv_dcal_r0_c0.viamap.hex",
+    "kv_profile_sha256": "5da9c109c447743257fccbda748afd40307a881c8cfc9722c26151f193db5320",
+    "control_trace": null,
+    "measurement": "LINK_FAULT cycle=4256 compute=04 kv=00 c_rx=0 k_rx=0 c_first=0 k_first=0 c_period=0 k_period=0"
+  },
+  {
+    "case": "old_kv_profile",
+    "epoch_delay": 11,
+    "compute_select": 0,
+    "kv_target": "results/rtl/kv_pair_cobind_d2_1205/target11.hex",
+    "kv_profile": "physical/die_plan/qwen_kvsys/dcal_rom/profiles/cal_pair_onet_1203/kv_dcal_r0_c0.viamap.hex",
+    "kv_profile_sha256": "5cbacba98e0ba6390c0524d670d4fbbffe953be402dea71d2ba3ca687ecc409f",
+    "control_trace": null,
+    "measurement": "LINK_FAULT cycle=5386 compute=00 kv=04 c_rx=2 k_rx=1 c_first=5371 k_first=5360 c_period=0 k_period=0"
+  },
+  {
+    "case": "wrong_compute_period",
+    "epoch_delay": 11,
+    "compute_select": 2,
+    "kv_target": "results/rtl/kv_pair_cobind_d2_1205/target11.hex",
+    "kv_profile": "results/rtl/kv_pair_cobind_d2_1205/kv_profile/kv_dcal_r0_c0.viamap.hex",
+    "kv_profile_sha256": "5da9c109c447743257fccbda748afd40307a881c8cfc9722c26151f193db5320",
+    "control_trace": null,
+    "measurement": "LINK_FAULT cycle=298765 compute=00 kv=08 c_rx=1265 k_rx=1372 c_first=5371 k_first=5363 c_period=293376 k_period=0"
+  },
+  {
+    "case": "record_1203",
+    "epoch_delay": 11,
+    "compute_select": 1,
+    "kv_target": "results/rtl/kv_img_mu833_1203_onet/target11.hex",
+    "kv_profile": "physical/die_plan/qwen_kvsys/dcal_rom/profiles/cal_pair_onet_1203/kv_dcal_r0_c0.viamap.hex",
+    "kv_profile_sha256": "5cbacba98e0ba6390c0524d670d4fbbffe953be402dea71d2ba3ca687ecc409f",
+    "control_trace": {
+      "starts_per_die": 361,
+      "trace": "results/rtl/kv_period_1203/cosim_after/logs/rec.log.gz",
+      "live_minus_trace_edges": {
+        "SCS": 19,
+        "KCS": 0
+      }
+    },
+    "measurement": "LINK_PASS cycle=2939700 c_to_k=13711 k_to_c=12632 c_first=5368 k_first=5360 c_period=293439 k_period=293439 starts=361/361"
+  },
+  {
+    "case": "old_kv_entire",
+    "epoch_delay": 11,
+    "compute_select": 0,
+    "kv_target": "results/rtl/kv_img_mu833_1203_onet/target11.hex",
+    "kv_profile": "physical/die_plan/qwen_kvsys/dcal_rom/profiles/cal_pair_onet_1203/kv_dcal_r0_c0.viamap.hex",
+    "kv_profile_sha256": "5cbacba98e0ba6390c0524d670d4fbbffe953be402dea71d2ba3ca687ecc409f",
+    "control_trace": null,
+    "measurement": "LINK_FAULT cycle=4256 compute=08 kv=00 c_rx=0 k_rx=0 c_first=0 k_first=0 c_period=0 k_period=0"
+  },
+  {
+    "case": "record_1203_shared_epoch",
+    "epoch_delay": 0,
+    "compute_select": 1,
+    "kv_target": "results/rtl/kv_img_mu833_1203_onet/target11.hex",
+    "kv_profile": "physical/die_plan/qwen_kvsys/dcal_rom/profiles/cal_pair_onet_1203/kv_dcal_r0_c0.viamap.hex",
+    "kv_profile_sha256": "5cbacba98e0ba6390c0524d670d4fbbffe953be402dea71d2ba3ca687ecc409f",
+    "control_trace": null,
+    "measurement": "LINK_FAULT cycle=4245 compute=04 kv=00 c_rx=0 k_rx=0 c_first=0 k_first=0 c_period=0 k_period=0"
+  }
+]

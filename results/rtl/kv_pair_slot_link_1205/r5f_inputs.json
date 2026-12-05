@@ -1,0 +1,29 @@
+{
+  "source_host": "epyc10",
+  "bound_rtl": "/srv/opentallas-scratch2/claude/KV-PUB-R5/combF/gateF/bind/rtl/kv3_sys_c_part.sv",
+  "bound_rtl_sha256": "7a3e533adfc69bd6ae98dffba7b766b6c45fafc9c37b5877e6007857919632c7",
+  "master": "qkd_d2d_static_sfm #(.FEG(1), .NL(2), .NTX(3), .OBS1_COMPAT(1), .SAFE_RC(1), .SRAMV(2), .TXDP(32'h039ba2ae)) u_d2d_kv",
+  "txdp_ports_le": [
+    174,
+    162,
+    155,
+    3
+  ],
+  "r5f_and_onet_identical": {
+    "d2d_cal_image.svh": "500288f9077c44fd921c3a03a79abd91e5ea3fbf27d59de8154644b1e14c18cc",
+    "target11.hex": "bf0ffe26c3a1e4d57be6fdcfb6530c6c95b2ee7440a2ad6bf2f1eb5026ff7bd6"
+  },
+  "qc_bound_rtl": "/srv/opentallas-scratch2/claude/QC-PUB-R6/compose3/gate/bind/rtl/qfd_qc_glue_part.sv",
+  "qc_bound_sha256": "9741a29a86f132a174fea6bcd388e05ad208814242bb359a7e481eca1da4c366",
+  "qc_master": "qfd_d2d_static_ovl_sf7_obs1 #(.HEAD_CONTEXT(1), .TXDP(32'h15011213)) u_d2d_rom",
+  "qc_txdp_ports_le": [
+    19,
+    18,
+    1,
+    21
+  ],
+  "epoch_relays": [
+    "ot_dp_dly #(.W(1), .D(5)) u_d5_d2d_kv_fwd_epoch (.clk(clk), .d(w_d2d_kv_fwd_epoch), .q(d5_d2d_kv_fwd_epoch));",
+    "ot_dp_dly #(.W(1), .D(5)) u_d5_bump_fwd_epoch_o (.clk(clk), .d(w_bump_fwd_epoch_o), .q(d5_bump_fwd_epoch_o));"
+  ]
+}

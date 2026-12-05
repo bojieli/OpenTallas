@@ -1,0 +1,30 @@
+{
+  "base": "58dfbdd4e5fbf25ee857ce88b20abc3736b57d24",
+  "live_trace_comparison": {
+    "host": "epyc9",
+    "ot_run_unit": "oth-ubuntu-2738082-1796497520",
+    "path": "/srv/opentallas-scratch2/claude/CODEX-AL/final",
+    "verilator": "5.050",
+    "bench_commit": "40fda57badccd67dd235816533af14a4704e8587"
+  },
+  "package_controls": {
+    "host": "epyc9",
+    "ot_run_unit": "oth-ubuntu-2952763-1796498057",
+    "path": "/srv/opentallas-scratch2/claude/CODEX-AL/phase",
+    "binary": "same December 3 binary as the live trace comparison",
+    "independent_epyc7_unit": "oth-ubuntu-237982-1796497808"
+  },
+  "live_trace_source_sha256": {
+    "rtl/test/mu_qwen_pair/tb_pair_slot_link.sv": "4850e760782186c577e94fcebffe4ffa0e758c9c8fc0d112ac41a56984c5ec5b",
+    "rtl/test/mu_qwen_pair/run_slot_link.py": "f6ecb0fb459a6cc3e13082484501a3172e00bd659426e53befe5b11088f1e653",
+    "rtl/qwen_sys/d2d_static_20261015/ot_qwen_d2d_static.sv": "713858300e2a534ca739afa5579d673f3acc0832cb97386d98a63f4adc53ae2a",
+    "rtl/qwen_sys/d2d_static_20261015/ot_qwen_d2d_cal_seq.sv": "5edaee7a8c1650c6babfd9fae99b4f83a2cafc3eaed557934721778a5f977688",
+    "rtl/qwen_sys/d2d_static_20261015/ot_qwen_d2d_cal_seq_rom64_core.sv": "23d08aceeda545d42734249a48e94028ea79143eacbc1278b518ed191c7422ad",
+    "rtl/qwen_sys/split_20261014/ot_qwen_crc_parallel.sv": "5af1eb77614de845771413c279de8858017a1e8220407e847d501537b110f43a",
+    "rtl/qwen_sys/split_20261014/ot_qwen_static_slot_link.sv": "386ed7d19943259eac09ddd5a1fa97b094566fccda4bc1670e0ed22f6b18e245",
+    "rtl/qwen_sys/split_20261014/ot_qkvd_d2d_llr.sv": "94b0bb13145e0ce225b02b8d4495704f7b016ce9890f2b175326d82b14b8b22d",
+    "physical/asap7_memory_macros_v2/ot_sram_1r1w_64x512_m1_r2c2/ot_sram_1r1w_64x512_m1_r2c2.v": "862e21e63d6805e46226cb8ca27b731a7a6c778783e4c44f123ca30950ffde83",
+    "physical/asap7_memory_macros_v2/ot_rom_64x32_m2/ot_rom_64x32_m2.v": "70590eb25bb6657bdbd681589597b721109d986606365e4cadf4118d1e75f431",
+    "physical/die_plan/qwen_kvsys/dcal_rom/bind/position2144b19/qkd_d2d_cal_seq_bc4_rom64.sv": "c5f800fffdfcd7430daaa2b404e349aff24ca4c0830278edf15c75c808bcabd6"
+  }
+}
