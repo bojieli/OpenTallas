@@ -1,0 +1,3 @@
+This alternate implementation replaces the four writable 128 × 256 landing stores in kv3_pc_v1__cl23f6a148. The original bound instances tie spare controls low and every write-mask bit high. Each replacement uses eight 16-word banks of standard cells, retains read-before-write on a same-address collision and holds the output when read enable is low. It preserves the architectural read latency. The matching reference for the testbench is the behavioral Verilog in physical/asap7_memory_macros_v2/ot_sram_1r1w_128x256_m1_r2c2.
+
+The simulation covered all 128 addresses followed by 4,096 mixed cycles. The physical experiment requires synthesis and placement from the modified RTL. Its setup, hold, area and DRC have not been measured.
