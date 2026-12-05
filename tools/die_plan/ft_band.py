@@ -278,6 +278,39 @@ def grow(t, width, sides=SIDES):
     return g
 
 
+def plan_row(raw, types_re, dx, width, sides=SIDES, reach=REACH):
+    """plan row (the probed A2 form): core block shifted +dx inside the unchanged outline (leaf_grow.shift_row: pins stay), then the ft
+    slots written onto the band as explicit plan sites, and partition_types.<t>.ft_band set.  Refuses (ValueError) a type where the
+    shift does not fit or any multi-station ft slot is left out of the band.  -> report; raw is edited only when every type passes."""
+    import re, copy
+    import leaf_grow as LG
+    import schema as S
+    done, rep = {}, {}
+    names = [tn for tn, t in raw["partition_types"].items() if re.search(types_re, tn) and t.get("ft_slots") and not t.get("hard")]
+    if not names:
+        raise ValueError("no ft type matches %r" % types_re)
+    work = copy.deepcopy(raw)
+    for tn in names:
+        LG.FT_MODE[0] = True
+        t = LG.shift_row(work["partition_types"][tn], dx) if dx else copy.deepcopy(work["partition_types"][tn])
+        bad = [x for x in (LG.check_rows(work["partition_types"][tn], t, tn) if dx else []) if "RASTER" not in x]   # outline unchanged: raster is the base one
+        if bad:
+            raise ValueError("%s: shift check %s" % (tn, "; ".join(bad)))
+        t["ft_band"] = dict(width_um=float(width), sides=sides, reach_um=float(reach))
+        work["partition_types"][tn] = t
+    model = S.Plan(copy.deepcopy(work))
+    for tn in names:
+        slots, led = band_type(model, tn, model.types[tn])
+        kept = [r for r in led if r["form"] != "band"]
+        if kept:
+            raise ValueError("%s: %d slot(s) not banded: %s" % (tn, len(kept), "; ".join("%s %s" % (r["slot"], r.get("reason")) for r in kept)))
+        work["partition_types"][tn]["ft_slots"] = slots
+        done[tn] = work["partition_types"][tn]
+        rep[tn] = dict(dx_um=dx, ledger=led)
+    raw["partition_types"].update(done)
+    return rep
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sp = ap.add_subparsers(dest="cmd", required=True)
@@ -287,9 +320,19 @@ def main(argv=None):
     g.add_argument("--sides", default=SIDES); g.add_argument("--report")
     s = sp.add_parser("survey")
     s.add_argument("plan"); s.add_argument("--types", required=True); s.add_argument("--width", type=float, default=40.0)
+    r = sp.add_parser("row")
+    r.add_argument("plan"); r.add_argument("out"); r.add_argument("report")
+    r.add_argument("--types", required=True); r.add_argument("--dx", type=float, required=True)
+    r.add_argument("--width", type=float, default=60.0); r.add_argument("--sides", default=SIDES); r.add_argument("--reach", type=float, default=REACH)
     a = ap.parse_args(argv)
     import re
     P = json.load(open(a.plan))
+    if a.cmd == "row":
+        rep = plan_row(P, a.types, a.dx, a.width, a.sides, a.reach)
+        Path(a.out).write_text(json.dumps(P, separators=(",", ":")))
+        Path(a.report).write_text(json.dumps(rep, indent=1) + "\n")
+        print({k: len(v["ledger"]) for k, v in rep.items()})
+        return
     rep = {}
     for tn, t in sorted(P["partition_types"].items()):
         if not re.search(a.types, tn) or t.get("hard"):

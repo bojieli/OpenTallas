@@ -87,3 +87,9 @@ def test_ledger_reports_stations_needed_when_ring_is_long():
     t = mk(cores=((10, 80, 520, 420),)); t["ft_band"]["sides"] = "SEN"; t["ft_slots"][0]["stations"] = 2
     out, led = FB.band_type(None, "t", t, pins=pins(t["ft_slots"][0]))
     assert led[0]["form"] == "kept" and led[0]["need_stations"] > 2
+
+
+def test_plan_row_refuses_when_no_ft_type_matches():
+    import pytest
+    with pytest.raises(ValueError):
+        FB.plan_row({"partition_types": {"x": mk(cfg=False)}}, "nomatch", 0.0, 40.0)
