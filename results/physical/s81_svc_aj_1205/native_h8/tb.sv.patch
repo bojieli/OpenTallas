@@ -1,0 +1,29 @@
+--- tb.sv
++++ tb.sv
+@@ -15,7 +15,7 @@
+  // no band (as built / SRX / OT_SVC_ENG_XS forms): the tiles sit directly in the engine
+  wire af=u.u_eng.g_t[0].g_ts.u_t.u_hc.u_expand.fault | u.u_eng.g_t[1].g_ts.u_t.u_hc.u_expand.fault | u.u_eng.g_t[2].g_ts.u_t.u_hc.u_expand.fault | u.u_eng.g_t[3].g_ts.u_t.u_hc.u_expand.fault;
+ `endif
+- dsdv_svc_att #(.H(8)) u(.clk(clk),.rst_n(rst_n),.sid(4'd3),.tile(4'd0),.gd(8'd0),.pvs(8'd0),.root(1'b0),
++ dsdv_svc_att #(.H(8), .SRAM_MACRO(1)) u(.clk(clk),.rst_n(rst_n),.sid(4'd3),.tile(4'd0),.gd(8'd0),.pvs(8'd0),.root(1'b0),
+   .q_v(qv),.q_d(q),.hw_v(1'b0),.hw_d(291'd0),.qrq(),.qrk(2'd0),.qwd(2'd0),.qrv(2'd0),.qr_data(512'd0),.qr_tag(34'd0),.qr_beat(8'd0),
+   .l_v(),.l_d(),.pv_ov(),.pv_od(),.sm_st(),.sm_kind(),.sm_jid(),.sm_rv(),.sm_rp(),.sm_rj(),.sm_rd(),
+   .go_o(),.tjob_o(),.done(),.tagj(),.hcr(),.hack(),.fault(),.fault_code(fc),.pio_o(),.pvo_o(),.jc_o(),.st_o(),.hb_o());
+@@ -38,7 +38,7 @@
+    else if(pvsaved[np]!=={u.pv_c,u.pv_y,u.pv_f})qerr++;
+    $display("PV_RAW case%0d relative%0d c%0d payload%h flags%h",phase_case,cycle-origin,u.pv_c,u.pv_y,u.pv_f);np++;
+   end
+-  if(u.pv_ov)begin if(drains==0)firstd=cycle-origin;lastd=cycle-origin;drains++;end
++  if(u.pv_ov)begin $display("AJ_NATIVE_WORD case%0d index%0d relative%0d data%h",phase_case,drains,cycle-origin,u.pv_od); if(drains==0)firstd=cycle-origin;lastd=cycle-origin;drains++;end
+   if(u.go)begin origin=cycle;gphase=!u.native_load_slot;end
+   if(u.eq_v&&u.eq_ready)begin
+    if(lastq>=0&&cycle-lastq!=2)phaseerr++;
+@@ -77,7 +77,7 @@
+    word(hdr(1,128));for(integer j=0;j<128;j++)begin h=0;for(integer w=0;w<32;w++)h[16*w+:16]=16'(16000+32*(j/16)+w);word(h);end gap();
+    word(hdr(5,8));for(integer j=0;j<8;j++)begin h=0;for(integer w=0;w<32;w++)h[16*w+:16]=16'(15872+32*j+w);word(h);end gap();
+    repeat(p)@(negedge clk);
+-   h=hdr(13,0);h[15:0]=64;h[31:16]=200;word(h);gap();repeat(260+tail)@(negedge clk);
++   h=hdr(13,0);h[15:0]=64;h[31:16]=206;word(h);gap();repeat(260+tail)@(negedge clk);
+    seen[p]=gphase;
+    nominal_bad=(qc!=8||kc!=8||pc!=4||qerr!=0||phaseerr!=0||fc!=0||afseen!=0||ns!=8||np!=8||paccept!=4||drains!=40||!u.done||nonzero_s!=8||nonzero_p!=8);
+    $display("NATIVE_PROGRAMME case%0d go_phase%0d Q%0d KV%0d Ppush%0d Paccept%0d scores%0d rawPV%0d drainedWords%0d payloadErrors%0d phaseErrors%0d fc%08x afSeen%0d scoreDates%0d:%0d rawPVDates%0d:%0d drainDates%0d:%0d done%0d",p,gphase,qc,kc,pc,paccept,ns,np,drains,qerr,phaseerr,fc,afseen,firsts,lasts,firstv,lastv,firstd,lastd,u.done);

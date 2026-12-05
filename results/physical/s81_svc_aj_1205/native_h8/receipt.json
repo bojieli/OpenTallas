@@ -1,0 +1,46 @@
+{
+  "plan_period_ps": 833,
+  "simulation": "cycle-based RTL; H8 fixed T32, two GO phases, landed SRAM behavioral models",
+  "queue_stages": 6,
+  "return_stages": 7,
+  "score_dates": [
+    [
+      76,
+      83
+    ],
+    [
+      77,
+      84
+    ]
+  ],
+  "raw_pv_dates": [
+    [
+      156,
+      163
+    ],
+    [
+      155,
+      162
+    ]
+  ],
+  "output_dates": [
+    [
+      215,
+      254
+    ],
+    [
+      215,
+      254
+    ]
+  ],
+  "oracle_fields": 1024,
+  "serialized_words": 80,
+  "errors": 0,
+  "sha256": {
+    "census/rtl/dsdv_svc_att.sv": "1c66d039610d27795ba1df7fb8213ce6e9636e6bfec3bdc906aedeffd3e90839",
+    "rowprog/candidate.sv": "895f33bdcb3967f4b2eaf0936dea52d811ab270d9b2cf70fe45a195392f3ed8a",
+    "native13/tb.sv": "4125ed836eee055f844f0591eeb1e41ecb5826f548afeaf4fbad37fb1939b9d8",
+    "native13/run.log": "4f63a03fe6182111ce0e65c62a6b8e9e3f5bc196472e1ca864a8dd8a4933aad3",
+    "native13/oracle.json": "25ce07690e6b5fafd3773302a598cbcef9559b65bb1b745e9f8ea952a3a96deb"
+  }
+}

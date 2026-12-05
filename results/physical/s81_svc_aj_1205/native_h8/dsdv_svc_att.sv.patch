@@ -1,0 +1,101 @@
+--- dsdv_svc_att.sv
++++ dsdv_svc_att.sv
+@@ -177,7 +177,7 @@
+     output wire                 l_v,
+     output wire [H*132+19:0]    l_d,              // {row 16, mask 4, NL x H FP32 scores, NL x H flags}
+     // P.V words (owner slices): word 0 {1, 0, pv_c 8, flags 64}, words 1..4 tile j's 16 heads x FP32
+-    output reg                  pv_ov,
++    output wire                  pv_ov,
+ `ifdef OT_SVC_ATT_LAND_SRAM
+     output wire [512:0]         pv_od,
+ `else
+@@ -194,7 +194,7 @@
+     // job
+     output reg                  go_o,
+     output reg  [9:0]           tjob_o,
+-    output reg                  done,
++    output wire                  done,
+     output reg  [7:0]           tagj,
+     // host-write status: credits returned (words issued to a PC / root markers), completed sector writes
+     output reg  [1:0]           hcr,
+@@ -798,12 +798,20 @@
+     // ------------------------------------------------------------------ P.V words (owner slices)
+     localparam integer PVB = 8 + NT*H*32 + NT*H;
+     localparam integer PA = $clog2(PVQ);
+-    reg [PVB-1:0] pvq [0:PVQ-1];
++
+     reg [PA:0] pvw, pvr;
+     reg [2:0] p_i;
+     reg [3:0] pv_n;
+-    always @(posedge clk) if (pv_v) pvq[pvw[PA-1:0]] <= {pv_c, pv_y, pv_f};
+-    wire [PVB-1:0] pb = pvq[pvr[PA-1:0]];
++    wire [PVB-1:0] pb;
++    wire [PA:0] committed;
++    dsdv_svc_pvq_pipe #(.WIDTH(PVB), .DEPTH(PVQ), .STAGES(6)) u_pvq_pipe (
++      .clk(clk), .rst_n(rn_a), .valid(pv_v), .write_count(pvw), .data({pv_c,pv_y,pv_f}),
++      .read_addr(pvr[PA-1:0]), .committed(committed), .word_out(pb));
++    reg pv_ov_src, done_src;
++    wire [512:0] pv_od_src;
++    dsdv_svc_pv_delivery #(.STAGES(7)) u_pv_delivery (
++      .clk(clk), .rst_n(rn_a), .valid_i(pv_ov_src), .data_i(pv_od_src), .done_i(done_src),
++      .valid_o(pv_ov), .data_o(pv_od), .done_o(done));
+     // S81-ROWX export word: 2 ROW HALVES (list entries x_k0 / x_k1), head flag on word 0 of every 5
+     function automatic [255:0] xhalf(input v, input [3:0] t, input [9:0] r, input [143:0] b);
+         xhalf = v ? {88'd0, b[127:89], 9'd0, b[88:0], b[143:128], r, t, 1'b1} : 256'd0;
+@@ -821,7 +829,7 @@
+     wire [512:0] pv_export = {export_head_q,
+         xhalf(export_valid_q[1], export_tile_q, export_rank1_q, lrd[256 +: 144]),
+         xhalf(export_valid_q[0], export_tile_q, export_rank0_q, lrd[0 +: 144])};
+-    assign pv_od = export_word_q ? pv_export : pv_saved;
++    assign pv_od_src = export_word_q ? pv_export : pv_saved;
+     always @(posedge clk) begin
+         export_word_q <= !dr_on && RX && x_em;
+         if (!dr_on && RX && x_em) begin
+@@ -1042,7 +1050,7 @@
+ `endif
+             po <= 0; pvo <= 0; pio <= 0; jc <= 0; dr_arm <= 0; dr_on <= 0; dbeat <= 0;
+             ej_v <= 0; eq_v <= 0; ekv_v <= 0; pw <= 0; pr <= 0; p_left <= 0;
+-            pvw <= 0; pvr <= 0; p_i <= 0; pv_n <= 0; pv_ov <= 0; done <= 0; go_o <= 0;
++            pvw <= 0; pvr <= 0; p_i <= 0; pv_n <= 0; pv_ov_src <= 0; done_src <= 0; go_o <= 0;
+             hcr <= 0; hack <= 0; iss_host <= 0; fc <= 0;
+             sm_st <= 0; sm_rv <= 0; sm_rp <= 0; sm_rj <= 0; sm_kind <= 0; sm_jid <= 0; sm_rd <= 0;
+         end else begin
+@@ -1109,7 +1117,7 @@
+             if (start) begin
+                 if (job_open) fc[6] <= 1'b1;                                  // a job while one is open
+                 if (h_len != 0 || q_d[88:81] > 8'd128 || q_d[98:89] > 10'd512) fc[7] <= 1'b1;
+-                job_open <= 1'b1; done <= 1'b0; pres <= 0; spres <= 0; q_have <= 0;
++                job_open <= 1'b1; done_src <= 1'b0; pres <= 0; spres <= 0; q_have <= 0;
+                 if (RX) begin x_n <= 0; x_ovf <= 1'b0; if (x_arm || x_on) fc[25] <= 1'b1; end
+                 wr_r[0] <= 8'(q_d[99] ^ 1'b0); wr_r[1] <= 8'(q_d[99] ^ 1'b1);
+                 wr_on[0] <= 32'(q_d[99]) < 32'(q_d[88:81]); wr_on[1] <= 32'(!q_d[99]) < 32'(q_d[88:81]);
+@@ -1214,23 +1222,23 @@
+             end
+             // ---- scores: straight to the score exchange (valid-only, no credit)
+             // ---- P.V words: owner slices emit 5 words a beat (valid-only, never stalled)
+-            pv_ov <= 1'b0;
+-            if (RX && x_em) pv_ov <= 1'b1;
++            pv_ov_src <= 1'b0;
++            if (RX && x_em) pv_ov_src <= 1'b1;
+             if (pv_v) begin
+                 pv_n <= pv_n + 1'b1;
+-                if (pv_n == 4'd7) begin job_active <= 1'b0; job_open <= more_p; done <= !pvown && !more_p; end   // owners: at drain end
++                if (pv_n == 4'd7) begin job_active <= 1'b0; job_open <= more_p; done_src <= !pvown && !more_p; end   // owners: at drain end
+             end
+             if (pvown) begin
+                 if (pv_v) begin pvw <= pvw + 1'b1; if ((PA+1)'(pvw - pvr) >= (PA+1)'(PVQ)) fc[15] <= 1'b1; end
+                 // compiled drain window: 8 beats x 5 words from PVO + pvs, back to back
+                 if (dr_arm && !go && jc == pvo + 16'(pvs)) begin dr_arm <= 1'b0; dr_on <= 1'b1; p_i <= 0; dbeat <= 0; end
+                 if (dr_on) begin
+-                    pv_ov <= 1'b1;
+-                    if (p_i == 3'd0 && pvw == pvr) fc[19] <= 1'b1;            // the beat is not produced at its slot
++                    pv_ov_src <= 1'b1;
++                    if (p_i == 3'd0 && committed == pvr) fc[19] <= 1'b1;            // the beat is not produced at its slot
+                     p_i <= (p_i == 3'd4) ? 3'd0 : p_i + 1'b1;
+                     if (p_i == 3'd4) begin
+                         pvr <= pvr + 1'b1; dbeat <= dbeat + 1'b1;
+-                        if (dbeat == 3'd7) begin dr_on <= 1'b0; done <= !more_p; end
++                        if (dbeat == 3'd7) begin dr_on <= 1'b0; done_src <= !more_p; end
+                     end
+                 end
+             end
