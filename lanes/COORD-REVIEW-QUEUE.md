@@ -66010,3 +66010,4 @@ FAILED [AUTOPILOT b2b90a7bfa25] 2026-12-05 04:01:08 PST AUTOPILOT -> KIT-WAVE-3:
   [redirect] KV-PHYS-R4 -> KV-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-05 05:10 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> KVT-HUBWI, COORD; cc FP-CONVERGE-KV] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): KV kv3_hub_Wi PLACE-GP 80h50m epyc13:/srv/opentallas-scratch2/claude/KVT-HUBWI/probe5/work/gen/kv3_hub_Wi/vis_review/place-gp-1201-2000PST
   [redirect] KVT-HUBWI -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-05 05:10 PST HOST-DOWN epyc2 since 12-05 13:05 UTC: ssh: Could not resolve hostname epyc2: Temporary failure in name resolution
