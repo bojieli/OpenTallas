@@ -63,7 +63,11 @@ module tb_svc_pv_drain;
    h=hdr(1,128);h[448]=p[0];word(h);for(integer j=0;j<128;j++)begin h=0;for(integer w=0;w<32;w++)h[16*w+:16]=16'(4096+32*(j/16)+w);word(h);end gap();
    word(hdr(5,8));for(integer j=0;j<8;j++)begin h=0;for(integer w=0;w<32;w++)h[16*w+:16]=16'(8192+32*j+w);word(h);end gap();
    repeat(p)@(negedge clk);
-   h=hdr(13,0);h[15:0]=64;h[31:16]=1024;word(h);gap();repeat(1100)@(negedge clk);
+   h=hdr(13,0);h[15:0]=64;h[31:16]=1024;
+`ifdef OT_SVC_PVQ_WRITE_PIPE
+   h[31:16] = h[31:16] + 16'(`OT_SVC_PVQ_WRITE_PIPE);
+`endif
+   word(h);gap();repeat(1100)@(negedge clk);
    seen[p]=gphase;
    total_drain_errors+=derr;
    if(dw!=40||!done)errors++;

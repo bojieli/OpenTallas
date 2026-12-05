@@ -835,12 +835,22 @@ module dsdv_svc_att #(
     // ------------------------------------------------------------------ P.V words (owner slices)
     localparam integer PVB = 8 + NT*H*32 + NT*H;
     localparam integer PA = $clog2(PVQ);
-    reg [PVB-1:0] pvq [0:PVQ-1];
     reg [PA:0] pvw, pvr;
     reg [2:0] p_i;
     reg [3:0] pv_n;
+`ifdef OT_SVC_PVQ_WRITE_PIPE
+    wire [PA:0] pv_committed;
+    wire [PVB-1:0] pb;
+    dsdv_svc_pvq_pipe #(.WIDTH(PVB), .DEPTH(PVQ), .STAGES(`OT_SVC_PVQ_WRITE_PIPE))
+        u_pvq_pipe (.clk(clk), .rst_n(rst_n), .valid(pv_v), .write_count(pvw),
+                    .data({pv_c, pv_y, pv_f}), .read_addr(pvr[PA-1:0]),
+                    .committed(pv_committed), .word_out(pb));
+`else
+    wire [PA:0] pv_committed = pvw;
+    reg [PVB-1:0] pvq [0:PVQ-1];
     always @(posedge clk) if (pv_v) pvq[pvw[PA-1:0]] <= {pv_c, pv_y, pv_f};
     wire [PVB-1:0] pb = pvq[pvr[PA-1:0]];
+`endif
     // S81-ROWX export word: 2 ROW HALVES (list entries x_k0 / x_k1), head flag on word 0 of every 5
     function automatic [255:0] xhalf(input v, input [3:0] t, input [9:0] r, input [143:0] b);
         xhalf = v ? {88'd0, b[127:89], 9'd0, b[88:0], b[143:128], r, t, 1'b1} : 256'd0;
@@ -1301,7 +1311,7 @@ module dsdv_svc_att #(
 `endif
                 if (dr_on) begin
                     pv_ov <= 1'b1;
-                    if (p_i == 3'd0 && pvw == pvr) fc[19] <= 1'b1;            // the beat is not produced at its slot
+                    if (p_i == 3'd0 && pv_committed == pvr) fc[19] <= 1'b1;            // the beat is not produced at its slot
                     p_i <= (p_i == 3'd4) ? 3'd0 : p_i + 1'b1;
                     if (p_i == 3'd4) begin
                         pvr <= pvr + 1'b1; dbeat <= dbeat + 1'b1;
@@ -1349,4 +1359,53 @@ module dsdv_pv_source_identity #(parameter integer ENABLE=0)(
   assign provenance={392'd0,pos,live,t,q,owner};
   assign bad=launch && (!launch_ok || !valid || pending[17:0]!={user_id,tag_id});
  end endgenerate
+endmodule
+
+// The write pointer reserves space at the producer. The consumer sees the
+// same pointer after the transport delay, when its corresponding data is stored.
+module dsdv_svc_pvq_pipe #(
+    parameter integer WIDTH = 1064, DEPTH = 8, STAGES = 5,
+    localparam integer AW = $clog2(DEPTH)
+) (
+    input wire clk, rst_n, valid,
+    input wire [AW:0] write_count,
+    input wire [WIDTH-1:0] data,
+    input wire [AW-1:0] read_addr,
+    output wire [AW:0] committed,
+    output wire [WIDTH-1:0] word_out
+);
+    wire [WIDTH-1:0] payload [0:STAGES];
+    wire [DEPTH-1:0] enable [0:STAGES];
+    wire [AW:0] count [0:STAGES];
+    assign payload[0] = data;
+    assign count[0] = write_count;
+    for (genvar bank = 0; bank < DEPTH; bank++)
+        assign enable[0][bank] = valid && write_count[AW-1:0] == AW'(bank);
+
+    for (genvar stage = 0; stage < STAGES; stage++) begin : g_station
+        reg [WIDTH-1:0] payload_q;
+        reg [DEPTH-1:0] enable_q;
+        reg [AW:0] count_q;
+        always @(posedge clk) payload_q <= payload[stage];
+        always @(posedge clk or negedge rst_n) begin
+            if (!rst_n) begin
+                enable_q <= '0;
+                count_q <= '0;
+            end else begin
+                enable_q <= enable[stage];
+                count_q <= count[stage];
+            end
+        end
+        assign payload[stage+1] = payload_q;
+        assign enable[stage+1] = enable_q;
+        assign count[stage+1] = count_q;
+    end
+
+    reg [WIDTH-1:0] slots [0:DEPTH-1];
+    for (genvar bank = 0; bank < DEPTH; bank++) begin : g_slot
+        always @(posedge clk)
+            if (enable[STAGES][bank]) slots[bank] <= payload[STAGES];
+    end
+    assign committed = count[STAGES];
+    assign word_out = slots[read_addr];
 endmodule

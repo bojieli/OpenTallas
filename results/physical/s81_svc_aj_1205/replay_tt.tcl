@@ -1,0 +1,30 @@
+read_liberty /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_AO_RVT_TT_nldm_211120.lib.gz
+read_liberty /work/nomcap/asap7sc7p5t_INVBUF_RVT_TT_nldm_220122.lib.gz
+read_liberty /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_OA_RVT_TT_nldm_211120.lib.gz
+read_liberty /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120.lib.gz
+read_liberty /work/nomcap/asap7sc7p5t_SEQ_RVT_TT_nldm_220123.lib.gz
+read_liberty /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_AO_LVT_TT_nldm_211120.lib.gz
+read_liberty /work/nomcap/asap7sc7p5t_INVBUF_LVT_TT_nldm_220122.lib.gz
+read_liberty /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_OA_LVT_TT_nldm_211120.lib.gz
+read_liberty /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_LVT_TT_nldm_211120.lib.gz
+read_liberty /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_AO_SLVT_TT_nldm_211120.lib.gz
+read_liberty /work/nomcap/asap7sc7p5t_INVBUF_SLVT_TT_nldm_220122.lib.gz
+read_liberty /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_OA_SLVT_TT_nldm_211120.lib.gz
+read_liberty /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_SLVT_TT_nldm_211120.lib.gz
+read_liberty /work/macros/ot_s81c_attn_hcore_tt.lib
+read_liberty /work/macros/ot_s81_svc_merge_h4_tt.lib
+read_liberty /work/macros/ot_hdc_v41x_attn_tr_x_xoff0_tt.lib
+read_liberty /work/macros/ot_hdc_v41x_attn_tr_x_xoff8_tt.lib
+read_liberty /work/macros/ot_hdc_v41x_attn_tr_x_xoff16_tt.lib
+read_liberty /work/macros/ot_hdc_v41x_attn_tr_x_xoff24_tt.lib
+read_liberty /work/macros/ot_sram_1r1w_160x265_m1_r0c0_tt.lib
+read_liberty /work/macros/ot_sram_1r1w_256x256_m1_r0c0_tt.lib
+read_liberty /work/macros/ot_sram_1r1w_32x128_m1_r0c0_tt.lib
+read_liberty /work/macros/ot_sram_1r1w_160x256_m1_r0c0_tt.lib
+read_db /work/run/results/asap7/dp_svc_hi_dsdv_svc_rs__t1/base/3_place.odb
+read_sdc /work/run/results/asap7/dp_svc_hi_dsdv_svc_rs__t1/base/3_place.sdc
+source /work/setRC_rcx.tcl
+estimate_parasitics -placement
+report_worst_slack -max
+report_checks -path_delay max -group_path_count 100 -endpoint_path_count 1 -sort_by_slack -fields {slew cap fanout} -digits 2 > /work/paths.rpt
+exit

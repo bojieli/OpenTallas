@@ -186,6 +186,9 @@ SERVICE_TIMING = {
     # --rt2-calendar --eng-xs: data-equal at exactly those shifts, mutants caught).  So PIO +10 (P after the SM e rows, on
     # the slot), KPV +9 on top of PO.
     'closing_allq_srx7_xs': dict(pio=297 + 10, kpv=78 + 9, engine_profile='closing', srx=7, eng_xs=2),
+    # Six 833 ps write-transport stages between the merge and P.V queue.
+    'closing_allq_srx7_xs_pvq6': dict(pio=297 + 10, kpv=78 + 9 + 6, engine_profile='closing',
+                                      srx=7, eng_xs=2, pvq_write_cycles=6),
 }
 
 # TOK-DS-CMP (10-26): compressed-row (DSA) layers -- 128 window rows + the indexer's nsel selected compressed rows,

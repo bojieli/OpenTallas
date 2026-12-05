@@ -1,0 +1,35 @@
+{
+  "row": "svc_hi_dsdv_svc_rs__t1",
+  "clock_ps": 833,
+  "stage": "baseline detailed placement with estimated calibrated RC, TT",
+  "wns_ps": -4791.73,
+  "rank100_ps": -3295.46,
+  "launch_count": 3,
+  "distinct_capture_pins": 100,
+  "report": "100 endpoints per path group; sorted all groups by slack, retained the first 100",
+  "ot_run_unit": "oth-ubuntu-1680940-1796494335",
+  "sha256": {
+    "3_place.odb": "7f061ebfd221240e14b41ef157865b0a92549b9e7cd510289f91e2fbfb87d02b",
+    "3_place.sdc": "bc7347fe3931423c1abdd67496b398cfb543fc0c08694387e570f7da9a84fc69",
+    "stn_reach_check.json": "19d6163194a9fbec1c865acd496cc85fb5bbe83ba2561240d7ad0e26b4f8122d",
+    "setRC_rcx.tcl": "365a649fc66d3e08ee9a1055b49946d2c38758a7cc83837a7f908bb580946329",
+    "paths.rpt": "d709827fbca5f9f0529c795182287b592cd483f5d8b377bacb017b9cc18199a0",
+    "kit_plan.json": "82a235dccc668e1eab309849b27988714505b5ac82cf07e6583905fa2df8a4e0",
+    "s81p_svc_hi_dsdv_svc_rs__t1_bound.sv": "8d90d46f7a525823df6a62f31439d1b270ad01f4cbdf57422ef8a7e05cf6a65d"
+  },
+  "reach": {
+    "station": {
+      "hops": 9794,
+      "over_hard": 12,
+      "truncated_cones": 0,
+      "max_um": 728.8
+    },
+    "all": {
+      "hops": 118255,
+      "over_hard": 40057,
+      "truncated_cones": 0,
+      "max_um": 4669.5
+    }
+  },
+  "coordinates": "Manhattan distances between placed instance centers, including the macro center for transform paths; independent of routed wire length."
+}

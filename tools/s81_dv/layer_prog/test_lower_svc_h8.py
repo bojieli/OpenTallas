@@ -314,3 +314,19 @@ def test_native_rt2_optin_record_does_not_change_go(selected):
     else:
         assert "native_rt2_calendar" not in record
     assert record == old_record
+
+
+def test_pvq_transport_prices_both_h8_passes():
+    def compile_with(profile):
+        job = synth(heads=8)
+        job.timing_profile = profile
+        job.timing = L.SERVICE_TIMING[profile]
+        return run(job)
+
+    base = compile_with('closing_allq_srx7_xs')
+    pipe = compile_with('closing_allq_srx7_xs_pvq6')
+    for old, new in zip(base['passes'], pipe['passes'], strict=True):
+        assert new['pvo'] == old['pvo'] + 6
+        assert (new['pio'], new['po']) == (old['pio'], old['po'])
+        assert new['pv_first'] - new['go'] == old['pv_first'] - old['go'] + 6
+    assert pipe['done'] >= base['done'] + 6

@@ -1,0 +1,49 @@
+{
+  "clock_ps": 833,
+  "type": "svc_hi_dsdv_svc_rs__t1",
+  "producer_um": [
+    474.174,
+    436.455
+  ],
+  "consumer_um": [
+    597.888,
+    2423.925
+  ],
+  "stage_centers_um": [
+    [
+      608,
+      680
+    ],
+    [
+      848,
+      824
+    ],
+    [
+      848,
+      1208
+    ],
+    [
+      872,
+      1568
+    ],
+    [
+      800,
+      1856
+    ],
+    [
+      776,
+      2216
+    ]
+  ],
+  "estimated_centroid_hops_um": [
+    377.37,
+    384,
+    384,
+    384,
+    360,
+    384,
+    386.04
+  ],
+  "write_transport_cycles": 6,
+  "macro_clearance_um": 18
+}

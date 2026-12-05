@@ -1,0 +1,34 @@
+{
+  "stage": "source-level H8 P.V drain protocol bench",
+  "engine": "protocol model with real RT2 expander and calendar",
+  "clock_plan_ps": 833,
+  "stages": 6,
+  "cases": 2,
+  "output_words": 80,
+  "output_width_bits": 513,
+  "payload_mismatches": 0,
+  "cycle_mismatches": 0,
+  "cycle_shift": 6,
+  "body_swap_negative_control_payload_errors": 16,
+  "compiler_tests": 28,
+  "compiler_static_h8_t128": {
+    "original_go": [
+      3133,
+      4193
+    ],
+    "candidate_go": [
+      3133,
+      4199
+    ],
+    "original_pvo": [
+      536,
+      536
+    ],
+    "candidate_pvo": [
+      542,
+      542
+    ],
+    "original_done": 5105,
+    "candidate_done": 5117
+  }
+}

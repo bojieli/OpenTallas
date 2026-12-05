@@ -29,3 +29,9 @@ def test_engine_tag_delay_matches_the_two_kept_stages():
     rtl = (HERE.parents[2] / 'rtl/dsrom_sys/s81_svc/ot_s81_svc_attn_s.sv').read_text()
     assert re.search(r"`ifdef OT_SVC_ENG_XS\s+localparam integer XSD = 2;\s+`else\s+localparam integer XSD = 0;", rtl)
     assert rtl.count('+ BXT + XSD') == 2
+
+
+def test_pvq_transport_shifts_only_the_drain_budget():
+    xs = lower_svc.SERVICE_TIMING['closing_allq_srx7_xs']
+    pipe = lower_svc.SERVICE_TIMING['closing_allq_srx7_xs_pvq6']
+    assert pipe == dict(xs, kpv=xs['kpv'] + 6, pvq_write_cycles=6)
