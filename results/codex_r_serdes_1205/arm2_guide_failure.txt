@@ -1,0 +1,2 @@
+[ERROR DRT-0218] Guide is not connected to design for net _137323_
+[ERROR DRT-0218] Guide is not connected to design for net u_bound.u_core.u_dec.u_out.bsrc\[0\]\[196\]

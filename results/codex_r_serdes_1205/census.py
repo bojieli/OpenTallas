@@ -16,6 +16,15 @@ if len(sys.argv) > 4:
 else:
     base, = (kit / "run/results/asap7").glob("*/base")
 session = (source / "session.tcl").read_text().split('puts "SO_PATH_BEGIN STD_MIN"')[0]
+if sys.argv[5:] == ["--predict"]:
+    # The original SPEF is omitted on every ripped or newly created net.
+    # This is an estimate for an in-progress route, never a signoff scene.
+    session = session.replace("read_db /base/6_final.odb", "read_db /base/placed.odb")
+    session = session.replace("read_spef /base/6_final.spef", "")
+    session = session.replace("set_propagated_clock [all_clocks]", """set_propagated_clock [all_clocks]
+source /work/setRC_rcx.tcl
+estimate_parasitics -placement
+read_spef /base/retained.spef""", 1)
 libs = json.loads((source / "libraries.json").read_text())["libraries"]
 lib_tcl = []
 for lib in libs:
