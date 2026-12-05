@@ -1,0 +1,30 @@
+{
+ "VDD": {
+  "source_rectangles": 105,
+  "actual_swire_rectangles": 105,
+  "wholly_covered": 105,
+  "sample_uncovered_dbu": [],
+  "sample_candidate_rect_dbu": [
+   [
+    270,
+    372,
+    178362,
+    492
+   ]
+  ]
+ },
+ "VSS": {
+  "source_rectangles": 105,
+  "actual_swire_rectangles": 105,
+  "wholly_covered": 105,
+  "sample_uncovered_dbu": [],
+  "sample_candidate_rect_dbu": [
+   [
+    270,
+    756,
+    178362,
+    876
+   ]
+  ]
+ }
+}
