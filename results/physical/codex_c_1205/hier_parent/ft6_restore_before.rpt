@@ -1,0 +1,32 @@
+FT6_RAW_BEGIN before
+Startpoint: u_west.u_cland_reader_start_ft6_i_4.g_x[34].u_r.q$_SDFF_NN0_
+            (falling edge-triggered flip-flop clocked by clk)
+Endpoint: u_west.u_cland_ft6_i (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000  416.500  416.500   clock clk (fall edge)
+                            1.900  418.400   clock network delay (ideal)
+                   0.000    0.000  418.400 v u_west.u_cland_reader_start_ft6_i_4.g_x[34].u_r.q$_SDFF_NN0_/CLK (DFFLQNx1_ASAP7_75t_R)
+     1    0.620   17.718   49.120  467.520 v u_west.u_cland_reader_start_ft6_i_4.g_x[34].u_r.q$_SDFF_NN0_/QN (DFFLQNx1_ASAP7_75t_R)
+    36  202.313 1759.938  805.150 1272.670 ^ _26114_/Y (INVx1_ASAP7_75t_R)
+                1759.938    0.000 1272.670 ^ u_west.u_cland_ft6_i/rst_xn[33] (kv_cland_w1057_ew_94a44)
+                                  1272.670   data arrival time
+
+                   0.000  833.000  833.000   clock clk (rise edge)
+                          -19.100  813.900   clock network delay (ideal)
+                            0.000  813.900   clock reconvergence pessimism
+                                   813.900 ^ u_west.u_cland_ft6_i/clk (kv_cland_w1057_ew_94a44)
+                         -231.639  582.261   macro clock tree delay
+                          -15.374  566.887   library setup time
+                                   566.887   data required time
+---------------------------------------------------------------------------------
+                                   566.887   data required time
+                                  -1272.670   data arrival time
+---------------------------------------------------------------------------------
+                                  -705.783   slack (VIOLATED)
+
+
+FT6_RAW_END before

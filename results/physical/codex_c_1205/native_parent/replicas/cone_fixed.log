@@ -1,0 +1,12 @@
+ot-run: localhost      admits   255 GB (avail 423, reserve 0, fresh 0, peak 376.6, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 118/112 running 31 disk 470 GB 
+ot-run: -> localhost
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/d6fb421913ee (current; TOOLSTALE reference for the whole run)
+ot-heavy: admitted on tolerant-swine as oth-ubuntu-1138206-1796492531 after 3 s
+OpenROAD 26Q3-1510-g6cb3f2b704 
+Features included (+) or not (-): +GPU +GUI +Python
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+[INFO ORD-0030] Using 3 thread(s).
+kv_cland_w1057_ew_94a44 {'pins': 35, 'unique_nets': 35, 'unique_registers': 35, 'unresolved': 0}
+kv_cland_w1560_ew_0433f {'pins': 51, 'unique_nets': 51, 'unique_registers': 51, 'unresolved': 0}
+ot-run: RAN on localhost (unit oth-ubuntu-1138206-1796492531): exit 0

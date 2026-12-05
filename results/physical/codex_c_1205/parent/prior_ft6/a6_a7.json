@@ -1,0 +1,115 @@
+{
+ "old_worker_dbu": [
+  477660,
+  10830,
+  481650,
+  14820
+ ],
+ "old_reported_net": "u_bound.u_ft_ft6_o_0/net259162",
+ "old_terminals": [
+  [
+   "u_bound.u_ft_ft6_o_0/wire186087",
+   "BUFx12f_ASAP7_75t_SL",
+   "A",
+   [
+    510534,
+    14344,
+    510590,
+    14546
+   ]
+  ],
+  [
+   "u_bound.u_ft_ft6_o_0/wire259165",
+   "BUFx6f_ASAP7_75t_L",
+   "Y",
+   [
+    440950,
+    14607,
+    441270,
+    14823
+   ]
+  ]
+ ],
+ "old_logic_source": [
+  [
+   "u_bound.u_ft_ft6_o_0/q\\[36\\]$_DFF_P_",
+   "QN",
+   "DFFHQNx2_ASAP7_75t_R"
+  ]
+ ],
+ "old_logic_sinks": [
+  [
+   "u_bound.u_ft_ft6_o_1/q\\[36\\]$_DFF_P_",
+   "D",
+   "DFFHQNx2_ASAP7_75t_R"
+  ]
+ ],
+ "old_net_guides_in_worker": [
+  [
+   "M6",
+   [
+    441180,
+    13680,
+    481080,
+    14250
+   ]
+  ],
+  [
+   "M5",
+   [
+    480510,
+    13680,
+    481080,
+    14250
+   ]
+  ],
+  [
+   "M5",
+   [
+    480510,
+    13680,
+    481080,
+    14820
+   ]
+  ],
+  [
+   "M4",
+   [
+    480510,
+    14250,
+    481080,
+    14820
+   ]
+  ],
+  [
+   "M4",
+   [
+    480510,
+    14250,
+    510720,
+    14820
+   ]
+  ]
+ ],
+ "a7_has_old_name": false,
+ "a7_guide_hits_on_equivalent_path": [
+  [
+   "u_bound.u_ft_ft6_o_0/net258311",
+   "M4",
+   [
+    458850,
+    13110,
+    515280,
+    13680
+   ]
+  ]
+ ],
+ "a7_path_segments": 11,
+ "a7_total_guides_on_path": 86,
+ "a6_distinct_local_ft6_nets": 41,
+ "a7_distinct_local_ft6_nets": 57,
+ "a6_distinct_guide_nets": 61,
+ "a7_distinct_guide_nets": 70,
+ "pg_boxes": 78,
+ "pg_boxes_equal": true
+}

@@ -1,0 +1,33 @@
+FT6_RAW_BEGIN after
+Startpoint: codex_ft6_reset_bit00_ff
+            (falling edge-triggered flip-flop clocked by clk)
+Endpoint: u_west.u_cland_ft6_i (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: min
+
+Fanout      Cap     Slew    Delay     Time   Description
+---------------------------------------------------------------------------------
+                   0.000  416.500  416.500   clock clk (fall edge)
+                          -18.200  398.300   clock network delay (ideal)
+                   0.000    0.000  398.300 v codex_ft6_reset_bit00_ff/CLK (DFFLQNx1_ASAP7_75t_R)
+     1    1.381   17.041   35.018  433.318 ^ codex_ft6_reset_bit00_ff/QN (DFFLQNx1_ASAP7_75t_R)
+     1    2.174    9.776    7.966  441.284 v codex_ft6_reset_bit00_inv/Y (INVx2_ASAP7_75t_R)
+                   9.787    0.188  441.472 v u_west.u_cland_ft6_i/rst_xn[0] (kv_cland_w1057_ew_94a44)
+                                   441.472   data arrival time
+
+                   0.000    0.000    0.000   clock clk (rise edge)
+                            2.800    2.800   clock network delay (ideal)
+                           25.000   27.800   clock uncertainty
+                            0.000   27.800   clock reconvergence pessimism
+                                    27.800 ^ u_west.u_cland_ft6_i/clk (kv_cland_w1057_ew_94a44)
+                          209.481 -181.681   macro clock tree delay
+                          176.384   -5.297   library hold time
+                                    -5.297   data required time
+---------------------------------------------------------------------------------
+                                    -5.297   data required time
+                                  -441.472   data arrival time
+---------------------------------------------------------------------------------
+                                   446.769   slack (MET)
+
+
+FT6_RAW_END after

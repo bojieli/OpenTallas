@@ -1,0 +1,42 @@
+{
+  "net52038": {
+    "drivers": [
+      [
+        "wire52039",
+        "Y",
+        "BUFx16f_ASAP7_75t_R"
+      ]
+    ],
+    "bterms": [],
+    "sinks": 2,
+    "top": [
+      [
+        [
+          "BUFx16f_ASAP7_75t_R",
+          "A"
+        ],
+        2
+      ]
+    ]
+  },
+  "net52039": {
+    "drivers": [
+      [
+        "wire52040",
+        "Y",
+        "BUFx24_ASAP7_75t_R"
+      ]
+    ],
+    "bterms": [],
+    "sinks": 2,
+    "top": [
+      [
+        [
+          "BUFx24_ASAP7_75t_R",
+          "A"
+        ],
+        2
+      ]
+    ]
+  }
+}

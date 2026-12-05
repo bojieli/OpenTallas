@@ -1,0 +1,15 @@
+ot-run: epyc7          admits     0 GB (avail 283, reserve 0, fresh 0, peak 12.7, headroom 0, waiters 2/104 GB, oldest 0.0 h) load 245/96 running 60 disk 480 GB 
+ot-run: -> epyc7 (will queue: admits 0 GB < 5 GB)
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/d6fb421913ee (current; TOOLSTALE reference for the whole run)
+ot-heavy: admitted on loved-redfish as oth-ubuntu-212438-1796492450 after 1 s
+OpenROAD 26Q3-1510-g6cb3f2b704 
+Features included (+) or not (-): +GPU +GUI +Python
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+FT6_RESET_RESTORE 1 to 35; new flops 35 max driver distance um 2.661
+OpenROAD 26Q3-1510-g6cb3f2b704 
+Features included (+) or not (-): +GPU +GUI +Python
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+FT6_RESET_REOPEN 35 independent flop drivers, all D/clock inputs and path polarities preserved
+ot-run: RAN on epyc7 (unit oth-ubuntu-212438-1796492450): exit 0

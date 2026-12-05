@@ -1,12 +1,13 @@
 #!/bin/bash
 set -eu
 k=$(realpath "$1")
+host=${2:-epyc7}
 dir="$k/measure"
 r=$(echo "$k"/run/results/asap7/*/base)
 launch() {
     local mem=$1 cores=$2 log=$3
     shift 3
-    OT_LANE=CODEX-C ~/.local/bin/ot-run --hosts epyc7 --mem "$mem" --threads "$cores" --dir "$dir" -- "$@" > "$dir/$log.otrun.log" 2>&1
+    OT_LANE=CODEX-C ~/.local/bin/ot-run --hosts "$host" --mem "$mem" --threads "$cores" --dir "$dir" -- "$@" > "$dir/$log.otrun.log" 2>&1
 }
 for stage in 4_1_cts 5_1_grt; do
     until [ -s "$r/$stage.odb" ]; do

@@ -1,0 +1,16 @@
+WEST_STA 4_cts.odb tt internal min negative_endpoints=0 worst_ps=31.452 endpoint=u_rt_r3.r[0]$_DFF_P_/D
+WEST_STA 4_cts.odb tt internal max negative_endpoints=0 worst_ps=1924.735 endpoint=rs_b_r0$_DFF_P_/D
+WEST_STA 4_cts.odb tt input min negative_endpoints=0 worst_ps=11.333 endpoint=u_ft_b_r0.eq$_DFF_PN0_/D
+WEST_STA 4_cts.odb tt input max negative_endpoints=0 worst_ps=1799.782 endpoint=rel_c5$_DFF_P_/D
+WEST_STA 4_cts.odb tt output min negative_endpoints=0 worst_ps=68.494 endpoint=a_ft0_o[1]
+WEST_STA 4_cts.odb tt output max negative_endpoints=0 worst_ps=1762.777 endpoint=kp_e5_1_o[30]
+WEST_STA 4_cts.odb tt all min negative_endpoints=0 worst_ps=11.333 endpoint=u_ft_b_r0.eq$_DFF_PN0_/D
+WEST_STA 4_cts.odb tt all max negative_endpoints=0 worst_ps=1762.777 endpoint=kp_e5_1_o[30]
+WEST_STA 4_cts.odb ff internal min negative_endpoints=0 worst_ps=12.243 endpoint=u_rt_r3.q$_DFF_P_/D
+WEST_STA 4_cts.odb ff internal max negative_endpoints=0 worst_ps=2022.819 endpoint=rs_b_r0$_DFF_P_/D
+WEST_STA 4_cts.odb ff input min negative_endpoints=0 worst_ps=12.362 endpoint=u_ft_b_ft6.q[201]$_DFF_P_/D
+WEST_STA 4_cts.odb ff input max negative_endpoints=0 worst_ps=1917.656 endpoint=rel_c5$_DFF_P_/D
+WEST_STA 4_cts.odb ff output min negative_endpoints=0 worst_ps=38.530 endpoint=a_ft0_o[1]
+WEST_STA 4_cts.odb ff output max negative_endpoints=0 worst_ps=1859.412 endpoint=kp_e5_1_o[32]
+WEST_STA 4_cts.odb ff all min negative_endpoints=0 worst_ps=12.243 endpoint=u_rt_r3.q$_DFF_P_/D
+WEST_STA 4_cts.odb ff all max negative_endpoints=0 worst_ps=1859.412 endpoint=kp_e5_1_o[32]

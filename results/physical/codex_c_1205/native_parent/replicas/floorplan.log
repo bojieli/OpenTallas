@@ -1,0 +1,7 @@
+ot-run: localhost      admits   251 GB (avail 418, reserve 0, fresh 0, peak 375.9, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 119/112 running 31 disk 469 GB 
+ot-run: -> localhost
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/d6fb421913ee (current; TOOLSTALE reference for the whole run)
+ot-heavy: admitted on tolerant-swine as oth-ubuntu-1169192-1796492572 after 2 s
+KV_RESULT stage=2_1_floorplan corner=tt rc=placed setup_ps=297.1491 hold_ps=-140.8907 ports=4071 clocks=15
+KV_RESULT stage=2_1_floorplan corner=ff rc=placed setup_ps=345.5694 hold_ps=-128.2870 ports=4071 clocks=15
+ot-run: RAN on localhost (unit oth-ubuntu-1169192-1796492572): exit 0

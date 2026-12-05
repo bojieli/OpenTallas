@@ -1,0 +1,2 @@
+[WARNING GRT-0273] Disabled NDR (to reduce congestion) for net: net52038
+[WARNING GRT-0273] Disabled NDR (to reduce congestion) for net: net52039

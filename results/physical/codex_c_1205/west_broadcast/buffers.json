@@ -1,0 +1,11 @@
+{
+  "existing_instances": 75052,
+  "existing_terminals": 247492,
+  "top_ports": 7719,
+  "original_nets": 44759,
+  "added_buffers": {
+    "capture": 19800,
+    "output": 1337
+  },
+  "mismatches": 0
+}

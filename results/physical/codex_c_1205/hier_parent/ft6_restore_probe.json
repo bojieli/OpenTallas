@@ -1,0 +1,429 @@
+{
+  "source": "/base/probe.odb",
+  "macro": "u_west.u_cland_ft6_i",
+  "before_unique_flops": 1,
+  "bits": [
+    {
+      "bit": 0,
+      "original_flop": "u_west.u_cland_reader_start_ft6_i_4.g_x\\[34\\].u_r.q$_SDFF_NN0_",
+      "flop_output": "QN",
+      "inputs": {
+        "CLK": "clk",
+        "D": "_13182_"
+      },
+      "inversions_mod2": 1,
+      "new_flop": "codex_ft6_reset_bit00_ff",
+      "last_driver_pin_manhattan_um": 2.319
+    },
+    {
+      "bit": 1,
+      "original_flop": "u_west.u_cland_reader_start_ft6_i_4.g_x\\[34\\].u_r.q$_SDFF_NN0_",
+      "flop_output": "QN",
+      "inputs": {
+        "CLK": "clk",
+        "D": "_13182_"
+      },
+      "inversions_mod2": 1,
+      "new_flop": "codex_ft6_reset_bit01_ff",
+      "last_driver_pin_manhattan_um": 2.379
+    },
+    {
+      "bit": 2,
+      "original_flop": "u_west.u_cland_reader_start_ft6_i_4.g_x\\[34\\].u_r.q$_SDFF_NN0_",
+      "flop_output": "QN",
+      "inputs": {
+        "CLK": "clk",
+        "D": "_13182_"
+      },
+      "inversions_mod2": 1,
+      "new_flop": "codex_ft6_reset_bit02_ff",
+      "last_driver_pin_manhattan_um": 2.649
+    },
+    {
+      "bit": 3,
+      "original_flop": "u_west.u_cland_reader_start_ft6_i_4.g_x\\[34\\].u_r.q$_SDFF_NN0_",
+      "flop_output": "QN",
+      "inputs": {
+        "CLK": "clk",
+        "D": "_13182_"
+      },
+      "inversions_mod2": 1,
+      "new_flop": "codex_ft6_reset_bit03_ff",
+      "last_driver_pin_manhattan_um": 2.355
+    },
+    {
+      "bit": 4,
+      "original_flop": "u_west.u_cland_reader_start_ft6_i_4.g_x\\[34\\].u_r.q$_SDFF_NN0_",
+      "flop_output": "QN",
+      "inputs": {
+        "CLK": "clk",
+        "D": "_13182_"
+      },
+      "inversions_mod2": 1,
+      "new_flop": "codex_ft6_reset_bit04_ff",
+      "last_driver_pin_manhattan_um": 2.343
+    },
+    {
+      "bit": 5,
+      "original_flop": "u_west.u_cland_reader_start_ft6_i_4.g_x\\[34\\].u_r.q$_SDFF_NN0_",
+      "flop_output": "QN",
+      "inputs": {
+        "CLK": "clk",
+        "D": "_13182_"
+      },
+      "inversions_mod2": 1,
+      "new_flop": "codex_ft6_reset_bit05_ff",
+      "last_driver_pin_manhattan_um": 2.421
+    },
+    {
+      "bit": 6,
+      "original_flop": "u_west.u_cland_reader_start_ft6_i_4.g_x\\[34\\].u_r.q$_SDFF_NN0_",
+      "flop_output": "QN",
+      "inputs": {
+        "CLK": "clk",
+        "D": "_13182_"
+      },
+      "inversions_mod2": 1,
+      "new_flop": "codex_ft6_reset_bit06_ff",
+      "last_driver_pin_manhattan_um": 2.607
+    },
+    {
+      "bit": 7,
+      "original_flop": "u_west.u_cland_reader_start_ft6_i_4.g_x\\[34\\].u_r.q$_SDFF_NN0_",
+      "flop_output": "QN",
+      "inputs": {
+        "CLK": "clk",
+        "D": "_13182_"
+      },
+      "inversions_mod2": 1,
+      "new_flop": "codex_ft6_reset_bit07_ff",
+      "last_driver_pin_manhattan_um": 2.313
+    },
+    {
+      "bit": 8,
+      "original_flop": "u_west.u_cland_reader_start_ft6_i_4.g_x\\[34\\].u_r.q$_SDFF_NN0_",
+      "flop_output": "QN",
+      "inputs": {
+        "CLK": "clk",
+        "D": "_13182_"
+      },
+      "inversions_mod2": 1,
+      "new_flop": "codex_ft6_reset_bit08_ff",
+      "last_driver_pin_manhattan_um": 2.385
+    },
+    {
+      "bit": 9,
+      "original_flop": "u_west.u_cland_reader_start_ft6_i_4.g_x\\[34\\].u_r.q$_SDFF_NN0_",
+      "flop_output": "QN",
+      "inputs": {
+        "CLK": "clk",
+        "D": "_13182_"
+      },
+      "inversions_mod2": 1,
+      "new_flop": "codex_ft6_reset_bit09_ff",
+      "last_driver_pin_manhattan_um": 2.643
+    },
+    {
+      "bit": 10,
+      "original_flop": "u_west.u_cland_reader_start_ft6_i_4.g_x\\[34\\].u_r.q$_SDFF_NN0_",
+      "flop_output": "QN",
+      "inputs": {
+        "CLK": "clk",
+        "D": "_13182_"
+      },
+      "inversions_mod2": 1,
+      "new_flop": "codex_ft6_reset_bit10_ff",
+      "last_driver_pin_manhattan_um": 2.349
+    },
+    {
+      "bit": 11,
+      "original_flop": "u_west.u_cland_reader_start_ft6_i_4.g_x\\[34\\].u_r.q$_SDFF_NN0_",
+      "flop_output": "QN",
+      "inputs": {
+        "CLK": "clk",
+        "D": "_13182_"
+      },
+      "inversions_mod2": 1,
+      "new_flop": "codex_ft6_reset_bit11_ff",
+      "last_driver_pin_manhattan_um": 2.349
+    },
+    {
+      "bit": 12,
+      "original_flop": "u_west.u_cland_reader_start_ft6_i_4.g_x\\[34\\].u_r.q$_SDFF_NN0_",
+      "flop_output": "QN",
+      "inputs": {
+        "CLK": "clk",
+        "D": "_13182_"
+      },
+      "inversions_mod2": 1,
+      "new_flop": "codex_ft6_reset_bit12_ff",
+      "last_driver_pin_manhattan_um": 2.427
+    },
+    {
+      "bit": 13,
+      "original_flop": "u_west.u_cland_reader_start_ft6_i_4.g_x\\[34\\].u_r.q$_SDFF_NN0_",
+      "flop_output": "QN",
+      "inputs": {
+        "CLK": "clk",
+        "D": "_13182_"
+      },
+      "inversions_mod2": 1,
+      "new_flop": "codex_ft6_reset_bit13_ff",
+      "last_driver_pin_manhattan_um": 2.601
+    },
+    {
+      "bit": 14,
+      "original_flop": "u_west.u_cland_reader_start_ft6_i_4.g_x\\[34\\].u_r.q$_SDFF_NN0_",
+      "flop_output": "QN",
+      "inputs": {
+        "CLK": "clk",
+        "D": "_13182_"
+      },
+      "inversions_mod2": 1,
+      "new_flop": "codex_ft6_reset_bit14_ff",
+      "last_driver_pin_manhattan_um": 2.313
+    },
+    {
+      "bit": 15,
+      "original_flop": "u_west.u_cland_reader_start_ft6_i_4.g_x\\[34\\].u_r.q$_SDFF_NN0_",
+      "flop_output": "QN",
+      "inputs": {
+        "CLK": "clk",
+        "D": "_13182_"
+      },
+      "inversions_mod2": 1,
+      "new_flop": "codex_ft6_reset_bit15_ff",
+      "last_driver_pin_manhattan_um": 2.391
+    },
+    {
+      "bit": 16,
+      "original_flop": "u_west.u_cland_reader_start_ft6_i_4.g_x\\[34\\].u_r.q$_SDFF_NN0_",
+      "flop_output": "QN",
+      "inputs": {
+        "CLK": "clk",
+        "D": "_13182_"
+      },
+      "inversions_mod2": 1,
+      "new_flop": "codex_ft6_reset_bit16_ff",
+      "last_driver_pin_manhattan_um": 2.637
+    },
+    {
+      "bit": 17,
+      "original_flop": "u_west.u_cland_reader_start_ft6_i_4.g_x\\[34\\].u_r.q$_SDFF_NN0_",
+      "flop_output": "QN",
+      "inputs": {
+        "CLK": "clk",
+        "D": "_13182_"
+      },
+      "inversions_mod2": 1,
+      "new_flop": "codex_ft6_reset_bit17_ff",
+      "last_driver_pin_manhattan_um": 2.343
+    },
+    {
+      "bit": 18,
+      "original_flop": "u_west.u_cland_reader_start_ft6_i_4.g_x\\[34\\].u_r.q$_SDFF_NN0_",
+      "flop_output": "QN",
+      "inputs": {
+        "CLK": "clk",
+        "D": "_13182_"
+      },
+      "inversions_mod2": 1,
+      "new_flop": "codex_ft6_reset_bit18_ff",
+      "last_driver_pin_manhattan_um": 2.355
+    },
+    {
+      "bit": 19,
+      "original_flop": "u_west.u_cland_reader_start_ft6_i_4.g_x\\[34\\].u_r.q$_SDFF_NN0_",
+      "flop_output": "QN",
+      "inputs": {
+        "CLK": "clk",
+        "D": "_13182_"
+      },
+      "inversions_mod2": 1,
+      "new_flop": "codex_ft6_reset_bit19_ff",
+      "last_driver_pin_manhattan_um": 2.433
+    },
+    {
+      "bit": 20,
+      "original_flop": "u_west.u_cland_reader_start_ft6_i_4.g_x\\[34\\].u_r.q$_SDFF_NN0_",
+      "flop_output": "QN",
+      "inputs": {
+        "CLK": "clk",
+        "D": "_13182_"
+      },
+      "inversions_mod2": 1,
+      "new_flop": "codex_ft6_reset_bit20_ff",
+      "last_driver_pin_manhattan_um": 2.595
+    },
+    {
+      "bit": 21,
+      "original_flop": "u_west.u_cland_reader_start_ft6_i_4.g_x\\[34\\].u_r.q$_SDFF_NN0_",
+      "flop_output": "QN",
+      "inputs": {
+        "CLK": "clk",
+        "D": "_13182_"
+      },
+      "inversions_mod2": 1,
+      "new_flop": "codex_ft6_reset_bit21_ff",
+      "last_driver_pin_manhattan_um": 2.319
+    },
+    {
+      "bit": 22,
+      "original_flop": "u_west.u_cland_reader_start_ft6_i_4.g_x\\[34\\].u_r.q$_SDFF_NN0_",
+      "flop_output": "QN",
+      "inputs": {
+        "CLK": "clk",
+        "D": "_13182_"
+      },
+      "inversions_mod2": 1,
+      "new_flop": "codex_ft6_reset_bit22_ff",
+      "last_driver_pin_manhattan_um": 2.397
+    },
+    {
+      "bit": 23,
+      "original_flop": "u_west.u_cland_reader_start_ft6_i_4.g_x\\[34\\].u_r.q$_SDFF_NN0_",
+      "flop_output": "QN",
+      "inputs": {
+        "CLK": "clk",
+        "D": "_13182_"
+      },
+      "inversions_mod2": 1,
+      "new_flop": "codex_ft6_reset_bit23_ff",
+      "last_driver_pin_manhattan_um": 2.631
+    },
+    {
+      "bit": 24,
+      "original_flop": "u_west.u_cland_reader_start_ft6_i_4.g_x\\[34\\].u_r.q$_SDFF_NN0_",
+      "flop_output": "QN",
+      "inputs": {
+        "CLK": "clk",
+        "D": "_13182_"
+      },
+      "inversions_mod2": 1,
+      "new_flop": "codex_ft6_reset_bit24_ff",
+      "last_driver_pin_manhattan_um": 2.337
+    },
+    {
+      "bit": 25,
+      "original_flop": "u_west.u_cland_reader_start_ft6_i_4.g_x\\[34\\].u_r.q$_SDFF_NN0_",
+      "flop_output": "QN",
+      "inputs": {
+        "CLK": "clk",
+        "D": "_13182_"
+      },
+      "inversions_mod2": 1,
+      "new_flop": "codex_ft6_reset_bit25_ff",
+      "last_driver_pin_manhattan_um": 2.361
+    },
+    {
+      "bit": 26,
+      "original_flop": "u_west.u_cland_reader_start_ft6_i_4.g_x\\[34\\].u_r.q$_SDFF_NN0_",
+      "flop_output": "QN",
+      "inputs": {
+        "CLK": "clk",
+        "D": "_13182_"
+      },
+      "inversions_mod2": 1,
+      "new_flop": "codex_ft6_reset_bit26_ff",
+      "last_driver_pin_manhattan_um": 2.439
+    },
+    {
+      "bit": 27,
+      "original_flop": "u_west.u_cland_reader_start_ft6_i_4.g_x\\[34\\].u_r.q$_SDFF_NN0_",
+      "flop_output": "QN",
+      "inputs": {
+        "CLK": "clk",
+        "D": "_13182_"
+      },
+      "inversions_mod2": 1,
+      "new_flop": "codex_ft6_reset_bit27_ff",
+      "last_driver_pin_manhattan_um": 2.589
+    },
+    {
+      "bit": 28,
+      "original_flop": "u_west.u_cland_reader_start_ft6_i_4.g_x\\[34\\].u_r.q$_SDFF_NN0_",
+      "flop_output": "QN",
+      "inputs": {
+        "CLK": "clk",
+        "D": "_13182_"
+      },
+      "inversions_mod2": 1,
+      "new_flop": "codex_ft6_reset_bit28_ff",
+      "last_driver_pin_manhattan_um": 2.325
+    },
+    {
+      "bit": 29,
+      "original_flop": "u_west.u_cland_reader_start_ft6_i_4.g_x\\[34\\].u_r.q$_SDFF_NN0_",
+      "flop_output": "QN",
+      "inputs": {
+        "CLK": "clk",
+        "D": "_13182_"
+      },
+      "inversions_mod2": 1,
+      "new_flop": "codex_ft6_reset_bit29_ff",
+      "last_driver_pin_manhattan_um": 2.403
+    },
+    {
+      "bit": 30,
+      "original_flop": "u_west.u_cland_reader_start_ft6_i_4.g_x\\[34\\].u_r.q$_SDFF_NN0_",
+      "flop_output": "QN",
+      "inputs": {
+        "CLK": "clk",
+        "D": "_13182_"
+      },
+      "inversions_mod2": 1,
+      "new_flop": "codex_ft6_reset_bit30_ff",
+      "last_driver_pin_manhattan_um": 2.625
+    },
+    {
+      "bit": 31,
+      "original_flop": "u_west.u_cland_reader_start_ft6_i_4.g_x\\[34\\].u_r.q$_SDFF_NN0_",
+      "flop_output": "QN",
+      "inputs": {
+        "CLK": "clk",
+        "D": "_13182_"
+      },
+      "inversions_mod2": 1,
+      "new_flop": "codex_ft6_reset_bit31_ff",
+      "last_driver_pin_manhattan_um": 2.331
+    },
+    {
+      "bit": 32,
+      "original_flop": "u_west.u_cland_reader_start_ft6_i_4.g_x\\[34\\].u_r.q$_SDFF_NN0_",
+      "flop_output": "QN",
+      "inputs": {
+        "CLK": "clk",
+        "D": "_13182_"
+      },
+      "inversions_mod2": 1,
+      "new_flop": "codex_ft6_reset_bit32_ff",
+      "last_driver_pin_manhattan_um": 2.367
+    },
+    {
+      "bit": 33,
+      "original_flop": "u_west.u_cland_reader_start_ft6_i_4.g_x\\[34\\].u_r.q$_SDFF_NN0_",
+      "flop_output": "QN",
+      "inputs": {
+        "CLK": "clk",
+        "D": "_13182_"
+      },
+      "inversions_mod2": 1,
+      "new_flop": "codex_ft6_reset_bit33_ff",
+      "last_driver_pin_manhattan_um": 2.661
+    },
+    {
+      "bit": 34,
+      "original_flop": "u_west.u_cland_reader_start_ft6_i_4.g_x\\[34\\].u_r.q$_SDFF_NN0_",
+      "flop_output": "QN",
+      "inputs": {
+        "CLK": "clk",
+        "D": "_13182_"
+      },
+      "inversions_mod2": 1,
+      "new_flop": "codex_ft6_reset_bit34_ff",
+      "last_driver_pin_manhattan_um": 2.367
+    }
+  ],
+  "new_flops": 35,
+  "max_new_driver_distance_um": 2.661
+}

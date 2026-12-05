@@ -1,0 +1,136 @@
+violation type: Horizontal congestion
+	srcs: net:clknet_9_396__leaf_clk_regs
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (1008.9000, 1045.9500) - (1009.4700, 1046.5200) on Layer -
+violation type: Horizontal congestion
+	srcs: net:clknet_9_396__leaf_clk_regs
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (866.4000, 1086.9900) - (866.9700, 1087.5600) on Layer -
+violation type: Horizontal congestion
+	srcs: net:clknet_9_396__leaf_clk_regs
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (912.0000, 1086.9900) - (912.5700, 1087.5600) on Layer -
+violation type: Horizontal congestion
+	srcs: net:clknet_9_396__leaf_clk_regs
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (941.6400, 1045.9500) - (942.2100, 1046.5200) on Layer -
+violation type: Horizontal congestion
+	srcs: net:clknet_9_396__leaf_clk_regs
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (879.5100, 1086.9900) - (880.0800, 1087.5600) on Layer -
+violation type: Horizontal congestion
+	srcs: net:clknet_9_396__leaf_clk_regs
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (873.8100, 1086.9900) - (874.3800, 1087.5600) on Layer -
+violation type: Horizontal congestion
+	srcs: net:clknet_9_114__leaf_clk_regs
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (611.0400, 1011.7500) - (611.6100, 1012.3200) on Layer -
+violation type: Horizontal congestion
+	srcs: net:clknet_9_396__leaf_clk_regs
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (870.9600, 1086.9900) - (871.5300, 1087.5600) on Layer -
+violation type: Horizontal congestion
+	srcs: net:clknet_9_114__leaf_clk_regs
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (532.9500, 1032.2700) - (533.5200, 1032.8400) on Layer -
+violation type: Horizontal congestion
+	srcs: net:clknet_9_114__leaf_clk_regs
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (621.3000, 1011.7500) - (621.8700, 1012.3200) on Layer -
+violation type: Horizontal congestion
+	srcs: net:clknet_9_396__leaf_clk_regs
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (872.6700, 1086.9900) - (873.2400, 1087.5600) on Layer -
+violation type: Horizontal congestion
+	srcs: net:clknet_9_114__leaf_clk_regs
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (540.3600, 1032.2700) - (540.9300, 1032.8400) on Layer -
+violation type: Horizontal congestion
+	srcs: net:clknet_9_396__leaf_clk_regs
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (926.2500, 1060.7700) - (926.8200, 1061.3400) on Layer -
+violation type: Horizontal congestion
+	srcs: net:clknet_9_396__leaf_clk_regs
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (884.6400, 1086.9900) - (885.2100, 1087.5600) on Layer -
+violation type: Horizontal congestion
+	srcs: net:clknet_9_114__leaf_clk_regs
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (533.5200, 1032.2700) - (534.0900, 1032.8400) on Layer -
+violation type: Horizontal congestion
+	srcs: net:clknet_9_114__leaf_clk_regs
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (480.5100, 1042.5300) - (481.0800, 1043.1000) on Layer -
+violation type: Horizontal congestion
+	srcs: net:clknet_9_114__leaf_clk_regs
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (481.6500, 1042.5300) - (482.2200, 1043.1000) on Layer -
+violation type: Horizontal congestion
+	srcs: net:clknet_9_114__leaf_clk_regs
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (489.0600, 1036.8300) - (489.6300, 1037.4000) on Layer -
+violation type: Horizontal congestion
+	srcs: net:clknet_9_114__leaf_clk_regs
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (548.9100, 1032.2700) - (549.4800, 1032.8400) on Layer -
+violation type: Horizontal congestion
+	srcs: net:clknet_9_114__leaf_clk_regs
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (502.1700, 1041.3900) - (502.7400, 1041.9600) on Layer -
+violation type: Horizontal congestion
+	srcs: net:clknet_9_114__leaf_clk_regs
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (654.9300, 1027.7100) - (655.5000, 1028.2800) on Layer -
+violation type: Horizontal congestion
+	srcs: net:clknet_9_114__leaf_clk_regs
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (661.7700, 1024.2900) - (662.3400, 1024.8600) on Layer -
+violation type: Horizontal congestion
+	srcs: net:clknet_9_396__leaf_clk_regs
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (914.8500, 1086.9900) - (915.4200, 1087.5600) on Layer -
+violation type: Horizontal congestion
+	srcs: net:clknet_9_396__leaf_clk_regs
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (873.2400, 1086.9900) - (873.8100, 1087.5600) on Layer -
+violation type: Horizontal congestion
+	srcs: net:clknet_9_114__leaf_clk_regs
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (515.2800, 1032.2700) - (515.8500, 1032.8400) on Layer -
+violation type: Horizontal congestion
+	srcs: net:clknet_9_396__leaf_clk_regs
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (915.9900, 1086.9900) - (916.5600, 1087.5600) on Layer -
+violation type: Horizontal congestion
+	srcs: net:clknet_9_396__leaf_clk_regs
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (905.7300, 1086.9900) - (906.3000, 1087.5600) on Layer -
+violation type: Horizontal congestion
+	srcs: net:clknet_9_114__leaf_clk_regs
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (620.7300, 1011.7500) - (621.3000, 1012.3200) on Layer -
+violation type: Vertical congestion
+	srcs: net:clknet_9_114__leaf_clk_regs
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (644.1000, 1024.8600) - (644.6700, 1025.4300) on Layer -
+violation type: Vertical congestion
+	srcs: net:clknet_9_114__leaf_clk_regs
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (558.0300, 1029.4200) - (558.6000, 1029.9900) on Layer -
+violation type: Vertical congestion
+	srcs: net:clknet_9_396__leaf_clk_regs
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (922.2600, 1061.3400) - (922.8300, 1061.9100) on Layer -
+violation type: Vertical congestion
+	srcs: net:clknet_9_396__leaf_clk_regs
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (918.2700, 1067.6100) - (918.8400, 1068.1800) on Layer -
+violation type: Vertical congestion
+	srcs: net:clknet_9_396__leaf_clk_regs
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (922.2600, 1061.9100) - (922.8300, 1062.4800) on Layer -
+violation type: Vertical congestion
+	srcs: net:clknet_9_114__leaf_clk_regs
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (558.0300, 1027.7100) - (558.6000, 1028.2800) on Layer -

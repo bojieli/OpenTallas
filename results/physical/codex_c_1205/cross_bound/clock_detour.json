@@ -1,0 +1,44 @@
+[
+  {
+    "net": "clknet_9_396__leaf_clk_regs",
+    "source": "clkbuf_9_396__f_clk_regs",
+    "sink": "wire38331",
+    "around": "obs_2_u_head3_e6",
+    "repeater": "BUFx24_ASAP7_75t_R",
+    "added": [
+      "codex_clock_clknet_9_396_0",
+      "codex_clock_clknet_9_396_1"
+    ],
+    "sites_um": [
+      [
+        1045.116,
+        1162.89
+      ],
+      [
+        821.07,
+        1162.89
+      ]
+    ]
+  },
+  {
+    "net": "clknet_9_114__leaf_clk_regs",
+    "source": "clkbuf_9_114__f_clk_regs",
+    "sink": "wire38343",
+    "around": "obs_1_u_e7",
+    "repeater": "BUFx24_ASAP7_75t_R",
+    "added": [
+      "codex_clock_clknet_9_114_0",
+      "codex_clock_clknet_9_114_1"
+    ],
+    "sites_um": [
+      [
+        471.15,
+        1136.97
+      ],
+      [
+        695.196,
+        1136.97
+      ]
+    ]
+  }
+]
