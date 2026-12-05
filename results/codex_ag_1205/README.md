@@ -1,0 +1,36 @@
+# Empty cells in archived merged-DRC PASS records
+
+The ledger snapshot identifies each result by its original TSV line number, routed ODB SHA-256 and sign-off record SHA-256. Repeated ODBs remain separate rows. The ledger file has SHA-256 `0a984255c592be101fb86733b61342013fffb0c03df06980eda73fbc8b9f7107`. It contains 118 PASS rows representing 116 routed ODBs across QC, HEAD, KV and S81.
+
+[Per-row coverage](pass-coverage.tsv) lists distinct empty master names. [Hierarchy](hierarchy.json) records parent-to-child paths, instance multiplicities where resolvable, source identifiers, archived bindings and gaps. An empty array means the inventory found no such masters. An unresolved row has coverage `UNKNOWN`. Categories only describe empty block cells. Timing, geometrical rule violations and equivalence are separate measurements.
+
+| Die | Non-ROM empty | ROM only | No empty | PASS rows |
+|---|---:|---:|---:|---:|
+| QC | 68 | 0 | 17 | 85 |
+| HEAD | 9 | 11 | 0 | 20 |
+| S81 | 2 | 0 | 0 | 2 |
+| KV | 0 | 0 | 11 | 11 |
+| Total | 79 | 11 | 28 | 118 |
+
+Of the 79 affected rows, eight have matched stream metadata, 54 have matched run and placement evidence, and 17 are static reconstructions. Across all 118 rows those basis counts are 15, 73 and 30 respectively. [Coverage TSV SHA-256](pass-coverage.tsv) is `e8e4614057be434c4c0f3acebc60c384964c4aab8a377a50123b6f6e1c5d9ea6`.
+
+## Reading the evidence
+
+- **Matched stream metadata** ties the archived PASS to its routed parent, compares the stream metadata against the historical input binding, and uses its filled/empty master list and each filled core's stream sidecar.
+- **Matched run and placed masters** ties an archived PASS and its chosen hard-core build to the signed routed parent. Where a stream sidecar is absent, the nested inventory comes from the selected routed core's placed block masters.
+- **Static reconstruction** uses placed masters from the signed parent and surviving same-name candidate cores. The hierarchy includes the candidate identifiers. Disagreement about child master names leaves the row unresolved. Matching surviving candidates cannot prove which bytes a retired run streamed.
+- Only complete generated ROM master names matching `ot_rom_[0-9]+x[0-9]+_m[0-9]+` receive the ROM allowance. A logic wrapper with ROM children remains a separate physical master. The inventory counts the reachable empty wrapper at the point where its geometry ends.
+
+The native KLayout walk of the CBF Q01 macro stream independently measured 76 empty logic instances across four tiles. The walk counted 32 rawfault cells, four nodes and 40 romleaf wrappers. See [walk and output](cbf-stream/).
+
+## First affected family
+
+The archived S81 decoder binds a 64×546 two-clock SRAM and a 32×546 single-clock SRAM. The source generator produced seven files per macro, including the signal and supply interfaces, behavioral model and three timing libraries. It produced zero GDS files. Both generated LEFs are byte-identical to the checked-in sources. The bound row-20 abstract geometry also matches, including 1,656 and 1,653 pins respectively. See [hashes and native geometry](regenerated-views.json).
+
+The [replacement feasibility experiment](replacement-sram/) implements each complete memory with a masked register file. Simulation compared every output bit against the generated behavioral model for 575 two-clock and 543 single-clock checks. ORFS mapped both candidates against ASAP7 RVT TT at 833 ps. The 64-row candidate maps to 227,709 cells occupying 27,447.695640 µm², versus an archived 178.632 × 81 µm outline (14,469.192 µm²). The 32-row candidate maps to 115,615 cells occupying 13,892.378040 µm², versus an archived 177.768 × 81 µm outline (14,399.208 µm²). The native floorplan reports 97% utilization. These are experimental implementations. Neither synthesis nor abstract equality establishes the historical SRAM interior.
+
+## Reproduction
+
+Run `inventory.py --lane LANE --archive MERGED_DRC --out OUTPUT` under fleet admission. The lane root contains the ledger, the two signed-export manifests from [primary records](primary-records/), staged exported sources under `export/`, and full-digest ODB-only inventories under `instances/`. The archive contains `rec/`, `out/drc/` and `out/cores/`. The lane's additional authenticated station-tail core is under `extra-core/`. Optional `--prepare` caches routed DEF component counts and full uncompressed digests. The classifier validates the DEF COMPONENTS count and includes the remainder of the DEF in the digest. For ODB-only sources, `odb_instances.py` verifies the signed digest before OpenROAD reads the placed block instances. Run `pytest -q results/codex_ag_1205/test_inventory.py` from the worktree to check membership, evidence classification and parser behavior.
+
+For a strict record replay, run `tools/die_plan/merged_drc_record.py --rom-only-empty` with the archived parent ODB/DEF and signed core directory. This opt-in replay keeps generated SRAM and nested logic subject to the missing-layout check. A fresh `drt::check_drc` on each original routed ODB is reported alongside the router sign-off count from `5_2_route.json`. Each measures a different check.
