@@ -112,3 +112,26 @@ def test_consumed_coverage_reads_flow_tag_env(tmp_path, monkeypatch):
 def test_resign_passes_its_tag_to_signoff():
     src = (Path(__file__).resolve().parent / "resign.py").read_text()
     assert "OT_FLOW_TAG=a.tag" in src
+
+
+def test_child_odb_generation_survives_relocation_and_pending_lec(tmp_path):
+    kit, lib = build(tmp_path, lec="PENDING")
+    meta = kit / "macros" / "child.provenance.json"
+    prov = json.loads(meta.read_text())
+    so = Path(prov["export"]["signoff"])
+    sd = json.loads(so.read_text())
+    sd["routed_odb_sha256"] = "a" * 64
+    so.write_text(json.dumps(sd))
+    assert "child_odb_binding" not in coverage(lib)["models"][0]
+    prov["export"]["signoff_sha256"] = sha(so)
+    meta.write_text(json.dumps(prov))
+    row = coverage(lib)["models"][0]
+    assert row["child_odb_binding"] == dict(odb_sha256="a" * 64, signoff_sha256=sha(so), liberty_sha256=sha(lib))
+    assert "signed_child_etm" not in row
+
+
+def test_legacy_child_without_database_digest_does_not_acquire_one(tmp_path):
+    _, lib = build(tmp_path)
+    row = coverage(lib)["models"][0]
+    assert "child_odb_binding" not in row
+    assert "missing signed routed database digest" in row["child_odb_binding_miss"]

@@ -673,29 +673,50 @@ def _child_view_provenance(liberty, master):
     raise ValueError(f'no signed child view provenance next to {liberty}')
 
 
-def signed_child_etm(model, flow_tag):
-    """Evidence that one unexpanded child ETM is its SIGNED child's own export at this flow tag; raises ValueError."""
+def _child_record(model):
     master, lib = model['master'], Path(model['liberty'])
-    if not flow_tag:
-        raise ValueError(f'parent flow tag unknown ({FLOW_TAG_ENV} / --flow-tag unset)')
     pf, prov = _child_view_provenance(lib, master)
     if prov.get('views_status') != 'signoff':
         raise ValueError(f'{pf}: view status {prov.get("views_status")!r}, not a complete signed view')
     ex = prov.get('export') or {}
     files = ex.get('files_sha256') or prov.get('files_sha256') or {}
     names = [k for k in files if Path(k).name == lib.name]
-    if not names or files[names[0]] != model['liberty_sha256']:
+    if len(names) != 1 or files[names[0]] != model['liberty_sha256']:
         raise ValueError(f'{lib.name}: sha256 differs from the signed view export {pf}')
     so = ex.get('signoff')
     if so and not Path(so).is_absolute():
         so = str((pf.parent / so).resolve())
     if not so or not Path(so).is_file():
         raise ValueError(f'{pf}: child signoff.json {so} unavailable')
-    if ex.get('signoff_sha256') and _sha_file(so) != ex['signoff_sha256']:
+    raw = Path(so).read_bytes()
+    record_sha = hashlib.sha256(raw).hexdigest()
+    sd = json.loads(raw)
+    if ex.get('signoff_sha256') and record_sha != ex['signoff_sha256']:
         raise ValueError(f'{so}: sha256 differs from the view export record')
-    sd = json.loads(Path(so).read_text())
     if sd.get('verdict') != 'SIGNED':
         raise ValueError(f'{so}: child verdict {sd.get("verdict")!r}')
+    return pf, prov, so, sd, record_sha
+
+
+def child_odb_binding(model, record):
+    pf, prov, so, sd, record_sha = record
+    if prov['export'].get('signoff_sha256') != record_sha:
+        raise ValueError(f'{pf}: missing child signoff digest')
+    digest = sd.get('routed_odb_sha256')
+    if not digest:
+        binding = (sd.get('route') or {}).get('binding') or {}
+        if binding.get('state') in ROUTE_VERIFIED:
+            digest = binding.get('odb_sha256')
+    if not isinstance(digest, str) or not re.fullmatch(r'[a-f0-9]{64}', digest):
+        raise ValueError(f'{so}: missing signed routed database digest')
+    return dict(odb_sha256=digest, signoff_sha256=record_sha, liberty_sha256=model['liberty_sha256'])
+
+
+def signed_child_etm(model, flow_tag, record=None):
+    """Qualify the consumed ETM against the child's signed flow and equivalence evidence."""
+    if not flow_tag:
+        raise ValueError(f'parent flow tag unknown ({FLOW_TAG_ENV} / --flow-tag unset)')
+    pf, prov, so, sd, _ = record or _child_record(model)
     rp = Path(so).parent.parent / 'PROVENANCE.json'
     rec = json.loads(rp.read_text()) if rp.is_file() else {}
     if rec.get('kind') == 'resign' and rec.get('verdict') in (None, 'SIGNED'):
@@ -720,7 +741,12 @@ def apply_signed_child_etms(result, flow_tag):
     misses = []
     for model in result['models']:
         try:
-            model['signed_child_etm'] = signed_child_etm(model, flow_tag)
+            record = _child_record(model)
+            try:
+                model['child_odb_binding'] = child_odb_binding(model, record)
+            except ValueError as error:
+                model['child_odb_binding_miss'] = str(error)
+            model['signed_child_etm'] = signed_child_etm(model, flow_tag, record)
         except (OSError, ValueError, TypeError, KeyError) as error:
             model['signed_child_etm_miss'] = str(error)
             misses.append(f"{model.get('master')}: {error}")
@@ -3686,7 +3712,10 @@ def cmd_run(a):
             rec["clock_period_evidence"] = proof
     rec["face_guard"] = run_face_guard(disc, (ports or {}).get("clock_ports", ()), out / "tt" / "libraries.json")
     rec["route"] = bind_route(disc, route_counts(disc), out, a.image, a.docker, consumed)
-    if (rec["route"].get("binding") or {}).get("state") == "UNBOUND":
+    binding = rec["route"].get("binding") or {}
+    if consumed and consumed == binding.get("odb_sha256") and binding.get("state") in ROUTE_VERIFIED:
+        rec["routed_odb_sha256"] = consumed
+    if binding.get("state") == "UNBOUND":
         print(f"SIGNOFF WARN route: {route_warn(rec['route']['binding'])} ({str(rec['route']['binding'].get('reason'))[:300]})", flush=True)
     rec["latch_swap"] = latch_swap_check(disc)
     # PG-AUDIT 12-03: after the corner sessions (their memory is free again); ODB only
