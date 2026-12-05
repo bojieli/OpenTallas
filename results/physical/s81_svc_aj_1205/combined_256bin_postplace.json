@@ -1111,5 +1111,87 @@
       "count": 2,
       "worst_ps": -2155.26
     }
-  ]
+  ],
+  "selected_endpoint_reports": {
+    "ik_base": {
+      "cells": 30,
+      "data_pins": 30,
+      "worst_ps": -12879.27,
+      "start": "u_bound.g_u_rsv_u_att_src_a522b67e2f8d4c0856fd_q[7]$_DFF_P_",
+      "end": "u_bound.g_u_rsv_u_att_u_a_src_11cbcb5039dd957e1632_q[27]$_DFFE_PP_",
+      "sha256": "251aa8ae96736a15e68d14a9bcce020f534c78017f5a9e98595cd0b31bb27b45"
+    },
+    "old_return_endpoint": {
+      "cells": 257,
+      "data_pins": 257,
+      "worst_ps": -675.24,
+      "start": "u_bound.u_pv_delivery.data_o[245]$_DFF_P_",
+      "end": "u_bound.g_u_rsv_u_att_src_98418152f9bdbaa8efad_q[245]$_DFF_P_",
+      "sha256": "8ed82e5c6349fe5db59fb01e56767c8e2370b7eb48f4a7eb37197e2f9df3bc3d"
+    },
+    "pmem": {
+      "cells": 1024,
+      "data_pins": 1024,
+      "worst_ps": -3297.01,
+      "start": "u_bound.u_u_rsv_u_att_u_a_g_native_load_calendar_u_calendar.phase$_DFF_PN0_",
+      "end": "u_bound.g_u_rsv_u_att_u_a_pmem_capture.older[8]$_DFFE_PP_",
+      "sha256": "c2ddb7aa6b577902718de927daed6080ad4f9acea2d02e163222c777c52276fd"
+    },
+    "pvq_enable": {
+      "cells": 96,
+      "data_pins": 48,
+      "worst_ps": 363.86,
+      "start": "u_bound.g_u_rsv_u_att_u_a_u_eng_src_fb50fee9ddd551771618_q$_DFF_PN0_",
+      "end": "u_bound.u_pvq_pipe.enable[1][1]$_DFF_PN0_",
+      "sha256": "0d17c5f6fca1949b367830c79128069d90ad1a54a27691e9944869bf2bf41599"
+    },
+    "pvq_station": {
+      "cells": 6384,
+      "data_pins": 6384,
+      "worst_ps": -1130.32,
+      "start": "u_bound.g_u_rsv_u_att_u_a_u_eng_src_f40d71f2e38c09d72e84_q[30]$_DFF_P_",
+      "end": "u_bound.u_pvq_pipe.g_station[0].payload_q[30]$_DFF_P_",
+      "sha256": "49b898795ba3a096e4d9eeaa6a8951f7fbbd0024cb9812ef905b7d52013e0e83"
+    },
+    "pvq_store": {
+      "cells": 8512,
+      "data_pins": 8512,
+      "worst_ps": 343.31,
+      "start": "u_bound.u_pvq_pipe.enable[6][5]$_DFF_PN0_",
+      "end": "u_bound.u_pvq_pipe.slots[5][438]$_DFFE_PP_",
+      "sha256": "fa711924fe733f8792aa4450b26274a605b1354cd7cfb3d7deb29c5da695eb48"
+    },
+    "return_chain": {
+      "cells": 1827,
+      "data_pins": 1813,
+      "worst_ps": 320.66,
+      "start": "u_bound.g_u_rsv_u_att_u_a_driver_done_q$_DFF_PN0_",
+      "end": "u_bound.u_pv_delivery.control[1][0]$_DFF_PN0_",
+      "sha256": "e61fbcda3a73c9f84d764424daa85899723d307ccb8980577468cbfe710f6a59"
+    },
+    "smrd": {
+      "cells": 1024,
+      "data_pins": 512,
+      "worst_ps": -3578.89,
+      "start": "u_bound.g_u_rsv_u_att_src_a522b67e2f8d4c0856fd_q[258]$_DFF_P_",
+      "end": "u_bound.g_u_rsv_u_att_u_a_driver_sm_rd_q[258]$_DFFE_PN0P_",
+      "sha256": "399654b66d0c9e3ffecda8753cf00009a23d2f0de7c38de4a999182a82bbb5a1"
+    },
+    "srx": {
+      "cells": 2146,
+      "data_pins": 2146,
+      "worst_ps": -3780.83,
+      "start": "u_bound.g_u_rsv_u_att_u_a_u_eng_driver_g_srx_g_st_6_g_n_0_g_r_d_q[759]$_DFF_P_",
+      "end": "u_bound.g_u_rsv_u_att_u_a_u_eng_driver_g_srx_g_st_7_g_n_0_g_r_d_q[759]$_DFF_P_",
+      "sha256": "8a83ce2635e7b6a71c2e802368575729b3f0f7d5a81e77fb104d374ef05cd830"
+    },
+    "writer": {
+      "cells": 320,
+      "data_pins": 320,
+      "worst_ps": -3265.68,
+      "start": "u_bound.g_u_rsv_u_att_u_a_driver_wcount_q[6]$_DFFE_PN0P_",
+      "end": "u_bound.g_u_rsv_u_att_u_a_u_land_mem_g_bank_0_writer.\\\\native_memory[9][1]$_DFF_P_",
+      "sha256": "0ad9e3582e5f831c9c2693e17df0d522aaa8e3a3ca6f9d948f200faddf675dfd"
+    }
+  }
 }
