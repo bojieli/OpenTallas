@@ -28,3 +28,4 @@ Two-scene (TT setup + FF hold, GRT RC) hold-only repair, -setup_margin = TT slac
 | t46 | two-scene, strict guard | 7.36 | -51.68 | -92.14 | +299 | RESTORE (rc 6) |
 Setup cost 3.2 ps vs 98 ps (old step) for +19.8 ps hold on t74. t46 not loosened: setup falls 2.7 ps, restored. NOTE: an adopter of the t74 override must set BOTH OT_HOLD2_* and OT_HOLD_AFTER_TT_SETUP_TOL_PS.
 Bench (tools/die_plan/bench_hold_twoscene.py): old FF-only buffers a negative-setup endpoint (TT -72.7 -> -129.9); new leaves it (-72.7) and still fixes hold on the positive-setup endpoint (cost: that negative-setup endpoint keeps its hold violation).
+- 2026-12-04 20:29 PST DONE [NETAPPLY] ot-run oth-ubuntu-2553164-1796439706 on renewed-glider: rc=0 after 5275 s, ended 04:29:38, log /srv/opentallas-scratch2/claude/NETAPPLY/slw_su_c__cl92142dac/otrun.log, cmd: --mem 48 --threads 8 --dir /srv/opentallas-scratch2/claude/NETAPPLY/slw_su_c__cl92142dac -- bash /srv/opentallas-scratch2/claude/NETAPPLY/pr
