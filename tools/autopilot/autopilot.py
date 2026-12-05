@@ -1626,6 +1626,10 @@ def classify(c, client):
         # Bare SIGTERM requires journal corroboration in finish().
         if c.get("oom"):
             return "CRASH", "infra-oom", c["oom"]
+        if client.get("oom_report") and re.search(r"Host-level kill|job exit \d+", client["oom_report"]):
+            # QFAIL 12-05: ot-heavy-exit named the earlyoom / memcg kill of this very unit (Host-level kill); the make exit 1 it surfaces as
+            # is a consequence, not a route failure (col_h9_r1 pvadb6c679 sat q_fail as route-make-fail with the EARLYOOM line in its log)
+            return "CRASH", "infra-oom", client["oom_report"][:300]
         km = re.search(r"\] Error 247\b[^\n]*|\brc[ =]+137\b[^\n]*", " ".join(str(x) for x in (fr, c.get("runlog_tail"), c.get("orfs_error"), client.get("msg")) if x))
         if km:
             return "CRASH", "infra-oom", km.group(0)[:300]
@@ -1744,6 +1748,12 @@ def parse_client_log(text, *, unit=None, started=0):
     if "ot-run: NOT RUN" in text and "ran_on" not in o:
         o["not_run"] = True
         o["msg"] = [l for l in text.splitlines() if "NOT RUN" in l][-1][:300]
+    # QFAIL 12-05: the payload's own tool fetch failed ("ot-job: NOT RUN: fetch hub:... failed: remote tar rc 255") and ot-run then reports RAN exit 99:
+    # the flow never started, so it is a charge-free infra requeue (col_h9_r1 pvafa6f454 / pvebe696ff sat q_fail as flow-error)
+    jobnr = re.findall(r"^ot-job: NOT RUN: fetch [^\n]* failed[^\n]*", text, re.M)
+    if jobnr and not o.get("not_run"):
+        o["not_run"] = True
+        o["msg"] = jobnr[-1][:300]
     # A shell parse error in the local ot-run frontend occurs before it can emit
     # NOT RUN. Treat only that exact pre-admission signature as infrastructure;
     # HDL/flow syntax errors and errors after a payload ran remain design failures.
