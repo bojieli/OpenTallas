@@ -64524,3 +64524,4 @@ FAILED [AUTOPILOT 95368e5b2f3c] 2026-12-04 23:20:38 PST AUTOPILOT -> KIT-WAVE-3:
 - TT setup +149.6 -> -289.23 ps (gate -42): FAIL. HB4xp67 pad ~70 ps TT vs ~11 ps FF (6x), so FF +149 costs ~-440 TT. NOT SIGNED on pads.
 - Pad-only ruled out for this strip. Needs clock-side latency: relay flops (reader_start_ft6_i_4, rx/rl2) in own sink group +~150 ps FF. That is TOOL-SINKLAT/CLK-REBAL scope; not built here.
 - East strip pads worked (FF +0.56, TT -11.93) because deficit was ~66 ps, not 149.
+- 2026-12-04 23:51 PST ALERT STUCK-STATE qwen_kvsys: 30 current-plan row(s) CANCELLED/SUPERSEDED with no successor for 60+ min (e.g. kv3_hg_v1__r889141819, 2026-12-03 17:50)
