@@ -67578,3 +67578,5 @@ D1 / dsdv_slice_c1x_C__t3 at 833 ps: fresh floorplan, placed and post-CTS PG che
   CODEX-T started a private copy of unpowered pv0a45e191 on epyc8 (route-short study, 64 GB 24 threads): not touched; it cannot sign off as built.
   Disk now: epyc7 96, epyc8 96, epyc9 95, epyc10 96, epyc13 98, intel2 90 pct (nothing deleted).
 - 2026-12-05 09:11 PST KIT-WAVE [s81] -> S81 die owner (DIE-S81-92): 1 event(s): col_h9_r1__t1__cl49d7a23e__pv5bdf9f51 queue job 78f591933b34 CANCELLED -> row CANCELLED (retry col_h9_r1__t1__cl49d7a23e__pv5bdf9f51@5 relaunches)
+- 2026-12-05 09:11 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> KV-GEOM-STUCK, KV-INT-R3; cc FP-CONVERGE-KV] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): KV kv3_pv_v12 PLACE-GP 58h05m epyc13:/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100h-c3-1201/items/kv3_pv_v12/gen/kv3_pv_v12/vis_review/place-gp-1202-2300PST
+  [redirect] KV-GEOM-STUCK -> KV-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
