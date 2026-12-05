@@ -1,0 +1,13 @@
+{
+  "tile": "prE_ec",
+  "period_ps": 833,
+  "saved_r4_database": "epyc8:/srv/opentallas-scratch2/claude/CODEX-AC/native/nativefix4-grt.odb",
+  "timing_frame": "global-route RC, propagated clock, TT setup and FF hold with kit virtual clocks",
+  "r2": {"tt_ps": -51.0294, "ff_ps": -95.72925823657552, "ff_violations": 138},
+  "r3": {"clock_groups": 19, "additional_clock_buffers": 107, "tt_ps": -24.70679226642924, "ff_ps": -32.52939597362006, "ff_violations": 4},
+  "r4": {"new_hold_cells": 10, "tt_ps": -24.70679226642924, "ff_ps": 0.2941397137619517, "incremental_nets": 13, "incremental_overflow": 0},
+  "whole_tile_r4_native_congestion": null,
+  "router_drc": null,
+  "fresh_final_drc": null,
+  "equivalence": "PENDING"
+}
