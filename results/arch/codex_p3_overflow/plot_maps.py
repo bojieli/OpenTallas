@@ -12,9 +12,9 @@ from matplotlib.cm import ScalarMappable
 root = Path(__file__).resolve().parent
 rows = [json.loads(line) for path in sorted(root.glob("maps-*.jsonl"))
         for line in path.read_text().splitlines()]
-examples = [("pv1489a898", 33), ("pv4cfde03b", 1771), ("pv8d734760", 1779),
-            ("cl31d0dc4b", 1842), ("pvcd8810ba", 6250)]
-fig, axes = plt.subplots(len(examples), 1, figsize=(9, 7), sharex=True, layout="constrained")
+examples = [("pv1489a898", 33), ("pv4cfde03b", 1771), ("pv8d734760", 1817),
+            ("cl31d0dc4b", 1842), ("pv625eef47", 1863), ("pvcd8810ba", 6250)]
+fig, axes = plt.subplots(len(examples), 1, figsize=(9, 9), sharex=True, layout="constrained")
 norm = LogNorm(1, 2000)
 cmap = plt.get_cmap("magma_r")
 for ax, (row, expected) in zip(axes, examples):

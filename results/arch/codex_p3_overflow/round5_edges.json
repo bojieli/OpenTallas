@@ -1,0 +1,37 @@
+{
+  "input_paths": [
+    "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/485bc8164f/items/col_h9_r0_p3__t1__cl8ce97bcb__pv1489a898/gen/col_h9_r0_p3__t1__cl8ce97bcb__pv1489a898/run/reports/asap7/dp_col_h9_r0_p3__t1__cl8ce97bcb__pv1489a898/base/congestion-5.rpt",
+    "/srv/opentallas-scratch2/claude/HOST-ARCHIVE-1205/epyc2-lanes/srv/opentallas-scratch3/claude/ot-job-failed-logs/col_h9_r0_p3__t1__cl8ce97bcb__pvcd8810ba-route-dear-crayfish-2153652-1796252254/run/reports/asap7/dp_col_h9_r0_p3__t1__cl8ce97bcb__pvcd8810ba/base/congestion-5.rpt"
+  ],
+  "round": 5,
+  "comparison": {
+    "north": {
+      "matched_edges": 2582,
+      "same_capacity": 2446,
+      "control": {
+        "capacity": 58673,
+        "usage": 70223,
+        "overflow": 11550
+      },
+      "failed": {
+        "capacity": 58710,
+        "usage": 76538,
+        "overflow": 17828
+      }
+    },
+    "hot_bin": {
+      "matched_edges": 174,
+      "same_capacity": 131,
+      "control": {
+        "capacity": 3653,
+        "usage": 4185,
+        "overflow": 532
+      },
+      "failed": {
+        "capacity": 3657,
+        "usage": 4898,
+        "overflow": 1241
+      }
+    }
+  }
+}
