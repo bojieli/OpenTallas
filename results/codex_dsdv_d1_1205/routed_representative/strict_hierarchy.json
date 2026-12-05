@@ -1,0 +1,38 @@
+{
+  "design": "dsdv_slice_lepe_nh_mus_LP__t1",
+  "period_ps": 833,
+  "allow_empty": "^ot_rom_[A-Za-z0-9_]+$",
+  "original_kit_missing": [
+    "dsfd_coll_lane_e_safe8_ntf",
+    "ot_s81_mu72_lnland_nst",
+    "ot_sram_1r1w_128x256_m1_r2c2",
+    "ot_sram_1r1w_32x128_m1",
+    "ot_sram_1r1w_512x128_m4_r2c2"
+  ],
+  "recovered_layouts": {
+    "dsfd_coll_lane_e_safe8_ntf": {
+      "db_sha256": "78b18bc6b81dcc6200728590678dce9ba782d5ece66059a2fff925c7146831ff",
+      "bound_lef_sha256": "ea957b8472c634a82ed62dc0a504296443393c9ba5ae0b459f6196b1925dd420",
+      "gds_sha256": "27a991bf8babd75767517466fa8dbd9b6814cf8e49ef007755b469bb52cf03f1",
+      "empty_cells": [
+        "ot_sram_1r1w2c_256x64_m1",
+        "ot_sram_1r1w2c_32x64_m1"
+      ]
+    },
+    "ot_s81_mu72_lnland_nst": {
+      "db_sha256": "394a4bcc32e74b0ed852ef8bfa7f1c74c9f1edbe90b1691e82ad9a7ce7ab55f3",
+      "bound_lef_sha256": "0c347e3a3d10684d1fadade88c57638c64b2d5ac2ff26572ebe48d639f94db24",
+      "gds_sha256": "0ce1e4cb89384563f1d6b8043fdbc290dcf8c060e119b65bfa18226f3572b14a",
+      "empty_cells": []
+    }
+  },
+  "remaining": [
+    "dsfd_coll_lane_e_safe8_ntf>ot_sram_1r1w2c_256x64_m1",
+    "dsfd_coll_lane_e_safe8_ntf>ot_sram_1r1w2c_32x64_m1",
+    "ot_sram_1r1w_128x256_m1_r2c2",
+    "ot_sram_1r1w_32x128_m1",
+    "ot_sram_1r1w_512x128_m4_r2c2"
+  ],
+  "verdict": "ERROR; missing required SRAM streams before deck evaluation",
+  "merged_drc_count": null
+}
