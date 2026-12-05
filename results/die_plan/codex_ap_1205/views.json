@@ -1,6 +1,6 @@
 {
-  "generator": "tools/die_plan/macro_corridor.py",
-  "recipe": "form --layers M4 M5 --window-nm 0 96000 216000 120000 --window-nm 96000 0 120000 216000",
+  "generator": "tools/die_plan/corridor_view.py",
+  "recipe": "make --layer M4=40 --layer M5=50 --cross 96,120 (48 nm guard, 24 nm pin halo)",
   "host": "epyc9",
   "directory": "/srv/opentallas-scratch2/claude/CODEX-AP",
   "scope": "static signed-core geometry",
@@ -39,7 +39,16 @@
       "corridor_lef_sha256": "e4e9b45a8f4ae583bb140b6b0e52fb694cb63d6a1466d92774aa7c772affdd83",
       "empty_cells": [],
       "pin_shapes_to_drawing": 1898,
-      "signed_store_record": "4c5d7539c8eaef532d82d04afd0ec37a2b482cf2a669a4f6aba3eda9faac29b3"
+      "signed_store_record": "4c5d7539c8eaef532d82d04afd0ec37a2b482cf2a669a4f6aba3eda9faac29b3",
+      "shared_generator_check": {
+        "shared_lef_sha256": "3a02af3f5bca11f2edd4c2999960dd45b659a6bdf93036e07fb98b2cd7c9b029",
+        "shared_vs_routed_obs_xor_um2": 0,
+        "shared_tool_sha256": "d06f79bbadcadecb0774a06a756a425c47e34f43fb58b1419be32069797cb24d",
+        "complete_source_gate": true,
+        "historical_verdict": "FAIL",
+        "corrected_verdict": "PASS",
+        "pin_and_other_text_identical": true
+      }
     },
     {
       "master": "kv3_head_eighth_e2",
@@ -75,7 +84,16 @@
       "corridor_lef_sha256": "2b6c90b189aa00348cb528b3e08fc8d9d585e57e3a15fe2c645e062f0c753230",
       "empty_cells": [],
       "pin_shapes_to_drawing": 1454,
-      "signed_store_record": "e2c0daeb08bde0ab34862b6ef20f13a90b9c4ad13604b0b6469991cf78801deb"
+      "signed_store_record": "e2c0daeb08bde0ab34862b6ef20f13a90b9c4ad13604b0b6469991cf78801deb",
+      "shared_generator_check": {
+        "shared_lef_sha256": "9f5010bce91dee5cfb6de520fea7a779959ac6f5707f5a9bd71d5c3e19c72bef",
+        "shared_vs_routed_obs_xor_um2": 0,
+        "shared_tool_sha256": "d06f79bbadcadecb0774a06a756a425c47e34f43fb58b1419be32069797cb24d",
+        "complete_source_gate": true,
+        "historical_verdict": "FAIL",
+        "corrected_verdict": "PASS",
+        "pin_and_other_text_identical": true
+      }
     },
     {
       "master": "kv3_head_eighth_e6",
@@ -111,7 +129,16 @@
       "corridor_lef_sha256": "47090bc4b0fcc8edda35de2c61e4034ae16d2e96789d0329c46071f9d66c2491",
       "empty_cells": [],
       "pin_shapes_to_drawing": 1454,
-      "signed_store_record": "9884d136b1f7aa73fe29d2b358685bed4e5a63f79e7d0d6accc45615ae3d00f9"
+      "signed_store_record": "9884d136b1f7aa73fe29d2b358685bed4e5a63f79e7d0d6accc45615ae3d00f9",
+      "shared_generator_check": {
+        "shared_lef_sha256": "811584e6d95c2d20c8f76d1dbcdcf27d8abb4b9c52a658df28daee81accab1ef",
+        "shared_vs_routed_obs_xor_um2": 0,
+        "shared_tool_sha256": "d06f79bbadcadecb0774a06a756a425c47e34f43fb58b1419be32069797cb24d",
+        "complete_source_gate": true,
+        "historical_verdict": "FAIL",
+        "corrected_verdict": "PASS",
+        "pin_and_other_text_identical": true
+      }
     }
   ],
   "e2_pack_vs_rebuilt": {
@@ -180,5 +207,10 @@
       "75": {},
       "80": {}
     }
+  },
+  "prototype": {
+    "generator": "tools/die_plan/macro_corridor.py",
+    "recipe": "form --layers M4 M5 --window-nm 0 96000 216000 120000 --window-nm 96000 0 120000 216000",
+    "commit": "4c8dd39c789"
   }
 }
