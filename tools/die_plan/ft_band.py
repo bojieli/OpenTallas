@@ -21,6 +21,8 @@ from pathlib import Path
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
+if not (HERE / "schema.py").exists():      # run as a row script from outside the tree: the launch tree's tools
+    HERE = Path.cwd() / "tools/die_plan"
 for _p in (str(HERE), str(HERE.parents[1])):
     if _p not in sys.path:
         sys.path.insert(0, _p)
@@ -278,9 +280,9 @@ def grow(t, width, sides=SIDES):
     return g
 
 
-def plan_row(raw, types_re, dx, width, sides=SIDES, reach=REACH):
+def plan_row(raw, types_re, dx, width, sides=SIDES, reach=REACH, set_key=False):
     """plan row (the probed A2 form): core block shifted +dx inside the unchanged outline (leaf_grow.shift_row: pins stay), then the ft
-    slots written onto the band as explicit plan sites, and partition_types.<t>.ft_band set.  Refuses (ValueError) a type where the
+    slots written onto the band as explicit plan sites (any generator realises them; set_key also writes partition_types.<t>.ft_band).  Refuses (ValueError) a type where the
     shift does not fit or any multi-station ft slot is left out of the band.  -> report; raw is edited only when every type passes."""
     import re, copy
     import leaf_grow as LG
@@ -305,6 +307,8 @@ def plan_row(raw, types_re, dx, width, sides=SIDES, reach=REACH):
         if kept:
             raise ValueError("%s: %d slot(s) not banded: %s" % (tn, len(kept), "; ".join("%s %s" % (r["slot"], r.get("reason")) for r in kept)))
         work["partition_types"][tn]["ft_slots"] = slots
+        if not set_key:
+            work["partition_types"][tn].pop("ft_band", None)
         done[tn] = work["partition_types"][tn]
         rep[tn] = dict(dx_um=dx, ledger=led)
     raw["partition_types"].update(done)
@@ -323,12 +327,12 @@ def main(argv=None):
     r = sp.add_parser("row")
     r.add_argument("plan"); r.add_argument("out"); r.add_argument("report")
     r.add_argument("--types", required=True); r.add_argument("--dx", type=float, required=True)
-    r.add_argument("--width", type=float, default=60.0); r.add_argument("--sides", default=SIDES); r.add_argument("--reach", type=float, default=REACH)
+    r.add_argument("--width", type=float, default=60.0); r.add_argument("--sides", default=SIDES); r.add_argument("--reach", type=float, default=REACH); r.add_argument("--set-key", action="store_true")
     a = ap.parse_args(argv)
     import re
     P = json.load(open(a.plan))
     if a.cmd == "row":
-        rep = plan_row(P, a.types, a.dx, a.width, a.sides, a.reach)
+        rep = plan_row(P, a.types, a.dx, a.width, a.sides, a.reach, a.set_key)
         Path(a.out).write_text(json.dumps(P, separators=(",", ":")))
         Path(a.report).write_text(json.dumps(rep, indent=1) + "\n")
         print({k: len(v["ledger"]) for k, v in rep.items()})
