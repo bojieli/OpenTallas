@@ -9684,6 +9684,78 @@
       }
      }
     },
+    "htree": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "types",
+      "trunk_tt_ps",
+      "trunk_ff_ps",
+      "window_ps"
+     ],
+     "properties": {
+      "types": {
+       "type": "array",
+       "minItems": 1,
+       "items": {
+        "type": "string"
+       }
+      },
+      "trunk_tt_ps": {
+       "type": "number",
+       "exclusiveMinimum": 0
+      },
+      "trunk_ff_ps": {
+       "type": "number",
+       "exclusiveMinimum": 0
+      },
+      "window_ps": {
+       "type": "number",
+       "exclusiveMinimum": 0
+      },
+      "trunk_ff_basis": {
+       "enum": [
+        "assumed",
+        "measured"
+       ]
+      },
+      "feed_pin": {
+       "type": "string"
+      },
+      "feed_um": {
+       "type": "array",
+       "minItems": 2,
+       "maxItems": 2,
+       "items": {
+        "type": "number"
+       }
+      },
+      "drv_cell": {
+       "type": "string"
+      },
+      "pad_cell": {
+       "type": "string"
+      },
+      "pad_step_ps": {
+       "type": "number",
+       "exclusiveMinimum": 0
+      },
+      "iters": {
+       "type": "integer",
+       "minimum": 1
+      },
+      "tol_ps": {
+       "type": "number",
+       "exclusiveMinimum": 0
+      },
+      "layer": {
+       "type": "string"
+      },
+      "note": {
+       "type": "string"
+      }
+     }
+    },
     "seam_hold": {
      "type": "object",
      "additionalProperties": false,
