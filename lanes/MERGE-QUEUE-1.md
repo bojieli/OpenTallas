@@ -2391,3 +2391,4 @@ RuntimeError: /srv/opentallas-scratch2/claude/rt: 99 GB free < 100 GB (OT_RT_MIN
 - 2026-12-05 08:11 PST ALERT [MERGE-QUEUE -> COORD] nothing merged for 45 min with 1 approval(s) pending; tick pid 1555417 (log ~/merge-queue/log). Items running > 20 min are set aside.
 - 2026-12-05 08:56 PST ALERT [MERGE-QUEUE -> COORD] nothing merged for 90 min with 1 approval(s) pending; tick pid 2613292 (log ~/merge-queue/log). Items running > 20 min are set aside.
 - 2026-12-05 08:56 PST MERGE-FAIL [MERGE-QUEUE -> HOST-RETIRE] claude/host-retire-1205@329f2a96889 NOT landed, skipped: infra on main 2030dd19cb2: ASIDE: prepare/gate ran > 20 min; set aside, the rest of the tick goes on. Rebase onto main, fix, push a new head and ask COORD for a new 'COORD APPROVED: <branch> @<sha>'.
+- 2026-12-05 09:07 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc2: no rt/current ; epyc2: ot-run backend check failed ; intel1: no rt/current ; intel1: ot-run backend check failed
