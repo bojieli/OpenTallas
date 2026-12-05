@@ -699,3 +699,4 @@
 - 2026-12-05 10:37 PST HOST-UP epyc13 after 6 min
 - 2026-12-05 10:39 PST HOST-UP epyc13 after 9 min
 - 2026-12-05 10:41 PST HOST-UP epyc13 after 11 min
+- 2026-12-05 10:46 PST HOST-UP hub after 44 min
