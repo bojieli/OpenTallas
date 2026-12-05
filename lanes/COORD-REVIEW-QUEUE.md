@@ -69652,3 +69652,5 @@ realpin_pa, [INFO DRT-0082]   Complete 100000 groups.; full router DRC and fresh
   [redirect] S81-CRS4 -> S81-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
 2026-12-05T20:22:40+00:00 CODEX-T cbf_q01_s2 repair-admission.log still running under /srv/opentallas-scratch2/claude/CODEX-T/cbf_q01_s2-routed-upstream; Completing 70% with 670 violations.
     elapsed time = 01:16:43, memory = 48355.44 (MB).
+- 2026-12-05 12:23 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> S81-DSDVDENS, S81-INT-R3; cc FP-CONVERGE-S81] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): S81 dsdv_slice_kv512_C__t1 PLACE-GP 126h50m epyc13:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/S81-DSDVDENS/dsdv_slice_kv512_C__t1_1130110304/gen/dsdv_slice_kv512_C__t1/vis_review/place-gp-1130-0515PST
+  [redirect] S81-DSDVDENS -> S81-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
