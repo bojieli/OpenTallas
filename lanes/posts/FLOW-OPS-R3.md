@@ -319,3 +319,6 @@
 - 2026-12-05 06:17 PST ALERT [VIEW-CANARY -> COORD, FLOW-OPS-R2, FLOW-OPS-R3] 4 counted child view(s) have no live copy at any staged path (kits that bind them fail INFRA-VIEW-MISSING): qwen_compute/qfd_dv_s8x_btab, qwen_compute/qfd_dv_s8x_prog, qwen_kvsys/qkd_kvs_pcc_h_head_p, qwen_kvsys/qkd_kvs_pcf
   [redirect] FLOW-OPS-R2 -> FLOW-OPS-R3 (stood down; chain FLOW-OPS-R2 > FLOW-OPS-R3)
   [filed under] FLOW-OPS-R3: FLOW-OPS-R2 stood down (chain FLOW-OPS-R2 > FLOW-OPS-R3)
+- 2026-12-05 07:17 PST ALERT [VIEW-CANARY -> COORD, FLOW-OPS-R2, FLOW-OPS-R3] 17 counted child view(s) have no live copy at any staged path (kits that bind them fail INFRA-VIEW-MISSING): qwen_compute/qfd_dv_s8x_btab, qwen_compute/qfd_dv_s8x_prog, qwen_compute/qfd_qc_su_lane_w_l2, qwen_compute/qfd_qc_su_lane_w_l3, qwen_compute/qfd_qc_su_lane_w_l7, qwen_compute/sle_cland_w2_e_200, qwen_compute/sle_cland_w515_s_200, qwen_compute/sle_cland_w515_s_201, qwen_compute/sle_cland_w517_n_200, qwen_compute/sle_cland_w765_e_200, qwen_compute/sle_cland_w767_e_200, qwen_kvsys/qkd_hr_cdc_ci, qwen_kvsys/qkd_hr_core_prompt, qwen_kvsys/qkd_hr_core_rx, qwen_kvsys/qkd_hr_phy_adp, qwen_kvsys/qkd_kvs_pcc_h_head_p, qwen_kvsys/qkd_kvs_pcf
+  [redirect] FLOW-OPS-R2 -> FLOW-OPS-R3 (stood down; chain FLOW-OPS-R2 > FLOW-OPS-R3)
+  [filed under] FLOW-OPS-R3: FLOW-OPS-R2 stood down (chain FLOW-OPS-R2 > FLOW-OPS-R3)
