@@ -66034,3 +66034,4 @@ FAILED [AUTOPILOT b2b90a7bfa25] 2026-12-05 04:01:08 PST AUTOPILOT -> KIT-WAVE-3:
   [redirect] QC-R3-LOCKUP -> QC-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-05 05:13 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> QC-R3-NKIF, QC-INT-R3; cc FP-CONVERGE-QC] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): QC cbx_q10__cl94a12200_h PLACE-GP 123h20m epyc9:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002h2_1129/items/cbx_q10__cl94a12200_h/attempt_2/gen/cbx_q10__cl94a12200_h/vis_review/place-gp-1130-0145PST
   [redirect] QC-R3-NKIF -> QC-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-05 05:13 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 5d91c6065e81: exit 4 (see /home/ubuntu/merge-queue/log)
