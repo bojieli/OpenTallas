@@ -1,0 +1,42 @@
+{
+  "stage": "post-CTS physical ECO, placement estimated RC; probe",
+  "period_ps": 6000,
+  "physical_added_cycles": 0,
+  "source_kit": {
+    "R": "hd_lep0N_1204213520",
+    "H": "hd_lep0N_h_1204213514"
+  },
+  "die_drc": "unmeasured",
+  "router_and_final_drc": "unmeasured",
+  "latency": "PASS",
+  "pieces": {
+    "R": {
+      "checkpoint": "epyc10:/dev/shm/CODEX-E/r2/R/dualpad.pad.odb",
+      "timing_ps": {
+        "TT": {
+          "setup": 1887.3049865060198,
+          "hold": 16.2309333289387
+        },
+        "FF": {
+          "setup": 1888.595065665789,
+          "hold": 10.063505624624053
+        }
+      },
+      "plan_pin_check": "PLAN_PIN_MATCH R 9196 2e853aa6660cc64dd4a834a0e89f3aeef8792c9f435941c84a5a58afb240407a"
+    },
+    "H": {
+      "checkpoint": "epyc10:/dev/shm/CODEX-E/r2/H/dualpad.pad.odb",
+      "timing_ps": {
+        "TT": {
+          "setup": 625.4579101872938,
+          "hold": 4.004963043884601
+        },
+        "FF": {
+          "setup": 927.9239636002972,
+          "hold": 4.20713465747668
+        }
+      },
+      "plan_pin_check": "PLAN_PIN_MATCH H 9368 feae500d9ee3bdbdc72f5caa0c63ce574fd9eb732a1f1d5ded5e890379888190"
+    }
+  }
+}

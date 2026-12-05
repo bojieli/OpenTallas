@@ -1,0 +1,36 @@
+{
+  "R": {
+    "pins": 124,
+    "moved": 110,
+    "before": {
+      "arcs": 2233,
+      "max_um": 1007.424,
+      "over_405": 1552,
+      "over_580": 964
+    },
+    "after": {
+      "arcs": 2233,
+      "max_um": 588.438,
+      "over_405": 114,
+      "over_580": 11
+    },
+    "saved_sha256": "0b9432e6fe7ef19563afc7e19915ac1dd31dd686c368f23fd357410d35a9546b"
+  },
+  "H": {
+    "pins": 124,
+    "moved": 110,
+    "before": {
+      "arcs": 110,
+      "max_um": 702.27,
+      "over_405": 65,
+      "over_580": 30
+    },
+    "after": {
+      "arcs": 110,
+      "max_um": 608.526,
+      "over_405": 5,
+      "over_580": 1
+    },
+    "saved_sha256": "8aa33f06666fbc7aec4f6c47cf515eee57d5e20aa14dd908006819cc0d71d5de"
+  }
+}
