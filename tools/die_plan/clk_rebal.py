@@ -28,8 +28,12 @@ def rd(path):
 def inst_of(pin):
     return pin.rsplit('/', 1)[0] if '/' in pin else None          # None = port / virtual clock = reference node
 
+ASYNC_PINS = ('RESETN', 'SETN', 'RESET', 'SET', 'CLEARN', 'PRESETN')   # async pins: pair_skew.tcl excludes them from the related-pair gate
+ASYNC_PAIRS = set()
+
 def load(d):
     S, H = {}, {}
+    asy, dat = set(), set()
     cnt = {'S': collections.Counter(), 'H': collections.Counter()}
     top = {'S': {}, 'H': {}}
     for kind, fn, dst in (('S', 'pairs_TT_max.tsv', S), ('H', 'pairs_FF_min.tsv', H)):
@@ -37,9 +41,11 @@ def load(d):
             if len(r) < 3: continue
             u, v = inst_of(r[0]), inst_of(r[1]); sl = float(r[2])
             k = (u, v)
+            (asy if r[1].rsplit('/', 1)[-1] in ASYNC_PINS else dat).add(k)
             if k not in dst or sl < dst[k]: dst[k] = sl
             cnt[kind][v] += 1
             top[kind][v] = max(top[kind].get(v, -1e9), sl)
+    ASYNC_PAIRS.clear(); ASYNC_PAIRS.update(asy - dat)      # a pair is exempt only when EVERY listed path of it ends at an async pin
     sinks = {}
     for corner in ('TT', 'FF'):
         for r in rd(os.path.join(d, 'sinks_%s.tsv' % corner)):
@@ -144,7 +150,7 @@ def build(pairs, sinks, level, M, amax, gs, gh, ps, ports=True, r=1.0):
         if s - gs - Mp >= amax and h - gh - Mp >= amax: continue
         hx = HOLD_EXTRA if (v is not None and sinks.get(v, {}).get("macro")) else 0.0
         lo, hi = (gs + Mp - s) / r, h - gh - Mp - hx      # d (FF latency difference) in [lo, hi]; setup sees r*d (TT delay cells are slower)
-        plo, phi = pair_skew_bounds(u, v, sinks, ps) if ps else (-1e9, 1e9)
+        plo, phi = pair_skew_bounds(u, v, sinks, ps) if (ps and (u, v) not in ASYNC_PAIRS) else (-1e9, 1e9)
         lo, hi = max(lo, plo), min(hi, phi)
         g.add(a, b, hi); g.add(b, a, -lo); used.append((u, v, a, b))
     import re as _re

@@ -13,7 +13,8 @@ R=$(ls -d $K/run/results/asap7/*/base)
 rm -f $R/4_* $R/5_* $R/6_* $K/resume.json $K/FAIL_* $K/signoff/signoff.json 2>/dev/null || true
 # logs/reports are written in place by the flow: unlink the hardlinked copies so the source kit's logs are never truncated
 find $K/run/logs $K/run/reports -type f -exec rm -f {} + 2>/dev/null || true
+OLD=$(( $(stat -c %Y $(ls $R/1_* | head -1)) - 3600 ))   # older than every stage result (RESYNTH-GUARD)
 # root kit files: new inode (the hardlinked source kit keeps its own mtimes), then older than the stage results (RESYNTH-GUARD)
-for f in $(find $K -maxdepth 1 -type f); do cp -p "$f" "$f.clkr" && mv "$f.clkr" "$f" && touch -d "2026-12-05 06:00:00" "$f"; done
+for f in $(find $K -maxdepth 1 -type f); do cp -p "$f" "$f.clkr" && mv "$f.clkr" "$f" && touch -d "@$OLD" "$f"; done
 cd $D && nohup ot-run --mem $MEM --threads $CPUS --hosts $H --dir $K -- bash $D/gen/run_kit.sh $K route $MEM $CPUS > $D/otrun.log 2>&1 < /dev/null &
 echo launched $D

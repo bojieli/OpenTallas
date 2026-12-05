@@ -56,6 +56,15 @@ class T(unittest.TestCase):
             c.HOLD_EXTRA = 0.0; c.PIN_RE = ''
         self.assertAlmostEqual(base['M'] - ex['M'], 30.0, delta=1.0)
         self.assertLess(pinned['M'], ex['M'])
+    def test_async_pair_exempt_from_pair_skew_gate(self):
+        # LEAF-GATE 12-05: pair_skew.tcl drops async RESETN pairs from the related-pair gate; the solver must not bound them either
+        sinks = {'A': {'TT': (400.0, 400.0), 'FF': (300.0, 300.0)}, 'B': {'TT': (300.0, 300.0), 'FF': (200.0, 200.0)}}
+        pairs = {('A', 'B'): (300.0, -100.0, True, True)}
+        bound = c.solve_level(pairs, sinks, 'inst', 150.0, -42.0, 0.0, 80)
+        c.ASYNC_PAIRS.add(('A', 'B'))
+        try: free = c.solve_level(pairs, sinks, 'inst', 150.0, -42.0, 0.0, 80)
+        finally: c.ASYNC_PAIRS.clear()
+        self.assertGreater(free['M'], bound['M'])
     def test_ratio(self):
         # TT delay cells slower: setup consumes r*d; A->B setup -10 hold 80 needs d>=-(−10+42+M)/r ... capture later (B), cheaper with r>1
         r1 = run({('A', 'B'): (-60.0, 90.0)}, r=1.0); r2 = run({('A', 'B'): (-60.0, 90.0)}, r=1.5)
