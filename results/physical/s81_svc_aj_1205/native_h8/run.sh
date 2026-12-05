@@ -40,6 +40,13 @@ for index in "${!files[@]}"; do
     elif [[ $name == ot_s81_svc_attn_s.sv ]]; then files[$index]="$engine";
     elif [[ -f "$KIT_RTL/$name" ]]; then files[$index]="$KIT_RTL/$name"; fi
 done
+if [[ ${WRITER_TABLE:-0} == 1 ]]; then
+    python3 -I "$D/../writer_table/project_bench.py" "$KIT_RTL/dsdv_svc_mem_ar.sv" "$O/land_mem.sv"
+    for index in "${!files[@]}"; do
+        if [[ ${files[$index]##*/} == dsdv_svc_mem_ar.sv ]]; then files[$index]="$O/land_mem.sv"; fi
+    done
+    files+=("$D/../writer_table/writer_table.sv")
+fi
 models=()
 for model in ot_sram_1r1w_1024x256_m2_r2c2 ot_sram_1r1w_160x265_m1_r0c0 ot_sram_1r1w_256x256_m2_r2c2; do
     models+=("$O/$model.v")

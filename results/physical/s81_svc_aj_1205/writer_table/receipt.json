@@ -1,0 +1,27 @@
+{
+  "scope": "one of the four high-t1 landing-store writer tables; register-wrapped RVT TT synthesis and STA with no interconnect parasitics",
+  "plan_period_ps": 833,
+  "simulation": "WRITER_TABLE PASS checks 40960 faults 0 simultaneous collisions 688 missing-forward mismatches 7410",
+  "formal": "for any of the 160 valid addresses, equal logical data before an edge implies equal logical data afterward under arbitrary writes including bit-level collisions",
+  "formal_control": "disabling pending-write forwarding gives a SAT counterexample",
+  "full_row_bound_input": "1033054912c1945bac3962e69faf206ac87b000e1d5f5f9378f827aab4499755",
+  "full_row_bound_output": "e288137cdd32ac0813930644363ad10fecde626d8ca6028124470e28d450165e",
+  "stock": {
+    "wns_ps": -318.04,
+    "mapped_cells_excluding_scopeinfo": 1909,
+    "flops": 360
+  },
+  "pipe": {
+    "wns_ps": 299.59,
+    "mapped_cells_excluding_scopeinfo": 1788,
+    "flops": 390
+  },
+  "sha256": {
+    "candidate.proof.log": "be00ae22375f6625711885494eda9c85c8688a1ec552b45d7ae87deaa5caba17",
+    "mutant.proof.log": "2e5108b2197a68c8c7d0762a48b91ee45e92e2f30eb8b1c565f832e250722003",
+    "stock.sta.log": "f2ff7a3c1e489614b61f18cf653f79deb6863f3157598641650714c5065e0b2c",
+    "pipe.sta.log": "f2ef711ac5e6623dbf72aaa16b2948486f9ca17485ffba11dd4d42fd224f331e",
+    "reference.sv": "3a9bda5c16c440875ca5eb949591ff2a7b4abd9dafcdad4180c4d2d9b70288f9",
+    "writer_table.sv": "8392d80c8e6a9d8ff2f2ac26f3d86b8a9b961914584209b13132349851d31e1c"
+  }
+}
