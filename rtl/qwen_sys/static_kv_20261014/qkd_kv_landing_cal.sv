@@ -108,6 +108,30 @@ module qkd_kv_landing_cal #(parameter integer MUT = 0, parameter integer PH0 = 0
         ? $signed({9'b0, ta}) + $signed({12'b0, h0_c}) * 20'sd625
           + $signed({16'b0, rc_c}) * 20'sd625 - 20'sd625
         : t0_ratio;
+`ifdef OT_KVLCAL_T0_REG
+    // KV-PC-STRUCT/KV-PC-HUB 12-05 (opt-in, default OFF): the pass-start value of d is taken from registers instead of the
+    // 8-term boot-constant sum (census: rc_c / xu_c -> d, 20 logic levels, the only depth-limited class of kv3_pc).
+    // The boot constants are written once at boot (header contract), so c0_r / c1_r (the constant part of t0 for the
+    // two values of the HBM-edge select, or the whole t0 when SAME_CLOCK) equal the combinational terms on every edge
+    // from the second edge after the last constant write.  Same cycles, same values: no programme change.  The only
+    // case that differs is a pass start on the edge right after a constant write, which the loader never produces
+    // (bench: tools/qwen_static_kv/run_landing_cal.sh with OT_KVLCAL_T0_REG=1; OT_KVLCAL_T0_REG_MUT must FAIL).
+    reg signed [19:0] c0_r, c1_r;
+    wire signed [19:0] t0_c = t0 - $signed({9'b0, ta});          // constant part (h0_c, rc_c only)
+    always @(posedge ck) begin
+        c0_r <= SAME_CLOCK ? t0 : t0_c;
+`ifdef OT_KVLCAL_T0_REG_MUT
+        c1_r <= t0_c + 20'sd767;
+`else
+        c1_r <= t0_c + 20'sd768;
+`endif
+    end
+    wire signed [19:0] s0 = $signed({10'b0, q}) + c0_r;          // both sums in parallel with the compare
+    wire signed [19:0] s1 = $signed({10'b0, q}) + c1_r;
+    wire signed [19:0] t0_s = SAME_CLOCK ? c0_r : ((q >= xu_c) ? s0 : s1);
+`else
+    wire signed [19:0] t0_s = t0;
+`endif
     wire start = kgo_q | vgo_q;
     // ring pacing: put i + 1 starts a paced front block -> GAP more HBM edges (768 u each)
     wire [8:0] pp = vpass ? vp_c : kp_c; wire [3:0] pg = vpass ? vg_c : kg_c;
@@ -128,7 +152,7 @@ module qkd_kv_landing_cal #(parameter integer MUT = 0, parameter integer PH0 = 0
             if (start) begin
                 if (act && !(emit && i + 9'd1 == n)) fault <= 1'b1;
                 if (vgo_q && !have_layer) fault <= 1'b1;
-                act <= 1'b1; i <= 0; d <= t0; vpass <= vgo_q;
+                act <= 1'b1; i <= 0; d <= t0_s; vpass <= vgo_q;
                 if (kgo_q) begin
                     have_layer <= 1'b1; t_l <= ctx_q; n <= cnt(xk, 3); nb0 <= cnt0(xk); kb <= ordb;
                 end else n <= cnt(xv, 1);
