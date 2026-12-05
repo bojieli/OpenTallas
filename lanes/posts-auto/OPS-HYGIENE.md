@@ -1,2 +1,3 @@
 - 2026-12-05 15:03 PST DONE [OPS-HYGIENE] ot-push-main otpush-tolerant-swine-3094391 on tolerant-swine: rc=0 after 0 s, ended 15:03:52, log none, cmd: ot-push-main --help
 - 2026-12-05 15:06 PST DONE [OPS-HYGIENE] ot-push-main otpush-tolerant-swine-3097602 on tolerant-swine: rc=0 after 172 s, ended 15:06:55, log /srv/opentallas-scratch2/claude/OPS-HYGIENE/push.out, cmd: ot-push-main 
+- 2026-12-05 15:07 PST DONE [OPS-HYGIENE] ot-push-main otpush-tolerant-swine-3140631 on tolerant-swine: rc=0 after 71 s, ended 15:07:29, log /srv/opentallas-scratch2/claude/OPS-HYGIENE/push2.out, cmd: ot-push-main 
