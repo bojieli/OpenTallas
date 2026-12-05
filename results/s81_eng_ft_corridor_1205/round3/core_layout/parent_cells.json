@@ -1,0 +1,53 @@
+{
+ "filled": {
+  "dsdv_eng_rr_e": "/core0/dsdv_eng_rr_e.gds",
+  "dsdv_eng_rr_h0": "/core1/dsdv_eng_rr_h0.gds",
+  "dsdv_eng_rr_h1": "/core2/dsdv_eng_rr_h1.gds"
+ },
+ "hard_core_insts": [
+  {
+   "inst": "",
+   "master": "dsdv_eng_rr_e",
+   "bbox": [
+    855.4680000000001,
+    639.372,
+    1265.868,
+    1105.932
+   ]
+  },
+  {
+   "inst": "",
+   "master": "dsdv_eng_rr_h0",
+   "bbox": [
+    855.4680000000001,
+    294.252,
+    1019.628,
+    562.092
+   ]
+  },
+  {
+   "inst": "",
+   "master": "dsdv_eng_rr_h1",
+   "bbox": [
+    1036.9080000000001,
+    294.252,
+    1201.068,
+    562.092
+   ]
+  }
+ ],
+ "empty_allowed": [],
+ "missing": [
+  "dsdv_eng_rr_e>ot_sram_1r1w_128x256_m1_r0c0_pc",
+  "dsdv_eng_rr_e>ot_sram_1r1w_512x128_m4_r0c0_pc",
+  "dsdv_eng_rr_e>ot_sram_1r1w_64x512_m1_r0c0_pc"
+ ],
+ "nested_empty": {
+  "dsdv_eng_rr_e": [
+   "ot_sram_1r1w_128x256_m1_r0c0_pc",
+   "ot_sram_1r1w_512x128_m4_r0c0_pc",
+   "ot_sram_1r1w_64x512_m1_r0c0_pc"
+  ]
+ },
+ "dbu": 0.00025
+}

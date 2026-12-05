@@ -1,0 +1,31 @@
+{
+  "dsdv_eng_rr_e": {
+    "master": "dsdv_eng_rr_e",
+    "empty_cells": [
+      "ot_rom_4096x72_m8",
+      "ot_sram_1r1w_128x256_m1_r0c0_pc",
+      "ot_sram_1r1w_512x128_m4_r0c0_pc",
+      "ot_sram_1r1w_64x512_m1_r0c0_pc"
+    ],
+    "dbu": 0.00025,
+    "pin_shapes_to_drawing": 2876,
+    "db": "/srv/opentallas-scratch2/claude/CODEX-K/core-layout/e/6_final.def",
+    "gds": "/srv/opentallas-scratch2/claude/CODEX-K/core-layout/e/dsdv_eng_rr_e.gds"
+  },
+  "dsdv_eng_rr_h0": {
+    "master": "dsdv_eng_rr_h0",
+    "empty_cells": [],
+    "dbu": 0.00025,
+    "pin_shapes_to_drawing": 717,
+    "db": "/srv/opentallas-scratch2/claude/CODEX-K/core-layout/h0/6_final.def",
+    "gds": "/srv/opentallas-scratch2/claude/CODEX-K/core-layout/h0/dsdv_eng_rr_h0.gds"
+  },
+  "dsdv_eng_rr_h1": {
+    "master": "dsdv_eng_rr_h1",
+    "empty_cells": [],
+    "dbu": 0.00025,
+    "pin_shapes_to_drawing": 717,
+    "db": "/srv/opentallas-scratch2/claude/CODEX-K/core-layout/h1/6_final.def",
+    "gds": "/srv/opentallas-scratch2/claude/CODEX-K/core-layout/h1/dsdv_eng_rr_h1.gds"
+  }
+}

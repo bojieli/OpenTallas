@@ -1,0 +1,18 @@
+{
+ "parent_def": "/srv/opentallas-scratch2/claude/CODEX-K/core-layout/placed/placed.def",
+ "parent_def_sha256": "202de6d789ba486e991a52e2869e93dc0826fbcefe39fe191740eaf4e2217438",
+ "allow_empty": "^ot_rom_",
+ "halo_um": 1.0,
+ "deck": "beol",
+ "cores": [
+  "dsdv_eng_rr_e",
+  "dsdv_eng_rr_h0",
+  "dsdv_eng_rr_h1"
+ ],
+ "tool_sha256": "d0bbcc04f98062c33e35bff3f62d0ae0bf51b2cf0471cbbb853aedf9bf850fb8",
+ "core_sha256": {
+  "dsdv_eng_rr_e": "87268651fc025fb623efa246ea1dc44cc473242c3a15d495470d70c96f2e6b15",
+  "dsdv_eng_rr_h0": "caaaffa425a9dc5b73a6419bb9ff9665299c92aca84095b3ea35b029ef36a546",
+  "dsdv_eng_rr_h1": "d9b7cf1f47461e75ddb9305c5c996e3b88f556302980e3e518ce03d812cdd952"
+ }
+}
