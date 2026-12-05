@@ -1,0 +1,54 @@
+[
+  {
+    "period_ps": 833,
+    "corner": "TT",
+    "worst_slack_ps": -1143.9689,
+    "below_gate_endpoints": 7752,
+    "negative_paths": 9141,
+    "worst_start": "u_bound.u_lpad_i_idpc_Q_N_y.q[3]$_DFF_P_/QN",
+    "worst_end": "u_bound.u_kvpc3/pc__pc[4]"
+  },
+  {
+    "period_ps": 833,
+    "corner": "FF",
+    "worst_slack_ps": -48.6166,
+    "below_gate_endpoints": 2646,
+    "negative_paths": 2646,
+    "worst_start": "i_phy_Q__sN_fhN[1]",
+    "worst_end": "u_bound.u_bin_i_phy_Q__sN_fhN/q[1]$_DFF_P_/D"
+  },
+  {
+    "period_ps": 1666,
+    "corner": "TT",
+    "worst_slack_ps": -310.9688,
+    "below_gate_endpoints": 4,
+    "negative_paths": 12,
+    "worst_start": "u_bound.u_lpad_i_idpc_Q_N_y.q[3]$_DFF_P_/QN",
+    "worst_end": "u_bound.u_kvpc3/pc__pc[4]"
+  },
+  {
+    "period_ps": 1666,
+    "corner": "FF",
+    "worst_slack_ps": -48.6166,
+    "below_gate_endpoints": 2646,
+    "negative_paths": 2646,
+    "worst_start": "i_phy_Q__sN_fhN[1]",
+    "worst_end": "u_bound.u_bin_i_phy_Q__sN_fhN/q[1]$_DFF_P_/D"
+  },
+  {
+    "period_ps": 2000,
+    "corner": "TT",
+    "worst_slack_ps": 23.0311,
+    "below_gate_endpoints": 0,
+    "negative_paths": 0
+  },
+  {
+    "period_ps": 2000,
+    "corner": "FF",
+    "worst_slack_ps": -48.6166,
+    "below_gate_endpoints": 2646,
+    "negative_paths": 2646,
+    "worst_start": "i_phy_Q__sN_fhN[1]",
+    "worst_end": "u_bound.u_bin_i_phy_Q__sN_fhN/q[1]$_DFF_P_/D"
+  }
+]

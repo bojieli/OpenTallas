@@ -1,0 +1,7 @@
+ot-run: WARNING: epyc7: --dir /srv/opentallas-scratch3/claude/CODEX-G/assay is on the ROOT filesystem; move it to /srv/opentallas-scratch3/claude/<lane> (owner 2026-10-24: never use root disks for work)
+ot-run: epyc7          admits   239 GB (avail 611, reserve 0, fresh 0, peak 11, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 90/96 running 28 disk 22 GB
+ot-run: -> epyc7
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/5d91c6065e81 (current; TOOLSTALE reference for the whole run)
+ot-heavy: request 72G is charged 8G (SIMPLE_PEAK: MemAvailable 609 - 48 headroom - 131 expected growth of 28 running [stage peaks 131 GB over 27 build procs] (x0) - 0 unstarted = 430 GB vs expected peak 8 GB of class 'assay/run.sh' (p90 of its completed runs, else the request), admissible 430 GB); the cap stays 72G
+ot-heavy: admitted on loved-redfish as oth-ubuntu-437659-1796487476 after 1 s
+ot-run: RAN on epyc7 (unit oth-ubuntu-437659-1796487476): exit 0
