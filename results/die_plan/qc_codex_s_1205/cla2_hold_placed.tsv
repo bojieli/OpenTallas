@@ -1,0 +1,11 @@
+capture	stage	name	x_um	y_um	orient
+u_bound.u_run_in/q$_DFF_P_/D	0	u_bound.u_run_in/hold_int_u_bound_u_run_in_q__DFF_P__D_0161350	609.174	1389.96	R0
+u_bound.u_run_in/q$_DFF_P_/D	1	u_bound.u_run_in/hold_int_u_bound_u_run_in_q__DFF_P__D_1161351	609.174	1389.42	R0
+u_bound.u_run_in/q$_DFF_P_/D	2	u_bound.u_run_in/hold_int_u_bound_u_run_in_q__DFF_P__D_2161352	609.174	1390.23	MX
+u_bound.u_run_in/q$_DFF_P_/D	3	u_bound.u_run_in/hold_int_u_bound_u_run_in_q__DFF_P__D_3161353	609.552	1389.96	R0
+u_bound.u_run_in/q$_DFF_P_/D	4	u_bound.u_run_in/hold_int_u_bound_u_run_in_q__DFF_P__D_4161354	608.796	1389.96	R0
+u_bound.u_rst_in/q$_DFF_P_/D	0	u_bound.u_rst_in/hold_int_u_bound_u_rst_in_q__DFF_P__D_0161355	611.334	1389.96	R0
+u_bound.u_rst_in/q$_DFF_P_/D	1	u_bound.u_rst_in/hold_int_u_bound_u_rst_in_q__DFF_P__D_1161356	611.334	1390.23	MX
+u_bound.u_rst_in/q$_DFF_P_/D	2	u_bound.u_rst_in/hold_int_u_bound_u_rst_in_q__DFF_P__D_2161357	611.712	1389.96	R0
+u_bound.u_rst_in/q$_DFF_P_/D	3	u_bound.u_rst_in/hold_int_u_bound_u_rst_in_q__DFF_P__D_3161358	610.956	1389.96	R0
+u_bound.u_rst_in/q$_DFF_P_/D	4	u_bound.u_rst_in/hold_int_u_bound_u_rst_in_q__DFF_P__D_4161359	611.712	1390.23	MX

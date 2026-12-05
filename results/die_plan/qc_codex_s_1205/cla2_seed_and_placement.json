@@ -1,0 +1,38 @@
+{
+  "design": "slw_su_l1__cla2a78701",
+  "host": "epyc13",
+  "seed_kit": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002o_1204/items/slw_su_l1__cla2a78701/attempt_4/gen/slw_su_l1__cla2a78701",
+  "runtime": "5d91c6065e81",
+  "period_ps": 833.0,
+  "seed_tt_setup_ps": -37.08,
+  "seed_ff_hold_ps": -116.75,
+  "seed_router_drc": 0,
+  "seed_hold_paths": [
+    {
+      "endpoint": "u_bound.u_run_in/q$_DFF_P_/D",
+      "startpoint": "start_i[0]",
+      "start_kind": "port",
+      "end_kind": "reg",
+      "ff_hold_slack_ps": "-116.75"
+    },
+    {
+      "endpoint": "u_bound.u_rst_in/q$_DFF_P_/D",
+      "startpoint": "arst_n",
+      "start_kind": "port",
+      "end_kind": "reg",
+      "ff_hold_slack_ps": "-112.80"
+    }
+  ],
+  "seed_merged_kit_verdict": "NOT-REQUIRED",
+  "physical_eco": {
+    "plan": "cla2_hold_pad.tsv",
+    "placement": "cla2_hold_placed.tsv",
+    "insert_log": "/srv/opentallas-scratch2/claude/CODEX-S/pad5/ins/drv.log",
+    "evidence": [
+      "DRV insts_before 1478835",
+      "OT_HEI inserted 10 HB4 at 2 capture pins, removed 8 filler cells (radius 7.2 um)",
+      "DRV insts_after 1478837",
+      "DRV check_placement OK"
+    ]
+  }
+}
