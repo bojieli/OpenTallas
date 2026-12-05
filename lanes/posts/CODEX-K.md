@@ -1,0 +1,1 @@
+- 2026-12-05 08:19 PST START [CODEX-K -> COORD] Testing eng__t1 feed-through corridor independently on scratch3 of epyc7. Checking for an existing native kit and the exact FT1 geometry before selecting the probe.
