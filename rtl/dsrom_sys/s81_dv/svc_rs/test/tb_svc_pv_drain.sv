@@ -16,16 +16,24 @@ module tb_svc_pv_drain;
  function automatic [31:0] expected_flags(input integer mode,input integer beat);
   return mode==0 ? 32'd0 : 32'h01020304 ^ 32'(beat);
  endfunction
- always @(posedge clk)if(rst_n && pvov)begin
+ task automatic check_word;
+  begin
   reg [512:0]want; integer k,b;
   k=dw%5;b=dw/5;want=0;
   if(k==0)begin want[512]=1;want[71:64]=8'(b);want[31:0]=expected_flags(phase_case,b);want[32]=1'(phase_case);end
   else for(integer h=0;h<8;h++)want[h*32+:32]=expected_field(phase_case,b,k-1,h);
   if(pvod!==want)begin derr++;$display("DRAIN_MISMATCH case%0d index%0d got%h want%h",phase_case,dw,pvod,want);end
   $display("DRAIN_WORD case%0d index%0d relative%0d data%h",phase_case,dw,cycle-origin,pvod);dw++;
+  end
+ endtask
+ reg done_d = 0;
+ always @(posedge clk) begin
+  done_d <= rst_n && done;
  end
  always @(posedge clk)if(rst_n)begin
   cycle++;
+  if(pvov) check_word();
+  if(done && !done_d) $display("DRAIN_DONE case%0d relative%0d",phase_case,cycle-origin);
   if(u.go)begin origin=cycle;gphase=!u.u_eng.slot;end
   if(u.eq_v&&u.eq_ready)begin
    if(lastq>=0&&cycle-lastq!=2)phaseerr++;

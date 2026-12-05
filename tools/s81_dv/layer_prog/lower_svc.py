@@ -189,6 +189,8 @@ SERVICE_TIMING = {
     # Six 833 ps write-transport stages between the merge and P.V queue.
     'closing_allq_srx7_xs_pvq6': dict(pio=297 + 10, kpv=78 + 9 + 6, engine_profile='closing',
                                       srx=7, eng_xs=2, pvq_write_cycles=6),
+    'closing_allq_srx7_xs_pvq6_ret7': dict(pio=297 + 10, kpv=78 + 9 + 6, engine_profile='closing',
+                                           srx=7, eng_xs=2, pvq_write_cycles=6, pv_return_cycles=7),
 }
 
 # TOK-DS-CMP (10-26): compressed-row (DSA) layers -- 128 window rows + the indexer's nsel selected compressed rows,
@@ -709,6 +711,10 @@ class Job:
             fr.append(('ROWS', [hdr(6, len(rw), tag)] + rw))
         return fr
 
+    @property
+    def pv_pin_latency(self):
+        return PV_LAT + self.timing.get('pv_return_cycles', 0)
+
     # ------------------------------------------------------------------ static schedule (cycles at the entry q pins)
     def schedule(self, t_q0, t_q, t_exp, j_age_w, j_age_e):
         """t_q0: the CFG word's cycle (own row ready), t_q: q_rope done, t_exp: P (exp) ready -- all at the q pins.
@@ -750,7 +756,7 @@ class Job:
             if name == 'PV':
                 t = self.go + self.pvs + (40 if self.mutant == 'late' else 0)   # MUTANT 'late': PV frame 40 edges late
             if name == 'SMJ_SO':                       # after the last P.V word (both entries) + SO_GAP
-                t = max(t, self.go + self.pvo + PV_LAT + (2 * NPVQ if self.allq else NPVQ) - 1 + SO_GAP)
+                t = max(t, self.go + self.pvo + self.pv_pin_latency + (2 * NPVQ if self.allq else NPVQ) - 1 + SO_GAP)
             if name.startswith('SMJ_OP') and not any(k.startswith('SMJ_OP') for k in at):   # first operand frame:
                 t = max(t, at['SMJ_SO'] + (6 if getattr(self, 'so_input_profile', 'legacy') == 'bridge6' else 6 + SO_CS_LEAD - 1))
             if name == 'IK_ROW':
@@ -768,7 +774,7 @@ class Job:
             t += len(ws)
         j_pin = t_q0 - Q_ARM
         s_j = j_pin - max(j_age_w, j_age_e)
-        pv_first = self.go + self.pvo + PV_LAT
+        pv_first = self.go + self.pvo + self.pv_pin_latency
         npv = 2 * NPVQ if self.allq else NPVQ           # ALLQ: 8 tiles a half, both entries in parallel
         return dict(at=at, words=words, frame_words=fw, s_j=s_j, j_w=s_j + j_age_w, j_e=s_j + j_age_e, go=self.go, pvs=self.pvs,
                     po=self.po, pvo=self.pvo, pv_first=pv_first, pv_last=pv_first + npv - 1, npv=npv, allq=self.allq,
@@ -793,7 +799,7 @@ class Job:
                    not (self.mutant == 'pass_drop'))
         w = hdr(13, 0, self.tag, spec=(po & 0xFFFF) | ((pvo & 0xFFFF) << 16) | ((pio & 0xFFFF) << 32) | (more << GO_MORE))
         npv = 2 * NPVQ if self.allq else NPVQ
-        pv_first = go + pvo + PV_LAT
+        pv_first = go + pvo + self.pv_pin_latency
         rec = dict(k=k, go=go, pio=pio, pvs=pvs, po=po, pvo=pvo, npw=npw, more=more, pv_first=pv_first,
                    pv_last=pv_first + npv - 1, npv=npv, feed_interval=H8_FEED_INTERVAL)
         if getattr(self, 'native_rt2_prospective', False):
@@ -829,7 +835,7 @@ class Job:
                     self.pio, self.go, self.pvs, self.po, self.pvo = rec['pio'], go, rec['pvs'], rec['po'], rec['pvo']
             if name == 'SMJ_SO':
                 pl = self.passes[-1]
-                t = max(t, pl['go'] + pl['pvo'] + PV_LAT + pl['npv'] - 1 + SO_GAP)
+                t = max(t, pl['go'] + pl['pvo'] + self.pv_pin_latency + pl['npv'] - 1 + SO_GAP)
             if name.startswith('SMJ_OP') and not any(k_.startswith('SMJ_OP') for k_ in at):
                 t = max(t, at['SMJ_SO'] + (6 if getattr(self, 'so_input_profile', 'legacy') == 'bridge6' else 6 + SO_CS_LEAD - 1))
             if name == 'IK_ROW':

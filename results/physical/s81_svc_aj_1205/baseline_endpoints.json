@@ -1,0 +1,471 @@
+{
+  "clock_ps": 833,
+  "stage": "baseline high t1 TT calibrated placement RC",
+  "path_group": "clk",
+  "sample_size": 8000,
+  "distinct_endpoint_families": 75,
+  "rank_8000_ps": -1769.05,
+  "report_sha256": "26e08884d51d815c460ae8c520ddffc5b6eb8028487c7b622605eee5346201a5",
+  "families": [
+    {
+      "name": "u_bound.g_u_rsv_u_att_u_a_pvq.native_memory[][]",
+      "count": 4065,
+      "worst_ps": -3501.36,
+      "sample_best_ps": -1769.05
+    },
+    {
+      "name": "u_bound.g_u_rsv_u_att_u_a_pmem_capture.older[]",
+      "count": 1024,
+      "worst_ps": -2702.08,
+      "sample_best_ps": -2258.62
+    },
+    {
+      "name": "u_bound.u_u_rsv_u_att_u_a_u_eng_g_tr_3_g_x_u_tr/qk_ib[]",
+      "count": 428,
+      "worst_ps": -3770.9,
+      "sample_best_ps": -1786.38
+    },
+    {
+      "name": "u_bound.u_u_rsv_u_att_u_a_u_eng_g_tr_1_g_x_u_tr/qk_ib[]",
+      "count": 347,
+      "worst_ps": -2920.45,
+      "sample_best_ps": -1771.59
+    },
+    {
+      "name": "u_bound.g_u_rsv_u_att_u_a_u_land_mem_g_bank_2_writer.native_memory[][]",
+      "count": 320,
+      "worst_ps": -2276.98,
+      "sample_best_ps": -2111.69
+    },
+    {
+      "name": "u_bound.g_u_rsv_u_att_u_a_u_land_mem_g_bank_0_writer.native_memory[][]",
+      "count": 320,
+      "worst_ps": -2268.51,
+      "sample_best_ps": -2115.74
+    },
+    {
+      "name": "u_bound.g_u_rsv_u_att_u_a_u_land_mem_g_bank_1_writer.native_memory[][]",
+      "count": 320,
+      "worst_ps": -2267.97,
+      "sample_best_ps": -2112.22
+    },
+    {
+      "name": "u_bound.g_u_rsv_u_att_u_a_u_land_mem_g_bank_3_writer.native_memory[][]",
+      "count": 320,
+      "worst_ps": -2265.76,
+      "sample_best_ps": -2089.16
+    },
+    {
+      "name": "u_bound.u_u_rsv_u_att_u_a_u_eng_g_tr_2_g_x_u_tr/qk_ib[]",
+      "count": 173,
+      "worst_ps": -2545.61,
+      "sample_best_ps": -1771.34
+    },
+    {
+      "name": "u_bound.g_u_rsv_u_att_u_a_src_bbfdee16aeb250eafc81_q[]",
+      "count": 148,
+      "worst_ps": -2805.78,
+      "sample_best_ps": -1772.94
+    },
+    {
+      "name": "u_bound.g_u_rsv_u_att_u_a_driver_sm_rd_q[]",
+      "count": 147,
+      "worst_ps": -2246.77,
+      "sample_best_ps": -1769.26
+    },
+    {
+      "name": "u_bound.u_u_rsv_u_att_u_a_u_eng_g_tr_3_g_x_u_tr/w_g[]",
+      "count": 68,
+      "worst_ps": -2347.93,
+      "sample_best_ps": -1769.7
+    },
+    {
+      "name": "u_bound.g_u_rsv_u_att_u_a_pmem_capture.b[].s[].ram/wd_in[]",
+      "count": 58,
+      "worst_ps": -2714.56,
+      "sample_best_ps": -1775.39
+    },
+    {
+      "name": "u_bound.u_u_rsv_u_att_u_a_u_eng_g_t_0_g_ts_u_t_u_hc_u_load_stage.out_w[]",
+      "count": 42,
+      "worst_ps": -2421.4,
+      "sample_best_ps": -1769.5
+    },
+    {
+      "name": "u_bound.g_u_rsv_u_att_u_a_src_f44c97a2d6764d52a622_q[]",
+      "count": 32,
+      "worst_ps": -1985.18,
+      "sample_best_ps": -1916.35
+    },
+    {
+      "name": "u_bound.u_bout_o_attn_i1_p/q[]",
+      "count": 30,
+      "worst_ps": -2165.42,
+      "sample_best_ps": -1780.15
+    },
+    {
+      "name": "u_bound.u_u_rsv_u_att_u_a_u_eng_g_t_0_g_ts_u_t_u_hc_u_expand.second[]",
+      "count": 17,
+      "worst_ps": -2532.76,
+      "sample_best_ps": -1786.07
+    },
+    {
+      "name": "u_bound.u_u_rsv_u_att_u_a_u_eng_g_t_1_g_ts_u_t_u_hc_u_load_stage.out_w[]",
+      "count": 14,
+      "worst_ps": -2899.64,
+      "sample_best_ps": -1785.0
+    },
+    {
+      "name": "u_bound.u_u_rsv_u_att_u_a_u_eng_g_t_1_g_ts_u_t_u_hc_u_expand.second[]",
+      "count": 8,
+      "worst_ps": -2236.94,
+      "sample_best_ps": -1775.57
+    },
+    {
+      "name": "u_bound.u_u_rsv_u_att_u_a_u_eng_g_tr_2_g_x_u_tr/w_g[]",
+      "count": 6,
+      "worst_ps": -1899.36,
+      "sample_best_ps": -1832.73
+    },
+    {
+      "name": "u_bound.g_u_rsv_u_att_u_a_driver_sm_jid_q[]",
+      "count": 6,
+      "worst_ps": -1877.09,
+      "sample_best_ps": -1789.96
+    },
+    {
+      "name": "u_bound.u_bout_o_u_rsv_01_Y_p_2/q[]",
+      "count": 5,
+      "worst_ps": -2087.41,
+      "sample_best_ps": -1777.95
+    },
+    {
+      "name": "u_bound.g_u_rsv_u_att_u_a_pmem_capture.b[].s[].ram/r_ce_in",
+      "count": 4,
+      "worst_ps": -2313.46,
+      "sample_best_ps": -2223.13
+    },
+    {
+      "name": "u_bound.g_u_rsv_u_att_u_a_driver_land_window_q_q[]",
+      "count": 4,
+      "worst_ps": -2224.09,
+      "sample_best_ps": -1796.32
+    },
+    {
+      "name": "u_bound.g_u_rsv_u_att_u_a_driver_land_need_q_q[]",
+      "count": 4,
+      "worst_ps": -2219.76,
+      "sample_best_ps": -1995.04
+    },
+    {
+      "name": "u_bound.u_u_rsv_u_att_u_a_u_land_mem_g_bank_0_g_read_0_g_replica_g_writer_2_u_mem/w_addr_in[]",
+      "count": 4,
+      "worst_ps": -2159.26,
+      "sample_best_ps": -2019.1
+    },
+    {
+      "name": "u_bound.g_u_rsv_u_att_u_a_pmem_capture.format[]",
+      "count": 4,
+      "worst_ps": -2094.61,
+      "sample_best_ps": -2045.86
+    },
+    {
+      "name": "u_bound.u_u_rsv_u_att_u_a_u_land_mem_g_bank_1_g_read_1_g_replica_g_writer_2_u_mem/w_addr_in[]",
+      "count": 4,
+      "worst_ps": -2073.86,
+      "sample_best_ps": -1932.92
+    },
+    {
+      "name": "u_bound.u_u_rsv_u_att_u_a_u_sw_mem.g_b[].g_m[].u_mem/wd_in[]",
+      "count": 4,
+      "worst_ps": -2072.2,
+      "sample_best_ps": -1908.37
+    },
+    {
+      "name": "u_bound.u_u_rsv_u_att_u_a_u_land_mem_g_bank_2_g_read_2_g_replica_g_writer_2_u_mem/w_addr_in[]",
+      "count": 4,
+      "worst_ps": -2032.58,
+      "sample_best_ps": -1873.02
+    },
+    {
+      "name": "u_bound.g_u_rsv_u_att_u_a_src_38f9c58a31d5f90fbb42_q[]",
+      "count": 4,
+      "worst_ps": -1942.8,
+      "sample_best_ps": -1781.84
+    },
+    {
+      "name": "u_bound.u_u_rsv_u_att_u_a_u_land_mem_g_bank_0_g_read_0_g_replica_g_writer_0_u_mem/w_addr_in[]",
+      "count": 4,
+      "worst_ps": -1868.37,
+      "sample_best_ps": -1777.02
+    },
+    {
+      "name": "u_bound.g_u_rsv_u_att_u_a_driver_sm_kind_q[]",
+      "count": 4,
+      "worst_ps": -1851.97,
+      "sample_best_ps": -1794.95
+    },
+    {
+      "name": "u_bound.g_u_rsv_u_att_u_a_driver_nsel_q[]",
+      "count": 3,
+      "worst_ps": -2052.4,
+      "sample_best_ps": -1812.68
+    },
+    {
+      "name": "u_bound.u_u_rsv_u_att_u_a_u_land_mem_g_bank_3_g_read_3_g_replica_g_writer_2_u_mem/w_addr_in[]",
+      "count": 3,
+      "worst_ps": -1938.9,
+      "sample_best_ps": -1839.97
+    },
+    {
+      "name": "u_bound.g_u_rsv_u_att_u_a_driver_dbeat_q[]",
+      "count": 3,
+      "worst_ps": -1892.7,
+      "sample_best_ps": -1886.01
+    },
+    {
+      "name": "u_bound.g_u_rsv_u_att_u_a_driver_p_i_q[]",
+      "count": 3,
+      "worst_ps": -1884.72,
+      "sample_best_ps": -1871.34
+    },
+    {
+      "name": "u_bound.u_u_rsv_u_att_u_a_u_land_mem_g_bank_2_g_read_2_g_replica_g_writer_0_u_mem/w_addr_in[]",
+      "count": 3,
+      "worst_ps": -1867.24,
+      "sample_best_ps": -1775.71
+    },
+    {
+      "name": "u_bound.g_u_rsv_u_att_u_a_driver_p_left_q[]",
+      "count": 3,
+      "worst_ps": -1818.34,
+      "sample_best_ps": -1775.01
+    },
+    {
+      "name": "u_bound.g_u_rsv_u_att_src_98418152f9bdbaa8efad_q[]",
+      "count": 2,
+      "worst_ps": -4791.73,
+      "sample_best_ps": -2727.08
+    },
+    {
+      "name": "u_bound.u_u_rsv_u_att_u_a_u_qmem_mem.g_m[].g_32.u_mem/wd_in[]",
+      "count": 2,
+      "worst_ps": -1964.25,
+      "sample_best_ps": -1838.93
+    },
+    {
+      "name": "u_bound.u_u_rsv_u_att_u_a_u_land_mem_g_bank_0_g_read_0_g_replica_g_writer_1_u_mem/w_addr_in[]",
+      "count": 2,
+      "worst_ps": -1816.61,
+      "sample_best_ps": -1785.53
+    },
+    {
+      "name": "u_bound.u_u_rsv_u_att_u_a_u_land_mem_g_bank_2_g_read_2_g_replica_g_writer_1_u_mem/w_addr_in[]",
+      "count": 2,
+      "worst_ps": -1786.49,
+      "sample_best_ps": -1771.33
+    },
+    {
+      "name": "u_bound.u_u_rsv_u_att_u_a_u_eng_g_trep_0_g_on_g_sx_g_s_1_u_c/q[]",
+      "count": 1,
+      "worst_ps": -3017.14,
+      "sample_best_ps": -3017.14
+    },
+    {
+      "name": "u_bound.g_u_rsv_u_att_u_a_driver_sm_rv_q",
+      "count": 1,
+      "worst_ps": -2384.41,
+      "sample_best_ps": -2384.41
+    },
+    {
+      "name": "u_bound.g_u_rsv_u_att_u_a_u_eng_driver_g_srx_g_st_3_g_n_0_g_r_d_q[]",
+      "count": 1,
+      "worst_ps": -2248.04,
+      "sample_best_ps": -2248.04
+    },
+    {
+      "name": "u_bound.u_u_rsv_u_att_u_a_u_land_mem_g_bank_2_g_read_2_g_replica_g_writer_2_u_mem/w_ce_in",
+      "count": 1,
+      "worst_ps": -2223.49,
+      "sample_best_ps": -2223.49
+    },
+    {
+      "name": "u_bound.u_u_rsv_u_att_u_a_u_land_mem_g_bank_0_g_read_0_g_replica_g_writer_2_u_mem/w_ce_in",
+      "count": 1,
+      "worst_ps": -2222.04,
+      "sample_best_ps": -2222.04
+    },
+    {
+      "name": "u_bound.g_u_rsv_u_att_u_a_driver_sm_rp_q",
+      "count": 1,
+      "worst_ps": -2178.54,
+      "sample_best_ps": -2178.54
+    },
+    {
+      "name": "u_bound.u_u_rsv_u_att_u_a_u_land_mem_g_bank_1_g_read_1_g_replica_g_writer_2_u_mem/w_ce_in",
+      "count": 1,
+      "worst_ps": -2116.89,
+      "sample_best_ps": -2116.89
+    },
+    {
+      "name": "u_bound.g_u_rsv_u_att_u_a_driver_sm_st_q",
+      "count": 1,
+      "worst_ps": -2064.56,
+      "sample_best_ps": -2064.56
+    },
+    {
+      "name": "u_bound.g_u_rsv_u_att_u_a_u_eng_driver_g_srx_g_st_7_g_n_0_g_r_d_q[]",
+      "count": 1,
+      "worst_ps": -2054.06,
+      "sample_best_ps": -2054.06
+    },
+    {
+      "name": "u_bound.g_u_rsv_u_att_u_a_pmem_capture.latest_slot",
+      "count": 1,
+      "worst_ps": -2051.37,
+      "sample_best_ps": -2051.37
+    },
+    {
+      "name": "u_bound.u_u_rsv_u_att_u_a_u_eng_g_trep_1_g_on_g_sx_g_s_1_u_c/q[]",
+      "count": 1,
+      "worst_ps": -2050.69,
+      "sample_best_ps": -2050.69
+    },
+    {
+      "name": "u_bound.g_u_rsv_u_att_u_a_u_eng_driver_g_pskid_wp_q",
+      "count": 1,
+      "worst_ps": -2045.83,
+      "sample_best_ps": -2045.83
+    },
+    {
+      "name": "u_bound.u_u_rsv_u_att_u_a_u_land_mem_g_bank_3_g_read_3_g_replica_g_writer_2_u_mem/w_ce_in",
+      "count": 1,
+      "worst_ps": -2028.99,
+      "sample_best_ps": -2028.99
+    },
+    {
+      "name": "u_bound.g_u_rsv_u_att_u_a_driver_run_q",
+      "count": 1,
+      "worst_ps": -2003.45,
+      "sample_best_ps": -2003.45
+    },
+    {
+      "name": "u_bound.g_u_rsv_u_att_u_a_driver_ekv_v_q",
+      "count": 1,
+      "worst_ps": -2002.97,
+      "sample_best_ps": -2002.97
+    },
+    {
+      "name": "u_bound.u_u_rsv_u_att_u_a_u_land_mem_g_bank_2_g_read_2_g_replica_g_writer_0_u_mem/w_ce_in",
+      "count": 1,
+      "worst_ps": -1990.84,
+      "sample_best_ps": -1990.84
+    },
+    {
+      "name": "u_bound.u_u_rsv_u_att_u_a_u_land_mem_g_bank_2_g_read_2_g_replica_g_writer_1_u_mem/w_ce_in",
+      "count": 1,
+      "worst_ps": -1980.74,
+      "sample_best_ps": -1980.74
+    },
+    {
+      "name": "u_bound.u_u_rsv_u_att_u_a_u_eng_g_trep_2_g_on_g_sx_g_s_1_u_c/q[]",
+      "count": 1,
+      "worst_ps": -1963.27,
+      "sample_best_ps": -1963.27
+    },
+    {
+      "name": "u_bound.u_u_rsv_u_att_u_a_u_land_mem_g_bank_0_g_read_0_g_replica_g_writer_0_u_mem/w_ce_in",
+      "count": 1,
+      "worst_ps": -1958.08,
+      "sample_best_ps": -1958.08
+    },
+    {
+      "name": "u_bound.g_u_rsv_u_att_u_a_driver_dr_arm_q",
+      "count": 1,
+      "worst_ps": -1935.85,
+      "sample_best_ps": -1935.85
+    },
+    {
+      "name": "u_bound.g_u_rsv_u_att_u_a_driver_wposition_q[]",
+      "count": 1,
+      "worst_ps": -1921.6,
+      "sample_best_ps": -1921.6
+    },
+    {
+      "name": "u_bound.u_u_rsv_u_att_u_a_u_land_mem_g_bank_0_g_read_0_g_replica_g_writer_1_u_mem/w_ce_in",
+      "count": 1,
+      "worst_ps": -1905.08,
+      "sample_best_ps": -1905.08
+    },
+    {
+      "name": "u_bound.u_u_rsv_u_att_u_a_u_land_mem_g_bank_3_g_read_3_g_replica_g_writer_1_u_mem/w_ce_in",
+      "count": 1,
+      "worst_ps": -1899.98,
+      "sample_best_ps": -1899.98
+    },
+    {
+      "name": "u_bound.g_u_rsv_u_att_u_a_driver_dr_on_q",
+      "count": 1,
+      "worst_ps": -1873.83,
+      "sample_best_ps": -1873.83
+    },
+    {
+      "name": "u_bound.u_u_rsv_u_att_u_a_u_land_mem_g_bank_1_g_read_1_g_replica_g_writer_0_u_mem/w_ce_in",
+      "count": 1,
+      "worst_ps": -1871.23,
+      "sample_best_ps": -1871.23
+    },
+    {
+      "name": "u_bound.u_u_rsv_u_att_u_a_u_land_mem_g_bank_1_g_read_1_g_replica_g_writer_1_u_mem/w_ce_in",
+      "count": 1,
+      "worst_ps": -1869.25,
+      "sample_best_ps": -1869.25
+    },
+    {
+      "name": "u_bound.u_u_rsv_u_att_u_a_u_land_mem_g_bank_3_g_read_3_g_replica_g_writer_0_u_mem/w_ce_in",
+      "count": 1,
+      "worst_ps": -1843.04,
+      "sample_best_ps": -1843.04
+    },
+    {
+      "name": "u_bound.u_u_rsv_u_att_u_a_u_eng_g_tr_3_g_x_u_tr/r_c_i[]",
+      "count": 1,
+      "worst_ps": -1831.64,
+      "sample_best_ps": -1831.64
+    },
+    {
+      "name": "u_bound.u_u_rsv_u_att_u_a_u_land_mem_g_bank_0_g_read_0_g_replica_g_writer_2_u_mem/wd_in[]",
+      "count": 1,
+      "worst_ps": -1812.78,
+      "sample_best_ps": -1812.78
+    },
+    {
+      "name": "u_bound.g_u_rsv_u_att_u_a_u_eng_driver_nblk_q[]",
+      "count": 1,
+      "worst_ps": -1792.63,
+      "sample_best_ps": -1792.63
+    },
+    {
+      "name": "u_bound.u_u_rsv_u_att_u_a_u_land_mem_g_bank_3_g_read_3_g_replica_g_writer_0_u_mem/w_addr_in[]",
+      "count": 1,
+      "worst_ps": -1776.24,
+      "sample_best_ps": -1776.24
+    },
+    {
+      "name": "u_bound.u_u_rsv_u_att_u_a_u_land_mem_g_bank_1_g_read_1_g_replica_g_writer_0_u_mem/w_addr_in[]",
+      "count": 1,
+      "worst_ps": -1775.35,
+      "sample_best_ps": -1775.35
+    }
+  ],
+  "incremental_srx_trial": {
+    "moved_registers": 6,
+    "moved_repair_buffers": 23,
+    "passed_check_placement": true,
+    "wns_ps": -32742.95,
+    "transposer_3_worst_ps": -10574.22,
+    "baseline_transposer_3_worst_ps": -3770.9,
+    "unit": "oth-ubuntu-2859705-1796495969",
+    "accepted": false
+  }
+}

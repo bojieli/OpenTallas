@@ -191,8 +191,8 @@ module dsdv_svc_att #(
     output wire                 l_v,
     output wire [H*132+19:0]    l_d,              // {row 16, mask 4, NL x H FP32 scores, NL x H flags}
     // P.V words (owner slices): word 0 {1, 0, pv_c 8, flags 64}, words 1..4 tile j's 16 heads x FP32
-    output reg                  pv_ov,
-    output reg  [512:0]         pv_od,
+    output wire                  pv_ov,
+    output wire  [512:0]         pv_od,
     // SM head (SMJ frames)
     output reg                  sm_st,
     output reg  [3:0]           sm_kind,
@@ -204,7 +204,7 @@ module dsdv_svc_att #(
     // job
     output reg                  go_o,
     output reg  [9:0]           tjob_o,
-    output reg                  done,
+    output wire                  done,
     output reg  [7:0]           tagj,
     // host-write status: credits returned (words issued to a PC / root markers), completed sector writes
     output reg  [1:0]           hcr,
@@ -739,6 +739,15 @@ module dsdv_svc_att #(
 `else
     wire [1:0] pstep = (p_left >= 16'd2) ? 2'd2 : 2'(p_left);
 `endif
+    reg pv_ov_src, done_src;
+    reg [512:0] pv_od_src;
+`ifdef OT_SVC_PV_RETURN_STAGES
+    dsdv_svc_pv_delivery #(.STAGES(`OT_SVC_PV_RETURN_STAGES)) u_pv_delivery (
+        .clk(clk), .rst_n(rst_n), .valid_i(pv_ov_src), .data_i(pv_od_src), .done_i(done_src),
+        .valid_o(pv_ov), .data_o(pv_od), .done_o(done));
+`else
+    assign {pv_ov, pv_od, done} = {pv_ov_src, pv_od_src, done_src};
+`endif
 `ifdef OT_SVC_ALLQ
     wire pvown = tile[3:2] == st_r || allq_r;
 `else
@@ -897,8 +906,8 @@ module dsdv_svc_att #(
     for (genvar gk = 0; gk < LX_NC; gk = gk + 1) begin : g_lxpv
         assign lx_dw[gk] = (lx_pi[gk] == 0) ? {1'b1, pv_provenance, pb[PVB-1 -: 8], pv_header_flags} : {1'b0, 512'(pb[NT*H + 32'(lx_pi[gk] - 1)*H*32 +: H*32])};
         always @(posedge clk) begin
-            if (lx_dr_on[gk]) pv_od[LX_SW*gk +: LX_SW] <= lx_dw[gk][LX_SW*gk +: LX_SW];
-            else if (RX && x_em) pv_od[LX_SW*gk +: LX_SW] <= lx_xw[LX_SW*gk +: LX_SW];
+            if (lx_dr_on[gk]) pv_od_src[LX_SW*gk +: LX_SW] <= lx_dw[gk][LX_SW*gk +: LX_SW];
+            else if (RX && x_em) pv_od_src[LX_SW*gk +: LX_SW] <= lx_xw[LX_SW*gk +: LX_SW];
         end
     end
 `ifdef OT_SVC_LX_CHK
@@ -913,9 +922,9 @@ module dsdv_svc_att #(
 `endif
 `else
     always @(posedge clk) if (dr_on)
-        pv_od <= (p_i == 0) ? {1'b1, pv_provenance, pb[PVB-1 -: 8], pv_header_flags} : {1'b0, 512'(pb[NT*H + 32'(p_i - 1)*H*32 +: H*32])};
+        pv_od_src <= (p_i == 0) ? {1'b1, pv_provenance, pb[PVB-1 -: 8], pv_header_flags} : {1'b0, 512'(pb[NT*H + 32'(p_i - 1)*H*32 +: H*32])};
         else if (RX && x_em)
-        pv_od <= {x5 == 3'd0, xhalf(x_v1, tile, x_q1, lrd[1][143:0]), xhalf(x_v0, tile, x_q0, lrd[0][143:0])};
+        pv_od_src <= {x5 == 3'd0, xhalf(x_v1, tile, x_q1, lrd[1][143:0]), xhalf(x_v0, tile, x_q0, lrd[0][143:0])};
 `endif
 
 `ifdef OT_SVC_ATT_MEM_MACRO
@@ -1107,7 +1116,7 @@ module dsdv_svc_att #(
 `endif
             po <= 0; pvo <= 0; pio <= 0; jc <= 0; dr_arm <= 0; dr_on <= 0; dbeat <= 0;
             ej_v <= 0; eq_v <= 0; ekv_v <= 0; pw <= 0; pr <= 0; p_left <= 0;
-            pvw <= 0; pvr <= 0; p_i <= 0; pv_n <= 0; pv_ov <= 0; done <= 0; go_o <= 0;
+            pvw <= 0; pvr <= 0; p_i <= 0; pv_n <= 0; pv_ov_src <= 0; done_src <= 0; go_o <= 0;
             hcr <= 0; hack <= 0; iss_host <= 0; fc <= 0;
             sm_st <= 0; sm_rv <= 0; sm_rp <= 0; sm_rj <= 0; sm_kind <= 0; sm_jid <= 0; sm_rd <= 0;
         end else begin
@@ -1174,7 +1183,7 @@ module dsdv_svc_att #(
             if (start) begin
                 if (job_open) fc[6] <= 1'b1;                                  // a job while one is open
                 if (h_len != 0 || q_d[88:81] > 8'd128 || q_d[98:89] > 10'd512) fc[7] <= 1'b1;
-                job_open <= 1'b1; done <= 1'b0; pres <= 0; spres <= 0; q_have <= 0;
+                job_open <= 1'b1; done_src <= 1'b0; pres <= 0; spres <= 0; q_have <= 0;
                 if (RX) begin x_n <= 0; x_ovf <= 1'b0; if (x_arm || x_on) fc[25] <= 1'b1; end
                 wr_r[0] <= 8'(q_d[99] ^ 1'b0); wr_r[1] <= 8'(q_d[99] ^ 1'b1);
                 wr_on[0] <= 32'(q_d[99]) < 32'(q_d[88:81]); wr_on[1] <= 32'(!q_d[99]) < 32'(q_d[88:81]);
@@ -1295,11 +1304,11 @@ module dsdv_svc_att #(
             end
             // ---- scores: straight to the score exchange (valid-only, no credit)
             // ---- P.V words: owner slices emit 5 words a beat (valid-only, never stalled)
-            pv_ov <= 1'b0;
-            if (RX && x_em) pv_ov <= 1'b1;
+            pv_ov_src <= 1'b0;
+            if (RX && x_em) pv_ov_src <= 1'b1;
             if (pv_v) begin
                 pv_n <= pv_n + 1'b1;
-                if (pv_n == 4'd7) begin job_active <= 1'b0; job_open <= more_p; done <= !pvown && !more_p; end   // owners: at drain end
+                if (pv_n == 4'd7) begin job_active <= 1'b0; job_open <= more_p; done_src <= !pvown && !more_p; end   // owners: at drain end
             end
             if (pvown) begin
                 if (pv_v) begin pvw <= pvw + 1'b1; if ((PA+1)'(pvw - pvr) >= (PA+1)'(PVQ)) fc[15] <= 1'b1; end
@@ -1310,12 +1319,12 @@ module dsdv_svc_att #(
                 if (dr_arm && !go && jc == pvo + 16'(pvs)) begin dr_arm <= 1'b0; dr_on <= 1'b1; p_i <= 0; dbeat <= 0; end
 `endif
                 if (dr_on) begin
-                    pv_ov <= 1'b1;
+                    pv_ov_src <= 1'b1;
                     if (p_i == 3'd0 && pv_committed == pvr) fc[19] <= 1'b1;            // the beat is not produced at its slot
                     p_i <= (p_i == 3'd4) ? 3'd0 : p_i + 1'b1;
                     if (p_i == 3'd4) begin
                         pvr <= pvr + 1'b1; dbeat <= dbeat + 1'b1;
-                        if (dbeat == 3'd7) begin dr_on <= 1'b0; done <= !more_p; end
+                        if (dbeat == 3'd7) begin dr_on <= 1'b0; done_src <= !more_p; end
                     end
                 end
             end
@@ -1359,6 +1368,32 @@ module dsdv_pv_source_identity #(parameter integer ENABLE=0)(
   assign provenance={392'd0,pos,live,t,q,owner};
   assign bad=launch && (!launch_ok || !valid || pending[17:0]!={user_id,tag_id});
  end endgenerate
+endmodule
+
+// Preserve the complete serialized word and its completion indication across
+// the return corridor. The compiler delays collection and subsequent passes.
+module dsdv_svc_pv_delivery #(parameter integer STAGES = 7) (
+    input wire clk, rst_n, valid_i, done_i,
+    input wire [512:0] data_i,
+    output wire valid_o, done_o,
+    output wire [512:0] data_o
+);
+    wire [512:0] data [0:STAGES];
+    wire [1:0] control [0:STAGES];
+    assign data[0] = data_i;
+    assign control[0] = {valid_i, done_i};
+    for (genvar i = 0; i < STAGES; i++) begin : g_return
+        reg [512:0] data_q;
+        reg [1:0] control_q;
+        always @(posedge clk) data_q <= data[i];
+        always @(posedge clk or negedge rst_n)
+            if (!rst_n) control_q <= '0;
+            else control_q <= control[i];
+        assign data[i+1] = data_q;
+        assign control[i+1] = control_q;
+    end
+    assign data_o = data[STAGES];
+    assign {valid_o, done_o} = control[STAGES];
 endmodule
 
 // The write pointer reserves space at the producer. The consumer sees the

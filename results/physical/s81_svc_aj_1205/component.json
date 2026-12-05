@@ -30,5 +30,17 @@
     ],
     "original_done": 5105,
     "candidate_done": 5117
+  },
+  "combined_return": {
+    "queue_cycles": 6,
+    "return_cycles": 7,
+    "observed_shift": 13,
+    "output_words": 80,
+    "completion_edges_checked": 2,
+    "clock_and_payload_errors": 0,
+    "negative_control_payload_errors": 16,
+    "compiler_tests_passed": 34,
+    "unit": "oth-ubuntu-3421693-1796496610",
+    "log_sha256": "a3f5987f5771fe1f5687617be86382b9db223d15a4e0607bc0243a3a5aedd717"
   }
 }

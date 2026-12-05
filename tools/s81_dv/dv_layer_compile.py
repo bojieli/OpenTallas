@@ -1184,6 +1184,11 @@ def compile_layer(layer, out, tree, sl='s_0S', smoke=True, workload=None, fixtur
             if queue_pipe != {'OT_SVC_PVQ_WRITE_PIPE=6'} or expected != 'closing_allq_srx7_xs':
                 raise ValueError('P.V write transport profile requires six stages with closing_allq_srx7_xs')
             expected += '_pvq6'
+        return_pipe = {d for d in defines if d.split('=', 1)[0] == 'OT_SVC_PV_RETURN_STAGES'}
+        if return_pipe:
+            if return_pipe != {'OT_SVC_PV_RETURN_STAGES=7'} or expected != 'closing_allq_srx7_xs_pvq6':
+                raise ValueError('P.V return profile requires seven stages with closing_allq_srx7_xs_pvq6')
+            expected += '_ret7'
         if svc_timing_profile != expected:
             raise ValueError(f'service timing profile {svc_timing_profile} disagrees with selected source {expected}')
         if svc_timing_profile.startswith('closing_allq'):
@@ -1552,7 +1557,7 @@ def main(argv=None):
                     help='Checkpoint-derived Engram sidecars for actual attention-entry native rows and NX partials')
     ap.add_argument('--svc-owner-epoch', type=int, choices=range(4), default=None,
                     help='Opt-in static SO launch-owner fields in CFG; source binding required')
-    ap.add_argument('--svc-timing-profile', choices=('legacy_fg3', 'closing_allq', 'legacy_fg3_srx7', 'closing_allq_srx7', 'closing_allq_srx7_xs', 'closing_allq_srx7_xs_pvq6'), default=None,
+    ap.add_argument('--svc-timing-profile', choices=('legacy_fg3', 'closing_allq', 'legacy_fg3_srx7', 'closing_allq_srx7', 'closing_allq_srx7_xs', 'closing_allq_srx7_xs_pvq6', 'closing_allq_srx7_xs_pvq6_ret7'), default=None,
                     help='Service engine timing calendar; closing_allq requires actual ALLQ+SMT source')
     ap.add_argument('--dense-stage', choices=('A', 'B'),
                     help='Actual DENSE2 stage operation selection; requires explicit topology/alignment/rank/capture env options')
