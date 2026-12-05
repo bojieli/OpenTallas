@@ -57,3 +57,13 @@ def test_source_and_pack_bytes(tmp_path):
     (pack / ("syn_core__%s.gds" % rec["lef_sha256"][:12])).write_bytes(b"wrong stream")
     with pytest.raises(ValueError, match="existing pack stream"):
         CV.file_pack(pack, out, gds, None, rec)
+
+
+def test_make_rejects_absent_layer_or_negative_guard(tmp_path):
+    lef, gds, _ = CV.synth(tmp_path)
+    for layer, guard in (("M4=41", 48), ("M4=40", -1)):
+        out = tmp_path / "opened.lef"
+        a = CV._ns(base_lef=str(lef), gds=str(gds), layer=[layer], guard_nm=guard,
+                   window=["8,0,12,20"], out=str(out))
+        assert CV.make(a) == 1
+        assert not out.exists()

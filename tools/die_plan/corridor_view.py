@@ -320,6 +320,8 @@ def provenance(core, gds, gds_receipt, base_lef, allow_empty, odb=None):
 def geometry_check(core, base, new, layers, windows, guard_nm):
     """-> ({layer: stats}, problems): the three geometry rules, recomputed from the GDS and the two LEF texts"""
     P, stats = [], {}
+    if not layers or guard_nm <= 0:
+        P.append("FAIL corridor requires routing layers and a positive metal guard")
     if base.master != new.master or (base.w, base.h) != (new.w, new.h):
         P.append("FAIL master / SIZE differ from the base view")
     if base.text_without(set(layers)) != new.text_without(set(layers)):
@@ -327,7 +329,10 @@ def geometry_check(core, base, new, layers, windows, guard_nm):
     macro = pya.Region(core.box((0, 0, base.w, base.h)))
     W = core.region(windows) & macro
     g = guard_nm * core.nm
+    present = {core.ly.get_info(i).layer for i in core.ly.layer_indexes()}
     for L, num in sorted(layers.items()):
+        if num not in present:
+            P.append("FAIL %s: GDS layer %s is absent from the source stream" % (L, num))
         obs_b, obs_n = core.region(base.obs_rects(L)), core.region(new.obs_rects(L))
         pins = core.region([r for rs in new.pin_rects(L).values() for r in rs])
         opened = obs_b - obs_n
