@@ -1,0 +1,29 @@
+{
+ "top_layer": "M6",
+ "nets": {
+  "VDD": {
+   "pins_before": {
+    "M5": 718
+   },
+   "pins_after": {
+    "M6": 266
+   },
+   "min_vias_down_per_strap": 24,
+   "vias_down": 26547
+  },
+  "VSS": {
+   "pins_before": {
+    "M5": 714
+   },
+   "pins_after": {
+    "M6": 266
+   },
+   "min_vias_down_per_strap": 24,
+   "vias_down": 26805
+  }
+ },
+ "obs_rects_moved": 532,
+ "base_sha256": "684ce3600b08ff61eeeaf13c42fde9722fc9e1e3e0230718dbd9e0f6bbc967ec",
+ "pg_sha256": "45cebf4b401abc0c69deb6755b0dcffbbda815a8bb26cbfe8214ae3385fbabfe",
+ "out_sha256": "879b044700542e03c0eb53f4ec6a821ca3d2fdfae85fa76b4d7406d0c9c3dff5"
+}

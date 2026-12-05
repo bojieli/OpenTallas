@@ -1,0 +1,13 @@
+53e7447b878eb6584722104de1916970118b54373c47e61665750939e419e90c  manual/6_final.spef
+8d18cbea370c706b4c1a136980761efee2e02077a1db82d97f3b1e5318e0a245  manual/qfd_tile_nl_a0c_tt.lib
+99434dea7419b4203f14c4b9e93aa0be6601a14636f8b2aa99380e7070541d88  manual/qfd_tile_nl_a0c_ff.lib
+AN_STA original_sdc min -32.22
+AN_STA original_sdc max 21.37
+AN_STA signoff min -32.22
+AN_STA signoff max 21.37
+AN_STA original_sdc min -72.16
+AN_STA original_sdc max 30.92
+AN_STA signoff min 17.83
+AN_STA signoff max 121.62
+AN_REBOUND u_bound.u_t30
+AN_PARENT_VIEW codex_nl_5680a6cb / qfd_tile_nl_a0c
