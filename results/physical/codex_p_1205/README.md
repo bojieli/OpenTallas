@@ -23,7 +23,7 @@ zstd -dc --long=27 --patch-from=sidecar_kvdie_row6_1201.json replay/side.zst > e
 
 | File | Sealed input SHA-256 | Replayed output SHA-256 |
 |---|---|---|
-| Plan | 5974a7f6a57773dd911f1169c9432520e3086d03ce51831f7c45f1ce25f75971 | d98173b2483aacf3ff05c8bd7d58e08a307118ca7dc7eba6743dc9cb54a21431 |
+| Plan | 5974a7f6a57773dd911f1169c9432520e3086d03ce51831f7c45f1ce25f75971 | 401e506ff19331011b1255777f3ff4b13964f4c3ac77195ea1e2ab52d29a30d5 |
 | Clock sidecar | 4594f1de1aed883d7c9b0688cd5bd27a202aedd912282bcfa3a95feca2f8b0a3 | ab9f4ca6ad8eeab77907d2c46c7fa01cad2341e2006a8d0576a57d13112afa84 |
 
 The plan names the included PV sink-bin file under `/dev/shm/CODEX-P/`. Use a private mount there, or update that one file reference when replaying elsewhere. The transport record and R8 tables depend on the bound design and must accompany a full bind.
@@ -31,3 +31,5 @@ The plan names the included PV sink-bin file under `/dev/shm/CODEX-P/`. Use a pr
 The serialized candidate contains the reset-row edits for every selected type. The sidecar-aware infrastructure check enumerated 10,877 pins and 7,704 clock/control edges, with zero errors and a 389.152 µm maximum hop. The reconstructed START tree has 333 stage nets and zero open uses.
 
 The returned tN ports on both HGI copies match all 1,560 routed east-strip LEF pin rectangles by bit, side, layer and track coordinate, including epoch. SHA-256 of the measured strip LEF was cfd4aaf7dd5fa846ad33c2b500d3c50196a9862a922426a7ba227dbc32004e58. The M4 pin plan has two 780-pin segments at 1175.208–1324.968 and 1325.352–1475.112 µm. Whole-die face capacity and signal-layer checks found zero errors.
+
+The native landing constructor requires one six-bit count strap for the added ft30 input on each of HGI, PV, and mirrored PV. These declarations come from the count-aligned table. The west-ingress control retains its own strict-bind and as-built latency receipt.
