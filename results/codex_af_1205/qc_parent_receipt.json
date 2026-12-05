@@ -168,5 +168,10 @@
         "cland_fwd_fclk_out_x_su_c_p1_o": 34
       }
     }
+  },
+  "image_id": "sha256:16470cea1d346bfa245e402108995a4f04a1e54fe7c7bb7441774d7f6a2ece29",
+  "standalone_macro_libraries": {
+    "ot_sram_1r1w2c_128x64_m1_ff.lib": "4d5bcb7447f037190288977e0b8297d93b6e11724a90ff93f25fe3f4402458a4",
+    "ot_sram_1r1w2c_128x64_m1_tt.lib": "419f4a06c07b54061a91db7b2faad842f4d05cf738c2ac60b4d384ca63bc736e"
   }
 }
