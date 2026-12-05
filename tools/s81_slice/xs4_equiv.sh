@@ -19,6 +19,7 @@ case "$MUT" in
   qswap) D="+define+OT_S81SL_XS_MUT_QSWAP";;
   wcopy) D="+define+OT_S81SL_XS4_MUT_WCOPY";;
   tpar) D="+define+OT_S81SL_XS4_MUT_TPAR";;
+  btstream) D="+define+OT_S81SL_XS4_BT_GROUP +define+OT_S81SL_XS4_STREAM_CAPTURE";;
   btgroup) D="+define+OT_S81SL_XS4_BT_GROUP";;
   wreg) D="+define+OT_S81SL_XS4_WREG";;  # FAM-S81-SLICE 11-21: write-port register stage, must PASS every legal case
   exp) D="+define+OT_S81SL_XS4_MUT_EXP";;
@@ -69,7 +70,7 @@ run() {  # case program expect(PASS|FAIL) plusargs...
 L0="--stage-dir $CAT/stage0"; L2="--stage-dir $CAT/stage3"
 prog L0n5  $L0 --order near --slice 5 || ALL=0
 prog L2n9  $L2 --order near --slice 9 || ALL=0
-if [ -z "$MUT" ] || [ "$MUT" = wreg ] || [ "$MUT" = btgroup ]; then
+if [ -z "$MUT" ] || [ "$MUT" = wreg ] || [ "$MUT" = btgroup ] || [ "$MUT" = btstream ]; then
   prog L0f0  $L0 --order far --slice 0 --off 52 || ALL=0
   prog L0r15 $L0 --order rand --slice 15 --seed 7 --off 29 || ALL=0
   prog L2r3  $L2 --order rand --slice 3 --seed 11 --off 44 || ALL=0

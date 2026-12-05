@@ -386,8 +386,12 @@ module ot_s81sl_xs4_ctl (
     reg           r0_v, r0_lp, r0_lo, r0_fam; reg [1:0] r0_tag; reg [2:0] r0_pos; reg [SAW-1:0] r0_a;
     reg           ra_v, ra_lp, ra_lo, ra_fam; reg [1:0] ra_tag; reg [2:0] ra_pos;
     reg           r1_v, r1_lp, r1_lo, r1_fam; reg [1:0] r1_tag; reg [2:0] r1_pos;
+`ifdef OT_S81SL_XS4_STREAM_CAPTURE
+    wire [47:0] r1_w = rom_sq;  // u_stream0..3 and their selects were captured on the r1 edge.
+`else
     reg [47:0]    r1_w;
     always @(posedge clk) r1_w <= rom_sq;
+`endif
     wire          r1_spar = r1_tag[0] ^ r1_pos[0];
     wire [7:0]    r1_u  = r1_w[8:1];
     wire [2:0]    r1_b  = r1_w[11:9];
@@ -781,13 +785,29 @@ module ot_s81sl_xs4 #(parameter INSTANCE = "") (
     `OT_S81SL_XS4_ROM("pq_stream3") u_stream3 (.clk(clk), .ce_in(sa_ce[3]), .addr_in(sa[11:0]), .rd_out(st_rd[3]));
     (* keep = "true" *) reg [3:0] bk0, bk1;
     always @(posedge clk) begin bk0 <= sa_ce; bk1 <= sa_ce; end
+`ifdef OT_S81SL_XS4_STREAM_CAPTURE
+    reg [3:0] select_lo, select_hi;
+    always @(posedge clk) begin select_lo <= bk0; select_hi <= bk1; end
+    genvar stream_bank;
+    wire [47:0] stream_data [0:3];
+    generate for (stream_bank = 0; stream_bank < 4; stream_bank = stream_bank + 1) begin : g_stream_capture
+        reg [47:0] data_q;
+        always @(posedge clk) data_q <= st_rd[stream_bank][47:0];
+        assign stream_data[stream_bank] = data_q;
+    end endgenerate
+`endif
     reg [47:0] st_sq;
     integer kq;
     always @* begin
         st_sq = 48'd0;
         for (kq = 0; kq < 4; kq = kq + 1) begin
+`ifdef OT_S81SL_XS4_STREAM_CAPTURE
+            if (select_lo[kq]) st_sq[23:0] = st_sq[23:0] | stream_data[kq][23:0];
+            if (select_hi[kq]) st_sq[47:24] = st_sq[47:24] | stream_data[kq][47:24];
+`else
             if (bk0[kq]) st_sq[23:0] = st_sq[23:0] | st_rd[kq][23:0];
             if (bk1[kq]) st_sq[47:24] = st_sq[47:24] | st_rd[kq][47:24];
+`endif
         end
     end
 

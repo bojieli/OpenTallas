@@ -58,6 +58,18 @@ def s81_dsdv_xs4_bt_retime_model():
                 interval_cycles=1, token_latency_delta_cycles=0)
 
 
+def s81_dsdv_xs4_stream_capture_model():
+    """Per XS4. Capture the four stream-ROM outputs before the existing bank mux."""
+    banks, payload_bits, selects_per_bank = 4, 48, 2
+    added_flops = banks * (payload_bits + selects_per_bank) - payload_bits
+    return dict(period_ps=833, stream_roms=banks, read_port_bytes_per_macro=9,
+                captured_bits_per_macro=payload_bits, selects_per_bank=selects_per_bank,
+                output_bits=payload_bits, mux_inputs_per_bit=banks,
+                added_clock_sinks=added_flops, added_register_area_um2=added_flops * 0.2916,
+                additional_partition_boundary_tracks=0, interval_cycles=1,
+                token_latency_delta_cycles=0)
+
+
 def head_reset_start_entry_phase_model(replicas=1, period_ps=833.0):
     """Two-bit control entry using existing ot_die_start_relay EDGE_FALL=1.
 

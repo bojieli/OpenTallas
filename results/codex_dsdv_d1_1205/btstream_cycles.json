@@ -1,0 +1,21 @@
+{
+  "command": "bash tools/s81_slice/xs4_equiv.sh OUT btstream",
+  "cases": 21,
+  "cycles": 37406,
+  "comparison": "All per-case summaries identical to default and btgroup, including post-fault differences against the reference.",
+  "rtl_sha256": "37ac731e515ba5734d763f71d4a6ab702accccf82666c8207191b3e961114326",
+  "stream_capture_model": {
+    "period_ps": 833,
+    "stream_roms": 4,
+    "read_port_bytes_per_macro": 9,
+    "captured_bits_per_macro": 48,
+    "selects_per_bank": 2,
+    "output_bits": 48,
+    "mux_inputs_per_bit": 4,
+    "added_clock_sinks": 152,
+    "added_register_area_um2": 44.32320000000001,
+    "additional_partition_boundary_tracks": 0,
+    "interval_cycles": 1,
+    "token_latency_delta_cycles": 0
+  }
+}
