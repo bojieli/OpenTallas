@@ -42,17 +42,34 @@ proc ot_bc_libs {} {
   if {[llength $recs] != 1} { error "tt_setup_repair: missing or ambiguous make BC_LIB_FILES" }
   return [regexp -all -inline {\S+} [lindex $recs 0]]
 }
+# HOLD-TWOSCENE (TOOL-HOLD2, default OFF): OT_HOLD_TWOSCENE=1 with OT_TT_SETUP_RC=grt opens the same two scenes (TC mode tt = setup, BC mode ff = reg-to-reg
+# hold) on the GRT parasitics and runs a HOLD-ONLY repair_timing whose -setup_margin is the TT setup slack the buffers must leave
+# (OT_HOLD2_SETUP_MARGIN, default 0 ps): a hold buffer is never put on a path whose TT setup slack cannot absorb it, so an endpoint with
+# negative TT setup is not buffered.  The FF-only hold session of hold_after_tt.sh cannot see TT setup (t74: -182.60 -> -280.53 ps).
+# Keep guard inside the session: the DB is written only when TT setup wns did not fall by more than OT_HOLD2_SETUP_TOL_PS (0.5) and TT
+# setup tns by more than OT_HOLD2_TNS_TOL_PS (1.0) against the value before the repair; otherwise exit 6 and no DB is written.
+proc ot_hold2_on {env} {
+  if {![dict exists $env OT_HOLD_TWOSCENE] || [dict get $env OT_HOLD_TWOSCENE] ne "1"} { return 0 }
+  if {![dict exists $env OT_TT_SETUP_RC] || [dict get $env OT_TT_SETUP_RC] ne "grt"} { return 0 }
+  if {[dict exists $env OT_TT_SETUP_MEASURE] && [dict get $env OT_TT_SETUP_MEASURE] eq "1"} { return 0 }
+  return 1
+}
 proc ot_cts_multiscene_on {env} {
+  # HOLD-TWOSCENE (OT_HOLD_TWOSCENE=1) lifts the GRT / measure exclusions below, see ot_hold2_on
+  if {[dict exists $env OT_HOLD_TWOSCENE] && [dict get $env OT_HOLD_TWOSCENE] eq "1" && [dict exists $env OT_TT_SETUP_RC] && [dict get $env OT_TT_SETUP_RC] eq "grt" &&
+      !([dict exists $env OT_TT_SETUP_MEASURE] && [dict get $env OT_TT_SETUP_MEASURE] eq "1")} { return 1 }
   # CTS-MULTISCENE gate: default on, only for the CTS-stage repair session
   if {[dict exists $env OT_CTS_MULTISCENE] && [dict get $env OT_CTS_MULTISCENE] eq "0"} { return 0 }
   foreach {k v} {OT_TT_SETUP_MEASURE 1 OT_POSTPLACE_WORST 1 OT_TT_SETUP_RC grt} { if {[dict exists $env $k] && [dict get $env $k] eq $v} { return 0 } }
   return 1
 }
 proc ot_cts_multiscene_hold_margin {env} {
-  foreach k {OT_CTS_MULTISCENE_HOLD_MARGIN HOLD_SLACK_MARGIN} { if {[dict exists $env $k] && [string is double -strict [dict get $env $k]]} { return [dict get $env $k] } }
+  foreach k {OT_HOLD2_HOLD_MARGIN OT_CTS_MULTISCENE_HOLD_MARGIN HOLD_SLACK_MARGIN} { if {[dict exists $env $k] && [string is double -strict [dict get $env $k]]} { return [dict get $env $k] } }
   return 0
 }
 set ot_ms [ot_cts_multiscene_on [array get ::env]]
+set ot_h2 [ot_hold2_on [array get ::env]]
+set ::ot_h2 $ot_h2
 set ot_tt_read {}
 foreach f [ot_tt_libs] {
   set g [file join [file dirname [file dirname $f]] .busfit [file tail $f]]
@@ -407,12 +424,20 @@ proc ::ot_bounded_repair {label run_chunk measure total} {
 # FLOW-FIX-2045 (COORD, HEAD hd_tile tilecomb3s: RSZ-0074 inside repair_timing aborted the step and the flow kept the UNREPAIRED DB, WNS -78 -> -642): the error is caught PER CHUNK.  The DB reached so far (every
 # chunk that improved) stays in this session; the route / estimate of the touched nets is repaired with the ladder of ot_tt_est_after_repair (incremental re-route, then full global_route); the repair then goes on with
 # the next chunk, or stops (OT_REPAIR_ABORT, ::ot_repair_abort) when the route cannot be repaired.  The DB is written either way, so an improved chunk is never thrown away.  Any other error still propagates.
+# HOLD-TWOSCENE: hold only; -setup_margin = TT setup slack every hold buffer must leave (a negative-setup path gets none)
+proc ::ot_hold2_call {mg n} {
+  repair_timing {*}$::ot_ms_hold_args -setup_margin $mg -max_buffer_percent 100 -verbose -max_iterations $n
+}
 proc ::ot_tt_chunk {mg extra n} {
   if {![catch {
   # CTS-MULTISCENE-R1 (COORD 11-29): the two-scene call uses the r1 options (last gasp on, buffer cap 100 %) so it does not give up TT setup
   # to repair FF hold; the TT-only call keeps its options
   set ot_opts [expr {[info exists ::ot_ms_hold_args] && [llength $::ot_ms_hold_args] ? {-max_buffer_percent 100} : {-skip_last_gasp}}]
+  if {[info exists ::ot_h2] && $::ot_h2} {
+    ::ot_hold2_call $mg $n
+  } else {
   repair_timing -setup -setup_margin $mg -repair_tns 100 {*}$ot_opts -verbose {*}$extra {*}[expr {[info exists ::ot_ms_hold_args] ? $::ot_ms_hold_args : {}}] -max_iterations $n
+  }
   } err]} { return }
   if {![string match "*RSZ-0074*" $err]} { error $err }
   puts "OT_TT_SETUP_REPAIR WARNING RSZ-0074 inside repair_timing ($err): keeping the DB reached so far, repairing the route / estimate"
@@ -438,7 +463,8 @@ proc ::ot_tt_chunk {mg extra n} {
     set ::ot_repair_abort 1
   }
 }
-proc ::ot_tt_measure {} { return [list [sta::worst_slack -max] [expr {[info exists ::ot_ms] && $::ot_ms ? [sta::worst_slack -min] : ""}]] }
+proc ::ot_tt_measure {} { if {[info exists ::ot_h2] && $::ot_h2} { return [list "" [sta::worst_slack -min]] }
+  return [list [sta::worst_slack -max] [expr {[info exists ::ot_ms] && $::ot_ms ? [sta::worst_slack -min] : ""}]] }
 # CTS-MULTISCENE: the FF hold half of the single repair call (empty = the TT-only call)
 set ::ot_ms_hold_args [expr {$ot_ms ? [list -hold -hold_margin $ot_ms_hm] : {}}]
 # FAM-KV-IOPC-R3 11-21 (KV-032 class, DPL-0033 at 5_3_fillcell): repair_timing resizes FIRM cells IN PLACE (SizeUpMove) and the
@@ -491,6 +517,7 @@ proc ::ot_firm_grown_refirm {cells} {
 lassign [ot_tt_wns before] w0 t0
 # CTS-MULTISCENE-R1: the two-scene session defaults to the r1 setup margin (20 ps) unless OT_TT_SETUP_MARGIN is set
 set mg [expr {$ot_ms ? 20 : 0}]; if {[info exists ::env(OT_TT_SETUP_MARGIN)] && $::env(OT_TT_SETUP_MARGIN) ne ""} { set mg $::env(OT_TT_SETUP_MARGIN) }
+if {$ot_h2} { set mg 0; set ot_tt_design 0; if {[info exists ::env(OT_HOLD2_SETUP_MARGIN)] && [string is double -strict $::env(OT_HOLD2_SETUP_MARGIN)]} { set mg $::env(OT_HOLD2_SETUP_MARGIN) } }
 set extra {}; if {[info exists ::env(OT_TT_SETUP_ARGS)]} { set extra $::env(OT_TT_SETUP_ARGS) }
 # KVT-LOOPSTRIP 12-01 (loop_strip.tcl): stranded repeater loops on failing paths (cells moved after their nets were buffered:
 # CTS hop-latch seats, DPL) are removed and re-buffered BEFORE the repair.  CTS stage only (placement RC; the GRT basis has guides).
@@ -569,6 +596,17 @@ if {[catch {ot_tt_wns after} ot_tt_r]} {
 }
 lassign $ot_tt_r w1 t1
 if {$ot_ms && ![catch {set ot_ms_h1 [sta::worst_slack -min]}]} { puts [format "OT_CTS_MULTISCENE after FF hold wns %.2f tns %.2f; TT setup wns %.2f" $ot_ms_h1 [sta::total_negative_slack -min] $w1] }
+if {$ot_h2} {
+  set ot_h2_wt 0.5; if {[info exists ::env(OT_HOLD2_SETUP_TOL_PS)] && [string is double -strict $::env(OT_HOLD2_SETUP_TOL_PS)]} { set ot_h2_wt $::env(OT_HOLD2_SETUP_TOL_PS) }
+  set ot_h2_tt 1.0; if {[info exists ::env(OT_HOLD2_TNS_TOL_PS)] && [string is double -strict $::env(OT_HOLD2_TNS_TOL_PS)]} { set ot_h2_tt $::env(OT_HOLD2_TNS_TOL_PS) }
+  puts [format "OT_HOLD2 hold wns %.2f -> %.2f tns %.2f; TT setup wns %.2f -> %.2f tns %.2f -> %.2f; +%d cells; setup_margin %g" $ot_ms_h0 [sta::worst_slack -min] [sta::total_negative_slack -min] $w0 $w1 $t0 $t1 [expr {[llength [get_cells *]] - $n0}] $mg]
+  if {$w1 < $w0 - $ot_h2_wt || $t1 < $t0 - $ot_h2_tt} {
+    puts [format "OT_HOLD2 REJECT: TT setup fell (wns %.2f -> %.2f, guard %.2f; tns %.2f -> %.2f, guard %.2f): no DB written" $w0 $w1 $ot_h2_wt $t0 $t1 $ot_h2_tt]
+    if {[info exists ::ot_grt_pg_replay_cleaned] == 0} { catch {ot_grt_pg_replay_end} }
+    exit 6
+  }
+  puts "OT_HOLD2 KEEP"
+}
 puts "OT_TT_SETUP_REPAIR cells [expr {[llength [get_cells *]] - $n0}] added; wns [format %.2f $w0] -> [format %.2f $w1] tns [format %.2f $t0] -> [format %.2f $t1]"
 set out $::env(ODB); if {[info exists ::env(OUT)] && $::env(OUT) ne ""} { set out $::env(OUT) }
 write_db $out

@@ -49,9 +49,22 @@ restore() {   # $1 keep | restore; nonzero when a copy back fails
 say() { echo "$1" | tee -a "$W/hold_after_tt.log"; }
 done_restore() { if restore restore; then say "OT_HOLD_AFTER_TT RESTORE $1: 5_1_grt.odb + GRT sidecars unchanged"; else say "OT_HOLD_AFTER_TT RESTORE-FAILED $1: copy back failed, pre-step DB in $W/*_pre_hat.odb + $S"; fi; }
 trap 'trap "" TERM INT HUP; done_restore "interrupted"; exit 0' TERM INT HUP
+TS=${OT_HOLD_TWOSCENE:-0}; grep -q '^export OT_HOLD_TWOSCENE = 1' "$W/config.mk" 2>/dev/null && TS=1
+if [ "$TS" = 1 ]; then
+  # TOOL-HOLD2 (knob OT_HOLD_TWOSCENE=1 in the env or config.mk, default off): ONE session with TT setup + FF hold scenes on the GRT parasitics (tt_setup_repair.tcl,
+  # hold-only repair, -setup_margin = the TT setup slack a hold buffer must leave: negative-setup paths get no buffer); the tcl rejects (exit 6,
+  # no DB) when TT setup wns / tns fall.  The old FF-only re-run below cannot see TT setup (t74 -182.60 -> -280.53).
+  rm -f "$R/route.guide.h2" "$G.h2"
+  OT_HOLD_TWOSCENE=1 OT_TT_SETUP_RC=grt OT_TT_SETUP_GUIDE="$R/route.guide.h2" OT_CTS_MULTISCENE_HOLD_MARGIN=$HM ODB="$G" OUT="$G.h2" \
+    openroad -exit "$W/tt_setup_repair.tcl" > "$W/hold_twoscene.log" 2>&1; rc=$?
+  grep -h 'OT_HOLD2' "$W/hold_twoscene.log" | tail -3 | tee -a "$W/hold_after_tt.log"
+  if [ $rc != 0 ] || [ ! -s "$G.h2" ]; then rm -f "$G.h2" "$R/route.guide.h2"; trap '' TERM INT HUP; done_restore "two-scene step rc $rc (hold_twoscene.log)"; exit 0; fi
+  mv -f "$G.h2" "$G"; [ ! -s "$R/route.guide.h2" ] || mv -f "$R/route.guide.h2" "$R/route.guide"
+else
 cp "$G" "$C"; rm -f "$G"
 OT_VCLK_CORNER=ff $MF grt CORNER=BC CORNERS=bc HOLD_SLACK_MARGIN=$HM > "$W/hold_after_tt_grt.log" 2>&1; rc=$?
 if [ $rc != 0 ] || [ ! -s "$G" ]; then trap '' TERM INT HUP; done_restore "grt step rc $rc (hold_after_tt_grt.log)"; exit 0; fi
+fi
 if ! measure "$G" after; then trap '' TERM INT HUP; done_restore "measure failed after the step"; exit 0; fi
 KL=$(python3 -I "$W/hold_after_tt_keep.py" "$W/hat_before.txt" "$W/hat_after.txt" "${OT_HOLD_AFTER_TT_SETUP_TOL_PS:-0.5}"); k=$?
 trap '' TERM INT HUP

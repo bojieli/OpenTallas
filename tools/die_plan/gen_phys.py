@@ -9844,6 +9844,8 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
     cfg += _pregrt_ff_hold.config_lines(t)
     if hold_ff_margin is not None and _hold_after_tt_on() and os.environ.get("OT_TT_SETUP_REPAIR", "").strip() in ("grt", "both"):
         cfg.append("export OT_HOLD_AFTER_TT = 1")       # HOLD-AFTER-TT: run_kit.sh runs hold_after_tt.sh after the GRT TT setup repair
+        if os.environ.get("OT_HOLD_TWOSCENE", "").strip() == "1":
+            cfg.append("export OT_HOLD_TWOSCENE = 1")   # TOOL-HOLD2 (default off): hold_after_tt.sh runs the two-scene TT-setup + FF-hold repair on GRT RC
     if hold_ff_margin is not None:
         cfg += _HMF.config_lines(_fam, pregrt=_pregrt_ff_hold.enabled(t))     # HOLD-MARGIN-FAMILY: evidence + pre-route r2r target + setup guard
     cfg += tap_chain_affinity_exports(t)
