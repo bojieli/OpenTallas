@@ -470,14 +470,14 @@ def test_failed_iteration_leaves_the_earlier_records_in_force(kit, src):
 
 # ---------------------------------------------------------------- default-on switch for QC (prepared off)
 def test_auto_qc_switch(monkeypatch):
-    assert N.AUTO_QC_DEFAULT == "0"                                    # off today: the flip is this one line
-    for env, die, want in [({}, "QC", None), ({"OT_NETPIPE_AUTO_QC": "1"}, "QC", "1"), ({"OT_NETPIPE_AUTO_QC": "1"}, "qwen_compute", "1"),
+    assert N.AUTO_QC_DEFAULT == "1"                                    # on for QC since 12-04 (routed gain on cbn_q00__cl622f65d2)
+    for env, die, want in [({}, "QC", "1"), ({"OT_NETPIPE_AUTO_QC": "1"}, "QC", "1"), ({"OT_NETPIPE_AUTO_QC": "1"}, "qwen_compute", "1"),
                            ({"OT_NETPIPE_AUTO_QC": "1"}, "KV", None), ({"OT_NETPIPE_AUTO_QC": "1"}, "S81", None),
                            ({"OT_NETPIPE_AUTO_QC": "1", "OT_NETPIPE": "0"}, "QC", "0"),
                            ({"OT_NETPIPE_AUTO_QC": "0"}, "QC", None), ({"OT_NETPIPE": "pre"}, "KV", "pre")]:
         assert N.auto_env(env, die).get("OT_NETPIPE") == want, (env, die)
-    monkeypatch.setattr(N, "AUTO_QC_DEFAULT", "1")                     # the flipped state
-    assert N.auto_env({}, "QC")["OT_NETPIPE"] == "1" and "OT_NETPIPE" not in N.auto_env({}, "HEAD")
+    monkeypatch.setattr(N, "AUTO_QC_DEFAULT", "0")                     # the off state
+    assert "OT_NETPIPE" not in N.auto_env({}, "QC") and N.auto_env({"OT_NETPIPE_AUTO_QC": "1"}, "QC")["OT_NETPIPE"] == "1" and "OT_NETPIPE" not in N.auto_env({}, "HEAD")
     assert "OT_NETPIPE" not in N.auto_env({"OT_NETPIPE_AUTO_QC": "0"}, "QC")        # env forces off
     assert N.auto_env({"OT_NETPIPE": "0"}, "QC")["OT_NETPIPE"] == "0"
 
@@ -487,7 +487,7 @@ def test_auto_qc_installs_post_mode_without_prior_fail(tmp_path, src):
     (out / "typ").mkdir(parents=True)
     (out / "run_kit.sh").write_text(run_kit_text())
     before = tree(out)
-    N.install_generated(out, [out / "typ"], N.auto_env({}, "QC"), src)          # switch off: identical
+    N.install_generated(out, [out / "typ"], N.auto_env({"OT_NETPIPE_AUTO_QC": "0"}, "QC"), src)          # switch off: identical
     assert tree(out) == before
     N.install_generated(out, [out / "typ"], N.auto_env({"OT_NETPIPE_AUTO_QC": "1"}, "KV"), src)
     assert tree(out) == before

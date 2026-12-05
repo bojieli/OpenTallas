@@ -149,9 +149,9 @@ def install(kit, conf, src=HERE):
 
 
 # DEFAULT-ON FOR QC (COORD+OWNER 12-04, prepared OFF).  THE FLIP: change this ONE line to  AUTO_QC_DEFAULT = "1"
-# (after PROOF shows a routed result on cbn_q00__cl622f65d2).  OT_NETPIPE_AUTO_QC=0|1 in the gen env overrides it either way;
+# FLIPPED ON 12-04: PROOF cbn_q00__cl622f65d2 routed GRT TT WNS -250.08 -> -46.44, TNS -22273 -> -310, <-42ps 105 -> 2 (np rc=0, base rc=6). Equivalence PENDING.  OT_NETPIPE_AUTO_QC=0|1 in the gen env overrides it either way;
 # OT_NETPIPE=0 forces off; an explicit OT_NETPIPE=1|pre wins on any die.  Only die QC; every other die stays off.
-AUTO_QC_DEFAULT = "0"
+AUTO_QC_DEFAULT = "1"
 QC_DIES = ("QC", "qwen_compute")
 
 
