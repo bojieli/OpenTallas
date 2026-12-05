@@ -1,0 +1,1 @@
+- 2026-12-05 12:38 PST DONE [CODEX-AN] ot-run oth-ubuntu-3486543-1796502793 on civil-redfish: rc=0 after 295 s, ended 20:38:02, log /srv/opentallas-scratch2/claude/CODEX-AN/replay-launch.log, cmd: --hosts epyc10 --no-spill --mem 16 --threads 4 --dir /srv/opentallas-scratch2/claude/CODEX-AN -- bash scripts/replay.sh
