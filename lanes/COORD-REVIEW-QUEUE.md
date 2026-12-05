@@ -66845,3 +66845,4 @@ FAILED [AUTOPILOT 399b829884ce] 2026-12-05 07:41:17 PST AUTOPILOT -> KIT-WAVE-12
   - epyc8 pid 2038860 190 h lane QC-R3-STA (last post 184 h ago): bash -c while [ ! -f /srv/opentallas-scratch2/claude/QC-R3-STA/wt3/AGENTS.md ]; do sleep 15; done; tail -2 /sr
   - epyc8 pid 2753988 190 h lane kv-int-r3 (last post 86 h ago): bash -c until grep -q "ot-run: RAN\|NOT RUN" /srv/opentallas-scratch2/claude/kv-int-r3/hub/build_r23.otrun.log
   - epyc8 pid 2773202 190 h lane kv-int-r3 (last post 86 h ago): bash -c until grep -q "ot-run: RAN\|NOT RUN" /srv/opentallas-scratch2/claude/kv-int-r3/hub/build_r23.otrun.log
+- 2026-12-05 08:17 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 5d91c6065e81: RuntimeError: /srv/opentallas-scratch2/claude/rt: 88 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
