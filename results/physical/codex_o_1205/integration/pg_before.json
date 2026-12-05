@@ -1,0 +1,64 @@
+{
+ "schema": "opentallas.pg_macro_reach.v1",
+ "verdict": "STOP",
+ "macros": 71,
+ "macros_unconnected": 2,
+ "pin_shapes": 7508,
+ "unconnected_pin_shapes": 228,
+ "unconnected": [
+  {
+   "inst": "u_bound.u_u_e13e.u_view",
+   "master": "ot_s81_bfwing__t1",
+   "pin": "VDD",
+   "net": "VDD",
+   "pin_shapes": 57,
+   "unconnected": 57
+  },
+  {
+   "inst": "u_bound.u_u_e13w.u_view",
+   "master": "ot_s81_bfwing__t1",
+   "pin": "VDD",
+   "net": "VDD",
+   "pin_shapes": 57,
+   "unconnected": 57
+  },
+  {
+   "inst": "u_bound.u_u_e13e.u_view",
+   "master": "ot_s81_bfwing__t1",
+   "pin": "VSS",
+   "net": "VSS",
+   "pin_shapes": 57,
+   "unconnected": 57
+  },
+  {
+   "inst": "u_bound.u_u_e13w.u_view",
+   "master": "ot_s81_bfwing__t1",
+   "pin": "VSS",
+   "net": "VSS",
+   "pin_shapes": 57,
+   "unconnected": 57
+  }
+ ],
+ "nets": {
+  "VDD": {
+   "special_wires": 396227,
+   "special_vias": 1273106,
+   "terminal_boxes": 289,
+   "macro_pin_shapes": 3764,
+   "components": 3,
+   "islands_with_own_terminal": 0,
+   "floating_pieces_without_macro_pin": 0
+  },
+  "VSS": {
+   "special_wires": 395593,
+   "special_vias": 1271329,
+   "terminal_boxes": 290,
+   "macro_pin_shapes": 3744,
+   "components": 3,
+   "islands_with_own_terminal": 0,
+   "floating_pieces_without_macro_pin": 0
+  }
+ },
+ "notes": [],
+ "stage": "floorplan"
+}

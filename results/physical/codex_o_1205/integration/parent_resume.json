@@ -1,0 +1,15 @@
+{
+  "start": "place",
+  "reused_steps": [
+    "synth",
+    "floorplan"
+  ],
+  "source": {
+    "host": "epyc8",
+    "kit": "/dev/shm/CODEX-O/parent/col_h9_r2__t1__clce45cab5__pvdc7d4221"
+  },
+  "checkpoint": "/dev/shm/CODEX-O/pg/connected.odb",
+  "checkpoint_sha256": "a9cf9f2162f3c35cdd9e289b679a661a416dcfa90e55925cb5aa40735a7b5a37",
+  "floorplan_pg_verdict": "PASS",
+  "arm": "io_e post-CTS physical launch buffer; physical-clock armC timing views"
+}

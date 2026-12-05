@@ -1,0 +1,4 @@
+tt 8090 1618 Counter({'clk_c2': 1618})
+Counter({'hold_rising': 0, 'setup_rising': 0, 'rising_edge': 0})
+ff 8090 1618 Counter({'clk_c2': 1618})
+Counter({'hold_rising': 0, 'setup_rising': 0, 'rising_edge': 0})
