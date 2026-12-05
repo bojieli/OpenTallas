@@ -1,0 +1,9 @@
+wing_reference	advance_ps	ff_whole_hold_ps	ff_violating_endpoints	ff_input_only_hold_ps	tt_setup_ps
+native	0	11.01	0		301.63
+native	290	-251.36	608		77.88
+legacy_pin_sample	0	-309.50	777		43.27
+legacy_pin_sample	290	-309.50	1321		43.27
+bound_ff_202.5	0	11.009	0	24.363	
+bound_ff_202.5	290	-244.651	608	314.363	
+current_min_tree	0	-12.846	81	-12.846	
+current_min_tree	290	-244.651	625	-12.846	
