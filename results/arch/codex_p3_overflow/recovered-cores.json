@@ -1,0 +1,73 @@
+{
+  "dsfd_node_LLfd": {
+    "host_path": "/dev/shm/CODEX-X/before-repair/original-cores/dsfd_node_LLfd_d85/eco_d85/i1/run/results/asap7/kl_dsfd_node_LLfd_d85/base/6_final.odb",
+    "odb_sha256": "6e611fdfc18b0b2d85410e845e27e1811b00451ae4d9a00584526eeba0966777",
+    "lef_sha256": "b6405c298205070be484d57bb1c4e25b92d375f31edfcf061646e854132153d1",
+    "evidence": "epyc8 signed_1111 odb.sha",
+    "layout_sha256": "6e611fdfc18b0b2d85410e845e27e1811b00451ae4d9a00584526eeba0966777"
+  },
+  "dsfd_node_LLfu": {
+    "host_path": "/dev/shm/CODEX-X/before-repair/original-cores/dsfd_node_LLfu_d85/eco_d85/i1/run/results/asap7/kl_dsfd_node_LLfu_d85/base/6_final.odb",
+    "odb_sha256": "8484e2f66fe786054fde7c97eeaaee035812da3709fa167e9a8d35f2227482f6",
+    "lef_sha256": "b84636b8bab94cd98341c52d1edd0fe1e96e5957f717376256507897a8e637bf",
+    "evidence": "epyc8 signed_1111 odb.sha",
+    "layout_sha256": "8484e2f66fe786054fde7c97eeaaee035812da3709fa167e9a8d35f2227482f6"
+  },
+  "dsfd_node_NNfu": {
+    "host_path": "/dev/shm/CODEX-X/before-repair/original-cores/dsfd_node_NNfu/6_final.odb",
+    "odb_sha256": "6a9459a0a974c0fb6d2b84da589efd42041cecf8121bb1ad528efdec566a2eed",
+    "lef_sha256": "f4e0985f2836bdafb992d3954e6424b87fdd97dbdbdedd8d9c62d8667e0851de",
+    "evidence": "epyc10 REDESIGN-COL original pre-ECO export and signed record 3e50533987",
+    "layout_sha256": "6a9459a0a974c0fb6d2b84da589efd42041cecf8121bb1ad528efdec566a2eed"
+  },
+  "ot_v41_bf16_half": {
+    "host_path": "/srv/opentallas-scratch2/claude/COREGDS-PACK/odb/ot_v41_bf16_half.odb",
+    "odb_sha256": "3f6755b8bc626a24ec5ce3cf7a1c7572dfb9f24160d63e86d5b565c4a9d4aa37",
+    "lef_sha256": "ee99b0590ce67acfe1a3d046bac34c1beb5a04dc42c33396341ab8e2bc7f2464",
+    "evidence": "bf_col3_1104/ot_v41_bf16_half/PROVENANCE.json routed_db_sha256",
+    "layout_sha256": "3f6755b8bc626a24ec5ce3cf7a1c7572dfb9f24160d63e86d5b565c4a9d4aa37"
+  },
+  "ot_s81_cfg7_seq_bfp": {
+    "host_path": "/srv/opentallas-scratch2/claude/count-archive-2/s81views_v20261110/x/ot_s81_cfg7_seq_bfp/xbase/6_final.odb",
+    "odb_sha256": "ba6f142adeaaa0e64e5348c8551aefbe4ecfdd51600d1c3e93ae00736ba2bfa1",
+    "lef_sha256": "4af60998fc5e3300934846f92e1d3202b68ac72709abb229bb6f74b309ec2601",
+    "evidence": "T31 published exact abstract from the signed export. Signed records identify the same retained export ODB.",
+    "layout_sha256": "ba6f142adeaaa0e64e5348c8551aefbe4ecfdd51600d1c3e93ae00736ba2bfa1"
+  },
+  "ot_s81_sstn_payload536": {
+    "host_path": "/srv/opentallas-scratch2/claude/counted/s81/ot_s81_sstn_payload536/kit_e1027/run/results/asap7/kl_ot_s81_sstn_payload536_r2/base/6_final.odb",
+    "odb_sha256": "4508bc7cafa28ae278bef594493cf29aeee9f196771d4e31e1a3870cab88e679",
+    "lef_sha256": "5c14147f7d851126987c5a03532880a00070159f6655ad7b49b8b49aaff78381",
+    "evidence": "retained kit_e1027 original signoff hash 76c828cf5b32 and signed-store record 143e8a50bf for this ODB",
+    "layout_sha256": "4508bc7cafa28ae278bef594493cf29aeee9f196771d4e31e1a3870cab88e679"
+  },
+  "dsfd_rstg": {
+    "host_path": "/dev/shm/CODEX-X/before-repair/original-cores/shared-streams/dsfd_rstg__9c458cd0efdb.gds",
+    "layout_sha256": "1998d5a3d8140ed2b78991755c2ba5091cc4e90f28c8787e7183fecd10c39feb",
+    "lef_sha256": "9c458cd0efdb8dee1215855023866a932a82952aba9da49b7c3c1e96be272a2e",
+    "empty_cells": [],
+    "evidence": "/dev/shm/CODEX-AA/gds/dsfd_rstg__9c458cd0efdb.gds.json",
+    "source_stage": "5_route.odb",
+    "source_db_sha256": "eda8433f96c79422c8f130fa44d94776523a87abba72ba72a54ebd212581ccc1"
+  },
+  "ot_v41_rom_elem_q_qxpq_w10_gb_he": {
+    "host_path": "/dev/shm/CODEX-X/before-repair/original-cores/shared-streams/ot_v41_rom_elem_q_qxpq_w10_gb_he__2b6de51c97b5.gds",
+    "layout_sha256": "e3ca569fc59cf513726b2303739496a23ee4f1fd0b01f342d15ae507d81d1472",
+    "lef_sha256": "2b6de51c97b5f915c861950b0d207ad9a4eb28b16259b4ec0667154ab15e09a7",
+    "empty_cells": [
+      "ot_rom_4096x274_m8"
+    ],
+    "evidence": "/dev/shm/CODEX-AA/gds/rom_halves/ot_v41_rom_elem_q_qxpq_w10_gb_he__2b6de51c97b5.gds.json",
+    "source_stage": "6_final.def"
+  },
+  "ot_v41_rom_elem_q_qxpq_w10_gb_hw": {
+    "host_path": "/dev/shm/CODEX-X/before-repair/original-cores/shared-streams/ot_v41_rom_elem_q_qxpq_w10_gb_hw__996bfbfe9fcf.gds",
+    "layout_sha256": "45db24cfca0830775ce778ce8b1015ba3c1c3b489cbf311f10915be04984ee5f",
+    "lef_sha256": "996bfbfe9fcf3e5187858478efb7972b1e00c4e75ee66107dfdca6c54a52b3b6",
+    "empty_cells": [
+      "ot_rom_4096x274_m8"
+    ],
+    "evidence": "/dev/shm/CODEX-AA/gds/rom_halves/ot_v41_rom_elem_q_qxpq_w10_gb_hw__996bfbfe9fcf.gds.json",
+    "source_stage": "6_final.def"
+  }
+}

@@ -1,0 +1,92 @@
+[
+  {
+    "master": "dsfd_bf_front_roots",
+    "lef_sha256": "70aaf97be0cebc8b1a78acfe94ac364e2791a00212612f44d9190d955412667a",
+    "layout": "/srv/opentallas-scratch2/claude/COREGDS-PACK/dsfd_bf_front_roots__70aaf97be0ce.gds"
+  },
+  {
+    "master": "dsfd_cfifo_crs4",
+    "lef_sha256": "61a548a2c002e317f6785e94aa559c18d7a4e06dc928fc0f8e4009191d6e0a26",
+    "layout": "sign-kit/macros/dsfd_cfifo_crs4.gds"
+  },
+  {
+    "master": "dsfd_node_LLfd",
+    "lef_sha256": "b6405c298205070be484d57bb1c4e25b92d375f31edfcf061646e854132153d1",
+    "layout": "/dev/shm/CODEX-X/before-repair/original-cores/dsfd_node_LLfd_d85/eco_d85/i1/run/results/asap7/kl_dsfd_node_LLfd_d85/base/6_final.odb"
+  },
+  {
+    "master": "dsfd_node_LLfu",
+    "lef_sha256": "b84636b8bab94cd98341c52d1edd0fe1e96e5957f717376256507897a8e637bf",
+    "layout": "/dev/shm/CODEX-X/before-repair/original-cores/dsfd_node_LLfu_d85/eco_d85/i1/run/results/asap7/kl_dsfd_node_LLfu_d85/base/6_final.odb"
+  },
+  {
+    "master": "dsfd_node_NNfd",
+    "lef_sha256": "1b30415d940a3de6a71888b2a6e02d5fd410efb20283798745a998067322034b",
+    "layout": "sign-kit/macros/dsfd_node_NNfd.gds"
+  },
+  {
+    "master": "dsfd_node_NNfu",
+    "lef_sha256": "f4e0985f2836bdafb992d3954e6424b87fdd97dbdbdedd8d9c62d8667e0851de",
+    "layout": "/dev/shm/CODEX-X/before-repair/original-cores/dsfd_node_NNfu/6_final.odb"
+  },
+  {
+    "master": "dsfd_qbank_N",
+    "lef_sha256": "fccc8da5995b9f51ec9cc8e9a852d325539221b7cb960932401f8bf037e8cf78",
+    "layout": "sign-kit/macros/dsfd_qbank_N.gds"
+  },
+  {
+    "master": "dsfd_qbank_S",
+    "lef_sha256": "31134d920412b76acd31f36b6195237e6667d5bec854621b5dc32043a37c7035",
+    "layout": "/srv/opentallas-scratch2/claude/COREGDS-PACK/dsfd_qbank_S__31134d920412.gds"
+  },
+  {
+    "master": "dsfd_rstg",
+    "lef_sha256": "9c458cd0efdb8dee1215855023866a932a82952aba9da49b7c3c1e96be272a2e",
+    "layout": "/dev/shm/CODEX-X/before-repair/original-cores/shared-streams/dsfd_rstg__9c458cd0efdb.gds"
+  },
+  {
+    "master": "ot_rom_4096x72_m8",
+    "lef_sha256": "894c15540462d7b5e015f7e9df654f6436b483e7744eaa84dcfcfdac01bb9f05",
+    "layout": null
+  },
+  {
+    "master": "ot_s81_cfg7_seq",
+    "lef_sha256": "4235896435c191d3f2152fd75ce65c898fb257e29ab42e97f06e3a9f3da61508",
+    "layout": "sign-kit/macros/ot_s81_cfg7_seq.gds"
+  },
+  {
+    "master": "ot_s81_cfg7_seq_bfp",
+    "lef_sha256": "4af60998fc5e3300934846f92e1d3202b68ac72709abb229bb6f74b309ec2601",
+    "layout": "/srv/opentallas-scratch2/claude/count-archive-2/s81views_v20261110/x/ot_s81_cfg7_seq_bfp/xbase/6_final.odb"
+  },
+  {
+    "master": "ot_s81_sstn_base566",
+    "lef_sha256": "091bcfe9944d63f178f77460fc1757158de7fdf0dc083ba7a4e28bce0e2f40d9",
+    "layout": "sign-kit/macros/ot_s81_sstn_base566.gds"
+  },
+  {
+    "master": "ot_s81_sstn_payload536",
+    "lef_sha256": "5c14147f7d851126987c5a03532880a00070159f6655ad7b49b8b49aaff78381",
+    "layout": "/srv/opentallas-scratch2/claude/counted/s81/ot_s81_sstn_payload536/kit_e1027/run/results/asap7/kl_ot_s81_sstn_payload536_r2/base/6_final.odb"
+  },
+  {
+    "master": "ot_v41_bf16_half",
+    "lef_sha256": "ee99b0590ce67acfe1a3d046bac34c1beb5a04dc42c33396341ab8e2bc7f2464",
+    "layout": "/srv/opentallas-scratch2/claude/COREGDS-PACK/odb/ot_v41_bf16_half.odb"
+  },
+  {
+    "master": "ot_v41_bf_col3_c",
+    "lef_sha256": "636e126ac57e00112d8a867f4e6c23108886951c49bb724e0032d7faa044f28b",
+    "layout": "sign-kit/macros/ot_v41_bf_col3_c.gds"
+  },
+  {
+    "master": "ot_v41_rom_elem_q_qxpq_w10_gb_he",
+    "lef_sha256": "2b6de51c97b5f915c861950b0d207ad9a4eb28b16259b4ec0667154ab15e09a7",
+    "layout": "/dev/shm/CODEX-X/before-repair/original-cores/shared-streams/ot_v41_rom_elem_q_qxpq_w10_gb_he__2b6de51c97b5.gds"
+  },
+  {
+    "master": "ot_v41_rom_elem_q_qxpq_w10_gb_hw",
+    "lef_sha256": "996bfbfe9fcf3e5187858478efb7972b1e00c4e75ee66107dfdca6c54a52b3b6",
+    "layout": "/dev/shm/CODEX-X/before-repair/original-cores/shared-streams/ot_v41_rom_elem_q_qxpq_w10_gb_hw__996bfbfe9fcf.gds"
+  }
+]
