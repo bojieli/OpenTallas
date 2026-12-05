@@ -23,7 +23,9 @@ r=json.load(open(sys.argv[1]))
 link=r['d2d_link']
 if sys.argv[2]=='matched':
     assert r['rec']['verdict']=='PASS' and link['ok']
-    assert link['epb']==13 and link['kv_minus_compute_master_cal_start']==[[-10,361]]
+    # MCS traces admission and token-segment starts only (m_sg asserted).
+    assert link['epb']==13 and link['kv_minus_compute_master_cal_start']==[[-10,12]]
+    assert link['c_sent']==link['k_got'] and link['k_sent']==link['c_got']
 else:
     assert r['rec']['bench_verdict']=='FAIL' and link['master_faults']
     if sys.argv[2]=='wrong-period':

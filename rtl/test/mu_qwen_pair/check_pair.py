@@ -27,12 +27,40 @@ def set_record(rec):
 
 def audit(man):
     """-> list of override findings of a rec-mode manifest; empty = nothing overrides the bound constants"""
+    sys.path.insert(0, str(ROOT / 'tools/mem_compiler'))
+    import kv_dcal_profile
+    import rom_gen
+    from qwen_static_schedule.xdie_period_check import parse_image
+
     out = list(man.get('overrides', []))
     if man.get('mode') != 'rec': out.append('not a rec-mode run')
     for x in man['inputs'] + man['sources']:
         p = ROOT / x['path']
         if not x['committed']: out.append('input not a committed, clean repository file: ' + x['path'])
         elif hashlib.sha256(p.read_bytes()).hexdigest() != x['sha256']: out.append('input changed since the run: ' + x['path'])
+    image = (ROOT / man['record'] / 'd2d_cal_image.svh').read_text()
+    if parse_image((ROOT / man['compute_include']['path']).read_text()) != parse_image(image):
+        out.append('compute sequencer constants differ from the pair record')
+    # Check the ROM actually passed to Verilator, including every START word.
+    # The adjacent profile JSON describes an intended personalisation.
+    expected = kv_dcal_profile.pack_profile(kv_dcal_profile.extract_sv(image))
+    rows = [int(word, 16) for word in (ROOT / man['kv_rom']['path']).read_text().split()]
+    spec = rom_gen.RomSpec(kv_dcal_profile.NAME, 64, 32, 2)
+    if len(rows) != spec.rows or any(row < 0 or row.bit_length() > spec.cols for row in rows):
+        out.append('KV profile via map has invalid dimensions')
+    else:
+        actual = rom_gen.read_back(spec, rows)
+        changed = [i for i, (a, b) in enumerate(zip(actual, expected)) if a != b]
+        if changed:
+            out.append(f'KV profile ROM words differ from the pair record at addresses {changed}')
+
+    params = parse_image(image)
+    tx, rx = (params['D2D_CAL_K_' + side + '_IMG'] for side in ('TX', 'RX'))
+    words = [(bits >> (32 * i)) & 0xffffffff for i in range(32) for bits in (tx, rx)]
+    words.extend(params['D2D_CAL_K_' + side + '_SEG2'] for side in ('TX', 'RX'))
+    target = ROOT / man['kv_record'] / 'target11.hex'
+    if [int(word, 16) for word in target.read_text().split()] != words:
+        out.append('KV target 11 boot words differ from the compute pair record')
     if man['verilator_G'] != dict(NU=4, OPSEG=1): out.append('verilator -G beyond NU 4 OPSEG 1')
     if man['defines'] != ['+define+MU_PAIR_KBOUND', '+define+MU_PAIR_LINK']:
         out.append('unexpected define set (rec mode needs the linked vehicle)')
@@ -266,7 +294,10 @@ if __name__ == '__main__':
     ap = argparse.ArgumentParser()
     ap.add_argument('--log', required=True); ap.add_argument('--calib'); ap.add_argument('--out'); ap.add_argument('--frames', type=int, default=2)
     ap.add_argument('--manifest', help='rec mode: audit for overrides, take record / frame from it, write a verdict')
+    ap.add_argument('--require-pass', action='store_true', help='exit nonzero unless the audited record passes')
     a = ap.parse_args()
+    if a.require_pass and not a.manifest:
+        ap.error('--require-pass needs --manifest')
     man = json.loads(Path(a.manifest).read_text()) if a.manifest else None
     if man: set_record(ROOT / man['record'])
     cal = json.loads(Path(a.calib).read_text())['calib'] if a.calib else None
@@ -293,3 +324,5 @@ if __name__ == '__main__':
     print(s)
     if man: print('REC VERDICT', r['rec']['verdict'], 'bench', r['rec']['bench_verdict'], 'user0', r['rec']['user0_served'], '/',
                   r['rec']['user0_ops'], 'link', 'OK' if r['d2d_link']['ok'] else r['d2d_link']['why'])
+    if a.require_pass and r['rec']['verdict'] != 'PASS':
+        sys.exit(1)
