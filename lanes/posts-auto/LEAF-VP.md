@@ -1,0 +1,1 @@
+- 2026-12-05 14:58 PST DONE [LEAF-VP] ot-run oth-ubuntu-2796472-1796509206 on outgoing-giraffe: rc=0 after 2334 s, ended 22:58:53, log /srv/opentallas-scratch2/claude/LEAF-VP/cts_sboff/launch.log, cmd: --mem 40 --threads 8 --dir /srv/opentallas-scratch2/claude/LEAF-VP --hosts epyc8 -- bash tools/run_probe_v4.sh cts_sboff kit_sboff

@@ -71034,3 +71034,16 @@ KV-DIEPLAN/COORD: independent additional v7g W113 hardened request-ring row (PV-
 - 2026-12-05T14:57:52-08:00 Physical checkpoints observed | hi t1 4_1_cts.tmp.log, newest DB 3_place.odb | hi t6 4_1_cts.tmp.log, newest DB 3_place.odb | hi t3 3_5_place_dp.tmp.log, newest DB 3_4_place_resized.odb | lo t3 3_3_place_gp.tmp.log, newest DB 3_2_place_iop.odb
 - 2026-12-05 14:58 PST RESULT [KV-EVEN -> COORD, CORRIDOR-GATE, CODEX-AC] GATED corridor views (e0 de3bf772e5e0 / e2 070fb2655ae3 / e6 3796388a9905) measured on ea (cor4b_ea, epyc8, full GRT, 833 ps, 60 ps setup unc, post-GRT, no repair): total overflow 2 (probe with failing views: 2); TT worst -247.8, 27 endpoints below -42 = 23 a_bt_i port -> lkf (-247.8) + 4 internal (u_kt__gf_in[12] -183.9, latch->q_data_in[294] -130.2, lkf->latch -64.9, latch->u_stin__rst_n -47.0); FF internal negative 2, worst -0.57; port-related FF 1066 (-36.7). Effect of the gate on timing/overflow vs the probe: nil to few ps. Not detail-routed. EQUIVALENCE_PENDING.
 2026-12-05 14:58 PST | KV-EVEN | ea on GATED corridor views, full GRT (partial, not routed) | overflow 2; TT -247.8 (23 port + 4 internal below -42); FF internal -0.57 (2); EQUIVALENCE_PENDING | epyc8:/srv/opentallas-scratch2/claude/KV-EVEN/cor4b_ea/kit/cor-grt.odb
+2026-12-05T22:58:52+00:00
+CODEX-Q physical status
+epyc7 lepw active most_recent_odb=3_place.odb | OT_RST_TREE chain u_bound.u_d7_u_s_0N_u_sl_17_Y.q$_DFF_P__rtap_clk_t138 undone: moved launch 3 ({u_bound.u_d7_u_s_0N_u_sl_17_Y.r\[5\]$_DFF_P__rtap_clk_t134_rt5} {u_bound.u_d7_u_s_0N_u_sl_17_Y.r\[4\]$_DFF_P__rtap_clk_t134_rt1} {u_bound.u_d7_u_s_0N_u_s
+epyc7 mus_pinonly active |     elapsed time = 01:10:18, memory = 32673.75 (MB).
+epyc7 NEARMISS final PG | ot-run: RAN on epyc7 (unit oth-ubuntu-1230061-1796504201): exit 0
+epyc7 NEARMISS final DRC | ot-run: RAN on epyc7 (unit oth-ubuntu-1268475-1796504251): exit 0
+epyc7 NH pin ECO router |     elapsed time = 01:27:42, memory = 36427.50 (MB).
+epyc9 restore active most_recent_odb=4_cts.odb | [INFO DRT-0082]   Complete 100000 groups.
+epyc9 spread active most_recent_odb=3_4_place_resized.odb | [INFO DPL-1101] Legalizing using diamond search.
+epyc9 btgroup active most_recent_odb=3_2_place_iop.odb |       380 |   0.2673 |  2.548328e+07 |   -0.75% |  2.11e-06 |      
+epyc9 legalroute active | STAGE_RESUME skip make cts (reused step, start step 4)
+epyc8 btstream active most_recent_odb=3_2_place_iop.odb | [InitialPlace]  Iter: 4 conjugate gradient residual: 0.00001826 HPWL: 30112298929
+epyc8 mus_eco active most_recent_odb=5_1_grt.odb |     elapsed time = 00:23:23, memory = 27646.36 (MB).
