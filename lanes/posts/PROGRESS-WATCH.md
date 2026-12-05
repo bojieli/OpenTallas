@@ -1023,3 +1023,4 @@
 - 2026-12-05 03:15 PST ALERT NO-PROGRESS qwen_kvsys: 50 candidate rows before launch checks, 0 KIT-WAVE LAUNCH for 1143 min (last 08:12) and 0 private-spec launches for 60 min (last 19:00 ot-run VIS-REOWN kv3_pve); 2 hold(s): 0 without eta, 2 overdue; NO-LAUNCH x8
 - 2026-12-05 03:25 PST ALERT STUCK-STATE s81: 71 current-plan row(s) CANCELLED/SUPERSEDED with no successor for 60+ min (e.g. col_h10_r1__t1__cl95b37463__pv799da6f8, 2026-12-04 05:37)
 - 2026-12-05 03:36 PST ALERT SELF-STOP s81: 1 job(s) stopped by the wave 28 s after its own REAP-REVIVE (latest col_h10_r0_p4__t1__pvd11cc58b@1 at 02:44:58: superseded by attempt 4 of the same item (further progress))
+- 2026-12-05 03:36 PST ALERT NO-ADVANCE qwen_compute: 2 item(s) with 2+ attempts in 6 h ending on the same failing stage with an unchanged input digest (sle_su_c x2@gen_lint, slw_su_c__cl92142dac x2@gen_lint)
