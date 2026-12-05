@@ -1521,3 +1521,7 @@
   NO-PROGRESS intel2 svc_hi_dsdv_svc_rs__t6 3_5_place_dp stage 70.6 h job 73.7 h: no new meaningful log line for 70.6 h; last: [INFO DPL-1101] Legalizing using diamond search.
   NO-PROGRESS epyc9 s81_c085 drt stage 67.3 h job 67.3 h: no new meaningful log line for 14.2 h; last: elapsed time = 62:18:16, memory = 116649.23 (MB).
   NO-PROGRESS epyc8 native59 signoff stage 6.3 h job 6.3 h: no new meaningful log line for 6.3 h; last: SIGNOFF dp_native59: SIGNED [minimal profile, legacy NOT SIGNED, achieved period 842.58 ps] | TT set
+- 2026-12-04 16:22 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-04 16:22 PST: 155 running jobs, PROGRESSING 140, PLATEAU 7, SLOW 5, NO-PROGRESS 3 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS intel2 svc_hi_dsdv_svc_rs__t1 3_5_place_dp stage 72.4 h job 74.9 h: no new meaningful log line for 72.4 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS intel2 svc_hi_dsdv_svc_rs__t6 3_5_place_dp stage 71.6 h job 74.7 h: no new meaningful log line for 71.6 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc9 s81_c085 drt stage 68.3 h job 68.3 h: no new meaningful log line for 15.2 h; last: elapsed time = 62:18:16, memory = 116649.23 (MB).
