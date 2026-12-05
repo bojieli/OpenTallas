@@ -711,6 +711,10 @@ class Job:
         """t_q0: the CFG word's cycle (own row ready), t_q: q_rope done, t_exp: P (exp) ready -- all at the q pins.
         Returns {frame: first word cycle} and the job's derived cycles."""
         T = self.T
+        tree = getattr(self, 'role_tree', None)
+        extra = tree['compiler']['excess'] if tree else dict(p_frame=0, pv_pin=0, score_tap=0)
+        p_arr = P_ARR + extra['p_frame']
+        pv_lat = PV_LAT + extra['pv_pin']
         if self.timing_profile.startswith('closing_allq') and not ((T == 128 or self.compressed) and self.allq and self.so and PPATH):
             raise ValueError('closing_allq timing requires the H16/D512 ALLQ+SMT on-die-P programme (T128, or T128+nsel '
                              'compressed with the T-scaled PIO)')
@@ -730,9 +734,9 @@ class Job:
                     # on-die P: PIO after the SM's last e row (measured), the PV frame reaches the owners P_ARR after
                     # PIO, one word a cycle.  MUTANT 'pio_early': the GO frame's PIO PIO_EARLY cycles early, PO / PVO
                     # unchanged (the first P beats find no e row in pbuf: sticky slice fault)
-                    pio = pio_for(self.timing["pio"], T) + self.pio_extra + PIO_TAP
+                    pio = pio_for(self.timing["pio"], T) + self.pio_extra + PIO_TAP + extra['score_tap']
                     pvs = pio
-                    po = pio + P_ARR + -(-n // 2) + P_PO_M
+                    po = pio + p_arr + -(-n // 2) + P_PO_M
                     if self.mutant == 'pio_early':
                         pio -= PIO_EARLY
                 else:
@@ -747,7 +751,7 @@ class Job:
             if name == 'PV':
                 t = self.go + self.pvs + (40 if self.mutant == 'late' else 0)   # MUTANT 'late': PV frame 40 edges late
             if name == 'SMJ_SO':                       # after the last P.V word (both entries) + SO_GAP
-                t = max(t, self.go + self.pvo + PV_LAT + (2 * NPVQ if self.allq else NPVQ) - 1 + SO_GAP)
+                t = max(t, self.go + self.pvo + pv_lat + (2 * NPVQ if self.allq else NPVQ) - 1 + SO_GAP)
             if name.startswith('SMJ_OP') and not any(k.startswith('SMJ_OP') for k in at):   # first operand frame:
                 t = max(t, at['SMJ_SO'] + (6 if getattr(self, 'so_input_profile', 'legacy') == 'bridge6' else 6 + SO_CS_LEAD - 1))
             if name == 'IK_ROW':
@@ -765,7 +769,7 @@ class Job:
             t += len(ws)
         j_pin = t_q0 - Q_ARM
         s_j = j_pin - max(j_age_w, j_age_e)
-        pv_first = self.go + self.pvo + PV_LAT
+        pv_first = self.go + self.pvo + pv_lat
         npv = 2 * NPVQ if self.allq else NPVQ           # ALLQ: 8 tiles a half, both entries in parallel
         return dict(at=at, words=words, frame_words=fw, s_j=s_j, j_w=s_j + j_age_w, j_e=s_j + j_age_e, go=self.go, pvs=self.pvs,
                     po=self.po, pvo=self.pvo, pv_first=pv_first, pv_last=pv_first + npv - 1, npv=npv, allq=self.allq,
@@ -1075,13 +1079,23 @@ def sot_booking_for(job, s):
     from sot_program import booking
     at = s['at']
     pw1 = at['SOT'] + 2
-    depth = so_depth()
+    tree = getattr(job, 'role_tree', None)
+    if tree:
+        slices = tree['slices']
+        depth = {int(sid): (r['tile'], r['depth'], r['half']) for sid, r in slices.items()}
+        transit = {r['tile']: (r['t_dn'], r['t_up'], r['t_status']) for r in slices.values()}
+        seam = tree['compiler']['sot_w_lat_extra_by_head']
+    else:
+        depth = so_depth()
+        transit = {h: (DN_HOP * d, RT_HOP * d, UP_HOP * d) for h, d, _ in depth.values()}
+        seam = {str(h): 0 for h in transit}
     owner = job.owner if job.owner is not None else (USER << 8) | job.tag
     wr = {}
     for g in range(H):
         r0 = at[f'SMJ_OP{g}'] + 1
         stride = 2 if getattr(job, 'hs', 16) == 8 else 1
-        wr[g] = (r0 - pw1 + SOT_W_LAT - SOT_SLACK, r0 + 31 * stride - pw1 + SOT_W_LAT + SOT_SLACK)
+        write0 = r0 - pw1 + SOT_W_LAT + seam[str(g)]
+        wr[g] = (write0 - SOT_SLACK, write0 + 31 * stride + SOT_SLACK)
     # Optional source-owned lifetime fence for externally generated q frames.
     # Move actual read/retire reservations, never clamp the reported done pulse.
     # Absent key preserves the historical booking.
@@ -1095,13 +1109,13 @@ def sot_booking_for(job, s):
     heads, arr, done = {}, {}, {}
     for half in ('W', 'E'):
         hs = sorted(((t, d) for sd, (t, d, hf) in depth.items() if hf == half), key=lambda x: (wr[x[0]][1], x[0]))
-        # arrival (entry pv pins) of head k's first word = pw1 + SOT_INST + DN_HOP d + read + GW_ARR + RT_HOP d
-        lead = lambda d: SOT_INST + GW_ARR + (DN_HOP + RT_HOP) * d
-        a0 = max(pw1 + wr[t][1] + 2 + lead(d) - GW_SP * k for k, (t, d) in enumerate(hs))
+        # At the entry pins the first word follows install, outbound transit, read, gather and return transit.
+        lead = lambda t: SOT_INST + GW_ARR + transit[t][0] + transit[t][1]
+        a0 = max(pw1 + wr[t][1] + 2 + lead(t) - GW_SP * k for k, (t, d) in enumerate(hs))
         if last_q is not None:
             # Real completion: gather arrival, return, retire, up-tree and JD.
-            done_offset = max(GW_SP * k - GW_ARR - RT_HOP * d +
-                              SO_RETIRE + UP_HOP * d for k, (_, d) in enumerate(hs)) + JD_SO
+            done_offset = max(GW_SP * k - GW_ARR - transit[t][1] +
+                              SO_RETIRE + transit[t][2] for k, (t, _) in enumerate(hs)) + JD_SO
             old_done = a0 + done_offset
             # The source edge is followed by the entry pin and A0 q sample.
             # A0 may retire with its final q word at that sample, and the
@@ -1113,11 +1127,11 @@ def sot_booking_for(job, s):
         last = 0
         for k, (t, d) in enumerate(hs):
             a = a0 + GW_SP * k
-            rd = a - pw1 - lead(d)
+            rd = a - pw1 - lead(t)
             heads[t] = dict(first=pw1 + SOT_INST + wr[t][0], last=pw1 + SOT_INST + wr[t][1],
                             read=pw1 + SOT_INST + rd, retire=pw1 + SOT_INST + rd + SO_RETIRE)
             arr[t] = (a, a + 31, d, half)
-            last = max(last, pw1 + SOT_INST + DN_HOP * d + rd + SO_RETIRE + UP_HOP * d)
+            last = max(last, pw1 + SOT_INST + transit[t][0] + rd + SO_RETIRE + transit[t][2])
         done[half] = last + JD_SO
     install = pw1 + SOT_INST
     gx0 = install - 1                                  # dsdv_sm_gx counts from the sot cfg_v edge (one before install)
@@ -1134,10 +1148,21 @@ def sot_booking_for(job, s):
 
 
 def build(fx, sched=None, die=None, tag=0, mutant=None, owner_epoch=None, sot_booking=None, allq=None, timing_profile="legacy_fg3",
-          pio_extra=0, bound_routes=None, heads=None, so_input_profile="legacy"):
-    """the job + its static schedule at the layer's cycles (layer entry = 0)"""
+          pio_extra=0, bound_routes=None, heads=None, so_input_profile="legacy", role_tree=None):
+    """The job and its static schedule at the layer's cycles. role_tree is the decoded bound svc_rs_tree JSON."""
     job = Job(fx, tag=tag, mutant=mutant, owner_epoch=owner_epoch, allq=allq, timing_profile=timing_profile,
               pio_extra=pio_extra, heads=heads, so_input_profile=so_input_profile)
+    if role_tree is not None:
+        if not (job.hs == 16 and job.so and job.timing_profile == "closing_allq" and job.T == 128):
+            raise ValueError('bound role dates currently require the H16 T128 closing_allq service programme')
+        if role_tree['bound']['hypothetical'] is not False:
+            raise ValueError('bound role dates require a measured bind')
+        rows = role_tree['slices']
+        if set(rows) != {str(sid) for sid in range(16)} or any(
+                r['tile'] != tile_of(int(sid)) or r['half'] != ('W' if int(sid) < 8 else 'E')
+                for sid, r in rows.items()):
+            raise ValueError('bound role tree must match the fixture head and entry mapping on all sixteen slices')
+        job.role_tree = role_tree
     if sot_booking is not None:
         from sot_program import attach_to_job
         attach_to_job(job, sot_booking)
@@ -1234,6 +1259,8 @@ def bench_image(job, s, out, base=60):
                    arrival={t: [a + off, b + off, d, hf] for t, (a, b, d, hf) in s['sot']['arrival'].items()},
                    done={k: v + off for k, v in s['sot']['done'].items()}, words=[f'{w:0128x}' for w in s['sot']['words']]),
                sha256={k: hashlib.sha256(v.encode()).hexdigest() for k, v in files.items()})
+    if getattr(job, 'role_tree', None):
+        rec['role_tree'] = {key: job.role_tree['bound'][key] for key in ('plan_sha256', 'bus_groups_sha256')}
     (out / 'image.json').write_text(json.dumps(rec, indent=1) + '\n')
     return rec
 
@@ -1253,13 +1280,14 @@ def lower(die, op, ctx):
         raise ValueError('service programme requires an explicit svc_timing_profile')
     key = (str(fx), ctx.get('layer'), ctx.get('svc_tag', 0), ctx.get('svc_owner_epoch'),
            json.dumps(ctx.get('svc_sot_booking'), sort_keys=True), ctx.get('svc_timing_profile', 'legacy_fg3'), ctx.get('svc_allq'),
-           ctx.get('svc_heads'), ctx.get('svc_so_input_profile', 'legacy'))
+           ctx.get('svc_heads'), ctx.get('svc_so_input_profile', 'legacy'), json.dumps(ctx.get('svc_role_tree'), sort_keys=True))
     if key not in _CACHE:
         try:
             _CACHE[key] = build(fx, ctx.get('sched'), die, tag=ctx.get('svc_tag', 0),
                                 owner_epoch=ctx.get('svc_owner_epoch'), sot_booking=ctx.get('svc_sot_booking'),
                                 timing_profile=ctx.get('svc_timing_profile', 'legacy_fg3'), allq=ctx.get('svc_allq'),
-                                heads=ctx.get('svc_heads'), so_input_profile=ctx.get('svc_so_input_profile', 'legacy'))
+                                heads=ctx.get('svc_heads'), so_input_profile=ctx.get('svc_so_input_profile', 'legacy'),
+                                role_tree=ctx.get('svc_role_tree'))
         except AssertionError as e:
             _CACHE[key] = (None, str(e))
     job, s = _CACHE[key]
@@ -1389,6 +1417,7 @@ def main(argv=None):
     ap.add_argument('--out', required=True)
     ap.add_argument('--sched', default=None, help='schedule.json of dv_layer_compile (else the L0 priced defaults)')
     ap.add_argument('--tag', type=lambda x: int(x, 0), default=0)
+    ap.add_argument('--svc-role-tree', type=Path, help='tree.json used to generate the bound service role ROMs')
     ap.add_argument('--svc-setap-d', type=int, default=None, help='SE-tap depth (rtl -DOT_SVC_SETAP_D); see set_tap_dates')
     ap.add_argument('--svc-ptap-d', type=int, default=None, help='P-tap depth (rtl -DOT_SVC_PTAP_D): P_ARR + D')
     ap.add_argument('--svc-cut-k', type=int, default=None,
@@ -1410,6 +1439,7 @@ def main(argv=None):
                          '(run_svc_bench.sh builds PV_IDENTITY=1, whose launch check faults without an owner); '
                          "'none' lowers the identity-off images for a PV_IDENTITY=0 build")
     a = ap.parse_args(argv)
+    role_tree = json.loads(a.svc_role_tree.read_text()) if a.svc_role_tree else None
     if a.svc_asbuilt:
         apply_asbuilt_dates(a.svc_asbuilt)
     if a.svc_cut_k is not None:
@@ -1435,12 +1465,12 @@ def main(argv=None):
         muts += ('hb_swap', 'pass_drop', 'pass_swap', 'more_off')
     for mut in muts:
         job, s = build(a.fixtures, sched, die, tag=a.tag, mutant=mut, owner_epoch=owner_epoch,
-                       timing_profile=a.timing_profile, heads=a.heads, so_input_profile=a.so_input_profile)
+                       timing_profile=a.timing_profile, heads=a.heads, so_input_profile=a.so_input_profile, role_tree=role_tree)
         rec = bench_image(job, s, Path(a.out) / (mut or 'base'))
         print(mut or 'base', json.dumps({k: rec[k] for k in ('go', 'pv_first', 'done_w', 'done_e', 'frames')}))
     if a.pio_safe:            # a parallel calibration image: PIO a.pio_safe edges later (same programme otherwise)
         job, s = build(a.fixtures, sched, die, tag=a.tag, owner_epoch=owner_epoch, timing_profile=a.timing_profile, pio_extra=a.pio_safe,
-                       heads=a.heads, so_input_profile=a.so_input_profile)
+                       heads=a.heads, so_input_profile=a.so_input_profile, role_tree=role_tree)
         rec = bench_image(job, s, Path(a.out) / 'base_safe')
         print('base_safe', json.dumps({k: rec[k] for k in ('go', 'pio', 'pv_first', 'done_w', 'done_e')}))
 
