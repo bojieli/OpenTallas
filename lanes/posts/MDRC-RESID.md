@@ -1,0 +1,1 @@
+- 2026-12-04 21:35 PST DONE [MDRC-RESID] ot-run oth-ubuntu-848549-1796448782 on mighty-parakeet: rc=0 after 179 s, ended 05:35:56, log none, cmd: --mem 48 --threads 1 --dir /srv/opentallas-scratch2/claude/MDRC-RESID/w --disk 5 -- bash ./run_geom.sh B
