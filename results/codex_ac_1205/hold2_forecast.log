@@ -1,0 +1,6 @@
+mixed_predicted-ff.log:AC_MIXED_PREDICTED_STA ff worst 2.011973928840775
+mixed_predicted-tt.log:AC_MIXED_PREDICTED_STA tt worst -37.99910401532108
+AC_MIX retained_extracted=49590 changed_or_unextracted_estimated=6430 old_only_removed=270 intact_without_extracted=0
+disconnected_only 270 candidate_singletons 270 unexpected 0 extra 0
+13b40fbfbe78c2c2e6a46be6d8e45ec117a980cc0a03092e998a06a29980e2a0  measured-grt.odb
+9d68a1370764901e372766f361244e62d4207a58ed58e5926cb957352847b794  mixed_predicted.spef
