@@ -1,0 +1,44 @@
+{
+  "image": "openroad/orfs:asap7lock",
+  "def_sha256": "91f1d1fc3cfeabfcdcf80a200e4f8d18b2a2d04aabfdcd8a9642d759e521bb9b",
+  "controls": {
+    "asbuilt": {
+      "fresh": [
+        "Short",
+        "Short",
+        "Short",
+        "Short",
+        "Short",
+        "Short"
+      ]
+    },
+    "pre_near": {
+      "native": [
+        "Short"
+      ],
+      "fresh": [
+        "Short"
+      ],
+      "routed": true,
+      "clock_routes_preserved": 5,
+      "data_routes_changed": 6
+    },
+    "fixed": {
+      "native": [],
+      "fresh": [
+        "Short",
+        "Short"
+      ],
+      "routed": true,
+      "clock_routes_preserved": 5,
+      "data_routes_changed": 6
+    },
+    "reseat": {
+      "native": [],
+      "fresh": [],
+      "routed": true,
+      "clock_routes_preserved": 5,
+      "data_routes_changed": 6
+    }
+  }
+}
