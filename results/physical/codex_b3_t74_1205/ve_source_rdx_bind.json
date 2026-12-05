@@ -1,0 +1,38 @@
+{
+  "west_ve_window": {
+    "bounds_dbu": [
+      243108,
+      250515,
+      251748,
+      300675
+    ],
+    "guide_nets": 615,
+    "unmapped": 0,
+    "ft6_payload_nets": 551,
+    "distinct_ft6_source_flops": 360,
+    "ve_m_root_nets": 56,
+    "basis": "M3/M5/M7 guide boxes with >570 DBU overlap along the window, traces through buffer or inverter drivers to first non-repeater source"
+  },
+  "scoped_rdx_bind": {
+    "strict": {
+      "schema": "opentallas.bind_errors_all.v1",
+      "verdict": "PASS",
+      "n_errors": 0,
+      "by_class": {},
+      "by_type": {},
+      "errors": []
+    },
+    "pre": {
+      "key": "2901e693095dcf87",
+      "result": "pass"
+    },
+    "plan": "d49fbfa6ca6a78e20ad73bc09ce401b7e5b34c03871143d0912b2ffb607d511f",
+    "bound_rtl_sha256": "dd0d9fab95b98d9068a29a356cf814af59b8ffb4e9b3f3536df6876f51ac3280",
+    "direct_SRAM_reg_assignments": [
+      "always @(posedge clk) g_u_lf4_u_vp_driver_g_rdx_rdx0_q_q <= w_u_lf4_u_vp_u_b0_rd_out[127:0];",
+      "always @(posedge clk) g_u_lf4_u_vp_driver_g_rdx_rdx1_q_q <= w_u_lf4_u_vp_u_b1_rd_out[127:0];"
+    ],
+    "kit_rtl_closure": "KIT_RTL_CLOSURE {\"files\": 43, \"closure_files\": 98, \"phase\": \"SEALED_AFTER_PREPARATION\"}",
+    "tool_runtime": "193e964c8e2d"
+  }
+}
