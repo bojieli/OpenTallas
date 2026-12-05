@@ -171,7 +171,9 @@ def programme(die, op, ctx, phases, frames, capture):
     # source-derived frame minimum is necessary, not aggregate CAP retirement.
     # The standalone XS4 receipt adds one capture edge; actual shipping XS
     # has no such stage. Resolve the selected source instead of inheriting it.
-    last_return_min = origin + max(returns) + int(cal['D']) + selected_source['streamer_added_capture_edges']
+    # OT_S81SL_XS4_RDQ (DSDV 12-05): the read landing pair moves every xs output 2 more edges (output, not capture).
+    last_return_min = (origin + max(returns) + int(cal['D']) + selected_source['streamer_added_capture_edges']
+                       + selected_source.get('streamer_added_output_edges', 0))
     source_floor = max(last_return_min+1, origin+int(cal['end_iter']))
     inherited = int(math.ceil(op['end']))
     floor=max(source_floor,inherited)

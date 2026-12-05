@@ -79,9 +79,10 @@ MAX_HALO_UM = WINDOW_MARGIN_UM  # no marker exists outside the window, so a larg
 # tool_sha256 of the merged_gds_drc.py + merged_gds_drc_pya.py this change replaced: a verdict they wrote stays valid while its
 # other bindings hold (the digest flags must not turn a PASS into NOT RUN).  AT LANDING it must still be main's value.
 # A SET: if main changes either file before landing, append main's digest (test_merged_report_only checks it).
-PRIOR_TOOL_SHA256 = {"659813deeb3bd75b0b9606066f58214b7929a437aa3adf361979654f893dada7",
+PRIOR_TOOL_SHA256 = {"9cc7b2651398a2ea5bc4c148fb199c2436070e743cd7ef4ef0a3a83242056179",
                      "9fb0b747b1491cfea5fea09189e9266a8cfcc3dc1f257f256899af36ec58d0d8",
-                     "cffa411baa2bbd72f82e9b95055c5f3013e9f1f48dc71bb69dc1090b2aa725c8"}     # f5d86f3007e (core ODBs by digest)
+                     "cffa411baa2bbd72f82e9b95055c5f3013e9f1f48dc71bb69dc1090b2aa725c8",     # f5d86f3007e (core ODBs by digest)
+                     "659813deeb3bd75b0b9606066f58214b7929a437aa3adf361979654f893dada7"}     # e8fb3c07e86 (before CORRIDOR-GATE)
 
 
 def tool_sha256():
@@ -324,6 +325,24 @@ def corridor_binding(verdict, lefs):
             and all(name.startswith("ot_rom_") for name in verdict.get("empty_allowed", [])))
 
 
+def corridor_sources_match(lefs, cores, verdict):
+    """Check source receipts at both run and sign-off, including nested cells."""
+    paths = dict(cores)
+    for lef in lefs:
+        expected = corridor_stream(lef)
+        if not expected:
+            continue
+        name = macro_name(lef)
+        meta = _gds_meta(paths[name]) if name in paths else {}
+        if (meta.get("master") != name or not isinstance(meta.get("empty_cells"), list)
+                or any(not str(cell).startswith("ot_rom_") for cell in meta["empty_cells"])
+                or meta.get("gds_sha256") != expected
+                or not re.fullmatch(r"[0-9a-f]{64}", str(meta.get("db_sha256")))
+                or (verdict.get("core_db_sha256") or {}).get(name) != meta["db_sha256"]):
+            return False
+    return True
+
+
 def needs_gate(lef_path):
     """True when a hard-core view lets the parent route over the core on a routing layer while its lower layers keep the
     blanket form: the abstract_exact / kvpc_exact_m45 splice signature (M1 one blanket rect, some of M4-M6 detailed and
@@ -428,8 +447,9 @@ def run(a):
                 tool_sha256=tool_sha256(), core_sha256={m: sha256_file(src) for m, src in cores},
                 corridor_lef_sha256=corridor_inputs(a.lef),
                 core_db_sha256={m: core_db_sha(src) for m, src in cores})
-    if meta["corridor_lef_sha256"] and not corridor_binding(meta, a.lef):
-        raise ValueError("corridor merge requires matching core streams and an explicit ROM-only empty list")
+    if meta["corridor_lef_sha256"] and not (corridor_binding(meta, a.lef)
+                                              and corridor_sources_match(a.lef, cores, meta)):
+        raise ValueError("corridor merge requires matching core streams, complete source receipts and an explicit ROM-only empty list")
     (out / "run_meta.json").write_text(json.dumps(meta, indent=1))
     try:
         return _run(a, out, cores)
@@ -829,6 +849,26 @@ def _selection(lefs, choose):
     return cores, "|".join(sorted(set(empty), key=empty.index)) or "", used
 
 
+def corridor_views(used):
+    """{master: corridor receipt summary} of the bound views that corridor_view.py made (the pack entry of the view bytes says so)"""
+    out = {}
+    for m, (l, g) in sorted(used.items()):
+        meta = _gds_meta(g)
+        c = meta.get("corridor")
+        if not isinstance(c, dict):
+            continue
+        try:
+            sha = sha256_file(l)
+        except OSError:
+            sha = None
+        ok = c.get("verdict") == "PASS" and c.get("lef_sha256") == sha == meta.get("view_lef_sha256")
+        out[m] = dict(lef_sha256=sha, verdict="PASS" if ok else "FAIL", base_lef_sha256=c.get("base_lef_sha256"),
+                      odb_sha256=c.get("odb_sha256"), odb_verified=c.get("odb_verified"), guard_nm=c.get("guard_nm"),
+                      layers=sorted(c.get("layers") or {}), windows_um=c.get("windows_um"), tool_sha256=c.get("tool_sha256"),
+                      empty_cells=c.get("gds_empty_cells"))
+    return out
+
+
 def kit_plan(kit):
     """-> dict(required, gated views, cores [(master, gds)], lefs, allow_empty, parent_def, design, exact, core_exact) for a kit
     dir; first_selection = (cores, allow_empty) as chosen without database knowledge, when that differs"""
@@ -842,6 +882,17 @@ def kit_plan(kit):
         cores, allow_empty, used = first, first_empty, first_used
     flags = {m: core_flag(l, g) for m, (l, g) in used.items()}
     extra = dict(exact=exact_of(flags), core_exact=flags)
+    # CORRIDOR-GATE 12-05 (Fable R3 Q7): a GATED view (the parent may route over the core) with no core layout for exactly these
+    # LEF bytes would be left EMPTY by _selection, so the merged DRC of that core is vacuous.  It is named here and gate_check
+    # answers NOT RUN.  A corridor view made by corridor_view.py --pack carries its receipt in the pack entry.
+    no_gds = []
+    for l in gated:
+        try:
+            if macro_name(l) not in used:
+                no_gds.append(Path(l).name)
+        except OSError:
+            no_gds.append(Path(l).name)
+    extra.update(no_core_gds=no_gds, corridor_views=corridor_views(used))
     if (first, first_empty) != (cores, allow_empty):
         extra["first_selection"] = dict(cores=first, allow_empty=first_empty)
     design = None
@@ -985,6 +1036,7 @@ def _bound_selection(v, kp):
                     and v.get("halo_um") == DEFAULT_HALO_UM and v.get("allow_empty") == (sel.get("allow_empty") or "")
                     and v.get("tool_sha256") in {tool_sha256()} | PRIOR_TOOL_SHA256       # N2: tool and core GDS content bound too
                     and corridor_binding(v, kp.get("lefs", []))
+                    and corridor_sources_match(kp.get("lefs", []), sel.get("cores", []), v)
                     and v.get("core_sha256") == {m: sha256_file(g) for m, g in sel.get("cores", [])}):
                 return sel
         except OSError:
@@ -998,11 +1050,22 @@ def gate_check(kit):
     if not kp["required"]:
         return None
     p = Path(kit) / "merged_gds_drc" / "verdict.json"
+    cv = kp.get("corridor_views") or {}
+    bad_cv = sorted(m for m, c in cv.items() if c.get("verdict") != "PASS")
+    if kp.get("no_core_gds") or bad_cv:              # CORRIDOR-GATE 12-05: never judge a routed-over core as an empty cell
+        why = []
+        if kp.get("no_core_gds"):
+            why.append("gated view(s) %s have no core GDS for these LEF bytes (the merged DRC would leave the core EMPTY): file it "
+                       "with corridor_view.py make --pack or core_gds_pack.py" % kp["no_core_gds"])
+        if bad_cv:
+            why.append("corridor receipt of %s is not PASS for the bound LEF bytes" % bad_cv)
+        return dict(verdict="NOT RUN", reason="; ".join(why), gated=[Path(g).name for g in kp["gated"]],
+                    no_core_gds=kp.get("no_core_gds"), corridor_views=cv)
     try:
         v = json.loads(p.read_text())
     except (OSError, ValueError):
         return dict(verdict="NOT RUN", reason="exact-abstract views %s bound; no merged-GDS DRC verdict at %s"
-                    % ([Path(g).name for g in kp["gated"]], p))
+                    % ([Path(g).name for g in kp["gated"]], p), corridor_views=cv)
     verdict = v.get("verdict")
     if verdict != "FAIL" and (verdict != "PASS" or v.get("mode") != FLAT_MODE or not _binding_ok(v, kp)):
         verdict = "NOT RUN"
@@ -1016,7 +1079,8 @@ def gate_check(kit):
     flags = {m: core_flag(views[m], g) for m, g in sel.get("cores", []) if m in views}
     return dict(verdict=verdict, corridor_lef_sha256=corridor_inputs(kp.get("lefs", [])), exact=exact_of(flags), core_exact=flags,
                 problems=v.get("problems"), new_hardcore=v.get("new_hardcore"), new_parent=v.get("new_parent"),
-                new_unchecked=v.get("new_unchecked"), gated=[Path(g).name for g in kp["gated"]], source=str(p))
+                new_unchecked=v.get("new_unchecked"), gated=[Path(g).name for g in kp["gated"]], source=str(p),
+                **({"corridor_views": cv} if cv else {}))
 
 
 def main(argv=None):

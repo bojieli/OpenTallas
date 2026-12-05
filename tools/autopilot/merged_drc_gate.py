@@ -88,6 +88,48 @@ def load_passed(path):
     return out
 
 
+# ECO-SHORT 12-05 (COORD decision): a HOLD row is written beside ONE copy of a record (host:dir/), and a scan copy of the same record
+# elsewhere stayed counted (cbx_q10__cl89936551 9c80533da34d through an ot-jobs work dir).  Every HOLD row therefore also holds by the
+# RECORD ID its text names ("record <hex>", 12+ digits, prefix match).  A hold for a defect of the GEOMETRY itself (a real route short,
+# a shorted child core) additionally holds by the DATABASE hash it names ("ODB <hex>"): every record signing the same bytes carries the
+# same metal.  Evidence holds (merged DRC not run, LEC, timing, PG census ...) never match by database hash: another record of the same
+# database can bring the missing evidence (S81 gapped wing 7458e2d025a5: same ODB as held 2c87809913eb, with a passing merged DRC).
+GEOMETRY_HOLDS = ("KNOWN-DEFECT[C-ROUTE-DRC-REAL]", "KNOWN-DEFECT[C-CHILD-CORE-SHORT]")
+
+
+def hold_ids(reason):
+    """-> (record id prefixes, ODB sha prefixes) by which a HOLD row with this text holds, beside its host:dir/ key"""
+    reason = str(reason or "")
+    recs = set(re.findall(r"\brecord ([0-9a-f]{12,64})\b", reason))
+    odbs = set(re.findall(r"\bODB (?:sha )?([0-9a-f]{12,64})\b", reason)) if reason.lstrip().startswith(GEOMETRY_HOLDS) else set()
+    return recs, odbs
+
+
+def id_match(value, prefixes):
+    value = str(value or "")
+    return len(value) >= 12 and any(value.startswith(p) for p in prefixes)
+
+
+def hold_identities(dnc_path, superseded=()):
+    """-> (record id prefixes, ODB sha prefixes) of every HOLD row of the file (a C-MERGED-DRC hold whose key is superseded by a newer
+    PASS holds nothing); an unreadable file holds nothing by identity"""
+    recs, odbs = set(), set()
+    try:
+        with open(dnc_path) as fh:
+            for line in fh:
+                f = line.rstrip("\n").split("\t")
+                if line.startswith("#") or len(f) < 3 or f[1].strip() != "HOLD":
+                    continue
+                if "KNOWN-DEFECT[C-MERGED-DRC]" in line and f[0].strip().rstrip("/") + "/" in superseded:
+                    continue
+                r, o = hold_ids(f[2])
+                recs |= r
+                odbs |= o
+    except (OSError, UnicodeError):
+        return set(), set()
+    return recs, odbs
+
+
 def hold_key(where, die, element):
     """the COUNT-DO-NOT-COUNT key the queue writes for a FAIL (host:dir/, or INDEX:die/element/ for an export without a host dir)"""
     return (where.rstrip("/") if where and where != "-" else "INDEX:%s/%s" % (die, element)) + "/"

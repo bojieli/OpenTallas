@@ -2044,7 +2044,7 @@ SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["f
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["ft_band"] = {
     "type": "object", "additionalProperties": False,
     "properties": {"width_um": {"type": "number", "exclusiveMinimum": 0}, "sides": {"type": "string", "pattern": "^[WSEN]+$"},
-                   "slots": {"type": ["array", "null"], "items": {"type": "string"}}}}
+                   "slots": {"type": ["array", "null"], "items": {"type": "string"}}, "reach_um": {"type": "number", "exclusiveMinimum": 0}}}
 # FT-HOP-M2-WIRE 11-12 (GEN-CLASS-1): per-type repeater pitch of the ft-station hop nets (gen_phys FT_HOP_MAXWIRE_UM; 0 = off)
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["ft_hop_maxwire_um"] = {"type": "number", "minimum": 0}
 # QC-R3-PHYSB-F 11-30: per-type ORFS MACRO_ROWS_HALO_X/Y (gen_phys.macro_rows_halo_cfg); absent = platform 2 2

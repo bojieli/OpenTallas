@@ -88,6 +88,8 @@ def dnc_held_units(coord, index_lines, ledger=None):
     except (OSError, ValueError, AttributeError):
         pass
     indexed = merged_drc_gate.index_held(Path(coord) / "lanes" / "COUNT-DO-NOT-COUNT.tsv", Path(coord) / merged_drc_gate.VERDICTS)
+    # ECO-SHORT 12-05 (COORD): HOLD rows also hold by the record id they name, geometry-defect rows by the database hash too
+    rec_ids, odb_ids = merged_drc_gate.hold_identities(Path(coord) / "lanes" / "COUNT-DO-NOT-COUNT.tsv", sup)
     out = set()
     for ln in index_lines:
         f = ln.split("\t")
@@ -95,6 +97,8 @@ def dnc_held_units(coord, index_lines, ledger=None):
             continue
         rid, places = f[3], []
         if rid and (rid in indexed or f[7] in indexed):    # an INDEX:<die>/<element>/ hold: this record's own latest verdict is FAIL
+            out.add(rid)
+        if rid and (merged_drc_gate.id_match(rid, rec_ids) or merged_drc_gate.id_match(f[7], odb_ids)):
             out.add(rid)
         try:
             with gzip.open(Path(coord) / "signed-store" / "records" / rid[:2] / (rid + ".json.gz"), "rt") as fh:

@@ -17,7 +17,8 @@ import re
 import sys
 
 COLS = ["lane", "die", "classes", "agent", "last_post", "status", "integrator"]
-INTEGRATOR = {"S81": "S81-INT-R3", "HEAD": "HEAD-INT-R3", "QC": "QC-INT-R3", "KV": "KV-INT-R3", "FLEET": "FLEET-OPS-R5"}
+# TABLE-HYGIENE 12-05 (FABLE-REVIEW-R3 Q27): the five die / fleet integrators are dead; their notices go to COORD, QC ones to the live QC publisher
+INTEGRATOR = {"S81": "COORD", "HEAD": "COORD", "QC": "QC-PUB", "KV": "COORD", "FLEET": "COORD"}
 # TABLE-HYGIENE 12-05: lanes also stamp "2026-12-05T08:14:30-08:00" / without the "- " bullet (CODEX-* posts were absent from LIVE-LANES.tsv)
 STAMP = re.compile(r"^(?:- )?(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2})(?::\d{2})?(Z| UTC)?")
 DIE_TOKEN = re.compile(r"(?:^|[-_.])(S81|HEAD|QC|KV|FLEET)(?:[-_.]|$)", re.I)

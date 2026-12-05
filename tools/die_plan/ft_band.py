@@ -8,7 +8,7 @@ band along the leaf outline that holds no core, follows the rail (shorter way ro
 internal stations sit on the rail at equal arc, each as a bit block across the band depth (bit order kept).  The leaf keeps its ft
 pins on the same faces at the same windows, so the neighbour abuts unchanged; stations, cycles and RTL are unchanged (positions only).
 
-Form:   partition_types.<t>.ft_band = {"width_um": 40, "sides": "WSEN", "slots": null | ["ft0", ..]}   (default: key absent = off)
+Form:   partition_types.<t>.ft_band = {"width_um": 40, "sides": "WSEN", "slots": null | ["ft0", ..], "reach_um": 403 (hop budget; default 405 x .98 - 2)}   (default: key absent = off)
   * band side usable only when the core-free depth on that side (min core edge distance, incl. KEEPOFF) >= width + 2 x margin;
   * rail = ring inset margin + width/2 inside the outline over the usable sides (a ring leg is a usable side's run);
   * a slot is re-sited only when its in / out face sides are usable, a ring route exists on usable sides and every hop <= the reach
@@ -158,29 +158,41 @@ def band_slot(slot, a, b, w, h, width, use, alloc, budget=REACH):
     L = sum(float(np.abs(q - p).sum()) for p, q in zip(path, path[1:]))
     nb = len(a)
     base = set(alloc.used)
-    order = np.argsort(np.arange(nb))
-    sites = []
-    try:
-        for j in range(1, k):
-            c, dv = _at(path, L * j / k)
-            perp = np.array([abs(dv[1]), abs(dv[0])])
-            if perp.sum() < 1e-9:
-                perp = np.array([1.0, 0.0])
-            # spread the bit order across the band depth (perpendicular to the rail)
-            frac = (np.arange(nb) / max(nb - 1, 1) - .5) * (width - 2.0)
-            # perpendicular to travel direction = depth direction
+    order = np.arange(nb)
+
+    def place(fr):
+        alloc.used = set(base)
+        sites = []
+        for f in fr:
+            c, dv = _at(path, L * f)
             depth = np.array([abs(dv[1]), abs(dv[0])])
+            if depth.sum() < 1e-9:
+                depth = np.array([1.0, 0.0])
+            frac = (np.arange(nb) / max(nb - 1, 1) - .5) * (width - 2.0)
             tgt = c[None] + frac[:, None] * depth[None]
             out = np.zeros((nb, 2))
             for bi in order:
                 p, _ = alloc.allocate(tgt[bi], 1, max_radius_um=width + 10.0)
                 out[bi] = p[0]
             sites.append(out)
+        chain = [a] + sites + [b]
+        return sites, [float(np.abs(q - p).sum(axis=1).max()) for p, q in zip(chain, chain[1:])]
+    fr = [j / k for j in range(1, k)]
+    try:
+        sites, hops = place(fr)
+        # the end hops carry the bundle's lateral spread: slide the stations so every hop is equal (ratio hop / arc), a few rounds
+        for _ in range(6):
+            if max(hops) <= budget + 1e-6:
+                break
+            arcs = np.diff([0.0] + fr + [1.0]) * L
+            r = np.array(hops) / np.maximum(arcs, 1.0)
+            new = 1.0 / r
+            new = new / new.sum()
+            fr = list(np.cumsum(new)[:-1])
+            sites, hops = place(fr)
     except ValueError as ex:
         alloc.used = base
-        return None, dict(form="kept", reason="station %d: %s" % (len(sites) + 1, ex))
-    chain = [a] + sites + [b]
-    hops = [float(np.abs(q - p).sum(axis=1).max()) for p, q in zip(chain, chain[1:])]
+        return None, dict(form="kept", reason="station: %s" % (ex,))
     led = dict(form="band", len_um=round(L, 1), need_stations=int(math.ceil(L / max(budget - 20.0, 1.0))), hops_um=[round(x, 1) for x in hops], budget_um=round(budget, 1),
                path=[[round(float(v), 2) for v in p] for p in path])
     if max(hops) > budget + 1e-6:
@@ -198,6 +210,7 @@ def band_type(P, tn, t, slots=None, pins=None, reach=REACH):
         return slots, []
     from tools.die_trial.legal_sites import RowAllocator
     width = float(cfg.get("width_um", 40.0))
+    reach = float(cfg.get("reach_um", reach))
     w, h = map(float, t["outline_um"])
     boxes = boxes_of(t)
     use = usable_sides(t, width, cfg.get("sides", SIDES), boxes)

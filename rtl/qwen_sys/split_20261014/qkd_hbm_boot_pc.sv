@@ -5,6 +5,11 @@
 // assert boot_ok. Writes and reads use the controller's ordered static queue.
 // KV-PUB-R4 12-03: a die type selects CMPSPLIT=1 with verilog_defines OT_BOOT_CMPSPLIT (no parameter path through the
 // slice wrappers); unset = 0.
+`ifdef OT_BOOT_CMPSPLIT
+ `define QKD_BOOT_CMPSPLIT_DFLT 1
+`else
+ `define QKD_BOOT_CMPSPLIT_DFLT 0
+`endif
 `ifdef OT_BOOT_PHASED
 // KV-PC-HUB 12-05 (opt-in, default OFF): phased boot self-test.  With verilog define OT_BOOT_PHASED the module below
 // replaces the single-cycle qkd_hbm_boot_pc above (same ports, same instance name).  The control state (state / phase /
@@ -20,10 +25,17 @@
 `else
  `define QKD_BOOT_PHN 2
 `endif
-module qkd_hbm_boot_pc #(parameter integer TIMEOUT=20000,MUT=0,CMPSPLIT=0,PHN=`QKD_BOOT_PHN)(
+`endif
+// one module header for both forms (kit preflight duplicate_modules is textual)
+module qkd_hbm_boot_pc #(parameter integer TIMEOUT=20000,MUT=0,CMPSPLIT=`QKD_BOOT_CMPSPLIT_DFLT
+`ifdef OT_BOOT_PHASED
+ ,PHN=`QKD_BOOT_PHN
+`endif
+ )(
  input wire ck,rst_n,start,input wire[4:0]bank,col,input wire[18:0]row,
  output reg[287:0]es,input wire[260:0]er,
  output wire busy,output reg done,ok,output reg[3:0]cause);
+`ifdef OT_BOOT_PHASED
  localparam IDLE=0,WR=1,WAIT_WR=2,RD=3,WAIT_RD=4,FIN=5;
  localparam integer TN=(TIMEOUT+PHN-1)/PHN;
  reg[2:0]state;reg phase;reg[31:0]timer;
@@ -70,17 +82,7 @@ module qkd_hbm_boot_pc #(parameter integer TIMEOUT=20000,MUT=0,CMPSPLIT=0,PHN=`Q
    end
   end
  end
-endmodule
 `else
-`ifdef OT_BOOT_CMPSPLIT
- `define QKD_BOOT_CMPSPLIT_DFLT 1
-`else
- `define QKD_BOOT_CMPSPLIT_DFLT 0
-`endif
-module qkd_hbm_boot_pc #(parameter integer TIMEOUT=20000,MUT=0,CMPSPLIT=`QKD_BOOT_CMPSPLIT_DFLT)(
- input wire ck,rst_n,start,input wire[4:0]bank,col,input wire[18:0]row,
- output reg[287:0]es,input wire[260:0]er,
- output wire busy,output reg done,ok,output reg[3:0]cause);
  localparam IDLE=0,WR=1,WAIT_WR=2,RD=3,WAIT_RD=4,FIN=5;
  reg[2:0]state;reg phase;reg[31:0]timer;
  reg[4:0]bank_q,col_q;reg[18:0]row_q;
@@ -119,5 +121,5 @@ module qkd_hbm_boot_pc #(parameter integer TIMEOUT=20000,MUT=0,CMPSPLIT=`QKD_BOO
    endcase
   end
  end
-endmodule
 `endif
+endmodule

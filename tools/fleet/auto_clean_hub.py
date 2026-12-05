@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """auto_clean_hub (FLEET-OPS-R, COORD 11-18, OWNER: aggressive cleanup automated on each host): WATCHDOG + 4-hourly report only.  The cleanup itself is the user timer ot-auto-clean on each build host
 (install_auto_clean.sh).  This hub cron (every 15 min) alerts when a host last pass is older than 90 min and posts the 4-hourly report.
-The per-host pass (formerly driven from here):  Per host (intel1 epyc2 epyc7 epyc8 epyc9 epyc10) it runs tools/fleet/ot-auto-retire-run.sh apply with AC_FULL=1 over ssh:
+The per-host pass (formerly driven from here):  Per host (intel2 epyc7 epyc8 epyc9 epyc10 epyc13) it runs tools/fleet/ot-auto-retire-run.sh apply with AC_FULL=1 over ssh:
   source trees superseded (reference proof), failed / cancelled / superseded kit-wave attempts at once (30 min quiet), old-event attempts and idle lane trees after 12 h,
   every delete through ot_delete_guard (live process, protected refs, SIGNED not in the signed store, git work not pushed / bare repo, hub post of the last 24 h, pending adoption).
 Log: ~/.local/state/auto-clean/<host>.log (one line per run: time, df before, df after, deleted, refused, failed) + log.jsonl per tree on each host.
@@ -9,7 +9,7 @@ Every 4 h (state file) it posts one INFO to FLEET-OPS-R: GB freed per host since
 usage: auto_clean_hub.py [--hosts h1,h2] [--report] [--dry]"""
 import concurrent.futures as cf, fcntl, json, os, re, subprocess, sys, time
 
-HOSTS = ["intel1", "intel2", "epyc2", "epyc7", "epyc8", "epyc9", "epyc10", "epyc13"]   # DISK 12-01: the hub runs the same timer and is watched like every live host
+HOSTS = ["intel2", "epyc7", "epyc8", "epyc9", "epyc10", "epyc13"]   # TABLE-HYGIENE 12-05: intel1 / epyc2 terminated   # DISK 12-01: the hub runs the same timer and is watched like every live host
 STATE = os.path.expanduser("~/.local/state/auto-clean")
 RT = "/srv/opentallas-scratch2/claude/rt/current/tools/fleet"
 REPORT_EVERY_S = 4 * 3600

@@ -109,7 +109,16 @@ class SelectedAsbuiltTest(unittest.TestCase):
                 self.assertEqual(result['streamer_added_capture_edges'],1)
                 self.assertEqual(result['source_sha256']['rtl/xs4.sv'],
                                  '9af69351061670f790651f0bb729a4dea1b71a98641191ef29f3ba29e5dcb5e9')
-                for flag in ('OT_S81SL_XS4_RDQ', '+define+OT_S81SL_XS4_RDQ', 'OT_S81SL_XS4_MUT_RDQ', 'OT_S81SL_XS4_WREG', 'OT_S81SL_XS4_WREG=1', 'OT_S81SL_XS4_WREG=0',
+                self.assertEqual(result['streamer_added_output_edges'],0)
+                for flag in ('OT_S81SL_XS4_RDQ', '+define+OT_S81SL_XS4_RDQ', '-DOT_S81SL_XS4_RDQ=1'):
+                    with self.subTest(rdq=flag):
+                        spec['defines'] = ['ACTUAL', flag]
+                        path.write_text(json.dumps(spec))
+                        with patch.dict(os.environ, {'OT_S81_SELECTED_DEFINES': ','.join(spec['defines'])}):
+                            priced = resolve(die, 's', root)
+                        self.assertEqual(priced['streamer_added_capture_edges'], 1)
+                        self.assertEqual(priced['streamer_added_output_edges'], 2)
+                for flag in ('OT_S81SL_XS4_MUT_RDQ', 'OT_S81SL_XS4_WREG', 'OT_S81SL_XS4_WREG=1', 'OT_S81SL_XS4_WREG=0',
                              'OT_S81SL_XS4_WREG=invalid', '-DOT_S81SL_XS4_WREG=1',
                              '+define+OT_S81SL_XS4_WREG', 'OT_S81SL_XS4_MUT_WCOPY'):
                     with self.subTest(flag=flag):
