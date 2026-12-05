@@ -1,1 +1,2 @@
 - 2026-12-04 21:32 PST DIED [KV-DIEPLAN] ot-push-main otpush-loved-redfish-156134 on loved-redfish: rc=2 after 0 s, ended 05:32:49, log none, cmd: ot-push-main tools/die_plan/rows_kv_hgstrip.py | class=PUSH-REFUSED cause=ot-push-main rc 2, no log line
+- 2026-12-04 21:35 PST DONE [KV-DIEPLAN] ot-push-main otpush-loved-redfish-256910 on loved-redfish: rc=0 after 22 s, ended 05:35:45, log none, cmd: ot-push-main 
