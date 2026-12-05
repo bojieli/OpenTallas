@@ -72,6 +72,9 @@ def build_pairs(S, H, cnt, top, K, smax_s, smax_h):
         out[k] = (s, h, sk, hk)
     return out
 
+HOLD_EXTRA = float(os.environ.get("CR_HOLD_EXTRA", "0"))   # extra FF hold margin (ps) demanded on pairs ending at a hard-macro clock pin (reset endpoints): covers run-to-run route noise
+PIN_RE = os.environ.get("CR_PIN", "")                       # regex of instances whose latency is pinned at 0 (own handling, e.g. a boundary pad)
+
 def node_of(inst, sinks, level):
     if inst is None: return REF
     e = sinks.get(inst)
@@ -139,12 +142,15 @@ def build(pairs, sinks, level, M, amax, gs, gh, ps, ports=True, r=1.0):
             continue
         # prune pairs that no allowed skew can bind at this M (both sides stay >= gate + M for every |d| <= amax)
         if s - gs - Mp >= amax and h - gh - Mp >= amax: continue
-        lo, hi = (gs + Mp - s) / r, h - gh - Mp           # d (FF latency difference) in [lo, hi]; setup sees r*d (TT delay cells are slower)
+        hx = HOLD_EXTRA if (v is not None and sinks.get(v, {}).get("macro")) else 0.0
+        lo, hi = (gs + Mp - s) / r, h - gh - Mp - hx      # d (FF latency difference) in [lo, hi]; setup sees r*d (TT delay cells are slower)
         plo, phi = pair_skew_bounds(u, v, sinks, ps) if ps else (-1e9, 1e9)
         lo, hi = max(lo, plo), min(hi, phi)
         g.add(a, b, hi); g.add(b, a, -lo); used.append((u, v, a, b))
+    import re as _re
+    pin = _re.compile(PIN_RE) if PIN_RE else None
     for n in list(g.nodes):
-        if n != REF: g.add(REF, n, amax); g.add(n, REF, 0.0)
+        if n != REF: g.add(REF, n, 0.0 if (pin and isinstance(n, str) and pin.search(n)) else amax); g.add(n, REF, 0.0)
     return g, same_cap, used
 
 def feasible(pairs, sinks, level, M, amax, gs, gh, ps, ports=True, r=1.0):
