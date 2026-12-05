@@ -1,0 +1,16 @@
+ot-run: epyc8          admits    40 GB (avail 353, reserve 0, fresh 0, peak 220.2, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 165/96 running 51 disk 442 GB 
+ot-run: -> epyc8
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/193e964c8e2d (current; TOOLSTALE reference for the whole run)
+ot-heavy: request 20G is charged 10G (SIMPLE_PEAK: MemAvailable 351 - 48 headroom - 166 expected growth of 51 running [stage peaks 166 GB over 40 build procs] (x0) - 0 unstarted = 137 GB vs expected peak 10 GB of class 'check.sh' (p90 of its completed runs, else the request), admissible 137 GB); the cap stays 20G
+ot-heavy: admitted on outgoing-giraffe as oth-ubuntu-1737429-1796507359 after 1 s
+OpenROAD 26Q3-1510-g6cb3f2b704 
+Features included (+) or not (-): +GPU +GUI +Python
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+[INFO ORD-0030] Using 4 thread(s).
+M5_CHANGE 5382 two existing armC instances [('u_bound.u_u_e13e.u_view', 'MY', [656640, 950400]), ('u_bound.u_u_e13w.u_view', 'R0', [8640, 950400])] frozen True
+ACCESS_BEFORE [(-1, 0), (-1, 0)]
+[INFO ODB-0227] LEF file: /out/armC_corridors.lef, created 1 library cells
+LOADED [('ot_s81_bfwing__t1', 1), ('armC_corridors.lef', 5382)]
+PRE_TT_REBIND_PASS 226823 5382
+ot-run: RAN on epyc8 (unit oth-ubuntu-1737429-1796507359): exit 0
