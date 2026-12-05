@@ -1464,6 +1464,13 @@
           "lsb_high"
          ]
         },
+        "pin_um": {
+         "type": "array",
+         "minItems": 1,
+         "items": {
+          "type": "number"
+         }
+        },
         "hold_hb4": {
          "type": "integer",
          "minimum": 0,

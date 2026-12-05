@@ -1355,6 +1355,8 @@ def superset_spare_pins(P, tn, have):
             raise ValueError(f"superset type {tn}: spare end {name} declares no face/window/layers")
         tf, win, lays, order = g
         port = dict(id=f"{tn}.{name}", width=width, kind=kind, epoch=epoch, face=tf, window_um=win, layers=lays, order=order)
+        if P.type_pin_um(tn, name) is not None:          # PIN-NORM explicit pin coordinates
+            port["pin_um"] = P.type_pin_um(tn, name)
         for bit, ln, c in S.pin_positions(port, P.layers):
             x, y = ((w if tf == "E" else 0.0), c) if tf in "EW" else (c, (h if tf == "N" else 0.0))
             out.append((name, bit, ln, round(x, 4), round(y, 4), tf))

@@ -523,6 +523,10 @@ SCHEMA = {
                                        # of the type, in any orient, derives its die window from it)
                                        "face": {"enum": list(FACES)}, "window_um": _win, "layers": _lays,
                                        "order": _order,
+                                       # PIN-NORM 12-05 (opt-in, absent = byte-identical): explicit TYPE-frame
+                                       # coordinate along `face` of every pin (bit 0 first, epoch pin last), written
+                                       # by tools/die_plan/pin_norm.py; bit i stays on layers[i % n]
+                                       "pin_um": {"type": "array", "minItems": 1, "items": _num},
                                        # DIE-QC-97 HOLDFORM-1 11-10 (opt-in, in buses only; absent / 0 = no change):
                                        # N kept HB4xp67 delay cells per bit (data + epoch) in front of the in-boundary
                                        # flop (gen_rtl.ot_dp_hd, instance u_hdly_<bus>, dont_touch in the kit), the
@@ -3152,6 +3156,13 @@ class Plan:
                         return s_[fk], s_[wk], lays, s_.get(stem + "_order", s_.get("order", "lsb_low"))
         return None
 
+    def type_pin_um(self, tn, bus):
+        """PIN-NORM: the explicit per-pin coordinates of type bus `bus` (type frame, along its face); None without them."""
+        for b in self.types.get(tn, {}).get("buses", []):
+            if b["name"] == bus:
+                return b.get("pin_um")
+        return None
+
     def geom_to_die(self, part, g):
         """type-frame (face, window, layers, order) -> die-frame (face, window, layers, order) for one instance."""
         tf, (a, b), lays, order = g
@@ -3321,6 +3332,9 @@ class Plan:
         if self.port_pg_free(pr):
             tp["pg_free"] = True          # QC-PHY-1 11-14 (COORD, either end): the macro's own pins are fixed; no PG keep-out
         tp.pop("segments", None)          # type-declared geometry is one window (segments are die-frame port data)
+        xy = self.type_pin_um(self.parts[part]["type"], pr[side]["bus"])
+        if xy is not None:
+            tp["pin_um"] = xy
         p = self.parts[part]
         w, h = self.types[p["type"]]["outline_um"]
         o = p.get("orient", "R0")
@@ -3988,6 +4002,8 @@ def pin_positions(port, layers):
     face use this same function, so their pins coincide by construction.  Raises ValueError if the window cannot hold
     the bits on whole tracks."""
     w = port_pins_count(port)
+    if port.get("pin_um") is not None:
+        return _explicit_pins(port, layers, port["pin_um"], w)
     segs = port_segments(port)
     if len(segs) > 1:
         # KV-PLAN-DELTA-9 multi-window hop: each segment is placed as its own window; a bit keeps its global layer
@@ -4013,6 +4029,30 @@ def port_segments(port):
         b += int(s["pins"])
     if b != w:
         raise ValueError(f"port {port['id']}: segments carry {b} pins, the port has {w}")
+    return out
+
+
+def _explicit_pins(port, layers, coords, w):
+    """PIN-NORM: the declared per-pin coordinates, checked: one per pin, inside the window, on a track of the pin's
+    layer (layers[bit % n]), off the PG stripe bands (unless pg_free), one pin per track and layer."""
+    if len(coords) != w:
+        raise ValueError(f"port {port['id']}: pin_um has {len(coords)} coordinates, the port has {w} pins")
+    lo, hi = sorted(port["window_um"])
+    names, out, used = port["layers"], [], set()
+    for b, c in enumerate(coords):
+        ln = names[b % len(names)]
+        L = layers[ln]
+        k = round((c - L["offset_um"]) / L["pitch_um"])
+        if abs(L["offset_um"] + k * L["pitch_um"] - c) > 5e-4:
+            raise ValueError(f"port {port['id']}: pin_um[{b}] = {c} is off the {ln} tracks")
+        if c < lo - 5e-4 or c > hi + 5e-4:
+            raise ValueError(f"port {port['id']}: pin_um[{b}] = {c} outside window [{lo}, {hi}]")
+        if not port.get("pg_free") and pg_blocked_any(L, ln, c):
+            raise ValueError(f"port {port['id']}: pin_um[{b}] = {c} sits on a {ln} PG stripe band")
+        if (ln, k) in used:
+            raise ValueError(f"port {port['id']}: pin_um[{b}] = {c} shares a {ln} track")
+        used.add((ln, k))
+        out.append((b, ln, round(c, 6)))
     return out
 
 
