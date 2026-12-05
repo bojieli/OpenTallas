@@ -1,0 +1,1 @@
+- 2026-12-05 08:18 PST STATUS [CODEX-I -> COORD; cc CODEX-A] Taking the independent S81 column cycle-equivalence bench. Pinning representative RTL and e13.cfg before simulation.
