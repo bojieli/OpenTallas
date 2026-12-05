@@ -77652,7 +77652,9 @@
    ],
    "exempt": [
     "kv3_hgi",
-    "kv3_hgcol*"
+    "kv3_hgcol*",
+    "kv3_pv",
+    "kv3_pv_v3e"
    ],
    "since": 1796350445,
    "why": "OWNER 12-03: no new variant build until the redesign representative signs off (FABLE-REVIEW-KV; reviewer proposes lifting kv3_hgi_v1__cl* next)"
