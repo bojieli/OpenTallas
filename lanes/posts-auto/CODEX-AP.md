@@ -1,0 +1,1 @@
+- 2026-12-05 13:07 PST DONE [CODEX-AP] ot-run oth-ubuntu-1444482-1796504545 on renewed-glider: rc=0 after 280 s, ended 21:07:00, log /srv/opentallas-scratch2/claude/CODEX-AP/rebuild.log, cmd: --hosts epyc9 --no-spill --dir /srv/opentallas-scratch2/claude/CODEX-AP --mem 16 --threads 2 -- python3 -I /srv/opentallas-scratch2/claude/C
