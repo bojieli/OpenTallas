@@ -749,8 +749,48 @@ def young_probe_refusal(target, now=None, hold_s=PROBE_HOLD_S, trimmed_dirs=None
     return None
 
 
+# PROTECT-D-1205 (COORD 12-05: ot-retire-superseded removed kv-int-r4 kv_c3_pub_current_1201, kv_row6_pub_1203 and tree_closegate_1130 on all
+# six live hosts although each was listed in protect.d/hub-kit_wave.txt; only wt-reaper / ot-autoclean read those lists, this guard did not).
+# A target that IS a listed path, or HOLDS an existing listed path, is refused.  protected-dbs.txt (ot-autoclean's self-fed union) is not a source.
+def protect_d_dir():
+    return os.environ.get("OT_PROTECT_D") or os.path.expanduser("~/.local/state/wt-reaper/protect.d")
+
+
+def protect_d_lists():
+    d = protect_d_dir()
+    try:
+        return [os.path.join(d, n) for n in sorted(os.listdir(d)) if n.endswith(".txt") and n != "protected-dbs.txt"]
+    except OSError:
+        return []
+
+
+def protect_d_refusal(target):
+    """-> reason when target is, or holds, a path listed in a protect.d list (unreadable list = refuse), else None"""
+    t = canon(os.path.abspath(target))
+    for f in protect_d_lists():
+        try:
+            lines = open(f, errors="replace").read().splitlines()
+        except OSError:
+            return "protect.d list unreadable (fail closed): " + f
+        for ln in lines:
+            ln = ln.strip()
+            if not ln.startswith("/"):
+                continue
+            raw = ln.split("\t")[0].split(" ")[0].rstrip("/")
+            p = canon(raw)
+            if p == t or (p.startswith(t + "/") and os.path.lexists(raw)):
+                return "listed in protect.d/%s: %s" % (os.path.basename(f), raw)
+    return None
+
+
 def refuse(target, protected=None, ptext=None, why_list=None, current=None, allow=None, trimmed_dirs=None):
-    """None = allowed.  protected/ptext may be passed in (tests, batch callers); otherwise loaded."""
+    """None = allowed.  protected/ptext may be passed in (tests, batch callers); otherwise loaded.  protect.d only ever adds a refusal: a target the
+    other rules already refuse keeps its own reason."""
+    return (_refuse(target, protected=protected, ptext=ptext, why_list=why_list, current=current, allow=allow, trimmed_dirs=trimmed_dirs)
+            or protect_d_refusal(target))
+
+
+def _refuse(target, protected=None, ptext=None, why_list=None, current=None, allow=None, trimmed_dirs=None):
     t = canon(os.path.abspath(target))
     jr = jobroot_refusal(os.path.abspath(target))
     if jr:
