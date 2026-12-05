@@ -374,3 +374,39 @@ def test_native_pad_inputs_stay_in_the_build():
     assert "OUT arst_n i0\n" in run("set pg_np_in {arst_n rx0 i0 rx1}\nset hg_native_ports {rx0 rx1}\n")
     assert "native pad inputs 2 stay" in run("set pg_np_in {rx0 rx1}\nset hg_native_ports {rx0 rx1}\n")
     assert "OUT arst_n rx0\n" in run("set pg_np_in {arst_n rx0}\nset hg_native_ports {}\n")
+
+
+def test_two_scene_arm_adds_setup_margin_only_when_on(tmp_path):
+    tclsh = shutil.which("tclsh")
+    if not tclsh:
+        pytest.skip("no tclsh")
+    _kit(tmp_path, {"pregrt_ff_hold": True})
+    text = (tmp_path / "pregrt_ff_hold.tcl").read_text()
+    proc = text[text.index("proc pg_h2_args"):text.index("\nset pg_rr_guard", text.index("proc pg_repair_hold"))]
+    proof = tmp_path / "h2.tcl"
+    proof.write_text("""proc repair_timing {args} { puts $args }
+proc pg_rr_budget {insts} { return 500 }
+set pg_two 1
+""" + proc + """
+unset -nocomplain ::env(OT_HOLD_TWOSCENE) ::env(OT_HOLD2_SETUP_MARGIN)
+pg_repair_hold all 5 1000
+set ::env(OT_HOLD_TWOSCENE) 1
+pg_repair_hold all 5 1000
+set ::env(OT_HOLD2_SETUP_MARGIN) 12
+pg_repair_hold xt 5 1000
+pg_repair_hold rr 40 1000000
+set ::pg_two 0
+pg_repair_hold all 5 1000
+set ::env(OT_HOLD_TWOSCENE) 0
+set ::pg_two 1
+pg_repair_hold all 5 1000
+""")
+    out = subprocess.run([tclsh, str(proof)], capture_output=True, text=True, check=True).stdout.splitlines()
+    assert [l for l in out if l.startswith("-hold")] == [
+        "-hold -hold_margin 5 -max_buffer_percent 100 -verbose",
+        "-hold -hold_margin 5 -setup_margin 0.0 -max_buffer_percent 100 -verbose",
+        "-hold -hold_margin 5 -setup_margin 12 -max_buffer_percent 100 -verbose",
+        "-hold -hold_margin 40 -setup_margin 12 -max_buffer_percent 0.050000 -verbose",
+        "-hold -hold_margin 5 -max_buffer_percent 100 -verbose",
+        "-hold -hold_margin 5 -max_buffer_percent 100 -verbose",
+    ]

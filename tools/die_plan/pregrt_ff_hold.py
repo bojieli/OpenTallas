@@ -287,14 +287,35 @@ proc pg_rr_budget {insts} {
 }
 # HOLDFLOW-1203: -verbose prints a progress row (TNS, buffers) every 10 endpoints; without it one pass is silent for hours
 # (12k ends = 2.4 h) and the no-progress watchdog has nothing to measure.  Printing only: the repair is unchanged.
+# HOLD-TWOSCENE pre-GRT arm (COL-STUCK37, default OFF): OT_HOLD_TWOSCENE=1 (env, or `export OT_HOLD_TWOSCENE = 1` in the kit config.mk)
+# with the TC+BC scenes loaded adds -setup_margin OT_HOLD2_SETUP_MARGIN (default 0 ps) to every hold repair_timing, so a hold cell is only
+# seated where the TT setup scene keeps that much slack; the hold left on setup-tight endpoints goes to the in-flow GRT / two-scene step.
+# Unset or 0 = no option added (the form before this arm).
+proc pg_h2_args {} {
+  set on 0
+  if {[info exists ::env(OT_HOLD_TWOSCENE)]} { set on [expr {$::env(OT_HOLD_TWOSCENE) eq "1"}] } elseif {[info exists ::pg_cfg_h2]} { set on $::pg_cfg_h2 }
+  if {!$on || ![info exists ::pg_two] || !$::pg_two} { return {} }
+  set m 0.0
+  if {[info exists ::env(OT_HOLD2_SETUP_MARGIN)] && [string is double -strict $::env(OT_HOLD2_SETUP_MARGIN)]} { set m $::env(OT_HOLD2_SETUP_MARGIN) }
+  return [list -setup_margin $m]
+}
+if {![info exists ::env(OT_HOLD_TWOSCENE)]} {
+  set pg_cfg_h2 0
+  catch {
+    set pg_h2f [open [file join [file dirname [file normalize [info script]]] config.mk]]
+    set pg_cfg_h2 [regexp -line {^export OT_HOLD_TWOSCENE = 1\s*$} [read $pg_h2f]]
+    close $pg_h2f
+  }
+}
+if {[llength [pg_h2_args]]} { puts "OT_PREGRT_FF_HOLD two-scene hold arm: [pg_h2_args]" }
 proc pg_repair_hold {tag margin insts} {
   if {$tag ne "rr"} {
-    repair_timing -hold -hold_margin $margin -max_buffer_percent 100 -verbose
+    repair_timing -hold -hold_margin $margin {*}[pg_h2_args] -max_buffer_percent 100 -verbose
     return 0
   }
   set budget [pg_rr_budget $insts]
   set pct [format %.6f [expr {min(100.0, 100.0 * $budget / max(1, $insts))}]]
-  if {[catch {repair_timing -hold -hold_margin $margin -max_buffer_percent $pct -verbose} err opts]} {
+  if {[catch {repair_timing -hold -hold_margin $margin {*}[pg_h2_args] -max_buffer_percent $pct -verbose} err opts]} {
     if {![regexp {RSZ-0060|Max buffer count} $err]} { return -options $opts $err }
     return 1
   }
