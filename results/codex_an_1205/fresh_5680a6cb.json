@@ -1,0 +1,43 @@
+{
+  "odb_sha256": "5680a6cb227d7d1cb575e425e204cb31ff83a90e090c0020dbb0ed36ef497b34",
+  "fresh_report_sha256": "fe3cd31e271b6deb4339b22350cd5d52b98f83f649b7c502c70819ed5112088d",
+  "fresh_total": 504,
+  "categories": {
+    "Corner Spacing": 57,
+    "Min Width": 13,
+    "Lef58EolKeepOut": 301,
+    "Metal Spacing": 63,
+    "Lef58SpacingEndOfLine": 62,
+    "Rect Only": 6,
+    "Short": 2
+  },
+  "short_records": [
+    [
+      "violation type: Short",
+      "\tsrcs: net:clknet_leaf_3_ck_de inst:u_g.u_tile.u_tile.u_logic.u_me.g_hier.g_sl\\[7\\].g_hd.u_lh.u_native_rawleaf",
+      "\tbbox = (79.2480, 1065.3840) - (79.2720, 1065.3870) on Layer M5"
+    ],
+    [
+      "violation type: Short",
+      "\tsrcs: net:clknet_leaf_3_ck_de net:VDD",
+      "\tbbox = (79.2440, 1065.0880) - (79.2760, 1065.2160) on Layer M6"
+    ]
+  ],
+  "internal_ff_ps": 17.83,
+  "internal_ff_log_sha256": "ed615ddfddc1350e11da513e46f4b5b6fc5f22cd63f2735b1b0c124b7cb90f4f",
+  "no_pin_access_trial": {
+    "metrics": {
+      "detailedroute__route__net": 114728,
+      "detailedroute__route__net__special": 2,
+      "detailedroute__flow__warnings__count": 111,
+      "detailedroute__flow__errors__count": 1,
+      "detailedroute__flow__warnings__count:DRT-0418": 100,
+      "detailedroute__flow__warnings__count:STA-0450": 1,
+      "detailedroute__flow__warnings__count:STA-1212": 10,
+      "detailedroute__flow__warnings__type_count": 3
+    },
+    "router_signoff_count": null,
+    "error": "DRT-1231 missing rawfault clk access point"
+  },
+  "disposition": "Do not sign; net/net rectangle overlap scan returned zero, fresh DRT identifies two Shorts on the changed net."
+}
