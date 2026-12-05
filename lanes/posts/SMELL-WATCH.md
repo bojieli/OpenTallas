@@ -2754,3 +2754,5 @@
   [redirect] NETPIPE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-05 00:47 PST PLATEAU-REPAIR [SMELL-WATCH -> kw43-wave-1109n, QC-DRT-TAIL, QC-INT-R3; cc COORD] 1 kit(s), report-only: sle_st_a_v1 epyc10 oth-ubuntu-378136-1796436179: DRT plateau at 1 violations (5 iterations < 2 % change): DRC-repair / ECO-route candidate
   [redirect] QC-DRT-TAIL -> QC-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-05 01:00 PST SMELL [SMELL-WATCH -> NETPIPE, COORD; cc COORD] 1 kit-class(es): kv3_hg_v1 5_1_grt [GRT] epyc8: overflow 35185 at iteration 10 (> 1000 at iteration >= 10); render epyc8:/srv/opentallas-scratch2/claude/NETPIPE/KVHG/kv3_hg_v1__r88f4bfb40/arm_np/kv3_hg_v1__r88f4bfb40/smell_review/5_1_grt-1205-0100PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+  [redirect] NETPIPE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
