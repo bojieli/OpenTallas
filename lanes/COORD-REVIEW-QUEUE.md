@@ -65905,3 +65905,4 @@ FAILED [AUTOPILOT b2b90a7bfa25] 2026-12-05 04:01:08 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-05 04:34 PST HOST-UP intel1 after 7 min
 - 2026-12-05 04:35 PST HOST-DOWN epyc2 since 12-05 12:26 UTC: ssh: Could not resolve hostname epyc2: Temporary failure in name resolution
 - 2026-12-05 04:35 PST HOST-UP epyc2 after 8 min
+- 2026-12-05 04:36 PST DIED [LEAF-FTSTRIP] ot-push-main otpush-loved-redfish-2456785 on loved-redfish: rc=4 after 301 s, ended 12:36:47, log none, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line

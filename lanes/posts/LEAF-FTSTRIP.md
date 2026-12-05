@@ -1,0 +1,1 @@
+- 2026-12-05 04:36 PST DIED [LEAF-FTSTRIP] ot-push-main otpush-loved-redfish-2456785 on loved-redfish: rc=4 after 301 s, ended 12:36:47, log none, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
