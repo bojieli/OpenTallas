@@ -1,0 +1,30 @@
+{
+  "source": "epyc8:/srv/opentallas-scratch2/claude/ot-jobs/col_h9_r0_p5__t1__pvee6f8140-route-outgoing-giraffe-2244771-1796349633/work/run/results/asap7/dp_col_h9_r0_p5__t1__pvee6f8140/base/5_1_grt.odb",
+  "source_sha256": "3dd9bc617df1a27e81198fa885cf176b991ebe84929dfd9a3056f4277a335317",
+  "local_grt": "epyc8:/dev/shm/CODEX-AA/local/5_1_grt.odb",
+  "local_grt_sha256": "6efa2e1e915d040acbd34cebe3e5b3efc58b01a5bd29128e07610306f776898b",
+  "guide_sha256": "357303da11b36241933c6f159ba0f4696f4dbcd3b4eb3128672799af5680c5b1",
+  "openroad": "26Q3-1510-g6cb3f2b704",
+  "period_ps": 833,
+  "placement_check": "PASS",
+  "target_registers": 512,
+  "guide_net_counts": {
+    "before": 338232,
+    "after": 338232,
+    "added": 0,
+    "removed": 0
+  },
+  "pin_center_to_nearest_guide_manhattan_distance_dbu": [
+    "QN n 512 inside 1 within 1um 3 max DBU 71513",
+    "CLK n 512 inside 4 within 1um 19 max DBU 74228",
+    "D n 512 inside 5 within 1um 19 max DBU 63591",
+    "QN n 512 inside 449 within 1um 512 max DBU 75",
+    "CLK n 512 inside 485 within 1um 512 max DBU 75",
+    "D n 512 inside 440 within 1um 512 max DBU 81"
+  ],
+  "distance_order": [
+    "input guides over moved pins",
+    "incremental guides over moved pins"
+  ],
+  "detailed_route_at_capture": "in progress"
+}
