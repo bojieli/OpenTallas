@@ -67887,3 +67887,4 @@ The v7 detailed router's intermediate report had 7,426 M2 markers in adjacent 50
 2026-12-05T09:30:51-08:00
 Fleet-tool incident: the deployed ot-run --cancel exact-unit command stopped the private CODEX-Y epyc13 unit, then tried SSH to retired epyc2 and intel1 in its automatic moved-job scan. Both timed out. No other lane was canceled. CODEX-Y will use host-local, exact-unit handling on the identified live host if another cancellation is needed.
 - 2026-12-05 09:30 PST HOST-DOWN epyc13 since 12-05 17:29 UTC: timeout
+- 2026-12-05 09:31 PST DIED [CODEX-R] ot-run oth-ubuntu-773091-1796491831 on tolerant-swine: rc=139 after 36 s, ended 09:31:03, log none, cmd: --hosts intel2 --mem 112 --threads 24 --dir /dev/shm/CODEX-R --no-spill -- bash /dev/shm/CODEX-R/arm2h/physical.sh | class=CRASH-SEGV cause=SIGSEGV (rc 139)
