@@ -236,6 +236,17 @@ def live_pack_processes(repo, proc=Path("/proc")):
     return sorted(found)
 
 
+def start_repack(repo=REPO, runner=None):
+    """FLEET-HEALTH 12-05: a repack bounded to 900 s inside the tick was killed on every tick from ~2400 packs (2587 packs, 28 GB): each kill lost
+    the work, burned ~20 CPU-min per tick and left tmp packs.  Run it in its own user unit with no time limit; live_pack_processes() makes later
+    ticks defer while it runs.  -> True when the unit was started."""
+    cmd = ["systemd-run", "--user", "--collect", "--quiet", "--unit=mq-pack-repack", "-p", "Nice=10", f"--working-directory={repo}",
+           "git", "-c", "pack.threads=8", "repack", "-d", "-q", "--geometric=2", "--write-midx"]
+    r = (runner or run)(cmd, cwd=str(repo), check=False, timeout=60)
+    log(f"pack guard: detached geometric repack (unit mq-pack-repack) start rc={r.returncode} {(r.stderr or '').strip()[-200:]}")
+    return r.returncode == 0
+
+
 def pack_guard(repo=REPO):
     """MQ-PACK-FIX 11-16: lazy blob fetches leave one pack each (105k files once); keep the count bounded after every tick.
     multi-pack-index write makes object lookup one probe; above PACK_REPACK a geometric repack merges the small packs.
@@ -251,8 +262,9 @@ def pack_guard(repo=REPO):
         return n
     try:
         if n > PACK_REPACK:
-            # Git can remain CPU-active without writing a pack. Bound the entire
-            # repack process group so the queue timer can run the next tick.
+            if start_repack(repo):
+                return n                                    # it writes its own midx; later ticks defer to it
+            # no user manager: bounded in-tick repack as before, so the queue timer can run the next tick
             try:
                 r = run_group(["git", "repack", "-d", "-q", "--geometric=2", "--write-midx"], 900, cwd=repo)
                 log(f"pack guard: {n} packs, geometric repack rc={r.returncode} -> {pack_count(repo)} packs")

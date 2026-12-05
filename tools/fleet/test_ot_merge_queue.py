@@ -1041,7 +1041,8 @@ class PackGuard(unittest.TestCase):
             calls.append(cmd[1:])
             raise subprocess.TimeoutExpired(cmd, 900)
 
-        with patch.object(M, "git", side_effect=git), patch.object(M, "run_group", side_effect=expired), patch.object(M, "log"):
+        with patch.object(M, "git", side_effect=git), patch.object(M, "run_group", side_effect=expired), patch.object(M, "log"), \
+                patch.object(M, "start_repack", return_value=False):     # no user manager: the bounded in-tick path
             M.pack_guard(d)
         shutil.rmtree(d)
         return [c[0] for c in calls]

@@ -407,6 +407,15 @@ def push_src_dir():
     return HERE
 
 
+def promotion_time(path=None):
+    """epoch of the last rt/current promotion (mtime of the symlink on the hub); 0 when unreadable, so no hand install is overwritten on age"""
+    path = path or os.path.dirname(os.path.dirname(RT_CURRENT))
+    try:
+        return int(os.lstat(path).st_mtime)
+    except OSError:
+        return 0
+
+
 def push_and_scan(host):
     d = LIB
     source = push_src_dir()
@@ -423,8 +432,14 @@ def push_and_scan(host):
                 # The action timer executes a separate standalone copy. Only deploy approved runtime
                 # bytes here and leave hosts without an installed action timer artifact alone.
                 action = ACTION_WATCHDOG
-                cmd += (f' && if [ -x {action} ] && ! cmp -s {dest} {action}; then '
-                        f'tmp=$(mktemp {action}.new.XXXXXX) && install -m 0755 {dest} "$tmp" && mv -f "$tmp" {action}; fi')
+                # FLEET-HEALTH 12-05: rt/current lagged main, and this push replaced a newer hand-installed watchdog with the older runtime copy every
+                # 15 min.  Replace the action copy only when it is the bytes this pusher left last time, or it is older than the runtime promotion.
+                promoted = promotion_time()
+                cmd = (f"mkdir -p {d} && {{ [ ! -f {dest} ] || cp -p {dest} {dest}.prev; }} && cat > {dest}.new && mv {dest}.new {dest}"
+                       f' && if [ -x {action} ] && ! cmp -s {dest} {action}; then '
+                       f'if cmp -s {dest}.prev {action} || [ "$(stat -c %Y {action})" -lt {promoted} ]; then '
+                       f'tmp=$(mktemp {action}.new.XXXXXX) && install -m 0755 {dest} "$tmp" && mv -f "$tmp" {action}; '
+                       f'else echo NOPROG-ACTION-HAND-INSTALL-KEPT >&2; fi; fi')
             installed = run_host(host, cmd, inp=src, timeout=60)
             if installed.returncode:
                 return host, None

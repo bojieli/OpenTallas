@@ -152,6 +152,10 @@ def hub_holds():
     return sh(HUB, "cat ~/coord/lanes/COUNT-DO-NOT-COUNT.tsv 2>/dev/null || true")
 
 
+def has_def(d):
+    return not os.path.isdir(d) or any(os.path.isfile(os.path.join(d, f)) for f in ("6_final.def.zst", "6_final.def"))
+
+
 def pending(units, rows, since=G.SINCE):
     """units that need a merged DRC and have no verdict row yet; one per ODB"""
     have = {x for r in rows if r[5] not in RETRYABLE for x in (r[0], r[1]) if x}
@@ -160,6 +164,10 @@ def pending(units, rows, since=G.SINCE):
         if not G.mgd_needed(u["signoff"], since) or u["odb_sha"] in have or (u["record"] and u["record"] in have):
             continue
         if not retry_ready(u, rows, units):
+            continue
+        if u.get("dir") and not has_def(u["dir"]):
+            # FLEET-HEALTH 12-05: five exports without a DEF were re-submitted every run, died NOT-RUN "missing input 6_final.def" and wrote no row
+            print("MDRC not queued, export has no 6_final.def[.zst]: %s %s %s" % (u["die"], u["element"], u["dir"]), file=sys.stderr)
             continue
         if u["odb_sha"] not in seen:
             seen.add(u["odb_sha"])
