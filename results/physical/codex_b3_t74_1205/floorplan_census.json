@@ -1,0 +1,44 @@
+{
+  "archival_bank": {
+    "count": 113803,
+    "area": 619112,
+    "count__stdcell": 113776,
+    "area__stdcell": 17869.3,
+    "count__macros": 27,
+    "area__macros": 601242,
+    "utilization": 0.341975,
+    "metrics": "/srv/opentallas-scratch2/claude/CODEX-B3/bank/gen/ot_s81sl_leaf__t74/run/logs/asap7/dp_ot_s81sl_leaf__t74/base/2_1_floorplan.json",
+    "metrics_sha256": "b8d543824a319bcb4acde8c5681d23f797c3384f334538ebf3f044c5f6a64faf",
+    "config_sha256": "21137f399b49e2b6ed11bd3a5ffa60a2305c6fc491f620a62fbe8c650ce770bc"
+  },
+  "HIDD": {
+    "count": 109457,
+    "area": 618062,
+    "count__stdcell": 109430,
+    "area__stdcell": 16819.4,
+    "count__macros": 27,
+    "area__macros": 601242,
+    "utilization": 0.341395,
+    "metrics": "/srv/opentallas-scratch2/claude/CODEX-B3/bank_sites/exact/production/gen/ot_s81sl_leaf__t74/run/logs/asap7/dp_ot_s81sl_leaf__t74/base/2_1_floorplan.json",
+    "metrics_sha256": "2ba875f6a04b1eec2118ae3751f227c9c99188d6489399d78f1c791497d24ec7",
+    "config_sha256": "086991fd89948a1a8f02cf80094722e75e44fe8221e75870e25202b700d88c58"
+  },
+  "HIDD_RDX": {
+    "count": 110008,
+    "area": 618162,
+    "count__stdcell": 109981,
+    "area__stdcell": 16919.8,
+    "count__macros": 27,
+    "area__macros": 601242,
+    "utilization": 0.34145,
+    "metrics": "/srv/opentallas-scratch2/claude/CODEX-B3/rdx/exact/production/gen/ot_s81sl_leaf__t74/run/logs/asap7/dp_ot_s81sl_leaf__t74/base/2_1_floorplan.json",
+    "metrics_sha256": "275957a3b5d1b789ced1a708dbeacc93f5cd2e7f7a5c9371bc7d86d6d6d107a6",
+    "config_sha256": "03b259ff8a811d10b0e67234886cb3f0d76267b14d37394df1871f5352acdebf"
+  },
+  "scope": "Measured on ORFS 2_1_floorplan checkpoints, after mapping and before placement/CTS. All 833 ps, same t74 outline. Archival and newly generated kits have separate source/tool provenance.",
+  "archival_bank_pregrt": {
+    "cts_report": -232.022,
+    "tt_keep": "OT_TT_SETUP_KEEP KEEP repaired: reloaded DB improved (wns -253.86 -> -166.13, tns -24216.89 -> -17314.49)",
+    "ff_hold_gate": "OT_HOLD_GATE INFO FF wns_ps -42.97 endpoints 495 (true negative slack): inside the advisory pre-repair limit -174.0 but below the blocking hold limit 0.0 ps; not a PASS, repair_timing -hold and the routed FF hold sign-off decide"
+  }
+}
