@@ -69758,3 +69758,4 @@ epyc9 btgroup active | 24.2. Executing DEMUXMAP pass.
 epyc9 legalroute active | SDC_LINT PASS /work errors 0 liberty 16
 epyc8 btstream active | 64.65. Executing AST frontend in derive mode using pre-parsed AST for module `\ot_s81sl_xs4'.
 epyc8 mus_eco active most_recent_odb=5_1_grt.odb | ot-heavy: waiting for memory on outgoing-giraffe: SIMPLE_PEAK: MemAvailable 175 - 48 headroom - 166 expected growth of 52 running [stage peaks 166 GB over 47 build procs] (x0) - 0 unstarted = -38 GB vs expected peak 10 GB of class 'run_kit.sh:route' 
+- 2026-12-05 12:30 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel1: the automatic cleanup timer has not completed a pass for ever (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel1
