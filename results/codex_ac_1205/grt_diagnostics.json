@@ -157,5 +157,12 @@
     "tt_setup_ps": -403.2669769797857,
     "ff_hold_ps": -24.363650083722092,
     "frame": "CUGR guides before post-route repair; same 833 ps constraints and seam boundary contract as trim."
+  },
+  "side_bay": {
+    "source": "slow-cu-grt.tsv in measured run scratch",
+    "nets_to_load_branches": 27,
+    "noninverting_repeaters": 55,
+    "return_falling_flops": 77,
+    "origin": "ret.odb (M4/M5 apertures). Guide-derived wire delays over 50 ps on the 30 TT tails below -42 ps and neighboring endpoints below -25 ps."
   }
 }
