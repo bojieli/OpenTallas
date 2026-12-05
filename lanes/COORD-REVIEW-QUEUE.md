@@ -67234,3 +67234,30 @@ Selector diagnosis for lepw_mu_C__t1_jog1: rows_s81_dsdv_xfin_reg.py NF_COPY har
 - ROUND2 physical update: epyc7 scratch3 refused (13 GiB usable vs floor 20). ot-run admitted separate tmpfs workdirs without floor changes. ft6 west_d1b on epyc7 moved capture -1058.400 um and remapped 1,057 input sites from D1. Independent tN crossing cross1 on epyc9 placed 16 actual head LEF obstacles plus one landing at full width to column D, 1,560 D1 input sites, 1,559 column sites, four additional data cycles. Both are pilots; old strip SDC carries 0 ps setup uncertainty. Bound source audit uncovered the pilot's direct tN→a_bt assignment disagrees with the real gather: a_bt={tN[1542:0],eN[31:16]}, a_be={tN[1558:1543],eN[15:0]}. Correct joint mapping and soft-landings in progress. Full kv3_hgi refloor attempt_7 DRT-0255: the failing M6 guide enters e6's footprint; both endpoints lie on/below its south edge. Testing a private parent guide repair on epyc9.
 - 2026-12-05 08:46 PST DIED [CODEX-P] ot-run oth-ubuntu-2247101-1796489174 on civil-redfish: rc=2 after 8 s, ended 16:46:18, log none, cmd: --hosts epyc10 --mem 120 --threads 16 --disk 5 --dir /dev/shm/CODEX-P -- bash /dev/shm/CODEX-P/run2.sh gate2 | class=SETUP cause=died after 8 s with no log: the command failed at start (rc 2)
 - 2026-12-05T08:46:20-08:00 Candidate R8 prepass PASS: 5,956 old/new members, 0 changes, stale, uncovered or head errors. PV V-D-H checker on the candidate: 512 banks / 2,122 members / 0 bad, equal to the historical control. Strict bind now running (unit oth-ubuntu-2008787-1796488604); corrected plan SHA 3c310c7abd9c.
+- 2026-12-05 08:47 PST KIT-WAVE [qwen_compute] -> QC die owner (QC-INT-R3): 1 event(s): cbn_q11__cl5cc92dfe AUTO-GEOM PASS GEOM-ADVISORY aspect,channel_h,channel_v,clock_on_macro,col_v,partial_face,pin_reg_max,pin_reg_p90,r2r,r2r_count,relay_collapse: OWNER 11-03 targets-not-gates (only sign-off blocks; COORD 09:0x geom advisory) -> enqueued (epyc10:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002p_1204/items/cbn_q11__cl5cc92dfe/attempt_2/gen/cbn_q11__cl5cc92dfe)
+- 2026-12-05T08:46:25-08:00 MEASURE [CODEX-L] slw_su_c__cl92142dac, same 833 ps SDC. Thirteen legalized output repeaters: rsl1 capture/launch +224.920/-80.930 ps. East-of-VM corridor +70.100/+314.774 ps. Co-seated rsc/rsl1: rsl1 +69.386/+314.700, rsc +69.393/+46.855, worst rd_v -> su8/red_busy -425.925, worst input -180.910 ps. All TT placement estimates. CTS started in epyc13:/dev/shm/CODEX-L/route833. ot-run refused scratch3 disk floor; admitted tmpfs is actual work/output volume. East station prior ECO used gates setup only; launched raw-port hold repair on x1. West station retained record f9cd9abb is a different already-exported type; fresh checker running.
+2026-12-05T08:46:39-08:00
+a7 shape extraction from both ODB and GDS. Twenty physical spacing pairs yielded forty deck edges. Parent and core edge origins in the common die frame. Full net shapes and transformations in epyc9:/srv/opentallas-scratch3/claude/CODEX-N/pairs.json. Seed router DRC 1, fresh final check 1 (net555, M5), TT +39.80 ps, internal FF -202.14 ps. Rebuilding the access abstract on pad-free a10 geometry.
+|Layer|Instance and core net|Parent net and shape|Core edge origin (µm)|Parent edge origin (µm)|Overlap (nm)|
+|---|---|---|---|---|---:|
+|M4|`u_bound.u_ha w[53]`|`u_bound.h_w_a[53]` rect_patch|246.239, 45.684|246.239, 45.708|1|
+|M4|`u_bound.u_ha oval[5]`|`u_bound.r_val_a[5]` rect_patch|246.239, 75.636|246.239, 75.660|1|
+|M4|`u_bound.u_hb t[12]`|`u_bound.h_t_b[12]` rect_patch|246.239, 128.220|246.239, 128.196|1|
+|M4|`u_bound.u_hb w[53]`|`u_bound.h_w_b[53]` rect_patch|246.239, 149.364|246.239, 149.388|1|
+|M4|`u_bound.u_hb oval[5]`|`u_bound.r_val_b[5]` rect_patch|246.239, 179.316|246.239, 179.340|1|
+|M4|`u_bound.u_c h_w_a[121]`|`u_bound.h_w_a[121]` rect_patch|259.308, 71.772|259.308, 71.748|1|
+|M4|`u_bound.u_c r_t_a[3]`|`u_bound.r_t_a[3]` rect_patch|259.308, 81.588|259.308, 81.612|1|
+|M4|`u_bound.u_c h_x_b[11]`|`u_bound.h_x_b[11]` rect_patch|259.308, 133.428|259.308, 133.452|1|
+|M4|`u_bound.u_c i2x_e1[1]`|`net46` segment|467.521, 71.196|467.521, 71.172|35|
+|M4|`u_bound.u_c i2x_q0[35]`|`net241` rect_patch|467.555, 75.444|467.555, 75.468|1|
+|M4|`u_bound.u_c i2x_q0[36]`|`net241` rect_patch|467.555, 75.516|467.555, 75.492|1|
+|M4|`u_bound.u_c i2x_q0[117]`|`net83` rect_patch|467.555, 83.316|467.555, 83.340|1|
+|M4|`u_bound.u_c i2x_q0[118]`|`net83` rect_patch|467.555, 83.388|467.555, 83.364|1|
+|M4|`u_bound.u_c i2x_q0[165]`|`net129` rect_patch|467.555, 87.924|467.555, 87.948|1|
+|M4|`u_bound.u_c i2x_q1[198]`|`net417` rect_patch|467.555, 115.644|467.555, 115.620|1|
+|M4|`u_bound.u_c so_row[98]`|`net750` rect_patch|467.555, 138.516|467.555, 138.540|1|
+|M4|`u_bound.u_c so_row[99]`|`net750` rect_patch|467.555, 138.588|467.555, 138.564|1|
+|M4|`u_bound.u_c so_row[102]`|`net750` rect_patch|467.555, 138.876|467.555, 138.852|1|
+|M5|`u_bound.u_c i2x_q0[99]`|`net308` rect_patch|460.548, 81.521|460.572, 81.521|1|
+|M5|`u_bound.u_c so_row[77]`|`net769` segment|467.460, 138.001|467.484, 138.001|22|
+- 2026-12-05 08:47 PST DIED [SERDES-CENSUS] ot-run oth-ubuntu-2686443-1796488830 on renewed-glider: rc=1 after 425 s, ended 16:47:29, log /srv/opentallas-scratch2/claude/SERDES-CENSUS/path_t13/run.log, cmd: --mem 32 --threads 4 --hosts renewed-glider --dir /srv/opentallas-scratch2/claude/SERDES-CENSUS -- docker run --rm --memory=32g -u 1000:1000 | class=TOOL-TRACEBACK cause=Error: p.tcl, 12 STA-0511
