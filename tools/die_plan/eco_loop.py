@@ -332,7 +332,10 @@ def minimal_eco_case(rec):
 
 
 def metrics(rec, signoff_path=None):
-    """sign-off record -> {verdict, signed, tt, ff, drv, drc, fails}; with OT_HOLD_REPAIR_SCOPE=nonport and a readable
+    """sign-off record -> {verdict, signed, tt, ff, drv, drc, fails}; fails is the BLOCKING list, so it is empty on every
+    signed record (GATE-HOLES 12-05: sle_st_a_v2 was posted 'SIGNED ... fails [setup_tt]'): a signed minimal-profile record
+    keeps its non-blocking check FAILs (setup -42..0 ps, drv, ...) in advisory_fails, and a port-only FF hold shows as
+    ff_internal + ff_port_needs_parent beside the raw ff.  With OT_HOLD_REPAIR_SCOPE=nonport and a readable
     FF census next to signoff_path also ff_np / ff_np_n (the non-port hold the ECO repairs), which the stop rule and the
     best pick score instead of ff. The late-ECO reg2reg scope scores the same fields on core_hold and also records
     ff_core / ff_core_n; standalone metrics without a scoped run retain the whole-number behavior."""
@@ -345,12 +348,27 @@ def metrics(rec, signoff_path=None):
     fails = sorted(k for k, v in c.items() if isinstance(v, dict) and v.get("verdict") == "FAIL")
     verdict = rec.get("verdict")
     signed = verdict == "SIGNED" or (verdict == "LOCAL_PASS_NEEDS_PARENT" and rec.get("local_verdict") == "SIGNED")
+    advisory = []
+    if signed:
+        blocking = []
+        if rec.get("profile") == "minimal":
+            blocking = sorted(k for k, v in (rec.get("profile_gates") or {}).items() if v != "PASS")
+            advisory = [k for k in fails if k not in blocking]
+        else:
+            blocking = fails
+        fails = blocking
+        signed = not blocking          # a record that calls itself SIGNED over a failing gate is never reported signed
     out = dict(verdict=verdict, signed=bool(signed), tt=(c.get("setup_tt") or {}).get("wns_ps"),
                 ff=(c.get("hold_ff") or {}).get("wns_ps"), drv=int(drv), drc=int((c.get("drc") or {}).get("count") or 0),
                 drv_tt=int(by.get("tt", 0)), drv_ff=int(by.get("ff", 0)), fails=fails,
                 min_hold_only=minimal_hold_only(rec),
                 vclk_tt=measured_vclk((c.get("setup_tt") or {}).get("vclk_reference")),
                 vclk_ff=measured_vclk((c.get("hold_ff") or {}).get("ff_vclk_reference")))
+    if advisory:
+        out["advisory_fails"] = advisory
+    if (c.get("hold_ff") or {}).get("port_only_needs_parent"):
+        out["ff_port_needs_parent"] = True
+        out["ff_internal"] = (rec.get("internal_hold") or {}).get("wns_ps")
     if signoff_path and hold_scope() in ("reg2reg", "nonport"):
         scope = hold_scope()
         split = core_hold(signoff_path) if scope == "reg2reg" else nonport_score(signoff_path)
@@ -1694,6 +1712,7 @@ def summary(res):
         tag = "late-ECO ECO-NO-GAIN (structural fix)"
     return (f"{tag} ({its} it, {res.get('wall_s')} s): TT {m0.get('tt')}->{b.get('tt')} FF {m0.get('ff')}->{b.get('ff')} "
             + (f"({b.get('hold_score_scope', 'non-port')} {m0.get('ff_np')}/{m0.get('ff_np_n')}->{b.get('ff_np')}/{b.get('ff_np_n')}) " if "ff_np" in b else "")
+            + (f"(FF is port hold, internal {b.get('ff_internal')}: NEEDS_PARENT) " if b.get("ff_port_needs_parent") else "")
             + f"drv {m0.get('drv')}->{b.get('drv')} drc {m0.get('drc')}->{b.get('drc')}; {res.get('reason')}")
 
 

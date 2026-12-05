@@ -1646,3 +1646,34 @@ def test_runner_scripts_pick_the_kit_image(tmp_path, script, files, env, want):
     if "OT_ECO_IMAGE" not in env:
         py = E.kit_image(k, env.get("OT_ORFS_IMAGE") or "openroad/orfs:asap7lock", env=env)
         assert py == want
+
+
+def _minimal(gates, checks, verdict="SIGNED"):
+    return dict(verdict=verdict, profile="minimal", profile_gates=gates, checks=checks,
+                internal_hold=dict(wns_ps=0.0))
+
+
+def test_signed_record_never_carries_a_failing_list():
+    """sle_st_a_v2 12-05: TT -4.67 inside the -42 ps window and port-only FF hold -119.88 were posted as SIGNED + fails"""
+    checks = dict(setup_tt=dict(verdict="FAIL", wns_ps=-4.67),
+                  hold_ff=dict(verdict="PASS", wns_ps=-119.88, port_only_needs_parent=True),
+                  drc=dict(verdict="PASS", count=0))
+    m = E.metrics(_minimal(dict(drc="PASS", setup_tt="PASS", hold_ff="PASS"), checks))
+    assert m["signed"] and m["fails"] == [] and m["advisory_fails"] == ["setup_tt"]
+    assert m["ff"] == -119.88 and m["ff_internal"] == 0.0 and m["ff_port_needs_parent"]
+    line = E.summary(dict(verdict="PASS", best=dict(metrics=m), base_metrics=m, iterations=[{}]))
+    assert "NEEDS_PARENT" in line
+
+
+def test_signed_verdict_over_a_failing_gate_is_not_signed():
+    checks = dict(hold_ff=dict(verdict="FAIL", wns_ps=-12.0))
+    m = E.metrics(_minimal(dict(drc="PASS", setup_tt="PASS", hold_ff="FAIL"), checks))
+    assert not m["signed"] and m["fails"] == ["hold_ff"]
+    m = E.metrics(dict(verdict="SIGNED", checks=checks))          # legacy profile: a FAIL check never reads signed
+    assert not m["signed"] and m["fails"] == ["hold_ff"]
+
+
+def test_unsigned_record_keeps_every_failing_check_for_eco_eligibility():
+    checks = dict(setup_tt=dict(verdict="FAIL", wns_ps=-4.67), drc=dict(verdict="FAIL", count=6))
+    m = E.metrics(_minimal(dict(drc="FAIL", setup_tt="PASS", hold_ff="PASS"), checks, verdict="NOT SIGNED"))
+    assert not m["signed"] and m["fails"] == ["drc", "setup_tt"] and "advisory_fails" not in m
