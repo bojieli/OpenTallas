@@ -67870,3 +67870,15 @@ The v7 detailed router's intermediate report had 7,426 M2 markers in adjacent 50
 - 2026-12-05T09:30:18-08:00 Parent receiver reset is also timed: east/west pilot FF +123.936/+147.065 ps (the 777th pin on each wing). Propagating the parent pilot’s measured early/late rising/falling edges at all six macro clock entries through the extracted armC internals gave FF +58.809/+81.430, TT setup +359.191/+389.083 east/west; parent RC placement-estimated. Separate old routed flat control with real BF-front sender expanded from identified ODB cf4bae456ed1 and RCX, 3,272 actual parent port networks stitched: east/west FF data +55.574/+56.158 from real seam1/seam0 flip-flops, reset +83.230/+54.302. Primary armC build global placement and initial detailed legalization passed (zero sites). All 15 non-ROM macro layouts located; witness DBs for 11. COORD: any live-fleet location for NNfu, sstn_payload536, and ROM-element gb_he/gb_hw signed ODBs would help the same-net witness if the merged deck finds shorts on those masters. Git branch claude/codex-o-1205 at 1ddaa985b57.
 - 2026-12-05T09:30:22-08:00 CODEX-D follow-up cbf_pgc {"verdict": ["PGCHK VERDICT PASS"]} | epyc13:/srv/opentallas-scratch3/claude/CODEX-D/followup/cbf_pgc
 - 2026-12-05T09:30:24-08:00 CODEX-D follow-up c57_pg {"verdict": ["PGCHK VERDICT PASS"]} | epyc13:/srv/opentallas-scratch3/claude/CODEX-D/followup/c57_pg
+- 2026-12-05 09:30 PST PER-ROW PG (interim, replaces my 08:28 claim) [QC-PG -> COORD, TABLE-HYGIENE, CODEX-D] instantiated geometry, newest DB of each row; "macros k/n" = hard-macro instances whose EVERY supply pin shape is contacted by same-net parent special wiring (tool macro_pg_contact.py, epyc10/13/9 QC-PG/mpg/out); PSM = check_power_grid from block PG terminals.
+| row | DB (stage, sha) | VDD macros, shapes | VSS macros, shapes | PSM |
+| cbn_q11__cl49ae4555 | 6_final 96dac4180fe6 | 4/4, 1064/1064 | 4/4, 1064/1064 | PASS (its sign-off) |
+| cbf_q00__cl1b5a6458 | 6_final 61d58a295f71 | 4/4, 1064/1064 | 4/4, 1064/1064 | PASS (sign-off) |
+| cbf_q00_s2 | 4_cts | pending | pending | running |
+| cbf_q01_s2 | 5_1_grt a384024302b2 | 4/4, 1064/1064 | 4/4, 1064/1064 | running |
+| cbn_q00__cl622f65d2 | 6_final d57150261bac | 9/9, 1156/1156 | 9/9, 1159/1159 | PASS (sign-off) |
+| cbn_q01__clab6e67f2 | 6_final e7b1a682762e | 4/4, 1064/1064 | 4/4, 1064/1064 | PASS (sign-off, 08:xx) |
+| cbn_q11__cl5cc92dfe | 6_final aa0a179b1982 | 4/4, 1064/1064 | 4/4, 1064/1064 | PASS (sign-off) |
+| cbx_q10__cl89936551_h | 5_1_grt | pending | pending | running |
+| cbn_q00__cldbcda913 ORIGINAL (NETAPPLY kit, what TYPE-STATUS points at) | 5_1_grt 2995dce2d315 and 3_place 96229f5cfdb2 | 5/9, 160/2772: 4x qfd_tile_nk_a0c UNPOWERED | 5/9, 160/2756 | running (orig 5_1_grt) |
+| cbn_q00__cldbcda913 CODEX-D repaired | 3_place c0eb13b30db2 | 9/9, 1224/1224 | 9/9, 1224/1224 | running |
