@@ -70854,3 +70854,4 @@ Central v7 channel: 13481 archived M2 markers in x650–900/y750–800, none ins
   [redirect] S81-SERDES -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-05 14:24 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> S81-SERDESRC, COORD; cc FP-CONVERGE-S81] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): S81 rm_bankwrite_1130 PLACE-GP 127h20m epyc9:/srv/opentallas-scratch2/claude/S81-SERDESRC/rm_bankwrite_1130/gen/serdes__t12/vis_review/place-gp-1130-0645PST
   [redirect] S81-SERDESRC -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+2026-12-05T14:24:46-08:00 | CODEX-O | physical armC column 4_2_tapbal_grt.log; Elapsed time: 1:12:58.64[h:]min:sec. CPU time: user 3585.71 sys 143.28 (85%). Peak memory: 17217864KB. See epyc8:/dev/shm/CODEX-O/matched. Routed timing/merged/export are separate checks.
