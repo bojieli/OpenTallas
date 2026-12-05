@@ -19,3 +19,7 @@
 - 2026-12-05 11:53 PST DONE [CODEX-Q] ot-run oth-ubuntu-1048129-1796498872 on loved-redfish: rc=0 after 1556 s, ended 19:53:34, log /srv/opentallas-scratch2/claude/CODEX-Q/archive-query/result.log, cmd: --hosts localhost --dir /srv/opentallas-scratch2/claude/CODEX-Q/archive-query --mem 1 --threads 1 -- python3 -I /srv/opentallas-scratch2/cla
 - 2026-12-05 11:57 PST DONE [CODEX-Q] ot-run oth-ubuntu-1937015-1796499963 on loved-redfish: rc=0 after 668 s, ended 19:57:04, log /srv/opentallas-scratch2/claude/CODEX-Q/lnland_full/job.log, cmd: --hosts localhost --mem 18 --threads 4 --dir /srv/opentallas-scratch2/claude/CODEX-Q/lnland_full -- docker run --rm --user 1000:1000 --memor
 - 2026-12-05 12:00 PST DONE [CODEX-Q] ot-run oth-ubuntu-3566006-1796499611 on renewed-glider: rc=0 after 1237 s, ended 20:00:42 env=wave+0, log /srv/opentallas-scratch2/claude/CODEX-Q/data_vt/job.log, cmd: --hosts localhost --dir /srv/opentallas-scratch2/claude/CODEX-Q/data_vt --mem 23 --threads 6 -- docker run --rm --user 1000:1000 -w /work -v
+- 2026-12-05 12:05 PST DONE [CODEX-Q] ot-run oth-ubuntu-2663418-1796500837 on loved-redfish: rc=0 after 310 s, ended 20:05:41, log /srv/opentallas-scratch2/claude/CODEX-Q/lnland_rc/diagnostic.log, cmd: --hosts localhost --mem 10 --threads 4 --dir /srv/opentallas-scratch2/claude/CODEX-Q/lnland_rc -- bash -c 
+  set -eu
+  cd "$1"
+  for tag in origin
