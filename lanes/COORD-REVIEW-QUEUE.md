@@ -64257,3 +64257,4 @@ FAILED [AUTOPILOT 3f9ce3ab2921] 2026-12-04 22:14:59 PST AUTOPILOT -> KIT-WAVE-3:
   [redirect] TOOL-STAGEBAL -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-04 22:20 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> TOOL-WIREPIPE, COORD; cc FP-CONVERGE-KV] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): KV kv3_pv_v4 PLACE-GP 142h05m epyc9:/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-D28/items/kv3_pv_v4/attempt_2/gen/kv3_pv_v4/vis_review/place-gp-1129-0000PST
   [redirect] TOOL-WIREPIPE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-04 22:20 PST ALERT STUCK-STATE s81: 69 current-plan row(s) CANCELLED/SUPERSEDED with no successor for 60+ min (e.g. col_h10_r1__t1__cl95b37463__pv799da6f8, 2026-12-04 05:37)
