@@ -68551,3 +68551,4 @@ intel2 seam repair,
 - 2026-12-05 10:23 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel1: the automatic cleanup timer has not completed a pass for ever (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel1
 - 2026-12-05 10:23 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> S81-SERDESRC, S81-INT-R3; cc FP-CONVERGE-S81] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): S81 rm_bankwrite_1130 PLACE-GP 123h20m epyc9:/srv/opentallas-scratch2/claude/S81-SERDESRC/rm_bankwrite_1130/gen/serdes__t12/vis_review/place-gp-1130-0645PST
   [redirect] S81-SERDESRC -> S81-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-05 10:23 PST HOURLY [CBC-RULES-1119 -> COORD; cc S81-INT-R3, QC-PLAN-R3, KV-D23-COMPOSE, FABLE-FIX-HEAD-MESH-O] CBC-FALLBACK unsigned none
