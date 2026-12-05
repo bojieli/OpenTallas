@@ -1,0 +1,6 @@
+Failed to find a path between pin  and source aps:
+( 640 384 7 ) (Idx) / ( 1016880 179550 ) (coords)
+extBBox (xDim, yDim, zDim) = (964, 978, 8)
+[ERROR DRT-0255] Maze Route cannot find path of net _21488_ in worker of routeBox ( 1012890 178980 ) ( 1016880 182970 ).
+Error: detail_route.tcl, 83 DRT-0255
+Elapsed time: 9:36:42.12[h:]min:sec. CPU time: user 222855.23 sys 3468.32 (654%). Peak memory: 35467052KB.

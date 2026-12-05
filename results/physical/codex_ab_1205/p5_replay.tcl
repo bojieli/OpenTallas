@@ -1,0 +1,37 @@
+read_liberty /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_AO_RVT_TT_nldm_211120.lib.gz
+read_liberty /work/nomcap/asap7sc7p5t_INVBUF_RVT_TT_nldm_220122.lib.gz
+read_liberty /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_OA_RVT_TT_nldm_211120.lib.gz
+read_liberty /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120.lib.gz
+read_liberty /work/nomcap/asap7sc7p5t_SEQ_RVT_TT_nldm_220123.lib.gz
+read_liberty /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_AO_LVT_TT_nldm_211120.lib.gz
+read_liberty /work/nomcap/asap7sc7p5t_INVBUF_LVT_TT_nldm_220122.lib.gz
+read_liberty /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_OA_LVT_TT_nldm_211120.lib.gz
+read_liberty /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_LVT_TT_nldm_211120.lib.gz
+read_liberty /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_AO_SLVT_TT_nldm_211120.lib.gz
+read_liberty /work/nomcap/asap7sc7p5t_INVBUF_SLVT_TT_nldm_220122.lib.gz
+read_liberty /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_OA_SLVT_TT_nldm_211120.lib.gz
+read_liberty /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_SLVT_TT_nldm_211120.lib.gz
+read_liberty /work/macros/dsfd_qbank_N_tt.lib
+read_liberty /work/macros/dsfd_qbank_S_tt.lib
+read_liberty /work/macros/dsfd_cfifo_crs4_tt.lib
+read_liberty /work/macros/ot_v41_rom_elem_q_qxpq_w10_gb_hw_tt.lib
+read_liberty /work/macros/ot_v41_rom_elem_q_qxpq_w10_gb_he_tt.lib
+read_liberty /work/macros/dsfd_bf_front_roots_tt.lib
+read_liberty /work/macros/ot_v41_bf_col3_c_tt.lib
+read_liberty /work/macros/ot_v41_bf16_half_tt.lib
+read_liberty /work/macros/dsfd_node_LLfu_tt.lib
+read_liberty /work/macros/dsfd_node_NNfu_tt.lib
+read_liberty /work/macros/dsfd_node_LLfd_tt.lib
+read_liberty /work/macros/dsfd_node_NNfd_tt.lib
+read_liberty /work/macros/dsfd_rstg_tt.lib
+read_liberty /work/macros/ot_s81_cfg7_seq_tt.lib
+read_liberty /work/macros/ot_s81_cfg7_seq_bfp_tt.lib
+read_liberty /work/macros/ot_s81_sstn_base566_tt.lib
+read_liberty /work/macros/ot_s81_sstn_payload536_tt.lib
+read_liberty /work/macros/ot_rom_4096x72_m8_tt.lib
+read_db /work/run/results/asap7/dp_col_h9_r0_p5__t1__pvc1b82625/base/5_1_grt.odb
+read_sdc /work/run/results/asap7/dp_col_h9_r0_p5__t1__pvc1b82625/base/5_1_grt.sdc
+source /work/setRC_rcx.tcl
+detailed_route -output_drc /out/route.drc -output_maze /out/maze.log -droute_end_iter 64 -verbose 1 -drc_report_iter_step 5
+puts "CODEX_AB DRT [detailed_route_num_drvs]"
+write_db /out/5_2_route.odb
