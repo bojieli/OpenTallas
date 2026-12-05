@@ -1,4 +1,4 @@
-# AUTOLOOP dry list 2026-12-05 03:02 PST
+# AUTOLOOP dry list 2026-12-05 03:12 PST
 # SETUP rows 80 measured (+15 left out: HBM parked 15) | HELD-REDESIGN 71, NOT-AUTO 6, WATCH 3
 # free to take (LAUNCH + NOT-AUTO + NOADAPTER) by die: HEAD 0, KV 0, QC 2, S81 4; held for redesign: KV 26, S81 45
 action	die	type	stage	wns	host	family	owner	why	kit
@@ -13,7 +13,7 @@ HELD-REDESIGN	S81	dsdv_slice_lepw_mus_LP__t2	grt	-153.86	epyc13	s81_dsdv	S81-LEP
 NOT-AUTO	QC	slw_su_c__cl92142dac	grt	-156.57	epyc8	qc	QC-SUC-FTSITE+QC-ALLFIX	family qc is not in the auto list: not launched	/srv/opentallas-scratch2/claude/FLEET-OPS-R5/qcprobe/slw_su_c__cl92142dac/kit
 HELD-REDESIGN	S81	serdes__t1__clfe1f0815	grt	-157.44	intel2	s81_misc	S81-SERDES-TAPSKEW+S81-ALLFIX-INT	family s81-serdes under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/0b299b0993/private/S81-SERDES/serdes__t1__clfe1f0815_1201122001/gen/serdes__t1__clfe1f0815
 HELD-REDESIGN	KV	kv3_pv_v2	grt	-161.78	epyc9	kv	KV-OWN-PV-R2+KV-ALLFIX	family kv under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100j-k3hgr-1203/items/kv3_pv_v2/attempt_4/gen/kv3_pv_v2
-WATCH	QC	cbx_q10__cl89936551_h	grt	-167.76	epyc10		QC-CB-SPREAD-R2 (lane silent)	kit-wave row RUNNING/- kw-qwenco-cbxq10cl89936551h-5-66347	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002o_1204/items/cbx_q10__cl89936551_h/attempt_4/gen/cbx_q10__cl89936551_h
+WATCH	QC	cbx_q10__cl89936551_h	grt	-167.76	epyc10		QC-CB-SPREAD-R2 (lane silent)	NOPROG running epyc13 1_2_yosys compute/kit-wave/qwen_compute/qwen_compute_qc_r002p_1204/items/cbx_q10__cl89936551_h/attempt_5/gen/cbx_q10__cl89936551_h	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002o_1204/items/cbx_q10__cl89936551_h/attempt_4/gen/cbx_q10__cl89936551_h
 HELD-REDESIGN	S81	dsdv_slice_lepw_mu_LP__t2	grt	-170.98	intel1	s81_dsdv	S81-LEPW-CHAN+S81-C9-ROWS	family s81-dsdv under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/866fe34574/items/dsdv_slice_lepw_mu_LP__t2/gen/dsdv_slice_lepw_mu_LP__t2
 HELD-REDESIGN	KV	kv3_hgi_v3	grt	-174.08	epyc9	kv	KV-OWN-HG-R2+KV-ALLFIX	family kv under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100k-r5b-1203/items/kv3_hgi_v3/attempt_2/gen/kv3_hgi_v3
 HELD-REDESIGN	S81	col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97	grt	-178.32	epyc8	s81_col	S81-OWN-COLH10+S81-ALLFIX-INT	family s81-column under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/485bc8164f/private/S81-NNFD-R3/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97_1203072546/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97
