@@ -1,0 +1,776 @@
+OpenROAD 26Q3-1510-g6cb3f2b704 
+Features included (+) or not (-): +GPU +GUI +Python
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+[INFO ORD-0030] Using 6 thread(s).
+OT_NOMCAP r708 replaced 0 stock INVBUF/SEQ libraries from /nomcap
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_FF_nldm_211120.lib.gz line 9184, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_FF_nldm_211120.lib.gz line 9217, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_FF_nldm_211120.lib.gz line 9250, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_FF_nldm_211120.lib.gz line 9283, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_FF_nldm_211120.lib.gz line 9316, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_FF_nldm_211120.lib.gz line 9349, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_FF_nldm_211120.lib.gz line 9382, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_FF_nldm_211120.lib.gz line 10518, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_FF_nldm_211120.lib.gz line 10551, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_FF_nldm_211120.lib.gz line 10584, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_LVT_FF_nldm_211120.lib.gz line 13156, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_LVT_FF_nldm_211120.lib.gz line 13189, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_LVT_FF_nldm_211120.lib.gz line 13222, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_LVT_FF_nldm_211120.lib.gz line 13255, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_LVT_FF_nldm_211120.lib.gz line 13288, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_LVT_FF_nldm_211120.lib.gz line 13321, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_LVT_FF_nldm_211120.lib.gz line 13354, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_LVT_FF_nldm_211120.lib.gz line 14748, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_LVT_FF_nldm_211120.lib.gz line 14781, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_LVT_FF_nldm_211120.lib.gz line 14814, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_SLVT_FF_nldm_211120.lib.gz line 13156, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_SLVT_FF_nldm_211120.lib.gz line 13189, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_SLVT_FF_nldm_211120.lib.gz line 13222, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_SLVT_FF_nldm_211120.lib.gz line 13255, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_SLVT_FF_nldm_211120.lib.gz line 13288, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_SLVT_FF_nldm_211120.lib.gz line 13321, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_SLVT_FF_nldm_211120.lib.gz line 13354, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_SLVT_FF_nldm_211120.lib.gz line 14748, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_SLVT_FF_nldm_211120.lib.gz line 14781, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_SLVT_FF_nldm_211120.lib.gz line 14814, timing group from output port.
+OT_TIMING_LIBS FF exact_count 31 receipt /out/libraries.json
+SO UNC_POLICY nominal setup 0 hold 25 kinds setup errors 0
+[WARNING STA-0450] virtual clock vclk can not be propagated.
+SO CORNER FF
+SO PARASITICS placement
+SO DESIGN col_h9_r2__t1__clce45cab5__pvdc7d4221
+SO CELLS 255223
+SO CLOCK_ENDPOINT_MASTERS DFFASRHQNx1_ASAP7_75t_R DFFHQNx1_ASAP7_75t_R DFFHQNx2_ASAP7_75t_R DFFHQNx3_ASAP7_75t_R DLLx1_ASAP7_75t_R dsfd_bf_front_roots dsfd_node_LLd dsfd_node_LLfd dsfd_node_LLfu dsfd_node_NNfd dsfd_node_NNfu dsfd_qbank_N dsfd_qbank_S ot_rom_4096x72_m8 ot_s81_bfwing__t1 ot_s81_cfg7_seq ot_s81_cfg7_seq_bfp ot_s81_sstn_base566 ot_s81_sstn_payload536 ot_v41_rom_elem_q_qxpq_w10_gb_he ot_v41_rom_elem_q_qxpq_w10_gb_hw
+SO CLOCK_ENDPOINT_MAPPING_ERRORS 0
+SO CLOCK_PORTS clk clk_c0 clk_c1 clk_c10 clk_c11 clk_c12 clk_c13 clk_c2 clk_c3 clk_c4 clk_c5 clk_c6 clk_c7 clk_c8 clk_c9 clk_t1 clk_t10 clk_t11 clk_t12 clk_t13 clk_t14 clk_t15 clk_t16 clk_t17 clk_t18 clk_t19 clk_t2 clk_t20 clk_t21 clk_t22 clk_t23 clk_t24 clk_t25 clk_t26 clk_t27 clk_t28 clk_t29 clk_t3 clk_t30 clk_t31 clk_t32 clk_t33 clk_t34 clk_t35 clk_t36 clk_t37 clk_t38 clk_t39 clk_t4 clk_t40 clk_t41 clk_t42 clk_t43 clk_t44 clk_t45 clk_t46 clk_t47 clk_t48 clk_t49 clk_t5 clk_t50 clk_t51 clk_t52 clk_t53 clk_t54 clk_t55 clk_t56 clk_t57 clk_t58 clk_t59 clk_t6 clk_t60 clk_t61 clk_t62 clk_t63 clk_t64 clk_t7 clk_t8 clk_t9
+SO INPUTS arst_n frame_int_i0
+SO OUTPUTS frame_int_o0 rst_o_0 rst_o_1 rst_o_2 rst_o_3
+SO CLOCKS clk vclk
+SO VCLKS vclk
+SO PERIOD clk 833.000000
+SO PERIOD vclk 833.000000
+SO GENERATED_CLOCKS 
+SO SDC_WNS_MAX 114.55
+SO SDC_WNS_MIN -67.57
+SO SDC_TNS_MAX 0.00
+SO SDC_TNS_MIN -14683.94
+SO SDC_NVIOL_MAX 0
+SO SDC_NVIOL_MIN 326
+SO_PATH_BEGIN SDC_MAX
+Startpoint: u_bound.u_u_y_stg_t8_payload_o.g_rsreg.rq$_DFF_PN0_
+            (rising edge-triggered flip-flop clocked by clk)
+Endpoint: u_bound.u_u_y_stg_t8_payload_o.o[172]$_DFF_PN0_
+          (recovery check against rising-edge clock clk)
+Path Group: asynchronous
+Path Type: max
+
+Fanout     Cap    Slew   Delay    Time   Description
+-----------------------------------------------------------------------------
+                          0.00    0.00   clock clk (rise edge)
+                          0.00    0.00   clock source latency
+     1    0.62    0.00    0.00    0.00 ^ clk_t34 (in)
+     1    0.66    6.57   14.39   14.39 ^ clk_t34_tb0_d0/Y (BUFx4_ASAP7_75t_R)
+     1    0.63    6.52   16.34   30.73 ^ clk_t34_tb0_d1/Y (BUFx4_ASAP7_75t_R)
+     1    0.63    6.52   16.32   47.05 ^ clk_t34_tb0_d2/Y (BUFx4_ASAP7_75t_R)
+     1    0.63    6.52   16.32   63.37 ^ clk_t34_tb0_d3/Y (BUFx4_ASAP7_75t_R)
+     1    0.63    6.52   16.32   79.69 ^ clk_t34_tb0_d4/Y (BUFx4_ASAP7_75t_R)
+     1    0.63    6.52   16.32   96.02 ^ clk_t34_tb0_d5/Y (BUFx4_ASAP7_75t_R)
+     1    0.63    6.52   16.32  112.34 ^ clk_t34_tb0_d6/Y (BUFx4_ASAP7_75t_R)
+     1    0.63    6.52   16.32  128.66 ^ clk_t34_tb0_d7/Y (BUFx4_ASAP7_75t_R)
+     1    0.63    6.52   16.32  144.99 ^ clk_t34_tb0_d8/Y (BUFx4_ASAP7_75t_R)
+     1    0.63    6.52   16.32  161.31 ^ clk_t34_tb0_d9/Y (BUFx4_ASAP7_75t_R)
+     1    8.87   20.29   21.59  182.90 ^ clk_t34_tb0_d10/Y (BUFx4_ASAP7_75t_R)
+     2    8.34    9.23   29.09  211.99 ^ clkbuf_0_clk_t34/Y (BUFx24_ASAP7_75t_R)
+     1    2.66    9.33   23.15  235.14 ^ delaybuf_otstb_c179/Y (BUFx4_ASAP7_75t_R)
+     2   10.08    9.03   18.03  253.16 ^ clkbuf_1_1_0_clk_t34/Y (BUFx24_ASAP7_75t_R)
+     2    9.09    9.06   24.46  277.62 ^ clkbuf_2_2_0_clk_t34/Y (BUFx24_ASAP7_75t_R)
+     4   15.15   11.07   23.54  301.16 ^ clkbuf_3_5_0_clk_t34/Y (BUFx24_ASAP7_75t_R)
+    31   26.36   16.31   27.38  328.54 ^ clkbuf_leaf_11_clk_t34/Y (BUFx24_ASAP7_75t_R)
+                 23.40    5.24  333.78 ^ u_bound.u_u_y_stg_t8_payload_o.g_rsreg.rq$_DFF_PN0_/CLK (DFFASRHQNx1_ASAP7_75t_R)
+     1    0.84   14.87   42.22  376.00 v u_bound.u_u_y_stg_t8_payload_o.g_rsreg.rq$_DFF_PN0_/QN (DFFASRHQNx1_ASAP7_75t_R)
+     1    1.43   20.47   50.80  426.80 v hold115493/Y (HB4xp67_ASAP7_75t_R)
+     1    0.64    7.44    6.68  433.48 ^ _38637_/Y (INVx2_ASAP7_75t_R)
+     9    8.94   27.50   20.35  453.83 ^ fanout71144/Y (BUFx2_ASAP7_75t_L)
+    17   17.26   15.65   18.36  472.19 ^ load_slew71146/Y (BUFx10_ASAP7_75t_SL)
+    10   12.52   14.66   18.62  490.81 ^ load_slew71145/Y (BUFx6f_ASAP7_75t_SL)
+    23   20.98   55.52   34.31  525.13 ^ fanout71135/Y (BUFx2_ASAP7_75t_SL)
+    23   21.33   17.99   23.52  548.64 ^ load_slew71137/Y (BUFx12_ASAP7_75t_SL)
+    14   13.01   14.46   14.99  563.63 ^ load_slew71136/Y (BUFx6f_ASAP7_75t_SL)
+    21   20.90   46.61   32.67  596.30 ^ fanout71132/Y (BUFx3_ASAP7_75t_R)
+    24   23.74   17.30   16.83  613.13 ^ load_slew71134/Y (BUFx12f_ASAP7_75t_SL)
+    21   19.20   13.73   16.01  629.14 ^ load_slew71133/Y (BUFx12f_ASAP7_75t_SL)
+                 13.84    0.67  629.80 ^ u_bound.u_u_y_stg_t8_payload_o.o[172]$_DFF_PN0_/RESETN (DFFASRHQNx1_ASAP7_75t_R)
+                                629.80   data arrival time
+
+                        833.00  833.00   clock clk (rise edge)
+                        -61.00  772.00   clock source latency
+     1    0.59    0.00    0.00  772.00 ^ clk_t47 (in)
+     1    0.65    6.56   14.38  786.38 ^ clk_t47_tb0_d0/Y (BUFx4_ASAP7_75t_R)
+     1    0.66    6.57   16.36  802.74 ^ clk_t47_tb0_d1/Y (BUFx4_ASAP7_75t_R)
+     1    0.63    6.52   16.34  819.08 ^ clk_t47_tb0_d2/Y (BUFx4_ASAP7_75t_R)
+     1    0.63    6.52   16.32  835.40 ^ clk_t47_tb0_d3/Y (BUFx4_ASAP7_75t_R)
+     1    0.63    6.52   16.32  851.73 ^ clk_t47_tb0_d4/Y (BUFx4_ASAP7_75t_R)
+     1    0.63    6.52   16.32  868.05 ^ clk_t47_tb0_d5/Y (BUFx4_ASAP7_75t_R)
+     1    0.63    6.52   16.32  884.37 ^ clk_t47_tb0_d6/Y (BUFx4_ASAP7_75t_R)
+     2   23.51   44.41   26.43  910.80 ^ clk_t47_tb0_d7/Y (BUFx4_ASAP7_75t_R)
+     1    3.35    9.65   52.97  963.77 ^ clkbuf_regs_18_clk/Y (BUFx24_ASAP7_75t_R)
+     2   10.40    9.37   18.64  982.41 ^ clkbuf_0_clk_t47_regs/Y (BUFx24_ASAP7_75t_R)
+     2    7.17    8.42   23.49 1005.89 ^ clkbuf_1_1_0_clk_t47_regs/Y (BUFx24_ASAP7_75t_R)
+     2    7.94    9.05   22.72 1028.61 ^ clkbuf_2_3_0_clk_t47_regs/Y (BUFx24_ASAP7_75t_R)
+     1    2.66    9.31   21.10 1049.71 ^ delaybuf_otstb_c271/Y (BUFx4_ASAP7_75t_R)
+     2    7.42    8.67   17.95 1067.66 ^ clkbuf_3_7_0_clk_t47_regs/Y (BUFx24_ASAP7_75t_R)
+     2    8.30    9.04   20.77 1088.43 ^ clkbuf_4_15__f_clk_t47_regs/Y (BUFx24_ASAP7_75t_R)
+    30   18.43   13.41   23.15 1111.58 ^ clkbuf_leaf_0_clk_t47_regs/Y (BUFx24_ASAP7_75t_R)
+                 13.55    0.69 1112.27 ^ u_bound.u_u_y_stg_t8_payload_o.o[172]$_DFF_PN0_/CLK (DFFASRHQNx1_ASAP7_75t_R)
+                          0.00 1112.27   clock reconvergence pessimism
+                         14.05 1126.32   library recovery time
+                               1126.32   data required time
+-----------------------------------------------------------------------------
+                               1126.32   data required time
+                               -629.80   data arrival time
+-----------------------------------------------------------------------------
+                                496.52   slack (MET)
+
+
+Startpoint: u_bound.u_u_e12_u_e
+            (falling edge-triggered flip-flop clocked by clk)
+Endpoint: u_bound.u_y_xd_u_bn12_e_st_0_0.q[1]$_DFF_P_
+          (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout     Cap    Slew   Delay    Time   Description
+-----------------------------------------------------------------------------
+                        416.50  416.50   clock clk (fall edge)
+                       -158.76  257.74   clock source latency
+     1    0.60    0.00    0.00  257.74 v clk_c10 (in)
+     1    0.63    6.57   15.48  273.22 v clk_c10_tb1_d0/Y (BUFx4_ASAP7_75t_R)
+     1    0.63    6.56   17.41  290.62 v clk_c10_tb1_d1/Y (BUFx4_ASAP7_75t_R)
+     1    0.69    6.63   17.46  308.08 v clk_c10_tb1_d2/Y (BUFx4_ASAP7_75t_R)
+     1    0.68    6.62   17.48  325.57 v clk_c10_tb1_d3/Y (BUFx4_ASAP7_75t_R)
+     1    0.63    6.56   17.43  343.00 v clk_c10_tb1_d4/Y (BUFx4_ASAP7_75t_R)
+     1    0.63    6.56   17.41  360.41 v clk_c10_tb1_d5/Y (BUFx4_ASAP7_75t_R)
+     1   34.39   55.65   33.75  394.16 v clk_c10_tb1_d6/Y (BUFx4_ASAP7_75t_R)
+                 62.06    9.84  404.00 v u_bound.u_u_e12_u_e/clk (ot_v41_rom_elem_q_qxpq_w10_gb_he)
+     1    3.79   14.73  443.42  847.41 ^ u_bound.u_u_e12_u_e/fault (ot_v41_rom_elem_q_qxpq_w10_gb_he)
+     1   16.50    9.95   15.42  862.83 ^ wire91564/Y (BUFx10_ASAP7_75t_SL)
+     1   15.90   11.45   38.03  900.86 ^ wire91563/Y (BUFx12f_ASAP7_75t_SL)
+     1    2.29   12.10   48.49  949.35 ^ _54050_/Y (OR2x2_ASAP7_75t_R)
+                 12.18    0.57  949.93 ^ u_bound.u_y_xd_u_bn12_e_st_0_0.q[1]$_DFF_P_/D (DFFHQNx1_ASAP7_75t_R)
+                                949.93   data arrival time
+
+                        833.00  833.00   clock clk (rise edge)
+                        -99.00  734.00   clock source latency
+     2    1.19    0.00    0.00  734.00 ^ clk_t8 (in)
+     1    0.66    6.57   14.38  748.38 ^ clk_t8_tb0_d0/Y (BUFx4_ASAP7_75t_R)
+     1    0.63    6.52   16.34  764.72 ^ clk_t8_tb0_d1/Y (BUFx4_ASAP7_75t_R)
+     2    1.25    7.34   16.90  781.62 ^ clk_t8_tb0_d2/Y (BUFx4_ASAP7_75t_R)
+     2    1.25    7.34   17.15  798.77 ^ clk_t8_tb0_d3/Y (BUFx4_ASAP7_75t_R)
+     2    1.25    7.34   17.15  815.91 ^ clk_t8_tb0_d4/Y (BUFx4_ASAP7_75t_R)
+     1    0.63    6.52   16.57  832.48 ^ clk_t8_tb0_d5/Y (BUFx4_ASAP7_75t_R)
+     4   19.29   36.15   25.58  858.06 ^ clk_t8_tb0_d6/Y (BUFx4_ASAP7_75t_R)
+     1   11.14   11.12   50.37  908.43 ^ clkbuf_regs_29_clk/Y (BUFx24_ASAP7_75t_R)
+     2   10.10   10.23   32.68  941.11 ^ clkbuf_0_clk_t8_regs/Y (BUFx24_ASAP7_75t_R)
+     2    6.84    8.32   21.37  962.48 ^ clkbuf_1_1_0_clk_t8_regs/Y (BUFx24_ASAP7_75t_R)
+     2    6.70    8.31   21.85  984.34 ^ clkbuf_2_3_0_clk_t8_regs/Y (BUFx24_ASAP7_75t_R)
+     1    2.66    9.32   22.78 1007.12 ^ delaybuf_otstb_c438/Y (BUFx4_ASAP7_75t_R)
+     4   12.49   10.80   18.44 1025.55 ^ clkbuf_3_7_0_clk_t8_regs/Y (BUFx24_ASAP7_75t_R)
+     2    5.61    8.21   22.83 1048.38 ^ clkbuf_5_28_0_clk_t8_regs/Y (BUFx24_ASAP7_75t_R)
+     2    7.67    8.46   17.77 1066.15 ^ clkbuf_6_57__f_clk_t8_regs/Y (BUFx24_ASAP7_75t_R)
+                 16.39    4.75 1070.90 ^ u_bound.u_y_xd_u_bn12_e_st_0_0.q[1]$_DFF_P_/CLK (DFFHQNx1_ASAP7_75t_R)
+                          0.00 1070.90   clock reconvergence pessimism
+                         -6.42 1064.48   library setup time
+                               1064.48   data required time
+-----------------------------------------------------------------------------
+                               1064.48   data required time
+                               -949.93   data arrival time
+-----------------------------------------------------------------------------
+                                114.55   slack (MET)
+
+
+Startpoint: u_bound.u_rrl_46/q$_DFF_P_
+            (rising edge-triggered flip-flop clocked by clk)
+Endpoint: rst_o_3[0] (output port clocked by vclk)
+Path Group: vclk
+Path Type: max
+
+Fanout     Cap    Slew   Delay    Time   Description
+-----------------------------------------------------------------------------
+                          0.00    0.00   clock clk (rise edge)
+                          0.00    0.00   clock source latency
+     1    0.61    0.00    0.00    0.00 ^ clk_t50 (in)
+     1    0.63    6.53   14.36   14.36 ^ clk_t50_tb0_d0/Y (BUFx4_ASAP7_75t_R)
+     1    0.63    6.52   16.32   30.69 ^ clk_t50_tb0_d1/Y (BUFx4_ASAP7_75t_R)
+     1    0.63    6.52   16.32   47.01 ^ clk_t50_tb0_d2/Y (BUFx4_ASAP7_75t_R)
+     1    0.63    6.52   16.32   63.33 ^ clk_t50_tb0_d3/Y (BUFx4_ASAP7_75t_R)
+     1    0.63    6.52   16.32   79.65 ^ clk_t50_tb0_d4/Y (BUFx4_ASAP7_75t_R)
+     1    0.63    6.52   16.32   95.98 ^ clk_t50_tb0_d5/Y (BUFx4_ASAP7_75t_R)
+     1    0.63    6.52   16.32  112.30 ^ clk_t50_tb0_d6/Y (BUFx4_ASAP7_75t_R)
+     1    0.63    6.52   16.32  128.62 ^ clk_t50_tb0_d7/Y (BUFx4_ASAP7_75t_R)
+     1    0.63    6.52   16.32  144.95 ^ clk_t50_tb0_d8/Y (BUFx4_ASAP7_75t_R)
+     1    0.63    6.52   16.32  161.27 ^ clk_t50_tb0_d9/Y (BUFx4_ASAP7_75t_R)
+     1    0.63    6.52   16.32  177.59 ^ clk_t50_tb0_d10/Y (BUFx4_ASAP7_75t_R)
+     1    9.68   21.57   21.87  199.46 ^ clk_t50_tb0_d11/Y (BUFx4_ASAP7_75t_R)
+     4   10.35   10.48   31.71  231.17 ^ clkbuf_0_clk_t50/Y (BUFx24_ASAP7_75t_R)
+    11   13.68   11.45   21.39  252.56 ^ clkbuf_2_1__f_clk_t50/Y (BUFx24_ASAP7_75t_R)
+     8   10.42    9.53   19.60  272.16 ^ clkbuf_leaf_21_clk_t50/Y (BUFx24_ASAP7_75t_R)
+    16   24.94    8.10   12.03  284.19 ^ max_length103379/Y (BUFx16f_ASAP7_75t_SL)
+     1   13.52   13.58   43.28  327.48 ^ u_bound.u_rrl_46/wire103378/Y (BUFx6f_ASAP7_75t_SL)
+                 53.55   16.28  343.75 ^ u_bound.u_rrl_46/q$_DFF_P_/CLK (DFFHQNx1_ASAP7_75t_R)
+     1    0.88   13.41   43.98  387.74 ^ u_bound.u_rrl_46/q$_DFF_P_/QN (DFFHQNx1_ASAP7_75t_R)
+     1    2.06   27.44   46.22  433.95 ^ u_bound.u_rrl_46/hold103725/Y (HB4xp67_ASAP7_75t_R)
+     1    0.82    6.75    5.59  439.55 v u_bound.u_rrl_46/_1_/Y (INVx3_ASAP7_75t_R)
+     1    0.66   14.20   44.02  483.57 v hold103726/Y (HB4xp67_ASAP7_75t_R)
+     1    2.00    7.87   14.41  497.97 v output13622/Y (BUFx2_ASAP7_75t_L)
+                  7.87    0.00  497.97 v rst_o_3[0] (out)
+                                497.97   data arrival time
+
+                  0.00  833.00  833.00   clock vclk (rise edge)
+                        450.00 1283.00   clock network delay (ideal)
+                          0.00 1283.00   clock reconvergence pessimism
+                       -166.60 1116.40   output external delay
+                               1116.40   data required time
+-----------------------------------------------------------------------------
+                               1116.40   data required time
+                               -497.97   data arrival time
+-----------------------------------------------------------------------------
+                                618.43   slack (MET)
+
+
+SO_PATH_END
+SO FF_VCLK applied mode pin_flop_mean clock vclk latency_ps 335.221910 samples 1495 missing 0 clocks 1 forwarded_excluded 0
+SO OVERLAY applied vclk in_min -40 out_min 11
+SO STD_WNS_MAX 114.55
+SO STD_WNS_MIN 0.00
+SO STD_TNS_MAX 0.00
+SO STD_TNS_MIN 0.00
+SO STD_NVIOL_MAX 0
+SO STD_NVIOL_MIN 0
+SEAM e selected 776 endpoints
+Startpoint: u_bound.u_u_e13 (rising edge-triggered flip-flop clocked by clk)
+Endpoint: u_bound.u_u_e13e.u_view
+          (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: min
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk (rise edge)
+ -50.000  -50.000   clock source latency
+   0.000  -50.000 ^ clk_t13 (in)
+  11.463  -38.537 ^ wire103302/Y (BUFx16f_ASAP7_75t_SL)
+  50.877   12.340 ^ clkbuf_0_clk_t13/Y (BUFx24_ASAP7_75t_R)
+  22.647   34.986 ^ clkbuf_2_2_0_clk_t13/Y (BUFx24_ASAP7_75t_R)
+  38.658   73.644 ^ codex_io_e_launch_clock/Y (BUFx4_ASAP7_75t_R)
+   0.092   73.736 ^ u_bound.u_u_e13/io_e (dsfd_bf_front_roots)
+ 262.715  336.452 v u_bound.u_u_e13/c1[342] (dsfd_bf_front_roots)
+   2.294  338.745 v u_bound.u_u_e13e.u_view/i2x_q1[41] (ot_s81_bfwing__t1)
+          338.745   data arrival time
+
+   0.000    0.000   clock clk (rise edge)
+-131.420 -131.420   clock source latency
+   0.000 -131.420 ^ clk_c0 (in)
+  14.397 -117.023 ^ clk_c0_tb1_d0/Y (BUFx4_ASAP7_75t_R)
+  16.349 -100.673 ^ clk_c0_tb0_d0/Y (BUFx4_ASAP7_75t_R)
+  16.337  -84.336 ^ clk_c0_tb0_d1/Y (BUFx4_ASAP7_75t_R)
+  16.323  -68.013 ^ clk_c0_tb0_d2/Y (BUFx4_ASAP7_75t_R)
+  16.323  -51.691 ^ clk_c0_tb0_d3/Y (BUFx4_ASAP7_75t_R)
+  16.323  -35.368 ^ clk_c0_tb0_d4/Y (BUFx4_ASAP7_75t_R)
+  16.323  -19.045 ^ clk_c0_tb0_d5/Y (BUFx4_ASAP7_75t_R)
+  16.323   -2.723 ^ clk_c0_tb0_d6/Y (BUFx4_ASAP7_75t_R)
+  33.006   30.284 ^ clk_c0_tb0_d7/Y (BUFx4_ASAP7_75t_R)
+  18.749   49.033 ^ u_bound.u_u_e13e.u_view/clk_c2 (ot_s81_bfwing__t1)
+  25.000   74.033   clock uncertainty
+   0.000   74.033   clock reconvergence pessimism
+ 256.558  330.591   library hold time
+          330.591   data required time
+-----------------------------------------------------------
+          330.591   data required time
+         -338.745   data arrival time
+-----------------------------------------------------------
+            8.155   slack (MET)
+
+
+Startpoint: u_bound.u_u_e13 (rising edge-triggered flip-flop clocked by clk)
+Endpoint: u_bound.u_u_e13e.u_view
+          (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk (rise edge)
+   0.000    0.000   clock source latency
+   0.000    0.000 ^ clk_t13 (in)
+  11.463   11.463 ^ wire103302/Y (BUFx16f_ASAP7_75t_SL)
+  50.877   62.340 ^ clkbuf_0_clk_t13/Y (BUFx24_ASAP7_75t_R)
+  22.647   84.986 ^ clkbuf_2_2_0_clk_t13/Y (BUFx24_ASAP7_75t_R)
+  38.658  123.644 ^ codex_io_e_launch_clock/Y (BUFx4_ASAP7_75t_R)
+   0.092  123.736 ^ u_bound.u_u_e13/io_e (dsfd_bf_front_roots)
+ 269.796  393.533 v u_bound.u_u_e13/c1[239] (dsfd_bf_front_roots)
+ 125.215  518.748 v hold_pad_rr1_2245_0123853/Y (HB4xp67_ASAP7_75t_R)
+  16.361  535.109 v u_bound.u_u_e13e.u_view/i2x_q0[204] (ot_s81_bfwing__t1)
+          535.109   data arrival time
+
+ 833.000  833.000   clock clk (rise edge)
+-156.420  676.580   clock source latency
+   0.000  676.580 ^ clk_c0 (in)
+  14.397  690.977 ^ clk_c0_tb1_d0/Y (BUFx4_ASAP7_75t_R)
+  16.349  707.327 ^ clk_c0_tb0_d0/Y (BUFx4_ASAP7_75t_R)
+  16.337  723.664 ^ clk_c0_tb0_d1/Y (BUFx4_ASAP7_75t_R)
+  16.323  739.987 ^ clk_c0_tb0_d2/Y (BUFx4_ASAP7_75t_R)
+  16.323  756.309 ^ clk_c0_tb0_d3/Y (BUFx4_ASAP7_75t_R)
+  16.323  772.632 ^ clk_c0_tb0_d4/Y (BUFx4_ASAP7_75t_R)
+  16.323  788.955 ^ clk_c0_tb0_d5/Y (BUFx4_ASAP7_75t_R)
+  16.323  805.278 ^ clk_c0_tb0_d6/Y (BUFx4_ASAP7_75t_R)
+  33.006  838.284 ^ clk_c0_tb0_d7/Y (BUFx4_ASAP7_75t_R)
+  18.749  857.033 ^ u_bound.u_u_e13e.u_view/clk_c2 (ot_s81_bfwing__t1)
+   0.000  857.033   clock reconvergence pessimism
+ 193.413 1050.446   library setup time
+         1050.446   data required time
+-----------------------------------------------------------
+         1050.446   data required time
+         -535.109   data arrival time
+-----------------------------------------------------------
+          515.338   slack (MET)
+
+
+SEAM w selected 776 endpoints
+Startpoint: u_bound.u_u_e13 (rising edge-triggered flip-flop clocked by clk)
+Endpoint: u_bound.u_u_e13w.u_view
+          (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: min
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk (rise edge)
+ -50.000  -50.000   clock source latency
+   0.000  -50.000 ^ clk_t13 (in)
+  11.463  -38.537 ^ wire103302/Y (BUFx16f_ASAP7_75t_SL)
+  17.958  -20.580 ^ delaybuf_0_clk103482/Y (BUFx24_ASAP7_75t_R)
+  17.347   -3.233 ^ delaybuf_1_clk103483/Y (BUFx24_ASAP7_75t_R)
+  16.851   13.619 ^ u_bound_u_u_e13_io_w_cep0_d0/Y (BUFx4_ASAP7_75t_R)
+  16.476   30.095 ^ u_bound_u_u_e13_io_w_cep0_d1/Y (BUFx4_ASAP7_75t_R)
+  16.387   46.482 ^ u_bound_u_u_e13_io_w_cbp1_d0/Y (BUFx4_ASAP7_75t_R)
+  17.122   63.604 ^ u_bound_u_u_e13_io_w_cbp2_d0/Y (BUFx4_ASAP7_75t_R)
+   0.120   63.725 ^ u_bound.u_u_e13/io_w (dsfd_bf_front_roots)
+ 275.878  339.602 v u_bound.u_u_e13/c0[541] (dsfd_bf_front_roots)
+   2.671  342.274 v u_bound.u_u_e13w.u_view/i2x_q1[240] (ot_s81_bfwing__t1)
+          342.274   data arrival time
+
+   0.000    0.000   clock clk (rise edge)
+-131.420 -131.420   clock source latency
+   0.000 -131.420 ^ clk_c3 (in)
+  14.392 -117.028 ^ clk_c3_tb1_d0/Y (BUFx4_ASAP7_75t_R)
+  16.349 -100.679 ^ clk_c3_tb0_d0/Y (BUFx4_ASAP7_75t_R)
+  16.337  -84.342 ^ clk_c3_tb0_d1/Y (BUFx4_ASAP7_75t_R)
+  16.323  -68.019 ^ clk_c3_tb0_d2/Y (BUFx4_ASAP7_75t_R)
+  16.323  -51.696 ^ clk_c3_tb0_d3/Y (BUFx4_ASAP7_75t_R)
+  16.323  -35.373 ^ clk_c3_tb0_d4/Y (BUFx4_ASAP7_75t_R)
+  16.323  -19.051 ^ clk_c3_tb0_d5/Y (BUFx4_ASAP7_75t_R)
+  16.323   -2.728 ^ clk_c3_tb0_d6/Y (BUFx4_ASAP7_75t_R)
+  32.045   29.317 ^ clk_c3_tb0_d7/Y (BUFx4_ASAP7_75t_R)
+  12.166   41.483 ^ u_bound.u_u_e13w.u_view/clk_c2 (ot_s81_bfwing__t1)
+  25.000   66.483   clock uncertainty
+   0.000   66.483   clock reconvergence pessimism
+ 254.100  320.584   library hold time
+          320.584   data required time
+-----------------------------------------------------------
+          320.584   data required time
+         -342.274   data arrival time
+-----------------------------------------------------------
+           21.690   slack (MET)
+
+
+Startpoint: u_bound.u_u_e13 (rising edge-triggered flip-flop clocked by clk)
+Endpoint: u_bound.u_u_e13w.u_view
+          (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk (rise edge)
+   0.000    0.000   clock source latency
+   0.000    0.000 ^ clk_t13 (in)
+  11.463   11.463 ^ wire103302/Y (BUFx16f_ASAP7_75t_SL)
+  17.958   29.420 ^ delaybuf_0_clk103482/Y (BUFx24_ASAP7_75t_R)
+  17.347   46.767 ^ delaybuf_1_clk103483/Y (BUFx24_ASAP7_75t_R)
+  16.851   63.619 ^ u_bound_u_u_e13_io_w_cep0_d0/Y (BUFx4_ASAP7_75t_R)
+  16.476   80.095 ^ u_bound_u_u_e13_io_w_cep0_d1/Y (BUFx4_ASAP7_75t_R)
+  16.387   96.482 ^ u_bound_u_u_e13_io_w_cbp1_d0/Y (BUFx4_ASAP7_75t_R)
+  17.122  113.604 ^ u_bound_u_u_e13_io_w_cbp2_d0/Y (BUFx4_ASAP7_75t_R)
+   0.120  113.725 ^ u_bound.u_u_e13/io_w (dsfd_bf_front_roots)
+ 279.432  393.157 ^ u_bound.u_u_e13/c0[0] (dsfd_bf_front_roots)
+ 138.247  531.404 ^ hold_pad_rr1_1908_0123516/Y (HB4xp67_ASAP7_75t_R)
+  62.817  594.221 ^ u_bound.u_u_e13w.u_view/issue[0] (ot_s81_bfwing__t1)
+          594.221   data arrival time
+
+ 833.000  833.000   clock clk (rise edge)
+-142.420  690.580   clock source latency
+   0.000  690.580 ^ clk_c3 (in)
+  14.392  704.972 ^ clk_c3_tb1_d0/Y (BUFx4_ASAP7_75t_R)
+  16.349  721.321 ^ clk_c3_tb0_d0/Y (BUFx4_ASAP7_75t_R)
+  16.337  737.658 ^ clk_c3_tb0_d1/Y (BUFx4_ASAP7_75t_R)
+  16.323  753.981 ^ clk_c3_tb0_d2/Y (BUFx4_ASAP7_75t_R)
+  16.323  770.304 ^ clk_c3_tb0_d3/Y (BUFx4_ASAP7_75t_R)
+  16.323  786.627 ^ clk_c3_tb0_d4/Y (BUFx4_ASAP7_75t_R)
+  16.323  802.949 ^ clk_c3_tb0_d5/Y (BUFx4_ASAP7_75t_R)
+  16.323  819.272 ^ clk_c3_tb0_d6/Y (BUFx4_ASAP7_75t_R)
+  32.045  851.317 ^ clk_c3_tb0_d7/Y (BUFx4_ASAP7_75t_R)
+  12.166  863.483 ^ u_bound.u_u_e13w.u_view/clk_c2 (ot_s81_bfwing__t1)
+   0.000  863.483   clock reconvergence pessimism
+ 231.665 1095.148   library setup time
+         1095.148   data required time
+-----------------------------------------------------------
+         1095.148   data required time
+         -594.221   data arrival time
+-----------------------------------------------------------
+          500.928   slack (MET)
+
+
+WORST min=0.00 max=114.55
+Startpoint: u_bound.u_u_y_stg_t7_xb.u.g_rsreg.rq$_DFF_PN0__rtap_clk_t23
+            (rising edge-triggered flip-flop clocked by clk)
+Endpoint: u_bound.u_u_y_stg_t7_xb.u.o[106]$_DFF_PN0_
+          (removal check against rising-edge clock clk)
+Path Group: asynchronous
+Path Type: min
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk (rise edge)
+ -61.000  -61.000   clock source latency
+   0.000  -61.000 ^ clk_t23 (in)
+  14.360  -46.640 ^ clk_t23_tb1_d0/Y (BUFx4_ASAP7_75t_R)
+  16.325  -30.315 ^ clk_t23_tb1_d1/Y (BUFx4_ASAP7_75t_R)
+  16.323  -13.993 ^ clk_t23_tb1_d2/Y (BUFx4_ASAP7_75t_R)
+  16.323    2.330 ^ clk_t23_tb1_d3/Y (BUFx4_ASAP7_75t_R)
+  16.323   18.653 ^ clk_t23_tb1_d4/Y (BUFx4_ASAP7_75t_R)
+  16.323   34.976 ^ clk_t23_tb1_d5/Y (BUFx4_ASAP7_75t_R)
+  17.464   52.440 ^ clk_t23_tb1_d6/Y (BUFx4_ASAP7_75t_R)
+  22.822   75.262 ^ clk_t23_tb1_d7/Y (BUFx4_ASAP7_75t_R)
+  23.612   98.874 ^ clkbuf_regs_4_clk/Y (BUFx24_ASAP7_75t_R)
+  22.647  121.521 ^ clkbuf_0_clk_t23_regs/Y (BUFx24_ASAP7_75t_R)
+  22.507  144.028 ^ clkbuf_1_1_0_clk_t23_regs/Y (BUFx24_ASAP7_75t_R)
+  20.302  164.331 ^ clkbuf_2_2__f_clk_t23_regs/Y (BUFx24_ASAP7_75t_R)
+  18.908  183.239 ^ wire103350/Y (BUFx16f_ASAP7_75t_SL)
+  46.994  230.233 ^ delaybuf_otstb_31/Y (BUFx4_ASAP7_75t_R)
+  20.920  251.154 ^ clkbuf_leaf_43_clk_t23_regs/Y (BUFx24_ASAP7_75t_R)
+   1.533  252.687 ^ u_bound.u_u_y_stg_t7_xb.u.g_rsreg.rq$_DFF_PN0__rtap_clk_t23/CLK (DFFASRHQNx1_ASAP7_75t_R)
+  40.604  293.291 v u_bound.u_u_y_stg_t7_xb.u.g_rsreg.rq$_DFF_PN0__rtap_clk_t23/QN (DFFASRHQNx1_ASAP7_75t_R)
+   7.924  301.215 ^ _38370__rtap_clk_t23/Y (INVx1_ASAP7_75t_R)
+  15.198  316.413 ^ fanout72214_rtap_clk_t23/Y (BUFx3_ASAP7_75t_R)
+  12.246  328.659 ^ wire72217_rtap_clk_t23/Y (BUFx12f_ASAP7_75t_SL)
+   0.247  328.906 ^ u_bound.u_u_y_stg_t7_xb.u.o[106]$_DFF_PN0_/RESETN (DFFASRHQNx1_ASAP7_75t_R)
+          328.906   data arrival time
+
+   0.000    0.000   clock clk (rise edge)
+   0.000    0.000   clock source latency
+   0.000    0.000 ^ clk_t23 (in)
+  14.360   14.360 ^ clk_t23_tb1_d0/Y (BUFx4_ASAP7_75t_R)
+  16.325   30.685 ^ clk_t23_tb1_d1/Y (BUFx4_ASAP7_75t_R)
+  16.323   47.007 ^ clk_t23_tb1_d2/Y (BUFx4_ASAP7_75t_R)
+  16.323   63.330 ^ clk_t23_tb1_d3/Y (BUFx4_ASAP7_75t_R)
+  16.323   79.653 ^ clk_t23_tb1_d4/Y (BUFx4_ASAP7_75t_R)
+  16.323   95.976 ^ clk_t23_tb1_d5/Y (BUFx4_ASAP7_75t_R)
+  17.464  113.440 ^ clk_t23_tb1_d6/Y (BUFx4_ASAP7_75t_R)
+  22.822  136.262 ^ clk_t23_tb1_d7/Y (BUFx4_ASAP7_75t_R)
+  23.612  159.874 ^ clkbuf_regs_4_clk/Y (BUFx24_ASAP7_75t_R)
+  22.647  182.521 ^ clkbuf_0_clk_t23_regs/Y (BUFx24_ASAP7_75t_R)
+  22.507  205.028 ^ clkbuf_1_1_0_clk_t23_regs/Y (BUFx24_ASAP7_75t_R)
+  20.302  225.331 ^ clkbuf_2_2__f_clk_t23_regs/Y (BUFx24_ASAP7_75t_R)
+  18.908  244.239 ^ wire103350/Y (BUFx16f_ASAP7_75t_SL)
+  46.063  290.302 ^ delaybuf_otstb_33/Y (BUFx4_ASAP7_75t_R)
+  20.372  310.674 ^ clkbuf_leaf_45_clk_t23_regs/Y (BUFx24_ASAP7_75t_R)
+   5.472  316.146 ^ u_bound.u_u_y_stg_t7_xb.u.o[106]$_DFF_PN0_/CLK (DFFASRHQNx1_ASAP7_75t_R)
+  25.000  341.146   clock uncertainty
+ -61.000  280.146   clock reconvergence pessimism
+  24.460  304.607   library removal time
+          304.607   data required time
+-----------------------------------------------------------
+          304.607   data required time
+         -328.906   data arrival time
+-----------------------------------------------------------
+           24.300   slack (MET)
+
+
+Startpoint: frame_int_i0[1104] (input port clocked by vclk)
+Endpoint: u_bound.u_bin_frame_int_i0/q[1104]$_DFF_P_
+          (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: min
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock vclk (rise edge)
+ 335.222  335.222   clock network delay (ideal)
+  12.500  347.722 v input external delay
+   1.260  348.981 v frame_int_i0[1104] (in)
+  11.243  360.224 v input12245/Y (BUFx2_ASAP7_75t_L)
+   0.070  360.295 v u_bound.u_bin_frame_int_i0/q[1104]$_DFF_P_/D (DFFHQNx1_ASAP7_75t_R)
+          360.295   data arrival time
+
+   0.000    0.000   clock clk (rise edge)
+   0.000    0.000   clock source latency
+   0.000    0.000 ^ clk_t54 (in)
+  14.363   14.363 ^ clk_t54_tb1_d0/Y (BUFx4_ASAP7_75t_R)
+  16.325   30.688 ^ clk_t54_tb0_d0/Y (BUFx4_ASAP7_75t_R)
+  16.323   47.011 ^ clk_t54_tb0_d1/Y (BUFx4_ASAP7_75t_R)
+  16.323   63.333 ^ clk_t54_tb0_d2/Y (BUFx4_ASAP7_75t_R)
+  16.323   79.656 ^ clk_t54_tb0_d3/Y (BUFx4_ASAP7_75t_R)
+  16.323   95.979 ^ clk_t54_tb0_d4/Y (BUFx4_ASAP7_75t_R)
+  16.323  112.302 ^ clk_t54_tb0_d5/Y (BUFx4_ASAP7_75t_R)
+  16.323  128.624 ^ clk_t54_tb0_d6/Y (BUFx4_ASAP7_75t_R)
+  16.323  144.947 ^ clk_t54_tb0_d7/Y (BUFx4_ASAP7_75t_R)
+  16.323  161.270 ^ clk_t54_tb0_d8/Y (BUFx4_ASAP7_75t_R)
+  16.323  177.593 ^ clk_t54_tb0_d9/Y (BUFx4_ASAP7_75t_R)
+  16.323  193.915 ^ clk_t54_tb0_d10/Y (BUFx4_ASAP7_75t_R)
+  16.323  210.238 ^ clk_t54_tb0_d11/Y (BUFx4_ASAP7_75t_R)
+  16.323  226.561 ^ clk_t54_tb0_d12/Y (BUFx4_ASAP7_75t_R)
+  20.231  246.792 ^ clk_t54_tb0_d13/Y (BUFx4_ASAP7_75t_R)
+  22.518  269.310 ^ clkbuf_0_clk_t54/Y (BUFx24_ASAP7_75t_R)
+  22.869  292.178 ^ clkbuf_1_0__f_clk_t54/Y (BUFx24_ASAP7_75t_R)
+  42.494  334.672 ^ clkbuf_leaf_21_clk_t54/Y (BUFx24_ASAP7_75t_R)
+   0.637  335.309 ^ u_bound.u_bin_frame_int_i0/q[1104]$_DFF_P_/CLK (DFFHQNx1_ASAP7_75t_R)
+  12.500  347.809   inter-clock uncertainty
+   0.000  347.809   clock reconvergence pessimism
+  12.484  360.293   library hold time
+          360.293   data required time
+-----------------------------------------------------------
+          360.293   data required time
+         -360.295   data arrival time
+-----------------------------------------------------------
+            0.002   slack (MET)
+
+
+Startpoint: u_bound.u_rrl_26/q$_DFF_P_
+            (rising edge-triggered flip-flop clocked by clk)
+Endpoint: rst_o_1[0] (output port clocked by vclk)
+Path Group: vclk
+Path Type: min
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk (rise edge)
+ -47.000  -47.000   clock source latency
+   0.000  -47.000 ^ clk_t25 (in)
+  14.415  -32.585 ^ clk_t25_tb0_d0/Y (BUFx4_ASAP7_75t_R)
+  16.353  -16.232 ^ clk_t25_tb0_d1/Y (BUFx4_ASAP7_75t_R)
+  16.323    0.090 ^ clk_t25_tb0_d2/Y (BUFx4_ASAP7_75t_R)
+  20.640   20.730 ^ clk_t25_tb0_d3/Y (BUFx4_ASAP7_75t_R)
+  14.300   35.030 ^ wire103306/Y (BUFx12f_ASAP7_75t_SL)
+  31.924   66.955 ^ delaybuf_0_clk103459/Y (BUFx24_ASAP7_75t_R)
+  28.911   95.866 ^ clkbuf_regs_6_clk/Y (BUFx24_ASAP7_75t_R)
+  18.323  114.189 ^ clkbuf_0_clk_t25_regs/Y (BUFx24_ASAP7_75t_R)
+  22.652  136.840 ^ delaybuf_otstb_c93/Y (BUFx4_ASAP7_75t_R)
+  17.783  154.623 ^ clkbuf_1_1_0_clk_t25_regs/Y (BUFx24_ASAP7_75t_R)
+  21.793  176.416 ^ delaybuf_otstb_c501/Y (BUFx4_ASAP7_75t_R)
+  17.808  194.225 ^ clkbuf_2_3_0_clk_t25_regs/Y (BUFx24_ASAP7_75t_R)
+  22.660  216.885 ^ clkbuf_2_3_1_clk_t25_regs/Y (BUFx24_ASAP7_75t_R)
+  22.798  239.683 ^ clkbuf_3_7_0_clk_t25_regs/Y (BUFx24_ASAP7_75t_R)
+  23.305  262.988 ^ clkbuf_4_14_0_clk_t25_regs/Y (BUFx24_ASAP7_75t_R)
+  25.814  288.802 ^ clkbuf_leaf_5_clk_t25_regs/Y (BUFx24_ASAP7_75t_R)
+   0.437  289.239 ^ u_bound.u_rrl_26/q$_DFF_P_/CLK (DFFHQNx1_ASAP7_75t_R)
+  34.160  323.399 ^ u_bound.u_rrl_26/q$_DFF_P_/QN (DFFHQNx1_ASAP7_75t_R)
+  42.973  366.372 ^ u_bound.u_rrl_26/hold108987/Y (HB4xp67_ASAP7_75t_R)
+   5.200  371.571 v u_bound.u_rrl_26/_1_/Y (INVx3_ASAP7_75t_R)
+  12.363  383.935 v output13620/Y (BUFx2_ASAP7_75t_L)
+   0.000  383.935 v rst_o_1[0] (out)
+          383.935   data arrival time
+
+   0.000    0.000   clock vclk (rise edge)
+ 335.222  335.222   clock network delay (ideal)
+  12.500  347.722   inter-clock uncertainty
+   0.000  347.722   clock reconvergence pessimism
+ -11.000  336.722   output external delay
+          336.722   data required time
+-----------------------------------------------------------
+          336.722   data required time
+         -383.935   data arrival time
+-----------------------------------------------------------
+           47.213   slack (MET)
+
+
+Startpoint: u_bound.u_u_y_stg_t8_payload_o.g_rsreg.rq$_DFF_PN0_
+            (rising edge-triggered flip-flop clocked by clk)
+Endpoint: u_bound.u_u_y_stg_t8_payload_o.o[172]$_DFF_PN0_
+          (recovery check against rising-edge clock clk)
+Path Group: asynchronous
+Path Type: max
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk (rise edge)
+   0.000    0.000   clock source latency
+   0.000    0.000 ^ clk_t34 (in)
+  14.388   14.388 ^ clk_t34_tb0_d0/Y (BUFx4_ASAP7_75t_R)
+  16.338   30.727 ^ clk_t34_tb0_d1/Y (BUFx4_ASAP7_75t_R)
+  16.323   47.049 ^ clk_t34_tb0_d2/Y (BUFx4_ASAP7_75t_R)
+  16.323   63.372 ^ clk_t34_tb0_d3/Y (BUFx4_ASAP7_75t_R)
+  16.323   79.695 ^ clk_t34_tb0_d4/Y (BUFx4_ASAP7_75t_R)
+  16.323   96.017 ^ clk_t34_tb0_d5/Y (BUFx4_ASAP7_75t_R)
+  16.323  112.340 ^ clk_t34_tb0_d6/Y (BUFx4_ASAP7_75t_R)
+  16.323  128.663 ^ clk_t34_tb0_d7/Y (BUFx4_ASAP7_75t_R)
+  16.323  144.986 ^ clk_t34_tb0_d8/Y (BUFx4_ASAP7_75t_R)
+  16.323  161.308 ^ clk_t34_tb0_d9/Y (BUFx4_ASAP7_75t_R)
+  21.595  182.903 ^ clk_t34_tb0_d10/Y (BUFx4_ASAP7_75t_R)
+  29.087  211.990 ^ clkbuf_0_clk_t34/Y (BUFx24_ASAP7_75t_R)
+  23.146  235.136 ^ delaybuf_otstb_c179/Y (BUFx4_ASAP7_75t_R)
+  18.027  253.164 ^ clkbuf_1_1_0_clk_t34/Y (BUFx24_ASAP7_75t_R)
+  24.457  277.621 ^ clkbuf_2_2_0_clk_t34/Y (BUFx24_ASAP7_75t_R)
+  23.537  301.158 ^ clkbuf_3_5_0_clk_t34/Y (BUFx24_ASAP7_75t_R)
+  27.383  328.541 ^ clkbuf_leaf_11_clk_t34/Y (BUFx24_ASAP7_75t_R)
+   5.237  333.778 ^ u_bound.u_u_y_stg_t8_payload_o.g_rsreg.rq$_DFF_PN0_/CLK (DFFASRHQNx1_ASAP7_75t_R)
+  42.220  375.998 v u_bound.u_u_y_stg_t8_payload_o.g_rsreg.rq$_DFF_PN0_/QN (DFFASRHQNx1_ASAP7_75t_R)
+  50.804  426.802 v hold115493/Y (HB4xp67_ASAP7_75t_R)
+   6.679  433.480 ^ _38637_/Y (INVx2_ASAP7_75t_R)
+  20.353  453.833 ^ fanout71144/Y (BUFx2_ASAP7_75t_L)
+  18.357  472.190 ^ load_slew71146/Y (BUFx10_ASAP7_75t_SL)
+  18.624  490.814 ^ load_slew71145/Y (BUFx6f_ASAP7_75t_SL)
+  34.315  525.128 ^ fanout71135/Y (BUFx2_ASAP7_75t_SL)
+  23.516  548.644 ^ load_slew71137/Y (BUFx12_ASAP7_75t_SL)
+  14.987  563.631 ^ load_slew71136/Y (BUFx6f_ASAP7_75t_SL)
+  32.667  596.299 ^ fanout71132/Y (BUFx3_ASAP7_75t_R)
+  16.834  613.133 ^ load_slew71134/Y (BUFx12f_ASAP7_75t_SL)
+  16.005  629.138 ^ load_slew71133/Y (BUFx12f_ASAP7_75t_SL)
+   0.666  629.803 ^ u_bound.u_u_y_stg_t8_payload_o.o[172]$_DFF_PN0_/RESETN (DFFASRHQNx1_ASAP7_75t_R)
+          629.803   data arrival time
+
+ 833.000  833.000   clock clk (rise edge)
+ -61.000  772.000   clock source latency
+   0.000  772.000 ^ clk_t47 (in)
+  14.377  786.377 ^ clk_t47_tb0_d0/Y (BUFx4_ASAP7_75t_R)
+  16.365  802.742 ^ clk_t47_tb0_d1/Y (BUFx4_ASAP7_75t_R)
+  16.340  819.082 ^ clk_t47_tb0_d2/Y (BUFx4_ASAP7_75t_R)
+  16.323  835.405 ^ clk_t47_tb0_d3/Y (BUFx4_ASAP7_75t_R)
+  16.323  851.728 ^ clk_t47_tb0_d4/Y (BUFx4_ASAP7_75t_R)
+  16.323  868.050 ^ clk_t47_tb0_d5/Y (BUFx4_ASAP7_75t_R)
+  16.323  884.373 ^ clk_t47_tb0_d6/Y (BUFx4_ASAP7_75t_R)
+  26.430  910.803 ^ clk_t47_tb0_d7/Y (BUFx4_ASAP7_75t_R)
+  52.965  963.769 ^ clkbuf_regs_18_clk/Y (BUFx24_ASAP7_75t_R)
+  18.639  982.408 ^ clkbuf_0_clk_t47_regs/Y (BUFx24_ASAP7_75t_R)
+  23.486 1005.894 ^ clkbuf_1_1_0_clk_t47_regs/Y (BUFx24_ASAP7_75t_R)
+  22.716 1028.610 ^ clkbuf_2_3_0_clk_t47_regs/Y (BUFx24_ASAP7_75t_R)
+  21.105 1049.715 ^ delaybuf_otstb_c271/Y (BUFx4_ASAP7_75t_R)
+  17.948 1067.663 ^ clkbuf_3_7_0_clk_t47_regs/Y (BUFx24_ASAP7_75t_R)
+  20.765 1088.428 ^ clkbuf_4_15__f_clk_t47_regs/Y (BUFx24_ASAP7_75t_R)
+  23.153 1111.582 ^ clkbuf_leaf_0_clk_t47_regs/Y (BUFx24_ASAP7_75t_R)
+   0.690 1112.271 ^ u_bound.u_u_y_stg_t8_payload_o.o[172]$_DFF_PN0_/CLK (DFFASRHQNx1_ASAP7_75t_R)
+   0.000 1112.271   clock reconvergence pessimism
+  14.049 1126.321   library recovery time
+         1126.321   data required time
+-----------------------------------------------------------
+         1126.321   data required time
+         -629.803   data arrival time
+-----------------------------------------------------------
+          496.517   slack (MET)
+
+
+Startpoint: u_bound.u_u_e12_u_e
+            (falling edge-triggered flip-flop clocked by clk)
+Endpoint: u_bound.u_y_xd_u_bn12_e_st_0_0.q[1]$_DFF_P_
+          (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+   Delay     Time   Description
+-----------------------------------------------------------
+ 416.500  416.500   clock clk (fall edge)
+-158.760  257.740   clock source latency
+   0.000  257.740 v clk_c10 (in)
+  15.478  273.218 v clk_c10_tb1_d0/Y (BUFx4_ASAP7_75t_R)
+  17.406  290.624 v clk_c10_tb1_d1/Y (BUFx4_ASAP7_75t_R)
+  17.458  308.082 v clk_c10_tb1_d2/Y (BUFx4_ASAP7_75t_R)
+  17.483  325.565 v clk_c10_tb1_d3/Y (BUFx4_ASAP7_75t_R)
+  17.434  342.999 v clk_c10_tb1_d4/Y (BUFx4_ASAP7_75t_R)
+  17.409  360.408 v clk_c10_tb1_d5/Y (BUFx4_ASAP7_75t_R)
+  33.750  394.158 v clk_c10_tb1_d6/Y (BUFx4_ASAP7_75t_R)
+   9.837  403.996 v u_bound.u_u_e12_u_e/clk (ot_v41_rom_elem_q_qxpq_w10_gb_he)
+ 443.419  847.415 ^ u_bound.u_u_e12_u_e/fault (ot_v41_rom_elem_q_qxpq_w10_gb_he)
+  15.415  862.830 ^ wire91564/Y (BUFx10_ASAP7_75t_SL)
+  38.027  900.857 ^ wire91563/Y (BUFx12f_ASAP7_75t_SL)
+  48.495  949.352 ^ _54050_/Y (OR2x2_ASAP7_75t_R)
+   0.575  949.927 ^ u_bound.u_y_xd_u_bn12_e_st_0_0.q[1]$_DFF_P_/D (DFFHQNx1_ASAP7_75t_R)
+          949.927   data arrival time
+
+ 833.000  833.000   clock clk (rise edge)
+ -99.000  734.000   clock source latency
+   0.000  734.000 ^ clk_t8 (in)
+  14.385  748.385 ^ clk_t8_tb0_d0/Y (BUFx4_ASAP7_75t_R)
+  16.338  764.723 ^ clk_t8_tb0_d1/Y (BUFx4_ASAP7_75t_R)
+  16.898  781.621 ^ clk_t8_tb0_d2/Y (BUFx4_ASAP7_75t_R)
+  17.146  798.767 ^ clk_t8_tb0_d3/Y (BUFx4_ASAP7_75t_R)
+  17.146  815.912 ^ clk_t8_tb0_d4/Y (BUFx4_ASAP7_75t_R)
+  16.568  832.481 ^ clk_t8_tb0_d5/Y (BUFx4_ASAP7_75t_R)
+  25.583  858.064 ^ clk_t8_tb0_d6/Y (BUFx4_ASAP7_75t_R)
+  50.367  908.431 ^ clkbuf_regs_29_clk/Y (BUFx24_ASAP7_75t_R)
+  32.678  941.109 ^ clkbuf_0_clk_t8_regs/Y (BUFx24_ASAP7_75t_R)
+  21.373  962.482 ^ clkbuf_1_1_0_clk_t8_regs/Y (BUFx24_ASAP7_75t_R)
+  21.854  984.336 ^ clkbuf_2_3_0_clk_t8_regs/Y (BUFx24_ASAP7_75t_R)
+  22.779 1007.115 ^ delaybuf_otstb_c438/Y (BUFx4_ASAP7_75t_R)
+  18.439 1025.554 ^ clkbuf_3_7_0_clk_t8_regs/Y (BUFx24_ASAP7_75t_R)
+  22.827 1048.381 ^ clkbuf_5_28_0_clk_t8_regs/Y (BUFx24_ASAP7_75t_R)
+  17.768 1066.149 ^ clkbuf_6_57__f_clk_t8_regs/Y (BUFx24_ASAP7_75t_R)
+   4.746 1070.896 ^ u_bound.u_y_xd_u_bn12_e_st_0_0.q[1]$_DFF_P_/CLK (DFFHQNx1_ASAP7_75t_R)
+   0.000 1070.896   clock reconvergence pessimism
+  -6.418 1064.478   library setup time
+         1064.478   data required time
+-----------------------------------------------------------
+         1064.478   data required time
+         -949.927   data arrival time
+-----------------------------------------------------------
+          114.551   slack (MET)
+
+
+Startpoint: u_bound.u_rrl_46/q$_DFF_P_
+            (rising edge-triggered flip-flop clocked by clk)
+Endpoint: rst_o_3[0] (output port clocked by vclk)
+Path Group: vclk
+Path Type: max
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk (rise edge)
+   0.000    0.000   clock source latency
+   0.000    0.000 ^ clk_t50 (in)
+  14.362   14.362 ^ clk_t50_tb0_d0/Y (BUFx4_ASAP7_75t_R)
+  16.325   30.686 ^ clk_t50_tb0_d1/Y (BUFx4_ASAP7_75t_R)
+  16.323   47.009 ^ clk_t50_tb0_d2/Y (BUFx4_ASAP7_75t_R)
+  16.323   63.332 ^ clk_t50_tb0_d3/Y (BUFx4_ASAP7_75t_R)
+  16.323   79.655 ^ clk_t50_tb0_d4/Y (BUFx4_ASAP7_75t_R)
+  16.323   95.977 ^ clk_t50_tb0_d5/Y (BUFx4_ASAP7_75t_R)
+  16.323  112.300 ^ clk_t50_tb0_d6/Y (BUFx4_ASAP7_75t_R)
+  16.323  128.623 ^ clk_t50_tb0_d7/Y (BUFx4_ASAP7_75t_R)
+  16.323  144.946 ^ clk_t50_tb0_d8/Y (BUFx4_ASAP7_75t_R)
+  16.323  161.268 ^ clk_t50_tb0_d9/Y (BUFx4_ASAP7_75t_R)
+  16.323  177.591 ^ clk_t50_tb0_d10/Y (BUFx4_ASAP7_75t_R)
+  21.867  199.458 ^ clk_t50_tb0_d11/Y (BUFx4_ASAP7_75t_R)
+  31.711  231.169 ^ clkbuf_0_clk_t50/Y (BUFx24_ASAP7_75t_R)
+  21.393  252.561 ^ clkbuf_2_1__f_clk_t50/Y (BUFx24_ASAP7_75t_R)
+  19.602  272.163 ^ clkbuf_leaf_21_clk_t50/Y (BUFx24_ASAP7_75t_R)
+  12.031  284.194 ^ max_length103379/Y (BUFx16f_ASAP7_75t_SL)
+  43.283  327.477 ^ u_bound.u_rrl_46/wire103378/Y (BUFx6f_ASAP7_75t_SL)
+  16.277  343.754 ^ u_bound.u_rrl_46/q$_DFF_P_/CLK (DFFHQNx1_ASAP7_75t_R)
+  43.983  387.736 ^ u_bound.u_rrl_46/q$_DFF_P_/QN (DFFHQNx1_ASAP7_75t_R)
+  46.218  433.954 ^ u_bound.u_rrl_46/hold103725/Y (HB4xp67_ASAP7_75t_R)
+   5.595  439.549 v u_bound.u_rrl_46/_1_/Y (INVx3_ASAP7_75t_R)
+  44.017  483.566 v hold103726/Y (HB4xp67_ASAP7_75t_R)
+  14.408  497.973 v output13622/Y (BUFx2_ASAP7_75t_L)
+   0.000  497.973 v rst_o_3[0] (out)
+          497.973   data arrival time
+
+ 833.000  833.000   clock vclk (rise edge)
+ 335.222 1168.222   clock network delay (ideal)
+   0.000 1168.222   clock reconvergence pessimism
+-166.600 1001.622   output external delay
+         1001.622   data required time
+-----------------------------------------------------------
+         1001.622   data required time
+         -497.973   data arrival time
+-----------------------------------------------------------
+          503.649   slack (MET)
+
+
