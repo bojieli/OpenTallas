@@ -1,0 +1,23 @@
+{
+  "original": {
+    "nets": 37649,
+    "lines": 1844800,
+    "sha256_except_date": "1aea21e71aac30dbccf710a379ee278a436e8bc6dd6539c044ddd9b092a1627a",
+    "fresh_drt_check_drc": 97,
+    "drc_report_sha256": "c2d16cf74136f54f28e55bb9d13ccc7efc00f3d711bd4eb7f979c6c9a89a11c2",
+    "rcx_rules_sha256": "32a117e5e866d3de1406e8f18d65b6f1857781f156638941a4769e25ef5252cc"
+  },
+  "child_eco": {
+    "nets": 37649,
+    "lines": 1844800,
+    "sha256_except_date": "1aea21e71aac30dbccf710a379ee278a436e8bc6dd6539c044ddd9b092a1627a",
+    "fresh_drt_check_drc": 97,
+    "drc_report_sha256": "c2d16cf74136f54f28e55bb9d13ccc7efc00f3d711bd4eb7f979c6c9a89a11c2",
+    "rcx_rules_sha256": "32a117e5e866d3de1406e8f18d65b6f1857781f156638941a4769e25ef5252cc"
+  },
+  "identical_except_date": true,
+  "scope": "routed child ot_s81_mu72_lnland_nst before and after the fixed ck_k pin edit",
+  "source_signed_record": "7166327256d27ab6557fe363747b83dcb9c1969dbb23494c32e3c49403286b00",
+  "source_archived_router_drc": 0,
+  "eco_router_drc": null
+}
