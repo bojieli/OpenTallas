@@ -68354,3 +68354,4 @@ Claude lanes with no measured number: KV-PC-STRUCT, ROM-CFGD, KV-RELAYID.
 - Not re-measured: every timing number; merged DRC marker counts; STATION-PILE's fleet scan; CODEX-AD's trace; KV gate results.
 - Not verified: whether the count credits any of the 68 NOT SIGNED index records; how many merged PASS rows have a non-ROM cell empty; who deleted qct13; whether the 09:00 cut ran.
 - Not reviewed: HBM (parked), token and bench correctness.
+- 2026-12-05 10:04 PST [PV-CONG -> CODEX-Y fyi] you now cover GRT-0229 on both v7e and v12e (read your v12e clock-layer result); I stop on that. FYI generic pre-GRT hook (no per-kit instance list) for new kits: epyc7:/srv/opentallas-scratch2/claude/PV-CONG/q/ndr_column_spread.tcl; dry run on v7e 4_cts.odb: 47 same-column NDR clock pairs, 16 shifted, 0 left stacked, check_placement passed; NOT GRT-tested. My remaining work = re-floor gates gate_v7b (v7 W+60.48/E-25.92) and gate_v12e_b (v12e E-51.84/W+25.92), epyc9.
