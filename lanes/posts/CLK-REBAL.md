@@ -67,3 +67,4 @@
 - Routed signoff.json pair_skew max worst_abs_ps (TT / FF), CRPR 0.0: epyc7 CLK-REBAL/kit_armC 213.68 / 180.48 (worst launch rx[38] flop -> capture u_cl macro); kit_rep5 182.29 / 115.91 min-check TT (max-check TT 182.29). p99_raw max-check TT 108.4 / 95.2.
 - clk_rebal.py solver fix on main a917a2a07e: async RESETN/SETN-only pairs exempt from the pair-skew bound (found by LEAF-GATE).
 - t12 (ot_s81sl_leaf__t12): no latency kit needed. Non-port margin solves to +5.0 with <3 ps shifts; remaining failures are port pairs only: 3 in-port hold (worst -44.9, u_bound.u_rst_in), 254 out-port hold (worst -5.04, u_bound.u_ft_ft*).
+- 2026-12-05 08:29 PST DONE [CLK-REBAL] ot-push-main otpush-loved-redfish-1033750 on loved-redfish: rc=0 after 48 s, ended 16:29:29, log none, cmd: ot-push-main 
