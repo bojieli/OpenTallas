@@ -11,3 +11,19 @@ python3 tools/die_plan/rows_kv_solved_landing.py widened.json result.json report
 ```
 
 The east band trial is a static reservation from the native ring allocator. It covers the HGI west feedthrough input and the neighboring PV turnaround input on each half. The west-to-east HGI trial has eight stations and each PV turnaround has four. The bound placement and routing checks have separate receipts.
+
+## East candidate replay
+
+The candidate passes the static abutment, face capacity, signal layer and lane latency checks at 833 ps. Both tN lanes and their 32-bit eN companions have a 26-cycle planned age, up from nine. The longest tN register hop in either mirror is 319.720 µm. The two new clock landing crossings add five cycles and the twelve feedthrough stations add twelve. The two deltas below reproduce the exact plan and clock sidecar, including the existing plan’s widened HGI and PV types. Each delta was decoded and compared byte for byte.
+
+```sh
+zstd -dc --long=27 --patch-from=plan_row_REFLOOR-KV.json replay/plan.zst > east_repriced.json
+zstd -dc --long=27 --patch-from=sidecar_kvdie_row6_1201.json replay/side.zst > east_solved_side.json
+```
+
+| File | Sealed input SHA-256 | Replayed output SHA-256 |
+|---|---|---|
+| Plan | 5974a7f6a57773dd911f1169c9432520e3086d03ce51831f7c45f1ce25f75971 | 2a71df847ddc5c06df9c46e50b46222fe32b715308005af969e735a477258e4d |
+| Clock sidecar | 4594f1de1aed883d7c9b0688cd5bd27a202aedd912282bcfa3a95feca2f8b0a3 | 24e018e380cb184756bf36cd0394524541c2c6a27b09d10497c9e7b26198f89e |
+
+The plan names the included PV sink-bin file under `/dev/shm/CODEX-P/`. Use a private mount there, or update that one file reference when replaying elsewhere. The transport record and R8 tables depend on the bound design and must accompany a full bind.
