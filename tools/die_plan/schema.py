@@ -1752,6 +1752,17 @@ SCHEMA["properties"]["clock"]["properties"]["ft_hop_lockup"] = {
                    # the listed hops k -> k+1 (ft_hop_latched); absent type = every hop (TYPE-SAFE-1).  RTL / EQ visible.
                    "hops": {"type": "object", "additionalProperties": {"type": "object", "additionalProperties": {
                        "type": "array", "items": {"type": "integer", "minimum": 0}}}}}}
+# LATCH-FLOP (COORD 12-05, tools/die_plan/latch_flop.py): latch / half-cycle capture -> full-cycle flop at +1 cycle; absent = off
+SCHEMA["properties"]["clock"]["properties"]["latch_flop"] = {
+    "type": "object", "additionalProperties": False, "required": ["enable"],
+    "properties": {"enable": {"type": "boolean"}, "note": {"type": "string"},
+                   "ring_write_rise": {"type": "array", "items": {"type": "string"}},
+                   "lk": {"type": "object", "additionalProperties": {"type": "array", "minItems": 1, "items": {"type": "string"}}},
+                   "lk_ports": {"type": "object", "additionalProperties": {"type": "object", "additionalProperties": {
+                       "type": "array", "items": {"type": "string"}}}},
+                   "hop_flop": {"type": "object", "additionalProperties": {"type": "object", "additionalProperties": {
+                       "type": "array", "items": {"type": "integer", "minimum": 0}}}},
+                   "origin_sync": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 1}}}}
 # QC-EVENT-S25 11-11 (QC-NK-HOLD ap2 claude/qc-nk-hold-ap2-1111@fc999610864d, COORD 17:10 APPROVED): plan
 # clock.core_input_lockup, read by bind.core_input_lockup / core_input_pipe and gen_phys.core_input_place (absent = off,
 # byte-identical kits).  The code read the key; the schema rejected it (clock additionalProperties false).

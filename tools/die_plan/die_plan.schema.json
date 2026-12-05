@@ -10211,6 +10211,69 @@
       }
      }
     },
+    "latch_flop": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "enable"
+     ],
+     "properties": {
+      "enable": {
+       "type": "boolean"
+      },
+      "note": {
+       "type": "string"
+      },
+      "ring_write_rise": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "lk": {
+       "type": "object",
+       "additionalProperties": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+         "type": "string"
+        }
+       }
+      },
+      "lk_ports": {
+       "type": "object",
+       "additionalProperties": {
+        "type": "object",
+        "additionalProperties": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        }
+       }
+      },
+      "hop_flop": {
+       "type": "object",
+       "additionalProperties": {
+        "type": "object",
+        "additionalProperties": {
+         "type": "array",
+         "items": {
+          "type": "integer",
+          "minimum": 0
+         }
+        }
+       }
+      },
+      "origin_sync": {
+       "type": "object",
+       "additionalProperties": {
+        "type": "integer",
+        "minimum": 1
+       }
+      }
+     }
+    },
     "zl_lockup": {
      "type": "object",
      "additionalProperties": {

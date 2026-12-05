@@ -28,6 +28,10 @@ def ring_write_fall(plan, tn=None):
     if rh.get("write_edge") != "fall":
         return False
     only = rh.get("write_fall_types")
+    if tn is not None:
+        import latch_flop as LF      # LATCH-FLOP (default off): types whose ring writer is converted to the rising edge
+        if LF.rises(plan, tn):
+            return False
     return tn is None or only is None or tn in only or tn.split("__")[0] in only
 
 def ring_read_lockup(plan, tn=None):
