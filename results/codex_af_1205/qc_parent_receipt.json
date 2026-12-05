@@ -7,7 +7,7 @@
       "element": "slw_su_l0__cl1a1c1f8f",
       "router_drc": 0,
       "router_source": "5_2_route.json",
-      "fresh_final_odb_drc": null,
+      "fresh_final_odb_drc": 521,
       "files": {
         "6_final.spef.zst": "413421bcb3083c8a83cf95e04a800d704a724a1d9b3b992236e3c85eca29ed0f",
         "6_final.v": "6aef3a78dcc502bfd6c613cea314204815de681839c84a11b4fda89232db7017",
@@ -30,7 +30,7 @@
       "element": "qfd_qc_su_lane_w_l0",
       "router_drc": 0,
       "router_source": "5_2_route.json",
-      "fresh_final_odb_drc": null,
+      "fresh_final_odb_drc": 590,
       "files": {
         "6_final.spef.zst": "2bb3eff1a878e0b45dbfc4f1a382440cb1277d384ede2d4fb79ecbb869cc69e9",
         "6_final.v": "ee0bd66b1b303bfe32c59281b39e96fab8d44b49276ed35b373474d3571c0cce"
@@ -41,7 +41,7 @@
       "element": "qfd_qc_su_lane_w_l1",
       "router_drc": 0,
       "router_source": "5_2_route.json",
-      "fresh_final_odb_drc": null,
+      "fresh_final_odb_drc": 657,
       "files": {
         "6_final.spef.zst": "24f7defa3b297616900ceebf712362e866dcddae60e413334f446c0726f1e405",
         "6_final.v": "be812f288ee95fdeecafec2c7765a6a7213ba69ecacc35a720e400a1ae5a8e05"
@@ -97,13 +97,17 @@
           "pins": 760,
           "startpoint": "u_bound.u_ist_x_su_c_i__u_lane0_0_2/q[423]$_DFF_P_",
           "endpoint": "u_bound.u_lane0/ot_fcap_00080_ff",
-          "slack_ps": -77.7962
+          "slack_ps": -77.7962,
+          "data_arrival_time_ps": 271.0169,
+          "data_required_time_ps": 348.8131
         },
         "1": {
           "pins": 760,
           "startpoint": "u_bound.u_ist_x_su_c_p1_i__u_lane1_3_2/q[546]$_DFF_P_",
           "endpoint": "u_bound.u_lane1/u_u_lrly1.u_pa.q[37]$_DFF_P_",
-          "slack_ps": -50.2806
+          "slack_ps": -50.2806,
+          "data_arrival_time_ps": 284.0063,
+          "data_required_time_ps": 334.2869
         }
       },
       "vclk_400ps_control_slack_ps": {
@@ -133,13 +137,17 @@
           "pins": 760,
           "startpoint": "u_bound.u_ist_x_su_c_p1_i__u_lane0_2_2/q[515]$_DFF_P_",
           "endpoint": "u_bound.u_lane0/u_u_lrly0.u_pa.q[38]$_DFF_P_",
-          "slack_ps": 621.3416
+          "slack_ps": 621.3416,
+          "data_arrival_time_ps": 559.4436,
+          "data_required_time_ps": 1180.7852
         },
         "1": {
           "pins": 760,
           "startpoint": "u_bound.u_ist_x_su_c_i__u_lane1_1_2/q[5]$_DFF_P_",
           "endpoint": "u_bound.u_lane1/u_u_lrly1.c_wrom[5]$_DFF_P_",
-          "slack_ps": 604.0361
+          "slack_ps": 604.0361,
+          "data_arrival_time_ps": 558.8802,
+          "data_required_time_ps": 1162.9164
         }
       },
       "vclk_400ps_control_slack_ps": {},
