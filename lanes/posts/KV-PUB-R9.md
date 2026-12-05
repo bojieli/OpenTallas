@@ -3,3 +3,4 @@
 - 2026-12-04 19:04 PST DIED [KV-PUB-R9] ot-push-main otpush-loved-redfish-779937 on loved-redfish: rc=2 after 0 s, ended 03:04:05, log none, cmd: ot-push-main results/rtl/kv_boot_r5f_ld_1204/test_kv_ldimg.py | class=PUSH-REFUSED cause=ot-push-main rc 2, no log line
 - 2026-12-04 19:04 PST DONE [KV-PUB-R9] ot-push-main otpush-loved-redfish-782845 on loved-redfish: rc=0 after 24 s, ended 03:04:33, log none, cmd: ot-push-main 
 - 2026-12-04 19:34 PST DONE [KV-PUB-R9] ot-run oth-ubuntu-3992229-1796439531 on outgoing-giraffe: rc=0 after 2125 s, ended 03:34:12, log /srv/opentallas-scratch2/claude/KV-PUB-R9/gate1.otrun.log, cmd: --hosts epyc8 --mem 120 --threads 16 --disk 100 --max-wait 3600 --dir /srv/opentallas-scratch2/claude/KV-PUB-R9 -- bash /srv/opentallas-scra
+- 2026-12-04 22:23 PST BLOCKED [KV-PUB-R9 -> COORD] LD-image gate1 verdict none (epyc8 /srv/opentallas-scratch2/claude/KV-PUB-R9/gate1)

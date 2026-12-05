@@ -64268,3 +64268,4 @@ FAILED [AUTOPILOT 3f9ce3ab2921] 2026-12-04 22:14:59 PST AUTOPILOT -> KIT-WAVE-3:
   NO-PROGRESS epyc9 s81_c085 drt stage 74.3 h job 74.3 h: no new meaningful log line for 20.0 h; last: elapsed time = 62:18:16, memory = 116649.23 (MB).
   NO-PROGRESS epyc8 kv3_hg_v1p5 tt_setup_repair_grt stage 8.2 h job 28.0 h: no new meaningful log line for 7.0 h; last: [WARNING GRT-0304] Fail to restore routing segments from guides for net net522204. The following pin
   NO-PROGRESS epyc10 svc_lo_dsdv_svc_rs__t5 loop stage 2.5 h job 2.5 h: last event 1.1 h ago, log write 1.1 h ago (72 lines), cpu idle (hung)
+- 2026-12-04 22:23 PST BLOCKED [KV-PUB-R9 -> COORD] LD-image gate1 verdict none (epyc8 /srv/opentallas-scratch2/claude/KV-PUB-R9/gate1)
