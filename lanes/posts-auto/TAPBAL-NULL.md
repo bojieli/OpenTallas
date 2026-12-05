@@ -1,1 +1,2 @@
 - 2026-12-05 09:11 PST DONE [TAPBAL-NULL] ot-push-main otpush-tolerant-swine-4157593 on tolerant-swine: rc=0 after 42 s, ended 09:11:18, log none, cmd: ot-push-main 
+- 2026-12-05 09:54 PST DONE [TAPBAL-NULL] ot-run oth-ubuntu-928778-1796492116 on tolerant-swine: rc=0 after 1132 s, ended 09:54:05, log /srv/opentallas-scratch2/claude/TAPBAL-NULL/replay/guard.run.out, cmd: --hosts intel2 --mem 24 --threads 8 --disk 5 --dir /srv/opentallas-scratch2/claude/TAPBAL-NULL/replay -- bash guard.sh
