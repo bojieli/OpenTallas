@@ -1,0 +1,1 @@
+- 2026-12-05 12:36 PST DONE [PAIR-FDI] ot-run oth-ubuntu-3111970-1796501680 on civil-redfish: rc=0 after 1313 s, ended 20:36:28, log /srv/opentallas-scratch2/claude/PAIR-FDI/m2_phy6.otrun.log, cmd: --mem 16 --threads 8 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/PAIR-FDI -- bash /srv/opentallas-scratch2/claude/PAIR-FDI/m2build.
