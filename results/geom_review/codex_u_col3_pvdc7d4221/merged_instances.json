@@ -1,0 +1,777 @@
+{
+ "filled": {
+  "dsfd_bf_front_roots": "/core0/dsfd_bf_front_roots__0e8062029a33.gds",
+  "dsfd_node_LLd": "/core1/dsfd_node_LLd.gds",
+  "dsfd_node_LLfd": "/core2/dsfd_node_LLfd.gds",
+  "dsfd_node_LLfu": "/core3/dsfd_node_LLfu.gds",
+  "dsfd_node_NNfd": "/core4/dsfd_node_NNfd.gds",
+  "dsfd_node_NNfu": "/core5/dsfd_node_NNfu.gds",
+  "dsfd_qbank_N": "/core6/dsfd_qbank_N__fccc8da5995b.gds",
+  "dsfd_qbank_S": "/core7/dsfd_qbank_S__37cea7a12322.gds",
+  "ot_s81_cfg7_seq": "/core8/ot_s81_cfg7_seq__4235896435c1.gds",
+  "ot_s81_cfg7_seq_bfp": "/core9/ot_s81_cfg7_seq_bfp.gds",
+  "ot_s81_sstn_base566": "/core10/ot_s81_sstn_base566__091bcfe9944d.gds",
+  "ot_s81_sstn_payload536": "/core11/ot_s81_sstn_payload536.gds",
+  "ot_v41_bf16_half": "/core12/ot_v41_bf16_half__84fe2d2ffe38.gds",
+  "ot_v41_bf_col3_c": "/core13/ot_v41_bf_col3_c__636e126ac57e.gds",
+  "ot_v41_rom_elem_q_qxpq_w10_gb_he": "/core14/ot_v41_rom_elem_q_qxpq_w10_gb_he.gds",
+  "ot_v41_rom_elem_q_qxpq_w10_gb_hw": "/core15/ot_v41_rom_elem_q_qxpq_w10_gb_hw.gds"
+ },
+ "hard_core_insts": [
+  {
+   "inst": "",
+   "master": "ot_v41_rom_elem_q_qxpq_w10_gb_he",
+   "bbox": [
+    17.964,
+    587.532,
+    286.344,
+    808.932
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_v41_rom_elem_q_qxpq_w10_gb_hw",
+   "bbox": [
+    289.548,
+    587.532,
+    557.928,
+    808.932
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_v41_bf_col3_c",
+   "bbox": [
+    717.2280000000001,
+    959.052,
+    925.476,
+    1157.772
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_v41_rom_elem_q_qxpq_w10_gb_he",
+   "bbox": [
+    1132.5240000000001,
+    587.532,
+    1400.904,
+    808.932
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_v41_rom_elem_q_qxpq_w10_gb_hw",
+   "bbox": [
+    864.1080000000001,
+    587.532,
+    1132.488,
+    808.932
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_s81_sstn_base566",
+   "bbox": [
+    699.948,
+    68.94,
+    784.188,
+    99.18
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_s81_sstn_base566",
+   "bbox": [
+    699.948,
+    449.1,
+    784.188,
+    479.34000000000003
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_v41_bf16_half",
+   "bbox": [
+    925.476,
+    959.052,
+    1167.396,
+    1054.092
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_v41_bf16_half",
+   "bbox": [
+    925.476,
+    1062.732,
+    1167.396,
+    1157.772
+   ]
+  },
+  {
+   "inst": "",
+   "master": "dsfd_qbank_N",
+   "bbox": [
+    959.148,
+    829.452,
+    1019.628,
+    838.092
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_s81_sstn_payload536",
+   "bbox": [
+    760.428,
+    889.932,
+    846.828,
+    915.852
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_v41_bf_col3_c",
+   "bbox": [
+    259.308,
+    959.052,
+    467.556,
+    1157.772
+   ]
+  },
+  {
+   "inst": "",
+   "master": "dsfd_bf_front_roots",
+   "bbox": [
+    518.508,
+    959.052,
+    635.148,
+    1157.772
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_v41_bf16_half",
+   "bbox": [
+    17.388,
+    959.052,
+    259.308,
+    1054.092
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_v41_bf16_half",
+   "bbox": [
+    17.388,
+    1062.732,
+    259.308,
+    1157.772
+   ]
+  },
+  {
+   "inst": "",
+   "master": "dsfd_qbank_N",
+   "bbox": [
+    203.148,
+    829.452,
+    263.628,
+    838.092
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_s81_cfg7_seq_bfp",
+   "bbox": [
+    518.508,
+    855.3720000000001,
+    548.748,
+    915.8530000000001
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_s81_sstn_base566",
+   "bbox": [
+    596.268,
+    881.1,
+    680.508,
+    911.34
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_v41_rom_elem_q_qxpq_w10_gb_he",
+   "bbox": [
+    17.964,
+    181.452,
+    286.344,
+    402.85200000000003
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_v41_rom_elem_q_qxpq_w10_gb_hw",
+   "bbox": [
+    289.548,
+    181.452,
+    557.928,
+    402.85200000000003
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_s81_sstn_payload536",
+   "bbox": [
+    570.348,
+    449.29200000000003,
+    656.748,
+    475.212
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_s81_cfg7_seq",
+   "bbox": [
+    440.532,
+    501.132,
+    457.812,
+    552.972
+   ]
+  },
+  {
+   "inst": "",
+   "master": "dsfd_qbank_S",
+   "bbox": [
+    293.868,
+    509.772,
+    354.348,
+    535.692
+   ]
+  },
+  {
+   "inst": "",
+   "master": "dsfd_qbank_N",
+   "bbox": [
+    293.868,
+    423.372,
+    354.348,
+    432.012
+   ]
+  },
+  {
+   "inst": "",
+   "master": "dsfd_qbank_S",
+   "bbox": [
+    293.868,
+    103.69200000000001,
+    354.348,
+    129.612
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_s81_cfg7_seq",
+   "bbox": [
+    466.452,
+    86.412,
+    483.732,
+    138.252
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_s81_sstn_payload536",
+   "bbox": [
+    570.348,
+    69.132,
+    656.748,
+    95.052
+   ]
+  },
+  {
+   "inst": "",
+   "master": "dsfd_qbank_N",
+   "bbox": [
+    1045.548,
+    423.372,
+    1106.028,
+    432.012
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_v41_rom_elem_q_qxpq_w10_gb_he",
+   "bbox": [
+    1132.5240000000001,
+    181.452,
+    1400.904,
+    402.85200000000003
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_v41_rom_elem_q_qxpq_w10_gb_hw",
+   "bbox": [
+    864.1080000000001,
+    181.452,
+    1132.488,
+    402.85200000000003
+   ]
+  },
+  {
+   "inst": "",
+   "master": "dsfd_node_NNfu",
+   "bbox": [
+    1339.308,
+    457.932,
+    1382.508,
+    535.692
+   ]
+  },
+  {
+   "inst": "",
+   "master": "dsfd_node_LLfd",
+   "bbox": [
+    1278.828,
+    457.932,
+    1322.028,
+    535.692
+   ]
+  },
+  {
+   "inst": "",
+   "master": "dsfd_node_NNfd",
+   "bbox": [
+    1218.348,
+    457.932,
+    1261.548,
+    535.692
+   ]
+  },
+  {
+   "inst": "",
+   "master": "dsfd_node_LLd",
+   "bbox": [
+    1080.108,
+    457.932,
+    1123.308,
+    535.692
+   ]
+  },
+  {
+   "inst": "",
+   "master": "dsfd_qbank_S",
+   "bbox": [
+    1140.588,
+    509.772,
+    1201.068,
+    535.692
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_s81_cfg7_seq",
+   "bbox": [
+    959.148,
+    527.052,
+    976.428,
+    578.892
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_s81_cfg7_seq",
+   "bbox": [
+    993.708,
+    86.412,
+    1010.988,
+    138.252
+   ]
+  },
+  {
+   "inst": "",
+   "master": "dsfd_qbank_S",
+   "bbox": [
+    1140.588,
+    103.69200000000001,
+    1201.068,
+    129.612
+   ]
+  },
+  {
+   "inst": "",
+   "master": "dsfd_node_NNfd",
+   "bbox": [
+    1278.828,
+    51.852000000000004,
+    1322.028,
+    129.612
+   ]
+  },
+  {
+   "inst": "",
+   "master": "dsfd_node_LLfu",
+   "bbox": [
+    1339.308,
+    51.852000000000004,
+    1382.508,
+    129.612
+   ]
+  }
+ ],
+ "empty_allowed": [
+  {
+   "inst": "",
+   "master": "ot_rom_4096x72_m8",
+   "bbox": [
+    1.0,
+    1.0,
+    -1.0,
+    -1.0
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_rom_4096x72_m8",
+   "bbox": [
+    1.0,
+    1.0,
+    -1.0,
+    -1.0
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_rom_4096x72_m8",
+   "bbox": [
+    1.0,
+    1.0,
+    -1.0,
+    -1.0
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_rom_4096x72_m8",
+   "bbox": [
+    1.0,
+    1.0,
+    -1.0,
+    -1.0
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_rom_4096x72_m8",
+   "bbox": [
+    1.0,
+    1.0,
+    -1.0,
+    -1.0
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_rom_4096x72_m8",
+   "bbox": [
+    1.0,
+    1.0,
+    -1.0,
+    -1.0
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_rom_4096x72_m8",
+   "bbox": [
+    1.0,
+    1.0,
+    -1.0,
+    -1.0
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_rom_4096x72_m8",
+   "bbox": [
+    1.0,
+    1.0,
+    -1.0,
+    -1.0
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_rom_4096x72_m8",
+   "bbox": [
+    1.0,
+    1.0,
+    -1.0,
+    -1.0
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_rom_4096x72_m8",
+   "bbox": [
+    1.0,
+    1.0,
+    -1.0,
+    -1.0
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_rom_4096x72_m8",
+   "bbox": [
+    1.0,
+    1.0,
+    -1.0,
+    -1.0
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_rom_4096x72_m8",
+   "bbox": [
+    1.0,
+    1.0,
+    -1.0,
+    -1.0
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_rom_4096x72_m8",
+   "bbox": [
+    1.0,
+    1.0,
+    -1.0,
+    -1.0
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_rom_4096x72_m8",
+   "bbox": [
+    1.0,
+    1.0,
+    -1.0,
+    -1.0
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_rom_4096x72_m8",
+   "bbox": [
+    1.0,
+    1.0,
+    -1.0,
+    -1.0
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_rom_4096x72_m8",
+   "bbox": [
+    1.0,
+    1.0,
+    -1.0,
+    -1.0
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_rom_4096x72_m8",
+   "bbox": [
+    1.0,
+    1.0,
+    -1.0,
+    -1.0
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_rom_4096x72_m8",
+   "bbox": [
+    1.0,
+    1.0,
+    -1.0,
+    -1.0
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_rom_4096x72_m8",
+   "bbox": [
+    1.0,
+    1.0,
+    -1.0,
+    -1.0
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_rom_4096x72_m8",
+   "bbox": [
+    1.0,
+    1.0,
+    -1.0,
+    -1.0
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_rom_4096x72_m8",
+   "bbox": [
+    1.0,
+    1.0,
+    -1.0,
+    -1.0
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_rom_4096x72_m8",
+   "bbox": [
+    1.0,
+    1.0,
+    -1.0,
+    -1.0
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_rom_4096x72_m8",
+   "bbox": [
+    1.0,
+    1.0,
+    -1.0,
+    -1.0
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_rom_4096x72_m8",
+   "bbox": [
+    1.0,
+    1.0,
+    -1.0,
+    -1.0
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_rom_4096x72_m8",
+   "bbox": [
+    1.0,
+    1.0,
+    -1.0,
+    -1.0
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_rom_4096x72_m8",
+   "bbox": [
+    1.0,
+    1.0,
+    -1.0,
+    -1.0
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_rom_4096x72_m8",
+   "bbox": [
+    1.0,
+    1.0,
+    -1.0,
+    -1.0
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_rom_4096x72_m8",
+   "bbox": [
+    1.0,
+    1.0,
+    -1.0,
+    -1.0
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_rom_4096x72_m8",
+   "bbox": [
+    1.0,
+    1.0,
+    -1.0,
+    -1.0
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_rom_4096x72_m8",
+   "bbox": [
+    1.0,
+    1.0,
+    -1.0,
+    -1.0
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_rom_4096x72_m8",
+   "bbox": [
+    1.0,
+    1.0,
+    -1.0,
+    -1.0
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_rom_4096x72_m8",
+   "bbox": [
+    1.0,
+    1.0,
+    -1.0,
+    -1.0
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_rom_4096x72_m8",
+   "bbox": [
+    1.0,
+    1.0,
+    -1.0,
+    -1.0
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_rom_4096x72_m8",
+   "bbox": [
+    1.0,
+    1.0,
+    -1.0,
+    -1.0
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_rom_4096x72_m8",
+   "bbox": [
+    1.0,
+    1.0,
+    -1.0,
+    -1.0
+   ]
+  }
+ ],
+ "missing": [],
+ "nested_empty": {},
+ "dbu": 0.00025
+}

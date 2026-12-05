@@ -11,7 +11,6 @@ from pathlib import Path
 
 import odb
 
-OUT = Path(os.environ["NW_OUT"])
 GRID = 40000                      # 10 um in 0.25 nm units
 LAYERS = {"SHORT.M4": "M4", "SHORT.M5": "M5", "SHORT.M6": "M6", "SHORT.M7": "M7"}
 ORIENT = {"R0": "N", "MY": "FN", "MX": "FS", "R180": "S"}
@@ -25,7 +24,7 @@ def block_of(path):
     return blk
 
 
-def owners(block, queries, bterm_shapes):
+def owners(block, queries, bterm_shapes, layers=("M4", "M5", "M6", "M7")):
     """queries: list of (layer, (a, b, c, d) in 0.25 nm); -> [{net: set(kind)}] for every net shape overlapping (+-1 unit) each query"""
     qi = collections.defaultdict(list)
     for i, (layer, (a, b, c, d)) in enumerate(queries):
@@ -44,7 +43,7 @@ def owners(block, queries, bterm_shapes):
         return names[k]
 
     def add(net, layer, a, b, c, d, kind):
-        if layer not in ("M4", "M5", "M6", "M7"):
+        if layer not in layers:
             return
         a, b, c, d = a * 4, b * 4, c * 4, d * 4
         seen = set()
@@ -137,8 +136,9 @@ def to_local(rect, pose):
 
 
 def main():
+    out = Path(os.environ["NW_OUT"])
     markers = []
-    for ln in (OUT / "new_markers.jsonl").open():
+    for ln in (out / "new_markers.jsonl").open():
         m = json.loads(ln)
         if m["zone"] == "HARDCORE" and m["category"] in LAYERS:
             markers.append(m)
@@ -186,8 +186,9 @@ def main():
                 if cnet in r["child_nets"]:
                     it = inst.findITerm(pin)
                     r["pin_binding"][pin] = dict(core_net=cnet, parent_net=it.getNet().getName() if it is not None and it.getNet() is not None else None)
-    (OUT / "net_ownership.json").write_text(json.dumps(rows, indent=0) + "\n")
+    (out / "net_ownership.json").write_text(json.dumps(rows, indent=0) + "\n")
     print("NET_OWNERSHIP", len(rows))
 
 
-main()
+if __name__ == "__main__":
+    main()
