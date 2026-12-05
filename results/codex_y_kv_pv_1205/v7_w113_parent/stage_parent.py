@@ -29,7 +29,7 @@ shutil.copytree(g,k,dirs_exist_ok=True)
 cfg=k/'config.mk'
 extra=[ln for ln in (s/'config.mk').read_text().splitlines() if re.match(r'^export OT_STAGEBAL\w* =',ln) and ln not in cfg.read_text().splitlines()]
 with cfg.open('a') as f:f.write('\n'+'\n'.join(extra)+'\n')
-for n in ('stage_balance.tcl','stage_balance.py'):shutil.copy2(s/n,k/n)
+for n in ('stage_balance.tcl','stage_balance.py','adder_map_dontuse.v'):shutil.copy2(s/n,k/n)
 shutil.copy2(r.parent/'v7/inc/stage_make.sh',k/'stage_make.sh')
 # Re-read the newly generated timing constraints when linking the mapped Verilog.
 dest=k/sb;dest.mkdir(parents=True,exist_ok=True)
