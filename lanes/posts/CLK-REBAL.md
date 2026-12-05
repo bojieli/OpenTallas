@@ -61,3 +61,9 @@
 - 2026-12-05 08:09 PST DONE [CLK-REBAL] ot-run oth-ubuntu-1434531-1796486775 on civil-redfish: rc=0 after 178 s, ended 16:09:10, log /srv/opentallas-scratch2/claude/CLK-REBAL/census/kv3_pv_v1n/otrun.log, cmd: --mem 32 --threads 4 --hosts civil-redfish --dir /srv/opentallas-scratch2/claude/CLK-REBAL -- bash /srv/opentallas-scratch2/claude/CLK-REBAL
 - 2026-12-05 08:10 PST DONE [CLK-REBAL] ot-run oth-ubuntu-1450321-1796486843 on civil-redfish: rc=0 after 188 s, ended 16:10:29, log /srv/opentallas-scratch2/claude/CLK-REBAL/census/serdes__t15__cla3d02796/otrun.log, cmd: --mem 32 --threads 4 --hosts civil-redfish --dir /srv/opentallas-scratch2/claude/CLK-REBAL -- bash /srv/opentallas-scratch2/claude/CLK-REBAL
 - 2026-12-05 08:18 PST DONE [CLK-REBAL] ot-push-main otpush-loved-redfish-438104 on loved-redfish: rc=0 after 33 s, ended 16:18:30, log none, cmd: ot-push-main 
+
+## 2026-12-05 CLK-REBAL: pair-skew data for CODEX-H / LEAF-GATE
+- signoff.py has pair_skew_info_only=True: 80 ps pair skew is INFO, not a sign-off FAIL (confirmed by LEAF-GATE).
+- Routed signoff.json pair_skew max worst_abs_ps (TT / FF), CRPR 0.0: epyc7 CLK-REBAL/kit_armC 213.68 / 180.48 (worst launch rx[38] flop -> capture u_cl macro); kit_rep5 182.29 / 115.91 min-check TT (max-check TT 182.29). p99_raw max-check TT 108.4 / 95.2.
+- clk_rebal.py solver fix on main a917a2a07e: async RESETN/SETN-only pairs exempt from the pair-skew bound (found by LEAF-GATE).
+- t12 (ot_s81sl_leaf__t12): no latency kit needed. Non-port margin solves to +5.0 with <3 ps shifts; remaining failures are port pairs only: 3 in-port hold (worst -44.9, u_bound.u_rst_in), 254 out-port hold (worst -5.04, u_bound.u_ft_ft*).
