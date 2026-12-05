@@ -20,3 +20,7 @@ Both historical native route inputs were cleaned. The epyc13 action cache suppli
 | --- | --- | --- | --- |
 | p2 | `264b4c6a7bc84250f426ade77559e9b6474e2003a52e56107e881f84806c1979` | `314f2fcc96268431c0a58e49fcd2893fa2225604d8d85ae8832232757b16422f` | `3ec2b0c8ef00cae4a0c73fb2b34b90ecf9f198d1da971542c2fbf4f6384ce9f3` |
 | p3 | `0bdd6d1b15024047e02365851cbbab358fd1e9d4be06128f6b6abf81387ec0a2` | `d2282bf0902bc679be7975aa4b25e45d9afa7a1e4ad2a71c4b1f4587f1c56ace` | `84e95349139a14c3c95805d38eaceab568f36ac87c097f6814421e6e88b1763f` |
+
+The regenerated p2 synthesis and four floorplan-stage metrics files matched the archived files byte for byte, through `2_4_floorplan_pdn.json` (SHA-256 `b5451b4c18b605e48102bbb410328d41bbdcfc9e7cb90933d1df6f48e6f714db`). A direct inspection of that rebuilt PDN database found 111 special wire or via shapes in the historical worker box, zero covering the access point, and zero intersecting macro instance boxes. The adjacent preferred horizontal tracks were 6 DBU away on M4 and 14 DBU away on M6. Signal guides and detailed-route wires were unavailable at this stage. The historic p3 net was absent from its rebuilt floorplan database.
+
+For r2, the regenerated `4_1_cts.json` matched the epyc9 failure's CTS metrics file byte for byte (SHA-256 `021244bff858f7a694a615ed5fab675bcab229a7e64926242a8a066116f0637f`).
