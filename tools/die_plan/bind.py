@@ -2088,6 +2088,23 @@ class Binder:
             self.warns.append(f"OPEN_INPUT_UNJUDGED {n} leaf pin(s)/instance(s) with no evaluable interface "
                               f"(bind_open_inputs.json unjudged)")
 
+    def _intra_extra_stages(self, p, sci, spn, ci, pn):
+        """KV-PC-HUB 12-05 (COORD: relay per <= 405 um on the pc macro legs, +cycles allowed): plan budget
+        budgets.intra_extra_stages = {partition type: [{"src": re on the source cell path, "port": re on the source port,
+        "sink": re on the sink cell path, "extra": n}]} adds n register stages (ot_dp_dly D += n) to every matching INTRA-partition
+        link, uniformly per (source cell, port) bus so the bits stay aligned.  Absent / no match = 0 (byte-identical netlist).
+        The added latency belongs in the plan's latency / calendar (KV-PERIOD), not in a post-place edit."""
+        rules = ((self.plan.get("budgets") or {}).get("intra_extra_stages") or {})
+        if not rules:
+            return 0
+        ptype = {x["name"]: x["type"] for x in self.plan.get("partitions", [])}.get(p)
+        n = 0
+        for r in rules.get(ptype, []):
+            if (re.search(r.get("src", ""), self.F.cells[sci].path) and re.search(r.get("port", ""), spn)
+                    and re.search(r.get("sink", ""), self.F.cells[ci].path)):
+                n = max(n, int(r["extra"]))
+        return n
+
     def _src_desc(self, p, s, cnt, ci, pn, i):
         """a non-OR logical source as seen from partition p"""
         k = s[0]
@@ -2098,6 +2115,7 @@ class Binder:
                 cnt["source_unmapped"] += 1
                 return ("err", "source cell unmapped")
             if sp == p:
+                st += self._intra_extra_stages(p, sci, spn, ci, pn)
                 if st:
                     self.intra_dly[p].add((sci, spn, st))
                     cnt["intra_kept_stages"] += 1
