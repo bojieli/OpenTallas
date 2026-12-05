@@ -13,5 +13,20 @@
     "overflow": 0,
     "wire_um": 6618592,
     "nets": 197661
+  },
+  "native4p": {
+    "overflow": 996,
+    "wire_um": 7401135,
+    "nets": 200900
+  },
+  "native5p": {
+    "overflow": 0,
+    "wire_um": 6626260,
+    "nets": 201418
+  },
+  "native5m": {
+    "overflow": 0,
+    "wire_um": 6625823,
+    "nets": 201417
   }
 }
