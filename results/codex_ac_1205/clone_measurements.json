@@ -1,0 +1,29 @@
+{
+  "full_face_comparison": {
+    "arm": "face",
+    "overflow": 93,
+    "routed_nets": 49014,
+    "tt_ps": -1061.617686893687,
+    "ff_ps": -759.6843184900273,
+    "meets_milestone_timing_and_overflow": false,
+    "nets_in_final_overflow": {
+      "net39328": 28,
+      "clk_c1": 31,
+      "lkf_nk_head3_e0_g_front_0_u_front_rst_n\\[0\\]": 26,
+      "clknet_1_0__leaf_clk_c2": 8
+    }
+  },
+  "clone_static_check": {
+    "branches": 36,
+    "equal_signatures": 36,
+    "signature_fields": [
+      "receiving pin",
+      "launch master",
+      "launch output pin",
+      "inversion parity",
+      "root clock port and polarity",
+      "original launch data net"
+    ],
+    "status": "Same-cycle connectivity checked on duplicated branches; equivalence of the full tile remains pending."
+  }
+}
