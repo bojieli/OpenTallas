@@ -1,0 +1,20 @@
+{
+  "tile": "prE_ec",
+  "period_ps": 833,
+  "odb": "epyc9:/srv/opentallas-scratch2/claude/CODEX-AC/bay/alignhold-grt.odb",
+  "sha256": "3cdcf57a0b2b304773e5617117a2ae92decee885c00b0bbf8f83e3d0e27c4b5f",
+  "flow": "53 targeted placement/timing ECO cells before pin access and full native FastRoute from the unguided align.odb",
+  "full_routed_nets": 51624,
+  "resource": 61868418,
+  "demand": 4383771,
+  "overflow": 0,
+  "tt_setup_ps": -5.0591753211298425,
+  "ff_hold_ps": 0.8415490560285327,
+  "missing_route_sta_warnings": 0,
+  "power_ground_terminals": 166176,
+  "open_power_ground_terminals": 0,
+  "router_drc": null,
+  "fresh_final_drc": null,
+  "routed_export": null,
+  "equivalence": "PENDING"
+}
