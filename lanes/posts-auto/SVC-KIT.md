@@ -1,0 +1,1 @@
+- 2026-12-05 09:02 PST DONE [SVC-KIT] ot-run oth-ubuntu-2514987-1796490013 on tolerant-swine: rc=0 after 178 s, ended 09:02:57, log /srv/opentallas-scratch2/claude/SVC-KIT/kits/svc_lo_dsdv_svc_rs__t3/spec/kit_rtl.live.log, cmd: --mem 16 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/SVC-KIT/svc_lo_dsdv_svc_
