@@ -609,6 +609,8 @@ def dnc_rows(path=None):
     for ln in lines:
         if not ln.strip() or ln.startswith('#'): continue
         f = [x.strip() for x in ln.split('\t')]
+        if len(f) > 2 and f[1] == 'HOLD' and merged_drc_gate.logic_released(f[2], pathlib.Path(path or COUNT_DNC).parent / 'MERGED-DRC.tsv'):
+            f[1] = 'CLEARED-FILLED'              # COUNT-INTEG 12-05: a filled merged-DRC PASS ends a logic-empty evidence hold
         if len(f) >= 2 and ':' in f[0]:
             h, _, d = f[0].partition(':')
             out.append(dict(host=h, dir=d.rstrip('/') + '/', state=f[1], reason=f[2] if len(f) > 2 else '', date=f[3] if len(f) > 3 else ''))
