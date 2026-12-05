@@ -1,0 +1,1529 @@
+{
+  "source_odb": "epyc8:/srv/opentallas-scratch2/claude/S81-OWN-ENG/ftreseat_probe_1202/base_kit/gen/eng__t1/run/results/asap7/dp_eng__t1/base/3_place.odb",
+  "source_rows": "epyc7:/srv/opentallas-scratch2/claude/S81-OWN-ENG/ft1corridor_r2_1203/ops.json",
+  "input_hashes": {
+    "3_place.odb": "0358cd6e2b52108eb61093054b0b59cd944d0dc889ecf29c049b05b1d4125e36",
+    "rows.json": "94cb0bd282751e11fc2d80946a438cd368a30bfb41db61dd039301554f14db04",
+    "routecut.py": "88721bc512e260e2f3927728e2964717e6e842f328826f2e05704695f613af5d",
+    "routecut_dump.py": "047bda7124ff35f1ca5e7f4af1fb2e0453d7aafbaf3445bbf2570d0c329cdb08"
+  },
+  "image_id": "sha256:16470cea1d346bfa245e402108995a4f04a1e54fe7c7bb7441774d7f6a2ece29",
+  "arms": {
+    "unchanged": {
+      "placed_odb_sha256": "100cc39bbc7b2b03f4caf83a25a90a55042616df41d88b7763644e489296e5e3",
+      "matched_sites": 0,
+      "hpwl_um": 7187880.7,
+      "payload_paths": {
+        "ft0_0_to_1": {
+          "count": 1368,
+          "over405": 0,
+          "max_um": 228.267,
+          "worst_bit": 1356,
+          "worst_intermediates": [
+            "u_bound.u_ft_ft0_o_0/_1766_",
+            "u_bound.u_ft_ft0_o_0/wire70476",
+            "u_bound.u_ft_ft0_o_0/place54465"
+          ],
+          "sum_um": 263707.809
+        },
+        "ft0_1_to_2": {
+          "count": 1368,
+          "over405": 0,
+          "max_um": 190.611,
+          "worst_bit": 1366,
+          "worst_intermediates": [
+            "u_bound.u_ft_ft0_o_1/_1777_"
+          ],
+          "sum_um": 216009.348
+        },
+        "ft0_2_to_3": {
+          "count": 1368,
+          "over405": 2,
+          "max_um": 405.711,
+          "worst_bit": 1251,
+          "worst_intermediates": [
+            "u_bound.u_ft_ft0_o_3/wire54736",
+            "u_bound.u_ft_ft0_o_3/place47556",
+            "u_bound.u_ft_ft0_o_2/_1650_",
+            "u_bound.u_ft_ft0_o_2/place54069"
+          ],
+          "sum_um": 499984.206
+        },
+        "ft0_3_to_4": {
+          "count": 1368,
+          "over405": 343,
+          "max_um": 483.596,
+          "worst_bit": 1347,
+          "worst_intermediates": [
+            "u_bound.u_ft_ft0_o_4/wire63127",
+            "u_bound.u_ft_ft0_o_3/_1756_",
+            "u_bound.u_ft_ft0_o_3/wire69265",
+            "u_bound.u_ft_ft0_o_3/place53575"
+          ],
+          "sum_um": 537367.237
+        },
+        "ft0_4_to_5": {
+          "count": 1368,
+          "over405": 0,
+          "max_um": 326.294,
+          "worst_bit": 63,
+          "worst_intermediates": [
+            "u_bound.u_ft_ft0_o_5/wire61466",
+            "u_bound.u_ft_ft0_o_4/_2338_",
+            "u_bound.u_ft_ft0_o_4/wire68481",
+            "u_bound.u_ft_ft0_o_4/place51624"
+          ],
+          "sum_um": 406846.986
+        },
+        "ft0_5_to_6": {
+          "count": 1368,
+          "over405": 0,
+          "max_um": 290.367,
+          "worst_bit": 8,
+          "worst_intermediates": [
+            "u_bound.u_ft_ft0_o_6/wire61327",
+            "u_bound.u_ft_ft0_o_6/place45233",
+            "u_bound.u_ft_ft0_o_5/_2627_"
+          ],
+          "sum_um": 360691.23
+        },
+        "ft0_6_to_7": {
+          "count": 1368,
+          "over405": 0,
+          "max_um": 348.471,
+          "worst_bit": 1,
+          "worst_intermediates": [
+            "u_bound.u_ft_ft0_o_7/wire59658",
+            "u_bound.u_ft_ft0_o_7/place44641",
+            "u_bound.u_ft_ft0_o_6/_1850_"
+          ],
+          "sum_um": 439003.8
+        },
+        "ft0_7_to_8": {
+          "count": 1368,
+          "over405": 0,
+          "max_um": 347.948,
+          "worst_bit": 3,
+          "worst_intermediates": [
+            "u_bound.u_ft_ft0_o_8/wire58383",
+            "u_bound.u_ft_ft0_o_8/place43050",
+            "u_bound.u_ft_ft0_o_7/_2072_",
+            "u_bound.u_ft_ft0_o_7/wire75244"
+          ],
+          "sum_um": 439514.686
+        },
+        "ft0_8_to_9": {
+          "count": 1368,
+          "over405": 0,
+          "max_um": 294.218,
+          "worst_bit": 0,
+          "worst_intermediates": [
+            "u_bound.u_ft_ft0_o_9/wire59177",
+            "u_bound.u_ft_ft0_o_8/_1371_",
+            "u_bound.u_ft_ft0_o_8/wire67234",
+            "u_bound.u_ft_ft0_o_8/place51223"
+          ],
+          "sum_um": 365901.519
+        },
+        "ft1_0_to_1": {
+          "count": 1120,
+          "over405": 0,
+          "max_um": 251.709,
+          "worst_bit": 1103,
+          "worst_intermediates": [
+            "u_bound.u_ft_ft1_o_1/wire67120",
+            "u_bound.u_ft_ft1_o_0/_1238_"
+          ],
+          "sum_um": 243716.656
+        },
+        "ft1_1_to_2": {
+          "count": 1120,
+          "over405": 0,
+          "max_um": 304.65,
+          "worst_bit": 1095,
+          "worst_intermediates": [
+            "u_bound.u_ft_ft1_o_1/_1228_",
+            "u_bound.u_ft_ft1_o_1/place50832"
+          ],
+          "sum_um": 301672.578
+        },
+        "ft1_2_to_3": {
+          "count": 1120,
+          "over405": 0,
+          "max_um": 304.423,
+          "worst_bit": 1100,
+          "worst_intermediates": [
+            "u_bound.u_ft_ft1_o_2/_1235_",
+            "u_bound.u_ft_ft1_o_2/wire64986",
+            "u_bound.u_ft_ft1_o_2/place49704"
+          ],
+          "sum_um": 301785.863
+        },
+        "ft1_3_to_4": {
+          "count": 1120,
+          "over405": 0,
+          "max_um": 302.036,
+          "worst_bit": 1096,
+          "worst_intermediates": [
+            "u_bound.u_ft_ft1_o_4/place41173",
+            "u_bound.u_ft_ft1_o_4/wire64865",
+            "u_bound.u_ft_ft1_o_3/_1229_",
+            "u_bound.u_ft_ft1_o_3/wire72987"
+          ],
+          "sum_um": 300150.742
+        },
+        "ft1_4_to_5": {
+          "count": 1120,
+          "over405": 0,
+          "max_um": 343.674,
+          "worst_bit": 1098,
+          "worst_intermediates": [
+            "u_bound.u_ft_ft1_o_5/wire56395",
+            "u_bound.u_ft_ft1_o_5/place40520",
+            "u_bound.u_ft_ft1_o_4/_1231_"
+          ],
+          "sum_um": 346140.479
+        },
+        "ft1_5_to_6": {
+          "count": 1120,
+          "over405": 0,
+          "max_um": 348.795,
+          "worst_bit": 1115,
+          "worst_intermediates": [
+            "u_bound.u_ft_ft1_o_6/wire55316",
+            "u_bound.u_ft_ft1_o_6/place39379",
+            "u_bound.u_ft_ft1_o_5/_1251_"
+          ],
+          "sum_um": 351171.291
+        },
+        "ft1_6_to_7": {
+          "count": 1120,
+          "over405": 0,
+          "max_um": 315.918,
+          "worst_bit": 1111,
+          "worst_intermediates": [
+            "u_bound.u_ft_ft1_o_7/wire54930",
+            "u_bound.u_ft_ft1_o_7/place38275",
+            "u_bound.u_ft_ft1_o_6/_1247_"
+          ],
+          "sum_um": 200630.472
+        }
+      },
+      "two_terminal_data_legs": {
+        "0": {
+          "count": 27360,
+          "over405": 0,
+          "worst": [
+            168.354,
+            "u_bound.u_ft_ft0_o_0/net48135",
+            [
+              "u_bound.u_ft_ft0_o_0/q\\[1115\\]$_DFF_P_/D",
+              "u_bound.u_ft_ft0_o_0/place48136/Y"
+            ]
+          ],
+          "sum_min_um": 2096810.834
+        },
+        "1": {
+          "count": 17920,
+          "over405": 0,
+          "worst": [
+            155.772,
+            "u_bound.u_ft_ft1_o_4/net40766",
+            [
+              "u_bound.u_ft_ft1_o_4/q\\[862\\]$_DFF_P_/D",
+              "u_bound.u_ft_ft1_o_4/place40767/Y"
+            ]
+          ],
+          "sum_min_um": 1313230.918
+        }
+      },
+      "static_routecut": {
+        "schema": "opentallas.routecut.v1",
+        "design": "s81p_eng__t1",
+        "die_um": [
+          0.0,
+          0.0,
+          1442.88,
+          1226.88
+        ],
+        "max_layer": "M8",
+        "bin_um": 5.0,
+        "margin_um": 150.0,
+        "segments": 135360,
+        "usage": 0.0555,
+        "overflow_h": 300,
+        "overflow_v": 267,
+        "worst_cut_excess": 78,
+        "n_cuts": 1,
+        "verdict": "WARN",
+        "thresholds": {
+          "min_excess": 60.0,
+          "min_ratio": 1.05,
+          "fail_excess": 150.0,
+          "fail_total": 1500.0
+        },
+        "cuts": [
+          {
+            "direction": "V",
+            "kind": "open",
+            "line_um": 610.0,
+            "span_um": [
+              1260.0,
+              1275.0
+            ],
+            "street_um": [
+              0.0,
+              1442.88
+            ],
+            "between": [
+              "die edge",
+              "die edge"
+            ],
+            "excess_tracks": 78,
+            "cut_bits": 662,
+            "cut_tracks": 584,
+            "cut_ratio": 1.135,
+            "hot_bits": 662,
+            "hot_tracks": 584,
+            "hot_ratio": 1.135,
+            "spare_beside": 11354,
+            "buses": [
+              [
+                "u_bound.ft0_o_s2[]",
+                536
+              ],
+              [
+                "u_bound.u_ft_ft0_o_2/_#_",
+                79
+              ],
+              [
+                "u_bound.u_ft_ft0_o_2/net#",
+                44
+              ],
+              [
+                "u_bound.u_ft_ft0_o_3/net#",
+                2
+              ],
+              [
+                "u_bound.rst_rl_#",
+                1
+              ]
+            ],
+            "fix": "open-area pinch: 662 bits vs 584 tracks; spread / re-site the cells of u_bound.ft0_o_s2[], u_bound.u_ft_ft0_o_2/_#_, u_bound.u_ft_ft0_o_2/net# (pad or region row), no outline change",
+            "plan_row": null
+          }
+        ],
+        "seconds": 3.9
+      }
+    },
+    "ft0": {
+      "placed_odb_sha256": "17609089de928f4ea2fcd2f826cb8d7db484813f036227ff9024a94052a63509",
+      "matched_sites": 4107,
+      "hpwl_um": 8506828.7,
+      "payload_paths": {
+        "ft0_0_to_1": {
+          "count": 1368,
+          "over405": 0,
+          "max_um": 228.267,
+          "worst_bit": 1356,
+          "worst_intermediates": [
+            "u_bound.u_ft_ft0_o_0/_1766_",
+            "u_bound.u_ft_ft0_o_0/wire70476",
+            "u_bound.u_ft_ft0_o_0/place54465"
+          ],
+          "sum_um": 263707.809
+        },
+        "ft0_1_to_2": {
+          "count": 1368,
+          "over405": 0,
+          "max_um": 190.611,
+          "worst_bit": 1366,
+          "worst_intermediates": [
+            "u_bound.u_ft_ft0_o_1/_1777_"
+          ],
+          "sum_um": 216009.348
+        },
+        "ft0_2_to_3": {
+          "count": 1368,
+          "over405": 2,
+          "max_um": 405.711,
+          "worst_bit": 1251,
+          "worst_intermediates": [
+            "u_bound.u_ft_ft0_o_3/wire54736",
+            "u_bound.u_ft_ft0_o_3/place47556",
+            "u_bound.u_ft_ft0_o_2/_1650_",
+            "u_bound.u_ft_ft0_o_2/place54069"
+          ],
+          "sum_um": 499984.938
+        },
+        "ft0_3_to_4": {
+          "count": 1368,
+          "over405": 1368,
+          "max_um": 755.286,
+          "worst_bit": 1347,
+          "worst_intermediates": [
+            "u_bound.u_ft_ft0_o_4/wire63127",
+            "u_bound.u_ft_ft0_o_3/_1756_",
+            "u_bound.u_ft_ft0_o_3/wire69265",
+            "u_bound.u_ft_ft0_o_3/place53575"
+          ],
+          "sum_um": 715275.871
+        },
+        "ft0_4_to_5": {
+          "count": 1368,
+          "over405": 1368,
+          "max_um": 762.352,
+          "worst_bit": 774,
+          "worst_intermediates": [
+            "u_bound.u_ft_ft0_o_4/_2487_",
+            "u_bound.u_ft_ft0_o_4/wire68629",
+            "u_bound.u_ft_ft0_o_4/place51475"
+          ],
+          "sum_um": 973032.036
+        },
+        "ft0_5_to_6": {
+          "count": 1368,
+          "over405": 1242,
+          "max_um": 600.265,
+          "worst_bit": 11,
+          "worst_intermediates": [
+            "u_bound.u_ft_ft0_o_6/place46245",
+            "u_bound.u_ft_ft0_o_5/_1593_"
+          ],
+          "sum_um": 665749.719
+        },
+        "ft0_6_to_7": {
+          "count": 1368,
+          "over405": 1368,
+          "max_um": 570.195,
+          "worst_bit": 1,
+          "worst_intermediates": [
+            "u_bound.u_ft_ft0_o_7/wire59658",
+            "u_bound.u_ft_ft0_o_7/place44641",
+            "u_bound.u_ft_ft0_o_6/_1850_"
+          ],
+          "sum_um": 707071.086
+        },
+        "ft0_7_to_8": {
+          "count": 1368,
+          "over405": 0,
+          "max_um": 347.948,
+          "worst_bit": 3,
+          "worst_intermediates": [
+            "u_bound.u_ft_ft0_o_8/wire58383",
+            "u_bound.u_ft_ft0_o_8/place43050",
+            "u_bound.u_ft_ft0_o_7/_2072_",
+            "u_bound.u_ft_ft0_o_7/wire75244"
+          ],
+          "sum_um": 439514.686
+        },
+        "ft0_8_to_9": {
+          "count": 1368,
+          "over405": 0,
+          "max_um": 294.218,
+          "worst_bit": 0,
+          "worst_intermediates": [
+            "u_bound.u_ft_ft0_o_9/wire59177",
+            "u_bound.u_ft_ft0_o_8/_1371_",
+            "u_bound.u_ft_ft0_o_8/wire67234",
+            "u_bound.u_ft_ft0_o_8/place51223"
+          ],
+          "sum_um": 365901.519
+        },
+        "ft1_0_to_1": {
+          "count": 1120,
+          "over405": 0,
+          "max_um": 251.709,
+          "worst_bit": 1103,
+          "worst_intermediates": [
+            "u_bound.u_ft_ft1_o_1/wire67120",
+            "u_bound.u_ft_ft1_o_0/_1238_"
+          ],
+          "sum_um": 243716.656
+        },
+        "ft1_1_to_2": {
+          "count": 1120,
+          "over405": 0,
+          "max_um": 304.65,
+          "worst_bit": 1095,
+          "worst_intermediates": [
+            "u_bound.u_ft_ft1_o_1/_1228_",
+            "u_bound.u_ft_ft1_o_1/place50832"
+          ],
+          "sum_um": 301672.578
+        },
+        "ft1_2_to_3": {
+          "count": 1120,
+          "over405": 0,
+          "max_um": 304.423,
+          "worst_bit": 1100,
+          "worst_intermediates": [
+            "u_bound.u_ft_ft1_o_2/_1235_",
+            "u_bound.u_ft_ft1_o_2/wire64986",
+            "u_bound.u_ft_ft1_o_2/place49704"
+          ],
+          "sum_um": 301785.863
+        },
+        "ft1_3_to_4": {
+          "count": 1120,
+          "over405": 0,
+          "max_um": 302.036,
+          "worst_bit": 1096,
+          "worst_intermediates": [
+            "u_bound.u_ft_ft1_o_4/place41173",
+            "u_bound.u_ft_ft1_o_4/wire64865",
+            "u_bound.u_ft_ft1_o_3/_1229_",
+            "u_bound.u_ft_ft1_o_3/wire72987"
+          ],
+          "sum_um": 300150.742
+        },
+        "ft1_4_to_5": {
+          "count": 1120,
+          "over405": 0,
+          "max_um": 343.674,
+          "worst_bit": 1098,
+          "worst_intermediates": [
+            "u_bound.u_ft_ft1_o_5/wire56395",
+            "u_bound.u_ft_ft1_o_5/place40520",
+            "u_bound.u_ft_ft1_o_4/_1231_"
+          ],
+          "sum_um": 346140.479
+        },
+        "ft1_5_to_6": {
+          "count": 1120,
+          "over405": 0,
+          "max_um": 348.795,
+          "worst_bit": 1115,
+          "worst_intermediates": [
+            "u_bound.u_ft_ft1_o_6/wire55316",
+            "u_bound.u_ft_ft1_o_6/place39379",
+            "u_bound.u_ft_ft1_o_5/_1251_"
+          ],
+          "sum_um": 351171.291
+        },
+        "ft1_6_to_7": {
+          "count": 1120,
+          "over405": 0,
+          "max_um": 315.918,
+          "worst_bit": 1111,
+          "worst_intermediates": [
+            "u_bound.u_ft_ft1_o_7/wire54930",
+            "u_bound.u_ft_ft1_o_7/place38275",
+            "u_bound.u_ft_ft1_o_6/_1247_"
+          ],
+          "sum_um": 200630.472
+        }
+      },
+      "two_terminal_data_legs": {
+        "0": {
+          "count": 27360,
+          "over405": 0,
+          "worst": [
+            390.49,
+            "u_bound.u_ft_ft0_o_5/_0113_",
+            [
+              "u_bound.u_ft_ft0_o_5/q\\[10\\]$_DFF_P_/QN",
+              "u_bound.u_ft_ft0_o_5/_1482_/A"
+            ]
+          ],
+          "sum_min_um": 3414039.635
+        },
+        "1": {
+          "count": 17920,
+          "over405": 0,
+          "worst": [
+            155.772,
+            "u_bound.u_ft_ft1_o_4/net40766",
+            [
+              "u_bound.u_ft_ft1_o_4/q\\[862\\]$_DFF_P_/D",
+              "u_bound.u_ft_ft1_o_4/place40767/Y"
+            ]
+          ],
+          "sum_min_um": 1313230.918
+        }
+      },
+      "static_routecut": {
+        "schema": "opentallas.routecut.v1",
+        "design": "s81p_eng__t1",
+        "die_um": [
+          0.0,
+          0.0,
+          1442.88,
+          1226.88
+        ],
+        "max_layer": "M8",
+        "bin_um": 5.0,
+        "margin_um": 150.0,
+        "segments": 135363,
+        "usage": 0.0667,
+        "overflow_h": 4286,
+        "overflow_v": 1462,
+        "worst_cut_excess": 129,
+        "n_cuts": 4,
+        "verdict": "WARN",
+        "thresholds": {
+          "min_excess": 60.0,
+          "min_ratio": 1.05,
+          "fail_excess": 150.0,
+          "fail_total": 1500.0
+        },
+        "cuts": [
+          {
+            "direction": "H",
+            "kind": "street",
+            "line_um": 1110.0,
+            "span_um": [
+              560.0,
+              585.0
+            ],
+            "street_um": [
+              562.09,
+              639.37
+            ],
+            "between": [
+              "u_bound.u_u_h1",
+              "u_bound.u_u_e"
+            ],
+            "excess_tracks": 129,
+            "cut_bits": 3180,
+            "cut_tracks": 3622,
+            "cut_ratio": 0.878,
+            "hot_bits": 1192,
+            "hot_tracks": 1089,
+            "hot_ratio": 1.095,
+            "spare_beside": 3326,
+            "buses": [
+              [
+                "u_bound.u_ft_ft0_o_3/net#",
+                579
+              ],
+              [
+                "u_bound.u_ft_ft0_o_4/net#",
+                377
+              ],
+              [
+                "u_bound.u_ft_ft0_o_4/_#_",
+                123
+              ],
+              [
+                "u_bound.ft0_o_s3[]",
+                102
+              ],
+              [
+                "u_bound.w_u_h1_out_res[]",
+                11
+              ]
+            ],
+            "fix": "street 77.3 um between u_bound.u_u_h1 and u_bound.u_u_e: 3180 bits vs 3622 tracks; re-route over core: 3326 tracks free within 200 um beside the cut; re-seat the stations of u_bound.u_ft_ft0_o_3/net#, u_bound.u_ft_ft0_o_4/net#, u_bound.u_ft_ft0_o_4/_#_ over u_bound.u_u_e (0 cycles, hops <= 405 um); or shift core u_bound.u_u_e 4.32 um +y to widen the street (120.9 um behind it); core shape unchanged",
+            "plan_row": {
+              "action": "shift_core",
+              "inst": "u_bound.u_u_e",
+              "axis": "y",
+              "delta_um": 4.32,
+              "cycles": 0,
+              "reason": "routecut H cut at 1110.0 um: 3180/3622",
+              "buses": [
+                "u_bound.u_ft_ft0_o_3/net#",
+                "u_bound.u_ft_ft0_o_4/net#",
+                "u_bound.u_ft_ft0_o_4/_#_"
+              ]
+            }
+          },
+          {
+            "direction": "V",
+            "kind": "open",
+            "line_um": 610.0,
+            "span_um": [
+              1265.0,
+              1280.0
+            ],
+            "street_um": [
+              0.0,
+              1442.88
+            ],
+            "between": [
+              "die edge",
+              "die edge"
+            ],
+            "excess_tracks": 128,
+            "cut_bits": 712,
+            "cut_tracks": 584,
+            "cut_ratio": 1.22,
+            "hot_bits": 712,
+            "hot_tracks": 584,
+            "hot_ratio": 1.22,
+            "spare_beside": 10402,
+            "buses": [
+              [
+                "u_bound.ft0_o_s2[]",
+                488
+              ],
+              [
+                "u_bound.u_ft_ft0_o_2/_#_",
+                148
+              ],
+              [
+                "u_bound.u_ft_ft0_o_2/net#",
+                42
+              ],
+              [
+                "u_bound.u_ft_ft0_o_4/_#_",
+                23
+              ],
+              [
+                "u_bound.ft0_o_s3[]",
+                6
+              ],
+              [
+                "u_bound.u_ft_ft0_o_4/net#",
+                4
+              ]
+            ],
+            "fix": "open-area pinch: 712 bits vs 584 tracks; spread / re-site the cells of u_bound.ft0_o_s2[], u_bound.u_ft_ft0_o_2/_#_, u_bound.u_ft_ft0_o_2/net# (pad or region row), no outline change",
+            "plan_row": null
+          },
+          {
+            "direction": "H",
+            "kind": "open",
+            "line_um": 1260.0,
+            "span_um": [
+              610.0,
+              615.0
+            ],
+            "street_um": [
+              0.0,
+              639.37
+            ],
+            "between": [
+              "die edge",
+              "u_bound.u_u_e"
+            ],
+            "excess_tracks": 71,
+            "cut_bits": 302,
+            "cut_tracks": 231,
+            "cut_ratio": 1.306,
+            "hot_bits": 302,
+            "hot_tracks": 231,
+            "hot_ratio": 1.306,
+            "spare_beside": 7569,
+            "buses": [
+              [
+                "u_bound.ft0_o_s2[]",
+                158
+              ],
+              [
+                "u_bound.u_ft_ft0_o_4/_#_",
+                59
+              ],
+              [
+                "u_bound.ft0_o_s3[]",
+                49
+              ],
+              [
+                "u_bound.u_ft_ft0_o_4/net#",
+                25
+              ],
+              [
+                "u_bound.u_ft_ft0_o_2/_#_",
+                5
+              ],
+              [
+                "u_bound.u_ft_ft0_o_2/net#",
+                5
+              ]
+            ],
+            "fix": "open-area pinch: 302 bits vs 231 tracks; spread / re-site the cells of u_bound.ft0_o_s2[], u_bound.u_ft_ft0_o_4/_#_, u_bound.ft0_o_s3[] (pad or region row), no outline change",
+            "plan_row": null
+          },
+          {
+            "direction": "V",
+            "kind": "open",
+            "line_um": 570.0,
+            "span_um": [
+              1095.0,
+              1110.0
+            ],
+            "street_um": [
+              0.0,
+              1442.88
+            ],
+            "between": [
+              "die edge",
+              "die edge"
+            ],
+            "excess_tracks": 68,
+            "cut_bits": 651,
+            "cut_tracks": 584,
+            "cut_ratio": 1.116,
+            "hot_bits": 651,
+            "hot_tracks": 584,
+            "hot_ratio": 1.116,
+            "spare_beside": 9218,
+            "buses": [
+              [
+                "u_bound.ft0_o_s3[]",
+                326
+              ],
+              [
+                "u_bound.u_ft_ft0_o_4/net#",
+                160
+              ],
+              [
+                "u_bound.u_ft_ft0_o_3/net#",
+                142
+              ],
+              [
+                "u_bound.w_u_h1_out_res[]",
+                23
+              ]
+            ],
+            "fix": "open-area pinch: 651 bits vs 584 tracks; spread / re-site the cells of u_bound.ft0_o_s3[], u_bound.u_ft_ft0_o_4/net#, u_bound.u_ft_ft0_o_3/net# (pad or region row), no outline change",
+            "plan_row": null
+          }
+        ],
+        "seconds": 3.1
+      }
+    },
+    "ft1": {
+      "placed_odb_sha256": "a6b82fafdc9fe54a1d9d7fa11a517ea36e7801a9efde985cd5aca2debfb107a4",
+      "matched_sites": 2242,
+      "hpwl_um": 7242426.3,
+      "payload_paths": {
+        "ft0_0_to_1": {
+          "count": 1368,
+          "over405": 0,
+          "max_um": 228.267,
+          "worst_bit": 1356,
+          "worst_intermediates": [
+            "u_bound.u_ft_ft0_o_0/_1766_",
+            "u_bound.u_ft_ft0_o_0/wire70476",
+            "u_bound.u_ft_ft0_o_0/place54465"
+          ],
+          "sum_um": 263707.809
+        },
+        "ft0_1_to_2": {
+          "count": 1368,
+          "over405": 0,
+          "max_um": 190.611,
+          "worst_bit": 1366,
+          "worst_intermediates": [
+            "u_bound.u_ft_ft0_o_1/_1777_"
+          ],
+          "sum_um": 216009.348
+        },
+        "ft0_2_to_3": {
+          "count": 1368,
+          "over405": 2,
+          "max_um": 405.711,
+          "worst_bit": 1251,
+          "worst_intermediates": [
+            "u_bound.u_ft_ft0_o_3/wire54736",
+            "u_bound.u_ft_ft0_o_3/place47556",
+            "u_bound.u_ft_ft0_o_2/_1650_",
+            "u_bound.u_ft_ft0_o_2/place54069"
+          ],
+          "sum_um": 499984.206
+        },
+        "ft0_3_to_4": {
+          "count": 1368,
+          "over405": 343,
+          "max_um": 483.596,
+          "worst_bit": 1347,
+          "worst_intermediates": [
+            "u_bound.u_ft_ft0_o_4/wire63127",
+            "u_bound.u_ft_ft0_o_3/_1756_",
+            "u_bound.u_ft_ft0_o_3/wire69265",
+            "u_bound.u_ft_ft0_o_3/place53575"
+          ],
+          "sum_um": 537367.237
+        },
+        "ft0_4_to_5": {
+          "count": 1368,
+          "over405": 0,
+          "max_um": 326.294,
+          "worst_bit": 63,
+          "worst_intermediates": [
+            "u_bound.u_ft_ft0_o_5/wire61466",
+            "u_bound.u_ft_ft0_o_4/_2338_",
+            "u_bound.u_ft_ft0_o_4/wire68481",
+            "u_bound.u_ft_ft0_o_4/place51624"
+          ],
+          "sum_um": 406846.986
+        },
+        "ft0_5_to_6": {
+          "count": 1368,
+          "over405": 0,
+          "max_um": 290.367,
+          "worst_bit": 8,
+          "worst_intermediates": [
+            "u_bound.u_ft_ft0_o_6/wire61327",
+            "u_bound.u_ft_ft0_o_6/place45233",
+            "u_bound.u_ft_ft0_o_5/_2627_"
+          ],
+          "sum_um": 360691.23
+        },
+        "ft0_6_to_7": {
+          "count": 1368,
+          "over405": 0,
+          "max_um": 348.471,
+          "worst_bit": 1,
+          "worst_intermediates": [
+            "u_bound.u_ft_ft0_o_7/wire59658",
+            "u_bound.u_ft_ft0_o_7/place44641",
+            "u_bound.u_ft_ft0_o_6/_1850_"
+          ],
+          "sum_um": 439003.8
+        },
+        "ft0_7_to_8": {
+          "count": 1368,
+          "over405": 0,
+          "max_um": 347.948,
+          "worst_bit": 3,
+          "worst_intermediates": [
+            "u_bound.u_ft_ft0_o_8/wire58383",
+            "u_bound.u_ft_ft0_o_8/place43050",
+            "u_bound.u_ft_ft0_o_7/_2072_",
+            "u_bound.u_ft_ft0_o_7/wire75244"
+          ],
+          "sum_um": 439514.686
+        },
+        "ft0_8_to_9": {
+          "count": 1368,
+          "over405": 0,
+          "max_um": 294.218,
+          "worst_bit": 0,
+          "worst_intermediates": [
+            "u_bound.u_ft_ft0_o_9/wire59177",
+            "u_bound.u_ft_ft0_o_8/_1371_",
+            "u_bound.u_ft_ft0_o_8/wire67234",
+            "u_bound.u_ft_ft0_o_8/place51223"
+          ],
+          "sum_um": 365901.519
+        },
+        "ft1_0_to_1": {
+          "count": 1120,
+          "over405": 0,
+          "max_um": 251.709,
+          "worst_bit": 1103,
+          "worst_intermediates": [
+            "u_bound.u_ft_ft1_o_1/wire67120",
+            "u_bound.u_ft_ft1_o_0/_1238_"
+          ],
+          "sum_um": 243716.656
+        },
+        "ft1_1_to_2": {
+          "count": 1120,
+          "over405": 0,
+          "max_um": 304.65,
+          "worst_bit": 1095,
+          "worst_intermediates": [
+            "u_bound.u_ft_ft1_o_1/_1228_",
+            "u_bound.u_ft_ft1_o_1/place50832"
+          ],
+          "sum_um": 301672.578
+        },
+        "ft1_2_to_3": {
+          "count": 1120,
+          "over405": 0,
+          "max_um": 304.423,
+          "worst_bit": 1100,
+          "worst_intermediates": [
+            "u_bound.u_ft_ft1_o_2/_1235_",
+            "u_bound.u_ft_ft1_o_2/wire64986",
+            "u_bound.u_ft_ft1_o_2/place49704"
+          ],
+          "sum_um": 301785.863
+        },
+        "ft1_3_to_4": {
+          "count": 1120,
+          "over405": 0,
+          "max_um": 314.618,
+          "worst_bit": 1088,
+          "worst_intermediates": [
+            "u_bound.u_ft_ft1_o_4/place41181",
+            "u_bound.u_ft_ft1_o_4/wire64868",
+            "u_bound.u_ft_ft1_o_3/_1220_",
+            "u_bound.u_ft_ft1_o_3/wire72994"
+          ],
+          "sum_um": 293250.352
+        },
+        "ft1_4_to_5": {
+          "count": 1120,
+          "over405": 0,
+          "max_um": 378.23,
+          "worst_bit": 1118,
+          "worst_intermediates": [
+            "u_bound.u_ft_ft1_o_5/wire56412",
+            "u_bound.u_ft_ft1_o_5/place40497",
+            "u_bound.u_ft_ft1_o_4/_1254_",
+            "u_bound.u_ft_ft1_o_4/wire72588"
+          ],
+          "sum_um": 374828.022
+        },
+        "ft1_5_to_6": {
+          "count": 1120,
+          "over405": 0,
+          "max_um": 392.353,
+          "worst_bit": 819,
+          "worst_intermediates": [
+            "u_bound.u_ft_ft1_o_6/wire56105",
+            "u_bound.u_ft_ft1_o_6/place38589",
+            "u_bound.u_ft_ft1_o_5/_2041_"
+          ],
+          "sum_um": 384026.959
+        },
+        "ft1_6_to_7": {
+          "count": 1120,
+          "over405": 0,
+          "max_um": 315.918,
+          "worst_bit": 1111,
+          "worst_intermediates": [
+            "u_bound.u_ft_ft1_o_7/wire54930",
+            "u_bound.u_ft_ft1_o_7/place38275",
+            "u_bound.u_ft_ft1_o_6/_1247_"
+          ],
+          "sum_um": 200630.472
+        }
+      },
+      "two_terminal_data_legs": {
+        "0": {
+          "count": 27360,
+          "over405": 0,
+          "worst": [
+            168.354,
+            "u_bound.u_ft_ft0_o_0/net48135",
+            [
+              "u_bound.u_ft_ft0_o_0/q\\[1115\\]$_DFF_P_/D",
+              "u_bound.u_ft_ft0_o_0/place48136/Y"
+            ]
+          ],
+          "sum_min_um": 2096810.834
+        },
+        "1": {
+          "count": 17920,
+          "over405": 0,
+          "worst": [
+            172.89,
+            "u_bound.u_ft_ft1_o_5/net56851",
+            [
+              "u_bound.u_ft_ft1_o_5/q\\[772\\]$_DFF_P_/D",
+              "u_bound.u_ft_ft1_o_5/wire56852/Y"
+            ]
+          ],
+          "sum_min_um": 1367876.673
+        }
+      },
+      "static_routecut": {
+        "schema": "opentallas.routecut.v1",
+        "design": "s81p_eng__t1",
+        "die_um": [
+          0.0,
+          0.0,
+          1442.88,
+          1226.88
+        ],
+        "max_layer": "M8",
+        "bin_um": 5.0,
+        "margin_um": 150.0,
+        "segments": 135362,
+        "usage": 0.0559,
+        "overflow_h": 162,
+        "overflow_v": 258,
+        "worst_cut_excess": 88,
+        "n_cuts": 2,
+        "verdict": "WARN",
+        "thresholds": {
+          "min_excess": 60.0,
+          "min_ratio": 1.05,
+          "fail_excess": 150.0,
+          "fail_total": 1500.0
+        },
+        "cuts": [
+          {
+            "direction": "V",
+            "kind": "open",
+            "line_um": 575.0,
+            "span_um": [
+              1095.0,
+              1110.0
+            ],
+            "street_um": [
+              0.0,
+              1442.88
+            ],
+            "between": [
+              "die edge",
+              "die edge"
+            ],
+            "excess_tracks": 88,
+            "cut_bits": 672,
+            "cut_tracks": 584,
+            "cut_ratio": 1.152,
+            "hot_bits": 672,
+            "hot_tracks": 584,
+            "hot_ratio": 1.152,
+            "spare_beside": 10190,
+            "buses": [
+              [
+                "u_bound.ft0_o_s3[]",
+                297
+              ],
+              [
+                "u_bound.u_ft_ft0_o_3/net#",
+                187
+              ],
+              [
+                "u_bound.u_ft_ft0_o_4/net#",
+                170
+              ],
+              [
+                "u_bound.w_u_h1_out_res[]",
+                18
+              ]
+            ],
+            "fix": "open-area pinch: 672 bits vs 584 tracks; spread / re-site the cells of u_bound.ft0_o_s3[], u_bound.u_ft_ft0_o_3/net#, u_bound.u_ft_ft0_o_4/net# (pad or region row), no outline change",
+            "plan_row": null
+          },
+          {
+            "direction": "V",
+            "kind": "open",
+            "line_um": 610.0,
+            "span_um": [
+              1270.0,
+              1280.0
+            ],
+            "street_um": [
+              0.0,
+              1442.88
+            ],
+            "between": [
+              "die edge",
+              "die edge"
+            ],
+            "excess_tracks": 60,
+            "cut_bits": 449,
+            "cut_tracks": 389,
+            "cut_ratio": 1.154,
+            "hot_bits": 449,
+            "hot_tracks": 389,
+            "hot_ratio": 1.154,
+            "spare_beside": 11027,
+            "buses": [
+              [
+                "u_bound.ft0_o_s2[]",
+                329
+              ],
+              [
+                "u_bound.u_ft_ft0_o_2/_#_",
+                78
+              ],
+              [
+                "u_bound.u_ft_ft0_o_2/net#",
+                42
+              ]
+            ],
+            "fix": "open-area pinch: 449 bits vs 389 tracks; spread / re-site the cells of u_bound.ft0_o_s2[], u_bound.u_ft_ft0_o_2/_#_, u_bound.u_ft_ft0_o_2/net# (pad or region row), no outline change",
+            "plan_row": null
+          }
+        ],
+        "seconds": 4.6
+      }
+    },
+    "both": {
+      "placed_odb_sha256": "ff9df38638759afef510fcb4a12cef09e1b46a704cebb5491e60371ab2adf95a",
+      "matched_sites": 6349,
+      "hpwl_um": 8561374.4,
+      "payload_paths": {
+        "ft0_0_to_1": {
+          "count": 1368,
+          "over405": 0,
+          "max_um": 228.267,
+          "worst_bit": 1356,
+          "worst_intermediates": [
+            "u_bound.u_ft_ft0_o_0/_1766_",
+            "u_bound.u_ft_ft0_o_0/wire70476",
+            "u_bound.u_ft_ft0_o_0/place54465"
+          ],
+          "sum_um": 263707.809
+        },
+        "ft0_1_to_2": {
+          "count": 1368,
+          "over405": 0,
+          "max_um": 190.611,
+          "worst_bit": 1366,
+          "worst_intermediates": [
+            "u_bound.u_ft_ft0_o_1/_1777_"
+          ],
+          "sum_um": 216009.348
+        },
+        "ft0_2_to_3": {
+          "count": 1368,
+          "over405": 2,
+          "max_um": 405.711,
+          "worst_bit": 1251,
+          "worst_intermediates": [
+            "u_bound.u_ft_ft0_o_3/wire54736",
+            "u_bound.u_ft_ft0_o_3/place47556",
+            "u_bound.u_ft_ft0_o_2/_1650_",
+            "u_bound.u_ft_ft0_o_2/place54069"
+          ],
+          "sum_um": 499984.938
+        },
+        "ft0_3_to_4": {
+          "count": 1368,
+          "over405": 1368,
+          "max_um": 755.286,
+          "worst_bit": 1347,
+          "worst_intermediates": [
+            "u_bound.u_ft_ft0_o_4/wire63127",
+            "u_bound.u_ft_ft0_o_3/_1756_",
+            "u_bound.u_ft_ft0_o_3/wire69265",
+            "u_bound.u_ft_ft0_o_3/place53575"
+          ],
+          "sum_um": 715275.871
+        },
+        "ft0_4_to_5": {
+          "count": 1368,
+          "over405": 1368,
+          "max_um": 762.352,
+          "worst_bit": 774,
+          "worst_intermediates": [
+            "u_bound.u_ft_ft0_o_4/_2487_",
+            "u_bound.u_ft_ft0_o_4/wire68629",
+            "u_bound.u_ft_ft0_o_4/place51475"
+          ],
+          "sum_um": 973032.036
+        },
+        "ft0_5_to_6": {
+          "count": 1368,
+          "over405": 1242,
+          "max_um": 600.265,
+          "worst_bit": 11,
+          "worst_intermediates": [
+            "u_bound.u_ft_ft0_o_6/place46245",
+            "u_bound.u_ft_ft0_o_5/_1593_"
+          ],
+          "sum_um": 665749.719
+        },
+        "ft0_6_to_7": {
+          "count": 1368,
+          "over405": 1368,
+          "max_um": 570.195,
+          "worst_bit": 1,
+          "worst_intermediates": [
+            "u_bound.u_ft_ft0_o_7/wire59658",
+            "u_bound.u_ft_ft0_o_7/place44641",
+            "u_bound.u_ft_ft0_o_6/_1850_"
+          ],
+          "sum_um": 707071.086
+        },
+        "ft0_7_to_8": {
+          "count": 1368,
+          "over405": 0,
+          "max_um": 347.948,
+          "worst_bit": 3,
+          "worst_intermediates": [
+            "u_bound.u_ft_ft0_o_8/wire58383",
+            "u_bound.u_ft_ft0_o_8/place43050",
+            "u_bound.u_ft_ft0_o_7/_2072_",
+            "u_bound.u_ft_ft0_o_7/wire75244"
+          ],
+          "sum_um": 439514.686
+        },
+        "ft0_8_to_9": {
+          "count": 1368,
+          "over405": 0,
+          "max_um": 294.218,
+          "worst_bit": 0,
+          "worst_intermediates": [
+            "u_bound.u_ft_ft0_o_9/wire59177",
+            "u_bound.u_ft_ft0_o_8/_1371_",
+            "u_bound.u_ft_ft0_o_8/wire67234",
+            "u_bound.u_ft_ft0_o_8/place51223"
+          ],
+          "sum_um": 365901.519
+        },
+        "ft1_0_to_1": {
+          "count": 1120,
+          "over405": 0,
+          "max_um": 251.709,
+          "worst_bit": 1103,
+          "worst_intermediates": [
+            "u_bound.u_ft_ft1_o_1/wire67120",
+            "u_bound.u_ft_ft1_o_0/_1238_"
+          ],
+          "sum_um": 243716.656
+        },
+        "ft1_1_to_2": {
+          "count": 1120,
+          "over405": 0,
+          "max_um": 304.65,
+          "worst_bit": 1095,
+          "worst_intermediates": [
+            "u_bound.u_ft_ft1_o_1/_1228_",
+            "u_bound.u_ft_ft1_o_1/place50832"
+          ],
+          "sum_um": 301672.578
+        },
+        "ft1_2_to_3": {
+          "count": 1120,
+          "over405": 0,
+          "max_um": 304.423,
+          "worst_bit": 1100,
+          "worst_intermediates": [
+            "u_bound.u_ft_ft1_o_2/_1235_",
+            "u_bound.u_ft_ft1_o_2/wire64986",
+            "u_bound.u_ft_ft1_o_2/place49704"
+          ],
+          "sum_um": 301785.863
+        },
+        "ft1_3_to_4": {
+          "count": 1120,
+          "over405": 0,
+          "max_um": 314.618,
+          "worst_bit": 1088,
+          "worst_intermediates": [
+            "u_bound.u_ft_ft1_o_4/place41181",
+            "u_bound.u_ft_ft1_o_4/wire64868",
+            "u_bound.u_ft_ft1_o_3/_1220_",
+            "u_bound.u_ft_ft1_o_3/wire72994"
+          ],
+          "sum_um": 293250.352
+        },
+        "ft1_4_to_5": {
+          "count": 1120,
+          "over405": 0,
+          "max_um": 378.23,
+          "worst_bit": 1118,
+          "worst_intermediates": [
+            "u_bound.u_ft_ft1_o_5/wire56412",
+            "u_bound.u_ft_ft1_o_5/place40497",
+            "u_bound.u_ft_ft1_o_4/_1254_",
+            "u_bound.u_ft_ft1_o_4/wire72588"
+          ],
+          "sum_um": 374828.022
+        },
+        "ft1_5_to_6": {
+          "count": 1120,
+          "over405": 0,
+          "max_um": 392.353,
+          "worst_bit": 819,
+          "worst_intermediates": [
+            "u_bound.u_ft_ft1_o_6/wire56105",
+            "u_bound.u_ft_ft1_o_6/place38589",
+            "u_bound.u_ft_ft1_o_5/_2041_"
+          ],
+          "sum_um": 384026.959
+        },
+        "ft1_6_to_7": {
+          "count": 1120,
+          "over405": 0,
+          "max_um": 315.918,
+          "worst_bit": 1111,
+          "worst_intermediates": [
+            "u_bound.u_ft_ft1_o_7/wire54930",
+            "u_bound.u_ft_ft1_o_7/place38275",
+            "u_bound.u_ft_ft1_o_6/_1247_"
+          ],
+          "sum_um": 200630.472
+        }
+      },
+      "two_terminal_data_legs": {
+        "0": {
+          "count": 27360,
+          "over405": 0,
+          "worst": [
+            390.49,
+            "u_bound.u_ft_ft0_o_5/_0113_",
+            [
+              "u_bound.u_ft_ft0_o_5/q\\[10\\]$_DFF_P_/QN",
+              "u_bound.u_ft_ft0_o_5/_1482_/A"
+            ]
+          ],
+          "sum_min_um": 3414039.635
+        },
+        "1": {
+          "count": 17920,
+          "over405": 0,
+          "worst": [
+            172.89,
+            "u_bound.u_ft_ft1_o_5/net56851",
+            [
+              "u_bound.u_ft_ft1_o_5/q\\[772\\]$_DFF_P_/D",
+              "u_bound.u_ft_ft1_o_5/wire56852/Y"
+            ]
+          ],
+          "sum_min_um": 1367876.673
+        }
+      },
+      "static_routecut": {
+        "schema": "opentallas.routecut.v1",
+        "design": "s81p_eng__t1",
+        "die_um": [
+          0.0,
+          0.0,
+          1442.88,
+          1226.88
+        ],
+        "max_layer": "M8",
+        "bin_um": 5.0,
+        "margin_um": 150.0,
+        "segments": 135365,
+        "usage": 0.0672,
+        "overflow_h": 573,
+        "overflow_v": 730,
+        "worst_cut_excess": 120,
+        "n_cuts": 3,
+        "verdict": "WARN",
+        "thresholds": {
+          "min_excess": 60.0,
+          "min_ratio": 1.05,
+          "fail_excess": 150.0,
+          "fail_total": 1500.0
+        },
+        "cuts": [
+          {
+            "direction": "V",
+            "kind": "open",
+            "line_um": 610.0,
+            "span_um": [
+              1265.0,
+              1280.0
+            ],
+            "street_um": [
+              0.0,
+              1442.88
+            ],
+            "between": [
+              "die edge",
+              "die edge"
+            ],
+            "excess_tracks": 120,
+            "cut_bits": 704,
+            "cut_tracks": 584,
+            "cut_ratio": 1.207,
+            "hot_bits": 704,
+            "hot_tracks": 584,
+            "hot_ratio": 1.207,
+            "spare_beside": 10217,
+            "buses": [
+              [
+                "u_bound.ft0_o_s2[]",
+                466
+              ],
+              [
+                "u_bound.u_ft_ft0_o_2/_#_",
+                167
+              ],
+              [
+                "u_bound.u_ft_ft0_o_2/net#",
+                62
+              ],
+              [
+                "u_bound.u_ft_ft0_o_4/_#_",
+                9
+              ]
+            ],
+            "fix": "open-area pinch: 704 bits vs 584 tracks; spread / re-site the cells of u_bound.ft0_o_s2[], u_bound.u_ft_ft0_o_2/_#_, u_bound.u_ft_ft0_o_2/net# (pad or region row), no outline change",
+            "plan_row": null
+          },
+          {
+            "direction": "H",
+            "kind": "open",
+            "line_um": 1260.0,
+            "span_um": [
+              610.0,
+              615.0
+            ],
+            "street_um": [
+              0.0,
+              639.37
+            ],
+            "between": [
+              "die edge",
+              "u_bound.u_u_e"
+            ],
+            "excess_tracks": 94,
+            "cut_bits": 325,
+            "cut_tracks": 231,
+            "cut_ratio": 1.405,
+            "hot_bits": 325,
+            "hot_tracks": 231,
+            "hot_ratio": 1.405,
+            "spare_beside": 7544,
+            "buses": [
+              [
+                "u_bound.ft0_o_s2[]",
+                148
+              ],
+              [
+                "u_bound.u_ft_ft0_o_4/_#_",
+                54
+              ],
+              [
+                "u_bound.ft0_o_s3[]",
+                41
+              ],
+              [
+                "u_bound.u_ft_ft0_o_2/_#_",
+                33
+              ],
+              [
+                "u_bound.u_ft_ft0_o_4/net#",
+                31
+              ],
+              [
+                "u_bound.u_ft_ft0_o_2/net#",
+                17
+              ]
+            ],
+            "fix": "open-area pinch: 325 bits vs 231 tracks; spread / re-site the cells of u_bound.ft0_o_s2[], u_bound.u_ft_ft0_o_4/_#_, u_bound.ft0_o_s3[] (pad or region row), no outline change",
+            "plan_row": null
+          },
+          {
+            "direction": "V",
+            "kind": "open",
+            "line_um": 575.0,
+            "span_um": [
+              1090.0,
+              1105.0
+            ],
+            "street_um": [
+              0.0,
+              1442.88
+            ],
+            "between": [
+              "die edge",
+              "die edge"
+            ],
+            "excess_tracks": 62,
+            "cut_bits": 645,
+            "cut_tracks": 584,
+            "cut_ratio": 1.105,
+            "hot_bits": 645,
+            "hot_tracks": 584,
+            "hot_ratio": 1.105,
+            "spare_beside": 9240,
+            "buses": [
+              [
+                "u_bound.u_ft_ft0_o_4/net#",
+                343
+              ],
+              [
+                "u_bound.ft0_o_s3[]",
+                205
+              ],
+              [
+                "u_bound.u_ft_ft0_o_3/net#",
+                71
+              ]
+            ],
+            "fix": "open-area pinch: 645 bits vs 584 tracks; spread / re-site the cells of u_bound.u_ft_ft0_o_4/net#, u_bound.ft0_o_s3[], u_bound.u_ft_ft0_o_3/net# (pad or region row), no outline change",
+            "plan_row": null
+          }
+        ],
+        "seconds": 4.9
+      }
+    }
+  }
+}
