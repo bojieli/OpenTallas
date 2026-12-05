@@ -1,0 +1,1 @@
+- 2026-12-04 18:41 PST DIED [KV-R5F-WT] ot-push-main otpush-loved-redfish-408605 on loved-redfish: rc=2 after 0 s, ended 02:41:50, log none, cmd: ot-push-main tools/qwen_kv_die/ld_bench/test_ld_rule.py | class=PUSH-REFUSED cause=ot-push-main rc 2, no log line
