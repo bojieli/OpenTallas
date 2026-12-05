@@ -1,0 +1,218 @@
+{
+  "define": "OT_S81SL_XS4_BT_GROUP",
+  "reference": "ot_s81sl_xs with the existing one-edge input relay",
+  "command": "bash tools/s81_slice/xs4_equiv.sh OUT btgroup",
+  "verilator": "Verilator 5.050 2026-07-01 rev v5.050",
+  "xs4_sha256": "dc0048a1a4e3ca06f6cdfd9150f5940cddd2db6a549cf50879d34939754da8ea",
+  "cases": [
+    {
+      "case": "L0_near_s5",
+      "cycles": 1710,
+      "events": 331,
+      "valid": 411,
+      "mismatches": 0,
+      "fault_mismatches": 0,
+      "post_fault_mismatches": 0
+    },
+    {
+      "case": "L0_far_s0",
+      "cycles": 1725,
+      "events": 331,
+      "valid": 411,
+      "mismatches": 0,
+      "fault_mismatches": 0,
+      "post_fault_mismatches": 0
+    },
+    {
+      "case": "L0_rand_s15",
+      "cycles": 1702,
+      "events": 331,
+      "valid": 411,
+      "mismatches": 0,
+      "fault_mismatches": 0,
+      "post_fault_mismatches": 0
+    },
+    {
+      "case": "L2_near_s9",
+      "cycles": 1710,
+      "events": 331,
+      "valid": 411,
+      "mismatches": 0,
+      "fault_mismatches": 0,
+      "post_fault_mismatches": 0
+    },
+    {
+      "case": "L2_rand_s3",
+      "cycles": 1717,
+      "events": 331,
+      "valid": 411,
+      "mismatches": 0,
+      "fault_mismatches": 0,
+      "post_fault_mismatches": 0
+    },
+    {
+      "case": "L2_far_s12",
+      "cycles": 1734,
+      "events": 331,
+      "valid": 411,
+      "mismatches": 0,
+      "fault_mismatches": 0,
+      "post_fault_mismatches": 0
+    },
+    {
+      "case": "L0_rand_s8",
+      "cycles": 1713,
+      "events": 331,
+      "valid": 411,
+      "mismatches": 0,
+      "fault_mismatches": 0,
+      "post_fault_mismatches": 0
+    },
+    {
+      "case": "L0_offm1",
+      "cycles": 1710,
+      "events": 331,
+      "valid": 411,
+      "mismatches": 0,
+      "fault_mismatches": 0,
+      "post_fault_mismatches": 0
+    },
+    {
+      "case": "L2_offm1",
+      "cycles": 1717,
+      "events": 331,
+      "valid": 411,
+      "mismatches": 0,
+      "fault_mismatches": 0,
+      "post_fault_mismatches": 0
+    },
+    {
+      "case": "L0_inj1",
+      "cycles": 1710,
+      "events": 331,
+      "valid": 411,
+      "mismatches": 0,
+      "fault_mismatches": 0,
+      "post_fault_mismatches": 0
+    },
+    {
+      "case": "L0_inj2",
+      "cycles": 1710,
+      "events": 331,
+      "valid": 411,
+      "mismatches": 0,
+      "fault_mismatches": 0,
+      "post_fault_mismatches": 0
+    },
+    {
+      "case": "L0_inj3",
+      "cycles": 1710,
+      "events": 331,
+      "valid": 411,
+      "mismatches": 0,
+      "fault_mismatches": 0,
+      "post_fault_mismatches": 0
+    },
+    {
+      "case": "L0_inj4",
+      "cycles": 1710,
+      "events": 331,
+      "valid": 411,
+      "mismatches": 0,
+      "fault_mismatches": 0,
+      "post_fault_mismatches": 0
+    },
+    {
+      "case": "L0_inj5",
+      "cycles": 1710,
+      "events": 331,
+      "valid": 411,
+      "mismatches": 0,
+      "fault_mismatches": 0,
+      "post_fault_mismatches": 0
+    },
+    {
+      "case": "L0_inj6",
+      "cycles": 1710,
+      "events": 331,
+      "valid": 411,
+      "mismatches": 0,
+      "fault_mismatches": 0,
+      "post_fault_mismatches": 0
+    },
+    {
+      "case": "L0_inj7",
+      "cycles": 1710,
+      "events": 331,
+      "valid": 411,
+      "mismatches": 0,
+      "fault_mismatches": 0,
+      "post_fault_mismatches": 10
+    },
+    {
+      "case": "L2_inj1",
+      "cycles": 1710,
+      "events": 331,
+      "valid": 411,
+      "mismatches": 0,
+      "fault_mismatches": 0,
+      "post_fault_mismatches": 0
+    },
+    {
+      "case": "L2_inj2",
+      "cycles": 1710,
+      "events": 331,
+      "valid": 411,
+      "mismatches": 0,
+      "fault_mismatches": 0,
+      "post_fault_mismatches": 0
+    },
+    {
+      "case": "L2_inj7",
+      "cycles": 1710,
+      "events": 331,
+      "valid": 411,
+      "mismatches": 0,
+      "fault_mismatches": 0,
+      "post_fault_mismatches": 14
+    },
+    {
+      "case": "L2_reset",
+      "cycles": 2234,
+      "events": 331,
+      "valid": 437,
+      "mismatches": 0,
+      "fault_mismatches": 0,
+      "post_fault_mismatches": 0
+    },
+    {
+      "case": "L0_reset",
+      "cycles": 2634,
+      "events": 331,
+      "valid": 601,
+      "mismatches": 0,
+      "fault_mismatches": 0,
+      "post_fault_mismatches": 0
+    }
+  ],
+  "total_cycles": 37406,
+  "post_fault_mismatches": 24,
+  "static_model": {
+    "period_ps": 833,
+    "macs_per_cycle": 0,
+    "read_bytes_per_macro_cycle": 32,
+    "peak_read_bytes_per_cycle": 768,
+    "selection_terms_per_output": 24,
+    "terms_before_register": 4,
+    "terms_after_register": 6,
+    "raw_read_bit_fanout_per_bt_read": 4,
+    "registered_partial_bits": 6144,
+    "added_clock_sinks": 5120,
+    "added_register_area_um2": 1492.9920000000002,
+    "area_basis": "DFFHQNx1_ASAP7_75t_R TT liberty, excludes CTS and logic remapping",
+    "additional_partition_boundary_tracks": 0,
+    "bt_output_bits": 1024,
+    "interval_cycles": 1,
+    "token_latency_delta_cycles": 0
+  }
+}

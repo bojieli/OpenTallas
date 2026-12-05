@@ -41,6 +41,23 @@ from uarch_model_qwen_native_stn55 import model as qwen_native_stn55_model
 
 
 
+def s81_dsdv_xs4_bt_retime_model():
+    """Per XS4. The 24 256-bit reads feed four independently selected 256-bit words."""
+    banks, macros_per_bank, macros_per_group = 3, 8, 4
+    output_bits = 4 * 256
+    groups = banks * (macros_per_bank // macros_per_group)
+    added_flops = output_bits * (groups - 1)
+    return dict(period_ps=833, macs_per_cycle=0, read_bytes_per_macro_cycle=32,
+                peak_read_bytes_per_cycle=banks * macros_per_bank * 32,
+                selection_terms_per_output=banks * macros_per_bank,
+                terms_before_register=macros_per_group, terms_after_register=groups,
+                raw_read_bit_fanout_per_bt_read=4, registered_partial_bits=output_bits * groups,
+                added_clock_sinks=added_flops, added_register_area_um2=added_flops * 0.2916,
+                area_basis="DFFHQNx1_ASAP7_75t_R TT liberty, excludes CTS and logic remapping",
+                additional_partition_boundary_tracks=0, bt_output_bits=output_bits,
+                interval_cycles=1, token_latency_delta_cycles=0)
+
+
 def head_reset_start_entry_phase_model(replicas=1, period_ps=833.0):
     """Two-bit control entry using existing ot_die_start_relay EDGE_FALL=1.
 

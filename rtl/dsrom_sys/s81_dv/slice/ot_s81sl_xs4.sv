@@ -1196,7 +1196,36 @@ module ot_s81sl_xs4 #(parameter INSTANCE = "") (
         end
     end
     // ---- stage 3: output registers (AND-OR of the registered lines)
-    reg [255:0] hq0, hq1; reg [9:0] he0, he1; reg [1023:0] bt_d;
+    reg [255:0] hq0, hq1; reg [9:0] he0, he1;
+`ifdef OT_S81SL_XS4_BT_GROUP
+    // Capture four SRAM terms locally. The remaining OR feeds the existing
+    // lane-word register on the next edge, preserving the frame cycle.
+    wire [1023:0] bt_d;
+    genvar bt_word, bt_lane, bt_group, bt_term;
+    generate
+        for (bt_word = 0; bt_word < 4; bt_word = bt_word + 1) begin : g_bt_word
+            for (bt_lane = 0; bt_lane < 8; bt_lane = bt_lane + 1) begin : g_bt_lane
+                wire [31:0] partial [0:5];
+                for (bt_group = 0; bt_group < 6; bt_group = bt_group + 1) begin : g_bt_group
+                    wire [31:0] term [0:3];
+                    for (bt_term = 0; bt_term < 4; bt_term = bt_term + 1) begin : g_bt_term
+                        localparam integer BANK = bt_group / 2;
+                        localparam integer MAC = 4 * (bt_group % 2) + bt_term;
+                        wire select_word = bln[192 * bt_word + 24 * bt_lane + 8 * BANK + MAC];
+                        assign term[bt_term] = {32{select_word}} & mrd[BANK][MAC][32 * bt_lane +: 32];
+                    end
+                    reg [31:0] data_q;
+                    always @(posedge clk) data_q <= term[0] | term[1] | term[2] | term[3];
+                    assign partial[bt_group] = data_q;
+                end
+                assign bt_d[256 * bt_word + 32 * bt_lane +: 32] =
+                    partial[0] | partial[1] | partial[2] | partial[3] | partial[4] | partial[5];
+            end
+        end
+    endgenerate
+`else
+    reg [1023:0] bt_d;
+`endif
     integer j3, i3, a3, b3, k3; reg acc0, acc1;
     always @(posedge clk) begin
         for (j3 = 0; j3 < 8; j3 = j3 + 1) for (i3 = 0; i3 < 32; i3 = i3 + 1) begin
@@ -1215,12 +1244,14 @@ module ot_s81sl_xs4 #(parameter INSTANCE = "") (
             end
             he0[i3] <= acc0; he1[i3] <= acc1;
         end
+`ifndef OT_S81SL_XS4_BT_GROUP
         for (k3 = 0; k3 < 4; k3 = k3 + 1) for (j3 = 0; j3 < 8; j3 = j3 + 1) for (i3 = 0; i3 < 32; i3 = i3 + 1) begin
             acc0 = 1'b0;
             for (a3 = 0; a3 < 3; a3 = a3 + 1) for (b3 = 0; b3 < 8; b3 = b3 + 1)
                 acc0 = acc0 | (bln[192 * k3 + 24 * j3 + 8 * a3 + b3] & mrd[a3][b3][32 * j3 + i3]);
             bt_d[256 * k3 + 32 * j3 + i3] <= acc0;
         end
+`endif
     end
 
     // ================================================================== frame word: f_bus -> lane (dsfd_pq_lx STATIC_X2)
