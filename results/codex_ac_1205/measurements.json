@@ -85,6 +85,54 @@
         "endpoints_below_gate": 1750,
         "negative_macro_input_endpoints": 0
       }
+    },
+    "ing": {
+      "tt": {
+        "worst_slack_ps": -190.01633675840029,
+        "endpoints_below_gate": 262,
+        "negative_macro_input_endpoints": 12
+      },
+      "ff": {
+        "worst_slack_ps": -457.4498576008861,
+        "endpoints_below_gate": 1894,
+        "negative_macro_input_endpoints": 0
+      }
+    },
+    "neg": {
+      "tt": {
+        "worst_slack_ps": -42.78372118136404,
+        "endpoints_below_gate": 1,
+        "negative_macro_input_endpoints": 1
+      },
+      "ff": {
+        "worst_slack_ps": -18.206963787213613,
+        "endpoints_below_gate": 21,
+        "negative_macro_input_endpoints": 0
+      }
+    },
+    "res": {
+      "tt": {
+        "worst_slack_ps": -69.42779712235395,
+        "endpoints_below_gate": 1,
+        "negative_macro_input_endpoints": 1
+      },
+      "ff": {
+        "worst_slack_ps": 0.14632739523029104,
+        "endpoints_below_gate": 0,
+        "negative_macro_input_endpoints": 0
+      }
+    },
+    "trim": {
+      "tt": {
+        "worst_slack_ps": -17.675416756474746,
+        "endpoints_below_gate": 0,
+        "negative_macro_input_endpoints": 1
+      },
+      "ff": {
+        "worst_slack_ps": 0.14632739523029104,
+        "endpoints_below_gate": 0,
+        "negative_macro_input_endpoints": 0
+      }
     }
   },
   "sha256": {
@@ -93,6 +141,17 @@
     "ea.odb": "2bdd46956f044cb3e4d6617d433c4d855f49a911749f0e27d672172d5b5347dd",
     "lock.odb": "7a4b8a83197bf53afd79e7c3402c43540796199875d13da051e55d9c15398f19",
     "constraint.sdc": "a643dab178c7fefc2d3ef231267bce3748d95b480df8d8a9d14af66eaede601f",
-    "vclk_ff.sdc": "b804eadf3d3c656dbc3d425af0d4c8e54f92be8d34b68f9d0a5d7f4857ea5a42"
+    "vclk_ff.sdc": "b804eadf3d3c656dbc3d425af0d4c8e54f92be8d34b68f9d0a5d7f4857ea5a42",
+    "trim.odb": "282cd680db18ebf09b890855a4f1ac661672cdd8b4a55e0e5c8d9dc6272d9abc"
+  },
+  "trim_eco": {
+    "launch_clocked_macro_latches": 2369,
+    "falling_edge_input_or_return_flops": 1448,
+    "q_data_clock_branches": 97,
+    "q_data_clock_sinks": 1024,
+    "residual_single_HB4": 21,
+    "advanced_gf_launch_clock": 1,
+    "inherited_even_front_cycle": 1,
+    "cycle_comparison": "1024 rising-edge samples, behavioral same-cycle launch bench only"
   }
 }
