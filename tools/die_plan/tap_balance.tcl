@@ -257,9 +257,25 @@ proc tb_line {tag m} {
   dict for {n v} $m { append line " $n=[format %.0f [lindex $v 0]]([format %.0f [lindex $v 1]]-[format %.0f [lindex $v 2]],[lindex $v 3])" }
   return $line
 }
+# A resumed CTS database can already contain an earlier pass's delay chain.
+# Reserve a free set of names before disconnecting the existing sinks.
+proc tb_chain_tag {blk base stages} {
+  set tag $base
+  for {set retry 1} {1} {incr retry} {
+    set occupied [expr {[$blk findNet ${tag}_tree] ni {NULL {}}}]
+    for {set b 0} {!$occupied && $b < $stages} {incr b} {
+      set occupied [expr {[$blk findInst ${tag}_d$b] ni {NULL {}} ||
+                          ($b + 1 < $stages && [$blk findNet ${tag}_n$b] ni {NULL {}})}]
+    }
+    if {!$occupied} { return $tag }
+    puts "OT_TAP_BALANCE chain name $tag already in use; retaining existing objects"
+    set tag ${base}_r$retry
+  }
+}
 # chain of nb delay cells from net src (placed from x y) to a new net that takes over iterm it
 proc tb_hang {it src nb tag x y} {
   global tb_blk tb_master
+  set tag [tb_chain_tag $tb_blk $tag $nb]
   set tree [odb::dbNet_create $tb_blk "${tag}_tree"]
   $tree setSigType CLOCK
   $it disconnect
@@ -379,6 +395,7 @@ proc tb_core_path {sx sy px py nseg} {
 # points (repeaters), the rest at (x,y) next to the pin
 proc tb_hang_path {it src nb tag pts x y} {
   global tb_blk tb_master
+  set tag [tb_chain_tag $tb_blk $tag $nb]
   set tree [odb::dbNet_create $tb_blk "${tag}_tree"]
   $tree setSigType CLOCK
   $it disconnect
@@ -604,16 +621,17 @@ proc tb_tap_pass {it} {
     set bb [$bt getBBox]
     set x [expr {([$bb xMin] + [$bb xMax]) / 2}]; set y [expr {([$bb yMin] + [$bb yMax]) / 2}]
     # the tree hangs off a new net; the chain runs tap port -> buf ... -> new net
-    set tree [odb::dbNet_create $tb_blk "${n}_tb${tb_tag}${it}_tree"]
+    set tag [tb_chain_tag $tb_blk "${n}_tb${tb_tag}${it}" $nb]
+    set tree [odb::dbNet_create $tb_blk "${tag}_tree"]
     $tree setSigType CLOCK
     foreach t [$root getITerms] { $t disconnect; $t connect $tree }
     lassign [tb_seed_side $bt $tree $x $y] x y
     set prev $root
     set tb_ci {}; set tb_cn {}
     for {set b 0} {$b < $nb} {incr b} {
-      set inst [odb::dbInst_create $tb_blk $tb_master "${n}_tb${tb_tag}${it}_d$b"]
-      lappend tb_ci "${n}_tb${tb_tag}${it}_d$b"; if {$b < $nb - 1} { lappend tb_cn "${n}_tb${tb_tag}${it}_n$b" }
-      set nxt [expr {$b == $nb - 1 ? $tree : [odb::dbNet_create $tb_blk "${n}_tb${tb_tag}${it}_n$b"]}]
+      set inst [odb::dbInst_create $tb_blk $tb_master "${tag}_d$b"]
+      lappend tb_ci "${tag}_d$b"; if {$b < $nb - 1} { lappend tb_cn "${tag}_n$b" }
+      set nxt [expr {$b == $nb - 1 ? $tree : [odb::dbNet_create $tb_blk "${tag}_n$b"]}]
       if {$nxt ne $tree} { $nxt setSigType CLOCK }
       foreach t [$inst getITerms] {
         set mt [$t getMTerm]
