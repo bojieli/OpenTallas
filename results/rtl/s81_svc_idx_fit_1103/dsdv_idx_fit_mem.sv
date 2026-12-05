@@ -24,22 +24,29 @@ module dsdv_idx_fit_mem #(
     end else begin : g_full
         assign rd = q;
     end endgenerate
-    generate if (SRAM_MACRO && WORDS == 256 && BITS == 256) begin : g_256x256
+    // Named case arms keep the SRAM placement paths stable after Yosys elaboration.
+    generate case (1'b1)
+    (SRAM_MACRO && WORDS == 256 && BITS == 256): begin : g_256x256
         ot_sram_1r1w_256x256_m1_r0c0 u_mem (.clk(ck), .r_ce_in(re), .r_addr_in(ra[7:0]), .rd_out(q),
             .w_ce_in(we), .w_addr_in(wa[7:0]), .wd_in(wd[BITS-1:0]), .w_mask_in({BITS{1'b1}}));
-    end else if (SRAM_MACRO && WORDS == 768 && BITS == 256) begin : g_768x256
+    end
+    (SRAM_MACRO && WORDS == 768 && BITS == 256): begin : g_768x256
         ot_sram_1r1w_768x256_m2_r0c0 u_mem (.clk(ck), .r_ce_in(re), .r_addr_in(ra), .rd_out(q),
             .w_ce_in(we), .w_addr_in(wa), .wd_in(wd[BITS-1:0]), .w_mask_in({BITS{1'b1}}));
-    end else if (SRAM_MACRO && WORDS == 1024 && BITS == 35) begin : g_1024x35
+    end
+    (SRAM_MACRO && WORDS == 1024 && BITS == 35): begin : g_1024x35
         ot_sram_1r1w_1024x35_m4_r0c0 u_mem (.clk(ck), .r_ce_in(re), .r_addr_in(ra), .rd_out(q),
             .w_ce_in(we), .w_addr_in(wa), .wd_in(wd[BITS-1:0]), .w_mask_in({BITS{1'b1}}));
-    end else if (SRAM_MACRO && WORDS == 1024 && BITS == 39) begin : g_1024x39
+    end
+    (SRAM_MACRO && WORDS == 1024 && BITS == 39): begin : g_1024x39
         ot_sram_1r1w_1024x39_m4_r0c0 u_mem (.clk(ck), .r_ce_in(re), .r_addr_in(ra), .rd_out(q),
             .w_ce_in(we), .w_addr_in(wa), .wd_in(wd[BITS-1:0]), .w_mask_in({BITS{1'b1}}));
-    end else if (SRAM_MACRO && WORDS == 128 && BITS == 23) begin : g_128x23
+    end
+    (SRAM_MACRO && WORDS == 128 && BITS == 23): begin : g_128x23
         ot_sram_1r1w_128x23_m1_r0c0 u_mem (.clk(ck), .r_ce_in(re), .r_addr_in(ra[6:0]), .rd_out(q),
             .w_ce_in(we), .w_addr_in(wa[6:0]), .wd_in(wd[BITS-1:0]), .w_mask_in({BITS{1'b1}}));
-    end else if (SRAM_MACRO) begin : g_1024x256
+    end
+    (SRAM_MACRO): begin : g_1024x256
         // any other size: the original master (wide rd, BITS bits used)
         wire [255:0] q_full;
         ot_sram_1r1w_1024x256_m2_r2c2 u_mem (
@@ -47,7 +54,8 @@ module dsdv_idx_fit_mem #(
             .w_ce_in(we), .w_addr_in(wa), .wd_in(wd), .w_mask_in({256{1'b1}}),
             .rr_en(2'b0), .rr_addr(18'b0), .cr_en(2'b0), .cr_sel(16'b0));
         assign q = q_full[BITS-1:0];
-    end else begin : g_b
+    end
+    default: begin : g_b
         reg [BITS-1:0] mem [0:WORDS-1];
         reg [BITS-1:0] qr;
         always @(posedge ck) begin
@@ -55,7 +63,8 @@ module dsdv_idx_fit_mem #(
             if (re) qr <= mem[ra[AW-1:0]];
         end
         assign q = qr;
-    end endgenerate
+    end
+    endcase endgenerate
     // S81-CORES-R 11-16 (COORD): a 23-bit macro memory is only the 128x23 master, never the 1024x256 fallback.
     generate if (SRAM_MACRO && BITS == 23 && WORDS != 128) begin : g_no_wide23
         initial $fatal(1, "dsdv_idx_fit_mem: %0dx23 has no macro; a 23-bit macro memory must be 128 deep", WORDS);
