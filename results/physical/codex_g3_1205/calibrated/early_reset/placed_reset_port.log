@@ -1,0 +1,12 @@
+ot-run: epyc9          admits    39 GB (avail 253, reserve 0, fresh 0, peak 134.4, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 239/96 running 53 disk 487 GB
+ot-run: -> epyc9
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/d6fb421913ee (current; TOOLSTALE reference for the whole run)
+ot-heavy: admitted on renewed-glider as oth-ubuntu-3437346-1796499405 after 2 s
+OpenROAD 26Q3-1510-g6cb3f2b704
+Features included (+) or not (-): +GPU +GUI +Python
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+[INFO ORD-0030] Using 2 thread(s).
+PORT ri_kvpc0_f_rst_n[0] INPUT fanout 1 pos 509728 760320
+LOAD input14805 A distance 0.706
+ot-run: RAN on epyc9 (unit oth-ubuntu-3437346-1796499405): exit 0

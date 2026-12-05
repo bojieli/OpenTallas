@@ -1,0 +1,51 @@
+{
+  "stage": "ORFS native 4_cts_final.rpt before POST_CTS hooks",
+  "period_ps": 833,
+  "cases": {
+    "race_route": {
+      "source": "race_route/run/reports/asap7/dp_kv3_pc_v1__cl23f6a148/base/4_cts_final.rpt",
+      "worst_reported_paths": {
+        "min": {
+          "start": "u_bound.u_rrl_588/q$_DFF_P_",
+          "end": "u_bound.u_rrl_589/q$_DFF_P_",
+          "slack_ps": -478.86
+        },
+        "max": {
+          "start": "u_bound.u_rrl_452/q$_DFF_P_",
+          "end": "u_bound.u_rrl_457/q$_DFF_P__rtap_clk_t136",
+          "slack_ps": -602.97
+        }
+      }
+    },
+    "reserve_route": {
+      "source": "reserve_route/run/reports/asap7/dp_kv3_pc_v1__cl23f6a148/base/4_cts_final.rpt",
+      "worst_reported_paths": {
+        "min": {
+          "start": "u_bound.u_rrl_588/q$_DFF_P_",
+          "end": "u_bound.u_rrl_589/q$_DFF_P_",
+          "slack_ps": -478.86
+        },
+        "max": {
+          "start": "ri_kvpc0_f_rst_n[0] (input port clocked by vclk)",
+          "end": "u_bound.u_rs_ri_kvpc0_f_rst_n.b[0].r[1]$_DFF_PN0__rtap_clk_t81",
+          "slack_ps": -222.94
+        }
+      }
+    },
+    "early_reset_route": {
+      "source": "early_reset_route/run/reports/asap7/dp_kv3_pc_v1__cl23f6a148/base/4_cts_final.rpt",
+      "worst_reported_paths": {
+        "min": {
+          "start": "u_bound.u_rrl_588/q$_DFF_P_",
+          "end": "u_bound.u_rrl_589/q$_DFF_P_",
+          "slack_ps": -478.86
+        },
+        "max": {
+          "start": "ri_kvpc0_f_rst_n[0] (input port clocked by vclk)",
+          "end": "u_bound.u_rs_ri_kvpc0_f_rst_n.b[0].r[0]$_DFF_PN0__rtap_clk_t81",
+          "slack_ps": -215.37
+        }
+      }
+    }
+  }
+}
