@@ -5,6 +5,15 @@
 # Derived from pin geometry in the placed DB; such nets are set dont_touch and no tool pads their ends.  Hold on them is
 # closed by the clock (tap arrivals of the two macros) or inside the macro.  Not a gate; OT_ABUT_DT=0 switches it off.
 proc ot_abut_on {} { expr {![info exists ::env(OT_ABUT_DT)] || $::env(OT_ABUT_DT) ne "0"} }
+# SEAM-GAP (COL-PLAN 2026-12-05): the GAPPED form of the same seam.  With OT_ABUT_GAP_UM = G > 0 two same-layer pins of
+# different macro instances that FACE each other (their extents overlap across the gap direction) at most G um apart count
+# like abutting pins: the net is a straight macro-to-macro seam wire with no legal buffer site that helps hold, so it is
+# dont_touch and never padded (S81-COL-REP v2 kit: 132 u_view ends padded with the geometric guard reporting 0 skipped on
+# the 39.85-um wing).  Default 0 = touching pins only (unchanged).  Hold on such nets is closed by the tap arrivals.
+proc ot_abut_gap {} {
+  if {![info exists ::env(OT_ABUT_GAP_UM)] || ![string is double -strict $::env(OT_ABUT_GAP_UM)] || $::env(OT_ABUT_GAP_UM) <= 0} { return 0 }
+  expr {int(round($::env(OT_ABUT_GAP_UM) * [[ord::get_db_block] getDbUnitsPerMicron]))}
+}
 # pin shapes of a hard-macro iterm in block coordinates: list of {layer xl yl xh yh}
 proc ot_abut_boxes {it} {
   set inst [$it getInst]; set m [$inst getMaster]
@@ -29,12 +38,17 @@ proc ot_abut_boxes {it} {
   }
   return $out
 }
-proc ot_abut_touch {p q} {
+proc ot_abut_touch {p q {g 0}} {
   foreach a $p {
     lassign $a la ax0 ay0 ax1 ay1
     foreach b $q {
       lassign $b lb bx0 by0 bx1 by1
-      if {$la eq $lb && $ax0 <= $bx1 && $bx0 <= $ax1 && $ay0 <= $by1 && $by0 <= $ay1} { return 1 }
+      if {$la ne $lb} continue
+      if {$ax0 <= $bx1 && $bx0 <= $ax1 && $ay0 <= $by1 && $by0 <= $ay1} { return 1 }
+      # facing across a gap of at most g: overlap on one axis, separation <= g on the other
+      # (strict overlap, so two neighbouring pins of one seam that only share a corner coordinate are not a pair)
+      if {$g > 0 && (($ay0 < $by1 && $by0 < $ay1 && $ax0 <= $bx1 + $g && $bx0 <= $ax1 + $g) ||
+                     ($ax0 < $bx1 && $bx0 < $ax1 && $ay0 <= $by1 + $g && $by0 <= $ay1 + $g))} { return 1 }
     }
   }
   return 0
@@ -42,13 +56,13 @@ proc ot_abut_touch {p q} {
 # 1 when two signal pins of DIFFERENT hard-macro instances on this net abut
 proc ot_abut_net {net} {
   if {$net eq "NULL" || $net eq "" || [$net getSigType] in {CLOCK POWER GROUND}} { return 0 }
-  set seen {}
+  set seen {}; set g [ot_abut_gap]
   foreach it [$net getITerms] {
     set inst [$it getInst]
     if {![[$inst getMaster] isBlock]} continue
     set n [$inst getName]
     set bx [ot_abut_boxes $it]
-    foreach s $seen { if {[lindex $s 0] ne $n && [ot_abut_touch [lindex $s 1] $bx]} { return 1 } }
+    foreach s $seen { if {[lindex $s 0] ne $n && [ot_abut_touch [lindex $s 1] $bx $g]} { return 1 } }
     lappend seen [list $n $bx]
   }
   return 0
@@ -87,12 +101,14 @@ proc ot_abut_dont_touch {tag} {
     if {$other} { incr mixed }
     $net setDoNotTouch 1
   }
-  puts "OT_ABUT_DT $tag abutted_nets [llength $nets] macro_pins $pins mixed_nets $mixed (dont_touch: no buffer, pad or split)"
+  set gum [expr {[ot_abut_gap] > 0 ? " gap_um $::env(OT_ABUT_GAP_UM)" : ""}]
+  puts "OT_ABUT_DT $tag abutted_nets [llength $nets] macro_pins $pins mixed_nets $mixed$gum (dont_touch: no buffer, pad or split)"
   return [llength $nets]
 }
 # every pair {output-side iterm, input-side iterm} of DIFFERENT hard-macro instances whose pins abut, whatever nets they sit on now
 proc ot_abut_pairs {} {
-  set grid 2000; set cells [dict create]; set recs {}
+  set g [ot_abut_gap]
+  set grid [expr {$g > 2000 ? $g : 2000}]; set cells [dict create]; set recs {}
   foreach inst [[ord::get_db_block] getInsts] {
     if {![[$inst getMaster] isBlock]} continue
     foreach it [$inst getITerms] {
@@ -102,8 +118,8 @@ proc ot_abut_pairs {} {
       set mine [dict create]
       foreach b $bx {
         lassign $b ly x0 y0 x1 y1
-        for {set i [expr {($x0 - 1) / $grid}]} {$i <= ($x1 + 1) / $grid} {incr i} {
-          for {set j [expr {($y0 - 1) / $grid}]} {$j <= ($y1 + 1) / $grid} {incr j} { dict set mine "$ly,$i,$j" 1 }
+        for {set i [expr {($x0 - 1 - $g) / $grid}]} {$i <= ($x1 + 1 + $g) / $grid} {incr i} {
+          for {set j [expr {($y0 - 1 - $g) / $grid}]} {$j <= ($y1 + 1 + $g) / $grid} {incr j} { dict set mine "$ly,$i,$j" 1 }
         }
       }
       foreach key [dict keys $mine] { dict lappend cells $key $k }
@@ -115,7 +131,7 @@ proc ot_abut_pairs {} {
       foreach b $ids {
         if {$a >= $b || [dict exists $seen "$a,$b"]} continue
         lassign [lindex $recs $a] ita na bxa; lassign [lindex $recs $b] itb nb bxb
-        if {$na eq $nb || ![ot_abut_touch $bxa $bxb]} continue
+        if {$na eq $nb || ![ot_abut_touch $bxa $bxb $g]} continue
         dict set seen "$a,$b" 1
         if {[$ita isOutputSignal] && [$itb isInputSignal]} { lappend out [list $ita $itb] } elseif {[$itb isOutputSignal] && [$ita isInputSignal]} { lappend out [list $itb $ita] }
       }
@@ -153,6 +169,8 @@ proc ot_abut_heal {} {
       set n [$in getNet]
       if {$n eq "NULL" || $n eq ""} break
     }
+    # a facing pair across a declared gap that is not one buffered net is two separate nets, not a broken seam
+    if {(!$ok || $inv % 2) && ![ot_abut_touch [ot_abut_boxes $d] [ot_abut_boxes $l]]} continue
     if {!$ok || $inv % 2} { lappend bad "[[$d getInst] getName]/[[$d getMTerm] getName] -> [[$l getInst] getName]/[[$l getMTerm] getName]"; continue }
     $ln setDoNotTouch 0; $dn setDoNotTouch 0
     $l disconnect; $l connect $dn

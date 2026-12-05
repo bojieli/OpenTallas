@@ -763,6 +763,19 @@ def superset_pin_tables(P, R, tn, insts):
 
 
 # ------------------------------------------------------------------------------------------------------ faces
+def explicit_pins(P, pr):
+    """True when the port's pins are declared one by one (port pin_um, or the pin_um of the type bus its geometry comes from)"""
+    if pr.get("pin_um") is not None:
+        return True
+    for side in ("src", "dst"):
+        e = pr.get(side) or {}
+        if e.get("part") in (None, DIE_PART) or e["part"] not in P.parts:
+            continue
+        if P.type_pin_um(P.parts[e["part"]]["type"], e.get("bus")) is not None:
+            return True
+    return False
+
+
 def check_faces(P, R, face_pins):
     B = P.budgets
     win = B["face_window_um"]
@@ -801,6 +814,12 @@ def check_faces(P, R, face_pins):
                 R.err("faces", f"port {pid}: {len(pr['layers'])} pin layers > {B['face_pin_layers']} "
                       "(more only on a face_layers face listed by both ends)", port=pid)
         nl = len(pr["layers"])
+        if explicit_pins(P, pr):
+            # PIN-NORM / COL-PLAN 12-05: a port with declared per-pin coordinates (pin_um, e.g. a wing face following the
+            # pins of the hard core behind it) is judged on those exact pins by schema.pin_positions (on a track, off the PG
+            # bands, one pin per track and layer).  pin_track_max is the estimate for pins SPREAD over a window; on the
+            # envelope of fixed coordinates it rejected 11 narrow ports of the pin-normalised BFWING that route at DRC 0.
+            continue
         # per window: a multi-window hop (KV-PLAN-DELTA-9 `segments`) is judged on each of its segment windows
         for b0, b1, swin in S.port_segments(pr):
             lo, hi = sorted(swin)

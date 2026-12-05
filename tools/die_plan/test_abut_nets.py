@@ -101,3 +101,32 @@ def test_hold_pad_and_flows_use_it():
     import pregrt_ff_hold as PG
     t = PG.tail_text()
     assert t.index("proc ot_abut_dont_touch") < t.index("proc ot_hold_pad") < t.index("ot_abut_dont_touch pregrt")
+
+
+GAP = ("\nrename blk blk0\nproc blk {m args} { if {$m eq \"getDbUnitsPerMicron\"} { return 1 }; blk0 $m {*}$args }\n"
+       "set ::env(OT_ABUT_GAP_UM) %s\n")
+
+
+def test_gapped_seam_is_guarded_only_when_the_gap_is_declared(tmp_path):
+    # n2: A/far at x 40..48 and B/far (MY) at x 152..160, same y, same layer = facing pins 104 apart (the gapped form)
+    out = run(tmp_path, GAP % "104" + "puts \"N [lsort [lmap n [ot_abut_nets] {$n getName}]]\"\not_abut_dont_touch t\n")
+    assert "N n1 n2" in out
+    assert any(x.startswith("OT_ABUT_DT t abutted_nets 2 macro_pins 4 mixed_nets 0 gap_um 104 ") for x in out)
+    out = run(tmp_path, GAP % "103" + "puts \"N [lsort [lmap n [ot_abut_nets] {$n getName}]]\"\n")
+    assert "N n1" in out                                    # one unit short of the gap: not a seam net
+    out = run(tmp_path, GAP % "0" + "puts \"N [lsort [lmap n [ot_abut_nets] {$n getName}]]\"\not_abut_dont_touch t\n")
+    assert "N n1" in out and not any("gap_um" in x for x in out)      # default: touching pins only, same line as before
+
+
+def test_gapped_seam_other_layer_or_offset_track_is_not_a_seam(tmp_path):
+    # n3 has its two pins on different layers; a pin pair that does not overlap across the gap is not facing
+    out = run(tmp_path, GAP % "500" + "puts \"T [ot_abut_touch {{M4 0 0 8 2}} {{M4 50 3 58 5}} 500] [ot_abut_touch {{M4 0 0 8 2}} {{M4 50 1 58 3}} 500]\"\n"
+                        "puts \"N [lsort [lmap n [ot_abut_nets] {$n getName}]]\"\n")
+    assert "T 0 1" in out and "N n1 n2" in out
+
+
+def test_heal_finds_a_padded_gapped_pair(tmp_path):
+    # s0 -> u0 -> u1 -> s1 between touching pins is healed as before with a gap declared
+    out = run(tmp_path, GAP % "104" + "puts \"H [ot_abut_heal]\"\n")
+    assert "H 1 2 0" in out
+
