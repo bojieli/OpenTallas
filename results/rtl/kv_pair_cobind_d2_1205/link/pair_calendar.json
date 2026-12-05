@@ -2722,7 +2722,7 @@
   }
  ],
  "program": {
-  "source": "/srv/opentallas-scratch2/claude/KV-DIEPLAN-E/d2/img/img_bnd/token_path_compiled.json",
+  "source": "/srv/opentallas-scratch2/claude/KV-DIEPLAN-E/m1e/out/img/img_bnd/token_path_compiled.json",
   "layers": [
    {
     "id": "L0",

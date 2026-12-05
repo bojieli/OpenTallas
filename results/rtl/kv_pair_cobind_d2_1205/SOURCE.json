@@ -1,5 +1,5 @@
 {
- "source": "PRELIMINARY: KV-DIEPLAN gate_d2 bind (not a passing bind)",
+ "source": "KV-DIEPLAN gate_d2 bind, confirmed on the merged m1 bind (epyc10 KV-DIEPLAN-E/m1e/out): include, targets, op-segment ROM, program and KV profile byte identical; link/pair_calendar.json is the m1 copy (differs in a path string only).  m1 itself is NOT-READY (reset EMIT); constants to be confirmed again on the m2 bind before apply.",
  "work": "/srv/opentallas-scratch2/claude/KV-DIEPLAN-E/d2",
  "files": {
   "RECIPE": "ef664c117d0acc6b00b9b150d99d376c790f9d7a5b52c8479315a94570fee3e2",
@@ -17,7 +17,7 @@
   "link/dv/receipt.json": "7e9c5317be469f0210997609409096d747f574d6a94fc98f03e9119c456d2732",
   "link/dv/user0_face_starts.json": "fb113d19a21e9e234e17bbbd2953bc98c67e120f6ef98ad91076d2d9f583001b",
   "link/kv_bench_starts.txt": "b36ade760d5672bf9b6ee896956133a5eacb767d3d820419fee6627092156041",
-  "link/pair_calendar.json": "fb08b35374fa3897f2b82bfb15a79e95ee36a9e3384659cc17c3a8951511405a",
+  "link/pair_calendar.json": "8ede284c06773f6ee703dac0e7b1107d1b6860e2d8c1adef9494e7b79c7b566e",
   "link_check.json": "5254842afc04bffc49b5b6d1e38fad12a5700635ba2f055a80e19cff5ccbcc89",
   "price.json": "97098ce9cb462775611ec3446441f003fda4322543ce2d3e14bd61e4aeefe306",
   "qc_media/f5_opseg.viamap.hex": "77fcda51a719156cc1bf2d4eebc72c7cb31ce6524a4178e9ff861868d5e46bad",
