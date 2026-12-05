@@ -2371,6 +2371,7 @@ _B = SCHEMA["properties"]["budgets"]["properties"]
 _B["relay_mid_re"] = {"type": "string", "minLength": 1}
 _B["r_dly_spread_station_um"] = {"type": "object", "additionalProperties": {"type": "number", "exclusiveMinimum": 0}}   # XTAP-A 11-20 (gen_phys dly_spread_station_um)
 _B["r_r8_core_seat"] = {"anyOf": [{"type": "boolean"}, {"type": "array", "items": {"type": "string", "minLength": 1}}]}   # R8-CORE-SEAT 11-21 (gen_phys r8_core_seat_on): true | [type base names]
+_B["r_hdly_seat"] = {"anyOf": [{"type": "boolean"}, {"type": "array", "items": {"type": "string", "minLength": 1}}]}   # HDLY-SEAT 12-05 (gen_phys hdly_seat_on): true | [type base names]
 _B["relay_mid_re_types"] = {"type": "object", "additionalProperties": {"type": "string", "minLength": 1}}
 # GRT-ITERS-PLAN 11-22 (gen_phys _grt_cong_iters): GRT congestion iterations per round from the plan (GEN env OT_GRT_CONG_ITERS still wins)
 _B["grt_cong_iters"] = {"type": "integer", "minimum": 0, "maximum": 200}

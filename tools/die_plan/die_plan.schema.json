@@ -11892,6 +11892,20 @@
       }
      ]
     },
+    "r_hdly_seat": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "minLength": 1
+       }
+      }
+     ]
+    },
     "relay_mid_re_types": {
      "type": "object",
      "additionalProperties": {
