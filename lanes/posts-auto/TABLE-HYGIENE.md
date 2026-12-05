@@ -1,1 +1,2 @@
 - 2026-12-05 08:55 PST DONE [TABLE-HYGIENE] ot-push-main otpush-tolerant-swine-3462706 on tolerant-swine: rc=0 after 0 s, ended 08:55:13, log none, cmd: ot-push-main --help
+- 2026-12-05 08:55 PST DIED [TABLE-HYGIENE] ot-push-main otpush-tolerant-swine-3465902 on tolerant-swine: rc=4 after 38 s, ended 08:55:55, log /srv/opentallas-scratch2/claude/TABLE-HYGIENE/wt/push.out, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=TESTS FAILED rc=2; nothing pushed | ot-push-main: rc 4: TESTS FAILED rc=2; nothing pushed
