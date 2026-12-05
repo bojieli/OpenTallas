@@ -1,0 +1,94 @@
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120.lib.gz line 13178, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120.lib.gz line 13211, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120.lib.gz line 13244, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120.lib.gz line 13277, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120.lib.gz line 13310, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120.lib.gz line 13343, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120.lib.gz line 13376, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120.lib.gz line 14772, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120.lib.gz line 14805, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120.lib.gz line 14838, timing group from output port.
+[WARNING ORD-2056] The following 9 liberty cell(s) do not have LEF masters and will be marked as dont-use:
+  DFFHQNH2V2Xx1_ASAP7_75t_R
+  DFFHQNH2V2Xx2_ASAP7_75t_R
+  DFFHQNH2V2Xx3_ASAP7_75t_R
+  DFFHQNV2Xx1_ASAP7_75t_R
+  DFFHQNV2Xx2_ASAP7_75t_R
+  DFFHQNV2Xx3_ASAP7_75t_R
+  DFFHQNV4Xx1_ASAP7_75t_R
+  DFFHQNV4Xx2_ASAP7_75t_R
+  DFFHQNV4Xx3_ASAP7_75t_R
+[INFO GRT-0020] Min routing layer: M2
+[INFO GRT-0021] Max routing layer: M8
+[INFO GRT-0022] Global adjustment: 0%
+[INFO GRT-0023] Grid origin: (0, 0)
+[INFO GRT-0088] Layer M1      Track-Pitch = 0.0360  line-2-Via Pitch: 0.0360
+[INFO GRT-0088] Layer M2      Track-Pitch = 0.0390  line-2-Via Pitch: 0.0360
+[INFO GRT-0088] Layer M3      Track-Pitch = 0.0360  line-2-Via Pitch: 0.0360
+[INFO GRT-0088] Layer M4      Track-Pitch = 0.0480  line-2-Via Pitch: 0.0480
+[INFO GRT-0088] Layer M5      Track-Pitch = 0.0480  line-2-Via Pitch: 0.0480
+[INFO GRT-0088] Layer M6      Track-Pitch = 0.0640  line-2-Via Pitch: 0.0640
+[INFO GRT-0088] Layer M7      Track-Pitch = 0.0640  line-2-Via Pitch: 0.0640
+[INFO GRT-0088] Layer M8      Track-Pitch = 0.0800  line-2-Via Pitch: 0.0800
+[INFO GRT-0003] Macros: 3
+[INFO GRT-0004] Blockages: 133340
+[INFO GRT-0019] Found 76 clock nets.
+[WARNING GRT-0281] Net clk has a large fanout of 33934 terminals.
+[WARNING GRT-0281] Net fclk_in_ft0_i[0] has a large fanout of 5848 terminals.
+[WARNING GRT-0281] Net fclk_in_unit_i0[0] has a large fanout of 1156 terminals.
+[WARNING GRT-0281] Net fclk_in_xtier_i0[0] has a large fanout of 1208 terminals.
+[WARNING GRT-0281] Net fclk_in_xtier_i1[0] has a large fanout of 1208 terminals.
+[INFO GRT-0001] Minimum degree: 2
+[INFO GRT-0002] Maximum degree: 33934
+
+[INFO GRT-0053] Routing resources analysis:
+          Routing      Original      Derated      Resource
+Layer     Direction    Resources     Resources    Reduction (%)
+---------------------------------------------------------------
+M1         Vertical            0             0          0.00%
+M2         Horizontal   61479459      43545249          29.17%
+M3         Vertical     69367490      51518854          25.73%
+M4         Horizontal   53605556      39839824          25.68%
+M5         Vertical     51202858      37917107          25.95%
+M6         Horizontal   37379668      25499632          31.78%
+M7         Vertical     44884902      30344346          32.40%
+M8         Horizontal   35407350      25158320          28.95%
+---------------------------------------------------------------
+
+[INFO GRT-0101] Running extra iterations to remove congestion.
+[INFO GRT-0102] Start extra iteration 1/1
+[INFO GRT-0197] Via related to pin nodes: 942387
+[INFO GRT-0198] Via related Steiner nodes: 6649
+[INFO GRT-0199] Via filling finished.
+[INFO GRT-0111] Final number of vias: 1387837
+[INFO GRT-0112] Final usage 3D: 17691174
+
+[INFO GRT-0096] Final congestion report:
+Layer         Resource        Demand        Usage (%)    Max H / Max V / Total Congestion
+---------------------------------------------------------------------------------------
+M1                   0             0            0.00%             0 /  0 /  0
+M2            43545249       5031084           11.55%             3 /  0 / 219
+M3            51518854       4473792            8.68%             0 /  4 / 837
+M4            39839824       1438815            3.61%             3 /  0 / 319
+M5            37917107       1406814            3.71%             0 /  4 / 546
+M6            25499632        450220            1.77%             3 /  0 / 223
+M7            30344346        522088            1.72%             0 /  3 / 380
+M8            25158320        204850            0.81%             3 /  0 / 189
+---------------------------------------------------------------------------------------
+Total        253823332       13527663            5.33%            12 / 11 / 2713
+
+[INFO GRT-0018] Total wirelength: 7992630 um
+[INFO GRT-0014] Routed nets: 165992
+[WARNING GRT-0115] Global routing finished with congestion. Check the congestion regions in the DRC Viewer.
+[INFO GRT-0303] Global routing runtime = 00:03:16
+[INFO GRT-0278] Global route wire length by layer:
+Layer    Wire length  Percentage
+--------------------------------
+M2      2867717.88um    37%
+M3      2550059.73um    33%
+M4      820124.55um    10%
+M5      801883.98um    10%
+M6      256625.40um     3%
+M7      297590.16um     3%
+M8      116764.50um     1%
+--------------------------------

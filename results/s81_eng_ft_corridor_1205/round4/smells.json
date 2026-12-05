@@ -1,0 +1,920 @@
+{
+ "schema": "opentallas.layout_smells.v1",
+ "stage": "place",
+ "block": "s81p_eng__t1",
+ "odb": "/work/run/results/asap7/dp_eng__t1/base/3_place.odb",
+ "instances": 284236,
+ "macros": 3,
+ "pins": 6590,
+ "die_um": [
+  0.0,
+  0.0,
+  1442.88,
+  1226.88
+ ],
+ "big_db": false,
+ "advisory": true,
+ "thresholds": {
+  "opposite_face_ratio": 0.6,
+  "pin_track_use": 0.5,
+  "pin_window_um": 20.0,
+  "channel_use": 1.0,
+  "channel_max_gap_um": 60.0,
+  "clock_entry_ratio": 0.4,
+  "clock_unshared_um": 200.0,
+  "clock_over_macro_um": 50.0,
+  "fanout_spread_um": 100.0,
+  "local_density": 0.7,
+  "density_bin_um": 10.0,
+  "density_min_free": 0.5,
+  "density_min_bin": 0.5,
+  "lump_density": 0.3,
+  "lump_min_um2": 10000.0
+ },
+ "checks": {
+  "opposite_face_pins": {
+   "value": 1,
+   "threshold": 0.6,
+   "flag": true,
+   "unit": "pins",
+   "computable": true,
+   "method": "pin centre vs centroid of first non-buffer sinks (input) / first non-buffer driver (output), across the pin's face axis; ratio > threshold counted",
+   "offenders": [
+    {
+     "pin": "strap_ca_k_ft0_i[0]",
+     "face": "S",
+     "x": 566.232,
+     "y": 0.042,
+     "partner_x": 1198.913,
+     "partner_y": 1175.852,
+     "partner": "u_bound.u_cland_ft0_i/u_ring.dch\\[21\\].u_dsel/_551_",
+     "ratio": 0.958,
+     "io": "INPUT"
+    }
+   ],
+   "worst_ratio": 0.958,
+   "pins_checked": 6512,
+   "bus_groups": [
+    [
+     "strap_ca_k_ft0_i",
+     1
+    ]
+   ]
+  },
+  "pin_track_use": {
+   "value": 0.182,
+   "threshold": 0.5,
+   "flag": false,
+   "unit": "fraction of tracks",
+   "computable": true,
+   "method": "pins of one face + layer in the worst sliding 20-um window / (20 um / layer pitch); layer pitch from LEF, track-pattern offset and blocked tracks ignored",
+   "offenders": [
+    {
+     "face": "N",
+     "layer": "M7",
+     "x": 1324.416,
+     "y": 1226.88,
+     "pins": 57,
+     "tracks": 312.5,
+     "use": 0.182,
+     "from_um": 1314.464,
+     "to_um": 1334.368
+    },
+    {
+     "face": "N",
+     "layer": "M7",
+     "x": 555.456,
+     "y": 1226.88,
+     "pins": 53,
+     "tracks": 312.5,
+     "use": 0.17,
+     "from_um": 545.504,
+     "to_um": 565.408
+    },
+    {
+     "face": "N",
+     "layer": "M7",
+     "x": 904.672,
+     "y": 1226.88,
+     "pins": 53,
+     "tracks": 312.5,
+     "use": 0.17,
+     "from_um": 894.752,
+     "to_um": 914.592
+    },
+    {
+     "face": "N",
+     "layer": "M7",
+     "x": 845.152,
+     "y": 1226.88,
+     "pins": 52,
+     "tracks": 312.5,
+     "use": 0.166,
+     "from_um": 835.232,
+     "to_um": 855.072
+    },
+    {
+     "face": "N",
+     "layer": "M7",
+     "x": 965.12,
+     "y": 1226.88,
+     "pins": 51,
+     "tracks": 312.5,
+     "use": 0.163,
+     "from_um": 955.232,
+     "to_um": 975.008
+    },
+    {
+     "face": "W",
+     "layer": "M6",
+     "x": 0.0,
+     "y": 639.008,
+     "pins": 49,
+     "tracks": 312.5,
+     "use": 0.157,
+     "from_um": 629.088,
+     "to_um": 648.928
+    },
+    {
+     "face": "W",
+     "layer": "M6",
+     "x": 0.0,
+     "y": 664.992,
+     "pins": 49,
+     "tracks": 312.5,
+     "use": 0.157,
+     "from_um": 655.008,
+     "to_um": 674.976
+    },
+    {
+     "face": "W",
+     "layer": "M6",
+     "x": 0.0,
+     "y": 699.52,
+     "pins": 49,
+     "tracks": 312.5,
+     "use": 0.157,
+     "from_um": 689.568,
+     "to_um": 709.472
+    },
+    {
+     "face": "W",
+     "layer": "M6",
+     "x": 0.0,
+     "y": 729.76,
+     "pins": 49,
+     "tracks": 312.5,
+     "use": 0.157,
+     "from_um": 719.776,
+     "to_um": 739.744
+    },
+    {
+     "face": "W",
+     "layer": "M6",
+     "x": 0.0,
+     "y": 769.312,
+     "pins": 49,
+     "tracks": 312.5,
+     "use": 0.157,
+     "from_um": 759.392,
+     "to_um": 779.232
+    },
+    {
+     "face": "N",
+     "layer": "M5",
+     "x": 845.208,
+     "y": 1226.88,
+     "pins": 53,
+     "tracks": 416.7,
+     "use": 0.127,
+     "from_um": 835.272,
+     "to_um": 855.144
+    },
+    {
+     "face": "N",
+     "layer": "M5",
+     "x": 1088.328,
+     "y": 1226.88,
+     "pins": 53,
+     "tracks": 416.7,
+     "use": 0.127,
+     "from_um": 1078.344,
+     "to_um": 1098.312
+    },
+    {
+     "face": "N",
+     "layer": "M5",
+     "x": 753.624,
+     "y": 1226.88,
+     "pins": 52,
+     "tracks": 416.7,
+     "use": 0.125,
+     "from_um": 743.64,
+     "to_um": 763.608
+    },
+    {
+     "face": "N",
+     "layer": "M5",
+     "x": 976.08,
+     "y": 1226.88,
+     "pins": 52,
+     "tracks": 416.7,
+     "use": 0.125,
+     "from_um": 966.12,
+     "to_um": 986.04
+    },
+    {
+     "face": "N",
+     "layer": "M5",
+     "x": 932.88,
+     "y": 1226.88,
+     "pins": 48,
+     "tracks": 416.7,
+     "use": 0.115,
+     "from_um": 922.92,
+     "to_um": 942.84
+    },
+    {
+     "face": "W",
+     "layer": "M4",
+     "x": 0.0,
+     "y": 637.872,
+     "pins": 47,
+     "tracks": 416.7,
+     "use": 0.113,
+     "from_um": 628.056,
+     "to_um": 647.688
+    },
+    {
+     "face": "W",
+     "layer": "M4",
+     "x": 0.0,
+     "y": 657.528,
+     "pins": 47,
+     "tracks": 416.7,
+     "use": 0.113,
+     "from_um": 647.688,
+     "to_um": 667.368
+    },
+    {
+     "face": "W",
+     "layer": "M4",
+     "x": 0.0,
+     "y": 677.184,
+     "pins": 47,
+     "tracks": 416.7,
+     "use": 0.113,
+     "from_um": 667.368,
+     "to_um": 687.0
+    },
+    {
+     "face": "W",
+     "layer": "M4",
+     "x": 0.0,
+     "y": 696.816,
+     "pins": 47,
+     "tracks": 416.7,
+     "use": 0.113,
+     "from_um": 687.0,
+     "to_um": 706.632
+    },
+    {
+     "face": "W",
+     "layer": "M4",
+     "x": 0.0,
+     "y": 716.472,
+     "pins": 47,
+     "tracks": 416.7,
+     "use": 0.113,
+     "from_um": 706.632,
+     "to_um": 726.312
+    }
+   ]
+  },
+  "channel_tracks": {
+   "value": 0.0,
+   "threshold": 1.0,
+   "flag": false,
+   "unit": "nets per track",
+   "computable": true,
+   "method": "no guides at this stage: ESTIMATE, each net's pin bounding box crossing the channel mid-line counts by the share of its box the channel covers; scored all 1 eligible channels; capacity = gap / pitch on blocked layers >= M2, per-layer GRT adjustment ignored",
+   "offenders": [
+    {
+     "a": "u_bound.u_u_h0",
+     "b": "u_bound.u_u_h1",
+     "x": 1028.268,
+     "y": 428.172,
+     "along": "V",
+     "gap_um": 17.28,
+     "length_um": 267.84,
+     "tracks": 840.0,
+     "nets": 0.0,
+     "use": 0.0,
+     "no_tracks": false
+    }
+   ],
+   "channels": 1,
+   "source": "flight_bbox_estimate"
+  },
+  "clock": {
+   "value": 376.299,
+   "threshold": 1067.904,
+   "flag": false,
+   "unit": "um",
+   "computable": true,
+   "method": "see entry, divergence, over_macro",
+   "offenders": [
+    {
+     "pin": "clk",
+     "x": 812.832,
+     "y": 518.24,
+     "centroid_x": 820.936,
+     "centroid_y": 886.435,
+     "distance_um": 376.299,
+     "sinks": 33933,
+     "max_depth": 1
+    },
+    {
+     "pin": "fclk_in_ft0_i[0]",
+     "x": 1226.4,
+     "y": 1224.224,
+     "centroid_x": 1199.871,
+     "centroid_y": 1176.463,
+     "distance_um": 74.29,
+     "sinks": 5847,
+     "max_depth": 1
+    },
+    {
+     "pin": "fclk_in_xtier_i0[0]",
+     "x": 612.768,
+     "y": 1224.224,
+     "centroid_x": 612.861,
+     "centroid_y": 1197.782,
+     "distance_um": 26.535,
+     "sinks": 1207,
+     "max_depth": 1
+    },
+    {
+     "pin": "fclk_in_xtier_i1[0]",
+     "x": 1406.816,
+     "y": 1224.224,
+     "centroid_x": 1404.857,
+     "centroid_y": 1192.455,
+     "distance_um": 33.728,
+     "sinks": 1207,
+     "max_depth": 1
+    },
+    {
+     "pin": "fclk_in_unit_i0[0]",
+     "x": 552.288,
+     "y": 1224.224,
+     "centroid_x": 553.331,
+     "centroid_y": 1197.551,
+     "distance_um": 27.717,
+     "sinks": 1155,
+     "max_depth": 1
+    },
+    {
+     "pin": "fclk_in_unit_i1[0]",
+     "x": 776.544,
+     "y": 1224.224,
+     "centroid_x": 775.921,
+     "centroid_y": 1194.754,
+     "distance_um": 30.092,
+     "sinks": 242,
+     "max_depth": 1
+    },
+    {
+     "pin": "fclk_in_cland_dn_0[0]",
+     "x": 1324.704,
+     "y": 1224.224,
+     "centroid_x": 1323.108,
+     "centroid_y": 1160.39,
+     "distance_um": 65.43,
+     "sinks": 25,
+     "max_depth": 1
+    },
+    {
+     "pin": "fclk_in_cland_dn_1[0]",
+     "x": 1322.528,
+     "y": 1224.224,
+     "centroid_x": 1323.376,
+     "centroid_y": 1132.31,
+     "distance_um": 92.762,
+     "sinks": 25,
+     "max_depth": 1
+    }
+   ],
+   "entry": {
+    "value": 376.299,
+    "threshold": 1067.904,
+    "flag": false,
+    "unit": "um Manhattan",
+    "offenders": [
+     {
+      "pin": "clk",
+      "x": 812.832,
+      "y": 518.24,
+      "centroid_x": 820.936,
+      "centroid_y": 886.435,
+      "distance_um": 376.299,
+      "sinks": 33933,
+      "max_depth": 1
+     },
+     {
+      "pin": "fclk_in_ft0_i[0]",
+      "x": 1226.4,
+      "y": 1224.224,
+      "centroid_x": 1199.871,
+      "centroid_y": 1176.463,
+      "distance_um": 74.29,
+      "sinks": 5847,
+      "max_depth": 1
+     },
+     {
+      "pin": "fclk_in_xtier_i0[0]",
+      "x": 612.768,
+      "y": 1224.224,
+      "centroid_x": 612.861,
+      "centroid_y": 1197.782,
+      "distance_um": 26.535,
+      "sinks": 1207,
+      "max_depth": 1
+     },
+     {
+      "pin": "fclk_in_xtier_i1[0]",
+      "x": 1406.816,
+      "y": 1224.224,
+      "centroid_x": 1404.857,
+      "centroid_y": 1192.455,
+      "distance_um": 33.728,
+      "sinks": 1207,
+      "max_depth": 1
+     },
+     {
+      "pin": "fclk_in_unit_i0[0]",
+      "x": 552.288,
+      "y": 1224.224,
+      "centroid_x": 553.331,
+      "centroid_y": 1197.551,
+      "distance_um": 27.717,
+      "sinks": 1155,
+      "max_depth": 1
+     },
+     {
+      "pin": "fclk_in_unit_i1[0]",
+      "x": 776.544,
+      "y": 1224.224,
+      "centroid_x": 775.921,
+      "centroid_y": 1194.754,
+      "distance_um": 30.092,
+      "sinks": 242,
+      "max_depth": 1
+     },
+     {
+      "pin": "fclk_in_cland_dn_0[0]",
+      "x": 1324.704,
+      "y": 1224.224,
+      "centroid_x": 1323.108,
+      "centroid_y": 1160.39,
+      "distance_um": 65.43,
+      "sinks": 25,
+      "max_depth": 1
+     },
+     {
+      "pin": "fclk_in_cland_dn_1[0]",
+      "x": 1322.528,
+      "y": 1224.224,
+      "centroid_x": 1323.376,
+      "centroid_y": 1132.31,
+      "distance_um": 92.762,
+      "sinks": 25,
+      "max_depth": 1
+     }
+    ],
+    "method": "threshold = 0.4 x (W + H): a mid-face entry passes, a corner entry flags"
+   },
+   "divergence": {
+    "value": null,
+    "computable": false,
+    "method": "no clock tree yet at place",
+    "threshold": 200.0,
+    "flag": false
+   },
+   "over_macro": {
+    "value": null,
+    "computable": false,
+    "flag": false,
+    "threshold": 50.0,
+    "method": "no clock guides in this ODB (no GRT yet), wire over macro unknown",
+    "offenders": []
+   }
+  },
+  "fanout_spread": {
+   "value": 657.9,
+   "threshold": 100.0,
+   "flag": true,
+   "unit": "um",
+   "computable": true,
+   "method": "first non-buffer driver -> non-buffer sinks through buffers/inverters; spread = width + height of the sinks' box; clock excluded",
+   "offenders": [
+    {
+     "driver": "u_bound.u_rrl_204/q$_DFF_P_",
+     "net": "u_bound.u_rrl_204/_0_",
+     "x": 754.812,
+     "y": 645.165,
+     "fanout": 6,
+     "spread_um": 657.9,
+     "bbox": [
+      623.214,
+      585.765,
+      963.846,
+      903.015
+     ]
+    },
+    {
+     "driver": "u_bound.u_rst_in/q$_DFF_P_",
+     "net": "u_bound.u_rst_in/_0_",
+     "x": 901.26,
+     "y": 1218.105,
+     "fanout": 27,
+     "spread_um": 628.0,
+     "bbox": [
+      691.74,
+      1034.775,
+      1132.38,
+      1222.155
+     ]
+    },
+    {
+     "driver": "u_bound.u_u_cfg.cfg_en$_DFFE_PN0P_",
+     "net": "_0122_",
+     "x": 966.222,
+     "y": 1108.215,
+     "fanout": 2,
+     "spread_um": 561.8,
+     "bbox": [
+      855.51,
+      655.512,
+      964.656,
+      1108.215
+     ]
+    },
+    {
+     "driver": "u_bound.u_u_cfg.cfg_layer$_DFFE_PN0P_",
+     "net": "_0124_",
+     "x": 966.276,
+     "y": 1108.485,
+     "fanout": 2,
+     "spread_um": 561.2,
+     "bbox": [
+      855.51,
+      656.904,
+      965.358,
+      1108.215
+     ]
+    },
+    {
+     "driver": "u_bound.u_u_cfg.cfg_rank\\[0\\]$_DFFE_PN0P_",
+     "net": "_0125_",
+     "x": 966.33,
+     "y": 1109.025,
+     "fanout": 2,
+     "spread_um": 560.6,
+     "bbox": [
+      855.51,
+      658.296,
+      965.412,
+      1109.025
+     ]
+    },
+    {
+     "driver": "u_bound.u_u_cfg.cfg_rank\\[1\\]$_DFFE_PN0P_",
+     "net": "_0126_",
+     "x": 966.276,
+     "y": 1108.755,
+     "fanout": 2,
+     "spread_um": 558.0,
+     "bbox": [
+      855.51,
+      659.688,
+      964.98,
+      1108.215
+     ]
+    },
+    {
+     "driver": "u_bound.u_rrl_250/q$_DFF_N_",
+     "net": "u_bound.u_rrl_250/_1_",
+     "x": 348.03,
+     "y": 966.735,
+     "fanout": 3,
+     "spread_um": 549.7,
+     "bbox": [
+      73.17,
+      691.875,
+      348.3,
+      966.465
+     ]
+    },
+    {
+     "driver": "u_bound.u_rrl_174/q$_DFF_P_",
+     "net": "u_bound.u_rrl_174/_0_",
+     "x": 830.088,
+     "y": 518.265,
+     "fanout": 2,
+     "spread_um": 495.9,
+     "bbox": [
+      846.72,
+      518.265,
+      1275.156,
+      585.765
+     ]
+    },
+    {
+     "driver": "u_bound.u_rrl_179/q$_DFF_N_",
+     "net": "u_bound.u_rrl_179/_1_",
+     "x": 483.516,
+     "y": 485.325,
+     "fanout": 2,
+     "spread_um": 396.3,
+     "bbox": [
+      210.924,
+      293.625,
+      415.26,
+      485.595
+     ]
+    },
+    {
+     "driver": "u_bound.u_rrl_71/q$_DFF_N_",
+     "net": "u_bound.u_rrl_71/_1_",
+     "x": 1171.584,
+     "y": 1196.505,
+     "fanout": 5,
+     "spread_um": 372.7,
+     "bbox": [
+      1169.1,
+      1056.105,
+      1401.084,
+      1196.775
+     ]
+    },
+    {
+     "driver": "u_bound.u_rrl_296/q$_DFF_N_",
+     "net": "u_bound.u_rrl_296/_1_",
+     "x": 1100.466,
+     "y": 1222.155,
+     "fanout": 2,
+     "spread_um": 362.7,
+     "bbox": [
+      963.576,
+      1218.105,
+      1321.92,
+      1222.425
+     ]
+    },
+    {
+     "driver": "u_bound.u_cland_origin/_28_",
+     "net": "u_bound.cland_start",
+     "x": 1240.623,
+     "y": 1208.655,
+     "fanout": 3,
+     "spread_um": 359.6,
+     "bbox": [
+      909.144,
+      1187.055,
+      1242.864,
+      1212.975
+     ]
+    },
+    {
+     "driver": "u_bound.u_rrl_89/q$_DFF_N_",
+     "net": "u_bound.u_rrl_89/_1_",
+     "x": 1093.5,
+     "y": 1196.235,
+     "fanout": 4,
+     "spread_um": 332.0,
+     "bbox": [
+      1095.66,
+      1110.375,
+      1342.872,
+      1195.155
+     ]
+    },
+    {
+     "driver": "u_bound.u_rrl_54/q$_DFF_N_",
+     "net": "u_bound.u_rrl_54/_1_",
+     "x": 825.12,
+     "y": 1210.275,
+     "fanout": 4,
+     "spread_um": 317.1,
+     "bbox": [
+      587.952,
+      1127.925,
+      823.5,
+      1209.465
+     ]
+    },
+    {
+     "driver": "u_bound.u_rrl_64/q$_DFF_N_",
+     "net": "u_bound.u_rrl_64/_1_",
+     "x": 1131.3,
+     "y": 1210.275,
+     "fanout": 7,
+     "spread_um": 313.5,
+     "bbox": [
+      1132.38,
+      1134.675,
+      1371.06,
+      1209.465
+     ]
+    },
+    {
+     "driver": "u_bound.u_u_cfg.fault$_DFF_PN0_",
+     "net": "_0130_",
+     "x": 959.148,
+     "y": 1108.215,
+     "fanout": 2,
+     "spread_um": 308.7,
+     "bbox": [
+      815.994,
+      943.515,
+      960.039,
+      1108.215
+     ]
+    },
+    {
+     "driver": "u_bound.u_cland_ft0_i/_00132_",
+     "net": "u_bound.u_cland_ft0_i/u_ring.g_wreg.sl\\[1\\].ch\\[0\\].wen_d",
+     "x": 1207.386,
+     "y": 1165.185,
+     "fanout": 86,
+     "spread_um": 301.6,
+     "bbox": [
+      1078.65,
+      1145.205,
+      1319.814,
+      1205.685
+     ]
+    },
+    {
+     "driver": "u_bound.u_cland_ft0_i/_00134_",
+     "net": "u_bound.u_cland_ft0_i/u_ring.g_wreg.sl\\[2\\].ch\\[0\\].wen_d",
+     "x": 1207.386,
+     "y": 1164.915,
+     "fanout": 86,
+     "spread_um": 297.9,
+     "bbox": [
+      1078.65,
+      1148.985,
+      1319.814,
+      1205.685
+     ]
+    },
+    {
+     "driver": "u_bound.u_cland_ft0_i/_00136_",
+     "net": "u_bound.u_cland_ft0_i/u_ring.g_wreg.sl\\[3\\].ch\\[0\\].wen_d",
+     "x": 1207.332,
+     "y": 1163.025,
+     "fanout": 86,
+     "spread_um": 297.9,
+     "bbox": [
+      1078.65,
+      1147.095,
+      1319.814,
+      1203.795
+     ]
+    },
+    {
+     "driver": "u_bound.u_cland_ft0_i/_00130_",
+     "net": "u_bound.u_cland_ft0_i/u_ring.g_wreg.sl\\[0\\].ch\\[0\\].wen_d",
+     "x": 1207.44,
+     "y": 1163.565,
+     "fanout": 86,
+     "spread_um": 296.0,
+     "bbox": [
+      1078.65,
+      1145.205,
+      1319.814,
+      1200.015
+     ]
+    }
+   ],
+   "count": 51
+  },
+  "local_density": {
+   "value": 0.722,
+   "threshold": 0.7,
+   "flag": true,
+   "unit": "fraction",
+   "computable": true,
+   "method": "cell area by cell centre / free core area (macros + hard blockages off) in 10-um bins; fillers, decaps and tap cells excluded; bins under 50% of a full bin (outline slivers) or 50% free skipped; lump = connected bins above 0.3 with >= 10000 um2 (offenders list lumps first)",
+   "offenders": [
+    {
+     "x": 609.3,
+     "y": 1199.3,
+     "density": 0.722
+    },
+    {
+     "x": 589.3,
+     "y": 1199.3,
+     "density": 0.72
+    },
+    {
+     "x": 1419.3,
+     "y": 1199.3,
+     "density": 0.717
+    },
+    {
+     "x": 569.3,
+     "y": 1199.3,
+     "density": 0.704
+    },
+    {
+     "x": 539.3,
+     "y": 1199.3,
+     "density": 0.702
+    },
+    {
+     "x": 559.3,
+     "y": 1199.3,
+     "density": 0.684
+    },
+    {
+     "x": 1389.3,
+     "y": 1199.3,
+     "density": 0.651
+    },
+    {
+     "x": 1419.3,
+     "y": 1189.3,
+     "density": 0.647
+    },
+    {
+     "x": 1409.3,
+     "y": 1189.3,
+     "density": 0.644
+    },
+    {
+     "x": 1279.3,
+     "y": 619.3,
+     "density": 0.64
+    },
+    {
+     "x": 619.3,
+     "y": 1199.3,
+     "density": 0.636
+    },
+    {
+     "x": 1409.3,
+     "y": 1199.3,
+     "density": 0.635
+    },
+    {
+     "x": 1399.3,
+     "y": 1199.3,
+     "density": 0.622
+    },
+    {
+     "x": 1389.3,
+     "y": 1189.3,
+     "density": 0.621
+    },
+    {
+     "x": 629.3,
+     "y": 1199.3,
+     "density": 0.608
+    },
+    {
+     "x": 549.3,
+     "y": 1199.3,
+     "density": 0.604
+    },
+    {
+     "x": 529.3,
+     "y": 1199.3,
+     "density": 0.596
+    },
+    {
+     "x": 1299.3,
+     "y": 1059.3,
+     "density": 0.591
+    },
+    {
+     "x": 599.3,
+     "y": 1199.3,
+     "density": 0.589
+    },
+    {
+     "x": 619.3,
+     "y": 1189.3,
+     "density": 0.585
+    }
+   ],
+   "bins_over": 5,
+   "bins": 2640,
+   "lumps": [],
+   "lump_count": 0
+  }
+ },
+ "summary": "place 3/6 flagged: opposite_face_pins=1 fanout_spread=657.9 local_density=0.722"
+}
