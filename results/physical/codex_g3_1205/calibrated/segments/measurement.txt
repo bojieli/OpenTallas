@@ -1,0 +1,24 @@
+7ff670e14882c834d50a396fac8923aaa84f960c4b3b8c4b7f1d26d8ac89507a  legal.odb
+endpoints 182
+14 -230.226 u_bound.u_y_xd_kvpc#_pc_pi_#_#.q# u_bound.u_y_xd_kvpc#_pc_pi_#_#.q#
+29 -158.964 u_bound.u_hsl#.lpc_status# u_bound.u_hsl#.sdo#
+29 -158.49 u_bound.u_hsl#.lpc_status# u_bound.u_hsl#.sfo#
+28 -158.361 u_bound.u_hsl#.lpc_status# u_bound.u_hsl#.soo#
+30 -156.664 u_bound.u_hsl#.lpc_status# u_bound.u_hsl#.sko#
+1 -121.018 u_bound.u_lpad_i_host_host_rst_n.q# u_bound.u_lrg_hsl#_#/q
+2 -89.038 u_bound.u_y_xd_kvpc#_i_next_#_#.q# u_bound.u_y_xd_kvpc#_i_next_#_#.q#
+2 -84.563 u_bound.u_lpad_i_host_hbm_rst_n.q# u_bound.u_lrg_hsl#_#/q
+2 -83.493 u_bound.u_lpad_i_host_hbm_rst_n.q# u_bound.u_prg_kvpc#_#/q
+19 -83.059 cland_fstart_in_i_kvs_emb_px_tep# u_bound.u_cland_i_kvs_emb_px_tep/u_ring.s_d##
+3 -77.192 cland_fstart_in_i_kvpc_Q_N_o_next# u_bound.u_cland_i_kvpc_Q_N_o_next/u_ring.g_wreg.sl#.ch#.u_wen/q
+4 -71.419 cland_fstart_in_i_hsl_Q_N_fo# u_bound.u_cland_i_hsl_Q_N_fo/u_ring.g_wreg.sl#.ch#.u_wen/q
+1 -66.813 u_bound.u_bin_i_kvpc_Q_N_o_prev/q# u_bound.u_y_xd_kvpc#_i_next_#_#.q#
+1 -64.271 u_bound.u_lpad_i_host_hbm_rst_n.q# u_bound.u_prg_kvpc#_f_#/q
+7 -61.216 i_kvpc_Q_N_o_next# u_bound.u_cland_i_kvpc_Q_N_o_next/u_ring.dch#.sd_c#
+1 -60.217 u_bound.u_slg.xe## u_bound.u_kvpc# (rising edge-triggered flip-flop clocked by clk)
+3 -59.014 cland_fstart_in_i_kvs_emb_px_tep# u_bound.u_cland_i_kvs_emb_px_tep/u_ring.g_tag.s_tag##
+2 -54.859 u_bound.u_hsl#.lpc_status# u_bound.u_hsl#.u_slice.u_station.fault_o
+3 -48.29 cland_fstart_in_i_hsl_Q_N_co# u_bound.u_cland_i_hsl_Q_N_co/u_ring.s_d##
+1 -47.339 cland_fstart_in_i_kvs_emb_px_tep# u_bound.u_cland_i_kvs_emb_px_tep/u_ring.ctl_w#
+SPLIT_ARCS 109 CELLS 241
+LEGAL WNS -230.22617238033985

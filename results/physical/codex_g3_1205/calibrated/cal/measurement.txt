@@ -1,0 +1,26 @@
+649c12ec7cf83008c674ee39265cd31bcc3f9c6e57ca0dc3fe4ee1db41aa6ffb  legal.odb
+endpoints 271
+115 -203.639 u_bound.u_cland_i_kvpc_Q_N_o_next/u_ring.g_wreg.sl#.ch#.u_wen/q u_bound.u_cland_i_kvpc_Q_N_o_next/u_ring.dch#.sd_c#
+1 -199.254 u_bound.u_y_xd_kvpc#_i_next_#_#.q# u_bound.u_y_xd_kvpc#_i_next_#_#.q#
+30 -135.191 u_bound.u_cland_i_hsl_Q_N_fo/u_ring.g_wreg.sl#.ch#.u_wen/q u_bound.u_cland_i_hsl_Q_N_fo/u_ring.dch#.sd_c#
+17 -108.995 u_bound.u_hsl#.lpc_status# u_bound.u_hsl#.soo#
+17 -105.633 u_bound.u_hsl#.lpc_status# u_bound.u_hsl#.sko#
+17 -105.021 u_bound.u_hsl#.lpc_status# u_bound.u_hsl#.sdo#
+16 -104.156 u_bound.u_hsl#.lpc_status# u_bound.u_hsl#.sfo#
+15 -101.668 i_kvpc_Q_N_o_next# u_bound.u_cland_i_kvpc_Q_N_o_next/u_ring.dch#.sd_c#
+1 -87.271 u_bound.u_d#_slg_o_pc#.q# u_bound.u_y_xd_kvpc#_f_i_grp_f_#_#.q#
+19 -83.059 cland_fstart_in_i_kvs_emb_px_tep# u_bound.u_cland_i_kvs_emb_px_tep/u_ring.s_d##
+1 -81.661 u_bound.u_lpad_i_host_host_rst_n.q# u_bound.u_lrg_hsl#_#/q
+1 -73.768 u_bound.u_hsl#.lpc_status# u_bound.u_hsl#.u_slice.u_station.fault_o
+1 -67.63 u_bound.u_hsl#.lpc_status# u_bound.u_hsl#.u_slice.u_station.co#
+5 -63.229 cland_fstart_in_i_hsl_Q_N_fo# u_bound.u_cland_i_hsl_Q_N_fo/u_ring.g_wreg.sl#.ch#.u_wen/q
+1 -60.835 u_bound.u_slg.xe## u_bound.u_kvpc# (rising edge-triggered flip-flop clocked by clk)
+3 -59.014 cland_fstart_in_i_kvs_emb_px_tep# u_bound.u_cland_i_kvs_emb_px_tep/u_ring.g_tag.s_tag##
+1 -55.331 u_bound.u_bin_i_kvpc_Q_N_o_prev/q# u_bound.u_y_xd_kvpc#_i_next_#_#.q#
+3 -53.883 cland_fstart_in_i_kvpc_Q_N_o_next# u_bound.u_cland_i_kvpc_Q_N_o_next/u_ring.g_wreg.sl#.ch#.u_wen/q
+1 -50.975 u_bound.u_lpad_i_host_hbm_rst_n.q# u_bound.u_lrg_hsl#_#/q
+1 -49.905 u_bound.u_lpad_i_host_hbm_rst_n.q# u_bound.u_prg_kvpc#_#/q
+3 -48.29 cland_fstart_in_i_hsl_Q_N_co# u_bound.u_cland_i_hsl_Q_N_co/u_ring.s_d##
+1 -47.339 cland_fstart_in_i_kvs_emb_px_tep# u_bound.u_cland_i_kvs_emb_px_tep/u_ring.ctl_w#
+1 -44.562 u_bound.u_hsl#.lpc_status# u_bound.u_hsl#.u_slice.u_station.ao#
+LEGAL WNS -203.63921741419514

@@ -1,0 +1,19 @@
+f29d3d5cb307d87b57eeba863883679fb3040afe24d11c5ca0cd8e724fc68c4d  legal.odb
+endpoints 113
+1 -130.706 u_bound.u_lpad_i_host_host_rst_n.q# u_bound.u_lrg_hsl#_#/q
+21 -115.238 u_bound.u_hsl#.lpc_status# u_bound.u_hsl#.soo#
+22 -112.888 u_bound.u_hsl#.lpc_status# u_bound.u_hsl#.sfo#
+20 -111.688 u_bound.u_hsl#.lpc_status# u_bound.u_hsl#.sdo#
+21 -109.764 u_bound.u_hsl#.lpc_status# u_bound.u_hsl#.sko#
+2 -102.208 u_bound.u_lpad_i_host_hbm_rst_n.q# u_bound.u_lrg_hsl#_#/q
+2 -101.139 u_bound.u_lpad_i_host_hbm_rst_n.q# u_bound.u_prg_kvpc#_#/q
+1 -92.925 u_bound.u_lpad_i_host_hbm_rst_n.q# u_bound.u_prg_kvpc#_f_#/q
+1 -75.464 u_bound.u_slg.xe## u_bound.u_kvpc# (rising edge-triggered flip-flop clocked by clk)
+2 -65.476 u_bound.u_hsl#.lpc_status# u_bound.u_hsl#.u_slice.u_station.fault_o
+1 -64.694 u_bound.u_y_xd_kvpc#_i_next_#_#.q# u_bound.u_y_xd_kvpc#_i_next_#_#.q#
+11 -64.06 i_kvpc_Q_N_o_next# u_bound.u_cland_i_kvpc_Q_N_o_next/u_ring.dch#.sd_c#
+5 -62.924 cland_fstart_in_i_kvs_emb_px_tep# u_bound.u_cland_i_kvs_emb_px_tep/u_ring.s_d##
+1 -51.256 u_bound.u_hsl#.lpc_status# u_bound.u_hsl#.u_slice.u_station.ao#
+2 -44.591 cland_fstart_in_i_hsl_Q_N_co# u_bound.u_cland_i_hsl_Q_N_co/u_ring.s_d##
+UPGRADED 188 DRIVERS
+LEGAL WNS -130.7064461890944

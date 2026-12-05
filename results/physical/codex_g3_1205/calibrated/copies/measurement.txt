@@ -1,0 +1,13 @@
+036aae57f24a1862e1665eefd2a7386b7d4cbd64b0e712bb0e5be8aab9a584d4  legal.odb
+endpoints 27
+2 -2607.96 u_bound.u_bin_i_host_hbm_rst_n/q g#_rep_# (rising edge-triggered flip-flop clocked by clk)
+2 -2393.346 u_bound.u_bin_i_host_host_rst_n/q g#_rep_# (rising edge-triggered flip-flop clocked by clk)
+2 -438.91 u_bound.u_lpad_i_idpc_Q_N_y.q# g#_rep_# (rising edge-triggered flip-flop clocked by clk)
+1 -75.464 u_bound.u_slg.xe## u_bound.u_kvpc# (rising edge-triggered flip-flop clocked by clk)
+1 -64.694 u_bound.u_y_xd_kvpc#_i_next_#_#.q# u_bound.u_y_xd_kvpc#_i_next_#_#.q#
+11 -64.06 i_kvpc_Q_N_o_next# u_bound.u_cland_i_kvpc_Q_N_o_next/u_ring.dch#.sd_c#
+5 -62.924 cland_fstart_in_i_kvs_emb_px_tep# u_bound.u_cland_i_kvs_emb_px_tep/u_ring.s_d##
+1 -56.923 u_bound.u_hsl#.lpc_status# u_bound.u_hsl#.u_slice.u_station.fault_o
+2 -44.591 cland_fstart_in_i_hsl_Q_N_co# u_bound.u_cland_i_hsl_Q_N_co/u_ring.s_d##
+REPLICATED 7 groups
+LEGAL WNS -2607.960524632423

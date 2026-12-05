@@ -1,0 +1,6 @@
+ot-run: epyc9          admits   115 GB (avail 328, reserve 0, fresh 0, peak 276.4, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 166/96 running 44 disk 499 GB
+ot-run: -> epyc9
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/5d91c6065e81 (current; TOOLSTALE reference for the whole run)
+ot-heavy: request 32G is charged 6G (SIMPLE_PEAK: MemAvailable 329 - 48 headroom - 110 expected growth of 44 running [stage peaks 110 GB over 48 build procs] (x0) - 0 unstarted = 171 GB vs expected peak 6 GB of class 'segments/run.sh' (p90 of its completed runs, else the request), admissible 171 GB); the cap stays 32G
+ot-heavy: admitted on renewed-glider as oth-ubuntu-3718678-1796491077 after 2 s
+ot-run: RAN on epyc9 (unit oth-ubuntu-3718678-1796491077): exit 0
