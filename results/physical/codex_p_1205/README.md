@@ -23,7 +23,9 @@ zstd -dc --long=27 --patch-from=sidecar_kvdie_row6_1201.json replay/side.zst > e
 
 | File | Sealed input SHA-256 | Replayed output SHA-256 |
 |---|---|---|
-| Plan | 5974a7f6a57773dd911f1169c9432520e3086d03ce51831f7c45f1ce25f75971 | 2a71df847ddc5c06df9c46e50b46222fe32b715308005af969e735a477258e4d |
+| Plan | 5974a7f6a57773dd911f1169c9432520e3086d03ce51831f7c45f1ce25f75971 | 2a2d425c99f6fa554b258747ff4b4df5be948cbef6852a1f41f30e8486ce680d |
 | Clock sidecar | 4594f1de1aed883d7c9b0688cd5bd27a202aedd912282bcfa3a95feca2f8b0a3 | 24e018e380cb184756bf36cd0394524541c2c6a27b09d10497c9e7b26198f89e |
 
 The plan names the included PV sink-bin file under `/dev/shm/CODEX-P/`. Use a private mount there, or update that one file reference when replaying elsewhere. The transport record and R8 tables depend on the bound design and must accompany a full bind.
+
+The serialized candidate contains the reset-row edits for every selected type. The sidecar-aware infrastructure check enumerated 10,877 pins and 7,704 clock/control edges, with zero errors and a 389.152 µm maximum hop. The reconstructed START tree has 333 stage nets and zero open uses.

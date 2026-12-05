@@ -18,7 +18,9 @@ def derive(plan, path, side, types):
     for tn, t in P.types.items():
         if tn not in types:
             continue
-        ck = t["clock"]
+        # Plan may clone a type to separate coincident clock pins. Use its
+        # geometry for the solve and write the row into the serialized plan.
+        ck = plan["partition_types"][tn]["clock"]
         branches = ck["landing_raw_branches"]
         if any(
             any(c != "origin" and not c.startswith("fstart:") for c in br["consumers"])
@@ -150,7 +152,7 @@ def derive_starts(base, raw, path, types):
     report = {}
     for tn in types:
         old_clock = before_plan.types[tn].get("clock", {})
-        clock = after_plan.types[tn].get("clock", {})
+        clock = raw["partition_types"][tn].get("clock", {})
         refs = []
         for section in ("landing_reader_start", "landing_writer_start"):
             old_branches = old_clock.get(section, {}).get("branches", {})
