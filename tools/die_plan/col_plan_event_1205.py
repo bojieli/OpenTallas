@@ -120,6 +120,7 @@ def gap(t, gap_um):
 GAP_UM = 39.744
 TAP_STEP_UM = 0.54          # 10 sites
 TAP_MAX_UM = 60.0
+TAP_FAR_UM = 160.0          # second pass (COL-PLAN2): h9_r2 clk_t39 is boxed in the 11-um gutter west of u_e13; site 144 um east
 
 
 def resite_covered_taps(plan, plan_path, types):
@@ -127,7 +128,7 @@ def resite_covered_taps(plan, plan_path, types):
     taps.grid_explicit_sites as added_tap_recentre.legal states it) steps away from the core in x, TAP_STEP_UM at a time,
     to the first legal site (col_h10_r0_p1 pv67036687 clk_t82: 46.5 um west of col3_c before the move, 6.8 um after,
     clearance 8.64); a tap with no site along x takes the nearest legal site of a 2.16-um lattice.  Grid taps never move.  -> ({type: [[tap, old xy, new xy]]}, {type: why}): a type with a tap that finds no site
-    within TAP_MAX_UM is returned as failed and the caller puts it back to the abutted form.  (added_tap_recentre --covered-from judges each type with a check that also names other types of the cohort,
+    within TAP_FAR_UM is returned as failed and the caller puts it back to the abutted form.  (added_tap_recentre --covered-from judges each type with a check that also names other types of the cohort,
     so it reports a moved tap as unfixable while any other type is still covered.)"""
     import added_tap_recentre as ATR
     import schema as S
@@ -166,12 +167,16 @@ def _resite(ATR, plan, P, types):
             # away from the nearest col3_c centre
             cx = min((c["origin_um"][0] + c["outline_um"][0] / 2 for c in cols), key=lambda v: abs(v - x0))
             sgn = -1.0 if x0 < cx else 1.0
-            n = int(TAP_MAX_UM / TAP_STEP_UM)
-            cand = [(round(x0 + sgn * k * TAP_STEP_UM, 4), y0) for k in range(1, n + 1)]
-            # then any direction (a tap boxed in along x, col_h10_r1 clk_t52): a 4-step lattice, nearest first
-            m = n // 4
-            ring = sorted((abs(i) + abs(j), i, j) for i in range(-m, m + 1) for j in range(-m, m + 1) if j)
-            cand += [(round(x0 + 4 * i * TAP_STEP_UM, 4), round(y0 + 4 * j * TAP_STEP_UM, 4)) for _d, i, j in ring]
+            cand = []
+            for reach in (TAP_MAX_UM, TAP_FAR_UM):        # the near pass first: its sites stay what a 60-um search finds
+                n = int(reach / TAP_STEP_UM)
+                cand += [(round(x0 + sgn * k * TAP_STEP_UM, 4), y0) for k in range(1, n + 1)]
+                # then any direction (a tap boxed in along x, col_h10_r1 clk_t52): a 4-step lattice, nearest first
+                m = n // 4
+                ring = sorted((abs(i) + abs(j), i, j) for i in range(-m, m + 1) for j in range(-m, m + 1) if j)
+                cand += [(round(x0 + 4 * i * TAP_STEP_UM, 4), round(y0 + 4 * j * TAP_STEP_UM, 4)) for _d, i, j in ring]
+                if reach == TAP_MAX_UM:
+                    cand += [(round(x0 - sgn * k * TAP_STEP_UM, 4), y0) for k in range(1, int(TAP_FAR_UM / TAP_STEP_UM) + 1)]
             for x, y in cand:
                 if ATR.legal(P, tn, x, y, name):
                     ent["xy"] = [x, y]
@@ -179,7 +184,7 @@ def _resite(ATR, plan, P, types):
                     out.setdefault(tn, []).append([name, [x0, y0], [x, y]])
                     break
             else:
-                failed[tn] = f"covered added tap {name} has no legal site within {TAP_MAX_UM:g} um"
+                failed[tn] = f"covered added tap {name} has no legal site within {TAP_FAR_UM:g} um"
                 break
     return out, failed
 

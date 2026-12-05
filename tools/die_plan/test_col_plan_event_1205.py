@@ -151,3 +151,26 @@ def test_tap_search_reads_the_grid_once_per_type_and_restores_it(monkeypatch):
     p["partition_types"] = {"col_a__t1": p["partition_types"]["col_a__t1"]}
     assert E.resite_covered_taps(p, "x.json", ["col_a__t1"]) == ({}, {})
     assert reads == ["col_a__t1"] and S._grid_taps is grid
+
+
+def test_tap_boxed_within_the_near_reach_takes_a_far_site(monkeypatch):
+    """h9_r2 clk_t39: the 11-um gutter has no site within 60 um, the next legal one is 144 um away"""
+    import types as _t
+    S = _t.SimpleNamespace(Plan=lambda raw, path: {"t": raw["partition_types"]["col_a__t1"]})
+
+    class FakeATR:
+        MODES = ("grid+explicit",)
+        _mode = staticmethod(lambda P, tn: "grid+explicit")
+        covered = staticmethod(lambda P, tn: ["clk_t82"])
+        _table = staticmethod(lambda raw, P, tn: raw["partition_types"][tn]["clock"]["added_taps"])
+        legal = staticmethod(lambda P, tn, x, y, name: x >= 839.0 and y == 50.0)
+        S_reset_cache = staticmethod(lambda P: None)
+
+    monkeypatch.setitem(sys.modules, "added_tap_recentre", FakeATR)
+    monkeypatch.setitem(sys.modules, "schema", S)
+    p = plan()
+    E.gap(p["partition_types"]["col_a__t1"], 39.744)
+    mv, failed = E.resite_covered_taps(p, "x.json", ["col_a__t1"])
+    assert failed == {}
+    (name, old, new), = mv["col_a__t1"]
+    assert old == [695.0, 50.0] and 839.0 <= new[0] <= 840.0 and new[1] == 50.0
