@@ -1,0 +1,1 @@
+- 2026-12-05 10:47 PST DONE [KV-INTEG] ot-run oth-ubuntu-1323526-1796496281 on civil-redfish: rc=0 after 189 s, ended 18:47:36, log /srv/opentallas-scratch2/claude/KV-INTEG/out/run5.otrun.log, cmd: --priority die --mem 12 --threads 4 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/KV-INTEG -- /srv/opentallas-scratch2/claude/KV-INTE
