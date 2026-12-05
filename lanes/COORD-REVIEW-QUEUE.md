@@ -66211,3 +66211,4 @@ FAILED [AUTOPILOT 718c4c25bb7c] 2026-12-05 05:47:42 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-05 05:59 PST KIT-WAVE [s81] -> S81 die owner (DIE-S81-92): 1 event(s): col_h9_r0_p5__t1__pv8995e794 queue job bb078f0e3acb CANCELLED -> row CANCELLED (retry col_h9_r0_p5__t1__pv8995e794@3 relaunches)
 - 2026-12-05 06:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel1: the automatic cleanup timer has not completed a pass for ever (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel1
 - 2026-12-05 06:00 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: QC sle_su_l1__cl5ea486db PLACE-GP owner QC-ALLFIX (60 min since queued, epyc13). 
+- 2026-12-05 06:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc2: the automatic cleanup timer has not completed a pass for ever (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on epyc2
