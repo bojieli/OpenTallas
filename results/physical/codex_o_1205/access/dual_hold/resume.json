@@ -1,0 +1,77 @@
+{
+  "start": "grt",
+  "reused_steps": [
+    "synth",
+    "floorplan",
+    "place",
+    "cts"
+  ],
+  "source": {
+    "kit": "/dev/shm/CODEX-O/physical_access/col_h9_r2__t1__clce45cab5__pvdc7d4221",
+    "host": "epyc8"
+  },
+  "source_odb_sha256": "118fcd67492fbc105349afc885fda9aa0fb31533027dd2621169f741977feb0b",
+  "start_odb_sha256": "118fcd67492fbc105349afc885fda9aa0fb31533027dd2621169f741977feb0b",
+  "view_sha256": "860515515fb5acde701198f6c54d61dcce4eb156249052dffb62fbea1dd727f0",
+  "sdc_sha256": "4ce5f381c09ba493d8cfdd88766ec22f9359a24116c57a0594e6e6e4dd924f26",
+  "completed_source_repair": "4b49fa1d9b3b2bc95c3a146911fee2e3835f9fb5109a91e5bc74ea5cde2aa659",
+  "source_grt_log": "/dev/shm/CODEX-O/cts_tradeoff/repair.log",
+  "view_audit": {
+    "M2": {
+      "added_pin_um2": 3.09111,
+      "released_obstruction_um2": 499.724719,
+      "foreign_metal_um2": 0.0,
+      "new_pin_overlap_um2": 0.0
+    },
+    "M3": {
+      "added_pin_um2": 5.6341980000000005,
+      "released_obstruction_um2": 489.17787500000003,
+      "foreign_metal_um2": 0.0,
+      "new_pin_overlap_um2": 0.0
+    },
+    "M4": {
+      "added_pin_um2": 15.034548000000001,
+      "released_obstruction_um2": 578.494897,
+      "foreign_metal_um2": 0.0,
+      "new_pin_overlap_um2": 0.0
+    },
+    "M5": {
+      "added_pin_um2": 8.82672,
+      "released_obstruction_um2": 580.803651,
+      "foreign_metal_um2": 0.0,
+      "new_pin_overlap_um2": 0.0
+    },
+    "M6": {
+      "added_pin_um2": 4.340864000000001,
+      "released_obstruction_um2": 12.788448,
+      "foreign_metal_um2": 0.0,
+      "new_pin_overlap_um2": 0.0
+    },
+    "M7": {
+      "added_pin_um2": 0.527872,
+      "released_obstruction_um2": 726.140997,
+      "foreign_metal_um2": 0.0,
+      "new_pin_overlap_um2": 0.0
+    }
+  },
+  "source_stage": "Legal two-pass physical FF endpoint ECO; TT/FF freshly reloaded before GRT",
+  "fresh_reload_ps": {
+    "tt_MIN": -4.45,
+    "tt_viol_MIN": 2,
+    "tt_MAX": 54.03,
+    "tt_viol_MAX": 0,
+    "ff_MIN": 0.0,
+    "ff_viol_MIN": 0,
+    "ff_MAX": 105.83,
+    "ff_viol_MAX": 0,
+    "native_ff_min": 0.0
+  },
+  "previous_view_sha256": "75a7f2ac7c47b1bf555449f6cb7fceafd0da2f198f09c0f9c683794f2a040b46",
+  "eol_correction": "5 M6 OBS additions, 0 removals, 3 failing pins cleared",
+  "physical_repair_virtual_clock": {
+    "enabled_in": "pregrt FF repair only",
+    "pin_samples": 1495,
+    "measured_ps": 333.820744,
+    "bound_ps": 364.5
+  }
+}

@@ -1,0 +1,13 @@
+ot-run: epyc8          admits   135 GB (avail 353, reserve 0, fresh 0, peak 179, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 204/96 running 53 disk 435 GB 
+ot-run: -> epyc8
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/9bf6df0f3f20 (current; TOOLSTALE reference for the whole run)
+ot-heavy: request 19G is charged 10G (SIMPLE_PEAK: MemAvailable 366 - 48 headroom - 117 expected growth of 53 running [stage peaks 117 GB over 47 build procs] (x0) - 0 unstarted = 201 GB vs expected peak 10 GB of class 'rebind.sh' (p90 of its completed runs, else the request), admissible 201 GB); the cap stays 19G
+ot-heavy: admitted on outgoing-giraffe as oth-ubuntu-3396089-1796510168 after 1 s
+OpenROAD 26Q3-1510-g6cb3f2b704 
+Features included (+) or not (-): +GPU +GUI +Python
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+[INFO ORD-0030] Using 4 thread(s).
+[INFO ODB-0227] LEF file: /view.lef, created 1 library cells
+UPPER_REBOUND 37887 [('u_bound.u_u_e13e.u_view', [656640, 950400], 'MY'), ('u_bound.u_u_e13w.u_view', [8640, 950400], 'R0')]
+ot-run: RAN on epyc8 (unit oth-ubuntu-3396089-1796510168): exit 0

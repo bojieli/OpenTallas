@@ -1,0 +1,414 @@
+{
+  "fast_physical": {
+    "required": true,
+    "exact": "unknown",
+    "no_core_gds": [],
+    "allow_empty": "ot_rom_4096x72_m8|ot_rom_4096x274_m8",
+    "core_exact": {
+      "dsfd_bf_front_roots": {
+        "exact": "unknown",
+        "view_db": null,
+        "core_db": "cf4bae456ed11e9a60a72bbad99d574fb435b4e4b84af1ccfc641ca4417ba568",
+        "why": "view names no source database (no dsfd_bf_front_roots.odb.sha): bound view of dsfd_bf_front_roots is not among the known views (no source-DB digest)"
+      },
+      "dsfd_node_LLd": {
+        "exact": "true",
+        "view_db": "625a3c96038737b9eff28e06d9ddb7ba39ac70e6037bab3cfd699395f92d185b",
+        "core_db": "625a3c96038737b9eff28e06d9ddb7ba39ac70e6037bab3cfd699395f92d185b"
+      },
+      "dsfd_node_LLfd": {
+        "exact": "true",
+        "view_db": "6e611fdfc18b0b2d85410e845e27e1811b00451ae4d9a00584526eeba0966777",
+        "core_db": "6e611fdfc18b0b2d85410e845e27e1811b00451ae4d9a00584526eeba0966777"
+      },
+      "dsfd_node_LLfu": {
+        "exact": "true",
+        "view_db": "8484e2f66fe786054fde7c97eeaaee035812da3709fa167e9a8d35f2227482f6",
+        "core_db": "8484e2f66fe786054fde7c97eeaaee035812da3709fa167e9a8d35f2227482f6"
+      },
+      "dsfd_node_NNfd": {
+        "exact": "true",
+        "view_db": "4bcf0ec3316bb26590502d6e3a7488c3c0241a28d8ffc3756837caf96ea678d8",
+        "core_db": "4bcf0ec3316bb26590502d6e3a7488c3c0241a28d8ffc3756837caf96ea678d8"
+      },
+      "dsfd_node_NNfu": {
+        "exact": "unknown",
+        "view_db": null,
+        "core_db": null,
+        "why": "view names no source database (no dsfd_node_NNfu.odb.sha): bound view of dsfd_node_NNfu is not among the known views (no source-DB digest)"
+      },
+      "dsfd_qbank_N": {
+        "exact": "true",
+        "view_db": "7aed6bb4203d4e39702e3710f650da5c3a0f0711c318c3a3c5638d1234724ede",
+        "core_db": "7aed6bb4203d4e39702e3710f650da5c3a0f0711c318c3a3c5638d1234724ede"
+      },
+      "dsfd_qbank_S": {
+        "exact": "unknown",
+        "view_db": null,
+        "core_db": "9449f1c8154a2d7a29d7b242651aef891deeec036ef640df25edd02baae3848b",
+        "why": "view names no source database (no dsfd_qbank_S.odb.sha): bound view of dsfd_qbank_S is not among the known views (no source-DB digest)"
+      },
+      "ot_s81_bfwing__t1": {
+        "exact": "true",
+        "view_db": "a8fb8653ae304d5dda2b4c2f3e2b622b0938fc49b7b7a994ef134ecd13a46a0a",
+        "core_db": "a8fb8653ae304d5dda2b4c2f3e2b622b0938fc49b7b7a994ef134ecd13a46a0a"
+      },
+      "ot_s81_cfg7_seq": {
+        "exact": "true",
+        "view_db": "470743d7ac3b192213ff5162a7e04d67697337e2b281ec9cb54a3a1b55cb6542",
+        "core_db": "470743d7ac3b192213ff5162a7e04d67697337e2b281ec9cb54a3a1b55cb6542"
+      },
+      "ot_s81_cfg7_seq_bfp": {
+        "exact": "unknown",
+        "view_db": null,
+        "core_db": null,
+        "why": "view names no source database (no ot_s81_cfg7_seq_bfp.odb.sha): bound view of ot_s81_cfg7_seq_bfp is not among the known views (no source-DB digest)"
+      },
+      "ot_s81_sstn_base566": {
+        "exact": "unknown",
+        "view_db": null,
+        "core_db": null,
+        "why": "view names no source database (no ot_s81_sstn_base566.odb.sha): bound view of ot_s81_sstn_base566 is not among the known views (no source-DB digest)"
+      },
+      "ot_s81_sstn_payload536": {
+        "exact": "unknown",
+        "view_db": null,
+        "core_db": null,
+        "why": "view names no source database (no ot_s81_sstn_payload536.odb.sha): bound view of ot_s81_sstn_payload536 is not among the known views (no source-DB digest)"
+      },
+      "ot_v41_bf16_half": {
+        "exact": "unknown",
+        "view_db": null,
+        "core_db": "3f6755b8bc626a24ec5ce3cf7a1c7572dfb9f24160d63e86d5b565c4a9d4aa37",
+        "why": "view names no source database (no ot_v41_bf16_half.odb.sha): bound view of ot_v41_bf16_half is not among the known views (no source-DB digest)"
+      },
+      "ot_v41_bf_col3_c": {
+        "exact": "true",
+        "view_db": "9228721635f516867f592fc7ef8878d56432b5356622d938bca4cf77b62803e3",
+        "core_db": "9228721635f516867f592fc7ef8878d56432b5356622d938bca4cf77b62803e3"
+      },
+      "ot_v41_rom_elem_q_qxpq_w10_gb_he": {
+        "exact": "unknown",
+        "view_db": null,
+        "core_db": null,
+        "why": "view names no source database (no ot_v41_rom_elem_q_qxpq_w10_gb_he.odb.sha): bound view of ot_v41_rom_elem_q_qxpq_w10_gb_he is not among the known views (no source-DB digest)"
+      },
+      "ot_v41_rom_elem_q_qxpq_w10_gb_hw": {
+        "exact": "unknown",
+        "view_db": null,
+        "core_db": null,
+        "why": "view names no source database (no ot_v41_rom_elem_q_qxpq_w10_gb_hw.odb.sha): bound view of ot_v41_rom_elem_q_qxpq_w10_gb_hw is not among the known views (no source-DB digest)"
+      }
+    },
+    "corridor_views": {}
+  },
+  "dual_physical": {
+    "required": true,
+    "exact": "unknown",
+    "no_core_gds": [],
+    "allow_empty": "ot_rom_4096x72_m8|ot_rom_4096x274_m8",
+    "core_exact": {
+      "dsfd_bf_front_roots": {
+        "exact": "unknown",
+        "view_db": null,
+        "core_db": "cf4bae456ed11e9a60a72bbad99d574fb435b4e4b84af1ccfc641ca4417ba568",
+        "why": "view names no source database (no dsfd_bf_front_roots.odb.sha): bound view of dsfd_bf_front_roots is not among the known views (no source-DB digest)"
+      },
+      "dsfd_node_LLd": {
+        "exact": "true",
+        "view_db": "625a3c96038737b9eff28e06d9ddb7ba39ac70e6037bab3cfd699395f92d185b",
+        "core_db": "625a3c96038737b9eff28e06d9ddb7ba39ac70e6037bab3cfd699395f92d185b"
+      },
+      "dsfd_node_LLfd": {
+        "exact": "true",
+        "view_db": "6e611fdfc18b0b2d85410e845e27e1811b00451ae4d9a00584526eeba0966777",
+        "core_db": "6e611fdfc18b0b2d85410e845e27e1811b00451ae4d9a00584526eeba0966777"
+      },
+      "dsfd_node_LLfu": {
+        "exact": "true",
+        "view_db": "8484e2f66fe786054fde7c97eeaaee035812da3709fa167e9a8d35f2227482f6",
+        "core_db": "8484e2f66fe786054fde7c97eeaaee035812da3709fa167e9a8d35f2227482f6"
+      },
+      "dsfd_node_NNfd": {
+        "exact": "true",
+        "view_db": "4bcf0ec3316bb26590502d6e3a7488c3c0241a28d8ffc3756837caf96ea678d8",
+        "core_db": "4bcf0ec3316bb26590502d6e3a7488c3c0241a28d8ffc3756837caf96ea678d8"
+      },
+      "dsfd_node_NNfu": {
+        "exact": "unknown",
+        "view_db": null,
+        "core_db": null,
+        "why": "view names no source database (no dsfd_node_NNfu.odb.sha): bound view of dsfd_node_NNfu is not among the known views (no source-DB digest)"
+      },
+      "dsfd_qbank_N": {
+        "exact": "true",
+        "view_db": "7aed6bb4203d4e39702e3710f650da5c3a0f0711c318c3a3c5638d1234724ede",
+        "core_db": "7aed6bb4203d4e39702e3710f650da5c3a0f0711c318c3a3c5638d1234724ede"
+      },
+      "dsfd_qbank_S": {
+        "exact": "unknown",
+        "view_db": null,
+        "core_db": "9449f1c8154a2d7a29d7b242651aef891deeec036ef640df25edd02baae3848b",
+        "why": "view names no source database (no dsfd_qbank_S.odb.sha): bound view of dsfd_qbank_S is not among the known views (no source-DB digest)"
+      },
+      "ot_s81_bfwing__t1": {
+        "exact": "true",
+        "view_db": "a8fb8653ae304d5dda2b4c2f3e2b622b0938fc49b7b7a994ef134ecd13a46a0a",
+        "core_db": "a8fb8653ae304d5dda2b4c2f3e2b622b0938fc49b7b7a994ef134ecd13a46a0a"
+      },
+      "ot_s81_cfg7_seq": {
+        "exact": "true",
+        "view_db": "470743d7ac3b192213ff5162a7e04d67697337e2b281ec9cb54a3a1b55cb6542",
+        "core_db": "470743d7ac3b192213ff5162a7e04d67697337e2b281ec9cb54a3a1b55cb6542"
+      },
+      "ot_s81_cfg7_seq_bfp": {
+        "exact": "unknown",
+        "view_db": null,
+        "core_db": null,
+        "why": "view names no source database (no ot_s81_cfg7_seq_bfp.odb.sha): bound view of ot_s81_cfg7_seq_bfp is not among the known views (no source-DB digest)"
+      },
+      "ot_s81_sstn_base566": {
+        "exact": "unknown",
+        "view_db": null,
+        "core_db": null,
+        "why": "view names no source database (no ot_s81_sstn_base566.odb.sha): bound view of ot_s81_sstn_base566 is not among the known views (no source-DB digest)"
+      },
+      "ot_s81_sstn_payload536": {
+        "exact": "unknown",
+        "view_db": null,
+        "core_db": null,
+        "why": "view names no source database (no ot_s81_sstn_payload536.odb.sha): bound view of ot_s81_sstn_payload536 is not among the known views (no source-DB digest)"
+      },
+      "ot_v41_bf16_half": {
+        "exact": "unknown",
+        "view_db": null,
+        "core_db": "3f6755b8bc626a24ec5ce3cf7a1c7572dfb9f24160d63e86d5b565c4a9d4aa37",
+        "why": "view names no source database (no ot_v41_bf16_half.odb.sha): bound view of ot_v41_bf16_half is not among the known views (no source-DB digest)"
+      },
+      "ot_v41_bf_col3_c": {
+        "exact": "true",
+        "view_db": "9228721635f516867f592fc7ef8878d56432b5356622d938bca4cf77b62803e3",
+        "core_db": "9228721635f516867f592fc7ef8878d56432b5356622d938bca4cf77b62803e3"
+      },
+      "ot_v41_rom_elem_q_qxpq_w10_gb_he": {
+        "exact": "unknown",
+        "view_db": null,
+        "core_db": null,
+        "why": "view names no source database (no ot_v41_rom_elem_q_qxpq_w10_gb_he.odb.sha): bound view of ot_v41_rom_elem_q_qxpq_w10_gb_he is not among the known views (no source-DB digest)"
+      },
+      "ot_v41_rom_elem_q_qxpq_w10_gb_hw": {
+        "exact": "unknown",
+        "view_db": null,
+        "core_db": null,
+        "why": "view names no source database (no ot_v41_rom_elem_q_qxpq_w10_gb_hw.odb.sha): bound view of ot_v41_rom_elem_q_qxpq_w10_gb_hw is not among the known views (no source-DB digest)"
+      }
+    },
+    "corridor_views": {}
+  },
+  "physical_access": {
+    "required": true,
+    "exact": "unknown",
+    "no_core_gds": [],
+    "allow_empty": "ot_rom_4096x72_m8|ot_rom_4096x274_m8",
+    "core_exact": {
+      "dsfd_bf_front_roots": {
+        "exact": "unknown",
+        "view_db": null,
+        "core_db": "cf4bae456ed11e9a60a72bbad99d574fb435b4e4b84af1ccfc641ca4417ba568",
+        "why": "view names no source database (no dsfd_bf_front_roots.odb.sha): bound view of dsfd_bf_front_roots is not among the known views (no source-DB digest)"
+      },
+      "dsfd_node_LLd": {
+        "exact": "true",
+        "view_db": "625a3c96038737b9eff28e06d9ddb7ba39ac70e6037bab3cfd699395f92d185b",
+        "core_db": "625a3c96038737b9eff28e06d9ddb7ba39ac70e6037bab3cfd699395f92d185b"
+      },
+      "dsfd_node_LLfd": {
+        "exact": "true",
+        "view_db": "6e611fdfc18b0b2d85410e845e27e1811b00451ae4d9a00584526eeba0966777",
+        "core_db": "6e611fdfc18b0b2d85410e845e27e1811b00451ae4d9a00584526eeba0966777"
+      },
+      "dsfd_node_LLfu": {
+        "exact": "true",
+        "view_db": "8484e2f66fe786054fde7c97eeaaee035812da3709fa167e9a8d35f2227482f6",
+        "core_db": "8484e2f66fe786054fde7c97eeaaee035812da3709fa167e9a8d35f2227482f6"
+      },
+      "dsfd_node_NNfd": {
+        "exact": "true",
+        "view_db": "4bcf0ec3316bb26590502d6e3a7488c3c0241a28d8ffc3756837caf96ea678d8",
+        "core_db": "4bcf0ec3316bb26590502d6e3a7488c3c0241a28d8ffc3756837caf96ea678d8"
+      },
+      "dsfd_node_NNfu": {
+        "exact": "unknown",
+        "view_db": null,
+        "core_db": null,
+        "why": "view names no source database (no dsfd_node_NNfu.odb.sha): bound view of dsfd_node_NNfu is not among the known views (no source-DB digest)"
+      },
+      "dsfd_qbank_N": {
+        "exact": "true",
+        "view_db": "7aed6bb4203d4e39702e3710f650da5c3a0f0711c318c3a3c5638d1234724ede",
+        "core_db": "7aed6bb4203d4e39702e3710f650da5c3a0f0711c318c3a3c5638d1234724ede"
+      },
+      "dsfd_qbank_S": {
+        "exact": "unknown",
+        "view_db": null,
+        "core_db": "9449f1c8154a2d7a29d7b242651aef891deeec036ef640df25edd02baae3848b",
+        "why": "view names no source database (no dsfd_qbank_S.odb.sha): bound view of dsfd_qbank_S is not among the known views (no source-DB digest)"
+      },
+      "ot_s81_bfwing__t1": {
+        "exact": "true",
+        "view_db": "a8fb8653ae304d5dda2b4c2f3e2b622b0938fc49b7b7a994ef134ecd13a46a0a",
+        "core_db": "a8fb8653ae304d5dda2b4c2f3e2b622b0938fc49b7b7a994ef134ecd13a46a0a"
+      },
+      "ot_s81_cfg7_seq": {
+        "exact": "true",
+        "view_db": "470743d7ac3b192213ff5162a7e04d67697337e2b281ec9cb54a3a1b55cb6542",
+        "core_db": "470743d7ac3b192213ff5162a7e04d67697337e2b281ec9cb54a3a1b55cb6542"
+      },
+      "ot_s81_cfg7_seq_bfp": {
+        "exact": "unknown",
+        "view_db": null,
+        "core_db": null,
+        "why": "view names no source database (no ot_s81_cfg7_seq_bfp.odb.sha): bound view of ot_s81_cfg7_seq_bfp is not among the known views (no source-DB digest)"
+      },
+      "ot_s81_sstn_base566": {
+        "exact": "unknown",
+        "view_db": null,
+        "core_db": null,
+        "why": "view names no source database (no ot_s81_sstn_base566.odb.sha): bound view of ot_s81_sstn_base566 is not among the known views (no source-DB digest)"
+      },
+      "ot_s81_sstn_payload536": {
+        "exact": "unknown",
+        "view_db": null,
+        "core_db": null,
+        "why": "view names no source database (no ot_s81_sstn_payload536.odb.sha): bound view of ot_s81_sstn_payload536 is not among the known views (no source-DB digest)"
+      },
+      "ot_v41_bf16_half": {
+        "exact": "unknown",
+        "view_db": null,
+        "core_db": "3f6755b8bc626a24ec5ce3cf7a1c7572dfb9f24160d63e86d5b565c4a9d4aa37",
+        "why": "view names no source database (no ot_v41_bf16_half.odb.sha): bound view of ot_v41_bf16_half is not among the known views (no source-DB digest)"
+      },
+      "ot_v41_bf_col3_c": {
+        "exact": "true",
+        "view_db": "9228721635f516867f592fc7ef8878d56432b5356622d938bca4cf77b62803e3",
+        "core_db": "9228721635f516867f592fc7ef8878d56432b5356622d938bca4cf77b62803e3"
+      },
+      "ot_v41_rom_elem_q_qxpq_w10_gb_he": {
+        "exact": "unknown",
+        "view_db": null,
+        "core_db": null,
+        "why": "view names no source database (no ot_v41_rom_elem_q_qxpq_w10_gb_he.odb.sha): bound view of ot_v41_rom_elem_q_qxpq_w10_gb_he is not among the known views (no source-DB digest)"
+      },
+      "ot_v41_rom_elem_q_qxpq_w10_gb_hw": {
+        "exact": "unknown",
+        "view_db": null,
+        "core_db": null,
+        "why": "view names no source database (no ot_v41_rom_elem_q_qxpq_w10_gb_hw.odb.sha): bound view of ot_v41_rom_elem_q_qxpq_w10_gb_hw is not among the known views (no source-DB digest)"
+      }
+    },
+    "corridor_views": {}
+  },
+  "matched": {
+    "required": true,
+    "exact": "unknown",
+    "no_core_gds": [],
+    "allow_empty": "ot_rom_4096x72_m8|ot_rom_4096x274_m8",
+    "core_exact": {
+      "dsfd_bf_front_roots": {
+        "exact": "unknown",
+        "view_db": null,
+        "core_db": "cf4bae456ed11e9a60a72bbad99d574fb435b4e4b84af1ccfc641ca4417ba568",
+        "why": "view names no source database (no dsfd_bf_front_roots.odb.sha): bound view of dsfd_bf_front_roots is not among the known views (no source-DB digest)"
+      },
+      "dsfd_node_LLd": {
+        "exact": "true",
+        "view_db": "625a3c96038737b9eff28e06d9ddb7ba39ac70e6037bab3cfd699395f92d185b",
+        "core_db": "625a3c96038737b9eff28e06d9ddb7ba39ac70e6037bab3cfd699395f92d185b"
+      },
+      "dsfd_node_LLfd": {
+        "exact": "true",
+        "view_db": "6e611fdfc18b0b2d85410e845e27e1811b00451ae4d9a00584526eeba0966777",
+        "core_db": "6e611fdfc18b0b2d85410e845e27e1811b00451ae4d9a00584526eeba0966777"
+      },
+      "dsfd_node_LLfu": {
+        "exact": "true",
+        "view_db": "8484e2f66fe786054fde7c97eeaaee035812da3709fa167e9a8d35f2227482f6",
+        "core_db": "8484e2f66fe786054fde7c97eeaaee035812da3709fa167e9a8d35f2227482f6"
+      },
+      "dsfd_node_NNfd": {
+        "exact": "true",
+        "view_db": "4bcf0ec3316bb26590502d6e3a7488c3c0241a28d8ffc3756837caf96ea678d8",
+        "core_db": "4bcf0ec3316bb26590502d6e3a7488c3c0241a28d8ffc3756837caf96ea678d8"
+      },
+      "dsfd_node_NNfu": {
+        "exact": "unknown",
+        "view_db": null,
+        "core_db": null,
+        "why": "view names no source database (no dsfd_node_NNfu.odb.sha): bound view of dsfd_node_NNfu is not among the known views (no source-DB digest)"
+      },
+      "dsfd_qbank_N": {
+        "exact": "true",
+        "view_db": "7aed6bb4203d4e39702e3710f650da5c3a0f0711c318c3a3c5638d1234724ede",
+        "core_db": "7aed6bb4203d4e39702e3710f650da5c3a0f0711c318c3a3c5638d1234724ede"
+      },
+      "dsfd_qbank_S": {
+        "exact": "unknown",
+        "view_db": null,
+        "core_db": "9449f1c8154a2d7a29d7b242651aef891deeec036ef640df25edd02baae3848b",
+        "why": "view names no source database (no dsfd_qbank_S.odb.sha): bound view of dsfd_qbank_S is not among the known views (no source-DB digest)"
+      },
+      "ot_s81_bfwing__t1": {
+        "exact": "true",
+        "view_db": "a8fb8653ae304d5dda2b4c2f3e2b622b0938fc49b7b7a994ef134ecd13a46a0a",
+        "core_db": "a8fb8653ae304d5dda2b4c2f3e2b622b0938fc49b7b7a994ef134ecd13a46a0a"
+      },
+      "ot_s81_cfg7_seq": {
+        "exact": "true",
+        "view_db": "470743d7ac3b192213ff5162a7e04d67697337e2b281ec9cb54a3a1b55cb6542",
+        "core_db": "470743d7ac3b192213ff5162a7e04d67697337e2b281ec9cb54a3a1b55cb6542"
+      },
+      "ot_s81_cfg7_seq_bfp": {
+        "exact": "unknown",
+        "view_db": null,
+        "core_db": null,
+        "why": "view names no source database (no ot_s81_cfg7_seq_bfp.odb.sha): bound view of ot_s81_cfg7_seq_bfp is not among the known views (no source-DB digest)"
+      },
+      "ot_s81_sstn_base566": {
+        "exact": "unknown",
+        "view_db": null,
+        "core_db": null,
+        "why": "view names no source database (no ot_s81_sstn_base566.odb.sha): bound view of ot_s81_sstn_base566 is not among the known views (no source-DB digest)"
+      },
+      "ot_s81_sstn_payload536": {
+        "exact": "unknown",
+        "view_db": null,
+        "core_db": null,
+        "why": "view names no source database (no ot_s81_sstn_payload536.odb.sha): bound view of ot_s81_sstn_payload536 is not among the known views (no source-DB digest)"
+      },
+      "ot_v41_bf16_half": {
+        "exact": "unknown",
+        "view_db": null,
+        "core_db": "3f6755b8bc626a24ec5ce3cf7a1c7572dfb9f24160d63e86d5b565c4a9d4aa37",
+        "why": "view names no source database (no ot_v41_bf16_half.odb.sha): bound view of ot_v41_bf16_half is not among the known views (no source-DB digest)"
+      },
+      "ot_v41_bf_col3_c": {
+        "exact": "true",
+        "view_db": "9228721635f516867f592fc7ef8878d56432b5356622d938bca4cf77b62803e3",
+        "core_db": "9228721635f516867f592fc7ef8878d56432b5356622d938bca4cf77b62803e3"
+      },
+      "ot_v41_rom_elem_q_qxpq_w10_gb_he": {
+        "exact": "unknown",
+        "view_db": null,
+        "core_db": null,
+        "why": "view names no source database (no ot_v41_rom_elem_q_qxpq_w10_gb_he.odb.sha): bound view of ot_v41_rom_elem_q_qxpq_w10_gb_he is not among the known views (no source-DB digest)"
+      },
+      "ot_v41_rom_elem_q_qxpq_w10_gb_hw": {
+        "exact": "unknown",
+        "view_db": null,
+        "core_db": null,
+        "why": "view names no source database (no ot_v41_rom_elem_q_qxpq_w10_gb_hw.odb.sha): bound view of ot_v41_rom_elem_q_qxpq_w10_gb_hw is not among the known views (no source-DB digest)"
+      }
+    },
+    "corridor_views": {}
+  }
+}
