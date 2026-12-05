@@ -74,3 +74,15 @@ def test_first_affected_family_regenerated_stream():
     assert set(cells["filled"]) == set(first["parent_instances"]) - set(cells["missing"])
     assert json.loads((stream / "run_meta.json").read_bytes())["parent_def_sha256"] == first["parent_def_sha256"]
     assert json.loads((stream / "verdict.json").read_bytes())["verdict"] == "ERROR"
+
+
+def test_placed_replacement_signal_and_supply_geometry():
+    import json
+    from pathlib import Path
+
+    lane = Path(__file__).parent / "replacement-sram" / "retry32"
+    first = json.loads((lane / "initial-pins.json").read_text())
+    fixed = json.loads((lane / "fixed-pins.json").read_text())
+    assert first["signal_rectangles_differ"] == fixed["signal_terms"] == 1651
+    assert fixed["signal_rectangles_differ"] == 0 and not fixed["missing_terms"]
+    assert all(s["expected"] == s["actual"] == 105 and not s["exact"] for s in fixed["supply_shapes"].values())

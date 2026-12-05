@@ -1,0 +1,246 @@
+ot-run: epyc13         admits     0 GB (avail 302, reserve 0, fresh 0, peak 281.3, headroom 0, waiters 3/124 GB, oldest 0.1 h) load 259/96 running 62 disk 103 GB 
+ot-run: -> epyc13 (will queue: admits 0 GB < 32 GB)
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch3/claude/rt-data/d6fb421913ee (current; TOOLSTALE reference for the whole run)
+ot-heavy: request 32G is charged 6G (SIMPLE_PEAK: MemAvailable 300 - 48 headroom - 297 expected growth of 62 running [stage peaks 297 GB over 56 build procs] (x0) - 0 unstarted = -45 GB vs expected peak 6 GB of class 'fixed-route.sh' (p90 of its completed runs, else the request), admissible 0 GB); the cap stays 32G
+ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 300 - 48 headroom - 297 expected growth of 62 running [stage peaks 297 GB over 56 build procs] (x0) - 0 unstarted = -45 GB vs expected peak 6 GB of class 'fixed-route.sh' (p90 of its completed runs, else the request), admissible 0 GB
+ot-heavy: admitted on mighty-parakeet as oth-ubuntu-3875021-1796499605 after 240 s
+OpenROAD 26Q3-1510-g6cb3f2b704 
+Features included (+) or not (-): +GPU +GUI +Python
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+[WARNING ORD-0039] .openroad ignored with -python
+OpenROAD 26Q3-1510-g6cb3f2b704 
+Features included (+) or not (-): +GPU +GUI +Python
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+[WARNING ORD-0039] .openroad ignored with -python
+{'design': 'ot_sram_1r1w_32x546_m1', 'dbu': 1000, 'database': '/lane/fixed.odb', 'placed_instances': 107869, 'missing_terms': [], 'signal_terms': 1651, 'signal_rectangles_differ': 0, 'examples': [], 'supply_shapes': {'VDD': {'expected': 105, 'actual': 105, 'exact': False}, 'VSS': {'expected': 105, 'actual': 105, 'exact': False}}}
+OpenROAD 26Q3-1510-g6cb3f2b704 
+Features included (+) or not (-): +GPU +GUI +Python
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+[WARNING GRT-0300] Timing is not available, setting critical nets percentage to 0.
+[INFO GRT-0020] Min routing layer: M2
+[INFO GRT-0021] Max routing layer: M4
+[INFO GRT-0022] Global adjustment: 0%
+[INFO GRT-0023] Grid origin: (0, 0)
+[INFO GRT-0088] Layer M1      Track-Pitch = 0.0360  line-2-Via Pitch: 0.0360
+[INFO GRT-0088] Layer M2      Track-Pitch = 0.0390  line-2-Via Pitch: 0.0360
+[INFO GRT-0088] Layer M3      Track-Pitch = 0.0360  line-2-Via Pitch: 0.0360
+[INFO GRT-0088] Layer M4      Track-Pitch = 0.0480  line-2-Via Pitch: 0.0480
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[WARNING GRT-0041] Net VSS has wires/vias outside die area.
+[INFO GRT-0003] Macros: 0
+[INFO GRT-0004] Blockages: 54054
+[INFO GRT-0019] Found 0 clock nets.
+[WARNING GRT-0281] Net clk has a large fanout of 18019 terminals.
+[INFO GRT-0001] Minimum degree: 2
+[INFO GRT-0002] Maximum degree: 18019
+
+[INFO GRT-0053] Routing resources analysis:
+          Routing      Original      Derated      Resource
+Layer     Direction    Resources     Resources    Reduction (%)
+---------------------------------------------------------------
+M1         Vertical            0             0          0.00%
+M2         Horizontal     557147        399308          28.33%
+M3         Vertical       663969        492231          25.87%
+M4         Horizontal     345340        243350          29.53%
+---------------------------------------------------------------
+
+[INFO GRT-0101] Running extra iterations to remove congestion.
+[INFO GRT-0102] Start extra iteration 1/50
+[INFO GRT-0102] Start extra iteration 2/50
+[INFO GRT-0102] Start extra iteration 3/50
+[INFO GRT-0102] Start extra iteration 4/50
+[INFO GRT-0102] Start extra iteration 5/50
+[INFO GRT-0102] Start extra iteration 6/50
+[INFO GRT-0102] Start extra iteration 7/50
+[INFO GRT-0102] Start extra iteration 8/50
+[INFO GRT-0102] Start extra iteration 9/50
+[INFO GRT-0102] Start extra iteration 10/50
+[INFO GRT-0102] Start extra iteration 11/50
+[INFO GRT-0102] Start extra iteration 12/50
+[INFO GRT-0102] Start extra iteration 13/50
+[INFO GRT-0102] Start extra iteration 14/50
+[INFO GRT-0102] Start extra iteration 15/50
+[INFO GRT-0102] Start extra iteration 16/50
+[INFO GRT-0102] Start extra iteration 17/50
+[INFO GRT-0102] Start extra iteration 18/50
+[INFO GRT-0102] Start extra iteration 19/50
+[INFO GRT-0102] Start extra iteration 20/50
+[INFO GRT-0102] Start extra iteration 21/50
+[INFO GRT-0102] Start extra iteration 22/50
+[INFO GRT-0102] Start extra iteration 23/50
+[INFO GRT-0102] Start extra iteration 24/50
+[INFO GRT-0102] Start extra iteration 25/50
+[INFO GRT-0102] Start extra iteration 26/50
+[INFO GRT-0102] Start extra iteration 27/50
+[INFO GRT-0102] Start extra iteration 28/50
+[INFO GRT-0102] Start extra iteration 29/50
+[INFO GRT-0102] Start extra iteration 30/50
+[INFO GRT-0102] Start extra iteration 31/50
+[INFO GRT-0102] Start extra iteration 32/50
+[INFO GRT-0102] Start extra iteration 33/50
+[INFO GRT-0102] Start extra iteration 34/50
+[INFO GRT-0102] Start extra iteration 35/50
+[INFO GRT-0102] Start extra iteration 36/50
+[INFO GRT-0102] Start extra iteration 37/50
+[INFO GRT-0102] Start extra iteration 38/50
+[INFO GRT-0102] Start extra iteration 39/50
+[INFO GRT-0102] Start extra iteration 40/50
+[INFO GRT-0102] Start extra iteration 41/50
+[INFO GRT-0102] Start extra iteration 42/50
+[INFO GRT-0102] Start extra iteration 43/50
+[INFO GRT-0102] Start extra iteration 44/50
+[INFO GRT-0102] Start extra iteration 45/50
+[INFO GRT-0102] Start extra iteration 46/50
+[INFO GRT-0102] Start extra iteration 47/50
+[INFO GRT-0102] Start extra iteration 48/50
+[INFO GRT-0102] Start extra iteration 49/50
+[INFO GRT-0102] Start extra iteration 50/50
+[INFO GRT-0197] Via related to pin nodes: 722163
+[INFO GRT-0198] Via related Steiner nodes: 19947
+[INFO GRT-0199] Via filling finished.
+[INFO GRT-0111] Final number of vias: 972534
+[INFO GRT-0112] Final usage 3D: 3898221
+
+[INFO GRT-0096] Final congestion report:
+Layer         Resource        Demand        Usage (%)    Max H / Max V / Total Congestion
+---------------------------------------------------------------------------------------
+M1                   0             0            0.00%             0 /  0 /  0
+M2              399308        345564           86.54%             1 /  0 /  2
+M3              492231        428980           87.15%             0 /  1 / 20
+M4              243350        206075           84.68%             1 /  0 /  1
+---------------------------------------------------------------------------------------
+Total          1134889        980619           86.41%             2 /  1 / 23
+
+[INFO GRT-0018] Total wirelength: 763192 um
+[INFO GRT-0014] Routed nets: 107317
+[WARNING GRT-0704] Try reduce the layer adjustment from 25% to 16%
+[ERROR GRT-0116] Global routing finished with congestion. Check the congestion regions in the DRC Viewer.
+Error: fixed-route.tcl, 3 GRT-0116
+ot-run: RAN on epyc13 (unit oth-ubuntu-3875021-1796499605): exit 1
