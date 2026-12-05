@@ -1,0 +1,21 @@
+{
+  "scope": "post-detail-placement electrical repair with fixed original geometry where dimensions and origins survived; independent calibrated TT, same 833 ps SDC",
+  "baseline_wns_ps": -12879.27,
+  "wns_ps": -8402.09,
+  "tns_ps": -69091688.0,
+  "pre_eco_tns_ps": -56650492.0,
+  "retained_positions": 777038,
+  "reseated_cells": 91908,
+  "inserted_buffers": 81954,
+  "resized": 13264,
+  "changed_cell_mean_displacement_um": 153.509,
+  "changed_cell_max_displacement_um": 387.722,
+  "legalization": "OpenROAD check_placement passed",
+  "unit": "oth-ubuntu-3672233-1796507195",
+  "sha256": {
+    "localized.odb": "2615563bbd1427c5db511524138d7e5c3e861b208abba1476550561882462b4a",
+    "tt.tcl": "d3ffc5fa69e50cbf53ef9c9e38afa429c6e4ab45ce0633293754a4151d56338a",
+    "paths.rpt": "7c1146be75cd95a22335a09c0821704d59555f9c3295c3c3c6809ee30016eb0d",
+    "ends.rpt": "d731ffa04edac7488e928a9f5a05807db500f3cd7b62ee034845c6cce24ef8b7"
+  }
+}
