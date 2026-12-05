@@ -134,15 +134,13 @@ def test_offsets_row_wins_over_a_window_row_of_the_same_type(monkeypatch):
     assert [(r["form"], r["status"]) for r in C.census(raw)] == [("offset", "OK")]
 
 
-def test_tap_split_writes_window_rows_for_appended_taps_same_step(monkeypatch):
-    """TAPOFF-ALL (TAP-GRID-R6): tap_split gives an appended tap of a window-form type its tap_window row in the same step."""
-    import tap_split as TS
-    _grid(monkeypatch)
-    raw = _wraw(set(SITES) - {"clk_t5", "clk_t6"})
-    rows = {"src": ("added_taps", [dict(name="clk_t5", xy=[150.0, 10.0]), dict(name="clk_t6", xy=[250.0, 10.0])])}
-    got = TS.window_rows(raw, None, rows)
-    assert got == {"src": {"clk_t5": 12, "clk_t6": 13}}
-    assert "clk_t5" not in raw["clock"]["tap_window"]["per_port_ps"]["src"]      # the caller writes them (out-plan)
+# RETIRED 12-05 (KV-INTEG, COORD): test_tap_split_writes_window_rows_for_appended_taps_same_step called tap_split.window_rows, added by
+# 7b6367f4a33 (TAPOFF-ALL-PRE) to the old append-and-write tap_split.  85e1698056a (KV-TAPSPLIT) replaced that tool by the jsonpatch row
+# generator (plan / apply / loads): it writes no plan and no clock rows, so apply_rows / window_rows / --out-plan have no successor
+# there.  The same-step rule lives in the row gate now: row_gate calls tap_offset_cover.fill (form "all": offset and window) for row,
+# derive and reach tap types, retap.fill_tapoff does it for re-tapped types, and PRE TAPOFF-MISSING (tap_offset_cover.census) fails a
+# plan that skipped it.  The window rule itself (largest window of the 3 nearest listed taps: clk_t5 12, clk_t6 13) is asserted by
+# test_window_form_census_and_fill above on the same fixture.
 
 
 def test_fill_with_census_reuses_sibling_ports_and_keeps_failed_status(tmp_path, monkeypatch):

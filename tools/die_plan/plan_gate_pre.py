@@ -181,7 +181,7 @@ CABIND-1125 (QC-CA-PRECHK, COORD; C1n-r2 plan a372ae84fa2a vs sidecar 0391a5add8
 TAPOFF-1123 (TAP-GRID-R5, COORD class ruling; KV x10): a type with a plan clock.tap_offset.per_port_ps row (R-CLOCK-7)
   times every tap port at its row; a port with no row silently takes the window [-W, 0].  Every tap of such a type
   (schema.tap_grid, core clk_c* ports aside) must have a row: FAIL TAPOFF-MISSING per type with the missing ports and the fix
-  (tools/die_plan/tap_offset_fill.py fill: the nearest listed tap's row; tap_split writes it in the same step as an append).
+  (tools/die_plan/tap_offset_fill.py fill: the nearest listed tap's row; the row gate runs tap_offset_cover.fill in the same step as an append).
   TAPOFF-ALL (TAP-GRID-R6 11-23): the check is tap_offset_cover.census, so it reads every tap mode (density, grid,
   grid+explicit, explicit) and the window form (clock.tap_window.per_port_ps rows); a type whose tap grid does not solve
   still FAILs on its added taps named without a row (else WARN TAPOFF-UNCHECKED).  Fix: tap_offset_cover.py fill.
