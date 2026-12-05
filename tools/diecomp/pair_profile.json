@@ -16,6 +16,13 @@
   "MU_FRAME_F": 5,
   "MU_LINK_WINDOWS": 1
  },
+ "link": {
+  "phy_macro_lat": 5,
+  "package_epoch_edges": 3,
+  "package_basis": "DECLARED, not measured: the only value the repository states (ot_qwen_d2d_recovery BUMP 3; qkd_d2d_cal_seq EP_SKEW 3 = package bump edges from the KV fwd_epoch output to the compute pin; every link bench). No package timing model or measurement exists (qfd_sigbump_input: zero cycles, no timing claim). A measured value replaces this number; tools/diecomp/pair_link_latency.py then gives CAL_OFS.",
+  "phy_macro_lat_basis": "ot_qkvd_ucie_x64_phy_model LAT 5 (tx_* pin to far rx_* pin, both macro pin registers inside)",
+  "producer": "tools/diecomp/pair_link_latency.py derive --qc-bind QC_BIND --kv-bind KV_BIND: knobs LINK_PHY and CAL_OFS are its outputs on the bound pair, never hand values"
+ },
  "core_splits": "physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126_ace5b3.json",
  "record": "results/rtl/kv_img_mu833_1203_onet",
  "gate_dir": "results/rtl/kv_img_mu833_1025",
