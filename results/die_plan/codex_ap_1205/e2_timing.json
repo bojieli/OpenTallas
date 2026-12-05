@@ -1,0 +1,92 @@
+{
+  "host": "epyc9",
+  "directory": "/srv/opentallas-scratch2/claude/CODEX-AP",
+  "period_ps": 833,
+  "setup_uncertainty_ps": 60,
+  "hold_uncertainty_ps": 25,
+  "driver": "OpenROAD 26Q3-1510-g6cb3f2b704",
+  "signed_core": {
+    "id": "e2c0daeb08bde0ab34862b6ef20f13a90b9c4ad13604b0b6469991cf78801deb",
+    "name": "hc_kv3_head_eighth_e2__216x216",
+    "verdict": "SIGNED",
+    "source": {
+      "commit": "3e7fccd2164499bced1d58a3dc2d6be23bf3fda1",
+      "dirty": false,
+      "source": "git"
+    },
+    "files": {
+      "constraint.sdc": {
+        "bytes": 1528,
+        "sha256": "c5b3663b309f98ec7d5b97cd42fe5aa6f512e22583ef5cdf8d5fade6ea3b9353"
+      },
+      "6_final.def": {
+        "bytes": 170486108,
+        "sha256": "8eca83c1606797f98ab2ca26a4561ad27b8a0c179fa8577ed8e21e6940a3017e"
+      },
+      "6_final.odb": {
+        "bytes": 265515152,
+        "sha256": "2818b490504c3e6fabac8e7aab1491d954f11044042b9783c30bd813afacce38"
+      },
+      "6_final.sdc": {
+        "bytes": 476033,
+        "sha256": "f46d966a6bc648224d04fd702504d230d929ca06a864bc714d590744ffc51a55"
+      },
+      "6_final.spef": {
+        "bytes": 195171488,
+        "sha256": "d5288e5b4d89fb730348be8fb19cb0fb56e4005a6e71277778070fdabb4f1620"
+      }
+    }
+  },
+  "projection": {
+    "instance": "u_head3_e2",
+    "orientation": "N",
+    "origin_nm": [
+      73440,
+      388800
+    ],
+    "segments": {
+      "M5": 1090,
+      "M4": 581
+    },
+    "parent_nets": 1364
+  },
+  "scope": "Parent DEF M4/M5 clock and signal centerlines within the N-oriented e2 outline, split into individual static conductors. Excludes parent via enclosures, patch rectangles, special nets, other metal layers and dynamic switching. No synthetic pin is a timing endpoint.",
+  "evidence": {
+    "timing/segments.py": "3086e740c0604cbdecf38b82aa3c52fac35558cabb335d29d32cc402fd079fa0",
+    "timing/rcx.tcl": "dd988d913fb27778a7248161586dd0b00f3cc1c1c373defde237585077a7cf5b",
+    "timing/signed_sta.tcl": "4beaa3c3e82d5534f4c7a77f4e192949f7bc2bd9a0177a1f004393bbc0c401f6",
+    "timing/signed_ff.tcl": "54cdb05aef8440f2e684e4713d0e8cd1f55e35f9027df80a5c783f2275d1dbf4",
+    "timing/signed.sdc": "c5b3663b309f98ec7d5b97cd42fe5aa6f512e22583ef5cdf8d5fade6ea3b9353",
+    "timing/segments.tsv": "9b8729b58c62058096e1e169d113f283c0708c35ecc3cb77e7518720c4e1ef67",
+    "paired.py": "7c537c6bc9ad907173958b65f458b350ccd66c7bb48bd9d6f9199cdec1dcd4d4",
+    "timing/signed-ff-libs.txt": "25e19a7cc58f66df76675f750e4790894c6e985e29a42fd03aabeef795e180c4",
+    "timing/baseline.spef": "3b7bf39227b49a436e0773f6eff8d1820bfd8eb1f5e99a3fa8434b567e0b398a",
+    "timing/crossings.spef": "0d03ac956016e721c3890bba6d14183cffa311dd5aa46874d2b8801ccb512105",
+    "timing/core.odb": "2818b490504c3e6fabac8e7aab1491d954f11044042b9783c30bd813afacce38",
+    "timing/crossings.odb": "473448022e5afa1ab7cc95dff0f91ea67defc234ff63aa424d76905ed8926021"
+  },
+  "extract_coupling_threshold_ff": 0,
+  "parent_def_sha256": "f2c4d355b07d4cd1a479502d499fce3e2a0932b2c7da8770eb22b50eeadf4dd0",
+  "extracted": {
+    "TT": {
+      "before_ps": 56.78874060376184,
+      "after_ps": 56.56658497564665,
+      "worst_slack_delta_ps": -0.22215562811518907,
+      "unique_endpoints": 31941,
+      "endpoints_degraded_more_than_1ps": 3,
+      "largest_degradation_ps": -2.2623014663183767,
+      "largest_degradation_pin": "u_g_front_1_u_front.g_port.g_ft[2].u_rsd/q[161]$_DFF_P_/D",
+      "newly_negative": 0
+    },
+    "FF": {
+      "before_ps": 0.3773925631536926,
+      "after_ps": 0.3548827912394729,
+      "worst_slack_delta_ps": -0.022509771914219656,
+      "unique_endpoints": 31941,
+      "endpoints_degraded_more_than_1ps": 0,
+      "largest_degradation_ps": -0.9448553088826941,
+      "largest_degradation_pin": "u_g_front_1_u_front.g_port.g_ft[2].u_rsd/q[152]$_DFF_P_/D",
+      "newly_negative": 0
+    }
+  }
+}

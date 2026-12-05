@@ -38,7 +38,8 @@
       ],
       "corridor_lef_sha256": "e4e9b45a8f4ae583bb140b6b0e52fb694cb63d6a1466d92774aa7c772affdd83",
       "empty_cells": [],
-      "pin_shapes_to_drawing": 1898
+      "pin_shapes_to_drawing": 1898,
+      "signed_store_record": "4c5d7539c8eaef532d82d04afd0ec37a2b482cf2a669a4f6aba3eda9faac29b3"
     },
     {
       "master": "kv3_head_eighth_e2",
@@ -73,7 +74,8 @@
       ],
       "corridor_lef_sha256": "2b6c90b189aa00348cb528b3e08fc8d9d585e57e3a15fe2c645e062f0c753230",
       "empty_cells": [],
-      "pin_shapes_to_drawing": 1454
+      "pin_shapes_to_drawing": 1454,
+      "signed_store_record": "e2c0daeb08bde0ab34862b6ef20f13a90b9c4ad13604b0b6469991cf78801deb"
     },
     {
       "master": "kv3_head_eighth_e6",
@@ -108,7 +110,8 @@
       ],
       "corridor_lef_sha256": "47090bc4b0fcc8edda35de2c61e4034ae16d2e96789d0329c46071f9d66c2491",
       "empty_cells": [],
-      "pin_shapes_to_drawing": 1454
+      "pin_shapes_to_drawing": 1454,
+      "signed_store_record": "9884d136b1f7aa73fe29d2b358685bed4e5a63f79e7d0d6accc45615ae3d00f9"
     }
   ],
   "e2_pack_vs_rebuilt": {
