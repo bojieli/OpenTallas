@@ -241,6 +241,23 @@
       "via": 1,
       "patch": 0
     },
-    "routed_parent_signoff": null
+    "routed_parent_signoff": null,
+    "orfs_replay": {
+      "scope": "30-signal fixture, 18 BFP connections, no extracted timing",
+      "target": "do-5_2_route",
+      "metric_file": "5_2_route.json",
+      "detailedroute__route__drc_errors": 0,
+      "retained_wires_before_and_after": {
+        "wire_count": 29,
+        "tokens": 3420,
+        "sha256": "c06d150ff0f40bc156cd68e5609e31eed3fd8bb33cbf20ec8902a58a7009e4f1",
+        "excluded_net": "u_bound_u_u_r0_u_s4_clk_0__ce0_tree"
+      },
+      "original_m5_port_contact": {
+        "wire": 0,
+        "via": 1,
+        "patch": 0
+      }
+    }
   }
 }
