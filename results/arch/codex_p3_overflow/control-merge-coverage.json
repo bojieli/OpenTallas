@@ -1,0 +1,20 @@
+{
+  "parent_cells": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/485bc8164f/items/col_h9_r0_p3__t1__cl8ce97bcb__pv1489a898/gen/col_h9_r0_p3__t1__cl8ce97bcb__pv1489a898/merged_gds_drc/parent_cells.json",
+  "sha256": "894fb21ed44a88609a3932677ab52282ad33c10043dbb0a30563aed4e942ed91",
+  "filled_instances": 16,
+  "empty_by_master": {
+    "ot_v41_bf16_half": 4,
+    "dsfd_node_LLfd": 3,
+    "dsfd_node_NNfu": 4,
+    "ot_s81_sstn_payload536": 3,
+    "ot_v41_rom_elem_q_qxpq_w10_gb_he": 4,
+    "dsfd_node_LLfu": 3,
+    "dsfd_rstg": 2,
+    "dsfd_bf_front_roots": 1,
+    "ot_s81_cfg7_seq_bfp": 1,
+    "ot_rom_4096x72_m8": 35,
+    "ot_v41_rom_elem_q_qxpq_w10_gb_hw": 4,
+    "dsfd_qbank_S": 4
+  },
+  "merged_new_markers": 1624
+}
