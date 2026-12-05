@@ -1,0 +1,5 @@
+ot-run: epyc7          admits    98 GB (avail 388, reserve 0, fresh 0, peak 46.2, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 116/96 running 41 disk 502 GB
+ot-run: -> epyc7
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/5d91c6065e81 (current; TOOLSTALE reference for the whole run)
+ot-heavy: admitted on loved-redfish as oth-ubuntu-1866803-1796489095 after 0 s
+ot-run: RAN on epyc7 (unit oth-ubuntu-1866803-1796489095): exit 0

@@ -1,0 +1,1076 @@
+{
+  "TT": {
+    "endpoints": 7751,
+    "worst_ps": -1143.968872,
+    "classes": [
+      {
+        "start": "u_slg.sel_q##",
+        "end": "u_slg.u_core.u_bcdc#.u_fifo.mem##",
+        "endpoints": 1157,
+        "worst_ps": -600.040771
+      },
+      {
+        "start": "u_hsl#.u_slice.u_static.b#",
+        "end": "u_hsl#.u_slice.u_static.q###",
+        "endpoints": 1094,
+        "worst_ps": -267.710297
+      },
+      {
+        "start": "u_slg.dl##",
+        "end": "u_slg.u_core.u_bcdc#.u_fifo.mem##",
+        "endpoints": 817,
+        "worst_ps": -414.369202
+      },
+      {
+        "start": "u_hsl#.u_slice.u_static.n##",
+        "end": "u_hsl#.u_slice.u_static.pick#",
+        "endpoints": 807,
+        "worst_ps": -501.256256
+      },
+      {
+        "start": "u_bin_i_phy_Q__sN_piN_d#/q#",
+        "end": "u_kvpc#/pc__pi#",
+        "endpoints": 593,
+        "worst_ps": -782.263672
+      },
+      {
+        "start": "u_hsl#.u_slice.u_static.credit#",
+        "end": "u_hsl#.u_slice.u_static.out_data#",
+        "endpoints": 440,
+        "worst_ps": -265.32077
+      },
+      {
+        "start": "u_cland_i_kvpc_Q_N_o_prev/u_ring.dch#.u_dsel/y#",
+        "end": "u_bin_i_kvpc_Q_N_o_prev/q#",
+        "endpoints": 294,
+        "worst_ps": -455.136597
+      },
+      {
+        "start": "u_hsl#.hbm_rn",
+        "end": "u_hsl#.ctrl_es#",
+        "endpoints": 282,
+        "worst_ps": -511.041992
+      },
+      {
+        "start": "u_hsl#.hbm_rn",
+        "end": "u_hsl#.u_slice.u_boot.u_boot.ctrl_es#",
+        "endpoints": 282,
+        "worst_ps": -519.274292
+      },
+      {
+        "start": "u_hsl#.u_slice.u_boot.u_owner.fault",
+        "end": "u_hsl#.u_slice.u_boot.u_boot.ctrl_es#",
+        "endpoints": 282,
+        "worst_ps": -363.402863
+      },
+      {
+        "start": "u_hsl#.u_slice.u_static.r##",
+        "end": "u_hsl#.u_slice.u_static.pick#",
+        "endpoints": 273,
+        "worst_ps": -584.368103
+      },
+      {
+        "start": "u_hsl#.hbm_rn",
+        "end": "u_hsl#.u_slice.u_boot.u_boot.test_er#",
+        "endpoints": 257,
+        "worst_ps": -517.384705
+      },
+      {
+        "start": "u_hsl#.u_slice.u_boot.u_boot.u_test.done",
+        "end": "u_hsl#.u_slice.u_boot.u_boot.test_er#",
+        "endpoints": 257,
+        "worst_ps": -290.305237
+      },
+      {
+        "start": "u_kvpc#/o_next#",
+        "end": "u_kvpc#/i_prev#",
+        "endpoints": 192,
+        "worst_ps": -335.903595
+      },
+      {
+        "start": "u_hsl#.u_slice.u_static.n##",
+        "end": "u_hsl#.u_slice.u_static.q###",
+        "endpoints": 108,
+        "worst_ps": -106.944679
+      },
+      {
+        "start": "u_slg.u_core.u_bcdc#.applied_hbm",
+        "end": "u_slg.u_core.u_bcdc#.sink_data#",
+        "endpoints": 64,
+        "worst_ps": -628.019409
+      },
+      {
+        "start": "u_hsl#.u_slice.u_boot.u_boot.u_test.done",
+        "end": "u_hsl#.u_slice.u_boot.u_boot.ctrl_es#",
+        "endpoints": 48,
+        "worst_ps": -379.423157
+      },
+      {
+        "start": "u_kvpc#_f/o_grp_f#",
+        "end": "u_d#_kvpc#_f_o_grp_f.r##",
+        "endpoints": 39,
+        "worst_ps": -360.901855
+      },
+      {
+        "start": "u_d#_slg_o_pc#.q#",
+        "end": "u_kvpc#_f/i_grp_f#",
+        "endpoints": 33,
+        "worst_ps": -516.682983
+      },
+      {
+        "start": "u_hsl#.hbm_rn",
+        "end": "u_hsl#.sdo#",
+        "endpoints": 32,
+        "worst_ps": -216.977325
+      },
+      {
+        "start": "u_hsl#.hbm_rn",
+        "end": "u_hsl#.sfo#",
+        "endpoints": 32,
+        "worst_ps": -217.303619
+      },
+      {
+        "start": "u_hsl#.u_slice.u_boot.u_boot.fault",
+        "end": "u_hsl#.sdo#",
+        "endpoints": 32,
+        "worst_ps": -352.726624
+      },
+      {
+        "start": "u_hsl#.u_slice.u_boot.u_owner.fault",
+        "end": "u_hsl#.sfo#",
+        "endpoints": 32,
+        "worst_ps": -250.177429
+      },
+      {
+        "start": "u_hsl#.u_slice.u_boot.u_owner.fault",
+        "end": "u_hsl#.soo#",
+        "endpoints": 32,
+        "worst_ps": -467.739502
+      },
+      {
+        "start": "u_hsl#.hbm_rn",
+        "end": "u_hsl#.soo#",
+        "endpoints": 31,
+        "worst_ps": -215.215622
+      },
+      {
+        "start": "u_hsl#.lpc_status#",
+        "end": "u_hsl#.u_slice.u_station.ao#",
+        "endpoints": 30,
+        "worst_ps": -97.365341
+      },
+      {
+        "start": "u_hsl#.lpc_status#",
+        "end": "u_hsl#.u_slice.u_station.co#",
+        "endpoints": 27,
+        "worst_ps": -88.036804
+      },
+      {
+        "start": "u_hsl#.host_rn",
+        "end": "u_hsl#.u_slice.u_static.a#",
+        "endpoints": 26,
+        "worst_ps": -103.730583
+      },
+      {
+        "start": "u_hsl#.lpc_status#",
+        "end": "u_hsl#.sko#",
+        "endpoints": 22,
+        "worst_ps": -93.301254
+      },
+      {
+        "start": "u_lpad_i_idpc_Q_N_y.q#",
+        "end": "u_kvpc#/pc__pc#",
+        "endpoints": 18,
+        "worst_ps": -1143.968872
+      },
+      {
+        "start": "u_cland_i_slg_Q_N_o_ctl/u_ring.dch#.u_dsel/y#",
+        "end": "u_bin_i_slg_Q_N_o_ctl/q#",
+        "endpoints": 10,
+        "worst_ps": -372.14975
+      },
+      {
+        "start": "u_lpad_i_idpc_Q_N_y.q#",
+        "end": "u_hsl#.lpc_status#",
+        "endpoints": 8,
+        "worst_ps": -633.651489
+      },
+      {
+        "start": "u_lpad_i_idpc_Q_N_y.q#",
+        "end": "u_bout_o_idpc_Q_N_y/q#",
+        "endpoints": 7,
+        "worst_ps": -820.806091
+      },
+      {
+        "start": "u_kvpc#/o_grp_c#",
+        "end": "u_d#_kvpc#_o_grp_c.r##",
+        "endpoints": 6,
+        "worst_ps": -225.245163
+      },
+      {
+        "start": "u_hsl#.u_slice.u_boot.u_boot.fault",
+        "end": "u_hsl#.u_slice.u_boot.u_boot.ctrl_es#",
+        "endpoints": 5,
+        "worst_ps": -346.295868
+      },
+      {
+        "start": "u_lpad_i_host_hbm_rst_n.q#",
+        "end": "u_lrg_slg_#/q",
+        "endpoints": 5,
+        "worst_ps": -341.567444
+      },
+      {
+        "start": "u_slg.sel_q##",
+        "end": "u_slg.u_core.u_bcdc#.u_fifo.wr_bin#",
+        "endpoints": 5,
+        "worst_ps": -504.774109
+      },
+      {
+        "start": "u_slg.u_core.u_bcdc#.applied_hbm",
+        "end": "u_slg.u_core.u_bcdc#.sink_addr#",
+        "endpoints": 5,
+        "worst_ps": -327.275085
+      },
+      {
+        "start": "u_bin_i_phy_Q__sN_piN/q#",
+        "end": "u_kvpc#/pc__pi#",
+        "endpoints": 4,
+        "worst_ps": -416.707001
+      },
+      {
+        "start": "u_lpad_i_idpc_Q_N_y.q#",
+        "end": "u_kvpc#/pc__cfg_stack#",
+        "endpoints": 4,
+        "worst_ps": -601.465576
+      },
+      {
+        "start": "u_slg.sel_q##",
+        "end": "u_slg.u_core.u_bcdc#.u_fifo.wr_gray#",
+        "endpoints": 4,
+        "worst_ps": -459.066772
+      },
+      {
+        "start": "u_kvpc#_f/o_grp_f#",
+        "end": "u_d#_kvpc#_f_o_grp_f.q#",
+        "endpoints": 3,
+        "worst_ps": -89.197762
+      },
+      {
+        "start": "u_lpad_i_host_hbm_rst_n.q#",
+        "end": "u_lrg_hsl#_#/q",
+        "endpoints": 3,
+        "worst_ps": -266.756622
+      },
+      {
+        "start": "u_lpad_i_host_hbm_rst_n.q#",
+        "end": "u_prg_kvpc#_#/q",
+        "endpoints": 3,
+        "worst_ps": -293.099548
+      },
+      {
+        "start": "u_lpad_i_host_host_rst_n.q#",
+        "end": "u_lrg_hsl#_#/q",
+        "endpoints": 3,
+        "worst_ps": -220.195633
+      },
+      {
+        "start": "u_hsl#.hbm_rn",
+        "end": "u_hsl#.u_slice.u_boot.u_boot.u_test.es#",
+        "endpoints": 2,
+        "worst_ps": -186.561432
+      },
+      {
+        "start": "u_hsl#.lpc_status#",
+        "end": "u_hsl#.u_slice.u_station.fault_o",
+        "endpoints": 2,
+        "worst_ps": -235.82048
+      },
+      {
+        "start": "u_hsl#.u_slice.u_boot.u_boot.u_test.phase",
+        "end": "u_hsl#.u_slice.u_boot.u_boot.u_test.done",
+        "endpoints": 2,
+        "worst_ps": -863.886047
+      },
+      {
+        "start": "u_hsl#.u_slice.u_boot.u_boot.u_test.phase",
+        "end": "u_hsl#.u_slice.u_boot.u_boot.u_test.ok",
+        "endpoints": 2,
+        "worst_ps": -861.296143
+      },
+      {
+        "start": "u_hsl#.u_slice.u_boot.u_boot.u_test.phase",
+        "end": "u_hsl#.u_slice.u_boot.u_boot.u_test.phase",
+        "endpoints": 2,
+        "worst_ps": -895.287598
+      },
+      {
+        "start": "u_hsl#.u_slice.u_boot.u_boot.u_test.phase",
+        "end": "u_hsl#.u_slice.u_boot.u_boot.u_test.state#",
+        "endpoints": 2,
+        "worst_ps": -863.033508
+      },
+      {
+        "start": "u_hsl#.u_slice.u_boot.u_boot.u_test.timer#",
+        "end": "u_hsl#.u_slice.u_boot.u_boot.u_test.es#",
+        "endpoints": 2,
+        "worst_ps": -60.733307
+      },
+      {
+        "start": "u_hsl#.u_slice.u_static.land_credit",
+        "end": "u_kvpc#/pc__land_er_##",
+        "endpoints": 2,
+        "worst_ps": -189.097076
+      },
+      {
+        "start": "u_lpad_i_host_hbm_rst_n.q#",
+        "end": "u_prg_kvpc#_f_#/q",
+        "endpoints": 2,
+        "worst_ps": -430.128479
+      },
+      {
+        "start": "u_rs_ri_kvpc#_f_rst_n.b#.r#",
+        "end": "u_prg_kvpc#_f_#/q",
+        "endpoints": 2,
+        "worst_ps": -198.364777
+      },
+      {
+        "start": "u_slg.o##",
+        "end": "u_slg.own_q#",
+        "endpoints": 2,
+        "worst_ps": -177.289734
+      },
+      {
+        "start": "u_slg.u_core.u_bcdc#.applied_hbm",
+        "end": "u_slg.u_core.u_bcdc#.u_fifo.rd_bin#",
+        "endpoints": 2,
+        "worst_ps": -347.028839
+      },
+      {
+        "start": "u_d#_slg_o_pc#.q#",
+        "end": "u_kvpc#/i_grp_c#",
+        "endpoints": 1,
+        "worst_ps": -99.348251
+      },
+      {
+        "start": "u_hsl#.bgo",
+        "end": "u_bout_o_hsl_Q_N_bgo/q",
+        "endpoints": 1,
+        "worst_ps": -159.28569
+      },
+      {
+        "start": "u_hsl#.u_slice.u_static.land_fault",
+        "end": "u_kvpc#/pc__land_er_##",
+        "endpoints": 1,
+        "worst_ps": -147.585617
+      },
+      {
+        "start": "u_hsl#.u_slice.u_static.land_valid",
+        "end": "u_kvpc#/pc__land_er#",
+        "endpoints": 1,
+        "worst_ps": -59.302784
+      },
+      {
+        "start": "u_hsl#.u_slice.u_static.r##",
+        "end": "u_hsl#.u_slice.u_static.r##",
+        "endpoints": 1,
+        "worst_ps": -383.695068
+      },
+      {
+        "start": "u_kvpc#/pc__fo#",
+        "end": "u_bout_o_kvpc_Q_N_pc__fo/q",
+        "endpoints": 1,
+        "worst_ps": -127.919342
+      },
+      {
+        "start": "u_slg.own_q#",
+        "end": "u_bout_o_slg_Q_N_o_ctl/q#",
+        "endpoints": 1,
+        "worst_ps": -58.034912
+      },
+      {
+        "start": "u_slg.sel_q##",
+        "end": "u_slg.u_core.u_bcdc#.fault_core",
+        "endpoints": 1,
+        "worst_ps": -297.000427
+      },
+      {
+        "start": "u_slg.sel_q##",
+        "end": "u_slg.u_core.u_bcdc#.sealed_source",
+        "endpoints": 1,
+        "worst_ps": -361.256683
+      },
+      {
+        "start": "u_slg.sel_q##",
+        "end": "u_slg.u_core.u_bcdc#.u_fifo.wr_full",
+        "endpoints": 1,
+        "worst_ps": -560.651733
+      },
+      {
+        "start": "u_slg.u_core.u_bcdc#.applied_hbm",
+        "end": "u_slg.u_core.u_bcdc#.seal_pending",
+        "endpoints": 1,
+        "worst_ps": -337.072693
+      },
+      {
+        "start": "u_slg.u_core.u_bcdc#.applied_hbm",
+        "end": "u_slg.u_core.u_bcdc#.sink_we",
+        "endpoints": 1,
+        "worst_ps": -111.958328
+      },
+      {
+        "start": "u_slg.u_core.u_bcdc#.applied_hbm",
+        "end": "u_slg.u_core.u_bcdc#.u_fifo.rd_empty",
+        "endpoints": 1,
+        "worst_ps": -441.176086
+      },
+      {
+        "start": "u_slg.u_core.u_bcdc#.applied_hbm",
+        "end": "u_slg.u_core.u_bcdc#.u_fifo.rd_gray#",
+        "endpoints": 1,
+        "worst_ps": -363.301392
+      },
+      {
+        "start": "u_slg.u_core.u_drain.fault_core_q#",
+        "end": "u_slg.u_core.u_drain.drained",
+        "endpoints": 1,
+        "worst_ps": -417.919464
+      },
+      {
+        "start": "u_slg.u_core.u_drain.fault_core_q#",
+        "end": "u_slg.u_core.u_drain.fault",
+        "endpoints": 1,
+        "worst_ps": -379.997711
+      },
+      {
+        "start": "u_slg.u_core.u_drain.fault_core_q#",
+        "end": "u_slg.u_core.u_drain.quiet_prev",
+        "endpoints": 1,
+        "worst_ps": -388.264862
+      },
+      {
+        "start": "u_slg.u_core.u_lcal.rc_c#",
+        "end": "u_slg.u_core.u_lcal.d#",
+        "endpoints": 1,
+        "worst_ps": -52.824413
+      },
+      {
+        "start": "u_slg.xe##",
+        "end": "u_kvpc#/x__est__#_##",
+        "endpoints": 1,
+        "worst_ps": -250.264252
+      }
+    ]
+  },
+  "FF": {
+    "endpoints": 1484,
+    "worst_ps": -47.975262,
+    "classes": [
+      {
+        "start": "u_bout_o_kvpc_Q_N_pc__po_d#/q#",
+        "end": "o_kvpc_Q_N_pc__po_d##",
+        "endpoints": 298,
+        "worst_ps": -6.59775
+      },
+      {
+        "start": "u_slg.u_core.u_slg.g_pc#.u_pc.ad_q#",
+        "end": "u_slg.u_core.u_slg.g_pc#.u_pc.u_rows/wd_in#",
+        "endpoints": 285,
+        "worst_ps": -41.326305
+      },
+      {
+        "start": "u_hsl#.u_slice.u_static.out_data#",
+        "end": "u_hsl#.u_slice.u_boot.u_boot.ctrl_es#",
+        "endpoints": 98,
+        "worst_ps": -42.284454
+      },
+      {
+        "start": "u_kvpc#/pc__her#",
+        "end": "u_hsl#.ctrl_er_q#",
+        "endpoints": 77,
+        "worst_ps": -6.733683
+      },
+      {
+        "start": "u_hsl#.u_slice.u_boot.u_boot.ctrl_es#",
+        "end": "u_hsl#.ctrl_es#",
+        "endpoints": 60,
+        "worst_ps": -20.926802
+      },
+      {
+        "start": "u_hsl#.u_slice.u_static.b#",
+        "end": "u_hsl#.u_slice.u_static.q###",
+        "endpoints": 54,
+        "worst_ps": -18.198858
+      },
+      {
+        "start": "u_slg.u_core.u_slg.g_pc#.u_pc.out_data#",
+        "end": "u_slg.u_core.u_slg.g_hop#.u_rsp.u.b#",
+        "endpoints": 43,
+        "worst_ps": -47.975262
+      },
+      {
+        "start": "u_slg.u_core.u_slg.u_rowctl.g_data.idata#",
+        "end": "u_slg.u_core.u_slg.u_rowctl.rsp_data#",
+        "endpoints": 34,
+        "worst_ps": -44.256569
+      },
+      {
+        "start": "u_slg.u##",
+        "end": "u_slg.u##",
+        "endpoints": 33,
+        "worst_ps": -33.410774
+      },
+      {
+        "start": "u_hsl#.u_slice.u_station.fod#",
+        "end": "u_bout_o_hsl_Q_N_fo/q#",
+        "endpoints": 30,
+        "worst_ps": -17.500362
+      },
+      {
+        "start": "u_lpad_i_slg_Q_N_o_ctl.q#",
+        "end": "u_slg.u##",
+        "endpoints": 28,
+        "worst_ps": -32.975304
+      },
+      {
+        "start": "u_slg.u_core.u_slg.g_hop#.u_rsp.u.b#",
+        "end": "u_slg.u_core.u_slg.u_rowctl.g_data.idata#",
+        "endpoints": 28,
+        "worst_ps": -35.114399
+      },
+      {
+        "start": "u_hsl#.u_slice.u_station.fdq#",
+        "end": "u_hsl#.u_slice.u_station.fod#",
+        "endpoints": 27,
+        "worst_ps": -41.587582
+      },
+      {
+        "start": "u_hsl#.u_slice.u_station.fod#",
+        "end": "u_hsl#.u_slice.u_static.b#",
+        "endpoints": 24,
+        "worst_ps": -19.663521
+      },
+      {
+        "start": "u_lpad_i_slg_Q_N_o_dn.q#",
+        "end": "u_slg.q##",
+        "endpoints": 22,
+        "worst_ps": -18.726242
+      },
+      {
+        "start": "u_slg.u_core.u_slg.g_pc#.u_pc.ps_q#",
+        "end": "u_slg.u_core.u_slg.g_pc#.u_pc.u_rows/w_addr_in#",
+        "endpoints": 21,
+        "worst_ps": -20.310003
+      },
+      {
+        "start": "u_lpad_i_slg_Q_N_o_ctl.r##",
+        "end": "u_lpad_i_slg_Q_N_o_ctl.q#",
+        "endpoints": 15,
+        "worst_ps": -33.612988
+      },
+      {
+        "start": "u_d#_kvpc#_f_o_grp_f.q#",
+        "end": "u_slg.u_core.u_slg.g_pc#.u_pc.ad_q#",
+        "endpoints": 14,
+        "worst_ps": -37.455219
+      },
+      {
+        "start": "u_slg.u_core.u_slg.g_pc#.u_pc.gt_q#",
+        "end": "u_slg.u_core.u_slg.g_pc#.u_pc.u_rows/r_addr_in#",
+        "endpoints": 14,
+        "worst_ps": -24.610744
+      },
+      {
+        "start": "u_hsl#.u_slice.u_static.pick#",
+        "end": "u_hsl#.u_slice.u_static.out_data#",
+        "endpoints": 13,
+        "worst_ps": -28.588591
+      },
+      {
+        "start": "u_hsl#.sdi_q#",
+        "end": "u_hsl#.sdo#",
+        "endpoints": 12,
+        "worst_ps": -19.369394
+      },
+      {
+        "start": "u_hsl#.sfi_q#",
+        "end": "u_hsl#.sfo#",
+        "endpoints": 12,
+        "worst_ps": -16.273581
+      },
+      {
+        "start": "u_slg.dl##",
+        "end": "u_slg.dl##",
+        "endpoints": 12,
+        "worst_ps": -44.145119
+      },
+      {
+        "start": "u_slg.q##",
+        "end": "u_slg.r##",
+        "endpoints": 12,
+        "worst_ps": -32.262276
+      },
+      {
+        "start": "u_bin_i_kvs_emb_px_tep/q#",
+        "end": "u_lpad_i_kvs_emb_px_tep.r##",
+        "endpoints": 9,
+        "worst_ps": -15.984575
+      },
+      {
+        "start": "u_lpad_i_kvpc_Q_N_o_next.r##",
+        "end": "u_lpad_i_kvpc_Q_N_o_next.r##",
+        "endpoints": 9,
+        "worst_ps": -43.228756
+      },
+      {
+        "start": "u_hsl#.ski_q#",
+        "end": "u_hsl#.sko#",
+        "endpoints": 8,
+        "worst_ps": -14.348925
+      },
+      {
+        "start": "u_hsl#.soi_q#",
+        "end": "u_hsl#.soo#",
+        "endpoints": 8,
+        "worst_ps": -19.488077
+      },
+      {
+        "start": "u_lpad_i_kvs_emb_px_tok.r##",
+        "end": "u_lpad_i_kvs_emb_px_tok.r##",
+        "endpoints": 8,
+        "worst_ps": -15.811075
+      },
+      {
+        "start": "u_hsl#.u_slice.u_static.a#",
+        "end": "u_hsl#.u_slice.u_static.q###",
+        "endpoints": 7,
+        "worst_ps": -13.227114
+      },
+      {
+        "start": "u_slg.r##",
+        "end": "u_slg.r##",
+        "endpoints": 7,
+        "worst_ps": -38.827953
+      },
+      {
+        "start": "u_slg.u_core.u_lcal.l_epoch#",
+        "end": "u_slg.u_core.u_slg.u_rowctl.g_vreq.aeq#",
+        "endpoints": 7,
+        "worst_ps": -13.174198
+      },
+      {
+        "start": "u_bin_i_hsl_Q_N_ao/q#",
+        "end": "u_lpad_i_hsl_Q_N_ao.r##",
+        "endpoints": 6,
+        "worst_ps": -19.744955
+      },
+      {
+        "start": "u_bin_i_hsl_Q_N_fo/q#",
+        "end": "u_hsl#.u_slice.u_station.fdq#",
+        "endpoints": 6,
+        "worst_ps": -23.016491
+      },
+      {
+        "start": "u_bin_i_kvpc_Q_N_o_next/q#",
+        "end": "u_lpad_i_kvpc_Q_N_o_next.r##",
+        "endpoints": 6,
+        "worst_ps": -41.794777
+      },
+      {
+        "start": "u_bin_i_slg_Q_N_o_ctl/q#",
+        "end": "u_lpad_i_slg_Q_N_o_ctl.r##",
+        "endpoints": 6,
+        "worst_ps": -24.860252
+      },
+      {
+        "start": "u_bout_o_slg_Q_N_o_dn/q#",
+        "end": "o_slg_Q_N_o_dn#",
+        "endpoints": 6,
+        "worst_ps": -4.431067
+      },
+      {
+        "start": "u_d#_kvpc#_f_o_grp_f.r##",
+        "end": "u_d#_kvpc#_f_o_grp_f.q#",
+        "endpoints": 6,
+        "worst_ps": -33.861233
+      },
+      {
+        "start": "u_bin_i_hsl_Q_N_co/q#",
+        "end": "u_lpad_i_hsl_Q_N_co.r##",
+        "endpoints": 5,
+        "worst_ps": -10.765278
+      },
+      {
+        "start": "u_d#_kvpc#_f_o_grp_f.r##",
+        "end": "u_d#_kvpc#_f_o_grp_f.r##",
+        "endpoints": 5,
+        "worst_ps": -32.167755
+      },
+      {
+        "start": "u_lpad_i_slg_Q_N_o_ctl.r##",
+        "end": "u_lpad_i_slg_Q_N_o_ctl.r##",
+        "endpoints": 5,
+        "worst_ps": -31.198446
+      },
+      {
+        "start": "u_bin_i_kvs_emb_px_tok/q#",
+        "end": "u_lpad_i_kvs_emb_px_tok.r##",
+        "endpoints": 4,
+        "worst_ps": -12.410184
+      },
+      {
+        "start": "u_efs#_efault_#.r#",
+        "end": "u_efs#_efault_#.q",
+        "endpoints": 4,
+        "worst_ps": -41.392071
+      },
+      {
+        "start": "u_slg.u_core.u_lcal.ctx_q#",
+        "end": "u_slg.u_core.u_phase.held#",
+        "endpoints": 4,
+        "worst_ps": -15.937668
+      },
+      {
+        "start": "u_slg.u_core.u_lcal.l_layer#",
+        "end": "u_slg.u_core.u_slg.u_rowctl.g_vreq.alq#",
+        "endpoints": 4,
+        "worst_ps": -15.529716
+      },
+      {
+        "start": "u_bout_o_slg_Q_N_o_ctl/q#",
+        "end": "o_slg_Q_N_o_ctl#",
+        "endpoints": 3,
+        "worst_ps": -13.716653
+      },
+      {
+        "start": "u_cland_i_hsl_Q_N_fo/u_ring.dch#.u_dsel/g_srep.sr#.u_sel/di#",
+        "end": "u_cland_i_hsl_Q_N_fo/u_ring.dch#.u_dsel/g_srep.sr#.u_sel/di#",
+        "endpoints": 3,
+        "worst_ps": -19.913931
+      },
+      {
+        "start": "u_hsl#.u_slice.u_station.aq#",
+        "end": "u_hsl#.u_slice.u_station.ao#",
+        "endpoints": 3,
+        "worst_ps": -8.47436
+      },
+      {
+        "start": "u_lpad_i_hsl_Q_N_fo/r##",
+        "end": "u_hsl#.u_slice.u_station.fdq#",
+        "endpoints": 3,
+        "worst_ps": -39.341015
+      },
+      {
+        "start": "u_rrl_#/q",
+        "end": "u_rrl_#/q",
+        "endpoints": 3,
+        "worst_ps": -15.986185
+      },
+      {
+        "start": "u_slg.r##",
+        "end": "u_slg.o_dn#",
+        "endpoints": 3,
+        "worst_ps": -19.122995
+      },
+      {
+        "start": "u_slg.u##",
+        "end": "u_slg.up_q#",
+        "endpoints": 3,
+        "worst_ps": -5.234702
+      },
+      {
+        "start": "u_slg.u_core.u_slg.g_pc#.u_pc.rn",
+        "end": "u_slg.u_core.u_slg.g_pc#.u_pc.get_q",
+        "endpoints": 3,
+        "worst_ps": -3.282624
+      },
+      {
+        "start": "u_slg.u_core.u_slg.g_pc#.u_pc.rn",
+        "end": "u_slg.u_core.u_slg.g_pc#.u_pc.put_q",
+        "endpoints": 3,
+        "worst_ps": -3.274214
+      },
+      {
+        "start": "ri_kvpc#_f_rst_n#",
+        "end": "u_rs_ri_kvpc#_f_rst_n.b#.r#",
+        "endpoints": 2,
+        "worst_ps": -43.542252
+      },
+      {
+        "start": "u_bin_i_hsl_Q_N_sko/q#",
+        "end": "u_lpad_i_hsl_Q_N_sko.r##",
+        "endpoints": 2,
+        "worst_ps": -9.475254
+      },
+      {
+        "start": "u_cland_i_embgw_est/u_ring.dch#.u_dsel/y#",
+        "end": "u_bin_i_embgw_est/q#",
+        "endpoints": 2,
+        "worst_ps": -7.047709
+      },
+      {
+        "start": "u_cland_i_hsl_Q_N_fo/u_ring.dch#.u_dsel/y#",
+        "end": "u_bin_i_hsl_Q_N_fo/q#",
+        "endpoints": 2,
+        "worst_ps": -44.570126
+      },
+      {
+        "start": "u_hsl#.ctrl_er_q#",
+        "end": "u_hsl#.u_slice.u_boot.u_boot.normal_er#",
+        "endpoints": 2,
+        "worst_ps": -4.909101
+      },
+      {
+        "start": "u_hsl#.u_slice.u_boot.u_boot.u_test.es#",
+        "end": "u_hsl#.u_slice.u_boot.u_boot.ctrl_es#",
+        "endpoints": 2,
+        "worst_ps": -19.597101
+      },
+      {
+        "start": "u_lpad_i_kvpc_Q_N_o_next.r##",
+        "end": "u_lpad_i_kvpc_Q_N_o_next.q#",
+        "endpoints": 2,
+        "worst_ps": -32.986267
+      },
+      {
+        "start": "u_lrg_hsl#_#/q",
+        "end": "u_hsl#.hbm_rn",
+        "endpoints": 2,
+        "worst_ps": -21.078709
+      },
+      {
+        "start": "u_rrl_#/q",
+        "end": "rst_o_##",
+        "endpoints": 2,
+        "worst_ps": -6.355416
+      },
+      {
+        "start": "u_slg.o_dn#",
+        "end": "u_slg.dl##",
+        "endpoints": 2,
+        "worst_ps": -13.557086
+      },
+      {
+        "start": "u_slg.u_core.u_bcdc#.u_fifo.mem##",
+        "end": "u_slg.u_core.u_bcdc#.sink_data#",
+        "endpoints": 2,
+        "worst_ps": -8.344478
+      },
+      {
+        "start": "u_slg.u_core.u_lcal.cd_q#",
+        "end": "u_slg.u_core.u_lcal.vp_c#",
+        "endpoints": 2,
+        "worst_ps": -3.856734
+      },
+      {
+        "start": "u_slg.u_core.u_slg.g_hop#.hrn",
+        "end": "u_slg.u_core.u_slg.g_hop#.u_rsp.u.rn",
+        "endpoints": 2,
+        "worst_ps": -9.8902
+      },
+      {
+        "start": "u_slg.u_core.u_slg.g_pc#.u_pc.get_q",
+        "end": "u_slg.u_core.u_slg.g_pc#.u_pc.u_rows/r_ce_in",
+        "endpoints": 2,
+        "worst_ps": -20.589071
+      },
+      {
+        "start": "arst_n",
+        "end": "u_rst_in/q",
+        "endpoints": 1,
+        "worst_ps": -42.198952
+      },
+      {
+        "start": "start_i#",
+        "end": "u_run_in/q",
+        "endpoints": 1,
+        "worst_ps": -42.1623
+      },
+      {
+        "start": "u_bin_i_embgw_est/q#",
+        "end": "u_lpad_i_embgw_est.r##",
+        "endpoints": 1,
+        "worst_ps": -21.199501
+      },
+      {
+        "start": "u_bin_i_hsl_Q_N_fo/q#",
+        "end": "u_lpad_i_hsl_Q_N_fo/r##",
+        "endpoints": 1,
+        "worst_ps": -7.306336
+      },
+      {
+        "start": "u_bin_i_hsl_Q_N_soo/q#",
+        "end": "u_lpad_i_hsl_Q_N_soo.r##",
+        "endpoints": 1,
+        "worst_ps": -0.891939
+      },
+      {
+        "start": "u_bin_i_vport_Q_N_f/q",
+        "end": "u_lpad_i_vport_Q_N_f.q#",
+        "endpoints": 1,
+        "worst_ps": -0.451458
+      },
+      {
+        "start": "u_cland_collect_rst_rl_#/fault_o",
+        "end": "u_cland_collect_rst_rl_#/fault_o",
+        "endpoints": 1,
+        "worst_ps": -1.330852
+      },
+      {
+        "start": "u_cland_i_hsl_Q_N_fo/u_ring.dch#.u_dsel/g_srep.sr#.u_sel/di#",
+        "end": "u_cland_i_hsl_Q_N_fo/u_ring.dch#.u_dsel/y#",
+        "endpoints": 1,
+        "worst_ps": -2.310457
+      },
+      {
+        "start": "u_cland_i_idpc_Q_N_y/u_ring.dch#.u_dsel/y#",
+        "end": "u_bin_i_idpc_Q_N_y/q#",
+        "endpoints": 1,
+        "worst_ps": -3.278211
+      },
+      {
+        "start": "u_cland_writer_start_o_hsl_Q_N_fo_#/q",
+        "end": "u_cland_fstart_o_hsl_Q_N_fo/q",
+        "endpoints": 1,
+        "worst_ps": -24.361832
+      },
+      {
+        "start": "u_hsl#.u_slice.u_static.credit#",
+        "end": "u_hsl#.u_slice.u_static.fault",
+        "endpoints": 1,
+        "worst_ps": -8.647583
+      },
+      {
+        "start": "u_hsl#.u_slice.u_static.er#",
+        "end": "u_hsl#.u_slice.u_static.land_fault",
+        "endpoints": 1,
+        "worst_ps": -2.56073
+      },
+      {
+        "start": "u_hsl#.u_slice.u_station.cq#",
+        "end": "u_hsl#.u_slice.u_station.co#",
+        "endpoints": 1,
+        "worst_ps": -2.634032
+      },
+      {
+        "start": "u_hsl#.u_slice.u_station.fod#",
+        "end": "u_hsl#.u_slice.u_station.fdq#",
+        "endpoints": 1,
+        "worst_ps": -1.131845
+      },
+      {
+        "start": "u_pd#_i_vport_Q_N_vqN_#.r#",
+        "end": "u_pd#_i_vport_Q_N_vqN_#.q",
+        "endpoints": 1,
+        "worst_ps": -1.44508
+      },
+      {
+        "start": "u_rrl_#/q",
+        "end": "u_bin_i_slg_Q_N_o_dn/eq",
+        "endpoints": 1,
+        "worst_ps": -25.723063
+      },
+      {
+        "start": "u_rrl_#/q",
+        "end": "u_cland_collect_rst_rl_#/fault_o",
+        "endpoints": 1,
+        "worst_ps": -0.01231
+      },
+      {
+        "start": "u_rrl_#/q",
+        "end": "u_ft_ft#_o_#/eq",
+        "endpoints": 1,
+        "worst_ps": -0.1939
+      },
+      {
+        "start": "u_slg.o##",
+        "end": "u_slg.own_q#",
+        "endpoints": 1,
+        "worst_ps": -15.358089
+      },
+      {
+        "start": "u_slg.u_core.u_bcdc#.fault_core",
+        "end": "u_slg.o##",
+        "endpoints": 1,
+        "worst_ps": -3.979039
+      },
+      {
+        "start": "u_slg.u_core.u_bcdc#.u_fifo.mem##",
+        "end": "u_slg.u_core.u_bcdc#.sink_addr#",
+        "endpoints": 1,
+        "worst_ps": -11.070784
+      },
+      {
+        "start": "u_slg.u_core.u_cf#.fault",
+        "end": "u_slg.o##",
+        "endpoints": 1,
+        "worst_ps": -1.088324
+      },
+      {
+        "start": "u_slg.u_core.u_fcal.blk_go#",
+        "end": "u_d#_slg_o_pc#.q#",
+        "endpoints": 1,
+        "worst_ps": -31.014191
+      },
+      {
+        "start": "u_slg.u_core.u_lcal.cd_q#",
+        "end": "u_slg.u_core.u_lcal.xu_c#",
+        "endpoints": 1,
+        "worst_ps": -7.285547
+      },
+      {
+        "start": "u_slg.u_core.u_phase.held#",
+        "end": "u_slg.u_core.u_phase.ctx_t_h#",
+        "endpoints": 1,
+        "worst_ps": -20.706881
+      },
+      {
+        "start": "u_slg.u_core.u_phase.rn",
+        "end": "u_slg.u_core.u_phase.held#",
+        "endpoints": 1,
+        "worst_ps": -4.40907
+      },
+      {
+        "start": "u_slg.u_core.u_slg.g_hop#.u_rsp.u.b#",
+        "end": "u_slg.u_core.u_slg.u_rowctl.it#",
+        "endpoints": 1,
+        "worst_ps": -2.273501
+      },
+      {
+        "start": "u_slg.u_core.u_slg.g_pc#.u_pc.put_q",
+        "end": "u_slg.u_core.u_slg.g_pc#.u_pc.u_rows/w_ce_in",
+        "endpoints": 1,
+        "worst_ps": -7.806089
+      },
+      {
+        "start": "u_slg.u_core.u_slg.u_rowctl.ie#",
+        "end": "u_slg.u_core.u_slg.u_rowctl.rsp_epoch#",
+        "endpoints": 1,
+        "worst_ps": -0.046158
+      },
+      {
+        "start": "u_slg.u_core.u_slg.u_rowctl.rn",
+        "end": "u_slg.u_core.u_slg.u_rowctl.g_vreq.mq",
+        "endpoints": 1,
+        "worst_ps": -0.508413
+      },
+      {
+        "start": "u_slg.u_core.u_slg.u_rowctl.rn",
+        "end": "u_slg.u_core.u_slg.u_rowctl.g_vreq.vrq",
+        "endpoints": 1,
+        "worst_ps": -2.468345
+      },
+      {
+        "start": "u_slg.u_core.u_slg.u_rowctl.rn",
+        "end": "u_slg.u_core.u_slg.u_rowctl.rq",
+        "endpoints": 1,
+        "worst_ps": -0.695874
+      },
+      {
+        "start": "u_srl_#/q",
+        "end": "start_o_##",
+        "endpoints": 1,
+        "worst_ps": -5.881712
+      }
+    ]
+  }
+}
