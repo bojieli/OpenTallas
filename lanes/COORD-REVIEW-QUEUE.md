@@ -65889,3 +65889,5 @@ FAILED [AUTOPILOT b2b90a7bfa25] 2026-12-05 04:01:08 PST AUTOPILOT -> KIT-WAVE-3:
   [redirect] FP-CONVERGE-QC -> QC-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-05 04:30 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc2: the automatic cleanup timer has not completed a pass for ever (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on epyc2
 - 2026-12-05 04:30 PST ALERT [RT-RELEASE -> FLEET-OPS-R; cc COORD] qualification of rt 379ed50a11fe could not run 3 times (INFRA, not a commit's fault: candidate copy to epyc2,epyc7,epyc10,epyc13 failed); rt/current stays 25766c0ab5d8. RT/379ed50a11fe.qual.json; `ot-tools-sync requalify 379ed50a11fe` after the fix.
+- 2026-12-05 04:30 PST PLATEAU-REPAIR [SMELL-WATCH -> MDRC-ABSTRACT, QC-DRT-TAIL, QC-INT-R3; cc COORD] 1 kit(s), report-only: ot_s81_bftile__t1 epyc7 oth-ubuntu-223457-1796469994: DRT plateau at 3 violations (5 iterations < 2 % change): DRC-repair / ECO-route candidate
+  [redirect] QC-DRT-TAIL -> QC-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
