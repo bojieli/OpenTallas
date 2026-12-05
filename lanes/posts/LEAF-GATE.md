@@ -1,0 +1,1 @@
+- 2026-12-05 08:30 PST DONE [LEAF-GATE] ot-run oth-ubuntu-2447514-1796488116 on renewed-glider: rc=0 after 125 s, ended 16:30:36, log /srv/opentallas-scratch2/claude/LEAF-GATE/hg_dump.log, cmd: --mem 48 --threads 8 --hosts epyc9 --dir /srv/opentallas-scratch2/claude/LEAF-GATE -- bash /srv/opentallas-scratch2/claude/LEAF-GATE/tool/cl
