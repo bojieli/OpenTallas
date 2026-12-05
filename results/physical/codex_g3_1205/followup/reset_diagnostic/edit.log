@@ -1,0 +1,33 @@
+OpenROAD 26Q3-1510-g6cb3f2b704
+Features included (+) or not (-): +GPU +GUI +Python
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+[INFO ORD-0030] Using 8 thread(s).
+RESET_DATA_LONG_LEGS 73, BUFFERS 356
+[INFO DPL-0006] Core area: 1724405.76 um^2
+[INFO DPL-0007] Movable instances area: 93.43 um^2
+[INFO DPL-0008] Fixed instances area within core: 491262.04 um^2
+[INFO DPL-0009] Utilization: 28.5%
+[INFO DPL-0005] Diamond search max displacement: +/- 21296 sites horizontally, +/- 5633 rows vertically.
+[INFO DPL-1101] Legalizing using diamond search.
+Movements Summary
+---------------------------------------
+Total cells:                     356
+Diamond Move Success:            356 (100.00%)
+Diamond Move Failure:              0
+Rip-up and replace Success:        0 (  0.00% of diamond failures)
+Rip-up and replace Failure:        0
+Total Placement Failures:          0
+---------------------------------------
+[INFO DPL-0500] Runtime: 28.84s
+Placement Analysis
+---------------------------------
+total displacement       1422.0 u
+average displacement        0.0 u
+max displacement          116.1 u
+original HPWL        12826023.0 u
+legalized HPWL       12826157.6 u
+delta HPWL                    0 %
+
+OT_PG_CONNECT g3_reset_data rules=2 protected_rebound=0
+OT_PG_BOUND g3_reset_data pg_terms=994502 open=0
