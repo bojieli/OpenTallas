@@ -155,3 +155,14 @@ def test_wall_never_closes_the_pg_strap_layer(tmp_path):
     # PG pin keeps a wide notch so the strap can reach it
     cov = lambda rs, x, y: any(r[0] <= x < r[2] and r[1] <= y < r[3] for r in rs)  # noqa: E731
     assert not cov(routing["M5"], 8060, 2500) and not cov(routing["M5"], 8400, 2500) and cov(routing["M5"], 7000, 2500)
+
+
+def test_fill_never_grows_wide_next_to_a_signal_pin(tmp_path):
+    # qbank_S case: a hidden 24 nm wire between two face signal pins at 96 nm; growing it to 72 nm leaves 48 nm to each pin, but wide metal needs 72
+    pin = lambda n, a, b: "  PIN %s\n    DIRECTION INPUT ;\n    USE SIGNAL ;\n    PORT\n      LAYER M5 ;\n        RECT %s 0 %s 0.2 ;\n    END\n  END %s\n" % (n, a, b, n)
+    head = "VERSION 5.8 ;\nMACRO core\n  CLASS BLOCK ;\n  SIZE 10 BY 5 ;\n" + pin("a", 2.544, 2.568) + pin("b", 2.736, 2.76) + "  OBS\n"
+    lef = _w(tmp_path, "p.lef", head)
+    ex = _w(tmp_path, "e.lef", head + "    LAYER M5 ;\n      RECT 2.64 0 2.664 0.2 ;\n")
+    new, _ = G.planar_fill(lef, ex, ("M5",))
+    near = [r for r in new["M5"] if r[1] < 200]
+    assert near and min(r[0] for r in near) == 2640 and max(r[2] for r in near) == 2664

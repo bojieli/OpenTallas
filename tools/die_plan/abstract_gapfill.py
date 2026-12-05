@@ -81,6 +81,9 @@ def _grow(rs, g, W, H):
     return [(max(0, a - g), max(0, b - g), min(W, c + g), min(H, d + g)) for a, b, c, d in rs]
 
 
+WIDE_SPC_NM = 72                                                   # tech SPACINGTABLE: a shape >= 25 nm wide needs 72 nm (M4..M7)
+
+
 def planar_fill(lef, exact, layers=DEFAULT_LAYERS, grow=None):
     """-> ({layer: [nm rect] new OBS}, {layer: stats}); the gap = exact metal not in view OBS+PIN, grown, minus signal pins"""
     W, H, bo, bp = AE.layer_rects(lef)
@@ -94,7 +97,10 @@ def planar_fill(lef, exact, layers=DEFAULT_LAYERS, grow=None):
         miss = K.union_minus(metal, have)
         g = GROW_NM[L] if grow is None else int(round(grow * 1000))
         grown = K.union_minus(_grow(miss, g, Wn, Hn), []) if miss else []
-        fill = K.union_minus(grown, sig.get(L, [])) if grown else []
+        # within WIDE_SPC_NM of a signal pin only the exact gap is emitted: grown shapes there merge wider than 24 nm and then need 72 nm
+        # to the pin (MDRC-PROOF 12-05: 356 permanent M5 Metal Spacing markers on dsfd_qbank_S)
+        far = K.union_minus(grown, _grow(sig.get(L, []), WIDE_SPC_NM, Wn, Hn)) if grown else []
+        fill = K.union_minus(miss + far, sig.get(L, [])) if miss else []
         # growth never re-opens anything: the result is only ever ADDED to OBS
         new[L] = fill
         st[L] = dict(gap_rects=len(miss), gap_um2=round(K._area(miss), 6), fill_rects=len(fill), fill_um2=round(K._area(fill), 6))
