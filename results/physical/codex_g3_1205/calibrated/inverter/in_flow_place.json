@@ -1,0 +1,14 @@
+{
+ "wns": -41.71,
+ "start": "u_bound.u_hsl0.lpc_status[0]$_DFF_P_",
+ "end": "u_bound.u_hsl2.u_slice.u_station.fault_o$_DFF_PN0_",
+ "hop_um": 245.9,
+ "path_um": 966.7,
+ "span_um": 680.4,
+ "stages": 19,
+ "recovery_wns": 133.47,
+ "recovery_start": "u_bound.u_hsl1.host_rn$_DFF_P_",
+ "recovery_end": "u_bound.u_hsl1.u_slice.u_station.cq[17]$_DFF_PN0_",
+ "stop_ps": -300.0,
+ "stopped": false
+}
