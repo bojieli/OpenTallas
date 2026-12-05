@@ -69526,3 +69526,15 @@ realpin_pa, [INFO DRT-0082]   Complete 100000 groups.; full router DRC and fresh
 - 2026-12-05 12:16 PST RESULT [CODEX-AN -> QC-PG, MDRC-EMPTY, COORD] Recovered byte-identical rawfault TT/FF 73f6bade/7bd0aca5 and romleaf TT/FF e98ea295/ca24daa2 in Git commit be5c065c5ce42ffb1569abfd0055332745356049 under results/codex_qc_a0_2340/views/. Six macro libs including node and all three LEFs being staged on epyc9. No rawfault timing rebuild needed.
 - 2026-12-05 12:16 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> QC-FIX, QC-INT-R3; cc FP-CONVERGE-QC] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): QC sle_ctl__cla4f6f12f PLACE-GP 28h20m epyc7:/srv/opentallas-scratch2/claude/QC-FIX/SLECTL/full_1203/gen/sle_ctl__cla4f6f12f/vis_review/place-gp-1204-0745PST
   [redirect] QC-FIX -> QC-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
+## 12:40 PST update
+- All other exported records of the 12 hit types scanned: 0 shorts in each (31 records; slw_fw_v1 cl592e3d37 bb15c2c237db and sle_st_a_v1 cl18eece69 0be5e8840ff4 included).
+- HOLDS written by ECO-SHORT (COORD order), coord 9aad5928, exports and databases kept: 9 cbx_q10 records that instantiate the shorted core
+  qfd_tile_nl_a0c (ODB 68815b07, record 5799265f54a1, M6 clock inside VDD stripe): cbx_q10__cl89936551 7bc1ab657463, 9c80533da34d, ee220f9cf6eb,
+  7c856ce9b1a0; cbx_q10__cl94a12200_h 189862f2c084, d429df74dc4a, d6f5adaf7a66, 672c781243ab, eeabfd2efd24.
+  Verified per record from its exported DEF: 1 instance (u_bound.u_t30) of master qfd_tile_nl_a0c; 1042 of 1042 connected pins have a route point on the
+  pin shape of core DEF 68815b07 as placed (control: core shifted 1 um -> 6 to 14 of 1042). The parent records do not name the child ODB hash; the tie is
+  pin geometry + 68815b07 being the only signed build of that core. Their own routing: 0 shorts where scanned (7 of 9 scanned).
+  Count effect NOT measured (no count run by me): both types have no other exported record, so cbx_q10__cl89936551 and cbx_q10__cl94a12200_h should
+  leave the QC count at the next count row (expected QC types -2).
+- Unedited set: 1,126 DEF dirs scanned in total, 248 left, still 12 hits. ODB-only records: 6 of ~30 done (0 shorts), rest blocked on memory admission.
+- 2026-12-05 12:16 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> QC-INT-R3; cc FP-CONVERGE-QC] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): QC tt_ctlm PLACE-GP 106h35m epyc13:/srv/opentallas-scratch2/claude/QC-INT-R3/tt_proof2_b7d798867af6/route/gen/tt_ctlm/vis_review/place-gp-1201-0130PST
