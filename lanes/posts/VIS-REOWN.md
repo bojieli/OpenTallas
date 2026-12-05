@@ -11691,3 +11691,6 @@
   [redirect] TOOL-STAGEBAL -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-04 16:20 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> TOOL-WIREPIPE, COORD; cc FP-CONVERGE-KV] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): KV kv3_pv_v4 PLACE-GP 136h05m epyc9:/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-D28/items/kv3_pv_v4/attempt_2/gen/kv3_pv_v4/vis_review/place-gp-1129-0000PST
   [redirect] TOOL-WIREPIPE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-04 16:20 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: KV kv3_hg_v1 PLACE-GP owner KV-ALLFIX (65 min since queued, intel2); QC cbx_q10__cl94a12200_h PLACE-GP owner kw43-wave-1109n (65 min since queued, epyc13). 
+- 2026-12-04 16:20 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> TOOLCRASH, COORD; cc FP-CONVERGE-QC] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): QC cbf_q01 PLACE-GP 89h05m epyc13:/srv/opentallas-scratch2/claude/TOOLCRASH/cbf_q01_nopath/gen/cbf_q01/vis_review/place-gp-1130-2300PST
+  [redirect] TOOLCRASH -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
