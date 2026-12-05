@@ -1,0 +1,18 @@
+ot-run: epyc7          admits    89 GB (avail 371, reserve 0, fresh 0, peak 216.4, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 131/96 running 45 disk 501 GB 
+ot-run: -> epyc7
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/5d91c6065e81 (current; TOOLSTALE reference for the whole run)
+ot-heavy: admitted on loved-redfish as oth-ubuntu-2049459-1796489277 after 1 s
+checked=1022 mismatches=0 all_ready=665 t12_fault=205 epochs_ft0_ft2_ft5_eN=453,492,451,455
+/srv/opentallas-scratch3/claude/CODEX-C/repo/results/physical/codex_c_1205/landing/tb.sv:74: $finish called at 10245250 (1ps)
+pilot mutant rejected: checked=1022 mismatches=1022 all_ready=665 t12_fault=205 epochs_ft0_ft2_ft5_eN=453,492,451,455
+short mutant rejected: checked=1022 mismatches=909 all_ready=665 t12_fault=205 epochs_ft0_ft2_ft5_eN=453,492,451,455
+start mutant rejected: checked=1022 mismatches=907 all_ready=665 t12_fault=205 epochs_ft0_ft2_ft5_eN=453,492,451,455
+7d8b4da0ec7d14a7c30e0bcbf7e22a609bb87f5a6d8d7fede0b2de74d86adc10  /srv/opentallas-scratch2/claude/KV-GRID/seed/bind/rtl/kv3_hgi_part.sv
+7e513d101c0804b5d4573c94d497a643fda2ddb8300ec66d48c4e66157d32531  /srv/opentallas-scratch2/claude/KV-GRID/seed/bind/rtl/bind_cells.sv
+80f7e8c310b37cc8f1a70355d6be61b8e92399c29c7b633d3560837b709e750a  ot_dp_clk_landing.sv
+cee9f381b5d8acf981fc1061c00bfaef48b01f52288009d4d1dc9162229ac252  ot_dp_clk_landing_ca.sv
+861e2ca8f615ee41f384f114245a344048c1cc7a4402d31ae67b4a6ffd5485dc  ot_meso_fifo.sv
+1ff9ca715af139b60d36a6c225b9f6d0f3c0ef9433fe3f97ae8edf5f3bf22474  oracle.sv
+f423170835c66a5fc1ec9f54f9e5db4a94189a76f422704300438dd75abdfdb5  /srv/opentallas-scratch3/claude/CODEX-C/repo/results/physical/codex_c_1205/landing/tb.sv
+fd97ae6162a682003ba4ae1ad7a490709b27a969876e29d0bc530b936b563985  /srv/opentallas-scratch3/claude/CODEX-C/repo/results/physical/codex_c_1205/landing/kv3_hgi_soft_landing.sv
+ot-run: RAN on epyc7 (unit oth-ubuntu-2049459-1796489277): exit 0
