@@ -1,0 +1,1 @@
+- 2026-12-05 08:53 PST DONE [CODEX-H2] ot-run oth-ubuntu-152023-1796489323 on mighty-parakeet: rc=0 after 290 s, ended 16:53:29, log /srv/opentallas-scratch2/claude/CODEX-H2/arm1/scratch2-admission.log, cmd: --hosts epyc13 --mem 48 --threads 4 --dir /srv/opentallas-scratch2/claude/CODEX-H2/arm1 -- bash /srv/opentallas-scratch2/claude/CODEX-H2/arm
