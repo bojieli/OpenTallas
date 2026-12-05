@@ -1,0 +1,14 @@
+{
+ "wns": -34.39,
+ "start": "i_kvpc_Q_N_o_next[299]",
+ "end": "u_bound.u_cland_i_kvpc_Q_N_o_next/u_ring.dch[4].sd_c[107]$_DFFE_NP_",
+ "hop_um": 192.3,
+ "path_um": 432.9,
+ "span_um": 432.3,
+ "stages": 8,
+ "recovery_wns": 133.47,
+ "recovery_start": "u_bound.u_hsl1.host_rn$_DFF_P_",
+ "recovery_end": "u_bound.u_hsl1.u_slice.u_station.cq[17]$_DFF_PN0_",
+ "stop_ps": -300.0,
+ "stopped": false
+}
