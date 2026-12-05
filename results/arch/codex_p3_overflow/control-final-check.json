@@ -1,0 +1,20 @@
+{
+  "row": "pv1489a898",
+  "router_drc": 0,
+  "fresh_final_odb_drc": 1750,
+  "classes": {
+    "Metal Spacing": 233,
+    "Lef58EolKeepOut": 1022,
+    "Lef58SpacingEndOfLine": 176,
+    "Corner Spacing": 258,
+    "Min Width": 60,
+    "Short": 1
+  },
+  "fresh_report_sha256": "1a292971e61f1e257bc241cffca891fc48057007ef2af6ccaf40dc1c1959cb76",
+  "host": "epyc8",
+  "unit": "oth-ubuntu-2780244-1796489494",
+  "fresh_report": "/dev/shm/CODEX-X/control/final.rpt",
+  "tt_setup_ps": -19.03,
+  "internal_ff_hold_ps": -63.01,
+  "merged_drc": 1624
+}
