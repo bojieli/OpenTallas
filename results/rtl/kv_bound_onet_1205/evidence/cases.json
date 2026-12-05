@@ -1,0 +1,345 @@
+{
+  "matched": {
+    "unit": "ot-run: RAN on epyc7 (unit oth-ubuntu-3030229-1796501256): exit 0",
+    "source_sha": "cd1a4a28dc349e558bf8b7d8937b2799b35fd467",
+    "raw_log_sha256": "2fb3c0d09ada863f6d1fa1dfee8aa02c3140f07319032545a09725cd8202173c",
+    "manifest_sha256": "6f2fb7966fa390041cbfbbec779eec0a6d50984d592dd2caa047e35798fcf024",
+    "simulated_edges": 2941390,
+    "record_audit": "PASS",
+    "bench": "PASS",
+    "audit_findings": [],
+    "user0_served": 360,
+    "user0_expected": 360,
+    "fillers": {
+      "1": [
+        0,
+        72
+      ],
+      "2": [
+        0,
+        72
+      ],
+      "3": [
+        0,
+        72
+      ]
+    },
+    "link": {
+      "present": true,
+      "ok": true,
+      "why": [],
+      "c_sent": 13714,
+      "k_sent": 12707,
+      "c_got": 12707,
+      "k_got": 13714,
+      "c_chk": 12707,
+      "k_chk": 13343,
+      "c_bad": 0,
+      "k_bad": 0,
+      "c_inflight": 0,
+      "k_inflight": 20,
+      "k_status": 371,
+      "epb": 13,
+      "frames_per_token": {
+        "C": 1371,
+        "K": 1263
+      },
+      "txdp_c": "15011213",
+      "txdp_k": "039ba2ae",
+      "kv_minus_compute_master_cal_start": [
+        [
+          -10,
+          12
+        ]
+      ],
+      "master_faults": [],
+      "first_mismatch": []
+    }
+  },
+  "old-kv": {
+    "unit": "ot-run: RAN on epyc7 (unit oth-ubuntu-3029789-1796501256): exit 0",
+    "source_sha": "cd1a4a28dc349e558bf8b7d8937b2799b35fd467",
+    "raw_log_sha256": "677c77de3fca3d9212cbd2b91ae643bf9c33e9e6fa420c4471f2d4f3758392d1",
+    "manifest_sha256": "b97ba5972d8bdaf16d0bd3ebcc317bef15dfee1c37e5ea0b794c426a657db842",
+    "simulated_edges": 12000,
+    "record_audit": "INVALID-OVERRIDE",
+    "bench": "FAIL",
+    "audit_findings": [
+      "KV profile ROM words differ from the pair record at addresses [42, 43]",
+      "KV target 11 boot words differ from the compute pair record"
+    ],
+    "user0_served": 0,
+    "user0_expected": 360,
+    "fillers": {
+      "1": [
+        0,
+        72
+      ],
+      "2": [
+        0,
+        72
+      ],
+      "3": [
+        0,
+        72
+      ]
+    },
+    "link": {
+      "present": true,
+      "ok": false,
+      "why": [
+        "D2D master fault",
+        "consumer mismatch",
+        "compute frames lost",
+        "fewer than 10 token runs of frames"
+      ],
+      "c_sent": 3,
+      "k_sent": 2,
+      "c_got": 2,
+      "k_got": 0,
+      "c_chk": 2,
+      "k_chk": 0,
+      "c_bad": 2,
+      "k_bad": 1,
+      "c_inflight": 0,
+      "k_inflight": 0,
+      "k_status": 0,
+      "epb": 13,
+      "frames_per_token": {
+        "C": 1371,
+        "K": 1263
+      },
+      "txdp_c": "15011213",
+      "txdp_k": "039ba2ae",
+      "kv_minus_compute_master_cal_start": [
+        [
+          -10,
+          1
+        ]
+      ],
+      "master_faults": [
+        [
+          5359,
+          "K",
+          "fault",
+          "0",
+          "abort",
+          "1",
+          "endf",
+          "0",
+          "cause",
+          "00000100"
+        ],
+        [
+          5549,
+          "C",
+          "fault",
+          "0",
+          "abort",
+          "1",
+          "endf",
+          "0",
+          "cause",
+          "00000100"
+        ]
+      ],
+      "first_mismatch": [
+        [
+          5360,
+          "1300000000"
+        ]
+      ]
+    }
+  },
+  "old-compute": {
+    "unit": "ot-run: RAN on epyc7 (unit oth-ubuntu-3030107-1796501256): exit 0",
+    "source_sha": "cd1a4a28dc349e558bf8b7d8937b2799b35fd467",
+    "raw_log_sha256": "399b4212cf9f9793df820b48050c27d568aff485791609062fa8b3ed98bbf748",
+    "manifest_sha256": "de93fea5303b7616854244b224cf54a1dd7f89c40887b419616b44ac7e617937",
+    "simulated_edges": 12000,
+    "record_audit": "INVALID-OVERRIDE",
+    "bench": "FAIL",
+    "audit_findings": [
+      "KV profile ROM words differ from the pair record at addresses [42, 43]",
+      "KV target 11 boot words differ from the compute pair record"
+    ],
+    "user0_served": 0,
+    "user0_expected": 360,
+    "fillers": {
+      "1": [
+        0,
+        72
+      ],
+      "2": [
+        0,
+        72
+      ],
+      "3": [
+        0,
+        72
+      ]
+    },
+    "link": {
+      "present": true,
+      "ok": false,
+      "why": [
+        "D2D master fault",
+        "consumer mismatch",
+        "KV frames lost",
+        "fewer than 10 token runs of frames"
+      ],
+      "c_sent": 0,
+      "k_sent": 2,
+      "c_got": 0,
+      "k_got": 0,
+      "c_chk": 0,
+      "k_chk": 0,
+      "c_bad": 2,
+      "k_bad": 1,
+      "c_inflight": 0,
+      "k_inflight": 0,
+      "k_status": 0,
+      "epb": 13,
+      "frames_per_token": {
+        "C": 1371,
+        "K": 1263
+      },
+      "txdp_c": "15011213",
+      "txdp_k": "039ba2ae",
+      "kv_minus_compute_master_cal_start": [
+        [
+          -10,
+          1
+        ]
+      ],
+      "master_faults": [
+        [
+          4262,
+          "C",
+          "fault",
+          "0",
+          "abort",
+          "1",
+          "endf",
+          "0",
+          "cause",
+          "00001000"
+        ],
+        [
+          5363,
+          "K",
+          "fault",
+          "0",
+          "abort",
+          "1",
+          "endf",
+          "0",
+          "cause",
+          "00000100"
+        ]
+      ],
+      "first_mismatch": [
+        [
+          4264,
+          "031a5a33a2"
+        ]
+      ]
+    }
+  },
+  "wrong-period": {
+    "unit": "ot-run: RAN on epyc7 (unit oth-ubuntu-3029654-1796501256): exit 0",
+    "source_sha": "cd1a4a28dc349e558bf8b7d8937b2799b35fd467",
+    "raw_log_sha256": "4da7edaf45b5c6e3d7db4a513ab5e6f56c8d695e01551b16687cda19176f65b6",
+    "manifest_sha256": "04c32cfacd9ecba02372963bc336d436c64575c44aa160deea0bf7b03e03e926",
+    "simulated_edges": 310000,
+    "record_audit": "INVALID-OVERRIDE",
+    "bench": "FAIL",
+    "audit_findings": [
+      "CONTROL: compute include period = 293376 (generated copy, not committed)",
+      "input not a committed, clean repository file: /srv/opentallas-scratch2/claude/CODEX-AM/verified-runs/wrong-period/ctl/ctl_compute_img.svh",
+      "compute sequencer constants differ from the pair record"
+    ],
+    "user0_served": 36,
+    "user0_expected": 360,
+    "fillers": {
+      "1": [
+        0,
+        72
+      ],
+      "2": [
+        0,
+        72
+      ],
+      "3": [
+        0,
+        72
+      ]
+    },
+    "link": {
+      "present": true,
+      "ok": false,
+      "why": [
+        "D2D master fault",
+        "consumer mismatch",
+        "compute frames lost",
+        "fewer than 10 token runs of frames"
+      ],
+      "c_sent": 1374,
+      "k_sent": 1265,
+      "c_got": 1265,
+      "k_got": 1372,
+      "c_chk": 1265,
+      "k_chk": 1335,
+      "c_bad": 2,
+      "k_bad": 0,
+      "c_inflight": 0,
+      "k_inflight": 0,
+      "k_status": 37,
+      "epb": 13,
+      "frames_per_token": {
+        "C": 1371,
+        "K": 1263
+      },
+      "txdp_c": "15011213",
+      "txdp_k": "039ba2ae",
+      "kv_minus_compute_master_cal_start": [
+        [
+          -10,
+          2
+        ]
+      ],
+      "master_faults": [
+        [
+          298774,
+          "K",
+          "fault",
+          "0",
+          "abort",
+          "1",
+          "endf",
+          "0",
+          "cause",
+          "00001000"
+        ],
+        [
+          298925,
+          "C",
+          "fault",
+          "0",
+          "abort",
+          "1",
+          "endf",
+          "0",
+          "cause",
+          "00000100"
+        ]
+      ],
+      "first_mismatch": [
+        [
+          298926,
+          "031a5a3062"
+        ]
+      ]
+    }
+  }
+}
