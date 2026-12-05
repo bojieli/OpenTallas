@@ -1,0 +1,76 @@
+{
+  "design": "ot_s81sl_leaf__t26",
+  "meaning": "Archived routed ODB streams checked against the bound macro LEFs. This is a view-coverage result only.",
+  "verified_archived_views": [
+    {
+      "master": "ot_s81sl_ve_s",
+      "matched": true,
+      "nonmatching_pg": {},
+      "uncovered_metal_um2": {},
+      "empty_cells": [],
+      "source_hashes": [
+        "cb9be51d939d5be99af44de23b52ac13b1352e860358b4f4a8abad4a24b67cb5  /srv/opentallas-scratch2/claude/SIGNOFF-INTEG/backfill/ss/recut/in/ot_s81sl_ve_s/base/6_final.odb",
+        "76b41f3caf7cd698b56b8a7a5544ffc19b3585123a8a7f2983ad1277b9388304  /srv/opentallas-scratch2/claude/CODEX-H2/fastroute/kit/macros/ot_s81sl_ve_s_tpl_w1728.lef"
+      ]
+    },
+    {
+      "master": "ot_s81sl_vn_a",
+      "matched": true,
+      "nonmatching_pg": {},
+      "uncovered_metal_um2": {},
+      "empty_cells": [
+        "ot_sram_1r1w_128x256_m1_r2c2"
+      ],
+      "source_hashes": [
+        "3dd80461ccd502d2b039ef1092ba84a8b3d94790d711b1902d9a569ba9030e53  /srv/opentallas-scratch2/claude/SIGNOFF-INTEG/backfill/ss/recut/in/ot_s81sl_vn_a/base/6_final.odb",
+        "7e1999201817af45e0c1e4071c0f0598527ee9562a506d34fec810768845e204  /srv/opentallas-scratch2/claude/CODEX-H2/fastroute/kit/macros/ot_s81sl_vn_a_tpl.lef"
+      ]
+    },
+    {
+      "master": "ot_s81sl_vn_b",
+      "matched": true,
+      "nonmatching_pg": {},
+      "uncovered_metal_um2": {},
+      "empty_cells": [
+        "ot_sram_1r1w_128x256_m1_r2c2"
+      ],
+      "source_hashes": [
+        "5f7472e812915fd747edc29a7709b2eea1c6e3941f0cd2633a0d047fec0bbcb9  /srv/opentallas-scratch2/claude/SIGNOFF-INTEG/backfill/ss/recut/in/ot_s81sl_vn_b/base/6_final.odb",
+        "866dd8bcfc9356653d65607fd90c899831d12277056dbe698b63ceaf3a4f8956  /srv/opentallas-scratch2/claude/CODEX-H2/fastroute/kit/macros/ot_s81sl_vn_b_tpl.lef"
+      ]
+    },
+    {
+      "master": "ot_s81sl_vq",
+      "matched": true,
+      "nonmatching_pg": {},
+      "uncovered_metal_um2": {},
+      "empty_cells": [
+        "ot_sram_1r1w_128x256_m1_r2c2"
+      ],
+      "source_hashes": [
+        "9e4df6ba54ba9220f59a4c60b856aa1d3aebfa9fc98c7b062b2fe69b5169fe45  /srv/opentallas-scratch2/claude/SIGNOFF-INTEG/backfill/ss/recut/in/ot_s81sl_vq/base/6_final.odb",
+        "bcd1a6c6d1a9780c106d1c7fcda6b1446e1187d6a73dc685eb83c7301d10c5ef  /srv/opentallas-scratch2/claude/CODEX-H2/fastroute/kit/macros/ot_s81sl_vq_tpl.lef"
+      ]
+    },
+    {
+      "master": "ot_s81sl_vsw",
+      "matched": true,
+      "nonmatching_pg": {},
+      "uncovered_metal_um2": {},
+      "empty_cells": [
+        "ot_sram_1r1w_128x256_m1_r2c2"
+      ],
+      "source_hashes": [
+        "1b153a66d6971fdb5acb6d36cf6bdc2a1a0fe7a141160c20f3763a3f51b6ce75  /srv/opentallas-scratch2/claude/count-archive-2/s81views_v20261110/x/ot_s81sl_vsw/xbase/6_final.odb",
+        "9296977acd62dcc2a0f8178db68b2105b3115919592c5f4527d5594f35627fd9  /srv/opentallas-scratch2/claude/CODEX-H2/fastroute/kit/macros/ot_s81sl_vsw_tpl.lef"
+      ]
+    }
+  ],
+  "still_missing_top_level_non_rom": [
+    "ot_s81sl_ve_m",
+    "ot_sram_1r1w_512x128_m4_r0c0"
+  ],
+  "still_missing_nested_non_rom": [
+    "ot_sram_1r1w_128x256_m1_r2c2"
+  ]
+}

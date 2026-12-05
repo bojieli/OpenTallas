@@ -1,0 +1,62 @@
+{
+  "stage": "global route with estimated parasitics",
+  "period_ps": 833,
+  "dbu_per_um": 1000,
+  "failed_worker_reports": 8,
+  "guides_after_edit": [
+    [
+      "ft2_i[86]",
+      "h2_ft_repeater_0",
+      "59994",
+      "42120",
+      "8",
+      "6"
+    ],
+    [
+      "net241618",
+      "h2_ft_repeater_1",
+      "57024",
+      "201960",
+      "6",
+      "6"
+    ],
+    [
+      "u_bound.u_ft_ft1_o_4/net130779",
+      "h2_ft_repeater_2",
+      "66096",
+      "226530",
+      "6",
+      "6"
+    ],
+    [
+      "u_bound.u_ft_ft1_o_0/net228898",
+      "h2_ft_repeater_3",
+      "66636",
+      "1161000",
+      "6",
+      "7"
+    ],
+    [
+      "u_bound.u_ft_ft0_o_4/net229234",
+      "h2_ft_repeater_4",
+      "88020",
+      "165780",
+      "7",
+      "6"
+    ]
+  ],
+  "total_routed_nets": 271174,
+  "total_wirelength_um": 10231453,
+  "timing": {
+    "ff": {
+      "slack_ps": 5.440592,
+      "start": "u_bound.g_u_vp_driver_g_sr_wd1_r_q[27]$_DFF_P_/QN",
+      "end": "u_bound.u_u_vp_u_b1/wd_in[27]"
+    },
+    "tt": {
+      "slack_ps": -2.866263,
+      "start": "u_bound.u_u_vp_u_b0/rd_out[108]",
+      "end": "u_bound.g_u_vp_driver_g_xqp_g_b_3_r_q[12]$_DFF_P_/D"
+    }
+  }
+}
