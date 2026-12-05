@@ -65904,3 +65904,4 @@ FAILED [AUTOPILOT b2b90a7bfa25] 2026-12-05 04:01:08 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-05 04:34 PST HOST-DOWN intel1 since 12-05 12:26 UTC: ssh: Could not resolve hostname intel1: Temporary failure in name resolution
 - 2026-12-05 04:34 PST HOST-UP intel1 after 7 min
 - 2026-12-05 04:35 PST HOST-DOWN epyc2 since 12-05 12:26 UTC: ssh: Could not resolve hostname epyc2: Temporary failure in name resolution
+- 2026-12-05 04:35 PST HOST-UP epyc2 after 8 min
