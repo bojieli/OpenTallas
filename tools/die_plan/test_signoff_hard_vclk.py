@@ -40,7 +40,7 @@ def test_session_text_unchanged_without_a_macro_tree():
 
 
 @pytest.mark.skipif(not shutil.which("tclsh"), reason="no tclsh")
-@pytest.mark.parametrize("regs,mean", [("c0 core", 196.0), ("c0 core f0 DFF", -131.0)])
+@pytest.mark.parametrize("regs,mean", [("c0 core", 196.0), ("c0 core f0 DFF", -131.0), ("c0 core", None)])
 def test_only_an_all_macro_boundary_adds_the_insertion(tmp_path, regs, mean):
     """run the real block with stub STA commands: pin arrival -131; a mixed boundary keeps the pin mean"""
     pairs = regs.split()
@@ -54,9 +54,26 @@ def test_only_an_all_macro_boundary_adds_the_insertion(tmp_path, regs, mean):
              "set so_din in; set so_vclk V; set so_reference_ok 1; set clk {}; set dat {}"]
     for name, ref in zip(pairs[::2], pairs[1::2]):
         stubs.append(f"proc {name}/CLK {{m}} {{ return I{name} }}; set ref(I{name}) {ref}; lappend clk {name}/CLK; lappend dat {name}/D")
+    if mean is None:
+        stubs.append("set so_vclk {}")
     block = signoff.ff_vclk_tcl({"core": 327.0}).replace("@CLOCK_FAMILY@", "")
     f = tmp_path / "t.tcl"
     f.write_text("\n".join(stubs) + "\n" + block)
     out = subprocess.run(["tclsh", str(f)], capture_output=True, text=True, check=True).stdout
+    if mean is None:
+        assert "FF_VCLK unavailable" in out
+        assert "FF_VCLK_HARD_INSERTION" not in out
+        return
     assert f"latency_ps {mean:.6f}" in out, out
     assert ("FF_VCLK_HARD_INSERTION" in out) == (mean > 0)
+
+def test_hard_reference_is_visible_in_corner_receipt():
+    applied = "applied mode pin_flop_mean clock vclk latency_ps 196 samples 1"
+    marker = "boundary_macros 1 insertion_sum_ps 327"
+    for ref, expected in ((applied, True), ("unavailable mode pin_flop_mean", False)):
+        parsed = signoff.parse_session(f"SO FF_VCLK {ref}\nSO FF_VCLK_HARD_INSERTION {marker}\n")
+        corner = signoff.corner_result(parsed)
+        assert ("hard_macro_io_reference" in corner) == expected
+        if expected:
+            assert corner["hard_macro_io_reference"] == dict(
+                needs_parent_launch_check=True, boundary_macros=1, insertion_sum_ps=327.0)

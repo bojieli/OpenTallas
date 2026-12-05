@@ -889,7 +889,7 @@ FF_HARD_ADD_TCL = r"""  if {$so_ff_hard} {
     set a [expr {$a + $h}]
     set so_ff_hsum [expr {$so_ff_hsum + $h}]
   }"""
-FF_HARD_NOTE_TCL = r"""if {$so_ff_hard} { so FF_VCLK_HARD_INSERTION boundary_macros [dict size $so_ff_bnd] insertion_sum_ps [format %.6f $so_ff_hsum] }"""
+FF_HARD_NOTE_TCL = r"""if {$so_ff_hard && $so_reference_ok} { so FF_VCLK_HARD_INSERTION boundary_macros [dict size $so_ff_bnd] insertion_sum_ps [format %.6f $so_ff_hsum] }"""
 
 
 def ff_vclk_tcl(hard_ins=None):
@@ -2090,6 +2090,15 @@ def corner_result(parsed, hard_signed=()):
                clock_ports=(kv.get("CLOCK_PORTS") or "").split(), inputs=(kv.get("INPUTS") or "").split(),
                outputs=(kv.get("OUTPUTS") or "").split(), overlay=kv.get("OVERLAY"),
                ff_vclk_reference=kv.get("FF_VCLK"))
+    if "FF_VCLK_HARD_INSERTION" in kv and (out["ff_vclk_reference"] or "").startswith("applied mode pin_flop_mean "):
+        # This local ETM reference assumes a parent launch phase. Keep the evidence
+        # in both corner receipts without changing the timing or count policy.
+        details = _kvlist(kv["FF_VCLK_HARD_INSERTION"])
+        out["hard_macro_io_reference"] = dict(
+            needs_parent_launch_check=True,
+            boundary_macros=int(details["boundary_macros"]),
+            insertion_sum_ps=float(details["insertion_sum_ps"]),
+        )
     for tag in ("SDC", "STD"):
         for k in ("WNS_MAX", "WNS_MIN", "TNS_MAX", "TNS_MIN", "NVIOL_MAX", "NVIOL_MIN"):
             out[f"{tag.lower()}_{k.lower()}"] = _f(kv.get(f"{tag}_{k}"))
