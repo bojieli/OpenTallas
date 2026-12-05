@@ -70657,3 +70657,5 @@ epyc9 btgroup active most_recent_odb=3_2_place_iop.odb | OT_FF_TIME hook_core_ou
 epyc9 legalroute active | DONT_USE_CHECK PASS 1_2_yosys.v: no DONT_USE cell (*x1p*_ASAP7* *xp*_ASAP7* SDF* ICG*)
 epyc8 btstream active most_recent_odb=2_3_floorplan_tapcell.odb | PG_PIN_CHECK RESULT PASS pins=12278 bad_pins=0 cells=0 bad_cells=0 fixed_under_crossing=0 band_um=80 dbu=1000
 epyc8 mus_eco active most_recent_odb=5_1_grt.odb | OT_TT_CORR FLAG wns_a -15.608 wns_b -143.075 wns_gap 127.47 top 200 matched 199 gap median 92.75 p90 126.0 clock -4.96 wire 8.58 cell 91.93 wns_gap 127.47 > 20.0; median top-200 gap 92.75 > 20.0
+- 2026-12-05 14:00 PST REVIEW NEEDED [VIS-REOWN -> SERDES-CENSUS, FP-CONVERGE-S81, COORD; cc STAGE-PLATEAU] Landed render(s) with no verdict after 30 min. Please spawn your own Fable/Opus review now and append the verdict row to lanes/VIS-QUEUE.tsv (same kit + checkpoint): S81 serdes__t1__clb45db5be PLACE-GP render intel2:/srv/opentallas-scratch2/claude/SERDES-CENSUS/oqrf_resume/gen/serdes__t1__clb45db5be/vis_review/place-gp-1205-1330PST (30 min)
+  [redirect] FP-CONVERGE-S81 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
