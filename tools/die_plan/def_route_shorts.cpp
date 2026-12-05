@@ -68,7 +68,7 @@ struct Pattern {
 };
 struct Piece { string layer; Rect r; Pattern p; };
 struct Shape { Rect r; int owner, pat; };
-struct Layer { int width=0; vector<Shape> shapes; };
+struct Layer { bool routing=false; int width=0; vector<Shape> shapes; };
 struct Found { int rank=0; Rect intersection{}; };
 
 static pair<int,int> transform(int x, int y, Word orientation) {
@@ -132,6 +132,7 @@ public:
                     throw runtime_error("unsupported tech via " + via);
             } else if (!layer.empty()) {
                 if (t[0]=="END" && t.at(1)==layer) layer.clear();
+                else if(t[0]=="TYPE") layers[layer].routing=(t.at(1)=="ROUTING");
                 else if(t[0]=="WIDTH" && t.size()>=3 && t[2]==";") layers[layer].width=scaled(t.at(1));
             } else if(line.rfind("LAYER ",0)==0) {
                 layer=t.at(1); layers[layer];
@@ -242,20 +243,40 @@ public:
     static bool is_orientation(Word o) {
         return o=="N"||o=="S"||o=="E"||o=="W"||o=="FN"||o=="FS"||o=="FE"||o=="FW";
     }
-    void route(Cursor &c, Word rule, bool special, int owner) {
-        Word layer=c.pop();
+    // Resolve wire width again on the far side of a via. ASAP7 M3 and M4,
+    // for example, have different default widths.
+    int wire_width(Word layer, Word rule) const {
         auto it=layers.find(layer);
         if(it==layers.end()) throw runtime_error("undefined routing layer " + string(layer));
-        int width=it->second.width;
-        if(special) width=c.number();
-        bool taper=c.take("TAPER");
-        if(c.take("TAPERRULE")) {rule=c.pop();taper=false;}
-        if(!special && !taper && !rule.empty()) {
+        if(!rule.empty()) {
             auto ri=rules.find(rule);
             require(ri!=rules.end(),"unknown NDR "+string(rule));
             auto wi=ri->second.find(layer);
-            if(wi!=ri->second.end()) width=wi->second;
+            if(wi!=ri->second.end()) return wi->second;
         }
+        return it->second.width;
+    }
+    Word other_metal(Word name, Word entry) const {
+        Word result;
+        bool starts_on_entry=false;
+        for(const auto &p:vias.find(name)->second) {
+            if(!layers.at(p.layer).routing) continue;
+            if(p.layer==entry) starts_on_entry=true;
+            else {
+                require(result.empty() || result==p.layer, "ambiguous via landing");
+                result=p.layer;
+            }
+        }
+        require(starts_on_entry && !result.empty(), "via " + string(name)
+                + " has no opposite routing layer from " + string(entry));
+        return result;
+    }
+    void route(Cursor &c, Word rule, bool special, int owner) {
+        Word layer=c.pop();
+        int special_width=special?c.number():0;
+        if(c.take("TAPER")) rule={};
+        if(c.take("TAPERRULE")) rule=c.pop();
+        int width=special?special_width:wire_width(layer,rule);
         if(c.peek()=="+" && c.i+1<c.t.size() && c.t[c.i+1]=="SHAPE") {
             c.i+=2;c.pop();
         }
@@ -267,7 +288,8 @@ public:
                 auto ax=c.pop(),ay=c.pop();
                 if(!point && (ax=="*" || ay=="*")) throw runtime_error("relative first route point");
                 int xx=ax=="*"?x:integer(ax), yy=ay=="*"?y:integer(ay);
-                int end=c.peek()==")"?(special?0:width/2):c.number(); c.want(")");
+                bool explicit_ext=c.peek()!=")";
+                int end=explicit_ext?c.number():(special?0:width/2); c.want(")");
                 if(point) {
                     require(width>0 && width%2==0,"unsupported zero or odd route width");
                     auto half=width/2;
@@ -292,7 +314,13 @@ public:
                     nx=c.number();c.want("BY");ny=c.number();c.want("STEP");dx=c.number();dy=c.number();
                 }
                 for(int a=0;a<nx;a++) for(int b=0;b<ny;b++) place_via(name,x+a*dx,y+b*dy,o,owner);
-                if(c.peek()=="(") throw runtime_error("inline layer change after via");
+                // A terminal via needs no subsequent layer. A continuing
+                // path may stack several vias at one point before its wire.
+                if(c.peek()!="NEW" && c.peek()!=";" && c.peek()!="+") {
+                    layer=other_metal(name,layer);
+                    width=special?special_width:wire_width(layer,rule);
+                    ext=special?0:width/2;
+                }
             }
         }
         require(point,"empty routing path");

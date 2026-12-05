@@ -7,12 +7,14 @@ import pytest
 HERE = pathlib.Path(__file__).parent
 
 TECH = """LAYER M1
+ TYPE ROUTING ;
  WIDTH 0.018 ;
 END M1
 LAYER V1
  TYPE CUT ;
 END V1
 LAYER M2
+ TYPE ROUTING ;
  WIDTH 0.018 ;
 END M2
 VIA V12 Default
@@ -23,6 +25,26 @@ VIA V12 Default
  LAYER M2 ;
  RECT -0.009 -0.014 0.009 0.014 ;
 END V12
+LAYER M3
+ TYPE ROUTING ;
+ WIDTH 0.018 ;
+END M3
+LAYER M4
+ TYPE ROUTING ;
+ WIDTH 0.024 ;
+END M4
+VIA V23 Default
+ LAYER M2 ;
+ RECT -0.014 -0.009 0.014 0.009 ;
+ LAYER M3 ;
+ RECT -0.009 -0.014 0.009 0.014 ;
+END V23
+VIA V34 Default
+ LAYER M3 ;
+ RECT -0.009 -0.017 0.009 0.017 ;
+ LAYER M4 ;
+ RECT -0.020 -0.012 0.020 0.012 ;
+END V34
 """
 
 @pytest.fixture(scope="module")
@@ -112,3 +134,36 @@ def test_rejects_partial_input(scanner):
     assert "#SUMMARY" not in result.stdout
     assert scanner(design(["a + ROUTED M1 ( 1 2 ) ( 3 * )"]).replace("END DESIGN","")).returncode != 0
 
+
+
+def test_inline_via_chain(scanner):
+    # dbWirePathItr on the production asap7lock image decoded the chain as
+    # M2 (91,91)-(209,109), M4 (188,88)-(212,312),
+    # M3 (191,291)-(409,309), and M2 (391,291)-(409,450).
+    chain = ("chain + ROUTED M1 ( 100 100 ) V12 ( 200 * ) V23 V34 ( * 300 ) "
+             "V34 ( 400 * ) V23 ( * 450 0 )")
+    probes = ["a + ROUTED M2 ( 0 0 ) RECT ( 130 90 150 110 )",
+              "b + ROUTED M4 ( 0 0 ) RECT ( 180 170 220 200 )",
+              "c + ROUTED M3 ( 0 0 ) RECT ( 320 290 340 310 )",
+              "d + ROUTED M2 ( 0 0 ) RECT ( 390 440 410 455 )",
+              "clear + ROUTED M1 ( 0 0 ) RECT ( 130 90 150 110 )"]
+    result = scanner(design([chain, *probes]))
+    assert result.returncode == 0, result.stderr
+    assert "M2\tchain\ta\tarea\t130\t91\t150\t109" in result.stdout
+    assert "M4\tchain\tb\tarea\t188\t170\t212\t200" in result.stdout
+    assert "M3\tchain\tc\tarea\t320\t291\t340\t309" in result.stdout
+    assert "M2\tchain\td\tarea\t391\t440\t409\t450" in result.stdout
+    assert "pair_layers=4" in result.stdout
+
+
+def test_via_resets_source_extension(scanner):
+    # OpenDB restarts a wire after a via with the destination layer endcap.
+    chain = "chain + ROUTED M1 ( 100 100 0 ) V12 ( 200 * 3 )"
+    probe = "probe + ROUTED M2 ( 0 0 ) RECT ( 90 90 205 110 )"
+    narrow = """VIAS 1 ;
+- narrow + RECT M1 ( -1 -1 ) ( 1 1 ) + RECT M2 ( -1 -1 ) ( 1 1 ) + RECT V1 ( -1 -1 ) ( 1 1 ) ;
+END VIAS
+"""
+    result = scanner(design([chain.replace("V12", "narrow"), probe], narrow))
+    assert result.returncode == 0, result.stderr
+    assert "M2\tchain\tprobe\tarea\t91\t91\t203\t109" in result.stdout
