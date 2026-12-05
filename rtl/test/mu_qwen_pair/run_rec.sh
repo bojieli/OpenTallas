@@ -14,4 +14,4 @@ export PYTHONDONTWRITEBYTECODE=1
 python3 "$H/run_pair.py" --work "$W" --jobs "${JOBS:-12}" rec --record "$REC" --cimg "$CIMG" --kviamap "$KVIA" --events "$EV" "$@"
 TAG=rec; a=("$@"); for ((i = 0; i < ${#a[@]}; i++)); do [ "${a[i]}" = --tag ] && TAG=${a[i+1]}; done
 grep -q '^rc 0$' "$W/$TAG.out"
-python3 "$H/check_pair.py" --log "$W/$TAG.log" --calib "$CALIB" --manifest "$W/manifest.json" --out "$W/$TAG.json" | tail -1
+python3 "$H/check_pair.py" --log "$W/$TAG.log" --calib "$CALIB" --require-pass --manifest "$W/manifest.json" --out "$W/$TAG.json" | tail -1

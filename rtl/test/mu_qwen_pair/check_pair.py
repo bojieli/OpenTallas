@@ -12,10 +12,6 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / 'tools'))
-sys.path.insert(0, str(ROOT / 'tools/mem_compiler'))
-import kv_dcal_profile
-import rom_gen
-from qwen_static_schedule.xdie_period_check import parse_image
 from qwen_static_schedule import mu_kv_link_check as L   # noqa: E402
 REC = ROOT / 'results/rtl/kv_img_mu833_1203_f5link'
 H, T = 1467195, 293439
@@ -31,6 +27,11 @@ def set_record(rec):
 
 def audit(man):
     """-> list of override findings of a rec-mode manifest; empty = nothing overrides the bound constants"""
+    sys.path.insert(0, str(ROOT / 'tools/mem_compiler'))
+    import kv_dcal_profile
+    import rom_gen
+    from qwen_static_schedule.xdie_period_check import parse_image
+
     out = list(man.get('overrides', []))
     if man.get('mode') != 'rec': out.append('not a rec-mode run')
     for x in man['inputs'] + man['sources']:
@@ -258,7 +259,10 @@ if __name__ == '__main__':
     ap = argparse.ArgumentParser()
     ap.add_argument('--log', required=True); ap.add_argument('--calib'); ap.add_argument('--out'); ap.add_argument('--frames', type=int, default=2)
     ap.add_argument('--manifest', help='rec mode: audit for overrides, take record / frame from it, write a verdict')
+    ap.add_argument('--require-pass', action='store_true', help='exit nonzero unless the audited record passes')
     a = ap.parse_args()
+    if a.require_pass and not a.manifest:
+        ap.error('--require-pass needs --manifest')
     man = json.loads(Path(a.manifest).read_text()) if a.manifest else None
     if man: set_record(ROOT / man['record'])
     cal = json.loads(Path(a.calib).read_text())['calib'] if a.calib else None
@@ -281,3 +285,5 @@ if __name__ == '__main__':
     if a.out: Path(a.out).write_text(s + '\n')
     print(s)
     if man: print('REC VERDICT', r['rec']['verdict'], 'user0', r['rec']['user0_served'], '/', r['rec']['user0_ops'])
+    if a.require_pass and r['rec']['verdict'] != 'PASS':
+        sys.exit(1)

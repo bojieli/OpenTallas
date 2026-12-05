@@ -1,0 +1,33 @@
+{
+ "key": [
+  "sink",
+  "sink_part",
+  "src_part",
+  "sink_port",
+  "sink_bits",
+  "source",
+  "source_bits",
+  "lane"
+ ],
+ "base": "/srv/opentallas-scratch2/claude/REFLOOR-KV/gate4/bind/bus_groups.json",
+ "candidate": "/dev/shm/CODEX-P/strict1/bind/bus_groups.json",
+ "base_sha256": "a0fb07bd85e6254bb53c3a41cc943e98fd49130ac59a23b24688342ba69d2a27",
+ "candidate_sha256": "82f7b2e6edb8963b7402d1604646abcd859d8aa5b921dd9000559cbd95addad0",
+ "matched_members": 12785,
+ "changed_by_bound_stage_delta": {
+  "0": 10902,
+  "1": 86,
+  "2": 514,
+  "3": 1276,
+  "4": 4,
+  "8": 3
+ },
+ "pe2_by_bound_stage_delta": {
+  "s0__pe2": {
+   "3": 518
+  },
+  "s1__pe2": {
+   "3": 512
+  }
+ }
+}
