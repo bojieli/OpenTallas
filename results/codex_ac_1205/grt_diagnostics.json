@@ -1,0 +1,161 @@
+{
+  "diagnostic": "Only connected clock/reset nets of the four macro instances; entire obstruction inventory retained. This is not a full-tile GRT result.",
+  "variants": {
+    "escape-grt.log": {
+      "nets": 13,
+      "overflow": 163,
+      "peak_h": 1,
+      "peak_v": 1,
+      "log": "escape-grt.log"
+    },
+    "escape-native.log": {
+      "nets": 13,
+      "overflow": 140,
+      "peak_h": 1,
+      "peak_v": 3,
+      "log": "escape-native.log"
+    },
+    "aperture-escape.log": {
+      "nets": 13,
+      "overflow": 20,
+      "peak_h": 2,
+      "peak_v": 1,
+      "log": "aperture-escape.log"
+    },
+    "wide-escape.log": {
+      "nets": 13,
+      "overflow": 18,
+      "peak_h": 2,
+      "peak_v": 2,
+      "log": "wide-escape.log"
+    },
+    "aperture-cap.log": {
+      "nets": 13,
+      "overflow": 0,
+      "peak_h": 0,
+      "peak_v": 0,
+      "log": "aperture-cap.log"
+    }
+  },
+  "gds_sha256": {
+    "kv3_head_eighth_e0__8169f9f4bf43.gds": "5faac65cf8b92208cc97cf7b7338ca70651eafff15ab77d2e0c85b0a5f8c8b00",
+    "kv3_head_eighth_e2__04a8f2f4c0a8.gds": "b22091cc79d3aebe5a3e9bdd5ac6ac31c8a54853fa44855827fdc07c59c81833",
+    "kv3_head_eighth_e6__33326630df92.gds": "e448c7f6569e34e76e1aa907f1f62dc51ff9e710924b6da0cd781be3069906b7"
+  },
+  "view_geometry": {
+    "geo": {
+      "kv3_head_eighth_e2": {
+        "layers": {
+          "M4": {
+            "rectangles": 24399,
+            "real_in_window_um2": 526.91508,
+            "uncovered_um2": 0
+          },
+          "M5": {
+            "rectangles": 5494,
+            "real_in_window_um2": 726.85428,
+            "uncovered_um2": 0
+          }
+        },
+        "source_sha256": "04a8f2f4c0a8d6400419e1a5645a96a08b23e42b223aa2300d14312a66e94199",
+        "lef_sha256": "903fd0ece5394b51df5ad994aaabef813a44e38e6426a61ea9c5d4ec1d7bde0c",
+        "gds": "kv3_head_eighth_e2__04a8f2f4c0a8.gds"
+      },
+      "kv3_head_eighth_e6": {
+        "layers": {
+          "M4": {
+            "rectangles": 26378,
+            "real_in_window_um2": 495.149952,
+            "uncovered_um2": 0
+          },
+          "M5": {
+            "rectangles": 5021,
+            "real_in_window_um2": 745.614768,
+            "uncovered_um2": 0
+          }
+        },
+        "source_sha256": "33326630df92df20f4d2dcdeaba51574ff66246a37b43536d5c16d928a099281",
+        "lef_sha256": "bc532b5cf4a8af3902fdb977969e2ef91eb5d84aa03f29f0cdca23c96e1ad927",
+        "gds": "kv3_head_eighth_e6__33326630df92.gds"
+      },
+      "kv3_head_eighth_e0": {
+        "layers": {
+          "M4": {
+            "rectangles": 31528,
+            "real_in_window_um2": 522.2156160000001,
+            "uncovered_um2": 0
+          },
+          "M5": {
+            "rectangles": 8164,
+            "real_in_window_um2": 785.704008,
+            "uncovered_um2": 0
+          }
+        },
+        "source_sha256": "8169f9f4bf4303d85fd0b67b412539b5ac5fe495d1bb4a96852382de54d4e517",
+        "lef_sha256": "8560183fd8fdb08f42b1c1d85f10bc831e41b352598322108eabdb9cfe9d6769",
+        "gds": "kv3_head_eighth_e0__8169f9f4bf43.gds"
+      }
+    },
+    "wide": {
+      "kv3_head_eighth_e2": {
+        "layers": {
+          "M4": {
+            "rectangles": 77029,
+            "real_in_window_um2": 1633.2958800000001,
+            "uncovered_um2": 0
+          },
+          "M5": {
+            "rectangles": 19557,
+            "real_in_window_um2": 2297.673792,
+            "uncovered_um2": 0
+          }
+        },
+        "source_sha256": "04a8f2f4c0a8d6400419e1a5645a96a08b23e42b223aa2300d14312a66e94199",
+        "lef_sha256": "425d1ed64e1608aa9f56bb802f9b3e3dac3ff22d69c60645bc2836fc1e5819ba",
+        "gds": "kv3_head_eighth_e2__04a8f2f4c0a8.gds"
+      },
+      "kv3_head_eighth_e6": {
+        "layers": {
+          "M4": {
+            "rectangles": 73994,
+            "real_in_window_um2": 1362.008064,
+            "uncovered_um2": 0
+          },
+          "M5": {
+            "rectangles": 13180,
+            "real_in_window_um2": 2197.981416,
+            "uncovered_um2": 0
+          }
+        },
+        "source_sha256": "33326630df92df20f4d2dcdeaba51574ff66246a37b43536d5c16d928a099281",
+        "lef_sha256": "639131a712a2f99140301f665ce6cd8b560e42cbd3b262105e7a412360bd2735",
+        "gds": "kv3_head_eighth_e6__33326630df92.gds"
+      },
+      "kv3_head_eighth_e0": {
+        "layers": {
+          "M4": {
+            "rectangles": 98354,
+            "real_in_window_um2": 1803.32556,
+            "uncovered_um2": 0
+          },
+          "M5": {
+            "rectangles": 27616,
+            "real_in_window_um2": 2546.254272,
+            "uncovered_um2": 0
+          }
+        },
+        "source_sha256": "8169f9f4bf4303d85fd0b67b412539b5ac5fe495d1bb4a96852382de54d4e517",
+        "lef_sha256": "8b62913024b868b238b98531bff0d9c39ab74a609d099c047de89a9bf8905f1b",
+        "gds": "kv3_head_eighth_e0__8169f9f4bf43.gds"
+      }
+    }
+  },
+  "cu_full_tile": {
+    "nets": 50536,
+    "wire_overflow": 340.61,
+    "via_overflow": 411.24,
+    "tt_setup_ps": -403.2669769797857,
+    "ff_hold_ps": -24.363650083722092,
+    "frame": "CUGR guides before post-route repair; same 833 ps constraints and seam boundary contract as trim."
+  }
+}
