@@ -1,0 +1,158 @@
+{
+  "scope": "isolated 833 ps wing G0 and full-column input checks; no full-column GRT or sign-off result",
+  "type": "col_h9_r2__t1__clce45cab5__pvdc7d4221",
+  "col3_view": {
+    "schema": "opentallas.view_receipt.v1",
+    "master": "ot_v41_bf_col3_c",
+    "lane": "CODEX-AH",
+    "source_db": {
+      "sha256": "9228721635f516867f592fc7ef8878d56432b5356622d938bca4cf77b62803e3",
+      "signed_record": "08ba12e024c9301fb24830a699c40fa3b87840e11e3a6212e2ea92ca45172527"
+    },
+    "parent_receipt_sha256": "df17710898b86add984327ee8615455ed8f691e26096bd1ed2ea6497d6370fb6",
+    "base_view_sha256": "636e126ac57e00112d8a867f4e6c23108886951c49bb724e0032d7faa044f28b",
+    "steps": [
+      "abstract_detail.demote_pin_slivers: move one M4 fragment of h_x_a[118], (130,65808)-(132,65832) nm, from PIN to OBS"
+    ],
+    "files": {
+      "ot_v41_bf_col3_c.lef": "ea1dca149aa8b668f1b476a7a70b56310e628ecfd0acb8ce9176e3e830b132ce",
+      "ot_v41_bf_col3_c.gds": "c0f98efd3dff72e3a888c7173544387c5c90064d764b56597e4857fbe82fd708"
+    }
+  },
+  "wing_g0": {
+    "gap": {
+      "verdict": "PASS",
+      "plan_sha256": "f828271aeea81c1427b67812f067db1493eb703752cdc9839216b8fd12b163d0",
+      "errors": 0,
+      "warnings": 56,
+      "pending_view": 0,
+      "grid_snapped_clearance_um": [
+        39.852,
+        39.852
+      ],
+      "fixture_outline_um": [
+        509.76,
+        216.0
+      ]
+    },
+    "abut": {
+      "verdict": "PASS",
+      "plan_sha256": "cd9dad4ff7fd849328b27e20fbbdd1398f8919fbc9688e6c9dfb669bab16bd80",
+      "errors": 0,
+      "warnings": 57,
+      "pending_view": 0,
+      "grid_snapped_clearance_um": [
+        0.0,
+        0.0
+      ],
+      "fixture_outline_um": [
+        509.76,
+        216.0
+      ]
+    }
+  },
+  "wing_faces": {
+    "existing": {
+      "S": {
+        "pins": 64,
+        "seam_pins": 64,
+        "moved": 63,
+        "jog_um_before": {
+          "median": 10.837,
+          "max": 23.805,
+          "total": 719.1
+        },
+        "jog_um_after": {
+          "median": 8.309,
+          "max": 19.665,
+          "total": 550.4
+        },
+        "min_corner_um": 41.391
+      },
+      "E": {
+        "pins": 777,
+        "seam_pins": 777,
+        "moved": 762,
+        "jog_um_before": {
+          "median": 16.464,
+          "max": 111.696,
+          "total": 15616.1
+        },
+        "jog_um_after": {
+          "median": 18.76,
+          "max": 37.632,
+          "total": 14486.7
+        },
+        "min_corner_um": 29.4
+      }
+    },
+    "nearest": {
+      "S": {
+        "pins": 64,
+        "seam_pins": 64,
+        "moved": 64,
+        "jog_um_before": {
+          "median": 10.837,
+          "max": 23.805,
+          "total": 719.1
+        },
+        "jog_um_after": {
+          "median": 0.009,
+          "max": 0.408,
+          "total": 1.8
+        },
+        "min_corner_um": 61.047
+      },
+      "E": {
+        "pins": 777,
+        "seam_pins": 777,
+        "moved": 776,
+        "jog_um_before": {
+          "median": 16.464,
+          "max": 111.696,
+          "total": 15616.1
+        },
+        "jog_um_after": {
+          "median": 0.0,
+          "max": 0.568,
+          "total": 35.8
+        },
+        "min_corner_um": 66.888
+      }
+    }
+  },
+  "peak_pins_per_10um": {
+    "base": {
+      "E": 55,
+      "S": 18
+    },
+    "nearest": {
+      "E": 108,
+      "S": 64
+    },
+    "existing_slots": {
+      "E": 55,
+      "S": 18
+    }
+  },
+  "notes": [
+    "All geometry and pin jogs are static. Counts cover 777 east and 64 south wing interface pins.",
+    "The standalone wing harness uses a 509.76 by 216.00 um outline and its own pin-input sidecars. It does not inherit the full-die PHY pad windows. The original 502.2 um harness width was off the 8.64 um grid.",
+    "In the flat pvdc7d4221 column, frame_int_i0 and frame_int_o0 are the only top-level buses. Neither matches a col3_c or bf16_half boundary bus. The child wing pin normalization is a separate interface test."
+  ],
+  "flop_row_census": {
+    "types": 216,
+    "west_rows": 11232,
+    "representative_rows": 52,
+    "declared_cycles_delta": 0
+  },
+  "source": {
+    "parent": "S81-COL-ONEBUILD/v2, plan_s81_formG2h_1203.json",
+    "wing_plan_sha256": "47db2b33b6f622393b8603f80ff57181377c069c85158b090ac358e636877675",
+    "wing_lef_sha256": {
+      "ot_v41_bf_col3_c.lef": "07b157275dafaa958e593eb1ada3b6fe55fdf5902459b90ac9b750fe793e9a5e",
+      "ot_v41_bf16_half.lef": "8ce8bdc7f9786d42114a0016b08472e77faaf0e93dce1a0de5339c923cd8251b"
+    },
+    "period_ps": 833
+  }
+}
