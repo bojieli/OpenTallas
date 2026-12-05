@@ -46,9 +46,16 @@ class SerializedLandingTests(unittest.TestCase):
                 stack.enter_context(patch.object(obj, name, return_value=value))
             stack.enter_context(patch.object(row.hr, "OBSTACLE_AWARE", False))
             stack.enter_context(contextlib.redirect_stdout(io.StringIO()))
-            result = row.derive(raw, Path("plan.json"), side, ["hgi"])
+            with self.assertRaisesRegex(ValueError, "differs from branch terminal"):
+                row.derive_selected(raw, Path("plan.json"), side, "hgi", keep_origin=True)
+            self.assertFalse(row.hr.OBSTACLE_AWARE)
+            result = row.derive_selected(raw, Path("plan.json"), side, "hgi")
+            self.assertEqual(raw["partition_types"]["hgi"]["clock"].pop("landing_origin_raw"), "rst_n_t0")
+            kept = row.derive_selected(raw, Path("plan.json"), side, "hgi", keep_origin=True)
+            self.assertEqual(result, kept)
+            self.assertFalse(row.hr.OBSTACLE_AWARE)
         self.assertEqual(result["hgi"]["maxhop"], 10)
-        self.assertEqual(raw["partition_types"]["hgi"]["clock"]["landing_origin_raw"], "rst_n_t0")
+        self.assertNotIn("landing_origin_raw", raw["partition_types"]["hgi"]["clock"])
         self.assertEqual(branch["base"], "rst_rl_0")
         self.assertEqual(branch["stages"][0]["original"], "rst_n_t0")
 

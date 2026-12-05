@@ -12,7 +12,16 @@ from landing_raw_branches import RawBranches
 from placement_obstacles import placement_boxes
 
 
-def derive(plan, path, side, types):
+def derive(plan, path, side, types, *, keep_origin=False):
+    previous_policy = hr.OBSTACLE_AWARE
+    try:
+        hr.OBSTACLE_AWARE = True
+        return _derive(plan, path, side, types, keep_origin=keep_origin)
+    finally:
+        hr.OBSTACLE_AWARE = previous_policy
+
+
+def _derive(plan, path, side, types, *, keep_origin):
     P = schema.Plan(plan, path)
     summary = {}
     for tn, t in P.types.items():
@@ -57,8 +66,14 @@ def derive(plan, path, side, types):
         if len(endpoints) != 1:
             raise ValueError((tn, endpoints))
         preferred = next(iter(endpoints))
+        if keep_origin:
+            actual, _ = origin_raw.pick_origin_raw(
+                [(q, None) for q in candidates],
+                plan_raw=ck.get("landing_origin_raw"), legacy_first=True,
+            )
+            if actual != preferred:
+                raise ValueError(f"{tn}: bound origin {actual} differs from branch terminal {preferred}")
         sphere = hr.Raster(*t["outline_um"], list(placement_boxes(t).values()))
-        hr.OBSTACLE_AWARE = True
         dist = lambda a, b: sum(abs(x - y) for x, y in zip(a, b))
 
         def walk(q, n):
@@ -72,7 +87,7 @@ def derive(plan, path, side, types):
 
         feasible = []
         for terminal in candidates:
-            if preferred.startswith("cland_reset_") and terminal != preferred:
+            if (keep_origin or preferred.startswith("cland_reset_")) and terminal != preferred:
                 continue
             worst = 0
             for br in branches:
@@ -85,7 +100,8 @@ def derive(plan, path, side, types):
         if not feasible:
             raise ValueError((tn, "no terminal", preferred, len(candidates)))
         shortest, target = min(feasible)
-        ck["landing_origin_raw"] = target
+        if not keep_origin:
+            ck["landing_origin_raw"] = target
         records = []
         maxhop = 0
         unresolved = []
@@ -205,13 +221,13 @@ def derive_starts(base, raw, path, types):
     return report
 
 
-def derive_selected(raw, plan_path, side, type_pattern, base=None):
+def derive_selected(raw, plan_path, side, type_pattern, base=None, *, keep_origin=False):
     """Apply the same row after all geometry and tap changes, before the plan is sealed."""
     selected = [t for t in raw["partition_types"] if re.fullmatch(type_pattern, t)]
     if not selected:
         raise ValueError(f"no partition types match {type_pattern!r}")
     starts = derive_starts(base, raw, plan_path, selected) if base is not None else None
-    branches = derive(raw, plan_path, side, selected)
+    branches = derive(raw, plan_path, side, selected, keep_origin=keep_origin)
     return branches if starts is None else {"starts": starts, "branches": branches}
 
 
@@ -225,6 +241,8 @@ def main():
     parser.add_argument(
         "--base", type=Path, help="prior plan supplying the registered START equations"
     )
+    parser.add_argument("--keep-origin", action="store_true",
+                        help="keep the solved ring origin and reconstruct only its literal branch corridors")
     args = parser.parse_args()
     raw = json.loads(args.plan.read_bytes())
     side = json.loads(args.sidecar.read_bytes())
@@ -232,7 +250,7 @@ def main():
         parser.error("use a distinct output plan")
     result = derive_selected(
         raw, args.sidecar.parent / "die_plan.json", side, args.types,
-        base=json.loads(args.base.read_bytes()) if args.base else None,
+        base=json.loads(args.base.read_bytes()) if args.base else None, keep_origin=args.keep_origin,
     )
     args.report.write_text(json.dumps(result, indent=1) + "\n")
     args.out.write_text(json.dumps(raw, indent=1) + "\n")

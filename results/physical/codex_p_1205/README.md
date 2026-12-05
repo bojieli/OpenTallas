@@ -49,3 +49,7 @@ python3 -IB tools/die_plan/rows_kv_east_return.py INPUT OUTPUT REPORT \
 ```
 
 The m2 strip row also corrected the west-frame positions of the HGI collector's six existing local sources. For that revision, append `--side-patch results/physical/codex_p_1205/east_row/side_m2.json`. It changes the tN slot, adds ft30, and retains the corrected geometry on the other five sources. This 48-operation sidecar patch replayed on the m2 strip sidecar. Source geometry remains guarded by the existing values on the affected tN entry.
+
+The full east row replayed on normalized m2 plan 4357ce824925 with corrected sidecar 23cec4ebb57b. The output plan is 9d2193ad26e9 and its sidecar is 2909c7885580. This replay checks row composition. The single integrator owns the combined bind and LAT.
+
+For the reset corridors on that same m2 input, `rows_kv_solved_landing.py --keep-origin` checks each existing terminal against the active ring origin and reconstructs the copied branches from its actual D chain. Use the normalized plan, its corrected sidecar and the type regex `kv3_hgi.*`. This mode preserves the explicit origin selector or the existing default. The separate reset-only output passed the native literal-branch checks on 11 HGI types. It contains 205 branches and 824 stages, with a maximum static hop of 404.228 µm. The two output plan hashes and their independent scopes are in `east_row/m2_measurements.json`.
