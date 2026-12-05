@@ -30,6 +30,7 @@ Pin normalisation (PIN-NORM pin_norm.py) changes the boundary pins of a kit whos
 gap, so no bus is touched; the report lists the types that already carry pin_um buses (0 expected).
 """
 import argparse
+import copy
 import hashlib
 import json
 import os
@@ -117,16 +118,80 @@ def gap(t, gap_um):
 
 
 GAP_UM = 39.744
+TAP_STEP_UM = 0.54          # 10 sites
+TAP_MAX_UM = 60.0
 
 
-def apply(plan, tree, types_re=r"^col_", gap_um=GAP_UM, write=True):
+def resite_covered_taps(plan, plan_path, types):
+    """An ADDED clock tap that the moved col3_c now covers (inside its placement box + the type tap clearance, the rule of
+    taps.grid_explicit_sites as added_tap_recentre.legal states it) steps away from the core in x, TAP_STEP_UM at a time,
+    to the first legal site (col_h10_r0_p1 pv67036687 clk_t82: 46.5 um west of col3_c before the move, 6.8 um after,
+    clearance 8.64); a tap with no site along x takes the nearest legal site of a 2.16-um lattice.  Grid taps never move.  -> ({type: [[tap, old xy, new xy]]}, {type: why}): a type with a tap that finds no site
+    within TAP_MAX_UM is returned as failed and the caller puts it back to the abutted form.  (added_tap_recentre --covered-from judges each type with a check that also names other types of the cohort,
+    so it reports a moved tap as unfixable while any other type is still covered.)"""
+    import added_tap_recentre as ATR
+    import schema as S
+    P = S.Plan(plan, plan_path)
+    # the R4 grid depends on outline / cores only, never on the added taps moved here, but legal() re-derives it on every
+    # call (0.11 s on a column type: 25 s per type, over 2 h for 216): one read per type for the length of this search
+    orig, memo = getattr(S, "_grid_taps", None), {}
+
+    def grid(plan_obj, tn):
+        if plan_obj is not P:
+            return orig(plan_obj, tn)
+        if tn not in memo:
+            memo[tn] = orig(plan_obj, tn)
+        return list(memo[tn])
+
+    if orig is not None:
+        S._grid_taps = grid
+    try:
+        out, failed = _resite(ATR, plan, P, types)
+    finally:
+        if orig is not None:
+            S._grid_taps = orig
+    return out, failed
+
+
+def _resite(ATR, plan, P, types):
+    out, failed = {}, {}
+    for tn in types:
+        if ATR._mode(P, tn) not in ATR.MODES:
+            continue
+        t = plan["partition_types"][tn]
+        cols = [c for c in t.get("hard_cores") or [] if c["module"] == COL3]
+        for name in ATR.covered(P, tn):
+            ent = next(e for e in ATR._table(plan, P, tn) if e["name"] == name)
+            x0, y0 = map(float, ent["xy"])
+            # away from the nearest col3_c centre
+            cx = min((c["origin_um"][0] + c["outline_um"][0] / 2 for c in cols), key=lambda v: abs(v - x0))
+            sgn = -1.0 if x0 < cx else 1.0
+            n = int(TAP_MAX_UM / TAP_STEP_UM)
+            cand = [(round(x0 + sgn * k * TAP_STEP_UM, 4), y0) for k in range(1, n + 1)]
+            # then any direction (a tap boxed in along x, col_h10_r1 clk_t52): a 4-step lattice, nearest first
+            m = n // 4
+            ring = sorted((abs(i) + abs(j), i, j) for i in range(-m, m + 1) for j in range(-m, m + 1) if j)
+            cand += [(round(x0 + 4 * i * TAP_STEP_UM, 4), round(y0 + 4 * j * TAP_STEP_UM, 4)) for _d, i, j in ring]
+            for x, y in cand:
+                if ATR.legal(P, tn, x, y, name):
+                    ent["xy"] = [x, y]
+                    ATR.S_reset_cache(P)
+                    out.setdefault(tn, []).append([name, [x0, y0], [x, y]])
+                    break
+            else:
+                failed[tn] = f"covered added tap {name} has no legal site within {TAP_MAX_UM:g} um"
+                break
+    return out, failed
+
+
+def apply(plan, tree, types_re=r"^col_", gap_um=GAP_UM, write=True, plan_path=None):
     """-> report; the plan is edited in place"""
     rx = re.compile(types_re)
     types = {tn: t for tn, t in sorted((plan.get("partition_types") or {}).items()) if rx.search(tn)}
     rep = {"event": EVENT, "types_re": types_re, "types": len(types), "geometry": "gapped %g um" % gap_um if gap_um else "abutted",
            "wave_env": dict(WAVE_ENV, **({"OT_ABUT_GAP_UM": "%g" % (gap_um + 5)} if gap_um else {}))}
     rep["romin_flop"] = {k: v for k, v in ROMIN.apply(plan, types_re).items() if k != "types"}
-    views, moved, no_pg, no_col3, gapped, pin_norm = {}, 0, [], [], 0, {}
+    views, moved, no_pg, no_col3, gapped, pin_norm, tap_moves, saved = {}, 0, [], [], 0, {}, {}, {}
     for tn, t in types.items():
         cols = [c for c in t.get("hard_cores") or [] if c["module"] == COL3]
         if not cols:
@@ -142,15 +207,29 @@ def apply(plan, tree, types_re=r"^col_", gap_um=GAP_UM, write=True):
                 c["lef"] = new
                 moved += 1
         if gap_um:
+            saved[tn] = (copy.deepcopy(t["hard_cores"]), copy.deepcopy(t.get("clock")))
             gapped += gap(t, gap_um)
         nb = sum(1 for b in t.get("buses") or [] if b.get("pin_um") is not None)
         if nb:
             pin_norm[tn] = nb
+    deferred = {}
+    if gap_um and plan_path:
+        tap_moves, deferred = resite_covered_taps(plan, plan_path, list(types))
+        for tn in deferred:
+            # no room for its clock taps beside the moved col3_c: this type keeps the abutted geometry in this event
+            # (rows, view and power still apply) and is listed for the outline growth it needs
+            t = types[tn]
+            t["hard_cores"], t["clock"] = saved[tn]
+            tap_moves.pop(tn, None)
+            gapped -= sum(1 for c in t["hard_cores"] if c["module"] == COL3)
+            for c in t["hard_cores"]:
+                if c["module"] == COL3 and c["lef"] in views:
+                    c["lef"] = views[c["lef"]][0]
     if no_pg:
         raise SystemExit(f"{EVENT}: {len(no_pg)} type(s) hold {COL3} without core_pg_connect (COL3 unpowered), first {no_pg[:3]}")
     rep["col3_views"] = {k: {"lef": v[0], "demoted_rects": v[1]["demoted_rects"], "pins": v[1]["pins"]} for k, v in views.items()}
     rep.update(col3_pointers_moved=moved, col3_pg_types=len(types) - len(no_col3), types_without_col3=no_col3,
-               col3_moved=gapped, pin_um_buses=pin_norm)
+               col3_moved=gapped, added_taps_moved=tap_moves, gap_deferred=deferred, pin_um_buses=pin_norm)
     return rep
 
 
@@ -168,7 +247,7 @@ def main(argv=None):
     if not a.check and not a.out:
         ap.error("PLAN_OUT is required without --check")
     plan = json.load(open(a.plan))
-    rep = apply(plan, a.tree, a.types, 0.0 if a.abutted else a.gap_um, write=not a.check)
+    rep = apply(plan, a.tree, a.types, 0.0 if a.abutted else a.gap_um, write=not a.check, plan_path=a.plan)
     if not a.check:
         with open(a.out, "x") as f:
             json.dump(plan, f, separators=(",", ":"))

@@ -42,11 +42,12 @@ def tree(tmp_path, lef=LEF):
 
 
 def plan(pg=True):
-    core = lambda inst, mod, x, o: {"inst": inst, "module": mod, "lef": REL, "origin_um": [x, 0.0], "orient": o}  # noqa: E731
+    core = lambda inst, mod, x, o: {"inst": inst, "module": mod, "lef": REL, "origin_um": [x, 0.0], "orient": o, "outline_um": [200.0, 100.0]}  # noqa: E731
     t = {"core_pg_connect": pg, "outline_um": [1000, 100],
          "hard_cores": [core("u_r.u_w.u_view.u_ha", E.HALF, 10.0, "R0"), core("u_r.u_w.u_view.u_c", E.COL3, 250.0, "R0"),
                         core("u_r.u_e.u_view.u_ha", E.HALF, 900.0, "MY"), core("u_r.u_e.u_view.u_c", E.COL3, 700.0, "MY")],
-         "clock": {"taps": [{"name": "u_r.u_w.u_view.u_c.clk", "xy": [300.0, 5.0]}, {"name": "u_r.u_e.u_view.u_c.clk", "xy": [750.0, 5.0]},
+         "clock": {"tap_clear_um": 8.64, "added_taps": [{"name": "clk_t82", "xy": [695.0, 50.0]}, {"name": "clk_t83", "xy": [600.0, 50.0]}],
+                   "taps": [{"name": "u_r.u_w.u_view.u_c.clk", "xy": [300.0, 5.0]}, {"name": "u_r.u_e.u_view.u_c.clk", "xy": [750.0, 5.0]},
                             {"name": "clk_t1", "xy": [1.0, 1.0]}]},
          "relay_depth": [{"D": 1, "inst": "u_w", "port": "cfg_d", "side": "sink", "lockup": True, "lockup_cycles": 1},
                          {"D": 2, "inst": "u_e", "port": "cfg_d", "side": "sink"},
@@ -98,3 +99,55 @@ def test_gap_form_moves_col3_and_its_taps_away_from_the_halves(tmp_path):
     assert [x["xy"][0] for x in t["clock"]["taps"]] == [339.744, 710.256, 1.0]
     assert abs(E.GAP_UM / 0.048 - round(E.GAP_UM / 0.048)) < 1e-9 and abs(E.GAP_UM / 0.054 - round(E.GAP_UM / 0.054)) < 1e-9
     assert t["hard_cores"][0]["origin_um"] == [10.0, 0.0]
+    assert rep["added_taps_moved"] == {}                                               # no plan path: taps are left to the caller
+
+
+def test_covered_added_tap_steps_away_from_the_core(monkeypatch, tmp_path_factory):
+    class FakeATR:
+        MODES = ("grid+explicit",)
+        _mode = staticmethod(lambda P, tn: "grid+explicit")
+        covered = staticmethod(lambda P, tn: ["clk_t82"] if P["t"]["clock"]["added_taps"][0]["xy"][0] > 650 else [])
+        _table = staticmethod(lambda raw, P, tn: raw["partition_types"][tn]["clock"]["added_taps"])
+        legal = staticmethod(lambda P, tn, x, y, name: x <= 651.0)
+        S_reset_cache = staticmethod(lambda P: None)
+    import types as _t
+    monkeypatch.setitem(sys.modules, "added_tap_recentre", FakeATR)
+    monkeypatch.setitem(sys.modules, "schema", _t.SimpleNamespace(Plan=lambda raw, path: {"t": raw["partition_types"]["col_a__t1"]}))
+    p = plan()
+    E.gap(p["partition_types"]["col_a__t1"], 39.744)
+    mv, failed = E.resite_covered_taps(p, "x.json", ["col_a__t1"])
+    assert failed == {}
+    # the MY col3_c centre is east of the tap: it steps west in 0.54-um steps to the first legal site
+    assert mv == {"col_a__t1": [["clk_t82", [695.0, 50.0], [650.72, 50.0]]]}
+    monkeypatch.setattr(FakeATR, "legal", staticmethod(lambda *a: False))
+    # a type whose tap finds no site keeps the abutted geometry; rows, view and power still apply to it
+    p = plan()
+    rep = E.apply(p, tree(tmp_path_factory.mktemp("t")), plan_path="x.json")
+    t = p["partition_types"]["col_a__t1"]
+    assert "no legal site" in rep["gap_deferred"]["col_a__t1"] and rep["col3_moved"] == 0 and rep["added_taps_moved"] == {}
+    assert t["hard_cores"][1]["origin_um"] == [250.0, 0.0] and t["clock"]["added_taps"][0]["xy"] == [695.0, 50.0]
+    assert t["hard_cores"][1]["lef"].startswith(E.VIEWS_REL) and t["relay_depth"][0]["D"] == 2
+
+
+def test_tap_search_reads_the_grid_once_per_type_and_restores_it(monkeypatch):
+    """the R4 grid read costs 0.11 s on a column type and legal() asks for it on every candidate (2 h for 216 types)"""
+    import types as _t
+    reads = []
+
+    def grid(P, tn):
+        reads.append(tn)
+        return [("clk", 1.0, 1.0)]
+
+    S = _t.SimpleNamespace(Plan=lambda raw, path: raw, _grid_taps=grid)
+
+    class FakeATR:
+        MODES = ("grid+explicit",)
+        _mode = staticmethod(lambda P, tn: "grid+explicit")
+        covered = staticmethod(lambda P, tn: [n for _ in range(5) for n, _x, _y in S._grid_taps(P, tn) if n == "none"])
+
+    monkeypatch.setitem(sys.modules, "added_tap_recentre", FakeATR)
+    monkeypatch.setitem(sys.modules, "schema", S)
+    p = plan()
+    p["partition_types"] = {"col_a__t1": p["partition_types"]["col_a__t1"]}
+    assert E.resite_covered_taps(p, "x.json", ["col_a__t1"]) == ({}, {})
+    assert reads == ["col_a__t1"] and S._grid_taps is grid
