@@ -104,6 +104,8 @@ def dnc_held_units(coord, index_lines, ledger=None):
     try:
         for ln in (Path(coord) / "lanes" / "COUNT-DO-NOT-COUNT.tsv").read_text().splitlines():
             f = ln.split("\t")
+            if len(f) > 2 and merged_drc_gate.logic_released(f[2], Path(coord) / merged_drc_gate.VERDICTS):
+                continue                    # COUNT-INTEG 12-05: a filled merged-DRC PASS ends a logic-empty evidence hold
             if not ln.startswith("#") and len(f) >= 2 and f[1].strip() == "HOLD" and ":" in f[0]:
                 h, _, d = f[0].strip().partition(":")
                 holds.append((h, d.rstrip("/") + "/"))
@@ -138,6 +140,8 @@ def dnc_held_units(coord, index_lines, ledger=None):
         if len(f) < 8:
             continue
         rid, places = f[3], []
+        if "%s/%s/" % (f[0], f[1]) in by_host.get("INDEXROW", ()):      # COUNT-INTEG 12-05: this INDEX row only (its record also serves another name)
+            out.add("INDEXROW:%s/%s" % (f[0], f[1]))
         if rid and (_id_match(rid, rec_ids) or _id_match(f[7], odb_ids)):       # ECO-SHORT 12-05: by record id / shorted database
             out.add(rid)
         try:
@@ -251,7 +255,7 @@ def index_rows(index_json, honour_holds=True):
         f = ln.split("\t")
         if len(f) > 10 and merged_drc_pending(a, f, done):
             continue
-        if len(f) > 10 and f[0] in INDEX_DIES and f[7] not in revoked and (f[3] or "%s/%s" % (f[0], f[1])) not in held and f[10].startswith(("ARCHIVED", "RTX-FULL-AGI-META")):
+        if len(f) > 10 and f[0] in INDEX_DIES and f[7] not in revoked and (f[3] or "%s/%s" % (f[0], f[1])) not in held and "INDEXROW:%s/%s" % (f[0], f[1]) not in held and f[10].startswith(("ARCHIVED", "RTX-FULL-AGI-META")):
             rows.append((f[0], f[1], f[2]))
     return rows
 
