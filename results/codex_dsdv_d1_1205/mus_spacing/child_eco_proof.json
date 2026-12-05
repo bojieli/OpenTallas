@@ -1,0 +1,25 @@
+{
+  "sha256": {
+    "original.odb": "394a4bcc32e74b0ed852ef8bfa7f1c74c9f1edbe90b1691e82ad9a7ce7ab55f3",
+    "child_eco.odb": "34202ed83e34db6e9fc5abc93a609ec760a20081f8c63143b72fce96671440c4",
+    "original.def": "68d655b4d386469a79cdc5e9c27cd4e3988cf14ec399e3207d66a7336a048d64",
+    "child_eco.def": "764c86839bf5fd661af17b2e9a04665d550a6d32caa3b8d6ed783dd1738f85d4",
+    "original.gds": "32f33fca2c9c7e3dffd82166cf8989bd04d04400e6dd746be23c01490e325a86",
+    "../mus_eco/gen/dsdv_slice_lepw_mus_LP__t2/macros/ot_s81_mu72_lnland_nst.gds": "1872b2cb687104ad57c18542bf7dc9f8084611249fe25d9922d7642a0ffee05d"
+  },
+  "def_diff": [
+    [
+      91156,
+      "+ LAYER M5 ( -24 -240 ) ( 24 240 )",
+      "+ LAYER M5 ( -12 -240 ) ( 12 240 )"
+    ]
+  ],
+  "clock_net_def": "- ck_k ( PIN ck_k ) ( ck_k_tb0_d0 A ) + USE CLOCK + NONDEFAULTRULE CTS_NDR_0\n      + FIXED M5 ( 56172 400 0 ) ( * 444 )\n      NEW M4 ( 56172 444 ) ( 56205 * )\n      NEW M3 ( 56205 444 ) ( * 4401 )\n      NEW M1 TAPER ( 56205 4401 ) VIA12\n      NEW M2 TAPER ( 56205 4401 ) VIA23\n      NEW M4 ( 56172 444 ) VIA45\n      NEW M3 ( 56205 444 ) VIA34\n      NEW M2 TAPER ( 56205 4401 ) RECT ( -23 -9 0 9 ) \n      NEW M4 TAPER ( 56172 444 ) RECT ( -31 -12 0 12 )  ;",
+  "new_pin_box_dbu": [
+    56160,
+    0,
+    56184,
+    480
+  ],
+  "odb_native_routed": 1
+}
