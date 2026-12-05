@@ -63175,3 +63175,4 @@ Owner question to raise now (T3): adopt one feed pin per column region (die cloc
 Not measured, do not claim: any routed gain for T1, T2, T3, T5, T6, T7.
 - 2026-12-04 18:46 PST FAILED [AUTOLOOP/rebuild -> AUTOLOOP, CORE] QC cbn_q00__cldbcda913: rebound exactness check on the really bound ON RTL did not pass (epyc9:/srv/opentallas-scratch2/claude/AUTOLOOP/rebuild/QC/cbn_q00__cldbcda913/i0-a6437837/rebound)
 - 2026-12-04 18:46 PST STATE [QC-PUB-R7] took over QC publish; no QC compose in flight (R6 only PG-CENSUS). Composing SU_C seat row on live r002o -> r002p with --keep-fork, epyc10 /srv/opentallas-scratch2/claude/QC-PUB-R7/c1 (gate ~48 min), then build/publish_apply/adopt-bind.
+- 2026-12-04 18:50 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: S81 ot_s81sl_leaf__t46 GRT owner REDESIGN-LEAF (65 min since queued, epyc13). 
