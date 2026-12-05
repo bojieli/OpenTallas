@@ -1,1 +1,2 @@
 - 2026-12-05 02:04 PST DIED [TABLE-TAB] ot-push-main otpush-outgoing-giraffe-3159315 on outgoing-giraffe: rc=4 after 8 s, ended 10:04:44, log none, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
+- 2026-12-05 02:04 PST DIED [TABLE-TAB] ot-push-main otpush-outgoing-giraffe-3165962 on outgoing-giraffe: rc=4 after 5 s, ended 10:04:57, log none, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line

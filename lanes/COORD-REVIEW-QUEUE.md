@@ -64922,3 +64922,4 @@ FAILED [AUTOPILOT fe02a5f6dcc4] 2026-12-05 01:56:37 PST AUTOPILOT -> KIT-WAVE-3:
   [filed under] QC-PUB-R7: QC-PUB-R6 stood down (chain QC-PUB-R6 > QC-PUB-R7)
 - 2026-12-05 02:03 PST ALERT NO-PROGRESS s81: 120 candidate rows before launch checks, 0 KIT-WAVE LAUNCH for 995 min (last 09:28) and 0 private-spec launches for 60 min (last 00:00 ot-run S81-SERDES place-gp-1205-0000PST); 98 hold(s): 0 without eta, 96 overdue, next eta 12-05 12:00; NO-LAUNCH x1
 - 2026-12-05 02:04 PST DIED [TABLE-TAB] ot-push-main otpush-outgoing-giraffe-3159315 on outgoing-giraffe: rc=4 after 8 s, ended 10:04:44, log none, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
+- 2026-12-05 02:04 PST DIED [TABLE-TAB] ot-push-main otpush-outgoing-giraffe-3165962 on outgoing-giraffe: rc=4 after 5 s, ended 10:04:57, log none, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
