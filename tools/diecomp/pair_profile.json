@@ -11,7 +11,8 @@
    8
   ],
   "HEAD_PREPARE_EDGES": 21,
-  "CAL_OFS": -8,
+  "CAL_OFS": -10,
+  "LINK_PHY": 6,
   "COMPUTE_RECORD_TXD": 18,
   "MU_FRAME_F": 5,
   "MU_LINK_WINDOWS": 1
