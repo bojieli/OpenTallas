@@ -1,0 +1,3 @@
+violation type: Lef58CutSpacingTable
+	srcs: net:u_bound.x_fw_o_is0_q\[325\] net:u_bound.u_ist_x_fw_o_1/net23606
+	bbox = (312.3720, 620.9640) - (312.3960, 620.9880) on Layer V4

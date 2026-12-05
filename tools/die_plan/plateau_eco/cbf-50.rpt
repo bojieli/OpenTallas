@@ -1,0 +1,6 @@
+violation type: Metal Spacing
+	srcs: net:u_bound.u_pd8_nb_i12_509.r\[2\]\[0\] net:VSS
+	bbox = (1159.8690, 1152.3430) - (1159.8840, 1152.3770) on Layer M3
+violation type: Metal Spacing
+	srcs: net:VDD net:clknet_0_fclk_in_a00_i[0]
+	bbox = (1185.8840, 1273.5720) - (1185.9880, 1273.5780) on Layer M4
