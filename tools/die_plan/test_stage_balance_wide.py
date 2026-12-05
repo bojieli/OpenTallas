@@ -27,12 +27,16 @@ def bank(n, n_fail, sink_fail=(0.0, 0.0), sink_ok=(1000.0, 0.0)):
 
 class WideGuard(unittest.TestCase):
     def solve(self, ins, legs, **kw):
-        return sb.solve(None, [], ins, legs, k=1.0, target=30.0, **kw)[1]
+        return sb.solve(None, [], ins, legs, k=1.0, target=30.0, **dict({"wide": 64}, **kw))[1]
 
     def test_few_failing_bits_adding_wire_do_not_move(self):
         ins, legs = bank(594, 2)
         self.assertEqual(self.solve(ins, legs), {})
         self.assertGreater(sb.solve.rejected["wide_wire"], 0)
+
+    def test_guard_is_opt_in(self):
+        ins, legs = bank(594, 2)
+        self.assertEqual(len(sb.solve(None, [], ins, legs, k=1.0, target=30.0)[1]), 594)
 
     def test_same_bank_moves_without_the_guard(self):
         ins, legs = bank(594, 2)

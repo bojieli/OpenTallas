@@ -245,7 +245,7 @@ def _bin(x, y, bs):
 
 def solve(core, blks, insts, legs, k=1.0, target=30.0, iters=6, max_move=800.0, min_gain=2.0, link_um=50.0, rst=(),
           with_reset=False, guard=0.0, hf=16, max_move_auto=400.0, util=None, bin_um=20.0, max_util=0.7, t0=760.0,
-          wide=64, wide_frac=0.5):
+          wide=0, wide_frac=0.5):
     groups = make_groups(insts, link_um)
     pos = {n: (r["x"], r["y"]) for n, r in insts.items()}
     base = dict(pos)
@@ -286,7 +286,7 @@ def solve(core, blks, insts, legs, k=1.0, target=30.0, iters=6, max_move=800.0, 
             if b0 != b1:
                 occ[b0] = occ.get(b0, 0.0) - area[n]; occ[b1] = occ.get(b1, 0.0) + area[n]
 
-    # WIDE-GUARD (LEAF-VP 12-05, S81 leaf t74): a rigid move of a wide bank that only a few bits need (2 of 594 below the
+    # WIDE-GUARD (LEAF-VP 12-05, S81 leaf t74; opt-in: t74 with the bank on its plan seat measured worse GRT overflow than moved): a rigid move of a wide bank that only a few bits need (2 of 594 below the
     # target) drags every other bit's wire along (+211 bit-mm, congested channel).  A group of >= `wide` flops of which less
     # than `wide_frac` are below the target before any move may only move when its summed leg length does not grow.
     few = set()
@@ -456,7 +456,7 @@ def main(argv=None):
     ap.add_argument("--bin", type=float, default=20.0, help="um, utilisation bin (must match the extract U lines)")
     ap.add_argument("--t0", type=float, default=760.0, help="ps, budget of one added relay segment (period - clk-to-q - setup)")
     ap.add_argument("--min-gain", type=float, default=2.0)
-    ap.add_argument("--wide", type=int, default=64, help="flops: groups at least this wide get the wire guard (0 = off)")
+    ap.add_argument("--wide", type=int, default=0, help="flops: groups at least this wide get the wire guard (0 = off, the default)")
     ap.add_argument("--wide-frac", type=float, default=0.5,
                     help="a wide group with fewer than this share of flops below --target may not add summed leg length")
     ap.add_argument("--link", type=float, default=50.0)
