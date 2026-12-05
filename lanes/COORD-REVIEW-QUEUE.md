@@ -67914,3 +67914,5 @@ Fleet-tool incident: the deployed ot-run --cancel exact-unit command stopped the
 2026-12-05 09:34:24 PST CODEX-H2 | epyc8 fastroute 5_1_grt.odb retimed on epyc9: 833 ps TT -2.866263 (SRAM rd_out[108] -> register D), FF +4.988287 (arst_n -> u_rst_in/D), original falling-latch -> rtap_clk_t83/RESETN recovery +7.08. Both thresholds pass on GLOBAL ROUTE RC only. DRT underway. epyc13 incremental arm retained seed guides and rerouted changed nets; incremental overflow 0 on changed resources only. No detailed-route timing/DRC count yet.
 - 09:34 PST. Census and ranked fixes remain published. P3 and R2 diagnostic reports are archived. SERDES unit oth-ubuntu-1811506-1796487992 is still executing the full-die check on the original ODB. At 09:31 its OpenROAD process had accumulated 4 h 15 min of CPU time. No final marker report is available yet. No rerun launched.
 - 2026-12-05 09:34 PST HOST-UP hub after 5 min
+- 2026-12-05 09:35 PST HOST-UP epyc13 after 6 min
+- 2026-12-05T09:35:15-08:00 The 09:32 epyc10 zero was the clock-only table (7536 clock nets). The signal run has 287186 nets and is still in progress.
