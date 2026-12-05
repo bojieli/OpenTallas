@@ -30,6 +30,7 @@ The advisory macro geometry checks report SKIP if an instance-based placement la
                        of its layer inside the pin (pitch = tech LEF PITCH, offsets = the kit's make_tracks, else the
                        ASAP7 platform make_tracks), i.e. the macro origin keeps its pins on the track grid (FLOW-GEN-2
                        (f): KV pv_pair, a pair 18 nm off the M4 grid: 794 off-grid pin warnings, DRT-0255)
+  edge_obstruction_hooks  no PRE/POST_DETAIL_ROUTE hook that blocks the tracks along macro edges (COL-ABUT, abut_g0.py)
 """
 import json
 import math
@@ -1784,9 +1785,37 @@ def macro_instances(kd):
     return err, dict(applies=True, placed=len(named), resolved=len(named) - len(err))
 
 
+_EDGE_OBS = re.compile(r"ot_edge_obs|edge_obs")
+
+
+def is_edge_obstruction(kd, value, _depth=0):
+    """a DETAIL_ROUTE hook value (config.mk, /work/...) that is, or sources, a temporary macro-edge route blockage."""
+    if _EDGE_OBS.search(value):
+        return True
+    p = Path(kd) / value.replace("/work/", "", 1)
+    if value.startswith("/") and not value.startswith("/work/") or not p.is_file():
+        return False
+    text = p.read_text(errors="replace")
+    if _EDGE_OBS.search(text):
+        return True
+    return _depth < 2 and any(is_edge_obstruction(kd, s, _depth + 1)
+                              for s in re.findall(r"^\s*source\s+(\S+)", text, re.M))
+
+
+def edge_obstruction_hooks(kd):
+    """COL-ABUT 12-05 (no-abutment rule): temporary route blockages along macro edges created in a detail-route hook are a
+    patch for an abutted floorplan.  Measured on the S81 BF wing (BFWING-ROUTE): with them DRT stayed at hundreds of
+    violations; the same wing with a 12.96-um channel and no blockage reached 1.  Fix the floorplan (abut_g0.py plan),
+    then drop the lines (abut_g0.py strip-hooks KIT)."""
+    cfg = _mk(kd)
+    err = [f"{v} = {cfg[v]}: edge-obstruction route hook (open a >= {MIN_CHANNEL_UM:g} um channel instead)"
+           for v in ("PRE_DETAIL_ROUTE_TCL", "POST_DETAIL_ROUTE_TCL") if cfg.get(v) and is_edge_obstruction(kd, cfg[v])]
+    return err, dict(applies=True)
+
+
 CHECKS = ("corner_modes", "ff_binding", "clock_pin_geometry", "rc_calibration", "duplicate_modules", "keep_hook",
           "pins_canonical", "mesh_vias", "macro_channels", "clock_entry_clear", "island_macro_clear", "macro_pin_grid",
-          "reserved_macro_pin_access", "macro_instances")
+          "reserved_macro_pin_access", "macro_instances", "edge_obstruction_hooks")
 # OWNER 11-03 07:0x (KW-FIX-4): the only contract checks that block a kit (kit_preflight) are certain tool failures:
 # duplicate_modules = Yosys "Re-definition of module"; macro_instances = place_macro / MACRO_PLACEMENT_TCL on an instance
 # the netlist does not have (OpenROAD error).  Every other check is a design target, reported as contract_advisory.
