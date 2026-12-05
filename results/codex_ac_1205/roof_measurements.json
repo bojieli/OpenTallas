@@ -18,7 +18,9 @@
   "all_roof_repeater_test": {
     "repeaters": 1916,
     "placement_rc_tt_ps": -131.3968938908677,
-    "placement_rc_ff_ps": 4.05439572425356
+    "placement_rc_ff_ps": 0.14632739523029104,
+    "tt_endpoints_below_gate": 100,
+    "ff_endpoints_below_gate": 0
   },
   "whole_macro_geometry": {
     "kv3_head_eighth_e2": {
