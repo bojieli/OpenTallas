@@ -1,5 +1,4 @@
 hour	launches	fail_pre_pr	fail_pre_pr_by_class	fail_in_pr	fail_in_pr_by_stage	passes	preflight_refused	breakers_open
-2026-12-02 18	34	4	4x INFRA[<id>]: infra (INFRA-VIEW-MISSING: the die-owner / counted child view is not on any host) @<id>: INFRA-VI	0		13	0	
 2026-12-02 19	203	8	4x INFRA[<id>]: infra (INFRA-VIEW-MISSING: the die-owner / counted child view is not on any host) @<id>: INFRA-VI; 1x PLAN[design:<id>]: native source stage/reset realization differs: regenerate the canonical bind/kit @<id>: Val; 1x UNCLASSIFIED[design:unit]: unclassified failure @unit (see log): no error line (progress text only); 1x UNCLASSIFIED[design:gen]: unclassified failure @gen (see log): gen phys: ERROR type <id>: sidecar collector ev; 1x INFRA[infra]: OOM (host earlyoom SIGTERM/SIGKILL victim, make Error N/N / rc N/N: not a design result, auto-re	69	37x place; 18x env_effect; 14x geom_run	46	0	
 2026-12-02 20	220	1	1x INFRA[<id>]: infra (INFRA-VIEW-MISSING: the die-owner / counted child view is not on any host) @<id>: INFRA-VI	45	20x place; 14x env_effect; 11x geom_run	10	0	
 2026-12-02 21	76	7	5x INFRA[<id>]: infra (INFRA-VIEW-MISSING: the die-owner / counted child view is not on any host) @<id>: INFRA-VI; 2x INFRA[design:pipeline]: infra (unit stopped from outside / disk floor wait: no design result) @pipeline: Trace	15	12x place; 3x geom_run	51	0	
@@ -44,9 +43,9 @@ hour	launches	fail_pre_pr	fail_pre_pr_by_class	fail_in_pr	fail_in_pr_by_stage	pa
 2026-12-04 15	0	0		0		1	0	
 2026-12-04 16	0	0		0		1	0	
 2026-12-04 17	6	0		0		0	0	
-2026-12-04 18	0	0		0		1	0	CLASS qwen_compute|env_effect|UNCLASSIFIED: unclassified failure @<id> (see log): export OT_SIGNOFF_SDC_SHA = <H> | CLASS qwen_compute|gen|FLOW: die tool refused its input @gen: ValueError: type <id>: N hard core(s) whose supply pins no tile strap reaches at their placement (the view's st | CLASS qwen_kvsys|place|PLAN: plan geometry / site @place: FAIL_route make exit N: N_N_place_dp.log: [ERROR DPL-N] detailed placement checks failed during check placement. | CLASS s81_head|env_effect|UNCLASSIFIED: unclassified failure @<id> (see log): export OT_SIGNOFF_SDC_SHA = <H> | CLASS s81|place|FLOW: tool / Tcl error @place: Error: <id>.tcl, N MPL-N
+2026-12-04 18	4	0		0		1	0	
 
-# SKEW 2026-12-04 18:07 closure of tools/die_plan/gen.py, tools/die_plan/gen_phys.py, tools/die_plan/bind.py = 426 modules vs origin/main
+# SKEW 2026-12-04 19:07 closure of tools/die_plan/gen.py, tools/die_plan/gen_phys.py, tools/die_plan/bind.py = 426 modules vs origin/main
 die	host	tree	n_differ_from_main	modules
 hbm	epyc7	/srv/opentallas-scratch2/claude/kw45/src_hbm_main_d6b0b70323	429	tools/die_bind_unread_manifest.py tools/die_plan/abstract_cutout.py tools/die_plan/abstract_detail.py tools/die_plan/abstract_exact.py tools/die_plan/abut_netlist.py tools/die_plan/added_tap_recentre.py tools/die_plan/adv_bitscycle.py tools/die_plan/adv_bus_channel.py tools/die_plan/adv_clk_land_obs.py tools/die_plan/adv_fence_geom.py tools/die_plan/adv_fpconv.py tools/die_plan/adv_fpconv2.py tools/die_plan/adv_ft_outside.py tools/die_plan/adv_geom_static.py tools/die_plan/adv_ist_price.py tools/die_plan/adv_phase_bind.py tools/die_plan/adv_reset_names.py tools/die_plan/adv_route_demand.py tools/die_plan/adv_seatgap.py tools/die_plan/adv_site_collide.py ...
 hbm	epyc2	/srv/opentallas-scratch2/claude/kw45/src_hbm_main_d6b0b70323	430	tools/die_bind_unread_manifest.py tools/die_plan/abstract_cutout.py tools/die_plan/abstract_detail.py tools/die_plan/abstract_exact.py tools/die_plan/abut_netlist.py tools/die_plan/added_tap_recentre.py tools/die_plan/adv_bitscycle.py tools/die_plan/adv_bus_channel.py tools/die_plan/adv_clk_land_obs.py tools/die_plan/adv_fence_geom.py tools/die_plan/adv_fpconv.py tools/die_plan/adv_fpconv2.py tools/die_plan/adv_ft_outside.py tools/die_plan/adv_geom_static.py tools/die_plan/adv_ist_price.py tools/die_plan/adv_phase_bind.py tools/die_plan/adv_reset_names.py tools/die_plan/adv_route_demand.py tools/die_plan/adv_seatgap.py tools/die_plan/adv_site_collide.py ...
@@ -132,7 +131,7 @@ epyc13	noprog_stage.py	SAME
 
 # OT-RUN-DRIFT installed backend vs origin/main tools/fleet/ot-run
 host	backend	state	differing_lines
-tolerant-swine	/srv/opentallas-scratch2/claude/rt/a5eb1499f4c0/tools/fleet/ot-run	SAME	0
+tolerant-swine	/srv/opentallas-scratch2/claude/rt/16d39bfb0c40/tools/fleet/ot-run	SAME	0
 
 # HOSTNAME-RESOLUTION (ot-run needs the host's own name to resolve; fix = append '127.0.1.1 <name>' to /etc/hosts, backup first)
 host	hostname	ips	ok
