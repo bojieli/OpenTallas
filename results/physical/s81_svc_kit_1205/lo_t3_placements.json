@@ -1,0 +1,45 @@
+{
+  "kit": "svc_lo_dsdv_svc_rs__t3",
+  "planned": 178,
+  "bound": 178,
+  "matching": 178,
+  "changes": [
+    [
+      "u_bound.u_u_irg_03_g_land_0_u_h0.g_768x256.u_mem",
+      "u_bound.u_u_irg_03_g_land_0_u_h0.genblk2.g_768x256.u_mem",
+      "ot_sram_1r1w_768x256_m2_r0c0"
+    ],
+    [
+      "u_bound.u_u_irg_03_g_land_1_u_h0.g_768x256.u_mem",
+      "u_bound.u_u_irg_03_g_land_1_u_h0.genblk2.g_768x256.u_mem",
+      "ot_sram_1r1w_768x256_m2_r0c0"
+    ],
+    [
+      "u_bound.u_u_irg_03_g_land_2_u_h0.g_768x256.u_mem",
+      "u_bound.u_u_irg_03_g_land_2_u_h0.genblk2.g_768x256.u_mem",
+      "ot_sram_1r1w_768x256_m2_r0c0"
+    ],
+    [
+      "u_bound.u_u_irg_03_g_land_3_u_h0.g_768x256.u_mem",
+      "u_bound.u_u_irg_03_g_land_3_u_h0.genblk2.g_768x256.u_mem",
+      "ot_sram_1r1w_768x256_m2_r0c0"
+    ],
+    [
+      "u_bound.u_u_irg_03_u_iq.g_1024x35.u_mem",
+      "u_bound.u_u_irg_03_u_iq.genblk2.genblk1.g_1024x35.u_mem",
+      "ot_sram_1r1w_1024x35_m4_r0c0"
+    ],
+    [
+      "u_bound.u_u_irg_03_u_mq.g_128x23.u_mem",
+      "u_bound.u_u_irg_03_u_mq.genblk2.genblk1.genblk1.genblk1.g_128x23.u_mem",
+      "ot_sram_1r1w_128x23_m1_r0c0"
+    ],
+    [
+      "u_bound.u_u_irg_03_u_sq.g_1024x39.u_mem",
+      "u_bound.u_u_irg_03_u_sq.genblk2.genblk1.genblk1.g_1024x39.u_mem",
+      "ot_sram_1r1w_1024x39_m4_r0c0"
+    ]
+  ],
+  "old_sha256": "5f9ab74506c6beeab5cdae6af4c0b47cc468c8bf2fbdbdabd8cf42ea18631cc3",
+  "new_sha256": "b109fffc89022b5655efec2d4df2e1acb567c96373df04715a0807f698140722"
+}

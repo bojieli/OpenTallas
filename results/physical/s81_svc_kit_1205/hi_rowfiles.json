@@ -1,0 +1,92 @@
+[
+  {
+    "type": "svc_hi_dsdv_svc_rs__t1",
+    "host": "intel2",
+    "source_kit": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/formg2esvcrows_1201/private/S81-SVC/svc_hi_dsdv_svc_rs__t1_1201120804/gen/svc_hi_dsdv_svc_rs__t1",
+    "clock_ps": 833.0,
+    "source_seal": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/formg2esvcrows_1201/private/S81-SVC/svc_hi_dsdv_svc_rs__t1_1201120804/logs/src_manifest.sealed.json.gz",
+    "packaged_plan_sha256": "82a235dccc668e1eab309849b27988714505b5ac82cf07e6583905fa2df8a4e0",
+    "original_cell_check_error": "FileNotFoundError: [Errno 2] No such file or directory: '/srv/opentallas-scratch2/claude/S81-SVC/band4/gate4/tree/physical/die_plan/s81/plan_row_S81-SVC.json'",
+    "original_place_result": "KW_PLACE_RC=137",
+    "place_resize_evidence": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/formg2esvcrows_1201/private/S81-SVC/svc_hi_dsdv_svc_rs__t1_1201120804/gen/svc_hi_dsdv_svc_rs__t1/run/logs/asap7/dp_svc_hi_dsdv_svc_rs__t1/base/3_4_place_resized.json",
+    "place_resize_sha256": "86a9eb79725879ca4a1ef147010343d90c8c142658107a514a4a02c0bc086799",
+    "estimated_tt_setup_ps": -1756.78,
+    "cell_check": {
+      "type": "svc_hi_dsdv_svc_rs__t1",
+      "cells": 336730,
+      "synth_area_um2": null,
+      "outline_um": [
+        898.56,
+        2911.68
+      ],
+      "soft_um2": 1030761.7,
+      "density": 0.3267,
+      "density_flag": 0.42,
+      "plan_cells": null,
+      "plan_cells_basis": "type has hard cores: plan count is flat incl. the cores (not comparable to the synth top)",
+      "ratio": null,
+      "ratio_flag": 1.5,
+      "flags": [],
+      "plan_change": null
+    },
+    "preflight_receipt": "/dev/shm/CODEX-Z/hi/t1/preflight-recovered.json",
+    "preflight_sha256": "1f0f29406e8d93e94631f4e4db4135ffd5601781c816cf41fc5e8153d61d6b61",
+    "preflight_verdict": "PASS",
+    "blocking_issues": [],
+    "macro_geometry": {
+      "verdict": "PASS",
+      "checks": {
+        "macro_channels": "PASS",
+        "clock_entry_clear": "PASS",
+        "macro_pin_grid": "PASS",
+        "reserved_macro_pin_access": "NA"
+      }
+    }
+  },
+  {
+    "type": "svc_hi_dsdv_svc_rs__t6",
+    "host": "intel2",
+    "source_kit": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/formg2esvcrows_1201/private/S81-SVC/svc_hi_dsdv_svc_rs__t6_1201120833/gen/svc_hi_dsdv_svc_rs__t6",
+    "clock_ps": 833.0,
+    "source_seal": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/formg2esvcrows_1201/private/S81-SVC/svc_hi_dsdv_svc_rs__t6_1201120833/logs/src_manifest.sealed.json.gz",
+    "packaged_plan_sha256": "82a235dccc668e1eab309849b27988714505b5ac82cf07e6583905fa2df8a4e0",
+    "original_cell_check_error": "FileNotFoundError: [Errno 2] No such file or directory: '/srv/opentallas-scratch2/claude/S81-SVC/band4/gate4/tree/physical/die_plan/s81/plan_row_S81-SVC.json'",
+    "original_place_result": "KW_PLACE_RC=137",
+    "place_resize_evidence": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/formg2esvcrows_1201/private/S81-SVC/svc_hi_dsdv_svc_rs__t6_1201120833/gen/svc_hi_dsdv_svc_rs__t6/run/logs/asap7/dp_svc_hi_dsdv_svc_rs__t6/base/3_4_place_resized.json",
+    "place_resize_sha256": "12155617c295226f90d382e8ee07d523af640cd2f6c7858d9545e23730e1f99c",
+    "estimated_tt_setup_ps": -1963.46,
+    "cell_check": {
+      "type": "svc_hi_dsdv_svc_rs__t6",
+      "cells": 396439,
+      "synth_area_um2": null,
+      "outline_um": [
+        855.36,
+        2911.68
+      ],
+      "soft_um2": 904977.1,
+      "density": 0.4381,
+      "density_flag": 0.42,
+      "plan_cells": null,
+      "plan_cells_basis": "type has hard cores: plan count is flat incl. the cores (not comparable to the synth top)",
+      "ratio": null,
+      "ratio_flag": 1.5,
+      "flags": [
+        "density 0.4381 cells/um2 >= 0.42"
+      ],
+      "plan_change": "PLAN-CHANGE svc_hi_dsdv_svc_rs__t6: outline 855.36 x 2911.68 (soft 904977 um2) carries 396439 cells; grow the soft area x1.04 (to 943902 um2) or split into 2 types (rule C, advisory; die owner ranks a plan change first)"
+    },
+    "preflight_receipt": "/dev/shm/CODEX-Z/hi/t6/preflight-recovered.json",
+    "preflight_sha256": "267b239b89bb929828a0b1e9cae0269d6df2f90776f6a7ce2c87fd133249bc4a",
+    "preflight_verdict": "PASS",
+    "blocking_issues": [],
+    "macro_geometry": {
+      "verdict": "FINDINGS",
+      "checks": {
+        "macro_channels": "FAIL",
+        "clock_entry_clear": "PASS",
+        "macro_pin_grid": "PASS",
+        "reserved_macro_pin_access": "NA"
+      }
+    }
+  }
+]
