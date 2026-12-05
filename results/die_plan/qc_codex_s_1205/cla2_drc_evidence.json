@@ -1,0 +1,51 @@
+{
+  "seed_parent_def_sha256": "f7518bdd6e4678e1f0084fa0eaed217e2a2ce8f36dd68f5a02abd3d4d1a8583c",
+  "router_drc": 0,
+  "fresh_final_odb": {
+    "report": "/srv/opentallas-scratch2/claude/CODEX-S/fresh/final.rpt",
+    "sha256": "d3592d6bd8ee3ea1ec718548ef2b48914af9c3bf252244334459f43a73bd8cb0",
+    "count": 850,
+    "by_rule": {
+      "Metal Spacing": 97,
+      "Corner Spacing": 133,
+      "Lef58EolKeepOut": 495,
+      "Lef58SpacingEndOfLine": 101,
+      "Min Width": 24
+    }
+  },
+  "child_odb_sha256": {
+    "qfd_qc_su_lane_w_l4": "8a0c23318a4ad329fc2fb03d022485eade636ab7b7403ae3919754f8ebb9d8c6",
+    "qfd_qc_su_lane_w_l5": "2a2079f9d34dfcd12eb771baf8652287a8914cffcc583f1b362f3393dec2ae4f",
+    "qfd_qc_su_lane_w_l6": "26f21664587540e1b50fabfd86729f777998379984489b715630b0be64b58e1c",
+    "qfd_qc_su_lane_w_l7": "17b530740b78acbd0b21bb686e3b166a82a4184914f013cf0cedac820bccf68f",
+    "sle_cland_w2_e_200": "d300246f87203723f395039b7ad00f996edf9ab01834ef5b9323003b84d66f3c",
+    "sle_cland_w515_s_200": "c2ab3f6d9990ed2b3e3c422feb7d26ba78c67c722ad6f420a22ac8ed5afeeafe",
+    "sle_cland_w515_s_201": "17363fd0d6493f508bfc2d1bbf2278bf80dd2e337a1562b72265a86358652493",
+    "sle_cland_w517_n_200": "cec1348818e9aa999f7fa9f71d3d8de6b1b468409bf9e4424c5b61fd4688be8b",
+    "sle_cland_w765_e_200": "ea34fa385307a73be9cf8dbae7f587777f2218d274aec1a3e1e907eba98f04a3",
+    "sle_cland_w767_e_200": "0da2c80b20489a540e5caa1709ecbf875ed59676a4047da7470d72accf729bc2"
+  },
+  "core_layout_directory": "/srv/opentallas-scratch2/claude/MERGED-DRC/out/drc/qwen_compute__slw_su_l1__cla2a78701__1ba48cf8/mgd",
+  "nested_empty_cells": {
+    "qfd_qc_su_lane_w_l4": [
+      "ot_sram_1r1w2c_128x64_m1"
+    ],
+    "qfd_qc_su_lane_w_l5": [
+      "ot_sram_1r1w2c_128x64_m1"
+    ],
+    "qfd_qc_su_lane_w_l6": [
+      "ot_sram_1r1w2c_128x64_m1"
+    ],
+    "qfd_qc_su_lane_w_l7": [
+      "ot_sram_1r1w2c_128x64_m1"
+    ],
+    "sle_cland_w2_e_200": [],
+    "sle_cland_w515_s_200": [],
+    "sle_cland_w515_s_201": [],
+    "sle_cland_w517_n_200": [],
+    "sle_cland_w765_e_200": [],
+    "sle_cland_w767_e_200": []
+  },
+  "merged_drc": null,
+  "missing_nonrom_layout": "ot_sram_1r1w2c_128x64_m1"
+}
