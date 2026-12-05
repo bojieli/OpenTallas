@@ -12,6 +12,12 @@
       "timing__setup__ws": -252.69,
       "timing__hold__ws": -189.88,
       "design__instance__count__macros": 4
+    },
+    {
+      "stage": "4_1_cts",
+      "timing__setup__ws": -361.027,
+      "timing__hold__ws": -283.715,
+      "design__instance__count__macros": 4
     }
   ]
 }

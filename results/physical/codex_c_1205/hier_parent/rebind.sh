@@ -16,7 +16,7 @@ source /OpenROAD-flow-scripts/env.sh >/dev/null
 openroad -no_init -exit /work/bind.tcl > /work/'"$mode"'.rebind.log
 '
 if [ "$mode" = probe ]; then exit 0; fi
-ln -f "$k/cts.odb" "$target/3_place.odb"
+if [ ! -e "$target/3_place.odb" ]; then ln "$k/cts.odb" "$target/3_place.odb"; fi
 cp "$k/constraint.sdc" "$target/3_place.sdc"
 docker run --rm --network none -u "$(id -u):$(id -g)" -v "$k:/work" -e HOME=/work openroad/orfs:asap7lock bash -lc '
 set -eu

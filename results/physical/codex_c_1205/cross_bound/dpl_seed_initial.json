@@ -1,0 +1,18 @@
+{
+	"detailedplace__utilization__before__dpl": 36.7969,
+	"detailedplace__negotiation__converge__phase_1__iteration": 5,
+	"detailedplace__design__instance__displacement__total": 106910,
+	"detailedplace__design__instance__displacement__mean": 0.641,
+	"detailedplace__design__instance__displacement__max": 61.899,
+	"detailedplace__route__wirelength__estimated": 2.97788e+06,
+	"detailedplace__dpl__hpwl__delta": 3.83599e+06,
+	"detailedplace__dpl__hpwl__delta__percent": 0,
+	"detailedplace__design__violations": 280,
+	"detailedplace__flow__warnings__count": 23,
+	"detailedplace__flow__errors__count": 1,
+	"detailedplace__flow__warnings__count:DPL-0005": 2,
+	"detailedplace__flow__warnings__count:DPL-0011": 1,
+	"detailedplace__flow__warnings__count:STA-1140": 1,
+	"detailedplace__flow__warnings__count:STA-1212": 1001,
+	"detailedplace__flow__warnings__type_count": 4
+}

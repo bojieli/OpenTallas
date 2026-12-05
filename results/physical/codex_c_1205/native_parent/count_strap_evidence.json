@@ -1,0 +1,127 @@
+{
+ "schema": "opentallas.count_strap_evidence.v1",
+ "type": "kv3_hgi",
+ "plan_count_straps": [
+  {
+   "name": "strap_ca_efall",
+   "width": 1
+  },
+  {
+   "name": "strap_ca_k_ft0_i",
+   "width": 6
+  },
+  {
+   "name": "strap_ca_k_ft2_i",
+   "width": 6
+  },
+  {
+   "name": "strap_ca_k_ft5_i",
+   "width": 6
+  },
+  {
+   "name": "strap_ca_k_ft6_i",
+   "width": 6
+  },
+  {
+   "name": "strap_ca_k_i_ectl_Q_N_eN",
+   "width": 6
+  },
+  {
+   "name": "strap_ca_k_i_ectl_Q_N_tN",
+   "width": 6
+  },
+  {
+   "name": "strap_ca_pad",
+   "width": 1
+  }
+ ],
+ "instances": [
+  "hgi_ES_0",
+  "hgi_WS_0"
+ ],
+ "bound_only_pins": [
+  {
+   "port": "strap_ca_k_ft0_i",
+   "dir": "input",
+   "width": 6
+  },
+  {
+   "port": "strap_ca_k_ft2_i",
+   "dir": "input",
+   "width": 6
+  },
+  {
+   "port": "strap_ca_k_ft5_i",
+   "dir": "input",
+   "width": 6
+  },
+  {
+   "port": "strap_ca_k_ft6_i",
+   "dir": "input",
+   "width": 6
+  },
+  {
+   "port": "strap_ca_k_i_ectl_Q_N_eN",
+   "dir": "input",
+   "width": 6
+  },
+  {
+   "port": "strap_ca_k_i_ectl_Q_N_tN",
+   "dir": "input",
+   "width": 6
+  },
+  {
+   "port": "strap_ca_pad",
+   "dir": "input",
+   "width": 1
+  },
+  {
+   "port": "strap_ca_efall",
+   "dir": "input",
+   "width": 1
+  }
+ ],
+ "parent_ties": {
+  "strap_ca_efall": {
+   "hgi_ES_0": "1'b0",
+   "hgi_WS_0": "1'b0"
+  },
+  "strap_ca_k_ft0_i": {
+   "hgi_ES_0": "6'b110111",
+   "hgi_WS_0": "6'b101011"
+  },
+  "strap_ca_k_ft2_i": {
+   "hgi_ES_0": "6'b110111",
+   "hgi_WS_0": "6'b110011"
+  },
+  "strap_ca_k_ft5_i": {
+   "hgi_ES_0": "6'b110111",
+   "hgi_WS_0": "6'b110011"
+  },
+  "strap_ca_k_ft6_i": {
+   "hgi_ES_0": "6'b011011",
+   "hgi_WS_0": "6'b011011"
+  },
+  "strap_ca_k_i_ectl_Q_N_eN": {
+   "hgi_ES_0": "6'b011011",
+   "hgi_WS_0": "6'b011011"
+  },
+  "strap_ca_k_i_ectl_Q_N_tN": {
+   "hgi_ES_0": "6'b011011",
+   "hgi_WS_0": "6'b011011"
+  },
+  "strap_ca_pad": {
+   "hgi_ES_0": "1'b0",
+   "hgi_WS_0": "1'b0"
+  }
+ },
+ "tie_audit": {
+  "path": "/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/items/kv3_hgi/attempt_7/rtl/bind_sidecars/bind_tie_audit.json",
+  "verdict": "PASS",
+  "sha256": "a5afba3df7fc139d4cffc15f2a668cdb2be1192963c361bf24c7006e930c42b9",
+  "bind_plan": null,
+  "bind_plan_sha256": null,
+  "kit_plan_sha256": "11ede0580d2cb37da3675d34ddb1d874c3827c3a20de56690c6bad81f6335bb6"
+ },
+ "verification": "VERIFIED"
+}

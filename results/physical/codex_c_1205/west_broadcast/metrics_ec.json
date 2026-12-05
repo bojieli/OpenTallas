@@ -1,4 +1,17 @@
 {
   "kit": "/dev/shm/CODEX-C/west_broadcast/kit_ec",
-  "stages": []
+  "stages": [
+    {
+      "stage": "3_3_place_gp",
+      "timing__setup__ws": -597.605,
+      "timing__hold__ws": -189.39,
+      "design__instance__count__macros": 4
+    },
+    {
+      "stage": "3_5_place_dp",
+      "timing__setup__ws": -647.886,
+      "timing__hold__ws": -189.758,
+      "design__instance__count__macros": 4
+    }
+  ]
 }

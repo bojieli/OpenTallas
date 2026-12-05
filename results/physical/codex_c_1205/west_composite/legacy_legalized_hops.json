@@ -1,0 +1,88 @@
+{
+  "odb": "3_5_place_dp.odb",
+  "sha256": "a9e2e58f1e1b6575961603855109ddd56d92c97ff47716273c8b86110cf3fc98",
+  "states": {
+    "PLACED": 8974
+  },
+  "note": "Q/D pin-box center Manhattan gaps. eN first hop uses external pad proxy. Wire RC excluded.",
+  "hops": {
+    "ft6_0": {
+      "n": 1057,
+      "maximum_um": 275.437,
+      "p95_um": 269.803,
+      "above_405_um": 0
+    },
+    "ft6_1": {
+      "n": 1057,
+      "maximum_um": 297.991,
+      "p95_um": 293.833,
+      "above_405_um": 0
+    },
+    "ft6_2": {
+      "n": 1057,
+      "maximum_um": 298.061,
+      "p95_um": 294.135,
+      "above_405_um": 0
+    },
+    "ft6_3": {
+      "n": 1057,
+      "maximum_um": 297.127,
+      "p95_um": 294.351,
+      "above_405_um": 0
+    },
+    "ft6_4": {
+      "n": 1057,
+      "maximum_um": 329.854,
+      "p95_um": 323.944,
+      "above_405_um": 0
+    },
+    "e_0": {
+      "n": 33,
+      "maximum_um": 303.235,
+      "p95_um": 292.997,
+      "above_405_um": 0
+    },
+    "e_1": {
+      "n": 33,
+      "maximum_um": 265.245,
+      "p95_um": 264.597,
+      "above_405_um": 0
+    },
+    "e_2": {
+      "n": 33,
+      "maximum_um": 299.386,
+      "p95_um": 287.884,
+      "above_405_um": 0
+    },
+    "t_0": {
+      "n": 1560,
+      "maximum_um": 275.393,
+      "p95_um": 258.101,
+      "above_405_um": 0
+    },
+    "t_1": {
+      "n": 1560,
+      "maximum_um": 275.289,
+      "p95_um": 269.603,
+      "above_405_um": 0
+    },
+    "t_2": {
+      "n": 1560,
+      "maximum_um": 275.505,
+      "p95_um": 233.391,
+      "above_405_um": 0
+    },
+    "t_3": {
+      "n": 1560,
+      "maximum_um": 308.212,
+      "p95_um": 290.344,
+      "above_405_um": 0
+    }
+  },
+  "all": {
+    "n": 11624,
+    "maximum_um": 329.854,
+    "p95_um": 296.241,
+    "above_405_um": 0
+  }
+}

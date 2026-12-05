@@ -125,6 +125,7 @@ def place(inst,point):
     inst.setLocation(x,y)
     inst.setPlacementStatus("FIRM")
     return center(inst)
+readback=os.environ.get("READBACK") == "1"
 bits=[]
 for output in range(1593):
     if output<16: bus="e"; idx=output+16
@@ -145,14 +146,18 @@ for output in range(1593):
     # Escape the landing master to the east and reach the target pin from inside the D face.
     escape=(max(start[0]+2*dbu,box(cap)[2]+guard) if bus=="t" else 8*dbu,start[1])
     near=(end[0]-6*dbu,end[1])
-    path=[start]+pathway(escape,near)+[end]
+    path=[start,end] if readback else [start]+pathway(escape,near)+[end]
     bits.append((output,path,names))
 hops=collections.defaultdict(list)
 for output,path,names in bits:
     n=len(names)
     actual=[path[0]]
     for j,name in enumerate(names):
-        actual.append(place(insts[name],point_at(path,(j+1)/(n+1))))
+        if readback:
+            assert insts[name].isPlaced(), name
+            actual.append(center(insts[name]))
+        else:
+            actual.append(place(insts[name],point_at(path,(j+1)/(n+1))))
     actual.append(path[-1])
     for i,(p,q) in enumerate(zip(actual,actual[1:])):
         hops[(n,i)].append(md(p,q))
@@ -160,4 +165,5 @@ result={"dbu":dbu,"bits":len(bits),"placed_flops":sum(len(names) for _,_,names i
         "center_manhattan_hops":{f"{n}ranks-leg{i}":summarize(vals) for (n,i),vals in sorted(hops.items())},
         "all_hops":summarize(sum(hops.values(),[]))}
 Path(os.environ["RESULT"]).write_text(json.dumps(result,indent=2)+"\n")
-design.writeDb(os.environ["NEW_ODB"])
+if not readback:
+    design.writeDb(os.environ["NEW_ODB"])

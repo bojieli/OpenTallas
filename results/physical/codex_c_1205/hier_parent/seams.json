@@ -1,0 +1,13 @@
+{
+  "pairs": {
+    "w-a": 2648,
+    "a-b": 4921,
+    "b-c": 2785,
+    "c-d": 4921,
+    "D1-west": 2650
+  },
+  "total": 17925,
+  "misaligned": 0,
+  "misaligned_by_boundary": {},
+  "examples": []
+}

@@ -8,9 +8,10 @@ import sys
 from pathlib import Path
 
 src, dst = (Path(p).resolve() for p in sys.argv[1:])
-usage = shutil.disk_usage(dst.parent)
-if usage.used/usage.total >= 0.9:
-    raise SystemExit(f"disk refusal: {dst.parent}")
+for path in (dst.parent, Path("/var/lib/docker")):
+    usage = shutil.disk_usage(path)
+    if usage.used / (usage.used + usage.free) >= 0.9:
+        raise SystemExit(f"disk refusal: {path}")
 if dst.exists():
     raise SystemExit(f"refusing existing stage {dst}")
 dst.mkdir()

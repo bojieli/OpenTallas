@@ -1,0 +1,11 @@
+{
+  "kit": "/dev/shm/CODEX-C/west_broadcast/ea_2400c",
+  "stages": [
+    {
+      "stage": "4_1_cts",
+      "timing__setup__ws": 533.867,
+      "timing__hold__ws": -283.715,
+      "design__instance__count__macros": 4
+    }
+  ]
+}

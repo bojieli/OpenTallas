@@ -1,0 +1,79 @@
+{
+ "kv3_head_eighth_e0": {
+  "source_view": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r5f_pub_1203/physical/die_plan/qwen_kvsys/hgclk_1030/views/kv3_head_eighth_e0",
+  "verdict": "SIGNED",
+  "source_signoff_sha256": "4c5d7539c8eaef532d82d04afd0ec37a2b482cf2a669a4f6aba3eda9faac29b3",
+  "signed_original_odb": "/srv/opentallas-scratch2/claude/codex-kv-kits-2249/e0_invx2/run/results/asap7/hc_kv3_head_eighth_e0__216x216/base/6_final.odb",
+  "views_sha256": {
+   "kv3_head_eighth_e0.lef": "8169f9f4bf4303d85fd0b67b412539b5ac5fe495d1bb4a96852382de54d4e517",
+   "kv3_head_eighth_e0_ff.lib": "7227f5fb0f9e6e2aebf99ca21fd63ee583b44941b4aa1fd60b5ef0f8aec4c04a",
+   "kv3_head_eighth_e0_tt.lib": "37255f5c41178d1d8ca3047f03119538d3ed0722a200451eda7e99bbdb0ed18c"
+  },
+  "record_text": "/srv/opentallas-scratch2/claude/codex-signoff-wave-1030/e0_tag_eq/signoff.json"
+ },
+ "kv3_head_eighth_e1": {
+  "source_view": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r5f_pub_1203/physical/die_plan/qwen_kvsys/hgclk_1030/views/kv3_head_eighth_e1",
+  "verdict": "SIGNED",
+  "source_signoff_sha256": "8202f47ba8b0073f3e36913f06c3e40cd8f43d88ba4c5b66b15b810f0d432967",
+  "signed_original_odb": "/srv/opentallas-scratch2/claude/kv-kits-15-1028/kits_heads/kv3_head_eighth_e1__216x216/run/results/asap7/hc_kv3_head_eighth_e1__216x216/base/6_final.odb",
+  "views_sha256": {
+   "kv3_head_eighth_e1.lef": "1fdc38bec2ffd71f8fa65e0fd06e758bce64a94a4be9e2a9451c062edd38e87c",
+   "kv3_head_eighth_e1_ff.lib": "0de06a4d53d2c8639392871c29dcf58a248dfe3e5c12db381c13e7187d7a64a1",
+   "kv3_head_eighth_e1_tt.lib": "e794ed0b61f741683c7dfc40e70f2c543ab2baf8aba82590630dbcb60e30e677"
+  },
+  "record_text": "/srv/opentallas-scratch2/claude/autopilot/closed/qwen_kvsys/kv3_head_eighth_e1__3e7fccd216/kit/signoff/signoff.json"
+ },
+ "kv3_head_eighth_e2": {
+  "source_view": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r5f_pub_1203/physical/die_plan/qwen_kvsys/plan_of_record/views_e2s/kv3_head_eighth_e2",
+  "verdict": "SIGNED",
+  "source_signoff_sha256": "e2c0daeb08bde0ab34862b6ef20f13a90b9c4ad13604b0b6469991cf78801deb",
+  "signed_original_odb": "/srv/opentallas-scratch2/claude/kv-plan-2/e2r/kit_b/kv3_head_eighth_e2__216x216/run/results/asap7/hc_kv3_head_eighth_e2__216x216/base/6_final.odb",
+  "views_sha256": {
+   "kv3_head_eighth_e2.lef": "04a8f2f4c0a8d6400419e1a5645a96a08b23e42b223aa2300d14312a66e94199",
+   "kv3_head_eighth_e2_ff.lib": "ab2c9aadbb6d1e96d097c92eb9ec55e5c2cc868dbce42237cd0c019052815688",
+   "kv3_head_eighth_e2_tt.lib": "97cba41e66c138e92382be9fb0c146d5dd1bd10f3ae1b45126378819d83bff11"
+  }
+ },
+ "kv3_head_eighth_e5": {
+  "source_view": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r5f_pub_1203/physical/die_plan/qwen_kvsys/hgclk_1030/views/kv3_head_eighth_e5",
+  "verdict": "SIGNED",
+  "source_signoff_sha256": "f71c1271cbf547705eb115a01d8b0a15d7c143c60671fa8b55feb35f9a6646f5",
+  "signed_original_odb": "/srv/opentallas-scratch2/claude/kv-kits-14-1028/kits_heads/kv3_head_eighth_e5__216x216/run/results/asap7/hc_kv3_head_eighth_e5__216x216/base/6_final.odb",
+  "views_sha256": {
+   "kv3_head_eighth_e5.lef": "a41e22f7b6be279c5dc170321ca55fd472145ad56d56bc49261fdef4b71e8a5d",
+   "kv3_head_eighth_e5_ff.lib": "a89f7ab5d364e5e4dcc7beb25a37c4f519b5e2158d4f489a51ad1e9c5fd72f2d",
+   "kv3_head_eighth_e5_tt.lib": "afbc48b3f870305d21640191ba5f95a92506e9e83018461e052c23f13a8e3e63"
+  },
+  "record_text": "/srv/opentallas-scratch2/claude/autopilot/closed/qwen_kvsys/kv3_head_eighth_e5__3e7fccd216/kit/signoff/signoff.json"
+ },
+ "kv3_head_eighth_e6": {
+  "source_view": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r5f_pub_1203/physical/die_plan/qwen_kvsys/hgclk_1030/views/kv3_head_eighth_e6_37e42e90",
+  "verdict": "SIGNED",
+  "source_signoff_sha256": "9884d136b1f7aa73fe29d2b358685bed4e5a63f79e7d0d6accc45615ae3d00f9",
+  "signed_original_odb": "/srv/opentallas-scratch2/claude/kv-plan-2/coreB/e6/run/results/asap7/hc_kv3_head_eighth_e6__216x216/base/6_final.odb",
+  "views_sha256": {
+   "kv3_head_eighth_e6.lef": "33326630df92df20f4d2dcdeaba51574ff66246a37b43536d5c16d928a099281",
+   "kv3_head_eighth_e6_ff.lib": "671a6b94c3d02ab02402d131e3e3ea764a069750d6e6e1009fcea39ff70d4dba",
+   "kv3_head_eighth_e6_tt.lib": "6f45cc088ccde4b447eab22eda7a0cc0f15391cb7f38adca2ebaf0faa9b7a509"
+  },
+  "record_text": "record kv3_head_eighth_e6 signed export 37e42e905c9d (rtx signed-export-1114); VIEWS-DRC recut, KV-HGHI 12-01",
+  "liberty_retime_verdict": "NOT SIGNED",
+  "liberty_retime_reasons": [
+   "drc: NOT RUN"
+  ]
+ },
+ "kv_cland_w1057_ew_94a44": {
+  "source_view": "/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/items/kv3_hgi/attempt_7/gen/kv3_hgi/macros/landing/kv_cland_w1057_ew_94a44",
+  "verdict": "SIGNED",
+  "source_signoff_sha256": "b21f134c5725300e9607b96ae682d3006d11b7d82a0bf6eaa2270f9ab1bd8c05",
+  "signed_original_odb": "/srv/opentallas-scratch2/claude/kv-open-fwdclk/rk2/kv_cland_w1057_ew_94a44/kits/kv_cland_w1057_ew_94a44_synth0/run/results/asap7/kq_kv_cland_w1057_ew_94a44_synth0/base/6_final.odb",
+  "views_sha256": {}
+ },
+ "kv_cland_w1560_ew_0433f": {
+  "source_view": "/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/items/kv3_hgi/attempt_7/gen/kv3_hgi/macros/landing/kv_cland_w1560_ew_0433f",
+  "verdict": "SIGNED",
+  "source_signoff_sha256": "371d66fe2695ce2c768f3bc17037f9c5751b5d6d86a6a0d434df989cc22a84fe",
+  "signed_original_odb": "/srv/opentallas-scratch2/claude/cland-macro-1/rk/kv_cland_w1560_ew_0433f/kits/kv_cland_w1560_ew_0433f_synth0/run/results/asap7/kq_kv_cland_w1560_ew_0433f_synth0/base/6_final.odb",
+  "views_sha256": {}
+ }
+}

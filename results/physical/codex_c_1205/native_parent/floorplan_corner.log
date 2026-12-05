@@ -1,0 +1,8 @@
+ot-run: epyc7          admits    77 GB (avail 347, reserve 0, fresh 0, peak 15.7, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 275/96 running 57 disk 486 GB 
+ot-run: -> epyc7
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/5d91c6065e81 (current; TOOLSTALE reference for the whole run)
+ot-heavy: request 32G is charged 6G (SIMPLE_PEAK: MemAvailable 346 - 48 headroom - 166 expected growth of 57 running [stage peaks 166 GB over 56 build procs] (x0) - 0 unstarted = 132 GB vs expected peak 6 GB of class 'measure.sh' (p90 of its completed runs, else the request), admissible 132 GB); the cap stays 32G
+ot-heavy: admitted on loved-redfish as oth-ubuntu-3269224-1796491243 after 1 s
+KV_RESULT stage=2_1_floorplan corner=tt rc=placed setup_ps=-36.6436 hold_ps=-140.8907 ports=4071 clocks=15
+KV_RESULT stage=2_1_floorplan corner=ff rc=placed setup_ps=261.2978 hold_ps=-128.2870 ports=4071 clocks=15
+ot-run: RAN on epyc7 (unit oth-ubuntu-3269224-1796491243): exit 0

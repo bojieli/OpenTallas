@@ -1,0 +1,91 @@
+{
+  "dbu": 1000,
+  "bits": 1593,
+  "placed_flops": 9525,
+  "center_manhattan_hops": {
+    "5ranks-leg0": {
+      "count": 33,
+      "max_um": 353.355,
+      "p95_um": 335.715,
+      "over_405_um": 0
+    },
+    "5ranks-leg1": {
+      "count": 33,
+      "max_um": 352.431,
+      "p95_um": 336.447,
+      "over_405_um": 0
+    },
+    "5ranks-leg2": {
+      "count": 33,
+      "max_um": 355.239,
+      "p95_um": 335.637,
+      "over_405_um": 0
+    },
+    "5ranks-leg3": {
+      "count": 33,
+      "max_um": 353.754,
+      "p95_um": 335.88,
+      "over_405_um": 0
+    },
+    "5ranks-leg4": {
+      "count": 33,
+      "max_um": 352.458,
+      "p95_um": 337.5,
+      "over_405_um": 0
+    },
+    "5ranks-leg5": {
+      "count": 33,
+      "max_um": 354.171,
+      "p95_um": 335.601,
+      "over_405_um": 0
+    },
+    "6ranks-leg0": {
+      "count": 1560,
+      "max_um": 311.577,
+      "p95_um": 309.459,
+      "over_405_um": 0
+    },
+    "6ranks-leg1": {
+      "count": 1560,
+      "max_um": 313.335,
+      "p95_um": 310.473,
+      "over_405_um": 0
+    },
+    "6ranks-leg2": {
+      "count": 1560,
+      "max_um": 314.145,
+      "p95_um": 310.095,
+      "over_405_um": 0
+    },
+    "6ranks-leg3": {
+      "count": 1560,
+      "max_um": 312.282,
+      "p95_um": 310.176,
+      "over_405_um": 0
+    },
+    "6ranks-leg4": {
+      "count": 1560,
+      "max_um": 314.226,
+      "p95_um": 310.554,
+      "over_405_um": 0
+    },
+    "6ranks-leg5": {
+      "count": 1560,
+      "max_um": 313.308,
+      "p95_um": 310.014,
+      "over_405_um": 0
+    },
+    "6ranks-leg6": {
+      "count": 1560,
+      "max_um": 311.607,
+      "p95_um": 310.341,
+      "over_405_um": 0
+    }
+  },
+  "all_hops": {
+    "count": 11118,
+    "max_um": 355.239,
+    "p95_um": 310.392,
+    "over_405_um": 0
+  }
+}

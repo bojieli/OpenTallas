@@ -1,0 +1,2 @@
+WEST_PAD pass=1 endpoints=3296 added_buffers=19799
+WEST_PAD pass=2 endpoints=1 added_buffers=1
