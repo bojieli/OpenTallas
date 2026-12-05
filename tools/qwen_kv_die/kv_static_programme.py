@@ -215,12 +215,31 @@ def image_calendar_offset(img=None, root=None):
     return int(m.group(1))
 
 
+def image_link_phy(img=None, root=None):
+    """PAIR-FDI 12-05: the link PHY hop the pair image was compiled with (its header: // pinreg=1 txl=6 phy=N).
+
+    The image is the one authority (as for CAL_OFS): the native target-11 rebuild, the retirement contract and the
+    compute sequencer then share one value.  A header without the field is a historical image = 5.  OT_KV_LINK_PHY, when
+    set together with an explicit OT_KV_LINK_IMAGE, must agree with the image: a programme is never compiled against another link than its image.
+    """
+    import re
+    txt = ((root or ROOT) / (img or LINK_IMAGE)).read_text()
+    m = re.search(r"^//[^\n]*\bphy=(\d+)", txt, re.M)
+    phy = int(m.group(1)) if m else 5
+    env = os.environ.get('OT_KV_LINK_PHY')
+    if 'OT_KV_LINK_IMAGE' in os.environ and env not in (None, '') and int(env) != phy:
+        raise SystemExit(f'kv_static_programme: OT_KV_LINK_PHY={env} but {img or LINK_IMAGE} was compiled at phy={phy}')
+    return phy
+
+
 LINK_DIE_STAGES = image_die_stages()
 LINK_HOST_STAGES = image_host_stages()
 LINK_EMB_STAGES = image_emb_stages()
 LINK_CAL_OFS = image_calendar_offset()
+LINK_TXL = 6
+LINK_PHY = image_link_phy()
 LINK_TOKEN_PATH = 'results/rtl/qwen_layer_tput_1018/compiled_L1/d2d/token_path_compiled.json.gz'
-LINK_ARGS = ['--txl', '6', '--phy', '5', '--profile', 'program', '--die-stages', LINK_DIE_STAGES, '--kv-codec', _link_kv_codec(),
+LINK_ARGS = ['--txl', str(LINK_TXL), '--phy', str(LINK_PHY), '--profile', 'program', '--die-stages', LINK_DIE_STAGES, '--kv-codec', _link_kv_codec(),
              '--host-stages', str(LINK_HOST_STAGES), '--emb-stages', str(LINK_EMB_STAGES), '--ofs', str(LINK_CAL_OFS), '--link-handoff', 'results/arch/qwen_split_compute_1014/res_train_decision_1015/decision.json',
              '--pinreg'] + (['--mu'] if LINK_MU else []) + (['--emb-window', str(int(LINK_EMB_WIN))] if LINK_EMB_WIN else []) + (['--rope'] if LINK_ROPE else []) \
     + (['--head-prepare-edges', LINK_HEAD_PREP] if LINK_HEAD_PREP else []) \
@@ -1174,7 +1193,7 @@ def die_retirement_contract(rx_cmd, tx_first, tx_end, service_end, token_period)
         depth = json.loads((succ.parent / 'rst_regional.json').read_text())['max_total_depth']
     prog = dict(compiled_rx_cmd=rx_cmd, compiled_tx_first=tx_first, compiled_end=tx_end, service_end=service_end,
                 token_period=token_period)
-    c = RC.build(succ, rst, prog, 6 + 5, default_depth=None if depth is None else int(depth))   # link = --txl 6 --phy 5
+    c = RC.build(succ, rst, prog, LINK_TXL + LINK_PHY, default_depth=None if depth is None else int(depth))   # link = LINK_ARGS --txl / --phy
     need = c['reset']['required_sink_release_depth']
     reset = final_reset_calendar()
     if reset is not None:

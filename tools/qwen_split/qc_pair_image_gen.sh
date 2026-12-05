@@ -5,6 +5,7 @@
 set -eu
 export D2D_DIE_STAGES=7,7,7,8,8,8/97,97,95,95,95,77,77   # bound seam (qc_bind_consumer_ages d2d_seam_c) / KV stages
 export D2D_MU=1 D2D_ROPE=1 D2D_EMB_WINDOW=1627 D2D_HEAD_PREPARE_EDGES=21 D2D_HOST_STAGES=161 D2D_EMB_STAGES=155
+export D2D_PHY_EDGES=5   # PAIR-FDI 12-05: link PHY hop = PHY LAT 5 + the FDI stations of the bound pair (tools/diecomp/pair_link_latency.py)
 export D2D_CAL_OFS=-8 D2D_ATTN_TX_SHIFT=1 D2D_STATUS_DELAY=213 D2D_COMPUTE_RECORD_TXD=18 D2D_ATTN_SERVICE_PAD=160
 # KV-PERIOD 12-03: ONE token period = the frame T.  KV-PERIOD 12-05 co-bind: seams / pad 160 of results/rtl/kv_pair_cobind_d2_1205
 export D2D_TOKEN_PERIOD=293439 D2D_PERIOD_ALIGN=1
