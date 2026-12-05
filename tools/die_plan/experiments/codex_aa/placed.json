@@ -1,0 +1,64 @@
+{
+  "source": "epyc8:/srv/opentallas-scratch2/claude/ot-jobs/col_h9_r0_p5__t1__pvee6f8140-route-outgoing-giraffe-2244771-1796349633/work",
+  "placed": "epyc8:/dev/shm/CODEX-AA/col_h9_r0_p5__t1__pvee6f8140/run/results/asap7/dp_col_h9_r0_p5__t1__pvee6f8140/base/3_place.odb",
+  "base_sha256": "4bb99b7138051502ab8924a47a282509f257e59b42473a2445fdad46325917b2",
+  "eco_sha256": "0c4a5a7c8acd55ae508d5037f697ada000c4c09b1bdc1d4cae4c99f032a47dc5",
+  "config_sha256": "c5bc5dff9031135f8f025675707d64a24071db57b7f8d2954197a449870bd823",
+  "period_ps": 833.0,
+  "baseline_markers": {
+    "report": "run/reports/asap7/dp_col_h9_r0_p5__t1__pvee6f8140/base/5_route_drc.rpt-35.rpt",
+    "sha256": "74e83a965501cc6d240ee187b3fad7cc2636f4e872574d1ad8f6cbf220a1cd70",
+    "total": 1465,
+    "hot_bin": 1373
+  },
+  "ranks": {
+    "0": {
+      "bits": 256,
+      "before": {
+        "bbox_of_origins_dbu": [
+          989334,
+          180630,
+          1039878,
+          187110
+        ],
+        "peak_per_10um_bin": 99
+      },
+      "after": {
+        "bbox_of_origins_dbu": [
+          967140,
+          160110,
+          1015740,
+          184680
+        ],
+        "peak_per_10um_bin": 28
+      }
+    },
+    "1": {
+      "bits": 256,
+      "before": {
+        "bbox_of_origins_dbu": [
+          1025730,
+          181710,
+          1068228,
+          187650
+        ],
+        "peak_per_10um_bin": 82
+      },
+      "after": {
+        "bbox_of_origins_dbu": [
+          1027296,
+          160380,
+          1075734,
+          184680
+        ],
+        "peak_per_10um_bin": 26
+      }
+    }
+  },
+  "instance_count": 324218,
+  "coordinate_changes": 1306,
+  "orientation_only_changes": 126295,
+  "instance_master_changes": 0,
+  "placement_check": "PASS",
+  "route_status_at_measurement": "not measured"
+}
