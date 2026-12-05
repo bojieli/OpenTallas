@@ -37,3 +37,11 @@
 - 2026-12-05 00:17 PST DONE [KV-GRID] ot-run oth-ubuntu-3157302-1796457437 on loved-redfish: rc=0 after 1196 s, ended 08:17:10, log /srv/opentallas-scratch2/claude/KV-GRID/kvgrid-w6b-route.log, cmd: --mem 48 --threads 16 --dir /srv/opentallas-scratch2/claude/KV-GRID/kit_w6b/kv3_hgland_w__112.32x1520.64 -- bash /srv/opentallas-scratch2/cl
 - 2026-12-05 03:33 PST DONE [KV-GRID] ot-push-main otpush-loved-redfish-420363 on loved-redfish: rc=0 after 161 s, ended 11:33:15, log none, cmd: ot-push-main 
 - 2026-12-05 03:41 PST DONE [KV-GRID] ot-run oth-ubuntu-749841-1796470634 on loved-redfish: rc=0 after 264 s, ended 11:41:29, log /srv/opentallas-scratch2/claude/KV-GRID/kvgrid-w6b-mdrc.log, cmd: --mem 64 --threads 8 --dir /srv/opentallas-scratch2/claude/KV-GRID/kit_w6b/kv3_hgland_w__112.32x1520.64 -- python3 -I /srv/opentallas-scratc
+
+- 2026-12-05 KV-GRID RESULT [-> COORD, KV-DIEPLAN, CLK-REBAL] WEST STRIP CLOSED by falling-edge launch (gen_hgland_w.py --relay-neg, main @8180d530f57; test = exactness bench PASS + dropped-stage mutant FAIL).
+  kit_w6b (epyc7 KV-GRID/kit_w6b/kv3_hgland_w__112.32x1520.64): SIGNED minimal profile, DRC 0, TT setup +205.75, FF hold (sdc) +18.68, pair skew TT/FF 48.1/35.8, period 833.
+  Raw FF hold -21.34 = ONE boundary-port path: port strap_ca_pad -> u_cland_reader_start_ft6_i_0/q/D; profile rule: advisory (io_hold_parent, die STA), hold_ff gate PASS. Not padded.
+  Merged DRC with the real macro GDS (signed kv_cland_w1057_ew_94a44 6_final.odb sha 36a48978): PASS, 0 NEW markers at the hard core, 0 NEW parent, 21,383 merged markers all baseline (mdrc_w6b/verdict.json).
+  Losers: pad ECO TT -289 (FF -0.8); SINKLAT HB4 TT +112/FF -157, BUFx4 TT +122/FF -150 (pair skew 170-290; staged before balancer patch e3d7e28394f).
+  Plan row: none yet; KV-DIEPLAN told; export spool entry for kit_w6b needs parking until the row exists.
+  NEXT: east soft landings (eN, ft0, ft2, ft5) + bench, then kv3_hgi composition. Not started.
