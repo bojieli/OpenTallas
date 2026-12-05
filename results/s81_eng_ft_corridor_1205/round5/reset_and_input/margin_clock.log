@@ -1,0 +1,8 @@
+CODEX_RESET_BEFORE setup -117.28862372676717 hold -96.53076987461853
+OT_SINKLAT group rrl174 members 1 leaves 1 delay_ps 144 tol_ps 3 corner tt
+OT_SINKLAT group rrl204 members 1 leaves 1 delay_ps 30 tol_ps 3 corner tt
+OT_SINKLAT leaf rrl174/1 net clknet_leaf_23_clk_t34 regs 1 stages 7 added_min_ps FF min 122.8 mean 122.8 max 122.8 | TT min 163.8 max 163.8 target 144.0
+OT_SINKLAT leaf rrl204/1 net clknet_leaf_48_clk_t34 regs 1 stages 2 added_min_ps FF min 35.9 mean 35.9 max 35.9 | TT min 47.8 max 47.8 target 30.0
+OT_SINKLAT_DONE cells 9
+CODEX_RESET_AFTER setup -15.071055574902541 hold -96.53076987461853
+OT_PREGRT_FF_HOLD class tuned port_in 1122 ws -96.53 same_tap 0 ws 0.00 cross_tap 0 ws 0.00 port_out 0 ws 0.00
