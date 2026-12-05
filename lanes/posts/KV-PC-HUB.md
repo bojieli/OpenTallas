@@ -28,3 +28,4 @@
 - 2026-12-05 04:39 PST DONE [KV-PC-HUB] ot-push-main otpush-loved-redfish-2507263 on loved-redfish: rc=0 after 324 s, ended 12:39:42, log none, cmd: ot-push-main 
 - 2026-12-05 04:49 PST DIED [KV-PC-HUB] ot-run otrun-loved-redfish-2842508 on loved-redfish: rc=78 after 3 s, ended 12:49:44, log none, cmd: --mem 2 --threads 1 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/KV-PC-HUB/sub_boot2 --stage /srv/opentallas-scratch2/claude/KV-PC-HU | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/KV-PC-HUB/sub_boot2_out
 - 2026-12-05 04:50 PST DONE [KV-PC-HUB] ot-push-main otpush-loved-redfish-2853436 on loved-redfish: rc=0 after 18 s, ended 12:50:24, log none, cmd: ot-push-main 
+- 2026-12-05 05:03 PST DONE [KV-PC-HUB] ot-push-main otpush-loved-redfish-3175091 on loved-redfish: rc=0 after 24 s, ended 13:03:47, log none, cmd: ot-push-main 
