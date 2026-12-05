@@ -5,12 +5,12 @@
     "qfd_dv_s8x_prog": {
       "plan_pins": 1393,
       "check_routed": "ok",
-      "signed_record": "source/qfd_dv_s8x_prog/signoff.json"
+      "signed_record": "/srv/opentallas-scratch2/claude/CODEX-AK/source/qfd_dv_s8x_prog/signoff.json"
     },
     "qfd_dv_s8x_btab": {
       "plan_pins": 1318,
       "check_routed": "ok",
-      "signed_record": "source/qfd_dv_s8x_btab/signoff.json"
+      "signed_record": "/srv/opentallas-scratch2/claude/CODEX-AK/source/qfd_dv_s8x_btab/signoff.json"
     }
   }
 }

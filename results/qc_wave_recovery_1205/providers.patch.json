@@ -21,8 +21,8 @@
     "value": [
       {
         "host": "epyc8",
-        "dir": "/srv/opentallas-scratch2/claude/CODEX-AK/providers/qfd_dv_s8x_btab",
-        "job": "COUNTED qfd_dv_s8x_btab dq92 resign_ed CODEX-AK signed-source LEF + original wave Liberty"
+        "dir": "/srv/opentallas-scratch2/claude/CODEX-AK/source_views/qfd_dv_s8x_btab",
+        "job": "COUNTED qfd_dv_s8x_btab dq92 resign_ed CODEX-AK signed-source LEF and TT/FF Liberty (six reference hashes verified)"
       }
     ]
   },
@@ -43,8 +43,8 @@
     "value": [
       {
         "host": "epyc8",
-        "dir": "/srv/opentallas-scratch2/claude/CODEX-AK/providers/qfd_dv_s8x_prog",
-        "job": "COUNTED qfd_dv_s8x_prog dq92 resign_ed CODEX-AK signed-source LEF + original wave Liberty"
+        "dir": "/srv/opentallas-scratch2/claude/CODEX-AK/source_views/qfd_dv_s8x_prog",
+        "job": "COUNTED qfd_dv_s8x_prog dq92 resign_ed CODEX-AK signed-source LEF and TT/FF Liberty (six reference hashes verified)"
       }
     ]
   }
