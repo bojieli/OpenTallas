@@ -468,7 +468,7 @@ def price_kf(plan, ids):
         s = json.dumps(g)
         hit = [i for i in ids if re.search(r'"%s"' % re.escape(str(i)), s)]
         if hit:
-            groups.append(dict(group=g.get("name", g.get("id")) if isinstance(g, dict) else None, hit=len(hit)))
+            groups.append(dict(group=g.get("name") if isinstance(g, dict) else None, hit=len(hit)))
     for lane in plan["lanes"]:
         if lane["id"] in ids:
             lane["fixed_cycles"] = int(lane.get("fixed_cycles") or 0) + 1
