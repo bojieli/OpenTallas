@@ -1,0 +1,85 @@
+{
+  "source_host": "epyc13",
+  "source_kit": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/NEARMISS/dsdv_slice_lepe_nh_mus_LP__t1_1205033545/gen/dsdv_slice_lepe_nh_mus_LP__t1",
+  "attribution": "NEARMISS routed parent; CODEX-Q fresh final connectivity and DRC",
+  "source_image_sha256": "16470cea1d346bfa245e402108995a4f04a1e54fe7c7bb7441774d7f6a2ece29",
+  "final_odb_sha256": "4ec8b09a0a23bcc4a3adbcdf8e38e3a26e020f71e6e267e2e6a9f4eec21e63b5",
+  "design_is_routed": true,
+  "router_drc": 4,
+  "fresh_final_drc": 1145,
+  "fresh_matched_router_boxes": 4,
+  "router_boxes": [
+    [
+      "Metal Spacing",
+      "M5",
+      [
+        151236,
+        596172,
+        151296,
+        596256
+      ]
+    ],
+    [
+      "Metal Spacing",
+      "M5",
+      [
+        151344,
+        596172,
+        151404,
+        596256
+      ]
+    ],
+    [
+      "Metal Spacing",
+      "M5",
+      [
+        462276,
+        596172,
+        462336,
+        596256
+      ]
+    ],
+    [
+      "Metal Spacing",
+      "M5",
+      [
+        462384,
+        596172,
+        462444,
+        596256
+      ]
+    ]
+  ],
+  "pg": {
+    "schema": "opentallas.pg_macro_reach.v1",
+    "verdict": "PASS",
+    "macros": 29,
+    "macros_unconnected": 0,
+    "pin_shapes": 2330,
+    "unconnected_pin_shapes": 0,
+    "unconnected": [],
+    "nets": {
+      "VDD": {
+        "special_wires": 595254,
+        "special_vias": 1903509,
+        "terminal_boxes": 168,
+        "macro_pin_shapes": 1175,
+        "components": 1,
+        "islands_with_own_terminal": 0,
+        "floating_pieces_without_macro_pin": 0
+      },
+      "VSS": {
+        "special_wires": 595828,
+        "special_vias": 1905194,
+        "terminal_boxes": 166,
+        "macro_pin_shapes": 1155,
+        "components": 1,
+        "islands_with_own_terminal": 0,
+        "floating_pieces_without_macro_pin": 0
+      }
+    },
+    "notes": [],
+    "stage": "final"
+  },
+  "period_ps": 833
+}
