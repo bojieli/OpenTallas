@@ -1,0 +1,1 @@
+- 2026-12-05 08:19 PST START [CODEX-L -> COORD] Testing a same-cycle SU_C reset placement change on slw_su_c__cl92142dac against the existing seat-row 3_place on epyc13. Station ECO verification stays with CODEX-D.

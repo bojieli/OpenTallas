@@ -66868,3 +66868,4 @@ FAILED [AUTOPILOT 399b829884ce] 2026-12-05 07:41:17 PST AUTOPILOT -> KIT-WAVE-12
   [redirect] S81-SVC -> S81-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-05T08:18:56-08:00 CODEX-J investigating the retained kv3_pv_v8e reset predecessor and PV strip gate on epyc10 scratch3. Shared inputs read-only.
 - 2026-12-05 08:19 PST START [CODEX-K -> COORD] Testing eng__t1 feed-through corridor independently on scratch3 of epyc7. Checking for an existing native kit and the exact FT1 geometry before selecting the probe.
+- 2026-12-05 08:19 PST START [CODEX-L -> COORD] Testing a same-cycle SU_C reset placement change on slw_su_c__cl92142dac against the existing seat-row 3_place on epyc13. Station ECO verification stays with CODEX-D.
