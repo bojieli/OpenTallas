@@ -8,6 +8,12 @@
 # Plain SDC keeps strict lint vocabulary; unmarked historical kits are unchanged.
 set ::ot_vclk_kit_dir [file dirname [file normalize [info script]]]
 proc ot_core_tap_bind {corner} {
+  # CLK-ARMD-ADOPT (clock.htree): the tap ports were replaced by tap drivers behind the trunk, the early core tap latencies are
+  # physical pad chains now; the per-port source latencies of the golden SDC / FF overlay name ports that no longer exist
+  if {[info exists ::env(OT_HTREE)] && $::env(OT_HTREE) eq "1" && [llength [info commands get_ports]] && ![llength [get_ports -quiet clk]]} {
+    puts "OT_CORE_TAP_BIND corner $corner skipped: clock.htree (tap latencies are pad chains behind the trunk)"
+    return
+  }
   set sdc [file join $::ot_vclk_kit_dir constraint.sdc]
   if {![file isfile $sdc]} { return }
   set fd [open $sdc r]; set text [read $fd]; close $fd

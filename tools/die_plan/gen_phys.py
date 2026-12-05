@@ -36,6 +36,7 @@ import cores as _CR
 import schema as S
 from kit_fit import CORE_MARGIN_UM, kit_core_area
 import taps as T
+import clock_htree as CH
 from schema import DIE_PART
 
 
@@ -4205,6 +4206,12 @@ def tap_window_band_ps(P, tn=None):
     """the plan's DECLARED window (ps): window_ps, or the type's per_type_ps entry; 0.0 without clock.tap_window.  This
     is the die arrival band / measured type window before the related-pair budget (tap_window_ps applies X)."""
     tw = P.clock.get("tap_window")
+    h = htree_cfg(P, tn) if tn is not None else None
+    if h:
+        # CLK-ARMD-ADOPT: the trunk replaces the per-port window by one MEASURED tap spread (padded effective arrival spread,
+        # 21.7 ps on col_h9_r1 pv0bab1162); the IO delays and the hold gate price exactly this window, the early lines on the
+        # tap ports only live until the trunk replaces the ports (clock_htree.tcl rewrites the SDC)
+        tw = dict(window_ps=h["window_ps"])
     if not tw:
         return 0.0
     w = float(tw["window_ps"])
@@ -4244,7 +4251,7 @@ def tap_window_measured(P, tn):
 # unchanged.  o_p = routed arrival minus the median glue tap of the partition, mean over instances (die_sta_related --kit-offset-out).
 def tap_offset_table(P, tn):
     """{port: {"TT": o, "FF": o, "tol": u}} of type tn (plan clock.tap_offset.per_port_ps[tn]); {} = none (window form)."""
-    if tn is None:
+    if tn is None or htree_cfg(P, tn):         # CLK-ARMD-ADOPT: a trunk type has one flat measured window, no per-port offsets
         return {}
     tab = ((P.clock.get("tap_offset") or {}).get("per_port_ps") or {}).get(tn) or {}
     per = float(P.die["period_ps"]) if hasattr(P, "die") else float("inf")
@@ -4323,6 +4330,8 @@ def tap_window_ps(P, tn=None):
     that type's regions); types not listed keep window_ps.  die_sta_related checks each region against its type's W.
     TAPWIN-1109: an unmeasured type (and the die value, tn None) charges min(window_ps, plan related_pair_ps X); with no
     plan X (TAPWIN-FIX-1109) it charges window_ps.  The full band is tap_window_band_ps."""
+    if htree_cfg(P, tn):
+        return tap_window_band_ps(P, tn)          # CLK-ARMD-ADOPT: the measured trunk tap spread, no offsets / per-port form
     if tap_offset_table(P, tn):
         return tap_offset_span_ps(P, tn)          # R-CLOCK-7: the offsets form; W = its span (IO shift, hold gate screen)
     w = tap_window_band_ps(P, tn)
@@ -4351,8 +4360,8 @@ def tap_window_ps(P, tn=None):
 # SMALLEST (output/sender hold never looser than the contract).  Without a table both shifts are W_t, as before.
 def tap_window_port_table(P, tn):
     """{port: D_p}: the type's measured per-port windows (plan clock.tap_window.per_port_ps[tn]); {} = none (flat W)."""
-    if tap_offset_table(P, tn):
-        return {}                                  # R-CLOCK-7: the offsets form replaces the per-port window table
+    if tap_offset_table(P, tn) or htree_cfg(P, tn):
+        return {}                                  # R-CLOCK-7: the offsets form replaces the per-port window table (CLK-ARMD: flat)
     tw = P.clock.get("tap_window") or {}
     tab = (tw.get("per_port_ps") or {}).get(tn) or {}
     if not tab:
@@ -4986,8 +4995,17 @@ def insertion_binding(P, tn):
         ff, fb = round(FF_TT_INSERTION_RATIO * tt, 1), f"FF_TT_INSERTION_RATIO {FF_TT_INSERTION_RATIO:g} x TT"
     if not 0 < ff <= tt:
         raise ValueError(f"type {tn}: bound FF insertion {ff:g} ps must be in (0, TT {tt:g}]")
-    return dict(tt=tt, ff=ff, tol=float(tc.get("insertion_tol_ps", P.clock["insertion_tol_ps"])),
-                basis=dict(tt=basis, ff=fb), early_tap_ps=max(0.0, tt - common))
+    ib = dict(tt=tt, ff=ff, tol=float(tc.get("insertion_tol_ps", P.clock["insertion_tol_ps"])),
+              basis=dict(tt=basis, ff=fb), early_tap_ps=max(0.0, tt - common))
+    h = htree_cfg(P, tn)
+    # CLK-ARMD-ADOPT 12-04 (OWNER: clock arm D = the S81 column clock contract): the region trunk adds its insertion in front of
+    # the tap trees, so vclk / pin-register binding = base + trunk; the tap trees keep the base target (tap_tt / tap_ff).
+    return CH.rebase(ib, h) if h else ib
+
+
+def htree_cfg(P, tn):
+    """plan clock.htree config of type tn (clock_htree.cfg), None = off (default: absent block or type not listed)."""
+    return CH.cfg(P.clock, tn)
 
 
 # COORD 10-23 16:58 SDC PROXY ruling: a seam counts clock uncertainty ONCE.  The kit SDC splits it half/half between
@@ -5032,6 +5050,28 @@ def _tap_grt_pre(P, t):
         e = os.environ.get("OT_GEN_TAP_GRT_PRE")
         v = TAP_GRT_PRE_DEFAULT if e is None else e not in ("", "0")
     return bool(v)
+
+
+def install_htree(P, tn, t, kd):
+    """CLK-ARMD-ADOPT 12-04: clock arm D (one feed pin + H-tree trunk + tap drivers + pads) into the kit dir kd: the tool, and its
+    hook as the LAST tap-port-based step: end of the GRT-RC tap pre-pass (tapbal_grt.tcl) when the kit runs it, else cts_post.tcl."""
+    shutil.copyfile(Path(__file__).with_name("clock_htree.tcl"), kd / "clock_htree.tcl")
+    if _tap_grt_pre(P, t):
+        # the GRT-RC tap pre-pass re-balances and pin-register-pads the tap ports on GRT RC: the trunk goes in AFTER it (last step
+        # before 4_cts.odb is rewritten), and writes the matching 4_cts.sdc + supplies itself
+        hook = kd / "tapbal_grt.tcl"
+        line = "check_placement\nfile copy -force $::env(RESULTS_DIR)/4_cts.odb $::env(RESULTS_DIR)/4_cts_plc.odb\n"
+        body = hook.read_text()
+        assert body.count(line) == 1, "tapbal_grt.tcl: check_placement / 4_cts_plc line"
+        hook.write_text(body.replace(line, "# CLK-ARMD-ADOPT (plan clock.htree): region trunk after every tap-port balance\n"
+                                     "set ::env(OT_HTREE_WRITE_SDC) $::env(RESULTS_DIR)/4_cts.sdc\nset ::env(OT_HTREE_PG) 1\n"
+                                     "source [file join $tg_dir clock_htree.tcl]\n" + line))
+    else:
+        hook = kd / "cts_post.tcl"
+        line = "uplevel #0 [list source [file join $cp_dir pg_connect.tcl]]\n"
+        body = hook.read_text()
+        assert body.count(line) == 1, "cts_post.tcl: pg_connect line"
+        hook.write_text(body.replace(line, "uplevel #0 [list source [file join $cp_dir clock_htree.tcl]]\n" + line))
 
 
 HOLD_OUT_MIN_PS = 0.0   # min output delay of every partition output vs vclk (sdc_lint: must be <= 0)
@@ -7531,6 +7571,23 @@ def reg_spine_spec(P, tn):
     return P.types[tn].get("reg_spine") or None
 
 
+def htree_stage_vclk_tcl(P, tn):
+    """clock.htree: while TritonCTS builds the tap trees the virtual neighbour clock sits at the BASE (tap-tree) insertion; the
+    trunk (clock_htree.tcl, last balance pass of cts_post.tcl) restores the golden re-based vclk with the SDC rewrite."""
+    h = htree_cfg(P, tn)
+    if not h:
+        return ""
+    ib = insertion_binding(P, tn)
+    return ("# plan clock.htree: stage-only base vclk for CTS (tap trees only); clock_htree.tcl re-bases it after the trunk\n"
+            f"set_clock_latency -source {t_lib(ib['tap_tt']):.4f} [get_clocks vclk]\n")
+
+
+def htree_feed_um(P, tn):
+    """explicit feed point [x, y] um of the region feed pin (plan clock.htree.feed_um), else None = die centre."""
+    f = (P.clock.get("htree") or {}).get("feed_um")
+    return [float(f[0]), float(f[1])] if f else None
+
+
 def clock_phase_tcl(P, tn, before_cts=False):
     """Estimate only LOCAL clock trees while they are ideal; clear before CTS.
 
@@ -7545,7 +7602,8 @@ def clock_phase_tcl(P, tn, before_cts=False):
                 + ("# plan clock.tap_window: restore the golden per-tap window before the tree (propagated + CRPR)\n"
                    + tap_window_tcl(P, tn) if tap_window_ps(P, tn) else "") +
                 "source /work/clock_taps.tcl\n"
-                + ("source /work/clock_edge_split.tcl\n" if edge_split_ports(P, tn) else ""))
+                + ("source /work/clock_edge_split.tcl\n" if edge_split_ports(P, tn) else "")
+                + htree_stage_vclk_tcl(P, tn))
     # PRECTS-INSERTION (PATHCENSUS-S81 11-29): the estimate is the type's BOUND pin-register insertion, the number vclk
     # (OT_VCLK_TT) and the CTS tap target carry, not the die budget.  With the die budget (250) against a 450 ps vclk every
     # input path was timed 200 ps worse than it is and every output path 200 ps better during placement.
@@ -9581,10 +9639,14 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
            # DIE-HEAD-17 reg_spine: the plan balances the spine taps and sizes the core early-tap branches, so the
            # flow tap_balance pass (incl. its core re-hang pass) only reports
            *(["export OT_TAP_REPORT_ONLY = 1"] if reg_spine_spec(P, tn) else []),
-           f"export OT_TAP_TARGET_PS = {ib['tt']:g}",
+           f"export OT_TAP_TARGET_PS = {ib.get('tap_tt', ib['tt']):g}",
            # FLOW 10-25 (ruling 9.7 / decision 5e): bound pin-register insertion per corner (vclk_corner.tcl)
            f"export OT_VCLK_TT = {t_lib(ib['tt']):.4f}",
            f"export OT_VCLK_FF = {t_lib(ib['ff']):.4f}",
+           *(CH.env_lines(htree_cfg(P, tn), ib, htree_feed_um(P, tn)) + [f"export OT_HTREE_VCLK = {t_lib(ib['tt']):.4f}",
+                                                                          f"export OT_HTREE_TAP_VCLK = {t_lib(ib['tap_tt']):.4f}",
+                                                                          f"export OT_HTREE_PERIOD_PS = {t_lib(P.die['period_ps']):.4f}"]
+             if htree_cfg(P, tn) else []),
            # CLOCK-RESET IO-HOLD 10-25: the seam hold contract the post-CTS FF gate applies (hold_gate.tcl)
            # DIE-HEAD-59 11-03: opt-in per item (item_env, commas for spaces): keep these FSM wires in their RTL encoding
            # DIE-HEAD-85/HSPLIT 11-07: plus the module-defined FSM wires (fsm_none_wires, e.g. the s81 gearbox hunt)
@@ -9883,6 +9945,8 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
         body = hook.read_text()
         assert body.count(line) == 1, "cts_post.tcl: tap_balance line"
         hook.write_text(body.replace(line, line + "uplevel #0 [list source [file join $cp_dir clock_edge_balance.tcl]]\n"))
+    if htree_cfg(P, tn):
+        install_htree(P, tn, t, kd)
     if t.get("port_buf_at_pin", False) is True:
         # PORT-BUF-AT-PIN (S81-SVCRS-3 11-10, COORD ruling): at PRE_DETAIL_PLACE every output port's single BUF / INV
         # driver more than 10 um from its pin is placed on the pin's face before DPL (placement only, 0 cycles, no
@@ -10230,6 +10294,12 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
     (kd / "clock_binding.json").write_text(json.dumps(dict(type=tn, insertion_ps=dict(tt=ib["tt"], ff=ib["ff"]),
                                                            insertion_tol_ps=ib["tol"], basis=ib["basis"],
                                                            parent_early_tap_ps=ib["early_tap_ps"],
+                                                           **({"htree": dict(feed_pin=htree_cfg(P, tn)["feed_pin"],
+                                                                             trunk_ps=dict(tt=htree_cfg(P, tn)["trunk_tt_ps"],
+                                                                                           ff=htree_cfg(P, tn)["trunk_ff_ps"]),
+                                                                             ff_basis=htree_cfg(P, tn)["trunk_ff_basis"],
+                                                                             tap_target_ps=dict(tt=ib["tap_tt"], ff=ib["tap_ff"]))}
+                                                              if htree_cfg(P, tn) else {}),
                                                            rule="METHODOLOGY 9.7 / BRIEFING 5e; FLOW 2026-10-25"),
                                                       indent=1) + "\n")
     if _density(t):

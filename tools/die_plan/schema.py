@@ -1401,6 +1401,20 @@ SCHEMA = {
                                          # inputs of falling-edge writer types only: a (1-share) T budget cannot be captured
                                          # at T/2 (landing_contract.ring_input_sdc); the real arrival is priced in die STA
                                          "ft_ring_max_ps": {"type": "number", "exclusiveMinimum": 0}}},
+            # CLK-ARMD-ADOPT 12-04 (OWNER: clock arm D = the S81 column clock contract; opt-in per listed type, default off):
+            # one feed pin per region, H-tree trunk + tap drivers + pad chains (tools/die_plan/clock_htree.tcl).  The trunk
+            # insertion re-bases vclk (gen_phys.insertion_binding = base + trunk_tt_ps / trunk_ff_ps); FF is ASSUMED until measured.
+            "htree": {"type": "object", "additionalProperties": False, "required": ["types", "trunk_tt_ps", "trunk_ff_ps", "window_ps"],
+                      "properties": {"types": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+                                     "trunk_tt_ps": _pos, "trunk_ff_ps": _pos,
+                                     # padded effective tap arrival spread the IO delays / hold gate price (replaces tap_window)
+                                     "window_ps": _pos,
+                                     "trunk_ff_basis": {"enum": ["assumed", "measured"]},
+                                     "feed_pin": {"type": "string"}, "feed_um": {"type": "array", "minItems": 2, "maxItems": 2,
+                                                                                  "items": {"type": "number"}},
+                                     "drv_cell": {"type": "string"}, "pad_cell": {"type": "string"},
+                                     "pad_step_ps": _pos, "iters": {"type": "integer", "minimum": 1},
+                                     "tol_ps": _pos, "layer": {"type": "string"}, "note": {"type": "string"}}},
             "seam_hold": {"type": "object", "additionalProperties": False, "required": ["sender_ps", "seam_ps"],
                           "properties": {"sender_ps": _nonneg, "seam_ps": _nonneg, "note": {"type": "string"},
                                          # FABLE-PD-STRUCT-1840: {type: seam_ps} receiver override (exact or VARIANT-stripped name), falls back to seam_ps

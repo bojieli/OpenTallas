@@ -11,7 +11,8 @@
 # OT_PINREG_PAD_TOL (default 5 ps) or after OT_PINREG_PAD_ITERS (default 6).  Groups above the bound are reported
 # (a padding pass cannot trim them: that is a CTS / tap-pitch item).  Interior sinks are never moved.
 # Env: OT_VCLK_TT (bound, kit config), OT_PINREG_PAD_CELL (default BUFx2_ASAP7_75t_R).
-set pp_bound $::env(OT_VCLK_TT)
+# CLK-ARMD-ADOPT: with a region trunk this pad runs BEFORE the trunk (tap ports still measured), so its bound is the base tap-level vclk
+set pp_bound [expr {[info exists ::env(OT_HTREE_TAP_VCLK)] ? $::env(OT_HTREE_TAP_VCLK) : $::env(OT_VCLK_TT)}]
 set pp_tol [expr {[info exists ::env(OT_PINREG_PAD_TOL)] ? $::env(OT_PINREG_PAD_TOL) : 5.0}]
 set pp_iters [expr {[info exists ::env(OT_PINREG_PAD_ITERS)] ? $::env(OT_PINREG_PAD_ITERS) : 6}]
 set pp_cell [expr {[info exists ::env(OT_PINREG_PAD_CELL)] ? $::env(OT_PINREG_PAD_CELL) : "BUFx2_ASAP7_75t_R"}]

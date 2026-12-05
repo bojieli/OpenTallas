@@ -10,6 +10,14 @@
 # Decision 5 (owner 10-24) GRT-RC hook (density kits, tap_balance_grt.tcl as POST_GLOBAL_ROUTE): OT_TAP_EST=grt measures
 # on estimate_parasitics -global_routing, wraps every netlist change in global_route -start/-end_incremental, and tags
 # its cells OT_TAP_TAG (unique names next to the CTS-stage pass).  Unset: placement RC, names unchanged.
+# CLK-ARMD-ADOPT (plan clock.htree): once clock_htree.tcl replaced the tap ports by tap drivers behind the trunk there is no tap
+# bterm family left to measure; a later pass (GRT-RC re-pass, post-GRT hook) must not fail 'no active measured taps'
+if {[llength [info commands ord::get_db_block]] && ![catch {[ord::get_db_block] findInst trunk_root} tb_ht_root] && $tb_ht_root ne "NULL" && $tb_ht_root ne ""} {
+  puts "OT_TAP_BALANCE skipped: clock.htree trunk present (tap ports are tap drivers behind clkr)"
+  set ::tb_added 0
+  set ::tb_target [expr {[info exists ::env(OT_TAP_TARGET_PS)] ? $::env(OT_TAP_TARGET_PS) : 250.0}]
+  return
+}
 if {![llength [info commands ot_cf_wire_transition]]} {
   set tb_helper [file join [file dirname [info script]] clock_family.tcl]
   if {![file exists $tb_helper]} {
