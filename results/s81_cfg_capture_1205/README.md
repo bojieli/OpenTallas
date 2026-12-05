@@ -20,3 +20,12 @@ Use a separate writable job directory per half. Mount it at /w in openroad/orfs:
 Run python3 views.py on the kit macros directory to compare both setup and hold for every traced pin in all four active views. All 192 half/corner/bit checks passed. Canonical view directory is physical/die_plan/s81/cores/views/romq_split_1106. TT / FF SHA-256 prefixes are eb68e90e / e37812e5 west and 3274bc21 / 925bfb49 east. No view or RTL correction is required.
 
 After sim.sh, run controls.py from the same job directory. Single-flop edge substitutions were detected independently for every one of the 18 disputed pins on each half (36/36). Per half each substitution failed 186 of 191 samples except bit 47, which failed 189. Simulations ran on epyc9 in ot-run units 230985 and 230785 (baseline and combined mutant), 297947 and 298153 (individual mutants).
+
+## Physical checks on the archived inputs
+
+| Half | Archived TT setup / FF hold (ps) | Archived router DRC, 5_2_route.json via signoff.json | Fresh drt::check_drc markers on 6_final.odb | Report SHA-256 |
+| --- | --- | ---: | ---: | --- |
+| hw B5 | +12.00 / +1.00 | 0 | 368 | 45c7b045e0156df9204b4a7eaf4b09329143a55634114909ecd028f4cd39b67a |
+| he B4 | +30.13 / +0.02 | 0 | 393 | 78cc1df365080b658684d5c12c80db7b217be5864c5d7776688c36b17818b1ed |
+
+Fresh counts are full-block check-only reports from OpenROAD 26Q3-1510-g6cb3f2b704. See hw/fresh.rpt (unit 403234) and he/fresh.rpt (unit 200916). The largest class was Lef58EolKeepOut with 232 west and 251 east. The first west attempt exited 137 without a report. The admitted rerun completed with a 56 GiB reservation. Timing values come from the signed archive. This investigation ran no new STA, merged-layout DRC, route, or full-macro equivalence.
