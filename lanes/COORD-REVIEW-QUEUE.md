@@ -71359,3 +71359,4 @@ epyc8 mus_eco active most_recent_odb=5_1_grt.odb |     elapsed time = 00:47:59, 
 - 2026-12-05 15:34 PST HOST-DOWN epyc13 since 12-05 23:30 UTC: timeout
 - 2026-12-05 15:42 PST CONTROL [LEAF-VP2] like-for-like geometry control (court2 4_1_cts.odb, post-CTS pre-hold-buffer, 202,861 nets): GRT overflow 37 (29 markers). Same stage: sb_off 508, b0gap 0. b0gap flow: past GRT (overflow 0), now in GRT-stage TT setup repair (WNS entering -16.2 ps).
 - 2026-12-05 15:38 PST HOST-UP epyc13 after 7 min
+- 2026-12-05 15:40 PST DIED [QC-PUB] ot-run oth-ubuntu-1193644-1796513994 on outgoing-giraffe: rc=1 after 21 s, ended 23:39:59, log /srv/opentallas-scratch2/claude/QC-PUB/pubr/run_r.log, cmd: --die --mem 64 --threads 16 --disk 20 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/QC-PUB/pubr -- bash run_r.sh | class=NO-PATTERN cause=rc 1 after 21 s; the log holds only ot-run lines (the command wrote its output to its own files)
