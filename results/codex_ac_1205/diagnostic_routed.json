@@ -7,7 +7,14 @@
   "router_json_key": "detailedroute__route__drc_errors",
   "router_drc": 361,
   "fresh_final_drc": 596,
-  "merged_drc": null,
+  "merged_drc": {
+    "verdict": "PASS",
+    "new_markers": 0,
+    "windows": 4,
+    "raw_merged_markers": 389290,
+    "empty_allowed": [],
+    "input_def_sha256": "f2c4d355b07d4cd1a479502d499fce3e2a0932b2c7da8770eb22b50eeadf4dd0"
+  },
   "sha256": {
     "odb": "f5d9b7f053d0e3ef25873d1165578060abeb78daecd0e372a4d601ee31362f5e",
     "spef": "a5fc79605f3cd942e30e747357d80371f4974ba8c1d759992570b48baa306716",

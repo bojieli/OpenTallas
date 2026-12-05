@@ -1,0 +1,18 @@
+{
+ "mode": "flat-windows-location-v1",
+ "windows": 4,
+ "dbu": 0.00025,
+ "tolerance_dbu": 1,
+ "margin_um": 5.0,
+ "halo_um": 1.0,
+ "merged_markers": 389290,
+ "parent_only_markers": 26995,
+ "macros_only_markers": 362299,
+ "new_markers": 0,
+ "new_hardcore": 0,
+ "new_unchecked": 0,
+ "new_parent": 0,
+ "per_category": {},
+ "new": [],
+ "locations": "new_markers.jsonl"
+}
