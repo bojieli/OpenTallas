@@ -2,3 +2,4 @@
 - 2026-12-05 09:14 PST DONE [PLATEAU-ECO] ot-run oth-ubuntu-2839560-1796490301 on civil-redfish: rc=0 after 548 s, ended 17:14:05, log none, cmd: --mem 16 --threads 8 --dir /srv/opentallas-scratch2/claude/PLATEAU-ECO/val --hosts epyc10 -- timeout 1500 bash /srv/opentallas-scratch2/clau
 - 2026-12-05 09:20 PST DONE [PLATEAU-ECO] ot-push-main otpush-tolerant-swine-394747 on tolerant-swine: rc=0 after 50 s, ended 09:20:14, log /srv/opentallas-scratch2/claude/PLATEAU-ECO/push1.log, cmd: ot-push-main 
 - 2026-12-05 09:27 PST DONE [PLATEAU-ECO] ot-push-main otpush-tolerant-swine-559915 on tolerant-swine: rc=0 after 201 s, ended 09:27:50, log /srv/opentallas-scratch2/claude/PLATEAU-ECO/push2.log, cmd: ot-push-main 
+- 2026-12-05 09:35 PST DONE [PLATEAU-ECO] ot-push-main otpush-tolerant-swine-927735 on tolerant-swine: rc=0 after 34 s, ended 09:35:49, log /srv/opentallas-scratch2/claude/PLATEAU-ECO/push3.log, cmd: ot-push-main 
