@@ -384,6 +384,25 @@ def main(argv):
     rep["die_relays_stale"] = R.drop_stale_die_relays(plan)
     if rep["hops_over_final"]:
         viol.append(f"{len(rep['hops_over_final'])} lanes over 405 um after the re-fit")
+    # ---- die landing monitor edges: the widened columns push hg / hgi / hub endpoints past the 405 um reach of cland_mon_* bundles; the
+    # same die-level step reach_relay_plan runs after a refloor (existing-clock form: relays off hard boxes) adds the relay sites.  A bundle
+    # takes k relays = +k cycles of STATUS latency, no data cycle (the sidecar boot budget is re-priced by the stock reach_relay_plan tail).
+    try:
+        import reach_relay_plan as RRP
+        import reset_tree as RT
+        Pm = S.Plan(plan)
+        ln = plan["clock"]["landing_network"]
+        if (ln.get("start_tree") or {}).get("provider") is None:
+            unpl = []
+            mrows = RRP.mon_relays(Pm, ln, None, RRP.Blocked(RT._die_hard_boxes(Pm)), unpl)
+            rep["monitor_relays"] = dict(bundles=len(mrows), relays=sum(r["relays"] for r in mrows),
+                                         status_cycles_added_max=max([r["relays"] for r in mrows] or [0]), unplaced=unpl[:10])
+            if unpl:
+                viol.append(f"{len(unpl)} monitor relay sites not placed")
+        else:
+            rep["monitor_relays"] = "skipped: provider form, run reach_relay_plan"
+    except Exception as e:  # noqa: BLE001
+        viol.append(f"monitor relays: {type(e).__name__}: {str(e)[:200]}")
     Path(pout).write_text(json.dumps(plan, indent=1))
     rep.update(strip_um=s, strip_east_um=se, die_old=[W0, H0], die_new=[newW, H0], grown_x_um=tot * len(cols), violations=viol)
     Path(report).write_text(json.dumps(rep, indent=1, default=str))
