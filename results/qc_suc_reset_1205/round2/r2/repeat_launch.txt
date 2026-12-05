@@ -1,0 +1,44 @@
+Startpoint: u_bound.u_u_suvm_u_vm8q_u_rsl1.q$_DFF_P_
+            (rising edge-triggered flip-flop clocked by clk)
+Endpoint: u_bound.u_u_suvm_u_vm8q_u_rsl2.q$_DFF_P_
+          (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk (rise edge)
+ 250.000  250.000   clock network delay (ideal)
+   0.000  250.000 ^ u_bound.u_u_suvm_u_vm8q_u_rsl1.q$_DFF_P_/CLK (DFFHQNx2_ASAP7_75t_R)
+  68.147  318.147 v u_bound.u_u_suvm_u_vm8q_u_rsl1.q$_DFF_P_/QN (DFFHQNx2_ASAP7_75t_R)
+  21.059  339.206 v codex_rsl_buf_1/Y (BUFx12f_ASAP7_75t_SL)
+  33.877  373.083 v codex_rsl_buf_2/Y (BUFx12f_ASAP7_75t_SL)
+  13.740  386.823 v codex_rsl_buf_3/Y (BUFx12f_ASAP7_75t_SL)
+  27.743  414.566 v codex_rsl_buf_4/Y (BUFx12f_ASAP7_75t_SL)
+  17.669  432.235 v codex_rsl_buf_5/Y (BUFx12f_ASAP7_75t_SL)
+ 174.162  606.397 v codex_rsl_buf_6/Y (BUFx12f_ASAP7_75t_SL)
+ 192.500  798.896 v codex_rsl_buf_7/Y (BUFx12f_ASAP7_75t_SL)
+  24.767  823.663 v codex_rsl_buf_8/Y (BUFx12f_ASAP7_75t_SL)
+  44.854  868.517 v codex_rsl_buf_9/Y (BUFx12f_ASAP7_75t_SL)
+  42.930  911.448 v codex_rsl_buf_10/Y (BUFx12f_ASAP7_75t_SL)
+  55.713  967.161 v codex_rsl_buf_11/Y (BUFx12f_ASAP7_75t_SL)
+  37.201 1004.362 v codex_rsl_buf_12/Y (BUFx12f_ASAP7_75t_SL)
+  14.731 1019.094 v codex_rsl_buf_13/Y (BUFx12f_ASAP7_75t_SL)
+  35.322 1054.416 v wire272968/Y (BUFx12f_ASAP7_75t_SL)
+  85.645 1140.061 ^ _139235_/Y (INVx1_ASAP7_75t_R)
+   0.880 1140.940 ^ u_bound.u_u_suvm_u_vm8q_u_rsl2.q$_DFF_P_/D (DFFHQNx1_ASAP7_75t_R)
+         1140.940   data arrival time
+
+ 833.000  833.000   clock clk (rise edge)
+ 250.000 1083.000   clock network delay (ideal)
+   0.000 1083.000   clock reconvergence pessimism
+         1083.000 ^ u_bound.u_u_suvm_u_vm8q_u_rsl2.q$_DFF_P_/CLK (DFFHQNx1_ASAP7_75t_R)
+ -22.990 1060.010   library setup time
+         1060.010   data required time
+-----------------------------------------------------------
+         1060.010   data required time
+         -1140.940   data arrival time
+-----------------------------------------------------------
+          -80.930   slack (VIOLATED)
+
+

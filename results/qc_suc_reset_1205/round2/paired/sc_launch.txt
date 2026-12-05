@@ -1,0 +1,37 @@
+Startpoint: u_bound.u_u_suvm_u_vm8q_u_rsc.q$_DFF_P_
+            (rising edge-triggered flip-flop clocked by clk)
+Endpoint: u_bound.u_u_suvm_u_vm8q_u_vc
+          (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk (rise edge)
+ 250.000  250.000   clock network delay (ideal)
+   0.000  250.000 ^ u_bound.u_u_suvm_u_vm8q_u_rsc.q$_DFF_P_/CLK (DFFHQNx1_ASAP7_75t_R)
+  84.884  334.884 v u_bound.u_u_suvm_u_vm8q_u_rsc.q$_DFF_P_/QN (DFFHQNx1_ASAP7_75t_R)
+  33.130  368.014 v codex_sc_buf_1/Y (BUFx12f_ASAP7_75t_SL)
+  31.983  399.997 v codex_sc_buf_2/Y (BUFx12f_ASAP7_75t_SL)
+  42.712  442.709 v codex_sc_buf_3/Y (BUFx12f_ASAP7_75t_SL)
+  36.156  478.865 v codex_sc_buf_4/Y (BUFx12f_ASAP7_75t_SL)
+  36.177  515.042 v codex_sc_buf_5/Y (BUFx12f_ASAP7_75t_SL)
+  40.371  555.413 v codex_sc_buf_6/Y (BUFx12f_ASAP7_75t_SL)
+ 113.662  669.074 ^ _139232_/Y (INVx1_ASAP7_75t_R)
+   0.463  669.537 ^ u_bound.u_u_suvm_u_vm8q_u_vc/rst_n (qfd_dv_s8x_vmr)
+          669.537   data arrival time
+
+ 833.000  833.000   clock clk (rise edge)
+   0.000  833.000   clock network delay (ideal)
+   0.000  833.000   clock reconvergence pessimism
+          833.000 ^ u_bound.u_u_suvm_u_vm8q_u_vc/ck (qfd_dv_s8x_vmr)
+-224.657  608.343   macro clock tree delay
+ 108.049  716.392   library setup time
+          716.392   data required time
+-----------------------------------------------------------
+          716.392   data required time
+         -669.537   data arrival time
+-----------------------------------------------------------
+           46.855   slack (MET)
+
+

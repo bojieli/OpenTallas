@@ -1,0 +1,42 @@
+Startpoint: u_bound.u_rrl_32/q$_DFF_P_
+            (rising edge-triggered flip-flop clocked by clk)
+Endpoint: u_bound.u_u_suvm_u_vm8q_u_rsl1.q$_DFF_P_
+          (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk (rise edge)
+ 250.000  250.000   clock network delay (ideal)
+   0.000  250.000 ^ u_bound.u_rrl_32/q$_DFF_P_/CLK (DFFHQNx1_ASAP7_75t_R)
+  70.510  320.510 ^ u_bound.u_rrl_32/q$_DFF_P_/QN (DFFHQNx1_ASAP7_75t_R)
+   8.298  328.808 v u_bound.u_rrl_32/_3_/Y (INVx8_ASAP7_75t_SL)
+  23.193  352.001 v wire245265/Y (BUFx16f_ASAP7_75t_SL)
+ 120.755  472.756 v place181001/Y (BUFx6f_ASAP7_75t_L)
+  23.341  496.097 v place181000/Y (BUFx6f_ASAP7_75t_L)
+  52.379  548.476 v place180999/Y (BUFx6f_ASAP7_75t_L)
+  50.244  598.720 v place180998/Y (BUFx6f_ASAP7_75t_L)
+  77.446  676.166 v wire224467/Y (BUFx16f_ASAP7_75t_SL)
+ 173.022  849.188 v place180997/Y (BUFx6f_ASAP7_75t_L)
+  22.338  871.526 v place180996/Y (BUFx6f_ASAP7_75t_L)
+  36.016  907.541 v place180995/Y (BUFx6f_ASAP7_75t_L)
+  17.813  925.354 v place180994/Y (BUFx6f_ASAP7_75t_L)
+  36.484  961.839 v place180993/Y (BUFx6f_ASAP7_75t_L)
+  32.972  994.810 v codex_tap_buf/Y (BUFx12f_ASAP7_75t_SL)
+  10.814 1005.624 v u_bound.u_u_suvm_u_vm8q_u_rsl1.q$_DFF_P_/D (DFFHQNx2_ASAP7_75t_R)
+         1005.624   data arrival time
+
+ 833.000  833.000   clock clk (rise edge)
+ 250.000 1083.000   clock network delay (ideal)
+   0.000 1083.000   clock reconvergence pessimism
+         1083.000 ^ u_bound.u_u_suvm_u_vm8q_u_rsl1.q$_DFF_P_/CLK (DFFHQNx2_ASAP7_75t_R)
+  -7.990 1075.010   library setup time
+         1075.010   data required time
+-----------------------------------------------------------
+         1075.010   data required time
+         -1005.624   data arrival time
+-----------------------------------------------------------
+           69.386   slack (MET)
+
+

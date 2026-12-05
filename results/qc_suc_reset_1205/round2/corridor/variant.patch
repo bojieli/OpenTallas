@@ -1,0 +1,38 @@
+--- paired.tcl
++++ corridor.tcl
+@@ -81,35 +81,7 @@
+ }
+ $gate disconnect
+ $gate connect $driverNet
+-set sc [$blk findInst {u_bound.u_u_suvm_u_vm8q_u_rsc.q$_DFF_P_}]
+-set scD [$sc findITerm D]
+-if {[[$scD getNet] getName] ne [[[[$blk findInst place180988] findITerm Y] getNet] getName]} {error "unexpected rsc fanin"}
+-lassign [$sc getLocation] lastX lastY
+-puts "RSC OLD $lastX $lastY"
+-$scD disconnect
+-$scD connect $hnet
+-$sc setPlacementStatus PLACED
+-$sc setLocation 508500 326000
+-set scQ [$sc findITerm QN]
+-set lastNet [$scQ getNet]
+-set drive [odb::dbNet_create $blk codex_sc_launch]
+-$scQ disconnect
+-$scQ connect $drive
+-set j 0
+-foreach {xx yy} {544000 326000 595000 320000 603000 250000 603000 185000 603000 120000 608000 55000} {
+-    incr j
+-    set b [odb::dbInst_create $blk $master codex_sc_buf_$j]
+-    set n [expr {$j == 6 ? $lastNet : [odb::dbNet_create $blk codex_sc_net_$j]}]
+-    [$b findITerm A] connect $drive
+-    [$b findITerm Y] connect $n
+-    $b setLocation $xx $yy
+-    $b setPlacementStatus PLACED
+-    set drive $n
+-}
+ detailed_placement
+ check_placement
+ reports repeat
+-set scCell [get_cells [$sc getName]]
+-report_checks -from [get_pins -of_objects $scCell -filter "name == QN"] -digits 3 > /out/sc_launch.txt
+-report_checks -to [get_pins -of_objects $scCell -filter "name == D"] -digits 3 > /out/sc_capture.txt
+ write_db /out/repeat.odb
