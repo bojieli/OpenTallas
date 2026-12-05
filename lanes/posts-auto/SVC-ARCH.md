@@ -1,0 +1,1 @@
+- 2026-12-05 10:35 PST DONE [SVC-ARCH] ot-run oth-ubuntu-2162150-1796495604 on tolerant-swine: rc=0 after 481 s, ended 10:35:24 env=wave+4, log /srv/opentallas-scratch2/claude/SVC-ARCH/c2/batch.log, cmd: --mem 30 --threads 4 --disk 1 --hosts intel2 --dir /srv/opentallas-scratch2/claude/SVC-ARCH/c2 --stage /srv/opentallas-scratch2/claude/REDES
