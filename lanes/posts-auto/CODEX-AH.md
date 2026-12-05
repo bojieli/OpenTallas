@@ -1,0 +1,1 @@
+- 2026-12-05 10:40 PST DONE [CODEX-AH] ot-run oth-ubuntu-2436293-1796495235 on outgoing-giraffe: rc=0 after 857 s, ended 18:40:58, log /srv/opentallas-scratch2/claude/CODEX-AH/runtime2.otlog, cmd: --hosts epyc8 --dir /srv/opentallas-scratch2/claude/CODEX-AH --mem 12 --threads 8 -- bash /srv/opentallas-scratch2/claude/CODEX-AH/runtime2.
