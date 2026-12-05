@@ -306,11 +306,16 @@ def resolve(die, slice_inst, source_root=None):
         source_sha = sources[resolved_paths[streamer]]
         # Vectorized write mux, default mode only. Exact source passed all 21
         # xs4_equiv.sh cases with the one-edge reference (E8 oth-ubuntu-3043416-1795697631).
-        if source_sha == '560fdc504a2fc14a69fb41523157cabd861a558c5d11e3a6d9d5dfd1c32fd080':
+        #   9af69351 = 560fdc50 plus the opt-in OT_S81SL_XS4_RDQ macro read landing pair (lane DSDV 12-05: +2 OUTPUT
+        #     edges when defined, not a capture edge).  Default mode: the same 21 xs4_equiv.sh cases PASS with the
+        #     one-edge reference (epyc7 DSDV/bench2/default).  The receipt stays default-only: RDQ is refused here
+        #     until the x-chain calendar prices its 2 edges.
+        if source_sha in ('560fdc504a2fc14a69fb41523157cabd861a558c5d11e3a6d9d5dfd1c32fd080',
+                          '9af69351061670f790651f0bb729a4dea1b71a98641191ef29f3ba29e5dcb5e9'):
             defines = bind_defines() if selected_defines is None else selected_defines
             # An ifdef is active whenever defined, including NAME=0 or a nonnumeric value.
             unsupported = sorted({mode for d in defines for mode in re.findall(
-                r'(?:\b|(?<=-D))OT_S81SL_(?:XS4_WREG|XS(?:4)?_MUT_\w+)\b', d)})
+                r'(?:\b|(?<=-D))OT_S81SL_(?:XS4_WREG|XS4_RDQ|XS(?:4)?_MUT_\w+)\b', d)})
             if unsupported:
                 raise ValueError('default-only XS4 capture-stage receipt excludes ' + ', '.join(unsupported))
         elif source_sha not in known:

@@ -25,7 +25,30 @@ module tb_s81sl_xs4_equiv (input wire clk);
     reg [2:0] g_v = 0, g_fam = 0; reg [20:0] g_idx = 0; reg [3071:0] g_d = 0; reg is_v = 0; reg [159:0] is_d = 0;
     reg r_rst_n = 1'b0;
     reg [2:0] r_gv = 0, r_gf = 0; reg [20:0] r_gi = 0; reg [3071:0] r_gd = 0; reg r_isv = 0; reg [159:0] r_isd = 0;
+`ifdef OT_S81SL_XS4_RDQ
+    // DSDV 12-05: the RDQ form declares +2 latency (macro read landing pair); with WREG +3: RLY-edge reference relay
 `ifdef OT_S81SL_XS4_WREG
+    localparam integer RLY = 4;
+`else
+    localparam integer RLY = 3;
+`endif
+    reg s_rst_n [0:RLY-2];
+    reg [2:0] s_gv [0:RLY-2], s_gf [0:RLY-2]; reg [20:0] s_gi [0:RLY-2]; reg [3071:0] s_gd [0:RLY-2];
+    reg s_isv [0:RLY-2]; reg [159:0] s_isd [0:RLY-2];
+    integer rk;
+    initial for (rk = 0; rk < RLY - 1; rk = rk + 1) begin
+        s_rst_n[rk] = 1'b0; s_gv[rk] = 0; s_gf[rk] = 0; s_gi[rk] = 0; s_gd[rk] = 0; s_isv[rk] = 0; s_isd[rk] = 0;
+    end
+    always @(posedge clk) begin
+        s_rst_n[0] <= rst_n; s_gv[0] <= g_v; s_gf[0] <= g_fam; s_gi[0] <= g_idx; s_gd[0] <= g_d; s_isv[0] <= is_v; s_isd[0] <= is_d;
+        for (rk = 1; rk < RLY - 1; rk = rk + 1) begin
+            s_rst_n[rk] <= s_rst_n[rk-1]; s_gv[rk] <= s_gv[rk-1]; s_gf[rk] <= s_gf[rk-1]; s_gi[rk] <= s_gi[rk-1];
+            s_gd[rk] <= s_gd[rk-1]; s_isv[rk] <= s_isv[rk-1]; s_isd[rk] <= s_isd[rk-1];
+        end
+        r_rst_n <= s_rst_n[RLY-2]; r_gv <= s_gv[RLY-2]; r_gf <= s_gf[RLY-2]; r_gi <= s_gi[RLY-2]; r_gd <= s_gd[RLY-2];
+        r_isv <= s_isv[RLY-2]; r_isd <= s_isd[RLY-2];
+    end
+`elsif OT_S81SL_XS4_WREG
     // FAM-S81-SLICE-R2: the WREG form declares +1 latency (xs4 with every input one edge later): two-edge reference relay
     reg q_rst_n = 1'b0;
     reg [2:0] q_gv = 0, q_gf = 0; reg [20:0] q_gi = 0; reg [3071:0] q_gd = 0; reg q_isv = 0; reg [159:0] q_isd = 0;
@@ -115,7 +138,14 @@ module tb_s81sl_xs4_equiv (input wire clk);
         end
         g_v <= n_gv; g_fam <= n_gf; g_idx <= n_gi; g_d <= n_gd; is_v <= n_isv; is_d <= n_isd;
         // compare every edge (outputs of this edge are the values before the update)
+`ifdef OT_S81SL_XS4_RDQ
+        // RDQ: the reference is the default form with its INPUTS RLY edges late, the DUT has its read OUTPUTS 2 edges late.  The two differ
+        // only where an output does not come from an input: the power-up level of l_sv (controller bits, no reset) reaches xw_d[282:281]
+        // at cyc 10 in the reference and at cyc 12 in the DUT, with xw_v = 0 and rst_n still low (first release cyc 14).  Compare from 12.
+        if (cyc > 11 && !(rstat > 0 && cyc >= rstat && cyc < rstat + 30)) begin
+`else
         if (cyc > 2 && !(rstat > 0 && cyc >= rstat && cyc < rstat + 30)) begin
+`endif
             if (a_f !== b_f) begin mism_f = mism_f + 1; if (mism_f <= 3) $display("MISMATCH fault cyc=%0d ref=%0d dut=%0d", cyc, a_f, b_f); end
             if (a_xw !== b_xw || a_xwv !== b_xwv) begin
                 if (a_fault_at < 0 || cyc <= a_fault_at + 4) begin

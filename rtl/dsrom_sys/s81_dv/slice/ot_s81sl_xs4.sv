@@ -36,6 +36,13 @@
 //            enables, bv copies for the lane word select.  Lane = dsfd_pq_lx (STATIC_X2) function with bv copies.
 //   reset    port -> 2 sync flops -> 4 early (capture valids, main's release edge) / 8 -> 54 regions / 8 -> 4-stage
 //            chain -> 39 controller regions; release = main's edge + 1 everywhere; payload reset-free.
+// RDQ (lane DSDV 12-05, class S81-DSDV-D1-XSRAM; opt-in OT_S81SL_XS4_RDQ, default off = byte-identical logic):
+//   every x-buffer / exponent macro read bit lands in ONE flop that is the only load of the macro pin (the flow seats
+//   it FIRM at the pin: core_out_land.tcl, OT_CORE_OUT_LAND=1) and moves on in a second flop (the MERGE_HOP pair shape),
+//   so the macro clk->out (354-430 ps TT) no longer shares a cycle with the wire to the stage-3 AND-OR (measured 830 um
+//   on the scattered c1x arrays).  The registered read-mux lines, the frame-word controller bits (bc_hr, bv copies) and
+//   the fault output are delayed by the same 2 edges: xw_v / xw_d / fault = the default form 2 edges later (RDQ_N).
+//   Mutant OT_S81SL_XS4_MUT_RDQ (negative control): the read-mux lines are delayed 1 edge instead of 2.
 // Mutants (negative controls; DUT only): OT_S81SL_XS_MUT_BANK / _OFF / _QSWAP (as main), OT_S81SL_XS4_MUT_WCOPY (one
 // rotation-select copy of write leaf (1, 3) one column off), OT_S81SL_XS4_MUT_TPAR (q table group 5 parity replica
 // misses the window open), OT_S81SL_XS4_MUT_EXP (q1 exponent half select swapped).
@@ -1195,6 +1202,60 @@ module ot_s81sl_xs4 #(parameter INSTANCE = "") (
             for (kc = 0; kc < 4; kc = kc + 1) if (bgf[kc] && (!bvl[kc][0] || !bvh[kc][0])) rd_fault <= 1'b1;
         end
     end
+`ifdef OT_S81SL_XS4_RDQ
+    // ---- RDQ: macro read landing pair (l = at the pin, only load of the pin; h = hop, feeds stage 3)
+    wire [255:0] mrd_s [0:2][0:7];
+    wire [19:0]  erd_s [0:2][0:1];
+    generate for (gs = 0; gs < 3; gs = gs + 1) begin : g_rdq
+        for (gm = 0; gm < 8; gm = gm + 1) begin : g_m
+            (* keep = "true" *) reg [255:0] l;
+            (* keep = "true" *) reg [255:0] h;
+            always @(posedge clk) begin l <= mrd[gs][gm]; h <= l; end
+            assign mrd_s[gs][gm] = h;
+        end
+        for (gc = 0; gc < 2; gc = gc + 1) begin : g_e
+            (* keep = "true" *) reg [19:0] l;
+            (* keep = "true" *) reg [19:0] h;
+            always @(posedge clk) begin l <= erd[gs][gc][19:0]; h <= l; end
+            assign erd_s[gs][gc] = h;
+        end
+    end endgenerate
+    // the registered read-mux lines and the controller frame bits wait the same 2 edges
+    (* keep = "true" *) reg [95:0]  ql0_p, ql1_p, ql0_s, ql1_s;
+    (* keep = "true" *) reg [5:0]   es0_p, es1_p, es0_s, es1_s;
+    (* keep = "true" *) reg [767:0] bln_p, bln_s;
+    (* keep = "true" *) reg [77:0]  bcx_p, bcx_s;     // {bc_hr[609:578], bc_hr[45:0]}
+    (* keep = "true" *) reg [68:0]  bvc_p, bvc_s;
+    always @(posedge clk) begin
+        ql0_p <= ql0; ql1_p <= ql1; es0_p <= es0; es1_p <= es1; bln_p <= bln;
+        bcx_p <= {bc_hr[609:578], bc_hr[45:0]}; bvc_p <= bvc;
+`ifdef OT_S81SL_XS4_MUT_RDQ
+        ql0_s <= ql0; ql1_s <= ql1; es0_s <= es0; es1_s <= es1; bln_s <= bln;
+`else
+        ql0_s <= ql0_p; ql1_s <= ql1_p; es0_s <= es0_p; es1_s <= es1_p; bln_s <= bln_p;
+`endif
+        bcx_s <= bcx_p; bvc_s <= bvc_p;
+    end
+`define OT_XS4_MRD(a, b) mrd_s[a][b]
+`define OT_XS4_ERD(a, c, i) erd_s[a][c][i]
+`define OT_XS4_QL0 ql0_s
+`define OT_XS4_QL1 ql1_s
+`define OT_XS4_ES0 es0_s
+`define OT_XS4_ES1 es1_s
+`define OT_XS4_BLN bln_s
+    wire [31:0] fb_hi = bcx_s[77:46]; wire [45:0] fb_lo = bcx_s[45:0];
+    wire [68:0] bvc_f = bvc_s;
+`else
+`define OT_XS4_MRD(a, b) mrd[a][b]
+`define OT_XS4_ERD(a, c, i) erd[a][c][i]
+`define OT_XS4_QL0 ql0
+`define OT_XS4_QL1 ql1
+`define OT_XS4_ES0 es0
+`define OT_XS4_ES1 es1
+`define OT_XS4_BLN bln
+    wire [31:0] fb_hi = bc_hr[609:578]; wire [45:0] fb_lo = bc_hr[45:0];
+    wire [68:0] bvc_f = bvc;
+`endif
     // ---- stage 3: output registers (AND-OR of the registered lines)
     reg [255:0] hq0, hq1; reg [9:0] he0, he1; reg [1023:0] bt_d;
     integer j3, i3, a3, b3, k3; reg acc0, acc1;
@@ -1202,23 +1263,23 @@ module ot_s81sl_xs4 #(parameter INSTANCE = "") (
         for (j3 = 0; j3 < 8; j3 = j3 + 1) for (i3 = 0; i3 < 32; i3 = i3 + 1) begin
             acc0 = 1'b0; acc1 = 1'b0;
             for (a3 = 0; a3 < 3; a3 = a3 + 1) for (b3 = 0; b3 < 4; b3 = b3 + 1) begin
-                acc0 = acc0 | (ql0[12 * j3 + 4 * a3 + b3] & mrd[a3][b3][32 * j3 + i3]);
-                acc1 = acc1 | (ql1[12 * j3 + 4 * a3 + b3] & mrd[a3][4 + b3][32 * j3 + i3]);
+                acc0 = acc0 | (`OT_XS4_QL0[12 * j3 + 4 * a3 + b3] & `OT_XS4_MRD(a3, b3)[32 * j3 + i3]);
+                acc1 = acc1 | (`OT_XS4_QL1[12 * j3 + 4 * a3 + b3] & `OT_XS4_MRD(a3, 4 + b3)[32 * j3 + i3]);
             end
             hq0[32 * j3 + i3] <= acc0; hq1[32 * j3 + i3] <= acc1;
         end
         for (i3 = 0; i3 < 10; i3 = i3 + 1) begin
             acc0 = 1'b0; acc1 = 1'b0;
             for (a3 = 0; a3 < 3; a3 = a3 + 1) for (b3 = 0; b3 < 2; b3 = b3 + 1) begin
-                acc0 = acc0 | (es0[2 * a3 + b3] & erd[a3][0][10 * b3 + i3]);
-                acc1 = acc1 | (es1[2 * a3 + b3] & erd[a3][1][10 * b3 + i3]);
+                acc0 = acc0 | (`OT_XS4_ES0[2 * a3 + b3] & `OT_XS4_ERD(a3, 0, 10 * b3 + i3));
+                acc1 = acc1 | (`OT_XS4_ES1[2 * a3 + b3] & `OT_XS4_ERD(a3, 1, 10 * b3 + i3));
             end
             he0[i3] <= acc0; he1[i3] <= acc1;
         end
         for (k3 = 0; k3 < 4; k3 = k3 + 1) for (j3 = 0; j3 < 8; j3 = j3 + 1) for (i3 = 0; i3 < 32; i3 = i3 + 1) begin
             acc0 = 1'b0;
             for (a3 = 0; a3 < 3; a3 = a3 + 1) for (b3 = 0; b3 < 8; b3 = b3 + 1)
-                acc0 = acc0 | (bln[192 * k3 + 24 * j3 + 8 * a3 + b3] & mrd[a3][b3][32 * j3 + i3]);
+                acc0 = acc0 | (`OT_XS4_BLN[192 * k3 + 24 * j3 + 8 * a3 + b3] & `OT_XS4_MRD(a3, b3)[32 * j3 + i3]);
             bt_d[256 * k3 + 32 * j3 + i3] <= acc0;
         end
     end
@@ -1226,9 +1287,9 @@ module ot_s81sl_xs4 #(parameter INSTANCE = "") (
     // ================================================================== frame word: f_bus -> lane (dsfd_pq_lx STATIC_X2)
     wire [1633:0] f_bus;
 `ifdef OT_S81SL_XS_MUT_QSWAP
-    assign f_bus = {bc_hr[609:578], hq1, he0, hq0, he1, bc_hr[45:0], bt_d};
+    assign f_bus = {fb_hi, hq1, he0, hq0, he1, fb_lo, bt_d};
 `else
-    assign f_bus = {bc_hr[609:578], hq0, he0, hq1, he1, bc_hr[45:0], bt_d};
+    assign f_bus = {fb_hi, hq0, he0, hq1, he1, fb_lo, bt_d};
 `endif
     wire        l_cfg = f_bus[1633]; wire [9:0] l_ph = f_bus[1632:1623]; wire [2:0] l_np = f_bus[1622:1620];
     wire        l_go = f_bus[1619]; wire l_qv = f_bus[1615]; wire [7:0] l_p = f_bus[1614:1607];
@@ -1240,12 +1301,19 @@ module ot_s81sl_xs4 #(parameter INSTANCE = "") (
     wire [14:0]  l_cc = {l_np, l_ph, l_cfg, l_go};
     wire [1067:0] l_xb = {f_bus[1023:0], f_bus[1055:1024], f_bus[1059:1056], f_bus[1062:1060], f_bus[1063],
                           f_bus[1066:1064], f_bus[1618]};
+`ifdef OT_S81SL_XS4_RDQ
+    // the collision term reads controller bits only (f_bus[1063] = bc_hr[39], [1618] = bc_hr[594], l_qv = bc_hr[591],
+    // l_go = bc_hr[595], l_cfg = bc_hr[609]): it keeps the undelayed bits, so the whole sticky fault state keeps the
+    // default form's edges and the fault OUTPUT is delayed by the 2 RDQ edges below
+    wire collision = (bc_hr[39] && (bc_hr[591] || bc_hr[595] || bc_hr[609])) || (bc_hr[594] && bc_hr[591]);
+`else
     wire collision = (f_bus[1063] && (l_qv || l_go || l_cfg)) || (f_bus[1618] && l_qv);
+`endif
     wire [1100:0] word_b = {l_xb[535:0], l_cc, l_xb[1067:802], 17'd0, l_xb[801:536], 1'b1};   // bv = 1
     wire [1100:0] word_q = {536'd0, l_cc, l_x1, l_x0, l_qv | l_go | l_cfg};                    // bv = 0
     reg [1100:0] xw_l;
     integer kw;
-    always @(posedge clk) for (kw = 0; kw < 1101; kw = kw + 1) xw_l[kw] <= bvc[kw / 16] ? word_b[kw] : word_q[kw];
+    always @(posedge clk) for (kw = 0; kw < 1101; kw = kw + 1) xw_l[kw] <= bvc_f[kw / 16] ? word_b[kw] : word_q[kw];
     reg collision_fault, lx_fault;
     always @(posedge clk or negedge rst_l[30])
         if (!rst_l[30]) begin collision_fault <= 1'b0; lx_fault <= 1'b0; end
@@ -1259,8 +1327,23 @@ module ot_s81sl_xs4 #(parameter INSTANCE = "") (
     assign xw_v = xw_q[0];
 
     // ================================================================== sticky fault (registered output)
+`ifdef OT_S81SL_XS4_RDQ
+    reg fault_i, fault_h;
+    always @(posedge clk or negedge rst_l[30])
+        if (!rst_l[30]) fault_i <= 1'b0;
+        else if (is_fault || cal_fault || ctl_fault || wr_fault || rd_fault || lx_fault) fault_i <= 1'b1;
+    always @(posedge clk) begin fault_h <= fault_i; fault <= fault_h; end
+`else
     always @(posedge clk or negedge rst_l[30])
         if (!rst_l[30]) fault <= 1'b0;
         else if (is_fault || cal_fault || ctl_fault || wr_fault || rd_fault || lx_fault) fault <= 1'b1;
+`endif
+`undef OT_XS4_MRD
+`undef OT_XS4_ERD
+`undef OT_XS4_QL0
+`undef OT_XS4_QL1
+`undef OT_XS4_ES0
+`undef OT_XS4_ES1
+`undef OT_XS4_BLN
 endmodule
 `undef OT_S81SL_XS4_ROM
