@@ -257,13 +257,13 @@ def _stats(v):
     return dict(median=round(statistics.median(v), 3), max=round(max(v), 3), total=round(sum(v), 1))
 
 
-def gen_hook(raw, types, root, out, edge_um):
+def gen_hook(raw, types, root, out, edge_um, preserve_density=False):
     """gen.py phys --pin-norm: -> (normalised raw plan, its path); plan and receipt written beside the kits."""
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
     reports = []
     for tn in [t for t in types if t]:
-        raw, rep = normalise_type(raw, tn, root or Path(__file__).resolve().parents[2], edge_um)
+        raw, rep = normalise_type(raw, tn, root or Path(__file__).resolve().parents[2], edge_um, preserve_density=preserve_density)
         reports.append(rep)
         print(f"PIN_NORM {tn}: " + json.dumps(rep["faces"]))
     plan = out / "plan_pin_norm.json"

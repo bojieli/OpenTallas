@@ -204,6 +204,8 @@ def main(argv=None):
                          "generation (pin_norm.py: die track grid, straight across the facing hard-core pin, "
                          "--pin-norm-edge-um from the corners); the normalised plan and receipt are written in --out; "
                          "private arms only (the abutting neighbour must take the same coordinates); default none")
+    a3.add_argument("--pin-norm-preserve-density", action="store_true",
+                    help="assign the selected seam pins to existing layer slots on each face")
     a3.add_argument("--pin-norm-edge-um", type=float, default=0.5, metavar="UM")
     a3.add_argument("--trial", action="store_true",
                     help="trial kit (not sign-off): allowed without a master-plan slice when one is required")
@@ -266,7 +268,7 @@ def _run(a):
                 if a.pin_norm:
                     import pin_norm
                     raw_plan, plan_file = pin_norm.gen_hook(raw_plan, a.pin_norm.split(","), a.rtl_root, a.out,
-                                                            a.pin_norm_edge_um)
+                                                            a.pin_norm_edge_um, a.pin_norm_preserve_density)
                 kits = gen_phys.write_phys(raw_plan, a.out, a.rtl_root,
                                            a.types.split(",") if a.types else None, a.util, a.proof,
                                            dict(x.split("=", 1) for x in a.kit_rtl),
