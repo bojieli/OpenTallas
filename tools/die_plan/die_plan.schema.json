@@ -7789,6 +7789,29 @@
      "ft_spread": {
       "type": "boolean"
      },
+     "ft_band": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "width_um": {
+        "type": "number",
+        "exclusiveMinimum": 0
+       },
+       "sides": {
+        "type": "string",
+        "pattern": "^[WSEN]+$"
+       },
+       "slots": {
+        "type": [
+         "array",
+         "null"
+        ],
+        "items": {
+         "type": "string"
+        }
+       }
+      }
+     },
      "ft_hop_maxwire_um": {
       "type": "number",
       "minimum": 0
