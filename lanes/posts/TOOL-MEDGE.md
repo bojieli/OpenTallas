@@ -1,2 +1,3 @@
 - 2026-12-04 19:00 PST DONE [TOOL-MEDGE] ot-run oth-ubuntu-1839417-1796439311 on mighty-parakeet: rc=0 after 331 s, ended 03:00:37, log none, cmd: --mem 8 --threads 1 --dir /srv/opentallas-scratch2/claude/TOOL-MEDGE/pv858 --disk 5 -- bash ./run_clip.sh
 - 2026-12-04 19:02 PST DONE [TOOL-MEDGE] ot-push-main otpush-loved-redfish-732568 on loved-redfish: rc=0 after 43 s, ended 03:02:31, log none, cmd: ot-push-main 
+- 2026-12-04 21:24 PST DONE [TOOL-MEDGE] ot-run oth-ubuntu-2005549-1796439899 on mighty-parakeet: rc=0 after 8383 s, ended 05:24:37, log none, cmd: --mem 96 --threads 8 --dir /srv/opentallas-scratch2/claude/TOOL-MEDGE/pv858 --disk 20 -- bash ./run_all.sh s81__col_h9_r2__t1__cl774acf45__p
