@@ -27,7 +27,7 @@ namespace eval ::ot_sl {
       lassign $f name delay tol corner mode re cell
       if {![string is double -strict $delay] || $delay <= 0 || ![string is double -strict $tol] || $tol < 0} { close $fh; error "OT_SINKLAT_BAD_LINE: delay/tol: $line" }
       if {$corner ni {ff tt}} { close $fh; error "OT_SINKLAT_BAD_LINE: corner must be ff|tt: $line" }
-      if {$mode ni {sinks drives}} { close $fh; error "OT_SINKLAT_BAD_LINE: mode must be sinks|drives: $line" }
+      if {$mode ni {sinks drives macro}} { close $fh; error "OT_SINKLAT_BAD_LINE: mode must be sinks|drives|macro: $line" }
       if {[catch {regexp -- $re ""} m]} { close $fh; error "OT_SINKLAT_BAD_LINE: regex: $m" }
       if {[lsearch -exact $names $name] >= 0} { close $fh; error "OT_SINKLAT_BAD_LINE: duplicate group $name" }
       lappend names $name
@@ -75,11 +75,12 @@ namespace eval ::ot_sl {
     set ronly [env OT_SINKLAT_REPORT_ONLY 0]
     # registers: inst name -> {iterm stapin}
     set regs [dict create]
+    set mregs [dict create]   ;# hard-macro clock pins "inst/pin"; only groups of mode macro see them
     foreach p [all_registers -clock_pins] {
       set it [sta::sta_to_db_pin $p]
       if {$it eq "NULL" || $it eq ""} continue
       set inst [$it getInst]
-      if {[[$inst getMaster] isBlock]} continue
+      if {[[$inst getMaster] isBlock]} { dict set mregs "[$inst getName]/[[$it getMTerm] getName]" [list $it $p]; continue }
       dict set regs [$inst getName] [list $it $p]
     }
     set used [dict create]
@@ -93,7 +94,13 @@ namespace eval ::ot_sl {
       set mi ""; set mo ""
       foreach t [$master getMTerms] { if {[$t getSigType] ne "SIGNAL"} continue; if {[$t getIoType] eq "INPUT"} {set mi [$t getName]} elseif {[$t getIoType] eq "OUTPUT"} {set mo [$t getName]} }
       set members {}
-      dict for {name v} $regs {
+      if {[dict get $g mode] eq "macro"} {
+        dict for {name v} $mregs {
+          set iname [string map [list "\\" ""] [[[lindex $v 0] getInst] getName]]
+          if {[regexp -- $re $iname]} { lappend members $name; dict set regs $name $v }
+        }
+      }
+      dict for {name v} [expr {[dict get $g mode] eq "macro" ? {} : $regs}] {
         # odb stores bus names escaped (rx\[0\]$_DFF_P_): regexes are written against the plain name
         set plain [string map [list "\\" ""] $name]
         if {[dict get $g mode] eq "sinks"} { set hit [regexp -- $re $plain] } else {
@@ -120,7 +127,8 @@ namespace eval ::ot_sl {
         set pins [dict create]; set sx 0; set sy 0
         foreach m $ms {
           dict set pins $m [lindex [dict get $regs $m] 1]
-          set bb [[[lindex [dict get $regs $m] 0] getInst] getBBox]
+          set cit [lindex [dict get $regs $m] 0]
+          set bb [expr {[[[$cit getInst] getMaster] isBlock] ? [$cit getBBox] : [[$cit getInst] getBBox]}]   ;# macro: at the pin, not the macro centre
           set sx [expr {$sx + ([$bb xMin] + [$bb xMax]) / 2}]; set sy [expr {$sy + ([$bb yMin] + [$bb yMax]) / 2}]
         }
         set cx [expr {int($sx / [llength $ms])}]; set cy [expr {int($sy / [llength $ms])}]

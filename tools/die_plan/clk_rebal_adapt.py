@@ -12,7 +12,7 @@ def W(p, t):
 
 def adapt(K, gj, ref, cell="HB4xp67_ASAP7_75t_R"):
     G = json.load(open(gj))
-    W(K + "/sink_latency.txt", "# CLK-REBAL groups\n" + "".join("%s\t%g\t%g\t%s\tsinks\t%s\n" % (x["name"], x["delay_ps"], x["tol_ps"], x["corner"], x["sinks"]) for x in G))
+    W(K + "/sink_latency.txt", "# CLK-REBAL groups\n" + "".join("%s\t%g\t%g\t%s\t%s\t%s\n" % (x["name"], x["delay_ps"], x["tol_ps"], x["corner"], x.get("mode", "sinks"), x["sinks"]) for x in G))
     W(K + "/sink_latency.tcl", open(ref + "/sink_latency.tcl").read())
     cfg = open(K + "/config.mk").read()
     m = re.search(r"^(?:override )?export POST_CTS_TCL\s*=\s*(\S+)", cfg, re.M)

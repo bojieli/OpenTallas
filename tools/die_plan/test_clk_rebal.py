@@ -65,6 +65,11 @@ class T(unittest.TestCase):
         try: free = c.solve_level(pairs, sinks, 'inst', 150.0, -42.0, 0.0, 80)
         finally: c.ASYNC_PAIRS.clear()
         self.assertGreater(free['M'], bound['M'])
+    def test_macro_sinks_get_mode_macro(self):
+        # 12-05: mode sinks skips isBlock instances, so a macro-only group raised OT_SINKLAT_EMPTY after a full CTS
+        sinks = {'m': {'macro': True}, 'r': {'macro': False}}
+        g = c.groups_from_plan(None, sinks, {'m': 60.0, 'r': 60.0})
+        self.assertEqual({(x['mode'], x['sinks']) for x in g}, {('macro', '^(m)$'), ('sinks', '^(r)$')})
     def test_ratio(self):
         # TT delay cells slower: setup consumes r*d; A->B setup -10 hold 80 needs d>=-(−10+42+M)/r ... capture later (B), cheaper with r>1
         r1 = run({('A', 'B'): (-60.0, 90.0)}, r=1.0); r2 = run({('A', 'B'): (-60.0, 90.0)}, r=1.5)

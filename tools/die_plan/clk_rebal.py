@@ -246,10 +246,10 @@ def groups_from_plan(plan, sinks, level_inst_plan, quant=0.0, min_ps=8.0, corner
     import re
     bins = collections.defaultdict(list)
     for inst, a in level_inst_plan.items():
-        if a >= min_ps: bins[round(a / 10.0) * 10 if not quant else round(a / quant) * quant].append(inst)
+        if a >= min_ps: bins[(round(a / 10.0) * 10 if not quant else round(a / quant) * quant, bool(sinks.get(inst, {}).get('macro')))].append(inst)   # mode sinks skips hard macros
     out = []
-    for dly, mem in sorted(bins.items()):
-        out.append({'name': 'rb%d' % dly, 'sinks': '^(' + '|'.join(re.escape(m) for m in sorted(mem)) + ')$', 'delay_ps': float(max(dly, min_ps)), 'tol_ps': 6.0, 'corner': corner})
+    for (dly, mac), mem in sorted(bins.items()):
+        out.append({'name': ('mc%d' if mac else 'rb%d') % dly, 'mode': 'macro' if mac else 'sinks', 'sinks': '^(' + '|'.join(re.escape(m) for m in sorted(mem)) + ')$', 'delay_ps': float(max(dly, min_ps)), 'tol_ps': 6.0, 'corner': corner})
     return out
 
 def main():
