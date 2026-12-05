@@ -35,3 +35,15 @@ The returned tN ports on both HGI copies match all 1,560 routed east-strip LEF p
 The native landing constructor requires one six-bit count strap for the added ft30 input on each of HGI, PV, and mirrored PV. These declarations come from the count-aligned table. The west-ingress control retains its own strict-bind and as-built latency receipt.
 
 The exact east-plan bind uses the four R8 tables in `replay/r8_replay/manifest.json`. For each record, verify the original sealed R6 file against `base`; where a patch is listed, decode with `zstd -dc --long=27 --patch-from=BASE PATCH >OUTPUT`. Verify the resulting file against `result`. Both decoded files were compared byte-for-byte with the native bind inputs. The native refresh changed 12 of 5,956 entries on L408, L411, L472 and L475 (three per lane), preserving the full member set. The separate PV table includes inherited D2 changes. Use `pair_image_txdp.json` at the as-built transport input location. It carries the compiled D2 transport constants at 833 ps. A full pair programme remains pending.
+
+## East-return row for the merged strip plan
+
+The merged strip plan c4831ba76411 and the original east experiment share the same first strip row output, e28641ce4758. The guarded east row modifies the HGI and two PV turnarounds for L411 and L475, and reprices their companions L408 and L472. It consists of 103 native plan patch operations and 46 landing-sidecar operations. It replayed on the merged plan and on KV-INTEG's subsequent plan_rc1 reset repair. The latter replay preserved every type's reset branch and origin selector. The sidecar's old west rectangle had already moved 112.32 µm in the merged strip plan. The east row checks that preimage and uses the routed-strip rectangle in the plan and sidecar.
+
+Use the script row in the integrator's private gate fork, with the patch directory from this branch. The gate's normal R8 and strict bind must regenerate and check their tables against the result. The row takes the sidecar path from the as-built record.
+
+```sh
+python3 -IB tools/die_plan/rows_kv_east_return.py INPUT OUTPUT REPORT \
+  --asbuilt physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_C3_ROW6.json \
+  --patches results/physical/codex_p_1205/east_row
+```
