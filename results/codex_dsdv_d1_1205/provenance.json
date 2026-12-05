@@ -1,0 +1,26 @@
+{
+  "partition": "dsdv_slice_c1x_C__t3",
+  "host": "epyc9",
+  "period_ps": 833,
+  "historical_plan": "866fe34574",
+  "seed_path": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/866fe34574/private/S81-ROWS-R2-DSDV/dsdv_slice_c1x_C__t3_1202033033/gen/dsdv_slice_c1x_C__t3",
+  "restored_config_sha256": "bcad111c4708c7db66c286f352de37d59334efe1890942bfc1cb62adaea02d3f",
+  "jog_script_sha256": "8802cd2ff3188b772b7bc731d2246fd1cdb3cf21fdf5491422b94382ff559397",
+  "checker_sha256": "295cea34a384b537161e282b52d1dd72d847e483767d7f335073bbdba071026a",
+  "geometry_dump_sha256": "81d7f299fbcbd42c9372a161c5e67712302e5bf190c7d745a1e35a004405a047",
+  "databases": {
+    "floorplan": {
+      "seed_sha256": "f28380559ba28813cb52d8abd07729e2b494a69ddba28ce0c8019fa0dd7245c2",
+      "jogged_sha256": "7d6ae0beb5306ac33296de41a7a7ba4dd39d4cdaee7b1d0100c0c6254e0ae1bb"
+    },
+    "place": {
+      "seed_sha256": "b6acc41cc65fed3c80262955bf47acf7e7afa0136fda4ea000f420097f635ec8",
+      "jogged_sha256": "e35754a23d1d1909825be78e96f01dd4352f6130036037b6e5ab84169c6fd937"
+    },
+    "postcts": {
+      "seed_sha256": "3232fe1bc1308f9ebf4263fc7ed7b9c837a3353f3f0a7d04acca7e2c35ffe32b",
+      "jogged_sha256": "0c8d20546ec527d281e7d9f49d61494d6edab9d46dd01a75d4f809f5a49412c0"
+    }
+  },
+  "method": "On each historical checkpoint separately, add M6 supply jogs with via5_6 and via6_7, check reachability, then write a new database. Parent tie owed for one separately terminated island per supply."
+}
