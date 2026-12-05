@@ -2,6 +2,7 @@ import copy
 
 import pytest
 
+import compose_drop_guard as CDG
 import rows_qc_residue as R
 
 
@@ -17,8 +18,13 @@ def plan():
 
 def test_apply_and_idempotent():
     p = plan()
+    before = copy.deepcopy(p)
     rep = R.apply(p)
-    assert len(rep) == 4
+    assert len(rep) == 5
+    # every path the row removes is declared, by the gate own rule (CDG literal match)
+    pats = CDG.load_drop_list_lines(rep["intended_drops"])
+    step = CDG.step_drops(before, p)
+    assert len(step) == 9 and all(CDG.intended("DROP", d, pats) for d in step)
     for n in R.SUC:
         t = p["partition_types"][n]
         assert "reset_pin_relay" not in t and list(t["relay_sites"]) == ["u_keep.r[0]"] and t["reset"] == {"inst_taps": [1]}

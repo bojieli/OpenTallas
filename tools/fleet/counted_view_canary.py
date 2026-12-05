@@ -2,18 +2,21 @@
 """counted_view_canary.py (FLOW-OPS-R2 VIEW-CANARY-1123, COORD ruling 11-23 after the qct13 btab/prog loss):
 every counted child view in kit_wave.json dies.<die>.prov_view_sources (job COUNTED / counted true) must exist at a
 staged path: <dir>/<module>{_tt.lib,_ff.lib,.lef} non-empty on at least one live host.  Hourly from cron; posts the
-modules with no live copy to the hub (FLOW-OPS-R2) when the missing set changes, and again every --repost-h hours.
+modules with no live copy to the hub when the missing set changes, and again every --repost-h hours.  The post goes under
+the lane that owns the counted views (--lane, default QC-PUB since 12-05; before that the stood-down FLOW-OPS-R2).
 
-  counted_view_canary.py [--kit-wave FILE] [--hosts h1,h2] [--dies all|d1,d2] [--post] [--state DIR]
+  counted_view_canary.py [--kit-wave FILE] [--hosts h1,h2] [--dies all|d1,d2] [--post] [--lane L] [--state DIR]
 HBM is parked: skipped unless --dies names it.  Read-only on every host."""
 import argparse
 import json
 import os
+import shlex
 import subprocess
 import sys
 import time
 
-HOSTS = ["epyc7", "epyc8", "epyc9", "epyc10", "epyc13", "intel1", "epyc2", "intel2"]
+HOSTS = ["epyc7", "epyc8", "epyc9", "epyc10", "epyc13", "intel2"]   # live hosts only (epyc2 / intel1 terminated 12-05)
+LANE = "QC-PUB"
 HUB = "intel2"
 KW = "/home/ubuntu/coord/autopilot/kit_wave.json"
 SUFFIXES = ("_tt.lib", "_ff.lib", ".lef")
@@ -59,6 +62,11 @@ def probe(host, pairs, timeout=600):
     return got
 
 
+def alert_text(key, lane):
+    return (f"ALERT [VIEW-CANARY -> COORD, {lane}] {len(key)} counted child view(s) have no live copy at any "
+            f"staged path (kits that bind them fail INFRA-VIEW-MISSING): " + ", ".join(key))
+
+
 def load_cfg(path):
     if os.path.exists(path):
         return json.load(open(path))
@@ -73,6 +81,7 @@ def main(argv=None):
     ap.add_argument("--hosts", default=",".join(HOSTS))
     ap.add_argument("--dies", default="qwen_compute,qwen_kvsys,s81,s81_head")
     ap.add_argument("--post", action="store_true")
+    ap.add_argument("--lane", default=LANE, help="lane the alert is posted under and addressed to")
     ap.add_argument("--repost-h", type=float, default=6.0)
     ap.add_argument("--state", default=os.path.expanduser("~/.local/state/counted-view-canary"))
     a = ap.parse_args(argv)
@@ -102,10 +111,9 @@ def main(argv=None):
     due = key and (key != last.get("missing") or time.time() - last.get("posted", 0) > a.repost_h * 3600)
     rec = {"t": stamp, "missing": key, "down": down, "posted": last.get("posted", 0)}
     if a.post and due:
-        txt = (f"ALERT [VIEW-CANARY -> COORD, FLOW-OPS-R2] {len(miss)} counted child view(s) have no live copy at any "
-               f"staged path (kits that bind them fail INFRA-VIEW-MISSING): " + ", ".join(key))
+        txt = alert_text(key, a.lane)
         r = subprocess.run(["ssh", "-o", "ConnectTimeout=20", "-o", "ControlPath=none", "-o", "BatchMode=yes", HUB,
-                            "cd ~/coord && bin/post.sh FLOW-OPS-R2 \"$(cat)\""], input=txt, capture_output=True,
+                            f"cd ~/coord && bin/post.sh {shlex.quote(a.lane)} \"$(cat)\""], input=txt, capture_output=True,
                            text=True, timeout=120)
         if r.returncode == 0:
             rec["posted"] = time.time()

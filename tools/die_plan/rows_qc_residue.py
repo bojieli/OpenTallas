@@ -32,6 +32,9 @@ def drop_phantom(plan, rep):
         for k in seats:
             del t["relay_sites"][k]
         rep[name] = dict(reset_pin_relay_removed=1, relay_sites_removed=len(seats))
+        # P-COMPOSE-DROP-FORM: a script row names its intended drops in the report (QC-PUB 12-05: gate r002r stopped on 9 undeclared drops)
+        rep.setdefault("intended_drops", []).extend(
+            [f"partition_types.{name}.reset_pin_relay", *(f"partition_types.{name}.relay_sites.{k}" for k in seats)])
 
 
 def channel(plan, rep):

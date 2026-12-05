@@ -1,0 +1,341 @@
+{
+ "qkd_hr_cdc_pc": {
+  "source": "stock export_view on sha-verified signed record files (kit views libs/lef); lef+libs identical to the 11-08 export recorded in the die tree",
+  "files": {
+   "qkd_hr_cdc_pc.lef": "b917f366a8c22c51ea0f496bc9947cd49705a0233f221ceaf168617623fade42",
+   "gates.json": "f477b68c7ca903283dc1318ed6f2ed59ca68b64d70a0e8ac3807cde1a5336a8f",
+   "qkd_hr_cdc_pc_tt.lib": "9a4c3b6d7afd3449a363d8931eb2b8d253be6e732417aecde57fcb24a1a053f4",
+   "provenance.json": "8891ecb7b735e7bd7ac9ff2aeb5fd7bc0f3911037ea734371cefe3d2c68d382f",
+   "signoff.json": "424f39791118d2a3cafac16288f276e65f718bc775ff209e58f4eb1d4693d75a",
+   "pins.json": "0b483137bf6912b65b952dc345c6238e929b02aefc2495cfc049d058e860af1c",
+   "qkd_hr_cdc_pc_ff.lib": "4c23f8082d7136e782405b204c4b42e078812af960ad5b132030fabd9d25bdfc",
+   "qkd_hr_cdc_pc.core.json": "12d2f2902c8e33010a653800369820239e5a6fcb06b5810d807b8a9c4af967e7"
+  }
+ },
+ "qkd_hr_core_guard": {
+  "source": "stock export_view on sha-verified signed record files (kit views libs/lef); lef+libs identical to the 11-08 export recorded in the die tree",
+  "files": {
+   "gates.json": "3e2919dad50e1fb8c96617fb94aa7697e8d64bdbbeaad62ffff9e067e635ba3d",
+   "qkd_hr_core_guard_ff.lib": "eba301bb52262ccdbdbe35a9f03bdf0ab819ee463adbaced832faf5cdfc04d40",
+   "provenance.json": "1e66e542f8c8d2299f8d29fe21557fca9b00b90be42b208a7b98f7eb75d69d7d",
+   "qkd_hr_core_guard.lef": "a921e32bc0e23773b0a815e22e75d1aa24f49ce5faf4c663daa98aaed32af5d9",
+   "qkd_hr_core_guard.core.json": "bef978b6403cc7ef13d1b2bc802a87631a09c0d2e00f71399ba61124fa2a5319",
+   "qkd_hr_core_guard_tt.lib": "05d1f1123a80592b28623d8e45f50dd3a00773c8277462a761710b54a37dc591",
+   "signoff.json": "ea11ec6a3f2bc1c9f092cb913e2bbe8132205a0e0a32bc939b153fcec1a3aa5d",
+   "pins.json": "f0c001f3ae9a371fa2f2fd837aed2fe842e400179d7b456f36c28dce038ec92b"
+  }
+ },
+ "qkd_hr_core_queue": {
+  "source": "stock export_view on sha-verified signed record files (kit views libs/lef); lef+libs identical to the 11-08 export recorded in the die tree",
+  "files": {
+   "qkd_hr_core_queue.core.json": "e93df2e17a14f7f40ff215950b6d0e721ae0d81bc7b4a958373d6860b4715a11",
+   "gates.json": "bae32a31e36110a595c4ca71d910b1c9295851c809175bf48fcf92e17fe7a548",
+   "qkd_hr_core_queue_tt.lib": "11d6e4d95ba4d2644259736662b017ea8b89fac9e5299d82ca944f592feaa832",
+   "provenance.json": "7398fbe8befa524577523316c8e62e1a3abc9a9f0f2b1bb3dec6affd20ce0a95",
+   "signoff.json": "b2a3746f66d1f3579a7818ff6404e652e7aabc990c37533a4ab0f74bf08a3a6b",
+   "qkd_hr_core_queue_ff.lib": "2b686b048c2d58f65cb75a0b38a83f013c9c3dd2ce631ae0627a7e92fbf91f9f",
+   "pins.json": "33135e31e384c697570036450316ffecd25c67e45bd070b4e335d21d276c65c5",
+   "qkd_hr_core_queue.lef": "d5f5a29b7c506da39b39683eef0d9faa45788ec7598b3c9910e128ca67dd8fe4"
+  }
+ },
+ "qkd_hr_ingest_eng": {
+  "source": "KV-HR-PROVENANCE 11-24 copy of the registered export (provenance sha match); detail_view re-exported from signed ODB (bf 1) = the bytes bound in kvd23_hr_views_1118",
+  "files": {
+   "qkd_hr_ingest_eng.lef": "60816c48814e97b1883ba3e0c18509722202f46bcc2e9394fe0b89f328725092",
+   "gates.json": "92d9842dfc68b156370e5b9cc0e68e67ab9a77558c2e218cce6c73332ef6382f",
+   "qkd_hr_ingest_eng_tt.lib": "8683a10119cc703a71f5de3736910105174154c7119457b38792634f82ff33f1",
+   "detail_receipt.json": "3bd4305061eff861351f8942a038f56c248560fec75279561321db28f9f2f066",
+   "provenance.json": "f935581bed6a4ca9e18de426eabc8c5160b6ed649d8ec75191f9c48889ccf604",
+   "qkd_hr_ingest_eng_ff.lib": "7a67f490e5873d7df97f396e2689c2ed28904722feaa3472c9dc0b083b34317b",
+   "detail_view.lef": "f3b30b4c6e3cc337a51f269564b811f83b7edece06085db601654532a322f894",
+   "pins.json": "908a36efdb7063a1755eb2b06acf210721b3a1d434fd2699ca40745477d459a2",
+   "qkd_hr_ingest_eng.core.json": "1bbdb591a717107956319dca03951923acf7bd13012c10424564800496a8eefd"
+  }
+ },
+ "qkd_hr_phy_adp": {
+  "source": "stock export_view on signed record files + archived kit views; detail_view re-exported from signed ODB (bf 0)",
+  "files": {
+   "qkd_hr_phy_adp.lef": "3db2addcdba209d048c07749f27c67b0d5866d380eb0e6d88b5ce40383b97b7d",
+   "gates.json": "f7ef2dfa71bcebadb17f04bd6a3f70e082864b5d6e71f37f7fb89b5dbf62aa12",
+   "qkd_hr_phy_adp_ff.lib": "3eb199df3b80885f5a06f7fd6b9635737154ddd114d8e9f3a4b37cccfb85caba",
+   "detail_receipt.json": "8a65d30aae61109f48f087ef6249e9e5fb24afa3051ce79dec166ea1d77d75d9",
+   "provenance.json": "8d7f871265e918019132b0326dcf8ec9c26ffdbca00504d04712928de169488f",
+   "qkd_hr_phy_adp.core.json": "0fd4e5496a9a8434b7a2fdfbf810422cc456dd854ad7f1e684e24ba41c9d33e4",
+   "qkd_hr_phy_adp_tt.lib": "6ab6be09e06d22f2535a1e63f07fa874a50a146e25fd01ceab36f6a5c7fbf654",
+   "signoff.json": "3dccf9dbbca2aed4d30bdf6176f7debf40ea0dadbcf8be3671304379901e5d09",
+   "detail_view.lef": "2eb451ac68c0c930f2f8b2ef310b6d8f24f3e030da5ec04f250e5ea238ad02d7",
+   "pins.json": "8e51a4e0e978fbbaf96a4d303c4150fe4b9e6404ff63bbe5aacb47cfd3ea136f"
+  }
+ },
+ "qkd_hr_core_prompt": {
+  "source": "KV-HR-PROVENANCE 11-24 copy of the registered export (provenance sha match); detail_view re-exported from signed ODB (bf 1) = the bytes bound in kvd23_hr_views_1118",
+  "files": {
+   "qkd_hr_core_prompt_tt.lib": "1c40d7abc1e007705294d1a1644dd648119ac20b329ed4945b97ed3dd59f7973",
+   "gates.json": "732068756eaf2b81a45b4deb29eb178de9e38358a10fd929aca80e54ae8d3a8b",
+   "detail_receipt.json": "d341cc58c766eaa9a971755d8fbc1017b5fc9ce20756202fcef32cb71efedbab",
+   "provenance.json": "b1af1ddaa736702fb33309d34facbb69375e1f65e9100d50e117fbd10b019fbe",
+   "qkd_hr_core_prompt_ff.lib": "aa591786345bf6e8474ff21c11a50d221ba99acd87a71f31cb47d21aa31778ce",
+   "qkd_hr_core_prompt.core.json": "aee960b1e7f9d5b072383b50230ac5df215ca9513c3b89ae75f38ebc2be09ba3",
+   "qkd_hr_core_prompt.lef": "6d94b12e770b2b2da297928d2e9912637a243d53cce293ac1602f7e4854c4875",
+   "detail_view.lef": "2028c943eddb101f4d483e62db9deebaef2cc98b8413f2854913fb401e7914da",
+   "pins.json": "613a7007795aea37c29cf2c64cf8f9fc41ce6c257771974c5fb11345330fe9d1"
+  }
+ },
+ "dsdv_gunit_l2": {
+  "source": "S81 die tree gunit_qualified_restored1117 (11-08 export of the registered signoff; FF corner libs)",
+  "files": {
+   "signoff_archived.json": "15f4e3cf4ace90e8df0ea3440e9569a61d941c0beda32e6f91560fafe7727d21",
+   "gates.json": "dc9d82d1e3b25fc1b0c5f68927f0e315cb4f6ee2eb57d2ad9d175b2b4f039de9",
+   "dsdv_gunit_l2.core.json": "b2356c2a15c22d415822729fcb57dd104303c17e64f6f87b127a77183ea95ee0",
+   "dsdv_gunit_l2.lef": "2cac49497296e6bd3958aa8d57724b2762ae2914965769d8a6f82bf04ac71194",
+   "provenance.json": "6653c036aeb70ed77fdf8d36bed0f5f92307f47153c41133f76164b9f2747d63",
+   "dsdv_gunit_l2_tt.lib": "bab48bd433b5240d3fb1eb30acfa1e381d851834b2fac36011848efbf09220f5",
+   "signoff_rminimal1117.json": "199a48cf9e3aed129f5a7b8bc62b963c6ba9be9cc0d7b87507d8b47bb8f9fb29",
+   "dsdv_gunit_l2_ff.lib": "93033dee2bef417640bbbecda103e0135eb269a184e580381316b5156badb4cc",
+   "pins.json": "3f73e33523813f66645b66a89c6be1c65fca74ba33ae1db6d7a812754efc3e50"
+  }
+ },
+ "dsdv_bksel_q": {
+  "source": "signed export fx6_hei3_1116 view files with regenerated FF ETM",
+  "files": {
+   "dsdv_bksel_q_tt.lib": "a968e2a0ddeb2a7ead703419799dbadcebe01869e60e945ea1d28af4a02990ff",
+   "gates.json": "a46a3c03e34e1937584cfa84fc3da8eb66c8007fd8b8a61595a93aebd336f93a",
+   "dsdv_bksel_q.core.json": "993fd6f2d3f2f14677b2641588eda92d4f57c23de88c5307e9e0eeb36c95b25d",
+   "provenance.json": "81df29e7f31fbbfbc162976c32c8c7ae8fad8f0e9149ec691c2bf5aff4d1db54",
+   "dsdv_bksel_q_ff.lib": "40c0aefb04d5740f4cb3f2e805ebde8f42ac05abb6419173c6916160949feb75",
+   "signoff.json": "3a374028043fd3728b8a24c547f47166811584827191f0238c07baa1d11bc2dc",
+   "dsdv_bksel_q.lef": "11447d06bb79742f78bcf1ecf500c0ab0c3fe63a24fb9a72c72194ae08040772",
+   "pins.json": "b8be7ac51c7110f6659b47bb9731318baf6623968a1136483a9559146f84c0d2"
+  }
+ },
+ "ot_coll_fold_slice": {
+  "source": "origin/main physical/die_plan/qwen_compute/qcviews_1111/views (11-08 export of the registered dir; FF = FF-LIB-REGEN b335c93437b)",
+  "files": {
+   "ot_coll_fold_slice_ff.lib": "7c481c21fb1faa9237c82c25aa916632a67e478568dae990315371816520174b",
+   "ot_coll_fold_slice_tt.lib": "37cfc2b802cce1efb5a7b116f94006b1d0e2075227d49a4da202a94f21e5b3bf",
+   "gates.json": "ad348bfa5161633d9ad8b64038443e20133df7c3599dbbfa97cac00540f8b07f",
+   "SHA256SUMS": "6316af1c84c526874fa11f409be2bcbb6707bb64e688e42b5562c7c99912d212",
+   "provenance.json": "77c6dfb2b092753f17702f865340693392aa6f0fd1025e252f9085b471114cc8",
+   "ot_coll_fold_slice.core.json": "6db02bc079ffdc35e579a2874ad968372771e9a6318016651258d507c0e28a70",
+   "RECORD.txt": "e63c8a361db2120b2084b4f02e57f7cc40a2cc43009891d7e1127d62e535f095",
+   "ot_coll_fold_slice.lef": "6d84231f62ee3a86d02926636d8fd62380e2cda533854224138eedfe9c2c2cee",
+   "pins.json": "6a86ce647a65e66037f3a856223789db6d4bc5bb4533b65dca0387ce28e64002"
+  }
+ },
+ "qfd_dv_s5_red2_leaf": {
+  "source": "origin/main physical/die_plan/qwen_compute/qcviews_1111/views (11-08 export of the registered dir; FF = FF-LIB-REGEN b335c93437b)",
+  "files": {
+   "qfd_dv_s5_red2_leaf.lef": "22f446d2ea27f728084dadd6bc9ff13e6614c7dfb4dd3bf6ec78e56445f62cf0",
+   "gates.json": "e875db2e84f7220032e9dd20966ffc54abfe8d9d09d89e8500615487d7166244",
+   "SHA256SUMS": "cd61f23fd1391e5e5d8163bdc55c87193bf1648d3eda0415e311b0d50aa128f4",
+   "provenance.json": "cf33523f1606cd06d2ac928aec6ac8bb4d419d21546520f22ec29d75a40ee558",
+   "qfd_dv_s5_red2_leaf_ff.lib": "fb6615b173db84c36a28118bc50e90635dbe2dbe8db06c511133fac2db83b8c3",
+   "RECORD.txt": "7cd02489531e8f7a28404cb4bd9f993a4089759ddbd99ca6ea0e8dda281629a9",
+   "qfd_dv_s5_red2_leaf_tt.lib": "bf50c8c621a092cd15340a1340e9bc55fd1903376d027b214f677d6d4af05618",
+   "qfd_dv_s5_red2_leaf.core.json": "cd7d3507314005d94129a9f13daf81fb7f466c76e0df7736cdc7368d47f71e3d",
+   "pins.json": "5b4545d9ead7c1f0c5c99f0791098942a117f4558a5dc2028698ba1116d01e64"
+  }
+ },
+ "qfd_dv_s8x_vmr": {
+  "source": "stock export_view on signed record dfecc3725a27 + origin/main ft_physical_1106/vmr libs (declared-FT, healthy FF); detail_view re-exported from signed ODB",
+  "files": {
+   "qfd_dv_s8x_vmr_tt.lib": "cc723508f80c8f9e91a5378611cb4818afe8e63615147938b1819324577389cb",
+   "qfd_dv_s8x_vmr.lef": "6dd379d21ce4d095f3b08683b4d0124ba1d3fb057d4787fc54daa28196ae270b",
+   "qfd_dv_s8x_vmr_ff.lib": "9c201c26ebc993e394fe4cf42f5e2b2f4a9f68e8b53609fdc984a8ed31724592",
+   "gates.json": "86e6c4c33fdf25a0869c042ad16637df308a72fa8101b508cf9d9cff00fe6bb1",
+   "qfd_dv_s8x_vmr.core.json": "c5bb9582165f7ba1bac53a4e303b409d3f37cde5b661a96d6823dd0e17a0a3e6",
+   "detail_receipt.json": "8f5c2b33eca93318fe3c546656e43f661e9f330acb4363fbf35854ab77ba30a8",
+   "provenance.json": "5d1f9d35507514fcae669e68065d3899b1c70c921107f97f7c4c2f6828755ae4",
+   "signoff.json": "dfecc3725a2770cc1d73326db7034f1fdc3dd0c5df1c36e956e8e46842110093",
+   "detail_view.lef": "7c36c9cdee224c871543e3d346398d22cafcd5f401bfa8dddc9426cbd7bbfd3e",
+   "pins.json": "72a3bbb92567bddd8a8b1e66924a661dd3afe35886fb7acfcc8e76bfc89b4346"
+  }
+ },
+ "qfd_qc_su_lane_w_l0": {
+  "source": "origin/main physical/die_plan/qwen_compute/qcviews_1111/views (11-08 export of the registered dir; FF = FF-LIB-REGEN b335c93437b)",
+  "files": {
+   "gates.json": "6942c313031bf69bf7ad18ca11b7dc1b64877a03bc297efc97e30a93ccc20c52",
+   "qfd_qc_su_lane_w_l0_tt.lib": "a56f64fa5f1b60f745b88cc1573a732becd914750613bd306037b884703d8078",
+   "qfd_qc_su_lane_w_l0_ff.lib": "6fb8d836798908cb7519263efd019ecb33b65856e99d36ad8ae29e9a3084aac3",
+   "SHA256SUMS": "5aa7ee4c9dfbad12ac1a8fde9c96bd1327b5cbfa3053160631889c7a8e556693",
+   "qfd_qc_su_lane_w_l0.core.json": "c6f06af13e1d989921735b139ab5838afecb60207976055ceb2514d99a247739",
+   "provenance.json": "7e93337e7d505b1ab644a0c1f1322aaed7d11f720a48f271d7a5b804f24f1348",
+   "RECORD.txt": "5aa33261c09486dec574e002e6bcdf7a28cc79073598d71075424e27b7624643",
+   "qfd_qc_su_lane_w_l0.lef": "983bf5f4fca32fdd5c82f6cbeaa92eae315ac716edeea42ec710e221315d5419",
+   "pins.json": "265e763311e42a1190669dea9e1fee28f99386d835c39186cd731c9cbcf6d769"
+  }
+ },
+ "qfd_qc_su_lane_w_l2": {
+  "source": "origin/main physical/die_plan/qwen_compute/qcviews_1111/views (11-08 export of the registered dir; FF = FF-LIB-REGEN b335c93437b)",
+  "files": {
+   "gates.json": "d23e6053fd2a3737ec1c256652acaa5b4bb1b10d5aab85b2ffe536eb16d9ec72",
+   "SHA256SUMS": "3763a73935fdbee7e484d095523b79464ae207449310c1b29324256b7e008dad",
+   "provenance.json": "556ec5eabf5b2094934f9adfdf4eaf60e262b3feae9cb9a5f2a419fcd1443850",
+   "qfd_qc_su_lane_w_l2.core.json": "ed6d0b374392e748e3861d77f20c0feff95a79eced02e304d3eb078e33908902",
+   "qfd_qc_su_lane_w_l2_tt.lib": "1ef7dde491dbe1bdf3320c60568f13d5001e089f6c34e4e698b9d7324c9d235e",
+   "RECORD.txt": "1ff97607b77c55e92fad1f758d2994cbd0b1efa0472888e659ee504b310851f6",
+   "qfd_qc_su_lane_w_l2.lef": "11adcb1a40b4b118be0667dd1a76e8ceca0b7fef436ee9419049dd8ecb97c7d6",
+   "qfd_qc_su_lane_w_l2_ff.lib": "eabd7a82a7e35a7067de0eeec8ac50b6f1ba429c5b6e383957766325b638cbe1",
+   "pins.json": "291a8cf5cce5d5c5b3fc634a8bbddfbb8f56b37d4ea4f1c1bbddb696cb9d6cbd"
+  }
+ },
+ "qfd_qc_su_lane_w_l3": {
+  "source": "origin/main physical/die_plan/qwen_compute/qcviews_1111/views (11-08 export of the registered dir; FF = FF-LIB-REGEN b335c93437b)",
+  "files": {
+   "qfd_qc_su_lane_w_l3.lef": "2402a79edcc3eb1efeaaf9f4762a842502d4a9d3f1d2d7956259663a462927cd",
+   "qfd_qc_su_lane_w_l3_tt.lib": "3fa7ef8335580ba4fc8fa52f8547d03680d80c609feb45f1e31c21401aebacab",
+   "gates.json": "b6c05de3f3770c62b5533bdefc9c8e2d80f2091d39ad614bde5cd810952233eb",
+   "qfd_qc_su_lane_w_l3_ff.lib": "2e930ab16cec826b6db8d67053a4a0b6e4006c38220ed128bd668c0738777812",
+   "qfd_qc_su_lane_w_l3.core.json": "512e64482801786d272b597e6f6a5462e1030b7aa954a4b1ce70e8df9ebd631e",
+   "SHA256SUMS": "ba88ae4510fbd0922966f4d669e76d3d10ea6116b3c392153eb924659b3cc729",
+   "provenance.json": "64a5888813fb1209c6ea984d06b7c9fd4f923a4ab277c4d9fb64306b888b88e9",
+   "RECORD.txt": "81e7a6cd03483f3ca9a17a84e48ffe0ea5ae728f1d052f419deed00cd41516ff",
+   "pins.json": "3dbf73f3c633a6bc86aa002a224fc177f57f35e5175a008f3941fb5ba74b6f99"
+  }
+ },
+ "qfd_qc_su_lane_w_l4": {
+  "source": "origin/main physical/die_plan/qwen_compute/qcviews_1111/views (11-08 export of the registered dir; FF = FF-LIB-REGEN b335c93437b)",
+  "files": {
+   "gates.json": "00b2785b8eb57741d02d6ae92b1c79f76da0d54c5c9a44b40405d8c396140fbc",
+   "SHA256SUMS": "fa92596ca7001574d2f2f13ce0af289cca2879b4e7c5a5b07cd340651c7ce76f",
+   "qfd_qc_su_lane_w_l4.core.json": "f7f2bac7ce44cf939c84060773cdc4cf02398cee43506cdd852f007086771904",
+   "provenance.json": "a3e3405ebead7f3f0ff3e13d910a9ca25e2ac809e6e9c89bc7015d1b7745374b",
+   "qfd_qc_su_lane_w_l4.lef": "854ae13110d8ef70eebe7e90c56243f706bf821ecb7db69d1ccd6764b9b91d56",
+   "qfd_qc_su_lane_w_l4_ff.lib": "99d4d141a8acee1f882105f760add7ab249842e73283bd7bcfde1e7c6e2aba0b",
+   "qfd_qc_su_lane_w_l4_tt.lib": "fcb65da699c6cced593ddf0027e906de290f108426cbb643a88fd8d3fe3e0321",
+   "RECORD.txt": "cab54977849aca5d8c6fe0a88788d78b16f0809e4c05515a5b77d30ff100585a",
+   "pins.json": "7be3268d8369d4b45e5a5c515b5d188dac73eee02278f83154cff6ded6c054b7"
+  }
+ },
+ "qfd_qc_su_lane_w_l5": {
+  "source": "origin/main physical/die_plan/qwen_compute/qcviews_1111/views (11-08 export of the registered dir; FF = FF-LIB-REGEN b335c93437b)",
+  "files": {
+   "qfd_qc_su_lane_w_l5_tt.lib": "0362bb61d13f29297d10754e00ac5219258bd3cce31b499cabe161858feb1ca0",
+   "gates.json": "9258bfce3ec4d537a0a5234aae3da44923e26e87ddce42356dccd6c7e81d81a5",
+   "qfd_qc_su_lane_w_l5_ff.lib": "d47a1d94787d1449be0a9abce1d4e49fa8b7a1cf7ea33f59c3be08ef0835fff2",
+   "SHA256SUMS": "d0049a323a5b46afac9f65efa6f1e9e84d3d06841263de6b193fb041f192269d",
+   "qfd_qc_su_lane_w_l5.lef": "a0af9bcaa01fedbee89c8b5481a8c956ad8582ebfdf7b55b073136240270f58c",
+   "provenance.json": "71b687ec2390869bd744baba5573451e74d899f3fb7501553df7b2a87db0a601",
+   "RECORD.txt": "4f3a5bfda3bfdd7cac21568b7eaf38639d547eb8a1ccdbe73d73cb525d5c8dbf",
+   "qfd_qc_su_lane_w_l5.core.json": "4e7942475ba2d2cfe49b927b555e9227d737128a75b240437c47f340b3794bfc",
+   "pins.json": "7be3268d8369d4b45e5a5c515b5d188dac73eee02278f83154cff6ded6c054b7"
+  }
+ },
+ "qfd_qc_su_lane_w_l6": {
+  "source": "origin/main physical/die_plan/qwen_compute/qcviews_1111/views (11-08 export of the registered dir; FF = FF-LIB-REGEN b335c93437b)",
+  "files": {
+   "qfd_qc_su_lane_w_l6_tt.lib": "5714195c356d1db2120248b290061ef224c06965800d2a4738c1054158a31e8f",
+   "gates.json": "4ddc3c4ea6ab8f0681a3e86629be1b09bb248dce4199cc0e7e3b3726f73356e2",
+   "SHA256SUMS": "e18a4b36cebb0e42b68a0fa97a2c62b06a58df2e211bec07767e82f6e834fa8f",
+   "provenance.json": "e3deaea55b86a83d82ce85bbd21b98a0019cd67890dbd9e8b73c771787376b21",
+   "RECORD.txt": "7f772f5f271e16c5dfb7a619bd200a827e0fc17287de9ef9070dd2a276166c0f",
+   "qfd_qc_su_lane_w_l6.lef": "67ac2927be6e67c54bb090d29d564f37e68aabb124667d29c9db3dba0a09dce7",
+   "qfd_qc_su_lane_w_l6_ff.lib": "fa41ae0ee0831b7f7202b8cd0e174f19b51ad01b9706e698f924c67167de9e06",
+   "pins.json": "f1dad8fd10840509bdc384b5c9e7de4a1e4ef7b54035b109040c8bff8b60bf6f",
+   "qfd_qc_su_lane_w_l6.core.json": "e89cae431509a599be71dafd5e4490c8c99e4e811d3582dd72d51d86893bff20"
+  }
+ },
+ "qfd_qc_su_lane_w_l7": {
+  "source": "origin/main physical/die_plan/qwen_compute/qcviews_1111/views (11-08 export of the registered dir; FF = FF-LIB-REGEN b335c93437b)",
+  "files": {
+   "qfd_qc_su_lane_w_l7_ff.lib": "837cd9b290756272ff23391e926cc062a0595ea7488706f85853c32b256e5a90",
+   "gates.json": "c05dbc445571b2216505c39bfa985505bf1c11c02af209a9187c4b5bddd4cf6b",
+   "qfd_qc_su_lane_w_l7.lef": "2f8e5a1a0f30fb061e8b01c1ce7e7066eadfbb24e905d4561de7652afcfa9ea3",
+   "SHA256SUMS": "30363fe49f8f4e7c9d9ab685ea58a30eaa744108549c8ad3f1a8d637def78d41",
+   "provenance.json": "41d887d907ed3f50f6863d450424eeebdc3bcee7e6b1628119fb2b205544ed05",
+   "qfd_qc_su_lane_w_l7.core.json": "aff6be45cec9ff24cb9e0e30adf0feaaadb9f71d117fc735d1807a18f85828b3",
+   "RECORD.txt": "889d941fb81bb1f394e9bfc55f098a1568e3fffd3e5ba10be1feda2211b8eedf",
+   "qfd_qc_su_lane_w_l7_tt.lib": "0f34f4330d5247025ee779990412afc0675ff0d81be356b69346af9b16db9ade",
+   "pins.json": "968d427031fc234958feb56c93dfe9a5d9ae1418e85d32f063bd1b72acc4d157"
+  }
+ },
+ "qfd_tile_nl_a0c": {
+  "source": "original registered kw43-views p1 dir (epyc8 HOST-ARCHIVE-1205/epyc2-lanes), FF lib + provenance from origin/main (FF-LIB-REGEN); detail_view re-exported from signed ODB = identical sha",
+  "files": {
+   "gates.json": "fcdf5dacf62fee43d521d6115773720f9d65e49d348aecea375e8cc94f8d11cb",
+   "qfd_tile_nl_a0c_ff.lib": "61f286a7142013e2bb222332d7a8ed39c283612e512b6ed4b3da19be33745ae5",
+   "detail_receipt.json": "b70a6e0e258070f940822a3a9c101c302a76084daf1067825137991237eaaf4c",
+   "provenance.json": "730d9f6e3056f2edee826070172b2dabde3afd70d5edd73b67f9db7f54977734",
+   "qfd_tile_nl_a0c.core.json": "c1ec4a0bfdd722ac7a8e782e54164bf57238cc31f6db1f4f3e1a8fe3cc1a8497",
+   "qfd_tile_nl_a0c_tt.lib": "5177024ecff63f06ad2620eb0d4419b731a04802c6522aaf2e25a09d1668bfc5",
+   "qfd_tile_nl_a0c.lef": "c324040b27a9452c9467eb6e4aa6a6c9fc6fe65fda74ad8c69e2c22d24b9a954",
+   "detail_view.lef": "f1befcbbb9693ca99e6ec0d371d57ab59d6c854045f17d955b5da5e64cd3dc90",
+   "pins.json": "f71627cbc36e2e417940db0a7e86fb55824f2dbb65c1a17a7e8cfa131cc37c67"
+  }
+ },
+ "qfd_tile_nk_a0c": {
+  "source": "original registered kw43-views p1 dir (epyc8 HOST-ARCHIVE-1205/epyc2-lanes), FF lib + provenance from origin/main (FF-LIB-REGEN); detail_view re-exported from signed ODB = identical sha",
+  "files": {
+   "gates.json": "9d40a97f8050b882412326ca6ad20ad10af42a5d5e907d72e440d16b1673c3af",
+   "qfd_tile_nk_a0c.lef": "103f6e68f7032cd7172d39c298383cf2194ba7a8f85bb842ff072fe88a0cf326",
+   "detail_receipt.json": "64f25be0a56e2b03c02cdc18d5fd5e7c6c95499dc87b8f9062ac4727fe756e77",
+   "provenance.json": "c58aa990b5102ce550b1805877eec0b67ed0a72dd5f087a3fcf056a140b03b08",
+   "qfd_tile_nk_a0c_tt.lib": "fd32d49a8c8883aa8f0e7d62ef928bd1060f767c8ca734504ad624051c292913",
+   "qfd_tile_nk_a0c_ff.lib": "5c67353c5afd15798cf20d5417153c4f55b11b87168b8676af2be79c43410d5a",
+   "detail_view.lef": "53a7be5c8092af03739343314ffdf926487ed25e368472fcf82e006b5ea452a9",
+   "pins.json": "235f7874fd42779693dd16359143e1b94f7c8b647d11f987d2fd269ce38494e3",
+   "qfd_tile_nk_a0c.core.json": "45d8d6e3987167e740a6172dfce035c3b919e56ee35942e8d769ab5f0d1a8b39"
+  }
+ },
+ "sta_cland_w1574_e_s26": {
+  "source": "stock export_view (with landing_evidence) on signed record ce143ee434f2 files; lef/libs identical to qcviews_1111/views_n4",
+  "files": {
+   "sta_cland_w1574_e_s26.lef": "b4dae9422720847c89a2924a99cb74fe3a8521b902bf251868e0db83d43ea9d9",
+   "sta_cland_w1574_e_s26.core.json": "d0a3b0df62f21db530f11bafe928ebfd417663cc1254c5a1b338e14888a17c9b",
+   "gates.json": "7b81a42caf05ef3589bc97b4e2f66f824971c211c330fc029e7b3159aafb131b",
+   "sta_cland_w1574_e_s26_tt.lib": "4ea7d2fdaa1f6c086822f280e1810e96bb8e4c03816d694052fb22ae60b9137c",
+   "provenance.json": "54c348ebe1b42a949bd2c2589af460894b225c2232279cf37c9d62bff90ea010",
+   "signoff.json": "ce143ee434f29c6c8e0c1d4af5185fad1dc294ce019ed75ef6be7a017c22d81b",
+   "pins.json": "45d98df6ef4a22ab8524042f20e3715d120f7ef96223a5a5eff12e89f16d452c",
+   "sta_cland_w1574_e_s26_ff.lib": "cc3d73c7bd57e029856f86d1ca16efc4369ce2e5c65bac3ba735ba8d62c08ade",
+   "landing_evidence/sta_cland_w1574_e_s26.lef": "b4dae9422720847c89a2924a99cb74fe3a8521b902bf251868e0db83d43ea9d9",
+   "landing_evidence/sta_cland_w1574_e_s26_tt.lib": "4ea7d2fdaa1f6c086822f280e1810e96bb8e4c03816d694052fb22ae60b9137c",
+   "landing_evidence/land_slots.json": "1f33aecbaf5ecccceb19673fde90fab87e187f31a1f0103a6afbd91ed7d956d6",
+   "landing_evidence/manifest.json": "52406e0c0b9ce9faf1da598095ec8ff933c370aeafba2d3c143d2189d673dd63",
+   "landing_evidence/provenance.json": "a881e03c79f75886165ebbfef66dde445736dbbe44a48a812525b25b7ba0ec06",
+   "landing_evidence/netlist.v": "1d0f78d940547d4d0074cd94bfbcd513a965e6df40eaaa977aa862e5033e6ee9",
+   "landing_evidence/signoff.json": "ce143ee434f29c6c8e0c1d4af5185fad1dc294ce019ed75ef6be7a017c22d81b",
+   "landing_evidence/face_guard_source.py": "99e438c81bbd099255cc9c85da85879f7e8241699884aaacef68b67b0d93e769",
+   "landing_evidence/face_guard.json": "fd0808266b5d97371ab3efe42aec0b3c3d20f917ef8a065aaebb86f2930b6f89"
+  }
+ },
+ "qfd_dv_s8_station_tail1_h15_n9_s10": {
+  "source": "signed export view/ (11-16 export) with regenerated FF ETM",
+  "files": {
+   "qfd_dv_s8_station_tail1_h15_n9_s10.core.json": "316a29831b53537df6d8e53cf2abb9ac6de728ea3ccf4b2a0e5a7945bb43a2ec",
+   "gates.json": "ff644f147813eb402f3d7b267750b88dd4c6502e085c72d6b8ef36962df47c89",
+   "qfd_dv_s8_station_tail1_h15_n9_s10_tt.lib": "d1c9730f8b83e246205fefad4c2898c517be53563082f94caef65ecc4062e381",
+   "provenance.json": "6479dfe61ae5a58313369b667a556dd951e576f6a44cb9fdc8a1a216221c8846",
+   "qfd_dv_s8_station_tail1_h15_n9_s10_ff.lib": "da931dbc1788c91f9a57a18bae1d64713b06ecc9a7b3ab3c33b5b46e35ca9569",
+   "qfd_dv_s8_station_tail1_h15_n9_s10.lef": "c99e63d758e8a484cfb24d32d683dfb8186cf923c6252333c4104592a6656610",
+   "signoff.json": "8b4755c93e882c82f6c9d26a567db35c02b7c9ed1e013972b8f75733f09349b4",
+   "pins.json": "bb2389982e50728600ac09c4206a065206f8684ca14707c247181e1b9f9200b9"
+  }
+ },
+ "qfd_dv_s8_station_tail1_h16_n9_s10": {
+  "source": "signed export view/ (11-16 export) with regenerated FF ETM",
+  "files": {
+   "qfd_dv_s8_station_tail1_h16_n9_s10.core.json": "ba8d85869ca4b3d82a54ecf8bf391f4989a5c2b6d16ac95a087927fe3f5bebce",
+   "gates.json": "c4577010d26182792338b26d43d848280907309393d5d7060f932c211bb49650",
+   "provenance.json": "133347db02c42e7edcb090b49c3d8d4dfd10a96b028169502197f15f5d311545",
+   "qfd_dv_s8_station_tail1_h16_n9_s10_ff.lib": "03c0aaad22b6b5133fb0448ad72af48eb40169652f15d8069744f14ee903a4f2",
+   "signoff.json": "b443678e85ad63a7d031d3afac480309dc4df2b98f30d2056572173546486e37",
+   "pins.json": "bb2389982e50728600ac09c4206a065206f8684ca14707c247181e1b9f9200b9",
+   "qfd_dv_s8_station_tail1_h16_n9_s10.lef": "84736dd34775e9dd3933a99bc6a1ce696c075587e8f2f6a50dbc2b965634b9eb",
+   "qfd_dv_s8_station_tail1_h16_n9_s10_tt.lib": "ab4998f0ead2da64ae59ed591ef5c1d5c6ab0163c28789d5504e6d6dd6b2d6ec"
+  }
+ },
+ "qfd_dv_s8_station_tail1_h17_n9_s10": {
+  "source": "signed export view/ (11-16 export) with regenerated FF ETM",
+  "files": {
+   "qfd_dv_s8_station_tail1_h17_n9_s10_tt.lib": "fba32ef3dc4b3bd41f9b19ca44dfd58ecec82315f8467cf98d36c262ebf71d0a",
+   "qfd_dv_s8_station_tail1_h17_n9_s10.lef": "e2ed9744d184d8f737ebf5ba8c604915101eb1a038fde653dd53454fce48e0d7",
+   "gates.json": "02d104843829879469d4679e80d3495e40bf00afa74674ee31a00955100d769d",
+   "provenance.json": "34ca9966f5907993598126f7c5973a788dd2d777beb6f81e365c7ce8c89490ec",
+   "signoff.json": "ed8a82dba412be7ab4605bdd1728d911f478233e11c58caf6c0711b7910685b5",
+   "pins.json": "bb2389982e50728600ac09c4206a065206f8684ca14707c247181e1b9f9200b9",
+   "qfd_dv_s8_station_tail1_h17_n9_s10.core.json": "c1bc4836266889fa2f026de69c1f8c72e4ed8c918b40eab28a059ca90f57f4ad",
+   "qfd_dv_s8_station_tail1_h17_n9_s10_ff.lib": "a129f681954e4bc9fae82c1d797ebe031bc8ee66a2f319cb658c5cba43a4a32f"
+  }
+ }
+}

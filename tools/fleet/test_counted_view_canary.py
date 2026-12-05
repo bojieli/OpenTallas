@@ -29,3 +29,9 @@ def test_missing_needs_one_live_copy_of_any_source():
 def test_check_script_requires_all_three_files():
     for s in C.SUFFIXES:
         assert s in C.CHECK
+
+
+def test_alert_goes_to_the_owning_lane_and_hosts_are_live():
+    t = C.alert_text(["qwen_compute/btab"], C.LANE)
+    assert t.startswith("ALERT [VIEW-CANARY -> COORD, QC-PUB] 1 counted child view(s)") and t.endswith("qwen_compute/btab")
+    assert not {"epyc2", "intel1"} & set(C.HOSTS)
