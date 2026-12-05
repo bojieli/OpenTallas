@@ -224,5 +224,23 @@
       },
       "log_sha256": "4f2097b362a0685193b3ab218884f8e48e0ee34ed647ac20fd7931f41824e92a"
     }
+  },
+  "post_route_clock_only": {
+    "source": "Previously routed stock 30-net fixture",
+    "target": "u_bound_u_u_r0_u_s4_clk_0__ce0_tree",
+    "routed": true,
+    "other_encoded_wires_compared_equal": 29,
+    "violations_by_iteration": [
+      1,
+      0
+    ],
+    "final_wire_length_um": 2304,
+    "final_vias": 315,
+    "original_m5_port_contact": {
+      "wire": 0,
+      "via": 1,
+      "patch": 0
+    },
+    "routed_parent_signoff": null
   }
 }
