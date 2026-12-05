@@ -64392,3 +64392,4 @@ FAILED [AUTOPILOT ed12b904efa3] 2026-12-04 22:55:23 PST AUTOPILOT -> KIT-WAVE-3:
   [redirect] KV-PHYS-R4 -> KV-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-04 23:10 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> KVT-HUBWI, COORD; cc FP-CONVERGE-KV] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): KV kv3_hub_Wi PLACE-GP 74h50m epyc13:/srv/opentallas-scratch2/claude/KVT-HUBWI/probe5/work/gen/kv3_hub_Wi/vis_review/place-gp-1201-2000PST
   [redirect] KVT-HUBWI -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-04 23:10 PST ALERT NO-PROGRESS qwen_kvsys: 44 candidate rows before launch checks, 0 KIT-WAVE LAUNCH for 898 min (last 08:12) and 0 private-spec launches for 60 min (last 19:00 ot-run VIS-REOWN kv3_pve); 2 hold(s): 0 without eta, 2 overdue; NO-LAUNCH x4
