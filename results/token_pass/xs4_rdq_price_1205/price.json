@@ -1,0 +1,65 @@
+{
+ "clock_hz": 1200000000.0,
+ "composer": "results/token_pass/tok_s81_1_1028/composer_s11/compose_1u.json",
+ "delta": "XS4_RDQ",
+ "edges_per_field_node": 2,
+ "grade": "MODEL (static count on the committed DAG; RTL: xs4_equiv.sh rdq 21/21, mutrdq fails)",
+ "law": "every critical field op instance + edges (cal2 XG5_X law, fold_cal2.node_delta)",
+ "schema": "opentallas.s81_dv.xs4_rdq_price.v1",
+ "workloads": {
+  "ar": {
+   "T_after": 1411450.6,
+   "T_before": 1410870.6,
+   "by_op": {
+    "attn.a_proj": 40,
+    "attn.idx.q": 8,
+    "attn.wo_a": 40,
+    "attn.wo_b": 40,
+    "attn.wq_b": 40,
+    "eng.dot": 2,
+    "ffn.down": 40,
+    "ffn.experts_gu": 40,
+    "ffn.router": 40
+   },
+   "edges": 580,
+   "field_nodes": 290,
+   "layers": 40,
+   "pct": -0.0411,
+   "per_layer_max": 18,
+   "per_layer_mean": 14.5,
+   "sensitivity_with_wreg_edges": 870,
+   "tok_s_after": 850.15,
+   "tok_s_before": 850.5,
+   "tok_s_delta": -0.349
+  },
+  "mtp": {
+   "T_after": 1824368.8,
+   "T_before": 1823744.8,
+   "by_op": {
+    "accept.seed": 1,
+    "attn.a_proj": 43,
+    "attn.idx.q": 8,
+    "attn.wo_a": 43,
+    "attn.wo_b": 43,
+    "attn.wq_b": 43,
+    "eng.dot": 2,
+    "ffn.down": 40,
+    "ffn.down.r0": 3,
+    "ffn.experts_gu": 40,
+    "ffn.experts_gu.r0": 3,
+    "ffn.router": 43
+   },
+   "edges": 624,
+   "field_nodes": 312,
+   "layers": 40,
+   "pct": -0.0342,
+   "per_accepted_cycles_after": 438655.6,
+   "per_layer_max": 18,
+   "per_layer_mean": 14.5,
+   "sensitivity_with_wreg_edges": 936,
+   "tok_s_after": 2735.66,
+   "tok_s_before": 2736.6,
+   "tok_s_delta": -0.936
+  }
+ }
+}
