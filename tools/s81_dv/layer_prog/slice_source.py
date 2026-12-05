@@ -282,6 +282,7 @@ def resolve(die, slice_inst, source_root=None):
             raise ValueError(f'slice {slice_inst} (bound master chain {chain}, xg {xg}): real gap, the as-built has no '
                              f'definition of {child_master}: {e}') from e
     added = 0
+    added_out = 0
     if streamer == 'ot_s81sl_xs4':
         # capture-stage receipts: XS4 sources whose streamer capture adds exactly ONE edge.
         #   974ec6f3 = the native xs4 (xg5 lineage ab6b3f7b4), capture stage measured.
@@ -308,16 +309,23 @@ def resolve(die, slice_inst, source_root=None):
         # xs4_equiv.sh cases with the one-edge reference (E8 oth-ubuntu-3043416-1795697631).
         #   9af69351 = 560fdc50 plus the opt-in OT_S81SL_XS4_RDQ macro read landing pair (lane DSDV 12-05: +2 OUTPUT
         #     edges when defined, not a capture edge).  Default mode: the same 21 xs4_equiv.sh cases PASS with the
-        #     one-edge reference (epyc7 DSDV/bench2/default).  The receipt stays default-only: RDQ is refused here
-        #     until the x-chain calendar prices its 2 edges.
+        #     one-edge reference (epyc7 DSDV/bench2/default).  With OT_S81SL_XS4_RDQ the same source is main xs with
+        #     every output 3 edges later (xs4_equiv.sh rdq 21/21 against a 3-edge relay, mutrdq caught): the capture
+        #     edge stays 1 and the 2 read-landing edges are returned as streamer_added_output_edges, which the
+        #     calendar consumers add to the common shift D of every x phase of that slice.  RDQ with WREG or a
+        #     mutant stays refused (rdqw is benched but not priced).
         if source_sha in ('560fdc504a2fc14a69fb41523157cabd861a558c5d11e3a6d9d5dfd1c32fd080',
                           '9af69351061670f790651f0bb729a4dea1b71a98641191ef29f3ba29e5dcb5e9'):
             defines = bind_defines() if selected_defines is None else selected_defines
             # An ifdef is active whenever defined, including NAME=0 or a nonnumeric value.
             unsupported = sorted({mode for d in defines for mode in re.findall(
-                r'(?:\b|(?<=-D))OT_S81SL_(?:XS4_WREG|XS4_RDQ|XS(?:4)?_MUT_\w+)\b', d)})
+                r'(?:\b|(?<=-D))OT_S81SL_(?:XS4_WREG|XS(?:4)?_MUT_\w+)\b', d)})
             if unsupported:
                 raise ValueError('default-only XS4 capture-stage receipt excludes ' + ', '.join(unsupported))
+            if any(re.search(r'(?:\b|(?<=-D))OT_S81SL_XS4_RDQ\b', d) for d in defines):
+                if source_sha != '9af69351061670f790651f0bb729a4dea1b71a98641191ef29f3ba29e5dcb5e9':
+                    raise ValueError('OT_S81SL_XS4_RDQ is set but the selected XS4 source has no RDQ stage')
+                added_out = 2
         elif source_sha not in known:
             raise ValueError('changed XS4 source has no matching capture-stage receipt')
         added = 1
@@ -326,7 +334,8 @@ def resolve(die, slice_inst, source_root=None):
                 xg=xg, ring=ring, streamer=streamer, capture=cap,
                 xr=xr, xr_source_path=xr_path, xr_ring_land=xr_ring_land,
                 selected_hb=hb,
-                streamer_added_capture_edges=added, unelaborated_children=unelaborated, source_sha256=sources,
+                streamer_added_capture_edges=added, streamer_added_output_edges=added_out,
+                unelaborated_children=unelaborated, source_sha256=sources,
                 source_root=str(source_root), explicit_source_root=explicit, physical_binding_qualified=False,
                 qualification='SOURCE RESOLUTION ONLY; exact kit/netlist inventory and runtime clocks remain required')
     if selection:
