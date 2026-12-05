@@ -1,0 +1,49 @@
+{
+  "type": "col_h9_r2__t1__clce45cab5__pvb6ec679e",
+  "host": "epyc7",
+  "kit": "/srv/opentallas-scratch2/claude/auto-resign/eco/s81/col_h9_r2__t1__clce45cab5__pvb6ec679e__25c19808/x2",
+  "evidence_directory": "/srv/opentallas-scratch3/claude/CODEX-H/kit",
+  "input_sha256": {
+    "4_cts_pre_tt.odb": "8e4855a4656da9ba232da265c6c13a604c5ccc7b5595fd6359aced748644586b",
+    "setRC_rcx.tcl": "365a649fc66d3e08ee9a1055b49946d2c38758a7cc83837a7f908bb580946329",
+    "config.mk": "838d3488ee3a7cba418fff85690c1365e99bb0655e071acbcaa9ef3c6342f360",
+    "pair_skew.tcl": "fa7ed8c8ffc500f084c84455cc06d4157b64d4f4b87dff681f57cf536041399e",
+    "signoff/ff/sdcdir/core_taps_ff.sdc": "65ba10d8ba21c07b56bb5afe701edbdf0ecd6b303e45ddc11dcc8ba7fa5c7775",
+    "signoff/ff/session.tcl": "6f4893210e0ada54961ac9367d885719da7c809b07829521d67a2e7b35c93808",
+    "signoff/ff/sdcdir/golden.sdc": "654189d89e78e3928ca8325e9cf811b66879503829d1ed60b5ca343c144c1e4b",
+    "signoff/tt/session.tcl": "5351e4e93ded2c35429b6bb386e4f67a82c9f2b5038a8267bfc8a1062d4e236e",
+    "signoff/tt/sdcdir/golden.sdc": "654189d89e78e3928ca8325e9cf811b66879503829d1ed60b5ca343c144c1e4b"
+  },
+  "docker_image_id": "sha256:16470cea1d346bfa245e402108995a4f04a1e54fe7c7bb7441774d7f6a2ece29",
+  "measurement": "OpenSTA, related hold path, CTS database with placement-estimated RC in both arms. One sink on one member of the 19-type census. No routed ECO sign-off.",
+  "results": {
+    "ff": {
+      "before": {
+        "capture_late_ps": 348.1219479350983,
+        "credited_hold_pair_skew_ps": 428.03729137508293,
+        "verify_residual_ps": 4.336808729021868e-06,
+        "log_sha256": "6071342f5ec29b3a3c464da2e50c0c07ae0bb7df05fb6f01ba8081c11793684d"
+      },
+      "advance": {
+        "capture_late_ps": 332.85960099327383,
+        "credited_hold_pair_skew_ps": 412.7749270860237,
+        "verify_residual_ps": 1.3010426073378767e-05,
+        "log_sha256": "9a1a8115652ed28c2dfa7e1f9708723c8d8069b76679d58277976df117699664"
+      }
+    },
+    "tt": {
+      "before": {
+        "capture_late_ps": 447.1456815924313,
+        "credited_hold_pair_skew_ps": 524.2243826530935,
+        "verify_residual_ps": -1.2143064395786496e-05,
+        "log_sha256": "25e32fae64e1759dddb4e6b4ceadda73a268775ecbba72d808d2843bce504e62"
+      },
+      "advance": {
+        "capture_late_ps": 426.6239583827769,
+        "credited_hold_pair_skew_ps": 503.7026351573104,
+        "verify_residual_ps": 0.0,
+        "log_sha256": "b5980f44b54a5a25d244d7fe783485c1bddb16b65ca23acf8f18704ad725798f"
+      }
+    }
+  }
+}
