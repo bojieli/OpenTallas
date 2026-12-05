@@ -63820,3 +63820,127 @@ FAILED [AUTOPILOT 30d091a6c420] 2026-12-04 20:31:23 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-04 21:03 PST KIT-WAVE [qwen_compute] -> QC die owner (QC-INT-R3): 1 event(s): cbn_q11__cl49ae4555 AUTO-GEOM PASS GEOM-ADVISORY aspect,channel_h,channel_v,clock_on_macro,clock_tap_sinks,col_v,partial_face,pin_reg_max,pin_reg_p90,r2r,r2r_count,relay_collapse: OWNER 11-03 targets-not-gates (only sign-off blocks; COORD 09:0x geom advisory) -> enqueued (epyc10:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002o_1204/items/cbn_q11__cl49ae4555/attempt_2/gen/cbn_q11__cl49ae4555)
 - 2026-12-04 21:02 PST DESIGN [KV-GRID -> COORD, KV-DIEPLAN, REP-KV2, KV-EVEN] stage 2 control-plane census (bind remainder, 963 instances, measured with the generator parsers): the landing start/ready control CROSSES the W and E strips. With ft6_i (hard macro + its 14 control instances) in the W strip and everything else (i_ectl tN/eN, ft0/2/5, origin, collect tree, tstart_o) in the E strip, nets that cross: cland_start (E->W, 1 net, origin output to the ft6 reader-start chain), cland_reader_start_ft6_i_1 (W->E tap, feeds the eN reader chain), landing_ready_ft6_i and landing_fault_ft6_i (W->E into the collect tree behind cland_up_ready/fault), plus the reset roots rr_t* (5 uses) and rst_rl_* (E->W; replaceable by a local relay from the strip rel_i like the columns). The column tiles have NO feed-through for these 4 control bits, so an exact W/E split needs one of: (A) add a 4-bit control feed-through (2 E->W: cland_start + epoch/spare, 2-3 W->E: ready, fault, start tap) to all four column generators (gen_hgcol.py THRU list is generic; pins/slots shift so o/ea/ec routes redo: o took 13 min, ea/ec are not DRC 0 anyway); each column adds one rank so ft6 reader-start sees cland_start 4 cycles late -> shorten the ft6 reader-start relay chain 5 -> 1 to keep count alignment (needs the die latency table check by KV-DIEPLAN); (B) give the W strip its own cland_start origin (second ot_dp_landing_origin_s fed by a second type port) and split the up_ready/fault collect into two type outputs: changes the type interface and neighbour lanes (fits the die replan, which already regenerates lanes); (C) put the ft6_i landing macro in the E strip as well and carry ft6 through the columns W->E first: not possible, ft6 enters at the W face. Recommendation: (A) if the column tiles are regenerated anyway; (B) if the replan lane can add two ports per hgi. I have NOT built the W strip: an exact W/E split with a real control design depends on this choice. Need COORD/KV-DIEPLAN decision A or B.
 - 2026-12-04 21:05 PST STATE ADMIT-TUNE-1 HOURLY kill report (earlyoom openroad/all, plan-guard SIGKILLs, median victim RSS):  intel1=0/0 guard=0 medRSS_GB=0; intel2=0/0 guard=0 medRSS_GB=0; epyc2=0/0 guard=0 medRSS_GB=0; epyc7=0/0 guard=0 medRSS_GB=0; epyc8=0/0 guard=0 medRSS_GB=0; epyc9=0/0 guard=0 medRSS_GB=0; epyc10=0/0 guard=0 medRSS_GB=0; TOTAL earlyoom=0 guard=0
+# NETCENSUS-ALL static census of register insertion (tools/netpipe) and congestion/DRC tools on the 462 unclosed non-HBM types
+Lane NETCENSUS-ALL, 2026-12-04 21:04 PST. Rows: ~/coord/lanes/CLASS-OWNERS.tsv (HBM 105 parked, not censused): S81 354, KV 83, QC 24, HEAD 1 = 462. TSV: ~/coord/lanes/NETCENSUS.tsv. No builds, no CTS/route, inserter-only runs through ot-run (unpinned per type to the host that holds its database), outputs under <scratch2>/NETCENSUS/out/<type>/ on each host.
+## Method and PREDICTED vs MEASURED
+- MEASURED: failing setup slack comes from the CLASS-OWNERS record (cause_full / measured_progress; worst TT setup or cts_setup below -42 ps) and, for iter runs, from the type's own CTS/GRT/final database (column meas_frame_wns / meas_frame_nfail, re-timed by netpipe in its report frame).
+- PREDICTED: tools/netpipe main a5eb1499f4c run on the type's newest placed database (3_place.odb), mode iter (NP_REPORT = the type's CTS/GRT/final DB) when such a DB exists, else mode post. Output = flops the tool would insert, added area, placed-frame WNS/failing endpoints before/after (placed frame, ideal clocks, placement RC). Placed-frame and measured CTS/GRT frame differ (clock latency, routing RC, latch-start paths), so predicted after-WNS is indicative, not a sign-off claim. Nothing was routed; no equivalence proof.
+- Candidate set for the tool run = types with a measured setup number below -42 ps AND a placed database on the fleet. Types failing only on DRC/congestion/hold/defect or with no failing number were not run (the tool has nothing to cut) and are classified from the record.
+- Databases: scanned every fleet host (epyc2/7/8/9/10/13, intel1) for 3_place/4_1_cts/4_cts/5_1_grt.odb and matched by exact type name; 344 of 462 types have a placed DB.
+- Categories: ADDRESSABLE-PREDICTED = tool inserts flops and predicted placed-frame WNS >= -42 ps; PARTIAL-PREDICTED = inserts flops, still < -42 ps (residue listed: LATCH-START/LATCH-END/LOOP/PORT-IN/CLK-LATENCY are not cuttable); TOOL-NO-CUT = tool ran, 0 flops (nothing cuttable or placed frame passes); TOOL-ERROR/NOT-FINISHED = see note; SETUP-FAIL-NO-DATABASE = setup failing, no database; CANNOT-* = failure class the tool does not address.
+## Aggregate by die x category (types)
+| category | S81 | KV | QC | HEAD | total |
+|---|---|---|---|---|---|
+| ADDRESSABLE-PREDICTED | 5 | 0 | 1 | 0 | 6 |
+| PARTIAL-PREDICTED | 18 | 32 | 0 | 0 | 50 |
+| TOOL-NO-CUT | 16 | 0 | 3 | 0 | 19 |
+| TOOL-ERROR | 3 | 0 | 1 | 0 | 4 |
+| NOT-FINISHED | 10 | 6 | 0 | 0 | 16 |
+| SETUP-FAIL-NO-DATABASE | 17 | 4 | 0 | 0 | 21 |
+| CANNOT-CONGESTION | 13 | 4 | 2 | 1 | 20 |
+| CANNOT-DRC | 49 | 2 | 1 | 0 | 52 |
+| CANNOT-HOLD | 12 | 0 | 1 | 0 | 13 |
+| CANNOT-FUNCTIONAL-DEFECT | 9 | 1 | 1 | 0 | 11 |
+| SETUP-CLASS-NO-MEASURED-FAIL | 9 | 7 | 3 | 0 | 19 |
+| NO-FAILING-MEASUREMENT | 193 | 27 | 11 | 0 | 231 |
+| TOTAL | 354 | 83 | 24 | 1 | 462 |
+## Tool-run types: flops, area, predicted gain (PREDICTED) vs measured failing slack (MEASURED)
+| die | tool-run types | could address (flops>0) | predicted closed (>= -42) | flops (sum) | area um2 (sum) | median measured WNS ps | median pred WNS before -> after ps | endpoints<-42 before -> after (sum) |
+|---|---|---|---|---|---|---|---|---|
+| S81 | 39 | 23 | 5 | 114208 | 41255 | -148.7 | -214.2 -> -214.2 | 18858 -> 10136 |
+| KV | 32 | 32 | 0 | 112821 | 41968 | -196.8 | -272.8 -> -240.2 | 45003 -> 31519 |
+| QC | 4 | 1 | 1 | 515 | 182 | -96.5 | -60.5 -> -60.5 | 4962 -> 4962 |
+| ALL | 75 | 56 | 6 | 227544 | 83405 | -157.2 | -228.1 -> -214.2 | 68823 -> 46617 |
+## By CLASS-OWNERS class (die, class: types, tool-run, could-address, predicted-closed, cannot-address)
+| die | class | types | tool-run | flops>0 | predicted closed | CANNOT (congestion/DRC/hold/defect) | setup fail no DB | no failing measurement / other |
+|---|---|---|---|---|---|---|---|---|
+| HEAD | HEAD-EAST-SPLIT | 1 | 0 | 0 | 0 | 1 | 0 | 0 |
+| KV | WAITS-FAMILY-ROUTE | 75 | 37 | 31 | 0 | 5 | 4 | 29 |
+| KV | UNCENSUSED/STOPPED | 2 | 0 | 0 | 0 | 0 | 0 | 2 |
+| KV | KV-SYSC-ABI-CALENDAR | 1 | 0 | 0 | 0 | 1 | 0 | 0 |
+| KV | KV-K2-ROUTABILITY | 1 | 0 | 0 | 0 | 0 | 0 | 1 |
+| KV | UNCENSUSED/DRC | 1 | 0 | 0 | 0 | 1 | 0 | 0 |
+| KV | UNCENSUSED/UNKNOWN | 1 | 0 | 0 | 0 | 0 | 0 | 1 |
+| KV | UNCENSUSED/STAGE-FAIL | 1 | 1 | 1 | 0 | 0 | 0 | 0 |
+| KV | UNCENSUSED/ROUTE-NOT-LAUNCHED | 1 | 0 | 0 | 0 | 0 | 0 | 1 |
+| QC | QC-PG-UNPOWERED | 12 | 3 | 0 | 0 | 3 | 0 | 6 |
+| QC | QC-SL-NEARMISS | 3 | 2 | 1 | 1 | 1 | 0 | 0 |
+| QC | QC-SU_C-SEAT | 3 | 0 | 0 | 0 | 0 | 0 | 3 |
+| QC | QC-GLUE-PERIOD | 1 | 0 | 0 | 0 | 0 | 0 | 1 |
+| QC | QC-SL-ST_A-CORNER | 1 | 0 | 0 | 0 | 0 | 0 | 1 |
+| QC | QC-SL-STATION-STRIP | 1 | 0 | 0 | 0 | 0 | 0 | 1 |
+| QC | QC-SL-FE-KNEE-CONG | 1 | 0 | 0 | 0 | 0 | 0 | 1 |
+| QC | QC-COLL-STRUCT | 1 | 0 | 0 | 0 | 1 | 0 | 0 |
+| QC | QC-SLECTL-HC-STATION | 1 | 0 | 0 | 0 | 0 | 0 | 1 |
+| S81 | WAITS-FAMILY-ROUTE | 54 | 5 | 0 | 0 | 40 | 1 | 8 |
+| S81 | UNCENSUSED/STOPPED | 48 | 0 | 0 | 0 | 0 | 1 | 47 |
+| S81 | UNCENSUSED/RUNNING | 46 | 4 | 0 | 0 | 0 | 0 | 42 |
+| S81 | S81-LEAF-INHERENT-HICHAIN | 29 | 7 | 6 | 2 | 9 | 0 | 13 |
+| S81 | S81-LEAF-WAITS-REP | 28 | 12 | 7 | 3 | 8 | 0 | 8 |
+| S81 | UNCENSUSED/DRC | 21 | 0 | 0 | 0 | 21 | 0 | 0 |
+| S81 | UNCENSUSED/STAGE-FAIL | 18 | 0 | 0 | 0 | 0 | 0 | 18 |
+| S81 | UNCENSUSED/HELD | 18 | 0 | 0 | 0 | 0 | 0 | 18 |
+| S81 | S81-SVC-REACH | 16 | 8 | 1 | 0 | 0 | 7 | 1 |
+| S81 | UNCENSUSED/NEVER-LAUNCHED | 13 | 0 | 0 | 0 | 0 | 0 | 13 |
+| S81 | UNCENSUSED/NOT-LAUNCHED | 12 | 0 | 0 | 0 | 0 | 0 | 12 |
+| S81 | S81-DSDV-D1-XSRAM | 7 | 3 | 2 | 0 | 0 | 2 | 2 |
+| S81 | UNCENSUSED/SETUP | 6 | 4 | 1 | 0 | 0 | 0 | 2 |
+| S81 | S81-C5-LPL-LANDING | 3 | 2 | 1 | 0 | 0 | 0 | 1 |
+| S81 | S81-C-LNLAND-CKPIN | 3 | 1 | 0 | 0 | 0 | 1 | 1 |
+| S81 | S81-DSDV-D3-XFIN-OUTREG | 3 | 0 | 0 | 0 | 0 | 1 | 2 |
+| S81 | UNCENSUSED/ROUTE-NOT-LAUNCHED | 3 | 0 | 0 | 0 | 0 | 0 | 3 |
+| S81 | S81-D-SVC-MACRONAME | 3 | 0 | 0 | 0 | 0 | 0 | 3 |
+| S81 | S81-C6-CHN-BOUNDARY | 2 | 1 | 1 | 0 | 1 | 0 | 0 |
+| S81 | S81-LEAF-REP | 2 | 0 | 0 | 0 | 0 | 0 | 2 |
+| S81 | UNCENSUSED/QUEUED | 2 | 0 | 0 | 0 | 0 | 0 | 2 |
+| S81 | S81-H-SERDES-CONG | 2 | 2 | 2 | 0 | 0 | 0 | 0 |
+| S81 | S81-DSDV-D2-RINGSTOP | 2 | 0 | 0 | 0 | 0 | 1 | 1 |
+| S81 | S81-DSDV-D5-OLD-XG | 2 | 0 | 0 | 0 | 0 | 1 | 1 |
+| S81 | S81-COL-ONEBUILD-PREP | 1 | 0 | 0 | 0 | 1 | 0 | 0 |
+| S81 | UNCENSUSED/HOLD | 1 | 0 | 0 | 0 | 1 | 0 | 0 |
+| S81 | S81-DSDV-D7-LEPRX | 1 | 0 | 0 | 0 | 0 | 0 | 1 |
+| S81 | S81-H-ENG-CONG | 1 | 0 | 0 | 0 | 1 | 0 | 0 |
+| S81 | S81-LEAF-RINGHOP-HOLDPAD | 1 | 0 | 0 | 0 | 0 | 0 | 1 |
+| S81 | S81-H-BKSEL-CONG | 1 | 0 | 0 | 0 | 0 | 1 | 0 |
+| S81 | S81-LEAF-FEEDTHRU-CONG | 1 | 1 | 1 | 0 | 0 | 0 | 0 |
+| S81 | S81-C8-GUNIT | 1 | 1 | 0 | 0 | 0 | 0 | 0 |
+| S81 | UNCENSUSED/OVERFLOW | 1 | 1 | 1 | 0 | 0 | 0 | 0 |
+| S81 | S81-DSDV-D4-LANDSEAT | 1 | 0 | 0 | 0 | 0 | 1 | 0 |
+| S81 | S81-DSDV-RINGSTOP-FENCE | 1 | 0 | 0 | 0 | 1 | 0 | 0 |
+## Predicted-closed types (flops>0, placed-frame WNS after >= -42 ps)
+| die | type | measured setup WNS | measured-frame WNS (re-timed) | pred WNS before -> after | flops | area um2 |
+|---|---|---|---|---|---|---|
+| S81 | ot_s81sl_leaf__t31 | -92.0 | -103.6 | -22.8 -> -23.3 | 1214 | 424.876 |
+| S81 | ot_s81sl_leaf__t26 | -84.8 | -162.4 | 34.0 -> 33.0 | 128 | 44.79 |
+| S81 | ot_s81sl_leaf__t10 | -140.0 | -98.5 | -109.4 -> -24.8 | 257 | 89.929 |
+| S81 | ot_s81sl_leaf__t50 | -167.3 | -71.3 | 47.2 -> 45.2 | 684 | 239.535 |
+| S81 | ot_s81sl_leaf__t36 | -267.5 | -240.8 | -195.0 -> -22.0 | 1 | 0.35 |
+| QC | slw_su_l1__clcc9d0155 | -55.4 | -120.0 | 16.6 -> 16.6 | 515 | 181.973 |
+Full per-type table (all 462 rows, incl. residue classes and notes): ~/coord/lanes/NETCENSUS.tsv
+## Not finished / errors (tool runs still going or failed)
+- S81 col_h9_r1__t1__cl49d7a23e__pv36da905c NOT-FINISHED: large post-mode solve still running at census cut-off (epyc9:/srv/opentallas-scratch2/NETCENSUS/out/col_h9_r1__t1__cl49d7a23e__pv36da905c/iter)
+- S81 gunit__t1 TOOL-ERROR: ame "NULL" netpipe: OpenROAD failed rc=1 (see /srv/opentallas-scratch2/NETCENSUS/out/gunit__t1/iter/loop.log)  (epyc9:/srv/opentallas-scratch2/NETCENSUS/out/gunit__t1/iter)
+- S81 ot_s81sl_leaf__t57 TOOL-ERROR: /kw43-wave-1109n/runs/s81/kit-wave/s81/18a2688b741/items/ot_s81sl_leaf__t57/gen/ot_s81sl_leaf__t57/config.mk'  (epyc2:/srv/opentallas-scratch2/NETCENSUS/out/ot_s81sl_leaf__t57/post)
+- S81 dsdv_slice_c1x_C__t5 TOOL-ERROR: large post-mode solve still running at census cut-off (epyc2:/srv/opentallas-scratch2/NETCENSUS/out/dsdv_slice_c1x_C__t5/post)
+- S81 svc_hi_dsdv_svc_rs__t6_rs NOT-FINISHED: large post-mode solve still running at census cut-off (epyc8:/srv/opentallas-scratch2/NETCENSUS/out/svc_hi_dsdv_svc_rs__t6_rs/post)
+- S81 svc_hi_dsdv_svc_rs__t2 NOT-FINISHED: large post-mode solve still running at census cut-off (epyc8:/srv/opentallas-scratch2/NETCENSUS/out/svc_hi_dsdv_svc_rs__t2/post)
+- S81 svc_hi_dsdv_svc_rs__t2_att NOT-FINISHED: large post-mode solve still running at census cut-off (epyc8:/srv/opentallas-scratch2/NETCENSUS/out/svc_hi_dsdv_svc_rs__t2_att/post)
+- S81 svc_hi_dsdv_svc_rs__t4_att NOT-FINISHED: large post-mode solve still running at census cut-off (epyc9:/srv/opentallas-scratch2/NETCENSUS/out/svc_hi_dsdv_svc_rs__t4_att/post)
+- S81 svc_lo_dsdv_svc_rs__t6 NOT-FINISHED: large post-mode solve still running at census cut-off (epyc10:/srv/opentallas-scratch2/NETCENSUS/out/svc_lo_dsdv_svc_rs__t6/post)
+- S81 svc_lo_dsdv_svc_rs__t4 NOT-FINISHED: large post-mode solve still running at census cut-off (epyc10:/srv/opentallas-scratch2/NETCENSUS/out/svc_lo_dsdv_svc_rs__t4/post)
+- S81 svc_lo_dsdv_svc_rs_w__t1 NOT-FINISHED: large post-mode solve still running at census cut-off (epyc8:/srv/opentallas-scratch2/NETCENSUS/out/svc_lo_dsdv_svc_rs_w__t1/post)
+- S81 svc_lo_dsdv_svc_rs__t3 NOT-FINISHED: large post-mode solve still running at census cut-off (epyc10:/srv/opentallas-scratch2/NETCENSUS/out/svc_lo_dsdv_svc_rs__t3/post)
+- S81 svc_lo_dsdv_svc_rs__t5 NOT-FINISHED: large post-mode solve still running at census cut-off (epyc10:/srv/opentallas-scratch2/NETCENSUS/out/svc_lo_dsdv_svc_rs__t5/post)
+- QC cbn_q11__cl49ae4555 TOOL-ERROR: v/opentallas-scratch3/claude/ot-jobs/cbn_q11__cl49ae4555-route-dear-crayfish-2242556-1796388116/work, found 0  (epyc2:/srv/opentallas-scratch3/NETCENSUS/out/cbn_q11__cl49ae4555/iter)
+- KV kv3_hub_Wi NOT-FINISHED: large post-mode solve still running at census cut-off (epyc13:/srv/opentallas-scratch2/NETCENSUS/out/kv3_hub_Wi/iter)
+- KV kv3_pc_v1__cl23f6a148 NOT-FINISHED: large post-mode solve still running at census cut-off (epyc10:/srv/opentallas-scratch2/NETCENSUS/out/kv3_pc_v1__cl23f6a148/post)
+- KV kv3_pc_v1__cl4ea58a5c__r8c9cba7ae NOT-FINISHED: large post-mode solve still running at census cut-off (epyc13:/srv/opentallas-scratch2/NETCENSUS/out/kv3_pc_v1__cl4ea58a5c__r8c9cba7ae/post)
+- KV kv3_pc_v1__cl7f648944__r817e6c402 NOT-FINISHED: large post-mode solve still running at census cut-off (epyc9:/srv/opentallas-scratch2/NETCENSUS/out/kv3_pc_v1__cl7f648944__r817e6c402/post)
+- KV kv3_pc_v1__cl7f648944__r8c6505067 NOT-FINISHED: large post-mode solve still running at census cut-off (epyc10:/srv/opentallas-scratch2/NETCENSUS/out/kv3_pc_v1__cl7f648944__r8c6505067/post)
+- KV kv3_pc_v1__cl4ea58a5c__r8afe1e027 NOT-FINISHED: large post-mode solve still running at census cut-off (intel1:/srv/opentallas-scratch2/NETCENSUS/out/kv3_pc_v1__cl4ea58a5c__r8afe1e027/post)
+## Caveats
+- Predicted after-WNS is the inserter-only placed frame; AUTOLOOP/NETPIPE's own keep-only-on-gain accept test (CTS/GRT re-time) was NOT run here, so rows where after < before (e.g. kv3_hgi_v4, kv3_hg, kv3_pc__cl254f2e73__r8b421e514) would be rejected by the real loop, not applied.
+- Measured-frame numbers (meas_frame_wns) come from netpipe re-timing the type's own CTS/GRT/final DB; placed-frame ideal-clock numbers hide latch-start and clock-latency failures, so PARTIAL/TOOL-NO-CUT types with residue LATCH-START/CLK-LATENCY need clock or latch fixes, not registers.
+- CANNOT-* classes (congestion, DRC incl. DRT stall, hold, known defect / PG omission) have no register-insertion lever; PHYSLOOP/AUTOLOOP congestion and DRC-abort/residual tools were not run (they need a live route session); their prior verdicts: cong loop STUCK (overflow 1585 not reduced), DRC-abort full-DB arms CLEAN on cbf_q00__cl870de686 (router and keepout arms).
+- NO-FAILING-MEASUREMENT = type not launched, held, running, stopped or stage-failed with no setup number below -42 ps: tool has nothing to address yet; re-census after those builds report.
+- 2026-12-04 21:05 PST HOST-REPORT 2026-12-04 21:05 | tolera L29.10/112 units0 free253G | key-ca L71.80/112 units17 free392G | dear-c L38.12/128 units6 free136G | loved- L27.75/96 units12 free759G | outgoi L77.52/96 units24 free653G | renewe L62.24/96 units17 free492G | civil- L71.42/96 units30 free811G | mighty L59.21/96 units18 free102G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
