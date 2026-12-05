@@ -1,0 +1,14 @@
+{
+ "wns": -407.81,
+ "start": "u_bound.u_lpad_nb_i00.r[1][206]$_DFF_P_",
+ "end": "u_bound.u_lpad_nb_i00.r[2][206]$_DFF_P_",
+ "hop_um": 187.1,
+ "path_um": 1635.6,
+ "span_um": 474.8,
+ "stages": 18,
+ "recovery_wns": 572.59,
+ "recovery_start": "u_bound.u_rrl_614/q$_DFF_P_",
+ "recovery_end": "u_bound.u_bin_nb_i00/eq$_DFF_PN0_",
+ "stop_ps": -300.0,
+ "stopped": true
+}
