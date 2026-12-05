@@ -1,0 +1,13 @@
+{
+  "seed_5_2_route_json_drc_errors": 0,
+  "fresh_6_final_odb_standalone_markers": 1656,
+  "marker_types": {
+    "Lef58EolKeepOut": 921,
+    "Corner Spacing": 298,
+    "Metal Spacing": 201,
+    "Lef58SpacingEndOfLine": 163,
+    "Min Width": 73
+  },
+  "report_sha256": "cf5ca8860f98b9f76d46aec6204cccd4d5e5419142788dbe7833615daf19962c",
+  "seed_6_final_odb_sha256": "441d6564c8938e4e515205b30b220d4ff679ae1ff12617d4b9c8eb78c5e8ab3f"
+}
