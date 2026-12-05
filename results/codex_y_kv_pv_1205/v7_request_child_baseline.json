@@ -66,7 +66,15 @@
     }
   },
   "leaf_note": "Whole-child BEOL deck; the stock macro-window checker returned ERROR because this leaf has no hard-core windows. No merged parent verdict.",
-  "pin_audit": null,
+  "pin_audit": {
+    "verdict": "PASS",
+    "pins": 243,
+    "ok": 243,
+    "missing_n": 0,
+    "wrong_layer_n": 0,
+    "wrong_place_n": 0,
+    "extra_n": 0
+  },
   "pins": 243,
   "parent_static_placement": [
     {
@@ -152,5 +160,34 @@
     "ot_dp_clk_landing_ca.sv": "2f75730508191a85c0de84d95b2fed7e5baed480a949acafbc866eecef4571e5",
     "ot_meso_fifo.sv": "9f95f9f485ee832f36f2c51b643bed86a575682c4b03d43e1d249d085c0099d4"
   },
-  "signoff_status": "Extracted FF hold fails. Stock repair excluded all 115 output endpoints; independent nonport repair started with original TT/FF SDC."
+  "signoff_status": "Extracted FF hold fails. Stock repair excluded all 115 output endpoints; independent nonport repair started with original TT/FF SDC.",
+  "canonical_signoff": {
+    "profile": "minimal",
+    "legacy_verdict": "LOCAL_PASS_NEEDS_PARENT",
+    "verdict": "SIGNED",
+    "meets_owner_ff_hold": false,
+    "clock_pin_cap": "nominal-r708",
+    "corners": {
+      "tt": {
+        "std_wns_max": 93.97,
+        "std_wns_min": -16.18,
+        "sdc_wns_max": 93.97,
+        "sdc_wns_min": -21.29
+      },
+      "ff": {
+        "std_wns_max": 189.32,
+        "std_wns_min": -29.34,
+        "sdc_wns_max": 189.32,
+        "sdc_wns_min": -16.19
+      }
+    },
+    "ff_violating_startpoints": {
+      "rst_xn[0]": 8,
+      "rst_n": 10,
+      "rst_xn[2]": 5,
+      "rst_xn[4]": 1
+    },
+    "ff_violating_endpoints": 24
+  },
+  "next_run": "All-path physical hold repair at 40 ps in addition to the output-inclusive arm. Canonical signoff also found 24 reset-input-to-register violations."
 }
