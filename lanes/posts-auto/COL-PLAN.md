@@ -6,3 +6,4 @@
 - 2026-12-05 13:54 PST DONE [COL-PLAN] ot-push-main otpush-outgoing-giraffe-1920945 on outgoing-giraffe: rc=0 after 0 s, ended 21:54:50, log none, cmd: ot-push-main --help
 - 2026-12-05 13:56 PST DONE [COL-PLAN] ot-push-main otpush-outgoing-giraffe-1938859 on outgoing-giraffe: rc=0 after 56 s, ended 21:56:22, log /srv/opentallas-scratch2/claude/COL-PLAN/push2.log, cmd: ot-push-main 
 - 2026-12-05 14:11 PST DONE [COL-PLAN] ot-push-main otpush-outgoing-giraffe-2469126 on outgoing-giraffe: rc=0 after 78 s, ended 22:11:54, log /srv/opentallas-scratch2/claude/COL-PLAN/push3.log, cmd: ot-push-main 
+- 2026-12-05 14:30 PST DONE [COL-PLAN] ot-run oth-ubuntu-1553239-1796507093 on outgoing-giraffe: rc=0 after 2745 s, ended 22:30:32, log /srv/opentallas-scratch2/claude/COL-PLAN/static-gapr3.otlog, cmd: --hosts epyc8 --dir /srv/opentallas-scratch2/claude/COL-PLAN --mem 40 --threads 4 --priority plan --plan-job g0 -- bash /srv/opentallas-scra
