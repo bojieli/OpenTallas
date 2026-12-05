@@ -842,6 +842,7 @@ dict for {i unused} $so_ff_bnd {
     incr so_ff_tap_n
   }
 }
+@HARD_POST@
 # FLOW-30 11-04: vclk stands for the local clock.  Registers on a forwarded clock (S81 station u_cland_monitor_N rings:
 # no OT_FWD_RING_INPUTS tag, so _fwd_ring_tcl keeps them) are not in its reference; with clk present the mean is over clk.
 set so_ff_other 0
@@ -875,39 +876,97 @@ if {[llength $so_vclk] == 1 && $so_ff_n > 0 && $so_ff_bad == 0 && [dict size $so
 # GATE-HOLES / WING-HOLD 12-05: a kit whose boundary registers are ALL hard macros (S81 BF wing: the one core u_c) has
 # no boundary flop in the parent netlist: the clock arrival at a macro clock PIN lacks the tree inside the macro (the ETM
 # min/max_clock_tree_path; its setup / hold arcs already include it).  Rebinding vclk to the bare pin launches the parent
-# that much before the macro's flops capture (armC wing, FF: -309.56 ps on 777 port bits, +11.01 with the insertion).
-# Such a kit's samples add each macro's own insertion.  A kit with any other boundary register is unchanged, and its
-# session text is byte-identical when no bound macro library carries a clock tree.
-FF_HARD_PRE_TCL = r"""set so_ff_hins {@HARD_INS@}
+# that much before the macro's flops capture (armC wing, FF: -309.56 ps on 777 port bits).
+# PARENT-HOLD 12-05 (FABLE-REVIEW-R2 N1): the local view cannot know where inside [min, max] tree path the parent
+# launches.  The first form took the MIDPOINT (wing 327.6 ps) and read +11.01; the measured passing window is 310..~420
+# ps after the clock pin and the minimum tree path is 296.7, so a parent matched to the earliest macro flop fails by
+# ~13 ps while the record said PASS and carried no parent obligation.  The reference is now the EARLIEST one, pin
+# arrival + minimum rise tree path (the smallest over the boundary macros, never a mean): an input-port hold miss at
+# that reference is the normal port_only_needs_parent case.  The session also prints the worst boundary slacks
+# (FF_VCLK_HARD_WINDOW) so the record states the passing parent launch window, and the record carries the
+# io_hold_parent obligation whenever this reference is applied (advisory under R-MINIMAL; no gate added).
+# A kit with any other boundary register is unchanged, and its session text is byte-identical when no bound macro
+# library carries a clock tree.
+FF_HARD_PRE_TCL = r"""set so_ff_hmin {@HARD_MIN@}
+set so_ff_hmax {@HARD_MAX@}
 set so_ff_hard [expr {[dict size $so_ff_bnd] > 0}]
-set so_ff_hsum 0.0
+set so_ff_hlo ""
+set so_ff_hhi ""
+set so_ff_hpin 0.0
+set so_ff_htmin ""
+set so_ff_htmax ""
 dict for {i unused} $so_ff_bnd {
-  if {![dict exists $so_ff_hins [get_property [[dict get $so_ff_regs $i] instance] ref_name]]} { set so_ff_hard 0; break }
+  if {![dict exists $so_ff_hmin [get_property [[dict get $so_ff_regs $i] instance] ref_name]]} { set so_ff_hard 0; break }
 }"""
 FF_HARD_ADD_TCL = r"""  if {$so_ff_hard} {
-    set h [dict get $so_ff_hins [get_property [$p instance] ref_name]]
-    set a [expr {$a + $h}]
-    set so_ff_hsum [expr {$so_ff_hsum + $h}]
+    set hm [get_property [$p instance] ref_name]
+    set hlo [dict get $so_ff_hmin $hm]
+    set hhi [dict get $so_ff_hmax $hm]
+    set so_ff_hpin [expr {$so_ff_hpin + $a}]
+    if {$so_ff_hlo eq "" || $a + $hlo < $so_ff_hlo} { set so_ff_hlo [expr {$a + $hlo}] }
+    if {$so_ff_hhi eq "" || $a + $hhi > $so_ff_hhi} { set so_ff_hhi [expr {$a + $hhi}] }
+    if {$so_ff_htmin eq "" || $hlo < $so_ff_htmin} { set so_ff_htmin $hlo }
+    if {$so_ff_htmax eq "" || $hhi > $so_ff_htmax} { set so_ff_htmax $hhi }
+    set a [expr {$a + $hlo}]
   }"""
-FF_HARD_NOTE_TCL = r"""if {$so_ff_hard} { so FF_VCLK_HARD_INSERTION boundary_macros [dict size $so_ff_bnd] insertion_sum_ps [format %.6f $so_ff_hsum] }"""
+# the earliest sample stands for every sample: the mean below (and its clk-only / tap-only forms) becomes that value
+FF_HARD_POST_TCL = r"""if {$so_ff_hard && $so_ff_n > 0} {
+  set so_ff_sum [expr {$so_ff_hlo * $so_ff_n}]
+  set so_ff_clk_sum [expr {$so_ff_hlo * $so_ff_clk_n}]
+  set so_ff_tap_sum [expr {$so_ff_hlo * $so_ff_tap_n}]
+}"""
+FF_HARD_NOTE_TCL = r"""if {$so_ff_hard && $so_ff_n > 0 && $so_reference_ok} { so FF_VCLK_HARD_INSERTION boundary_macros [dict size $so_ff_bnd] reference min_tree used_ps [format %.6f $so_ff_hlo] latest_ps [format %.6f $so_ff_hhi] pin_mean_ps [format %.6f [expr {$so_ff_hpin / $so_ff_n}]] tree_min_ps [format %.6f $so_ff_htmin] tree_max_ps [format %.6f $so_ff_htmax] } else { set so_ff_hard 0 }"""
+# worst boundary slack per direction at the applied reference.  vclk launches the inputs and captures the outputs, so a
+# later vclk moves input hold up and output hold down ps for ps (setup the other way): the record derives the window.
+# Each find_timing_paths result is read before the next call (a later call frees the earlier PathEnds).
+FF_HARD_WINDOW_TCL = r"""if {[info exists so_ff_hard] && $so_ff_hard && [llength $so_vclk] == 1 && $so_reference_ok} {
+  set so_hw {}
+  foreach so_hw_mm {min max} {
+    foreach so_hw_dir {in out} {
+      set so_hw_s nan
+      catch {
+        if {$so_hw_dir eq "in"} {
+          if {![llength $so_din]} { error none }
+          set so_hw_pe [find_timing_paths -path_delay $so_hw_mm -from $so_din -group_path_count 5000 -endpoint_path_count 1 -slack_max 1e+30 -sort_by_slack]
+        } else {
+          if {![llength [all_outputs]]} { error none }
+          set so_hw_pe [find_timing_paths -path_delay $so_hw_mm -to [all_outputs] -group_path_count 5000 -endpoint_path_count 1 -slack_max 1e+30 -sort_by_slack]
+        }
+        foreach so_pe $so_hw_pe {
+          set so_hw_io [expr {$so_hw_dir eq "in" ? [[get_property $so_pe endpoint] is_top_level_port] : [[get_property $so_pe startpoint] is_top_level_port]}]
+          if {$so_hw_io} continue
+          set so_hw_s [format %.2f [get_property $so_pe slack]]
+          break
+        }
+      }
+      lappend so_hw ${so_hw_mm}_${so_hw_dir} $so_hw_s
+    }
+  }
+  so FF_VCLK_HARD_WINDOW {*}$so_hw
+  so FF_VCLK_HARD_PORTS {*}[lsort -unique [lmap p $so_din {regsub {\[[0-9]+\]$} [get_full_name $p] {}}]]
+}
+"""
 
 
 def ff_vclk_tcl(hard_ins=None):
-    """the vclk rebind block; hard_ins {macro master: internal clock insertion ps} (hard_core_insertion)"""
+    """the vclk rebind block; hard_ins {macro master: (min, max) internal rise clock tree path ps} (hard_core_insertion)"""
     t = FF_VCLK_TCL
     if not hard_ins:
-        for key in ("@HARD_PRE@", "@HARD_ADD@", "@HARD_NOTE@"):
+        for key in ("@HARD_PRE@", "@HARD_ADD@", "@HARD_POST@", "@HARD_NOTE@"):
             t = t.replace(key + "\n", "")
         return t
-    d = " ".join(f"{m} {v:.6f}" for m, v in sorted(hard_ins.items()))
-    return (t.replace("@HARD_PRE@", FF_HARD_PRE_TCL.replace("@HARD_INS@", d)).replace("@HARD_ADD@", FF_HARD_ADD_TCL)
+    lo = " ".join(f"{m} {v[0]:.6f}" for m, v in sorted(hard_ins.items()))
+    hi = " ".join(f"{m} {v[1]:.6f}" for m, v in sorted(hard_ins.items()))
+    return (t.replace("@HARD_PRE@", FF_HARD_PRE_TCL.replace("@HARD_MIN@", lo).replace("@HARD_MAX@", hi))
+            .replace("@HARD_ADD@", FF_HARD_ADD_TCL).replace("@HARD_POST@", FF_HARD_POST_TCL)
             .replace("@HARD_NOTE@", FF_HARD_NOTE_TCL))
 
 
 def hard_core_insertion(library_files):
-    """{master: ps} for every is_macro_cell ETM with a positive internal clock tree: the midpoint of its rise
-    min_clock_tree_path and max_clock_tree_path (ps libraries only).  An unreadable library contributes nothing,
-    which leaves the pin-arrival reference as before."""
+    """{master: (min ps, max ps)} for every is_macro_cell ETM with a positive internal clock tree: the smallest rise
+    min_clock_tree_path value and the largest rise max_clock_tree_path value over every clock pin and table entry of
+    the cell (ps libraries only).  An unreadable library contributes nothing, which leaves the pin-arrival reference
+    as before."""
     out = {}
     for filename in library_files or ():
         path = Path(filename)
@@ -927,11 +986,41 @@ def hard_core_insertion(library_files):
                         for row in re.findall(r'\bvalues\s*\(\s*"([^"]*)"', table):
                             rise.setdefault(kind[1], []).extend(float(w) for w in re.split(r"[,\s\\]+", row) if w)
                 if set(rise) == {"min", "max"}:
-                    value = sum(sum(v) / len(v) for v in rise.values()) / 2.0
-                    if math.isfinite(value) and value > 0:
-                        out[master] = value
+                    lo, hi = min(rise["min"]), max(rise["max"])
+                    if math.isfinite(lo) and math.isfinite(hi) and 0 < lo <= hi:
+                        out[master] = (lo, hi)
         except (OSError, ValueError):
             continue
+    return out
+
+
+def hard_reference(corner):
+    """{used_ps, latest_ps, pin_mean_ps, tree_min_ps, tree_max_ps, hold/setup slacks, windows} from a corner result
+    whose session applied the hard-macro reference; None otherwise.  Windows are vclk latencies [lo, hi] (None = that
+    side has no boundary path); *_after_pin_ps is the same window as parent launch time after the macro clock pin."""
+    ins = _kvlist((corner or {}).get("ff_vclk_hard") or "")
+    if ins.get("used_ps") is None:
+        return None
+    out = {k: _f(ins.get(k)) for k in ("used_ps", "latest_ps", "pin_mean_ps", "tree_min_ps", "tree_max_ps")}
+    out["boundary_macros"] = _f(ins.get("boundary_macros"))
+    out["reference"] = ins.get("reference")
+    win = {k: _f(v) for k, v in _kvlist((corner or {}).get("ff_vclk_hard_window") or "").items()}
+    fin = lambda x: x is not None and math.isfinite(x)  # noqa: E731
+    L, pin = out["used_ps"], out["pin_mean_ps"]
+    for kind, up, down in (("hold", "min_in", "min_out"), ("setup", "max_out", "max_in")):
+        lo = L - win[up] if fin(win.get(up)) else None
+        hi = L + win[down] if fin(win.get(down)) else None
+        out[kind] = dict(in_ps=win.get(up if kind == "hold" else down), out_ps=win.get(down if kind == "hold" else up),
+                         window_vclk_ps=[lo, hi],
+                         window_after_pin_ps=[None if lo is None else lo - pin, None if hi is None else hi - pin],
+                         empty=lo is not None and hi is not None and lo > hi)
+    # the far end of the reference range: outputs captured by a parent matched to the LATEST macro flop
+    d = out["latest_ps"] - L
+    h = out["hold"]
+    out["hold"]["out_at_latest_ps"] = h["out_ps"] - d if fin(h["out_ps"]) else None
+    out["hold"]["in_at_midpoint_ps"] = h["in_ps"] + d / 2.0 if fin(h["in_ps"]) else None
+    out["setup"]["in_at_latest_ps"] = out["setup"]["in_ps"] - d if fin(out["setup"]["in_ps"]) else None
+    out["ports"] = ((corner or {}).get("ff_vclk_hard_ports") or "").split()
     return out
 
 
@@ -1474,6 +1563,8 @@ def session_tcl(corner, mlibs_ctr, spef, ins_tol=INSERTION_TOL_PS, fanout_max=FA
         t = SESSION_TCL.replace("@FF_VCLK@", FF_BOUND_TCL.replace("@FF_BOUND@", f"{float(ff_bound_ps):.6f}"))
     else:
         t = SESSION_TCL.replace("@FF_VCLK@", ff_vclk_tcl(hard_ins) if on else "")
+        if on and hard_ins:
+            t = t.replace("so_timing STD\n", "so_timing STD\n" + FF_HARD_WINDOW_TCL, 1)
     if ft_decl:
         # 12.2a1: the declared ft ports are die-timed -- the boundary-hold overlay never reaches them; the arcs are
         # characterised for the interface model after all checks (no ft declaration: session text unchanged)
@@ -2090,6 +2181,9 @@ def corner_result(parsed, hard_signed=()):
                clock_ports=(kv.get("CLOCK_PORTS") or "").split(), inputs=(kv.get("INPUTS") or "").split(),
                outputs=(kv.get("OUTPUTS") or "").split(), overlay=kv.get("OVERLAY"),
                ff_vclk_reference=kv.get("FF_VCLK"))
+    if kv.get("FF_VCLK_HARD_INSERTION"):               # PARENT-HOLD 12-05: only printed by a hard-macro-boundary session
+        out.update(ff_vclk_hard=kv["FF_VCLK_HARD_INSERTION"], ff_vclk_hard_window=kv.get("FF_VCLK_HARD_WINDOW"),
+                   ff_vclk_hard_ports=kv.get("FF_VCLK_HARD_PORTS"))
     for tag in ("SDC", "STD"):
         for k in ("WNS_MAX", "WNS_MIN", "TNS_MAX", "TNS_MIN", "NVIOL_MAX", "NVIOL_MIN"):
             out[f"{tag.lower()}_{k.lower()}"] = _f(kv.get(f"{tag}_{k}"))
@@ -2970,6 +3064,8 @@ def evaluate(rec, insertion_target=None):
         put("setup_tt", v, wns_ps=w, tns_ps=C["tt"].get("std_tns_max"), violators=C["tt"].get("std_nviol_max"),
             sdc_wns_ps=C["tt"].get("sdc_wns_max"), vclk_reference=ref,
             reason=None if v != "NOT RUN" else "TT vclk rebind to the routed pin-register mean unavailable")
+        if hard_reference(C["tt"]):
+            ch["setup_tt"]["hard_macro_reference"] = hard_reference(C["tt"])
     elif ok_corner("tt") and C["tt"].get("sdc_wns_max") is not None:
         w = C["tt"]["sdc_wns_max"]
         put("setup_tt", "PASS" if w >= 0 else "FAIL", wns_ps=w, tns_ps=C["tt"].get("sdc_tns_max"),
@@ -3001,6 +3097,20 @@ def evaluate(rec, insertion_target=None):
                          port_start_ports=sorted(set(C["ff"]["std_min_start"]["ports"])))
             if C["ff"]["std_min_start"].get("oports"):
                 extra["output_port_hold_ports"] = sorted(set(C["ff"]["std_min_start"]["oports"]))
+        hard = None if ffr or v == "NOT RUN" else hard_reference(C["ff"])
+        if hard:
+            # PARENT-HOLD 12-05 (N1): the reference is an assumption about the parent (launch matched to the earliest
+            # macro flop), so the record prints the passing window and always asks for the parent receipt.  Report
+            # only: a local PASS stays PASS, a port-only miss is already NEEDS_PARENT above, nothing new can FAIL.
+            far = hard["hold"].get("out_at_latest_ps")
+            extra.update(hard_macro_reference=hard, hard_reference_needs_parent=True,
+                         hard_reference_note=(
+                             "boundary registers are all hard macros: vclk = clock pin + minimum internal tree path "
+                             f"{hard['tree_min_ps']:g} ps (max {hard['tree_max_ps']:g}); FF hold holds for a parent "
+                             "launch " + _window_text(hard["hold"]["window_after_pin_ps"]) + " ps after the macro "
+                             "clock pin" + ("" if far is None or far >= 0 else
+                                            f"; output hold at the latest reference {far:.2f} ps")
+                             + "; needs the parent receipt (advisory)"))
         put("hold_ff", v, wns_ps=w, tns_ps=C["ff"].get("std_tns_min"), violators=C["ff"].get("std_nviol_min"),
             sdc_wns_ps=C["ff"].get("sdc_wns_min"), overlay=ov, ff_vclk_reference=reference, reason=why, **extra)
     else:
@@ -3204,10 +3314,15 @@ def evaluate(rec, insertion_target=None):
     a_context = bool(ctx_file and Path(ctx_file).is_file() and
                      json.loads(Path(ctx_file).read_text()).get('hold_in_min_ports_ps'))
     port_only = ch.get("hold_ff", {}).get("port_only_needs_parent")
-    if port_only:
+    hard_parent = ch.get("hold_ff", {}).get("hard_reference_needs_parent")
+    if port_only or hard_parent:
         from io_hold_qualification import port_hold_policy
-        rec['io_hold'] = port_hold_policy(rec, ch["hold_ff"]["port_start_ports"])
-        if ch["hold_ff"].get("output_port_hold_ports"):
+        # PARENT-HOLD 12-05: a hard-macro reference keeps the parent obligation even when the local hold passes
+        rec['io_hold'] = port_hold_policy(rec, ch["hold_ff"]["port_start_ports"] if port_only
+                                          else ch["hold_ff"]["hard_macro_reference"].get("ports") or [])
+        if hard_parent and not port_only:
+            rec['io_hold'].setdefault('hard_macro_reference', True)
+        if port_only and ch["hold_ff"].get("output_port_hold_ports"):
             rec['io_hold']['output_port_hold_ports'] = ch["hold_ff"]["output_port_hold_ports"]
     if rec.get('io_hold') or a_context:
         from io_hold_qualification import apply_obligation
@@ -3247,6 +3362,11 @@ def probe_guard(rec):
     rec.setdefault("checks", {})["probe_through"] = {"verdict": "REPORT", "reason": "probe-through kit (OT_PROBE_THROUGH=1): estimate mode past triage stops"}
     rec["probe"] = True
     return rec
+
+
+def _window_text(w):
+    lo, hi = w
+    return ("from " + ("any time" if lo is None else f"{lo:.1f}")) + (" (no upper bound)" if hi is None else f" to {hi:.1f}")
 
 
 def port_only_hold(ff):
