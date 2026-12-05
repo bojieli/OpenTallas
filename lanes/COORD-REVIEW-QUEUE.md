@@ -69331,3 +69331,4 @@ reguide, ot-run: RAN on intel2 (unit oth-ubuntu-2578274-1796497098): exit 1; fal
 - 2026-12-05T11:48:08-08:00 Replay status. Full p5 Completing 70% with 256492 violations.. r2 4_2_tapbal_grt.log | p2 4_1_cts.tmp.log | p3 4_1_cts.tmp.log.
 - 2026-12-05T11:49:14-08:00 CODEX-X route monitor. epyc13 pv110cabb8 — OT_HOLD_GUARD_GRT chunk 4: hold ws -25.96 (+19.40) tns -15671.5 viol 1836, +201 buffers (cap 200), 1679 s | epyc10 pvcd8810ba — [INFO GRT-9130] OT congestion iteration 19/50: 2D overflow 6 (H 2 V 4) max 1 on 6 edges, delta -2. | intel2 pv110cabb8 pre-repair DRT — Completing 40% with 55917 violations.
 - 2026-12-05T11:49:36-08:00 CODEX-W pvc25aad1b 5_1_grt.log 5_1_grt                   .sdc                             fcbfef7c5e71e0b4d7e0 | SKIP LAUNCH-GATES no-module | epyc8:/dev/shm/CODEX-W/accepted
+- 2026-12-05 11:50 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: ? o_2400_preroute GRT owner COORD (65 min since queued, intel2). 
