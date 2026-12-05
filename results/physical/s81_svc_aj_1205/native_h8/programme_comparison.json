@@ -1,0 +1,93 @@
+{
+  "scope": "H8 two-pass service-row programme, stock vs queue6/return7, warm reset, default real engine form; separate from native SRX7 T32 arithmetic test",
+  "seeds": {
+    "1": {
+      "events": {
+        "AJ_GO": {
+          "count": 4,
+          "cycle_delta": 0,
+          "stock_first": 792,
+          "stock_last": 4676,
+          "candidate_first": 792,
+          "candidate_last": 4676,
+          "stock_event_sha256": "0e08a0388332e3df32c00ced9ac42cac1705508b95b651063f400541630f5f39"
+        },
+        "AJ_SCORE": {
+          "count": 42,
+          "cycle_delta": 0,
+          "stock_first": 852,
+          "stock_last": 4743,
+          "candidate_first": 852,
+          "candidate_last": 4743,
+          "stock_event_sha256": "75ecd817ac3ba60528b34fd802276fe94773c118fe5a2e2e091e3c2f03fe55ec"
+        },
+        "AJ_PV": {
+          "count": 160,
+          "cycle_delta": 13,
+          "stock_first": 1430,
+          "stock_last": 5295,
+          "candidate_first": 1443,
+          "candidate_last": 5308,
+          "stock_event_sha256": "278214ca1092845e29defd1abb1488114abb1b8cc8dc24cfae28951011e1096f"
+        },
+        "AJ_DONE": {
+          "count": 2,
+          "cycle_delta": 13,
+          "stock_first": 2702,
+          "stock_last": 5295,
+          "candidate_first": 2715,
+          "candidate_last": 5308,
+          "stock_event_sha256": "bca21033ed8af1cdce581edf812e61da6f2037957b7edb9c9c574b7549dbea80"
+        }
+      },
+      "logs_sha256": {
+        "stock": "734ae2b96045ad78cdec291d68bcd5430b093192face26aab56c1920d78471ff",
+        "candidate": "c284b93eb78f87e1705c861f2df3786a7cd984a3ff6bcccd9b17a1cd09a80850"
+      }
+    },
+    "2": {
+      "events": {
+        "AJ_GO": {
+          "count": 4,
+          "cycle_delta": 0,
+          "stock_first": 793,
+          "stock_last": 4679,
+          "candidate_first": 793,
+          "candidate_last": 4679,
+          "stock_event_sha256": "793455b82c7ed3efadf5e3f800fa3c419510caac2da9918cedb96ca4eb167ff7"
+        },
+        "AJ_SCORE": {
+          "count": 42,
+          "cycle_delta": 0,
+          "stock_first": 853,
+          "stock_last": 4746,
+          "candidate_first": 853,
+          "candidate_last": 4746,
+          "stock_event_sha256": "4953d3d7668ecebb29c380c59cc209cb4ae8a856ff69362aba8ef2275f059953"
+        },
+        "AJ_PV": {
+          "count": 160,
+          "cycle_delta": 13,
+          "stock_first": 1431,
+          "stock_last": 5298,
+          "candidate_first": 1444,
+          "candidate_last": 5311,
+          "stock_event_sha256": "45543c0a545050f3bd382afc30a1ba10747f5108d5789e4d316779bf5e2bf999"
+        },
+        "AJ_DONE": {
+          "count": 2,
+          "cycle_delta": 13,
+          "stock_first": 2703,
+          "stock_last": 5298,
+          "candidate_first": 2716,
+          "candidate_last": 5311,
+          "stock_event_sha256": "981483943076733ecbe6356b4c6a7861c25e6095f8b98d02313ad7387a2792f1"
+        }
+      },
+      "logs_sha256": {
+        "stock": "248e267fae51953c19297ffbd513df0ffdc5604321843c10f6f977184c7d3ccd",
+        "candidate": "4894ece452cfed595dcc42543da18b9e0fede89c3dd62551073e4ba5c640f0cd"
+      }
+    }
+  }
+}
