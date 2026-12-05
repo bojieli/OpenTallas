@@ -1,0 +1,26 @@
+{
+  "kit": "epyc8:/dev/shm/CODEX-AA/pad30",
+  "native_source_odb_sha256": "e6beaf08a80dcbfc7780aa5a9e72e6e04ea6ebd4d0f2b974c54a4045acb3cd0b",
+  "physical_input_sha256": {
+    "5_1_grt.odb": "31c1b24e8ce22b2cbcacb919c1aa06884815a3eb8c878e007c67a24d172e6335",
+    "route.guide": "d53e24f0bb285b66a6b790c02b008e3968480ede3a678666d262019ea22e2395",
+    "plan.tsv": "76269793bee32532bceef87c1e291e6d82609f95b5fdd71ff2e1188accfff67e",
+    "hold_eco_internal_cells.tsv": "8ef16aab5d93acb3e35c228a4f54daab0bb33edc3c2eb3c00e31f4fac38353ea"
+  },
+  "target_registers": 512,
+  "hold_endpoints": 333,
+  "hold_cells": 361,
+  "master": "HB4xp67_ASAP7_75t_R",
+  "failed_search_radius_um": 7.2,
+  "successful_search_radius_um": 30,
+  "period_ps": 833,
+  "tt_setup_est_ps": 0.0,
+  "ff_hold_est_ps": 7.45,
+  "ff_internal_hold_est_ps": 17.54,
+  "estimate_basis": "global_routing",
+  "missing_route_warnings": {
+    "TT": 0,
+    "FF": 0
+  },
+  "signoff": "pending detailed route, routed export, fresh 6_final check, extracted timing and merged DRC"
+}
