@@ -67,6 +67,15 @@
 `else
 `define OT_S81SL_VP_CFX_DEFAULT 0
 `endif
+// RQ (S81-SVC-FORM 12-05, t24 leaf post-place cone driver_sa0_q -> ra_e_r: sa0 + 2 si, + 1, bank swap mux and the sequencer case in ONE cycle,
+// 11 gates, TT -365.7 ps): the read-row address is kept in two registers (rwa0 = sa0 + step, rwa1 = rwa0 + 1) stepped incrementally, so the
+// adder leaves the cone (flop -> bank-swap mux -> ra_e_r).  Zero cycles: ot_s81sl_vp #(.RQ(1)) == ot_s81sl_vp #(.RQ(0)) on every output,
+// every cycle, for any input stream (tb_vp_rq.sv, run_vp_rq_bench.sh).  Default 0 = the netlist above exactly; OT_S81SL_VP_RQ sets 1.
+`ifdef OT_S81SL_VP_RQ
+`define OT_S81SL_VP_RQ_DEFAULT 1
+`else
+`define OT_S81SL_VP_RQ_DEFAULT 0
+`endif
 module ot_s81sl_vp #(
     parameter integer ML = 7,
     parameter integer AL = 6,
@@ -88,6 +97,7 @@ module ot_s81sl_vp #(
     parameter integer CS_HO_GS = 0,
     parameter integer CS_H_G = 4,
     parameter integer HQX = 0,
+    parameter integer RQ = `OT_S81SL_VP_RQ_DEFAULT,   // read-row address registers, 0 cycles (see RQ above)
     parameter integer CFX = `OT_S81SL_VP_CFX_DEFAULT,  // +1 cycle on the hc_post POST path, cf written register to register (see CFX above)
     parameter integer SR = `OT_S81SL_VP_SR_DEFAULT, parameter integer CFR = 0  // CFR (TYPE-SAFE-5 11-10): the SR cf row-select flops alone (0 cycles; see g_cfs)
 ) (
@@ -171,16 +181,31 @@ module ot_s81sl_vp #(
     //   RDOUT  step i: rows a0 + 2i, + 1 -> lo
     reg [9:0] ra_e, ra_o; reg re_e, re_o;
     reg [9:0] rr0, rr1;
+    reg [9:0] rwa0, rwa1;     // RQ: rwa0 = the row address of step si (sa0 + 2 si / sa0 + si / sa1 + si - 5), rwa1 = rwa0 + 1 (GAIN / HLOAD / RDOUT)
+    always @(posedge clk) begin
+        if (cv_c && op != OP_NORM && !op[3]) begin rwa0 <= a0; rwa1 <= a0 + 10'd1; end
+        else if (srun) begin
+            if (sop == OP_POST || sop == OP_NORMR) rwa0 <= (si == 8'd255) ? sa0 : (si == 8'd4) ? sa1 : rwa0 + 10'd1;
+            else begin
+`ifdef OT_S81SL_VP_MUT_RQ
+                rwa0 <= (si[6:0] == 7'd127) ? sa0 : rwa0 + 10'd3;     // bench mutant (must FAIL)
+`else
+                rwa0 <= (si[6:0] == 7'd127) ? sa0 : rwa0 + 10'd2;
+`endif
+                rwa1 <= (si[6:0] == 7'd127) ? sa0 + 10'd1 : rwa1 + 10'd2;
+            end
+        end
+    end
     always @(*) begin
         re_e = 1'b0; re_o = 1'b0; ra_e = 10'd0; ra_o = 10'd0;
-        rr0 = sa0 + {si[6:0], 1'b0}; rr1 = rr0 + 10'd1;
+        rr0 = (RQ != 0) ? rwa0 : sa0 + {si[6:0], 1'b0}; rr1 = (RQ != 0) ? rwa1 : rr0 + 10'd1;
         if (xrv_c) begin re_e = 1'b1; re_o = 1'b1; ra_e = xra_c[0] ? xra_c + 10'd1 : xra_c; ra_o = xra_c[0] ? xra_c : xra_c + 10'd1; end
         if (srun) case (sop)
             OP_GAIN, OP_HLOAD, OP_RDOUT: begin re_e = 1'b1; re_o = 1'b1; ra_e = rr0[0] ? rr1 : rr0; ra_o = rr0[0] ? rr0 : rr1; end
             OP_POST, OP_NORMR: begin
-                if (si < 8'd5) begin rr0 = sa0 + si[2:0]; if (rr0[0]) begin re_o = 1'b1; ra_o = rr0; end
+                if (si < 8'd5) begin rr0 = (RQ != 0) ? rwa0 : sa0 + si[2:0]; if (rr0[0]) begin re_o = 1'b1; ra_o = rr0; end
                                                        else begin re_e = 1'b1; ra_e = rr0; end end
-                else begin rr0 = sa1 + (si - 8'd5); if (rr0[0]) begin re_o = 1'b1; ra_o = rr0; end
+                else begin rr0 = (RQ != 0) ? rwa0 : sa1 + (si - 8'd5); if (rr0[0]) begin re_o = 1'b1; ra_o = rr0; end
                                                     else begin re_e = 1'b1; ra_e = rr0; end end
             end
             default: ;
