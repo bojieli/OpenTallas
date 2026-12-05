@@ -31,6 +31,7 @@ import shlex
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -39,6 +40,9 @@ HERE = Path(__file__).resolve().parent
 DIE_PLAN = Path(os.environ.get("OT_ECO2_DIE_PLAN") or HERE.parent)
 sys.path.insert(0, str(DIE_PLAN))
 import eco_loop as EL  # noqa: E402
+import post_edit_drc  # noqa: E402
+import route_bind as RB  # noqa: E402
+import route_geom  # noqa: E402
 
 SCHEMA = "opentallas.eco2.v1"
 RUN_SH = HERE / "eco2_run.sh"
@@ -122,6 +126,36 @@ def mgd_sh(d, so, cpus, mem, image, dk):
             f'--local; rc=\\$?; chown -R {os.getuid()}:{os.getgid()} /work/merged_gds_drc; exit \\$rc" > {shlex.quote(str(d))}/merged_gds_drc.log 2>&1']
 
 
+def final_short_check(d, image, cpus, mem, step):
+    """Measure the finished ECO geometry before sign-off, including preserved FIXED routes."""
+    odb = base_of(d) / "6_final.odb"
+    work = Path(tempfile.mkdtemp(prefix="eco2_final_drc_", dir=d))
+    (work / "check.tcl").write_text("read_db /in/final.odb\n"
+                                   "drt::check_drc -output_file /w/final.drc.rpt\n"
+                                   "puts OT_CHECK_DRC_DONE\n")
+    cmd = RB.docker_cmd(EL.docker(), image, [(odb, "/in/final.odb", True), (work, "/w", False)],
+                                ["-threads", str(cpus), "-no_init", "-exit", "/w/check.tcl"], mem=mem)
+    log = work / "check.log"
+    with log.open("w") as out:
+        rc = step("final_drc", cmd, stdout=out, stderr=subprocess.STDOUT)
+    if rc or "OT_CHECK_DRC_DONE" not in log.read_text().splitlines():
+        raise ValueError(f"fresh final DRC did not finish (rc {rc}, {log})")
+    report = work / "final.drc.rpt"
+    text = report.read_text()
+    markers = post_edit_drc.drc_markers(text)
+    if sum(markers.values()) != RB.n_markers(text) or (text.strip() and not markers):
+        raise ValueError(f"unrecognized DRC report: {report}")
+    shorts = 0
+    for marker, count in markers.items():
+        if marker.split(" |", 1)[0] == "Short":
+            info = route_geom.parse_marker(marker)
+            if not info or not info["srcs"]:
+                raise ValueError(f"malformed Short marker in {report}: {marker}")
+            if len({name for kind, name in info["srcs"] if kind == "net"}) > 1:
+                shorts += count
+    return dict(report=str(report), markers=sum(markers.values()), two_net_shorts=shorts)
+
+
 def refresh_route_record(d):
     """the sign-off reads DRC / antenna from ORFS run/logs/.../5_2_route.json (else reports/.../5_route_drc.rpt); the staged
     copies describe the SEED route.  After an eco2 re-route they are replaced by this route's own DRT report and counts
@@ -135,7 +169,8 @@ def refresh_route_record(d):
     rp.parent.mkdir(parents=True, exist_ok=True)
     m = {}
     if lg.is_file():
-        m = json.loads(lg.read_text())
+        # Seed routing metrics (including iteration history) describe a different database.
+        m = {k: v for k, v in json.loads(lg.read_text()).items() if not k.startswith(("detailedroute__", "eco2__"))}
         os.replace(lg, lg.with_name(lg.name + ".seed"))
     m.update({"detailedroute__route__drc_errors": int(r["drvs"]), "detailedroute__antenna__violating__nets": int(r["antenna_nets"]),
               "eco2__rerouted_nets": int(r.get("rerouted_nets") or 0)})
@@ -148,7 +183,6 @@ def refresh_route_record(d):
     log = next((p for p in (Path(d) / "eco2.log", b / "eco2.log") if p.is_file()), None)
     if (b / "5_2_route.odb").is_file() and log is not None:
         try:
-            import route_bind as RB
             RB.router_receipt(b / "5_2_route.odb", rp, "eco2 incremental route", log, antenna=int(r["antenna_nets"]), drc=int(r["drvs"]))
         except Exception as exc:  # noqa: BLE001 - the sign-off then measures by itself; never an ECO error
             print(f"ECO2_ROUTE_BIND no receipt: {type(exc).__name__}: {exc}", flush=True)
@@ -294,10 +328,9 @@ def iterate(n, src, root, kit, runner, so, mem, cpus, run=subprocess.call, image
         return end("ERROR", "eco2 session wrote no eco2_result.json")
     if not any((r.get("changes") or {}).values()) and not r.get("routed"):
         return end("NO_CHANGE", "the session found no legal move (no change list): structural fix, no route")
+    if r.get("routed") and (r.get("drvs") != 0 or r.get("antenna_nets") != 0):
+        return end("NOT_ROUTED_CLEAN", f"incremental route reports {r.get('drvs')} DRC / {r.get('antenna_nets')} antenna nets")
     if r.get("routed") and not reuse:
-        if int(r.get("drvs") or 0) or int(r.get("antenna_nets") or 0):
-            return end("NOT_ROUTED_CLEAN", f"incremental route left {r.get('drvs')} DRC / {r.get('antenna_nets')} antenna nets "
-                                           "(eco2_drc.rpt): no finish / sign-off on a dirty route")
         try:
             it["route_record"] = refresh_route_record(d)
         except (OSError, ValueError) as e:
@@ -305,7 +338,6 @@ def iterate(n, src, root, kit, runner, so, mem, cpus, run=subprocess.call, image
     if not r.get("routed"):
         # no re-route: the sign-off compares the changed database with the source's router checkpoint, so that travels along
         try:
-            import route_bind as RB
             RB.keep_routed(sb, db, src)
         except Exception as exc:  # noqa: BLE001
             print(f"ECO2_ROUTE_BIND router checkpoint not carried: {type(exc).__name__}: {exc}", flush=True)
@@ -319,6 +351,13 @@ def iterate(n, src, root, kit, runner, so, mem, cpus, run=subprocess.call, image
         if EL.oom_evidence(rc, d / "run_eco2_finish.log"):
             return end("ECO_OOM", f"eco2 finish OOM-killed at {mem} GB")
         return end("ERROR", f"eco2 fill/finish rc {rc} (run_eco2_finish.log)")
+    try:
+        it["final_drc"] = final_short_check(d, eimg, cpus, mem, step)
+    except (OSError, ValueError) as e:
+        return end("ERROR", f"final DRC: {e}")
+    if it["final_drc"]["two_net_shorts"]:
+        return end("NOT_ROUTED_CLEAN", f'final geometry has {it["final_drc"]["two_net_shorts"]} two-net shorts '
+                                      f'({it["final_drc"]["report"]})')
     rc = step("clk_check", ["bash", d / "clk_freeze_check.sh", d, eimg],
               stdout=open(d / "clk_freeze_check.log", "w"), stderr=subprocess.STDOUT)
     if rc:

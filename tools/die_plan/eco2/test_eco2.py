@@ -62,6 +62,13 @@ class Fake:
 
     def __call__(self, cmd, **kw):
         self.calls.append((cmd, kw))
+        if cmd[-1] == "/w/check.tcl":
+            assert "/in/final.odb,readonly" in " ".join(cmd)
+            mount = next(arg for arg in cmd if arg.endswith(",target=/w"))
+            work = Path(mount.split("source=", 1)[1].rsplit(",target=", 1)[0])
+            (work / "final.drc.rpt").write_text(getattr(self, "final_report", ""))
+            print("OT_CHECK_DRC_DONE", file=kw["stdout"])
+            return 0
         if cmd[0] == "rsync":
             import subprocess
             return subprocess.call(cmd)
@@ -95,7 +102,9 @@ def names(fake):
     out = []
     for cmd, _ in fake.calls:
         c = [str(x) for x in cmd]
-        if c[0] == "rsync":
+        if c[-1] == "/w/check.tcl":
+            out.append("final_drc")
+        elif c[0] == "rsync":
             out.append("stage")
         elif c[0] == "bash" and c[1].endswith("eco2_run.sh"):
             out.append("session")
@@ -137,7 +146,7 @@ def test_iteration_order_and_signed_record(tmp_path, so_tools):
     k = mk_kit(tmp_path)
     fake = Fake([so_rec(-20, 2)])
     it = X.iterate(1, k, tmp_path / "root", k, None, so_tools, 48, 8, run=fake)
-    assert names(fake) == ["session", "finish", "clk", "abstract", "mgd", "signoff"]
+    assert names(fake) == ["session", "finish", "final_drc", "clk", "abstract", "mgd", "signoff"]
     assert it["status"] == "SIGNED" and it["metrics"]["signed"]
     assert it["eco2"]["changes"]["resize"] == 3
     assert it["eco_changes"].endswith("eco_changes.jsonl")
@@ -244,15 +253,32 @@ def test_session_script_contract():
 def test_reroute_refreshes_route_record_and_dirty_route_stops(tmp_path, so_tools):
     k = mk_kit(tmp_path)
     lg = k / "run" / "logs" / "asap7" / NICK / "base" / "5_2_route.json"
-    lg.write_text(json.dumps({"detailedroute__route__drc_errors": 7, "other": 1}))
+    lg.write_text(json.dumps({"detailedroute__route__drc_errors": 7, "detailedroute__route__drc_errors__iter:0": 5, "other": 1}))
     fake = Fake([so_rec(-20, 2)], eco={"changes": {"insert_buffer": 2, "net_dirty": 4}, "routed": 1, "drvs": 0, "antenna_nets": 0, "rerouted_nets": 4})
     it = X.iterate(1, k, tmp_path / "root", k, None, so_tools, 48, 8, run=fake)
     m = json.loads(Path(it["route_record"]["json"]).read_text())
     assert m["detailedroute__route__drc_errors"] == 0 and m["other"] == 1 and m["eco2__rerouted_nets"] == 4
-    assert Path(it["route_record"]["json"] + ".seed").is_file()
+    assert "detailedroute__route__drc_errors__iter:0" not in m
+    assert json.loads(Path(it["route_record"]["json"] + ".seed").read_text())["detailedroute__route__drc_errors__iter:0"] == 5
     fake = Fake([], eco={"changes": {"insert_buffer": 2}, "routed": 1, "drvs": 3, "antenna_nets": 0})
     it = X.iterate(2, k, tmp_path / "root", k, None, so_tools, 48, 8, run=fake)
     assert it["status"] == "NOT_ROUTED_CLEAN" and "finish" not in names(fake)
+
+
+@pytest.mark.parametrize("srcs, expected", [
+    ("net:clknet_leaf_16_clk_t127 net:net107931", "NOT_ROUTED_CLEAN"),
+    ("net:clknet_leaf_16_clk_t127 inst:u0", "SIGNED"),
+    ("net:clknet_leaf_16_clk_t127 net:clknet_leaf_16_clk_t127", "SIGNED"),
+])
+def test_final_short_blocks_eco_with_clean_router(tmp_path, so_tools, srcs, expected):
+    k = mk_kit(tmp_path)
+    fake = Fake([so_rec(-20, 2)])
+    fake.final_report = (f"violation type: Short\n\tsrcs: {srcs}\n"
+                         "\tbbox = (138.6670, 11.3760) - (138.7310, 11.3940) on Layer M2\n")
+    it = X.iterate(1, k, tmp_path / "root", k, None, so_tools, 48, 8, run=fake)
+    assert it["status"] == expected
+    assert it["route_record"]["drc"] == 0 and it["final_drc"]["markers"] == 1
+    assert ("signoff" in names(fake)) == (expected == "SIGNED")
 
 
 def test_drc_seed_passes_marker_report(tmp_path, so_tools):
@@ -367,6 +393,7 @@ def test_eco2_runs_in_the_kit_image_and_signs_off_in_stock(tmp_path, so_tools, m
     by = dict(zip(names(fake), [c for c, _ in fake.calls if c[0] != "rsync"]))
     sess = [kw for cmd, kw in fake.calls if str(cmd[1]).endswith("eco2_run.sh")][0]
     assert sess["env"]["OT_ECO_IMAGE"] == orp
+    assert orp in by["final_drc"]
     for n in ("finish", "mgd"):
         assert f" {orp} bash -lc" in str(by[n][2]), n
     assert str(by["clk"][3]) == orp and str(by["abstract"][7]) == orp
