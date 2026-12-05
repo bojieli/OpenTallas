@@ -74,4 +74,33 @@ class T(unittest.TestCase):
         # TT delay cells slower: setup consumes r*d; A->B setup -10 hold 80 needs d>=-(−10+42+M)/r ... capture later (B), cheaper with r>1
         r1 = run({('A', 'B'): (-60.0, 90.0)}, r=1.0); r2 = run({('A', 'B'): (-60.0, 90.0)}, r=1.5)
         self.assertGreater(r2['M'], r1['M'])
+    def test_cppr_credit_from_common_point(self):
+        # LEAF-GATE 12-05: arr max-min at the deepest common clock cell is credited to the related-pair skew bound
+        sinks = {'A': {'leaf': 'la', 'FF': (140.0, 100.0)}, 'B': {'leaf': 'lb', 'FF': (200.0, 160.0)}}
+        c.CHAIN.clear(); c._ANC.clear()
+        lo0, hi0 = c.pair_skew_bounds('A', 'B', sinks, 80.0)
+        c.CHAIN['FF'] = {'la': ('mid', 41.0), 'lb': ('mid', 41.0), 'mid': ('root', 40.0), 'root': ('PORT', 38.0)}
+        try:
+            lo1, hi1 = c.pair_skew_bounds('A', 'B', sinks, 80.0)
+            self.assertEqual(c.crpr('FF', 'la', 'lb'), 40.0)           # common point is 'mid', never the private leaves
+            c.CHAIN['FF']['mid'] = ('root', None); c._ANC.clear()
+            self.assertEqual(c.crpr('FF', 'la', 'lb'), 38.0)           # unmeasured common cell: shallower point, smaller credit
+        finally:
+            c.CHAIN.clear(); c._ANC.clear()
+        self.assertEqual(hi0, 0.0); self.assertEqual(hi1, 20.0)         # hold damage 200 - 100 = 100 ps raw (outside 80), 60 credited (20 ps room)
+        self.assertEqual(lo1, lo0 - 40.0)
+
+    def test_pair_skew_binds_slack_rich_pair(self):
+        # LEAF-GATE 12-05: a pair with rich slack on both sides still carries the pair-skew bound.  A->B (async, no skew bound of its own)
+        # needs B 100+M ps later than A, A->C (hold) needs C M ps earlier than A; the slack-rich B->C pair allows only 80 ps between B and C
+        sinks = {n: {'FF': (100.0, 100.0)} for n in 'ABC'}
+        pairs = {('A', 'B'): (-142.0, 300.0, True, True), ('B', 'C'): (300.0, 300.0, True, True), ('A', 'C'): (300.0, 0.0, True, True)}
+        c.ASYNC_PAIRS.clear(); c.ASYNC_PAIRS.add(('A', 'B'))
+        try:
+            free = c.solve_level(pairs, sinks, 'inst', 150.0, -42.0, 0.0, 0)
+            gated = c.solve_level(pairs, sinks, 'inst', 150.0, -42.0, 0.0, 80.0)
+        finally:
+            c.ASYNC_PAIRS.clear()
+        self.assertAlmostEqual(free['M'], 25.0, delta=0.5); self.assertAlmostEqual(gated['M'], -10.0, delta=0.5)
+
 if __name__ == '__main__': unittest.main()

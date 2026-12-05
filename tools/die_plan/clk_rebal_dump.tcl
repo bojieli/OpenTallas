@@ -44,6 +44,30 @@ close $fh
 puts "OT_CR_PAIRS $corner $mode n $n worst $w"
 # sinks: every register clock pin: driver instance of its clock net (leaf group), propagated max/min arrival
 set blk [ord::get_db_block]
+# LEAF-GATE 12-05: common-point dump for CPPR credit.  chain_<corner>.tsv: clock_cell parent_clock_cell out_arr_max out_arr_min
+proc ot_cr_ckdrv {inst} {
+  set pick NULL
+  foreach t [$inst getITerms] { if {[$t isInputSignal]} {
+    if {$pick eq "NULL" || [[$t getMTerm] getName] in {CLK A}} { set pick $t } } }
+  if {$pick eq "NULL" || [$pick getNet] eq "NULL"} { return NULL }
+  foreach d [[$pick getNet] getITerms] { if {[$d isOutputSignal]} { return [$d getInst] } }
+  return NULL
+}
+proc ot_cr_chain {inst fh} {
+  global ot_cr_seen
+  while {$inst ne "NULL"} {
+    set n [$inst getName]
+    if {[info exists ot_cr_seen($n)]} return
+    set ot_cr_seen($n) 1
+    set a1 ""; set a2 ""; set on ""
+    foreach t [$inst getITerms] { if {[$t isOutputSignal]} { set on "$n/[[$t getMTerm] getName]"; break } }
+    if {$on ne ""} { catch { set p [get_pins -quiet [string map {\[ \\\[ \] \\\]} $on]]; set a1 [get_property $p arrival_max_rise]; set a2 [get_property $p arrival_min_rise] } }
+    set up [ot_cr_ckdrv $inst]
+    puts $fh "$n\t[expr {$up eq "NULL" ? "PORT" : [$up getName]}]\t$a1\t$a2"
+    set inst $up
+  }
+}
+set cf [open $out/chain_$corner.tsv w]
 set sf [open $out/sinks_$corner.tsv w]
 set ns 0; set nq 0
 array set parent_of {}
@@ -73,7 +97,7 @@ foreach p [all_registers -clock_pins] {
       foreach t [$net getITerms] { if {[$t isOutputSignal]} {
         set gi [$t getInst]; set g [$gi getName]
         if {![info exists parent_of($g)]} { set parent_of($g) [ot_cr_drv $blk $gi] }
-        set gp $parent_of($g); break } }
+        set gp $parent_of($g); ot_cr_chain $gi $cf; break } }
     }
   }
   if {$g eq "?"} { incr nq }
@@ -81,5 +105,7 @@ foreach p [all_registers -clock_pins] {
   incr ns
 }
 close $sf
+close $cf
+puts "OT_CR_CHAIN $corner cells [array size ot_cr_seen]"
 puts "OT_CR_SINKS $corner n $ns unresolved_group $nq"
 exit

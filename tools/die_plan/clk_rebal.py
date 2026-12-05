@@ -16,7 +16,7 @@ Gates (owner academic profile): setup >= gs (-42), hold >= gh (0).  Margin M = m
     This is an exact LP (dual of the max cycle-mean / parametric shortest path), solved by bisection + SPFA instead of an LP library: stdlib only,
     no solver dependency, exact to the bisection step (0.25 ps), and the infeasible side returns the limiting negative cycle (the diagnosis).
   * minimal-latency solution at M*: a_v = -dist(v -> ref) on the same graph (pointwise smallest feasible vector, so the fewest / smallest delays).
-Pair-skew gate (<= 80 ps related-pair skew, no CPPR credit here = pessimistic) is a per-pair bound on d from the sink arrivals."""
+Pair-skew gate (<= 80 ps related-pair skew; CPPR credited from chain_<corner>.tsv, else none = pessimistic) is a per-pair bound on d from the sink arrivals."""
 import argparse, collections, json, os, sys
 
 REF = '<ref>'
@@ -57,7 +57,37 @@ def load(d):
             except ValueError: a1 = a2 = None
             e = sinks.setdefault(i, {'leaf': leaf, 'parent': par, 'macro': pin.rsplit('/', 1)[-1] not in ('CLK', 'CLKN')})
             e[corner] = (a1, a2)
+    CHAIN.clear(); _ANC.clear()
+    for corner in ('TT', 'FF'):
+        m = {}
+        for r in rd(os.path.join(d, 'chain_%s.tsv' % corner)):
+            if len(r) != 4: continue
+            try: cr = float(r[2]) - float(r[3])
+            except ValueError: cr = None
+            m[r[0]] = (r[1], cr)
+        if m: CHAIN[corner] = m
     return S, H, sinks, cnt, top
+
+CHAIN = {}          # corner -> {clock cell: (parent clock cell, out arrival max - min or None)}  (clk_rebal_dump.tcl chain_<corner>.tsv)
+_ANC = {}
+
+def _ancestors(corner, cell):
+    k = (corner, cell)
+    if k not in _ANC:
+        out, seen, m = [], set(), CHAIN[corner]
+        while cell in m and cell not in seen:
+            seen.add(cell); out.append(cell); cell = m[cell][0]
+        _ANC[k] = out
+    return _ANC[k]
+
+def crpr(corner, leaf_u, leaf_v):
+    """CPPR credit (ps) of a pair = arrival max - min at the deepest common clock cell of the two sink drivers; 0 without a chain dump.
+    A common cell without a measured arrival falls through to its parent (shallower common point = smaller credit)."""
+    if corner not in CHAIN: return 0.0
+    av = set(_ancestors(corner, leaf_v))
+    for c in _ancestors(corner, leaf_u):
+        if c in av and CHAIN[corner][c][1] is not None: return max(0.0, CHAIN[corner][c][1])
+    return 0.0
 
 def smax_of(d, default=300.0):
     # the dump's slack cut (ps): an unlisted side of a pair is >= this (or the endpoint's last listed slack when its path list is full)
@@ -88,7 +118,7 @@ def node_of(inst, sinks, level):
     return e.get(level, inst) if e.get(level, '?') not in ('?', 'PORT') else inst
 
 def pair_skew_bounds(u, v, sinks, ps):
-    """bounds on d = a_v - a_u from the related-pair skew gate (no CPPR credit): setup damage Lmax - Cmin <= ps, hold damage Cmax - Lmin <= ps"""
+    """bounds on d = a_v - a_u from the related-pair skew gate (CPPR credit from the common-point dump when present): setup damage Lmax - Cmin - crpr <= ps, hold damage Cmax - Lmin - crpr <= ps"""
     lo, hi = -1e9, 1e9
     if u is None or v is None or u not in sinks or v not in sinks: return lo, hi
     if sinks[u].get('macro') or sinks[v].get('macro'): return lo, hi     # hard macro / ETM clock pin: the pin arrival excludes its internal insertion (CORE-CLK-COMP), so the pin-level skew is not the gate quantity
@@ -96,8 +126,9 @@ def pair_skew_bounds(u, v, sinks, ps):
         a, b = sinks[u].get(c), sinks[v].get(c)
         if not a or not b or None in a or None in b: continue
         lmax, lmin = a; cmax, cmin = b
-        lo = max(lo, -ps - (cmin - lmax))                      # -(Cmin - Lmax + d) <= ps  =>  d >= -ps - (Cmin - Lmax)
-        hi = min(hi, ps - (cmax - lmin))                                                  #  (Cmax - Lmin + d) <= ps  =>  d <= ps - (Cmax - Lmin)
+        cr = crpr(c, sinks[u].get('leaf'), sinks[v].get('leaf'))
+        lo = max(lo, -ps - (cmin - lmax) - cr)                 # -(Cmin + crpr - Lmax + d) <= ps  =>  d >= -ps - (Cmin - Lmax) - crpr
+        hi = min(hi, ps - (cmax - lmin) + cr)                  #  (Cmax - crpr - Lmin + d) <= ps  =>  d <= ps - (Cmax - Lmin) + crpr
     return min(lo, 0.0), max(hi, 0.0)       # a pair already outside the gate may only move toward it, never further (d = 0 stays feasible)
 
 class Graph:
@@ -109,28 +140,28 @@ class Graph:
     def add(s, a, b, w): s.e.append((s.nid(a), s.nid(b), w))
 
 def spfa_to_ref(n, edges, ref=0, cap=None):
-    """shortest distance FROM every node TO ref (= from ref on the reversed graph); returns (dist, None) or (None, negative-cycle node list)"""
+    """shortest distance FROM every node TO ref (= from ref on the reversed graph); returns (dist, None) or (None, negative-cycle node list).
+    A negative cycle shows up as a cycle of the predecessor graph; it is looked for every n relaxations (LEAF-GATE 12-05: waiting for a node
+    to be relaxed n times took minutes per infeasible M on 100k-pair kits)."""
     adj = [[] for _ in range(n)]
     for a, b, w in edges: adj[b].append((a, w))                 # reversed
     dist = [0.0] * n                                            # virtual super source (all 0): detects any negative cycle, ref not special
-    q = collections.deque(range(n)); inq = [True] * n; cntp = [0] * n; pred = [-1] * n
-    lim = n + 1
+    q = collections.deque(range(n)); inq = [True] * n; pred = [-1] * n; relax = 0
     while q:
         x = q.popleft(); inq[x] = False
         dx = dist[x]
         for y, w in adj[x]:
             nd = dx + w
             if nd < dist[y] - 1e-9:
-                dist[y] = nd; pred[y] = x; cntp[y] += 1
-                if cntp[y] > lim:
-                    cyc = []; z = y
-                    for _ in range(n): z = pred[z]               # walk into the cycle
-                    st = z
-                    while True:
-                        cyc.append(z); z = pred[z]
-                        if z == st: break
-                    return None, cyc[::-1]
+                dist[y] = nd; pred[y] = x; relax += 1
                 if not inq[y]: inq[y] = True; q.append(y)
+                if relax >= n:
+                    relax = 0; col = [0] * n
+                    for s0 in range(n):
+                        z = s0; path = []
+                        while z != -1 and col[z] == 0: col[z] = 1; path.append(z); z = pred[z]
+                        if z != -1 and col[z] == 1: return None, path[path.index(z):][::-1]
+                        for m in path: col[m] = 2
     return dist, None
 
 def build(pairs, sinks, level, M, amax, gs, gh, ps, ports=True, r=1.0):
@@ -146,11 +177,12 @@ def build(pairs, sinks, level, M, amax, gs, gh, ps, ports=True, r=1.0):
         if a == b:
             if a != REF: same_cap = min(same_cap, s - gs, h - gh)
             continue
-        # prune pairs that no allowed skew can bind at this M (both sides stay >= gate + M for every |d| <= amax)
-        if s - gs - Mp >= amax and h - gh - Mp >= amax: continue
+        # prune (below) pairs that no allowed skew can bind at this M (slack gates AND pair-skew bound, for every |d| <= amax)
         hx = HOLD_EXTRA if (v is not None and sinks.get(v, {}).get("macro")) else 0.0
         lo, hi = (gs + Mp - s) / r, h - gh - Mp - hx      # d (FF latency difference) in [lo, hi]; setup sees r*d (TT delay cells are slower)
         plo, phi = pair_skew_bounds(u, v, sinks, ps) if (ps and (u, v) not in ASYNC_PAIRS) else (-1e9, 1e9)
+        far = s - gs - Mp >= amax and h - gh - Mp >= amax
+        if far and plo <= -amax and phi >= amax: continue     # neither the slack gates nor the pair-skew gate can bind (LEAF-GATE 12-05: pruning on slack alone dropped binding pair-skew bounds)
         lo, hi = max(lo, plo), min(hi, phi)
         g.add(a, b, hi); g.add(b, a, -lo); used.append((u, v, a, b))
     import re as _re
