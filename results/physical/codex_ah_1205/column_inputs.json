@@ -1,0 +1,35 @@
+{
+  "schema": "s81_column_trial_inputs.v1",
+  "type": "col_h9_r2__t1__clce45cab5__pvdc7d4221",
+  "parent_plan_sha256": "8b5694add5ae4887ae1f494d434b36f5cc79bcebe8cd5872be13d1e1354beadb",
+  "period_ps": 833,
+  "kit_gen_env": {
+    "OT_HOLD_PAD_BLOCK": "0",
+    "OT_ROUTER_TECH_RULES": "prl"
+  },
+  "forms": {
+    "abut": {
+      "plan_sha256": "65d2f075fb62fb3de922a45796be830d622e8d55c50df41140ea3476b5b3cf83",
+      "static_grid_snapped_gaps_um": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "unresolved_macro_snaps": 0
+    },
+    "gap": {
+      "plan_sha256": "25106b6b6ca9968523d348a3283fba3b5e2674730d07f3067c49f023ddf62582",
+      "static_grid_snapped_gaps_um": [
+        39.852,
+        39.852,
+        39.852,
+        39.852
+      ],
+      "unresolved_macro_snaps": 0
+    }
+  },
+  "partial_source": "a612633ce38268be9d6d88730e8471c05b24ff4c701012b0b3fd0b2c3f75298a",
+  "col3_lef_sha256": "ea1dca149aa8b668f1b476a7a70b56310e628ecfd0acb8ce9176e3e830b132ce",
+  "tests": "Static plan, real core pin LEFs, macro_grid_snap and four oriented half/col3 pairs. Independent of PRE, G0, bind and GRT."
+}
