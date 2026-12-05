@@ -1,0 +1,98 @@
+{
+  "host": "epyc7",
+  "scratch": "/srv/opentallas-scratch2/claude/CODEX-AC/probe",
+  "period_ps": 833,
+  "base": "REP-KV2/runs/prE_ec/ctsm",
+  "frame": "CTS placement RC, propagated clk, TT setup 60 ps, FF hold 25 ps. Kit vclk inter-clock exceptions and seam input contract. Per-endpoint worst path per group.",
+  "equivalence": "PENDING",
+  "padded_database_census": {
+    "ea": {
+      "database": "ea.odb",
+      "instances": 80751,
+      "new_hb4": 6333,
+      "endpoints": 1879,
+      "chain_length_histogram": {
+        "1": 345,
+        "2": 359,
+        "3": 515,
+        "4": 92,
+        "5": 151,
+        "6": 317,
+        "7": 100
+      }
+    },
+    "ec": {
+      "database": "pad.odb",
+      "instances": 87157,
+      "new_hb4": 9301,
+      "endpoints": 2784,
+      "chain_length_histogram": {
+        "1": 821,
+        "2": 193,
+        "3": 199,
+        "4": 620,
+        "5": 690,
+        "6": 260,
+        "7": 1
+      }
+    }
+  },
+  "placement_rc": {
+    "base": {
+      "tt": {
+        "worst_slack_ps": -147.8857042738816,
+        "endpoints_below_gate": 61,
+        "negative_macro_input_endpoints": 1
+      },
+      "ff": {
+        "worst_slack_ps": -111.97789962282775,
+        "endpoints_below_gate": 3683,
+        "negative_macro_input_endpoints": 2277
+      }
+    },
+    "bank": {
+      "tt": {
+        "worst_slack_ps": -300.78895050530326,
+        "endpoints_below_gate": 138,
+        "negative_macro_input_endpoints": 148
+      },
+      "ff": {
+        "worst_slack_ps": -195.10826365888744,
+        "endpoints_below_gate": 3059,
+        "negative_macro_input_endpoints": 0
+      }
+    },
+    "lock": {
+      "tt": {
+        "worst_slack_ps": -147.8857042738816,
+        "endpoints_below_gate": 60,
+        "negative_macro_input_endpoints": 1
+      },
+      "ff": {
+        "worst_slack_ps": -69.73113780946925,
+        "endpoints_below_gate": 1413,
+        "negative_macro_input_endpoints": 0
+      }
+    },
+    "face": {
+      "tt": {
+        "worst_slack_ps": -104.00635949628834,
+        "endpoints_below_gate": 138,
+        "negative_macro_input_endpoints": 3
+      },
+      "ff": {
+        "worst_slack_ps": -162.47558918798896,
+        "endpoints_below_gate": 1750,
+        "negative_macro_input_endpoints": 0
+      }
+    }
+  },
+  "sha256": {
+    "base.odb": "2a6d04147b679acde8d516b0c50d1472a4ec157c2e60b8442947814f6637b188",
+    "pad.odb": "b3bd9f05db372573fc1e84600907507fe12a6f100a7cc2d7111fae6f06f13bea",
+    "ea.odb": "2bdd46956f044cb3e4d6617d433c4d855f49a911749f0e27d672172d5b5347dd",
+    "lock.odb": "7a4b8a83197bf53afd79e7c3402c43540796199875d13da051e55d9c15398f19",
+    "constraint.sdc": "a643dab178c7fefc2d3ef231267bce3748d95b480df8d8a9d14af66eaede601f",
+    "vclk_ff.sdc": "b804eadf3d3c656dbc3d425af0d4c8e54f92be8d34b68f9d0a5d7f4857ea5a42"
+  }
+}
