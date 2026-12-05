@@ -1,0 +1,15 @@
+{
+  "physical_m7_um2": 6893.841888000001,
+  "opened_um2": 3077.69988,
+  "opened_outside_mask": 0,
+  "exposed_real_metal_um2": 0,
+  "rectangles": 29,
+  "pin_open_um2": {
+    "arst_n": 0.024576,
+    "clk": 0.024576,
+    "clk_c0": 0.022528,
+    "clk_c1": 0.022528,
+    "clk_c2": 0.022528,
+    "clk_t1": 0.024576
+  }
+}
