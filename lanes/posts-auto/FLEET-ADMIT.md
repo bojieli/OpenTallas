@@ -1,0 +1,5 @@
+- 2026-11-24 22:40 PST DONE [FLEET-ADMIT] ot-push-main otpush-tolerant-swine-819278 on tolerant-swine: rc=0 after 16 s, ended 22:40:35, log none, cmd: ot-push-main 
+- 2026-11-25 00:23 PST DONE [FLEET-ADMIT] ot-push-main otpush-tolerant-swine-2183884 on tolerant-swine: rc=0 after 405 s, ended 00:23:51, log none, cmd: ot-push-main 
+- 2026-11-25 00:28 PST DONE [FLEET-ADMIT] ot-push-main otpush-tolerant-swine-2615344 on tolerant-swine: rc=0 after 196 s, ended 00:28:21, log none, cmd: ot-push-main 
+- 2026-11-25 00:42 PST DONE [FLEET-ADMIT] ot-push-main otpush-tolerant-swine-3313245 on tolerant-swine: rc=0 after 159 s, ended 00:42:03, log none, cmd: ot-push-main 
+- 2026-11-25 01:33 PST DONE [FLEET-ADMIT] ot-push-main otpush-tolerant-swine-1298523 on tolerant-swine: rc=0 after 187 s, ended 01:33:51, log none, cmd: ot-push-main 

@@ -1,0 +1,18 @@
+- 2026-11-21 21:57 PST DONE [FLOW-FLEET-R1] ot-push-main otpush-renewed-glider-4023340 on renewed-glider: rc=0 after 20 s, ended 05:57:09, log none, cmd: ot-push-main 
+- 2026-11-21 22:02 PST DONE [FLOW-FLEET-R1] ot-push-main otpush-renewed-glider-4133696 on renewed-glider: rc=0 after 22 s, ended 06:02:17, log none, cmd: ot-push-main 
+- 2026-11-21 22:08 PST DONE [FLOW-FLEET-R1] ot-push-main otpush-renewed-glider-63056 on renewed-glider: rc=0 after 74 s, ended 06:08:57, log none, cmd: ot-push-main 
+- 2026-11-21 22:18 PST DONE [FLOW-FLEET-R1] ot-push-main otpush-renewed-glider-263030 on renewed-glider: rc=0 after 25 s, ended 06:18:01, log none, cmd: ot-push-main 
+- 2026-11-21 22:29 PST DONE [FLOW-FLEET-R1] ot-push-main otpush-renewed-glider-514240 on renewed-glider: rc=0 after 18 s, ended 06:29:35, log none, cmd: ot-push-main 
+- 2026-11-21 22:30 PST DONE [FLOW-FLEET-R1] ot-push-main otpush-renewed-glider-547152 on renewed-glider: rc=0 after 13 s, ended 06:30:35, log none, cmd: ot-push-main 
+- 2026-11-21 22:57 PST DONE [FLOW-FLEET-R1] ot-push-main otpush-renewed-glider-879383 on renewed-glider: rc=0 after 405 s, ended 06:57:18, log none, cmd: ot-push-main 
+- 2026-11-21 23:27 PST DONE [FLOW-FLEET-R1] ot-push-main otpush-renewed-glider-1462170 on renewed-glider: rc=0 after 38 s, ended 07:27:54, log none, cmd: ot-push-main 
+- 2026-11-21 23:38 PST DONE [FLOW-FLEET-R1] ot-push-main otpush-renewed-glider-1575631 on renewed-glider: rc=0 after 297 s, ended 07:38:41, log none, cmd: ot-push-main 
+- 2026-11-21 23:39 PST DONE [FLOW-FLEET-R1] ot-push-main otpush-renewed-glider-1689403 on renewed-glider: rc=0 after 15 s, ended 07:39:32, log none, cmd: ot-push-main 
+- 2026-11-21 23:54 PST DONE [FLOW-FLEET-R1] ot-push-main otpush-renewed-glider-2007876 on renewed-glider: rc=0 after 18 s, ended 07:54:33, log none, cmd: ot-push-main 
+- 2026-11-21 23:59 PST DONE [FLOW-FLEET-R1] ot-push-main otpush-renewed-glider-2104157 on renewed-glider: rc=0 after 19 s, ended 07:59:49, log none, cmd: ot-push-main 
+- 2026-11-22 00:22 PST DONE [FLOW-FLEET-R1] ot-push-main otpush-renewed-glider-2440926 on renewed-glider: rc=0 after 415 s, ended 08:22:24, log none, cmd: ot-push-main 
+- 2026-11-22 01:03 PST DONE [FLOW-FLEET-R1] ot-push-main otpush-renewed-glider-3400171 on renewed-glider: rc=0 after 39 s, ended 09:03:36, log none, cmd: ot-push-main 
+- 2026-11-22 02:21 PST DIED [FLOW-FLEET-R1] ot-push-main otpush-renewed-glider-926908 on renewed-glider: rc=3 after 10 s, ended 10:21:58, log none, cmd: ot-push-main  | class=UNCLASSIFIED cause=rc 3 after 10 s, no log
+- 2026-11-22 02:23 PST DONE [FLOW-FLEET-R1] ot-run oth-ubuntu-3524718-1795340054 on tolerant-swine: rc=0 after 2960 s, ended 02:23:31, log /srv/opentallas-scratch2/claude/FLOW-FLEET-R1/tmp/lec_t36.log, cmd: --mem 40 --threads 8 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/dc92652f0d5/private/FAM-S81-SLICE-R4/slice_
+- 2026-11-22 02:38 PST DONE [FLOW-FLEET-R1] ot-push-main otpush-renewed-glider-992457 on renewed-glider: rc=0 after 855 s, ended 10:38:41, log none, cmd: ot-push-main 
+- 2026-11-22 02:50 PST DONE [FLOW-FLEET-R1] ot-push-main otpush-renewed-glider-1370284 on renewed-glider: rc=0 after 422 s, ended 10:50:49, log none, cmd: ot-push-main 

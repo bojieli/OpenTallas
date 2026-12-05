@@ -1,0 +1,2 @@
+- 2026-11-28 22:49 PST DIED [PROP-FTCROSS] ot-push-main otpush-renewed-glider-3509048 on renewed-glider: rc=4 after 8 s, ended 06:49:11, log /srv/opentallas-scratch2/claude/PROP-FTCROSS/push.log, cmd: ot-push-main --test-timeout 5400 | class=TEST-FAIL cause=ot-push-main: rc 4: TESTS FAILED rc=1; nothing pushed
+- 2026-11-28 22:51 PST DONE [PROP-FTCROSS] ot-push-main otpush-renewed-glider-3537819 on renewed-glider: rc=0 after 22 s, ended 06:51:22, log /srv/opentallas-scratch2/claude/PROP-FTCROSS/push.log, cmd: ot-push-main --test-timeout 5400

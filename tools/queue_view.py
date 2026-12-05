@@ -92,7 +92,8 @@ def present_set(coord):
 def missing(coord):
     have = present_set(coord)
     todo, seen = [], set()
-    for p in sorted(glob.glob(os.path.join(coord, POSTS, "*.md"))):
+    # TABLE-HYGIENE 12-05: posts-auto/ holds the ot-run automatic lines split out of the lane files (bin/post.sh); same view, same dedup
+    for p in sorted(glob.glob(os.path.join(coord, POSTS, "*.md"))) + sorted(glob.glob(os.path.join(coord, POSTS + "-auto", "*.md"))):
         if os.path.basename(p).startswith(("_", ".", "README")):
             continue
         for i, (key, lines, t) in enumerate(blocks(read(p))):

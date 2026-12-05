@@ -1,1 +1,0 @@
-- 2026-12-03 14:39 PST DONE [KV-CAL-B] ot-run oth-ubuntu-1192033-1796333506 on mighty-parakeet: rc=0 after 4059 s, ended 22:39:21, log /srv/opentallas-scratch2/claude/KV-CAL/B/run.log, cmd: --mem 16 --threads 8 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/KV-CAL/B -- bash run.sh

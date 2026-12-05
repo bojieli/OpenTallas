@@ -1,0 +1,1 @@
+- 2026-12-01 02:11 PST DONE [QC-TIMING] ot-run oth-ubuntu-3351474-1796119235 on tolerant-swine: rc=0 after 653 s, ended 02:11:17, log none, cmd: --mem 60 --threads 8 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/QC-TIMING --stage /srv/opentallas-scratch2/claude/kw43-wave-1109n/r

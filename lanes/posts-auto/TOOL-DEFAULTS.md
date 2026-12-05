@@ -1,0 +1,3 @@
+- 2026-11-29 22:33 PST DONE [TOOL-DEFAULTS] ot-push-main otpush-civil-redfish-355631 on civil-redfish: rc=0 after 466 s, ended 06:33:28, log /srv/opentallas-scratch2/claude/TOOL-DEFAULTS/push.log, cmd: ot-push-main --test-timeout 5400
+- 2026-11-29 23:01 PST DONE [TOOL-DEFAULTS] ot-push-main otpush-civil-redfish-1622434 on civil-redfish: rc=0 after 35 s, ended 07:01:28, log /srv/opentallas-scratch2/claude/TOOL-DEFAULTS/push2.log, cmd: ot-push-main 
+- 2026-11-29 23:16 PST DONE [TOOL-DEFAULTS] ot-push-main otpush-civil-redfish-2122623 on civil-redfish: rc=0 after 101 s, ended 07:16:06, log /srv/opentallas-scratch2/claude/TOOL-DEFAULTS/push3.log, cmd: ot-push-main --test-timeout 3600

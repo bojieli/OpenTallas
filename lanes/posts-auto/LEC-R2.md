@@ -1,0 +1,4 @@
+- 2026-11-26 11:02 PST DIED [LEC-R2] ot-push-main otpush-tolerant-swine-3492928 on tolerant-swine: rc=2 after 103 s, ended 11:02:36, log none, cmd: ot-push-main  | class=NO-PATTERN cause=rc 2 after 103 s, no log
+- 2026-11-26 11:02 PST DONE [LEC-R2] ot-push-main otpush-tolerant-swine-3348750 on tolerant-swine: rc=0 after 313 s, ended 11:02:40, log none, cmd: ot-push-main 
+- 2026-11-26 11:03 PST DONE [LEC-R2] ot-push-main otpush-tolerant-swine-3607997 on tolerant-swine: rc=0 after 1 s, ended 11:03:01, log none, cmd: ot-push-main 
+- 2026-11-26 11:23 PST DONE [LEC-R2] ot-push-main otpush-tolerant-swine-19594 on tolerant-swine: rc=0 after 482 s, ended 11:23:58, log /home/ubuntu/tmp/lecr2/push_fo.out, cmd: ot-push-main 

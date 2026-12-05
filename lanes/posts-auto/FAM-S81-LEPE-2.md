@@ -1,0 +1,1 @@
+- 2026-11-21 06:01 PST DONE [FAM-S81-LEPE-2] ot-run oth-ubuntu-1896285-1795269376 on civil-redfish: rc=0 after 318 s, ended 14:01:32, log /srv/opentallas-scratch2/claude/fam-lepe/p9/runbench.log, cmd: --mem 60 --threads 8 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/fam-lepe/p9 -- bash /srv/opentallas-scratch2/claude/fam-lepe/p9/ru

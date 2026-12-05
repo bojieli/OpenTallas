@@ -1,0 +1,1 @@
+- 2026-11-21 05:37 PST DIED [FABLE-FIX-S81-COLROM] ot-run oth-ubuntu-1325780-1795268165 on tolerant-swine: rc=11 after 82 s, ended 05:37:25, log /srv/opentallas-scratch2/claude/fable-fix-s81-colrom/gate1_otrun.log, cmd: --mem 64 --threads 4 --plan-job bind --priority plan --hosts epyc10 --dir /srv/opentallas-scratch2/claude/fable-fix-s81-colrom -- bash /srv/

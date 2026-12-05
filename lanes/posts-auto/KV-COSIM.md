@@ -1,0 +1,5 @@
+- 2026-12-03 17:27 PST DONE [KV-COSIM] ot-push-main otpush-civil-redfish-3739684 on civil-redfish: rc=0 after 0 s, ended 01:27:34, log none, cmd: ot-push-main --help
+- 2026-12-03 17:30 PST DONE [KV-COSIM] ot-push-main otpush-civil-redfish-3744160 on civil-redfish: rc=0 after 78 s, ended 01:29:03, log none, cmd: ot-push-main --dry-run
+- 2026-12-03 17:32 PST DONE [KV-COSIM] ot-push-main otpush-civil-redfish-3765508 on civil-redfish: rc=0 after 178 s, ended 01:32:04, log none, cmd: ot-push-main 
+- 2026-12-03 17:56 PST DONE [KV-COSIM] ot-push-main otpush-civil-redfish-170682 on civil-redfish: rc=0 after 40 s, ended 01:56:58, log none, cmd: ot-push-main 
+- 2026-12-03 17:59 PST DONE [KV-COSIM] ot-push-main otpush-civil-redfish-237829 on civil-redfish: rc=0 after 31 s, ended 01:59:28, log none, cmd: ot-push-main 

@@ -1,0 +1,17 @@
+- 2026-11-24 22:46 PST DONE [wt] ot-push-main otpush-tolerant-swine-1267692 on tolerant-swine: rc=0 after 18 s, ended 22:46:56, log /tmp/qctl-push.log, cmd: ot-push-main 
+- 2026-11-26 09:25 PST DONE [wt] ot-push-main otpush-tolerant-swine-3356196 on tolerant-swine: rc=0 after 19 s, ended 09:25:42, log /home/ubuntu/crr_logs/push.log, cmd: ot-push-main 
+- 2026-11-26 09:43 PST DIED [wt] ot-push-main otpush-tolerant-swine-4193443 on tolerant-swine: rc=4 after 34 s, ended 09:43:18, log none, cmd: ot-push-main  | class=NO-PATTERN cause=rc 4 after 34 s, no log
+- 2026-11-26 09:49 PST DONE [wt] ot-push-main otpush-tolerant-swine-215848 on tolerant-swine: rc=0 after 46 s, ended 09:49:13, log none, cmd: ot-push-main 
+- 2026-11-26 10:15 PST DIED [wt] ot-push-main otpush-tolerant-swine-1186299 on tolerant-swine: rc=4 after 390 s, ended 10:15:54, log /tmp/rr2_push.log, cmd: ot-push-main  | class=TEST-FAIL cause=FAILED tools/die_plan/test_signoff_flow_tag_ctx.py::StampFlowTag::test_unset_or_malformed_unchanged
+- 2026-11-26 10:30 PST DONE [wt] ot-push-main otpush-tolerant-swine-1490490 on tolerant-swine: rc=0 after 816 s, ended 10:30:05, log /tmp/rr2_push.log, cmd: ot-push-main 
+- 2026-11-26 13:01 PST DONE [wt] ot-push-main otpush-tolerant-swine-1372357 on tolerant-swine: rc=0 after 0 s, ended 13:01:27, log none, cmd: ot-push-main --help
+- 2026-11-26 13:01 PST DONE [wt] ot-push-main otpush-tolerant-swine-1386463 on tolerant-swine: rc=0 after 18 s, ended 13:01:54, log none, cmd: ot-push-main 
+- 2026-11-26 13:09 PST DONE [wt] ot-push-main otpush-tolerant-swine-1875675 on tolerant-swine: rc=0 after 160 s, ended 13:09:01, log none, cmd: ot-push-main 
+- 2026-11-26 13:11 PST DONE [wt] ot-push-main otpush-tolerant-swine-2502560 on tolerant-swine: rc=0 after 29 s, ended 13:11:37, log none, cmd: ot-push-main 
+- 2026-11-26 13:31 PST DONE [wt] ot-push-main otpush-tolerant-swine-561369 on tolerant-swine: rc=0 after 16 s, ended 13:31:18, log none, cmd: ot-push-main 
+- 2026-11-26 14:19 PST DONE [wt] ot-push-main otpush-tolerant-swine-1295986 on tolerant-swine: rc=0 after 19 s, ended 14:19:12, log none, cmd: ot-push-main 
+- 2026-11-26 14:58 PST DONE [wt] ot-push-main otpush-viable-ram-3268432 on viable-ram: rc=0 after 27 s, ended 22:58:39, log none, cmd: ot-push-main 
+- 2026-11-26 15:01 PST DONE [wt] ot-push-main otpush-tolerant-swine-927655 on tolerant-swine: rc=0 after 81 s, ended 15:01:39, log none, cmd: ot-push-main 
+- 2026-11-26 15:02 PST DONE [wt] ot-push-main otpush-tolerant-swine-1094695 on tolerant-swine: rc=0 after 14 s, ended 15:02:48, log none, cmd: ot-push-main 
+- 2026-11-26 15:17 PST DONE [wt] ot-push-main otpush-tolerant-swine-1808352 on tolerant-swine: rc=0 after 75 s, ended 15:17:50, log none, cmd: ot-push-main 
+- 2026-11-26 15:33 PST DONE [wt] ot-push-main otpush-tolerant-swine-2371227 on tolerant-swine: rc=0 after 15 s, ended 15:33:48, log none, cmd: ot-push-main 

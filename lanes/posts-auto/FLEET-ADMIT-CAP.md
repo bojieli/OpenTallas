@@ -1,0 +1,4 @@
+- 2026-11-25 03:07 PST DONE [FLEET-ADMIT-CAP] ot-push-main otpush-open-snipe-3104926 on open-snipe: rc=0 after 90 s, ended 11:07:46, log none, cmd: ot-push-main 
+- 2026-11-25 03:19 PST DONE [FLEET-ADMIT-CAP] ot-push-main otpush-open-snipe-3444619 on open-snipe: rc=0 after 91 s, ended 11:19:54, log none, cmd: ot-push-main 
+- 2026-11-25 03:25 PST DONE [FLEET-ADMIT-CAP] ot-push-main otpush-open-snipe-3568140 on open-snipe: rc=0 after 148 s, ended 11:25:19, log none, cmd: ot-push-main 
+- 2026-11-25 03:51 PST DONE [FLEET-ADMIT-CAP] ot-push-main otpush-open-snipe-324673 on open-snipe: rc=0 after 117 s, ended 11:51:07, log none, cmd: ot-push-main 

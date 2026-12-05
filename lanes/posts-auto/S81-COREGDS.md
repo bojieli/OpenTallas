@@ -1,0 +1,2 @@
+- 2026-11-30 01:49 PST DONE [S81-COREGDS] ot-push-main otpush-civil-redfish-2337617 on civil-redfish: rc=0 after 31 s, ended 09:49:06, log /srv/opentallas-scratch2/claude/S81-COREGDS/push1.log, cmd: ot-push-main 
+- 2026-11-30 01:56 PST DONE [S81-COREGDS] ot-push-main otpush-civil-redfish-2504725 on civil-redfish: rc=0 after 36 s, ended 09:56:13, log /srv/opentallas-scratch2/claude/S81-COREGDS/push2.log, cmd: ot-push-main 

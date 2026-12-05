@@ -1,0 +1,3 @@
+- 2026-12-03 23:39 PST DONE [CORE-CLK-COMP] ot-push-main otpush-tolerant-swine-78765 on tolerant-swine: rc=0 after 78 s, ended 23:39:16, log /srv/opentallas-scratch2/claude/CORE-CLK-COMP/push.log, cmd: ot-push-main 
+- 2026-12-03 23:56 PST DONE [CORE-CLK-COMP] ot-push-main otpush-tolerant-swine-667547 on tolerant-swine: rc=0 after 40 s, ended 23:56:15, log none, cmd: ot-push-main 
+- 2026-12-04 00:17 PST DONE [CORE-CLK-COMP] ot-push-main otpush-tolerant-swine-1307496 on tolerant-swine: rc=0 after 79 s, ended 00:17:08, log /srv/opentallas-scratch2/claude/CORE-CLK-COMP/push3.log, cmd: ot-push-main 

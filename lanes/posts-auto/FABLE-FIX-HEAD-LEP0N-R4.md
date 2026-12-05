@@ -1,0 +1,1 @@
+- 2026-11-21 19:21 PST DIED [FABLE-FIX-HEAD-LEP0N-R4] ot-run oth-ubuntu-1082133-1795317650 on tolerant-swine: rc=1 after 47 s, ended 19:21:36, log /home/ubuntu/fable-fix-head-lep0n-r4/parts_elab_e9.otrun.log, cmd: --mem 16 --threads 4 --hosts epyc9 --dir /srv/opentallas-scratch2/claude/fable-fix-head-lep0n-r4/parts --max-wait 900 -- env ELAB_ONLY=1 bas

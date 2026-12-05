@@ -1,0 +1,4 @@
+- 2026-11-21 11:06 PST DIED [FAM-KV-IOPC] ot-run oth-ubuntu-2072529-1795271645 on loved-redfish: rc=2 after 16363 s, ended 19:06:47, log /srv/opentallas-scratch2/claude/fam-kv-iopc/run1/proof_A_route.log, cmd: --hosts epyc7 --mem 64 --threads 8 --dir /srv/opentallas-scratch2/claude/fam-kv-iopc -- bash /srv/opentallas-scratch2/claude/fam-kv-iopc/pro
+  [filed under] FAM-KV-IOPC-R2: FAM-KV-IOPC stood down (chain FAM-KV-IOPC > FAM-KV-IOPC-R2)
+- 2026-11-21 11:25 PST DONE [FAM-KV-IOPC-R2] ot-run oth-ubuntu-2898967-1795287774 on loved-redfish: rc=0 after 1371 s, ended 19:25:42 env=wave+0, log /srv/opentallas-scratch2/claude/fam-kv-iopc-r2/tmp/pc_v3_fp.log, cmd: --hosts epyc7 --mem 48 --threads 8 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-D26/private/F
+- 2026-11-21 11:28 PST DONE [FAM-KV-IOPC-R2] ot-push-main otpush-loved-redfish-3407859 on loved-redfish: rc=0 after 24 s, ended 19:28:01, log none, cmd: ot-push-main 

@@ -7,3 +7,4 @@ autopilot/resolved.tsv merge=union
 lanes/SIGN-RATE.tsv merge=union
 lanes/NEAR-CLOSE.tsv merge=union
 lanes/posts/*.md merge=union
+lanes/posts-auto/*.md merge=union

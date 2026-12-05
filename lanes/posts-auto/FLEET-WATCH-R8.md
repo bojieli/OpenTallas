@@ -1,0 +1,6 @@
+- 2026-11-21 18:41 PST DONE [fleet-watch-r8] ot-push-main otpush-tolerant-swine-268017 on tolerant-swine: rc=0 after 0 s, ended 18:41:59, log none, cmd: ot-push-main --help
+- 2026-11-21 18:46 PST DIED [fleet-watch-r8] ot-push-main otpush-tolerant-swine-278499 on tolerant-swine: rc=4 after 260 s, ended 18:46:40, log none, cmd: ot-push-main 
+- 2026-11-21 18:53 PST DIED [fleet-watch-r8] ot-push-main otpush-tolerant-swine-556259 on tolerant-swine: rc=4 after 295 s, ended 18:53:11, log none, cmd: ot-push-main 
+- 2026-11-21 19:01 PST DIED [fleet-watch-r8] ot-push-main otpush-tolerant-swine-865571 on tolerant-swine: rc=4 after 268 s, ended 19:01:28, log none, cmd: ot-push-main 
+- 2026-11-21 19:10 PST DIED [fleet-watch-r8] ot-push-main otpush-tolerant-swine-1136716 on tolerant-swine: rc=4 after 295 s, ended 19:10:01, log none, cmd: ot-push-main 
+- 2026-11-21 19:25 PST DONE [fleet-watch-r8] ot-push-main otpush-tolerant-swine-1591182 on tolerant-swine: rc=0 after 454 s, ended 19:25:29, log none, cmd: ot-push-main 

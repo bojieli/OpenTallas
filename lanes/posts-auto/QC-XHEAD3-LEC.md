@@ -1,0 +1,1 @@
+- 2026-11-25 19:32 PST DONE [QC-XHEAD3-LEC] ot-run oth-ubuntu-3969657-1795663292 on civil-redfish: rc=0 after 658 s, ended 03:32:29, log none, cmd: --mem 8 --threads 8 --disk 5 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/QC-XHEAD3-LEC/bench -- bash /srv/opentallas-scratch2/claud

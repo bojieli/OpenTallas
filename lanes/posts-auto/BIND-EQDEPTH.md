@@ -1,0 +1,1 @@
+- 2026-11-23 23:18 PST DONE [BIND-EQDEPTH] ot-push-main otpush-viable-ram-3413086 on viable-ram: rc=0 after 138 s, ended 07:18:07, log /srv/opentallas-scratch2/claude/BIND-EQDEPTH/push.log, cmd: ot-push-main 

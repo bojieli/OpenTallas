@@ -1,0 +1,2 @@
+- 2026-11-24 08:34 PST DIED [BINDPROBE-FIX] ot-push-main otpush-tolerant-swine-2673721 on tolerant-swine: rc=4 after 745 s, ended 08:34:15, log /srv/opentallas-scratch2/claude/BINDPROBE-FIX/tmp/push.log, cmd: ot-push-main  | class=TEST-FAIL cause=FAILED tools/autopilot/test_kit_wave_nohub.py::test_place_async_and_otrun_have_the_guard
+- 2026-11-24 08:49 PST DONE [BINDPROBE-FIX] ot-push-main otpush-tolerant-swine-3003835 on tolerant-swine: rc=0 after 852 s, ended 08:49:50, log /srv/opentallas-scratch2/claude/BINDPROBE-FIX/tmp/push2.log, cmd: ot-push-main 

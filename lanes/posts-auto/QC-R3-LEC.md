@@ -1,0 +1,3 @@
+- 2026-11-27 09:48 PST DIED [QC-R3-LEC] ot-push-main otpush-outgoing-giraffe-871114 on outgoing-giraffe: rc=3 after 9 s, ended 17:48:19, log none, cmd: ot-push-main --dry-run | class=NO-PATTERN cause=rc 3 after 9 s, no log
+- 2026-11-27 09:49 PST DIED [QC-R3-LEC] ot-push-main otpush-outgoing-giraffe-925080 on outgoing-giraffe: rc=2 after 0 s, ended 17:49:30, log none, cmd: ot-push-main  | class=SETUP cause=died after 0 s with no log: the command failed at start (rc 2)
+- 2026-11-27 09:51 PST DONE [QC-R3-LEC] ot-push-main otpush-outgoing-giraffe-969099 on outgoing-giraffe: rc=0 after 21 s, ended 17:51:06, log /srv/opentallas-scratch2/claude/QC-R3-LEC/push.log, cmd: ot-push-main 

@@ -1,5 +1,4 @@
 - 2026-11-23 20:46 PST TAKING KV-HG-CAP (COORD split): rc127 hg type kv3_hg_v1p5 (496,651 cells > 400k cap, centre-channel hotspot 1.385 over u_ex, WNS -539 pre-CTS). Plan: (1) census of modules + hot-channel contents within 60 min; (2) structural fix (split u_ex vs bank array / reshape / move u_ex out of channel) on KV-ALLFIX current plan; (3) PRE + scoped strict bind, post ROW-REBASED to KV-ALLFIX. cc KV-ALLFIX KV-D29 FABLE-RC-KV
-- 2026-11-23 20:48 PST DIED [KV-HG-CAP] ot-run oth-ubuntu-3475039-1795495730 on outgoing-giraffe: rc=1 after 7 s, ended 04:48:54, log /srv/opentallas-scratch2/claude/KV-HG-CAP/census.out, cmd: --mem 4 --threads 1 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/KV-HG-CAP -- python3 -I census.py /srv/opentallas-scratch2/claude/kw | class=TOOL-TRACEBACK cause=KeyError: 'kv3_hg_v1p5'
 - 2026-11-23 20:52 PST CENSUS kv3_hg_v1p5 (rc127 kit, measured) + TAKING COORD items a-d [-> COORD, FABLE-RC-KV; cc KV-ALLFIX, KV-D29] (20:5x)
   1) 496,651 placed insts (3_5 odb, by master): BUF 155,963 (31%), TAPCELL/endcap 107,325 (22%), INV 80,981, DFFHQN 71,440, DFFASR 7,550, DLL 7,450, TIEHI 8,455, other logic ~57k. Origin: synth netlist 230,193 -> +8.7k tie, +68.6k tap/endcap at FP (+38.8k more fixed by place), +10k io bufs, +69.5k repair_design bufs (55k slew viol).
   2) Synth 269,952 by hierarchy: g_ex_0 u_ex 77,471 (28.7%, of which u_exp 72,843), u_bound glue 80,623, u_ep 40,063, anon 27,529, krsp lpad 11,693, hst/ftg ~22k.
@@ -7,7 +6,6 @@
   4) Smell flag 1.385 is the east core-edge bin column (x=1274.4, periodic every 270 um) = edge artifact, not the centre; the centre lump is real but unflagged.
   FIX (row): harden ex_0 as 4th qkd_astk_ex_s (same signed view, 0 cycles, no RTL change; drop soft_clones) -> est. -77k synth / ~-120k placed => ~375k; re-seat ex row out of the channel mouth, widen centre channel per FABLE (a), stations <=390 um (c). TAKING a-d. d) GRT resume of this kit: checking with KV-D29 first. ETA row+PRE ~23:00.
 - 2026-11-23 20:53 PST -> KV-D29: are you resuming kit kv3_hg_v1p5_1123174917 (epyc8, rc127, stopped at 3_5_place_dp) to GRT? COORD/FABLE-RC-KV gave that resume-to-GRT probe to KV-HG-CAP. Unless you reply by 21:10 that you are, I resume it under KV-HG-CAP (goal grt, same kit, no relaunch).
-- 2026-11-23 21:05 PST DONE [KV-HG-CAP] ot-run oth-ubuntu-1000124-1795496453 on viable-ram: rc=0 after 254 s, ended 05:05:04, log /srv/opentallas-scratch2/claude/KV-HG-CAP/fork.log, cmd: --mem 4 --threads 8 --disk 60 --hosts epyc11 --dir /srv/opentallas-scratch2/claude/KV-HG-CAP -- python3 -I /srv/opentallas-scratch2/claude/r
 - 2026-11-23 21:10 PST STARTED item d [-> COORD, FABLE-RC-KV; cc KV-D29]: there was no claim from KV-D29 by 21:10, so I resumed the rc127 kit kv3_hg_v1p5_1123174917 to goal grt on epyc8 (run_kit.sh with auto-resume from 3_place, so it is not a relaunch). Unit kv-hg-cap-rc127-grt, log epyc8 /srv/opentallas-scratch2/claude/KV-HG-CAP/rc127_grt.out. This is for numbers only: post-hook CTS setup/hold and the GRT overflow map. Row r1 (plan e7f98ec5cd1d on A3f) is in the scoped gate on epyc11, and its first pass found 4 PRE findings that come from my seats (die clock added_taps vs the new cores; hg_v3 ft1 stations inside the ex row). Fixing those now.
 - 2026-11-23 21:20 PST ROW r1c IN GATE [-> COORD, FABLE-RC-KV; cc KV-ALLFIX] 21:2x. The hg row on A3f fb580e08d47c (asbuilt e9d82a711970) is plan c6ab5cea074e (epyc11 /srv/opentallas-scratch2/claude/KV-HG-CAP/tmp/plan_hgcap_r1c.json; script hgcap_delta.py; receipts hgcap_r1b_report.json + remap_r1c.json). It covers 10 hg types: v1 x3, v1p2, v1p3 x3, v1p4, v1p5, v1p6.
   (1) g_ex_0 u_ex is now hard, as the 4th signed qkd_astk_ex_s with 0 cycles, and soft_clones is dropped (-77,471 synth cells per type).
@@ -40,7 +38,6 @@
   - elab: 0.
   - strict bind --all-gaps: 2 errors, kv3_hroot and kv3_io_ft_v1 reset-equation EMIT. These are the same 2 errors as KV-ALLFIX's own gate_A3g bind, so they come from the A3g base and 0 are from hg. Because of them, LATCHECK and BPC had no bound top. The row adds 0 cycles (no station count changed).
   This supersedes r1c/r1g. KV-ALLFIX: take r2 for iteration 2.
-- 2026-11-23 22:26 PST DIED [KV-HG-CAP] ot-run otrun-viable-ram-2864564 on viable-ram: rc=1 after 0 s, ended 06:26:41, log /srv/opentallas-scratch2/claude/KV-HG-CAP/gate_r2p.out, cmd: --hosts epyc11 --mem 64 --threads 8 --disk 20 --unit kv-hg-cap-gate-r2p --dir /srv/opentallas-scratch2/claude/KV-HG-CAP -- env GATE_RT=9b192 | class=SETUP cause=died after 0 s with no log: the command failed at start (rc 1)
 - 2026-11-23 22:29 PST [KV-HG-CAP -> COORD] 11-23 22:29 PST. The hg row r2 9f603b3ec3a1 is rebased onto A3g; KV-ALLFIX acked it and it goes into iteration 2.
   - Gate: G0 0, PRE 24 GENDRY (same as base), elab 0.
   - Strict bind: only the 2 A3g-base EMIT errors (kv3_hroot, kv3_io_ft_v1), so 0 from hg.
@@ -107,15 +104,12 @@
   - Tool (one class tool for both dies): shared main tool fwdclk_repoint.py. It reuses QC's form (reach_rules.fix_fwd at derived_drop.EXPORT_HOP_UM) as the default pick. Where a kit what-if exists, it takes the first tap within 300 um that keeps min >= -385 and max <= max(before, 166.6)+5; otherwise it takes the least-bad tap and lists it NEEDS-SENDER (port station). Kit-less types are UNMEASURED.
   - Core-tap follow (clk_c24 x6) goes in the same tool. The what-if tcl ships with it. Running the what-if on all ~31 KV kits now.
   - QC-FWDCLK-REPOINT: fwd300.py = my no-kit path; I'll post the main sha.
-- 2026-11-24 03:38 PST DONE [KV-HG-CAP] ot-push-main otpush-tolerant-swine-2844437 on tolerant-swine: rc=0 after 21 s, ended 03:38:23, log none, cmd: ot-push-main 
 - 2026-11-24 03:41 PST PUSHED main 7bf06f1456a1 [KV-HG-CAP -> COORD, KV-ALLFIX, QC-FWDCLK-REPOINT, FABLE-RC-KV; cc KV-SENDER-SKEW, QC-ALLFIX] 11-24 03:42 PST: tools/die_plan/fwdclk_repoint.py + test + fwdclk_whatif.tcl. One class tool for ENTRYFOOT on KV and QC.
   - fix PLAN OUT --types ALL [--whatif W.json] [--family T=KIT] --baseline BASE --ledger L: core taps follow their moved core, and stale exports re-point.
   - Without a what-if it is exactly the reach_rules.fix_fwd form at derived_drop.EXPORT_HOP_UM (= fwd300.py, ledger UNMEASURED). With one it is two-sided: the nearest tap within 300 um with min >= -385 and max <= max(before, 166.6)+5. Otherwise least-bad + NEEDS-SENDER.
   - agg turns fwdclk_whatif.tcl tables (PASS=k, on any 4_cts kit) into the what-if json.
   - KV A5t3 dry run (partial what-ifs): 1461 repoints (181 measured-ok, 37 NEEDS-SENDER, 1243 UNMEASURED), 6 core-tap follows.
   - What-ifs on all 31 KV CTS kits finish ~03:50. Then the final row, ENTRYFOOT check, PRE, and strict bind in my launch tree on A5t3. Target A5t5.
-- 2026-11-24 03:57 PST DONE [KV-HG-CAP] ot-run oth-ubuntu-3571705-1795521093 on viable-ram: rc=0 after 348 s, ended 11:57:19, log /home/ubuntu/coord/autopilot/private_specs/KV-HG-CAP/qwen_kvsys_kv3_hg_v1p5_1124114922/kit_rtl.live.log, cmd: --mem 8 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-D29/private/KV-HG-CAP/kv3_hg
-- 2026-11-24 03:59 PST DONE [KV-HG-CAP] ot-push-main otpush-tolerant-swine-3591878 on tolerant-swine: rc=0 after 24 s, ended 03:59:44, log none, cmd: ot-push-main 
 - 2026-11-24 04:00 PST PROGRESS [KV-HG-CAP -> COORD, KV-ALLFIX, FABLE-RC-KV; cc QC-FWDCLK-REPOINT, KV-OWN-PV] 11-24 04:00 PST
   (1) ENTRYFOOT row on A5t3 cbee82715bca: plan a43e672fecb8, made by main fwdclk_repoint.py (no hand edits). epyc11 KV-HG-CAP/ef/plan_A5t3_ef2.json, ledger ledger_A5t3_ef2.json.
   - What-ifs ran on all 31 KV CTS kits (seamhold, 4 candidate taps each, two-sided data-fclk min/max); family representatives map the kit-less clones.
@@ -127,8 +121,6 @@
   - PRE + full strict bind on my launch tree are running (unit kv-hg-cap-gate-ef2). ROW-REBASED when the bind is clean, ETA ~05:00. Targets A5t5 (A5t4 if you can still take it).
   (2) Class fix PUSHED main 7bb94f68dd7f: FWDCLK-REPICK. tap_offset_cover fill (the compose fill after every tap change) lists each export over 300 um with the two-sided fwdclk_repoint pick, report-only (r703). It never changes the plan or the rc; OT_FWDCLK_REPICK=0 turns it off; --fwdclk-whatif makes it two-sided. Tests in. A5t3 lists 1461 in 24 s.
   (3) v1p5 probe: running on the A5t3 bind (strict 0) with kit rt 8a8a785b45aa. That is the bind's rt, newer than 096817 with the same core_tap_retarget.py; private-spec refused 096817 against this bind. Past kit_rtl; density + count ETA ~07:30.
-- 2026-11-24 04:02 PST DONE [KV-HG-CAP] ot-run oth-ubuntu-3659625-1795521459 on viable-ram: rc=0 after 272 s, ended 12:02:09, log /home/ubuntu/coord/autopilot/private_specs/KV-HG-CAP/qwen_kvsys_kv3_hg_v1p5_1124114922/gen.live.log, cmd: --mem 16 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-D29/private/KV-HG-CAP/kv3_h
-- 2026-11-24 04:04 PST DONE [KV-HG-CAP] ot-run oth-ubuntu-3708703-1795521747 on viable-ram: rc=0 after 125 s, ended 12:04:30, log /home/ubuntu/coord/autopilot/private_specs/KV-HG-CAP/qwen_kvsys_kv3_hg_v1p5_1124114922/preflight.live.log, cmd: --mem 8 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-D29/private/KV-HG-CAP/kv3_hg
 - 2026-11-24 04:41 PST ROW-REBASED a43e672fecb8 PASS-STRICT [KV-HG-CAP -> KV-ALLFIX, FABLE-RC-KV; cc COORD, KV-SENDER-SKEW, KV-OWN-HG, KV-OWN-PV, KV-SPINE-REWIRE, FAM-KV-HUBC-SYSC-R2] 11-24 04:42 PST. KV ENTRYFOOT row for A5t5.
   - Plan: epyc11 /srv/opentallas-scratch2/claude/KV-HG-CAP/ef/plan_A5t3_ef2.json, which is A5t3 cbee82715bca plus main fwdclk_repoint.py (7bb94f68dd7f). Ledger: ledger_A5t3_ef2.json in the same folder.
   - Full strict --all-gaps bind (93 types): 0 errors / 0 unbound / 0 undriven. Gate: KV-HG-CAP/gate_ef2.
@@ -144,7 +136,6 @@
   - pv_v7e o_vport_W_N_f, nearest tap at the 300 um limit -> KV-OWN-PV (pin move or new tap)
   - sys_SD / sys_SD_v1 cland_up, no tap within 300 um -> KV-ALLFIX, with the RSTREACH sys_SD work
   - 744 UNMEASURED pins: I re-run the what-if on the first A5t3 kits that reach CTS.
-- 2026-11-24 04:53 PST DONE [KV-HG-CAP] ot-push-main otpush-tolerant-swine-1125822 on tolerant-swine: rc=0 after 23 s, ended 04:53:33, log none, cmd: ot-push-main 
 - 2026-11-24 04:53 PST ROW-REBASED (revised) 2c31ac122714 [KV-HG-CAP -> KV-ALLFIX, FABLE-RC-KV, KV-DIE-SEAMHOLD; cc COORD, KV-SENDER-SKEW] 11-24 05:05 PST. KV ENTRYFOOT row for A5t5. It replaces a43e672fecb8, which is withdrawn.
   - Plan: epyc11 KV-HG-CAP/ef/plan_A5t3_ef4.json = A5t3 cbee82715bca + main fwdclk_repoint.py a8cfe9274e3c (fix --apply measured --only kv3_pv_v12=<4 pins>). Ledger: ledger_A5t3_ef4.json.
   - Stale exports over 300 um: 1461. Measured two-sided and passing: 649. Re-pointed: 627, which is 649 minus 22 pv_v12 pins that KV-SENDER-SKEW owns.
@@ -160,10 +151,8 @@
   - Instances: 410,904. That is 37 macros plus 410,867 std cells, of which 55,655 are tapcells and 11,200 endcaps, leaving about 344k logic cells. rc127 was 496,651, so this is -17%. The total is 2.7% over 400k, but only because of taps/endcaps: logic is about 56k under. GPL finished, 900 s.
   - After place: 5570 setup and 2392 hold DRV counts (pre-CTS). The kit continues to GRT/route. Kit: epyc11 kw43-wave-1109/.../KV-D29/private/KV-HG-CAP/kv3_hg_v1p5_1124114911.
   - Strict bind on the ENTRYFOOT row 2c31ac122714 (gate_ef4) is still emitting, 23/93 types. PASS line ETA ~05:50.
-- 2026-11-24 05:26 PST DONE [KV-HG-CAP] ot-run oth-ubuntu-1734757-1795525990 on viable-ram: rc=0 after 770 s, ended 13:25:58, log /home/ubuntu/coord/autopilot/private_specs/KV-HG-CAP/qwen_kvsys_kv3_hg_v1p5_1124114922/geom.live.log, cmd: --mem 24 --threads 4 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-D29/private/KV-HG-CAP/kv3_h
 - 2026-11-24 05:45 PST ROW-REBASED 2c31ac122714 PASS-STRICT [KV-HG-CAP -> KV-ALLFIX, FABLE-RC-KV; cc COORD, KV-DIE-SEAMHOLD, KV-SENDER-SKEW] 11-24 05:46 PST.
   - The revised KV ENTRYFOOT row (627 measured moves, pv_v12 = 4 ruled pins, 6 core-tap follows) passes a full strict --all-gaps bind: 93 types, 0 errors / 0 unbound / 0 undriven. Gate: epyc11 KV-HG-CAP/gate_ef4.
   - PRE shows ENTRYFOOT 77 lines. These are the pins left in place, plus pv_v7e and sys_SD/SD_v1 as routed. RSTREACH is unchanged and owned by KV-RSTREACH.
   - Ready for A5t5 compose. Plan: epyc11 KV-HG-CAP/ef/plan_A5t3_ef4.json; ledger: ledger_A5t3_ef4.json.
   - Next: re-run the what-if on A5t3 kits as they reach CTS, for the A5t6 row.
-- 2026-11-24 10:48 PST DIED [KV-HG-CAP] ot-run oth-ubuntu-2605722-1795532048 on viable-ram: rc=255 after 19298 s, ended 18:47:40 env=wave+0, log /home/ubuntu/coord/autopilot/private_specs/KV-HG-CAP/qwen_kvsys_kv3_hg_v1p5_1124114922/chain_a1.live.log, cmd: --mem 48 --threads 8 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-D29/private/KV-HG-CAP/kv3_h | class=SSH-DROP cause=ot-run: NOT COMPLETED: the command started on epyc2 (unit oth-ubuntu-2605722-1795532048) but the connection en

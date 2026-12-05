@@ -1,0 +1,1 @@
+- 2026-11-25 23:25 PST DONE [QC-DRT-TAIL] ot-run oth-ubuntu-3598372-1795677638 on outgoing-giraffe: rc=0 after 317 s, ended 07:25:53, log /srv/opentallas-scratch2/claude/QC-DRT-TAIL/m3_canonical_gate.otrun.log, cmd: --mem 64 --threads 10 --disk 9 --no-spill --max-wait 1800 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/QC-DRT-TAIL -- ot-gate-remote 

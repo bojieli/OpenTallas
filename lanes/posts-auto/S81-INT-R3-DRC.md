@@ -1,0 +1,3 @@
+- 2026-11-27 10:00 PST DONE [S81-INT-R3-DRC] ot-push-main otpush-loved-redfish-2582799 on loved-redfish: rc=0 after 28 s, ended 18:00:52, log none, cmd: ot-push-main 
+- 2026-11-27 10:11 PST DONE [S81-INT-R3-DRC] ot-push-main otpush-loved-redfish-2835450 on loved-redfish: rc=0 after 45 s, ended 18:11:28, log none, cmd: ot-push-main 
+- 2026-11-27 10:43 PST DONE [S81-INT-R3-DRC] ot-run oth-ubuntu-2864733-1795803122 on loved-redfish: rc=0 after 1916 s, ended 18:43:56, log /srv/opentallas-scratch2/claude/S81-INT-R3-DRC/st2.otrun.log, cmd: --mem 45 --threads 8 --disk 20 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/S81-INT-R3-DRC -- bash /srv/opentallas-scratch2/claude/S8

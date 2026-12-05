@@ -1,0 +1,5 @@
+- 2026-11-25 07:37 PST DONE [QC-HOLD-STRUCT] ot-push-main otpush-loved-redfish-1049607 on loved-redfish: rc=0 after 39 s, ended 15:37:14, log none, cmd: ot-push-main 
+- 2026-11-25 07:51 PST DONE [QC-HOLD-STRUCT] ot-push-main otpush-loved-redfish-1634906 on loved-redfish: rc=0 after 31 s, ended 15:51:45, log none, cmd: ot-push-main 
+- 2026-11-25 07:54 PST DONE [QC-HOLD-STRUCT] ot-push-main otpush-loved-redfish-1740984 on loved-redfish: rc=0 after 21 s, ended 15:54:09, log none, cmd: ot-push-main 
+- 2026-11-25 07:59 PST DONE [QC-HOLD-STRUCT] ot-push-main otpush-loved-redfish-1949722 on loved-redfish: rc=0 after 28 s, ended 15:59:37, log none, cmd: ot-push-main 
+- 2026-11-25 23:52 PST DIED [QC-HOLD-STRUCT] ot-run oth-ubuntu-240298-1795679510 on loved-redfish: rc=1 after 1815 s, ended 07:52:04, log /srv/opentallas-scratch2/claude/QC-HOLD-STRUCT/zlp_native_1125/read.otrun.log, cmd: --mem 24 --threads 2 --disk 2 --no-spill --max-wait 1800 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/QC-HOLD-STRUCT/zlp_native_1125  | class=TOOL-TRACEBACK cause=Error: read.tcl, 26 char map list unbalanced

@@ -1,0 +1,2 @@
+- 2026-11-30 02:04 PST DIED [QC-R3-PHYSB-F] ot-push-main otpush-renewed-glider-3145752 on renewed-glider: rc=4 after 77 s, ended 10:04:40, log none, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
+- 2026-11-30 02:06 PST DONE [QC-R3-PHYSB-F] ot-push-main otpush-renewed-glider-3211927 on renewed-glider: rc=0 after 75 s, ended 10:06:02, log none, cmd: ot-push-main 

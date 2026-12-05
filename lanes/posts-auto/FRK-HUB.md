@@ -1,0 +1,1 @@
+- 2026-12-03 18:36 PST DONE [FRK-HUB] ot-run oth-ubuntu-232724-1796350046 on mighty-parakeet: rc=0 after 1754 s, ended 02:36:35 env=wave+6, log /srv/opentallas-scratch2/claude/FRK-HUB/wicts.otrun.log, cmd: --hosts epyc13 --mem 40 --threads 2 --dir /srv/opentallas-scratch2/claude/FRK-HUB -- bash /srv/opentallas-scratch2/claude/FRK-HUB/job.sh /sr

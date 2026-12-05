@@ -1,0 +1,25 @@
+- 2026-11-25 03:00 PST DONE [stage-plateau] ot-push-main otpush-open-snipe-2923606 on open-snipe: rc=0 after 24 s, ended 11:00:09, log none, cmd: ot-push-main 
+- 2026-11-25 03:28 PST DONE [stage-plateau] ot-push-main otpush-open-snipe-3741251 on open-snipe: rc=0 after 20 s, ended 11:28:30, log none, cmd: ot-push-main 
+- 2026-11-25 03:45 PST DONE [stage-plateau] ot-push-main otpush-open-snipe-129754 on open-snipe: rc=0 after 22 s, ended 11:45:05, log none, cmd: ot-push-main 
+- 2026-11-25 04:09 PST DONE [stage-plateau] ot-push-main otpush-open-snipe-1049759 on open-snipe: rc=0 after 59 s, ended 12:09:00, log none, cmd: ot-push-main 
+- 2026-11-25 04:10 PST DONE [stage-plateau] ot-push-main otpush-open-snipe-1128905 on open-snipe: rc=0 after 24 s, ended 12:10:15, log none, cmd: ot-push-main 
+- 2026-11-25 04:14 PST DONE [stage-plateau] ot-push-main otpush-open-snipe-1341844 on open-snipe: rc=0 after 23 s, ended 12:14:58, log none, cmd: ot-push-main 
+- 2026-11-25 04:32 PST DONE [stage-plateau] ot-push-main otpush-open-snipe-2090255 on open-snipe: rc=0 after 30 s, ended 12:32:21, log none, cmd: ot-push-main 
+- 2026-11-25 05:03 PST DONE [stage-plateau] ot-push-main otpush-open-snipe-3340638 on open-snipe: rc=0 after 30 s, ended 13:03:11, log none, cmd: ot-push-main 
+- 2026-11-25 05:04 PST DONE [stage-plateau] ot-push-main otpush-open-snipe-3395653 on open-snipe: rc=0 after 21 s, ended 13:04:24, log none, cmd: ot-push-main 
+- 2026-11-25 05:12 PST DONE [stage-plateau] ot-push-main otpush-open-snipe-3735567 on open-snipe: rc=0 after 30 s, ended 13:12:56, log none, cmd: ot-push-main 
+- 2026-11-25 05:16 PST DONE [stage-plateau] ot-push-main otpush-open-snipe-3891929 on open-snipe: rc=0 after 27 s, ended 13:16:41, log none, cmd: ot-push-main 
+- 2026-11-25 05:17 PST DONE [stage-plateau] ot-push-main otpush-open-snipe-3922631 on open-snipe: rc=0 after 1 s, ended 13:17:09, log none, cmd: ot-push-main 
+- 2026-11-25 05:19 PST DONE [stage-plateau] ot-push-main otpush-open-snipe-4049536 on open-snipe: rc=0 after 20 s, ended 13:19:56, log none, cmd: ot-push-main 
+- 2026-11-25 05:22 PST DONE [stage-plateau] ot-push-main otpush-open-snipe-4172488 on open-snipe: rc=0 after 20 s, ended 13:22:53, log none, cmd: ot-push-main 
+- 2026-11-25 05:25 PST DONE [stage-plateau] ot-push-main otpush-open-snipe-81862 on open-snipe: rc=0 after 34 s, ended 13:25:34, log none, cmd: ot-push-main 
+- 2026-11-25 05:31 PST DONE [stage-plateau] ot-push-main otpush-open-snipe-331549 on open-snipe: rc=0 after 58 s, ended 13:31:37, log none, cmd: ot-push-main 
+- 2026-11-25 05:33 PST DIED [stage-plateau] ot-push-main otpush-open-snipe-477942 on open-snipe: rc=4 after 4 s, ended 13:33:46, log none, cmd: ot-push-main  | class=NO-PATTERN cause=rc 4 after 4 s, no log
+- 2026-11-25 05:35 PST DONE [stage-plateau] ot-push-main otpush-open-snipe-521774 on open-snipe: rc=0 after 18 s, ended 13:34:59, log none, cmd: ot-push-main 
+- 2026-11-25 05:56 PST DONE [stage-plateau] ot-push-main otpush-open-snipe-1427446 on open-snipe: rc=0 after 25 s, ended 13:56:56, log none, cmd: ot-push-main 
+- 2026-11-25 06:11 PST DONE [stage-plateau] ot-push-main otpush-open-snipe-1893891 on open-snipe: rc=0 after 27 s, ended 14:11:42, log none, cmd: ot-push-main 
+- 2026-11-25 06:16 PST DONE [stage-plateau] ot-push-main otpush-open-snipe-2072352 on open-snipe: rc=0 after 24 s, ended 14:16:29, log none, cmd: ot-push-main 
+- 2026-11-25 07:28 PST DONE [stage-plateau] ot-push-main otpush-open-snipe-345869 on open-snipe: rc=0 after 24 s, ended 15:28:29, log none, cmd: ot-push-main 
+- 2026-11-25 08:05 PST DONE [stage-plateau] ot-push-main otpush-open-snipe-1650172 on open-snipe: rc=0 after 25 s, ended 16:05:46, log none, cmd: ot-push-main 
+- 2026-11-25 08:20 PST DONE [stage-plateau] ot-push-main otpush-open-snipe-2118047 on open-snipe: rc=0 after 55 s, ended 16:20:48, log none, cmd: ot-push-main 
+- 2026-11-25 08:24 PST DONE [stage-plateau] ot-push-main otpush-open-snipe-2264728 on open-snipe: rc=0 after 19 s, ended 16:24:36, log none, cmd: ot-push-main 

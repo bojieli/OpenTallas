@@ -1,0 +1,5 @@
+- 2026-11-21 03:41 PST DONE [fleet-watch-r4] ot-push-main otpush-dear-crayfish-5216 on dear-crayfish: rc=0 after 0 s, ended 03:41:07, log none, cmd: ot-push-main --help
+- 2026-11-21 03:46 PST DONE [fleet-watch-r4] ot-push-main otpush-dear-crayfish-13013 on dear-crayfish: rc=0 after 301 s, ended 03:46:29, log none, cmd: ot-push-main 
+- 2026-11-21 03:57 PST DONE [fleet-watch-r4] ot-push-main otpush-dear-crayfish-336503 on dear-crayfish: rc=0 after 42 s, ended 03:57:04, log none, cmd: ot-push-main 
+- 2026-11-21 04:36 PST DIED [fleet-watch-r4] ot-push-main otpush-dear-crayfish-973865 on dear-crayfish: rc=4 after 266 s, ended 04:36:46, log none, cmd: ot-push-main 
+- 2026-11-21 04:41 PST DIED [fleet-watch-r4] ot-push-main otpush-dear-crayfish-1055548 on dear-crayfish: rc=4 after 267 s, ended 04:41:25, log none, cmd: ot-push-main --dry-run

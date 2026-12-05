@@ -1,0 +1,2 @@
+- 2026-11-21 00:26 PST DIED [FLEET-WATCH-R3] ot-push-main otpush-loved-redfish-2093076 on loved-redfish: rc=4 after 672 s, ended 08:26:09, log /srv/opentallas-scratch2/claude/fleet-watch-r3.push1.log, cmd: ot-push-main --test-timeout 3000
+- 2026-11-21 00:46 PST DONE [FLEET-WATCH-R3] ot-push-main otpush-loved-redfish-2746926 on loved-redfish: rc=0 after 297 s, ended 08:46:10, log /srv/opentallas-scratch2/claude/fleet-watch-r3.push2.log, cmd: ot-push-main --test-timeout 3000

@@ -1,0 +1,2 @@
+- 2026-11-26 15:12 PST DONE [STATION-BITORDER] ot-push-main otpush-tolerant-swine-1625649 on tolerant-swine: rc=0 after 26 s, ended 15:12:53, log /srv/opentallas-scratch2/claude/STATION-BITORDER/push.log, cmd: ot-push-main 
+- 2026-11-26 17:27 PST DONE [STATION-BITORDER] ot-run oth-ubuntu-2310993-1795742227 on ubuntu: rc=0 after 598 s, ended 17:27:02, log none, cmd: --mem 20 --threads 12 --disk 30 --hosts epyc10 --no-spill --dir /srv/opentallas-scratch2/claude/mq-gate -- /home/ubuntu/.local/bin/ot-gate-r

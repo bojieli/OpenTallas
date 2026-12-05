@@ -1,0 +1,3 @@
+- 2026-11-26 10:54 PST DIED [S81-GATE-LINT] ot-push-main otpush-civil-redfish-494303 on civil-redfish: rc=3 after 6 s, ended 18:54:39, log /srv/opentallas-scratch2/claude/S81-GATE-LINT/push2.log, cmd: ot-push-main  | class=NO-PATTERN cause=rc 3 after 6 s, no log
+- 2026-11-26 11:12 PST DONE [S81-GATE-LINT] ot-push-main otpush-civil-redfish-524640 on civil-redfish: rc=0 after 990 s, ended 19:12:55, log /srv/opentallas-scratch2/claude/S81-GATE-LINT/push3.log, cmd: ot-push-main 
+- 2026-11-26 13:10 PST DONE [S81-GATE-LINT] ot-push-main otpush-civil-redfish-2585834 on civil-redfish: rc=0 after 61 s, ended 21:10:07, log /srv/opentallas-scratch2/claude/S81-GATE-LINT/push4.log, cmd: ot-push-main 

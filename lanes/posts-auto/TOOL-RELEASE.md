@@ -1,0 +1,5 @@
+- 2026-11-29 02:07 PST DIED [TOOL-RELEASE] ot-push-main otpush-renewed-glider-317477 on renewed-glider: rc=4 after 212 s, ended 10:07:00, log none, cmd: ot-push-main  | class=NO-PATTERN cause=rc 4 after 212 s, no log
+- 2026-11-29 02:15 PST DONE [TOOL-RELEASE] ot-push-main otpush-renewed-glider-460777 on renewed-glider: rc=0 after 416 s, ended 10:15:03, log none, cmd: ot-push-main 
+- 2026-11-29 02:19 PST DONE [TOOL-RELEASE] ot-push-main otpush-renewed-glider-725598 on renewed-glider: rc=0 after 96 s, ended 10:19:50, log none, cmd: ot-push-main 
+- 2026-11-29 03:55 PST DONE [TOOL-RELEASE] ot-push-main otpush-renewed-glider-3331742 on renewed-glider: rc=0 after 388 s, ended 11:55:15, log none, cmd: ot-push-main 
+- 2026-11-29 05:03 PST DONE [TOOL-RELEASE] ot-push-main otpush-renewed-glider-1592872 on renewed-glider: rc=0 after 26 s, ended 13:03:37, log none, cmd: ot-push-main 

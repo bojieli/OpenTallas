@@ -1,0 +1,3 @@
+- 2026-11-21 06:39 PST DONE [TOKEN-1121-R2] ot-run oth-ubuntu-2679423-1795271101 on civil-redfish: rc=0 after 868 s, ended 14:39:27, log /srv/opentallas-scratch2/claude/token-1121-r2/tr4.otrun.log, cmd: --mem 64 --threads 8 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/token-1121-r2 -- bash /srv/opentallas-scratch2/claude/token-1121-r
+- 2026-11-21 06:54 PST DONE [token-1121-r2] ot-push-main otpush-civil-redfish-3531053 on civil-redfish: rc=0 after 0 s, ended 14:54:16, log none, cmd: ot-push-main --help
+- 2026-11-21 06:54 PST DONE [TOKEN-1121-R2] ot-push-main otpush-civil-redfish-3536401 on civil-redfish: rc=0 after 27 s, ended 14:54:50, log none, cmd: ot-push-main 

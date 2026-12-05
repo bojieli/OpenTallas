@@ -1,0 +1,11 @@
+- 2026-12-04 21:32 PST DIED [KV-DIEPLAN] ot-push-main otpush-loved-redfish-156134 on loved-redfish: rc=2 after 0 s, ended 05:32:49, log none, cmd: ot-push-main tools/die_plan/rows_kv_hgstrip.py | class=PUSH-REFUSED cause=ot-push-main rc 2, no log line
+- 2026-12-04 21:35 PST DONE [KV-DIEPLAN] ot-push-main otpush-loved-redfish-256910 on loved-redfish: rc=0 after 22 s, ended 05:35:45, log none, cmd: ot-push-main 
+- 2026-12-04 23:32 PST DONE [KV-DIEPLAN] ot-push-main otpush-loved-redfish-2729878 on loved-redfish: rc=0 after 77 s, ended 07:32:04, log none, cmd: ot-push-main 
+- 2026-12-05 00:45 PST DIED [KV-DIEPLAN] ot-push-main otpush-loved-redfish-3909129 on loved-redfish: rc=2 after 0 s, ended 08:45:31, log none, cmd: ot-push-main  | class=PUSH-REFUSED cause=ot-push-main rc 2, no log line
+- 2026-12-05 00:48 PST DONE [KV-DIEPLAN] ot-push-main otpush-loved-redfish-3933220 on loved-redfish: rc=0 after 59 s, ended 08:48:18, log none, cmd: ot-push-main 
+- 2026-12-05 01:40 PST DONE [KV-DIEPLAN] ot-push-main otpush-loved-redfish-451862 on loved-redfish: rc=0 after 24 s, ended 09:40:44, log none, cmd: ot-push-main 
+- 2026-12-05 02:33 PST DIED [KV-DIEPLAN] ot-push-main otpush-loved-redfish-1158323 on loved-redfish: rc=1 after 916 s, ended 10:33:52, log none, cmd: ot-push-main  | class=PUSH-REFUSED cause=ot-push-main rc 1, no log line
+- 2026-12-05 02:39 PST DIED [KV-DIEPLAN] ot-push-main otpush-loved-redfish-1987717 on loved-redfish: rc=2 after 12 s, ended 10:39:14, log none, cmd: ot-push-main  | class=PUSH-REFUSED cause=ot-push-main rc 2, no log line
+- 2026-12-05 02:47 PST DIED [KV-DIEPLAN] ot-push-main otpush-loved-redfish-2358649 on loved-redfish: rc=4 after 86 s, ended 10:47:17, log /tmp/push7.out, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=TESTS FAILED rc=2; nothing pushed | ot-push-main: rc 4: TESTS FAILED rc=2; nothing pushed
+- 2026-12-05 02:53 PST DONE [KV-DIEPLAN] ot-push-main otpush-loved-redfish-2678883 on loved-redfish: rc=0 after 91 s, ended 10:53:42, log /tmp/push8.out, cmd: ot-push-main 
+- 2026-12-05 05:19 PST DONE [KV-DIEPLAN] ot-push-main otpush-loved-redfish-3506475 on loved-redfish: rc=0 after 39 s, ended 13:19:07, log /tmp/push9.out, cmd: ot-push-main 

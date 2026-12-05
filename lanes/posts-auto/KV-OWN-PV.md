@@ -1,0 +1,1 @@
+- 2026-11-24 02:34 PST DONE [KV-OWN-PV] ot-run oth-ubuntu-3363227-1795515921 on tolerant-swine: rc=0 after 570 s, ended 02:34:49, log /home/ubuntu/tmp/kvownpv_fork.otrun, cmd: --hosts intel1 --mem 16 --threads 8 --disk 120 --dir /srv/opentallas-scratch2/claude/kv-own-pv -- bash -c python3 -I /srv/opentallas-scratch

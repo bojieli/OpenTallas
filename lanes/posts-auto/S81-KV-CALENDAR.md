@@ -1,0 +1,11 @@
+- 2026-11-24 00:17 PST DONE [S81-KV-CALENDAR] ot-push-main otpush-civil-redfish-3412015 on civil-redfish: rc=0 after 0 s, ended 08:17:55, log none, cmd: ot-push-main --help
+- 2026-11-24 00:40 PST DONE [S81-KV-CALENDAR] ot-run oth-ubuntu-3076869-1795507546 on civil-redfish: rc=0 after 2067 s, ended 08:40:11, log /srv/opentallas-scratch2/claude/S81-KV-CALENDAR/otrun_vlat5.log, cmd: --mem 70 --threads 20 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/S81-KV-CALENDAR -- bash run_vlat5.sh
+- 2026-11-24 00:51 PST DONE [S81-KV-CALENDAR] ot-run oth-ubuntu-3262366-1795507811 on civil-redfish: rc=0 after 2480 s, ended 08:51:29, log /srv/opentallas-scratch2/claude/S81-KV-CALENDAR/otrun_prog.log, cmd: --mem 70 --threads 20 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/S81-KV-CALENDAR -- bash run_prog.sh
+- 2026-11-24 01:13 PST DONE [S81-KV-CALENDAR] ot-push-main otpush-civil-redfish-445976 on civil-redfish: rc=0 after 20 s, ended 09:13:09, log none, cmd: ot-push-main 
+- 2026-11-24 01:34 PST DONE [S81-KV-CALENDAR] ot-run oth-ubuntu-572167-1795511975 on civil-redfish: rc=0 after 868 s, ended 09:34:00, log /srv/opentallas-scratch2/claude/S81-KV-CALENDAR/otrun_prog2.log, cmd: --mem 70 --threads 20 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/S81-KV-CALENDAR -- bash run_prog2.sh
+- 2026-11-24 01:35 PST DONE [S81-KV-CALENDAR] ot-push-main otpush-civil-redfish-920408 on civil-redfish: rc=0 after 23 s, ended 09:35:07, log none, cmd: ot-push-main 
+- 2026-11-24 01:42 PST DIED [S81-KV-CALENDAR] ot-push-main otpush-civil-redfish-1054278 on civil-redfish: rc=4 after 4 s, ended 09:42:28, log none, cmd: ot-push-main  | class=NO-PATTERN cause=rc 4 after 4 s, no log
+- 2026-11-24 01:43 PST DONE [S81-KV-CALENDAR] ot-push-main otpush-civil-redfish-1063300 on civil-redfish: rc=0 after 49 s, ended 09:43:49, log none, cmd: ot-push-main 
+- 2026-11-24 02:00 PST DONE [S81-KV-CALENDAR] ot-push-main otpush-civil-redfish-1342224 on civil-redfish: rc=0 after 23 s, ended 10:00:22, log none, cmd: ot-push-main 
+- 2026-11-24 02:18 PST DONE [S81-KV-CALENDAR] ot-push-main otpush-civil-redfish-1632425 on civil-redfish: rc=0 after 14 s, ended 10:18:04, log none, cmd: ot-push-main 
+- 2026-11-24 02:38 PST DONE [S81-KV-CALENDAR] ot-push-main otpush-civil-redfish-1901670 on civil-redfish: rc=0 after 35 s, ended 10:37:59, log none, cmd: ot-push-main 

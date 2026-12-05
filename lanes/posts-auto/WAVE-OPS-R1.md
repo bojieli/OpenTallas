@@ -1,0 +1,4 @@
+- 2026-11-22 06:01 PST DONE [WAVE-OPS-R1] ot-push-main otpush-tolerant-swine-896251 on tolerant-swine: rc=0 after 32 s, ended 06:01:41, log /tmp/wo_push.log, cmd: ot-push-main 
+- 2026-11-22 06:11 PST DONE [WAVE-OPS-R1] ot-push-main otpush-tolerant-swine-1010435 on tolerant-swine: rc=0 after 415 s, ended 06:11:27, log /tmp/wo_push.log, cmd: ot-push-main 
+- 2026-11-22 08:01 PST DONE [WAVE-OPS-R1] ot-push-main otpush-tolerant-swine-1199017 on tolerant-swine: rc=0 after 434 s, ended 08:01:41, log /tmp/wo_push2.log, cmd: ot-push-main 
+- 2026-11-22 11:52 PST DONE [WAVE-OPS-R1] ot-run oth-ubuntu-2259806-1795376308 on outgoing-giraffe: rc=0 after 1607 s, ended 19:52:34, log none, cmd: --hosts epyc8,epyc7,epyc9,epyc10,intel1 --dir /srv/opentallas-scratch2/claude/mq-gate --mem 12 --threads 2 --disk 60 -- ot-gate-remote claud

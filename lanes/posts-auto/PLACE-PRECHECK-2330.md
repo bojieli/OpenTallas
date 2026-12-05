@@ -1,0 +1,3 @@
+- 2026-11-20 23:55 PST DONE [PLACE-PRECHECK-2330] ot-push-main otpush-tolerant-swine-1587300 on tolerant-swine: rc=0 after 26 s, ended 23:55:40, log none, cmd: ot-push-main 
+- 2026-11-21 01:04 PST DIED [PLACE-PRECHECK-2330] ot-run oth-ubuntu-2012443-1795246235 on tolerant-swine: rc=1 after 5664 s, ended 01:04:57, log none, cmd: --mem 24 --threads 8 --hosts epyc2 --dir /srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_v1r6/physical/die_plan/qwen_com
+- 2026-11-21 01:04 PST DIED [PLACE-PRECHECK-2330] ot-run oth-ubuntu-2350777-1795246859 on tolerant-swine: rc=1 after 5042 s, ended 01:04:59, log none, cmd: --mem 24 --threads 8 --hosts epyc2 --dir /srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_v1r6/physical/die_plan/qwen_com

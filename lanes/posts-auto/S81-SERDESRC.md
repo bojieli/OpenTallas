@@ -1,0 +1,4 @@
+- 2026-11-30 01:17 PST DONE [S81-SERDESRC] ot-run oth-ubuntu-815539-1796029789 on renewed-glider: rc=0 after 441 s, ended 09:17:08, log /srv/opentallas-scratch2/claude/S81-SERDESRC/bench/all.log, cmd: --mem 16 --threads 8 --hosts epyc9 --dir /srv/opentallas-scratch2/claude/S81-SERDESRC/bench -- bash /srv/opentallas-scratch2/claude/S81-SERD
+- 2026-11-30 02:27 PST DIED [S81-SERDESRC] ot-push-main otpush-renewed-glider-59110 on renewed-glider: rc=3 after 16 s, ended 10:27:12, log none, cmd: ot-push-main  | class=PUSH-CONFLICT cause=ot-push-main rc 3, no log line
+- 2026-11-30 02:27 PST DIED [S81-SERDESRC] ot-push-main otpush-renewed-glider-72695 on renewed-glider: rc=2 after 0 s, ended 10:27:24, log none, cmd: ot-push-main  | class=PUSH-REFUSED cause=ot-push-main rc 2, no log line
+- 2026-11-30 02:27 PST DONE [S81-SERDESRC] ot-push-main otpush-renewed-glider-79051 on renewed-glider: rc=0 after 18 s, ended 10:27:50, log none, cmd: ot-push-main 

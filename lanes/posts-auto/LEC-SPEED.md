@@ -1,0 +1,2 @@
+- 2026-11-25 05:52 PST DONE [LEC-SPEED] ot-push-main otpush-open-snipe-879204 on open-snipe: rc=0 after 584 s, ended 13:52:47, log /srv/opentallas-scratch2/claude/LEC-SPEED/push.log, cmd: ot-push-main 
+- 2026-11-25 06:45 PST DONE [LEC-SPEED] ot-push-main otpush-open-snipe-2500952 on open-snipe: rc=0 after 1044 s, ended 14:45:02, log /srv/opentallas-scratch2/claude/LEC-SPEED/push2.log, cmd: ot-push-main 

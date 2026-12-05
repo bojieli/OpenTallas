@@ -1,0 +1,1 @@
+- 2026-11-20 18:22 PST DONE [FABLE-FIX-S81-SVC-R3] ot-run oth-ubuntu-1337266-1795224509 on tolerant-swine: rc=0 after 3226 s, ended 18:22:13, log /home/ubuntu/fable-fix-s81-svc-r3/bind_r8c.log, cmd: --mem 64 --threads 8 --hosts epyc9 --dir /srv/opentallas-scratch2/claude/fable-fix-s81-svc-r3 --priority plan --plan-job bind -- bash /srv/o

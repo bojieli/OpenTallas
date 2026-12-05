@@ -1,0 +1,3 @@
+- 2026-11-23 06:02 PST DONE [ops-support-r1] ot-push-main otpush-tolerant-swine-1807285 on tolerant-swine: rc=0 after 28 s, ended 06:02:31, log none, cmd: ot-push-main 
+- 2026-11-23 10:51 PST DONE [OPS-SUPPORT-R1] ot-run oth-ubuntu-1909534-1795459753 on tolerant-swine: rc=0 after 125 s, ended 10:51:09, log /srv/opentallas-scratch2/claude/ops-support-r1/tmp/cen_s81col.log, cmd: --mem 24 --threads 2 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/hotspot-census --max-wait 5400 -- python3 -E /srv/opentallas-scratc
+- 2026-11-23 19:06 PST DONE [ops-support-r1] ot-push-main otpush-tolerant-swine-2923676 on tolerant-swine: rc=0 after 33 s, ended 19:06:29, log none, cmd: ot-push-main 

@@ -1,0 +1,1 @@
+- 2026-11-23 21:48 PST DONE [KV-RSTNAME-REMAP] ot-run oth-ubuntu-1532992-1795498612 on viable-ram: rc=0 after 706 s, ended 05:48:37, log /srv/opentallas-scratch2/claude/kv-rstname-remap/gate_R1.otrun.log, cmd: --hosts epyc11 --mem 64 --threads 8 --priority proof --dir /srv/opentallas-scratch2/claude/kv-rstname-remap -- env OT_BIND_ONLY_TYPES=kv3_hr

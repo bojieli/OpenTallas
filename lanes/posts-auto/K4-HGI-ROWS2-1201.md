@@ -1,0 +1,1 @@
+- 2026-12-02 15:46 PST DONE [K4-HGI-ROWS2-1201] ot-run oth-ubuntu-3552428-1796253492 on renewed-glider: rc=0 after 1771 s, ended 23:46:59, log /srv/opentallas-scratch2/claude/K4-HGI-ROWS2-1201/gate_v5c.otrun.log, cmd: --mem 96 --threads 16 --disk 10 --dir /srv/opentallas-scratch2/claude/K4-HGI-ROWS2-1201 --hosts epyc8,epyc7,epyc9 -- bash /srv/opentallas-sc

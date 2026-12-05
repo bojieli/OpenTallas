@@ -1,0 +1,3 @@
+- 2026-11-22 04:03 PST DONE [FLOW-FLEET-R2] ot-push-main otpush-renewed-glider-2797557 on renewed-glider: rc=0 after 443 s, ended 12:03:57, log none, cmd: ot-push-main 
+- 2026-11-22 04:17 PST DONE [FLOW-FLEET-R2] ot-push-main otpush-renewed-glider-3092638 on renewed-glider: rc=0 after 431 s, ended 12:17:36, log none, cmd: ot-push-main 
+- 2026-11-22 11:25 PST DONE [FLOW-FLEET-R2] ot-run oth-ubuntu-4163815-1795374361 on outgoing-giraffe: rc=0 after 1159 s, ended 19:25:09, log none, cmd: --hosts epyc8,epyc7,epyc9,epyc10,intel1 --dir /srv/opentallas-scratch2/claude/mq-gate --mem 12 --threads 2 --disk 60 -- ot-gate-remote claud

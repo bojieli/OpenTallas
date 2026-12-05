@@ -1,0 +1,1 @@
+- 2026-11-25 06:05 PST DONE [QC-STACLK-RE] ot-run oth-ubuntu-1815502-1795609546 on viable-ram: rc=0 after 6016 s, ended 14:05:55, log /srv/opentallas-scratch2/claude/QC-STACLK-RE/preCT.otrun.log, cmd: --crit --priority die --no-spill --mem 48 --threads 2 --hosts epyc12 --dir /srv/opentallas-scratch2/claude/QC-STACLK-RE -- bash /srv/opental

@@ -1,0 +1,1 @@
+- 2026-11-26 09:03 PST DONE [QC-INT-R2] ot-run oth-ubuntu-2002368-1795712217 on tolerant-swine: rc=0 after 426 s, ended 09:03:55, log /home/ubuntu/qc-int-r2/ca4-cts-1126/controller/chain_a1.live.log, cmd: --mem 48 --threads 8 --dir /srv/opentallas-scratch2/claude/codex-ca4-exact-1126/work/qwen_compute/pg7dc77a9434/private/QC-CA4-C9/coll_ft__cl

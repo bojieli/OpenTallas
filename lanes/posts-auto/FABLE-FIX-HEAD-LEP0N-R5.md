@@ -1,0 +1,3 @@
+- 2026-11-21 19:32 PST DONE [fable-fix-head-lep0n-r5] ot-push-main otpush-tolerant-swine-2652531 on tolerant-swine: rc=0 after 0 s, ended 19:32:07, log none, cmd: ot-push-main --help
+- 2026-11-21 19:32 PST DONE [FABLE-FIX-HEAD-LEP0N-R5] ot-push-main otpush-tolerant-swine-2656236 on tolerant-swine: rc=0 after 41 s, ended 19:32:54, log /srv/opentallas-scratch2/claude/fable-fix-head-lep0n-r5/tmp/push1.log, cmd: ot-push-main 
+- 2026-11-21 19:36 PST DONE [FABLE-FIX-HEAD-LEP0N-R5] ot-push-main otpush-tolerant-swine-2774907 on tolerant-swine: rc=0 after 25 s, ended 19:36:43, log /srv/opentallas-scratch2/claude/fable-fix-head-lep0n-r5/tmp/push2.log, cmd: ot-push-main 

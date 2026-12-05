@@ -1,0 +1,1 @@
+- 2026-11-25 00:39 PST DONE [QC-RC97-BIND] ot-run oth-ubuntu-3758166-1795590951 on civil-redfish: rc=0 after 5011 s, ended 08:39:17, log /srv/opentallas-scratch2/claude/QC-RC97-BIND/bindF.log, cmd: --crit --no-spill --mem 64 --threads 8 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/QC-RC97-BT2/c -- bash /srv/opentallas-scratch2/c

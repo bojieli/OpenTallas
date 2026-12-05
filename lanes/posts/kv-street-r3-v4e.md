@@ -1,1 +1,0 @@
-- 2026-12-01 01:15 PST DONE [kv-street-r3-v4e] ot-run oth-ubuntu-1015456-1796114492 on loved-redfish: rc=0 after 2017 s, ended 09:15:02, log /srv/opentallas-scratch2/claude/kv-street-r3-v4e/c2live_1130/gate3.live.log, cmd: --hosts epyc7 --priority die --mem 120 --threads 8 --disk 70 --dir /srv/opentallas-scratch2/claude/kv-street-r3-v4e/c2live_1130 -- bash /srv

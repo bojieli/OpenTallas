@@ -1,0 +1,1 @@
+- 2026-12-05 08:49 PST DIED [CODEX-AB] ot-run oth-ubuntu-3150130-1796489375 on tolerant-swine: rc=127 after 6 s, ended 08:49:38, log none, cmd: --hosts intel2 --mem 56 --threads 16 --disk 4 --no-spill --dir /dev/shm/CODEX-AB/p5 -- bash run.sh | class=SETUP cause=command could not start (rc 127)

@@ -1,0 +1,5 @@
+- 2026-12-03 13:11 PST DONE [KV-CAL] ot-push-main otpush-loved-redfish-267552 on loved-redfish: rc=0 after 45 s, ended 21:11:34, log none, cmd: ot-push-main 
+- 2026-12-03 13:19 PST DONE [KV-CAL] ot-push-main otpush-loved-redfish-483452 on loved-redfish: rc=0 after 34 s, ended 21:19:48, log none, cmd: ot-push-main 
+- 2026-12-03 13:59 PST DONE [KV-CAL] ot-run oth-ubuntu-1701771-1796334417 on mighty-parakeet: rc=0 after 763 s, ended 21:59:36, log /srv/opentallas-scratch2/claude/KV-CAL/C/opseg_run.log, cmd: --mem 16 --threads 8 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/KV-CAL/C/ctl2 -- bash /srv/opentallas-scratch2/claude/KV-CAL/C/ops
+- 2026-12-03 15:29 PST DONE [KV-CAL] ot-run oth-ubuntu-711542-1796340475 on mighty-parakeet: rc=0 after 127 s, ended 23:29:56, log /srv/opentallas-scratch2/claude/KV-CAL/C/opseg3_run.log, cmd: --mem 8 --threads 2 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/KV-CAL/C/ctl3 -- bash /srv/opentallas-scratch2/claude/KV-CAL/C/opse
+- 2026-12-03 15:40 PST DONE [KV-CAL] ot-push-main otpush-loved-redfish-1362613 on loved-redfish: rc=0 after 32 s, ended 23:40:54, log none, cmd: ot-push-main 

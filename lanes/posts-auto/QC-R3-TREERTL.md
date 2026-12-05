@@ -1,0 +1,4 @@
+- 2026-11-27 09:38 PST DONE [QC-R3-TREERTL] ot-push-main otpush-civil-redfish-3802278 on civil-redfish: rc=0 after 138 s, ended 17:38:57, log none, cmd: ot-push-main 
+- 2026-11-27 11:01 PST DIED [QC-R3-TREERTL] ot-push-main otpush-civil-redfish-90135 on civil-redfish: rc=5 after 3698 s, ended 19:01:50, log /tmp/treertl_push.out, cmd: ot-push-main  | class=TEST-FAIL cause=no cause line
+- 2026-11-27 11:25 PST DIED [QC-R3-TREERTL] ot-push-main otpush-civil-redfish-1342140 on civil-redfish: rc=4 after 929 s, ended 19:25:30, log /tmp/treertl_push2.out, cmd: ot-push-main --max 20 | class=TEST-FAIL cause=FAILED tools/die_plan/test_row_compose.py::test_publish_then_idle_then_new_row
+- 2026-11-27 12:06 PST DONE [QC-R3-TREERTL] ot-push-main otpush-civil-redfish-2092215 on civil-redfish: rc=0 after 961 s, ended 20:06:52, log /tmp/treertl_push3.out, cmd: ot-push-main --max 20

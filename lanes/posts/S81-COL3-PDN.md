@@ -1,1 +1,0 @@
-- 2026-12-05 02:07 PST DONE [S81-COL3-PDN] ot-run oth-ubuntu-3128812-1796465020 on outgoing-giraffe: rc=0 after 209 s, ended 10:07:06, log /srv/opentallas-scratch2/claude/S81-COL3-PDN/audit_g2g/driver.log, cmd: --mem 8 --threads 2 --dir /srv/opentallas-scratch2/claude/S81-COL3-PDN/audit_g2g --hosts epyc8 -- bash /srv/opentallas-scratch2/claude/S81-C

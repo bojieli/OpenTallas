@@ -1,0 +1,3 @@
+- 2026-12-05 08:42 PST DONE [HEAD-PDN] ot-push-main otpush-loved-redfish-1194418 on loved-redfish: rc=0 after 640 s, ended 16:42:37, log none, cmd: ot-push-main 
+- 2026-12-05 08:47 PST DONE [HEAD-PDN] ot-push-main otpush-loved-redfish-2018536 on loved-redfish: rc=0 after 25 s, ended 16:47:48, log none, cmd: ot-push-main 
+- 2026-12-05 08:49 PST DONE [HEAD-PDN] ot-run oth-ubuntu-2090214-1796488829 on civil-redfish: rc=0 after 547 s, ended 16:49:32, log /srv/opentallas-scratch2/claude/HEAD-PDN/east/gate_hl3.otrun.log, cmd: --mem 64 --threads 48 --disk 5 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/HEAD-PDN/east --stage /srv/opentallas-scratch2/claude/HE

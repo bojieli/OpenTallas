@@ -1,0 +1,13 @@
+- 2026-11-20 18:58 PST DONE [rrgen-r2] ot-push-main otpush-civil-redfish-1663154 on civil-redfish: rc=0 after 0 s, ended 02:58:59, log none, cmd: ot-push-main --help
+- 2026-11-20 19:00 PST DIED [rrgen-r2] ot-push-main otpush-civil-redfish-1680281 on civil-redfish: rc=4 after 19 s, ended 03:00:11, log none, cmd: ot-push-main 
+- 2026-11-20 19:01 PST DONE [rrgen-r2] ot-push-main otpush-civil-redfish-1716170 on civil-redfish: rc=0 after 23 s, ended 03:01:29, log none, cmd: ot-push-main 
+- 2026-11-20 19:08 PST DONE [rrgen-r2] ot-push-main otpush-civil-redfish-1889334 on civil-redfish: rc=0 after 33 s, ended 03:08:50, log none, cmd: ot-push-main 
+- 2026-11-20 19:11 PST DONE [rrgen-r2] ot-push-main otpush-civil-redfish-1944672 on civil-redfish: rc=0 after 21 s, ended 03:11:18, log none, cmd: ot-push-main 
+- 2026-11-20 19:42 PST DONE [rrgen-r2] ot-push-main otpush-civil-redfish-2343762 on civil-redfish: rc=0 after 730 s, ended 03:42:27, log none, cmd: ot-push-main 
+- 2026-11-20 19:43 PST DONE [rrgen-r2] ot-push-main otpush-civil-redfish-2696960 on civil-redfish: rc=0 after 1 s, ended 03:43:01, log /srv/opentallas-scratch2/claude/rrgen-r2/push_last.log, cmd: ot-push-main 
+- 2026-11-20 20:14 PST DONE [rrgen-r2] ot-push-main otpush-civil-redfish-3552469 on civil-redfish: rc=0 after 26 s, ended 04:14:23, log /srv/opentallas-scratch2/claude/rrgen-r3/push1.log, cmd: ot-push-main 
+- 2026-11-20 20:50 PST DONE [rrgen-r2] ot-push-main otpush-civil-redfish-578137 on civil-redfish: rc=0 after 47 s, ended 04:50:58, log /srv/opentallas-scratch2/claude/rrgen-r3/push2.log, cmd: ot-push-main 
+- 2026-11-20 21:13 PST DONE [rrgen-r2] ot-push-main otpush-civil-redfish-893279 on civil-redfish: rc=0 after 772 s, ended 05:13:54, log /srv/opentallas-scratch2/claude/rrgen-r3/push3.log, cmd: ot-push-main 
+- 2026-11-20 21:25 PST DONE [rrgen-r2] ot-push-main otpush-civil-redfish-1615151 on civil-redfish: rc=0 after 26 s, ended 05:25:14, log /srv/opentallas-scratch2/claude/rrgen-r3/push4.log, cmd: ot-push-main 
+- 2026-11-20 21:51 PST DONE [rrgen-r2] ot-push-main otpush-civil-redfish-2222703 on civil-redfish: rc=0 after 34 s, ended 05:51:48, log /srv/opentallas-scratch2/claude/rrgen-r3/push5.log, cmd: ot-push-main 
+- 2026-11-21 01:01 PST DONE [rrgen-r2] ot-push-main otpush-civil-redfish-2792471 on civil-redfish: rc=0 after 29 s, ended 09:01:11, log /srv/opentallas-scratch2/claude/rrgen-r3/push6.log, cmd: ot-push-main 

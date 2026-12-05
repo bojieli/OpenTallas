@@ -1,0 +1,1 @@
+- 2026-11-27 01:13 PST DIED [S81-GUNIT-RRL] ot-run oth-ubuntu-1578768-1795769979 on ubuntu: rc=1 after 844 s, ended 01:13:30, log none, cmd: --hosts epyc7 --mem 74 --threads 8 --dir /srv/opentallas-scratch2/claude/s81-allfix-int/compose/c10b_r7_lpad_1125/r11_pineol_die_bind_1125/c | class=NO-PATTERN cause=rc 1 after 844 s, no log

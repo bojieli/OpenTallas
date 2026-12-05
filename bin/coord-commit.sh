@@ -66,7 +66,7 @@ git add -- "$@"
 if git diff --cached --quiet -- "$@"; then
   echo "NOTHING-COMMITTED: $*" | tee /dev/stderr; flock -u 9; exit 1
 fi
-for a in "$@"; do case "$a" in lanes/posts/*.md)
+for a in "$@"; do case "$a" in lanes/posts/*.md|lanes/posts-auto/*.md)
   if [ -f "$C/tools/queue_view.py" ] && [ "$*" != "lanes/COORD-REVIEW-QUEUE.md" ]; then
     COORD_DIR="$C" timeout 120 python3 -I "$C/tools/queue_view.py" --coord "$C" --apply >/dev/null 2>&1 8>&- 9>&- || true
     git diff --quiet -- lanes/COORD-REVIEW-QUEUE.md || { set -- "$@" lanes/COORD-REVIEW-QUEUE.md; git add -- lanes/COORD-REVIEW-QUEUE.md; }

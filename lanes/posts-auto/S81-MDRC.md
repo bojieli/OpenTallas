@@ -1,0 +1,5 @@
+- 2026-12-01 18:58 PST DIED [S81-MDRC] ot-push-main otpush-mighty-parakeet-273246 on mighty-parakeet: rc=6 after 26 s, ended 02:58:02, log none, cmd: ot-push-main  | class=PUSH-REFUSED cause=ot-push-main rc 6, no log line
+- 2026-12-01 18:58 PST DIED [S81-MDRC] ot-push-main otpush-mighty-parakeet-297671 on mighty-parakeet: rc=6 after 14 s, ended 02:58:32, log none, cmd: ot-push-main  | class=PUSH-REFUSED cause=ot-push-main rc 6, no log line
+- 2026-12-01 19:14 PST DONE [S81-MDRC] ot-push-main otpush-mighty-parakeet-310950 on mighty-parakeet: rc=0 after 947 s, ended 03:14:30, log none, cmd: ot-push-main 
+- 2026-12-01 19:18 PST DONE [S81-MDRC] ot-push-main otpush-mighty-parakeet-929029 on mighty-parakeet: rc=0 after 59 s, ended 03:18:42, log /tmp/push2.out, cmd: ot-push-main 
+- 2026-12-03 05:42 PST DONE [S81-MDRC] ot-run oth-ubuntu-1332226-1796303517 on mighty-parakeet: rc=0 after 1807 s, ended 13:41:59, log /srv/opentallas-scratch2/claude/S81-CRS4/mdrc-trim/h10t/residual-map-1203/cut-pairs.log, cmd: --hosts epyc13 --mem 3 --threads 1 --disk 1 --dir /srv/opentallas-scratch2/claude/S81-CRS4/mdrc-trim/h10t/residual-map-1203 -- docker run --

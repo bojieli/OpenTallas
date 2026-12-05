@@ -1,0 +1,3 @@
+- 2026-11-29 07:22 PST DIED [QC-R3-APPLYGUARD] ot-push-main otpush-loved-redfish-2748351 on loved-redfish: rc=1 after 928 s, ended 15:22:16, log none, cmd: ot-push-main  | class=PUSH-REFUSED cause=ot-push-main rc 1, no log line
+- 2026-11-29 07:23 PST DONE [QC-R3-APPLYGUARD] ot-push-main otpush-loved-redfish-3577674 on loved-redfish: rc=0 after 0 s, ended 15:23:06, log none, cmd: ot-push-main --help
+- 2026-11-29 07:27 PST DONE [QC-R3-APPLYGUARD] ot-push-main otpush-mighty-parakeet-1899582 on mighty-parakeet: rc=0 after 161 s, ended 15:27:53, log /tmp/ag_push.out, cmd: ot-push-main 

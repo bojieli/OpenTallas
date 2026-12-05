@@ -1,0 +1,5 @@
+- 2026-11-24 22:27 PST DONE [rt-prune-refs] ot-push-main otpush-tolerant-swine-2609291 on tolerant-swine: rc=0 after 1018 s, ended 22:27:30, log none, cmd: ot-push-main 
+- 2026-11-24 23:05 PST DIED [rt-prune-refs] ot-push-main otpush-tolerant-swine-3383042 on tolerant-swine: rc=4 after 2678 s, ended 23:05:09, log /tmp/rtp_push.out, cmd: ot-push-main  | class=TEST-FAIL cause=FAILED tools/autopilot/test_kit_wave_guard_kill.py::Step::test_guard_kills_retry_for_free_and_never_block_or_c
+- 2026-11-24 23:17 PST DONE [rt-prune-refs] ot-push-main otpush-tolerant-swine-2446336 on tolerant-swine: rc=0 after 1049 s, ended 23:17:46, log /tmp/rtp_push3.out, cmd: ot-push-main 
+- 2026-11-25 01:11 PST DONE [rt-prune-refs] ot-push-main otpush-tolerant-swine-512832 on tolerant-swine: rc=0 after 19 s, ended 01:11:51, log /tmp/rtp_push4.out, cmd: ot-push-main 
+- 2026-11-25 01:18 PST DONE [rt-prune-refs] ot-push-main otpush-tolerant-swine-768619 on tolerant-swine: rc=0 after 142 s, ended 01:18:27, log /tmp/rtp_push5.out, cmd: ot-push-main 

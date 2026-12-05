@@ -1,0 +1,10 @@
+- 2026-11-26 20:27 PST DONE [FLEET-OPS-R2] ot-run oth-ubuntu-3220433-1795752976 on tolerant-swine: rc=0 after 655 s, ended 20:27:08, log none, cmd: --mem 40 --threads 16 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/mq-gate --no-spill -- ot-gate-remote claude/fleet-ops-r2-runtime-r
+  [filed under] FLEET-OPS-R4: FLEET-OPS-R2 stood down (chain FLEET-OPS-R2 > FLEET-OPS-R4)
+- 2026-11-26 20:48 PST DONE [FLEET-OPS-R2] ot-run oth-ubuntu-3654969-1795754734 on tolerant-swine: rc=0 after 165 s, ended 20:48:15, log none, cmd: --mem 40 --threads 16 --hosts epyc10,intel1,epyc8 --dir /srv/opentallas-scratch2/claude/mq-gate --no-spill -- ot-gate-remote claude/fleet-op
+  [filed under] FLEET-OPS-R4: FLEET-OPS-R2 stood down (chain FLEET-OPS-R2 > FLEET-OPS-R4)
+- 2026-11-26 21:25 PST DONE [FLEET-OPS-R2] ot-run oth-ubuntu-638807-1795756658 on tolerant-swine: rc=0 after 475 s, ended 21:25:27, log none, cmd: --mem 40 --threads 16 --hosts epyc10,intel1,epyc8 --dir /srv/opentallas-scratch2/claude/mq-gate --no-spill -- ot-gate-remote claude/fleet-op
+  [filed under] FLEET-OPS-R4: FLEET-OPS-R2 stood down (chain FLEET-OPS-R2 > FLEET-OPS-R4)
+- 2026-11-26 23:00 PST DIED [FLEET-OPS-R2] ot-run oth-ubuntu-575172-1795762365 on tolerant-swine: rc=1 after 472 s, ended 23:00:33, log /srv/opentallas-scratch2/claude/FLEET-OPS-R2/reuse-exact-stages-1126.gate.log, cmd: --hosts intel1 --mem 32 --threads 16 --dir /srv/opentallas-scratch2/claude/mq-gate --needs /srv/opentallas-scratch2/claude/mq-gate/ot-gate-r | class=TEST-FAIL cause=no cause line
+  [filed under] FLEET-OPS-R4: FLEET-OPS-R2 stood down (chain FLEET-OPS-R2 > FLEET-OPS-R4)
+- 2026-11-26 23:08 PST DONE [FLEET-OPS-R2] ot-run oth-ubuntu-1315342-1795762909 on tolerant-swine: rc=0 after 433 s, ended 23:08:58, log /srv/opentallas-scratch2/claude/FLEET-OPS-R2/reuse-exact-stages-r2-1126.gate.log, cmd: --hosts intel1 --mem 32 --threads 16 --dir /srv/opentallas-scratch2/claude/mq-gate --needs /srv/opentallas-scratch2/claude/mq-gate/ot-gate-r
+  [filed under] FLEET-OPS-R4: FLEET-OPS-R2 stood down (chain FLEET-OPS-R2 > FLEET-OPS-R4)

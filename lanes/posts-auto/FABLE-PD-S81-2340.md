@@ -1,0 +1,1 @@
+- 2026-11-21 00:56 PST DONE [FABLE-PD-S81-2340] ot-run oth-ubuntu-3549195-1795243275 on tolerant-swine: rc=0 after 8114 s, ended 00:56:27, log /home/ubuntu/fable-pd-s81-2340/census.otrun.log, cmd: --mem 12 --threads 2 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/fable-pd-s81-2340 -- bash /srv/opentallas-scratch2/claude/fable-pd

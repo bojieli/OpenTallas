@@ -1,0 +1,3 @@
+- 2026-11-23 23:11 PST DONE [EPYC11-ONBOARD-FINISH] ot-push-main otpush-viable-ram-3354158 on viable-ram: rc=0 after 18 s, ended 07:11:58, log none, cmd: ot-push-main 
+- 2026-11-23 23:52 PST DONE [EPYC11-ONBOARD-FINISH] ot-push-main otpush-viable-ram-4089780 on viable-ram: rc=0 after 18 s, ended 07:52:12, log none, cmd: ot-push-main 
+- 2026-11-24 00:01 PST DONE [EPYC11-ONBOARD-FINISH] ot-run oth-ubuntu-3040637-1795507107 on tolerant-swine: rc=0 after 185 s, ended 00:01:30, log /srv/opentallas-scratch2/claude/EPYC11-ONBOARD-FINISH/tmp/hash_epyc2.out, cmd: --mem 3 --threads 4 --hosts epyc2 --dir /srv/opentallas-scratch2/claude/EPYC11-ONBOARD-FINISH/tmp -- python3 -I /srv/opentallas-scratch2/cla

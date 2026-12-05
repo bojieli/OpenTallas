@@ -1,0 +1,5 @@
+- 2026-11-24 01:17 PST DONE [SEAT-MATCH-AUDIT] ot-push-main otpush-viable-ram-1571830 on viable-ram: rc=0 after 135 s, ended 09:17:37, log none, cmd: ot-push-main 
+- 2026-11-24 01:38 PST DONE [SEAT-MATCH-AUDIT] ot-push-main otpush-viable-ram-1924813 on viable-ram: rc=0 after 21 s, ended 09:38:04, log none, cmd: ot-push-main 
+- 2026-11-24 03:12 PST DONE [SEAT-MATCH-AUDIT] ot-run oth-ubuntu-1076267-1795514865 on dear-crayfish: rc=0 after 3888 s, ended 03:12:31, log /srv/opentallas-scratch2/claude/SEAT-MATCH-AUDIT/cR/bindR.ot, cmd: --hosts epyc2 --mem 64 --threads 4 --dir /srv/opentallas-scratch2/claude/SEAT-MATCH-AUDIT/cR -- bash /srv/opentallas-scratch2/claude/SEAT-MA
+- 2026-11-24 04:14 PST DONE [SEAT-MATCH-AUDIT] ot-push-main otpush-viable-ram-3889467 on viable-ram: rc=0 after 27 s, ended 12:14:31, log none, cmd: ot-push-main 
+- 2026-11-24 10:52 PST DONE [SEAT-MATCH-AUDIT] ot-push-main otpush-viable-ram-1688687 on viable-ram: rc=0 after 37 s, ended 18:52:29, log none, cmd: ot-push-main 

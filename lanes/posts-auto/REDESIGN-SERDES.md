@@ -1,0 +1,3 @@
+- 2026-12-03 19:54 PST DONE [REDESIGN-SERDES] ot-push-main otpush-dear-crayfish-3945035 on dear-crayfish: rc=0 after 24 s, ended 19:54:24, log none, cmd: ot-push-main 
+- 2026-12-04 00:35 PST DONE [REDESIGN-SERDES] ot-run oth-ubuntu-305711-1796372903 on mighty-parakeet: rc=0 after 406 s, ended 08:35:06, log none, cmd: --mem 40 --threads 4 --disk 5 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/REDESIGN-SERDES/t1_breg_b -- bash /srv/opentallas-scratch
+- 2026-12-04 00:40 PST DONE [REDESIGN-SERDES] ot-run oth-ubuntu-475072-1796373332 on mighty-parakeet: rc=0 after 320 s, ended 08:40:49, log none, cmd: --mem 40 --threads 4 --disk 5 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/REDESIGN-SERDES/t1_breg_b -- bash /srv/opentallas-scratch

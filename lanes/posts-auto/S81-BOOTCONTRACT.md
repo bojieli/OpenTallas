@@ -1,0 +1,1 @@
+- 2026-11-24 00:55 PST DONE [S81-BOOTCONTRACT] ot-run oth-ubuntu-2320593-1795508644 on renewed-glider: rc=0 after 1915 s, ended 08:55:57, log /srv/opentallas-scratch2/claude/s81-bootcontract/out/run.log, cmd: --mem 24 --threads 2 --hosts epyc9 --dir /srv/opentallas-scratch2/claude/s81-bootcontract -- python3 -I -B /srv/opentallas-scratch2/claude/s

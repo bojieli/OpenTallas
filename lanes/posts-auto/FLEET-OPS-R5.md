@@ -1,0 +1,95 @@
+- 2026-11-27 09:47 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-1441269 on tolerant-swine: rc=0 after 271 s, ended 09:47:44, log none, cmd: ot-push-main 
+- 2026-11-27 10:18 PST DIED [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-3017638 on tolerant-swine: rc=4 after 5 s, ended 10:18:43, log none, cmd: ot-push-main  | class=NO-PATTERN cause=rc 4 after 5 s, no log
+- 2026-11-27 10:19 PST DIED [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-3047547 on tolerant-swine: rc=4 after 1 s, ended 10:19:13, log none, cmd: ot-push-main  | class=NO-PATTERN cause=rc 4 after 1 s, no log
+- 2026-11-27 10:21 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-3108577 on tolerant-swine: rc=0 after 19 s, ended 10:21:02, log none, cmd: ot-push-main 
+- 2026-11-27 10:31 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-3331688 on tolerant-swine: rc=0 after 160 s, ended 10:31:03, log none, cmd: ot-push-main 
+- 2026-11-27 10:34 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-3480256 on tolerant-swine: rc=0 after 171 s, ended 10:34:58, log /tmp/b9push.out, cmd: ot-push-main 
+- 2026-11-27 10:38 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-3671493 on tolerant-swine: rc=0 after 92 s, ended 10:38:44, log /tmp/b10push.out, cmd: ot-push-main 
+- 2026-11-27 10:43 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-3842574 on tolerant-swine: rc=0 after 39 s, ended 10:43:33, log none, cmd: ot-push-main 
+- 2026-11-27 10:47 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-3990076 on tolerant-swine: rc=0 after 37 s, ended 10:47:00, log none, cmd: ot-push-main 
+- 2026-11-27 10:48 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-4056485 on tolerant-swine: rc=0 after 22 s, ended 10:48:31, log none, cmd: ot-push-main 
+- 2026-11-27 10:52 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-4176825 on tolerant-swine: rc=0 after 35 s, ended 10:52:39, log none, cmd: ot-push-main 
+- 2026-11-27 10:53 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-23846 on tolerant-swine: rc=0 after 20 s, ended 10:53:49, log none, cmd: ot-push-main 
+- 2026-11-27 11:07 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-435549 on tolerant-swine: rc=0 after 37 s, ended 11:07:42, log none, cmd: ot-push-main 
+- 2026-11-27 11:24 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-586747 on tolerant-swine: rc=0 after 730 s, ended 11:24:12, log none, cmd: ot-push-main 
+- 2026-11-27 11:31 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-1242685 on tolerant-swine: rc=0 after 21 s, ended 11:31:11, log none, cmd: ot-push-main 
+- 2026-11-27 11:56 PST DIED [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-2767268 on tolerant-swine: rc=2 after 1 s, ended 11:56:55, log none, cmd: ot-push-main  | class=SETUP cause=died after 1 s with no log: the command failed at start (rc 2)
+- 2026-11-27 11:57 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-2563771 on tolerant-swine: rc=0 after 183 s, ended 11:57:53, log none, cmd: ot-push-main 
+- 2026-11-27 12:03 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-2778820 on tolerant-swine: rc=0 after 371 s, ended 12:03:13, log none, cmd: ot-push-main 
+- 2026-11-27 12:09 PST DIED [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-3393461 on tolerant-swine: rc=3 after 389 s, ended 12:09:30, log /tmp/w/push1.out, cmd: ot-push-main  | class=TEST-FAIL cause=no cause line
+- 2026-11-27 12:11 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-4125805 on tolerant-swine: rc=0 after 38 s, ended 12:11:15, log /tmp/w/push2.out, cmd: ot-push-main 
+- 2026-11-27 12:55 PST DIED [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-4034223 on tolerant-swine: rc=4 after 5 s, ended 12:55:13, log none, cmd: ot-push-main  | class=NO-PATTERN cause=rc 4 after 5 s, no log
+- 2026-11-27 13:24 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-2831072 on tolerant-swine: rc=0 after 29 s, ended 13:24:09, log none, cmd: ot-push-main 
+- 2026-11-27 13:26 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-3117057 on tolerant-swine: rc=0 after 21 s, ended 13:26:57, log none, cmd: ot-push-main 
+- 2026-11-27 13:28 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-3230890 on tolerant-swine: rc=0 after 16 s, ended 13:28:00, log none, cmd: ot-push-main 
+- 2026-11-27 13:30 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-3231751 on tolerant-swine: rc=0 after 168 s, ended 13:30:32, log none, cmd: ot-push-main 
+- 2026-11-27 13:42 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-3247552 on tolerant-swine: rc=0 after 890 s, ended 13:42:45, log none, cmd: ot-push-main 
+- 2026-11-27 13:46 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-832816 on tolerant-swine: rc=0 after 153 s, ended 13:46:50, log none, cmd: ot-push-main 
+- 2026-11-27 13:55 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-1715452 on tolerant-swine: rc=0 after 165 s, ended 13:55:20, log none, cmd: ot-push-main 
+- 2026-11-27 13:56 PST DIED [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-719198 on tolerant-swine: rc=4 after 806 s, ended 13:56:47, log none, cmd: ot-push-main  | class=NO-PATTERN cause=rc 4 after 806 s, no log
+- 2026-11-27 14:10 PST DIED [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-2212439 on tolerant-swine: rc=4 after 819 s, ended 14:10:36, log none, cmd: ot-push-main  | class=NO-PATTERN cause=rc 4 after 819 s, no log
+- 2026-11-27 14:35 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-3258975 on tolerant-swine: rc=0 after 1685 s, ended 14:35:04, log /tmp/r5kwpush.out, cmd: ot-push-main 
+- 2026-11-27 14:37 PST DIED [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-953686 on tolerant-swine: rc=4 after 809 s, ended 14:37:22, log /tmp/r5kwpush2.out, cmd: ot-push-main  | class=TEST-FAIL cause=ot-push-main: rc 4: TESTS FAILED rc=1; nothing pushed
+- 2026-11-27 14:49 PST DIED [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-2233364 on tolerant-swine: rc=4 after 834 s, ended 14:49:37, log none, cmd: ot-push-main  | class=NO-PATTERN cause=rc 4 after 834 s, no log
+- 2026-11-27 14:51 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-3907597 on tolerant-swine: rc=0 after 28 s, ended 14:51:58, log /tmp/r5dl.out, cmd: ot-push-main 
+- 2026-11-27 15:00 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-338932 on tolerant-swine: rc=0 after 154 s, ended 15:00:10, log /tmp/r5col.out, cmd: ot-push-main 
+- 2026-11-27 15:04 PST DIED [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-3797148 on tolerant-swine: rc=4 after 841 s, ended 15:04:26, log /tmp/r5kw4.out, cmd: ot-push-main  | class=TEST-FAIL cause=ot-push-main: rc 4: TESTS FAILED rc=1; nothing pushed
+- 2026-11-27 15:11 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-137497 on tolerant-swine: rc=0 after 933 s, ended 15:11:24, log /tmp/r5kw2push.out, cmd: ot-push-main 
+- 2026-11-27 15:18 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-1600753 on tolerant-swine: rc=0 after 46 s, ended 15:18:34, log none, cmd: ot-push-main 
+- 2026-11-27 15:22 PST DIED [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-1412031 on tolerant-swine: rc=4 after 696 s, ended 15:22:46, log /tmp/r5kw4.out, cmd: ot-push-main  | class=TEST-FAIL cause=ot-push-main: rc 4: TESTS FAILED rc=1; nothing pushed
+- 2026-11-27 15:29 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-1807306 on tolerant-swine: rc=0 after 234 s, ended 15:29:36, log /tmp/r5pg.out, cmd: ot-push-main 
+- 2026-11-27 16:53 PST DIED [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-471369 on tolerant-swine: rc=4 after 2 s, ended 16:53:03, log /tmp/r5hp.out, cmd: ot-push-main  | class=TEST-FAIL cause=ot-push-main: rc 4: TESTS FAILED rc=1; nothing pushed
+- 2026-11-27 16:54 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-497234 on tolerant-swine: rc=0 after 18 s, ended 16:54:05, log /tmp/r5hp2.out, cmd: ot-push-main 
+- 2026-11-27 16:54 PST DIED [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-530404 on tolerant-swine: rc=3 after 5 s, ended 16:54:55, log /srv/opentallas-scratch2/claude/FLEET-OPS-R5/pw/push.out, cmd: ot-push-main  | class=PUSH-CONFLICT cause=ot-push-main: rc 3: REBASE CONFLICT on main cf2789ddd40 in: tools/autopilot/test_wait_state_post.py
+- 2026-11-27 16:55 PST DIED [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-453273 on tolerant-swine: rc=4 after 200 s, ended 16:55:50, log none, cmd: ot-push-main  | class=NO-PATTERN cause=rc 4 after 200 s, no log
+- 2026-11-27 17:11 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-1010621 on tolerant-swine: rc=0 after 256 s, ended 17:11:26, log /tmp/push.out, cmd: ot-push-main 
+- 2026-11-27 17:12 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-569037 on tolerant-swine: rc=0 after 985 s, ended 17:12:25, log /srv/opentallas-scratch2/claude/FLEET-OPS-R5/pw/push.out, cmd: ot-push-main 
+- 2026-11-28 19:53 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-4025982 on tolerant-swine: rc=0 after 1118 s, ended 19:53:17, log /tmp/push1.log, cmd: ot-push-main 
+- 2026-11-28 19:55 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-1959946 on tolerant-swine: rc=0 after 18 s, ended 19:55:24, log /tmp/push2.log, cmd: ot-push-main 
+- 2026-11-28 20:52 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-3410454 on tolerant-swine: rc=0 after 18 s, ended 20:52:31, log /tmp/r5ff.out, cmd: ot-push-main 
+- 2026-11-28 21:24 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-1000123 on tolerant-swine: rc=0 after 229 s, ended 21:24:57, log /tmp/r5pl.out, cmd: ot-push-main 
+- 2026-11-28 21:37 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-954001 on tolerant-swine: rc=0 after 1079 s, ended 21:37:36, log /srv/opentallas-scratch2/claude/FLEET-OPS-R5/to/push2.log, cmd: ot-push-main 
+- 2026-11-28 22:07 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-1603189 on tolerant-swine: rc=0 after 1125 s, ended 22:07:12, log none, cmd: ot-push-main 
+- 2026-11-28 22:21 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-2649091 on tolerant-swine: rc=0 after 20 s, ended 22:21:00, log /tmp/r5fr.out, cmd: ot-push-main 
+- 2026-11-28 22:57 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-3786416 on tolerant-swine: rc=0 after 45 s, ended 22:57:21, log /tmp/ps_push.txt, cmd: ot-push-main 
+- 2026-11-28 23:02 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-3957419 on tolerant-swine: rc=0 after 30 s, ended 23:02:39, log none, cmd: ot-push-main 
+- 2026-11-29 00:28 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-1043875 on tolerant-swine: rc=0 after 264 s, ended 00:28:24, log none, cmd: ot-push-main 
+- 2026-11-29 00:32 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-1901842 on tolerant-swine: rc=0 after 112 s, ended 00:32:33, log none, cmd: ot-push-main 
+- 2026-11-29 00:35 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-2450519 on tolerant-swine: rc=0 after 34 s, ended 00:35:58, log none, cmd: ot-push-main 
+- 2026-11-29 00:37 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-2630937 on tolerant-swine: rc=0 after 14 s, ended 00:37:12, log none, cmd: ot-push-main 
+- 2026-11-29 00:42 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-3387901 on tolerant-swine: rc=0 after 9 s, ended 00:42:57, log none, cmd: ot-push-main 
+- 2026-11-29 00:56 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-565364 on tolerant-swine: rc=0 after 18 s, ended 00:56:03, log none, cmd: ot-push-main 
+- 2026-11-29 00:59 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-840079 on tolerant-swine: rc=0 after 50 s, ended 00:59:39, log none, cmd: ot-push-main 
+- 2026-11-29 01:17 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-2300807 on tolerant-swine: rc=0 after 296 s, ended 01:17:49, log none, cmd: ot-push-main 
+- 2026-11-29 02:12 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-490158 on tolerant-swine: rc=0 after 0 s, ended 02:12:12, log none, cmd: ot-push-main --help
+- 2026-11-29 02:26 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-496592 on tolerant-swine: rc=0 after 838 s, ended 02:26:13, log none, cmd: ot-push-main 
+- 2026-11-29 02:59 PST DIED [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-1979247 on tolerant-swine: rc=4 after 12 s, ended 02:59:54, log /srv/opentallas-scratch2/claude/FLEET-OPS-R5/h13/push.log, cmd: ot-push-main  | class=TEST-FAIL cause=ot-push-main: rc 4: TESTS FAILED rc=1; nothing pushed
+- 2026-11-29 03:00 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-2033772 on tolerant-swine: rc=0 after 21 s, ended 03:00:23, log /srv/opentallas-scratch2/claude/FLEET-OPS-R5/h13/push2.log, cmd: ot-push-main --no-test
+- 2026-11-29 03:02 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-1995448 on tolerant-swine: rc=0 after 159 s, ended 03:02:26, log none, cmd: ot-push-main 
+- 2026-11-29 03:50 PST DIED [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-2144422 on tolerant-swine: rc=2 after 1 s, ended 03:50:49, log none, cmd: ot-push-main  | class=SETUP cause=died after 1 s with no log: the command failed at start (rc 2)
+- 2026-11-29 03:51 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-2163329 on tolerant-swine: rc=0 after 20 s, ended 03:51:18, log /srv/opentallas-scratch2/claude/FLEET-OPS-R5/h13/push3.log, cmd: ot-push-main --test-timeout 5400
+- 2026-11-29 03:53 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-2155705 on tolerant-swine: rc=0 after 165 s, ended 03:53:39, log none, cmd: ot-push-main 
+- 2026-11-29 03:54 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-2361762 on tolerant-swine: rc=0 after 19 s, ended 03:54:08, log none, cmd: ot-push-main --no-test
+- 2026-11-29 03:54 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-2392953 on tolerant-swine: rc=0 after 20 s, ended 03:54:38, log none, cmd: ot-push-main --max 8
+- 2026-11-29 03:56 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-2326904 on tolerant-swine: rc=0 after 191 s, ended 03:56:22, log /srv/opentallas-scratch2/claude/FLEET-OPS-R5/h13/push4.log, cmd: ot-push-main --test-timeout 5400
+- 2026-11-29 04:03 PST DIED [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-3009145 on tolerant-swine: rc=2 after 34 s, ended 04:03:33, log /tmp/cc_push2.out, cmd: ot-push-main  | class=NO-PATTERN cause=ot-push-main: log /tmp/ot-push-main.ubuntu.1795953779.log
+- 2026-11-29 04:03 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-2872440 on tolerant-swine: rc=0 after 156 s, ended 04:03:34, log none, cmd: ot-push-main 
+- 2026-11-29 04:52 PST DIED [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-1698659 on tolerant-swine: rc=5 after 3982 s, ended 04:52:54, log none, cmd: ot-push-main  | class=NO-PATTERN cause=rc 5 after 3982 s, no log
+- 2026-11-29 05:00 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-2269462 on tolerant-swine: rc=0 after 174 s, ended 05:00:07, log /tmp/cc_push3.out, cmd: ot-push-main 
+- 2026-11-29 05:04 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-2510179 on tolerant-swine: rc=0 after 204 s, ended 05:04:05, log none, cmd: ot-push-main 
+- 2026-11-29 05:17 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-2485670 on tolerant-swine: rc=0 after 996 s, ended 05:17:02, log /tmp/cc_push4.out, cmd: ot-push-main 
+- 2026-11-29 05:20 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-3251065 on tolerant-swine: rc=0 after 604 s, ended 05:20:03, log /tmp/fops-r5-push.out, cmd: ot-push-main 
+- 2026-11-29 06:10 PST DIED [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-3077635 on tolerant-swine: rc=5 after 3783 s, ended 06:10:49, log none, cmd: ot-push-main  | class=PUSH-REFUSED cause=ot-push-main rc 5, no log line
+- 2026-11-29 06:19 PST DIED [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-3402729 on tolerant-swine: rc=5 after 4040 s, ended 06:19:47, log /srv/opentallas-scratch2/claude/FLEET-OPS-R5/coorddata/push1.out, cmd: ot-push-main  | class=PUSH-REFUSED cause=main moved and touched the pushed files 4 times; stop retesting, run again | ot-push-main: rc 5: main moved and touched 
+- 2026-11-29 06:36 PST DIED [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-3943632 on tolerant-swine: rc=4 after 961 s, ended 06:36:12, log /srv/opentallas-scratch2/claude/FLEET-OPS-R5/coorddata/push2.out, cmd: ot-push-main --max 12 | class=PUSH-GATE-TEST cause=TESTS FAILED rc=1; nothing pushed | ot-push-main: rc 4: TESTS FAILED rc=1; nothing pushed
+- 2026-11-29 06:38 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-4095134 on tolerant-swine: rc=0 after 4564 s, ended 06:38:49, log none, cmd: ot-push-main 
+- 2026-11-29 06:51 PST DIED [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-967954 on tolerant-swine: rc=4 after 904 s, ended 06:51:41, log /srv/opentallas-scratch2/claude/FLEET-OPS-R5/coorddata/push3.out, cmd: ot-push-main --max 12 | class=PUSH-GATE-TEST cause=TESTS FAILED rc=1; nothing pushed | ot-push-main: rc 4: TESTS FAILED rc=1; nothing pushed
+- 2026-11-29 07:07 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-3071648 on tolerant-swine: rc=0 after 20 s, ended 07:07:44, log none, cmd: ot-push-main 
+- 2026-11-29 07:07 PST DIED [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-2877593 on tolerant-swine: rc=4 after 103 s, ended 07:07:44, log none, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
+- 2026-11-29 07:24 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-2021192 on tolerant-swine: rc=0 after 1907 s, ended 07:24:00, log /srv/opentallas-scratch2/claude/FLEET-OPS-R5/coorddata/push4.out, cmd: ot-push-main --max 12
+- 2026-11-29 07:24 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-3183100 on tolerant-swine: rc=0 after 963 s, ended 07:24:19, log none, cmd: ot-push-main 
+- 2026-11-29 07:30 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-1063113 on tolerant-swine: rc=0 after 242 s, ended 07:30:28, log none, cmd: ot-push-main 
+- 2026-11-29 07:36 PST DIED [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-1102896 on tolerant-swine: rc=4 after 599 s, ended 07:36:44, log /tmp/fo5_push.log, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=TESTS FAILED rc=1; nothing pushed | ot-push-main: rc 4: TESTS FAILED rc=1; nothing pushed
+- 2026-11-29 07:55 PST DIED [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-3683591 on tolerant-swine: rc=4 after 362 s, ended 07:55:31, log /tmp/fo5_push.log, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=TESTS FAILED rc=1; nothing pushed | ot-push-main: rc 4: TESTS FAILED rc=1; nothing pushed
+- 2026-11-29 08:11 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-1664796 on tolerant-swine: rc=0 after 61 s, ended 08:11:04, log none, cmd: ot-push-main 
+- 2026-11-29 08:40 PST DONE [FLEET-OPS-R5] ot-push-main otpush-tolerant-swine-386150 on tolerant-swine: rc=0 after 366 s, ended 08:40:01, log /srv/opentallas-scratch2/claude/FLEET-OPS-R5/exportfix/push.out, cmd: ot-push-main --test-timeout 5400

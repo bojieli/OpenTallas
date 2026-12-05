@@ -1,0 +1,13 @@
+- 2026-11-21 08:07 PST DIED [FLOW-OPS-0900] ot-push-main otpush-civil-redfish-1214763 on civil-redfish: rc=4 after 48 s, ended 16:07:16, log none, cmd: ot-push-main 
+- 2026-11-21 08:08 PST DONE [FLOW-OPS-0900] ot-push-main otpush-civil-redfish-1281367 on civil-redfish: rc=0 after 17 s, ended 16:08:49, log none, cmd: ot-push-main 
+- 2026-11-21 08:09 PST DONE [FLOW-OPS-0900] ot-push-main otpush-civil-redfish-1280425 on civil-redfish: rc=0 after 65 s, ended 16:09:34, log none, cmd: ot-push-main 
+- 2026-11-21 08:22 PST DONE [FLOW-OPS-0900] ot-push-main otpush-civil-redfish-1511618 on civil-redfish: rc=0 after 286 s, ended 16:22:11, log none, cmd: ot-push-main 
+- 2026-11-21 08:33 PST DONE [FLOW-OPS-0900] ot-push-main otpush-civil-redfish-1888768 on civil-redfish: rc=0 after 298 s, ended 16:33:50, log none, cmd: ot-push-main 
+- 2026-11-21 08:38 PST DONE [FLOW-OPS-0900] ot-push-main otpush-civil-redfish-2068396 on civil-redfish: rc=0 after 285 s, ended 16:38:50, log none, cmd: ot-push-main 
+- 2026-11-21 08:45 PST DONE [FLOW-OPS-0900] ot-push-main otpush-civil-redfish-1940389 on civil-redfish: rc=0 after 879 s, ended 16:45:00, log none, cmd: ot-push-main 
+- 2026-11-21 08:47 PST DONE [FLOW-OPS-0900] ot-push-main otpush-civil-redfish-2374449 on civil-redfish: rc=0 after 26 s, ended 16:47:05, log none, cmd: ot-push-main 
+- 2026-11-21 08:55 PST DONE [FLOW-OPS-0900] ot-push-main otpush-civil-redfish-2462406 on civil-redfish: rc=0 after 325 s, ended 16:55:25, log none, cmd: ot-push-main 
+- 2026-11-21 09:00 PST DONE [FLOW-OPS-0900] ot-push-main otpush-civil-redfish-2470684 on civil-redfish: rc=0 after 598 s, ended 17:00:14, log none, cmd: ot-push-main 
+- 2026-11-21 09:20 PST DIED [FLOW-OPS-0900] ot-push-main otpush-civil-redfish-3080940 on civil-redfish: rc=4 after 268 s, ended 17:20:10, log none, cmd: ot-push-main 
+- 2026-11-21 09:20 PST DONE [FLOW-OPS-0900] ot-push-main otpush-civil-redfish-3083657 on civil-redfish: rc=0 after 305 s, ended 17:20:54, log none, cmd: ot-push-main 
+- 2026-11-21 09:27 PST DONE [FLOW-OPS-0900] ot-push-main otpush-civil-redfish-3220885 on civil-redfish: rc=0 after 330 s, ended 17:27:54, log none, cmd: ot-push-main 

@@ -1,0 +1,18 @@
+- 2026-11-25 05:29 PST DONE [FLEET-OPS] ot-push-main otpush-tolerant-swine-3874410 on tolerant-swine: rc=0 after 36 s, ended 05:29:00, log none, cmd: ot-push-main 
+- 2026-11-25 05:50 PST DONE [FLEET-OPS] ot-push-main otpush-tolerant-swine-2041293 on tolerant-swine: rc=0 after 24 s, ended 05:50:56, log /tmp/fo_push2.log, cmd: ot-push-main 
+- 2026-11-25 06:13 PST DONE [FLEET-OPS] ot-push-main otpush-tolerant-swine-2915760 on tolerant-swine: rc=0 after 26 s, ended 06:13:26, log /tmp/fo_push3.log, cmd: ot-push-main 
+- 2026-11-25 06:27 PST DONE [FLEET-OPS] ot-push-main otpush-tolerant-swine-3425673 on tolerant-swine: rc=0 after 19 s, ended 06:27:38, log /tmp/fo_push4.log, cmd: ot-push-main 
+- 2026-11-25 07:11 PST DONE [FLEET-OPS] ot-push-main otpush-tolerant-swine-889351 on tolerant-swine: rc=0 after 97 s, ended 07:11:55, log /tmp/fo_push5.log, cmd: ot-push-main 
+- 2026-11-25 07:32 PST DIED [FLEET-OPS] ot-push-main otpush-tolerant-swine-1837085 on tolerant-swine: rc=4 after 47 s, ended 07:32:05, log /tmp/fo_push6.log, cmd: ot-push-main  | class=TEST-FAIL cause=FAILED tools/fleet/test_ot_heavy_loadcap.py::DieWeight::test_die_class_scope_gets_cpuweight_1000_and_kit_does_
+- 2026-11-25 07:35 PST DONE [FLEET-OPS] ot-push-main otpush-tolerant-swine-1966897 on tolerant-swine: rc=0 after 109 s, ended 07:35:29, log /tmp/fo_push7.log, cmd: ot-push-main 
+- 2026-11-25 08:08 PST DONE [FLEET-OPS] ot-push-main otpush-tolerant-swine-3595591 on tolerant-swine: rc=0 after 205 s, ended 08:08:50, log /tmp/fo_push8.log, cmd: ot-push-main 
+- 2026-11-25 08:16 PST DONE [FLEET-OPS] ot-push-main otpush-tolerant-swine-4052083 on tolerant-swine: rc=0 after 182 s, ended 08:16:47, log /tmp/fo_push9.log, cmd: ot-push-main 
+- 2026-11-25 08:22 PST DONE [FLEET-OPS] ot-push-main otpush-tolerant-swine-193920 on tolerant-swine: rc=0 after 178 s, ended 08:22:44, log /tmp/fo_push10.log, cmd: ot-push-main 
+- 2026-11-25 09:07 PST DONE [FLEET-OPS] ot-push-main otpush-tolerant-swine-2828780 on tolerant-swine: rc=0 after 31 s, ended 09:07:18, log /tmp/fo_push11.log, cmd: ot-push-main 
+- 2026-11-25 09:11 PST DONE [FLEET-OPS] ot-push-main otpush-tolerant-swine-2897261 on tolerant-swine: rc=0 after 191 s, ended 09:11:09, log /tmp/fo_push12.log, cmd: ot-push-main 
+- 2026-11-25 09:14 PST DONE [FLEET-OPS] ot-push-main otpush-tolerant-swine-3130471 on tolerant-swine: rc=0 after 185 s, ended 09:14:39, log /tmp/fo_push13.log, cmd: ot-push-main 
+- 2026-11-25 09:28 PST DONE [FLEET-OPS] ot-push-main otpush-tolerant-swine-4030567 on tolerant-swine: rc=0 after 49 s, ended 09:28:57, log /tmp/fo_push14.log, cmd: ot-push-main 
+- 2026-11-25 10:13 PST DIED [FLEET-OPS] ot-push-main otpush-tolerant-swine-1301493 on tolerant-swine: rc=3 after 1202 s, ended 10:13:47, log /tmp/fo_push15.log, cmd: ot-push-main  | class=TEST-FAIL cause=no cause line
+- 2026-11-25 10:51 PST DONE [FLEET-OPS] ot-run oth-ubuntu-143873-1795632300 on viable-ram: rc=0 after 379 s, ended 18:51:16, log /srv/opentallas-scratch2/claude/mq-gate/fleet_ops_seal_1125.log, cmd: --mem 24 --threads 8 --disk 15 --hosts epyc11 --dir /srv/opentallas-scratch2/claude/mq-gate -- bash /srv/opentallas-scratch2/claude/rt/curre
+- 2026-11-25 17:49 PST DONE [FLEET-OPS] ot-push-main otpush-tolerant-swine-2672058 on tolerant-swine: rc=0 after 36 s, ended 17:49:51, log /tmp/fo_push16.log, cmd: ot-push-main 
+- 2026-11-25 18:23 PST DONE [FLEET-OPS] ot-push-main otpush-tolerant-swine-89232 on tolerant-swine: rc=0 after 33 s, ended 18:23:26, log /tmp/fo_push17.log, cmd: ot-push-main 

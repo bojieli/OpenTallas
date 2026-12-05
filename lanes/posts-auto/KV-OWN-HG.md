@@ -1,0 +1,10 @@
+- 2026-11-24 00:45 PST DONE [KV-OWN-HG] ot-run oth-ubuntu-3717095-1795509675 on ubuntu: rc=0 after 281 s, ended 00:45:52, log none, cmd: --hosts epyc8 --mem 24 --threads 4 --dir /srv/opentallas-scratch2/claude/KV-OWN-HG -- bash -c 
+  D=/srv/opentallas-scratch2/claude/kv-plan-r6/
+- 2026-11-24 01:07 PST DONE [KV-OWN-HG] ot-push-main otpush-outgoing-giraffe-383147 on outgoing-giraffe: rc=0 after 0 s, ended 09:07:45, log none, cmd: ot-push-main --help
+- 2026-11-24 01:09 PST DONE [KV-OWN-HG] ot-push-main otpush-outgoing-giraffe-407292 on outgoing-giraffe: rc=0 after 41 s, ended 09:09:05, log none, cmd: ot-push-main 
+- 2026-11-24 04:00 PST DONE [KV-OWN-HG] ot-run oth-ubuntu-2223066-1795521313 on ubuntu: rc=0 after 338 s, ended 04:00:47, log none, cmd: --hosts epyc9 --mem 24 --threads 4 --dir /tmp -- ssh -n -o ControlPath=none epyc11 bash /srv/opentallas-scratch2/claude/KV-OWN-HG/kt_a5t3.sh
+- 2026-11-24 04:02 PST DONE [KV-OWN-HG] ot-push-main otpush-outgoing-giraffe-1917337 on outgoing-giraffe: rc=0 after 36 s, ended 12:02:38, log none, cmd: ot-push-main 
+- 2026-11-24 04:03 PST DONE [KV-OWN-HG] ot-push-main otpush-outgoing-giraffe-1963950 on outgoing-giraffe: rc=0 after 31 s, ended 12:03:58, log none, cmd: ot-push-main 
+- 2026-11-24 04:07 PST DONE [KV-OWN-HG] ot-run oth-ubuntu-2412790-1795521874 on ubuntu: rc=0 after 174 s, ended 04:07:24, log none, cmd: --hosts epyc9 --mem 24 --threads 4 --dir /tmp -- ssh -n -o ControlPath=none epyc11 bash /srv/opentallas-scratch2/claude/KV-OWN-HG/kt2.sh
+- 2026-11-24 05:07 PST DONE [KV-OWN-HG] ot-run oth-ubuntu-3500326-1795525269 on ubuntu: rc=0 after 382 s, ended 05:07:27, log none, cmd: --hosts epyc9 --mem 24 --threads 4 --dir /tmp -- ssh -n -o ControlPath=none epyc11 bash /srv/opentallas-scratch2/claude/KV-OWN-HG/kt3.sh
+- 2026-11-24 18:07 PST DONE [KV-OWN-HG] ot-run oth-ubuntu-35847-1795525739 on ubuntu: rc=0 after 46703 s, ended 18:07:18, log /tmp/claude-1000/-home-ubuntu-OpenTallas/c228d9e1-f423-4eaf-829b-3bad2a9c2331/scratchpad/fork8.log, cmd: --hosts epyc8 --mem 8 --threads 4 --dir /srv/opentallas-scratch2/claude/KV-OWN-HG -- env OT_TREE_FORK_STREAMS=1 python3 -I /srv/opentallas-s

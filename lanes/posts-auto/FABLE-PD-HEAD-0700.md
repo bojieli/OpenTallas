@@ -1,0 +1,1 @@
+- 2026-11-21 06:48 PST DONE [FABLE-PD-HEAD-0700] ot-run oth-ubuntu-3231147-1795272249 on tolerant-swine: rc=0 after 286 s, ended 06:48:53, log /home/ubuntu/fable-pd-head-0700/hold.otrun.log, cmd: --mem 48 --threads 8 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/fable-pd-head-0700/q -- bash /srv/opentallas-scratch2/claude/fable

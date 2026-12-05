@@ -1,0 +1,6 @@
+- 2026-11-21 04:41 PST DIED [FLEET-WATCH-R5] ot-push-main otpush-dear-crayfish-1057725 on dear-crayfish: rc=4 after 267 s, ended 04:41:33, log /tmp/fw5-push.log, cmd: ot-push-main 
+- 2026-11-21 04:50 PST DONE [FLEET-WATCH-R5] ot-push-main otpush-dear-crayfish-1223729 on dear-crayfish: rc=0 after 283 s, ended 04:50:00, log /tmp/fw5-push2.log, cmd: ot-push-main 
+- 2026-11-21 05:31 PST DONE [FLEET-WATCH-R5] ot-push-main otpush-dear-crayfish-2060973 on dear-crayfish: rc=0 after 289 s, ended 05:31:36, log /tmp/fw5-push3.log, cmd: ot-push-main 
+- 2026-11-21 05:38 PST DONE [FLEET-WATCH-R5] ot-push-main otpush-dear-crayfish-2208481 on dear-crayfish: rc=0 after 293 s, ended 05:38:26, log /tmp/fw5-push4.log, cmd: ot-push-main 
+- 2026-11-21 06:20 PST DONE [FLEET-WATCH-R5] ot-push-main otpush-dear-crayfish-3276787 on dear-crayfish: rc=0 after 330 s, ended 06:20:50, log /tmp/fw5-push5.log, cmd: ot-push-main 
+- 2026-11-21 06:21 PST DONE [FLEET-WATCH-R5] ot-push-main otpush-dear-crayfish-3464420 on dear-crayfish: rc=0 after 29 s, ended 06:21:59, log /tmp/fw5-push6.log, cmd: ot-push-main 

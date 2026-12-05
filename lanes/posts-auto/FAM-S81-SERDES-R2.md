@@ -1,0 +1,1 @@
+- 2026-11-21 05:36 PST DONE [FAM-S81-SERDES-R2] ot-run oth-ubuntu-1035235-1795267507 on tolerant-swine: rc=0 after 674 s, ended 05:36:19, log /home/ubuntu/fam-s81-serdes-r2/dec_j6a.client.log, cmd: --mem 64 --threads 16 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/fam-s81-serdes-core -- bash route_core_fam.sh s81fam_kp4_dec dec_j

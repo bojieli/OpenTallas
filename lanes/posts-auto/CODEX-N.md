@@ -1,0 +1,2 @@
+- 2026-12-05 08:45 PST DIED [CODEX-N] ot-run oth-ubuntu-2821496-1796489112 on renewed-glider: rc=14 after 8 s, ended 16:45:16, log none, cmd: --hosts epyc9 --dir /dev/shm/CODEX-N --threads 16 --mem 48 --disk 8 -- bash route.sh | class=SETUP cause=command could not start (rc 14)
+- 2026-12-05 08:47 PST DIED [CODEX-N] ot-run oth-ubuntu-2038383-1796489264 on loved-redfish: rc=10 after 14 s, ended 16:47:52, log none, cmd: --hosts epyc7 --dir /dev/shm/CODEX-N --threads 16 --mem 48 --disk 8 -- bash route.sh | class=SETUP cause=command could not start (rc 10)

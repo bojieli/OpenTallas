@@ -1,0 +1,7 @@
+- 2026-11-21 12:10 PST DIED [FAM-KV-IOPC-R3] ot-run oth-ubuntu-1541644-1795291834 on loved-redfish: rc=1 after 21 s, ended 20:10:52, log none, cmd: --mem 16 --threads 2 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/fam-kv-iopc-r3/tmp -- bash ring.sh
+- 2026-11-21 12:38 PST DONE [FAM-KV-IOPC-R3] ot-push-main otpush-outgoing-giraffe-1565540 on outgoing-giraffe: rc=0 after 20 s, ended 20:38:39, log none, cmd: ot-push-main 
+- 2026-11-21 12:52 PST DONE [FAM-KV-IOPC-R3] ot-run oth-ubuntu-1789121-1795294057 on outgoing-giraffe: rc=0 after 269 s, ended 20:52:05, log none, cmd: --mem 24 --threads 1 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/fam-kv-iopc-r3/tmp -- bash pc.sh
+- 2026-11-21 12:56 PST DONE [FAM-KV-IOPC-R3] ot-run oth-ubuntu-1911688-1795294344 on outgoing-giraffe: rc=0 after 264 s, ended 20:56:47, log none, cmd: --mem 24 --threads 1 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/fam-kv-iopc-r3/tmp -- bash pc.sh
+- 2026-11-21 12:58 PST DONE [FAM-KV-IOPC-R3] ot-push-main otpush-outgoing-giraffe-2019837 on outgoing-giraffe: rc=0 after 18 s, ended 20:58:12, log none, cmd: ot-push-main 
+- 2026-11-21 13:10 PST DONE [FAM-KV-IOPC-R3] ot-push-main otpush-outgoing-giraffe-2250618 on outgoing-giraffe: rc=0 after 21 s, ended 21:10:17, log none, cmd: ot-push-main 
+- 2026-11-21 13:12 PST DIED [FAM-KV-IOPC-R3] ot-run oth-ubuntu-2299866-1795295526 on outgoing-giraffe: rc=1 after 18 s, ended 21:12:22, log none, cmd: --mem 24 --threads 2 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/fam-kv-iopc-r3/tmp -- bash iocgen.sh

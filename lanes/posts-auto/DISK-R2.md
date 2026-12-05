@@ -1,0 +1,2 @@
+- 2026-12-01 23:37 PST DONE [DISK-R2] ot-push-main otpush-civil-redfish-984251 on civil-redfish: rc=0 after 60 s, ended 07:36:09, log /home/ubuntu/diskr2/push.log, cmd: ot-push-main 
+- 2026-12-02 00:18 PST DONE [DISK-R2] ot-push-main otpush-civil-redfish-2164422 on civil-redfish: rc=0 after 47 s, ended 08:18:27, log /home/ubuntu/diskr2/push2.log, cmd: ot-push-main 

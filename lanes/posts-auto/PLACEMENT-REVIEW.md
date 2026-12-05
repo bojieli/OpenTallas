@@ -1,0 +1,1 @@
+- 2026-11-26 02:41 PST DIED [PLACEMENT-REVIEW] ot-run otrun-tolerant-swine-3081769 on tolerant-swine: rc=1 after 0 s, ended 02:41:35, log none, cmd: --hosts epyc10 --no-spill --mem 24 --threads 8 --disk 35 --dir /srv/opentallas-scratch2/claude/mq-gate --tag private-postplace-079-main-1126 | class=SETUP cause=died after 0 s with no log: the command failed at start (rc 1)

@@ -1,0 +1,2 @@
+- 2026-11-26 11:48 PST DIED [C-RST-RELAY-REACH] ot-push-main otpush-tolerant-swine-2661403 on tolerant-swine: rc=3 after 7 s, ended 11:48:02, log /srv/opentallas-scratch2/claude/C-RST-RELAY-REACH/push.log, cmd: ot-push-main  | class=NO-PATTERN cause=rc 3 after 7 s, no log
+- 2026-11-26 11:49 PST DONE [C-RST-RELAY-REACH] ot-push-main otpush-tolerant-swine-2767360 on tolerant-swine: rc=0 after 61 s, ended 11:49:54, log /srv/opentallas-scratch2/claude/C-RST-RELAY-REACH/push2.log, cmd: ot-push-main 

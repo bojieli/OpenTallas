@@ -1,0 +1,3 @@
+- 2026-12-05 04:36 PST DIED [LEAF-FTSTRIP] ot-push-main otpush-loved-redfish-2456785 on loved-redfish: rc=4 after 301 s, ended 12:36:47, log none, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
+- 2026-12-05 04:42 PST DONE [LEAF-FTSTRIP] ot-push-main otpush-loved-redfish-2562524 on loved-redfish: rc=0 after 339 s, ended 12:42:45, log none, cmd: ot-push-main 
+- 2026-12-05 05:14 PST DIED [LEAF-FTSTRIP] ot-push-main otpush-loved-redfish-3065496 on loved-redfish: rc=1 after 920 s, ended 13:14:09, log /srv/opentallas-scratch2/claude/LEAF-FTSTRIP/push2.log, cmd: ot-push-main  | class=PUSH-REFUSED cause=crashed: TimeoutExpired: Command '['git', 'sparse-checkout', 'add', 'results']' timed out after 900 seconds | ot-push-ma

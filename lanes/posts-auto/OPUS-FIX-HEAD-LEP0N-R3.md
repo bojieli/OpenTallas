@@ -1,0 +1,1 @@
+- 2026-11-21 03:48 PST DIED [OPUS-FIX-HEAD-LEP0N-R3] ot-run oth-ubuntu-3019929-1795261711 on tolerant-swine: rc=1 after 5 s, ended 03:48:34, log /home/ubuntu/opus-fix-head-lep0n-r3/col_pipe.otrun.log, cmd: --mem 32 --threads 4 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/opus-fix-head-lep0n-r3/col1121 -- bash /srv/opentallas-scratch2/cl

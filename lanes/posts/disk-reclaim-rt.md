@@ -1,9 +1,0 @@
-- 2026-11-25 03:52 PST DONE [disk-reclaim-rt] ot-push-main otpush-open-snipe-446224 on open-snipe: rc=0 after 0 s, ended 11:52:28, log none, cmd: ot-push-main --help
-- 2026-11-25 03:53 PST DIED [disk-reclaim-rt] ot-push-main otpush-open-snipe-461749 on open-snipe: rc=4 after 59 s, ended 11:53:52, log none, cmd: ot-push-main  | class=NO-PATTERN cause=rc 4 after 59 s, no log
-- 2026-11-25 03:57 PST DONE [disk-reclaim-rt] ot-push-main otpush-open-snipe-538982 on open-snipe: rc=0 after 96 s, ended 11:57:03, log none, cmd: ot-push-main 
-- 2026-11-25 04:04 PST DIED [disk-reclaim-rt] ot-push-main otpush-open-snipe-849454 on open-snipe: rc=4 after 60 s, ended 12:04:49, log none, cmd: ot-push-main  | class=NO-PATTERN cause=rc 4 after 60 s, no log
-- 2026-11-25 04:06 PST DIED [disk-reclaim-rt] ot-push-main otpush-open-snipe-928634 on open-snipe: rc=4 after 52 s, ended 12:06:12, log none, cmd: ot-push-main  | class=NO-PATTERN cause=rc 4 after 52 s, no log
-- 2026-11-25 04:08 PST DONE [disk-reclaim-rt] ot-push-main otpush-open-snipe-1012268 on open-snipe: rc=0 after 88 s, ended 12:08:37, log none, cmd: ot-push-main 
-- 2026-11-25 04:19 PST DONE [disk-reclaim-rt] ot-push-main otpush-open-snipe-1518739 on open-snipe: rc=0 after 83 s, ended 12:19:33, log none, cmd: ot-push-main 
-- 2026-11-25 05:03 PST DIED [disk-reclaim-rt] ot-push-main otpush-open-snipe-3360531 on open-snipe: rc=2 after 1 s, ended 13:03:09, log none, cmd: ot-push-main --dry-run | class=SETUP cause=died after 1 s with no log: the command failed at start (rc 2)
-- 2026-11-25 05:08 PST DONE [disk-reclaim-rt] ot-push-main otpush-open-snipe-3367729 on open-snipe: rc=0 after 305 s, ended 13:08:21, log none, cmd: ot-push-main 

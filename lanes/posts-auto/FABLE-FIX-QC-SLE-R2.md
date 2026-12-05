@@ -1,0 +1,1 @@
+- 2026-11-21 00:42 PST DONE [FABLE-FIX-QC-SLE-R2] ot-push-main otpush-renewed-glider-3741738 on renewed-glider: rc=0 after 48 s, ended 08:42:46, log /srv/opentallas-scratch2/claude/fable-fix-qc-sle/r2/push1.log, cmd: ot-push-main 

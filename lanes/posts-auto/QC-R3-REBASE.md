@@ -1,0 +1,4 @@
+- 2026-11-28 23:07 PST DIED [QC-R3-REBASE] ot-push-main otpush-outgoing-giraffe-3854787 on outgoing-giraffe: rc=3 after 18 s, ended 07:07:33, log none, cmd: ot-push-main  | class=NO-PATTERN cause=rc 3 after 18 s, no log
+- 2026-11-28 23:19 PST DONE [QC-R3-REBASE] ot-push-main otpush-outgoing-giraffe-3894295 on outgoing-giraffe: rc=0 after 671 s, ended 07:19:23, log none, cmd: ot-push-main 
+- 2026-11-29 00:49 PST DONE [QC-R3-REBASE] ot-push-main otpush-outgoing-giraffe-554012 on outgoing-giraffe: rc=0 after 448 s, ended 08:49:11, log none, cmd: ot-push-main 
+- 2026-11-29 03:01 PST DONE [QC-R3-REBASE] ot-push-main otpush-outgoing-giraffe-2984109 on outgoing-giraffe: rc=0 after 59 s, ended 11:01:01, log none, cmd: ot-push-main 

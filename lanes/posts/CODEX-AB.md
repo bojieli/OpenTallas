@@ -1,2 +1,1 @@
 2026-12-05T08:48:22-08:00 CODEX-AB claimed 3 S81 DRT-0255 and pv40e9fb5a DPL. Recovered p5 GRT ODB. Archived r2 5_1_grt log identifies wire113569 after 27,661 post-GRT maxwire cells, diamond failed on one cell. Exact r2 checkpoint search in progress.
-- 2026-12-05 08:49 PST DIED [CODEX-AB] ot-run oth-ubuntu-3150130-1796489375 on tolerant-swine: rc=127 after 6 s, ended 08:49:38, log none, cmd: --hosts intel2 --mem 56 --threads 16 --disk 4 --no-spill --dir /dev/shm/CODEX-AB/p5 -- bash run.sh | class=SETUP cause=command could not start (rc 127)

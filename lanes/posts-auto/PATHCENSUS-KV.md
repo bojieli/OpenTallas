@@ -1,0 +1,3 @@
+- 2026-11-29 23:00 PST DONE [PATHCENSUS-KV] ot-push-main otpush-renewed-glider-3981724 on renewed-glider: rc=0 after 26 s, ended 07:00:52, log none, cmd: ot-push-main 
+- 2026-11-29 23:46 PST DONE [PATHCENSUS-KV] ot-push-main otpush-renewed-glider-1456634 on renewed-glider: rc=0 after 188 s, ended 07:46:50, log /srv/opentallas-scratch2/claude/PATHCENSUS-KV/push2.log, cmd: ot-push-main 
+- 2026-11-30 00:13 PST DONE [PATHCENSUS-KV] ot-push-main otpush-renewed-glider-2673804 on renewed-glider: rc=0 after 26 s, ended 08:13:15, log /srv/opentallas-scratch2/claude/PATHCENSUS-KV/push3.log, cmd: ot-push-main 

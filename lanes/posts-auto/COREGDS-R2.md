@@ -1,0 +1,5 @@
+- 2026-12-01 20:57 PST DIED [COREGDS-R2] ot-push-main otpush-mighty-parakeet-3957115 on mighty-parakeet: rc=3 after 722 s, ended 04:57:07, log none, cmd: ot-push-main  | class=PUSH-CONFLICT cause=ot-push-main rc 3, no log line
+- 2026-12-01 21:00 PST DONE [COREGDS-R2] ot-push-main otpush-mighty-parakeet-316181 on mighty-parakeet: rc=0 after 152 s, ended 05:00:41, log none, cmd: ot-push-main 
+- 2026-12-01 21:54 PST DONE [COREGDS-R2] ot-push-main otpush-mighty-parakeet-2213815 on mighty-parakeet: rc=0 after 294 s, ended 05:54:45, log none, cmd: ot-push-main 
+- 2026-12-01 23:53 PST DONE [COREGDS-R2] ot-push-main otpush-mighty-parakeet-1619645 on mighty-parakeet: rc=0 after 388 s, ended 07:53:06, log none, cmd: ot-push-main 
+- 2026-12-02 08:07 PST DONE [COREGDS-R2] ot-push-main otpush-mighty-parakeet-2355313 on mighty-parakeet: rc=0 after 55 s, ended 16:07:26, log none, cmd: ot-push-main 

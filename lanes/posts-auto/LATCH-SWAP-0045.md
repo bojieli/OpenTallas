@@ -1,0 +1,3 @@
+- 2026-11-20 23:56 PST DIED [LATCH-SWAP-0045] ot-run oth-ubuntu-1611603-1795247757 on loved-redfish: rc=1 after 7 s, ended 07:56:02, log none, cmd: --mem 16 --threads 1 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/latch-swap-0045 -- docker run --rm -v /srv/opentallas-scratch2/clau
+- 2026-11-21 00:11 PST DIED [LATCH-SWAP-0045] ot-push-main otpush-key-cardinal-2894564 on key-cardinal: rc=4 after 53 s, ended 00:11:38, log none, cmd: ot-push-main 
+- 2026-11-21 00:16 PST DONE [LATCH-SWAP-0045] ot-push-main otpush-key-cardinal-3016443 on key-cardinal: rc=0 after 63 s, ended 00:16:16, log none, cmd: ot-push-main 

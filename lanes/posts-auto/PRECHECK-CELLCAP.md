@@ -1,0 +1,3 @@
+- 2026-11-23 22:48 PST DONE [PRECHECK-CELLCAP] ot-push-main otpush-civil-redfish-1610159 on civil-redfish: rc=0 after 15 s, ended 06:48:20, log none, cmd: ot-push-main 
+- 2026-11-23 23:06 PST DONE [PRECHECK-CELLCAP] ot-push-main otpush-civil-redfish-1811630 on civil-redfish: rc=0 after 390 s, ended 07:06:01, log none, cmd: ot-push-main 
+- 2026-11-23 23:13 PST DONE [PRECHECK-CELLCAP] ot-push-main otpush-civil-redfish-1982529 on civil-redfish: rc=0 after 393 s, ended 07:13:56, log /tmp/cb_push2.log, cmd: ot-push-main 

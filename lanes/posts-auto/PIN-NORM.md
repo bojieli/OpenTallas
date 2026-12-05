@@ -1,0 +1,1 @@
+- 2026-12-05 08:33 PST DIED [PIN-NORM] ot-run oth-ubuntu-2548629-1796488393 on renewed-glider: rc=1 after 20 s, ended 16:33:30, log none, cmd: --hosts epyc9 --mem 24 --threads 4 --dir /srv/opentallas-scratch/claude/PIN-NORM --disk 20 --max-wait 60 -- bash ./gen_base.sh | class=NO-LOG cause=rc 1 after 20 s: no log at none (the job named no log; stdout/stderr were not files)

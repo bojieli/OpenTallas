@@ -1,0 +1,141 @@
+- 2026-11-20 22:22 PST DIED [mq1] ot-push-main otpush-tolerant-swine-3975562 on tolerant-swine: rc=2 after 0 s, ended 22:22:13, log none, cmd: ot-push-main 
+- 2026-11-20 22:22 PST DONE [mq1] ot-push-main otpush-tolerant-swine-3975699 on tolerant-swine: rc=0 after 0 s, ended 22:22:13, log none, cmd: ot-push-main 
+- 2026-11-20 22:22 PST DONE [mq1] ot-push-main otpush-tolerant-swine-3975569 on tolerant-swine: rc=0 after 1 s, ended 22:22:14, log none, cmd: ot-push-main 
+- 2026-11-20 22:22 PST DONE [mq1] ot-push-main otpush-tolerant-swine-3975568 on tolerant-swine: rc=0 after 1 s, ended 22:22:14, log none, cmd: ot-push-main 
+- 2026-11-20 22:22 PST DIED [mq1] ot-push-main otpush-tolerant-swine-3976015 on tolerant-swine: rc=3 after 0 s, ended 22:22:14, log none, cmd: ot-push-main 
+- 2026-11-20 22:22 PST DONE [mq1] ot-push-main otpush-tolerant-swine-3976047 on tolerant-swine: rc=0 after 0 s, ended 22:22:14, log none, cmd: ot-push-main 
+- 2026-11-20 22:22 PST DIED [mq1] ot-push-main otpush-tolerant-swine-3975840 on tolerant-swine: rc=4 after 1 s, ended 22:22:14, log none, cmd: ot-push-main 
+- 2026-11-20 22:22 PST DONE [mq1] ot-push-main otpush-tolerant-swine-3975835 on tolerant-swine: rc=0 after 1 s, ended 22:22:14, log none, cmd: ot-push-main 
+- 2026-11-20 22:22 PST DONE [mq1] ot-push-main otpush-tolerant-swine-3976281 on tolerant-swine: rc=0 after 1 s, ended 22:22:15, log none, cmd: ot-push-main 
+- 2026-11-20 22:22 PST DIED [mq1] ot-push-main otpush-tolerant-swine-3976529 on tolerant-swine: rc=4 after 1 s, ended 22:22:16, log none, cmd: ot-push-main 
+- 2026-11-20 22:22 PST DONE [mq1] ot-push-main otpush-tolerant-swine-3977089 on tolerant-swine: rc=0 after 1 s, ended 22:22:16, log none, cmd: ot-push-main 
+- 2026-11-20 22:22 PST DONE [mq1] ot-push-main otpush-tolerant-swine-3976606 on tolerant-swine: rc=0 after 1 s, ended 22:22:16, log none, cmd: ot-push-main 
+- 2026-11-21 00:32 PST DIED [mq1] ot-push-main otpush-tolerant-swine-3314662 on tolerant-swine: rc=2 after 0 s, ended 00:32:09, log none, cmd: ot-push-main 
+- 2026-11-21 00:32 PST DONE [mq1] ot-push-main otpush-tolerant-swine-3314854 on tolerant-swine: rc=0 after 1 s, ended 00:32:10, log none, cmd: ot-push-main 
+- 2026-11-21 00:32 PST DONE [mq1] ot-push-main otpush-tolerant-swine-3314694 on tolerant-swine: rc=0 after 1 s, ended 00:32:10, log none, cmd: ot-push-main 
+- 2026-11-21 00:32 PST DONE [mq1] ot-push-main otpush-tolerant-swine-3314700 on tolerant-swine: rc=0 after 1 s, ended 00:32:10, log none, cmd: ot-push-main 
+- 2026-11-21 00:32 PST DONE [mq1] ot-push-main otpush-tolerant-swine-3315561 on tolerant-swine: rc=0 after 0 s, ended 00:32:10, log none, cmd: ot-push-main 
+- 2026-11-21 00:32 PST DIED [mq1] ot-push-main otpush-tolerant-swine-3315649 on tolerant-swine: rc=3 after 0 s, ended 00:32:11, log none, cmd: ot-push-main 
+- 2026-11-21 00:32 PST DONE [mq1] ot-push-main otpush-tolerant-swine-3315106 on tolerant-swine: rc=0 after 1 s, ended 00:32:11, log none, cmd: ot-push-main 
+- 2026-11-21 00:32 PST DIED [mq1] ot-push-main otpush-tolerant-swine-3315321 on tolerant-swine: rc=4 after 1 s, ended 00:32:11, log none, cmd: ot-push-main 
+- 2026-11-21 00:32 PST DONE [mq1] ot-push-main otpush-tolerant-swine-3316575 on tolerant-swine: rc=0 after 1 s, ended 00:32:12, log none, cmd: ot-push-main 
+- 2026-11-21 00:32 PST DIED [mq1] ot-push-main otpush-tolerant-swine-3316971 on tolerant-swine: rc=4 after 1 s, ended 00:32:13, log none, cmd: ot-push-main 
+- 2026-11-21 00:32 PST DONE [mq1] ot-push-main otpush-tolerant-swine-3316722 on tolerant-swine: rc=0 after 1 s, ended 00:32:13, log none, cmd: ot-push-main 
+- 2026-11-21 00:32 PST DONE [mq1] ot-push-main otpush-tolerant-swine-3316002 on tolerant-swine: rc=0 after 2 s, ended 00:32:13, log none, cmd: ot-push-main --dry-run
+- 2026-11-21 00:32 PST DONE [mq1] ot-push-main otpush-tolerant-swine-3318716 on tolerant-swine: rc=0 after 2 s, ended 00:32:16, log none, cmd: ot-push-main 
+- 2026-11-26 23:33 PST DIED [mq1] ot-push-main otpush-tolerant-swine-1236099 on tolerant-swine: rc=2 after 0 s, ended 23:33:41, log none, cmd: ot-push-main  | class=SETUP cause=died after 0 s with no log: the command failed at start (rc 2)
+- 2026-11-26 23:33 PST DONE [mq1] ot-push-main otpush-tolerant-swine-1236761 on tolerant-swine: rc=0 after 0 s, ended 23:33:41, log none, cmd: ot-push-main 
+- 2026-11-26 23:33 PST DONE [mq1] ot-push-main otpush-tolerant-swine-1236112 on tolerant-swine: rc=0 after 0 s, ended 23:33:41, log none, cmd: ot-push-main 
+- 2026-11-26 23:33 PST DONE [mq1] ot-push-main otpush-tolerant-swine-1236105 on tolerant-swine: rc=0 after 0 s, ended 23:33:41, log none, cmd: ot-push-main 
+- 2026-11-26 23:33 PST DONE [mq1] ot-push-main otpush-tolerant-swine-1238423 on tolerant-swine: rc=0 after 0 s, ended 23:33:41, log none, cmd: ot-push-main 
+- 2026-11-26 23:33 PST DIED [mq1] ot-push-main otpush-tolerant-swine-1238426 on tolerant-swine: rc=3 after 0 s, ended 23:33:41, log none, cmd: ot-push-main  | class=NO-PATTERN cause=rc 3 after 0 s, no log
+- 2026-11-26 23:33 PST DONE [mq1] ot-push-main otpush-tolerant-swine-1237238 on tolerant-swine: rc=0 after 1 s, ended 23:33:42, log none, cmd: ot-push-main 
+- 2026-11-26 23:33 PST DIED [mq1] ot-push-main otpush-tolerant-swine-1237263 on tolerant-swine: rc=4 after 1 s, ended 23:33:42, log none, cmd: ot-push-main  | class=NO-PATTERN cause=rc 4 after 1 s, no log
+- 2026-11-26 23:33 PST DONE [mq1] ot-push-main otpush-tolerant-swine-1239547 on tolerant-swine: rc=0 after 0 s, ended 23:33:42, log none, cmd: ot-push-main 
+- 2026-11-26 23:33 PST DIED [mq1] ot-push-main otpush-tolerant-swine-1239622 on tolerant-swine: rc=4 after 0 s, ended 23:33:42, log none, cmd: ot-push-main  | class=NO-PATTERN cause=rc 4 after 0 s, no log
+- 2026-11-26 23:33 PST DONE [mq1] ot-push-main otpush-tolerant-swine-1240612 on tolerant-swine: rc=0 after 1 s, ended 23:33:43, log none, cmd: ot-push-main 
+- 2026-11-26 23:33 PST DONE [mq1] ot-push-main otpush-tolerant-swine-1240153 on tolerant-swine: rc=0 after 1 s, ended 23:33:43, log none, cmd: ot-push-main 
+- 2026-11-26 23:33 PST DONE [mq1] ot-push-main otpush-tolerant-swine-1238811 on tolerant-swine: rc=0 after 1 s, ended 23:33:43, log none, cmd: ot-push-main --dry-run
+- 2026-11-26 23:33 PST DONE [mq1] ot-push-main otpush-tolerant-swine-1243492 on tolerant-swine: rc=0 after 1 s, ended 23:33:45, log none, cmd: ot-push-main 
+- 2026-11-27 12:16 PST DIED [mq1] ot-push-main otpush-tolerant-swine-542586 on tolerant-swine: rc=2 after 0 s, ended 12:16:35, log none, cmd: ot-push-main  | class=SETUP cause=died after 0 s with no log: the command failed at start (rc 2)
+- 2026-11-27 12:16 PST DONE [mq1] ot-push-main otpush-tolerant-swine-543067 on tolerant-swine: rc=0 after 0 s, ended 12:16:35, log none, cmd: ot-push-main 
+- 2026-11-27 12:16 PST DONE [mq1] ot-push-main otpush-tolerant-swine-542617 on tolerant-swine: rc=0 after 1 s, ended 12:16:36, log none, cmd: ot-push-main 
+- 2026-11-27 12:16 PST DONE [mq1] ot-push-main otpush-tolerant-swine-542622 on tolerant-swine: rc=0 after 1 s, ended 12:16:36, log none, cmd: ot-push-main 
+- 2026-11-27 12:16 PST DONE [mq1] ot-push-main otpush-tolerant-swine-544926 on tolerant-swine: rc=0 after 0 s, ended 12:16:36, log none, cmd: ot-push-main 
+- 2026-11-27 12:16 PST DIED [mq1] ot-push-main otpush-tolerant-swine-544931 on tolerant-swine: rc=3 after 0 s, ended 12:16:36, log none, cmd: ot-push-main  | class=NO-PATTERN cause=rc 3 after 0 s, no log
+- 2026-11-27 12:16 PST DONE [mq1] ot-push-main otpush-tolerant-swine-543463 on tolerant-swine: rc=0 after 1 s, ended 12:16:36, log none, cmd: ot-push-main 
+- 2026-11-27 12:16 PST DIED [mq1] ot-push-main otpush-tolerant-swine-543670 on tolerant-swine: rc=4 after 1 s, ended 12:16:36, log none, cmd: ot-push-main  | class=NO-PATTERN cause=rc 4 after 1 s, no log
+- 2026-11-27 12:16 PST DONE [mq1] ot-push-main otpush-tolerant-swine-545869 on tolerant-swine: rc=0 after 0 s, ended 12:16:36, log none, cmd: ot-push-main 
+- 2026-11-27 12:16 PST DIED [mq1] ot-push-main otpush-tolerant-swine-546218 on tolerant-swine: rc=4 after 1 s, ended 12:16:37, log none, cmd: ot-push-main  | class=NO-PATTERN cause=rc 4 after 1 s, no log
+- 2026-11-27 12:16 PST DONE [mq1] ot-push-main otpush-tolerant-swine-547165 on tolerant-swine: rc=0 after 0 s, ended 12:16:37, log none, cmd: ot-push-main 
+- 2026-11-27 12:16 PST DONE [mq1] ot-push-main otpush-tolerant-swine-546521 on tolerant-swine: rc=0 after 2 s, ended 12:16:38, log none, cmd: ot-push-main 
+- 2026-11-27 12:16 PST DONE [mq1] ot-push-main otpush-tolerant-swine-545499 on tolerant-swine: rc=0 after 2 s, ended 12:16:38, log none, cmd: ot-push-main --dry-run
+- 2026-11-27 12:16 PST DONE [mq1] ot-push-main otpush-tolerant-swine-550519 on tolerant-swine: rc=0 after 1 s, ended 12:16:39, log none, cmd: ot-push-main 
+- 2026-11-27 12:16 PST DONE [mq1] ot-push-main otpush-tolerant-swine-560981 on tolerant-swine: rc=0 after 0 s, ended 12:16:43, log none, cmd: ot-push-main 
+- 2026-11-27 12:16 PST DONE [mq1] ot-push-main otpush-tolerant-swine-560992 on tolerant-swine: rc=0 after 0 s, ended 12:16:43, log none, cmd: ot-push-main 
+- 2026-11-27 12:16 PST DIED [mq1] ot-push-main otpush-tolerant-swine-560990 on tolerant-swine: rc=4 after 0 s, ended 12:16:43, log none, cmd: ot-push-main  | class=NO-PATTERN cause=rc 4 after 0 s, no log
+- 2026-11-27 12:21 PST DIED [mq1] ot-push-main otpush-tolerant-swine-1057108 on tolerant-swine: rc=2 after 0 s, ended 12:21:01, log none, cmd: ot-push-main  | class=SETUP cause=died after 0 s with no log: the command failed at start (rc 2)
+- 2026-11-27 12:21 PST DONE [mq1] ot-push-main otpush-tolerant-swine-1057195 on tolerant-swine: rc=0 after 0 s, ended 12:21:01, log none, cmd: ot-push-main 
+- 2026-11-27 12:21 PST DONE [mq1] ot-push-main otpush-tolerant-swine-1057111 on tolerant-swine: rc=0 after 1 s, ended 12:21:02, log none, cmd: ot-push-main 
+- 2026-11-27 12:21 PST DONE [mq1] ot-push-main otpush-tolerant-swine-1057105 on tolerant-swine: rc=0 after 1 s, ended 12:21:02, log none, cmd: ot-push-main 
+- 2026-11-27 12:21 PST DONE [mq1] ot-push-main otpush-tolerant-swine-1057686 on tolerant-swine: rc=0 after 0 s, ended 12:21:02, log none, cmd: ot-push-main 
+- 2026-11-27 12:21 PST DIED [mq1] ot-push-main otpush-tolerant-swine-1057702 on tolerant-swine: rc=3 after 0 s, ended 12:21:02, log none, cmd: ot-push-main  | class=NO-PATTERN cause=rc 3 after 0 s, no log
+- 2026-11-27 12:21 PST DONE [mq1] ot-push-main otpush-tolerant-swine-1057320 on tolerant-swine: rc=0 after 1 s, ended 12:21:02, log none, cmd: ot-push-main 
+- 2026-11-27 12:21 PST DIED [mq1] ot-push-main otpush-tolerant-swine-1057367 on tolerant-swine: rc=4 after 0 s, ended 12:21:02, log none, cmd: ot-push-main  | class=NO-PATTERN cause=rc 4 after 0 s, no log
+- 2026-11-27 12:21 PST DONE [mq1] ot-push-main otpush-tolerant-swine-1058602 on tolerant-swine: rc=0 after 1 s, ended 12:21:03, log none, cmd: ot-push-main 
+- 2026-11-27 12:21 PST DIED [mq1] ot-push-main otpush-tolerant-swine-1058608 on tolerant-swine: rc=4 after 1 s, ended 12:21:03, log none, cmd: ot-push-main  | class=NO-PATTERN cause=rc 4 after 1 s, no log
+- 2026-11-27 12:21 PST DONE [mq1] ot-push-main otpush-tolerant-swine-1058181 on tolerant-swine: rc=0 after 2 s, ended 12:21:04, log none, cmd: ot-push-main --dry-run
+- 2026-11-27 12:21 PST DONE [mq1] ot-push-main otpush-tolerant-swine-1058679 on tolerant-swine: rc=0 after 2 s, ended 12:21:04, log none, cmd: ot-push-main 
+- 2026-11-27 12:21 PST DONE [mq1] ot-push-main otpush-tolerant-swine-1060377 on tolerant-swine: rc=0 after 1 s, ended 12:21:05, log none, cmd: ot-push-main 
+- 2026-11-27 12:21 PST DONE [mq1] ot-push-main otpush-tolerant-swine-1060877 on tolerant-swine: rc=0 after 1 s, ended 12:21:05, log none, cmd: ot-push-main 
+- 2026-11-27 12:21 PST DONE [mq1] ot-push-main otpush-tolerant-swine-1066140 on tolerant-swine: rc=0 after 0 s, ended 12:21:09, log none, cmd: ot-push-main 
+- 2026-11-27 12:21 PST DONE [mq1] ot-push-main otpush-tolerant-swine-1066146 on tolerant-swine: rc=0 after 0 s, ended 12:21:09, log none, cmd: ot-push-main 
+- 2026-11-27 12:21 PST DIED [mq1] ot-push-main otpush-tolerant-swine-1066143 on tolerant-swine: rc=4 after 0 s, ended 12:21:09, log none, cmd: ot-push-main  | class=NO-PATTERN cause=rc 4 after 0 s, no log
+- 2026-11-27 15:32 PST DIED [mq1] ot-push-main otpush-tolerant-swine-1963211 on tolerant-swine: rc=2 after 0 s, ended 15:32:13, log none, cmd: ot-push-main  | class=SETUP cause=died after 0 s with no log: the command failed at start (rc 2)
+- 2026-11-27 15:32 PST DONE [mq1] ot-push-main otpush-tolerant-swine-1963336 on tolerant-swine: rc=0 after 1 s, ended 15:32:14, log none, cmd: ot-push-main 
+- 2026-11-27 15:32 PST DONE [mq1] ot-push-main otpush-tolerant-swine-1963220 on tolerant-swine: rc=0 after 1 s, ended 15:32:14, log none, cmd: ot-push-main 
+- 2026-11-27 15:32 PST DONE [mq1] ot-push-main otpush-tolerant-swine-1963216 on tolerant-swine: rc=0 after 1 s, ended 15:32:14, log none, cmd: ot-push-main 
+- 2026-11-27 15:32 PST DONE [mq1] ot-push-main otpush-tolerant-swine-1963713 on tolerant-swine: rc=0 after 0 s, ended 15:32:14, log none, cmd: ot-push-main 
+- 2026-11-27 15:32 PST DIED [mq1] ot-push-main otpush-tolerant-swine-1963722 on tolerant-swine: rc=3 after 0 s, ended 15:32:14, log none, cmd: ot-push-main  | class=NO-PATTERN cause=rc 3 after 0 s, no log
+- 2026-11-27 15:32 PST DIED [mq1] ot-push-main otpush-tolerant-swine-1963496 on tolerant-swine: rc=4 after 0 s, ended 15:32:14, log none, cmd: ot-push-main  | class=NO-PATTERN cause=rc 4 after 0 s, no log
+- 2026-11-27 15:32 PST DONE [mq1] ot-push-main otpush-tolerant-swine-1963464 on tolerant-swine: rc=0 after 0 s, ended 15:32:14, log none, cmd: ot-push-main 
+- 2026-11-27 15:32 PST DONE [mq1] ot-push-main otpush-tolerant-swine-1964281 on tolerant-swine: rc=0 after 0 s, ended 15:32:15, log none, cmd: ot-push-main 
+- 2026-11-27 15:32 PST DIED [mq1] ot-push-main otpush-tolerant-swine-1964250 on tolerant-swine: rc=4 after 0 s, ended 15:32:15, log none, cmd: ot-push-main  | class=NO-PATTERN cause=rc 4 after 0 s, no log
+- 2026-11-27 15:32 PST DONE [mq1] ot-push-main otpush-tolerant-swine-1963919 on tolerant-swine: rc=0 after 2 s, ended 15:32:16, log none, cmd: ot-push-main --dry-run
+- 2026-11-27 15:32 PST DONE [mq1] ot-push-main otpush-tolerant-swine-1964322 on tolerant-swine: rc=0 after 1 s, ended 15:32:16, log none, cmd: ot-push-main 
+- 2026-11-27 15:32 PST DONE [mq1] ot-push-main otpush-tolerant-swine-1966397 on tolerant-swine: rc=0 after 1 s, ended 15:32:17, log none, cmd: ot-push-main 
+- 2026-11-27 15:32 PST DONE [mq1] ot-push-main otpush-tolerant-swine-1966573 on tolerant-swine: rc=0 after 1 s, ended 15:32:17, log none, cmd: ot-push-main 
+- 2026-11-27 15:32 PST DONE [mq1] ot-push-main otpush-tolerant-swine-1969497 on tolerant-swine: rc=0 after 0 s, ended 15:32:23, log none, cmd: ot-push-main 
+- 2026-11-27 15:32 PST DIED [mq1] ot-push-main otpush-tolerant-swine-1969508 on tolerant-swine: rc=4 after 0 s, ended 15:32:23, log none, cmd: ot-push-main  | class=NO-PATTERN cause=rc 4 after 0 s, no log
+- 2026-11-27 15:32 PST DONE [mq1] ot-push-main otpush-tolerant-swine-1969512 on tolerant-swine: rc=0 after 0 s, ended 15:32:23, log none, cmd: ot-push-main 
+- 2026-11-28 21:27 PST DIED [mq1] ot-push-main otpush-tolerant-swine-1118230 on tolerant-swine: rc=2 after 0 s, ended 21:27:14, log none, cmd: ot-push-main  | class=SETUP cause=died after 0 s with no log: the command failed at start (rc 2)
+- 2026-11-28 21:27 PST DONE [mq1] ot-push-main otpush-tolerant-swine-1118322 on tolerant-swine: rc=0 after 0 s, ended 21:27:14, log none, cmd: ot-push-main 
+- 2026-11-28 21:27 PST DONE [mq1] ot-push-main otpush-tolerant-swine-1118236 on tolerant-swine: rc=0 after 1 s, ended 21:27:14, log none, cmd: ot-push-main 
+- 2026-11-28 21:27 PST DONE [mq1] ot-push-main otpush-tolerant-swine-1118239 on tolerant-swine: rc=0 after 1 s, ended 21:27:14, log none, cmd: ot-push-main 
+- 2026-11-28 21:27 PST DONE [mq1] ot-push-main otpush-tolerant-swine-1118636 on tolerant-swine: rc=0 after 0 s, ended 21:27:14, log none, cmd: ot-push-main 
+- 2026-11-28 21:27 PST DIED [mq1] ot-push-main otpush-tolerant-swine-1118642 on tolerant-swine: rc=3 after 0 s, ended 21:27:14, log none, cmd: ot-push-main  | class=NO-PATTERN cause=rc 3 after 0 s, no log
+- 2026-11-28 21:27 PST DONE [mq1] ot-push-main otpush-tolerant-swine-1118444 on tolerant-swine: rc=0 after 1 s, ended 21:27:15, log none, cmd: ot-push-main 
+- 2026-11-28 21:27 PST DIED [mq1] ot-push-main otpush-tolerant-swine-1118452 on tolerant-swine: rc=4 after 1 s, ended 21:27:15, log none, cmd: ot-push-main  | class=NO-PATTERN cause=rc 4 after 1 s, no log
+- 2026-11-28 21:27 PST DONE [mq1] ot-push-main otpush-tolerant-swine-1119073 on tolerant-swine: rc=0 after 0 s, ended 21:27:15, log none, cmd: ot-push-main 
+- 2026-11-28 21:27 PST DIED [mq1] ot-push-main otpush-tolerant-swine-1119069 on tolerant-swine: rc=4 after 0 s, ended 21:27:15, log none, cmd: ot-push-main  | class=NO-PATTERN cause=rc 4 after 0 s, no log
+- 2026-11-28 21:27 PST DONE [mq1] ot-push-main otpush-tolerant-swine-1118808 on tolerant-swine: rc=0 after 1 s, ended 21:27:16, log none, cmd: ot-push-main --dry-run
+- 2026-11-28 21:27 PST DONE [mq1] ot-push-main otpush-tolerant-swine-1119206 on tolerant-swine: rc=0 after 1 s, ended 21:27:16, log none, cmd: ot-push-main 
+- 2026-11-28 21:27 PST DONE [mq1] ot-push-main otpush-tolerant-swine-1119565 on tolerant-swine: rc=0 after 1 s, ended 21:27:17, log none, cmd: ot-push-main 
+- 2026-11-28 21:27 PST DONE [mq1] ot-push-main otpush-tolerant-swine-1119848 on tolerant-swine: rc=0 after 1 s, ended 21:27:18, log none, cmd: ot-push-main 
+- 2026-11-28 21:27 PST DONE [mq1] ot-push-main otpush-tolerant-swine-1122971 on tolerant-swine: rc=0 after 0 s, ended 21:27:25, log none, cmd: ot-push-main 
+- 2026-11-28 21:27 PST DIED [mq1] ot-push-main otpush-tolerant-swine-1122973 on tolerant-swine: rc=4 after 1 s, ended 21:27:26, log none, cmd: ot-push-main  | class=NO-PATTERN cause=rc 4 after 1 s, no log
+- 2026-11-28 21:27 PST DONE [mq1] ot-push-main otpush-tolerant-swine-1122977 on tolerant-swine: rc=0 after 1 s, ended 21:27:26, log none, cmd: ot-push-main 
+- 2026-12-01 01:27 PST DIED [mq1] ot-push-main otpush-tolerant-swine-1008606 on tolerant-swine: rc=2 after 0 s, ended 01:27:16, log none, cmd: ot-push-main  | class=PUSH-REFUSED cause=ot-push-main rc 2, no log line
+- 2026-12-01 01:27 PST DONE [mq1] ot-push-main otpush-tolerant-swine-1009038 on tolerant-swine: rc=0 after 0 s, ended 01:27:16, log none, cmd: ot-push-main 
+- 2026-12-01 01:27 PST DONE [mq1] ot-push-main otpush-tolerant-swine-1008612 on tolerant-swine: rc=0 after 1 s, ended 01:27:17, log none, cmd: ot-push-main 
+- 2026-12-01 01:27 PST DONE [mq1] ot-push-main otpush-tolerant-swine-1008611 on tolerant-swine: rc=0 after 1 s, ended 01:27:17, log none, cmd: ot-push-main 
+- 2026-12-01 01:27 PST DONE [mq1] ot-push-main otpush-tolerant-swine-1010222 on tolerant-swine: rc=0 after 0 s, ended 01:27:17, log none, cmd: ot-push-main 
+- 2026-12-01 01:27 PST DIED [mq1] ot-push-main otpush-tolerant-swine-1010214 on tolerant-swine: rc=3 after 0 s, ended 01:27:17, log none, cmd: ot-push-main  | class=PUSH-CONFLICT cause=ot-push-main rc 3, no log line
+- 2026-12-01 01:27 PST DIED [mq1] ot-push-main otpush-tolerant-swine-1009204 on tolerant-swine: rc=4 after 1 s, ended 01:27:17, log none, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
+- 2026-12-01 01:27 PST DONE [mq1] ot-push-main otpush-tolerant-swine-1009202 on tolerant-swine: rc=0 after 1 s, ended 01:27:17, log none, cmd: ot-push-main 
+- 2026-12-01 01:27 PST DONE [mq1] ot-push-main otpush-tolerant-swine-1011344 on tolerant-swine: rc=0 after 1 s, ended 01:27:18, log none, cmd: ot-push-main 
+- 2026-12-01 01:27 PST DIED [mq1] ot-push-main otpush-tolerant-swine-1011321 on tolerant-swine: rc=4 after 1 s, ended 01:27:18, log none, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
+- 2026-12-01 01:27 PST DONE [mq1] ot-push-main otpush-tolerant-swine-1011057 on tolerant-swine: rc=0 after 2 s, ended 01:27:19, log none, cmd: ot-push-main --dry-run
+- 2026-12-01 01:27 PST DONE [mq1] ot-push-main otpush-tolerant-swine-1011799 on tolerant-swine: rc=0 after 1 s, ended 01:27:19, log none, cmd: ot-push-main 
+- 2026-12-01 01:27 PST DONE [mq1] ot-push-main otpush-tolerant-swine-1015528 on tolerant-swine: rc=0 after 1 s, ended 01:27:20, log none, cmd: ot-push-main 
+- 2026-12-01 01:27 PST DONE [mq1] ot-push-main otpush-tolerant-swine-1015887 on tolerant-swine: rc=0 after 2 s, ended 01:27:21, log none, cmd: ot-push-main 
+- 2026-12-01 01:27 PST DONE [mq1] ot-push-main otpush-tolerant-swine-1034021 on tolerant-swine: rc=0 after 0 s, ended 01:27:29, log none, cmd: ot-push-main 
+- 2026-12-01 01:27 PST DIED [mq1] ot-push-main otpush-tolerant-swine-1034031 on tolerant-swine: rc=4 after 1 s, ended 01:27:30, log none, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
+- 2026-12-01 01:27 PST DONE [mq1] ot-push-main otpush-tolerant-swine-1034028 on tolerant-swine: rc=0 after 1 s, ended 01:27:30, log none, cmd: ot-push-main 
+- 2026-12-04 03:46 PST DIED [mq1] ot-push-main otpush-tolerant-swine-3849501 on tolerant-swine: rc=2 after 0 s, ended 03:46:05, log none, cmd: ot-push-main  | class=PUSH-REFUSED cause=ot-push-main rc 2, no log line
+- 2026-12-04 03:46 PST DONE [mq1] ot-push-main otpush-tolerant-swine-3849622 on tolerant-swine: rc=0 after 0 s, ended 03:46:05, log none, cmd: ot-push-main 
+- 2026-12-04 03:46 PST DONE [mq1] ot-push-main otpush-tolerant-swine-3849506 on tolerant-swine: rc=0 after 2 s, ended 03:46:07, log none, cmd: ot-push-main 
+- 2026-12-04 03:46 PST DONE [mq1] ot-push-main otpush-tolerant-swine-3849507 on tolerant-swine: rc=0 after 2 s, ended 03:46:07, log none, cmd: ot-push-main 
+- 2026-12-04 03:46 PST DONE [mq1] ot-push-main otpush-tolerant-swine-3850626 on tolerant-swine: rc=0 after 0 s, ended 03:46:07, log none, cmd: ot-push-main 
+- 2026-12-04 03:46 PST DIED [mq1] ot-push-main otpush-tolerant-swine-3850630 on tolerant-swine: rc=3 after 0 s, ended 03:46:07, log none, cmd: ot-push-main  | class=PUSH-CONFLICT cause=ot-push-main rc 3, no log line
+- 2026-12-04 03:46 PST DONE [mq1] ot-push-main otpush-tolerant-swine-3849769 on tolerant-swine: rc=0 after 2 s, ended 03:46:07, log none, cmd: ot-push-main 
+- 2026-12-04 03:46 PST DIED [mq1] ot-push-main otpush-tolerant-swine-3849786 on tolerant-swine: rc=4 after 2 s, ended 03:46:07, log none, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
+- 2026-12-04 03:46 PST DONE [mq1] ot-push-main otpush-tolerant-swine-3851259 on tolerant-swine: rc=0 after 0 s, ended 03:46:08, log none, cmd: ot-push-main 
+- 2026-12-04 03:46 PST DONE [mq1] ot-push-main otpush-tolerant-swine-3851683 on tolerant-swine: rc=0 after 2 s, ended 03:46:10, log none, cmd: ot-push-main 
+- 2026-12-04 03:46 PST DONE [mq1] ot-push-main otpush-tolerant-swine-3851033 on tolerant-swine: rc=0 after 3 s, ended 03:46:10, log none, cmd: ot-push-main --dry-run
+- 2026-12-04 03:46 PST DONE [mq1] ot-push-main otpush-tolerant-swine-3851509 on tolerant-swine: rc=0 after 2 s, ended 03:46:10, log none, cmd: ot-push-main 
+- 2026-12-04 03:46 PST DONE [mq1] ot-push-main otpush-tolerant-swine-3851994 on tolerant-swine: rc=0 after 3 s, ended 03:46:11, log none, cmd: ot-push-main 
+- 2026-12-04 03:46 PST DIED [mq1] ot-push-main otpush-tolerant-swine-3853890 on tolerant-swine: rc=4 after 2 s, ended 03:46:13, log none, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
+- 2026-12-04 03:46 PST DONE [mq1] ot-push-main otpush-tolerant-swine-3859092 on tolerant-swine: rc=0 after 0 s, ended 03:46:22, log none, cmd: ot-push-main 
+- 2026-12-04 03:46 PST DIED [mq1] ot-push-main otpush-tolerant-swine-3859097 on tolerant-swine: rc=4 after 2 s, ended 03:46:24, log none, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
+- 2026-12-04 03:46 PST DONE [mq1] ot-push-main otpush-tolerant-swine-3859099 on tolerant-swine: rc=0 after 2 s, ended 03:46:24, log none, cmd: ot-push-main 

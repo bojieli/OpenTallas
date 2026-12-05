@@ -1,0 +1,11 @@
+- 2026-11-21 10:27 PST DONE [FLOW-OPS-1000] ot-push-main otpush-loved-redfish-2171425 on loved-redfish: rc=0 after 0 s, ended 18:27:51, log none, cmd: ot-push-main --help
+- 2026-11-21 10:38 PST DIED [FLOW-OPS-1000] ot-push-main otpush-loved-redfish-2174597 on loved-redfish: rc=4 after 652 s, ended 18:38:57, log none, cmd: ot-push-main 
+- 2026-11-21 10:39 PST DIED [FLOW-OPS-1000] ot-push-main otpush-loved-redfish-2354401 on loved-redfish: rc=4 after 51 s, ended 18:39:58, log /srv/opentallas-scratch2/claude/FLOW-OPS-1000/tmp/push2.log, cmd: ot-push-main 
+- 2026-11-21 10:43 PST DIED [FLOW-OPS-1000] ot-push-main otpush-loved-redfish-2419890 on loved-redfish: rc=4 after 84 s, ended 18:43:09, log /srv/opentallas-scratch2/claude/FLOW-OPS-1000/tmp/push3.log, cmd: ot-push-main 
+- 2026-11-21 10:52 PST DONE [FLOW-OPS-1000] ot-push-main otpush-loved-redfish-2634620 on loved-redfish: rc=0 after 63 s, ended 18:52:45, log /srv/opentallas-scratch2/claude/FLOW-OPS-1000/tmp/push4.log, cmd: ot-push-main 
+- 2026-11-21 11:04 PST DONE [FLOW-OPS-1000] ot-push-main otpush-loved-redfish-2903072 on loved-redfish: rc=0 after 60 s, ended 19:04:10, log /srv/opentallas-scratch2/claude/FLOW-OPS-1000/tmp/push5.log, cmd: ot-push-main 
+- 2026-11-21 11:14 PST DONE [FLOW-OPS-1000] ot-push-main otpush-loved-redfish-3123879 on loved-redfish: rc=0 after 24 s, ended 19:14:10, log /srv/opentallas-scratch2/claude/FLOW-OPS-1000/tmp/push6.log, cmd: ot-push-main 
+- 2026-11-21 11:33 PST DIED [FLOW-OPS-1000] ot-push-main otpush-loved-redfish-3449601 on loved-redfish: rc=4 after 255 s, ended 19:33:41, log /srv/opentallas-scratch2/claude/FLOW-OPS-1000/tmp/push7.log, cmd: ot-push-main 
+- 2026-11-21 11:42 PST DONE [FLOW-OPS-1000] ot-push-main otpush-loved-redfish-4051002 on loved-redfish: rc=0 after 286 s, ended 19:42:03, log /srv/opentallas-scratch2/claude/FLOW-OPS-1000/tmp/push8.log, cmd: ot-push-main 
+- 2026-11-21 11:43 PST DONE [FLOW-OPS-1000] ot-push-main otpush-loved-redfish-142238 on loved-redfish: rc=0 after 28 s, ended 19:43:23, log /srv/opentallas-scratch2/claude/FLOW-OPS-1000/tmp/push9.log, cmd: ot-push-main 
+- 2026-11-21 11:52 PST DONE [FLOW-OPS-1000] ot-push-main otpush-loved-redfish-501520 on loved-redfish: rc=0 after 23 s, ended 19:52:30, log /srv/opentallas-scratch2/claude/FLOW-OPS-1000/tmp/push10.log, cmd: ot-push-main 

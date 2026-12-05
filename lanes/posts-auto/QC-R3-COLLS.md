@@ -1,0 +1,2 @@
+- 2026-11-27 11:49 PST DIED [QC-R3-COLLS] ot-push-main otpush-outgoing-giraffe-1416418 on outgoing-giraffe: rc=1 after 905 s, ended 19:49:42, log /srv/opentallas-scratch2/claude/QC-R3-COLLS/push1.log, cmd: ot-push-main  | class=NO-LOG-RC1 cause=rc 1 after 905 s, no log
+- 2026-11-27 11:54 PST DONE [QC-R3-COLLS] ot-push-main otpush-outgoing-giraffe-2172612 on outgoing-giraffe: rc=0 after 30 s, ended 19:54:54, log /srv/opentallas-scratch2/claude/QC-R3-COLLS/push2.log, cmd: ot-push-main 

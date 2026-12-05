@@ -1,0 +1,1 @@
+- 2026-11-23 08:27 PST DONE [UCF-VIEW-FIX] ot-run oth-ubuntu-2670192-1795435218 on tolerant-swine: rc=0 after 16046 s, ended 08:27:42, log /srv/opentallas-scratch2/claude/ucf-view-fix/probe_p3/otrun.log, cmd: --mem 64 --threads 32 --hosts intel2 --dir /srv/opentallas-scratch2/claude/ucf-view-fix/probe_p3 --disk 10 -- bash /srv/opentallas-scratch2/

@@ -1,0 +1,2 @@
+- 2026-11-29 01:34 PST DIED [onboard-epyc13] ot-push-main otpush-mighty-parakeet-44440 on mighty-parakeet: rc=3 after 8 s, ended 09:34:07, log /srv/opentallas-scratch2/claude/onboard-epyc13/push1.log, cmd: ot-push-main  | class=PUSH-CONFLICT cause=ot-push-main: rc 3: REBASE CONFLICT on main 921fe774d38 in:
+- 2026-11-29 01:48 PST DONE [onboard-epyc13] ot-push-main otpush-mighty-parakeet-47076 on mighty-parakeet: rc=0 after 784 s, ended 09:48:40, log /srv/opentallas-scratch2/claude/onboard-epyc13/push2.log, cmd: ot-push-main 

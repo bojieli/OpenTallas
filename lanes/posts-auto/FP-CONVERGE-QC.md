@@ -1,0 +1,14 @@
+- 2026-11-25 03:59 PST DIED [FP-CONVERGE-QC] ot-push-main otpush-open-snipe-669527 on open-snipe: rc=3 after 6 s, ended 11:59:26, log none, cmd: ot-push-main --dry-run | class=NO-PATTERN cause=rc 3 after 6 s, no log
+- 2026-11-25 04:00 PST DONE [FP-CONVERGE-QC] ot-push-main otpush-open-snipe-692325 on open-snipe: rc=0 after 19 s, ended 12:00:09, log none, cmd: ot-push-main --dry-run
+- 2026-11-25 04:00 PST DONE [FP-CONVERGE-QC] ot-push-main otpush-open-snipe-718379 on open-snipe: rc=0 after 36 s, ended 12:00:58, log none, cmd: ot-push-main 
+- 2026-11-25 04:26 PST DONE [FP-CONVERGE-QC] ot-push-main otpush-open-snipe-1828971 on open-snipe: rc=0 after 33 s, ended 12:26:37, log none, cmd: ot-push-main 
+- 2026-11-25 05:09 PST DONE [FP-CONVERGE-QC] ot-push-main otpush-open-snipe-3620899 on open-snipe: rc=0 after 0 s, ended 13:09:39, log none, cmd: ot-push-main --help
+- 2026-11-25 05:12 PST DONE [FP-CONVERGE-QC] ot-push-main otpush-open-snipe-3689803 on open-snipe: rc=0 after 38 s, ended 13:12:02, log none, cmd: ot-push-main 
+- 2026-11-25 05:25 PST DONE [FP-CONVERGE-QC] ot-push-main otpush-open-snipe-69209 on open-snipe: rc=0 after 27 s, ended 13:25:06, log none, cmd: ot-push-main 
+- 2026-11-25 05:53 PST DONE [FP-CONVERGE-QC] ot-push-main otpush-open-snipe-1268789 on open-snipe: rc=0 after 44 s, ended 13:53:11, log none, cmd: ot-push-main 
+- 2026-11-25 06:38 PST DONE [FP-CONVERGE-QC] ot-push-main otpush-open-snipe-2827468 on open-snipe: rc=0 after 92 s, ended 14:38:30, log none, cmd: ot-push-main 
+- 2026-11-25 06:39 PST DIED [FP-CONVERGE-QC] ot-push-main otpush-open-snipe-2921612 on open-snipe: rc=2 after 0 s, ended 14:39:57, log none, cmd: ot-push-main  | class=SETUP cause=died after 0 s with no log: the command failed at start (rc 2)
+- 2026-11-25 06:40 PST DONE [FP-CONVERGE-QC] ot-push-main otpush-open-snipe-2930871 on open-snipe: rc=0 after 28 s, ended 14:40:34, log none, cmd: ot-push-main 
+- 2026-11-25 07:31 PST DONE [FP-CONVERGE-QC] ot-push-main otpush-open-snipe-488495 on open-snipe: rc=0 after 15 s, ended 15:31:40, log none, cmd: ot-push-main 
+- 2026-11-25 09:09 PST DONE [FP-CONVERGE-QC] ot-push-main otpush-open-snipe-3899994 on open-snipe: rc=0 after 17 s, ended 17:09:19, log none, cmd: ot-push-main 
+- 2026-11-25 10:48 PST DONE [FP-CONVERGE-QC] ot-run oth-ubuntu-2715985-1795624580 on open-snipe: rc=0 after 7918 s, ended 18:48:05, log /srv/opentallas-scratch2/claude/FP-CONVERGE-QC/c5/n/run_v3g.out, cmd: --mem 64 --threads 8 --priority die --hosts epyc12 --dir /srv/opentallas-scratch2/claude/FP-CONVERGE-QC/c5 -- bash n/run.sh v3g /srv/opental

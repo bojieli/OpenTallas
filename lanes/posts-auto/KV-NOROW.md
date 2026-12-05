@@ -1,0 +1,2 @@
+- 2026-11-25 08:04 PST DONE [KV-NOROW] ot-push-main otpush-loved-redfish-2110245 on loved-redfish: rc=0 after 30 s, ended 16:04:00, log none, cmd: ot-push-main 
+- 2026-11-26 02:47 PST DIED [KV-NOROW] ot-run oth-ubuntu-2052754-1795690029 on key-cardinal: rc=1 after 10 s, ended 02:47:16 env=wave+0, log none, cmd: --hosts localhost --no-spill --threads 1 --mem 9 --disk 3 --dir /srv/opentallas-scratch2/claude/KV-NOROW/ioft-start-leg-codex-1126 --stage / | class=SETUP cause=died after 10 s with no log: the command failed at start (rc 1)

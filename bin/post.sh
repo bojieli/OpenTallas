@@ -36,12 +36,22 @@ if [ -f "$C/tools/post_redirect.py" ] && [ "${POST_NO_RESOLVE:-0}" != 1 ]; then
   fi
 fi
 f="lanes/posts/$lane.md"
+# TABLE-HYGIENE 12-05 (FABLE-REVIEW P25): the automatic ot-run / ot-push-main DONE/DIED/STATE lines go to lanes/posts-auto/<LANE>.md, so the lane's own
+# post file holds only what the lane wrote.  The queue view reads both directories (tools/queue_view.py).
+AUTO_ERE='^(- 20[0-9]{2}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2} (PST|PDT) )?(DIED|DONE|STATE (WAIT-PLAN-VISUAL|NOT-READY|EXPECTED-FAIL)) \[[^]]+\] (ot-run|ot-push-main) [^ ]+ on [^ ]+: rc='
+auto=0
+printf '%s\n' "$text" | head -1 | grep -qE "$AUTO_ERE" && auto=1
 # FLOW-HEALTH-1 11-15 (FABLE-FLOW-1000 class 10: 48 wrong stamps): the stamp is always the America/Los_Angeles clock.  A hand-written
 # leading "- YYYY-MM-DD HH:MM [TZ]" that is more than 10 min off that clock is replaced; bin/pst prints the stamp.
 PST=$(TZ=America/Los_Angeles date '+%Y-%m-%d %H:%M %Z')
 case "$text" in
   "- 20"*)
     lead=$(printf '%s\n' "$text" | sed -n '1s/^- \([0-9]\{4\}-[0-9][0-9]-[0-9][0-9] [0-9][0-9]:[0-9][0-9]\).*$/\1/p')
+    if [ -z "$lead" ] && printf '%s\n' "$text" | head -1 | grep -qE '^- 20[0-9]{2}-[0-9]{2}-[0-9]{2} [0-9x]{2}:[0-9x]{2}'; then
+      # TABLE-HYGIENE 12-05 (P23): a placeholder time ("09:3x") is not a stamp; replace it with the hub clock
+      text="- $PST$(printf '%s\n' "$text" | sed '1s/^- [0-9-]\{10\} [0-9x:]\{5\}\( \(PST\|PDT\|UTC\|GMT\|CET\|CEST\)\)\{0,1\}//')"
+      echo "post.sh: placeholder time replaced with the hub clock $PST" >&2
+    fi
     if [ -n "$lead" ]; then
       d=$(( $(date -d "$PST" +%s 2>/dev/null || echo 0) - $(TZ=America/Los_Angeles date -d "$lead" +%s 2>/dev/null || echo 0) )); [ $d -lt 0 ] && d=$((-d))
       if [ "$d" -gt 600 ]; then
@@ -60,6 +70,13 @@ fi
 [ -z "$via" ] || text=$(printf '%s\n%s\n' "$text" "$via")
 # first line as is, later lines indented (so the view keeps them in this post's block)
 body=$(printf '%s\n' "$text" | awk 'NR==1{print; next} {sub(/^[ \t]*/, "  "); print}')
+if [ "$auto" = 1 ]; then
+  nf="lanes/posts/$lane.md"
+  if [ ! -e "$C/$nf" ]; then   # the lane stays known (lane resolution, orphan watch) through its narrative file
+    : > "$C/$nf"; set -- "$nf" "$@"       # empty: a header line would be copied into the queue view
+  else touch "$C/$nf"; fi      # mtime consumers (orphan_watch, park_stale) keep counting a running job as lane activity
+  mkdir -p "$C/lanes/posts-auto"; f="lanes/posts-auto/$lane.md"
+fi
 printf '%s\n' "$body" >> "$C/$f"
 tag=$(printf '%s' "$text" | awk 'NR==1{print $5}')
 exec /bin/bash "$C/bin/coord-commit.sh" "$lane: $tag post" "$f" "$@"

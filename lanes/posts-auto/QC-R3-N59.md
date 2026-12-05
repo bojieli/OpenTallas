@@ -1,0 +1,7 @@
+- 2026-11-29 07:05 PST DIED [QC-R3-N59] ot-push-main otpush-outgoing-giraffe-2633684 on outgoing-giraffe: rc=5 after 35 s, ended 15:05:26, log none, cmd: ot-push-main  | class=PUSH-REFUSED cause=ot-push-main rc 5, no log line
+- 2026-11-29 07:06 PST DONE [QC-R3-N59] ot-push-main otpush-outgoing-giraffe-2713536 on outgoing-giraffe: rc=0 after 27 s, ended 15:06:21, log none, cmd: ot-push-main 
+- 2026-11-29 07:15 PST DONE [QC-R3-N59] ot-push-main otpush-outgoing-giraffe-3235118 on outgoing-giraffe: rc=0 after 15 s, ended 15:15:47, log none, cmd: ot-push-main 
+- 2026-11-29 07:18 PST DONE [QC-R3-N59] ot-push-main otpush-outgoing-giraffe-3367045 on outgoing-giraffe: rc=0 after 14 s, ended 15:18:19, log none, cmd: ot-push-main 
+- 2026-11-29 08:02 PST DONE [QC-R3-N59] ot-push-main otpush-outgoing-giraffe-1451938 on outgoing-giraffe: rc=0 after 19 s, ended 16:02:22, log none, cmd: ot-push-main 
+- 2026-11-29 08:04 PST DONE [QC-R3-N59] ot-push-main otpush-outgoing-giraffe-1586716 on outgoing-giraffe: rc=0 after 17 s, ended 16:04:45, log none, cmd: ot-push-main 
+- 2026-11-29 18:15 PST DONE [QC-R3-N59] ot-run oth-ubuntu-2112978-1796004616 on loved-redfish: rc=0 after 305 s, ended 02:15:17, log /srv/opentallas-scratch2/claude/QC-R3-N59/sta_place/sta.log, cmd: --strict-host --mem 20 --threads 4 --dir /srv/opentallas-scratch2/claude/QC-R3-N59/sta_place --hosts epyc7 -- docker run --rm --user 1000:10

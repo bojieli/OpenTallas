@@ -1,0 +1,2 @@
+- 2026-11-24 16:01 PST DIED [QC-COMPOSE-GUARD] ot-push-main otpush-loved-redfish-312453 on loved-redfish: rc=3 after 16 s, ended 00:01:15, log none, cmd: ot-push-main  | class=NO-PATTERN cause=rc 3 after 16 s, no log
+- 2026-11-24 16:09 PST DONE [QC-COMPOSE-GUARD] ot-push-main otpush-loved-redfish-378257 on loved-redfish: rc=0 after 344 s, ended 00:08:58, log none, cmd: ot-push-main 

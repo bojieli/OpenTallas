@@ -1,0 +1,1 @@
+- 2026-11-24 21:32 PST DONE [QC-FEV1-FLAT] ot-run oth-ubuntu-1339915-1795584625 on dear-crayfish: rc=0 after 120 s, ended 21:32:23, log /srv/opentallas-scratch2/claude/QC-FEV1-FLAT/rtxall/otrun3.log, cmd: --hosts epyc2 --mem 8 --threads 1 --disk 2 --dir /srv/opentallas-scratch2/claude/QC-FEV1-FLAT/rtxall -- bash /srv/opentallas-scratch2/claude

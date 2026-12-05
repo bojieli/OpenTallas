@@ -1,0 +1,5 @@
+- 2026-11-28 20:08 PST DONE [HEAD-APPLYGUARD-R3] ot-push-main otpush-key-cardinal-2423948 on key-cardinal: rc=0 after 563 s, ended 20:08:41, log none, cmd: ot-push-main --dry-run
+- 2026-11-28 20:18 PST DIED [HEAD-APPLYGUARD-R3] ot-push-main otpush-key-cardinal-2591007 on key-cardinal: rc=4 after 558 s, ended 20:18:05, log /srv/opentallas-scratch2/claude/HEAD-APPLYGUARD-R3/push.log, cmd: ot-push-main  | class=TEST-FAIL cause=ot-push-main: rc 4: TESTS FAILED rc=2; nothing pushed
+- 2026-11-28 20:31 PST DONE [HEAD-APPLYGUARD-R3] ot-push-main otpush-key-cardinal-2790976 on key-cardinal: rc=0 after 569 s, ended 20:31:58, log /srv/opentallas-scratch2/claude/HEAD-APPLYGUARD-R3/push2.log, cmd: ot-push-main 
+- 2026-11-28 20:54 PST DONE [HEAD-APPLYGUARD-R3] ot-push-main otpush-key-cardinal-3096578 on key-cardinal: rc=0 after 579 s, ended 20:54:33, log /srv/opentallas-scratch2/claude/HEAD-APPLYGUARD-R3/push3.log, cmd: ot-push-main 
+- 2026-11-28 21:10 PST DONE [HEAD-APPLYGUARD-R3] ot-push-main otpush-key-cardinal-3274365 on key-cardinal: rc=0 after 648 s, ended 21:10:18, log /srv/opentallas-scratch2/claude/HEAD-APPLYGUARD-R3/push4.log, cmd: ot-push-main 
