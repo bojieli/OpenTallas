@@ -500,6 +500,33 @@ def cland_band_sites(kit, family_w=CLAND_FAMILY_W_UM, row_h=CLAND_ROW_H_UM):
     return errors
 
 
+# SVC-KIT 12-05 (census C-CLAND-RING-SITE-DENSITY, S81 svc_hi t3): ring reserve the placer itself MEASURED when it refused a band
+# ("OT_CLAND BAND FAIL ... reserve need N um2, band area M um2").  A kit whose plan still gives that ring less band area is a stale
+# plan: it would synthesize and floorplan for an hour and die in global_place.  (type, band instance, measured need um2)
+CLAND_MEASURED_NEED = (("svc_hi_dsdv_svc_rs__t3", "u_cland_attnh_i0", 8979.8),)
+
+
+def cland_measured_need(kit, table=CLAND_MEASURED_NEED):
+    kit = Path(kit)
+    lp = kit/'landing_placement.tcl'
+    if not lp.is_file():
+        return []
+    rows = [(inst, need) for tn, inst, need in table if kit.name == tn]
+    if not rows:
+        return []
+    text = lp.read_text()
+    errors = []
+    for inst, need in rows:
+        rects = {tuple(map(float, m.groups())) for m in re.finditer(
+            r'\{%s\s+\{(-?[\d.]+) (-?[\d.]+) (-?[\d.]+) (-?[\d.]+)\}\s+ring:' % re.escape(inst), text)}
+        area = sum((x1 - x0) * (y1 - y0) for x0, y0, x1, y1 in rects)
+        if rects and area < need:
+            errors.append(f'{inst}: ring band area {area:.1f} um2 in {len(rects)} rect(s) is below the {need:g} um2 the placer measured '
+                          f'for this ring: it would die with "no legal nonoverlapping row/site in reserved band"; generate from a '
+                          f'plan that carries the grown band (S81 formG2e or later)')
+    return errors
+
+
 RETIRED_GRT_STOP = re.compile(r"gstop=timecap|OT_GRT_TIMECAP|OT_GRT_EARLY(?!_SETTLE)|GRT_NO_PROGRESS|grt_early_stop")
 
 
@@ -683,6 +710,7 @@ def check(kit, plan_dir=None, contract=False, *, plan=None):
     run('reset_tree_coherence', lambda: reset_tree_coherence(kit))
     run('plan_pins_source', lambda: plan_pins_source(kit, plan_dir))
     run('cland_band_legal_site', lambda: cland_band_sites(kit))
+    run('cland_measured_need', lambda: cland_measured_need(kit))
     # R-CAP (RULES-CAP-1, RULEBOOK 11-13): projected movable cells after place resize against the 400k place budget,
     # before any allocation.  Synth count, best first: a MEASURED count of the kit's synthesized top
     # (cap_estimate.measured_synth: native_cell_count.json, cap_projection.json, run/logs/.../1_synth.json), a staged

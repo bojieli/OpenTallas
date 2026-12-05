@@ -11028,6 +11028,35 @@ def detach_stdin(keep=False):
         pass
 
 
+def spec_input_paths(sp):
+    """SVC-KIT 12-05: [(spec key, absolute path)] of the plan-side input files a spec names"""
+    kr = sp.get("kit_rtl") or {}
+    rows = [("plan", sp.get("plan")), ("kit_rtl.asbuilt", kr.get("asbuilt"))]
+    ga = [str(x) for x in sp.get("gen_args") or []]
+    rows += [("gen_args --clock-landing", ga[i + 1]) for i, x in enumerate(ga[:-1]) if x == "--clock-landing"]
+    return [(k, str(p)) for k, p in rows if str(p or "").startswith("/")]
+
+
+def spec_inputs_refusal(sp, sh):
+    """SVC-KIT 12-05 (census C-SVC-ROWFILE-MISSING, S81 svc_hi t1/t6): a private row plan lived in a lane tree that was later deleted;
+    run-item spent kit_rtl / gen / place hours first and died in cell_check on FileNotFoundError.  -> the refusal naming EVERY plan-side
+    input absent on BOTH the gen host and this controller, else None.  sh(host, cmd) -> (rc, text); a probe that cannot run refuses nothing."""
+    if not sp.get("private"):
+        return None
+    rows = [(k, p) for k, p in spec_input_paths(sp) if not os.path.exists(p)]
+    if not rows:
+        return None
+    cmd = "; ".join(f"[ -e {shlex.quote(p)} ] || echo OT_SPEC_INPUT_MISSING {i}" for i, (_, p) in enumerate(rows)) + "; echo OT_SPEC_INPUT_DONE"
+    rc, text = sh(sp.get("gen_host"), cmd)
+    if "OT_SPEC_INPUT_DONE" not in (text or ""):
+        return None
+    gone = [rows[int(i)] for i in re.findall(r"(?m)^OT_SPEC_INPUT_MISSING (\d+)$", text)]
+    if not gone:
+        return None
+    return ("SPEC-INPUT-MISSING (not built): " + "; ".join(f"{k} {p}" for k, p in gone)
+            + f" absent on {sp.get('gen_host')} and on the controller: re-make the private spec on a plan that exists")
+
+
 def runitem_bind_landing(sp):
     """BINDOUT-LOUD-1124: a private bind spec written by private-spec of an rt older than KITWAVE-BINDOUT (S81-ALLFIX-INT ran private-spec from
     the bind rt 69de849b3da1) still names the wave as-built / --clock-landing.  run-item (driven from rt/current) puts the bind's own in.
@@ -12549,6 +12578,13 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
 
     roamer = ROAM.Roamer(ROAM.Ops(roam_sh), W, G, sp.get("roam_hosts") or [], hub_names=("localhost", hub),
                          max_mb=int(sp.get("roam_max_mb") or ROAM.MAX_MB))
+
+    _sim = None if (resume_reviewed or prepared or reviewed_station) else spec_inputs_refusal(sp, roam_sh)
+    if _sim:
+        print(f"KW_STAGE spec_inputs {now_s()} :: REFUSED {_sim}", flush=True)
+        res.update(stage="spec_inputs", verdict="FAIL", cls="FLOW", tail=_sim)
+        (out / "result.json").write_text(json.dumps(res, indent=1))
+        return 1
 
     def _status_text():                                  # REPIN-1121: `ot-run --status` (per host: what it admits now)
         try:
