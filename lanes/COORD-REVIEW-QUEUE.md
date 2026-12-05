@@ -63264,3 +63264,4 @@ Not measured, do not claim: any routed gain for T1, T2, T3, T5, T6, T7.
 - Origin of the zero-capacity gcells over cores (core LEF pads vs type PG) is not separated; it only matters if wires must cross cores, which the tile form avoids.
 - HG and PC were not measured by me; HG numbers are REFLOOR-KV / CONG-ARCH, PC from TYPE-STATUS.
 - JSRC as-built bind is blocked on a missing split_lane_reference export (PV-JSRC 18:40); R2 depends on it.
+- 2026-12-04 18:57 PST SPREAD gate11 NOT READY: ROW-GATE NOT-READY lane=KV-ROUTE die=qwen_kvsys plan=6bf0c1534096 seconds=454.8 why=G0: 2 error(s): geometry: type kv3_hgi slot ft6: 1 actual-bit station cells/sites intersect physical macros (stage 2, bit 801, macro head2_e3); die_islands: type kv3_hgi: 2 clock.die_islands_um rects outside the outline [1278.72, 1520.64], e.g. [228.8714, 1520.1193, 231.5714, 1520.6593] -> /srv/opentallas-scratch2/claude/KV-ROUTE/gate11/ROW-READY.json
