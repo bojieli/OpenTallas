@@ -1,0 +1,15 @@
+    Completing 100% with 0 violations.
+Error: clk 1 pin not visited #guides = 14
+Error: clk_c3 1 pin not visited #guides = 18
+Error: clk_c4 1 pin not visited #guides = 70
+Error: clk_t1 1 pin not visited #guides = 10
+Error: clk_t2 1 pin not visited #guides = 14
+[ERROR DRT-0206] checkConnectivity error.
+Error: detail_route.tcl, 83 DRT-0206
+AC_CLOCK_LANDING clk M5 160008 630024 to VIA56 160008 630176, original wire replayed
+AC_CLOCK_LANDING clk_c3 M5 30024 764640 to VIA56 30024 764448, original wire replayed
+AC_CLOCK_LANDING clk_c4 M5 30024 1049760 to VIA56 30024 1049952, original wire replayed
+AC_CLOCK_LANDING clk_t1 M5 160008 311040 to VIA56 160008 310880, original wire replayed
+AC_CLOCK_LANDING clk_t2 M5 160008 908280 to VIA56 160008 908384, original wire replayed
+AC_CLOCK_LANDINGS patched=5
+8b2180b7eea53a0a0f6d5a7007af3971d2b649f21bcc77533fa40fde0d6267b7  clock_ops_snapshot.tcl
