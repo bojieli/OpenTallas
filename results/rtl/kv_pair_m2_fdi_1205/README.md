@@ -20,3 +20,14 @@ PAIR-FDI 2026-12-05. Candidate only: nothing applied, no physical rebuild, not s
 Control: the same compiler at its default (phy 5, CAL_OFS -8) reproduces the m2 gate hook image and all 14 targets byte for byte.
 
 Linked bench as bound: `rtl/test/mu_qwen_pair/run_bound_m2.sh OUT matched|old-kv|old-compute|wrong-period` (results in evidence/).
+
+## Linked bench as bound (evidence/cases.json)
+
+| Compute | KV | Result |
+|---|---|---|
+| this record | this record | PASS, audit 0 findings, user 0 360/360 over two frames, 13714 C to K and 12707 K to C frames all received and checked, 0 mismatches, 0 master faults, KV minus compute master start -10 on 12 starts |
+| this record | phy 5 / -8 record | KV master abort (missing frame) at 5362, in admission |
+| phy 5 / -8 record | this record | compute master abort at 4265, in admission |
+| this record, period 293376 | this record | KV master abort at 298777, after one token period |
+
+The first matched run at the default cut (2H + 7000) read 12706 of 12707 compute frames checked because the run ended inside a KV TX burst; it is kept as matched_cut2941390. Control-plane bench: tagged payloads, fillers 0/72, no datapath, no token retirement.

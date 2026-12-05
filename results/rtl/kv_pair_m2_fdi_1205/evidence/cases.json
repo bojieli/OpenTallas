@@ -1,0 +1,372 @@
+{
+ "note": {
+  "sources": "bench sources and every record input committed before the runs (matched at 75ecf4e6356, controls at 987ad877544; ot-run epyc10)",
+  "matched_cut2941390": "first matched run at the default cut 2H+7000: all frames delivered, 0 mismatches, 0 master faults, user 0 360/360, but 12706 of 12707 compute RX frames at the consumer strobe when the run ended inside a KV TX burst (23 KV frames in the last 32 edges): checker FAIL, kept. Same build cut 96 edges later: 12707/12707, PASS.",
+  "controls": "old = results/rtl/kv_pair_cobind_d2_1205 (same m2 seams at phy 5 / CAL_OFS -8). INVALID-OVERRIDE on the controls is the audit naming the deliberate one-sided input; the expectation is the RTL D2D master fault.",
+  "scope": "control-plane linked bench: real die masters, CRC slot link, PHY models, QC FDI station each way, 5 + 3 (DECLARED package) + 5 epoch path; tagged producer payloads; fillers 0/72 (multi-user not verified); no token retirement, no datapath, no physical sign-off"
+ },
+ "cases": {
+  "matched": {
+   "verdict": "PASS",
+   "bench_verdict": "PASS",
+   "user0": [
+    360,
+    360
+   ],
+   "filler_served": {
+    "1": [
+     0,
+     72
+    ],
+    "2": [
+     0,
+     72
+    ],
+    "3": [
+     0,
+     72
+    ]
+   },
+   "audit_findings": [],
+   "link": {
+    "ok": true,
+    "why": [],
+    "c_sent": 13714,
+    "k_sent": 12707,
+    "c_got": 12707,
+    "k_got": 13714,
+    "c_chk": 12707,
+    "k_chk": 13343,
+    "c_bad": 0,
+    "k_bad": 0,
+    "c_inflight": 0,
+    "k_inflight": 0,
+    "k_status": 371,
+    "epb": 13,
+    "txdp_c": "15011213",
+    "txdp_k": "039ea5b0",
+    "kv_minus_compute_master_cal_start": [
+     [
+      -10,
+      12
+     ]
+    ]
+   },
+   "first_master_faults": [],
+   "first_mismatch": []
+  },
+  "matched_cut2941390": {
+   "verdict": "FAIL",
+   "bench_verdict": "FAIL",
+   "user0": [
+    360,
+    360
+   ],
+   "filler_served": {
+    "1": [
+     0,
+     72
+    ],
+    "2": [
+     0,
+     72
+    ],
+    "3": [
+     0,
+     72
+    ]
+   },
+   "audit_findings": [],
+   "link": {
+    "ok": false,
+    "why": [
+     "compute RX frames not all checked"
+    ],
+    "c_sent": 13714,
+    "k_sent": 12707,
+    "c_got": 12707,
+    "k_got": 13714,
+    "c_chk": 12706,
+    "k_chk": 13343,
+    "c_bad": 0,
+    "k_bad": 0,
+    "c_inflight": 0,
+    "k_inflight": 23,
+    "k_status": 371,
+    "epb": 13,
+    "txdp_c": "15011213",
+    "txdp_k": "039ea5b0",
+    "kv_minus_compute_master_cal_start": [
+     [
+      -10,
+      12
+     ]
+    ]
+   },
+   "first_master_faults": [],
+   "first_mismatch": []
+  },
+  "old-kv": {
+   "verdict": "INVALID-OVERRIDE",
+   "bench_verdict": "FAIL",
+   "user0": [
+    0,
+    360
+   ],
+   "filler_served": {
+    "1": [
+     0,
+     72
+    ],
+    "2": [
+     0,
+     72
+    ],
+    "3": [
+     0,
+     72
+    ]
+   },
+   "audit_findings": [
+    "KV profile ROM words differ from the pair record at addresses [42, 43]",
+    "KV target 11 boot words differ from the compute pair record"
+   ],
+   "link": {
+    "ok": false,
+    "why": [
+     "D2D master fault",
+     "consumer mismatch",
+     "compute frames lost",
+     "fewer than 10 token runs of frames"
+    ],
+    "c_sent": 3,
+    "k_sent": 2,
+    "c_got": 2,
+    "k_got": 0,
+    "c_chk": 2,
+    "k_chk": 0,
+    "c_bad": 2,
+    "k_bad": 1,
+    "c_inflight": 0,
+    "k_inflight": 0,
+    "k_status": 0,
+    "epb": 13,
+    "txdp_c": "15011213",
+    "txdp_k": "039ea5b0",
+    "kv_minus_compute_master_cal_start": [
+     [
+      -10,
+      1
+     ]
+    ]
+   },
+   "first_master_faults": [
+    [
+     5362,
+     "K",
+     "fault",
+     "0",
+     "abort",
+     "1",
+     "endf",
+     "0",
+     "cause",
+     "00000100"
+    ],
+    [
+     5555,
+     "C",
+     "fault",
+     "0",
+     "abort",
+     "1",
+     "endf",
+     "0",
+     "cause",
+     "00000100"
+    ]
+   ],
+   "first_mismatch": [
+    [
+     5363,
+     "1300000000"
+    ]
+   ]
+  },
+  "old-compute": {
+   "verdict": "INVALID-OVERRIDE",
+   "bench_verdict": "FAIL",
+   "user0": [
+    0,
+    360
+   ],
+   "filler_served": {
+    "1": [
+     0,
+     72
+    ],
+    "2": [
+     0,
+     72
+    ],
+    "3": [
+     0,
+     72
+    ]
+   },
+   "audit_findings": [
+    "KV profile ROM words differ from the pair record at addresses [42, 43]",
+    "KV target 11 boot words differ from the compute pair record"
+   ],
+   "link": {
+    "ok": false,
+    "why": [
+     "D2D master fault",
+     "consumer mismatch",
+     "KV frames lost",
+     "fewer than 10 token runs of frames"
+    ],
+    "c_sent": 0,
+    "k_sent": 2,
+    "c_got": 0,
+    "k_got": 0,
+    "c_chk": 0,
+    "k_chk": 0,
+    "c_bad": 2,
+    "k_bad": 1,
+    "c_inflight": 0,
+    "k_inflight": 0,
+    "k_status": 0,
+    "epb": 13,
+    "txdp_c": "15011213",
+    "txdp_k": "039ea5b0",
+    "kv_minus_compute_master_cal_start": [
+     [
+      -10,
+      1
+     ]
+    ]
+   },
+   "first_master_faults": [
+    [
+     4265,
+     "C",
+     "fault",
+     "0",
+     "abort",
+     "1",
+     "endf",
+     "0",
+     "cause",
+     "00001000"
+    ],
+    [
+     5366,
+     "K",
+     "fault",
+     "0",
+     "abort",
+     "1",
+     "endf",
+     "0",
+     "cause",
+     "00000100"
+    ]
+   ],
+   "first_mismatch": [
+    [
+     4267,
+     "031a5a33a2"
+    ]
+   ]
+  },
+  "wrong-period": {
+   "verdict": "INVALID-OVERRIDE",
+   "bench_verdict": "FAIL",
+   "user0": [
+    36,
+    360
+   ],
+   "filler_served": {
+    "1": [
+     0,
+     72
+    ],
+    "2": [
+     0,
+     72
+    ],
+    "3": [
+     0,
+     72
+    ]
+   },
+   "audit_findings": [
+    "CONTROL: compute include period = 293376 (generated copy, not committed)",
+    "input not a committed, clean repository file: /srv/opentallas-scratch2/claude/PAIR-FDI/bench/wrong-period/ctl/ctl_compute_img.svh",
+    "compute sequencer constants differ from the pair record"
+   ],
+   "link": {
+    "ok": false,
+    "why": [
+     "D2D master fault",
+     "consumer mismatch",
+     "compute frames lost",
+     "fewer than 10 token runs of frames"
+    ],
+    "c_sent": 1374,
+    "k_sent": 1265,
+    "c_got": 1265,
+    "k_got": 1372,
+    "c_chk": 1265,
+    "k_chk": 1335,
+    "c_bad": 2,
+    "k_bad": 0,
+    "c_inflight": 0,
+    "k_inflight": 0,
+    "k_status": 37,
+    "epb": 13,
+    "txdp_c": "15011213",
+    "txdp_k": "039ea5b0",
+    "kv_minus_compute_master_cal_start": [
+     [
+      -10,
+      2
+     ]
+    ]
+   },
+   "first_master_faults": [
+    [
+     298777,
+     "K",
+     "fault",
+     "0",
+     "abort",
+     "1",
+     "endf",
+     "0",
+     "cause",
+     "00001000"
+    ],
+    [
+     298931,
+     "C",
+     "fault",
+     "0",
+     "abort",
+     "1",
+     "endf",
+     "0",
+     "cause",
+     "00000100"
+    ]
+   ],
+   "first_mismatch": [
+    [
+     298932,
+     "031a5a3062"
+    ]
+   ]
+  }
+ }
+}
