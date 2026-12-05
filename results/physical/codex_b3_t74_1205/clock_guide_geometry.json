@@ -1,0 +1,89 @@
+{
+  "router_diagnostic.json": {
+    "net": "clk_c7_tb0_tree",
+    "master": "dsfd_su_t_rxsf",
+    "pin": "ck",
+    "centroid_dbu": [
+      494472,
+      692514
+    ],
+    "centroid_to_nearest_guide_dbu": 1104,
+    "dbu_per_um": 1000,
+    "guide_count": 8,
+    "overlapping_metal": [
+      {
+        "layer": "M5",
+        "shape_dbu": [
+          494448,
+          691236,
+          494496,
+          691716
+        ],
+        "guide_dbu": [
+          494190,
+          690840,
+          494760,
+          691410
+        ],
+        "intersection_dimensions_dbu": [
+          48,
+          174
+        ]
+      }
+    ],
+    "qualification": "overlap with GRT guide is a geometric observation; electrical continuity and extracted timing require a routed database"
+  },
+  "ot_s81sl_leaf__t74.json": {
+    "net": "clk_c7_tb0_tree",
+    "master": "dsfd_su_t_rxsf",
+    "pin": "ck",
+    "centroid_dbu": [
+      494472,
+      692514
+    ],
+    "centroid_to_nearest_guide_dbu": 1104,
+    "dbu_per_um": 1000,
+    "guide_count": 10,
+    "overlapping_metal": [
+      {
+        "layer": "M5",
+        "shape_dbu": [
+          494448,
+          691236,
+          494496,
+          691716
+        ],
+        "guide_dbu": [
+          494190,
+          690840,
+          494760,
+          691410
+        ],
+        "intersection_dimensions_dbu": [
+          48,
+          174
+        ]
+      },
+      {
+        "layer": "M5",
+        "shape_dbu": [
+          494448,
+          691236,
+          494496,
+          691716
+        ],
+        "guide_dbu": [
+          494190,
+          690840,
+          494760,
+          691410
+        ],
+        "intersection_dimensions_dbu": [
+          48,
+          174
+        ]
+      }
+    ],
+    "qualification": "overlap with GRT guide is a geometric observation; electrical continuity and extracted timing require a routed database"
+  }
+}
