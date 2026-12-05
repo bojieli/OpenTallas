@@ -1,6 +1,8 @@
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
 
-from reconcile_svc_macros import bound_masters, reconcile
+from reconcile_svc_macros import bound_masters, reconcile, reconcile_pdn, write_projection
 
 
 class ReconcileTest(unittest.TestCase):
@@ -17,6 +19,27 @@ class ReconcileTest(unittest.TestCase):
         self.assertEqual(fixed, self.script.replace("u_b.", "u_b.genblk2."))
         self.assertEqual(changes, [dict(old=self.name, new=self.actual, master="RAM")])
         self.assertEqual(self.fix(inventory, fixed), (fixed, []))
+
+    def test_pdn(self):
+        mapping = {"u_b.mem": "u_b.genblk2.mem"}
+        grid = r"define_pdn_grid -macro -instances {{^u_b\.mem$} {^u_b\.other$}}"
+        result, changes = reconcile_pdn(grid, mapping)
+        self.assertEqual(result, grid.replace(r"\.mem$", r"\.genblk2\.mem$"))
+        self.assertEqual(len(changes), 1)
+        self.assertEqual(reconcile_pdn(result, mapping), (result, []))
+
+    def test_missing_or_duplicate_pdn(self):
+        for grid in ("", r"{^u_b\.mem$} {^u_b\.mem$}"):
+            with self.assertRaisesRegex(ValueError, "missing or duplicate"):
+                reconcile_pdn(grid, {"u_b.mem": "u_b.genblk2.mem"})
+
+    def test_projection_reuse(self):
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "plan.json"
+            write_projection(path, {"a": [1]})
+            write_projection(path, {"a": [1]})
+            with self.assertRaisesRegex(ValueError, "existing projection differs"):
+                write_projection(path, {"a": [2]})
 
     def test_missing(self):
         with self.assertRaisesRegex(ValueError, "0 matching"):

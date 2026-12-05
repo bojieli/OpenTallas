@@ -2,7 +2,7 @@
 
 Reads the kit's OpenROAD write_verilog export (1_synth_odb.v), all macro LEFs,
 plan and bound-path receipt. Changes only macro names, after verifying a
-bijection including the expected master. Optionally writes a derived preflight plan with the same physical instance names.
+bijection including the expected master. No netlist or plan changes.
 """
 import argparse
 from collections import defaultdict
@@ -90,6 +90,42 @@ def reconcile(source, planned, bound):
     return fixed, changes
 
 
+def reconcile_pdn(source, mapping):
+    """Rewrite complete anchored instance selectors, preserving grid membership."""
+    def selector(name):
+        return "{^" + re.escape(name) + "$}"
+
+    fixed = source
+    changes = []
+    for old, new in mapping.items():
+        if old == new:
+            continue
+        before, after = selector(old), selector(new)
+        if fixed.count(before) + fixed.count(after) != 1:
+            raise ValueError(f"missing or duplicate PDN selector for {old}")
+        if before in fixed:
+            fixed = fixed.replace(before, after)
+            changes.append(dict(old=old, new=new))
+    return fixed, changes
+
+
+def replace_file(path, content):
+    with NamedTemporaryFile(mode="w", dir=path.parent, delete=False) as tmp:
+        tmp.write(content)
+    replacement = Path(tmp.name)
+    replacement.chmod(path.stat().st_mode)
+    replacement.replace(path)
+
+
+def write_projection(path, document):
+    if path.exists():
+        if json.loads(path.read_text()) != document:
+            raise ValueError(f"existing projection differs: {path}")
+        return
+    with path.open("x") as outfile:
+        json.dump(document, outfile, separators=(",", ":"))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("kit", type=Path)
@@ -115,24 +151,28 @@ def main():
     script = kit / "macro_place.tcl"
     source = script.read_text()
     fixed, changes = reconcile(source, planned, bound)
+    mapping = macro_mapping(planned, bound)
+    pdn = kit / "pdn.tcl"
+    pdn_source = pdn.read_text()
+    pdn_fixed, pdn_changes = reconcile_pdn(pdn_source, mapping)
     if args.project_plan:
         if args.project_plan.resolve() == plan_file.resolve():
             parser.error("choose a new output path for the projected plan")
-        mapping = macro_mapping(planned, bound)
         for entry in plan["contents"] + plan["hard_cores"]:
             name = entry.get("physical_inst", entry["inst"])
             if name in mapping and mapping[name] != name:
                 entry.update(physical_inst=mapping[name], physical_master=planned[name])
-        with args.project_plan.open("x") as outfile:
-            json.dump(document, outfile, separators=(",", ":"))
-    if args.write and fixed != source:
-        with NamedTemporaryFile(mode="w", dir=kit, delete=False) as tmp:
-            tmp.write(fixed)
-        replacement = Path(tmp.name)
-        replacement.chmod(script.stat().st_mode)
-        replacement.replace(script)
+        write_projection(args.project_plan, document)
+    if args.write:
+        if fixed != source:
+            replace_file(script, fixed)
+        if pdn_fixed != pdn_source:
+            replace_file(pdn, pdn_fixed)
     print(json.dumps(dict(kit=kit.name, planned=len(planned), bound=len(bound),
-                          changes=changes, source_sha256=hashlib.sha256(source.encode()).hexdigest(),
+                          changes=changes, pdn_changes=pdn_changes,
+                          pdn_source_sha256=hashlib.sha256(pdn_source.encode()).hexdigest(),
+                          pdn_output_sha256=hashlib.sha256(pdn_fixed.encode()).hexdigest(),
+                          source_sha256=hashlib.sha256(source.encode()).hexdigest(),
                           output_sha256=hashlib.sha256(fixed.encode()).hexdigest()), indent=2))
 
 
