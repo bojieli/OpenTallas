@@ -62920,3 +62920,6 @@ Totals: 3+3+4+3+7+22+3+2+1 = 48. Relaunched: 0. Killed/deleted: 0. Note: CLASS-O
   | oth-ubuntu-3582260-1796197661 (hash.sqlite-wal wrapper) | epyc9 | 65 h | S81-ROWS-R2-DSDV | live: gen.py phys child running under bwrap | LEFT |
   | ot-run clients 3445249, 3720669 (cbn_q00 old epyc13) | intel2 | - | AUTOLOOP/NETPIPE-FIX | pids dead, not in ot-run --status; replaced by live 3072949/3073107 (untouched) | none needed |
   | ot-run client 634210 (PG-AUDIT cbx_q10__cl89936551) | intel2 | 13 h | PG-AUDIT | blocked on disk (epyc7 scratch3 0 GB), never ran; same type cl89936551 running via autopilot (qwen_compute_qc_r002o_1204, epyc2, 11.5 h) | SIGTERM exact pid; now zombie awaiting parent kit_wave run-item 628005 to reap (status line may linger; 628005 left alone) |
+- 2026-12-04 17:47 PST PLATEAU-REPAIR [SMELL-WATCH -> KV-SYSC, QC-DRT-TAIL, KV-INT-R3, QC-INT-R3; cc COORD] 1 kit(s), report-only: kv3_sys_c epyc7 oth-ubuntu-1928803-1796357422: DRT plateau at 3 violations (5 iterations < 2 % change): DRC-repair / ECO-route candidate
+  [redirect] KV-SYSC -> KV-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
+  [redirect] QC-DRT-TAIL -> QC-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
