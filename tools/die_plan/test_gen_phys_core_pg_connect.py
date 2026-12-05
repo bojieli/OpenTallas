@@ -361,3 +361,26 @@ def test_pg_edge_halo_own_grid_opt_in():
         assert gen_phys.core_pg_halos(P, "hd") == {"u_b.g_cv[0].u_eA": 1.296}
         assert schema.SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["hard_cores"][
             "items"]["properties"]["pg_halo_um"]["minimum"] == 0
+
+
+# COL3-PG 12-05 (C-COL3-PG-OMISSION): the omission class pinned on the real signed view, not a synthetic OBS.  S81
+# col_h9_r2 places ot_v41_bf_col3_c twice; its OBS names M6, so the PG-CORECONN-2 default skipped both macro grids with
+# only a pdn.tcl comment (0/46 M5 rails viad on both supplies in six routed columns).
+_COL3 = (HERE.parents[1] / "physical/die_plan/s81/coregds_views_1130/ot_v41_bf_col3_c/636e126ac57e/"
+         "ot_v41_bf_col3_c.lef")
+_COL3_SITES = [("u_bound.u_u_e13e.u_view.u_c", 717.228, 959.052, "MY"),     # FN / N in the routed 6_final.def
+               ("u_bound.u_u_e13w.u_view.u_c", 259.308, 959.052, "R0")]
+
+
+@pytest.mark.skipif(not _COL3.is_file(), reason="signed COL3 view not checked out")
+def test_signed_s81_col3_view_gets_its_grid_without_a_plan_flag():
+    mac = [(i, "ot_v41_bf_col3_c", str(_COL3), None, x, y, o) for i, x, y, o in _COL3_SITES]
+    assert "M6" in gen_phys.macro_obs_layers(str(_COL3))          # what the old name-only rule tripped on
+    P = SimpleNamespace(types={"col": dict(outline_um=[1442.88, 1226.88])})      # core_pg_connect unset
+    txt = "\n".join(gen_phys.core_pg_grids(P, "col", mac))
+    assert "skipped" not in txt and "add_pdn_connect -grid {core_pg_M5} -layers {M5 M6}" in txt
+    assert gen_phys.core_pg_unconnected(txt, mac) == []
+    pdn, ll = gen_phys.core_pg_tile_pdn(P.types["col"])
+    for inst, _m, lef, _l, x, y, o in mac:                        # every supply rail has a strap that can via it
+        assert gen_phys.core_pg_reach(lef, x, y, o, ll, gen_phys.pg_top_stripes(pdn)) == {"VDD": (46, 46),
+                                                                                         "VSS": (46, 46)}, inst
