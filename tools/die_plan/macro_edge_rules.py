@@ -12,6 +12,10 @@ Two opt-in arms, both die/type agnostic (inputs: DEF with placed macros + macro 
   edge-obs  pre-route kit knob: emit TCL that adds / removes temporary M4 (left/right edges) and M5 (top/bottom edges)
             route blockage strips outside each macro edge, keeping a GAP-wide hole around every pin of that layer,
             so DRT cannot end a wire on the free tracks next to a macro edge.
+WARNING: clip is NOT sign-off clean.  drt::check_drc on col_h9_r2 pv858fb2ba (MDRC-RESID 12-05): original DEF 848 markers, clipped 1039
+(+191 Corner Spacing, M4 141 / M5 50, none removed): a patch cut flush to the macro edge breaks the tech LEF 40 nm convex-corner rule against
+the neighbouring pin.  Use it only with a check_drc multiset diff that shows 0 added; mdrc_resid.py plans edits that model this rule.
+
 usage:
   macro_edge_rules.py clip     --def IN.def --out OUT.def --lef a.lef [--lef b.lef] [--layers M4,M5] [--max-poke 2] [--skip-master M] [--log J]
   macro_edge_rules.py verify   --before IN.def --after OUT.def     (only RECT geometry may differ; counts equal)
@@ -143,6 +147,7 @@ def cmd_clip(a):
             o.write(clip_line(ln, macros, layers, a.max_poke, log, dbu, a.pin_reach) if 'RECT' in ln else ln)
     if a.log: json.dump(log, open(a.log, 'w'))
     print('macros', len(macros), 'patches clipped', len(log))
+    if log: print('WARNING clip is not sign-off clean (adds router Corner Spacing markers): require a drt::check_drc diff with 0 added', file=sys.stderr)
     return 0
 
 
