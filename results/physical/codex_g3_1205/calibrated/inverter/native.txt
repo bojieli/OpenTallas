@@ -1,0 +1,8 @@
+OT_POSTPLACE_CLOCKS propagated 0 port-direct macro clocks, ideal 61:
+OT_RC_WIRE_CAL overlay /work/rc_wire_cal.tcl
+OT_POSTPLACE_RECOVERY wns 133.47 start=u_bound.u_hsl1.host_rn$_DFF_P_ end=u_bound.u_hsl1.u_slice.u_station.cq[17]$_DFF_PN0_ (reset recovery, reported only; not in the setup stop)
+OT_TT_SETUP_REPAIR measure TT setup wns -41.71 tns -20198.28
+OT_POSTPLACE_WORST start=u_bound.u_hsl0.lpc_status[0]$_DFF_P_ end=u_bound.u_hsl2.u_slice.u_station.fault_o$_DFF_PN0_ hop_um=245.9 path_um=966.7 span_um=680.4 stages=19
+ot-run: RAN on epyc9 (unit oth-ubuntu-243091-1796492597): exit 0
+96e2ea295e2b2685ff4138a4d13f5beb48325096817f5d1af550919018559479  race_route/run/results/asap7/dp_kv3_pc_v1__cl23f6a148/base/3_place.odb
+16ac6804ebf955d258aa3597142ab72c1f5ee33ed439c970c37fe796620e6cea  race_route/run/results/asap7/dp_kv3_pc_v1__cl23f6a148/base/3_place.sdc
