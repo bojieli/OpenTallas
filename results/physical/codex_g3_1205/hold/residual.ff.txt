@@ -1,0 +1,2 @@
+worst slack min -0.1720
+NEGATIVE_PATHS 3

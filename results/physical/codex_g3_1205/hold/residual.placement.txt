@@ -1,0 +1,10 @@
+SINKS 1484 BUFFERS 2926
+[INFO DPL-0005] Diamond search max displacement: +/- 21296 sites horizontally, +/- 5633 rows vertically.
+	Search window extendable up to the max displacement cap of +/-21296 sites, +/-5633 rows near walls.
+Negotiation phase 1 converged at iteration 11.
+total displacement       5948.4 u
+average displacement        0.0 u
+max displacement            7.2 u
+original HPWL        13175165.3 u
+legalized HPWL       13178095.9 u
+delta HPWL                    0 %
