@@ -29,6 +29,7 @@ regs_um[j] (ordered from the RTL launch side; regs_um is reversed where the plan
 usage: kit_istations.py PLAN.json TYPE KIT_RTL_DIR [--apply] [--h-tree G,GSI,GSO]
        ->  KIT_RTL_DIR/istations.tcl + edited bound module"""
 import math
+import os
 import json
 import re
 import sys
@@ -2568,6 +2569,15 @@ def ordered_station_row(name, width, x, y, bus, face, outline):
     """
     if width <= 256 or face not in ("N", "S"):
         return [f"is_place {{*{name}[./]*}} {x} {y} ist:{bus}"]
+    # P3-OVERFLOW 12-05 (opt-in OT_IST_FACE_INSET_UM, default 0 = unchanged): a plan row ON the outline edge is crushed into the top rows of
+    # the face channel (S81 col_h9_r0_p3 frame_int_o0: y 1278.72 on a 1278.72 outline -> cells at 1269-1274, on top of the ft0 banks at
+    # 1251-1264, GRT overflow 883-6250); move such a row this far inside the face.  Same registers, same depth, hops get shorter or +inset.
+    inset = float(os.environ.get("OT_IST_FACE_INSET_UM") or 0)
+    if inset > 0 and outline:
+        if face == "N" and y > float(outline[1]) - inset:
+            y = round(float(outline[1]) - inset, 3)
+        elif face == "S" and y < inset:
+            y = round(inset, 3)
     groups = (width + 9) // 10
     lo, hi = x - 90.0, x + 90.0
     if outline:
