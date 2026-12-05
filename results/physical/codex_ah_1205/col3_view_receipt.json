@@ -1,0 +1,18 @@
+{
+  "schema": "opentallas.view_receipt.v1",
+  "master": "ot_v41_bf_col3_c",
+  "lane": "CODEX-AH",
+  "source_db": {
+    "sha256": "9228721635f516867f592fc7ef8878d56432b5356622d938bca4cf77b62803e3",
+    "signed_record": "08ba12e024c9301fb24830a699c40fa3b87840e11e3a6212e2ea92ca45172527"
+  },
+  "parent_receipt_sha256": "df17710898b86add984327ee8615455ed8f691e26096bd1ed2ea6497d6370fb6",
+  "base_view_sha256": "636e126ac57e00112d8a867f4e6c23108886951c49bb724e0032d7faa044f28b",
+  "steps": [
+    "abstract_detail.demote_pin_slivers: move one M4 fragment of h_x_a[118], (130,65808)-(132,65832) nm, from PIN to OBS"
+  ],
+  "files": {
+    "ot_v41_bf_col3_c.lef": "ea1dca149aa8b668f1b476a7a70b56310e628ecfd0acb8ce9176e3e830b132ce",
+    "ot_v41_bf_col3_c.gds": "c0f98efd3dff72e3a888c7173544387c5c90064d764b56597e4857fbe82fd708"
+  }
+}
