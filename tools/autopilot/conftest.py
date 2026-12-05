@@ -45,3 +45,18 @@ def _no_real_apply_guard(monkeypatch, request):
     if request.module.__name__ == "test_publish_gate_apply_guard":
         return
     monkeypatch.setattr(_PG, "apply_guard_check", lambda *a, **k: {"verdict": "PASS", "stub": True})
+
+
+@pytest.fixture(autouse=True)
+def _no_live_drain_caps(monkeypatch):
+    """RT-QUAL-R3 12-05: host_drain.load_caps() reads the LIVE hub kit_wave.json (or ssh-fetches it), so a hand-set fleet drain cap (intel1/epyc2 = 100000 on the hub
+    now) made every wave Step fixture row DRAIN-HOLD and the kit_wave smoke test, which gates every rt/current flip, failed on whatever the live caps were.  A test sees no
+    fleet caps unless it points host_drain at its own file (KIT_WAVE_JSON moved) or replaces load_caps itself."""
+    import os, sys
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "fleet"))
+    import host_drain as _HD
+    real, live = _HD.load_caps, _HD.KIT_WAVE_JSON
+
+    def load_caps(*a, **k):
+        return real(*a, **k) if _HD.KIT_WAVE_JSON != live else {}
+    monkeypatch.setattr(_HD, "load_caps", load_caps)
