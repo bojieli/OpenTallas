@@ -68954,3 +68954,6 @@ epyc13 neighbor seating targets, ot-run: RAN on epyc13 (unit oth-ubuntu-2548718-
 guidefix, ot-run: RAN on epyc13 (unit oth-ubuntu-3189518-1796497393): exit 0; tt GRT estimate 0.0; ff GRT estimate 7.45
 neighborfix, ot-run: RAN on epyc13 (unit oth-ubuntu-3189215-1796497393): exit 0; tt GRT estimate 0.0; ff GRT estimate 7.45
 reguide, ot-run: RAN on intel2 (unit oth-ubuntu-2578274-1796497098): exit 1
+- 2026-12-05 11:13 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> KV-CTSCRASH, KV-INT-R3; cc FP-CONVERGE-KV] 2 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): KV kit PLACE-GP 126h23m epyc9:/srv/opentallas-scratch2/claude/KV-CTSCRASH/postcts-est0104-1130/kit/vis_review/place-gp-1130-0445PST | KV candidate-kit PLACE-GP 125h53m epyc9:/srv/opentallas-scratch2/claude/KV-CTSCRASH/postcts-est0104-1130/candidate-kit/vis_review/place-gp-1130-0515PST
+  [redirect] KV-CTSCRASH -> KV-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
+2026-12-05T19:13:01+00:00 CODEX-T col_h9_r1__t1__cl49d7a23e__pv0a45e191 Private route: [INFO DRT-0165] Start pin access.. Source: Completing 30% with 5 violations.. Awaiting complete route DB and metrics.
