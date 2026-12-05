@@ -63,3 +63,43 @@ def test_line_behaviour(tmp_path, kit, illegal, want):
     log = [x for x in p.stdout.splitlines() if x.startswith("LOG=")][0][4:].split("|")
     assert log == want, log
     assert ("OT_GRT_DPL_ARGS residual" in p.stdout) == bool(illegal)
+
+
+@pytest.mark.parametrize("enabled,diamond_error,expect_retry", [
+    ("1", "DPL-0036", True), ("0", "DPL-0036", False), ("1", "unexpected error", False)
+])
+def test_full_core_retry(tmp_path, enabled, diamond_error, expect_retry):
+    """Replay the r2 failure sequence. A successful recovery must pass the original checker."""
+    if not shutil.which("tclsh"):
+        pytest.skip("tclsh unavailable")
+    line = next(x for x in (wrap(tmp_path) / "global_route.tcl").read_text().splitlines()
+                if "OT_GRT_DPL_ARGS" in x)
+    t = tmp_path / "retry.tcl"
+    t.write_text("""
+set ::calls 0
+set ::checks 0
+proc detailed_placement {args} {
+    incr ::calls
+    if {$args eq "-use_diamond_legalizer"} { error $::env(TEST_ERROR) }
+    if {$::calls == 3} { puts "WIDE=$args" }
+}
+proc check_placement {} {
+    incr ::checks
+    if {$::calls < 3} { error DPL-0033 }
+}
+namespace eval ord { proc get_db_block {} {return block} }
+proc block {method} {dict get {getCoreArea rect getDbUnitsPerMicron 1000} $method}
+proc rect {method} {dict get {xMin 20 xMax 1025 yMin 1000 yMax 5001} $method}
+""" + line + """
+unset ::env(OT_GRT_DPL_FULL_CORE_RETRY)
+set rc [catch {detailed_placement} result]
+puts "RESULT=$rc,$result,$::calls,$::checks"
+""")
+    env = dict(os.environ, DETAIL_PLACEMENT_ARGS="", OT_GRT_DPL_FULL_CORE_RETRY=enabled,
+               TEST_ERROR=diamond_error)
+    out = subprocess.run(["tclsh", str(t)], capture_output=True, text=True, env=env, check=True).stdout
+    if expect_retry:
+        assert "WIDE=-use_diamond_legalizer -max_displacement {2 5}" in out
+        assert "RESULT=0,,3,2" in out
+    else:
+        assert f"RESULT=1,{diamond_error},2,1" in out

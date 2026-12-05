@@ -161,6 +161,8 @@ fi
 # -use_diamond_legalizer, and any non-diamond pass that leaves the placement illegal (check_placement fails) gets ONE diamond
 # pass (the kit's diamond args, else -use_diamond_legalizer) before the stage's own checks.  A legal result is untouched; no gate
 # or margin changes.  'export OT_GRT_DPL_ARGS = 0' in config.mk opts out.
+# Set OT_GRT_DPL_FULL_CORE_RETRY=1 to search the full core when unconfigured post-repair diamond search
+# exhausts its default window (DPL-0036). Keep explicit stage displacement limits and check the final placement.
 if [ -f "$S" ] && ! grep -qF "OT_GRT_DPL_ARGS" "$S" && ! grep -Eq '^export OT_GRT_DPL_ARGS[[:space:]]*=[[:space:]]*0[[:space:]]*$' "$W/config.mk" 2>/dev/null; then
   if grep -q '^ *erase_non_stage_variables grt' "$S"; then
     python3 - "$S" <<'OT_GRT_DPL_PY'
@@ -170,6 +172,7 @@ p = Path(sys.argv[1])
 line = ('set ::ot_grt_dpl_args [expr {[info exists ::env(DETAIL_PLACEMENT_ARGS)] ? [string trim $::env(DETAIL_PLACEMENT_ARGS)] : ""}]; '
         'if {[info commands ::ot_grt_dpl_orig] eq "" && [info commands ::detailed_placement] ne ""} { '
         'rename ::detailed_placement ::ot_grt_dpl_orig; '
+        'set ::ot_grt_full_retry [expr {[info exists ::env(OT_GRT_DPL_FULL_CORE_RETRY)] && $::env(OT_GRT_DPL_FULL_CORE_RETRY) eq "1"}]; '
         'proc ::detailed_placement {args} { '
         'set kd [expr {[string first -use_diamond_legalizer $::ot_grt_dpl_args] >= 0}]; '
         'if {![llength $args] && $kd} { set args $::ot_grt_dpl_args }; '
@@ -177,7 +180,14 @@ line = ('set ::ot_grt_dpl_args [expr {[info exists ::env(DETAIL_PLACEMENT_ARGS)]
         'if {[lsearch -exact $args -use_diamond_legalizer] < 0 && [catch {check_placement}]} { '
         'set da [expr {$kd ? $::ot_grt_dpl_args : "-use_diamond_legalizer"}]; '
         'puts "OT_GRT_DPL_ARGS residual: GRT detailed_placement left an illegal placement (rc $rc), one diamond pass: $da"; '
-        'return [uplevel 1 [list ::ot_grt_dpl_orig {*}$da]] }; '
+        'set rc [catch {uplevel 1 [list ::ot_grt_dpl_orig {*}$da]} res opts]; '
+        'if {!$rc} { return $res }; if {!$::ot_grt_full_retry || [llength $args] || $kd || ![string match *DPL-0036* $res]} { return -options $opts $res }; '
+        'set block [ord::get_db_block]; set core [$block getCoreArea]; set dbu [$block getDbUnitsPerMicron]; '
+        'set dx [expr {int(ceil(double([$core xMax]-[$core xMin])/$dbu))}]; '
+        'set dy [expr {int(ceil(double([$core yMax]-[$core yMin])/$dbu))}]; '
+        'puts "OT_GRT_DPL_FULL_CORE_RETRY diamond search with max displacement $dx x $dy um"; '
+        'uplevel 1 [list ::ot_grt_dpl_orig -use_diamond_legalizer -max_displacement [list $dx $dy]]; '
+        'return [check_placement] }; '
         'return -options $opts $res }; '
         'puts "OT_GRT_DPL_ARGS: GRT detailed_placement kit args [expr {[string first -use_diamond_legalizer $::ot_grt_dpl_args] >= 0 ? $::ot_grt_dpl_args : {(negotiation; diamond pass on an illegal result)}}]" } ;# OT_GRT_DPL_ARGS')
 s = p.read_text()
