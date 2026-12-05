@@ -12,6 +12,10 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / 'tools'))
+sys.path.insert(0, str(ROOT / 'tools/mem_compiler'))
+import kv_dcal_profile
+import rom_gen
+from qwen_static_schedule.xdie_period_check import parse_image
 from qwen_static_schedule import mu_kv_link_check as L   # noqa: E402
 REC = ROOT / 'results/rtl/kv_img_mu833_1203_f5link'
 H, T = 1467195, 293439
@@ -33,6 +37,21 @@ def audit(man):
         p = ROOT / x['path']
         if not x['committed']: out.append('input not a committed, clean repository file: ' + x['path'])
         elif hashlib.sha256(p.read_bytes()).hexdigest() != x['sha256']: out.append('input changed since the run: ' + x['path'])
+    image = (ROOT / man['record'] / 'd2d_cal_image.svh').read_text()
+    if parse_image((ROOT / man['compute_include']['path']).read_text()) != parse_image(image):
+        out.append('compute sequencer constants differ from the pair record')
+    # Check the ROM actually passed to Verilator, including every START word.
+    # The adjacent profile JSON describes an intended personalisation.
+    expected = kv_dcal_profile.pack_profile(kv_dcal_profile.extract_sv(image))
+    rows = [int(word, 16) for word in (ROOT / man['kv_rom']['path']).read_text().split()]
+    spec = rom_gen.RomSpec(kv_dcal_profile.NAME, 64, 32, 2)
+    if len(rows) != spec.rows or any(row < 0 or row.bit_length() > spec.cols for row in rows):
+        out.append('KV profile via map has invalid dimensions')
+    else:
+        actual = rom_gen.read_back(spec, rows)
+        changed = [i for i, (a, b) in enumerate(zip(actual, expected)) if a != b]
+        if changed:
+            out.append(f'KV profile ROM words differ from the pair record at addresses {changed}')
     if man['verilator_G'] != dict(NU=4, OPSEG=1): out.append('verilator -G beyond NU 4 OPSEG 1')
     if man['defines'] != ['+define+MU_PAIR_KBOUND']: out.append('unexpected define')
     if any(not p.startswith('+T11=') for p in man['plusargs']): out.append('extra plusarg: ' + ' '.join(man['plusargs']))

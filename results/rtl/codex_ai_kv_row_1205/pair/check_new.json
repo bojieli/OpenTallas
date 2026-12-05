@@ -1,0 +1,18 @@
+{
+ "schema": "opentallas.qwen_pair.xdie_period_check.v1",
+ "verdict": "PASS",
+ "record": "results/rtl/kv_pair_cobind_d2_1205",
+ "compute_image": "rtl/qwen_sys/d2d_static_20261015/d2d_cal_image_qc_pair.svh",
+ "kv_profiles": [
+  "results/rtl/kv_pair_cobind_d2_1205/kv_profile/kv_dcal.profile.json"
+ ],
+ "facts": {
+  "F": 5,
+  "H": 1467195,
+  "T": 293439,
+  "link_token_period": 293439,
+  "record_image_period": 293439,
+  "compute_image_period": 293439
+ },
+ "failures": []
+}

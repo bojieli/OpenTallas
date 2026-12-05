@@ -1,0 +1,16 @@
+{
+ "provenance": {
+  "commit": null,
+  "dirty": null,
+  "source": "none",
+  "step": "bind",
+  "plan": "physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-DIEPLAN.json",
+  "plan_sha256": "3ca892c5abcfd67432fcee6e65e976fb17f3a7b52f72f15046682a3a5841e2d9",
+  "manifest": "physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_C3_ROW6.json",
+  "external_paths_allowed": false,
+  "inputs": [
+   "physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-DIEPLAN.json",
+   "physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_C3_ROW6.json"
+  ]
+ }
+}
