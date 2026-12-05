@@ -1,0 +1,62 @@
+{
+ "verdict": "PASS",
+ "lane": "COL-EQUIV",
+ "scope": "S81 col_h9_r2 u_t6/u_t7/u_t8: AS-BUILT bound partition of the representative (forward cone), independent of and complementary to results/arch/s81_col678_codex",
+ "representative": "col_h9_r2__t1__clce45cab5__pvdc7d4221",
+ "netlists_sha256": {
+  "unstaged_ref_bound": "002d61cadbd7d60856a369fd0a5873a51ce029c8e74e90d1b7933e82bddbef81",
+  "built_v2_bound": "0cbd1f4f73fbe98f6d3e3798866e1343074ded424b31416a2e1e09a8c668a517",
+  "old_defective_bound": "054b8b5d4bea2c4ca8a0a9602ca24d1df51f1a705ac7ea1a91bb1f0478bb10c8",
+  "bftile_gen3_bound": "b60e96f8e8f50e33743615b60dd4d22fb5c953a451864505a77498891209bbb8"
+ },
+ "generator": "main 919ea72b2f4, tools/s81_dv/frame_station_stage.py sha256 72c0456b1a80; regenerated plan kit 642e5f52f138 equals the built plan kit 0ccd3594511d except header line 1",
+ "static_retiming": {
+  "method": "netjson.sh + lagtrace.py + solve.py: yosys flatten, hard cores black boxes, flop count of every core-input bit back to its source",
+  "forward_arcs": 260,
+  "forward_arc_bits": 17356,
+  "forward_violations": 0,
+  "added_edges": {
+   "e10": 1,
+   "e11": 1,
+   "e12": 2,
+   "e13": 3,
+   "e14": 2
+  },
+  "e13_cfg_go_f_prog_added": 3,
+  "e13_data_added": 3,
+  "old_netlist_control": "FAIL: e13 cfg/go/f_prog one edge short of the data lag (1 forward violating arc by majority labelling)",
+  "return_arcs_not_a_uniform_retiming": [
+   "lpl_5_r.o -> n23.a lag difference +3",
+   "n24.o -> n25.a +1",
+   "n28.o -> n27.b +1"
+  ],
+  "status_and_reset": "status/fault arcs and core reset release are not delayed by the stage (19 status arcs, 42 reset arcs differ from the data lag)"
+ },
+ "gate_lockstep": {
+  "method": "netjson2.sh + rsibits.py + gatesim.py: stations, q-banks, plan seams real RTL; compute cores time-invariant hash stubs; 64 random lanes",
+  "cycles": 1500,
+  "seeds": [
+   1,
+   2
+  ],
+  "forward_pins": 233,
+  "forward_pin_bits": 10486,
+  "bit_samples_per_seed": 952967680,
+  "built_v2": "PASS 0 mismatching pins (both seeds)",
+  "old_defective": "FAIL seed 1: e13.cfg, e13.f_prog, e13.go and downstream e13 wing/qy1 pins"
+ },
+ "plan_lockstep_go_fprog_live": {
+  "method": "stock real-core lock-step with the bench-only cfg7_seq_bfp go/f_prog injection (LOCKSTEP678B inj_prep.py), plan kit regenerated on main; closes the go/f_prog blind spot of the stock stimulus",
+  "fixed": "STAGE_LOCKSTEP PASS edges=1500 compared_pins=325 mismatch_samples=0; e13.go toggles 104, f_prog toggles 995, 0 mismatches",
+  "no_compensation_mutant": "FAIL mismatch_samples=3392; e13.go 104/104, f_prog 995/995 mismatching"
+ },
+ "bftile": "BFTILE gen3 bound netlist vs unstaged ref: every arc between its 13 cores has the unstaged flop count; only port-boundary and reset-port source names differ. The tile builds NO station stage (e13 data and cfg both +0). BFWING holds no station.",
+ "framed_seam": "not re-run to a verdict here (cancelled: build on a load-220 host); the 12-04 q-programme run on the pre-compensation sim twin (epyc8 LOCKSTEP678: base PASS, stg PASS, stale FAIL, xaonly FAIL) stays the only return-path evidence",
+ "not_covered": [
+  "BF programme return calendar (fixtures absent on every host)",
+  "die calendar / schedule regeneration",
+  "other column signatures (h9_r0/r1, h10)",
+  "physical timing, DRC, export"
+ ],
+ "evidence": "epyc8:/srv/opentallas-scratch2/claude/COL-EQUIV ; intel2:~/coord/lanes/handoff/COL-EQUIV"
+}
