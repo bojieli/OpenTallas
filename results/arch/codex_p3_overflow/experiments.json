@@ -1,0 +1,8 @@
+{
+  "period_ps": 833,
+  "rows": [
+    {"row": "pv110cabb8", "host": "epyc13", "ot_run": "oth-ubuntu-208541-1796489497", "base_event": "866fe34574", "input_stage": "4_cts.odb", "treatment": "OT_GRT_LAYER_ADJ = M2 0.40 M3 0 M5 0 M7 0", "work": "/dev/shm/CODEX-X/kit"},
+    {"row": "pvcd8810ba", "host": "epyc10", "ot_run": "oth-ubuntu-2721194-1796490091", "base_event": "485bc8164f", "input_stage": "4_cts.odb", "treatment": "Source spread_north.tcl before original grt_pre_nonport.tcl; retain original per-layer adjustments.", "relocated_cells": {"ft": 11053, "frame": 10529}, "legalizer_failures": 0, "max_legalizer_displacement_um": 2.4, "work": "/dev/shm/CODEX-X/kit"}
+  ],
+  "reference": {"row": "pv1489a898", "host": "epyc8", "fresh_check_unit": "oth-ubuntu-2780244-1796489494", "tt_setup_ps": -19.03, "internal_ff_hold_ps": -63.01, "internal_ff_violators": 52, "router_drc": 0, "merged_markers": 1624}
+}
