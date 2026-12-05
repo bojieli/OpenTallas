@@ -3,3 +3,5 @@ On the R5 six-clock-buffer global route, the restored FF sign-off contract measu
 The nine-buffer variant was configured before its GRT stage to include input data in the stock global-routing hold repair. The generated kit requires both OT_GRT_PORT_HOLD_INCLUDE=1 and OT_GRT_PORT_HOLD_PORTS=1. repair-scope.log confirms OpenROAD enabled the option. The change expands the set of paths repaired. The golden 833 ps SDC hash is recorded in grt-input-scope.json. This comparison contains global-route estimates.
 
 The nine-buffer timing reload after the TT repair and before the second hold repair measured TT setup at −15.98 ps, full FF hold at −3.73 ps, and internal FF hold at +11.89 ps. The two corner receipts identify global-routing parasitics. The target period was 833 ps.
+
+An independent FF replay of the same nine-buffer checkpoint found 96 violating endpoints. Ninety-four start on ft1_i, one on arst_n and one on cland_tstart_in. The worst path starts at ft1_i[0], at −3.729655 ps. The complete path census is in nine_ends.tsv.
