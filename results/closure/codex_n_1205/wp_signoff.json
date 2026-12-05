@@ -1,0 +1,1365 @@
+{
+ "schema": "opentallas.signoff.v1",
+ "name": "dp_ot_s81_bfwing__t1",
+ "generated": "2026-12-05T16:02:02+00:00",
+ "host": "outgoing-giraffe",
+ "inputs": {
+  "base": "/srv/opentallas-scratch2/claude/S81-COL-REP/armWP/ot_s81_bfwing__t1/run/results/asap7/dp_ot_s81_bfwing__t1/base",
+  "orfs": "/srv/opentallas-scratch2/claude/S81-COL-REP/armWP/ot_s81_bfwing__t1/run",
+  "design": "dp_ot_s81_bfwing__t1",
+  "kit": "/srv/opentallas-scratch2/claude/S81-COL-REP/armWP/ot_s81_bfwing__t1",
+  "odb": "/srv/opentallas-scratch2/claude/S81-COL-REP/armWP/ot_s81_bfwing__t1/run/results/asap7/dp_ot_s81_bfwing__t1/base/6_final.odb",
+  "spef": "/srv/opentallas-scratch2/claude/S81-COL-REP/armWP/ot_s81_bfwing__t1/run/results/asap7/dp_ot_s81_bfwing__t1/base/6_final.spef",
+  "sdc": "/srv/opentallas-scratch2/claude/S81-COL-REP/armWP/ot_s81_bfwing__t1/constraint.sdc",
+  "sdc_source": "kit",
+  "synth": "/srv/opentallas-scratch2/claude/S81-COL-REP/armWP/ot_s81_bfwing__t1/run/results/asap7/dp_ot_s81_bfwing__t1/base/1_2_yosys.v",
+  "final_v": "/srv/opentallas-scratch2/claude/S81-COL-REP/armWP/ot_s81_bfwing__t1/run/results/asap7/dp_ot_s81_bfwing__t1/base/6_final.v",
+  "metrics": {
+   "5_2_route.json": "/srv/opentallas-scratch2/claude/S81-COL-REP/armWP/ot_s81_bfwing__t1/run/logs/asap7/dp_ot_s81_bfwing__t1/base/5_2_route.json",
+   "5_1_grt.json": "/srv/opentallas-scratch2/claude/S81-COL-REP/armWP/ot_s81_bfwing__t1/run/logs/asap7/dp_ot_s81_bfwing__t1/base/5_1_grt.json",
+   "6_report.json": "/srv/opentallas-scratch2/claude/S81-COL-REP/armWP/ot_s81_bfwing__t1/run/logs/asap7/dp_ot_s81_bfwing__t1/base/6_report.json"
+  },
+  "drc_rpt": "/srv/opentallas-scratch2/claude/S81-COL-REP/armWP/ot_s81_bfwing__t1/run/reports/asap7/dp_ot_s81_bfwing__t1/base/5_route_drc.rpt",
+  "pins": "/srv/opentallas-scratch2/claude/S81-COL-REP/armWP/ot_s81_bfwing__t1/pins.json",
+  "sdc_lint_ctx": "/srv/opentallas-scratch2/claude/S81-COL-REP/armWP/ot_s81_bfwing__t1/sdc_lint.json",
+  "record": null,
+  "library_config": null
+ },
+ "policy": {
+  "period_ps": 833.0,
+  "margin_policy": "nominal OWNER 12.24b/c (setup uncertainty 0, hold unchanged)",
+  "margin_policy_switch": "OT_MARGIN_POLICY=legacy | signoff.py run --margin-policy legacy",
+  "margin_policy_rule": "OWNER 12.24b/c 2026-10-31: nominal setup (setup clock uncertainty 0, hold 25 kept; legacy setup 60 = A/B only)",
+  "uncertainty_setup_ps": 0.0,
+  "uncertainty_hold_ps": 25.0,
+  "uncertainty_source": {
+   "setup": "in-session override after read_sdc",
+   "hold": "golden SDC as written"
+  },
+  "sdc_uncertainty_ps": {
+   "setup": 0.0,
+   "hold": 25.0
+  },
+  "sdc_uncertainty_overridden": {
+   "setup": {
+    "sdc": 0.0,
+    "signoff": 0.0,
+    "changed": false
+   }
+  },
+  "spread_max_ps": 80.0,
+  "spread_corners": [
+   "tt",
+   "ff"
+  ],
+  "pg_connectivity": "required",
+  "insertion_tol_ps": 40.0,
+  "fanout_max": 64,
+  "ff_vclk": "rebind",
+  "ff_vclk_contract": "kit per-corner insertion binding /srv/opentallas-scratch2/claude/S81-COL-REP/armWP/ot_s81_bfwing__t1/sdc_lint.json",
+  "insertion_bound": {
+   "tt": 250.0,
+   "ff": 202.5,
+   "tol": 40.0,
+   "source": "/srv/opentallas-scratch2/claude/S81-COL-REP/armWP/ot_s81_bfwing__t1/sdc_lint.json"
+  },
+  "ff_vclk_bound_ps": null,
+  "hold_overlay": "set_output_delay -min 0 / set_input_delay -min -40 vs the IO virtual clock",
+  "clock_pin_cap": "nominal-r708",
+  "clock_pin_cap_rule": "OWNER r708 (NOMCAP-1118): nominal input-pin load, no rise/fall_capacitance_range, on clock buffer/inverter input pins and sequential CLK pins (tools/die_plan/nomcap.py, nomcap_libs/MANIFEST.json); data pins keep the range; per corner: corners.<c>.clock_pin_cap",
+  "derate": "none in the verdict (OWNER 12.24b/c: setup uncertainty 0, no spice clock factor; hold uncertainty per policy); ocv5_* = flat late 1.05 / early 0.95, information only",
+  "engine": "OpenSTA in OpenROAD (openroad/orfs:asap7lock), one process per corner",
+  "libs": "Exact routed-kit ORFS make TC/BC_LIB_FILES including macro views; hashed receipt",
+  "corner_rule": "setup TT / hold FF / uncertainty 0-25 ps (nominal) / related pair skew CPPR INFO (target 80); spread INFO; SS information only (owner 2026-10-24, AGENTS.md c7ce2ed69a; OWNER 12.24b)"
+ },
+ "tool_commit": null,
+ "corners": {
+  "tt": {
+   "done": true,
+   "design": "ot_s81_bfwing__t1",
+   "cells": 42777.0,
+   "parasitics": "spef",
+   "clocks": [
+    "clk",
+    "vclk"
+   ],
+   "vclks": [
+    "vclk"
+   ],
+   "periods": {
+    "clk": 833.0,
+    "vclk": 833.0
+   },
+   "generated_clocks": [],
+   "clock_ports": [
+    "clk",
+    "clk_c0",
+    "clk_c1",
+    "clk_c2",
+    "clk_t1"
+   ],
+   "inputs": [
+    "a_ctr",
+    "arst_n",
+    "i1_bf",
+    "i1_bk",
+    "i1_t",
+    "i1_v",
+    "i2x_e0",
+    "i2x_e1",
+    "i2x_q0",
+    "i2x_q1",
+    "issue",
+    "rst_n_pin",
+    "so_idx",
+    "so_n",
+    "so_row",
+    "ze_d"
+   ],
+   "outputs": [
+    "perr",
+    "pnseg",
+    "ppos",
+    "prow",
+    "pseg",
+    "pv",
+    "pval",
+    "qy_bkf"
+   ],
+   "overlay": "applied vclk in_min -40 out_min 73",
+   "ff_vclk_reference": "applied mode pin_flop_mean clock vclk latency_ps -184.514557 samples 1 missing 0 clocks 1 forwarded_excluded 0",
+   "sdc_wns_max": 301.63,
+   "sdc_wns_min": 60.7,
+   "sdc_tns_max": 0.0,
+   "sdc_tns_min": 0.0,
+   "sdc_nviol_max": 0.0,
+   "sdc_nviol_min": 0.0,
+   "std_wns_max": 49.01,
+   "std_wns_min": -372.53,
+   "std_tns_max": 0.0,
+   "std_tns_min": -250039.85,
+   "std_nviol_max": 0.0,
+   "std_nviol_min": 777.0,
+   "std_min_start": {
+    "port": 777.0,
+    "other": 0.0,
+    "reg": 0.0,
+    "trunc": 0.0,
+    "err": 0.0,
+    "ports": [
+     "a_ctr",
+     "i1_bf",
+     "i1_bk",
+     "i1_t",
+     "i1_v",
+     "i2x_e0",
+     "i2x_e1",
+     "i2x_q0",
+     "i2x_q1",
+     "issue",
+     "rst_n_pin",
+     "so_idx",
+     "so_n",
+     "so_row",
+     "ze_d"
+    ],
+    "oport": 0.0,
+    "oports": [],
+    "nonport_n": 0.0,
+    "nonport_wns": 0.0,
+    "core_n": 0.0,
+    "core_wns": 0.0
+   },
+   "slew_viol": 0.0,
+   "cap_viol": 0.0,
+   "fanout_max": 1.0,
+   "fanout_worst_net": "net1",
+   "fanout_viol": 0.0,
+   "check_setup": {
+    "unconstrained": 0,
+    "unclocked": 0,
+    "loops": 0,
+    "multiple_clock": 0,
+    "generated": 0
+   },
+   "ck_errors": 0.0,
+   "pg_terms": 85554.0,
+   "pg_open": 0.0,
+   "pg_first_open": null,
+   "insertion_all": {
+    "n": 3,
+    "min": -184.51,
+    "mean": -96.91,
+    "max": -53.11,
+    "spread": 131.4
+   },
+   "insertion_pinflops": {
+    "n": 1,
+    "min": -184.51,
+    "mean": -184.51,
+    "max": -184.51,
+    "spread": 0.0
+   },
+   "port_pinflops": {
+    "clk_c2": {
+     "n": 1,
+     "min": -257.51,
+     "max": -184.51,
+     "in": {
+      "n": 1,
+      "min": -257.51,
+      "max": -184.51
+     },
+     "out": {
+      "n": 1,
+      "min": -257.51,
+      "max": -184.51
+     }
+    }
+   },
+   "pair_skew": {
+    "done": true,
+    "checks": {
+     "max": {
+      "n": 4.0,
+      "worst_abs_ps": 204.41,
+      "bounded": false,
+      "worst_signed_ps": -204.41,
+      "worst_launch": "u_bound.u_hb",
+      "worst_capture": "u_bound.u_c",
+      "worst_crpr_ps": 0.0,
+      "p99_raw_ps": 204.41,
+      "searched": 1.0,
+      "nopath": 0.0,
+      "verify_ps": 0.0
+     },
+     "min": {
+      "n": 4.0,
+      "worst_abs_ps": 204.41,
+      "bounded": false,
+      "worst_signed_ps": 204.41,
+      "worst_launch": "u_bound.u_c",
+      "worst_capture": "u_bound.u_hb",
+      "worst_crpr_ps": -0.0,
+      "p99_raw_ps": 204.41,
+      "searched": 1.0,
+      "nopath": 0.0,
+      "verify_ps": 0.0
+     }
+    },
+    "counts": {
+     "regs": 3.0,
+     "no_clock_arrival": 0.0,
+     "data_pins": 1398.0,
+     "pairs": 4.0,
+     "inter_clock": 0.0
+    },
+    "method": "tag",
+    "seconds": 1.0,
+    "measurement": "every same-clock register pair with a timing fan-in relation (exhaustive); worst damage CPPR-credited from the pair's own path end (exact unless bounded); p99 uncredited",
+    "tsv": "pair_skew.tsv"
+   },
+   "clock_endpoint_masters": [
+    "ot_v41_bf16_half",
+    "ot_v41_bf_col3_c"
+   ],
+   "clock_endpoint_mapping_errors": 0.0,
+   "ocv5_wns_max": 18.14,
+   "ocv5_wns_min": -374.61,
+   "unc_policy": {
+    "policy": "nominal",
+    "setup_ps": 0.0,
+    "hold_ps": 25.0,
+    "errors": 0.0
+   },
+   "corner": "tt",
+   "rc": 0,
+   "macro_libs": [
+    "/srv/opentallas-scratch2/claude/S81-COL-REP/armWP/ot_s81_bfwing__t1/macros/ot_v41_bf16_half_tt.lib",
+    "/srv/opentallas-scratch2/claude/S81-COL-REP/armWP/ot_s81_bfwing__t1/macros/ot_v41_bf_col3_c_tt.lib"
+   ],
+   "macro_missing": [],
+   "clock_pin_cap": "kit-nominal-r708",
+   "errors": [],
+   "clock_endpoint_coverage": {
+    "schema": "opentallas.clock_endpoint_coverage.v1",
+    "raw_pair_basis": "visible_clock_pins",
+    "models": [
+     {
+      "master": "ot_v41_bf16_half",
+      "liberty": "/srv/opentallas-scratch2/claude/S81-COL-REP/armWP/ot_s81_bfwing__t1/macros/ot_v41_bf16_half_tt.lib",
+      "liberty_sha256": "d6b954efce90dfc4ffcd427210cffbf90e6a2d61df1c1bd9cc8c347a7a4d1aca",
+      "marker": "is_macro_cell + nonzero clock_tree_path",
+      "clock_tree_path_values": {
+       "min_clock_tree_path": [
+        266.92538,
+        279.96005
+       ],
+       "max_clock_tree_path": [
+        336.18735,
+        352.61118
+       ]
+      },
+      "liberty_time_unit": "1ps",
+      "consumed_liberty": "/work/macros/ot_v41_bf16_half_tt.lib",
+      "signed_child_etm_miss": "no signed child view provenance next to /srv/opentallas-scratch2/claude/S81-COL-REP/armWP/ot_s81_bfwing__t1/macros/ot_v41_bf16_half_tt.lib"
+     },
+     {
+      "master": "ot_v41_bf_col3_c",
+      "liberty": "/srv/opentallas-scratch2/claude/S81-COL-REP/armWP/ot_s81_bfwing__t1/macros/ot_v41_bf_col3_c_tt.lib",
+      "liberty_sha256": "672c90e579907a38252e201821c7324c3dd035c5e530fd2bec834a2082475620",
+      "marker": "is_macro_cell + nonzero clock_tree_path",
+      "clock_tree_path_values": {
+       "min_clock_tree_path": [
+        375.70486,
+        397.64581
+       ],
+       "max_clock_tree_path": [
+        475.56259,
+        496.33041
+       ]
+      },
+      "liberty_time_unit": "1ps",
+      "consumed_liberty": "/work/macros/ot_v41_bf_col3_c_tt.lib",
+      "signed_child_etm_miss": "no signed child view provenance next to /srv/opentallas-scratch2/claude/S81-COL-REP/armWP/ot_s81_bfwing__t1/macros/ot_v41_bf_col3_c_tt.lib"
+     }
+    ],
+    "instantiated_masters": [
+     "ot_v41_bf16_half",
+     "ot_v41_bf_col3_c"
+    ],
+    "status": "UNEXPANDED_CHILD_ETM",
+    "verdict": "NOT RUN",
+    "expanded_child_flop_pairs": "NOT RUN",
+    "library_receipt": "/srv/opentallas-scratch2/claude/S81-COL-REP/armWP/ot_s81_bfwing__t1/signoff/tt/libraries.json",
+    "signed_child_etm_rule": "COORD 11-02 19:2x (d) + 11-06 05:2x: child endpoints via the SIGNED child ETM (libs byte-equal to its signed export, routed LEC EQ) at its own signed tag",
+    "signed_child_etm_misses": [
+     "ot_v41_bf16_half: no signed child view provenance next to /srv/opentallas-scratch2/claude/S81-COL-REP/armWP/ot_s81_bfwing__t1/macros/ot_v41_bf16_half_tt.lib",
+     "ot_v41_bf_col3_c: no signed child view provenance next to /srv/opentallas-scratch2/claude/S81-COL-REP/armWP/ot_s81_bfwing__t1/macros/ot_v41_bf_col3_c_tt.lib"
+    ]
+   }
+  },
+  "ff": {
+   "done": true,
+   "design": "ot_s81_bfwing__t1",
+   "cells": 42777.0,
+   "parasitics": "spef",
+   "clocks": [
+    "clk",
+    "vclk"
+   ],
+   "vclks": [
+    "vclk"
+   ],
+   "periods": {
+    "clk": 833.0,
+    "vclk": 833.0
+   },
+   "generated_clocks": [],
+   "clock_ports": [
+    "clk",
+    "clk_c0",
+    "clk_c1",
+    "clk_c2",
+    "clk_t1"
+   ],
+   "inputs": [
+    "a_ctr",
+    "arst_n",
+    "i1_bf",
+    "i1_bk",
+    "i1_t",
+    "i1_v",
+    "i2x_e0",
+    "i2x_e1",
+    "i2x_q0",
+    "i2x_q1",
+    "issue",
+    "rst_n_pin",
+    "so_idx",
+    "so_n",
+    "so_row",
+    "ze_d"
+   ],
+   "outputs": [
+    "perr",
+    "pnseg",
+    "ppos",
+    "prow",
+    "pseg",
+    "pv",
+    "pval",
+    "qy_bkf"
+   ],
+   "overlay": "applied vclk in_min -40 out_min 73",
+   "ff_vclk_reference": "applied mode pin_flop_mean clock vclk latency_ps -131.359799 samples 1 missing 0 clocks 1 forwarded_excluded 0",
+   "sdc_wns_max": 390.39,
+   "sdc_wns_min": 11.01,
+   "sdc_tns_max": 0.0,
+   "sdc_tns_min": 0.0,
+   "sdc_nviol_max": 0.0,
+   "sdc_nviol_min": 0.0,
+   "std_wns_max": 193.46,
+   "std_wns_min": -309.08,
+   "std_tns_max": 0.0,
+   "std_tns_min": -214319.95,
+   "std_nviol_max": 0.0,
+   "std_nviol_min": 777.0,
+   "std_min_start": {
+    "port": 777.0,
+    "other": 0.0,
+    "reg": 0.0,
+    "trunc": 0.0,
+    "err": 0.0,
+    "ports": [
+     "a_ctr",
+     "i1_bf",
+     "i1_bk",
+     "i1_t",
+     "i1_v",
+     "i2x_e0",
+     "i2x_e1",
+     "i2x_q0",
+     "i2x_q1",
+     "issue",
+     "rst_n_pin",
+     "so_idx",
+     "so_n",
+     "so_row",
+     "ze_d"
+    ],
+    "oport": 0.0,
+    "oports": [],
+    "nonport_n": 0.0,
+    "nonport_wns": 0.0,
+    "core_n": 0.0,
+    "core_wns": 0.0
+   },
+   "slew_viol": 0.0,
+   "cap_viol": 0.0,
+   "fanout_max": 1.0,
+   "fanout_worst_net": "net1",
+   "fanout_viol": 0.0,
+   "check_setup": {
+    "unconstrained": 0,
+    "unclocked": 0,
+    "loops": 0,
+    "multiple_clock": 0,
+    "generated": 0
+   },
+   "ck_errors": 0.0,
+   "pg_terms": 85554.0,
+   "pg_open": 0.0,
+   "pg_first_open": null,
+   "insertion_all": {
+    "n": 3,
+    "min": -131.36,
+    "mean": -67.65,
+    "max": -35.79,
+    "spread": 95.57
+   },
+   "insertion_pinflops": {
+    "n": 1,
+    "min": -131.36,
+    "mean": -131.36,
+    "max": -131.36,
+    "spread": 0.0
+   },
+   "port_pinflops": {
+    "clk_c2": {
+     "n": 1,
+     "min": -204.36,
+     "max": -131.36,
+     "in": {
+      "n": 1,
+      "min": -204.36,
+      "max": -131.36
+     },
+     "out": {
+      "n": 1,
+      "min": -204.36,
+      "max": -131.36
+     }
+    }
+   },
+   "pair_skew": {
+    "done": true,
+    "checks": {
+     "max": {
+      "n": 4.0,
+      "worst_abs_ps": 168.57,
+      "bounded": false,
+      "worst_signed_ps": -168.57,
+      "worst_launch": "u_bound.u_hb",
+      "worst_capture": "u_bound.u_c",
+      "worst_crpr_ps": -0.0,
+      "p99_raw_ps": 168.57,
+      "searched": 1.0,
+      "nopath": 0.0,
+      "verify_ps": 0.0
+     },
+     "min": {
+      "n": 4.0,
+      "worst_abs_ps": 168.57,
+      "bounded": false,
+      "worst_signed_ps": 168.57,
+      "worst_launch": "u_bound.u_c",
+      "worst_capture": "u_bound.u_hb",
+      "worst_crpr_ps": -0.0,
+      "p99_raw_ps": 168.57,
+      "searched": 1.0,
+      "nopath": 0.0,
+      "verify_ps": 0.0
+     }
+    },
+    "counts": {
+     "regs": 3.0,
+     "no_clock_arrival": 0.0,
+     "data_pins": 1398.0,
+     "pairs": 4.0,
+     "inter_clock": 0.0
+    },
+    "method": "tag",
+    "seconds": 2.0,
+    "measurement": "every same-clock register pair with a timing fan-in relation (exhaustive); worst damage CPPR-credited from the pair's own path end (exact unless bounded); p99 uncredited",
+    "tsv": "pair_skew.tsv"
+   },
+   "clock_endpoint_masters": [
+    "ot_v41_bf16_half",
+    "ot_v41_bf_col3_c"
+   ],
+   "clock_endpoint_mapping_errors": 0.0,
+   "ocv5_wns_max": 169.81,
+   "ocv5_wns_min": -310.18,
+   "unc_policy": {
+    "policy": "nominal",
+    "setup_ps": 0.0,
+    "hold_ps": 25.0,
+    "errors": 0.0
+   },
+   "corner": "ff",
+   "rc": 0,
+   "macro_libs": [
+    "/srv/opentallas-scratch2/claude/S81-COL-REP/armWP/ot_s81_bfwing__t1/macros/ot_v41_bf16_half_ff.lib",
+    "/srv/opentallas-scratch2/claude/S81-COL-REP/armWP/ot_s81_bfwing__t1/macros/ot_v41_bf_col3_c_ff.lib"
+   ],
+   "macro_missing": [],
+   "clock_pin_cap": "kit-nominal-r708",
+   "errors": [],
+   "clock_endpoint_coverage": {
+    "schema": "opentallas.clock_endpoint_coverage.v1",
+    "raw_pair_basis": "visible_clock_pins",
+    "models": [
+     {
+      "master": "ot_v41_bf16_half",
+      "liberty": "/srv/opentallas-scratch2/claude/S81-COL-REP/armWP/ot_s81_bfwing__t1/macros/ot_v41_bf16_half_ff.lib",
+      "liberty_sha256": "02d64b87161fe40e1841bb40d26ae8300821e81fc394a0c77c86610fbfa118b0",
+      "marker": "is_macro_cell + nonzero clock_tree_path",
+      "clock_tree_path_values": {
+       "min_clock_tree_path": [
+        209.83929,
+        216.81435
+       ],
+       "max_clock_tree_path": [
+        268.93805,
+        279.89017
+       ]
+      },
+      "liberty_time_unit": "1ps",
+      "consumed_liberty": "/work/macros/ot_v41_bf16_half_ff.lib",
+      "signed_child_etm_miss": "no signed child view provenance next to /srv/opentallas-scratch2/claude/S81-COL-REP/armWP/ot_s81_bfwing__t1/macros/ot_v41_bf16_half_ff.lib"
+     },
+     {
+      "master": "ot_v41_bf_col3_c",
+      "liberty": "/srv/opentallas-scratch2/claude/S81-COL-REP/armWP/ot_s81_bfwing__t1/macros/ot_v41_bf_col3_c_ff.lib",
+      "liberty_sha256": "710875884c49ba19c4144f0c2af0582db4928b497fc97d11f824526d0d61fabb",
+      "marker": "is_macro_cell + nonzero clock_tree_path",
+      "clock_tree_path_values": {
+       "min_clock_tree_path": [
+        296.65158,
+        309.19699
+       ],
+       "max_clock_tree_path": [
+        358.62573,
+        374.54306
+       ]
+      },
+      "liberty_time_unit": "1ps",
+      "consumed_liberty": "/work/macros/ot_v41_bf_col3_c_ff.lib",
+      "signed_child_etm_miss": "no signed child view provenance next to /srv/opentallas-scratch2/claude/S81-COL-REP/armWP/ot_s81_bfwing__t1/macros/ot_v41_bf_col3_c_ff.lib"
+     }
+    ],
+    "instantiated_masters": [
+     "ot_v41_bf16_half",
+     "ot_v41_bf_col3_c"
+    ],
+    "status": "UNEXPANDED_CHILD_ETM",
+    "verdict": "NOT RUN",
+    "expanded_child_flop_pairs": "NOT RUN",
+    "library_receipt": "/srv/opentallas-scratch2/claude/S81-COL-REP/armWP/ot_s81_bfwing__t1/signoff/ff/libraries.json",
+    "signed_child_etm_rule": "COORD 11-02 19:2x (d) + 11-06 05:2x: child endpoints via the SIGNED child ETM (libs byte-equal to its signed export, routed LEC EQ) at its own signed tag",
+    "signed_child_etm_misses": [
+     "ot_v41_bf16_half: no signed child view provenance next to /srv/opentallas-scratch2/claude/S81-COL-REP/armWP/ot_s81_bfwing__t1/macros/ot_v41_bf16_half_ff.lib",
+     "ot_v41_bf_col3_c: no signed child view provenance next to /srv/opentallas-scratch2/claude/S81-COL-REP/armWP/ot_s81_bfwing__t1/macros/ot_v41_bf_col3_c_ff.lib"
+    ]
+   }
+  }
+ },
+ "view_libs": {
+  "tt": "/srv/opentallas-scratch2/claude/S81-COL-REP/armWP/ot_s81_bfwing__t1/signoff/ot_s81_bfwing__t1_tt.lib",
+  "ff": "/srv/opentallas-scratch2/claude/S81-COL-REP/armWP/ot_s81_bfwing__t1/signoff/ot_s81_bfwing__t1_ff.lib"
+ },
+ "sdc_lint": {
+  "verdict": "PASS",
+  "mode": "kit sdc_lint.json",
+  "errors": [],
+  "n_errors": 0,
+  "sdc": "/srv/opentallas-scratch2/claude/S81-COL-REP/armWP/ot_s81_bfwing__t1/constraint.sdc",
+  "sdc_source": "kit"
+ },
+ "face_guard": {
+  "verdict": "FAIL",
+  "top": "ot_s81_bfwing__t1",
+  "checked": 841,
+  "ok": 0,
+  "fail_counts": {
+   "unregistered": 841
+  },
+  "fails": {
+   "unregistered": [
+    "rst_n_pin[0]: loads ot_v41_bf_col3_c u_bound.u_c",
+    "ze_d[0]: loads ot_v41_bf_col3_c u_bound.u_c",
+    "issue[0]: loads ot_v41_bf_col3_c u_bound.u_c",
+    "a_ctr[13]: loads ot_v41_bf_col3_c u_bound.u_c",
+    "a_ctr[12]: loads ot_v41_bf_col3_c u_bound.u_c"
+   ]
+  },
+  "dead_declared": [],
+  "netlist": "/srv/opentallas-scratch2/claude/S81-COL-REP/armWP/ot_s81_bfwing__t1/run/results/asap7/dp_ot_s81_bfwing__t1/base/1_2_yosys.v",
+  "pins": "/srv/opentallas-scratch2/claude/S81-COL-REP/armWP/ot_s81_bfwing__t1/pins.json",
+  "boundary_context": null,
+  "one_station_ft_slots": []
+ },
+ "route": {
+  "drc": 1,
+  "antenna_nets": 0,
+  "drc_source": "5_2_route.json",
+  "antenna_source": "5_2_route.json"
+ },
+ "latch_swap": {
+  "verdict": "PASS",
+  "synth": {
+   "latch": 0,
+   "swap_flop": 0
+  },
+  "final": {
+   "latch": 0,
+   "swap_flop": 0
+  },
+  "synth_netlist": "1_2_yosys.v",
+  "final_netlist": "6_final.v",
+  "reason": null
+ },
+ "pg_connectivity": {
+  "schema": "opentallas.pg_connectivity.v1",
+  "verdict": "PASS",
+  "reason": null,
+  "tcl_verdict": "PASS",
+  "tcl_reasons": [],
+  "errors": [],
+  "rc": 0,
+  "nets": {
+   "VDD": {
+    "type": "POWER",
+    "sshapes": 29407,
+    "bterms": 1,
+    "iterms": 42777,
+    "psm": {
+     "mode": "bterm",
+     "rc": 0,
+     "msg": "1"
+    }
+   },
+   "VSS": {
+    "type": "GROUND",
+    "sshapes": 30082,
+    "bterms": 1,
+    "iterms": 42777,
+    "psm": {
+     "mode": "bterm",
+     "rc": 0,
+     "msg": "1"
+    }
+   }
+  },
+  "instances": 42777,
+  "macros": 3,
+  "macros_without_supply_pin": 0,
+  "open_macro_supply_iterms": 0,
+  "open_stdcell_supply_iterms": 0,
+  "open_by_master": {},
+  "unconnected_instances": [],
+  "unconnected_instance_messages": 0,
+  "unconnected_nodes": [],
+  "unconnected_node_messages": 0,
+  "odb": "/srv/opentallas-scratch2/claude/S81-COL-REP/armWP/ot_s81_bfwing__t1/run/results/asap7/dp_ot_s81_bfwing__t1/base/6_final.odb",
+  "image": "openroad/orfs:asap7lock",
+  "odb_sha256": "40487db4efc6f81f505721eb85f6d0783cd1e16deaeaf948e717038bd743e501",
+  "log": "/srv/opentallas-scratch2/claude/S81-COL-REP/armWP/ot_s81_bfwing__t1/signoff/pg_connectivity/pg_check.log",
+  "wall_s": 17.4
+ },
+ "checks": {
+  "setup_tt": {
+   "verdict": "PASS",
+   "wns_ps": 49.01,
+   "tns_ps": 0.0,
+   "violators": 0.0,
+   "sdc_wns_ps": 301.63,
+   "vclk_reference": "applied mode pin_flop_mean clock vclk latency_ps -184.514557 samples 1 missing 0 clocks 1 forwarded_excluded 0",
+   "reason": null
+  },
+  "hold_ff": {
+   "verdict": "PASS",
+   "wns_ps": -309.08,
+   "tns_ps": -214319.95,
+   "violators": 777.0,
+   "sdc_wns_ps": 11.01,
+   "overlay": "applied vclk in_min -40 out_min 73",
+   "ff_vclk_reference": "applied mode pin_flop_mean clock vclk latency_ps -131.359799 samples 1 missing 0 clocks 1 forwarded_excluded 0",
+   "reason": null,
+   "local_raw_verdict": "FAIL",
+   "port_only_needs_parent": true,
+   "port_start_ports": [
+    "a_ctr",
+    "i1_bf",
+    "i1_bk",
+    "i1_t",
+    "i1_v",
+    "i2x_e0",
+    "i2x_e1",
+    "i2x_q0",
+    "i2x_q1",
+    "issue",
+    "rst_n_pin",
+    "so_idx",
+    "so_n",
+    "so_row",
+    "ze_d"
+   ]
+  },
+  "drv": {
+   "verdict": "PASS",
+   "by_corner": {
+    "tt": {
+     "slew": 0.0,
+     "cap": 0.0
+    },
+    "ff": {
+     "slew": 0.0,
+     "cap": 0.0
+    }
+   },
+   "failing": {}
+  },
+  "fanout": {
+   "verdict": "PASS",
+   "limit": 64,
+   "violators": {
+    "tt": 0.0,
+    "ff": 0.0
+   },
+   "max_fanout": 1.0,
+   "worst_net": "net1"
+  },
+  "unconstrained": {
+   "verdict": "PASS",
+   "counts": {
+    "unconstrained": 0,
+    "unclocked": 0,
+    "loops": 0,
+    "multiple_clock": 0,
+    "generated": 0
+   }
+  },
+  "clock": {
+   "verdict": "NOT RUN",
+   "endpoint_model_coverage": {
+    "tt": {
+     "schema": "opentallas.clock_endpoint_coverage.v1",
+     "raw_pair_basis": "visible_clock_pins",
+     "models": [
+      {
+       "master": "ot_v41_bf16_half",
+       "liberty": "/srv/opentallas-scratch2/claude/S81-COL-REP/armWP/ot_s81_bfwing__t1/macros/ot_v41_bf16_half_tt.lib",
+       "liberty_sha256": "d6b954efce90dfc4ffcd427210cffbf90e6a2d61df1c1bd9cc8c347a7a4d1aca",
+       "marker": "is_macro_cell + nonzero clock_tree_path",
+       "clock_tree_path_values": {
+        "min_clock_tree_path": [
+         266.92538,
+         279.96005
+        ],
+        "max_clock_tree_path": [
+         336.18735,
+         352.61118
+        ]
+       },
+       "liberty_time_unit": "1ps",
+       "consumed_liberty": "/work/macros/ot_v41_bf16_half_tt.lib",
+       "signed_child_etm_miss": "no signed child view provenance next to /srv/opentallas-scratch2/claude/S81-COL-REP/armWP/ot_s81_bfwing__t1/macros/ot_v41_bf16_half_tt.lib"
+      },
+      {
+       "master": "ot_v41_bf_col3_c",
+       "liberty": "/srv/opentallas-scratch2/claude/S81-COL-REP/armWP/ot_s81_bfwing__t1/macros/ot_v41_bf_col3_c_tt.lib",
+       "liberty_sha256": "672c90e579907a38252e201821c7324c3dd035c5e530fd2bec834a2082475620",
+       "marker": "is_macro_cell + nonzero clock_tree_path",
+       "clock_tree_path_values": {
+        "min_clock_tree_path": [
+         375.70486,
+         397.64581
+        ],
+        "max_clock_tree_path": [
+         475.56259,
+         496.33041
+        ]
+       },
+       "liberty_time_unit": "1ps",
+       "consumed_liberty": "/work/macros/ot_v41_bf_col3_c_tt.lib",
+       "signed_child_etm_miss": "no signed child view provenance next to /srv/opentallas-scratch2/claude/S81-COL-REP/armWP/ot_s81_bfwing__t1/macros/ot_v41_bf_col3_c_tt.lib"
+      }
+     ],
+     "instantiated_masters": [
+      "ot_v41_bf16_half",
+      "ot_v41_bf_col3_c"
+     ],
+     "status": "UNEXPANDED_CHILD_ETM",
+     "verdict": "NOT RUN",
+     "expanded_child_flop_pairs": "NOT RUN",
+     "library_receipt": "/srv/opentallas-scratch2/claude/S81-COL-REP/armWP/ot_s81_bfwing__t1/signoff/tt/libraries.json",
+     "signed_child_etm_rule": "COORD 11-02 19:2x (d) + 11-06 05:2x: child endpoints via the SIGNED child ETM (libs byte-equal to its signed export, routed LEC EQ) at its own signed tag",
+     "signed_child_etm_misses": [
+      "ot_v41_bf16_half: no signed child view provenance next to /srv/opentallas-scratch2/claude/S81-COL-REP/armWP/ot_s81_bfwing__t1/macros/ot_v41_bf16_half_tt.lib",
+      "ot_v41_bf_col3_c: no signed child view provenance next to /srv/opentallas-scratch2/claude/S81-COL-REP/armWP/ot_s81_bfwing__t1/macros/ot_v41_bf_col3_c_tt.lib"
+     ]
+    },
+    "ff": {
+     "schema": "opentallas.clock_endpoint_coverage.v1",
+     "raw_pair_basis": "visible_clock_pins",
+     "models": [
+      {
+       "master": "ot_v41_bf16_half",
+       "liberty": "/srv/opentallas-scratch2/claude/S81-COL-REP/armWP/ot_s81_bfwing__t1/macros/ot_v41_bf16_half_ff.lib",
+       "liberty_sha256": "02d64b87161fe40e1841bb40d26ae8300821e81fc394a0c77c86610fbfa118b0",
+       "marker": "is_macro_cell + nonzero clock_tree_path",
+       "clock_tree_path_values": {
+        "min_clock_tree_path": [
+         209.83929,
+         216.81435
+        ],
+        "max_clock_tree_path": [
+         268.93805,
+         279.89017
+        ]
+       },
+       "liberty_time_unit": "1ps",
+       "consumed_liberty": "/work/macros/ot_v41_bf16_half_ff.lib",
+       "signed_child_etm_miss": "no signed child view provenance next to /srv/opentallas-scratch2/claude/S81-COL-REP/armWP/ot_s81_bfwing__t1/macros/ot_v41_bf16_half_ff.lib"
+      },
+      {
+       "master": "ot_v41_bf_col3_c",
+       "liberty": "/srv/opentallas-scratch2/claude/S81-COL-REP/armWP/ot_s81_bfwing__t1/macros/ot_v41_bf_col3_c_ff.lib",
+       "liberty_sha256": "710875884c49ba19c4144f0c2af0582db4928b497fc97d11f824526d0d61fabb",
+       "marker": "is_macro_cell + nonzero clock_tree_path",
+       "clock_tree_path_values": {
+        "min_clock_tree_path": [
+         296.65158,
+         309.19699
+        ],
+        "max_clock_tree_path": [
+         358.62573,
+         374.54306
+        ]
+       },
+       "liberty_time_unit": "1ps",
+       "consumed_liberty": "/work/macros/ot_v41_bf_col3_c_ff.lib",
+       "signed_child_etm_miss": "no signed child view provenance next to /srv/opentallas-scratch2/claude/S81-COL-REP/armWP/ot_s81_bfwing__t1/macros/ot_v41_bf_col3_c_ff.lib"
+      }
+     ],
+     "instantiated_masters": [
+      "ot_v41_bf16_half",
+      "ot_v41_bf_col3_c"
+     ],
+     "status": "UNEXPANDED_CHILD_ETM",
+     "verdict": "NOT RUN",
+     "expanded_child_flop_pairs": "NOT RUN",
+     "library_receipt": "/srv/opentallas-scratch2/claude/S81-COL-REP/armWP/ot_s81_bfwing__t1/signoff/ff/libraries.json",
+     "signed_child_etm_rule": "COORD 11-02 19:2x (d) + 11-06 05:2x: child endpoints via the SIGNED child ETM (libs byte-equal to its signed export, routed LEC EQ) at its own signed tag",
+     "signed_child_etm_misses": [
+      "ot_v41_bf16_half: no signed child view provenance next to /srv/opentallas-scratch2/claude/S81-COL-REP/armWP/ot_s81_bfwing__t1/macros/ot_v41_bf16_half_ff.lib",
+      "ot_v41_bf_col3_c: no signed child view provenance next to /srv/opentallas-scratch2/claude/S81-COL-REP/armWP/ot_s81_bfwing__t1/macros/ot_v41_bf_col3_c_ff.lib"
+     ]
+    }
+   },
+   "raw_clock_verdict": "PASS",
+   "raw_pair_basis": "visible_clock_pins",
+   "pair_skew_max_ps": 80.0,
+   "spread_info_only": true,
+   "pair_skew_info_only": true,
+   "pair_skew_info": [
+    "TT setup related pair skew 204.4 ps > 80 (u_bound.u_hb -> u_bound.u_c)",
+    "TT hold related pair skew 204.4 ps > 80 (u_bound.u_c -> u_bound.u_hb)",
+    "FF setup related pair skew 168.6 ps > 80 (u_bound.u_hb -> u_bound.u_c)",
+    "FF hold related pair skew 168.6 ps > 80 (u_bound.u_c -> u_bound.u_hb)"
+   ],
+   "by_corner": {
+    "tt": {
+     "pinflops": {
+      "n": 1,
+      "min": -184.51,
+      "mean": -184.51,
+      "max": -184.51,
+      "spread": 0.0
+     },
+     "all": {
+      "n": 3,
+      "min": -184.51,
+      "mean": -96.91,
+      "max": -53.11,
+      "spread": 131.4
+     },
+     "ck_errors": 0.0,
+     "pair_skew": {
+      "done": true,
+      "checks": {
+       "max": {
+        "n": 4.0,
+        "worst_abs_ps": 204.41,
+        "bounded": false,
+        "worst_signed_ps": -204.41,
+        "worst_launch": "u_bound.u_hb",
+        "worst_capture": "u_bound.u_c",
+        "worst_crpr_ps": 0.0,
+        "p99_raw_ps": 204.41,
+        "searched": 1.0,
+        "nopath": 0.0,
+        "verify_ps": 0.0
+       },
+       "min": {
+        "n": 4.0,
+        "worst_abs_ps": 204.41,
+        "bounded": false,
+        "worst_signed_ps": 204.41,
+        "worst_launch": "u_bound.u_c",
+        "worst_capture": "u_bound.u_hb",
+        "worst_crpr_ps": -0.0,
+        "p99_raw_ps": 204.41,
+        "searched": 1.0,
+        "nopath": 0.0,
+        "verify_ps": 0.0
+       }
+      },
+      "counts": {
+       "regs": 3.0,
+       "no_clock_arrival": 0.0,
+       "data_pins": 1398.0,
+       "pairs": 4.0,
+       "inter_clock": 0.0
+      },
+      "method": "tag",
+      "seconds": 1.0,
+      "measurement": "every same-clock register pair with a timing fan-in relation (exhaustive); worst damage CPPR-credited from the pair's own path end (exact unless bounded); p99 uncredited",
+      "tsv": "pair_skew.tsv"
+     }
+    },
+    "ff": {
+     "pinflops": {
+      "n": 1,
+      "min": -131.36,
+      "mean": -131.36,
+      "max": -131.36,
+      "spread": 0.0
+     },
+     "all": {
+      "n": 3,
+      "min": -131.36,
+      "mean": -67.65,
+      "max": -35.79,
+      "spread": 95.57
+     },
+     "ck_errors": 0.0,
+     "pair_skew": {
+      "done": true,
+      "checks": {
+       "max": {
+        "n": 4.0,
+        "worst_abs_ps": 168.57,
+        "bounded": false,
+        "worst_signed_ps": -168.57,
+        "worst_launch": "u_bound.u_hb",
+        "worst_capture": "u_bound.u_c",
+        "worst_crpr_ps": -0.0,
+        "p99_raw_ps": 168.57,
+        "searched": 1.0,
+        "nopath": 0.0,
+        "verify_ps": 0.0
+       },
+       "min": {
+        "n": 4.0,
+        "worst_abs_ps": 168.57,
+        "bounded": false,
+        "worst_signed_ps": 168.57,
+        "worst_launch": "u_bound.u_c",
+        "worst_capture": "u_bound.u_hb",
+        "worst_crpr_ps": -0.0,
+        "p99_raw_ps": 168.57,
+        "searched": 1.0,
+        "nopath": 0.0,
+        "verify_ps": 0.0
+       }
+      },
+      "counts": {
+       "regs": 3.0,
+       "no_clock_arrival": 0.0,
+       "data_pins": 1398.0,
+       "pairs": 4.0,
+       "inter_clock": 0.0
+      },
+      "method": "tag",
+      "seconds": 2.0,
+      "measurement": "every same-clock register pair with a timing fan-in relation (exhaustive); worst damage CPPR-credited from the pair's own path end (exact unless bounded); p99 uncredited",
+      "tsv": "pair_skew.tsv"
+     }
+    }
+   },
+   "problems": [
+    "TT: expanded child-flop pair coverage NOT RUN (UNEXPANDED_CHILD_ETM)",
+    "FF: expanded child-flop pair coverage NOT RUN (UNEXPANDED_CHILD_ETM)"
+   ],
+   "insertion_band_info": [
+    "TT pin-flop insertion -184.5 ps not within bound 250 +- 40",
+    "FF pin-flop insertion -131.4 ps not within bound 202.5 +- 40"
+   ],
+   "insertion_target_ps": 250.0,
+   "insertion_bound": {
+    "tt": 250.0,
+    "ff": 202.5,
+    "tol": 40.0,
+    "source": "/srv/opentallas-scratch2/claude/S81-COL-REP/armWP/ot_s81_bfwing__t1/sdc_lint.json"
+   }
+  },
+  "sdc_lint": {
+   "verdict": "PASS",
+   "mode": "kit sdc_lint.json",
+   "errors": [],
+   "n_errors": 0,
+   "sdc": "/srv/opentallas-scratch2/claude/S81-COL-REP/armWP/ot_s81_bfwing__t1/constraint.sdc",
+   "sdc_source": "kit"
+  },
+  "face_guard": {
+   "verdict": "FAIL",
+   "top": "ot_s81_bfwing__t1",
+   "checked": 841,
+   "ok": 0,
+   "fail_counts": {
+    "unregistered": 841
+   },
+   "fails": {
+    "unregistered": [
+     "rst_n_pin[0]: loads ot_v41_bf_col3_c u_bound.u_c",
+     "ze_d[0]: loads ot_v41_bf_col3_c u_bound.u_c",
+     "issue[0]: loads ot_v41_bf_col3_c u_bound.u_c",
+     "a_ctr[13]: loads ot_v41_bf_col3_c u_bound.u_c",
+     "a_ctr[12]: loads ot_v41_bf_col3_c u_bound.u_c"
+    ]
+   },
+   "dead_declared": [],
+   "netlist": "/srv/opentallas-scratch2/claude/S81-COL-REP/armWP/ot_s81_bfwing__t1/run/results/asap7/dp_ot_s81_bfwing__t1/base/1_2_yosys.v",
+   "pins": "/srv/opentallas-scratch2/claude/S81-COL-REP/armWP/ot_s81_bfwing__t1/pins.json",
+   "boundary_context": null,
+   "one_station_ft_slots": []
+  },
+  "drc": {
+   "verdict": "FAIL",
+   "count": 1,
+   "source": "5_2_route.json"
+  },
+  "antenna": {
+   "verdict": "PASS",
+   "count": 0,
+   "source": "5_2_route.json"
+  },
+  "merged_gds_drc": {
+   "verdict": "NOT RUN",
+   "problems": [
+    "verdict crashed: RuntimeError('same-pin witness failed (OT_MDRC_NET_WITNESS=0 turns it off): {\\n \"error\": \"RuntimeError(\\'SHORT markers present but no core ODB for ot_v41_bf_col3_c: the same-pin witness cannot run. Make <core>.gds.json db an existing .odb, or file the signed core ODB as <core-GDS pack>/odb/<master>__<db_sha256[:12]>.odb (core_gds_pack.py odb), or set OT_MDRC_CORE_ODB_MAP\\')\",\\n \"traceback\": \"Traceback (most recent call last):\\\\n  File \\\\\"/work/merged_gds_drc.py\\\\\", line 496, in _net_witness\\\\n    raise RuntimeError(\\\\\"SHORT markers present but no core ODB for %s: the same-pin witness cannot run. Make <core>.gds.json db an existing .odb, \\\\\"\\\\nRuntimeError: SHORT markers present ')"
+   ],
+   "new_hardcore": null,
+   "new_parent": null,
+   "new_unchecked": null,
+   "gated": [
+    "ot_v41_bf_col3_c.lef"
+   ],
+   "source": "/srv/opentallas-scratch2/claude/S81-COL-REP/armWP/ot_s81_bfwing__t1/merged_gds_drc/verdict.json"
+  },
+  "pg": {
+   "verdict": "PASS",
+   "open_terms": 0,
+   "pg_terms": 85554,
+   "first": null
+  },
+  "pg_connectivity": {
+   "verdict": "PASS",
+   "schema": "opentallas.pg_connectivity.v1",
+   "reason": null,
+   "tcl_verdict": "PASS",
+   "tcl_reasons": [],
+   "errors": [],
+   "rc": 0,
+   "nets": {
+    "VDD": {
+     "type": "POWER",
+     "sshapes": 29407,
+     "bterms": 1,
+     "iterms": 42777,
+     "psm": {
+      "mode": "bterm",
+      "rc": 0,
+      "msg": "1"
+     }
+    },
+    "VSS": {
+     "type": "GROUND",
+     "sshapes": 30082,
+     "bterms": 1,
+     "iterms": 42777,
+     "psm": {
+      "mode": "bterm",
+      "rc": 0,
+      "msg": "1"
+     }
+    }
+   },
+   "instances": 42777,
+   "macros": 3,
+   "macros_without_supply_pin": 0,
+   "open_macro_supply_iterms": 0,
+   "open_stdcell_supply_iterms": 0,
+   "open_by_master": {},
+   "unconnected_instances": [],
+   "unconnected_instance_messages": 0,
+   "unconnected_nodes": [],
+   "unconnected_node_messages": 0,
+   "odb": "/srv/opentallas-scratch2/claude/S81-COL-REP/armWP/ot_s81_bfwing__t1/run/results/asap7/dp_ot_s81_bfwing__t1/base/6_final.odb",
+   "image": "openroad/orfs:asap7lock",
+   "odb_sha256": "40487db4efc6f81f505721eb85f6d0783cd1e16deaeaf948e717038bd743e501",
+   "log": "/srv/opentallas-scratch2/claude/S81-COL-REP/armWP/ot_s81_bfwing__t1/signoff/pg_connectivity/pg_check.log",
+   "wall_s": 17.4
+  },
+  "netlist_alias": {
+   "verdict": "PASS",
+   "problems": 0,
+   "first": [],
+   "netlist": "/srv/opentallas-scratch2/claude/S81-COL-REP/armWP/ot_s81_bfwing__t1/run/results/asap7/dp_ot_s81_bfwing__t1/base/6_final.v",
+   "modules": 1,
+   "assigns": 0,
+   "buffers": 1505
+  },
+  "fwd_pads": {
+   "verdict": "PASS",
+   "limit": 10,
+   "max_pads": 0,
+   "ports": {},
+   "failing": [],
+   "note": "no fclk_out port"
+  },
+  "latch_swap": {
+   "verdict": "PASS",
+   "synth": {
+    "latch": 0,
+    "swap_flop": 0
+   },
+   "final": {
+    "latch": 0,
+    "swap_flop": 0
+   },
+   "synth_netlist": "1_2_yosys.v",
+   "final_netlist": "6_final.v",
+   "reason": null
+  },
+  "timing_modes": {
+   "verdict": "PASS",
+   "applicable": true,
+   "step": "signoff",
+   "tt": 250.0,
+   "ff": 202.5,
+   "mm": false
+  },
+  "io_hold_parent": {
+   "verdict": "NOT RUN",
+   "required": true,
+   "problems": [
+    "matching real-parent PASS receipt missing"
+   ]
+  }
+ },
+ "reasons": [
+  "drc: FAIL 1",
+  "merged_gds_drc: NOT RUN (exact-abstract view bound; real-GDS DRC of the routed block)"
+ ],
+ "verdict": "NOT SIGNED",
+ "io_hold": {
+  "mode": "sender_min",
+  "die": "s81",
+  "receiver_type": "ot_s81_bfwing__t1",
+  "input_ports": [
+   "a_ctr",
+   "i1_bf",
+   "i1_bk",
+   "i1_t",
+   "i1_v",
+   "i2x_e0",
+   "i2x_e1",
+   "i2x_q0",
+   "i2x_q1",
+   "issue",
+   "rst_n_pin",
+   "so_idx",
+   "so_n",
+   "so_row",
+   "ze_d"
+  ],
+  "plan_sha256": null,
+  "requirement": "real parent FF hold and TT/FF related-pair CPPR",
+  "provisional_views_allowed": true,
+  "basis": "ff_hold_port_start_only",
+  "port_start_hold_ports": [
+   "a_ctr",
+   "i1_bf",
+   "i1_bk",
+   "i1_t",
+   "i1_v",
+   "i2x_e0",
+   "i2x_e1",
+   "i2x_q0",
+   "i2x_q1",
+   "issue",
+   "rst_n_pin",
+   "so_idx",
+   "so_n",
+   "so_row",
+   "ze_d"
+  ]
+ },
+ "local_verdict": "NOT SIGNED",
+ "parent_qualification": {
+  "status": "NEEDS_PARENT",
+  "problems": [
+   "matching real-parent PASS receipt missing"
+  ],
+  "provisional_views_allowed": true,
+  "release_qualified": false
+ },
+ "release_qualified": false,
+ "legacy_verdict": "NOT SIGNED",
+ "legacy_reasons": [
+  "clock: NOT RUN TT: expanded child-flop pair coverage NOT RUN (UNEXPANDED_CHILD_ETM); FF: expanded child-flop pair coverage NOT RUN (UNEXPANDED_CHILD_ETM)",
+  "face_guard: FAIL {'unregistered': 841}",
+  "drc: FAIL 1 (5_2_route.json)",
+  "merged_gds_drc: NOT RUN",
+  "io_hold_parent: NEEDS_PARENT; matching real-parent PASS receipt missing"
+ ],
+ "advisories": [
+  "clock: NOT RUN",
+  "face_guard: FAIL",
+  "io_hold_parent: NOT RUN",
+  "merged_gds_drc: NOT RUN",
+  "hold_ff: boundary hold -309.08 ps (io_hold_parent, die STA; advisory)"
+ ],
+ "profile": "minimal",
+ "profile_gates": {
+  "drc": "FAIL",
+  "setup_tt": "PASS",
+  "hold_ff": "PASS",
+  "fwd_pads": "PASS"
+ },
+ "internal_hold": {
+  "schema": "opentallas.internal_ff_hold.v1",
+  "complete": true,
+  "wns_ps": 0.0,
+  "violators": 0,
+  "source": "corners.ff.std_min_start.core_wns (complete internal census)",
+  "reason": null
+ },
+ "achieved_period_ps": 833.0,
+ "setup_within_tolerance": false,
+ "die_period_ps": 833.0,
+ "profile_rule": "R-MINIMAL + R-PERIOD (OWNER 2026-11-13)",
+ "insertion_band": {
+  "schema": "opentallas.insertion_band.v1",
+  "verdict": "ADVISORY",
+  "outside": [
+   "ff",
+   "tt",
+   "grt_ff"
+  ],
+  "corners": {
+   "tt": {
+    "mean_ps": -184.49,
+    "min_ps": -184.49,
+    "max_ps": -184.49,
+    "n": 1,
+    "bound_ps": 250.0,
+    "tol_ps": 20.0,
+    "window_ps": [
+     230.0,
+     270.0
+    ],
+    "dev_ps": 434.49,
+    "in_window": false,
+    "gate_verdict": "PASS",
+    "band_verdict": "ADVISORY",
+    "band_policy": "gate",
+    "parasitics": "global_routing",
+    "setup_wns_est_ps": 297.21,
+    "hold_wns_est_ps": 62.11
+   },
+   "ff": {
+    "mean_ps": -131.33,
+    "min_ps": -131.33,
+    "max_ps": -131.33,
+    "n": 1,
+    "bound_ps": 202.5,
+    "tol_ps": 20.0,
+    "window_ps": [
+     182.5,
+     222.5
+    ],
+    "dev_ps": 333.83,
+    "in_window": false,
+    "gate_verdict": "PASS",
+    "band_verdict": "ADVISORY",
+    "band_policy": "gate",
+    "parasitics": "global_routing",
+    "setup_wns_est_ps": 438.23,
+    "hold_wns_est_ps": 18.36
+   }
+  },
+  "grt_measured_ff": {
+   "corner": "FF",
+   "source": "vclk_measured_hold.tcl",
+   "parasitics": "global_routing",
+   "pinreg_n": 1,
+   "pinreg_mean_ps": -131.33493,
+   "bound_ps": 202.5,
+   "tol_ps": 40.0,
+   "dev_ps": 333.83493,
+   "band_verdict": "ADVISORY"
+  },
+  "sources": [
+   "postcts_gate_tt.json",
+   "postcts_gate_ff.json",
+   "vclk_measured_band.json"
+  ],
+  "rule": "OWNER 11-03 19:12: in-flow insertion window is advisory (not a stop, not a sign-off reason); the band is carried to die STA"
+ },
+ "flow_tag": "flow-20261108-eg-s81"
+}

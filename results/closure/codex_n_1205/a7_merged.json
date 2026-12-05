@@ -1,0 +1,39 @@
+{
+ "verdict": "FAIL",
+ "problems": [
+  "40 NEW DRC markers at hard cores (real GDS vs abstract; flat windows, by category+location)"
+ ],
+ "mode": "flat-windows-location-v1",
+ "new_hardcore": 40,
+ "gating_categories": {
+  "M4.S.5": 36,
+  "M5.S.5": 4
+ },
+ "new_parent": 0,
+ "new_unchecked": 0,
+ "merged_markers": 174702,
+ "hard_cores": [
+  "ot_v41_bf16_half",
+  "ot_v41_bf_col3_c"
+ ],
+ "empty_allowed": [],
+ "same_pin_landings": {
+  "SHORT.M4": 280,
+  "SHORT.M5": 12
+ },
+ "parent_def": "/srv/opentallas-scratch2/claude/BFWING-ROUTE/a7/wing/gen/ot_s81_bfwing__t1/run/results/asap7/dp_ot_s81_bfwing__t1/base/6_final.def",
+ "parent_def_sha256": "bd05012b94c5a6c5161d1509ad2ed9d78662423d67c5a4df0ab1554363614197",
+ "allow_empty": "^ot_rom",
+ "halo_um": 1.0,
+ "deck": "beol",
+ "cores": [
+  "ot_v41_bf16_half",
+  "ot_v41_bf_col3_c"
+ ],
+ "tool_sha256": "cffa411baa2bbd72f82e9b95055c5f3013e9f1f48dc71bb69dc1090b2aa725c8",
+ "core_sha256": {
+  "ot_v41_bf_col3_c": "9228721635f516867f592fc7ef8878d56432b5356622d938bca4cf77b62803e3",
+  "ot_v41_bf16_half": "3f6755b8bc626a24ec5ce3cf7a1c7572dfb9f24160d63e86d5b565c4a9d4aa37"
+ },
+ "deck_sha256": "d8b963c69872510159604162dd0c0585d97ea58e51940b2cabffed20fdd50ea9"
+}

@@ -1,0 +1,12 @@
+ot-run: epyc8          admits   240 GB (avail 447, reserve 0, fresh 0, peak 43.3, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 92/96 running 35 disk 499 GB 
+ot-run: -> epyc8
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/5d91c6065e81 (current; TOOLSTALE reference for the whole run)
+ot-heavy: admitted on outgoing-giraffe as oth-ubuntu-2631040-1796489324 after 1 s
+COMPONENTS 487806 3785330 False b806386607dbfb7f64cf9ae68e96d327a2ebcc79e725a3535a2eef5969ed0bc8 6bc436f2ad37f5cafaf272209e202146ec415669dcd105d8b7859c79fa7b4e95
+PINS 139028 139028 True e6826ab87a384aaafb399c913ad0e51ea9b19beb4ddc6a595215a5fc04dc1cb9 e6826ab87a384aaafb399c913ad0e51ea9b19beb4ddc6a595215a5fc04dc1cb9
+VIAS 1984 1984 True 3ba696bf07a23b1971a8d05cda2df6e2caadcc0c7fb75b9d30d1ebcb574f325f 3ba696bf07a23b1971a8d05cda2df6e2caadcc0c7fb75b9d30d1ebcb574f325f
+SPECIALNETS 3959589 3959589 True e699f0c6709b4f2fe261f72c005ea4d9d0371dc0407d04c7fd1f17d924fd2934 e699f0c6709b4f2fe261f72c005ea4d9d0371dc0407d04c7fd1f17d924fd2934
+NETS 1697782 1697782 True 4efcfef18fdf6c4cc2ee7e13d0ab00b2f03cf30eff4a0d24a8d4837e9b1a813b 4efcfef18fdf6c4cc2ee7e13d0ab00b2f03cf30eff4a0d24a8d4837e9b1a813b
+NONDEFAULTRULES 0 0 True e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+fresh 26
+ot-run: RAN on epyc8 (unit oth-ubuntu-2631040-1796489324): exit 0

@@ -1,0 +1,19 @@
+ot-run: epyc7          admits    90 GB (avail 372, reserve 0, fresh 0, peak 216.6, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 132/96 running 44 disk 501 GB 
+ot-run: -> epyc7
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/5d91c6065e81 (current; TOOLSTALE reference for the whole run)
+ot-heavy: request 48G is charged 8G (SIMPLE_PEAK: MemAvailable 372 - 48 headroom - 132 expected growth of 44 running [stage peaks 132 GB over 42 build procs] (x0) - 8 unstarted = 184 GB vs expected peak 8 GB of class 'route.sh' (p90 of its completed runs, else the request), admissible 184 GB); the cap stays 48G
+ot-heavy: admitted on loved-redfish as oth-ubuntu-2038383-1796489264 after 1 s
+ENV-PROVENANCE PASS: source tile-spec s81/ot_s81_bfwing__t1 env=wave+1(OT_SIGNED_VIEW_SHA)
+OT_BUSFIT {}
+KIT_PREFLIGHT ADVISORY no_bc_corner: config.mk CORNERS has no bc corner (unset) and no abstract step passes CORNERS=tc bc: generate_abstract writes <mod>_typ.lib only, the signed view will lack <mod>_ff.lib (INCOMPLETE)
+KIT_PREFLIGHT FAIL issues 1
+KIT_MACRO_GEOMETRY SKIP (advisory) macro_channels=SKIP clock_entry_clear=SKIP macro_pin_grid=SKIP reserved_macro_pin_access=NA
+KITDEF-PARITY SKIP ot_s81_bfwing__t1 no kit_rtl.json
+  - col_view_eol: 754 signal pins of the staged macro views have an obstruction line end inside the pin keep-out (Lef58EolKeepOut, detailed route cannot reach DRC 0): macros/ot_v41_bf_col3_c.lef=M4:754; write a corrected view with tools/die_plan/view_eol_rule.py fix IN OUT (porous rows: porous_views.py eolfix) or bind a view that passes view_eol_rule.py check (C-POROUS-VIEW-EOL-STALL)
+KIT_PREFLIGHT SKIP clock_entry_clear place_macro by instance name: no plan contents (pass --plan or --plan-dir) to resolve macro masters
+KIT_PREFLIGHT SKIP macro_channels place_macro by instance name: no plan contents (pass --plan or --plan-dir) to resolve macro masters
+KIT_PREFLIGHT SKIP macro_pin_grid place_macro by instance name: no plan contents (pass --plan or --plan-dir) to resolve macro masters
+SKIP RELAY-ORIENT no-module
+SKIP LAUNCH-GATES no-module
+FAIL_PREFLOOR kit_preflight
+ot-run: RAN on epyc7 (unit oth-ubuntu-2038383-1796489264): exit 10
