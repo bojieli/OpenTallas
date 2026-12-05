@@ -118,7 +118,13 @@ def dnc_held_units(coord, index_lines, ledger=None):
     units = {}
     try:
         doc = json.loads(Path(ledger or HOME / ".local/state/ot-auto-export/ledger.json").read_text()).get("units") or {}
-        units = {u["odb_sha"]: (u.get("host"), u.get("signoff")) for u in doc.values() if isinstance(u, dict) and u.get("odb_sha")}
+        # SAME-ODB 12-05 (ECO-SHORT, COORD; main fe2603f6150): one database can have several ledger units, one per record (auto_export
+        # SUPERSEDE-RECORD: S81 gapped wing 7458e2d025a5 beside not-SIGNED 2c87809913eb).  A unit's sign-off directory is a place of ITS
+        # record only; keyed by ODB alone the last unit read gave every row of that database its directory.
+        units = {}
+        for u in doc.values():
+            if isinstance(u, dict) and u.get("odb_sha"):
+                units.setdefault(u["odb_sha"], []).append((u.get("host"), u.get("signoff"), u.get("record")))
         holds += [(u["host"], os.path.dirname(u["signoff"]).rstrip("/") + "/") for u in doc.values()
                   if isinstance(u, dict) and u.get("known_defect") and u.get("host") and u.get("signoff")]      # OWNER 11-29: auto defect field
         by_host = {}
@@ -140,8 +146,7 @@ def dnc_held_units(coord, index_lines, ledger=None):
             places += [str(a).partition(":")[::2] for a in (e.get("aliases") or []) + [e.get("origin")] if a]
         except (OSError, EOFError, ValueError):
             pass
-        if f[7] in units and all(units[f[7]]):
-            places.append(units[f[7]])
+        places += [(h, so) for h, so, urec in units.get(f[7], ()) if h and so and (not urec or urec == rid)]
         m = re.search(r"(?:^|\s)([\w.-]+):(/\S+)", f[11] if len(f) > 11 else "")
         if m:
             places.append((m.group(1), m.group(2)))
