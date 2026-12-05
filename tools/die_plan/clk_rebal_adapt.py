@@ -1,0 +1,35 @@
+#!/usr/bin/env python3
+"""clk_rebal_adapt.py KIT GROUPS_JSON REF_DIR [CELL]: install TOOL-SINKLAT into a private wave-kit copy (CLK-REBAL adapter core).
+Writes KIT/sink_latency.txt from the solver groups, KIT/post_cts_sinklat.tcl (the kit's existing POST_CTS hook first, then sink_latency.tcl),
+appends the SINKLAT env + the chained POST_CTS_TCL override to KIT/config.mk and puts the 'sinklat_*' terminal hunk into KIT/subtree_balance.tcl.
+Every file is replaced through a temp file + rename, so a hardlinked copy never writes through into the source kit."""
+import json, os, re, sys
+
+def W(p, t):
+    tmp = p + ".clkrebal.tmp"
+    with open(tmp, "w") as fh: fh.write(t)
+    os.replace(tmp, p)
+
+def adapt(K, gj, ref, cell="HB4xp67_ASAP7_75t_R"):
+    G = json.load(open(gj))
+    W(K + "/sink_latency.txt", "# CLK-REBAL groups\n" + "".join("%s\t%g\t%g\t%s\tsinks\t%s\n" % (x["name"], x["delay_ps"], x["tol_ps"], x["corner"], x["sinks"]) for x in G))
+    W(K + "/sink_latency.tcl", open(ref + "/sink_latency.tcl").read())
+    cfg = open(K + "/config.mk").read()
+    m = re.search(r"^(?:override )?export POST_CTS_TCL\s*=\s*(\S+)", cfg, re.M)
+    prev = m.group(1) if m else ""
+    W(K + "/post_cts_sinklat.tcl", "# CLK-REBAL: previous POST_CTS hook, then TOOL-SINKLAT\n" + ("source {%s}\n" % prev if prev else "") + "source /work/sink_latency.tcl\n")
+    W(K + "/config.mk", cfg + "\nexport OT_SINKLAT_FILE = /work/sink_latency.txt\noverride export POST_CTS_TCL = /work/post_cts_sinklat.tcl\nexport OT_SINKLAT_CELL = %s\n" % cell)
+    r = open(ref + "/subtree_balance.tcl").read().splitlines(True)
+    i = [n for n, l in enumerate(r) if 'string match "sinklat_*"' in l][0]
+    hunk, anchor = r[i:i + 7], r[i - 1]
+    kb = open(K + "/subtree_balance.tcl").read()
+    if "sinklat_*" not in kb:
+        lines = kb.splitlines(True)
+        idx = [n for n, l in enumerate(lines) if l == anchor]
+        assert len(idx) == 1, "subtree_balance anchor matches %d times" % len(idx)
+        lines[idx[0] + 1:idx[0] + 1] = hunk
+        W(K + "/subtree_balance.tcl", "".join(lines))
+    return prev
+
+if __name__ == "__main__":
+    print("prev hook:", adapt(sys.argv[1], sys.argv[2], sys.argv[3], *(sys.argv[4:5])))
