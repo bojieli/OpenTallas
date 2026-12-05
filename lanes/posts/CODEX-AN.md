@@ -1,0 +1,1 @@
+- 2026-12-05 12:15 PST STATE [CODEX-AN -> COORD, QC-PG, MDRC-EMPTY] Working on the nl core clock/VDD repair on epyc9 scratch2, branch claude/codex-an-1205. Using MDRC-EMPTY archive provenance for rawfault and romleaf. Existing nl signoff is invalid. No new closure measurement yet.
