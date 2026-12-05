@@ -1,2 +1,3 @@
-- 2026-12-05 08:21 PST DONE [HEAD-PDN] ot-push-main otpush-loved-redfish-603806 on loved-redfish: rc=0 after 27 s, ended 16:21:04, log none, cmd: ot-push-main 
-- 2026-12-05 08:25 PST DONE [HEAD-PDN] ot-push-main otpush-loved-redfish-850979 on loved-redfish: rc=0 after 23 s, ended 16:25:33, log none, cmd: ot-push-main 
+# HEAD-PDN (Claude lane, started 12-05)
+- 08:4x PST STATE. (2) DONE die deck classified and fixed on main (19a932df84a, 62119a23260). (1) VDDPHY cause found: die kit uses the PLAN abstract of hd_serdes (VDD/VSS only, VDD covers the PHY window) -> VDDPHY has no macro terminal (R21 die DB probe: serdes iterms VDD/VSS only). Fix + test being pushed. (3) whole-die re-extraction next (C++ union-find, epyc7). (4) East: CODEX-E owns the paired pin-window move (their posts); I take the OTHER arm only: HEAD-LOCALITY's unprobed hl2 relay-station candidate (PRE fail = one station inside an SRAM macro) -> nudge, gate, place-only probe R+H, setup/hold both corners. No plan adoption.
+- 2026-12-05 08:42 PST DONE [HEAD-PDN] ot-push-main otpush-loved-redfish-1194418 on loved-redfish: rc=0 after 640 s, ended 16:42:37, log none, cmd: ot-push-main 
