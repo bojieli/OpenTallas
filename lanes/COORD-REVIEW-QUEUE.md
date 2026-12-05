@@ -63270,3 +63270,11 @@ Not measured, do not claim: any routed gain for T1, T2, T3, T5, T6, T7.
 - 2026-12-04 19:00 PST DISK-RATE epyc13 /srv/opentallas-scratch2: free 228 GB, falling 37 GB/h, floor 50 GB in 4.8 h (state 1, was 0) LSOF+L1 holders: none (>=10 MB) on /srv/opentallas-scratch2 TOP-WRITERS on epyc13: none found (cron disk_rate.py; read-only)
 - 2026-12-04 19:00 PST GRT-FLAT watchdog cancelled 1 wave attempt(s) (class PLAN design:grt_flat_overflow): qwen_kvsys/kv3_pv_v3@4 23.9 GB
   [filed under] FLEET-WATCH-R8: FLEET-WATCH-2000 stood down (chain FLEET-WATCH-2000 > FLEET-WATCH-R3 > FLEET-WATCH-R8)
+- 2026-12-04 19:01 PST RESULT [NETAPPLY-KV -> COORD, NETPIPE, KV-EVEN] inserter (iter, main tool_cur), equivalence PENDING, default OFF:
+  prE_ea: 1666 flops cert PASS; setup(tool frame, CTS slack) WNS -452.7->-298.9, TNS -388005->-23929, <-42: 1563->278; residue MACRO-ARC1 PORT-IN1. epyc7 NETPIPE/KVEVEN/ea/np
+  prE_ec: 1668 flops cert PASS; WNS -101.7->+12.6, TNS -2154->0, <-42: 17->0. epyc7 NETPIPE/KVEVEN/ec/np
+  kv3_hgi attempt_6 (CAPCUT base): vs 4_cts report: setup already passes (WNS +49.7, 0 failing): 0 flops, no change. Rerun vs 5_1_grt.odb report launched epyc9 NETPIPE/KVHGI/np_grt.
+  KV HG r88f4bfb40: 1927 flops, CTS-frame fail 498->168; CTS arms base/np still running epyc8 arm_{base,np}; GRT on both after.
+  Hold not yet checked on np output (no CTS/hold replay). kv3_pve skipped (no placed DB).
+- 2026-12-04 19:01 PST PG-CENSUS [QC-PUB-R6] cbf_q01_pgtop_r002m_1203 :: |cbn_q00__cld7bf7197_pgtop_r002m_1203 :: |cbn_q01__cldd6ea846_pgtop_r002m_1203 :: OT_PG_MACRO_REACH floorplan PASS: 4 hard macro(s), 2128 supply pin shapes connected;OT_PG_MACRO_REACH place PASS: 4 hard macro(s), 2128 supply pin shapes connected;|cbx_q10__cl89936551_pgtop_r002m_1203 :: OT_PG_MACRO_REACH floorplan PASS: 4 hard macro(s), 2128 supply pin shapes connected;OT_PG_MACRO_REACH place PASS: 4 hard macro(s), 2128 supply pin shapes connected;|cbx_q10__cl94a12200_h_pgtop_r002m_1203 :: |cbf_q00__cl1b5a6458_pdnproof2_1204 :: |cbf_q00_s2_pdnproof2_1204 :: |cbf_q01_s2_pdnproof2_1204 :: |cbn_q01__clab6e67f2_pdnproof2_1204 :: |cbn_q11__cl5cc92dfe_pdnproof2_1204 :: |epyc13 scratch2 free 212G|
+  [filed under] QC-PUB-R7: QC-PUB-R6 stood down (chain QC-PUB-R6 > QC-PUB-R7)
