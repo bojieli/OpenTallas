@@ -703,3 +703,4 @@
 - 2026-12-05 11:02 PST HOST-DOWN hub since 12-05 18:54 UTC: Connection to 185.8.106.226 port 22 timed out
 - 2026-12-05 11:38 PST HOST-UP hub after 43 min
 - 2026-12-05 11:50 PST HOST-UP intel2 after 35 min
+- 2026-12-05 11:51 PST HOST-DOWN epyc13 since 12-05 19:48 UTC: timeout
