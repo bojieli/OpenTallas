@@ -1,0 +1,14 @@
+{
+  "time_utc": "2026-12-05T20:44:18.560480+00:00",
+  "before_sha256": "9490f59aca5543784c2e96187faf33e4828039f83ff5b087ddb26a7165bde614",
+  "after_sha256": "934f20b750557f5502ebc3187bf6b0c87e3b7868b75d55ebb4cc2473b32dbe95",
+  "stock_grt_started": false,
+  "source": "native5p/postcts_gate_ff.json",
+  "full_ff_grt_ps": -28.65,
+  "internal_ff_grt_ps": 15.1,
+  "repair_scope": [
+    "OT_GRT_PORT_HOLD_INCLUDE",
+    "OT_GRT_PORT_HOLD_PORTS"
+  ],
+  "constraint_sdc_sha256": "991597b2581f8c5766aef974f54f8eac59e5f45a2f3160713802fd6a8768e491"
+}
