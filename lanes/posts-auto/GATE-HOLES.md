@@ -1,0 +1,1 @@
+- 2026-12-05 09:02 PST DONE [GATE-HOLES] ot-push-main otpush-tolerant-swine-3708499 on tolerant-swine: rc=0 after 153 s, ended 09:02:45, log /srv/opentallas-scratch2/claude/GATE-HOLES/push.out, cmd: ot-push-main 
