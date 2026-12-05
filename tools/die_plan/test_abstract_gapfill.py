@@ -141,3 +141,17 @@ def test_margin_reports_lost_tracks(tmp_path):
     G.main(["wall", "--lef", lef, "--out", out, "--top", "M5"])
     b, a = G.margin(lef, layers=("M4", "M5")), G.margin(out, layers=("M4", "M5"))
     assert a["M5"]["free_track_um"] < b["M5"]["free_track_um"] and a["M5"]["free_area_pct"] < 10
+
+
+def test_wall_never_closes_the_pg_strap_layer(tmp_path):
+    # the view has OBS up to M6 and a VDD pin on M5: the parent PDN lands its M6 straps on that pin, so M6 must stay open
+    txt = HEAD + "    LAYER M6 ;\n      RECT 0 0 10 5 ;\n"
+    lef = _w(tmp_path, "v6.lef", txt)
+    assert G.wall_top(lef) == "M5"
+    out = str(tmp_path / "w6.lef")
+    assert G.main(["wall", "--lef", lef, "--out", out]) == 0
+    routing, cutl, st = G.wall_fill(lef, G.wall_top(lef), 0, None, 500)
+    assert "M6" not in routing and "V5" not in cutl
+    # PG pin keeps a wide notch so the strap can reach it
+    cov = lambda rs, x, y: any(r[0] <= x < r[2] and r[1] <= y < r[3] for r in rs)  # noqa: E731
+    assert not cov(routing["M5"], 8060, 2500) and not cov(routing["M5"], 8400, 2500) and cov(routing["M5"], 7000, 2500)

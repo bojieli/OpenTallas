@@ -204,23 +204,26 @@ def lnum(name):
 
 
 def all_pin_rects(lines):
-    """[(layer, nm rect)] of every pin shape (signal and PG)"""
-    out, pin, lay = [], None, None
+    """[(layer, nm rect, is_pg)] of every pin shape (signal and PG)"""
+    out, pin, lay, pg = [], None, None, False
     for ln in lines:
         s = ln.strip()
         m = _PINHEAD.match(ln)
         if m and not ln.startswith("    "):
-            pin, lay = m.group(1), None
+            pin, lay, pg = m.group(1), None, False
             continue
         if pin is None:
             continue
+        mu = re.match(r"USE\s+(\S+)\s*;", s)
+        if mu:
+            pg = mu.group(1) in ("POWER", "GROUND")
         ml = re.match(r"LAYER\s+(\S+)\s*;", s)
         if ml:
             lay = ml.group(1)
             continue
         mr = AE._RECT.match(ln)
         if mr and lay:
-            out.append((lay, tuple(AE._nm(v) for v in mr.groups())))
+            out.append((lay, tuple(AE._nm(v) for v in mr.groups()), pg))
         if s == "END %s" % pin:
             pin = None
         if s == "OBS":
@@ -228,14 +231,19 @@ def all_pin_rects(lines):
     return out
 
 
-def wall_top(lef, default="M5"):
-    """highest routing layer the view has OBS on (the wall is only built up to there; the layers above stay open for the parent)"""
+WALL_CAP = "M5"
+
+
+def wall_top(lef, default="M5", cap=WALL_CAP):
+    """highest routing layer the view has OBS on, capped at M5 (the wall is only built up to there; the layers above stay open for the parent).
+    The cap keeps the PG strap layer open: a wall on M6 over a core with M5 PG pins stops the parent PDN landing its straps (PDN-0233 on col3_c)."""
     _, _, bo, _ = AE.layer_rects(lef)
     ls = [lnum(L) for L in bo if L.startswith("M") and lnum(L)]
-    return "M%d" % max(ls) if ls else default
+    top = max(ls) if ls else lnum(default)
+    return "M%d" % min(top, lnum(cap)) if cap else "M%d" % top
 
 
-def wall_fill(lef, top=None, notch_nm=0, cuts=None):
+def wall_fill(lef, top=None, notch_nm=0, cuts=None, pg_notch_nm=500):
     """-> (routing {layer: [nm rect]}, cut {layer: [nm rect]}, stats).  New OBS only; nothing is ever removed."""
     W, H, bo, bp = AE.layer_rects(lef)
     Wn, Hn = AE._nm(W), AE._nm(H)
@@ -246,13 +254,13 @@ def wall_fill(lef, top=None, notch_nm=0, cuts=None):
     routing, cutl, st = {}, {}, {}
     for k in range(1, tn + 1):
         L = "M%d" % k
-        notch = [_grow([r], notch_nm, Wn, Hn)[0] for (pl, r) in pins if lnum(pl) is not None and lnum(pl) <= k]
+        notch = [_grow([r], pg_notch_nm if pg else notch_nm, Wn, Hn)[0] for (pl, r, pg) in pins if lnum(pl) is not None and lnum(pl) <= k]
         add = K.union_minus([box], notch + bo.get(L, []))
         routing[L] = add
         st[L] = dict(notches=len(notch), wall_rects=len(add), wall_um2=round(K._area(add), 3))
     for k in range(1, tn):
         V = "V%d" % k
-        notch = [_grow([r], notch_nm, Wn, Hn)[0] for (pl, r) in pins if lnum(pl) is not None and lnum(pl) <= k]
+        notch = [_grow([r], pg_notch_nm if pg else notch_nm, Wn, Hn)[0] for (pl, r, pg) in pins if lnum(pl) is not None and lnum(pl) <= k]
         add = K.union_minus([box], notch)
         keep = []
         for c in (cuts or {}).get(V, []):
@@ -298,9 +306,9 @@ def margin(lef, top=None, layers=("M4", "M5"), pitch_nm=48):
 def wall_cmd(a):
     cuts = json.load(open(a.cuts)) if a.cuts else None
     top = a.top or wall_top(a.lef)
-    routing, cutl, st = wall_fill(a.lef, top, int(round(a.notch_um * 1000)), cuts)
+    routing, cutl, st = wall_fill(a.lef, top, int(round(a.notch_um * 1000)), cuts, int(round(a.pg_notch_um * 1000)))
     write(a.lef, a.out, routing, cutl)
-    rec = dict(schema="opentallas.abstract_wall.v1", lef=str(a.lef), out=str(a.out), top=top, notch_um=a.notch_um, layers=st,
+    rec = dict(schema="opentallas.abstract_wall.v1", lef=str(a.lef), out=str(a.out), top=top, notch_um=a.notch_um, pg_notch_um=a.pg_notch_um, layers=st,
                preserved=preserved(a.lef, a.out), margin_before=margin(a.lef, top), margin_after=margin(a.out, top))
     rec["verdict"] = "OK" if rec["preserved"] else "CHECK-FAIL"
     if a.receipt:
@@ -365,6 +373,7 @@ def main(argv=None):
     w.add_argument("--out", required=True)
     w.add_argument("--top", help="top wall layer (default: highest routing layer with OBS in the view)")
     w.add_argument("--notch-um", type=float, default=0.0, help="pin notch margin around each pin shape (0 = the pin shape only)")
+    w.add_argument("--pg-notch-um", type=float, default=0.5, help="margin around PG pin shapes (the parent PDN stripes must reach them: pdn PDN-0233 with 0 on col3_c)")
     w.add_argument("--cuts", help="cuts.json: real core cuts kept as OBS inside the notches")
     w.add_argument("--receipt")
     mg = sub.add_parser("margin", help="over-core free area / free track length of a view")
