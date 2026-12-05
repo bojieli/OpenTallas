@@ -1,0 +1,36 @@
+{
+ "mode": "flat-windows-location-v1",
+ "windows": 40,
+ "dbu": 0.00025,
+ "tolerance_dbu": 1,
+ "margin_um": 5.0,
+ "halo_um": 1.0,
+ "merged_markers": 1455609,
+ "parent_only_markers": 406413,
+ "macros_only_markers": 1054662,
+ "new_markers": 1569,
+ "new_hardcore": 1569,
+ "new_unchecked": 0,
+ "new_parent": 0,
+ "per_category": {
+  "M4.S.5": {
+   "HARDCORE": 182
+  },
+  "SHORT.M4": {
+   "HARDCORE": 853
+  },
+  "M5.S.5": {
+   "HARDCORE": 120
+  },
+  "V4.M5.AUX.2": {
+   "HARDCORE": 3
+  },
+  "SHORT.M5": {
+   "HARDCORE": 401
+  },
+  "V4.S.1-2-3": {
+   "HARDCORE": 10
+  }
+ },
+ "locations": "new_markers.jsonl"
+}
