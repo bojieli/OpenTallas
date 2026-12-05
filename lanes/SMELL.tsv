@@ -4011,3 +4011,7 @@ t	kit	die	type	stage	trigger	value	render	owner
 1796498115	/dev/shm/CODEX-G3/route	?	route	4_1_cts	CTS	CTS stage 2.1 h (> 2 h)	epyc10:/dev/shm/CODEX-G3/route/smell_review/4_1_cts-1205-1116PST (rendering)	COORD
 1796498115	/srv/opentallas-scratch3/claude/CODEX-AB/r2	?	r2	pregrt_ff_hold	SILENT	log silent 1.1 h (> 1 h)	host-unfit: /srv/opentallas-scratch2 has 115 GB free (< 150 GB scratch floor: draining)	CODEX-AB
 1796498115	/srv/opentallas-scratch2/claude/CODEX-Q/btstream/gen/dsdv_slice_c1x_C__t3	?	dsdv_slice_c1x_C__t3	sdc_lint	SILENT	log silent 1.1 h (> 1 h)	no-odb-yet	CODEX-Q
+1796499122	/srv/opentallas-scratch2/claude/MERGED-DRC/out/drc/qwen_compute__slw_su_l1__cla2a78701__1ba48cf8/mgd	?	mgd	deck_pin	SILENT	log silent 1.5 h (> 1 h)	no-odb-yet	MERGED-DRC
+1796499122	/dev/shm/CODEX-C/cross1	?	cross1	5_1_grt	SILENT	log silent 1.2 h (> 1 h)	epyc9:/dev/shm/CODEX-C/cross1/smell_review/5_1_grt-1205-1133PST (rendering)	CODEX-C
+1796499122	/dev/shm/CODEX-Z/hi/seat-t1	S81	seat-t1	4_1_cts	CTS	CTS stage 2.0 h (> 2 h)	intel2:/dev/shm/CODEX-Z/hi/seat-t1/gen/svc_hi_dsdv_svc_rs__t1/smell_review/4_1_cts-1205-1133PST (rendering)	CODEX-Z
+1796499122	/dev/shm/CODEX-Z/hi/seat-t6	S81	seat-t6	4_1_cts	SILENT	log silent 1.0 h (> 1 h)	intel2:/dev/shm/CODEX-Z/hi/seat-t6/gen/svc_hi_dsdv_svc_rs__t6/smell_review/4_1_cts-1205-1133PST (rendering)	CODEX-Z
