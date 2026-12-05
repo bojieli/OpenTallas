@@ -1,0 +1,30 @@
+Startpoint: cland_tstart_in[0] (input port clocked by vclk)
+Endpoint: u_bound.u_cland_origin/s0$_SDFF_PN0_
+          (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: min
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock vclk (rise edge)
+ 202.500  202.500   clock network delay (ideal)
+ -85.000  117.500 v input external delay
+  18.095  135.595 v cland_tstart_in[0] (in)
+  24.548  160.143 v input145/Y (BUFx2_ASAP7_75t_L)
+  40.012  200.156 v u_bound.u_cland_origin/_00_/Y (AND2x2_ASAP7_75t_R)
+  18.274  218.430 v u_bound.u_cland_origin/_27_/Y (OA21x2_ASAP7_75t_R)
+   0.224  218.654 v u_bound.u_cland_origin/s0$_SDFF_PN0_/D (DFFHQNx1_ASAP7_75t_R)
+          218.654   data arrival time
+
+   0.000    0.000   clock clk (rise edge)
+ 235.290  235.290   clock network delay (propagated)
+  12.500  247.790   inter-clock uncertainty
+   0.000  247.790   clock reconvergence pessimism
+          247.790 ^ u_bound.u_cland_origin/s0$_SDFF_PN0_/CLK (DFFHQNx1_ASAP7_75t_R)
+  13.493  261.283   library hold time
+          261.283   data required time
+-----------------------------------------------------------
+          261.283   data required time
+         -218.654   data arrival time
+-----------------------------------------------------------
+          -42.629   slack (VIOLATED)

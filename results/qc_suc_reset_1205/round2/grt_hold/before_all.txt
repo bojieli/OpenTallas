@@ -1,0 +1,625 @@
+Startpoint: u_bound.u_rrl_161/q$_DFF_P_
+            (rising edge-triggered flip-flop clocked by clk)
+Endpoint: u_bound.u_ft_cws1_o_4/eq$_DFF_PN0_
+          (removal check against rising-edge clock clk)
+Path Group: asynchronous
+Path Type: min
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk (rise edge)
+ 231.313  231.313   clock network delay (propagated)
+   0.000  231.313 ^ u_bound.u_rrl_161/q$_DFF_P_/CLK (DFFHQNx1_ASAP7_75t_R)
+  35.805  267.118 v u_bound.u_rrl_161/q$_DFF_P_/QN (DFFHQNx1_ASAP7_75t_R)
+  17.924  285.042 ^ u_bound.u_rrl_161/_3_/Y (INVx1_ASAP7_75t_R)
+   2.493  287.536 ^ u_bound.u_ft_cws1_o_4/eq$_DFF_PN0_/RESETN (DFFASRHQNx1_ASAP7_75t_R)
+          287.536   data arrival time
+
+   0.000    0.000   clock clk (rise edge)
+ 252.836  252.836   clock network delay (propagated)
+  25.000  277.836   clock uncertainty
+ -20.200  257.636   clock reconvergence pessimism
+          257.636 ^ u_bound.u_ft_cws1_o_4/eq$_DFF_PN0_/CLK (DFFASRHQNx1_ASAP7_75t_R)
+  23.551  281.188   library removal time
+          281.188   data required time
+-----------------------------------------------------------
+          281.188   data required time
+         -287.536   data arrival time
+-----------------------------------------------------------
+            6.348   slack (MET)
+
+
+Startpoint: u_bound.u_cland_monitor_0/u_ring.tg[2]$_DFF_P_
+            (rising edge-triggered flip-flop clocked by fclk_in_cland_dn_0)
+Endpoint: u_bound.u_cland_monitor_0/u_ring.g1[2]$_DFF_P_
+          (rising edge-triggered flip-flop clocked by clk)
+Path Group: path delay
+Path Type: min
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000 ^ u_bound.u_cland_monitor_0/u_ring.tg[2]$_DFF_P_/CLK (DFFHQNx1_ASAP7_75t_R)
+  39.335   39.335 ^ u_bound.u_cland_monitor_0/u_ring.tg[2]$_DFF_P_/QN (DFFHQNx1_ASAP7_75t_R)
+  12.456   51.791 v u_bound.u_cland_monitor_0/_317_/Y (INVx1_ASAP7_75t_R)
+   0.427   52.218 v u_bound.u_cland_monitor_0/u_ring.g1[2]$_DFF_P_/D (DFFHQNx1_ASAP7_75t_R)
+           52.218   data arrival time
+
+   0.000    0.000   min_delay
+  12.649   12.649   library hold time
+           12.649   data required time
+-----------------------------------------------------------
+           12.649   data required time
+          -52.218   data arrival time
+-----------------------------------------------------------
+           39.569   slack (MET)
+
+
+Startpoint: arst_n (input port clocked by vclk)
+Endpoint: u_bound.u_rst_in/q$_DFF_P_
+          (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: min
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock vclk (rise edge)
+ 202.500  202.500   clock network delay (ideal)
+ -85.000  117.500 v input external delay
+   0.740  118.240 v arst_n (in)
+  10.941  129.181 v input126/Y (BUFx2_ASAP7_75t_L)
+   0.059  129.240 v u_bound.u_rst_in/q$_DFF_P_/D (DFFHQNx1_ASAP7_75t_R)
+          129.240   data arrival time
+
+   0.000    0.000   clock clk (rise edge)
+ 206.110  206.110   clock network delay (propagated)
+  12.500  218.610   inter-clock uncertainty
+   0.000  218.610   clock reconvergence pessimism
+          218.610 ^ u_bound.u_rst_in/q$_DFF_P_/CLK (DFFHQNx1_ASAP7_75t_R)
+  13.801  232.412   library hold time
+          232.412   data required time
+-----------------------------------------------------------
+          232.412   data required time
+         -129.240   data arrival time
+-----------------------------------------------------------
+         -103.172   slack (VIOLATED)
+
+
+Startpoint: u_bound.u_cland_monitor_0/u_ring.s_v0[3]$_DFF_P_
+            (rising edge-triggered flip-flop clocked by fclk_in_cland_dn_0)
+Endpoint: u_bound.u_cland_monitor_0/u_ring.s_v0[3]$_DFF_P_
+          (rising edge-triggered flip-flop clocked by fclk_in_cland_dn_0)
+Path Group: fclk_in_cland_dn_0
+Path Type: min
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock fclk_in_cland_dn_0 (rise edge)
+ -80.463  -80.463   clock network delay (propagated)
+   0.000  -80.463 ^ u_bound.u_cland_monitor_0/u_ring.s_v0[3]$_DFF_P_/CLK (DFFHQNx1_ASAP7_75t_R)
+  39.432  -41.031 ^ u_bound.u_cland_monitor_0/u_ring.s_v0[3]$_DFF_P_/QN (DFFHQNx1_ASAP7_75t_R)
+  14.173  -26.858 v u_bound.u_cland_monitor_0/_309_/Y (INVx1_ASAP7_75t_R)
+  21.956   -4.902 v u_bound.u_cland_monitor_0/_095_/Y (AO21x1_ASAP7_75t_R)
+   0.524   -4.378 v u_bound.u_cland_monitor_0/u_ring.s_v0[3]$_DFF_P_/D (DFFHQNx1_ASAP7_75t_R)
+           -4.378   data arrival time
+
+   0.000    0.000   clock fclk_in_cland_dn_0 (rise edge)
+  42.921   42.921   clock network delay (propagated)
+  25.000   67.921   clock uncertainty
+-123.383  -55.463   clock reconvergence pessimism
+          -55.463 ^ u_bound.u_cland_monitor_0/u_ring.s_v0[3]$_DFF_P_/CLK (DFFHQNx1_ASAP7_75t_R)
+  10.422  -45.040   library hold time
+          -45.040   data required time
+-----------------------------------------------------------
+          -45.040   data required time
+            4.378   data arrival time
+-----------------------------------------------------------
+           40.663   slack (MET)
+
+
+Startpoint: u_bound.u_cland_monitor_1/u_ring.s_v1[0]$_DFF_P_
+            (rising edge-triggered flip-flop clocked by fclk_in_cland_dn_1)
+Endpoint: u_bound.u_cland_monitor_1/u_ring.s_v1[0]$_DFF_P_
+          (rising edge-triggered flip-flop clocked by fclk_in_cland_dn_1)
+Path Group: fclk_in_cland_dn_1
+Path Type: min
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock fclk_in_cland_dn_1 (rise edge)
+ -81.655  -81.655   clock network delay (propagated)
+   0.000  -81.655 ^ u_bound.u_cland_monitor_1/u_ring.s_v1[0]$_DFF_P_/CLK (DFFHQNx1_ASAP7_75t_R)
+  52.853  -28.802 ^ u_bound.u_cland_monitor_1/u_ring.s_v1[0]$_DFF_P_/QN (DFFHQNx1_ASAP7_75t_R)
+  23.355   -5.447 v u_bound.u_cland_monitor_1/_388_/Y (OAI21x1_ASAP7_75t_R)
+   2.685   -2.762 v u_bound.u_cland_monitor_1/u_ring.s_v1[0]$_DFF_P_/D (DFFHQNx1_ASAP7_75t_R)
+           -2.762   data arrival time
+
+   0.000    0.000   clock fclk_in_cland_dn_1 (rise edge)
+  41.808   41.808   clock network delay (propagated)
+  25.000   66.808   clock uncertainty
+-123.464  -56.655   clock reconvergence pessimism
+          -56.655 ^ u_bound.u_cland_monitor_1/u_ring.s_v1[0]$_DFF_P_/CLK (DFFHQNx1_ASAP7_75t_R)
+   9.118  -47.537   library hold time
+          -47.537   data required time
+-----------------------------------------------------------
+          -47.537   data required time
+            2.762   data arrival time
+-----------------------------------------------------------
+           44.775   slack (MET)
+
+
+Startpoint: u_bound.u_cland_cws1_i/u_ring.dch[1].sd_c[227]$_DFFE_NP_
+            (falling edge-triggered flip-flop clocked by fclk_in_cws1_i)
+Endpoint: u_bound.u_cland_cws1_i/u_ring.dch[1].sd_c[227]$_DFFE_NP_
+          (falling edge-triggered flip-flop clocked by fclk_in_cws1_i)
+Path Group: fclk_in_cws1_i
+Path Type: min
+
+   Delay     Time   Description
+-----------------------------------------------------------
+ 416.500  416.500   clock fclk_in_cws1_i (fall edge)
+ 101.638  518.138   clock network delay (propagated)
+   0.000  518.138 v u_bound.u_cland_cws1_i/u_ring.dch[1].sd_c[227]$_DFFE_NP_/CLK (DFFLQNx1_ASAP7_75t_R)
+  47.053  565.190 v u_bound.u_cland_cws1_i/u_ring.dch[1].sd_c[227]$_DFFE_NP_/QN (DFFLQNx1_ASAP7_75t_R)
+  13.754  578.945 ^ u_bound.u_cland_cws1_i/_08041_/Y (NAND2x1_ASAP7_75t_R)
+  14.155  593.100 ^ u_bound.u_cland_cws1_i/_13911_/Y (OA21x2_ASAP7_75t_R)
+   0.026  593.126 ^ u_bound.u_cland_cws1_i/u_ring.dch[1].sd_c[227]$_DFFE_NP_/D (DFFLQNx1_ASAP7_75t_R)
+          593.126   data arrival time
+
+ 416.500  416.500   clock fclk_in_cws1_i (fall edge)
+ 102.663  519.163   clock network delay (propagated)
+  25.000  544.163   clock uncertainty
+  -1.025  543.138   clock reconvergence pessimism
+          543.138 v u_bound.u_cland_cws1_i/u_ring.dch[1].sd_c[227]$_DFFE_NP_/CLK (DFFLQNx1_ASAP7_75t_R)
+  13.478  556.616   library hold time
+          556.616   data required time
+-----------------------------------------------------------
+          556.616   data required time
+         -593.126   data arrival time
+-----------------------------------------------------------
+           36.511   slack (MET)
+
+
+Startpoint: u_bound.u_cland_cws2_i/u_ring.dch[3].sd_c[236]$_DFFE_NP_
+            (falling edge-triggered flip-flop clocked by fclk_in_cws2_i)
+Endpoint: u_bound.u_cland_cws2_i/u_ring.dch[3].sd_c[236]$_DFFE_NP_
+          (falling edge-triggered flip-flop clocked by fclk_in_cws2_i)
+Path Group: fclk_in_cws2_i
+Path Type: min
+
+   Delay     Time   Description
+-----------------------------------------------------------
+ 416.500  416.500   clock fclk_in_cws2_i (fall edge)
+  90.471  506.971   clock network delay (propagated)
+   0.000  506.971 v u_bound.u_cland_cws2_i/u_ring.dch[3].sd_c[236]$_DFFE_NP_/CLK (DFFLQNx1_ASAP7_75t_R)
+  47.164  554.135 v u_bound.u_cland_cws2_i/u_ring.dch[3].sd_c[236]$_DFFE_NP_/QN (DFFLQNx1_ASAP7_75t_R)
+  13.625  567.759 ^ u_bound.u_cland_cws2_i/_08555_/Y (NAND2x1_ASAP7_75t_R)
+  14.209  581.969 ^ u_bound.u_cland_cws2_i/_12834_/Y (OA21x2_ASAP7_75t_R)
+   0.084  582.052 ^ u_bound.u_cland_cws2_i/u_ring.dch[3].sd_c[236]$_DFFE_NP_/D (DFFLQNx1_ASAP7_75t_R)
+          582.052   data arrival time
+
+ 416.500  416.500   clock fclk_in_cws2_i (fall edge)
+  91.472  507.973   clock network delay (propagated)
+  25.000  532.972   clock uncertainty
+  -1.002  531.971   clock reconvergence pessimism
+          531.971 v u_bound.u_cland_cws2_i/u_ring.dch[3].sd_c[236]$_DFFE_NP_/CLK (DFFLQNx1_ASAP7_75t_R)
+  12.638  544.609   library hold time
+          544.609   data required time
+-----------------------------------------------------------
+          544.609   data required time
+         -582.052   data arrival time
+-----------------------------------------------------------
+           37.443   slack (MET)
+
+
+Startpoint: u_bound.u_cland_flt_su_l0_i/u_ring.g_wreg.fs_q$_DFF_N_
+            (falling edge-triggered flip-flop clocked by fclk_in_flt_su_l0_i)
+Endpoint: u_bound.u_cland_flt_su_l0_i/u_ring.g_wreg.sl[0].ch[0].u_wen/q$_DFF_N_
+          (falling edge-triggered flip-flop clocked by fclk_in_flt_su_l0_i)
+Path Group: fclk_in_flt_su_l0_i
+Path Type: min
+
+   Delay     Time   Description
+-----------------------------------------------------------
+ 416.500  416.500   clock fclk_in_flt_su_l0_i (fall edge)
+  43.411  459.911   clock network delay (propagated)
+   0.000  459.911 v u_bound.u_cland_flt_su_l0_i/u_ring.g_wreg.fs_q$_DFF_N_/CLK (DFFLQNx1_ASAP7_75t_R)
+  44.137  504.047 ^ u_bound.u_cland_flt_su_l0_i/u_ring.g_wreg.fs_q$_DFF_N_/QN (DFFLQNx1_ASAP7_75t_R)
+  20.906  524.953 ^ u_bound.u_cland_flt_su_l0_i/_627_/Y (OR2x2_ASAP7_75t_R)
+  14.698  539.651 ^ u_bound.u_cland_flt_su_l0_i/_049_/Y (AND2x2_ASAP7_75t_R)
+   0.146  539.797 ^ u_bound.u_cland_flt_su_l0_i/u_ring.g_wreg.sl[0].ch[0].u_wen/q$_DFF_N_/D (DFFLQNx1_ASAP7_75t_R)
+          539.797   data arrival time
+
+ 416.500  416.500   clock fclk_in_flt_su_l0_i (fall edge)
+  42.639  459.139   clock network delay (propagated)
+  25.000  484.139   clock uncertainty
+   0.000  484.139   clock reconvergence pessimism
+          484.139 v u_bound.u_cland_flt_su_l0_i/u_ring.g_wreg.sl[0].ch[0].u_wen/q$_DFF_N_/CLK (DFFLQNx1_ASAP7_75t_R)
+   8.132  492.271   library hold time
+          492.271   data required time
+-----------------------------------------------------------
+          492.271   data required time
+         -539.797   data arrival time
+-----------------------------------------------------------
+           47.526   slack (MET)
+
+
+Startpoint: u_bound.u_cland_x_ctl_i/u_ring.dch[8].sd_c[228]$_DFFE_NP_
+            (falling edge-triggered flip-flop clocked by fclk_in_x_ctl_i)
+Endpoint: u_bound.u_cland_x_ctl_i/u_ring.dch[8].sd_c[228]$_DFFE_NP_
+          (falling edge-triggered flip-flop clocked by fclk_in_x_ctl_i)
+Path Group: fclk_in_x_ctl_i
+Path Type: min
+
+   Delay     Time   Description
+-----------------------------------------------------------
+ 416.500  416.500   clock fclk_in_x_ctl_i (fall edge)
+ 120.524  537.024   clock network delay (propagated)
+   0.000  537.024 v u_bound.u_cland_x_ctl_i/u_ring.dch[8].sd_c[228]$_DFFE_NP_/CLK (DFFLQNx1_ASAP7_75t_R)
+  49.541  586.565 v u_bound.u_cland_x_ctl_i/u_ring.dch[8].sd_c[228]$_DFFE_NP_/QN (DFFLQNx1_ASAP7_75t_R)
+  13.325  599.890 ^ u_bound.u_cland_x_ctl_i/_10255_/Y (NAND2x1_ASAP7_75t_R)
+  13.421  613.312 ^ u_bound.u_cland_x_ctl_i/_13098_/Y (OA21x2_ASAP7_75t_R)
+   0.040  613.351 ^ u_bound.u_cland_x_ctl_i/u_ring.dch[8].sd_c[228]$_DFFE_NP_/D (DFFLQNx1_ASAP7_75t_R)
+          613.351   data arrival time
+
+ 416.500  416.500   clock fclk_in_x_ctl_i (fall edge)
+ 121.537  538.037   clock network delay (propagated)
+  25.000  563.037   clock uncertainty
+  -1.013  562.024   clock reconvergence pessimism
+          562.024 v u_bound.u_cland_x_ctl_i/u_ring.dch[8].sd_c[228]$_DFFE_NP_/CLK (DFFLQNx1_ASAP7_75t_R)
+  14.721  576.745   library hold time
+          576.745   data required time
+-----------------------------------------------------------
+          576.745   data required time
+         -613.351   data arrival time
+-----------------------------------------------------------
+           36.607   slack (MET)
+
+
+Startpoint: u_bound.u_cland_x_ctl_p1_i/u_ring.dch[3].sd_c[155]$_DFFE_NP_
+            (falling edge-triggered flip-flop clocked by fclk_in_x_ctl_p1_i)
+Endpoint: u_bound.u_cland_x_ctl_p1_i/u_ring.dch[3].sd_c[155]$_DFFE_NP_
+          (falling edge-triggered flip-flop clocked by fclk_in_x_ctl_p1_i)
+Path Group: fclk_in_x_ctl_p1_i
+Path Type: min
+
+   Delay     Time   Description
+-----------------------------------------------------------
+ 416.500  416.500   clock fclk_in_x_ctl_p1_i (fall edge)
+  92.362  508.862   clock network delay (propagated)
+   0.000  508.862 v u_bound.u_cland_x_ctl_p1_i/u_ring.dch[3].sd_c[155]$_DFFE_NP_/CLK (DFFLQNx1_ASAP7_75t_R)
+  46.332  555.195 v u_bound.u_cland_x_ctl_p1_i/u_ring.dch[3].sd_c[155]$_DFFE_NP_/QN (DFFLQNx1_ASAP7_75t_R)
+  13.106  568.301 ^ u_bound.u_cland_x_ctl_p1_i/_08961_/Y (NAND2x1_ASAP7_75t_R)
+  15.272  583.573 ^ u_bound.u_cland_x_ctl_p1_i/_13594_/Y (OA21x2_ASAP7_75t_R)
+   0.309  583.882 ^ u_bound.u_cland_x_ctl_p1_i/u_ring.dch[3].sd_c[155]$_DFFE_NP_/D (DFFLQNx1_ASAP7_75t_R)
+          583.882   data arrival time
+
+ 416.500  416.500   clock fclk_in_x_ctl_p1_i (fall edge)
+  93.184  509.684   clock network delay (propagated)
+  25.000  534.684   clock uncertainty
+  -0.821  533.862   clock reconvergence pessimism
+          533.862 v u_bound.u_cland_x_ctl_p1_i/u_ring.dch[3].sd_c[155]$_DFFE_NP_/CLK (DFFLQNx1_ASAP7_75t_R)
+  12.360  546.223   library hold time
+          546.223   data required time
+-----------------------------------------------------------
+          546.223   data required time
+         -583.882   data arrival time
+-----------------------------------------------------------
+           37.660   slack (MET)
+
+
+Startpoint: u_bound.u_cland_x_ctl_p2_i/u_ring.dch[2].sd_c[250]$_DFFE_NP_
+            (falling edge-triggered flip-flop clocked by fclk_in_x_ctl_p2_i)
+Endpoint: u_bound.u_cland_x_ctl_p2_i/u_ring.dch[2].sd_c[250]$_DFFE_NP_
+          (falling edge-triggered flip-flop clocked by fclk_in_x_ctl_p2_i)
+Path Group: fclk_in_x_ctl_p2_i
+Path Type: min
+
+   Delay     Time   Description
+-----------------------------------------------------------
+ 416.500  416.500   clock fclk_in_x_ctl_p2_i (fall edge)
+  90.073  506.573   clock network delay (propagated)
+   0.000  506.573 v u_bound.u_cland_x_ctl_p2_i/u_ring.dch[2].sd_c[250]$_DFFE_NP_/CLK (DFFLQNx1_ASAP7_75t_R)
+  48.956  555.529 v u_bound.u_cland_x_ctl_p2_i/u_ring.dch[2].sd_c[250]$_DFFE_NP_/QN (DFFLQNx1_ASAP7_75t_R)
+  14.005  569.534 ^ u_bound.u_cland_x_ctl_p2_i/_08802_/Y (NAND2x1_ASAP7_75t_R)
+  13.689  583.223 ^ u_bound.u_cland_x_ctl_p2_i/_13467_/Y (OA21x2_ASAP7_75t_R)
+   0.031  583.254 ^ u_bound.u_cland_x_ctl_p2_i/u_ring.dch[2].sd_c[250]$_DFFE_NP_/D (DFFLQNx1_ASAP7_75t_R)
+          583.254   data arrival time
+
+ 416.500  416.500   clock fclk_in_x_ctl_p2_i (fall edge)
+  91.158  507.658   clock network delay (propagated)
+  25.000  532.658   clock uncertainty
+  -1.084  531.573   clock reconvergence pessimism
+          531.573 v u_bound.u_cland_x_ctl_p2_i/u_ring.dch[2].sd_c[250]$_DFFE_NP_/CLK (DFFLQNx1_ASAP7_75t_R)
+  14.787  546.361   library hold time
+          546.361   data required time
+-----------------------------------------------------------
+          546.361   data required time
+         -583.254   data arrival time
+-----------------------------------------------------------
+           36.893   slack (MET)
+
+
+Startpoint: u_bound.u_cland_x_su_l0_i/u_ring.dch[0].sd_c[33]$_DFFE_NP_
+            (falling edge-triggered flip-flop clocked by fclk_in_x_su_l0_i)
+Endpoint: u_bound.u_cland_x_su_l0_i/u_ring.dch[0].sd_c[33]$_DFFE_NP_
+          (falling edge-triggered flip-flop clocked by fclk_in_x_su_l0_i)
+Path Group: fclk_in_x_su_l0_i
+Path Type: min
+
+   Delay     Time   Description
+-----------------------------------------------------------
+ 416.500  416.500   clock fclk_in_x_su_l0_i (fall edge)
+ 186.840  603.340   clock network delay (propagated)
+   0.000  603.340 v u_bound.u_cland_x_su_l0_i/u_ring.dch[0].sd_c[33]$_DFFE_NP_/CLK (DFFLQNx1_ASAP7_75t_R)
+  49.853  653.192 v u_bound.u_cland_x_su_l0_i/u_ring.dch[0].sd_c[33]$_DFFE_NP_/QN (DFFLQNx1_ASAP7_75t_R)
+  13.869  667.061 ^ u_bound.u_cland_x_su_l0_i/_06937_/Y (NAND2x1_ASAP7_75t_R)
+  14.329  681.390 ^ u_bound.u_cland_x_su_l0_i/_10693_/Y (OA21x2_ASAP7_75t_R)
+   0.080  681.470 ^ u_bound.u_cland_x_su_l0_i/u_ring.dch[0].sd_c[33]$_DFFE_NP_/D (DFFLQNx1_ASAP7_75t_R)
+          681.470   data arrival time
+
+ 416.500  416.500   clock fclk_in_x_su_l0_i (fall edge)
+ 187.895  604.396   clock network delay (propagated)
+  25.000  629.396   clock uncertainty
+  -1.056  628.340   clock reconvergence pessimism
+          628.340 v u_bound.u_cland_x_su_l0_i/u_ring.dch[0].sd_c[33]$_DFFE_NP_/CLK (DFFLQNx1_ASAP7_75t_R)
+  13.800  642.140   library hold time
+          642.140   data required time
+-----------------------------------------------------------
+          642.140   data required time
+         -681.470   data arrival time
+-----------------------------------------------------------
+           39.330   slack (MET)
+
+
+Startpoint: u_bound.u_cland_x_su_l0_p1_i/u_ring.dch[3].sd_c[166]$_DFFE_NP_
+            (falling edge-triggered flip-flop clocked by fclk_in_x_su_l0_p1_i)
+Endpoint: u_bound.u_cland_x_su_l0_p1_i/u_ring.dch[3].sd_c[166]$_DFFE_NP_
+          (falling edge-triggered flip-flop clocked by fclk_in_x_su_l0_p1_i)
+Path Group: fclk_in_x_su_l0_p1_i
+Path Type: min
+
+   Delay     Time   Description
+-----------------------------------------------------------
+ 416.500  416.500   clock fclk_in_x_su_l0_p1_i (fall edge)
+  94.156  510.656   clock network delay (propagated)
+   0.000  510.656 v u_bound.u_cland_x_su_l0_p1_i/u_ring.dch[3].sd_c[166]$_DFFE_NP_/CLK (DFFLQNx1_ASAP7_75t_R)
+  43.771  554.427 ^ u_bound.u_cland_x_su_l0_p1_i/u_ring.dch[3].sd_c[166]$_DFFE_NP_/QN (DFFLQNx1_ASAP7_75t_R)
+   8.096  562.523 v u_bound.u_cland_x_su_l0_p1_i/_06439_/Y (NAND2x1_ASAP7_75t_R)
+  13.538  576.061 v u_bound.u_cland_x_su_l0_p1_i/_09448_/Y (OA21x2_ASAP7_75t_R)
+   0.370  576.431 v u_bound.u_cland_x_su_l0_p1_i/u_ring.dch[3].sd_c[166]$_DFFE_NP_/D (DFFLQNx1_ASAP7_75t_R)
+          576.431   data arrival time
+
+ 416.500  416.500   clock fclk_in_x_su_l0_p1_i (fall edge)
+  94.826  511.326   clock network delay (propagated)
+  25.000  536.326   clock uncertainty
+  -0.670  535.656   clock reconvergence pessimism
+          535.656 v u_bound.u_cland_x_su_l0_p1_i/u_ring.dch[3].sd_c[166]$_DFFE_NP_/CLK (DFFLQNx1_ASAP7_75t_R)
+   0.956  536.612   library hold time
+          536.612   data required time
+-----------------------------------------------------------
+          536.612   data required time
+         -576.431   data arrival time
+-----------------------------------------------------------
+           39.818   slack (MET)
+
+
+Startpoint: u_bound.u_cland_x_su_l0_stm_i/u_ring.dch[0].sd_c[188]$_DFFE_NP_
+            (falling edge-triggered flip-flop clocked by fclk_in_x_su_l0_stm_i)
+Endpoint: u_bound.u_cland_x_su_l0_stm_i/u_ring.dch[0].sd_c[188]$_DFFE_NP_
+          (falling edge-triggered flip-flop clocked by fclk_in_x_su_l0_stm_i)
+Path Group: fclk_in_x_su_l0_stm_i
+Path Type: min
+
+   Delay     Time   Description
+-----------------------------------------------------------
+ 416.500  416.500   clock fclk_in_x_su_l0_stm_i (fall edge)
+  76.664  493.164   clock network delay (propagated)
+   0.000  493.164 v u_bound.u_cland_x_su_l0_stm_i/u_ring.dch[0].sd_c[188]$_DFFE_NP_/CLK (DFFLQNx1_ASAP7_75t_R)
+  43.637  536.801 ^ u_bound.u_cland_x_su_l0_stm_i/u_ring.dch[0].sd_c[188]$_DFFE_NP_/QN (DFFLQNx1_ASAP7_75t_R)
+   8.552  545.353 v u_bound.u_cland_x_su_l0_stm_i/_3760_/Y (NAND2x1_ASAP7_75t_R)
+  13.908  559.261 v u_bound.u_cland_x_su_l0_stm_i/_6348_/Y (OA21x2_ASAP7_75t_R)
+   0.400  559.661 v u_bound.u_cland_x_su_l0_stm_i/u_ring.dch[0].sd_c[188]$_DFFE_NP_/D (DFFLQNx1_ASAP7_75t_R)
+          559.661   data arrival time
+
+ 416.500  416.500   clock fclk_in_x_su_l0_stm_i (fall edge)
+  77.566  494.066   clock network delay (propagated)
+  25.000  519.066   clock uncertainty
+  -0.901  518.164   clock reconvergence pessimism
+          518.164 v u_bound.u_cland_x_su_l0_stm_i/u_ring.dch[0].sd_c[188]$_DFFE_NP_/CLK (DFFLQNx1_ASAP7_75t_R)
+   0.940  519.104   library hold time
+          519.104   data required time
+-----------------------------------------------------------
+          519.104   data required time
+         -559.661   data arrival time
+-----------------------------------------------------------
+           40.557   slack (MET)
+
+
+Startpoint: u_bound.u_cland_x_su_l1_ctl_i/u_ring.dch[6].sd_c[98]$_DFFE_NP_
+            (falling edge-triggered flip-flop clocked by fclk_in_x_su_l1_ctl_i)
+Endpoint: u_bound.u_cland_x_su_l1_ctl_i/u_ring.dch[6].sd_c[98]$_DFFE_NP_
+          (falling edge-triggered flip-flop clocked by fclk_in_x_su_l1_ctl_i)
+Path Group: fclk_in_x_su_l1_ctl_i
+Path Type: min
+
+   Delay     Time   Description
+-----------------------------------------------------------
+ 416.500  416.500   clock fclk_in_x_su_l1_ctl_i (fall edge)
+ 119.531  536.031   clock network delay (propagated)
+   0.000  536.031 v u_bound.u_cland_x_su_l1_ctl_i/u_ring.dch[6].sd_c[98]$_DFFE_NP_/CLK (DFFLQNx1_ASAP7_75t_R)
+  45.328  581.360 v u_bound.u_cland_x_su_l1_ctl_i/u_ring.dch[6].sd_c[98]$_DFFE_NP_/QN (DFFLQNx1_ASAP7_75t_R)
+  15.206  596.566 ^ u_bound.u_cland_x_su_l1_ctl_i/_08576_/Y (NAND2x1_ASAP7_75t_R)
+  14.938  611.504 ^ u_bound.u_cland_x_su_l1_ctl_i/_12065_/Y (OA21x2_ASAP7_75t_R)
+   0.065  611.569 ^ u_bound.u_cland_x_su_l1_ctl_i/u_ring.dch[6].sd_c[98]$_DFFE_NP_/D (DFFLQNx1_ASAP7_75t_R)
+          611.569   data arrival time
+
+ 416.500  416.500   clock fclk_in_x_su_l1_ctl_i (fall edge)
+ 120.238  536.738   clock network delay (propagated)
+  25.000  561.738   clock uncertainty
+  -0.707  561.031   clock reconvergence pessimism
+          561.031 v u_bound.u_cland_x_su_l1_ctl_i/u_ring.dch[6].sd_c[98]$_DFFE_NP_/CLK (DFFLQNx1_ASAP7_75t_R)
+  11.705  572.736   library hold time
+          572.736   data required time
+-----------------------------------------------------------
+          572.736   data required time
+         -611.569   data arrival time
+-----------------------------------------------------------
+           38.833   slack (MET)
+
+
+Startpoint: u_bound.u_cland_x_su_l1_i/u_ring.dch[4].sd_c[12]$_DFFE_NP_
+            (falling edge-triggered flip-flop clocked by fclk_in_x_su_l1_i)
+Endpoint: u_bound.u_cland_x_su_l1_i/u_ring.dch[4].sd_c[12]$_DFFE_NP_
+          (falling edge-triggered flip-flop clocked by fclk_in_x_su_l1_i)
+Path Group: fclk_in_x_su_l1_i
+Path Type: min
+
+   Delay     Time   Description
+-----------------------------------------------------------
+ 416.500  416.500   clock fclk_in_x_su_l1_i (fall edge)
+  90.249  506.749   clock network delay (propagated)
+   0.000  506.749 v u_bound.u_cland_x_su_l1_i/u_ring.dch[4].sd_c[12]$_DFFE_NP_/CLK (DFFLQNx1_ASAP7_75t_R)
+  43.700  550.449 ^ u_bound.u_cland_x_su_l1_i/u_ring.dch[4].sd_c[12]$_DFFE_NP_/QN (DFFLQNx1_ASAP7_75t_R)
+   8.094  558.543 v u_bound.u_cland_x_su_l1_i/_07605_/Y (NAND2x1_ASAP7_75t_R)
+  13.492  572.035 v u_bound.u_cland_x_su_l1_i/_10308_/Y (OA21x2_ASAP7_75t_R)
+   0.365  572.400 v u_bound.u_cland_x_su_l1_i/u_ring.dch[4].sd_c[12]$_DFFE_NP_/D (DFFLQNx1_ASAP7_75t_R)
+          572.400   data arrival time
+
+ 416.500  416.500   clock fclk_in_x_su_l1_i (fall edge)
+  91.140  507.640   clock network delay (propagated)
+  25.000  532.640   clock uncertainty
+  -0.890  531.749   clock reconvergence pessimism
+          531.749 v u_bound.u_cland_x_su_l1_i/u_ring.dch[4].sd_c[12]$_DFFE_NP_/CLK (DFFLQNx1_ASAP7_75t_R)
+   0.914  532.663   library hold time
+          532.663   data required time
+-----------------------------------------------------------
+          532.663   data required time
+         -572.400   data arrival time
+-----------------------------------------------------------
+           39.736   slack (MET)
+
+
+Startpoint: u_bound.u_cland_x_su_l1_p1_i/u_ring.dch[2].sd_c[69]$_DFFE_NP_
+            (falling edge-triggered flip-flop clocked by fclk_in_x_su_l1_p1_i)
+Endpoint: u_bound.u_cland_x_su_l1_p1_i/u_ring.dch[2].sd_c[69]$_DFFE_NP_
+          (falling edge-triggered flip-flop clocked by fclk_in_x_su_l1_p1_i)
+Path Group: fclk_in_x_su_l1_p1_i
+Path Type: min
+
+   Delay     Time   Description
+-----------------------------------------------------------
+ 416.500  416.500   clock fclk_in_x_su_l1_p1_i (fall edge)
+ 185.851  602.351   clock network delay (propagated)
+   0.000  602.351 v u_bound.u_cland_x_su_l1_p1_i/u_ring.dch[2].sd_c[69]$_DFFE_NP_/CLK (DFFLQNx1_ASAP7_75t_R)
+  46.664  649.015 v u_bound.u_cland_x_su_l1_p1_i/u_ring.dch[2].sd_c[69]$_DFFE_NP_/QN (DFFLQNx1_ASAP7_75t_R)
+  14.056  663.071 ^ u_bound.u_cland_x_su_l1_p1_i/_5800_/Y (NAND2x1_ASAP7_75t_R)
+  14.717  677.788 ^ u_bound.u_cland_x_su_l1_p1_i/_8244_/Y (OA21x2_ASAP7_75t_R)
+   0.083  677.871 ^ u_bound.u_cland_x_su_l1_p1_i/u_ring.dch[2].sd_c[69]$_DFFE_NP_/D (DFFLQNx1_ASAP7_75t_R)
+          677.871   data arrival time
+
+ 416.500  416.500   clock fclk_in_x_su_l1_p1_i (fall edge)
+ 186.781  603.281   clock network delay (propagated)
+  25.000  628.281   clock uncertainty
+  -0.930  627.351   clock reconvergence pessimism
+          627.351 v u_bound.u_cland_x_su_l1_p1_i/u_ring.dch[2].sd_c[69]$_DFFE_NP_/CLK (DFFLQNx1_ASAP7_75t_R)
+  11.605  638.956   library hold time
+          638.956   data required time
+-----------------------------------------------------------
+          638.956   data required time
+         -677.871   data arrival time
+-----------------------------------------------------------
+           38.915   slack (MET)
+
+
+Startpoint: u_bound.u_cland_x_su_l1_sc_i/u_ring.tc[0]$_SDFF_NN0_
+            (falling edge-triggered flip-flop clocked by fclk_in_x_su_l1_sc_i)
+Endpoint: u_bound.u_cland_x_su_l1_sc_i/u_ring.tc[2]$_SDFF_NN0_
+          (falling edge-triggered flip-flop clocked by fclk_in_x_su_l1_sc_i)
+Path Group: fclk_in_x_su_l1_sc_i
+Path Type: min
+
+   Delay     Time   Description
+-----------------------------------------------------------
+ 416.500  416.500   clock fclk_in_x_su_l1_sc_i (fall edge)
+  44.797  461.297   clock network delay (propagated)
+   0.000  461.297 v u_bound.u_cland_x_su_l1_sc_i/u_ring.tc[0]$_SDFF_NN0_/CLK (DFFLQNx1_ASAP7_75t_R)
+  53.259  514.556 ^ u_bound.u_cland_x_su_l1_sc_i/u_ring.tc[0]$_SDFF_NN0_/QN (DFFLQNx1_ASAP7_75t_R)
+   8.859  523.415 v u_bound.u_cland_x_su_l1_sc_i/_693_/Y (OAI21x1_ASAP7_75t_R)
+  15.356  538.771 v u_bound.u_cland_x_su_l1_sc_i/_064_/Y (AND3x1_ASAP7_75t_R)
+   0.195  538.966 v u_bound.u_cland_x_su_l1_sc_i/u_ring.tc[2]$_SDFF_NN0_/D (DFFLQNx1_ASAP7_75t_R)
+          538.966   data arrival time
+
+ 416.500  416.500   clock fclk_in_x_su_l1_sc_i (fall edge)
+  45.325  461.825   clock network delay (propagated)
+  25.000  486.825   clock uncertainty
+   0.000  486.825   clock reconvergence pessimism
+          486.825 v u_bound.u_cland_x_su_l1_sc_i/u_ring.tc[2]$_SDFF_NN0_/CLK (DFFLQNx1_ASAP7_75t_R)
+  -0.122  486.703   library hold time
+          486.703   data required time
+-----------------------------------------------------------
+          486.703   data required time
+         -538.966   data arrival time
+-----------------------------------------------------------
+           52.263   slack (MET)
+
+
+Startpoint: u_bound.u_cland_x_su_l1_stm_i/u_ring.dch[0].sd_c[55]$_DFFE_NP_
+            (falling edge-triggered flip-flop clocked by fclk_in_x_su_l1_stm_i)
+Endpoint: u_bound.u_cland_x_su_l1_stm_i/u_ring.dch[0].sd_c[55]$_DFFE_NP_
+          (falling edge-triggered flip-flop clocked by fclk_in_x_su_l1_stm_i)
+Path Group: fclk_in_x_su_l1_stm_i
+Path Type: min
+
+   Delay     Time   Description
+-----------------------------------------------------------
+ 416.500  416.500   clock fclk_in_x_su_l1_stm_i (fall edge)
+  76.900  493.400   clock network delay (propagated)
+   0.000  493.400 v u_bound.u_cland_x_su_l1_stm_i/u_ring.dch[0].sd_c[55]$_DFFE_NP_/CLK (DFFLQNx1_ASAP7_75t_R)
+  43.741  537.141 ^ u_bound.u_cland_x_su_l1_stm_i/u_ring.dch[0].sd_c[55]$_DFFE_NP_/QN (DFFLQNx1_ASAP7_75t_R)
+   8.751  545.892 v u_bound.u_cland_x_su_l1_stm_i/_3867_/Y (NAND2x1_ASAP7_75t_R)
+  13.627  559.519 v u_bound.u_cland_x_su_l1_stm_i/_5719_/Y (OA21x2_ASAP7_75t_R)
+   0.311  559.830 v u_bound.u_cland_x_su_l1_stm_i/u_ring.dch[0].sd_c[55]$_DFFE_NP_/D (DFFLQNx1_ASAP7_75t_R)
+          559.830   data arrival time
+
+ 416.500  416.500   clock fclk_in_x_su_l1_stm_i (fall edge)
+  77.781  494.281   clock network delay (propagated)
+  25.000  519.281   clock uncertainty
+  -0.881  518.400   clock reconvergence pessimism
+          518.400 v u_bound.u_cland_x_su_l1_stm_i/u_ring.dch[0].sd_c[55]$_DFFE_NP_/CLK (DFFLQNx1_ASAP7_75t_R)
+   0.916  519.316   library hold time
+          519.316   data required time
+-----------------------------------------------------------
+          519.316   data required time
+         -559.830   data arrival time
+-----------------------------------------------------------
+           40.515   slack (MET)
+
+
+Startpoint: u_bound.u_ft_x_su_l1_ctl_o_31/q[312]$_DFF_P_
+            (rising edge-triggered flip-flop clocked by clk)
+Endpoint: x_su_l1_ctl_o[312] (output port clocked by vclk)
+Path Group: vclk
+Path Type: min
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk (rise edge)
+ 173.294  173.294   clock network delay (propagated)
+   0.000  173.294 ^ u_bound.u_ft_x_su_l1_ctl_o_31/q[312]$_DFF_P_/CLK (DFFHQNx1_ASAP7_75t_R)
+  39.396  212.690 v u_bound.u_ft_x_su_l1_ctl_o_31/q[312]$_DFF_P_/QN (DFFHQNx1_ASAP7_75t_R)
+   5.904  218.594 ^ u_bound.u_ft_x_su_l1_ctl_o_31/_695_/Y (INVx3_ASAP7_75t_R)
+  13.042  231.635 ^ output8643/Y (BUFx2_ASAP7_75t_L)
+   0.601  232.237 ^ x_su_l1_ctl_o[312] (out)
+          232.237   data arrival time
+
+   0.000    0.000   clock vclk (rise edge)
+ 202.500  202.500   clock network delay (ideal)
+  12.500  215.000   inter-clock uncertainty
+   0.000  215.000   clock reconvergence pessimism
+ -98.000  117.000   output external delay
+          117.000   data required time
+-----------------------------------------------------------
+          117.000   data required time
+         -232.237   data arrival time
+-----------------------------------------------------------
+          115.237   slack (MET)
