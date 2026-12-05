@@ -358,9 +358,12 @@ def resolve_loads(P,views,mapping):
     return loads
 
 
-def prototype_lef(P,tn,text,io):
-    """Add PLANNED PHY PG interface only to a new mock abstract, never a signed view."""
-    import re
+def split_phy_pins(P,tn,text,io):
+    """-> (text, type-frame PHY boxes): a planned abstract of a type that holds a declared PHY supply window publishes
+    that supply as its own VDDPHY pin (the M7 VDD stripes inside the window) instead of core VDD everywhere.  Without
+    it the die's VDDPHY net has NO macro terminal (HEAD whole-die extraction 12-04: 4 VDDPHY components, 0 pins).
+    Types without a window come back unchanged with no boxes."""
+    import re,json
     domains=P.die.get('pg',{}).get('domains',[])
     io_by_name={q['name']:q for q in io}
     per=[]
@@ -377,7 +380,7 @@ def prototype_lef(P,tn,text,io):
                 if r[0]>=r[2]or r[1]>=r[3]:continue
                 u=P.to_type(inst,r[:2]);v=P.to_type(inst,r[2:]);boxes.append([min(u[0],v[0]),min(u[1],v[1]),max(u[0],v[0]),max(u[1],v[1])])
         per.append((inst,sorted([[round(x,4)for x in b]for b in boxes])))
-    if not per or not any(boxes for _,boxes in per):return text
+    if not per or not any(boxes for _,boxes in per):return text,[]
     sigs={json.dumps(boxes)for _,boxes in per}
     if len(sigs)!=1:raise ValueError(f'{tn}: per-instance PHY PG regions differ; cannot invent variants of a hardened type')
     boxes=per[0][1];pins=lef_pg_pins(text);vdd=pins.get('VDD')
@@ -408,8 +411,25 @@ def prototype_lef(P,tn,text,io):
     # grid belongs inside the hardened block, not a collection of independent
     # die-level power terminals for PDNSim. No released view is changed.
     text=re.sub(r'(?ms)^\s*PIN VSS\s*$.*?^\s*END VSS\s*$',lambda _:pin('VSS',[(layer,r)for layer,r in pins['VSS']['rects']if layer=='M7'],'GROUND'),text,count=1)
+    return text,boxes
+
+
+def prototype_lef(P,tn,text,io):
+    """Add PLANNED PHY PG interface only to a new mock abstract, never a signed view."""
+    import re
+    text,boxes=split_phy_pins(P,tn,text,io)
+    if not boxes:return text
     # The legacy mock has full M7 OBS, including over its PG pins. A planned
     # pin must have a real via landing window; retain the rest of the obstruction.
+    def subtract(r,b):
+        if not overlap(r,b):return[r]
+        x0,y0,x1,y1=r;u0,v0,u1,v1=b;out=[]
+        if x0<u0:out.append([x0,y0,min(u0,x1),y1])
+        if x1>u1:out.append([max(u1,x0),y0,x1,y1])
+        a,c=max(x0,u0),min(x1,u1)
+        if a<c and y0<v0:out.append([a,y0,c,min(v0,y1)])
+        if a<c and y1>v1:out.append([a,max(v1,y0),c,y1])
+        return[q for q in out if q[0]<q[2]and q[1]<q[3]]
     allpins=lef_pg_pins(text)
     opening=[r for q in allpins.values()for layer,r in q['rects']if layer=='M7']
     width,height=P.types[tn]['outline_um'];obs=[[0,0,width,height]]

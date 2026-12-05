@@ -6619,6 +6619,24 @@ exit $rc
 VIEW_SIZE_TOL_UM = 1e-3
 
 
+def phy_supply_pins(P, tn, text, rec):
+    """HEAD-PDN 12-05: a plan abstract of a type holding a declared PHY supply window (die.pg.domains[].io) publishes
+    VDDPHY as its own pin (pg_regions.split_phy_pins); a split that cannot be made is printed and recorded, and the die
+    PG pass (diecomp/pdn.py) then fails the domain for having no macro terminal."""
+    if not P.die.get("pg", {}).get("domains") or not P.die.get("io"):
+        return text
+    import pg_regions
+    try:
+        out, boxes = pg_regions.split_phy_pins(P, tn, text, P.die["io"])
+    except ValueError as e:
+        print(f"PG_PHY_PIN_NOT_SPLIT {tn}: {e}", flush=True)
+        rec["phy_pin_not_split"] = str(e)
+        return text
+    if boxes:
+        rec["phy_pin_boxes_um"] = boxes
+    return out
+
+
 def closed_view_candidates(P, views):
     """({type: view LEF path}, {type: refusal record}) for the closed views under `views`.  HEAD-MYTILE-1115 (COORD r206):
     a closed view whose LEF SIZE differs from the plan outline is REFUSED and the kit falls back to the plan abstract.
@@ -6879,6 +6897,7 @@ def write_kit(plan_path, out, views=None, leaf_um=600.0, rep_um=450.0, coarse=0.
             ab.setdefault(tn, {}).update(source="closed view", path=str(v))
         else:
             txt, st = _abs[tn]
+            txt = phy_supply_pins(P, tn, txt, st)
             raw_abs[tn] = txt
             bm = {}
             txt = block_metal_obs(block_metal, tn, txt, bm, block_metal_merge_nm)

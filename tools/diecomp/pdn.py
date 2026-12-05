@@ -81,6 +81,36 @@ def placed(p, lef, r):
     return list(U.place(r, p["origin_um"][0], p["origin_um"][1], lef["w"], lef["h"], p.get("orient", "R0")))
 
 
+def terminals(plan, lefs):
+    """-> one failure per declared secondary-supply domain of the plan that overlaps placed instances but holds no M7
+    pin shape of its net on any of them: the supply then reaches no macro (a stale / planned abstract without the pin,
+    HEAD 12-04), and die_domains would silently drop the domain."""
+    out = []
+    pins = {}
+    for t, v in plan["partition_types"].items():
+        lef = lefs.get(v.get("module")) or lefs.get(t)
+        if lef is not None:
+            pins[t] = (lef, type_pg(lef))
+    for d in plan["die"]["pg"].get("domains", []):
+        net, box = d["nets"][0], d["rect_um"]
+        if net == "VDD":
+            continue
+        inside, found = [], 0
+        for p in plan["partitions"]:
+            w, h = plan["partition_types"][p["type"]]["outline_um"]
+            x, y = p["origin_um"]
+            if not hit((x, y, x + w, y + h), box):
+                continue
+            inside.append(p["name"])
+            if p["type"] in pins:
+                lef, pg = pins[p["type"]]
+                found += sum(hit(placed(p, lef, r), box) for layer, r in pg.get(net, ()) if layer == "M7")
+        if inside and not found:
+            out.append(f"PG domain {d['name']}: no {net} macro terminal in it (instances {sorted(inside)[:4]} publish no "
+                       f"{net} M7 pin there)")
+    return out
+
+
 def die_domains(plan, types):
     """the plan's die.pg.domains replaced by one domain per instance and secondary net, derived from the type."""
     old = plan["die"]["pg"].get("domains", [])
@@ -468,6 +498,9 @@ def build(plan, lefs, mode="park", strict=True):
     """-> (pdn tcl text, description dict, plan with the derived domains).  strict=False records the failures of the
     die PG check in the description instead of raising (a window cut out of a die has no complete bump map)."""
     types = pg_types(plan, lefs)
+    unterminated = terminals(plan, lefs) if mode == "park" else []
+    if unterminated and strict:
+        raise ValueError("die PG: " + "; ".join(unterminated))
     mixed = sorted(p["name"] for p in plan["partitions"] if types.get(p["type"], {}).get("mixed"))
     out = copy.deepcopy(plan)
     out["die"]["pg"].setdefault("bump_sites", bump_sites(plan))      # from the plan's own domains, before re-derivation
@@ -505,7 +538,7 @@ def build(plan, lefs, mode="park", strict=True):
                 covered.append(dict(region=n, rect_um=a, inside=p["name"]))
     if covered and mode != "kit":
         raise ValueError(f"PG regions wholly inside a placed hard instance (pdngen would leave them empty): {covered}")
-    desc = dict(mode=mode, pg=pg, failures=failures(pg) if pg else [], ties={f"{n} {l}": sum(q[:2] == (n, l) for q in ties) for n in TIED for l in ("M8", "M9")}, types={t: dict(nets=v["nets"], mixed=v["mixed"], domains_type_um=v["domains"])
+    desc = dict(mode=mode, pg=pg, failures=unterminated + (failures(pg) if pg else []), ties={f"{n} {l}": sum(q[:2] == (n, l) for q in ties) for n in TIED for l in ("M8", "M9")}, types={t: dict(nets=v["nets"], mixed=v["mixed"], domains_type_um=v["domains"])
                                   for t, v in types.items()},
                 domains=domains, mixed_instances=mixed,
                 explicit=[dict(inst=q["inst"], pin=q["pin"], rects=len(q["rects"])) for q in loads],

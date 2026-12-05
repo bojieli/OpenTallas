@@ -122,3 +122,43 @@ def test_a_vdd_component_without_a_bump_is_unfed(tmp_path):
         pdn.build(p, L)
     _, desc, new = pdn.build(p, L, strict=False)
     assert desc["pg"]["nets"]["VDD"]["unfed"] and desc["pg"]["nets"]["VSS"]["unfed"] == []
+
+
+def test_phy_domain_without_a_macro_terminal_fails(tmp_path):
+    p = plan()
+    p["die"]["pg"]["domains"][0]["rect_um"] = [138.24, 109.12, 276.48, 171.72]
+    L = lefs(tmp_path)
+    assert pdn.terminals(p, L) == []
+    f = tmp_path / "plain.lef"
+    f.write_text(LEF.replace("PIN VDDPHY", "PIN VDDX").replace("END VDDPHY", "END VDDX"))
+    bad = pdn.terminals(p, U.load_lefs([], [f"mix={f}"]))
+    assert len(bad) == 1 and "no VDDPHY macro terminal" in bad[0]
+    with pytest.raises(ValueError, match="no VDDPHY macro terminal"):
+        pdn.build(p, U.load_lefs([], [f"mix={f}"]))
+
+
+def test_planned_abstract_publishes_the_phy_supply(tmp_path):
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "die_plan"))
+    import pg_regions
+
+    class P:
+        parts = dict(u=dict(type="t"))
+        die = dict(pg=dict(domains=[dict(name="phy", nets=["VDDPHY", "VSS"], io=["io_u"], rect_um=[0, 50, 100, 100])]))
+
+        def rect(self, n):
+            return [0, 0, 100, 100]
+
+        def to_type(self, n, xy):
+            return list(xy)
+
+    lef = "MACRO m\n  PIN VDD\n    DIRECTION INOUT ;\n    USE POWER ;\n    PORT\n      LAYER M7 ;\n" \
+          "        RECT 4.0 0.0 4.288 100.0 ;\n    END\n  END VDD\n  PIN VSS\n    DIRECTION INOUT ;\n    USE GROUND ;\n" \
+          "    PORT\n      LAYER M7 ;\n        RECT 6.0 0.0 6.288 100.0 ;\n    END\n  END VSS\n  OBS\n" \
+          "    LAYER M1 ;\n      RECT 0 0 100 100 ;\n  END\nEND m\n"
+    io = [dict(name="io_u", part="u")]
+    out, boxes = pg_regions.split_phy_pins(P(), "t", lef, io)
+    pins = pg_regions.lef_pg_pins(out)
+    assert boxes == [[0, 50, 100, 100]]
+    assert [r for _, r in pins["VDDPHY"]["rects"]] == [[4.0, 50.0, 4.288, 100.0]]
+    assert [r for _, r in pins["VDD"]["rects"]] == [[4.0, 0.0, 4.288, 49.904]]
+    assert pg_regions.split_phy_pins(P(), "other", lef, io) == (lef, [])
