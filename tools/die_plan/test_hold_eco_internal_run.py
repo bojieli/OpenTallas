@@ -246,3 +246,32 @@ def test_insert_skips_hard_placement_blockages():
     ins = (Path(R.__file__).parent / "post_route_drv" / "hold_eco_internal_insert.tcl").read_text()
     assert "PLACEMENT-BLOCKAGE" in ins and "isSoft" in ins and "getBlockages" in ins
 
+
+
+def test_refill_cells_cover_every_vt_flavour_of_a_slvt_lvt_netlist():
+    """HEAD-DRIVER 12-04: the R-only filler list failed DPL-0050 'No fillers found for SLVTN' on SLVT/LVT cells"""
+    R = _supplied_module()
+    net = "module m; BUFx2_ASAP7_75t_SL u1 (); INVx1_ASAP7_75t_L u2 (); NAND2x1_ASAP7_75t_R u3 (); endmodule\n"
+    flav = R.netlist_flavours(net)
+    assert flav == ["R", "L", "SL"]
+    t = R.refill_tcl("/d/x.odb")
+    cells = t.split("filler_placement -prefix FILLER_ECO_ {")[1].split("}")[0].split()
+    for f in flav:
+        assert any(c.endswith("_ASAP7_75t_" + f) and c.startswith("FILLER") for c in cells), f
+        assert any(c.endswith("_ASAP7_75t_" + f) and c.startswith("DECAP") for c in cells), f
+    assert set(R.fill_cells_for(["SL"]).split()) <= set(cells)
+
+
+def test_copied_netlist_is_writable_even_from_a_readonly_source(tmp_path):
+    """HEAD-DRIVER 12-04: shutil.copy kept 6_final.v read-only so write_verilog could not overwrite it"""
+    import os
+    R = _supplied_module()
+    src = tmp_path / "6_final.v"
+    src.write_text("module m; endmodule\n")
+    src.chmod(0o444)
+    (tmp_path / "b").mkdir()
+    dst = R.copy_writable(src, tmp_path / "b" / "6_final.v")
+    assert os.access(dst, os.W_OK) and dst.read_text() == src.read_text()
+    dst.write_text("rewritten\n")                                            # what write_verilog does
+    assert "write_verilog /b/6_final.v" in R.write_verilog_tcl() and "WV_DONE" in R.write_verilog_tcl()
+    assert "copy_writable(f, b2 / f.name)" in (Path(R.__file__)).read_text()   # the driver copies through it

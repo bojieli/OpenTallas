@@ -207,7 +207,35 @@ foreach i [$blk getInsts] { set m [$i getMaster]; if {[$m isBlock]} continue
   set sw [lindex [lindex [dict get $rows $y] 0] 2]
   set occ [expr {$occ + ([$bb xMax]-[$bb xMin])/$sw}] }
 """
-FILL_CELLS_R = "FILLERxp5_ASAP7_75t_R FILLER_ASAP7_75t_R DECAPx1_ASAP7_75t_R DECAPx2_ASAP7_75t_R DECAPx4_ASAP7_75t_R DECAPx6_ASAP7_75t_R DECAPx10_ASAP7_75t_R"
+FILL_FLAVOURS = ("R", "L", "SL")      # ASAP7 RVT / LVT / SLVT: filler_placement needs a filler of the implant of every row it fills
+FILL_BASES = ("FILLERxp5", "FILLER", "DECAPx1", "DECAPx2", "DECAPx4", "DECAPx6", "DECAPx10")
+FILL_CELLS_R = " ".join("%s_ASAP7_75t_R" % c for c in FILL_BASES)
+# HEAD-DRIVER 12-04: the R-only list made the refill of an SLVT/LVT block fail with DPL-0050 "No fillers found for SLVTN" (hd_st_str);
+# the default is every flavour (an unused flavour is never placed)
+FILL_CELLS = " ".join("%s_ASAP7_75t_%s" % (c, f) for f in FILL_FLAVOURS for c in FILL_BASES)
+
+
+def netlist_flavours(text):
+    """the ASAP7 VT flavours (R / L / SL) of the standard cells a Verilog netlist instantiates"""
+    return sorted(set(re.findall(r"_ASAP7_75t_(SL|L|R)\b", text)), key=FILL_FLAVOURS.index)
+
+
+def fill_cells_for(flavours=FILL_FLAVOURS):
+    """the filler / decap master list for the given VT flavours"""
+    return " ".join("%s_ASAP7_75t_%s" % (c, f) for f in flavours for c in FILL_BASES)
+
+
+def copy_writable(src, dst):
+    """copy a file and make the copy owner-writable: a routed run's 6_final.v / .odb is read-only, and write_verilog / write_db on a
+    read-only copy fail (HEAD-DRIVER 12-04: hd_host_n, hd_st_n4 died after their routes)"""
+    shutil.copyfile(src, dst)
+    os.chmod(dst, 0o644)
+    return dst
+
+
+def write_verilog_tcl(db="/b/6_final.odb", v="/b/6_final.v"):
+    """the ECO netlist: 6_final.v rewritten from the routed ECO database (the copied one is the pre-ECO netlist)"""
+    return "read_db %s\nwrite_verilog %s\nputs WV_DONE\nexit\n" % (db, v)
 
 
 def empty_census_tcl(db):
@@ -215,7 +243,7 @@ def empty_census_tcl(db):
     return "read_db %s\n%sputs \"EMPTY_SITES [expr {$tot-$occ}]\"\nexit\n" % (db, EMPTY_TCL)
 
 
-def refill_tcl(db, cells=FILL_CELLS_R, prefix="FILLER_ECO_"):
+def refill_tcl(db, cells=FILL_CELLS, prefix="FILLER_ECO_"):
     """FILL-REFILL: refill every empty row site of the routed ECO database with filler / decap cells (ORFS 6_1_fill's filler_placement)"""
     return ("read_db %s\n%sputs \"EMPTY_SITES_BEFORE [expr {$tot-$occ}]\"\nfiller_placement -prefix %s {%s}\n%s"
             "puts \"EMPTY_SITES_AFTER [expr {$tot-$occ}]\"\nwrite_db %s\nputs FILL_DONE\nexit\n") % (db, EMPTY_TCL, prefix, cells, EMPTY_TCL, db)
@@ -459,7 +487,7 @@ def main(argv=None):
         for v in viol:
             print("OT_LIMIT", v)
         return finish(4, "REFUSED by limits: " + "; ".join(viol))
-    shutil.copy(routed, out / "in" / "6_final.odb")           # a copy: the routed DB itself is never opened for writing
+    copy_writable(routed, out / "in" / "6_final.odb")           # a copy: the routed DB itself is never opened for writing
     shutil.copy(out / "plan.tsv", out / "ins" / "plan.tsv")
     (out / "ins" / "drv.tcl").write_text(DRV)
     (out / "ins" / "netcheck.tcl").write_text(netcheck_tcl(a.allow_port_nets))
@@ -530,10 +558,17 @@ def main(argv=None):
     b2.mkdir(parents=True)
     (sr / "reports" / base.parent.parent.name / base.parent.name / "base").mkdir(parents=True)
     shutil.copy(kit / "config.mk", sr / "config.mk")
-    shutil.copy(routed2, b2 / "6_final.odb")
+    copy_writable(routed2, b2 / "6_final.odb")
     for f in base.iterdir():
         if f.is_file() and f.name in ("1_2_yosys.v", "6_final.v", "6_final.sdc", "clock_period.txt"):
-            shutil.copy(f, b2 / f.name)
+            copy_writable(f, b2 / f.name)         # a routed run's files are read-only; the netlist is rewritten below
+    # 5a. the sign-off netlist is the ECO database's (the copied 6_final.v is the pre-ECO one)
+    (out / "wv.tcl").write_text(write_verilog_tcl())
+    rw = subprocess.run(["docker", "run", "--rm"] + user + ["-v", "%s:/b" % b2, "-v", "%s:/wv.tcl:ro" % (out / "wv.tcl"),
+                                                            a.image, OPENROAD, "-no_init", "-exit", "/wv.tcl"], capture_output=True, text=True)
+    (out / "wv.log").write_text(rw.stdout + rw.stderr)
+    if "WV_DONE" not in rw.stdout:
+        return finish(3, "write_verilog of the ECO database failed (wv.log)")
     shutil.copy(out / "ins" / "route" / "hei_drc.rpt", sr / "reports" / base.parent.parent.name / base.parent.name / "base" / "5_route_drc.rpt")
     try:                                  # route binding: this copy is the database the ECO's router wrote
         sys.path.append(str(HERE))
