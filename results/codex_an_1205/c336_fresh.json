@@ -1,0 +1,12 @@
+{
+  "odb": "962174bc3eb4495124a0619e709df2a680414697a80091c5fac3fb36197e114e",
+  "fresh_drc_total": 496,
+  "shorts": 0,
+  "original_report_sha256": "471b8b04603665356eeaa235fdf6ab254ea838771617ccb7610077d377c8c3c4",
+  "fresh_report_sha256": "a82231c44c8fff1410f9068b60e21227d83e0b7c692af1a3476fa906eb9fe3a4",
+  "added": [],
+  "removed": [
+    "Short\n\tsrcs: net:clknet_leaf_3_ck_de net:VDD\n\tbbox = (79.2210, 1065.0880) - (79.2940, 1065.1200) on Layer M6"
+  ],
+  "router_drc": "pending"
+}
