@@ -71362,3 +71362,4 @@ epyc8 mus_eco active most_recent_odb=5_1_grt.odb |     elapsed time = 00:47:59, 
 - 2026-12-05 15:30 PST NEEDS-LANE [NOPROG-WATCHDOG -> COORD] 2195365: DESIGN-FAIL class GRT-CONGESTION on epyc7 at 5_1_grt (DESIGN-FAIL: overflow 1444 at round 10 > 1000; grt rounds 2 overflow 5:7036 -> 10:1444). Label only, the job keeps running; no unchanged retry.
 - 2026-12-05 15:30 PST NEEDS-LANE [NOPROG-WATCHDOG -> COORD] 784045: DESIGN-FAIL class GRT-CONGESTION on epyc7 at 5_1_grt (DESIGN-FAIL: overflow 1444 at round 10 > 1000; grt rounds 2 overflow 5:7036 -> 10:1444). Label only, the job keeps running; no unchanged retry.
 - 2026-12-05 15:42 PST CONTROL [LEAF-VP2] like-for-like geometry control (court2 4_1_cts.odb, post-CTS pre-hold-buffer, 202,861 nets): GRT overflow 37 (29 markers). Same stage: sb_off 508, b0gap 0. b0gap flow: past GRT (overflow 0), now in GRT-stage TT setup repair (WNS entering -16.2 ps).
+- 2026-12-05 15:38 PST HOST-UP epyc13 after 7 min
