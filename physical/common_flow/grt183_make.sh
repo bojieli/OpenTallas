@@ -153,6 +153,10 @@ OT_AC_TCL
   else echo "OT_GRT_ALLOW_CONG_HOOK inactive: no PRE GLOBAL_ROUTE step in $S"; fi
 fi
 # OT_GRT_ALLOW_CONG_HOOK end
+# DPL-DIEWIN (TOOL-ABORT 12-05, S81 col_h9_r2 pv40e9fb5a DPL-0036/0033 in 5_1_grt): the fallback diamond pass of a kit
+# without kit diamond args ran in the OpenROAD default window (+-500 sites = 27 um, +-100 rows); one max-wire repair buffer
+# inside a macro-covered region had no site there.  A fallback pass without -max_displacement now searches the whole core
+# (diamond is nearest-first: a cell with a site inside the default window lands on the same site).
 # GRT-DPL-DIAMOND-1122 (COORD 23:0x, FAM-QC-SLWSLE-R1 DPL-0033 class: slw/sle_st_a_v2 x3, QC V4): ORFS global_route.tcl
 # erases DETAIL_PLACEMENT_ARGS too, so its post-repair 'log_cmd detailed_placement' calls (after repair_design / repair_timing)
 # ran the negotiation legalizer even on a diamond opt-in kit; it stalled 665-1375 s (DPL-0702 / DPL-0701 6..171 left) on repair
@@ -176,6 +180,8 @@ line = ('set ::ot_grt_dpl_args [expr {[info exists ::env(DETAIL_PLACEMENT_ARGS)]
         'set rc [catch {uplevel 1 [list ::ot_grt_dpl_orig {*}$args]} res opts]; '
         'if {[lsearch -exact $args -use_diamond_legalizer] < 0 && [catch {check_placement}]} { '
         'set da [expr {$kd ? $::ot_grt_dpl_args : "-use_diamond_legalizer"}]; '
+        'if {[string first -max_displacement $da] < 0} { catch { set ca [[ord::get_db_block] getCoreArea]; '
+        'set da "$da -max_displacement {[expr {int(ceil([ord::dbu_to_microns [$ca dx]]))}] [expr {int(ceil([ord::dbu_to_microns [$ca dy]]))}]}" } }; '
         'puts "OT_GRT_DPL_ARGS residual: GRT detailed_placement left an illegal placement (rc $rc), one diamond pass: $da"; '
         'return [uplevel 1 [list ::ot_grt_dpl_orig {*}$da]] }; '
         'return -options $opts $res }; '
@@ -216,6 +222,8 @@ line = ('set ::ot_kit_dpl_args [expr {[info exists ::env(DETAIL_PLACEMENT_ARGS)]
         'set rc [catch {uplevel 1 [list ::ot_cts_dpl_orig {*}$args]} res opts]; '
         'if {[lsearch -exact $args -use_diamond_legalizer] < 0 && [catch {check_placement}]} { '
         'set da [expr {$kd ? $::ot_kit_dpl_args : "-use_diamond_legalizer"}]; '
+        'if {[string first -max_displacement $da] < 0} { catch { set ca [[ord::get_db_block] getCoreArea]; '
+        'set da "$da -max_displacement {[expr {int(ceil([ord::dbu_to_microns [$ca dx]]))}] [expr {int(ceil([ord::dbu_to_microns [$ca dy]]))}]}" } }; '
         'puts "OT_CTS_DPL_ARGS residual: CTS detailed_placement left an illegal placement (rc $rc), one diamond pass: $da"; '
         'return [uplevel 1 [list ::ot_cts_dpl_orig {*}$da]] }; '
         'return -options $opts $res }; '

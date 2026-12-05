@@ -63,3 +63,25 @@ def test_line_behaviour(tmp_path, kit, illegal, want):
     log = [x for x in p.stdout.splitlines() if x.startswith("LOG=")][0][4:].split("|")
     assert log == want, log
     assert ("OT_GRT_DPL_ARGS residual" in p.stdout) == bool(illegal)
+
+
+@pytest.mark.parametrize("tag", ["OT_GRT_DPL_ARGS", "OT_CTS_DPL_ARGS"])
+def test_fallback_without_kit_window_searches_the_whole_core(tmp_path, tag):
+    """DPL-DIEWIN (pv40e9fb5a DPL-0036): no kit diamond args -> the fallback diamond pass gets -max_displacement = core size."""
+    if not shutil.which("tclsh"):
+        pytest.skip("tclsh unavailable")
+    import sys
+    sys.path.insert(0, str(ROOT / "tools"))
+    import orfs_dpl_diamond as D
+    line = D.GRT_LINE if tag == "OT_GRT_DPL_ARGS" else D.CTS_LINE
+    t = tmp_path / "l.tcl"
+    t.write_text("namespace eval ord {}\nproc ca {m} { return [expr {$m eq \"dx\" ? 1434240 : 1226880}] }\n"
+                 "proc blk {m} { return ca }\nproc ord::get_db_block {} { return blk }\n"
+                 "proc ord::dbu_to_microns {v} { expr {$v / 1000.0} }\n"
+                 "proc detailed_placement {args} { lappend ::log $args }\n"
+                 "proc check_placement {args} { if {$::bad} { set ::bad 0; error DPL-0033 } }\nset ::bad 1\nset ::log {}\n"
+                 + line + "\ndetailed_placement\nputs LOG=[lindex $::log end]\nputs N=[llength [lindex $::log end]]\n")
+    e = {k: v for k, v in os.environ.items() if k != "DETAIL_PLACEMENT_ARGS"}
+    p = subprocess.run(["tclsh", str(t)], env=e, capture_output=True, text=True)
+    assert p.returncode == 0, p.stdout + p.stderr
+    assert "LOG=-use_diamond_legalizer -max_displacement {1435 1227}" in p.stdout and "N=3" in p.stdout, p.stdout
