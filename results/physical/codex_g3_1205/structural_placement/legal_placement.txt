@@ -1,0 +1,6 @@
+Total cells:                  322251
+Total Placement Failures:          0
+[INFO DPL-0500] Runtime: 5722.88s
+[INFO DPL-0311] Found 0 overlaps between adjacent cells.
+[INFO DPL-0311] Found 0 overlaps between adjacent cells.
+Design area 486087 um^2 28% utilization.

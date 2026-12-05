@@ -1,0 +1,2 @@
+OT_TT_SETUP_REPAIR measure TT setup wns -1024.17 tns -2159659.07
+OT_POSTPLACE_WORST start=u_bound.u_bin_i_phy_Q__sN_piN_d1/q[126]$_DFF_P_ end=u_bound.u_kvpc1 hop_um=388.3 path_um=1869.3 span_um=1402.5 stages=19

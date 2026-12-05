@@ -1,0 +1,3 @@
+The November ID-predecode and boot-control arm finished native detailed placement at 833 ps. The ORFS detailed-placement report measured −1,113.82 ps WNS. Fresh native TT analysis of the saved placement and its stage SDC measured −1,024.17 ps. The worst path starts at PHY boundary register bit 126 and ends at PC1. The placement report gives the macro pin as pc__pi[130].
+
+The trial Tcl repositions existing single-load buffer and inverter chains while preserving every net connection and device. The tab-separated receipt gives the target macro, pin, number of repositioned cells, original chain length and original maximum hop in microns. A completed legal placement and fresh TT replay are needed to judge the edit.
