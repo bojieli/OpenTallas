@@ -241,7 +241,7 @@ def start_repack(repo=REPO, runner=None):
     the work, burned ~20 CPU-min per tick and left tmp packs.  Run it in its own user unit with no time limit; live_pack_processes() makes later
     ticks defer while it runs.  -> True when the unit was started."""
     cmd = ["systemd-run", "--user", "--collect", "--quiet", "--unit=mq-pack-repack", "-p", "Nice=10", f"--working-directory={repo}",
-           "git", "-c", "pack.threads=8", "repack", "-d", "-q", "--geometric=2", "--write-midx"]
+           "git", "repack", "-d", "-q", "--geometric=2", "--write-midx"]     # argv[1] must be "repack": live_pack_processes matches it
     r = (runner or run)(cmd, cwd=str(repo), check=False, timeout=60)
     log(f"pack guard: detached geometric repack (unit mq-pack-repack) start rc={r.returncode} {(r.stderr or '').strip()[-200:]}")
     return r.returncode == 0

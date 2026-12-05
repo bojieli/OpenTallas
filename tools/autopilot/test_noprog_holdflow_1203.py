@@ -54,5 +54,5 @@ def test_new_pass_table_younger_than_window_is_not_judged():
 def test_pregrt_repair_prints_progress_rows():
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "die_plan"))
     import pregrt_ff_hold as P
-    assert "repair_timing -hold -hold_margin $margin -max_buffer_percent 100 -verbose" in P.TAIL
-    assert "repair_timing -hold -hold_margin $margin -max_buffer_percent $pct -verbose" in P.TAIL
+    assert "repair_timing -hold -hold_margin $margin {*}[pg_h2_args] -max_buffer_percent 100 -verbose" in P.TAIL
+    assert "repair_timing -hold -hold_margin $margin {*}[pg_h2_args] -max_buffer_percent $pct -verbose" in P.TAIL

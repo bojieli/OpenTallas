@@ -14,6 +14,7 @@ def test_start_repack_uses_detached_unit(tmp_path, monkeypatch):
     monkeypatch.setattr(M, "log", lambda *a: None)
     ok = M.start_repack(tmp_path, runner=lambda cmd, **k: seen.append(cmd) or subprocess.CompletedProcess(cmd, 0, "", ""))
     assert ok and seen[0][:3] == ["systemd-run", "--user", "--collect"] and "--geometric=2" in seen[0]
+    assert seen[0][seen[0].index("git") + 1] == "repack"          # live_pack_processes defers on exactly this
 
 
 def test_pack_guard_returns_after_starting_the_unit(tmp_path, monkeypatch):
