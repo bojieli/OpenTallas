@@ -1,0 +1,15 @@
+{
+  "source_plan": "R5-F 11ede0580d2c",
+  "scope": "kv3_pv_v7 i_pvw__u_ctl_req_t",
+  "period_ps": 833,
+  "original": "{u_cland_i_pvw__u_ctl_req_t {318.03790 1484.51200 382.83790 1503.36000} ring:i_pvw__u_ctl_req_t}",
+  "candidate": "{u_cland_i_pvw__u_ctl_req_t {294.62400 1484.51200 390.96000 1503.36000} ring:i_pvw__u_ctl_req_t@1.4500+ff}",
+  "measurements": {
+    "candidate_other_landing_windows_intersected": 0,
+    "candidate_hard_cores_intersected": 0,
+    "canonical_generated_placement_groups_changed": 1,
+    "idempotence": true
+  },
+  "physical_test": "intel2:/dev/shm/CODEX-Y/v7/ring-ff/place.log",
+  "status": "Candidate for a new placement run from 2_floorplan.odb. The earlier 3,169-cell incremental result used a different placement."
+}

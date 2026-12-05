@@ -68,6 +68,15 @@
       "view_sha256": "0ba70d218a284c1f503199f67afdae249b825df50f18ccc0336e299050e398b1",
       "nested_empty": [],
       "gds_bytes": 8999426
+    },
+    "kv_cland_w523_ns_23deb": {
+      "odb_sha256": "e4c20515d46adfbe42ac7a9a9f148ae3a1bacf1a294738a321b234f209b2c6d0",
+      "def_sha256": "7a55a00f4953c8f9a4befc70328612827c34de91550bc8cc83645acd62b38477",
+      "def_zst_sha256": "19067a771a09b810111d6aab53fbfcf2f5a0500b9665608a177a8aa717240599",
+      "record": "",
+      "view_sha256": "67382870d370acff883c181eb43846dbd0dc7dfc88152fb7f938be085d481dd8",
+      "nested_empty": [],
+      "gds_bytes": 17376950
     }
   }
 }
