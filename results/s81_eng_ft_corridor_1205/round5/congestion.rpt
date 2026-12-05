@@ -1,0 +1,4 @@
+violation type: Horizontal congestion
+	srcs: net:u_bound.cland_ft0_i\[527\] net:u_bound.cland_ft0_i\[546\] net:u_bound.cland_ft0_i\[618\] net:u_bound.cland_ft0_i\[700\] net:u_bound.cland_ft0_i\[701\] net:u_bound.cland_ft0_i\[706\] net:u_bound.cland_ft0_i\[737\] net:u_bound.u_lpad_xtier_i1.r\[1\]\[230\] net:u_bound.u_ft_ft0_o_0/net63736 net:u_bound.u_ft_ft0_o_0/net63716 net:u_bound.u_ft_ft0_o_0/net63657 net:u_bound.u_ft_ft0_o_0/net63560 net:u_bound.u_ft_ft0_o_0/net63552 net:u_bound.u_ft_ft0_o_0/net63543 net:u_bound.u_ft_ft0_o_0/net63541 net:u_bound.u_ft_ft0_o_0/net47934 net:u_bound.u_ft_ft0_o_0/net70541 net:u_bound.u_ft_ft0_o_0/net70577 net:u_bound.u_ft_ft0_o_0/net70612
+	comment: capacity:18 usage:19 congestion:1
+	bbox = (1264.2600, 1105.2300) - (1264.8300, 1105.8000) on Layer -
