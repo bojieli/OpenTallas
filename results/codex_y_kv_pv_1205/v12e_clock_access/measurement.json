@@ -89,6 +89,52 @@
       ],
       "new_local_merged_markers": 0,
       "geometric_shorts": 0
+    },
+    {
+      "arm": "parent_via_obstructions",
+      "def_sha256": "f57c8e592987ca195e227eff3666aa26bd6f446433ee857fec6c9b0e4dd7054e",
+      "routed_clock_nets": 8,
+      "router_log_and_report_markers": 0,
+      "fresh_check_markers": 0,
+      "design_is_routed": true,
+      "v5_sites_dbu": [
+        [
+          241896,
+          138208
+        ],
+        [
+          241896,
+          431968
+        ],
+        [
+          241896,
+          1192352
+        ],
+        [
+          241896,
+          898592
+        ],
+        [
+          840648,
+          431968
+        ],
+        [
+          840648,
+          1192160
+        ],
+        [
+          840648,
+          898400
+        ],
+        [
+          840648,
+          138400
+        ]
+      ],
+      "new_local_merged_markers": 0,
+      "geometric_shorts": 0,
+      "obstructions_added": 48,
+      "repeat_obstructions_added": 0
     }
   ],
   "deck_sha256": "d8b963c69872510159604162dd0c0585d97ea58e51940b2cabffed20fdd50ea9",
