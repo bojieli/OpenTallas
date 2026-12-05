@@ -8,7 +8,11 @@ geometry=json.loads((d/"corridors.json").read_text())
 assert geometry["exposed_real_metal_um2"] == geometry["opened_outside_mask"] == 0
 assert len(geometry["pin_open_um2"]) == 6 and min(geometry["pin_open_um2"].values()) > 0
 assert geometry["rectangles"] == len((d/"corridors.tsv").read_text().splitlines()) == 29
-for job, overflow in (("grt_probe",3326),("grt_fixed",2056)):
+residual=json.loads((d/"residual/corridors.json").read_text())
+assert residual["rectangles"] == len((d/"residual/corridors.tsv").read_text().splitlines()) == 58
+assert residual["exposed_real_metal_um2"] == residual["opened_outside_mask"] == 0
+assert residual["pin_open_um2"] == geometry["pin_open_um2"]
+for job, overflow in (("grt_probe",3326),("grt_fixed",2056),("residual/grt_fixed2",1794)):
     text=(d/f"{job}.log").read_text()
     assert "GRT_PROBE_COMPLETE" in text and "Routed nets: 133451" in text
     totals=re.findall(r"^Total\s+\d+\s+\d+\s+[\d.]+%\s+\d+\s*/\s*\d+\s*/\s*(\d+)",text,re.M)
