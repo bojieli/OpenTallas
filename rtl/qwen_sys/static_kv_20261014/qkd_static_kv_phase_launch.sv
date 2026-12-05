@@ -35,6 +35,25 @@ module qkd_static_kv_phase_launch #(
  wire[9:0]next_gap=(q==0)?10'd768:q;
  wire phase_ok=SAME_CLOCK||(next_gap>=10'(SAFE_LOW_U)&&next_gap<=10'(SAFE_HIGH_U));
  reg gap_bad;integer i;
+`ifdef OT_KVPH_HELD_PIPE
+ // Opt-in same-cycle-exact retime of held!=meta_q (default OFF): neq_r always equals (held!=meta_q).
+ // held_next = rn ? (en ? meta_q : held) : 0 ; meta_q_next = {ctx_t,epoch,layer}. Both candidate
+ // compares come from registers/inputs in parallel with en; en only drives the final 2:1 select.
+ reg neq_r;
+ wire[35:0] meta_in={ctx_t,epoch,layer};
+ `define OT_KVPH_HNE neq_r
+ wire core_en;
+ always @(posedge ck)begin
+  if(!rn)neq_r<=|meta_in;
+`ifdef OT_KVPH_HELD_PIPE_MUT
+  else neq_r<=(held!=meta_in);   // MUTANT: ignores held update
+`else
+  else neq_r<=core_en?(meta_q!=meta_in):(held!=meta_in);
+`endif
+ end
+`else
+ `define OT_KVPH_HNE held!=meta_q
+`endif
  always @*begin
   gap_bad=0;for(integer k=0;k<3;k=k+1)if(go_q[k]&&lane_hold[k]!=0)gap_bad=1;
  end
@@ -50,7 +69,7 @@ module qkd_static_kv_phase_launch #(
    for(i=0;i<3;i=i+1)if(lane_hold[i]!=0)lane_hold[i]<=lane_hold[i]-1'b1;
    idle_core<=hold_q==0&&go_q==0&&!ctrl_go&&!kgo&&!vgo;
    if(|go_q)begin
-    if((!phase_ok&&MUT!=2)||gap_bad||(hold_q!=0&&held!=meta_q))fault_core<=1;
+    if((!phase_ok&&MUT!=2)||gap_bad||(hold_q!=0&&`OT_KVPH_HNE))fault_core<=1;
     else if(!fault_core)begin
      tag<=tag^go_q;held<=meta_q;hold_q<=8'(META_HOLD_CORE);
      for(i=0;i<3;i=i+1)if(go_q[i])lane_hold[i]<=8'(META_HOLD_CORE);
@@ -58,6 +77,10 @@ module qkd_static_kv_phase_launch #(
    end
   end
  end
+`ifdef OT_KVPH_HELD_PIPE
+ // held update enable (same condition as the else-if branch above, rn high)
+ assign core_en=rn&&(|go_q)&&!((!phase_ok&&MUT!=2)||gap_bad||(hold_q!=0&&`OT_KVPH_HNE))&&!fault_core;
+`endif
  (* async_reg="true" *)reg[2:0]tag_meta,tag_sync;
  reg[2:0]seen;
  wire[2:0]observed=(MUT==1)?tag_meta:tag_sync;
