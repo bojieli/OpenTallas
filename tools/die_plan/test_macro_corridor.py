@@ -54,7 +54,8 @@ def test_outside_edge_and_merged_binding(inputs, tmp_path):
     verdict = dict(core_sha256={"core": inputs[3]["gds_sha256"]},
                    corridor_lef_sha256={"core": corridor.digest(lef)}, empty_allowed=["ot_rom_test"])
     assert merged.corridor_binding(verdict, [lef])
-    for change in ({"corridor_lef_sha256": {}}, {"core_sha256": {}}, {"empty_allowed": ["ot_sram_x"]}):
+    for change in ({"corridor_lef_sha256": {}}, {"core_sha256": {}}, {"empty_allowed": ["ot_sram_x"]},
+                   {"allow_empty": "ot_rom_x|ot_sram_x"}, {"allow_empty": ".*"}):
         assert not merged.corridor_binding(dict(verdict, **change), [lef])
     lef.write_bytes(output + b"\n")
     assert not merged.corridor_binding(verdict, [lef])

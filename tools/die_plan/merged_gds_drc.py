@@ -313,6 +313,11 @@ def corridor_binding(verdict, lefs):
     if not views:
         return not verdict.get("corridor_lef_sha256")
     streams = verdict.get("core_sha256") or {}
+    # The merger uses re.match for nested cells and does not enumerate nested
+    # cells it accepted. Restrict its input as well as its top-level census.
+    allow = verdict.get("allow_empty") or ""
+    if allow and not all(re.fullmatch(r"ot_rom_[A-Za-z0-9_]+", name) for name in allow.split("|")):
+        return False
     return (verdict.get("corridor_lef_sha256") == views
             and all(streams.get(macro_name(lef)) == corridor_stream(lef)
                     for lef in lefs if corridor_stream(lef))
@@ -424,7 +429,7 @@ def run(a):
                 corridor_lef_sha256=corridor_inputs(a.lef),
                 core_db_sha256={m: core_db_sha(src) for m, src in cores})
     if meta["corridor_lef_sha256"] and not corridor_binding(meta, a.lef):
-        raise ValueError("corridor LEF requires the original, byte-matched core stream")
+        raise ValueError("corridor merge requires matching core streams and an explicit ROM-only empty list")
     (out / "run_meta.json").write_text(json.dumps(meta, indent=1))
     try:
         return _run(a, out, cores)
