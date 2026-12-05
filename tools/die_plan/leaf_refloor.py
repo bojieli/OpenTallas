@@ -353,12 +353,16 @@ def kit_istations(K, mvkit, rd, wr, log):
     log.append("istations.tcl: %d soft CS bank stages of %d moved lanes ride" % (ns, len(lanes)))
 
 
+FACE_STRIP = 120.0       # kit records within this of the E / N face are face-anchored (landing bands, reset taps) and follow it
+
+
 def kit_landing(K, sol, rd, wr, log):
     """landing_placement.tcl rectangles that stand beside a moved core (original box + 3 um) ride with it"""
     if not os.path.exists(os.path.join(K, "landing_placement.tcl")):
         return
+    W0, H0 = sol["outline_old_um"]; dW = sol["outline_um"][0] - W0; dH = sol["outline_um"][1] - H0
     s = rd("landing_placement.tcl"); boxes = [(c["x"] - 3, c["y"] - 3, c["x"] + c["w"] + 3, c["y"] + c["h"] + 3, c["dx"], c["dy"]) for c in sol["cores"] if c["dx"] or c["dy"]]
-    n = [0]
+    n = [0, 0]
 
     def rect(q):
         a = [float(q.group(i)) for i in (2, 3, 4, 5)]
@@ -366,9 +370,40 @@ def kit_landing(K, sol, rd, wr, log):
             if a[0] >= x0 and a[2] <= x1 and a[1] >= y0 and a[3] <= y1:
                 n[0] += 1
                 return "%s{%.5f %.5f %.5f %.5f}" % (q.group(1), a[0] + dx, a[1] + dy, a[2] + dx, a[3] + dy)
+        fx = dW if (dW and a[2] >= W0 - FACE_STRIP) else 0.0
+        fy = dH if (dH and a[3] >= H0 - FACE_STRIP) else 0.0
+        if fx or fy:
+            n[1] += 1
+            return "%s{%.5f %.5f %.5f %.5f}" % (q.group(1), a[0] + fx, a[1] + fy, a[2] + fx, a[3] + fy)
         return q.group(0)
     s = re.sub(r"(\s)\{([\d.]+) ([\d.]+) ([\d.]+) ([\d.]+)\}", rect, s)
-    log.append("landing_placement.tcl: %d rectangle(s) beside a moved core ride with it" % n[0]); wr("landing_placement.tcl", s)
+    log.append("landing_placement.tcl: %d rectangle(s) beside a moved core ride with it, %d in the E / N face strip follow the face" % (n[0], n[1])); wr("landing_placement.tcl", s)
+    # landing_contract.json bands (rect_um) and reset_taps.tcl N / E face points follow the face too
+    if os.path.exists(os.path.join(K, "landing_contract.json")):
+        c = json.loads(rd("landing_contract.json")); k = [0]
+
+        def walk(o):
+            if isinstance(o, dict):
+                for key, v in o.items():
+                    if key == "rect_um" and isinstance(v, list) and len(v) == 4:
+                        fx = dW if (dW and v[2] >= W0 - FACE_STRIP) else 0.0; fy = dH if (dH and v[3] >= H0 - FACE_STRIP) else 0.0
+                        if fx or fy:
+                            o[key] = [round(v[0] + fx, 4), round(v[1] + fy, 4), round(v[2] + fx, 4), round(v[3] + fy, 4)]; k[0] += 1
+                    else:
+                        walk(v)
+            elif isinstance(o, list):
+                for v in o:
+                    walk(v)
+        walk(c); wr("landing_contract.json", json.dumps(c, indent=1)); log.append("landing_contract.json: %d band rect(s) follow the face" % k[0])
+    if os.path.exists(os.path.join(K, "reset_taps.tcl")):
+        t = rd("reset_taps.tcl"); m = [0]
+
+        def pt(q):
+            x, y = float(q.group(1)), float(q.group(2))
+            if dW and x >= W0 - FACE_STRIP: x += dW; m[0] += 1
+            if dH and y >= H0 - FACE_STRIP: y += dH; m[0] += 1
+            return "{%s %s}" % (tcl_fix(x), tcl_fix(y))
+        wr("reset_taps.tcl", re.sub(r"\{([\d.]+) ([\d.]+)\}", pt, t)); log.append("reset_taps.tcl: %d coordinate(s) follow the face" % m[0])
 
 
 

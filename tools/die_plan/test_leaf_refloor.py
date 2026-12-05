@@ -88,6 +88,29 @@ class T(unittest.TestCase):
             r = json.load(open(o)); self.assertEqual(r["leaf_tiles"], 2); self.assertEqual(r["stacks"]["s_1N"]["tiles"], 2)
             self.assertGreater(r["stacks"]["s_1N"]["sum_dH"], 0); self.assertGreaterEqual(r["stacks"]["s_1N"]["max_dW"], 0)
 
+    def test_kit_face_anchored_landing_follows_face(self):
+        _, _, s = sol(80)
+        W0, H0 = s["outline_old_um"]
+        with tempfile.TemporaryDirectory() as t:
+            K = Path(t)
+            (K / "config.mk").write_text("export DIE_AREA = 0 0 600 400\nexport CORE_AREA = 4.32 4.32 595.68 395.68\n")
+            (K / "macro_place.tcl").write_text("")
+            (K / "io.tcl").write_text("")
+            (K / "landing_placement.tcl").write_text("set g {\n  {a {300.00000 350.00000 310.00000 390.00000} x}\n  {b {10.00000 10.00000 20.00000 20.00000} y}\n}\n")
+            (K / "landing_contract.json").write_text(json.dumps({"bands": {"u": {"rect_um": [300.0, 350.0, 310.0, 390.0]}, "w": {"rect_um": [10.0, 10.0, 20.0, 20.0]}}}))
+            (K / "reset_taps.tcl").write_text("set t {{225.696 395.0}}\n")
+            log = []
+            try:
+                R.apply_kit(s, str(K), False, log)
+            except AssertionError:
+                pass
+            # macros absent: apply_kit stops at the macro step; call the landing step directly
+            R.kit_landing(str(K), s, lambda f: (K / f).read_text(), lambda f, v: (K / f).write_text(v), log)
+            lp = (K / "landing_placement.tcl").read_text(); c = json.loads((K / "landing_contract.json").read_text())
+            self.assertIn("%.5f" % (350.0 + s["dH"]), lp); self.assertIn("10.00000 10.00000 20.00000 20.00000", lp)
+            self.assertEqual(c["bands"]["w"]["rect_um"], [10.0, 10.0, 20.0, 20.0])
+            self.assertAlmostEqual(c["bands"]["u"]["rect_um"][1], 350.0 + s["dH"], places=3)
+
 
 if __name__ == "__main__":
     unittest.main()
