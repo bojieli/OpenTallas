@@ -1,0 +1,562 @@
+[
+ {
+  "op": "test",
+  "path": "/dies/qwen_compute/hold_items/coll_ft__cl78c7b300",
+  "value": "owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "replace",
+  "path": "/dies/qwen_compute/hold_items/coll_ft__cl78c7b300",
+  "value": "owner=QC-PUB eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "test",
+  "path": "/dies/qwen_compute/hold_items/coll_ftc",
+  "value": "owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "replace",
+  "path": "/dies/qwen_compute/hold_items/coll_ftc",
+  "value": "owner=QC-PUB eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "test",
+  "path": "/dies/qwen_compute/hold_items/coll_ftn",
+  "value": "owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "replace",
+  "path": "/dies/qwen_compute/hold_items/coll_ftn",
+  "value": "owner=QC-PUB eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "test",
+  "path": "/dies/qwen_compute/hold_items/sle_fe_v1__cl1cbb7497",
+  "value": "owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "replace",
+  "path": "/dies/qwen_compute/hold_items/sle_fe_v1__cl1cbb7497",
+  "value": "owner=QC-PUB eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "test",
+  "path": "/dies/qwen_compute/hold_items/sle_fe_v1__cl8210183c",
+  "value": "owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "replace",
+  "path": "/dies/qwen_compute/hold_items/sle_fe_v1__cl8210183c",
+  "value": "owner=QC-PUB eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "test",
+  "path": "/dies/qwen_compute/hold_items/sle_fe_v3",
+  "value": "owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "replace",
+  "path": "/dies/qwen_compute/hold_items/sle_fe_v3",
+  "value": "owner=QC-PUB eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "test",
+  "path": "/dies/qwen_compute/hold_items/sle_fw_v2__cl6740750e",
+  "value": "owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "replace",
+  "path": "/dies/qwen_compute/hold_items/sle_fw_v2__cl6740750e",
+  "value": "owner=QC-PUB eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "test",
+  "path": "/dies/qwen_compute/hold_items/sle_fw_v3",
+  "value": "owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "replace",
+  "path": "/dies/qwen_compute/hold_items/sle_fw_v3",
+  "value": "owner=QC-PUB eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "test",
+  "path": "/dies/qwen_compute/hold_items/sle_hc0__cl929603c0__cl38badc56",
+  "value": "owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "replace",
+  "path": "/dies/qwen_compute/hold_items/sle_hc0__cl929603c0__cl38badc56",
+  "value": "owner=QC-PUB eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "test",
+  "path": "/dies/qwen_compute/hold_items/sle_hc1__cl22c1ff36__pve289215f",
+  "value": "owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "replace",
+  "path": "/dies/qwen_compute/hold_items/sle_hc1__cl22c1ff36__pve289215f",
+  "value": "owner=QC-PUB eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "test",
+  "path": "/dies/qwen_compute/hold_items/sle_hc1__cl7d360508__pv97423966",
+  "value": "owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "replace",
+  "path": "/dies/qwen_compute/hold_items/sle_hc1__cl7d360508__pv97423966",
+  "value": "owner=QC-PUB eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "test",
+  "path": "/dies/qwen_compute/hold_items/sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b",
+  "value": "owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "replace",
+  "path": "/dies/qwen_compute/hold_items/sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b",
+  "value": "owner=QC-PUB eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "test",
+  "path": "/dies/qwen_compute/hold_items/sle_sc_v1__cl7479a5ec",
+  "value": "owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "replace",
+  "path": "/dies/qwen_compute/hold_items/sle_sc_v1__cl7479a5ec",
+  "value": "owner=QC-PUB eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "test",
+  "path": "/dies/qwen_compute/hold_items/sle_sc_v2",
+  "value": "owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "replace",
+  "path": "/dies/qwen_compute/hold_items/sle_sc_v2",
+  "value": "owner=QC-PUB eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "test",
+  "path": "/dies/qwen_compute/hold_items/sle_sc_v3",
+  "value": "owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "replace",
+  "path": "/dies/qwen_compute/hold_items/sle_sc_v3",
+  "value": "owner=QC-PUB eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "test",
+  "path": "/dies/qwen_compute/hold_items/sle_st_b_v1__pv0e7b1dcc",
+  "value": "owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "replace",
+  "path": "/dies/qwen_compute/hold_items/sle_st_b_v1__pv0e7b1dcc",
+  "value": "owner=QC-PUB eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "test",
+  "path": "/dies/qwen_compute/hold_items/sle_st_b_v1__pvc5a85fd4__pv7b7fafb4",
+  "value": "owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "replace",
+  "path": "/dies/qwen_compute/hold_items/sle_st_b_v1__pvc5a85fd4__pv7b7fafb4",
+  "value": "owner=QC-PUB eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "test",
+  "path": "/dies/qwen_compute/hold_items/sle_st_b_v2__cl14c98df5__pv41c959f3",
+  "value": "owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "replace",
+  "path": "/dies/qwen_compute/hold_items/sle_st_b_v2__cl14c98df5__pv41c959f3",
+  "value": "owner=QC-PUB eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "test",
+  "path": "/dies/qwen_compute/hold_items/sle_st_b_v2__cl14c98df5__pvcd986c42",
+  "value": "owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "replace",
+  "path": "/dies/qwen_compute/hold_items/sle_st_b_v2__cl14c98df5__pvcd986c42",
+  "value": "owner=QC-PUB eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "test",
+  "path": "/dies/qwen_compute/hold_items/sle_st_b_v2__clfde1249e",
+  "value": "owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "replace",
+  "path": "/dies/qwen_compute/hold_items/sle_st_b_v2__clfde1249e",
+  "value": "owner=QC-PUB eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "test",
+  "path": "/dies/qwen_compute/hold_items/sle_stm_v1__clbe630b9c",
+  "value": "owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "replace",
+  "path": "/dies/qwen_compute/hold_items/sle_stm_v1__clbe630b9c",
+  "value": "owner=QC-PUB eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "test",
+  "path": "/dies/qwen_compute/hold_items/sle_stm_v2__cl55be2264",
+  "value": "owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "replace",
+  "path": "/dies/qwen_compute/hold_items/sle_stm_v2__cl55be2264",
+  "value": "owner=QC-PUB eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "test",
+  "path": "/dies/qwen_compute/hold_items/sle_stm_v2__cl7b3062fa",
+  "value": "owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "replace",
+  "path": "/dies/qwen_compute/hold_items/sle_stm_v2__cl7b3062fa",
+  "value": "owner=QC-PUB eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "test",
+  "path": "/dies/qwen_compute/hold_items/sle_stm_v3",
+  "value": "owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "replace",
+  "path": "/dies/qwen_compute/hold_items/sle_stm_v3",
+  "value": "owner=QC-PUB eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "test",
+  "path": "/dies/qwen_compute/hold_items/sle_su_l0__cl086d85ba",
+  "value": "owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "replace",
+  "path": "/dies/qwen_compute/hold_items/sle_su_l0__cl086d85ba",
+  "value": "owner=QC-PUB eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "test",
+  "path": "/dies/qwen_compute/hold_items/sle_su_l0__cl7a55c676",
+  "value": "owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "replace",
+  "path": "/dies/qwen_compute/hold_items/sle_su_l0__cl7a55c676",
+  "value": "owner=QC-PUB eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "test",
+  "path": "/dies/qwen_compute/hold_items/slw_fe_v1__cl95cd1d0c",
+  "value": "owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "replace",
+  "path": "/dies/qwen_compute/hold_items/slw_fe_v1__cl95cd1d0c",
+  "value": "owner=QC-PUB eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "test",
+  "path": "/dies/qwen_compute/hold_items/slw_fe_v1__clfe325744__cldb4efe33",
+  "value": "owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "replace",
+  "path": "/dies/qwen_compute/hold_items/slw_fe_v1__clfe325744__cldb4efe33",
+  "value": "owner=QC-PUB eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "test",
+  "path": "/dies/qwen_compute/hold_items/slw_fw_v2__cl8537f156",
+  "value": "owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "replace",
+  "path": "/dies/qwen_compute/hold_items/slw_fw_v2__cl8537f156",
+  "value": "owner=QC-PUB eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "test",
+  "path": "/dies/qwen_compute/hold_items/slw_fw_v2__cl8f84514c",
+  "value": "owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "replace",
+  "path": "/dies/qwen_compute/hold_items/slw_fw_v2__cl8f84514c",
+  "value": "owner=QC-PUB eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "test",
+  "path": "/dies/qwen_compute/hold_items/slw_hc0__cl4f54b7a3__pvd0aa3ddc",
+  "value": "owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "replace",
+  "path": "/dies/qwen_compute/hold_items/slw_hc0__cl4f54b7a3__pvd0aa3ddc",
+  "value": "owner=QC-PUB eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "test",
+  "path": "/dies/qwen_compute/hold_items/slw_hc0__cl4f54b7a3__pvde134a90",
+  "value": "owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "replace",
+  "path": "/dies/qwen_compute/hold_items/slw_hc0__cl4f54b7a3__pvde134a90",
+  "value": "owner=QC-PUB eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "test",
+  "path": "/dies/qwen_compute/hold_items/slw_hc1__cl3449ea95",
+  "value": "owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "replace",
+  "path": "/dies/qwen_compute/hold_items/slw_hc1__cl3449ea95",
+  "value": "owner=QC-PUB eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "test",
+  "path": "/dies/qwen_compute/hold_items/slw_hc1__cl68f9248e__cl144ee7b3",
+  "value": "owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "replace",
+  "path": "/dies/qwen_compute/hold_items/slw_hc1__cl68f9248e__cl144ee7b3",
+  "value": "owner=QC-PUB eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "test",
+  "path": "/dies/qwen_compute/hold_items/slw_hc1__cl68f9248e__cle683a076",
+  "value": "owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "replace",
+  "path": "/dies/qwen_compute/hold_items/slw_hc1__cl68f9248e__cle683a076",
+  "value": "owner=QC-PUB eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "test",
+  "path": "/dies/qwen_compute/hold_items/slw_hc3__cld86a7ad4__pv6c2c33ed",
+  "value": "owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "replace",
+  "path": "/dies/qwen_compute/hold_items/slw_hc3__cld86a7ad4__pv6c2c33ed",
+  "value": "owner=QC-PUB eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "test",
+  "path": "/dies/qwen_compute/hold_items/slw_hc3__cld86a7ad4__pvfd488b8f",
+  "value": "owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "replace",
+  "path": "/dies/qwen_compute/hold_items/slw_hc3__cld86a7ad4__pvfd488b8f",
+  "value": "owner=QC-PUB eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "test",
+  "path": "/dies/qwen_compute/hold_items/slw_sc_v1__cl63e5a7a2",
+  "value": "owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "replace",
+  "path": "/dies/qwen_compute/hold_items/slw_sc_v1__cl63e5a7a2",
+  "value": "owner=QC-PUB eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "test",
+  "path": "/dies/qwen_compute/hold_items/slw_sc_v1__cl64543eaf__cl4590432d",
+  "value": "owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "replace",
+  "path": "/dies/qwen_compute/hold_items/slw_sc_v1__cl64543eaf__cl4590432d",
+  "value": "owner=QC-PUB eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "test",
+  "path": "/dies/qwen_compute/hold_items/slw_sc_v1__cl64543eaf__cl5e017c6f",
+  "value": "owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "replace",
+  "path": "/dies/qwen_compute/hold_items/slw_sc_v1__cl64543eaf__cl5e017c6f",
+  "value": "owner=QC-PUB eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "test",
+  "path": "/dies/qwen_compute/hold_items/slw_sc_v3",
+  "value": "owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "replace",
+  "path": "/dies/qwen_compute/hold_items/slw_sc_v3",
+  "value": "owner=QC-PUB eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "test",
+  "path": "/dies/qwen_compute/hold_items/slw_st_b_v1__cl6357f1cc__pvffd43fdc",
+  "value": "owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "replace",
+  "path": "/dies/qwen_compute/hold_items/slw_st_b_v1__cl6357f1cc__pvffd43fdc",
+  "value": "owner=QC-PUB eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "test",
+  "path": "/dies/qwen_compute/hold_items/slw_st_b_v1__cle6023ec2",
+  "value": "owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "replace",
+  "path": "/dies/qwen_compute/hold_items/slw_st_b_v1__cle6023ec2",
+  "value": "owner=QC-PUB eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "test",
+  "path": "/dies/qwen_compute/hold_items/slw_st_b_v2__pva66d0f22__pv3d7bec84",
+  "value": "owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "replace",
+  "path": "/dies/qwen_compute/hold_items/slw_st_b_v2__pva66d0f22__pv3d7bec84",
+  "value": "owner=QC-PUB eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "test",
+  "path": "/dies/qwen_compute/hold_items/slw_st_b_v2__pva66d0f22__pvb80e2003",
+  "value": "owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "replace",
+  "path": "/dies/qwen_compute/hold_items/slw_st_b_v2__pva66d0f22__pvb80e2003",
+  "value": "owner=QC-PUB eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "test",
+  "path": "/dies/qwen_compute/hold_items/slw_st_b_v2__pvc2ec5bfb",
+  "value": "owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "replace",
+  "path": "/dies/qwen_compute/hold_items/slw_st_b_v2__pvc2ec5bfb",
+  "value": "owner=QC-PUB eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "test",
+  "path": "/dies/qwen_compute/hold_items/slw_stm_v1__cle34a73c3",
+  "value": "owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "replace",
+  "path": "/dies/qwen_compute/hold_items/slw_stm_v1__cle34a73c3",
+  "value": "owner=QC-PUB eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "test",
+  "path": "/dies/qwen_compute/hold_items/slw_stm_v2__cl1ca9c415",
+  "value": "owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "replace",
+  "path": "/dies/qwen_compute/hold_items/slw_stm_v2__cl1ca9c415",
+  "value": "owner=QC-PUB eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "test",
+  "path": "/dies/qwen_compute/hold_items/slw_stm_v2__cl9beb65e6",
+  "value": "owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "replace",
+  "path": "/dies/qwen_compute/hold_items/slw_stm_v2__cl9beb65e6",
+  "value": "owner=QC-PUB eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "test",
+  "path": "/dies/qwen_compute/hold_items/slw_stm_v3",
+  "value": "owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "replace",
+  "path": "/dies/qwen_compute/hold_items/slw_stm_v3",
+  "value": "owner=QC-PUB eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "test",
+  "path": "/dies/qwen_compute/hold_items/slw_su_l0__cl1a1c1f8f",
+  "value": "owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "replace",
+  "path": "/dies/qwen_compute/hold_items/slw_su_l0__cl1a1c1f8f",
+  "value": "owner=QC-PUB eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "test",
+  "path": "/dies/qwen_compute/hold_items/slw_su_l0__cl1e5219ea",
+  "value": "owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "replace",
+  "path": "/dies/qwen_compute/hold_items/slw_su_l0__cl1e5219ea",
+  "value": "owner=QC-PUB eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "test",
+  "path": "/dies/qwen_compute/hold_items/slw_su_l0__cl76fb247e",
+  "value": "owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "replace",
+  "path": "/dies/qwen_compute/hold_items/slw_su_l0__cl76fb247e",
+  "value": "owner=QC-PUB eta=2026-12-07 09:00 [QC-INT-R3c 11-29 RESIGN-DEFER, OWNER any-plan count: already signed, re-sign deferred to last; release when the unsigned types are done]"
+ },
+ {
+  "op": "test",
+  "path": "/dies/qwen_compute/hold_items/sle_hc2__clcc5e3e61",
+  "value": "owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-30 RESIGN-DEFER, OWNER any-plan count: already signed; r002i re-sign deferred to last]"
+ },
+ {
+  "op": "replace",
+  "path": "/dies/qwen_compute/hold_items/sle_hc2__clcc5e3e61",
+  "value": "owner=QC-PUB eta=2026-12-07 09:00 [QC-INT-R3c 11-30 RESIGN-DEFER, OWNER any-plan count: already signed; r002i re-sign deferred to last]"
+ },
+ {
+  "op": "test",
+  "path": "/dies/qwen_compute/hold_items/sle_su_l1__clc6d66f5b",
+  "value": "owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-30 RESIGN-DEFER, OWNER any-plan count: already signed; r002i re-sign deferred to last]"
+ },
+ {
+  "op": "replace",
+  "path": "/dies/qwen_compute/hold_items/sle_su_l1__clc6d66f5b",
+  "value": "owner=QC-PUB eta=2026-12-07 09:00 [QC-INT-R3c 11-30 RESIGN-DEFER, OWNER any-plan count: already signed; r002i re-sign deferred to last]"
+ },
+ {
+  "op": "test",
+  "path": "/dies/qwen_compute/hold_items/slw_hc0__cl1bc59e1c",
+  "value": "owner=QC-INT-R3 eta=2026-12-07 09:00 [QC-INT-R3c 11-30 RESIGN-DEFER, OWNER any-plan count: already signed; r002i re-sign deferred to last]"
+ },
+ {
+  "op": "replace",
+  "path": "/dies/qwen_compute/hold_items/slw_hc0__cl1bc59e1c",
+  "value": "owner=QC-PUB eta=2026-12-07 09:00 [QC-INT-R3c 11-30 RESIGN-DEFER, OWNER any-plan count: already signed; r002i re-sign deferred to last]"
+ }
+]
