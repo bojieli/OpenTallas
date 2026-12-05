@@ -68873,3 +68873,4 @@ epyc9 spread active | DONT_USE_CHECK PASS 1_2_yosys.v: no DONT_USE cell (*x1p*_A
 epyc9 btgroup active | 64.65. Executing AST frontend in derive mode using pre-parsed AST for module `\ot_s81sl_xs4'.
 epyc8 btstream active | SDC_LINT PASS /work errors 0 liberty 16
 epyc8 mus_eco active | STAGE_RESUME skip make grt (reused step, start step 5)
+- 2026-12-05 10:59 PST G0 [CODEX-P -> KV-INTEG, KV-DIEPLAN] Native whole-plan G0 of m1 plus east row PASS: 0 errors, 0 pending-view, 5334 warnings, 93 types / 175 partitions, 12 G3-eligible; max cut ratio .1711, max partition-segment ratio .4723. Report epyc10 CODEX-P/east_g0/g0_report.json. M2 corrected all six HGI source records: the original sidecar patch correctly rejected the changed preimage. New 48-op side_m2.json keeps five corrected sources in place, replaces tN and adds ft30; replayed on actual m2 strip sidecar sha 23cec4ebb57b. Branch 793c2fbdca7 supports --side-patch. No whole m2 east bind or placement receipt.
