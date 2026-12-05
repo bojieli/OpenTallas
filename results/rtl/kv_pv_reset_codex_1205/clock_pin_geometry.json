@@ -1,0 +1,42 @@
+{
+  "type": "kv3_pv_v8e",
+  "candidate": "3c310c7abd9c",
+  "check": "kit_contract.clock_pin_geometry",
+  "classification": "static generated-kit geometry; advisory in partition preflight",
+  "errors": [
+    "landing_contract.json: clock fclk_in_ft0_i conflicts with budget plan tap"
+  ],
+  "budget_um": [
+    1074.272,
+    422.304
+  ],
+  "landing_um": [
+    1071.7333,
+    422.304
+  ],
+  "io_tcl_um": [
+    1074.272,
+    422.304
+  ],
+  "delta_x_um": 2.5387,
+  "tolerance_um": 0.001,
+  "sha256": {
+    "budget.json": "dc93fa955cc7df1a5f542698d41cbea382efee0764ddf6d664d8f793eaea6739",
+    "landing_contract.json": "fb66a4794331a692ff919fd480dcf4808117e03c501f86cb65b3b7ba99efda8f",
+    "io.tcl": "adecb925fdf6d84bd3b98a01bd6437b4aa7d9208adb230a037b56e61a89f777a",
+    "kit_contract.py": "a68a4a1a11849e1292756db50bc2eb715026ac27b3e7bcd1cd75e04b3dcdd4ad"
+  },
+  "preflight_before": {
+    "verdict": "FAIL",
+    "issues": [
+      "hook_sources: tt_setup_repair.tcl:537 sources grt_pg_replay.tcl, which is not staged in the kit; regenerate the kit with current tools"
+    ]
+  },
+  "preflight_after": {
+    "verdict": "PASS",
+    "issues": []
+  },
+  "hook_source": "57af52deda21/tools/die_plan/grt_pg_replay.tcl",
+  "forwarded_output_warning": "LIST ENTRYFOOT STALE-EXPORT-TAP die: 3 of 4 forwarded-clock output pins (type level; 3 of 4 placed) have a source hop over 300 um",
+  "next_step": "Resolve the nominal input clock location shared by clock.edge_clocks and clock.landing_contract, regenerate and run clock_pin_geometry; then measure postplace and GRT TT setup."
+}
