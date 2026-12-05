@@ -1,0 +1,50 @@
+{
+  "type": "sle_st_a_v2__pv4242de79",
+  "period_ps": 833,
+  "parent_earliest_ps": 40,
+  "parent_proof": "pending",
+  "tt": {
+    "ports": 1036,
+    "vclk_ps": 264.292243,
+    "base_setup_ps": -4.67,
+    "base_hold_ps": -115.66,
+    "setup_ps": -4.67,
+    "hold_ps": 9.34,
+    "hold_violators": 0
+  },
+  "ff": {
+    "ports": 1036,
+    "vclk_ps": 208.111666,
+    "base_setup_ps": 64.0,
+    "base_hold_ps": -119.88,
+    "setup_ps": 64.0,
+    "hold_ps": 5.12,
+    "hold_violators": 0
+  },
+  "hashes": {
+    "odb": "d1fd73cad5de1bbffa27712fa88a1269781ad3535f532ee81f7fb6472fee71aa",
+    "spef": "17c4dc3b1b74621bff58bbd48d44cfbf2a0f53dc5364db04019e50694ad0c779",
+    "def": "3f7102484843a676b57744de1e40364602e68b02e7dde2028598e23165bb8915"
+  },
+  "router_drc": 0,
+  "archive_pre_eco_log_drc": 6,
+  "fresh_drc": 541,
+  "fresh_by_rule": {
+    "Metal Spacing": 73,
+    "Corner Spacing": 59,
+    "Lef58EolKeepOut": 323,
+    "Lef58SpacingEndOfLine": 71,
+    "Min Width": 15
+  },
+  "fresh_report_sha256": "05f8a1fa60492ac372f646e39330699034b7f3ad4f1acfbaf6767fda5db49b9f",
+  "merged": "PASS",
+  "merged_counts": {
+    "new_hardcore": 0,
+    "new_parent": 0,
+    "new_unchecked": 0
+  },
+  "empty_masters_regex": "^(ot_sram_1r1w_128x256_m1_r2c2|ot_sram_1r1w_32x64_m1)$",
+  "exact_core_geometry": "unknown",
+  "view_complete": true,
+  "routed_lec": "EQUIVALENT"
+}

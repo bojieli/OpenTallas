@@ -28,7 +28,15 @@ for f in eco.iterdir():
         if target.exists():
             target.rename(target.with_suffix(target.suffix+".seed"))
         os.link(f,target)
-print(engine.refresh_route_record(out),flush=True)
+seed_log = out/"eco2.log"
+if seed_log.exists():
+    seed_log.rename(out/"seed_eco2.log")
+os.link(eco/"eco2.log",seed_log)
+receipt = engine.refresh_route_record(out)
+metrics = json.loads(Path(receipt["json"]).read_text())
+assert metrics["eco2__rerouted_nets"] == result["rerouted_nets"]
+assert engine.read_result(out) == result
+print(receipt,flush=True)
 image = engine.EL.kit_image(source,engine.EL.IMAGE)
 subprocess.run(engine.finish_sh(out,16,64,image,"docker"), check=True)
 subprocess.run(["bash",out/"clk_freeze_check.sh",out,image],check=True)

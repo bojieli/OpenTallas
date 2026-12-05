@@ -1,0 +1,9 @@
+# Eastern QC station timing at the parent boundary
+
+The routed eastern station `sle_st_a_v2__pv4242de79` violates FF hold on 1,036 endpoints under the original sender minimum of −85 ps. On the same extracted route, a parent guarantee of +40 ps earliest arrival on the 517-bit `x_hc1_i` and `cws0_i` buses, `arst_n`, and `start_i[0]` gives +5.12 ps FF hold and −4.67 ps TT setup at 833 ps. The independent corner runs include port and internal paths. The physical parent has yet to demonstrate the guarantee.
+
+Apply `parent_min.sdc` after the kit binds its measured corner reference and standard sender-minimum overlay. The TT and FF virtual-clock source latencies are 264.292243 and 208.111666 ps respectively. The original latest arrivals are +66.2 ps for `x_hc1_i`, `arst_n`, and `start_i`, and +144.6 ps for `cws0_i`. Only the selected minimum arrivals change. The unmodified and amended constraints are evaluated in the same OpenROAD process at each corner. The compressed logs contain the full paths and endpoint violation counts.
+
+QC-FIX/NEARMISS previously built and exported the route. Both that archive and its x1 ECO kit have the same final ODB, SPEF and DEF SHA-256 hashes. Read the router count from x1's own `5_2_route.json`. The archive's logs directory retained the earlier count of six. The merged deck accepts empty abstracts for two generated SRAMs. The seven hard logic masters have matching signed-store ODB and TT/FF library hashes. The older merged record lacks an exact LEF-geometry match. The independent standalone check uses the full final ODB.
+
+Run `python3 -I check.py` here to verify the portable evidence. The archive and x1 paths are in `hashes.txt`. The fleet replay driver uses `run.sh tt`, `run.sh ff`, and `run.sh drc` in separate admitted jobs. The original-contract physical hold ECO is a separate experiment whose timing and geometry do not enter this receipt.
