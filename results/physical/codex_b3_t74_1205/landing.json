@@ -1,0 +1,78 @@
+{
+  "die": "S81",
+  "type": "ot_s81sl_leaf__t74",
+  "stage": "geometry-only ten-iteration global_route",
+  "full_flow_period_ps": 833,
+  "source_commit": "d4d0cab73ad",
+  "input_cts_sha256": "9e94dee63409572f728a94efebf63f157517c0fc298bf48ca71678de349b1c8c",
+  "openroad": "26Q3-1510-g6cb3f2b704",
+  "hot_bin_um": [
+    750,
+    100,
+    800,
+    150
+  ],
+  "control": {
+    "resource": 197059763,
+    "demand": 19548759,
+    "layer_overflow": 702,
+    "max_h": 8,
+    "max_v": 9,
+    "marker_overflow": 47,
+    "hot_bin_marker_overflow": 26,
+    "wirelength_um": 11603367,
+    "router_time": "00:27:50",
+    "routed_nets": 250612,
+    "log_sha256": "67ceb413b644ea694b832c1f6c4b32e8f790fac1f41942d4a71dbdcc13a75fef",
+    "rpt_sha256": "783317769a0b2479cc399a9a66ed0220b233525373c3f75c833086df970ab6f2"
+  },
+  "landing_bits": {
+    "resource": 197059763,
+    "demand": 19525625,
+    "layer_overflow": 694,
+    "max_h": 8,
+    "max_v": 9,
+    "marker_overflow": 41,
+    "hot_bin_marker_overflow": 28,
+    "wirelength_um": 11588602,
+    "router_time": "00:29:03",
+    "routed_nets": 250612,
+    "log_sha256": "97e1061c9d4701995857f72cd69257e2fac6ec627837dde1281b53cbdcb080ff",
+    "rpt_sha256": "5d4b8739c899f5c16a9992bd9c98dc72396d9ec9b11648bf1c05e5125ae3b14e"
+  },
+  "landing_measurement": {
+    "channel_count": 51,
+    "max_50um_window": 0.9072485373537353,
+    "max_single_cut": 0.9470915841584159,
+    "over_or_at_0p9": [
+      [
+        "u_bound.u_u_lf4_u_vp_u_b0",
+        "u_bound.u_u_lf4_u_vn_u_b",
+        0.9072485373537353
+      ],
+      [
+        "u_bound.u_u_lf4_u_ve_u_m",
+        "u_bound.u_u_lf4_u_ve_u_s",
+        0.9005371900826447
+      ]
+    ]
+  },
+  "archived_timing_driven_channel_measurement": {
+    "channel_count": 51,
+    "max_50um_window": 0.9072314049586777,
+    "max_single_cut": 0.9236363636363636,
+    "over_or_at_0p9": [
+      [
+        "u_bound.u_u_lf4_u_ve_u_m",
+        "u_bound.u_u_lf4_u_ve_u_s",
+        0.9072314049586777
+      ]
+    ]
+  },
+  "eligible_landing_flops_including_replicas": 649,
+  "moved_landing_flops": 519,
+  "fixed_peer_L1_saving_um": 1700.42,
+  "geometry_control_log": "epyc7:/srv/opentallas-scratch3/claude/CODEX-B/control/route.log",
+  "arm_log": "epyc9:/srv/opentallas-scratch2/claude/CODEX-B3/land/job.log",
+  "release_qualification": "open"
+}
