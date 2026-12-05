@@ -1,0 +1,15 @@
+fdf4fac062970dad74832b8730d690ff1ef8dddbb919dc62cde81f42ff5b270f  run/results/asap7/hc_kv3_hgcol_ec__319_68x1520_64/base/6_final.odb
+9f2e3dd290dad8b9384cf9926d091ac661a808b90279fae52e3f656d19d5cee3  run/results/asap7/hc_kv3_hgcol_ec__319_68x1520_64/base/6_final.def
+074de22516f3892b990b2cfc9453091dcdf6f6a181b113c23750a4b89e8522c5  run/results/asap7/hc_kv3_hgcol_ec__319_68x1520_64/base/6_final.spef
+8fadeccc28a1c041cbf4e5c38848fd8196d785f3da18dc3c91093fce10ef8531  run/results/asap7/hc_kv3_hgcol_ec__319_68x1520_64/base/6_final.gds
+d443235b3f5dd42ca87704c84a66d63b96a78da0e3b37f30b9a6cb79bf1d20e9  run/results/asap7/hc_kv3_hgcol_ec__319_68x1520_64/base/5_2_route.odb
+AC_FINAL_STA ff worst -5.23292522517795
+AC_FINAL_STA tt worst -788.3682627134632
+AC_FRESH_DRC die_box_dbu=0 0 319680 1520640
+AC_FRESH_DRC markers=187
+847215150 run/results/asap7/hc_kv3_hgcol_ec__319_68x1520_64/base/6_final.gds
+[INFO] All LEF cells have matching GDS/OAS cells
+[INFO] No orphan cells in the final layout
+AC_REBOUND_GUIDES 52543
+Total         61873881       4833065            7.81%             9 / 14 / 53354
+[INFO GRT-0014] Routed nets: 52543
