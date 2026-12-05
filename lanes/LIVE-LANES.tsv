@@ -1,10 +1,10 @@
 lane	die	classes	agent	last_post	status	integrator
-CODEX-B3	S81	leaf demand cut (t74 RDX/HIDD)	-	2026-12-05 13:04	live	COORD
+CODEX-B3	S81	leaf demand cut (t74 RDX/HIDD)	-	2026-12-05 13:06	live	COORD
 CODEX-C	KV	KV strip pilots vs kv3_hgi plan faces	-	2026-12-05 12:27	live	COORD
 CODEX-G3	KV	KV PC 833 ps ID predecode	-	2026-12-05 12:37	live	COORD
 CODEX-H2	S81	t26 latch-clock advance	-	2026-12-05 12:57	live	COORD
 CODEX-K	S81	eng__t1 feed-through corridor	-	2026-12-05 12:54	live	COORD
-CODEX-O	S81	wing armC two-view replay and parent binding	-	2026-12-05 12:54	live	COORD
+CODEX-O	S81	wing armC two-view replay and parent binding	-	2026-12-05 13:06	live	COORD
 CODEX-P	KV	combined HGI/PV plan audit	-	2026-12-05 12:19	live	COORD
 CODEX-Q	S81	DSDV physical records	-	2026-12-05 13:05	live	COORD
 CODEX-R	S81	SerDes routed seed	-	2026-12-05 12:56	live	COORD
@@ -24,10 +24,10 @@ QC-PG	QC	QC cb rows	-	2026-12-05 12:37	live	QC-PUB
 GATE-HOLES	FLEET	P3/P20/P28/P26	-	2026-12-05 11:41	live	COORD
 HEAD-PDN	HEAD	HEAD deck and PDN	-	2026-12-05 11:45	live	COORD
 QC-PUB	QC	live QC publisher; holds the re-sign-defer rows; QC notices of dead lanes land here	-	2026-12-05 12:58	live	QC-PUB
-VIS-REOWN	ALL	render census, VIS-CAUSES	a8d3b2a5bc9130a3e	2026-12-05 13:05	live	COORD
+VIS-REOWN	ALL	render census, VIS-CAUSES	a8d3b2a5bc9130a3e	2026-12-05 13:06	live	COORD
 AUTO-EXPORT	ALL	signed export	a89c6782f26cfd184	2026-12-05 13:00	live	COORD
 CBC-RULES-1119			-	2026-12-05 12:17	live	COORD
-CODEX-AC			-	2026-12-05 13:05	live	COORD
+CODEX-AC			-	2026-12-05 13:06	live	COORD
 CODEX-AG			-	2026-12-05 13:04	live	COORD
 CODEX-AH			-	2026-12-05 12:10	live	COORD
 CODEX-AJ			-	2026-12-05 12:40	live	COORD
@@ -46,6 +46,7 @@ FLEET-HEALTH	FLEET		-	2026-12-05 12:00	live	COORD
 FLEET-OPS-R	FLEET		-	2026-12-05 13:05	live	COORD
 FLEET-WATCH-1015	FLEET		-	2026-12-05 12:45	live	COORD
 FLOW-OPS-R3			-	2026-12-05 12:17	live	COORD
+HEAD-NDR	HEAD		-	2026-12-05 13:06	live	COORD
 HOST-WATCH			-	2026-12-05 12:15	live	COORD
 HOURLY-WRITEUP			-	2026-12-05 12:09	live	COORD
 HUBWI-RETIME			-	2026-12-05 12:59	live	COORD
@@ -54,7 +55,7 @@ KV-DIEPLAN-E	KV		-	2026-12-05 12:26	live	COORD
 KV-DIEPLAN	KV		-	2026-12-05 12:11	live	COORD
 KV-EVEN	KV		-	2026-12-05 12:25	live	COORD
 KV-INTEG	KV		-	2026-12-05 12:20	live	COORD
-KV-PC-HUB	KV		-	2026-12-05 13:04	live	COORD
+KV-PC-HUB	KV		-	2026-12-05 13:06	live	COORD
 LEAF-FTSTRIP			-	2026-12-05 12:41	live	COORD
 LEAF-REFLOOR			-	2026-12-05 11:39	live	COORD
 MDRC-EMPTY			-	2026-12-05 11:55	live	COORD
