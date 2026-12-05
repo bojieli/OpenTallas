@@ -244,7 +244,8 @@ def _bin(x, y, bs):
 
 
 def solve(core, blks, insts, legs, k=1.0, target=30.0, iters=6, max_move=800.0, min_gain=2.0, link_um=50.0, rst=(),
-          with_reset=False, guard=0.0, hf=16, max_move_auto=400.0, util=None, bin_um=20.0, max_util=0.7, t0=760.0):
+          with_reset=False, guard=0.0, hf=16, max_move_auto=400.0, util=None, bin_um=20.0, max_util=0.7, t0=760.0,
+          wide=64, wide_frac=0.5):
     groups = make_groups(insts, link_um)
     pos = {n: (r["x"], r["y"]) for n, r in insts.items()}
     base = dict(pos)
@@ -285,8 +286,20 @@ def solve(core, blks, insts, legs, k=1.0, target=30.0, iters=6, max_move=800.0, 
             if b0 != b1:
                 occ[b0] = occ.get(b0, 0.0) - area[n]; occ[b1] = occ.get(b1, 0.0) + area[n]
 
+    # WIDE-GUARD (LEAF-VP 12-05, S81 leaf t74): a rigid move of a wide bank that only a few bits need (2 of 594 below the
+    # target) drags every other bit's wire along (+211 bit-mm, congested channel).  A group of >= `wide` flops of which less
+    # than `wide_frac` are below the target before any move may only move when its summed leg length does not grow.
+    few = set()
+    if wide:
+        for g, ns in groups.items():
+            if len(ns) >= wide and sum(1 for n in ns if group_slack([n], pos, legs, gsets[g], k, hf) < target) < wide_frac * len(ns):
+                few.add(g)
+
+    def leg_sum(g):
+        return sum(max(abs(P), abs(Q)) for _, P, Q, _ in leg_terms(groups[g], pos, legs, gsets[g], hf=hf))
+
     rounds = 0
-    rejected = {"blockage": 0, "density": 0, "neighbour": 0, "max_move": 0}
+    rejected = {"blockage": 0, "density": 0, "neighbour": 0, "max_move": 0, "wide_wire": 0}
     for it in range(iters):
         rounds = it + 1
         moved = 0
@@ -302,6 +315,9 @@ def solve(core, blks, insts, legs, k=1.0, target=30.0, iters=6, max_move=800.0, 
             mm = max_move_auto if insts[ns[0]]["kind"] == "extra" else max_move
             ox = sum(pos[n][0] - base[n][0] for n in ns) / len(ns); oy = sum(pos[n][1] - base[n][1] for n in ns) / len(ns)
             nb_before = {h: group_slack(groups[h], pos, legs, gsets[h], k, hf) for h in nbrs[g]}
+            len_seat = 0.0
+            if g in few:  # summed leg length with this group back on its seat, its neighbours where they are now
+                shift(ns, -ox, -oy); len_seat = leg_sum(g); shift(ns, ox, oy)
             # candidates: the balance point, then shorter steps on the way; a step that lands in a blockage is replaced by
             # the rigid escapes out of it.  The best legal candidate by modeled slack wins (FABLE review A3: no per-bit snap)
             cands = []
@@ -319,6 +335,9 @@ def solve(core, blks, insts, legs, k=1.0, target=30.0, iters=6, max_move=800.0, 
                 if not dens_ok(ns, ddx, ddy):
                     rejected["density"] += 1; continue
                 shift(ns, ddx, ddy)
+                if g in few and leg_sum(g) > len_seat + 1e-6:
+                    shift(ns, -ddx, -ddy)
+                    rejected["wide_wire"] += 1; continue
                 s = group_slack(ns, pos, legs, gsets[g], k, hf)
                 ok = s >= cur + min_gain and all(group_slack(groups[h], pos, legs, gsets[h], k, hf) >= min(v, guard) - 0.5
                                                  for h, v in nb_before.items())
@@ -437,6 +456,9 @@ def main(argv=None):
     ap.add_argument("--bin", type=float, default=20.0, help="um, utilisation bin (must match the extract U lines)")
     ap.add_argument("--t0", type=float, default=760.0, help="ps, budget of one added relay segment (period - clk-to-q - setup)")
     ap.add_argument("--min-gain", type=float, default=2.0)
+    ap.add_argument("--wide", type=int, default=64, help="flops: groups at least this wide get the wire guard (0 = off)")
+    ap.add_argument("--wide-frac", type=float, default=0.5,
+                    help="a wide group with fewer than this share of flops below --target may not add summed leg length")
     ap.add_argument("--link", type=float, default=50.0)
     ap.add_argument("--with-reset", action="store_true", help="move reset relay groups too (default: TOOL-RESET owns them)")
     ap.add_argument("--calib", help="stage_balance_calib.tsv of the same DB: fit the flow's ps/um and stop (no solve)")
@@ -453,7 +475,8 @@ def main(argv=None):
         return 0
     rep, moves, rounds = solve(core, blks, insts, legs, k=a.k, target=a.target, iters=a.iters, max_move=a.max_move,
                                min_gain=a.min_gain, link_um=a.link, rst=rst, with_reset=a.with_reset, guard=a.guard, hf=a.hf,
-                               max_move_auto=a.max_move_auto, util=parse.util, bin_um=a.bin, max_util=a.max_util, t0=a.t0)
+                               max_move_auto=a.max_move_auto, util=parse.util, bin_um=a.bin, max_util=a.max_util, t0=a.t0,
+                               wide=a.wide, wide_frac=a.wide_frac)
     with open(a.moves, "w") as fh:
         for n in sorted(moves):
             fh.write("%s\t%.4f\t%.4f\n" % (n, moves[n][0], moves[n][1]))
