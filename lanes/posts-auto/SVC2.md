@@ -1,0 +1,1 @@
+- 2026-12-05 13:58 PST DONE [SVC2] ot-run oth-ubuntu-4032041-1796507653 on loved-redfish: rc=0 after 262 s, ended 21:58:29, log /srv/opentallas-scratch2/claude/DSDV/xsl/gen_loop.log, cmd: --mem 16 --threads 4 --disk 4 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/DSDV -- bash /srv/opentallas-scratch2/claude/DSDV/xsl/gen_
