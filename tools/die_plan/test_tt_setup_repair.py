@@ -26,7 +26,10 @@ def _kit(tmp, monkeypatch, on):
 
 def test_default_kit_has_no_tt_step_files(tmp_path, monkeypatch):
     k = _kit(tmp_path, monkeypatch, False)
-    assert not (k / "tt_setup_repair.tcl").exists() and not (k / "tt_setup_repair.on").exists()
+    # no repair step by default.  tt_setup_repair.tcl is staged by default only for the report-only post-place measure (OT_POSTPLACE_MEASURE, KV-HGRR 12-03:
+    # postplace_measure.on); the step flag tt_setup_repair.on is what run_kit.sh gates on
+    assert not (k / "tt_setup_repair.on").exists()
+    assert not (k / "tt_setup_repair.tcl").exists() or (k / "postplace_measure.on").exists()
 
 
 def test_flag_writes_the_step_files(tmp_path, monkeypatch):

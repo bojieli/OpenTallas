@@ -67,6 +67,42 @@ KIT_FLAGS = {
                "partition_types[t]); env wins (gen_phys.relay_keep_modules)",
         "budgets": (), "config": "OT_RELAY_KEEP", "consumer": "replica_keep.py",
         "default": "off (no relay stage registers added to OT_KEEP_WIRES; kit byte-identical)"},
+    "OT_CORE_CLOCK_COMP": {
+        "set": "gen env OT_CORE_CLOCK_COMP=1 (CORE-CLK-COMP, OWNER 12-03): passed as the enable argument of core_clock_comp.kit_pass; the pass is report-only and refuses 1 until the boundary-slack solver exists",
+        "budgets": (), "config": "OT_CORE_CLOCK_COMP", "consumer": "gen_phys.py",
+        "default": "off (report-only record of each placed core's balance value beside its bound Liberty; kit unchanged)"},
+    "OT_NETPIPE": {
+        "set": "gen env OT_NETPIPE = 1 (post: after placement, before CTS, when measured post-place TT setup is below target) | pre | 0 (forces off); an explicit 1|pre wins on any die; auto-set to 1 on die QC by OT_NETPIPE_AUTO_QC",
+        "budgets": (), "config": "OT_NETPIPE", "consumer": "../netpipe/netpipe_kit.py",
+        "default": "off on every die except QC (netpipe_kit.auto_env turns it on for die QC / qwen_compute); off = kit and run_kit.sh byte-identical"},
+    "OT_NETPIPE_AUTO_QC": {
+        "set": "gen env OT_NETPIPE_AUTO_QC = 0 | 1 overrides netpipe_kit.AUTO_QC_DEFAULT; only die QC / qwen_compute reacts",
+        "budgets": (), "config": "OT_NETPIPE_AUTO_QC", "consumer": "../netpipe/netpipe_kit.py",
+        "default": "on for QC (AUTO_QC_DEFAULT = 1, flipped 12-04); other dies stay off"},
+    "OT_POSTPLACE_MEASURE": {
+        "set": "gen env OT_POSTPLACE_MEASURE=0 turns it off (KV-HGRR 12-03)",
+        "budgets": (), "config": "OT_POSTPLACE_MEASURE", "consumer": "gen_phys.py",
+        "default": "on: goal=place kits stage tt_setup_repair.tcl, postplace_setup_stop.py, tt_path_dump.tcl and postplace_measure.on to report the propagated-clock post-place setup (report only; no repair step, no tt_setup_repair.on)"},
+    "OT_RELAY_MID_FIT_THIN_FF": {
+        "set": "gen env OT_RELAY_MID_FIT_THIN_FF = N (S81-STATION-R3 12-03); written only for kits with macros",
+        "budgets": (), "config": "OT_RELAY_MID_FIT_THIN_FF", "consumer": "relay_mid.tcl",
+        "default": "unset: no export, kits unchanged (set: relay_mid.tcl clusters of <= N flops try their line at every margin before a ring seat)"},
+    "OT_SEAM_TIP_FINAL": {
+        "set": "gen env OT_SEAM_TIP_FINAL=1, only for types with hard_cores",
+        "budgets": (), "config": "OT_SEAM_TIP_FINAL", "consumer": "gen_phys.py",
+        "default": "off (the cut re-creates tech-LEF M5 corner-spacing violations on hd_host_e, 15 of 15); on: seam_tip_final.tcl + clk_freeze.tcl staged and the macro-seam patch tips cut after the final detail route"},
+    "OT_VIEW_SOURCES": {
+        "set": "gen env OT_VIEW_SOURCES = path of a view-sources file (view_sources.load); entries for the kit's masters are added to the view scan",
+        "budgets": (), "config": "OT_VIEW_SOURCES", "consumer": "gen_phys.py",
+        "default": "unset: no extra view sources"},
+    "OT_VIEW_STORE": {
+        "set": "gen env OT_VIEW_STORE = signed-store directory scanned for macro views (view_sources.with_store)",
+        "budgets": (), "config": "OT_VIEW_STORE", "consumer": "gen_phys.py",
+        "default": "~/coord/signed-store"},
+    "OT_VIEW_TREE_SCAN": {
+        "set": "gen env OT_VIEW_TREE_SCAN=1 also scans the base tree for views (view_sources.scan_root)",
+        "budgets": (), "config": "OT_VIEW_TREE_SCAN", "consumer": "gen_phys.py",
+        "default": "off (only the core view dirs, the signed store and OT_VIEW_SOURCES)"},
 }
 
 # generator keys that predate the registry (frozen 11-27): a NEW key is not added here, it gets a KIT_FLAGS entry.
