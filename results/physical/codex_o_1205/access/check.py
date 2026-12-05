@@ -24,3 +24,14 @@ for corner,mode,expected in (("ff","min",(95.179,71.547)),("tt","max",(353.707,4
         path=log.split(f"PHYSICAL_SEAM {side} {mode} DATA\n")[1]
         assert float(re.search(r"([-\d.]+)\s+slack \(",path)[1])==slack
 print("PASS: material coverage, paired congestion and hierarchical GRT-RC timing")
+
+for corner,mode,values in (("ff","min",(35.456,91.472,22.167,75.087)),("tt","max",(410.328,385.767,465.807,426.595))):
+    s=(d/"balanced_grt"/f"{corner}.log").read_text()
+    assert "SO PARASITICS parent_balanced_global_route_child_extracted" in s and "HIERARCHY_COMPLETE" in s
+    measured=[]
+    for side in "ew":
+        for kind in ("DATA","RESET"):
+            part=s.split(f"PHYSICAL_SEAM {side} {mode} {kind}\n")[1]
+            measured.append(float(re.search(r"([-\d.]+)\s+slack \(",part)[1]))
+    assert tuple(measured)==values
+print("PASS: balanced GRT-RC column with extracted sender and two armC wings")

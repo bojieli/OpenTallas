@@ -1,0 +1,9 @@
+OT_TAP_CORE u_bound.u_u_e13e.u_view/clk_c2 tap clk_c0 pin 12 + internal 435 = effective 446 ps (target 450, window 20) OK
+OT_TAP_CORE u_bound.u_u_e13w.u_view/clk_c2 tap clk_c3 pin 29 + internal 435 = effective 463 ps (target 450, window 20) OK
+OT_TAP_CORE u_bound.u_u_e13/io_w tap clk_t13 pin 148 + internal 297 = effective 445 ps (target 450, window 20) OK
+OT_TAP_CORE u_bound.u_u_e13/io_e tap clk_t13 pin 158 + internal 301 = effective 459 ps (target 450, window 20) OK
+OT_TAP_GRT_PRE rebalance: 39 delay cells on GRT RC (target 450 ps TT)
+OT_TAP_CORE u_bound.u_u_e13e.u_view/clk_c2 tap clk_c0 pin 12 + internal 435 = effective 446 ps (target 450, window 20) OK
+OT_TAP_CORE u_bound.u_u_e13w.u_view/clk_c2 tap clk_c3 pin 29 + internal 435 = effective 463 ps (target 450, window 20) OK
+OT_TAP_CORE u_bound.u_u_e13/io_w tap clk_t13 pin 148 + internal 297 = effective 445 ps (target 450, window 20) OK
+OT_TAP_CORE u_bound.u_u_e13/io_e tap clk_t13 pin 158 + internal 301 = effective 459 ps (target 450, window 20) OK
