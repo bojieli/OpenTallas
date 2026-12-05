@@ -1,0 +1,13 @@
+{
+  "method": "Yosys SAT on four actual flattened Q.K input cones, third sampled edge, arbitrary stage-5 input sequence and unconstrained initial registers",
+  "source_combinational_nets": 272,
+  "output_bits": 2304,
+  "nominal": "proved all four operands equal after two edges",
+  "negative_control": "rotated per-tile pad input; counterexample on third sampled edge",
+  "additional_schedule_cycles": 0,
+  "placement_forecast_worst_hop_um_by_tile": [168, 288, 360, 408],
+  "placement_inputs_only": {
+    "combined_qk_override_bound_sha256": "9d4d29769b7d5bf1e6aa4d161878e21d7c6a4183839aafea3eeaefa20c157808",
+    "station_tcl_sha256": "f2e77d9689987af5cba8a0bbd35ba9fc81f4ee8f5558c0927c03bc9e81d0a606"
+  }
+}

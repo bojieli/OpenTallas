@@ -866,6 +866,14 @@ module ot_s81_svc_attn_s #(
                             end
                         end
                     end
+`ifdef OT_SVC_QK_EARLY2
+                    if (SRX >= 2 && S == 1 && TD == 32 && GW == 265) begin : g_qk_tail
+                        wire [SRXW-1:0] earlier = srx_sv[((SRX-2)*NT+gk)*SRXW +: SRXW];
+                        dsdv_svc_qk_tail u_tail(
+                            .clk(clk), .group_word(earlier[20+2*NL+NL*ROWW+gk*ROWW +: 265]),
+                            .pad(earlier[20+NL+gk]), .operand(qk_x));
+                    end else
+`endif
                     for (gs = 0; gs < TD; gs = gs + 1) begin : g_e
                         assign qk_x[gs*18 +: 18] = elem(zq[(gk / S)*ROWW + (((gk % S)*TD + gs) / 32) * GW +: GW],
                                                         ((gk % S)*TD + gs) % 32, zqp[gk / S]);
@@ -1447,4 +1455,26 @@ module ot_s81_svc_rt2_load_calendar (
         else phase <= !phase;
     end
     assign load_slot = !phase;
+endmodule
+
+// High t1 H8 transposer format. Decode before the two existing tail cycles.
+module dsdv_svc_qk_tail(
+    input wire clk,
+    input wire [264:0] group_word,
+    input wire pad,
+    output wire [575:0] operand
+);
+    wire [575:0] decoded;
+    genvar dim;
+    for (dim = 0; dim < 32; dim = dim + 1) begin : g_dim
+        assign decoded[dim*18 +: 18] = group_word[264]
+            ? {pad, 1'b1, 4'b0, group_word[dim*4 +: 4], group_word[128+8*(dim/16) +: 8]}
+            : {pad, 1'b0, group_word[dim*8 +: 8], group_word[263:256]};
+    end
+    reg [575:0] stage6, stage7;
+    always @(posedge clk) begin
+        stage6 <= decoded;
+        stage7 <= stage6;
+    end
+    assign operand = stage7;
 endmodule
