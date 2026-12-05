@@ -70241,3 +70241,4 @@ H16 T128 same-binary early-PIO negative control completed: PIO 224 versus 374, a
 - 2026-12-05 13:08 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> HEAD-R7, HEAD-R18, COORD; cc FP-CONVERGE-HEAD] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): HEAD hd_host_e PLACE-GP 42h05m epyc7:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w14a_1130/private/HEAD-R7/hd_host_e_1203093143/gen/hd_host_e/vis_review/place-gp-1203-1900PST
   [redirect] HEAD-R7 -> COORD (chain end HEAD-R18 is dead per LIVE-LANES.tsv; die integrator)
   [redirect] HEAD-R7 -> HEAD-R18 (stood down; chain HEAD-R7 > HEAD-R18)
+- 2026-12-05 13:08 PST HOST-DOWN intel2 since 12-05 20:55 UTC: timeout
