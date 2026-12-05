@@ -1,0 +1,27 @@
+{
+  "tt": {
+    "ranked_paths": 100,
+    "first_ps": -111.044289,
+    "hundredth_ps": -21.108559,
+    "all_endpoint_rows": 69595,
+    "distinct_endpoints": 68558,
+    "below_gate_rows": 4,
+    "top100_start_to_end": {
+      "register to register": 99,
+      "register to ot_s81_kp4_dchn": 1
+    },
+    "all_rows_sha256": "bc0b568eee42d0c5a624fe36d3b90a0f2af4559ede165e46c86ef32f9480b30d"
+  },
+  "ff": {
+    "ranked_paths": 100,
+    "first_ps": -200.426346,
+    "hundredth_ps": -180.469864,
+    "all_endpoint_rows": 68522,
+    "distinct_endpoints": 67997,
+    "below_gate_rows": 2097,
+    "top100_start_to_end": {
+      "register to register": 100
+    },
+    "all_rows_sha256": "edfa9eb0cd0095b2b01c136abcea66eee2b44603f44ff07ea9365bef1959f354"
+  }
+}
