@@ -97,3 +97,11 @@ def test_type_follows_the_core_pins_and_default_is_unchanged(tmp_path):
     f = rep["faces"]["E"]
     assert f["seam_pins"] == 2 and f["jog_um_after"]["max"] <= 0.048 and f["jog_um_before"]["max"] > 10
     assert all(on_track(ln, c) for _b, ln, c in got)
+
+
+def test_density_preserving_assignment():
+    pins = [dict(key=i, layer=layer, now=slot, target=target)
+            for i, (layer, slot, target) in enumerate([
+                ("M4", 1, 7), ("M4", 3, 6), ("M4", 7, 5), ("M6", 2, None)])]
+    got = PN.assign_existing_tracks(pins, 10, 0.5)
+    assert got == {0: 7, 1: 3, 2: 1, 3: 2}

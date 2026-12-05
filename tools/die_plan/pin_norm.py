@@ -94,6 +94,24 @@ def free_track(L, ln, target, lo, hi, used, pg_free=False):
     return None
 
 
+def assign_existing_tracks(pins, length, edge_um):
+    """Minimise total displacement from requested coordinates on the original layer slots.
+
+    Sorted matching minimises sum of absolute distances on a line. Fixed pins outside
+    this list keep their slots, so all sliding-window counts stay exactly the same.
+    """
+    result = {}
+    for layer in sorted({pin["layer"] for pin in pins}):
+        group = [pin for pin in pins if pin["layer"] == layer]
+        slots = sorted(pin["now"] for pin in group)
+        if len(slots) != len(set(slots)) or slots[0] < edge_um or slots[-1] > length - edge_um:
+            raise ValueError(f"pin_norm: existing {layer} slots violate uniqueness or corner clearance")
+        ordered = sorted(group, key=lambda pin: (
+            pin["now"] if pin["target"] is None else pin["target"], pin["now"], pin["key"]))
+        result.update((pin["key"], slot) for pin, slot in zip(ordered, slots))
+    return result
+
+
 def normalise_face(pins, length, layers, edge_um, used=None):
     """pins: [dict(key, layer, now, target or None)] of ONE face -> {key: coordinate}.  Seam pins are placed first (in
     target order), then the rest at their present place or the nearest free track."""
@@ -127,7 +145,7 @@ def type_core_placements(P, tn, root, tracks):
     return [core_pins(q["lef"], q["master"], q["x"], q["y"], q["o"]) for q in placed]
 
 
-def normalise_type(raw, tn, root, edge_um=0.5, tracks=None):
+def normalise_type(raw, tn, root, edge_um=0.5, tracks=None, preserve_density=False):
     """-> (new raw plan, report).  Only type `tn` bus geometry changes."""
     P = S.Plan(copy.deepcopy(raw), None)
     t = P.types[tn]
@@ -185,7 +203,11 @@ def normalise_type(raw, tn, root, edge_um=0.5, tracks=None):
                 pins.append(dict(key=(name, bit), layer=ln, now=c, target=tg))
         if not pins:
             continue
-        got = normalise_face(pins, h if face in "EW" else w, P.layers, edge_um, face_used[face])
+        length = h if face in "EW" else w
+        if preserve_density:
+            got = assign_existing_tracks(pins, length, edge_um)
+        else:
+            got = normalise_face(pins, length, P.layers, edge_um, face_used[face])
         coords.update(got)
         seam = [q for q in pins if q["target"] is not None]
         before = [abs(q["now"] - q["target"]) for q in seam]
@@ -201,7 +223,12 @@ def normalise_type(raw, tn, root, edge_um=0.5, tracks=None):
             continue
         cs = [coords[(name, i)] for i in range(buses[name][2])]
         b["pin_um"] = cs
-        b["window_um"] = [round(min(cs) - 0.001, 6), round(max(cs) + 0.001, 6)]
+        envelope = [round(min(cs) - 0.001, 6), round(max(cs) + 0.001, 6)]
+        if preserve_density:
+            # Keep the bus routing allocation when core alignment clusters its bits.
+            lo, hi = sorted(b["window_um"])
+            envelope = [min(lo, envelope[0]), max(hi, envelope[1])]
+        b["window_um"] = envelope
         report["buses"][name] = dict(face=buses[name][0], pins=len(cs))
     return new, report
 
@@ -234,12 +261,13 @@ def main(argv=None):
     ap.add_argument("--types", required=True)
     ap.add_argument("--root", default=str(Path(__file__).resolve().parents[2]))
     ap.add_argument("--edge-um", type=float, default=0.5)
+    ap.add_argument("--preserve-density", action="store_true", help="assign pins to existing face slots on each layer")
     ap.add_argument("--report")
     ap.add_argument("--check", action="store_true", help="report only")
     a = ap.parse_args(argv)
     raw, reports = S.load(a.plan), []
     for tn in a.types.split(","):
-        raw, rep = normalise_type(raw, tn, a.root, a.edge_um)
+        raw, rep = normalise_type(raw, tn, a.root, a.edge_um, preserve_density=a.preserve_density)
         reports.append(rep)
     print(json.dumps([{k: r[k] for k in ("type", "edge_um", "faces", "skipped")} for r in reports], indent=1))
     if a.report:
