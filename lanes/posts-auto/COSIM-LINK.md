@@ -1,0 +1,1 @@
+- 2026-12-05 11:48 PST DONE [COSIM-LINK] ot-run oth-ubuntu-1391089-1796499325 on loved-redfish: rc=0 after 777 s, ended 19:48:15, log /srv/opentallas-scratch2/claude/COSIM-LINK/run1/otrun.log, cmd: --mem 28 --threads 24 --dir /srv/opentallas-scratch2/claude/COSIM-LINK --disk 20 --hosts epyc7 --max-wait 1500 -- bash /srv/opentallas-scrat
