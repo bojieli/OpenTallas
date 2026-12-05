@@ -497,7 +497,10 @@ def _shift_frame(o, dx, dy, depth=0):
                 o[k] = [[round(p[0] + dx, 6), round(p[1] + dy, 6)] + list(p[2:]) if isinstance(p, list) and len(p) >= 2
                         and all(isinstance(x, (int, float)) for x in p[:2]) else p for p in v]
             elif k == "bit_sites_um" and isinstance(v, list):
-                o[k] = [[[round(q[0] + dx, 6), round(q[1] + dy, 6)] for q in st] for st in v]
+                num = lambda q: isinstance(q, list) and len(q) == 2 and all(isinstance(x, (int, float)) for x in q)
+                # one site list per stage ([[[x, y], ..], ..]) or a flat site list ([[x, y], ..]) (LEAF-REFLOOR 12-05: the S81 leaf plan has both)
+                o[k] = [[round(st[0] + dx, 6), round(st[1] + dy, 6)] if num(st) else
+                        [[round(q[0] + dx, 6), round(q[1] + dy, 6)] if num(q) else q for q in st] if isinstance(st, list) else st for st in v]
             elif k == "sites_um" and isinstance(v, list):
                 o[k] = [[round(p[0] + dx, 6), round(p[1] + dy, 6)] if isinstance(p, list) and len(p) == 2 else p
                         for p in v]

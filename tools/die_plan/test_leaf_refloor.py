@@ -1,0 +1,93 @@
+#!/usr/bin/env python3
+"""tests for leaf_refloor.py (LEAF-REFLOOR 12-05): solver legality, monotone push, lattice, locks, kit transform."""
+import json, os, sys, tempfile, unittest
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import leaf_refloor as R
+
+
+def cores():
+    mk = lambda i, x, y, w, h: dict(inst=i, x=x, y=y, w=w, h=h, orient="R0")
+    return {"type": "ot_s81sl_leaf__tx", "outline_um": [600.0, 400.0], "cores": [
+        mk("u_lf.u_vn.u_a", 20.16, 20.16, 100.0, 100.0), mk("u_lf.u_vq", 129.6, 20.16, 100.0, 100.0),
+        mk("u_lf.u_vp.g_ln[0].u_l", 20.16, 129.6, 100.0, 100.0), mk("u_lf.u_vp.g_ln[1].u_l", 129.6, 129.6, 100.0, 100.0),
+        mk("u_lf.u_vp.g_ln[2].u_l", 300.0, 20.16, 100.0, 100.0)]}
+
+
+def sol(G, **k):
+    d = cores(); fr = R.pareto(d, G, k.get("pg"), k.get("mode", "keep"), (0.0, 0.0))
+    s = R.choose(fr, d, k.get("lw"), k.get("lh"))
+    return d, fr, (R.mk_solution(d, s, G, k.get("pg"), k.get("mode", "keep")) if s else None)
+
+
+class T(unittest.TestCase):
+    def test_gaps_met_and_inside(self):
+        for G in (20, 60, 120):
+            _, _, s = sol(G)
+            with tempfile.TemporaryDirectory() as t:
+                p = Path(t) / "s.json"; json.dump(s, open(p, "w"))
+                self.assertEqual(R.main(["check", str(p)]), 0)
+            self.assertGreaterEqual(s["min_gap_new"], G - 1e-6)
+
+    def test_keep_mode_monotone_and_lattice(self):
+        _, _, s = sol(80)
+        for c in s["cores"]:
+            self.assertGreaterEqual(c["dx"], -1e-9); self.assertGreaterEqual(c["dy"], -1e-9)
+            self.assertAlmostEqual((c["dx"] / R.LATTICE) % 1 if c["dx"] else 0, 0, places=3) if abs(c["dx"] / R.LATTICE - round(c["dx"] / R.LATTICE)) < 1e-3 else self.fail("off lattice")
+
+    def test_outline_never_shrinks_and_grows_with_gap(self):
+        _, _, a = sol(40); _, _, b = sol(120)
+        self.assertGreaterEqual(a["outline_um"][0], 600.0); self.assertGreaterEqual(a["outline_um"][1], 400.0)
+        self.assertGreaterEqual(b["outline_um"][0] * b["outline_um"][1], a["outline_um"][0] * a["outline_um"][1])
+
+    def test_lock_forces_other_axis(self):
+        d, fr, s = sol(120, lw=600.0)
+        if s: self.assertLessEqual(s["outline_um"][0], 600.0)
+        _, _, s2 = sol(120, lw=10.0); self.assertIsNone(s2)
+
+    def test_pair_gap_rule(self):
+        _, _, s = sol(20, pg={"vn_a|vq": 90})
+        g = {(a, b): d for d, a, b in R.gaps([dict(inst=c["inst"], x=c["nx"], y=c["ny"], w=c["w"], h=c["h"]) for c in s["cores"]])}
+        self.assertGreaterEqual(g[("u_lf.u_vn.u_a", "u_lf.u_vq")], 90 - 1e-6)
+
+    def test_role(self):
+        self.assertEqual(R.role("u_lf.u_vp.g_ln[3].u_l"), "ln3"); self.assertEqual(R.role("u_lf.u_vn.u_a"), "vn_a")
+        self.assertEqual(R.role("u_bound.u_u_lf1_u_vp_g_ln_12_u_l"), "ln12")
+
+    def test_kit_transform(self):
+        _, _, s = sol(80)
+        W0, H0 = s["outline_old_um"]
+        with tempfile.TemporaryDirectory() as t:
+            K = Path(t)
+            (K / "config.mk").write_text("export DIE_AREA = 0 0 600 400\nexport CORE_AREA = 4.32 4.32 595.68 395.68\n")
+            (K / "macro_place.tcl").write_text("".join("place_macro -macro_name {u_bound.u_u_lf1_%s} -location {%.4f %.4f} -orientation R0 -exact\n" % (
+                c["inst"].replace("u_lf.", "").replace(".", "_").replace("[", "_").replace("]", ""), c["x"], c["y"]) for c in s["cores"]))
+            (K / "io.tcl").write_text("place_pin -pin_name {a[0]} -layer M7 -location {599.9 100.0} -pin_size {0.03 0.19}\nplace_pin -pin_name b -layer M5 -location {100.0 399.9} -pin_size {0.03 0.19}\nplace_pin -pin_name c -layer M5 -location {100.0 0.1} -pin_size {0.03 0.19}\n")
+            log = []; R.apply_kit(s, str(K), False, log)
+            cfg = (K / "config.mk").read_text(); self.assertIn("0 0 %s %s" % (R.tcl_fix(s["outline_um"][0]), R.tcl_fix(s["outline_um"][1])), cfg)
+            io = (K / "io.tcl").read_text()
+            self.assertIn("%.4f 100.0000" % (599.9 + s["dW"]), io); self.assertIn("100.0000 %.4f" % (399.9 + s["dH"]), io); self.assertIn("100.0000 0.1000", io)
+            first = [l for l in (K / "macro_place.tcl").read_text().splitlines()][2]
+            c = s["cores"][2]; self.assertIn("%.4f %.4f" % (c["nx"], c["ny"]), first)
+            self.assertTrue((K / "config.mk.orig").exists())
+            self.assertTrue(any("macros moved" in l for l in log))
+
+    def test_rigid_refloor_shift_frame_accepts_flat_and_staged_bit_sites(self):
+        import rigid_refloor as RR
+        o = {"bit_sites_um": [[[1.0, 2.0], [3.0, 4.0]], [5.0, 6.0]]}
+        RR._shift_frame(o, 10.0, 20.0)
+        self.assertEqual(o["bit_sites_um"], [[[11.0, 22.0], [13.0, 24.0]], [15.0, 26.0]])
+
+    def test_survey_stacks(self):
+        d = cores(); plan = {"die": {"outline_um": [5000, 5000]}, "partition_types": {"ot_s81sl_leaf__tx": {"outline_um": d["outline_um"], "hard_cores": [
+            {"inst": c["inst"], "origin_um": [c["x"], c["y"]], "outline_um": [c["w"], c["h"]], "orient": "R0"} for c in d["cores"]]}},
+            "partitions": [{"name": "s_1N_L0", "type": "ot_s81sl_leaf__tx", "origin_um": [0, 0]}, {"name": "s_1N_L1", "type": "ot_s81sl_leaf__tx", "origin_um": [0, 400]}]}
+        with tempfile.TemporaryDirectory() as t:
+            p = Path(t) / "p.json"; json.dump(plan, open(p, "w")); o = Path(t) / "o.json"
+            self.assertEqual(R.main(["survey", "--plan", str(p), "--gap", "80", "--json", str(o)]), 0)
+            r = json.load(open(o)); self.assertEqual(r["leaf_tiles"], 2); self.assertEqual(r["stacks"]["s_1N"]["tiles"], 2)
+            self.assertGreater(r["stacks"]["s_1N"]["sum_dH"], 0); self.assertGreaterEqual(r["stacks"]["s_1N"]["max_dW"], 0)
+
+
+if __name__ == "__main__":
+    unittest.main()
