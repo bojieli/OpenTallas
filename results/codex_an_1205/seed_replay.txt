@@ -1,0 +1,14 @@
+68815b07d435a0ad938127d6d1769a9d23100c9a30303b4229a0d02ad4d34a11  seed.odb
+355fbc862c7f36218fb6f0ae5759e3a323ca1695e62b0501e6c48a498bcddb9b  seed.spef
+47a06b5cad220cf169aaa8a22f495d259245511f2cf5f8bff5514cf6bfba25d1  constraint.sdc
+98da7f7821ad5ff11f408bdb10822adfe9544616f5e0d1be1ead4381dc7831bb  seed-sta-TT.log
+0ff63b65f9afbca8336964436f0cd5b36636e4604c59e13a7276891c704b00b6  seed-sta-FF.log
+21eda99eeae7eccb22ca64ad28949c08a6c01dcece3ccb23e2206d635f8d2846  runtime/openroad
+seed-sta-TT.log:AN_STA original_sdc min -32.22
+seed-sta-TT.log:AN_STA original_sdc max 21.37
+seed-sta-TT.log:AN_STA signoff min -32.22
+seed-sta-TT.log:AN_STA signoff max 21.37
+seed-sta-FF.log:AN_STA original_sdc min -72.16
+seed-sta-FF.log:AN_STA original_sdc max 30.92
+seed-sta-FF.log:AN_STA signoff min 17.82
+seed-sta-FF.log:AN_STA signoff max 121.62
