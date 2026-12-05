@@ -9,9 +9,12 @@ kit = Path(sys.argv[1]).resolve()
 corner = sys.argv[2]
 mode = {"tt": "max", "ff": "min"}[corner]
 source = kit / "signoff" / corner
-out = kit / ("census_" + corner)
+out = Path(sys.argv[3]).resolve() / ("census_" + corner)
 out.mkdir(exist_ok=True)
-base, = (kit / "run/results/asap7").glob("*/base")
+if len(sys.argv) > 4:
+    base = Path(sys.argv[4]).resolve()
+else:
+    base, = (kit / "run/results/asap7").glob("*/base")
 session = (source / "session.tcl").read_text().split('puts "SO_PATH_BEGIN STD_MIN"')[0]
 libs = json.loads((source / "libraries.json").read_text())["libraries"]
 lib_tcl = []

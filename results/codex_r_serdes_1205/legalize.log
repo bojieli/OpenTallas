@@ -1,0 +1,65 @@
+OpenROAD 26Q3-1510-g6cb3f2b704 
+Features included (+) or not (-): +GPU +GUI +Python
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+[INFO ORD-0030] Using 8 thread(s).
+CAPSKEW_INSERT targets 2101 cells 5076
+OT_PG_CONNECT capskew_eco rules=3 protected_rebound=0
+OT_PG_BOUND capskew_eco pg_terms=1354346 open=0
+[INFO DPL-0006] Core area: 3505022.67 um^2
+[INFO DPL-0007] Movable instances area: 75236.90 um^2
+[INFO DPL-0008] Fixed instances area within core: 656849.38 um^2
+[INFO DPL-0009] Utilization: 20.9%
+[INFO DPL-0005] Diamond search max displacement: +/- 500 sites horizontally, +/- 100 rows vertically.
+[INFO DPL-1102] Legalizing using negotiation legalizer.
+[INFO DPL-1103] Negotiation base search window: +/-20 sites horizontally, +/-5 rows vertically 
+	Automatic search window extension enabled.
+	Search window extendable up to the max displacement cap of +/-500 sites, +/-100 rows near walls.
+[INFO DPL-1104] NegotiationLegalizer DRC penalty: 5.
+[INFO DPL-0392] Negotiation cell height distribution (4 unique row-count(s)):
+[INFO DPL-0393]   height 1 row(s): 677168 cells
+[INFO DPL-0393]   height 300 row(s): 2 cells
+[INFO DPL-0393]   height 480 row(s): 2 cells
+[INFO DPL-0393]   height 512 row(s): 1 cells
+          |      Total |  Illegal |  Illegal
+Iteration | Violations |    Cells |    Sites
+---------------------------------------------
+        0 |       3671 |       559 |      3112
+        1 |       1277 |       228 |      1049
+        2 |        877 |       136 |       723
+        3 |        838 |       121 |       717
+        4 |        799 |        99 |       700
+        5 |        694 |        90 |       604
+        6 |        679 |        89 |       590
+        7 |        590 |        76 |       514
+        8 |        555 |        69 |       474
+        9 |        470 |        62 |       408
+       10 |        368 |        53 |       315
+       20 |        122 |        14 |       108
+       30 |        137 |        21 |       116
+       40 |        132 |        26 |       106
+       50 |        114 |        21 |        93
+       60 |         55 |        11 |        44
+       70 |         98 |        17 |        81
+       80 |         99 |        10 |        89
+       90 |         56 |        14 |        42
+      100 |         57 |         8 |        49
+      110 |         77 |        12 |        65
+      120 |         61 |        10 |        51
+      130 |         23 |         3 |        20
+      140 |         20 |         2 |        18
+      145 |          0 |         0 |         0
+Negotiation phase 1 converged at iteration 145.
+[INFO DPL-0500] Runtime: 165.49s
+Placement Analysis
+---------------------------------
+total displacement       3792.8 u
+average displacement        0.0 u
+max displacement            5.1 u
+original HPWL         9846958.4 u
+legalized HPWL        9851324.1 u
+delta HPWL                    0 %
+
+CAPSKEW_MOVED 743 max_displacement_um 5.346 new 5076
+CAPSKEW_RIP nets 8467 wires_destroyed 3391
+CAPSKEW_INSERT_DONE
