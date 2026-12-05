@@ -1,0 +1,16 @@
+RET 672 17d70f9a010010447
+RET 673 07b4d44e010014447
+RET 680 17f078e7210010047
+RET 681 17e11892010014047
+RET 686 07d56770410008047
+RET 687 17f3b85901000c047
+RET 688 17b18f3d010000087
+RET 689 07e9ac7de10004087
+RET 694 178ccdc8010008447
+RET 695 07d0ce7041000c447
+XSL_LOCKSTEP D=321 compared=973 mismatch=0 valid_ref=26 valid_xs=26 first_ref=67 first_xs=388 xs_fault_at=-1
+END edges=1295 ret_words=10 xo_checked=1293 fault=0 spine_fault=0 xs_fault=0
+- rtl/dsrom_sys/s81_dv/frame/test/tb_s81dv_frame_xs.sv:194: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.050 2026-07-01
+- Verilator: $finish at 1us; walltime 47.618 s; speed 27.300 ns/s
+- Verilator: cpu 18.009 s on 1 threads; allocated 48 MB

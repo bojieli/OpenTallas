@@ -14,6 +14,13 @@ $V --version > $O/verilator.version
 FR=rtl/dsrom_sys/s81_dv/frame_l4
 TOPF="$FR/${MASTER}_l4_b.sv rtl/dsrom_sys/s81_dv/land/dsfd_cfifo_crs4.sv rtl/dsrom_sys/s81_dv/land/ot_s81_land.sv"
 XSF="rtl/dsrom_sys/s81_static_control/ot_s81_pq_calendar_reader.sv rtl/dsrom_sys/s81_ph/pq/ot_s81_pq_stream_rom4_sel.sv physical/asap7_memory_macros_v2/ot_sram_1r1w_128x256_m1_r2c2/ot_sram_1r1w_128x256_m1_r2c2.v rtl/dsrom_sys/s81_dv/slice/ot_s81sl_xs_ctl.sv rtl/dsrom_sys/s81_dv/slice/ot_s81sl_xs.sv"
+# XS4=1: DUT streamer = ot_s81sl_xs4 (XS_DEFS=-DOT_S81SL_XS4_RDQ for the read landing pair); vectors made with
+# xs_calendar.py gen --stream-lag 1 (3 with RDQ)
+if [ "${XS4:-0}" = 1 ]; then
+  XSF="$XSF rtl/dsrom_sys/s81_dv/slice/ot_s81sl_xs4.sv physical/asap7_memory_macros_v2/ot_sram_1r1w2c_128x64_m1/ot_sram_1r1w2c_128x64_m1.v"
+  grep -qx 'rtl/lib/ot_rst_relay.sv' tools/s81_dv/frame_bench.f || XSF="rtl/lib/ot_rst_relay.sv $XSF"
+  XS_DEFS="${XS_DEFS:-} -DTB_XS4"
+fi
 SRCS="$FR/${MASTER}_l4.sv $TOPF rtl/dsrom_sys/s81_dv/frame/dsfd_rly_frame_exact.sv $XSF rtl/dsrom_sys/s81_dv/frame/test/tb_s81dv_frame_xs.sv"
 if [ ! -x $O/obj/Vtb_s81dv_frame_xs ]; then
   /usr/bin/time -v -o $O/time_build.log $V --binary --timing -O1 -Wno-fatal -Wno-WIDTH -Wno-TIMESCALEMOD -Wno-lint -Wno-style \

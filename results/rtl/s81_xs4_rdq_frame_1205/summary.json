@@ -1,0 +1,92 @@
+{
+ "schema": "opentallas.s81_xs4_rdq_frame_lockstep.v1",
+ "lane": "SVC2",
+ "date": "2026-12-05",
+ "host": "epyc8",
+ "vehicle": "tb_s81dv_frame_xs (die frame col_h9 _l4_b, LK 5, LDLY 3), L0 attn.wq_b field phase 1, K 1280, fixture epyc7 tok-verify-2/recovery1116/allq_current1116_r4/L0",
+ "base_main": "fe2603f615 + this commit (bench option only)",
+ "note": "D = compiled D 321 + streamer output lag (xs 0, xs4 1, xs4 RDQ 3). One phase of one op; no BF16 phase, no multi-phase pipeline. RTL equivalence (LEC) PENDING.",
+ "arms": {
+  "cal_xs": {
+   "D": 321,
+   "pass_": true,
+   "lockstep": {
+    "D": 321,
+    "compared": 973,
+    "mismatch": 0,
+    "valid_ref": 26,
+    "valid_xs": 26,
+    "first_ref": 67,
+    "first_xs": 388,
+    "xs_fault_at": -1
+   },
+   "words": 10,
+   "expect": "PASS"
+  },
+  "cal_xs4": {
+   "D": 322,
+   "pass_": true,
+   "lockstep": {
+    "D": 322,
+    "compared": 973,
+    "mismatch": 0,
+    "valid_ref": 26,
+    "valid_xs": 26,
+    "first_ref": 67,
+    "first_xs": 389,
+    "xs_fault_at": -1
+   },
+   "words": 10,
+   "expect": "PASS"
+  },
+  "cal_rdq": {
+   "D": 324,
+   "pass_": true,
+   "lockstep": {
+    "D": 324,
+    "compared": 973,
+    "mismatch": 0,
+    "valid_ref": 26,
+    "valid_xs": 26,
+    "first_ref": 67,
+    "first_xs": 391,
+    "xs_fault_at": -1
+   },
+   "words": 10,
+   "expect": "PASS"
+  },
+  "cal_rdq_neg": {
+   "D": 322,
+   "pass_": false,
+   "lockstep": {
+    "D": 322,
+    "compared": 973,
+    "mismatch": 45,
+    "valid_ref": 26,
+    "valid_xs": 26,
+    "first_ref": 67,
+    "first_xs": 391,
+    "xs_fault_at": -1
+   },
+   "words": 10,
+   "expect": "FAIL"
+  }
+ },
+ "xs4_equiv": {
+  "rdq": {
+   "ok_cases": 21,
+   "bad": 0,
+   "final": "XS4_EQUIV_BENCH PASS"
+  },
+  "mutrdq": {
+   "ok_cases": 2,
+   "bad": 0,
+   "final": "XS4_EQUIV_BENCH PASS"
+  },
+  "default": {
+   "ok_cases": 21,
+   "bad": 0,
+   "final": "XS4_EQUIV_BENCH PASS"
+  }
+ }
+}

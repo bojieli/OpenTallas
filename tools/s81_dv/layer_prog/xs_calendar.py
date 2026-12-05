@@ -368,7 +368,7 @@ def cmd_gen(a):
         meta['plan']['ret'] = ret
         assert [w[0] for w in ret] == [w[0] for w in json.loads((vec / 'meta.json').read_text())['plan']['ret']]
         meta['tag_remap'] = dict(map={str(k): v for k, v in tmap.items()}, cfg_words_rewritten=nfix)
-    D = c['D']
+    D = c['D'] + a.stream_lag                            # a streamer whose outputs are N edges later moves D by N
     meta['spine_meta'] = 'meta_spine.json'
     meta['plan']['ret'] = [[w[0] + D] + list(w[1:]) for w in meta['plan']['ret']]
     T = max(w[0] for w in meta['plan']['ret']) + 600
@@ -650,6 +650,8 @@ def main(argv=None):
     g.add_argument('--out', required=True)
     g.add_argument('--mutant', choices=('shift', 'nostall', 'offm1', 'late'), default=None)
     g.add_argument('--tags', choices=('phase', 'rank'), default='phase')
+    g.add_argument('--stream-lag', type=int, default=0,
+                   help='extra output edges of the selected streamer leaf (xs4: 1; xs4 + OT_S81SL_XS4_RDQ: 3)')
     c = sp.add_parser('check')
     c.add_argument('--dir', required=True)
     c.add_argument('--log', required=True)

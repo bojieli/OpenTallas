@@ -73,8 +73,16 @@ module tb_s81dv_frame_xs;
     reg         is_v; reg [159:0] is_d;
     reg  [2:0]  g_v, g_fam; reg [20:0] g_idx; reg [3071:0] g_d;
     wire        xsw_v; wire [1100:0] xsw; wire xs_fault;
+`ifdef TB_XS4
+    // SVC2 12-05: the native-bounded leaf (ot_s81sl_xs4; with -DOT_S81SL_XS4_RDQ its macro read landing pair) in place
+    // of main ot_s81sl_xs.  Its outputs are main's 1 edge later (3 with RDQ): +D = compiled D + that lag
+    // (xs_calendar.py gen --stream-lag).
+    ot_s81sl_xs4 u_xs (.clk(clk), .rst_n(rst_n), .g_v(g_v), .g_fam(g_fam), .g_idx(g_idx), .g_d(g_d), .is_v(is_v),
+                      .is_d(is_d), .xw_v(xsw_v), .xw_d(xsw), .fault(xs_fault));
+`else
     ot_s81sl_xs u_xs (.clk(clk), .rst_n(rst_n), .g_v(g_v), .g_fam(g_fam), .g_idx(g_idx), .g_d(g_d), .is_v(is_v),
                       .is_d(is_d), .xw_v(xsw_v), .xw_d(xsw), .fault(xs_fault));
+`endif
     // inputs of the posedge whose edge number (edge_n before it) is n are set on the negedge before it
     integer s, l, gb;
     always @(negedge clk) begin
