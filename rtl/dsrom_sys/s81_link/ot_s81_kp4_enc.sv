@@ -236,6 +236,25 @@ module ot_s81_kp4_enc #(parameter integer MUT = 0, parameter integer PIN_FAULT =
     wire [299:0] par_o = par;
 `endif
     // ---------------- PMA words: word w = {d5, d4} at a fixed offset (cycle t_w + 5; d5 = beat w, d4 = beat w + 1)
+`ifdef OT_S81_KP4_ENC_OQ
+    // OT_S81_KP4_ENC_OQ (opt-in define, SERDES-REP 12-05; undefined = unchanged netlist): output relay.  The word select
+    // (pi -> XOR -> select -> p_d: routed 9 wire repeaters, -111 ps TT on serdes__t1__clb45db5be) registers into pd_n/pv_n
+    // and a second flop stage drives the pins: p_v and p_d leave ONE cycle later (stream identical, fault unchanged).
+    reg [543:0] pd_n; reg pv_n;
+    always @(posedge clk) begin
+`ifdef RCKRF_MUT_OQ_PD
+        p_d <= pd_n ^ 544'd1;
+`else
+        p_d <= pd_n;
+`endif
+        p_v <= pv_n;
+    end
+`define PV_N pv_n
+`define PD_N pd_n
+`else
+`define PV_N p_v
+`define PD_N p_d
+`endif
     reg  [9:0] so [0:5];                 // one-hot beat index delayed 1..6 (so[4] = index of d5, so[5] = of d6)
     (* keep *) reg [9:0] sw [0:NRO-1];   // so[3] delayed once more: the word select at the d5 stage, NRO copies
     reg        o_v;
@@ -243,12 +262,12 @@ module ot_s81_kp4_enc #(parameter integer MUT = 0, parameter integer PIN_FAULT =
         if (!rs_n[2]) begin
             for (i = 0; i < 6; i = i + 1) so[i] <= 10'd0;
             for (i = 0; i < NRO; i = i + 1) sw[i] <= 10'd0;
-            o_v <= 1'b0; p_v <= 1'b0;
+            o_v <= 1'b0; `PV_N <= 1'b0;
         end else begin
             so[0] <= sk[1]; so[1] <= so[0]; so[2] <= so[1]; so[3] <= so[2]; so[4] <= so[3]; so[5] <= so[4];
             for (i = 0; i < NRO; i = i + 1) sw[i] <= so[3 + PPCYC];
             if (so[4 + PPCYC][0]) o_v <= 1'b1;
-            p_v <= o_v || so[4 + PPCYC][0];
+            `PV_N <= o_v || so[4 + PPCYC][0];
         end
     // output pair: {d5, d4} (PPCYC 0) or {d6, d5} (PPCYC 1: one stage later)
     wire [511:0] dA = (PPCYC != 0) ? d6 : d5;
@@ -269,7 +288,7 @@ module ot_s81_kp4_enc #(parameter integer MUT = 0, parameter integer PIN_FAULT =
         for (gk = 0; gk < 10; gk = gk + 1) begin : g_s
             assign s[gk] = wsrc[gk][gb];
         end
-        always @(posedge clk) p_d[gb] <= |(s & sw[gb / 32]);
+        always @(posedge clk) `PD_N[gb] <= |(s & sw[gb / 32]);
     end endgenerate
     // RCK conservative core: the output face is a copy of the sticky NEXT state,
     // updated on the SAME edge. The original flt remains the feedback state;

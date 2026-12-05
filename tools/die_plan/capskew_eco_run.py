@@ -225,6 +225,9 @@ def main(argv=None):
     ap.add_argument("--max-leaf-fanout", type=int, default=100)
     ap.add_argument("--min-gain-frac", type=float, default=0.7)
     ap.add_argument("--min-launch-room-ps", type=float, default=10.0)
+    ap.add_argument("--eco-list", help="supplied eco_list.tsv (rows CK/D as list_rows writes them): skips the endpoint dump and the planner "
+                    "(SERDES-REP 12-05: leaf_latency_plan.py writes CK rows on leaf clock BUFFERS, pin A); every limit of the insert and the "
+                    "measured final sign-off still applies")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args(argv)
     rt, base, kit, out = Path(a.rt), Path(a.base).resolve(), Path(a.kit).resolve(), Path(a.out).resolve()
@@ -271,11 +274,31 @@ def main(argv=None):
         if sj1.is_file():
             res["first_signoff_tt_wns_ps"] = ((json.loads(sj1.read_text()).get("checks") or {}).get("setup_tt") or {}).get("wns_ps")
 
+    if a.eco_list:
+        rows = [ln for ln in Path(a.eco_list).read_text().splitlines() if ln.strip() and not ln.startswith("#")]
+        sjf = so1 / "signoff.json"
+        wb = ((json.loads(sjf.read_text()).get("checks") or {}).get("setup_tt") or {}).get("wns_ps") if sjf.is_file() else None
+        if wb is None:
+            wb = res.get("first_signoff_tt_wns_ps")
+        pl = dict(ck=[(r.split("\t")[1], 0.0, 0.0, r.split("\t")[3].split(","), 0.0) for r in rows if r.startswith("CK")],
+                  pads=[], skipped=[], worst_before=(float(wb) if wb is not None else None), worst_after_pred=None, deficit=0.0, gain_pred=0.0, unfixed=0)
+        pl["pads"] = [(r.split("\t")[1], r.split("\t")[2], 0.0, r.split("\t")[3].split(",")) for r in rows if r.startswith("D\t")]
+        res["steps"].update(eco_list_rows=len(rows), supplied=True)
+        if not rows:
+            return finish(2, "empty supplied eco list")
+        res["limits"] = {"supplied_list": a.eco_list, "max_leaf_fanout": a.max_leaf_fanout}
+        (out / "eco_list.tsv").write_text("\n".join(rows) + "\n")
+        shutil.copy(out / "eco_list.tsv", out / "ins" / "eco_list.tsv")
+        shutil.copy(routed, out / "in" / "5_2_route.odb")
+        (out / "ins" / "obs.tcl").write_text(OBS)
+        taps = base / "ot_clock_taps.json"
+        names = sorted((json.loads(taps.read_text()).get("sinks") or {}).keys()) if taps.is_file() else []
+        (out / "ins" / "taps.txt").write_text("\n".join(names) + ("\n" if names else ""))
     # 2. endpoint dump from the sign-off's own sessions
     procs = []
     for c in ("ff", "tt"):
         d = out / "dump" / c
-        if not dry:
+        if not dry and not a.eco_list:
             shutil.copytree(so1 / c, d)
             (d / "session.tcl").write_text(patch_session((so1 / c / "session.tcl").read_text(), c))
             (d / "cmd.sh").write_text(HR.retarget_cmd((so1 / c / "cmd.sh").read_text(), str(so1 / c), str(d), "cs_dump_%s_%d" % (c, os.getpid())))
@@ -285,33 +308,34 @@ def main(argv=None):
         return finish(3, "endpoint dump failed (dump/*/run.log)")
     if dry:
         return finish(0, "dry run")
-    tt, ff, q = read_tsv(out / "dump/tt/cs_tt.tsv"), read_tsv(out / "dump/ff/cs_ff.tsv"), read_tsv(out / "dump/tt/cs_q.tsv")
-    if not tt:
-        return finish(3, "no TT endpoint rows in dump/tt/cs_tt.tsv")
-    if res.get("first_signoff_tt_wns_ps") is not None and abs(min(tt.values()) - float(res["first_signoff_tt_wns_ps"])) > 1.0:
-        return finish(3, "dump worst TT %.2f differs from the first sign-off %.2f (unit or frame mismatch)" % (
-            min(tt.values()), float(res["first_signoff_tt_wns_ps"])))
+    if not a.eco_list:
+        tt, ff, q = read_tsv(out / "dump/tt/cs_tt.tsv"), read_tsv(out / "dump/ff/cs_ff.tsv"), read_tsv(out / "dump/tt/cs_q.tsv")
+        if not tt:
+            return finish(3, "no TT endpoint rows in dump/tt/cs_tt.tsv")
+        if res.get("first_signoff_tt_wns_ps") is not None and abs(min(tt.values()) - float(res["first_signoff_tt_wns_ps"])) > 1.0:
+            return finish(3, "dump worst TT %.2f differs from the first sign-off %.2f (unit or frame mismatch)" % (
+                min(tt.values()), float(res["first_signoff_tt_wns_ps"])))
 
-    # 3. plan + limits (before any insert or route)
-    pl = plan(tt, ff, q, a.cut_ps, a.target_ps, a.hold_margin_ps, a.max_delay_ps, min_launch_room_ps=a.min_launch_room_ps)
-    res["steps"].update(tt_endpoints=len(tt), hold_endpoints=len(ff), launch_pins=len(q), capture_flops=len(pl["ck"]), clock_cells=sum(len(c[3]) for c in pl["ck"]),
-                        hold_pads=len(pl["pads"]), pad_cells=sum(len(p[3]) for p in pl["pads"]), skipped=len(pl["skipped"]),
-                        worst_before=pl["worst_before"], worst_after_predicted=pl["worst_after_pred"], launch_check=bool(q))
-    (out / "skipped.tsv").write_text("".join("%s\t%s\t%.2f\n" % s for s in pl["skipped"]))
-    if not pl["ck"] and not pl["pads"]:
-        return finish(2, "nothing to do (no capture flop below %g ps with hold room, no broken reg->reg hold)" % a.cut_ps)
-    res["limits"] = {"max_flops": a.max_flops, "max_delay_ps": a.max_delay_ps, "max_pads": a.max_pads, "min_gain_frac": a.min_gain_frac,
-                     "hold_margin_ps": a.hold_margin_ps, "max_leaf_fanout": a.max_leaf_fanout}
-    viol = check_limits(pl, a.max_flops, a.max_pads, a.min_gain_frac)
-    if viol:
-        return refuse(viol)
-    (out / "eco_list.tsv").write_text(list_rows(pl))
-    shutil.copy(out / "eco_list.tsv", out / "ins" / "eco_list.tsv")
-    shutil.copy(routed, out / "in" / "5_2_route.odb")          # a copy: the routed DB itself is never opened for writing
-    (out / "ins" / "obs.tcl").write_text(OBS)
-    taps = base / "ot_clock_taps.json"
-    names = sorted((json.loads(taps.read_text()).get("sinks") or {}).keys()) if taps.is_file() else []
-    (out / "ins" / "taps.txt").write_text("\n".join(names) + ("\n" if names else ""))
+        # 3. plan + limits (before any insert or route)
+        pl = plan(tt, ff, q, a.cut_ps, a.target_ps, a.hold_margin_ps, a.max_delay_ps, min_launch_room_ps=a.min_launch_room_ps)
+        res["steps"].update(tt_endpoints=len(tt), hold_endpoints=len(ff), launch_pins=len(q), capture_flops=len(pl["ck"]), clock_cells=sum(len(c[3]) for c in pl["ck"]),
+                            hold_pads=len(pl["pads"]), pad_cells=sum(len(p[3]) for p in pl["pads"]), skipped=len(pl["skipped"]),
+                            worst_before=pl["worst_before"], worst_after_predicted=pl["worst_after_pred"], launch_check=bool(q))
+        (out / "skipped.tsv").write_text("".join("%s\t%s\t%.2f\n" % s for s in pl["skipped"]))
+        if not pl["ck"] and not pl["pads"]:
+            return finish(2, "nothing to do (no capture flop below %g ps with hold room, no broken reg->reg hold)" % a.cut_ps)
+        res["limits"] = {"max_flops": a.max_flops, "max_delay_ps": a.max_delay_ps, "max_pads": a.max_pads, "min_gain_frac": a.min_gain_frac,
+                         "hold_margin_ps": a.hold_margin_ps, "max_leaf_fanout": a.max_leaf_fanout}
+        viol = check_limits(pl, a.max_flops, a.max_pads, a.min_gain_frac)
+        if viol:
+            return refuse(viol)
+        (out / "eco_list.tsv").write_text(list_rows(pl))
+        shutil.copy(out / "eco_list.tsv", out / "ins" / "eco_list.tsv")
+        shutil.copy(routed, out / "in" / "5_2_route.odb")          # a copy: the routed DB itself is never opened for writing
+        (out / "ins" / "obs.tcl").write_text(OBS)
+        taps = base / "ot_clock_taps.json"
+        names = sorted((json.loads(taps.read_text()).get("sinks") or {}).keys()) if taps.is_file() else []
+        (out / "ins" / "taps.txt").write_text("\n".join(names) + ("\n" if names else ""))
 
     # 4. insert (leaf-pin limit checked in the Tcl), guides, incremental detailed route
     common = ["docker", "run", "--rm"] + user
