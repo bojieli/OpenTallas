@@ -1,4 +1,4 @@
-# S81 column rows of plan_s81_formG2g_nonsvc_1203 (kit_wave event 33aebeb712). DO NOT LAUNCH: family hold s81-columns. abut_g0.py counts.
+# S81 column rows of plan_s81_formG2g_nonsvc_1203 (kit_wave event 33aebeb712). DO NOT LAUNCH: family hold s81-columns. abut_g0.py counts (report only, gates nothing).
 type	family	abutted_pairs	no_channel_pairs	launch_class
 col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97	col_h10_r0_p1	4	0	A_wing_seam_only
 col_h10_r0_p1__t1__cl574cc59d__pv67036687	col_h10_r0_p1	4	0	A_wing_seam_only

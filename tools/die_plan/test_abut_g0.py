@@ -1,4 +1,4 @@
-"""NO-ABUTMENT G0 rule + edge-obstruction hook check (COL-ABUT 12-05)."""
+"""core-abutment report (never an ERROR) + edge-obstruction hook check (COL-ABUT 12-05)."""
 import json
 import sys
 from pathlib import Path
@@ -33,17 +33,17 @@ YA = [1 + 0.192 * i for i in range(64)]
 YB = [30 + 0.192 * i for i in range(64)]
 
 
-def test_abutted_dense_unaligned_faces_violate(tmp_path):
+def test_abutted_dense_unaligned_faces_listed(tmp_path):
     r, = _rows(tmp_path, _plan(tmp_path, 0.0, YA, YB))
     assert r["kind"] == "no_channel" and r["pins"] == [64, 64] and r["unrouted"] == 128 and r["need_um"] >= 10.8
 
 
-def test_narrow_slot_violates_and_channel_passes(tmp_path):
+def test_narrow_slot_listed_and_channel_not(tmp_path):
     assert _rows(tmp_path, _plan(tmp_path, 4.32, YA, YB))[0]["kind"] == "no_channel"
     assert _rows(tmp_path, _plan(tmp_path, 12.96, YA, YB)) == []
 
 
-def test_pin_on_pin_abutment_violates_unless_the_plan_allows_it(tmp_path):
+def test_pin_on_pin_abutment_class(tmp_path):
     raw = _plan(tmp_path, 0.0, YA, YA)
     r, = _rows(tmp_path, raw)
     assert r["kind"] == "abutted" and r["aligned"] == 64 and r["unrouted"] == 0
@@ -75,15 +75,14 @@ class _R:
         self.w.append(m)
 
 
-def test_g0_levels(tmp_path):
+def test_g0_is_report_only(tmp_path):
     raw = _plan(tmp_path, 0.0, YA, YB)
+    raw["die"]["abut_rule"] = "error"                      # no plan key raises it
     R = _R()
-    assert A.g0_check(raw, R, tmp_path, repo=tmp_path)["types_with_violations"] == 1
+    assert A.g0_check(raw, R, tmp_path, repo=tmp_path)["mode"] == "report"
     assert R.w and not R.e
-    raw["die"]["abut_rule"] = "error"
-    R = _R()
-    A.g0_check(raw, R, tmp_path, repo=tmp_path)
-    assert R.e and not R.w
+    (tmp_path / "p.json").write_text(json.dumps(raw))
+    assert A.main(["plan", str(tmp_path / "p.json"), "--repo", str(tmp_path)]) == 0
 
 
 def _kit(tmp, hooks):

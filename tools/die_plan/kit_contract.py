@@ -1803,12 +1803,11 @@ def is_edge_obstruction(kd, value, _depth=0):
 
 
 def edge_obstruction_hooks(kd):
-    """COL-ABUT 12-05 (no-abutment rule): temporary route blockages along macro edges created in a detail-route hook are a
-    patch for an abutted floorplan.  Measured on the S81 BF wing (BFWING-ROUTE): with them DRT stayed at hundreds of
-    violations; the same wing with a 12.96-um channel and no blockage reached 1.  Fix the floorplan (abut_g0.py plan),
-    then drop the lines (abut_g0.py strip-hooks KIT)."""
+    """COL-ABUT 12-05 (advisory): temporary route blockages along macro edges created in a detail-route hook.  Measured on
+    the S81 BF wing (BFWING-ROUTE, 12.96-um channel): arms a1-a5 with the hooks stayed at >= 170 DRT violations, arms
+    without them reached 1.  Drop the lines (abut_g0.py strip-hooks KIT)."""
     cfg = _mk(kd)
-    err = [f"{v} = {cfg[v]}: edge-obstruction route hook (open a >= {MIN_CHANNEL_UM:g} um channel instead)"
+    err = [f"{v} = {cfg[v]}: edge-obstruction route hook (detail route did not converge with it; abut_g0.py strip-hooks)"
            for v in ("PRE_DETAIL_ROUTE_TCL", "POST_DETAIL_ROUTE_TCL") if cfg.get(v) and is_edge_obstruction(kd, cfg[v])]
     return err, dict(applies=True)
 

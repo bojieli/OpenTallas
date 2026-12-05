@@ -43,8 +43,8 @@ Checks (each finding is ERROR or WARN; G0 PASS = no ERROR):
               table (--landing, else PLANDIR/**/<die>_r8_landing.json from gen.py latency --groups) or the bound top
   hard_pinreg registered-pin hard types (hard_pinreg.py): single hard core with registered_pins + lib, no ft slots;
               every lib corner view has setup+hold on every input and clk->q on every output (fail closed)
-  abut_pairs  (abut_g0.py, --abut-rule) hard cores of a type that abut or leave < 10.8 um with >= 16 facing pins that do not
-              cross straight to the other core, or connected pin on pin by abutment; overlapping cores (WARN; die.abut_rule = "error" raises it)
+  abut_pairs  (abut_g0.py, --abut-rule) REPORT-ONLY (COORD 12-05): hard cores of a type that overlap, abut pin on pin or
+              leave < 10.8 um with >= 16 facing pins that do not cross straight; WARN only, never an ERROR
   clock/reset every non-hard type has a clock tap inside its outline on a die layer and a reset synchronizer;
               data_reset false, epoch bit true (schema)
   clock_mesh  (--clock-build DIR, repeatable; COORD PATH-S81-PD12 ruling A 10-27) the die clock mesh build in DIR is
@@ -3216,9 +3216,9 @@ def run(raw, png=None, plan_dir=None, groups=None, landing=None, evidence=None, 
         import street_rule as SRULE
         summ["street_gap"] = SRULE.g0_check(raw, R, Path(plan_dir), street_rule)
     if abut_rule != "off" and plan_dir:
-        # NO-ABUTMENT G0 (COL-ABUT 12-05): hard cores closer than a channel with facing pins that do not cross straight
+        # core-abutment report (COL-ABUT 12-05, report only): hard cores closer than a channel
         import abut_g0
-        summ["abut_pairs"] = abut_g0.g0_check(raw, R, Path(plan_dir), abut_rule, repo=repo_root)
+        summ["abut_pairs"] = abut_g0.g0_check(raw, R, Path(plan_dir), repo=repo_root)
     if core_shape_index:
         # CORE-SHAPE-GATE-1 (OWNER 11-11 CORE-SHAPE FREEZE, opt-in): outline of a signed RTL identity never changes silently
         import core_shape
@@ -3289,10 +3289,9 @@ def main(argv=None):
                     help="full-line cut over cut_ratio_max: verdict (default) = ERROR; band = GRT-CALIB-1 die-band WARN "
                          "[cuts_full_band], advisory, ignored by --strict (partition-segment cuts stay ERRORs)")
     ap.add_argument("--native-reset-receipt", help="explicit measured native conditional reset receipt; no core-cycle deadline or CDC waiver")
-    ap.add_argument("--abut-rule", choices=("warn", "error", "off"), default="warn",
-                    help="NO-ABUTMENT rule (abut_g0.py): two hard cores of a type closer than 10.8 um with >= 16 facing pins "
-                         "that do not cross straight, >= 16 pin pairs connected by abutment, or overlapping: WARN (default, ignored by --strict) or ERROR; a plan with "
-                         "die.abut_rule = \"error\" is ERROR")
+    ap.add_argument("--abut-rule", choices=("warn", "off"), default="warn",
+                    help="core-abutment report (abut_g0.py): WARN per type and pair class; report only, never an ERROR, "
+                         "ignored by --strict")
     ap.add_argument("--core-shape-index", help="CORE-SHAPE-GATE-1: cached signed-shape index (core_shape.py build-index); a hard core whose "
                     "outline matches no signed shape of its module and has no core_shape_exceptions entry is an ERROR "
                     "[core_shape_change] (default: check off)")
@@ -3334,8 +3333,7 @@ def main(argv=None):
     ne = len(R.errors())
     npv = len(R.pendings())
     nw = len(R.items) - ne - npv
-    n_adv = sum(1 for i in R.items if i["check"] in ("seam_hop", "cuts_full_band")
-                or (i["check"] == "abut_pairs" and i["level"] == "WARN")
+    n_adv = sum(1 for i in R.items if i["check"] in ("seam_hop", "cuts_full_band", "abut_pairs")
                 or (i["check"] == "landing_band_core" and i["level"] == "WARN"))   # inherited band overlaps never fail --strict   # advisory: not a --strict failure
     ok = ne == 0 and not (a.strict and nw - n_adv)
     verdict = ("PENDING-VIEW" if npv else "PASS") if ok else "FAIL"   # PENDING-VIEW is never PASS

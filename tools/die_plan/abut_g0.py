@@ -1,33 +1,30 @@
 #!/usr/bin/env python3
-"""NO-ABUTMENT G0 rule (COL-ABUT 12-05): hard macros inside a partition type may not abut (or leave less than a routable
-channel) when their facing faces carry pins that do not cross straight to the other macro.
+"""CORE-ABUTMENT REPORT (COL-ABUT 12-05): hard macros inside a partition type that abut, or leave less than a channel.
+
+REPORT-ONLY (COORD 12-05): it never gates a column kit, G0 or a plan event, and it is no reason for a gap-based plan event.
+Its findings are never ERRORs and `plan` exits 0.
 
     abut_g0.py plan PLAN.json [--types T1,T2 | --match RE] [--repo ROOT] [--out PAIRS.json] [--tsv PAIRS.tsv]
     abut_g0.py kit KIT_DIR [...]        edge-obstruction DETAIL_ROUTE hooks (kit_contract.edge_obstruction_hooks)
     abut_g0.py strip-hooks KIT_DIR      removes ONLY the marked edge-obstruction hook lines from KIT_DIR/config.mk
 
-PAIR RULE.  Boxes are the placed boxes (origin_um + track_offset_um, outline after orient).  Two hard cores whose
+PAIR CLASSES.  Boxes are the placed boxes (origin_um + track_offset_um, outline after orient).  Two hard cores whose
 projections overlap on one axis FACE each other with gap g.  Only pairs with g < channel_um (kit_contract.MIN_CHANNEL_UM,
-10.8 um) are judged:
-    overlap      boxes intersect by area                                                      violation
-    no_channel   unrouted facing pins >= dense_pins (16)                                      violation
-    abutted      g <= 1 nm and >= dense_pins pin PAIRS sit pin on pin (connection by abutment)   violation
-    sparse       anything else under channel_um (fewer than dense_pins unrouted facing pins)  legal
-    no_pins      a core of the pair has no pin table: reported, never a PASS and never a violation
+10.8 um) are listed:
+    overlap      boxes intersect by area
+    no_channel   unrouted facing pins >= dense_pins (16)
+    abutted      g <= 1 nm and >= dense_pins pin PAIRS sit pin on pin (connection by abutment)
+    sparse       anything else under channel_um
+    no_pins      a core of the pair has no pin table
 "unrouted" = signal pins (no clk / strap) within edge_um of the facing face, inside the shared span, that have no partner
-pin on the other face at the same along-face coordinate (+-align_um): such a pin needs a track that runs ALONG the slot.
-A net made by abutment is a wire with no place for a cell: no repair buffer, no hold pad, no ECO (S81-COL-SEAMPAD
-12-03: 267 FF hold endpoints on the abutted BF seam of the column DBs, post-route pad driver unproven), and the router
-works its two pins at the macro edge (REDESIGN-COL 12-03 design decision: >= 12.96-um channels, no connection by
-abutment).  die.abut_connected_ok = true keeps a plan's pin-on-pin pairs legal (a signed abutted pair).
+pin on the other face at the same along-face coordinate (+-align_um).  Pin centres only: shapes and net identity are not
+read.  need_um = max(channel_um, unrouted x 0.048 / (3 layers x 0.6 fill)) snapped up to 4.32 (an estimate, not measured).
 
-need_um in the report = max(channel_um, unrouted x 0.048 / (3 layers x 0.6 fill)) snapped up to 4.32.
+WHAT IS AND IS NOT MEASURED (S81 BF wing, 12-05): abutment is not shown to stall the router (an old flat column with the
+abutted BF pairs routed DRT 0, S81-COL-REP), and no controlled abutted-against-gapped merged-DRC pair exists.  What stalled
+detailed route was the edge-obstruction hooks, on wing kits that already had a 12.96- or 39.85-um channel.
 
-WHY (measured, S81 BF wing, BFWING-ROUTE 12-05): with the halves abutted to col3_c the kits patched the edge with
-temporary M4/M5 route blockages (edge_obs.py); every arm that carried them stayed at hundreds of router violations,
-the same wing with a 12.96-um channel and no blockage reached 1 router violation in under 10 iterations.
-
-G0: check.py --abut-rule warn (default, report only) | error | off; die.abut_rule = "error" in a plan raises it.
+G0: check.py --abut-rule warn (default) | off.
 """
 import argparse
 import collections
@@ -163,10 +160,8 @@ def summarize(rows, n):
     return dict(types_with_cores=n, pairs=len(rows), counts=dict(c), types_with_violations=len(bad))
 
 
-def g0_check(raw, R, plan_dir, mode="warn", repo=None, max_msgs=40):
-    """one finding per (type, violation kind) with its worst pair; ERROR under mode 'error', else WARN."""
-    if (raw.get("die") or {}).get("abut_rule") == "error":
-        mode = "error"
+def g0_check(raw, R, plan_dir, repo=None, max_msgs=40):
+    """report-only: one WARN per (type, pair class) with its worst pair."""
     rows, n = plan_pairs(raw, plan_dir, repo)
     by = collections.defaultdict(list)
     for r in rows:
@@ -174,15 +169,13 @@ def g0_check(raw, R, plan_dir, mode="warn", repo=None, max_msgs=40):
             by[(r["type"], r["kind"])].append(r)
     for k, ((tn, kind), vs) in enumerate(sorted(by.items())):
         w = max(vs, key=lambda r: (r["unrouted"] or 0, r.get("aligned", 0), -r["gap_um"]))
-        msg = ("%s: %d %s hard-core pairs (no-abutment rule, COL-ABUT); worst %s|%s gap %.3f um over %.1f um, facing "
+        msg = ("%s: %d %s hard-core pairs (report only, abut_g0.py); worst %s|%s gap %.3f um over %.1f um, facing "
                "pins %s (%s pin on pin, %s unrouted), channel needed %.2f um"
                % (tn, len(vs), kind, w["a"], w["b"], w["gap_um"], w["span_um"], w["pins"], w.get("aligned"), w["unrouted"],
                   w["need_um"]))
-        if mode == "error":
-            R.err("abut_pairs", msg, type=tn)
-        elif k < max_msgs:
+        if k < max_msgs:
             R.warn("abut_pairs", msg, type=tn)
-    return dict(summarize(rows, n), mode=mode)
+    return dict(summarize(rows, n), mode="report")
 
 
 def strip_hooks(kd):
@@ -244,7 +237,7 @@ def main(argv=None):
         Path(a.tsv).write_text("\t".join(COLS) + "\n"
                                + "".join("\t".join(str(r.get(c)) for c in COLS) + "\n" for r in rows))
     print(json.dumps(summ))
-    return 1 if summ["types_with_violations"] else 0
+    return 0
 
 
 if __name__ == "__main__":
