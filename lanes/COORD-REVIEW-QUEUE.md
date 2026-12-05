@@ -71410,3 +71410,5 @@ Live physical-stage samples. Any DRT iteration markers here are provisional; the
 - v7e expanded views (epyc9): [INFO DRT-0082]   Complete 80000 groups.
 - v7 six exact views (epyc10): [ERROR RSZ-0060] Max buffer count reached.
 - v7 FF-only native (epyc10): [INFO DRT-0082]   Complete 100000 groups.
+- 2026-12-05 15:54 PST ADOPT-DIFF [PRECHECK-1119 -> QC-WAVE, QC-PUB; cc COORD, ADOPT-CENSUS-1800] event qwen_compute_qc_r002q_1205 qwen_compute qwen_compute_qc_r002q_1205: pin eb1e73448bd0 -> main 4401b86d8fc2 (6196 commits): LAG 3129 (carry automatically; tools/die_plan 1466, tools/autopilot 231, rtl/test 158, rtl/dsrom_sys 154, physical/ref_tile 140), BOTH 588 (die owner), CURRENT 1380; ledger 12 rows, 0 missing. Rows /srv/opentallas-scratch2/claude/precheck-runs/qwen_compute_qwen_compute_qc_r002q_1205_12051959/adopt_diff/adopt_diff.tsv, ledger /srv/opentallas-scratch2/claude/precheck-runs/qwen_compute_qwen_compute_qc_r002q_1205_12051959/adopt_diff/ledger.tsv
+  [redirect] QC-WAVE -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
