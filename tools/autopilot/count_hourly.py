@@ -84,7 +84,14 @@ def dnc_held_units(coord, index_lines, ledger=None):
     units = {}
     try:
         doc = json.loads(Path(ledger or HOME / ".local/state/ot-auto-export/ledger.json").read_text()).get("units") or {}
-        units = {u["odb_sha"]: (u.get("host"), u.get("signoff")) for u in doc.values() if isinstance(u, dict) and u.get("odb_sha")}
+        # SAME-ODB 12-05 (ECO-SHORT, COORD): one database can have several ledger units, one per record (auto_export SUPERSEDE-RECORD:
+        # S81 gapped wing 7458e2d025a5 beside the not-SIGNED 2c87809913eb of ODB ee06d5df92cb).  A unit's sign-off directory is a place
+        # of ITS record only: keyed by ODB alone, the last unit read gave every row of that database its directory, so the evidence
+        # hold beside one record could hold (or release) the other by dict order.  A unit that names no record serves any row (legacy).
+        units = {}
+        for u in doc.values():
+            if isinstance(u, dict) and u.get("odb_sha"):
+                units.setdefault(u["odb_sha"], []).append((u.get("host"), u.get("signoff"), u.get("record")))
     except (OSError, ValueError, AttributeError):
         pass
     indexed = merged_drc_gate.index_held(Path(coord) / "lanes" / "COUNT-DO-NOT-COUNT.tsv", Path(coord) / merged_drc_gate.VERDICTS)
@@ -106,8 +113,7 @@ def dnc_held_units(coord, index_lines, ledger=None):
             places += [str(a).partition(":")[::2] for a in (e.get("aliases") or []) + [e.get("origin")] if a]
         except (OSError, EOFError, ValueError):
             pass
-        if f[7] in units and all(units[f[7]]):
-            places.append(units[f[7]])
+        places += [(h, so) for h, so, urec in units.get(f[7], ()) if h and so and (not urec or urec == rid)]
         m = re.search(r"(?:^|\s)([\w.-]+):(/\S+)", f[11] if len(f) > 11 else "")
         if m:
             places.append((m.group(1), m.group(2)))
@@ -222,7 +228,7 @@ def index_rows(index_json):
 def index_units(index_json):
     """-> exact archive evidence for the eligible archived AGIdock rows."""
     return [dict(die=r["die"], element=r["element"], kind=r["kind"],
-                 odb_sha=r["sha256"], src=r.get("src", ""))
+                 odb_sha=r["sha256"], src=r.get("src", ""), record=r.get("record", ""))
             for r in archived_index_rows(index_json)]
 
 
@@ -236,8 +242,25 @@ def ledger_by_odb(path):
     for key, u in units.items():
         if not isinstance(u, dict) or u.get("state") != "done" or not u.get("odb_sha"):
             continue
-        out[u["odb_sha"]] = (u.get("host") or key.partition(":")[0], u.get("signoff") or "", (u.get("shas") or {}).get("6_final.v") or "")
+        val = (u.get("host") or key.partition(":")[0], u.get("signoff") or "", (u.get("shas") or {}).get("6_final.v") or "")
+        if u.get("record"):
+            out[u["odb_sha"] + "#" + u["record"]] = val       # SAME-ODB 12-05: the unit of this record (see ledger_unit)
+            out.setdefault(u["odb_sha"], val)
+        else:
+            out[u["odb_sha"]] = val
     return out
+
+
+def ledger_unit(ledger, unit):
+    """the ledger entry of an archived unit: its own record's when the ledger knows that record, else the database's; when the ledger
+    holds this database only under OTHER records, the directory is not this record's (netlist sha kept: same bytes, same netlist)"""
+    odb, rec = unit.get("odb_sha") or "", unit.get("record") or ""
+    if rec and odb + "#" + rec in ledger:
+        return ledger[odb + "#" + rec]
+    host, signoff, vsha = ledger.get(odb, ("", "", ""))
+    if rec and any(k.startswith(odb + "#") for k in ledger):
+        return "", "", vsha
+    return host, signoff, vsha
 
 
 def stop_rows(coord):
@@ -298,7 +321,7 @@ def credit_archived(cache, units, ledger, rev, hold, alias=None):
         hit = owner.get((die, base))
         if not hit or not DIGEST_NAME.search(base) or base in hit[1]:
             continue
-        host, signoff, vsha = ledger.get(u.get("odb_sha") or "", ("", "", ""))
+        host, signoff, vsha = ledger_unit(ledger, u)
         # the INDEX src names the record as <host>:<path> (AUTO-EXPORT) even when the ledger has no entry (hand export)
         m = re.search(r"(?:^|\s)([\w.-]+):(/\S+)", u.get("src") or "")
         places = {(host, signoff)} | ({(m.group(1), m.group(2))} if m else set())
