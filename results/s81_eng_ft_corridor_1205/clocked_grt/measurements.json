@@ -1,0 +1,17 @@
+{
+  "native3b": {
+    "overflow": 1478,
+    "wire_um": 8491275,
+    "nets": 197256
+  },
+  "native4": {
+    "overflow": 1001,
+    "wire_um": 7393034,
+    "nets": 198599
+  },
+  "native5": {
+    "overflow": 0,
+    "wire_um": 6618592,
+    "nets": 197661
+  }
+}
