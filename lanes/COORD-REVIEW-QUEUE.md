@@ -65892,3 +65892,6 @@ FAILED [AUTOPILOT b2b90a7bfa25] 2026-12-05 04:01:08 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-05 04:30 PST PLATEAU-REPAIR [SMELL-WATCH -> MDRC-ABSTRACT, QC-DRT-TAIL, QC-INT-R3; cc COORD] 1 kit(s), report-only: ot_s81_bftile__t1 epyc7 oth-ubuntu-223457-1796469994: DRT plateau at 3 violations (5 iterations < 2 % change): DRC-repair / ECO-route candidate
   [redirect] QC-DRT-TAIL -> QC-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-05 04:30 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: QC slw_fe_v1__clfe325744__cl08d14f0d PLACE-GP owner kw43-wave-1109n (60 min since queued, epyc13). 
+- 2026-12-05 04:30 PST PLATEAU-REPAIR [SMELL-WATCH -> TIMING-FUNDAMENTAL, QC-DRT-TAIL, COORD, QC-INT-R3; cc COORD] 1 kit(s), report-only: col_h9_r0_p4__t1 epyc8 dpkit-col_h9_r0_p4__t1__cl8ef405e8__pv91095415-4173369: DRT plateau at 2 violations (5 iterations < 2 % change): DRC-repair / ECO-route candidate
+  [redirect] TIMING-FUNDAMENTAL -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+  [redirect] QC-DRT-TAIL -> QC-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
