@@ -31,5 +31,5 @@ files+=("$KIT_RTL"/ot_hdc_v41x_attn_staging.sv "$KIT_RTL"/ot_hdc_v41x_attn_stagi
 "$OBJ/Vtb_svc_native_programme" +tail=100 >"$O/run.log" 2>&1
 cat "$O/run.log"
 grep -q '^NATIVE_PROGRAMME PASS' "$O/run.log"
-python3 tools/s81_dv/svc_rs/check_native_programme_oracle.py "$O/run.log" > "$O/oracle.json"
+python3 tools/s81_dv/svc_rs/check_native_programme_oracle.py "$O/run.log"
 python3 -I "$D/verify.py" "$O"
