@@ -1,1 +1,2 @@
 - 2026-12-05 03:27 PST DIED [KV-SRC-fix] ot-push-main otpush-loved-redfish-62344 on loved-redfish: rc=4 after 245 s, ended 11:27:31, log none, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
+- 2026-12-05 03:33 PST DIED [KV-SRC-fix] ot-push-main otpush-loved-redfish-411791 on loved-redfish: rc=4 after 211 s, ended 11:33:54, log none, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
