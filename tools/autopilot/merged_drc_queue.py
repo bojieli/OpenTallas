@@ -13,6 +13,7 @@ A FAIL also writes a mark-only KNOWN-DEFECT HOLD row to lanes/COUNT-DO-NOT-COUNT
 UNVERIFIABLE / ERROR rows leave a new record pending (not counted).
 """
 import argparse
+import contextlib
 import fcntl
 import hashlib
 import json
@@ -21,6 +22,7 @@ import re
 import shlex
 import subprocess
 import sys
+import threading
 import time
 import uuid
 from pathlib import Path
@@ -202,7 +204,26 @@ def tool_files():
     return ["autopilot/merged_drc_queue.py", "autopilot/merged_drc_gate.py"] + ["die_plan/" + t for t in TOOLS]
 
 
+_BULK = threading.Lock()
+
+
+@contextlib.contextmanager
+def bulk_copy():
+    """FLEET-HEALTH 12-05: one large ODB copy at a time from this machine (threads and overlapping cron runs): 15-17 concurrent copies filled
+    epyc13's write queue until container starts took minutes"""
+    path = os.environ.get("OT_BULK_COPY_LOCK", os.path.join(os.path.expanduser("~"), ".local", "state", "ot-bulk-copy.lock"))
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with _BULK, open(path, "w") as f:
+        fcntl.flock(f, fcntl.LOCK_EX)
+        yield
+
+
 def push(src_dir, dst):
+    with bulk_copy():
+        _push(src_dir, dst)
+
+
+def _push(src_dir, dst):
     sh(HOST, "mkdir -p %s" % shlex.quote(dst))
     for f in ("6_final.odb", "6_final.def.zst", "6_final.def", "signoff.json"):
         p = os.path.join(src_dir, f)

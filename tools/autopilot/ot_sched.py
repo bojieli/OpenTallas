@@ -1593,6 +1593,21 @@ def kill_children():
             CHILDREN.discard(pid)
 
 
+def reap_all():
+    """FLEET-HEALTH 12-05: reap every exited child of this process.  Only called with no evaluation or subprocess in flight (daemon start, before the
+    re-exec): the refresher pid was forgotten across os.execv, one zombie per runtime move (75 + 78 unreaped python3 after 6 days)"""
+    n = 0
+    while True:
+        try:
+            pid, _ = os.waitpid(-1, os.WNOHANG)
+        except ChildProcessError:
+            return n
+        if not pid:
+            return n
+        CHILDREN.discard(pid)
+        n += 1
+
+
 def _collect(children, timeout):
     """read every (pid, fd) child to EOF within timeout -> [result dict] in the same order; a child past the deadline is killed (exact pid)"""
     bufs = {fd: b"" for _, fd in children}
@@ -2104,6 +2119,7 @@ class Daemon:
         return False
 
     def serve(self, max_loops=None):
+        reap_all()
         self.add_event({"kind": "start", "die": "*", "src": "daemon", "detail": {"rt": self.rt_target, "pid": os.getpid()}})
         self.last_reconcile = time.time()                # the start event already dirties every die
         self.sd_notify("READY=1")
@@ -2120,6 +2136,13 @@ class Daemon:
                 self.save()
                 if me.startswith(str(self.rt) + "/") and os.path.exists(me):
                     self.log(f"OT-SCHED rt moved {self.rt_target} -> {tgt}: re-exec on the new code")
+                    kill_children()                      # the new image does not know the refresher's pid: end it and reap before the exec
+                    for pid in list(CHILDREN):
+                        try:
+                            os.waitpid(pid, 0)
+                        except ChildProcessError:
+                            pass
+                        CHILDREN.discard(pid)
                     os.execv(sys.executable, [sys.executable, "-I", me] + sys.argv[1:])
                 self.log(f"OT-SCHED rt moved {self.rt_target} -> {tgt}: evaluations use the new wave code")
                 self.rt_target = tgt
