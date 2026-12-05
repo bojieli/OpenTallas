@@ -1,0 +1,260 @@
+{
+  "lane": "CODEX-F",
+  "evidence_root": "epyc7:/srv/opentallas-scratch3/claude/CODEX-F",
+  "source_commit": "4735c58a1ddc0190d338d55ba221900abc4207ea",
+  "service": {
+    "type": "svc_hi_dsdv_svc_rs__t4",
+    "simulator": "mixed hi/lo bound H16 T128 service RTL, 16 slices",
+    "simulator_sha256": "c55173a5462f1e9a00dceb7519a290983e950327649c376b7d4156e2b1d46618",
+    "compiled_testbench": "original order checker; captured PV words independently decoded by scheduled slot",
+    "role_trees": {
+      "simulated": "8d7b8a81a12c3d2cf9137dafdd817025cddedab2df02a8030580abe7a16f2e88",
+      "adopted": "1dcaf966182279e711bae039c35307eff7941fd0ffa25a38c806426312354d05"
+    },
+    "shared_simulator_inputs": {
+      "hdat.hex": "e4d6f0b30d04cbd2433c1dff3ea97eaa687d8ba00796710c07e6025275f37114",
+      "hkey.hex": "b203ff08b9b8536d896499ddf420b07fd1acfd096cd9c011e27f70fb7fa87e56",
+      "meta.hex": "661d66d2bac5b6b9b4c78f7253278157e2191d29b8bee14e5892e9c733a2bce6",
+      "oexp.hex": "82b33cda7b3b1680c947bb55a0c23758620e02749532b9f257217f60515b2063",
+      "pexp.hex": "77dec46211580c087962755ab884e67f456d0606f5fe27133c02396440deec03",
+      "pv.hex": "2ed8a599346d8d5cfb122819bab5a011e0e2a83659e64605b79bb35151e28bf2",
+      "qcyc.hex": "d86f3b8d09c60be5931f70825e6b7955d5dda5e54a3a4959737fa58fc81aa143",
+      "qwd.hex": "6052d61187df206a3f79a0dfc3eb3d75aa3ab736787e38cccca888eb9e5c8bf1",
+      "sc.hex": "c0f9231dbd7dc26699b0627dc3760eeed7c112e0dc687c23a22437d8a504f927"
+    },
+    "controls": {
+      "base_safe": "scalar timing adjustment with PIO +91 and transport allowance +90",
+      "bound": "compiler dates from bound role tree",
+      "bound_s2": "same input image, second simulator seed",
+      "bound_go1": "one GO issue cycle +1, output contract intact"
+    },
+    "runs": {
+      "base_safe": {
+        "seed": 1,
+        "simulator_log_sha256": "eb35acecf852b80fb6860fd2eff004cb5d885b94e44b9fb47d0b635ed144a782",
+        "pv_dump_sha256": "4d1b41ac2272baa7d8a92db6e9f95517a6b07b73755630d301ba609633324c6c",
+        "pin_replay": {
+          "words": {
+            "5": 320,
+            "11": 320
+          },
+          "first": {
+            "5": 2365,
+            "11": 2365
+          },
+          "last": {
+            "5": 2684,
+            "11": 2684
+          },
+          "visible_off_cycle": 640,
+          "order_errors": 0,
+          "checked": 8192,
+          "errors": 0
+        },
+        "schedule": null,
+        "result": null,
+        "so": null,
+        "p": null,
+        "watchdog_failure": "FAIL: watchdog cyc=5859 idle=2500 max_idle=2500 qi=818 n_done=0/0",
+        "golden": "SXF golden sc_chk=2048 sc_err=0 ord_err=0 se_chk=2048 se_err=0 pv_chk=8192 pv_err=0"
+      },
+      "bound": {
+        "seed": 1,
+        "simulator_log_sha256": "894d774442b297fa428367a528e2080384573a4ec05446e7551bcfcfd1bf2d71",
+        "pv_dump_sha256": "c68a2b0de1b917e2db38c0f5f453e9ee7f62e562ccd699427959b02088f7bc7d",
+        "pin_replay": {
+          "words": {
+            "5": 320,
+            "11": 320
+          },
+          "first": {
+            "5": 2324,
+            "11": 2324
+          },
+          "last": {
+            "5": 2643,
+            "11": 2643
+          },
+          "visible_off_cycle": 0,
+          "order_errors": 0,
+          "checked": 8192,
+          "errors": 0
+        },
+        "schedule": "SVCLOW_SCHED go=1555 pv_frame=1929 first_score=1751 last_score=1782 pv_first=2324 exp_pv_first=2324 pv_last=2643 done_W=3379 exp_done_W=3379 done_E=3358 exp_done_E=3358 n_done=1/1 q_sent=818/818 late_q=0 pv_early=0 hbm_wr=32 hbm_rd=2112 sched_bad=0",
+        "result": "SVCLOW die=0 st=0 allq=1 T=128 root_beats=32 sc_checked=2048 sc_errors=0 order_errors=0 se_checked=2048 se_errors=0 se_bad_slices=0 sm_rows_bad=0 pv_checked=8192 pv_errors=0 pv_words=640 pv_gaps=0 pv_other_entry=0 jd_fault=0 root_fault=0 slice_faults=0000 first_fault_code=00000000 cred_err=0 sched_bad=0 cycles=3680 verdict=PASS",
+        "so": "SVCLOW_SO so_errors=0 bad_heads=0 gw_W=192 gw_E=192 gw_first_W=3007 gw_last_W=3373 gw_first_E=2986 gw_last_E=3352 gw_errors=0",
+        "p": "SVCLOW_P pmode=1 go=1555 p_nominal=1929 erow_first=1917 erow_last_min=2803 erow_last_max=3306 p_beat_first=2058 p_beat_last=2120 pf_W=2087 pf_E=2075 pf_n=1/1 p_beats=32 p_checked=2048 p_errors=0 pf_errors=0 npw=65",
+        "watchdog_failure": null,
+        "golden": "SXF golden sc_chk=2048 sc_err=0 ord_err=0 se_chk=2048 se_err=0 pv_chk=8192 pv_err=0"
+      },
+      "bound_s2": {
+        "seed": 2,
+        "simulator_log_sha256": "2d3c9f52d3cd8a519bd1f92cea64ea853fa9ad38d13712e389b0874dac682909",
+        "pv_dump_sha256": "c68a2b0de1b917e2db38c0f5f453e9ee7f62e562ccd699427959b02088f7bc7d",
+        "pin_replay": {
+          "words": {
+            "5": 320,
+            "11": 320
+          },
+          "first": {
+            "5": 2324,
+            "11": 2324
+          },
+          "last": {
+            "5": 2643,
+            "11": 2643
+          },
+          "visible_off_cycle": 0,
+          "order_errors": 0,
+          "checked": 8192,
+          "errors": 0
+        },
+        "schedule": "SVCLOW_SCHED go=1555 pv_frame=1929 first_score=1751 last_score=1782 pv_first=2324 exp_pv_first=2324 pv_last=2643 done_W=3379 exp_done_W=3379 done_E=3358 exp_done_E=3358 n_done=1/1 q_sent=818/818 late_q=0 pv_early=0 hbm_wr=32 hbm_rd=2112 sched_bad=0",
+        "result": "SVCLOW die=0 st=0 allq=1 T=128 root_beats=32 sc_checked=2048 sc_errors=0 order_errors=0 se_checked=2048 se_errors=0 se_bad_slices=0 sm_rows_bad=0 pv_checked=8192 pv_errors=0 pv_words=640 pv_gaps=0 pv_other_entry=0 jd_fault=0 root_fault=0 slice_faults=0000 first_fault_code=00000000 cred_err=0 sched_bad=0 cycles=3680 verdict=PASS",
+        "so": "SVCLOW_SO so_errors=0 bad_heads=0 gw_W=192 gw_E=192 gw_first_W=3007 gw_last_W=3373 gw_first_E=2986 gw_last_E=3352 gw_errors=0",
+        "p": "SVCLOW_P pmode=1 go=1555 p_nominal=1929 erow_first=1917 erow_last_min=2803 erow_last_max=3306 p_beat_first=2058 p_beat_last=2120 pf_W=2087 pf_E=2075 pf_n=1/1 p_beats=32 p_checked=2048 p_errors=0 pf_errors=0 npw=65",
+        "watchdog_failure": null,
+        "golden": "SXF golden sc_chk=2048 sc_err=0 ord_err=0 se_chk=2048 se_err=0 pv_chk=8192 pv_err=0"
+      },
+      "bound_go1": {
+        "seed": 1,
+        "simulator_log_sha256": "734020fb7390c9c1b9d4fd01568720e63a478c4ca16e8c63a9972169e03e5b26",
+        "pv_dump_sha256": "e57fe09b3e3d65b5da5711cf165754876f5a8fdccc400bd473422533614ce03f",
+        "pin_replay": {
+          "words": {
+            "5": 320,
+            "11": 320
+          },
+          "first": {
+            "5": 2325,
+            "11": 2325
+          },
+          "last": {
+            "5": 2644,
+            "11": 2644
+          },
+          "visible_off_cycle": 640,
+          "order_errors": 0,
+          "checked": 8192,
+          "errors": 0
+        },
+        "schedule": "SVCLOW_SCHED go=1555 pv_frame=1929 first_score=1752 last_score=1783 pv_first=2325 exp_pv_first=2324 pv_last=2644 done_W=3379 exp_done_W=3379 done_E=3358 exp_done_E=3358 n_done=1/1 q_sent=818/818 late_q=0 pv_early=0 hbm_wr=32 hbm_rd=2112 sched_bad=6",
+        "result": "SVCLOW die=0 st=0 allq=1 T=128 root_beats=32 sc_checked=2048 sc_errors=0 order_errors=0 se_checked=2048 se_errors=0 se_bad_slices=0 sm_rows_bad=0 pv_checked=8192 pv_errors=0 pv_words=640 pv_gaps=0 pv_other_entry=0 jd_fault=0 root_fault=0 slice_faults=0000 first_fault_code=00000000 cred_err=0 sched_bad=6 cycles=3680 verdict=FAIL",
+        "so": "SVCLOW_SO so_errors=0 bad_heads=0 gw_W=192 gw_E=192 gw_first_W=3007 gw_last_W=3373 gw_first_E=2986 gw_last_E=3352 gw_errors=0",
+        "p": "SVCLOW_P pmode=1 go=1555 p_nominal=1929 erow_first=1918 erow_last_min=2803 erow_last_max=3306 p_beat_first=2059 p_beat_last=2121 pf_W=2088 pf_E=2076 pf_n=1/1 p_beats=32 p_checked=2048 p_errors=0 pf_errors=0 npw=65",
+        "watchdog_failure": null,
+        "golden": "SXF golden sc_chk=2048 sc_err=0 ord_err=0 se_chk=2048 se_err=0 pv_chk=8192 pv_err=0"
+      }
+    },
+    "physical_kit": {
+      "root": "epyc9:/srv/opentallas-scratch3/claude/CODEX-F/physical/t4/gen/svc_hi_dsdv_svc_rs__t4",
+      "generator_commit": "5d91c6065e81bd68a02ae6921dedadbd5b10da8a",
+      "source_commit": "3c913dbdfb23d46e6efd5c985186c2b0f3b2a0e6",
+      "source_hashes_matched": 101,
+      "bound_input_files": 32,
+      "unbound": 0,
+      "config_sha256": "05c3035b19229081dd2daf7d175cece6fb2e03788cd59451b258a52969ac58ea",
+      "kit_rtl_json_sha256": "7a247fcf3da25b1b01d8a2118749923bc996c5ae49c79d29b03da292bcb819af",
+      "compile_defines_include": [
+        "OT_SVC_H8",
+        "OT_SVC_H8_REUSE_RT2"
+      ],
+      "exact_kit_simulation": false
+    },
+    "scoreboard_mutation_test": {
+      "checked_per_mode": 512,
+      "modes": [
+        "ALLQ",
+        "quarter"
+      ],
+      "old_errors": {
+        "legal": 0,
+        "swap": 0,
+        "repeat": 0
+      },
+      "new_errors": {
+        "legal": 0,
+        "swap": 130,
+        "repeat": 65
+      }
+    }
+  },
+  "dsdv": {
+    "type": "dsdv_slice_lepw_mu_C__t1",
+    "variant": "xfinreg2",
+    "failed_floorplan_sha256": "658fe872a1f84b792bb2ef27c9ee782711b6cad476f9a867d7ceb6e0be865b9a",
+    "repaired_floorplan_sha256": "fec5e5caa2c046f219ce30238e29e9dddc1406f41a676bef2eaecc8078b7ea58",
+    "pg_before": {
+      "unconnected_pin_shapes": 46,
+      "total_pin_shapes": 4893
+    },
+    "jogs": 92,
+    "jog_misses": 0,
+    "pg_after": {
+      "schema": "opentallas.pg_macro_reach.v1",
+      "verdict": "PASS",
+      "macros": 47,
+      "macros_unconnected": 0,
+      "pin_shapes": 4893,
+      "unconnected_pin_shapes": 0,
+      "unconnected": [],
+      "nets": {
+        "VDD": {
+          "special_wires": 565982,
+          "special_vias": 1818033,
+          "terminal_boxes": 238,
+          "macro_pin_shapes": 2453,
+          "components": 2,
+          "islands_with_own_terminal": 1,
+          "floating_pieces_without_macro_pin": 0
+        },
+        "VSS": {
+          "special_wires": 564891,
+          "special_vias": 1815330,
+          "terminal_boxes": 238,
+          "macro_pin_shapes": 2440,
+          "components": 2,
+          "islands_with_own_terminal": 1,
+          "floating_pieces_without_macro_pin": 0
+        }
+      },
+      "notes": [
+        "net VDD: 1 island(s) with own block terminals (die must tie them)",
+        "net VSS: 1 island(s) with own block terminals (die must tie them)"
+      ],
+      "stage": "floorplan"
+    },
+    "clock_period_ps": 833,
+    "early_sta": "TT placement RC pre-CTS",
+    "after_io_placement": {
+      "wns_ps": -9618.61,
+      "tns_ps": -46657096.58,
+      "worst_endpoint": "leafdn_o2[157]",
+      "worst_start": "u_bound.u_bout_leafdn_o2/q[157]$_DFF_P_/QN",
+      "worst_wire_delay_ps": 9026.129,
+      "log_sha256": "e317aac902e4474eba8c05295ac3ec6a4327bbd9be405bd57d2c9fad35ba62a9",
+      "path_dump_sha256": "b1714c5e37ddf409fbae4bde2c47da70f8c394d688319bd076e2b27d0a1a32a4"
+    },
+    "global_placement": {
+      "stage": "3_3_place_gp",
+      "exit_code": 2,
+      "region": "dlv_nf",
+      "selector": "u_xf_src_d66f413fa3df64afbfb9_q",
+      "matching_instances_in_3_2_odb": 0,
+      "xf_src_instances_in_3_2_odb": 1380,
+      "xf_driver_instances_in_3_2_odb": 3176,
+      "xg_ring_router_region_members": 44891,
+      "face_registers_placed_firm": 11813,
+      "next": "Derive the dlv_nf selector from the xfinreg2 bound delivery net, validate matched sink identities in the 3_2 ODB and rerun 3_3."
+    }
+  },
+  "both_types": {
+    "export": false,
+    "routed_tt_setup_ps": null,
+    "routed_ff_hold_ps": null,
+    "router_drc_5_2_route_json": null,
+    "fresh_drc_6_final_odb": null,
+    "merged_drc": null
+  },
+  "milestone": false
+}
