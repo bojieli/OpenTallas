@@ -1,0 +1,46 @@
+{
+  "type": "ot_s81sl_leaf__t74",
+  "period_ps": 833,
+  "declaration_only_strict_bind": {
+    "verdict": "FAIL",
+    "n_errors": 4,
+    "by_class": {
+      "TYPE_DEFINE_NOEFFECT": 2,
+      "TYPE_DEFINE_CONFLICT": 1,
+      "PLAN_LEAF_PARAMS": 1
+    }
+  },
+  "die_body_corrected_scoped_bind": {
+    "precheck": {
+      "key": "c677adc3684d8cc4",
+      "result": "pass"
+    },
+    "strict_verdict": "PASS",
+    "n_errors": 0,
+    "emitted": [
+      "ot_s81sl_leaf__t74"
+    ],
+    "scoped_instances": 1,
+    "kit_module": "s81p_ot_s81sl_leaf__t74_bound",
+    "kit_vp_defines": [
+      "OT_S81SL_VP_SRAMREG",
+      "OT_S81SL_VP_CFX",
+      "OT_S81SL_VP_XSWPRE",
+      "OT_S81SL_VP_XRB",
+      "OT_S81SL_VP_HIDD"
+    ],
+    "note": "Scoped leaf RTL export. Full-die timing and equivalence are pending."
+  },
+  "floorplan_fix": {
+    "ft6_reg0_um": [
+      124.0123,
+      0
+    ],
+    "filled_tap_windows": 36,
+    "missing_tap_windows_after": 0,
+    "t74_tap_window_fill_range_ps": [
+      17,
+      46
+    ]
+  }
+}

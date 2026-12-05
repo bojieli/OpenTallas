@@ -1,0 +1,32 @@
+{
+  "type": "ot_s81sl_leaf__t74",
+  "stage": "geometry-only station and landing probe",
+  "ist_0_matched": 668,
+  "ist_1_matched": 668,
+  "landing_matched": 649,
+  "moved": 818,
+  "static_fixed_peer_L1_saving_um": 1889.256,
+  "overflow": 712,
+  "wirelength_um": 11572282,
+  "runtime": "00:30:58",
+  "peak_channel": {
+    "a": "u_bound.u_u_lf4_u_vp_u_b0",
+    "b": "u_bound.u_u_lf4_u_vn_u_b",
+    "axis": "H",
+    "x0": 717.228,
+    "x1": 886.596,
+    "y0": 103.668,
+    "y1": 146.916,
+    "gap": 43.24799999999999,
+    "overlap": 169.36800000000005,
+    "peak_window_util": 0.9063168035553555,
+    "window_demand": 257771.0,
+    "window_capacity": 284416.0,
+    "start_um": 782.325,
+    "peak_cut_util": 0.9461633663366337,
+    "cut_count": 297,
+    "window_cut_count": 88
+  },
+  "max_single_cut": 0.9461633663366337,
+  "log_sha256": "3cb1b51af1223228fda554ad9828107ab96a5be62e541ef6c96f529d4310ad8e"
+}
