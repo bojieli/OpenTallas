@@ -1,0 +1,17 @@
+{
+ "verdict": "FAIL",
+ "rc": 1,
+ "mapped_cell_types": 1,
+ "top_params": [],
+ "errors": [
+  "ERROR: Module `\\BUFx2_ASAP7_75t_L' referenced in module `\\ot_s81_bfwing__t1' in cell `\\g_hold_stage[33].g_hold_bit[776].u_delay' is not part of the design.",
+  "ERROR: mapped-netlist cell BUFx2_ASAP7_75t_L (1 instances) is not defined by any ASAP7 RVT TT liberty"
+ ],
+ "yosys_cast": 1,
+ "command": [
+  "yosys",
+  "-q",
+  "-s",
+  "/work/rtl_lint.ys"
+ ]
+}

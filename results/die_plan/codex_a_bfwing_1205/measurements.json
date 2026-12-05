@@ -1,0 +1,394 @@
+{
+  "kit": "/srv/opentallas-scratch2/claude/S81-COL-REP/armWP/ot_s81_bfwing__t1",
+  "sha256": {
+    "run/results/asap7/dp_ot_s81_bfwing__t1/base/6_final.odb": "40487db4efc6f81f505721eb85f6d0783cd1e16deaeaf948e717038bd743e501",
+    "run/results/asap7/dp_ot_s81_bfwing__t1/base/6_final.spef": "4575ff711aa3f086525ab66a21605c4cdd63579685ff22444cdd342a3b52f89d",
+    "run/results/asap7/dp_ot_s81_bfwing__t1/base/6_final.def": "066e72f40218d5f023b603ef98f63a9eff875878c6cd2782fc8e00e251c50dff",
+    "run/results/asap7/dp_ot_s81_bfwing__t1/base/6_final.v": "5597ecaf28cb48054e71d090488a15ea1b920957a1c4f9170aab954566f520e8",
+    "config.mk": "510d3228d1b13e007f5ac61dcbce8d42464001eadf52a4a5a8076b79332634ba",
+    "run/logs/asap7/dp_ot_s81_bfwing__t1/base/5_2_route.json": "b800904f7873f772bdaf6e708e91ec8af12cd8d14a640febfeb6365a6fdad577",
+    "rtl/ot_s81_bfwing__t1.sv": "8946d919daad2c2db7d4598c8efe7bfe5520e2b9d4701da9e1051285f00e12af",
+    "macros/ot_v41_bf16_half.odb": "3f6755b8bc626a24ec5ce3cf7a1c7572dfb9f24160d63e86d5b565c4a9d4aa37",
+    "macros/ot_v41_bf_col3_c.odb": "9228721635f516867f592fc7ef8878d56432b5356622d938bca4cf77b62803e3",
+    "macros/ot_v41_bf16_half.gds": "e863ba46ec707182f60e20c2795ddb447793f0bb61e3e0f23c1c35ca2036deab",
+    "macros/ot_v41_bf_col3_c.gds": "c0f98efd3dff72e3a888c7173544387c5c90064d764b56597e4857fbe82fd708"
+  },
+  "router_5_2_route_json": 1,
+  "native_6_final_odb": {
+    "total": 26,
+    "by_rule": {
+      "Lef58EolKeepOut": 13,
+      "Lef58SpacingEndOfLine": 4,
+      "Metal Spacing": 9
+    }
+  },
+  "merged_control": {
+    "verdict": "PASS",
+    "problems": [],
+    "mode": "flat-windows-location-v1",
+    "new_hardcore": 0,
+    "gating_categories": {},
+    "new_parent": 0,
+    "new_unchecked": 0,
+    "merged_markers": 174418,
+    "hard_cores": [
+      "ot_v41_bf16_half",
+      "ot_v41_bf_col3_c"
+    ],
+    "empty_allowed": [],
+    "same_pin_landings": {
+      "SHORT.M4": 302,
+      "SHORT.M5": 16
+    },
+    "parent_def": "/srv/opentallas-scratch2/claude/S81-COL-REP/armWP/ot_s81_bfwing__t1/run/results/asap7/dp_ot_s81_bfwing__t1/base/6_final.def",
+    "parent_def_sha256": "066e72f40218d5f023b603ef98f63a9eff875878c6cd2782fc8e00e251c50dff",
+    "allow_empty": "^ot_rom",
+    "halo_um": 1.0,
+    "deck": "beol",
+    "cores": [
+      "ot_v41_bf16_half",
+      "ot_v41_bf_col3_c"
+    ],
+    "tool_sha256": "cffa411baa2bbd72f82e9b95055c5f3013e9f1f48dc71bb69dc1090b2aa725c8",
+    "core_sha256": {
+      "ot_v41_bf_col3_c": "c0f98efd3dff72e3a888c7173544387c5c90064d764b56597e4857fbe82fd708",
+      "ot_v41_bf16_half": "e863ba46ec707182f60e20c2795ddb447793f0bb61e3e0f23c1c35ca2036deab"
+    },
+    "deck_sha256": "d8b963c69872510159604162dd0c0585d97ea58e51940b2cabffed20fdd50ea9"
+  },
+  "startpoint_classes": {
+    "port": 777
+  },
+  "extracted_clock_advance_ps": {
+    "0": {
+      "tt": {
+        "setup_ps": 49.01,
+        "hold_ps": -372.53,
+        "hold_violating_endpoints": 777,
+        "hold_tns_ps": -250039.85
+      },
+      "ff": {
+        "setup_ps": 193.46,
+        "hold_ps": -309.08,
+        "hold_violating_endpoints": 777,
+        "hold_tns_ps": -214319.95
+      }
+    },
+    "150": {
+      "tt": {
+        "setup_ps": 49.01,
+        "hold_ps": -372.53,
+        "hold_violating_endpoints": 1142,
+        "hold_tns_ps": -256399.49
+      },
+      "ff": {
+        "setup_ps": 193.46,
+        "hold_ps": -309.08,
+        "hold_violating_endpoints": 1321,
+        "hold_tns_ps": -258316.42
+      }
+    },
+    "290": {
+      "tt": {
+        "setup_ps": 49.01,
+        "hold_ps": -372.53,
+        "hold_violating_endpoints": 1321,
+        "hold_tns_ps": -327340.56
+      },
+      "ff": {
+        "setup_ps": 193.46,
+        "hold_ps": -309.08,
+        "hold_violating_endpoints": 1321,
+        "hold_tns_ps": -334476.43
+      }
+    },
+    "310": {
+      "tt": {
+        "setup_ps": 49.01,
+        "hold_ps": -372.53,
+        "hold_violating_endpoints": 1321,
+        "hold_tns_ps": -338220.56
+      },
+      "ff": {
+        "setup_ps": 193.46,
+        "hold_ps": -309.08,
+        "hold_violating_endpoints": 1321,
+        "hold_tns_ps": -345356.4
+      }
+    },
+    "330": {
+      "tt": {
+        "setup_ps": 49.01,
+        "hold_ps": -372.53,
+        "hold_violating_endpoints": 1321,
+        "hold_tns_ps": -349100.56
+      },
+      "ff": {
+        "setup_ps": 193.46,
+        "hold_ps": -309.08,
+        "hold_violating_endpoints": 1321,
+        "hold_tns_ps": -356236.43
+      }
+    },
+    "350": {
+      "tt": {
+        "setup_ps": 49.01,
+        "hold_ps": -372.53,
+        "hold_violating_endpoints": 1321,
+        "hold_tns_ps": -359980.56
+      },
+      "ff": {
+        "setup_ps": 193.46,
+        "hold_ps": -309.08,
+        "hold_violating_endpoints": 1321,
+        "hold_tns_ps": -367116.43
+      }
+    }
+  },
+  "extracted_ideal_input_delay_increment_ps": {
+    "0": {
+      "tt": {
+        "setup_ps": 49.01,
+        "hold_ps": -372.53,
+        "hold_violating_endpoints": 777,
+        "hold_tns_ps": -250039.85
+      },
+      "ff": {
+        "setup_ps": 193.46,
+        "hold_ps": -309.08,
+        "hold_violating_endpoints": 777,
+        "hold_tns_ps": -214319.95
+      }
+    },
+    "320": {
+      "tt": {
+        "setup_ps": 49.01,
+        "hold_ps": -52.53,
+        "hold_violating_endpoints": 384,
+        "hold_tns_ps": -5587.47
+      },
+      "ff": {
+        "setup_ps": 193.46,
+        "hold_ps": 10.92,
+        "hold_violating_endpoints": 0,
+        "hold_tns_ps": 0.0
+      }
+    },
+    "416.5": {
+      "tt": {
+        "setup_ps": 49.01,
+        "hold_ps": 43.97,
+        "hold_violating_endpoints": 0,
+        "hold_tns_ps": 0.0
+      },
+      "ff": {
+        "setup_ps": 193.46,
+        "hold_ps": 11.01,
+        "hold_violating_endpoints": 0,
+        "hold_tns_ps": 0.0
+      }
+    }
+  },
+  "placement_rc_inserted_hb4_per_bit": {
+    "0": {
+      "tt": {
+        "setup_ps": 73.02,
+        "hold_ps": -374.5,
+        "hold_violating_endpoints": 777,
+        "hold_tns_ps": -253080.35
+      },
+      "ff": {
+        "setup_ps": 212.84,
+        "hold_ps": -309.23,
+        "hold_violating_endpoints": 777,
+        "hold_tns_ps": -216439.77
+      }
+    },
+    "9": {
+      "tt": {
+        "setup_ps": 73.02,
+        "hold_ps": 65.53,
+        "hold_violating_endpoints": 0,
+        "hold_tns_ps": 0.0
+      },
+      "ff": {
+        "setup_ps": 212.84,
+        "hold_ps": 14.69,
+        "hold_violating_endpoints": 0,
+        "hold_tns_ps": 0.0
+      }
+    },
+    "12": {
+      "tt": {
+        "setup_ps": 47.26,
+        "hold_ps": 65.53,
+        "hold_violating_endpoints": 0,
+        "hold_tns_ps": 0.0
+      },
+      "ff": {
+        "setup_ps": 212.84,
+        "hold_ps": 14.69,
+        "hold_violating_endpoints": 0,
+        "hold_tns_ps": 0.0
+      }
+    },
+    "15": {
+      "tt": {
+        "setup_ps": -156.73,
+        "hold_ps": 65.53,
+        "hold_violating_endpoints": 0,
+        "hold_tns_ps": 0.0
+      },
+      "ff": {
+        "setup_ps": 126.21,
+        "hold_ps": 14.69,
+        "hold_violating_endpoints": 0,
+        "hold_tns_ps": 0.0
+      }
+    }
+  },
+  "placement_rc_inserted_bufx2_per_bit": {
+    "16": {
+      "tt": {
+        "setup_ps": 73.02,
+        "hold_ps": -169.03,
+        "hold_violating_endpoints": 777,
+        "hold_tns_ps": -95478.1
+      },
+      "ff": {
+        "setup_ps": 212.84,
+        "hold_ps": -150.98,
+        "hold_violating_endpoints": 777,
+        "hold_tns_ps": -95015.63
+      }
+    },
+    "20": {
+      "tt": {
+        "setup_ps": 73.02,
+        "hold_ps": -118.29,
+        "hold_violating_endpoints": 777,
+        "hold_tns_ps": -56048.58
+      },
+      "ff": {
+        "setup_ps": 212.84,
+        "hold_ps": -111.94,
+        "hold_violating_endpoints": 777,
+        "hold_tns_ps": -64682.28
+      }
+    },
+    "24": {
+      "tt": {
+        "setup_ps": 73.02,
+        "hold_ps": -67.54,
+        "hold_violating_endpoints": 758,
+        "hold_tns_ps": -16654.24
+      },
+      "ff": {
+        "setup_ps": 212.84,
+        "hold_ps": -72.9,
+        "hold_violating_endpoints": 777,
+        "hold_tns_ps": -34348.94
+      }
+    },
+    "28": {
+      "tt": {
+        "setup_ps": 73.02,
+        "hold_ps": -16.8,
+        "hold_violating_endpoints": 60,
+        "hold_tns_ps": -373.33
+      },
+      "ff": {
+        "setup_ps": 212.84,
+        "hold_ps": -33.87,
+        "hold_violating_endpoints": 528,
+        "hold_tns_ps": -5049.06
+      }
+    },
+    "32": {
+      "tt": {
+        "setup_ps": 73.02,
+        "hold_ps": 33.95,
+        "hold_violating_endpoints": 0,
+        "hold_tns_ps": 0.0
+      },
+      "ff": {
+        "setup_ps": 212.84,
+        "hold_ps": 5.17,
+        "hold_violating_endpoints": 0,
+        "hold_tns_ps": 0.0
+      }
+    },
+    "34": {
+      "tt": {
+        "setup_ps": 73.02,
+        "hold_ps": 59.32,
+        "hold_violating_endpoints": 0,
+        "hold_tns_ps": 0.0
+      },
+      "ff": {
+        "setup_ps": 212.84,
+        "hold_ps": 14.69,
+        "hold_violating_endpoints": 0,
+        "hold_tns_ps": 0.0
+      }
+    },
+    "36": {
+      "tt": {
+        "setup_ps": 73.02,
+        "hold_ps": 65.53,
+        "hold_violating_endpoints": 0,
+        "hold_tns_ps": 0.0
+      },
+      "ff": {
+        "setup_ps": 212.84,
+        "hold_ps": 14.69,
+        "hold_violating_endpoints": 0,
+        "hold_tns_ps": 0.0
+      }
+    }
+  },
+  "placement_rc_inserted_rvt_bufx2_per_bit": {
+    "26": {
+      "tt": {
+        "setup_ps": 73.02,
+        "hold_ps": 42.16,
+        "hold_violating_endpoints": 0,
+        "hold_tns_ps": 0.0
+      },
+      "ff": {
+        "setup_ps": 212.84,
+        "hold_ps": -7.16,
+        "hold_violating_endpoints": 67,
+        "hold_tns_ps": -270.76
+      }
+    },
+    "30": {
+      "tt": {
+        "setup_ps": 73.02,
+        "hold_ps": 65.53,
+        "hold_violating_endpoints": 0,
+        "hold_tns_ps": 0.0
+      },
+      "ff": {
+        "setup_ps": 212.84,
+        "hold_ps": 14.69,
+        "hold_violating_endpoints": 0,
+        "hold_tns_ps": 0.0
+      }
+    },
+    "34": {
+      "tt": {
+        "setup_ps": 73.02,
+        "hold_ps": 65.53,
+        "hold_violating_endpoints": 0,
+        "hold_tns_ps": 0.0
+      },
+      "ff": {
+        "setup_ps": 212.84,
+        "hold_ps": 14.69,
+        "hold_violating_endpoints": 0,
+        "hold_tns_ps": 0.0
+      }
+    }
+  }
+}

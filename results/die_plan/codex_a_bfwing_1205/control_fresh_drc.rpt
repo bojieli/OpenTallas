@@ -1,0 +1,78 @@
+violation type: Lef58EolKeepOut
+	srcs: net:net360
+	bbox = (496.7280, 113.3210) - (496.7280, 113.3410) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:net360
+	bbox = (496.7280, 113.3210) - (496.7460, 113.3410) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:so_row[32]
+	bbox = (496.7280, 139.4810) - (496.7280, 139.4950) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:so_row[32]
+	bbox = (496.7280, 139.4810) - (496.7460, 139.4950) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:net360
+	bbox = (496.7460, 113.3210) - (496.7460, 113.3410) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:so_row[32]
+	bbox = (496.7460, 139.4810) - (496.7460, 139.4950) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:net566
+	bbox = (496.7640, 93.7850) - (496.7640, 93.7930) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:net566
+	bbox = (496.7640, 93.7850) - (496.7820, 93.7930) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:net566
+	bbox = (496.7820, 93.7850) - (496.7820, 93.7930) on Layer M3
+violation type: Lef58EolKeepOut
+	srcs: net:u_bound.h_w_a\[118\] net:u_bound.h_x_a\[118\]
+	bbox = (286.2230, 70.6440) - (286.2230, 70.6680) on Layer M4
+violation type: Lef58EolKeepOut
+	srcs: net:net455
+	bbox = (496.7640, 95.3550) - (496.7640, 95.3770) on Layer M5
+violation type: Lef58EolKeepOut
+	srcs: net:net455
+	bbox = (496.7640, 95.3550) - (496.7880, 95.3770) on Layer M5
+violation type: Lef58EolKeepOut
+	srcs: net:net455
+	bbox = (496.7880, 95.3550) - (496.7880, 95.3770) on Layer M5
+violation type: Lef58SpacingEndOfLine
+	srcs: net:net360
+	bbox = (496.7280, 113.3210) - (496.7460, 113.3410) on Layer M3
+violation type: Lef58SpacingEndOfLine
+	srcs: net:so_row[32]
+	bbox = (496.7280, 139.4810) - (496.7460, 139.4950) on Layer M3
+violation type: Lef58SpacingEndOfLine
+	srcs: net:net566
+	bbox = (496.7640, 93.7850) - (496.7820, 93.7930) on Layer M3
+violation type: Lef58SpacingEndOfLine
+	srcs: net:net455
+	bbox = (496.7640, 95.3550) - (496.7880, 95.3770) on Layer M5
+violation type: Metal Spacing
+	srcs: net:so_row[32]
+	bbox = (496.7280, 139.4810) - (496.7460, 139.4950) on Layer M3
+violation type: Metal Spacing
+	srcs: net:net566
+	bbox = (496.7640, 93.7850) - (496.7820, 93.7930) on Layer M3
+violation type: Metal Spacing
+	srcs: net:net331 net:net351
+	bbox = (496.1770, 109.7160) - (496.2170, 109.7400) on Layer M4
+violation type: Metal Spacing
+	srcs: net:net105 net:net186
+	bbox = (496.7170, 86.0040) - (496.7570, 86.0280) on Layer M4
+violation type: Metal Spacing
+	srcs: net:net211 net:net566
+	bbox = (496.7530, 93.7800) - (496.7930, 93.8040) on Layer M4
+violation type: Metal Spacing
+	srcs: net:so_idx[29] net:so_idx[31]
+	bbox = (496.7530, 161.8920) - (496.7930, 161.9160) on Layer M4
+violation type: Metal Spacing
+	srcs: net:net263 net:net268
+	bbox = (497.3290, 77.7960) - (497.3690, 77.8200) on Layer M4
+violation type: Metal Spacing
+	srcs: net:net263 net:net268
+	bbox = (498.5170, 77.7960) - (498.5570, 77.8200) on Layer M4
+violation type: Metal Spacing
+	srcs: net:net455
+	bbox = (496.7640, 95.3550) - (496.7880, 95.3770) on Layer M5

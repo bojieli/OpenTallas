@@ -1,0 +1,14 @@
+{
+ "netlist": "/work/run/results/asap7/dp_ot_s81_bfwing__t1/base/1_2_yosys.v",
+ "dont_use": [
+  "*x1p*_ASAP7*",
+  "*xp*_ASAP7*",
+  "SDF*",
+  "ICG*"
+ ],
+ "dont_use_cells": {
+  "HB4xp67_ASAP7_75t_R": 6993
+ },
+ "hold_pad_cells": 0,
+ "verdict": "FAIL"
+}

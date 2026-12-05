@@ -1,0 +1,100 @@
+--- a/rtl/ot_s81_bfwing__t1.sv
++++ b/rtl/ot_s81_bfwing__t1.sv
+@@ -31,23 +31,82 @@
+     output wire [2:0]    ppos,
+     output wire [0:0] qy_bkf
+ );
++    wire [0:0] held_rst_n_pin;
++    wire [0:0] held_ze_d;
++    wire [0:0] held_issue;
++    wire [13:0] held_a_ctr;
++    wire [0:0] held_i1_v;
++    wire [0:0] held_i1_bk;
++    wire [0:0] held_i1_bf;
++    wire [16:0] held_i1_t;
++    wire [255:0] held_i2x_q0;
++    wire [9:0] held_i2x_e0;
++    wire [255:0] held_i2x_q1;
++    wire [9:0] held_i2x_e1;
++    wire [127:0] held_so_row;
++    wire [39:0] held_so_idx;
++    wire [39:0] held_so_n;
++    localparam integer INPUT_BITS = 777;
++    localparam integer HOLD_CELLS = 34;
++    wire [INPUT_BITS-1:0] hold_bus [0:HOLD_CELLS];
++    assign hold_bus[0] = {
++        rst_n_pin,
++        ze_d,
++        issue,
++        a_ctr,
++        i1_v,
++        i1_bk,
++        i1_bf,
++        i1_t,
++        i2x_q0,
++        i2x_e0,
++        i2x_q1,
++        i2x_e1,
++        so_row,
++        so_idx,
++        so_n
++    };
++    for (genvar stage = 0; stage < HOLD_CELLS; stage++) begin : g_hold_stage
++        for (genvar bit_no = 0; bit_no < INPUT_BITS; bit_no++) begin : g_hold_bit
++            (* keep = 1 *) BUFx2_ASAP7_75t_L u_delay (
++                .A(hold_bus[stage][bit_no]), .Y(hold_bus[stage+1][bit_no])
++            );
++        end
++    end
++    assign {
++        held_rst_n_pin,
++        held_ze_d,
++        held_issue,
++        held_a_ctr,
++        held_i1_v,
++        held_i1_bk,
++        held_i1_bf,
++        held_i1_t,
++        held_i2x_q0,
++        held_i2x_e0,
++        held_i2x_q1,
++        held_i2x_e1,
++        held_so_row,
++        held_so_idx,
++        held_so_n
++    } = hold_bus[HOLD_CELLS];
+     ot_s81_bfwing__t1_bound u_bound (
+         .clk(clk),
+-        .rst_n_pin(rst_n_pin),
+-        .ze_d(ze_d),
+-        .issue(issue),
+-        .a_ctr(a_ctr),
+-        .i1_v(i1_v),
+-        .i1_bk(i1_bk),
+-        .i1_bf(i1_bf),
+-        .i1_t(i1_t),
+-        .i2x_q0(i2x_q0),
+-        .i2x_e0(i2x_e0),
+-        .i2x_q1(i2x_q1),
+-        .i2x_e1(i2x_e1),
+-        .so_row(so_row),
+-        .so_idx(so_idx),
+-        .so_n(so_n),
++        .rst_n_pin(held_rst_n_pin),
++        .ze_d(held_ze_d),
++        .issue(held_issue),
++        .a_ctr(held_a_ctr),
++        .i1_v(held_i1_v),
++        .i1_bk(held_i1_bk),
++        .i1_bf(held_i1_bf),
++        .i1_t(held_i1_t),
++        .i2x_q0(held_i2x_q0),
++        .i2x_e0(held_i2x_e0),
++        .i2x_q1(held_i2x_q1),
++        .i2x_e1(held_i2x_e1),
++        .so_row(held_so_row),
++        .so_idx(held_so_idx),
++        .so_n(held_so_n),
+         .pv(pv),
+         .pval(pval),
+         .prow(prow),
