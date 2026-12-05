@@ -1,0 +1,38 @@
+{
+ "M2": {
+  "added_pin_um2": 3.09111,
+  "released_obstruction_um2": 499.724719,
+  "foreign_metal_um2": 0.0,
+  "new_pin_overlap_um2": 0.0
+ },
+ "M3": {
+  "added_pin_um2": 5.6341980000000005,
+  "released_obstruction_um2": 489.17787500000003,
+  "foreign_metal_um2": 0.0,
+  "new_pin_overlap_um2": 0.0
+ },
+ "M4": {
+  "added_pin_um2": 15.034548000000001,
+  "released_obstruction_um2": 578.494897,
+  "foreign_metal_um2": 0.0,
+  "new_pin_overlap_um2": 0.0
+ },
+ "M5": {
+  "added_pin_um2": 8.82672,
+  "released_obstruction_um2": 580.803651,
+  "foreign_metal_um2": 0.0,
+  "new_pin_overlap_um2": 0.0
+ },
+ "M6": {
+  "added_pin_um2": 4.340864000000001,
+  "released_obstruction_um2": 12.788448,
+  "foreign_metal_um2": 0.0,
+  "new_pin_overlap_um2": 0.0
+ },
+ "M7": {
+  "added_pin_um2": 0.527872,
+  "released_obstruction_um2": 726.140997,
+  "foreign_metal_um2": 0.0,
+  "new_pin_overlap_um2": 0.0
+ }
+}

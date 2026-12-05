@@ -1,0 +1,1533 @@
+{
+ "schema": "opentallas.kit_preflight.v2",
+ "kit": "/dev/shm/CODEX-O/physical_access/col_h9_r2__t1__clce45cab5__pvdc7d4221",
+ "contract": [
+  "corner_modes",
+  "ff_binding",
+  "clock_pin_geometry",
+  "rc_calibration",
+  "duplicate_modules",
+  "keep_hook",
+  "pins_canonical",
+  "mesh_vias",
+  "macro_channels",
+  "clock_entry_clear",
+  "island_macro_clear",
+  "macro_pin_grid",
+  "reserved_macro_pin_access",
+  "macro_instances"
+ ],
+ "contract_binding": false,
+ "contract_advisory": {
+  "corner_modes": {
+   "verdict": "PASS",
+   "errors": [],
+   "n_errors": 0,
+   "info": {
+    "applies": true,
+    "corners": [],
+    "per_mode": false,
+    "hooks": [
+     "abut_nets.tcl",
+     "cell_census.tcl",
+     "clock_taps.tcl",
+     "constraint.sdc",
+     "core_final_repair.tcl",
+     "core_out_land.tcl",
+     "cts_post.tcl",
+     "cts_post_report.tcl",
+     "cts_repair_protect.tcl",
+     "cts_tap_centroid.tcl",
+     "face_flops.tcl",
+     "face_flops_release.tcl",
+     "face_keep.tcl",
+     "face_keep_release.tcl",
+     "fp_recovery_off.tcl",
+     "front_launch.tcl",
+     "ft_bit_sites.tcl",
+     "ft_polarity_local.tcl",
+     "fwdclk_balance.tcl",
+     "gp_noconverge_gate.tcl",
+     "grt_allow_cong.tcl",
+     "grt_clock_first.tcl",
+     "grt_layers.tcl",
+     "grt_maxwire.tcl",
+     "grt_nonport_hold.tcl",
+     "grt_post.tcl",
+     "grt_pre.tcl",
+     "grt_pre_nonport.tcl",
+     "gutter_block.tcl",
+     "gutter_release.tcl",
+     "hold_cap.tcl",
+     "hold_guard_grt.tcl",
+     "hold_pad_hb4.tcl",
+     "hold_repair_pre.tcl",
+     "hold_same_leaf.tcl",
+     "hold_sdc_guard.tcl",
+     "istations.tcl",
+     "latch_restore.tcl",
+     "latch_restore_post_floorplan.tcl",
+     "latch_restore_post_resize.tcl",
+     "leaf_affinity.tcl",
+     "loop_strip.tcl",
+     "macro_cross_check.tcl",
+     "macro_halo_carve.tcl",
+     "macro_place.tcl",
+     "multivt_platform.tcl",
+     "native_cell_cap.tcl",
+     "obs_gcell_cap.tcl",
+     "ot_keep_regs.tcl",
+     "ot_pin_regs.tcl",
+     "ot_rst_copies.tcl",
+     "pdn.tcl",
+     "pg_cell_keepout.tcl",
+     "pg_connect.tcl",
+     "pg_macro_reach.tcl",
+     "pg_pair_cap.tcl",
+     "pg_pin_check.tcl",
+     "pg_pin_check_hook.tcl",
+     "pg_rail_check.tcl",
+     "pg_rail_check_hook.tcl",
+     "pg_track_truth.tcl",
+     "place_wire_ratio.tcl",
+     "post_dpl_stnreach_chain.tcl",
+     "post_pdn.tcl",
+     "pre_cts.tcl",
+     "pre_floorplan_type.tcl",
+     "prects_estimate.tcl",
+     "rc_wire_cal.tcl",
+     "rck_balance.tcl",
+     "relay_mid.tcl",
+     "repair_bound.tcl",
+     "reset_chain_hold.tcl",
+     "reset_chain_spread.tcl",
+     "reset_taps.tcl",
+     "reset_tree.tcl",
+     "rst_removal.tcl",
+     "rst_tree.tcl",
+     "s81_vpw_bank.tcl",
+     "setRC_rcx.tcl",
+     "sstn_m5_block.tcl",
+     "stage_balance.tcl",
+     "stn_reach.tcl",
+     "stn_reach_dpl.tcl",
+     "subtree_balance.tcl",
+     "tap_assign_apply.tcl",
+     "tap_balance.tcl",
+     "tap_chain_affinity.tcl",
+     "tap_insertion.tcl",
+     "tap_landing_seam.tcl",
+     "tap_pair_affinity.tcl",
+     "tap_pair_plan.tcl",
+     "tap_relay_cohort.tcl",
+     "tap_reset_affinity.tcl",
+     "tap_reset_split.tcl",
+     "vclk_corner.tcl",
+     "vpw_bank_clock.tcl",
+     "wing_pg_bridge.tcl"
+    ]
+   }
+  },
+  "ff_binding": {
+   "verdict": "PASS",
+   "errors": [],
+   "n_errors": 0,
+   "info": {
+    "applies": true,
+    "values": {
+     "OT_VCLK_TT": 450.0,
+     "OT_VCLK_FF": 364.5,
+     "sdc_lint_insertion_ps": 450.0,
+     "sdc_lint_insertion_ff_ps": 364.5,
+     "clock_binding_tt": 450.0,
+     "clock_binding_ff": 364.5
+    }
+   }
+  },
+  "clock_pin_geometry": {
+   "verdict": "PASS",
+   "errors": [],
+   "n_errors": 0,
+   "info": {
+    "applies": true,
+    "kind": "partition",
+    "clock_ports": [
+     "clk",
+     "clk_c0",
+     "clk_c1",
+     "clk_c10",
+     "clk_c11",
+     "clk_c12",
+     "clk_c13",
+     "clk_c2",
+     "clk_c3",
+     "clk_c4",
+     "clk_c5",
+     "clk_c6",
+     "clk_c7",
+     "clk_c8",
+     "clk_c9",
+     "clk_t1",
+     "clk_t10",
+     "clk_t11",
+     "clk_t12",
+     "clk_t13",
+     "clk_t14",
+     "clk_t15",
+     "clk_t16",
+     "clk_t17",
+     "clk_t18",
+     "clk_t19",
+     "clk_t2",
+     "clk_t20",
+     "clk_t21",
+     "clk_t22",
+     "clk_t23",
+     "clk_t24",
+     "clk_t25",
+     "clk_t26",
+     "clk_t27",
+     "clk_t28",
+     "clk_t29",
+     "clk_t3",
+     "clk_t30",
+     "clk_t31",
+     "clk_t32",
+     "clk_t33",
+     "clk_t34",
+     "clk_t35",
+     "clk_t36",
+     "clk_t37",
+     "clk_t38",
+     "clk_t39",
+     "clk_t4",
+     "clk_t40",
+     "clk_t41",
+     "clk_t42",
+     "clk_t43",
+     "clk_t44",
+     "clk_t45",
+     "clk_t46",
+     "clk_t47",
+     "clk_t48",
+     "clk_t49",
+     "clk_t5",
+     "clk_t50",
+     "clk_t51",
+     "clk_t52",
+     "clk_t53",
+     "clk_t54",
+     "clk_t55",
+     "clk_t56",
+     "clk_t57",
+     "clk_t58",
+     "clk_t59",
+     "clk_t6",
+     "clk_t60",
+     "clk_t61",
+     "clk_t62",
+     "clk_t63",
+     "clk_t64",
+     "clk_t7",
+     "clk_t8",
+     "clk_t9"
+    ],
+    "placements": {
+     "clk": 1,
+     "clk_t1": 1,
+     "clk_t2": 1,
+     "clk_t3": 1,
+     "clk_t4": 1,
+     "clk_t5": 1,
+     "clk_t6": 1,
+     "clk_t7": 1,
+     "clk_t8": 1,
+     "clk_t9": 1,
+     "clk_t10": 1,
+     "clk_t11": 1,
+     "clk_t12": 1,
+     "clk_t13": 1,
+     "clk_t14": 1,
+     "clk_t15": 1,
+     "clk_t16": 1,
+     "clk_t17": 1,
+     "clk_t18": 1,
+     "clk_t19": 1,
+     "clk_t20": 1,
+     "clk_t21": 1,
+     "clk_t22": 1,
+     "clk_t23": 1,
+     "clk_t24": 1,
+     "clk_t25": 1,
+     "clk_t26": 1,
+     "clk_t27": 1,
+     "clk_t28": 1,
+     "clk_t29": 1,
+     "clk_t30": 1,
+     "clk_t31": 1,
+     "clk_t32": 1,
+     "clk_t33": 1,
+     "clk_t34": 1,
+     "clk_t35": 1,
+     "clk_t36": 1,
+     "clk_t37": 1,
+     "clk_t38": 1,
+     "clk_t39": 1,
+     "clk_t40": 1,
+     "clk_t41": 1,
+     "clk_t42": 1,
+     "clk_t43": 1,
+     "clk_t44": 1,
+     "clk_t45": 1,
+     "clk_t46": 1,
+     "clk_t47": 1,
+     "clk_t48": 1,
+     "clk_t49": 1,
+     "clk_t50": 1,
+     "clk_t51": 1,
+     "clk_t52": 1,
+     "clk_t53": 1,
+     "clk_t54": 1,
+     "clk_t55": 1,
+     "clk_t56": 1,
+     "clk_t57": 1,
+     "clk_t58": 1,
+     "clk_t59": 1,
+     "clk_t60": 1,
+     "clk_t61": 1,
+     "clk_t62": 1,
+     "clk_t63": 1,
+     "clk_t64": 1,
+     "clk_c0": 1,
+     "clk_c1": 1,
+     "clk_c2": 1,
+     "clk_c3": 1,
+     "clk_c4": 1,
+     "clk_c5": 1,
+     "clk_c6": 1,
+     "clk_c7": 1,
+     "clk_c8": 1,
+     "clk_c9": 1,
+     "clk_c10": 1,
+     "clk_c11": 1,
+     "clk_c12": 1,
+     "clk_c13": 1
+    },
+    "entries": [
+     [
+      "io.tcl",
+      "clk",
+      180.384,
+      152.864
+     ],
+     [
+      "io.tcl",
+      "clk_t1",
+      541.088,
+      152.864
+     ],
+     [
+      "io.tcl",
+      "clk_t2",
+      901.792,
+      152.864
+     ],
+     [
+      "io.tcl",
+      "clk_t3",
+      1262.496,
+      152.864
+     ],
+     [
+      "io.tcl",
+      "clk_t4",
+      180.384,
+      460.576
+     ],
+     [
+      "io.tcl",
+      "clk_t5",
+      541.088,
+      460.576
+     ],
+     [
+      "io.tcl",
+      "clk_t6",
+      901.792,
+      460.576
+     ],
+     [
+      "io.tcl",
+      "clk_t7",
+      1262.496,
+      449.312
+     ],
+     [
+      "io.tcl",
+      "clk_t8",
+      180.384,
+      818.144
+     ],
+     [
+      "io.tcl",
+      "clk_t9",
+      567.008,
+      766.304
+     ],
+     [
+      "io.tcl",
+      "clk_t10",
+      854.304,
+      766.304
+     ],
+     [
+      "io.tcl",
+      "clk_t11",
+      1262.496,
+      818.144
+     ],
+     [
+      "io.tcl",
+      "clk_t12",
+      180.384,
+      1169.056
+     ],
+     [
+      "io.tcl",
+      "clk_t13",
+      508.704,
+      1074.016
+     ],
+     [
+      "io.tcl",
+      "clk_t14",
+      901.792,
+      1169.056
+     ],
+     [
+      "io.tcl",
+      "clk_t15",
+      1262.496,
+      1074.016
+     ],
+     [
+      "io.tcl",
+      "clk_t16",
+      17.76,
+      17.312
+     ],
+     [
+      "io.tcl",
+      "clk_t17",
+      1166.88,
+      574.56
+     ],
+     [
+      "io.tcl",
+      "clk_t18",
+      328.8,
+      17.312
+     ],
+     [
+      "io.tcl",
+      "clk_t19",
+      1424.032,
+      858.016
+     ],
+     [
+      "io.tcl",
+      "clk_t20",
+      724.896,
+      388.768
+     ],
+     [
+      "io.tcl",
+      "clk_t21",
+      1152.928,
+      950.368
+     ],
+     [
+      "io.tcl",
+      "clk_t22",
+      1131.36,
+      168.48
+     ],
+     [
+      "io.tcl",
+      "clk_t23",
+      569.568,
+      574.56
+     ],
+     [
+      "io.tcl",
+      "clk_t24",
+      336.48,
+      496.8
+     ],
+     [
+      "io.tcl",
+      "clk_t25",
+      1413.6,
+      462.048
+     ],
+     [
+      "io.tcl",
+      "clk_t26",
+      645.28,
+      17.312
+     ],
+     [
+      "io.tcl",
+      "clk_t27",
+      507.04,
+      17.312
+     ],
+     [
+      "io.tcl",
+      "clk_t28",
+      813.536,
+      820.128
+     ],
+     [
+      "io.tcl",
+      "clk_t29",
+      747.872,
+      938.144
+     ],
+     [
+      "io.tcl",
+      "clk_t30",
+      794.4,
+      599.008
+     ],
+     [
+      "io.tcl",
+      "clk_t31",
+      850.336,
+      214.368
+     ],
+     [
+      "io.tcl",
+      "clk_t32",
+      900.192,
+      172.768
+     ],
+     [
+      "io.tcl",
+      "clk_t33",
+      853.216,
+      31.2
+     ],
+     [
+      "io.tcl",
+      "clk_t34",
+      672.992,
+      767.328
+     ],
+     [
+      "io.tcl",
+      "clk_t35",
+      567.84,
+      745.696
+     ],
+     [
+      "io.tcl",
+      "clk_t36",
+      543.52,
+      924.512
+     ],
+     [
+      "io.tcl",
+      "clk_t37",
+      1281.44,
+      571.872
+     ],
+     [
+      "io.tcl",
+      "clk_t38",
+      1003.488,
+      578.848
+     ],
+     [
+      "io.tcl",
+      "clk_t39",
+      1132.32,
+      479.392
+     ],
+     [
+      "io.tcl",
+      "clk_t40",
+      442.528,
+      172.768
+     ],
+     [
+      "io.tcl",
+      "clk_t41",
+      566.624,
+      182.624
+     ],
+     [
+      "io.tcl",
+      "clk_t42",
+      1409.568,
+      271.776
+     ],
+     [
+      "io.tcl",
+      "clk_t43",
+      816.992,
+      381.792
+     ],
+     [
+      "io.tcl",
+      "clk_t44",
+      661.472,
+      413.216
+     ],
+     [
+      "io.tcl",
+      "clk_t45",
+      1027.36,
+      817.952
+     ],
+     [
+      "io.tcl",
+      "clk_t46",
+      949.92,
+      840.736
+     ],
+     [
+      "io.tcl",
+      "clk_t47",
+      753.952,
+      821.472
+     ],
+     [
+      "io.tcl",
+      "clk_t48",
+      765.152,
+      696.48
+     ],
+     [
+      "io.tcl",
+      "clk_t49",
+      733.92,
+      542.688
+     ],
+     [
+      "io.tcl",
+      "clk_t50",
+      253.28,
+      577.696
+     ],
+     [
+      "io.tcl",
+      "clk_t51",
+      291.296,
+      95.008
+     ],
+     [
+      "io.tcl",
+      "clk_t52",
+      394.976,
+      9.312
+     ],
+     [
+      "io.tcl",
+      "clk_t53",
+      215.008,
+      9.312
+     ],
+     [
+      "io.tcl",
+      "clk_t54",
+      255.392,
+      9.312
+     ],
+     [
+      "io.tcl",
+      "clk_t55",
+      365.024,
+      9.312
+     ],
+     [
+      "io.tcl",
+      "clk_t56",
+      714.976,
+      114.976
+     ],
+     [
+      "io.tcl",
+      "clk_t57",
+      704.992,
+      24.992
+     ],
+     [
+      "io.tcl",
+      "clk_t58",
+      624.992,
+      24.992
+     ],
+     [
+      "io.tcl",
+      "clk_t59",
+      594.976,
+      9.312
+     ],
+     [
+      "io.tcl",
+      "clk_t60",
+      560.672,
+      64.992
+     ],
+     [
+      "io.tcl",
+      "clk_t61",
+      504.928,
+      85.024
+     ],
+     [
+      "io.tcl",
+      "clk_t62",
+      445.472,
+      9.312
+     ],
+     [
+      "io.tcl",
+      "clk_t63",
+      985.44,
+      34.976
+     ],
+     [
+      "io.tcl",
+      "clk_t64",
+      565.024,
+      9.312
+     ],
+     [
+      "io.tcl",
+      "clk_c0",
+      821.344,
+      1158.176
+     ],
+     [
+      "io.tcl",
+      "clk_c1",
+      1046.432,
+      1053.856
+     ],
+     [
+      "io.tcl",
+      "clk_c2",
+      1046.432,
+      1157.536
+     ],
+     [
+      "io.tcl",
+      "clk_c3",
+      363.424,
+      1158.176
+     ],
+     [
+      "io.tcl",
+      "clk_c4",
+      138.72,
+      1053.856
+     ],
+     [
+      "io.tcl",
+      "clk_c5",
+      138.72,
+      1157.536
+     ],
+     [
+      "io.tcl",
+      "clk_c6",
+      165.408,
+      175.456
+     ],
+     [
+      "io.tcl",
+      "clk_c7",
+      433.824,
+      175.456
+     ],
+     [
+      "io.tcl",
+      "clk_c8",
+      1012.128,
+      175.456
+     ],
+     [
+      "io.tcl",
+      "clk_c9",
+      1280.544,
+      175.456
+     ],
+     [
+      "io.tcl",
+      "clk_c10",
+      165.408,
+      581.536
+     ],
+     [
+      "io.tcl",
+      "clk_c11",
+      433.824,
+      581.536
+     ],
+     [
+      "io.tcl",
+      "clk_c12",
+      1012.128,
+      581.536
+     ],
+     [
+      "io.tcl",
+      "clk_c13",
+      1280.544,
+      581.536
+     ]
+    ],
+    "entry_layers": [
+     [
+      "io.tcl",
+      "clk",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t1",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t2",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t3",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t4",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t5",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t6",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t7",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t8",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t9",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t10",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t11",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t12",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t13",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t14",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t15",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t16",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t17",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t18",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t19",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t20",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t21",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t22",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t23",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t24",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t25",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t26",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t27",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t28",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t29",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t30",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t31",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t32",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t33",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t34",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t35",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t36",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t37",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t38",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t39",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t40",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t41",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t42",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t43",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t44",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t45",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t46",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t47",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t48",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t49",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t50",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t51",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t52",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t53",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t54",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t55",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t56",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t57",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t58",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t59",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t60",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t61",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t62",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t63",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t64",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_c0",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_c1",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_c2",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_c3",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_c4",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_c5",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_c6",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_c7",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_c8",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_c9",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_c10",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_c11",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_c12",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_c13",
+      "M7",
+      "M7"
+     ]
+    ],
+    "rule": "12.7 M7 on-ramp at plan tap"
+   }
+  },
+  "rc_calibration": {
+   "verdict": "PASS",
+   "errors": [],
+   "n_errors": 0,
+   "info": {
+    "applies": true,
+    "files": [
+     "setRC_rcx.tcl"
+    ],
+    "records": {
+     "setRC_rcx.tcl": {
+      "signal": "set_wire_rc -signal = RCX unit R/C fit on SIGNAL nets >= 5 um, 4 designs (FLOW-RC-1 2026-10-27); GRT basis shares the per-layer table",
+      "clock": "set_layer_rc per layer = clock-sink arrival fit (FLOW 2026-10-25, rc_calib.json); set_wire_rc -clock unchanged"
+     }
+    }
+   }
+  },
+  "keep_hook": {
+   "verdict": "PASS",
+   "errors": [],
+   "n_errors": 0,
+   "info": {
+    "applies": true,
+    "keep_attrs": 16,
+    "named_keep_modules": [],
+    "paramod_renamed": []
+   }
+  },
+  "pins_canonical": {
+   "verdict": "PASS",
+   "errors": [],
+   "n_errors": 0,
+   "info": {
+    "applies": true,
+    "kit_canon": "618fe68d80eedf0dd64e34b2b3fc1a592b10a737f4afe2c6a2c9b60c84251a69",
+    "recorded": "618fe68d80eedf0dd64e34b2b3fc1a592b10a737f4afe2c6a2c9b60c84251a69",
+    "plan_file": "/dev/shm/CODEX-O/physical_access/col_h9_r2__t1__clce45cab5__pvdc7d4221/plan_pins.json",
+    "plan_canon": "618fe68d80eedf0dd64e34b2b3fc1a592b10a737f4afe2c6a2c9b60c84251a69",
+    "slice": false,
+    "plan_place_canon": "618fe68d80eedf0dd64e34b2b3fc1a592b10a737f4afe2c6a2c9b60c84251a69"
+   }
+  },
+  "mesh_vias": {
+   "verdict": "NA",
+   "errors": [],
+   "n_errors": 0,
+   "info": {
+    "applies": false,
+    "reason": "no clock-mesh inputs in the kit"
+   }
+  },
+  "macro_channels": {
+   "verdict": "SKIP",
+   "errors": [],
+   "n_errors": 0,
+   "info": {
+    "applies": true,
+    "reason": "place_macro by instance name: no plan contents (pass --plan or --plan-dir) to resolve macro masters"
+   }
+  },
+  "clock_entry_clear": {
+   "verdict": "SKIP",
+   "errors": [],
+   "n_errors": 0,
+   "info": {
+    "applies": true,
+    "reason": "place_macro by instance name: no plan contents (pass --plan or --plan-dir) to resolve macro masters"
+   }
+  },
+  "island_macro_clear": {
+   "verdict": "NA",
+   "errors": [],
+   "n_errors": 0,
+   "info": {
+    "applies": false,
+    "reason": "no island reservations"
+   }
+  },
+  "macro_pin_grid": {
+   "verdict": "SKIP",
+   "errors": [],
+   "n_errors": 0,
+   "info": {
+    "applies": true,
+    "reason": "place_macro by instance name: no plan contents (pass --plan or --plan-dir) to resolve macro masters"
+   }
+  },
+  "reserved_macro_pin_access": {
+   "verdict": "NA",
+   "errors": [],
+   "n_errors": 0,
+   "info": {
+    "applies": false
+   }
+  }
+ },
+ "macro_geometry": {
+  "verdict": "SKIP",
+  "checks": {
+   "macro_channels": "SKIP",
+   "clock_entry_clear": "SKIP",
+   "macro_pin_grid": "SKIP",
+   "reserved_macro_pin_access": "NA"
+  }
+ },
+ "verdict": "PASS",
+ "verdict_scope": "blocking_checks",
+ "checks": {
+  "staged_tools": {
+   "verdict": "PASS",
+   "errors": []
+  },
+  "staged_inputs": {
+   "verdict": "PASS",
+   "errors": []
+  },
+  "sdc_and_ff_binding": {
+   "verdict": "PASS",
+   "errors": []
+  },
+  "retired_grt_stop": {
+   "verdict": "PASS",
+   "errors": []
+  },
+  "col_view_eol": {
+   "verdict": "PASS",
+   "errors": []
+  },
+  "hook_sources": {
+   "verdict": "PASS",
+   "errors": []
+  },
+  "yosys_cast_forms": {
+   "verdict": "PASS",
+   "errors": []
+  },
+  "module_closure": {
+   "verdict": "PASS",
+   "errors": []
+  },
+  "reset_tree_coherence": {
+   "verdict": "PASS",
+   "errors": []
+  },
+  "plan_pins_source": {
+   "verdict": "PASS",
+   "errors": []
+  },
+  "cland_band_legal_site": {
+   "verdict": "PASS",
+   "errors": []
+  },
+  "cell_budget": {
+   "verdict": "PASS",
+   "errors": [],
+   "estimate": {
+    "schema": "opentallas.cap_estimate.v1",
+    "rule": "R-CAP",
+    "synth": 61650,
+    "pins": 1490,
+    "macros": 75,
+    "outline_um": [
+     1442.88,
+     1226.88
+    ],
+    "port_buffers": 1490,
+    "wire_buffers": 66725,
+    "place": 129865,
+    "cts": 132592,
+    "grt": 140282,
+    "tap_endcap": 138450,
+    "instances_place": 268315,
+    "band": 0.25,
+    "budget": {
+     "synth": 280000,
+     "place": 400000,
+     "cts": 420000,
+     "grt": 460000,
+     "target": 250000
+    },
+    "util_place": 0.0096,
+    "area_mm2": 1.77,
+    "mem_gb": 32,
+    "verdict": "OK",
+    "synth_basis": "measured synth (native_cell_count.json stdcells)"
+   }
+  },
+  "ring_ff": {
+   "verdict": "PASS",
+   "errors": []
+  },
+  "core_tap_reach": {
+   "verdict": "PASS",
+   "errors": [],
+   "advisory": [
+    "core tap clk_c0 is 372.5 um from its core u_bound.u_u_e13e.u_view (limit 300): one unbuffered clock wire; it sits at u_bound.u_u_e13 -- fix the plan tap xy / core site binding (R-CLOCK-5)",
+    "core tap clk_c1 is 493.2 um from its core u_bound.u_u_e13e.u_view (limit 300): one unbuffered clock wire; it sits at u_bound.u_u_bn14 -- fix the plan tap xy / core site binding (R-CLOCK-5)",
+    "core tap clk_c2 is 596.9 um from its core u_bound.u_u_e13e.u_view (limit 300): one unbuffered clock wire; it sits at u_bound.u_u_bn14 -- fix the plan tap xy / core site binding (R-CLOCK-5)",
+    "core tap clk_c3 is 562.6 um from its core u_bound.u_u_e13w.u_view (limit 300): one unbuffered clock wire; it sits at u_bound.u_u_e13 -- fix the plan tap xy / core site binding (R-CLOCK-5)",
+    "core tap clk_c5 is 337.2 um from its core u_bound.u_u_e13w.u_view (limit 300): one unbuffered clock wire; it sits at u_bound.u_u_c13_5 -- fix the plan tap xy / core site binding (R-CLOCK-5)",
+    "1 more core taps are 100-300 um from their core: clk_c4=233.5"
+   ]
+  },
+  "macro_pg_connect": {
+   "verdict": "PASS",
+   "errors": [],
+   "advisory": [
+    "2 of 71 placed hard macro(s) without a PG macro grid (supply pins get no via from this pdn.tcl; report only): u_bound.u_u_e13e.u_view u_bound.u_u_e13w.u_view"
+   ]
+  },
+  "core_clock_comp": {
+   "verdict": "PASS",
+   "errors": [],
+   "advisory": [
+    "CORE_CLOCK_COMP col_h9_r2__t1__clce45cab5__pvdc7d4221: cores 44 {'OK': 23, 'DECLARED': 10, 'DIFFERS': 11} OT_CORE_LAT on",
+    "  PRECTS_NO_LATENCY 14 of 14 early core tap ports have no pre-CTS ideal clock latency (clk_c0 clk_c1 clk_c2 clk_c3 clk_c4 clk_c5 ...)",
+    "  info DECLARED u_bound.u_u_bn11/ck[0] dsfd_qbank_N value 223.66 lib 70e5faa1d7dc8128 TT min/mid/max [249.9, 259.3, 268.7] FF [188.8, 197.0, 205.2] value-mid TT -35.6 FF -15.9",
+    "  info DECLARED u_bound.u_u_bn12/ck[0] dsfd_qbank_N value 223.66 lib 70e5faa1d7dc8128 TT min/mid/max [249.9, 259.3, 268.7] FF [188.8, 197.0, 205.2] value-mid TT -35.6 FF -15.9",
+    "  info DIFFERS u_bound.u_u_bs10/ck[0] dsfd_qbank_S value 272.17 (is the lib max (ETM bound)) lib 6b91c06ac3c56d5e TT min/mid/max [239.5, 255.8, 272.2] FF [181.6, 196.6, 211.5] value-mid TT 16.3 FF 23.9",
+    "  info DIFFERS u_bound.u_u_bs11/ck[0] dsfd_qbank_S value 272.17 (is the lib max (ETM bound)) lib 6b91c06ac3c56d5e TT min/mid/max [239.5, 255.8, 272.2] FF [181.6, 196.6, 211.5] value-mid TT 16.3 FF 23.9",
+    "  info DIFFERS u_bound.u_u_bs12/ck[0] dsfd_qbank_S value 272.17 (is the lib max (ETM bound)) lib 6b91c06ac3c56d5e TT min/mid/max [239.5, 255.8, 272.2] FF [181.6, 196.6, 211.5] value-mid TT 16.3 FF 23.9",
+    "  info DIFFERS u_bound.u_u_bs14/ck[0] dsfd_qbank_S value 272.17 (is the lib max (ETM bound)) lib 6b91c06ac3c56d5e TT min/mid/max [239.5, 255.8, 272.2] FF [181.6, 196.6, 211.5] value-mid TT 16.3 FF 23.9",
+    "  info DIFFERS u_bound.u_u_e13/ck dsfd_bf_front_roots value 301.39 (is the lib max (ETM bound)) lib 564d652636832fe6 TT min/mid/max [265.2, 283.3, 301.4] FF [208.3, 224.8, 241.3] value-mid TT 18.1 FF 19.4",
+    "  info DIFFERS u_bound.u_u_e13/io_clk dsfd_bf_front_roots value 291.18 (is the lib max (ETM bound)) lib 564d652636832fe6 TT min/mid/max [240.1, 265.6, 291.2] FF [183.5, 207.4, 231.3] value-mid TT 25.5 FF 28.5"
+   ]
+  },
+  "no_bc_corner": {
+   "verdict": "PASS",
+   "errors": [],
+   "advisory": [
+    "config.mk CORNERS has no bc corner (unset) and no abstract step passes CORNERS=tc bc: generate_abstract writes <mod>_typ.lib only, the signed view will lack <mod>_ff.lib (INCOMPLETE)"
+   ]
+  },
+  "duplicate_modules": {
+   "verdict": "PASS",
+   "errors": [],
+   "n_errors": 0,
+   "info": {
+    "applies": true,
+    "modules": 84,
+    "files": 23
+   }
+  },
+  "macro_instances": {
+   "verdict": "PASS",
+   "errors": [],
+   "n_errors": 0,
+   "info": {
+    "applies": true,
+    "placed": 71,
+    "resolved": 71
+   }
+  }
+ },
+ "issues": [],
+ "deferred": [
+  "RTL elaboration/SELRANGE",
+  "synthesis face/fanout/port binding/LEC",
+  "placed and routed PG",
+  "TT setup / FF hold",
+  "routed LEC"
+ ]
+}

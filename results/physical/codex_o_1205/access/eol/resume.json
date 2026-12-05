@@ -1,0 +1,72 @@
+{
+  "start": "grt",
+  "reused_steps": [
+    "synth",
+    "floorplan",
+    "place",
+    "cts"
+  ],
+  "source": {
+    "host": "epyc8",
+    "kit": "/dev/shm/CODEX-O/matched/col_h9_r2__t1__clce45cab5__pvdc7d4221"
+  },
+  "source_odb_sha256": "a524f065065cbcc2a5f8111a49df10a57b0f72fc9e0e0b5e9733dee644e4aded",
+  "start_odb_sha256": "de0c1ace8b2f87b343bc8d04cf3d08ddda86459b896ce581df1b20e79ec53ee9",
+  "view_sha256": "ec658d03cdb619070af801984ef123bbb135da537d4a9c26d241f591fc8251d3",
+  "sdc_sha256": "4ce5f381c09ba493d8cfdd88766ec22f9359a24116c57a0594e6e6e4dd924f26",
+  "completed_source_repair": "4b49fa1d9b3b2bc95c3a146911fee2e3835f9fb5109a91e5bc74ea5cde2aa659",
+  "source_grt_log": "/dev/shm/CODEX-O/cts_tradeoff/repair.log",
+  "view_audit": {
+    "M2": {
+      "added_pin_um2": 3.09111,
+      "released_obstruction_um2": 499.724719,
+      "foreign_metal_um2": 0.0,
+      "new_pin_overlap_um2": 0.0
+    },
+    "M3": {
+      "added_pin_um2": 5.6341980000000005,
+      "released_obstruction_um2": 489.17787500000003,
+      "foreign_metal_um2": 0.0,
+      "new_pin_overlap_um2": 0.0
+    },
+    "M4": {
+      "added_pin_um2": 15.034548000000001,
+      "released_obstruction_um2": 578.494897,
+      "foreign_metal_um2": 0.0,
+      "new_pin_overlap_um2": 0.0
+    },
+    "M5": {
+      "added_pin_um2": 8.82672,
+      "released_obstruction_um2": 580.803651,
+      "foreign_metal_um2": 0.0,
+      "new_pin_overlap_um2": 0.0
+    },
+    "M6": {
+      "added_pin_um2": 4.340864000000001,
+      "released_obstruction_um2": 12.788448,
+      "foreign_metal_um2": 0.0,
+      "new_pin_overlap_um2": 0.0
+    },
+    "M7": {
+      "added_pin_um2": 0.527872,
+      "released_obstruction_um2": 726.140997,
+      "foreign_metal_um2": 0.0,
+      "new_pin_overlap_um2": 0.0
+    }
+  },
+  "source_stage": "post-CTS TT/FF repair; pregrt FF remains enabled",
+  "fresh_reload_ps": {
+    "ff_MAX": 105.83,
+    "ff_MIN": -47.09,
+    "tt_MAX": 54.03,
+    "tt_MIN": -24.56
+  },
+  "previous_view_sha256": "75a7f2ac7c47b1bf555449f6cb7fceafd0da2f198f09c0f9c683794f2a040b46",
+  "eol_correction": "5 M6 OBS additions, 0 removals, 3 failing pins cleared",
+  "physical_repair_virtual_clock": {
+    "enabled_in": "pregrt FF repair only",
+    "pin_samples": 1495,
+    "measured_ps": 333.820744,
+    "bound_ps": 364.5
+  }
+}

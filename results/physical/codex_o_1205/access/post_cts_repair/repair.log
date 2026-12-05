@@ -1,0 +1,7 @@
+OT_TT_SETUP_REPAIR before TT setup wns 64.25 tns 0.00
+OT_CTS_MULTISCENE before FF hold wns -71.34 tns -90931.12 (reg-to-reg)
+OT_TT_SETUP_REPAIR after_design TT setup wns 64.25 tns 0.00
+OT_FIRM_GROWN released 0 FIRM cells the repair upsized in place onto a fixed neighbour, for DPL
+OT_TT_SETUP_REPAIR after TT setup wns 64.38 tns 0.00
+OT_CTS_MULTISCENE after FF hold wns -0.77 tns -0.77; TT setup wns 64.38
+OT_TT_SETUP_REPAIR cells 10792 added; wns 64.25 -> 64.38 tns 0.00 -> 0.00
