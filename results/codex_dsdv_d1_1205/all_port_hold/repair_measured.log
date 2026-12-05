@@ -1,0 +1,5 @@
+OT_PREGRT_FF_HOLD before wns -65.20578547628784 endpoints 1106 insts 717685 setup_wns -198.3411220972113 scenes TC+BC guard 45
+OT_PREGRT_FF_HOLD pass all 1 margin 5.0 wns 5.003081302586516 endpoints 0 insts 720062
+OT_PREGRT_FF_HOLD legalize diamond+overlaps overlaps 1
+OT_PREGRT_FF_HOLD class after port_in 0 ws 0.00 same_tap 0 ws 0.00 cross_tap 0 ws 0.00 port_out 0 ws 0.00
+OT_PREGRT_FF_HOLD after wns 5.003081302586516 endpoints 0 cross_tap_wns 45.000708200861894 tap_ports 151 hold_cells 49107 insts 720109 setup_wns -198.3411220972113 (before -198.3411220972113) guard 45 locked 97527 secs 3359
