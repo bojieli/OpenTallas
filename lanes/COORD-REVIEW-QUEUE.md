@@ -68671,3 +68671,5 @@ epyc9 restore active | DONT_USE_CHECK PASS 1_2_yosys.v: no DONT_USE cell (*x1p*_
 epyc9 spread active | DONT_USE_CHECK PASS 1_2_yosys.v: no DONT_USE cell (*x1p*_ASAP7* *xp*_ASAP7* SDF* ICG*)
 epyc9 btgroup active | 64.65. Executing AST frontend in derive mode using pre-parsed AST for module `\ot_s81sl_xs4'.
 epyc8 btstream active | SDC_LINT PASS /work errors 0 liberty 16
+- 2026-12-05 10:29 PST DIED [CODEX-P] ot-run oth-ubuntu-2206653-1796494469 on mighty-parakeet: rc=1 after 887 s, ended 18:29:03, log none, cmd: --hosts epyc13 --mem 70 --threads 8 --disk 2 --dir /dev/shm/CODEX-P -- bash /dev/shm/CODEX-P/early.sh | class=NO-LOG cause=rc 1 after 887 s: no log at none (the job named no log; stdout/stderr were not files)
+- 2026-12-05 10:29 PST DIED [CODEX-P] ot-run oth-ubuntu-1556034-1796492833 on mighty-parakeet: rc=1 after 2519 s, ended 18:29:09, log none, cmd: --hosts epyc13 --mem 96 --threads 12 --disk 2 --dir /dev/shm/CODEX-P -- bash /dev/shm/CODEX-P/exact_strapped_job.sh | class=NO-LOG cause=rc 1 after 2519 s: no log at none (the job named no log; stdout/stderr were not files)
