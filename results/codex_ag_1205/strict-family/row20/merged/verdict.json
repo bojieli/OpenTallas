@@ -1,0 +1,6 @@
+{
+ "verdict": "ERROR",
+ "problems": [
+  "merged-GDS DRC run rc 1 (see /srv/opentallas-scratch2/claude/CODEX-AG/strict-regenerated/merged/run.log)"
+ ]
+}

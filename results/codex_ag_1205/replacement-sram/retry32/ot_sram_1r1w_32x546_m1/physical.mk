@@ -13,3 +13,4 @@ export IO_CONSTRAINTS = /lane/ot_sram_1r1w_32x546_m1/pins.tcl
 export PDN_TCL = /lane/ot_sram_1r1w_32x546_m1/pdn.tcl
 export MAX_ROUTING_LAYER = M4
 export PLACE_DENSITY = 0.99
+export GLOBAL_PLACEMENT_ARGS = -disable_pin_density_adjust
