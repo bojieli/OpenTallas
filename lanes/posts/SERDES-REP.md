@@ -1,0 +1,1 @@
+- 2026-12-05 02:36 PST DONE [SERDES-REP] ot-run oth-ubuntu-1288726-1796466495 on tolerant-swine: rc=0 after 518 s, ended 02:36:50 env=wave+2, log /srv/opentallas-scratch2/claude/SERDES-REP/run_lat0.log, cmd: --mem 100 --threads 4 --disk 20 --hosts localhost --dir /srv/opentallas-scratch2/claude/SERDES-REP --stage /srv/opentallas-scratch2/claude/S
