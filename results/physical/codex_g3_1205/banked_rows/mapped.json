@@ -1,0 +1,10 @@
+{
+  "netlist_sha256": "b98c8f9da2249f8a5278ad43b91423907e26a263251c4f020670834c83a3ff57",
+  "bank_storage_flops": 131072,
+  "hard_macros": {
+    "qkd_kvs_pcc": 4,
+    "qkd_kvs_pcf": 4
+  },
+  "hierarchical_mapped_cells": 1052419,
+  "liberty_cell_area_um2": 254762.547199
+}
