@@ -1,0 +1,27 @@
+{
+  "host": "epyc13",
+  "arm_dir": "/srv/opentallas-scratch2/claude/CODEX-H2/arm1",
+  "seed_spec": "/srv/opentallas-scratch2/claude/LEAF-GATE/spec_t26_dump",
+  "rc": "placement estimate on 4_cts.odb",
+  "period_ps": 833,
+  "stage": "post-CTS",
+  "counts": {
+    "TT.log": "OT_CR_PAIRS TT max n 7 worst -41.916138",
+    "FF.log": "OT_CR_PAIRS FF min n 1292 worst -33.290924"
+  },
+  "negative_hold_input_pairs": 211,
+  "negative_hold_output_pairs": 228,
+  "tt_pairs_below_minus42": 0,
+  "seed_tt_recovery_ps": -159.61,
+  "scope": "Single latch clock reconnection, unmodified SDC. Nine seed TT pairs below -42 ps terminate at RESETN. FF boundary hold still fails.",
+  "sha256": {
+    "TT.log": "3835d05ac364643bcbd04649eef4fb33c0a7efc1804ef2f6b234ce071aea634f",
+    "FF.log": "40e3edf0c1548d3e944c4b8e27b48b121b5e8600d3a1d18d3b434c20e74916db",
+    "pairs_TT_max.tsv": "afd417fc59bf0646a6b72970cfa642eadc8aa3f6b37fd81a55762254a48962fd",
+    "pairs_FF_min.tsv": "1786f91db5292e10d9e81cc4fc8933fcc64900407b52a15b47caed8393bd6697",
+    "edit.tcl": "2201f7b429cc9b940f0bd6d3a3bd63bb8ed8d4e5bb2c56fa5f15d8e294f60c7f",
+    "clk_rebal_dump.tcl": "400b775313a3194869e4d67ad0900dff4c150ffb5cb2900016f29d3adb87a509",
+    "timing_libs.tcl": "38297b4073c8732c5ebb0c0ebdc1db5fd5e27a0238849a5a988f0a0a5d4ab265",
+    "run.sh": "2a02e70157caa23f6066c1624ae0cc436de60c14b595da084ebfcae2d4a0e707"
+  }
+}
