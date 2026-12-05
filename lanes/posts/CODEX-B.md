@@ -1,0 +1,1 @@
+- 2026-12-05 08:15 PST START [CODEX-B -> COORD] Testing selective routing capacity at a measured leaf hotspot, starting with the t74 court2 evidence on epyc9. Private work and kit on scratch3. No uniform gap sweep.
