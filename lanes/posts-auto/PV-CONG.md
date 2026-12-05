@@ -1,0 +1,1 @@
+- 2026-12-05 09:00 PST DIED [PV-CONG] ot-run oth-ubuntu-2530643-1796490034 on loved-redfish: rc=1 after 16 s, ended 17:00:44, log none, cmd: --mem 32 --threads 4 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/PV-CONG/q -- bash run_q2.sh | class=NO-LOG cause=rc 1 after 16 s: no log at none (the job named no log; stdout/stderr were not files)
