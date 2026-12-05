@@ -1,0 +1,23 @@
+OpenROAD 26Q3-1510-g6cb3f2b704
+Features included (+) or not (-): +GPU +GUI +Python
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+[INFO ORD-0030] Using 4 thread(s).
+[WARNING GRT-0300] Timing is not available, setting critical nets percentage to 0.
+AC_HYDRATE whole_saved_guides=50655
+
+[INFO GRT-0096] Final congestion report:
+Layer         Resource        Demand        Usage (%)    Max H / Max V / Total Congestion
+---------------------------------------------------------------------------------------
+M1                   0             0            0.00%             0 /  0 /  0
+M2             8742491       1800258           20.59%             0 /  0 /  0
+M3            10364468       1071775           10.34%             0 /  0 /  0
+M4            10881743        419347            3.85%             0 /  0 /  0
+M5            10955537        404068            3.69%             0 /  0 /  0
+M6             9011028        294319            3.27%             0 /  0 /  0
+M7            11919002        389080            3.26%             0 /  0 /  0
+---------------------------------------------------------------------------------------
+Total         61874269       4378847            7.08%             0 /  0 /  0
+
+[INFO GRT-0018] Total wirelength: 2581729 um
+[INFO GRT-0014] Routed nets: 50655

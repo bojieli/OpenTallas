@@ -1,0 +1,47 @@
+{
+  "tile": "prE_ec",
+  "period_ps": 833,
+  "measured_at": "2026-12-05T19:16:45Z",
+  "source_host": "epyc7",
+  "odb": "/srv/opentallas-scratch2/claude/CODEX-AC/probe/retfix-grt-patched-hydrate.odb",
+  "sha256": "1911230c1bd58d08b6f50942695ea5d490290cd87908aa95bf0ee5a47c31f57e",
+  "full_routed_nets": 50655,
+  "per_layer_overflow": {
+    "M2": 0,
+    "M3": 0,
+    "M4": 0,
+    "M5": 0,
+    "M6": 0,
+    "M7": 0
+  },
+  "via": "native validated replacement of 12 net routes, then fresh full FastRoute demand reconstruction from saved ODB guides",
+  "baseline_control": {
+    "native_ret_overflow": 0,
+    "reloaded_ret_overflow": 0,
+    "changed_eco_native_full_overflow_before_patch": 1785,
+    "independent_changed_edge_screen_before_patch": 1785,
+    "patched_changed_edge_screen": 0
+  },
+  "resource": 61874269,
+  "demand": 4378847,
+  "overflow": 0,
+  "tt": {
+    "slack_ps": -30.613955937156174,
+    "endpoint": "lkf_nk_head3_e4_g_front_3_u_front_q_data_in[168]$_DFF_P_/D",
+    "startpoint": "u_hst3_t2.u_reg.ti_b[1215]$_DFF_P_/QN",
+    "failures": 0,
+    "missing_route_warnings": 0
+  },
+  "ff": {
+    "slack_ps": 1.0149520153800584,
+    "endpoint": "u_hst3_t2.u_reg.ti_b[688]$_DFF_P_/D",
+    "startpoint": "a_bt_o[688]$_DFF_P_/QN",
+    "failures": 0,
+    "missing_route_warnings": 0
+  },
+  "router_drc": null,
+  "fresh_final_drc": null,
+  "merged_drc": null,
+  "equivalence": "PENDING",
+  "routed_export": null
+}
