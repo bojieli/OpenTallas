@@ -1,0 +1,26 @@
+{
+  "row": "col_h9_r0_p5__t1__pvee6f8140",
+  "site": "intel2:/dev/shm/CODEX-AA/pair",
+  "period_ps": 833,
+  "input_pad30_odb_sha256": "31c1b24e8ce22b2cbcacb919c1aa06884815a3eb8c878e007c67a24d172e6335",
+  "output_grt_odb_sha256": "273fd3f6a1adc13ed957e01efee7c93cb7faf130fa7f85f93f55ea4b37869f68",
+  "output_guides_sha256": "c127035e2338b1f3eb188731f6527fea628de3443f472707bb900cf5c70f35fb",
+  "table_sha256": "4ce74bfc0a56ee077b7d95ad2e635aaf6d31507e35422ad3615f025daa4e56ac",
+  "chains": 512,
+  "intervening_cells": 2532,
+  "changed_poses": 2530,
+  "remaining_unchanged_instances": 430586,
+  "remaining_instance_master_origin_orientation_sha256_before_and_after": "e7f08b82f7c0e4a684eab22bc20b9df21efb3c0f02de6cd534f1851c664590ba",
+  "placement_manhattan_um": {
+    "definition": "sum over each chain between the launch cell origin, every intermediate cell origin in netlist order and the final ROM pin center, before and after chain seating",
+    "total_before": 34462.434,
+    "total_after": 19170.786,
+    "max_before": 168.9,
+    "max_after": 68.526
+  },
+  "tests": [
+    "OpenROAD check_placement passed",
+    "Replay loaded original padded GRT, validated each old pose, applied the table, passed check_placement, verified all 2532 saved poses"
+  ],
+  "signoff": "pending final route and RC extraction"
+}
