@@ -47,5 +47,32 @@
     "sle_cland_w767_e_200": []
   },
   "merged_drc": null,
-  "missing_nonrom_layout": "ot_sram_1r1w2c_128x64_m1"
+  "missing_nonrom_layout": "ot_sram_1r1w2c_128x64_m1",
+  "strict_seed_merge": {
+    "host": "epyc13",
+    "job": "oth-ubuntu-2830733-1796496192",
+    "allow_empty_regex": "",
+    "parent_def_sha256": "f7518bdd6e4678e1f0084fa0eaed217e2a2ce8f36dd68f5a02abd3d4d1a8583c",
+    "core_gds_sha256": {
+      "qfd_qc_su_lane_w_l4": "36bd1f12d829028710540cb6675e8feba06820891effe43bb9f41955737a25d1",
+      "qfd_qc_su_lane_w_l5": "aed4ed1f0e621e406f41de7e4ae8c420153bdd73f2cb9053b3f7686750a04bc0",
+      "qfd_qc_su_lane_w_l6": "88bb2a47a6ea5964f019acf95e67c7f3b72285b2b46be589fcbc7a289f1b79c2",
+      "qfd_qc_su_lane_w_l7": "447a490052039c065d2e52d3226966ce33e8d65aa7f412696ad6223175685ad4",
+      "sle_cland_w2_e_200": "37403606e1850db21bbb2aafdd557c173a6850876cfb1ff58b9376eb9ba03f9a",
+      "sle_cland_w515_s_200": "5507718ef1d116fda3e2d89773bdc5d5faf5b716d4d7dadab8d8845809410269",
+      "sle_cland_w515_s_201": "8108b6223a2848cb80ffee1eb49935ff7eb7fc8add5b126348d60796cfcdefcb",
+      "sle_cland_w517_n_200": "ee94798d706a2f427c5b65481281e38f86e691a02483a5727795299b14204ef6",
+      "sle_cland_w765_e_200": "069f2768a7714cdcb9210caa549bb8dfd4d4a672e460f0fdcfcb38e4bd9440d2",
+      "sle_cland_w767_e_200": "7b5aeeeb40114f3df8da3b07c651e44f48eb1dc8a20a453c2ffaf878fdfe0202"
+    },
+    "verdict": "ERROR",
+    "missing": [
+      "qfd_qc_su_lane_w_l4>ot_sram_1r1w2c_128x64_m1",
+      "qfd_qc_su_lane_w_l5>ot_sram_1r1w2c_128x64_m1",
+      "qfd_qc_su_lane_w_l6>ot_sram_1r1w2c_128x64_m1",
+      "qfd_qc_su_lane_w_l7>ot_sram_1r1w2c_128x64_m1"
+    ],
+    "raw_report": "/srv/opentallas-scratch2/claude/CODEX-S/strict_seed_corecheck/check/parent.log",
+    "marker_count": null
+  }
 }
