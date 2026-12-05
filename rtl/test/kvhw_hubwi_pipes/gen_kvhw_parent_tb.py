@@ -19,6 +19,10 @@ MUT = {  # name: (cell instance, old, new)
     "txv_short": ("u_kvhw_st_qkd_hr_phy_adp_3__tx_v", ".D(3)", ".D(2)"),
     "exec_long": ("u_kvhw_is_qkd_hr_core_prompt__u_program__execution_active", ".D(1)", ".D(2)"),
     "fault_short": ("u_kvhw_is_qkd_hr_core_guard__u_guard__physical_faults", ".D(2)", ".D(1)"),
+    # HUBWI-RETIME retime spec only
+    "nr_early": ("u_kvhw_nr0_c_qkd_hr_cdc_ci", "_m1)", "_m0)"),
+    "nr_noasync": ("u_kvhw_nr0_m0", ".arst_n(\\g_mu.u_rank.g_mu.u_qm.u_rsi.reset_pipe [1] )", ".arst_n(1'b1)"),
+    "pf_short": ("u_kvhw_st_qkd_hr_core_prompt__u_records__fault", ".D(3)", ".D(2)"),
 }
 TOP = "qkd_host_root_admission_obsx_bo1_c45"
 
@@ -107,6 +111,21 @@ def main():
             check_edge.append(chk)
         edge_model.append(f"    if ({raw}) begin if (rc{k} < {D}) rc{k}++; end else rc{k} = 0;")
         cover.append((f"{net} releases", f"ru{k}"))
+    nets = [r for r in rec["rows"] if r["kind"] == "net_reset_relay"]
+    for k, r in enumerate(nets):
+        net, D = r["net"] + " ", r["stages"]
+        root = f"dut.{net}"
+        t.append(f"  integer nc{k} = 0, nu{k} = 0;")
+        obs = [f"dut.kvhw_nr{k}_{g}" for g in r["leaves"]]
+        for m in re.finditer(r"^\s*(qkd_hr_\w+)\s+(host__\w+)\s*\((.*?)\n\s*\);", top, re.S | re.M):
+            for p in re.findall(r"\.(\w+)\(kvhw_nr%d_c_\w+ ?\)" % k, m.group(3)):
+                obs.append(f"dut.{m.group(2)}.{p}")
+        for o in obs:
+            chk = f"    if (!{root}) nc{k} = 0;\n    if ({o} !== (nc{k} == {D})) bad(\"net reset {o.split('.', 1)[1]}\"); checks++;"
+            check_async.append(chk)
+            check_edge.append(chk)
+        edge_model.append(f"    if ({root}) begin if (nc{k} < {D}) begin nc{k}++; if (nc{k} == {D}) nu{k}++; end end else nc{k} = 0;")
+        cover.append((f"net reset {k} releases", f"nu{k}"))
     for k, r in enumerate(follows):
         D, rr = r["cycles"], next(x for x in relays if x["net"] == r["reset"])
         raw, src_ = f"dut.{rr['inst']}.{rr['port']}", f"dut.{r['inst']}.{r['port']}"
@@ -141,7 +160,7 @@ def main():
           "      model(); @(posedge clk); #1; check_edge();", "    end"]
     for what, v in cover:
         t.append(f"    if ({v} < 3) begin errors++; $display(\"NOCOVER {what} %0d\", {v}); end")
-    t += [f"    if (errors == 0) $display(\"PASS relays {len(relays)} follow {len(follows)} stations {len(stations)} input_stations {len(istn)} checks %0d\", checks);",
+    t += [f"    if (errors == 0) $display(\"PASS relays {len(relays)} follow {len(follows)} stations {len(stations)} input_stations {len(istn)} net_resets {len(nets)} checks %0d\", checks);",
           "    else $display(\"FAIL errors %0d\", errors);", "    $finish;", "  end", "endmodule", ""]
     (out / "tb.sv").write_text("\n".join(t))
 

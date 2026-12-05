@@ -110,6 +110,34 @@ module qkd_kvs_grp_r2c (
         end
     endgenerate
     wire [LW-1:0] lv;
+`ifdef OT_KVS_GRP_LVREG
+    // HUBWI-RETIME 12-05: same-cycle retime of the tap mux (slg.sel_q -> core FIFO write was one 1.6 ns path).  The mux
+    // selects one tap YOUNGER (the value that becomes tap[t] on the next edge: i_ctl for t = 0, dl[4t-2] for t >= 1) and
+    // is registered, so lv equals the default form cycle for cycle while the strap select sel_q is constant.
+    wire [LW-1:0] tap_pre [0:NT-1];
+`ifdef OT_KVS_GRP_LVREG_MUT
+    assign tap_pre[0] = q0[LW-1:0];                                 // MUT: tap 0 not taken younger (one edge late)
+`else
+    assign tap_pre[0] = i_ctl[LW-1:0];
+`endif
+    generate
+        for (t = 1; t < NT; t = t + 1) begin : g_tap_pre
+            assign tap_pre[t] = dl[4 * t - 2];
+        end
+    endgenerate
+    reg [LW-1:0] lv_q;
+    generate
+        for (b = 0; b < LW; b = b + 1) begin : g_lv
+            wire [NT-1:0] s = sel_q[b % NC];
+            wire [NT-1:0] v;
+            for (t = 0; t < NT; t = t + 1) begin : g_v
+                assign v[t] = tap_pre[t][b];
+            end
+            always @(posedge ck) lv_q[b] <= |(s & v);
+        end
+    endgenerate
+    assign lv = lv_q;
+`else
     generate
         for (b = 0; b < LW; b = b + 1) begin : g_lv
             wire [NT-1:0] s = sel_q[b % NC];
@@ -120,6 +148,7 @@ module qkd_kvs_grp_r2c (
             assign lv[b] = |(s & v);
         end
     endgenerate
+`endif
     // ---- cf1 fault inputs: entry flop at the i_pc<q> face + one relay
     reg [3:0] f0, f1;
     always @(posedge ck) begin

@@ -38,9 +38,17 @@
 // Inner modules keep their own clock names, all driven by ck: same cycles, bit-identical (benches already drove one ck).
 module qkd_host_pc_slice_die #(parameter integer MUT=0,parameter integer PINCAP=1,parameter integer ESPIN=1,
 `ifdef OT_KV_PC_HOST_RELEASE20
- parameter integer HOST_RST_RELEASE_COPIES=20)(
+ parameter integer HOST_RST_RELEASE_COPIES=20,
 `else
- parameter integer HOST_RST_RELEASE_COPIES=0)(
+ parameter integer HOST_RST_RELEASE_COPIES=0,
+`endif
+ // HUBWI-RETIME 12-05: the same release copies for the HBM-domain reset (hbm_rn drove ~800 RESETN pins of one slice,
+ // -519 ps recovery).  0 (default) = hbm_rn drives them directly.  >0: assertion keeps the face capture's edge,
+ // release moves by exactly one ck edge for the whole HBM domain.
+`ifdef OT_KV_PC_HBM_RELEASE20
+ parameter integer HBM_RST_RELEASE_COPIES=20)(
+`else
+ parameter integer HBM_RST_RELEASE_COPIES=0)(
 `endif
  input wire ck,
  input wire host_rst_n,hbm_rst_n,
@@ -69,7 +77,18 @@ module qkd_host_pc_slice_die #(parameter integer MUT=0,parameter integer PINCAP=
  always @(posedge ck_station) ski_q<=ski;
  always @(posedge ck_boot)begin sdi_q<=sdi;soi_q<=soi;sfi_q<=sfi;end
  wire host_r;
- wire hbm_r=PINCAP?hbm_rn:hbm_rst_n;
+ wire hbm_r;
+ generate if (PINCAP && HBM_RST_RELEASE_COPIES > 0) begin : g_hbm_release
+  (* keep = "true" *) reg [HBM_RST_RELEASE_COPIES-1:0] hbm_release__ot_rlv;
+  for (genvar hbm_index=0; hbm_index<HBM_RST_RELEASE_COPIES; hbm_index=hbm_index+1) begin : g_copy
+   always @(posedge ck_boot or negedge hbm_rn)
+    if (!hbm_rn) hbm_release__ot_rlv[hbm_index] <= 1'b0;
+    else hbm_release__ot_rlv[hbm_index] <= 1'b1;
+  end
+  assign hbm_r=hbm_release__ot_rlv[0];
+ end else begin : g_original_hbm_release
+  assign hbm_r=PINCAP?hbm_rn:hbm_rst_n;
+ end endgenerate
  // All consumers retain the assertion edge of the face capture. Deassertion
  // moves by exactly one edge, with identical release copies for stock splitting.
  generate if (PINCAP && HOST_RST_RELEASE_COPIES > 0) begin : g_host_release

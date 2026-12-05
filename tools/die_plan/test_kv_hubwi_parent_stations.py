@@ -188,3 +188,18 @@ def test_core_bypass_refuses_a_live_write_enable():
     live = CDC_PARENT.replace("irv <= 1'h0;", "irv <= i;")
     with pytest.raises(ps.GenError, match="not constant 0"):
         ps.core_bypass(live, {"qkd_hr_c": CDC}.__getitem__, [{"inst": "host__qkd_hr_c", "dead": ["u_rx__"]}])
+
+
+def test_net_reset_relay_moves_every_load_and_fails_closed():
+    net = "\\u_x.reset_pipe [1]"
+    src = ("module m (input wire clk);\n  reg [1:0] \\u_x.reset_pipe ;\n  wire y;\n"
+           "  always @(posedge clk, negedge \\u_x.reset_pipe [1])\n    if (!\\u_x.reset_pipe [1]) \\g_mu.u_rank.g_mu.u_qm.q  <= 1'h0;\n"
+           "    else \\g_mu.u_rank.g_mu.u_qm.q  <= 1'h1;\n  assign y = \\u_x.reset_pipe [1];\nendmodule\n")
+    out, rows = ps.net_reset_relays(src, [dict(net=net, clk="clk", stages=3)])
+    assert rows[0]["loads"] == 3 and rows[0]["leaves"] == ["comb", "s_u_qm"]
+    # only the tree root still reads the synchroniser net
+    assert [l for l in out.splitlines() if "u_x.reset_pipe [1]" in l and "u_kvhw_nr0_m0" not in l and "reset tree" not in l] == []
+    with pytest.raises(ps.GenError):
+        ps.net_reset_relays(src, [dict(net="\\nope.reset_pipe [1]", clk="clk", stages=3)])
+    with pytest.raises(ps.GenError):
+        ps.net_reset_relays(src, [dict(net=net, clk="clk", stages=1)])

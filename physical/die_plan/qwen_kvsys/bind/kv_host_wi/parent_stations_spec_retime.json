@@ -1,0 +1,288 @@
+{
+ "schema": "kv-hubwi.parent_stations_spec.v1",
+ "note": "HUBWI-RETIME 12-05, OPTIONAL (default off, never the bound parent: generate with --spec this file --out DIR): the base spec plus +3 stations on one-way fault outputs (prompt / queue / cdc_ch -> guard, 2.3-3.6 mm), +3 input stations on phy_adp tx_up (die landing -> macro), and a release tree on the u_qm ingest reset (u_rsi.reset_pipe[1]: assertion asynchronous, whole domain releases 3 clocks later).",
+ "stations": [
+  {
+   "inst": "host__qkd_hr_core_guard",
+   "prefixes": [
+    "u_native__request_",
+    "u_native__result_cr",
+    "u_native__cancel_released"
+   ],
+   "stages": 1
+  },
+  {
+   "inst": "host__qkd_hr_core_peer",
+   "prefixes": [
+    "u_peer_codec__cancel_release_",
+    "u_coordinator__dispatch",
+    "u_coordinator__token_grant_",
+    "u_coordinator__allocated_",
+    "u_coordinator__fault",
+    "u_coordinator__identity_fault"
+   ],
+   "stages": 1
+  },
+  {
+   "inst": "host__qkd_hr_core_queue",
+   "prefixes": [
+    "u_marker_consumer__certificate_",
+    "u_bootbarrier__out_"
+   ],
+   "stages": 1
+  },
+  {
+   "inst": "host__qkd_hr_cdc_pc",
+   "prefixes": [
+    "u_rx__o_"
+   ],
+   "stages": 1
+  },
+  {
+   "inst": "host__qkd_hr_core_tx",
+   "prefixes": [
+    "u_ctrl__cancel_valid",
+    "u_ctrl__cancel_tag",
+    "u_ctrl__cancel_generation"
+   ],
+   "stages": 1
+  },
+  {
+   "inst": "host__qkd_hr_phy_adp_0",
+   "prefixes": [
+    "tx_flit",
+    "tx_v"
+   ],
+   "stages": 3
+  },
+  {
+   "inst": "host__qkd_hr_phy_adp_1",
+   "prefixes": [
+    "tx_flit",
+    "tx_v"
+   ],
+   "stages": 3
+  },
+  {
+   "inst": "host__qkd_hr_phy_adp_2",
+   "prefixes": [
+    "tx_flit",
+    "tx_v"
+   ],
+   "stages": 3
+  },
+  {
+   "inst": "host__qkd_hr_phy_adp_3",
+   "prefixes": [
+    "tx_flit",
+    "tx_v"
+   ],
+   "stages": 3
+  },
+  {
+   "inst": "host__qkd_hr_phy_adp_4",
+   "prefixes": [
+    "tx_flit",
+    "tx_v"
+   ],
+   "stages": 3
+  },
+  {
+   "inst": "host__qkd_hr_phy_adp_5",
+   "prefixes": [
+    "tx_flit",
+    "tx_v"
+   ],
+   "stages": 3
+  },
+  {
+   "inst": "host__qkd_hr_phy_adp_6",
+   "prefixes": [
+    "tx_flit",
+    "tx_v"
+   ],
+   "stages": 3
+  },
+  {
+   "inst": "host__qkd_hr_phy_adp_7",
+   "prefixes": [
+    "tx_flit",
+    "tx_v"
+   ],
+   "stages": 3
+  },
+  {
+   "inst": "host__qkd_hr_core_prompt",
+   "prefixes": [
+    "u_records__fault",
+    "u_program__fault",
+    "u_program_rx__fault",
+    "u_control__host_observer_fault"
+   ],
+   "stages": 3
+  },
+  {
+   "inst": "host__qkd_hr_core_queue",
+   "prefixes": [
+    "u_bootbarrier__fault",
+    "u_queue__fault"
+   ],
+   "stages": 3
+  },
+  {
+   "inst": "host__qkd_hr_cdc_ch",
+   "prefixes": [
+    "u_ing__w_fault"
+   ],
+   "stages": 3
+  }
+ ],
+ "latches": [],
+ "fifo_pipes": [
+  {
+   "inst": "host__qkd_hr_cdc_hi",
+   "prefix": "u_hx__",
+   "side": "read",
+   "precompute": {
+    "net": "\\g_mu.u_rank.g_mu.u_qm.bad_native "
+   },
+   "quiet": [
+    "_1926_"
+   ]
+  },
+  {
+   "inst": "host__qkd_hr_cdc_ci",
+   "prefix": "u_ox__",
+   "side": "write",
+   "quiet": [
+    "_1979_"
+   ],
+   "ready": "\\g_mu.u_rank.g_mu.u_qm.e_wrdy "
+  },
+  {
+   "inst": "host__qkd_hr_cdc_ci",
+   "prefix": "u_ox__",
+   "side": "read",
+   "stages": 1,
+   "quiet": [
+    "_1939_"
+   ]
+  },
+  {
+   "inst": "host__qkd_hr_cdc_ci",
+   "prefix": "u_rx__",
+   "side": "read",
+   "stages": 1,
+   "quiet": [
+    "_1934_"
+   ]
+  }
+ ],
+ "reset_relays": [
+  {
+   "inst": "host__qkd_hr_core_prompt",
+   "port": "u_control__host_rst_n",
+   "stages": 3
+  },
+  {
+   "inst": "host__qkd_hr_core_prompt",
+   "port": "u_control__link_rst_n",
+   "stages": 3
+  },
+  {
+   "inst": "host__qkd_hr_core_prompt",
+   "port": "u_control__hbm_rst_n",
+   "stages": 3
+  },
+  {
+   "inst": "host__qkd_hr_core_prompt",
+   "port": "u_control__die_rst_n",
+   "stages": 3,
+   "follow": [
+    {
+     "inst": "host__qkd_hr_core_prompt",
+     "port": "u_control__boot_go"
+    }
+   ]
+  }
+ ],
+ "input_stations": [
+  {
+   "inst": "host__qkd_hr_core_prompt",
+   "ports": [
+    "u_program__execution_active"
+   ],
+   "stages": 1
+  },
+  {
+   "inst": "host__qkd_hr_core_guard",
+   "ports": [
+    "u_guard__physical_faults"
+   ],
+   "stages": 2
+  },
+  {
+   "inst": "host__qkd_hr_phy_adp_0",
+   "ports": [
+    "tx_up"
+   ],
+   "stages": 3
+  },
+  {
+   "inst": "host__qkd_hr_phy_adp_1",
+   "ports": [
+    "tx_up"
+   ],
+   "stages": 3
+  },
+  {
+   "inst": "host__qkd_hr_phy_adp_2",
+   "ports": [
+    "tx_up"
+   ],
+   "stages": 3
+  },
+  {
+   "inst": "host__qkd_hr_phy_adp_3",
+   "ports": [
+    "tx_up"
+   ],
+   "stages": 3
+  },
+  {
+   "inst": "host__qkd_hr_phy_adp_4",
+   "ports": [
+    "tx_up"
+   ],
+   "stages": 3
+  },
+  {
+   "inst": "host__qkd_hr_phy_adp_5",
+   "ports": [
+    "tx_up"
+   ],
+   "stages": 3
+  },
+  {
+   "inst": "host__qkd_hr_phy_adp_6",
+   "ports": [
+    "tx_up"
+   ],
+   "stages": 3
+  },
+  {
+   "inst": "host__qkd_hr_phy_adp_7",
+   "ports": [
+    "tx_up"
+   ],
+   "stages": 3
+  }
+ ],
+ "net_reset_relays": [
+  {
+   "net": "\\g_mu.u_rank.g_mu.u_qm.u_rsi.reset_pipe [1]",
+   "clk": "ck_qm_ingest",
+   "stages": 3
+  }
+ ]
+}

@@ -483,6 +483,85 @@ def core_bypass(text, load, items):
     return out + tail, rows
 
 
+# ---- HUBWI-RETIME 12-05: optional reset-release tree on an internal parent reset net (only with a spec that names it) ----
+def net_reset_relays(out, items):
+    """Every LOAD of reset net `net` (a synchroniser output inside the parent) moves to a leaf flop: assertion stays
+    asynchronous, release goes through D-1 mid flops and one kept leaf flop per load group, so the whole domain of that
+    net releases D clocks later, together.  Declaration lines and the synchroniser's own block are left alone.
+    Fail closed: unknown net, a net the text assigns other than through its synchroniser, or no load."""
+    rows = []
+    for k, it in enumerate(items):
+        net, clk, D = it["net"].strip(), it["clk"].strip(), int(it.get("stages", 3))
+        if D < 2:
+            raise GenError(f"net_reset_relay {net}: stages must be >= 2")
+        base = net.split(" [")[0]
+        if not re.search(rf"^  reg \[\d+:\d+\] {re.escape(base)} ;", out, re.M):
+            raise GenError(f"net_reset_relay {net}: not a declared synchroniser pipe")
+        tok = re.compile(re.escape(net))
+        t = f"kvhw_nr{k}"
+        groups, lines, cur, n = {}, out.split("\n"), None, 0
+
+        def leaf(g):
+            groups.setdefault(g, f"{t}_{g}")
+            return groups[g]
+
+        i = 0
+        while i < len(lines):
+            ln = lines[i]
+            if ln.startswith("  always @") and tok.search(ln):
+                # asynchronous use: group = the soft block of the flop this block resets
+                body = ln + "\n" + lines[i + 1]
+                m = re.search(r"if \(!%s\) (\\\S+|\w+)" % re.escape(net), body)
+                if not m:
+                    raise GenError(f"net_reset_relay {net}: unsupported always block at line {i + 1}")
+                name = m.group(1).lstrip("\\")
+                g = SOFT_BLOCK.search(name)
+                q = leaf("s_" + re.sub(r"\W", "_", g.group(1) if g else "flat"))
+                lines[i], c1 = tok.subn(q + " ", lines[i])
+                lines[i + 1], c2 = tok.subn(q + " ", lines[i + 1])
+                n += c1 + c2
+                i += 2
+                continue
+            mi = re.match(r"\s*(?:qkd_hr_\w+|\w+\s+#\(.*?\))?\s*(host__\w+)\s*\($", ln) or re.match(r"\s*qkd_hr_\w+\s+(host__\w+)\s*\(", ln)
+            if mi:
+                cur = mi.group(1)[len("host__"):]
+            if tok.search(ln):
+                if re.match(r"\s*(wire|reg)\b", ln):
+                    raise GenError(f"net_reset_relay {net}: appears in a declaration: {ln.strip()[:80]}")
+                if re.match(r"\s*\.\w+\(", ln):
+                    q = leaf("c_" + (cur or "inst"))
+                elif ln.lstrip().startswith("assign"):
+                    if re.match(rf"\s*assign\s+{re.escape(net)}\s*=", ln):
+                        raise GenError(f"net_reset_relay {net}: net is assigned")
+                    q = leaf("comb")
+                else:
+                    mc = re.search(r"\b(u_kvhw_\w+)\s*\(", ln)
+                    if not mc:
+                        raise GenError(f"net_reset_relay {net}: unsupported use: {ln.strip()[:100]}")
+                    q = leaf("st_" + mc.group(1)[len("u_kvhw_"):])
+                lines[i], c = tok.subn(q + " ", ln)
+                n += c
+            i += 1
+        if not n:
+            raise GenError(f"net_reset_relay {net}: no load")
+        out = "\n".join(lines)
+        decl, cells, prev = [], [f"  // HUBWI-RETIME reset tree on {net}: release through {D} flops, assertion asynchronous"], net + " "
+        for j in range(D - 1):
+            q = f"{t}_m{j}"
+            decl.append(f"  wire {q};")
+            cells.append(f"  kvhw_rflop u_{q} (.clk({clk}), .arst_n({prev}), .d({prev}), .q({q}));")
+            prev = q
+        for g, q in sorted(groups.items()):
+            decl.append(f"  wire {q};")
+            cells.append(f"  kvhw_rflop u_{q} (.clk({clk}), .arst_n({prev}), .d({prev}), .q({q}));")
+        at = out.index("\n  wire ") + 1
+        out = out[:at] + "\n".join(decl) + "\n" + out[at:]
+        end = out.index("\nendmodule", out.index("module "))
+        out = out[:end] + "\n" + "\n".join(cells) + out[end:]
+        rows.append(dict(kind="net_reset_relay", net=net, stages=D, release_cycles=D, clk=clk, loads=n, leaves=sorted(groups)))
+    return out, rows
+
+
 def generate(src, wrappers_dir, spec):
     """wrappers from DIR/<module>/<module>.sv"""
     return generate_text(src, lambda mod: (Path(wrappers_dir) / mod / f"{mod}.sv").read_text(), spec)
@@ -566,8 +645,13 @@ def generate_text(src, wrappers, spec):
     end = out.rindex("endmodule")
     out = (out[:end] + f"{MARK} {len(rows)} ports ({nst} stationed, {nlk} latched, {nis} input-stationed)\n"
            + "\n".join(decl + cells + fcells + rcells) + "\n" + out[end:])
+    nrows = []
+    if spec.get("net_reset_relays"):
+        out, nrows = net_reset_relays(out, spec["net_reset_relays"])
+        if not rrows:
+            mods += RELAY_MOD
     out = out.rstrip("\n") + "\n" + mods
-    rows = rows + frows + rrows
+    rows = rows + frows + rrows + nrows
     rec = dict(schema="kv-hubwi.parent_stations.v1", spec=spec,
                source_sha256=hashlib.sha256(src.encode()).hexdigest(),
                parent_sha256=hashlib.sha256(out.encode()).hexdigest(), rows=rows,
