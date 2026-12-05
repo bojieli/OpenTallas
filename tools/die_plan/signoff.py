@@ -819,6 +819,7 @@ set so_ff_tap_sum 0.0
 set so_ff_tap_n 0
 set so_ff_clocks {}
 if {[llength [info commands ot_cf_refresh]]} { catch {ot_cf_refresh} }
+@HARD_PRE@
 dict for {i unused} $so_ff_bnd {
   set p [dict get $so_ff_regs $i]
   set cl [get_property $p clocks]
@@ -829,6 +830,7 @@ dict for {i unused} $so_ff_bnd {
     if {$a eq ""} { catch {set a [get_property $p arrival_max_rise]} }
   }
   if {![string is double -strict $a] || [regexp -nocase {inf|nan} $a]} { incr so_ff_bad; continue }
+@HARD_ADD@
   set so_ff_sum [expr {$so_ff_sum + $a}]
   incr so_ff_n
   if {[llength $cl] == 1 && [get_full_name [lindex $cl 0]] eq "clk"} {
@@ -867,7 +869,71 @@ if {[llength $so_vclk] == 1 && $so_ff_n > 0 && $so_ff_bad == 0 && [dict size $so
   set so_reference_ok 0
   so FF_VCLK unavailable mode pin_flop_mean vclks [llength $so_vclk] samples $so_ff_n missing $so_ff_bad
 }
+@HARD_NOTE@
 """
+
+# GATE-HOLES / WING-HOLD 12-05: a kit whose boundary registers are ALL hard macros (S81 BF wing: the one core u_c) has
+# no boundary flop in the parent netlist: the clock arrival at a macro clock PIN lacks the tree inside the macro (the ETM
+# min/max_clock_tree_path; its setup / hold arcs already include it).  Rebinding vclk to the bare pin launches the parent
+# that much before the macro's flops capture (armC wing, FF: -309.56 ps on 777 port bits, +11.01 with the insertion).
+# Such a kit's samples add each macro's own insertion.  A kit with any other boundary register is unchanged, and its
+# session text is byte-identical when no bound macro library carries a clock tree.
+FF_HARD_PRE_TCL = r"""set so_ff_hins {@HARD_INS@}
+set so_ff_hard [expr {[dict size $so_ff_bnd] > 0}]
+set so_ff_hsum 0.0
+dict for {i unused} $so_ff_bnd {
+  if {![dict exists $so_ff_hins [get_property [[dict get $so_ff_regs $i] instance] ref_name]]} { set so_ff_hard 0; break }
+}"""
+FF_HARD_ADD_TCL = r"""  if {$so_ff_hard} {
+    set h [dict get $so_ff_hins [get_property [$p instance] ref_name]]
+    set a [expr {$a + $h}]
+    set so_ff_hsum [expr {$so_ff_hsum + $h}]
+  }"""
+FF_HARD_NOTE_TCL = r"""if {$so_ff_hard} { so FF_VCLK_HARD_INSERTION boundary_macros [dict size $so_ff_bnd] insertion_sum_ps [format %.6f $so_ff_hsum] }"""
+
+
+def ff_vclk_tcl(hard_ins=None):
+    """the vclk rebind block; hard_ins {macro master: internal clock insertion ps} (hard_core_insertion)"""
+    t = FF_VCLK_TCL
+    if not hard_ins:
+        for key in ("@HARD_PRE@", "@HARD_ADD@", "@HARD_NOTE@"):
+            t = t.replace(key + "\n", "")
+        return t
+    d = " ".join(f"{m} {v:.6f}" for m, v in sorted(hard_ins.items()))
+    return (t.replace("@HARD_PRE@", FF_HARD_PRE_TCL.replace("@HARD_INS@", d)).replace("@HARD_ADD@", FF_HARD_ADD_TCL)
+            .replace("@HARD_NOTE@", FF_HARD_NOTE_TCL))
+
+
+def hard_core_insertion(library_files):
+    """{master: ps} for every is_macro_cell ETM with a positive internal clock tree: the midpoint of its rise
+    min_clock_tree_path and max_clock_tree_path (ps libraries only).  An unreadable library contributes nothing,
+    which leaves the pin-arrival reference as before."""
+    out = {}
+    for filename in library_files or ():
+        path = Path(filename)
+        try:
+            text = gzip.open(path, "rt").read() if path.suffix == ".gz" else path.read_text()
+            if "_clock_tree_path" not in text or not re.search(r'\btime_unit\s*:\s*"1ps"', text):
+                continue
+            for master, body in _lib_groups(text, "cell"):
+                if not re.search(r"\bis_macro_cell\s*:\s*true\s*;", body):
+                    continue
+                rise = {}
+                for _, timing in _lib_groups(body, "timing"):
+                    kind = re.search(r"\btiming_type\s*:\s*(min|max)_clock_tree_path\s*;", timing)
+                    if not kind:
+                        continue
+                    for _, table in _lib_groups(timing, "cell_rise"):
+                        for row in re.findall(r'\bvalues\s*\(\s*"([^"]*)"', table):
+                            rise.setdefault(kind[1], []).extend(float(w) for w in re.split(r"[,\s\\]+", row) if w)
+                if set(rise) == {"min", "max"}:
+                    value = sum(sum(v) / len(v) for v in rise.values()) / 2.0
+                    if math.isfinite(value) and value > 0:
+                        out[master] = value
+        except (OSError, ValueError):
+            continue
+    return out
+
 
 # FLOW-FIX 10-25 'bound-ff' (hard-core latency contract kits, ROOT-MERGE2: no rebind inside a core): the FF session
 # times IO against the kit's DECLARED FF insertion (sdc_lint ctx insertion_ff_ps, the same value the in-flow FF hold
@@ -1370,7 +1436,7 @@ def session_tcl(corner, mlibs_ctr, spef, ins_tol=INSERTION_TOL_PS, fanout_max=FA
                 ff_vclk="sdc", ff_bound_ps=None, hold_in_min=None, hold_out_min=None, hold_in_min_ports=None, core_taps_ff=False, hold_out_min_ports=None,
                 ft_decl=None, tap_window=None, droop=None, pair_targets=False, fwd_ring=None, margin_policy=None,
                 fwd_ring_min=None, retain_child_clock_witness=False, parent_boundary_instances=(), parent_boundary_std_limit=0,
-                static_straps=(), tt_vclk="sdc", native_pad_inputs=()):
+                static_straps=(), tt_vclk="sdc", native_pad_inputs=(), hard_ins=None):
     """tt_vclk: 'rebind' = the TT session alone rebinds the IO vclk to its routed pin-register mean (hard_core_latency
     contract kits, KW-FIX-34-SIG) whatever ff_vclk says for FF; 'sdc' = no TT-only rebind (session byte-identical).
     pair_targets: True = the corner's planned core clock-pin earliness file is mounted at /sdc/pair_targets.txt
@@ -1407,7 +1473,7 @@ def session_tcl(corner, mlibs_ctr, spef, ins_tol=INSERTION_TOL_PS, fanout_max=FA
             raise ValueError("bound-ff needs the declared FF insertion (ff_bound_ps)")
         t = SESSION_TCL.replace("@FF_VCLK@", FF_BOUND_TCL.replace("@FF_BOUND@", f"{float(ff_bound_ps):.6f}"))
     else:
-        t = SESSION_TCL.replace("@FF_VCLK@", FF_VCLK_TCL if on else "")
+        t = SESSION_TCL.replace("@FF_VCLK@", ff_vclk_tcl(hard_ins) if on else "")
     if ft_decl:
         # 12.2a1: the declared ft ports are die-timed -- the boundary-hold overlay never reaches them; the arcs are
         # characterised for the interface model after all checks (no ft declaration: session text unchanged)
@@ -2236,7 +2302,8 @@ def run_corner(corner, disc, out, image=IMAGE, docker="sudo docker", dry=False, 
                                                 parent_boundary_instances=parent_boundary_instances,
                                                 parent_boundary_std_limit=parent_boundary_std_limit,
                                                 static_straps=declared_static_straps(disc.get("kit"), Path(disc["sdc"]).read_text()),
-                                                tt_vclk=disc.get("tt_vclk", "sdc")))
+                                                tt_vclk=disc.get("tt_vclk", "sdc"),
+                                                hard_ins=hard_core_insertion(mlibs)))
     if corner == "tt":
         export_related_pairs_tcl(od)
     ncd = nomcap_dir()
