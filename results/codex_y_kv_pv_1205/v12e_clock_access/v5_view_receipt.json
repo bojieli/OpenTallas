@@ -1,0 +1,44 @@
+{
+  "scope": "Only six real V5 child cuts within the clock access window are added to the parent routing obstruction inventory. All original pin blocks and original obstructions are byte-identical.",
+  "base_sha256": "25ada09fdd3be06646804a725d7d828bf962fdc92e2f6c5458c1f2f1d7c2fa39",
+  "view_sha256": "ee1037d9ee0da14ea3754425211f6c8fc3eca13361280b337fef4165d76effdd",
+  "child_def_sha256": "789231a52396854123ad47f5b1750db23704025b01fe54065ed7c57ef4020ec5",
+  "v5_rectangles_um": [
+    [
+      190.908,
+      94.864,
+      190.932,
+      94.896
+    ],
+    [
+      190.86,
+      94.992,
+      190.884,
+      95.024
+    ],
+    [
+      190.38,
+      94.992,
+      190.404,
+      95.024
+    ],
+    [
+      190.908,
+      95.184,
+      190.932,
+      95.216
+    ],
+    [
+      190.476,
+      95.184,
+      190.5,
+      95.216
+    ],
+    [
+      189.804,
+      95.184,
+      189.828,
+      95.216
+    ]
+  ]
+}
