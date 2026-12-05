@@ -1,0 +1,10 @@
+mixed-launch.log:AC_MIX retained_extracted=49767 changed_or_unextracted_estimated=6465 old_only_removed=0 intact_without_extracted=0
+mixed_predicted-ff.log:AC_MIXED_PREDICTED_STA ff worst -26.96637368632643
+mixed_predicted-tt.log:AC_MIXED_PREDICTED_STA tt worst -37.99910401532108
+eae4be5eb08a637f4a63dbaa94edd389e756e3d203d2c3c6e39b86831b2e6023  measured-grt.odb
+c3b109f9e87bfd39ae5a7162cfd2e7e2c7bc9ba600fbdfbebda00706e7792067  mixed_predicted.spef
+exwide/wider-grt.log:OT_PG_BOUND measured pg_terms=175392 open=0
+exwide/wider-grt.log:AC_EXTRACTED_ECO clones=516 hold_cells=52 clock_groups=56 moved=512 touched=6465 reopened=1804
+exhold/hold2-grt.log:OT_PG_BOUND measured pg_terms=175508 open=0
+exhold/hold2-grt.log:AC_EXTRACTED_ECO hold_endpoints=49 hold_cells=58 moved=84 touched=276 reopened=177
+AC_SINGLETONS unwired_single_terminal_nets=270 retired_stale_guides=1728
