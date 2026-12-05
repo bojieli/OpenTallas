@@ -152,6 +152,12 @@ def _pt(raw):
     return raw.get("partition_types") or {}
 
 
+def frame_base(braw, raw, path=None):
+    """the BASE in the frame the rows declared (frame_shift.py: plan frame_shift_um); braw itself when nothing is declared"""
+    import frame_shift as FS
+    return FS.shifted_base(braw, raw, path)
+
+
 def touched_types(raw, braw):
     """types whose partition_types entry differs from BASE (new types included), in plan order"""
     b = _pt(braw)
@@ -551,6 +557,7 @@ def normalize_plan(braw, raw, tree=None, base_path=None, plan_path=None, skip=()
     hooks = hooks or {}
     skip = {s.lower() for s in skip}
     rep = dict(steps={}, seconds={})
+    braw = frame_base(braw, raw, base_path)        # FRAME-SHIFT: a row's declared in-type move is not a tap / relay move
     types = touched_types(raw, braw)
     rep["touched_types"] = types
     prot = {}

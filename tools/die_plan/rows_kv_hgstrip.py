@@ -22,85 +22,11 @@ core-column spacing of every grown type is unchanged; hgi partitions count and t
 import copy, json, math, os, re, sys
 from pathlib import Path
 
+
 G = 8.64
 EPS = 1e-6
-NO_SHIFT_KEYS = {"outline_um", "track_offset_um", "bit_site_cell_um", "span_um", "tap_edge_y_um", "pitch_um", "size_um", "pad_um"}
-POINT_KEYS = {"xy", "xy_um", "pin_xy_um", "tap_um", "pin_um", "origin_um", "from_um", "to_um", "leaf_um", "site_um", "collector_root_xy",
-              "native_entry_reference_um", "root", "start_in", "root_um", "relay_um_xy"}
-RECT_KEYS = {"rect_um", "origin_rect_um", "reseated_from_um", "resized_from_um", "resited_from_um", "die_islands_um", "keepouts_um",
-             "stack_um", "keepout_um"}
-POINTLIST_KEYS = {"regs_um", "sink_sites_um", "local_taps_um", "sites_um", "reset_sites_um", "start_sites_um", "polyline_um", "outs"}
-
-
-def isnum(v):
-    return isinstance(v, (int, float)) and not isinstance(v, bool)
-
-
-def numlist(v, n=None):
-    return isinstance(v, list) and v and all(isnum(x) for x in v) and (n is None or len(v) in n)
-
-
 def r6(v):
     return round(v, 6)
-
-
-def xshift(o, dx, key=None, depth=0, stat=None):
-    """translate type-frame x by dx in every coordinate-bearing record (known key names); counts what moved in stat"""
-    if depth > 16 or not dx:
-        return
-    st = stat if stat is not None else {}
-    if isinstance(o, dict):
-        for k, v in o.items():
-            if k in NO_SHIFT_KEYS:
-                continue
-            if k == "relay_sites" and isinstance(v, dict):
-                for kk, p in v.items():
-                    if numlist(p, (2,)):
-                        v[kk] = [r6(p[0] + dx), p[1]]
-                        st["relay_sites"] = st.get("relay_sites", 0) + 1
-                continue
-            if k == "consumer_sites_um" and isinstance(v, list):
-                for row in v:
-                    if isinstance(row, list) and len(row) == 3 and isnum(row[1]):
-                        row[1] = r6(row[1] + dx)
-                        st[k] = st.get(k, 0) + 1
-                continue
-            if k == "bit_sites_um" and isinstance(v, list):
-                for stn in v:
-                    for q in stn:
-                        q[0] = r6(q[0] + dx)
-                        st[k] = st.get(k, 0) + 1
-                continue
-            if k == "reach_fix_sinks" and isinstance(v, list):
-                for q in v:
-                    if numlist(q, (3,)):
-                        q[0] = r6(q[0] + dx)
-                        st[k] = st.get(k, 0) + 1
-                continue
-            if numlist(v, (2,)) and k in POINT_KEYS:
-                o[k] = [r6(v[0] + dx), v[1]]
-                st[k] = st.get(k, 0) + 1
-            elif numlist(v, (4,)) and k in RECT_KEYS:
-                o[k] = [r6(v[0] + dx), v[1], r6(v[2] + dx), v[3]]
-                st[k] = st.get(k, 0) + 1
-            elif isinstance(v, list) and k in RECT_KEYS | POINTLIST_KEYS | POINT_KEYS and v and all(isinstance(q, list) and q for q in v):
-                for q in v:
-                    if numlist(q, (2,)) and k not in RECT_KEYS:
-                        q[0] = r6(q[0] + dx)
-                        if len(q) > 2:
-                            pass
-                    elif numlist(q, (4,)):
-                        q[0], q[2] = r6(q[0] + dx), r6(q[2] + dx)
-                    elif isinstance(q, list) and len(q) >= 2 and isnum(q[0]) and isnum(q[1]):    # [x, y, extra...]
-                        q[0] = r6(q[0] + dx)
-                    elif isinstance(q, list):
-                        xshift({k: [q]}, dx, None, depth + 1, st)
-                st[k] = st.get(k, 0) + len(v)
-            else:
-                xshift(v, dx, k, depth + 1, st)
-    elif isinstance(o, list):
-        for v in o:
-            xshift(v, dx, key, depth + 1, st)
 
 
 def column_of(plan, regex):
@@ -268,6 +194,7 @@ def main(argv):
     sys.path.insert(0, str(tools))
     import rigid_refloor as R
     import schema as S
+    import frame_shift as FS
     s = float(os.environ.get("KV_HGSTRIP_W", "129.6"))
     rx = os.environ.get("KV_HGSTRIP_TYPES", r"^kv3_hgi")
     viol, rep = [], {}
@@ -305,13 +232,10 @@ def main(argv):
     for tn in gtypes:
         t = pt[tn]
         w, h = t["outline_um"]
-        st = {}
-        for k in list(t):
-            if k in ("outline_um", "buses", "note", "module", "hard", "face_budget_g2", "face_pins_per_um"):
-                continue
-            xshift(t[k], s, None, 0, st)
-            if isinstance(t[k], (list,)) and k in ("contents", "hard_cores"):
-                pass
+        st = FS.shift_type(t, s, 2 * s)
+        st['density_added_moved'] = len(FS.relegalize_density_added(plan, tn, pin))
+        old_fs = (plan.get(FS.KEY) or {}).get(tn) or [0.0, 0.0]
+        plan.setdefault(FS.KEY, {})[tn] = [r6(old_fs[0] + s), r6(old_fs[1] + 2 * s)]
         # edge registers of the ft slots stay at the faces
         for sl in t.get("ft_slots") or []:
             for j, rg in enumerate(sl.get("regs_um") or []):
@@ -322,13 +246,6 @@ def main(argv):
                 elif abs(ox - w) < 0.5:
                     rg[0] = r6(ox + 2 * s)
                     st["edge_reg_e"] = st.get("edge_reg_e", 0) + 1
-            for fk, wk in (("in_face", "in_window_um"), ("out_face", "out_window_um")):
-                if wk in sl and sl[fk] in "NS":
-                    sl[wk] = [r6(sl[wk][0] + s), r6(sl[wk][1] + s)]
-        for b in t.get("buses", []):
-            if "window_um" in b and b.get("face") in ("N", "S"):
-                b["window_um"] = [r6(b["window_um"][0] + s), r6(b["window_um"][1] + s)]
-        t["outline_um"] = [r6(w + 2 * s), h]
         ins = (plan.get("reset", {}).get("in_sites") or {}).get(tn)
         if isinstance(ins, list) and len(ins) == 2:
             plan["reset"]["in_sites"][tn] = [r6(min(max(ins[0] + s, 0.0), w + 2 * s)), ins[1]]
@@ -348,6 +265,8 @@ def main(argv):
                 st["added_taps_cleared"] = "no s81_hi_corridor"
         tstat[tn] = st
     rep["type_shift_counts"] = tstat
+    rep["intended_drops"] = [f"DROP partition_types.{tn}.*  # x-shifted coordinate records of a grown type (identity keys carry coordinates)" for tn in gtypes]
+    rep["tap_types"] = list(gtypes)
     # ---- partitions
     for n, p in parts.items():
         p["origin_um"] = [r6(p["origin_um"][0] + M.d_origin(p["origin_um"][0])), p["origin_um"][1]]
@@ -384,7 +303,7 @@ def main(argv):
     pg_moved = 0
     for d in plan["die"].get("pg", {}).get("domains", []):
         for holder in (d, d.get("bumps") or {}):
-            if numlist(holder.get("rect_um"), (4,)):
+            if FS.numlist(holder.get("rect_um"), (4,)):
                 a, y0, b, y1 = holder["rect_um"]
                 na, nb = M.g(a), M.g(b, True)
                 if abs((nb - na) - (b - a)) > 1e-4:
@@ -459,8 +378,6 @@ def main(argv):
     if rep["hops_over_final"]:
         viol.append(f"{len(rep['hops_over_final'])} lanes over 405 um after the re-fit")
     Path(pout).write_text(json.dumps(plan, indent=1))
-    rep["intended_drops"] = [f"DROP partition_types.{tn}.*  # x-shifted coordinate records of a grown type (identity keys carry coordinates)" for tn in gtypes]
-    rep["tap_types"] = list(gtypes)
     rep.update(strip_um=s, die_old=[W0, H0], die_new=[newW, H0], grown_x_um=2 * s * len(cols), violations=viol)
     Path(report).write_text(json.dumps(rep, indent=1, default=str))
     print("KV_HGSTRIP", json.dumps({k: v for k, v in rep.items() if k not in ("type_shift_counts", "ft_slots_refit", "hops_over_final")}, default=str)[:3000])

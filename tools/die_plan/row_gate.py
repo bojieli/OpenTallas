@@ -689,8 +689,9 @@ def gate(a):
 
     # 3 NORMALIZE (plan phase)
     t0 = time.time()
-    braw = json.loads((tree / a.base).read_text())
+    braw0 = json.loads((tree / a.base).read_text())
     raw = json.loads(plan.read_text())
+    braw = RN.frame_base(braw0, raw, (tree / a.base).resolve())        # FRAME-SHIFT: tap / relay / drop comparisons in the frame the rows declared
     tap_manifest = getattr(a, "tap_manifest", None)
     tap_types = []
     reach_types = []
@@ -707,7 +708,7 @@ def gate(a):
         if tap_reach_fix.enabled(raw):
             (out / "tap_reach.json").write_text(json.dumps(reach_report, indent=1) + "\n")
             R["tap_reach"] = {"types": reach_types, "report": str(out / "tap_reach.json")}
-        nrep = RN.normalize_plan(braw, raw, str(L), (tree / a.base).resolve(), plan.resolve(), a.skip_normalize)
+        nrep = RN.normalize_plan(braw0, raw, str(L), (tree / a.base).resolve(), plan.resolve(), a.skip_normalize)
         row_types = [tn for tn in row_tap_types(work, len(specs)) if tn not in tap_types]
         if row_types:                            # ports a script row added: the same follow-up as a derive, minus the density check
             with RN.in_tree(L):
@@ -789,7 +790,7 @@ def gate(a):
         done("NOT", f"normalize could not legalise {nfail}")
     R["plan"] = dict(path=str(plan), rel=os.path.relpath(plan, tree), sha256=sha(plan))
     if a.types == "auto":
-        types, R["scope"] = auto_scope(braw, raw)
+        types, R["scope"] = auto_scope(braw0, raw)
     elif a.types == "all":
         types = []
     else:
@@ -798,7 +799,7 @@ def gate(a):
     if a.types == "auto" and not types:
         done("NOT", "the rows changed no bound partition type (nothing to bind; use --types)")
         return finish()
-    bind_types = row_bind_scope(types, braw, raw)
+    bind_types = row_bind_scope(types, braw0, raw)
     cow_whole = getattr(a, "cow", False) and a.types == "all"
     if getattr(a, "cow", False) and not bind_types and not cow_whole:
         done("NOT", "repriced lane transport requires explicit --types all for a whole-die gate")
@@ -949,7 +950,7 @@ def gate(a):
     if a.die == "s81":
         import svc_arrival_check as SAC
         # blocking for svc-touching events only (OWNER slim plan check); ROOT_GO_UNPROVEN is reported, never refuses adoption
-        R["svc_arrival"], refuse = SAC.gate_decision(braw, raw, [] if a.types in ("auto", "all") else a.types.split(","),
+        R["svc_arrival"], refuse = SAC.gate_decision(braw0, raw, [] if a.types in ("auto", "all") else a.types.split(","),
                                                      out / "bind" if "bind" in cr else None, sha(plan))
         if refuse:
             done("NOT", refuse)
