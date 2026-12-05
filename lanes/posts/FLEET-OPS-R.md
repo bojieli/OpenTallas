@@ -2386,3 +2386,4 @@
 - 2026-12-05 12:25 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 193e964c8e2d: exit 6 (see /home/ubuntu/merge-queue/log)
 - 2026-12-05 12:29 PST STATE [OT-TOOLS-SYNC] replay ok after 1 failures: main b969848c4623 passes (earlier failing: b969848c4623)
 - 2026-12-05 12:30 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel1: the automatic cleanup timer has not completed a pass for ever (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel1
+- 2026-12-05 12:30 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc2: the automatic cleanup timer has not completed a pass for ever (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on epyc2
