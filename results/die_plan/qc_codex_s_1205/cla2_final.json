@@ -1,0 +1,112 @@
+{
+  "row": "slw_su_l1__cla2a78701",
+  "clock_period_ps": 833.0,
+  "host": "epyc13",
+  "output_root": "/srv/opentallas-scratch2/claude/CODEX-S/finish1",
+  "extracted_route": {
+    "tag": "routed1",
+    "tt_setup": -37.08,
+    "tt_tns": -185.3,
+    "ff_hold": 11.74,
+    "t": 8449
+  },
+  "post_finish_timing": {
+    "tt": {
+      "golden_sdc": {
+        "setup_ps": -37.08,
+        "hold_ps": 40.72
+      },
+      "boundary_overlay": {
+        "setup_ps": -37.08,
+        "hold_ps": 43.09
+      }
+    },
+    "ff": {
+      "golden_sdc": {
+        "setup_ps": 54.75,
+        "hold_ps": 21.04
+      },
+      "boundary_overlay": {
+        "setup_ps": 54.75,
+        "hold_ps": 11.74
+      }
+    }
+  },
+  "route_record": {
+    "detailedroute__route__drc_errors": 0,
+    "detailedroute__antenna__violating__nets": 0,
+    "eco2__rerouted_nets": 10
+  },
+  "route_record_path": "/srv/opentallas-scratch2/claude/CODEX-S/finish1/run/logs/asap7/dp_slw_su_l1__cla2a78701/base/5_2_route.json",
+  "fresh_6_final_drc": {
+    "count": 850,
+    "rules": {
+      "Metal Spacing": 97,
+      "Corner Spacing": 133,
+      "Lef58EolKeepOut": 495,
+      "Lef58SpacingEndOfLine": 101,
+      "Min Width": 24
+    },
+    "report_sha256": "d3592d6bd8ee3ea1ec718548ef2b48914af9c3bf252244334459f43a73bd8cb0",
+    "seed_count": 850,
+    "new_vs_seed": 0,
+    "removed_vs_seed": 0
+  },
+  "final_artifacts": {
+    "odb": {
+      "bytes": 798000688,
+      "sha256": "59070fbf456d1759aa635c3ba9fecdf6d7fc784609faaf3e2106e65db98767e4"
+    },
+    "def": {
+      "bytes": 440219175,
+      "sha256": "47678592bad40a49b372fcbd1cefa2a1b560448c150c6627bb10c6399e2cdde5"
+    },
+    "sdc": {
+      "bytes": 1916333,
+      "sha256": "635b42abcfd652932c5523b9a7e0a9db68add86de06f9b5d42625091d394e148"
+    },
+    "spef": {
+      "bytes": 421183477,
+      "sha256": "594e014d633de66eb63ba89cc03e71e8269835d43b4dc76d244b3962983cbfb2"
+    },
+    "v": {
+      "bytes": 36367308,
+      "sha256": "aaa49c1f5208d2b3c75d5c3d90a6d910de21f13e58427bf02e3b0e156a11e619"
+    }
+  },
+  "clock_geometry": {
+    "allowed_wire": [],
+    "details": {},
+    "fixed_nets_post": 3239,
+    "inst": [],
+    "missing": [],
+    "mode": "routed",
+    "n_insts_changed": 0,
+    "n_insts_pre": 42816,
+    "n_nets_changed": 0,
+    "n_nets_post": 3252,
+    "n_nets_pre": 3252,
+    "new": [],
+    "pins": [],
+    "post": "/srv/opentallas-scratch2/claude/CODEX-S/finish1/clk_freeze_post.tsv",
+    "post_header": "#CLKDUMP tag final nets 3252 block slw_su_l1__cla2a78701",
+    "pre": "/srv/opentallas-scratch2/claude/CODEX-S/eco1/clk_freeze_pre.tsv",
+    "pre_header": "#CLKDUMP tag pre nets 3252 block slw_su_l1__cla2a78701",
+    "pre_wired": [],
+    "verdict": "PASS",
+    "wire": []
+  },
+  "strict_merged": {
+    "verdict": {
+      "verdict": "ERROR",
+      "problems": [
+        "merged-GDS DRC run rc 1 (see /srv/opentallas-scratch2/claude/CODEX-S/finish1/merged/run.log)"
+      ]
+    },
+    "missing_geometry_lines": [
+      "ERROR: RuntimeError: cells with neither GDS nor allow_empty: ['qfd_qc_su_lane_w_l4>ot_sram_1r1w2c_128x64_m1', 'qfd_qc_su_lane_w_l5>ot_sram_1r1w2c_128x64_m1', 'qfd_qc_su_lane_w_l6>ot_sram_1r1w2c_128x64_m1', 'qfd_qc_su_lane_w_l7>ot_sram_1r1w2c_128x64_m1']"
+    ],
+    "marker_count": null
+  },
+  "equivalence": "PENDING"
+}
