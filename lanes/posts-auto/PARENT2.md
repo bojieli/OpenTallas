@@ -1,0 +1,1 @@
+- 2026-12-05 14:48 PST DONE [PARENT2] ot-run oth-ubuntu-2237644-1796509208 on tolerant-swine: rc=0 after 1709 s, ended 14:48:34, log /srv/opentallas-scratch2/claude/PARENT2/flat2o.otrun.log, cmd: --mem 150 --threads 4 --hosts intel2 --dir /srv/opentallas-scratch2/claude/PARENT2 -- flat2/run_o.sh
