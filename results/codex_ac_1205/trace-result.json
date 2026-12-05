@@ -1,0 +1,11 @@
+{
+  "original_signal_and_port_terminals": 110783,
+  "different_normalized_data_nets": 0,
+  "changed_clock_attachment_after_folding_new_cells": {
+    "lkf_nk_head3_e0_u_kt_gf_in\\[11\\]$_DFF_P_/CLK": [
+      "clknet_leaf_47_clk_t2",
+      "clknet_5_24__leaf_clk_t2"
+    ]
+  },
+  "check": "OpenDB connectivity with declared noninverting buffer/latch/falling-edge capture data arcs folded. Temporal equivalence remains pending."
+}
