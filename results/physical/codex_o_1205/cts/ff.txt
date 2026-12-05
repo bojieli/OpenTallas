@@ -1,0 +1,3 @@
+OT_TIMING_LIBS FF exact_count 15 receipt /out/libraries.json
+CONFIRMED u_ha clk_c0 rise
+CONFIRMED u_hb clk_c1 rise

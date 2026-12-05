@@ -1,0 +1,23 @@
+{
+  "start": "cts",
+  "reused_steps": [
+    "synth",
+    "floorplan",
+    "place"
+  ],
+  "source": {
+    "host": "epyc8",
+    "kit": "/dev/shm/CODEX-O/matched/col_h9_r2__t1__clce45cab5__pvdc7d4221"
+  },
+  "placed_odb_sha256": "56219e2850b603fed3b026cb2f654e6ba61a63a7389745e685f316dfd578b2ab",
+  "half_edge_receipt": {
+    "tt": {
+      "sha256": "d6b954efce90dfc4ffcd427210cffbf90e6a2d61df1c1bd9cc8c347a7a4d1aca",
+      "arcs": 587
+    },
+    "ff": {
+      "sha256": "02d64b87161fe40e1841bb40d26ae8300821e81fc394a0c77c86610fbfa118b0",
+      "arcs": 587
+    }
+  }
+}
