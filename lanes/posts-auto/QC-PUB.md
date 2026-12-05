@@ -1,0 +1,1 @@
+- 2026-12-05 12:39 PST DONE [QC-PUB] ot-run oth-ubuntu-4142347-1796502932 on tolerant-swine: rc=0 after 248 s, ended 12:39:36, log /srv/opentallas-scratch2/claude/QC-PUB/regen2.log, cmd: --mem 40 --threads 4 --disk 20 --hosts intel2 --dir /srv/opentallas-scratch2/claude/QC-PUB/regen2 -- bash run.sh
