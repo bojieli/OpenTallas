@@ -71259,3 +71259,5 @@ Live physical-stage samples. Any DRT iteration markers here are provisional; the
 - v12e saved AP (epyc8): [INFO GRT-9130] OT congestion iteration 14/50: 2D overflow 357066 (H 152476 V 204590) max 17 on 156925 edges, delta -6439.
 - v7e expanded views (epyc9): [INFO DRT-0082]   Complete 60000 groups.
 - v7 FF-only native (epyc10): [INFO DRT-0082]   Complete 70000 groups.
+- 2026-12-05 15:23 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> S81-SERDESRC, COORD; cc FP-CONVERGE-S81] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): S81 rm_bankwrite_1130 PLACE-GP 128h20m epyc9:/srv/opentallas-scratch2/claude/S81-SERDESRC/rm_bankwrite_1130/gen/serdes__t12/vis_review/place-gp-1130-0645PST
+  [redirect] S81-SERDESRC -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
