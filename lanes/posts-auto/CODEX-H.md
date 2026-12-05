@@ -1,0 +1,1 @@
+- 2026-12-05 08:52 PST DONE [CODEX-H] ot-run oth-ubuntu-477986-1796487516 on loved-redfish: rc=0 after 2020 s, ended 16:52:10, log /srv/opentallas-scratch3/claude/CODEX-H/kit/seed-drc/run.log, cmd: --mem 36 --threads 8 --hosts epyc7 --dir /srv/opentallas-scratch3/claude/CODEX-H/kit/seed-drc -- docker run --rm -u 1000:1000 -v /srv/openta
