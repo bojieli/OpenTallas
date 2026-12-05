@@ -1,0 +1,2 @@
+- 2026-12-05T08:18:56-08:00 CODEX-J investigating the retained kv3_pv_v8e reset predecessor and PV strip gate on epyc10 scratch3. Shared inputs read-only.
+- 2026-12-05 08:22 PST DIED [CODEX-J] ot-run oth-ubuntu-1707515-1796487724 on tolerant-swine: rc=1 after 10 s, ended 08:22:11, log none, cmd: --disk 1 --mem 8 --threads 1 --hosts epyc10 --dir /srv/opentallas-scratch3/claude/CODEX-J -- bash -c set -eo pipefail; python3 -B ring.py no | class=SETUP cause=died after 10 s with no log: the command failed at start (rc 1)
