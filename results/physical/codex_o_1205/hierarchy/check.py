@@ -39,3 +39,12 @@ for corner, mode, data, reset in (
             path = log.split(f"PHYSICAL_SEAM {side} {mode} {path_type}\n")[1]
             assert float(re.search(r"([-\d.]+)\s+slack \(", path)[1]) == margins[index]
 print("PASS: parent placement RC and three routed children, 4247 interface nets")
+
+from collections import Counter
+route = json.loads((root / "flat_control_route.json").read_text())
+assert route["detailedroute__route__drc_errors"] == 0
+raw = (root / "flat_control_final_check.rpt").read_text()
+rules = Counter(re.findall(r"^violation type: (.+)$", raw, re.M))
+assert rules == {"Corner Spacing": 144, "Lef58EolKeepOut": 617, "Lef58SpacingEndOfLine": 118,
+                 "Metal Spacing": 136, "Min Width": 30}
+print("PASS: older flat control router 0 and fresh standalone 1045")
