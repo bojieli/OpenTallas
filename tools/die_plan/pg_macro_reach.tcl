@@ -78,6 +78,11 @@ proc ot_pg_mr_dump {f macros} {
 proc ot_pg_macro_reach {stage {dir /work} {failed_odb ""}} {
   set t0 [clock milliseconds]
   set stop 0
+  # S81-DSDV-REP 12-05: macros whose M5 supply pins are sealed under their own M6 obstruction (xrt1, xrt3, bksel_c, bf_col3_c) get a
+  # same-net M6 jog + M7 via (pg_macro_jog.tcl) before the judge; a kit without the file, or OT_PG_JOG=0, is unchanged.
+  if {$stage eq "floorplan" && [file exists [file join $dir pg_macro_jog.tcl]] && !([info exists ::env(OT_PG_JOG)] && $::env(OT_PG_JOG) eq "0")} {
+    if {[catch {source [file join $dir pg_macro_jog.tcl]; ot_pg_macro_jog} jerr]} { puts "OT_PG_JOG NOT_RUN (report only): $jerr" }
+  }
   if {[catch {
     set macros [ot_pg_mr_macros]
     if {![llength $macros]} {

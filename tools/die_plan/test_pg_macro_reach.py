@@ -181,3 +181,39 @@ def test_tcl_hook_stops_only_on_a_measured_unconnected_pin(tmp_path, case, want_
     r = subprocess.run(["tclsh", str(t)], capture_output=True, text=True)
     assert r.returncode == want_rc and want in r.stdout + r.stderr, r.stdout + r.stderr
     assert ("WROTE" in r.stdout) == (case == "stop")
+
+
+@pytest.mark.skipif(not shutil.which("tclsh"), reason="no tclsh")
+@pytest.mark.parametrize("jog_file,stage,off,want_rc", [(True, "floorplan", False, 0),     # jog runs, macro reaches the grid -> PASS
+                                                       (False, "floorplan", False, 1),    # failing control: no jog file -> the sealed macro STOPs
+                                                       (True, "floorplan", True, 1),      # OT_PG_JOG=0 -> STOP (jog inert)
+                                                       (True, "place", False, 1)])        # jog is a floorplan-stage step only
+def test_jog_runs_before_the_floorplan_judge_and_is_what_connects_a_sealed_macro(tmp_path, jog_file, stage, off, want_rc):
+    """S81-DSDV-REP 12-05: ot_s81sl_xrt1 VDD pins are sealed under the macro's M6 obstruction (no M5->M6 via exists).  The stub jog
+    below stands for pg_macro_jog.tcl's ot_pg_macro_jog: once it ran, the dump shows the pin connected."""
+    shutil.copyfile(HERE / "pg_macro_reach.py", tmp_path / "pg_macro_reach.py")
+    if jog_file:
+        (tmp_path / "pg_macro_jog.tcl").write_text("proc ot_pg_macro_jog {} {\n set ::jogged 1\n puts OT_PG_JOG_RAN\n}\n")
+    unconn = "\n".join(f'puts $f "{x}"' for x in (s.replace("\t", "\\t") for s in grid() + [pin()] + ["END"]))
+    conn = "\n".join(f'puts $f "{x}"' for x in (s.replace("\t", "\\t") for s in grid() + tap() + [pin()] + ["END"]))
+    t = tmp_path / "t.tcl"
+    t.write_text(f"source {HERE / 'pg_macro_reach.tcl'}\nproc ot_pg_mr_macros {{}} {{return u0}}\n"
+                 f"proc ot_pg_mr_dump {{f m}} {{\n if {{[info exists ::jogged]}} {{\n{conn}\n}} else {{\n{unconn}\n}}\n}}\n"
+                 f"proc write_db {{f}} {{}}\nif {{{int(off)}}} {{set ::env(OT_PG_JOG) 0}}\n"
+                 f"ot_pg_macro_reach {stage} {tmp_path} {tmp_path}/failed.odb\n")
+    r = subprocess.run(["tclsh", str(t)], capture_output=True, text=True)
+    out = r.stdout + r.stderr
+    assert r.returncode == want_rc, out
+    assert ("OT_PG_JOG_RAN" in out) == (jog_file and stage == "floorplan" and not off), out
+
+
+def test_pg_macro_jog_ships_in_every_kit_and_the_gate_root_list(tmp_path):
+    import core_flow
+    assert "pg_macro_jog.tcl" in core_flow.PG_MACRO_REACH_FILES and (HERE / "pg_macro_jog.tcl").is_file()
+    kit = tmp_path / "kit"
+    kit.mkdir()
+    core_flow.stage_grt183(kit)
+    assert (kit / "pg_macro_jog.tcl").is_file()
+    sys.path.insert(0, str(HERE.parent / "autopilot"))
+    import kit_resume
+    assert "pg_macro_jog.tcl" in kit_resume.GATE_ROOTS
