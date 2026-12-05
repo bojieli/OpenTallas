@@ -1,0 +1,5 @@
+Imported 39 cells to SAT database.
+Imported 39 cells to SAT database.
+Solving problem with 10398 variables and 25961 clauses..
+SAT proof finished - no model found: SUCCESS!
+ot-run: RAN on epyc8 (unit oth-ubuntu-1043247-1796493261): exit 0
