@@ -1,0 +1,18 @@
+{
+  "master": "ot_s81dv_eng_finish",
+  "source_def_sha256": "b837f2592a62e92bfd181fde11930897fb7b5192d1da667b14e2091fa473cc63",
+  "view_lef_sha256": "b51d28719ccc0ffafa3ccbfef9a8e19e92484feedf8c8d98fcd3bf0419f6b8f3",
+  "signed_records": [
+    "5b2fc402312b007f971f213446b03e9b5d6b80b94b829064df81dec578f71a66"
+  ],
+  "gds_sha256": "31f7df09720828a69cbde3b05b7ceb46876c2ab3320648bacfb426334eff75d1",
+  "gds_bytes": 169224208,
+  "empty_cells": [],
+  "pin_shapes_to_drawing": 694,
+  "local_kits": [
+    "restore",
+    "spread",
+    "btgroup",
+    "legalroute"
+  ]
+}
