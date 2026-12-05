@@ -994,6 +994,9 @@
        }
       }
      }
+    },
+    "abut_connected_ok": {
+     "type": "boolean"
     }
    }
   },
@@ -11905,6 +11908,34 @@
        }
       }
      ]
+    },
+    "intra_extra_stages": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "extra"
+       ],
+       "properties": {
+        "src": {
+         "type": "string"
+        },
+        "port": {
+         "type": "string"
+        },
+        "sink": {
+         "type": "string"
+        },
+        "extra": {
+         "type": "integer",
+         "minimum": 0
+        }
+       }
+      }
+     }
     },
     "relay_mid_re_types": {
      "type": "object",

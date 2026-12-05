@@ -2372,6 +2372,9 @@ _B["relay_mid_re"] = {"type": "string", "minLength": 1}
 _B["r_dly_spread_station_um"] = {"type": "object", "additionalProperties": {"type": "number", "exclusiveMinimum": 0}}   # XTAP-A 11-20 (gen_phys dly_spread_station_um)
 _B["r_r8_core_seat"] = {"anyOf": [{"type": "boolean"}, {"type": "array", "items": {"type": "string", "minLength": 1}}]}   # R8-CORE-SEAT 11-21 (gen_phys r8_core_seat_on): true | [type base names]
 _B["r_hdly_seat"] = {"anyOf": [{"type": "boolean"}, {"type": "array", "items": {"type": "string", "minLength": 1}}]}   # HDLY-SEAT 12-05 (gen_phys hdly_seat_on): true | [type base names]
+# KV-PC-HUB 12-05 (bind.py _intra_extra_stages): extra register stages on matching intra-partition links, {partition type: [rule]}
+_B["intra_extra_stages"] = {"type": "object", "additionalProperties": {"type": "array", "items": {"type": "object", "additionalProperties": False,
+    "required": ["extra"], "properties": {"src": {"type": "string"}, "port": {"type": "string"}, "sink": {"type": "string"}, "extra": {"type": "integer", "minimum": 0}}}}}
 _B["relay_mid_re_types"] = {"type": "object", "additionalProperties": {"type": "string", "minLength": 1}}
 # GRT-ITERS-PLAN 11-22 (gen_phys _grt_cong_iters): GRT congestion iterations per round from the plan (GEN env OT_GRT_CONG_ITERS still wins)
 _B["grt_cong_iters"] = {"type": "integer", "minimum": 0, "maximum": 200}
@@ -2690,6 +2693,7 @@ SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["i
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["internal_stations"]["items"]["properties"]["channel_um"] = {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"}}
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["internal_stations"]["items"]["properties"]["core_bits"] = {"type": "array", "items": {"type": "integer", "minimum": 0}, "minItems": 1}
 SCHEMA["properties"]["die"]["properties"]["channels"]["items"]["properties"]["clock_channel"] = {"type":"boolean"}
+SCHEMA["properties"]["die"]["properties"]["abut_connected_ok"] = {"type": "boolean"}   # abut_g0.plan_pairs: connected abutting macro pairs are accepted
 # DIE-QC-97 11-09 (KW-FIX-43 ALERT 11:02): param_class_split.py (__pv clones) records the base type and the logic
 # parameter values each clone binds; provenance only, gen ignores them.
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["param_base_type"] = {"type": "string", "minLength": 1}
