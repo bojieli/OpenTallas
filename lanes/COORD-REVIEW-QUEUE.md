@@ -67882,3 +67882,4 @@ The v7 detailed router's intermediate report had 7,426 M2 markers in adjacent 50
 | cbx_q10__cl89936551_h | 5_1_grt | pending | pending | running |
 | cbn_q00__cldbcda913 ORIGINAL (NETAPPLY kit, what TYPE-STATUS points at) | 5_1_grt 2995dce2d315 and 3_place 96229f5cfdb2 | 5/9, 160/2772: 4x qfd_tile_nk_a0c UNPOWERED | 5/9, 160/2756 | running (orig 5_1_grt) |
 | cbn_q00__cldbcda913 CODEX-D repaired | 3_place c0eb13b30db2 | 9/9, 1224/1224 | 9/9, 1224/1224 | running |
+- 2026-12-05 09:30 PST DIED [CODEX-P] ot-run oth-ubuntu-2769677-1796490179 on civil-redfish: rc=143 after 1662 s, ended 17:30:37, log none, cmd: --hosts epyc10 --mem 48 --threads 4 --disk 2 --dir /dev/shm/CODEX-P -- env OT_PLAN_ROOT=/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lo | class=CANCEL cause=SIGTERM (rc 143): cancelled or unit stopped
