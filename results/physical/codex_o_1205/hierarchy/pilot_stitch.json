@@ -1,0 +1,21 @@
+{
+ "modules": {
+  "dsfd_bf_front_roots": {
+   "core_nets": 97038,
+   "port_nets": 3272,
+   "c_scale": 1.0,
+   "r_scale": 1.0,
+   "port_nets_kept_in_core": 0
+  },
+  "ot_s81_bfwing__t1": {
+   "core_nets": 2126,
+   "port_nets": 844,
+   "c_scale": 1.0,
+   "r_scale": 1.0,
+   "port_nets_kept_in_core": 0
+  }
+ },
+ "nets": 4247,
+ "skipped_multi_top": [],
+ "merged_die_nets": 4247
+}

@@ -17,8 +17,14 @@ parent,=kit.glob("run/results/asap7/*/base")
 front=root/"front_extracted"
 wing=Path(Path("paths").read_text().splitlines()[1])
 wbase,=wing.glob("run/results/asap7/*/base")
-top=D.module_of(parent/"6_final.v")
-nl=D.read_verilog(parent/"6_final.v")[top]
+pv=parent/"6_final.v"
+pspf=parent/"6_final.spef"
+if len(sys.argv)>3:
+    parent=Path(sys.argv[3]).resolve()
+    pv=parent/"placed.v"
+    pspf=parent/"placed.spef"
+top=D.module_of(pv)
+nl=D.read_verilog(pv)[top]
 expanded={}
 for m,i,_ in nl.insts:
     if m not in ("dsfd_bf_front_roots",wing.name):continue
@@ -30,13 +36,14 @@ assert len(expanded)==(1 if name=="hier_old" else 3),expanded
 print("EXPANDED",expanded,flush=True)
 dirs={v["module"]:D.port_dirs(Path(v["base"])/"6_final.v") for v in expanded.values()}
 ps={i:str(Path(v["base"])/"6_final.spef") for i,v in expanded.items()}
-seams,cores,pcore,stats=D.write_stitch(nl,dirs,ps,out/"stitch",die_spef=parent/"6_final.spef")
+seams,cores,pcore,stats=D.write_stitch(nl,dirs,ps,out/"stitch",die_spef=pspf)
 assert seams and stats["merged_die_nets"]>1550,stats
 (out/"stitch.json").write_text(json.dumps(stats,indent=1))
 st=dict(core=cores,parent=pcore,seams=str(seams))
 for c in ("ff","tt"):
     tpl=(root/"parent_template"/c/"session.tcl").read_text()
     session=ph.make_session(c.upper(),parent,top,expanded,st,"/work/constraint.sdc","dummy","dummy",{},out).split("read_sdc {")[0]
+    session=session.replace(str(parent/"6_final.v"),str(pv))
     session+="\n"+"\n".join(line for line in tpl.splitlines() if line.startswith(("proc so {","proc so_ps {")))+"\n"
     session+=tpl[tpl.index("read_sdc /sdc/golden.sdc"):tpl.index("so_timing STD\n")+len("so_timing STD\n")].replace("/sdc/golden.sdc","/work/constraint.sdc").replace("/sdc/core_taps_ff.sdc","/work/core_taps_ff.sdc")
     session+=r"""
@@ -59,8 +66,13 @@ foreach side {e w} {
    report_checks -to $reset -path_delay $mode -format full_clock_expanded -digits 3
  }
 }
+foreach d {min max} {
+ puts "WHOLE_COLUMN $d"
+ report_checks -path_delay $d -format full_clock_expanded -digits 3
+}
 puts HIERARCHY_COMPLETE
 """
+    if len(sys.argv)>3:session=session.replace("so PARASITICS spef","so PARASITICS parent_placement_child_extracted")
     script=out/(c+".tcl");script.write_text(session)
     mounts={str(out):str(out),str(kit):"/work",str(parent):str(parent),str(kit/"nomcap"):"/nomcap"}
     for v in expanded.values(): mounts[v["base"]]=v["base"]

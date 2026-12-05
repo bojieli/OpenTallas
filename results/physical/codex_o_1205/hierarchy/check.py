@@ -22,3 +22,20 @@ for corner in ("ff","tt"):
         log=(root/f"pilot_internal_{corner}_{side}.log").read_text().split("INTERNAL "+mode+"\n")[1]
         assert float(re.search(r"([-\d.]+)\s+slack \(",log)[1])==v
 print("PASS: physical sender/control and armC internal paths using parent placement-RC clock arrivals")
+
+pilot = json.loads((root / "pilot_stitch.json").read_text())
+assert pilot["nets"] == pilot["merged_die_nets"] == 4247
+assert not pilot["skipped_multi_top"]
+for corner, mode, data, reset in (
+    ("ff", "min", (11.270, 23.491), (120.963, 144.137)),
+    ("tt", "max", (342.077, 319.562), (338.397, 329.667)),
+):
+    log = (root / f"pilot_hier_{corner}.log").read_text()
+    assert "HIERARCHY_COMPLETE" in log
+    assert "SO PARASITICS parent_placement_child_extracted" in log
+    assert f"SO STD_NVIOL_{mode.upper()} 0" in log
+    for index, side in enumerate("ew"):
+        for path_type, margins in (("DATA", data), ("RESET", reset)):
+            path = log.split(f"PHYSICAL_SEAM {side} {mode} {path_type}\n")[1]
+            assert float(re.search(r"([-\d.]+)\s+slack \(", path)[1]) == margins[index]
+print("PASS: parent placement RC and three routed children, 4247 interface nets")
