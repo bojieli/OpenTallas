@@ -27,6 +27,7 @@ if {![llength [info commands ot_cf_wire_transition]]} {
 }
 uplevel #0 {
 set tb_blk [ord::get_db_block]
+set tb_taken 0   ;# chains refused by tb_name_taken (TAPBAL-NULL)
 # QC-A0 10-24: tap port family OT_TAP_PORT (default clk) and its SDC clock OT_TAP_CLOCK (default the port name)
 set tb_port [expr {[info exists ::env(OT_TAP_PORT)] ? $::env(OT_TAP_PORT) : "clk"}]
 set tb_clock [expr {[info exists ::env(OT_TAP_CLOCK)] ? $::env(OT_TAP_CLOCK) : $tb_port}]
@@ -257,9 +258,32 @@ proc tb_line {tag m} {
   dict for {n v} $m { append line " $n=[format %.0f [lindex $v 0]]([format %.0f [lindex $v 1]]-[format %.0f [lindex $v 2]],[lindex $v 3])" }
   return $line
 }
+# TAPBAL-NULL 12-05 (C-TAPBAL-GRT-NULL): odb::dbNet_create / dbInst_create return the string NULL when the name exists
+# already, and the next method call on it dies as 'invalid command name "NULL"' with no tap named (S81 col rows
+# pv5b02e93b / pv4bd36c74 / pv8c197f8e / pvc25aad1b: the GRT pre-pass re-run on a 4_cts.odb it had already balanced).
+# tb_name_taken: 1, and a line naming the tap / core pin and the object, when any name of an nb-stage chain <tag> exists;
+# the caller then leaves that tap / pin connected as it is (nothing is edited before the check).
+proc tb_name_taken {what tag nb} {
+  global tb_blk
+  set want [list findNet net "${tag}_tree"]
+  for {set b 0} {$b < $nb} {incr b} {
+    lappend want findInst instance "${tag}_d$b"
+    if {$b < $nb - 1} { lappend want findNet net "${tag}_n$b" }
+  }
+  foreach {find kind name} $want {
+    if {[$tb_blk $find $name] ne "NULL"} {
+      incr ::tb_taken
+      puts "OT_TAP_NAME_TAKEN $what: $kind $name already exists in the database (this chain was built by an earlier run of the pass on this ODB); $nb-stage chain NOT added, connections unchanged"
+      return 1
+    }
+  }
+  return 0
+}
+proc tb_pin_name {it} { return "[[$it getInst] getName]/[[$it getMTerm] getName]" }
 # chain of nb delay cells from net src (placed from x y) to a new net that takes over iterm it
 proc tb_hang {it src nb tag x y} {
   global tb_blk tb_master
+  if {[tb_name_taken "core pin [tb_pin_name $it]" $tag $nb]} { return 0 }
   set tree [odb::dbNet_create $tb_blk "${tag}_tree"]
   $tree setSigType CLOCK
   $it disconnect
@@ -379,6 +403,7 @@ proc tb_core_path {sx sy px py nseg} {
 # points (repeaters), the rest at (x,y) next to the pin
 proc tb_hang_path {it src nb tag pts x y} {
   global tb_blk tb_master
+  if {[tb_name_taken "core pin [tb_pin_name $it]" $tag $nb]} { return 0 }
   set tree [odb::dbNet_create $tb_blk "${tag}_tree"]
   $tree setSigType CLOCK
   $it disconnect
@@ -598,6 +623,7 @@ proc tb_tap_pass {it} {
       if {[dict get $tb_ncap $n] < 1} continue
       set nb [expr {min($nb, [dict get $tb_ncap $n])}]
     }
+    if {[tb_name_taken "tap $n pass $it" "${n}_tb${tb_tag}${it}" $nb]} continue
     if {$tb_conv} { dict set tb_prev $n [list [lindex $v 0] $nb] }
     set bt [lindex $v 4]
     set root [$bt getNet]
@@ -796,6 +822,7 @@ if {[llength $tb_cores]} {
   puts "OT_TAP_CORE [llength $tb_cores] core clock pins, $cw outside target +/- [format %.0f $tb_win] ps"
 }
 if {$tb_undone} { puts "OT_TAP_BOUND $tb_undone chain(s) removed over the tree bound [format %.0f [expr {$::tb_bnd + $tb_win}]] ps" }
+if {$tb_taken} { puts "OT_TAP_NAME_TAKEN total: $tb_taken chain(s) not added (names already in the database)" }
 puts "OT_TAP_BALANCE done: $tb_added delay cells; tap mean insertion [format %.0f $lo]..[format %.0f $hi] ps (spread [format %.0f [expr {$hi - $lo}]], target [format %.0f $tgt]); empty taps [llength $tb_empty] $tb_empty"
 if {[llength $fail]} {
   # insertion ~ grows with the tree span; shrink the pitch by the overshoot ratio

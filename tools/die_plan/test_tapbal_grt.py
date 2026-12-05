@@ -31,7 +31,7 @@ def test_default_off_env_and_plan_on(monkeypatch):
 
 def test_run_kit_runs_prepass_after_cts_before_hold_gate_and_ff_grt():
     rk = gen_phys.RUN_KIT
-    i_cts = rk.index("\\$M cts SKIP_CTS_REPAIR_TIMING=1")
+    i_cts = rk.index("\\$M cts SKIP_CTS_REPAIR_TIMING=")
     i_pre = rk.index("RUN_SCRIPT=/work/tapbal_grt.tcl")
     i_hg = rk.index("/work/hold_gate.tcl")
     i_grt = rk.index("OT_VCLK_CORNER=ff \\$MF grt")  # macro_ff_repair.mk form (MF = M [+ DESIGN_CONFIG])
@@ -71,7 +71,9 @@ def test_gate_and_pad_share_one_pinreg_measure():
     s = (HERE / "pinreg_pad.tcl").read_text()
     for x in (g, s):
         assert "pinreg_measure.tcl" in x and "ot_pinreg_set" in x and "ot_pinreg_arr" in x
-        assert "all_registers -clock_pins" not in x and "get_fanout -from" not in x
+        assert "get_fanout -from" not in x
+    # the gate has its own reg-to-reg hold query over all registers (not the pin-register set); the pad has none
+    assert "all_registers -clock_pins" not in s
     with tempfile.TemporaryDirectory() as d:
         kd = gen_phys.write_type_kit(_plan(), "src", d, [], hold_ff_margin=gen_phys.HOLD_FF_MARGIN_DEFAULT)
         assert (kd / "pinreg_measure.tcl").is_file()

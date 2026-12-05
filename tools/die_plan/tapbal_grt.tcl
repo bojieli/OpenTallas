@@ -13,6 +13,28 @@
 source $::env(SCRIPTS_DIR)/load.tcl
 load_design 4_cts.odb 4_cts.sdc
 set tg_dir [file dirname [file normalize [info script]]]
+# TAPBAL-RERUN 12-05 (C-TAPBAL-GRT-NULL): this pass rewrites 4_cts.odb in place and is not re-entrant.  A restarted or
+# resumed kit whose 'make cts' is up to date (attempt killed in GRT after the pass: pv5b02e93b, pv4bd36c74; private
+# resume after an out-of-window pregrt hold repair: pv8c197f8e, pvc25aad1b) runs it again on its own output: new tap
+# cells land on top of the hold repair and the first re-hung core pin collides by name.  A database that carries the
+# pass (block property, or for older databases one of its tag-p chain nets / pin-register pad nets) is left unchanged.
+# OT_TAP_GRT_PRE_RERUN=1 runs the pass anyway (chains whose names exist are skipped, OT_TAP_NAME_TAKEN).
+proc tg_applied {blk} {
+  if {[odb::dbBoolProperty_find $blk OT_TAP_GRT_PRE] ne "NULL"} { return "block property OT_TAP_GRT_PRE" }
+  foreach n [$blk getNets] {
+    set nm [$n getName]
+    if {[regexp {(_tbp[0-9]+|_c[bce]p[0-9]+)_(tree|n[0-9]+)$|^ot_prp_n[0-9]+$} $nm]} { return "net $nm" }
+  }
+  return ""
+}
+set tg_prev [tg_applied [ord::get_db_block]]
+if {$tg_prev ne ""} {
+  if {![info exists ::env(OT_TAP_GRT_PRE_RERUN)] || $::env(OT_TAP_GRT_PRE_RERUN) ne "1"} {
+    puts "OT_TAP_GRT_PRE SKIP: 4_cts.odb already carries the GRT pre-pass ($tg_prev); database left unchanged (OT_TAP_GRT_PRE_RERUN=1 forces a re-run)"
+    exit 0   ;# not return: openroad runs this file where a top-level return is an error
+  }
+  puts "OT_TAP_GRT_PRE RERUN forced on a database that carries the pass ($tg_prev)"
+}
 set_propagated_clock [all_clocks]
 set tg_it [expr {[info exists ::env(OT_TAP_GRT_PRE_ITERS)] ? $::env(OT_TAP_GRT_PRE_ITERS) : 30}]
 set tg_args [list -congestion_iterations $tg_it -allow_congestion]
@@ -60,5 +82,6 @@ if {$::tb_added > 0 || $::stb::added > 0} {
 }
 check_placement
 file copy -force $::env(RESULTS_DIR)/4_cts.odb $::env(RESULTS_DIR)/4_cts_plc.odb
+if {[odb::dbBoolProperty_find [ord::get_db_block] OT_TAP_GRT_PRE] eq "NULL"} { odb::dbBoolProperty_create [ord::get_db_block] OT_TAP_GRT_PRE 1 }
 write_db $::env(RESULTS_DIR)/4_cts.odb
 puts "OT_TAP_GRT_PRE done: 4_cts.odb rewritten (placement-balanced copy 4_cts_plc.odb)"
