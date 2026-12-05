@@ -1,1 +1,2 @@
 - 2026-12-05 09:16 PST DONE [DSDV] ot-push-main otpush-loved-redfish-3067982 on loved-redfish: rc=0 after 40 s, ended 17:16:07, log none, cmd: ot-push-main 
+- 2026-12-05 11:50 PST DONE [DSDV] ot-run oth-ubuntu-1875458-1796499892 on tolerant-swine: rc=0 after 341 s, ended 11:50:16, log /srv/opentallas-scratch2/claude/hub-coord/lanes/handoff/DSDV/specs/c1x_t9_rdq/kit_rtl.live.log, cmd: --mem 16 --threads 2 --dir /srv/opentallas-scratch2/claude/DSDV/d1/kit --hosts epyc7 --stage /srv/opentallas-scratch2/claude/DSDV/d1/tree_rd
