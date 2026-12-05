@@ -1,0 +1,30 @@
+{
+  "corner": "TT",
+  "period_ps": 833,
+  "rc": "placement on jogged 4_cts.odb",
+  "slack_ps": -198.341,
+  "stages": 19,
+  "start": "u_bound.u_u_s_2S_u_lp_u_xg.u_s.g_bank[2].g_mac[3].u_mem/rd_out[211]",
+  "end": "u_bound.u_u_s_2S_u_lp_u_xg.u_s.bt_d[979]$_DFF_P_/D",
+  "data_wire_ps": 197.057,
+  "data_cell_ps": 348.122,
+  "pins": {
+    "launch": {
+      "instance": "u_bound.u_u_s_2S_u_lp_u_xg.u_s.g_bank\\[2\\].g_mac\\[3\\].u_mem",
+      "pin": "rd_out[211]",
+      "xy_um": [
+        898.572,
+        211.992
+      ]
+    },
+    "capture": {
+      "instance": "u_bound.u_u_s_2S_u_lp_u_xg.u_s.bt_d\\[979\\]$_DFF_P_",
+      "pin": "D",
+      "xy_um": [
+        433.008,
+        605.745
+      ]
+    }
+  },
+  "manhattan_pin_distance_um": 859.317
+}

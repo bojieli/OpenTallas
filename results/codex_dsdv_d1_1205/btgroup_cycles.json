@@ -214,5 +214,6 @@
     "bt_output_bits": 1024,
     "interval_cycles": 1,
     "token_latency_delta_cycles": 0
-  }
+  },
+  "default_control": "All 21 per-case summaries match the default XS4 control, including 10 L0 and 14 L2 post-fault discrepancies against the older streamer reference under injection 7."
 }
