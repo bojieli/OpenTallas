@@ -1,0 +1,12 @@
+96e2ea295e2b2685ff4138a4d13f5beb48325096817f5d1af550919018559479  seed.odb
+cd04abea8c8045d53f30c2a840fc7abdf102ea778d71b27d0bf399778975f886  legal.odb
+[INFO RSZ-0051] Resized 1105 instances: 462 up, 8 up match, 0 down, 635 VT
+[INFO RSZ-0043] Swapped pins on 25 instances.
+OPT_WNS -34.302477662182554
+LEGAL WNS -34.3906016151143
+ot-run: RAN on epyc9 (unit oth-ubuntu-333915-1796492782): exit 0
+OT_RC_WIRE_CAL overlay /work/rc_wire_cal.tcl
+OT_POSTPLACE_RECOVERY wns 133.47 start=u_bound.u_hsl1.host_rn$_DFF_P_ end=u_bound.u_hsl1.u_slice.u_station.cq[17]$_DFF_PN0_ (reset recovery, reported only; not in the setup stop)
+OT_TT_SETUP_REPAIR measure TT setup wns -34.39 tns -507.99
+OT_POSTPLACE_WORST start=i_kvpc_Q_N_o_next[299] end=u_bound.u_cland_i_kvpc_Q_N_o_next/u_ring.dch[4].sd_c[107]$_DFFE_NP_ hop_um=192.3 path_um=432.9 span_um=432.3 stages=8
+ot-run: RAN on epyc9 (unit oth-ubuntu-850498-1796493869): exit 0

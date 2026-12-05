@@ -1,0 +1,19 @@
+{
+  "decision": {
+    "start": "cts",
+    "reuse": [
+      "synth",
+      "floorplan",
+      "place"
+    ],
+    "why": "The sole flow change replaces the pre_cts reset replication hook after the saved placement boundary. The reserve post-place ODB was checked for legality and remeasured in native TT.",
+    "changed": [
+      "pre_cts.tcl"
+    ]
+  },
+  "source": {
+    "host": "epyc9",
+    "kit": "/dev/shm/CODEX-G3/reserve_source",
+    "same_host": true
+  }
+}
