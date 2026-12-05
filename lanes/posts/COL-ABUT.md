@@ -1,0 +1,1 @@
+- 2026-12-05 08:22 PST DIED [COL-ABUT] ot-run oth-ubuntu-2321209-1796487754 on renewed-glider: rc=4 after 5 s, ended 16:22:36, log none, cmd: --mem 8 --threads 8 --hosts epyc9 --dir /srv/opentallas-scratch2/claude/COL-ABUT/wt --disk 2 -- python3 -m pytest -q -p no:cacheprovider too | class=NO-PATTERN cause=rc 4 after 5 s, no log
