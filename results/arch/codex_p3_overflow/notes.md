@@ -1,0 +1,9 @@
+# S81 p3 GRT at 833 ps
+
+The archived north-edge station corridor accounts for 6,168 of 6,250 excess tracks on pvcd8810ba at round 15. Vertical edges contribute 5,169 across the block. In the same round, pv1489a898 had 33 total and 11 in the north band. Its final signal-route table reports zero on every layer, 176,601,150 derated resources and demand 25,753,247. The failed row had 84 macros and the same M2–M8 range and nominal M2/M3 derates as the control. In the bin at x=650–700 µm, y≥1250 µm the failed row had 1,677 overflow and the control had 10. The failing map repeatedly identifies the 1,104-bit FT0 and 1,167-bit internal frame station chains. Source incidences count a hierarchy once per marker and overlap across hierarchies.
+
+The 6,250 in the cancellation ledger identifies the watchdog observation at round 15. Cancellation returned rc=2 for that call. The same archived log advanced to iteration 39, with saved maps measuring 5,918, 5,631, 4,247 and 4,070 at rounds 20, 25, 30 and 35. The row was still congested at the last saved map. Some other rows' archived map attempts differ from the census attempt. Each map record preserves its full path and report digest. Blank spatial evidence for pv110cabb8 and pv625eef47 cannot establish an identical distribution there.
+
+The map uses lower-left marker coordinates, 50 µm bins and summed reported edge overflow. East/north boundaries clip bins. The figure shows y≥900 µm. All bins including those outside the crop are retained in the JSONL. Run python3 plot_maps.py to regenerate and check the plotted totals.
+
+The experimental pv110cabb8 route starts from its own post-CTS ODB with its own macro abstracts, PDN, clock and SDC. It uses M2=0.40 and sets the discretionary GRT reservations for M3/M5/M7 to zero. Physical blockages and the M2–M8 bounds remain active. GRT success requires the complete routing table and detailed route requires the routed ODB and router metrics.
