@@ -1,0 +1,32 @@
+{
+  "qfd_dv_s8x_btab.lef": {
+    "regenerated": "c89c6cde6416ef42c030e270af8baf54a47599c64f39850b7d6440a9e665b668",
+    "original_wave": "c89c6cde6416ef42c030e270af8baf54a47599c64f39850b7d6440a9e665b668",
+    "equal": true
+  },
+  "qfd_dv_s8x_btab_ff.lib": {
+    "regenerated": "73ad9b6bf746aa34da817620248eef5c17bb6ca77e93c5c22bdba97c7a756fe9",
+    "original_wave": "4d62309b3c37e70cbb8e3a85dc03305f13835a537887e26ddc86c6f03f0258be",
+    "equal": false
+  },
+  "qfd_dv_s8x_btab_tt.lib": {
+    "regenerated": "9ebc3ff89b636d747fe8b3a4d5e98f3be35b0528761f64a277cd65d6a9aa6e49",
+    "original_wave": "2a4562b55e53735cdf7e4d06a4af6a98fd4ee6ed1c46374bbe88db2a6ec38dc5",
+    "equal": false
+  },
+  "qfd_dv_s8x_prog.lef": {
+    "regenerated": "bc740a3a105e43fb29e17edeaad5c44365ddd4c7e1dbd49db2ceccfa3c8348f1",
+    "original_wave": "bc740a3a105e43fb29e17edeaad5c44365ddd4c7e1dbd49db2ceccfa3c8348f1",
+    "equal": true
+  },
+  "qfd_dv_s8x_prog_ff.lib": {
+    "regenerated": "6648d4b63dd6e19c0993d0d3f05a2bdb7df434b629b63ebacc9ac9b5a982ff7f",
+    "original_wave": "99544290c1d6a282054d5cd7abcf72d70d52982564934c072a88b633335c8070",
+    "equal": false
+  },
+  "qfd_dv_s8x_prog_tt.lib": {
+    "regenerated": "52f60dd490acefb52eb4edb005d5199b505438e81c3e222e731f6652eb51e109",
+    "original_wave": "56ab946da0da9778e4a2d414be9e6be32ca7e414aa035931ee3e74d07a6a14ac",
+    "equal": false
+  }
+}

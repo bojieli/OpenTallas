@@ -1,0 +1,16 @@
+{
+  "parent": "sle_su_c",
+  "plan_sha256": "325d7d59af02bb2f9f60991ee8a7bf962227da5ecade35bcac928f2e588cf4fb",
+  "children": {
+    "qfd_dv_s8x_prog": {
+      "plan_pins": 1393,
+      "check_routed": "ok",
+      "signed_record": "source/qfd_dv_s8x_prog/signoff.json"
+    },
+    "qfd_dv_s8x_btab": {
+      "plan_pins": 1318,
+      "check_routed": "ok",
+      "signed_record": "source/qfd_dv_s8x_btab/signoff.json"
+    }
+  }
+}

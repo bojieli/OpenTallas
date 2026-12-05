@@ -1,0 +1,51 @@
+[
+  {
+    "op": "test",
+    "path": "/dies/qwen_compute/event",
+    "value": "qwen_compute_qc_r002p_1204"
+  },
+  {
+    "op": "test",
+    "path": "/dies/qwen_compute/prov_view_sources/qfd_dv_s8x_btab",
+    "value": [
+      {
+        "host": "intel2",
+        "dir": "/srv/opentallas-scratch2/claude/qct13/views/qfd_dv_s8x_btab",
+        "job": "COUNTED qfd_dv_s8x_btab dq92 resign_ed QC-TYPES-13 export_view"
+      }
+    ]
+  },
+  {
+    "op": "replace",
+    "path": "/dies/qwen_compute/prov_view_sources/qfd_dv_s8x_btab",
+    "value": [
+      {
+        "host": "epyc8",
+        "dir": "/srv/opentallas-scratch2/claude/CODEX-AK/providers/qfd_dv_s8x_btab",
+        "job": "COUNTED qfd_dv_s8x_btab dq92 resign_ed CODEX-AK signed-source LEF + original wave Liberty"
+      }
+    ]
+  },
+  {
+    "op": "test",
+    "path": "/dies/qwen_compute/prov_view_sources/qfd_dv_s8x_prog",
+    "value": [
+      {
+        "host": "intel2",
+        "dir": "/srv/opentallas-scratch2/claude/qct13/views/qfd_dv_s8x_prog",
+        "job": "COUNTED qfd_dv_s8x_prog dq92 resign_ed QC-TYPES-13 export_view"
+      }
+    ]
+  },
+  {
+    "op": "replace",
+    "path": "/dies/qwen_compute/prov_view_sources/qfd_dv_s8x_prog",
+    "value": [
+      {
+        "host": "epyc8",
+        "dir": "/srv/opentallas-scratch2/claude/CODEX-AK/providers/qfd_dv_s8x_prog",
+        "job": "COUNTED qfd_dv_s8x_prog dq92 resign_ed CODEX-AK signed-source LEF + original wave Liberty"
+      }
+    ]
+  }
+]

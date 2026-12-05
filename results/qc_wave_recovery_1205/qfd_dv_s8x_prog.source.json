@@ -1,0 +1,16 @@
+{
+  "module": "qfd_dv_s8x_prog",
+  "record": "1756e1285b37167c54c5de4a004a6d406441d76ec5f3c0c456421eb159dbafda",
+  "verified_pins": 1393,
+  "outline_nm": [
+    259200,
+    354240
+  ],
+  "hashes": {
+    "6_final.odb": "66fba74578449eb3eb3fe47f5270ab18a4664b99ce5f4fa760977144dc0a5527",
+    "6_final.spef": "447fe38e6da17ce5360292eab57c4526b275750587dfb9871454a9043d816679",
+    "6_final.sdc": "8f628573a3a976cc8e4d41816609cc93de720cf17e92654221679775072289f4",
+    "ot_sram_1r1w_256x256_m2_r2c2_tt.lib": "c725d57f52609ac9bcd2f3557fac1d8bb617659329744ac037879f52281cbb00",
+    "ot_sram_1r1w_256x256_m2_r2c2_ff.lib": "a3a974f3e507422e63fb2ed36b88815b3eb21b0715d43c8fcce18aad0b40f7a9"
+  }
+}
