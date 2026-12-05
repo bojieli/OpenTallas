@@ -1,0 +1,75 @@
+{
+ "schema": "opentallas.merged_drc_record.v1",
+ "odb": "/srv/opentallas-scratch2/claude/QC-NLCORE/eco5c/kit/run/results/asap7/kq_qfd_tile_nl_a0c_vB2/base/6_final.odb",
+ "odb_sha256": "a320c306540e4965aed4b96513c47a3defa1c125646959094a79494ac0a8403c",
+ "design": "qfd_tile_nl_a0c",
+ "macros": {
+  "ot_qwen_tile_romleaf": 10,
+  "ot_qwen_tile_lsl_rawfault_m3": 8
+ },
+ "static": {
+  "ot_qwen_tile_lsl_rawfault_m3": {
+   "view": "4859b83b3381",
+   "view_geom": null,
+   "view_lib_sha256": {},
+   "view_src_odb_sha256": null,
+   "core_odb_sha256": "eab70b0b790f969e107958b218b0b3411b1387dd81b42d2151061aa002056ae4",
+   "exact": "unknown",
+   "exact_why": "view_sources.py is not beside this tool",
+   "core": "ot_qwen_tile_lsl_rawfault_m3__eab70b0b",
+   "pg_ports": {
+    "ports": 50,
+    "false": 0,
+    "area_um2": 0.0,
+    "by_layer": {},
+    "examples": [],
+    "extra_pin_metal": 0
+   }
+  },
+  "ot_qwen_tile_romleaf": {
+   "view": "292d0e632260",
+   "view_geom": null,
+   "view_lib_sha256": {},
+   "view_src_odb_sha256": null,
+   "core_odb_sha256": "2c0516b0b7f2290708fdee3e0cdf91f0ae446c013ecdfa5f54d9ce55d5aaffec",
+   "exact": "unknown",
+   "exact_why": "view_sources.py is not beside this tool",
+   "core": "ot_qwen_tile_romleaf__2c0516b0",
+   "pg_ports": {
+    "ports": 76,
+    "false": 0,
+    "area_um2": 0.0,
+    "by_layer": {},
+    "examples": [],
+    "extra_pin_metal": 0
+   }
+  }
+ },
+ "missing_cores": {},
+ "exact": "unknown",
+ "mgd": {
+  "verdict": "PASS",
+  "problems": [],
+  "new_hardcore": 0,
+  "gating_categories": {},
+  "new_parent": 0,
+  "new_unchecked": 0,
+  "parent_def_sha256": "af83fd293afff601a1e74b335273f6cb52210f2f2d197b0ffb012cfdfa63d892",
+  "core_sha256": {
+   "ot_qwen_tile_lsl_rawfault_m3": "f821ee10038a4e5a92822065bbaedb48185d598f82f94d3421d4c0114feb1bc8",
+   "ot_qwen_tile_romleaf": "684937f2264fd68d3c91a80e83107d101b1ba7babb5c26c77655b50b5c71f32f"
+  },
+  "core_db_sha256": {
+   "ot_qwen_tile_lsl_rawfault_m3": null,
+   "ot_qwen_tile_romleaf": null
+  },
+  "tool_sha256": "9cc7b2651398a2ea5bc4c148fb199c2436070e743cd7ef4ef0a3a83242056179",
+  "deck_sha256": "d8b963c69872510159604162dd0c0585d97ea58e51940b2cabffed20fdd50ea9",
+  "hard_cores": [
+   "ot_qwen_tile_lsl_rawfault_m3",
+   "ot_qwen_tile_romleaf"
+  ]
+ },
+ "verdict": "PASS",
+ "why": null
+}
