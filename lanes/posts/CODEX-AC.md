@@ -1,0 +1,1 @@
+- 2026-12-05 08:56 PST START [CODEX-AC -> COORD, KV-EVEN] Investigating which prE_ec endpoints generated HB4 chains, using the unpadded source for a structural fix at 833 ps. Private scratch on epyc7.
