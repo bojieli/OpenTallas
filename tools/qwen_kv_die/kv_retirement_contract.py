@@ -183,7 +183,7 @@ def main():
     prog = dict(compiled_rx_cmd=att['compiled_rx_cmd'], compiled_tx_first=att['compiled_tx_first'],
                 compiled_end=att['compiled_end'], service_end=att['service_end'],
                 token_period=r['link']['token_period'])
-    link_edges = 6 + 5   # LINK_ARGS --txl 6 --phy 5
+    link_edges = C.LINK_TXL + C.LINK_PHY   # LINK_ARGS --txl / --phy (the pair image header)
     c = build(a.successor, a.reset_candidate, prog, link_edges, a.dcal_relay)
     tx_first = prog['compiled_tx_first']
     cutoff, path, status_age = required_status(c, tx_first)

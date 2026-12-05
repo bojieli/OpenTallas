@@ -71,7 +71,7 @@ case "$TP" in
   *.gz) gunzip -c "$TP" > "$OUT/token_path_compiled.json";;
   *) cp "$TP" "$OUT/token_path_compiled.json";;
 esac
-python3 tools/qwen_split/d2d_link_calendar.py --out "$OUT/program" --txl 6 --phy 5 --profile program --die-stages "$STAGES" --kv-codec "$KV_CODEC" \
+python3 tools/qwen_split/d2d_link_calendar.py --out "$OUT/program" --txl 6 --phy "${D2D_PHY_EDGES:-5}" --profile program --die-stages "$STAGES" --kv-codec "$KV_CODEC" \
   "${MU_ARGS[@]}" --host-stages "$HOST_STAGES" --emb-stages "$EMB_STAGES" --ofs "$CAL_OFS" --link-handoff results/arch/qwen_split_compute_1014/res_train_decision_1015/decision.json --pinreg \
   --token-path "$OUT/token_path_compiled.json" > "$OUT/program.log"
 python3 tools/qwen_split/d2d_cal_seq_image.py "$OUT/program" "$OUT/d2d_cal_image.svh"

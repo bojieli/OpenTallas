@@ -1,0 +1,108 @@
+{
+ "schema": "opentallas.qwen_pair.linked_cosim.v1",
+ "base": "58dfbdd4e5fbf25ee857ce88b20abc3736b57d24",
+ "pair": "results/rtl/kv_img_mu833_1203_onet (12-03 pair of record)",
+ "note": "sources were uncommitted at run time (audit INVALID-OVERRIDE); manifests carry their sha256",
+ "cases": {
+  "pos_1203_direct_fdi_epb11": {
+   "bench_verdict": "PASS",
+   "user0": [
+    360,
+    360
+   ],
+   "fillers": {
+    "1": [
+     0,
+     72
+    ],
+    "2": [
+     0,
+     72
+    ],
+    "3": [
+     0,
+     72
+    ]
+   },
+   "d2d_link": {
+    "present": true,
+    "ok": true,
+    "why": [],
+    "c_sent": 13714,
+    "k_sent": 12707,
+    "c_got": 12707,
+    "k_got": 13714,
+    "c_chk": 12707,
+    "k_chk": 13343,
+    "c_bad": 0,
+    "k_bad": 0,
+    "c_inflight": 0,
+    "k_inflight": 17,
+    "k_status": 371,
+    "epb": 11,
+    "frames_per_token": {
+     "C": 1371,
+     "K": 1263
+    },
+    "txdp_c": "15011213",
+    "txdp_k": "039ba2ae",
+    "kv_minus_compute_master_cal_start": [
+     [
+      -8,
+      12
+     ]
+    ],
+    "master_faults": [],
+    "first_mismatch": []
+   }
+  },
+  "qc_fdi_station_epb9": {
+   "first_master_faults": [
+    "4259 LF C fault 0 abort 1 endf 0 cause 00000100",
+    "5359 LF K fault 0 abort 1 endf 0 cause 00000100"
+   ],
+   "link_summary": [
+    "2941390 LSUM 0 2 0 0 0 0 2 1 0 0 0 9 15011213 039ba2ae"
+   ]
+  },
+  "qc_fdi_station_epb10": {
+   "first_master_faults": [
+    "4260 LF C fault 0 abort 1 endf 0 cause 00000100",
+    "5359 LF K fault 0 abort 1 endf 0 cause 00000100"
+   ],
+   "link_summary": [
+    "2941390 LSUM 0 2 0 0 0 0 2 1 0 0 0 10 15011213 039ba2ae"
+   ]
+  },
+  "qc_fdi_station_epb11": {
+   "first_master_faults": [
+    "4261 LF C fault 0 abort 1 endf 0 cause 00000100",
+    "5359 LF K fault 0 abort 1 endf 0 cause 00000100"
+   ],
+   "link_summary": [
+    "2941390 LSUM 0 2 0 0 0 0 2 1 0 0 0 11 15011213 039ba2ae"
+   ]
+  },
+  "qc_fdi_station_epb12": {
+   "first_master_faults": [
+    "5359 LF K fault 0 abort 1 endf 0 cause 00000100",
+    "5545 LF C fault 0 abort 1 endf 0 cause 00000100"
+   ],
+   "link_summary": [
+    "2941390 LSUM 3 2 2 0 2 0 2 1 0 0 0 12 15011213 039ba2ae"
+   ]
+  }
+ },
+ "qc_bind": {
+  "path": "epyc10:/srv/opentallas-scratch2/claude/QC-PUB-R6/compose3/gate/bind",
+  "glue_part_sha256": "9741a29a86f132a174fea6bcd388e05ad208814242bb359a7e481eca1da4c366",
+  "bind_latency_sha256": "76a7826147d55d2a75c76231fb402c11870e7f585177513ed3b2d1047f6fa63f",
+  "fdi_lanes": "glue__fdi_tx_v/flit, ucie_kv__rx_v/flit: asbuilt_stages 0, bound_stages 2, one end the PHY macro pin register: one added glue flop each way",
+  "master": "qfd_d2d_static_ovl_sf7_obs1 keeps its own PR FDI pin flops"
+ },
+ "kv_bind": {
+  "path": "epyc10:/srv/opentallas-scratch2/claude/KV-PUB-R5/combF/gateF/bind/rtl/kv3_sys_c_part.sv",
+  "sha256": "7a3e533adfc69bd6ae98dffba7b766b6c45fafc9c37b5877e6007857919632c7",
+  "fdi": "u_d2d_kv wired to u_ucie_rom directly"
+ }
+}

@@ -8,6 +8,9 @@
 // `MU_PAIR_KBOUND (run mode rec): the KV end is the tile the KV die binds, qkd_d2d_cal_seq_pin_bc4 (all parameters at
 // their RTL defaults) with its calendar-profile ROM content `MU_PAIR_KVIAMAP; +T11=<record target11.hex> = the 66 boot
 // words of the link calendar, presented on bcfg_* as qkd_static_kv_boot_dispatch LINKCFG does.
+// `MU_PAIR_LINK (COSIM-LINK 2026-12-05, needs KBOUND): the die-to-die link (mu_pair_link.sv): both die masters and the
+// PHY pair between the two dies' own sequencer tuples; the KV master emits the forwarded epoch strobe, the compute die sees
+// it across the package; each master's abort / fault drives its own die (face d2d_epoch_abort / d2d_fault, KV tile halt).
 // +INJ_L=<edge> force one L-calendar start (segment 1) into the face; +INJ_CS=<edge> force one D2D sequencer start.
 module tb_mu_pair;
     parameter integer NU = 4, OPSEG = 1;
@@ -15,6 +18,10 @@ module tb_mu_pair;
     integer cyc = 0; always @(posedge ck) cyc <= cyc + 1;
     reg rst_n = 1'b0, fwd_epoch = 1'b0;
     integer lg, ncyc, ep_at, inj_l = -1, inj_cs = -1, inj_run = 0; reg [1023:0] lgf;
+    wire fe_face, fe_kv, lk_cfault, lk_cabort, lk_kabort, lk_kfault;
+`ifndef MU_PAIR_LINK
+    assign fe_face = fwd_epoch; assign fe_kv = fwd_epoch; assign lk_cfault = 1'b0; assign lk_cabort = 1'b0; assign lk_kabort = 1'b0;
+`endif
     // ---------------- face <-> ctlm ----------------
     reg [75:0] tt_obs = 0, seq_obs = 0; reg [68:0] dsc_obs = 0; reg obs_rdy = 0;
     wire [186:0] dh; wire [74:0] tt_pw; wire [55:0] dc; wire [75:0] pobs, cobs; wire [68:0] dobs; wire csr, cir;
@@ -26,11 +33,11 @@ module tb_mu_pair;
     qfd_sys_face_lctx3_wrapped #(.L_CONTEXTS(1), .MU(1), .ROPE(1), .MU_HEAD(1)) u_face (
         .ck(ck), .rst_n(rst_n), .cfg_tx_we(cfg_tx_we), .cfg_rx_we(cfg_rx_we), .cfg_addr(cfg_addr), .cfg_data(cfg_data),
         .cal_start(cal_start), .cal_seg(cal_seg), .cal_start_rx(cal_start_rx), .cal_seg_rx(cal_seg_rx),
-        .cal_user_tx(cutx), .cal_user_rx(curx), .fwd_epoch(fwd_epoch), .rx_payload(rx_payload), .prog_rx_v(prog_rx_v),
+        .cal_user_tx(cutx), .cal_user_rx(curx), .fwd_epoch(fe_face), .rx_payload(rx_payload), .prog_rx_v(prog_rx_v),
         .prog_witness_slot(prog_witness_slot), .prog_auth_slot(prog_auth_slot), .prog_context_slot(prog_context_slot),
         .prog_tx_observed_v(prog_tx_ov), .prog_tx_record(prog_tx_rec), .prog_head_context_slot(1'b0),
         .prog_head_context_user(2'd0), .head_descriptor_v(1'b0), .head_descriptor_tag(59'd0),
-        .head_descriptor_generation(2'd0), .emb_rx_v(1'b0), .emb_rx_slot(1'b0), .d2d_fault(1'b0), .d2d_epoch_abort(1'b0),
+        .head_descriptor_generation(2'd0), .emb_rx_v(1'b0), .emb_rx_slot(1'b0), .d2d_fault(lk_cfault), .d2d_epoch_abort(lk_cabort),
         .result_v(rv), .seq_dc(dc), .seq_program_obs(seq_obs), .seq_descriptor_obs(dsc_obs), .seq_cfg_image_ready(obs_rdy), .seq_dh(dh),
         .tt_program_obs(tt_obs), .tt_control_stores_ready(obs_rdy), .tt_layer_context_v(1'b0), .tt_command_stage(6'd0),
         .tt_native_tok(18'd0), .tt_native_pos(18'd0), .tt_pw(tt_pw), .host_epoch_valid(hev), .q_slot(qs), .q_slot_beat(qb),
@@ -67,7 +74,7 @@ module tb_mu_pair;
     reg bc_tx = 0, bc_rx = 0; reg [5:0] bc_a = 0; reg [31:0] bc_d = 0;
     wire kc_tx, kc_rx, k_run, k_adm, k_ts; wire [5:0] kc_a; wire [31:0] kc_d;
     qkd_d2d_cal_seq_pin_bc4 #(.VIAMAP(`MU_PAIR_KVIAMAP), .INSTANCE("")) u_kseq (.ck(ck), .rst_n(rst_n), .reload(1'b0),
-        .epoch_go(fwd_epoch), .halt(1'b0), .bcfg_tx_we(bc_tx), .bcfg_rx_we(bc_rx), .bcfg_addr(bc_a), .bcfg_data(bc_d),
+        .epoch_go(fe_kv), .halt(lk_kabort), .bcfg_tx_we(bc_tx), .bcfg_rx_we(bc_rx), .bcfg_addr(bc_a), .bcfg_data(bc_d),
         .cfg_tx_we(kc_tx), .cfg_rx_we(kc_rx), .cfg_addr(kc_a), .cfg_data(kc_d), .cal_start(k_cs), .cal_seg(k_sg),
         .cal_ready(k_ready), .running(k_run), .layer(k_layer), .adm_done(k_adm), .tok_start(k_ts), .fault(k_fault));
     reg [63:0] t11 [0:65]; reg [1023:0] t11f; integer bi;
@@ -85,6 +92,31 @@ module tb_mu_pair;
 `else
     mu_pair_kseq u_kseq (.ck(ck), .rst_n(rst_n), .epoch_go(fwd_epoch), .cal_start(k_cs), .cal_seg(k_sg), .layer(k_layer),
         .cal_ready(k_ready), .fault(k_fault));
+`endif
+`ifdef MU_PAIR_LINK
+    mu_pair_link u_link (.ck(ck), .rst_n(rst_n), .boot_go(fwd_epoch),
+        .f_cfg_tx_we(cfg_tx_we), .f_cfg_rx_we(cfg_rx_we), .f_cfg_addr(cfg_addr), .f_cfg_data(cfg_data),
+        .f_cal_start(cal_start), .f_cal_seg(cal_seg),
+        .k_cfg_tx_we(kc_tx), .k_cfg_rx_we(kc_rx), .k_cfg_addr(kc_a), .k_cfg_data(kc_d), .k_cal_start(k_cs), .k_cal_seg(k_sg),
+        .k_epoch(fe_kv), .c_epoch(fe_face), .c_abort(lk_cabort), .c_fault(lk_cfault), .k_abort(lk_kabort), .k_fault(lk_kfault));
+    reg lcf_l = 0, lkf_l = 0, ltg_l = 0;
+    always @(negedge ck) if (rst_n) begin
+        if (u_link.m_cs && u_link.m_sg) $fdisplay(lg, "%0d MCS C", cyc);
+        if (k_cs && k_sg) $fdisplay(lg, "%0d MCS K", cyc);
+        if ((lk_cfault || lk_cabort) && !lcf_l) begin lcf_l = 1;
+            $fdisplay(lg, "%0d LF C fault %0d abort %0d endf %0d cause %b", cyc, lk_cfault, lk_cabort, u_link.u_c.u_core.endf,
+                      u_link.u_c.u_core.fc); end
+        if ((lk_kfault || lk_kabort) && !lkf_l) begin lkf_l = 1;
+            $fdisplay(lg, "%0d LF K fault %0d abort %0d endf %0d cause %b", cyc, lk_kfault, lk_kabort, u_link.u_k.u_core.endf,
+                      u_link.u_k.u_core.fc); end
+        if (u_link.c_bad + u_link.k_bad != 0 && !ltg_l) begin ltg_l = 1;
+            $fdisplay(lg, "%0d LTAG %h", cyc, u_link.bad_first); end
+    end
+    task link_summary;
+        $fdisplay(lg, "%0d LSUM %0d %0d %0d %0d %0d %0d %0d %0d %0d %0d %0d %0d %h %h", cyc, u_link.c_sent, u_link.k_sent,
+                  u_link.c_got, u_link.k_got, u_link.c_chk, u_link.k_chk, u_link.c_bad, u_link.k_bad, $countones(u_link.c_hist),
+                  $countones(u_link.k_hist), u_link.k_st, u_link.epb, u_link.MU_LINK_TXDP_C, u_link.MU_LINK_TXDP_K);
+    endtask
 `endif
     // ---------------- KV control half ----------------
     reg kv_go = 0; integer kv_base = 0; wire kv_done;
@@ -173,7 +205,11 @@ module tb_mu_pair;
         fb_l = fbits; flt_l = u_ctlm.u_cal.fault; opf_l = u_ctlm.op_fault; lfc_l = u_ctlm.l_fcode; kf_l = k_fault;
         if (u_ctlm.c_emb) eu_l = u_ctlm.c_user;
         if (u_ctlm.c_seg) su_l = u_ctlm.c_user;
-        if (cyc >= ncyc) begin $fdisplay(lg, "%0d END kvdone %0d kvbase %0d", cyc, kv_done, kv_base); $fclose(lg); $finish; end
+        if (cyc >= ncyc) begin
+`ifdef MU_PAIR_LINK
+            link_summary;
+`endif
+            $fdisplay(lg, "%0d END kvdone %0d kvbase %0d", cyc, kv_done, kv_base); $fclose(lg); $finish; end
     end
 endmodule
 

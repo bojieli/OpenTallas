@@ -27,14 +27,43 @@ def set_record(rec):
 
 def audit(man):
     """-> list of override findings of a rec-mode manifest; empty = nothing overrides the bound constants"""
+    sys.path.insert(0, str(ROOT / 'tools/mem_compiler'))
+    import kv_dcal_profile
+    import rom_gen
+    from qwen_static_schedule.xdie_period_check import parse_image
+
     out = list(man.get('overrides', []))
     if man.get('mode') != 'rec': out.append('not a rec-mode run')
     for x in man['inputs'] + man['sources']:
         p = ROOT / x['path']
         if not x['committed']: out.append('input not a committed, clean repository file: ' + x['path'])
         elif hashlib.sha256(p.read_bytes()).hexdigest() != x['sha256']: out.append('input changed since the run: ' + x['path'])
+    image = (ROOT / man['record'] / 'd2d_cal_image.svh').read_text()
+    if parse_image((ROOT / man['compute_include']['path']).read_text()) != parse_image(image):
+        out.append('compute sequencer constants differ from the pair record')
+    # Check the ROM actually passed to Verilator, including every START word.
+    # The adjacent profile JSON describes an intended personalisation.
+    expected = kv_dcal_profile.pack_profile(kv_dcal_profile.extract_sv(image))
+    rows = [int(word, 16) for word in (ROOT / man['kv_rom']['path']).read_text().split()]
+    spec = rom_gen.RomSpec(kv_dcal_profile.NAME, 64, 32, 2)
+    if len(rows) != spec.rows or any(row < 0 or row.bit_length() > spec.cols for row in rows):
+        out.append('KV profile via map has invalid dimensions')
+    else:
+        actual = rom_gen.read_back(spec, rows)
+        changed = [i for i, (a, b) in enumerate(zip(actual, expected)) if a != b]
+        if changed:
+            out.append(f'KV profile ROM words differ from the pair record at addresses {changed}')
+
+    params = parse_image(image)
+    tx, rx = (params['D2D_CAL_K_' + side + '_IMG'] for side in ('TX', 'RX'))
+    words = [(bits >> (32 * i)) & 0xffffffff for i in range(32) for bits in (tx, rx)]
+    words.extend(params['D2D_CAL_K_' + side + '_SEG2'] for side in ('TX', 'RX'))
+    target = ROOT / man['kv_record'] / 'target11.hex'
+    if [int(word, 16) for word in target.read_text().split()] != words:
+        out.append('KV target 11 boot words differ from the compute pair record')
     if man['verilator_G'] != dict(NU=4, OPSEG=1): out.append('verilator -G beyond NU 4 OPSEG 1')
-    if man['defines'] != ['+define+MU_PAIR_KBOUND']: out.append('unexpected define')
+    if man['defines'] != ['+define+MU_PAIR_KBOUND', '+define+MU_PAIR_LINK']:
+        out.append('unexpected define set (rec mode needs the linked vehicle)')
     if any(not p.startswith('+T11=') for p in man['plusargs']): out.append('extra plusarg: ' + ' '.join(man['plusargs']))
     if man['face_T_end'] is not None and man['face_T_end'] != man['compute_include']['D2D_TOKEN_PERIOD']:
         out.append('face T END differs from the committed include period')
@@ -50,6 +79,8 @@ def first_fault(ev):
     for x in ev['OPF']:
         if x[1] != '0' or x[2] != '0000': c.append((x[0], 'ctlm op_fault / leaf l_fcode', x[1] + ' ' + x[2])); break
     for x in ev['KSEQF'][:1]: c.append((x[0], 'KV-end sequencer fault', ''))
+    for x in ev['LF']: c.append((x[0], ('compute' if x[1] == 'C' else 'KV') + ' D2D master fault', ' '.join(x[2:])))
+    for x in ev['LTAG'][:1]: c.append((x[0], 'D2D consumer: frame differs from the receiver compiled port / kind / beat', x[1]))
     return sorted(c)
 
 
@@ -82,6 +113,30 @@ def adjust_calib(cal):
             raise ValueError(f'{kind}: baseline calibration disagrees with the committed KVSLOT')
         adjusted[kind] = dict(offsets, kvw=new_kvw[kind], vis=offsets['vis'] + dvis, cpl=offsets['cpl'] + dvis)
     return adjusted, dvis
+
+
+def link_result(man, ev, tokens=10):
+    """the die-to-die link verdict: no master fault, no consumer mismatch, every launched frame received and checked (bar the
+    frames in flight at the end), and at least `tokens` complete token runs of the compute record's calendar carried"""
+    if not man.get('link'): return dict(present=False, ok=False, why=['no D2D link in the vehicle'])
+    if not ev['LSUM']: return dict(present=True, ok=False, why=['no link summary in the log'])
+    s = ev['LSUM'][0]
+    n = dict(zip('c_sent k_sent c_got k_got c_chk k_chk c_bad k_bad c_inflight k_inflight k_status epb'.split(), map(int, s[1:13])))
+    cal = json.loads((REC / 'link/pair_calendar.json').read_text())
+    per = {d: sum((35 if m.get('seg', 0) == 0 else 1) for m in cal['messages'] if m['src'] == d and m.get('seg', 0) in (0, 1))
+           for d in 'CK'}
+    why = []
+    if ev['LF']: why.append('D2D master fault')
+    if n['c_bad'] or n['k_bad']: why.append('consumer mismatch')
+    if n['c_sent'] - n['k_got'] > n['c_inflight'] or n['k_got'] > n['c_sent']: why.append('compute frames lost')
+    if n['k_sent'] - n['c_got'] > n['k_inflight'] or n['c_got'] > n['k_sent']: why.append('KV frames lost')
+    if n['c_chk'] != n['c_got']: why.append('compute RX frames not all checked')
+    if n['k_chk'] + n['k_status'] != n['k_got']: why.append('KV RX frames not all checked')
+    if n['k_got'] < tokens * per['C'] or n['c_got'] < tokens * per['K']: why.append(f'fewer than {tokens} token runs of frames')
+    mc = [c for c, d in ev['MCS'] if d == 'C']; mk = [c for c, d in ev['MCS'] if d == 'K']
+    anchor = sorted(Counter(k - c for c, k in zip(mc, mk)).items())
+    return dict(present=True, ok=not why, why=why, **n, frames_per_token=per, txdp_c=s[13], txdp_k=s[14],
+                kv_minus_compute_master_cal_start=anchor, master_faults=ev['LF'][:2], first_mismatch=ev['LTAG'][:1])
 
 
 def control_witness(man, ev):
@@ -239,7 +294,10 @@ if __name__ == '__main__':
     ap = argparse.ArgumentParser()
     ap.add_argument('--log', required=True); ap.add_argument('--calib'); ap.add_argument('--out'); ap.add_argument('--frames', type=int, default=2)
     ap.add_argument('--manifest', help='rec mode: audit for overrides, take record / frame from it, write a verdict')
+    ap.add_argument('--require-pass', action='store_true', help='exit nonzero unless the audited record passes')
     a = ap.parse_args()
+    if a.require_pass and not a.manifest:
+        ap.error('--require-pass needs --manifest')
     man = json.loads(Path(a.manifest).read_text()) if a.manifest else None
     if man: set_record(ROOT / man['record'])
     cal = json.loads(Path(a.calib).read_text())['calib'] if a.calib else None
@@ -251,14 +309,20 @@ if __name__ == '__main__':
         u0 = r['users'][0]
         ff = first_fault(ev)
         faults = any(r['faults'].values()) or bool(ff)
-        ok = not bad and not faults and u0['served'] == u0['compiled_attention_ops'] == 180 * a.frames and u0['kv_attention_ops'] == 180 * a.frames and r['kv_done'] == '1'
+        lk = link_result(man, ev, 5 * a.frames)
+        r['d2d_link'] = lk
+        bench_ok = not faults and u0['served'] == u0['compiled_attention_ops'] == 180 * a.frames and u0['kv_attention_ops'] == 180 * a.frames and r.get('kv_done') == '1' and lk['ok']
+        ok = not bad and bench_ok
         r['rec'] = dict(overrides_or_findings=bad, user0_served=u0['served'], user0_ops=u0['compiled_attention_ops'],
                         filler_served={str(k): [r['users'][k]['served'], r['users'][k]['compiled_attention_ops']] for k in (1, 2, 3)},
-                        first_faults=ff[:6], verdict='INVALID-OVERRIDE' if bad else ('PASS' if ok else 'FAIL'),
+                        first_faults=ff[:6], verdict='INVALID-OVERRIDE' if bad else ('PASS' if ok else 'FAIL'), bench_verdict='PASS' if bench_ok else 'FAIL',
                         scope='user 0 control plane only; fillers are reported, not part of this verdict',
                         checker_offsets=r['calib'], vis_cpl_shift_from_record_result_visible=dvis,
                         self_calibrated_offsets=analyse(a.log, None, a.frames)[0]['calib'], control=control_witness(man, ev))
     s = json.dumps(r, indent=1)
     if a.out: Path(a.out).write_text(s + '\n')
     print(s)
-    if man: print('REC VERDICT', r['rec']['verdict'], 'user0', r['rec']['user0_served'], '/', r['rec']['user0_ops'])
+    if man: print('REC VERDICT', r['rec']['verdict'], 'bench', r['rec']['bench_verdict'], 'user0', r['rec']['user0_served'], '/',
+                  r['rec']['user0_ops'], 'link', 'OK' if r['d2d_link']['ok'] else r['d2d_link']['why'])
+    if a.require_pass and r['rec']['verdict'] != 'PASS':
+        sys.exit(1)

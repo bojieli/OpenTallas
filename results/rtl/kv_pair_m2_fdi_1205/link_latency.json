@@ -1,0 +1,151 @@
+{
+ "schema": "opentallas.qwen_pair.link_latency.v1",
+ "LINK_PHY": 6,
+ "CAL_OFS": -10,
+ "phy": {
+  "macro_lat": 5,
+  "c_to_k": 6,
+  "k_to_c": 6,
+  "compiled_pin_to_pin": 8,
+  "note": "compiled pin to pin = LINK_PHY + the two master pin flops (--pinreg)"
+ },
+ "epoch": {
+  "kv_relay": 5,
+  "package": 3,
+  "qc_relay": 5,
+  "kv_master_to_compute_master": 13,
+  "kv_ep_skew": 3,
+  "package_basis": "DECLARED, not measured: the only value the repository states (ot_qwen_d2d_recovery BUMP 3; qkd_d2d_cal_seq EP_SKEW 3 = package bump edges from the KV fwd_epoch output to the compute pin; every link bench). No package timing model or measurement exists (qfd_sigbump_input: zero cycles, no timing claim). A measured value replaces this number; tools/diecomp/pair_link_latency.py then gives CAL_OFS."
+ },
+ "qc": {
+  "part": "/srv/opentallas-scratch2/claude/QC-PUB-R6/compose3/gate/bind/rtl/qfd_qc_glue_part.sv",
+  "part_sha256": "9741a29a86f132a174fea6bcd388e05ad208814242bb359a7e481eca1da4c366",
+  "master": "qfd_d2d_static_ovl_sf7_obs1",
+  "lanes": {
+   "fdi_tx_v": {
+    "stations": 1,
+    "cells": [
+     "u_bout_d2d_rom__fdi_tx_v"
+    ],
+    "port": "d2d_rom__fdi_tx_v"
+   },
+   "fdi_tx_flit": {
+    "stations": 1,
+    "cells": [
+     "u_bout_d2d_rom__fdi_tx_flit"
+    ],
+    "port": "d2d_rom__fdi_tx_flit"
+   },
+   "fdi_rx_v": {
+    "stations": 1,
+    "cells": [
+     "u_bin_d2d_rom__fdi_rx_v"
+    ],
+    "port": "d2d_rom__fdi_rx_v"
+   },
+   "fdi_rx_flit": {
+    "stations": 1,
+    "cells": [
+     "u_bin_d2d_rom__fdi_rx_flit"
+    ],
+    "port": "d2d_rom__fdi_rx_flit"
+   },
+   "fdi_tx_up": {
+    "stations": 1,
+    "cells": [
+     "u_bin_d2d_rom__fdi_tx_up"
+    ],
+    "port": "d2d_rom__fdi_tx_up"
+   }
+  },
+  "epoch": {
+   "edges": 5,
+   "cells": [
+    "u_d5_bump_fwd_epoch_o"
+   ],
+   "bump": "u_bump_fwd_epoch"
+  },
+  "link_reset": {
+   "edges": 5,
+   "cells": [
+    "u_d5_bump_fwd_lrst_o"
+   ]
+  },
+  "phy_reset": {
+   "stations": 1,
+   "cells": [
+    "u_bout_kv_phy_rst_o"
+   ],
+   "port": "kv_phy_rst_o"
+  },
+  "phy_part_flops": 0,
+  "top_direct": {
+   "d2d_rom__fdi_tx_v": true,
+   "d2d_rom__fdi_tx_flit": true,
+   "d2d_rom__fdi_rx_v": true,
+   "d2d_rom__fdi_rx_flit": true,
+   "d2d_rom__fdi_tx_up": true
+  }
+ },
+ "kv": {
+  "part": "../m2bind/rtl/kv3_sys_c_part.sv",
+  "part_sha256": "2a792447fba3a242e55426332bfa31d7210dfad765b2bf8c8cca40b27faf8cb9",
+  "master": "qkd_d2d_static_sfm",
+  "lanes": {
+   "fdi_tx_v": {
+    "stations": 0,
+    "cells": [],
+    "port": "w_d2d_kv_fdi_tx_v"
+   },
+   "fdi_tx_flit": {
+    "stations": 0,
+    "cells": [],
+    "port": "w_d2d_kv_fdi_tx_flit"
+   },
+   "fdi_rx_v": {
+    "stations": 0,
+    "cells": [],
+    "port": "w_ucie_rom_rx_v"
+   },
+   "fdi_rx_flit": {
+    "stations": 0,
+    "cells": [],
+    "port": "w_ucie_rom_rx_flit"
+   },
+   "fdi_tx_up": {
+    "stations": 0,
+    "cells": [],
+    "port": "w_ucie_rom_tx_up"
+   }
+  },
+  "epoch": {
+   "edges": 5,
+   "cells": [
+    "u_d5_d2d_kv_fwd_epoch"
+   ],
+   "bump": "u_fwb_ep"
+  },
+  "link_reset": {
+   "edges": 5,
+   "cells": [
+    "u_d5_d2d_kv_fwd_link_rst_n"
+   ]
+  },
+  "sequencer": {
+   "module": "qkd_d2d_cal_seq_pin_bc4",
+   "EP_SKEW": 3,
+   "epoch_go": "the master's undelayed fwd_epoch"
+  }
+ },
+ "image": {
+  "path": "results/rtl/kv_pair_m2_fdi_1205/d2d_cal_image.svh",
+  "LINK_PHY": 6,
+  "CAL_OFS": -10
+ },
+ "verdict": "FAIL",
+ "findings": [
+  "profile knob LINK_PHY 5 != 6 of the bound pair",
+  "profile knob CAL_OFS -8 != -10 of the bound pair"
+ ],
+ "note": "image phy and CAL_OFS equal the values derived from both binds; the two findings are the committed pair_profile.json knobs (LINK_PHY 5 implicit, CAL_OFS -8) = the image main still binds. Re-pin knobs + qc_pair_image_gen.sh + the compute include together at the co-bind APPLY (KV-PERIOD row)."
+}

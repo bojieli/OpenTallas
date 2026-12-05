@@ -80,7 +80,7 @@ def base_env():
 def image_env(profile, knobs, tree):
     e = base_env()
     e.update(CST=",".join(str(x) for x in knobs["CST"]), OT_KV_HEAD_PREP_EDGES=str(knobs["HEAD_PREPARE_EDGES"]),
-             OT_KV_CAL_OFS=str(knobs["CAL_OFS"]), OT_KV_COMPUTE_RECORD_TXD=str(knobs["COMPUTE_RECORD_TXD"]),
+             OT_KV_CAL_OFS=str(knobs["CAL_OFS"]), OT_KV_LINK_PHY=str(knobs.get("LINK_PHY", 5)), OT_KV_COMPUTE_RECORD_TXD=str(knobs["COMPUTE_RECORD_TXD"]),
              OT_KV_MU_FRAME_F=str(knobs["MU_FRAME_F"]), OT_KV_MU_LINK_WINDOWS=str(knobs["MU_LINK_WINDOWS"]),
              OT_KV_CORE_SPLITS=str(Path(tree) / profile["core_splits"]))
     return e
@@ -100,7 +100,7 @@ def gen_script(text, knobs, rv, T):
     """the committed qc_pair_image_gen.sh with every D2D_* value replaced by the derived one (comments kept)"""
     want = dict(D2D_DIE_STAGES=",".join(str(x) for x in knobs["CST"]) + "/" + rv["KST"],
                 D2D_HEAD_PREPARE_EDGES=knobs["HEAD_PREPARE_EDGES"], D2D_HOST_STAGES=rv["HRT"], D2D_EMB_STAGES=rv["EMBRT"],
-                D2D_CAL_OFS=knobs["CAL_OFS"], D2D_COMPUTE_RECORD_TXD=knobs["COMPUTE_RECORD_TXD"],
+                D2D_CAL_OFS=knobs["CAL_OFS"], D2D_PHY_EDGES=knobs.get("LINK_PHY", 5), D2D_COMPUTE_RECORD_TXD=knobs["COMPUTE_RECORD_TXD"],
                 D2D_ATTN_SERVICE_PAD=rv["SERVICE_PAD"], D2D_TOKEN_PERIOD=T)
     for k, v in want.items():
         text, n = re.subn(rf"(?m)^(export (?:[^#\n]*? )?{k}=)[^\s#]+", lambda m: m.group(1) + str(v), text)

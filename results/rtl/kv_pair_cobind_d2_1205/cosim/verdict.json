@@ -1,0 +1,186 @@
+{
+ "record": "results/rtl/kv_pair_cobind_d2_1205",
+ "scope": "control plane only; face L/E calendars and QSLOT bookings bench-built; no D2D link, PHY, datapath or die-level run; fillers not served (multi-user unverified)",
+ "gate_hole": "a one-die first-token / admission rebind is served 360/360 without a fault: use tools/die_plan/kv_cobind_apply_check.py for cross-die consistency",
+ "runs": {
+  "pos": {
+   "checker_verdict": "PASS",
+   "user0": [
+    360,
+    360
+   ],
+   "filler_served": {
+    "1": [
+     0,
+     72
+    ],
+    "2": [
+     0,
+     72
+    ],
+    "3": [
+     0,
+     72
+    ]
+   },
+   "face_faults": [],
+   "overrides_or_findings": [],
+   "case": "both dies rebound to this record"
+  },
+  "ctl_short": {
+   "checker_verdict": "INVALID-OVERRIDE",
+   "user0": [
+    36,
+    360
+   ],
+   "filler_served": {
+    "1": [
+     0,
+     72
+    ],
+    "2": [
+     0,
+     72
+    ],
+    "3": [
+     0,
+     72
+    ]
+   },
+   "face_faults": [
+    [
+     298740,
+     "00100000000000"
+    ],
+    [
+     298741,
+     "00100000000001"
+    ]
+   ],
+   "overrides_or_findings": [
+    "CONTROL: face T END = 293376 (committed include 293439)",
+    "face T END differs from the committed include period"
+   ],
+   "case": "face T END 293376"
+  },
+  "ctl_long": {
+   "checker_verdict": "INVALID-OVERRIDE",
+   "user0": [
+    36,
+    360
+   ],
+   "filler_served": {
+    "1": [
+     0,
+     72
+    ],
+    "2": [
+     0,
+     72
+    ],
+    "3": [
+     0,
+     72
+    ]
+   },
+   "face_faults": [
+    [
+     298803,
+     "00100000000000"
+    ],
+    [
+     298804,
+     "00100000000001"
+    ]
+   ],
+   "overrides_or_findings": [
+    "CONTROL: face T END = 293502 (committed include 293439)",
+    "face T END differs from the committed include period"
+   ],
+   "case": "face T END 293502"
+  },
+  "ctl_staleface": {
+   "checker_verdict": "FAIL",
+   "user0": [
+    0,
+    360
+   ],
+   "filler_served": {
+    "1": [
+     0,
+     72
+    ],
+    "2": [
+     0,
+     72
+    ],
+    "3": [
+     0,
+     72
+    ]
+   },
+   "face_faults": [
+    [
+     5361,
+     "00100000000000"
+    ],
+    [
+     5362,
+     "00100000000001"
+    ]
+   ],
+   "overrides_or_findings": [],
+   "case": "face ROM built from the OLD include, new include: MUST FAIL, it does"
+  },
+  "neg_oldkv": {
+   "checker_verdict": "PASS",
+   "user0": [
+    360,
+    360
+   ],
+   "filler_served": {
+    "1": [
+     0,
+     72
+    ],
+    "2": [
+     0,
+     72
+    ],
+    "3": [
+     0,
+     72
+    ]
+   },
+   "face_faults": [],
+   "overrides_or_findings": [],
+   "case": "only the compute die rebound (old KV profile): NOT DETECTED by this vehicle"
+  },
+  "neg_oldcompute": {
+   "checker_verdict": "INVALID-OVERRIDE",
+   "user0": [
+    360,
+    360
+   ],
+   "filler_served": {
+    "1": [
+     0,
+     72
+    ],
+    "2": [
+     0,
+     72
+    ],
+    "3": [
+     0,
+     72
+    ]
+   },
+   "face_faults": [],
+   "overrides_or_findings": [
+    "input changed since the run: results/rtl/kv_pair_cobind_d2_1205/link/pair_calendar.json"
+   ],
+   "case": "only the KV die rebound (old compute include): NOT DETECTED by this vehicle (re-check says INVALID-OVERRIDE only because the record calendar was replaced by the m1 copy, a path-string change, after that run)"
+  }
+ }
+}

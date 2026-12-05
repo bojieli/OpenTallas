@@ -15,6 +15,10 @@ H=$(cd "$(dirname "$0")" && pwd); R=$(cd "$H/../../../.." && pwd); cd "$R"
 task_head_prepare_edges=${OT_KV_HEAD_PREP_EDGES:-}
 task_compute_record_txd=${OT_KV_COMPUTE_RECORD_TXD:-}
 task_cal_ofs=${OT_KV_CAL_OFS:-}
+# PAIR-FDI 12-05: the link PHY hop of the BOUND pair (PHY macro LAT 5 + every FDI station of either die; the compose3 QC
+# bind has one glue station each way = 6).  One value reaches the pair image (its header says phy=N) and, through the
+# image, the KV programme and the retirement contract.  Unset = 5 = the historical images, byte for byte.
+task_link_phy=${OT_KV_LINK_PHY:-5}
 # The selected source keeps its actual transport ABI; RoPE does not imply OVL.
 task_rope_ovl=${OT_KV_ROPE_OVL:-0}
 AS=$O/asbuilt_rtl6; mkdir -p "$AS"
@@ -37,7 +41,7 @@ echo "ZB_ADD ${OT_KV_ASTK_ZB_ADD:-0}"
 set -a; . "$AS/kv_flags.env"; set +a
 [ -z "$task_compute_record_txd" ] || export OT_KV_COMPUTE_RECORD_TXD=$task_compute_record_txd
 [ -z "$task_cal_ofs" ] || export OT_KV_CAL_OFS=$task_cal_ofs
-export OT_KV_ROPE_OVL=$task_rope_ovl
+export OT_KV_ROPE_OVL=$task_rope_ovl OT_KV_LINK_PHY=$task_link_phy
 export OT_KV_RETIRE_SUCCESSOR=$AS/health_successor.json OT_KV_RETIRE_LOGICAL=1 PYTHONDONTWRITEBYTECODE=1
 PV_ARGS=(); [ -z "${OT_KV_PV_RESULT_CALENDAR:-}" ] || PV_ARGS=(--pv-result-calendar "$OT_KV_PV_RESULT_CALENDAR")
 # DIE-KV-97 11-09: the KV PC core split (DIE-KV-66 RF-KV3, plan_of_record kv67_1104) names its INNER rows by the PCC/PCF halves;
@@ -52,7 +56,7 @@ CST=${CST:-2,2,2,3,2,2}   # selected compute seam; one profile for image AND nat
 # learn it: compile once on the padded image, regenerate the image at the frame T, compile again; the build then
 # REFUSES (exit 4) unless mu_frame.T == the image's D2D_TOKEN_PERIOD and H == F x T.
 pair_image() {   # $1 = attention-service pad
-  D2D_K_STAGES=$KST D2D_DIE_STAGES=$CST/$KST D2D_HOST_STAGES=$HRT D2D_EMB_STAGES=$EMBRT D2D_CAL_OFS=${OT_KV_CAL_OFS:-0} D2D_MU=1 D2D_EMB_WINDOW=$EMB D2D_ROPE=1 D2D_HEAD_PREPARE_EDGES=$HP \
+  D2D_K_STAGES=$KST D2D_DIE_STAGES=$CST/$KST D2D_HOST_STAGES=$HRT D2D_EMB_STAGES=$EMBRT D2D_CAL_OFS=${OT_KV_CAL_OFS:-0} D2D_PHY_EDGES=$task_link_phy D2D_MU=1 D2D_EMB_WINDOW=$EMB D2D_ROPE=1 D2D_HEAD_PREPARE_EDGES=$HP \
     D2D_ATTN_SERVICE_PAD=$1 D2D_ATTN_TX_SHIFT=1 D2D_STATUS_DELAY=213 \
     D2D_TOKEN_PERIOD=${OT_KV_TOKEN_PERIOD:-} D2D_PERIOD_ALIGN=${OT_KV_TOKEN_PERIOD:+1} \
     bash tools/qwen_split/d2d_cal_image_production.sh "$O/img_bnd" > "$O/img.log" 2>&1
@@ -99,5 +103,5 @@ if ! FT=$(period_check 2> "$O/period_first_pass.txt"); then
 fi
 echo "ONE-PERIOD T=$(period_check)"
 ( cd "$O/cmp_mu833" && sha256sum target*.hex boot_bundle.json ../img_bnd/d2d_cal_image.svh > "$O/targets.sha256" )
-echo "RECIPE: commit $(git -C "$R" rev-parse --short=10 HEAD) BIND=$B KST=$KST HRT=$HRT EMBRT=$EMBRT F=$OT_KV_MU_FRAME_F SERVICE_PAD=$OT_KV_ATTN_SERVICE_PAD bash physical/die_plan/qwen_kvsys/boot_v36/run_mu833.sh BIND OUT" > "$O/RECIPE"
+echo "RECIPE: commit $(git -C "$R" rev-parse --short=10 HEAD) BIND=$B KST=$KST HRT=$HRT EMBRT=$EMBRT F=$OT_KV_MU_FRAME_F SERVICE_PAD=$OT_KV_ATTN_SERVICE_PAD LINK_PHY=$task_link_phy CAL_OFS=${OT_KV_CAL_OFS:-0} bash physical/die_plan/qwen_kvsys/boot_v36/run_mu833.sh BIND OUT" > "$O/RECIPE"
 tail -3 "$O/compile.log"
