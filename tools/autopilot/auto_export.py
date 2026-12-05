@@ -664,6 +664,48 @@ def parse_index(text):
     return rows
 
 
+# SUPERSEDE-RECORD 12-05 (WING-NM, COORD decision): the export is idempotent by ODB sha, so a later record of an ODB that is already an INDEX row was
+# skipped and its spool file dropped.  S81 wing ot_s81_bfwing__t1: the kit flow exported record 2c87809913eb (verdict NOT SIGNED, merged DRC not run) and
+# the complete SIGNED record 7458e2d025a5 of the same 6_final.odb (sha ee06d5df92cb) never reached the archive.  Rule: a record whose verdict is SIGNED,
+# whose ODB sha is indexed only by rows that say their record is NOT signed ('(record verdict X)' in the src column, X != SIGNED), and whose record id
+# is in no row of that ODB, is exported as a NEW unit <element>__ax_<odb10>__r<record10> with its own INDEX row (same ODB sha, its own record id).  The
+# old unit, its files and its row stay as they are; nothing is overwritten.  Rows of both stores are then deduplicated by ODB sha AND record id for
+# such a unit.  NOT superseding: an archived row that is SIGNED or carries no verdict text (legacy), a record that is not SIGNED, a record already
+# listed as an equivalent copy.
+_ROW_VERDICT = re.compile(r'\(record verdict ([^)]*)\)')
+
+
+def row_not_signed(row):
+    """the INDEX row states that its record is not SIGNED (exported under the counting rule / as a counted name)"""
+    m = _ROW_VERDICT.search(row[11] if len(row) > 11 else '')
+    return bool(m) and m.group(1).strip() != 'SIGNED'
+
+
+def superseded_records(L, u, osha, rows):
+    """-> the archived record ids of ODB `osha` that the SIGNED record of candidate `u` supersedes, else None"""
+    rec = u.get('record')
+    if u.get('verdict') != 'SIGNED' or not osha or not isinstance(rec, str) or not re.fullmatch(r'[0-9a-f]{64}', rec):
+        return None
+    mine = [r for r in rows or () if r[7] == osha]
+    if not mine or any(r[3] == rec for r in mine) or not all(row_not_signed(r) for r in mine):
+        return None
+    for x in L['units'].values():
+        if isinstance(x, dict) and x.get('odb_sha') == osha and (
+                rec in (x.get('equiv_records') or ()) or (x.get('record') == rec and x.get('state') in ('agi', 'meta', 'done'))):
+            return None
+    return sorted({r[3] for r in mine if r[3]}) or ['-']
+
+
+def supersede_key(key, rec):
+    """ledger key of a superseding unit: the host:odb key of the DB plus the record id (the DB key itself stays the first export's)"""
+    return '%s#record=%s' % (key, rec[:16])
+
+
+def index_has(rows, u):
+    """INDEX dedup on both stores: the ODB sha; for a superseding unit the ODB sha AND its record id"""
+    return any(c[7] == u['odb_sha'] and (not u.get('supersedes') or c[3] == u.get('record')) for c in rows)
+
+
 def agi(cmd, input=None, timeout=600):
     return subprocess.run(AGI + [cmd], input=input, capture_output=True, text=True, timeout=timeout)
 
@@ -787,7 +829,7 @@ def save_ledger(L):
     os.replace(tmp, p)
     pend = [dict(key=k, mode='host' if u['state'] != 'agi' else 'agidock', **({'stage_only': True} if u['state'] == 'err' else {}),
                  **{x: u[x] for x in ('die', 'unit', 'element', 'kind', 'record', 'odb_sha', 'odb_size', 'shas', 'src', 'bytes',
-                                      'host', 'files', 'display', 'lec', 'counted') if x in u})
+                                      'host', 'files', 'display', 'lec', 'counted', 'supersedes') if x in u})
             for k, u in L['units'].items() if u.get('state') in ('agi', 'meta') or (archive_full(u) and u.get('shas') and u.get('unit'))]
     tmp = os.path.join(STATE, 'pending_rtx.json.tmp')
     with open(tmp, 'w') as f:
@@ -874,9 +916,10 @@ def export_agi_meta(u):
 INDEX_APPEND = (
     'import sys,fcntl,os\n'
     'root=sys.argv[1];sha=sys.argv[2];row=sys.stdin.buffer.read()\n'
+    'rec=sys.argv[3].encode() if len(sys.argv)>3 and sys.argv[3] else None\n'
     'l=open(root+"/INDEX.tsv.lock","a");fcntl.flock(l,fcntl.LOCK_EX)\n'
     'p=root+"/INDEX.tsv";data=open(p,"rb").read();lines=data.split(b"\\n");n=len(lines[0].split(b"\\t"))\n'
-    'if any(len(c)==n and c[7:8]==[sha.encode()] for c in (x.split(b"\\t") for x in lines)):\n'
+    'if any(len(c)==n and c[7:8]==[sha.encode()] and (rec is None or c[3:4]==[rec]) for c in (x.split(b"\\t") for x in lines)):\n'
     '    print("HAVE");sys.exit()\n'
     'out=(b"" if not data or data.endswith(b"\\n") else b"\\n")+row\n'
     'fd=os.open(p,os.O_WRONLY|os.O_APPEND)\n'
@@ -888,10 +931,11 @@ INDEX_APPEND = (
     'print("APPENDED")\n')
 
 
-def append_agi_index(row, sha):
-    """append under the INDEX lock unless the ODB sha is already a well-formed row; -> True when this call appended."""
+def append_agi_index(row, sha, record=None):
+    """append under the INDEX lock unless the ODB sha (with `record`: the ODB sha AND that record id, SUPERSEDE-RECORD) is already a well-formed
+    row; -> True when this call appended."""
     script = INDEX_APPEND
-    r = subprocess.run(AGI + ['python3 -I -c %s %s %s' % (shlex.quote(script), shlex.quote(AGI_ROOT), shlex.quote(sha))], input=row,
+    r = subprocess.run(AGI + ['python3 -I -c %s %s %s %s' % (shlex.quote(script), shlex.quote(AGI_ROOT), shlex.quote(sha), shlex.quote(record or ''))], input=row,
                        capture_output=True, text=True, timeout=120)
     if r.returncode:
         raise RuntimeError('AGIdock INDEX append: ' + r.stderr[-200:])
@@ -1004,7 +1048,7 @@ def release_held(L, tsv=None):
     return n
 
 
-def spool_triage(L, cands, now=None):
+def spool_triage(L, cands, now=None, rows=None):
     """F9 (FLOW-FLEET-R1 11-22): -> (keep, aside {host: [(file, reason)]}, drop {host: [file]}).  Per spool unit:
       canary / test run                     -> set aside now (never a sign-off of record)
       ledger state done / skip              -> spool file dropped (already exported / ODB already in INDEX)
@@ -1025,6 +1069,11 @@ def spool_triage(L, cands, now=None):
             continue
         okey = '%s:%s' % (h, u['odb']) if u.get('odb') else None
         prev = L['units'].get(okey) or {} if okey else {}
+        k2 = supersede_key(okey, u['record']) if okey and isinstance(u.get('record'), str) else None
+        if k2 in L['units']:                           # SUPERSEDE-RECORD: this record has its own unit; the spool follows that unit's state
+            prev = L['units'][k2] or {}
+        elif prev.get('state') in ('done', 'skip') and superseded_records(L, u, prev.get('odb_sha'), rows):
+            prev = {}                                  # a SIGNED record of an ODB archived with a not-SIGNED record: kept for the export
         if prev.get('state') in ('done', 'skip'):
             drop.setdefault(h, []).append(f)
             continue
@@ -1052,9 +1101,9 @@ def spool_triage(L, cands, now=None):
     return keep, aside, drop
 
 
-def apply_spool_triage(L, cands):
+def apply_spool_triage(L, cands, rows=None):
     """spool_triage + the host probes; -> the units to export"""
-    keep, aside, drop = spool_triage(L, cands)
+    keep, aside, drop = spool_triage(L, cands, rows=rows)
     for h, items in aside.items():
         try:
             probe(h, 'asidespool', dict(items=items))
@@ -1089,9 +1138,13 @@ def finish(L, have):
             except ValueError:
                 continue
             u = L['units'].get(d.get('key'))
-            if u and u.get('state') in ('agi', 'meta') and d.get('ok'):
+            if u and u.get('state') in ('agi', 'meta') and d.get('ok') and u.get('supersedes') and not d.get('record_row'):
+                # SUPERSEDE-RECORD: a receipt from an rtx-pull that predates the rule ('already in rtx INDEX' by ODB sha alone, nothing copied): not a
+                # verification of THIS record; the unit stays pending and the updated pull copies it
+                say('receipt for superseding unit %s/%s ignored: the rtx-pro pull does not know the record rule yet' % (u['die'], u['unit']))
+            elif u and u.get('state') in ('agi', 'meta') and d.get('ok'):
                 try:
-                    if append_agi_index(index_row(u), u['odb_sha']):
+                    if append_agi_index(index_row(u), u['odb_sha'], u['record'] if u.get('supersedes') else None):
                         have.add(u['odb_sha'])
                 except (RuntimeError, OSError, subprocess.SubprocessError) as e:    # volume full / unreachable: keep for the next tick
                     say('INDEX append deferred', u['die'], u['unit'], str(e)[-200:])
@@ -1121,7 +1174,7 @@ def finish(L, have):
                     'full record rtx-pro, metadata+display AGIdock' if u['how_stored'] == SPLIT_STATUS else 'full record both stores',
                     u['odb_sha'][:12], u['record'][:12], u.get('tt'), ff_text(u)) for u in done]
         post('\n'.join(lines))
-        if queue_view_packs(done):   # 5. the routed-layout pack of every new sign-off (EXPLORER-STORE-R1)
+        if queue_view_packs([u for u in done if not u.get('supersedes')]):   # SUPERSEDE-RECORD: same routed layout, the first export's pack stands.  5. the routed-layout pack of every new sign-off (EXPLORER-STORE-R1)
             start_view_packs()
     save_ledger(L)
 
@@ -1656,7 +1709,7 @@ def drain(a):
             guard_dirty[0] = True
             save_ledger(L)
         if what.startswith('spool'):
-            cands = apply_spool_triage(L, cands)
+            cands = apply_spool_triage(L, cands, rows)
         todo = pick(cands)
         if todo or what == 'spool':
             say('%d candidate DBs (%d from spool), %s, scan=%s' % (len(todo), sum(u['via'] == 'spool' for u in todo), what, scan))
@@ -1683,6 +1736,15 @@ def drain(a):
                 continue
             key = '%s:%s' % (u['host'], u['odb'])
             prev = L['units'].get(key, {})
+            k2 = supersede_key(key, u['record']) if isinstance(u.get('record'), str) else None
+            if k2 in L['units']:                       # SUPERSEDE-RECORD: this record already has its own unit (err: retried like any unit)
+                key, prev = k2, L['units'][k2] or {}
+                u['supersedes'] = prev.get('supersedes') or ['-']
+            elif prev.get('state') in ('done', 'skip'):
+                sup = superseded_records(L, u, prev.get('odb_sha'), rows)
+                if sup:
+                    key, prev = k2, {}
+                    u['supersedes'] = sup
             if key in seen or prev.get('state') in ('agi', 'meta', 'done', 'skip') or (prev.get('tries', 0) >= 3 and not archive_full(prev)):
                 continue
             seen.add(key)
@@ -1712,18 +1774,32 @@ def drain(a):
         key = '%s:%s' % (u['host'], u['odb'])
         if not a.list_only and repoint_relocated(L, u, shas):
             save_ledger(L)
-        if osha in have or any(x.get('odb_sha') == osha and x.get('state') in ('agi', 'meta', 'done') for x in L['units'].values()):
+        # SUPERSEDE-RECORD: judged on the bytes just hashed (also finds a SIGNED record of an indexed ODB at a path the ledger has never seen)
+        k2 = supersede_key(key, u['record']) if isinstance(u.get('record'), str) else None
+        sup = superseded_records(L, u, osha, rows)
+        own = L['units'].get(k2) or {} if k2 else {}
+        if sup or (u.get('supersedes') and own.get('odb_sha') == osha):
+            key = k2
+            u['supersedes'] = sup or own.get('supersedes') or u['supersedes']
+        elif u.get('supersedes'):
+            say('supersede %s record %s: not exported (ODB sha %s is no longer indexed only by not-SIGNED records)' % (key, u['record'][:12], osha[:12]))
+            u.pop('supersedes')
+            return
+        elif osha in have or any(x.get('odb_sha') == osha and x.get('state') in ('agi', 'meta', 'done') for x in L['units'].values()):
             L['units'][key] = dict(state='skip', odb_sha=osha, why='ODB sha already in INDEX / ledger', signoff=u['signoff'])
             if not a.list_only and claim_equivalent_record(L, key, u, osha, rows):
                 guard_dirty[0] = True
                 save_ledger(L)
             return
         die, el, kind, how = infer(u, rows)
-        u.update(die=die, element=el, kind=kind, how=how, odb_sha=osha, shas=shas, unit='%s__ax_%s' % (el, osha[:10]),
-                 src='%s %s:%s (%s, die by %s) R-MINIMAL %s TT %s FF %s LEC %s%s' % (
+        u.update(die=die, element=el, kind=kind, how=how, odb_sha=osha, shas=shas,
+                 unit='%s__ax_%s' % (el, osha[:10]) + ('__r%s' % u['record'][:10] if u.get('supersedes') else ''),
+                 src='%s %s:%s (%s, die by %s) R-MINIMAL %s TT %s FF %s LEC %s%s%s' % (
             SRC_TAG, u['host'], u['signoff'], u['via'], how,
             'SIGNED' if u.get('verdict') in (None, 'SIGNED') else 'EXPORTED, count decided by the counter gates (record verdict %s)' % u['verdict'], u.get('tt'), ff_text(u),
-            u.get('lec_status') or '-', ' DRV %s informational (OWNER 12-01)' % u['drv_info'] if u.get('drv_info') else ''))
+            u.get('lec_status') or '-', ' DRV %s informational (OWNER 12-01)' % u['drv_info'] if u.get('drv_info') else '',
+            ' SUPERSEDES record %s of the same ODB (archived record not SIGNED; its unit and row are kept)' % ','.join(x[:12] for x in u['supersedes'])
+            if u.get('supersedes') else ''))
         listed.append(u)
         if a.list_only:
             return
@@ -1753,7 +1829,8 @@ def drain(a):
             process(scanned, 'scan', repoll=True)
     if a.list_only:
         for u in listed:
-            print('\t'.join([u['die'], u['element'], u['kind'], u['host'], u['signoff'], u['odb_sha'][:12], u['how']]))
+            print('\t'.join([u['die'], u['element'], u['kind'], u['host'], u['signoff'], u['odb_sha'][:12], u['how']] +
+                            (['SUPERSEDES ' + ','.join(x[:12] for x in u['supersedes']), 'record ' + u['record'][:12]] if u.get('supersedes') else [])))
     save_ledger(L)
     if guard_dirty[0]:
         try:
@@ -1909,8 +1986,8 @@ def rtx_pull(a):
         k = '%s/%s' % (u['die'], u['unit'])
         dest, part = os.path.join(RTX_ROOT, k), os.path.join(RTX_ROOT, k + '.partial')
         idx = os.path.join(RTX_ROOT, 'INDEX.tsv')
-        if any(c[7] == u['odb_sha'] for c in parse_index(open(idx).read())):
-            reports.append(dict(key=u['key'], ok=True, note='already in rtx INDEX'))
+        if index_has(parse_index(open(idx).read()), u):       # SUPERSEDE-RECORD: ODB sha, and the record id for a superseding unit
+            reports.append(dict(key=u['key'], ok=True, note='already in rtx INDEX', record_row=bool(u.get('supersedes'))))
             continue
         needs_copy = not os.path.exists(dest)
         if u.get('stage_only') and not needs_copy:
@@ -1982,7 +2059,7 @@ def rtx_pull(a):
             continue
         with open(os.path.join(RTX_ROOT, 'INDEX.tsv.lock'), 'a') as l:
             fcntl.flock(l, fcntl.LOCK_EX)
-            if not any(c[7] == u['odb_sha'] for c in parse_index(open(idx).read())):
+            if not index_has(parse_index(open(idx).read()), u):
                 with open(idx, 'a') as f:
                     f.write(index_row(u))
                 row = lec_index_row(u)
@@ -1990,7 +2067,7 @@ def rtx_pull(a):
                     with open(os.path.join(RTX_ROOT, 'INDEX-LEC.tsv'), 'a') as f:
                         f.write(row)
         say('rtx done', k)
-        reports.append(dict(key=u['key'], ok=True))
+        reports.append(dict(key=u['key'], ok=True, record_row=bool(u.get('supersedes'))))
     send_receipts(a.hub, reports)
     try:      # FLEET-OPS 11-25: legacy-row record shas -> hub, unioned into the delete guard exported list
         leg = legacy_record_shas()
