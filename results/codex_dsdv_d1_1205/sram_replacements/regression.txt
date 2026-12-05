@@ -1,0 +1,6 @@
+PASS edges=1800 full_physical_rows_per_edge=130 masked_writes=1248 same_address_rw=836 duplicate_row_repairs=334 duplicate_column_repairs=239
+PASS edges=1800 full_physical_rows_per_edge=130 masked_writes=1248 same_address_rw=836 duplicate_row_repairs=334 duplicate_column_repairs=239
+candidate passed exhaustive equivalence
+mutant rejected by SAT
+PASS steps=2400 reads=898 writes=844 concurrent_distinct_slot=184
+PASS steps=2400 reads=898 writes=844 concurrent_distinct_slot=184

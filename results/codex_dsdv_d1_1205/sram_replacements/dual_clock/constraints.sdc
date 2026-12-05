@@ -1,0 +1,5 @@
+create_clock -name wclk -period 833 [get_ports wclk]
+create_clock -name rclk -period 833 [get_ports rclk]
+set_input_delay 0 -clock wclk [get_ports {w_ce_in w_addr_in* wd_in* w_mask_in*}]
+set_input_delay 0 -clock rclk [get_ports {r_ce_in r_addr_in*}]
+set_output_delay 0 -clock rclk [all_outputs]
