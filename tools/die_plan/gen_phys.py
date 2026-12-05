@@ -11684,6 +11684,15 @@ for pf in sorted((K / 'macros').glob('*.provenance.json')):
         lec = None
     if lec and os.path.isabs(lec) and Path(lec).exists():
         out.add(str(Path(lec).parent))
+# S81-COL-REP 12-05: the in-flow merged-DRC step (merged_gds_drc.py kit --local) runs inside this container and finds core GDS
+# of a bound exact-abstract view only through the host COREGDS-PACK; unmounted, every pack-resolved core read as "without its core
+# GDS" (col_h9_r2 pvdc7d4221: 3 views, merged DRC ERROR although the pack held all three).  Mount the pack dirs read-only at
+# their own path (same glob / OT_CORE_GDS_PACK list as merged_gds_drc.pack_dirs) when the kit binds macro views.
+if list((K / 'macros').glob('*.lef')):
+    import glob
+    envp = os.environ.get('OT_CORE_GDS_PACK')
+    packs = [x for x in envp.split(':') if x] if envp else sorted(glob.glob('/srv/opentallas-scratch*/claude/COREGDS-PACK'))
+    out.update(d for d in packs if os.path.isdir(d))
 k = os.path.realpath(K)
 for p in sorted(out):
     r = os.path.realpath(p)
