@@ -1,0 +1,3 @@
+The third placement ran the recovered ENG kit at 833 ps. The 3_place.odb is the legalized round-three placement. Its companion SDC is the recovered generated constraint.sdc from this kit. The original ORFS stage-serialized place SDC was unavailable.
+
+The post-hook placement estimate in hook.log precedes the calibrated two-scene repair. In the two-scene repair, the TT setup estimate started at −81.04 ps. Register-to-register FF hold started at −90.86 ps. After the optimizer added 14,830 cells, TT setup measured −27.09 ps on reload and in-session FF register-to-register hold measured +4.31 ps. The FF read excludes port paths. The reports use placement parasitics before global and detailed routing.

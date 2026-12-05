@@ -1,0 +1,6 @@
+OT_CTS_MULTISCENE on: scene TC (mode tt, setup) + scene BC (mode ff, reg-to-reg hold, margin 5 ps) in one repair_timing call (OT_CTS_MULTISCENE=0 = TT-only)
+OT_TT_SETUP_REPAIR before TT setup wns -81.04 tns -327.95
+OT_CTS_MULTISCENE before FF hold wns -90.86 tns -56888.48 (reg-to-reg)
+OT_TT_SETUP_REPAIR after_design TT setup wns -50.74 tns -169.54
+OT_CTS_MULTISCENE after FF hold wns 4.31 tns 0.00; TT setup wns -27.09
+OT_TT_SETUP_REPAIR cells 14830 added; wns -81.04 -> -27.09 tns -327.95 -> -27.09
