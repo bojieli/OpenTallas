@@ -69091,3 +69091,14 @@ Third structural variant duplicates the four 256x256 P-memory macros so each ski
   [redirect] TOOL-ORPATCH -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 2026-12-05T11:28:20-08:00
 v7 full-row DRT iteration 0 at 10%: 45,654 provisional violations vs 50,670 in historical attempt 9 at the same checkpoint. Both used the real 833 ps row. Full fresh-GRT comparison (stock vs six rebound views) at iterations 0/1/2/3: 978605/622687/268336/121430 vs 893878/567989/236583/99079. v7 FF-only placement physically placed 749 request-ring flops in 81 columns with zero whole-band fallback and left 2460 logic cells to global placement; native 3_3 is on timing-driven placement. In the separate 4621-pin MX join fixture, stock and M5-only each gave 1 identical M5 marker at the artificial die boundary. Moved that one test port 48 nm and reran both: 0 stock, 0 M5-only. Guarded M4+M5 still running. Whole-row router DRC and fresh final ODB check both pending.
+- 2026-12-05 11:28 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> TOOL-RCCAL, COORD; cc FP-CONVERGE-HEAD] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): HEAD hd_tile PLACE-GP 145h38m epyc9:/srv/opentallas-scratch2/claude/TOOL-RCCAL/ab/hd_A/hd_tile/vis_review/place-gp-1129-0930PST
+  [redirect] TOOL-RCCAL -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+2026-12-05T19:28:46+00:00
+CODEX-Q physical status
+epyc7 lepw active | DONT_USE_CHECK PASS 1_2_yosys.v: no DONT_USE cell (*x1p*_ASAP7* *xp*_ASAP7* SDF* ICG*)
+epyc9 restore active | DONT_USE_CHECK PASS 1_2_yosys.v: no DONT_USE cell (*x1p*_ASAP7* *xp*_ASAP7* SDF* ICG*)
+epyc9 spread active | DONT_USE_CHECK PASS 1_2_yosys.v: no DONT_USE cell (*x1p*_ASAP7* *xp*_ASAP7* SDF* ICG*)
+epyc9 btgroup active | 64.65. Executing AST frontend in derive mode using pre-parsed AST for module `\ot_s81sl_xs4'.
+epyc9 legalroute active | 
+epyc8 btstream active | SDC_LINT PASS /work errors 0 liberty 16
+epyc8 mus_eco active most_recent_odb=5_1_grt.odb | OT_HOLD_AFTER_TT RESTORE grt step rc 0 (hold_after_tt_grt.log): 5_1_grt.odb + GRT sidecars unchanged
