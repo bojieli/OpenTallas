@@ -122,9 +122,12 @@ PIO0, P_ARR, P_PO_M, PIO_EARLY = 285, 70, 8, 150
 # rows q -> att -> sm_r*: SOT_W_LAT + 2K.  PIO and KPV do not move (jcs / pio_o / scores are out-lanes delayed together).  Default
 # K = 0 = unchanged; composes additively with every SERVICE_TIMING profile.  Env OT_SVC_ATT_K or lower_svc --svc-cut-k N.
 SVC_ATT_K = 0
+SCHED = None
 def set_att_k(k):
     """move P_ARR / PV_LAT / SOT_W_LAT to cut depth k (idempotent: relative to the depth already applied)"""
     global SVC_ATT_K, P_ARR, PV_LAT, SOT_W_LAT
+    if int(k) and SCHED is not None:
+        raise ValueError('--svc-sched-tree does not compose with OT_SVC_ATT_K')
     d = 2 * (int(k) - SVC_ATT_K)
     P_ARR += d; PV_LAT += d; SOT_W_LAT += d; SVC_ATT_K = int(k)
 set_att_k(int(os.environ.get('OT_SVC_ATT_K', '0')))
@@ -226,6 +229,49 @@ W_SLACK = 560                # WIN_LOAD -> GO: 64 code + 2 scale reads a PC at D
 Q_ARM = 4                    # j pin -> first q header (job pin flop + table push, ot_s81_svc_job.sv:31-32, 91-92)
 JD_LAT = 1                   # last P.V word at the pv pin -> jd done pulse (SVC-PV3 logs: end = pv_last + 1)
 JD_NOPV = -6                 # the half without the quarter's P.V: jd done = pv_first - 6 (bench_svc run1, both seeds)
+
+# SVC-SCHED (12-03): bound-lane schedule terms.  tree.json is written by tools/s81_dv/svc_rs/svc_rs_tree.py --lat from the bound
+# plan (the same run that emits the role ROM headers).  Global dates add compiler.excess (P_ARR + p_frame, PIO + score_tap,
+# PV_LAT + pv_pin, JD_LAT + status_after_pv); the SOT booking takes per-head dn / return / status path times in place of
+# hop * depth and sot_w_lat_extra_by_head. The tree carries the attention displacement.
+# Set OT_SVC_SCHED_TREE or --svc-sched-tree to select it. One H16 T128 fixed image has a 16-slice bench receipt.
+PIO_LANE = 0
+
+
+def read_sched_tree(path):
+    """Validate the complete table before changing the active dates."""
+    if SVC_ATT_K:
+        raise ValueError('--svc-sched-tree does not compose with OT_SVC_ATT_K')
+    t = json.loads(Path(path).read_text())
+    if t['bound'].get('hypothetical') is not False:
+        raise ValueError('svc schedule tree is hypothetical (torn lane words in its bind): no dates from it')
+    c = t['compiler']
+    heads = {}
+    for sid, v in t['slices'].items():
+        heads[int(v['tile'])] = dict(sid=int(sid), t_dn=int(v['t_dn']), t_up=int(v['t_up']), t_status=int(v['t_status']),
+                                     w_extra=int(c['sot_w_lat_extra_by_head'][str(v['tile'])]))
+    if len(t['slices']) != 16 or sorted(heads) != list(range(16)):
+        raise ValueError('svc schedule tree does not name all 16 heads')
+    terms = {key: int(c['excess'][key]) for key in ('p_frame', 'pv_pin', 'status_after_pv', 'score_tap')}
+    return dict(excess=terms, heads=heads, source=str(path), plan_sha256=t['bound']['plan_sha256'],
+                bus_groups_sha256=t['bound']['bus_groups_sha256'])
+
+
+def set_sched_tree(path):
+    """Install or remove a table, preserving separately priced tap dates."""
+    global SCHED, PIO_LANE, P_ARR, PV_LAT, JD_LAT
+    next_tree = read_sched_tree(path) if path else None
+    old = SCHED['excess'] if SCHED else {}
+    new = next_tree['excess'] if next_tree else {}
+    P_ARR += new.get('p_frame', 0) - old.get('p_frame', 0)
+    PV_LAT += new.get('pv_pin', 0) - old.get('pv_pin', 0)
+    JD_LAT += new.get('status_after_pv', 0) - old.get('status_after_pv', 0)
+    PIO_LANE = new.get('score_tap', 0)
+    SCHED = next_tree
+    return SCHED
+
+
+set_sched_tree(os.environ.get('OT_SVC_SCHED_TREE'))
 
 # S81-SVCC-1 (11-08) R5 (COORD 01:58 "R5 FORM"; interface S81-SVCRS-3 02:06 v1 + S81-SVCC-1 ACK): the svc slice head
 # width.  16 = today's H16 slice: ONE pass, every path below is the pre-R5 code, byte-identical.  8 = the R5 H8 slice:
@@ -739,7 +785,7 @@ class Job:
                     # on-die P: PIO after the SM's last e row (measured), the PV frame reaches the owners P_ARR after
                     # PIO, one word a cycle.  MUTANT 'pio_early': the GO frame's PIO PIO_EARLY cycles early, PO / PVO
                     # unchanged (the first P beats find no e row in pbuf: sticky slice fault)
-                    pio = pio_for(self.timing["pio"], T) + self.pio_extra + PIO_TAP
+                    pio = pio_for(self.timing["pio"], T) + self.pio_extra + PIO_TAP + PIO_LANE
                     pvs = pio
                     po = pio + P_ARR + -(-n // 2) + P_PO_M
                     if self.mutant == 'pio_early':
@@ -788,7 +834,7 @@ class Job:
         P.V: 8 ceil(T / 32) feed steps + KPV as H16; MORE = 1 but on the last pass."""
         T = self.T
         npw = -(-T // H8_P_ROWS)
-        pio = pio_for(self.timing["pio"], T) + self.pio_extra + PIO_TAP
+        pio = pio_for(self.timing["pio"], T) + self.pio_extra + PIO_TAP + PIO_LANE
         pvs = pio
         lag = h8_p_feed_lag(npw)
         po = check_loopx_po(pio + P_ARR + lag + P_PO_M)
@@ -1090,7 +1136,8 @@ def sot_booking_for(job, s):
     for g in range(H):
         r0 = at[f'SMJ_OP{g}'] + 1
         stride = 2 if getattr(job, 'hs', 16) == 8 else 1
-        wr[g] = (r0 - pw1 + SOT_W_LAT - SOT_SLACK, r0 + 31 * stride - pw1 + SOT_W_LAT + SOT_SLACK)
+        wl = SOT_W_LAT + (SCHED['heads'][g]['w_extra'] if SCHED else 0)
+        wr[g] = (r0 - pw1 + wl - SOT_SLACK, r0 + 31 * stride - pw1 + wl + SOT_SLACK)
     # Optional source-owned lifetime fence for externally generated q frames.
     # Move actual read/retire reservations, never clamp the reported done pulse.
     # Absent key preserves the historical booking.
@@ -1105,12 +1152,16 @@ def sot_booking_for(job, s):
     for half in ('W', 'E'):
         hs = sorted(((t, d) for sd, (t, d, hf) in depth.items() if hf == half), key=lambda x: (wr[x[0]][1], x[0]))
         # arrival (entry pv pins) of head k's first word = pw1 + SOT_INST + DN_HOP d + read + GW_ARR + RT_HOP d
-        lead = lambda d: SOT_INST + GW_ARR + (DN_HOP + RT_HOP) * d
-        a0 = max(pw1 + wr[t][1] + 2 + lead(d) - GW_SP * k for k, (t, d) in enumerate(hs))
+        # per head (tile t): operand dn path, gather return path, status up path; no table = hop * tree depth
+        dn = lambda t, d: SCHED['heads'][t]['t_dn'] if SCHED else DN_HOP * d
+        rt = lambda t, d: SCHED['heads'][t]['t_up'] if SCHED else RT_HOP * d
+        up = lambda t, d: SCHED['heads'][t]['t_status'] if SCHED else UP_HOP * d
+        lead = lambda t, d: SOT_INST + GW_ARR + dn(t, d) + rt(t, d)
+        a0 = max(pw1 + wr[t][1] + 2 + lead(t, d) - GW_SP * k for k, (t, d) in enumerate(hs))
         if last_q is not None:
             # Real completion: gather arrival, return, retire, up-tree and JD.
-            done_offset = max(GW_SP * k - GW_ARR - RT_HOP * d +
-                              SO_RETIRE + UP_HOP * d for k, (_, d) in enumerate(hs)) + JD_SO
+            done_offset = max(GW_SP * k - GW_ARR - rt(t, d) +
+                              SO_RETIRE + up(t, d) for k, (t, d) in enumerate(hs)) + JD_SO
             old_done = a0 + done_offset
             # The source edge is followed by the entry pin and A0 q sample.
             # A0 may retire with its final q word at that sample, and the
@@ -1122,11 +1173,11 @@ def sot_booking_for(job, s):
         last = 0
         for k, (t, d) in enumerate(hs):
             a = a0 + GW_SP * k
-            rd = a - pw1 - lead(d)
+            rd = a - pw1 - lead(t, d)
             heads[t] = dict(first=pw1 + SOT_INST + wr[t][0], last=pw1 + SOT_INST + wr[t][1],
                             read=pw1 + SOT_INST + rd, retire=pw1 + SOT_INST + rd + SO_RETIRE)
             arr[t] = (a, a + 31, d, half)
-            last = max(last, pw1 + SOT_INST + DN_HOP * d + rd + SO_RETIRE + UP_HOP * d)
+            last = max(last, pw1 + SOT_INST + dn(t, d) + rd + SO_RETIRE + up(t, d))
         done[half] = last + JD_SO
     install = pw1 + SOT_INST
     gx0 = install - 1                                  # dsdv_sm_gx counts from the sot cfg_v edge (one before install)
@@ -1403,6 +1454,8 @@ def main(argv=None):
     ap.add_argument('--svc-cut-k', type=int, default=None,
                     help='uniform attention-cut depth K on all 16 slices (rtl -DOT_SVC_ATT_K=K): P_ARR / PV_LAT / SOT_W_LAT + 2K; default env OT_SVC_ATT_K else 0')
     ap.add_argument('--svc-loopx', action='store_true', help='rtl -DOT_SVC_ATT_LOOPX build: apply its compiler rules (see set_loopx)')
+    ap.add_argument('--svc-sched-tree', default=None,
+                    help='tree.json of svc_rs_tree.py --lat for the bound plan: P_ARR / PIO / PV_LAT / JD_LAT and per-head SOT terms; default env OT_SVC_SCHED_TREE')
     ap.add_argument('--svc-asbuilt', default=os.environ.get('OT_SVC_ASBUILT'),
                     help='bound as-built manifest: take the svc depth dates from its defines (see depths_from_asbuilt)')
     ap.add_argument('--timing-profile', choices=tuple(SERVICE_TIMING), default='legacy_fg3')
@@ -1419,6 +1472,8 @@ def main(argv=None):
                          '(run_svc_bench.sh builds PV_IDENTITY=1, whose launch check faults without an owner); '
                          "'none' lowers the identity-off images for a PV_IDENTITY=0 build")
     a = ap.parse_args(argv)
+    if a.svc_sched_tree:
+        set_sched_tree(a.svc_sched_tree)
     if a.svc_asbuilt:
         apply_asbuilt_dates(a.svc_asbuilt)
     if a.svc_cut_k is not None:

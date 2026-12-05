@@ -1,0 +1,182 @@
+SVCLOW_IMG dir=/srv/opentallas-scratch2/claude/CODEX-AJ/image/base nq=818 T=128 jW=94 jE=84 go=1555 pv_frame=1929 exp_pv0=2324 exp_done=3358 hbm=2096 seed=1
+LXCFG lane_on 1
+WD cyc=0 idle=0 sig=0 sxf=0000000000000000 lf=0000000000000000
+WD cyc=500 idle=0 sig=1573 sxf=0000000000000000 lf=0000000000000000
+WD cyc=1000 idle=349 sig=2166 sxf=0000000000000000 lf=0000000000000000
+WD cyc=1500 idle=0 sig=2372 sxf=0000000000000000 lf=0000000000000000
+SVCEDGE EXP slice=8 cyc=1917 a=2
+SVCEDGE EXP slice=12 cyc=1917 a=1
+SVCEDGE EXP slice=8 cyc=1918 a=18
+SVCEDGE EXP slice=12 cyc=1918 a=17
+SVCEDGE EXP slice=8 cyc=1919 a=34
+SVCEDGE EXP slice=12 cyc=1919 a=33
+SVCEDGE EXP slice=8 cyc=1920 a=50
+SVCEDGE EXP slice=12 cyc=1920 a=49
+SVCEDGE EXP slice=8 cyc=1921 a=66
+SVCEDGE EXP slice=12 cyc=1921 a=65
+SVCEDGE EXP slice=8 cyc=1922 a=82
+SVCEDGE EXP slice=12 cyc=1922 a=81
+SVCEDGE EXP slice=8 cyc=1923 a=98
+SVCEDGE EXP slice=12 cyc=1923 a=97
+SVCEDGE EXP slice=8 cyc=1924 a=114
+SVCEDGE EXP slice=12 cyc=1924 a=113
+SVCEDGE EXP slice=10 cyc=1925 a=0
+SVCEDGE EXP slice=10 cyc=1926 a=16
+SVCEDGE EXP slice=10 cyc=1927 a=32
+SVCEDGE EXP slice=10 cyc=1928 a=48
+SVCEDGE EXP slice=2 cyc=1929 a=15
+SVCEDGE EXP slice=10 cyc=1929 a=64
+SVCEDGE EXP slice=2 cyc=1930 a=31
+SVCEDGE EXP slice=9 cyc=1930 a=3
+SVCEDGE EXP slice=10 cyc=1930 a=80
+SVCEDGE EXP slice=1 cyc=1931 a=13
+SVCEDGE EXP slice=2 cyc=1931 a=47
+SVCEDGE EXP slice=9 cyc=1931 a=19
+SVCEDGE EXP slice=10 cyc=1931 a=96
+SVCEDGE EXP slice=1 cyc=1932 a=29
+SVCEDGE EXP slice=2 cyc=1932 a=63
+SVCEDGE EXP slice=9 cyc=1932 a=35
+SVCEDGE EXP slice=10 cyc=1932 a=112
+SVCEDGE EXP slice=14 cyc=1932 a=6
+SVCEDGE EXP slice=1 cyc=1933 a=45
+SVCEDGE EXP slice=2 cyc=1933 a=79
+SVCEDGE EXP slice=9 cyc=1933 a=51
+SVCEDGE EXP slice=14 cyc=1933 a=22
+SVCEDGE EXP slice=1 cyc=1934 a=61
+SVCEDGE EXP slice=2 cyc=1934 a=95
+SVCEDGE EXP slice=9 cyc=1934 a=67
+SVCEDGE EXP slice=13 cyc=1934 a=5
+SVCEDGE EXP slice=14 cyc=1934 a=38
+SVCEDGE EXP slice=1 cyc=1935 a=77
+SVCEDGE EXP slice=2 cyc=1935 a=111
+SVCEDGE EXP slice=9 cyc=1935 a=83
+SVCEDGE EXP slice=13 cyc=1935 a=21
+SVCEDGE EXP slice=14 cyc=1935 a=54
+SVCEDGE EXP slice=1 cyc=1936 a=93
+SVCEDGE EXP slice=2 cyc=1936 a=127
+SVCEDGE EXP slice=9 cyc=1936 a=99
+SVCEDGE EXP slice=13 cyc=1936 a=37
+SVCEDGE EXP slice=14 cyc=1936 a=70
+SVCEDGE EXP slice=1 cyc=1937 a=109
+SVCEDGE EXP slice=9 cyc=1937 a=115
+SVCEDGE EXP slice=13 cyc=1937 a=53
+SVCEDGE EXP slice=14 cyc=1937 a=86
+SVCEDGE EXP slice=1 cyc=1938 a=125
+SVCEDGE EXP slice=13 cyc=1938 a=69
+SVCEDGE EXP slice=14 cyc=1938 a=102
+SVCEDGE EXP slice=0 cyc=1939 a=12
+SVCEDGE EXP slice=4 cyc=1939 a=8
+SVCEDGE EXP slice=13 cyc=1939 a=85
+SVCEDGE EXP slice=14 cyc=1939 a=118
+SVCEDGE EXP slice=0 cyc=1940 a=28
+SVCEDGE EXP slice=4 cyc=1940 a=24
+SVCEDGE EXP slice=13 cyc=1940 a=101
+SVCEDGE EXP slice=0 cyc=1941 a=44
+SVCEDGE EXP slice=4 cyc=1941 a=40
+SVCEDGE EXP slice=13 cyc=1941 a=117
+SVCEDGE EXP slice=0 cyc=1942 a=60
+SVCEDGE EXP slice=3 cyc=1942 a=14
+SVCEDGE EXP slice=4 cyc=1942 a=56
+SVCEDGE EXP slice=0 cyc=1943 a=76
+SVCEDGE EXP slice=3 cyc=1943 a=30
+SVCEDGE EXP slice=4 cyc=1943 a=72
+SVCEDGE EXP slice=0 cyc=1944 a=92
+SVCEDGE EXP slice=3 cyc=1944 a=46
+SVCEDGE EXP slice=4 cyc=1944 a=88
+SVCEDGE EXP slice=11 cyc=1944 a=4
+SVCEDGE EXP slice=15 cyc=1944 a=7
+SVCEDGE EXP slice=0 cyc=1945 a=108
+SVCEDGE EXP slice=3 cyc=1945 a=62
+SVCEDGE EXP slice=4 cyc=1945 a=104
+SVCEDGE EXP slice=11 cyc=1945 a=20
+SVCEDGE EXP slice=15 cyc=1945 a=23
+SVCEDGE EXP slice=0 cyc=1946 a=124
+SVCEDGE EXP slice=3 cyc=1946 a=78
+SVCEDGE EXP slice=4 cyc=1946 a=120
+SVCEDGE EXP slice=7 cyc=1946 a=10
+SVCEDGE EXP slice=11 cyc=1946 a=36
+SVCEDGE EXP slice=15 cyc=1946 a=39
+SVCEDGE EXP slice=3 cyc=1947 a=94
+SVCEDGE EXP slice=7 cyc=1947 a=26
+SVCEDGE EXP slice=11 cyc=1947 a=52
+SVCEDGE EXP slice=15 cyc=1947 a=55
+SVCEDGE EXP slice=3 cyc=1948 a=110
+SVCEDGE EXP slice=7 cyc=1948 a=42
+SVCEDGE EXP slice=11 cyc=1948 a=68
+SVCEDGE EXP slice=15 cyc=1948 a=71
+SVCEDGE EXP slice=3 cyc=1949 a=126
+SVCEDGE EXP slice=7 cyc=1949 a=58
+SVCEDGE EXP slice=11 cyc=1949 a=84
+SVCEDGE EXP slice=15 cyc=1949 a=87
+SVCEDGE EXP slice=7 cyc=1950 a=74
+SVCEDGE EXP slice=11 cyc=1950 a=100
+SVCEDGE EXP slice=15 cyc=1950 a=103
+SVCEDGE EXP slice=7 cyc=1951 a=90
+SVCEDGE EXP slice=11 cyc=1951 a=116
+SVCEDGE EXP slice=15 cyc=1951 a=119
+SVCEDGE EXP slice=7 cyc=1952 a=106
+SVCEDGE EXP slice=7 cyc=1953 a=122
+SVCEDGE EXP slice=5 cyc=1955 a=9
+SVCEDGE EXP slice=5 cyc=1956 a=25
+SVCEDGE EXP slice=6 cyc=1956 a=11
+SVCEDGE EXP slice=5 cyc=1957 a=41
+SVCEDGE EXP slice=6 cyc=1957 a=27
+SVCEDGE EXP slice=5 cyc=1958 a=57
+SVCEDGE EXP slice=6 cyc=1958 a=43
+SVCEDGE EXP slice=5 cyc=1959 a=73
+SVCEDGE EXP slice=6 cyc=1959 a=59
+SVCEDGE EXP slice=5 cyc=1960 a=89
+SVCEDGE EXP slice=6 cyc=1960 a=75
+SVCEDGE EXP slice=5 cyc=1961 a=105
+SVCEDGE EXP slice=6 cyc=1961 a=91
+SVCEDGE EXP slice=5 cyc=1962 a=121
+SVCEDGE EXP slice=6 cyc=1962 a=107
+SVCEDGE EXP slice=6 cyc=1963 a=123
+WD cyc=2000 idle=149 sig=6556 sxf=0000000000000000 lf=0000000000000000
+WD cyc=2500 idle=0 sig=11420 sxf=0000000000000000 lf=0000000000000000
+WD cyc=3000 idle=0 sig=15733 sxf=0000000000000000 lf=0000000000000000
+WD cyc=3500 idle=120 sig=16340 sxf=0000000000000000 lf=0000000000000000
+SVCLOW_ALLQ W first=2324 last=2643 words=320 E first=2324 last=2643 words=320 exp_first=2324 exp_last=2643
+SVCLOW_SCHED go=1555 pv_frame=1929 first_score=1751 last_score=1782 pv_first=2324 exp_pv_first=2324 pv_last=2643 done_W=3379 exp_done_W=3379 done_E=3358 exp_done_E=3358 n_done=1/1 q_sent=818/818 late_q=0 pv_early=0 hbm_wr=32 hbm_rd=2112 sched_bad=0
+SVCLOW_P pmode=1 go=1555 p_nominal=1929 erow_first=1917 erow_last_min=2803 erow_last_max=3306 p_beat_first=2058 p_beat_last=2120 pf_W=2087 pf_E=2075 pf_n=1/1 p_beats=32 p_checked=2048 p_errors=0 pf_errors=0 npw=65
+SVCLOW_SOH slice=0 head=12 so_rows=32 so_first=3087 so_last=3118 beats=8 gw_first=3199
+SVCLOW_SOH slice=1 head=13 so_rows=32 so_first=3151 so_last=3182 beats=8 gw_first=3247
+SVCLOW_SOH slice=2 head=15 so_rows=32 so_first=3275 so_last=3306 beats=8 gw_first=3343
+SVCLOW_SOH slice=3 head=14 so_rows=32 so_first=3207 so_last=3238 beats=8 gw_first=3295
+SVCLOW_SOH slice=4 head=8 so_rows=32 so_first=2805 so_last=2836 beats=8 gw_first=3007
+SVCLOW_SOH slice=5 head=9 so_rows=32 so_first=2869 so_last=2900 beats=8 gw_first=3055
+SVCLOW_SOH slice=6 head=11 so_rows=32 so_first=3014 so_last=3045 beats=8 gw_first=3151
+SVCLOW_SOH slice=7 head=10 so_rows=32 so_first=2946 so_last=2977 beats=8 gw_first=3103
+SVCLOW_SOH slice=8 head=2 so_rows=32 so_first=2916 so_last=2947 beats=8 gw_first=3082
+SVCLOW_SOH slice=9 head=3 so_rows=32 so_first=2978 so_last=3009 beats=8 gw_first=3130
+SVCLOW_SOH slice=10 head=0 so_rows=32 so_first=2772 so_last=2803 beats=8 gw_first=2986
+SVCLOW_SOH slice=11 head=4 so_rows=32 so_first=3034 so_last=3065 beats=8 gw_first=3178
+SVCLOW_SOH slice=12 head=1 so_rows=32 so_first=2850 so_last=2881 beats=8 gw_first=3034
+SVCLOW_SOH slice=13 head=5 so_rows=32 so_first=3110 so_last=3141 beats=8 gw_first=3226
+SVCLOW_SOH slice=14 head=6 so_rows=32 so_first=3189 so_last=3220 beats=8 gw_first=3274
+SVCLOW_SOH slice=15 head=7 so_rows=32 so_first=3252 so_last=3283 beats=8 gw_first=3322
+SVCLOW_SO so_errors=0 bad_heads=0 gw_W=192 gw_E=192 gw_first_W=3007 gw_last_W=3373 gw_first_E=2986 gw_last_E=3352 gw_errors=0
+SVCLOW die=0 st=0 allq=1 T=128 root_beats=32 sc_checked=2048 sc_errors=0 order_errors=0 se_checked=2048 se_errors=0 se_bad_slices=0 sm_rows_bad=0 pv_checked=8192 pv_errors=0 pv_words=640 pv_gaps=0 pv_other_entry=0 jd_fault=0 root_fault=0 slice_faults=0000 first_fault_code=00000000 cred_err=0 sched_bad=0 cycles=3680 verdict=PASS
+- /srv/opentallas-scratch2/claude/SVC-SCHED/BENCH/gen/lx_fix/tb_svc_lower.sv:516: Verilog $finish
+SXF mask_sid15_to_0=0000000000000000 lf_mask=0000000000000000 cyc=3681
+SXF sid=00 sx_fault=0 first_cyc=-1 slice_fault=0 a_fc=00000000
+SXF sid=01 sx_fault=0 first_cyc=-1 slice_fault=0 a_fc=00000000
+SXF sid=02 sx_fault=0 first_cyc=-1 slice_fault=0 a_fc=00000000
+SXF sid=03 sx_fault=0 first_cyc=-1 slice_fault=0 a_fc=00000000
+SXF sid=04 sx_fault=0 first_cyc=-1 slice_fault=0 a_fc=00000000
+SXF sid=05 sx_fault=0 first_cyc=-1 slice_fault=0 a_fc=00000000
+SXF sid=06 sx_fault=0 first_cyc=-1 slice_fault=0 a_fc=00000000
+SXF sid=07 sx_fault=0 first_cyc=-1 slice_fault=0 a_fc=00000000
+SXF sid=08 sx_fault=0 first_cyc=-1 slice_fault=0 a_fc=00000000
+SXF sid=09 sx_fault=0 first_cyc=-1 slice_fault=0 a_fc=00000000
+SXF sid=10 sx_fault=0 first_cyc=-1 slice_fault=0 a_fc=00000000
+SXF sid=11 sx_fault=0 first_cyc=-1 slice_fault=0 a_fc=00000000
+SXF sid=12 sx_fault=0 first_cyc=-1 slice_fault=0 a_fc=00000000
+SXF sid=13 sx_fault=0 first_cyc=-1 slice_fault=0 a_fc=00000000
+SXF sid=14 sx_fault=0 first_cyc=-1 slice_fault=0 a_fc=00000000
+SXF sid=15 sx_fault=0 first_cyc=-1 slice_fault=0 a_fc=00000000
+SXF golden sc_chk=2048 sc_err=0 ord_err=0 se_chk=2048 se_err=0 pv_chk=8192 pv_err=0
+WD end cyc=3681 max_idle=643
+- S i m u l a t i o n   R e p o r t: Verilator 5.050 2026-07-01
+- Verilator: $finish at 4us; walltime 3393.142 s; speed 1.085 ns/s
+- Verilator: cpu 2228.162 s on 17 threads; allocated 17093 MB

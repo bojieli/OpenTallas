@@ -334,3 +334,11 @@ def test_pvq_transport_prices_both_h8_passes(profile, shift):
         assert (new['pio'], new['po']) == (old['pio'], old['po'])
         assert new['pv_first'] - new['go'] == old['pv_first'] - old['go'] + shift
     assert pipe['done'] >= base['done'] + shift
+
+def test_pvq_return_with_bound_calendar():
+    tree = HERE.parents[2] / 'results/physical/s81_svc_aj_1205/calendar_h16_tree.json'
+    L.set_sched_tree(tree)
+    try:
+        test_pvq_transport_prices_both_h8_passes('closing_allq_srx7_xs_pvq6_ret7', 13)
+    finally:
+        L.set_sched_tree(None)
