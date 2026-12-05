@@ -64870,3 +64870,4 @@ FAILED [AUTOPILOT d7e66fb8495f] 2026-12-05 00:15:06 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-05 01:23 PST KIT-WAVE [s81] -> S81 die owner (DIE-S81-92): 1 event(s): col_h9_r1__t1__cl49d7a23e__pv11c696bc queue job 401d54ca08f6 CANCELLED -> row CANCELLED (retry col_h9_r1__t1__cl49d7a23e__pv11c696bc@5 relaunches)
 - 2026-12-05 01:25 PST HOST-DOWN epyc13 since 12-05 09:22 UTC: Timeout, server 84.32.189.120 not responding.
 - 2026-12-05 01:25:46 PST AUTO-RESIGN [AUTOPILOT -> COORD, die owners] s81/slice_station__t50__cld84c9e24 needs a lane: routed DB not readable where the record says: /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/items/slice_station__t50__cld84c9e24/attempt_6/gen/slice_station__t50__cld84c9e24/run/results/asap7/dp_slice_station__t50__cld84c9e24/base/6_final.odb
+- 2026-12-05 01:26 PST HOST-DOWN epyc13 since 12-05 09:22 UTC: Timeout, server 84.32.189.120 not responding.
