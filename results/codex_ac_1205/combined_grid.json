@@ -1,0 +1,44 @@
+{
+  "db": "combined-grt",
+  "width": 560,
+  "height": 2667,
+  "layers": {
+    "M2": {
+      "resource": 21834400.0,
+      "demand": 14853179.0,
+      "overflow": 0,
+      "peak": 0
+    },
+    "M3": {
+      "resource": 23682960.0,
+      "demand": 14381391.0,
+      "overflow": 0,
+      "peak": 0
+    },
+    "M4": {
+      "resource": 17741187.0,
+      "demand": 7248904.0,
+      "overflow": 0,
+      "peak": 0
+    },
+    "M5": {
+      "resource": 17764429.0,
+      "demand": 7209968.0,
+      "overflow": 0,
+      "peak": 0
+    },
+    "M6": {
+      "resource": 13305600.0,
+      "demand": 4574487.0,
+      "overflow": 0,
+      "peak": 0
+    },
+    "M7": {
+      "resource": 13321665.0,
+      "demand": 1792925.0,
+      "overflow": 0,
+      "peak": 0
+    }
+  },
+  "overflow": 0
+}
