@@ -1,0 +1,9 @@
+u_bound.u_y_xd_u_e12_u_w_xs_q0_0_0.q[190]$_DFF_P_/QN	u_bound.u_lk_xd_u_e12_u_w_xs_q0_0_0/q[190]$_DLATCH_N_/D	-1.006722
+u_bound.u_lpad_frame_int_i0.r[0][1156]$_DFF_P_/QN	u_bound.u_lpad_frame_int_i0.r[1][1156]$_DFF_P_/D	-0.698275
+u_bound.u_lk_xd_u_e12_u_w_xs_q0_0_0/q[3]$_DLATCH_N_/Q	u_bound.u_u_e12_u_w/xs_q0[3]	-0.362765
+u_bound.u_lk_xd_u_e14_u_w_xs_q1_0_0/q[98]$_DLATCH_N_/Q	u_bound.u_u_e14_u_w/xs_q1[98]	-0.319689
+u_bound.u_lk_xd_u_e12_u_w_cfg_d_0_0/q[28]$_DLATCH_N_/Q	u_bound.u_u_e12_u_w/cfg_d[28]	-0.297762
+u_bound.u_lk_xd_u_e10_u_w_xs_q1_0_0/q[56]$_DLATCH_N_/Q	u_bound.u_u_e10_u_w/xs_q1[56]	-0.234368
+u_bound.u_lk_xd_u_e14_u_w_xs_q1_0_0/q[14]$_DLATCH_N_/Q	u_bound.u_u_e14_u_w/xs_q1[14]	-0.179412
+u_bound.u_rrl_70/q$_DFF_P_/QN	u_bound.u_rrl_71/q$_DFF_P_/D	-0.068112
+u_bound.u_lk_xd_u_e10_u_w_xs_q1_0_0/q[95]$_DLATCH_N_/Q	u_bound.u_u_e10_u_w/xs_q1[95]	-0.035139
