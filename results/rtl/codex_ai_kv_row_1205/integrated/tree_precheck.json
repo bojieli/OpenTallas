@@ -1,0 +1,11 @@
+{
+ "tree": "/srv/opentallas-scratch2/claude/CODEX-AI/row/view",
+ "plan": "physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-DIEPLAN.json",
+ "findings": [
+  "WARN SCHEMA-KEYS $.partition_types.*.clock.landing_origin_raw x8 unknown to gate tree /srv/opentallas-scratch2/claude/CODEX-AI/row/view schema.py f426164c66e6: unknown to the launch rt schema too (first $.partition_types.kv3_hgi.clock.landing_origin_raw)",
+  "LIST SCHEMA-KEYS gate tree schema.py f426164c66e6: 8 unknown key(s); launch rt /srv/opentallas-scratch2/claude/KV-DIEPLAN-D/rtdev schema.py f426164c66e6: 8",
+  "LIST TREE-SOURCES 84 path(s) + 0 *_sources folder(s) checked, 0 missing",
+  "LIST TREE-FRESH fork of /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r6_refloor_1204 at ?, seal then 744a24e07da8 now 744a24e07da8, fresh",
+  "LIST TREE-PRECHECK 1 warning(s) in 14.9 s (report only)"
+ ]
+}

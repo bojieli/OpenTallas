@@ -1,0 +1,8 @@
+{
+ "schema": "opentallas.bind_errors_all.v1",
+ "verdict": "PASS",
+ "n_errors": 0,
+ "by_class": {},
+ "by_type": {},
+ "errors": []
+}

@@ -1,0 +1,885 @@
+{
+  "partitions": 175,
+  "types": {
+    "kv3_hg": {
+      "instances": 4,
+      "module": "kv3_hg_part",
+      "leaves": 91,
+      "params": 0,
+      "straps": 24,
+      "out_buses": 14,
+      "in_buses": 11
+    },
+    "kv3_hg_v1__r889141819": {
+      "instances": 1,
+      "module": "kv3_hg_v1__r889141819",
+      "leaves": 91,
+      "params": 0,
+      "straps": 24,
+      "out_buses": 19,
+      "in_buses": 19
+    },
+    "kv3_hg_v1__r88f4bfb40": {
+      "instances": 2,
+      "module": "kv3_hg_v1__r88f4bfb40",
+      "leaves": 91,
+      "params": 0,
+      "straps": 24,
+      "out_buses": 19,
+      "in_buses": 19
+    },
+    "kv3_hg_v1__r8dffc461a": {
+      "instances": 1,
+      "module": "kv3_hg_v1__r8dffc461a",
+      "leaves": 91,
+      "params": 0,
+      "straps": 24,
+      "out_buses": 19,
+      "in_buses": 19
+    },
+    "kv3_hg_v1p2": {
+      "instances": 4,
+      "module": "kv3_hg_v1p2",
+      "leaves": 91,
+      "params": 0,
+      "straps": 24,
+      "out_buses": 19,
+      "in_buses": 19
+    },
+    "kv3_hg_v1p3__r81da466fe": {
+      "instances": 1,
+      "module": "kv3_hg_v1p3__r81da466fe",
+      "leaves": 91,
+      "params": 0,
+      "straps": 24,
+      "out_buses": 19,
+      "in_buses": 19
+    },
+    "kv3_hg_v1p3__r838481cd7": {
+      "instances": 2,
+      "module": "kv3_hg_v1p3__r838481cd7",
+      "leaves": 91,
+      "params": 0,
+      "straps": 24,
+      "out_buses": 19,
+      "in_buses": 19
+    },
+    "kv3_hg_v1p3__r8c662a835": {
+      "instances": 1,
+      "module": "kv3_hg_v1p3__r8c662a835",
+      "leaves": 91,
+      "params": 0,
+      "straps": 24,
+      "out_buses": 19,
+      "in_buses": 19
+    },
+    "kv3_hg_v1p4": {
+      "instances": 4,
+      "module": "kv3_hg_v1p4",
+      "leaves": 91,
+      "params": 0,
+      "straps": 24,
+      "out_buses": 19,
+      "in_buses": 19
+    },
+    "kv3_hg_v1p5": {
+      "instances": 4,
+      "module": "kv3_hg_v1p5",
+      "leaves": 91,
+      "params": 0,
+      "straps": 24,
+      "out_buses": 19,
+      "in_buses": 19
+    },
+    "kv3_hg_v1p6": {
+      "instances": 4,
+      "module": "kv3_hg_v1p6",
+      "leaves": 91,
+      "params": 0,
+      "straps": 24,
+      "out_buses": 19,
+      "in_buses": 19
+    },
+    "kv3_hg_v3": {
+      "instances": 4,
+      "module": "kv3_hg_v3_part",
+      "leaves": 91,
+      "params": 0,
+      "straps": 24,
+      "out_buses": 14,
+      "in_buses": 17
+    },
+    "kv3_hgi": {
+      "instances": 2,
+      "module": "kv3_hgi_part",
+      "leaves": 84,
+      "params": 0,
+      "straps": 24,
+      "out_buses": 2,
+      "in_buses": 3
+    },
+    "kv3_hgi_v1__cl141fc26e": {
+      "instances": 6,
+      "module": "kv3_hgi_v1__cl141fc26e",
+      "leaves": 84,
+      "params": 0,
+      "straps": 24,
+      "out_buses": 2,
+      "in_buses": 3
+    },
+    "kv3_hgi_v1__cl42bc8b12": {
+      "instances": 6,
+      "module": "kv3_hgi_v1__cl42bc8b12",
+      "leaves": 84,
+      "params": 0,
+      "straps": 24,
+      "out_buses": 2,
+      "in_buses": 3
+    },
+    "kv3_hgi_v2__cl2862d491": {
+      "instances": 1,
+      "module": "kv3_hgi_v2__cl2862d491",
+      "leaves": 84,
+      "params": 0,
+      "straps": 24,
+      "out_buses": 2,
+      "in_buses": 3
+    },
+    "kv3_hgi_v2__cle0015330": {
+      "instances": 1,
+      "module": "kv3_hgi_v2__cle0015330",
+      "leaves": 84,
+      "params": 0,
+      "straps": 24,
+      "out_buses": 2,
+      "in_buses": 3
+    },
+    "kv3_hgi_v3": {
+      "instances": 1,
+      "module": "kv3_hgi_v3_part",
+      "leaves": 84,
+      "params": 0,
+      "straps": 24,
+      "out_buses": 2,
+      "in_buses": 3
+    },
+    "kv3_hgi_v4": {
+      "instances": 6,
+      "module": "kv3_hgi_v4_part",
+      "leaves": 84,
+      "params": 0,
+      "straps": 24,
+      "out_buses": 2,
+      "in_buses": 3
+    },
+    "kv3_hgi_v5": {
+      "instances": 1,
+      "module": "kv3_hgi_v5_part",
+      "leaves": 84,
+      "params": 0,
+      "straps": 24,
+      "out_buses": 2,
+      "in_buses": 3
+    },
+    "kv3_hgi_v6": {
+      "instances": 1,
+      "module": "kv3_hgi_v6_part",
+      "leaves": 84,
+      "params": 0,
+      "straps": 24,
+      "out_buses": 2,
+      "in_buses": 3
+    },
+    "kv3_hgi_v7": {
+      "instances": 6,
+      "module": "kv3_hgi_v7_part",
+      "leaves": 84,
+      "params": 0,
+      "straps": 24,
+      "out_buses": 2,
+      "in_buses": 3
+    },
+    "kv3_hgi_v8": {
+      "instances": 1,
+      "module": "kv3_hgi_v8_part",
+      "leaves": 84,
+      "params": 0,
+      "straps": 24,
+      "out_buses": 2,
+      "in_buses": 3
+    },
+    "kv3_hroot": {
+      "instances": 4,
+      "module": "kv3_hroot_part",
+      "leaves": 2,
+      "params": 0,
+      "straps": 0,
+      "out_buses": 12,
+      "in_buses": 9
+    },
+    "kv3_hub_C": {
+      "instances": 1,
+      "module": "kv3_hub_C_part",
+      "leaves": 12,
+      "params": 0,
+      "straps": 2,
+      "out_buses": 50,
+      "in_buses": 211
+    },
+    "kv3_hub_Ei": {
+      "instances": 1,
+      "module": "kv3_hub_Ei_part",
+      "leaves": 4,
+      "params": 0,
+      "straps": 0,
+      "out_buses": 1,
+      "in_buses": 5
+    },
+    "kv3_hub_Eo": {
+      "instances": 1,
+      "module": "kv3_hub_Eo_part",
+      "leaves": 8,
+      "params": 0,
+      "straps": 2,
+      "out_buses": 31,
+      "in_buses": 26
+    },
+    "kv3_hub_Wi": {
+      "instances": 1,
+      "module": "kv3_hub_Wi_part",
+      "leaves": 3,
+      "params": 0,
+      "straps": 0,
+      "out_buses": 202,
+      "in_buses": 52
+    },
+    "kv3_hub_Wo": {
+      "instances": 1,
+      "module": "kv3_hub_Wo_part",
+      "leaves": 8,
+      "params": 0,
+      "straps": 2,
+      "out_buses": 31,
+      "in_buses": 26
+    },
+    "kv3_io_cor": {
+      "instances": 1,
+      "module": "kv3_io_cor_part",
+      "leaves": 0,
+      "params": 0,
+      "straps": 0,
+      "out_buses": 6,
+      "in_buses": 3
+    },
+    "kv3_io_cor_v1": {
+      "instances": 1,
+      "module": "kv3_io_cor_v1_part",
+      "leaves": 0,
+      "params": 0,
+      "straps": 0,
+      "out_buses": 0,
+      "in_buses": 0
+    },
+    "kv3_io_ft": {
+      "instances": 1,
+      "module": "kv3_io_ft_part",
+      "leaves": 0,
+      "params": 0,
+      "straps": 0,
+      "out_buses": 0,
+      "in_buses": 0
+    },
+    "kv3_io_ft_v1": {
+      "instances": 1,
+      "module": "kv3_io_ft_v1_part",
+      "leaves": 0,
+      "params": 0,
+      "straps": 0,
+      "out_buses": 0,
+      "in_buses": 0
+    },
+    "kv3_pc__cl254f2e73__r872e39b5a": {
+      "instances": 1,
+      "module": "kv3_pc__cl254f2e73__r872e39b5a",
+      "leaves": 13,
+      "params": 0,
+      "straps": 1,
+      "out_buses": 19,
+      "in_buses": 23
+    },
+    "kv3_pc__cl254f2e73__r8b421e514": {
+      "instances": 1,
+      "module": "kv3_pc__cl254f2e73__r8b421e514",
+      "leaves": 13,
+      "params": 0,
+      "straps": 1,
+      "out_buses": 19,
+      "in_buses": 23
+    },
+    "kv3_pc__cl5a95b461__r85c02c25c": {
+      "instances": 1,
+      "module": "kv3_pc__cl5a95b461__r85c02c25c",
+      "leaves": 13,
+      "params": 0,
+      "straps": 1,
+      "out_buses": 19,
+      "in_buses": 23
+    },
+    "kv3_pc__cl5a95b461__r882954158": {
+      "instances": 1,
+      "module": "kv3_pc__cl5a95b461__r882954158",
+      "leaves": 13,
+      "params": 0,
+      "straps": 1,
+      "out_buses": 19,
+      "in_buses": 23
+    },
+    "kv3_pc_v1__cl23f6a148": {
+      "instances": 4,
+      "module": "kv3_pc_v1__cl23f6a148",
+      "leaves": 13,
+      "params": 0,
+      "straps": 0,
+      "out_buses": 29,
+      "in_buses": 34
+    },
+    "kv3_pc_v1__cl4ea58a5c__r828e1c2a5": {
+      "instances": 1,
+      "module": "kv3_pc_v1__cl4ea58a5c__r828e1c2a5",
+      "leaves": 13,
+      "params": 0,
+      "straps": 0,
+      "out_buses": 29,
+      "in_buses": 34
+    },
+    "kv3_pc_v1__cl4ea58a5c__r84d0332e1": {
+      "instances": 1,
+      "module": "kv3_pc_v1__cl4ea58a5c__r84d0332e1",
+      "leaves": 13,
+      "params": 0,
+      "straps": 0,
+      "out_buses": 29,
+      "in_buses": 34
+    },
+    "kv3_pc_v1__cl4ea58a5c__r877307f5d": {
+      "instances": 1,
+      "module": "kv3_pc_v1__cl4ea58a5c__r877307f5d",
+      "leaves": 13,
+      "params": 0,
+      "straps": 0,
+      "out_buses": 29,
+      "in_buses": 34
+    },
+    "kv3_pc_v1__cl4ea58a5c__r884969661": {
+      "instances": 1,
+      "module": "kv3_pc_v1__cl4ea58a5c__r884969661",
+      "leaves": 13,
+      "params": 0,
+      "straps": 0,
+      "out_buses": 29,
+      "in_buses": 34
+    },
+    "kv3_pc_v1__cl4ea58a5c__r8afe1e027": {
+      "instances": 2,
+      "module": "kv3_pc_v1__cl4ea58a5c__r8afe1e027",
+      "leaves": 13,
+      "params": 0,
+      "straps": 0,
+      "out_buses": 29,
+      "in_buses": 34
+    },
+    "kv3_pc_v1__cl4ea58a5c__r8c9cba7ae": {
+      "instances": 1,
+      "module": "kv3_pc_v1__cl4ea58a5c__r8c9cba7ae",
+      "leaves": 13,
+      "params": 0,
+      "straps": 0,
+      "out_buses": 29,
+      "in_buses": 34
+    },
+    "kv3_pc_v1__cl4ea58a5c__r8ef700d7c": {
+      "instances": 1,
+      "module": "kv3_pc_v1__cl4ea58a5c__r8ef700d7c",
+      "leaves": 13,
+      "params": 0,
+      "straps": 0,
+      "out_buses": 29,
+      "in_buses": 34
+    },
+    "kv3_pc_v1__cl7f648944__r817e6c402": {
+      "instances": 1,
+      "module": "kv3_pc_v1__cl7f648944__r817e6c402",
+      "leaves": 13,
+      "params": 0,
+      "straps": 0,
+      "out_buses": 29,
+      "in_buses": 34
+    },
+    "kv3_pc_v1__cl7f648944__r825eb3cd0": {
+      "instances": 1,
+      "module": "kv3_pc_v1__cl7f648944__r825eb3cd0",
+      "leaves": 13,
+      "params": 0,
+      "straps": 0,
+      "out_buses": 29,
+      "in_buses": 34
+    },
+    "kv3_pc_v1__cl7f648944__r8422a4b86": {
+      "instances": 2,
+      "module": "kv3_pc_v1__cl7f648944__r8422a4b86",
+      "leaves": 13,
+      "params": 0,
+      "straps": 0,
+      "out_buses": 29,
+      "in_buses": 34
+    },
+    "kv3_pc_v1__cl7f648944__r87bd89c1f": {
+      "instances": 1,
+      "module": "kv3_pc_v1__cl7f648944__r87bd89c1f",
+      "leaves": 13,
+      "params": 0,
+      "straps": 0,
+      "out_buses": 29,
+      "in_buses": 34
+    },
+    "kv3_pc_v1__cl7f648944__r8898d69cf": {
+      "instances": 1,
+      "module": "kv3_pc_v1__cl7f648944__r8898d69cf",
+      "leaves": 13,
+      "params": 0,
+      "straps": 0,
+      "out_buses": 29,
+      "in_buses": 34
+    },
+    "kv3_pc_v1__cl7f648944__r8b2213035": {
+      "instances": 1,
+      "module": "kv3_pc_v1__cl7f648944__r8b2213035",
+      "leaves": 13,
+      "params": 0,
+      "straps": 0,
+      "out_buses": 29,
+      "in_buses": 34
+    },
+    "kv3_pc_v1__cl7f648944__r8c6505067": {
+      "instances": 1,
+      "module": "kv3_pc_v1__cl7f648944__r8c6505067",
+      "leaves": 13,
+      "params": 0,
+      "straps": 0,
+      "out_buses": 29,
+      "in_buses": 34
+    },
+    "kv3_pc_v1__cl7f648944__r8d9b5d53e": {
+      "instances": 1,
+      "module": "kv3_pc_v1__cl7f648944__r8d9b5d53e",
+      "leaves": 13,
+      "params": 0,
+      "straps": 0,
+      "out_buses": 29,
+      "in_buses": 34
+    },
+    "kv3_pc_v1__cl7f648944__r8e08b358d": {
+      "instances": 1,
+      "module": "kv3_pc_v1__cl7f648944__r8e08b358d",
+      "leaves": 13,
+      "params": 0,
+      "straps": 0,
+      "out_buses": 29,
+      "in_buses": 34
+    },
+    "kv3_pc_v1__cl7f648944__r8e7d31598": {
+      "instances": 1,
+      "module": "kv3_pc_v1__cl7f648944__r8e7d31598",
+      "leaves": 13,
+      "params": 0,
+      "straps": 0,
+      "out_buses": 29,
+      "in_buses": 34
+    },
+    "kv3_pc_v1__cl7f648944__r8f64f1de3": {
+      "instances": 1,
+      "module": "kv3_pc_v1__cl7f648944__r8f64f1de3",
+      "leaves": 13,
+      "params": 0,
+      "straps": 0,
+      "out_buses": 29,
+      "in_buses": 34
+    },
+    "kv3_pc_v3": {
+      "instances": 4,
+      "module": "kv3_pc_v3_part",
+      "leaves": 13,
+      "params": 0,
+      "straps": 0,
+      "out_buses": 28,
+      "in_buses": 33
+    },
+    "kv3_phy": {
+      "instances": 4,
+      "module": "kv3_phy_part",
+      "leaves": 1,
+      "params": 0,
+      "straps": 0,
+      "out_buses": 6,
+      "in_buses": 5
+    },
+    "kv3_phy_v1": {
+      "instances": 28,
+      "module": "kv3_phy_v1_part",
+      "leaves": 1,
+      "params": 0,
+      "straps": 0,
+      "out_buses": 6,
+      "in_buses": 5
+    },
+    "kv3_pv": {
+      "instances": 1,
+      "module": "kv3_pv_part",
+      "leaves": 14,
+      "params": 0,
+      "straps": 0,
+      "out_buses": 16,
+      "in_buses": 16
+    },
+    "kv3_pv_v1": {
+      "instances": 1,
+      "module": "kv3_pv_v1_part",
+      "leaves": 15,
+      "params": 0,
+      "straps": 0,
+      "out_buses": 40,
+      "in_buses": 30
+    },
+    "kv3_pv_v12": {
+      "instances": 1,
+      "module": "kv3_pv_v12_part",
+      "leaves": 15,
+      "params": 0,
+      "straps": 0,
+      "out_buses": 40,
+      "in_buses": 35
+    },
+    "kv3_pv_v12e": {
+      "instances": 1,
+      "module": "kv3_pv_v12e_part",
+      "leaves": 15,
+      "params": 0,
+      "straps": 0,
+      "out_buses": 35,
+      "in_buses": 25
+    },
+    "kv3_pv_v1e": {
+      "instances": 1,
+      "module": "kv3_pv_v1e_part",
+      "leaves": 15,
+      "params": 0,
+      "straps": 0,
+      "out_buses": 26,
+      "in_buses": 25
+    },
+    "kv3_pv_v1n": {
+      "instances": 1,
+      "module": "kv3_pv_v1n",
+      "leaves": 30,
+      "params": 0,
+      "straps": 0,
+      "out_buses": 34,
+      "in_buses": 22
+    },
+    "kv3_pv_v2": {
+      "instances": 1,
+      "module": "kv3_pv_v2_part",
+      "leaves": 14,
+      "params": 0,
+      "straps": 0,
+      "out_buses": 17,
+      "in_buses": 14
+    },
+    "kv3_pv_v2e": {
+      "instances": 1,
+      "module": "kv3_pv_v2e_part",
+      "leaves": 14,
+      "params": 0,
+      "straps": 0,
+      "out_buses": 21,
+      "in_buses": 18
+    },
+    "kv3_pv_v2n": {
+      "instances": 1,
+      "module": "kv3_pv_v2n",
+      "leaves": 14,
+      "params": 0,
+      "straps": 0,
+      "out_buses": 17,
+      "in_buses": 14
+    },
+    "kv3_pv_v2ne": {
+      "instances": 1,
+      "module": "kv3_pv_v2ne_part",
+      "leaves": 14,
+      "params": 0,
+      "straps": 0,
+      "out_buses": 21,
+      "in_buses": 18
+    },
+    "kv3_pv_v3": {
+      "instances": 1,
+      "module": "kv3_pv_v3_part",
+      "leaves": 15,
+      "params": 0,
+      "straps": 0,
+      "out_buses": 30,
+      "in_buses": 24
+    },
+    "kv3_pv_v3e": {
+      "instances": 1,
+      "module": "kv3_pv_v3e_part",
+      "leaves": 15,
+      "params": 0,
+      "straps": 0,
+      "out_buses": 37,
+      "in_buses": 29
+    },
+    "kv3_pv_v3n": {
+      "instances": 1,
+      "module": "kv3_pv_v3n",
+      "leaves": 15,
+      "params": 0,
+      "straps": 0,
+      "out_buses": 31,
+      "in_buses": 23
+    },
+    "kv3_pv_v3ne": {
+      "instances": 1,
+      "module": "kv3_pv_v3ne_part",
+      "leaves": 15,
+      "params": 0,
+      "straps": 0,
+      "out_buses": 36,
+      "in_buses": 30
+    },
+    "kv3_pv_v4": {
+      "instances": 1,
+      "module": "kv3_pv_v4_part",
+      "leaves": 14,
+      "params": 0,
+      "straps": 0,
+      "out_buses": 15,
+      "in_buses": 11
+    },
+    "kv3_pv_v4e": {
+      "instances": 1,
+      "module": "kv3_pv_v4e_part",
+      "leaves": 14,
+      "params": 0,
+      "straps": 0,
+      "out_buses": 22,
+      "in_buses": 20
+    },
+    "kv3_pv_v4n": {
+      "instances": 1,
+      "module": "kv3_pv_v4n",
+      "leaves": 14,
+      "params": 0,
+      "straps": 0,
+      "out_buses": 16,
+      "in_buses": 12
+    },
+    "kv3_pv_v4ne": {
+      "instances": 1,
+      "module": "kv3_pv_v4ne_part",
+      "leaves": 14,
+      "params": 0,
+      "straps": 0,
+      "out_buses": 23,
+      "in_buses": 21
+    },
+    "kv3_pv_v5": {
+      "instances": 1,
+      "module": "kv3_pv_v5_part",
+      "leaves": 15,
+      "params": 0,
+      "straps": 0,
+      "out_buses": 40,
+      "in_buses": 29
+    },
+    "kv3_pv_v5e": {
+      "instances": 1,
+      "module": "kv3_pv_v5e_part",
+      "leaves": 15,
+      "params": 0,
+      "straps": 0,
+      "out_buses": 32,
+      "in_buses": 29
+    },
+    "kv3_pv_v5n": {
+      "instances": 1,
+      "module": "kv3_pv_v5n",
+      "leaves": 15,
+      "params": 0,
+      "straps": 0,
+      "out_buses": 40,
+      "in_buses": 29
+    },
+    "kv3_pv_v5ne": {
+      "instances": 1,
+      "module": "kv3_pv_v5ne_part",
+      "leaves": 15,
+      "params": 0,
+      "straps": 0,
+      "out_buses": 32,
+      "in_buses": 29
+    },
+    "kv3_pv_v6": {
+      "instances": 1,
+      "module": "kv3_pv_v6_part",
+      "leaves": 14,
+      "params": 0,
+      "straps": 0,
+      "out_buses": 13,
+      "in_buses": 11
+    },
+    "kv3_pv_v6e": {
+      "instances": 1,
+      "module": "kv3_pv_v6e_part",
+      "leaves": 14,
+      "params": 0,
+      "straps": 0,
+      "out_buses": 22,
+      "in_buses": 18
+    },
+    "kv3_pv_v6n": {
+      "instances": 1,
+      "module": "kv3_pv_v6n",
+      "leaves": 14,
+      "params": 0,
+      "straps": 0,
+      "out_buses": 13,
+      "in_buses": 11
+    },
+    "kv3_pv_v6ne": {
+      "instances": 1,
+      "module": "kv3_pv_v6ne_part",
+      "leaves": 14,
+      "params": 0,
+      "straps": 0,
+      "out_buses": 22,
+      "in_buses": 18
+    },
+    "kv3_pv_v7": {
+      "instances": 1,
+      "module": "kv3_pv_v7_part",
+      "leaves": 15,
+      "params": 0,
+      "straps": 0,
+      "out_buses": 40,
+      "in_buses": 35
+    },
+    "kv3_pv_v7e": {
+      "instances": 1,
+      "module": "kv3_pv_v7e_part",
+      "leaves": 15,
+      "params": 0,
+      "straps": 0,
+      "out_buses": 35,
+      "in_buses": 25
+    },
+    "kv3_pv_v8": {
+      "instances": 1,
+      "module": "kv3_pv_v8_part",
+      "leaves": 14,
+      "params": 0,
+      "straps": 0,
+      "out_buses": 16,
+      "in_buses": 16
+    },
+    "kv3_pv_v8e": {
+      "instances": 1,
+      "module": "kv3_pv_v8e_part",
+      "leaves": 14,
+      "params": 0,
+      "straps": 0,
+      "out_buses": 12,
+      "in_buses": 11
+    },
+    "kv3_pve": {
+      "instances": 1,
+      "module": "kv3_pve_part",
+      "leaves": 14,
+      "params": 0,
+      "straps": 0,
+      "out_buses": 12,
+      "in_buses": 11
+    },
+    "kv3_sys_SD": {
+      "instances": 1,
+      "module": "kv3_sys_SD_part",
+      "leaves": 1,
+      "params": 0,
+      "straps": 0,
+      "out_buses": 2,
+      "in_buses": 2
+    },
+    "kv3_sys_SD_v1": {
+      "instances": 1,
+      "module": "kv3_sys_SD_v1_part",
+      "leaves": 1,
+      "params": 0,
+      "straps": 0,
+      "out_buses": 2,
+      "in_buses": 2
+    },
+    "kv3_sys_c": {
+      "instances": 1,
+      "module": "kv3_sys_c_part",
+      "leaves": 6,
+      "params": 0,
+      "straps": 0,
+      "out_buses": 21,
+      "in_buses": 22
+    }
+  },
+  "crossings": 2908,
+  "crossing_bits": 486472,
+  "proof": {
+    "unbound": 0,
+    "tied": 0,
+    "undriven": 0,
+    "multiply_bound": 0,
+    "straps": 3094,
+    "plan_driven": 1935
+  },
+  "lane_asbuilt": {
+    "lanes": 2746,
+    "passed": 2746,
+    "failed": 0,
+    "unobserved": 0,
+    "delta": {},
+    "classes": {},
+    "verdict": "PASS",
+    "internal_pipe": {
+      "sink_bits": 334875,
+      "cycles": 577141,
+      "digest": "c0a2da3e4b8f9c63",
+      "ack": null
+    }
+  },
+  "n_errors": 0,
+  "plan_sha256": "3ca892c5abcfd67432fcee6e65e976fb17f3a7b52f72f15046682a3a5841e2d9",
+  "bind_dir": "/srv/opentallas-scratch2/claude/CODEX-AI/row/bind",
+  "ot_run_exit": "ot-run: RAN on epyc10 (unit oth-ubuntu-406347-1796494483): exit 0",
+  "compiler_input_sha256": {
+    "bus_groups.json": {
+      "compile_source": "82f7b2e6edb8963b7402d1604646abcd859d8aa5b921dd9000559cbd95addad0",
+      "installed_replay": "82f7b2e6edb8963b7402d1604646abcd859d8aa5b921dd9000559cbd95addad0"
+    },
+    "bind_core_input_pipe.json": {
+      "compile_source": "9baca5deafdc16edb8c5e8f993e9c432e4448b3d41062999f0bb405577aa8340",
+      "installed_replay": "9baca5deafdc16edb8c5e8f993e9c432e4448b3d41062999f0bb405577aa8340"
+    },
+    "bind_latency.json": {
+      "compile_source": "462ef1149f99027115b875c883ce4e2d9977a73bbe8e9375c0edd7d6532a694b",
+      "installed_replay": "462ef1149f99027115b875c883ce4e2d9977a73bbe8e9375c0edd7d6532a694b"
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+ "features": {
+  "collector_plankey": true
+ },
+ "generators": {
+  "bind_leaf_reset.py": "82c68efebc97e856bf6bbb16c243e33eb6ebab500af13898036822363539e2b4",
+  "bound_reset_contract.py": "3c2ee7615d0efd6cf473d47aa915660ac0ff281a7c147a881111cbf50f58c973",
+  "cbc_rules.py": "b129fdf891ef2086ff6b81168ada2b122381815d1f14670da7b0090a0c247cc1",
+  "kit_relay_depth.py": "ddbd3985c6345539514dfa539984ce8b7e88d4faf390065a7b20306e4eda478a",
+  "kit_reset_contract.py": "7fe8a3b4ae62bc447c47de116729b6f8f43be3e0377bdbac6a4255bdebe4177a",
+  "local_reset_writeback.py": "01b6d1ff746ccfa3266f624865d1cd06ddc5b4e598b83b83bdbdb3833c83b1ef",
+  "native_relay_apply.py": "84277fdace85e94baf9951e0998c7fcfd305a70001096ecf52203090158d40c6",
+  "native_relay_plan.py": "4ebd15946b5b2a8a5c5e9cdc2b17c23e6d7b0268ae47f54582de5597bd94f24d",
+  "reach_relay_plan.py": "78e1263fa4f79b481dab4d28ec14048fde204a85983b217e57725cd5aa26f122",
+  "relay_bay.py": "692b72b392a3a446ad05c8deb205bd0aa6a4d743a19d3353693f9387bd00b46d",
+  "relay_branch.py": "d9c342ca7c2c0b7a8f1fdcb91765a50a3447c62ed4865708e668caa951c5c55f",
+  "relay_depth.py": "20e46d91c80dbeae165193bde8f4b74f18c8bb38bb710c7014f6795ec8d59af4",
+  "reset_anchor.py": "77ddd03410936983cfea08291ee48e6dcd9bb673cdfe685a0186a041dc8ec7ce",
+  "reset_carriers.py": "9d628bfb00bea4480644f06d15fa9e236820c25babda06e6c79118fb7f2a0da1",
+  "reset_consumers.py": "ccf00f7851f4f3e1fcbda19019da7f5101a8cb2d54f9066be04b5a8c829c5f9c",
+  "reset_leg_plan.py": "f16d99d139e3462b8b346756635151ded3fb3b56995c83f1f2f6cb1f037b61fc",
+  "reset_port_relays.py": "462535f47cb997f2e7a2b625caeb202c685016f5ceffd1127c72bacd85df6c29",
+  "reset_provider.py": "72001c2ca7c9225d0d21531592ebf7f7e9ce3f5db2abc651ddbd866eccefbd59",
+  "reset_replicate.py": "e7b8bd45e0e4e6e37fc844161898cff7e5a9758cbcb61e22a43742b7d70d7327",
+  "reset_tree.py": "b49b1d5d11a700ef63f0e1fb27d2857fe8d383b06c60e59661c279a0dc6f8e6d"
+ },
+ "tools_sha": ""
+}
