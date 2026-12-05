@@ -1,0 +1,363 @@
+{
+  "source": "/srv/opentallas-scratch2/claude/KV-DIEPLAN-D/gate_d1/plan.json",
+  "host": "epyc10",
+  "sha256": "f506a741cd03bc5b18995c3420a689d32dec218d51bcb3a1449d7b9fa68d4f0d",
+  "ports": [
+    {
+      "dst": {
+        "bus": "i_ectl_Q_N_eN",
+        "part": "hgi_ES_0"
+      },
+      "face": "W",
+      "id": "L408_0",
+      "kind": "data",
+      "layers": [
+        "M4",
+        "M6"
+      ],
+      "order": "lsb_low",
+      "src": {
+        "bus": "o_ectl_Q_N_eN",
+        "part": "hg_ES_0"
+      },
+      "width": 32,
+      "window_um": [
+        641.1386,
+        649.6947
+      ]
+    },
+    {
+      "dst": {
+        "bus": "i_ectl_Q_N_tN",
+        "part": "hgi_ES_0"
+      },
+      "face": "W",
+      "id": "L411_0",
+      "kind": "data",
+      "layers": [
+        "M4",
+        "M6"
+      ],
+      "order": "lsb_low",
+      "src": {
+        "bus": "o_ectl_Q_N_tN",
+        "part": "hg_ES_0"
+      },
+      "width": 1559,
+      "window_um": [
+        1051.7698,
+        1468.6102
+      ]
+    },
+    {
+      "dst": {
+        "bus": "i_ectl_Q_N_eN",
+        "part": "hgi_WS_0"
+      },
+      "face": "E",
+      "id": "L472_0",
+      "kind": "data",
+      "layers": [
+        "M4",
+        "M6"
+      ],
+      "order": "lsb_low",
+      "src": {
+        "bus": "o_ectl_Q_N_eN",
+        "part": "hg_WS_0"
+      },
+      "width": 32,
+      "window_um": [
+        641.1386,
+        649.6947
+      ]
+    },
+    {
+      "dst": {
+        "bus": "i_ectl_Q_N_tN",
+        "part": "hgi_WS_0"
+      },
+      "face": "E",
+      "id": "L475_0",
+      "kind": "data",
+      "layers": [
+        "M4",
+        "M6"
+      ],
+      "order": "lsb_low",
+      "src": {
+        "bus": "o_ectl_Q_N_tN",
+        "part": "hg_WS_0"
+      },
+      "width": 1559,
+      "window_um": [
+        1051.7698,
+        1468.6102
+      ]
+    },
+    {
+      "dst": {
+        "bus": "ft6_i",
+        "part": "hgi_ES_0"
+      },
+      "face": "W",
+      "id": "L2114_1",
+      "kind": "data",
+      "layers": [
+        "M4",
+        "M6"
+      ],
+      "order": "lsb_low",
+      "src": {
+        "bus": "ft2_o",
+        "part": "hg_ES_0"
+      },
+      "width": 1056,
+      "window_um": [
+        71.8096,
+        354.1595
+      ]
+    },
+    {
+      "dst": {
+        "bus": "ft6_i",
+        "part": "hgi_WS_0"
+      },
+      "face": "E",
+      "id": "L2192_1",
+      "kind": "data",
+      "layers": [
+        "M4",
+        "M6"
+      ],
+      "order": "lsb_low",
+      "src": {
+        "bus": "ft2_o",
+        "part": "hg_WS_0"
+      },
+      "width": 1056,
+      "window_um": [
+        71.8096,
+        354.1595
+      ]
+    },
+    {
+      "dst": {
+        "bus": "ft2_i",
+        "part": "hgi_ES_0"
+      },
+      "face": "E",
+      "id": "L2270_0",
+      "kind": "data",
+      "layers": [
+        "M4",
+        "M6"
+      ],
+      "order": "lsb_low",
+      "src": {
+        "bus": "o_vport_E_N_vo_d1",
+        "part": "pv_S_0e"
+      },
+      "width": 48,
+      "window_um": [
+        256.41,
+        296.122
+      ]
+    },
+    {
+      "dst": {
+        "bus": "ft0_i",
+        "part": "hgi_ES_0"
+      },
+      "face": "E",
+      "id": "L2286_1",
+      "kind": "data",
+      "layers": [
+        "M4",
+        "M6"
+      ],
+      "order": "lsb_low",
+      "src": {
+        "bus": "ft1_o",
+        "part": "pv_S_0e"
+      },
+      "width": 1,
+      "window_um": [
+        8.509,
+        8.717
+      ]
+    },
+    {
+      "dst": {
+        "bus": "ft5_i",
+        "part": "hgi_ES_0"
+      },
+      "face": "E",
+      "id": "L2297_1",
+      "kind": "data",
+      "layers": [
+        "M4",
+        "M6"
+      ],
+      "order": "lsb_low",
+      "src": {
+        "bus": "ft2_o",
+        "part": "pv_S_0e"
+      },
+      "width": 15,
+      "window_um": [
+        298.631,
+        300.231
+      ]
+    },
+    {
+      "dst": {
+        "bus": "ft2_i",
+        "part": "hgi_WS_0"
+      },
+      "face": "W",
+      "id": "L2374_0",
+      "kind": "data",
+      "layers": [
+        "M4",
+        "M6"
+      ],
+      "order": "lsb_low",
+      "src": {
+        "bus": "o_vport_W_N_vo_d1",
+        "part": "pv_S_0"
+      },
+      "width": 48,
+      "window_um": [
+        256.41,
+        296.122
+      ]
+    },
+    {
+      "dst": {
+        "bus": "ft0_i",
+        "part": "hgi_WS_0"
+      },
+      "face": "W",
+      "id": "L2390_1",
+      "kind": "data",
+      "layers": [
+        "M4",
+        "M6"
+      ],
+      "order": "lsb_low",
+      "src": {
+        "bus": "ft3_o",
+        "part": "pv_S_0"
+      },
+      "width": 1,
+      "window_um": [
+        8.509,
+        8.717
+      ]
+    },
+    {
+      "dst": {
+        "bus": "ft5_i",
+        "part": "hgi_WS_0"
+      },
+      "face": "W",
+      "id": "L2401_1",
+      "kind": "data",
+      "layers": [
+        "M4",
+        "M6"
+      ],
+      "order": "lsb_low",
+      "src": {
+        "bus": "ft4_o",
+        "part": "pv_S_0"
+      },
+      "width": 15,
+      "window_um": [
+        298.631,
+        300.231
+      ]
+    }
+  ],
+  "parts": {
+    "hg_ES_0": {
+      "name": "hg_ES_0",
+      "orient": "MY",
+      "origin_um": [
+        8441.28,
+        0.0
+      ],
+      "type": "kv3_hg",
+      "outline_um": [
+        1278.72,
+        1520.64
+      ]
+    },
+    "hg_WS_0": {
+      "name": "hg_WS_0",
+      "orient": "R0",
+      "origin_um": [
+        2013.12,
+        0.0
+      ],
+      "type": "kv3_hg",
+      "outline_um": [
+        1278.72,
+        1520.64
+      ]
+    },
+    "hgi_ES_0": {
+      "name": "hgi_ES_0",
+      "orient": "MY",
+      "origin_um": [
+        6946.56,
+        0.0
+      ],
+      "type": "kv3_hgi",
+      "outline_um": [
+        1494.72,
+        1520.64
+      ]
+    },
+    "hgi_WS_0": {
+      "name": "hgi_WS_0",
+      "orient": "R0",
+      "origin_um": [
+        3291.84,
+        0.0
+      ],
+      "type": "kv3_hgi",
+      "outline_um": [
+        1494.72,
+        1520.64
+      ]
+    },
+    "pv_S_0": {
+      "name": "pv_S_0",
+      "orient": "R0",
+      "origin_um": [
+        4786.56,
+        0.0
+      ],
+      "type": "kv3_pv",
+      "outline_um": [
+        1080.0,
+        1520.64
+      ]
+    },
+    "pv_S_0e": {
+      "name": "pv_S_0e",
+      "orient": "R0",
+      "origin_um": [
+        5866.56,
+        0.0
+      ],
+      "type": "kv3_pve",
+      "outline_um": [
+        1080.0,
+        1520.64
+      ]
+    }
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "unit": "oth-ubuntu-319325-1796487327",
+  "host": "epyc7",
+  "openroad": "26Q3-1510-g6cb3f2b704",
+  "threads": 8,
+  "image": "sha256:16470cea1d346bfa245e402108995a4f04a1e54fe7c7bb7441774d7f6a2ece29",
+  "east": {
+    "inputs": {
+      "6_final.odb": {
+        "path": "/srv/opentallas-scratch2/claude/KV-GRID/kit_e50_pad/run/results/asap7/hc_kv3_hgland_e__103_68x1520_64/base/6_final.odb",
+        "sha256": "21d648e8d80c154707ef32826d52bea414a19654bedb1359e385e5337888595a"
+      },
+      "5_2_route.json": {
+        "path": "/srv/opentallas-scratch2/claude/KV-GRID/kit_e50_pad/run/logs/asap7/hc_kv3_hgland_e__103_68x1520_64/base/5_2_route.json",
+        "sha256": "623739fa10f1518e50d9ccca5e37b79c49d64167c262073da3a5538ad9d61419"
+      }
+    },
+    "signoff": "SIGNOFF hc_kv3_hgland_e__103_68x1520_64: SIGNED [minimal profile, legacy NOT SIGNED, achieved period 844.93 ps] | TT setup -11.93 | FF hold 0.56 (sdc 0.56) | SS setup (info) None | pair skew TT/FF 80.7/95.5 (spread info 74.39/86.97) | DRC 0 ant 0 | sdc_lint PASS face_guard PASS | clock pin cap nominal-r708",
+    "signoff_log_sha256": "0d5ba18708be3c11cb5bc2f9f2e6c847082034ae2ab13af555529ce160c64d67",
+    "router_drc": 0,
+    "fresh_drc": 195,
+    "fresh_by_type": {
+      "Lef58EolKeepOut": 127,
+      "Metal Spacing": 31,
+      "Min Width": 2,
+      "Lef58SpacingEndOfLine": 30,
+      "Corner Spacing": 5
+    },
+    "fresh_report_sha256": "d5263a30ace51d665d55c7132fddd6bc5140c521a75af236da862e6200d8545b",
+    "fresh_report": "/srv/opentallas-scratch3/claude/CODEX-C/east/check.rpt"
+  },
+  "west": {
+    "inputs": {
+      "6_final.odb": {
+        "path": "/srv/opentallas-scratch2/claude/KV-GRID/kit_w6b/kv3_hgland_w__112.32x1520.64/run/results/asap7/hc_kv3_hgland_w__112_32x1520_64/base/6_final.odb",
+        "sha256": "c017c0cae2c507781ccbb1bb234b08f38bd2f7b0eb29234f874af58727a2da7b"
+      },
+      "5_2_route.json": {
+        "path": "/srv/opentallas-scratch2/claude/KV-GRID/kit_w6b/kv3_hgland_w__112.32x1520.64/run/logs/asap7/hc_kv3_hgland_w__112_32x1520_64/base/5_2_route.json",
+        "sha256": "127ce5fc8864a7e21cf86f3931e7e492325fa3477fc61bdcfbb577ce4b753901"
+      }
+    },
+    "signoff": "SIGNOFF hc_kv3_hgland_w__112_32x1520_64: SIGNED [minimal profile, legacy NOT SIGNED, achieved period 833.0 ps] | TT setup 205.75 | FF hold -21.34 (sdc 18.68) | SS setup (info) None | pair skew TT/FF 48.1/35.8 (spread info 41.32/35.78) | DRC 0 ant 0 | sdc_lint PASS face_guard PASS | clock pin cap nominal-r708",
+    "signoff_log_sha256": "627248256cbb2cb83b0d34ce905a32f4485348decbb251afdd2c0a59e45103ca",
+    "router_drc": 0,
+    "fresh_drc": 26,
+    "fresh_by_type": {
+      "Lef58EolKeepOut": 19,
+      "Metal Spacing": 5,
+      "Lef58SpacingEndOfLine": 2
+    },
+    "fresh_report_sha256": "c4530759713b7a6351ff96d68abe1ec4f4e565d95a7c281df7c7ad73300373b6",
+    "fresh_report": "/srv/opentallas-scratch3/claude/CODEX-C/west/check.rpt"
+  }
+}

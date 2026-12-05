@@ -1,0 +1,90 @@
+{
+  "east": {
+    "a_bt_i": {
+      "sites": 1559,
+      "matched": 1559
+    },
+    "a_be_i": {
+      "sites": 32,
+      "empty": 32
+    },
+    "a_ft0_i": {
+      "sites": 2,
+      "empty": 2
+    },
+    "a_ft2_i": {
+      "sites": 49,
+      "empty": 49
+    },
+    "a_ft5_i": {
+      "sites": 16,
+      "empty": 16
+    }
+  },
+  "west": {
+    "b_ft6_i": {
+      "sites": 1057,
+      "matched": 1057
+    }
+  },
+  "external": {
+    "L411_0": {
+      "bus": "i_ectl_Q_N_tN",
+      "instance": "hgi_ES_0",
+      "width": 1559,
+      "plan_face": "W",
+      "pilot_face": "E",
+      "wrong_face": 1559,
+      "outside_y_window": 33
+    },
+    "L475_0": {
+      "bus": "i_ectl_Q_N_tN",
+      "instance": "hgi_WS_0",
+      "width": 1559,
+      "plan_face": "W",
+      "pilot_face": "E",
+      "wrong_face": 1559,
+      "outside_y_window": 33
+    },
+    "L2114_1": {
+      "bus": "ft6_i",
+      "instance": "hgi_ES_0",
+      "width": 1056,
+      "plan_face": "W",
+      "pilot_face": "W",
+      "wrong_face": 0,
+      "outside_y_window": 1056
+    },
+    "L2192_1": {
+      "bus": "ft6_i",
+      "instance": "hgi_WS_0",
+      "width": 1056,
+      "plan_face": "W",
+      "pilot_face": "W",
+      "wrong_face": 0,
+      "outside_y_window": 1056
+    }
+  },
+  "inputs": {
+    "east_lef": {
+      "path": "/srv/opentallas-scratch2/claude/KV-GRID/kit_e50_pad/run/results/asap7/hc_kv3_hgland_e__103_68x1520_64/base/kv3_hgland_e.lef",
+      "sha256": "cfd4aaf7dd5fa846ad33c2b500d3c50196a9862a922426a7ba227dbc32004e58"
+    },
+    "odd_plan": {
+      "path": "physical/die_plan/qwen_kvsys/tiles/hgcol_o/pins_o.json",
+      "sha256": "8ca1abc9c64d6a31d27b5fed525f4a8cdb2a686ec5056b1d4e8b64116aff8626"
+    },
+    "west_lef": {
+      "path": "/srv/opentallas-scratch2/claude/KV-GRID/kit_w6b/kv3_hgland_w__112.32x1520.64/run/results/asap7/hc_kv3_hgland_w__112_32x1520_64/base/kv3_hgland_w.lef",
+      "sha256": "28e88e41e1c84149193a68b067dbedd4f49f81f99055d97f16448c01958c42e6"
+    },
+    "ea_plan": {
+      "path": "physical/die_plan/qwen_kvsys/tiles/kv3_hgcol_ea/pins.json",
+      "sha256": "8a1d3b9aa4b13fd8536441104a0d4cc1fe72c8d7f49c8607933bfccb5eb00180"
+    },
+    "port_extract": {
+      "path": "results/physical/codex_c_1205/gate_d1_ports.json",
+      "sha256": "a391814ee45de723eafec2c98d8a25ebbfa51f2844561ce55700cfa1e8687851"
+    }
+  }
+}
