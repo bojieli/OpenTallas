@@ -1,0 +1,19 @@
+{
+  "period_ps": 833,
+  "asap7_vt": "RVT",
+  "source": "standalone ORFS synth_stat.txt; neither layout is substituted into the parent",
+  "masters": {
+    "sram_128x64": {
+      "parent_count": 6,
+      "mapped_instances": 53772,
+      "mapped_dff": 8256,
+      "standard_cell_area_um2": 6446.6199
+    },
+    "sram_128x256": {
+      "parent_count": 24,
+      "mapped_instances": 189674,
+      "mapped_dff": 33796,
+      "standard_cell_area_um2": 25172.16588
+    }
+  }
+}

@@ -1,0 +1,164 @@
+{
+  "geometry": {
+    "period_ps": 833,
+    "rc_basis": "legalized post-CTS placement; exact pin-to-pin Manhattan geometry; no timing model applied",
+    "paths": 355,
+    "source_macros": 4,
+    "evaluated": 276,
+    "baseline": {
+      "changes": [
+        null,
+        null
+      ],
+      "top_path_distance_um": 859.317,
+      "top_path_change_um": 0.0,
+      "severe_paths": 320,
+      "severe_mean_distance_change_um": 0.0,
+      "severe_max_degradation_um": 0.0,
+      "all_mean_distance_change_um": 0.0,
+      "improved": 0,
+      "degraded": 0
+    },
+    "permitted": 15,
+    "selected": {
+      "changes": [
+        "u_bound.u_u_s_2S_u_lp_u_xg.u_s.g_bank[0].g_mac[6].u_mem",
+        "u_bound.u_u_s_2S_u_lp_u_xg.u_s.g_bank[2].g_mac[3].u_mem"
+      ],
+      "top_path_distance_um": 204.669,
+      "top_path_change_um": -654.648,
+      "severe_paths": 320,
+      "severe_mean_distance_change_um": -299.1687,
+      "severe_max_degradation_um": 0.0,
+      "all_mean_distance_change_um": -296.02174647887324,
+      "improved": 166,
+      "degraded": 0
+    },
+    "best_worst_path_only": {
+      "changes": [
+        "u_bound.u_u_s_2S_u_lp_u_xg.u_s.g_bank[0].g_mac[6].u_mem",
+        "u_bound.u_u_s_2S_u_lp_u_xg.u_s.g_bank[2].g_mac[3].u_mem"
+      ],
+      "top_path_distance_um": 204.669,
+      "top_path_change_um": -654.648,
+      "severe_paths": 320,
+      "severe_mean_distance_change_um": -299.1687,
+      "severe_max_degradation_um": 0.0,
+      "all_mean_distance_change_um": -296.02174647887324,
+      "improved": 166,
+      "degraded": 0
+    }
+  },
+  "supply": {
+    "schema": "opentallas.pg_macro_reach.v1",
+    "verdict": "PASS",
+    "macros": 47,
+    "macros_unconnected": 0,
+    "pin_shapes": 4893,
+    "unconnected_pin_shapes": 0,
+    "unconnected": [],
+    "nets": {
+      "VDD": {
+        "special_wires": 556152,
+        "special_vias": 1786643,
+        "terminal_boxes": 236,
+        "macro_pin_shapes": 2453,
+        "components": 2,
+        "islands_with_own_terminal": 1,
+        "floating_pieces_without_macro_pin": 0
+      },
+      "VSS": {
+        "special_wires": 555257,
+        "special_vias": 1784553,
+        "terminal_boxes": 236,
+        "macro_pin_shapes": 2440,
+        "components": 2,
+        "islands_with_own_terminal": 1,
+        "floating_pieces_without_macro_pin": 0
+      }
+    },
+    "notes": [
+      "net VDD: 1 island(s) with own block terminals (die must tie them)",
+      "net VSS: 1 island(s) with own block terminals (die must tie them)"
+    ],
+    "stage": "slot_postcts"
+  },
+  "placement": "PASS",
+  "disposition": "rejected; moving SRAMs after CTS lengthens other timed paths",
+  "TT": {
+    "control": {
+      "corner": "TT",
+      "pinreg_n": 13102,
+      "pinreg_mean_ps": 247.34,
+      "pinreg_min_ps": 209.2,
+      "pinreg_max_ps": 353.35,
+      "bound_ps": 250.0,
+      "dev_ps": 2.66,
+      "tol_ps": 20.0,
+      "setup_wns_est_ps": -198.34,
+      "hold_wns_est_ps": -7.12,
+      "hold_wns_internal_est_ps": 19.88,
+      "rc": "/work/setRC_rcx.tcl",
+      "parasitics": "placement",
+      "verdict": "FAIL",
+      "band_policy": "gate",
+      "band_verdict": "PASS"
+    },
+    "candidate": {
+      "corner": "TT",
+      "pinreg_n": 13102,
+      "pinreg_mean_ps": 247.34,
+      "pinreg_min_ps": 209.2,
+      "pinreg_max_ps": 353.35,
+      "bound_ps": 250.0,
+      "dev_ps": 2.66,
+      "tol_ps": 20.0,
+      "setup_wns_est_ps": -4915.67,
+      "hold_wns_est_ps": -237.09,
+      "hold_wns_internal_est_ps": -237.09,
+      "rc": "/work/setRC_rcx.tcl",
+      "parasitics": "placement",
+      "verdict": "FAIL",
+      "band_policy": "gate",
+      "band_verdict": "PASS"
+    }
+  },
+  "FF": {
+    "control": {
+      "corner": "FF",
+      "pinreg_n": 13102,
+      "pinreg_mean_ps": 190.32,
+      "pinreg_min_ps": 161.09,
+      "pinreg_max_ps": 293.65,
+      "bound_ps": 202.5,
+      "dev_ps": 12.18,
+      "tol_ps": 20.0,
+      "setup_wns_est_ps": -104.5,
+      "hold_wns_est_ps": 5.0,
+      "hold_wns_internal_est_ps": 5.15,
+      "rc": "/work/setRC_rcx.tcl",
+      "parasitics": "placement",
+      "verdict": "PASS",
+      "band_policy": "gate",
+      "band_verdict": "PASS"
+    },
+    "candidate": {
+      "corner": "FF",
+      "pinreg_n": 13102,
+      "pinreg_mean_ps": 190.32,
+      "pinreg_min_ps": 161.09,
+      "pinreg_max_ps": 293.65,
+      "bound_ps": 202.5,
+      "dev_ps": 12.18,
+      "tol_ps": 20.0,
+      "setup_wns_est_ps": -4736.57,
+      "hold_wns_est_ps": -297.75,
+      "hold_wns_internal_est_ps": -297.75,
+      "rc": "/work/setRC_rcx.tcl",
+      "parasitics": "placement",
+      "verdict": "PASS",
+      "band_policy": "gate",
+      "band_verdict": "PASS"
+    }
+  }
+}
