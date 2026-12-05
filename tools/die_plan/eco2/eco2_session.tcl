@@ -222,6 +222,15 @@ foreach {k e} {tt_setup OT_ECO2_REF_TT ff_hold OT_ECO2_REF_FF} {
   }
 }
 say "CORRELATION [expr {[llength $corr] ? $corr : {no reference}}]"
+# OT_ECO2_HOLD_NONPORT=1 (PLATEAU-ECO 12-05): hold paths that start at an input port are the parent's obligation (sign-off:
+# port_only_needs_parent): after the correlation against the sign-off record they are taken out of the session's hold
+# analysis, so the hold phase pads and the stop rule judge core-owned (register-start) hold only.  The sign-off is unchanged.
+if {[env_or OT_ECO2_HOLD_NONPORT 0] eq "1"} {
+  foreach c $::corners { set_mode $c; set_scene $c; set_false_path -hold -from [all_inputs -no_clocks] }
+  set_mode tt; set_scene tt
+  say "hold scope: input-port starts excluded (parent obligation)"
+  set base [measure base_nonport]
+}
 set phases [env_or OT_ECO2_PHASES "vt vtpath size hold buf"]
 if {$vt eq ""} { foreach x {vt vtpath} { set phases [lsearch -all -inline -not $phases $x] } }
 if {"hold" ni $::gates} { set phases [lsearch -all -inline -not $phases hold] }

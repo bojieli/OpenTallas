@@ -450,3 +450,9 @@ def test_short_scan_that_does_not_run_is_reported_never_a_zero_and_never_an_eco_
 def test_route_ends_before_drt_rewrites_frozen_nets():
     t = (HERE / "eco2_session.tcl").read_text()
     assert "set ::drt_end_iter [ot_drt_fixed_end_iter [env_or OT_ECO2_DRT_END_ITER 64]]" in t
+
+
+def test_nonport_hold_scope_is_opt_in_and_applied_after_the_correlation():
+    t = (Path(__file__).resolve().parent / "eco2_session.tcl").read_text()
+    a, b = t.index('say "CORRELATION'), t.index("OT_ECO2_HOLD_NONPORT 0] eq")
+    assert a < b and "set_false_path -hold -from [all_inputs -no_clocks]" in t[b:b + 600]
