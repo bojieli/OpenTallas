@@ -1,0 +1,41 @@
+{
+  "row": "slw_su_l1__cla2a78701",
+  "seed": "r002o attempt 4",
+  "clock_period_ps": 833,
+  "stage": "incremental detailed route, before extraction",
+  "job": "oth-ubuntu-193899-1796489464",
+  "host": "epyc13",
+  "runtime": "5d91c6065e81",
+  "inserted_hold_buffers": 6,
+  "rerouted_nets": 10,
+  "drt_iterations": [
+    {
+      "iteration": 0,
+      "markers": 1,
+      "type": "M2 short"
+    },
+    {
+      "iteration": 1,
+      "markers": 0
+    }
+  ],
+  "preserved_fixed_clock_nets": 3239,
+  "open_rerouted_nets": 0,
+  "kept_nets_lost": 0,
+  "kept_nets_rerouted": 0,
+  "antenna_violating_nets": 0,
+  "open_pg_terminals": 0,
+  "pg_terminals": 468134,
+  "raw_log": "/srv/opentallas-scratch2/claude/CODEX-S/eco1/eco2.log",
+  "seed_router_drc": 0,
+  "seed_fresh_6_final_drc": 850,
+  "post_eco_final_odb_drc": null,
+  "post_eco_extracted_timing": null,
+  "empty_sram_instances_by_lane": {
+    "qfd_qc_su_lane_w_l4": 2,
+    "qfd_qc_su_lane_w_l5": 2,
+    "qfd_qc_su_lane_w_l6": 2,
+    "qfd_qc_su_lane_w_l7": 2
+  },
+  "milestone": false
+}
