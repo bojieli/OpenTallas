@@ -1722,7 +1722,7 @@ def drain(a):
         u.update(die=die, element=el, kind=kind, how=how, odb_sha=osha, shas=shas, unit='%s__ax_%s' % (el, osha[:10]),
                  src='%s %s:%s (%s, die by %s) R-MINIMAL %s TT %s FF %s LEC %s%s' % (
             SRC_TAG, u['host'], u['signoff'], u['via'], how,
-            'SIGNED' if u.get('verdict') in (None, 'SIGNED') else 'COUNTED (record verdict %s)' % u['verdict'], u.get('tt'), ff_text(u),
+            'SIGNED' if u.get('verdict') in (None, 'SIGNED') else 'EXPORTED, count decided by the counter gates (record verdict %s)' % u['verdict'], u.get('tt'), ff_text(u),
             u.get('lec_status') or '-', ' DRV %s informational (OWNER 12-01)' % u['drv_info'] if u.get('drv_info') else ''))
         listed.append(u)
         if a.list_only:

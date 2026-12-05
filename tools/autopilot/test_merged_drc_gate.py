@@ -97,3 +97,20 @@ def test_core_store_builds_are_candidates_beside_the_exports(tmp_path):
     assert got == {"m_core__aaaaaaaa": str(tmp_path / "m_core__aaaaaaaa"), "m_core__cccccccc": str(exp)}
     assert Q.core_exports(units, {"m_core"}, store=tmp_path / "none") == {"m_core__cccccccc": str(exp)}
 
+
+def test_own_open_merged_check_is_never_counted_without_a_pass(tmp_path, monkeypatch):
+    """negative control: wing 2c878099 and 13 QC units - the record itself says NOT RUN or FAIL; its date does not matter"""
+    for verdict in ("NOT RUN", "FAIL", "ERROR", "UNVERIFIABLE"):
+        assert G.mgd_needed(dict(rec(OLD, "ot_nhb_zh"), checks=dict(merged_gds_drc=dict(verdict=verdict)))), verdict
+    for verdict in ("PASS", "NOT-REQUIRED"):
+        assert not G.mgd_needed(dict(rec(OLD, "ot_nhb_zh"), checks=dict(merged_gds_drc=dict(verdict=verdict)))), verdict
+    open_rec = dict(rec(OLD, "ot_nhb_zh"), checks=dict(merged_gds_drc=dict(verdict="NOT RUN")))
+    (tmp_path / "lanes").mkdir()
+    monkeypatch.setattr(C, "COORD", tmp_path)
+    assert C.index_rows(index(tmp_path, open_rec)) == []
+    (tmp_path / "lanes" / "MERGED-DRC.tsv").write_text("odsha\t\t-\ts81\tx\tPASS\t\td\n")
+    assert C.index_rows(index(tmp_path, open_rec)) == [("s81", "x", "t")]
+    ns = {}
+    exec(inspect.getsource(G.mgd_hard_macros) + inspect.getsource(G.mgd_needed), ns)
+    assert ns["mgd_needed"](open_rec)
+
