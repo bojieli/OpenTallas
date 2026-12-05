@@ -243,7 +243,7 @@ def load_odb(path, macro=True, special=True):
                 tl = b.getTechLayer()
                 if tl is None:
                     continue
-                r = b.getBox()
+                r = odb.Rect(b.xMin(), b.yMin(), b.xMax(), b.yMax())
                 tr.apply(r)
                 S.add(tl.getName(), r.xMin(), r.yMin(), r.xMax(), r.yMax(), oid)
             for itm in inst.getITerms():
@@ -254,7 +254,7 @@ def load_odb(path, macro=True, special=True):
                         tl = b.getTechLayer()
                         if tl is None:
                             continue
-                        r = b.getBox()
+                        r = odb.Rect(b.xMin(), b.yMin(), b.xMax(), b.yMax())
                         tr.apply(r)
                         S.add(tl.getName(), r.xMin(), r.yMin(), r.xMax(), r.yMax(), pid)
     return S, block.getDefUnits(), stats, block.getName()
