@@ -15,9 +15,11 @@ Why (S81 column cross-tap pre-GRT hold debt, census 12-05, representative col_h9
   endpoints and 66 % of the hold TNS (-119,034 of -179,519 ps) are u_lk_xd_* -> ROM pin, worst -93.8 ps; the east halves
   (rows {D: 2}, no latch) have 5.  With the latch swapped for a rising-edge flop on the same database the census is 4492
   endpoints / TNS -63,500, the same pin reads FF hold +328.8 and TT setup +259.5, and TT setup WNS stays +85.0.
-  The latch form is also one cycle EARLY on the 18 cfg_d bits per ROM half that the view lib checks on the rising edge
-  (cfg_d[47:43], [41:29]: latch 1 cycle, flop form 2 like the rest of the word); that is read from the view lib, not simulated
-  on the element.
+  cfg_d[47:43] and [41:29] of each ROM half are checked on the RISING edge in the view lib (18 pins).  The element RTL
+  (IFN = 1) copies all 48 bits on the falling edge, and a bench on that RTL (hub lanes/handoff/XTAP-HOLD/tb_cfg.v) reads the
+  same latency on all 48 bits in both forms and 8 of 8 configuration words stored right, so the latch form is NOT a functional
+  defect in the RTL model.  A pin-level capture that follows the view lib (the bench control) would see those 18 bits one
+  cycle early in the latch form and equal in the flop form; whether the built macro does that is not checked here.
 Rows with lockup true and no lockup_cycles (a latch in front of a rising-edge capture: a real half-cycle lockup) are kept."""
 import json
 import re
