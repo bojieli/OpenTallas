@@ -4,6 +4,7 @@
 ECO on the EXISTING routed database, no rebuild: copy -> rip the marker nets -> incremental GRT + detail route -> verify
 (post_edit_drc: added markers against the seed, plus the full drt::check_drc count) and climb the ladder until 0 markers:
   nets  (the nets the markers name) -> box 0.5 um -> box 2 um (neighbours) -> move (shift unfixed std cells, legalise)
+  -> clock (the marker nets including a clock net a marker names; re-routed clock = timing must be signed off again)
 The input is never modified.  Everything is a report: no gate, no publication, no counting.
 
   eco_reroute.py classify --db R.odb --drc-rpt 5_route_drc.rpt --work DIR [--die D --type T]   -> DIR/phys_request.json
@@ -28,7 +29,7 @@ OR = post_edit_drc.OR
 MAX_MARKERS = 50
 CLASSES = ("DRC-RESIDUAL", "DRC-PG", "DRC-VIEW-PIN")
 ROUTED = ("6_final.odb", "5_2_route.odb", "5_route.odb")
-LADDER = [("nets", "nets", 0.0), ("box0.5", "box", 0.5), ("box2", "box", 2.0), ("move", "move", 0.5)]
+LADDER = [("nets", "nets", 0.0), ("box0.5", "box", 0.5), ("box2", "box", 2.0), ("move", "move", 0.5), ("clock", "nets", 0.0)]
 
 
 def sha(p):
@@ -292,7 +293,8 @@ def cmd_run(a):
             d.mkdir(exist_ok=True)
             write_marks(d / "marks.tsv", targets)
             shutil.copy2(best_db, d / "in.odb")
-            rc, log = session(kit, d / "in.odb", d, mode, a, {"ER_MARKS": "/out/marks.tsv", "ER_MARGIN_UM": str(margin), "ER_END_ITER": str(a.end_iter)})
+            rc, log = session(kit, d / "in.odb", d, mode, a, {"ER_MARKS": "/out/marks.tsv", "ER_MARGIN_UM": str(margin), "ER_END_ITER": str(a.end_iter),
+                                                              **({"ER_RIP_MARKER_CLOCK": "1"} if name == "clock" else {})})
             m = re.search(r"^ER RESULT (.*)$", log, re.M)
             p = {"rung": name, "rc": rc, "session": m.group(1) if m else "", "dir": str(d)}
             res["passes"].append(p)

@@ -218,12 +218,23 @@ if {$mode eq "move"} {
   say "cell move: $moved cells shifted"
 }
 set rip {}; set kept_clk 0; set seen [dict create]
+# last rung only (ER_RIP_MARKER_CLOCK=1): a clock net that a marker itself names may be re-routed (a marker against a supply or against the
+# clock wire's own fixed shape has no other net to move); every other clock net stays frozen and the result is timed again at sign-off
+set unclk [env_or ER_RIP_MARKER_CLOCK 0]
+set marked [dict create]
+if {$unclk} { foreach m $marks { foreach n [marker_nets $m] { dict set marked [$n getName] 1 } } }
 foreach n $cand {
   set nm [$n getName]
   if {[dict exists $seen $nm]} continue
   dict set seen $nm 1
   if {[is_pg $n]} continue
-  if {[is_clock $n]} { incr kept_clk; say "clock net kept: $nm"; continue }
+  if {[is_clock $n]} {
+    if {!$unclk || ![dict exists $marked $nm]} { incr kept_clk; say "clock net kept: $nm"; continue }
+    set i [lsearch -exact $::ot_clk_frozen_nets $nm]
+    if {$i >= 0} { set ::ot_clk_frozen_nets [lreplace $::ot_clk_frozen_nets $i $i] }
+    $n setDoNotTouch 0
+    say "CLOCK NET RE-ROUTED: $nm"
+  }
   lappend rip $n
 }
 say "rip [llength $rip] signal nets (mode $mode margin $margin), $kept_clk clock nets kept"
