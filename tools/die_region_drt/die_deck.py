@@ -31,6 +31,15 @@ AWK = ('{sub(/\\r$/, "")}\n'
 
 DECK_PATCHES = 'V5.M6.AUX.2 / V7.M8.AUX.2 edge angle 90 -> 0 (horizontal upper metal)'
 
+# V7.M8.AUX.2 asks the 32 nm V7 cut (platform VIA78, V7.W.1) to be exactly as wide as M8, whose minimum width is 40 nm
+# (M8.W.1): no legal wire satisfies it (R21 die: 28,676 markers = all 28,676 V7 cuts).  Reported apart, never dropped.
+UNSATISFIABLE = ('V7.M8.AUX.2',)
+
+
+def split_markers(c):
+    """-> (markers that a legal layout could clear, markers of rules no legal layout can meet)"""
+    return ({k: v for k, v in c.items() if k not in UNSATISFIABLE}, {k: v for k, v in c.items() if k in UNSATISFIABLE})
+
 
 def export():
     import odb
@@ -110,6 +119,8 @@ def run(argv):
                deck_sha256=(out / 'deck.sha256').read_text().split()[0] if (out / 'deck.sha256').exists() else None,
                export=re.findall(r'DRD_GDSX_DONE (.*)', (out / 'export.log').read_text()) if (out / 'export.log').exists() else None,
                markers=markers(out / 'die.lyrdb') if rc == 0 else None)
+    if rep['markers'] is not None:
+        rep['markers'], rep['unsatisfiable'] = split_markers(rep['markers'])
     rep['total'] = None if rep['markers'] is None else sum(rep['markers'].values())
     (out / 'die_deck.json').write_text(json.dumps(rep, indent=1))
     print(json.dumps(rep, indent=1))

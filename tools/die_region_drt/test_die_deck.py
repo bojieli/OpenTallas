@@ -69,16 +69,21 @@ def test_platform_deck_matched_via_clean_mismatch_flagged(tmp_path):
     r = _cut(tmp_path, PLATFORM_DECK.read_text())
     assert r.returncode == 0, r.stderr
     (tmp_path / 'd.lydrc').write_text(r.stdout)
-    # matched: 32 via on a 32 M6 wire / 40 via on a 40 M8 wire; mismatched: 32 via inside a 48 M6 wire
+    # matched: 32 via on a 32 M6 wire; platform VIA78 cut (32) on a minimum 40 M8 wire; mismatched: 32 via inside a 48 M6 wire
     (tmp_path / 'm.py').write_text(
         "import pya\nly = pya.Layout(); ly.dbu = 0.001; t = ly.create_cell('t')\n"
         "def B(l, *b): t.shapes(ly.layer(l, 0)).insert(pya.Box(*b))\n"
         "B(60, 0, 0, 2000, 32); B(55, 1000, 0, 1032, 32); B(50, 996, -500, 1036, 500)\n"
-        "B(80, 9000, 0, 11000, 40); B(75, 10000, 0, 10040, 40); B(70, 9996, -500, 10044, 500)\n"
+        "B(80, 9000, 0, 11000, 40); B(75, 10000, 4, 10032, 36); B(70, 10000, -500, 10032, 500)\n"
         "B(60, 20000, 0, 22000, 48); B(55, 21000, 8, 21032, 40); B(50, 20996, -500, 21036, 500)\n"
         "ly.write(out)\n")
     subprocess.run(['klayout', '-b', '-r', str(tmp_path / 'm.py'), '-rd', f'out={tmp_path}/t.gds'], check=True)
     subprocess.run(['klayout', '-b', '-r', str(tmp_path / 'd.lydrc'), '-rd', f'in_gds={tmp_path}/t.gds',
                     '-rd', f'report_file={tmp_path}/r.lyrdb'], check=True, capture_output=True)
     got = D.markers(tmp_path / 'r.lyrdb')
-    assert got.get('V5.M6.AUX.2') == 1 and 'V7.M8.AUX.2' not in got, got
+    assert got.get('V5.M6.AUX.2') == 1 and got.get('V7.M8.AUX.2') == 1 and 'M8.W.1' not in got, got
+    assert D.split_markers(got)[1] == {'V7.M8.AUX.2': 1}
+
+
+def test_unsatisfiable_rules_reported_apart():
+    assert D.split_markers({'V7.M8.AUX.2': 3, 'M8.S.8': 2}) == ({'M8.S.8': 2}, {'V7.M8.AUX.2': 3})
