@@ -392,6 +392,22 @@ def grt_resid_range(rounds):
     return bool(rounds) and rounds[-1][1] <= GRT_RESID_MAX
 
 
+# P3-OVERFLOW 12-05: a plateau in extra iterations 10-20 is not final.  FastRoute changes its cost schedule near iteration 25 and converging runs
+# fell only after it (S81 col_h9_r0_p2 pv622a6f97 526 -> 530 violations at 10 / 15, 37 at 30, 0 final; p5 pveda1ecc9 699 -> 649 at 10 / 15, 3 at 50),
+# while the 10-20 flat rule cancelled p3 kits at iteration 20-25.  The run is bounded by -congestion_iterations 50, so below GRT_HOPELESS_OVF no
+# flat / label / stuck cancel is taken before iteration GRT_DECIDE_ROUND.
+GRT_DECIDE_ROUND = 35
+GRT_HOPELESS_OVF = 10000
+
+
+def grt_early(rounds, log_text=""):
+    """True when the latest GRT report is before GRT_DECIDE_ROUND, its overflow is not hopeless and no clock NDR was dropped (GRT-0273).  Pure."""
+    if not rounds or "GRT-0273" in log_text:
+        return False
+    n, v = rounds[-1]
+    return n < GRT_DECIDE_ROUND and 0 < v <= GRT_HOPELESS_OVF
+
+
 GRT_FLAT_ITERS = 5            # FLEET-WATCH-2000: overflow not lower by MIN_IMPROVE over the last 5 extra iterations = flat
 
 
@@ -679,6 +695,8 @@ def grt_unsignable_evidence(row):
     if row.get("age_h", 0) <= UNSIGNABLE_MIN_AGE_H or row.get("kind") != "grt" or unsignable_exempt(row.get("ident", ""), row.get("prio", ""), row.get("kind", "")):
         return None
     why = str(row.get("why") or "")
+    if row.get("grt_early"):
+        return None
     if row.get("grt_flat"):
         return f"GRT overflow flat: {row['grt_flat']}; job age {row['age_h']} h"
     if row.get("verdict") == GRT_LABEL and "2 consecutive rounds" in why:
@@ -1279,6 +1297,7 @@ def scan(now=None, act=False, probe_s=4):
                 if rounds_:
                     row["grt_ovf"] = rounds_[-1][1]       # GRT-LABEL-NOTICE-1122: latest total overflow (hub tracks it over time)
                 row["grt_falling"] = grt_falling(rounds_)      # NOPROG-GRTFALL-1124: a falling overflow is progress, never a design cancel
+                row["grt_early"] = grt_early(rounds_, log_text)  # P3-OVERFLOW: no flat / label / stuck cancel before GRT_DECIDE_ROUND
                 row["grt_round_s"] = round(grt_round_interval(rdir, rounds_))
                 special = None if resid_ else judge_grt_rounds(rounds_, log_text)
                 if special:
@@ -1298,7 +1317,9 @@ def scan(now=None, act=False, probe_s=4):
                         v, why = "PROGRESS", sa
             if kind == "grt" and log:
                 ev = "" if grt_resid_range(rounds_) else grt_stuck(rounds_, (now - max(birth(log) or started, started)) / 3600)
-                if ev and grt_repair_progress(row):
+                if ev and row.get("grt_early"):
+                    row["grt_stuck_spared"] = f"before GRT iteration {GRT_DECIDE_ROUND}: {ev}"[:160]
+                elif ev and grt_repair_progress(row):
                     row["grt_stuck_spared"] = "post-route repair is progressing: " + row["grt_repair"][:100]
                 elif ev:
                     spare = grt_stuck_spare(dict(row, ident=" ".join([name, kit or "", work or ""]), lane=lane), prot_paths, posts, now)
@@ -1941,6 +1962,8 @@ def grt_flat_candidate(r):
         return ""
     if grt_repair_progress(r):
         return ""                        # NOPROG-GRTHOLD-1124: routing is done, the repair step is progressing
+    if r.get("grt_early"):
+        return ""                        # P3-OVERFLOW: before GRT_DECIDE_ROUND a flat series is not final
     if r.get("grt_flat"):
         return r["grt_flat"]
     if r.get("verdict") == GRT_LABEL and not r.get("grt_falling"):     # NOPROG-GRTFALL-1124: a falling overflow is progress
@@ -3570,6 +3593,8 @@ def design_fail_evidence(r, track, now):
     if track.get("ov0") is None or ov < float(track["ov0"]) * (1 - MIN_IMPROVE):
         track.update(first=now, ov0=ov)
     track.update(last=now, ov=ov)
+    if r.get("grt_early"):
+        return ""                                       # P3-OVERFLOW: before GRT_DECIDE_ROUND (the flat clock above keeps running)
     if float(r.get("age_h") or 0) <= DF_MIN_AGE_H:
         return                                          # NOPROG-GRTHOLD-1124: a job of 3 h or less is never a design cancel (the overflow clock above keeps running)
     # NOPROG-GRTFALL-1124: flat means no 2 % fall for DF_FLAT_S AND for 1.5 GRT rounds (slow FastRoute rounds are not a stall)
