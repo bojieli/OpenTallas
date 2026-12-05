@@ -1,0 +1,1 @@
+- 2026-12-05 07:05 PST DONE [COL-BFT] ot-run oth-ubuntu-1369682-1796483076 on loved-redfish: rc=0 after 169 s, ended 15:05:09, log /srv/opentallas-scratch2/claude/COL-BFT/n500clip/clipwork/go.otrun.log, cmd: --mem 32 --threads 4 --disk 15 --dir /srv/opentallas-scratch2/claude/COL-BFT/n500clip -- bash ./clipwork/go.sh
