@@ -9,4 +9,9 @@ H=$(cd "$(dirname "$0")" && pwd)
 export BOUND_NEW=results/rtl/kv_pair_m2_fdi_1205 BOUND_OLD=results/rtl/kv_pair_cobind_d2_1205
 export BOUND_EVENTS=$BOUND_NEW/kvin/bench_events.txt.gz BOUND_OLD_EVENTS=$BOUND_OLD/kvin/bench_events.txt.gz
 export BOUND_OLD_VIA=$BOUND_OLD/kv_profile/kv_dcal_r0_c0.viamap.hex
+# Run length of the matched case: the default 2 H + 7000 = 2941390 cuts this image inside a KV TX burst (23 KV frames in the
+# last 32 edges), one frame is then received by the compute slot link but not yet at its consumer strobe and the checker
+# reads 'compute RX frames not all checked' (12706 of 12707, 0 mismatches; kept: evidence/matched_cut2941390.*).  The cut
+# is moved 96 edges later; nothing else changes.  BOUND_MATCHED_NCYC overrides.
+export BOUND_MATCHED_NCYC=${BOUND_MATCHED_NCYC:-2941486}
 exec bash "$H/run_bound_onet.sh" "$@"

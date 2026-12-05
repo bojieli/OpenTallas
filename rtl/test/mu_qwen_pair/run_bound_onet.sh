@@ -12,7 +12,7 @@ kv=$new
 via=$new/kv_profile/kv_dcal_r0_c0.viamap.hex
 args=(--bound-onet)
 case $testcase in
- matched) ;;
+ matched) [ -z "${BOUND_MATCHED_NCYC:-}" ] || args+=(--ncyc "$BOUND_MATCHED_NCYC");;
  old-kv) kv=$old; via=${BOUND_OLD_VIA:-physical/die_plan/qwen_kvsys/dcal_rom/profiles/cal_pair_onet_1203/kv_dcal_r0_c0.viamap.hex}; events=${BOUND_OLD_EVENTS:-$events}; args+=(--ncyc 12000);;
  old-compute) compute=$old; args+=(--ncyc 12000);;
  wrong-period) args+=(--ctl-compute-period 293376 --ncyc 310000);;
