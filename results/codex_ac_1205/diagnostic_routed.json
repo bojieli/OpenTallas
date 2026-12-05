@@ -6,7 +6,7 @@
   "export_kit": "epyc13:/srv/opentallas-scratch2/claude/CODEX-AC/diagcheck",
   "router_json_key": "detailedroute__route__drc_errors",
   "router_drc": 361,
-  "fresh_final_drc": null,
+  "fresh_final_drc": 596,
   "merged_drc": null,
   "sha256": {
     "odb": "f5d9b7f053d0e3ef25873d1165578060abeb78daecd0e372a4d601ee31362f5e",
@@ -24,5 +24,19 @@
   "failed_ff_endpoints": 35,
   "critical_hst_endpoints": 237,
   "critical_hst_endpoints_matched_by_initial_242_clone_targets": 27,
-  "equivalence": "PENDING"
+  "equivalence": "PENDING",
+  "fresh_drc_by_type": {
+    "Metal Spacing": 159,
+    "Lef58EolKeepOut": 221,
+    "Short": 22,
+    "Lef58SpacingEndOfLine": 48,
+    "Corner Spacing": 4,
+    "Lef58CutSpacingTable": 142
+  },
+  "fresh_box_dbu": [
+    0,
+    0,
+    319680,
+    1520640
+  ]
 }
