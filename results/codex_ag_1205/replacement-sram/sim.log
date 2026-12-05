@@ -1,0 +1,10 @@
+ot-run: DRAIN: epyc10 DRAINING (231 of 300 GB scratch free): --dir /srv/opentallas-scratch2/claude/CODEX-AG/sram-fit already holds data there, the job may run there
+ot-run: epyc10         admits     3 GB (avail 293, reserve 0, fresh 0, peak 171.1, headroom 0, waiters 19/644 GB, oldest 0.1 h) load 165/96 running 41 disk 231 GB 
+ot-run: -> epyc10
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch3/claude/rt-data/d6fb421913ee (current; TOOLSTALE reference for the whole run)
+ot-heavy: admitted on civil-redfish as oth-ubuntu-888405-1796495424 after 2 s
+PASS         575 output checks
+ot_sram_1r1w2c_64x546_m1/tb.sv:31: $finish called at 4480000 (1ps)
+PASS         543 output checks
+ot_sram_1r1w_32x546_m1/tb.sv:31: $finish called at 2880000 (1ps)
+ot-run: RAN on epyc10 (unit oth-ubuntu-888405-1796495424): exit 0

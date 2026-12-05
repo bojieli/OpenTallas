@@ -2,7 +2,10 @@
 """Full merged-layout DRC of one routed block that contains macros (OWNER 11-30: required before such a block counts as signed
 off), plus the static view check that explains the C-HIDDEN-MACRO-SHORT class without a DRC run.
 
-  merged_drc_record.py --odb 6_final.odb --def 6_final.def[.zst] [--cores DIR]... --out OUT [--static-only]
+  merged_drc_record.py --odb 6_final.odb --def 6_final.def[.zst] [--cores DIR]... --out OUT [--static-only] [--rom-only-empty]
+
+--rom-only-empty includes SRAM, PHY and logic wrappers in the search for physical cores. Only generated ROM leaves
+may remain empty at the parent or underneath a selected core. Use a fresh output directory for a separate audit.
 
 DIR holds one sub-directory per candidate core build, each with its signed 6_final.odb (+ optionally 6_final.def[.zst]).
 Steps: (1) dump every block-macro master AS THE ROUTER SAW IT from the block's own ODB (geometry + LEF); (2) for every
@@ -303,7 +306,8 @@ def main(argv=None):
         exempt = generated_rom if a.rom_only_empty else generated
         hard = sorted(m for m in views if not exempt(m))
         if not hard:
-            return done("NA", why="only generated memory / hard-IP abstract macros (no layout exists)" if views else "no macro instances")
+            reason = "only generated ROM macros" if a.rom_only_empty else "only generated memory / hard-IP abstract macros (no layout exists)"
+            return done("NA", why=reason if views else "no macro instances")
         chosen, missing, static, usual = {}, {}, {}, {}      # usual[m] = the pick without database knowledge, where it differs
         for m in hard:
             want, unnamed, geom = named_source(m, views[m], registry, libs.get(m))
