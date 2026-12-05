@@ -1,0 +1,11 @@
+{
+  "scope": "IK_ROW header and three write addresses, arbitrary base/page/column, frozen while header is low; equivalent after sampling header",
+  "proof": "SAT, three edges with initial valid header; removing scale offset 32 produces a counterexample",
+  "analytic_comparison": {
+    "stage": "isolated Yosys ABC mapped RVT TT, register-to-register STA, no wire parasitics or placement",
+    "period_ps": 833,
+    "stock": {"wns_ps": 131.53, "cells": 655, "flops": 171},
+    "grouped": {"wns_ps": 462.45, "cells": 742, "flops": 194}
+  },
+  "additional_schedule_cycles": 0
+}

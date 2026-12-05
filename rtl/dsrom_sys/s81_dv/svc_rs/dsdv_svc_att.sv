@@ -401,6 +401,16 @@ module dsdv_svc_att #(
     always @(posedge clk or negedge rn_a)
         if (!rn_a) ik_own <= 1'b0;
         else if (ik_hdr) ik_own <= ik_rg(q_d[479:459]) == sid;
+    wire [89:0] ik_addresses;
+`ifdef OT_SVC_IK_GROUPED
+    dsdv_svc_ik_addrs u_ik_addrs(
+        .clk(clk), .header(ik_hdr), .base(q_d[29:0]), .page(q_d[479:468]),
+        .column(q_d[466:463]), .addresses(ik_addresses));
+`else
+    assign ik_addresses[0 +: 30] = ik_base + 30'({ik_c, 1'b0});
+    assign ik_addresses[30 +: 30] = ik_base + 30'({ik_c, 1'b1});
+    assign ik_addresses[60 +: 30] = ik_base + 30'd32 + 30'(ik_c[3]);
+`endif
     wire        ik_pay = pay_mine && f_type == 4'd15 && f_idx == 12'd0 && ik_own;
     reg         ik_scl;                                                    // scale write: the edge after the payload
     always @(posedge clk or negedge rn_a) if (!rn_a) ik_scl <= 1'b0; else ik_scl <= ik_pay;
@@ -412,11 +422,11 @@ module dsdv_svc_att #(
         // class 0: OWN_ROW codes | IK_ROW codes[255:0]; class 1: OWN_ROW scale | IK_ROW codes[511:256], then its scales
         // (an IK payload beat and its scale edge can never meet an OWN_ROW push: one q word a cycle, a following frame's
         // first payload beat is >= 2 edges after this payload beat)
-        wpush_d[0] <= ik_pay ? wr_req(ik_base + 30'({ik_c, 1'b0}), 32'hffffffff, q_d[255:0], 17'h1fffe)
+        wpush_d[0] <= ik_pay ? wr_req(ik_addresses[0 +: 30], 32'hffffffff, q_d[255:0], 17'h1fffe)
                              : wr_req(ow_ring + 30'(ow_slot[6:1]), 32'hffffffff, q_d[255:0], 17'h1fffe);
         wpush_pc[0] <= ik_pay ? ik_pc : ow_slot[0];
-        wpush_d[1] <= ik_pay ? wr_req(ik_base + 30'({ik_c, 1'b1}), 32'hffffffff, q_d[511:256], 17'h1fffe)
-                    : ik_scl ? wr_req(ik_base + 30'd32 + 30'(ik_c[3]), 32'hf << (4 * ik_by), 256'(ik_sc) << (32 * ik_by), 17'h1fffe)
+        wpush_d[1] <= ik_pay ? wr_req(ik_addresses[30 +: 30], 32'hffffffff, q_d[511:256], 17'h1fffe)
+                    : ik_scl ? wr_req(ik_addresses[60 +: 30], 32'hf << (4 * ik_by), 256'(ik_sc) << (32 * ik_by), 17'h1fffe)
                     : wr_req(ow_ring + 30'd64 + 30'(ow_slot[6]), 32'd1 << ow_by, 256'(q_d[263:256]) << (8 * ow_by), 17'h1fffe);
         wpush_pc[1] <= (ik_pay || ik_scl) ? ik_pc : ow_slot[5];
         wpush_d[2] <= wr_req(hw_d[285:256], 32'hffffffff, hw_d[255:0], 17'h1ffff);
@@ -1372,6 +1382,43 @@ endmodule
 
 // Preserve the complete serialized word and its completion indication across
 // the return corridor. The compiler delays collection and subsequent passes.
+// IK_ROW addresses are consumed on the payload and scale beats after a header.
+// Capture local carry decisions on the header, then resolve each 5-bit group.
+module dsdv_svc_ik_addrs (
+    input wire clk, header,
+    input wire [29:0] base,
+    input wire [11:0] page,
+    input wire [3:0] column,
+    output wire [89:0] addresses
+);
+    wire [29:0] page32 = {13'd0, page, 5'b0};
+    wire [29:0] page2 = {17'd0, page, 1'b0};
+    wire [29:0] sum3 = base ^ page32 ^ page2;
+    wire [29:0] carry3 = ((base & page32) | ((base ^ page32) & page2)) << 1;
+
+    genvar kind, group_no;
+    for (kind=0; kind<3; kind=kind+1) begin : g_address
+        wire [29:0] offset = kind == 2 ? {24'd0, 5'b10000, column[3]}
+                                       : {25'd0, column, (kind == 1)};
+        wire [29:0] first = sum3 ^ carry3 ^ offset;
+        wire [29:0] second = ((sum3 & carry3) | ((sum3 ^ carry3) & offset)) << 1;
+        wire [6:0] carry;
+        assign carry[0] = 1'b0;
+        for (group_no=0; group_no<6; group_no=group_no+1) begin : g_group
+            wire [4:0] a = first[5*group_no +: 5];
+            wire [4:0] b = second[5*group_no +: 5];
+            reg [5:0] local_sum;
+            reg through;
+            always @(posedge clk) if (header) begin
+                local_sum <= {1'b0, a} + {1'b0, b};
+                through <= &(a ^ b);
+            end
+            assign carry[group_no+1] = local_sum[5] | (through & carry[group_no]);
+            assign addresses[30*kind+5*group_no +: 5] = local_sum[4:0] + {4'b0, carry[group_no]};
+        end
+    end
+endmodule
+
 module dsdv_svc_pv_delivery #(parameter integer STAGES = 7) (
     input wire clk, rst_n, valid_i, done_i,
     input wire [512:0] data_i,

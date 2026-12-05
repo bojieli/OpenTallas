@@ -1,0 +1,16 @@
+{
+  "scope": "mapped high t1 combined QK + mirrored skid + PV queue and return, synthesis only",
+  "sha256": "9f606d54f4b06a24e4d22e98e0fa27feddf37bbed8fee6351f90443896b21faa",
+  "registers": 112326,
+  "registers_above_64_loads": 0,
+  "qk_station_registers": {
+    "tile0_operand": 273,
+    "tile0_stage6": 273,
+    "tile1_operand": 273,
+    "tile1_stage6": 273,
+    "tile2_operand": 273,
+    "tile2_stage6": 273,
+    "tile3_operand": 273,
+    "tile3_stage6": 273
+  }
+}
