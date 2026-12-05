@@ -410,3 +410,9 @@ pg_repair_hold all 5 1000
         "-hold -hold_margin 5 -max_buffer_percent 100 -verbose",
         "-hold -hold_margin 5 -max_buffer_percent 100 -verbose",
     ]
+
+
+def test_macro_input_padding_override_reaches_config(monkeypatch):
+    monkeypatch.setenv("OT_HOLD_PAD_BLOCK", "0")
+    lines = PG.config_lines({"clock": {"pregrt_ff_hold": True}})
+    assert "export OT_HOLD_PAD_BLOCK = 0" in lines

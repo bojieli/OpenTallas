@@ -678,6 +678,11 @@ def config_lines(t):
         if sc not in ("vclk", "ctl"):
             raise ValueError(f"OT_PREGRT_HOLD_PORTS_SCOPE: '{sc}' is not 'vclk' or 'ctl'")
         lines.append(f"export OT_PREGRT_HOLD_PORTS = {sc}")
+    block_pad = os.environ.get("OT_HOLD_PAD_BLOCK", "").strip()
+    if block_pad:
+        if block_pad not in ("0", "1"):
+            raise ValueError("OT_HOLD_PAD_BLOCK must be 0 or 1")
+        lines.append(f"export OT_HOLD_PAD_BLOCK = {block_pad}")
     if pad_scope():         # KV-HOLD-STRUCT: evidence line + what refresh() reads back
         lines.append(f"export {PAD_SCOPE_ENV} = {pad_scope()}")
     if same_leaf_on():      # HOLD-SAMELEAF-1: evidence line, and the switch the GRT / route stage reads (hold_guard_grt.tcl)
