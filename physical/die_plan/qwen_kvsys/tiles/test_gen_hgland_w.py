@@ -36,3 +36,47 @@ def test_west_strip_files():
         cells = (out / "rtl" / "hgland_cells.sv").read_text()
         for m in ("ot_dp_landing_origin_s", "ot_dp_landing_relay_rep", "ot_dp_landing_collect"):
             assert f"module {m}" in cells
+
+
+def _bench(tile_sv, work, cells_extra):
+    """compile + run the exactness bench; returns the HGLANDW line"""
+    import shutil
+    bind = HERE / "tb_w"
+    out = work / "bench"
+    subprocess.run([sys.executable, "-I", str(HERE / "gen_bench_w.py"), "--bind", str(bind / "hgi_part_fixture.sv"), "--tile", str(tile_sv), "--out", str(out)], check=True)
+    srcs = [HERE / "tb_w" / "macro.sv", COMMON / "ot_dp_clk_landing_ca.sv", COMMON / "ot_dp_clk_landing.sv", COMMON / "ot_meso_fifo.sv",
+            bind / "bind_cells_fixture.sv", work / "neg.sv", out / "gold.sv", out / "tb.sv"]
+    vvp = work / "b.vvp"
+    subprocess.run(["iverilog", "-g2012", "-o", str(vvp), "-s", "tb", str(tile_sv)] + [str(s) for s in srcs], check=True)
+    r = subprocess.run(["vvp", "-n", str(vvp)], check=True, capture_output=True, text=True).stdout
+    return [l for l in r.splitlines() if l.startswith("HGLANDW")][0]
+
+
+def test_relay_neg_exactness_and_dropped_stage_mutant():
+    """--relay-neg strip == flat bind cycle for cycle; the variant without the extra rising stage must FAIL (half-cycle shift)."""
+    import re
+    import shutil
+    if shutil.which("iverilog") is None:
+        return
+    bind = HERE / "tb_w"
+    with tempfile.TemporaryDirectory() as d:
+        t = Path(d)
+        cols = [dict(name=f"b_ft6_i[{b}]", layer="M4", x=0.0, y=round(1264.2 + b * 0.048 * 4, 3)) for b in range(1057)]
+        (t / "ea.json").write_text(json.dumps(dict(pins=cols)))
+        v = t / "v"
+        v.mkdir()
+        (v / "pins.json").write_text(json.dumps(dict(pins=[dict(name=f"d[{b}]", face="W", x=0.042, y=7.26 + 0.192 * b, layer="M4") for b in range(1057)])))
+        out = t / "out"
+        subprocess.run([sys.executable, "-I", str(HERE / "gen_hgland_w.py"), "--pins-from", str(t / "ea.json"), "--views", str(v),
+                        "--bind-cells", str(bind / "bind_cells_fixture.sv"), "--rtl-common", str(COMMON), "--relay-neg", "--out", str(out)], check=True)
+        cells = (out / "rtl" / "hgland_cells.sv").read_text()
+        m = re.search(r"\(\* keep_hierarchy \*\)\nmodule ot_dp_landing_relay_neg.*?endmodule\n\(\* keep_hierarchy \*\)\nmodule ot_dp_landing_relay_rep_neg.*?endmodule", cells, re.S)
+        (t / "neg.sv").write_text("`timescale 1ns/1ps\n" + m.group(0) + "\n")
+        tile = out / "rtl" / "kv3_hgland_w.sv"
+        rtl = tile.read_text()
+        assert "u_cland_reader_start_ft6_i_3b" in rtl and "ot_dp_landing_relay_rep_neg" in rtl
+        assert _bench(tile, t, None).endswith("PASS")
+        mut = t / "mut.sv"
+        mut.write_text(rtl.replace(".d(cland_reader_start_ft6_i_3b), .q(cland_reader_start_ft6_i_4)", ".d(cland_reader_start_ft6_i_3), .q(cland_reader_start_ft6_i_4)"))
+        assert mut.read_text() != rtl
+        assert _bench(mut, t, None).endswith("FAIL")
