@@ -1,10 +1,24 @@
 """Apply the verified rs0 site table and common clock cost to a private hl1 kit."""
+import hashlib
 import json
 from pathlib import Path
 import re
 import sys
 
 from rs0_rate import model
+
+def bind_hold_sdc(kit):
+    """Pin the hold repair guard to the SDC that sign-off will load."""
+    digest = hashlib.sha256((kit / "constraint.sdc").read_bytes()).hexdigest()[:16]
+    config = kit / "config.mk"
+    text, count = re.subn(r"(?m)^export OT_SIGNOFF_SDC_SHA = [0-9a-f]{16}$",
+                          f"export OT_SIGNOFF_SDC_SHA = {digest}", config.read_text())
+    if count != 1:
+        raise ValueError("expected a single sign-off SDC hash in the kit config")
+    replacement = config.with_suffix(".mk.rs0")
+    replacement.write_text(text)
+    replacement.replace(config)
+
 
 def main(kit, moves):
     sites = {}
@@ -35,6 +49,7 @@ def main(kit, moves):
     budget.write_text(json.dumps(record) + "\n")
     sdc = kit / "constraint.sdc"
     sdc.write_text(model(sdc.read_text()))
+    bind_hold_sdc(kit)
 
 if __name__ == "__main__":
     main(Path(sys.argv[1]), Path(sys.argv[2]))
