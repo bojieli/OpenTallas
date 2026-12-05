@@ -671,3 +671,4 @@
 - 2026-12-05 05:11 PST HOST-DOWN intel1 since 12-05 13:04 UTC: ssh: Could not resolve hostname intel1: Temporary failure in name resolution
 - 2026-12-05 09:20 PST HOST-DOWN epyc13 since 12-05 17:18 UTC: timeout
 - 2026-12-05 09:20 PST HOST-DOWN epyc13 since 12-05 17:18 UTC: timeout
+- 2026-12-05 09:30 PST HOST-DOWN epyc13 since 12-05 17:29 UTC: timeout

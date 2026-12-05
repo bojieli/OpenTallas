@@ -67886,3 +67886,4 @@ The v7 detailed router's intermediate report had 7,426 M2 markers in adjacent 50
 - 2026-12-05 09:30 PST DIED [CODEX-C] ot-run oth-ubuntu-2368422-1796489787 on loved-redfish: rc=2 after 2065 s, ended 17:30:48, log none, cmd: --hosts epyc7 --mem 64 --threads 16 --dir /dev/shm/CODEX-C/west_composite_b -- bash /dev/shm/CODEX-C/west_composite_b/run.sh /dev/shm/CODEX- | class=NO-LOG cause=rc 2 after 2065 s: no log at none (the job named no log; stdout/stderr were not files)
 2026-12-05T09:30:51-08:00
 Fleet-tool incident: the deployed ot-run --cancel exact-unit command stopped the private CODEX-Y epyc13 unit, then tried SSH to retired epyc2 and intel1 in its automatic moved-job scan. Both timed out. No other lane was canceled. CODEX-Y will use host-local, exact-unit handling on the identified live host if another cancellation is needed.
+- 2026-12-05 09:30 PST HOST-DOWN epyc13 since 12-05 17:29 UTC: timeout
