@@ -81,6 +81,7 @@ class ProbeRows(unittest.TestCase):
         argv = ['ot-run', '--mem', '8', '--hosts', 'intel1', '--', 'true']
         with mock.patch.object(m, 'probe', side_effect=probe), mock.patch.object(m, 'trigger_sweep', lambda: None), \
                 mock.patch.object(m, 'held_hosts', return_value={}), mock.patch.object(sys, 'argv', argv), \
+                mock.patch.object(m, 'drain_state', return_value=(None, {})), \
                 contextlib.redirect_stderr(err), self.assertRaises(SystemExit) as cm:
             m.main()
         self.assertEqual(cm.exception.code, 78)
