@@ -24,7 +24,7 @@ def block_of(path):
     return blk
 
 
-def owners(block, queries, bterm_shapes, layers=("M4", "M5", "M6", "M7")):
+def owners(block, queries, bterm_shapes, layers=("M4", "M5", "M6", "M7"), skip_nets=()):
     """queries: list of (layer, (a, b, c, d) in 0.25 nm); -> [{net: set(kind)}] for every net shape overlapping (+-1 unit) each query"""
     qi = collections.defaultdict(list)
     for i, (layer, (a, b, c, d)) in enumerate(queries):
@@ -73,6 +73,8 @@ def owners(block, queries, bterm_shapes, layers=("M4", "M5", "M6", "M7")):
     decoder = D()
     for n in block.getNets():
         net = n.getName()
+        if net in skip_nets:
+            continue
         if bterm_shapes:
             for bt in n.getBTerms():
                 for bp in bt.getBPins():
