@@ -1,0 +1,28 @@
+{
+ "schema": "opentallas.autopilot.gates.v1",
+ "id": "export-view:9cfb4a00dcd8",
+ "die": "qwen_kvsys",
+ "type": "kv_cland_w113_ns_541f9_f17280",
+ "src": "/dev/shm/CODEX-Y/ring-child-hub/explicit",
+ "geom": "n/a (view export of a signed run; geometry was reviewed at sign-off)",
+ "preflight": "PASS (kit_preflight before runner)",
+ "signoff": "SIGNED",
+ "signoff_record": "/dev/shm/CODEX-Y/ring-child-hub/explicit/signoff/signoff.json",
+ "tt_wns_ps": 94.3,
+ "ff_wns_ps": 0.68,
+ "gates": {},
+ "routed_lec": null,
+ "routed_lec_all_shown": null,
+ "routed_lec_record": null,
+ "lec_tool": null,
+ "admission_tools_sha256": null,
+ "view_complete": true,
+ "view_problems": [],
+ "pin_access": {
+  "ok": true,
+  "top_layer": "M5",
+  "signal_pins": 243,
+  "without_access": [],
+  "n_without_access": 0
+ }
+}

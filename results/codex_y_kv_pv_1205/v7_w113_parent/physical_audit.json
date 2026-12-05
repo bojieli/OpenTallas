@@ -1,0 +1,46 @@
+{
+  "period_ps": 833,
+  "historic_pins": 15805,
+  "new_pins": 15806,
+  "added_pin": {
+    "name": "clk_c14",
+    "layer": "M7",
+    "x": 399.84,
+    "y": 1477.472
+  },
+  "original_macros": 20,
+  "new_macros": 21,
+  "existing_views": {
+    "kv3_pv_pair_tt.lib": "eb175cd8f7d1f11001e21dc1a10ade898139f86e3a911aef5944c7d3d9818059",
+    "kv_cland_w1057_ew_94a44_ff.lib": "b5846b0d30b6e06c5ac5804230653046d5e47dff315df1261abbcbff3caea9f4",
+    "ot_qwen_tp8_pv_join_t.lef": "dd2dfba96f1989dd9381274a92e885b312b490fa7c5d7586d8796f49d0dd34a0",
+    "ot_sram_1r1w_128x256_m1_r2c2_tt.lib": "2191cc3df60536cc97aa55bf81e11e7208e72c0de0f9e03a87038144444d7e48",
+    "kv3_pv_pair.lef": "25ada09fdd3be06646804a725d7d828bf962fdc92e2f6c5458c1f2f1d7c2fa39",
+    "kv_cland_w257_ns_69586_tt.lib": "05a5cba9ba3ca1a26fe0cf69d66ff981d42b5a30b2a0d7d19a0dd109a07945c5",
+    "kv_cland_w259_ns_fce84_tt.lib": "2154c0036c4e78b09103863ee1dfe76ecbc9dd2a4483b3f3cb38ec6c8a2cb88e",
+    "kv_cland_w1057_ns_94a44_ff.lib": "6d1eab2b5d34e0e83d7497a82d816b136e43c2a79d60f35447408635221a3c6e",
+    "ot_sram_1r1w_128x256_m1_r2c2.lef": "86f2608011f6d5903bea0aad4da167ff9d9bf120d23508d10b69db450a816eaf",
+    "ot_qwen_tp8_pv_join_t_ff.lib": "9f6d14db48e3b82d7d48c9ef25037d94291bc627e61a0784b938de23aaa70c3a",
+    "kv3_pv_pair_ff.lib": "e2d93aa051dc0ab75b65e519c16243a22b3d8d73cb4e5bafe554843ac0e02f9e",
+    "kv_cland_w1057_ns_94a44_tt.lib": "24acd61f5036459e32929a380dbd195939a066519135f645daf79138fe4139fb",
+    "ot_sram_1r1w_128x256_m1_r2c2_ff.lib": "293f3a6cddd1c5d993e3f3aba3aa81437ae1cd9042372b9246086a0e38e1cb49",
+    "kv_cland_w257_ns_69586.lef": "0ba70d218a284c1f503199f67afdae249b825df50f18ccc0336e299050e398b1",
+    "kv_cland_w259_ns_fce84_ff.lib": "c4e3a12eca867738526dc48c38e35f46a1afada0c565d499a6acde02740a9bb7",
+    "kv_cland_w1057_ew_94a44_tt.lib": "467347bb4d94d69575085bac77a048b87ab3d752406b63b73ce637cea637540e",
+    "ot_qwen_tp8_pv_join_t_tt.lib": "90144bbf45850306af241336f9ca96bcf26b7663dbc06823cc19d4671ecd6c03",
+    "kv_cland_w1057_ew_94a44.lef": "b75795be78d69f83616d1832c0bd4970d80cef1e1afc07920d4c86089463f1bd",
+    "kv_cland_w257_ns_69586_ff.lib": "7a19f9333d0d05f264995656f4977cc28707e60dc02872775fc73a23e9775ef8",
+    "kv_cland_w259_ns_fce84.lef": "4b25c2cf530025eeb67f8b38ad0ac76902880371f66ed19ecc8be8a06b212187",
+    "kv_cland_w1057_ns_94a44.lef": "8db779b5687c41a3c2bb8fafce82883787706e46df85657da45647e3230445c3"
+  },
+  "new_views": {
+    "kv_cland_w113_ns_541f9_f17280.lef": "271d1f2b96ff879421c6bcc746b02e4fae1552fbc307dd3a4d21aae74733c8d4",
+    "kv_cland_w113_ns_541f9_f17280_ff.lib": "9fd66d211eb283cd10f12ac91900c5aa107a0eb5b357f040d9ca9d03d15ea9b6",
+    "kv_cland_w113_ns_541f9_f17280_tt.lib": "58c314f0515bf892ebd7f45324cdb11d3d357a9a7e43a8fec57e58d455c957a3"
+  },
+  "new_port_bound": true,
+  "bind_tie_sha": "cd6f305b34eae8364d3b15f92c9bf54dd16bc277168146214b33e44778580358",
+  "mapped_rtl": "c882da66048b02454a36619b9e7ac042e7c55ba418a621024b4c987411a8a8b8",
+  "physical_sdc": "923740954ebc03de66e208b62bd38055927cbac4cc64f397a3cdd95b2019ed38",
+  "source_kit": "/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100h-c3-1201/items/kv3_pv_v7/attempt_9/gen/kv3_pv_v7"
+}

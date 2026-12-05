@@ -1,0 +1,87 @@
+{
+ "top": "kv_cland_w113_ns_541f9_f17280",
+ "checked": 228,
+ "ok": 228,
+ "fails": {},
+ "flops": {
+  "fault": "u_w/u_fault_port/q$_SDFF_PN0_",
+  "ready": "u_w/ready$_SDFF_PN0_",
+  "d[112]": "u_w/u_ring.s_d[1][112]$_DFFE_NP_",
+  "d[111]": "u_w/u_ring.s_d[3][111]$_DFFE_NP_",
+  "d[110]": "u_w/u_ring.s_d[3][110]$_DFFE_NP_",
+  "d[109]": "u_w/u_ring.s_d[3][109]$_DFFE_NP_",
+  "d[108]": "u_w/u_ring.s_d[3][108]$_DFFE_NP_",
+  "d[107]": "u_w/u_ring.s_d[3][107]$_DFFE_NP_",
+  "d[106]": "u_w/u_ring.s_d[3][106]$_DFFE_NP_",
+  "d[105]": "u_w/u_ring.s_d[3][105]$_DFFE_NP_",
+  "d[104]": "u_w/u_ring.s_d[3][104]$_DFFE_NP_",
+  "d[103]": "u_w/u_ring.s_d[3][103]$_DFFE_NP_",
+  "d[102]": "u_w/u_ring.s_d[3][102]$_DFFE_NP_",
+  "d[101]": "u_w/u_ring.s_d[3][101]$_DFFE_NP_",
+  "d[100]": "u_w/u_ring.s_d[3][100]$_DFFE_NP_",
+  "d[99]": "u_w/u_ring.s_d[3][99]$_DFFE_NP_",
+  "d[98]": "u_w/u_ring.s_d[3][98]$_DFFE_NP_",
+  "d[97]": "u_w/u_ring.s_d[3][97]$_DFFE_NP_",
+  "d[96]": "u_w/u_ring.s_d[3][96]$_DFFE_NP_",
+  "d[95]": "u_w/u_ring.s_d[3][95]$_DFFE_NP_"
+ },
+ "straps_exempt": [
+  "strap_k"
+ ],
+ "dead_declared": [],
+ "bumps_exempt": [],
+ "clock_exports": {},
+ "registered_atmost_one": {
+  "u_w/u_ring.g_wreg.sl[0].ch[1].u_wen/q$_DFF_N_": {
+   "flops": [
+    "u_w/u_ring.g_wreg.sl[0].ch[1].u_wen/q$_DFF_N_",
+    "u_w/u_ring.g_wreg.sl[1].ch[1].u_wen/q$_DFF_N_",
+    "u_w/u_ring.g_wreg.sl[2].ch[1].u_wen/q$_DFF_N_",
+    "u_w/u_ring.g_wreg.sl[3].ch[1].u_wen/q$_DFF_N_"
+   ],
+   "leaves": [
+    "t_rst_n",
+    "u_w/_0551_",
+    "u_w/_0555_",
+    "u_w/_0556_"
+   ],
+   "start": "t_rst_n",
+   "start_chain_edges": 0,
+   "start_asserted_edges_required": 1
+  },
+  "u_w/u_ring.g_wreg.sl[0].ch[0].u_wen/q$_DFF_N_": {
+   "flops": [
+    "u_w/u_ring.g_wreg.sl[0].ch[0].u_wen/q$_DFF_N_",
+    "u_w/u_ring.g_wreg.sl[1].ch[0].u_wen/q$_DFF_N_",
+    "u_w/u_ring.g_wreg.sl[2].ch[0].u_wen/q$_DFF_N_",
+    "u_w/u_ring.g_wreg.sl[3].ch[0].u_wen/q$_DFF_N_"
+   ],
+   "leaves": [
+    "t_rst_n",
+    "u_w/_0551_",
+    "u_w/_0555_",
+    "u_w/_0556_"
+   ],
+   "start": "t_rst_n",
+   "start_chain_edges": 0,
+   "start_asserted_edges_required": 1
+  }
+ },
+ "land_mux_depth": {
+  "1": 452
+ },
+ "land_slot_bits": 113,
+ "land_mux_bits": 113,
+ "pairs_declared": [],
+ "fail_counts": {},
+ "verdict": "PASS",
+ "planned_bits": 234,
+ "missing_ports": [],
+ "extra_ports": [],
+ "missing_n": 0,
+ "extra_n": 0,
+ "self_loop_only": false,
+ "self_loops": [],
+ "non_self_loop_fails": [],
+ "netlist": "/work/run/results/asap7/kq_kv_cland_w113_ns_541f9_f17280_synth0/base/1_synth.v"
+}
