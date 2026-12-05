@@ -1,0 +1,1 @@
+- 2026-12-04 23:37 PST DONE [MDRC-ABSTRACT] ot-run oth-ubuntu-3034419-1796456034 on mighty-parakeet: rc=0 after 203 s, ended 07:37:12, log /srv/opentallas-scratch2/claude/MDRC-ABSTRACT/gap/exp.otrun.log, cmd: --mem 24 --threads 4 --dir /srv/opentallas-scratch2/claude/MDRC-ABSTRACT/gap --disk 5 -- bash ./exp.sh
