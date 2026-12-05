@@ -1,0 +1,61 @@
+{
+  "row": "pv110cabb8",
+  "host": "epyc13",
+  "seed": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/866fe34574/items/col_h9_r0_p3__t1__cl0cd90c0e__pv110cabb8/gen/col_h9_r0_p3__t1__cl0cd90c0e__pv110cabb8/run/results/asap7/dp_col_h9_r0_p3__t1__cl0cd90c0e__pv110cabb8/base/4_cts.odb",
+  "seed_sha256": "c8f4a3a9603d0f5347da132fda8db95c378c2bb296619028d55c624d6edc9a91",
+  "period_ps": 833,
+  "pre_repair": true,
+  "full_signal_resource": 219449695,
+  "full_signal_demand": 25404030,
+  "usage_percent": 11.58,
+  "signal_overflow": 0,
+  "table": "[INFO GRT-0096] Final congestion report:\nLayer         Resource        Demand        Usage (%)    Max H / Max V / Total Congestion\n---------------------------------------------------------------------------------------\nM1                   0             0            0.00%             0 /  0 /  0\nM2            23727063       5904638           24.89%             0 /  0 /  0\nM3            47607642       6262240           13.15%             0 /  0 /  0\nM4            27542087       5403816           19.62%             0 /  0 /  0\nM5            31965848       2397951            7.50%             0 /  0 /  0\nM6            19544424       2810513           14.38%             0 /  0 /  0\nM7            42853897       1408498            3.29%             0 /  0 /  0\nM8            26208734       1216374            4.64%             0 /  0 /  0\n---------------------------------------------------------------------------------------\nTotal        219449695       25404030           11.58%             0 /  0 /  0",
+  "phase": "OT_GRT_CLOCK_FIRST phase 1: 7171 clock nets routed in 93 s; phase 2: 249737 other nets, 70262 clock runs reserved",
+  "merged": "OT_GRT_CLOCK_FIRST done in 1608 s: clock + signal routes merged (/work/run/results/asap7/dp_col_h9_r0_p3__t1__cl0cd90c0e__pv110cabb8/base/5_1_grt.clock_first_all.seg)",
+  "iterations": [
+    [
+      "0",
+      "1745628"
+    ],
+    [
+      "1",
+      "1518999"
+    ],
+    [
+      "2",
+      "992381"
+    ],
+    [
+      "3",
+      "685813"
+    ],
+    [
+      "4",
+      "464389"
+    ],
+    [
+      "5",
+      "262599"
+    ],
+    [
+      "6",
+      "163197"
+    ],
+    [
+      "7",
+      "85636"
+    ],
+    [
+      "8",
+      "11"
+    ],
+    [
+      "9",
+      "1"
+    ],
+    [
+      "10",
+      "0"
+    ]
+  ]
+}
