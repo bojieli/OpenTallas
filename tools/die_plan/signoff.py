@@ -2096,8 +2096,8 @@ def corner_result(parsed, hard_signed=()):
         details = _kvlist(kv["FF_VCLK_HARD_INSERTION"])
         out["hard_macro_io_reference"] = dict(
             needs_parent_launch_check=True,
-            boundary_macros=int(details["boundary_macros"]),
-            insertion_sum_ps=float(details["insertion_sum_ps"]),
+            boundary_macros=_f(details.get("boundary_macros")),
+            insertion_sum_ps=_f(details.get("insertion_sum_ps")),
         )
     for tag in ("SDC", "STD"):
         for k in ("WNS_MAX", "WNS_MIN", "TNS_MAX", "TNS_MIN", "NVIOL_MAX", "NVIOL_MIN"):

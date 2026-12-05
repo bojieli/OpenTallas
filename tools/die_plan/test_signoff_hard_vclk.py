@@ -77,3 +77,11 @@ def test_hard_reference_is_visible_in_corner_receipt():
         if expected:
             assert corner["hard_macro_io_reference"] == dict(
                 needs_parent_launch_check=True, boundary_macros=1, insertion_sum_ps=327.0)
+
+
+def test_truncated_marker_preserves_parent_note():
+    parsed = signoff.parse_session(
+        "SO FF_VCLK applied mode pin_flop_mean clock vclk latency_ps 196 samples 1\n"
+        "SO FF_VCLK_HARD_INSERTION boundary_macros 1\n")
+    note = signoff.corner_result(parsed)["hard_macro_io_reference"]
+    assert note["needs_parent_launch_check"] and note["insertion_sum_ps"] is None
