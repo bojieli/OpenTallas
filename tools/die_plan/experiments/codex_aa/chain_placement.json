@@ -22,5 +22,19 @@
     "OpenROAD check_placement passed",
     "Replay loaded original padded GRT, validated each old pose, applied the table, passed check_placement, verified all 2532 saved poses"
   ],
-  "signoff": "pending final route and RC extraction"
+  "signoff": "pending final route and RC extraction",
+  "tt_estimates": {
+    "setup_wns_est_ps": 0.0,
+    "hold_wns_est_ps": -25.16,
+    "hold_wns_internal_est_ps": 40.78,
+    "parasitics": "global_routing",
+    "missing_route_warnings": 0
+  },
+  "ff_estimates": {
+    "setup_wns_est_ps": 73.12,
+    "hold_wns_est_ps": 7.45,
+    "hold_wns_internal_est_ps": 11.46,
+    "parasitics": "global_routing",
+    "missing_route_warnings": 0
+  }
 }
