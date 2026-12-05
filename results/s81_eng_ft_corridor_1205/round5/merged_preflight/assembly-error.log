@@ -1,0 +1,1 @@
+ERROR: RuntimeError: cells with neither GDS nor allow_empty: ['dsdv_eng_rr_e>ot_sram_1r1w_128x256_m1_r0c0_pc', 'dsdv_eng_rr_e>ot_sram_1r1w_512x128_m4_r0c0_pc', 'dsdv_eng_rr_e>ot_sram_1r1w_64x512_m1_r0c0_pc']

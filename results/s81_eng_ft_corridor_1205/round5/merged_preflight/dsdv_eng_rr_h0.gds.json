@@ -1,0 +1,8 @@
+{
+ "master": "dsdv_eng_rr_h0",
+ "empty_cells": [],
+ "dbu": 0.00025,
+ "pin_shapes_to_drawing": 717,
+ "db": "/srv/opentallas-scratch2/claude/CODEX-K/core-layout/h0/6_final.def",
+ "gds": "/srv/opentallas-scratch2/claude/CODEX-K/core-layout/h0/dsdv_eng_rr_h0.gds"
+}

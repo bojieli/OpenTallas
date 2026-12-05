@@ -1,0 +1,1 @@
+The placed ENG parent hierarchy was loaded in KLayout with all three child layouts rebuilt from their signed final DEFs. Only names matching `^ot_rom_` could be empty. The three missing SRAM layouts inside `dsdv_eng_rr_e` stopped assembly before the rule deck ran. This run produced no merged DRC count. The parent here is the placed checkpoint.
