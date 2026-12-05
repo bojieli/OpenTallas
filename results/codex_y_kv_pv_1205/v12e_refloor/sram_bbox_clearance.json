@@ -1,0 +1,50 @@
+{
+  "scope": "Static generated macro boxes, using staged LEF SIZE for every master. L-infinity boundary clearance, including the seven post-rewrite SRAMs.",
+  "considered_pairs": 133,
+  "tightest": [
+    [
+      10.776,
+      "u_bound.u_pdram_1.g_b\\[0\\].u_m",
+      "u_bound.u_pdram_2.g_b\\[0\\].u_m"
+    ],
+    [
+      10.776,
+      "u_bound.u_pdram_3.g_b\\[0\\].u_m",
+      "u_bound.u_pdram_4.g_b\\[0\\].u_m"
+    ],
+    [
+      10.776,
+      "u_bound.u_pdram_4.g_b\\[0\\].u_m",
+      "u_bound.u_pdram_5.g_b\\[0\\].u_m"
+    ],
+    [
+      10.776,
+      "u_bound.u_pdram_5.g_b\\[0\\].u_m",
+      "u_bound.u_pdram_6.g_b\\[0\\].u_m"
+    ],
+    [
+      32.376,
+      "u_bound.u_pdram_2.g_b\\[0\\].u_m",
+      "u_bound.u_pdram_3.g_b\\[0\\].u_m"
+    ],
+    [
+      45.336,
+      "u_bound.u_pdram_0.g_b\\[0\\].u_m",
+      "u_bound.u_pdram_1.g_b\\[0\\].u_m"
+    ],
+    [
+      48.496,
+      "u_bound.u_pvg1_p3",
+      "u_bound.u_pdram_5.g_b\\[0\\].u_m"
+    ],
+    [
+      61.456,
+      "u_bound.u_pvg1_p3",
+      "u_bound.u_pdram_2.g_b\\[0\\].u_m"
+    ]
+  ],
+  "sram_size_um": [
+    94.824,
+    41.064
+  ]
+}

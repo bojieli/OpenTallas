@@ -2,7 +2,7 @@ from pathlib import Path
 import json
 import odb
 root=Path('/work')
-plan=json.loads((root/'floorplan_expectations.json').read_bytes())
+plan=json.loads((root/'generated_placement_check.json').read_bytes())
 db=odb.dbDatabase.create()
 r=root/'generated/kv3_pv_v12e/run/results/asap7/dp_kv3_pv_v12e/base/2_floorplan.odb'
 odb.read_db(db,str(r))
