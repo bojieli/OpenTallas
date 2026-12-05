@@ -55,3 +55,41 @@ def test_default_off_returns_platform_tech(tmp_path):
 def test_limitation_record_lists_blind_rules():
     names = " ".join(x["rule"] for x in R.limitations()["not_modelled"])
     assert "V4.M5.AUX.2" in names and "core-internal" in names
+
+
+def test_kit_default_is_the_s81_wing_kit_only():
+    for tn in ("ot_s81_bfwing__t1",):
+        assert R.setting(tn, {}) == "prl"
+        assert R.setting(tn, {R.ENV: "off"}) == "" and R.setting(tn, {R.ENV: "0"}) == ""
+    for tn in ("col_h9_r2__t1__clce45cab5__pv2833ee2b", "ot_s81_bftile__t1", "leaf_t74__t1", "sle_su_l0__cl086d85ba", "kv3_pc_v1", None):
+        assert R.setting(tn, {}) == "" and R.setting(tn, {R.ENV: ""}) == ""
+        assert R.setting(tn, {R.ENV: "prl"}) == "prl"
+    import pytest
+    with pytest.raises(SystemExit):
+        R.setting("col_x", {R.ENV: "typo"})
+
+
+def test_stage_off_writes_nothing_and_on_stages_the_tool(tmp_path):
+    assert R.stage(tmp_path, "") == [] and not list(tmp_path.iterdir())
+    lines = R.stage(tmp_path, "prl")
+    assert (tmp_path / "router_tech_rules.py").read_text() == Path(R.__file__).read_text()
+    assert "export OT_ROUTER_TECH_RULES = prl" in lines
+    tl = [ln for ln in lines if "TECH_LEF" in ln]
+    assert tl == ["override export TECH_LEF := $(shell python3 -I /work/router_tech_rules.py kit-tech --kit /work)"]
+
+
+def test_kit_tech_writes_once_and_fails_closed(tmp_path, capsys):
+    t = tmp_path / "t.lef"
+    t.write_text(TECH.replace("0.032", "0.024"))          # M4 + M5 patchable (M6 row irrelevant: only PRL_LAYERS are required)
+    p = R.kit_tech(tmp_path, t)
+    assert p == str(tmp_path / R.KIT_LEF) and Path(p).read_text().count("0.043") == 2 and (tmp_path / R.KIT_RECEIPT).exists()
+    import os
+    os.utime(p, (1, 1))
+    assert R.kit_tech(tmp_path, t) == p and os.stat(p).st_mtime == 1          # unchanged -> not rewritten (make sees no new input)
+    assert R.main(["kit-tech", "--kit", str(tmp_path), "--tech", str(t)]) == 0 and capsys.readouterr().out.strip() == p
+    bad = tmp_path / "bad"
+    bad.mkdir()
+    assert R.kit_tech(bad, tmp_path / "missing.lef") == str(bad / R.KIT_FAIL) and not (bad / R.KIT_FAIL).exists()
+    u = tmp_path / "u.lef"
+    u.write_text("LAYER M4\nEND M4\n")                                        # no table: must not pass as a patched tech
+    assert R.kit_tech(bad, u) == str(bad / R.KIT_FAIL) and not (bad / R.KIT_LEF).exists()

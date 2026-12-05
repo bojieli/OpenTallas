@@ -428,6 +428,9 @@ def form(base, detail, out, receipt=None, layers="auto", pin_stack=None):
     if pin_stack:     # first: the stack becomes pin shape, then its touching exact metal (via enclosures) merges in too
         lns, rec["pin_stack_rects"] = add_pin_stack(lns, json.load(open(pin_stack)), set(sel))
     lns, rec["pin_wire_merge"] = A.merge_pin_wires(lns, set(sel))
+    # PIN-SLIVER 12-05 (WING-NM): a disconnected pin fragment shorter than the min wire length (write_abstract_lef clips the net at the
+    # pin window) leaves the PIN; it is exact metal, so the PIN-METAL step below puts it back as OBS (never exposed)
+    lns, rec["pin_slivers"] = A.demote_pin_slivers(lns, set(sel))
     tmp.write_text("".join(lns))
     _stage("regrow")
     # PIN-METAL 11-25: exact BTerm metal the bound pins do not cover (a bound view whose pin shapes differ from the signed DB,

@@ -739,6 +739,99 @@ def merge_pin_wires(lines, layers=None, max_rects=32):
     return new_head + body_out + tail, {"merged_rects": merged, "pins": npins, "skipped_long": skipped}
 
 
+PIN_SLIVER_MIN_NM = {"M4": 44, "M5": 44, "M6": 44, "M7": 44}   # deck M4.W.5 / M5.W.5: min wire length 44 nm (M6/M7: same floor, below any real stub)
+
+
+def demote_pin_slivers(lines, layers=None, min_nm=None):
+    """Pin-sliver demotion (WING-NM 12-05, S81 bfwing: the one router marker left on the walled wing view, Lef58EolKeepOut M4
+    between pins h_w_a[118] and h_x_a[118] of ot_v41_bf_col3_c).  write_abstract_lef clips a pin's net metal at the edge of its
+    pin window, so a wire of the SAME net on another track can leave a fragment a few nm long as pin shape (2 nm x 24 nm there),
+    not touching the rest of the pin on that layer.  The fragment is a foreign-NET line end inside the EOL keep-out of the
+    neighbouring pin: two fixed shapes, so the parent router can never clear it, and the parent could not land on 2 nm anyway.
+    A fragment = a connected group of one signal pin's rects on one routing layer whose bounding box is shorter than min_nm
+    (default PIN_SLIVER_MIN_NM, the deck min wire length) on its LONG side, while the pin keeps at least one group that is not
+    a fragment (the largest group of a pin is never demoted).  The fragment's rects leave the PIN and become OBS on the same
+    layer (same metal, never exposed).  Every other line is unchanged.  -> (new_lines, report)"""
+    head, body, tail = _split(lines)
+    rep = {"demoted_rects": 0, "pins": {}}
+    if body is None:
+        return lines, rep
+    lim = dict(PIN_SLIVER_MIN_NM)
+    lim.update(min_nm or {})
+    rect_re = re.compile(r"\s*RECT\s+(?:MASK\s+\d+\s+)?(-?[\d.]+)\s+(-?[\d.]+)\s+(-?[\d.]+)\s+(-?[\d.]+)\s*;")
+    pins, cur, layer = {}, None, None       # name -> {"pg": bool, "rects": [(line index, layer, rect)]}
+    for i, ln in enumerate(head):
+        m = re.match(r"\s*PIN (\S+)", ln)
+        if m:
+            cur, layer = m.group(1), None
+            pins[cur] = {"pg": False, "rects": []}
+            continue
+        if cur is None:
+            continue
+        if re.match(r"\s*END %s\s*$" % re.escape(cur), ln):
+            cur = None
+        elif re.search(r"USE (POWER|GROUND)", ln):
+            pins[cur]["pg"] = True
+        elif re.match(r"\s*LAYER (\S+)", ln):
+            layer = re.match(r"\s*LAYER (\S+)", ln).group(1)
+        else:
+            m = rect_re.match(ln)
+            if m and layer:
+                pins[cur]["rects"].append((i, layer, tuple(_nm(x) for x in m.groups())))
+
+    def touch(a, b):
+        ox = min(a[2], b[2]) - max(a[0], b[0])
+        oy = min(a[3], b[3]) - max(a[1], b[1])
+        return (ox >= 0 and oy >= 0) and (ox > 0 or oy > 0)
+
+    drop, add = set(), {}
+    for pname, pd in pins.items():
+        if pd["pg"] or len(pd["rects"]) < 2:
+            continue
+        groups = []                          # connected groups per layer: [layer, [entries]]
+        for ent in pd["rects"]:
+            hit = [g for g in groups if g[0] == ent[1] and any(touch(ent[2], e[2]) for e in g[1])]
+            if hit:
+                hit[0][1].append(ent)
+                for g in hit[1:]:
+                    hit[0][1].extend(g[1])
+                    groups.remove(g)
+            else:
+                groups.append([ent[1], [ent]])
+        if len(groups) < 2:
+            continue
+
+        def span(g):
+            rs = [e[2] for e in g[1]]
+            return max(max(r[2] for r in rs) - min(r[0] for r in rs), max(r[3] for r in rs) - min(r[1] for r in rs))
+
+        keep = max(groups, key=span)
+        for g in groups:
+            if g is keep or g[0] not in lim or (layers is not None and g[0] not in layers) or span(g) >= lim[g[0]]:
+                continue
+            for i, L, r in g[1]:
+                drop.add(i)
+                add.setdefault(L, []).append(r)
+                rep["pins"].setdefault(pname, []).append([L] + list(r))
+    if not drop:
+        return lines, rep
+    rep["demoted_rects"] = len(drop)
+    new_head = [ln for i, ln in enumerate(head) if i not in drop]
+    fmt = lambda r: "     RECT  %s %s %s %s ;\n" % tuple(("%.3f" % (v / 1000.0)).rstrip("0").rstrip(".") for v in r)   # noqa: E731
+    body_out, seen = [], set()
+    for ln in body:                          # OBS lines stay byte-identical; the demoted rects follow their layer's first LAYER line
+        body_out.append(ln)
+        m = re.match(r"\s*LAYER\s+(\S+)\s*;", ln)
+        if m and m.group(1) in add and m.group(1) not in seen:
+            seen.add(m.group(1))
+            body_out.extend(fmt(r) for r in add[m.group(1)])
+    for L in add:
+        if L not in seen:
+            body_out.append("    LAYER %s ;\n" % L)
+            body_out.extend(fmt(r) for r in add[L])
+    return new_head + body_out + tail, rep
+
+
 def check(base_lines, new_lines, layers, window=None):
     """Everything but OBS of `layers` identical.  With a pin window record (splice receipt 'pin_window': margin_um,
     top_layer, clear_um, windows) the windows must sit on base signal pins (_check_windows), the kept layers must
@@ -825,7 +918,19 @@ def main(argv=None):
     w.add_argument("--base", required=True)
     w.add_argument("--out", required=True)
     w.add_argument("--layers", default="", help="comma list (default: every OBS layer except blanket rects)")
+    v = sub.add_parser("pinsliver", help="demote disconnected sub-minimum-length signal pin fragments to OBS (demote_pin_slivers)")
+    v.add_argument("--base", required=True)
+    v.add_argument("--out", required=True)
+    v.add_argument("--layers", default="", help="comma list (default: M4-M7)")
     a = ap.parse_args(argv)
+    if a.cmd == "pinsliver":
+        lines = open(a.base).read().splitlines(keepends=True)
+        new, rep = demote_pin_slivers(lines, {l for l in a.layers.split(",") if l} or None)
+        with open(a.out, "w") as fh:
+            fh.writelines(new)
+        rep.update(base=a.base, base_sha256=_sha(a.base), out=a.out, out_sha256=_sha(a.out))
+        print(json.dumps(rep, indent=1))
+        return 0
     if a.cmd == "pinwire":
         lines = open(a.base).read().splitlines(keepends=True)
         new, rep = merge_pin_wires(lines, {l for l in a.layers.split(",") if l} or None)

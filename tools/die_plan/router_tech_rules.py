@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """MDRC-ABSTRACT: opt-in router tech setting that carries the signoff-deck rules the stock tech LEF cannot express to DRT.
 
-Default OFF.  Nothing in a kit changes unless the kit sets OT_ROUTER_TECH_RULES=prl (see kit_hook below); the patched tech LEF is
-a COPY, the platform file is never edited.
+Default OFF except the S81 column wing kit (WING-NM 12-05: ot_s81_bfwing* gets 'prl' from gen_phys; gen env OT_ROUTER_TECH_RULES=off
+disables, =prl enables any kit, e.g. col_* / ot_s81_bftile*; see KIT DEFAULT below).  The patched tech LEF is a COPY, the platform file is never edited.
 
 DECK vs ROUTER TECH (asap7 deck beol.lydrc vs asap7_tech_1x_201209.lef + LEF58 constructs, measured 12-05):
   modelled by the stock tech LEF (DRT sees it): M4/M5 W.1 (WIDTH), S.1 (SPACING), S.2/S.3/S.4 (LEF58_SPACING ENDOFLINE .025 WITHIN .04
@@ -23,6 +23,7 @@ DECK vs ROUTER TECH (asap7 deck beol.lydrc vs asap7_tech_1x_201209.lef + LEF58 c
 
   python3 -I router_tech_rules.py patch --tech asap7_tech_1x_201209.lef --out tech_prl.lef [--layers M4,M5] [--receipt r.json]
   python3 -I router_tech_rules.py limitations            -> JSON record of the router-blind deck rules
+  python3 -I router_tech_rules.py kit-tech --kit /work   -> path of the kit's patched tech LEF (config.mk TECH_LEF; see KIT DEFAULT)
 """
 import argparse
 import json
@@ -97,6 +98,70 @@ def kit_hook(env, tech_in, workdir):
     return str(out)
 
 
+# KIT DEFAULT (WING-NM 12-05, COORD): gen_phys stages this file into the kit and config.mk takes TECH_LEF from `kit-tech`, evaluated by
+# make inside the flow container (the platform tech LEF only exists there).  Measured on the S81 column wing (S81-COL-REP armP / armWP,
+# OT_PINREG_PAD=0): merged DRC 122 -> 2 / 0 hard-core markers, the M4.S.5 / M5.S.5 class (a DRT patch 1 nm inside the macro edge on the
+# track next to a flush abstract pin; 36 of 40 markers of BFWING-ROUTE a7) gone, TT setup +44.55 / +49.01.
+KIT_PLATFORM_TECH = "/OpenROAD-flow-scripts/flow/platforms/asap7/lef/asap7_tech_1x_201209.lef"
+KIT_LEF = "asap7_tech_prl.lef"
+KIT_FAIL = "ROUTER_TECH_RULES_PATCH_FAILED.lef"      # never written: a failed patch makes the first read_lef of the flow fail, by name
+KIT_RECEIPT = "router_tech_rules.json"
+OFF = ("", "0", "off", "none")
+DEFAULT_PRL_PREFIXES = ("ot_s81_bfwing",)      # the only kit where the rule is proven in a route.  NOT col_* / ot_s81_bftile*: on the flat column
+# col_h9_r2 pv858fb2ba (MDRC-PROOF 12-05, router counts, unconverged) the PRL arm stood at 98..122 markers against about 90 without it, so
+# those kits stay opt-in (gen env OT_ROUTER_TECH_RULES=prl) until one of them routes clean with it.
+
+
+def setting(tn=None, env=None):
+    """effective kit setting: gen env OT_ROUTER_TECH_RULES (prl | off/0/none) wins; unset -> 'prl' for the S81 column wing kit
+    (DEFAULT_PRL_PREFIXES on the type name), '' for every other kit (their config.mk stays byte-identical)."""
+    import os
+    v = (os.environ if env is None else env).get(ENV)
+    if v is not None and v.strip() != "":
+        v = v.strip().lower()
+        if v in OFF:
+            return ""
+        if v != "prl":
+            raise SystemExit("%s=%s: unknown setting (prl | off)" % (ENV, v))
+        return v
+    return "prl" if tn and tn.split("__")[0].startswith(DEFAULT_PRL_PREFIXES) else ""
+
+
+def config_mk_lines():
+    return ["# ROUTER-TECH (router_tech_rules.py, %s=off at generation disables): tech LEF with the deck's M4.S.5/M5.S.5 parallel-run rule" % ENV,
+            "export %s = prl" % ENV,
+            "override export TECH_LEF := $(shell python3 -I /work/router_tech_rules.py kit-tech --kit /work)"]
+
+
+def stage(kd, mode):
+    """gen_phys: copy this file into the kit and return the config.mk lines; mode '' -> [] and no writes."""
+    if mode != "prl":
+        return []
+    import shutil
+    dst = Path(kd) / Path(__file__).name
+    if Path(__file__).resolve() != dst.resolve():
+        shutil.copyfile(__file__, dst)
+    return config_mk_lines()
+
+
+def kit_tech(kit, tech=KIT_PLATFORM_TECH):
+    """-> path of the patched tech LEF in the kit.  Written only when missing or different (make evaluates this on every
+    invocation; an unchanged file keeps its mtime).  Any failure -> the KIT_FAIL path, which does not exist."""
+    kit = Path(kit)
+    out = kit / KIT_LEF
+    try:
+        txt, st = patch(Path(tech).read_text())
+        if not all(st.get(L) == "patched" for L in PRL_LAYERS):
+            raise ValueError("layers not patched: %s" % st)
+        if not out.is_file() or out.read_text() != txt:
+            out.write_text(txt)
+            (kit / KIT_RECEIPT).write_text(json.dumps(dict(setting="prl", tech=str(tech), layers=st, limitations=limitations()), indent=1))
+        return str(out)
+    except Exception as e:      # noqa: BLE001  (fail closed by name; the reason goes to stderr of the make $(shell))
+        print("router_tech_rules kit-tech: %r" % (e,), file=sys.stderr)
+        return str(kit / KIT_FAIL)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -106,7 +171,13 @@ def main(argv=None):
     p.add_argument("--layers", default=",".join(PRL_LAYERS))
     p.add_argument("--receipt")
     sub.add_parser("limitations")
+    kt = sub.add_parser("kit-tech", help="print the kit's patched tech LEF path (written when missing or different)")
+    kt.add_argument("--kit", required=True)
+    kt.add_argument("--tech", default=KIT_PLATFORM_TECH)
     a = ap.parse_args(argv)
+    if a.cmd == "kit-tech":
+        print(kit_tech(a.kit, a.tech))
+        return 0
     if a.cmd == "limitations":
         print(json.dumps(limitations(), indent=1))
         return 0
