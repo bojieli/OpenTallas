@@ -110,6 +110,15 @@ def shift_type(t, dx, dw, stat=None):
     return st
 
 
+_ORIGIN = {}     # id(shifted base) -> (unshifted base, {type: [dx, dw]}, shifted base): identities are read in the OLD frame, then moved by dx
+
+
+def origin_of(sb):
+    """(unshifted base, {type: [dx, dw]}) when sb came out of shifted_base, else None"""
+    rec = _ORIGIN.get(id(sb))
+    return (rec[0], rec[1]) if rec and rec[2] is sb else None
+
+
 def shifted_base(braw, raw, path=None):
     """the base in the frame the row declared: types whose frame_shift_um differs between raw and braw are shifted by the difference"""
     new, old = raw.get(KEY) or {}, braw.get(KEY) or {}
@@ -133,6 +142,7 @@ def shifted_base(braw, raw, path=None):
             ins[tn] = [r6(min(max(ins[tn][0] + dx, 0.0), t["outline_um"][0])), ins[tn][1]]
     if ins:
         out["reset"] = dict(braw["reset"], in_sites=ins)
+    _ORIGIN[id(out)] = (braw, delta, out)
     return out
 
 
