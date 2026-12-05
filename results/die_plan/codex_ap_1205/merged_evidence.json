@@ -1,0 +1,201 @@
+{
+  "source_commit": "25a82864e671b5db95ac4bfb2fa6af8af8782961",
+  "files": [
+    "diagnostic_verdict.json",
+    "diagnostic_compare_windows.json",
+    "diagnostic_routed.json"
+  ],
+  "source_directory": "results/codex_ac_1205",
+  "original_verdict_sha256": "4ac8fbbc65364b9efcb5c4e5eccfb06a619dce3d7f3eb99125d0e8fd580b1842",
+  "measurement_lane": "CODEX-AC",
+  "scope": "Original legacy corridor route. Published-pack reroute is a separate candidate. AP verified the committed native verdict against the identical local parent and real streams, independently reran full-die OpenROAD DRC and geometric shorts on the rebuilt-e2 windows.",
+  "period_ps": 833,
+  "parent_def_sha256": "f2c4d355b07d4cd1a479502d499fce3e2a0932b2c7da8770eb22b50eeadf4dd0",
+  "parent_odb_sha256": "f5d9b7f053d0e3ef25873d1165578060abeb78daecd0e372a4d601ee31362f5e",
+  "epyc9_export": {
+    "gds_bytes": 830986862,
+    "gds_sha256": "b0fb814fafda171b36ecb83850c513975ff370b5328b52593c1ce63cd568ed4a"
+  },
+  "router_drc": 361,
+  "router_json_sha256": "dd43b7bfae9ac15c0ee03aa8403ca5f974fcce1676fa626943ff236c51f4395b",
+  "fresh_drc": 596,
+  "fresh_drc_by_type": {
+    "Metal Spacing": 159,
+    "Lef58EolKeepOut": 221,
+    "Short": 22,
+    "Lef58SpacingEndOfLine": 48,
+    "Corner Spacing": 4,
+    "Lef58CutSpacingTable": 142
+  },
+  "fresh_report_sha256": "b2197973e8007f502124ec7ddbce1a90641fca1760316824683d294c30989bbc",
+  "tt_extracted_ps": -287.94833299578505,
+  "ff_extracted_ps": -4.732381172525623,
+  "equivalence": "PENDING",
+  "native_verdict": "PASS",
+  "native_comparison": {
+    "mode": "flat-windows-location-v1",
+    "windows": 4,
+    "dbu": 0.00025,
+    "tolerance_dbu": 1,
+    "margin_um": 5.0,
+    "halo_um": 1.0,
+    "merged_markers": 389290,
+    "parent_only_markers": 26995,
+    "macros_only_markers": 362299,
+    "new_markers": 0,
+    "new_hardcore": 0,
+    "new_unchecked": 0,
+    "new_parent": 0,
+    "per_category": {},
+    "new": [],
+    "locations": "new_markers.jsonl"
+  },
+  "deck_sha256": "d8b963c69872510159604162dd0c0585d97ea58e51940b2cabffed20fdd50ea9",
+  "allow_empty": [],
+  "source_bindings": [
+    {
+      "master": "kv3_head_eighth_e0",
+      "measured_verdict_db_sha256": "77bf22569002fa5bcccceb030dafd6e65f53840b0eda3065e386ed66601a7914",
+      "verified_gds_sha256": "5faac65cf8b92208cc97cf7b7338ca70651eafff15ab77d2e0c85b0a5f8c8b00",
+      "verified_signed_odb_sha256": "77bf22569002fa5bcccceb030dafd6e65f53840b0eda3065e386ed66601a7914",
+      "completed_gds_receipt_sha256": "e5844c97846ea6c0447b5ab6ce3dcabf8478421b367f3a9b9e4519fe47f5d25d",
+      "original_view_gds_receipt_sha256": "04961664dcc7faba4e6ce93b34ddf21bfcc76080dd5de6021800733c6e46f0f1",
+      "empty_cells": []
+    },
+    {
+      "master": "kv3_head_eighth_e2",
+      "measured_verdict_db_sha256": null,
+      "verified_gds_sha256": "b22091cc79d3aebe5a3e9bdd5ac6ac31c8a54853fa44855827fdc07c59c81833",
+      "verified_signed_odb_sha256": "2818b490504c3e6fabac8e7aab1491d954f11044042b9783c30bd813afacce38",
+      "completed_gds_receipt_sha256": "e350d9005ab9031b749cdf2937b14a7250b172bfd66f91fc298f9dd1466cb41a",
+      "original_view_gds_receipt_sha256": "70809d6d72f7ecd0162dd39e5d92f71f97458cbcee424e15e89f9aaab4dc36f1",
+      "empty_cells": []
+    },
+    {
+      "master": "kv3_head_eighth_e6",
+      "measured_verdict_db_sha256": "37e42e905c9d9df5465a1fe65697af3788f0ef2e02cdaf811703a48210aef4dd",
+      "verified_gds_sha256": "e448c7f6569e34e76e1aa907f1f62dc51ff9e710924b6da0cd781be3069906b7",
+      "verified_signed_odb_sha256": "37e42e905c9d9df5465a1fe65697af3788f0ef2e02cdaf811703a48210aef4dd",
+      "completed_gds_receipt_sha256": "59c6586027d4216dd22a381d933077b2f0b0d31bbd16ddecb18201818ad0d09e",
+      "original_view_gds_receipt_sha256": "22c5dbff28946b9e2c6769c083f2ab4f75a59fc0dfe41bd09b46e7b47d5a5b91",
+      "empty_cells": []
+    }
+  ],
+  "ap_independent_short_markers": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "flat_window_crosscheck": {
+    "host": "epyc9",
+    "reference": "CODEX-AC/drt_access/merged_drc/win, exact parent and three original stream hashes match the committed verdict",
+    "rebuilt_e2": "CODEX-AP/remerged/check/win",
+    "comparison": "SHA-256 byte equality or KLayout polygon symmetric difference on each separate GDS layer and datatype. Each group uses identical four window coordinates.",
+    "windows": [
+      {
+        "name": "macros_only_0.gds",
+        "ap_sha256": "dc32e91bb4ff7078e470b4939e495dc1b649a858571817a5442e31c6ca144cc9",
+        "ac_sha256": "dc32e91bb4ff7078e470b4939e495dc1b649a858571817a5442e31c6ca144cc9",
+        "byte_identical": true,
+        "xor_area_um2": 0
+      },
+      {
+        "name": "macros_only_1.gds",
+        "ap_sha256": "2cd560757fb515d4f30399ed238aff3e7339ad6809fcd0add88b400e16797855",
+        "ac_sha256": "2cd560757fb515d4f30399ed238aff3e7339ad6809fcd0add88b400e16797855",
+        "byte_identical": true,
+        "xor_area_um2": 0
+      },
+      {
+        "name": "macros_only_2.gds",
+        "ap_sha256": "9fa26801f3e6dc3215b1cb0844c804bb917e28bad965cdb2bdcbd7049bbe17b1",
+        "ac_sha256": "9fa26801f3e6dc3215b1cb0844c804bb917e28bad965cdb2bdcbd7049bbe17b1",
+        "byte_identical": true,
+        "xor_area_um2": 0
+      },
+      {
+        "name": "macros_only_3.gds",
+        "ap_sha256": "3ffbcd7fad80210944907fd0cb8670b947ee38ef0dcaf05aceb4e036e3ece3d7",
+        "ac_sha256": "6f7c7ce8a24f9fa55d5da4a77324d73ae2a47713d6b60a50b0f920195c6469ab",
+        "byte_identical": false,
+        "xor_area_um2": 0,
+        "layer_datatypes_checked": 34,
+        "area_by_layer_um2": {}
+      },
+      {
+        "name": "merged_0.gds",
+        "ap_sha256": "8dd557dc7e5d40c1042f09a6c431e23742a3138844396b5a6eda6d4494217f7a",
+        "ac_sha256": "8dd557dc7e5d40c1042f09a6c431e23742a3138844396b5a6eda6d4494217f7a",
+        "byte_identical": true,
+        "xor_area_um2": 0
+      },
+      {
+        "name": "merged_1.gds",
+        "ap_sha256": "b866d636c64ff174bcf586743d7b0e64a795f759d660941f8a42d73c9a1e83e0",
+        "ac_sha256": "b866d636c64ff174bcf586743d7b0e64a795f759d660941f8a42d73c9a1e83e0",
+        "byte_identical": true,
+        "xor_area_um2": 0
+      },
+      {
+        "name": "merged_2.gds",
+        "ap_sha256": "6536c5089deaffed62ca3215203e6a593e1b4a248bc602f246eb8ccaf28fb3c3",
+        "ac_sha256": "6536c5089deaffed62ca3215203e6a593e1b4a248bc602f246eb8ccaf28fb3c3",
+        "byte_identical": true,
+        "xor_area_um2": 0
+      },
+      {
+        "name": "merged_3.gds",
+        "ap_sha256": "5ca36076b39a5c108c0c114fcd1237a0fe82c006276a97ec4db70e72b8df029d",
+        "ac_sha256": "3f26377c3f463ec1e307d4953726ce7f1cd93a17c3183ab213f622ea10b1197a",
+        "byte_identical": false,
+        "xor_area_um2": 0,
+        "layer_datatypes_checked": 34,
+        "area_by_layer_um2": {}
+      },
+      {
+        "name": "parent_only_0.gds",
+        "ap_sha256": "74ffa60ee4ae996eb1acdf7d0bafb5609a67fa0dbdea64746f2349279d792e90",
+        "ac_sha256": "74ffa60ee4ae996eb1acdf7d0bafb5609a67fa0dbdea64746f2349279d792e90",
+        "byte_identical": true,
+        "xor_area_um2": 0
+      },
+      {
+        "name": "parent_only_1.gds",
+        "ap_sha256": "79b30188bc2bb47a02f9cc8c6b309622fb428b3098976f0009b5d80049b78cbe",
+        "ac_sha256": "79b30188bc2bb47a02f9cc8c6b309622fb428b3098976f0009b5d80049b78cbe",
+        "byte_identical": true,
+        "xor_area_um2": 0
+      },
+      {
+        "name": "parent_only_2.gds",
+        "ap_sha256": "ab2bc625e45c25cde3dc7370a3ef2421e80463203944561d8f120f77f3822d52",
+        "ac_sha256": "ab2bc625e45c25cde3dc7370a3ef2421e80463203944561d8f120f77f3822d52",
+        "byte_identical": true,
+        "xor_area_um2": 0
+      },
+      {
+        "name": "parent_only_3.gds",
+        "ap_sha256": "9976a07ed42109a8910e67eaa2de50f382715b286b87b52262f58a3fc34b9157",
+        "ac_sha256": "9976a07ed42109a8910e67eaa2de50f382715b286b87b52262f58a3fc34b9157",
+        "byte_identical": true,
+        "xor_area_um2": 0
+      }
+    ]
+  },
+  "published_route_attempt": {
+    "data": "CODEX-AP/pack_route",
+    "period_ps": 833,
+    "published_lef_sha256_prefixes": [
+      "de3bf772e5e0",
+      "070fb2655ae3",
+      "3796388a9905"
+    ],
+    "native_macro_swaps": 4,
+    "open_pg_iterms": 0,
+    "pg_iterms": 166070,
+    "nets_reopened": 266,
+    "status": "Stopped during detailed routing after the first native merged diagnostic was published. No final router count or fresh final DRC exists for this candidate."
+  },
+  "ap_full_deck": "Stopped the duplicate run after verifying the first measured verdict, the signed sources, and all twelve production window inputs. No second full-deck verdict claimed."
+}
