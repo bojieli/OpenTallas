@@ -1,0 +1,556 @@
+#!/usr/bin/env python3
+"""odb_short_scan: metal overlap between DIFFERENT owners in a routed OpenDB database, measured on the database geometry itself.
+
+ECO-SHORT 12-05.  QC sle_hc0 pvcaa93304 record c72dabec9742 was signed with DRC 0 and has 6 real M2 shorts, each a frozen (FIXED)
+clock leaf wire against a data net.  The router's own count cannot see them: OpenROAD DRT (6cb3f2b704) rips up and re-routes FIXED
+nets in its NEARDRC iterations (FlexDRWorker::initRipUpNetsFromMarkers has no isFixed test; first NEARDRC iteration = 23) and
+io::Writer::updateDbConn never writes a FIXED net back, so from iteration 23 on "Number of violations" describes a routing that
+is not the one in the database.  This scan reads nothing the router reports.
+
+Shapes: every dbWire shape of every net (segments with their real width and extensions, via enclosures and cuts, patches),
+every special-wire box, and for hard macros (BLOCK masters) the obstructions and pins as placed (a special net against a macro
+is not compared: the power mesh over a macro is the power plan, not a route).  Two shapes on the same layer whose
+intersection has positive area and whose owners differ are an overlap:
+  net/net          two different nets                                  -> a SHORT (class "net")
+  net/macro        a net against a macro obstruction, or against a macro pin of another net (class "macro"; an obstruction of an
+                   abstract can be a blanket around the net's own pin: reported, judged on the real macro layout)
+Zero-area contact (abutting shapes) is not an overlap.  Same-owner overlaps are never reported.
+
+  OT_SHORT_SCAN_ARGS="DB.odb [--out OUT.json] [--max-list N] [--no-macro] [--no-special]" openroad -python -exit odb_short_scan.py
+  python3 odb_short_scan.py --def 6_final.def --tech-lef TECH.lef [--out OUT.json]     the same scan on DEF text (nets and special
+                   nets; no macro shapes; needs no container: used for the fleet-wide scan of the signed store)
+  python3 odb_short_scan.py --rects FILE.tsv        (layer x0 y0 x1 y1 owner per line: the same scan on listed shapes)
+Exit status 0 = scanned (read "shorts" in the JSON); 2 = could not scan.
+"""
+import array
+import collections
+import json
+import sys
+import time
+
+SCHEMA = "opentallas.odb_short_scan.v1"
+
+
+class Shapes:
+    """rectangles per layer in flat int arrays: x0 y0 x1 y1 owner-id (5 per shape)"""
+
+    def __init__(self):
+        self.lay = collections.OrderedDict()
+        self.owners = []
+        self.oid = {}
+        self.special = set()          # owner ids of special (power / ground / pre-routed) nets
+
+    def owner(self, name):
+        i = self.oid.get(name)
+        if i is None:
+            i = self.oid[name] = len(self.owners)
+            self.owners.append(name)
+        return i
+
+    def add(self, layer, x0, y0, x1, y1, owner_id):
+        if x1 <= x0 or y1 <= y0:
+            return
+        a = self.lay.get(layer)
+        if a is None:
+            a = self.lay[layer] = array.array("q")
+        a.extend((x0, y0, x1, y1, owner_id))
+
+    def count(self):
+        return sum(len(a) // 5 for a in self.lay.values())
+
+
+def layer_overlaps(a, same=None):
+    """a: flat array of x0 y0 x1 y1 owner.  -> {(owner_lo, owner_hi): [(x0, y0, x1, y1), ...]} positive-area intersections of
+    shapes with different owners.  same(o1, o2) -> True suppresses a pair (e.g. two shapes of one macro instance).
+    Shapes are binned in bands across their thinner direction (most wires of a layer are thin the same way), each band is swept
+    along the other axis; a pair found in several bands is kept once."""
+    n = len(a) // 5
+    if n < 2:
+        return {}
+    sw = sh = 0
+    for i in range(0, 5 * n, 5):
+        sw += a[i + 2] - a[i]
+        sh += a[i + 3] - a[i + 1]
+    horiz = sh <= sw                      # shapes thin in y: band by y, sweep x
+    lo, hi, slo, shi = (1, 3, 0, 2) if horiz else (0, 2, 1, 3)
+    th = sorted(a[i + hi] - a[i + lo] for i in range(0, 5 * n, 5))
+    band = max(4 * th[len(th) // 2], 1)
+    bands = collections.defaultdict(list)
+    for k in range(n):
+        i = 5 * k
+        for b in range(a[i + lo] // band, (a[i + hi] - 1) // band + 1):
+            bands[b].append(k)
+    out = {}
+    seen = set()
+    for ks in bands.values():
+        if len(ks) < 2:
+            continue
+        ks.sort(key=lambda k: a[5 * k + slo])
+        act = []
+        for k in ks:
+            i = 5 * k
+            s0, s1, t0, t1, o = a[i + slo], a[i + shi], a[i + lo], a[i + hi], a[i + 4]
+            if act:
+                act = [j for j in act if a[5 * j + shi] > s0]
+                for j in act:
+                    q = 5 * j
+                    if a[q + 4] == o or a[q + hi] <= t0 or a[q + lo] >= t1:
+                        continue
+                    if (j, k) in seen:
+                        continue
+                    seen.add((j, k))
+                    p = a[q + 4]
+                    if same is not None and same(p, o):
+                        continue
+                    x0, y0 = max(a[q], a[i]), max(a[q + 1], a[i + 1])
+                    x1, y1 = min(a[q + 2], a[i + 2]), min(a[q + 3], a[i + 3])
+                    if x1 > x0 and y1 > y0:
+                        out.setdefault((min(p, o), max(p, o)), []).append((x0, y0, x1, y1))
+            act.append(k)
+    return out
+
+
+def merge_boxes(boxes):
+    """union bounding boxes of touching/overlapping rectangles -> list of (x0, y0, x1, y1): one site per connected group"""
+    boxes = sorted(set(boxes))
+    if len(boxes) > 400:              # a blanket overlap: every piece is listed, unmerged (the merge is quadratic)
+        return boxes
+    groups = []
+    for b in boxes:
+        hit = [g for g in groups if not (b[2] < g[0] or g[2] < b[0] or b[3] < g[1] or g[3] < b[1])]
+        for g in hit:
+            groups.remove(g)
+            b = (min(b[0], g[0]), min(b[1], g[1]), max(b[2], g[2]), max(b[3], g[3]))
+        groups.append(b)
+    return sorted(groups)
+
+
+def scan(shapes, dbu=1000, max_list=2000, kind=None):
+    """-> report dict.  kind(owner_name) -> 'net' | 'macro:<inst>' ; default: names starting 'inst:' are macro shapes
+    ('inst:<instance>:OBS' or 'inst:<instance>:PIN:<net>')."""
+    def default_kind(nm):
+        return "macro:" + nm.split(":")[1] if nm.startswith("inst:") else "net"
+    kind = kind or default_kind
+    kinds = [kind(nm) for nm in shapes.owners]
+
+    def pin_net(nm):
+        p = nm.split(":", 3)
+        return p[3] if len(p) == 4 and p[2] == "PIN" else None
+    pnet = [pin_net(nm) if kinds[i] != "net" else None for i, nm in enumerate(shapes.owners)]
+
+    def same(p, o):
+        kp, ko = kinds[p], kinds[o]
+        if kp != "net" and ko != "net":
+            return True                                   # macro vs macro (abutment / own shapes): not a routing short
+        if kp == "net" and ko != "net":
+            return p in shapes.special or pnet[o] == shapes.owners[p]     # the net on its own macro pin; PG mesh over a macro
+        if ko == "net" and kp != "net":
+            return o in shapes.special or pnet[p] == shapes.owners[o]
+        return False
+    sites = []
+    per_layer = {}
+    for layer, a in shapes.lay.items():
+        ov = layer_overlaps(a, same)
+        for (p, o), boxes in sorted(ov.items()):
+            cls = "net" if kinds[p] == "net" and kinds[o] == "net" else "macro"
+            for b in merge_boxes(boxes):
+                sites.append(dict(cls=cls, layer=layer, a=shapes.owners[p], b=shapes.owners[o],
+                                  bbox_um=[round(v / dbu, 4) for v in b], w_nm=round((b[2] - b[0]) * 1000 / dbu),
+                                  h_nm=round((b[3] - b[1]) * 1000 / dbu)))
+        per_layer[layer] = dict(shapes=len(a) // 5, net=sum(1 for s in sites if s["layer"] == layer and s["cls"] == "net"),
+                                macro=sum(1 for s in sites if s["layer"] == layer and s["cls"] == "macro"))
+    net = [s for s in sites if s["cls"] == "net"]
+    mac = [s for s in sites if s["cls"] == "macro"]
+    return dict(schema=SCHEMA, shapes=shapes.count(), shorts=len(net), short_pairs=len({(s["a"], s["b"]) for s in net}),
+                macro_overlaps=len(mac), per_layer=per_layer, sites=net[:max_list], macro_sites=mac[:max_list],
+                truncated=len(net) > max_list or len(mac) > max_list)
+
+
+# ---------------------------------------------------------------- database side (inside openroad -python)
+def load_odb(path, macro=True, special=True):
+    import odb
+    db = odb.dbDatabase.create()
+    odb.read_db(db, path)
+    block = db.getChip().getBlock()
+    S = Shapes()
+    via_cache = {}
+
+    def via_boxes(v):
+        """the via's layer boxes relative to the lower-left corner of its bounding box"""
+        key = v.getName()
+        r = via_cache.get(key)
+        if r is None:
+            bs = [(b.getTechLayer().getName(), b.xMin(), b.yMin(), b.xMax(), b.yMax()) for b in v.getBoxes() if b.getTechLayer() is not None]
+            ox, oy = min(b[1] for b in bs), min(b[2] for b in bs)
+            r = via_cache[key] = [(ln, x0 - ox, y0 - oy, x1 - ox, y1 - oy) for (ln, x0, y0, x1, y1) in bs]
+        return r
+
+    def put(sh, oid):
+        if sh.isVia():
+            v = sh.getTechVia()
+            if v is None:
+                v = sh.getVia()
+            x, y = sh.xMin(), sh.yMin()
+            for (ln, x0, y0, x1, y1) in via_boxes(v):
+                S.add(ln, x + x0, y + y0, x + x1, y + y1, oid)
+        else:
+            tl = sh.getTechLayer()
+            if tl is not None:
+                S.add(tl.getName(), sh.xMin(), sh.yMin(), sh.xMax(), sh.yMax(), oid)
+    stats = dict(nets=0, wired=0, fixed_wired=0, special=0, macros=0)
+    path, pshape, itr, dec = odb.dbWirePath(), odb.dbWirePathShape(), odb.dbWirePathItr(), odb.dbWireDecoder()
+    for net in block.getNets():
+        stats["nets"] += 1
+        nm = net.getName()
+        w = net.getWire()
+        if w is not None:
+            oid = S.owner(nm)
+            stats["wired"] += 1
+            dec.begin(w)
+            if dec.next() == odb.dbWireDecoder.PATH and dec.getWireType() == "FIXED":
+                stats["fixed_wired"] += 1
+            itr.begin(w)
+            while itr.getNextPath(path):
+                while itr.getNextShape(pshape):
+                    put(pshape.shape, oid)
+        if special:
+            for sw in net.getSWires():
+                oid = S.owner(nm)
+                S.special.add(oid)
+                stats["special"] += 1
+                for b in sw.getWires():
+                    if b.isVia():
+                        v = b.getTechVia()
+                        if v is None:
+                            v = b.getBlockVia()
+                        x, y = b.xMin(), b.yMin()
+                        for (ln, x0, y0, x1, y1) in via_boxes(v):
+                            S.add(ln, x + x0, y + y0, x + x1, y + y1, oid)
+                    else:
+                        tl = b.getTechLayer()
+                        if tl is not None:
+                            S.add(tl.getName(), b.xMin(), b.yMin(), b.xMax(), b.yMax(), oid)
+    if macro:
+        for inst in block.getInsts():
+            m = inst.getMaster()
+            if not m.isBlock():
+                continue
+            stats["macros"] += 1
+            tr = inst.getTransform()
+            iname = inst.getName()
+            oid = S.owner("inst:%s:OBS" % iname)
+            for b in m.getObstructions():
+                tl = b.getTechLayer()
+                if tl is None:
+                    continue
+                r = b.getBox()
+                tr.apply(r)
+                S.add(tl.getName(), r.xMin(), r.yMin(), r.xMax(), r.yMax(), oid)
+            for itm in inst.getITerms():
+                n = itm.getNet()
+                pid = S.owner("inst:%s:PIN:%s" % (iname, n.getName() if n is not None else "<open>" + itm.getMTerm().getName()))
+                for mp in itm.getMTerm().getMPins():
+                    for b in mp.getGeometry():
+                        tl = b.getTechLayer()
+                        if tl is None:
+                            continue
+                        r = b.getBox()
+                        tr.apply(r)
+                        S.add(tl.getName(), r.xMin(), r.yMin(), r.xMax(), r.yMax(), pid)
+    return S, block.getDefUnits(), stats, block.getName()
+
+
+# ---------------------------------------------------------------- DEF side (plain python: no database, no container)
+def read_tech_lef(path):
+    """-> (routing-layer default widths in LEF microns, {via: [(layer, x0, y0, x1, y1) microns]}, {layer: 'ROUTING'|'CUT'|...})"""
+    width, vias, ltype = {}, {}, {}
+    cur = via = lay = None
+    for ln in open(path):
+        t = ln.split("#")[0].split()
+        if not t:
+            continue
+        if t[0] == "LAYER" and via is None and len(t) == 2:
+            cur = t[1]
+        elif t[0] == "TYPE" and cur:
+            ltype[cur] = t[1]
+        elif t[0] == "WIDTH" and cur and cur not in width:
+            width[cur] = float(t[1])
+        elif t[0] == "VIA" and len(t) >= 2:
+            via, cur = t[1], None
+            vias[via] = []
+        elif t[0] == "LAYER" and via is not None:
+            lay = t[1]
+        elif t[0] == "RECT" and via is not None:
+            vias[via].append((lay,) + tuple(float(v) for v in t[1:5]))
+        elif t[0] == "END":
+            if via is not None and len(t) > 1 and t[1] == via:
+                via = None
+            elif cur is not None and len(t) > 1 and t[1] == cur:
+                cur = None
+    return width, vias, ltype
+
+
+def load_def(lines, tech_lef, special=True):
+    """NETS (+ SPECIALNETS) routing of a DEF as rectangles.  Regular wires: the layer's width (the net's NONDEFAULTRULE /
+    TAPERRULE width when one applies), half-width extension at both ends unless the point gives one; RECT patches; vias from the
+    DEF VIAS section (fixed RECT vias and VIARULE-generated ones) and the technology LEF.  Special wires: their own width, no
+    extension.  -> (Shapes, dbu, stats, design name).  A via with no definition is counted in stats['unknown_vias']: such a
+    scan is incomplete and says so."""
+    lw, lvias, ltype = read_tech_lef(tech_lef)
+    S = Shapes()
+    dbu, name = 1000, ""
+    stats = dict(nets=0, wired=0, fixed_wired=0, special=0, macros=0, unknown_vias=0, odd_segments=0)
+    vias, width, ndr = {}, {}, {}
+    sect = None
+    state = dict(net=None, oid=None, rule=None, fixed=False)
+    unknown = {}
+
+    def scale():
+        for k, v in lw.items():
+            width[k] = int(round(v * dbu))
+        for k, rs in lvias.items():
+            vias.setdefault(k, [(ly, int(round(a * dbu)), int(round(b * dbu)), int(round(c * dbu)), int(round(d * dbu))) for (ly, a, b, c, d) in rs])
+
+    def gen_via(t):
+        """- name + VIARULE r + CUTSIZE w h + LAYERS b c t + CUTSPACING sx sy + ENCLOSURE bx by tx ty [+ ROWCOL r c] [+ ORIGIN x y] [+ OFFSET ..]"""
+        g = lambda k, n: [int(v) for v in t[t.index(k) + 1:t.index(k) + 1 + n]] if k in t else None  # noqa: E731
+        cw, ch = g("CUTSIZE", 2)
+        sx, sy = g("CUTSPACING", 2)
+        bx, by, tx, ty = g("ENCLOSURE", 4)
+        rc = g("ROWCOL", 2) or [1, 1]
+        ox, oy = g("ORIGIN", 2) or [0, 0]
+        off = g("OFFSET", 4) or [0, 0, 0, 0]
+        i = t.index("LAYERS")
+        bot, _cut, top = t[i + 1:i + 4]
+        W = rc[1] * cw + (rc[1] - 1) * sx
+        H = rc[0] * ch + (rc[0] - 1) * sy
+        return [(bot, ox + off[0] - W // 2 - bx, oy + off[1] - H // 2 - by, ox + off[0] + (W + 1) // 2 + bx, oy + off[1] + (H + 1) // 2 + by),
+                (top, ox + off[2] - W // 2 - tx, oy + off[3] - H // 2 - ty, ox + off[2] + (W + 1) // 2 + tx, oy + off[3] + (H + 1) // 2 + ty)]
+
+    def put_via(vn, x, y, layer):
+        rs = vias.get(vn)
+        if rs is None:
+            stats["unknown_vias"] += 1
+            unknown[vn] = unknown.get(vn, 0) + 1
+            return layer
+        other = layer
+        for (ly, a, b, c, d) in rs:
+            S.add(ly, x + a, y + b, x + c, y + d, state["oid"])
+            if ly != layer and ltype.get(ly, "ROUTING") == "ROUTING":
+                other = ly
+        return other
+
+    def path(t, spec):
+        """t: tokens after ROUTED / FIXED / COVER / NEW"""
+        layer = t[0]
+        i = 1
+        w = width.get(layer, 0)
+        if spec:
+            w = int(t[1])
+            i = 2
+        else:
+            r = state["rule"]
+            if i < len(t) and t[i] == "TAPER":
+                i += 1
+                r = None
+            elif i < len(t) and t[i] == "TAPERRULE":
+                r = t[i + 1]
+                i += 2
+            if r is not None and r in ndr and layer in ndr[r]:
+                w = ndr[r][layer]
+        h = w // 2
+        px = py = pext = None
+        n = len(t)
+        while i < n:
+            k = t[i]
+            if k == "(":
+                j = t.index(")", i)
+                xs, ys = t[i + 1], t[i + 2]
+                x = px if xs == "*" else int(xs)
+                y = py if ys == "*" else int(ys)
+                ext = int(t[i + 3]) if j - i == 4 else (0 if spec else h)
+                if px is not None and (x != px or y != py):
+                    if y == py:
+                        a, ea, b, eb = (px, pext, x, ext) if px < x else (x, ext, px, pext)
+                        S.add(layer, a - ea, y - h, b + eb, y + (w - h), state["oid"])
+                    elif x == px:
+                        a, ea, b, eb = (py, pext, y, ext) if py < y else (y, ext, py, pext)
+                        S.add(layer, x - h, a - ea, x + (w - h), b + eb, state["oid"])
+                    else:
+                        stats["odd_segments"] += 1
+                px, py, pext = x, y, ext
+                i = j + 1
+            elif k == "RECT":
+                j = t.index(")", i)
+                a, b, c, d = (int(v) for v in t[i + 2:i + 6])
+                if px is not None:
+                    S.add(layer, px + a, py + b, px + c, py + d, state["oid"])
+                i = j + 1
+            elif k == "VIRTUAL":
+                j = t.index(")", i)
+                xs, ys = t[i + 2], t[i + 3]
+                px = px if xs == "*" else int(xs)
+                py = py if ys == "*" else int(ys)
+                i = j + 1
+            elif k == "MASK":
+                i += 2
+            elif k == "+":                       # + SHAPE x (special wiring)
+                i += 3 if i + 1 < n and t[i + 1] == "SHAPE" else 1
+            elif k in ("DO", ";"):
+                break
+            else:
+                if px is not None:
+                    layer = put_via(k, px, py, layer)
+                    if not spec:
+                        w = width.get(layer, 0)
+                        r = state["rule"]
+                        if r is not None and r in ndr and layer in ndr[r]:
+                            w = ndr[r][layer]
+                        h = w // 2
+                i += 1
+
+    scale()
+    cur_ndr = None
+    for ln in lines:
+        if sect is None:
+            if ln.startswith("UNITS DISTANCE MICRONS"):
+                dbu = int(ln.split()[3])
+                scale()
+            elif ln.startswith("DESIGN "):
+                name = ln.split()[1]
+            elif ln.startswith("VIAS "):
+                sect = "VIAS"
+            elif ln.startswith("NONDEFAULTRULES "):
+                sect = "NDR"
+            elif ln.startswith("SPECIALNETS "):
+                sect = "SNETS"
+                state.update(net=None, oid=None)
+            elif ln.startswith("NETS "):
+                sect = "NETS"
+                state.update(net=None, oid=None)
+            continue
+        if ln.startswith("END "):
+            sect = None
+            continue
+        t = ln.split()
+        if not t:
+            continue
+        if sect == "VIAS":
+            if t[0] == "-":
+                if "VIARULE" in t:
+                    try:
+                        vias[t[1]] = gen_via(t)
+                    except (ValueError, TypeError):
+                        pass
+                else:
+                    rs = []
+                    for i, k in enumerate(t):
+                        if k == "RECT":
+                            rs.append((t[i + 1], int(t[i + 3]), int(t[i + 4]), int(t[i + 7]), int(t[i + 8])))
+                    vias[t[1]] = rs
+        elif sect == "NDR":
+            if t[0] == "-":
+                cur_ndr = t[1]
+                ndr[cur_ndr] = {}
+            elif t[0] == "+" and len(t) >= 5 and t[1] == "LAYER" and t[3] == "WIDTH":
+                ndr[cur_ndr][t[2]] = int(t[4])
+        else:
+            spec = sect == "SNETS"
+            if spec and not special:
+                continue
+            if t[0] == "-":
+                state.update(net=t[1], oid=None, rule=None, fixed=False)
+                stats["nets" if not spec else "special"] += 1
+            if "NONDEFAULTRULE" in t:
+                state["rule"] = t[t.index("NONDEFAULTRULE") + 1]
+            k = None
+            for i, tok in enumerate(t):
+                if tok in ("ROUTED", "FIXED", "COVER", "NOSHIELD") and i and t[i - 1] == "+":
+                    k = i + 1
+                    if state["oid"] is None:
+                        state["oid"] = S.owner(state["net"])
+                        if spec:
+                            S.special.add(state["oid"])
+                        else:
+                            stats["wired"] += 1
+                            if tok == "FIXED":
+                                stats["fixed_wired"] += 1
+                    break
+            if k is None and t[0] == "NEW" and state["oid"] is not None:
+                k = 1
+            if k is not None:
+                path(t[k:], spec)
+            elif spec and t[0] == "+" and len(t) > 2 and t[1] == "RECT" and state["net"]:
+                if state["oid"] is None:
+                    state["oid"] = S.owner(state["net"])
+                    S.special.add(state["oid"])
+                S.add(t[2], int(t[4]), int(t[5]), int(t[8]), int(t[9]), state["oid"])
+    stats["unknown_via_names"] = dict(sorted(unknown.items(), key=lambda kv: -kv[1])[:10])
+    return S, dbu, stats, name
+
+
+def load_rects(path):
+    S = Shapes()
+    for ln in open(path):
+        f = ln.split()
+        if len(f) < 6 or f[0].startswith("#"):
+            continue
+        S.add(f[0], int(f[1]), int(f[2]), int(f[3]), int(f[4]), S.owner(f[5]))
+    return S
+
+
+def main(argv):
+    import argparse
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("db", nargs="?")
+    ap.add_argument("--rects")
+    ap.add_argument("--def", dest="deff", help="routed DEF ('-' = stdin) instead of a database; needs --tech-lef")
+    ap.add_argument("--tech-lef")
+    ap.add_argument("--out")
+    ap.add_argument("--dbu", type=int, default=1000)
+    ap.add_argument("--max-list", type=int, default=2000)
+    ap.add_argument("--no-macro", action="store_true")
+    ap.add_argument("--no-special", action="store_true")
+    a = ap.parse_args(argv)
+    t0 = time.time()
+    try:
+        if a.rects:
+            S, dbu, stats, name = load_rects(a.rects), a.dbu, {}, a.rects
+        elif a.deff:
+            fh = sys.stdin if a.deff == "-" else open(a.deff, errors="replace")
+            S, dbu, stats, name = load_def(fh, a.tech_lef, special=not a.no_special)
+        elif a.db:
+            S, dbu, stats, name = load_odb(a.db, macro=not a.no_macro, special=not a.no_special)
+        else:
+            ap.error("DB.odb or --rects FILE")
+        t1 = time.time()
+        if not S.count():
+            raise ValueError("no routed shape read from %s: nothing was scanned" % (a.db or a.deff or a.rects))
+        rep = scan(S, dbu=dbu, max_list=a.max_list)
+    except Exception as exc:  # noqa: BLE001 - a scan that did not run must never read as zero shorts
+        print("ODB_SHORT_SCAN FAILED %s: %s" % (type(exc).__name__, exc), flush=True)
+        import traceback
+        traceback.print_exc()
+        return 2
+    rep.update(block=name, db=a.db or a.deff or a.rects, source="def" if a.deff else ("rects" if a.rects else "odb"), stats=stats, load_s=round(t1 - t0, 1), scan_s=round(time.time() - t1, 1))
+    if a.out:
+        with open(a.out, "w") as fh:
+            json.dump(rep, fh, indent=1)
+            fh.write("\n")
+    print("ODB_SHORT_SCAN %s shapes %d shorts %d (pairs %d) macro_overlaps %d load %.0fs scan %.0fs"
+          % (name, rep["shapes"], rep["shorts"], rep["short_pairs"], rep["macro_overlaps"], rep["load_s"], rep["scan_s"]), flush=True)
+    for s in rep["sites"][:40]:
+        print("  SHORT %s %s | %s  (%.4f %.4f)-(%.4f %.4f) um  %dx%d nm" % (s["layer"], s["a"], s["b"], *s["bbox_um"], s["w_nm"], s["h_nm"]))
+    return 0
+
+
+if __name__ == "__main__":
+    import os
+    args = sys.argv[1:]
+    if args and args[0] == "--":
+        args = args[1:]
+    if os.environ.get("OT_SHORT_SCAN_ARGS"):          # openroad -python passes no script arguments in every build
+        args = os.environ["OT_SHORT_SCAN_ARGS"].split()
+    rc = main(args)
+    sys.stdout.flush()
+    os._exit(rc)

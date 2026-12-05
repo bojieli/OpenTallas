@@ -55,8 +55,9 @@ def so_tools(tmp_path):
 
 class Fake:
     """records commands; the eco2 session writes eco2_result.json + 5_2_route.odb, finish writes 6_final, sign-off a record"""
-    def __init__(self, results, eco=None, session_rc=0, finish_rc=0, clk_rc=0):
+    def __init__(self, results, eco=None, session_rc=0, finish_rc=0, clk_rc=0, shorts=0):
         self.results, self.calls = list(results), []
+        self.shorts = shorts          # what the database short scan finds; None = the scan does not run
         self.eco = eco or {"changes": {"resize": 3, "net_dirty": 9}, "routed": 1, "drvs": 0, "antenna_nets": 0}
         self.session_rc, self.finish_rc, self.clk_rc = session_rc, finish_rc, clk_rc
 
@@ -71,6 +72,13 @@ class Fake:
             (out / "5_2_route.odb").write_bytes(b"eco")
             (out / "eco_changes.jsonl").write_text('{"kind":"header"}\n{"kind":"resize","inst":"u1","from":"A","to":"B"}\n')
             return self.session_rc
+        if cmd[0] == "bash" and cmd[1] == "-c" and "odb_short_scan.py" in cmd[2]:
+            if self.shorts is not None:
+                b = Path(cmd[2].split("-v ")[1].split(":/b")[0].strip("'"))
+                sites = [{"layer": "M2", "a": "clknet_leaf_16_clk_t127", "b": "net107931", "bbox_um": [138.667, 11.376, 138.731, 11.394]}] * self.shorts
+                (b / "eco2_short_scan.json").write_text(json.dumps({"shorts": self.shorts, "short_pairs": self.shorts, "macro_overlaps": 0,
+                                                                    "stats": {"fixed_wired": 5}, "sites": sites}))
+            return 0 if self.shorts is not None else 1
         if cmd[0] == "bash" and cmd[1] == "-c" and "do-finish" in cmd[2]:
             d = Path(cmd[2].split("-v ")[1].split(":/work")[0].strip("'"))
             b = d / "run" / "results" / "asap7" / NICK / "base"
@@ -99,6 +107,8 @@ def names(fake):
             out.append("stage")
         elif c[0] == "bash" and c[1].endswith("eco2_run.sh"):
             out.append("session")
+        elif c[0] == "bash" and c[1] == "-c" and "odb_short_scan.py" in c[2]:
+            out.append("scan")
         elif c[0] == "bash" and c[1] == "-c" and "do-finish" in c[2]:
             out.append("finish")
         elif c[0] == "bash" and c[1].endswith("clk_freeze_check.sh"):
@@ -137,7 +147,8 @@ def test_iteration_order_and_signed_record(tmp_path, so_tools):
     k = mk_kit(tmp_path)
     fake = Fake([so_rec(-20, 2)])
     it = X.iterate(1, k, tmp_path / "root", k, None, so_tools, 48, 8, run=fake)
-    assert names(fake) == ["session", "finish", "clk", "abstract", "mgd", "signoff"]
+    assert names(fake) == ["session", "scan", "finish", "clk", "abstract", "mgd", "signoff"]
+    assert it["short_scan"]["status"] == "SCANNED" and it["short_scan"]["shorts"] == 0
     assert it["status"] == "SIGNED" and it["metrics"]["signed"]
     assert it["eco2"]["changes"]["resize"] == 3
     assert it["eco_changes"].endswith("eco_changes.jsonl")
@@ -412,3 +423,30 @@ def test_drt_top_wrongway_opt_in_reaches_the_session_container(tmp_path, opt):
     assert ("openroad/orfs:asap7lock-ot5" in args.splitlines()) == (not opt)
     assert ("OT_ECO2_DRT_TOP_WRONGWAY=1" in args.splitlines()) == bool(opt)
     assert "ww=${OT_ECO2_DRT_TOP_WRONGWAY:-$(pv OT_DRT_TOP_WRONGWAY)}" in args and "export OT_DRT_TOP_WRONGWAY=1" in args
+
+
+def test_router_zero_with_shorts_in_the_database_is_a_dirty_route(tmp_path, so_tools):
+    """ECO-SHORT 12-05 (sle_hc0 pvcaa93304 c72dabec9742): the session's router reports 0 violations, the database it wrote
+    holds clock-leaf / data shorts -> no finish, no sign-off, no route record with a zero"""
+    k = mk_kit(tmp_path)
+    fake = Fake([so_rec(-20, 2)], eco={"changes": {"insert_buffer": 4772, "net_dirty": 15430}, "routed": 1, "drvs": 0, "antenna_nets": 0}, shorts=6)
+    it = X.iterate(1, k, tmp_path / "root", k, None, so_tools, 48, 8, run=fake)
+    assert it["status"] == "NOT_ROUTED_CLEAN" and names(fake) == ["session", "scan"] and "route_record" not in it
+    assert "6 net-to-net metal overlaps" in it["reason"] and "clknet_leaf_16_clk_t127 | net107931" in it["reason"]
+    assert (tmp_path / "root" / "x1" / "eco2_tools" / "odb_short_scan.py").is_file()
+
+
+def test_short_scan_that_does_not_run_is_reported_never_a_zero_and_never_an_eco_error(tmp_path, so_tools, monkeypatch):
+    k = mk_kit(tmp_path)
+    fake = Fake([so_rec(-20, 2)], shorts=None)
+    it = X.iterate(1, k, tmp_path / "root", k, None, so_tools, 48, 8, run=fake)
+    assert it["status"] == "SIGNED" and it["short_scan"]["status"] == "NOT_RUN" and "shorts" not in it["short_scan"]
+    monkeypatch.setenv("OT_ECO2_SHORT_SCAN", "0")
+    fake = Fake([so_rec(-20, 2)])
+    it = X.iterate(2, k, tmp_path / "root", k, None, so_tools, 48, 8, run=fake)
+    assert "scan" not in names(fake) and it["short_scan"]["status"] == "NOT_RUN"
+
+
+def test_route_ends_before_drt_rewrites_frozen_nets():
+    t = (HERE / "eco2_session.tcl").read_text()
+    assert "set ::drt_end_iter [ot_drt_fixed_end_iter [env_or OT_ECO2_DRT_END_ITER 64]]" in t

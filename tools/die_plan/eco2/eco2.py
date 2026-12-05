@@ -15,6 +15,7 @@ sign-off and the record schema are eco_loop's.  What differs is one iteration:
                        VT-only = no reroute; otherwise only the ECO's dirty nets are ripped and re-routed (GRT
                        set_nets_to_route + DRT with every other net kept); clock network frozen (clk_freeze.tcl);
                        every change written to eco_changes.jsonl (opentallas.eco_change.v1, LEC guidance)
+                       -> odb_short_scan of the routed DB (net-to-net metal overlap on the database geometry; a hit = dirty route)
                        -> ORFS do-5_3_fillcell / do-5_route / do-finish (fill + RCX) -> clk_freeze_check.sh (blocking)
                        -> the kit's unchanged sign-off.
 
@@ -120,6 +121,40 @@ def mgd_sh(d, so, cpus, mem, image, dk):
             f'{dk} run --rm --name eco2-mgd-$$ --cpus={cpus} --memory={mem}g --memory-swap={mem}g -v {shlex.quote(str(d))}:/work '
             f'{image} bash -lc "source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1; python3 -I /work/merged_gds_drc.py kit --kit /work '
             f'--local; rc=\\$?; chown -R {os.getuid()}:{os.getgid()} /work/merged_gds_drc; exit \\$rc" > {shlex.quote(str(d))}/merged_gds_drc.log 2>&1']
+
+
+def short_scan(d, step, mem, image, dk):
+    """ECO-SHORT 12-05: metal overlap between different nets in the database the session's router WROTE (5_2_route.odb), from
+    the database geometry (tools/die_plan/odb_short_scan.py), not from the router's marker count: DRT re-routes FIXED nets in
+    its own model from its first NEARDRC iteration on and never writes them back, so its "violations = 0" need not describe
+    the database (sle_hc0 pvcaa93304 c72dabec9742: 6 real M2 clock-leaf / data shorts under a zero count).
+    -> the scan summary (base/eco2_short_scan.json), or {"status": "NOT_RUN", ...}: a scan that did not run never reads as
+    zero and never fails the ECO (the sign-off's route binding measures again).  OT_ECO2_SHORT_SCAN=0 skips it."""
+    if os.environ.get("OT_ECO2_SHORT_SCAN") == "0":
+        return dict(status="NOT_RUN", reason="OT_ECO2_SHORT_SCAN=0")
+    src = DIE_PLAN / "odb_short_scan.py"
+    if not src.is_file():
+        return dict(status="NOT_RUN", reason=f"{src} missing")
+    b = base_of(d)
+    tools = Path(d) / "eco2_tools"
+    tools.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(src, tools / src.name)
+    out = b / "eco2_short_scan.json"
+    if out.exists():
+        out.unlink()
+    rc = step("short_scan", ["bash", "-c",
+                             f'{dk} run --rm --name eco2-scan-$$ --network none --cpus=2 --memory={mem}g --memory-swap={mem}g -u {os.getuid()}:{os.getgid()} '
+                             f'-v {shlex.quote(str(b))}:/b -v {shlex.quote(str(tools))}:/t:ro '
+                             f'-e OT_SHORT_SCAN_ARGS="/b/5_2_route.odb --out /b/eco2_short_scan.json" {image} bash -lc '
+                             f'"source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1; openroad -no_init -python -exit /t/odb_short_scan.py" '
+                             f'> {shlex.quote(str(Path(d) / "eco2_short_scan.log"))} 2>&1'])
+    try:
+        r = json.loads(out.read_text())
+    except (OSError, ValueError):
+        return dict(status="NOT_RUN", reason=f"odb_short_scan rc {rc}, no report (eco2_short_scan.log)")
+    return dict(status="SCANNED", shorts=int(r.get("shorts") or 0), pairs=int(r.get("short_pairs") or 0),
+                macro_overlaps=int(r.get("macro_overlaps") or 0), fixed_wired=(r.get("stats") or {}).get("fixed_wired"),
+                first=[f"{x['layer']} {x['a']} | {x['b']} @ {x['bbox_um']}" for x in (r.get("sites") or [])[:6]], report=str(out))
 
 
 def refresh_route_record(d):
@@ -298,6 +333,10 @@ def iterate(n, src, root, kit, runner, so, mem, cpus, run=subprocess.call, image
         if int(r.get("drvs") or 0) or int(r.get("antenna_nets") or 0):
             return end("NOT_ROUTED_CLEAN", f"incremental route left {r.get('drvs')} DRC / {r.get('antenna_nets')} antenna nets "
                                            "(eco2_drc.rpt): no finish / sign-off on a dirty route")
+        sc = it["short_scan"] = short_scan(d, step, mem, eimg, EL.docker())
+        if sc.get("shorts"):
+            return end("NOT_ROUTED_CLEAN", f"the routed database holds {sc['shorts']} net-to-net metal overlaps the router did not report "
+                                           f"(eco2_short_scan.json; {'; '.join(sc['first'][:3])}): no finish / sign-off on a shorted route")
         try:
             it["route_record"] = refresh_route_record(d)
         except (OSError, ValueError) as e:

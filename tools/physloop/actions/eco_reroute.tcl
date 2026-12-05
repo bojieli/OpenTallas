@@ -267,7 +267,10 @@ foreach n $rip {
   incr noguide
 }
 if {$noguide} { say "$noguide ripped nets had no guide: gcell-box guides added" }
-detailed_route -droute_end_iter [env_or ER_END_ITER 64] -verbose 1 -output_drc $out/drt.rpt {*}[env_or ER_DRT_ARGS ""]
+# ECO-SHORT 12-05: FIXED clock wires -> stop before DRT's first NEARDRC iteration (clk_freeze.tcl ot_drt_fixed_end_iter)
+set er_end [env_or ER_END_ITER 64]
+if {[llength [info procs ot_drt_fixed_end_iter]]} { set er_end [ot_drt_fixed_end_iter $er_end] }
+detailed_route -droute_end_iter $er_end -verbose 1 -output_drc $out/drt.rpt {*}[env_or ER_DRT_ARGS ""]
 ot_clk_freeze_assert er_drt
 set drvs [drt::detailed_route_num_drvs]
 set open {}

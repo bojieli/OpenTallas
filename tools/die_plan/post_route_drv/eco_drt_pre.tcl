@@ -102,6 +102,16 @@ proc ot_eco_drt_pre {} {
  mpins $nm block_aps_destroyed $nap insts_idx_reset [llength $insts]"
 }
 ot_eco_drt_pre
+# ECO-SHORT 12-05: ORFS detail_route.tcl reads DETAILED_ROUTE_END_ITERATION after this hook.  With FIXED-wired (frozen
+# clock) nets in the database the route ends before DRT's first NEARDRC iteration (clk_freeze.tcl ot_drt_fixed_end_iter).
+if {![llength [info procs ot_drt_fixed_end_iter]] && [file exists [file join [file dirname [info script]] clk_freeze.tcl]]} {
+  source [file join [file dirname [info script]] clk_freeze.tcl]
+}
+if {[llength [info procs ot_drt_fixed_end_iter]]} {
+  set ot_want [expr {[info exists ::env(DETAILED_ROUTE_END_ITERATION)] && $::env(DETAILED_ROUTE_END_ITERATION) ne "" ? $::env(DETAILED_ROUTE_END_ITERATION) : 64}]
+  set ot_end [ot_drt_fixed_end_iter $ot_want]
+  if {$ot_end != $ot_want} { set ::env(DETAILED_ROUTE_END_ITERATION) $ot_end }
+}
 if {[info exists ::env(OT_ECO_DRT_PRE_CHAIN)] && $::env(OT_ECO_DRT_PRE_CHAIN) ne ""} {
   puts "OT_ECO_DRT_PRE chain: $::env(OT_ECO_DRT_PRE_CHAIN)"
   source $::env(OT_ECO_DRT_PRE_CHAIN)

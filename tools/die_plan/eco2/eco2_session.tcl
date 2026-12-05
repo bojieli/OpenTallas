@@ -445,7 +445,11 @@ for {set ::round 1} {$::round <= $rounds} {incr ::round} {
       }
       say "GRT gave [llength $noguide] ripped nets no guide (first [lindex $noguide 0]): gcell-box guides on [$l0 getName]/[$l1 getName] added; open check after DRT"
     }
-    detailed_route -droute_end_iter [env_or OT_ECO2_DRT_END_ITER 64] -verbose 1 -output_drc $out/eco2_drc.rpt {*}[env_or OT_ECO2_DRT_ARGS ""]
+    # ECO-SHORT 12-05: with the clock FIXED the route ends before DRT's first NEARDRC iteration (clk_freeze.tcl
+    # ot_drt_fixed_end_iter): from there the router re-routes frozen nets in its own model and reports markers of that
+    # model (sle_hc0 pvcaa93304: "violations = 0" over 6 real shorts).  What is left at 22 is reported and the route is dirty.
+    set ::drt_end_iter [ot_drt_fixed_end_iter [env_or OT_ECO2_DRT_END_ITER 64]]
+    detailed_route -droute_end_iter $::drt_end_iter -verbose 1 -output_drc $out/eco2_drc.rpt {*}[env_or OT_ECO2_DRT_ARGS ""]
     ot_clk_freeze_assert eco2_drt
     set drvs [drt::detailed_route_num_drvs]
     say "DRT violations $drvs"

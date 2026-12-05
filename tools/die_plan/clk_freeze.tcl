@@ -346,6 +346,43 @@ proc ot_clk_freeze_assert {tag} {
   puts "OT_CLK_FREEZE $tag OK: all [llength $::ot_clk_frozen_nets] clock nets carry their pre-ECO FIXED wire (restored [llength $restored] destroyed by GRT updateDirtyNets: [lrange $restored 0 19][expr {[llength $restored] > 20 ? { ...} : {}}])"
 }
 
+# ECO-SHORT 2026-12-05: detailed_route on a database with FIXED-wired nets must end before its first NEARDRC iteration (23).
+# Root cause of QC sle_hc0 pvcaa93304 c72dabec9742 (signed DRC 0 with 6 real M2 clock-leaf / data shorts): OpenROAD DRT
+# 6cb3f2b704 FlexDRWorker::initRipUpNetsFromMarkers (RipUpMode::NEARDRC, iterations 23 30 37 44 51 58) clears the route of
+# EVERY net near a marker and route_queue_main re-routes it, with no isFixed test (the DRC-mode path has one: canRipup);
+# io::Writer::updateDbConn never writes a FIXED net back.  From that iteration on the router's geometry of the frozen nets
+# is not the database's, and its "Number of violations" (drt::detailed_route_num_drvs, -output_drc) describes the wrong
+# layout: that ECO log shows 5 Short from iteration 4 to 21 and 0 in iteration 23 after 1 s; the shorts are in the DB.
+# Iterations 0..22 are INCR / DRC mode and keep FIXED nets as they are, so their marker count is the database's.
+#   ot_drt_fixed_end_iter WANT -> the end iteration to pass to detailed_route -droute_end_iter (WANT, or 22 when the
+#   block holds a FIXED-wired signal net; the same test DRT applies: wire type of the first path).
+# OT_DRT_FIXED_NEARDRC=1 keeps WANT (diagnosis only; the count is then not a DRC record of the database).
+proc ot_drt_fixed_wired_nets {} {
+  set n 0
+  set dec [odb::dbWireDecoder]
+  foreach net [[ord::get_db_block] getNets] {
+    if {[$net isSpecial]} continue
+    set w [$net getWire]
+    if {$w eq "NULL" || $w eq ""} continue
+    $dec begin $w
+    $dec next
+    if {[$dec getWireType] eq "FIXED"} { incr n }
+  }
+  return $n
+}
+proc ot_drt_fixed_end_iter {want} {
+  set last 22
+  if {$want <= $last} { return $want }
+  set n [ot_drt_fixed_wired_nets]
+  if {!$n} { return $want }
+  if {[info exists ::env(OT_DRT_FIXED_NEARDRC)] && $::env(OT_DRT_FIXED_NEARDRC) eq "1"} {
+    puts "OT_DRT_FIXED_GUARD OFF (OT_DRT_FIXED_NEARDRC=1): $n FIXED-wired nets, detailed_route may run NEARDRC iterations up to $want: its violation count is NOT a DRC record of the database"
+    return $want
+  }
+  puts "OT_DRT_FIXED_GUARD $n FIXED-wired nets: detailed_route ends at iteration $last (asked $want): NEARDRC iterations re-route FIXED nets in the router only"
+  return $last
+}
+
 # Restore ORIGINAL frozen-clock parasitics after native estimate_parasitics, retaining its DATA RC in memory.
 # Opt-in: callers supply a dict of exact scene/corner names to prequalified CLOCK-ONLY SPEFs, e.g.
 #   ot_clk_restore_parasitics [dict create tc original_clock_only.spef BC original_clock_only.spef]
