@@ -67577,3 +67577,4 @@ D1 / dsdv_slice_c1x_C__t3 at 833 ps: fresh floorplan, placed and post-CTS PG che
   RISK (not measured per kit): STATION-PILE 09:05 attributes ~4700 column seam markers to the pre-GRT hold repair; COL-STUCK37 rolls run that repair; rep/A is at 4614 (iter 23). Judge each at DRT iter ~20.
   CODEX-T started a private copy of unpowered pv0a45e191 on epyc8 (route-short study, 64 GB 24 threads): not touched; it cannot sign off as built.
   Disk now: epyc7 96, epyc8 96, epyc9 95, epyc10 96, epyc13 98, intel2 90 pct (nothing deleted).
+- 2026-12-05 09:11 PST KIT-WAVE [s81] -> S81 die owner (DIE-S81-92): 1 event(s): col_h9_r1__t1__cl49d7a23e__pv5bdf9f51 queue job 78f591933b34 CANCELLED -> row CANCELLED (retry col_h9_r1__t1__cl49d7a23e__pv5bdf9f51@5 relaunches)
