@@ -1,7 +1,7 @@
 # pg_macro_jog (S81-DSDV-REP 12-05): supply pins of a hard macro whose M5 PG pins are sealed under the macro's own dense M6 obstruction
 # (pdngen drops the M6 straps over such a macro, so no M5->M6 via exists: ot_s81sl_xrt1 / xrt3, dsdv_bksel_c, ot_v41_bf_col3_c).
 # Run right after pdngen, before the OT_PG_MACRO_REACH judge.  Per macro supply pin shape it adds, as PG special wires of the pin's own
-# net: via5_6 on the pin, an M6 jog (inside a macro-M6-OBS-free site, >= 0.12 um from every macro M6 obstruction, other-net M6 special wire and
+# net: via5_6 on the pin, an M6 jog (inside a macro-M6-OBS-free site, >= 0.12 um from every macro M6 obstruction, M6 special wire (either net: a same-net abutment leaves a few-nm M6.AUX.3 sliver) and
 # other jog) to the nearest same-net M7 strap (the macro obstructs only to M6), and via6_7 on that strap.  Macro and LEF unchanged.
 # Only macros with PG pins on M5 only and >= OT_PG_JOG_MIN_M6OBS (default 1000) M6 obstruction rects are touched; a pin with no site is
 # counted in OT_PG_JOG miss= and left to the judge.  OT_PG_JOG=0 disables.
@@ -66,7 +66,7 @@ proc ot_pg_macro_jog {} {
               if {![info exists bin($k)]} continue
               foreach r $bin($k) { if {[lindex $r 0] < $xb+$SP && [lindex $r 2] > $xa-$SP && [lindex $r 1] < $y2+$SP && [lindex $r 3] > $y1-$SP} { set ok 0; break } }
             }
-            if {$ok} { foreach w $m6sw { if {[lindex $w 0] ne $nn && [lindex $w 1] < $xb+$SP && [lindex $w 3] > $xa-$SP && [lindex $w 2] < $y2+$SP && [lindex $w 4] > $y1-$SP} { set ok 0; break } } }
+            if {$ok} { foreach w $m6sw { if {[lindex $w 1] < $xb+$SP && [lindex $w 3] > $xa-$SP && [lindex $w 2] < $y2+$SP && [lindex $w 4] > $y1-$SP} { set ok 0; break } } }
             if {$ok} { foreach j $jogs { if {[lindex $j 0] ne $nn && [lindex $j 1] < $xb+$SP && [lindex $j 3] > $xa-$SP && [lindex $j 2] < $y2+$SP && [lindex $j 4] > $y1-$SP} { set ok 0; break } } }
             if {$ok} { set best [list $y $sx $xa $xb]; break }
           }
