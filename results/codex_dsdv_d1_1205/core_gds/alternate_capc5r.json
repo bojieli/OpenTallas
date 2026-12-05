@@ -1,0 +1,270 @@
+{
+  "variant": "ot_s81sl_capc5r live alternate 1bd42f9b; current D1 bound layout source differs",
+  "terminal_comparison": {
+    "master": "ot_s81sl_capc5r",
+    "reference": "bound D1 parent LEF",
+    "candidate": "native abstract of archived 1bd42f9b routed ODB",
+    "size_um": [
+      336.96,
+      414.72
+    ],
+    "terminal_id_direction_use_match": 1184,
+    "pin_geometry": {
+      "bound_rects": 1867,
+      "candidate_rects": 2201,
+      "common_rects": 1805,
+      "pins_with_at_least_one_identical_rect": 1182,
+      "changed_pins": 2,
+      "changed_use_GROUND": 1,
+      "changed_use_POWER": 1
+    },
+    "examples": [
+      [
+        "VSS",
+        [
+          [
+            "M7",
+            3016,
+            2151,
+            3304,
+            412569
+          ],
+          [
+            "M7",
+            13816,
+            2151,
+            14104,
+            412569
+          ],
+          [
+            "M7",
+            24616,
+            2151,
+            24904,
+            412569
+          ]
+        ],
+        [
+          [
+            "M5",
+            6324,
+            4297,
+            6444,
+            410423
+          ],
+          [
+            "M5",
+            10644,
+            4297,
+            10764,
+            410423
+          ],
+          [
+            "M5",
+            14964,
+            4297,
+            15084,
+            410423
+          ]
+        ]
+      ],
+      [
+        "VDD",
+        [
+          [
+            "M7",
+            8416,
+            2151,
+            8704,
+            412569
+          ],
+          [
+            "M7",
+            19216,
+            2151,
+            19504,
+            412569
+          ],
+          [
+            "M7",
+            30016,
+            2151,
+            30304,
+            412569
+          ]
+        ],
+        [
+          [
+            "M5",
+            6516,
+            4311,
+            6636,
+            410409
+          ],
+          [
+            "M5",
+            10836,
+            4311,
+            10956,
+            410409
+          ],
+          [
+            "M5",
+            15156,
+            4311,
+            15276,
+            410409
+          ]
+        ]
+      ]
+    ],
+    "nested_masters": {
+      "ot_s81sl_cap_ed": 1,
+      "ot_s81sl_cap_ld": 1,
+      "ot_s81sl_cap_rt": 1,
+      "ot_s81sl_cap_tr": 2
+    }
+  },
+  "leaf_layouts": {
+    "ot_s81sl_cap_tr": {
+      "db_sha256": "bf7fa57ad65ec1759e593b00b4629c9c211bf6498273a5b637b75bef6d6d1b36",
+      "gds_sha256": null,
+      "empty_cells": [],
+      "view_lef_sha256": "5186b590486eccd2fc787cc52daf5ac6dc4a6e8a4154dbbb3755df397bf729c2",
+      "bytes": 35392772
+    },
+    "ot_s81sl_cap_rt": {
+      "db_sha256": "41aaf8030aa7804e55587761161e75bbbd43db6f2cbc1bb2d90701004802a577",
+      "gds_sha256": null,
+      "empty_cells": [
+        "ot_sram_1r1w_512x128_m4_r2c2"
+      ],
+      "view_lef_sha256": "8df0e08a1f45bb0ca4fe323508703abf2c952fd3408883c24948d32e4ec3b047",
+      "bytes": 104542956
+    },
+    "ot_s81sl_cap_ed": {
+      "db_sha256": "985799691598270f04bc5fe4da3e75d687e0178672e090e891a392fdd4d5203f",
+      "gds_sha256": null,
+      "empty_cells": [],
+      "view_lef_sha256": "b23efb387e2c4f2f30b573e5b2ca0db135208cf7e76b71a91dcd3c460250e111",
+      "bytes": 11103434
+    },
+    "ot_s81sl_cap_ld": {
+      "db_sha256": "1bc3686680ac550495917ced14c8c7b3c127cedd28f765680c6e1abe25bb3e83",
+      "gds_sha256": null,
+      "empty_cells": [],
+      "view_lef_sha256": "b24e35e789ee13d5fb41e5acba0cb53f04f00dc198484c86b7b0acb5d792366a",
+      "bytes": 7102668
+    }
+  },
+  "router_drc": 0,
+  "fresh_final_drc": 54,
+  "strict_merged_cells": {
+    "filled": {
+      "ot_s81sl_cap_ed": "/core0/ot_s81sl_cap_ed.gds",
+      "ot_s81sl_cap_ld": "/core1/ot_s81sl_cap_ld.gds",
+      "ot_s81sl_cap_rt": "/core2/ot_s81sl_cap_rt.gds",
+      "ot_s81sl_cap_tr": "/core3/ot_s81sl_cap_tr.gds"
+    },
+    "hard_core_insts": [
+      {
+        "inst": "",
+        "master": "ot_s81sl_cap_rt",
+        "bbox": [
+          43.2,
+          43.2,
+          302.40000000000003,
+          159.84
+        ]
+      },
+      {
+        "inst": "",
+        "master": "ot_s81sl_cap_ed",
+        "bbox": [
+          216.0,
+          216.0,
+          267.84000000000003,
+          263.52
+        ]
+      },
+      {
+        "inst": "",
+        "master": "ot_s81sl_cap_tr",
+        "bbox": [
+          216.0,
+          302.40000000000003,
+          306.72,
+          388.8
+        ]
+      },
+      {
+        "inst": "",
+        "master": "ot_s81sl_cap_tr",
+        "bbox": [
+          43.2,
+          302.40000000000003,
+          133.92000000000002,
+          388.8
+        ]
+      },
+      {
+        "inst": "",
+        "master": "ot_s81sl_cap_ld",
+        "bbox": [
+          43.2,
+          216.0,
+          86.4,
+          259.2
+        ]
+      }
+    ],
+    "empty_allowed": [],
+    "missing": [
+      "ot_s81sl_cap_rt>ot_sram_1r1w_512x128_m4_r2c2"
+    ],
+    "nested_empty": {
+      "ot_s81sl_cap_rt": [
+        "ot_sram_1r1w_512x128_m4_r2c2"
+      ]
+    },
+    "dbu": 0.00025
+  },
+  "strict_failure": {
+    "verdict": "ERROR",
+    "problems": [
+      "merged-GDS DRC run rc 1 (see /srv/opentallas-scratch2/claude/CODEX-Q/cap_alt/merged/run.log)"
+    ]
+  },
+  "integrated_in_parent": false,
+  "final_pg": {
+    "schema": "opentallas.pg_macro_reach.v1",
+    "verdict": "PASS",
+    "macros": 5,
+    "macros_unconnected": 0,
+    "pin_shapes": 228,
+    "unconnected_pin_shapes": 0,
+    "unconnected": [],
+    "nets": {
+      "VDD": {
+        "special_wires": 33988,
+        "special_vias": 100270,
+        "terminal_boxes": 198,
+        "macro_pin_shapes": 114,
+        "components": 1,
+        "islands_with_own_terminal": 0,
+        "floating_pieces_without_macro_pin": 0
+      },
+      "VSS": {
+        "special_wires": 34190,
+        "special_vias": 100896,
+        "terminal_boxes": 198,
+        "macro_pin_shapes": 114,
+        "components": 1,
+        "islands_with_own_terminal": 0,
+        "floating_pieces_without_macro_pin": 0
+      }
+    },
+    "notes": [],
+    "stage": "cap_final"
+  }
+}
