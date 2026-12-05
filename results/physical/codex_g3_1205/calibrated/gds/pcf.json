@@ -1,0 +1,7 @@
+{
+  "master": "qkd_kvs_pcf",
+  "gds_sha256": "2e736105e83569b17da6821079045670f6ef2c39fb2b10f7b067a723c3c83ee3",
+  "view_lef_sha256": "cfdba87cc9bd42761cc6871546a578107780e2700f7451f9829e649fb9661d99",
+  "signed_odb_sha256": "bd980c62087255f6126ce03166b3ce85b22eea43ceb08d49d3eb782564449107",
+  "empty_cells": []
+}
