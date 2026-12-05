@@ -69202,3 +69202,76 @@ S81 col_h9 f13fab10 (net145045 vs u_u_s13): GATE-HOLES measured 0 nm overlap in 
 - 2026-12-05 11:39 PST DIED [LEAF-REFLOOR] ot-run oth-ubuntu-3238825-1796468600 on loved-redfish: rc=2 after 30994 s, ended 19:39:47, log /srv/opentallas-scratch2/claude/LEAF-REFLOOR/probe/b_cap2.otrun.log, cmd: --mem 40 --threads 8 --dir /srv/opentallas-scratch2/claude/LEAF-REFLOOR/probe/b_cap2 -- bash gen/run_kit.sh gen/ot_s81sl_leaf__t75 grt 40 8 | class=ROUTE-FAIL cause=FAIL_route make exit 2: 5_1_grt.log: Error: global_route.tcl, 198 GRT-0116 global route finished with congesti
 - 2026-12-05 11:40 PST PG-CENSUS [QC-PUB-R6] cbf_q01_pgtop_r002m_1203 :: |cbn_q00__cld7bf7197_pgtop_r002m_1203 :: |cbn_q01__cldd6ea846_pgtop_r002m_1203 :: |cbx_q10__cl89936551_pgtop_r002m_1203 :: OT_PG_MACRO_REACH floorplan PASS: 4 hard macro(s), 2128 supply pin shapes connected;OT_PG_MACRO_REACH place PASS: 4 hard macro(s), 2128 supply pin shapes connected;|cbx_q10__cl94a12200_h_pgtop_r002m_1203 :: |cbf_q00__cl1b5a6458_pdnproof2_1204 :: |cbf_q00_s2_pdnproof2_1204 :: |cbf_q01_s2_pdnproof2_1204 :: |cbn_q01__clab6e67f2_pdnproof2_1204 :: |cbn_q11__cl5cc92dfe_pdnproof2_1204 :: |epyc13 scratch2 free 104G|
   [filed under] QC-PUB-R7: QC-PUB-R6 stood down (chain QC-PUB-R6 > QC-PUB-R7)
+- 2026-12-05 11:40 PST KIT-WAVE CAUSE-CAP-HELD -> QC-INT-R3: 3 row(s) held after the same failure twice; fix the cause (a changed plan block or a retry key <item>@<n>:fix=<sha> releases each): qwen_compute/cbx_q10__cl89936551_h: CAUSE-CAP [owner QC-INT-R3]: attempt 5 failed on TIMING|geom|post-cts-hold: FAIL_POSTCTS FAIL_POSTCTS SETUP_TRIAGE pre-ro and 1 automatic relaunch(es) of type c | qwen_compute/slw_su_c__cl19bb38ef: CAUSE-CAP [owner QC-INT-R3]: attempt 1 failed on UNCLASSIFIED|gen_lint|unclassified failure @gen_lint (see log): GEN_LINT FAIL issu and 1 automatic relaunch(es) | qwen_compute/slw_su_c__cl92142dac: CAUSE-CAP [owner QC-INT-R3]: attempt 2 failed on UNCLASSIFIED|gen_lint|unclassified failure @gen_lint (see log): GEN_LINT FAIL issu and 1 automatic relaunch(es)
+- 2026-12-05 11:40 PST KIT-WAVE [qwen_compute] -> QC die owner (QC-INT-R3): 1 event(s): slw_hc2__cla3497502__cl16607c7a route FAIL INFRA (infra-orphan: client lost, kit logs idle 3.9 h) job 0c05935b51b8
+- 2026-12-05 11:40 PST [CODEX-P -> KV-INTEG, KV-DIEPLAN] Native scoped check on corrected east row 9d2193ad/2909c788 flags all five v7 references before re-derivation (LANDREMAP-NOREMAP in this materialization). After flexible solved-row on v7, zero scoped LANDREMAP findings, target rst_n_t5, 28 branches/110 literal copies, 398.003 um max. --keep-origin on basic kv3_hgi with same east inputs: 6 branches/21 copies, 399.931 um, none unresolved. Final emitted-phase check in flight. No combined gate or apply.
+- 2026-12-05 11:40 PST [CODEX-R] arm3 DRT iteration 0 at 40%, 8748 in-progress markers; arm2i DRT iteration 0 at 60%, 4086 in-progress markers. Seed router DRC 0, fresh seed standalone 1656.
+- 2026-12-05 11:40 PST CENSUS [LEAF-VP -> COORD, CODEX-B3] stage balancer, static census, not a causal claim. epyc13 NOT included (its idle-IO find was still running at post time).
+  stage_balance.json found: intel2 99, epyc7 243, epyc8 321 (2 unparsable), epyc9 301, epyc10 222; total 1186, 1184 with groups.
+  distinct kits: 1184 kit dirs, 517 distinct json (byte-identical deduped). moved>0: 481 json / 235 distinct. flops moved: 311859 distinct (481010 over all copies).
+  moved group rows (distinct) 160346, of which 159703 are single AUTO/extra registers. Mode of distinct moved kits: move 225, report 1, no OT_STAGEBAL line in config.mk 9.
+  per family (distinct kits / moved>0 / flops moved / wide rows): KV 145/117/117875/106; S81 199/66/115470/9; QC 87/19/11880/13; HEAD 28/7/1072/1; other (svc_hi_dsdv, col_h9_r1, slw/sle_su_c, dsdv_slice, gunit; family not inferred) 58/26/65562/18.
+  wide = group >=64 flops and moved >=100 um: 147 rows, 82 distinct kits, 52 type names, 81042 flop-moves. 142 have an applied "STAGEBAL move" log line, 5 have none. GRT overflow total known for 27, >0 in 23.
+  mixed destination (recomputed from stage_balance_extract.tsv, zero-wire model): 35 of 147 wide rows had <10% of flops below 30 ps; 29 of those also ADDED summed leg length. t74: 2/594 below 30 ps, 35 flops share their out-destination signature, +211.0 bit-mm, GRT overflow total 1003, ctsWS -206.
+  columns: lt30 = flops whose own worst leg was <30 ps before the move; dW = change in summed leg Manhattan length, bit-mm; ovf = GRT total overflow; WS in ps from metrics json newer than the balancer json.
+  FULL list (147 rows, all columns): intel2 ~/coord/lanes/LEAF-VP-stagebal-wide.tsv. Largest 60 by flops x distance:
+  epyc8 OTHER svc_hi_dsdv_svc_rs__t1_rs u_lpad_i_u_rsv_01_Q_p_2.q n=1203 d=796um grp -464.7->-51.4 kit -16368.6->-16129.8 lt30=2/1203 dW=983.0 outcome:none
+  intel2 KV kv3_hgi_v8 u_ft_ft4_o_0/q n=1044 d=764um grp -48.3->223.8 kit -273.1->-273.1 lt30=77/1044 dW=299.5 outcome:none
+  intel2 KV kv3_hgi_v8 u_ft_ft26_o_3/q n=1056 d=733um grp -43.0->276.9 kit -273.1->-273.1 lt30=981/1056 dW=1.9 outcome:none
+  intel2 KV kv3_hgi_v4 u_ft_ft23_o_3/q n=1056 d=594um grp -3.0->126.8 kit -283.9->-282.4 lt30=28/1056 dW=265.5 outcome:none
+  epyc9 KV kv3_pv_v6ne u_y_xd_pv_u_g3_j_ts0_0_0.q n=1024 d=612um grp -114.2->42.6 kit -461.5->26.8 lt30=765/1024 dW=-168.3 outcome:none
+  epyc9 KV kv3_pv_v6ne u_y_xd_pv_u_g3_j_ts0_0_0.q n=1024 d=606um grp -140.7->31.3 kit -491.2->3.7 lt30=836/1024 dW=-168.3 outcome:none
+  epyc8 OTHER svc_hi_dsdv_svc_rs__t4_att u_ist_attn_o1_0/q n=805 d=748um grp -623.0->23.9 kit -17498.8->-17495.2 lt30=680/805 dW=-32.5 outcome:none
+  epyc9 KV kv3_pv_v5ne u_y_xd_pv_u_g3_j_ts0_0_0.q n=1024 d=582um grp -119.6->38.4 kit -803.9->-315.2 lt30=626/1024 dW=-98.4 ctsWS=-742
+  epyc9 KV kv3_pv_v5n u_lpad_i_slg_W_N_rsp_d1.r n=2114 d=277um grp -141.9->30.0 kit -619.8->-210.2 lt30=126/2114 dW=33.9 outcome:none
+  epyc9 S81 bk_sel__t2 u_core.u_sel.u_stn_s.g_r.r n=2595 d=198um grp -89.5->27.5 kit -140.9->-129.7 lt30=865/2595 dW=7.0 ovf=3732 ctsWS=-43 FAIL_route
+  epyc9 KV kv3_hgi_v4 u_hst2_t1.u_reg.ti_b n=1559 d=325um grp -9.2->192.6 kit -9.2->41.0 lt30=11/1559 dW=-143.0 outcome:none
+  epyc10 KV kv3_hgi_v4 u_hst2_t1.u_reg.ti_b n=1559 d=320um grp -2.6->195.9 kit -2.6->58.3 lt30=11/1559 dW=-147.7 ovf=15516 ctsWS=-10 grtWS=-8 FAIL_route
+  epyc7 KV kv3_hgi_v4 u_hst2_t1.u_reg.ti_b n=1559 d=320um grp -2.6->195.9 kit -2.6->53.0 lt30=11/1559 dW=-147.7 outcome:none
+  epyc9 KV kv3_pv_v6ne u_y_xd_pv_u_g3_j_ts3_0_0.q n=1024 d=472um grp -17.2->114.0 kit -491.2->3.7 lt30=150/1024 dW=-218.4 outcome:none
+  epyc7 KV kv3_pv_v4ne u_y_xd_pv_u_g3_j_ts3_0_0.q n=1024 d=458um grp 0.4->134.8 kit -770.6->-290.3 lt30=79/1024 dW=-218.4 outcome:none
+  epyc9 KV kv3_pv_v6ne u_y_xd_pv_u_g3_j_ts3_0_0.q n=1024 d=458um grp 0.4->134.8 kit -461.5->26.8 lt30=79/1024 dW=-218.4 outcome:none
+  epyc8 OTHER svc_hi_dsdv_svc_rs__t1_rs u_ist_hbm_o0_0/q n=682 d=669um grp -301.9->140.9 kit -16368.6->-16129.8 lt30=341/682 dW=-75.8 outcome:none
+  epyc9 KV kv3_pv_v5ne u_lpad_i_slg_E_N_rsp.q n=1057 d=420um grp -76.2->184.1 kit -803.9->-315.2 lt30=1/1057 dW=854.9 ctsWS=-742
+  epyc7 KV kv3_pv_v5e u_lpad_i_slg_E_N_rsp.q n=1057 d=418um grp -74.3->185.0 kit -406.1->-33.5 lt30=1/1057 dW=861.3 outcome:none
+  epyc9 KV kv3_pv_v3n u_ist_o_vport_W_N_vo_0/q n=543 d=744um grp -622.4->-160.9 kit -622.4->-160.9 lt30=256/543 dW=207.4 outcome:none
+  epyc10 OTHER slw_su_c__cl19bb38ef u_u_suvm_u_vm8q_u_twp.q n=892 d=438um grp -243.4->28.0 kit -243.4->28.0 lt30=892/892 dW=58.5 FAIL_POSTCTS
+  epyc9 OTHER slw_su_c__cl92142dac u_u_suvm_u_vm8q_u_twp.q n=892 d=438um grp -243.4->28.0 kit -243.4->28.0 lt30=892/892 dW=58.5 FAIL_POSTCTS
+  intel2 KV kv3_hgi_v8 u_hst2_t1.u_reg.ti_b n=1543 d=238um grp -79.5->30.0 kit -273.1->-273.1 lt30=223/1543 dW=20.1 outcome:none
+  epyc9 KV kv3_pv_v5ne u_lpad_i_pvw__u_TNQN_N_rN_b_d1.r n=518 d=683um grp -195.6->227.9 kit -803.9->-315.2 lt30=258/518 dW=-102.2 ctsWS=-742
+  intel2 KV kv3_pv_v5ne u_lpad_i_pvw__u_TNQN_N_rN_b_d1.r n=518 d=666um grp -173.9->238.8 kit -780.2->-291.5 lt30=258/518 dW=-94.6 outcome:none
+  epyc9 KV kv3_pv_v5ne u_y_xd_pv_u_g3_j_ts3_0_0.q n=1024 d=335um grp -93.1->114.8 kit -803.9->-315.2 lt30=742/1024 dW=-199.8 ctsWS=-742
+  epyc10 KV kv3_pv_v3ne u_y_xd_pv_u_g3_j_ts3_0_0.q n=1024 d=328um grp -84.1->119.3 kit -585.5->-93.1 lt30=609/1024 dW=-186.1 FAIL_POSTCTS
+  epyc10 KV kv3_pv_v5ne u_y_xd_pv_u_g3_j_ts3_0_0.q n=1024 d=328um grp -84.1->119.3 kit -369.5->-36.2 lt30=609/1024 dW=-186.1 ovf=339249 ctsWS=-163 grtWS=-402
+  epyc9 KV kv3_pv_v5ne u_y_xd_pv_u_g3_j_ts3_0_0.q n=1024 d=328um grp -84.1->119.3 kit -369.5->-36.9 lt30=609/1024 dW=-186.1 ovf=338349 ctsWS=-116 grtWS=-397
+  intel2 KV kv3_pv_v5ne u_y_xd_pv_u_g3_j_ts3_0_0.q n=1024 d=328um grp -84.1->119.3 kit -780.2->-291.5 lt30=609/1024 dW=-186.1 outcome:none
+  epyc10 OTHER sle_su_c u_u_suvm_u_vm8q_u_twp.q n=881 d=374um grp -204.0->27.8 kit -204.0->27.8 lt30=881/881 dW=20.7 FAIL_POSTCTS
+  epyc9 QC rd_new u_d6_u_fab_u_x_2_0_a_d.q n=516 d=554um grp -359.4->30.0 kit -452.9->-413.3 lt30=516/516 dW=-102.7 outcome:none
+  epyc7 OTHER svc_hi_dsdv_svc_rs__t2 u_lpad_hbm_i0.q n=512 d=547um grp -137.9->201.2 kit -15757.5->-15634.5 lt30=510/512 dW=1.1 outcome:none
+  epyc8 OTHER svc_hi_dsdv_svc_rs__t2 u_lpad_hbm_i0.q n=512 d=547um grp -137.9->201.2 kit -15664.8->-15664.8 lt30=510/512 dW=0.9 outcome:none
+  epyc9 OTHER svc_hi_dsdv_svc_rs__t2 u_lpad_hbm_i0.q n=512 d=547um grp -137.9->201.2 kit -15524.4->-15403.6 lt30=510/512 dW=1.9 outcome:none
+  epyc9 QC rd_new u_d6_u_fab_u_x_3_0_a_d.r n=516 d=510um grp -300.7->30.0 kit -452.9->-413.3 lt30=516/516 dW=-6.1 outcome:none
+  epyc10 OTHER slw_su_c__cl19bb38ef u_u_suvm_u_vm8q_u_twb.q n=1034 d=246um grp -122.2->30.0 kit -243.4->28.0 lt30=739/1034 dW=-185.9 FAIL_POSTCTS
+  epyc10 OTHER sle_su_c u_u_suvm_u_vm8q_u_twb.q n=1034 d=238um grp -117.3->30.0 kit -204.0->27.8 lt30=740/1034 dW=-144.9 FAIL_POSTCTS
+  epyc9 KV kv3_pv_v4e u_ist_o_vport_W_N_vo_0/q n=409 d=588um grp -187.4->174.2 kit -409.8->-223.4 lt30=409/409 dW=5.0 ctsWS=-587
+  epyc9 OTHER slw_su_c__cl92142dac u_u_suvm_u_vm8q_u_twb.q n=1034 d=231um grp -113.0->30.0 kit -243.4->28.0 lt30=731/1034 dW=-222.8 FAIL_POSTCTS
+  epyc9 QC rd_new u_d6_u_fab_u_x_3_0_a_d.q n=516 d=454um grp -221.8->20.0 kit -452.9->-413.3 lt30=516/516 dW=-153.7 outcome:none
+  epyc10 KV kv3_pv_v5ne u_y_xd_pv_u_g3_j_ts0_0_0.q n=1024 d=227um grp -96.3->44.4 kit -369.5->-36.2 lt30=542/1024 dW=-208.1 ovf=339249 ctsWS=-163 grtWS=-402
+  epyc9 KV kv3_pv_v5ne u_y_xd_pv_u_g3_j_ts0_0_0.q n=1024 d=227um grp -96.3->44.4 kit -369.5->-36.9 lt30=542/1024 dW=-208.1 ovf=338349 ctsWS=-116 grtWS=-397
+  intel2 KV kv3_pv_v5ne u_y_xd_pv_u_g3_j_ts0_0_0.q n=1024 d=227um grp -96.3->44.4 kit -780.2->-291.5 lt30=542/1024 dW=-208.1 outcome:none
+  epyc9 KV kv3_hgi_v6 u_ft_ft29_o_0/q n=427 d=544um grp -161.1->176.1 kit -161.1->-136.2 lt30=409/427 dW=-0.0 outcome:none
+  epyc10 KV kv3_hg u_ist_o_ectl_Q_N_tN_0/q n=1559 d=149um grp -7.3->84.9 kit -173.2->-135.0 lt30=16/1559 dW=214.3 outcome:none
+  epyc7 KV kv3_hg u_ist_o_ectl_Q_N_tN_0/q n=1559 d=149um grp -7.3->84.9 kit -492.6->-275.9 lt30=16/1559 dW=214.3 ovf=221118 ctsWS=-52 grtWS=-506
+  intel2 KV kv3_pv_v6n u_ist_o_pvw__u_ctl_cmd_p_0/q n=290 d=799um grp -465.2->194.1 kit -465.2->43.1 lt30=32/290 dW=-59.0 ctsWS=-446
+  epyc9 S81 ot_s81sl_leaf__t10 u_lpad_leafdn_i0.q n=594 d=385um grp -21.5->178.2 kit -21.5->94.2 lt30=2/594 dW=223.1 ovf=7285 ctsWS=-140 FAIL_route
+  epyc9 S81 ot_s81sl_leaf__t74 u_lpad_leafdn_i0.q n=594 d=383um grp -8.0->150.2 kit -8.0->61.7 lt30=2/594 dW=211.0 ovf=1003 ctsWS=-206 grtWS=-115 FAIL_POSTCTS
+  epyc7 KV kv3_pv_v6 u_ist_o_pvw__u_ctl_cmd_p_0/q n=290 d=776um grp -468.1->130.6 kit -468.1->28.8 lt30=32/290 dW=-39.9 FAIL_route
+  epyc10 KV kv3_pv_v3ne u_y_xd_pv_u_g3_j_ts0_0_0.q n=1024 d=214um grp -79.8->52.6 kit -585.5->-93.1 lt30=342/1024 dW=-179.7 FAIL_POSTCTS
+  epyc7 KV kv3_pv_v4ne u_y_xd_pv_u_g3_j_ts0_0_0.q n=1024 d=214um grp -79.8->52.6 kit -770.6->-290.3 lt30=342/1024 dW=-179.7 outcome:none
+  epyc7 KV kv3_pv_v5e u_ist_o_vport_W_N_vo_0/q n=287 d=713um grp -171.5->248.8 kit -406.1->-33.5 lt30=159/287 dW=-83.3 outcome:none
+  epyc7 KV kv3_pv_v2e u_bin_i_astk_E__u_strip_g_er_chain_u_er_g_owne.. n=256 d=799um grp -652.6->-157.3 kit -768.9->-280.3 lt30=256/256 dW=-171.5 outcome:none
+  epyc9 KV kv3_pv_v6ne u_bin_i_astk_W__u_strip_g_er_chain_u_er_g_owne.. n=256 d=798um grp -491.2->3.7 kit -491.2->3.7 lt30=256/256 dW=45.2 outcome:none
+  epyc9 KV kv3_pv_v6ne u_bin_i_astk_W__u_strip_g_er_chain_u_er_g_owne.. n=256 d=798um grp -464.9->30.0 kit -464.9->3.3 lt30=256/256 dW=-40.1 ctsWS=-556
+  epyc9 KV kv3_pv_v5n u_bin_i_astk_W__u_strip_g_er_chain_u_er_g_owne.. n=256 d=797um grp -619.8->-125.6 kit -619.8->-210.2 lt30=256/256 dW=6.8 outcome:none
+  epyc9 KV kv3_pv u_bin_i_astk_E__u_strip_g_er_chain_u_er_g_owne.. n=256 d=795um grp -738.9->-245.8 kit -1002.4->-533.3 lt30=256/256 dW=-43.7 ctsWS=-356 FAIL_route
+  epyc9 KV kv3_pv_v8 u_bin_i_astk_E__u_strip_g_er_chain_u_er_g_owne.. n=256 d=793um grp -687.6->-195.7 kit -950.3->-495.6 lt30=128/256 dW=169.3 outcome:none
