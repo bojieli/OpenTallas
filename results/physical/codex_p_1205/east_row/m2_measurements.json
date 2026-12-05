@@ -22,7 +22,51 @@
       "sidecar_ops": 48
     },
     "plan": "9d2193ad26e9772573e896c6034fdc33df12de41230caf2941f92775badae814",
-    "sidecar": "2909c78855803bfb2bd350f4c69631e446f6e46e8edf67bdc97b120c15915412"
+    "sidecar": "2909c78855803bfb2bd350f4c69631e446f6e46e8edf67bdc97b120c15915412",
+    "kv3_hgi_kept_origin": {
+      "target": "cland_reset_ft0_i",
+      "branches": 6,
+      "stages": 21,
+      "maxhop": 399.931,
+      "unresolved": []
+    },
+    "kv3_hgi_v7_reselected_origin": {
+      "geometry": {
+        "target": "rst_n_t5",
+        "branches": 28,
+        "stages": 110,
+        "maxhop": 398.003,
+        "unresolved": []
+      },
+      "native_checks": {
+        "before": [
+          "FAIL LANDREMAP-NOREMAP kv3_hgi_v7: 5 landing reset reference(s) name a relay with no unique successor in the new reset tree (clock/landing_raw_branches/11/base = rst_rl_134 (4, (695.52, 746.99), 'wire'): 0 new relay(s) of that identity; clock/landing_raw_branches/5/base = rst_rl_134 (4, (695.52, 746.99), 'wire'): 0 new relay(s) of that identity; clock/landing_raw_branches/6/base = rst_rl_134 (4, (695.52, 746.99), 'wire'): 0 new relay(s) of that identity; clock/landing_raw_branches/7/base = rst_rl_134 (4, (695.52, 746.99), 'wire'): 0 new relay(s) of that identity); landing_remap cannot fix this: re-site the landing branch with a plan row"
+        ],
+        "after": [],
+        "native": {
+          "branches": 28,
+          "flops": 110,
+          "origin": "rst_n_t5",
+          "selection": "plan"
+        },
+        "old": "rst_n_t29",
+        "new": "rst_n_t5",
+        "phase_cells_from_terminal": [
+          "ot_dp_rrelay",
+          "ot_dp_rrelay",
+          "ot_dp_rrelay",
+          "ot_dp_rrelay",
+          "ot_dp_rrelay",
+          "ot_dp_rrelay",
+          "ot_dp_rrelay",
+          "ot_dp_rrelay",
+          "ot_dp_rrelay",
+          "ot_dp_rrelay"
+        ],
+        "plan_sha256": "fd644f00550c3844d06a2ca931a14e69dd6d7543ebb83e2daeb503eb34df6920"
+      },
+      "scope": "Only kv3_hgi_v7 was re-derived on the corrected east row. Both observed terminal chains end at arst_n."
+    }
   },
   "fixed_origin_corridors": {
     "plan": "ee3d780c5c7c4391cac8c9568aa0434543fa2d7953f8f887d4b11554c9dd4e08",
