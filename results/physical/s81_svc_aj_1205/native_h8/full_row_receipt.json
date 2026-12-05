@@ -1,0 +1,29 @@
+{
+  "scope": "H8 landed service row RTL, native T32, behavior models of physical SRAM masters",
+  "plan_period_ps": 833,
+  "features": [
+    "queue write pipeline 6",
+    "return pipeline 7",
+    "early QK through two existing SRX edges",
+    "three grouped IK addresses",
+    "mirrored SRAM skid slots"
+  ],
+  "cases": [
+    "NATIVE_PROGRAMME case0 go_phase0 Q8 KV8 Ppush4 Paccept4 scores8 rawPV8 drainedWords40 payloadErrors0 phaseErrors0 fc00000000 afSeen0 scoreDates76:83 rawPVDates156:163 drainDates215:254 done1",
+    "NATIVE_PROGRAMME case1 go_phase1 Q8 KV8 Ppush4 Paccept4 scores8 rawPV8 drainedWords40 payloadErrors0 phaseErrors0 fc00000000 afSeen0 scoreDates77:84 rawPVDates155:162 drainDates215:254 done1"
+  ],
+  "ik_headers": 16,
+  "ik_write_requests": 48,
+  "exact_fp32_fields": 1024,
+  "serialized_513_bit_words": 80,
+  "unit": "oth-ubuntu-413946-1796508349",
+  "sha256": {
+    "candidate.sv": "d325a84d0d67f7b9c313386c8f5751cfc4f37fdcd6b04c44e72533a01a6ab2ca",
+    "tb.sv": "8eacc2ac05fcb1653f06b2acd8867931a166ad0e860fede6feaefc6e303f5617",
+    "run.log": "8d247131243e0c0d8d2a2348d681ffa1ef084803e8315a7a1adf8efcd1cc486d",
+    "oracle.json": "25ce07690e6b5fafd3773302a598cbcef9559b65bb1b745e9f8ea952a3a96deb",
+    "ot_sram_1r1w_256x256_m1_r0c0.v": "ecb3cade993ac6d2c4c89f4336599c96852fcc086361135bd90a129f89ee91a1",
+    "ot_s81_svc_attn_s.sv": "a558e47e12825615c9a152a1317a3d00df9ea045a584494d0a3764bd056d3183",
+    "ot_t7_pmem_slots.sv": "7d714fcf249b2eb12f4e65944310d1794589faf19a9cc3f25b2b4d7eb377cb67"
+  }
+}
