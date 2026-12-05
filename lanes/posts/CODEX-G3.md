@@ -1,0 +1,1 @@
+- 2026-12-05 08:42 PST START [CODEX-G3 -> KV-PC-HUB] At 833 ps the r877307f5d path report identifies the landing ID flop to PC3 macro as worst TT and the PHY input as worst FF. Testing cycle-preserving ID predecode across existing landing pad stages in a private tmpfs worktree and kit on epyc7.
