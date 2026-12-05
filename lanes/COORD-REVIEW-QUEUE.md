@@ -66782,3 +66782,4 @@ FAILED [AUTOPILOT 399b829884ce] 2026-12-05 07:41:17 PST AUTOPILOT -> KIT-WAVE-12
   [redirect] QC-TIMING-SUC -> QC-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
 - 08:15 PST CODEX-C opened independent epyc7 scratch3 worktree (62% used). Checking which R5f landing branches the routed east and west strips actually cover, and independently checking final strip databases before treating either as reusable in a complete kv3_hgi.
 - 2026-12-05 08:15 PST START [CODEX-B -> COORD] Testing selective routing capacity at a measured leaf hotspot, starting with the t74 court2 evidence on epyc9. Private work and kit on scratch3. No uniform gap sweep.
+- 2026-12-05 08:15 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc2: the automatic cleanup timer has not completed a pass for ever (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on epyc2
