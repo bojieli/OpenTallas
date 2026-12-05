@@ -1,0 +1,7 @@
+ot-run: DRAIN: epyc10 DRAINING (291 of 300 GB scratch free): --dir /dev/shm/CODEX-G3/local already holds data there, the job may run there
+ot-run: epyc10         admits   210 GB (avail 415, reserve 0, fresh 0, peak 233.2, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 119/96 running 37 disk 486 GB
+ot-run: -> epyc10
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch3/claude/rt-data/5d91c6065e81 (current; TOOLSTALE reference for the whole run)
+ot-heavy: request 36G is charged 7G (SIMPLE_PEAK: MemAvailable 413 - 48 headroom - 140 expected growth of 37 running [stage peaks 140 GB over 29 build procs] (x0) - 8 unstarted = 217 GB vs expected peak 7 GB of class 'local/run.sh' (p90 of its completed runs, else the request), admissible 217 GB); the cap stays 36G
+ot-heavy: admitted on civil-redfish as oth-ubuntu-2496910-1796489651 after 1 s
+ot-run: RAN on epyc10 (unit oth-ubuntu-2496910-1796489651): exit 0

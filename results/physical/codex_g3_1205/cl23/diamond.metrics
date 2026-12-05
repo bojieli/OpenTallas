@@ -1,0 +1,9 @@
+RELOAD_SEED -219.18089653111682
+[INFO DPL-0005] Diamond search max displacement: +/- 21296 sites horizontally, +/- 5633 rows vertically.
+total displacement        296.5 u
+average displacement        0.0 u
+max displacement           52.6 u
+original HPWL        12555017.2 u
+legalized HPWL       12555143.1 u
+delta HPWL                    0 %
+LEGAL WNS -32.046920800765704

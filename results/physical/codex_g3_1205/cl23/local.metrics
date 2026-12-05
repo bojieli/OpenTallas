@@ -1,0 +1,11 @@
+RESEATED_WEN 118
+[INFO DPL-0005] Diamond search max displacement: +/- 21296 sites horizontally, +/- 5633 rows vertically.
+	Search window extendable up to the max displacement cap of +/-21296 sites, +/-5633 rows near walls.
+Negotiation phase 2 converged at iteration 0.
+total displacement        773.3 u
+average displacement        0.0 u
+max displacement          115.4 u
+original HPWL        12554618.6 u
+legalized HPWL       12554955.9 u
+delta HPWL                    0 %
+LEGAL WNS -219.18089653111682

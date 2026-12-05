@@ -1,0 +1,6 @@
+ot-run: epyc10         admits   213 GB (avail 454, reserve 0, fresh 0, peak 387.5, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 228/96 running 40 disk 482 GB
+ot-run: -> epyc10
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch3/claude/rt-data/5d91c6065e81 (current; TOOLSTALE reference for the whole run)
+ot-heavy: request 32G is charged 7G (SIMPLE_PEAK: MemAvailable 454 - 48 headroom - 193 expected growth of 39 running [stage peaks 193 GB over 27 build procs] (x0) - 0 unstarted = 213 GB vs expected peak 7 GB of class 'diamond/run.sh' (p90 of its completed runs, else the request), admissible 213 GB); the cap stays 32G
+ot-heavy: admitted on civil-redfish as oth-ubuntu-2695807-1796490038 after 1 s
+ot-run: RAN on epyc10 (unit oth-ubuntu-2695807-1796490038): exit 0

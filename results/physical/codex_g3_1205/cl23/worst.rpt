@@ -1,0 +1,251 @@
+max_delay/setup group asynchronous
+
+                                      Required    Actual
+Endpoint                                 Delay     Delay     Slack
+------------------------------------------------------------------
+u_bound.u_hsl1.u_slice.u_station.cq[17]$_DFF_PN0_/RESETN (DFFASRHQNx1_ASAP7_75t_R) 1104.0620  899.8294  204.2326 (MET)
+
+max_delay/setup group path delay
+
+                                      Required    Actual
+Endpoint                                 Delay     Delay     Slack
+------------------------------------------------------------------
+u_bound.u_cland_monitor_0/lap_ok$_DFF_P_/D (DFFHQNx1_ASAP7_75t_R)  407.8825  261.5687  146.3139 (MET)
+
+max_delay/setup group clk
+
+                                      Required    Actual
+Endpoint                                 Delay     Delay     Slack
+------------------------------------------------------------------
+u_bound.u_hsl3.soo[1]$_DFF_PN0_/D (DFFASRHQNx1_ASAP7_75t_R) 1060.5942 1092.6412  -32.0469 (VIOLATED)
+
+max_delay/setup group fclk_in_cland_dn_0
+
+                                      Required    Actual
+Endpoint                                 Delay     Delay     Slack
+------------------------------------------------------------------
+u_bound.u_cland_monitor_0/u_ring.s_d[1][1]$_DFFE_PP_/D (DFFHQNx1_ASAP7_75t_R)  811.5275  378.4391  433.0885 (MET)
+
+max_delay/setup group fclk_in_cland_dn_1
+
+                                      Required    Actual
+Endpoint                                 Delay     Delay     Slack
+------------------------------------------------------------------
+u_bound.u_cland_monitor_1/u_ring.s_d[1][0]$_DFFE_PP_/D (DFFHQNx1_ASAP7_75t_R)  811.7671  378.1870  433.5801 (MET)
+
+max_delay/setup group fclk_in_cland_dn_2
+
+                                      Required    Actual
+Endpoint                                 Delay     Delay     Slack
+------------------------------------------------------------------
+u_bound.u_cland_monitor_2/u_ring.s_d[1][0]$_DFFE_PP_/D (DFFHQNx1_ASAP7_75t_R)  811.8130  377.6844  434.1287 (MET)
+
+max_delay/setup group fclk_in_ft0_i
+
+                                      Required    Actual
+Endpoint                                 Delay     Delay     Slack
+------------------------------------------------------------------
+u_bound.u_cland_ft0_i/u_ring.s_d[1][2]$_DFFE_NP_/D (DFFLQNx1_ASAP7_75t_R)  400.3650  338.4815   61.8835 (MET)
+
+max_delay/setup group fclk_in_ft1_i
+
+                                      Required    Actual
+Endpoint                                 Delay     Delay     Slack
+------------------------------------------------------------------
+u_bound.u_cland_ft1_i/u_ring.s_d[3][1]$_DFFE_NP_/D (DFFLQNx1_ASAP7_75t_R)  404.5810  373.5268   31.0542 (MET)
+
+max_delay/setup group fclk_in_i_ectl_Q_N_kf
+
+                                      Required    Actual
+Endpoint                                 Delay     Delay     Slack
+------------------------------------------------------------------
+u_bound.u_cland_i_ectl_Q_N_kf/u_ring.s_d[3][1]$_DFFE_NP_/D (DFFLQNx1_ASAP7_75t_R)  404.6177  352.3709   52.2468 (MET)
+
+max_delay/setup group fclk_in_i_ectl_Q_N_rq
+
+                                      Required    Actual
+Endpoint                                 Delay     Delay     Slack
+------------------------------------------------------------------
+u_bound.u_cland_i_ectl_Q_N_rq/u_ring.s_d[3][18]$_DFFE_NP_/D (DFFLQNx1_ASAP7_75t_R)  399.4573  400.4916   -1.0343 (VIOLATED)
+
+max_delay/setup group fclk_in_i_embgw_est
+
+                                      Required    Actual
+Endpoint                                 Delay     Delay     Slack
+------------------------------------------------------------------
+u_bound.u_cland_i_embgw_est/u_ring.ctl_w[2]$_SDFF_NN0_/D (DFFLQNx1_ASAP7_75t_R)  391.8777  388.5721    3.3056 (MET)
+
+max_delay/setup group fclk_in_i_fch_pc_Q_N_q
+
+                                      Required    Actual
+Endpoint                                 Delay     Delay     Slack
+------------------------------------------------------------------
+u_bound.u_cland_i_fch_pc_Q_N_q/u_ring.ctl_lap[2]$_DFFE_NP_/D (DFFLQNx1_ASAP7_75t_R)  395.3800  414.8107  -19.4307 (VIOLATED)
+
+max_delay/setup group fclk_in_i_host_hbm_rst_n
+
+                                      Required    Actual
+Endpoint                                 Delay     Delay     Slack
+------------------------------------------------------------------
+u_bound.u_cland_i_host_hbm_rst_n/u_ring.tc[1]$_SDFF_NN0_/D (DFFLQNx1_ASAP7_75t_R)  397.1313  357.8341   39.2971 (MET)
+
+max_delay/setup group fclk_in_i_host_host_rst_n
+
+                                      Required    Actual
+Endpoint                                 Delay     Delay     Slack
+------------------------------------------------------------------
+u_bound.u_cland_i_host_host_rst_n/u_ring.g_tag.s_tag[0][0]$_DFFE_NP_/D (DFFLQNx1_ASAP7_75t_R)  388.9648  415.0493  -26.0845 (VIOLATED)
+
+max_delay/setup group fclk_in_i_hsl_Q_N_ao
+
+                                      Required    Actual
+Endpoint                                 Delay     Delay     Slack
+------------------------------------------------------------------
+u_bound.u_cland_i_hsl_Q_N_ao/u_ring.s_d[2][20]$_DFFE_NP_/D (DFFLQNx1_ASAP7_75t_R)  402.2815  394.5223    7.7592 (MET)
+
+max_delay/setup group fclk_in_i_hsl_Q_N_bgo
+
+                                      Required    Actual
+Endpoint                                 Delay     Delay     Slack
+------------------------------------------------------------------
+u_bound.u_cland_i_hsl_Q_N_bgo/u_ring.s_d[3][0]$_DFFE_NP_/D (DFFLQNx1_ASAP7_75t_R)  402.8188  359.7598   43.0590 (MET)
+
+max_delay/setup group fclk_in_i_hsl_Q_N_co
+
+                                      Required    Actual
+Endpoint                                 Delay     Delay     Slack
+------------------------------------------------------------------
+u_bound.u_cland_i_hsl_Q_N_co/u_ring.s_d[1][20]$_DFFE_NP_/D (DFFLQNx1_ASAP7_75t_R)  402.2992  402.4380   -0.1388 (VIOLATED)
+
+max_delay/setup group fclk_in_i_hsl_Q_N_fault_o
+
+                                      Required    Actual
+Endpoint                                 Delay     Delay     Slack
+------------------------------------------------------------------
+u_bound.u_cland_i_hsl_Q_N_fault_o/u_ring.s_d[1][0]$_DFFE_NP_/D (DFFLQNx1_ASAP7_75t_R)  401.2536  382.8524   18.4012 (MET)
+
+max_delay/setup group fclk_in_i_hsl_Q_N_fo
+
+                                      Required    Actual
+Endpoint                                 Delay     Delay     Slack
+------------------------------------------------------------------
+u_bound.u_cland_i_hsl_Q_N_fo/u_ring.dch[4].sd_c[163]$_DFFE_NP_/D (DFFLQNx1_ASAP7_75t_R)  404.7496  431.7184  -26.9688 (VIOLATED)
+
+max_delay/setup group fclk_in_i_hsl_Q_N_sdo
+
+                                      Required    Actual
+Endpoint                                 Delay     Delay     Slack
+------------------------------------------------------------------
+u_bound.u_cland_i_hsl_Q_N_sdo/u_ring.s_d[3][23]$_DFFE_NP_/D (DFFLQNx1_ASAP7_75t_R)  409.5090  407.3907    2.1183 (MET)
+
+max_delay/setup group fclk_in_i_hsl_Q_N_sfo
+
+                                      Required    Actual
+Endpoint                                 Delay     Delay     Slack
+------------------------------------------------------------------
+u_bound.u_cland_i_hsl_Q_N_sfo/u_ring.s_d[3][19]$_DFFE_NP_/D (DFFLQNx1_ASAP7_75t_R)  409.3210  420.7720  -11.4510 (VIOLATED)
+
+max_delay/setup group fclk_in_i_hsl_Q_N_sko
+
+                                      Required    Actual
+Endpoint                                 Delay     Delay     Slack
+------------------------------------------------------------------
+u_bound.u_cland_i_hsl_Q_N_sko/u_ring.s_d[3][28]$_DFFE_NP_/D (DFFLQNx1_ASAP7_75t_R)  409.1874  433.7363  -24.5489 (VIOLATED)
+
+max_delay/setup group fclk_in_i_hsl_Q_N_soo
+
+                                      Required    Actual
+Endpoint                                 Delay     Delay     Slack
+------------------------------------------------------------------
+u_bound.u_cland_i_hsl_Q_N_soo/u_ring.s_d[2][30]$_DFFE_NP_/D (DFFLQNx1_ASAP7_75t_R)  401.3867  423.4092  -22.0225 (VIOLATED)
+
+max_delay/setup group fclk_in_i_idpc_Q_N_y
+
+                                      Required    Actual
+Endpoint                                 Delay     Delay     Slack
+------------------------------------------------------------------
+u_bound.u_cland_i_idpc_Q_N_y/u_ring.s_d[2][28]$_DFFE_NP_/D (DFFLQNx1_ASAP7_75t_R)  400.1979  430.0579  -29.8601 (VIOLATED)
+
+max_delay/setup group fclk_in_i_kvpc_Q_N_o_next
+
+                                      Required    Actual
+Endpoint                                 Delay     Delay     Slack
+------------------------------------------------------------------
+u_bound.u_cland_i_kvpc_Q_N_o_next/u_ring.dch[4].sd_c[95]$_DFFE_NP_/D (DFFLQNx1_ASAP7_75t_R)  404.6670  433.1823  -28.5153 (VIOLATED)
+
+max_delay/setup group fclk_in_i_kvpc_Q_N_o_prev
+
+                                      Required    Actual
+Endpoint                                 Delay     Delay     Slack
+------------------------------------------------------------------
+u_bound.u_cland_i_kvpc_Q_N_o_prev/u_ring.g_wreg.sl[0].ch[40].u_wen/q$_DFF_N_/D (DFFLQNx1_ASAP7_75t_R)  397.1710  345.6844   51.4866 (MET)
+
+max_delay/setup group fclk_in_i_kvpc_Q_N_pc__fo
+
+                                      Required    Actual
+Endpoint                                 Delay     Delay     Slack
+------------------------------------------------------------------
+u_bound.u_cland_i_kvpc_Q_N_pc__fo/u_ring.s_d[1][0]$_DFFE_NP_/D (DFFLQNx1_ASAP7_75t_R)  399.8539  399.4878    0.3661 (MET)
+
+max_delay/setup group fclk_in_i_kvpc_Q_N_pc__ko
+
+                                      Required    Actual
+Endpoint                                 Delay     Delay     Slack
+------------------------------------------------------------------
+u_bound.u_cland_i_kvpc_Q_N_pc__ko/u_ring.tc[1]$_SDFF_NN0_/D (DFFLQNx1_ASAP7_75t_R)  394.1861  394.5676   -0.3815 (VIOLATED)
+
+max_delay/setup group fclk_in_i_kvs_emb_px_tep
+
+                                      Required    Actual
+Endpoint                                 Delay     Delay     Slack
+------------------------------------------------------------------
+u_bound.u_cland_i_kvs_emb_px_tep/u_ring.s_d[0][0]$_DFFE_NP_/D (DFFLQNx1_ASAP7_75t_R)  397.1388  411.7513  -14.6125 (VIOLATED)
+
+max_delay/setup group fclk_in_i_kvs_emb_px_tok
+
+                                      Required    Actual
+Endpoint                                 Delay     Delay     Slack
+------------------------------------------------------------------
+u_bound.u_cland_i_kvs_emb_px_tok/u_ring.s_d[1][5]$_DFFE_NP_/D (DFFLQNx1_ASAP7_75t_R)  410.0133  435.9126  -25.8993 (VIOLATED)
+
+max_delay/setup group fclk_in_i_slg_Q_N_af__fault
+
+                                      Required    Actual
+Endpoint                                 Delay     Delay     Slack
+------------------------------------------------------------------
+u_bound.u_cland_i_slg_Q_N_af__fault/u_ring.s_d[0][1]$_DFFE_NP_/D (DFFLQNx1_ASAP7_75t_R)  403.5164  387.1239   16.3924 (MET)
+
+max_delay/setup group fclk_in_i_slg_Q_N_o_ctl
+
+                                      Required    Actual
+Endpoint                                 Delay     Delay     Slack
+------------------------------------------------------------------
+u_bound.u_cland_i_slg_Q_N_o_ctl/u_ring.dch[0].sd_c[207]$_DFFE_NP_/D (DFFLQNx1_ASAP7_75t_R)  404.7971  422.0576  -17.2606 (VIOLATED)
+
+max_delay/setup group fclk_in_i_slg_Q_N_o_dn
+
+                                      Required    Actual
+Endpoint                                 Delay     Delay     Slack
+------------------------------------------------------------------
+u_bound.u_cland_i_slg_Q_N_o_dn/u_ring.dch[0].sd_c[79]$_DFFE_NP_/D (DFFLQNx1_ASAP7_75t_R)  391.1853  408.4326  -17.2473 (VIOLATED)
+
+max_delay/setup group fclk_in_i_vport_Q_N_f
+
+                                      Required    Actual
+Endpoint                                 Delay     Delay     Slack
+------------------------------------------------------------------
+u_bound.u_cland_i_vport_Q_N_f/u_ring.ctl_lap[0]$_DFFE_NP_/D (DFFLQNx1_ASAP7_75t_R)  396.5970  411.8715  -15.2744 (VIOLATED)
+
+max_delay/setup group fclk_in_i_vport_Q_N_vqN
+
+                                      Required    Actual
+Endpoint                                 Delay     Delay     Slack
+------------------------------------------------------------------
+u_bound.u_cland_i_vport_Q_N_vqN/u_ring.g_tag.s_tag[1][0]$_DFFE_NP_/D (DFFLQNx1_ASAP7_75t_R)  410.6235  428.4245  -17.8010 (VIOLATED)
+
+max_delay/setup group vclk
+
+                                      Required    Actual
+Endpoint                                 Delay     Delay     Slack
+------------------------------------------------------------------
+o_kvpc_Q_N_pc__ko[33] (output)        916.4000  338.9601  577.4399 (MET)
