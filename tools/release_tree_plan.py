@@ -581,6 +581,27 @@ def ledger_defect_rows(path=None):
             for u in units.values() if isinstance(u, dict) and u.get('known_defect') and u.get('host') and u.get('signoff')]
 
 
+# ECO-SHORT 12-05 (COORD decision; main 6c82d0a162b merged_drc_gate.hold_ids): a HOLD row is written beside ONE copy of a record, and a
+# scan copy elsewhere stayed counted (cbx_q10__cl89936551 9c80533da34d through an ot-jobs work dir).  Every HOLD row also holds by the
+# RECORD ID its text names ("record <hex>", 12+ digits, prefix match); a hold for a defect of the GEOMETRY itself (real route short,
+# shorted child core) also by the DATABASE hash it names ("ODB <hex>").  Evidence holds (merged DRC not run, LEC, timing, PG ...) never
+# match by database hash: another record of the same database can bring the evidence (S81 gapped wing 7458e2d025a5 / held 2c87809913eb).
+GEOMETRY_HOLDS = ("KNOWN-DEFECT[C-ROUTE-DRC-REAL]", "KNOWN-DEFECT[C-CHILD-CORE-SHORT]")
+
+
+def hold_ids(reason):
+    """-> (record id prefixes, ODB sha prefixes) by which a HOLD row with this text holds, beside its host:dir/ key"""
+    reason = str(reason or "")
+    recs = set(re.findall(r"\brecord ([0-9a-f]{12,64})\b", reason))
+    odbs = set(re.findall(r"\bODB (?:sha )?([0-9a-f]{12,64})\b", reason)) if reason.lstrip().startswith(GEOMETRY_HOLDS) else set()
+    return recs, odbs
+
+
+def _id_match(value, prefixes):
+    value = str(value or "")
+    return len(value) >= 12 and any(value.startswith(p) for p in (prefixes or ()))
+
+
 def dnc_rows(path=None):
     try: lines = pathlib.Path(path or COUNT_DNC).read_text().splitlines()
     except Exception: return []
@@ -591,6 +612,8 @@ def dnc_rows(path=None):
         if len(f) >= 2 and ':' in f[0]:
             h, _, d = f[0].partition(':')
             out.append(dict(host=h, dir=d.rstrip('/') + '/', state=f[1], reason=f[2] if len(f) > 2 else '', date=f[3] if len(f) > 3 else ''))
+            if f[1] == 'HOLD':
+                out[-1]['rec_ids'], out[-1]['odb_ids'] = hold_ids(out[-1]['reason'])
     return out + ([] if path else ledger_defect_rows())
 
 
@@ -598,6 +621,8 @@ def dnc_hit(r, rows):
     for row in rows:
         if row['state'] == 'HOLD' and row['host'] == r.get('scan_host') and any(str(r.get(a) or '').startswith(row['dir']) for a in ('path', 'routed_db')):
             return row
+        if row['state'] == 'HOLD' and (_id_match(r.get('store_id'), row.get('rec_ids')) or _id_match(r.get('odb_sha'), row.get('odb_ids'))):
+            return row                               # ECO-SHORT 12-05: a copy of the held record / the same shorted database bytes
     return None
 
 

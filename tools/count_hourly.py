@@ -74,17 +74,42 @@ def merged_drc_pending(listing, f, done):
     return merged_drc_gate.mgd_needed(rec) and not merged_drc_gate.passed((f[7], f[3]), done)
 
 
+# ECO-SHORT 12-05 (COORD decision; main 6c82d0a162b merged_drc_gate.hold_ids): a HOLD row is written beside ONE copy of a record, and a
+# scan copy elsewhere stayed counted (cbx_q10__cl89936551 9c80533da34d through an ot-jobs work dir).  Every HOLD row also holds by the
+# RECORD ID its text names ("record <hex>", 12+ digits, prefix match); a hold for a defect of the GEOMETRY itself (real route short,
+# shorted child core) also by the DATABASE hash it names ("ODB <hex>").  Evidence holds (merged DRC not run, LEC, timing, PG ...) never
+# match by database hash: another record of the same database can bring the evidence (S81 gapped wing 7458e2d025a5 / held 2c87809913eb).
+GEOMETRY_HOLDS = ("KNOWN-DEFECT[C-ROUTE-DRC-REAL]", "KNOWN-DEFECT[C-CHILD-CORE-SHORT]")
+
+
+def hold_ids(reason):
+    """-> (record id prefixes, ODB sha prefixes) by which a HOLD row with this text holds, beside its host:dir/ key"""
+    reason = str(reason or "")
+    recs = set(re.findall(r"\brecord ([0-9a-f]{12,64})\b", reason))
+    odbs = set(re.findall(r"\bODB (?:sha )?([0-9a-f]{12,64})\b", reason)) if reason.lstrip().startswith(GEOMETRY_HOLDS) else set()
+    return recs, odbs
+
+
+def _id_match(value, prefixes):
+    value = str(value or "")
+    return len(value) >= 12 and any(value.startswith(p) for p in (prefixes or ()))
+
+
 def dnc_held_units(coord, index_lines, ledger=None):
     """COORD ruling 11-29: the any-plan count honours lanes/COUNT-DO-NOT-COUNT.tsv HOLD rows, like the current-plan count.  -> the INDEX
     record ids that are held: a HOLD dir covers any copy of the record (signed-store aliases, the INDEX src, the export ledger entry).
     Nothing is deleted; a PENDING / CLEARED row holds nothing."""
     holds = []
+    rec_ids, odb_ids = set(), set()
     try:
         for ln in (Path(coord) / "lanes" / "COUNT-DO-NOT-COUNT.tsv").read_text().splitlines():
             f = ln.split("\t")
             if not ln.startswith("#") and len(f) >= 2 and f[1].strip() == "HOLD" and ":" in f[0]:
                 h, _, d = f[0].strip().partition(":")
                 holds.append((h, d.rstrip("/") + "/"))
+                r_, o_ = hold_ids(f[2] if len(f) > 2 else "")
+                rec_ids |= r_
+                odb_ids |= o_
     except OSError:
         return set()
     by_host = {}
@@ -107,6 +132,8 @@ def dnc_held_units(coord, index_lines, ledger=None):
         if len(f) < 8:
             continue
         rid, places = f[3], []
+        if rid and (_id_match(rid, rec_ids) or _id_match(f[7], odb_ids)):       # ECO-SHORT 12-05: by record id / shorted database
+            out.add(rid)
         try:
             with gzip.open(Path(coord) / "signed-store" / "records" / rid[:2] / (rid + ".json.gz"), "rt") as fh:
                 e = json.load(fh)
