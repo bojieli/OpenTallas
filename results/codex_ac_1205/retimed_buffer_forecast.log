@@ -1,0 +1,11 @@
+AC_MID_CUT targets=513 selected_existing_buffers=441 shared_flops=433
+AC_EXTRACTED_ECO clones=3 hold_cells=52 clock_groups=59 moved=568 touched=3650 reopened=1380
+AC_MID_SHORTCUT repaired_links=5 buffers=58
+OT_PG_BOUND measured pg_terms=170768 open=0
+AC_EXTRACTED_ECO hold_endpoints=19 hold_cells=79 moved=80 touched=266 reopened=153
+exmidfix/mixed_predicted-ff.log:AC_MIXED_PREDICTED_STA ff worst 2.0927842875685814
+exmidfix/mixed_predicted-tt.log:AC_MIXED_PREDICTED_STA tt worst -37.99910401532108
+AC_MIX retained_extracted=50038 changed_or_unextracted_estimated=3506 old_only_removed=376 intact_without_extracted=0
+wireless_missing 376 one_terminal 376 unexpected []
+036fa652e3ae0fc0b3f13ae3bae67bad5bb11c979424256df415bace6ddec8ce  exmidfix/measured-grt.odb
+eb61cf07f958798003cc542aa8c5dfa4d38a7d8cde4d714ee70120c270374bf4  exmidfix/mixed_predicted.spef
