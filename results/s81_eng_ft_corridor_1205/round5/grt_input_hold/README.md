@@ -5,3 +5,5 @@ The nine-buffer variant was configured before its GRT stage to include input dat
 The nine-buffer timing reload after the TT repair and before the second hold repair measured TT setup at −15.98 ps, full FF hold at −3.73 ps, and internal FF hold at +11.89 ps. The two corner receipts identify global-routing parasitics. The target period was 833 ps.
 
 An independent FF replay of the same nine-buffer checkpoint found 96 violating endpoints. Ninety-four start on ft1_i, one on arst_n and one on cland_tstart_in. The worst path starts at ft1_i[0], at −3.729655 ps. The complete path census is in nine_ends.tsv.
+
+The stock second hold pass added 200 buffers. The resulting calibrated global route read −36.98 ps TT setup, −1.31 ps full FF hold and +15.73 ps internal FF hold. The stock flow restored the earlier checkpoint because setup degraded beyond its 0.50 ps keep tolerance. Both full-path FF measurements remained below zero. The resulting second-pass database and guides were preserved separately before restoration.

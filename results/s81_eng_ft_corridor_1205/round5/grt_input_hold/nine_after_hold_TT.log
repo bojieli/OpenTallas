@@ -1,0 +1,1 @@
+OT_POSTCTS_GATE TT (global_routing) pinreg n 5400 mean 273.00 bound 250.00 dev 23.00 tol 20.0 setup_est -36.98 hold_est 26.71 ADVISORY band dev > tol (not a gate, OWNER 11-03) PASS
