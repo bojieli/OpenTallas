@@ -67330,3 +67330,4 @@ Private 833 ps kit on epyc7 /srv/opentallas-scratch2/claude/CODEX-Q/kit. Correct
 - 2026-12-05 08:51 PST DIED [CODEX-O] ot-run oth-ubuntu-2798656-1796489515 on outgoing-giraffe: rc=1 after 8 s, ended 16:51:58, log none, cmd: --hosts epyc8 --mem 32 --threads 6 --disk 1 --dir /dev/shm/CODEX-O -- bash probe_placed.sh ff | class=SETUP cause=died after 8 s with no log: the command failed at start (rc 1)
 2026-12-05T08:51:59-08:00
 Resumed on epyc13 scratch2. Private r002o attempt 4 hardlinked inputs, ECO hold and fresh final-ODB diagnostic both admitted through ot-run. Investigating all ten non-ROM child layouts. The current r002p build remains with NEARMISS.
+- 2026-12-05 08:52 PST PLACED [CODEX-K] Seeded 35298 unary cells, 30088 anchored flops. Candidate FT0 stage 4->5 measured 253.215 um worst, 0/1368 above 405 (register-only 762.352 and 1368/1368). Legalized HPWL 7316192.4 um, zero placement failures. Matched pre-CTS global routing probes submitted.
