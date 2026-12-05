@@ -32,3 +32,4 @@
 - TT setup +149.6 -> -289.23 ps (gate -42): FAIL. HB4xp67 pad ~70 ps TT vs ~11 ps FF (6x), so FF +149 costs ~-440 TT. NOT SIGNED on pads.
 - Pad-only ruled out for this strip. Needs clock-side latency: relay flops (reader_start_ft6_i_4, rx/rl2) in own sink group +~150 ps FF. That is TOOL-SINKLAT/CLK-REBAL scope; not built here.
 - East strip pads worked (FF +0.56, TT -11.93) because deficit was ~66 ps, not 149.
+- 2026-12-05 00:10 PST DIED [KV-GRID] ot-run oth-ubuntu-3110912-1796457241 on loved-redfish: rc=1 after 997 s, ended 08:10:34, log /srv/opentallas-scratch2/claude/KV-GRID/kvgrid-kit_w5_sl-route.log, cmd: --mem 48 --threads 16 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/KV-GRID/kit_w5_sl/kv3_hgland_w__112.32x1520.64 -- bash /srv/openta | class=DESIGN-FAIL cause=- hold_ff: FAIL WNS -157.32 ps < 0
