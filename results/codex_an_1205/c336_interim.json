@@ -1,0 +1,26 @@
+{
+  "source": "QC-NLCORE C1065336 landing; independent CODEX-AN replay from original 68815b07 produced byte-identical ODB and DEF",
+  "hashes": {
+    "c336/replay/6_final.def": "26b10b25dbe7c53406d9fb9cfe83ed73b23933d74e63668c03858d9f90b15a8e",
+    "c336/replay/6_final.odb": "962174bc3eb4495124a0619e709df2a680414697a80091c5fac3fb36197e114e",
+    "c336/6_final.def": "26b10b25dbe7c53406d9fb9cfe83ed73b23933d74e63668c03858d9f90b15a8e",
+    "c336/6_final.odb": "962174bc3eb4495124a0619e709df2a680414697a80091c5fac3fb36197e114e",
+    "view/qfd_tile_nl_a0c.lef": "f6b0a6b43f4bb713e324f3df6feb0e3a8374ff8bba5aaf39c2799d0542895e3e",
+    "qfd_tile_nl_a0c_tt.lib": "8d18cbea370c706b4c1a136980761efee2e02077a1db82d97f3b1e5318e0a245",
+    "qfd_tile_nl_a0c_ff.lib": "99434dea7419b4203f14c4b9e93aa0be6601a14636f8b2aa99380e7070541d88",
+    "scan.json": "b325b4a39c53260af5922ff5016fe2c96719bd3695001d59bc67b6cf5b4c6e41"
+  },
+  "scan": {
+    "shapes": 22118203,
+    "shorts": 0,
+    "macro_overlaps": 9328
+  },
+  "TT_setup_ps": 21.37,
+  "FF_hold_ps": 17.64,
+  "parent_rebind": "AN_REBOUND u_bound.u_t30",
+  "parent_rip": "AN_ECO_NET u_bound.u_r8b_strap_r8pad_u_t_2_0_n_b_in_f.d\\[513\\] macro_pin=t_out[513] master_dbu_distance=144606 initial_wire_length=31",
+  "router_drc": null,
+  "fresh_drc": null,
+  "merged_drc": null,
+  "parent_finished": false
+}
