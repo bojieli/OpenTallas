@@ -1,4 +1,6 @@
 """R-CAP stops retain PLAN class through preflight and real-cell census."""
+import json
+import subprocess
 import sys
 from pathlib import Path
 import pytest
@@ -27,3 +29,24 @@ def test_budget_verdict_precedes_infra_chatter(stage, text):
 def test_nonfailure_budget_record_does_not_hide_real_failure(text):
     cls, _ = KW.classify('place', text + '\nOOMKilled\n')
     assert cls == 'INFRA'
+
+@pytest.mark.parametrize("packaged,source", [(True, True), (True, False), (False, True)])
+def test_placed_cell_check_reads_kit_plan_when_available(tmp_path, packaged, source):
+    kit = tmp_path / "copied kit"
+    stat = kit / "run/reports/asap7/test/base/synth_stat.txt"
+    stat.parent.mkdir(parents=True)
+    stat.touch()
+    checker = tmp_path / "tools/die_plan/cell_check.py"
+    checker.parent.mkdir(parents=True)
+    checker.write_text("import json, pathlib, sys\n"
+                       "print(json.dumps([pathlib.Path(sys.argv[2]).read_text(), *sys.argv[3:]]))\n")
+    source_plan = tmp_path / "original row.json"
+    if source:
+        source_plan.write_text("source")
+    if packaged:
+        (kit / "kit_plan.json").write_text("packaged")
+    cmd = KW.placed_cell_check_cmd(str(kit), str(source_plan), str(tmp_path), "test", 123)
+    result = subprocess.run(["sh", "-c", cmd], check=True, text=True, capture_output=True)
+    assert json.loads(result.stdout) == [
+        "packaged" if packaged else "source", "--type", "test", "--cells", "123", "--stat", str(stat),
+    ]

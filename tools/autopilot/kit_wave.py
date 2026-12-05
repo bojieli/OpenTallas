@@ -12877,8 +12877,7 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
                 res["cells"] = count["stdcells"]
                 res["cells_basis"] = "actual synthesized top standard cells, excluding block macros"
         if sp.get("cell_check") and res["cells"]:
-            cc_cmd = (f"cd / && python3 -I {q(tsrc if tsrc == src else sp['tools_rt'])}/tools/die_plan/cell_check.py --plan {q(sp['plan'])} --type {q(T)} "
-                      f"--cells {int(res['cells'])} --stat \"$(ls {q(K)}/run/reports/asap7/*/base/synth_stat.txt | head -1)\"")
+            cc_cmd = placed_cell_check_cmd(K, sp["plan"], tsrc if tsrc == src else sp["tools_rt"], T, res["cells"])
             _, cct = run("cell_check", rem(cc_cmd), idempotent=True)
             m = re.search(r"(?m)^CELL_CHECK (\{.*\})$", cct)
             if m:
@@ -14242,6 +14241,16 @@ def pre_gen_probe_cmd(items):
         if p.endswith(".json"):
             parts.append(f"ckj {q(p)}")
     return "; ".join(parts + ["true"])
+
+
+def placed_cell_check_cmd(kit, source_plan, tools, type_name, cells):
+    """Resolve inputs on the placed kit's host. Older kits may only have the source plan."""
+    q = shlex.quote
+    packaged = q(os.path.join(kit, "kit_plan.json"))
+    checker = q(os.path.join(tools, "tools/die_plan/cell_check.py"))
+    return (f'cd / && plan={packaged} && {{ [ -f "$plan" ] || plan={q(source_plan)}; }} && '
+            f'python3 -I {checker} --plan "$plan" --type {q(type_name)} --cells {int(cells)} '
+            f'--stat "$(ls {q(kit)}/run/reports/asap7/*/base/synth_stat.txt | head -1)"')
 
 
 def pre_gen_plan_probe_cmd(plan, src, tn, bind_all, tools, env):
