@@ -1,0 +1,17 @@
+{
+  "scope": "H8 native T32 schedule with retimed QK, queue6/return7, grouped IK, original skid memory",
+  "ik_write_requests": 48,
+  "serialized_words": 80,
+  "oracle_fields": 1024,
+  "verdicts": [
+    "NATIVE_PROGRAMME case0 go_phase0 Q8 KV8 Ppush4 Paccept4 scores8 rawPV8 drainedWords40 payloadErrors0 phaseErrors0 fc00000000 afSeen0 scoreDates76:83 rawPVDates156:163 drainDates215:254 done1",
+    "NATIVE_PROGRAMME case1 go_phase1 Q8 KV8 Ppush4 Paccept4 scores8 rawPV8 drainedWords40 payloadErrors0 phaseErrors0 fc00000000 afSeen0 scoreDates77:84 rawPVDates155:162 drainDates215:254 done1"
+  ],
+  "unit": "oth-ubuntu-766417-1796508794",
+  "sha256": {
+    "candidate.sv": "a44797e7a57f539dd84aeb95eb629e246f65291bb631d7bfc901d9aca1c50422",
+    "tb.sv": "8eacc2ac05fcb1653f06b2acd8867931a166ad0e860fede6feaefc6e303f5617",
+    "run.log": "6c313e05e05adc3a52a04a38170bd547b7323d90a9417e2cf01dfb0de630f857",
+    "oracle.json": "25ce07690e6b5fafd3773302a598cbcef9559b65bb1b745e9f8ea952a3a96deb"
+  }
+}

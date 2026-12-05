@@ -1,0 +1,18 @@
+{
+  "scope": "queue6 + return7, incremental global placement after buffer repair, native detail legalization and optimization, calibrated TT wire parasitics",
+  "clock_ps": 833,
+  "wns_ps": -27549.55,
+  "tns_ps": -188977712.0,
+  "native_orfs_wns_ps": -29963.84,
+  "native_orfs_tns_ps": -207714176,
+  "odb_sha256": "7e073ff68601337a82e75639c8270d7064bc6fb1839e1526635d35467883ac86",
+  "sdc_sha256": "bc7347fe3931423c1abdd67496b398cfb543fc0c08694387e570f7da9a84fc69",
+  "paths_sha256": "337b2c3760f1b1abd0a9d614bda68fd2ed721da2aa455b47e09f5d860ada1fe7",
+  "worst_path": [
+    "Startpoint: u_bound.g_u_rsv_u_att_u_a_u_eng_driver_act_b_q$_DFF_PN0_",
+    "            (rising edge-triggered flip-flop clocked by clk)",
+    "Endpoint: u_bound.g_u_rsv_u_att_u_a_u_eng_driver_e_ld_grp_q[1]$_DFF_P_",
+    "          (rising edge-triggered flip-flop clocked by clk)"
+  ],
+  "unit": "oth-ubuntu-2425898-1796505658"
+}
