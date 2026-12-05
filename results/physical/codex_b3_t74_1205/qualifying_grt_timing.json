@@ -1,0 +1,81 @@
+{
+  "scope": "Per-corner STA on the clean GRT ODBs given to detailed routing, prior to DRT and extraction. Both retained the rxsf/ck missing-route centroid warning.",
+  "ft6_split": {
+    "tt": {
+      "corner": "TT",
+      "pinreg_n": 6258,
+      "pinreg_mean_ps": 476.29,
+      "pinreg_min_ps": 381.01,
+      "pinreg_max_ps": 535.18,
+      "bound_ps": 450.0,
+      "dev_ps": 26.29,
+      "tol_ps": 20.0,
+      "setup_wns_est_ps": -420.6,
+      "hold_wns_est_ps": -93.9,
+      "hold_wns_internal_est_ps": -90.48,
+      "rc": "/work/setRC_rcx.tcl",
+      "parasitics": "global_routing",
+      "verdict": "FAIL",
+      "band_policy": "gate",
+      "band_verdict": "ADVISORY"
+    },
+    "ff": {
+      "corner": "FF",
+      "pinreg_n": 6258,
+      "pinreg_mean_ps": 365.3,
+      "pinreg_min_ps": 289.25,
+      "pinreg_max_ps": 417.07,
+      "bound_ps": 364.5,
+      "dev_ps": 0.8,
+      "tol_ps": 20.0,
+      "setup_wns_est_ps": -286.47,
+      "hold_wns_est_ps": -109.54,
+      "hold_wns_internal_est_ps": -109.54,
+      "rc": "/work/setRC_rcx.tcl",
+      "parasitics": "global_routing",
+      "verdict": "PASS",
+      "band_policy": "gate",
+      "band_verdict": "PASS"
+    },
+    "input_odb_sha256": "5ad396bbe06464a31ca953135f12c8c718f6d6e5af42039beac9c6bcc1711415"
+  },
+  "ve_shift": {
+    "tt": {
+      "corner": "TT",
+      "pinreg_n": 6258,
+      "pinreg_mean_ps": 476.1,
+      "pinreg_min_ps": 381.01,
+      "pinreg_max_ps": 531.76,
+      "bound_ps": 450.0,
+      "dev_ps": 26.1,
+      "tol_ps": 20.0,
+      "setup_wns_est_ps": -319.18,
+      "hold_wns_est_ps": -93.9,
+      "hold_wns_internal_est_ps": -55.53,
+      "rc": "/work/setRC_rcx.tcl",
+      "parasitics": "global_routing",
+      "verdict": "FAIL",
+      "band_policy": "gate",
+      "band_verdict": "ADVISORY"
+    },
+    "ff": {
+      "corner": "FF",
+      "pinreg_n": 6258,
+      "pinreg_mean_ps": 365.14,
+      "pinreg_min_ps": 289.25,
+      "pinreg_max_ps": 414.82,
+      "bound_ps": 364.5,
+      "dev_ps": 0.64,
+      "tol_ps": 20.0,
+      "setup_wns_est_ps": -189.61,
+      "hold_wns_est_ps": -64.73,
+      "hold_wns_internal_est_ps": -64.73,
+      "rc": "/work/setRC_rcx.tcl",
+      "parasitics": "global_routing",
+      "verdict": "PASS",
+      "band_policy": "gate",
+      "band_verdict": "PASS"
+    },
+    "input_odb_sha256": "2caa0efdbf9db7de1ad80112075253e3b2cfe60ed06228b31e71935922ded245"
+  }
+}
