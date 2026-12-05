@@ -2560,6 +2560,15 @@ def reset_resel(P, Q, names, plan_path, near_um=25.0):
                     if nb is None:
                         raise ValueError("landing_raw_branches.%d: landing group %s base %s -> %s is not a relay of "
                                          "the re-solved tree" % (bi, group, br.get("base"), gm[br["base"]]))
+                # KV-ROUTE 12-04: branches that join one shared landing chain at different depths.  When this branch's
+                # base is not itself in the group map but its first walked stage is, the base must be the re-solved tree
+                # parent of that mapped stage (the nearest same-depth relay can sit on a sibling subtree: kv3_hgi spread
+                # probe, fs_ft2_o base rst_rl_330 -> rst_rl_40 whose only child is rst_rl_41, mapped stage needs rst_rl_55).
+                if walk and br.get("base") not in gm and walk[0].get("original") in gm:
+                    tgt = plain_q.get(gm[walk[0]["original"]])
+                    par = (plain_q.get(tgt.get("d")) or rb_q.get(tgt.get("d"))) if tgt and tgt.get("d") else None
+                    if par is not None and par["q"] != nb["q"]:
+                        nb = par
                 path = _tree_path(kids, nb["q"], goal, len(walk)) if goal and not kept else None
                 chain, prev, ok = path or [], nb, True
                 for st in walk if path is None else ():

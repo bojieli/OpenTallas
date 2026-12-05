@@ -1226,6 +1226,31 @@ def test_reset_resel_shared_chain_one_landing_group_stays_one_chain(monkeypatch,
     assert (b["base"], [s["original"] for s in b["stages"]]) == (a["base"], [s["original"] for s in a["stages"]])
 
 
+def test_reset_resel_branch_joins_shared_chain_at_other_depth_base(monkeypatch, tmp_path):
+    """KV-ROUTE 12-04 (kv3_hgi spread probe, fs_ft2_o): a branch whose base is NOT in the landing group map but whose first
+    stage is takes the re-solved tree PARENT of the mapped stage as base; the nearest same-depth relay to its old base sits
+    on a sibling subtree (rst_rl_200 -> 201), which used to refuse with 'no such edge'."""
+    trees = _fork_trees()
+    R = lambda q, d, depth, xy: dict(name="u_" + q, q=q, d=d, depth=depth, xy=xy)  # noqa: E731
+    trees["base"]["relays"].append(R("rst_rl_120", "rst_rl_1", 2, [100.0, 40.0]))
+    trees["new"]["relays"].append(R("rst_rl_200", "rst_rl_1", 2, [100.0, 40.0]))
+    for r in trees["new"]["relays"]:
+        if r["q"] == "rst_rl_201":
+            r["d"] = "rst_rl_200"
+    import types as _t
+    import schema
+    import reset_tree
+    monkeypatch.setattr(schema, "Plan", lambda raw, path=None: _t.SimpleNamespace(tag=raw["tag"]))
+    monkeypatch.setattr(reset_tree, "for_type", lambda PP, tn: json.loads(json.dumps(trees[PP.tag])))
+    t = _fork_type()
+    t["clock"]["landing_raw_branches"][1]["base"] = "rst_rl_120"
+    P = {"tag": "base", "partition_types": {"x": json.loads(json.dumps(t))}}
+    rec = SR.reset_resel(P, {"tag": "new", "partition_types": {"x": t}}, ["x"], tmp_path / "plan.json")["x"]
+    assert "error" not in rec, rec
+    a, b = t["clock"]["landing_raw_branches"]
+    assert (b["base"], [s["original"] for s in b["stages"]]) == (a["base"], [s["original"] for s in a["stages"]])
+
+
 def test_reset_resel_shared_landing_group_refuses_missing_edge(monkeypatch, tmp_path):
     """the group mapping must be followed along real edges of the re-solved tree; if it cannot, refuse (no guess)."""
     t = _fork_type(second_stages=(("rst_rl_115", [300.0, 50.0]), ("cland_reset_ft0_i", [350.0, 100.0])))
