@@ -2764,3 +2764,5 @@
 - 2026-12-05 01:17 PST PLATEAU-REPAIR [SMELL-WATCH -> S81-COLROUTE-HOPS, QC-DRT-TAIL, S81-INT-R3, QC-INT-R3; cc COORD] 1 kit(s), report-only: col_h9_r1__t1 epyc8 oth-ubuntu-3710768-1796148683: DRT plateau at 5 violations (5 iterations < 2 % change): DRC-repair / ECO-route candidate
   [redirect] S81-COLROUTE-HOPS -> S81-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
   [redirect] QC-DRT-TAIL -> QC-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-05 01:30 PST PLATEAU-REPAIR [SMELL-WATCH -> kw43-wave-1109n, QC-DRT-TAIL, QC-INT-R3; cc COORD] 1 kit(s), report-only: col_h9_r0_p2__t1 intel1 oth-ubuntu-3130035-1796340495: DRT plateau at 2 violations (5 iterations < 2 % change): DRC-repair / ECO-route candidate
+  [redirect] QC-DRT-TAIL -> QC-INT-R3 (dead lane per LIVE-LANES.tsv; die integrator)
