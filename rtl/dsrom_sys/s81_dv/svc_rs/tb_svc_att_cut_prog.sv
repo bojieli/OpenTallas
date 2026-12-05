@@ -322,7 +322,7 @@ module tb_svc_att_cut_prog;
                      n_l, n_pv, n_pvh, n_smst, n_smrv, n_smr, n_goo, n_done, n_q, n_hcr, n_hack, n_flt, first_flt, fc_or);
             $display("CUT_PROG_GROUPS (qrq,score,pv,smrow,o,fcx) c=%0d,%0d,%0d,%0d,%0d,%0d m2=%0d,%0d,%0d,%0d,%0d,%0d m3=%0d,%0d,%0d,%0d,%0d,%0d",
                      gc[0], gc[1], gc[2], gc[3], gc[4], gc[5], g2[0], g2[1], g2[2], g2[3], g2[4], g2[5], g3[0], g3[1], g3[2], g3[3], g3[4], g3[5]);
-            $display("%s cut form vs as built (qrq +1, other lanes +2): mismatching cycles=%0d first=%0d", err_c == 0 ? "PASS" : "FAIL", err_c, first_c);
+            $display("%s cut form vs as built (qrq +%0d, other lanes +%0d): mismatching cycles=%0d first=%0d", err_c == 0 ? "PASS" : "FAIL", KD, 2*KD, err_c, first_c);
             $display("%s CUTMUT 2 (pv_o lane not registered): mismatching cycles=%0d first=%0d", err_m2 != 0 ? "CAUGHT" : "MISSED", err_m2, first_m2);
             $display("%s CUTMUT 3 (SM row lane not registered): mismatching cycles=%0d first=%0d", err_m3 != 0 ? "CAUGHT" : "MISSED", err_m3, first_m3);
             $display("CUT_PROG_VERDICT %s (c mismatches=%0d, m2 %s, m3 %s, pv_words=%0d, sm_row_beats=%0d, f fault_cycles=%0d)",

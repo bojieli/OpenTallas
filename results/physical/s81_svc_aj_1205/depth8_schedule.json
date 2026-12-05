@@ -1,0 +1,24 @@
+{
+  "scope": "separate H8 boundary depth test with full host and PC programme and warm reset",
+  "cut_depth": 8,
+  "qrq_delay": 8,
+  "other_lane_delay": 16,
+  "seeds": {
+    "1": {
+      "checks": 5487,
+      "frames": 55,
+      "q_words": 1019,
+      "pc_model_err": 0,
+      "groups": "CUT_PROG_GROUPS (qrq,score,pv,smrow,o,fcx) c=0,0,0,0,0,0 m2=0,0,164,0,0,0 m3=0,0,0,37,0,0",
+      "log_sha256": "07ecbe109ef19e0456b35b78e3b5859b986d28c07763e813d20562bf03ca7702"
+    },
+    "2": {
+      "checks": 5490,
+      "frames": 55,
+      "q_words": 1019,
+      "pc_model_err": 0,
+      "groups": "CUT_PROG_GROUPS (qrq,score,pv,smrow,o,fcx) c=0,0,0,0,0,0 m2=0,0,164,0,0,0 m3=0,0,0,37,0,0",
+      "log_sha256": "6f04400779ba20224fde733252b2d37bb8fcddd0249a08e7e10128ca2d157f1e"
+    }
+  }
+}
