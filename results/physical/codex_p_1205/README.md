@@ -47,3 +47,5 @@ python3 -IB tools/die_plan/rows_kv_east_return.py INPUT OUTPUT REPORT \
   --asbuilt physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_C3_ROW6.json \
   --patches results/physical/codex_p_1205/east_row
 ```
+
+The m2 strip row also corrected the west-frame positions of the HGI collector's six existing local sources. For that revision, append `--side-patch results/physical/codex_p_1205/east_row/side_m2.json`. It changes the tN slot, adds ft30, and retains the corrected geometry on the other five sources. This 48-operation sidecar patch replayed on the m2 strip sidecar. Source geometry remains guarded by the existing values on the affected tN entry.
