@@ -155,3 +155,20 @@ def test_copied_kit_lib_and_relocated_signed_view(tmp_path):
     rec.write_text(json.dumps(dict(status="LOADED", libraries=[dict(path="/work/macros/child_tt.lib", sha256=sha(lib))])))
     model = S.consumed_clock_model_coverage(rec, {"kit": str(kit)}, ["child"], flow_tag="")["models"][0]
     assert model["child_odb_binding"]["odb_sha256"] == "f" * 64
+
+
+def test_parent_records_instances_and_detects_mixed_generations(tmp_path):
+    (tmp_path / "core_latency.json").write_text(json.dumps(dict(rows=[
+        dict(module="child", inst="u0"), dict(module="child", inst="u1")])))
+    def corner(digest):
+        model = dict(master="child", liberty_sha256="a" * 64,
+                     child_odb_binding=dict(odb_sha256=digest, signoff_sha256="b" * 64))
+        return dict(clock_endpoint_coverage=dict(models=[model]))
+    tt = corner("c" * 64)
+    def row(**corners):
+        return S.parent_child_odb_bindings(corners, tmp_path)["child"]
+    same = row(tt=tt, ff=tt)
+    assert (same["status"], same["odb_sha256"], same["instances"]) == ("BOUND", "c" * 64, ["u0", "u1"])
+    mixed = row(tt=tt, ff=corner("d" * 64))
+    assert mixed["status"] == "CORNER_MISMATCH" and "odb_sha256" not in mixed
+    assert row(tt=tt)["status"] == "INCOMPLETE"

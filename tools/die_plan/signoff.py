@@ -791,6 +791,40 @@ def child_source_views(kit):
     return {m: str(next(iter(dirs))) for m, dirs in by_master.items() if len(dirs) == 1}
 
 
+def parent_child_odb_bindings(corners, kit=None):
+    """Collect child IDs by actual corner model, retaining conflicting or absent evidence."""
+    children = {}
+    for corner in ('tt', 'ff'):
+        coverage = (corners.get(corner) or {}).get('clock_endpoint_coverage') or {}
+        for model in coverage.get('models', []):
+            master = model['master']
+            row = children.setdefault(master, {'instances': [], 'corners': {}})
+            evidence = model.get('child_odb_binding') or {}
+            row['corners'].setdefault(corner, []).append({
+                'liberty_sha256': model['liberty_sha256'],
+                'odb_sha256': evidence.get('odb_sha256'),
+                'signoff_sha256': evidence.get('signoff_sha256')})
+    if not children:
+        return {}
+    try:
+        rows = json.loads((Path(kit) / 'core_latency.json').read_text())['rows'] if kit else []
+    except (OSError, ValueError, KeyError, TypeError):
+        rows = []
+    for item in rows:
+        if isinstance(item, dict) and item.get('module') in children and item.get('inst'):
+            children[item['module']]['instances'].append(item['inst'])
+    for row in children.values():
+        row['instances'] = sorted(set(row['instances']))
+        hashes = {v['odb_sha256'] for views in row['corners'].values() for v in views}
+        if len(hashes - {None}) > 1:
+            row['status'] = 'CORNER_MISMATCH'
+        elif set(row['corners']) == {'tt', 'ff'} and None not in hashes:
+            row.update(status='BOUND', odb_sha256=next(iter(hashes)))
+        else:
+            row['status'] = 'INCOMPLETE'
+    return children
+
+
 def consumed_clock_model_coverage(receipt_path, disc, masters, mapping_errors=0, flow_tag=None):
     """Map exact container-library receipt paths to their immutable host inputs."""
     try:
@@ -3713,6 +3747,9 @@ def cmd_run(a):
     with cf.ThreadPoolExecutor(len(corners)) as ex:
         futs = {c: ex.submit(run_corner, c, disc, out, a.image, a.docker, a.dry, a.ff_vclk, droop, mpol, retain_clock, parent_targets, parent_std_limit) for c in corners}
         rec["corners"] = {c: f.result() for c, f in futs.items()}
+    children = parent_child_odb_bindings(rec["corners"], disc.get("kit"))
+    if children:
+        rec["child_odb_bindings"] = children
     if not a.dry:
         rec["view_libs"] = publish_etms(out, rec["corners"])
     if dinfo is not None and "tt" in rec["corners"]:
