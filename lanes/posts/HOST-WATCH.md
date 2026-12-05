@@ -617,3 +617,5 @@
 - 2026-12-04 11:55 PST HOST-UP epyc8 after 7 min
 - 2026-12-04 15:48 PST HOST-DOWN eager-sunfish since 12-04 23:45 UTC: ssh: Could not resolve hostname eager-sunfish: Temporary failure in name resolution
 - 2026-12-04 18:32 PST HOST-DOWN intel1 since 12-05 02:29 UTC: Timeout, server 185.8.107.41 not responding.
+- 2026-12-04 18:32 PST HOST-DOWN intel1 since 12-05 02:29 UTC: Timeout, server 185.8.107.41 not responding.
+- 2026-12-04 18:32 PST HOST-DOWN intel1 since 12-05 02:29 UTC: Timeout, server 185.8.107.41 not responding.
