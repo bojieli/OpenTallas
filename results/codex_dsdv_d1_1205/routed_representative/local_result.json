@@ -1,0 +1,25 @@
+{
+  "method": "drt::check_drc on two fixed physical windows of the original 5_2_route.odb and the fully routed remastered parent, before reroute",
+  "source_kit": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/NEARMISS/dsdv_slice_lepe_nh_mus_LP__t1_1205033545/gen/dsdv_slice_lepe_nh_mus_LP__t1",
+  "image_sha256": "16470cea1d346bfa245e402108995a4f04a1e54fe7c7bb7441774d7f6a2ece29",
+  "boxes_dbu": [
+    "left 1000 150820 595800 151820 596600",
+    "right 1000 461860 595800 462860 596600"
+  ],
+  "counts": {
+    "original": {
+      "left": 2,
+      "right": 2
+    },
+    "fixed": {
+      "left": 0,
+      "right": 0
+    }
+  },
+  "source_router_rpt_exact": true,
+  "remaster_records": [
+    "EDITED u_bound.u_u_lnl0 151308 596172 151332 596652 net=clk_c1_tb0_tree connected_map=2234",
+    "EDITED u_bound.u_u_lnl1 462348 596172 462372 596652 net=clk_c4_tb0_tree connected_map=2234"
+  ],
+  "period_ps": 833
+}
