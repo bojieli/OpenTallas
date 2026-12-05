@@ -1,0 +1,112 @@
+{
+ "kit": "/srv/opentallas-scratch2/claude/FABLE-REVIEW-QC-HEAD/CB-PGVIEW/eco_kit_cbfb7/cbf_q01",
+ "signoff_sha256": "56d105a0e32ef45bc8d93d673ccf03662bc14140be0072c300c00d08974edd28",
+ "router_json": "/srv/opentallas-scratch2/claude/FABLE-REVIEW-QC-HEAD/CB-PGVIEW/eco_kit_cbfb7/cbf_q01/run/logs/asap7/dp_cbf_q01/base/5_2_route.json",
+ "router_json_sha256": "3d732ffcce5fee685dda42711bc81a47b9dc167931c8b2d0e907a7cbf92ad875",
+ "router_drc": 0,
+ "endpoint_tsv_sha256": "f10854b15d95cbdb97fc2706762cc550ff184cb6fa35783913795dbac276e45a",
+ "endpoints": 2,
+ "start_kinds": {
+  "port": 2
+ },
+ "worst": {
+  "endpoint": "u_bound.u_rst_in/q$_DFF_P_/D",
+  "startpoint": "arst_n",
+  "start_kind": "port",
+  "end_kind": "reg",
+  "ff_hold_slack_ps": "-89.74"
+ },
+ "setup_tt": {
+  "verdict": "PASS",
+  "wns_ps": 40.59,
+  "tns_ps": 0,
+  "violators": 0,
+  "sdc_wns_ps": 40.59,
+  "vclk_reference": "applied mode pin_flop_mean clock vclk latency_ps 264.539718 samples 3743 missing 0 clocks 1 forwarded_excluded 0",
+  "reason": null
+ },
+ "hold_ff": {
+  "verdict": "PASS",
+  "wns_ps": -89.74,
+  "tns_ps": -179.32,
+  "violators": 2,
+  "sdc_wns_ps": -54.98,
+  "overlay": "applied vclk in_min -85 out_min 85.6",
+  "ff_vclk_reference": "applied mode pin_flop_mean clock vclk latency_ps 215.246167 samples 3743 missing 0 clocks 1 forwarded_excluded 0",
+  "reason": null,
+  "local_raw_verdict": "FAIL",
+  "port_only_needs_parent": true,
+  "port_start_ports": [
+   "arst_n",
+   "start_i"
+  ]
+ },
+ "internal_hold": {
+  "schema": "opentallas.internal_ff_hold.v1",
+  "complete": true,
+  "wns_ps": 0,
+  "violators": 0,
+  "source": "corners.ff.std_min_start.core_wns (complete internal census)",
+  "reason": null
+ },
+ "parent": {
+  "status": "NEEDS_PARENT",
+  "problems": [
+   "matching real-parent PASS receipt missing"
+  ],
+  "provisional_views_allowed": true,
+  "release_qualified": false
+ },
+ "top_level_verdict": "NOT SIGNED",
+ "profile": "minimal",
+ "pg": {
+  "schema": "opentallas.pg_connectivity.v1",
+  "verdict": "PASS",
+  "reason": null,
+  "tcl_verdict": "PASS",
+  "tcl_reasons": [],
+  "errors": [],
+  "rc": 0,
+  "nets": {
+   "VDD": {
+    "type": "POWER",
+    "sshapes": 1837984,
+    "bterms": 1,
+    "iterms": 3621853,
+    "psm": {
+     "mode": "bterm",
+     "rc": 0,
+     "msg": "1"
+    }
+   },
+   "VSS": {
+    "type": "GROUND",
+    "sshapes": 1840775,
+    "bterms": 1,
+    "iterms": 3621853,
+    "psm": {
+     "mode": "bterm",
+     "rc": 0,
+     "msg": "1"
+    }
+   }
+  },
+  "instances": 3621853,
+  "macros": 4,
+  "macros_without_supply_pin": 0,
+  "open_macro_supply_iterms": 0,
+  "open_stdcell_supply_iterms": 0,
+  "open_by_master": {},
+  "unconnected_instances": [],
+  "unconnected_instance_messages": 0,
+  "unconnected_nodes": [],
+  "unconnected_node_messages": 0,
+  "odb": "/srv/opentallas-scratch2/claude/FABLE-REVIEW-QC-HEAD/CB-PGVIEW/eco_kit_cbfb7/cbf_q01/run/results/asap7/dp_cbf_q01/base/6_final.odb",
+  "image": "openroad/orfs:latest",
+  "odb_sha256": "baafcca6cc2b71073a92926f5db69d85bcd8a078a6688fce2034c55e5aa1818c",
+  "log": "/srv/opentallas-scratch2/claude/FABLE-REVIEW-QC-HEAD/CB-PGVIEW/eco_kit_cbfb7/cbf_q01/signoff/pg_connectivity/pg_check.log",
+  "wall_s": 3054.1
+ },
+ "setup_uncertainty_ps": 0,
+ "hold_uncertainty_ps": 25
+}

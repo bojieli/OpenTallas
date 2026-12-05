@@ -1,0 +1,116 @@
+{
+ "kit": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002o_1204/items/cbf_q00__cl1b5a6458/gen/cbf_q00__cl1b5a6458",
+ "signoff_sha256": "38d05ccfc27aa19e81548fd8a3a0c081d8dd0d1be69ff20673309725599103cc",
+ "router_json": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002o_1204/items/cbf_q00__cl1b5a6458/gen/cbf_q00__cl1b5a6458/run/logs/asap7/dp_cbf_q00__cl1b5a6458/base/5_2_route.json",
+ "router_json_sha256": "0dbb8695619a34ed3badf4e41a7a08c1be1644808164da989d1f16f852e7e1bb",
+ "router_drc": 0,
+ "endpoint_tsv_sha256": "76f0be035e7e74ecbe0189565559801d138b64e0dfd5229af9b3ee49fb61760c",
+ "endpoints": 2,
+ "start_kinds": {
+  "port": 2
+ },
+ "worst": {
+  "endpoint": "u_bound.u_rst_in/q$_DFF_P_/D",
+  "startpoint": "arst_n",
+  "start_kind": "port",
+  "end_kind": "reg",
+  "ff_hold_slack_ps": "-108.15"
+ },
+ "setup_tt": {
+  "verdict": "PASS",
+  "wns_ps": 11.74,
+  "tns_ps": 0,
+  "violators": 0,
+  "sdc_wns_ps": 11.74,
+  "vclk_reference": "applied mode pin_flop_mean clock vclk latency_ps 256.959613 samples 4786 missing 0 clocks 1 forwarded_excluded 24",
+  "reason": null
+ },
+ "hold_ff": {
+  "verdict": "PASS",
+  "wns_ps": -108.15,
+  "tns_ps": -216.17,
+  "violators": 2,
+  "sdc_wns_ps": -59.2,
+  "overlay": "applied vclk in_min -85 out_min -4.8",
+  "ff_vclk_reference": "applied mode pin_flop_mean clock vclk latency_ps 201.043049 samples 4786 missing 0 clocks 1 forwarded_excluded 24",
+  "reason": null,
+  "local_raw_verdict": "FAIL",
+  "port_only_needs_parent": true,
+  "port_start_ports": [
+   "arst_n",
+   "start_i"
+  ]
+ },
+ "internal_hold": {
+  "schema": "opentallas.internal_ff_hold.v1",
+  "complete": true,
+  "wns_ps": 0,
+  "violators": 0,
+  "source": "corners.ff.std_min_start.core_wns (complete internal census)",
+  "reason": null
+ },
+ "parent": {
+  "status": "NEEDS_PARENT",
+  "problems": [
+   "matching real-parent PASS receipt missing"
+  ],
+  "provisional_views_allowed": true,
+  "release_qualified": false
+ },
+ "top_level_verdict": "NOT SIGNED",
+ "profile": "minimal",
+ "pg": {
+  "blocking": false,
+  "schema": "opentallas.pg_connectivity.v1",
+  "verdict": "PASS",
+  "reason": null,
+  "tcl_verdict": "PASS",
+  "tcl_reasons": [],
+  "errors": [],
+  "rc": 0,
+  "nets": {
+   "VDD": {
+    "type": "POWER",
+    "sshapes": 1820495,
+    "bterms": 1,
+    "iterms": 3607027,
+    "psm": {
+     "mode": "bterm",
+     "rc": 0,
+     "msg": "1"
+    }
+   },
+   "VSS": {
+    "type": "GROUND",
+    "sshapes": 1823939,
+    "bterms": 1,
+    "iterms": 3607027,
+    "psm": {
+     "mode": "bterm",
+     "rc": 0,
+     "msg": "1"
+    }
+   }
+  },
+  "instances": 3607027,
+  "macros": 4,
+  "macros_without_supply_pin": 0,
+  "open_macro_supply_iterms": 0,
+  "open_stdcell_supply_iterms": 0,
+  "open_before_global_connect": 0,
+  "open_after": 0,
+  "supply_iterms_connected_by_signoff": 0,
+  "open_by_master": {},
+  "unconnected_instances": [],
+  "unconnected_instance_messages": 0,
+  "unconnected_nodes": [],
+  "unconnected_node_messages": 0,
+  "odb": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002o_1204/items/cbf_q00__cl1b5a6458/gen/cbf_q00__cl1b5a6458/run/results/asap7/dp_cbf_q00__cl1b5a6458/base/6_final.odb",
+  "image": "openroad/orfs:asap7lock",
+  "odb_sha256": "61d58a295f71c915021cb72b1e0853805edc2506bec87e7c2ada03e44ccd6e70",
+  "log": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002o_1204/items/cbf_q00__cl1b5a6458/gen/cbf_q00__cl1b5a6458/signoff/pg_connectivity/pg_check.log",
+  "wall_s": 2477.8
+ },
+ "setup_uncertainty_ps": 0,
+ "hold_uncertainty_ps": 25
+}

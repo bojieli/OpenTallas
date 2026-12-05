@@ -1,0 +1,25 @@
+OpenROAD 26Q3-1510-g6cb3f2b704 
+Features included (+) or not (-): +GPU +GUI +Python
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+[INFO ORD-0030] Using 8 thread(s).
+[INFO ODB-0227] LEF file: /tmp/qfd_tile_nk_a0c__pgview.lef, created 1 library cells
+ECO SWAP u_bound.u_t00 qfd_tile_nk_a0c iterms_connected=2586 unchanged
+ECO SWAP u_bound.u_t01 qfd_tile_nk_a0c iterms_connected=2586 unchanged
+ECO SWAP u_bound.u_t10 qfd_tile_nk_a0c iterms_connected=2586 unchanged
+ECO SWAP u_bound.u_t11 qfd_tile_nk_a0c iterms_connected=2586 unchanged
+ECO OLDLIB qfd_tile_nk_a0c masters=1
+ECO MASTER qfd_tile_nk_a0c VDD m6_pin_rects=266
+ECO MASTER qfd_tile_nk_a0c VSS m6_pin_rects=266
+ECO NET VDD m7_straps=311 via=via6_7_288_288_4_1_322_66 existing_m6m7=28542
+ECO INST u_bound.u_t00 qfd_tile_nk_a0c R0 VDD vias_added=9543 pins=266 pins_without_strap=0 min_straps_per_pin=19
+ECO INST u_bound.u_t01 qfd_tile_nk_a0c MY VDD vias_added=9668 pins=266 pins_without_strap=0 min_straps_per_pin=20
+ECO INST u_bound.u_t10 qfd_tile_nk_a0c R0 VDD vias_added=9543 pins=266 pins_without_strap=0 min_straps_per_pin=19
+ECO INST u_bound.u_t11 qfd_tile_nk_a0c MY VDD vias_added=9668 pins=266 pins_without_strap=0 min_straps_per_pin=20
+ECO NET VSS m7_straps=312 via=via6_7_288_288_4_1_322_66 existing_m6m7=29134
+ECO INST u_bound.u_t00 qfd_tile_nk_a0c R0 VSS vias_added=9667 pins=266 pins_without_strap=0 min_straps_per_pin=20
+ECO INST u_bound.u_t01 qfd_tile_nk_a0c MY VSS vias_added=9543 pins=266 pins_without_strap=0 min_straps_per_pin=19
+ECO INST u_bound.u_t10 qfd_tile_nk_a0c R0 VSS vias_added=9667 pins=266 pins_without_strap=0 min_straps_per_pin=20
+ECO INST u_bound.u_t11 qfd_tile_nk_a0c MY VSS vias_added=9543 pins=266 pins_without_strap=0 min_straps_per_pin=19
+ECO TOTAL_VIAS 76842
+ECO DONE

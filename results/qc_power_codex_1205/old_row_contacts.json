@@ -1,0 +1,74 @@
+[
+ {
+  "instance": "u_bound.u_t00",
+  "orientation": "N",
+  "net": "VDD",
+  "stripes": 266,
+  "uncovered": 266,
+  "minimum": 0,
+  "contacts": 0
+ },
+ {
+  "instance": "u_bound.u_t00",
+  "orientation": "N",
+  "net": "VSS",
+  "stripes": 266,
+  "uncovered": 266,
+  "minimum": 0,
+  "contacts": 0
+ },
+ {
+  "instance": "u_bound.u_t01",
+  "orientation": "FN",
+  "net": "VDD",
+  "stripes": 266,
+  "uncovered": 266,
+  "minimum": 0,
+  "contacts": 0
+ },
+ {
+  "instance": "u_bound.u_t01",
+  "orientation": "FN",
+  "net": "VSS",
+  "stripes": 266,
+  "uncovered": 266,
+  "minimum": 0,
+  "contacts": 0
+ },
+ {
+  "instance": "u_bound.u_t10",
+  "orientation": "N",
+  "net": "VDD",
+  "stripes": 266,
+  "uncovered": 266,
+  "minimum": 0,
+  "contacts": 0
+ },
+ {
+  "instance": "u_bound.u_t10",
+  "orientation": "N",
+  "net": "VSS",
+  "stripes": 266,
+  "uncovered": 266,
+  "minimum": 0,
+  "contacts": 0
+ },
+ {
+  "instance": "u_bound.u_t11",
+  "orientation": "FN",
+  "net": "VDD",
+  "stripes": 266,
+  "uncovered": 266,
+  "minimum": 0,
+  "contacts": 0
+ },
+ {
+  "instance": "u_bound.u_t11",
+  "orientation": "FN",
+  "net": "VSS",
+  "stripes": 266,
+  "uncovered": 266,
+  "minimum": 0,
+  "contacts": 0
+ }
+]

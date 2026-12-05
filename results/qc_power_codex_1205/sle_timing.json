@@ -1,0 +1,67 @@
+{
+ "kit": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002m_1201_ttclk/items/sle_st_a_v2__pv4242de79/attempt_3/gen/sle_st_a_v2__pv4242de79/eco2_20261205_064741_2212769/x1",
+ "signoff_sha256": "524fa9117e1323dd3cb83818581b66e868593c0bcd55c4feaddb26d0b5ed3675",
+ "router_json": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002m_1201_ttclk/items/sle_st_a_v2__pv4242de79/attempt_3/gen/sle_st_a_v2__pv4242de79/eco2_20261205_064741_2212769/x1/run/logs/asap7/dp_sle_st_a_v2__pv4242de79/base/5_2_route.json",
+ "router_json_sha256": "f51c0623f301455c23b2fa36ae12d6d520d07265c295aff180d79fdb2e6911b2",
+ "router_drc": 0,
+ "endpoint_tsv_sha256": "aa633dee7b861c13079415a199e3138b74b61d0619c90333ab184cc5762c8dff",
+ "endpoints": 1036,
+ "start_kinds": {
+  "port": 1036
+ },
+ "worst": {
+  "endpoint": "u_bound.u_bin_x_hc1_i/eq$_DFF_PN0_/D",
+  "startpoint": "x_hc1_i[516]",
+  "start_kind": "port",
+  "end_kind": "reg",
+  "ff_hold_slack_ps": "-119.88"
+ },
+ "setup_tt": {
+  "verdict": "FAIL",
+  "wns_ps": -4.67,
+  "tns_ps": -4.67,
+  "violators": 1,
+  "sdc_wns_ps": -4.67,
+  "vclk_reference": "applied mode pin_flop_mean clock vclk latency_ps 264.292243 samples 5504 missing 0 clocks 1 forwarded_excluded 8",
+  "reason": null
+ },
+ "hold_ff": {
+  "verdict": "PASS",
+  "wns_ps": -119.88,
+  "tns_ps": -102259.26,
+  "violators": 1036,
+  "sdc_wns_ps": -77.99,
+  "overlay": "applied vclk in_min -85 out_min 75.4",
+  "ff_vclk_reference": "applied mode pin_flop_mean clock vclk latency_ps 208.111666 samples 5504 missing 0 clocks 1 forwarded_excluded 8",
+  "reason": null,
+  "local_raw_verdict": "FAIL",
+  "port_only_needs_parent": true,
+  "port_start_ports": [
+   "arst_n",
+   "cws0_i",
+   "start_i",
+   "x_hc1_i"
+  ]
+ },
+ "internal_hold": {
+  "schema": "opentallas.internal_ff_hold.v1",
+  "complete": true,
+  "wns_ps": 0,
+  "violators": 0,
+  "source": "corners.ff.std_min_start.core_wns (complete internal census)",
+  "reason": null
+ },
+ "parent": {
+  "status": "NEEDS_PARENT",
+  "problems": [
+   "matching real-parent PASS receipt missing"
+  ],
+  "provisional_views_allowed": true,
+  "release_qualified": false
+ },
+ "top_level_verdict": "SIGNED",
+ "profile": "minimal",
+ "pg": null,
+ "setup_uncertainty_ps": 0,
+ "hold_uncertainty_ps": 25
+}
