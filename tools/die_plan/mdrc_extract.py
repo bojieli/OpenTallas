@@ -26,12 +26,13 @@ for name, (m, n) in used.items():
     v = dict(size=[um(m.getWidth()), um(m.getHeight())], origin=[um(ox), um(oy)], pins=pins, obs=sorted(boxes(m.getObstructions())))
     views[name] = dict(v, insts=n)
     with open("%s/lef/%s.lef" % (out, name), "w") as f:
-        f.write('VERSION 5.8 ;\nBUSBITCHARS "[]" ;\nDIVIDERCHAR "/" ;\nMACRO %s\n  CLASS BLOCK ;\n  FOREIGN %s 0 0 ;\n  ORIGIN %g %g ;\n  SIZE %g BY %g ;\n' % (name, name, v["origin"][0], v["origin"][1], *v["size"]))
+        f.write('VERSION 5.8 ;\nBUSBITCHARS "[]" ;\nDIVIDERCHAR "/" ;\nMACRO %s\n  CLASS BLOCK ;\n  FOREIGN %s 0 0 ;\n  ORIGIN %.12g %.12g ;\n  SIZE %.12g BY %.12g ;\n' % (name, name, v["origin"][0], v["origin"][1], *v["size"]))
         def geo(rs, ind):
             last = None
             for l, a, b, c, d in rs:
                 if l != last: f.write("%sLAYER %s ;\n" % (ind, l)); last = l
-                f.write("%s  RECT %g %g %g %g ;\n" % (ind, a, b, c, d))
+                # Six significant digits round away track-width differences past 1000 um.
+                f.write("%s  RECT %.12g %.12g %.12g %.12g ;\n" % (ind, a, b, c, d))
         for pn, p in sorted(pins.items()):
             use = p["use"] if p["use"] in ("POWER", "GROUND", "CLOCK") else "SIGNAL"
             f.write("  PIN %s\n    DIRECTION %s ;\n    USE %s ;\n    PORT\n" % (pn, {"INPUT": "INPUT", "OUTPUT": "OUTPUT"}.get(p["dir"], "INOUT"), use))
