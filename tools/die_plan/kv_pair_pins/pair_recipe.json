@@ -6,7 +6,7 @@
  "env": {
   "CST": "7,7,7,8,8,8",
   "OT_KV_HEAD_PREP_EDGES": "21",
-  "OT_KV_CAL_OFS": "-10",
+  "OT_KV_CAL_OFS": "-7",
   "OT_KV_LINK_PHY": "6",
   "OT_KV_COMPUTE_RECORD_TXD": "18",
   "OT_KV_MU_FRAME_F": "5",

@@ -9,7 +9,7 @@ usage: kv_cobind_apply_check.py KVBIND --qc-bind QB [--kv-tree T] [--qc-tree T] 
               FDI part of (b): the latency the pair image compiled for the package link against the bound one
   --kv-tree   the KV gate tree of that bind (default KVBIND/../tree)
   --qc-tree   the tree whose compute include is checked (default: this checkout)
-  --record    the pair record compiled on that bind (default: results/rtl/kv_pair_apply_m3_1205 of this checkout)
+  --record    the pair record compiled on that bind (default: results/rtl/kv_pair_pkgcand_1206/ofs_7 of this checkout)
   --kv-profile  the KV calendar ROM profile the KV side binds (default: the one installed in the KV tree,
               dcal_rom/profiles/cal_pair_regen; absent = KV side not rebound = FAIL)
 Exit 0 only when (a), (b) and (b-fdi) all PASS.  Reads only; writes --out when given."""
@@ -19,7 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 INC = "rtl/qwen_sys/d2d_static_20261015/d2d_cal_image_qc_pair.svh"
 PROFILE = "physical/die_plan/qwen_kvsys/dcal_rom/profiles/cal_pair_regen/kv_dcal.profile.json"
-RECORD = "results/rtl/kv_pair_apply_m3_1205"
+RECORD = "results/rtl/kv_pair_pkgcand_1206/ofs_7"
 PHY_MODEL_LAT = 5          # ot_qkvd_ucie_x64_phy_model LAT, pin to pin; each die master adds its own pin flop (compiled phy + 2)
 # QC glue <-> ucie_kv data crossings: bus name -> (direction, glue station instance in the bound netlist)
 FDI = {"d2d_rom__fdi_tx_flit": ("C->K", "u_bout_d2d_rom__fdi_tx_flit"), "d2d_rom__fdi_tx_v": ("C->K", "u_bout_d2d_rom__fdi_tx_v"),

@@ -236,7 +236,7 @@ def main(argv=None):
         Path(a.json).write_text(json.dumps(d, indent=1) + "\n")
     e = d.get("epoch", {})
     print(f"LINK_PHY {d.get('LINK_PHY')} CAL_OFS {d.get('CAL_OFS')} (epoch {e.get('kv_relay')} + package {e.get('package')} "
-          f"{'DECLARED' if e else ''} + {e.get('qc_relay')}, EP_SKEW {e.get('kv_ep_skew')}) {d['verdict']}")
+          f"{str(e.get('package_basis') or 'DECLARED').split(',')[0].split(' ')[0] if e else ''} + {e.get('qc_relay')}, EP_SKEW {e.get('kv_ep_skew')}) {d['verdict']}")
     for f in d["findings"]:
         print("  " + f)
     return 0 if d["verdict"] == "PASS" else 1

@@ -11,7 +11,7 @@
    8
   ],
   "HEAD_PREPARE_EDGES": 21,
-  "CAL_OFS": -10,
+  "CAL_OFS": -7,
   "LINK_PHY": 6,
   "COMPUTE_RECORD_TXD": 18,
   "MU_FRAME_F": 5,
@@ -19,10 +19,12 @@
  },
  "link": {
   "phy_macro_lat": 5,
-  "package_epoch_edges": 3,
-  "package_basis": "DECLARED, not measured: the only value the repository states (ot_qwen_d2d_recovery BUMP 3; qkd_d2d_cal_seq EP_SKEW 3 = package bump edges from the KV fwd_epoch output to the compute pin; every link bench). No package timing model or measurement exists (qfd_sigbump_input: zero cycles, no timing claim). A measured value replaces this number; tools/diecomp/pair_link_latency.py then gives CAL_OFS.",
+  "package_epoch_edges": 0,
+  "package_basis": "DERIVED, not measured (KV-PAIR 12-06, COORD decision e): the forwarded epoch strobe and link reset are flop-to-flop paths in both bound netlists (KV ot_dp_dly D5 -> qkd_fwdbump, zero-cycle; qfd_sigbump_input, zero-cycle -> QC ot_dp_dly D5) and both dies sit on one interposer of about 3.3 reticles (docs/ARCH_SPEC_QWEN3.md), so pad-to-pad flight is under one 833 ps period = 0 package edges. No package or IO timing model exists to check it. The earlier value 3 was a declared number with no physical source (ot_qwen_d2d_recovery BUMP 3 is a symmetric flop chain on both ends, not a package model).",
   "phy_macro_lat_basis": "ot_qkvd_ucie_x64_phy_model LAT 5 (tx_* pin to far rx_* pin, both macro pin registers inside)",
-  "producer": "tools/diecomp/pair_link_latency.py derive --qc-bind QC_BIND --kv-bind KV_BIND: knobs LINK_PHY and CAL_OFS are its outputs on the bound pair, never hand values"
+  "producer": "tools/diecomp/pair_link_latency.py derive --qc-bind QC_BIND --kv-bind KV_BIND: knobs LINK_PHY and CAL_OFS are its outputs on the bound pair, never hand values",
+  "package_requirement": "TIMING REQUIREMENT on the two forwarded bumps (epoch strobe, link reset): launch flop to capture flop across the package within one clock period (833 ps), the same edge relation on both. ZERO TOLERANCE: the linked bench as bound passes only at exactly this value; package -1 and +1 edges abort at link admission (results/rtl/kv_pair_pkgcand_1206).",
+  "package_fallback": "1 package edge (adverse inter-die clock phase): CAL_OFS -8, pad 162, first token 1362, admission 1286; compiled and proven on the same bind (results/rtl/kv_pair_pkgcand_1206/ofs_8); NOT interchangeable with the 0-edge image."
  },
  "core_splits": "physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_a5t9_g6_static_io_pc_pv_1126_ace5b3.json",
  "record": "results/rtl/kv_img_mu833_1203_onet",

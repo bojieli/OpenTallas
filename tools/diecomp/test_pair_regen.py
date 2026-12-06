@@ -12,7 +12,7 @@ import kv_lag as L          # noqa: E402
 import pair_regen as P      # noqa: E402
 
 PROFILE = json.loads((HERE / "pair_profile.json").read_text())
-RV = dict(KST="97,97,95,95,95,77,77", HRT="161", EMBRT="155", F="5", SERVICE_PAD="164")
+RV = dict(KST="97,97,95,95,95,77,77", HRT="161", EMBRT="155", F="5", SERVICE_PAD="161")
 
 
 def lag(*es):
