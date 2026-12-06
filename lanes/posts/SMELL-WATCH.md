@@ -3054,3 +3054,6 @@
   [redirect] KV-INT-R3 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-05 20:03 PST SMELL [SMELL-WATCH -> S81-INT-R3, NEARMISS, COORD; cc S81-INT-R3] 1 kit-class(es): dsdv_slice_lepe_mu_LP__t2 5_2_route [DRT] epyc13: fell < 70 % from iteration 3 to 6: 1278 -> 403; render epyc13:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/NEARMISS/dsdv_slice_lepe_mu_LP__t2_1205033545/gen/dsdv_slice_lepe_mu_LP__t2/smell_review/5_2_route-1205-2001PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
   [redirect] S81-INT-R3 -> COORD (stood down; chain S81-INT-R3 > COORD)
+- 2026-12-05 20:03 PST PLATEAU-REPAIR [SMELL-WATCH -> NEARMISS, QC-DRT-TAIL, COORD, QC-PUB; cc COORD] 1 kit(s), report-only: dsdv_slice_lepe_mu_LP__t2 epyc13 oth-ubuntu-158198-1796473976: DRT plateau at 16 violations (5 iterations < 2 % change): DRC-repair / ECO-route candidate
+  [redirect] NEARMISS -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+  [redirect] QC-DRT-TAIL -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
