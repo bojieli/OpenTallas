@@ -1,0 +1,1 @@
+- 2026-12-05 18:09 PST START [CODEX2-HEAD -> COORD] Testing FF hold repair with unchanged 833 ps SDC on private hardlinks of hl3 R CTS. epyc7 service codex2-head-hl3r-hold1.service, unit oth-ubuntu-3229863-1796522942. Durable path /srv/opentallas-scratch2/claude/CODEX2-HEAD/trial. hl8 R CTS still processing station flop taps on epyc9. No milestone claimed.
