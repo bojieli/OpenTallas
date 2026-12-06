@@ -35,3 +35,12 @@ and keeps its original transverse connections. The reopened ODB receipt in
 `r_drt4/guide_shift.json` verifies both terminal rectangles and every
 other guide box. The retry still uses native pin access, detailed routing,
 and the ordinary physical and timing checks.
+
+The R guide-shift retry advanced past the original affected M6 net and
+exited in DRT iteration 1 with DRT-0255 on two other nets. The epyc13
+capacity retry restarts native GRT from reset-ECO CTS SHA-256
+`d2749554da69fcceefb53c750453fad3e406024bde6aedbfcd7c8f2142ebd181`.
+It sets GRT capacity reductions to 0.12 on M2/M3 and 0.15 on M4 through M8.
+The routing layer bounds, tap geometry, power geometry, and timing
+constraints come from the same reset-ECO checkpoint. It uses the same
+direct ORFS runner as H and keeps the native GRT and DRT outcomes.

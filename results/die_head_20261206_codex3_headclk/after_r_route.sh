@@ -22,4 +22,4 @@ wait_for_artifact "${route_odb%.odb}.v" "$route_unit"
 wait_for_artifact "$clock_dir/out/extracted.sha256" codex3-headclk-clock-region5-e9.service
 cd "$clock_dir"
 export OT_RUN_NO_SCRATCH2=1
-exec /home/ubuntu/.local/bin/ot-run --hosts epyc9 --dir "$PWD" --mem 36 --threads 8 -- bash retime.sh lep0N "$kit" "$route_dir/rebalanced"
+exec /home/ubuntu/.local/bin/ot-run --hosts "${4:-epyc9}" --dir "$PWD" --mem 36 --threads 8 -- bash retime.sh lep0N "$kit" "$route_dir/rebalanced"
