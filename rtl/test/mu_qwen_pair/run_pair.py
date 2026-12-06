@@ -4,6 +4,13 @@
     run_pair.py --work DIR rec --record DIR --cimg SVH --kviamap HEX --events TXT[.gz]      (KV-PERIOD-C, as bound:
         no parameter or constant override; images only from the record directory and the committed files named here; the KV
         end is the bound tile qkd_d2d_cal_seq_pin_bc4; writes WORK/manifest.json, which check_pair.py --manifest audits)
+        --kv-record DIR       the record the KV die is bound to (target images, link boot words, KV master TXDP, starts);
+                              default = --record. A different directory is a ONE-SIDED rebind (the compute side keeps
+                              --record / --cimg).
+        The die-to-die link (mu_pair_link.sv) is part of rec mode; --no-link (the pre-12-05 vehicle) is an override.
+        --ctl-compute-period P  CONTROL only: the compute die's include (face T END and sequencer) with period P
+        --qc-fdi 1            the bound QC die's one glue station on each compute FDI crossing (recorded as an override)
+        --epb N               CONTROL only: package edges of the forwarded epoch strobe (declared 11)
         --ctl-face-period P   CONTROL only: face T END (and the face's include copy used by the ROM build) = P while both
         sequencers keep the committed constants; recorded as an override, can never give a PASS verdict
 Binaries: nu4_asb (D2D period of the bound images), nu4_aln (both D2D sequencers' PERIOD = frame T), nu1_aln (C2).
@@ -90,6 +97,18 @@ def prep(work):
 
 
 CSEQ = 'rtl/qwen_split/qfd_sysface_cseq_single.sv'
+LINK = ['rtl/lib/ot_rst_pipe.sv', 'rtl/qwen_sys/split_20261014/ot_qwen_crc_parallel.sv',
+        'rtl/qwen_sys/split_20261014/ot_qwen_static_slot_link.sv', 'rtl/qwen_sys/split_20261014/ot_qkvd_d2d_llr.sv',
+        'rtl/qwen_sys/d2d_static_20261015/ot_qwen_d2d_static.sv', 'rtl/qwen_sys/d2d_static_20261015/ot_qwen_d2d_services.sv',
+        'rtl/qwen_sys/d2d_static_20261015/ot_qwen_d2d_dies.sv',
+        'physical/die_plan/qwen_kvsys/cores/sys_c_views_m6/ot_qkvd_ucie_x64_phy/ot_qkvd_ucie_x64_phy_model.sv',
+        'physical/asap7_memory_macros_v2/ot_sram_1r1w_64x512_m1_r2c2/ot_sram_1r1w_64x512_m1_r2c2.v',
+        'rtl/test/mu_qwen_pair/mu_pair_link.sv']
+EPB = 11
+# KV relay 5 + package + QC relay 5.  KV-PAIR 12-06: the package edges are the ONE number of tools/diecomp/pair_profile.json
+# link.package_epoch_edges (the value pair_link_latency.py compiles CAL_OFS from), no longer a literal here.
+PACKAGE_EDGES = int(json.loads((ROOT / 'tools/diecomp/pair_profile.json').read_text())['link']['package_epoch_edges'])
+BOUND_EPOCH_EDGES = 5 + PACKAGE_EDGES + 5
 KTILE = ['physical/die_plan/qwen_kvsys/dcal_rom/bind/position2144b19/qkd_d2d_cal_seq_bc4_rom64.sv',
          'rtl/qwen_sys/d2d_static_20261015/ot_qwen_d2d_cal_seq_rom64_core.sv',
          'physical/asap7_memory_macros_v2/ot_rom_64x32_m2/ot_rom_64x32_m2.v']
@@ -140,18 +159,38 @@ def viamap_profile(path):
 def rec_mode(work, a):
     global REC, QCSVH
     REC = Path(a.record).resolve()
+    krec = Path(a.kv_record).resolve() if a.kv_record else REC
     cimg = Path(a.cimg).resolve()
-    assert cimg == face_include(), f'--cimg {cimg} is not the include the bound u_cseq reads: {face_include()}'
+    assert cimg in (face_include(), REC / 'd2d_cal_image.svh'), \
+        f'--cimg {cimg} is neither the include the bound u_cseq reads ({face_include()}) nor the compute record\'s own image'
+    link_on = not a.no_link
+    if a.bound_onet and (not link_on or a.qc_fdi):
+        raise ValueError('bound-onet uses the committed QC FDI and epoch paths')
+    if (a.epb is not None or a.ctl_no_fdi) and a.bound_onet and not a.ctl_bound:
+        raise ValueError('bound-onet: --epb / --ctl-no-fdi are CONTROLS, name them with --ctl-bound (never a PASS verdict)')
+    ctl_c = None
+    if a.ctl_compute_period:                 # CONTROL: the compute die alone (face T END and sequencer) on another period
+        cd = work / 'ctl'; cd.mkdir(parents=True, exist_ok=True)
+        ctl_c = cd / 'ctl_compute_img.svh'; ctl_c.write_text(set_period(cimg.read_text(), a.ctl_compute_period))
+        cimg = ctl_c
     QCSVH = cimg
     kvia = Path(a.kviamap).resolve()
     link = json.loads((REC / 'link_check.json').read_text())
     T, H = link['T'], link['H']
     per = sv_int(cimg, 'D2D_TOKEN_PERIOD')
     overrides, bench = [], list(BENCH_BUILT)
+    if a.bound_onet and a.epb is not None and a.epb != BOUND_EPOCH_EDGES:   # KV-PAIR 12-06: package sweep on the bound pair
+        overrides.append(f'CONTROL: bound epoch path = {a.epb} edges = KV relay 5 + package {a.epb - 10} + QC relay 5 (pair_profile package {PACKAGE_EDGES})')
+    if a.bound_onet and a.ctl_no_fdi:
+        overrides.append('CONTROL: bound pair WITHOUT the QC FDI glue station (the as-built direct crossing)')
+    if a.qc_fdi:
+        overrides.append(f'CONTROL: {a.qc_fdi} station on each compute FDI crossing (the bound QC die glue u_bout / u_bin)')
+    if ctl_c:
+        overrides.append(f'CONTROL: compute include period = {a.ctl_compute_period} (generated copy, not committed)')
     inputs = [blob(cimg), blob(kvia), blob(a.events)] + [blob(REC / f) for f in (
         'link_check.json', 'link/dv/program.memh', 'link/dv/qfd_tt_ctlm_opseg.viamap.hex', 'link/dv/user0_face_starts.json',
-        'link/pair_calendar.json', 'link/kv_bench_starts.txt', 'target1.hex', 'target2.hex', 'target3.hex', 'target11.hex',
-        'd2d_cal_image.svh')]
+        'link/pair_calendar.json', 'd2d_cal_image.svh')] + [blob(krec / f) for f in (
+        'link/kv_bench_starts.txt', 'target1.hex', 'target2.hex', 'target3.hex', 'target11.hex', 'd2d_cal_image.svh')]
     cal = json.loads((REC / 'link/pair_calendar.json').read_text())
     prog = [int(x, 16) for x in (REC / 'link/dv/program.memh').read_text().split()]
     assert prog[1023] == 0
@@ -176,35 +215,66 @@ def rec_mode(work, a):
     (d / 'program.memh').write_text(''.join(f'{x:016x}\n' for x in prog))
     (d / 'qfd_tt_ctlm_opseg.viamap.hex').write_text((REC / 'link/dv/qfd_tt_ctlm_opseg.viamap.hex').read_text())
     kv = work / 'kvin'; kv.mkdir(exist_ok=True)
-    (kv / 'bench_starts.txt').write_text((REC / 'link/kv_bench_starts.txt').read_text())
+    (kv / 'bench_starts.txt').write_text((krec / 'link/kv_bench_starts.txt').read_text())
     ev = Path(a.events)
     (kv / 'bench_events.txt').write_bytes(gzip.decompress(ev.read_bytes()) if ev.suffix == '.gz' else ev.read_bytes())
-    nu, sd, src = sources(work, 'nu4_rec', kvia)
-    defines = ['+define+MU_PAIR_KBOUND', f'+define+MU_PAIR_KVIAMAP="{kvia}"']
+    link = None
+    if link_on:
+        sdir = work / 'src_nu4_rec'; sdir.mkdir(parents=True, exist_ok=True)
+        txc, txk = txdp(cimg, 'C'), txdp(krec / 'd2d_cal_image.svh', 'K')
+        (sdir / 'mu_pair_link_cfg.svh').write_text(f"    localparam [31:0] MU_LINK_TXDP_C = 32'h{txc:08x};\n"
+                                                   f"    localparam [31:0] MU_LINK_TXDP_K = 32'h{txk:08x};\n")
+        link = dict(txdp_c=f'{txc:08x}', txdp_k=f'{txk:08x}', epb=(a.epb if a.epb is not None else BOUND_EPOCH_EDGES) if a.bound_onet else (a.epb if a.epb is not None else EPB),
+                    qc_fdi=int((a.bound_onet and not a.ctl_no_fdi) or a.qc_fdi), phy_lat=5)
+        if a.bound_onet:
+            with (sdir / 'mu_pair_link_cfg.svh').open('a') as cfg:
+                cfg.write(f"    localparam integer DEFAULT_EPB = {BOUND_EPOCH_EDGES}, DEFAULT_QCFDI = 1;\n")
+        else:
+            with (sdir / 'mu_pair_link_cfg.svh').open('a') as cfg:
+                cfg.write("    localparam integer DEFAULT_EPB = 11, DEFAULT_QCFDI = 0;\n")
+        bench = [item for item in bench if not item.startswith('one fwd_epoch')]
+        bench.append('D2D link: real die masters / slot link / PHY model (mu_pair_link.sv); its producers are tag shift '
+                     'registers of TXDP depth, the face->master relays (4/5/6) and forwarded epoch path are declared in the link manifest')
+        if a.epb is not None and a.epb != EPB and not a.bound_onet:
+            overrides.append(f'CONTROL: epoch package delay EPB = {a.epb} (declared {EPB})')
+    else:
+        overrides.append('CONTROL: no D2D link in the vehicle (--no-link)')
+    sub = cimg if cimg != face_include() else None
+    nu, sd, src = sources(work, 'nu4_rec', kvia, link_on, sub)
+    defines = ['+define+MU_PAIR_KBOUND'] + (['+define+MU_PAIR_LINK'] if link_on else []) + \
+        [f'+define+MU_PAIR_KVIAMAP="{kvia}"']
     if not a.skip_build:
-        if not build(work, 'nu4_rec', a.verilator, a.jobs, kvia, defines):
+        if not build(work, 'nu4_rec', a.verilator, a.jobs, kvia, defines, link_on, sub):
             sys.exit(1)
     sinputs = []
     for s in src:
         p = Path(s)
-        if p.name == 'tb_mu_pair_kv.sv':
+        if p.name == 'tb_mu_pair_kv.sv' or (sub is not None and p.parent == work / 'src_nu4_rec'):
             continue                                    # derived: clock / run base / end only (mk_kv_tb.py, in sources)
         sinputs.append(blob(p))
+    if sub is not None:
+        sinputs.append(blob(ROOT / CSEQ))
     sinputs += [blob(HERE / 'mk_kv_tb.py'), blob(HERE / 'run_pair.py'), blob(ROOT / 'rtl/test/mu_qwen_1018/tb_mu_kv_boot.sv')]
-    plus = [f'+T11={REC}/target11.hex']
-    man = dict(mode='rec', record=str(REC.relative_to(ROOT)), source_sha=subprocess.check_output(['git', '-C', str(ROOT), 'rev-parse', 'HEAD'], text=True).strip(),
+    plus = [f'+T11={krec}/target11.hex'] + ([f'+EPB={a.epb}'] if link_on and a.epb is not None else []) + ([f'+QCFDI={a.qc_fdi}'] if a.qc_fdi else []) + (['+QCFDI=0'] if a.bound_onet and a.ctl_no_fdi else [])
+    man = dict(mode='rec', record=str(REC.relative_to(ROOT)), kv_record=str(krec.relative_to(ROOT)), link=link,
+               compute_include_substituted=sub is not None, source_sha=subprocess.check_output(['git', '-C', str(ROOT), 'rev-parse', 'HEAD'], text=True).strip(),
                frame=dict(T=T, H=H), face_rom=face_src, face_T_end=fper,
-               compute_include=dict(path=str(cimg.relative_to(ROOT)), **consts(cimg)),
-               kv_rom=dict(path=str(kvia.relative_to(ROOT)), **viamap_profile(kvia)),
+               compute_include=dict(path=blob(cimg)['path'], **consts(cimg)),
+               kv_rom=dict(path=blob(kvia)['path'], **viamap_profile(kvia)),
                record_include=consts(REC / 'd2d_cal_image.svh'),
-               verilator_G=dict(NU=4, OPSEG=1), defines=defines[:1], plusargs=plus, overrides=overrides,
+               verilator_G=dict(NU=4, OPSEG=1), defines=defines[:-1], plusargs=plus, overrides=overrides,
                bench_built=bench, inputs=inputs, sources=sinputs)
     (work / 'manifest.json').write_text(json.dumps(man, indent=1) + '\n')
     ncyc = a.ncyc if a.ncyc else 2 * H + 7000
-    run(work, a.tag, 'nu4_rec', 'rec', ncyc, kv, plus, rec=REC)
+    run(work, a.tag, 'nu4_rec', 'rec', ncyc, kv, plus, rec=krec)
 
 
-def sources(work, name, kvia=None):
+def txdp(svh, die):
+    m = re.search(rf"D2D_TXDP_{die} = 32'h([0-9a-fA-F]+)", Path(svh).read_text())
+    return int(m.group(1), 16)
+
+
+def sources(work, name, kvia=None, link=False, sub=None):
     nu = 1 if name.startswith('nu1') else 4
     rec = name.endswith('_rec')
     per = None if rec else PERIODS[name.split('_')[1]]
@@ -215,13 +285,17 @@ def sources(work, name, kvia=None):
     ctl += ['rtl/qwen_split/mu/qfd_mu_ctx_rx.sv']
     kv = [x for x in (ROOT / 'rtl/test/mu_qwen_1018/lists/tb_mu_kv_boot.f').read_text().split() if not x.endswith('tb_mu_kv_boot.sv')]
     seen, src = set(), []
-    for f in face + ctl + kv + (KTILE if rec else []):
+    for f in face + ctl + kv + (KTILE if rec else []) + (LINK if link else []):
         if f in seen: continue
         seen.add(f)
         p = ROOT / f
         if p.name == 'qfd_sysface_cseq_single.sv' and not rec and per != PERIODS['asb']:
             (d / 'img_qc.svh').write_text(set_period(QCSVH.read_text(), per))
             t = p.read_text().replace('../qwen_sys/d2d_static_20261015/d2d_cal_image_qc_pair.svh', str(d / 'img_qc.svh'))
+            p = d / p.name; p.write_text(t)
+        if p.name == 'qfd_sysface_cseq_single.sv' and sub is not None:     # the compute die bound to another record
+            t, n = re.subn(r'`include "[^"]*d2d_cal_image[^"]*\.svh"', f'`include "{sub}"', p.read_text())
+            assert n == 1
             p = d / p.name; p.write_text(t)
         src.append(str(p))
     if not rec:
@@ -231,8 +305,8 @@ def sources(work, name, kvia=None):
     return nu, d, src
 
 
-def build(work, name, vl, jobs, kvia=None, defines=()):
-    nu, d, src = sources(work, name, kvia)
+def build(work, name, vl, jobs, kvia=None, defines=(), link=False, sub=None):
+    nu, d, src = sources(work, name, kvia, link, sub)
     cmd = [vl, '--binary', '--timing', '-O2', '-j', str(jobs), '-Wno-fatal', '-Wno-lint', '-Wno-style', '-Wno-TIMESCALEMOD',
            '-Wno-MULTIDRIVEN', '-Wno-UNOPTFLAT', '-Wno-WIDTH', '-Wno-PINMISSING', '-Wno-WIDTHCONCAT', '--x-assign', '0',
            '--x-initial', '0', '--top-module', 'tb_mu_pair', f'-GNU={nu}', f'-GOPSEG={1 if nu > 1 else 0}',
@@ -250,7 +324,7 @@ def run(work, tag, binname, rom, ncyc, kvin, extra, rec=None):
     kv = rec or ROOT / 'results/rtl/kv_img_mu833_1203_f5link'
     lg = work / f'{tag}.log'
     args = [str(work / f'src_{binname}/obj/Vtb_mu_pair'), f'+OT_ROM_DIR={rd}', f'+PROG={rd}/program.memh', f'+LOG={lg}',
-            f'+NCYC={ncyc}', f'+IMG={kv}/target1.hex', '+NW=471', f'+IMG2={kv}/target2.hex', f'+IMG3={kv}/target3.hex',
+            f'+NCYC={ncyc}', f'+IMG={kv}/target1.hex', f"+NW={len((kv / 'target1.hex').read_text().split())}", f'+IMG2={kv}/target2.hex', f'+IMG3={kv}/target3.hex',
             f'+STARTS={kvin}/bench_starts.txt', f'+EVENTS={kvin}/bench_events.txt'] + extra
     r = subprocess.run(args, capture_output=True, text=True)
     (work / f'{tag}.out').write_text(' '.join(args) + '\n' + r.stdout + r.stderr + f'\nrc {r.returncode}\n')
@@ -261,6 +335,11 @@ if __name__ == '__main__':
     ap = argparse.ArgumentParser()
     ap.add_argument('--work', required=True); ap.add_argument('cmd', choices=['prep', 'build', 'run', 'rec'])
     ap.add_argument('--record'); ap.add_argument('--cimg'); ap.add_argument('--kviamap'); ap.add_argument('--events')
+    ap.add_argument('--ctl-compute-period', type=int); ap.add_argument('--qc-fdi', type=int, default=0, choices=[0, 1])
+    ap.add_argument('--bound-onet', action='store_true', help='compose3 QC FDI station and 5+3+5 epoch path')
+    ap.add_argument('--ctl-bound', action='store_true', help='CONTROL: allow --epb / --ctl-no-fdi on the bound pair (KV-PAIR 12-06)')
+    ap.add_argument('--ctl-no-fdi', action='store_true', help='CONTROL: bound pair without the QC FDI glue station')
+    ap.add_argument('--kv-record'); ap.add_argument('--no-link', action='store_true'); ap.add_argument('--epb', type=int)
     ap.add_argument('--tag', default='rec'); ap.add_argument('--ctl-face-period', type=int); ap.add_argument('--skip-build', action='store_true')
     ap.add_argument('names', nargs='*'); ap.add_argument('--verilator', default=str(Path.home() / '.local/opentallas-tools/verilator-5.050/bin/verilator'))
     ap.add_argument('--jobs', type=int, default=4); ap.add_argument('--ncyc', type=int)

@@ -1,0 +1,4 @@
+P1/base	PASS	INVALID-OVERRIDE	user0 360/360	epb 11	C->K 13714/13714	K->C 12707/12707	bad 0+0	anchor [[-8, 12]]	first_master_fault None	link OK
+P1/pkg_minus1	FAIL	INVALID-OVERRIDE	user0 0/360	epb 10	C->K 0/0	K->C 2/0	bad 2+1	anchor [[-7, 1]]	first_master_fault [4264, 'C', 'fault', '0', 'abort', '1', 'endf', '0', 'cause', '00000100']	D2D master fault;consumer mismatch;KV frames lost;fewer than 10 token runs of frames
+P1/pkg_plus1	FAIL	INVALID-OVERRIDE	user0 0/360	epb 12	C->K 0/0	K->C 2/0	bad 2+1	anchor [[-9, 1]]	first_master_fault [4265, 'C', 'fault', '0', 'abort', '1', 'endf', '0', 'cause', '00001000']	D2D master fault;consumer mismatch;KV frames lost;fewer than 10 token runs of frames
+P1/nofdi	FAIL	INVALID-OVERRIDE	user0 0/360	epb 11	C->K 0/0	K->C 2/0	bad 2+1	anchor [[-8, 1]]	first_master_fault [4264, 'C', 'fault', '0', 'abort', '1', 'endf', '0', 'cause', '00001000']	D2D master fault;consumer mismatch;KV frames lost;fewer than 10 token runs of frames

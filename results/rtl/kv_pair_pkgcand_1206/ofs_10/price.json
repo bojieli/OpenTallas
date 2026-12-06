@@ -1,0 +1,18 @@
+{
+ "frame": {
+  "F": 5,
+  "H": 1467195,
+  "T_latency_user": 293439,
+  "tokens_per_frame": [
+   5,
+   1,
+   1,
+   1
+  ],
+  "filler_first_starts": [
+   2003,
+   297445,
+   592887
+  ]
+ }
+}

@@ -1,0 +1,458 @@
+{
+ "F0_abs": 5379,
+ "end_abs": 2941486,
+ "calib": {
+  "L0": {
+   "q": 560,
+   "kvw": 637,
+   "vis": 2768,
+   "cpl": 2770,
+   "cs": -1638
+  },
+  "L": {
+   "q": 560,
+   "kvw": 637,
+   "vis": 2768,
+   "cpl": 2770,
+   "cs": -11
+  }
+ },
+ "users": {
+  "0": {
+   "kv_attention_ops": 360,
+   "compiled_attention_ops": 360,
+   "served": 360,
+   "unserved": 0,
+   "face_l_run": 360,
+   "link_start": 360,
+   "native_attention_cmds": 360,
+   "served_frame0": 180,
+   "ops_frame0": 180,
+   "kv_link_start_pulses": 360,
+   "kv_issue_minus_compiled_S": [
+    [
+     635,
+     "L",
+     350
+    ],
+    [
+     635,
+     "L0",
+     10
+    ]
+   ],
+   "unserved_user0_ops": [],
+   "served_filler_ops": []
+  },
+  "1": {
+   "kv_attention_ops": 72,
+   "compiled_attention_ops": 72,
+   "served": 0,
+   "unserved": 72,
+   "face_l_run": 0,
+   "link_start": 0,
+   "native_attention_cmds": 72,
+   "served_frame0": 0,
+   "ops_frame0": 36,
+   "kv_link_start_pulses": 72,
+   "kv_issue_minus_compiled_S": [
+    [
+     635,
+     "L",
+     70
+    ],
+    [
+     635,
+     "L0",
+     2
+    ]
+   ],
+   "unserved_user0_ops": [],
+   "served_filler_ops": []
+  },
+  "2": {
+   "kv_attention_ops": 72,
+   "compiled_attention_ops": 72,
+   "served": 0,
+   "unserved": 72,
+   "face_l_run": 0,
+   "link_start": 0,
+   "native_attention_cmds": 72,
+   "served_frame0": 0,
+   "ops_frame0": 36,
+   "kv_link_start_pulses": 72,
+   "kv_issue_minus_compiled_S": [
+    [
+     635,
+     "L",
+     70
+    ],
+    [
+     635,
+     "L0",
+     2
+    ]
+   ],
+   "unserved_user0_ops": [],
+   "served_filler_ops": []
+  },
+  "3": {
+   "kv_attention_ops": 72,
+   "compiled_attention_ops": 72,
+   "served": 0,
+   "unserved": 72,
+   "face_l_run": 0,
+   "link_start": 0,
+   "native_attention_cmds": 72,
+   "served_frame0": 0,
+   "ops_frame0": 36,
+   "kv_link_start_pulses": 72,
+   "kv_issue_minus_compiled_S": [
+    [
+     635,
+     "L",
+     70
+    ],
+    [
+     635,
+     "L0",
+     2
+    ]
+   ],
+   "unserved_user0_ops": [],
+   "served_filler_ops": []
+  }
+ },
+ "face_totals": {
+  "q_runs": 360,
+  "kv_word_runs": 360,
+  "visibility": 360,
+  "complete": 360,
+  "l_go": 361,
+  "q_runs_unclaimed": 0,
+  "link_starts": 361,
+  "link_starts_unclaimed": 1,
+  "cs_users": [
+   [
+    "0",
+    "0"
+   ]
+  ]
+ },
+ "periods": {
+  "face_T": {
+   "token_starts": [
+    5374,
+    298813,
+    592252,
+    885691,
+    1179130,
+    1472569,
+    1766008,
+    2059447,
+    2352886,
+    2646325,
+    2939764
+   ],
+   "deltas": [
+    [
+     293439,
+     10
+    ]
+   ]
+  },
+  "face_L0_h_start": {
+   "deltas": [
+    [
+     293439,
+     10
+    ]
+   ]
+  },
+  "d2d_seq": {
+   "token_cal_starts": [
+    5368,
+    298807,
+    592246,
+    885685,
+    1179124,
+    1472563,
+    1766002,
+    2059441,
+    2352880,
+    2646319,
+    2939758
+   ],
+   "deltas": [
+    [
+     293439,
+     10
+    ]
+   ]
+  },
+  "kv_d2d_seq": {
+   "token_cal_starts": [
+    5368,
+    298807,
+    592246,
+    885685,
+    1179124,
+    1472563,
+    1766002,
+    2059441,
+    2352880,
+    2646319,
+    2939758
+   ],
+   "deltas": [
+    [
+     293439,
+     10
+    ]
+   ]
+  },
+  "kv_programme": {
+   "user0_starts": [
+    5383,
+    298822,
+    592261,
+    885700,
+    1179139,
+    1472578,
+    1766017,
+    2059456,
+    2352895,
+    2646334
+   ],
+   "deltas": [
+    [
+     293439,
+     9
+    ]
+   ]
+  },
+  "c_seq_token_minus_face_L0_h": [
+   -1638,
+   -1638,
+   -1638,
+   -1638,
+   -1638,
+   -1638,
+   -1638,
+   -1638,
+   -1638,
+   -1638,
+   -1638
+  ],
+  "c_first_minus_k_first": 0
+ },
+ "faults": {
+  "face": [],
+  "ctlm_cal": [],
+  "ctlm_op": [],
+  "kseq": []
+ },
+ "emb_local_starts": [
+  {
+   "user": 0,
+   "frame_edge": 293170,
+   "next_L0_start": 295066,
+   "edges_before_next_L0": 1896
+  },
+  {
+   "user": 1,
+   "frame_edge": 304498,
+   "next_L0_start": 1470869,
+   "edges_before_next_L0": 1166371
+  },
+  {
+   "user": 0,
+   "frame_edge": 586609,
+   "next_L0_start": 588505,
+   "edges_before_next_L0": 1896
+  },
+  {
+   "user": 2,
+   "frame_edge": 613961,
+   "next_L0_start": 1780332,
+   "edges_before_next_L0": 1166371
+  },
+  {
+   "user": 0,
+   "frame_edge": 880048,
+   "next_L0_start": 881944,
+   "edges_before_next_L0": 1896
+  },
+  {
+   "user": 3,
+   "frame_edge": 923424,
+   "next_L0_start": 2089795,
+   "edges_before_next_L0": 1166371
+  },
+  {
+   "user": 0,
+   "frame_edge": 1173487,
+   "next_L0_start": 1175383,
+   "edges_before_next_L0": 1896
+  },
+  {
+   "user": 0,
+   "frame_edge": 1466926,
+   "next_L0_start": 1468822,
+   "edges_before_next_L0": 1896
+  },
+  {
+   "user": 0,
+   "frame_edge": 1760365,
+   "next_L0_start": 1762261,
+   "edges_before_next_L0": 1896
+  },
+  {
+   "user": 1,
+   "frame_edge": 1771693,
+   "next_L0_start": null,
+   "edges_before_next_L0": null
+  },
+  {
+   "user": 0,
+   "frame_edge": 2053804,
+   "next_L0_start": 2055700,
+   "edges_before_next_L0": 1896
+  },
+  {
+   "user": 2,
+   "frame_edge": 2081156,
+   "next_L0_start": null,
+   "edges_before_next_L0": null
+  },
+  {
+   "user": 0,
+   "frame_edge": 2347243,
+   "next_L0_start": 2349139,
+   "edges_before_next_L0": 1896
+  },
+  {
+   "user": 3,
+   "frame_edge": 2390619,
+   "next_L0_start": null,
+   "edges_before_next_L0": null
+  },
+  {
+   "user": 0,
+   "frame_edge": 2640682,
+   "next_L0_start": 2642578,
+   "edges_before_next_L0": 1896
+  },
+  {
+   "user": 0,
+   "frame_edge": 2934121,
+   "next_L0_start": null,
+   "edges_before_next_L0": null
+  }
+ ],
+ "face_fill_begin_frame_edges": [
+  5,
+  293444,
+  586883,
+  880322,
+  1173761,
+  1467200,
+  1760639,
+  2054078,
+  2347517,
+  2640956,
+  2934395
+ ],
+ "kv_done": "1",
+ "d2d_link": {
+  "present": true,
+  "ok": true,
+  "why": [],
+  "c_sent": 13714,
+  "k_sent": 12707,
+  "c_got": 12707,
+  "k_got": 13714,
+  "c_chk": 12707,
+  "k_chk": 13343,
+  "c_bad": 0,
+  "k_bad": 0,
+  "c_inflight": 0,
+  "k_inflight": 0,
+  "k_status": 371,
+  "epb": 11,
+  "frames_per_token": {
+   "C": 1371,
+   "K": 1263
+  },
+  "txdp_c": "15011213",
+  "txdp_k": "039ea5b0",
+  "kv_minus_compute_master_cal_start": [
+   [
+    -8,
+    12
+   ]
+  ],
+  "master_faults": [],
+  "first_mismatch": []
+ },
+ "rec": {
+  "overrides_or_findings": [
+   "CONTROL: bound epoch path = 11 edges = KV relay 5 + package 1 + QC relay 5 (declared package 3)",
+   "extra plusarg: +T11=/srv/opentallas-scratch2/claude/KV-PAIR/wt/results/rtl/kv_pair_pkgcand_1206/ofs_8/target11.hex +EPB=11"
+  ],
+  "user0_served": 360,
+  "user0_ops": 360,
+  "filler_served": {
+   "1": [
+    0,
+    72
+   ],
+   "2": [
+    0,
+    72
+   ],
+   "3": [
+    0,
+    72
+   ]
+  },
+  "first_faults": [],
+  "verdict": "INVALID-OVERRIDE",
+  "bench_verdict": "PASS",
+  "scope": "user 0 control plane only; fillers are reported, not part of this verdict",
+  "checker_offsets": {
+   "L0": {
+    "q": 560,
+    "kvw": 637,
+    "vis": 2768,
+    "cpl": 2770,
+    "cs": -1638
+   },
+   "L": {
+    "q": 560,
+    "kvw": 637,
+    "vis": 2768,
+    "cpl": 2770,
+    "cs": -11
+   }
+  },
+  "vis_cpl_shift_from_record_result_visible": 28,
+  "self_calibrated_offsets": {
+   "L0": {
+    "q": 560,
+    "kvw": 637,
+    "vis": 2768,
+    "cpl": 2770,
+    "cs": -1638
+   },
+   "L": {
+    "q": 560,
+    "kvw": 637,
+    "vis": 2768,
+    "cpl": 2770,
+    "cs": -11
+   }
+  },
+  "control": null
+ }
+}
