@@ -2345,7 +2345,7 @@ class Binder:
             # R8 see the real delay; lane_pad() subtracts them so the receiver delay is never added twice.
             cl = getattr(self, "clock_landings", None)
             landing = sum(int(r["added_cycles"]) for r in cl.rows if r["lane"] == ln["id"]) if cl else 0
-            if int(L.get("clock_landing", 0)) != landing:
+            if int(L.get("clock_landing", 0)) != landing and not self.lane_tolerates(ln["id"], landing - int(L.get("clock_landing", 0))):
                 self.errors.append(f"LANE_LANDING_LATENCY {ln['id']}: latency table clock_landing "
                                    f"{L.get('clock_landing', 0)} != bound landing hardware cycles {landing}"
                                    + ("" if cl else " (no clock_landing_table bound)"))

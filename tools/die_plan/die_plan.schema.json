@@ -11673,6 +11673,53 @@
        },
        "param": {
         "type": "string"
+       },
+       "tol": {
+        "anyOf": [
+         {
+          "type": "integer",
+          "minimum": 0
+         },
+         {
+          "const": "any"
+         }
+        ]
+       }
+      }
+     }
+    },
+    "elastic_receivers": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "port",
+       "tol"
+      ],
+      "additionalProperties": false,
+      "properties": {
+       "type": {
+        "type": "string"
+       },
+       "module": {
+        "type": "string"
+       },
+       "port": {
+        "type": "string"
+       },
+       "tol": {
+        "anyOf": [
+         {
+          "type": "integer",
+          "minimum": 0
+         },
+         {
+          "const": "any"
+         }
+        ]
+       },
+       "note": {
+        "type": "string"
        }
       }
      }

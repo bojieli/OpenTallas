@@ -158,3 +158,30 @@ def test_align_group_ignores_elastic_lane():
     assert any(e.startswith("ALIGN_GROUP") for e in errs)
     _, errs = AG.check(groups, m, elastic={"L_B0_A0_3"})
     assert errs == []
+
+
+# ---- schema: the plan may carry the fields ------------------------------------------------------------------------------
+def test_schema_accepts_tol_fields():
+    import schema
+    P = lane_plan(tol="any")
+    P["latency"]["elastic_receivers"] = [dict(type="R", port="i", tol=2, note="x")]
+    js = schema.SCHEMA if hasattr(schema, "SCHEMA") else None
+    lat = schema_latency()
+    import jsonschema
+    jsonschema.validate(P["latency"], lat)
+    for bad in (dict(tol=-1), dict(tol="many")):
+        Q = lane_plan(**bad)
+        try:
+            jsonschema.validate(Q["latency"], lat)
+        except jsonschema.ValidationError:
+            continue
+        raise AssertionError(bad)
+
+
+def schema_latency():
+    import schema
+    for name in dir(schema):
+        v = getattr(schema, name)
+        if isinstance(v, dict) and "properties" in v and "latency" in v["properties"]:
+            return v["properties"]["latency"]
+    raise AssertionError("plan schema dict not found")

@@ -1607,7 +1607,14 @@ SCHEMA = {
                                "natural": {"type": "integer"}, "pad": {"type": "integer", "minimum": 0},
                                "clock_landing": {"type": "integer", "minimum": 0},   # landed +3k (schema.lane_latency)
                                "beats": {"type": "integer", "minimum": 2}, "word_cycles": {"type": "integer"},
-                               "param": {"type": "string"}}}},
+                               "param": {"type": "string"},
+                               # BIND-TOL: receiver tolerance, integer N (|delivered - cycles| <= N) or "any" (elastic); latency_tol.py
+                               "tol": {"anyOf": [{"type": "integer", "minimum": 0}, {"const": "any"}]}}}},
+            # BIND-TOL: tolerance by receiver class, resolved to lanes by sink (latency_tol.py); bad rules fail closed in the bind
+            "elastic_receivers": {"type": "array", "items": {
+                "type": "object", "required": ["port", "tol"], "additionalProperties": False, "properties": {
+                    "type": {"type": "string"}, "module": {"type": "string"}, "port": {"type": "string"},
+                    "tol": {"anyOf": [{"type": "integer", "minimum": 0}, {"const": "any"}]}, "note": {"type": "string"}}}},
             # S81-COLGEN-3 11-17: acknowledgement that the token sim / compiler consumed the internal pipe cycles declared in
             # bind_core_input_pipe.json (relay_depth stages); digest = lane_asbuilt_latency.internal_pipe_digest of that record
             # KV-INT-R2 11-26: extra cycles the PC read-landing consumer (kv_static_programme profile landing_uncertainty) waits after
