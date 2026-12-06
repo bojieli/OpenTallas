@@ -1,0 +1,20 @@
+{
+  "source": "regional detail route + OpenRCX SPEF",
+  "clock_period_ps": 833.0,
+  "odb_sha256": "96f0b33e5de0652ac4c284fa24d7b5a622ee05f337594cea56d1bb7a80f91c39",
+  "spef_sha256": "2c063bf525a5fc08c2488ec4d3f7d87419780cfcd8f16592dace6667c6b7b2b3",
+  "def_sha256": "07bcf0c513025d9fb6ead3dfe097b15c7407de09a5d1d5fa1babaf70b7998757",
+  "region": "sl_E0_su_l1",
+  "corners": {
+    "TT": {
+      "reference_ps": 496.468872,
+      "rows": 77,
+      "edges_sha256": "1703f4028ea134cbc015b639878b11ae437c69e9fc68f822ceae2419fad1aaf5"
+    },
+    "FF": {
+      "reference_ps": 425.840973,
+      "rows": 77,
+      "edges_sha256": "07cda6ed9609795e6c8b5ff463e2db61eb00047a35203dc48836b496c5f589b9"
+    }
+  }
+}

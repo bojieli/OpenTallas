@@ -1,0 +1,11 @@
+{
+  "source": "same placed M6 clock tree without the measured losing bypass",
+  "pads": {
+    "clk_t45": 4,
+    "clk_t42": 2,
+    "clk_t51": 1,
+    "clk_t52": 1
+  },
+  "slew_repeater": "BUFx24 on rn120_0 to b120/A above lane 7",
+  "physical_pin_and_station_odb_changes": false
+}
