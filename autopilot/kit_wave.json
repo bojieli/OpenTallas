@@ -6937,7 +6937,10 @@
     "kv3_sys_c": "owner=KV-INT-R3 eta=2026-11-30 09:00 | SYSC-SEATKEY measured: gen_lint seat_miss FAIL, 8 UNKNOWN u_d2d_kv.u_core.u_reset_regions.rst_n[4]__rs* keys (REVIEW-NOW-KV relaunch 18:20); fix in the 11-30 09:00 compose. + owner=KV-INT-R3 eta=2026-11-29 23:30 | BINDFIX: core8n binds are dd297-stamped; kits on rt 128c397 die at gen (relay_depth.bound_file, KV-STREET 20:43); released when rt/current carries 87c3b4b35ed or the rt/current rebind is adopted"
    },
    "launch_plan_review_required_prev_kvintr3_1129": true,
-   "tools_sha_sealed": "0c51180c2cb9"
+   "tools_sha_sealed": "0c51180c2cb9",
+   "bind_probe_avoid_hosts": [
+    "epyc13"
+   ]
   },
   "s81": {
    "enabled": true,
