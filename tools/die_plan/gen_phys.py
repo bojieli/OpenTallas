@@ -4702,7 +4702,8 @@ def die_sta_sdc_lines(P, tn, side):
     for bus, bits in dd[side].items():
         for bit, (k, dem) in bits.items():
             if k and float(dem) > 0:
-                g.setdefault(round(base(bus) - float(dem), 4), []).append(f"{bus}[{int(bit)}]")
+                g.setdefault(round(base(bus) - float(dem), 4), []).append(
+                    bus if int(bit) < 0 else f"{bus}[{int(bit)}]")     # bit -1 = a scalar port (reset wavefront)
     hd = P.clock["hold_demand"]
     out = [f"# HOLD-DEMAND die_sta ({side}): per-bit FF hold demand of the shared die gate (gate json "
            f"{hd['gate_json_sha256'][:12]}, tool {hd['tool_sha256'][:12]}), type-hardened; tightens the bus-level -min"]
