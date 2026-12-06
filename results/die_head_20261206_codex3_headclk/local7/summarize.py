@@ -1,8 +1,18 @@
 """Summarize sensitivity of measured local tap offsets to entry slew."""
+import hashlib
 import json
+import subprocess
 import math
 from pathlib import Path
 from statistics import median
+
+subprocess.run(['sha256sum', '--quiet', '-c', 'local_extracted.sha256'], check=True)
+spef_sha256 = {}
+for corner in ('TT', 'FF'):
+    for slew in (30, 120, 300):
+        path = Path(f'combo_{corner}-{slew}.spef')
+        with path.open('rb') as stream:
+            spef_sha256[path.name] = hashlib.file_digest(stream, 'sha256').hexdigest()
 
 ranges = {}
 for corner in ('TT', 'FF'):
@@ -42,6 +52,9 @@ for corner in ('TT', 'FF'):
             'max_offset_change_ps_from_120_ps_slew': drift,
         }
 result = {'scope': 'local extracted R/H clock fixture rooted at ck_b284',
-          'entry_slew_ps': [30, 120, 300], 'corners': ranges}
-Path('local_summary.json').write_text(json.dumps(result, indent=2) + '\n')
+          'entry_slew_ps': [30, 120, 300], 'corners': ranges,
+          'spef_sha256': spef_sha256}
+pending = Path('local_summary.json.pending')
+pending.write_text(json.dumps(result, indent=2) + '\n')
+pending.replace('local_summary.json')
 print(json.dumps(result))

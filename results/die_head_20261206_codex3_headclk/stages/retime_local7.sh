@@ -18,6 +18,16 @@ record = json.loads((route / 'obstruction_coverage.json').read_text())
 with (route / 'combo_drt.odb').open('rb') as stream:
     if record['routed_odb_sha256'] != hashlib.file_digest(stream, 'sha256').hexdigest():
         raise ValueError('Obstruction coverage and routed-clock ODB differ')
+
+summary = json.loads((route / 'local_summary.json').read_text())
+expected_spef = {f'combo_{corner}-{slew}.spef'
+                 for corner in ('TT', 'FF') for slew in (30, 120, 300)}
+if set(summary['spef_sha256']) != expected_spef:
+    raise ValueError('Clock receipt does not cover every corner and slew SPEF')
+for name, expected in summary['spef_sha256'].items():
+    with (route / name).open('rb') as stream:
+        if hashlib.file_digest(stream, 'sha256').hexdigest() != expected:
+            raise ValueError(f'Clock SPEF digest mismatch: {name}')
 PY
 for slew in 30 120 300; do
   C=$bound/slew$slew
