@@ -100,12 +100,15 @@ def lane_dir_names(base):
     return sorted(out)
 
 
+import generated_tables as _GT
+
+
 def lane_root_paths(coord, out, canon, now=None, max_age_h=24.0):
     now = now or time.time()
     for sub in ("lanes/handoff", "lanes/posts"):
         for f in glob.glob(os.path.join(coord, sub, "*")):
             base = os.path.basename(f)
-            if not os.path.isfile(f):
+            if not os.path.isfile(f) or _GT.is_generated(os.path.join(sub, base)):     # OWNER 12-05
                 continue
             try:
                 if now - os.stat(f).st_mtime > max_age_h * 3600:

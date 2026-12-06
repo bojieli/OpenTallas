@@ -84,6 +84,7 @@ def classify(d, index, refs, now):
 
 REF_RX = re.compile(r"kw[0-9]+-wave-[0-9a-z]+/runs/[A-Za-z0-9_./-]+")
 ITEM_PREFIX_RX = re.compile(r"^(.*/items/[^/]+|.*/private/[^/]+/[^/]+)")
+import generated_tables as _GT      # OWNER 12-05: generated audit / census / listing tables never protect
 CENSUS_RX = re.compile(r"(TYPE-STATUS|OWNERS|SIGN-RATE|COUNT-|PLACE-CAUSES|CLASSES|CENSUS|CLOSED|closed-list|STATUS\.tsv|\.tsv$)", re.I)
 MAX_PATHS_PER_FILE = 200
 
@@ -96,7 +97,7 @@ def emit_refs(hc, now=None, hours=24):
     pats = ["lanes/posts/*", "lanes/handoff/*", "autopilot/private_specs/*", "autopilot/private_specs/*/*"]
     for pat in pats:
         for f in glob.glob(os.path.join(hc, pat)):
-            if not os.path.isfile(f) or CENSUS_RX.search(os.path.basename(f)):
+            if not os.path.isfile(f) or CENSUS_RX.search(os.path.basename(f)) or _GT.is_generated(os.path.relpath(f, hc)):
                 continue
             try:
                 if now - os.stat(f).st_mtime > hours * 3600:
