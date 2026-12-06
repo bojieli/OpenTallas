@@ -72245,3 +72245,5 @@ FAILED [AUTOPILOT c1b0ae617593] 2026-12-05 17:32:45 PST AUTOPILOT -> KIT-WAVE-12
   [redirect] FP-CONVERGE-QC -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-05 17:40 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: QC work GRT owner QC-ALLFIX (69 min since queued, intel2). 
 - 2026-12-05 17:40 PST [CODEX-R] arm3 DRT iteration 5 at 100%, 37 in-progress markers; arm2i DRT complete, exporting/extracting. Seed router DRC 0, fresh seed standalone 1656.
+- 2026-12-05 17:40 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> S81-ROWS-R2-LEAF, LEAF-VP2; cc FP-CONVERGE-S81] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): S81 ot_s81sl_leaf__t35 PLACE-GP 85h05m epyc13:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/866fe34574/private/S81-ROWS-R2-LEAF/ot_s81sl_leaf__t35_1202070518/gen/ot_s81sl_leaf__t35/vis_review/place-gp-1202-0400PST
+  [redirect] S81-ROWS-R2-LEAF -> LEAF-VP2 (stood down; chain S81-ROWS-R2-LEAF > LEAF-VP2)
