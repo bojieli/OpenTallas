@@ -6,7 +6,7 @@ phy_serdes_b and phy_ucie_kv: their PHY views carry VDD/VSS only on M4 under bla
 reports them UNPOWERED.  With a domain over the PHY body the kit gets the ot_phy_pg_K region grid + ot_phy_pg_K_macro grid
 (gen_phys, PHY PG hook) and pg_precheck judges the macro on that grid.
 
-The row adds ONLY (1) die.pg.domains: one domain per placed PHY macro (rect = the macro body in die coordinates, bumps = the same rect,
+The row adds ONLY (1) die.pg.domains: one domain per placed PHY macro (rect = its die.io window, i.e. the PHY body (ucie) or partition (serdes), bumps = the same rect,
 45 um power_ground rows, M8/M9 VDDPHY/VSS die grid as the KV domains) and (2) phy_pg_macros = [macro inst] on the four types.  Nothing
 else of the plan is touched.  A plan that already has die.pg.domains is refused (the row is not an overlay).
 
@@ -34,12 +34,15 @@ def phy_macro(ptype):
     return c[0]
 
 
-def apply(plan, types=TYPES):
+def apply(plan, types=TYPES, windows=None):
     die_pg = plan["die"].setdefault("pg", {})
     if die_pg.get("domains"):
         raise SystemExit("QC-PHY-PG: die.pg.domains already present; this row only adds the first domains")
     import schema as S
     P = S.Plan(plan, Path("."))
+    win = {}
+    for w in (plan["die"].get("io") or windows or []):          # die.io, else the plan dir's die_io.json sidecar (G0 reads it the same way)
+        win.setdefault(w.get("part"), []).append(w)
     doms, done = [], {}
     for tn in types:
         t = plan["partition_types"][tn]
@@ -50,9 +53,10 @@ def apply(plan, types=TYPES):
         if not insts:
             raise SystemExit(f"QC-PHY-PG: type {tn} has no placed partition")
         for n in insts:
-            a, b = P.to_die(n, (x0, y0)), P.to_die(n, (x0 + w, y0 + h))
-            r = [round(min(a[0], b[0]), 4), round(min(a[1], b[1]), 4), round(max(a[0], b[0]), 4), round(max(a[1], b[1]), 4)]
-            doms.append(dict(name=f"phy_{n}", nets=["VDDPHY", "VSS"], io=[], rect_um=r, phy_macro_um=list(r),
+            if len(win.get(n, [])) != 1:
+                raise SystemExit(f"QC-PHY-PG: partition {n} needs exactly one die.io window (found {len(win.get(n, []))})")
+            r = [float(v) for v in win[n][0]["rect_um"]]          # the window is the PHY body (ucie) or its partition (serdes): the domain covers it
+            doms.append(dict(name=f"phy_{n}", nets=["VDDPHY", "VSS"], io=[win[n][0]["name"]], rect_um=r,
                              bumps=dict(pitch_um=45.0, rect_um=list(r), use="power_ground", note=NOTE), grid=[dict(g) for g in GRID], note=NOTE))
         t["phy_pg_macros"] = [mac["inst"]]
         done[tn] = dict(macro=mac["inst"], module=mac["module"], partitions=insts)
@@ -65,7 +69,8 @@ def main(argv):
     types = tuple(argv[4].split(",")) if len(argv) > 4 and argv[3] == "--types" else TYPES
     raw = Path(src).read_bytes()
     plan = json.loads(raw)
-    done, doms = apply(plan, types)
+    side = Path(src).resolve().parent / "die_io.json"
+    done, doms = apply(plan, types, json.loads(side.read_text()) if side.is_file() else None)
     with open(dst, "w") as f:
         json.dump(plan, f, indent=1, ensure_ascii=False)
         f.write("\n")

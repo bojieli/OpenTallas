@@ -51,10 +51,14 @@ def test_domain_geometry_and_only_two_plan_paths_change(monkeypatch):
     monkeypatch.setattr(S, "Plan", FakePlan)
     p = plan()
     base = copy.deepcopy(p)
-    done, doms = R.apply(p)
+    wins = [dict(name=f"io_{n}", part=n, rect_um=[0, 0, 1, 1 + i]) for i, n in enumerate("abcde")]
+    with pytest.raises(SystemExit, match="exactly one die.io window"):
+        R.apply(copy.deepcopy(p), windows=wins[:3])
+    done, doms = R.apply(p, windows=wins)
     assert len(doms) == 5 and set(done) == set(R.TYPES)
     by = {d["name"]: d for d in doms}
-    assert by["phy_a"]["rect_um"] == [10, 24, 110, 220] and by["phy_a"]["bumps"]["rect_um"] == by["phy_a"]["rect_um"]
+    assert by["phy_a"]["rect_um"] == [0, 0, 1, 1] and by["phy_a"]["io"] == ["io_a"]
+    assert by["phy_a"]["bumps"]["rect_um"] == by["phy_a"]["rect_um"]
     assert by["phy_a"]["nets"] == ["VDDPHY", "VSS"] and [g["layer"] for g in by["phy_a"]["grid"]] == ["M8", "M9"]
     # diff of the plan: only die.pg.domains and partition_types.<t>.phy_pg_macros
     p["die"]["pg"].pop("domains")

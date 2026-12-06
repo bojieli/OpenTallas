@@ -349,7 +349,9 @@ def judge_plan(plan_path, root=None, types=None):
         except Exception:
             stripes, core_ll = {}, (0.0, 0.0)
         for inst, mod, lef, _lib, x, y, orient in macros:
-            if inst in phy:
+            if inst in phy:                        # on its VDDPHY region grid (gen_phys PHY PG hook): powered by the region, not the tile grid
+                rec['macros'].append(dict(inst=inst, master=mod, orient=orient, verdict='POWERED', pins_missing=[],
+                                          why=['PHY supply-region domain (die.pg.domains)']))
                 continue
             f = None
             try:                                   # the kit takes the gen-time LEF correction (lef_overrides/), so judge that view
