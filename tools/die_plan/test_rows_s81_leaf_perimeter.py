@@ -25,6 +25,13 @@ def test_grows_all_sides_and_emits_stations(monkeypatch):
         "tap_offset": {"per_port_ps": {"leaf": {"clk_t0": 1}, "untouched": {"clk_t0": 2}}},
         "tap_window": {"per_port_ps": {"leaf": {"clk_t0": 25}}, "per_type_ps": {"leaf": 40}},
     }
+    raw["partition_types"]["leaf"]["clock"] = {
+        "reset_tree_anchor": {"relays": {"rst_rl_101": {"depth": 14, "xy": [48.0, 49.0]}}},
+    }
+    raw["partitions"] = [
+        {"name": "a", "type": "leaf", "origin_um": [1500, 1600], "orient": "MY"},
+        {"name": "b", "type": "leaf", "origin_um": [200, 200], "orient": "R0"},
+    ]
     before = copy.deepcopy(raw)
 
     def pins(model, name):
@@ -44,6 +51,11 @@ def test_grows_all_sides_and_emits_stations(monkeypatch):
     assert row.ft_band.usable_sides(leaf, row.WIDTH_UM) == "WSEN"
     assert all(growth > 0 for growth in report["leaf"]["growth_um"].values())
     assert "ft_band" not in leaf
+    assert leaf["reset"]["wavefront_min_depth"] == 15
+    assert report["leaf"]["reset_min_depth"] == 15
+    dw = leaf["outline_um"][0] - before["partition_types"]["leaf"]["outline_um"][0]
+    assert new["partitions"][0]["origin_um"] == [round(1500 - dw, 4), 1600]
+    assert new["partitions"][1] == before["partitions"][1]
     assert new["clock"]["tap_offset"]["per_port_ps"] == {"untouched": {"clk_t0": 2}}
     assert new["clock"]["tap_window"]["per_port_ps"] == {}
     assert new["clock"]["tap_window"]["per_type_ps"] == {"leaf": 40}

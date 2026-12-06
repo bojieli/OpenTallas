@@ -49,6 +49,27 @@ def apply(raw, types, width=WIDTH_UM, path=None):
         leaf["ft_band"]["allow_long_hops"] = True
         report[name] = {"before_um": before, "outline_um": leaf["outline_um"], "growth_um": growth}
         if any(growth.values()):
+            # Mirrored instances measure local face windows from their far edge.
+            # Move the lower-left origin by the matching outline delta so their
+            # existing parent pin windows retain the same tangential coordinates.
+            dw, dh = (new - old for new, old in zip(leaf["outline_um"], before))
+            for part in candidate.get("partitions", ()):
+                if part["type"] != name:
+                    continue
+                orient = part.get("orient", "R0")
+                x, y = part["origin_um"]
+                part["origin_um"] = [
+                    round(x - (dw if orient in ("MY", "R180") else 0), 4),
+                    round(y - (dh if orient in ("MX", "R180") else 0), 4),
+                ]
+            anchored = ((leaf.get("clock") or {}).get("reset_tree_anchor") or {}).get("relays") or {}
+            if anchored:
+                # START and local-reset copies use plain relays, one stage
+                # before the terminal reset cohort.
+                reset = leaf.setdefault("reset", {})
+                minimum = max(item["depth"] for item in anchored.values()) + 1
+                reset["wavefront_min_depth"] = max(reset.get("wavefront_min_depth", 0), minimum)
+                report[name]["reset_min_depth"] = reset["wavefront_min_depth"]
             for key in ("tap_offset", "tap_window"):
                 per_port = ((candidate.get("clock") or {}).get(key) or {}).get("per_port_ps") or {}
                 if name in per_port:
