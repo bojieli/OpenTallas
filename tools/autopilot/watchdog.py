@@ -507,12 +507,19 @@ def relaunch_script(v, unit, containers, tag):
     return ' '.join(shlex.quote(x) for x in a)
 
 
+STOP_WHY = []           # the rule text of the stop being built (set by the caller); [] = unnamed
+
+
 def stop_script(unit, containers):
     s = []
     if unit:
         # FLOW-OPS-1000: every stop names its sender in the target host's journal and ~/.local/state/ot-run/stops.log
         s.append('mkdir -p ~/.local/state/ot-run; echo "$(date +%%FT%%T) %s sender=%s" >> ~/.local/state/ot-run/stops.log; '
                  'logger -t ot-stop "%s stopped by %s" 2>/dev/null' % (shlex.quote(unit), SENDER, shlex.quote(unit), SENDER))
+        s.append('echo %s >> ~/.local/state/ot-kill-ledger.jsonl' % shlex.quote(json.dumps(
+            {"t": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "ts": round(time.time(), 1), "unit": unit, "target": "", "tool": "watchdog.py stop_script",
+             "who": SENDER, "why": STOP_WHY[0] if STOP_WHY else "hung / no-progress stop (see WATCHDOG.log)", "cls": "hang", "caller": "hub " + SENDER},
+            sort_keys=True)))                         # FLOW-RESUME 12-06 kill ledger (ot_kill_ledger.py format)
         s.append('systemctl --user stop %s' % shlex.quote(unit))
     for c in containers:
         s.append('docker stop -t 30 %s >/dev/null 2>&1' % shlex.quote(c))
@@ -682,6 +689,7 @@ def main(argv=None):
             out.append('         REPORT instead: relaunch command could not be reconstructed (no root argv/cwd/mem); not stopped')
             n['ACT'] -= 1; n['REPORT'] += 1
             continue
+        STOP_WHY[:] = [('%s: %s' % (verdict, reason))[:200]]     # kill ledger: the rule of this stop
         out.append('         stop: %s' % stop_script(unit, conts)[:200])
         if rl:
             out.append('         relaunch: %s' % rl[:300])

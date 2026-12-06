@@ -14,7 +14,7 @@ classify(text, rc=None, stage=None) -> Verdict
              unknown nothing matched
     cls      the class name (CLASSES below)
     fix      what the controller does before it resumes: retry | grow-mem | heal-tools | restore-input | invalidate-cache | rebind |
-             fix-env | fix-flow | rerun-signoff | wait-disk | writable-copy | none
+             fix-env | fix-flow | rerun-signoff | wait-disk | writable-copy | read-kill-ledger | none
     auto     True when the controller may resume by itself (bounded): the fix is mechanical and needs no person
     resume   True when the attempt may continue from its last good stage database (tool / infra origin); False for design / cancel / unknown
     line     the decisive log line
@@ -33,6 +33,10 @@ T, I, D, C = "tool", "infra", "design", "cancel"
 # (tier, class, origin, fix, auto, regex)
 RULES = (
     # ---- tier 1: specific tool / infra signatures
+    # FLOW-RESUME 12-06 kill ledger (tools/fleet/ot_kill_ledger.py): the stopper said why.  M: of 494 SIGTERM deaths 11-20..12-06 only 10 were memory /
+    # drain; the attributable rest were deliberate (ot-run --cancel 119, noprog 18, hub watchdog 10), so an UNNAMED SIGTERM is never resumed automatically
+    (1, "killed-design", C, "none", False, r"OT-KILL unit \S+ stopped by [^\n]*class (?:design|hang|manual|retire)\)|\"cls\": \"(?:design|hang|manual|retire)\"[^\n]*\"tool\""),
+    (1, "killed-infra", I, "retry", True, r"OT-KILL unit \S+ stopped by [^\n]*class (?:infra|oom|drain)\)|\"cls\": \"(?:infra|oom|drain)\"[^\n]*\"tool\""),
     (1, "cached-fail", T, "invalidate-cache", True,
      r"OT-ACTION (?:HIT|TOOLFAIL-ENTRY)[^\n]*(?:\n(?!OT-ACTION)[^\n]*){0,400}?(?:Traceback \(most recent call last\)|ModuleNotFoundError|ImportError|No such file or directory)"
      r"|(?:Traceback \(most recent call last\)|ModuleNotFoundError|ImportError)[^\n]*(?:\n[^\n]*){0,400}?\nOT-ACTION HIT\b|CACHED-TOOL-FAILURE"),
@@ -86,7 +90,7 @@ RULES = (
     (3, "mem-kill", I, "grow-mem", True,
      r"\] Error 247\b|\brc[ =]+137\b|\bexit(?: code)?[ =]+137\b|make exit 137|signal 9\b|SIGKILL|^Killed\b|\bKilled\s+(?:python|openroad|yosys|make)|bad_alloc|[Oo]ut of memory"
      r"|OOMKilled|EARLYOOM|earlyoom|LEC_OOM|oom-kill"),
-    (3, "stopped", I, "retry", True,
+    (3, "stopped", I, "read-kill-ledger", False,
      r"\] Error 241\b|stopped by signal 15|signal 15:|SystemExit: 143|make exit 143|\brc[ =]+143\b|terminated by signal 15|stopped from outside|host reboot"),
     # ---- tier 4: generic tool errors
     (4, "drt-nopath", T, "fix-flow", False, r"DRT-0255|DRT-1231"),
@@ -102,7 +106,7 @@ CLASSES = tuple(r[1] for r in RULES) + ("rc-kill", "rc-term", "rc-ssh", "rc-notr
 _RX = tuple((t, c, o, f, a, re.compile(rx, re.M)) for t, c, o, f, a, rx in RULES)
 # exit codes alone (tier 6): only what the code itself proves
 RC_ONLY = {137: ("rc-kill", I, "grow-mem", True), -9: ("rc-kill", I, "grow-mem", True), 247: ("rc-kill", I, "grow-mem", True),
-           143: ("rc-term", I, "retry", True), -15: ("rc-term", I, "retry", True), 241: ("rc-term", I, "retry", True),
+           143: ("rc-term", I, "read-kill-ledger", False), -15: ("rc-term", I, "read-kill-ledger", False), 241: ("rc-term", I, "read-kill-ledger", False),
            255: ("rc-ssh", I, "retry", True), 141: ("rc-ssh", I, "retry", True), 78: ("rc-notrun", I, "retry", True), 75: ("rc-notrun", I, "retry", True),
            139: ("rc-segv", T, "retry", True), 127: ("rc-setup", T, "fix-flow", False), 126: ("rc-setup", T, "fix-flow", False)}
 ADMISSION_NOISE = re.compile(r"^(?:ot-run: (?:waiting|queued|RAN on|admitted)|ot-heavy: (?:admitted|waiting))[^\n]*\n?", re.M)

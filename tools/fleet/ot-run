@@ -2229,6 +2229,11 @@ def sender(pid):
     return f"pid {pid} ({' '.join(proc_args(pid))[:300] or 'exited'}{par})"
 
 
+# FLOW-RESUME 12-06: a remote command that ends on SIGTERM / SIGKILL (143 / 137) sends the host's newest kill-ledger lines back; the client prints the
+# one of ITS unit (who, why, when), so the DIED post and the classifier see the stopper instead of "cancelled or unit stopped"
+KILL_LEDGER_TAIL_SH = ('if [ $rc = 143 ] || [ $rc = 137 ]; then sleep 1; tail -n 12 ~/.local/state/ot-kill-ledger.jsonl 2>/dev/null | sed "s/^/OT-KILL-LEDGER /" >&2; fi;')
+
+
 def log_signal(line):
     try:
         os.makedirs(os.path.dirname(SIGNAL_LOG), exist_ok=True)
@@ -2732,7 +2737,19 @@ def _safe_alive(alive, p):
         return False
 
 
+def kill_ledger(**kw):
+    """FLOW-RESUME 12-06: one who / why / when line per stop (tools/fleet/ot_kill_ledger.py beside this file; an installed copy without it: nothing)"""
+    try:
+        sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+        import ot_kill_ledger as _KL
+        return _KL.record(**kw)
+    except Exception:                           # noqa: BLE001 - a ledger problem never blocks a cancel
+        return None
+
+
 def cancel(sub, all_dirs, reason="manual"):
+    kill_ledger(why=("ot-run --cancel reason=" + str(reason)) if reason else None, target=sub, unit=sub if str(sub).startswith("oth-") else "",
+                tool="ot-run --cancel", cls=reason if reason in ("design", "infra", "hang", "manual") else None, echo=False)
     cl = clients()
     hit = {p: v for p, v in cl.items() if client_matches(sub, p, v[0], v[1])}
     if not hit and re.fullmatch(r"oth-[A-Za-z0-9_-]+", sub):      # OTRUN-ORPHAN 11-23: an admitted unit -> the client whose status record names it
@@ -3203,7 +3220,7 @@ def run(host, mem, cmd, d=None, max_wait=None, env="", quiet=False, quiet_notrun
     workdir_guard = (f"test -d {shlex.quote(d)} || {{ echo OT_RUN_NOCD {tag} >&2; exit 96; }}; " if d else "")
     remote = scratch_env(host) + workdir_guard + scratch_place_sh(d, cmd, tag=tag, host=host) \
         + (f"cd {shlex.quote(d)} || {{ echo OT_RUN_NOCD {tag} >&2; exit 96; }}; " if d else "") \
-        + ((EVENT and EVM.rt_pin_sh(tag, EVENT[0])) or rt_pin_sh(tag)) + inner + f'; rc=$?; echo "OT_RUN_EXIT {tag} $rc" >&2; exit $rc'
+        + ((EVENT and EVM.rt_pin_sh(tag, EVENT[0])) or rt_pin_sh(tag)) + inner + f'; rc=$?; {KILL_LEDGER_TAIL_SH} echo "OT_RUN_EXIT {tag} $rc" >&2; exit $rc'
     p = subprocess.Popen(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "-o", "ServerAliveInterval=30", "-o", "ServerAliveCountMax=6", host, remote], stderr=subprocess.PIPE)
     state = dict(started=False, rc=None, nocd=False, unit="?", refused=None, connfail=False)
     LAST_RUN["connfail"] = False
@@ -3248,6 +3265,16 @@ def run(host, mem, cmd, d=None, max_wait=None, env="", quiet=False, quiet_notrun
     w.start()
     for raw in p.stderr:
         ln = raw.decode(errors="replace")
+        if ln.startswith("OT-KILL-LEDGER "):               # the host's newest stop records, sent only when the command ended on a signal
+            try:
+                _k = json.loads(ln[len("OT-KILL-LEDGER "):])
+            except ValueError:
+                _k = {}
+            if _k.get("unit") and _k.get("unit") == state["unit"]:
+                say(f"ot-run: OT-KILL unit {state['unit']} stopped by {_k.get('who')} ({_k.get('tool')}, class {_k.get('cls')}): {_k.get('why')} "
+                    f"at {_k.get('t')}; caller {str(_k.get('caller'))[:160]}")
+                state["killed_by"] = _k
+            continue
         if tag in ln and "OT_RUN_EXIT" in ln:
             try:
                 state["rc"] = int(ln.split()[-1])

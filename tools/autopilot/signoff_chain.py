@@ -494,7 +494,11 @@ def merged_drc_rerun(kit, mem, run=subprocess.call):
     if d.exists():
         os.replace(d, kit / ("merged_gds_drc.prev_" + str(time.time_ns())))
     rc = run([sys.executable, "-I", str(tool), "kit", "--kit", str(kit), "--image", kit_image(kit), "--mem-gb", str(mem)])
-    print(f"MERGED_GDS_DRC rc {rc} ({d / 'verdict.json'}: {load(d / 'verdict.json').get('verdict') or 'no verdict'}; signoff-only resume)", flush=True)
+    v = load(d / "verdict.json")
+    shown = v.get("verdict") or "no verdict"
+    if shown not in ("PASS", "FAIL"):          # an ERROR is an input / tool problem (e.g. a core GDS that is not reachable): stage 3 did NOT RUN
+        shown = f"NOT RUN (stage 3 pending: {'; '.join(map(str, v.get('problems') or [])) or shown}"[:300] + ")"
+    print(f"MERGED_GDS_DRC rc {rc} ({d / 'verdict.json'}: {shown}; signoff-only resume)", flush=True)
     return rc
 
 

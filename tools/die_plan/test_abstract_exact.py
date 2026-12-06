@@ -160,13 +160,30 @@ def test_merged_gds_gate_required_only_for_exact_views(tmp_path):
     assert kp["required"] and kp["allow_empty"] == "core"             # no core.gds beside the view yet
 
 
-def test_signoff_merged_gds_guard_blocks_under_every_profile():
+def test_signoff_merged_gds_guard_blocks_under_every_profile(monkeypatch):
     import signoff
+    monkeypatch.delenv("OT_MERGED_DRC_BLOCKS_SIGNOFF", raising=False)
+    # a merged DRC that RAN and FAILED blocks under every profile
     rec = {"verdict": "SIGNED", "reasons": [], "local_verdict": "SIGNED",
-           "checks": {"merged_gds_drc": {"verdict": "NOT RUN"}}}
+           "checks": {"merged_gds_drc": {"verdict": "FAIL"}}}
     signoff.merged_gds_guard(rec)
     assert rec["verdict"] == "NOT SIGNED" and rec["local_verdict"] == "NOT SIGNED"
-    assert rec["reasons"][-1].startswith("merged_gds_drc: NOT RUN")
+    assert rec["reasons"][-1].startswith("merged_gds_drc: FAIL")
+    # STAGE-3 12-06: one that has NOT RUN (missing core GDS, no verdict) is pending stage 3 and does not change the stage 1 / 2 verdict
+    rec = {"verdict": "SIGNED", "reasons": ["merged_gds_drc: NOT RUN (old)"], "local_verdict": "SIGNED",
+           "checks": {"merged_gds_drc": {"verdict": "NOT RUN", "reason": "gated view(s) ['qfd_tile_nk_a0c.lef'] have no core GDS"}}}
+    signoff.merged_gds_guard(rec)
+    assert rec["verdict"] == "SIGNED" and rec["local_verdict"] == "SIGNED" and rec["reasons"] == []
+    assert rec["stage3_pending"] == ["merged_gds_drc"] and "stage 3, pending" in rec["advisories"][-1] and "no core GDS" in rec["advisories"][-1]
+    assert rec["checks"]["merged_gds_drc"]["verdict"] == "NOT RUN"            # the check itself still says NOT RUN: the counter's own rule reads it
+    bad = {"verdict": "NOT SIGNED", "reasons": ["setup_tt: FAIL WNS -100"], "checks": {"merged_gds_drc": {"verdict": "NOT RUN"}}}
+    assert signoff.merged_gds_guard(bad)["verdict"] == "NOT SIGNED" and bad["reasons"] == ["setup_tt: FAIL WNS -100"]   # never upgrades a failed record
+    only = {"verdict": "NOT SIGNED", "reasons": ["merged_gds_drc: NOT RUN"], "checks": {"merged_gds_drc": {"verdict": "NOT RUN"}}}   # legacy profile record
+    assert signoff.merged_gds_guard(only)["verdict"] == "SIGNED" and only["stage3_pending"] == ["merged_gds_drc"]
+    monkeypatch.setenv("OT_MERGED_DRC_BLOCKS_SIGNOFF", "1")
+    old = {"verdict": "SIGNED", "reasons": [], "checks": {"merged_gds_drc": {"verdict": "NOT RUN"}}}
+    assert signoff.merged_gds_guard(old)["verdict"] == "NOT SIGNED"
+    monkeypatch.delenv("OT_MERGED_DRC_BLOCKS_SIGNOFF")
     ok = {"verdict": "SIGNED", "reasons": [], "checks": {"merged_gds_drc": {"verdict": "PASS"}}}
     assert signoff.merged_gds_guard(ok)["verdict"] == "SIGNED"
     none = {"verdict": "SIGNED", "reasons": [], "checks": {}}

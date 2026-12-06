@@ -3529,6 +3529,21 @@ def merged_gds_guard(rec):
     c = (rec.get("checks") or {}).get("merged_gds_drc")
     if not c or c.get("verdict") == "PASS":
         return rec
+    if c.get("verdict") != "FAIL" and os.environ.get("OT_MERGED_DRC_BLOCKS_SIGNOFF") != "1":
+        # STAGE-3 12-06 (OWNER principles: stage 1 route + export, stage 2 timing, stage 3 merged DRC + equivalence; nothing later gates anything
+        # earlier.  COORD / FLOW-RESUME: QC cbf_q01 was NOT SIGNED only because the core GDS of qfd_tile_nk_a0c was not reachable, so the merged
+        # DRC could not run).  A merged DRC that has NOT RUN (no verdict, an ERROR / missing input, a stale binding) is a stage-3 item that is
+        # still open: it is recorded as pending and never changes the stage 1 / 2 sign-off verdict.  A merged DRC that RAN and found markers
+        # (FAIL) still blocks, as before.  The counter keeps its own rule (merged_drc_gate.mgd_needed: such a record counts as fully signed off
+        # only with a PASS row).  OT_MERGED_DRC_BLOCKS_SIGNOFF=1 restores the old stop.
+        had = [r for r in (rec.get("reasons") or []) if str(r).startswith("merged_gds_drc:")]
+        rec["reasons"] = [r for r in (rec.get("reasons") or []) if not str(r).startswith("merged_gds_drc:")]
+        if had and not rec["reasons"] and rec.get("verdict") == "NOT SIGNED":     # legacy profile: this open stage-3 item was the ONLY reason
+            rec["verdict"] = "SIGNED"
+        note = f"merged_gds_drc: NOT RUN (stage 3, pending: {str(c.get('reason') or 'no merged-GDS DRC verdict')[:240]})"
+        rec["stage3_pending"] = sorted(set(list(rec.get("stage3_pending") or []) + ["merged_gds_drc"]))
+        rec["advisories"] = [a for a in (rec.get("advisories") or []) if not str(a).startswith("merged_gds_drc:")] + [note]
+        return rec
     why = f"merged_gds_drc: {c.get('verdict')} (exact-abstract view bound; real-GDS DRC of the routed block)"
     rec["reasons"] = [r for r in (rec.get("reasons") or []) if not str(r).startswith("merged_gds_drc:")] + [why]
     rec["verdict"] = "NOT SIGNED"

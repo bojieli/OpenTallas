@@ -34,6 +34,12 @@ def test_infra():
     assert c("make: *** [Makefile:1: do-5_2_route] Error 247", 2) == ("infra", "mem-kill")
     assert c("", 137) == ("infra", "rc-kill")
     assert c("some unrelated text", 143) == ("infra", "rc-term")
+    assert not F.classify("some unrelated text", 143).auto                      # an unnamed SIGTERM: who sent it? (kill ledger)
+    assert not F.classify("make: *** [x] Error 241", 2).auto
+    v = F.classify("ot-run: OT-KILL unit oth-ubuntu-1-2 stopped by noprog_watchdog (ot-heavy-stop, class design): design: no-progress", 143)
+    assert (v.origin, v.cls, v.resume) == ("cancel", "killed-design", False)
+    v = F.classify("ot-run: OT-KILL unit oth-ubuntu-1-2 stopped by host_drain (ot-heavy-stop, class drain): disk floor", 143)
+    assert (v.origin, v.cls, v.auto) == ("infra", "killed-infra", True)
     assert c("ssh: connect to host epyc9 port 22: Connection timed out", 255) == ("infra", "ssh-drop")
     assert c("ot-run: NOT RUN: no host with --dir has 48 GB", 78) == ("infra", "admission")
     assert c("OSError: [Errno 28] No space left on device", 1) == ("infra", "disk-full")
@@ -94,7 +100,7 @@ def test_stage_of():
 
 
 def test_every_rule_names_a_known_origin_and_fix():
-    fixes = {"retry", "grow-mem", "heal-tools", "restore-input", "invalidate-cache", "rebind", "fix-env", "fix-flow", "rerun-signoff", "wait-disk", "writable-copy", "none"}
+    fixes = {"read-kill-ledger", "retry", "grow-mem", "heal-tools", "restore-input", "invalidate-cache", "rebind", "fix-env", "fix-flow", "rerun-signoff", "wait-disk", "writable-copy", "none"}
     tiers = [r[0] for r in F.RULES]
     assert tiers == sorted(tiers)
     for _t, cls, origin, fix, auto, _rx in F.RULES:

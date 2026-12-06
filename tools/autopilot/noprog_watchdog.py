@@ -1250,6 +1250,110 @@ def decide(rows, reported, now, act):
     return out
 
 
+FLOW_RESUME_LIVE = "flow_resume_live.json"
+FLOW_RESUME_ACTIONS = "flow_resume_actions.jsonl"
+FLOW_RESUME_WINDOW_S = 2 * 3600          # a kit that left the live set longer ago than this is not this pass's business
+
+
+def flow_resume_act_on():
+    """FLOW-RESUME 12-06: the dead-kit pass LAUNCHES only when a host opts in (policy/flow_resume.act, or NOPROG_FLOW_RESUME=act); otherwise it reports the
+    plan and the exact command (NOPROG_FLOW_RESUME=off: no pass)"""
+    v = os.environ.get("NOPROG_FLOW_RESUME", "")
+    return "off" if v == "off" else "act" if (v == "act" or os.path.exists(os.path.join(STATE_DIR, "policy", "flow_resume.act"))) else "report"
+
+
+def flow_resume_pass(rows, now=None, launch=None, state_dir=None):
+    """FLOW-RESUME 12-06 (COORD: "wire noprog_watchdog to auto-resume tool / infra deaths (bounded retries) so lanes never have to notice"): the kits this
+    watchdog saw running in an earlier pass and no longer sees are looked at once.  flow_resume.plan (automatic: tool / infra causes with a mechanical
+    fix only, never a design verdict, a deliberate stop named in the kill ledger, an unnamed SIGTERM or an unknown cause; at most 2 per cause and 6 per kit
+    in KIT/flow_resume.jsonl) decides; in act mode the kit is prepared and its own runner (or the sign-off-only chain) is started through ot-heavy with the
+    memory the dead job had (1.5x after a kill).  Wave kits (kit-wave items, not private) are left to the wave.  -> [action records]"""
+    mode = flow_resume_act_on()
+    if mode == "off":
+        return []
+    now = now or time.time()
+    sd = state_dir or STATE_DIR
+    here = os.path.dirname(os.path.abspath(__file__))
+    for p_ in (here, os.path.join(os.path.dirname(here), "fleet")):
+        if p_ not in sys.path:
+            sys.path.insert(0, p_)
+    import flow_resume as FR
+    try:
+        import ot_kill_ledger as KL
+    except ImportError:
+        KL = None
+    lp = os.path.join(sd, FLOW_RESUME_LIVE)
+    try:
+        prev = json.load(open(lp))
+    except (OSError, ValueError):
+        prev = {}
+    live = {}
+    for r in rows:
+        k = str(r.get("kit") or "").split(":", 1)[-1] if str(r.get("kit") or "").startswith(("/", "epyc", "intel")) else ""
+        k = k if k.startswith("/") else ""
+        if k:
+            live[k] = {"t": now, "gb": float(r.get("gb") or 0) + float((live.get(k) or {}).get("gb") or 0) * 0, "threads": int(r.get("threads") or 8),
+                       "unit": r.get("unit") or (prev.get(k) or {}).get("unit") or "", "stage": r.get("stage") or ""}
+    out = []
+    for K, v in sorted(prev.items()):
+        if K in live or now - float(v.get("t") or 0) > FLOW_RESUME_WINDOW_S or not os.path.isfile(os.path.join(K, "config.mk")):
+            continue
+        rec = {"t": time.strftime("%Y-%m-%d %H:%M:%S %Z", time.localtime(now)), "host": socket.gethostname(), "kit": K, "mode": mode, "unit": v.get("unit")}
+        if "/kit-wave/" in K and "/private/" not in K:
+            continue                                   # the wave's own INFRA relaunch + stage resume owns these
+        logs = sorted(glob.glob(os.path.join(K, "run_*.log")), key=os.path.getmtime)
+        goal = os.path.basename(logs[-1])[4:-4] if logs else "route"
+        text = ""
+        try:
+            with open(logs[-1], "rb") as f:
+                f.seek(max(0, os.path.getsize(logs[-1]) - 20000))
+                text = "\n".join(ln for ln in f.read().decode("utf-8", "replace").splitlines() if not ln.startswith("[INFO"))
+        except (OSError, IndexError):
+            pass
+        k = KL.find(unit=v.get("unit") or None, target=K, since=float(v.get("t") or 0) - 600) if KL else None
+        if k:
+            text += f"\not-run: OT-KILL unit {k.get('unit') or '-'} stopped by {k.get('who')} ({k.get('tool')}, class {k.get('cls')}): {k.get('why')}"
+            rec["killed_by"] = KL.one_line(k)
+        mem = int(round(float(v.get("gb") or 0))) or 32
+        try:
+            d = FR.plan(K, goal if goal in ("cts", "grt", "route", "finish") else "route", text, None, auto=True, mem=mem)
+            rec.update(action=d["action"], origin=d["origin"], cls=d["cls"], start=d.get("from"), resume_mode=d.get("mode"), why=str(d.get("why"))[:300])
+            if d["action"] == "resume":
+                cmd = FR.command(K, d, mem=mem, threads=int(v.get("threads") or 8))
+                rec["cmd"] = cmd
+                if mode == "act":
+                    rc, d2 = FR.prepare(K, d["goal"], text, None, auto=True, mem=mem, why="noprog_watchdog dead-kit pass")
+                    if rc == 0:
+                        cmd = FR.command(K, d2, mem=mem, threads=int(v.get("threads") or 8))
+                        rec.update(cmd=cmd, launched=(launch or flow_resume_launch)(K, cmd, int(cmd[-2])))
+                    else:
+                        rec.update(action="none", why=str(d2.get("record", {}).get("why") or d2.get("why"))[:300])
+        except Exception as e:                           # noqa: BLE001 - this pass never breaks the watchdog
+            rec.update(action="error", why=f"{type(e).__name__}: {e}"[:300])
+        out.append(rec)
+        try:
+            with open(os.path.join(sd, FLOW_RESUME_ACTIONS), "a") as f:
+                f.write(json.dumps(rec, sort_keys=True) + "\n")
+        except OSError:
+            pass
+    keep = {k: v for k, v in prev.items() if k not in live and now - float(v.get("t") or 0) <= FLOW_RESUME_WINDOW_S and not any(o["kit"] == k for o in out)}
+    try:
+        os.makedirs(sd, exist_ok=True)
+        save_json(lp, dict(keep, **live))
+    except OSError:
+        pass
+    return out
+
+
+def flow_resume_launch(K, cmd, mem):
+    """start the prepared resume under the host's own admission (ot-heavy), detached; its log is KIT/flow_resume_launch.log"""
+    env = dict(os.environ, OT_LANE=os.environ.get("OT_LANE") or "NOPROG-FLOW-RESUME")
+    log = open(os.path.join(K, "flow_resume_launch.log"), "ab")
+    p = subprocess.Popen(["/usr/local/bin/ot-heavy", "--mem", str(mem), "--"] + list(cmd), stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
+                         cwd=K, env=env, start_new_session=True)
+    return {"pid": p.pid, "log": log.name}
+
+
 def scan(now=None, act=False, probe_s=4):
     now = now or time.time()
     hostname = os.environ.get("NOPROG_HOST") or socket.gethostname()
@@ -1501,7 +1605,8 @@ def do_cancel(unit, rs, now):
                 "cores": sum(r["threads"] for r in rs), "cores_busy": round(sum(r.get("cores_now") or 0 for r in rs), 1)}
     out = sh("ot-heavy-stop", "--dry-run", "--match", kit, timeout=120) if kit else ""
     args = ["--match", kit] if kit and re.findall(r"ot-heavy-stop: (oth-[\w-]+):", out) == [unit] else ["--unit", unit]
-    res = sh("ot-heavy-stop", *args, timeout=300)
+    res = sh("ot-heavy-stop", *args, "--who", "noprog_watchdog", "--reason",
+             f"design: no-progress {rs[0].get('verdict') or ''} {rs[0].get('stage') or ''}: {str(rs[0].get('why') or '')[:200]}", timeout=300)
     return {"t": now, "host": rs[0]["host"], "unit": unit, "how": " ".join(args), "result": res.strip()[-300:],
             "containers": [r["container"] for r in rs], "type": rs[0]["type"], "stage": rs[0]["stage"],
             "metric": rs[0].get("detail", ""), "kit": kit, "why": rs[0]["why"], "verdict": rs[0]["verdict"], "class": rs[0].get("klass", ""),
@@ -3856,6 +3961,15 @@ def main(argv=None):
     if a.cmd in ("scan", "tick"):
         rows, actions = scan(act=a.act or a.cmd == "tick", probe_s=a.probe)
         print(f"noprog scan: {len(rows)} containers, {sum(r['verdict'] in ('NO-PROGRESS', 'CANCEL-NOW') for r in rows)} flagged, {len(actions)} cancelled")
+        try:
+            fr = flow_resume_pass(rows)
+            if fr:
+                print(f"noprog flow-resume ({flow_resume_act_on()}): {len(fr)} dead kit(s), {sum(x.get('action') == 'resume' for x in fr)} resumable, "
+                      f"{sum(bool(x.get('launched')) for x in fr)} launched")
+                for x in fr:
+                    print(f"  {x.get('action')} {x.get('origin')}/{x.get('cls')} from {x.get('start')} {x['kit']}: {str(x.get('why'))[:160]}")
+        except Exception as e:                           # noqa: BLE001
+            print(f"noprog flow-resume skipped: {type(e).__name__}: {e}")
     if a.cmd == "hub" or (a.cmd == "tick" and os.path.exists(os.path.join(COORD, "bin/coord-commit.sh"))):
         reports, acts = hub(post=not a.no_post)
         print(f"noprog hub: {len(reports)} hosts, {len(acts)} new actions")

@@ -8,6 +8,12 @@ A container belongs to a scope when the pid in its name (dpkit-<item>-<pid>[-lec
 Containers are stopped first (docker stop -t 20), then the scope; nothing else is touched."""
 import argparse, os, re, subprocess, sys
 
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))       # /usr/local/bin/ot-heavy-stop is a symlink into rt/current/tools/fleet
+try:
+    import ot_kill_ledger as KL     # FLOW-RESUME 12-06: who / why / when of every stop
+except ImportError:                 # an older runtime beside this file: the stop still works
+    KL = None
+
 
 def sh(*a, timeout=120):
     return subprocess.run(list(a), capture_output=True, text=True, timeout=timeout).stdout
@@ -129,6 +135,9 @@ def main(argv=None):
     ap.add_argument("--match")
     ap.add_argument("--tag", help="ot-run tag prefix otrun-<host>-<pid>-: stop every container labelled with it (no scope needed)")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--reason", help="FLOW-RESUME 12-06: why (free text; design / infra / hang / manual / oom / drain / retire words set the class); "
+                                     "recorded with the caller in ~/.local/state/ot-kill-ledger.jsonl and the journal (-t ot-kill) BEFORE anything is stopped")
+    ap.add_argument("--who", help="the stopper's name (a lane, a watchdog); default OT_STOP_WHO, OT_LANE, else the caller's process chain")
     a = ap.parse_args(argv)
     if not (a.unit or a.match or a.tag):
         ap.error("--unit, --match or --tag required")
@@ -161,6 +170,8 @@ def main(argv=None):
         print(f"ot-heavy-stop: {u}: {len(pids)} processes, containers {cs or '-'}, tags {' '.join(tags) or '-'}" + (" (dry run)" if a.dry_run else ""))
         if a.dry_run:
             continue
+        if KL:
+            KL.record(who=a.who, why=a.reason, unit=u, target=a.match or a.unit or "", tool="ot-heavy-stop")
         for c in cs:
             subprocess.run(["docker", "stop", "-t", "20", c], capture_output=True)
         subprocess.run(["systemctl", "--user", "stop", u + ".scope"], capture_output=True)
