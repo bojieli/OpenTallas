@@ -76953,3 +76953,5 @@ STATE CODEX3-HEADCLK. Branch claude/codex3-headclk-1206 7e0ebe029d3. R original 
 2026-12-06 01:50 PST | CODEX3-KVEC | ec7-eco epyc13 oth-ubuntu-2069166-1796547116 | DRT-0206 on six retained boundary clock ports, no final 5_2 or extraction. Seeded retry ec7-eco-clk oth-ubuntu-3486072-1796550579 reopens all eight boundary clocks. Same fix applied in epyc8 ec7-retap-clk oth-ubuntu-1833295-1796550621.
 2026-12-06T09:50:25Z Full die planned 775, cuts ready 775, tile validation complete 256, failed 0. Units and artifacts under epyc9 CODEX2-HEADDIE/full.
 - 2026-12-06T01:50:28-08:00 CODEX-X route monitor. epyc13 pv110cabb8 — Completing 30% with 37262 violations. | epyc10 pvcd8810ba — Completing 80% with 182460 violations. | intel2 pv110cabb8 pre-repair DRT — job exited; make: *** [Makefile:672: do-finish] Error 2
+- 2026-12-06 01:51 PST HOST-UP epyc13 after 7 min
+- 2026-12-06 01:51 PST [LEFTOVER waiter] eng__t1 native5m run ended:  | 
