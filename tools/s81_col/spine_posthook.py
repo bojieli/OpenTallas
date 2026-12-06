@@ -19,7 +19,7 @@ json.dump({"equivalence":"PENDING","changes":[{"kind":"replace","where":"spine t
 # (3) tile-spec provenance record (clone of the BFTILE one)
 sys.path.insert(0,B+'/lanecheck'); import env_provenance as EP
 h=lambda p:hashlib.sha256(open(p,'rb').read()).hexdigest()
-ref=os.environ.get('OT_SPINE_REF',M+'/ref_wave_record.json')
+ref=os.environ.get('OT_SPINE_REF','/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/485bc8164f/items/col_h10_r2__t1__cl99efd374__pv9ae398c2/gen/col_h10_r2__t1__cl99efd374__pv9ae398c2/kit_env_provenance.json')  # a wave kit provenance record, replicated on every host (ref_wave_record.json is not accepted as a wave record)
 if not os.path.exists(ref): raise SystemExit('REFERENCE_WAVE_RECORD_MISSING on this host (BFTILE kit reads it on epyc13): %s'%ref)
 w=json.load(open(ref)); env={}
 for l in open(KIT+'/genenv.sh'):
