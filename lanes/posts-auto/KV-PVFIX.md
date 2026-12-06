@@ -1,0 +1,1 @@
+- 2026-12-06 00:59 PST DONE [KV-PVFIX] ot-run oth-ubuntu-3958502-1796547387 on civil-redfish: rc=0 after 199 s, ended 08:59:41, log /srv/opentallas-scratch2/claude/KV-PVFIX/trunk/run.log, cmd: --mem 8 --threads 2 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/KV-PVFIX/trunk -- bash run.sh
