@@ -17,3 +17,12 @@ The full clock fixture exited 137 in track assignment under the 64 GB admitted a
 The 40 GB and 84 GB full-path regional tries exited 137 during track assignment. A private epyc9 retry keeps the guide neighborhoods and verifies that every detailed wire and via remains inside the retained obstacle coverage with a 2 um guard. It uses the same physical graph and original routed-clock root. The prerequisites for publishing its TT/FF RCX bundle include passing that coverage check.
 
 On R, the simultaneous GRT strategy stopped at 68271 overflow. The checkpoint retained all 1622331 guide boxes on 145171 nets, and pin access passed in DRT before the router rejected the congestion annotations. The next private probe preserves a hash of every guide rectangle and layer per net, removes only that diagnostic annotation, and runs the same detailed router with the same physical obstructions. The failed original checkpoints are kept. Any route still needs the router's DRC metrics, the all-layer short scan, and extracted timing for qualification.
+
+The H direct route on epyc10 starts from the private H CTS checkpoint with
+ODB SHA-256 `4df2d4733fa72475b9edac8d644ee2e8682731cf99f92c9619c61df4dc99b136`
+and SDC SHA-256 `eba96b5d16cd51a7ddd4ae5c2d7de62dea68f8b5d0f9818ca1b48fab0f9fe341`.
+The private kit config sets `OT_GRT_CLOCK_FIRST=0` and `OT_TAP_GRT_PRE=0`.
+`run_h_direct.sh` invokes ORFS GRT with the kit FF macro libraries and
+the configured hold margin, followed by detailed route, export, and audits.
+`after_h_direct.sh` waits for the final ODB, SPEF, and netlist and uses the
+same clock extraction receipt as R.
