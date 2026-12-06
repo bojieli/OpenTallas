@@ -696,3 +696,4 @@ t	type	die	checkpoint	render	status	owner	kit	review
 1796550304	work	QC	GRT	intel2:/srv/opentallas-scratch2/claude/noprog-review/vis_review/so_539952_pg_71344-grt-1206-0145PST	RENDERED	QC-ALLFIX	/srv/opentallas-scratch2/claude/ot-jobs/cbx_q10__cl89936551_h-route-tolerant-swine-3610329-1796513507/work	LOG
 1796552105	kit_oq	S81	PLACE-GP	intel2:/srv/opentallas-scratch2/claude/SERDES-REP/kit_oq/gen/serdes__t1__clb45db5be/vis_review/place-gp-1206-0215PST	RENDERED	SERDES-REP	/srv/opentallas-scratch2/claude/SERDES-REP/kit_oq	LOG
 1796553004	s11b	?	GRT	epyc13:/srv/opentallas-scratch2/claude/KV-REFLOOR/s11b/vis_review/grt-1206-0230PST	RENDERED	KV-REFLOOR	/srv/opentallas-scratch2/claude/KV-REFLOOR/s11b	LOG
+1796553905	kit_oq	S81	GRT	intel2:/srv/opentallas-scratch2/claude/SERDES-REP/kit_oq/gen/serdes__t1__clb45db5be/vis_review/grt-1206-0245PST	RENDERED	SERDES-REP	/srv/opentallas-scratch2/claude/SERDES-REP/kit_oq	LOG
