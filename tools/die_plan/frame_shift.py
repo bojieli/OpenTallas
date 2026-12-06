@@ -98,7 +98,9 @@ def shift_type(t, dx, dw, stat=None):
     st = stat if stat is not None else {}
     for k in list(t):
         if k not in SKIP_TOP:
-            xshift(t[k], dx, None, 0, st)
+            box = {k: t[k]}                        # the key rules apply to a top-level key too (relay_sites): wrap, then take back
+            xshift(box, dx, None, 0, st)
+            t[k] = box[k]
     for sl in t.get("ft_slots") or []:
         for fk, wk in (("in_face", "in_window_um"), ("out_face", "out_window_um")):
             if wk in sl and sl.get(fk) in ("N", "S"):
