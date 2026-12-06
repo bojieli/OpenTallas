@@ -12,6 +12,12 @@ What it does (config.mk and every other kit input stay byte-identical, so no pro
      SKIP_INCREMENTAL_REPAIR=1, no GRT timing policy stop, no LEC, no merged DRC, no timing sign-off, no per-stage layout render
      (OT_LAYOUT_RENDER=0 unless set: KV-RESET measured 420 s of a 3,600 s budget after GRT on a 498,577-cell kit, blocking the next stage);
      a core-kit runner (gen_core_kit_kv.py: KV ECTLK ...) gets the matching edits (CORE_EDITS);
+  1b. --set KEY=VAL (repeatable, needs --from): the ONE sanctioned config change of a resumed kit.  Accepted when the variable is first read at
+     or after the restart stage (kit_resume.RUNNER_VARS / VAR_STAGE, then SET_STAGE here; unknown = synthesis input = refused), written into
+     config.mk with the file mtime kept (no rebuild of earlier stages, RESYNTH-GUARD silent), old file kept beside the kit, and recorded as
+     "config changed after stage X: KEY=VAL" in KIT/stage1_config_changes.jsonl + STAGE1_ADVISORY.log.  Example (GRT-0116 residual):
+       stage1_resume.py KIT --from grt --set OT_GRT_ALLOW_CONGESTION=1 --launch
+     Stage 1 also raises the runner's own one-time GRT-0116 retry (grt183_make.sh, -allow_congestion) to residuals <= 5,000 (OT_GRT_RESID_MAX).
   2. --from STAGE writes KIT/.resume_from (the runner's own in-place resume then starts no later than STAGE; without it the newest valid
      stage result is reused: kit_resume.py auto);
   3. prints (default) or with --launch runs through ot-run on THIS host, --dir KIT (the queued client protects the kit dir):
@@ -29,6 +35,7 @@ STAGE 2 (timing, after the stage-1 export; OWNER rule 1: never before it):
   database: that ECO pass does not exist in this tool.
 """
 import argparse
+import re
 import os
 import shlex
 import socket
@@ -44,7 +51,7 @@ SWITCH = ('# STAGE1-PROFILE (stage1_resume.py): stage 1 = route + short scan + P
 # (required, old, new): text edits of a generated run_kit.sh
 EDITS = (
     (True, 'LECA=\nif { [ "${OT_LEC_ASYNC:-1}" != 0 ]', 'LECA=\n' + SWITCH + 'if [ -z "$S1" ] && { [ "${OT_LEC_ASYNC:-1}" != 0 ]'),
-    (True, '-e HUID=$(id -u) -e HGID=$(id -g) "${LEC_MATCH_DOCKER[@]}"', '-e HUID=$(id -u) -e HGID=$(id -g) -e OT_S1="$S1" -e OT_LAYOUT_RENDER="${OT_LAYOUT_RENDER:-${S1:+0}}" "${LEC_MATCH_DOCKER[@]}"'),
+    (True, '-e HUID=$(id -u) -e HGID=$(id -g) "${LEC_MATCH_DOCKER[@]}"', '-e HUID=$(id -u) -e HGID=$(id -g) -e OT_S1="$S1" -e OT_LAYOUT_RENDER="${OT_LAYOUT_RENDER:-${S1:+0}}" -e OT_GRT_RESID_MAX="${OT_GRT_RESID_MAX:-${S1:+5000}}" "${LEC_MATCH_DOCKER[@]}"'),
     (False, 'if [ -z "$LECA" ] && { [ "${OT_LEC_ASYNC:-1}" != 0 ]', 'if [ -z "$S1" ] && [ -z "$LECA" ] && { [ "${OT_LEC_ASYNC:-1}" != 0 ]'),
     (False, r'''  if [ \$rc = 0 ] && [ -f /work/lec_async.sh ] && {''', r'''  if [ \$rc = 0 ] && ''' + G + r'''[ -f /work/lec_async.sh ] && {'''),
     (False, r'''  if [ \$rc = 0 ] && [ -f /work/lec.py ] && { [ -f /work/lec_async.on ]''', r'''  if [ \$rc = 0 ] && ''' + G + r'''[ -f /work/lec.py ] && { [ -f /work/lec_async.on ]'''),
@@ -87,7 +94,7 @@ fi
 # the CORE-kit runner (gen_core_kit_kv.py / core_flow.py run_kit.sh, e.g. KV ECTLK q0..q3): a different, shorter template
 CORE_EDITS = (
     EDITS[0],
-    (True, '-e HUID=$(id -u) -e HGID=$(id -g) -w /OpenROAD-flow-scripts/flow "$IMAGE"', '-e HUID=$(id -u) -e HGID=$(id -g) -e OT_S1="$S1" -e OT_LAYOUT_RENDER="${OT_LAYOUT_RENDER:-${S1:+0}}" -w /OpenROAD-flow-scripts/flow "$IMAGE"'),
+    (True, '-e HUID=$(id -u) -e HGID=$(id -g) -w /OpenROAD-flow-scripts/flow "$IMAGE"', '-e HUID=$(id -u) -e HGID=$(id -g) -e OT_S1="$S1" -e OT_LAYOUT_RENDER="${OT_LAYOUT_RENDER:-${S1:+0}}" -e OT_GRT_RESID_MAX="${OT_GRT_RESID_MAX:-${S1:+5000}}" -w /OpenROAD-flow-scripts/flow "$IMAGE"'),
     (False, r'''  if [ \$rc = 0 ] && [ -f /work/lec_async.sh ] && {''', r'''  if [ \$rc = 0 ] && ''' + G + r'''[ -f /work/lec_async.sh ] && {'''),
     (False, r'''  if [ \$rc = 0 ] && [ $GOAL != post ] && [ -f /work/lec.py ] && [ -n \"\$N\" ] && { [ -f /work/lec_async.on ]''',
      r'''  if [ \$rc = 0 ] && ''' + G + r'''[ $GOAL != post ] && [ -f /work/lec.py ] && [ -n \"\$N\" ] && { [ -f /work/lec_async.on ]'''),
@@ -101,6 +108,87 @@ CORE_EDITS = (
     (True, '''if [ $rc = 0 ] && { [ $GOAL = finish ] || [ $GOAL = route ] || [ $GOAL = post ]; } && [ -f "$K/signoff.py" ]; then''',
      '''if [ $rc = 0 ] && [ -z "$S1" ] && { [ $GOAL = finish ] || [ $GOAL = route ] || [ $GOAL = post ]; } && [ -f "$K/signoff.py" ]; then'''),
 )
+
+
+STEPS = ("synth", "floorplan", "place", "cts", "grt", "route")
+# first stage that reads a variable, for --set (kit_resume.RUNNER_VARS / VAR_STAGE are consulted first; a variable in none of them is a
+# synthesis input = refused)
+SET_STAGE = {"OT_GRT_ALLOW_CONGESTION": "grt", "OT_GRT_CONG_ITERS": "grt", "OT_GRT_RESID_MAX": "grt", "OT_GRT_RESID_SINGLE": "grt",
+             "OT_GRT_NONPORT_HOLD": "grt", "SKIP_INCREMENTAL_REPAIR": "grt", "OT_HOLD_AFTER_TT": "grt", "OT_PREGRT_FF_HOLD": "grt",
+             "OT_TT_SETUP_REPAIR": "cts", "OT_TOOLPLACE_CTS_REPAIR": "cts", "OT_POSTCTS_SETUP_STOP_PS": "grt",
+             # post = changes no stage database: accepted at any restart
+             "OT_LAYOUT_RENDER": "post", "OT_LAYOUT_RENDER_TIMEOUT": "post",
+             "DETAILED_ROUTE_ARGS": "route", "DETAILED_ROUTE_END_ITERATION": "route"}
+ENV_PROV_OLD = '''  if [ $EPR = 14 ]; then echo "FAIL_PREFLOOR $(echo "$EPV" | grep -m1 'ENV-PROVENANCE FAIL' | cut -c1-500)" | tee -a "$K/FAIL_PREFLOOR"; exit 14; fi
+'''
+ENV_PROV_NEW = '''  if [ $EPR = 14 ]; then case "${OT_STAGE:-$(head -1 "$K/stage" 2>/dev/null)}" in 2|3) echo "FAIL_PREFLOOR $(echo "$EPV" | grep -m1 'ENV-PROVENANCE FAIL' | cut -c1-500)" | tee -a "$K/FAIL_PREFLOOR"; exit 14;; *) echo "STAGE1-ADVISORY ENV-PROVENANCE: $(echo "$EPV" | grep -m1 'ENV-PROVENANCE FAIL' | cut -c1-300) (provenance record is paperwork: not a stop in stage 1; OT_STAGE=2 restores it)" | tee -a "$K/STAGE1_ADVISORY.log" >&2;; esac; fi
+'''
+
+
+def var_stage(key):
+    '''the first stage that reads a config.mk variable; "synth" when unknown'''
+    try:
+        import kit_resume as KR
+        tables = (getattr(KR, "RUNNER_VARS", {}), getattr(KR, "VAR_STAGE", {}))
+    except ImportError:
+        tables = ()
+    for t in tables:
+        if t.get(key) in STEPS:
+            return t[key]
+    return SET_STAGE.get(key, "synth")
+
+
+def _idx(stage):
+    return len(STEPS) if stage == "post" else STEPS.index(stage)
+
+
+def check_sets(sets, start):
+    '''-> ([(key, value, stage)], [refusal text]): KEY=VAL is accepted when its first-affected stage is at or after the restart stage'''
+    ok, bad = [], []
+    for item in sets or ():
+        k, sep, v = item.partition("=")
+        k = k.strip()
+        if not sep or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", k) or "\n" in v:
+            bad.append("%r is not KEY=VAL" % item)
+            continue
+        st = var_stage(k)
+        if start is None:
+            bad.append("%s: --set needs --from STAGE (the restart stage)" % k)
+        elif _idx(st) < _idx(start):
+            bad.append("%s first affects %s, before the restart stage %s: the saved %s result would not match it (restart at %s or regenerate the kit)" % (k, st, start, st, st))
+        else:
+            ok.append((k, v.strip(), st))
+    return ok, bad
+
+
+def write_sets(kit, ok, start):
+    '''write accepted KEY=VAL lines into KIT/config.mk keeping its mtime (make and RESYNTH-GUARD then rebuild nothing earlier), keep the old
+    file beside the kit, and record "config changed after stage X: KEY=VAL" in the kit notes (a provenance label, not a failure)'''
+    import json
+    import time
+    cfg = Path(kit) / "config.mk"
+    st = cfg.stat()
+    text = cfg.read_text()
+    bak = Path(str(kit) + ".config.mk.pre_stage1_set")
+    if not bak.exists():
+        bak.write_text(text)
+        os.utime(bak, ns=(st.st_atime_ns, st.st_mtime_ns))
+    prev = STEPS[STEPS.index(start) - 1]
+    notes = []
+    for k, v, vs in ok:
+        pat = re.compile(r"^(override\s+)?export\s+%s\s*[:?]?=.*$" % re.escape(k), re.M)
+        old = pat.search(text)
+        line = "export %s = %s" % (k, v)
+        text = pat.sub(line, text, count=1) if old else text.rstrip("\n") + "\n" + line + "\n"
+        notes.append(dict(key=k, value=v, first_stage=vs, restart=start, was=old.group(0) if old else None,
+                          label="config changed after stage %s: %s=%s" % (prev, k, v), at=time.strftime("%Y-%m-%dT%H:%M:%S%z")))
+    cfg.write_text(text)
+    os.utime(cfg, ns=(st.st_atime_ns, st.st_mtime_ns))
+    with open(Path(kit) / "stage1_config_changes.jsonl", "a") as fh, open(Path(kit) / "STAGE1_ADVISORY.log", "a") as lg:
+        for n in notes:
+            fh.write(json.dumps(n) + "\n")
+            lg.write("STAGE1-RESUME %s (first read at %s; config.mk mtime kept, old file %s)\n" % (n["label"], n["first_stage"], bak))
+    return notes
 
 
 def _apply(text, edits):
@@ -118,6 +206,8 @@ def stage1_runner(text):
     if "OT_S1" in text:
         return text, [], []
     out = _apply(text, EDITS)
+    if not out[2]:                                    # old type-kit runner: its ENV-PROVENANCE exit 14 is a line in stage 1 (a --set changes an OT_* export)
+        out = (out[0].replace(ENV_PROV_OLD, ENV_PROV_NEW), out[1], out[2])
     if out[2]:                                        # not the type-kit runner: the core-kit runner template
         core = _apply(text, CORE_EDITS)
         if not core[2]:
@@ -177,6 +267,8 @@ def main(argv=None):
     ap.add_argument("--threads", type=int, default=16)
     ap.add_argument("--goal", default="route")
     ap.add_argument("--launch", action="store_true")
+    ap.add_argument("--set", dest="sets", action="append", default=[], metavar="KEY=VAL",
+                    help="write KEY=VAL into config.mk (repeatable); accepted only when the variable is first read at or after the --from stage")
     ap.add_argument("--runner", help="the kit's runner when it is not <kit parent>/run_kit.sh or run_kit_kv.sh")
     ap.add_argument("--stage", type=int, choices=(1, 2), default=1, help="2 = the timing pass (hold / setup repair + timing sign-off), after the stage-1 export")
     ap.add_argument("--force", action="store_true", help="--stage 2 without a stage-1 ROUTED record in the kit")
@@ -197,7 +289,13 @@ def main(argv=None):
                   "run stage 1 / stage1_backfill.py first, or --force" % kit)
             return 4
         a.start = a.start or "cts"
+    sets, bad = check_sets(a.sets, a.start)
+    if bad:
+        print("STAGE1-RESUME REFUSED --set: " + "; ".join(bad))
+        return 5
     runner, cmd = plan(kit, a.unit, a.mem, a.threads, a.goal, stage=a.stage)
+    for n in write_sets(kit, sets, a.start) if sets else ():
+        print("STAGE1-RESUME " + n["label"] + " (first read at %s)" % n["first_stage"])
     Path(runner).write_text(text)                    # the original runner is not touched: it is the pre-stage-1 copy
     try:
         with open(kit / "STAGE1_ADVISORY.log", "a") as fh:

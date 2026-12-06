@@ -21,8 +21,7 @@ def test_current_runner_is_left_alone():
     assert R.stage1_runner(t) == (t, [], [])
 
 
-def test_edits_apply_to_the_pre_profile_runner():
-    '''the runner as generated before the profile = main before the STAGE1-PROFILE commit (git show), when git has it'''
+def _pre_profile_runner():
     import ast
     here = Path(__file__).resolve().parent
     r = subprocess.run(["git", "-C", str(here), "show", "675d71dba29:tools/die_plan/gen_phys.py"], capture_output=True, text=True)
@@ -32,10 +31,21 @@ def test_edits_apply_to_the_pre_profile_runner():
     old = next(ast.literal_eval(n.value) for n in ast.parse(r.stdout).body
                if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") == "RUN_KIT" and isinstance(n.value, ast.Constant))
     assert "OT_S1" not in old
+    return old
+
+
+def test_edits_apply_to_the_pre_profile_runner():
+    '''the runner as generated before the profile = main before the STAGE1-PROFILE commit (git show), when git has it'''
+    old = _pre_profile_runner()
     out, missed, fatal = R.stage1_runner(old)
     assert not fatal and not missed, (missed, fatal)
     assert '-e OT_LAYOUT_RENDER="${OT_LAYOUT_RENDER:-${S1:+0}}"' in out
     assert out.count("OT_S1") >= 14 and subprocess.run(["bash", "-n"], input=out, capture_output=True, text=True).returncode == 0
+
+
+def test_old_type_runner_provenance_stop_becomes_a_line():
+    out, _m, fatal = R.stage1_runner(_pre_profile_runner())
+    assert not fatal and "STAGE1-ADVISORY ENV-PROVENANCE" in out and R.ENV_PROV_OLD not in out
 
 
 def test_minimal_old_runner_gets_the_required_switches():
@@ -101,7 +111,7 @@ def test_core_kit_runner_is_retrofitted(tmp_path, capsys):
     out, missed, fatal = R.stage1_runner(old)
     assert not fatal and "OT_S1" not in old
     assert subprocess.run(["bash", "-n"], input=out, capture_output=True, text=True).returncode == 0
-    assert '-e OT_S1="$S1" -e OT_LAYOUT_RENDER="${OT_LAYOUT_RENDER:-${S1:+0}}" -w /OpenROAD-flow-scripts/flow' in out and "cts SKIP_CTS_REPAIR_TIMING=1" in out and "grt SKIP_INCREMENTAL_REPAIR=1" in out
+    assert '-e OT_S1="$S1" -e OT_LAYOUT_RENDER="${OT_LAYOUT_RENDER:-${S1:+0}}" -e OT_GRT_RESID_MAX="${OT_GRT_RESID_MAX:-${S1:+5000}}" -w /OpenROAD-flow-scripts/flow' in out and "cts SKIP_CTS_REPAIR_TIMING=1" in out and "grt SKIP_INCREMENTAL_REPAIR=1" in out
     assert '[ -z "$S1" ] && { [ $GOAL = finish ] || [ $GOAL = route ] || [ $GOAL = post ]; } && [ -f "$K/signoff.py" ]' in out
     assert "elif [ \\$rc = 0 ] && [ -n \\\"\\$HM\\\" ]" in out                      # stage 2 keeps the hold-repair GRT
     gen = tmp_path / "q2"
@@ -114,3 +124,51 @@ def test_core_kit_runner_is_retrofitted(tmp_path, capsys):
     assert "runner retrofitted" in (k / "STAGE1_ADVISORY.log").read_text()
     (gen / "run_kit.sh").rename(gen / "run_kit_kv.sh")
     assert R.main([str(k)]) == 0
+
+
+def test_set_is_judged_by_the_first_stage_that_reads_the_variable():
+    ok, bad = R.check_sets(["OT_GRT_ALLOW_CONGESTION=1"], "grt")
+    assert ok == [("OT_GRT_ALLOW_CONGESTION", "1", "grt")] and not bad            # GRT-only variable, restart at GRT: accepted
+    assert R.check_sets(["OT_GRT_ALLOW_CONGESTION=1"], "cts")[0]                  # restart earlier than its first reader: accepted too
+    ok, bad = R.check_sets(["OT_GRT_ALLOW_CONGESTION=1"], "route")
+    assert not ok and "before the restart stage route" in bad[0]
+    for synth_var in ("OT_SYNTH_ARGS=-flatten", "ABC_AREA=1", "VERILOG_FILES=x.v", "OT_SOMETHING_NEW=1"):
+        ok, bad = R.check_sets([synth_var], "grt")
+        assert not ok and "first affects synth" in bad[0], synth_var              # a synthesis variable still refuses
+    assert R.check_sets(["PLACE_DENSITY=0.4"], "grt")[1] and R.check_sets(["PLACE_DENSITY=0.4"], "place")[0]
+    assert R.check_sets(["OT_GRT_ALLOW_CONGESTION=1"], None)[1] and R.check_sets(["junk"], "grt")[1]
+
+
+def test_set_writes_config_keeps_mtime_and_records_the_label(tmp_path, capsys):
+    import gen_phys
+    import json
+    import os
+    k = tmp_path / "out" / "kit"
+    k.mkdir(parents=True)
+    cfg = k / "config.mk"
+    cfg.write_text("export DESIGN_NAME = d\nexport OT_LAYOUT_RENDER = 1\n")
+    os.utime(cfg, ns=(10**18, 10**18))
+    (k.parent / "run_kit.sh").write_text(gen_phys.RUN_KIT)
+    assert R.main([str(k), "--from", "grt", "--set", "OT_SYNTH_ARGS=x"]) == 5 and cfg.read_text().count("\n") == 2      # refused: nothing written
+    assert R.main([str(k), "--set", "OT_GRT_ALLOW_CONGESTION=1"]) == 5                                                 # no restart stage
+    assert R.main([str(k), "--from", "grt", "--set", "OT_GRT_ALLOW_CONGESTION=1", "--set", "OT_LAYOUT_RENDER=0"]) == 0
+    assert cfg.read_text() == "export DESIGN_NAME = d\nexport OT_LAYOUT_RENDER = 0\nexport OT_GRT_ALLOW_CONGESTION = 1\n"
+    assert cfg.stat().st_mtime_ns == 10**18                                       # no rebuild of earlier stages
+    assert Path(str(k) + ".config.mk.pre_stage1_set").read_text() == "export DESIGN_NAME = d\nexport OT_LAYOUT_RENDER = 1\n"
+    rows = [json.loads(x) for x in (k / "stage1_config_changes.jsonl").read_text().splitlines()]
+    assert [r["label"] for r in rows] == ["config changed after stage cts: OT_GRT_ALLOW_CONGESTION=1", "config changed after stage cts: OT_LAYOUT_RENDER=0"]
+    assert "config changed after stage cts: OT_GRT_ALLOW_CONGESTION=1" in (k / "STAGE1_ADVISORY.log").read_text()
+    assert "config changed after stage cts" in capsys.readouterr().out
+
+
+def test_stage1_grt0116_retry_limit_and_render_reach_the_container(tmp_path):
+    import gen_phys
+    for text in (gen_phys.RUN_KIT, R.stage1_runner((Path(__file__).with_name("stage1_core_runner_fixture.sh.txt")).read_text())[0]):
+        assert '-e OT_GRT_RESID_MAX="${OT_GRT_RESID_MAX:-${S1:+5000}}"' in text and '-e OT_LAYOUT_RENDER="${OT_LAYOUT_RENDER:-${S1:+0}}"' in text
+    def val(s1, env):
+        e = {"PATH": "/usr/bin:/bin", "S1": s1, **env}
+        return subprocess.run(["bash", "-c", 'echo "[${OT_GRT_RESID_MAX:-${S1:+5000}}]"'], env=e, capture_output=True, text=True).stdout.strip()
+    assert val("1", {}) == "[5000]" and val("", {}) == "[]" and val("1", {"OT_GRT_RESID_MAX": "0"}) == "[0]"
+    # the wrapper reads an empty value as unset (its own default 500) and retries once with OT_GRT_ALLOW_CONGESTION=1
+    w = (Path(__file__).resolve().parents[2] / "physical" / "common_flow" / "grt183_make.sh").read_text()
+    assert "RESID_MAX=${OT_GRT_RESID_MAX:-$(cfg_num OT_GRT_RESID_MAX 500)}" in w and "exec env OT_GRT_ALLOW_CONGESTION=1 bash" in w
