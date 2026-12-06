@@ -41,3 +41,9 @@ Detailed routing and export run first. On epyc9, `oth-ubuntu-2912110-1796570357`
 The stage-2 runner takes the stage-1 export as input, checks its hashes, produces the final filled ODB and SPEF, and runs fresh TT and FF with the pinned flat-window SDC and real tap arrivals. The geometry audit uses the exact final ODB. The latest owner rule makes fresh DRC and arrival advisory for credit. Router DRC, all-layer routing shorts, extracted TT and internal FF timing, and merged GDS coverage determine the corresponding credit tiers. The whole-die readiness run is advisory for launching the sibling kits. SVC-ARRIVAL owns its sibling-kit runs.
 
 The second route-first attempt is epyc13 `oth-ubuntu-1414905-1796572516` under `CODEX3-SVCRT/t4/route-first-t2`. It takes the completed `4_1_before_tap_balance.odb/sdc` from the T2 reset and native clock-subtree build. The primary T2 run continues tap balancing in parallel. This attempt carries its own checkpoint provenance and route export.
+
+## Stock-reset route recovery
+
+The first stock-reset route-first run on epyc9 ended at data GRT congestion iteration 6 with make error 247 and no routed checkpoint. The native stock-reset timing-repair run also ended after its OpenROAD child was killed. The recovery takes the checksum-pinned stock CTS ODB and SDC from the first route-first fork, and uses one global route for clocks and data. The original T2 subtree route-first attempt continues independently.
+
+The recovery runner is staged in `epyc10:/srv/opentallas-scratch2/claude/CODEX3-SVCRT/t4/route-first-flat`. It uses fleet memory admission and keeps each input and route receipt on scratch.
