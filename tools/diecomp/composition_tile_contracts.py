@@ -14,6 +14,12 @@ FORMS = {"col_h9_r2__": ("h9_r2", LEF_H9R2), "col_h10_r2__": ("h10_r2", None)}
 LEF_ET00 = "8c8d9ae9f48e865bb8d404a3d19d70b3fdfc0e204ebdbef80aa97c9391a14f66"   # export_gen2/48c0486f7501b832 ot_s81_etile__t1.lef
 
 
+# TILES2 12-06: abstract-LEF sha256 per ETILE variant, from the exported stage-1 record of that variant (TILE-CONTRACTS.tsv row); a variant without an
+# export stays null (null never credits).
+LEF_ETILE = {"ET00": LEF_ET00,
+             "ET03": "70d940d619891641bf26e612a8b37ab55ee0ae74f4ac2642a9f1f5242a99515c"}   # epyc9 export_gen2/81d5ebb9bd3ed582 ot_s81_etile__t4.lef
+
+
 def apply_etile(doc, rows):
     """rows = [(type, variant, count)] from etile_variants.tsv: every type's ot_s81_etile tile gets variants [{module, count, contract, lef_sha256}]"""
     by = {}
@@ -23,7 +29,7 @@ def apply_etile(doc, rows):
         if k not in by: continue
         for t in v["tiles"]:
             if t["module"] == "ot_s81_etile":
-                t["variants"] = [dict(module=T.ETILE_VARIANTS[x][0], count=c, contract=T.etile_contract(x), lef_sha256=LEF_ET00 if x == "ET00" else None) for x, c in sorted(by[k])]
+                t["variants"] = [dict(module=T.ETILE_VARIANTS[x][0], count=c, contract=T.etile_contract(x), lef_sha256=LEF_ETILE.get(x)) for x, c in sorted(by[k])]
                 assert sum(c for _, c in by[k]) == t["count"], k
                 n += 1
     return n

@@ -66,3 +66,12 @@ def test_etile_variants_are_written_per_type_and_add_up():
     import pytest
     with pytest.raises(AssertionError):
         C.apply_etile(d, [("col_h9_r2__x", "ET00", "3")])
+
+
+def test_etile_lef_shas_come_from_exported_variant_records_only():
+    """TILES2 12-06: a variant carries a LEF sha only when its stage-1 record is exported (LEF_ETILE); the others stay null and never credit"""
+    d = {"types": {"col_h9_r0_p2__x": {"tiles": [{"module": "ot_s81_etile", "count": 4, "contract": None, "lef_sha256": None}]}}}
+    C.apply_etile(d, [("col_h9_r0_p2__x", "ET00", "1"), ("col_h9_r0_p2__x", "ET03", "3")])
+    vs = {v["module"]: v for v in d["types"]["col_h9_r0_p2__x"]["tiles"][0]["variants"]}
+    assert vs["ot_s81_etile__t4"]["lef_sha256"] == C.LEF_ETILE["ET03"] and len(C.LEF_ETILE["ET03"]) == 64
+    assert set(C.LEF_ETILE) <= {"ET00", "ET01", "ET02", "ET03", "ET04"}
