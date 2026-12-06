@@ -4098,3 +4098,4 @@ t	kit	die	type	stage	trigger	value	render	owner
 1796520604	/srv/opentallas-scratch2/claude/SVC-ARCH/row3/probe/kit-wave/kit/gen/svc_hi_dsdv_svc_rs__t4	?	svc_hi_dsdv_svc_rs__t4	3_5_place_dp	SILENT	log silent 1.0 h (> 1 h)	epyc8:/srv/opentallas-scratch2/claude/SVC-ARCH/row3/probe/kit-wave/kit/gen/svc_hi_dsdv_svc_rs__t4/smell_review/3_5_place_dp-1205-1730PST (rendering)	SVC-ARCH
 1796520604	/srv/opentallas-scratch2/claude/KV-EC/ec1	?	ec1	GRT	CHECKPOINT	GRT render rendering	epyc13:/srv/opentallas-scratch2/claude/KV-EC/ec1/vis_review/grt-1205-1730PST	KV-EC
 1796520604	/dev/shm/CODEX-Y/w113-v7g/generated/kv3_pv_v7	KV	kv3_pv_v7	PLACE-GP	CHECKPOINT	PLACE-GP render rendering	intel2:/dev/shm/CODEX-Y/w113-v7g/generated/kv3_pv_v7/vis_review/place-gp-1205-1730PST	KV-ALLFIX
+1796521504	/dev/shm/CODEX-X/before-repair/kit	S81	kit	5_2_route	DRT	iteration-3 violations 3808 (> 1500)	intel2:/dev/shm/CODEX-X/before-repair/kit/smell_review/5_2_route-1205-1745PST (rendering)	CODEX-X
