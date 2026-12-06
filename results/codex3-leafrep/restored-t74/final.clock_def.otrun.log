@@ -1,0 +1,23 @@
+ot-run: epyc10         admits    17 GB (avail 156, reserve 0, fresh 0, peak 586.5, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 430/96 running 94 disk 4007 GB 
+ot-run: -> epyc10
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch3/claude/rt-data/c3d3bd515fb8 (current; TOOLSTALE reference for the whole run)
+ot-heavy: admitted on civil-redfish as oth-ubuntu-3833968-1796594343 after 1 s
+{
+  "def_sha256": "eea1ab0c09b5df7066e1ec7280e8be12cc8bff5d9cb3bb46c92dbfc81009e3c0",
+  "freeze_sha256": "5683882ef5a01d358636a2c362345163c93050274b4982168a2a58248e852c3e",
+  "frozen_clock_ports": 137,
+  "matched_clock_ports": 137,
+  "aliases": {
+    "fclk_in_cland_dn_0": "fclk_in_cland_dn_0[0]",
+    "fclk_in_cland_dn_1": "fclk_in_cland_dn_1[0]",
+    "fclk_in_ft0_i": "fclk_in_ft0_i[0]",
+    "fclk_in_ft1_i": "fclk_in_ft1_i[0]",
+    "fclk_in_ft2_i": "fclk_in_ft2_i[0]",
+    "fclk_in_ft3_i": "fclk_in_ft3_i[0]",
+    "fclk_in_ft4_i": "fclk_in_ft4_i[0]",
+    "fclk_in_ft5_i": "fclk_in_ft5_i[0]"
+  },
+  "missing": [],
+  "mismatches": {}
+}
+ot-run: RAN on epyc10 (unit oth-ubuntu-3833968-1796594343): exit 0

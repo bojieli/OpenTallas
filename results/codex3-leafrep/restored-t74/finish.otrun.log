@@ -1,0 +1,8 @@
+ot-run: epyc10         admits    39 GB (avail 219, reserve 0, fresh 0, peak 896.3, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 403/96 running 79 disk 3980 GB 
+ot-run: -> epyc10 (will queue: admits 39 GB < 64 GB)
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch3/claude/rt-data/1ea8d86e68ca (current; TOOLSTALE reference for the whole run)
+ot-heavy: request 64G is charged 9G (SIMPLE_PEAK: MemAvailable 218 - 48 headroom - 76 expected growth of 79 running [stage peaks 163 GB over 63 build procs] (x0) - 0 unstarted = 94 GB vs expected peak 9 GB of class 'evidence/job.sh:finish' (p90 of its completed runs, else the request), admissible 94 GB); the cap stays 64G
+ot-heavy: admitted on civil-redfish as oth-ubuntu-1446253-1796589083 after 2 s
+EVIDENCE_OUTPUT=/srv/opentallas-scratch2/claude/CODEX3-LEAFREP/frozen-t74/evidence/finish.AcNlZAZy
+PARTITION_IR_PATCH installed
+ot-run: RAN on epyc10 (unit oth-ubuntu-1446253-1796589083): exit 0
