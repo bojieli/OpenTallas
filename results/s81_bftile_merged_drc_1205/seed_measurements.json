@@ -1,0 +1,299 @@
+{
+  "tool_commit": "da3f5b986e1530bcb2f5fd2e7c1052f208e379b4",
+  "s1": {
+    "verdict_sha256": "d48ccf46f791c4384a944a5bcf75b13999e54de79c10b8f4ea61599edb22fd42",
+    "parent_def_sha256": "d63c5be7eb1824a23ba961061638d87c15b70936c93968531953529a3c883191",
+    "gating_categories": {
+      "V4.S.1-2-3": 13,
+      "M6.S.3": 2,
+      "SHORT.M5": 1,
+      "V4.M5.AUX.2": 1
+    }
+  },
+  "s2": {
+    "final_odb_sha256": "4178918e05d72fbf10cd8721b1a69c65aa90bff2bb2c6ede05f51a5aa71cdb8e",
+    "router_record_sha256": "4946a7aaf2bca7fb5929f203502f96b2f43116e7364342264bba917732172e64",
+    "clk_c6_seed_control": "violation type: Cut Short\n\tsrcs: net:clk_c6\n\tbbox = (541.5960, 101.3880) - (541.6200, 101.4120) on Layer V4\n",
+    "v4_cross_spacing_pairs_below_33nm": []
+  },
+  "derived_views": {
+    "dsfd_bf_front_roots": {
+      "source_lef_sha256": "80f99503d94c7add6983570802dc5b7a57fb67bf1fc1ab3fb8afa6d3ef9f1897",
+      "core_gds_sha256": "28509a3c80e9e5833ccc53cea33891f0fd8acb76add1d0d0137dd31574d50421",
+      "formed_lef_sha256": "7f5cad76efdbf51bff7e9e71703cc7cff30707fb8769d0128ce36c35e58c753d"
+    },
+    "ot_s81_cfg7_seq_bfp": {
+      "source_lef_sha256": "25e22d4355ae80c26c40232a33ab1770e5193e9433afe2fc7e060e03fc90cf9d",
+      "core_gds_sha256": "22827a0ba6cfa699a51410bca8f8a9dc6985829b44ef7ec99dea1d2498328a91",
+      "formed_lef_sha256": "fa15df13e05c782bdb7beecb3a44eeeae034dbaf7c03b56b0ea56c9ae871c5c2"
+    },
+    "ot_s81_sstn_base566": {
+      "source_lef_sha256": "054e70453896eb4f5579f325125c5a8a6219a2a85a4c43ed8d3a16da9536b59e",
+      "core_gds_sha256": "827db9a8098dada6c910de74bdd0d490f4ab241bfc559de992104feb1c125f41",
+      "formed_lef_sha256": "c642d6303f5615a560f108ad0aebe8aad8a8e968cdc8754241977aa1e19af682"
+    },
+    "ot_s81_sstn_payload536": {
+      "source_lef_sha256": "8b5e6be5abf4fee7ee0d12cded48c0ee4d461ea39970b5510fd48f16b14eb7be",
+      "core_gds_sha256": "5f2b3161876c1646a3c674fd8fe45bccfa1580026d66e66e83684265d5c0e428",
+      "formed_lef_sha256": "ce605bcf7ae027412f4799dcd244e71163f53e373a993ed752454e23a3e5e225"
+    },
+    "ot_v41_bf16_half": {
+      "source_lef_sha256": "4ab32104978369260f83df5ba1899dc873fa2dffa6b4ddc809c2a3365f05d13e",
+      "core_gds_sha256": "e863ba46ec707182f60e20c2795ddb447793f0bb61e3e0f23c1c35ca2036deab",
+      "formed_lef_sha256": "37cefb6b3b018438732ff80b8700987aa6e0e4026ef4329fd7040366d8eca84d"
+    },
+    "ot_v41_bf_col3_c": {
+      "source_lef_sha256": "23ca6a4dbdbc57ff567e8c28bee1fa802a81b510a25a2827492921635109ed50",
+      "core_gds_sha256": "c0f98efd3dff72e3a888c7173544387c5c90064d764b56597e4857fbe82fd708",
+      "formed_lef_sha256": "a7de6c576659de8d6c6e412edf10d2ecce0845e837bc5001ffef1f56d3a12d73"
+    }
+  },
+  "coverage_static": [
+    {
+      "marker": [
+        900.9,
+        225.996,
+        900.924,
+        226.02
+      ],
+      "local_cut_nm": [
+        96,
+        66144,
+        120,
+        66168
+      ],
+      "in_obs": true
+    },
+    {
+      "marker": [
+        900.756,
+        230.796,
+        900.78,
+        230.82
+      ],
+      "local_cut_nm": [
+        192,
+        70944,
+        216,
+        70968
+      ],
+      "in_obs": true
+    },
+    {
+      "marker": [
+        900.9,
+        230.604,
+        900.924,
+        230.628
+      ],
+      "local_cut_nm": [
+        96,
+        70752,
+        120,
+        70776
+      ],
+      "in_obs": true
+    },
+    {
+      "marker": [
+        900.9,
+        230.028,
+        900.924,
+        230.052
+      ],
+      "local_cut_nm": [
+        96,
+        70176,
+        120,
+        70200
+      ],
+      "in_obs": true
+    },
+    {
+      "marker": [
+        900.852,
+        231.372,
+        900.876,
+        231.396
+      ],
+      "local_cut_nm": [
+        144,
+        71520,
+        168,
+        71544
+      ],
+      "in_obs": true
+    },
+    {
+      "marker": [
+        900.9,
+        335.628,
+        900.924,
+        335.652
+      ],
+      "local_cut_nm": [
+        96,
+        175776,
+        120,
+        175800
+      ],
+      "in_obs": true
+    },
+    {
+      "marker": [
+        471.204,
+        266.22,
+        471.228,
+        266.244
+      ],
+      "local_cut_nm": [
+        207552,
+        106368,
+        207576,
+        106392
+      ],
+      "in_obs": true
+    },
+    {
+      "marker": [
+        471.684,
+        294.252,
+        471.708,
+        294.276
+      ],
+      "local_cut_nm": [
+        208032,
+        134400,
+        208056,
+        134424
+      ],
+      "in_obs": true
+    },
+    {
+      "marker": [
+        471.156,
+        296.172,
+        471.18,
+        296.196
+      ],
+      "local_cut_nm": [
+        207504,
+        136320,
+        207528,
+        136344
+      ],
+      "in_obs": true
+    },
+    {
+      "marker": [
+        471.156,
+        252.972,
+        471.18,
+        252.996
+      ],
+      "local_cut_nm": [
+        207504,
+        93120,
+        207528,
+        93144
+      ],
+      "in_obs": true
+    },
+    {
+      "marker": [
+        471.156,
+        282.636,
+        471.18,
+        282.66
+      ],
+      "local_cut_nm": [
+        207504,
+        122784,
+        207528,
+        122808
+      ],
+      "in_obs": true
+    },
+    {
+      "marker": [
+        471.108,
+        254.892,
+        471.132,
+        254.916
+      ],
+      "local_cut_nm": [
+        207456,
+        95040,
+        207480,
+        95064
+      ],
+      "in_obs": true
+    },
+    {
+      "marker": [
+        471.348,
+        229.26,
+        471.372,
+        229.284
+      ],
+      "local_cut_nm": [
+        207696,
+        69408,
+        207720,
+        69432
+      ],
+      "in_obs": true
+    }
+  ],
+  "cfg_clock": {
+    "child_odb_sha256": "ba6f142adeaaa0e64e5348c8551aefbe4ecfdd51600d1c3e93ae00736ba2bfa1",
+    "signed_pin_nm": [
+      [
+        "M5",
+        15108,
+        30000,
+        15156,
+        30480
+      ]
+    ],
+    "extra_abstract_port_nm": [
+      4464,
+      29365,
+      15960,
+      30899
+    ],
+    "offending_parent_net": "clk_c5",
+    "offending_child_net": "net988"
+  },
+  "r5_seed": {
+    "odb_sha256": "b39e439bf8a05071d3f702b3f94bc066bbe290a3afd07483e43e771199b7a79c",
+    "tcl_sha256": "716ceb1283c68998215bafddfc63b99e80cd6e380f2e2537b8b43333467c40f8",
+    "focused_drt_counts": {
+      "clk5": 0,
+      "pg": 0,
+      "clk6": 0
+    },
+    "focused_merged_bbox_um": [
+      [
+        539.0,
+        42.6,
+        555.95,
+        43.5
+      ],
+      [
+        540.4,
+        101.02,
+        541.71,
+        101.79
+      ],
+      [
+        738.26,
+        347.35,
+        738.82,
+        347.89
+      ]
+    ],
+    "focused_new_beol_markers": [],
+    "coverage": "Only the listed edited regions. Pre-reroute diagnostic, no full-deck verdict or timing claim."
+  }
+}
