@@ -6,6 +6,8 @@ The source is on the data's leaf. For a source-side output intercept, source
 may specify {"intercept": true, "port": ...} to read the intercept cell.
 A piecewise source can specify "ports" keyed by the data output port and
 "group_width" in place of explicit source bits (one tag per data piece).
+A row with "split": true carries a copy on each sub-route and ANDs the
+arriving copies bitwise. All copies must reach the sink at the same depth.
 """
 from collections import defaultdict
 from dataclasses import dataclass
@@ -21,6 +23,10 @@ class RiderWidth(RiderError):
 
 class RiderPath(RiderError):
     kind = "PLAN_RIDER_PATH"
+
+
+class RiderSplitDepth(RiderError):
+    kind = "PLAN_RIDER_SPLIT_DEPTH"
 
 
 def span(spec, width=None):
@@ -44,9 +50,63 @@ def trace(lane, bit):
 
 
 @dataclass
+class Route:
+    desc: tuple
+    path: list
+    depth: int
+    data_bits: list
+    source_bits: list
+
+
+def route_groups(B, part, ci, port, bits, depths, modes, local_stations):
+    """Group bits by their actual driver, packed route and sink stages."""
+    from bind import bound_lane_depth, core_input_latch_except_bits, relay_depth_lockup_cycles, sv_id
+
+    ptype = B.parts[part]["type"]
+    exceptions = core_input_latch_except_bits(B.plan, ptype, B.F.cells[ci].module, port)
+    lockup_cycles = relay_depth_lockup_cycles(B.plan, ptype, sv_id(B.rel_of(ci)), port)
+    groups = {}
+    for i in bits:
+        d = B.sinks[(ci, port, i)]
+        key = (ci, port, i)
+        if d[0] == "int":
+            sci, spn, sb = d[1:4]
+            path = []
+            pad = d[4] + local_stations.get(key, 0)
+            bank = getattr(B, "isp", {}).get(key)
+        elif d[0] == "x":
+            sci, spn, sb = d[2:5]
+            path = trace(*B.bitpos[(d[1], part, sci, spn, sb)])
+            if any(L.get("unplanned") or L.get("spine") for L, _ in path):
+                raise RiderPath("data uses an unplanned or reset-spine lane")
+            pad = d[7] if len(d) > 7 else 0
+            bank = getattr(B, "r8sp", {}).get(key)
+        else:
+            raise RiderPath(f"data bit {i} has no packed or local driver ({d[0]})")
+        if bank is not None:
+            _, base, _, count = bank
+            pad = base + count
+        local_depth = 0 if depths is None else depths[i]
+        stages = (pad, bank, local_depth, modes[i], i in exceptions)
+        route = (sci, spn, tuple(id(lane) for lane, _ in path), stages)
+        if route not in groups:
+            total = sum(bound_lane_depth(lane) for lane, _ in path) + pad + local_depth + modes[i] * lockup_cycles
+            groups[route] = Route(d, path, total, [], [])
+        groups[route].data_bits.append(i)
+        groups[route].source_bits.append(sb)
+    return groups
+
+
+def check_depths(groups):
+    depths = sorted({g.depth for g in groups.values()})
+    if len(depths) > 1:
+        raise RiderSplitDepth(f"split word has unequal sub-route depths {depths}")
+
+
+@dataclass
 class Rider:
     anchor: int
-    data: range
+    data: tuple
     desc: tuple
     target: tuple
 
@@ -151,27 +211,18 @@ class Riders:
         if c.dirs.get(pn) != "input" or pn not in c.ports:
             raise RiderError(f"{data['inst']}.{pn} is not a data input")
         indices = span(data, len(c.ports[pn]))
-        ds = [B.sinks[(ci, pn, i)] for i in indices]
-        d = ds[0]
-        if d[0] == "int":
-            sci, spn, _, stage = d[1:5]
-            if any(x[0] != "int" or x[1:3] != (sci, spn) or x[4] != stage for x in ds):
-                raise RiderPath("local data bits do not share a driver and depth")
-            sbits = [x[3] for x in ds]
-            paths = []
-        elif d[0] == "x":
-            sp, sci, spn = d[1:4]
-            if any(x[0] != "x" or x[1:4] != (sp, sci, spn) or x[5:] != d[5:] for x in ds):
-                raise RiderPath("crossing data bits do not share a driver and landing depth")
-            sbits = [x[4] for x in ds]
-            paths = [trace(*B.bitpos[(sp, p, sci, spn, b)]) for b in sbits]
-            chain = tuple(id(lane) for lane, _ in paths[0])
-            if (any(tuple(id(lane) for lane, _ in path) != chain for path in paths)
-                    or any(lane.get("unplanned") or lane.get("spine") for lane, _ in paths[0])):
-                raise RiderPath("data bits do not share one packed lane path")
-        else:
-            raise RiderPath(f"data bit has no packed or local driver ({d[0]})")
-        sp = B.cpart[sci]
+        split = row.get("split", False)
+        if type(split) is not bool:
+            raise RiderError("split must be a boolean")
+        import bind_position_bank as PB
+        if PB.extra(B, ci, pn):
+            raise RiderPath("a position bank has no rider path")
+        depths, modes = B.input_link_depths(ci, pn, pc.ptype(p))
+        routes = route_groups(B, p, ci, pn, indices, depths, modes, {})
+        if split:
+            check_depths(routes)
+        elif len(routes) != 1:
+            raise RiderPath("data bits do not share one driver, packed path and sink stages")
         kind = "cell" if "cell" in sink else "inst"
         if kind == "cell":
             name = sink["cell"]
@@ -187,6 +238,31 @@ class Riders:
         dst = span(sink, self.target_width(p, kind, name, sink["port"]))
         if not self.inputs.get(target, {}).keys().isdisjoint(dst):
             raise RiderError(f"{sink}: overlaps another rider")
+        # Resolve the source piece across all routes from each driver. Validate
+        # every source before widening lanes or claiming any sink pins.
+        driver_bits = defaultdict(list)
+        for (sci, spn, _, _), route in routes.items():
+            driver_bits[(sci, spn)].extend(route.source_bits)
+        sources = {}
+        for (sci, spn), sbits in driver_bits.items():
+            sources[(sci, spn)] = self.source(source, sci, spn, sbits, dst, len(driver_bits) == 1)
+        if "group_width" in source and len(indices) != source["group_width"]:
+            raise RiderPath(f"sink is not a complete {source['group_width']}-bit piece")
+        for (sci, spn, _, _), route in routes.items():
+            port, key, w, src = sources[(sci, spn)]
+            d, path, data_bits = route.desc, route.path, tuple(route.data_bits)
+            sp = B.cpart[sci]
+            vkey = (sci, spn, key)
+            virt = self.ports[sp].setdefault(vkey, f"__rider_{spn}_{port}")
+            self.outputs[sp][(sci, virt)] = (key, w)
+            for sb, db in zip(src, dst):
+                rd = ("int", sci, virt, sb, d[4]) if not path else self.append(p, d, path, sci, virt, sb)
+                self.inputs[target].setdefault(db, []).append((ci, pn, len(self.groups[(ci, pn)])))
+                self.groups[(ci, pn)].append(Rider(data_bits[0], data_bits, rd, target + (db,)))
+
+    def source(self, source, sci, spn, sbits, dst, complete):
+        B, pc = self.B, self.pc
+        sp = B.cpart[sci]
         port = source["ports"][spn] if "ports" in source else source["port"]
         required = source.get("define")
         if required and required not in B.plan["partition_types"][pc.ptype(sp)].get("verilog_defines", []):
@@ -202,8 +278,13 @@ class Riders:
             w = pc.leaf_port(sp, sci, port, "output")
         if "group_width" in source:
             size = source["group_width"]
+            if type(size) is not int or size <= 0:
+                raise RiderWidth("group_width must be a positive integer")
             first = min(sbits)
-            if size != len(sbits) or first % size or sorted(sbits) != list(range(first, first + size)):
+            group = first // size
+            if any(b // size != group for b in sbits):
+                raise RiderPath(f"{spn} data bits span multiple {size}-bit source pieces")
+            if complete and (len(sbits) != size or sorted(sbits) != list(range(first, first + size))):
                 raise RiderPath(f"{spn} data bits are not a single complete {size}-bit source piece")
             lo = first // size * len(dst)
             src = span({"bits": [lo, lo + len(dst) - 1]}, w)
@@ -211,18 +292,7 @@ class Riders:
             src = span(source, w)
         if len(src) != len(dst):
             raise RiderWidth(f"source has {len(src)} bits, target slice has {len(dst)}")
-        # A virtual output per data pin and source port preserves leaf-based lane
-        # bookkeeping without changing the as-built ABI or creating a second route.
-        vkey = (sci, spn, key)
-        virt = self.ports[sp].get(vkey)
-        if virt is None:
-            virt = f"__rider_{spn}_{port}"
-            self.ports[sp][vkey] = virt
-            self.outputs[sp][(sci, virt)] = (key, w)
-        for sb, db in zip(src, dst):
-            rd = ("int", sci, virt, sb, d[4]) if not paths else self.append(p, d, paths[0], sci, virt, sb)
-            self.inputs[target][db] = (ci, pn, len(self.groups[(ci, pn)]))
-            self.groups[(ci, pn)].append(Rider(indices.start, indices, rd, target + (db,)))
+        return port, key, w, src
 
     def append(self, p, d, path, ci, port, bit):
         B = self.B
@@ -237,8 +307,19 @@ class Riders:
                 lane["width"] += 1
             prev = (lane, self.carried[key])
         bkey = (d[1], p, ci, port, bit)
+        # Distinct copies can reach the same partition through different lanes.
+        # Give each a receive-side key while sharing any common carried prefix.
+        alias = port
+        copy = 0
+        while bkey in B.bitpos:
+            lane, index = B.bitpos[bkey]
+            if lane is prev[0] and index == prev[1]:
+                break
+            copy += 1
+            alias = f"{port}$copy{copy}"
+            bkey = (d[1], p, ci, alias, bit)
         B.bitpos[bkey] = prev
-        return ("x", d[1], ci, port, bit, *d[5:])
+        return ("x", d[1], ci, alias, bit, *d[5:])
 
     def demand(self):
         """Demand at each original hop and FT slot, in data tracks (epoch is unchanged)."""
@@ -268,7 +349,7 @@ class Riders:
         if target not in self.complete:
             return None
         bits = self.inputs[target]
-        return [self.wire(*bits[i]) for i in range(len(bits))]
+        return [" & ".join(self.wire(*ref) for ref in bits[i]) for i in range(len(bits))]
 
     def wire(self, ci, pn, i):
         from bind import short_id
@@ -278,31 +359,31 @@ class Riders:
 def emit_inputs(B, attached, p, tn, ci, pn, e, lpd, rdo, expr, drv_w, decl, body, lis,
                 core_gate_ports, core_reset_gate, bank_values):
     """Extend the data stage banks with the riders, keeping the consumer ABI."""
-    from bind import core_input_latch_except_bits, short_id
-    import bind_position_bank as PB
+    from bind import short_id
 
     c = B.F.cells[ci]
     depths = list(lpd or [0] * len(e))
     modes = list(rdo)
-    for rider in attached:
-        i = rider.anchor
-        data = [B.sinks[(ci, pn, b)] for b in rider.data]
-        anchor = data[0]
-        label = f"{p} ({tn}) {B.rel_of(ci)}.{pn}[{rider.data.start}:{rider.data.stop - 1}]"
-        exceptions = core_input_latch_except_bits(B.plan, tn, c.module, pn)
-        if (any((depths[b], modes[b], b in exceptions, B.sinks[(ci, pn, b)][0])
-                != (depths[i], modes[i], i in exceptions, anchor[0]) for b in rider.data)
-                or any(x[0] == "x" and x[5:] != anchor[5:] or x[0] == "int" and x[4] != anchor[4] for x in data)):
-            B.errors.append(f"PLAN_RIDER_PATH {label}: data bits have different landing, relay or pipe stages")
-            return e + ["1'bx"] * len(attached), lpd, rdo
-        for bank in ("isp", "r8sp"):
-            specs = getattr(B, bank, {})
-            if len({specs.get((ci, pn, b)) for b in rider.data}) != 1:
-                B.errors.append(f"PLAN_RIDER_PATH {label}: data bits use different pad banks")
-                return e + ["1'bx"] * len(attached), lpd, rdo
-        if PB.extra(B, ci, pn):
-            B.errors.append(f"PLAN_RIDER_PATH {label}: a position bank has no rider path")
-            return e + ["1'bx"] * len(attached), lpd, rdo
+    # Recheck the pieces against the final sink state, including stages created
+    # during emit (such as local station chains).
+    by_piece = defaultdict(dict)
+    try:
+        for rider in attached:
+            copies = by_piece[rider.target[:-1]]
+            if rider.data in copies:
+                continue
+            routes = route_groups(B, p, ci, pn, rider.data, depths, modes, getattr(B, "_rider_lis_depth", {}))
+            if len(routes) != 1:
+                check_depths(routes)
+                raise RiderPath("data bits have different final routes or sink stages")
+            copies[rider.data] = next(iter(routes.values()))
+        for copies in by_piece.values():
+            if len(copies) > 1:
+                check_depths(copies)
+    except RiderError as exc:
+        B.errors.append(f"{exc.kind} {p} ({tn}) {B.rel_of(ci)}.{pn}: {exc}")
+        return (e + ["1'bx"] * len(attached), depths + [0] * len(attached),
+                modes + [0] * len(attached))
 
     result = list(e)
     for j, rider in enumerate(attached):

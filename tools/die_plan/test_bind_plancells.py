@@ -213,6 +213,27 @@ endmodule
         next(p for p in plan["ports"] if p["id"] == "a1s__0")["width"] = 16
         for tn, name in (("ta", "ys_o"), ("ts", "d1_i")):
             next(b for b in plan["partition_types"][tn]["buses"] if b["name"] == name)["width"] = 16
+    if mode.startswith("split"):
+        from copy import deepcopy
+
+        hop = next(p for p in plan["ports"] if p["id"] == "a0s__0")
+        hop["width"] = 4
+        extra = deepcopy(hop)
+        extra["id"] = "a0s_copy__0"
+        extra["src"]["bus"] = "ys_copy_o"
+        extra["dst"]["bus"] = "d0_copy_i"
+        plan["ports"].append(extra)
+        plan["lanes"].append({"id": "a0s_copy", "ports": [extra["id"]]})
+        plan["latency"]["lanes"]["a0s_copy"] = {
+            "cycles": 3 if mode == "split_unequal" else 2, "stations": 0, "boundary": 2}
+        for tn, old, new in (("ta", "ys_o", "ys_copy_o"), ("ts", "d0_i", "d0_copy_i")):
+            buses = plan["partition_types"][tn]["buses"]
+            bus = next(b for b in buses if b["name"] == old)
+            bus["width"] = 4
+            buses.append(dict(bus, name=new))
+    if mode == "descriptor":
+        die = base / "die.v"
+        die.write_text(die.read_text().replace(".d0(y0)", ".d0({y0_r1[7:4], y0[3:0]})"))
     row = {"cells": {}}
     if mode != "off":
         row["cells"]["front0"] = {"module": "front"}
@@ -228,6 +249,10 @@ endmodule
                               "source": {"port": "missing" if mode == "reference" else "valid",
                                          "bits": [0, 1] if mode == "width" else [0, 0]},
                               "sink": {"cell": "front0", "port": "tag", "bits": [0, 0]}}]
+        if mode in ("split_equal", "split_unequal"):
+            rider = row["riders"][0]
+            rider["split"] = True
+            rider["source"] = {"port": "valid", "group_width": 8}
         plan["partition_types"]["ts"]["relay_depth"] = [
             {"inst": "core", "port": "d0", "side": "sink", "D": 2}]
     (base / "riders.json").write_text(json.dumps({"types": {"ts": row}}))
@@ -259,6 +284,56 @@ def test_rider_crosses_feedthrough_and_relay_to_intercept(tmp_path):
     assert lane["width"] == 9 and lane["bound_stages"] == 3
 
 
+def test_rider_uses_bound_depth_when_asbuilt_descriptors_differ(tmp_path):
+    import json
+    import pytest
+    from test_bind import HAVE_YOSYS
+
+    if not HAVE_YOSYS:
+        pytest.skip("no Yosys or docker")
+    out, rc = _rider_bind(tmp_path, "descriptor")
+    report = json.loads((out / "bind_report.json").read_text())
+    assert rc == 0 and report["n_errors"] == 0, report["errors"]
+    lanes = json.loads((out / "bind_latency.json").read_text())["buses"]
+    lane = next(x for x in lanes if x["lane"] == "a0s")
+    assert lane["asbuilt_stages"] == [0, 1]
+    assert ".tag(rider_core_d0_0)" in (out / "rtl/bt_ts.sv").read_text()
+
+
+def test_split_rider_carries_both_copies_and_ands_them(tmp_path):
+    import json
+    import pytest
+    from test_bind import HAVE_YOSYS
+
+    if not HAVE_YOSYS:
+        pytest.skip("no Yosys or docker")
+    out, rc = _rider_bind(tmp_path, "split_equal")
+    report = json.loads((out / "bind_report.json").read_text())
+    assert rc == 0 and report["n_errors"] == 0, report["errors"]
+    lanes = json.loads((out / "bind_latency.json").read_text())["buses"]
+    assert {x["lane"]: x["rider_bits"] for x in lanes if "rider_bits" in x} == {
+        "a0s": 1, "a0s_copy": 1}
+    target = (out / "rtl/bt_ts.sv").read_text()
+    assert "{d0_copy_i_q[4]" in target or ", d0_copy_i_q[4]" in target
+    assert "{d0_i_q[4]" in target or ", d0_i_q[4]" in target
+    assert ".tag(rider_core_d0_0 & rider_core_d0_1)" in target
+
+
+def test_split_rider_unequal_depth_is_hard_with_latency_advisory(tmp_path, monkeypatch):
+    import json
+    import pytest
+    from test_bind import HAVE_YOSYS
+
+    if not HAVE_YOSYS:
+        pytest.skip("no Yosys or docker")
+    monkeypatch.delenv("OT_LATENCY_STRICT", raising=False)
+    out, rc = _rider_bind(tmp_path, "split_unequal")
+    report = json.loads((out / "bind_report.json").read_text())
+    assert rc != 0
+    assert any(e.startswith("PLAN_RIDER_SPLIT_DEPTH ") and "[4, 5]" in e
+               for e in report["errors"]), report["errors"]
+
+
 def test_rider_errors_are_named(tmp_path):
     import json
     import pytest
@@ -266,7 +341,8 @@ def test_rider_errors_are_named(tmp_path):
 
     if not HAVE_YOSYS:
         pytest.skip("no Yosys or docker")
-    for mode, kind in (("reference", "REF"), ("width", "WIDTH"), ("partial", "WIDTH"), ("path", "PATH")):
+    for mode, kind in (("reference", "REF"), ("width", "WIDTH"), ("partial", "WIDTH"), ("path", "PATH"),
+                       ("split_off", "PATH")):
         out, rc = _rider_bind(tmp_path / mode, mode)
         assert rc != 0
         errs = json.loads((out / "bind_report.json").read_text())["errors"]

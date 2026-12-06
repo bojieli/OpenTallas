@@ -2755,8 +2755,10 @@ class Binder:
                     attached = riders.groups.get((ci, pn))
                     if attached:
                         conns[(nm(ci), pn + "$riders")] = tuple(
-                            self._rel_desc(p, bit.desc, inst_vals, (nm(ci), pn, bit.anchor), nm)
-                            for bit in attached)
+                            (self._rel_desc(p, bit.desc, inst_vals, (nm(ci), pn, bit.anchor), nm),
+                             bit.anchor, bit.target[1][0],
+                             nm(bit.target[1][1]) if bit.target[1][0] == 'inst' else bit.target[1][1],
+                             bit.target[2:]) for bit in attached)
         obus = sorted((L["oname"], ("plan", L["width"]) if L.get("plan") else tuple((nm(it[1]), it[2], it[3]) if it[0] == "leaf" else
                                          ("fwd", it[1]["iname"], it[2]) for it in L["items"]))
                       for L in self.out_bus[p])
@@ -4622,6 +4624,44 @@ class Binder:
             return short_id(f"P_{k[1]}__{k[2]}", 80)
         return short_id(f"S_{k[1]}__{k[2]}", 80)
 
+    def input_link_depths(self, ci, pn, tn, record=False):
+        # Use the same per-bit pipe depths for the rider integrity check and emission.
+        F = self.F
+        c = F.cells[ci]
+        r = self.rel_of(ci)
+        width = len(c.ports[pn])
+        lpd = core_link_pipe_bits(self.plan, tn, c.module, pn, width) \
+            if core_link_pipe(self.plan, tn, c.module, pn) else None
+        rdm = relay_depth_map(self.plan, tn)
+        rds = relay_depth_sink_map(self.plan, tn).get((sv_id(r), pn), [])
+        rdo = [0] * width               # S81-COLGEN-3: bits whose depth comes from relay_depth (instance-level)
+        if (self.plan.get("clock") or {}).get("core_link_pipe", {}).get("sources") or rdm or rds:
+            sd = []
+            for i_ in range(width):
+                dd_ = self.sinks[(ci, pn, i_)]
+                x_ = core_link_src_depth(self.plan, tn, F.cells[dd_[1]].module, dd_[2], dd_[3]) \
+                    if dd_[0] == "int" else 0
+                y_ = rdm.get((sv_id(self.rel_of(dd_[1])), dd_[2]), 0) if dd_[0] == "int" else 0
+                if record and x_ and y_:
+                    self._et_err(f"relay_depth {tn}: {self.rel_of(dd_[1])}.{dd_[2]} also has a core_link_pipe source depth")
+                z_ = next((d_ for d_, l_, h_ in rds if i_ >= l_ and (h_ is None or i_ <= h_)), 0)
+                if record and z_ and (x_ or y_):
+                    self._et_err(f"relay_depth {tn}: sink {r}.{pn}[{i_}] also has a source-level pipe")
+                if record and z_:
+                    self.__dict__.setdefault("_rd_used", set()).add((tn, sv_id(r), pn))
+                sd.append(x_ or y_ or z_)
+                rdo[i_] = 1 if (y_ or z_) else 0
+                if record and y_:
+                    self.__dict__.setdefault("_rd_used", set()).add((tn, sv_id(self.rel_of(dd_[1])), dd_[2]))
+            if any(sd):
+                lpd = lpd or [0] * width
+                for i_, x_ in enumerate(sd):
+                    if record and x_ and lpd[i_]:
+                        self._et_err(f"core_link_pipe {tn}/{c.module}.{pn}[{i_}]: port-level and source-level "
+                                        "pipe on the same sink")
+                    lpd[i_] = lpd[i_] or x_
+        return lpd, rdo
+
     def _lob_annotate(self):
         """LAND-INTRA-STATIONS out-bus nets ("bus:<o>"): the D bound stations before u_bout_<o> are SOURCE cycles of
         the lane leaving that bus (like native internal stations): lane_pad() must not land them again at the receiver
@@ -5943,35 +5983,7 @@ class Binder:
                     e = [expr(self.sinks[(ci, pn, i)], ci, pn, i) for i in range(len(bits))]
                     if pn in core_gate_ports.get(c.module, ()):
                         e = [core_reset_gate(x, c, r, pn) for x in e]
-                    lpd = core_link_pipe_bits(self.plan, tn, c.module, pn, len(bits)) \
-                        if core_link_pipe(self.plan, tn, c.module, pn) else None
-                    rdm = relay_depth_map(self.plan, tn)
-                    rds = relay_depth_sink_map(self.plan, tn).get((sv_id(r), pn), [])
-                    rdo = [0] * len(bits)               # S81-COLGEN-3: bits whose depth comes from relay_depth (instance-level)
-                    if (self.plan.get("clock") or {}).get("core_link_pipe", {}).get("sources") or rdm or rds:
-                        sd = []
-                        for i_ in range(len(bits)):
-                            dd_ = self.sinks[(ci, pn, i_)]
-                            x_ = core_link_src_depth(self.plan, tn, F.cells[dd_[1]].module, dd_[2], dd_[3]) \
-                                if dd_[0] == "int" else 0
-                            y_ = rdm.get((sv_id(self.rel_of(dd_[1])), dd_[2]), 0) if dd_[0] == "int" else 0
-                            if x_ and y_:
-                                self._et_err(f"relay_depth {tn}: {self.rel_of(dd_[1])}.{dd_[2]} also has a core_link_pipe source depth")
-                            z_ = next((d_ for d_, l_, h_ in rds if i_ >= l_ and (h_ is None or i_ <= h_)), 0)
-                            if z_ and (x_ or y_):
-                                self._et_err(f"relay_depth {tn}: sink {r}.{pn}[{i_}] also has a source-level pipe")
-                            self.__dict__.setdefault("_rd_used", set()).add((tn, sv_id(r), pn)) if z_ else None
-                            sd.append(x_ or y_ or z_)
-                            rdo[i_] = 1 if (y_ or z_) else 0
-                            if y_:
-                                self.__dict__.setdefault("_rd_used", set()).add((tn, sv_id(self.rel_of(dd_[1])), dd_[2]))
-                        if any(sd):
-                            lpd = lpd or [0] * len(bits)
-                            for i_, x_ in enumerate(sd):
-                                if x_ and lpd[i_]:
-                                    self._et_err(f"core_link_pipe {tn}/{c.module}.{pn}[{i_}]: port-level and source-level "
-                                                    "pipe on the same sink")
-                                lpd[i_] = lpd[i_] or x_
+                    lpd, rdo = self.input_link_depths(ci, pn, tn, record=True)
                     # QC-PLAN-R8 11-20: on a core_input_lockup port the relay_depth stages (u_y_xd_*) go on the per-bit wires BEFORE the
                     # u_pc_nk pipe register (and latch): the pc register stays the last stage at the pin (core_input_anchor FIRM) and the
                     # relay stages split the long leg ahead of it (core_input_chain.tcl spreads d<N> + xd to the pc register); the per-bit
@@ -6429,7 +6441,7 @@ class Binder:
         rh = getattr(self, "_reg_hard", None) or {}
         for L in self.links:
             st = L["stages"]
-            bound = L["cycles"] if L.get("spine") else 2 + sum(h["stations"] for h in L["ft"]) + lane_pad(L) + int(L.get("internal_source_cycles", 0)) + int(L.get("internal_kit_source_cycles", 0)) + int(L.get("internal_kit_dest_core_cycles", 0)) + int(L.get("internal_dest_soft_cycles", 0)) + int(L.get("clock_landing_cycles", 0))
+            bound = bound_lane_depth(L)
             lat.append(dict(lane=L["lane"], src=L["src"], dst=L["dst"], bus_out=L["oname"], bus_in=L["iname"],
                             width=L["width"], planned_width=L.get("cap"), param=L.get("param"),
                             leaves=_seg_summary(L, F), source_bits=_source_bits(L, F), source_bit_order="lsb_first", forwarded=sum(1 for it in L["items"] if it[0] == "fwd"),
@@ -9307,6 +9319,16 @@ def lane_pad(L):
     return max(0, int(L["cycles"]) - 2 - sum(h["stations"] for h in L.get("ft", [])) - int(L.get("internal_source_cycles", 0))
                - int(L.get("internal_kit_source_cycles", 0)) - int(L.get("internal_kit_dest_core_cycles", 0))
                - int(L.get("internal_dest_soft_cycles", 0)) - int(L.get("clock_landing_cycles", 0)))
+
+
+def bound_lane_depth(lane):
+    """Register stages carried by a packed lane, including fixed hardware."""
+    if lane.get("spine"):
+        return lane["cycles"]
+    return 2 + sum(h["stations"] for h in lane["ft"]) + lane_pad(lane) + sum(
+        int(lane.get(k, 0)) for k in ("internal_source_cycles", "internal_kit_source_cycles",
+                                    "internal_kit_dest_core_cycles", "internal_dest_soft_cycles",
+                                    "clock_landing_cycles"))
 
 
 def _reset_latency_meta(out, wavefront):
