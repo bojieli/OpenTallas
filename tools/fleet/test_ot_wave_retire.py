@@ -45,14 +45,13 @@ class T(unittest.TestCase):
         d = mk(self.t, "s81", "p1", "private/FAM", "u", "NOT SIGNED", age=self.now - 2 * 86400 - 3600)
         self.assertEqual(self.cls(d)[0], "delete-candidate")  # private: 48 h
 
-    def test_signed_needs_index(self):
+    def test_signed_never_gated_by_archive(self):
+        # OWNER 12-06: archive is best-effort and never gates a delete
         d = mk(self.t, "s81", "p1", "items", "a", "SIGNED")
-        self.assertEqual(self.cls(d), ("keep", "signed-noindex"))
-        self.assertEqual(self.cls(d, index={"zz"}), ("keep", "signed-noindex"))
-        s = hashlib.sha256(open(os.path.join(d, "signoff.json"), "rb").read()).hexdigest()
-        self.assertEqual(self.cls(d, index={s}), ("delete-candidate", "signed-indexed"))
+        self.assertEqual(self.cls(d)[0], "delete-candidate")
+        self.assertEqual(self.cls(d, index={"zz"})[0], "delete-candidate")
         d = mk(self.t, "s81", "p1", "items", "b", "LOCAL_PASS_NEEDS_PARENT")
-        self.assertEqual(self.cls(d), ("keep", "signed-noindex"))
+        self.assertEqual(self.cls(d)[0], "delete-candidate")
 
     def test_hbm_keep_hubref(self):
         d = mk(self.t, "hbm", "p1", "items", "a", "NOT SIGNED")

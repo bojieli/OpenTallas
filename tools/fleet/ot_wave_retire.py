@@ -3,8 +3,7 @@
 (DISK-R2, OWNER standing rule: aggressive cleanup automatic on every build host).  Dry unless --apply.  Every deletion goes through ot-delete (guard:
 protected / live kit_wave records / live processes / leases) after its own dry run; a SKIP there is final.
 
-An item is KEPT when: HBM; a .keep; named in a hub lane file touched in the last 24 h (--refs); any signoff*.json says SIGNED / LOCAL_PASS* (or has no
-readable verdict) and its sha256 is not in the AGIdock INDEX record set (--index; a missing/empty index keeps every signed item: fail closed);
+An item is KEPT when: HBM; a .keep; named in a hub lane file touched in the last 24 h (--refs); (OWNER 12-06: signed-not-indexed no longer keeps; archive is best-effort and never gates a delete);
 younger than its age limit.  Age is measured on the newest-meaningful output: the first signoff json, else logs/, else the dir.
 Refs: --emit-refs HUB-COORD prints only EXACT item references from lane posts / handoff / private_specs of the last 24 h (census tables and files naming >200 paths never protect).
 Age limits (hours): private-kit unit 48 (signed+INDEXed, or NOT SIGNED / SMELL-MIDSTAGE / no signoff); items: no signed signoff 72, signed+INDEXed 168.
@@ -67,11 +66,9 @@ def classify(d, index, refs, now):
     for f in sos:
         v = verdict_of(f)
         if v is None or str(v).startswith(SIGNED_V):
-            signed = True
-            if not index or sha(f) not in index:
-                return "keep", "signed-noindex"
+            signed = True   # OWNER 12-06: archive never gates a delete (best-effort, async); no signed-noindex keep
     private = "/private/" in d
-    hours = 48 if private else (168 if signed else 72)
+    hours = 48 if private else 72   # OWNER 12-06: signed items age out like unsigned ones
     ref = sos[0] if sos else (os.path.join(d, "logs") if os.path.isdir(os.path.join(d, "logs")) else d)
     try:
         age_h = (now - os.stat(ref).st_mtime) / 3600
