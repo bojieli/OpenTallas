@@ -2746,6 +2746,18 @@ SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["i
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["internal_stations"]["items"]["properties"]["channel_um"] = {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"}}
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["internal_stations"]["items"]["properties"]["core_bits"] = {"type": "array", "items": {"type": "integer", "minimum": 0}, "minItems": 1}
 SCHEMA["properties"]["die"]["properties"]["channels"]["items"]["properties"]["clock_channel"] = {"type":"boolean"}
+# KV-RESET 12-06: optional die-top root of the forwarded timebase (timebase_tree.die_wiring; emitted by bind.emit_top)
+SCHEMA["properties"]["die"]["properties"]["timebase"] = {
+    'type': 'array', 'items': {'type': 'object', 'additionalProperties': False,
+                               'required': ['name', 'port', 'clk_domain', 'rst_n', 'parts', 'P', 'W'],
+                               'properties': {'name': {'type': 'string', 'pattern': '^[A-Za-z_][A-Za-z_0-9]*$'},
+                                              'port': {'type': 'string', 'pattern': '^[A-Za-z_][A-Za-z_0-9]*$'},
+                                              'clk_domain': {'type': 'string', 'minLength': 1},
+                                              'rst_n': {'type': 'string', 'minLength': 1},
+                                              'P': {'type': 'integer', 'minimum': 2},
+                                              'W': {'type': 'integer', 'minimum': 1, 'maximum': 16},
+                                              'parts': {'type': 'array', 'minItems': 1, 'uniqueItems': True,
+                                                        'items': {'type': 'string', 'minLength': 1}}}}}
 SCHEMA["properties"]["die"]["properties"]["abut_connected_ok"] = {"type": "boolean"}   # abut_g0.plan_pairs: connected abutting macro pairs are accepted
 # DIE-QC-97 11-09 (KW-FIX-43 ALERT 11:02): param_class_split.py (__pv clones) records the base type and the logic
 # parameter values each clone binds; provenance only, gen ignores them.

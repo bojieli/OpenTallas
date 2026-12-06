@@ -6267,6 +6267,18 @@ class Binder:
         import spare_ft
         for p, sp in getattr(self, "spare_ft", {}).items():
             conn[p].extend(spare_ft.connections(sp))
+        die_tb = self.plan["die"].get("timebase")
+        if die_tb:
+            # KV-RESET 12-06: the die-top root of the forwarded timebase, wired into every listed part (timebase_tree.die_wiring)
+            import timebase_tree
+            try:
+                tb_wires, tb_conn = timebase_tree.die_wiring(die_tb, {p: self.parts[p]["type"] for p in self.members}, self.types,
+                                                             {x.split()[-1] for x in ports})
+            except timebase_tree.TimebaseError as exc:
+                raise BindError(f"die timebase: {exc}") from exc
+            wires += tb_wires
+            for p, lst in tb_conn.items():
+                conn[p].extend(lst)
         scope = getattr(self, "_top_scope", None)
         for p in sorted(self.members):
             if scope is not None and p not in scope:

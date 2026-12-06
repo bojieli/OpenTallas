@@ -60,6 +60,31 @@ def _add_port(text, inst, port, net):
     return text[:o + 1] + stripped + ins + "\n    " + text[c:]
 
 
+def _add_input(text, port, W):
+    """declare `input wire [W-1:0] port` as the LAST port of the first module header (ANSI port list); fail closed otherwise"""
+    m = re.search(r"\bmodule\s+[A-Za-z_]\w*\s*", text)
+    if not m:
+        raise TimebaseError("add_port: no module header")
+    i = m.end()
+    if text[i:i + 1] == "#":
+        j = text.index("(", i)
+        i = RC._close(text, j) + 1
+        while text[i:i + 1].isspace():
+            i += 1
+    if text[i:i + 1] != "(":
+        raise TimebaseError("add_port: module header has no ANSI port list")
+    c = RC._close(text, i)
+    body = text[i + 1:c]
+    lines = body.split("\n")
+    k = max((n for n, l in enumerate(lines) if l.split("//")[0].strip()), default=None)
+    if k is not None:
+        code, _, cm = lines[k].partition("//")
+        lines[k] = code.rstrip() + "," + ((" //" + cm) if cm else "")
+    lines = lines[:k + 1] if k is not None else []
+    lines.append(f"    input wire [{W - 1}:0] {port}")
+    return text[:i + 1] + "\n".join(lines) + "\n" + text[c:]
+
+
 def apply(text, rows):
     """-> (RTL, receipts).  Fail closed; an empty list leaves the bytes untouched."""
     if not rows:
@@ -82,8 +107,8 @@ def apply(text, rows):
             raise TimebaseError(f"{name}: bad P/W")
         if not isinstance(row["bus"], str) or not _ID.fullmatch(row["bus"]):
             raise TimebaseError(f"{name}: bad bus port name")
-        if not isinstance(src, dict) or len(src) != 1 or next(iter(src)) not in ("root", "port"):
-            raise TimebaseError(f"{name}: src must be exactly one of root / port")
+        if not isinstance(src, dict) or not (set(src) == {"root"} or set(src) == {"port"} or set(src) == {"port", "add_port"}):
+            raise TimebaseError(f"{name}: src must be {{root}} or {{port[, add_port]}}")
         if not isinstance(nodes, list) or not nodes or len(nodes) > MAX_NODES:
             raise TimebaseError(f"{name}: nodes must be a non-empty list")
         if not re.search(rf"\b{re.escape(clk)}\b", text):
@@ -117,7 +142,14 @@ def apply(text, rows):
             bus_src = f"ltb_{name}_root_q"
         else:
             port = src["port"]
-            if not (isinstance(port, str) and _ID.fullmatch(port)) or not re.search(rf"\binput\b[^;,\n)]*\b{re.escape(port)}\b", text):
+            if not (isinstance(port, str) and _ID.fullmatch(port)):
+                raise TimebaseError(f"{name}: bad src port {port!r}")
+            declared = bool(re.search(rf"\binput\b[^;,\n)]*\b{re.escape(port)}\b", text))
+            if src.get("add_port") is True:
+                if declared or re.search(rf"\b{re.escape(port)}\b", text):
+                    raise TimebaseError(f"{name}: add_port {port!r}: the name already occurs in the module")
+                text = _add_input(text, port, W)
+            elif "add_port" in src or not declared:
                 raise TimebaseError(f"{name}: src port {port!r} is not a declared input")
             bus_src = port
         for n, i in zip(nodes, node_names(row)):
@@ -250,6 +282,54 @@ def plan_timebase(tn, t, sv, spec, pos, hop=250.0, fan=4):
     t.setdefault("relay_sites", {}).update(rsites)
     return dict(name=spec["name"], taps=len(spec["taps"]), relays=len(rows), max_hop_um=v["max_hop_um"], max_fanout=v["max_fanout"],
                 depth=v["depth"], cls="timebase", build=brep)
+
+
+def die_wiring(rows, parts, types, die_ports):
+    """OPTIONAL die-top root (plan die.timebase): one ot_li_tb_root at the die top, its bus wired into every listed part.
+    rows  [{name, port, clk_domain, rst_n, parts: [partition name], P, W}]
+    parts {partition name: type name}; types {type name: partition type dict}; die_ports set of die-top port names.
+    -> (wires, conn): wires = declaration + root lines for the die top; conn {part: [(port, net)]}.  Fail closed: the clock and
+    reset must be die-top ports, every listed part's type must carry a timebase_trees row whose src is exactly
+    {port: row.port, add_port: true} with the same P/W, every part of such a type must be listed (no floating bus input),
+    names unique, one root per row."""
+    wires, conn, seen_names, listed = [], {}, set(), set()
+    for r in rows or []:
+        keys = {"name", "port", "clk_domain", "rst_n", "parts", "P", "W"}
+        if not isinstance(r, dict) or set(r) != keys:
+            raise TimebaseError(f"die.timebase row needs exactly {sorted(keys)}")
+        nm = r["name"]
+        if not isinstance(nm, str) or not _ID.fullmatch(nm) or nm in seen_names:
+            raise TimebaseError(f"die.timebase: bad or duplicate name {nm!r}")
+        seen_names.add(nm)
+        clk = f"clk_{r['clk_domain']}"
+        if clk not in die_ports or r["rst_n"] not in die_ports:
+            raise TimebaseError(f"die.timebase {nm}: clock {clk} / reset {r['rst_n']} must be die-top ports")
+        if not (isinstance(r["parts"], list) and r["parts"]) or len(set(r["parts"])) != len(r["parts"]):
+            raise TimebaseError(f"die.timebase {nm}: parts must be a non-empty list without duplicates")
+        tnames = set()
+        for p in r["parts"]:
+            if p not in parts:
+                raise TimebaseError(f"die.timebase {nm}: unknown partition {p}")
+            if p in listed:
+                raise TimebaseError(f"die.timebase {nm}: partition {p} is on another timebase")
+            listed.add(p)
+            tn = parts[p]
+            tnames.add(tn)
+            ok = [x for x in (types[tn].get("timebase_trees") or [])
+                  if x.get("src") == {"port": r["port"], "add_port": True} and x["P"] == r["P"] and x["W"] == r["W"]]
+            if len(ok) != 1:
+                raise TimebaseError(f"die.timebase {nm}: type {tn} of {p} has no timebase_trees row with src "
+                                    f"{{port: {r['port']}, add_port: true}} and P/W {r['P']}/{r['W']}")
+        for p, tn in parts.items():
+            if tn in tnames and p not in r["parts"]:
+                raise TimebaseError(f"die.timebase {nm}: partition {p} of type {tn} is not listed: its {r['port']} input would float")
+        net = f"ltb_die_{nm}"
+        wires.append(f"    wire [{r['W'] - 1}:0] {net};")
+        wires.append(f"    (* keep = \"true\", dont_touch = \"true\" *) {CELL_ROOT} #(.P({r['P']}), .W({r['W']})) u_ltb_die_{nm}_root "
+                     f"(.clk({clk}), .rst_n({r['rst_n']}), .q({net}));  // die.timebase {nm}: the one root of the die")
+        for p in r["parts"]:
+            conn.setdefault(p, []).append((r["port"], net))
+    return wires, conn
 
 
 def gate(sv, rows, pos=None, hop=250.0, fan=4):
