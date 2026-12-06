@@ -1,0 +1,19 @@
+   73548 ctsgold/membership.tsv
+   73548 ctsspace/membership.tsv
+   73548 ctsfix/membership.tsv
+   73738 ctsdeps/primary.tsv
+   73738 ctsdeps/guarded.tsv
+  368120 total
+33cbd4b0b1abf3743a89e92792e4724920ed1c4b5d3829ef8b710f7fb63ff2ae  ctsgold/membership.tsv
+33cbd4b0b1abf3743a89e92792e4724920ed1c4b5d3829ef8b710f7fb63ff2ae  ctsspace/membership.tsv
+33cbd4b0b1abf3743a89e92792e4724920ed1c4b5d3829ef8b710f7fb63ff2ae  ctsfix/membership.tsv
+c27d803421f5c059572c61a88c993637fbed0dfc74c38d143a29e2f96821ee56  ctsdeps/primary.tsv
+c27d803421f5c059572c61a88c993637fbed0dfc74c38d143a29e2f96821ee56  ctsdeps/guarded.tsv
+2265d07dc022403db0dc0b6aad1ce59bddfe3d6aefd7194df1ed3171ed0b8bc1  ctsfix/clock_taps.tcl
+20465757443aff2066fa031901545f60b3912f45c081a92238f92ba75398a365  ctsfix/clock_taps.patch
+ctsgold/run.log:OT_CLOCK_TAPS CAP_CASCADE 12380 ejection chains (over-full tap -> full neighbour -> tap with room)
+ctsgold/run.log:GOLD elapsed_ms=895659
+ctsfix/validate.log:OT_CLOCK_TAPS CAP_CASCADE 12380 ejection chains (over-full tap -> full neighbour -> tap with room)
+ctsfix/validate.log:CAP_FINISHED_MS 148151
+.............................................................            [100%]
+61 passed in 16.79s

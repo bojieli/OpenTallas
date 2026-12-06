@@ -614,6 +614,29 @@ if {[llength $ct_taps] >= 2} {
     # KV-PC-DELTA-1115: opt-in OT_TAP_SPILL_UM: a tap that found no room within half a pitch retries with this reach
     set ct_lim [expr {$on in $ct_spilled ? $ct_spill : $ct_maxx}]
     set excess [expr {[llength [dict get $ct_by $on]] - $ct_cap}]
+    # Room membership is immutable while this pass builds candidates. Rebuild
+    # from the current tap order before each pass. Keep the exact Manhattan,
+    # span and live occupancy checks below. With an absolute reach, only tiles
+    # overlapping a tap's bounding square can contain an eligible sink.
+    set ct_room_taps {}
+    set ct_room_tiles {}
+    set ct_room_pitch 0
+    if {[info exists ::env(OT_TAP_REASSIGN_UM)] && $ct_lim > 0} {
+      set ct_room_pitch [expr {max(1,int(ceil($ct_lim/4.0)))}]
+    }
+    foreach ct_room_tap $ct_taps {
+      lassign $ct_room_tap ct_room_name ct_room_net ct_room_tx ct_room_ty
+      if {$ct_room_name eq $on || [llength [dict get $ct_by $ct_room_name]] >= $ct_cap} continue
+      lappend ct_room_taps $ct_room_tap
+      if {!$ct_room_pitch} continue
+      set ct_room_x0 [expr {int(floor(($ct_room_tx-$ct_lim)/$ct_room_pitch))}]
+      set ct_room_x1 [expr {int(floor(($ct_room_tx+$ct_lim)/$ct_room_pitch))}]
+      set ct_room_y0 [expr {int(floor(($ct_room_ty-$ct_lim)/$ct_room_pitch))}]
+      set ct_room_y1 [expr {int(floor(($ct_room_ty+$ct_lim)/$ct_room_pitch))}]
+      for {set ct_room_bx $ct_room_x0} {$ct_room_bx<=$ct_room_x1} {incr ct_room_bx} {
+        for {set ct_room_by $ct_room_y0} {$ct_room_by<=$ct_room_y1} {incr ct_room_by} {dict lappend ct_room_tiles [list $ct_room_bx $ct_room_by] $ct_room_tap}
+      }
+    }
     # extra distance of each sink to every other tap with room
     set cand {}
     foreach it [dict get $ct_by $on] {
@@ -621,8 +644,13 @@ if {[llength $ct_taps] >= 2} {
       set loc [[$it getInst] getLocation]; set x [lindex $loc 0]; set y [lindex $loc 1]
       set d0 [expr {abs($x - [lindex $over 2]) + abs($y - [lindex $over 3])}]
       set best ""; set bd 0
-      foreach tp $ct_taps {
-        if {[lindex $tp 0] eq $on || [llength [dict get $ct_by [lindex $tp 0]]] >= $ct_cap} continue
+      set ct_room_candidates $ct_room_taps
+      if {$ct_room_pitch > 0} {
+        set ct_room_key [list [expr {int(floor(double($x)/$ct_room_pitch))}] [expr {int(floor(double($y)/$ct_room_pitch))}]]
+        set ct_room_candidates {}
+        if {[dict exists $ct_room_tiles $ct_room_key]} {set ct_room_candidates [dict get $ct_room_tiles $ct_room_key]}
+      }
+      foreach tp $ct_room_candidates {
         set d [expr {abs($x - [lindex $tp 2]) + abs($y - [lindex $tp 3]) - $d0}]
         if {[info exists ::env(OT_TAP_REASSIGN_UM)] && $d+$d0 > $ct_lim} continue
         if {$ct_span > 0 && ![ct_span_fits [dict get $ct_sbox [lindex $tp 0]] [list [list $x $y]] $ct_span]} { incr ct_span_refused; continue }
@@ -685,9 +713,14 @@ if {[llength $ct_taps] >= 2} {
           lassign [[$it2 getInst] getLocation] x2 y2
           set d02 [expr {abs($x2 - [lindex $tf 2]) + abs($y2 - [lindex $tf 3])}]
           set rb ""; set rd 0
-          foreach tr $ct_taps {
+          set ct_room_candidates $ct_room_taps
+          if {$ct_room_pitch > 0} {
+            set ct_room_key [list [expr {int(floor(double($x2)/$ct_room_pitch))}] [expr {int(floor(double($y2)/$ct_room_pitch))}]]
+            set ct_room_candidates {}
+            if {[dict exists $ct_room_tiles $ct_room_key]} {set ct_room_candidates [dict get $ct_room_tiles $ct_room_key]}
+          }
+          foreach tr $ct_room_candidates {
             set rn [lindex $tr 0]
-            if {$rn eq $on || $rn eq $fn || [llength [dict get $ct_by $rn]] >= $ct_cap} continue
             set d [expr {abs($x2 - [lindex $tr 2]) + abs($y2 - [lindex $tr 3]) - $d02}]
             if {[info exists ::env(OT_TAP_REASSIGN_UM)] && $d+$d02 > $ct_lim} continue
             if {$ct_span > 0 && ![ct_span_fits [dict get $ct_sbox $rn] [list [list $x2 $y2]] $ct_span]} { incr ct_span_refused; continue }
