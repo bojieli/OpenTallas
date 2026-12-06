@@ -23,3 +23,4 @@
 - 2026-12-06 12:00 PST DIED [STAGE1-PROFILE] ot-push-main otpush-tolerant-swine-2221173 on tolerant-swine: rc=4 after 436 s, ended 12:00:54, log none, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
 - 2026-12-06 12:02 PST DONE [STAGE1-PROFILE] ot-push-main otpush-tolerant-swine-2495362 on tolerant-swine: rc=0 after 51 s, ended 12:02:27, log /srv/opentallas-scratch2/claude/STAGE1-PROFILE/publish-fixtures-push.out, cmd: ot-push-main 
 - 2026-12-06 12:04 PST DONE [STAGE1-PROFILE] ot-push-main otpush-tolerant-swine-2546972 on tolerant-swine: rc=0 after 82 s, ended 12:04:22, log /srv/opentallas-scratch2/claude/STAGE1-PROFILE/hub-sync-autopost-push.out, cmd: ot-push-main 
+- 2026-12-06 12:05 PST DONE [STAGE1-PROFILE] ot-push-main otpush-tolerant-swine-2258912 on tolerant-swine: rc=0 after 614 s, ended 12:05:00, log /srv/opentallas-scratch2/claude/STAGE1-PROFILE/redwatch-arch-push.out, cmd: ot-push-main 
