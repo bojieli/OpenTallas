@@ -1,0 +1,15 @@
+CL19_NATIVE_OR5 inputs A {_146504_ Y 0} B {{u_bound.u_u_red.ow\[1\]$_DFF_PN0_} QN 1} C {{u_bound.u_u_red.ow\[0\]$_DFF_PN0_} QN 1} D {u_bound.u_u_red.u_core busy 0} E {{u_bound.u_u_red.rdq\[0\]$_DFF_PN0_} QN 1}
+CL19_RDV_BRANCH 4 cells from u_bound.u_u_red.rd_v$_DFF_PN0_/QN to rd_v and local busy gate
+CL19_OR3 core branch 12 buffers pruned 2 boolean identity C=core_busy B=rd_v A=other_state
+OT_TT_SETUP_REPAIR or3 TT setup wns -148.69 tns -1346.35
+OT_TT_SETUP_REPAIR before TT setup wns -148.69 tns -1346.35
+CL19_DRIVE critical paths 27 edited 118
+Total Placement Failures:          0
+OT_TT_SETUP_REPAIR drive TT setup wns -94.85 tns -518.78
+CL19_MOVE unbranched unary cells 143
+Total Placement Failures:          0
+OT_TT_SETUP_REPAIR channel TT setup wns 0.94 tns 0.00
+ot-run: RAN on epyc9 (unit oth-ubuntu-1114367-1796525764): exit 0
+CL19_FIT_SINGLE_FF native placement internal WNS -54.73671516043055 TNS -13403.774479225924 endpoints 2070 period 833.000000
+CL19_FIT_SINGLE_FF calibrated placement internal WNS 0.7367995102924851 TNS 0.0 endpoints 0 period 833.000000
+ot-run: RAN on epyc7 (unit oth-ubuntu-1589505-1796526616): exit 0

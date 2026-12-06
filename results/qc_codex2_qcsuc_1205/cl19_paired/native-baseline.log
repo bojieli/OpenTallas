@@ -1,0 +1,4 @@
+OT_TT_SETUP_REPAIR after TT setup wns -148.69 tns -1478.37
+OT_CTS_MULTISCENE after FF hold wns 0.74 tns 0.00; TT setup wns -148.69
+OT_TT_SETUP_REPAIR cells 57185 added; wns -178.94 -> -148.69 tns -4100.51 -> -1478.37
+OT_TT_SETUP_REPAIR wrote /work/run/results/asap7/dp_slw_su_c__cl19bb38ef/base/4_cts.odb.tt
