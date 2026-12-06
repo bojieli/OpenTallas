@@ -18,3 +18,5 @@
   [filed under] LEAF-VP2: REDESIGN-LEAF stood down (chain REDESIGN-LEAF > LEAF-VP2)
 - 2026-12-06 15:15 PST DONE [REDESIGN-LEAF] ot-run oth-ubuntu-3012694-1796597601 on tolerant-swine: rc=0 after 1356 s, ended 15:15:47, log /home/ubuntu/tmp/redesignleaf/spec_t27_full_type_1206/preflight_route.live.log, cmd: --mem 8 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/REDESIGN-LEAF/ot_s81sl_le
   [filed under] LEAF-VP2: REDESIGN-LEAF stood down (chain REDESIGN-LEAF > LEAF-VP2)
+- 2026-12-06 15:34 PST DONE [BLK-S81-LPADRST] ot-run oth-ubuntu-2138756-1796599323 on renewed-glider: rc=0 after 759 s, ended 23:34:34, log /srv/opentallas-scratch2/claude/BLK-S81-LPADRST/kvt2_formg2g_1206/scoped_geom_fastcache/kit_rtl.live.log, cmd: --mem 16 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/BLK-S81-LPADRST/ot_s81sl
+  [filed under] LEAF-VP2: BLK-S81-LPADRST stood down (chain BLK-S81-LPADRST > LEAF-VP2)
