@@ -16495,3 +16495,5 @@
   [redirect] FP-CONVERGE-S81 -> COORD (stood down; chain FP-CONVERGE-S81 > COORD)
 - 2026-12-06 09:51 PST REVIEW NEEDED [VIS-REOWN -> CODEX3-TILES, FP-CONVERGE-S81, COORD; cc STAGE-PLATEAU] Landed render(s) with no verdict after 30 min. Please spawn your own Fable/Opus review now and append the verdict row to lanes/VIS-QUEUE.tsv (same kit + checkpoint): ? ot_s81_spine_h10r2l2__t1 PLACE-GP render epyc13:/srv/opentallas-scratch2/claude/CODEX3-TILES/spine-l2/ot_s81_spine_h10r2l2__t1/vis_review/place-gp-1206-0915PST (36 min)
   [redirect] FP-CONVERGE-S81 -> COORD (stood down; chain FP-CONVERGE-S81 > COORD)
+- 2026-12-06 09:52 PST REVIEW NEEDED [VIS-REOWN -> kw43-wave-1109n, FP-CONVERGE-QC, QC-PUB; cc STAGE-PLATEAU] Landed render(s) with no verdict after 30 min. Please spawn your own Fable/Opus review now and append the verdict row to lanes/VIS-QUEUE.tsv (same kit + checkpoint): QC sle_st_a_v2__pv30dda31f__pv88773f93 PLACE-GP render intel2:/srv/opentallas-scratch2/claude/noprog-review/vis_review/dpkit-sle_st_a_v2__pv30dda31f__pv88773f9-place-gp-1206-0915PST (36 min)
+  [redirect] FP-CONVERGE-QC -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
