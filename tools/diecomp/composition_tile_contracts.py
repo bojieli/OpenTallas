@@ -20,6 +20,7 @@ LEF_ET00 = "8c8d9ae9f48e865bb8d404a3d19d70b3fdfc0e204ebdbef80aa97c9391a14f66"   
 # TILES2 12-06: abstract-LEF sha256 per ETILE variant, from the exported stage-1 record of that variant (TILE-CONTRACTS.tsv row); a variant without an
 # export stays null (null never credits).
 LEF_ETILE = {"ET00": LEF_ET00,
+             "ET02": "4ad79b41ad9430e76343404b3ac09a7551597883d3234fbca13425dae385877b",   # epyc8 export_gen2/f651c88718a47680
              "ET03": "70d940d619891641bf26e612a8b37ab55ee0ae74f4ac2642a9f1f5242a99515c"}   # epyc9 export_gen2/81d5ebb9bd3ed582 ot_s81_etile__t4.lef
 
 
