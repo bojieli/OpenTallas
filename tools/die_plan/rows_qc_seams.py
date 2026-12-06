@@ -5,8 +5,10 @@
 
 (1) clock.ring_hold.monitor_write_edge = "fall" + monitor_edge_types (8 types whose u_cland_monitor_<i> status pins fail
     parent FF hold, worst -139.3 ps): kit constraints time them on fclk_in_cland_dn_<i>, the ring writes on the falling edge.
-(2) clock.hold_demand source "die_sta": per-bit receiver hold obligation measured by the per-bit ILM die STA of r002p
-    (slw_hc3 b_hw_i, slw_fe_v1__clfe325744__cldb4efe33, slw_hc2, sle_sc_v3); file + gate json installed by path + sha256.
+(2) clock.hold_demand source "die_sta": per-bit receiver hold obligation measured by the per-bit ILM die STA of r002p on the
+    REAL DIECLK inverter die clock (slw_hc3 b_hw_i, slw_fe_v1__clfe325744__cldb4efe33) plus every negative arst_n / start_i group
+    of the real-tree receipt (deficit + 2 ps; 17 receiver types); file + gate json installed by path + sha256.  A plan that
+    carries the ideal-clock file of qc_seams_1205 is upgraded.
 (3) tool hunks: the opt-in monitor code of main 54d66ea8db9 in the tree's tools/die_plan (clock_landings.py,
     landing_contract.py, schema.py), applied by text; a tree that already has it is left alone.
 NOT in this row: ring_write_rise of the 6 stm types (LATCH-FLOP K2; waits on its RTL phase controls).
@@ -20,8 +22,10 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-SRC = HERE.parents[1] / "physical/die_plan/qwen_compute/qc_seams_1205"
-REL = "qc_seams_1205"
+SRC = HERE.parents[1] / "physical/die_plan/qwen_compute/qc_seams_1206"
+REL = "qc_seams_1206"
+# demand files this row replaced: a plan that carries one of them is upgraded, any other hold_demand is a conflict
+SUPERSEDED = {"141f4a39b2e4c8c1e4e57e3335d95639fa6fccc84cd2b6ffa8e2d3ae37912d94": "ideal-clock sizing 12-05 (cd809c53998, qc_seams_1205)"}
 MON_TYPES = ["coll_ftc", "sle_st_a_v1__cl67389ecd", "sle_st_a_v1__cl989804f6__cl18eece69",
              "sle_st_a_v2__pv30dda31f__pvd2ec7769", "slw_sc_v2", "slw_st_a_v1__clb036e152",
              "slw_st_a_v1__clfc5867a6__pvdf8e5ca4", "slw_st_a_v1__clfc5867a6__pvf82a6c28"]
@@ -45,10 +49,10 @@ def edit_plan(plan):
               gate_json_sha256=sha256(SRC / "gate.json"),
               tool_sha256=json.loads((SRC / "hold_demand_die_sta.json").read_text())["provenance"]["tool_sha256"])
     cur = ck.get("hold_demand")
-    if cur is not None and cur != hd:
+    if cur is not None and cur != hd and cur.get("sha256") not in SUPERSEDED:
         raise ValueError(f"plan already carries a different clock.hold_demand: {cur}")
     ck["hold_demand"] = hd
-    return changed or cur is None, hd
+    return changed or cur != hd, hd
 
 
 def install(root):

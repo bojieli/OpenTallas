@@ -84,6 +84,27 @@ def rows(bits, setup, types, vclk, base, need=0.0, margin=10.0, hb_ps=10.0, setu
     return out, skip, tight
 
 
+SCALAR = ("arst_n", "start_i")
+
+
+def scalar_rows(ports, types, margin=2.0, hb_ps=10.0):
+    """reset / start wavefront seams (one flop per seam, ports arst_n / start_i) taken straight from a group receipt
+    (io_hold_parent receipt.json 'ports': port 'src->dst/bus', hold_ff_ps = worst FF hold of the group).  Demand = the
+    deficit + margin (the receiver pads its single input by -slack + margin).  -> rows like rows()"""
+    out = []
+    for x in ports:
+        bus = x["port"].rsplit("/", 1)[1]
+        h = x.get("hold_ff_ps")
+        if bus not in SCALAR or h is None or h >= 0:
+            continue
+        src, dst = x["src"], x["dst"]
+        D = margin - h
+        out.append(dict(pid=x["port"], bit=-1, src_part=src, src_type=types[src], src_bus=bus, dst_part=dst,
+                        dst_type=types[dst], dst_bus=bus, ff_hold_ps=h, demand_ps=round(D, 3), k=int(math.ceil(D / hb_ps - 1e-9)),
+                        setup_tt_ps=None))
+    return out
+
+
 def sha(p):
     return hashlib.sha256(Path(p).read_bytes()).hexdigest()
 
@@ -91,9 +112,13 @@ def sha(p):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("plan"); ap.add_argument("--top", required=True)
+    ap.add_argument("--top-all", help="top netlist naming every instance of the receipt (default --top)")
     ap.add_argument("--bits", nargs="+", required=True); ap.add_argument("--setup-bits", nargs="+", required=True)
     ap.add_argument("--vclk-json", required=True, help="{type: FF vclk latency ps of the viewed record}")
     ap.add_argument("--margin", type=float, default=10.0)
+    ap.add_argument("--scalar-receipt", help="group receipt.json of a real-clock parent run: its negative arst_n / start_i groups "
+                    "are added (demand = deficit + --scalar-margin)")
+    ap.add_argument("--scalar-margin", type=float, default=2.0)
     ap.add_argument("--out", required=True)
     a = ap.parse_args(argv)
     import gen_phys as G
@@ -114,9 +139,13 @@ def main(argv=None):
         return gen_rtl.sv_id(bus) in {x.split("[")[0] for _c, sel in LC.ring_input_ports(P, tn) for x in sel}
     got, skip, tight = rows(list(B.read(a.bits)), list(B.read(a.setup_bits)), instances(a.top),
                             json.loads(Path(a.vclk_json).read_text()), base, margin=a.margin, landed=landed)
+    if a.scalar_receipt:
+        types = instances(a.top_all or a.top)
+        got += scalar_rows(json.loads(Path(a.scalar_receipt).read_text())["ports"], types, a.scalar_margin)
     dem, ninst = H.harden(got, set())
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
-    gate = dict(bits={str(Path(p)): sha(p) for p in a.bits + a.setup_bits}, top=sha(a.top), vclk=sha(a.vclk_json))
+    gate = dict(bits={str(Path(p)): sha(p) for p in a.bits + a.setup_bits}, top=sha(a.top), vclk=sha(a.vclk_json),
+                **(dict(scalar_receipt=sha(a.scalar_receipt), scalar_margin=a.scalar_margin) if a.scalar_receipt else {}))
     (out / "gate.json").write_text(json.dumps(gate, indent=1) + "\n")
     rec = dict(schema=H.SCHEMA, status="UNCHECKED: repair input from ILM die STA; re-run die STA on the rebuilt views",
                provenance=dict(gate_json_sha256=sha(out / "gate.json"), tool="tools/die_plan/hold_demand_ilm.py",

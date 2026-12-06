@@ -1,0 +1,10 @@
+{
+ "bits": {
+  "/srv/opentallas-scratch2/claude/QC-SEAMS/diag_real/run_FF/bits_FF.tsv": "45c7abf8cbcd552f4a7d5ab8b0a25b053ad50236fb2c68300b5e6a5a3157a45a",
+  "/srv/opentallas-scratch2/claude/QC-SEAMS/diag_real/run_TT/bits_TT.tsv": "c22a8021aac5c1e06e47899bd25fe08f57ee224d66dfda65ab76e375e055dc98"
+ },
+ "top": "47c567c4893c8710d4c3bc4ec79e9e668446906e31ca9a4b1d70a452625e5a14",
+ "vclk": "bd99d21fd90ee794c67f5b3c531db703d35d822653d450e89bd891723b39b88f",
+ "scalar_receipt": "fe8113d0c552c9ae64bbdbcb65b5d573b4aec78de1d47d3e7c17d0914c27e1b3",
+ "scalar_margin": 2.0
+}

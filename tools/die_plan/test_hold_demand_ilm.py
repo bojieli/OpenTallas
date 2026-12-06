@@ -45,3 +45,13 @@ def test_scalar_port_demand_line(monkeypatch):
     s = gen_phys.die_sta_sdc_lines(P, "R", "inputs")
     assert "set_input_delay -min -110.0000 -clock vclk [get_ports {arst_n}]" in s
     assert "set_input_delay -min -120.0000 -clock vclk [get_ports {x_i[3]}]" in s
+
+
+def test_scalar_rows_from_a_receipt():
+    ports = [dict(port="a->b/arst_n", src="a", dst="b", hold_ff_ps=-2.721), dict(port="a->b/start_i", src="a", dst="b", hold_ff_ps=3.0),
+             dict(port="a->b/x_i", src="a", dst="b", hold_ff_ps=-9.0), dict(port="c->d/start_i", src="c", dst="d", hold_ff_ps=-4.668)]
+    got = I.scalar_rows(ports, dict(a="TA", b="TB", c="TC", d="TD"), margin=2.0)
+    assert [(r["dst_type"], r["dst_bus"], r["bit"], r["demand_ps"], r["k"]) for r in got] == [
+        ("TB", "arst_n", -1, 4.721, 1), ("TD", "start_i", -1, 6.668, 1)]
+    dem, _n = H.harden(got, set())
+    assert dem["inputs"]["TD"]["start_i"]["-1"][1] == 6.668
