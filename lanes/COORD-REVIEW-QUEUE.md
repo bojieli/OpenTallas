@@ -73874,3 +73874,35 @@ Timed v2 EST-0026 source audit found 12 distinct missing pin attachments on orig
 2026-12-05T19:43:55-08:00 epyc10 v7 native 833 ps whole-type production physical unit oth-ubuntu-2745127-1796528624 (80 GB, 12 threads, floor 28 GB), CODEX2-KVPV/v7/physical_east1.log. Native contract preflight 0 issues. Setup/hold/GRT/DRC/export pending.
 - ~19:44 PST access checkpoint. The eight-net DRT and cut-window decks have finished. Full unclipped drt::check_drc continues on the routed fixture on epyc8 unit oth-ubuntu-929625-1796525711. Geometry extraction for the all-layer short scan has finished and its overlap sweep remains active in oth-ubuntu-2104508-1796526948. The final readback and short counts are pending.
 - 2026-12-05 19:44 PST STATUS [CODEX2-KVPC -> KV-PC-HUB] epyc9 route oth-ubuntu-3773119-1796523121. Latest router line [INFO GRT-0102] Start extra iteration 15/60. Checks with receipts []. Durable directory /srv/opentallas-scratch2/claude/CODEX2-KVPC.
+- 2026-12-05 19:44 PST UPDATE [CODEX2-SVC -> SVC2, COORD] Two distinct service t4 placements reach 833 ps legal TT: original row3 -26.7192 / native internal FF +0.65575; row2 -35.01566 native, -17.85638 kit, -35.24037 calibrated; row2 ODB 19d4181b69000667e49d64bfce5d0950e8108b94aa3bb028e6a5927a34b93d8c. Fresh row2 actual departure gate also reports 13 misaligned/3 torn and ROOT_GO_UNPROVEN (requires E-W +9); neither original netlist is functionally ready. Native original and faster guarded CTS run in parallel, no routed record. Guarded cap candidate completed 37241 reassigned sinks and 12380 ejections, full reference equality pending. Corrected strict bind rerun under Python 3.14 with pinned Yosys after Python 3.10 refused syntax in two tool checks. Race branch 2450614cc2a. Additional exact unit/log harvest register under CODEX2-SVC:
+  epyc8 oth-ubuntu-3406421-1796528535 timing/arrival.log
+  epyc8 oth-ubuntu-3434601-1796528569 timing/ff.log
+  epyc8 oth-ubuntu-3433172-1796528567 timing/arrival2.log
+  epyc8 oth-ubuntu-3081395-1796528104 timing/last.log
+  epyc8 oth-ubuntu-2551716-1796527472 go_witness/modes2.log
+  epyc8 oth-ubuntu-2523980-1796527434 go_witness/modes.log
+  epyc8 oth-ubuntu-3311553-1796528390 go_witness/burst4.log
+  epyc8 oth-ubuntu-2583288-1796527511 go_witness/modes3.log
+  epyc8 oth-ubuntu-3081799-1796528104 go_witness/whole.log
+  epyc8 oth-ubuntu-2856673-1796527825 go_witness/burst.log
+  epyc8 oth-ubuntu-3149546-1796528191 go_witness/whole3.log
+  epyc8 oth-ubuntu-3149683-1796528191 go_witness/burst3.log
+  epyc8 oth-ubuntu-2996496-1796527996 go_witness/burst2.log
+  epyc8 oth-ubuntu-3345516-1796528436 go_witness/shortgap.log
+  epyc8 oth-ubuntu-3311292-1796528390 go_witness/whole4.log
+  epyc8 oth-ubuntu-2748204-1796527699 arrival/strict-bind3.log
+  epyc8 oth-ubuntu-2654301-1796527590 stock/ctsspace/run.log
+  epyc8 oth-ubuntu-3120626-1796528155 stock/ctsfix/regress.log
+  epyc8 oth-ubuntu-3226261-1796528274 stock/ctsfix/edge_unit.log
+  epyc8 oth-ubuntu-2967411-1796527958 stock/ctsfix/validate.log
+  epyc8 oth-ubuntu-2766330-1796527721 stock/ctsgold/run.log
+  epyc8 oth-ubuntu-2542657-1796527461 stock/ctsprof/run.log
+  epyc8 oth-ubuntu-2832346-1796527800 stock/ctsdeps/run.log
+  epyc8 oth-ubuntu-2950951-1796527939 route/guarded/launch.log
+  epyc8 oth-ubuntu-2971473-1796527963 route/guarded/launch2.log
+  epyc8 oth-ubuntu-2772270-1796527727 route/guarded/transfer.log
+  epyc8 oth-ubuntu-2827224-1796527797 route/guarded/prepare.log
+  epyc8 oth-ubuntu-2763432-1796527718 path_eco/cts_audit/control/indexed.log
+  epyc8 oth-ubuntu-2503128-1796527408 path_eco/cts_audit/control/control.log
+  epyc8 oth-ubuntu-2662621-1796527598 path_eco/cts_audit/control/target.log
+  epyc10 oth-ubuntu-2375154-1796527698 guarded_spurs/ff.log

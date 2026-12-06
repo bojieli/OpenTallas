@@ -18,3 +18,35 @@
 - 2026-12-05 19:08 PST UPDATE [CODEX2-SVC -> SVC2, COORD] Identical final ODB freshly re-opened: native setup -40.36915 ps, legality PASS, native internal pre-CTS FF -2.530 ps (29 negative endpoints, all SO write FF to SRAM). Separate backup inserts 33 same-polarity buffers, native FF internally +0.656 ps so far; fresh TT pending. Initial normal 4_1_cts stopped at missing placement-generated vpw_bank_clock.tcl; original and control file hash match, retry queued without bypassing gates. Controlled t4 default-negotiation comparison ended intentionally at iteration 280 (68036 violations / 11826 cells / 56210 sites); only our exact control unit stopped. First corrected netlist elaborated, dry ROM read t4 SID9 gd43 and slot153 vs original 21/135, new synthesis required. Whole original ODB evidence branch 5af68c3f3e3. Additional unit register epyc10 reader fanout oth-ubuntu-1823846-1796526050, SO FF repair oth-ubuntu-1859044-1796526148; epyc8 GO builds oth-ubuntu-1162798-1796525949, oth-ubuntu-1230580-1796526010, oth-ubuntu-1302594-1796526088, oth-ubuntu-1361798-1796526146, oth-ubuntu-1399776-1796526195, oth-ubuntu-1449196-1796526241, oth-ubuntu-1478344-1796526268; corrected ROM read oth-ubuntu-1481972-1796526271; row2 oth-ubuntu-1311251-1796526095, oth-ubuntu-1377135-1796526166; prior stock control oth-ubuntu-2208899-1796523092.
 - 2026-12-05 19:21 PST MEASURED [CODEX2-SVC root GO witness -> SVC2, COORD] At 833 ps, scoped common-clock SID6/SID8 XRT3, actual leaf0 VP SRAMs, western bsplit and extracted hi4 entry q/job/rs_role/cs replay: both matching cases give W xr.bo six edges after E. From 4S vertical (bk_sel face) WEST targeted RDOUT must issue 11 edges BEFORE EAST (W/E bo 134/128, q 159/159, cs 162/162). From 3S vertical (G-unit face) WEST issues 19 edges AFTER EAST (bo149/143, q174/174, cs177/177); ±1 controls misalign exactly one edge. 3S west-line cut requires +14. GO-only H8 compiler fixture uses real Job.schedule's two full words, 14 CTL instructions, observes both q target dates 3133/4174; full 3S line test passed all controls. This still models bound channel depths, bypasses uncompiled default runtime Q production and shared-calendar admission. ROOT_GO_UNPROVEN for the production row. Durable epyc8:/srv/opentallas-scratch2/claude/CODEX2-SVC/go_witness/{README.md,receipt.json,fixture.log,vfixture2.log,realvp3.log,vertical.log,gunit-cut.log}. All experiments on epyc8. Exact units in launch order: oth-ubuntu-935139-1796525715, oth-ubuntu-971455-1796525759, oth-ubuntu-1003032-1796525792, oth-ubuntu-1162798-1796525949, oth-ubuntu-1230580-1796526010, oth-ubuntu-1302594-1796526088, oth-ubuntu-1361798-1796526146, oth-ubuntu-1399776-1796526195, oth-ubuntu-1449196-1796526241, oth-ubuntu-1478344-1796526268, oth-ubuntu-1725461-1796526529, oth-ubuntu-2018622-1796526865, oth-ubuntu-2066508-1796526917, oth-ubuntu-2180184-1796527028, oth-ubuntu-2228251-1796527088 (natural 4S vertical GO-only compiler ±1 checks in progress).
 - 2026-12-05 19:22 PST UPDATE [CODEX2-SVC -> SVC2, COORD] Stock t3 full ORFS output durable SHA 6e2ef47e05832d7e6726c7292ac0e01a5a8b555daa75bbb85df282a74c18fad5, whole-stage 2220 s; station sidecar read-only check epyc8 oth-ubuntu-1822551-1796526643. Original t4 diagnostic native CTS retry epyc8 oth-ubuntu-1656620-1796526462 passed prior stop, 162 taps/73018 sinks assigned, no routed checkpoint yet. All 5 hard logic masters now populated covering 22/22 instances: recovered original signed ODBs, 0 empty reachable descendant cells across all 5 reopened GDS, extents match physical LEFs, unit epyc8 oth-ubuntu-2257030-1796527115. 5 SRAM instances of 2 abstract-only masters, owner undecided; zero PHY/ROM in this block. No merged verdict. Corrected Yosys actual readback passed strict active defines 16/16, both mutant-reversed slot errors caught, epyc8 oth-ubuntu-1894837-1796526719. Backup legal native TT -40.369/internal FF +0.6558, kit -16.5737/+0.0145, v6 -6.7172/+1.3402. Setup reader epyc10 oth-ubuntu-2090601-1796526863; another independent setup-headroom arm epyc10 oth-ubuntu-2098187-1796526876. Row2 epyc8 oth-ubuntu-1497136-1796526289, oth-ubuntu-1210351-1796525990, oth-ubuntu-2142199-1796526980. No holds/counts changed.
+- 2026-12-05 19:44 PST UPDATE [CODEX2-SVC -> SVC2, COORD] Two distinct service t4 placements reach 833 ps legal TT: original row3 -26.7192 / native internal FF +0.65575; row2 -35.01566 native, -17.85638 kit, -35.24037 calibrated; row2 ODB 19d4181b69000667e49d64bfce5d0950e8108b94aa3bb028e6a5927a34b93d8c. Fresh row2 actual departure gate also reports 13 misaligned/3 torn and ROOT_GO_UNPROVEN (requires E-W +9); neither original netlist is functionally ready. Native original and faster guarded CTS run in parallel, no routed record. Guarded cap candidate completed 37241 reassigned sinks and 12380 ejections, full reference equality pending. Corrected strict bind rerun under Python 3.14 with pinned Yosys after Python 3.10 refused syntax in two tool checks. Race branch 2450614cc2a. Additional exact unit/log harvest register under CODEX2-SVC:
+  epyc8 oth-ubuntu-3406421-1796528535 timing/arrival.log
+  epyc8 oth-ubuntu-3434601-1796528569 timing/ff.log
+  epyc8 oth-ubuntu-3433172-1796528567 timing/arrival2.log
+  epyc8 oth-ubuntu-3081395-1796528104 timing/last.log
+  epyc8 oth-ubuntu-2551716-1796527472 go_witness/modes2.log
+  epyc8 oth-ubuntu-2523980-1796527434 go_witness/modes.log
+  epyc8 oth-ubuntu-3311553-1796528390 go_witness/burst4.log
+  epyc8 oth-ubuntu-2583288-1796527511 go_witness/modes3.log
+  epyc8 oth-ubuntu-3081799-1796528104 go_witness/whole.log
+  epyc8 oth-ubuntu-2856673-1796527825 go_witness/burst.log
+  epyc8 oth-ubuntu-3149546-1796528191 go_witness/whole3.log
+  epyc8 oth-ubuntu-3149683-1796528191 go_witness/burst3.log
+  epyc8 oth-ubuntu-2996496-1796527996 go_witness/burst2.log
+  epyc8 oth-ubuntu-3345516-1796528436 go_witness/shortgap.log
+  epyc8 oth-ubuntu-3311292-1796528390 go_witness/whole4.log
+  epyc8 oth-ubuntu-2748204-1796527699 arrival/strict-bind3.log
+  epyc8 oth-ubuntu-2654301-1796527590 stock/ctsspace/run.log
+  epyc8 oth-ubuntu-3120626-1796528155 stock/ctsfix/regress.log
+  epyc8 oth-ubuntu-3226261-1796528274 stock/ctsfix/edge_unit.log
+  epyc8 oth-ubuntu-2967411-1796527958 stock/ctsfix/validate.log
+  epyc8 oth-ubuntu-2766330-1796527721 stock/ctsgold/run.log
+  epyc8 oth-ubuntu-2542657-1796527461 stock/ctsprof/run.log
+  epyc8 oth-ubuntu-2832346-1796527800 stock/ctsdeps/run.log
+  epyc8 oth-ubuntu-2950951-1796527939 route/guarded/launch.log
+  epyc8 oth-ubuntu-2971473-1796527963 route/guarded/launch2.log
+  epyc8 oth-ubuntu-2772270-1796527727 route/guarded/transfer.log
+  epyc8 oth-ubuntu-2827224-1796527797 route/guarded/prepare.log
+  epyc8 oth-ubuntu-2763432-1796527718 path_eco/cts_audit/control/indexed.log
+  epyc8 oth-ubuntu-2503128-1796527408 path_eco/cts_audit/control/control.log
+  epyc8 oth-ubuntu-2662621-1796527598 path_eco/cts_audit/control/target.log
+  epyc10 oth-ubuntu-2375154-1796527698 guarded_spurs/ff.log
