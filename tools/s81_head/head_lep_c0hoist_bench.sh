@@ -21,6 +21,14 @@ for f in physical/die_plan/s81/bind/source_modules/portfix178/{ot_s81_mu72_lnlan
   rtl/lib/{ot_rst_relay,ot_rst_relay_tree3,ot_sram_oldread_b64,ot_sram_showahead_1r1w,ot_sram_showahead_b64,ot_rst_fan,ot_rst_relay_tree3m}.sv \
   rtl/link/ot_link_crc32.sv; do SRC+=("$S/$f"); done
 SRC+=("$C0" "$TB")
+# HEAD-HL8: PUB=<plan published/> TOP=<bound s81_head_top.sv> adds the landing status collector check to every case
+# (BASE_PUB/BASE_TOP/BASE_PLAN with PLAN: every leaf depth must move by exactly the plan's status-stage change)
+STAT=()
+if [ -n "${PUB:-}" ]; then
+  python3 -I $R/tools/s81_head/head_lep_status_tb.py "$PUB" "$TOP" $W/tb_lepk_status.sv ${BASE_PUB:+--base-pub "$BASE_PUB" --base-top "$BASE_TOP" --plan "$PLAN" --base-plan "$BASE_PLAN"} > $W/status.log 2>&1 \
+    || { tail -5 $W/status.log; echo "STATUS_GEN FAIL"; exit 3; }
+  SRC+=($W/tb_lepk_status.sv "$S/rtl/common/ot_dp_clk_landing.sv"); STAT=(-DOT_LEPK_STATUS)
+fi
 (cd "$S" && sha256sum "${SRC[@]#$S/}" 2>/dev/null) > $W/sources.sha256; sha256sum "$C0" "$TB" >> $W/sources.sha256
 
 # W14a u_core parameters (DIECOMP E1 w14a_plan.json, plan hd_lep0N); NEW maps from tools/s81_head/head_lep_rfan_remap.py
@@ -44,13 +52,13 @@ run() { # name defines...
   local n=$1; shift; local d=$W/case_$n; mkdir -p $d
   printf '%s\n' "$@" > $d/defines.txt
   verilator --cc --exe --main --timing -Wno-fatal -Wno-lint -Wno-style --top-module tb_head_lepk_split --Mdir $d/obj \
-    -DSYNTHESIS -DOT_COLL_NATIVE32 -DOT_COLL_NATIVE32_OFF -DOT_HEAD_LEP_EAST_RX_NZ_PREDICT "${COM[@]}" "$@" \
+    -DSYNTHESIS -DOT_COLL_NATIVE32 -DOT_COLL_NATIVE32_OFF -DOT_HEAD_LEP_EAST_RX_NZ_PREDICT "${COM[@]}" ${STAT[@]+"${STAT[@]}"} "$@" \
     -y $S/rtl/lib -y $S/rtl/common -y $S/rtl/link -y $S/rtl/dsrom_sys/s81_ph -y $S/rtl/dsrom_sys/s81_ph/coll -y $H +libext+.sv+.v \
     "${SRC[@]}" > $d/build.log 2>&1 \
     && /usr/bin/make -C $d/obj -f Vtb_head_lepk_split.mk -j ${JOBS:-6} OPT_FAST=-O1 OPT_SLOW=-O0 OPT_GLOBAL=-O1 >> $d/build.log 2>&1 \
     || { echo "CASE $n BUILD_FAIL"; grep -m8 -i error $d/build.log; return; }
   timeout 3000 $d/obj/Vtb_head_lepk_split > $d/run.log 2>&1
-  echo "CASE $n rc=$?"; grep "^LEPK\|^FAIL" $d/run.log | grep -v " TX \|LEPK_FAULT" | head -20
+  echo "CASE $n rc=$?"; grep "^LEPK\|^FAIL\|^STATUS" $d/run.log | grep -v " TX \|LEPK_FAULT" | head -20
   command -v ot-delete >/dev/null && ot-delete $d/obj >/dev/null 2>&1
 }
 K=-DKCRED_DUT=28

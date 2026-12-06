@@ -261,6 +261,12 @@ module tb_head_lepk_split_dut(
 endmodule
 
 module tb_head_lepk_split;
+`ifdef OT_LEPK_STATUS
+  // HEAD-HL8 12-05: landing status collectors of the three split pieces, generated from the published wrappers
+  // (tools/s81_head/head_lep_status_tb.py): per-leaf root depth, AND of delayed leaf readies, sticky fault.
+  wire st_done; integer st_err;
+  tb_lepk_status_check u_status(.ck(ck), .done(st_done), .errors(st_err));
+`endif
 `ifndef GAP_MIN_DUT
 `define GAP_MIN_DUT 4
 `endif
@@ -487,6 +493,10 @@ module tb_head_lepk_split;
     $display("LEPK_SPLIT c0 cycle check mismatches %0d", u_dut.c0lat_err);
     if (u_dut.c0lat_err != 0) begin $display("FAIL c0 cycle check"); err = err + 1; end
     if (f_r || f_d) begin $display("FAIL fault ref=%0d dut=%0d", f_r, f_d); err = err + 1; end
+`ifdef OT_LEPK_STATUS
+    wait (st_done === 1'b1);
+    if (st_err != 0) begin $display("FAIL landing status collectors errors=%0d", st_err); err = err + st_err; end
+`endif
     if (err == 0) $display("LEPK_SPLIT PASS");
     else $display("LEPK_SPLIT FAIL errors=%0d", err);
     $finish;
