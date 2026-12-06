@@ -1,0 +1,82 @@
+{
+  "unit": "oth-ubuntu-1810627-1796527480",
+  "host": "epyc9",
+  "source_sha256": "041a7669242cda5c19c29a3ecc3d2ec936f547052d78776dbab8d67655fbb547",
+  "scope": "Layer usage/capacity stored in restored post-TT ODB after incremental routing. Two windows only; no whole-signal overflow measured.",
+  "native_stored_counters": {
+    "north": {
+      "M2": {
+        "use": 45466.0,
+        "capacity": 92048.0,
+        "overflow": 0
+      },
+      "M3": {
+        "use": 43210.0,
+        "capacity": 97545.0,
+        "overflow": 0
+      },
+      "M4": {
+        "use": 19967.0,
+        "capacity": 74800.0,
+        "overflow": 0
+      },
+      "M5": {
+        "use": 29138.0,
+        "capacity": 73150.0,
+        "overflow": 0.0
+      },
+      "M6": {
+        "use": 27632.0,
+        "capacity": 56144.0,
+        "overflow": 0.0
+      },
+      "M7": {
+        "use": 22882.0,
+        "capacity": 54845.0,
+        "overflow": 0.0
+      },
+      "M8": {
+        "use": 18832.0,
+        "capacity": 44880.0,
+        "overflow": 0
+      }
+    },
+    "east": {
+      "M2": {
+        "use": 56081.0,
+        "capacity": 113168.0,
+        "overflow": 0
+      },
+      "M3": {
+        "use": 56056.0,
+        "capacity": 122584.0,
+        "overflow": 0
+      },
+      "M4": {
+        "use": 24616.0,
+        "capacity": 91960.0,
+        "overflow": 0
+      },
+      "M5": {
+        "use": 37488.0,
+        "capacity": 91960.0,
+        "overflow": 0.0
+      },
+      "M6": {
+        "use": 36784.0,
+        "capacity": 68992.0,
+        "overflow": 0.0
+      },
+      "M7": {
+        "use": 29392.0,
+        "capacity": 68992.0,
+        "overflow": 0.0
+      },
+      "M8": {
+        "use": 23408.0,
+        "capacity": 55176.0,
+        "overflow": 0
+      }
+    }
+  }
+}
