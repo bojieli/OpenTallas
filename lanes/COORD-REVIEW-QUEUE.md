@@ -74345,3 +74345,4 @@ New attachment-clean GRT-RC checkpoint c54de1c0cac3024cbd6163bebf1983bcebf7297c4
 - 2026-12-05 20:22 PST OQRF detail route on epyc8 oth-ubuntu-1887620-1796526712. [INFO DRT-0195] Start 0th optimization iteration..
 - 2026-12-05 20:22 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> S81-DSDVDENS, SVC2; cc FP-CONVERGE-S81] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): S81 dsdv_slice_kv512_C__t1 PLACE-GP 134h50m epyc13:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/S81-DSDVDENS/dsdv_slice_kv512_C__t1_1130110304/gen/dsdv_slice_kv512_C__t1/vis_review/place-gp-1130-0515PST
   [redirect] S81-DSDVDENS -> SVC2 (stood down; chain S81-DSDVDENS > SVC2)
+- 2026-12-05 20:22 PST ADMISSION epyc7 codex2-head-exact-site-repair.service / oth-ubuntu-1540967-1796530935. Durable log measured/admission.log under CODEX2-HEAD.
