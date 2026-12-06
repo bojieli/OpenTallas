@@ -9160,6 +9160,18 @@ def src_manifest_cmd(sp):
     return cmd
 
 
+def _s1_later_inputs(paths):
+    """STAGE1-PROFILE: True when EVERY path is a later-stage record (lec / signoff / timing / provenance), never a routing input"""
+    try:
+        dd = str(Path(__file__).resolve().parents[1] / "die_plan")
+        if dd not in sys.path:
+            sys.path.insert(0, dd)
+        import stage_profile as _SP
+    except ImportError:
+        return False
+    return bool(paths) and all(_SP.later_stage_input(p) for p in paths)
+
+
 def _s1_advisory(code, detail="", **kw):
     """STAGE1-PROFILE: True = stage 1 and `code` is paperwork (one STAGE1-ADVISORY line printed): the caller goes on.  ImportError = old behaviour."""
     try:
@@ -14504,12 +14516,15 @@ def pre_gen_verdict(items, host, txt):
     role = {p: r for r, p in items}
     miss = []
     has_plan_assets = False
+    _paths = []
     for ln in (txt or "").splitlines():
         f = ln.split()
         if len(f) >= 2 and f[0] == "M":
             miss.append(f"{role.get(f[1], '?')} {f[1]}")
+            _paths.append(f[1])
         elif len(f) >= 3 and f[0] == "D":
             miss.append(f"{f[2]} (named by {f[1]})")
+            _paths.append(f[2])
         elif ln.startswith("P "):
             miss.append(ln[2:])
             has_plan_assets = True
@@ -14517,6 +14532,9 @@ def pre_gen_verdict(items, host, txt):
     if not miss:
         return ""
     kind = "input(s)" if has_plan_assets else "absolute input(s)"
+    if not has_plan_assets and len(_paths) == len(miss) and _s1_later_inputs(_paths):
+        if _s1_advisory(KIT_INPUT_MISSING, f"pre-gen check on host {host}: {len(miss)} later-stage record(s) absent: " + "; ".join(miss)[:300]):
+            return ""
     return (f"{KIT_INPUT_MISSING}: pre-gen check on host {host}: {len(miss)} {kind} do not resolve before any work: "
             + "; ".join(miss) + " (copy them into the kit / tree, or repoint the spec)")
 
