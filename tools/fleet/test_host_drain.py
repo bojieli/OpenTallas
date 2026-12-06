@@ -41,3 +41,37 @@ def test_load_caps_hub_file_then_cache(tmp_path, monkeypatch):
     assert HD.CACHE_S <= 60                                                                              # FLOW-OPS-1300 (d): an undrain is seen within a minute
     assert HD.load_caps(now=1100, fetch=fetch) == {"intel1": 250, "epyc9": 300} and len(calls) == 2      # 100 s later: fetched again
     assert HD.load_caps(now=5000, fetch=lambda: "") == {"intel1": 250, "epyc9": 300}                    # fetch failed: stale cache
+
+
+def test_local_caps_reuse_current_file_and_refresh_on_change(tmp_path, monkeypatch):
+    config = tmp_path / "kit_wave.json"
+    config.write_text('{"host_drain": {"epyc9": 250}}')
+    monkeypatch.setattr(HD, "KIT_WAVE_JSON", str(config))
+    monkeypatch.setattr(HD, "CACHE", str(tmp_path / "remote-cache.json"))
+    loads = []
+    parse = HD.caps_from_cfg
+
+    def track(data):
+        loads.append(data)
+        return parse(data)
+
+    monkeypatch.setattr(HD, "caps_from_cfg", track)
+    caps = HD.load_caps()
+    assert caps == {"epyc9": 250}
+    caps["epyc9"] = 999
+    assert HD.load_caps() == {"epyc9": 250} and len(loads) == 1
+
+    previous = config.stat()
+    config.write_text('{"host_drain": {"epyc9": 300}}')
+    os.utime(config, ns=(previous.st_atime_ns, previous.st_mtime_ns + 1_000_000))
+    assert HD.load_caps() == {"epyc9": 300} and len(loads) == 2
+
+    previous = config.stat()
+    replacement = tmp_path / "replacement.json"
+    replacement.write_text('{"host_drain": {"epyc9": 350}}')
+    os.utime(replacement, ns=(previous.st_atime_ns, previous.st_mtime_ns))
+    replacement.replace(config)
+    assert HD.load_caps() == {"epyc9": 350} and len(loads) == 3
+
+    config.write_text("malformed")
+    assert HD.load_caps(now=1000, fetch=lambda: '{"host_drain": {"epyc9": 400}}') == {"epyc9": 400}

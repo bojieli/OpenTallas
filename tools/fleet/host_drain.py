@@ -15,6 +15,7 @@ HUB = os.environ.get("OT_HUB_NAME", "intel2")
 KIT_WAVE_JSON = os.path.expanduser(os.environ.get("OT_KIT_WAVE_JSON", "~/coord/autopilot/kit_wave.json"))
 CACHE = os.path.expanduser(os.environ.get("OT_DRAIN_CACHE", "~/.cache/ot-run/drain_caps.json"))
 CACHE_S = int(os.environ.get("OT_DRAIN_CACHE_S", "60"))   # FLOW-OPS-1300 (FABLE-FLOW-1240 d): was 600 s, an undrain took up to 10 min to be seen off the hub
+_LOCAL_CAPS = (None, {})
 REMOTE_PY = ("import json,os;c=json.load(open(os.path.expanduser('~/coord/autopilot/kit_wave.json')));"
              "print(json.dumps({'dies':{k:{'gen_host_min_free_gb':(v or {}).get('gen_host_min_free_gb') or {}} for k,v in (c.get('dies') or {}).items()},'host_drain':c.get('host_drain') or {}}))")
 
@@ -36,10 +37,20 @@ def caps_from_cfg(cfg):
 
 def load_caps(now=None, fetch=None):
     """caps from the hub's kit_wave.json (read directly on the hub; elsewhere fetched by ssh and cached CACHE_S).  Unknown -> stale cache or {}."""
+    global _LOCAL_CAPS
     now = time.time() if now is None else now
     if os.path.isfile(KIT_WAVE_JSON):
         try:
-            return caps_from_cfg(json.load(open(KIT_WAVE_JSON)))
+            with open(KIT_WAVE_JSON) as config:
+                # One wave tick can check the same multi-megabyte config per candidate.
+                # Identify the opened file so atomic replacement invalidates the parse.
+                st = os.fstat(config.fileno())
+                key = (KIT_WAVE_JSON, st.st_dev, st.st_ino, st.st_mtime_ns, st.st_ctime_ns, st.st_size)
+                parsed_key, caps = _LOCAL_CAPS
+                if parsed_key != key:
+                    caps = caps_from_cfg(json.load(config))
+                    _LOCAL_CAPS = key, caps
+                return caps.copy()
         except (OSError, ValueError):
             pass
     cached = {}
