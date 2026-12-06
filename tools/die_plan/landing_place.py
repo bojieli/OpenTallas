@@ -672,8 +672,8 @@ def _centre(r):
 
 def _chain_clear_of_hard_cores(t, origin_xy, stages, margin=4.32):
     """Windows for one START relay chain: stages inside a core may leave by any side, picked
-    by Viterbi for the smallest longest hop (then total length). Stages not inside a core keep
-    their window, so a chain with none inside is unchanged."""
+    by Viterbi for the smallest longest hop (then total length). Edge windows move into
+    the placement core when the full window fits between its setbacks."""
     cores = _hard_core_rects(t)
     width, height = (t or {}).get('outline_um', (0, 0))
     edge = 4.32
@@ -690,8 +690,9 @@ def _chain_clear_of_hard_cores(t, origin_xy, stages, margin=4.32):
         r = [x - bw / 2, y - bh / 2, x + bw / 2, y + bh / 2]
         # S81 t46 12-04: a START window outside the outline edge band (stage xy y 1224.72 on a 1226.88 die) lies above the placement
         # core, so the runtime START grow is skipped (plain 18.7 um2 band, 57-63 cells).  It moves to the nearest in-band window.
-        if width and (r[0] < edge or r[1] < edge or r[2] > width - edge or r[3] > height - edge):
-            r = [round(min(max(r[0], edge), width - edge - bw), 5), round(min(max(r[1], edge), height - edge - bh), 5), 0, 0]
+        max_x, max_y = width - edge - bw, height - edge - bh
+        if min(max_x, max_y) >= edge and (r[0] < edge or r[1] < edge or r[0] > max_x or r[1] > max_y):
+            r = [round(min(max(r[0], edge), max_x), 5), round(min(max(r[1], edge), max_y), 5), 0, 0]
             r[2], r[3] = round(r[0] + bw, 5), round(r[1] + bh, 5)
         near = _clear_of_hard_cores(t, r, margin)
         opts = [near]
