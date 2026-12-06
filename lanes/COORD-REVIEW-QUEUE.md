@@ -79044,3 +79044,5 @@ STATE CODEX3-HEADCLK. Evidence branch claude/codex3-headclk-1206 a6b36302d5c. ep
   [redirect] BLK-S81-LPADRST -> COORD (chain end LEAF-VP2 is dead per LIVE-LANES.tsv; die integrator)
   [redirect] BLK-S81-LPADRST -> LEAF-VP2 (stood down; chain BLK-S81-LPADRST > LEAF-VP2)
 - 2026-12-06 06:06 PST [LEAF-REG-PROBE] kv_leaf__t5 place DONE (13:57 UTC), now in CTS on epyc8 (spec s81_ot_s81sl_kv_leaf__t5_1206111748); t3 t2 t5 t7 t13 still in place.
+- 2026-12-06 06:06 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> CODEX-AC, COORD; cc FP-CONVERGE-S81] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): S81 detail_packalign GRT 9h20m epyc13:/srv/opentallas-scratch2/claude/CODEX-AC/detail_packalign/vis_review/grt-1205-2045PST
+  [redirect] CODEX-AC -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
