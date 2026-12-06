@@ -4434,10 +4434,12 @@ def pilot_classes_state(d, die, state):
         if r.get("die") != die:
             continue
         c = pilot_key(d, die, r.get("item"), r.get("kind") or "type")
-        if r.get("q_status") == "SIGNED":
+        if r.get("q_status") in ("SIGNED", "ROUTED"):
+            # STAGE1-PROFILE (COORD 12-06, owner rule 10): a stage-1 ROUTED pilot proves its class for PILOT purposes only (the family launches on it);
+            # ROUTED is never in SIGNED_Q / a signed count
             signed.add(c)
         elif r.get("status") in ("RUNNING", "LAUNCHING") or r.get("enqueue_pending") or (
-                r.get("status") == "ENQUEUED" and r.get("q_status") not in ("FAIL", "SIGNED")):
+                r.get("status") == "ENQUEUED" and r.get("q_status") not in ("FAIL", "SIGNED", "ROUTED")):
             live[c] = live.get(c, 0) + 1
     return signed, live
 
@@ -22836,7 +22838,7 @@ def kpg_pilot_state(st, die, item):
         return ""
     r = max(rs, key=lambda x: float(x.get("updated") or 0))
     q = str(r.get("q_status") or "").upper()
-    if q in ("SIGNED", "SIGNED-LINKED") or r.get("status") == "DEDUP-CREDITED":
+    if q in ("SIGNED", "SIGNED-LINKED", "ROUTED") or r.get("status") == "DEDUP-CREDITED":      # ROUTED: pilot proof only (STAGE1-PROFILE)
         return "SIGNED"
     if q in ("FAIL", "CANCELLED") or r.get("status") == "FAIL":
         return "FAILED"

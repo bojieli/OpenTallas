@@ -52,3 +52,14 @@ def test_follow_queue_counts_routed_separately_and_never_signed(tmp_path):
     assert st["stage1_routed"] == {"s81": 1}
     assert K.stage1_routed_counts(st) == {"s81": 1}
     assert any("STAGE-1 ROUTED" in m for m in notices["s81"])
+
+
+def test_routed_pilot_proves_class_for_pilot_purposes_only():
+    d = {}
+    st = {"items": {"a": {"die": "s81", "item": "a", "status": "ENQUEUED", "q_status": "ROUTED"},
+                    "b": {"die": "s81", "item": "b", "status": "ENQUEUED", "q_status": "QUEUED"}}}
+    with mock.patch.object(K, "pilot_key", side_effect=lambda d_, die, item, kind: "cls_" + item):
+        signed, live = K.pilot_classes_state(d, "s81", st)
+    assert signed == {"cls_a"} and live == {"cls_b": 1}
+    assert K.kpg_pilot_state(st, "s81", "a") == "SIGNED" and K.kpg_pilot_state(st, "s81", "b") == "LIVE"
+    assert "ROUTED" not in K.SIGNED_Q and "ROUTED" not in K.TEMPLATE_SIGNED_JOB and "ROUTED" not in K.GRT_ARM_SIGNED
