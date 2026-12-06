@@ -1,0 +1,26 @@
+[
+ {
+  "net": "net127656",
+  "parents": [
+   "net127656"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "u_bound.u_y_xd_u_e13_xb_data_0_0.r\\[0\\]\\[475\\]",
+  "parents": [
+   "u_bound.u_y_xd_u_e13_xb_data_0_0.r\\[0\\]\\[475\\]"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "net65218",
+  "parents": [
+   "net65218"
+  ],
+  "bound_child": [],
+  "foreign": []
+ }
+]

@@ -1,0 +1,46 @@
+[
+ {
+  "cluster": 9,
+  "reference": "seed_9.rpt",
+  "target": "after_9.rpt",
+  "reference_sha256": "2c0e40b11ee3e0e29ae7d5368abe0b7d4e6a7d4dc38635be034fd08f2ad938e1",
+  "target_sha256": "2c0e40b11ee3e0e29ae7d5368abe0b7d4e6a7d4dc38635be034fd08f2ad938e1",
+  "baseline": 2,
+  "result": 2,
+  "new": 0,
+  "removed": 0
+ },
+ {
+  "cluster": 8,
+  "reference": "seed_8.rpt",
+  "target": "after_8.rpt",
+  "reference_sha256": "6803c7f443a57085dd0e75459aa2df29c857393599fd4d0d21b8052069cc7dbc",
+  "target_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "baseline": 2,
+  "result": 0,
+  "new": 0,
+  "removed": 2
+ },
+ {
+  "cluster": 92,
+  "reference": "seed_92.rpt",
+  "target": "sweep/1157632_92.rpt",
+  "reference_sha256": "c6e3cf45635ff785596f6c453372722f7ca774b7664e04932e6d56096a91fe61",
+  "target_sha256": "e1aae6bb21c77bbe965a75ed360e5a55f0488334a0aa314c0d1348dc11272b89",
+  "baseline": 2,
+  "result": 1,
+  "new": 0,
+  "removed": 1
+ },
+ {
+  "cluster": 103,
+  "reference": "seed_103.rpt",
+  "target": "sweep/1157632_103.rpt",
+  "reference_sha256": "2d1f369873880886d1453ed87b30d092c8c36a68dc11213e891d01ddd53f2e58",
+  "target_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "baseline": 1,
+  "result": 0,
+  "new": 0,
+  "removed": 1
+ }
+]
