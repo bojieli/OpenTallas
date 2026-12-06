@@ -14,6 +14,8 @@ loader = importlib.machinery.SourceFileLoader('ot_run_disk', str(Path(__file__).
 spec = importlib.util.spec_from_loader(loader.name, loader)
 m = importlib.util.module_from_spec(spec)
 loader.exec_module(m)
+m.DISK_OVERCOMMIT = 1.0      # the strict-reservation cases below keep their meaning; the FLEET-UTIL 12-06 overcommit / static cases are in test_ot_run_disk_overcommit.py
+m.STATIC_DISK_JOB_GB = 0
 
 
 class DiskReservation(unittest.TestCase):

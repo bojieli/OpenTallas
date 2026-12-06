@@ -214,6 +214,8 @@ HOST_MAX_DIE = {}   # v10 FLEET-PLACE 2026-10-19: the die COUNT cap is gone (ot-
 HOST_RESERVE = {"localhost": (16, 207)}   # KIT-OPS-2 2026-11-12 23:1x COORD (owner asked about intel2 idle at load 19/112): cap raised to 96 threads / ~800 GB in flight (16 threads + 207 GB stay back); scratch2 150 GB floor + nice unchanged; revert = .bak-kitops2-intel2cap-1112 (48, 400). Was: KW-FIX-45 11-12 COORD (owner): the hub (ot-run name "localhost" = intel2, it cannot ssh to itself) is a build host again, capped at 64 threads / ~600 GB in flight (112 threads, 1 TB): 48 threads + 400 GB stay back for the hub (was 8, 16)   # 2026-10-24 ~21:00 COORD (owner: use epyc1 fully; agents moved to rtx-pro): only ot-run clients remain here
 DIE_DISK_GB = int(os.environ.get("OT_RUN_DIE_DISK_GB", "60"))   # estimated scratch of one die chain (measured 10-19:
 # die case dirs 0.7 GB at start, die chains 16-40 GB per lane); the default --disk of a die job
+DISK_OVERCOMMIT = 1.5            # FLEET-UTIL 12-06 (OWNER: disk never blocks work): die reservations are worst case, so a host admits while reservations + this job <= DISK_OVERCOMMIT x real free (the sweeps keep freeing space)
+STATIC_DISK_JOB_GB = 60          # FLEET-UTIL 12-06: a die-priority job that DECLARES --disk <= this (gates, analysis, static checks) is not charged against the worst-case route reservations at all
 DISK_RESERVE_BELOW_GB = 2000     # below this, also reserve declared scratch for active die scopes
 # FLOW-32: a die scope running at least RUNNING_FULL_CHARGE_S is charged 1/RUNNING_CHARGE_DIV of its --disk; younger
 # scopes and queued launchers stay charged in full.  A die job never leaves the root under DIE_FREE_FLOOR_GB real free.
@@ -1528,14 +1530,16 @@ def drop_low_disk(ok, die, need, say=None, explicit=False):
                 say(f"ot-run: {h} skipped for this die job: DISK {free} GB free - {need} GB this job < {DIE_FREE_FLOOR_GB} GB real-free floor")
             continue
         reserve = 0
+        if explicit and need <= STATIC_DISK_JOB_GB and free >= need:
+            continue                         # gate / analysis / static class: real-free floor only (above), no route-reservation charge
         if free < DISK_RESERVE_BELOW_GB:
             reserve = die_disk_reserved(h, r.get("disk_dev"))
             if reserve is None:
                 reserve = (die_running(h) or 0) * DIE_DISK_GB
-        if free - reserve < need:
+        if reserve + need > DISK_OVERCOMMIT * free:
             out.pop(h)
             if say:
-                say(f"ot-run: {h} skipped for this die job: DISK {free} GB free - {reserve} GB running/queued die reservations{' on its root' if r.get('disk_dev') else ''} < {need} GB")
+                say(f"ot-run: {h} skipped for this die job: DISK {free} GB free - {reserve} GB running/queued die reservations{' on its root' if r.get('disk_dev') else ''} < {need} GB (reservations + job must stay <= {DISK_OVERCOMMIT:g} x free)")
     return out
 
 
