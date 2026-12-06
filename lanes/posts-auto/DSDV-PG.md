@@ -1,0 +1,1 @@
+- 2026-12-06 00:50 PST DONE [DSDV-PG] ot-run oth-ubuntu-1042832-1796546844 on loved-redfish: rc=0 after 195 s, ended 08:50:34, log /srv/opentallas-scratch2/claude/DSDV-PG/sta1/otrun.log, cmd: --hosts localhost --dir /srv/opentallas-scratch2/claude/DSDV-PG/sta1 --mem 40 --threads 8 -- bash /srv/opentallas-scratch2/claude/DSDV-PG/st
