@@ -1649,3 +1649,8 @@
   NO-PROGRESS epyc10 sle_hc0__cl929603c0__cl4baa7c9c__pv1c2f9baa__pv6e886d59 postplace_setup stage 10.8 h job 10.8 h: no new meaningful log line for 10.7 h; last: OT_POSTPLACE_WORST start=x_hc1_st_a_i[447] end=u_bound.u_cland_x_hc1_st_a_i/u_ring.dch[6].sd_c[63]$_
   NO-PROGRESS epyc10 sle_hc0__cl05696ed1 postplace_setup stage 10.6 h job 10.6 h: no new meaningful log line for 10.5 h; last: OT_POSTPLACE_WORST start=u_bound.u_u_xl0_3.g_t[1].g_flat.g_lv[2].g_c[3].f$_DFF_P_ end=u_bound.u_u_xl
   NO-PROGRESS epyc9 sle_st_a_v2__pv4242de79 postcts_gate_FF stage 6.7 h job 10.7 h: no new meaningful log line for 6.2 h; last: SO DONE 1
+- 2026-12-06 12:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-06 12:52 PST: 334 running jobs, PROGRESSING 292, PLATEAU 16, SLOW 22, NO-PROGRESS 4 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc10 sle_hc0__cl05696ed1 postplace_setup stage 11.6 h job 11.6 h: no new meaningful log line for 11.5 h; last: OT_POSTPLACE_WORST start=u_bound.u_u_xl0_3.g_t[1].g_flat.g_lv[2].g_c[3].f$_DFF_P_ end=u_bound.u_u_xl
+  NO-PROGRESS epyc9 sle_st_a_v2__pv4242de79 postcts_gate_FF stage 7.7 h job 11.7 h: no new meaningful log line for 7.2 h; last: SO DONE 1
+  NO-PROGRESS epyc8 dsdv_slice_lepw_mu_C__t1 5_1_grt stage 7.4 h job 19.1 h: grt_overflow best 0 last 443851 rows 2 window-gain 0.0%; stagnant 6.9 h; last event 0.3 h ago, log write 0.3 h ago (1328 lines)
+  NO-PROGRESS epyc13 mgd run stage 2.3 h job 2.3 h: last event 2.3 h ago, log write 1.8 h ago (1 lines), cpu idle (hung)
