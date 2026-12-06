@@ -587,7 +587,7 @@ def continue_kit(kit, runner, goal, mem, threads, run=subprocess.call, preflight
             runner = alt
     if not proof_only and so_tool and goal not in ("cts", "grt"):
         so_tool(kit)
-    if not proof_only and toolcheck and toolcheck(kit, run) == 15:
+    if not proof_only and toolcheck and toolcheck(kit) == 15:      # its own subprocess: the injected runner counts physical steps only
         print("KIT_TOOLS_MISSING: autopilot stopped before physical runner (every stage database is kept)", flush=True)
         return 15
     command = ["bash", runner, str(kit), goal, str(mem), str(threads)]

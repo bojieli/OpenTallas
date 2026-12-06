@@ -51,6 +51,8 @@ def died_rows(coord, since=""):
                 origin, cls = DC[d0], "posted:" + d0
             if cls in SIGTERM:
                 origin = "sigterm"
+            if origin == "unknown" and F.no_evidence(cause):
+                origin, cls = "no-evidence", "no cause text / no log"
             rows.append(dict(t=t, lane=lane, host=host, rc=int(rc), secs=int(secs), origin=origin, cls=cls,
                              stage=F.stage_of((cause or "") + " " + ("" if log == "none" else os.path.basename(log)), cmd + " " + lane)))
     return rows

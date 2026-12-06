@@ -72,6 +72,12 @@ RULES = (
      r"|restaged: unstarted ot-run waiter|queued \d+ min with no container|ADMISSION_TOOLS FAIL"),
     (1, "docker", I, "retry", True,
      r"Cannot connect to the Docker daemon|docker: Error response from daemon|OCI runtime (?:create|exec) failed|^bwrap: |error during connect"),
+    # --- FLOW-RESUME 12-06: classes read from a sample of the 2,355 deaths the first rule set left unclassified (1,226 job-hours)
+    (1, "docker-usage", T, "fix-flow", False, r"Run 'docker run --help' for more information|docker: invalid reference format|unknown flag: --"),
+    (1, "missing-input", T, "restore-input", False,
+     r"ot-run: \S+ skipped: no /|ot-run: NEEDS: \S+ lacks /|HELPER_MISSING|TREE-COW REFUSED|SPILL not possible: absolute symlink|lacks the (?:kit|tree|input)"),
+    (1, "admission", I, "retry", True, r"REBALANCE: not admitted|LOAD SPILL not possible|ot-run: \S+ +admits +\d+ GB \(avail"),
+    (1, "state-not-death", C, "none", False, r"WAIT-PLAN-VISUAL|WAIT-VISUAL|WAIT-FORM|ROW-GATE NOT-READY|STOP_REPUB"),
     (1, "manual-cancel", C, "none", False, r"OT-RUN-CANCEL reason=(?:hang|design|manual)|KW_STAGE_CANCELLED|QUEUE-CANCELLED|\bSUPERSEDED\b|WITHDRAW-REQUESTED"),
     # ---- tier 2: measured design verdicts
     (2, "timing", D, "none", False,
@@ -79,7 +85,10 @@ RULES = (
      r"|physical signoff did not pass|signoff gates not PASS|NOT[ _]SIGNED"),
     (2, "congestion", D, "none", False, r"GRT-0116|GRT-0118|GRT-0183|GRT-0228|GRT-0273|OT_GRT_CONGESTED_FAIL|routing congestion|overflow plateau"),
     (2, "no-progress", D, "none", False, r"NO_PROGRESS|NOCONVERGE|NOPROG(?:-KILL| stop)|non-convergence|hop census"),
-    (2, "lec", D, "none", False, r"NOT EQUIVALENT|LEC_FAIL|LEC exit [1-9]"),
+    (2, "lec", D, "none", False, r"NOT EQUIVALENT|LEC_FAIL|LEC exit [1-9]|\bLEC_RC [1-9]"),
+    (2, "bind", D, "none", False,
+     r"\bELAB_FAIL\b|\bRC_ELAB [1-9]|\bBIND_RC [1-9]|bind: plan_gate_pre[^\n]* refused|bind: ERROR kit-rtl: no partition type|\bRC_BIND [1-9]|compare FAIL|\bEMIT \S+: "),
+    (2, "rtl-error", D, "none", False, r"%Error: Exiting due to|%Error(?:-\w+)?: [^\n]*\.s?v:\d+|syntax error[^\n]*\.s?v"),
     (2, "geom", D, "none", False, r"AUTO-GEOM FAIL|GEOM VERDICT[^\n]*\bBAD\b"),
     (2, "drc", D, "none", False, r"MERGED_GDS_DRC[^\n]*FAIL|merged[- ]DRC FAIL|\bdrc[= ]+FAIL|M\d\.S\.\d|shorts? [1-9]\d* "),
     (2, "legalize", D, "none", False, r"\[ERROR DPL-\d+\]|Error: [^\n]*\bDPL-\d+"),
@@ -94,21 +103,32 @@ RULES = (
      r"\] Error 241\b|stopped by signal 15|signal 15:|SystemExit: 143|make exit 143|\brc[ =]+143\b|terminated by signal 15|stopped from outside|host reboot"),
     # ---- tier 4: generic tool errors
     (4, "drt-nopath", T, "fix-flow", False, r"DRT-0255|DRT-1231"),
-    (4, "tool-crash", T, "retry", True, r"Segmentation fault|Signal (?:6|11) received|SIGSEGV|SIGABRT|core dumped|\brc[ =]+139\b|CRASH step rc"),
+    (4, "tool-crash", T, "retry", True,
+     r"Segmentation fault|Signal (?:6|11) received|SIGSEGV|SIGABRT|core dumped|\brc[ =]+139\b|CRASH step rc|\d+# _start in openroad|^Aborting\.\.\."),
     (4, "flow-script", T, "fix-flow", False,
      r"Error: [\w./-]+\.tcl, \d+|can't read \"|invalid command name \"|Traceback \(most recent call last\)|^(?:\w+\.)*\w+(?:Error|Exception): "
-     r"|command not found|No such file or directory|FileNotFoundError|usage: |unrecognized arguments|schema failed|cut\.tcl"),
+     r"|command not found|No such file or directory|FileNotFoundError|usage: |unrecognized arguments|schema failed|cut\.tcl|: unbound variable"),
     (4, "tool-error", T, "fix-flow", False, r"\[ERROR [A-Z]+-\d+\]"),
     # ---- tier 5: a gate said FAIL and named nothing above: a verdict
+    # the job reached its own end marker / wrote a verdict and still exited non-zero: findings of a checker, not a crash (ot_deathclass CHECKER-RC)
+    (5, "checker-findings", D, "none", False, r"\(finished, exit rc \d+: findings or verdict\)|\"stage_check\": \"PASS\"[^\n]*\(finished"),
     (5, "gate", D, "none", False, r"^FAIL_(?:POSTCTS|PREFLOOR|POSTPLACE|route|GRT_MODE)\b|^[A-Z][A-Z0-9_]+ FAIL\b|: FAIL\b|\"verdict\": \"FAIL\""),
 )
-CLASSES = tuple(r[1] for r in RULES) + ("rc-kill", "rc-term", "rc-ssh", "rc-notrun", "rc-segv", "rc-setup", "unknown")
+CLASSES = tuple(r[1] for r in RULES) + ("rc-kill", "rc-term", "rc-ssh", "rc-notrun", "rc-segv", "rc-setup", "rc-docker", "rc-timeout", "unknown")
 _RX = tuple((t, c, o, f, a, re.compile(rx, re.M)) for t, c, o, f, a, rx in RULES)
 # exit codes alone (tier 6): only what the code itself proves
 RC_ONLY = {137: ("rc-kill", I, "grow-mem", True), -9: ("rc-kill", I, "grow-mem", True), 247: ("rc-kill", I, "grow-mem", True),
            143: ("rc-term", I, "read-kill-ledger", False), -15: ("rc-term", I, "read-kill-ledger", False), 241: ("rc-term", I, "read-kill-ledger", False),
            255: ("rc-ssh", I, "retry", True), 141: ("rc-ssh", I, "retry", True), 78: ("rc-notrun", I, "retry", True), 75: ("rc-notrun", I, "retry", True),
-           139: ("rc-segv", T, "retry", True), 127: ("rc-setup", T, "fix-flow", False), 126: ("rc-setup", T, "fix-flow", False)}
+           139: ("rc-segv", T, "retry", True), 127: ("rc-setup", T, "fix-flow", False), 126: ("rc-setup", T, "fix-flow", False),
+           125: ("rc-docker", T, "fix-flow", False), 124: ("rc-timeout", I, "read-kill-ledger", False)}
+NO_EVIDENCE_RE = re.compile(r"^\s*$|^rc[ =]*-?\d+(?: after \d+ s)?[,;:]? *(?:no log|the log holds only ot-run lines)|^rc=\d+$|^-?\d+$")
+
+
+def no_evidence(text):
+    """True when a death left nothing to classify: no cause text, no log, or a log that holds only the launcher's own lines.  Such a death is
+    'unknown' for want of evidence, not for want of a rule (M 12-06: 1,613 of the 2,355 unclassified died posts, 890 of 1,226 h)"""
+    return bool(NO_EVIDENCE_RE.search(str(text or "").strip()[:200]))
 ADMISSION_NOISE = re.compile(r"^(?:ot-run: (?:waiting|queued|RAN on|admitted)|ot-heavy: (?:admitted|waiting))[^\n]*\n?", re.M)
 
 

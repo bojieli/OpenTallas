@@ -77,6 +77,27 @@ def test_signoff_record_with_a_measured_fail_is_design_even_when_a_gate_did_not_
     assert c("NOT_SIGNED setup_tt: FAIL WNS -224.14 ps < -42 (P_die 833 ps)", 1) == ("design", "timing")
 
 
+def test_classes_from_the_unclassified_sample_1206():
+    for text, rc, want in (
+            ("Run 'docker run --help' for more information", 125, ("tool", "docker-usage")),
+            ("", 125, ("tool", "rc-docker")),
+            ("ot-run: epyc9 skipped: no /srv/opentallas-scratch2/claude/x/kit", 1, ("tool", "missing-input")),
+            ("ot-run: NEEDS: epyc8 lacks /srv/opentallas-scratch2/claude/tree_mat", 1, ("tool", "missing-input")),
+            ("ot-run: REBALANCE: not admitted on epyc9 within 1800 s; placing again", 1, ("infra", "admission")),
+            ("%Error: Exiting due to 3 error(s)", 1, ("design", "rtl-error")),
+            ("ELAB_FAIL", 1, ("design", "bind")), ("BIND_RC 1", 1, ("design", "bind")),
+            ("bind: ERROR kit-rtl: no partition type sle_su_l1 in the plan", 1, ("design", "bind")),
+            ("LEC_RC 2", 2, ("design", "lec")),
+            ("ELAB_PASS (finished, exit rc 1: findings or verdict)", 1, ("design", "checker-findings")),
+            ("x.sh: line 4: RUN: unbound variable", 1, ("tool", "flow-script")),
+            ("7# _start in openroad", 1, ("tool", "tool-crash")),
+            ("KW_STAGE plan_visual 2026-12-01 10:00 UTC :: WAIT-PLAN-VISUAL: missing fresh plan image", 1, ("cancel", "state-not-death"))):
+        assert c(text, rc) == want, text
+    assert F.no_evidence("") and F.no_evidence("rc 1 after 44 s, no log") and F.no_evidence("rc=1")
+    assert F.no_evidence("rc 1 after 5 s; the log holds only ot-run lines (the command wrote its output to x)")
+    assert not F.no_evidence("ELAB_FAIL") and not F.no_evidence("make: *** [x] Error 1")
+
+
 def test_cancel_and_unknown():
     assert c("OT-RUN-CANCEL reason=design", 143) == ("cancel", "manual-cancel")
     assert c("OT-RUN-CANCEL reason=infra", 143) == ("infra", "infra-cancel")

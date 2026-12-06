@@ -87,7 +87,7 @@ def test_missing_bundle_member_is_healed_before_the_runner_or_stops_it(monkeypat
 
         def run(cmd, **kw):
             calls.append(cmd)
-            return subprocess.call(cmd) if "toolcheck" in cmd else 1
+            return 1
         # healed: the runner starts (and fails here, rc 1: only the order matters)
         SC.continue_kit(k, "runner.sh", "cts", 48, 8, run, refresh=None, so_tool=None)
         assert (k / "signoff_profile.py").read_text() == "X = 1\n" and any(c[0] == "bash" for c in calls)
