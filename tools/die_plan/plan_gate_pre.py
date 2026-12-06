@@ -990,7 +990,59 @@ def landremap_types(raw, braw):
     """the moved types check_landremap solves (plan and base tree; the bind re-pick reads the same plan tree)"""
     return sorted(tn for tn in moved_types(raw, braw) if landremap_same(raw, braw, tn))
 
-def check_landremap(plan, baseline, tree_fn=None, max_list=4, repick_fn=None, tree=None):
+def _frame_placeable(raw, braw, tn, tb, tw, v, _memo={}):
+    """FRAME-SHIFT: True when tn is a frame_shift_um type and landing_remap.identity_remap's frame branch has a unique successor in
+    the NEW tree for OLD relay v (identity read on the unshifted base, moved by dx / the east face by dw, nearest same-kind relay
+    within tol at the type's depth delta): the reference is then rewritten by landing_remap, not a plan-row matter"""
+    ident = tb.get(v)
+    if not ident or not ident[1]:
+        return False
+    key = (id(raw), id(braw), tn)
+    if key not in _memo:
+        import frame_shift as FS
+        import landing_remap as LR
+        sb = FS.shifted_base(braw, raw)
+        fo = FS.origin_of(sb)
+        dx = float((fo[1].get(tn) or [0.0])[0]) if fo else 0.0
+        if not dx:
+            _memo[key] = None
+        else:
+            tbs = LR.frame_ident(tb, fo, tn, dx)
+            _memo[key] = (tbs, [LR.frame_depth_delta(tbs, tw)])
+    m = _memo[key]
+    if not m:
+        return False
+    import landing_remap as LR
+    return LR.frame_successor(m[0][v], tw, m[1]) is not None
+
+
+RAWBR_PATH = re.compile(r"^clock/landing_raw_branches/(\d+)/")
+
+
+def literal_raw_branches(t, dmap):
+    """C-RESETCHAIN: indexes of the type's landing_raw_branches that are literal D-chains of the solved reset tree dmap {q: d}:
+    every stage that is a tree relay has D == the name before it (the branch base first).  Only the LAST stage may be a
+    landing-side relay outside the tree (cland_reset_<band>; DERIVEDNAME RESETCHAIN judges its D against the landing sidecar)."""
+    out = set()
+    for i, b in enumerate(((t.get("clock") or {}).get("landing_raw_branches")) or []):
+        st = (b.get("stages") or []) if isinstance(b, dict) else []
+        prev, ok = (b.get("base") if isinstance(b, dict) else None), bool(st)
+        for k, s_ in enumerate(st):
+            o = s_.get("original")
+            if o in dmap:
+                if dmap[o] != prev:
+                    ok = False
+                    break
+            elif k != len(st) - 1:
+                ok = False
+                break
+            prev = o
+        if ok:
+            out.add(i)
+    return out
+
+
+def check_landremap(plan, baseline, tree_fn=None, max_list=4, repick_fn=None, tree=None, chain_fn=None):
     """FAIL LANDREMAP per moved type whose landing reset references were not remapped (see LANDREMAP-1122 in the doc).
     tree_fn(raw, plan_path, type) -> {relay name: identity}; injectable for tests.
     GATE-AGREE-R1: a stale reference the bind re-picks itself (reset_anchor.repicked_paths, the bind's own predicate) is only
@@ -1026,6 +1078,10 @@ def check_landremap(plan, baseline, tree_fn=None, max_list=4, repick_fn=None, tr
             def repick_fn(r, pp, tn):
                 root = Path(tree).resolve() if tree and Path(tree).is_dir() else Path(__file__).resolve().parents[2]
                 return _in_tree(tree, lambda: RA.repicked_paths(tn, r["partition_types"][tn], _tree(r, pp, tn), root))
+
+        if chain_fn is None:
+            def chain_fn(r, pp, tn):
+                return _in_tree(tree, lambda: {x["q"]: x.get("d") for x in _tree(r, pp, tn)["relays"]})
     out, bad = [], []
     for tn in sorted(mv):
         same = landremap_same(raw, braw, tn)
@@ -1039,6 +1095,19 @@ def check_landremap(plan, baseline, tree_fn=None, max_list=4, repick_fn=None, tr
                        f"<tree holding the plan inputs> or fix the tree inputs")
             continue
         stale = sorted((p, v) for p, v in same.items() if tb.get(v) != tw.get(v))
+        if stale and chain_fn is not None and any(RAWBR_PATH.match(p) for p, _ in stale):
+            # C-RESETCHAIN (KV m2 4357ce824925, kv3_hgi_v7): a branch rebuilt as the literal D-chain of the NEW tree can carry, at the
+            # same plan path, a name the base also used there for ANOTHER relay (rst_rl_134).  The name test above reads that as
+            # "not remapped"; the chain is right by the bind's own literal-predecessor rule, so it is not stale.
+            try:
+                lit = literal_raw_branches(raw["partition_types"][tn], chain_fn(raw, plan, tn))
+            except Exception:  # noqa: BLE001 - unknown = the old, blocking reading
+                lit = set()
+            ok_ = [x for x in stale if RAWBR_PATH.match(x[0]) and int(RAWBR_PATH.match(x[0]).group(1)) in lit]
+            if ok_:
+                out.append(f"WARN LANDREMAP-LITERAL {tn}: {len(ok_)} landing_raw_branches reference(s) reuse a base relay name for another "
+                           f"relay but their branch is a literal D-chain of the re-solved tree ({', '.join(sorted({v for _, v in ok_})[:max_list])}): not stale")
+                stale = [x for x in stale if x not in ok_]
         shifts = planned_shifts(raw["partition_types"][tn], braw["partition_types"][tn])
         moved = [x for x in stale if _shifted(tb.get(x[1]), tw.get(x[1]), shifts)]
         if moved:                                        # LANDREMAP-SHIFT-1123: the same relay, carried by the row's planned shift
@@ -1068,6 +1137,8 @@ def check_landremap(plan, baseline, tree_fn=None, max_list=4, repick_fn=None, tr
         for n_, idt in tw.items():
             inv.setdefault(idt, []).append(n_)
         nofix = [(p, v) for p, v in stale if len(inv.get(tb.get(v), [])) != 1]
+        if nofix:                                        # FRAME-SHIFT: landing_remap places these by the shifted-frame successor
+            nofix = [(p, v) for p, v in nofix if not _frame_placeable(raw, braw, tn, tb, tw, v)]
         if nofix:                                        # PORTPAD-1122: landing_remap's identity pass cannot place these; never suggest it
             ex = "; ".join(f"{p} = {v} {tb.get(v)}: {len(inv.get(tb.get(v), []))} new relay(s) of that identity" for p, v in nofix[:max_list])
             out.append(f"FAIL LANDREMAP-NOREMAP {tn}: {len(nofix)} landing reset reference(s) name a relay with no unique successor "
@@ -3459,6 +3530,10 @@ def _check_unscoped(tree, plan, sidecar=None, asbuilt=None, compose_tree=None, b
             params = __import__("inspect").signature(DD.findings).parameters
             _ddkw = {"scope": _SCOPE} if _SCOPE is not None and "scope" in params else {}
             raw = _load(plan) or {}
+            if "sidecar" in params:            # C-RESETCHAIN: DERIVEDNAME checks ring-final reset chains against the bind's landing sidecar
+                _sc = startsettle_sidecar(tree, sidecar, asbuilt)
+                if _sc:
+                    _ddkw["sidecar"] = _sc
             warmed = warmed_plans.get("plan")
             # A row gate can refresh its candidate while PRE runs. Reuse the wavefront only for the exact snapshot
             # and plan-relative input directory DERIVED_DROP would read, with the same pinned tree.

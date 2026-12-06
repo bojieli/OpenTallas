@@ -240,6 +240,38 @@ def _frame_dx(old_raw, tn):
     return float((fo[1].get(tn) or [0.0])[0]) if fo else 0.0
 
 
+def frame_depth_delta(tb, tw):
+    """FRAME-SHIFT: depth change of the re-solved tree = deepest relay/tap of NEW minus OLD (every tap of a tree sits at the same
+    depth, so the max depth is the tap depth; a widened type usually solves a SHALLOWER tree: delta < 0)"""
+    try:
+        return max(int(d) for d, _, _ in tw.values()) - max(int(d) for d, _, _ in tb.values())
+    except (ValueError, TypeError):
+        return 0
+
+
+def frame_successor(ident, tw, depth_delta, tol_um=None):
+    """FRAME-SHIFT: the unique NEW relay that succeeds OLD relay identity (depth, xy moved into the shifted frame, kind): the nearest
+    same-kind one within tol_um at the type's depth delta (depth_delta[0], updated on a hit), else delta 0, then -3..+3 by distance
+    from the established delta.  None when none within tol or the nearest two are within 1 um (ambiguous)."""
+    d0, xy0, k0 = ident
+    base = depth_delta[0]
+    order = list(dict.fromkeys([base, 0] + sorted(range(-3, 4), key=lambda x: (abs(x - base), x))))
+    for dd in order:
+        near = sorted(((abs(xy[0] - xy0[0]) + abs(xy[1] - xy0[1]), n) for n, (d, xy, k) in tw.items()
+                       if d == d0 + dd and k == k0 and xy))
+        if near and near[0][0] <= float(tol_um or 405.0) and (len(near) == 1 or near[1][0] - near[0][0] > 1.0):
+            depth_delta[0] = dd
+            return near[0][1]
+    return None
+
+
+def frame_ident(tb0, fo, tn, dx):
+    """FRAME-SHIFT: identities read on the UNSHIFTED base moved into the shifted frame (+dx; the old east face +dw)"""
+    w0 = float(fo[0]["partition_types"][tn]["outline_um"][0])
+    dw = float(fo[1][tn][1])
+    return {n: (d, (round(xy[0] + (dw if xy[0] >= w0 - 5.0 else dx), 2), xy[1]) if xy else xy, k) for n, (d, xy, k) in tb0.items()}
+
+
 def identity_remap(old_raw, new_raw, names, ident_fn, strict=True, skipped=None, preserve_paths=None, tol_um=None):
     """PORTPAD-1122: rewrite stale same-path references by relay identity.  ident_fn(raw, tn) -> {name: identity}.
     -> [{type, path, old, new, identity}].  strict (identity mode, or a type reset_resel refused): a stale reference without a
@@ -276,11 +308,8 @@ def identity_remap(old_raw, new_raw, names, ident_fn, strict=True, skipped=None,
                 tb0 = None
                 skipped.append(f"{tn}: frame identity not built ({type(e).__name__}); rebuilt shifted base used")
             if tb0:
-                # a relay on the old EAST face (the port-pad chain at the east reset port) rides that face: +dw, not +dx
-                w0 = float(fo[0]["partition_types"][tn]["outline_um"][0])
-                dw = float(fo[1][tn][1])
-                tb = {n: (d, (round(xy[0] + (dw if xy[0] >= w0 - 5.0 else dx), 2), xy[1]) if xy else xy, k) for n, (d, xy, k) in tb0.items()}
-        depth_delta = [0]
+                tb = frame_ident(tb0, fo, tn, dx)
+        depth_delta = [frame_depth_delta(tb, tw) if dx else 0]
         stale = {pth: v for pth, v in same.items() if tb.get(v) != tw.get(v)}
         if not stale:
             continue
@@ -291,15 +320,9 @@ def identity_remap(old_raw, new_raw, names, ident_fn, strict=True, skipped=None,
         for pth, v in sorted(stale.items()):
             cand = inv.get(tb.get(v), [])
             if not cand and dx and tb.get(v):
-                d0, xy0, k0 = tb[v]
-                # the widened type re-solves a deeper tree: try the type's established depth delta first, then 0, +1, +2, +3
-                for dd in dict.fromkeys([depth_delta[0], 0, 1, 2, 3]):
-                    near = sorted(((abs(xy[0] - xy0[0]) + abs(xy[1] - xy0[1]), n) for n, (d, xy, k) in tw.items()
-                                   if d == d0 + dd and k == k0 and xy))
-                    if near and near[0][0] <= float(tol_um or 405.0) and (len(near) == 1 or near[1][0] - near[0][0] > 1.0):
-                        cand = [near[0][1]]
-                        depth_delta[0] = dd
-                        break
+                got = frame_successor(tb[v], tw, depth_delta, tol_um)
+                if got:
+                    cand = [got]
             if len(cand) != 1:
                 bad.append(f"{pth} = {v} {tb.get(v)}: {len(cand)} NEW relay(s) of that identity")
                 continue
@@ -404,12 +427,45 @@ def rstnode_map(t_old, t_new, old_tree, new_tree, tol_um=1.0):
     return mp, bad
 
 
-def rstnode_apply(t_new, mp, new_tree):
+RINGFIN = re.compile(r"^cland_reset_\w+$")
+
+
+def ring_nodes(raw, tn, geom=None):
+    """{input ring band: rst_n_t<i>} of type tn, by the bind's own rule (clock_landings ring relay: the band's receiver face centre
+    -> origin_raw.band_face_xy, geom = the landing sidecar's collector.types[tn].bus_geometry -> the nearest ring tap of
+    clock_landings.ring_taps).  Bands without face geometry (monitor_<k>) are absent.  raw = the plan dict."""
+    import clock_landings as CL
+    import origin_raw as OR
+    t = raw["partition_types"][tn]
+    taps = CL.ring_taps(raw, tn)
+    out = {}
+    for b in sorted(((t.get("clock") or {}).get("landing_contract") or {}).get("bands") or {}):
+        r = OR.band_reset_site(t, b, taps, geom)
+        if r is not None:
+            out[b] = f"rst_n_t{r[0]}"
+    return out
+
+
+def ring_parents(raw, tn, tree, geom=None):
+    """C-RESETCHAIN (KV-INTEG 12-05): {cland_reset_<band>: tree relay Q on its D}.  The landing ring reset relay u_cland_rst_<band>
+    is emitted by the bind with .d = the D of the START-gated tap relay rst_n_t<i> of the band's nearest ring tap (clock_landings
+    'Copy the nearest tap's raw reset relay at the SAME parent/depth'), so the literal predecessor of a landing_raw_branches stage
+    'cland_reset_<band>' is that tree relay.  Measured on KV m1 c4831ba76411 (bind: kv3_hgi rst_rl_197, kv3_hgi_v1__cl141fc26e
+    rst_rl_101) and on the bound base plan 5974a7f6a577 (5 of 5 kv3_hgi* ring-final types)."""
+    new = {r["q"]: r for r in tree.get("relays") or []}
+    return {f"cland_reset_{b}": new[n]["d"] for b, n in ring_nodes(raw, tn, geom).items() if n in new and new[n].get("d")}
+
+
+def rstnode_apply(t_new, mp, new_tree, ring=None):
     """rename the landing_raw_branches finals through mp {branch index: (old, new)}, then rebuild each branch whose final is a node of new_tree from
     that final by walking the NEW D links back over the same number of stages (base = the next D): every stage then meets
     the bind's literal-predecessor rule on the solved tree.  Stage sites are kept; a branch on a landing-side relay
-    (cland_reset_<bus>) or another non-tree name is never touched.  -> (changes, unresolved)"""
+    (cland_reset_<bus>) or another non-tree name is never touched, unless ring = {cland_reset_<band>: tree Q on its D}
+    (ring_parents) names its final: then the chain is walked back from that D the same way (C-RESETCHAIN: the row-side
+    geometric walks left KV kv3_hgi* ring-final branches on a sibling subtree, strict bind EMIT 'D != literal predecessor').
+    -> (changes, unresolved)"""
     new = {r["q"]: r for r in new_tree.get("relays") or []}
+    ring = ring or {}
     ch, bad = [], []
     for i, b in enumerate(((t_new.get("clock") or {}).get("landing_raw_branches")) or []):
         stg = b.get("stages") or []
@@ -418,15 +474,16 @@ def rstnode_apply(t_new, mp, new_tree):
         fin = stg[-1].get("original")
         if i in mp and fin == mp[i][0]:
             stg[-1]["original"] = fin = mp[i][1]
-        if not isinstance(fin, str) or not RSTNODE.match(fin) or any(
-                not (isinstance(s.get("original"), str) and RSTNODE.match(s["original"])) for s in stg):
+        ringfin = isinstance(fin, str) and fin in ring and bool(RINGFIN.match(fin))
+        if not isinstance(fin, str) or not (RSTNODE.match(fin) or ringfin) or any(
+                not (isinstance(s.get("original"), str) and RSTNODE.match(s["original"])) for s in stg[:-1]):
             continue
-        if fin not in new:
+        if not ringfin and fin not in new:
             bad.append(dict(branch=i, name=b.get("name"), final=fin, why="final not in the NEW tree"))
             continue
         chain, q = [fin], fin
-        for _ in range(len(stg)):
-            q = new[q].get("d") if q in new else None
+        for k in range(len(stg)):
+            q = ring[fin] if (ringfin and k == 0) else (new[q].get("d") if q in new else None)
             if q is None:
                 break
             chain.append(q)
