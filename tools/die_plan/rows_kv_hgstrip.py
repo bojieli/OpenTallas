@@ -593,6 +593,9 @@ def main(argv):
         rep["sidecar_collector_geometry"], gv = shift_collector_geometry(side, set(gtypes), s, base)
         viol += gv
         if not viol:
+            import kv_frame_windows
+            rep["resolved_windows"] = kv_frame_windows.refresh(plan, pin, side, set(gtypes))
+        if not viol:
             real = sc.resolve()                      # write the fork own file; tmp + rename never touches a shared (hard-linked / overlay lower) inode
             if not real.is_relative_to(Path.cwd().resolve().parent):     # launch tree links into the fork next to it (OUT/tree)
                 raise SystemExit(f"{real} lies outside the gate out dir {Path.cwd().resolve().parent}; the gate must run on a private fork")

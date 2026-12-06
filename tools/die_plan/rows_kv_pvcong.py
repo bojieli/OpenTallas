@@ -46,6 +46,13 @@ def balance(ends0, regs, ends1, lim, blocked, W_, H_):
             cand = [regs[k]] + [q for q in cand if 5.4 < q[0] < W_ - 5.4 and 5.4 < q[1] < H_ - 5.4 and not blocked(q)]
             regs[k] = min(cand, key=cost)
     return regs
+from pathlib import Path
+from pv_landing_geometry import sync as sync_landing_geometry
+side = side_path = None
+if "--asbuilt" in sys.argv:
+    ab = Path(sys.argv[sys.argv.index("--asbuilt") + 1])
+    side_path = Path(json.loads(ab.read_bytes())["clock_landing_table"]).resolve()
+    side = json.loads(side_path.read_bytes())
 raw = json.load(open(inp))
 log = []
 for tn, rx, dx in [(k, r, d) for k, v in MOVES.items() for r, d in v if d]:
@@ -146,19 +153,9 @@ for tn, rx, dx in [(k, r, d) for k, v in MOVES.items() for r, d in v if d]:
     for c in (((t.get('clock') or {}).get('landing_contract') or {}).get('collector_tree') or {}).get('core_resets') or []:
         if c.get('pin_um'): shift(c['pin_um'], 'core_reset')
     log.append(dict(rule='RIDE', type=tn, n=len(ride), what=ride))
-    # clock-landing bands the moved column would cover slide the same way, just far enough to clear it (soft regions)
-    bands = (((t.get('clock') or {}).get('landing_contract') or {}).get('bands') or {})
-    moved = [(h['origin_um'][0], h['origin_um'][1], h['origin_um'][0] + h['outline_um'][0], h['origin_um'][1] + h['outline_um'][1])
-             for h in t['hard_cores'] if h['inst'] in names]
-    for bus, b in bands.items():
-        for r in ([b['rect_um']] if b.get('rect_um') else []) + list(b.get('rects_um') or []):
-            hit = [c for c in moved if r[0] < c[2] and c[0] < r[2] and r[1] < c[3] and c[1] < r[3]
-                   and not (abs(r[0] - c[0]) < 3 and abs(r[2] - c[2]) < 3)]
-            if not hit or str(b.get('instance', '')).replace('u_cland_', 'cl_') in names:
-                continue
-            d_ = max(c[2] + 0.7 - r[0] for c in hit) if dx > 0 else min(c[0] - 0.7 - r[2] for c in hit)
-            r[0] = round(r[0] + d_, 4); r[2] = round(r[2] + d_, 4)
-            log.append(dict(rule='RIDE-BAND', type=tn, bus=bus, dx_um=round(d_, 3), rect=r))
+    info = side["collector"]["types"][tn] if side is not None else None
+    updated = sync_landing_geometry(t, names, info)
+    log.append(dict(rule='LANDING-GEOMETRY', type=tn, bands=updated))
 # landing raw branches follow the reset tree: the move rebuilds the reset tree (relays renumbered / re-sited), so every
 # branch base / stage 'original' that names a tree relay is re-pointed at the relay of the NEW tree that sits where the
 # OLD one sat (same depth, nearest non-tap relay), taking the deepest relay of the branch first and its ancestors for the
@@ -272,6 +269,10 @@ if os.environ.get('PVCONG_BIND_ERRORS'):      # the landing origin reset node th
         raise SystemExit('PVCONG-SYNC unfixed: %s' % sy)
     log.append(dict(rule='RAW-ORIGIN-SYNC', rec=sy))
     print('PVCONG-SYNC', sy)
+if side_path is not None:
+    tmp = side_path.with_name(f"{side_path.name}.{os.getpid()}.tmp")
+    tmp.write_text(json.dumps(side, separators=(",", ":")) + "\n")
+    os.replace(tmp, side_path)
 json.dump(raw, open(out, 'w'), indent=1)
 json.dump(dict(rows='rows_kv_pvcong', types=sorted(MOVES), cycles_changed=0, log=log,
                intended_drops=['DROP clock.tap_offset.per_port_ps.%s.clk_t*  # the moved column re-solves the tap set; stale offset rows go' % t for t in MOVES],
