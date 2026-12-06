@@ -18,3 +18,4 @@
 - 2026-12-06 06:25 PST DONE [KV-PVALIGN] ot-push-main otpush-civil-redfish-1549512 on civil-redfish: rc=0 after 63 s, ended 14:25:06, log /srv/opentallas-scratch2/claude/KV-PVALIGN/push2.log, cmd: ot-push-main 
 - 2026-12-06 07:11 PST DONE [KV-PVALIGN] ot-push-main otpush-civil-redfish-2593046 on civil-redfish: rc=0 after 65 s, ended 15:10:59, log /srv/opentallas-scratch2/claude/KV-PVALIGN/push3.log, cmd: ot-push-main 
 - 2026-12-06 09:51 PST DIED [KV-PVALIGN] ot-push-main otpush-civil-redfish-2035403 on civil-redfish: rc=3 after 60 s, ended 17:51:47, log /srv/opentallas-scratch2/claude/KV-PVALIGN/push4.log, cmd: ot-push-main  | class=PUSH-CONFLICT cause=REBASE CONFLICT on main 4317870b660 in: | ot-push-main: rc 3: REBASE CONFLICT on main 4317870b660 in:
+- 2026-12-06 09:54 PST DONE [KV-PVALIGN] ot-push-main otpush-civil-redfish-2082489 on civil-redfish: rc=0 after 105 s, ended 17:54:24, log /srv/opentallas-scratch2/claude/KV-PVALIGN/push5.log, cmd: ot-push-main 
