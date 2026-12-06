@@ -1,2 +1,3 @@
 - 2026-12-05 16:44 PST DONE [S81-QUEUE] ot-push-main otpush-tolerant-swine-2867482 on tolerant-swine: rc=0 after 0 s, ended 16:44:19, log none, cmd: ot-push-main --help
 - 2026-12-05 16:44 PST DONE [S81-QUEUE] ot-push-main otpush-tolerant-swine-2876034 on tolerant-swine: rc=0 after 28 s, ended 16:44:52, log none, cmd: ot-push-main 
+- 2026-12-06 04:14 PST DONE [S81-QUEUE] ot-run oth-ubuntu-2961693-1796559078 on tolerant-swine: rc=0 after 195 s, ended 04:14:26, log /srv/opentallas-scratch2/claude/hub-coord/autopilot/private_specs/S81-QUEUE/s81_serdes__t3_1206040924/kit_rtl.live.log, cmd: --mem 16 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-QUEUE/serdes__t3_120
