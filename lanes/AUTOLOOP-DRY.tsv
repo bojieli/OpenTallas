@@ -1,4 +1,4 @@
-# AUTOLOOP dry list 2026-12-06 10:22 PST
+# AUTOLOOP dry list 2026-12-06 10:32 PST
 # SETUP rows 41 measured (+0 left out: -) | HELD-REDESIGN 38, NOT-AUTO 2, WATCH 1
 # free to take (LAUNCH + NOT-AUTO + NOADAPTER) by die: KV 0, QC 0, S81 2; held for redesign: KV 21, S81 17
 action	die	type	stage	wns	host	family	owner	why	kit
@@ -7,7 +7,7 @@ HELD-REDESIGN	S81	col_h10_r1__t1__cl95b37463__pv69c7e9a6	signoff	-147.4	epyc10	s
 HELD-REDESIGN	KV	kv3_sys_c	signoff	-202.8	epyc7	kv	KV-ALLFIX (lane silent)	family kv under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/KV-PC-HUB/sysc_eco2/root/x1
 HELD-REDESIGN	S81	serdes__t16	signoff	-224.1	epyc10	s81_misc	S81-SERDES-TAPSKEW+S81-ALLFIX-INT	family s81-serdes under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/S81-SERDES/t16_rrlpad_1203/gen/serdes__t16
 HELD-REDESIGN	S81	ot_s81sl_leaf__t12	grt	-59.6	epyc10	s81_leaf	KIT-WAVE-1 (lane silent)	family s81-leaf under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/REDESIGN-LEAF/replace/t12-C/gen/ot_s81sl_leaf__t12
-HELD-REDESIGN	S81	serdes__t1__clfe1f0815	grt	-157.44	intel2	s81_misc	S81-SERDES-TAPSKEW+S81-ALLFIX-INT	family s81-serdes under redesign (OWNER 12-03): no rebuild; hub client /home/ubuntu/serdes-eco-stg/specs/A9_serdes__t1__clfe1f0815	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/0b299b0993/private/S81-SERDES/serdes__t1__clfe1f0815_1201122001/gen/serdes__t1__clfe1f0815
+HELD-REDESIGN	S81	serdes__t1__clfe1f0815	grt	-157.44	intel2	s81_misc	S81-SERDES-TAPSKEW+S81-ALLFIX-INT	family s81-serdes under redesign (OWNER 12-03): no rebuild; hub client /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/SERDES-ECO-STG/serdes__t1__clfe1f0815_1206085652	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/0b299b0993/private/S81-SERDES/serdes__t1__clfe1f0815_1201122001/gen/serdes__t1__clfe1f0815
 HELD-REDESIGN	S81	serdes__t3	grt	-206.87	intel2	s81_misc	S81-SERDES-TAPSKEW+S81-ALLFIX-INT	family s81-serdes under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/0b299b0993/private/S81-SERDES/serdes__t3_1201122253/gen/serdes__t3
 HELD-REDESIGN	S81	ot_s81sl_leaf__t27	grt	-227.33	epyc10	s81_leaf	KIT-WAVE-1 (lane silent)	family s81-leaf under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/TOOL-TAPASSIGN/lat/B8_t27_cts/gen/ot_s81sl_leaf__t27
 HELD-REDESIGN	S81	ot_s81sl_leaf__t53__clb66fa5cb	grt	-234.71	epyc9	s81_leaf	KIT-WAVE-1 (lane silent)	family s81-leaf under redesign (OWNER 12-03): no rebuild; NOPROG running epyc8 4_1_cts 81/kit-wave/s81/33aebeb712/private/LEAF-REG/ot_s81sl_leaf__t53__clb66fa5cb_1206141143/gen/ot_s81sl_leaf__t53__clb66fa5cb	/srv/opentallas-scratch2/claude/CODEX3-LEAFREP/t53-retry/kit
