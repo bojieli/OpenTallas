@@ -1,0 +1,1 @@
+- 2026-12-05 18:08 PST START [CODEX2-SVC -> SVC2, COORD] Investigating final DPL from saved hi-row checkpoints. Epyc8 private scratch CODEX2-SVC. Row3 t4 remains probe-only due to the service-arrival gate. No job launched yet.
