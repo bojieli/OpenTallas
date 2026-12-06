@@ -1247,6 +1247,8 @@ def evaluate(dies, status_raw, rt_tools, sched_dir, ap_dir=None, coord=None, hub
         attempt per item, retry-probe cohort, live-elsewhere, capacity), as they do in the tick"""
         try:
             key, att, prev, ev = attempt_key(die, r)
+            if hasattr(K, "wave_attempt_directory"):
+                att, _, _, _ = K.wave_attempt_directory(AP, die, r["item"], key, ev, att, check_units=False)
             m = re.search(r" gen (\S+?):", line)
             st["items"][key] = {"die": die, "item": r["item"], "parent_item": r.get("parent_item") or prev.get("parent_item"),
                                 "kind": r.get("kind") or "type", "event": ev, "attempt": att, "block_sha": r.get("block_sha"),
@@ -1255,14 +1257,12 @@ def evaluate(dies, status_raw, rt_tools, sched_dir, ap_dir=None, coord=None, hub
         except Exception as e:                          # noqa: BLE001
             logs.append(f"synthetic row {die}/{r.get('item')}: {type(e).__name__}: {e}")
 
-    def controller_keeps(die, r, unit):
-        """the tick probes for a live controller of an existing attempt dir before launching; DRY skips that probe, so do it here (read-only)"""
+    def controller_keeps(die, r):
+        """Check the same live controller evidence as normal launch, without starting work."""
         try:
-            key, att, _, _ = attempt_key(die, r)
-            jd = Path(AP.AP_DIR) / "kit_wave" / re.sub(r"[^A-Za-z0-9_.-]", "_", key) / f"a{att}"
-            if not jd.is_dir() or not hasattr(K, "active_spec_controller"):
-                return ""
-            return K.active_spec_controller(AP, re.sub(r"\d+$", "", unit), jd / "spec.json") or ""
+            key, att, _, ev = attempt_key(die, r)
+            _, _, _, keep = K.wave_attempt_directory(AP, die, r["item"], key, ev, att, check_units=True)
+            return keep
         except Exception:                               # noqa: BLE001
             return ""
 
@@ -1305,7 +1305,7 @@ def evaluate(dies, status_raw, rt_tools, sched_dir, ap_dir=None, coord=None, hub
         would = [ln for ln in new if ln.startswith(f"KIT-WAVE would launch {rk} ")]
         if would:
             um = re.search(r" unit (\S+?):", would[0])
-            keep = controller_keeps(die, r, um.group(1)) if um else ""
+            keep = controller_keeps(die, r) if um else ""
             if keep:
                 part["refused"][rk] = f"launch:LAUNCH-KEEP live controller {keep}"[:300]
                 return

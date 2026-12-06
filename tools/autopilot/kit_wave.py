@@ -8156,15 +8156,25 @@ def verdict_attempt_dir(st, die, item, rec, n):
         if r2 is rec or r2.get("die") != die or r2.get("item") != item or r2.get("event") != rec.get("event") or not r2.get("dir"):
             continue
         cands.append(Path(r2["dir"]).parent / f"a{n}")
-    cands += sorted(own.parent.glob(f"{own.name}_grtarm-*/a{n}"))
+    event = rec.get("event")
+    prefix = _controller_event_prefix(event)
+    legacy = own.with_name(own.name.removeprefix(prefix))
+    if own != legacy:
+        cands.append(legacy / f"a{n}")
+    for row_dir in dict.fromkeys((own, legacy)):
+        cands += sorted(row_dir.parent.glob(f"{row_dir.name}_grtarm-*/a{n}"))
     for c in cands:
-        if (c / "spec.json").is_file():
+        spec = _controller_receipt(c / "spec.json")
+        if spec and (not event or spec.get("event", event) == event):
             return c
     older = []
-    for c in own.glob("a*"):
-        m = re.fullmatch(r"a(\d+)", c.name)
-        if m and int(m.group(1)) <= n and (c / "spec.json").is_file():
-            older.append((int(m.group(1)), c))
+    for row_dir in dict.fromkeys((own, legacy)):
+        for c in row_dir.glob("a*"):
+            m = re.fullmatch(r"a(\d+)", c.name)
+            if m and int(m.group(1)) <= n:
+                spec = _controller_receipt(c / "spec.json")
+                if spec and (not event or spec.get("event", event) == event):
+                    older.append((int(m.group(1)), c))
     return max(older)[1] if older else None
 
 
@@ -18711,6 +18721,48 @@ def family_hold_refused(AP, cfg, st, die, item):
     return False
 
 
+def _controller_receipt(path):
+    try:
+        data = json.loads(path.read_text())
+    except (OSError, ValueError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def _controller_event_prefix(event):
+    return f"event-{hashlib.sha256(str(event).encode()).hexdigest()[:16]}--"
+
+
+def wave_attempt_directory(AP, die, item, key, event, attempt, *, check_units):
+    """Allocate controller evidence in the same event namespace as the build work."""
+    name = re.sub(r"[^A-Za-z0-9_.-]", "_", key)
+    parent = Path(AP.AP_DIR) / "kit_wave"
+    unit_stem = f"kw-{re.sub(r'[^A-Za-z0-9]', '', die)[:6]}-{re.sub(r'[^A-Za-z0-9]', '', item)[:28]}-"
+    while True:
+        new_dir = parent / (_controller_event_prefix(event) + name) / f"a{attempt}"
+        unit_prefix = f"{unit_stem}{attempt}-"
+        used = False
+        for jd in (new_dir, parent / name / f"a{attempt}"):
+            spec = jd / "spec.json"
+            if not spec.is_file():
+                continue
+            saved_event = _controller_receipt(spec).get("event")
+            if jd != new_dir and saved_event and saved_event != event:
+                continue
+            place_receipt = jd / "place_service.json"
+            used |= place_receipt.is_file() or (jd / "result.json").is_file()
+            if check_units:
+                live = active_spec_controller(AP, unit_prefix, spec)
+                if live:
+                    return attempt, new_dir, unit_prefix, f"{live} still owns {spec}"
+                unit = _controller_receipt(place_receipt).get("unit")
+                if unit and unit_probe(unit, timeouts=(10,)) not in PLACE_TERMINAL_UNIT_STATES:
+                    return attempt, new_dir, unit_prefix, f"{unit} still owns PLACE for {spec}"
+        if not used:
+            return attempt, new_dir, unit_prefix, ""
+        attempt += 1
+
+
 def active_spec_controller(AP, unit_prefix, spec_path):
     """Find an active hub controller with this exact run-item spec, even if its state row was lost."""
     active = AP.active_unit_set() if hasattr(AP, "active_unit_set") else None
@@ -19123,15 +19175,11 @@ def launch(AP, cfg, st, die, r, hub, delay_s=0.0):
     attempt = max([int(prev.get("attempt", 0))] + [int(v.get("attempt", 0)) for v in st["items"].values()
                                                   if v.get("die") == die and v.get("event") == event
                                                   and v.get("item") == r["item"]]) + 1
-    jd = Path(AP.AP_DIR) / "kit_wave" / re.sub(r"[^A-Za-z0-9_.-]", "_", key) / f"a{attempt}"
+    attempt, jd, unit_prefix, keep = wave_attempt_directory(AP, die, r["item"], key, event, attempt, check_units=not AP.DRY)
+    if keep:
+        AP.log(f"KIT-WAVE LAUNCH-KEEP {die}/{r['item']}: {keep}")
+        return None
     spec_path = jd / "spec.json"
-    unit_prefix = f"kw-{re.sub(r'[^A-Za-z0-9]', '', die)[:6]}-{re.sub(r'[^A-Za-z0-9]', '', r['item'])[:28]}-{attempt}-"
-    # The transient unit logs in jd, so this only probes when an earlier controller could own it.
-    if jd.is_dir() and not AP.DRY:
-        live = active_spec_controller(AP, unit_prefix, spec_path)
-        if live:
-            AP.log(f"KIT-WAVE LAUNCH-KEEP {die}/{r['item']}: {live} still owns {spec_path}")
-            return None
     sp = spec_for(cfg, die, r["item"], hub, r.get("parent_item") or prev.get("parent_item"), kind=r.get("kind") or "type")
     if required_route_review(cfg, sp):
         sp["geom_grt_deferred"] = True

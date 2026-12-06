@@ -4,6 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
+from types import SimpleNamespace
 
 import kit_wave as K
 
@@ -67,6 +68,31 @@ class FormWaitArmTest(unittest.TestCase):
         (other / "a3" / "spec.json").write_text(json.dumps(dict(SPEC, core_kit="old")))
         self.st["items"]["hbm|q_su21|old"] = {"die": "hbm", "item": "q_su21", "event": "d44v", "dir": str(other / "a3")}
         self.assertEqual(K.verdict_attempt_dir(self.st, "hbm", "q_su21", self.rec, 3), self.row / "a1")
+
+    def test_new_event_does_not_reuse_existing_controller_directory(self):
+        ap = SimpleNamespace(AP_DIR=self.td.name)
+        parent = Path(ap.AP_DIR) / "kit_wave"
+        previous = parent / "hbm_q_su21_b65" / "a2"
+        previous.mkdir(parents=True)
+        (previous / "spec.json").write_text(json.dumps({"event": "old"}))
+        requested = ("hbm", "q_su21", "hbm|q_su21|b65", "new", 2)
+        attempt, jd, _, keep = K.wave_attempt_directory(ap, *requested, check_units=False)
+        self.assertEqual(attempt, 2)
+        self.assertEqual(keep, "")
+        self.assertNotEqual(jd, previous)
+        (previous / "spec.json").write_text(json.dumps({"event": "new"}))
+        self.assertEqual(K.wave_attempt_directory(ap, *requested, check_units=False)[0], 2)
+        (previous / "result.json").write_text(json.dumps({"verdict": "FAIL"}))
+        self.assertEqual(K.wave_attempt_directory(ap, *requested, check_units=False)[0], 3)
+
+    def test_current_event_reads_its_own_legacy_review(self):
+        new_row = self.row.with_name(K._controller_event_prefix(self.rec["event"]) + self.row.name)
+        (new_row / "a3").mkdir(parents=True)
+        (new_row / "a3" / "spec.json").write_text(json.dumps(dict(SPEC, event=self.rec["event"])))
+        self.rec["dir"] = str(new_row / "a3")
+        self.assertEqual(K.verdict_attempt_dir(self.st, "hbm", "q_su21", self.rec, 1), self.row / "a1")
+        (self.row / "a1" / "spec.json").write_text(json.dumps(dict(SPEC, event="old")))
+        self.assertIsNone(K.verdict_attempt_dir(self.st, "hbm", "q_su21", self.rec, 1))
 
     def test_arm_env_is_not_form(self):
         a = K.form_fp(dict(SPEC, gen_env=dict(SPEC["gen_env"], OT_GRT_TRANSITION_MODE="off")), None)
