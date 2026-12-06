@@ -1,0 +1,4 @@
+capture	stage	name	x_um	y_um	orient
+u_bound.u_d7_6_Y_r19_s1/q$_DFF_P_/D	0	u_bound.u_d7_6_Y_r19_s1/hold_int_u_bound_u_d7_6_Y_r19_s1_q__DFF_P__D_0158929	420.876	552.69	MX
+u_bound.u_d7_6_Y_r19_s1/q$_DFF_P_/D	1	u_bound.u_d7_6_Y_r19_s1/hold_int_u_bound_u_d7_6_Y_r19_s1_q__DFF_P__D_1158930	421.2	552.42	R0
+u_bound.u_rrl_83/q$_DFF_P_/D	0	u_bound.u_rrl_83/hold_int_u_bound_u_rrl_83_q__DFF_P__D_0158931	140.562	142.29	MX

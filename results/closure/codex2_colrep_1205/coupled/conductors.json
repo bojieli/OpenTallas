@@ -1,0 +1,1594 @@
+[
+ {
+  "net": "net158434",
+  "parents": [
+   "net158434"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "net158494",
+  "parents": [
+   "net158494"
+  ],
+  "bound_child": [
+   [
+    "u_bound.u_u_e13e.u_view.u_c",
+    "so_idx[13]",
+    [
+     "so_idx[13]"
+    ]
+   ]
+  ],
+  "foreign": []
+ },
+ {
+  "net": "net124545",
+  "parents": [
+   "net124545"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "net158629",
+  "parents": [
+   "net158629"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "net158643",
+  "parents": [
+   "net158643"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "net158653",
+  "parents": [
+   "net158653"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "net126446",
+  "parents": [
+   "net126446"
+  ],
+  "bound_child": [
+   [
+    "u_bound.u_u_e13e.u_view.u_c",
+    "i2x_q1[182]",
+    [
+     "i2x_q1[182]"
+    ]
+   ]
+  ],
+  "foreign": []
+ },
+ {
+  "net": "net124091",
+  "parents": [
+   "net124091"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "net124604",
+  "parents": [
+   "net124604"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "net124728",
+  "parents": [
+   "net124728"
+  ],
+  "bound_child": [
+   [
+    "u_bound.u_u_e13e.u_view.u_c",
+    "i2x_q1[36]",
+    [
+     "i2x_q1[36]"
+    ]
+   ]
+  ],
+  "foreign": []
+ },
+ {
+  "net": "net123358",
+  "parents": [
+   "net123358"
+  ],
+  "bound_child": [
+   [
+    "u_bound.u_u_e13e.u_view.u_c",
+    "i2x_q0[235]",
+    [
+     "i2x_q0[235]"
+    ]
+   ]
+  ],
+  "foreign": []
+ },
+ {
+  "net": "u_bound.u_u_e13e.ci\\[263\\]",
+  "parents": [
+   "u_bound.u_u_e13e.ci\\[263\\]"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "net158693",
+  "parents": [
+   "net158693"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "net125068",
+  "parents": [
+   "net125068"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "net158677",
+  "parents": [
+   "net158677"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "net158510",
+  "parents": [
+   "net158510"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "u_bound.u_u_y_stg_t6_xa.i\\[268\\]",
+  "parents": [
+   "u_bound.u_u_y_stg_t6_xa.i\\[268\\]"
+  ],
+  "bound_child": [
+   [
+    "u_bound.u_u_t6",
+    "xa[268]",
+    [
+     "xa[268]"
+    ]
+   ]
+  ],
+  "foreign": []
+ },
+ {
+  "net": "net133008",
+  "parents": [
+   "net133008"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "net154084",
+  "parents": [
+   "net154084"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "u_bound.u_u_lpl_10_r.o\\[138\\]",
+  "parents": [
+   "u_bound.u_u_lpl_10_r.o\\[138\\]"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "u_bound.u_u_lpl_10_r.o\\[24\\]",
+  "parents": [
+   "u_bound.u_u_lpl_10_r.o\\[24\\]"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "u_bound.u_u_lpl_10_r.o\\[182\\]",
+  "parents": [
+   "u_bound.u_u_lpl_10_r.o\\[182\\]"
+  ],
+  "bound_child": [
+   [
+    "u_bound.u_u_t6",
+    "xai[182]",
+    [
+     "xai[182]"
+    ]
+   ]
+  ],
+  "foreign": []
+ },
+ {
+  "net": "u_bound.u_u_lpl_10_r.o\\[144\\]",
+  "parents": [
+   "u_bound.u_u_lpl_10_r.o\\[144\\]"
+  ],
+  "bound_child": [
+   [
+    "u_bound.u_u_t6",
+    "xai[144]",
+    [
+     "xai[144]"
+    ]
+   ]
+  ],
+  "foreign": []
+ },
+ {
+  "net": "u_bound.u_u_lpl_10_r.o\\[102\\]",
+  "parents": [
+   "u_bound.u_u_lpl_10_r.o\\[102\\]"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "u_bound.u_u_lpl_10_r.o\\[278\\]",
+  "parents": [
+   "u_bound.u_u_lpl_10_r.o\\[278\\]"
+  ],
+  "bound_child": [
+   [
+    "u_bound.u_u_t6",
+    "xai[278]",
+    [
+     "xai[278]"
+    ]
+   ]
+  ],
+  "foreign": []
+ },
+ {
+  "net": "u_bound.u_u_y_stg_t7_xb.i\\[235\\]",
+  "parents": [
+   "u_bound.u_u_y_stg_t7_xb.i\\[235\\]"
+  ],
+  "bound_child": [
+   [
+    "u_bound.u_u_t7",
+    "xb[235]",
+    [
+     "xb[235]"
+    ]
+   ]
+  ],
+  "foreign": []
+ },
+ {
+  "net": "u_bound.u_u_y_stg_t7_xb.i\\[255\\]",
+  "parents": [
+   "u_bound.u_u_y_stg_t7_xb.i\\[255\\]"
+  ],
+  "bound_child": [
+   [
+    "u_bound.u_u_t7",
+    "xb[255]",
+    [
+     "xb[255]"
+    ]
+   ]
+  ],
+  "foreign": []
+ },
+ {
+  "net": "u_bound.u_u_y_stg_t7_xb.i\\[171\\]",
+  "parents": [
+   "u_bound.u_u_y_stg_t7_xb.i\\[171\\]"
+  ],
+  "bound_child": [
+   [
+    "u_bound.u_u_t7",
+    "xb[171]",
+    [
+     "xb[171]"
+    ]
+   ]
+  ],
+  "foreign": []
+ },
+ {
+  "net": "u_bound.u_u_y_stg_t7_xb.i\\[9\\]",
+  "parents": [
+   "u_bound.u_u_y_stg_t7_xb.i\\[9\\]"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "u_bound.u_u_y_stg_t7_xa.i\\[280\\]",
+  "parents": [
+   "u_bound.u_u_y_stg_t7_xa.i\\[280\\]"
+  ],
+  "bound_child": [
+   [
+    "u_bound.u_u_t7",
+    "xa[280]",
+    [
+     "xa[280]"
+    ]
+   ]
+  ],
+  "foreign": []
+ },
+ {
+  "net": "u_bound.u_u_y_stg_t7_xa.i\\[182\\]",
+  "parents": [
+   "u_bound.u_u_y_stg_t7_xa.i\\[182\\]"
+  ],
+  "bound_child": [
+   [
+    "u_bound.u_u_t7",
+    "xa[182]",
+    [
+     "xa[182]"
+    ]
+   ]
+  ],
+  "foreign": []
+ },
+ {
+  "net": "u_bound.u_u_y_xa_7_0.u.r\\[162\\]",
+  "parents": [
+   "u_bound.u_u_y_xa_7_0.u.r\\[162\\]"
+  ],
+  "bound_child": [
+   [
+    "u_bound.u_u_t7",
+    "xai[162]",
+    [
+     "xai[162]"
+    ]
+   ]
+  ],
+  "foreign": []
+ },
+ {
+  "net": "u_bound.u_u_y_xa_7_0.u.r\\[102\\]",
+  "parents": [
+   "u_bound.u_u_y_xa_7_0.u.r\\[102\\]"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "u_bound.u_u_y_xa_7_0.u.r\\[218\\]",
+  "parents": [
+   "u_bound.u_u_y_xa_7_0.u.r\\[218\\]"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "u_bound.u_u_e13w.ci\\[476\\]",
+  "parents": [
+   "u_bound.u_u_e13w.ci\\[476\\]"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "u_bound.u_u_e13w.ci\\[449\\]",
+  "parents": [
+   "u_bound.u_u_e13w.ci\\[449\\]"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "u_bound.u_u_e13w.ci\\[327\\]",
+  "parents": [
+   "u_bound.u_u_e13w.ci\\[327\\]"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "u_bound.u_u_e13w.ci\\[150\\]",
+  "parents": [
+   "u_bound.u_u_e13w.ci\\[150\\]"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "u_bound.u_u_e13w.ci\\[195\\]",
+  "parents": [
+   "u_bound.u_u_e13w.ci\\[195\\]"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "u_bound.u_u_e13w.ci\\[173\\]",
+  "parents": [
+   "u_bound.u_u_e13w.ci\\[173\\]"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "u_bound.u_u_e13w.ci\\[167\\]",
+  "parents": [
+   "u_bound.u_u_e13w.ci\\[167\\]"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "u_bound.u_u_e13w.ci\\[82\\]",
+  "parents": [
+   "u_bound.u_u_e13w.ci\\[82\\]"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "u_bound.u_u_e13w.ci\\[87\\]",
+  "parents": [
+   "u_bound.u_u_e13w.ci\\[87\\]"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "u_bound.u_u_e13w.u_view.pval\\[22\\]",
+  "parents": [
+   "u_bound.u_u_e13w.u_view.pval\\[22\\]"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "u_bound.u_u_e13w.u_view.pval\\[24\\]",
+  "parents": [
+   "u_bound.u_u_e13w.u_view.pval\\[24\\]"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "u_bound.u_u_e13e.ci\\[693\\]",
+  "parents": [
+   "u_bound.u_u_e13e.ci\\[693\\]"
+  ],
+  "bound_child": [
+   [
+    "u_bound.u_u_e13",
+    "c1[693]",
+    [
+     "c1[693]"
+    ]
+   ]
+  ],
+  "foreign": []
+ },
+ {
+  "net": "u_bound.u_u_e13e.ci\\[719\\]",
+  "parents": [
+   "u_bound.u_u_e13e.ci\\[719\\]"
+  ],
+  "bound_child": [
+   [
+    "u_bound.u_u_e13",
+    "c1[719]",
+    [
+     "c1[719]"
+    ]
+   ]
+  ],
+  "foreign": []
+ },
+ {
+  "net": "net138960",
+  "parents": [
+   "net138960"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "u_bound.u_u_e13e.ci\\[531\\]",
+  "parents": [
+   "u_bound.u_u_e13e.ci\\[531\\]"
+  ],
+  "bound_child": [
+   [
+    "u_bound.u_u_e13",
+    "c1[531]",
+    [
+     "c1[531]"
+    ]
+   ]
+  ],
+  "foreign": []
+ },
+ {
+  "net": "u_bound.u_u_e13e.ci\\[440\\]",
+  "parents": [
+   "u_bound.u_u_e13e.ci\\[440\\]"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "u_bound.u_u_e13w.ci\\[601\\]",
+  "parents": [
+   "u_bound.u_u_e13w.ci\\[601\\]"
+  ],
+  "bound_child": [
+   [
+    "u_bound.u_u_e13",
+    "c0[601]",
+    [
+     "c0[601]"
+    ]
+   ]
+  ],
+  "foreign": []
+ },
+ {
+  "net": "u_bound.u_u_e13w.ci\\[718\\]",
+  "parents": [
+   "u_bound.u_u_e13w.ci\\[718\\]"
+  ],
+  "bound_child": [
+   [
+    "u_bound.u_u_e13",
+    "c0[718]",
+    [
+     "c0[718]"
+    ]
+   ]
+  ],
+  "foreign": []
+ },
+ {
+  "net": "u_bound.u_u_e13w.ci\\[465\\]",
+  "parents": [
+   "u_bound.u_u_e13w.ci\\[465\\]"
+  ],
+  "bound_child": [
+   [
+    "u_bound.u_u_e13",
+    "c0[465]",
+    [
+     "c0[465]"
+    ]
+   ]
+  ],
+  "foreign": []
+ },
+ {
+  "net": "u_bound.u_u_e13w.ci\\[472\\]",
+  "parents": [
+   "u_bound.u_u_e13w.ci\\[472\\]"
+  ],
+  "bound_child": [
+   [
+    "u_bound.u_u_e13",
+    "c0[472]",
+    [
+     "c0[472]"
+    ]
+   ]
+  ],
+  "foreign": []
+ },
+ {
+  "net": "u_bound.u_u_e13w.ci\\[416\\]",
+  "parents": [
+   "u_bound.u_u_e13w.ci\\[416\\]"
+  ],
+  "bound_child": [
+   [
+    "u_bound.u_u_e13",
+    "c0[416]",
+    [
+     "c0[416]"
+    ]
+   ]
+  ],
+  "foreign": []
+ },
+ {
+  "net": "u_bound.u_u_e13w.ci\\[373\\]",
+  "parents": [
+   "u_bound.u_u_e13w.ci\\[373\\]"
+  ],
+  "bound_child": [
+   [
+    "u_bound.u_u_e13",
+    "c0[373]",
+    [
+     "c0[373]"
+    ]
+   ]
+  ],
+  "foreign": []
+ },
+ {
+  "net": "u_bound.u_u_e13w.ci\\[280\\]",
+  "parents": [
+   "u_bound.u_u_e13w.ci\\[280\\]"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "u_bound.u_u_e13w.ci\\[208\\]",
+  "parents": [
+   "u_bound.u_u_e13w.ci\\[208\\]"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "u_bound.u_u_e13w.ci\\[182\\]",
+  "parents": [
+   "u_bound.u_u_e13w.ci\\[182\\]"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "u_bound.u_u_e13w.ci\\[61\\]",
+  "parents": [
+   "u_bound.u_u_e13w.ci\\[61\\]"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "u_bound.u_u_e13e.ci\\[354\\]",
+  "parents": [
+   "u_bound.u_u_e13e.ci\\[354\\]"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "u_bound.u_u_e13e.ci\\[374\\]",
+  "parents": [
+   "u_bound.u_u_e13e.ci\\[374\\]"
+  ],
+  "bound_child": [
+   [
+    "u_bound.u_u_e13",
+    "c1[374]",
+    [
+     "c1[374]"
+    ]
+   ]
+  ],
+  "foreign": []
+ },
+ {
+  "net": "u_bound.u_u_e13e.ci\\[360\\]",
+  "parents": [
+   "u_bound.u_u_e13e.ci\\[360\\]"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "u_bound.u_u_e13e.ci\\[361\\]",
+  "parents": [
+   "u_bound.u_u_e13e.ci\\[361\\]"
+  ],
+  "bound_child": [
+   [
+    "u_bound.u_u_e13",
+    "c1[361]",
+    [
+     "c1[361]"
+    ]
+   ]
+  ],
+  "foreign": []
+ },
+ {
+  "net": "net138893",
+  "parents": [
+   "net138893"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "u_bound.u_u_e13e.ci\\[267\\]",
+  "parents": [
+   "u_bound.u_u_e13e.ci\\[267\\]"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "u_bound.u_u_e13e.ci\\[226\\]",
+  "parents": [
+   "u_bound.u_u_e13e.ci\\[226\\]"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "u_bound.u_u_e13e.ci\\[237\\]",
+  "parents": [
+   "u_bound.u_u_e13e.ci\\[237\\]"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "u_bound.u_u_e13e.ci\\[239\\]",
+  "parents": [
+   "u_bound.u_u_e13e.ci\\[239\\]"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "u_bound.u_u_e13e.ci\\[252\\]",
+  "parents": [
+   "u_bound.u_u_e13e.ci\\[252\\]"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "u_bound.u_u_e13e.ci\\[251\\]",
+  "parents": [
+   "u_bound.u_u_e13e.ci\\[251\\]"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "u_bound.u_u_e13e.ci\\[172\\]",
+  "parents": [
+   "u_bound.u_u_e13e.ci\\[172\\]"
+  ],
+  "bound_child": [
+   [
+    "u_bound.u_u_e13",
+    "c1[172]",
+    [
+     "c1[172]"
+    ]
+   ]
+  ],
+  "foreign": []
+ },
+ {
+  "net": "u_bound.u_u_e13e.ci\\[210\\]",
+  "parents": [
+   "u_bound.u_u_e13e.ci\\[210\\]"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "u_bound.u_u_e13e.ci\\[198\\]",
+  "parents": [
+   "u_bound.u_u_e13e.ci\\[198\\]"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "u_bound.u_u_e13e.ci\\[196\\]",
+  "parents": [
+   "u_bound.u_u_e13e.ci\\[196\\]"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "u_bound.u_u_e13e.ci\\[185\\]",
+  "parents": [
+   "u_bound.u_u_e13e.ci\\[185\\]"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "u_bound.u_u_e13e.ci\\[184\\]",
+  "parents": [
+   "u_bound.u_u_e13e.ci\\[184\\]"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "u_bound.u_u_e13e.ci\\[224\\]",
+  "parents": [
+   "u_bound.u_u_e13e.ci\\[224\\]"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "u_bound.u_u_e13e.ci\\[156\\]",
+  "parents": [
+   "u_bound.u_u_e13e.ci\\[156\\]"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "u_bound.u_u_e13e.ci\\[112\\]",
+  "parents": [
+   "u_bound.u_u_e13e.ci\\[112\\]"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "u_bound.u_u_e13e.ci\\[115\\]",
+  "parents": [
+   "u_bound.u_u_e13e.ci\\[115\\]"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "u_bound.u_u_e13e.ci\\[158\\]",
+  "parents": [
+   "u_bound.u_u_e13e.ci\\[158\\]"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "u_bound.u_u_e13e.ci\\[130\\]",
+  "parents": [
+   "u_bound.u_u_e13e.ci\\[130\\]"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "u_bound.u_u_e13e.ci\\[142\\]",
+  "parents": [
+   "u_bound.u_u_e13e.ci\\[142\\]"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "u_bound.u_u_e13e.ci\\[144\\]",
+  "parents": [
+   "u_bound.u_u_e13e.ci\\[144\\]"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "u_bound.u_u_e13e.ci\\[143\\]",
+  "parents": [
+   "u_bound.u_u_e13e.ci\\[143\\]"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "u_bound.u_u_e13e.ci\\[100\\]",
+  "parents": [
+   "u_bound.u_u_e13e.ci\\[100\\]"
+  ],
+  "bound_child": [
+   [
+    "u_bound.u_u_e13",
+    "c1[100]",
+    [
+     "c1[100]"
+    ]
+   ]
+  ],
+  "foreign": []
+ },
+ {
+  "net": "u_bound.u_u_e13e.ci\\[103\\]",
+  "parents": [
+   "u_bound.u_u_e13e.ci\\[103\\]"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "net139277",
+  "parents": [
+   "net139277"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "net139230",
+  "parents": [
+   "net139230"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "net139197",
+  "parents": [
+   "net139197"
+  ],
+  "bound_child": [
+   [
+    "u_bound.u_u_e13",
+    "xb_data[944]",
+    [
+     "xb_data[944]"
+    ]
+   ]
+  ],
+  "foreign": []
+ },
+ {
+  "net": "net139159",
+  "parents": [
+   "net139159"
+  ],
+  "bound_child": [
+   [
+    "u_bound.u_u_e13",
+    "xb_data[910]",
+    [
+     "xb_data[910]"
+    ]
+   ]
+  ],
+  "foreign": []
+ },
+ {
+  "net": "net139135",
+  "parents": [
+   "net139135"
+  ],
+  "bound_child": [
+   [
+    "u_bound.u_u_e13",
+    "xb_data[888]",
+    [
+     "xb_data[888]"
+    ]
+   ]
+  ],
+  "foreign": []
+ },
+ {
+  "net": "net139332",
+  "parents": [
+   "net139332"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "net139108",
+  "parents": [
+   "net139108"
+  ],
+  "bound_child": [
+   [
+    "u_bound.u_u_e13",
+    "xb_data[864]",
+    [
+     "xb_data[864]"
+    ]
+   ]
+  ],
+  "foreign": []
+ },
+ {
+  "net": "net139103",
+  "parents": [
+   "net139103"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "net139339",
+  "parents": [
+   "net139339"
+  ],
+  "bound_child": [
+   [
+    "u_bound.u_u_e13",
+    "xb_data[836]",
+    [
+     "xb_data[836]"
+    ]
+   ]
+  ],
+  "foreign": []
+ },
+ {
+  "net": "net138978",
+  "parents": [
+   "net138978"
+  ],
+  "bound_child": [
+   [
+    "u_bound.u_u_e13",
+    "xb_data[734]",
+    [
+     "xb_data[734]"
+    ]
+   ]
+  ],
+  "foreign": []
+ },
+ {
+  "net": "net138927",
+  "parents": [
+   "net138927"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "net138852",
+  "parents": [
+   "net138852"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "u_bound.u_y_xd_u_e13_xb_data_0_0.r\\[0\\]\\[475\\]",
+  "parents": [
+   "u_bound.u_y_xd_u_e13_xb_data_0_0.r\\[0\\]\\[475\\]"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "net139013",
+  "parents": [
+   "net139013"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "net139029",
+  "parents": [
+   "net139029"
+  ],
+  "bound_child": [
+   [
+    "u_bound.u_u_e13",
+    "xb_data[534]",
+    [
+     "xb_data[534]"
+    ]
+   ]
+  ],
+  "foreign": []
+ },
+ {
+  "net": "net139064",
+  "parents": [
+   "net139064"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "net65296",
+  "parents": [
+   "net65296"
+  ],
+  "bound_child": [
+   [
+    "u_bound.u_u_e13",
+    "xb_data[380]",
+    [
+     "xb_data[380]"
+    ]
+   ]
+  ],
+  "foreign": []
+ },
+ {
+  "net": "u_bound.u_y_xd_u_e13_xb_data_0_0.r\\[0\\]\\[410\\]",
+  "parents": [
+   "u_bound.u_y_xd_u_e13_xb_data_0_0.r\\[0\\]\\[410\\]"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "net65283",
+  "parents": [
+   "net65283"
+  ],
+  "bound_child": [
+   [
+    "u_bound.u_u_e13",
+    "xb_data[422]",
+    [
+     "xb_data[422]"
+    ]
+   ]
+  ],
+  "foreign": []
+ },
+ {
+  "net": "net65306",
+  "parents": [
+   "net65306"
+  ],
+  "bound_child": [
+   [
+    "u_bound.u_u_e13",
+    "xb_data[342]",
+    [
+     "xb_data[342]"
+    ]
+   ]
+  ],
+  "foreign": []
+ },
+ {
+  "net": "net65354",
+  "parents": [
+   "net65354"
+  ],
+  "bound_child": [
+   [
+    "u_bound.u_u_e13",
+    "xb_data[246]",
+    [
+     "xb_data[246]"
+    ]
+   ]
+  ],
+  "foreign": []
+ },
+ {
+  "net": "u_bound.u_y_xd_u_e13_xb_data_0_0.r\\[0\\]\\[264\\]",
+  "parents": [
+   "u_bound.u_y_xd_u_e13_xb_data_0_0.r\\[0\\]\\[264\\]"
+  ],
+  "bound_child": [
+   [
+    "u_bound.u_u_e13",
+    "xb_data[264]",
+    [
+     "xb_data[264]"
+    ]
+   ]
+  ],
+  "foreign": []
+ },
+ {
+  "net": "net144064",
+  "parents": [
+   "net144064"
+  ],
+  "bound_child": [
+   [
+    "u_bound.u_u_e13",
+    "xb_data[202]",
+    [
+     "xb_data[202]"
+    ]
+   ]
+  ],
+  "foreign": []
+ },
+ {
+  "net": "net65218",
+  "parents": [
+   "net65218"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "u_bound.u_u_y_stg_t8_xb.r\\[30\\]",
+  "parents": [
+   "u_bound.u_u_y_stg_t8_xb.r\\[30\\]"
+  ],
+  "bound_child": [
+   [
+    "u_bound.u_u_e13",
+    "x1[30]",
+    [
+     "x1[30]"
+    ]
+   ]
+  ],
+  "foreign": []
+ },
+ {
+  "net": "u_bound.u_u_y_stg_t8_xb.r\\[180\\]",
+  "parents": [
+   "u_bound.u_u_y_stg_t8_xb.r\\[180\\]"
+  ],
+  "bound_child": [
+   [
+    "u_bound.u_u_e13",
+    "x1[180]",
+    [
+     "x1[180]"
+    ]
+   ]
+  ],
+  "foreign": []
+ },
+ {
+  "net": "u_bound.u_u_y_stg_t8_xb.i\\[265\\]",
+  "parents": [
+   "u_bound.u_u_y_stg_t8_xb.i\\[265\\]"
+  ],
+  "bound_child": [
+   [
+    "u_bound.u_u_t8",
+    "xb[265]",
+    [
+     "xb[265]"
+    ]
+   ]
+  ],
+  "foreign": []
+ },
+ {
+  "net": "u_bound.u_u_y_stg_t8_xb.i\\[221\\]",
+  "parents": [
+   "u_bound.u_u_y_stg_t8_xb.i\\[221\\]"
+  ],
+  "bound_child": [
+   [
+    "u_bound.u_u_t8",
+    "xb[221]",
+    [
+     "xb[221]"
+    ]
+   ]
+  ],
+  "foreign": []
+ },
+ {
+  "net": "u_bound.u_u_y_stg_t8_xb.i\\[151\\]",
+  "parents": [
+   "u_bound.u_u_y_stg_t8_xb.i\\[151\\]"
+  ],
+  "bound_child": [
+   [
+    "u_bound.u_u_t8",
+    "xb[151]",
+    [
+     "xb[151]"
+    ]
+   ]
+  ],
+  "foreign": []
+ },
+ {
+  "net": "u_bound.u_u_y_xb_8_t8_0.u.r\\[213\\]",
+  "parents": [
+   "u_bound.u_u_y_xb_8_t8_0.u.r\\[213\\]"
+  ],
+  "bound_child": [
+   [
+    "u_bound.u_u_t8",
+    "xbi[213]",
+    [
+     "xbi[213]"
+    ]
+   ]
+  ],
+  "foreign": []
+ },
+ {
+  "net": "net140451",
+  "parents": [
+   "net140451"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "net140455",
+  "parents": [
+   "net140455"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "net140435",
+  "parents": [
+   "net140435"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "net135575",
+  "parents": [
+   "net135575"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "net64272",
+  "parents": [
+   "net64272"
+  ],
+  "bound_child": [
+   [
+    "u_bound.u_u_s12",
+    "q0[42]",
+    [
+     "q0[42]"
+    ]
+   ]
+  ],
+  "foreign": []
+ },
+ {
+  "net": "net130902",
+  "parents": [
+   "net130902"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "net65097",
+  "parents": [
+   "net65097"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "net65097",
+  "parents": [
+   "net65097"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "net150617",
+  "parents": [
+   "net150617"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "net150619",
+  "parents": [
+   "net150619"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "net134824",
+  "parents": [
+   "net134824"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "net63947",
+  "parents": [
+   "net63947"
+  ],
+  "bound_child": [
+   [
+    "u_bound.u_u_s14",
+    "q1[17]",
+    [
+     "q1[17]"
+    ]
+   ]
+  ],
+  "foreign": []
+ },
+ {
+  "net": "net130910",
+  "parents": [
+   "net130910"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "net135600",
+  "parents": [
+   "net135600"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "u_bound_u_u_s14_clk_0__cb1_tree",
+  "parents": [
+   "u_bound_u_u_s14_clk_0__cb1_tree"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "net130932",
+  "parents": [
+   "net130932"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "net143504",
+  "parents": [
+   "net143504"
+  ],
+  "bound_child": [
+   [
+    "u_bound.u_u_s11",
+    "q1[18]",
+    [
+     "q1[18]"
+    ]
+   ]
+  ],
+  "foreign": []
+ },
+ {
+  "net": "net135382",
+  "parents": [
+   "net135382"
+  ],
+  "bound_child": [
+   [
+    "u_bound.u_u_s11",
+    "q1[22]",
+    [
+     "q1[22]"
+    ]
+   ]
+  ],
+  "foreign": []
+ },
+ {
+  "net": "net143505",
+  "parents": [
+   "net143505"
+  ],
+  "bound_child": [
+   [
+    "u_bound.u_u_s11",
+    "q1[24]",
+    [
+     "q1[24]"
+    ]
+   ]
+  ],
+  "foreign": []
+ },
+ {
+  "net": "net143474",
+  "parents": [
+   "net143474"
+  ],
+  "bound_child": [],
+  "foreign": []
+ },
+ {
+  "net": "net143481",
+  "parents": [
+   "net143481"
+  ],
+  "bound_child": [
+   [
+    "u_bound.u_u_s11",
+    "q0[2]",
+    [
+     "q0[2]"
+    ]
+   ]
+  ],
+  "foreign": []
+ },
+ {
+  "net": "net130833",
+  "parents": [
+   "net130833"
+  ],
+  "bound_child": [
+   [
+    "u_bound.u_u_s11",
+    "q3[43]",
+    [
+     "q3[43]"
+    ]
+   ]
+  ],
+  "foreign": []
+ },
+ {
+  "net": "net140400",
+  "parents": [
+   "net140400"
+  ],
+  "bound_child": [
+   [
+    "u_bound.u_u_s11",
+    "q4[42]",
+    [
+     "q4[42]"
+    ]
+   ]
+  ],
+  "foreign": []
+ },
+ {
+  "net": "net140408",
+  "parents": [
+   "net140408"
+  ],
+  "bound_child": [
+   [
+    "u_bound.u_u_s11",
+    "q4[6]",
+    [
+     "q4[6]"
+    ]
+   ]
+  ],
+  "foreign": []
+ },
+ {
+  "net": "net140413",
+  "parents": [
+   "net140413"
+  ],
+  "bound_child": [
+   [
+    "u_bound.u_u_s11",
+    "q5[24]",
+    [
+     "q5[24]"
+    ]
+   ]
+  ],
+  "foreign": []
+ }
+]
