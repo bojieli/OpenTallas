@@ -339,6 +339,16 @@ def blackbox_formal_parameters(env, kit, masters):
         except OSError:
             continue
         for master in masters:
+            # LEC-NEW 12-06 (serdes arm4/arm2i: ot_s81_pma_rxm_bb.v declares `parameter LAT = 4;` in the module BODY and
+            # the parent overrides it, so the pin-only stub without LAT stopped the gold read): body-style parameter
+            # declarations in the source of the macro count as formal parameters too (localparam never does).
+            body = re.search(r"\bmodule\s+" + re.escape(master) + r"\b(.*?)\bendmodule\b", text, re.S)
+            if body:
+                names = []
+                for declaration in re.findall(r"(?<![A-Za-z0-9_$])parameter\b([^;]*);", body.group(1).split(");", 1)[-1]):
+                    names += re.findall(r"([A-Za-z_][A-Za-z0-9_$]*)\s*(?:\[[^\]]*\]\s*)*=(?!=)", declaration)
+                if names:
+                    found[master] = sorted(set(found.get(master, [])) | set(names))
             match = re.search(r"\bmodule\s+" + re.escape(master) + r"\s*#\s*\(", text)
             if not match:
                 continue
