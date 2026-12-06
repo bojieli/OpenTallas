@@ -195,3 +195,4 @@ QC-DUP-KITS	stood-down	QC-ALLFIX	2026-11-25	05:34 PST | item 2 done: 21-kit cens
 RELEC-R2	stood-down	QC-ALLFIX	2026-11-25	07:02 PST | LEC reruns done; 8 unproven types UNRECOVERABLE, re-sign list posted; failing cones in lanes/handoff/RELEC-R2.md
 QC-STACLK-RE	stood-down	QC-STA-PROBE	2026-11-25	07:30 PST | CORE-TAP-EARLY-STA handed over; RC97-V1 to QC-RC97V1
 S81-INT-R3	stood-down	COORD	2026-12-05	16:44 PST | alert repoint by S81-QUEUE 12-05 (REVIEW-R4: lane listed dead in DEAD-LANES.tsv; S81 alerts go to the live successor); OPEN-RELAYS 4 -> lanes/handoff/COORD.md
+DIE-S81-92	stood-down	COORD	2026-12-05	16:45 PST | alert repoint by S81-QUEUE 12-05 (REVIEW-R4: lane listed dead in DEAD-LANES.tsv; S81 alerts go to the live successor); OPEN-RELAYS 9 -> lanes/handoff/COORD.md
