@@ -1,0 +1,37 @@
+{
+  "design": "kv3_pc_v1__cl23f6a148",
+  "clock_period_ps": 833,
+  "status": "ROUTING",
+  "source_branch_commit": "e84360f1b953bf78a95b704cdb8389ceedcd21f8",
+  "source_odb": {
+    "host": "epyc9",
+    "path": "/srv/opentallas-scratch2/claude/CODEX2-KVPC/root_hold/split.odb",
+    "size_bytes": 432865798,
+    "sha256": "9f050cfa86c943f76b94e40edabc0bf45c21febfeb308cea41b52619c39fabac"
+  },
+  "stage_sdc_sha256": "b6973d4c133fba301bfa73a7969f49be775b319832a2e9d7124be4401cafc45c",
+  "golden_sdc_sha256": "c575eac33abf8f0571194d5d6c06dc1e3239c6b1857a6b09e1d73cd7079e2b3f",
+  "source_timing": {
+    "classification": "ESTIMATE",
+    "basis": "Predecessor post-CTS placement RC",
+    "tt_setup_wns_ps": -38.855,
+    "ff_internal_hold_wns_ps": 0.010741
+  },
+  "failed_predecessor": {
+    "host": "epyc9",
+    "unit": "oth-ubuntu-3039809-1796530469",
+    "path": "/srv/opentallas-scratch2/claude/CODEX2-KVPC/hold_route/router/route.receipt",
+    "failure": "DRT-0255 in optimization iteration 1",
+    "iteration_0_intermediate_drc": 198170,
+    "final_router_drc": null
+  },
+  "route": {
+    "host": "epyc13",
+    "unit": "oth-ubuntu-2043140-1796547072",
+    "path": "/srv/opentallas-scratch2/claude/CODEX3-KVPC/root_hold_clockfirst/kit/route.receipt",
+    "recipe": "clockfirst.sh",
+    "change": "Use resistance-aware clock-first global routing from the hold-repaired clock-root checkpoint. Allow up to 24 congestion iterations and skip the incremental timing-repair route."
+  },
+  "routed_sta": null,
+  "routed_export": null
+}
