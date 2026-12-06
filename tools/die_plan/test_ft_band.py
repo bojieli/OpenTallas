@@ -124,3 +124,24 @@ def test_band_leaves_landing_rects_free():
     for st in out[0]["bit_sites_um"]:
         for a, b in st:
             assert not (a < r[2] and a + FB.CELL[0] > r[0] and b < r[3] and b + FB.CELL[1] > r[1])
+
+
+def test_station_offset_changes_sites_without_adding_stages():
+    t = mk()
+    port_sites = pins(t["ft_slots"][0])
+    before, _ = FB.band_type(None, "t", t, pins=port_sites)
+    t["ft_band"]["station_offsets_um"] = {"ft0": 16.2}
+    after, ledger = FB.band_type(None, "t", t, pins=port_sites)
+    assert ledger[0]["form"] == "band"
+    assert max(ledger[0]["hops_um"]) <= FB.REACH
+    assert after[0]["bit_sites_um"] != before[0]["bit_sites_um"]
+    assert list(map(len, after[0]["bit_sites_um"])) == [8, 8]
+
+
+def test_station_offset_cannot_push_a_station_past_a_port():
+    t = mk()
+    t["ft_band"]["station_offsets_um"] = {"ft0": 1200}
+    out, ledger = FB.band_type(None, "t", t, pins=pins(t["ft_slots"][0]))
+    assert ledger[0]["form"] == "kept"
+    assert ledger[0]["reason"] == "station offset would cross a port"
+    assert out == t["ft_slots"]

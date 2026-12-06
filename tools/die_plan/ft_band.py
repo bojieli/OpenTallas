@@ -149,7 +149,7 @@ def _at(path, s):
     return path[-1], np.zeros(2)
 
 
-def band_slot(slot, a, b, w, h, width, use, alloc, budget=REACH):
+def band_slot(slot, a, b, w, h, width, use, alloc, budget=REACH, station_offset_um=0.0):
     """-> (sites [(k-1) x (n x 2) cell centres], ledger).  sites None + ledger.reason when the slot cannot be banded."""
     k = int(slot.get("stations", 1))
     d = MARGIN + width / 2.0
@@ -180,6 +180,10 @@ def band_slot(slot, a, b, w, h, width, use, alloc, budget=REACH):
         chain = [a] + sites + [b]
         return sites, [float(np.abs(q - p).sum(axis=1).max()) for p, q in zip(chain, chain[1:])]
     fr = [j / k for j in range(1, k)]
+    if station_offset_um:
+        if not math.isfinite(station_offset_um) or abs(station_offset_um) >= L / k:
+            return None, dict(form="kept", reason="station offset would cross a port")
+        fr = [f + station_offset_um / L for f in fr]
     try:
         sites, hops = place(fr)
         # the end hops carry the bundle's lateral spread: slide the stations so every hop is equal (ratio hop / arc), a few rounds
@@ -265,7 +269,10 @@ def band_type(P, tn, t, slots=None, pins=None, reach=REACH):
         except KeyError as ex:
             ledger.append(dict(slot=name, form="kept", reason="pin missing %s" % (ex,)))
             continue
-        sites, led = band_slot(s, a, b, w, h, width, use, alloc, reach)
+        offset = cfg.get("station_offsets_um", {}).get(name, 0.0)
+        sites, led = band_slot(s, a, b, w, h, width, use, alloc, reach, offset)
+        if offset:
+            led["initial_station_offset_um"] = offset
         led.update(slot=name, width=int(s["width"]), stations=int(s["stations"]), usable=use)
         ledger.append(led)
         if sites is not None:
@@ -329,7 +336,7 @@ def grow_outline(t, gx, gy):
     return LG.grow_row(t, gx, gy, ycut=max(x[3] for x in b) + 0.01, xcut=max(x[2] for x in b) + 0.01)
 
 
-def plan_row(raw, types_re, dx, width, sides=SIDES, reach=REACH, set_key=False, grow=False):
+def plan_row(raw, types_re, dx, width, sides=SIDES, reach=REACH, set_key=False, grow=False, station_offsets=None):
     """plan row (the probed A2 form): core block shifted +dx / +dy inside the outline (leaf_grow.shift_row: pins stay), then the ft
     slots written onto the band as explicit plan sites (any generator realises them; set_key also writes partition_types.<t>.ft_band).
     dx None = per type, both axes, from the W / S band need (shift_need); a number = x shift only.  grow: a type whose shift does not
@@ -366,6 +373,11 @@ def plan_row(raw, types_re, dx, width, sides=SIDES, reach=REACH, set_key=False, 
         else:
             t = copy.deepcopy(base)
         t["ft_band"] = dict(width_um=float(width), sides=sides, reach_um=float(reach))
+        if station_offsets:
+            unknown = set(station_offsets) - {slot["name"] for slot in t["ft_slots"]}
+            if unknown:
+                raise ValueError(f"{tn}: no such ft slot(s): {sorted(unknown)}")
+            t["ft_band"]["station_offsets_um"] = station_offsets
         work["partition_types"][tn] = t
         how[tn] = dict(dx_um=sx, dy_um=sy, grow_um=g, outline_um=t["outline_um"])
     if grown:
@@ -399,11 +411,13 @@ def main(argv=None):
     r.add_argument("plan"); r.add_argument("out"); r.add_argument("report")
     r.add_argument("--types", required=True); r.add_argument("--dx", type=float, help="x shift only; omit = per type x and y from the band need"); r.add_argument("--grow", action="store_true")
     r.add_argument("--width", type=float, default=60.0); r.add_argument("--sides", default=SIDES); r.add_argument("--reach", type=float, default=REACH); r.add_argument("--set-key", action="store_true")
+    r.add_argument("--station-offset", nargs=2, action="append", default=[], metavar=("SLOT", "UM"),
+                   help="shift a slot's initial station targets along its rail to avoid a reserved or occupied area")
     a = ap.parse_args(argv)
     import re
     P = json.load(open(a.plan))
     if a.cmd == "row":
-        rep = plan_row(P, a.types, a.dx, a.width, a.sides, a.reach, a.set_key, a.grow)
+        rep = plan_row(P, a.types, a.dx, a.width, a.sides, a.reach, a.set_key, a.grow, {slot: float(um) for slot, um in a.station_offset})
         Path(a.out).write_text(json.dumps(P, separators=(",", ":")))
         Path(a.report).write_text(json.dumps(rep, indent=1) + "\n")
         print({k: len(v["ledger"]) for k, v in rep.items()})
