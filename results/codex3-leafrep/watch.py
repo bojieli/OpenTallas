@@ -14,6 +14,7 @@ ARMS = (
     ("epyc10", "focused-pa-t74"),
     ("epyc8", "t53-native"),
     ("epyc9", "t53-retry"),
+    ("epyc10", "t60-native"),
     ("epyc9", "trimmed-prehat"),
 )
 POST = "lanes/posts/CODEX3-LEAFREP.md"
@@ -83,7 +84,16 @@ if len(sys.argv) > 1 and sys.argv[1] == "read":
 
 record = LANE / "watch-receipts.json"
 seen = set(json.loads(record.read_text())) if record.exists() else set()
-last_report = time.monotonic() - 1200 if "--immediate" in sys.argv else time.monotonic()
+last_report = time.monotonic()
+if "--immediate" in sys.argv:
+    last_report -= 1200
+elif (LANE / "watch.log").is_file():
+    for line in reversed((LANE / "watch.log").read_text().splitlines()):
+        match = re.match(r"^- (\S+Z) STATE CODEX3-LEAFREP", line)
+        if match:
+            prior = datetime.fromisoformat(match[1])
+            last_report -= max(0, (datetime.now(timezone.utc) - prior).total_seconds())
+            break
 while True:
     state = []
     for host, arm in ARMS:
