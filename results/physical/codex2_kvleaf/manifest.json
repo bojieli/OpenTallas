@@ -1,0 +1,250 @@
+{
+  "design": "kv3_hg_v1p2",
+  "source_kit": "/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100k-r5b-1203/items/kv3_hg_v1p2/attempt_3/gen/kv3_hg_v1p2",
+  "parent_plan_sha256": "5ead0ad4b5f458d2e724d35d893abf22bf2e23d66c8f2043dd3a45103c4ce1e7",
+  "logic": {
+    "kv3_head_eighth_e0": {
+      "instances": 2,
+      "bound_lef_sha256": "8169f9f4bf4303d85fd0b67b412539b5ac5fe495d1bb4a96852382de54d4e517",
+      "source_signoff_sha256": "4c5d7539c8eaef532d82d04afd0ec37a2b482cf2a669a4f6aba3eda9faac29b3",
+      "odb_sha256": "77bf22569002fa5bcccceb030dafd6e65f53840b0eda3065e386ed66601a7914",
+      "gds_sha256": "5faac65cf8b92208cc97cf7b7338ca70651eafff15ab77d2e0c85b0a5f8c8b00",
+      "gds": "/srv/opentallas-scratch2/claude/CODEX2-KVLEAF/childviews/verified/kv3_head_eighth_e0__8169f9f4bf43.gds",
+      "lib_sha256": {
+        "tt": "37255f5c41178d1d8ca3047f03119538d3ed0722a200451eda7e99bbdb0ed18c",
+        "ff": "7227f5fb0f9e6e2aebf99ca21fd63ee583b44941b4aa1fd60b5ef0f8aec4c04a"
+      },
+      "source": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_k3hgr_pub_1203/physical/die_plan/qwen_kvsys/hgclk_1030/views/kv3_head_eighth_e0",
+      "layout_receipt": "/srv/opentallas-scratch2/claude/CODEX2-KVLEAF/childviews/pack/kv3_head_eighth_e0__8169f9f4bf43.gds.json"
+    },
+    "kv3_head_eighth_e1": {
+      "instances": 4,
+      "bound_lef_sha256": "1fdc38bec2ffd71f8fa65e0fd06e758bce64a94a4be9e2a9451c062edd38e87c",
+      "source_signoff_sha256": "8202f47ba8b0073f3e36913f06c3e40cd8f43d88ba4c5b66b15b810f0d432967",
+      "odb_sha256": "3c42d6a217ac81c49d35c9020f1be8544d8e0db209e4bb30bd549350c232dd31",
+      "gds_sha256": "33b19c0d3675dd832338d94c6f41c71e90e7f77f1fc8c13ceb37dd6892d5c2bc",
+      "gds": "/srv/opentallas-scratch2/claude/CODEX2-KVLEAF/childviews/verified/kv3_head_eighth_e1__1fdc38bec2ff.gds",
+      "lib_sha256": {
+        "tt": "e794ed0b61f741683c7dfc40e70f2c543ab2baf8aba82590630dbcb60e30e677",
+        "ff": "0de06a4d53d2c8639392871c29dcf58a248dfe3e5c12db381c13e7187d7a64a1"
+      },
+      "source": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_k3hgr_pub_1203/physical/die_plan/qwen_kvsys/hgclk_1030/views/kv3_head_eighth_e1",
+      "layout_receipt": "/srv/opentallas-scratch2/claude/CODEX2-KVLEAF/childviews/pack/kv3_head_eighth_e1__1fdc38bec2ff.gds.json"
+    },
+    "kv3_head_eighth_e2": {
+      "instances": 2,
+      "bound_lef_sha256": "04a8f2f4c0a8d6400419e1a5645a96a08b23e42b223aa2300d14312a66e94199",
+      "source_signoff_sha256": "e2c0daeb08bde0ab34862b6ef20f13a90b9c4ad13604b0b6469991cf78801deb",
+      "odb_sha256": "2818b490504c3e6fabac8e7aab1491d954f11044042b9783c30bd813afacce38",
+      "gds_sha256": "b22091cc79d3aebe5a3e9bdd5ac6ac31c8a54853fa44855827fdc07c59c81833",
+      "gds": "/srv/opentallas-scratch2/claude/CODEX2-KVLEAF/childviews/verified/kv3_head_eighth_e2__04a8f2f4c0a8.gds",
+      "lib_sha256": {
+        "tt": "97cba41e66c138e92382be9fb0c146d5dd1bd10f3ae1b45126378819d83bff11",
+        "ff": "ab2c9aadbb6d1e96d097c92eb9ec55e5c2cc868dbce42237cd0c019052815688"
+      },
+      "source": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_k3hgr_pub_1203/physical/die_plan/qwen_kvsys/plan_of_record/views_e2s/kv3_head_eighth_e2",
+      "layout_receipt": "/srv/opentallas-scratch2/claude/CODEX2-KVLEAF/childviews/pack/kv3_head_eighth_e2__04a8f2f4c0a8.gds.json"
+    },
+    "kv3_head_eighth_e6": {
+      "instances": 4,
+      "bound_lef_sha256": "33326630df92df20f4d2dcdeaba51574ff66246a37b43536d5c16d928a099281",
+      "source_signoff_sha256": "9884d136b1f7aa73fe29d2b358685bed4e5a63f79e7d0d6accc45615ae3d00f9",
+      "odb_sha256": "37e42e905c9d9df5465a1fe65697af3788f0ef2e02cdaf811703a48210aef4dd",
+      "gds_sha256": "e448c7f6569e34e76e1aa907f1f62dc51ff9e710924b6da0cd781be3069906b7",
+      "gds": "/srv/opentallas-scratch2/claude/CODEX2-KVLEAF/childviews/verified/kv3_head_eighth_e6__33326630df92.gds",
+      "lib_sha256": {
+        "tt": "6f45cc088ccde4b447eab22eda7a0cc0f15391cb7f38adca2ebaf0faa9b7a509",
+        "ff": "671a6b94c3d02ab02402d131e3e3ea764a069750d6e6e1009fcea39ff70d4dba"
+      },
+      "source": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_k3hgr_pub_1203/physical/die_plan/qwen_kvsys/hgclk_1030/views/kv3_head_eighth_e6_37e42e90",
+      "layout_receipt": "/srv/opentallas-scratch2/claude/CODEX2-KVLEAF/childviews/pack/kv3_head_eighth_e6__33326630df92.gds.json"
+    },
+    "kv3_head_eighth_e5": {
+      "instances": 4,
+      "bound_lef_sha256": "a41e22f7b6be279c5dc170321ca55fd472145ad56d56bc49261fdef4b71e8a5d",
+      "source_signoff_sha256": "f71c1271cbf547705eb115a01d8b0a15d7c143c60671fa8b55feb35f9a6646f5",
+      "odb_sha256": "843902bc42bf1a7d955fa3d4e64bb0f91887e38ce761c30c5c71b6f48511fcce",
+      "gds_sha256": "f6a5ac94365ffc4196f5d07aeed4eca1a80e1178a9b3a7a6f8e981c8d38ea0e6",
+      "gds": "/srv/opentallas-scratch2/claude/CODEX2-KVLEAF/childviews/verified/kv3_head_eighth_e5__a41e22f7b6be.gds",
+      "lib_sha256": {
+        "tt": "afbc48b3f870305d21640191ba5f95a92506e9e83018461e052c23f13a8e3e63",
+        "ff": "a89f7ab5d364e5e4dcc7beb25a37c4f519b5e2158d4f489a51ad1e9c5fd72f2d"
+      },
+      "source": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_k3hgr_pub_1203/physical/die_plan/qwen_kvsys/hgclk_1030/views/kv3_head_eighth_e5",
+      "layout_receipt": "/srv/opentallas-scratch2/claude/CODEX2-KVLEAF/childviews/pack/kv3_head_eighth_e5__a41e22f7b6be.gds.json"
+    },
+    "qkd_ectlk_q0": {
+      "instances": 1,
+      "bound_lef_sha256": "fef1d8a01c0cf6fe82447ef74c2fea5c847d08bf01d95f90a3997ea185f1a6dc",
+      "source_signoff_sha256": "1611fee6981a1ad3ef79134086b61c292e6d0c3b845db4910a4faf5258dbc5ab",
+      "odb_sha256": "926f6cbb483652b26587bbf9f563b57476579e56b182d0fcebd11174ce91b2a2",
+      "gds_sha256": "d9262a1589bf1afdaa135c29e105c9150fbf9153ff87ebd3c866c95b1b825545",
+      "gds": "/srv/opentallas-scratch2/claude/CODEX2-KVLEAF/childviews/verified/qkd_ectlk_q0__fef1d8a01c0c.gds",
+      "lib_sha256": {
+        "tt": "701c7c1c2f59d42736d4ac80e8de2f5b995781ab02602797352a97afceb2a640",
+        "ff": "21fda209d625d1e4c9e64fb403aeeb4291ac8f602c297c3b2d03eda987488d59"
+      },
+      "source": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_k3hgr_pub_1203/physical/die_plan/qwen_kvsys/kvhg1_views_1116/qkd_ectlk_q0",
+      "layout_receipt": "/srv/opentallas-scratch2/claude/CODEX2-KVLEAF/childviews/pack/qkd_ectlk_q0__fef1d8a01c0c.gds.json"
+    },
+    "qkd_ectlk_q1": {
+      "instances": 1,
+      "bound_lef_sha256": "63e6e07dc827f36888f65c59ff1f3a7f5bdb4f6d38d803ac93795309019f0704",
+      "source_signoff_sha256": "c4660284fa231c256c5b850a33f9fecba49d0b1a4ddd34dce6417f90d60a0e3b",
+      "odb_sha256": "dd1fa2889c2ae922024696a81e51e76c2e07c67eef100d84a7452b7f4ee0d1b5",
+      "gds_sha256": "bb603fe680bc63f7fb4eca04ce306f85df76098b79fe3b956bc1a4a9605c86ec",
+      "gds": "/srv/opentallas-scratch2/claude/CODEX2-KVLEAF/childviews/verified/qkd_ectlk_q1__63e6e07dc827.gds",
+      "lib_sha256": {
+        "tt": "ceedac016c0013fc810ade049bdab9462656e9f27cc3492bbcfc023912227078",
+        "ff": "e6182f6940f173d90dcb3757f70e7bbd282d56cdd4a7b0f216b35f5d74859ef0"
+      },
+      "source": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_k3hgr_pub_1203/physical/die_plan/qwen_kvsys/kvhg1_views_1116/qkd_ectlk_q1",
+      "layout_receipt": "/srv/opentallas-scratch2/claude/CODEX2-KVLEAF/childviews/pack/qkd_ectlk_q1__63e6e07dc827.gds.json"
+    },
+    "qkd_ectlk_q2": {
+      "instances": 1,
+      "bound_lef_sha256": "c01f285d04f1e11ab66242291fb5f5fea740af0e8917402981a344314d6d5f43",
+      "source_signoff_sha256": "82959aa7d78e978af9a92e02f0de21cf82ce9487d3ade702b4ebd8cfacc36362",
+      "odb_sha256": "34b2d6866340ce2f88e9bd2344e63a26a7a4eeaf06794b20d27d5afb0a69d2c4",
+      "gds_sha256": "32d0ea9da161cc615e62258e7536df5fde4825fa2bf60f2e921086dba0a89cae",
+      "gds": "/srv/opentallas-scratch2/claude/CODEX2-KVLEAF/childviews/verified/qkd_ectlk_q2__c01f285d04f1.gds",
+      "lib_sha256": {
+        "tt": "e59940296623521266648b83f5004577a2239da2f340d04df76bfd85fd864b13",
+        "ff": "c3702a6892bf2923e32539ce0a8723413f5a983cebace9f3973935f2003c548c"
+      },
+      "source": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_k3hgr_pub_1203/physical/die_plan/qwen_kvsys/kvhg1_views_1116/qkd_ectlk_q2",
+      "layout_receipt": "/srv/opentallas-scratch2/claude/CODEX2-KVLEAF/childviews/pack/qkd_ectlk_q2__c01f285d04f1.gds.json"
+    },
+    "qkd_ectlk_q3": {
+      "instances": 1,
+      "bound_lef_sha256": "e214c4de6e288e1aa397432cb3c9e5210b901f25d71d3eaa74cf8e50cda6ed83",
+      "source_signoff_sha256": "9f2f7a7aef4b14b54ffc7bc9c460e9cbf8ffd862d0c8641fc0be51d6067594f5",
+      "odb_sha256": "ab835494f590e19890e8e56999ae278b4d59a37c2ca8d7125d0321546ba1950f",
+      "gds_sha256": "3dd77cf45172148d95364898e3bed943d0f1d73578cbb49c5217941015eab519",
+      "gds": "/srv/opentallas-scratch2/claude/CODEX2-KVLEAF/childviews/verified/qkd_ectlk_q3__e214c4de6e28.gds",
+      "lib_sha256": {
+        "tt": "7218949df3251bea24a2b752d5f05f1e53fc812f50013848b4e4c84ff131b36b",
+        "ff": "ca0320b2d64c941f214ed41de9902137a132274b006afaa2bbef4d8298c0f35a"
+      },
+      "source": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_k3hgr_pub_1203/physical/die_plan/qwen_kvsys/kvhg1_views_1116/qkd_ectlk_q3",
+      "layout_receipt": "/srv/opentallas-scratch2/claude/CODEX2-KVLEAF/childviews/pack/qkd_ectlk_q3__e214c4de6e28.gds.json"
+    },
+    "qkd_astk_ex_s": {
+      "instances": 4,
+      "bound_lef_sha256": "d967f9d5abfb39c66cfb43ebf3e4a14b4a467a4f554b1d9d7335d66d0271785f",
+      "source_signoff_sha256": "aeeef04712301a861a383dd16c245d1681c0b652dc63206f2d002edd577c2975",
+      "odb_sha256": "adf17ac642418214f5241177e1ce932b29f4b289bacd9777e94a021aec29aaa4",
+      "gds_sha256": "50924f22f1710b333800f88b1e58c105a59812ed138bb018c3ebe1bda2811751",
+      "gds": "/srv/opentallas-scratch2/claude/CODEX2-KVLEAF/childviews/verified/qkd_astk_ex_s__d967f9d5abfb.gds",
+      "lib_sha256": {
+        "tt": "440e0d4cd4098c1eaca5b0332e9d32ef85cb45491f6767ee3c15ceb9bfbca956",
+        "ff": "6be78baadbe0e70a836209e965f0502c39922e219f1fb5cc4f28d7c28feb83c9"
+      },
+      "source": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_k3hgr_pub_1203/physical/ref_tile/qkd_astk_ex_s_hg1101/views/qkd_astk_ex_s",
+      "layout_receipt": "/srv/opentallas-scratch2/claude/CODEX2-KVLEAF/childviews/pack/qkd_astk_ex_s__d967f9d5abfb.gds.json"
+    },
+    "kv_cland_w1063_ew_dbe00": {
+      "instances": 1,
+      "bound_lef_sha256": "26357856e892908f432a661971f6f5dba43b56992e075c1d44402c9502a9aa30",
+      "source_signoff_sha256": "79f5db0fcb365b1ef1af51f7aa6f03bdaff94e81421936827fa394f4a93b8a3c",
+      "odb_sha256": "370f0c63cb9f829e74a92d29f3bb893e169aaebee11869332cc9c21c5e8611f6",
+      "gds_sha256": "6655f832677916dc8fc732dda304f9c7cf4b4989aaf7b56af3b8e87ededd87f0",
+      "gds": "/srv/opentallas-scratch2/claude/CODEX2-KVLEAF/childviews/verified/kv_cland_w1063_ew_dbe00__26357856e892.gds",
+      "lib_sha256": {
+        "tt": "ff597efa4bbcdb8f73d6f80d1cd1d28c495a02ffa9992eff32d961f615a550fc",
+        "ff": "287db2141fdde8c020d6039f650707f73458c804f00e573a6500f7e681d04edb"
+      },
+      "source": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_k3hgr_pub_1203/physical/die_plan/qwen_kvsys/kvhg1_views_1116/kv_cland_w1063_ew_dbe00",
+      "layout_receipt": "/srv/opentallas-scratch2/claude/CODEX2-KVLEAF/childviews/pack/kv_cland_w1063_ew_dbe00__26357856e892.gds.json"
+    },
+    "kv_cland_w1057_ew_94a44": {
+      "instances": 1,
+      "bound_lef_sha256": "b75795be78d69f83616d1832c0bd4970d80cef1e1afc07920d4c86089463f1bd",
+      "source_signoff_sha256": "b21f134c5725300e9607b96ae682d3006d11b7d82a0bf6eaa2270f9ab1bd8c05",
+      "odb_sha256": "3b7aecc7f260f4d5e7469e55296588294a1fda8f159ce72931bd36b0175a8688",
+      "gds_sha256": "33133e8817b50a51aff2f9d6c1b583b48092b2e9fe17373a6e8ee2fa13fca970",
+      "gds": "/srv/opentallas-scratch2/claude/CODEX2-KVLEAF/childviews/verified/kv_cland_w1057_ew_94a44__b75795be78d6.gds",
+      "lib_sha256": {
+        "tt": "467347bb4d94d69575085bac77a048b87ab3d752406b63b73ce637cea637540e",
+        "ff": "b5846b0d30b6e06c5ac5804230653046d5e47dff315df1261abbcbff3caea9f4"
+      },
+      "source": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_k3hgr_pub_1203/physical/die_plan/qwen_kvsys/kvfwd_views_1123/kv_cland_w1057_ew_94a44",
+      "layout_receipt": "/srv/opentallas-scratch2/claude/CODEX2-KVLEAF/childviews/corrected/kv_cland_w1057_ew_94a44__b75795be78d6.gds.json"
+    },
+    "kv_cland_w652_ns_2a350": {
+      "instances": 1,
+      "bound_lef_sha256": "f65c260cd1b131427090c064ce45e58b0c71ff48c3ad49b6d521161a351f5770",
+      "source_signoff_sha256": "cdd93cedfc028b01441cdff633a5649a8fff12882bc9c1834f4746b3b5136482",
+      "odb_sha256": "0136c2c909ec48b19d2dc02578e1aa8269c8d96d99dda02c5bdc0be03c6f19a8",
+      "gds_sha256": "5061c8c0e8f39f15f40d8d32e0bb68685da3f2354711c75ad84020a09b18a57c",
+      "gds": "/srv/opentallas-scratch2/claude/CODEX2-KVLEAF/childviews/verified/kv_cland_w652_ns_2a350__f65c260cd1b1.gds",
+      "lib_sha256": {
+        "tt": "9190b8725766220f99cc80ec9c7734ab2781ef3c0d2cbbc278403dfd75ab3e54",
+        "ff": "7f09577ab6aae46781acbdc4d3de87caff8b011c2723f4213463fcd06799a800"
+      },
+      "source": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_k3hgr_pub_1203/physical/die_plan/qwen_kvsys/kvhg1_views_1116/kv_cland_w652_ns_2a350",
+      "layout_receipt": "/srv/opentallas-scratch2/claude/CODEX2-KVLEAF/childviews/pack/kv_cland_w652_ns_2a350__f65c260cd1b1.gds.json"
+    },
+    "kv_cland_w573_ns_a0a9f": {
+      "instances": 1,
+      "bound_lef_sha256": "8f35a71ef0055b405adf7e04e6af1622754a7aef9bc920bd0372da885ad9d121",
+      "source_signoff_sha256": "3b7d5a17754810a84f8258ad0bfd9b2bd07f15b3e9b24fe6276b9f782e5e8002",
+      "odb_sha256": "9ca7304cdbb51d126d57f7e6e3d111464fbddc62c0afa2ca5dae1140bf362d1f",
+      "gds_sha256": "a4fa372405031d522f05c4138b2bd409886e53aee4e6c89b0edca1d7bc0e57e2",
+      "gds": "/srv/opentallas-scratch2/claude/CODEX2-KVLEAF/childviews/verified/kv_cland_w573_ns_a0a9f__8f35a71ef005.gds",
+      "lib_sha256": {
+        "tt": "96bbb792f5c97bd0b8f0451f6adecfa67da27751b74d650181ebfc2348beef86",
+        "ff": "d2db059a373ebb8ff32630bc2388d853b7f210575d90991b91681f026a95c125"
+      },
+      "source": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_k3hgr_pub_1203/physical/die_plan/qwen_kvsys/kvhg1_views_1116/kv_cland_w573_ns_a0a9f",
+      "layout_receipt": "/srv/opentallas-scratch2/claude/CODEX2-KVLEAF/childviews/pack/kv_cland_w573_ns_a0a9f__8f35a71ef005.gds.json"
+    },
+    "kv_cland_w523_ns_23deb": {
+      "instances": 1,
+      "bound_lef_sha256": "67382870d370acff883c181eb43846dbd0dc7dfc88152fb7f938be085d481dd8",
+      "source_signoff_sha256": "db4f941972510b9d0fc2729c1afd92b74b5fcb52488e8b1cb27a53d33b5399e6",
+      "odb_sha256": "e4c20515d46adfbe42ac7a9a9f148ae3a1bacf1a294738a321b234f209b2c6d0",
+      "gds_sha256": "47eb298b113b4c2e55e5e5ef2e01cb2dd566a975cdbb73a2475948d8b14ac0ab",
+      "gds": "/srv/opentallas-scratch2/claude/CODEX2-KVLEAF/childviews/verified/kv_cland_w523_ns_23deb__67382870d370.gds",
+      "lib_sha256": {
+        "tt": "ee03ab75a5b098b80d03a2a3f2de57c9ecb5e16cea74faf267f1e70b836fa6a1",
+        "ff": "2df3ab180b206c5fb73255cec77d7a4a00c47b9966a04082577d2da57257b5d1"
+      },
+      "source": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_k3hgr_pub_1203/physical/die_plan/qwen_kvsys/kvhg1_views_1116/kv_cland_w523_ns_23deb",
+      "layout_receipt": "/srv/opentallas-scratch2/claude/CODEX2-KVLEAF/childviews/pack/kv_cland_w523_ns_23deb__67382870d370.gds.json"
+    },
+    "kv_cland_w268_ns_87877": {
+      "instances": 1,
+      "bound_lef_sha256": "2cb663aee7da14400e0273d56c2990a18d0445837e476e46133514b9dc8a350e",
+      "source_signoff_sha256": "7b579e03e2546d480b82309c692a6202054dc69b1c9449890aedfd0a2dc24428",
+      "odb_sha256": "97c40f22c7956625906658a1232ef7444fc439323ba3c8a1ca072e21b82ef996",
+      "gds_sha256": "d4361b3b6ff81e0363156da4c12dcc0346c406904544c1fb578f4671f6811f85",
+      "gds": "/srv/opentallas-scratch2/claude/CODEX2-KVLEAF/childviews/verified/kv_cland_w268_ns_87877__2cb663aee7da.gds",
+      "lib_sha256": {
+        "tt": "892160d70f0135cd67d236e36f395fb517ce369f6a6f217d43dd3b6ea11f1f66",
+        "ff": "788d26e936f7864d562eb04481e30a3047fd46cd515d566366f6fa5ed7708f33"
+      },
+      "source": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_k3hgr_pub_1203/physical/die_plan/qwen_kvsys/kvhg1_views_1116/kv_cland_w268_ns_87877",
+      "layout_receipt": "/srv/opentallas-scratch2/claude/CODEX2-KVLEAF/childviews/pack/kv_cland_w268_ns_87877__2cb663aee7da.gds.json"
+    },
+    "kv_cland_w257_ns_69586": {
+      "instances": 1,
+      "bound_lef_sha256": "0ba70d218a284c1f503199f67afdae249b825df50f18ccc0336e299050e398b1",
+      "source_signoff_sha256": "81b9446fdfccb184c7d289e7772575d032a0f84534e80f139c8497f773eefa1e",
+      "odb_sha256": "36be50babf7a8708adcb621b3784b40663d5b233d4dddc5c6082f178ac693f4f",
+      "gds_sha256": "d0c691688fb762941ddd2539c370456c3cdbd3d1cd9fe3e4b32604cd8d332b64",
+      "gds": "/srv/opentallas-scratch2/claude/CODEX2-KVLEAF/childviews/verified/kv_cland_w257_ns_69586__0ba70d218a28.gds",
+      "lib_sha256": {
+        "tt": "05a5cba9ba3ca1a26fe0cf69d66ff981d42b5a30b2a0d7d19a0dd109a07945c5",
+        "ff": "7a19f9333d0d05f264995656f4977cc28707e60dc02872775fc73a23e9775ef8"
+      },
+      "source": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_k3hgr_pub_1203/physical/die_plan/qwen_kvsys/kvhg1_views_1116/kv_cland_w257_ns_69586",
+      "layout_receipt": "/srv/opentallas-scratch2/claude/CODEX2-KVLEAF/childviews/pack/kv_cland_w257_ns_69586__0ba70d218a28.gds.json"
+    }
+  },
+  "top_level_sram_instances": {
+    "ot_sram_1r1w_64x128_m1_r2c2": 4,
+    "ot_sram_1r1w_256x128_m1_r2c2": 2
+  },
+  "interior_status": "Owner decision pending for SRAM; no exception applied. Canonical selection allow_empty describes missing layout only. No parent merged DRC yet."
+}

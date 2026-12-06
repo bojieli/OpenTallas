@@ -30,3 +30,5 @@ Two legal ECO passes used the kit's calibrated signal wire RC and the same 833 p
 | Correction using the measured first-pass slack | 87 | 86 | −33.84 | +7.96 |
 
 The independent register-start FF query on the final legalized placement found zero internal violators. Output-port FF was −27.75 ps. This candidate precedes global and detailed routing. The two tab-separated plans contain the instance, clock terminal, and number of stages. Each pass used its own plan as /out/plan.tsv and its own Tcl file. The resulting database is durable at epyc9:/srv/opentallas-scratch2/claude/CODEX2-KVLEAF/residual/residual.odb.
+
+The source-matched private GDS pack covers all 17 hard-logic master types (31 parent instances). The landing W1057 uses the source with matching TT and FF Liberty as well as matching LEF. KLayout also found six direct SRAM instances (four 64×128, two 256×128) and twelve nested 128×256 SRAMs in the ECTL quarters. The 18 SRAM interiors remain empty. The inventory describes child streams only and carries no merged-deck verdict or SRAM waiver.

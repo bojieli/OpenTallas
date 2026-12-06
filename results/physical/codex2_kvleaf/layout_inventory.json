@@ -1,0 +1,103 @@
+{
+  "logic": {
+    "kv3_head_eighth_e0": {
+      "empty_instances_per_copy": {},
+      "cells": 102,
+      "instances_in_parent": 2
+    },
+    "kv3_head_eighth_e1": {
+      "empty_instances_per_copy": {},
+      "cells": 100,
+      "instances_in_parent": 4
+    },
+    "kv3_head_eighth_e2": {
+      "empty_instances_per_copy": {},
+      "cells": 96,
+      "instances_in_parent": 2
+    },
+    "kv3_head_eighth_e6": {
+      "empty_instances_per_copy": {},
+      "cells": 97,
+      "instances_in_parent": 4
+    },
+    "kv3_head_eighth_e5": {
+      "empty_instances_per_copy": {},
+      "cells": 100,
+      "instances_in_parent": 4
+    },
+    "qkd_ectlk_q0": {
+      "empty_instances_per_copy": {
+        "ot_sram_1r1w_128x256_m1_r2c2": 2
+      },
+      "cells": 97,
+      "instances_in_parent": 1
+    },
+    "qkd_ectlk_q1": {
+      "empty_instances_per_copy": {
+        "ot_sram_1r1w_128x256_m1_r2c2": 4
+      },
+      "cells": 100,
+      "instances_in_parent": 1
+    },
+    "qkd_ectlk_q2": {
+      "empty_instances_per_copy": {
+        "ot_sram_1r1w_128x256_m1_r2c2": 4
+      },
+      "cells": 94,
+      "instances_in_parent": 1
+    },
+    "qkd_ectlk_q3": {
+      "empty_instances_per_copy": {
+        "ot_sram_1r1w_128x256_m1_r2c2": 2
+      },
+      "cells": 74,
+      "instances_in_parent": 1
+    },
+    "qkd_astk_ex_s": {
+      "empty_instances_per_copy": {},
+      "cells": 99,
+      "instances_in_parent": 4
+    },
+    "kv_cland_w1063_ew_dbe00": {
+      "empty_instances_per_copy": {},
+      "cells": 73,
+      "instances_in_parent": 1
+    },
+    "kv_cland_w1057_ew_94a44": {
+      "empty_instances_per_copy": {},
+      "cells": 73,
+      "instances_in_parent": 1
+    },
+    "kv_cland_w652_ns_2a350": {
+      "empty_instances_per_copy": {},
+      "cells": 75,
+      "instances_in_parent": 1
+    },
+    "kv_cland_w573_ns_a0a9f": {
+      "empty_instances_per_copy": {},
+      "cells": 71,
+      "instances_in_parent": 1
+    },
+    "kv_cland_w523_ns_23deb": {
+      "empty_instances_per_copy": {},
+      "cells": 70,
+      "instances_in_parent": 1
+    },
+    "kv_cland_w268_ns_87877": {
+      "empty_instances_per_copy": {},
+      "cells": 70,
+      "instances_in_parent": 1
+    },
+    "kv_cland_w257_ns_69586": {
+      "empty_instances_per_copy": {},
+      "cells": 72,
+      "instances_in_parent": 1
+    }
+  },
+  "empty_instances_in_parent_including_nested": {
+    "ot_sram_1r1w_64x128_m1_r2c2": 4,
+    "ot_sram_1r1w_256x128_m1_r2c2": 2,
+    "ot_sram_1r1w_128x256_m1_r2c2": 12
+  },
+  "empty_logic": {}
+}

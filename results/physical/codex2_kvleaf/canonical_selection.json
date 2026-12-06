@@ -1,0 +1,194 @@
+{
+  "required": true,
+  "gated": [
+    "/srv/opentallas-scratch2/claude/CODEX2-KVLEAF/kit/macros/kv3_head_eighth_e0.lef",
+    "/srv/opentallas-scratch2/claude/CODEX2-KVLEAF/kit/macros/kv3_head_eighth_e1.lef",
+    "/srv/opentallas-scratch2/claude/CODEX2-KVLEAF/kit/macros/kv3_head_eighth_e2.lef",
+    "/srv/opentallas-scratch2/claude/CODEX2-KVLEAF/kit/macros/kv3_head_eighth_e5.lef",
+    "/srv/opentallas-scratch2/claude/CODEX2-KVLEAF/kit/macros/kv3_head_eighth_e6.lef"
+  ],
+  "cores": [
+    [
+      "kv3_head_eighth_e0",
+      "/srv/opentallas-scratch2/claude/CODEX2-KVLEAF/childviews/verified/kv3_head_eighth_e0__8169f9f4bf43.gds"
+    ],
+    [
+      "kv3_head_eighth_e1",
+      "/srv/opentallas-scratch2/claude/CODEX2-KVLEAF/childviews/verified/kv3_head_eighth_e1__1fdc38bec2ff.gds"
+    ],
+    [
+      "kv3_head_eighth_e2",
+      "/srv/opentallas-scratch2/claude/CODEX2-KVLEAF/childviews/verified/kv3_head_eighth_e2__04a8f2f4c0a8.gds"
+    ],
+    [
+      "kv3_head_eighth_e5",
+      "/srv/opentallas-scratch2/claude/CODEX2-KVLEAF/childviews/verified/kv3_head_eighth_e5__a41e22f7b6be.gds"
+    ],
+    [
+      "kv3_head_eighth_e6",
+      "/srv/opentallas-scratch2/claude/CODEX2-KVLEAF/childviews/verified/kv3_head_eighth_e6__33326630df92.gds"
+    ],
+    [
+      "kv_cland_w1057_ew_94a44",
+      "/srv/opentallas-scratch2/claude/CODEX2-KVLEAF/childviews/verified/kv_cland_w1057_ew_94a44__b75795be78d6.gds"
+    ],
+    [
+      "kv_cland_w1063_ew_dbe00",
+      "/srv/opentallas-scratch2/claude/CODEX2-KVLEAF/childviews/verified/kv_cland_w1063_ew_dbe00__26357856e892.gds"
+    ],
+    [
+      "kv_cland_w257_ns_69586",
+      "/srv/opentallas-scratch2/claude/CODEX2-KVLEAF/childviews/verified/kv_cland_w257_ns_69586__0ba70d218a28.gds"
+    ],
+    [
+      "kv_cland_w268_ns_87877",
+      "/srv/opentallas-scratch2/claude/CODEX2-KVLEAF/childviews/verified/kv_cland_w268_ns_87877__2cb663aee7da.gds"
+    ],
+    [
+      "kv_cland_w523_ns_23deb",
+      "/srv/opentallas-scratch2/claude/CODEX2-KVLEAF/childviews/verified/kv_cland_w523_ns_23deb__67382870d370.gds"
+    ],
+    [
+      "kv_cland_w573_ns_a0a9f",
+      "/srv/opentallas-scratch2/claude/CODEX2-KVLEAF/childviews/verified/kv_cland_w573_ns_a0a9f__8f35a71ef005.gds"
+    ],
+    [
+      "kv_cland_w652_ns_2a350",
+      "/srv/opentallas-scratch2/claude/CODEX2-KVLEAF/childviews/verified/kv_cland_w652_ns_2a350__f65c260cd1b1.gds"
+    ],
+    [
+      "qkd_astk_ex_s",
+      "/srv/opentallas-scratch2/claude/CODEX2-KVLEAF/childviews/verified/qkd_astk_ex_s__d967f9d5abfb.gds"
+    ],
+    [
+      "qkd_ectlk_q0",
+      "/srv/opentallas-scratch2/claude/CODEX2-KVLEAF/childviews/verified/qkd_ectlk_q0__fef1d8a01c0c.gds"
+    ],
+    [
+      "qkd_ectlk_q1",
+      "/srv/opentallas-scratch2/claude/CODEX2-KVLEAF/childviews/verified/qkd_ectlk_q1__63e6e07dc827.gds"
+    ],
+    [
+      "qkd_ectlk_q2",
+      "/srv/opentallas-scratch2/claude/CODEX2-KVLEAF/childviews/verified/qkd_ectlk_q2__c01f285d04f1.gds"
+    ],
+    [
+      "qkd_ectlk_q3",
+      "/srv/opentallas-scratch2/claude/CODEX2-KVLEAF/childviews/verified/qkd_ectlk_q3__e214c4de6e28.gds"
+    ]
+  ],
+  "lefs": [
+    "/srv/opentallas-scratch2/claude/CODEX2-KVLEAF/kit/macros/kv3_head_eighth_e0.lef",
+    "/srv/opentallas-scratch2/claude/CODEX2-KVLEAF/kit/macros/kv3_head_eighth_e1.lef",
+    "/srv/opentallas-scratch2/claude/CODEX2-KVLEAF/kit/macros/kv3_head_eighth_e2.lef",
+    "/srv/opentallas-scratch2/claude/CODEX2-KVLEAF/kit/macros/kv3_head_eighth_e5.lef",
+    "/srv/opentallas-scratch2/claude/CODEX2-KVLEAF/kit/macros/kv3_head_eighth_e6.lef",
+    "/srv/opentallas-scratch2/claude/CODEX2-KVLEAF/kit/macros/kv_cland_w1057_ew_94a44.lef",
+    "/srv/opentallas-scratch2/claude/CODEX2-KVLEAF/kit/macros/kv_cland_w1063_ew_dbe00.lef",
+    "/srv/opentallas-scratch2/claude/CODEX2-KVLEAF/kit/macros/kv_cland_w257_ns_69586.lef",
+    "/srv/opentallas-scratch2/claude/CODEX2-KVLEAF/kit/macros/kv_cland_w268_ns_87877.lef",
+    "/srv/opentallas-scratch2/claude/CODEX2-KVLEAF/kit/macros/kv_cland_w523_ns_23deb.lef",
+    "/srv/opentallas-scratch2/claude/CODEX2-KVLEAF/kit/macros/kv_cland_w573_ns_a0a9f.lef",
+    "/srv/opentallas-scratch2/claude/CODEX2-KVLEAF/kit/macros/kv_cland_w652_ns_2a350.lef",
+    "/srv/opentallas-scratch2/claude/CODEX2-KVLEAF/kit/macros/ot_sram_1r1w_256x128_m1_r2c2.lef",
+    "/srv/opentallas-scratch2/claude/CODEX2-KVLEAF/kit/macros/ot_sram_1r1w_64x128_m1_r2c2.lef",
+    "/srv/opentallas-scratch2/claude/CODEX2-KVLEAF/kit/macros/qkd_astk_ex_s.lef",
+    "/srv/opentallas-scratch2/claude/CODEX2-KVLEAF/kit/macros/qkd_ectlk_q0.lef",
+    "/srv/opentallas-scratch2/claude/CODEX2-KVLEAF/kit/macros/qkd_ectlk_q1.lef",
+    "/srv/opentallas-scratch2/claude/CODEX2-KVLEAF/kit/macros/qkd_ectlk_q2.lef",
+    "/srv/opentallas-scratch2/claude/CODEX2-KVLEAF/kit/macros/qkd_ectlk_q3.lef"
+  ],
+  "allow_empty": "ot_sram_1r1w_256x128_m1_r2c2|ot_sram_1r1w_64x128_m1_r2c2|ot_sram_1r1w_128x256_m1_r2c2",
+  "parent_def": null,
+  "design": "kv3_hg_v1p2",
+  "exact": "true",
+  "core_exact": {
+    "kv3_head_eighth_e0": {
+      "exact": "true",
+      "view_db": "77bf22569002fa5bcccceb030dafd6e65f53840b0eda3065e386ed66601a7914",
+      "core_db": "77bf22569002fa5bcccceb030dafd6e65f53840b0eda3065e386ed66601a7914"
+    },
+    "kv3_head_eighth_e1": {
+      "exact": "true",
+      "view_db": "3c42d6a217ac81c49d35c9020f1be8544d8e0db209e4bb30bd549350c232dd31",
+      "core_db": "3c42d6a217ac81c49d35c9020f1be8544d8e0db209e4bb30bd549350c232dd31"
+    },
+    "kv3_head_eighth_e2": {
+      "exact": "true",
+      "view_db": "2818b490504c3e6fabac8e7aab1491d954f11044042b9783c30bd813afacce38",
+      "core_db": "2818b490504c3e6fabac8e7aab1491d954f11044042b9783c30bd813afacce38"
+    },
+    "kv3_head_eighth_e5": {
+      "exact": "true",
+      "view_db": "843902bc42bf1a7d955fa3d4e64bb0f91887e38ce761c30c5c71b6f48511fcce",
+      "core_db": "843902bc42bf1a7d955fa3d4e64bb0f91887e38ce761c30c5c71b6f48511fcce"
+    },
+    "kv3_head_eighth_e6": {
+      "exact": "true",
+      "view_db": "37e42e905c9d9df5465a1fe65697af3788f0ef2e02cdaf811703a48210aef4dd",
+      "core_db": "37e42e905c9d9df5465a1fe65697af3788f0ef2e02cdaf811703a48210aef4dd"
+    },
+    "kv_cland_w1057_ew_94a44": {
+      "exact": "true",
+      "view_db": "3b7aecc7f260f4d5e7469e55296588294a1fda8f159ce72931bd36b0175a8688",
+      "core_db": "3b7aecc7f260f4d5e7469e55296588294a1fda8f159ce72931bd36b0175a8688"
+    },
+    "kv_cland_w1063_ew_dbe00": {
+      "exact": "true",
+      "view_db": "370f0c63cb9f829e74a92d29f3bb893e169aaebee11869332cc9c21c5e8611f6",
+      "core_db": "370f0c63cb9f829e74a92d29f3bb893e169aaebee11869332cc9c21c5e8611f6"
+    },
+    "kv_cland_w257_ns_69586": {
+      "exact": "true",
+      "view_db": "36be50babf7a8708adcb621b3784b40663d5b233d4dddc5c6082f178ac693f4f",
+      "core_db": "36be50babf7a8708adcb621b3784b40663d5b233d4dddc5c6082f178ac693f4f"
+    },
+    "kv_cland_w268_ns_87877": {
+      "exact": "true",
+      "view_db": "97c40f22c7956625906658a1232ef7444fc439323ba3c8a1ca072e21b82ef996",
+      "core_db": "97c40f22c7956625906658a1232ef7444fc439323ba3c8a1ca072e21b82ef996"
+    },
+    "kv_cland_w523_ns_23deb": {
+      "exact": "true",
+      "view_db": "e4c20515d46adfbe42ac7a9a9f148ae3a1bacf1a294738a321b234f209b2c6d0",
+      "core_db": "e4c20515d46adfbe42ac7a9a9f148ae3a1bacf1a294738a321b234f209b2c6d0"
+    },
+    "kv_cland_w573_ns_a0a9f": {
+      "exact": "true",
+      "view_db": "9ca7304cdbb51d126d57f7e6e3d111464fbddc62c0afa2ca5dae1140bf362d1f",
+      "core_db": "9ca7304cdbb51d126d57f7e6e3d111464fbddc62c0afa2ca5dae1140bf362d1f"
+    },
+    "kv_cland_w652_ns_2a350": {
+      "exact": "true",
+      "view_db": "0136c2c909ec48b19d2dc02578e1aa8269c8d96d99dda02c5bdc0be03c6f19a8",
+      "core_db": "0136c2c909ec48b19d2dc02578e1aa8269c8d96d99dda02c5bdc0be03c6f19a8"
+    },
+    "qkd_astk_ex_s": {
+      "exact": "true",
+      "view_db": "adf17ac642418214f5241177e1ce932b29f4b289bacd9777e94a021aec29aaa4",
+      "core_db": "adf17ac642418214f5241177e1ce932b29f4b289bacd9777e94a021aec29aaa4"
+    },
+    "qkd_ectlk_q0": {
+      "exact": "true",
+      "view_db": "926f6cbb483652b26587bbf9f563b57476579e56b182d0fcebd11174ce91b2a2",
+      "core_db": "926f6cbb483652b26587bbf9f563b57476579e56b182d0fcebd11174ce91b2a2"
+    },
+    "qkd_ectlk_q1": {
+      "exact": "true",
+      "view_db": "dd1fa2889c2ae922024696a81e51e76c2e07c67eef100d84a7452b7f4ee0d1b5",
+      "core_db": "dd1fa2889c2ae922024696a81e51e76c2e07c67eef100d84a7452b7f4ee0d1b5"
+    },
+    "qkd_ectlk_q2": {
+      "exact": "true",
+      "view_db": "34b2d6866340ce2f88e9bd2344e63a26a7a4eeaf06794b20d27d5afb0a69d2c4",
+      "core_db": "34b2d6866340ce2f88e9bd2344e63a26a7a4eeaf06794b20d27d5afb0a69d2c4"
+    },
+    "qkd_ectlk_q3": {
+      "exact": "true",
+      "view_db": "ab835494f590e19890e8e56999ae278b4d59a37c2ca8d7125d0321546ba1950f",
+      "core_db": "ab835494f590e19890e8e56999ae278b4d59a37c2ca8d7125d0321546ba1950f"
+    }
+  },
+  "no_core_gds": [],
+  "corridor_views": {}
+}
