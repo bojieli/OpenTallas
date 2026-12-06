@@ -10,3 +10,4 @@
 - 2026-12-06 08:29 PST DONE [FLEET-UTIL] ot-push-main otpush-tolerant-swine-2466868 on tolerant-swine: rc=0 after 1 s, ended 08:29:29, log none, cmd: ot-push-main 
 - 2026-12-06 08:29 PST DIED [FLEET-UTIL] ot-push-main otpush-tolerant-swine-2479819 on tolerant-swine: rc=2 after 0 s, ended 08:29:49, log none, cmd: ot-push-main  | class=PUSH-REFUSED cause=ot-push-main rc 2, no log line
 - 2026-12-06 08:29 PST DONE [FLEET-UTIL] ot-push-main otpush-tolerant-swine-2380039 on tolerant-swine: rc=0 after 175 s, ended 08:29:56, log none, cmd: ot-push-main 
+- 2026-12-06 08:30 PST DONE [FLEET-UTIL] ot-push-main otpush-tolerant-swine-2491369 on tolerant-swine: rc=0 after 1 s, ended 08:30:05, log none, cmd: ot-push-main 
