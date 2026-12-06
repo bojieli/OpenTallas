@@ -1,0 +1,49 @@
+{
+  "scope": "one flat RXSB window, original t74 pre_hat geometry and two seam-shape changes",
+  "before_sha256": "f8627e1f743240d12218a1039f850acbe361c47e43bc13942f62707499e7dbe8",
+  "after_sha256": "66b57d2b15b7d48533bbc3dd19e86b49f0d7397a974c093c2cbbd619b9e3db9c",
+  "target_before": 6,
+  "target_after": 0,
+  "desired_markers_removed": [
+    [
+      1244592,
+      3736848,
+      1244596,
+      3736848
+    ],
+    [
+      1244592,
+      3736944,
+      1244596,
+      3736944
+    ],
+    [
+      1244592,
+      3737040,
+      1244596,
+      3737040
+    ],
+    [
+      1244592,
+      3737136,
+      1244596,
+      3737136
+    ],
+    [
+      1806188,
+      3436176,
+      1806192,
+      3436176
+    ],
+    [
+      1806188,
+      3436272,
+      1806192,
+      3436272
+    ]
+  ],
+  "all_removed_by_category": {
+    "M4.S.5": 6
+  },
+  "all_added_by_category": {}
+}
