@@ -44359,7 +44359,6 @@
    },
    "gen_hosts": [
     "epyc8",
-    "epyc9",
     "epyc10",
     "epyc13",
     "intel2",
@@ -46504,7 +46503,8 @@
     "epyc9",
     "epyc10",
     "epyc13",
-    "intel2"
+    "intel2",
+    "epyc7"
    ],
    "event_lineage": [
     "head_rp21z20NF13a",
