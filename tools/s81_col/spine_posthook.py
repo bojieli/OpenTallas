@@ -35,7 +35,7 @@ cfg={"OT_LANDING_FF":"landing monitors (if any) are as-built in the region netli
  'OT_VCLK_TT':'virtual IO clock follows T','OT_VCLK_FF':'virtual IO clock follows T','OT_HOLD_OUT_MIN':'generated for private tile ports (output min delay = tap window)',
  'OT_KEEP_WIRES':'subset: kept-register classes absent from the tile netlist','OT_SIGNOFF_SDC_SHA':'the tile SDC','OT_PREGRT_HOLD_PORTS':'tile option: input-port hold in the pre-GRT FF hold build (face hold is the tile job), as BFTILE',
  'OT_RELAY_POLY_FILE':bay,'OT_RELAY_FALLBACK_MAX_FRAC':bay,'OT_RESET_CHAIN_SPREAD':bay,'OT_STAGEBAL':bay,'OT_STAGEBAL_AUTO':bay,'OT_STAGEBAL_PS_PER_UM':bay,
- 'OT_GUTTER_BLOCK_MIN_SPAN_UM':na,'OT_GUTTER_BLOCK_UM':na,'OT_RELAY_MID_RE':na}
+ 'OT_DRT_TOP_WRONGWAY':na,'OT_GUTTER_BLOCK_MIN_SPAN_UM':na,'OT_GUTTER_BLOCK_UM':na,'OT_RELAY_MID_RE':na}
 rec=dict(source='tile-spec',die='s81',item=T,lane='TILES2-SPINE',
   note='HAND-COMPOSED TILE KIT (spine): no die bind, not a wave item. RTL = complement cut of the as-built region (spinecut, recompose proof PASS); plan mini_spine.json (outline from the template)',
   reference=dict(file=ref,sha256=h(ref),kit=w.get('item')),wave_env=w['env'],env=env,plan_derived=sorted(diff),differences=diff,
