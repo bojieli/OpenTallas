@@ -208,3 +208,28 @@ def test_ab_with_tree_keeps_reason(tmp_path):
     c = wave_cfg()
     sp = KW.private_spec(c, D, I, "intel2", tree=str(tmp_path / "tree"), ab=["OT_PGCAP=0"], why="A/B with a private tree")
     assert sp["gen_env"]["OT_PGCAP"] == "0"
+
+
+def test_s81_service_site_pack_ab_reaches_kit_and_guards(tmp_path, monkeypatch):
+    """The private-spec override reaches generation and both pre-place env checks."""
+    import env_effect
+
+    die, item, knob = "s81", "svc_hi_dsdv_svc_rs__t4", "OT_S81_SVC_SITE_PACK"
+    config = cfg(gen_host="epyc8")
+    config["dies"][die] = config["dies"].pop(D)
+    sp = KW.private_spec(config, die, item, "intel2", ab=[knob + "=1"], why="measure service-row legalization")
+    assert sp["env_ab"]["keys"] == [knob]
+    assert sp["gen_env"][knob] == "1"
+
+    for key, value in sp["gen_env"].items():
+        monkeypatch.setenv(key, value)
+    path = tmp_path / "config.mk"
+    path.write_text("export PRE_DETAIL_PLACE_TCL = /work/face_flops_release.tcl\n")
+    _gen_phys().install_svc_site_pack(tmp_path, die, item)
+    generated = path.read_text()
+    record = KW.env_provenance_decl(sp, tmp_path / "spec.json")
+    assert EP.judge(record, generated)[0]
+    assert not env_effect.mismatches({knob: "1"}, generated)
+    assert not env_effect.unreached({knob: "1"}, generated)
+    missing = generated.replace("export OT_S81_SVC_SITE_PACK = 1\n", "")
+    assert env_effect.mismatches({knob: "1"}, missing)
