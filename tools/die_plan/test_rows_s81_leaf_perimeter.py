@@ -109,3 +109,20 @@ def test_prices_every_occurrence_of_a_repeated_slot(monkeypatch):
         "crossing": {"stations": 10, "cycles": 16, "natural": 14, "pad": 2, "word_cycles": 17},
         "unrelated": {"stations": 3, "cycles": 7},
     }
+
+
+def test_north_and_east_landing_rectangles_follow_grown_faces():
+    leaf = {
+        "outline_um": [803.2, 707.36],
+        "buses": [{"name": "north", "face": "N"}, {"name": "west", "face": "W"}],
+        "ft_slots": [{"name": "ft0", "in_face": "S", "out_face": "E"}],
+        "clock": {
+            "band_fixed_um": {"north": {"rect_um": [20, 470, 50, 480]},
+                              "west": {"rect_um": [20, 20, 35, 50]}},
+            "landing_contract": {"bands": {"ft0_o": {"rects_um": [[570, 40, 580, 60]]}}},
+        },
+    }
+    row.rebase_landing_bands(leaf, [600, 500])
+    assert leaf["clock"]["band_fixed_um"]["north"]["rect_um"] == [20, 677.36, 50, 687.36]
+    assert leaf["clock"]["band_fixed_um"]["west"]["rect_um"] == [20, 20, 35, 50]
+    assert leaf["clock"]["landing_contract"]["bands"]["ft0_o"]["rects_um"] == [[773.2, 40, 783.2, 60]]

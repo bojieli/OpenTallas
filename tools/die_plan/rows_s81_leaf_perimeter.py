@@ -22,6 +22,30 @@ from wire_pipe import reprice_lane
 WIDTH_UM = 120.0
 
 
+def rebase_landing_bands(leaf, before):
+    """Keep fixed landing band rectangles the same distance from their face."""
+    faces = {bus["name"]: bus["face"] for bus in leaf.get("buses") or ()}
+    for slot in leaf.get("ft_slots") or ():
+        faces[slot["name"] + "_i"] = slot.get("in_face", "W")
+        faces[slot["name"] + "_o"] = slot.get("out_face", "E")
+    width, height = leaf["outline_um"]
+    shifts = {"E": (width - before[0], 0), "N": (0, height - before[1])}
+    clock = leaf.get("clock") or {}
+    for table in (clock.get("band_fixed_um"), (clock.get("landing_contract") or {}).get("bands")):
+        for name, band in (table or {}).items():
+            dx, dy = shifts.get(faces.get(name), (0, 0))
+            if not isinstance(band, dict) or not (dx or dy):
+                continue
+
+            def translated(rect):
+                return [round(value + offset, 6) for value, offset in zip(rect, (dx, dy, dx, dy))]
+
+            if band.get("rect_um"):
+                band["rect_um"] = translated(band["rect_um"])
+            if band.get("rects_um"):
+                band["rects_um"] = [translated(rect) for rect in band["rects_um"]]
+
+
 def price_crossing_stations(base, candidate, path=None):
     """Add every inserted FT stage to each crossing lane's existing price."""
     added = {}
@@ -75,6 +99,7 @@ def apply(raw, types, width=WIDTH_UM, path=None):
             leaf_grow.FT_MODE[0] = mode
         if ft_band.usable_sides(leaf, width) != ft_band.SIDES:
             raise ValueError(f"{name}: insufficient perimeter depth after growth")
+        rebase_landing_bands(leaf, before)
         leaf["ft_band"]["allow_long_hops"] = True
         report[name] = {"before_um": before, "outline_um": leaf["outline_um"], "growth_um": growth}
         if any(growth.values()):
