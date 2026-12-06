@@ -796,6 +796,26 @@ def container_mount_text(timeout=8):
         return ""
 
 
+def canon_text(text):
+    """alias forms of one scratch root (opentallas-scratch, -scratch2, -scratch3) are the same path: the 12-06 P3-OVERFLOW run dir was deleted while running
+    because a live path in one alias form never matched the target in another"""
+    return re.sub(r"opentallas-scratch[0-9]*(?=/)", "opentallas-scratch2", text)
+
+
+def live_dir_above(text, t, min_comps=4, rx=None):
+    """a live directory (docker mount source, process cwd, directory named in a command line) that CONTAINS t protects it: P3-OVERFLOW/v1/run was removed
+    under a job whose mount / --dir was an ancestor.  Directories above the lane level (/srv/<scratch>/claude) are too broad to count."""
+    seen = set()
+    for m in (rx or SRV).finditer(text):
+        p = m.group(0).rstrip("/")
+        if p in seen:
+            continue
+        seen.add(p)
+        if len([x for x in p.split("/") if x]) >= min_comps and t.startswith(p + "/") and os.path.isdir(p):
+            return p
+    return None
+
+
 def refuse(target, protected=None, ptext=None, why_list=None, current=None, allow=None, trimmed_dirs=None):
     """OWNER 12-06 (COORD relay, hosts being terminated): NO hold-back rule.  Only (a) a symlink / alias, (b) a path too shallow to be a job folder and
     (c) a path a RUNNING process or container uses (cwd, open file, command line, docker mount) is refused.  Listings, protect.d, leases, .keep,
@@ -808,9 +828,12 @@ def refuse(target, protected=None, ptext=None, why_list=None, current=None, allo
         return "symlink or realpath differs"
     if len([x for x in t.split("/") if x]) < 5:
         return "too shallow to be a job folder"
-    pt = (live_text() if ptext is None else ptext) + "\n" + container_mount_text()
-    if names_path(pt, t) or names_path(pt, ab):
+    pt = canon_text((live_text() if ptext is None else ptext) + "\n" + container_mount_text())
+    if names_path(pt, t) or names_path(pt, canon(ab)):
         return "a running process or container uses it"
+    ld = live_dir_above(pt, t)
+    if ld:
+        return "inside a directory a running process or container uses: " + ld
     return None
 
 
