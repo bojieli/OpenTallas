@@ -44231,7 +44231,10 @@
     }
    ],
    "die_owner_prev_s81queue1205": "DIE-S81-92",
-   "reviewer_lane": "COORD"
+   "reviewer_lane": "COORD",
+   "bind_probe_avoid_hosts": [
+    "epyc13"
+   ]
   },
   "s81_head": {
    "enabled": true,
