@@ -152,3 +152,25 @@ def test_kill_of_a_route_that_was_not_converging_is_not_resumed_automatically():
         assert (p["action"], p["from"], p["cls"], p["mem_gb"]) == ("resume", "route", "mem-kill", 72)   # an early kill is a kill
     finally:
         shutil.rmtree(d)
+
+
+def test_tool_failure_resume_rebinds_the_run_to_the_current_runtime_and_an_infra_one_keeps_it(monkeypatch):
+    d = tempfile.mkdtemp()
+    try:
+        rt = Path(d) / "rt"
+        (rt / "aaaaaaaaaaaa" / "tools" / "die_plan").mkdir(parents=True)
+        os.symlink(rt / "aaaaaaaaaaaa", rt / "current")
+        monkeypatch.setenv("OT_RT_ROOT", str(rt))
+        _, K = make_kit(d, "tool", upto="cts")
+        (K / ".rt_pin_run.json").write_text(json.dumps({"sha12": "4fb72326cb01", "bound_at_stage": "place"}))
+        rc, r = FR.prepare(str(K), "route", "Signal 11 received", 1)
+        b = json.loads((K / ".rt_pin_run.json").read_text())
+        assert rc == 0 and r["record"]["rt_rebind_from"] == "4fb72326cb01" and b["sha12"] == "aaaaaaaaaaaa" and b["rebound_from"] == "4fb72326cb01"
+        assert json.loads(next(K.glob(".rt_pin_run.json.prev_*")).read_text())["sha12"] == "4fb72326cb01"
+        assert KR.auto_write(str(K), "route")["start"] == "grt"                    # the stamps are not kit inputs
+        _, K2 = make_kit(d, "infra", upto="cts")
+        (K2 / ".rt_pin_run.json").write_text(json.dumps({"sha12": "4fb72326cb01"}))
+        rc, r = FR.prepare(str(K2), "route", "", 137)
+        assert rc == 0 and "rt_rebind_from" not in r["record"] and json.loads((K2 / ".rt_pin_run.json").read_text())["sha12"] == "4fb72326cb01"
+    finally:
+        shutil.rmtree(d)

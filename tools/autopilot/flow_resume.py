@@ -30,6 +30,7 @@ import glob
 import json
 import os
 import re
+import shutil
 import sys
 import time
 
@@ -237,6 +238,34 @@ def refresh_kit_resume(K):
         return False
 
 
+def rebind_runtime(K, now=None):
+    """a run is bound to the rt snapshot of its first stage (K/.rt_pin_run.json, RUN-BIND): every later stage refreshes the kit's flow files from
+    THAT snapshot.  A resume after a TOOL failure must run the repaired tools (real kit 12-06: the chain put the bound rt 4fb72326cb01's
+    kit_resume.py back over the current one), so the stamp is re-pointed at rt/current (the old one is kept as .rt_pin_run.json.prev_<time>).  An infra failure keeps the run's snapshot.  -> the sha12 the run was bound to, or None"""
+    p = os.path.join(K, KR.RUN_BIND_FILE)
+    try:
+        with open(p) as f:
+            b = json.load(f)
+        old = str(b.get("sha12") or "?")
+    except (OSError, ValueError, AttributeError):
+        return None
+    root = os.environ.get("OT_RT_ROOT") or KR.RT_ROOT
+    cur = os.path.basename(os.path.realpath(os.path.join(root, "current")))
+    if not re.fullmatch(r"[0-9a-f]{12}", cur) or cur == old or not os.path.isdir(os.path.join(root, cur, "tools", "die_plan")):
+        return None                                   # no visible current snapshot (a sealed job), or already bound to it
+    stamp = time.strftime("%Y%m%d_%H%M%S", time.gmtime(now or time.time()))
+    try:
+        shutil.copyfile(p, p + ".prev_" + stamp)
+        b.update(sha12=cur, sha=cur, rt="rt/" + cur, dir=os.path.join(root, cur), rebound_from=old, rebound_by="flow_resume " + stamp)
+        tmp = p + f".{os.getpid()}"
+        with open(tmp, "w") as f:
+            json.dump(b, f, indent=1)
+        os.replace(tmp, p)
+    except OSError:
+        return None
+    return old
+
+
 def prepare(K, goal="route", text="", rc=None, start=None, auto=True, mem=None, why="", now=None):
     """plan + apply to the kit (no launch).  -> (rc, record): 0 ready, 3 no resume, 15 a tool is missing"""
     K = os.path.abspath(K)
@@ -253,6 +282,8 @@ def prepare(K, goal="route", text="", rc=None, start=None, auto=True, mem=None, 
         rec.update(action="none", why=rec["why"] + f"; {KR.TOOLS_MISSING} {' '.join(tc['missing'])} (not in the run's rt snapshot)")
         _append(K, rec)
         return 15, dict(d, action="none", record=rec)
+    if d["origin"] == "tool" or start:
+        rec["rt_rebind_from"] = rebind_runtime(K, now)
     rec["kit_resume_refreshed"] = refresh_kit_resume(K)
     rec["marks_archived"] = archive_marks(K, now)
     cap = os.path.join(K, KR.RESUME_FROM_FILE)
