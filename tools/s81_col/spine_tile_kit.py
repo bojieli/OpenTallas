@@ -123,6 +123,34 @@ def merge_wrapper(txt, busmap, kind_old, kind_new):
     return txt
 
 
+def lift_edge_clock(txt, busmap, name):
+    """Forwarded (PHY-edge) input clock of a clock-landing spine: the cut puts i_<name> on one bit of an input bus, where gen.py would
+    constrain it as data and leave its flops without a clock (SPINE-H10 12-06: build stopped at OT_VCLK_MEASURED_HOLD, 8 registers
+    without a clock).  Make it a scalar port <name> of the wrapper, drop the bit from the bus (higher slices move down by one) and from
+    bus_map.  -> new wrapper text; busmap is edited in place."""
+    net = 'i_' + name
+    key = [k for k, e in busmap.items() if k.startswith('input_') and any(n[0] == net for n in e['nets'])]
+    assert len(key) == 1, (name, key)
+    e = busmap[key[0]]; port = e['port']
+    bit, w = next((n[1], n[2]) for n in e['nets'] if n[0] == net)
+    assert w == 1, (name, w)
+    line = '    wire %s = %s[%d:%d];\n' % (net, port, bit, bit)
+    assert txt.count(line) == 1, line
+    txt = txt.replace(line, '    wire %s = %s;\n' % (net, name))
+
+    def sl(m):
+        hi, lo = int(m[1]), int(m[2])
+        assert not (lo <= bit <= hi), (name, hi, lo)
+        return '%s[%d:%d]' % (port, hi - 1, lo - 1) if lo > bit else m[0]
+    txt = re.sub(re.escape(port) + r'\[(\d+):(\d+)\]', sl, txt)
+    decl = '    input wire [%d:0] %s,\n' % (e['width'] - 1, port)
+    assert txt.count(decl) == 1, decl
+    txt = txt.replace(decl, '    input wire %s,\n' % name + ('    input wire [%d:0] %s,\n' % (e['width'] - 2, port) if e['width'] > 2 else '    input wire [0:0] %s,\n' % port))
+    e['width'] -= 1
+    e['nets'] = [[n[0], n[1] - (1 if n[1] > bit else 0), n[2]] for n in e['nets'] if n[0] != net]
+    return txt
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--work', required=True)
@@ -132,6 +160,8 @@ def main():
     ap.add_argument('--out', required=True)
     ap.add_argument('--n-tap-clks', type=int, default=5, help='clk_t1..N tile tap ports (plan contract; PORT_BIND needs them)')
     ap.add_argument('--outline', default=None, help='W,H um (default: template outline)')
+    ap.add_argument('--edge-clock', action='append', default=[], metavar='NAME=X,Y',
+                    help='forwarded input clock of a clock-landing spine (e.g. fclk_in_cland_dn_0): scalar port + plan clock.edge_clocks tap at X,Y um')
     a = ap.parse_args()
     K, TK = a.kind, a.tmpl_kind
     T, TT = K + '__t1', TK + '__t1'
@@ -144,6 +174,9 @@ def main():
             continue
         shutil.copy(a.tmpl + '/rtlkit/' + f, a.out + '/rtlkit/' + f)
     w = open(sr + '/%s_buses.sv' % K).read()
+    edge = [(x.split('=')[0], [float(v) for v in x.split('=')[1].split(',')]) for x in a.edge_clock]
+    for nm, _ in edge:
+        w = lift_edge_clock(w, busmap, nm)
     w = merge_wrapper(w, busmap, TK, K)
     w = w.replace('module %s (' % K, 'module %s (' % T).replace('%s_bound u_bound' % K, '%s_bound u_bound' % T)
     b = open(sr + '/%s_bound.sv' % K).read().replace('module %s_bound (' % K, 'module %s_bound (' % T)
@@ -180,6 +213,10 @@ def main():
     t['buses'] = build_buses(busmap, outline, t['buses'])
     bind = {'clk': 'clk'}
     bind.update({bb['name']: 'bus:' + bb['name'] for bb in t['buses']})
+    for nm, xy in edge:
+        bind[nm] = nm
+    if edge:
+        t['clock']['edge_clocks'] = [dict(port=nm, period_mult=1, tap_um=xy, note='forwarded clock of the landing monitor in this spine (as-built region port)') for nm, xy in edge]
     t['contents'] = [dict(bind=bind, inst='u_r2', module=K, note='SPINE of region r2 (as built)', status='new')]
     t['note'] = 'COL-SPINE2 spine tile %s derived by tools/s81_col/spine_tile_kit.py from template %s floorplan' % (K, TK)
     P = jt(P)
