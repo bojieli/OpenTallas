@@ -1,0 +1,1 @@
+- 2026-12-06 00:42 PST DONE [SVC-ARRIVAL] ot-run oth-ubuntu-2536950-1796546027 on outgoing-giraffe: rc=0 after 548 s, ended 08:42:50, log /srv/opentallas-scratch2/claude/SVC-ARRIVAL/go/replay.log, cmd: --hosts epyc8 --mem 3 --threads 1 --dir /srv/opentallas-scratch2/claude/SVC-ARRIVAL/go -- bash ./replay.sh
