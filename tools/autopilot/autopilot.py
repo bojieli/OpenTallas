@@ -2455,6 +2455,9 @@ def stage_admission_tools(source_chain=None, source_tools=None, root=None):
         kr = Path(__file__).with_name("kit_resume.py")           # FLOW-FIX-2045: the ALWAYS list creates it in a kit that lacks it (in-place restart resume)
         if kr.is_file():
             payload[Path("__flow__/kit_resume.py")] = kr.read_bytes()
+        stage1 = Path(__file__).with_name("stage1_resume.py")
+        if stage1.is_file():
+            payload[Path("__flow__/stage1_resume.py")] = stage1.read_bytes()
         ep = Path(__file__).with_name("env_provenance.py")       # FLOW-PROC-A: the ALWAYS list creates it in a kit that lacks it (ENV-PROVENANCE check)
         if ep.is_file():
             payload[Path("__flow__/env_provenance.py")] = ep.read_bytes()

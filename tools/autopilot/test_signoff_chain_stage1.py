@@ -83,3 +83,26 @@ def test_autopilot_classifies_stage1_as_routed_never_infra():
     cls, kind, why = AP.classify({"stage1": {"tier": "NOT-ROUTED", "reasons": ["short_scan: FAIL shorts 2"]}, "goal": "route"}, {})
     assert (cls, kind) == ("STRUCTURAL", "routed-not-signed") and "short_scan" in why
     assert "s1_records" in AP.PROBE_CLASSIFY if hasattr(AP, "PROBE_CLASSIFY") else True
+
+def test_restores_live_stage1_adapter_for_frozen_runner(tmp_path, monkeypatch):
+    import signoff_chain as chain
+
+    kit = tmp_path / "kit"
+    kit.mkdir()
+    (kit / "stage").write_text("1\n")
+    runner = tmp_path / "run_kit.sh"
+    frozen = r'if [ -n "\$OT_S1" ]; then \$M grt SKIP_INCREMENTAL_REPAIR=1; fi' + "\n"
+    runner.write_text(frozen)
+    monkeypatch.delenv("OT_STAGE", raising=False)
+
+    with chain.stage1_admission_runner(kit, runner, "route") as active:
+        adapter = Path(active)
+        assert adapter != runner
+        assert adapter.parent == runner.parent
+        assert "grt SKIP_INCREMENTAL_REPAIR=1 OT_GRT_NONPORT_HOLD=0;" in adapter.read_text()
+        assert runner.read_text() == frozen
+    assert not adapter.exists()
+
+    monkeypatch.setenv("OT_STAGE", "2")
+    with chain.stage1_admission_runner(kit, runner, "route") as active:
+        assert active == runner

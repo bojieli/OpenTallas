@@ -14,6 +14,7 @@ import subprocess
 import tempfile
 import sys
 import time
+from contextlib import contextmanager
 from pathlib import Path
 
 
@@ -532,6 +533,43 @@ def stage1_kit(kit, environ=None):
     return (v or f) not in ("2", "3")
 
 
+@contextmanager
+def stage1_admission_runner(kit, runner, goal):
+    """Apply the live route-only GRT adapter to an older stage-aware runner."""
+    if goal not in ("route", "finish") or not stage1_kit(kit):
+        yield runner
+        return
+    original = Path(runner)
+    try:
+        source = original.read_text()
+    except (OSError, UnicodeError):
+        yield runner
+        return
+    if "OT_S1" not in source:
+        yield runner
+        return
+    here = Path(__file__).resolve().parent
+    helper = here / "stage1_resume.py"
+    if not helper.is_file():
+        helper = here / "die_plan" / "__flow__" / "stage1_resume.py"
+    if not helper.is_file():
+        yield runner
+        return
+    spec = importlib.util.spec_from_file_location("stage1_resume", helper)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    patched, _, fatal = module.stage1_runner(source)
+    if fatal or patched == source:
+        yield runner
+        return
+    # Keep the same directory so generated relative paths retain their meaning.
+    with tempfile.NamedTemporaryFile(mode="w", dir=original.parent, prefix=".stage1-admission-", suffix=".sh") as out:
+        out.write(patched)
+        out.flush()
+        print(f"STAGE1-ADMISSION using current route-only GRT adapter for {original}", flush=True)
+        yield out.name
+
+
 def stage1_finish(kit, started, receipt, done, run=subprocess.call):
     """the chain end of a stage-1 kit: the runner's stage-1 record, else (a runner that stopped before it) one made here from the routed
     database by the same call.  ROUTED = exit 0; no timing sign-off, no routed LEC (stage 2 / 3)."""
@@ -626,21 +664,24 @@ def continue_kit(kit, runner, goal, mem, threads, run=subprocess.call, preflight
     if not proof_only and toolcheck and toolcheck(kit) == 15:      # its own subprocess: the injected runner counts physical steps only
         print("KIT_TOOLS_MISSING: autopilot stopped before physical runner (every stage database is kept)", flush=True)
         return 15
-    command = ["bash", runner, str(kit), goal, str(mem), str(threads)]
+    runner_env = []
     if not proof_only and reviewed_place is not None:
         try:
             prepare_reviewed_place(kit, runner, goal, reviewed_place)
         except (OSError, TypeError, ValueError, KeyError) as exc:
             print(f"REVIEWED PLACE REFUSED: {exc}; physical runner not started", flush=True)
             return 3
-        command = ["env", "OT_RESUME=0"] + command
+        runner_env = ["env", "OT_RESUME=0"]
     if signoff_only:
         # FLOW-RESUME 12-06 (OWNER: "resumed from the failure point, rather than doing again from scratch"): the route and finish of this kit are done
         # and the earlier sign-off step ended on a tool / infra cause.  No runner, no route: a NEW sign-off record on the existing final database
         # (the same call as the runner's tail), then the gates and the routed LEC as always.  Earlier records stay where they are.
         print(f"SIGNOFF-ONLY {kit}: physical runner not started; sign-off re-run on the existing routed database", flush=True)
         merged_drc_rerun(kit, mem, run)
-    rc = 0 if (proof_only or signoff_only) else run(command)
+    rc = 0
+    if not (proof_only or signoff_only):
+        with stage1_admission_runner(kit, runner, goal) as active_runner:
+            rc = run(runner_env + ["bash", active_runner, str(kit), goal, str(mem), str(threads)])
     if goal in ("cts", "grt"):
         return rc
     receipt = {"started": started, "runner_exit": rc, "goal": goal,
