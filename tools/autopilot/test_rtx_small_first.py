@@ -22,3 +22,9 @@ def test_pending_lost_file(tmp_path):
     p.write_text("# why\ns81/a__ax_1  # epyc2 terminated\n\nqwen_compute/b__ax_2\n")
     assert A.pending_lost(str(p)) == {"s81/a__ax_1", "qwen_compute/b__ax_2"}
     assert A.pending_lost(str(tmp_path / "none")) == set()
+
+
+def test_parallel_pull_runs_with_its_imports():
+    """the pull is a pool of RTX_WORKERS (smallest unit first): its helpers must be importable (a NameError killed a live run once)"""
+    assert A.RTX_WORKERS >= 4
+    assert A.threading.Lock() and A.concurrent.futures.ThreadPoolExecutor

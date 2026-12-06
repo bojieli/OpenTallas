@@ -35,7 +35,7 @@ Never modifies or deletes an existing archive file: new units only, <unit>.parti
   auto_export.py rtx-pull [--hub intel2]                                        (rtx-pro)
   auto_export.py view-packs                                                     (hub; started by finish(), one at a time)
 """
-import argparse, collections, datetime, fcntl, hashlib, inspect, json, os, re, shlex, shutil, socket, subprocess, sys, time
+import argparse, collections, concurrent.futures, threading, datetime, fcntl, hashlib, inspect, json, os, re, shlex, shutil, socket, subprocess, sys, time
 
 HOME = os.path.expanduser('~')
 STATE = os.environ.get('OT_AUTO_EXPORT_STATE', os.path.join(HOME, '.local/state/ot-auto-export'))
@@ -60,6 +60,7 @@ RESERVE_GB = float(os.environ.get('OT_RTX_RESERVE_GB', 0))   # OWNER 12-06: expo
 # OWNER 12-06 (COORD): the small record first.  A host unit's INDEX row (signoff json, hashes, metadata) is written as soon as its small files are copied
 # and verified, with no disk or archive dependency; the bulk payload (database, DEF, SPEF, netlist, Liberty/LEF, reports) is copied afterwards, best effort,
 # and never blocks the row or the count.  OT_RTX_SMALL_FIRST=0 restores the old all-or-nothing copy.
+RTX_WORKERS = int(os.environ.get('OT_RTX_WORKERS', 4))
 SMALL_FIRST = os.environ.get('OT_RTX_SMALL_FIRST', '1') != '0'
 BULK_SUFFIX = ('.odb', '.def', '.spef', '.v', '.gds', '.lib', '.lef', '.gz', '.zst', '.rpt', '.log', '.png', '.svg', '.webp')
 LOST_FILE = os.environ.get('OT_RTX_LOST', os.path.join(os.path.expanduser('~'), '.local/state/ot-auto-export/pending_lost.txt'))
@@ -2041,28 +2042,30 @@ def rtx_pull(a):
         say('evidence', u['die'], u['unit'], err or 'ok')
     if ev_reports:
         subprocess.run(SSH + [a.hub, 'cat >> .local/state/ot-auto-export/evidence_done.jsonl'], input=''.join(json.dumps(x) + '\n' for x in ev_reports), text=True, timeout=120, check=True)
-    for u in pending:
-        send_receipts(a.hub, reports)     # COUNT-11 12-03: a verified unit reaches the AGIdock INDEX now, not after the whole queue (hours)
+    rcpt_lock = threading.Lock()
+    def pull_unit(u):                 # OWNER 12-06 (COORD): units run in RTX_WORKERS parallel workers, smallest first; a big unit never delays a small one's INDEX row
+        with rcpt_lock:
+            send_receipts(a.hub, reports)     # COUNT-11 12-03: a verified unit reaches the AGIdock INDEX now, not after the whole queue (hours)
         k = '%s/%s' % (u['die'], u['unit'])
         dest, part = os.path.join(RTX_ROOT, k), os.path.join(RTX_ROOT, k + '.partial')
         idx = os.path.join(RTX_ROOT, 'INDEX.tsv')
         if index_has(parse_index(open(idx).read()), u):       # SUPERSEDE-RECORD: ODB sha, and the record id for a superseding unit
             reports.append(dict(key=u['key'], ok=True, note='already in rtx INDEX', record_row=bool(u.get('supersedes'))))
-            continue
+            return
         needs_copy = not os.path.exists(dest)
         bulk_files = collections.OrderedDict()           # small-first: bulk files copied after the INDEX row (best effort)
         if k in pending_lost():
             if needs_copy:
                 say('PENDING-LOST %s (record kept, no retry)' % k)
-            continue
+            return
         if u.get('stage_only') and not needs_copy:
-            continue                      # full copy already staged; it is indexed when the archive can take the record
+            return                      # full copy already staged; it is indexed when the archive can take the record
         if needs_copy:
             st = os.statvfs(RTX_ROOT)
             free = st.f_bavail * st.f_frsize
             if RESERVE_GB > 0 and free - u.get('bytes', 0) < RESERVE_GB * 1e9:
                 say('DISK HOLD %s: %.0f GB free, unit %.1f GB, reserve %d GB; stays pending' % (k, free / 1e9, u.get('bytes', 0) / 1e9, RESERVE_GB))
-                continue
+                return
         substitute = None                  # (host path | None = AGIdock metadata copy) for a signoff.json that is not at its source
         if needs_copy and u.get('mode') == 'host':
             signoff = next((os.path.join(d, f) for d, f in u['files'] if f == 'signoff.json'), None)
@@ -2076,10 +2079,10 @@ def rtx_pull(a):
                 st = state[0] if len(state) == 1 else {}
                 if st.get('state') == 'defect':
                     say('KNOWN DEFECT HOLD', k, st.get('why'))
-                    continue
+                    return
                 if st.get('state') == 'changed':       # another record at that path: the new one is exported as its own unit
                     say('signoff source holds another record, unit not copied', k)
-                    continue
+                    return
                 if st.get('state') in ('missing', 'diagnostic'):
                     say('signoff source %s (report only, OWNER 12-03)' % st['state'], k)
                     substitute = (st.get('source'),)
@@ -2108,23 +2111,23 @@ def rtx_pull(a):
                 if err:
                     say('rtx FAIL', k, err)
                     reports.append(dict(key=u['key'], ok=False, err=err))
-                    continue
+                    return
             else:                           # units exported before the split: their full copy is on AGIdock
                 c = subprocess.run(['rsync', '-a', '-e', ' '.join(AGI[:-1]), '%s:%s/%s/' % (AGI[-1], AGI_ROOT, k), part + '/'],
                                    capture_output=True, text=True, timeout=6 * 3600)
                 if c.returncode:
                     say('rtx FAIL', k, 'rsync rc %d %s' % (c.returncode, c.stderr[-200:]))
                     reports.append(dict(key=u['key'], ok=False, err='rsync rc %d %s' % (c.returncode, c.stderr[-200:])))
-                    continue
+                    return
             os.rename(part, dest)
         bad = [f for f, s in u['shas'].items() if not (bulk_files and is_bulk(f)) and stored_sha(dest, f) != s]
         if bad:
             say('rtx FAIL', k, 'sha mismatch or missing %s' % bad[:5])
             reports.append(dict(key=u['key'], ok=False, err='rtx sha mismatch %s' % bad[:5]))
-            continue
+            return
         if u.get('stage_only'):           # archive full: the verified full copy is kept here, no INDEX row and no report yet
             say('rtx staged %s (archive full)' % k)
-            continue
+            return
         with open(os.path.join(RTX_ROOT, 'INDEX.tsv.lock'), 'a') as l:
             fcntl.flock(l, fcntl.LOCK_EX)
             if not index_has(parse_index(open(idx).read()), u):
@@ -2146,6 +2149,15 @@ def rtx_pull(a):
                 say('rtx bulk %s %s' % (k, 'ok' if not (src.returncode or dst.returncode) else 'FAILED (record kept, row counted) rc %s/%s' % (src.returncode, dst.returncode)))
             except Exception as exc:       # noqa: BLE001
                 say('rtx bulk %s FAILED (record kept, row counted): %s' % (k, exc))
+
+    pending.sort(key=lambda x: x.get('bytes', 0))          # small units first (an INDEX row never waits behind a big unit's bulk)
+    def safe_pull(u):
+        try:
+            pull_unit(u)
+        except Exception as exc:   # noqa: BLE001 -- one unit's failure never stops the others
+            say('rtx FAIL %s/%s worker error %s' % (u.get('die'), u.get('unit'), exc))
+    with concurrent.futures.ThreadPoolExecutor(max_workers=RTX_WORKERS) as pool:
+        list(pool.map(safe_pull, pending))
     send_receipts(a.hub, reports)
     try:      # FLEET-OPS 11-25: legacy-row record shas -> hub, unioned into the delete guard exported list
         leg = legacy_record_shas()
