@@ -1,0 +1,17 @@
+ot-run: epyc10         admits     0 GB (avail 248, reserve 0, fresh 0, peak 167.9, headroom 0, waiters 1/24 GB, oldest 0.3 h) load 158/96 running 32 disk 308 GB 
+ot-run: -> epyc10 (will queue: admits 0 GB < 6 GB)
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch3/claude/rt-data/193e964c8e2d (current; TOOLSTALE reference for the whole run)
+ot-heavy: admitted on civil-redfish as oth-ubuntu-1355638-1796509976 after 1 s
+../sim-udp.v:30: warning: UDP primitive already exists.
+full-width check           1
+full-width check           2
+full-width check           3
+full-width check           4
+full-width check           5
+full-width check           6
+full-width check           7
+full-width check           8
+full-width check           9
+PASS           9 full-width output checks
+test.sv:26: $finish called at 65000 (1ps)
+ot-run: RAN on epyc10 (unit oth-ubuntu-1355638-1796509976): exit 0

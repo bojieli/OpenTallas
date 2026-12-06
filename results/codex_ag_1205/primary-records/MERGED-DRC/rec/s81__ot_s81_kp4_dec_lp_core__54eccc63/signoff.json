@@ -1,0 +1,924 @@
+{
+ "schema": "opentallas.signoff.v1",
+ "name": "s81fam_kp4_decc",
+ "generated": "2026-11-21T22:21:59+00:00",
+ "host": "outgoing-giraffe",
+ "inputs": {
+  "base": "/srv/opentallas-scratch2/claude/fam-s81-serdes-build/dec_j6c/work/orfs/results/asap7/opentallas_ot_s81_kp4_dec_lp_core_asap7_ref_dec_j6c/base",
+  "orfs": "/srv/opentallas-scratch2/claude/fam-s81-serdes-build/dec_j6c/work/orfs",
+  "design": "opentallas_ot_s81_kp4_dec_lp_core_asap7_ref_dec_j6c",
+  "kit": "/srv/opentallas-scratch2/claude/fam-s81-serdes-build/dec_j6c/signoff_kit",
+  "odb": "/srv/opentallas-scratch2/claude/fam-s81-serdes-build/dec_j6c/work/orfs/results/asap7/opentallas_ot_s81_kp4_dec_lp_core_asap7_ref_dec_j6c/base/6_final.odb",
+  "spef": "/srv/opentallas-scratch2/claude/fam-s81-serdes-build/dec_j6c/work/orfs/results/asap7/opentallas_ot_s81_kp4_dec_lp_core_asap7_ref_dec_j6c/base/6_final.spef",
+  "sdc": "/srv/opentallas-scratch2/claude/fam-s81-serdes-build/dec_j6c/signoff.sdc",
+  "sdc_source": "arg",
+  "synth": "/srv/opentallas-scratch2/claude/fam-s81-serdes-build/dec_j6c/work/orfs/results/asap7/opentallas_ot_s81_kp4_dec_lp_core_asap7_ref_dec_j6c/base/1_2_yosys.v",
+  "final_v": "/srv/opentallas-scratch2/claude/fam-s81-serdes-build/dec_j6c/work/orfs/results/asap7/opentallas_ot_s81_kp4_dec_lp_core_asap7_ref_dec_j6c/base/6_final.v",
+  "metrics": {
+   "5_2_route.json": "/srv/opentallas-scratch2/claude/fam-s81-serdes-build/dec_j6c/work/orfs/logs/asap7/opentallas_ot_s81_kp4_dec_lp_core_asap7_ref_dec_j6c/base/5_2_route.json",
+   "5_1_grt.json": "/srv/opentallas-scratch2/claude/fam-s81-serdes-build/dec_j6c/work/orfs/logs/asap7/opentallas_ot_s81_kp4_dec_lp_core_asap7_ref_dec_j6c/base/5_1_grt.json"
+  },
+  "drc_rpt": "/srv/opentallas-scratch2/claude/fam-s81-serdes-build/dec_j6c/work/orfs/reports/asap7/opentallas_ot_s81_kp4_dec_lp_core_asap7_ref_dec_j6c/base/5_route_drc.rpt",
+  "pins": null,
+  "sdc_lint_ctx": null,
+  "record": null,
+  "library_config": null
+ },
+ "policy": {
+  "period_ps": 833.0,
+  "margin_policy": "nominal OWNER 12.24b/c (setup uncertainty 0, hold unchanged)",
+  "margin_policy_switch": "OT_MARGIN_POLICY=legacy | signoff.py run --margin-policy legacy",
+  "margin_policy_rule": "OWNER 12.24b/c 2026-10-31: nominal setup (setup clock uncertainty 0, hold 25 kept; legacy setup 60 = A/B only)",
+  "uncertainty_setup_ps": 0.0,
+  "uncertainty_hold_ps": 25.0,
+  "uncertainty_source": {
+   "setup": "in-session override after read_sdc",
+   "hold": "golden SDC as written"
+  },
+  "sdc_uncertainty_ps": {
+   "setup": 60.0,
+   "hold": 25.0
+  },
+  "sdc_uncertainty_overridden": {
+   "setup": {
+    "sdc": 60.0,
+    "signoff": 0.0,
+    "changed": true
+   }
+  },
+  "spread_max_ps": 80.0,
+  "spread_corners": [
+   "tt",
+   "ff"
+  ],
+  "insertion_tol_ps": 40.0,
+  "fanout_max": 64,
+  "ff_vclk": "sdc",
+  "ff_vclk_contract": null,
+  "insertion_bound": null,
+  "ff_vclk_bound_ps": null,
+  "hold_overlay": "set_output_delay -min 0 / set_input_delay -min -40 vs the IO virtual clock",
+  "clock_pin_cap": "nominal-r708",
+  "clock_pin_cap_rule": "OWNER r708 (NOMCAP-1118): nominal input-pin load, no rise/fall_capacitance_range, on clock buffer/inverter input pins and sequential CLK pins (tools/die_plan/nomcap.py, nomcap_libs/MANIFEST.json); data pins keep the range; per corner: corners.<c>.clock_pin_cap",
+  "derate": "none in the verdict (OWNER 12.24b/c: setup uncertainty 0, no spice clock factor; hold uncertainty per policy); ocv5_* = flat late 1.05 / early 0.95, information only",
+  "engine": "OpenSTA in OpenROAD (openroad/orfs:latest), one process per corner",
+  "libs": "Exact routed-kit ORFS make TC/BC_LIB_FILES including macro views; hashed receipt",
+  "corner_rule": "setup TT / hold FF / uncertainty 0-25 ps (nominal) / related pair skew CPPR INFO (target 80); spread INFO; SS information only (owner 2026-10-24, AGENTS.md c7ce2ed69a; OWNER 12.24b)"
+ },
+ "tool_commit": null,
+ "corners": {
+  "tt": {
+   "done": true,
+   "design": "ot_s81_kp4_dec_lp_core",
+   "cells": 1028823.0,
+   "parasitics": "spef",
+   "clocks": [
+    "core_clk"
+   ],
+   "vclks": [],
+   "periods": {
+    "core_clk": 833.333008
+   },
+   "clock_ports": [
+    "ck"
+   ],
+   "inputs": [
+    "p_d",
+    "p_v",
+    "rst_n"
+   ],
+   "outputs": [
+    "lock",
+    "n_corr",
+    "n_relock",
+    "n_unc",
+    "q_d",
+    "q_first",
+    "q_nerr",
+    "q_seq",
+    "q_unc",
+    "q_v"
+   ],
+   "overlay": "skipped vclks 0",
+   "ff_vclk_reference": null,
+   "sdc_wns_max": 14.15,
+   "sdc_wns_min": -84.08,
+   "sdc_tns_max": 0.0,
+   "sdc_tns_min": -28368.14,
+   "sdc_nviol_max": 0.0,
+   "sdc_nviol_min": 718.0,
+   "std_wns_max": 14.15,
+   "std_wns_min": -84.08,
+   "std_tns_max": 0.0,
+   "std_tns_min": -28368.14,
+   "std_nviol_max": 0.0,
+   "std_nviol_min": 718.0,
+   "std_min_start": {
+    "port": 555.0,
+    "other": 0.0,
+    "reg": 0.0,
+    "trunc": 0.0,
+    "err": 0.0,
+    "ports": [
+     "p_d",
+     "p_v",
+     "rst_n"
+    ],
+    "oport": 163.0,
+    "oports": [
+     "q_d"
+    ],
+    "nonport_n": 163.0,
+    "nonport_wns": -24.5,
+    "core_n": 0.0,
+    "core_wns": 0.0
+   },
+   "slew_viol": 34.0,
+   "cap_viol": 0.0,
+   "fanout_max": 32.0,
+   "fanout_worst_net": "net37263",
+   "fanout_viol": 0.0,
+   "check_setup": {
+    "unconstrained": 0,
+    "unclocked": 0,
+    "loops": 0,
+    "multiple_clock": 0,
+    "generated": 0
+   },
+   "ck_errors": 0.0,
+   "pg_terms": 2057646.0,
+   "pg_open": 0.0,
+   "pg_first_open": null,
+   "insertion_all": {
+    "n": 22344,
+    "min": 573.16,
+    "mean": 900.42,
+    "max": 960.45,
+    "spread": 387.29
+   },
+   "insertion_pinflops": {
+    "n": 1180,
+    "min": 860.12,
+    "mean": 900.02,
+    "max": 932.36,
+    "spread": 72.24
+   },
+   "port_pinflops": {
+    "ck": {
+     "n": 1180,
+     "min": 843.82,
+     "max": 932.36,
+     "in": {
+      "n": 555,
+      "min": 845.52,
+      "max": 931.52
+     },
+     "out": {
+      "n": 625,
+      "min": 843.82,
+      "max": 932.36
+     }
+    }
+   },
+   "pair_skew": {
+    "done": true,
+    "checks": {
+     "max": {
+      "n": 296976.0,
+      "worst_abs_ps": 368.04,
+      "bounded": false,
+      "worst_signed_ps": -368.04,
+      "worst_launch": "u_lp.u_lpl_3_r.g_ck[0].u_local/o[2]$_SDFF_PN0_",
+      "worst_capture": "u_lp.u_chn",
+      "worst_crpr_ps": 0.0,
+      "p99_raw_ps": 77.28,
+      "searched": 1.0,
+      "nopath": 0.0,
+      "verify_ps": 0.0
+     },
+     "min": {
+      "n": 296976.0,
+      "worst_abs_ps": 369.49,
+      "bounded": false,
+      "worst_signed_ps": 369.49,
+      "worst_launch": "u_lp.u_chn",
+      "worst_capture": "u_lp.u_lpl_6_w.g_ck[15].u_local/data[2][23]$_DFFE_PP_",
+      "worst_crpr_ps": 0.0,
+      "p99_raw_ps": 80.0,
+      "searched": 1.0,
+      "nopath": 0.0,
+      "verify_ps": 0.0
+     }
+    },
+    "counts": {
+     "regs": 22345.0,
+     "no_clock_arrival": 0.0,
+     "data_pins": 24872.0,
+     "pairs": 296976.0,
+     "inter_clock": 0.0
+    },
+    "method": "tag",
+    "seconds": 48.0,
+    "measurement": "every same-clock register pair with a timing fan-in relation (exhaustive); worst damage CPPR-credited from the pair's own path end (exact unless bounded); p99 uncredited",
+    "tsv": "pair_skew.tsv"
+   },
+   "clock_endpoint_masters": [
+    "DFFHQNx1_ASAP7_75t_R",
+    "DFFHQNx2_ASAP7_75t_R",
+    "DFFHQNx3_ASAP7_75t_R",
+    "ot_s81_kp4_dchn",
+    "ot_sram_1r1w2c_64x546_m1",
+    "ot_sram_1r1w_32x546_m1"
+   ],
+   "clock_endpoint_mapping_errors": 0.0,
+   "ocv5_wns_max": -95.61,
+   "ocv5_wns_min": -131.42,
+   "unc_policy": {
+    "policy": "nominal",
+    "setup_ps": 0.0,
+    "hold_ps": 25.0,
+    "errors": 0.0
+   },
+   "corner": "tt",
+   "rc": 0,
+   "macro_libs": [
+    "/srv/opentallas-scratch2/claude/fam-s81-serdes-build/dec_j6c/signoff_kit/src/physical/asap7_memory_macros/ot_sram_1r1w2c_64x546_m1/ot_sram_1r1w2c_64x546_m1_tt.lib",
+    "/srv/opentallas-scratch2/claude/fam-s81-serdes-build/dec_j6c/signoff_kit/src/physical/asap7_memory_macros/ot_sram_1r1w_32x546_m1/ot_sram_1r1w_32x546_m1_tt.lib",
+    "/srv/opentallas-scratch2/claude/fam-s81-serdes-build/dec_j6c/signoff_kit/src/physical/fam_views/ot_s81_kp4_dchn/ot_s81_kp4_dchn_tt.lib"
+   ],
+   "macro_missing": [],
+   "clock_pin_cap": "nominal-r708",
+   "errors": [],
+   "clock_endpoint_coverage": {
+    "schema": "opentallas.clock_endpoint_coverage.v1",
+    "status": "UNAVAILABLE",
+    "verdict": "NOT RUN",
+    "raw_pair_basis": "visible_clock_pins",
+    "expanded_child_flop_pairs": "NOT RUN",
+    "models": [],
+    "reason": "consumed non-PDK Liberty host mapping unavailable: /nomcap/asap7sc7p5t_INVBUF_RVT_TT_nldm_220122.lib.gz"
+   }
+  },
+  "ff": {
+   "done": true,
+   "design": "ot_s81_kp4_dec_lp_core",
+   "cells": 1028823.0,
+   "parasitics": "spef",
+   "clocks": [
+    "core_clk"
+   ],
+   "vclks": [],
+   "periods": {
+    "core_clk": 833.333008
+   },
+   "clock_ports": [
+    "ck"
+   ],
+   "inputs": [
+    "p_d",
+    "p_v",
+    "rst_n"
+   ],
+   "outputs": [
+    "lock",
+    "n_corr",
+    "n_relock",
+    "n_unc",
+    "q_d",
+    "q_first",
+    "q_nerr",
+    "q_seq",
+    "q_unc",
+    "q_v"
+   ],
+   "overlay": "skipped vclks 0",
+   "ff_vclk_reference": null,
+   "sdc_wns_max": 164.16,
+   "sdc_wns_min": -76.34,
+   "sdc_tns_max": 0.0,
+   "sdc_tns_min": -30673.16,
+   "sdc_nviol_max": 0.0,
+   "sdc_nviol_min": 759.0,
+   "std_wns_max": 164.16,
+   "std_wns_min": -76.34,
+   "std_tns_max": 0.0,
+   "std_tns_min": -30673.16,
+   "std_nviol_max": 0.0,
+   "std_nviol_min": 759.0,
+   "std_min_start": {
+    "port": 555.0,
+    "other": 0.0,
+    "reg": 0.0,
+    "trunc": 0.0,
+    "err": 0.0,
+    "ports": [
+     "p_d",
+     "p_v",
+     "rst_n"
+    ],
+    "oport": 204.0,
+    "oports": [
+     "q_d"
+    ],
+    "nonport_n": 204.0,
+    "nonport_wns": -40.3,
+    "core_n": 0.0,
+    "core_wns": 0.0
+   },
+   "slew_viol": 23.0,
+   "cap_viol": 0.0,
+   "fanout_max": 32.0,
+   "fanout_worst_net": "net37263",
+   "fanout_viol": 0.0,
+   "check_setup": {
+    "unconstrained": 0,
+    "unclocked": 0,
+    "loops": 0,
+    "multiple_clock": 0,
+    "generated": 0
+   },
+   "ck_errors": 0.0,
+   "pg_terms": 2057646.0,
+   "pg_open": 0.0,
+   "pg_first_open": null,
+   "insertion_all": {
+    "n": 22344,
+    "min": 468.91,
+    "mean": 702.3,
+    "max": 750.34,
+    "spread": 281.43
+   },
+   "insertion_pinflops": {
+    "n": 1180,
+    "min": 668.53,
+    "mean": 704.42,
+    "max": 740.38,
+    "spread": 71.85
+   },
+   "port_pinflops": {
+    "ck": {
+     "n": 1180,
+     "min": 657.34,
+     "max": 740.38,
+     "in": {
+      "n": 555,
+      "min": 658.88,
+      "max": 728.68
+     },
+     "out": {
+      "n": 625,
+      "min": 657.34,
+      "max": 740.38
+     }
+    }
+   },
+   "pair_skew": {
+    "done": true,
+    "checks": {
+     "max": {
+      "n": 296976.0,
+      "worst_abs_ps": 275.25,
+      "bounded": false,
+      "worst_signed_ps": -275.25,
+      "worst_launch": "u_lp.u_lpl_2_r.g_ck[12].u_local/o[18]$_SDFF_PN0_",
+      "worst_capture": "u_lp.u_chn",
+      "worst_crpr_ps": -0.0,
+      "p99_raw_ps": 66.47,
+      "searched": 1.0,
+      "nopath": 0.0,
+      "verify_ps": 0.0
+     },
+     "min": {
+      "n": 296976.0,
+      "worst_abs_ps": 272.55,
+      "bounded": false,
+      "worst_signed_ps": 272.55,
+      "worst_launch": "u_lp.u_chn",
+      "worst_capture": "u_lp.u_lpl_6_w.g_ck[15].u_local/data[2][23]$_DFFE_PP_",
+      "worst_crpr_ps": 0.0,
+      "p99_raw_ps": 69.44,
+      "searched": 1.0,
+      "nopath": 0.0,
+      "verify_ps": 0.0
+     }
+    },
+    "counts": {
+     "regs": 22345.0,
+     "no_clock_arrival": 0.0,
+     "data_pins": 24872.0,
+     "pairs": 296976.0,
+     "inter_clock": 0.0
+    },
+    "method": "tag",
+    "seconds": 57.0,
+    "measurement": "every same-clock register pair with a timing fan-in relation (exhaustive); worst damage CPPR-credited from the pair's own path end (exact unless bounded); p99 uncredited",
+    "tsv": "pair_skew.tsv"
+   },
+   "clock_endpoint_masters": [
+    "DFFHQNx1_ASAP7_75t_R",
+    "DFFHQNx2_ASAP7_75t_R",
+    "DFFHQNx3_ASAP7_75t_R",
+    "ot_s81_kp4_dchn",
+    "ot_sram_1r1w2c_64x546_m1",
+    "ot_sram_1r1w_32x546_m1"
+   ],
+   "clock_endpoint_mapping_errors": 0.0,
+   "ocv5_wns_max": 74.99,
+   "ocv5_wns_min": -113.31,
+   "unc_policy": {
+    "policy": "nominal",
+    "setup_ps": 0.0,
+    "hold_ps": 25.0,
+    "errors": 0.0
+   },
+   "corner": "ff",
+   "rc": 0,
+   "macro_libs": [
+    "/srv/opentallas-scratch2/claude/fam-s81-serdes-build/dec_j6c/signoff_kit/src/physical/asap7_memory_macros/ot_sram_1r1w2c_64x546_m1/ot_sram_1r1w2c_64x546_m1_ff.lib",
+    "/srv/opentallas-scratch2/claude/fam-s81-serdes-build/dec_j6c/signoff_kit/src/physical/asap7_memory_macros/ot_sram_1r1w_32x546_m1/ot_sram_1r1w_32x546_m1_ff.lib",
+    "/srv/opentallas-scratch2/claude/fam-s81-serdes-build/dec_j6c/signoff_kit/src/physical/fam_views/ot_s81_kp4_dchn/ot_s81_kp4_dchn_ff.lib"
+   ],
+   "macro_missing": [],
+   "clock_pin_cap": "nominal-r708",
+   "errors": [],
+   "clock_endpoint_coverage": {
+    "schema": "opentallas.clock_endpoint_coverage.v1",
+    "status": "UNAVAILABLE",
+    "verdict": "NOT RUN",
+    "raw_pair_basis": "visible_clock_pins",
+    "expanded_child_flop_pairs": "NOT RUN",
+    "models": [],
+    "reason": "consumed non-PDK Liberty host mapping unavailable: /nomcap/asap7sc7p5t_INVBUF_RVT_FF_nldm_220122.lib.gz"
+   }
+  }
+ },
+ "sdc_lint": {
+  "verdict": "FAIL",
+  "mode": "derived (plan period 833, insertion from SDC vclk latency, tol 40, SDC contract 60/25)",
+  "errors": [
+   "parse (fail-closed): get_ports 0: matches no port [set ::ot_ref_pre_cts 0]",
+   "units/relaxation: clock core_clk period 833.333 x 1 ps = 833.333 ps, plan period [833.0] ps",
+   "forbidden / unknown SDC command (fail-closed): set_propagated_clock [all_clocks]",
+   "parse (fail-closed): get_ports 90: matches no port [set ::env(OT_IO_SKEW) 90]",
+   "parse (fail-closed): get_ports 50: matches no port [set ::env(OT_IO_HOLD_SKEW) 50]",
+   "parse (fail-closed): get_ports none_*: matches no port [set ::env(OT_IO_INTER) {none_*}]",
+   "parse (fail-closed): get_ports 150: matches no port [set ::env(OT_IO_SKEW_INTER) 150]",
+   "parse (fail-closed): unsupported expression [expr {[info exists ::env(OT_IO_SKEW)] ? $::env(OT_IO_SKEW) : 90}] [set ot_sk [expr {[info exists ::env(OT_IO_SKEW)] ? $::env(OT_IO_SKEW) : 90}]]",
+   "parse (fail-closed): unsupported expression [expr {[info exists ::env(OT_IO_HOLD_SKEW)] ? $::env(OT_IO_HOLD_SKEW) : 50}] [set ot_hk [expr {[info exists ::env(OT_IO_HOLD_SKEW)] ? $::env(OT_IO_HOLD_SKEW) : 50}]]",
+   "parse (fail-closed): unsupported expression [expr {[info exists ::env(OT_IO_IN_BUDGET_PS)] ? $::env(OT_IO_IN_BUDGET_PS) : 166.667}] [set ot_ib [expr {[info exists ::env(OT_IO_IN_BUDGET_PS)] ? $::env(OT_IO_IN_BUDGET_PS) : 166.667}]]",
+   "parse (fail-closed): unsupported expression [expr {[info exists ::env(OT_IO_OUT_BUDGET_PS)] ? $::env(OT_IO_OUT_BUDGET_PS) : 166.667}] [set ot_ob [expr {[info exists ::env(OT_IO_OUT_BUDGET_PS)] ? $::env(OT_IO_OUT_BUDGET_PS) : 166.667}]]",
+   "parse (fail-closed): unsupported expression [expr {[info exists ::env(OT_REF_GLOB)] ? $::env(OT_REF_GLOB) : \"*go_q*\"}] [set ot_glob [expr {[info exists ::env(OT_REF_GLOB)] ? $::env(OT_REF_GLOB) : \"*go_q*\"}]]",
+   "forbidden / unknown SDC command (fail-closed): unset_input_delay [all_inputs]",
+   "forbidden / unknown SDC command (fail-closed): unset_output_delay [all_outputs]",
+   "parse (fail-closed): unbalanced { in: proc ot_pf_lib_ins {} { [proc ot_pf_lib_ins {} {]",
+   "parse (fail-closed): unbalanced [ in: set ff [expr {([info exists ::ot_ioref_scene] && $::ot_ioref_scene eq \"BC\") || [set ff [expr {([info exists ::ot_ioref_scene] && $::ot_ioref_scene eq \"BC\") ||]",
+   "forbidden / unknown SDC command (fail-closed): (![catch {llength [get_libs -quiet *FF*]} nf] && $nf && ![catch {llength [get_libs -quiet *TT*]} nt] && !$nt)}]",
+   "forbidden / unknown SDC command (fail-closed): if {[info exists ::ot_pf_libins_c] && [dict exists $::ot_pf_libins_c $ff]} { return [dict get $::ot_pf_libins_c $ff] }",
+   "forbidden / unknown SDC command (fail-closed): if {![info exists ::ot_pf_libins_c]} { set ::ot_pf_libins_c [dict create] }",
+   "parse (fail-closed): unsupported expression [dict create] [set ::ot_pf_libins [dict create]]",
+   "forbidden / unknown SDC command (fail-closed): foreach v {ADDITIONAL_LIBS OT_PF_MACRO_LIBS} { if {[info exists ::env($v)]} { lappend libs {*}$::env($v) } }",
+   "parse (fail-closed): unbalanced { in: foreach lib $libs { [foreach lib $libs {]",
+   "forbidden / unknown SDC command (fail-closed): if {$ff} { regsub {_tt(\\.lib(\\.gz)?)$} $lib {_ff\\1} l2; if {[file readable $l2]} { set lib $l2 } }",
+   "forbidden / unknown SDC command (fail-closed): if {![file readable $lib] || [string match *.gz $lib]} continue",
+   "forbidden / unknown SDC command (fail-closed): if {[catch {set f [open $lib]; set txt [read $f]; close $f}]} continue",
+   "forbidden / unknown SDC command (fail-closed): if {![regexp {cell\\s*\\(\\s*\"?([A-Za-z0-9_]+)\"?\\s*\\)} $txt -> cell]} continue",
+   "parse (fail-closed): unbalanced { in: foreach chunk [lrange [regexp -all -inline -indices {pin\\s*\\(\\s*\"?[^\")]+\"?\\s*\\)\\s*\\{} $txt] 0 end] { [foreach chunk [lrange [regexp -all -inline -indices {pin\\s*\\(\\s*\"?[^\")]+\"?\\s*\\)\\s*\\{} $txt] 0 end] {]",
+   "parse (fail-closed): unsupported expression [lindex $chunk 0] [set s [lindex $chunk 0]]",
+   "parse (fail-closed): unsupported expression [string range $txt $s [expr {$s + 2000}]] [set body [string range $txt $s [expr {$s + 2000}]]]",
+   "forbidden / unknown SDC command (fail-closed): if {![regexp {^pin\\s*\\(\\s*\"?([^\")]+)\"?\\s*\\)} $body -> pn]} continue",
+   "parse (fail-closed): set: set nxt [string first \"pin(\" $body 4]; if {$nxt > 0} { set body [string range $body 0 $nxt] } [set nxt [string first \"pin(\" $body 4]; if {$nxt > 0} { set body [string range $body 0 $nxt] }]",
+   "parse (fail-closed): set: set mx \"\"; set mn \"\" [set mx \"\"; set mn \"\"]",
+   "parse (fail-closed): unbalanced { in: regexp {max_clock_tree_path;\\s*cell_rise\\s*\\(\\s*scalar\\s*\\)\\s*\\{\\s*values\\s*\\(\\s*\"([-0-9.eE]+)\"} $body -> mx [regexp {max_clock_tree_path;\\s*cell_rise\\s*\\(\\s*scalar\\s*\\)\\s*\\{\\s*values\\s*\\(\\s*\"([-0-9.eE]+)\"} $body -> mx]",
+   "parse (fail-closed): unbalanced { in: regexp {min_clock_tree_path;\\s*cell_rise\\s*\\(\\s*scalar\\s*\\)\\s*\\{\\s*values\\s*\\(\\s*\"([-0-9.eE]+)\"} $body -> mn [regexp {min_clock_tree_path;\\s*cell_rise\\s*\\(\\s*scalar\\s*\\)\\s*\\{\\s*values\\s*\\(\\s*\"([-0-9.eE]+)\"} $body -> mn]",
+   "forbidden / unknown SDC command (fail-closed): if {$mx eq \"\" && $mn eq \"\"} continue",
+   "forbidden / unknown SDC command (fail-closed): if {$mx eq \"\"} { set mx $mn }",
+   "forbidden / unknown SDC command (fail-closed): if {$mn eq \"\"} { set mn $mx }",
+   "forbidden / unknown SDC command (fail-closed): dict set ::ot_pf_libins $cell $pn [list $mx $mn]",
+   "forbidden / unknown SDC command (fail-closed): }",
+   "forbidden / unknown SDC command (fail-closed): }"
+  ],
+  "n_errors": 190,
+  "sdc": "/srv/opentallas-scratch2/claude/fam-s81-serdes-build/dec_j6c/signoff.sdc",
+  "sdc_source": "arg"
+ },
+ "face_guard": {
+  "verdict": "FAIL",
+  "top": "ot_s81_kp4_dec_lp_core",
+  "checked": 1170,
+  "ok": 1158,
+  "fail_counts": {
+   "shared": 12
+  },
+  "fails": {
+   "shared": [
+    "p_d[543]: 5 loads on p_d[543]",
+    "p_d[542]: 4 loads on p_d[542]",
+    "p_d[541]: 5 loads on p_d[541]",
+    "p_d[540]: 4 loads on p_d[540]",
+    "p_d[539]: 4 loads on p_d[539]"
+   ]
+  },
+  "dead_declared": [],
+  "netlist": "/srv/opentallas-scratch2/claude/fam-s81-serdes-build/dec_j6c/work/orfs/results/asap7/opentallas_ot_s81_kp4_dec_lp_core_asap7_ref_dec_j6c/base/1_2_yosys.v",
+  "pins": null,
+  "boundary_context": null,
+  "one_station_ft_slots": []
+ },
+ "route": {
+  "drc": 0,
+  "antenna_nets": 0,
+  "drc_source": "5_2_route.json",
+  "antenna_source": "5_2_route.json"
+ },
+ "latch_swap": {
+  "verdict": "PASS",
+  "synth": {
+   "latch": 0,
+   "swap_flop": 0
+  },
+  "final": {
+   "latch": 0,
+   "swap_flop": 0
+  },
+  "synth_netlist": "1_2_yosys.v",
+  "final_netlist": "6_final.v",
+  "reason": null
+ },
+ "checks": {
+  "setup_tt": {
+   "verdict": "PASS",
+   "wns_ps": 14.15,
+   "tns_ps": 0.0,
+   "violators": 0.0
+  },
+  "hold_ff": {
+   "verdict": "FAIL",
+   "wns_ps": -76.34,
+   "tns_ps": -30673.16,
+   "violators": 759.0,
+   "sdc_wns_ps": -76.34,
+   "overlay": "skipped vclks 0",
+   "ff_vclk_reference": null,
+   "reason": "FAIL_SIGNOFF ff_ref_missing: no per-corner FF insertion reference (ff_vclk sdc: FF hold timed against the single SDC/TT IO vclk latency; measured FF pin-register mean 704.4 ps); regenerate the kit with the per-corner binding"
+  },
+  "drv": {
+   "verdict": "FAIL",
+   "by_corner": {
+    "tt": {
+     "slew": 34.0,
+     "cap": 0.0
+    },
+    "ff": {
+     "slew": 23.0,
+     "cap": 0.0
+    }
+   },
+   "failing": {
+    "tt": {
+     "slew": 34.0,
+     "cap": 0.0
+    },
+    "ff": {
+     "slew": 23.0,
+     "cap": 0.0
+    }
+   }
+  },
+  "fanout": {
+   "verdict": "PASS",
+   "limit": 64,
+   "violators": {
+    "tt": 0.0,
+    "ff": 0.0
+   },
+   "max_fanout": 32.0,
+   "worst_net": "net37263"
+  },
+  "unconstrained": {
+   "verdict": "PASS",
+   "counts": {
+    "unconstrained": 0,
+    "unclocked": 0,
+    "loops": 0,
+    "multiple_clock": 0,
+    "generated": 0
+   }
+  },
+  "clock": {
+   "verdict": "NOT RUN",
+   "endpoint_model_coverage": {
+    "tt": {
+     "schema": "opentallas.clock_endpoint_coverage.v1",
+     "status": "UNAVAILABLE",
+     "verdict": "NOT RUN",
+     "raw_pair_basis": "visible_clock_pins",
+     "expanded_child_flop_pairs": "NOT RUN",
+     "models": [],
+     "reason": "consumed non-PDK Liberty host mapping unavailable: /nomcap/asap7sc7p5t_INVBUF_RVT_TT_nldm_220122.lib.gz"
+    },
+    "ff": {
+     "schema": "opentallas.clock_endpoint_coverage.v1",
+     "status": "UNAVAILABLE",
+     "verdict": "NOT RUN",
+     "raw_pair_basis": "visible_clock_pins",
+     "expanded_child_flop_pairs": "NOT RUN",
+     "models": [],
+     "reason": "consumed non-PDK Liberty host mapping unavailable: /nomcap/asap7sc7p5t_INVBUF_RVT_FF_nldm_220122.lib.gz"
+    }
+   },
+   "raw_clock_verdict": "PASS",
+   "raw_pair_basis": "visible_clock_pins",
+   "pair_skew_max_ps": 80.0,
+   "spread_info_only": true,
+   "pair_skew_info_only": true,
+   "pair_skew_info": [
+    "TT setup related pair skew 368.0 ps > 80 (u_lp.u_lpl_3_r.g_ck[0].u_local/o[2]$_SDFF_PN0_ -> u_lp.u_chn)",
+    "TT hold related pair skew 369.5 ps > 80 (u_lp.u_chn -> u_lp.u_lpl_6_w.g_ck[15].u_local/data[2][23]$_DFFE_PP_)",
+    "FF setup related pair skew 275.2 ps > 80 (u_lp.u_lpl_2_r.g_ck[12].u_local/o[18]$_SDFF_PN0_ -> u_lp.u_chn)",
+    "FF hold related pair skew 272.6 ps > 80 (u_lp.u_chn -> u_lp.u_lpl_6_w.g_ck[15].u_local/data[2][23]$_DFFE_PP_)"
+   ],
+   "by_corner": {
+    "tt": {
+     "pinflops": {
+      "n": 1180,
+      "min": 860.12,
+      "mean": 900.02,
+      "max": 932.36,
+      "spread": 72.24
+     },
+     "all": {
+      "n": 22344,
+      "min": 573.16,
+      "mean": 900.42,
+      "max": 960.45,
+      "spread": 387.29
+     },
+     "ck_errors": 0.0,
+     "pair_skew": {
+      "done": true,
+      "checks": {
+       "max": {
+        "n": 296976.0,
+        "worst_abs_ps": 368.04,
+        "bounded": false,
+        "worst_signed_ps": -368.04,
+        "worst_launch": "u_lp.u_lpl_3_r.g_ck[0].u_local/o[2]$_SDFF_PN0_",
+        "worst_capture": "u_lp.u_chn",
+        "worst_crpr_ps": 0.0,
+        "p99_raw_ps": 77.28,
+        "searched": 1.0,
+        "nopath": 0.0,
+        "verify_ps": 0.0
+       },
+       "min": {
+        "n": 296976.0,
+        "worst_abs_ps": 369.49,
+        "bounded": false,
+        "worst_signed_ps": 369.49,
+        "worst_launch": "u_lp.u_chn",
+        "worst_capture": "u_lp.u_lpl_6_w.g_ck[15].u_local/data[2][23]$_DFFE_PP_",
+        "worst_crpr_ps": 0.0,
+        "p99_raw_ps": 80.0,
+        "searched": 1.0,
+        "nopath": 0.0,
+        "verify_ps": 0.0
+       }
+      },
+      "counts": {
+       "regs": 22345.0,
+       "no_clock_arrival": 0.0,
+       "data_pins": 24872.0,
+       "pairs": 296976.0,
+       "inter_clock": 0.0
+      },
+      "method": "tag",
+      "seconds": 48.0,
+      "measurement": "every same-clock register pair with a timing fan-in relation (exhaustive); worst damage CPPR-credited from the pair's own path end (exact unless bounded); p99 uncredited",
+      "tsv": "pair_skew.tsv"
+     }
+    },
+    "ff": {
+     "pinflops": {
+      "n": 1180,
+      "min": 668.53,
+      "mean": 704.42,
+      "max": 740.38,
+      "spread": 71.85
+     },
+     "all": {
+      "n": 22344,
+      "min": 468.91,
+      "mean": 702.3,
+      "max": 750.34,
+      "spread": 281.43
+     },
+     "ck_errors": 0.0,
+     "pair_skew": {
+      "done": true,
+      "checks": {
+       "max": {
+        "n": 296976.0,
+        "worst_abs_ps": 275.25,
+        "bounded": false,
+        "worst_signed_ps": -275.25,
+        "worst_launch": "u_lp.u_lpl_2_r.g_ck[12].u_local/o[18]$_SDFF_PN0_",
+        "worst_capture": "u_lp.u_chn",
+        "worst_crpr_ps": -0.0,
+        "p99_raw_ps": 66.47,
+        "searched": 1.0,
+        "nopath": 0.0,
+        "verify_ps": 0.0
+       },
+       "min": {
+        "n": 296976.0,
+        "worst_abs_ps": 272.55,
+        "bounded": false,
+        "worst_signed_ps": 272.55,
+        "worst_launch": "u_lp.u_chn",
+        "worst_capture": "u_lp.u_lpl_6_w.g_ck[15].u_local/data[2][23]$_DFFE_PP_",
+        "worst_crpr_ps": 0.0,
+        "p99_raw_ps": 69.44,
+        "searched": 1.0,
+        "nopath": 0.0,
+        "verify_ps": 0.0
+       }
+      },
+      "counts": {
+       "regs": 22345.0,
+       "no_clock_arrival": 0.0,
+       "data_pins": 24872.0,
+       "pairs": 296976.0,
+       "inter_clock": 0.0
+      },
+      "method": "tag",
+      "seconds": 57.0,
+      "measurement": "every same-clock register pair with a timing fan-in relation (exhaustive); worst damage CPPR-credited from the pair's own path end (exact unless bounded); p99 uncredited",
+      "tsv": "pair_skew.tsv"
+     }
+    }
+   },
+   "problems": [
+    "TT: expanded child-flop pair coverage NOT RUN (UNAVAILABLE)",
+    "FF: expanded child-flop pair coverage NOT RUN (UNAVAILABLE)"
+   ],
+   "insertion_band_info": [],
+   "insertion_target_ps": null,
+   "insertion_bound": null
+  },
+  "sdc_lint": {
+   "verdict": "FAIL",
+   "mode": "derived (plan period 833, insertion from SDC vclk latency, tol 40, SDC contract 60/25)",
+   "errors": [
+    "parse (fail-closed): get_ports 0: matches no port [set ::ot_ref_pre_cts 0]",
+    "units/relaxation: clock core_clk period 833.333 x 1 ps = 833.333 ps, plan period [833.0] ps",
+    "forbidden / unknown SDC command (fail-closed): set_propagated_clock [all_clocks]",
+    "parse (fail-closed): get_ports 90: matches no port [set ::env(OT_IO_SKEW) 90]",
+    "parse (fail-closed): get_ports 50: matches no port [set ::env(OT_IO_HOLD_SKEW) 50]",
+    "parse (fail-closed): get_ports none_*: matches no port [set ::env(OT_IO_INTER) {none_*}]",
+    "parse (fail-closed): get_ports 150: matches no port [set ::env(OT_IO_SKEW_INTER) 150]",
+    "parse (fail-closed): unsupported expression [expr {[info exists ::env(OT_IO_SKEW)] ? $::env(OT_IO_SKEW) : 90}] [set ot_sk [expr {[info exists ::env(OT_IO_SKEW)] ? $::env(OT_IO_SKEW) : 90}]]",
+    "parse (fail-closed): unsupported expression [expr {[info exists ::env(OT_IO_HOLD_SKEW)] ? $::env(OT_IO_HOLD_SKEW) : 50}] [set ot_hk [expr {[info exists ::env(OT_IO_HOLD_SKEW)] ? $::env(OT_IO_HOLD_SKEW) : 50}]]",
+    "parse (fail-closed): unsupported expression [expr {[info exists ::env(OT_IO_IN_BUDGET_PS)] ? $::env(OT_IO_IN_BUDGET_PS) : 166.667}] [set ot_ib [expr {[info exists ::env(OT_IO_IN_BUDGET_PS)] ? $::env(OT_IO_IN_BUDGET_PS) : 166.667}]]",
+    "parse (fail-closed): unsupported expression [expr {[info exists ::env(OT_IO_OUT_BUDGET_PS)] ? $::env(OT_IO_OUT_BUDGET_PS) : 166.667}] [set ot_ob [expr {[info exists ::env(OT_IO_OUT_BUDGET_PS)] ? $::env(OT_IO_OUT_BUDGET_PS) : 166.667}]]",
+    "parse (fail-closed): unsupported expression [expr {[info exists ::env(OT_REF_GLOB)] ? $::env(OT_REF_GLOB) : \"*go_q*\"}] [set ot_glob [expr {[info exists ::env(OT_REF_GLOB)] ? $::env(OT_REF_GLOB) : \"*go_q*\"}]]",
+    "forbidden / unknown SDC command (fail-closed): unset_input_delay [all_inputs]",
+    "forbidden / unknown SDC command (fail-closed): unset_output_delay [all_outputs]",
+    "parse (fail-closed): unbalanced { in: proc ot_pf_lib_ins {} { [proc ot_pf_lib_ins {} {]",
+    "parse (fail-closed): unbalanced [ in: set ff [expr {([info exists ::ot_ioref_scene] && $::ot_ioref_scene eq \"BC\") || [set ff [expr {([info exists ::ot_ioref_scene] && $::ot_ioref_scene eq \"BC\") ||]",
+    "forbidden / unknown SDC command (fail-closed): (![catch {llength [get_libs -quiet *FF*]} nf] && $nf && ![catch {llength [get_libs -quiet *TT*]} nt] && !$nt)}]",
+    "forbidden / unknown SDC command (fail-closed): if {[info exists ::ot_pf_libins_c] && [dict exists $::ot_pf_libins_c $ff]} { return [dict get $::ot_pf_libins_c $ff] }",
+    "forbidden / unknown SDC command (fail-closed): if {![info exists ::ot_pf_libins_c]} { set ::ot_pf_libins_c [dict create] }",
+    "parse (fail-closed): unsupported expression [dict create] [set ::ot_pf_libins [dict create]]",
+    "forbidden / unknown SDC command (fail-closed): foreach v {ADDITIONAL_LIBS OT_PF_MACRO_LIBS} { if {[info exists ::env($v)]} { lappend libs {*}$::env($v) } }",
+    "parse (fail-closed): unbalanced { in: foreach lib $libs { [foreach lib $libs {]",
+    "forbidden / unknown SDC command (fail-closed): if {$ff} { regsub {_tt(\\.lib(\\.gz)?)$} $lib {_ff\\1} l2; if {[file readable $l2]} { set lib $l2 } }",
+    "forbidden / unknown SDC command (fail-closed): if {![file readable $lib] || [string match *.gz $lib]} continue",
+    "forbidden / unknown SDC command (fail-closed): if {[catch {set f [open $lib]; set txt [read $f]; close $f}]} continue",
+    "forbidden / unknown SDC command (fail-closed): if {![regexp {cell\\s*\\(\\s*\"?([A-Za-z0-9_]+)\"?\\s*\\)} $txt -> cell]} continue",
+    "parse (fail-closed): unbalanced { in: foreach chunk [lrange [regexp -all -inline -indices {pin\\s*\\(\\s*\"?[^\")]+\"?\\s*\\)\\s*\\{} $txt] 0 end] { [foreach chunk [lrange [regexp -all -inline -indices {pin\\s*\\(\\s*\"?[^\")]+\"?\\s*\\)\\s*\\{} $txt] 0 end] {]",
+    "parse (fail-closed): unsupported expression [lindex $chunk 0] [set s [lindex $chunk 0]]",
+    "parse (fail-closed): unsupported expression [string range $txt $s [expr {$s + 2000}]] [set body [string range $txt $s [expr {$s + 2000}]]]",
+    "forbidden / unknown SDC command (fail-closed): if {![regexp {^pin\\s*\\(\\s*\"?([^\")]+)\"?\\s*\\)} $body -> pn]} continue",
+    "parse (fail-closed): set: set nxt [string first \"pin(\" $body 4]; if {$nxt > 0} { set body [string range $body 0 $nxt] } [set nxt [string first \"pin(\" $body 4]; if {$nxt > 0} { set body [string range $body 0 $nxt] }]",
+    "parse (fail-closed): set: set mx \"\"; set mn \"\" [set mx \"\"; set mn \"\"]",
+    "parse (fail-closed): unbalanced { in: regexp {max_clock_tree_path;\\s*cell_rise\\s*\\(\\s*scalar\\s*\\)\\s*\\{\\s*values\\s*\\(\\s*\"([-0-9.eE]+)\"} $body -> mx [regexp {max_clock_tree_path;\\s*cell_rise\\s*\\(\\s*scalar\\s*\\)\\s*\\{\\s*values\\s*\\(\\s*\"([-0-9.eE]+)\"} $body -> mx]",
+    "parse (fail-closed): unbalanced { in: regexp {min_clock_tree_path;\\s*cell_rise\\s*\\(\\s*scalar\\s*\\)\\s*\\{\\s*values\\s*\\(\\s*\"([-0-9.eE]+)\"} $body -> mn [regexp {min_clock_tree_path;\\s*cell_rise\\s*\\(\\s*scalar\\s*\\)\\s*\\{\\s*values\\s*\\(\\s*\"([-0-9.eE]+)\"} $body -> mn]",
+    "forbidden / unknown SDC command (fail-closed): if {$mx eq \"\" && $mn eq \"\"} continue",
+    "forbidden / unknown SDC command (fail-closed): if {$mx eq \"\"} { set mx $mn }",
+    "forbidden / unknown SDC command (fail-closed): if {$mn eq \"\"} { set mn $mx }",
+    "forbidden / unknown SDC command (fail-closed): dict set ::ot_pf_libins $cell $pn [list $mx $mn]",
+    "forbidden / unknown SDC command (fail-closed): }",
+    "forbidden / unknown SDC command (fail-closed): }"
+   ],
+   "n_errors": 190,
+   "sdc": "/srv/opentallas-scratch2/claude/fam-s81-serdes-build/dec_j6c/signoff.sdc",
+   "sdc_source": "arg"
+  },
+  "face_guard": {
+   "verdict": "FAIL",
+   "top": "ot_s81_kp4_dec_lp_core",
+   "checked": 1170,
+   "ok": 1158,
+   "fail_counts": {
+    "shared": 12
+   },
+   "fails": {
+    "shared": [
+     "p_d[543]: 5 loads on p_d[543]",
+     "p_d[542]: 4 loads on p_d[542]",
+     "p_d[541]: 5 loads on p_d[541]",
+     "p_d[540]: 4 loads on p_d[540]",
+     "p_d[539]: 4 loads on p_d[539]"
+    ]
+   },
+   "dead_declared": [],
+   "netlist": "/srv/opentallas-scratch2/claude/fam-s81-serdes-build/dec_j6c/work/orfs/results/asap7/opentallas_ot_s81_kp4_dec_lp_core_asap7_ref_dec_j6c/base/1_2_yosys.v",
+   "pins": null,
+   "boundary_context": null,
+   "one_station_ft_slots": []
+  },
+  "drc": {
+   "verdict": "PASS",
+   "count": 0,
+   "source": "5_2_route.json"
+  },
+  "antenna": {
+   "verdict": "PASS",
+   "count": 0,
+   "source": "5_2_route.json"
+  },
+  "pg": {
+   "verdict": "PASS",
+   "open_terms": 0,
+   "pg_terms": 2057646,
+   "first": null
+  },
+  "netlist_alias": {
+   "verdict": "PASS",
+   "problems": 0,
+   "first": [],
+   "netlist": "/srv/opentallas-scratch2/claude/fam-s81-serdes-build/dec_j6c/work/orfs/results/asap7/opentallas_ot_s81_kp4_dec_lp_core_asap7_ref_dec_j6c/base/6_final.v",
+   "modules": 1,
+   "assigns": 0,
+   "buffers": 99907
+  },
+  "fwd_pads": {
+   "verdict": "PASS",
+   "limit": 10,
+   "max_pads": 0,
+   "ports": {},
+   "failing": [],
+   "note": "no fclk_out port"
+  },
+  "latch_swap": {
+   "verdict": "PASS",
+   "synth": {
+    "latch": 0,
+    "swap_flop": 0
+   },
+   "final": {
+    "latch": 0,
+    "swap_flop": 0
+   },
+   "synth_netlist": "1_2_yosys.v",
+   "final_netlist": "6_final.v",
+   "reason": null
+  }
+ },
+ "reasons": [],
+ "verdict": "SIGNED",
+ "legacy_verdict": "NOT SIGNED",
+ "legacy_reasons": [
+  "hold_ff: FAIL WNS -76.34 ps, 759 endpoints; FAIL_SIGNOFF ff_ref_missing: no per-corner FF insertion reference (ff_vclk sdc: FF hold timed against the single SDC/TT IO vclk latency; measured FF pin-register mean 704.4 ps); regenerate the kit with the per-corner binding",
+  "drv: FAIL TT slew 34.0 cap 0.0, FF slew 23.0 cap 0.0",
+  "clock: NOT RUN TT: expanded child-flop pair coverage NOT RUN (UNAVAILABLE); FF: expanded child-flop pair coverage NOT RUN (UNAVAILABLE)",
+  "sdc_lint: FAIL 190 errors (first: parse (fail-closed): get_ports 0: matches no port [set ::ot_ref_pre_cts 0])",
+  "face_guard: FAIL {'shared': 12}"
+ ],
+ "advisories": [
+  "clock: NOT RUN",
+  "drv: FAIL",
+  "face_guard: FAIL",
+  "sdc_lint: FAIL",
+  "hold_ff: boundary hold -76.34 ps (io_hold_parent, die STA; advisory)"
+ ],
+ "profile": "minimal",
+ "profile_gates": {
+  "drc": "PASS",
+  "setup_tt": "PASS",
+  "hold_ff": "PASS",
+  "fwd_pads": "PASS"
+ },
+ "internal_hold": {
+  "schema": "opentallas.internal_ff_hold.v1",
+  "complete": true,
+  "wns_ps": 0.0,
+  "violators": 0,
+  "source": "corners.ff.std_min_start.core_wns (complete internal census)",
+  "reason": null
+ },
+ "achieved_period_ps": 833.0,
+ "setup_within_tolerance": false,
+ "die_period_ps": 833.0,
+ "profile_rule": "R-MINIMAL + R-PERIOD (OWNER 2026-11-13)"
+}

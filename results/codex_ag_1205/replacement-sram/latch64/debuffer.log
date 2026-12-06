@@ -1,0 +1,38 @@
+ot-run: DRAIN: epyc10 DRAINING (233 of 300 GB scratch free): --dir /srv/opentallas-scratch2/claude/CODEX-AG/latch64 already holds data there, the job may run there
+ot-run: PREFLIGHT WARN: the command names 1 path(s) present on no candidate host (epyc10): /srv/opentallas-scratch2/claude/CODEX-AG/latch64:/lane (an input deleted or on another host? fine if the job writes it)
+ot-run: epyc10         admits     0 GB (avail 175, reserve 0, fresh 0, peak 153.3, headroom 0, waiters 2/49 GB, oldest 0.0 h) load 203/96 running 46 disk 233 GB 
+ot-run: -> epyc10 (will queue: admits 0 GB < 12 GB)
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch3/claude/rt-data/193e964c8e2d (current; TOOLSTALE reference for the whole run)
+ot-heavy: request 12G is charged 7G (SIMPLE_PEAK: MemAvailable 175 - 48 headroom - 199 expected growth of 46 running [stage peaks 199 GB over 30 build procs] (x0) - 0 unstarted = -72 GB vs expected peak 7 GB of class 'docker:debuffer.tcl' (p90 of its completed runs, else the request), admissible 0 GB); the cap stays 12G
+ot-heavy: waiting for memory on civil-redfish: SIMPLE_PEAK: MemAvailable 175 - 48 headroom - 199 expected growth of 46 running [stage peaks 199 GB over 30 build procs] (x0) - 0 unstarted = -72 GB vs expected peak 7 GB of class 'docker:debuffer.tcl' (p90 of its completed runs, else the request), admissible 0 GB
+ot-heavy: admitted on civil-redfish as oth-ubuntu-3782631-1796503597 after 377 s
+OpenROAD 26Q3-1510-g6cb3f2b704 
+Features included (+) or not (-): +GPU +GUI +Python
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120.lib.gz line 13178, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120.lib.gz line 13211, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120.lib.gz line 13244, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120.lib.gz line 13277, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120.lib.gz line 13310, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120.lib.gz line 13343, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120.lib.gz line 13376, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120.lib.gz line 14772, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120.lib.gz line 14805, timing group from output port.
+[WARNING STA-1212] /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120.lib.gz line 14838, timing group from output port.
+[WARNING ORD-2056] The following 9 liberty cell(s) do not have LEF masters and will be marked as dont-use:
+  DFFHQNV4Xx1_ASAP7_75t_R
+  DFFHQNV4Xx2_ASAP7_75t_R
+  DFFHQNV4Xx3_ASAP7_75t_R
+  DFFHQNV2Xx1_ASAP7_75t_R
+  DFFHQNV2Xx2_ASAP7_75t_R
+  DFFHQNV2Xx3_ASAP7_75t_R
+  DFFHQNH2V2Xx1_ASAP7_75t_R
+  DFFHQNH2V2Xx2_ASAP7_75t_R
+  DFFHQNH2V2Xx3_ASAP7_75t_R
+ORIGINAL CELLS
+Design area 15115 um^2 100% utilization.
+[INFO RSZ-0026] Removed 16419 buffers.
+AFTER BUFFER REMOVAL
+Design area 13918 um^2 100% utilization.
+ot-run: RAN on epyc10 (unit oth-ubuntu-3782631-1796503597): exit 0
