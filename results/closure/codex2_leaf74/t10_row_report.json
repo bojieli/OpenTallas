@@ -1,0 +1,295 @@
+{
+  "type": "ot_s81sl_leaf__t10",
+  "moves": {
+    "u_lf.u_vn.u_b": [
+      [
+        622.08,
+        198.72
+      ],
+      [
+        622.08,
+        77.76
+      ]
+    ],
+    "u_lf.u_vp.u_b0": [
+      [
+        717.12,
+        126.36
+      ],
+      [
+        799.2,
+        307.8
+      ]
+    ],
+    "u_lf.u_vp.g_ln[12].u_l": [
+      [
+        1036.8,
+        330.48
+      ],
+      [
+        1334.88,
+        73.44
+      ]
+    ],
+    "u_lf.u_vp.g_ln[1].u_l": [
+      [
+        1036.8,
+        486.0
+      ],
+      [
+        1334.88,
+        669.6
+      ]
+    ]
+  },
+  "rigid": {
+    "lanes": 4,
+    "clock": 9,
+    "ends": 188,
+    "regs": 121,
+    "core_taps": [
+      [
+        "u_lf.u_vn.u_b.clk",
+        [
+          989.352,
+          164.28
+        ],
+        [
+          985.032,
+          164.28
+        ]
+      ]
+    ],
+    "taps_moved": [
+      [
+        "clk_t74",
+        694.432,
+        107.04,
+        694.432,
+        68.16
+      ],
+      [
+        "clk_t91",
+        811.104,
+        164.192,
+        811.104,
+        261.392
+      ]
+    ]
+  },
+  "lane_rows": [
+    {
+      "cls": "hi",
+      "lane": "u_lf.u_vp.g_ln[12].u_l",
+      "rows": 10,
+      "stages": 3,
+      "path_um": 588.3,
+      "worst_hop_um": 294.5
+    },
+    {
+      "cls": "hi",
+      "lane": "u_lf.u_vp.g_ln[1].u_l",
+      "rows": 10,
+      "stages": 3,
+      "path_um": 708.7,
+      "worst_hop_um": 344.6
+    },
+    {
+      "cls": "hi",
+      "lane": "u_lf.u_vp.g_ln[4].u_l",
+      "rows": 10,
+      "stages": 3,
+      "path_um": 682.3,
+      "worst_hop_um": 338.0
+    },
+    {
+      "cls": "ho",
+      "lane": "u_lf.u_vp.g_ln[12].u_l",
+      "rows": 8,
+      "stages": 3,
+      "path_um": 609.1,
+      "worst_hop_um": 314.7
+    },
+    {
+      "cls": "ho",
+      "lane": "u_lf.u_vp.g_ln[1].u_l",
+      "rows": 8,
+      "stages": 3,
+      "path_um": 683.3,
+      "worst_hop_um": 335.2
+    },
+    {
+      "cls": "ho",
+      "lane": "u_lf.u_vp.g_ln[4].u_l",
+      "rows": 8,
+      "stages": 3,
+      "path_um": 630.4,
+      "worst_hop_um": 322.0
+    }
+  ],
+  "seated": 149,
+  "face_bus": [
+    {
+      "row": "bus:leafup_o0",
+      "stage": 0,
+      "d": [
+        0.0,
+        -120.96
+      ]
+    },
+    {
+      "row": "bus:leafup_o0",
+      "stage": 1,
+      "d": [
+        -10.8,
+        -49.68
+      ]
+    }
+  ],
+  "hop_fix": {
+    "resited": 8,
+    "grown": 0,
+    "left": 0
+  },
+  "banks": {
+    "banks": 46,
+    "ft": 4,
+    "max_um": 6.5
+  },
+  "sinks_seated": 0,
+  "check": {
+    "type": "ot_s81sl_leaf__t10",
+    "pass": true,
+    "fail": [],
+    "moved": [
+      "u_lf.u_vn.u_b",
+      "u_lf.u_vp.g_ln[12].u_l",
+      "u_lf.u_vp.g_ln[1].u_l",
+      "u_lf.u_vp.u_b0"
+    ],
+    "counts": {
+      "bank_in_core": [
+        1,
+        1
+      ],
+      "ft_in_core": [
+        0,
+        0
+      ],
+      "station_in_core": [
+        0,
+        0
+      ],
+      "relay_in_core": [
+        5,
+        0
+      ],
+      "sink_in_core": [
+        7,
+        3
+      ],
+      "start_in_core": [
+        0,
+        0
+      ],
+      "hop_over": [
+        0,
+        0
+      ],
+      "bank_overlap": [
+        0,
+        0
+      ]
+    },
+    "bank_drift_max_um": [
+      10.8,
+      10.8
+    ]
+  },
+  "result": "moved",
+  "inputs": {
+    "type": "ot_s81sl_leaf__t10",
+    "vs_inputs": {
+      "path": "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2e_1201_bind/rtl/s81p_ot_s81sl_leaf__t10.sv",
+      "sha256": "e5c5a8bba5dc000a517b11113dc5d6ce0870a9a63807bd770b999536130267c6",
+      "connections": {
+        "g_v": {
+          "via": "w_28_Y",
+          "leafdn_i0_q": [
+            34,
+            34
+          ]
+        },
+        "g_c": {
+          "via": "w_28_Y",
+          "leafdn_i0_q": [
+            33,
+            32
+          ]
+        },
+        "g_d": {
+          "via": "w_28_Y",
+          "leafdn_i0_q": [
+            31,
+            0
+          ]
+        }
+      }
+    },
+    "vs_bits": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34
+    ],
+    "pins": {
+      "source": "gen_phys.type_pins",
+      "type": "ot_s81sl_leaf__t10"
+    }
+  },
+  "cycles_added": 0,
+  "stage_balance": "report",
+  "face_site_counts": {
+    "bus:leafdn_i0": [
+      596,
+      596
+    ]
+  },
+  "face_sites_relocated_by_planner": {
+    "bus:leafdn_i0": [
+      0,
+      0
+    ]
+  }
+}

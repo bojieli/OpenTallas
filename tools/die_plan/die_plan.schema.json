@@ -11987,6 +11987,13 @@
      "minimum": 0,
      "maximum": 200
     },
+    "stage_balance_report_types": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "uniqueItems": true
+    },
     "grt_cong_iters_types": {
      "type": "object",
      "additionalProperties": {

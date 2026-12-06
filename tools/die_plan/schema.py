@@ -2381,6 +2381,7 @@ _B["intra_extra_stages"] = {"type": "object", "additionalProperties": {"type": "
 _B["relay_mid_re_types"] = {"type": "object", "additionalProperties": {"type": "string", "minLength": 1}}
 # GRT-ITERS-PLAN 11-22 (gen_phys _grt_cong_iters): GRT congestion iterations per round from the plan (GEN env OT_GRT_CONG_ITERS still wins)
 _B["grt_cong_iters"] = {"type": "integer", "minimum": 0, "maximum": 200}
+_B["stage_balance_report_types"] = {"type": "array", "items": {"type": "string"}, "uniqueItems": True}
 _B["grt_cong_iters_types"] = {"type": "object", "additionalProperties": {"type": "integer", "minimum": 0, "maximum": 200}}
 # RANK-SEAT auto 11-22 (kit_istations rank_line_cfg / auto_rank_line): {type-name regex: row}; packed lane-pad ranks of buses of
 # at least min_bits (512) sit on a line of span_um (180) across the bus travel direction (45 degrees at a turn); min_um (40) of

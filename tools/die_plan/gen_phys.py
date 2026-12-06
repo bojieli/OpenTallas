@@ -10310,7 +10310,7 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
     if t.get("reset_relay_full"):
         reset_relay_full(kd / "rtl")
     install_reset_chain_spread(kd, t)
-    install_stage_balance(kd)   # TOOL-STAGEBAL: default move for kit-wave kits (COORD 506f8ff); OT_STAGEBAL=0|off|report|move
+    install_stage_balance(kd, report_only=tn in P.budgets.get("stage_balance_report_types", []))
     install_cone_pull(kd)       # TOOL-CONEPULL (PLACE-F): default move for kit-wave kits; OT_CONEPULL=0|off|report|move
     install_stn_reach(kd)   # TOOLPLACE-BOUNDED 11-29: hop-length check; OT_TOOLPLACE_BOUND_UM projects (after the stage balancer)
     install_tap_assign(kd)      # TOOL-TAPASSIGN 11-28, opt-in gen env OT_TAP_ASSIGN=report|apply
@@ -10841,7 +10841,7 @@ def stage_balance_env(kd, env):
     return {**env, **{k: v for k, v in STAGE_BALANCE_DEFAULT.items() if not env.get(k, "").strip()}}
 
 
-def install_stage_balance(kd, env=None):
+def install_stage_balance(kd, env=None, report_only=False):
     """TOOL-STAGEBAL 11-28 (FABLE-TOOLING T1, owner via COORD "do all the tooling"): the stage balancer at PRE_RESIZE (after
     global placement, before repair_design buffers the legs).  Every generator-seated station / relay / pipeline-stage flop
     (ot_face_flops.txt kinds of OT_STAGEBAL_KIND_RE and ot_relay_mid.txt rows) moves with its group to the point where its
@@ -10850,7 +10850,7 @@ def install_stage_balance(kd, env=None):
     OT_STAGEBAL_* knobs of the gen env are copied into config.mk.  Appended to the kit's PRE_RESIZE hook (the PLACE-NOCONVERGE
     gate and the other PRE_RESIZE passes run first), or the hook itself when the kit has none.  Returns True when installed."""
     env = stage_balance_env(kd, os.environ if env is None else env)
-    mode = env.get("OT_STAGEBAL", "").strip()
+    mode = "report" if report_only else env.get("OT_STAGEBAL", "").strip()
     if mode in ("", "0", "off"):
         return False
     if mode not in ("report", "move"):

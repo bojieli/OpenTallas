@@ -453,8 +453,9 @@ def reseat_face_bus(t, moved_boxes, reach=200.0):
     return out
 
 
-def apply_moves(P, tn, moves, root=None):
-    """moves = {inst: (x, y) new origin}.  Edits P type tn in place; on refusal the base type is restored."""
+def apply_moves(P, tn, moves, root=None, face_banks=None):
+    """Move hard cores and their riders. Optional face_banks[conn] gives exact per-stage
+    site arrays in physical bit order. Restore the input type on any refusal."""
     t = P["partition_types"][tn]
     base = copy.deepcopy(t)
     hc = {h["inst"]: h for h in t["hard_cores"]}
@@ -471,10 +472,32 @@ def apply_moves(P, tn, moves, root=None):
         bare = sorted(n for n in lanes if not all((c, n) in lane_groups(base) for c in ("hi", "ho")))
         if bare:
             raise ValueError(f"lane(s) without hi and ho station rows (the vn link is not re-sitable, its hop unchecked): {bare}")
+        if face_banks:
+            # A moved VN launch endpoint can invalidate a previously legal hop to
+            # a stationary lane. Keep unrelated inherited violations out of the row.
+            changed_hops = {id(e) for e, initial in zip(t["internal_stations"], base["internal_stations"])
+                            if e.get("regs_um") and e.get("from_um") and e.get("to_um")
+                            and max(LR._hops(e)) > HOP >= max(LR._hops(initial))}
+            for (_, inst), entries in lane_groups(t).items():
+                if any(id(e) in changed_hops for e in entries):
+                    lanes.add(inst)
         r["lane_rows"], why = resite_lane_rows(t, lanes)
         if why:
             raise ValueError(why)
         r["seated"] = len(LR.seat(t))
+        if face_banks:
+            for e in t["internal_stations"]:
+                if e["conn"] in face_banks:
+                    banks = face_banks[e["conn"]]
+                    if [len(b) for b in banks] != [len(b) for b in e["bit_sites_um"]]:
+                        raise ValueError(f"{e['conn']}: measured and planned stage widths differ")
+                    e["bit_sites_um"] = copy.deepcopy(banks)
+                    # Representative metadata must describe a legal site in this stage.
+                    # A split bank's geometric mean can lie inside the neighboring core.
+                    e["regs_um"] = []
+                    for bank in banks:
+                        center = centroid({"bit_sites_um": bank})
+                        e["regs_um"].append(min(bank, key=lambda p: md(p, center))[:])
         r["face_bus"] = reseat_face_bus(t, [corebox(t)[n] for n in moves])
         hf = LR.fix_hops(t, base.get("internal_stations") or [])
         r["hop_fix"] = dict(resited=len(hf["resited"]), grown=len(hf["grown"]), left=len(hf["left"]))

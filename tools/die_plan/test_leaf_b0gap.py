@@ -1,0 +1,106 @@
+import json
+from pathlib import Path
+
+import pytest
+
+import leaf_b0gap as B
+import gen_phys
+
+
+def leaf(n=40):
+    def core(name, x, y, w, h):
+        return dict(inst="u_lf." + name, origin_um=[x, y], outline_um=[w, h], orient="R0")
+    banks = [[[0, 0]] * n for _ in range(2)]
+    return dict(outline_um=[1494.72, 1226.88], clock={}, hard_cores=[
+        core("u_vn.u_a", 613.44, 388.8, 356.4, 164.16),
+        core("u_vn.u_b", 622.08, 198.72, 356.4, 172.8),
+        core("u_vp.u_b0", 717.12, 126.36, 169.368, 29.16),
+        core("u_vp.u_b1", 812.16, 596.16, 169.368, 29.16)],
+        buses=[dict(name="leafdn_i0", face="S", window_um=[744.576, 873.564])],
+        internal_stations=[dict(conn="bus:leafdn_i0", bits=n, bit_site_cell_um=[1.404, 0.27],
+                                bit_sites_um=banks)])
+
+
+def pins(n=40):
+    return [dict(bus="leafdn_i0", bit=i, x=n-i, face="S") for i in range(n-1)]
+
+
+def test_source_order_and_destination_classes():
+    t = leaf()
+    moved, tables = B.derive(t, pins(), [0, 4])
+    assert moved["u_lf.u_vp.u_b0"] == [799.2, 307.8]
+    assert moved["u_lf.u_vn.u_b"] == [622.08, 77.76]
+    r, q = tables["bus:leafdn_i0"]
+    assert r[38] == [745.2, 30.24] and r[37] == [745.2, 31.05]
+    assert q[0] == [594.0, 400.14] and q[4] == [594.0, 400.95]
+    assert q[38] == [800.064, 262.44]
+    assert q[39] == [808.488, 262.44]  # epoch keeps its own slot
+    for h in t["hard_cores"]:
+        if h["inst"] in moved:
+            h["origin_um"] = moved[h["inst"]]
+    t["internal_stations"][0]["bit_sites_um"] = [r, q]
+    B.check_face_sites(t)
+    q[39] = q[38]
+    with pytest.raises(ValueError, match="illegal footprint"):
+        B.check_face_sites(t)
+
+
+def test_bank_role_comes_from_topology():
+    t = leaf()
+    one, two = t["hard_cores"][2:]
+    one["inst"], two["inst"] = two["inst"], one["inst"]
+    moves, _ = B.derive(t, pins(), [])
+    assert "u_lf.u_vp.u_b1" in moves and "u_lf.u_vp.u_b0" not in moves
+
+
+@pytest.mark.parametrize("bad", [[0, 0], [-1], [39], [1.5]])
+def test_consumer_range(bad):
+    with pytest.raises(ValueError, match="VS consumer"):
+        B.derive(leaf(), pins(), bad)
+
+
+def test_geometry_requires_real_width_and_matching_pins():
+    with pytest.raises(ValueError, match="missing a payload"):
+        B.derive(leaf(), pins()[:-1], [])
+    t = leaf()
+    t["internal_stations"][0]["bit_sites_um"].pop()
+    with pytest.raises(ValueError, match="two packed stages"):
+        B.derive(t, pins(), [])
+
+
+def test_kit_identity_and_width(tmp_path):
+    t = leaf(2)
+    (tmp_path / "bound_macro_paths.json").write_text(json.dumps(dict(type="A", rows=[
+        dict(inst=h["inst"], physical_inst=h["inst"]) for h in t["hard_cores"]])))
+    place = "\n".join(f"place_macro -macro_name {{{h['inst']}}} -location {{{h['origin_um'][0]} {h['origin_um'][1]}}} -orientation R0 -exact"
+                      for h in t["hard_cores"])
+    (tmp_path / "macro_place.tcl").write_text(place)
+    (tmp_path / "istations.tcl").write_text("is_packed_exact_banks {u_lpad_leafdn_i0} 1 2 {{{1 2} {3 4}} {{5 6} {7 8}}} 1.404 0.27 ist:leafdn_i0 1")
+    assert B.kit_geometry(t, "A", tmp_path)[1] == {"bus:leafdn_i0": [[[1,2],[3,4]],[[5,6],[7,8]]]}
+    with pytest.raises(ValueError, match="kit binds"):
+        B.kit_geometry(t, "B", tmp_path)
+    (tmp_path / "istations.tcl").write_text("is_packed_exact_banks {u_lpad_leafdn_i0} 2 2 {}")
+    with pytest.raises(ValueError, match="width or depth"):
+        B.kit_geometry(t, "A", tmp_path)
+
+
+def test_row_preserves_wave_knobs_and_disables_movement(tmp_path):
+    (tmp_path / "config.mk").write_text("export DESIGN_NAME = t\n")
+    assert gen_phys.install_stage_balance(tmp_path, {"OT_KIT_WAVE":"1"}, report_only=True)
+    cfg = (tmp_path / "config.mk").read_text()
+    assert "export OT_STAGEBAL = report" in cfg
+    assert "export OT_STAGEBAL_AUTO = 1" in cfg
+    assert "export OT_STAGEBAL_PS_PER_UM = 0.62" in cfg
+
+
+def test_bound_vs_packed_offsets():
+    rtl = """module leaf_bound();
+    wire [63:0] y;
+    assign y = leafdn_i0_q[99:36];
+    ot_s81sl_vs vs (.g_v(y[34]), .g_c(y[33:32]), .g_d(y[31:0]));
+    endmodule"""
+    bits, paths = B.vs_consumer_bits(rtl, "leaf")
+    assert bits == list(range(36, 71))
+    assert paths["g_d"]["leafdn_i0_q"] == [67, 36]
+    with pytest.raises(ValueError, match="cannot prove packed alias"):
+        B.vs_consumer_bits(rtl.replace("= leafdn_i0_q", "= other"), "leaf")
