@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """QC-SEAMS row (12-05): parent seam repair knobs of the QC die.  Idempotent; 0 cycles, 0 flops, no netlist change.
 
-  rows_qc_seams.py PLAN_IN PLAN_OUT REPORT [--tree ROOT] [--tools-tree ROOT] [--no-tools]
+  rows_qc_seams.py PLAN_IN PLAN_OUT REPORT [--tree ROOT] [--tools-tree ROOT] [--main-tools DIR] [--no-tools]
 
 (1) clock.ring_hold.monitor_write_edge = "fall" + monitor_edge_types (8 types whose u_cland_monitor_<i> status pins fail
     parent FF hold, worst -139.3 ps): kit constraints time them on fclk_in_cland_dn_<i>, the ring writes on the falling edge.
@@ -74,9 +74,14 @@ def _sub(s, old, new, what):
     return s.replace(old, new)
 
 
-def tool_hunks(tools_dir):
+def tool_hunks(tools_dir, main_tools=None):
     """apply main's monitor hunks to TOOLS_DIR (tools/die_plan of a tree) by text; -> list of files changed."""
-    main = HERE
+    # main_tools: tools/die_plan of a checkout that already carries the monitor code (12-06: a gate that runs a staged copy of this
+    # script has no clock_landings.py beside it -> [Errno 2] -> REFUSED -> "no plan written"; r002u NOT-READY since 02:02)
+    main = Path(main_tools) if main_tools else HERE
+    for need in ("clock_landings.py", "landing_contract.py"):
+        if not (main / need).is_file():
+            raise ValueError(f"{main / need} missing: give --main-tools <tools/die_plan of a main checkout>")
     done = []
 
     def rw(name, fn):
@@ -143,7 +148,7 @@ def tool_hunks(tools_dir):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("plan_in"); ap.add_argument("plan_out"); ap.add_argument("report")
-    ap.add_argument("--tree"); ap.add_argument("--tools-tree"); ap.add_argument("--no-tools", action="store_true")
+    ap.add_argument("--tree"); ap.add_argument("--tools-tree"); ap.add_argument("--main-tools"); ap.add_argument("--no-tools", action="store_true")
     a = ap.parse_args(argv)
     plan = json.loads(Path(a.plan_in).read_text())
     try:
@@ -153,7 +158,7 @@ def main(argv=None):
         if root is None:
             raise ValueError("no tree root (give --tree)")
         files = install(root)
-        tools = [] if a.no_tools else tool_hunks(Path(a.tools_tree or root) / "tools/die_plan")
+        tools = [] if a.no_tools else tool_hunks(Path(a.tools_tree or root) / "tools/die_plan", a.main_tools)
     except (ValueError, OSError) as ex:
         print(f"rows_qc_seams: REFUSED: {ex}", file=sys.stderr)
         return 1
