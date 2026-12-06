@@ -15,3 +15,15 @@ shorts on 24,616,459 shapes.
 Fresh advisory DRC and full populated merged DRC are pending. The final ODB
 SHA-256 is
 `2c8674a397155614a90f6c9405f685d2a948a07b3308626242a9236cf95d0440`.
+
+## Fully populated merged DRC on the seed
+
+The seed failed the stock merged check with 397 new hard-core markers. There
+were 336 M4.S.5, 56 M5.S.5, two M6.S.3, two M4.S.4 and one V4.M5.AUX.2.
+The deck reported zero new parent or unchecked markers and verified all 316
+same-pin landings. The check included all six hard logic layouts. The generated
+4096x72 ROM was allowed to be empty. The seed remains unsigned.
+
+The repair plan covers 180 small RECT trims on 170 signal nets, 17 localized
+data reroutes, one clock-tap route change and a VSS stripe trim. The candidate
+requires new native and merged DRC checks, short scans and extracted timing.

@@ -1,0 +1,38 @@
+{
+  "patch_ops": 180,
+  "protected_signal_nets": 170,
+  "rip_nets": [
+    "net11425",
+    "net11471",
+    "net11675",
+    "net14753",
+    "net15390",
+    "net15391",
+    "net15399",
+    "net15518",
+    "net15881",
+    "u_bound.u_u_e15e.u_view.h_w_a\\[100\\]",
+    "u_bound.u_u_e15e.u_view.h_x_a\\[103\\]",
+    "u_bound.u_u_e15w.ci\\[155\\]",
+    "u_bound.u_u_e15w.ci\\[221\\]",
+    "u_bound.u_u_e15w.ci\\[526\\]",
+    "u_bound.u_u_e15w.ci\\[729\\]",
+    "u_bound.u_u_e15w.u_view.h_x_a\\[15\\]",
+    "u_bound.u_u_e15w.u_view.pval\\[20\\]"
+  ],
+  "obstruction_count": 33,
+  "measured_m4_corner": {
+    "nets": [
+      "u_bound.u_u_e15w.u_view.h_x_a\\[15\\]"
+    ],
+    "obstructions": [
+      [
+        263430,
+        186244,
+        263590,
+        186284
+      ]
+    ],
+    "rationale": "Exact seed parent M4 segment. Its local removal separates the two stock-rule vertically sized child components while preserving the child-facing landing rectangle in the shape trial."
+  }
+}
