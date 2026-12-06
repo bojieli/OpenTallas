@@ -85164,3 +85164,4 @@ epyc8: explorer-count-watch.service,explorer2-health.service,explorer2-refresh.s
 epyc9: oth-ubuntu-3476763-1796547925.scope,codex-serdes-formg2g-render-1206.service
 epyc10: ok
 epyc13: ok
+- 2026-12-06 14:25 PST DIED [CODEX3-HICHAIN] ot-run oth-ubuntu-1359245-1796587147 on outgoing-giraffe: rc=2 after 8780 s, ended 22:25:19 env=wave+2, log /srv/opentallas-scratch2/claude/CODEX3-HICHAIN/kit-t69/native-route.no-reset-timing.log, cmd: --hosts epyc8 --mem 128 --threads 8 --dir /srv/opentallas-scratch2/claude/CODEX3-HICHAIN/kit-t69/work-final/gen/ot_s81sl_leaf__t69 -- bash - | class=ROUTE-FAIL cause=make: *** [Makefile:603: do-grt] Error 2
