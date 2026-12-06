@@ -1,0 +1,109 @@
+{
+  "clock_ps": 833,
+  "setup_uncertainty_ps": 0,
+  "hold_uncertainty_ps": 25,
+  "host": "epyc10",
+  "rc": "OpenROAD estimated from reopened global-route guides",
+  "latency_increment": 1,
+  "input_rank_connectivity": {
+    "original_cells": 47275,
+    "candidate_cells": 47275,
+    "inventory_equal": true,
+    "endpoints": {
+      "same cycle": 25324,
+      "input rank": 7444
+    },
+    "mismatches": 0,
+    "examples": []
+  },
+  "candidates": {
+    "ingress2": {
+      "directory": "/srv/opentallas-scratch2/claude/CODEX2-KVEVEN/ingress2",
+      "odb_sha256": "ff54f1a81176a09cec952a612ae68337d0f1f12033c90f8f16ba3bb5ef95832e",
+      "timing": [
+        {
+          "group": "all",
+          "corner": "tt",
+          "mode": "max",
+          "worst_ps": -65.96501149471148,
+          "below_gate": 1
+        },
+        {
+          "group": "internal",
+          "corner": "tt",
+          "mode": "max",
+          "worst_ps": -65.96501149471148,
+          "below_gate": 1
+        },
+        {
+          "group": "all",
+          "corner": "ff",
+          "mode": "min",
+          "worst_ps": -75.40312848706525,
+          "below_gate": 2595
+        },
+        {
+          "group": "internal",
+          "corner": "ff",
+          "mode": "min",
+          "worst_ps": -0.8376632754268178,
+          "below_gate": 4
+        }
+      ],
+      "full_global_overflow": 2,
+      "wirelength_um": 2722360,
+      "routed_nets": 60784
+    },
+    "cut1": {
+      "directory": "/srv/opentallas-scratch2/claude/CODEX2-KVEVEN/cut1",
+      "odb_sha256": "51e3dd105c43b51e9a245fa66c06e58866e964f5010bae50b6d224bc94d43ea2",
+      "timing": [
+        {
+          "group": "all",
+          "corner": "tt",
+          "mode": "max",
+          "worst_ps": -23.09885625343963,
+          "below_gate": 0
+        },
+        {
+          "group": "internal",
+          "corner": "tt",
+          "mode": "max",
+          "worst_ps": -23.09885625343963,
+          "below_gate": 0
+        },
+        {
+          "group": "all",
+          "corner": "ff",
+          "mode": "min",
+          "worst_ps": -75.40312848706525,
+          "below_gate": 2591
+        },
+        {
+          "group": "internal",
+          "corner": "ff",
+          "mode": "min",
+          "worst_ps": 0.055511151453069445,
+          "below_gate": 0
+        }
+      ],
+      "guide_delta": {
+        "before": 60784,
+        "after": 60788,
+        "unchanged": 60779,
+        "removed": [
+          "kvsk2n_3_4"
+        ],
+        "added": [
+          "rank_final_clock_net",
+          "rank_final_data_1",
+          "rank_final_data_2",
+          "rank_final_data_3",
+          "rank_final_data_4"
+        ],
+        "changed": 4
+      },
+      "full_global_overflow": null
+    }
+  }
+}
