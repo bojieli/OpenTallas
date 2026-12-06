@@ -1,0 +1,39 @@
+#!/usr/bin/env python3
+"""Add the lane UID before passing each operation to the fleet's admitted docker shim."""
+import os, sys
+from pathlib import Path
+
+fleet = "/usr/local/lib/ot-heavy/bin/docker"
+args = sys.argv[1:]
+uid, gid = os.getuid(), os.getgid()
+if uid != 1000 or not os.environ.get("OT_HEAVY_UNIT"):
+    raise SystemExit("route container requires UID 1000 and an active fleet unit")
+if not args:
+    raise SystemExit("missing Docker subcommand")
+sub = args[0]
+if sub in ("run", "exec"):
+    # Reject incompatible overrides in the native invocation.
+    for i, token in enumerate(args):
+        if token in ("--user", "-u"):
+            value = args[i+1]
+        elif token.startswith("--user="):
+            value = token.split("=",1)[1]
+        else:
+            continue
+        if value not in (str(uid), f"{uid}:{gid}"):
+            raise SystemExit("refusing Docker user override " + value)
+    added = ["--user", f"{uid}:{gid}"]
+    if sub == "run":
+        # A private writable copy is needed only by the primary ORFS stage.
+        if "-w" in args and args[args.index("-w")+1] == "/OpenROAD-flow-scripts/flow":
+            scripts = Path(os.environ["SVC_ROUTE_SCRIPTS"])
+            if not (scripts/"detail_place.tcl").is_file():
+                raise SystemExit("missing private ORFS scripts")
+            added += ["-v", f"{scripts}:/OpenROAD-flow-scripts/flow/scripts"]
+        added += ["-e", "HOME=/tmp"]
+    args = [sub, *added, *args[1:]]
+elif sub not in ("image", "inspect", "ps", "wait", "logs", "stop"):
+    raise SystemExit(f"unexpected native runner Docker operation {sub!r}")
+elif sub == "image" and args[1:2] != ["inspect"]:
+    raise SystemExit("only image inspect is needed")
+os.execv(fleet,[fleet,*args])
