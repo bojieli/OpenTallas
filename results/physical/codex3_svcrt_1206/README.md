@@ -7,3 +7,7 @@ The fresh synthesis input was checked against the SVC-ARRIVAL generation receipt
 The original guarded precursor on epyc8 `oth-ubuntu-2971473-1796527963` produced a CTS placement-RC ESTIMATE of setup WNS -247.02 ps. Its post-CTS report identifies an asynchronous recovery path. This is evidence from the pre-correction kit. It does not establish routed timing for either input.
 
 EXTRACTED TT setup, internal FF hold, router DRC, fresh DRC, all-layer shorts, merged DRC and routed export are pending for the corrected row. Equivalence is PENDING.
+
+The corrected synthesis snapshot has 253,126 standard cells, 27 macros and 15,149 port bits. The native port binding, face guard and register fanout checks pass. The admitted contract run reports zero issues.
+
+The current t4 kit has 162 named tap-window entries. The CW6 t4 handoff has 116 names, 52 of which overlap the current table. This establishes a provenance gap, with only 49 matching values across those 52 names. A private SDC overlay uses the existing 141 ps type-wide window and regeneration of the corresponding IO shifts. The final audit records local per-tap clock arrivals and tap sites from the same routed ODB and SPEF in each corner. External timing qualification requires site-bound clock evidence for the corrected tap inventory.

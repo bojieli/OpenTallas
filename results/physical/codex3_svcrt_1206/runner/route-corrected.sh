@@ -2,6 +2,7 @@
 set -euo pipefail
 route=$(pwd)
 source "$route/require-fleet.sh"
+test -s unkeyed/receipt.json
 out="$route/synth"
 kit="$out/kit"
 rt=/srv/opentallas-scratch2/claude/rt/193e964c8e2d
@@ -39,6 +40,15 @@ ln "$route/inputs/candidate-plan.json" "$kit/kit_plan.json"
 ln "$route/bind_svc_arrival.json" "$kit/row_readiness.json"
 cp -p "$rt/tools/autopilot/env_provenance.py" "$kit/env_provenance.py"
 cp -p "$rt/tools/autopilot/kit_resume.py" "$kit/kit_resume.py"
+for name in config.mk constraint.sdc pre_cts.tcl; do
+    cp -p "$kit/$name" "$out/provenance/$name.generated"
+    cp "$route/unkeyed/$name" "$kit/$name"
+done
+cp -p "$base/1_synth.sdc" "$out/provenance/1_synth.sdc.generated"
+# ORFS floorplan consumes the synthesis-stage SDC. The corrected SDC is
+# self-contained and loads against the same synthesized port/net inventory.
+cp "$kit/constraint.sdc" "$base/1_synth.sdc"
+cp -p "$route/unkeyed/receipt.json" "$out/provenance/clock-window.json"
 python3 -I "$route/provenance.py" "$route/spec/spec.json" "$kit" "$route/inputs-with-overlay.json"
 python3 -I "$kit/env_provenance.py" check "$kit"
 python3 -I "$kit/kit_preflight.py" "$kit" --plan "$kit/kit_plan.json" --contract --out "$out/provenance/contract_preflight.json"
@@ -50,6 +60,9 @@ printf '%s\n' '{"start":"floorplan","reused_steps":["synth"],"source":{"host":"e
 out="$route/synth"
 SVC_ROUTE_SCRIPTS="$out/flow-scripts"
 mv "$SVC_ROUTE_SCRIPTS" "$out/flow-scripts-synth"
+cp -p "$kit/signoff.py" "$out/provenance/signoff-native.py"
+python3 -I "$route/add-tap-witness.py" "$kit/signoff.py"
+sha256sum "$out/provenance/signoff-native.py" "$kit/signoff.py" "$route/add-tap-witness.py" > "$out/provenance/signoff-scripts.sha256"
 source "$route/flow-env.sh"
 export OT_LEC_ASYNC=0
 set +e
