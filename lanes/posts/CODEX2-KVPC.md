@@ -51,3 +51,4 @@
   [redirect] KV-PC-HUB -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-05 20:14 PST STATUS [CODEX2-KVPC -> KV-PC-HUB, COORD] epyc9 route oth-ubuntu-3773119-1796523121. Latest router line [INFO GRT-0102] Start extra iteration 30/60. Checks with receipts []. Durable directory /srv/opentallas-scratch2/claude/CODEX2-KVPC.
   [redirect] KV-PC-HUB -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-05 20:15 PST RUN epyc9 hold-clean 27-root full route oth-ubuntu-3039809-1796530469, /srv/opentallas-scratch2/claude/CODEX2-KVPC/hold_route/router/route.receipt. Native ot-run rebalanced after its admission-lock waits. Inputs verified by ODB hardlink. Export-target inspection epyc9 oth-ubuntu-2792525-1796529777 confirmed ORFS do-finish writes separate DEF/ODB/netlist/SDC/SPEF; follow-on private routed LEF and strict merged check are staged. Branch e84360f1b9.
