@@ -119,12 +119,24 @@ def patch_final_dpl(scripts: Path) -> str:
     """Fail closed unless the final mutation/check sequence is exactly recognized."""
     target = scripts / "detail_place.tcl"
     text = target.read_text()
-    if (text.count(FINAL_DPL_BLOCK) == 1 and text.count("OT_FINAL_DPL") == 1
-            and FINAL_DPL_ANCHOR not in text):
+    anchor, block = FINAL_DPL_ANCHOR, FINAL_DPL_BLOCK
+    # grt183_make.sh can install its residual-site retry before this patch runs.
+    # Keep that retry immediately before the mandatory placement check.
+    report = '  utl::info FLW 12 "Placement violations [check_placement -verbose]."'
+    retry = ('  if {[catch {check_placement}]} { puts "OT_DPL35_RELEGAL: check_placement failed after '
+             'improve_placement / mirroring, one more detailed_placement"; '
+             'log_cmd detailed_placement {*}$dpl_args } ;# OT_DPL35_RELEGAL')
+    if "OT_DPL35_RELEGAL" in text:
+        sequence = retry + "\n" + report
+        if text.count(retry) != 1 or text.count(sequence) != 1:
+            raise SystemExit("orfs_hold_mm: unrecognized residual-site retry in detail_place.tcl; refusing")
+        anchor = anchor.replace(report, sequence)
+        block = block.replace(report, sequence)
+    if text.count(block) == 1 and text.count("OT_FINAL_DPL") == 1 and anchor not in text:
         return "already patched"
-    if "OT_FINAL_DPL" in text or text.count(FINAL_DPL_ANCHOR) != 1:
+    if "OT_FINAL_DPL" in text or text.count(anchor) != 1:
         raise SystemExit("orfs_hold_mm: final legalization anchor not found exactly once in detail_place.tcl; refusing")
-    target.write_text(text.replace(FINAL_DPL_ANCHOR, FINAL_DPL_BLOCK, 1))
+    target.write_text(text.replace(anchor, block, 1))
     return "patched"
 
 

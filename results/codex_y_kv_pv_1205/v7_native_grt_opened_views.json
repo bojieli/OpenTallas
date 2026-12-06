@@ -1,0 +1,61 @@
+{
+  "scope": "whole kv3_pv_v7 native 2-phase GRT at 833 ps before post-route repairs; same ring ECO on both",
+  "site_only": {
+    "clocks": 5220,
+    "signal_selected": 373804,
+    "clock_reservations": 100545,
+    "signal_routed": 369483,
+    "total_wire_um": 20647816,
+    "overflow_2D_iterations": {
+      "1": 622687,
+      "2": 268336,
+      "3": 121430,
+      "4": 93804,
+      "5": 64615,
+      "6": 55985,
+      "7": 50823,
+      "8": 36088,
+      "9": 33453,
+      "10": 31499
+    },
+    "resource_3D": 156870657,
+    "demand_3D": 34741260,
+    "max_overflow_h": 24,
+    "max_overflow_v": 28,
+    "overflow_3D": 31657
+  },
+  "six_opened_master_views": {
+    "clocks": 5220,
+    "signal_selected": 373804,
+    "clock_reservations": 100548,
+    "signal_routed": 369483,
+    "total_wire_um": 20508628,
+    "overflow_2D_iterations": {
+      "1": 567989,
+      "2": 236583,
+      "3": 99079,
+      "4": 74227,
+      "5": 49844,
+      "6": 45591,
+      "7": 40033,
+      "8": 22100,
+      "9": 21005,
+      "10": 19339
+    },
+    "resource_3D": 168320449,
+    "demand_3D": 34512350,
+    "max_overflow_h": 20,
+    "max_overflow_v": 21,
+    "overflow_3D": 19426
+  },
+  "source": {
+    "site_only": "intel2:/dev/shm/CODEX-Y/v7/native.log",
+    "six_opened_master_views": "epyc10:/dev/shm/CODEX-Y/v7-views/physical.log"
+  },
+  "delta_opened_minus_site": {
+    "total_wire_um": -139188,
+    "resource_3D": 11449792,
+    "demand_3D": -228910,
+    "overflow_3D": -12231
+  }
+}

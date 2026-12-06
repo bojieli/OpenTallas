@@ -1,0 +1,39 @@
+{
+  "matched": 1749,
+  "changed": 0,
+  "before": {
+    "M2": 11394,
+    "M3": 7136,
+    "M1": 4638,
+    "M4": 2933,
+    "M5": 1313,
+    "M6": 870,
+    "M7": 550,
+    "M8": 163
+  },
+  "after": {
+    "M2": 11394,
+    "M3": 7136,
+    "M1": 4638,
+    "M4": 2933,
+    "M5": 1313,
+    "M6": 870,
+    "M7": 550,
+    "M8": 163
+  },
+  "source": "v7 site-spread 5_1 checkpoint",
+  "selected_from": "1,932 nets with at least eight M2 marker entries in the partial original iteration-5 report; selection removes protected, clock, short-span, port, and high-fanout nets",
+  "technique": "M4-M8 per-net properties, same-net disconnect/reconnect, incremental GRT",
+  "physical_result": "No selected net changed its guide rectangles. The observed upper-layer fraction describes the input arrangement.",
+  "global_route": {
+    "nets": 422249,
+    "wirelength_um": 20440352,
+    "incremental_demand": 0
+  },
+  "measured_upper_route": {
+    "total_horizontal_and_vertical_um": 125801,
+    "upper_um": 50820,
+    "nets_at_least_80pct_upper": 412
+  },
+  "log": "epyc8:/dev/shm/CODEX-Y/v7-target/route.log"
+}

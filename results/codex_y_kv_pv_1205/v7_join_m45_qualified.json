@@ -1,0 +1,60 @@
+{
+  "schema": "codex-y.local-obs-derived-view.v1",
+  "base_sha256": "dd2dfba96f1989dd9381274a92e885b312b490fa7c5d7586d8796f49d0dd34a0",
+  "detail_sha256": "cb984387c514165cc3da80893bb189e4ba0d46f49504b8db91a368bf9c229501",
+  "signed_odb_sha256": "ceda73b2ce306242fb26a3f230863561f0a4680677e905a911b1fcb1960be3d7",
+  "original_failed_view_sha256": "4435dff37bed48e06b8e11201b5ec0c2fc1645e22de205b48e8c388a16d1f2fb",
+  "original_failed_receipt_sha256": "dbd3d33b907e1cbab7cb472a5254dc031bf60a5d567bcbc46d3c85a4f8710f42",
+  "out_sha256": "0eeab0881e80281ee940fa8667c2ab24dae179914cc4c3f8fe446a0327e47111",
+  "layers": [
+    "M4",
+    "M5"
+  ],
+  "added_local_stock_m4_obstructions_nm": [
+    [
+      0,
+      61260,
+      6245,
+      62052
+    ],
+    [
+      0,
+      165900,
+      1439,
+      166884
+    ]
+  ],
+  "source_pins": [
+    "ts1[360]",
+    "ts1[1020]"
+  ],
+  "pins_identical_to_original_exact_view": true,
+  "retained_layers_identical_to_base": true,
+  "real_metal_exposed_um2": {
+    "M4": 0.0,
+    "M5": 0.0
+  },
+  "pins_without_access": [],
+  "static_eol": {},
+  "isolated_router_drc": 0,
+  "fixture_def_sha256": "9a79d63677e2b7778d265f371a5f3046799b87faa5a10d1e9eba30727fd6a703",
+  "obs_after": {
+    "M4": [
+      56.59,
+      193672
+    ],
+    "M5": [
+      44.27,
+      48145
+    ],
+    "M6": [
+      0.0,
+      0
+    ],
+    "M7": [
+      0.0,
+      0
+    ]
+  },
+  "verdict": "OK"
+}

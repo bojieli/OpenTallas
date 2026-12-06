@@ -1,0 +1,30 @@
+{
+  "row": "kv3_pv_v7e",
+  "period_ps": 833,
+  "method": "first physical 2D signal overflow of native GRT in both arms at iteration 0; not final congestion or DRC",
+  "signals": 367490,
+  "stock": {
+    "h": 369436,
+    "v": 678683,
+    "overflow": 1048119,
+    "max": 59,
+    "edges": 231703,
+    "clock_routed": 8410,
+    "clock_wirelength_um": 367406,
+    "clock_vias": 284318
+  },
+  "pv_m45": {
+    "h": 296826,
+    "v": 624142,
+    "overflow": 920968,
+    "max": 45,
+    "edges": 211036,
+    "clock_routed": 8410,
+    "clock_wirelength_um": 367416,
+    "clock_vias": 284328
+  },
+  "logs": [
+    "epyc7:/dev/shm/CODEX-Y/full-grt.log",
+    "epyc9:/dev/shm/CODEX-Y/overcore/physical.log"
+  ]
+}

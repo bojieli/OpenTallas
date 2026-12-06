@@ -1,0 +1,487 @@
+{
+  "scope": "partial original detailed route iteration-5 report, not a final DRC",
+  "layers": [
+    [
+      "M2",
+      27113
+    ],
+    [
+      "M3",
+      8380
+    ],
+    [
+      "V3",
+      4849
+    ],
+    [
+      "V4",
+      4218
+    ],
+    [
+      "M4",
+      3670
+    ],
+    [
+      "V2",
+      1718
+    ],
+    [
+      "V5",
+      937
+    ],
+    [
+      "V6",
+      743
+    ],
+    [
+      "M1",
+      704
+    ],
+    [
+      "V7",
+      479
+    ],
+    [
+      "M5",
+      133
+    ]
+  ],
+  "m2_classes": [
+    [
+      "Short",
+      10000
+    ],
+    [
+      "Lef58EolKeepOut",
+      10000
+    ],
+    [
+      "Metal Spacing",
+      3583
+    ],
+    [
+      "Lef58SpacingEndOfLine",
+      3530
+    ]
+  ],
+  "m2_source_types": [
+    [
+      "('net', 'net')",
+      25570
+    ],
+    [
+      "('inst', 'net')",
+      1507
+    ],
+    [
+      "('net',)",
+      36
+    ]
+  ],
+  "m2_families": [
+    [
+      "('face bus',)",
+      5550
+    ],
+    [
+      "('request ring',)",
+      4956
+    ],
+    [
+      "('unnamed mapped net',)",
+      2821
+    ],
+    [
+      "('face bus', 'unnamed mapped net')",
+      2130
+    ],
+    [
+      "('other', 'unnamed mapped net')",
+      2001
+    ],
+    [
+      "('pad RAM', 'unnamed mapped net')",
+      1907
+    ],
+    [
+      "('other', 'request ring')",
+      1458
+    ],
+    [
+      "('face bus', 'pad RAM')",
+      1042
+    ],
+    [
+      "('other',)",
+      1028
+    ],
+    [
+      "('other', 'pad RAM')",
+      722
+    ],
+    [
+      "('face bus', 'other')",
+      658
+    ],
+    [
+      "('pad RAM',)",
+      574
+    ],
+    [
+      "('clock', 'unnamed mapped net')",
+      522
+    ],
+    [
+      "('clock', 'face bus')",
+      511
+    ],
+    [
+      "('request ring', 'unnamed mapped net')",
+      467
+    ]
+  ],
+  "m2_top_named_sources": [
+    [
+      "u_bound.u_fl_pd3_ram_pdram_3_37_sg2/net459704",
+      76
+    ],
+    [
+      "u_bound.u_fl_pd3_ram_pdram_3_25_sg2/net459714",
+      75
+    ],
+    [
+      "clknet_leaf_13_clk_t69",
+      72
+    ],
+    [
+      "u_bound.u_cland_i_pvw__u_ctl_req_t/net487053",
+      67
+    ],
+    [
+      "clknet_leaf_12_clk_t69",
+      61
+    ],
+    [
+      "clknet_leaf_14_clk_t69",
+      60
+    ],
+    [
+      "u_bound.u_bout_o_vport_WS_3_out_v_hi_p/net453063",
+      58
+    ],
+    [
+      "u_bound.u_ist_o_pvw__u_TNQN_N_rN_b_2/net459087",
+      56
+    ],
+    [
+      "u_bound.u_bout_o_vport_WS_3_out_v_hi_p/net453068",
+      54
+    ],
+    [
+      "u_bound.u_bout_o_vport_WS_3_out_v_hi_p/net453058",
+      54
+    ],
+    [
+      "u_bound.u_fl_pd3_ram_pdram_3_79_sg2/net459683",
+      52
+    ],
+    [
+      "clknet_leaf_8_clk_t69",
+      50
+    ],
+    [
+      "u_bound.u_cland_i_pvw__u_ctl_req_t/_0477_",
+      49
+    ],
+    [
+      "u_bound.u_fl_pd3_ram_pdram_3_2_sg2/net466426",
+      49
+    ],
+    [
+      "u_bound.u_cland_i_pvw__u_ctl_req_t/_0428_",
+      47
+    ]
+  ],
+  "m2_clusters": [
+    [
+      [
+        700,
+        750
+      ],
+      5491,
+      [
+        [
+          "('unnamed mapped net',)",
+          1312
+        ],
+        [
+          "('other', 'unnamed mapped net')",
+          1016
+        ],
+        [
+          "('face bus', 'unnamed mapped net')",
+          725
+        ],
+        [
+          "('pad RAM', 'unnamed mapped net')",
+          571
+        ]
+      ]
+    ],
+    [
+      [
+        350,
+        1450
+      ],
+      4521,
+      [
+        [
+          "('request ring',)",
+          2958
+        ],
+        [
+          "('other', 'request ring')",
+          968
+        ],
+        [
+          "('request ring', 'unnamed mapped net')",
+          243
+        ],
+        [
+          "('other',)",
+          136
+        ]
+      ]
+    ],
+    [
+      [
+        300,
+        1450
+      ],
+      2899,
+      [
+        [
+          "('request ring',)",
+          1981
+        ],
+        [
+          "('other', 'request ring')",
+          486
+        ],
+        [
+          "('request ring', 'unnamed mapped net')",
+          224
+        ],
+        [
+          "('other', 'unnamed mapped net')",
+          47
+        ]
+      ]
+    ],
+    [
+      [
+        850,
+        750
+      ],
+      2729,
+      [
+        [
+          "('pad RAM', 'unnamed mapped net')",
+          424
+        ],
+        [
+          "('other', 'unnamed mapped net')",
+          414
+        ],
+        [
+          "('unnamed mapped net',)",
+          371
+        ],
+        [
+          "('other', 'pad RAM')",
+          267
+        ]
+      ]
+    ],
+    [
+      [
+        650,
+        750
+      ],
+      2233,
+      [
+        [
+          "('unnamed mapped net',)",
+          485
+        ],
+        [
+          "('pad RAM', 'unnamed mapped net')",
+          462
+        ],
+        [
+          "('face bus', 'unnamed mapped net')",
+          399
+        ],
+        [
+          "('face bus',)",
+          186
+        ]
+      ]
+    ],
+    [
+      [
+        800,
+        750
+      ],
+      2105,
+      [
+        [
+          "('pad RAM', 'unnamed mapped net')",
+          300
+        ],
+        [
+          "('face bus', 'unnamed mapped net')",
+          264
+        ],
+        [
+          "('other', 'unnamed mapped net')",
+          225
+        ],
+        [
+          "('face bus', 'pad RAM')",
+          223
+        ]
+      ]
+    ],
+    [
+      [
+        650,
+        0
+      ],
+      1349,
+      [
+        [
+          "('face bus',)",
+          1286
+        ],
+        [
+          "('clock', 'face bus')",
+          52
+        ],
+        [
+          "('clock', 'other landing')",
+          5
+        ],
+        [
+          "('face bus', 'other landing')",
+          3
+        ]
+      ]
+    ],
+    [
+      [
+        1000,
+        0
+      ],
+      1062,
+      [
+        [
+          "('face bus',)",
+          718
+        ],
+        [
+          "('face bus', 'unnamed mapped net')",
+          205
+        ],
+        [
+          "('clock', 'face bus')",
+          86
+        ],
+        [
+          "('unnamed mapped net',)",
+          38
+        ]
+      ]
+    ],
+    [
+      [
+        800,
+        0
+      ],
+      934,
+      [
+        [
+          "('face bus',)",
+          915
+        ],
+        [
+          "('clock', 'face bus')",
+          19
+        ]
+      ]
+    ],
+    [
+      [
+        750,
+        750
+      ],
+      923,
+      [
+        [
+          "('pad RAM', 'unnamed mapped net')",
+          148
+        ],
+        [
+          "('unnamed mapped net',)",
+          135
+        ],
+        [
+          "('face bus', 'pad RAM')",
+          125
+        ],
+        [
+          "('other', 'unnamed mapped net')",
+          97
+        ]
+      ]
+    ],
+    [
+      [
+        700,
+        0
+      ],
+      504,
+      [
+        [
+          "('face bus',)",
+          504
+        ]
+      ]
+    ],
+    [
+      [
+        950,
+        0
+      ],
+      371,
+      [
+        [
+          "('face bus',)",
+          300
+        ],
+        [
+          "('clock', 'face bus')",
+          41
+        ],
+        [
+          "('face bus', 'unnamed mapped net')",
+          18
+        ],
+        [
+          "('unnamed mapped net',)",
+          7
+        ]
+      ]
+    ]
+  ]
+}

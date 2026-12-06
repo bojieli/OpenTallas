@@ -1,0 +1,100 @@
+{
+ "schema": "opentallas.abstract_exact.v4",
+ "base": "../full/macros/ot_qwen_tp8_pv_join_t.lef",
+ "base_sha256": "dd2dfba96f1989dd9381274a92e885b312b490fa7c5d7586d8796f49d0dd34a0",
+ "detail": "base-detail.lef",
+ "detail_sha256": "cb984387c514165cc3da80893bb189e4ba0d46f49504b8db91a368bf9c229501",
+ "layers": [
+  "M5"
+ ],
+ "blanket": {},
+ "stale": {},
+ "obs_before": {
+  "M4": [
+   100.0,
+   1
+  ],
+  "M5": [
+   100.0,
+   1
+  ],
+  "M6": [
+   0.0,
+   0
+  ],
+  "M7": [
+   0.0,
+   0
+  ]
+ },
+ "splice": {
+  "rects": {
+   "M5": 16188
+  },
+  "pin_clear": null,
+  "pg_pin_layers": {
+   "VSS": [
+    "M5"
+   ],
+   "VDD": [
+    "M5"
+   ]
+  },
+  "problems": []
+ },
+ "pin_stack_rects": 2012,
+ "pin_wire_merge": {
+  "merged_rects": 2012,
+  "pins": 1885,
+  "skipped_long": 0
+ },
+ "pin_metal_to_obs": {},
+ "regrow": {
+  "M5": {
+   "grow_um": 0.048,
+   "exact_rects": 14176,
+   "rects": 39231,
+   "exact_area_pct": 14.03,
+   "blocked_pct": 44.46,
+   "slivers_found": 561,
+   "regrown": 527,
+   "dropped": 34
+  }
+ },
+ "real_metal_exposed_um2": {},
+ "pin_rects_added": 5909,
+ "view_eol_lint": {
+  "verdict": "OK",
+  "before": {},
+  "after": {},
+  "moved": 0,
+  "changed": false
+ },
+ "check_ok": true,
+ "obs_after": {
+  "M4": [
+   100.0,
+   1
+  ],
+  "M5": [
+   44.46,
+   39231
+  ],
+  "M6": [
+   0.0,
+   0
+  ],
+  "M7": [
+   0.0,
+   0
+  ]
+ },
+ "lef_bytes_before": 669933,
+ "lef_bytes_after": 2552463,
+ "obs_rects_before": 4704,
+ "obs_rects_after": 47958,
+ "pins_without_access": [],
+ "pin_eol": {},
+ "out_sha256": "22a1da211a7d9dadd58ee989f618a5624b6830717b2798179e392bd9d0dfe503",
+ "verdict": "OK"
+}

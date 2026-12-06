@@ -1,0 +1,24 @@
+{
+ "verdict": "PASS",
+ "top": "kv3_pv_v7_part",
+ "straps": [
+  "strap_ca_efall",
+  "strap_ca_k_i_astk_W__u_strip_g_er_chain_u_er_g_owner_N__u_owner_response_data",
+  "strap_ca_k_i_kvs_ctl_dcfg__age_vport__N_N",
+  "strap_ca_k_i_pvw__u_TNQN_N_rN_b",
+  "strap_ca_k_i_pvw__u_ctl_cmd",
+  "strap_ca_k_i_pvw__u_ctl_req_t",
+  "strap_ca_k_i_pvw__u_ctl_req_valid",
+  "strap_ca_k_i_slg_E_N_rsp_d1",
+  "strap_ca_k_i_slg_W_N_rsp",
+  "strap_ca_k_i_slg_W_N_rsp_d1",
+  "strap_ca_pad"
+ ],
+ "bad_straps": [],
+ "plan_bits": 15862,
+ "netlist_bits": 15862,
+ "missing": 0,
+ "extra": 0,
+ "missing_examples": [],
+ "extra_examples": []
+}

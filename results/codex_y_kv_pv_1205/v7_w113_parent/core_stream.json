@@ -1,0 +1,11 @@
+{
+ "master": "kv_cland_w113_ns_541f9_f17280",
+ "empty_cells": [],
+ "dbu": 0.00025,
+ "pin_shapes_to_drawing": 269,
+ "db": "/dev/shm/CODEX-Y/ring-child-hub/explicit/run/results/asap7/kq_kv_cland_w113_ns_541f9_f17280_synth0/base/6_final.odb",
+ "gds": "/dev/shm/CODEX-Y/ring-parent/coreviews/kv_cland_w113_ns_541f9_f17280__271d1f2b96ff.gds",
+ "db_sha256": "3a70ae3412bb4598c56e9ac3d64dc374ae518066b4f7255c9b1980771b134090",
+ "view_lef": "/dev/shm/CODEX-Y/ring-child-hub/explicit-view/kv_cland_w113_ns_541f9_f17280/kv_cland_w113_ns_541f9_f17280.lef",
+ "view_lef_sha256": "271d1f2b96ff879421c6bcc746b02e4fae1552fbc307dd3a4d21aae74733c8d4"
+}

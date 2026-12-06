@@ -1,0 +1,142 @@
+{
+  "scope": "v7 W113 hard child only at 833 ps; target parent is not yet routed",
+  "period_ps": 833,
+  "path": "intel2:/dev/shm/CODEX-Y/ring-child-hub/explicit",
+  "export": "intel2:/dev/shm/CODEX-Y/ring-child-hub/explicit-view/kv_cland_w113_ns_541f9_f17280",
+  "route": {
+    "scope": "113-bit hard child only",
+    "router_drc": 0,
+    "fresh_6_final_drc": 9,
+    "design_is_routed": true
+  },
+  "route_sha256": "3a70ae3412bb4598c56e9ac3d64dc374ae518066b4f7255c9b1980771b134090",
+  "canonical_signoff": {
+    "tt": {
+      "std_wns_max": 94.3,
+      "std_wns_min": 23.79,
+      "sdc_wns_max": 94.3,
+      "sdc_wns_min": 17.8,
+      "insertion_pinflops": {
+        "n": 203,
+        "min": 252.57,
+        "mean": 255.99,
+        "max": 259.14,
+        "spread": 6.57
+      }
+    },
+    "ff": {
+      "std_wns_max": 189.59,
+      "std_wns_min": 0.68,
+      "sdc_wns_max": 189.59,
+      "sdc_wns_min": 18.93,
+      "insertion_pinflops": {
+        "n": 203,
+        "min": 190.06,
+        "mean": 193.66,
+        "max": 196.86,
+        "spread": 6.8
+      }
+    }
+  },
+  "verdict": "SIGNED",
+  "standalone_kit_corners": {
+    "tt": {
+      "corner": "TT",
+      "setup_wns_ps": 93.41,
+      "setup_tns_ps": 0.0,
+      "setup_viol": 0,
+      "hold_wns_ps": 17.53,
+      "hold_tns_ps": 0.0,
+      "hold_viol": 0,
+      "ck_sinks": 751,
+      "ck_min_ps": 75.4,
+      "ck_max_ps": 259.1,
+      "ck_spread_ps": 183.8,
+      "fwd_clocks": {
+        "fclk": {
+          "ck_sinks": 495,
+          "ck_min_ps": 75.4,
+          "ck_max_ps": 99.7
+        }
+      }
+    },
+    "ff": {
+      "corner": "FF",
+      "setup_wns_ps": 188.6,
+      "setup_tns_ps": 0.0,
+      "setup_viol": 0,
+      "hold_wns_ps": 16.03,
+      "hold_tns_ps": 0.0,
+      "hold_viol": 0,
+      "ck_sinks": 751,
+      "ck_min_ps": 58.6,
+      "ck_max_ps": 196.9,
+      "ck_spread_ps": 138.3,
+      "fwd_clocks": {
+        "fclk": {
+          "ck_sinks": 495,
+          "ck_min_ps": 58.6,
+          "ck_max_ps": 77.8
+        }
+      }
+    }
+  },
+  "beol_all_leaf_shapes": {
+    "scope": "full leaf GDS, pinned BEOL deck, no hard child or empty cell",
+    "markers": 56,
+    "categories": {
+      "'M4.S.3'": 2,
+      "'M4.S.5'": 52,
+      "'V4.M5.AUX.2'": 2
+    }
+  },
+  "method": "139 HB4 buffers at 115 top-level output endpoints and 24 sequential D endpoints based on the union of failing raw-FF and nominal-cap FF baseline paths. Constraints unchanged. Final nominal-cap STA and original kit STA are distinct measurements.",
+  "pins": 243,
+  "clock_contract": {
+    "schema": "opentallas.core_clock_contract.v1",
+    "view_lib_sha256": "58c314f0515bf892ebd7f45324cdb11d3d357a9a7e43a8fec57e58d455c957a3",
+    "signed": true,
+    "signoff_verdict": "SIGNED",
+    "signoff_source": "kv_cland_w113_ns_541f9_f17280/signoff.json sha256 9cfb4a00dcd879b671f5e764122aebfa355e24c808ac1f7d876155fc57efabac",
+    "definition": "Pin-to-flop clock arrival measured from the core's own clock port with source latency 0 on every clock (set_clock_latency -source 0), propagated clock, extracted SPEF of the signed routed 6_final.odb; the die tool adds the parent arrival at the pin (early core tap = parent arrival - this mean). Boundary-register census per clock port: clk = the signoff pin-register set (flops on the data/ctl input and output cones, == signoff.json corners.<c>.insertion_pinflops, verified n and mean equal); fclk = flops clocked by fclk in the cone of the forwarded ring inputs d / t_rst_n (signoff excludes the forwarded clock and its ring inputs from its own census). Same definition for both pins.",
+    "pins": {
+      "clk": {
+        "tt": {
+          "mean_ps": 255.9913,
+          "n": 203,
+          "min_ps": 252.57,
+          "max_ps": 259.14,
+          "basis": "pin_register_mean",
+          "source": "KV-PLAN-R2 11-20 STA on signed 6_final.odb+spef (signoff.json sha256 9cfb4a00dcd879b6), clock clk, corner tt"
+        },
+        "ff": {
+          "mean_ps": 193.6638,
+          "n": 203,
+          "min_ps": 190.06,
+          "max_ps": 196.86,
+          "basis": "pin_register_mean",
+          "source": "KV-PLAN-R2 11-20 STA on signed 6_final.odb+spef (signoff.json sha256 9cfb4a00dcd879b6), clock clk, corner ff"
+        }
+      },
+      "fclk": {
+        "tt": {
+          "mean_ps": 84.6358,
+          "n": 461,
+          "min_ps": 79.56,
+          "max_ps": 89.37,
+          "basis": "pin_register_mean",
+          "source": "KV-PLAN-R2 11-20 STA on signed 6_final.odb+spef (signoff.json sha256 9cfb4a00dcd879b6), clock fclk, corner tt"
+        },
+        "ff": {
+          "mean_ps": 65.5423,
+          "n": 461,
+          "min_ps": 60.19,
+          "max_ps": 70.46,
+          "basis": "pin_register_mean",
+          "source": "KV-PLAN-R2 11-20 STA on signed 6_final.odb+spef (signoff.json sha256 9cfb4a00dcd879b6), clock fclk, corner ff"
+        }
+      }
+    }
+  },
+  "parent_merged": "pending; no hard-child boundary window exists in the standalone leaf"
+}

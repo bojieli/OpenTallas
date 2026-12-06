@@ -1,0 +1,641 @@
+{
+  "scope": "archived v7 partial DRT iteration 5, capped per rule",
+  "m2_near_south_edge": 5383,
+  "family_pairs": [
+    [
+      [
+        "u_bound.u_ist_o_slg_E_N_rsp_d1_p_0/net[]"
+      ],
+      1288
+    ],
+    [
+      [
+        "u_bound.u_bout_o_vport_E_N_vo_d4/net[]",
+        "u_bound.u_ist_o_slg_E_N_rsp_d1_p_0/net[]"
+      ],
+      892
+    ],
+    [
+      [
+        "u_bound.u_bout_o_vport_E_N_vo_d4/net[]"
+      ],
+      339
+    ],
+    [
+      [
+        "u_bound.i_slg_E_N_rsp_d1_q[]",
+        "u_bound.u_bout_o_vport_E_N_vo_d4/net[]"
+      ],
+      226
+    ],
+    [
+      [
+        "u_bound.u_bin_i_slg_E_N_rsp_d1/net[]",
+        "u_bound.u_bout_o_vport_E_N_vo_d4/net[]"
+      ],
+      180
+    ],
+    [
+      [
+        "u_bound.i_slg_E_N_rsp_d1_q[]",
+        "u_bound.u_bin_i_slg_E_N_rsp_d1/net[]"
+      ],
+      133
+    ],
+    [
+      [
+        "u_bound.u_bin_i_slg_E_N_rsp_d1/net[]"
+      ],
+      115
+    ],
+    [
+      [
+        "u_bound.i_slg_E_N_rsp_d1_q[]",
+        "u_bound.u_ist_o_slg_E_N_rsp_d1_p_0/net[]"
+      ],
+      109
+    ],
+    [
+      [
+        "u_bound.i_slg_E_N_rsp_d1_q[]"
+      ],
+      98
+    ],
+    [
+      [
+        "net[]"
+      ],
+      58
+    ],
+    [
+      [
+        "net[]",
+        "u_bound.u_ist_o_slg_E_N_rsp_d1_p_0/net[]"
+      ],
+      49
+    ],
+    [
+      [
+        "u_bound.u_bin_i_slg_E_N_rsp_d1/net[]",
+        "u_bound.u_ist_o_slg_E_N_rsp_d1_p_0/net[]"
+      ],
+      47
+    ],
+    [
+      [
+        "net[]",
+        "u_bound.u_bout_o_vport_E_N_vo_d4/net[]"
+      ],
+      40
+    ],
+    [
+      [
+        "o_vport_E_N_vo_d4[]",
+        "u_bound.u_ist_o_slg_E_N_rsp_d1_p_0/net[]"
+      ],
+      34
+    ],
+    [
+      [
+        "u_bound.u_ist_o_slg_E_N_rsp_d1_p_0/net[]",
+        "u_bound.u_ist_o_vport_E_N_vqN_d1_0/net[]"
+      ],
+      30
+    ],
+    [
+      [
+        "net[]",
+        "o_vport_E_N_vo_d4[]"
+      ],
+      30
+    ]
+  ],
+  "families": [
+    {
+      "family": "u_bound.u_ist_o_slg_E_N_rsp_d1_p_0/net[]",
+      "n": 2804,
+      "unique_nets": 1068,
+      "examples": [
+        [
+          "u_bound.u_ist_o_slg_E_N_rsp_d1_p_0/net324703",
+          29
+        ],
+        [
+          "u_bound.u_ist_o_slg_E_N_rsp_d1_p_0/net256217",
+          24
+        ],
+        [
+          "u_bound.u_ist_o_slg_E_N_rsp_d1_p_0/net324572",
+          23
+        ],
+        [
+          "u_bound.u_ist_o_slg_E_N_rsp_d1_p_0/net324565",
+          23
+        ]
+      ],
+      "rules": {
+        "Metal Spacing": 717,
+        "Short": 288,
+        "Lef58EolKeepOut": 1120,
+        "Lef58SpacingEndOfLine": 679
+      }
+    },
+    {
+      "family": "u_bound.u_bout_o_vport_E_N_vo_d4/net[]",
+      "n": 2115,
+      "unique_nets": 694,
+      "examples": [
+        [
+          "u_bound.u_bout_o_vport_E_N_vo_d4/net451449",
+          23
+        ],
+        [
+          "u_bound.u_bout_o_vport_E_N_vo_d4/net449744",
+          22
+        ],
+        [
+          "u_bound.u_bout_o_vport_E_N_vo_d4/net447356",
+          21
+        ],
+        [
+          "u_bound.u_bout_o_vport_E_N_vo_d4/net449243",
+          21
+        ]
+      ],
+      "rules": {
+        "Metal Spacing": 468,
+        "Short": 550,
+        "Lef58EolKeepOut": 681,
+        "Lef58SpacingEndOfLine": 416
+      }
+    },
+    {
+      "family": "u_bound.i_slg_E_N_rsp_d1_q[]",
+      "n": 711,
+      "unique_nets": 316,
+      "examples": [
+        [
+          "u_bound.i_slg_E_N_rsp_d1_q\\[533\\]",
+          14
+        ],
+        [
+          "u_bound.i_slg_E_N_rsp_d1_q\\[667\\]",
+          11
+        ],
+        [
+          "u_bound.i_slg_E_N_rsp_d1_q\\[917\\]",
+          11
+        ],
+        [
+          "u_bound.i_slg_E_N_rsp_d1_q\\[45\\]",
+          10
+        ]
+      ],
+      "rules": {
+        "Metal Spacing": 59,
+        "Short": 370,
+        "Lef58EolKeepOut": 222,
+        "Lef58SpacingEndOfLine": 60
+      }
+    },
+    {
+      "family": "u_bound.u_bin_i_slg_E_N_rsp_d1/net[]",
+      "n": 689,
+      "unique_nets": 237,
+      "examples": [
+        [
+          "u_bound.u_bin_i_slg_E_N_rsp_d1/net445121",
+          18
+        ],
+        [
+          "u_bound.u_bin_i_slg_E_N_rsp_d1/net442330",
+          18
+        ],
+        [
+          "u_bound.u_bin_i_slg_E_N_rsp_d1/net442340",
+          17
+        ],
+        [
+          "u_bound.u_bin_i_slg_E_N_rsp_d1/net442381",
+          15
+        ]
+      ],
+      "rules": {
+        "Metal Spacing": 50,
+        "Short": 391,
+        "Lef58EolKeepOut": 195,
+        "Lef58SpacingEndOfLine": 53
+      }
+    },
+    {
+      "family": "net[]",
+      "n": 297,
+      "unique_nets": 188,
+      "examples": [
+        [
+          "net13548",
+          5
+        ],
+        [
+          "net14244",
+          4
+        ],
+        [
+          "net13393",
+          4
+        ],
+        [
+          "net13473",
+          4
+        ]
+      ],
+      "rules": {
+        "Metal Spacing": 142,
+        "Short": 2,
+        "Lef58SpacingEndOfLine": 153
+      }
+    },
+    {
+      "family": "o_vport_E_N_vo_d4[]",
+      "n": 158,
+      "unique_nets": 98,
+      "examples": [
+        [
+          "o_vport_E_N_vo_d4[277]",
+          4
+        ],
+        [
+          "o_vport_E_N_vo_d4[498]",
+          4
+        ],
+        [
+          "o_vport_E_N_vo_d4[432]",
+          4
+        ],
+        [
+          "o_vport_E_N_vo_d4[1]",
+          3
+        ]
+      ],
+      "rules": {
+        "Metal Spacing": 82,
+        "Lef58SpacingEndOfLine": 76
+      }
+    },
+    {
+      "family": "u_bound.i_vport_W_N_vo_p_q[]",
+      "n": 53,
+      "unique_nets": 10,
+      "examples": [
+        [
+          "u_bound.i_vport_W_N_vo_p_q\\[14\\]",
+          10
+        ],
+        [
+          "u_bound.i_vport_W_N_vo_p_q\\[16\\]",
+          6
+        ],
+        [
+          "u_bound.i_vport_W_N_vo_p_q\\[8\\]",
+          5
+        ],
+        [
+          "u_bound.i_vport_W_N_vo_p_q\\[21\\]",
+          5
+        ]
+      ],
+      "rules": {
+        "Metal Spacing": 9,
+        "Lef58EolKeepOut": 36,
+        "Lef58SpacingEndOfLine": 8
+      }
+    },
+    {
+      "family": "u_bound.u_ist_o_vport_E_N_vqN_d1_0/net[]",
+      "n": 43,
+      "unique_nets": 10,
+      "examples": [
+        [
+          "u_bound.u_ist_o_vport_E_N_vqN_d1_0/net476235",
+          9
+        ],
+        [
+          "u_bound.u_ist_o_vport_E_N_vqN_d1_0/net472384",
+          5
+        ],
+        [
+          "u_bound.u_ist_o_vport_E_N_vqN_d1_0/net472392",
+          5
+        ],
+        [
+          "u_bound.u_ist_o_vport_E_N_vqN_d1_0/net476237",
+          5
+        ]
+      ],
+      "rules": {
+        "Metal Spacing": 8,
+        "Short": 4,
+        "Lef58EolKeepOut": 24,
+        "Lef58SpacingEndOfLine": 7
+      }
+    },
+    {
+      "family": "u_bound.u_bin_i_vport_E_N_vo_d1_p_2/net[]",
+      "n": 31,
+      "unique_nets": 13,
+      "examples": [
+        [
+          "u_bound.u_bin_i_vport_E_N_vo_d1_p_2/net344205",
+          5
+        ],
+        [
+          "u_bound.u_bin_i_vport_E_N_vo_d1_p_2/net296484",
+          4
+        ],
+        [
+          "u_bound.u_bin_i_vport_E_N_vo_d1_p_2/net296478",
+          3
+        ],
+        [
+          "u_bound.u_bin_i_vport_E_N_vo_d1_p_2/net344183",
+          2
+        ]
+      ],
+      "rules": {
+        "Metal Spacing": 15,
+        "Lef58SpacingEndOfLine": 16
+      }
+    },
+    {
+      "family": "u_bound.o_slg_E_N_rsp_d1_p_is0_q[]",
+      "n": 30,
+      "unique_nets": 18,
+      "examples": [
+        [
+          "u_bound.o_slg_E_N_rsp_d1_p_is0_q\\[8\\]",
+          3
+        ],
+        [
+          "u_bound.o_slg_E_N_rsp_d1_p_is0_q\\[6\\]",
+          2
+        ],
+        [
+          "u_bound.o_slg_E_N_rsp_d1_p_is0_q\\[206\\]",
+          2
+        ],
+        [
+          "u_bound.o_slg_E_N_rsp_d1_p_is0_q\\[374\\]",
+          2
+        ]
+      ],
+      "rules": {
+        "Metal Spacing": 12,
+        "Lef58SpacingEndOfLine": 18
+      }
+    },
+    {
+      "family": "clknet_leaf_1_clk_t4",
+      "n": 23,
+      "unique_nets": 1,
+      "examples": [
+        [
+          "clknet_leaf_1_clk_t4",
+          23
+        ]
+      ],
+      "rules": {
+        "Metal Spacing": 2,
+        "Short": 9,
+        "Lef58EolKeepOut": 9,
+        "Lef58SpacingEndOfLine": 3
+      }
+    },
+    {
+      "family": "clknet_leaf_4_clk_t4",
+      "n": 19,
+      "unique_nets": 1,
+      "examples": [
+        [
+          "clknet_leaf_4_clk_t4",
+          19
+        ]
+      ],
+      "rules": {
+        "Metal Spacing": 2,
+        "Lef58EolKeepOut": 15,
+        "Lef58SpacingEndOfLine": 2
+      }
+    },
+    {
+      "family": "u_bound.u_bin_i_vport_W_N_vo_p/net[]",
+      "n": 15,
+      "unique_nets": 2,
+      "examples": [
+        [
+          "u_bound.u_bin_i_vport_W_N_vo_p/net463007",
+          10
+        ],
+        [
+          "u_bound.u_bin_i_vport_W_N_vo_p/net343981",
+          5
+        ]
+      ],
+      "rules": {
+        "Metal Spacing": 3,
+        "Lef58EolKeepOut": 9,
+        "Lef58SpacingEndOfLine": 3
+      }
+    },
+    {
+      "family": "u_bound.u_cland_collect_rst_cx_0/net[]",
+      "n": 13,
+      "unique_nets": 1,
+      "examples": [
+        [
+          "u_bound.u_cland_collect_rst_cx_0/net328516",
+          13
+        ]
+      ],
+      "rules": {
+        "Metal Spacing": 2,
+        "Short": 4,
+        "Lef58EolKeepOut": 6,
+        "Lef58SpacingEndOfLine": 1
+      }
+    },
+    {
+      "family": "clknet_leaf_3_clk_t4",
+      "n": 12,
+      "unique_nets": 1,
+      "examples": [
+        [
+          "clknet_leaf_3_clk_t4",
+          12
+        ]
+      ],
+      "rules": {
+        "Metal Spacing": 1,
+        "Short": 7,
+        "Lef58EolKeepOut": 3,
+        "Lef58SpacingEndOfLine": 1
+      }
+    },
+    {
+      "family": "clknet_leaf_3_clk_t7",
+      "n": 12,
+      "unique_nets": 1,
+      "examples": [
+        [
+          "clknet_leaf_3_clk_t7",
+          12
+        ]
+      ],
+      "rules": {
+        "Metal Spacing": 6,
+        "Lef58SpacingEndOfLine": 6
+      }
+    }
+  ],
+  "bins": [
+    [
+      [
+        675,
+        8
+      ],
+      356
+    ],
+    [
+      [
+        650,
+        6
+      ],
+      269
+    ],
+    [
+      [
+        650,
+        8
+      ],
+      255
+    ],
+    [
+      [
+        800,
+        8
+      ],
+      219
+    ],
+    [
+      [
+        700,
+        8
+      ],
+      206
+    ],
+    [
+      [
+        800,
+        10
+      ],
+      200
+    ],
+    [
+      [
+        825,
+        8
+      ],
+      176
+    ],
+    [
+      [
+        1025,
+        12
+      ],
+      171
+    ],
+    [
+      [
+        675,
+        6
+      ],
+      170
+    ],
+    [
+      [
+        1000,
+        10
+      ],
+      155
+    ],
+    [
+      [
+        675,
+        10
+      ],
+      145
+    ],
+    [
+      [
+        1025,
+        10
+      ],
+      144
+    ],
+    [
+      [
+        825,
+        10
+      ],
+      133
+    ],
+    [
+      [
+        1000,
+        8
+      ],
+      129
+    ],
+    [
+      [
+        1000,
+        12
+      ],
+      129
+    ],
+    [
+      [
+        700,
+        6
+      ],
+      126
+    ],
+    [
+      [
+        750,
+        6
+      ],
+      115
+    ],
+    [
+      [
+        650,
+        10
+      ],
+      106
+    ],
+    [
+      [
+        900,
+        10
+      ],
+      98
+    ],
+    [
+      [
+        950,
+        8
+      ],
+      93
+    ]
+  ]
+}

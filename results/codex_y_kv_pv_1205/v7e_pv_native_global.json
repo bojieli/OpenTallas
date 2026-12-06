@@ -1,0 +1,38 @@
+{
+  "row": "kv3_pv_v7e",
+  "period_ps": 833,
+  "scope": "native clock and signal global route, before post-route repair and detailed routing",
+  "changed": "eight kv3_pv_pair instances use core-layout-derived M4/M5 obstructions",
+  "baseline": {
+    "signal_resource": 156772752,
+    "signal_demand": 34443854,
+    "signal_3d_overflow": 163245,
+    "clock_nets": 8410,
+    "signal_nets": 365071,
+    "clock_length_um": 367406,
+    "signal_length_um": 20590229,
+    "signal_iter10": {
+      "total_2d_overflow": 159968,
+      "horizontal": 74390,
+      "vertical": 85578,
+      "max": 12,
+      "edges": 74919
+    }
+  },
+  "opened": {
+    "signal_resource": 167703284,
+    "signal_demand": 34464670,
+    "signal_3d_overflow": 79160,
+    "clock_nets": 8410,
+    "signal_nets": 365071,
+    "clock_length_um": 367416,
+    "signal_length_um": 20616535,
+    "signal_iter10": {
+      "total_2d_overflow": 78009,
+      "horizontal": 40547,
+      "vertical": 37462,
+      "max": 11,
+      "edges": 41498
+    }
+  }
+}

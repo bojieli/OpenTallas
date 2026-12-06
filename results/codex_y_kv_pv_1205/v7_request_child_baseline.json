@@ -1,0 +1,193 @@
+{
+  "scope": "113-bit request-ring child only; full-row milestone is pending",
+  "row": "kv3_pv_v7",
+  "period_ps": 833,
+  "kit_path": "intel2:/dev/shm/CODEX-Y/ring-child-hub/clean",
+  "router": {
+    "scope": "113-bit hard child only",
+    "router_drc": 0,
+    "fresh_6_final_drc": 8,
+    "design_is_routed": true
+  },
+  "drt_iters": {
+    "0": 590,
+    "1": 43,
+    "2": 10,
+    "3": 0
+  },
+  "corners": {
+    "tt": {
+      "corner": "TT",
+      "setup_wns_ps": 93.03,
+      "setup_tns_ps": 0.0,
+      "setup_viol": 0,
+      "hold_wns_ps": -21.64,
+      "hold_tns_ps": -157.97,
+      "hold_viol": 10,
+      "ck_sinks": 751,
+      "ck_min_ps": 75.1,
+      "ck_max_ps": 258.0,
+      "ck_spread_ps": 182.9,
+      "fwd_clocks": {
+        "fclk": {
+          "ck_sinks": 495,
+          "ck_min_ps": 75.1,
+          "ck_max_ps": 99.3
+        }
+      }
+    },
+    "ff": {
+      "corner": "FF",
+      "setup_wns_ps": 188.33,
+      "setup_tns_ps": 0.0,
+      "setup_viol": 0,
+      "hold_wns_ps": -22.71,
+      "hold_tns_ps": -2170.87,
+      "hold_viol": 115,
+      "ck_sinks": 751,
+      "ck_min_ps": 58.3,
+      "ck_max_ps": 196.0,
+      "ck_spread_ps": 137.7,
+      "fwd_clocks": {
+        "fclk": {
+          "ck_sinks": 495,
+          "ck_min_ps": 58.3,
+          "ck_max_ps": 77.4
+        }
+      }
+    }
+  },
+  "leaf_diagnostic": {
+    "scope": "full leaf GDS, pinned BEOL deck, no hard child or empty cell",
+    "markers": 50,
+    "categories": {
+      "'M4.S.5'": 48,
+      "'V4.M5.AUX.2'": 2
+    }
+  },
+  "leaf_note": "Whole-child BEOL deck; the stock macro-window checker returned ERROR because this leaf has no hard-core windows. No merged parent verdict.",
+  "pin_audit": {
+    "verdict": "PASS",
+    "pins": 243,
+    "ok": 243,
+    "missing_n": 0,
+    "wrong_layer_n": 0,
+    "wrong_place_n": 0,
+    "extra_n": 0
+  },
+  "pins": 243,
+  "parent_static_placement": [
+    {
+      "origin_um": [
+        319.68,
+        1486.08
+      ],
+      "actual_box_um": [
+        319.692,
+        1486.0919999999999,
+        378.444,
+        1503.3719999999998
+      ],
+      "obstacle_overlap": [],
+      "new_landing_overlaps": [],
+      "ft_bit_site_overlaps": {},
+      "existing_clock_taps_inside": [],
+      "explicit_relay_points_inside": 0,
+      "bind_receipt": [
+        {
+          "inst": "cl_i_pvw__u_ctl_req_t",
+          "physical_inst": "u_bound.u_cland_i_pvw__u_ctl_req_t",
+          "master": "kv_cland_w113_ns_541f9_f17280",
+          "base": "ot_dp_clk_landing_cas",
+          "params": {
+            "W": 113,
+            "DEPTH": 4,
+            "CONTROL_STATUS_COPY": 1,
+            "STATUS_REG": 1,
+            "GUARD_REG": 1,
+            "WFALL": 1,
+            "WREG": 1,
+            "DSREP": 8,
+            "RSTREP": 5,
+            "NARROW": 1
+          },
+          "cycles_changed": 0
+        }
+      ]
+    },
+    {
+      "origin_um": [
+        324.0,
+        1486.08
+      ],
+      "actual_box_um": [
+        324.012,
+        1486.0919999999999,
+        382.764,
+        1503.3719999999998
+      ],
+      "obstacle_overlap": [],
+      "new_landing_overlaps": [],
+      "ft_bit_site_overlaps": {},
+      "existing_clock_taps_inside": [],
+      "explicit_relay_points_inside": 0,
+      "bind_receipt": [
+        {
+          "inst": "cl_i_pvw__u_ctl_req_t",
+          "physical_inst": "u_bound.u_cland_i_pvw__u_ctl_req_t",
+          "master": "kv_cland_w113_ns_541f9_f17280",
+          "base": "ot_dp_clk_landing_cas",
+          "params": {
+            "W": 113,
+            "DEPTH": 4,
+            "CONTROL_STATUS_COPY": 1,
+            "STATUS_REG": 1,
+            "GUARD_REG": 1,
+            "WFALL": 1,
+            "WREG": 1,
+            "DSREP": 8,
+            "RSTREP": 5,
+            "NARROW": 1
+          },
+          "cycles_changed": 0
+        }
+      ]
+    }
+  ],
+  "input_sha256": {
+    "kv_cland_w113_ns_541f9_f17280.sv": "26c1d377ad4e31c3502b4f04a2663573c3db7bcfe19e9ab4e43b7775f4b63e78",
+    "ot_dp_clk_landing.sv": "80f7e8c310b37cc8f1a70355d6be61b8e92399c29c7b633d3560837b709e750a",
+    "ot_dp_clk_landing_ca.sv": "2f75730508191a85c0de84d95b2fed7e5baed480a949acafbc866eecef4571e5",
+    "ot_meso_fifo.sv": "9f95f9f485ee832f36f2c51b643bed86a575682c4b03d43e1d249d085c0099d4"
+  },
+  "signoff_status": "Extracted FF hold fails. Stock repair excluded all 115 output endpoints; independent nonport repair started with original TT/FF SDC.",
+  "canonical_signoff": {
+    "profile": "minimal",
+    "legacy_verdict": "LOCAL_PASS_NEEDS_PARENT",
+    "verdict": "SIGNED",
+    "meets_owner_ff_hold": false,
+    "clock_pin_cap": "nominal-r708",
+    "corners": {
+      "tt": {
+        "std_wns_max": 93.97,
+        "std_wns_min": -16.18,
+        "sdc_wns_max": 93.97,
+        "sdc_wns_min": -21.29
+      },
+      "ff": {
+        "std_wns_max": 189.32,
+        "std_wns_min": -29.34,
+        "sdc_wns_max": 189.32,
+        "sdc_wns_min": -16.19
+      }
+    },
+    "ff_violating_startpoints": {
+      "rst_xn[0]": 8,
+      "rst_n": 10,
+      "rst_xn[2]": 5,
+      "rst_xn[4]": 1
+    },
+    "ff_violating_endpoints": 24
+  },
+  "next_run": "All-path physical hold repair at 40 ps in addition to the output-inclusive arm. Canonical signoff also found 24 reset-input-to-register violations."
+}

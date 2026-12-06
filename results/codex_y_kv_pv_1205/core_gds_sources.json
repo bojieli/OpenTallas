@@ -1,0 +1,82 @@
+{
+  "source": "signed-export-1114 archive, INDEX.tsv + COMPRESS-1129.tsv",
+  "built_on": "epyc7:/dev/shm/CODEX-Y/coreviews",
+  "image": "openroad/orfs:asap7lock-ot6",
+  "expected_empty_policy": "ROM empty allowed; nested SRAM reported separately",
+  "cores": {
+    "kv3_pv_pair": {
+      "odb_sha256": "5361273f29fd1f66161b85d9237553dfa9053d12492cb807d2771d5f98cb29c2",
+      "def_sha256": "789231a52396854123ad47f5b1750db23704025b01fe54065ed7c57ef4020ec5",
+      "def_zst_sha256": "c628f6ced91b81bb5898079643b484e873ad610686d4f1153bfe0530e451d066",
+      "record": "f5bfe35ecda046695336a41f6c0964a5b0a0b04d7a6c9f84340551beb2637a98",
+      "view_sha256": "25ada09fdd3be06646804a725d7d828bf962fdc92e2f6c5458c1f2f1d7c2fa39",
+      "nested_empty": [
+        "ot_sram_1r1w_32x128_m1"
+      ],
+      "gds_bytes": 192534912
+    },
+    "ot_qwen_tp8_pv_join_t": {
+      "odb_sha256": "ceda73b2ce306242fb26a3f230863561f0a4680677e905a911b1fcb1960be3d7",
+      "def_sha256": "0d7346fc179b43dd1fe0be3b1eff568081ca63af3855e789954be54db5f3ee8e",
+      "def_zst_sha256": "b2a1daf39bb0bca6aceb46d8f212fc35e5acb5541be5360087de2a8a0031515f",
+      "record": "ce849299a035d91f3691c6372d0e4cb7828bd1b093ff005c9ab31bf16fe74249",
+      "view_sha256": "dd2dfba96f1989dd9381274a92e885b312b490fa7c5d7586d8796f49d0dd34a0",
+      "nested_empty": [],
+      "gds_bytes": 103767368
+    },
+    "kv_cland_w1057_ns_94a44": {
+      "odb_sha256": "64dfd0abb53eeaafcd0b05ca642a0e8e1b27d50472e24d03a785858f1ccd20f8",
+      "def_sha256": "149c379bd1c7f08f4f692b24a4f91d1621a3bbed689d5a4be23c0455e988ef12",
+      "def_zst_sha256": "bf6b328b5899efa76782afec6d852a712c1059945cf02d90a1e3b72f7668c026",
+      "record": "",
+      "view_sha256": "8db779b5687c41a3c2bb8fafce82883787706e46df85657da45647e3230445c3",
+      "nested_empty": [],
+      "gds_bytes": 34045192
+    },
+    "kv_cland_w257_ew_69586": {
+      "odb_sha256": "e75a0aaa0397bafef5c47e7a059987e4541d6eda9a0220345f31cce11be3b0a9",
+      "def_sha256": "62847b72b37bbb17a49e76838c5dac6261cfde9fb98bc3b0a26e6efce8476a31",
+      "def_zst_sha256": "b16524ad721389c3061ce592919c196f1b211a45420aa1b9a1dca2195074091e",
+      "record": "",
+      "view_sha256": "77d47ce3a7c2b7debbf147e1d0216ee41ae7de133d1b1f53551f8997400b503a",
+      "nested_empty": [],
+      "gds_bytes": 9070120
+    },
+    "kv_cland_w259_ns_fce84": {
+      "odb_sha256": "68409aeac6759653db8193414be810497317fdb119f13e9f3e14eec8aafcb228",
+      "def_sha256": "ce321b2224f52a42321f82d924d401d7fbee461db37d4e79cf9ac6eb944628e0",
+      "def_zst_sha256": "01fb4cbcfc5e518f25065883685b525392bba7ccceb84a3665d54d629fbc3c27",
+      "record": "",
+      "view_sha256": "4b25c2cf530025eeb67f8b38ad0ac76902880371f66ed19ecc8be8a06b212187",
+      "nested_empty": [],
+      "gds_bytes": 9089714
+    },
+    "kv_cland_w1057_ew_94a44": {
+      "def_sha256": "06151d4a0b481cb62149181b835f5e658e44e189b0186c7c74d830b6127fac07",
+      "def_zst_sha256": "31221d5945593fc806eaf5bedaa7683ec49c16e5cca0bb3d8ea77fa87390c5a1",
+      "odb_sha256": "36a489784a6bbe54db1177ed72a7c642c015425fc25392a45e4362b7150edbe1",
+      "record": "b67d881fe71b3626e639adbc37aec06fd301a098b8ff342781bd7d497e9dd8a6",
+      "view_sha256": "b75795be78d69f83616d1832c0bd4970d80cef1e1afc07920d4c86089463f1bd",
+      "nested_empty": [],
+      "gds_bytes": 36931482
+    },
+    "kv_cland_w257_ns_69586": {
+      "def_sha256": "329bed0014d3776dedfd93d0233f4cf4fd3ec91bd5da3d8547306dbf6860abd4",
+      "def_zst_sha256": "f09d65003c0025012edde24606901da7a8a37b88607f7d50445f431e76108bee",
+      "odb_sha256": "36be50babf7a8708adcb621b3784b40663d5b233d4dddc5c6082f178ac693f4f",
+      "record": "",
+      "view_sha256": "0ba70d218a284c1f503199f67afdae249b825df50f18ccc0336e299050e398b1",
+      "nested_empty": [],
+      "gds_bytes": 8999426
+    },
+    "kv_cland_w523_ns_23deb": {
+      "odb_sha256": "e4c20515d46adfbe42ac7a9a9f148ae3a1bacf1a294738a321b234f209b2c6d0",
+      "def_sha256": "7a55a00f4953c8f9a4befc70328612827c34de91550bc8cc83645acd62b38477",
+      "def_zst_sha256": "19067a771a09b810111d6aab53fbfcf2f5a0500b9665608a177a8aa717240599",
+      "record": "",
+      "view_sha256": "67382870d370acff883c181eb43846dbd0dc7dfc88152fb7f938be085d481dd8",
+      "nested_empty": [],
+      "gds_bytes": 17376950
+    }
+  }
+}

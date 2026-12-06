@@ -1,0 +1,111 @@
+{
+ "kit": {
+  "schema": "opentallas.qc.core_freeze.v1",
+  "kit": "kv_cland_w113_ns_541f9_f17280_synth0",
+  "module": "kv_cland_w113_ns_541f9_f17280",
+  "plan_type": "private_cland_child",
+  "outline_um": [
+   58.752,
+   17.28
+  ],
+  "ref_tile": "/dev/shm/CODEX-Y/ring-child/kv_cland_w113_ns_541f9_f17280",
+  "spec": "/dev/shm/CODEX-Y/ring-child/kv_cland_w113_ns_541f9_f17280/spec.json",
+  "spec_sha256": "d244c2716296762700c8dd66872e9cfd81109d68a87bef8239ae5e74d5286026",
+  "pins_file": "/dev/shm/CODEX-Y/ring-child/kv_cland_w113_ns_541f9_f17280/pins.json",
+  "pins_sha256": "e1f2cb5c22902e31968ab710f2245ea3513e0aeb26f03028a51e7941f9b0ad81",
+  "pins": 243,
+  "plan_lef": "plan pin table (plan_pins_contract)",
+  "clocks": [
+   "clk"
+  ],
+  "resets": [
+   "rst_n",
+   "rst_xn",
+   "t_rst_n"
+  ],
+  "recipe_sha256": "6a18571eef664f3a137d90103e895bee54dc8a6a7ab6e9c159735eabc2198d63",
+  "period_ps": 833.0,
+  "insertion_ps": 250.0,
+  "insertion_ff_ps": 202.5,
+  "insertion_basis": {
+   "tt": "die qwen_kvsys plan clock insertion (CLAND-MACRO-1)",
+   "ff": "die qwen_kvsys plan clock insertion (CLAND-MACRO-1)"
+  },
+  "insertion_tol_ps": 40.0,
+  "rc": "setRC_rcx_asap7.tcl",
+  "unc_setup_ps": 0.0,
+  "unc_hold_ps": 25.0,
+  "gates": [
+   "rtl_lint (pre-synth)",
+   "sdc_lint (pre-synth)",
+   "selrange (synth)",
+   "face_guard (post-synth)",
+   "lec (post-synth)",
+   "pin_audit",
+   "signoff.py tt,ff"
+  ],
+  "repo_rev": "61dc5086141",
+  "sdc_lint_sha256": "b32d8544492608381f0737b44d92e3b0f7ef28d6fdcd53aa07a9617e70ddc44a",
+  "face_guard_sha256": "9a52b79bab7e4369cf6191872db73d009a0efc3688e0b98d150028448657ba96",
+  "signoff_sha256": "51596c449659aba9f172615ac6b0eb515d501cd45e3bbcdbfb8093d676fad123",
+  "macros": {},
+  "sram_pincol_halo": [],
+  "rtl_patches": [],
+  "kit_hash": "1fec3d90561c311f",
+  "timing_modes": {
+   "mode": "two-mode tc setup / BC hold (kit_modes.py stage)",
+   "tt": 250.0,
+   "ff": 202.5,
+   "default": true
+  },
+  "pins_canon_sha256": "d400ec3de20e0c192e7a3cb68ef118f2db5a4ba3d08b5cd9c06798013f90ccca",
+  "pins_placed_canon_sha256": "28d019ef47092a61df09f4599a972fb9fba588cf123d4a40c2bee0194d1b37c9",
+  "pins_canon_basis": "kit freeze record"
+ },
+ "verdict": "SIGNED (signoff.py verdict SIGNED; routed LEC record not given)",
+ "views_status": "signoff",
+ "src": "/dev/shm/CODEX-Y/ring-child-hub/explicit",
+ "src_commit": null,
+ "flow_tag": "UNRESOLVED",
+ "autopilot_id": null,
+ "export": {
+  "tool": "tools/autopilot/export_view.py (autopilot PROBE_VIEW_READ + view_payload)",
+  "exported": "2026-12-05T13:07:57-08:00",
+  "kit": "/dev/shm/CODEX-Y/ring-child-hub/explicit",
+  "base": "/dev/shm/CODEX-Y/ring-child-hub/explicit/run/results/asap7/kq_kv_cland_w113_ns_541f9_f17280_synth0/base",
+  "signoff": "/dev/shm/CODEX-Y/ring-child-hub/explicit/signoff/signoff.json",
+  "signoff_sha256": "9cfb4a00dcd879b671f5e764122aebfa355e24c808ac1f7d876155fc57efabac",
+  "signoff_generated": "2026-12-05T13:07:08-08:00",
+  "odb": "/dev/shm/CODEX-Y/ring-child-hub/explicit/run/results/asap7/kq_kv_cland_w113_ns_541f9_f17280_synth0/base/6_final.odb",
+  "odb_not_newer_than_signoff": true,
+  "lec": null,
+  "note": "CODEX-Y W113 833ps 139 measured endpoint pads; standard signoff and extracted SDC both pass TT setup and FF hold.",
+  "lib_basis": null,
+  "files_sha256": {
+   "kv_cland_w113_ns_541f9_f17280.lef": "271d1f2b96ff879421c6bcc746b02e4fae1552fbc307dd3a4d21aae74733c8d4",
+   "kv_cland_w113_ns_541f9_f17280_ff.lib": "9fd66d211eb283cd10f12ac91900c5aa107a0eb5b357f040d9ca9d03d15ea9b6",
+   "kv_cland_w113_ns_541f9_f17280_tt.lib": "58c314f0515bf892ebd7f45324cdb11d3d357a9a7e43a8fec57e58d455c957a3",
+   "pins.json": "9f8170922977b8a82d1abfef947d873e427037b5a257cce0fccf7f690c73ceea"
+  },
+  "pin_access": {
+   "ok": true,
+   "top_layer": "M5",
+   "signal_pins": 243,
+   "without_access": [],
+   "n_without_access": 0
+  },
+  "closed": {
+   "signoff.json": "9cfb4a00dcd879b671f5e764122aebfa355e24c808ac1f7d876155fc57efabac",
+   "landing_evidence": [
+    "face_guard.json",
+    "face_guard_source.py",
+    "kv_cland_w113_ns_541f9_f17280.lef",
+    "kv_cland_w113_ns_541f9_f17280_tt.lib",
+    "land_slots.json",
+    "netlist.v",
+    "provenance.json",
+    "signoff.json"
+   ]
+  }
+ }
+}
