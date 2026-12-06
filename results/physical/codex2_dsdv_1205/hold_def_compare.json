@@ -1,0 +1,17 @@
+{
+  "source_def": "b33e758a379af7c887fe600198431f422728878867bd23f4aa3716376dbbcfe4",
+  "hold_def": "a9895f1bb99b69df38ae5498f248cbf5971a254ed1b15c2a1d989d6d0c235dbb",
+  "expected_master_changes": 6,
+  "observed_master_changes": [
+    "clkbuf_0_clk_t24",
+    "clkbuf_1_0_0_clk_t24",
+    "clkbuf_1_0_1_clk_t24",
+    "clkbuf_1_0_2_clk_t24",
+    "wire128902",
+    "wire128906"
+  ],
+  "other_changed_lines": 0,
+  "first_other_lines": [],
+  "hold_odb": "1f2a3906c6f9485aa2002b1d6b5606c4eb3b1fc196b090b71307b3eede12d1a6",
+  "matches": true
+}
