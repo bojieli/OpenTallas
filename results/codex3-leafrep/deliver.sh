@@ -22,10 +22,6 @@ mkdir "$kit/merged_gds_drc"
 ln "$(where merged)/merged/verdict.json" "$kit/merged_gds_drc/verdict.json"
 cp "$(where timing)/signoff.json" rejudged_signoff.json
 ot-run --mem 8 --threads 1 --hosts epyc10 --dir "$PWD" -- env OT_CORE_GDS_PACK="$lane/core-pack/verified" OT_SIGNOFF_PROFILE=minimal python3 -I "$kit/signoff.py" verdict "$PWD/rejudged_signoff.json" --rejudge --write --rejudge-note "Full BEOL deck and filled macro inventory for the identical routed parent DEF" > rejudge.otrun.log 2>&1
-ot-run --mem 8 --threads 1 --hosts epyc10 --dir "$PWD" -- env KIT="$kit" THREADS=1 EXPORT_SIGNOFF="$PWD/rejudged_signoff.json" TIMING_DIR="$(where timing)" ABSTRACT_DIR="$(where abstract)" FRESH_DIR="$(where fresh)" SHORT_DIR="$(where short)" bash "$lane/evidence/job.sh" export > export.otrun.log 2>&1
+ot-run --mem 8 --threads 1 --hosts epyc10 --dir "$PWD" -- env KIT="$kit" THREADS=1 EXPORT_MERGED_DIR="$(where merged)" EXPORT_CLOCK_AUDIT="$PWD/clock_def.otrun.log" EXPORT_QUALIFICATION="$PWD/qualification.otrun.log" EXPORT_SIGNOFF="$PWD/rejudged_signoff.json" TIMING_DIR="$(where timing)" ABSTRACT_DIR="$(where abstract)" FRESH_DIR="$(where fresh)" SHORT_DIR="$(where short)" bash "$lane/evidence/job.sh" export > export.otrun.log 2>&1
 dest=$(where export)
-ln "$kit/merged_gds_drc/verdict.json" "$dest/audits/merged_verdict.json"
-ln "$(where merged)/owner_status.json" "$dest/audits/merged_owner_status.json"
-ln clock_def.otrun.log "$dest/audits/routed_clock_sites.log"
-ln qualification.otrun.log "$dest/audits/qualification.log"
 echo "SIGNED_EXPORT_MANIFEST=$dest/manifest.json"

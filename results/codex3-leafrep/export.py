@@ -50,6 +50,17 @@ link(abstract / "abstract_exact_receipt.json", "audits/abstract_exact_receipt.js
 link(abstract / "abstract.lef", f"view/{top}/{top}.lef")
 link(fresh / "counts.json", "audits/fresh_counts.json")
 link(short / "short_scan.json", "audits/short_scan.json")
+merged_dir = os.environ.get("EXPORT_MERGED_DIR")
+if merged_dir:
+    merged = Path(merged_dir).resolve(strict=True)
+    owner = json.loads((merged / "owner_status.json").read_text())
+    verdict = json.loads((merged / "merged/verdict.json").read_text())
+    assert s["verdict"] == "SIGNED" and owner["merged_status"] == verdict["verdict"] == "PASS"
+    link(merged / "merged/verdict.json", "audits/merged_verdict.json")
+    link(merged / "owner_status.json", "audits/merged_owner_status.json")
+    link(Path(os.environ["EXPORT_CLOCK_AUDIT"]), "audits/routed_clock_sites.log")
+    link(Path(os.environ["EXPORT_QUALIFICATION"]), "audits/qualification.log")
+    assert verdict["parent_def_sha256"] == hashes["base/6_final.def"]["sha256"]
 odb_hash = hashes["base/6_final.odb"]["sha256"]
 assert odb_hash == fresh_counts["odb_sha256"] == (short / "sha256").read_text().splitlines()[0].split()[0]
 assert fresh_counts["router_metrics_sha256"] == hashes["logs/5_2_route.json"]["sha256"]
@@ -64,7 +75,7 @@ report = dict(
     setup_tt=s["checks"]["setup_tt"], hold_ff_internal=measurement,
     router_drc=fresh_counts["router_drc_errors"], fresh_drc=fresh_counts["fresh_total"],
     fresh_by_class=fresh_counts["fresh_by_class"], short_scan={k:scan[k] for k in ("shapes", "shorts", "net_pairs")},
-    equivalence="PENDING", merged_drc="separate merged record required", contents=hashes,
+    equivalence="PENDING", merged_drc="PASS" if merged_dir else "separate merged record required", contents=hashes,
 )
 (out / "manifest.json").write_text(json.dumps(report, indent=2) + "\n")
 print(str(out / "manifest.json"))
