@@ -15,3 +15,4 @@
 - 2026-12-06 03:48 PST DONE [KV-PVALIGN] ot-push-main otpush-civil-redfish-3144266 on civil-redfish: rc=0 after 262 s, ended 11:48:52, log none, cmd: ot-push-main --dry-run
 - 2026-12-06 03:59 PST DONE [KV-PVALIGN] ot-push-main otpush-civil-redfish-3217889 on civil-redfish: rc=0 after 654 s, ended 11:59:53, log none, cmd: ot-push-main 
 - 2026-12-06 04:00 PST DIED [KV-PVALIGN] ot-push-main otpush-civil-redfish-3415853 on civil-redfish: rc=2 after 0 s, ended 12:00:31, log none, cmd: ot-push-main --dry-run --no-push | class=PUSH-REFUSED cause=ot-push-main rc 2, no log line
+- 2026-12-06 06:25 PST DONE [KV-PVALIGN] ot-push-main otpush-civil-redfish-1549512 on civil-redfish: rc=0 after 63 s, ended 14:25:06, log /srv/opentallas-scratch2/claude/KV-PVALIGN/push2.log, cmd: ot-push-main 
