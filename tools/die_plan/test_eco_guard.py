@@ -419,3 +419,15 @@ def test_gate_scan_tool_is_the_all_layer_database_scan():
     t = (DP / "odb_short_scan.py").read_text()
     assert "def load_odb" in t and "shorts" in t
     assert "/t/odb_short_scan.py" in " ".join(G.scan_argv("/x/a.odb", "/x/o.json", dk=["docker"]))
+
+
+def test_have_routes_stage_check_is_answered_from_the_guide_census_after_the_kept_net_drop():
+    mock = "namespace eval grt {}\nproc grt::have_routes {} { return 0 }\n"
+    r = tcl(mock + AUDIT.replace("nstale {g4} nbare {}", "nstale {g3} nbare {g3}").replace("nstale {it1 it3}", "nstale {it1 it2}")
+            + f'source {RD / "eco_drt_pre.tcl"}\nputs "HR [grt::have_routes]"\n')
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "HR 1" in r.stdout and "stage check answered from the guide census" in r.stdout
+    # no guided net left -> the stage check stays false
+    r = tcl(mock + AUDIT.replace("nok {g3}", "nok {}").replace("nstale {g4} nbare {}", "nstale {} nbare {}")
+            + f'set ::env(OT_ECO_GUARD_AUDIT) warn\nsource {RD / "eco_drt_pre.tcl"}\nputs "HR [grt::have_routes]"\n')
+    assert "HR 0" in r.stdout
