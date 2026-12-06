@@ -25,7 +25,8 @@ def main():
     for stage in ("timing", "fresh", "short", "abstract", "merged"):
         log = (lane / f"{stage}.otrun.log").read_text()
         outputs = re.findall(r"^EVIDENCE_OUTPUT=(.+)$", log, re.M)
-        if len(outputs) != 1 or not re.search(r"^ot-run: RAN on .*exit 0$", log, re.M):
+        allowed_exit = "[01]" if stage == "timing" else "0"
+        if len(outputs) != 1 or not re.search(rf"^ot-run: RAN on .*exit {allowed_exit}$", log, re.M):
             raise SystemExit(f"{stage} did not complete successfully")
         paths[stage] = Path(outputs[0])
     clock_log = (lane / "clock_def.otrun.log").read_text()

@@ -39,8 +39,18 @@ allowed_memory.update(n for names in nested.values() for n in names)
 bad = sorted(n for n in allowed_memory if not re.fullmatch(r"ot_(?:sram_[0-9]r[0-9]w_|rom_)[0-9]+x[0-9]+(?:_[A-Za-z0-9_]+)?", n))
 if bad:
     sys.exit(f"Missing nested non-memory geometry: {bad}")
-if allowed_memory:
-    args.extend(["--allow-empty", "^(?:" + "|".join(re.escape(n) for n in sorted(allowed_memory)) + r")(?:\$[0-9]+)?$"])
+# Use the native kit binding fingerprint so the fresh deck result can be rejudged.
+sys.path.insert(0, str(kit))
+import merged_gds_drc
+os.environ["OT_CORE_GDS_PACK"] = str(pack / "verified")
+native = merged_gds_drc.kit_plan(kit)
+native_cores = {m: Path(g).resolve() for m, g in native["cores"]}
+if native_cores != {m: (pack / path).resolve() for m, path in core_map.items()}:
+    raise ValueError("The verified pack does not match exact kit LEF hashes")
+if set(native["allow_empty"].split("|")) != {re.escape(n) for n in allowed_memory}:
+    raise ValueError("Native empty-macro allowlist disagrees with the audited hierarchy")
+if native["allow_empty"]:
+    args.extend(["--allow-empty", native["allow_empty"]])
 report = dict(merged_status="PENDING",
               strict_allowed_empty="ROM and generated SRAM in this kit", conditional_empty_memory=sorted(allowed_memory),
               top_empty_sram_instances=[i["physical_inst"] for i in instances if i["physical_master"] == sram and sram not in core_map],
