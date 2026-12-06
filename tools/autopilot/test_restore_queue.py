@@ -76,3 +76,33 @@ class OriginalKit(unittest.TestCase):
         self.assertEqual(E.work([row], [], E.load_index(self.root), self.root, lambda *a: 0)[0]["status"], "DONE")
         open(self.root + "/s81/elemA/face_guard.json", "w").write("OTHER")                   # a second candidate: ambiguous, never guessed
         self.assertEqual(E.work([row], [], E.load_index(self.root), self.root, lambda *a: 0)[0]["status"], "UNRESTORABLE")
+
+
+class SplitArchive(unittest.TestCase):
+    def test_mirror_database_resolves_when_archive_has_only_metadata(self):
+        row = {
+            "record": "c" * 64,
+            "db": "",
+            "rtx_db": f"{E.MIRROR_ROOT}/s81/elem/6_final.odb",
+            "meta": f"{E.ARCHIVE_ROOT}/s81/elem/signoff.json",
+            "sha256": "f" * 64,
+        }
+        odb = "/kit/6_final.odb"
+        request = {"record": row["record"], "key": "odb", "path": odb}
+        self.assertEqual(
+            E.resolve(request, [row], "/mirror"),
+            ("odb", "/mirror/s81/elem/6_final.odb", row["sha256"]),
+        )
+        items, bad = E.plan(
+            [(odb, "/view/provenance.json")],
+            lambda _: {"export": {"odb": odb, "signoff_sha256": row["record"]}},
+            [row], "/mirror",
+        )
+        self.assertEqual((items, bad), ([(odb, "odb", "/mirror/s81/elem/6_final.odb", row["sha256"])], []))
+        kind, why, _ = E.resolve(request, [row], E.ARCHIVE_ROOT)
+        self.assertIsNone(kind)
+        self.assertIn("no indexed database", why)
+        self.assertEqual(
+            E.resolve(dict(request, key="signoff"), [row], E.ARCHIVE_ROOT),
+            ("signoff", row["meta"], f'id:{row["record"]}'),
+        )

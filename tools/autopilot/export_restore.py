@@ -26,32 +26,47 @@ def load_index(root):
     return [dict(zip(hdr, r)) for r in rows[1:] if len(r) >= len(hdr)]
 
 
+ARCHIVE_ROOT = "/archive/opentallas-signed-1114"
+MIRROR_ROOT = "/home/ubuntu/signed-export-1114"
+
+
+def archive_path(root, entry, prefix):
+    """Rebase an indexed absolute path within the selected export tree."""
+    entry = os.path.normpath(entry or "")
+    if entry.startswith(prefix + "/"):
+        return os.path.join(root, os.path.relpath(entry, prefix))
+    return None
+
+
+def record_files(row, root):
+    """Return the indexed database and evidence directory for this archive."""
+    db = archive_path(root, row.get("db"), ARCHIVE_ROOT)
+    if os.path.abspath(root) != ARCHIVE_ROOT:
+        db = archive_path(root, row.get("rtx_db"), MIRROR_ROOT) or db
+    meta = archive_path(root, row.get("meta"), ARCHIVE_ROOT)
+    directory = os.path.dirname(db) if db else os.path.dirname(meta) if meta else None
+    return db, directory
+
+
 def plan(missing, provenance_of, index_rows, root):
-    """missing: [(path, provenance.json path)]; provenance_of(path) -> parsed provenance dict.  -> [(dst path, kind, source path or None, expected sha or None)], [unrestorable (path, why)]"""
+    """Resolve exports referenced by a view's provenance, accounting for unavailable files."""
     out, bad = [], []
     for path, by in missing:
         prov = provenance_of(by) or {}
         ex = prov.get("export") if isinstance(prov.get("export"), dict) else {}
-        rid = (ex.get("signoff_sha256") or "")
         key = next((k for k, v in ex.items() if v == path), None)
         if not key:
-            bad.append((path, "not an export/* path of its provenance")); continue
-        if key in ("kit", "base"):
-            out.append((path, "dir", None, None)); continue
-        rows = [r for r in index_rows if rid and r.get("record", "").startswith(rid[:12])]
-        if not rows:
-            bad.append((path, "no signed export row for record " + rid[:12])); continue
-        if key == "odb":
-            r = rows[0]
-            out.append((path, "odb", os.path.join(root, os.path.relpath(r["db"], "/archive/opentallas-signed-1114")), r["sha256"]))
-        elif key == "signoff":
-            e = os.path.dirname(os.path.join(root, os.path.relpath(rows[0]["db"], "/archive/opentallas-signed-1114")))
-            out.append((path, "signoff", os.path.join(e, "signoff.json"), "id:" + rid))
-        elif key == "lec":
-            e = os.path.dirname(os.path.join(root, os.path.relpath(rows[0]["db"], "/archive/opentallas-signed-1114")))
-            out.append((path, "lec", os.path.join(e, "lec.json"), "any:" + ",".join(ex.get("lec_sha256_any") or [])))
+            bad.append((path, "not an export/* path of its provenance"))
+            continue
+        row = {
+            "key": key, "record": ex.get("signoff_sha256") or "", "path": path,
+            "lec_sha256_any": ex.get("lec_sha256_any") or [],
+        }
+        kind, src, want = resolve(row, index_rows, root)
+        if kind is None:
+            bad.append((path, src))
         else:
-            bad.append((path, "kind " + key + " not in the export"))
+            out.append((path, kind, src, want))
     return out, bad
 
 
@@ -160,14 +175,22 @@ def resolve(row, index_rows, root):
     key, rid = row["key"], row["record"]
     if key in ("kit", "base"):
         return "dir", None, None
+    rows = [r for r in index_rows if rid and r.get("record", "").startswith(rid[:12])]
+    if not rows:
+        return None, "no signed export row for record " + rid[:12], None
+    availability = [(r, *record_files(r, root)) for r in rows]
+    if key == "odb":
+        for record, db, _ in availability:
+            if db and record.get("sha256"):
+                return "odb", db, record["sha256"]
+        return None, "no indexed database and hash for record " + rid[:12], None
+    directory = next((d for _, _, d in availability if d), None)
+    if not directory:
+        return None, "no indexed evidence directory for record " + rid[:12], None
     if key == "original-kit":
-        rows = [r for r in index_rows if r.get("record", "").startswith(rid[:12])]
-        if not rows:
-            return None, "no signed export row for record " + rid[:12], None
-        e = os.path.dirname(os.path.join(root, os.path.relpath(rows[0]["db"], "/archive/opentallas-signed-1114")))
         name = os.path.basename(row["path"])
         found = []
-        for dp, dn, fn in os.walk(e):
+        for dp, dn, fn in os.walk(directory):
             if name in fn:
                 found.append(os.path.join(dp, name))
         if not found:
@@ -181,17 +204,10 @@ def resolve(row, index_rows, root):
         if len(found) == 1:
             return "original-kit", found[0], "any:"                    # unique name, hash unknown: accepted without a check only when nothing else could match
         return None, "%d export files named %s and no expected hash" % (len(found), name), None
-    rows = [r for r in index_rows if r.get("record", "").startswith(rid[:12])]
-    if not rows:
-        return None, "no signed export row for record " + rid[:12], None
-    base = os.path.join(root, os.path.relpath(rows[0]["db"], "/archive/opentallas-signed-1114"))
-    if key == "odb":
-        return "odb", base, rows[0]["sha256"]
-    e = os.path.dirname(base)
     if key == "signoff":
-        return "signoff", os.path.join(e, "signoff.json"), "id:" + rid
+        return "signoff", os.path.join(directory, "signoff.json"), "id:" + rid
     if key == "lec":
-        return "lec", os.path.join(e, "lec.json"), "any:" + ",".join(row.get("lec_sha256_any") or [])
+        return "lec", os.path.join(directory, "lec.json"), "any:" + ",".join(row.get("lec_sha256_any") or [])
     return None, "kind " + key + " not in the export", None
 
 
