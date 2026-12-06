@@ -1,1 +1,2 @@
 - 2026-12-06 07:58 PST DIED [FLOW-RESUME] ot-push-main otpush-tolerant-swine-1240083 on tolerant-swine: rc=3 after 290 s, ended 07:58:47, log /srv/opentallas-scratch2/claude/FLOW-RESUME/push1.out, cmd: ot-push-main  | class=PUSH-CONFLICT cause=REBASE CONFLICT on main ee3ebeb7988 in: | ot-push-main: rc 3: REBASE CONFLICT on main ee3ebeb7988 in:
+- 2026-12-06 08:04 PST DONE [FLOW-RESUME] ot-push-main otpush-tolerant-swine-1454417 on tolerant-swine: rc=0 after 322 s, ended 08:04:55, log /srv/opentallas-scratch2/claude/FLOW-RESUME/push2.out, cmd: ot-push-main 
