@@ -56,20 +56,43 @@ def routed_measurement():
     return value, value if len(parts) > 2 else None
 
 
+def row_gate_state():
+    gate_host = "epyc8"
+    root = "/srv/opentallas-scratch2/claude/CODEX3-SVCRT/t4"
+    status = subprocess.run(
+        ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=90", gate_host,
+         f"cd {root} && tail -25 launch-row-gate.log"],
+        capture_output=True, text=True, check=False,
+    )
+    if status.returncode != 0:
+        return f"{gate_host} scoped row gate status unavailable in this check", False
+    units = re.findall(r" as (oth-ubuntu-[0-9-]+) after ", status.stdout)
+    terminal = re.findall(r"\(unit oth-ubuntu-[0-9-]+\): exit ([0-9]+)", status.stdout)
+    name = units[-1] if units else "awaiting admission"
+    verdict = f"exit {terminal[-1]}" if terminal else "active"
+    return f"{gate_host} scoped row gate {name} {verdict}", bool(terminal)
+
+
 while True:
     time.sleep(25 * 60)
+    row_state, row_done = row_gate_state()
     route_unit, route_rc = launch("route")
     _, synth_rc = launch("synth")
     evidence, milestone = routed_measurement()
     logs = [p for p in KIT.glob("run/logs/asap7/*/base/*.log") if p.is_file()]
     newest = max(logs, key=lambda p: p.stat().st_mtime_ns).name if logs else "no stage log"
     if route_rc is not None:
-        state = f"{HOST} {route_unit} exited {route_rc}, last stage log {newest}, {evidence}. Artifacts {ROOT}/synth."
-        if post(state, f"{HOST}:{ROOT}/synth {milestone}" if milestone else None):
-            break
+        state = f"{HOST} {route_unit} exited {route_rc}, last stage log {newest}. {evidence}. {row_state}. Artifacts {ROOT}/synth."
+        sent = ROOT / ".route-milestone-posted"
+        new_milestone = f"{HOST}:{ROOT}/synth {milestone}" if milestone and not sent.exists() else None
+        if post(state, new_milestone):
+            if new_milestone:
+                sent.touch()
+            if row_done:
+                break
     elif synth_rc is not None and synth_rc != 0:
         if post(f"{HOST} {SYNTH} synthesis exited {synth_rc}, last stage log {newest}. Reuse evidence at {ROOT}/synth. EXTRACTED timing pending."):
             break
     else:
         active = f"{HOST} {route_unit}" if route_unit else f"{HOST} {SYNTH}, with route continuation waiting for synthesis"
-        post(f"Corrected t4 {active}, last stage log {newest}. {evidence}. Next native stage continues under ot-run. Durable scratch {ROOT}/synth.")
+        post(f"Corrected t4 {active}, last stage log {newest}. {row_state}. {evidence}. Next native stage continues under ot-run. Durable scratch {ROOT}/synth.")
