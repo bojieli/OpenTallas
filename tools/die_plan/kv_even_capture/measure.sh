@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# measure.sh grt|final
+set -euo pipefail
+case "$1" in
+  grt) db=/work/cor-grt.odb; args=() ;;
+  final) base=/work/run/results/asap7/hc_kv3_hgcol_ea__319_68x1520_64/base
+         db=$base/6_final.odb; args=(-e SPEF="$base/6_final.spef") ;;
+  *) exit 2 ;;
+esac
+docker run --rm -i --user "$(id -u):$(id -g)" --cpus=6 -e HOME=/tmp -e PREFIX="$1" \
+  -e DB="$db" "${args[@]}" -v "$PWD:/work" -w /OpenROAD-flow-scripts/flow \
+  openroad/orfs:asap7lock bash -s <<'CONTAINER'
+set -eo pipefail
+source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1
+set -u
+for CORNER in tt ff; do
+  variable=TC_LIB_FILES
+  if [[ $CORNER == ff ]]; then variable=BC_LIB_FILES; fi
+  paths=$(make -s DESIGN_CONFIG=/work/config.mk WORK_HOME=/work/run FLOW_VARIANT=base "print-$variable" | sed -n "s/^$variable[:=] *//p")
+  LIBS=""
+  for lib in $paths; do
+    if [[ $lib == *.gz ]]; then
+      plain=/tmp/$(basename "$lib" .gz)
+      gzip -dc "$lib" > "$plain"
+      lib=$plain
+    fi
+    LIBS="$LIBS $lib"
+  done
+  [[ -n $LIBS ]]
+  export LIBS CORNER
+  openroad -threads 6 -exit /work/measure.tcl > "/work/$PREFIX-$CORNER.log" 2>&1
+  grep '^TIMING ' "/work/$PREFIX-$CORNER.log"
+done
+CONTAINER
