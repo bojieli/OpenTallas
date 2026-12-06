@@ -208,6 +208,43 @@ def index_held(dnc_path, verdicts_path):
     return set().union(*index_held_by_key(dnc_path, verdicts_path).values())
 
 
+def record_db_sha(record, record_id="", sidecar=None):
+    """COUNT-INTEG 12-05 (COORD): the sha256 of the routed database a sign-off record judged, so a RE-SIGN record inherits that
+    database's merged-DRC FAIL / geometry hold.  qkd_ahub 2b8090627b37 re-signed a merged-DRC-failed database and carried no hash.
+    From the record itself (inputs, route binding, short scan), else from lanes/RECORD-DB.tsv (record id <tab> database sha) for
+    records signed before the field existed.  Disagreeing hashes -> None (nothing is guessed)."""
+    got = set()
+    if isinstance(record, dict):
+        checks = record.get("checks") if isinstance(record.get("checks"), dict) else {}
+        route = record.get("route") if isinstance(record.get("route"), dict) else {}
+        for box in (record.get("inputs"), checks.get("drc"), checks.get("short_scan"), route.get("binding")):
+            v = box.get("odb_sha256") if isinstance(box, dict) else None
+            if isinstance(v, str) and len(v) == 64:
+                got.add(v)
+        own = record.get("inputs") if isinstance(record.get("inputs"), dict) else {}
+        if isinstance(own.get("odb_sha256"), str) and len(own["odb_sha256"]) == 64:
+            return own["odb_sha256"]
+    if len(got) == 1:
+        return got.pop()
+    if sidecar and record_id:
+        return sidecar.get(record_id) or sidecar.get(record_id[:12])
+    return None
+
+
+def load_record_dbs(path):
+    """lanes/RECORD-DB.tsv -> {record id or its 12-digit prefix: database sha256}"""
+    out = {}
+    try:
+        with open(path) as fh:
+            for line in fh:
+                f = line.rstrip("\n").split("\t")
+                if len(f) >= 2 and not line.startswith("#") and len(f[0]) >= 12 and len(f[1]) == 64:
+                    out[f[0]] = f[1]
+    except OSError:
+        pass
+    return out
+
+
 def passed(identities, done):
     return any(i and i in done for i in identities)
 

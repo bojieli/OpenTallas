@@ -3835,6 +3835,8 @@ def cmd_run(a):
     if getattr(a, "droop_check", False):
         droop, dinfo = droop_check_tcl(disc)
     consumed = None if a.dry else odb_sha_before(disc)
+    if consumed:                      # COUNT-INTEG 12-05 (COORD): every record, a re-sign too, names the database it judged
+        disc["odb_sha256"] = consumed
     with cf.ThreadPoolExecutor(len(corners)) as ex:
         futs = {c: ex.submit(run_corner, c, disc, out, a.image, a.docker, a.dry, a.ff_vclk, droop, mpol, retain_clock, parent_targets, parent_std_limit) for c in corners}
         rec["corners"] = {c: f.result() for c, f in futs.items()}

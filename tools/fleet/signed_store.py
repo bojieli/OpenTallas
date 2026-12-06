@@ -118,10 +118,25 @@ def _alias_split(a):
     return h, p
 
 
+def _gate():
+    """merged_drc_gate.py: beside this file (the flat hub tool copy) or in ../autopilot (a checkout)"""
+    import importlib.util
+    here = os.path.dirname(os.path.abspath(__file__))
+    for p in (os.path.join(here, "merged_drc_gate.py"), os.path.join(here, "..", "autopilot", "merged_drc_gate.py")):
+        if os.path.isfile(p):
+            spec = importlib.util.spec_from_file_location("merged_drc_gate", p)
+            m = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(m)
+            return m
+    raise RuntimeError("merged_drc_gate.py not found beside %s or in ../autopilot" % here)
+
+
 def load_records(store=None, eligible=None):
     """-> (records, pins): one scan-format record per alias (the same dicts scan_host returned, so RETIRED / COUNT-REVOKED /
     COUNT-CREDIT keep working on their host:path keys) and pins {(scan_host, pins_path): stored pin table}.  No host is read."""
     recs, pins = [], {}
+    gate = _gate()
+    sidecar = gate.load_record_dbs(os.path.join(os.path.dirname(os.path.abspath(store or STORE)), "lanes", "RECORD-DB.tsv"))
     for e in read_manifest(store):
         if str(e.get("origin", "")).startswith("origin/main:"):
             continue                                # counted from the git tree (main_records); the entry holds its archive copy
@@ -136,6 +151,13 @@ def load_records(store=None, eligible=None):
         p = e.get("pins")
         odb_shas = {f[2] for f in (e.get("files") or []) if len(f) >= 3 and os.path.basename(f[0]) == "6_final.odb"}
         odb_sha = next(iter(odb_shas)) if len(odb_shas) == 1 else None
+        if not odb_sha:                # a RE-SIGN stores no database file: the record (or the sidecar) names the database it judged
+            try:
+                own = unblob(e["signoff_json"]) if e.get("signoff_json") else None
+                own = json.loads(own) if isinstance(own, (str, bytes)) else own
+            except (OSError, EOFError, ValueError):
+                own = None
+            odb_sha = gate.record_db_sha(own, e.get("id") or "", sidecar)
         for a in e.get("aliases") or [e["origin"]]:
             h, ap = _alias_split(a)
             r = dict(s, path=ap, scan_host=h, store_id=e["id"], archive=e.get("archive"), netlist_sha=e.get("netlist_sha"))
