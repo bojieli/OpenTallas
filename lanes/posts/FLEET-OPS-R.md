@@ -2412,3 +2412,4 @@
 - 2026-12-05 22:45 PST STATE [OT-TOOLS-SYNC] replay ok after 3 failures: main c8b8e06fd8da passes (earlier failing: e07021ce17ec)
 - 2026-12-05 23:05 PST HOST-REPORT 2026-12-05 23:05 | tolera L148.13/112 units0 free312G | loved- L210.49/96 units38 free226G | outgoi L189.18/96 units50 free588G | renewe L219.88/96 units34 free523G | civil- L183.62/96 units28 free651G | mighty L49.94/96 units15 free452G | HOST-CAPS 2 flagged: intel1:unread epyc2:unread | TOOL-COPY ok
 - 2026-12-05 23:16 PST STATE tools sync recovered after 44 min (rt/current c8b8e06fd8da)
+- 2026-12-06 00:05 PST HOST-REPORT 2026-12-06 00:05 | tolera L96.82/112 units0 free296G | loved- L205.59/96 units36 free214G | outgoi L158.01/96 units70 free635G | renewe L266.21/96 units36 free459G | civil- L164.73/96 units24 free633G | mighty L39.36/96 units12 free445G | HOST-CAPS 2 flagged: intel1:unread epyc2:unread | TOOL-COPY ok
