@@ -1,1 +1,2 @@
 - 2026-12-06 00:47 PST DONE [ECO-GUARD] ot-push-main otpush-tolerant-swine-3898495 on tolerant-swine: rc=0 after 142 s, ended 00:47:24, log none, cmd: ot-push-main 
+- 2026-12-06 00:49 PST DONE [ECO-GUARD] ot-run oth-ubuntu-3967394-1796546852 on tolerant-swine: rc=0 after 139 s, ended 00:49:37 env=wave+2, log /srv/opentallas-scratch2/claude/ECO-GUARD/drt_retry/otrun.log, cmd: --mem 96 --threads 16 --dir /srv/opentallas-scratch2/claude/ECO-GUARD/drt_retry -- bash /srv/opentallas-scratch2/claude/ECO-GUARD/drt_retry/
