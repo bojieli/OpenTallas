@@ -1,0 +1,68 @@
+{
+  "type": "coll_core",
+  "source_kit": "/srv/opentallas-scratch2/claude/QC-RESIDUE/coll_r1/gen/coll_core",
+  "baseline_congestion_report": "run/reports/asap7/dp_coll_core/base/congestion.rpt",
+  "baseline_report_sha256": "8ca705f77b96ea78e538ad60e2c535f1370326bc2e40237d7f19e3be367089ea",
+  "baseline_total_horizontal_vertical_report_excess": 2795,
+  "baseline_region_bins_xy_um": [
+    200,
+    950,
+    250,
+    1100
+  ],
+  "baseline_region_excess": 2208,
+  "highest_region_hierarchical_net_occurrences": [
+    [
+      "u_bound.u_ist_rec_tx_s0_1",
+      2217
+    ],
+    [
+      "u_bound.u_io_collective_u_io_u_collective.u_coll.u_rring.g_sel.g_g\\[3\\].u_oh",
+      24
+    ],
+    [
+      "u_bound.u_ist_fltv_o_1",
+      16
+    ]
+  ],
+  "sram_master": "ot_sram_1r1w_32x546_m1",
+  "sram_lef_size_um": [
+    177.768,
+    81
+  ],
+  "old_bank_lower_left_um": [
+    [
+      43.2,
+      989.292
+    ],
+    [
+      241.92,
+      989.292
+    ]
+  ],
+  "new_bank_lower_left_um": [
+    [
+      17.28,
+      989.292
+    ],
+    [
+      285.12,
+      989.292
+    ]
+  ],
+  "old_clear_width_um": 20.952,
+  "new_clear_width_um": 90.072,
+  "changed_cycles": 0,
+  "source_hashes": {
+    "macro_place.tcl": "81993a9f0a79ee1e96303205dd54d3c018bae5c02ad79679f0157a4a5c40134c",
+    "config.mk": "305f9573fc7bca029560803dd3e30d4c98f87138d4398e90be6627175bc98950",
+    "constraint.sdc": "04cadcc0d673706b7da6d46c359195d6ade255703cecca515fdde7d2bb03aa8a",
+    "run/results/asap7/dp_coll_core/base/1_synth.odb": "a018da468ba3a6421d0a47e9510dfa7f743613a3f9c77284cc4506fc2f488245"
+  },
+  "trial_hashes": {
+    "macro_place.tcl": "faab7c378cbcc735381f52e23b88ae8ff2a71c94add21fcff785547b4aab5d04",
+    "config.mk": "305f9573fc7bca029560803dd3e30d4c98f87138d4398e90be6627175bc98950",
+    "constraint.sdc": "04cadcc0d673706b7da6d46c359195d6ade255703cecca515fdde7d2bb03aa8a",
+    "run/results/asap7/dp_coll_core/base/1_synth.odb": "a018da468ba3a6421d0a47e9510dfa7f743613a3f9c77284cc4506fc2f488245"
+  }
+}

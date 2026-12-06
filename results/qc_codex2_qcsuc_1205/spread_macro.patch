@@ -1,0 +1,13 @@
+--- a/macro_place.tcl
++++ b/macro_place.tcl
+@@ -5,8 +5,8 @@
+ place_macro -macro_name {u_bound.u_io_collective_u_io_g_face_1_u_face.u_tx.u_mem} -location {276.4800 449.2920} -orientation R0 -exact
+ place_macro -macro_name {u_bound.u_io_collective_u_io_u_collective.u_coll.u_pring.g_b\[0\].u_m} -location {43.2000 876.9720} -orientation R0 -exact
+ place_macro -macro_name {u_bound.u_io_collective_u_io_u_collective.u_coll.u_pring.g_b\[1\].u_m} -location {241.9200 876.9720} -orientation R0 -exact
+-place_macro -macro_name {u_bound.u_io_collective_u_io_u_collective.u_coll.u_rring.g_b\[0\].u_m} -location {43.2000 989.2920} -orientation R0 -exact
+-place_macro -macro_name {u_bound.u_io_collective_u_io_u_collective.u_coll.u_rring.g_b\[1\].u_m} -location {241.9200 989.2920} -orientation R0 -exact
++place_macro -macro_name {u_bound.u_io_collective_u_io_u_collective.u_coll.u_rring.g_b\[0\].u_m} -location {17.2800 989.2920} -orientation R0 -exact
++place_macro -macro_name {u_bound.u_io_collective_u_io_u_collective.u_coll.u_rring.g_b\[1\].u_m} -location {285.1200 989.2920} -orientation R0 -exact
+ place_macro -macro_name {u_bound.u_io_collective_u_io_g_face_0_u_face.g_codec.u_codec.g_bank\[0\].u_store.u_sram} -location {60.4800 207.3720} -orientation R0 -exact
+ place_macro -macro_name {u_bound.u_io_collective_u_io_g_face_0_u_face.g_codec.u_codec.g_bank\[1\].u_store.u_sram} -location {276.4800 216.0120} -orientation R0 -exact
+ place_macro -macro_name {u_bound.u_io_collective_u_io_g_face_0_u_face.g_codec.u_codec.g_bank\[2\].u_store.u_sram} -location {60.4800 311.0520} -orientation R0 -exact
