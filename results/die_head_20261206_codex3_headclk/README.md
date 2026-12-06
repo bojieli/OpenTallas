@@ -26,3 +26,12 @@ The private kit config sets `OT_GRT_CLOCK_FIRST=0` and `OT_TAP_GRT_PRE=0`.
 the configured hold margin, followed by detailed route, export, and audits.
 `after_h_direct.sh` waits for the final ODB, SPEF, and netlist and uses the
 same clock extraction receipt as R.
+
+The R saved-guide run reached DRT iteration 1 and failed with DRT-0255 in
+three workers on `u_ist_o_h2r1_p_0/net113399`. The two-pin net traversed all
+three workers on an M6 guide whose south edge coincided with the worker
+boundary at y=796.860 µm. The retry moves that M6 guide south by 1.140 µm
+and keeps its original transverse connections. The reopened ODB receipt in
+`r_drt4/guide_shift.json` verifies both terminal rectangles and every
+other guide box. The retry still uses native pin access, detailed routing,
+and the ordinary physical and timing checks.
