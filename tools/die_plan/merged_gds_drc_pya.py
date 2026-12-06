@@ -144,6 +144,11 @@ elif mode == "parent":
         ne = nested_empty_cells(ly.cell(m), allow)
         if ne:
             nested[m] = ne
+    below = {}                       # MDRC-EMPTY 12-05: EVERY empty cell under each filled core, allowed ones too, for the verdict
+    for m in filled:
+        ne = sorted({n.split("$")[0] for n in nested_empty_cells(ly.cell(m))})
+        if ne:
+            below[m] = ne
     pins_to_drawing(ly)              # parent BTerms + core pins (also core GDS written before this fix); idempotent overlap
     # instances of the hard cores and of empty cells
     insts, empties, missing = [], [], set()
@@ -163,7 +168,7 @@ elif mode == "parent":
                 missing.add(nm)
     for m, ne in nested.items():
         missing.update("%s>%s" % (m, n) for n in ne)
-    json.dump(dict(filled=filled, hard_core_insts=insts, empty_allowed=empties, missing=sorted(missing), nested_empty=nested, dbu=ly.dbu),
+    json.dump(dict(filled=filled, hard_core_insts=insts, empty_allowed=empties, missing=sorted(missing), nested_empty=nested, nested_cells_empty=below, dbu=ly.dbu),
               open(out_dir + "/parent_cells.json", "w"), indent=1)  # noqa: F821
     if missing:
         raise RuntimeError("cells with neither GDS nor allow_empty: %s" % sorted(missing))

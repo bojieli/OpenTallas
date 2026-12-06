@@ -81,7 +81,8 @@ MAX_HALO_UM = WINDOW_MARGIN_UM  # no marker exists outside the window, so a larg
 # A SET: if main changes either file before landing, append main's digest (test_merged_report_only checks it).
 PRIOR_TOOL_SHA256 = {"9fb0b747b1491cfea5fea09189e9266a8cfcc3dc1f257f256899af36ec58d0d8",
                      "cffa411baa2bbd72f82e9b95055c5f3013e9f1f48dc71bb69dc1090b2aa725c8",     # f5d86f3007e (core ODBs by digest)
-                     "659813deeb3bd75b0b9606066f58214b7929a437aa3adf361979654f893dada7"}     # e8fb3c07e86 (before CORRIDOR-GATE)
+                     "659813deeb3bd75b0b9606066f58214b7929a437aa3adf361979654f893dada7",     # e8fb3c07e86 (before CORRIDOR-GATE)
+     "4732a098f2a88a253f196d5436e1800f330dd9c90afd65615cd84a45d17fab72"}     # d34d6a78d16 (before MDRC-EMPTY clip edge / layout empties)
 
 
 def tool_sha256():
@@ -172,6 +173,19 @@ def zone_of(b, cells, halo):
     return "PARENT", None
 
 
+def clip_edge_artifact(box, window_box, inst_box, halo, dbu):
+    """MDRC-EMPTY 12-05: True when a marker (dbu) touches the clip boundary of its window AND stays outside that window's own hard
+    core (+halo).  The clip cuts a wire into a sliver there (qfd_tile_nk_a0c: 8 false M4.W.1 on a wire 8 nm inside the top edge of
+    the neighbouring romleaf's window); the baselines are cut at other lengths, so the location match cannot cancel it.  Nothing real
+    is lost: a marker within halo of another core lies inside that core's own window (margin > halo), which reports it itself."""
+    x0, y0, x1, y1 = (round(v / dbu) for v in window_box)
+    if not (box[0] <= x0 + 1 or box[1] <= y0 + 1 or box[2] >= x1 - 1 or box[3] >= y1 - 1):
+        return False
+    bbox = [v * dbu for v in box]
+    a, b, c, d = inst_box
+    return not (bbox[0] < c + halo and bbox[2] > a - halo and bbox[1] < d + halo and bbox[3] > b - halo)
+
+
 def window_compare(out, cells, halo=1.0):
     """Compare matching flat windows, retaining every unique new marker's location."""
     win_dir = Path(out) / "win"
@@ -194,6 +208,7 @@ def window_compare(out, cells, halo=1.0):
     counts = dict.fromkeys(kinds, 0)
     zones = dict.fromkeys(("HARDCORE", "UNCHECKED", "PARENT"), 0)
     seen, sample, per_category = set(), [], {}
+    clipped = []
     locations = Path(out) / "new_markers.jsonl"
     pending = locations.with_suffix(".tmp")
 
@@ -209,6 +224,10 @@ def window_compare(out, cells, halo=1.0):
                            for layer, boxes in shorts.items() for box in boxes)
             for category, box in markers:
                 key = category, box
+                if not category.startswith("SHORT.") and clip_edge_artifact(
+                        box, window["bbox"], cells["hard_core_insts"][index]["bbox"], halo, dbu):
+                    clipped.append(dict(category=category, bbox_dbu=box, window=index))     # reported, never silently dropped
+                    continue
                 if key in seen:
                     continue
                 seen.add(key)
@@ -228,7 +247,8 @@ def window_compare(out, cells, halo=1.0):
                 parent_only_markers=counts["parent_only"], macros_only_markers=counts["macros_only"],
                 new_markers=len(seen), new_hardcore=zones["HARDCORE"],
                 new_unchecked=zones["UNCHECKED"], new_parent=zones["PARENT"],
-                per_category=per_category, new=sample, locations=locations.name)
+                per_category=per_category, new=sample, locations=locations.name,
+                clip_edge_markers=len(clipped), clip_edge_sample=clipped[:200])
 
 
 def gating_counts(cmp):
@@ -286,6 +306,8 @@ def judge(cmp, cells, hier=None):
              empty_allowed=sorted({r["master"] for r in cells.get("empty_allowed", [])}))
     if cmp.get("same_pin_landings"):
         v["same_pin_landings"] = cmp["same_pin_landings"]
+    if cmp.get("clip_edge_markers"):
+        v["clip_edge_markers"] = cmp["clip_edge_markers"]
     if cmp.get("mode") != FLAT_MODE:
         v["verdict"] = "FAIL" if problems else "NOT-FLAT"      # a hierarchical-only compare never passes
     if hier:
@@ -548,6 +570,16 @@ def _bind(v, out):
 NESTED_MAY_BE_EMPTY = r"^(ot_sram_|ot_rom_4096|ctl_sram_|d2d_sram_|ot_rf_|fakeram|qkd_hbm3e_phy|ot_qfd_serdes_112g)|(^|_)rom(leaf)?(_|$)"
 
 
+def layout_empties(out):
+    """-> {core master: [every cell empty inside it]} as the merged layout itself carries them (parent_cells.json of the run).  This
+    does not depend on a <core>.gds.json, which a hand-composed or copied core GDS does not have."""
+    try:
+        got = json.loads((Path(out) / "parent_cells.json").read_text()).get("nested_cells_empty") or {}
+    except (OSError, ValueError):
+        return {}
+    return {m: sorted(set(c)) for m, c in got.items() if c}
+
+
 def nested_logic_empty(out, cores):
     """-> {core master: [logic cells its layout carries empty]}, from the <core>.gds.json of every filled core (built in the run, or
     beside a core GDS input)"""
@@ -558,9 +590,12 @@ def nested_logic_empty(out, cores):
                 if p.is_file():
                     metas[m] = p
                     break
-    got = {}
+    named = layout_empties(out)
     for m, p in sorted(metas.items()):
-        cells = sorted(c for c in json.loads(p.read_text()).get("empty_cells") or [] if not re.search(NESTED_MAY_BE_EMPTY, c))
+        named[m] = sorted(set(named.get(m, [])) | set(json.loads(p.read_text()).get("empty_cells") or []))
+    got = {}
+    for m, cells in sorted(named.items()):
+        cells = [c for c in cells if not re.search(NESTED_MAY_BE_EMPTY, c)]
         if cells:
             got[m] = cells
     return got
@@ -589,6 +624,8 @@ def _verdict(a, out):
     _bind(v, out)
     empty = nested_logic_empty(out, getattr(a, "_witness_cores", None))
     v["nested_logic_checked"] = True
+    if layout_empties(out):
+        v["nested_empty_cells"] = layout_empties(out)          # every empty cell under a filled core, memories and ROMs included
     if empty:
         v["nested_logic_empty"] = empty
         if v["verdict"] == "PASS":
