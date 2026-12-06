@@ -213,3 +213,4 @@ S81-SERDES	stood-down	COORD	2026-12-05	16:51 PST | alert repoint by S81-QUEUE 12
 S81-SERDESRC	stood-down	COORD	2026-12-05	16:52 PST | alert repoint by S81-QUEUE 12-05 (REVIEW-R4: lane listed dead in DEAD-LANES.tsv; S81 alerts go to the live successor)
 S81-ROWS-R2-SERDES	stood-down	COORD	2026-12-05	16:52 PST | alert repoint by S81-QUEUE 12-05 (REVIEW-R4: lane listed dead in DEAD-LANES.tsv; S81 alerts go to the live successor)
 S81-ROWS-R2-OWNERLESS	stood-down	COORD	2026-12-05	16:53 PST | alert repoint by S81-QUEUE 12-05 (REVIEW-R4: lane listed dead in DEAD-LANES.tsv; S81 alerts go to the live successor)
+FP-CONVERGE-S81	stood-down	COORD	2026-12-05	16:53 PST | alert repoint by S81-QUEUE 12-05 (REVIEW-R4: lane listed dead in DEAD-LANES.tsv; S81 alerts go to the live successor)
