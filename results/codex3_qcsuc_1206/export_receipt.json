@@ -1,0 +1,14 @@
+{
+  "host": "epyc9",
+  "path": "/srv/opentallas-scratch2/claude/CODEX3-QCSUC/export/sle_su_l1__cl5ea486db",
+  "export_unit": "oth-ubuntu-1516815-1796556221",
+  "signoff_unit": "oth-ubuntu-841340-1796553747",
+  "merged_drc_unit": "oth-ubuntu-2169477-1796547286",
+  "manifest_sha256": "debfda1eff46642982090cb87e86ca24e55b92cc008c33f3af5a5951fceb5281",
+  "manifest_files_verified": 32,
+  "routed_gds_bytes": 1809471674,
+  "routed_gds_sha256": "ed1c548aaa76489b82653b7c87400fc4612a297b3ba282e5595b1ac3045682db",
+  "signoff_sha256": "f80d992d8d9522cdddc0e68fa1710103aa6aa55cbf0033d54b9f13ebed5afc8c",
+  "merged_verdict_sha256": "8c2f40a613c5b5d27898e0b12b7601d40cda2598eb1788b32a8c72676b706d5b",
+  "routed_equivalence": "PENDING"
+}
