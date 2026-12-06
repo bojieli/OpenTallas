@@ -2,3 +2,4 @@
 - 2026-12-05 13:15 PST DIED [KV-PC-STRUCT] ot-push-main otpush-loved-redfish-2154109 on loved-redfish: rc=3 after 14 s, ended 21:15:41, log none, cmd: ot-push-main  | class=PUSH-CONFLICT cause=ot-push-main rc 3, no log line
 - 2026-12-05 13:16 PST DONE [KV-PC-STRUCT] ot-push-main otpush-loved-redfish-2178913 on loved-redfish: rc=0 after 22 s, ended 21:16:23, log none, cmd: ot-push-main 
 - 2026-12-05 13:17 PST DONE [KV-PC-STRUCT] ot-push-main otpush-loved-redfish-2244808 on loved-redfish: rc=0 after 24 s, ended 21:17:44, log none, cmd: ot-push-main 
+- 2026-12-06 07:10 PST DIED [KV-PC-STRUCT] ot-push-main otpush-loved-redfish-2719662 on loved-redfish: rc=2 after 90 s, ended 15:09:59, log /tmp/pushk.log, cmd: ot-push-main  | class=PUSH-REFUSED cause= | ot-push-main: log /tmp/ot-push-main.ubuntu.1796569709.log
