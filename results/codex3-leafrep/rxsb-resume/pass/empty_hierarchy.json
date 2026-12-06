@@ -1,0 +1,10 @@
+{
+  "design": "s81p_ot_s81sl_leaf__t74",
+  "by_memory_master": {
+    "ot_sram_1r1w_128x256_m1_r2c2": 5,
+    "ot_sram_1r1w_512x128_m4_r0c0": 2
+  },
+  "total_empty_memory": 7,
+  "total_empty_sram": 7,
+  "unmodelled_nonmemory": []
+}
