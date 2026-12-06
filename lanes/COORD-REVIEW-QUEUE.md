@@ -71941,3 +71941,4 @@ epyc9 legalroute exited most_recent_odb=4_cts.odb | ot-run: RAN on epyc9 (unit o
 epyc8 btstream active most_recent_odb=3_4_place_resized.odb | [INFO DPL-1101] Legalizing using diamond search.
 epyc8 mus_eco exited most_recent_odb=5_1_grt.odb | ot-run: RAN on epyc8 (unit oth-ubuntu-4009882-1796504353): exit 143
 - 2026-12-05 17:00 PST HOST-UP epyc13 after 5 min
+- 2026-12-05 17:00 PST SMELL [SMELL-WATCH -> KV-PC-HUB; cc COORD] 1 kit-class(es): optprobe 3_5_place_dp [SILENT] epyc8: log silent 1.1 h (> 1 h); render epyc8:/srv/opentallas-scratch2/claude/KV-PC-HUB/optprobe/r8c9.ctl/smell_review/3_5_place_dp-1205-1700PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
