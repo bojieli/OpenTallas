@@ -40,9 +40,14 @@ if [ -z "${OT_KV_HEAD_KST:-}" ] && [ -n "$NL" ]; then
       *_kst[0-9].v|*_kst[0-9].v.gz) KD=$(echo "$NL" | sed 's/.*_kst\([0-9]\)[.]v.*/\1/') ;;   # the netlist names its station depth
       *) KD=$(( $1 - 13 - RL )) ;;
     esac
-    [ "$KD" = "$(( $1 - 13 - RL ))" ] || echo "WARN: ECTL HXK $1 != 13 + KST $KD + R $RL (hardened ECTLK / bound netlist not rebuilt for the declared rank)" >&2
+    [ -z "${OT_KV_RANK_DECLARED:-}" ] || [ "$KD" = "$(( $1 - 13 - RL ))" ] || echo "WARN: ECTL HXK $1 != 13 + KST $KD + R $RL (hardened ECTLK / bound netlist not rebuilt for the declared rank)" >&2
     [ "$KD" -ge 0 ] && [ "$KD" -le 2 ] || { echo "REFUSED: bound die ECTL HXK $1 - 13 - R $RL = KST $KD outside 0..2" >&2; exit 5; }
     export OT_KV_HEAD_KST=$KD
+    # the as-built score lag: whatever the bound netlist's ECTL tag depth carries beyond 13 + KST is the head front-rank lag R
+    # (the compile adapts to the die; a declared table, when given, is only a cross-check of it)
+    if [ -z "${OT_KV_RANK_DECLARED:-}" ] && [ -z "${OT_KV_RANK_EDGES:-}" ] && [ "$(( $1 - 13 - KD ))" -gt 0 ]; then
+      export OT_KV_RANK_EDGES=$(( $1 - 13 - KD ))
+    fi
   elif [ "$#" -gt 1 ]; then echo "REFUSED: bound die ECTL HXK values differ: $HX" >&2; exit 5; fi
 fi
 echo "HEAD_KST ${OT_KV_HEAD_KST:-0} (die netlist ${NL:-none})"

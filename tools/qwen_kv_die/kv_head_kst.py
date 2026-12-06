@@ -52,9 +52,14 @@ def rank_lag(env=None):
     NET register ranks relative to the flat compiled column (kv_rank_lag.py).  OT_KV_RANK_DECLARED = path of the declared
     table; unset = 0 = byte-identical outputs everywhere.  The score leaves the head R edges later whichever column carries
     the rank, because the K-tree adds all lanes at one edge (the other columns are padded to R by their lane stations)."""
-    p = (os.environ if env is None else env).get(RANK_FLAG)
+    e = os.environ if env is None else env
+    p = e.get(RANK_FLAG)
     if not p:
-        return 0
+        # OT_KV_RANK_EDGES: the lag read from the AS-BUILT die (run_mu833.sh: ECTL HXK of the bound netlist - 13 - KST)
+        n = int(e.get('OT_KV_RANK_EDGES', '0') or 0)
+        if n < 0:
+            raise ValueError(f'OT_KV_RANK_EDGES={n}: a non-negative integer')
+        return n
     import kv_rank_lag
     return kv_rank_lag.load(p)['R']
 

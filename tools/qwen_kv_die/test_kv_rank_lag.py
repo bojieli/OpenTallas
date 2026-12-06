@@ -81,3 +81,14 @@ def test_zero_rank_must_be_identical(tmp_path):
     (other / "compile.env").write_text("")
     bad, _ = CHK.check(t, base, other)
     assert any("R = 0" in b for b in bad)
+
+
+def test_rank_edges_from_the_asbuilt_die(monkeypatch):
+    """KV-LAG: no table; run_mu833.sh exports OT_KV_RANK_EDGES = ECTL HXK - 13 - KST read from the bound netlist"""
+    monkeypatch.delenv(KST.RANK_FLAG, raising=False)
+    monkeypatch.delenv(KST.FLAG, raising=False)
+    monkeypatch.setenv("OT_KV_RANK_EDGES", "4")
+    assert KST.d_qk(3) == 7 and KST.hxk(13) == 17
+    monkeypatch.setenv("OT_KV_RANK_EDGES", "-1")
+    with pytest.raises(ValueError):
+        KST.rank_lag()
