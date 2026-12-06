@@ -7,3 +7,4 @@
 - 2026-12-06 01:03 PST DONE [PIN-ACCESS] ot-push-main otpush-tolerant-swine-245553 on tolerant-swine: rc=0 after 0 s, ended 01:03:49, log none, cmd: ot-push-main --help
 - 2026-12-06 01:04 PST DONE [PIN-ACCESS] ot-push-main otpush-tolerant-swine-246585 on tolerant-swine: rc=0 after 32 s, ended 01:04:24, log none, cmd: ot-push-main 
 - 2026-12-06 01:06 PST DONE [PIN-ACCESS] ot-push-main otpush-tolerant-swine-291720 on tolerant-swine: rc=0 after 25 s, ended 01:06:04, log none, cmd: ot-push-main 
+- 2026-12-06 01:06 PST DONE [PIN-ACCESS] ot-run oth-ubuntu-2464280-1796547891 on mighty-parakeet: rc=0 after 130 s, ended 09:06:57, log none, cmd: --mem 20 --threads 4 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/PIN-ACCESS/o -- bash ../tcl/rundump.sh /srv/opentallas-scratch/cla
