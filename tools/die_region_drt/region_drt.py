@@ -1242,6 +1242,7 @@ def cut(db=None, reg=None):
         return [(ln, bx0, by0, bx1, by1) for ln in sorted(layers, key=lambda v: lvl[v]) if MIN_LVL <= lvl[ln] <= MAX_LVL]
 
     gwrite, internal, keep_bt, dead = [], [], set(), set()
+    abut_nets = set()
     nets_seen = set()
     region_nets = [n for n in block.getNets() if n.getSigType() not in ('POWER', 'GROUND')]
     for net in region_nets:
@@ -1254,6 +1255,7 @@ def cut(db=None, reg=None):
             continue
         if net.isConnectedByAbutment():     # one wire by touching pins: nothing to route, no edge terminal
             stats['abutted_nets'] += 1
+            abut_nets.add(nm)
             for g in list(net.getGuides()):
                 odb.dbGuide_destroy(g)
             if len(inn) < 2:
@@ -1377,6 +1379,14 @@ def cut(db=None, reg=None):
         kept_boxes = connected_guides(net, kept_boxes, pins)
         for ln, a_, b_, c, d in kept_boxes:
             gwrite.append((nm, ln, a_, b_, c, d))
+    # an intruder pin of a net that gets no routed terminal (connected by abutment, or unroutable: no BTerm is made) is still a fixed
+    # metal shape of the die: without an obstruction the tile router runs a wire of another net over it (HEAD-DECKFIX2 12-06: 10
+    # landing_cland_* nets on M7 over the abutted data pins of sp0/sp1/ctl, 20 real shorts in the stitched die).
+    stats['abutted_pin_obs'] = 0
+    for nm in sorted(abut_nets | dead):
+        for ln, r, _i, _m in ipins.get(nm, ()):
+            odb.dbObstruction_create(block, layers[ln], r.xMin(), r.yMin(), r.xMax(), r.yMax())
+            stats['abutted_pin_obs'] += 1
     print('DRD pins/guides', json.dumps(stats), flush=True)
     # pin-access audit (ABOVE-ONLY keepout): every kept block's signal pin on layer L must have L+1 free of the
     # die's own shapes (PDN, intruder obstructions) over the pin; the tool itself never obstructs L-1.

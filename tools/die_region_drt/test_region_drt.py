@@ -68,6 +68,14 @@ class FullDieRoute(unittest.TestCase):
 
 
 class ClockRule(unittest.TestCase):
+    def test_abutted_and_dead_intruder_pins_become_obstructions(self):
+        src = Path(r.__file__).read_text()
+        self.assertIn('abut_nets.add(nm)', src)
+        cut = src[src.index("stats['abutted_pin_obs'] = 0"):src.index("print('DRD pins/guides'")]
+        self.assertIn('abut_nets | dead', cut)
+        self.assertIn('ipins.get(nm', cut)
+        self.assertIn('dbObstruction_create', cut)
+
     def test_rule_is_the_kit_footprint(self):
         # ASAP7 M8/M9: minimum width 40, pitch 80 dbu -> 2W = 80, spacing to the 5-track footprint edge = 160
         self.assertEqual(r.ndr_rule(40, 80), (120, 140))
