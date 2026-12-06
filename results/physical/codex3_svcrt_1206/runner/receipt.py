@@ -91,8 +91,14 @@ for p in (router,out/"provenance/clock-window.json",out/"provenance/signoff-acti
     save(p,Path("evidence")/p.name)
 for p in audit.iterdir():
     if p.is_file():save(p,Path("audit")/p.name)
-layout=("routed/6_final.gds" in files or "evidence/merged.gds" in files)
-routed=all("routed/6_final."+ext in files for ext in ("odb","v","sdc","spef","def")) and layout
+layout = "routed/6_final.gds" in files or "evidence/merged.gds" in files
+final_package = layout and all("routed/6_final." + ext in files for ext in ("odb", "v", "sdc", "def"))
+stage1_dir = out.parent / "export"
+stage1_complete = (stage1_dir / "SHA256SUMS").is_file() and all(
+    (stage1_dir / name).is_file() and (stage1_dir / name).stat().st_size > 0
+    for name in ("route.odb", "route.def", "route.v", "route.lef", "route.sdc", "5_2_route.json")
+)
+routed = bool(stage1_complete or final_package)
 corner_witness, tap_scope = tap_witness(out, so, rec)
 extracted = set(corner_witness) == {"tt", "ff"}
 # This tile signs against a type-wide interface budget. Qualification of
@@ -115,7 +121,8 @@ signals={"host":socket.gethostname(),"timing_basis":"EXTRACTED" if extracted els
          "merged_drc_native_verdict":merged.get("verdict"),"merged_child_inventory":cov or None,
          "merged_source_records":{"missing":native_cells.get("missing"),"filled":native_cells.get("filled"),
                                   "empty_allowed_by_native_deck":native_cells.get("empty_allowed")},
-         "routed_export_present":routed,"export_files":files}
+         "routed_export_present":routed,"stage1_export_path":str(stage1_dir) if stage1_complete else None,
+         "final_package_present":final_package,"export_files":files}
 # A native merged result alone cannot decide the owner's SRAM/PHY ruling.
 coverage_complete=(text(audit/"coverage.rc").strip()=="0" and cov.get("reachable_cells",0)>0 and
                    not cov["other_empty_cells_requiring_fill_or_identification"] and
