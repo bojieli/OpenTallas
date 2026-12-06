@@ -1,0 +1,14 @@
+ot-run: epyc10         admits    90 GB (avail 311, reserve 0, fresh 0, peak 426.2, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 253/96 running 54 disk 533 GB
+ot-run: -> epyc10
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch3/claude/rt-data/171a54152144 (current; TOOLSTALE reference for the whole run)
+ot-heavy: admitted on civil-redfish as oth-ubuntu-54882-1796547839 after 1 s
+KST 97,97,95,95,95,77,77
+HRT 161
+EMBRT 155
+ZB_ADD 97
+ONE-PERIOD T=293439
+fatal: not a git repository (or any parent up to mount point /srv)
+Stopping at filesystem boundary (GIT_DISCOVERY_ACROSS_FILESYSTEM not set).
+{"status": "COMPILED_NOT_QUALIFIED", "profile": {"start_relays": 95, "att": 5, "rx": 97, "writer": 0, "kvn": 95, "groups": 100, "qk_age": 37, "qk_row_latency": 28, "v_rl": 256, "d_rl": 212, "pv_result_extra": 0, "attn_service_pad": 497, "d_qk": 3, "f_dly": 55}, "writer_die": {"kvn": 95}, "emb_fill": {"status": "PASS", "margin": 798}, "token": 290059}
+elapsed 34.40 s maxrss 428272 KB
+ot-run: RAN on epyc10 (unit oth-ubuntu-54882-1796547839): exit 0

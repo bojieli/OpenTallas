@@ -1,0 +1,15 @@
+{
+  "base-handoff.json": "8d5e5a884494f39809fe48fce32eb8211951ecb3b51789a19b81518cff8d9ee3",
+  "base-replayEN/gen.sv": "ebae336beb75037d942345df64a7502dba707462f8c476cab9eac66b54c85000",
+  "/srv/opentallas-scratch2/claude/REFLOOR-KV/gate4/tree/rtl/qwen_sys/kv_bootage_20261019/qkd_pv16_vport_b.sv": "277d6a312fd0acd4aa7658818f7f7245b5340fc8a1df118d136268bf190e28fc",
+  "/srv/opentallas-scratch2/claude/REFLOOR-KV/gate4/tree/rtl/qwen_sys/split_20261014/qkd_astk_er_owner_st.sv": "4fbd413253eb872ed0c7fef5757c9861526ee5cef779f1cc39aa1171f3a7ab2f",
+  "/srv/opentallas-scratch2/claude/REFLOOR-KV/gate4/tree/rtl/qwen_sys/split_20261014/qkd_astk_static_leaves.sv": "d844835c982a455582cff73d4d3a7be52d61a57f680b71a4f20bd923ac1db57d",
+  "/srv/opentallas-scratch2/claude/REFLOOR-KV/gate4/tree/rtl/hdc/ot_hdc_fastfp.sv": "d275d61a0f0cf5f45cdc6a89793bf8b858dad2d538f9368e2c75a189efee1db1",
+  "/srv/opentallas-scratch2/claude/REFLOOR-KV/gate4/tree/rtl/hdc/ot_hdc_fp32_add_lat.sv": "4ce896e46dfbb559c2b15b3aa0abd04b2f62dd0e1973a9e60dd0154d42ab3c51",
+  "/srv/opentallas-scratch2/claude/REFLOOR-KV/gate4/tree/rtl/hdc/ot_hdc_fp32_add_lat_nr.sv": "e9f1a1efa70de86bb09b532290d5b802f585f1ad90e6e12ec89a4e0b189b3ea5",
+  "/srv/opentallas-scratch2/claude/REFLOOR-KV/gate4/tree/rtl/hdc/ot_hdc_delay.sv": "6eba4602d80a0020b8af7666579f445ec04caaa6f50fc589f1c70168fbc7450f",
+  "/srv/opentallas-scratch2/claude/CODEX3-KVPVFIX/wt/rtl/qwen_sys/kv_bootage_20261019/qkd_pv_er_request.sv": "a9738a43edac123d5fab0051468bf13fe11bc28d28e73e6e7150d2b950ea52da",
+  "/srv/opentallas-scratch2/claude/REFLOOR-KV/gate4/tree/rtl/hdc/ot_hdc_prefix.sv": "98f2492a22012ffbaae49ac8405c2af693e16cb7bcdfafc5eb66db7943240587",
+  "/srv/opentallas-scratch2/claude/REFLOOR-KV/gate4/tree/physical/qkd_astk_strip/macros/ot_sram_1r1w_64x128_m1_r2c2/ot_sram_1r1w_64x128_m1_r2c2.v": "34ee9dea55bcc07753d7691693d3d8db0bd79b5521f97f0147829e3a409c18f4",
+  "/srv/opentallas-scratch2/claude/REFLOOR-KV/gate4/tree/physical/qkd_astk_strip/macros/ot_sram_1r1w_256x128_m1_r2c2/ot_sram_1r1w_256x128_m1_r2c2.v": "3c1faff1370b8318b950c4fb37aa5ed9708a0e5776b23f354672583c0c4c3540"
+}

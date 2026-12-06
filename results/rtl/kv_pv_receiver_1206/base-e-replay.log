@@ -1,0 +1,14 @@
+ot-heavy: admitted on civil-redfish as oth-ubuntu-3841-1796547759 after 1 s
+E replay mode=0 receiver_checks=65536 bad=0
+E phase mismatch native_composite_pv_N_7_pvg1_p1.s1__pe2.0 at 327369 got=0000000 want=830b002
+E replay mode=1 receiver_checks=65536 bad=65536
+E phase mismatch native_composite_pv_N_7_pvg1_p0.s0__pe2.1 at 368186 got=0000000 want=8000002
+E replay mode=2 receiver_checks=65536 bad=4096
+ot-run: RAN on epyc10 (unit oth-ubuntu-3841-1796547759): exit 0
+ot-heavy: admitted on civil-redfish as oth-ubuntu-4126106-1796547644 after 1 s
+E replay mode=0 receiver_checks=16384 bad=0
+E phase mismatch native_composite_pv_N_7_pvg3_p3.s1__pe2.0 at 334033 got=X000000 want=8303004
+E replay mode=1 receiver_checks=16384 bad=16384
+E phase mismatch native_composite_pv_N_7_pvg1_p0.s0__pe2.1 at 368186 got=0000000 want=8000002
+E replay mode=2 receiver_checks=16384 bad=4096
+ot-run: RAN on epyc10 (unit oth-ubuntu-4126106-1796547644): exit 0
