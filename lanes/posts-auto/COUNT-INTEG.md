@@ -1,3 +1,4 @@
 - 2026-12-05 15:47 PST DONE [COUNT-INTEG] ot-push-main otpush-tolerant-swine-3766418 on tolerant-swine: rc=0 after 432 s, ended 15:47:40, log /srv/opentallas-scratch2/claude/COUNT-INTEG/push.out, cmd: ot-push-main 
 - 2026-12-05 17:47 PST DONE [COUNT-INTEG] ot-push-main otpush-tolerant-swine-3392388 on tolerant-swine: rc=0 after 899 s, ended 17:47:36, log /srv/opentallas-scratch2/claude/COUNT-INTEG/push2.out, cmd: ot-push-main 
 - 2026-12-05 17:48 PST DONE [COUNT-INTEG] ot-push-main otpush-tolerant-swine-732638 on tolerant-swine: rc=0 after 15 s, ended 17:48:19, log /srv/opentallas-scratch2/claude/COUNT-INTEG/push3.out, cmd: ot-push-main 
+- 2026-12-05 18:31 PST DONE [COUNT-INTEG] ot-push-main otpush-tolerant-swine-3690449 on tolerant-swine: rc=0 after 27 s, ended 18:31:22, log /srv/opentallas-scratch2/claude/COUNT-INTEG/push4.out, cmd: ot-push-main 
