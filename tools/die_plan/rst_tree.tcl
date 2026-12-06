@@ -687,6 +687,82 @@ namespace eval ::ot_rst_tree {
   }
   return [list 1 $moved $b_max $a_max $b_min $a_min]
  }
+ # STRAY (KV-RESET 12-05; kv3_hg_v1p2 u_rrl_340 -> u_ft_ft1_o_3/RESETN recovery -202 ps).  A reset source with exactly ONE
+ # async load is no tree, so the census above skips it, and a FIRM source (a relay flop) is never copied or moved.  But the
+ # transparent cells of its one leg (the polarity INV of a QN flop, repair buffers) were left wherever global placement
+ # put them: the INV sat 800 um from the FIRM relay flop and the FIRM sink, 41 um apart; 21 repeaters, 1.3 ns of wire, and
+ # every re-CTS arm of that type read -954 .. -1181 ps for the same reason.  Nothing here changes the register or its stage:
+ # when a transparent cell of the leg lies more than OT_RST_TREE_STRAY_UM (default 100) outside the box of source and load
+ # the leg is rebuilt as S -> (one INV at the load when the parity is odd) -> load, the old cells are deleted.  Dont-touch /
+ # hold / port cells and legs are never touched (branches pins them: the pinned input becomes the leaf, so the leg is not a
+ # lone async load); a leg that is already local stays byte-identical.  OT_RST_TREE_STRAY=0 turns it off.
+ proc stray_pass {blk db} {
+  variable newnets
+  if {[env OT_RST_TREE_STRAY 1] ne "1"} {return {0 0}}
+  set dbu [$blk getDefUnits]
+  set sl [expr {round([env OT_RST_TREE_STRAY_UM 100] * $dbu)}]
+  set fixed 0; set removed 0
+  foreach inst [$blk getInsts] {
+   if {![is_dff $inst]} continue
+   set os [outs $inst]
+   if {[llength $os] != 1} continue
+   set o [lindex $os 0]
+   if {[$o getNet] eq "NULL"} continue
+   lassign [branches [$o getNet]] bok leaves tree whys keepnet
+   if {!$bok || $keepnet || [llength $leaves] != 1 || [n_async $leaves] != 1 || ![llength $tree]} continue
+   set lt [lindex $leaves 0 0]; set par [lindex $leaves 0 1]
+   set li [$lt getInst]
+   if {$li eq $inst || [dnt_inst $inst]} continue
+   set bp [list [ctr $inst] [ctr $li]]
+   lassign [span $bp] bx0 by0 bx1 by1
+   set stray 0; set far 0
+   foreach t $tree {
+    lassign [ctr $t] tx ty
+    set dx [expr {$tx < $bx0 ? $bx0 - $tx : ($tx > $bx1 ? $tx - $bx1 : 0)}]
+    set dy [expr {$ty < $by0 ? $by0 - $ty : ($ty > $by1 ? $ty - $by1 : 0)}]
+    if {$dx + $dy > $sl} {set stray 1}
+    if {$dx + $dy > $far} {set far [expr {$dx + $dy}]}
+   }
+   if {!$stray} continue
+   set pnet [$o getNet]
+   set n0 [llength $tree]
+   if {$par} {
+    set im [inv_master $db $tree]
+    if {$im eq "NULL"} {puts "OT_RST_TREE stray [$inst getName] skip: no INV master"; continue}
+    set iv [odb::dbInst_create $blk $im [uniq $blk "[$inst getName]_rtsinv"]]
+    foreach t [$iv getITerms] { if {[$t isInputSignal]} {$t connect $pnet} }
+    set nnet [odb::dbNet_create $blk [uniq $blk "[$inst getName]_rts_qn"]]
+    foreach t [$iv getITerms] { if {[$t isOutputSignal]} {$t connect $nnet} }
+    dict set newnets [$nnet getName] 1
+    lassign [ctr $li] cx cy
+    seat $iv $cx $cy
+    $lt disconnect; $lt connect $nnet
+   } else {
+    $lt disconnect; $lt connect $pnet
+   }
+   dict set newnets [$pnet getName] 1
+   # delete the load-less transparent leg (iterate: deepest first)
+   set changed 1
+   while {$changed} {
+    set changed 0; set keep {}
+    foreach t $tree {
+     set nload 0
+     foreach ot [outs $t] { foreach x [[$ot getNet] getITerms] { if {![$x isOutputSignal]} {incr nload} } }
+     if {$nload == 0} {
+      set onets {}; foreach ot [outs $t] {lappend onets [$ot getNet]}
+      set inets {}; foreach x [$t getITerms] { if {[$x isInputSignal] && [$x getNet] ne "NULL"} {lappend inets [$x getNet]} }
+      odb::dbInst_destroy $t
+      foreach n [concat $onets $inets] { if {[llength [$n getITerms]] == 0 && [llength [$n getBTerms]] == 0} {odb::dbNet_destroy $n} }
+      incr removed; set changed 1
+     } else {lappend keep $t}
+    }
+    set tree $keep
+   }
+   incr fixed
+   puts [format "OT_RST_TREE stray %s -> %s parity %d transparent_cells %d stray_um %.1f direct_um %.1f" [$inst getName] [$li getName] $par $n0 [expr {$far/double($dbu)}] [expr {[dist [ctr $inst] [ctr $li]]/double($dbu)}]]
+  }
+  return [list $fixed $removed]
+ }
  proc run {} {
   variable taken; variable sw; variable drivers {}; variable newnets {}; variable ldepth
   set blk [ord::get_db_block]; set db [ord::get_db]
@@ -716,6 +792,8 @@ namespace eval ::ot_rst_tree {
   set khf [env OT_RST_TREE_KEEP_HOLD_FLOOR_PS 100]
   set stock {}; set nstock 0; set nlrep 0; set nlfail 0
   set nchain 0
+  lassign [stray_pass $blk $db] nstray nstrayrm
+  puts "OT_RST_TREE_STRAY fixed $nstray bufs_removed $nstrayrm"
   if {$keepb} {estimate_parasitics -placement}
   # ROUNDS: the census is re-taken on the edited netlist, so a source that only became wide through this pass's own copies
   # (an upstream reset driver now feeding N copies, a launcher re-seated after its driver clustered it) is treed as well
@@ -911,7 +989,7 @@ namespace eval ::ot_rst_tree {
    }
   }
   puts "OT_RST_TREE_BUFNETS [llength $bufnets] min_tap_copy_loads $bufmin"
-  if {!$ronly && [env OT_RST_TREE_REPAIR 1] eq "1" && ([dict get $tot sources] > 0 || [llength $bufnets] > 0)} {
+  if {!$ronly && [env OT_RST_TREE_REPAIR 1] eq "1" && ([dict get $tot sources] > 0 || $nstray > 0 || [llength $bufnets] > 0)} {
    foreach bn $bufnets {dict set newnets $bn 1}
    set n0 [llength [$blk getInsts]]
    estimate_parasitics -placement

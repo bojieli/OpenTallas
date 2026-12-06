@@ -971,6 +971,37 @@ def test_cross_tap_async_leaf_gets_a_driver_on_its_tap(tmp_path):
     assert ok, out
 
 
+def stray_ok(tmp_path, hook=None):
+    # KV-RESET 12-05 (kv3_hg_v1p2 u_rrl_340 -> u_ft_ft1_o_3/RESETN): a FIRM source with ONE async load whose polarity INV and
+    # repair buffer sit ~900 um away from both FIRM ends is rebuilt (INV at the load, detour gone, same register, same
+    # polarity); a lone-load source whose INV is next to its load (q.near) is left byte-as-is
+    body = ("set Q [mkinst q.stray DFFHQNx1_ASAP7_75t_R 100000 100000 FIRM]\ncon $Q CLK $::NBYN(clk_t1); con $Q D $::NBYN(lpad.r0_q)\n"
+            "set nq [mknet q.stray_qn]; con $Q QN $nq\n"
+            "set iv [mkinst q.stray_inv INVx2_ASAP7_75t_R 1000000 300000]; con $iv A $nq; set nv [mknet q.stray_y]; con $iv Y $nv\n"
+            "set bf [mkinst q.stray_buf BUFx6f_ASAP7_75t_R 1000000 320000]; con $bf A $nv; set nb [mknet q.stray_b]; con $bf Y $nb\n"
+            "set f [mkinst q.leaf DFFASRHQNx1_ASAP7_75t_R 110000 110000 FIRM]; con $f CLK $::NBYN(clk_t1); con $f D $::NBYN(tie_h); con $f RESETN $nb\n"
+            "set fn [mknet q.leaf_qn]; con $f QN $fn\n"
+            "set Q2 [mkinst q.near DFFHQNx1_ASAP7_75t_R 100000 400000 FIRM]\ncon $Q2 CLK $::NBYN(clk_t1); con $Q2 D $::NBYN(lpad.r0_q)\n"
+            "set nq2 [mknet q.near_qn]; con $Q2 QN $nq2\n"
+            "set iv2 [mkinst q.near_inv INVx2_ASAP7_75t_R 105000 405000]; con $iv2 A $nq2; set nv2 [mknet q.near_y]; con $iv2 Y $nv2\n"
+            "set f2 [mkinst q.nleaf DFFASRHQNx1_ASAP7_75t_R 110000 410000 FIRM]; con $f2 CLK $::NBYN(clk_t1); con $f2 D $::NBYN(tie_h); con $f2 RESETN $nv2\n"
+            "set fn2 [mknet q.nleaf_qn]; con $f2 QN $fn2\n"
+            "set ::env(OT_RST_TREE) 1\nset ::env(OT_RST_TREE_REPAIR) 0\nset ::env(OT_RST_TREE_LAUNCH_DEPTH) 0\nsource @HOOK@\nset bad 0\n"
+            "lassign [back [pin $::IBYN(q.leaf) RESETN]] dn dp hops\n"
+            "if {$dn ne {q.stray} || $dp != 1 || $hops != 1} {incr bad; puts \"FN $dn $dp $hops\"}\n"
+            "set t [[pin $::IBYN(q.leaf) RESETN] getNet]; set d [drv_of $t]; if {$d eq {} || [dist [$d getInst] $::IBYN(q.leaf)] > 100000} {incr bad; puts \"INV not at the load\"}\n"
+            "if {[info exists ::IBYN(q.stray_buf)] || [info exists ::IBYN(q.stray_inv)]} {incr bad; puts \"old leg kept\"}\n"
+            "if {![info exists ::IBYN(q.near_inv)]} {incr bad; puts \"near INV removed\"}\n"
+            "puts \"BAD $bad\"\n")
+    rc, out = tree_ok(body, tmp_path, hook)
+    return (rc == 0 and "BAD 0" in out and "OT_RST_TREE_STRAY fixed 1 " in out), out
+
+
+def test_lone_load_source_with_a_stray_inverter_is_rebuilt(tmp_path):
+    ok, out = stray_ok(tmp_path)
+    assert ok, out
+
+
 SPECIAL = {
     "no_order": order_ok,
     "sync1": lambda t, m: sync_ok(t, m, 1),
@@ -993,6 +1024,8 @@ SPECIAL = {
     "no_copy_inputs": copy_inputs_ok,
     "no_bufnet": bufnet_ok,
     "no_xtap_trigger": xtap_ok,
+    "no_stray_trigger": stray_ok,
+    "stray_off_by_default": stray_ok,
     "no_restore": scope_ok,
     "no_keep": keep_ok,
     "no_local_repair": local_ok,
@@ -1046,6 +1079,8 @@ MUTANTS = {
     "no_copy_inputs": ("[$drv findITerm $mt] connect [$it getNet]; dict set newnets [[$it getNet] getName] 1}", "[$drv findITerm $mt] connect [$it getNet]}"),
     "no_tapbox": ("    set m [inbox $k $m]\n    seat $drv {*}$m", "    seat $drv {*}$m"),
     "no_xtap_trigger": ("   if {!$xt && ($x1-$x0)+($y1-$y0) < $minspan && $far <= $rad} continue", "   if {($x1-$x0)+($y1-$y0) < $minspan && $far <= $rad} continue"),
+    "no_stray_trigger": ("   if {!$stray} continue", "   if {0} continue"),
+    "stray_off_by_default": ("[env OT_RST_TREE_STRAY 1] ne \"1\"", "[env OT_RST_TREE_STRAY 0] ne \"1\""),
     "no_restore": ("   foreach n $held { $n setDoNotTouch 0 }", ""),
     "no_pin": ("    lappend leaves [list $it $par]\n   }\n  }\n  return $stuck\n }", "    lappend leaves {}\n   }\n  }\n  return $stuck\n }"),
     "no_cleanup": ("    if {$loads == 0} {", "    if {0} {"),
