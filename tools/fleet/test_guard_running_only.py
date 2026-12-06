@@ -95,3 +95,18 @@ def test_spooled_export_unit_protects_signoff_folder_and_ancestors(monkeypatch, 
     assert G.spool_refusal(str(base) + "-sibling") is None
     os.utime(spool / "abc.json", (1, 1))                    # stuck for hours: no longer holds
     assert G.spool_refusal(str(base)) is None
+
+
+def test_dir_given_as_a_whole_argv_element_is_seen(monkeypatch, tmp_path):
+    """12-06 hub: `ot-run --dir DIR` / `cmd DIR` has the dir as a complete NUL-terminated argument; it was never matched"""
+    import subprocess, sys, time
+    _env(monkeypatch)
+    d = _dir(tmp_path)
+    p = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)", str(d)])
+    try:
+        time.sleep(0.5)
+        monkeypatch.setattr(G, "live_text", lambda *a, **k: G._live_text())
+        assert "running process" in (G.refuse(str(d)) or "")
+        assert G.names_path("x\x00" + str(d) + "\x00y", str(d))
+    finally:
+        p.kill(); p.wait()

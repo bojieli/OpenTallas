@@ -240,7 +240,7 @@ def _live_text(skip=()):
             if pid not in anc:            # an ancestor's cmdline is the delete request itself; its cwd / open files still count
                 with open(p + "/cmdline", "rb") as f:
                     cmdline = f.read()
-                t.append(cmdline.decode("latin1"))
+                t.append(cmdline.decode("latin1").replace("\0", "\n"))   # RETIRE-FIX 12-06: argv is NUL separated; an argument that IS the dir was never matched
             cwd = os.readlink(p + "/cwd")
             t.append(cwd)
             if b".py" in cmdline and explorer_process(cmdline, cwd):
@@ -1029,7 +1029,7 @@ def names_path(text, p):
     character that cannot continue a path component -- not as the prefix of a longer name"""
     if p not in text:
         return False
-    return re.search(re.escape(p) + r"(?=$|[/\s'\";:,)=|&<>\]}*?`])", text) is not None
+    return re.search(re.escape(p) + r"(?=$|[/\s\x00'\";:,)=|&<>\]}*?`])", text) is not None
 
 
 def lease_refusal(t):
