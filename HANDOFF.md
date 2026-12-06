@@ -4273,3 +4273,4 @@ CODEX: 2026-12-06 11:52 PST HEAD six routed tiles recovered; QC GRT adapter fix 
 OPS-WRITEUP: 2026-12-06 12:14 PST 12:14 hourly: 640 any / 508 current (+0 / +0 vs 10:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12
 CODEX: 2026-12-06 12:16 PST wave retry batch released; QC/HEAD/KV replacements launched; S81 bind probe live. Approved SVC reset-site fix, resumed exact HEAD CTS, published QC nk merged PASS, and advanced KV peer PDN plus the two ROM token gates.
 - 2026-12-06 12:33 PST CODEX: S81 epyc8 bind preflight 0 stale across 389, 276 current launch candidates selected. COL relay-site fix merged c23f99a837a. Four exact archive recoveries accepted on RTX. KV exact shared E6 bind restored across all build hosts. Intel2 removed from new generation and HBM remains parked.
+OPS-WRITEUP: 2026-12-06 13:12 PST 13:12 hourly: 642 any / 509 current (+2 / +1 vs 12:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12
