@@ -43,3 +43,24 @@ def test_proof_gate(tmp_path):
     assert S.proof_ok(str(tmp_path))
     (w / 'cut-equivalence.json').write_text(json.dumps({'cells': 5, 'terminal_bits': 9, 'recomposed_terminal_bits': 8, 'rejected_mutation': 'x'}))
     assert not S.proof_ok(str(tmp_path))
+
+
+def test_flex_floorplan_for_a_kind_with_more_cores():
+    import spine_tile_kit as K
+    mk = lambda i, m, o: dict(inst=i, module=m, outline_um=o, origin_um=[0, 0], physical_inst='u_bound.' + i)
+    tm = [mk('u_r2.u_n23', 'dsfd_node_NNfd', [43.2, 77.76]), mk('u_r2.u_t6', 'ot_s81_sstn_base566', [84.24, 30.24]), mk('u_r2.u_t6__payload', 'ot_s81_sstn_payload536', [86.4, 25.92])]
+    new = {'u_r2.u_n5': 'dsfd_node_NNfd', 'u_r2.u_n6': 'dsfd_node_NNfd', 'u_r2.u_n7': 'dsfd_node_NNfd', 'u_r2.u_t2': 'ot_s81_sstn_base566',
+           'u_r2.u_t2__payload': 'ot_s81_sstn_payload536', 'u_r2.u_t3': 'ot_s81_sstn_base566', 'u_r2.u_t3__payload': 'ot_s81_sstn_payload536'}
+    mp, extras, dropped = K.map_cores_flex(tm, new)
+    assert mp == {'u_r2.u_n23': 'u_r2.u_n5', 'u_r2.u_t6': 'u_r2.u_t2', 'u_r2.u_t6__payload': 'u_r2.u_t2__payload'} and dropped == []
+    assert sorted(i for i, _ in extras) == ['u_r2.u_n6', 'u_r2.u_n7', 'u_r2.u_t3', 'u_r2.u_t3__payload']
+    # after jt the mapped template entries carry the new names
+    t = dict(hard_cores=[dict(h, inst=mp[h['inst']]) for h in tm], clock=dict(taps=[dict(name='u_r2.u_n5', kind='core', xy=[0, 0])]))
+    t = K.relayout(t, extras, dropped)
+    names = [h['inst'] for h in t['hard_cores']]
+    assert len(names) == 7 and len(set(names)) == 7
+    nodes = {h['inst']: h['origin_um'] for h in t['hard_cores'] if h['module'].startswith('dsfd_node_')}
+    assert nodes['u_r2.u_n5'] == [777.6, 8.64] and nodes['u_r2.u_n6'] == [777.6, 414.72] and nodes['u_r2.u_n7'] == [717.12, 8.64]
+    e = next(h for h in t['hard_cores'] if h['inst'] == 'u_r2.u_t3__payload')
+    assert e['physical_inst'] == 'u_bound.u_u_t3_payload' and e['origin_um'][1] != next(h for h in t['hard_cores'] if h['inst'] == 'u_r2.u_t2__payload')['origin_um'][1]
+    assert {tp['name'] for tp in t['clock']['taps']} >= {'u_r2.u_n5', 'u_r2.u_n6', 'u_r2.u_n7'}

@@ -117,9 +117,13 @@ def main(argv=None):
         import shutil; shutil.copy(a.bound, bound)
         clocks = forwarded_clocks(open(bound, errors='replace').read()); cmds = commands(kind, member, root, a.tmpl_kit or os.path.join(root, 'tmpl'), clocks)
     if not os.path.exists(bound): raise SystemExit('no bound netlist at %s' % bound)
-    if subprocess.call(cmds['cut']): raise SystemExit('cut/proof failed')
-    if not proof_ok(p['work']): raise SystemExit('recompose proof is not rc 0: %s/proof/cut-equivalence.json' % p['work'])
-    if subprocess.call(cmds['kit']): raise SystemExit('spine_tile_kit failed')
+    # resume, never restart: a proven cut and a generated kit are reused (delete work/ or kit/mini_spine.json to redo a stage)
+    if proof_ok(p['work']): print('RESUME cut+proof reused', p['work'])
+    else:
+        if subprocess.call(cmds['cut']): raise SystemExit('cut/proof failed')
+        if not proof_ok(p['work']): raise SystemExit('recompose proof is not rc 0: %s/proof/cut-equivalence.json' % p['work'])
+    if os.path.exists(os.path.join(p['kit'], 'mini_spine.json')): print('RESUME kit reused', p['kit'])
+    elif subprocess.call(cmds['kit']): raise SystemExit('spine_tile_kit failed')
     if subprocess.call(cmds['gen'], env=dict(os.environ, OT_GEN_WT=os.environ.get('OT_GEN_WT', REPO))): raise SystemExit('gen.py phys failed')
     print('KIT READY', p['gen']); print(launch_line(root, kind)); return 0
 

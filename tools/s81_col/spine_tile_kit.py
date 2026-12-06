@@ -42,6 +42,63 @@ def map_cores(tmpl_hc, new_cores):
     return mp
 
 
+def map_cores_flex(tmpl_hc, new_cores):
+    """TILES2-SPINE: kinds whose hard-core multiset differs from the template (h9r1, h9r0a/b1/b2/c have 11-13 nodes and 3 station pairs, the h9r2
+    template 6 nodes and 2 pairs).  -> (mp {tmpl_inst: new_inst} for the cores both have, per module in sorted instance order; extras [(new_inst, module)]
+    the template has no slot for; dropped [tmpl_inst] the new kind lacks).  The caller re-lays the floorplan out (relayout)."""
+    key = lambda s: (instnum(s), s.endswith('__payload'))
+    byt, byn = {}, {}
+    for h in tmpl_hc: byt.setdefault(h['module'], []).append(h['inst'])
+    for i, m in new_cores.items(): byn.setdefault(m, []).append(i)
+    mp, extras, dropped = {}, [], []
+    for m in sorted(set(byt) | set(byn)):
+        a, b = sorted(byt.get(m, []), key=key), sorted(byn.get(m, []), key=key)
+        mp.update(zip(a, b)); dropped += a[len(b):]; extras += [(i, m) for i in b[len(a):]]
+    return mp, extras, dropped
+
+
+NODE_PITCH, NODE_TOP_Y, NODE_BOT_Y, NODE_X0 = 60.48, 8.64, 414.72, 777.6
+STN_BASE_X, STN_PAY_X = 138.24, 8.64
+STN_Y = (25.92, 406.08, 200.0, 120.0, 300.0)
+
+
+def relayout(t, extras, dropped, tmpl_inst_by_module=None):
+    """re-place the hard cores of the mapped template plan after map_cores_flex: nodes alternate over the top and bottom rows, right to left from x 777.6
+    at 60.48 um pitch; station pair k (base566 + payload536 of tile k) sits at the template x with one y per pair.  Extras copy a template entry of the
+    same module; dropped template cores are removed (with their clock taps).  Clock taps follow their core."""
+    import copy
+    hc = {h['inst']: h for h in t['hard_cores']}
+    taps = {tp['name']: tp for tp in t['clock'].get('taps', [])}
+    for d in dropped:
+        hc.pop(d, None)
+    for d in list(taps):
+        if d not in hc and d.startswith('u_r2.') and taps[d].get('kind') == 'core': taps.pop(d)
+    for inst, m in extras:
+        name = inst
+        src = next(h for h in hc.values() if h['module'] == m)
+        e = copy.deepcopy(src); e['inst'] = name
+        e['physical_inst'] = 'u_bound.' + re.sub(r'^u_r2\.u_', 'u_u_', name).replace('__payload', '_payload')
+        hc[name] = e
+        st = next((tp for n, tp in taps.items() if n == src['inst']), None)
+        if st: taps[name] = dict(copy.deepcopy(st), name=name)
+    nodes = sorted((h for h in hc.values() if h['module'].startswith('dsfd_node_')), key=lambda h: instnum(h['inst']))
+    for i, h in enumerate(nodes):
+        col, row = divmod(i, 2)
+        h['origin_um'] = [round(NODE_X0 - NODE_PITCH * col, 3), NODE_TOP_Y if row == 0 else NODE_BOT_Y]
+    pairs = {}
+    for h in hc.values():
+        if h['module'].startswith('ot_s81_sstn_'): pairs.setdefault(instnum(h['inst']), []).append(h)
+    for k, n in enumerate(sorted(pairs)):
+        for h in pairs[n]:
+            h['origin_um'] = [STN_BASE_X if h['module'].endswith('base566') else STN_PAY_X, STN_Y[k % len(STN_Y)]]
+    for h in hc.values():
+        tp = taps.get(h['inst'])
+        if tp: tp['xy'] = [round(h['origin_um'][0] + h['outline_um'][0] / 2 + 23.0, 3), round(h['origin_um'][1] + h['outline_um'][1] / 2, 3)]
+    t['hard_cores'] = sorted(hc.values(), key=lambda h: h['inst'])
+    t['clock']['taps'] = [tp for tp in t['clock'].get('taps', []) if tp['name'] in taps or tp.get('kind') != 'core'] + [tp for n, tp in taps.items() if n not in {x['name'] for x in t['clock'].get('taps', [])}]
+    return t
+
+
 def core_modules(bound_sv):
     txt = open(bound_sv).read()
     res = {}
@@ -196,7 +253,13 @@ def main():
     t = P['partition_types'][TT]
     newc = core_modules(sr + '/%s_bound.sv' % K)
     newc = {'u_r2.' + re.sub(r'^u_u_', 'u_', i).replace('_payload', '__payload'): m for i, m in newc.items()}
-    mp = map_cores(t['hard_cores'], newc)
+    flex = None
+    try:
+        mp = map_cores(t['hard_cores'], newc)
+    except AssertionError:
+        mp, extras, dropped = map_cores_flex(t['hard_cores'], newc)
+        flex = (extras, dropped)
+        print('FLEX floorplan: template has %d cores, kind has %d; extras %s dropped %s' % (len(t['hard_cores']), len(newc), [e[0] for e in extras], dropped))
     pat = re.compile(r'u_r2\.u_(?:n|t)\d+(?:__payload)?(?![\w])')
     phys = {'u_bound.' + re.sub(r'^u_r2\.u_', 'u_u_', k).replace('__payload', '_payload'):
             'u_bound.' + re.sub(r'^u_r2\.u_', 'u_u_', v).replace('__payload', '_payload') for k, v in mp.items()}
@@ -207,6 +270,8 @@ def main():
         s = ppat.sub(lambda m: phys.get(m[0], m[0]), s)
         return json.loads(s)
     t = jt(t)
+    if flex:
+        t = relayout(t, flex[0], flex[1])
     t['hard_cores'].sort(key=lambda h: h['inst'])
     outline = [float(v) for v in a.outline.split(',')] if a.outline else t['outline_um']
     t['outline_um'] = outline
