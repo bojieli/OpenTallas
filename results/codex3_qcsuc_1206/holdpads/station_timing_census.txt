@@ -1,0 +1,10 @@
+tt SO PARASITICS spef
+tt SO STD_WNS_MAX 29.43
+tt SO STD_WNS_MIN -219.77
+tt SO STD_MIN_START port 3 other 0 reg 0 trunc 0 err 0 oport 0
+tt SO STD_MIN_NONPORT n 0 wns 0.00 core_n 0 core_wns 0.00
+ff SO PARASITICS spef
+ff SO STD_WNS_MAX 91.69
+ff SO STD_WNS_MIN -213.61
+ff SO STD_MIN_START port 3 other 4 reg 4 trunc 0 err 0 oport 0
+ff SO STD_MIN_NONPORT n 4 wns -9.84 core_n 4 core_wns -9.84

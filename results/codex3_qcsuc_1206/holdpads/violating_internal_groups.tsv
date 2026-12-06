@@ -1,0 +1,5 @@
+launch_tap	capture_tap	slack_ps	startpoint	endpoint
+clk_t69	clk_t66	-9.84	u_bound.u_ft_rsf_o_4/q[198]$_DFF_P_/QN	u_bound.u_ft_rsf_o_5/q[198]$_DFF_P_/D
+clk_t69	clk_t66	-5.57	u_bound.u_ft_rsf_o_4/q[223]$_DFF_P_/QN	u_bound.u_ft_rsf_o_5/q[223]$_DFF_P_/D
+clk_t40	clk_t45	-2.33	u_bound.u_ist_x_su_c_i__u_lane6_1_1/q[467]$_DFF_P_/QN	u_bound.u_ist_x_su_c_i__u_lane6_1_2/q[467]$_DFF_P_/D
+clk_t40	clk_t45	-1.84	u_bound.u_ist_x_su_c_i__u_lane6_1_1/q[397]$_DFF_P_/QN	u_bound.u_ist_x_su_c_i__u_lane6_1_2/q[397]$_DFF_P_/D
