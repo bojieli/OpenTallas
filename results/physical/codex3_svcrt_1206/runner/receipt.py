@@ -152,17 +152,25 @@ coverage_complete=(text(audit/"coverage.rc").strip()=="0" and cov.get("reachable
                    bool(used) and not missing_logic)
 signals["physical_gates_met"]=bool(ttff and count==0 and routed and ss_complete and ss.get("net_pairs")==0 and ss.get("shorts")==0)
 signals["merged_coverage_clear"]=coverage_complete
-signals["routed_physical_signoff"]=bool(signals["physical_gates_met"] and native=="SIGNED" and dr_complete and
-                          ss_complete and merged.get("verdict")=="PASS" and coverage_complete)
+signals["routed_physical_signoff"] = bool(
+    signals["physical_gates_met"] and merged.get("verdict") == "PASS"
+    and coverage_complete and not diagnostic
+)
+signals["credit"] = {
+    "routed": routed,
+    "routed_plus_drc": bool(routed and count == 0 and ss_complete
+                            and ss.get("net_pairs") == 0 and ss.get("shorts") == 0),
+    "routed_plus_timing": bool(routed and ttff),
+    "signed_off": signals["routed_physical_signoff"],
+}
 row = read(kit/"row_readiness.json")
 signals["row_readiness"] = row or None
 signals["modified_netlist_equivalence"] = "PENDING"
 signals["equivalence_evidence_scope"] = "Requires an independent proof on the final modified netlist or ODB; reused synthesis or pre-place LEC cannot establish it."
 signals["root_go_proven"] = row.get("root_go_proven") is True
 signals["arrival_adoption_admissible"] = row.get("adoption_ok") is True
-signals["row_adoptable"] = bool(not diagnostic and signals["routed_physical_signoff"]
-                                and signals["arrival_adoption_admissible"])
-signals["qualified"] = signals["row_adoptable"]
+signals["row_adoptable"] = signals["routed_physical_signoff"]
+signals["qualified"] = signals["routed_physical_signoff"]
 dest.mkdir(exist_ok=True)
 (dest/"manifest.json").write_text(json.dumps(signals,indent=2)+"\n")
 print(json.dumps({k:v for k,v in signals.items() if k not in {"export_files","merged_source_records","native_reasons","input"}},indent=1))

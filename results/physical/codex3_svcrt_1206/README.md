@@ -1,6 +1,6 @@
 # S81 service row t4 closure
 
-Target `svc_hi_dsdv_svc_rs__t4` at 833 ps. The corrected ROM headers incorporate the three +2 pad changes. The strict bind receipt used by the generator reports zero misaligned nodes and zero torn words. That receipt separately carries `ROOT_GO_UNPROVEN`. The physical run tracks the corrected RTL and the release row must use its own readiness receipt.
+Target `svc_hi_dsdv_svc_rs__t4` at 833 ps. The corrected ROM headers incorporate the three +2 pad changes. The strict bind receipt used by the generator reports zero misaligned nodes and zero torn words. That receipt separately carries `ROOT_GO_UNPROVEN`. The physical run tracks the corrected RTL. The readiness receipt carries the separate whole-die result.
 
 ## Corrected t4 build
 
@@ -32,4 +32,10 @@ The stock-reset candidate completed native CTS, including the hook that stopped 
 
 Post-hook TT setup WNS is **ESTIMATE −351.17 ps**, TNS **ESTIMATE −72,804.2 ps**, with propagated clocks and placement RC. The native CTS raw hold estimate is −231.44 ps. Multi-scene repair is active before GRT. Detailed routing and EXTRACTED timing remain pending.
 
-The primary candidate on epyc13 `oth-ubuntu-2831392-1796548857` continues the T2 reset search. The sibling whole-die gate on epyc8 `oth-ubuntu-2483402-1796551628` returned NOT-READY because strict bind refused to emit with fewer than two workers. SVC-ARRIVAL started its retry on epyc10 `oth-ubuntu-1587649-1796567135` with a 300 GiB lease.
+The primary candidate on epyc13 `oth-ubuntu-2831392-1796548857` completed the T2 reset search and advanced into native CTS. The sibling whole-die gate on epyc8 `oth-ubuntu-2483402-1796551628` returned NOT-READY because strict bind refused to emit with fewer than two workers. SVC-ARRIVAL started its retry on epyc10 `oth-ubuntu-1587649-1796567135` with a 300 GiB lease.
+
+## Owner 12-06 restart
+
+Detailed routing and export run first. On epyc9, `oth-ubuntu-2912110-1796570357` branches from the completed stock-reset CTS database. It runs the native pin-access, GRT, DRT, and antenna steps directly. It retains the kit routing layers and PG reservation hooks. Optional pre-GRT timing work, GRT timing and slew repair, and max-wire insertion are omitted in this candidate. The stage-1 export contains the exact `5_2_route.odb`, DEF, netlist, abstract LEF, SDC, and router JSON with SHA-256 hashes. The inherited native repair paths continue in parallel.
+
+The stage-2 runner takes the stage-1 export as input, checks its hashes, produces the final filled ODB and SPEF, and runs fresh TT and FF with the pinned flat-window SDC and real tap arrivals. The geometry audit uses the exact final ODB. The latest owner rule makes fresh DRC and arrival advisory for credit. Router DRC, all-layer routing shorts, extracted TT and internal FF timing, and merged GDS coverage determine the corresponding credit tiers. The whole-die readiness run is advisory for launching the sibling kits. SVC-ARRIVAL owns its sibling-kit runs.
