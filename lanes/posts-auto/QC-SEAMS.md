@@ -1,0 +1,1 @@
+- 2026-12-05 17:10 PST DONE [QC-SEAMS] ot-run oth-ubuntu-3625209-1796518441 on outgoing-giraffe: rc=0 after 999 s, ended 01:10:30, log /srv/opentallas-scratch2/claude/QC-SEAMS/diag_FF.otrun, cmd: --mem 20 --threads 4 --disk 20 --hosts epyc8 --priority die --dir /srv/opentallas-scratch2/claude/QC-SEAMS -- bash diag.sh FF
