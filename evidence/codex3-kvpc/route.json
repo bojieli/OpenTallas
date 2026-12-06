@@ -65,6 +65,22 @@
     "source_grt_tcl_sha256": "034fdc06cb9ab351b72fa641edfbe17e43ccfcdf27633138d10d2325c24dd406",
     "clock_cap_overlay_sha256": "a0461204bf362b106529f8446ec8e4695f38c7e9969ed4d608af0923a7b19a5f",
     "image": "openroad/orfs:asap7lock-ot6",
-    "switch": "OT_DRT_TOP_WRONGWAY=1"
+    "switch": "OT_DRT_TOP_WRONGWAY=1",
+    "global_route": {
+      "clock_net_count": 6675,
+      "clock_phase_overflow": 43,
+      "signal_net_count": 405149,
+      "signal_phase_overflow": 16,
+      "odb_sha256": "d57fe7f6c1d71811cd1cfd0a2883990b11bda03a55c0d16a604b78fa53b5b0a1",
+      "stage_sdc_sha256": "b6973d4c133fba301bfa73a7969f49be775b319832a2e9d7124be4401cafc45c",
+      "guide_sha256": "b090a5eed5e46d29fac324d2a28f2608f238864055a48bf5f0e7226d6df78671",
+      "metrics_sha256": "1155a77a8dbe38e2670feb600752af1da589519cfc4ec14cc2c9c91e3910efd8",
+      "setup": {
+        "classification": "ESTIMATE",
+        "corner": "TT",
+        "wns_ps": -49.0045,
+        "tns_ps": -68.4108
+      }
+    }
   }
 }
