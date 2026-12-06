@@ -1090,3 +1090,4 @@
 - 2026-12-06 04:00 PST ALERT NO-PROGRESS qwen_kvsys: 86 eligible rows, 0 KIT-WAVE LAUNCH for 574 min (last 18:26) and 0 private-spec launches for 60 min (last none in window); 2 hold(s): 0 without eta, 2 overdue; NO-LAUNCH x16
 - 2026-12-06 11:11 PST ALERT [PROGRESS-WATCH -> COORD] TICK-DEAD: no autopilot TICK-TIMES line since 10:51:06 (21 min; no launch or classify meanwhile) running tick started 10:55:06, last mark 'after admit_new'. Look: systemctl --user status autopilot.service; autopilot/tick_stack.log
 - 2026-12-06 12:25 PST ALERT NO-ADVANCE qwen_kvsys: 2 item(s) with 2+ attempts in 6 h ending on the same failing stage with an unchanged input digest (kv3_hgi_v4 x2@kit_rtl, kv3_hgi_v3 x2@kit_rtl)
+- 2026-12-06 15:07 PST ALERT NO-ADVANCE qwen_compute: 1 item(s) with 2+ attempts in 6 h ending on the same failing stage with an unchanged input digest (slw_st_a_v1__clfc5867a6__pvdf8e5ca4 x2@gen)
