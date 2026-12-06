@@ -1,0 +1,305 @@
+ot-run: epyc10         admits     0 GB (avail 110, reserve 0, fresh 0, peak 442.7, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 397/96 running 96 disk 4022 GB 
+ot-run: -> epyc10 (will queue: admits 0 GB < 8 GB)
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch3/claude/rt-data/1dfd2540d5e9 (current; TOOLSTALE reference for the whole run)
+ot-heavy: admitted on civil-redfish as oth-ubuntu-1298090-1796598006 after 2 s
+{
+  "measurement": "EXTRACTED",
+  "period_ps": 833,
+  "tt_setup_ps": 8.49,
+  "ff_internal_hold_ps": -208.93,
+  "ff_internal_hold_violators": 309,
+  "timing_pass": false,
+  "timing_units": [
+    "oth-ubuntu-3855394-1796594395"
+  ],
+  "router_drc": 0,
+  "clock_sites": {
+    "def_sha256": "eea1ab0c09b5df7066e1ec7280e8be12cc8bff5d9cb3bb46c92dbfc81009e3c0",
+    "freeze_sha256": "5683882ef5a01d358636a2c362345163c93050274b4982168a2a58248e852c3e",
+    "frozen_clock_ports": 137,
+    "matched_clock_ports": 137,
+    "aliases": {
+      "fclk_in_cland_dn_0": "fclk_in_cland_dn_0[0]",
+      "fclk_in_cland_dn_1": "fclk_in_cland_dn_1[0]",
+      "fclk_in_ft0_i": "fclk_in_ft0_i[0]",
+      "fclk_in_ft1_i": "fclk_in_ft1_i[0]",
+      "fclk_in_ft2_i": "fclk_in_ft2_i[0]",
+      "fclk_in_ft3_i": "fclk_in_ft3_i[0]",
+      "fclk_in_ft4_i": "fclk_in_ft4_i[0]",
+      "fclk_in_ft5_i": "fclk_in_ft5_i[0]"
+    },
+    "missing": [],
+    "mismatches": {}
+  },
+  "corner_taps": {
+    "tt": {
+      "clk": {
+        "samples": 119,
+        "min_ps": 442.81,
+        "max_ps": 460.53
+      },
+      "clk_t102": {
+        "samples": 482,
+        "min_ps": 411.89,
+        "max_ps": 463.9
+      },
+      "clk_t12": {
+        "samples": 199,
+        "min_ps": 429.71,
+        "max_ps": 490.95
+      },
+      "clk_t15": {
+        "samples": 1,
+        "min_ps": 363.77,
+        "max_ps": 394.77
+      },
+      "clk_t16": {
+        "samples": 450,
+        "min_ps": 429.06,
+        "max_ps": 462.35
+      },
+      "clk_t2": {
+        "samples": 183,
+        "min_ps": 404.24,
+        "max_ps": 465.22
+      },
+      "clk_t22": {
+        "samples": 409,
+        "min_ps": 415.05,
+        "max_ps": 452.51
+      },
+      "clk_t25": {
+        "samples": 540,
+        "min_ps": 420.62,
+        "max_ps": 462.91
+      },
+      "clk_t27": {
+        "samples": 53,
+        "min_ps": 413.87,
+        "max_ps": 444.76
+      },
+      "clk_t33": {
+        "samples": 397,
+        "min_ps": 423.77,
+        "max_ps": 476.39
+      },
+      "clk_t34": {
+        "samples": 5,
+        "min_ps": 424.87,
+        "max_ps": 448.79
+      },
+      "clk_t35": {
+        "samples": 79,
+        "min_ps": 455.3,
+        "max_ps": 511.62
+      },
+      "clk_t38": {
+        "samples": 845,
+        "min_ps": 430.72,
+        "max_ps": 475.38
+      },
+      "clk_t42": {
+        "samples": 238,
+        "min_ps": 413.74,
+        "max_ps": 447.59
+      },
+      "clk_t48": {
+        "samples": 101,
+        "min_ps": 425.18,
+        "max_ps": 458.29
+      },
+      "clk_t50": {
+        "samples": 360,
+        "min_ps": 376.65,
+        "max_ps": 432.04
+      },
+      "clk_t63": {
+        "samples": 51,
+        "min_ps": 353.49,
+        "max_ps": 426.43
+      },
+      "clk_t73": {
+        "samples": 38,
+        "min_ps": 384.23,
+        "max_ps": 425.59
+      },
+      "clk_t78": {
+        "samples": 186,
+        "min_ps": 408.8,
+        "max_ps": 453.23
+      },
+      "clk_t82": {
+        "samples": 441,
+        "min_ps": 407.08,
+        "max_ps": 457.7
+      },
+      "clk_t91": {
+        "samples": 507,
+        "min_ps": 438.45,
+        "max_ps": 475.31
+      },
+      "clk_t92": {
+        "samples": 320,
+        "min_ps": 344.19,
+        "max_ps": 452.28
+      },
+      "clk_t97": {
+        "samples": 46,
+        "min_ps": 380.04,
+        "max_ps": 421.01
+      },
+      "clk_t98": {
+        "samples": 208,
+        "min_ps": 388.5,
+        "max_ps": 442.48
+      },
+      "fclk_in_cland_dn_0": {
+        "samples": 8,
+        "min_ps": -11.5,
+        "max_ps": 62.73
+      },
+      "fclk_in_cland_dn_1": {
+        "samples": 8,
+        "min_ps": -4.71,
+        "max_ps": 70.23
+      }
+    },
+    "ff": {
+      "clk": {
+        "samples": 119,
+        "min_ps": 345.07,
+        "max_ps": 362.68
+      },
+      "clk_t102": {
+        "samples": 482,
+        "min_ps": 316.25,
+        "max_ps": 376.88
+      },
+      "clk_t12": {
+        "samples": 199,
+        "min_ps": 333.74,
+        "max_ps": 389.5
+      },
+      "clk_t15": {
+        "samples": 1,
+        "min_ps": 284.23,
+        "max_ps": 315.23
+      },
+      "clk_t16": {
+        "samples": 450,
+        "min_ps": 322.69,
+        "max_ps": 356.24
+      },
+      "clk_t2": {
+        "samples": 183,
+        "min_ps": 304.24,
+        "max_ps": 359.11
+      },
+      "clk_t22": {
+        "samples": 409,
+        "min_ps": 322.06,
+        "max_ps": 353.29
+      },
+      "clk_t25": {
+        "samples": 540,
+        "min_ps": 308.26,
+        "max_ps": 350.53
+      },
+      "clk_t27": {
+        "samples": 53,
+        "min_ps": 304.95,
+        "max_ps": 335.8
+      },
+      "clk_t33": {
+        "samples": 397,
+        "min_ps": 327.93,
+        "max_ps": 377.79
+      },
+      "clk_t34": {
+        "samples": 5,
+        "min_ps": 312.39,
+        "max_ps": 336.24
+      },
+      "clk_t35": {
+        "samples": 79,
+        "min_ps": 347.04,
+        "max_ps": 408.74
+      },
+      "clk_t38": {
+        "samples": 845,
+        "min_ps": 328.47,
+        "max_ps": 365.98
+      },
+      "clk_t42": {
+        "samples": 238,
+        "min_ps": 306.58,
+        "max_ps": 340.59
+      },
+      "clk_t48": {
+        "samples": 101,
+        "min_ps": 313.13,
+        "max_ps": 346.36
+      },
+      "clk_t50": {
+        "samples": 360,
+        "min_ps": 287.43,
+        "max_ps": 335.79
+      },
+      "clk_t63": {
+        "samples": 51,
+        "min_ps": 271.79,
+        "max_ps": 324.86
+      },
+      "clk_t73": {
+        "samples": 38,
+        "min_ps": 280.91,
+        "max_ps": 321.78
+      },
+      "clk_t78": {
+        "samples": 186,
+        "min_ps": 302.3,
+        "max_ps": 345.97
+      },
+      "clk_t82": {
+        "samples": 441,
+        "min_ps": 297.69,
+        "max_ps": 348.56
+      },
+      "clk_t91": {
+        "samples": 507,
+        "min_ps": 328.12,
+        "max_ps": 364.49
+      },
+      "clk_t92": {
+        "samples": 320,
+        "min_ps": 256.58,
+        "max_ps": 341.05
+      },
+      "clk_t97": {
+        "samples": 46,
+        "min_ps": 283.78,
+        "max_ps": 324.63
+      },
+      "clk_t98": {
+        "samples": 208,
+        "min_ps": 291.21,
+        "max_ps": 343.24
+      },
+      "fclk_in_cland_dn_0": {
+        "samples": 8,
+        "min_ps": -22.29,
+        "max_ps": 51.95
+      },
+      "fclk_in_cland_dn_1": {
+        "samples": 8,
+        "min_ps": -16.12,
+        "max_ps": 58.87
+      }
+    }
+  },
+  "odb_sha256": "3b207b16572aecbf5c19bc2de425c3eb8f61e27e3c0251974cce3973ab7b7fb0",
+  "spef_sha256": "ed3463bae4811f535f02b60343be97806a9de98d1af03649a25e6f7bb0bed875",
+  "sdc_sha256": "bc3424202ed3a952e88e13b8c8c90fd8627597bc0ace73ac26c5aa80d8115d96",
+  "signoff": "/srv/opentallas-scratch2/claude/CODEX3-LEAFREP/frozen-t74/evidence/timing.T98FuQO0/signoff.json"
+}
+ot-run: RAN on epyc10 (unit oth-ubuntu-1298090-1796598006): exit 0
