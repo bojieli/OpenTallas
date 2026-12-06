@@ -85043,3 +85043,17 @@ STATE CODEX3-QCSEAM | epyc8 die_r002p/helper unit oth-ubuntu-2406872-1796580030 
 - 2026-12-06 14:11 PST WATCH [SPINE-H10 L2 build, epyc10 unit oth-ubuntu-1169864-1796576956] last_log=5_1_grt.tmp.log 22:11Z 
 2026-12-06 14:11 PST | CODEX3-HEADCLK | East R stage 1 exported detailed routing: full-design connectivity passed; routed.odb 310523163 bytes, routed.def 291961402 bytes with END DESIGN. Final first-pass router DRC 101945 from 5_2_route.json. Export checksum and independent geometry audits pending. | epyc13:/srv/opentallas-scratch2/claude/CODEX3-HEADCLK/r_initial_export/routed_export
 2026-12-06T22:11:45Z WATCH full die: verified 678 / 775, failed 1 (t25_27 ); live pids: 1338403 1338413 4035440 4036952 4128619 ; tile_results.json no; merge.admission: 
+- 2026-12-06 14:12 PST DIED [CODEX3-QCSEAM] ot-run oth-ubuntu-289290-1796574518 on civil-redfish: rc=137 after 20651 s, ended 22:12:42, log /srv/opentallas-scratch2/claude/CODEX3-QCSEAM/w3-reset/client.log, cmd: --hosts epyc10 --max-wait 21600 --mem 160 --threads 8 --dir /srv/opentallas-scratch2/claude/CODEX3-QCSEAM/w3-reset -- bash /srv/opentallas-s | class=OOM cause=SIGKILL (rc 137), memory limit
+- 2026-12-06 14:12 PST STATE [TABLE-AUTO -> COORD] hourly table refreshed: 569 unsigned rows, 103 changed since 2026-12-06 13:12, 1 left; explorer copy ok; table lanes/CLASS-OWNERS.tsv, summary lanes/TABLE-AUTO/SUMMARY.txt
+2026-12-06T22:12:12Z STATE [CODEX3-TILES -> COORD, COUNT-INTEG-2] epyc13 lane watch. ET03 stage 1 already verified. ET02 upstream route and export watch on epyc8.
+  resumed/gen_et01p/ot_s81_etile__t2 export {"tier":"routed+DRC","router_drc":0,"all_layer_short_pairs":0,"fresh_drc_advisory":60}
+  resumed/gen_et04p/ot_s81_etile__t5 export {"tier":"routed+DRC","router_drc":0,"all_layer_short_pairs":0,"fresh_drc_advisory":79}
+  spine-l2 epyc13 oth-ubuntu-1478391-1796572648 (harvest.log watches native output)
+  spine-l3 epyc13 oth-ubuntu-1478515-1796572648 (harvest.log watches native output)
+  bf00 ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 32 - 48 headroom - 108 expected growth of 66 running [stage peaks 108 GB over 55 build procs] (x0) - 0 unstarted = -124 GB vs expected peak 9 GB 
+  bf02 ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 111 - 48 headroom - 126 expected growth of 68 running [stage peaks 126 GB over 55 build procs] (x0) - 0 unstarted = -63 GB vs expected peak 9 GB 
+  bf03 ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 31 - 48 headroom - 108 expected growth of 66 running [stage peaks 108 GB over 55 build procs] (x0) - 0 unstarted = -125 GB vs expected peak 9 GB 
+  bf04a ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 118 - 48 headroom - 126 expected growth of 68 running [stage peaks 126 GB over 55 build procs] (x0) - 0 unstarted = -56 GB vs expected peak 9 GB 
+  bf04b ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 118 - 48 headroom - 126 expected growth of 68 running [stage peaks 126 GB over 55 build procs] (x0) - 0 unstarted = -56 GB vs expected peak 9 GB 
+  et03 finished DB tap/internal hold audit ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 184 - 48 headroom - 145 expected growth of 67 running [stage peaks 145 GB over 53 build procs] (x0) - 0 unstarted = -8 GB vs expected peak 9 GB o
+  Next: bind native exports to their 5_2 JSON and check DRC/shorts. Exact measured tap timing is a separate stage.
