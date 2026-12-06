@@ -68,6 +68,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import row_normalize as RN  # noqa: E402
 import row_gate_cow as COW  # noqa: E402
+import kv_pair_regen as PR  # noqa: E402
 import row_keyclash as KC  # noqa: E402
 import compose_drop_guard as CDG  # noqa: E402
 
@@ -938,6 +939,24 @@ def gate(a):
             if not tr2["rc"]:
                 r["bind"], s["bind2"] = run_logged(cmd, str(L), benv, str(out / "logs/bind2.log"))
                 r["bind_report"] = bind_summary(B)
+        if not a.no_pair_regen and (B / "bind_report.json").is_file() and (tree / PR.PAIR_REL).is_file():
+            # KV-PAIR-REGEN 12-05: a row that moves the d2d lanes leaves pair_image_txdp.json (or the boot image it names) stale:
+            # regenerate it here; stale seams are bound again once
+            t1 = time.time()
+
+            def rebind():
+                r["bind"], s["bind_pair"] = run_logged(cmd, str(L), benv, str(out / "logs/bind_pair.log"))
+                r["bind_report"] = bind_summary(B)
+                return r["bind"]
+            errs = json.loads((B / "bind_report.json").read_text()).get("errors")
+            try:
+                pr = PR.gate_step(B, tree, plan, out / "pair_regen", errs, tools=a.pair_compiler_root,
+                                  allow_t_change=a.pair_allow_t_change, rebind=rebind)
+            except Exception as e:  # noqa: BLE001 - a crash is a named NOT-READY
+                pr = dict(receipt={}, rebind_rc=None, why=f"PAIR-REGEN crashed: {type(e).__name__}: {str(e)[:300]}")
+            if pr is not None:
+                r["pair_regen"] = pr
+                s["pair_regen"] = round(time.time() - t1, 1)
         if r["bind"] == 0 and (B / "bind_report.json").is_file():
             lat_cmd = [sys.executable, "-I", "-B", "tools/die_plan/lane_asbuilt_latency.py", str(B), prel,
                        "--asbuilt", a.asbuilt, "--json", str(out / "latency.json")]
@@ -979,6 +998,13 @@ def gate(a):
             dst.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(L / rel, dst)
             R["r8"].setdefault("tables", {})[rel] = sha(dst)
+    if cr.get("pair_regen"):
+        pr = cr["pair_regen"]
+        R["pair_regen"] = dict({k: pr["receipt"].get(k) for k in ("verdict", "values", "pad", "period", "compute_cobind_required",
+                                                                    "image_changed", "installed", "tools", "recipe")},
+                               rebind_rc=pr["rebind_rc"], why=pr["why"], dir=str(out / "pair_regen"))
+        if pr["why"]:
+            done("NOT", pr["why"])
     if "bind" in cr:
         br = cr["bind_report"]
         R["bind"] = dict(rc=cr["bind"], **br, dir=str(out / "bind"), log=str(out / "logs/bind.log"))
@@ -1294,6 +1320,9 @@ def main(argv=None):
     g.add_argument("--native-reset-receipt", help="HEAD native reset release receipt for G0")
     g.add_argument("--die-ctree", help="die clock Verilog of the cut for the G0 START tap port check")
     g.add_argument("--no-r8", action="store_true", help="do not refresh R8 tables (the strict bind still checks them)")
+    g.add_argument("--no-pair-regen", action="store_true", help="do not regenerate a stale Qwen pair image (kv_pair_regen.py)")
+    g.add_argument("--pair-compiler-root", help="checkout the pair image is compiled from (default OT_PAIR_COMPILER_ROOT, the recipe, this tree)")
+    g.add_argument("--pair-allow-t-change", action="store_true", help="accept a regenerated pair image whose token period moved")
     g.add_argument("--r8-pin-pre", type=Path, help="source-relative pre-derive R8 table (required when the source R8 table is a deliberate pin)")
     g.add_argument("--r8-pin-pre-sha256", help="expected SHA-256 of the sealed pre-derive R8 table")
     g.add_argument("--r8-pin-extra", type=int, help="deliberate R8 pin extra cycles from the sealed main R8 table")
