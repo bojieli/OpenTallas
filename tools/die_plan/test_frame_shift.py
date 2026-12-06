@@ -349,3 +349,37 @@ def test_cut_shifted_base_renames_grid_taps_like_the_row_and_uniform_declaration
     uni[FS.KEY] = {"a": [100.0, 200.0]}
     sb2 = FS.shifted_base(base, uni)
     assert calls == [] and [a["name"] for a in sb2["partition_types"]["a"]["clock"]["added_taps"]] == ["clk_t5"]
+
+
+
+def test_uniform_base_reuses_the_candidates_explicit_tap_keys(monkeypatch):
+    import rigid_refloor as R
+
+    monkeypatch.setattr(FS, "relegalize_density_added", lambda *args: [])
+    base = _cut_plan()
+    clock = {
+        "tap_mode": "grid+explicit",
+        "taps": [],
+        "added_taps": [
+            {"name": "clk_t5", "xy": [300.0, 200.0]},
+            {"name": "clk_t6", "xy": [350.0, 220.0]},
+        ],
+    }
+    base["partition_types"]["a"]["clock"] = clock
+    base["partition_types"]["a"]["tap_ref"] = "clk_t5"
+    raw = copy.deepcopy(base)
+    raw[FS.KEY] = {"a": [100.0, 200.0]}
+    candidate = raw["partition_types"]["a"]
+    FS.shift_type(candidate, 100.0, 200.0)
+    monkeypatch.setattr(R, "tap_renames", lambda *args: {"clk_t5": "clk_t7", "clk_t6": "clk_t8"})
+    candidate["clock"]["added_taps"][0]["name"] = "clk_t7"
+    candidate["clock"]["added_taps"][1]["name"] = "clk_t8"
+
+    shifted = FS.shifted_base(base, raw)["partition_types"]["a"]
+    assert shifted["clock"]["added_taps"] == candidate["clock"]["added_taps"]
+    assert shifted["tap_ref"] == "clk_t7"
+    assert base["partition_types"]["a"]["tap_ref"] == "clk_t5"
+
+    candidate["clock"]["added_taps"][1]["name"] = "clk_custom"
+    shifted = FS.shifted_base(base, raw)["partition_types"]["a"]
+    assert shifted["tap_ref"] == "clk_t5"

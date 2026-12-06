@@ -188,13 +188,26 @@ def shifted_base(braw, raw, path=None):
         t = copy.deepcopy(braw["partition_types"][tn])
         shift_type(t, dx, dw, cuts=cuts)
         out["partition_types"][tn] = t
-        if (t.get("clock") or {}).get("tap_mode", "grid") in ("grid", "grid+sinks", "grid+explicit") and cuts:
-            # CUTS form: the wider outline regenerates the tap grid, so the base type seen in the declared frame carries the same grid-tap
-            # renames the row applied (rigid_refloor.tap_renames; grid+explicit added taps renumbered after the new grid)
+        clock = t.get("clock") or {}
+        mode = clock.get("tap_mode", "grid")
+        # Plain translation rows historically kept their names. A widening row
+        # can instead re-key its explicit taps to follow the regenerated grid.
+        # Compare only existing tap sites that survived the candidate row.
+        common_names = []
+        if not cuts and dw and mode == "grid+explicit":
+            candidate_clock = raw["partition_types"].get(tn, {}).get("clock") or {}
+            candidate_sites = {tuple(map(r6, tap["xy"])): tap["name"] for tap in candidate_clock.get("added_taps") or []}
+            for tap in clock.get("added_taps") or []:
+                site = tuple(map(r6, tap["xy"]))
+                if site in candidate_sites:
+                    common_names.append((tap["name"], candidate_sites[site]))
+        cut_rekey = cuts and mode in ("grid", "grid+sinks", "grid+explicit")
+        if cut_rekey or any(old != new for old, new in common_names):
             try:
                 import rigid_refloor as R
                 ren = R.tap_renames(braw["partition_types"], out["partition_types"], out, tn, (dx, 0.0))
-                if ren:
+                uniform_rekey = all(ren.get(old, old) == new for old, new in common_names)
+                if ren and (cut_rekey or uniform_rekey):
                     fn = lambda x, ren=ren: R.TAP_REF_RE.sub(lambda mm: ren.get(mm.group(0), mm.group(0)), x)  # noqa: E731
                     t = out["partition_types"][tn] = R._rename(t, fn)
             except ImportError:
