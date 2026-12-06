@@ -1,0 +1,28 @@
+ot-run: epyc10         admits   117 GB (avail 380, reserve 0, fresh 0, peak 183.5, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 220/96 running 43 disk 561 GB
+ot-run: -> epyc10
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch3/claude/rt-data/bfc43c18f866 (current; TOOLSTALE reference for the whole run)
+ot-heavy: admitted on civil-redfish as oth-ubuntu-3814826-1796547128 after 1 s
+{"changed_crossing_halves": 716, "changed_local_halves": 68, "estimated_added_crossing_flops_upper": 122368, "estimated_added_shared_local_flops": 83968, "estimated_added_unshared_local_flops": 409600, "estimated_added_v_flops_before_tail_replication": 206336, "halves": 1024, "local_sources": 16, "ports": 512}
+repaired
+KV_SHARED_V checked=32768 early_errors=0 late_errors=0 strip_errors=0
+/srv/opentallas-scratch2/claude/CODEX3-KVPVFIX/vfix/base/shared_v_tb.sv:8758: $finish called at 164934 (1ps)
++early
+KV_SHARED_V checked=32768 early_errors=2048 late_errors=0 strip_errors=0
+/srv/opentallas-scratch2/claude/CODEX3-KVPVFIX/vfix/base/shared_v_tb.sv:8758: $finish called at 164934 (1ps)
++late
+KV_SHARED_V checked=32768 early_errors=0 late_errors=128 strip_errors=0
+/srv/opentallas-scratch2/claude/CODEX3-KVPVFIX/vfix/base/shared_v_tb.sv:8758: $finish called at 164934 (1ps)
++crossing
+KV_SHARED_V checked=32768 early_errors=0 late_errors=0 strip_errors=22912
+/srv/opentallas-scratch2/claude/CODEX3-KVPVFIX/vfix/base/shared_v_tb.sv:8758: $finish called at 164934 (1ps)
+ot-run: RAN on epyc10 (unit oth-ubuntu-3814826-1796547128): exit 0
+ot-run: epyc10         admits    97 GB (avail 402, reserve 0, fresh 0, peak 193.3, headroom 0, waiters 2/8 GB, oldest 0.0 h) load 221/96 running 50 disk 554 GB
+ot-run: -> epyc10
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch3/claude/rt-data/171a54152144 (current; TOOLSTALE reference for the whole run)
+ot-heavy: admitted on civil-redfish as oth-ubuntu-3873903-1796547240 after 1 s
+Shared V trunk 33+21, terminal tail 2, total 56; mutant trunk extension 20
+first source=438 capture=494 gold=847ca7da0952d11bbe3ea45d12b1b5ac bound=8462e025094830e6bfca96a612bf080b padded=847ca7da0952d11bbe3ea45d12b1b5ac
+boot FIA=226 relative_only_bad=32
+CTRL issued=32 seen=32 ctrl_fault_edges=0 hready=1 cready=1 hfault=0 cfault=0 bad=32 fixed_bad=0 mutant_bad=32
+/srv/opentallas-scratch2/claude/CODEX3-KVPVFIX/vfix/boot/cone.sv:425: $finish called at 466480000 (1fs)
+ot-run: RAN on epyc10 (unit oth-ubuntu-3873903-1796547240): exit 0

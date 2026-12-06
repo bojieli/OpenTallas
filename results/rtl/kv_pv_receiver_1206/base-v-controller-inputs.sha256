@@ -1,0 +1,12 @@
+8ec1352ee4d730509f00e5248537c35929bee6e84511430245867d83eb0a62a0  /srv/opentallas-scratch2/claude/KV-DIEPLAN-E/ctl/img/prep/boot_ages_bound_padded.json
+9e30dfda7014a101941c0ece4489daf49716dcffd57130ed1f0464a2ab17f533  /srv/opentallas-scratch2/claude/CODEX3-KVPVFIX/vfix/base/v-paths.json
+9022972b487b7aa9975521acfb9e01dd1093a5fc2e1aaecc2e5425a80d9454eb  /srv/opentallas-scratch2/claude/CODEX3-KVPVFIX/vfix/boot/cone.sv
+7e513d101c0804b5d4573c94d497a643fda2ddb8300ec66d48c4e66157d32531  /srv/opentallas-scratch2/claude/REFLOOR-KV/gate4/bind/rtl/bind_cells.sv
+3b5bd339148a75ab597565a711fe40376cc66b9edf9e23bef7fdea406eb768a3  /srv/opentallas-scratch2/claude/REFLOOR-KV/gate4/bind/rtl/kv3_pv_v7_part.sv
+102af4b54fe0ee2a2a5f1bf9376c733f463379b0b0f88fcb6b2df90417e0fc88  /srv/opentallas-scratch2/claude/REFLOOR-KV/gate4/bind/rtl/kv3_hub_C_part.sv
+d6ab287aee91b9a27864b3eb780da4986dd5647ab9f55902cf04740757382619  /srv/opentallas-scratch2/claude/REFLOOR-KV/gate4/bind/rtl/qwen_kvsys_bound_top.sv
+cee9f381b5d8acf981fc1061c00bfaef48b01f52288009d4d1dc9162229ac252  /srv/opentallas-scratch2/claude/CODEX3-KVPVFIX/vfix/boot/ot_dp_clk_landing_ca.sv
+80f7e8c310b37cc8f1a70355d6be61b8e92399c29c7b633d3560837b709e750a  /srv/opentallas-scratch2/claude/CODEX3-KVPVFIX/vfix/boot/ot_dp_clk_landing.sv
+861e2ca8f615ee41f384f114245a344048c1cc7a4402d31ae67b4a6ffd5485dc  /srv/opentallas-scratch2/claude/CODEX3-KVPVFIX/vfix/boot/ot_meso_fifo.sv
+1f957048be8cca2607dc27fd134993ed969c7bb6cd218412d8919934b656cf35  /srv/opentallas-scratch2/claude/CODEX3-KVPVFIX/vfix/boot/ot_qwen_tp8_pv_wide_ctl_tbf.sv
+d3ba9c38d47d5868efdec0e81dbba096732613299aba3a2b4f2e4d4498204785  /srv/opentallas-scratch2/claude/CODEX3-KVPVFIX/vfix/boot/ot_rst_relay_bounded32.sv
