@@ -76996,3 +76996,4 @@ epyc9 btgroup exited most_recent_odb=3_4_place_resized.odb | ot-run: RAN on epyc
 epyc9 legalroute exited most_recent_odb=4_cts.odb | ot-run: RAN on epyc9 (unit oth-ubuntu-3106044-1796498486): exit 143
 epyc8 btstream active most_recent_odb=3_place.odb | [INFO DPL-1101] Legalizing using diamond search.
 epyc8 mus_eco exited most_recent_odb=5_1_grt.odb | ot-run: RAN on epyc8 (unit oth-ubuntu-4009882-1796504353): exit 143
+- 2026-12-06 01:59 PST DIED [CODEX3-COLREP] ot-run oth-ubuntu-3877400-1796547244 on civil-redfish: rc=3 after 3949 s, ended 09:59:48, log /srv/opentallas-scratch2/claude/CODEX3-COLREP/hold.otrun.log, cmd: --hosts epyc10 --dir /srv/opentallas-scratch2/claude/CODEX3-COLREP --mem 48 --threads 12 -- bash jobs/hold.sh | class=DESIGN-FAIL cause=RESULT 3 final sign-off wrote no signoff.json (so.log)
