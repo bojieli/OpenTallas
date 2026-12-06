@@ -16,6 +16,7 @@ P={ # file stem prefix, name prefix, ETILE indices, BF index, BF station index
  'ot_s81_spine_h9r1':dict(pfx='u_u_',ks=[5,6,7,9],bf=8,st=5),
  'ot_s81_spine_h9r2':dict(pfx='u_u_',ks=[10,11,12,14],bf=13,st=8),
  'ot_s81_spine_h9r2x':dict(pfx='u_u_',ks=[10,11,12,14],bf=13,st=8),
+ 'ot_s81_spine_h10r1':dict(pfx='u_u_',ks=[6,7,8,9],bf=10,st=6),   # COL-TILES 12-06: ETILE clusters e6..e9, BFTILE-A e10 + station t6 (second BF cluster e5 stays in the spine remainder)
  'ot_s81_spine_h10r2':dict(pfx='u_u_',ks=[11,12,13,14],bf=15,st=9),
  'ot_s81_spine_h9r0c':dict(pfx='u_u_r0_u_',ks=[0,1,2,3],bf=4,st=2),
  'ot_s81_spine_h9r0a':dict(pfx='u_u_r0_u_',ks=[0,1,2,3],bf=4,st=2),
