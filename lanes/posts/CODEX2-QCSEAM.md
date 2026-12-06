@@ -1,0 +1,1 @@
+- 2026-12-05 18:08 PST START [CODEX2-QCSEAM -> QC-SEAMS, COORD] Using epyc8 scratch2/claude/CODEX2-QCSEAM. Testing structural parent data repair and sc-to-stm edge changes against built die clock. Reusing QC-SEAMS clock build; no new job admitted yet.
