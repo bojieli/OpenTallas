@@ -1,0 +1,63 @@
+{
+ "verdict": "FAIL",
+ "problems": [
+  "6 NEW DRC markers at hard cores (real GDS vs abstract; flat windows, by category+location)"
+ ],
+ "mode": "flat-windows-location-v1",
+ "new_hardcore": 6,
+ "gating_categories": {
+  "M4.S.5": 6
+ },
+ "new_parent": 0,
+ "new_unchecked": 0,
+ "merged_markers": 1283641,
+ "hard_cores": [
+  "dsfd_su_t_rxsb",
+  "dsfd_su_t_rxsf",
+  "ot_dsrom_su_hcpost_lane_pr",
+  "ot_s81sl_ve_m",
+  "ot_s81sl_ve_s",
+  "ot_s81sl_vn_a",
+  "ot_s81sl_vn_b",
+  "ot_s81sl_vq",
+  "ot_s81sl_vs",
+  "ot_s81sl_vsw"
+ ],
+ "empty_allowed": [
+  "ot_sram_1r1w_512x128_m4_r0c0"
+ ],
+ "same_pin_landings": {
+  "SHORT.M4": 71
+ },
+ "parent_def": "/work/run/results/asap7/dp_ot_s81sl_leaf__t74/base/6_final.def",
+ "parent_def_sha256": "fe4c5b31f5561c2197230281ca4c1c28ad432c59eea4b5f222e620b3a7f4fc89",
+ "allow_empty": "^(?:ot_sram_1r1w_128x256_m1_r2c2|ot_sram_1r1w_512x128_m4_r0c0)(?:\\$[0-9]+)?$",
+ "halo_um": 1.0,
+ "deck": "beol",
+ "cores": [
+  "dsfd_su_t_rxsb",
+  "dsfd_su_t_rxsf",
+  "ot_dsrom_su_hcpost_lane_pr",
+  "ot_s81sl_ve_m",
+  "ot_s81sl_ve_s",
+  "ot_s81sl_vn_a",
+  "ot_s81sl_vn_b",
+  "ot_s81sl_vq",
+  "ot_s81sl_vs",
+  "ot_s81sl_vsw"
+ ],
+ "tool_sha256": "5cf021d9e1b0a57704aa5a77eb0e8c9391fa6bf248d7ea9f62b7e826811f44f7",
+ "core_sha256": {
+  "dsfd_su_t_rxsb": "904aa5694525531dc0796c6258590a980507edab387fe88d3b34e3134903f7b5",
+  "dsfd_su_t_rxsf": "a638242362b763b3a135ace124945f1bba71a724060c59bd46d687c2cc14100b",
+  "ot_dsrom_su_hcpost_lane_pr": "e7fbb2233e420244fc165a4699f27aa7654b4ff99f55d02c459d0ec090a5f451",
+  "ot_s81sl_ve_m": "7aebab300c1b84338d3e27f34514535ae6e50976004247cc146192e8508da149",
+  "ot_s81sl_ve_s": "6658d52ae989d5a8b605f153755d8d4132ff11b35fe0003026ec17e4f07be468",
+  "ot_s81sl_vn_a": "a2a17df41494983539cede93aa3f67a464b2464fb749b98b1b60d34366f6ac17",
+  "ot_s81sl_vn_b": "e4737367342fd4dc935287ec6a26bd5f6772c74338d54f5188061947c2e24d42",
+  "ot_s81sl_vq": "b349dda2864fee2f276f8a66ba509cb20021fd2fcd91a86d4393a615dbca22ac",
+  "ot_s81sl_vs": "1e666eaae29e6490e8991d513ef74930948b972d51e7c1d2a032d03331614120",
+  "ot_s81sl_vsw": "1f3ee19fa2c481a34453fb0f78fa8fcb7a3df226ab6625f9149c2b8b20728e90"
+ },
+ "deck_sha256": "d8b963c69872510159604162dd0c0585d97ea58e51940b2cabffed20fdd50ea9"
+}

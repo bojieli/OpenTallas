@@ -1,0 +1,114 @@
+{
+  "merged_status": "FAILED_OR_INCOMPLETE",
+  "strict_allowed_empty": "ROM only",
+  "conditional_empty_memory": [
+    "ot_sram_1r1w_128x256_m1_r2c2",
+    "ot_sram_1r1w_512x128_m4_r0c0"
+  ],
+  "top_empty_sram_instances": [
+    "u_bound.u_u_lf4_u_vp_u_b0",
+    "u_bound.u_u_lf4_u_vp_u_b1"
+  ],
+  "empty_nested_leaf_names": {
+    "ot_s81sl_vn_a": [
+      "ot_sram_1r1w_128x256_m1_r2c2"
+    ],
+    "ot_s81sl_vn_b": [
+      "ot_sram_1r1w_128x256_m1_r2c2"
+    ],
+    "ot_s81sl_vq": [
+      "ot_sram_1r1w_128x256_m1_r2c2"
+    ],
+    "ot_s81sl_vsw": [
+      "ot_sram_1r1w_128x256_m1_r2c2"
+    ]
+  },
+  "logic_masters": [
+    "dsfd_su_t_rxsb",
+    "dsfd_su_t_rxsf",
+    "ot_dsrom_su_hcpost_lane_pr",
+    "ot_s81sl_ve_m",
+    "ot_s81sl_ve_s",
+    "ot_s81sl_vn_a",
+    "ot_s81sl_vn_b",
+    "ot_s81sl_vq",
+    "ot_s81sl_vs",
+    "ot_s81sl_vsw"
+  ],
+  "streamed_empty_inventory": {
+    "design": "s81p_ot_s81sl_leaf__t74",
+    "by_memory_master": {
+      "ot_sram_1r1w_128x256_m1_r2c2": 5,
+      "ot_sram_1r1w_512x128_m4_r0c0": 2
+    },
+    "total_empty_memory": 7,
+    "total_empty_sram": 7,
+    "unmodelled_nonmemory": []
+  },
+  "raw_geometry": {
+    "merged_markers": 1283641,
+    "new_hardcore": 6,
+    "new_parent": 0,
+    "new_unchecked": 0,
+    "per_category": {
+      "M4.S.5": {
+        "HARDCORE": 6
+      },
+      "SHORT.M4": {
+        "HARDCORE": 0
+      }
+    },
+    "parent_only_markers": 367758,
+    "macros_only_markers": 915877,
+    "windows": 25
+  },
+  "new_markers_before_witness": {
+    "by_zone": {
+      "HARDCORE": 77
+    },
+    "by_category": {
+      "M4.S.5": 6,
+      "SHORT.M4": 71
+    }
+  },
+  "sram_footprint_audit": {
+    "by_master": {
+      "ot_sram_1r1w_128x256_m1_r2c2": 5,
+      "ot_sram_1r1w_512x128_m4_r0c0": 2
+    },
+    "invalid_native_bboxes": [
+      {
+        "inst": "",
+        "master": "ot_sram_1r1w_512x128_m4_r0c0",
+        "bbox": [
+          1.0,
+          1.0,
+          -1.0,
+          -1.0
+        ]
+      },
+      {
+        "inst": "",
+        "master": "ot_sram_1r1w_512x128_m4_r0c0",
+        "bbox": [
+          1.0,
+          1.0,
+          -1.0,
+          -1.0
+        ]
+      }
+    ],
+    "examined_markers": 77,
+    "markers_overlapping_sram": 0,
+    "zone_transitions": {
+      "HARDCORE->HARDCORE": 77
+    }
+  },
+  "tool_verdict": "FAIL",
+  "problems": [
+    "6 NEW DRC markers at hard cores (real GDS vs abstract; flat windows, by category+location)"
+  ],
+  "new_hardcore": 6,
+  "new_parent": 0,
+  "new_unchecked": 0
+}
