@@ -29,6 +29,7 @@ def apply_spines(doc):
     n = 0
     for k, v in doc["types"].items():
         for t in v["tiles"]:
+            if t["module"].startswith("ot_s81_spine_") and k in T.SPINE_MODULE_OF: t["module"] = T.SPINE_MODULE_OF[k]      # the type's own spine kind
             if t["module"] in T.SPINE_FORMS:
                 form, c = T.spine_form_of(t["module"], k)
                 t["contract"] = c

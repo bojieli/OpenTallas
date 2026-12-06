@@ -24,24 +24,37 @@ FORMS = {
 # widths + the bound netlist with the reset relay tree removed), so type names whose cuts differ only in the reset relay tree share a spine.
 # Measured members only (plan 485bc8164f bound netlists, cut + recompose proof rc 0 on each); a type name not listed keeps a null contract.
 SPINE_FORMS = {
+    # Measured 12-06 on the CURRENT plan strict bind (G2g 33aebeb712, bind errors 0, kit-store snap 9e39e5ef): tools/s81_col/mkkind.py cut +
+    # recompose proof rc 0 on all 12 col_h10_r2 type names; 9 fall in one cut class, the 3 clock-landing regions are one class each.
+    # COORD 12-06: 'equal except the reset relay tree' is accepted for STAGE 1 (routed / DRC / shorts / powered); every inherited record
+    # carries the label and its measured reset difference.  A reset-depth table is required before any stage-2 TIMING claim.
+    # reset_relays = ot_dp_rrelay instances in the type's own spine cut; depth_differs = reset sinks + reset output ports (18 in the
+    # h10_r2_n class, deepest 11) whose relay depth differs from the built spine (the reference cut).
     "ot_s81_spine_h10r2": {
         "h10_r2_n": dict(
             cut_class="8010a3a9df5048b9de5a5e690336bf42e2503ea92f74fe055d8101f3c2ed0929",
-            members=("col_h10_r2__t1__cl1f5d6c2a__pv0c1de895", "col_h10_r2__t1__cl1f5d6c2a__pv16277ca6", "col_h10_r2__t1__cl1f5d6c2a__pv418d3dc0",
-                     "col_h10_r2__t1__cl1f5d6c2a__pvcd889288", "col_h10_r2__t1__cl1f5d6c2a__pvf1512c16", "col_h10_r2__t1__cl99efd374__pv9ae398c2"),
-            # COORD 12-06: 'equal except the reset relay tree' is accepted for STAGE 1 (routed / DRC / shorts / powered); every inherited record
-            # carries the label and its measured reset difference.  A reset-depth table is required before any stage-2 TIMING claim.
-            # reset_relays = ot_dp_rrelay instances in the type's own spine cut; depth_differs = reset sinks + reset output ports (18 in all,
-            # depth 11 at the deepest) whose relay depth differs from the built spine (the reference cut).
             reference="col_h10_r2__t1__cl99efd374__pv9ae398c2",
             reset={"col_h10_r2__t1__cl99efd374__pv9ae398c2": dict(reset_relays=414, depth_differs=0, netlist_identical=True),
                    "col_h10_r2__t1__cl1f5d6c2a__pv16277ca6": dict(reset_relays=414, depth_differs=0, netlist_identical=True),
+                   "col_h10_r2__t1__cl99efd374__pv1619ecc6": dict(reset_relays=414, depth_differs=0, netlist_identical=True),
                    "col_h10_r2__t1__cl1f5d6c2a__pv418d3dc0": dict(reset_relays=414, depth_differs=0, netlist_identical=False),
+                   "col_h10_r2__t1__cl99efd374__pv7a8a5452": dict(reset_relays=414, depth_differs=0, netlist_identical=False),
+                   "col_h10_r2__t1__cl99efd374__pv4c1f67ff": dict(reset_relays=407, depth_differs=0, netlist_identical=False),
                    "col_h10_r2__t1__cl1f5d6c2a__pv0c1de895": dict(reset_relays=403, depth_differs=0, netlist_identical=False),
                    "col_h10_r2__t1__cl1f5d6c2a__pvcd889288": dict(reset_relays=400, depth_differs=0, netlist_identical=False),
                    "col_h10_r2__t1__cl1f5d6c2a__pvf1512c16": dict(reset_relays=400, depth_differs=0, netlist_identical=False)}),
-    }
+    },
+    # clock-landing regions: the landing monitor + collect chain sit in the spine (misc_in 13 / 13 / 19 bits, 1 / 1 / 3 landings)
+    "ot_s81_spine_h10r2l1": {"h10_r2_l1": dict(cut_class="189b389b143260aedf2165b7f4cd8860f63d849dea7a1ec1bb540c30990e3d32", reference="col_h10_r2__t1__cl1f5d6c2a__pvec003743",
+                                               reset={"col_h10_r2__t1__cl1f5d6c2a__pvec003743": dict(reset_relays=431, depth_differs=0, netlist_identical=True)})},
+    "ot_s81_spine_h10r2l2": {"h10_r2_l2": dict(cut_class="4eb0ce45b47d9cddf3df074bede7557014704207dfde6c59050349682cce0426", reference="col_h10_r2__t1__cl8b686b3e",
+                                               reset={"col_h10_r2__t1__cl8b686b3e": dict(reset_relays=423, depth_differs=0, netlist_identical=True)})},
+    "ot_s81_spine_h10r2l3": {"h10_r2_l3": dict(cut_class="c8846f13ab471a29d7b65e146d3b75335a24089daf7d17140dc28d6c49a4f411", reference="col_h10_r2__t1__clac068e56",
+                                               reset={"col_h10_r2__t1__clac068e56": dict(reset_relays=439, depth_differs=0, netlist_identical=True)})},
 }
+for _f in SPINE_FORMS.values():
+    for _v in _f.values(): _v["members"] = tuple(sorted(_v["reset"]))
+SPINE_MODULE_OF = {n: m for m, f in SPINE_FORMS.items() for v in f.values() for n in v["members"]}
 
 
 def spine_contract_of(tile, form, cut_class):
@@ -61,7 +74,7 @@ def spine_label_of(tile, type_name):
     for f in SPINE_FORMS.get(tile, {}).values():
         r = f.get("reset", {}).get(type_name)
         if r is None: continue
-        if type_name == f["reference"]: return "built spine (reference cut)", r
+        if type_name == f["reference"]: return "own spine (reference cut of its class)", r
         return ("inherited spine, netlist identical" if r["netlist_identical"] else "inherited spine, reset relay tree differs"), r
     return None, None
 

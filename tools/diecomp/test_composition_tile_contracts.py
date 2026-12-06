@@ -28,17 +28,22 @@ def test_spine_contract_only_for_measured_type_names():
     f = T.SPINE_FORMS["ot_s81_spine_h10r2"]["h10_r2_n"]; c = T.spine_contract_of("ot_s81_spine_h10r2", "h10_r2_n", f["cut_class"])
     assert T.spine_form_of("ot_s81_spine_h10r2", f["members"][0]) == ("h10_r2_n", c)
     assert T.spine_form_of("ot_s81_spine_h10r2", "col_h10_r2__t1__cl1f5d6c2a__pvec003743") == (None, None)      # clock-landing variant: other cut class
+    assert T.spine_form_of("ot_s81_spine_h10r2l1", "col_h10_r2__t1__cl1f5d6c2a__pvec003743")[0] == "h10_r2_l1"
+    assert len(f["members"]) == 9 and len(T.SPINE_MODULE_OF) == 12 and len({v["cut_class"] for m in T.SPINE_FORMS.values() for v in m.values()}) == 4
     assert c != T.spine_contract_of("ot_s81_spine_h10r2", "h10_r2_n", "0" * 64) and c != T.spine_contract_of("ot_s81_spine_h9r2", "h10_r2_n", f["cut_class"])
     d = {"types": {f["members"][0]: {"tiles": [{"module": "ot_s81_spine_h10r2", "count": 1, "contract": None, "lef_sha256": None}]},
-                   "col_h10_r2__t1__cl8b686b3e": {"tiles": [{"module": "ot_s81_spine_h10r2", "count": 1, "contract": "stale", "lef_sha256": None}]}}}
-    assert C.apply_spines(d) == 1
+                   "col_h10_r2__t1__cl8b686b3e": {"tiles": [{"module": "ot_s81_spine_h10r2", "count": 1, "contract": "stale", "lef_sha256": None}]},
+                   "col_h10_r2__t1__cl00000000": {"tiles": [{"module": "ot_s81_spine_h10r2", "count": 1, "contract": "stale", "lef_sha256": None}]}}}
+    assert C.apply_spines(d) == 2 and d["types"]["col_h10_r2__t1__cl00000000"]["tiles"][0]["contract"] is None      # a name that was not measured gets no contract
     x = d["types"][f["members"][0]]["tiles"][0]
     assert {a: x[a] for a in ("module", "count", "contract", "lef_sha256", "form")} == {"module": "ot_s81_spine_h10r2", "count": 1, "contract": c, "lef_sha256": None, "form": "h10_r2_n"}
     assert x["label"] == "inherited spine, reset relay tree differs" and x["reset"]["reset_relays"] == 403 and x["reset"]["depth_differs"] == 0 and "stage 1" in x["reset"]["stage"]
-    assert T.spine_label_of("ot_s81_spine_h10r2", f["reference"])[0] == "built spine (reference cut)"
+    assert T.spine_label_of("ot_s81_spine_h10r2", f["reference"])[0] == "own spine (reference cut of its class)"
     assert T.spine_label_of("ot_s81_spine_h10r2", "col_h10_r2__t1__cl1f5d6c2a__pv16277ca6")[0] == "inherited spine, netlist identical"
     assert set(f["reset"]) == set(f["members"]) and T.spine_label_of("ot_s81_spine_h10r2", "col_h10_r2__t1__cl8b686b3e") == (None, None)
-    assert d["types"]["col_h10_r2__t1__cl8b686b3e"]["tiles"][0]["contract"] is None
+    assert T.spine_label_of("ot_s81_spine_h10r2", "col_h10_r2__t1__cl99efd374__pv1619ecc6")[0] == "inherited spine, netlist identical"
+    y = d["types"]["col_h10_r2__t1__cl8b686b3e"]["tiles"][0]
+    assert y["module"] == "ot_s81_spine_h10r2l2" and y["contract"] == T.spine_form_of("ot_s81_spine_h10r2l2", "col_h10_r2__t1__cl8b686b3e")[1] != c and y["label"] == "own spine (reference cut of its class)"
 
 
 def test_committed_composition_spine_contracts():
@@ -46,7 +51,7 @@ def test_committed_composition_spine_contracts():
     d = json.loads(COMP.read_text()); f = T.SPINE_FORMS["ot_s81_spine_h10r2"]["h10_r2_n"]; got = set()
     for k, v in d["types"].items():
         for t in v["tiles"]:
-            if t["module"] == "ot_s81_spine_h10r2" and t["contract"]:
-                assert t["contract"] == T.spine_form_of(t["module"], k)[1] and t["lef_sha256"] is None, k; got.add(k)
+            if t["module"] in T.SPINE_FORMS and t["contract"]:
+                assert t["module"] == T.SPINE_MODULE_OF[k] and t["contract"] == T.spine_form_of(t["module"], k)[1] and t["lef_sha256"] is None, k; got.add(k)
             elif t["module"].startswith("ot_s81_spine_"): assert t["contract"] is None, k
-    assert got == set(f["members"])
+    assert got == set(T.SPINE_MODULE_OF) and len(got) == 12
