@@ -1,0 +1,11 @@
+ot-run: epyc10         admits    79 GB (avail 212, reserve 0, fresh 0, peak 733.8, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 389/96 running 94 disk 4026 GB 
+ot-run: -> epyc10
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch3/claude/rt-data/1e9365b88d5f (current; TOOLSTALE reference for the whole run)
+ot-heavy: request 64G is charged 9G (SIMPLE_PEAK: MemAvailable 209 - 48 headroom - 73 expected growth of 94 running [stage peaks 188 GB over 82 build procs] (x0) - 0 unstarted = 88 GB vs expected peak 9 GB of class 'evidence/job.sh:timing' (p90 of its completed runs, else the request), admissible 88 GB); the cap stays 64G
+ot-heavy: admitted on civil-redfish as oth-ubuntu-3080164-1796592776 after 7 s
+EVIDENCE_OUTPUT=/srv/opentallas-scratch2/claude/CODEX3-LEAFREP/early-rcx-t74/evidence/timing.TqRjLiwl
+OT-RUN-EVIDENCE ./evidence/timing.TqRjLiwl/signoff.log: SIGNOFF dp_ot_s81sl_leaf__t74: NOT SIGNED [minimal profile, legacy NOT SIGNED, achieved period 833.0 ps] | TT setup 8.49 | FF hold -208.93 (sdc -208.93) | SS setup (info) None | pair skew TT/FF 515.4/413.6 (spread info 449.12/357.03) | DRC 0 ant 0 | sdc_lint PASS face_guard NOT RUN | clock pin cap n
+OT-RUN-EVIDENCE ./evidence/timing.TqRjLiwl/signoff.log:   - hold_ff: FAIL WNS -208.93 ps < 0
+OT-RUN-EVIDENCE ./evidence/timing.TqRjLiwl/signoff.log:   - pg: FAIL open supply terminals 7772296 first FILLER_0_2/VDD
+OT-RUN-EVIDENCE ./evidence/timing.TqRjLiwl/signoff.log:   - merged_gds_drc: NOT RUN (exact-abstract view bound; real-GDS DRC of the routed block)
+ot-run: RAN on epyc10 (unit oth-ubuntu-3080164-1796592776): exit 1
