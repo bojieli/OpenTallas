@@ -1,0 +1,5 @@
+# West SU_C r002t attempt 4
+
+Opened the native 3_place render at epyc8:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_1205/items/slw_su_c__cl92142dac/attempt_4/geom/auto_geom.png. Native ODB SHA-256 6a71c51c56583d162fabc1f255f91a4f86df20d502aec9903ba4aaa7a311eaae.
+
+BAD. The bottom strip and narrow central north–south channel carry the highest signal demand among the eight hard blocks. The bounding case reaches 2.220 vertical and 1.986 horizontal demand. The native placed scan finds 2,392 legs >405 µm, 1,535 >580 µm and 27 groups needing a station. The west control pin-to-VMR paths measure 916 and 895 µm over 465 and 460 bits. Two main SU data cohorts cross the macro field, and characterized tap clk_t143 drives 5,866 sinks near the bottom of the central channel. The VMR size mismatch remains upstream (current bound LEF 250.56 × 216.0 µm against plan 259.20 × 276.48 µm). Resolve the VMR geometry contract and staged west control access on a changed placement before re-review.
