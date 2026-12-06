@@ -85362,3 +85362,5 @@ STATE CODEX3-QCSEAM | epyc8 die_r002p/helper unit oth-ubuntu-2406872-1796580030 
   bf04b ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 118 - 48 headroom - 126 expected growth of 68 running [stage peaks 126 GB over 55 build procs] (x0) - 0 unstarted = -56 GB vs expected peak 9 GB 
   et03 finished DB tap/internal hold audit ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 184 - 48 headroom - 145 expected growth of 67 running [stage peaks 145 GB over 53 build procs] (x0) - 0 unstarted = -8 GB vs expected peak 9 GB o
   Next: bind native exports to their 5_2 JSON and check DRC/shorts. Exact measured tap timing is a separate stage.
+2026-12-06 15:02 PST | CODEX3-COLHOLD | Both powered gapped r4 rows passed native DRT pin-access and track-assignment phases and entered detailed-route optimization iteration 0. epyc8 pv6a2b031b oth-ubuntu-9947-1796591860: 85720 AP groups. epyc8 pva8c07948 oth-ubuntu-602359-1796592713: 86257 AP groups. No completed native router DRC, routed export or EXTRACTED timing yet.
+- 2026-12-06 15:03 PST HOST-DOWN epyc13 since 12-06 23:01 UTC: timeout
