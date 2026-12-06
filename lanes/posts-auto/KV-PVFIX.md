@@ -11,3 +11,4 @@
 - 2026-12-06 06:38 PST DONE [KV-PVFIX] ot-push-main otpush-civil-redfish-1849884 on civil-redfish: rc=0 after 43 s, ended 14:38:20, log none, cmd: ot-push-main --dry-run
 - 2026-12-06 06:39 PST DONE [KV-PVFIX] ot-push-main otpush-civil-redfish-1869116 on civil-redfish: rc=0 after 55 s, ended 14:39:18, log none, cmd: ot-push-main 
 - 2026-12-06 07:10 PST DONE [KV-PVFIX] ot-push-main otpush-civil-redfish-2587368 on civil-redfish: rc=0 after 42 s, ended 15:10:08, log none, cmd: ot-push-main --no-test
+- 2026-12-06 07:23 PST STATE NOT-READY [KV-PVFIX] ot-run oth-ubuntu-3105491-1796557316 on civil-redfish: rc=1 after 13273 s, ended 15:23:05, log /srv/opentallas-scratch2/claude/KV-PVFIX/tA2.otrun.log, cmd: --mem 120 --threads 16 --dir /srv/opentallas-scratch2/claude/KV-PVFIX --hosts epyc10 -- ./kvpf_gate_trunk.sh tA2 ^kv3_pv_v12$ | class=STATE-NOT-DEATH cause=ROW-GATE NOT-READY lane=KV-PVFIX die=qwen_kvsys plan=adc7e8cb9e06 seconds=13261.3 why=strict bind rc 1 errors 
