@@ -1,0 +1,53 @@
+{
+  "i_astk_E__u_strip_g_er_chain_u_er_g_owner_N__u_owner_response_data_p_2": {
+    "reached": 1025,
+    "sequential": 1025,
+    "port_to_sequential_manhattan_p50_p90_p99_max_um": [
+      33.045,
+      36.303,
+      38.863,
+      40.923
+    ],
+    "along_face_error_p50_p90_p99_max_um": [
+      0.633,
+      1.839,
+      3.855,
+      7.063
+    ],
+    "unique_ports": 1025
+  },
+  "o_vport_E_N_vo": {
+    "reached": 672,
+    "sequential": 672,
+    "port_to_sequential_manhattan_p50_p90_p99_max_um": [
+      9.421,
+      12.467,
+      14.769,
+      16.815
+    ],
+    "along_face_error_p50_p90_p99_max_um": [
+      1.458,
+      3.204,
+      4.488,
+      4.896
+    ],
+    "unique_ports": 672
+  },
+  "o_vport_W_N_vo": {
+    "reached": 672,
+    "sequential": 672,
+    "port_to_sequential_manhattan_p50_p90_p99_max_um": [
+      10.977,
+      13.467,
+      15.321,
+      16.875
+    ],
+    "along_face_error_p50_p90_p99_max_um": [
+      2.004,
+      3.906,
+      6.024,
+      8.054
+    ],
+    "unique_ports": 672
+  }
+}
