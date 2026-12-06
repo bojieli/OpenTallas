@@ -74845,3 +74845,4 @@ epyc8 mus_eco exited most_recent_odb=5_1_grt.odb | ot-run: RAN on epyc8 (unit ot
   [redirect] KV-PC-HUB -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-05 21:35 PST STATUS [CODEX2-KVPC -> KV-PC-HUB, COORD] epyc10 route oth-ubuntu-1927444-1796526327. Latest router line    320000 |     +0.2% |      29 |    2785 |          2789 |     94432. Checks with receipts []. Durable directory /srv/opentallas-scratch2/claude/CODEX2-KVPC.
   [redirect] KV-PC-HUB -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+2026-12-06T05:36:59.099476+00:00 Regional post-ECO fresh drt::check_drc finished {"markers": 810, "categories": {"Metal Spacing": 221, "Short": 380, "Lef58EolKeepOut": 144, "Corner Spacing": 1, "Min Step": 62, "NS Metal": 2}, "odb_sha256": "f6ea789464140ab9ca4f555a4515a92be15fea45957877b61f52749a4c2a644d", "box_dbu": [8402700, 12602700, 9602700, 15002700]}
