@@ -73231,3 +73231,5 @@ epyc13 stored GCELL database counter diagnostic oth-ubuntu-1192190-1796524871. M
 - 2026-12-06T02:51:00+00:00 epyc7 oth-ubuntu-619219-1796525456 /srv/opentallas-scratch2/claude/CODEX2-BFT/build5/fresh.otrun.log
 - 2026-12-06T02:51:00+00:00 epyc7 oth-ubuntu-619352-1796525456 /srv/opentallas-scratch2/claude/CODEX2-BFT/build5/short.otrun.log
 - 2026-12-06T02:51:08+00:00 epyc7 oth-ubuntu-627190-1796525465 /srv/opentallas-scratch2/claude/CODEX2-BFT/build5/timing.otrun.log
+- v2 isolated eight-clock fixture router, independent ODB DRC readback and all-layer supply/signal scan admitted on epyc13 under oth-ubuntu-1331240-1796525469. Durable clock-access/launch-route.log; waits for completed exact CTS DEF export.
+Native tap-aware v2 ODB legalizer + all Q/D arc check epyc9 oth-ubuntu-983825-1796525465; seam-seat-probe2. Both rows still use original latency.
