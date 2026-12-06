@@ -1,0 +1,63 @@
+{
+  "verdict": "SIGNED",
+  "gates": {
+    "tt_setup": true,
+    "ff_internal": true,
+    "native_router_drc": true,
+    "all_layer_shorts": true,
+    "merged_drc": true,
+    "routed_export": true
+  },
+  "period_ps": 833.0,
+  "timing_class": "EXTRACTED",
+  "tt_setup_ps": 183.71,
+  "ff_worst_internal_ps": 23.488281,
+  "ff_negative_internal_endpoints": 0,
+  "all_path_ff_ps": -25.96,
+  "ff_bad_input_start_endpoints": 288.0,
+  "physical_tap_rows_each_corner": 21,
+  "native_router_drc": 0,
+  "fresh_drc_advisory": 209,
+  "all_layer_short_scan": {
+    "db": "/sealed.odb",
+    "shapes": 24616040,
+    "shorts": 0,
+    "by_layer": {},
+    "examples": [],
+    "net_pairs": 0
+  },
+  "merged": {
+    "verdict": "PASS",
+    "new_hardcore": 0,
+    "new_parent": 0,
+    "new_unchecked": 0,
+    "same_pin_landings": {
+      "SHORT.M4": 309,
+      "SHORT.M5": 5
+    },
+    "hard_cores": [
+      "dsfd_bf_front_roots",
+      "ot_s81_cfg7_seq_bfp",
+      "ot_s81_sstn_base566",
+      "ot_s81_sstn_payload536",
+      "ot_v41_bf16_half",
+      "ot_v41_bf_col3_c"
+    ],
+    "empty_allowed": [
+      "ot_rom_4096x72_m8"
+    ]
+  },
+  "merged_report_sha256": "fcc8038c3067b86647edb679b77fa69024dd896ad30d844bc0f62b041318d785",
+  "odb_sha256": "f7a4a852d1e8bea4789ba9a95a2d4aae33ce4fa358cdca70d9a354bf0e1c4839",
+  "spef_sha256": "3172dd0b63925d977ad7b6d1e4620350c89be62dc3ea5834eef5e49b7690949b",
+  "export": {
+    "/srv/opentallas-scratch2/claude/CODEX3-COLREP/bft10_repair_export/run/results/asap7/dp_ot_s81_bftile__t1/base/6_final.odb": "f7a4a852d1e8bea4789ba9a95a2d4aae33ce4fa358cdca70d9a354bf0e1c4839",
+    "/srv/opentallas-scratch2/claude/CODEX3-COLREP/bft10_repair_export/run/results/asap7/dp_ot_s81_bftile__t1/base/6_final.def": "d951b6d861ebcc223a923e032917a5f5268fcdcffd51ba2f4686246370000a3f",
+    "/srv/opentallas-scratch2/claude/CODEX3-COLREP/bft10_repair_export/run/results/asap7/dp_ot_s81_bftile__t1/base/6_final.v": "305c89c65aab0d3e5150fffb53227f8083579712428c38ca0c95e6aac62ec824",
+    "/srv/opentallas-scratch2/claude/CODEX3-COLREP/bft10_repair_export/run/results/asap7/dp_ot_s81_bftile__t1/base/6_final.sdc": "0e5dcd584875b43238c76475ac13d0483ea2be323a502bd8b45acc252111cb38",
+    "/srv/opentallas-scratch2/claude/CODEX3-COLREP/bft10_repair_export/run/results/asap7/dp_ot_s81_bftile__t1/base/6_final.spef": "3172dd0b63925d977ad7b6d1e4620350c89be62dc3ea5834eef5e49b7690949b",
+    "/srv/opentallas-scratch2/claude/CODEX3-COLREP/bft10_repair_export/run/results/asap7/dp_ot_s81_bftile__t1/base/ot_s81_bftile__t1.lef": "73931c1a9674997b9b898ef4842092d155329a5a14355ffbcbc3f73578cc9803",
+    "/srv/opentallas-scratch2/claude/CODEX3-COLREP/bft10_repair_export/run/results/asap7/dp_ot_s81_bftile__t1/base/ot_s81_bftile__t1_tc.lib": "d899802bf5a80afae215217985e426f8f1dfdad155767833d6fc5b731d1f1d57",
+    "/srv/opentallas-scratch2/claude/CODEX3-COLREP/bft10_repair_export/run/results/asap7/dp_ot_s81_bftile__t1/base/ot_s81_bftile__t1_bc.lib": "41c65790f0d2ed1e482764217cdd5d9247003a6e75b23186ece56fd444851c1c"
+  }
+}

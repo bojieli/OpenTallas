@@ -14,3 +14,5 @@ oth-ubuntu-15451-1796562468, respectively.
 The repaired ODB, DEF, Verilog, SDC and RCX SPEF are retained in
 epyc13 CODEX3-COLREP/bft10_repair_export. Final extracted timing with the
 new tap arrivals and the populated merged DRC are still pending.
+
+The completed sign-off is in ../signed_repair/.

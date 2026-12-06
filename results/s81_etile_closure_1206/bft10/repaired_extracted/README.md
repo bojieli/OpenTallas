@@ -10,3 +10,5 @@ f7a4a852d1e8bea4789ba9a95a2d4aae33ce4fa358cdca70d9a354bf0e1c4839.
 The epyc9 units were oth-ubuntu-81358-1796562598 and
 oth-ubuntu-312945-1796563130. Exported ODB, DEF, Verilog, SDC, RCX SPEF,
 LEF and TT/FF Liberty are retained. The populated merged verdict is pending.
+
+The completed sign-off is in ../signed_repair/.
