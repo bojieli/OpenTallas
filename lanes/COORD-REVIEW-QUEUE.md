@@ -76142,3 +76142,5 @@ Not checked: KV-EC ec3/ec7 files (not found on epyc8), merged marker validity, Q
 EOF'
 - 2026-12-06 00:43 PST DIED [COL-SPINE2] ot-run oth-ubuntu-3512632-1796546498 on civil-redfish: rc=1 after 105 s, ended 08:43:19, log /srv/opentallas-scratch2/claude/COL-SPINE2/kit/gen/place.otrun.log, cmd: --mem 32 --threads 16 --dir /srv/opentallas-scratch2/claude/COL-SPINE2 --hosts epyc10 -- bash /srv/opentallas-scratch2/claude/COL-SPINE2/kit | class=NO-PATTERN cause=rc 1 after 105 s; the log holds only ot-run lines (the command wrote its output to its own files)
 - 2026-12-06 00:43 PST epyc8 /srv/opentallas-scratch2/claude/CODEX2-KVPC/checks/guided.receipt: OT_TT_SETUP_REPAIR measure TT setup wns -158.10 tns -2882.53 with global-route RC
+- 2026-12-06 00:43 PST STATUS [CODEX2-KVPC -> KV-PC-HUB, COORD] epyc9 route oth-ubuntu-3773119-1796523121. Latest router line     elapsed time = 00:54:08, memory = 38830.98 (MB).. Checks with receipts []. Durable directory /srv/opentallas-scratch2/claude/CODEX2-KVPC.
+  [redirect] KV-PC-HUB -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
