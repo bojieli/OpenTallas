@@ -997,7 +997,10 @@ class WidenDirs(unittest.TestCase):
     def _repo(self):
         d = Path(tempfile.mkdtemp())
         for f in ("rtl/hdc/a.sv", "rtl/v41rom/b.sv", "physical/asap7_memory_macros_v2/lef/x.lef", "physical/asap7_memory_macros_v2/v/y.v",
-                  "physical/die_plan/q/z.py", "physical/die_plan/q/w.py", "physical/die_plan/r/v.py"):
+                  "physical/die_plan/q/z.py", "physical/die_plan/q/w.py", "physical/die_plan/r/v.py",
+                  "results/arch/s81_dv/frame/return_plan/emission.json",
+                  "results/arch/s81_dv/frame/src/c26l_h9_v10.v.gz",
+                  "results/arch/s81_dv/other/proof.log"):
             (d / f).parent.mkdir(parents=True, exist_ok=True); (d / f).write_text("x")
         env = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@t", GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@t")
         for c in (["init", "-q"], ["add", "."], ["commit", "-qm", "x"]):
@@ -1011,6 +1014,14 @@ class WidenDirs(unittest.TestCase):
     def test_macro_dir_widens_to_two_levels(self):
         d = self._repo()
         self.assertEqual(M.widen_dirs(d, {"physical/asap7_memory_macros_v2/v/y.v"}), ["physical/asap7_memory_macros_v2"]); shutil.rmtree(d)
+
+    def test_arch_fixture_widens_to_its_vehicle(self):
+        from unittest.mock import patch
+        d = self._repo()
+        self.addCleanup(shutil.rmtree, d)
+        with patch.object(M, "WIDE_MAX", 2):
+            self.assertEqual(M.widen_dirs(d, {"results/arch/s81_dv/frame/return_plan/emission.json"}),
+                             ["results/arch/s81_dv/frame"])
 
     def test_big_two_level_dir_stays_parent(self):
         from unittest.mock import patch
