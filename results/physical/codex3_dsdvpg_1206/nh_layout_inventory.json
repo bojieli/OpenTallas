@@ -1,0 +1,29 @@
+{
+  "parent_instances": {
+    "dsfd_coll_lane_e_safe8_ntf": 2,
+    "ot_s81_mu72_lnland_nst": 2,
+    "ot_sram_1r1w_128x256_m1_r2c2": 5,
+    "ot_sram_1r1w_32x128_m1": 10,
+    "ot_sram_1r1w_512x128_m4_r2c2": 10
+  },
+  "filled_layout_inventory": {
+    "dsfd_coll_lane_e_safe8_ntf": {
+      "reachable_cells": 114,
+      "empty_cells": [
+        "ot_sram_1r1w2c_256x64_m1",
+        "ot_sram_1r1w2c_32x64_m1"
+      ],
+      "parent_instances": 2
+    },
+    "ot_s81_mu72_lnland_nst": {
+      "reachable_cells": 54,
+      "empty_cells": [],
+      "parent_instances": 2
+    }
+  },
+  "missing_parent_layout": [
+    "ot_sram_1r1w_128x256_m1_r2c2",
+    "ot_sram_1r1w_32x128_m1",
+    "ot_sram_1r1w_512x128_m4_r2c2"
+  ]
+}
