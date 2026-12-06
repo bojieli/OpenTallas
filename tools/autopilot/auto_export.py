@@ -56,7 +56,7 @@ DIES = ('s81_head', 's81', 'qwen_compute', 'qwen_kvsys', 'hbm')
 WINDOW_H = float(os.environ.get('OT_AUTO_EXPORT_WINDOW_H', 72))
 SCAN_H = float(os.environ.get('OT_AUTO_EXPORT_SCAN_H', 6))
 LANE = 'AUTO-EXPORT'
-RESERVE_GB = float(os.environ.get('OT_RTX_RESERVE_GB', 100))   # rtx-pro root disk: never copy below this free space
+RESERVE_GB = float(os.environ.get('OT_RTX_RESERVE_GB', 0))   # OWNER 12-06: export is never blocked by disk space (0 = no reserve gate; compress still runs below 100 GB)
 SRC_TAG = 'AUTO-EXPORT-1118'
 
 
@@ -2037,7 +2037,7 @@ def rtx_pull(a):
         if needs_copy:
             st = os.statvfs(RTX_ROOT)
             free = st.f_bavail * st.f_frsize
-            if free - u.get('bytes', 0) < RESERVE_GB * 1e9:
+            if RESERVE_GB > 0 and free - u.get('bytes', 0) < RESERVE_GB * 1e9:
                 say('DISK HOLD %s: %.0f GB free, unit %.1f GB, reserve %d GB; stays pending' % (k, free / 1e9, u.get('bytes', 0) / 1e9, RESERVE_GB))
                 continue
         substitute = None                  # (host path | None = AGIdock metadata copy) for a signoff.json that is not at its source

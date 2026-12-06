@@ -179,3 +179,13 @@ def test_cli_rate_row_appends_once_per_identical_counts(tmp_path, monkeypatch):
         assert T.main(["--coord", str(tmp_path), "--index", "x", "--cache", "y", "--rate-row", "2026-12-06 10:05"]) == 0
     lines = (tmp_path / "lanes" / "ROUTED-TIER-RATE.tsv").read_text().splitlines()
     assert len(lines) == 1 and "signed_off=1 routed=1" in lines[0]
+
+
+def test_merged_drc_is_stage_three_and_never_gates_routed_or_timing():
+    """OWNER 12-06: stage 1 = exported detailed routing, stage 2 = timing; merged DRC (stage 3) gates neither, ROM/SRAM/PHY blocks included."""
+    for merged in (None, "NOT RUN", "FAIL", "UNVERIFIABLE", "PASS"):
+        r = rec()
+        if merged:
+            r["checks"]["merged_gds_drc"] = {"verdict": merged}
+        x = c(r, merged=merged)
+        assert x["routed"] and x["routed_timing"], merged
