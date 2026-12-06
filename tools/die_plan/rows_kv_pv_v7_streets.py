@@ -119,6 +119,9 @@ def finish_row(base_path, output_path, report_path, asbuilt_path):
     sidecar = (root / manifest["clock_landing_table"]).resolve()
     sidecar.relative_to(root)
     clock = candidate["partition_types"][typ]["clock"]
+    bins = (root / clock["sink_bins_file"]).resolve()
+    if bins.is_relative_to(root):
+        clock["sink_bins_file"] = str(bins.relative_to(root))
     old_taps = retap._plan_taps(base, base_path)(typ)
     new_taps = retap._plan_taps(candidate, output_path)(typ)
     changes = retap.repoint_type(candidate["partition_types"][typ], old_taps, new_taps, reset=False)
@@ -168,7 +171,7 @@ def main():
         ap.error("choose a private output distinct from the base plan")
     row_args = [args.plan, args.output, args.report, "--repo", args.repo, "--jobs", "1", "--types", "kv3_pv_v7"]
     if args.bins_dir:
-        row_args.extend(["--bins-dir", args.bins_dir])
+        row_args.extend(["--bins-dir", str(Path(args.repo).resolve() / args.bins_dir)])
     write_type = street_rule.CP.write_type
     free_remap = street_rule.free_remap
 

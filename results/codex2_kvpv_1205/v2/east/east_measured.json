@@ -1,0 +1,44 @@
+{
+  "north_only": {
+    "port_via_buffer_to_capture": {
+      "p50_um": 39.629,
+      "p90_um": 54.265,
+      "max_um": 63.685,
+      "total_um": 42741.98
+    },
+    "capture_to_next_load": {
+      "p50_um": 8.586,
+      "p90_um": 11.88,
+      "max_um": 20.412,
+      "total_um": 8529.273
+    },
+    "sum": {
+      "p50_um": 48.395,
+      "p90_um": 62.859,
+      "max_um": 69.409,
+      "total_um": 51271.253
+    }
+  },
+  "north_and_east": {
+    "port_via_buffer_to_capture": {
+      "p50_um": 19.013,
+      "p90_um": 21.579,
+      "max_um": 23.031,
+      "total_um": 19453.608
+    },
+    "capture_to_next_load": {
+      "p50_um": 23.166,
+      "p90_um": 30.294,
+      "max_um": 38.934,
+      "total_um": 21156.363
+    },
+    "sum": {
+      "p50_um": 40.509,
+      "p90_um": 50.337,
+      "max_um": 56.449,
+      "total_um": 40609.971
+    }
+  },
+  "paths": 1025,
+  "metric": "sum of native Manhattan center-to-center distances; pre-route geometry"
+}
