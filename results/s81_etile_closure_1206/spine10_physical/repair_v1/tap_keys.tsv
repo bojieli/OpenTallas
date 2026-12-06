@@ -1,0 +1,11 @@
+declared_tap	instance	clock_pin	routed_net	physical_source_tap
+clk_c0	u_bound.u_u_n27	clk[0]	clk_c0	clk_c0
+clk_c1	u_bound.u_u_n28	clk[0]	clk_c1_tb0_tree	clk_c1
+clk_c2	u_bound.u_u_n25	clk[0]	clk_c2_tb0_tree	clk_c2
+clk_c3	u_bound.u_u_n26	clk[0]	clk_c3_tb0_tree	clk_c3
+clk_c4	u_bound.u_u_n29	clk[0]	clk_c4	clk_c4
+clk_c5	u_bound.u_u_n30	clk[0]	clk_c5	clk_c5
+clk_c6	u_bound.u_u_t7	ck	clk_c6	clk_c6
+clk_c7	u_bound.u_u_t7_payload	ck	clk_c7	clk_c7
+clk_c8	u_bound.u_u_t8	ck	clk_c8	clk_c8
+clk_c9	u_bound.u_u_t8_payload	ck	clk_c9	clk_c9

@@ -1,0 +1,29 @@
+{
+  "rect_patch_trims": 19,
+  "protected_data_nets": 17,
+  "rip_nets": [
+    "net65066"
+  ],
+  "m5_obstructions": [
+    [
+      195036,
+      405900,
+      195060,
+      405917
+    ]
+  ],
+  "clock_cut_owner_coordinates_nm": {
+    "clk_c6": [
+      138396,
+      40716,
+      138420,
+      40740
+    ],
+    "clk_c8": [
+      138396,
+      420828,
+      138420,
+      420852
+    ]
+  }
+}

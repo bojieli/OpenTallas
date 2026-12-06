@@ -1,0 +1,106 @@
+{
+ "verdict": "FAIL",
+ "problems": [
+  "2 NEW DRC markers at hard cores (real GDS vs abstract; flat windows, by category+location)"
+ ],
+ "mode": "flat-windows-location-v1",
+ "new_hardcore": 2,
+ "gating_categories": {
+  "M5.S.5": 2
+ },
+ "new_parent": 0,
+ "new_unchecked": 0,
+ "merged_markers": 73920,
+ "hard_cores": [
+  "dsfd_node_LLd",
+  "dsfd_node_LLfd",
+  "dsfd_node_LLfu",
+  "dsfd_node_NNfd",
+  "dsfd_node_NNfu",
+  "ot_s81_sstn_base566",
+  "ot_s81_sstn_payload536"
+ ],
+ "empty_allowed": [],
+ "same_pin_landings": {
+  "SHORT.M4": 1,
+  "SHORT.M5": 162
+ },
+ "parent_def": "/srv/opentallas-scratch2/claude/CODEX3-COLREP/spine10_repair_export/run/results/asap7/dp_ot_s81_spine_h10r2__t1/base/6_final.def",
+ "parent_def_sha256": "077abc61f0f20f0ab616c878cbe21ab338a4648ca80f5d062fedf657d2cc94ef",
+ "allow_empty": "",
+ "halo_um": 1.0,
+ "deck": "beol",
+ "cores": [
+  "dsfd_node_LLd",
+  "dsfd_node_LLfd",
+  "dsfd_node_LLfu",
+  "dsfd_node_NNfd",
+  "dsfd_node_NNfu",
+  "ot_s81_sstn_base566",
+  "ot_s81_sstn_payload536"
+ ],
+ "tool_sha256": "21eba91f1782e7b4376a1bbee8307f9d6ca0969f0e8e9e04f130581f8d056e19",
+ "core_sha256": {
+  "dsfd_node_LLd": "dc29d505924a170bda5eec7c327441d4dcab2aa15f92c591f55607ce39991d7f",
+  "dsfd_node_LLfd": "5be161b57158daf2e3f5a812ef9b4d8289900b393063c071d14e022bbb47d933",
+  "dsfd_node_LLfu": "e42c028ac6551d787c2411c3cce8d7b7c279bb34c557f9d1e61564f19fb9bcfd",
+  "dsfd_node_NNfd": "7c6e16369a7dba2dba35ddf796d971c2506cece0511111a2493660009f74c256",
+  "dsfd_node_NNfu": "77f32454051ae8ca11a5cb778b2ead3b1a670e2e3066c9d536d6aff2ab13f260",
+  "ot_s81_sstn_base566": "827db9a8098dada6c910de74bdd0d490f4ab241bfc559de992104feb1c125f41",
+  "ot_s81_sstn_payload536": "64bb8a61de2f9530fd5b69631854da5d4811f0d8a0c6b35798daca8a1bc5eb59"
+ },
+ "core_db_sha256": {
+  "dsfd_node_LLd": "625a3c96038737b9eff28e06d9ddb7ba39ac70e6037bab3cfd699395f92d185b",
+  "dsfd_node_LLfd": "6e611fdfc18b0b2d85410e845e27e1811b00451ae4d9a00584526eeba0966777",
+  "dsfd_node_LLfu": "8484e2f66fe786054fde7c97eeaaee035812da3709fa167e9a8d35f2227482f6",
+  "dsfd_node_NNfd": "4bcf0ec3316bb26590502d6e3a7488c3c0241a28d8ffc3756837caf96ea678d8",
+  "dsfd_node_NNfu": "6a9459a0a974c0fb6d2b84da589efd42041cecf8121bb1ad528efdec566a2eed",
+  "ot_s81_sstn_base566": "f13e2df909f5f71ceaa6ee667e2e0f619d425ea9297efb0f9a4b1e2603c4d771",
+  "ot_s81_sstn_payload536": "4508bc7cafa28ae278bef594493cf29aeee9f196771d4e31e1a3870cab88e679"
+ },
+ "deck_sha256": "d8b963c69872510159604162dd0c0585d97ea58e51940b2cabffed20fdd50ea9",
+ "nested_logic_checked": true,
+ "exact": "unknown",
+ "core_exact": {
+  "dsfd_node_LLd": {
+   "exact": "unknown",
+   "view_db": null,
+   "core_db": "625a3c96038737b9eff28e06d9ddb7ba39ac70e6037bab3cfd699395f92d185b",
+   "why": "view names no source database (no dsfd_node_LLd.odb.sha): bound view of dsfd_node_LLd is not among the known views (no source-DB digest)"
+  },
+  "dsfd_node_LLfd": {
+   "exact": "true",
+   "view_db": "6e611fdfc18b0b2d85410e845e27e1811b00451ae4d9a00584526eeba0966777",
+   "core_db": "6e611fdfc18b0b2d85410e845e27e1811b00451ae4d9a00584526eeba0966777"
+  },
+  "dsfd_node_LLfu": {
+   "exact": "true",
+   "view_db": "8484e2f66fe786054fde7c97eeaaee035812da3709fa167e9a8d35f2227482f6",
+   "core_db": "8484e2f66fe786054fde7c97eeaaee035812da3709fa167e9a8d35f2227482f6"
+  },
+  "dsfd_node_NNfd": {
+   "exact": "unknown",
+   "view_db": null,
+   "core_db": "4bcf0ec3316bb26590502d6e3a7488c3c0241a28d8ffc3756837caf96ea678d8",
+   "why": "view names no source database (no dsfd_node_NNfd.odb.sha): bound view of dsfd_node_NNfd is not among the known views (no source-DB digest)"
+  },
+  "dsfd_node_NNfu": {
+   "exact": "unknown",
+   "view_db": null,
+   "core_db": "6a9459a0a974c0fb6d2b84da589efd42041cecf8121bb1ad528efdec566a2eed",
+   "why": "view names no source database (no dsfd_node_NNfu.odb.sha): bound view of dsfd_node_NNfu is not among the known views (no source-DB digest)"
+  },
+  "ot_s81_sstn_base566": {
+   "exact": "unknown",
+   "view_db": null,
+   "core_db": "f13e2df909f5f71ceaa6ee667e2e0f619d425ea9297efb0f9a4b1e2603c4d771",
+   "why": "view names no source database (no ot_s81_sstn_base566.odb.sha): bound view of ot_s81_sstn_base566 is not among the known views (no source-DB digest)"
+  },
+  "ot_s81_sstn_payload536": {
+   "exact": "unknown",
+   "view_db": null,
+   "core_db": "4508bc7cafa28ae278bef594493cf29aeee9f196771d4e31e1a3870cab88e679",
+   "why": "view names no source database (no ot_s81_sstn_payload536.odb.sha): bound view of ot_s81_sstn_payload536 is not among the known views (no source-DB digest)"
+  }
+ }
+}
