@@ -1,2 +1,4 @@
 `verilator_config
-hier_block -module "ot_qwen_tp8_pv16_slice"
+hier_block -module "ot_qwen_tp8_pv16_slice_lc"
+hier_block -module "ot_qwen_tp8_pv_join_t"
+hier_block -module "qkd_pv_el_front"

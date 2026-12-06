@@ -85,6 +85,33 @@ def test_front_skew_pass(tmp_path, p):
 
 @sim
 @pytest.mark.parametrize("p", [dict(DV0=9), dict(DE1=12), dict(DEPTH=16, DE1=40), dict(MUT=2, HI=1, DV1=5), dict(MUT=3, DE0=2),
-                               dict(MUT=3, DV1=3), dict(ETL=1), dict(VLATE=40), dict(EDEPTH=16, VLATE=120)])
+                               dict(MUT=3, DV1=3), dict(MUT=4), dict(ETL=1), dict(VLATE=40), dict(EDEPTH=16, VLATE=120)])
 def test_front_negative_controls_fail(tmp_path, p):
     assert "FAIL" in front(tmp_path, **p)
+
+
+ETAG = [R / "rtl/test/kv_pv_elastic_1206/tb_kvpe_etag.sv", R / "rtl/qwen_sys/kv_pv_elastic_20261206/qkd_pv_el_etag.sv"]
+
+
+@pytest.mark.skipif(shutil.which("iverilog") is None or not all(f.is_file() for f in ETAG), reason="iverilog or sources missing")
+@pytest.mark.parametrize("mut,want", [(0, "PASS"), (1, "FAIL"), (2, "FAIL")])
+def test_etag_cell(tmp_path, mut, want):
+    out = tmp_path / "e.vvp"
+    subprocess.run(["iverilog", "-g2012", "-s", "tb", f"-Ptb.MUT={mut}", "-o", str(out), *map(str, ETAG)], check=True, capture_output=True)
+    assert "KVPE_ETAG" in (r := subprocess.run(["vvp", str(out)], check=True, capture_output=True, text=True, timeout=300).stdout) and want in r
+
+
+def test_lanes_generator(tmp_path):
+    import importlib.util
+    import json
+    spec = importlib.util.spec_from_file_location("kvpe_lanes", Path(__file__).with_name("kvpe_lanes.py"))
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    t = {b: {f"x_pv_{s}_{i:03d}.s0": {"v_skew": [i % 75, -5 if i == 7 else 1], "e_late": [14 + i % 116, 129]} for s in "NS" for i in range(256)}
+         for b in ("m4",)}
+    (tmp_path / "b.json").write_text(json.dumps(t))
+    m.main(tmp_path / "b.json", tmp_path / "o")
+    rows = [list(map(int, x.split())) for x in (tmp_path / "o/lanes_m4_N_r4.txt").read_text().splitlines()]
+    assert len(rows) == 32 and all(len(r) == 48 for r in rows)
+    assert rows[0][2 * 4] == 80 and rows[0][2 * 4 + 1] == 79 and rows[0][16 + 2 * 4] == 94 and rows[0][16 + 2 * 4 + 1] == 209   # bank 0 -> slot 4
+    assert rows[0][2 * 3 + 1] == 85                                                                             # bank 7 (5 late) -> slot 3

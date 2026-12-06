@@ -20,9 +20,14 @@ module tb;
  wire[129:0] va=pvq[0][DV0+VLATE],vb=pvq[1][DV1+VLATE];   // VLATE: both V lanes later (E early against V)
  wire[17:0] ea0=peq[0][DE0],eb0=peq[1][DE1];
  wire[17:0] ea=ETL?{et_q[0],se[0][15:0]}:ea0,eb=ETL?{et_q[1],se[1][15:0]}:eb0;
- wire[255:0] ov;wire[31:0] oe;wire[22:0] oc;wire sf;
+ wire[255:0] ov;wire[31:0] oe;wire[22:0] oc;wire sf;wire[5:0] ocx;
+ integer nx=0;reg p17=0;
+ always @(posedge clk)if(rst_n)begin   // copy pins equal their command bits on every edge at the bank side
+  if(ocx!=={{3{oc[18]}},{3{oc[17]}}})err=err+1;
+  if(oc[17]!==p17)nx=nx+1;p17=oc[17];
+ end
  qkd_pv_el_front #(.DEPTH(DEPTH),.HI(HI),.MUT(MUT),.EDEPTH(EDEPTH)) dut(.clk(clk),.rst_n(rst_n),.pv2({vb[127:0],va[127:0]}),.pvt2({vb[129:128],va[129:128]}),
-  .pe2({eb[15:0],ea[15:0]}),.pet2({eb[17:16],ea[17:16]}),.bc(bc),.bank_fault(1'b0),.o_pv2(ov),.o_pe2(oe),.o_bc(oc),.sf(sf));
+  .pe2({eb[15:0],ea[15:0]}),.pet2({eb[17:16],ea[17:16]}),.bc(bc),.bank_fault(1'b0),.bcx({{3{bc[18]}},{3{bc[17]}}}),.o_bcx(ocx),.o_pv2(ov),.o_pe2(oe),.o_bc(oc),.sf(sf));
  function automatic [127:0] fv(input integer c,input integer k,input integer a);fv={4{32'(c*1000003+k*4099+a*17+1)*32'h9e3779b1}};endfunction
  function automatic [15:0] fe(input integer c,input integer k,input integer a);fe=16'((c*7919+k*263+a*29+5)*40503);endfunction
  integer err=0,c,k,a,n,xk,xa,got,cmdn=0,total=0,hh,sent;
@@ -53,7 +58,7 @@ module tb;
   end
   if(sf!==1'b0)begin err=err+1;$display("  front fault");end
   $display("KVPE_FRONT depth=%0d hi=%0d mut=%0d dv=%0d,%0d de=%0d,%0d etl=%0d takes=%0d errors=%0d %s",DEPTH,HI,MUT,DV0,DV1,DE0,DE1,ETL,total,err,
-   (err==0&&total==2*(16*(NB-1)+LASTN))?"PASS":"FAIL");
+   (err==0&&nx>=3&&total==2*(16*(NB-1)+LASTN))?"PASS":"FAIL");
   $finish;
  end
 endmodule

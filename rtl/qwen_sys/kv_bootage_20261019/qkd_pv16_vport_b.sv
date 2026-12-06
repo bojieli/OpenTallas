@@ -35,10 +35,11 @@ module qkd_pv16_vport_b #(parameter integer MUT = 0, DQ = 15, RT = 63) (
     output reg [511:0] out_v_lo, output reg [511:0] out_v_hi,
 `ifdef OT_KV_PV_ELASTIC
     // PV-ELASTIC 2026-12-06: lane valid of V piece g (out_v bits [128 g +: 128]) = out_vtag[2g +: 2], loaded on the SAME
+    // (two ports: out_vtag_lo = pieces 0-3 beside out_v_lo, out_vtag_hi = pieces 4-7 beside out_v_hi, one face each)
     // edge as out_v: bit 0 = this row is for the low bank (t[6] = 0), bit 1 = for the high bank (t[6] = 1).  The two
     // bits ride in the piece's own bus group, so they stay aligned with the V word at any relay depth.
     // MUT 9 (bench negative control) = the tag one edge later than its word.
-    output reg [15:0] out_vtag,
+    output wire [7:0] out_vtag_lo, output wire [7:0] out_vtag_hi,
 `endif
     output reg fault
 );
@@ -140,7 +141,8 @@ module qkd_pv16_vport_b #(parameter integer MUT = 0, DQ = 15, RT = 63) (
         if (!rn) begin out_valid <= 1'b0; fault <= 1'b0; end
         else begin out_valid <= slot_q; if (bad) fault <= 1'b1; end
 `ifdef OT_KV_PV_ELASTIC
-    reg [1:0] vtag_m;
+    reg [1:0] vtag_m; reg [15:0] out_vtag;
+    assign out_vtag_lo = out_vtag[7:0]; assign out_vtag_hi = out_vtag[15:8];
     wire [1:0] vtag_d = {slot_q && t0[6], slot_q && !t0[6]};
     always @(posedge ck or negedge rn)
         if (!rn) begin out_vtag <= 16'd0; vtag_m <= 2'd0; end

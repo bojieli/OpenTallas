@@ -1,10 +1,12 @@
 rtl/test/kv_pv_elastic_1206/tb_kvpe_col.sv
 rtl/qwen_sys/kv_pv_elastic_20261206/qkd_pv_el_front.sv
+rtl/qwen_sys/kv_pv_elastic_20261206/qkd_pv_el_etag.sv
 rtl/qwen_sys/kv_bootage_20261019/qkd_pv16_vport_b.sv
 rtl/hdc/nearhbm/ot_qwen_tp8_pv_wide_pair.sv
 rtl/hdc/nearhbm/ot_qwen_tp8_pv_wide_ctl_tbf.sv
 rtl/lib/ot_rst_relay_bounded32.sv
 rtl/hdc/nearhbm/ot_qwen_tp8_pv16_slice_gen.sv
+rtl/hdc/nearhbm/ot_qwen_tp8_pv_slice_lc_gen.sv
 rtl/hdc/nearhbm/ot_qwen_nearhbm_prod.sv
 rtl/hdc/ot_hdc_fp32_add_lat.sv
 rtl/hdc/ot_hdc_prefix.sv
