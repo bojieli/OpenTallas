@@ -1661,3 +1661,4 @@
   NO-PROGRESS epyc13 kit 6_report stage 2.0 h job 2.0 h: last event 1.2 h ago, log write 1.2 h ago (139 lines), cpu idle (hung)
   NO-PROGRESS epyc13 kit 6_report stage 2.0 h job 2.0 h: last event 1.2 h ago, log write 1.2 h ago (139 lines), cpu idle (hung)
   NO-PROGRESS epyc13 cbx_q10__cl89936551 6_report stage 1.5 h job 9.4 h: last event 1.1 h ago, log write 1.0 h ago (32 lines), cpu idle (hung)
+- 2026-12-06 14:53 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-06 14:52 PST: 323 running jobs, PROGRESSING 288, PLATEAU 15, SLOW 20, NO-PROGRESS 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
