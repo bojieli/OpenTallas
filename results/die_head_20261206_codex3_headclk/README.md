@@ -177,3 +177,25 @@ A separate Stage 2 extraction from the same routed ODB ran RCX on
 The subsequent VDD connectivity check reported two unconnected M5
 shapes and exited PSM-0069. The SPEF remains available for timing.
 This route has no passing merged DRC or extracted timing result.
+
+The East R phase-shift arm retains the native 570 DBU GCell pitch and
+shifts the origin by 285 DBU in each direction. It preserves all 1297923
+net/layer guide boxes and digest beb6c8e3a84a0f97c0d813f22a4ef11b669c9917af589327a4d026055725fbcd.
+The conventional native and CUGR optimizations failed with a maze path
+error in iteration 1. This tests whether moving the grid's worker
+boundaries avoids those errors without changing the route guides.
+
+East H's native run estimated 1956242 overflow across 230888 nets.
+The post-antenna parasitics estimate raised EST-0005 before it saved the
+guide ODB. H's independent CUGR run saved its guide ODB. Its detailed
+router stopped with DRT-0255 on _041877_ in iteration 1. The epyc8 and
+epyc13 first-pass arms use that exact checkpoint, preserve the native
+complete-design connectivity check, and publish independently of fill
+or timing.
+
+The epyc13 first-pass clock recovery uses the exact ck_b284 window,
+guide obstruction receipt and tree of the optimising epyc9 arm. It
+uses eight threads with a 64 GB cap and the native connectivity check
+before saving. A separate East R timing service waits for the complete
+six-sample digest and scope witness. Each timing milestone from that
+service identifies the first-pass clock and its native final DRC count.
