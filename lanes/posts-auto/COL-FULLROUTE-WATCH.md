@@ -1,0 +1,1 @@
+- 2026-12-06 12:36 PST DONE [COL-FULLROUTE-WATCH] ot-run oth-ubuntu-2512202-1796580429 on civil-redfish: rc=0 after 8958 s, ended 20:36:00, log /srv/opentallas-scratch2/claude/COL-FULLROUTE-WATCH/harvest_test/chain.otrun.log, cmd: --dir /srv/opentallas-scratch2/claude/COL-FULLROUTE-WATCH/harvest_test --mem 96 --threads 16 -- env CHAIN_H=/srv/opentallas-scratch2/claude/
