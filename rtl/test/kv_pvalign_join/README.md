@@ -22,7 +22,7 @@ The generator reference enforces the equal launch age of head columns 0 and 8 re
 ## Integrated private correction
 
 1. Bypass the added local join input delays and add the bank correction's uniform latency to each join's go path (123 for base, 129 for m4). For all 64 joins the bank sum and go reach the same relative phase. After bypass, the go transport plus the flag return totals 179 cycles in pair 0 and 178 in pair 1 before the uniform bank correction.
-2. Widen the controller JOIN counter and its three comparison casts. `controller.sh` emits the exact RTL patch. Set TRUNK_D to 215/214 for base pair 0/1 or 221/220 for m4. FLAG_D stays at 87. The final wait exceeds eight bits. The smaller original counter exits prematurely when run at D=215. The actual controller and a real join with the common flag-return latency produced the following measured cycles. The bench replicates the measured flag across the 32 controller inputs after checking the equal per-pair round trip in the bind tables.
+2. Widen the controller JOIN counter and its three comparison casts. `controller.sh` emits the exact RTL patch. Set TRUNK_D to 215/214 for base pair 0/1 or 221/220 for m4. FLAG_D stays at 87. The final wait exceeds eight bits. The original eight-bit counter asserted fault at cycle 242 with D=215, before any acknowledgement. The actual controller and a real join with the common flag-return latency produced the following measured cycles. The bench replicates the measured flag across the 32 controller inputs after checking the equal per-pair round trip in the bind tables.
 
 | Bind and pair | cmd[31] | y_valid | returned col_valid | idle | out_age at context 1 |
 | --- | ---: | ---: | ---: | ---: | ---: |

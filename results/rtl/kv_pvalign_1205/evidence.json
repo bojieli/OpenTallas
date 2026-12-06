@@ -1,0 +1,410 @@
+{
+  "host": "epyc10",
+  "root": "/srv/opentallas-scratch2/claude/CODEX2-PVALIGN",
+  "files": {
+    "bank/control.log": {
+      "bytes": 836,
+      "sha256": "2300e43518530888ec33f6692f5320e0460d6db2295c7e8df657edf12f1d63b5",
+      "units": [
+        "oth-ubuntu-1049477-1796524085"
+      ],
+      "exit_code": 0
+    },
+    "bank/replay.log": {
+      "bytes": 4939,
+      "sha256": "fc3897541c7a89c75a342b17ab7ba4fad868cb37303d6340d290f55adbb06892",
+      "units": [
+        "oth-ubuntu-1099839-1796524195"
+      ],
+      "exit_code": 1
+    },
+    "bank2/replay.log": {
+      "bytes": 5013,
+      "sha256": "6589bf6aa3d2e3235bb81c4515e53828759d51360af6e9cddc9e452cfedae829",
+      "units": [
+        "oth-ubuntu-1136184-1796524259"
+      ],
+      "exit_code": 0
+    },
+    "checker-push.log": {
+      "bytes": 1971,
+      "sha256": "7b6ca7d10855247be5fe409b1e95f72f2efcf5b694e985647654bb870c4f70cb"
+    },
+    "checker-run1.log": {
+      "bytes": 1428,
+      "sha256": "31b92c4e4e8de9d35f2efcc70904889b0a24daa5b2383818a4a7ed361e924e63",
+      "units": [
+        "oth-ubuntu-1076442-1796524141"
+      ],
+      "exit_code": 0
+    },
+    "cmd/base.log": {
+      "bytes": 1005,
+      "sha256": "02572edcae8502c5bc601196be3e480160e27281806d7d8027a4a0f4174d2397"
+    },
+    "cmd/clk833_base.log": {
+      "bytes": 993,
+      "sha256": "17192ba2f9fde0061a221912ec5dc1f8a9440e254b230d758c12f1f850cc229a"
+    },
+    "cmd/clk833_m4.log": {
+      "bytes": 985,
+      "sha256": "46d0d07cd666d5c191c73f82280a6651343475a7b3ccb04cf7a6d7d22691ca13"
+    },
+    "cmd/final_base.log": {
+      "bytes": 989,
+      "sha256": "9abd285e2880faca64220d66a844e80b39f3d3191000735a6c555d7e3abd62d6"
+    },
+    "cmd/final_m4.log": {
+      "bytes": 981,
+      "sha256": "b0a3346ffd57aa54f69025fe377a161aeea09db2e196595bd9fc2955c9855ef7"
+    },
+    "cmd/m4.log": {
+      "bytes": 957,
+      "sha256": "634471358974c329e2f7a8438fa0c7d97510f99dd948b2260e34c78d2bfa4757"
+    },
+    "cmd/parser-error.log": {
+      "bytes": 496,
+      "sha256": "040d17341f065a2ee0adf8be1c622a4ebc3aeb9097bf9ea189cf9cfc1b2371ab"
+    },
+    "cmd/short-prime.log": {
+      "bytes": 1141,
+      "sha256": "e528f5538352ece81988b8133cd06f3dd3b2e59fbc5076230e4eaf1573ff2971"
+    },
+    "cone/boot-base/inputs.sha256": {
+      "bytes": 1482,
+      "sha256": "f6eac3261923dcd625c29514a6091a2156c9f5e9fd03e83167fa32de893bee84"
+    },
+    "cone/boot-base/result.log": {
+      "bytes": 400,
+      "sha256": "41f1fd3e6f079b6c217e99a853e2ddcd21e8e462033d186d9a18b8b91da654b0"
+    },
+    "cone/boot-m4/inputs.sha256": {
+      "bytes": 1513,
+      "sha256": "853b3e1b4d0f7dff59310b2cf9c5a18439e44ab30af7a60bfe847f9222f786e9"
+    },
+    "cone/boot-m4/result.log": {
+      "bytes": 398,
+      "sha256": "8a16ae5d08411779f18e04a0effff834a03a4ad68e22de4c7ba85690d9a7d762"
+    },
+    "cone/boot1.log": {
+      "bytes": 1439,
+      "sha256": "f174d4330811c3c5b35990d39c83c8cc1bb2fe5c6ee5ddb1bdd32dea59127e3c",
+      "units": [
+        "oth-ubuntu-1262973-1796524529"
+      ],
+      "exit_code": 0
+    },
+    "cone/ctl1.log": {
+      "bytes": 1361,
+      "sha256": "6a5761bde55e15f69397bb212f54f091e3a7a77b390c7d8d9275396237a7e132",
+      "units": [
+        "oth-ubuntu-1205763-1796524430"
+      ],
+      "exit_code": 0
+    },
+    "cone/launch1.log": {
+      "bytes": 1302,
+      "sha256": "b5a28cb95134002f0ba7bcce4c641675c7b1679ac81e90b0ee0b03f124206da9",
+      "units": [
+        "oth-ubuntu-1144711-1796524280"
+      ],
+      "exit_code": 1
+    },
+    "cone/launch2.log": {
+      "bytes": 1325,
+      "sha256": "30a09f257f66394a5720b8b7f04ab59b8a4c8816667eef07f765331444b09475",
+      "units": [
+        "oth-ubuntu-1155197-1796524308"
+      ],
+      "exit_code": 0
+    },
+    "ephase/base/all1/manifest.json": {
+      "bytes": 7187,
+      "sha256": "95707300ecad4270af7d4acd9ae8603cae268403dbb998fc368a3fe6691fe97c"
+    },
+    "ephase/base/balanced.log": {
+      "bytes": 369,
+      "sha256": "7f4718180da57c1964c2f551252b3e8a118811aba7f1c6dd99e433e7ae2965ce"
+    },
+    "ephase/base/census.json": {
+      "bytes": 155,
+      "sha256": "2354853943be635f8552c1bcd6e6bebbfd46a8e3e2d08d6fe40e9a206f8e4213"
+    },
+    "ephase/base/phase.json": {
+      "bytes": 31427,
+      "sha256": "fd6b54035c165fbf897322e8859730233a11f444c6f33adf572e7d405bc17dd2"
+    },
+    "ephase/census.log": {
+      "bytes": 645,
+      "sha256": "0678c54ec7d213b9089f5ccb25f0133996b35264defb1df64232207cef49d5c0",
+      "units": [
+        "oth-ubuntu-1254044-1796524515"
+      ],
+      "exit_code": 0
+    },
+    "ephase/every.log": {
+      "bytes": 1533,
+      "sha256": "6ba19abf7a9329450cea1e3875895523bbfb4edf9bdc8c278ca2e0d5395eb547",
+      "units": [
+        "oth-ubuntu-1351500-1796524712"
+      ],
+      "exit_code": 0
+    },
+    "ephase/m4/all1/manifest.json": {
+      "bytes": 7187,
+      "sha256": "f6644599e027a3d83a2b36d6dded004fc296f9ba4d7a4601ac0f610db1ca9f16"
+    },
+    "ephase/m4/balanced.log": {
+      "bytes": 369,
+      "sha256": "45ab5924ddd0d5556910a4e22658d61638d7b8a2236bed77a6e982f9182158a2"
+    },
+    "ephase/m4/census.json": {
+      "bytes": 157,
+      "sha256": "9c877913079a2cb06c5ed6df9a799fae71a393c8af71c13ac324a2808a7a42f4"
+    },
+    "ephase/m4/phase.json": {
+      "bytes": 31555,
+      "sha256": "f64c9fa6682b42b008fd39ff171ba64a0843a7efd0455c8c077618b1172cc256"
+    },
+    "ephase/unit1.log": {
+      "bytes": 645,
+      "sha256": "dab73113e9215948d0b83e09db96142ee6703c051fa50eee703ac9f73d39489a",
+      "units": [
+        "oth-ubuntu-1194033-1796524400"
+      ],
+      "exit_code": 0
+    },
+    "ephase/unit2.log": {
+      "bytes": 645,
+      "sha256": "6e3043b9c476fbc430b9704713b800fdbd32bef637c673a0df5215b77f56b054",
+      "units": [
+        "oth-ubuntu-1231454-1796524466"
+      ],
+      "exit_code": 0
+    },
+    "joinfix/combined.log": {
+      "bytes": 1598,
+      "sha256": "6298eb6a93c19fbfc9850a6e101d37781945f31dfb3cad1a5cc1403afc931ff5",
+      "units": [
+        "oth-ubuntu-1270599-1796524552"
+      ],
+      "exit_code": 0
+    },
+    "joinfix/combined_base/files.json": {
+      "bytes": 8000,
+      "sha256": "191db64fe6dbfd9728a74e97b191550c2cb0f648b2d762b09dcddbf6f6e523ee"
+    },
+    "joinfix/combined_m4/files.json": {
+      "bytes": 8000,
+      "sha256": "e658c4c0a529654bdb1707d9eab98413627b6cffa047d81e365c3f89b301eeda"
+    },
+    "joinfix/job1.log": {
+      "bytes": 1422,
+      "sha256": "9adf626f4eb3faa0303f526d22f1113f3690b9581a1f798eae088dbdec71a8dd",
+      "units": [
+        "oth-ubuntu-1224403-1796524457"
+      ],
+      "exit_code": 1
+    },
+    "joinfix/job2.log": {
+      "bytes": 1103,
+      "sha256": "e41bfe66e3ae75d7faf337236507c924ad0fc5ad17379925321fada17b6440e3",
+      "units": [
+        "oth-ubuntu-1239208-1796524481"
+      ],
+      "exit_code": 0
+    },
+    "joins/controller/controller.patch": {
+      "bytes": 2199,
+      "sha256": "d77fdd6230079dcff149084fb412686e2984422575a6810016dfb2bba3924667"
+    },
+    "joins/controller/mutant.log": {
+      "bytes": 176,
+      "sha256": "1c04830b9d5bedd864d840d9f8cd081fbd488b183406cb7a6e84ee3fdaeef20f"
+    },
+    "joins/controller.log": {
+      "bytes": 1543,
+      "sha256": "6e9ddd7ae2eaa407159e8b872ff29c89b81a9b8d2ee8406ee0694f572926476f",
+      "units": [
+        "oth-ubuntu-1373891-1796524792"
+      ],
+      "exit_code": 0
+    },
+    "joins/gate4/verdict.json": {
+      "bytes": 6534,
+      "sha256": "37406de7e70d4c43c607aa51f5107b95a3f43f6b9a927742822b45d1d2b89cb2"
+    },
+    "joins/gate4-extra/summary.json": {
+      "bytes": 553,
+      "sha256": "8ec0b0d92211c1367951b4b2b69109667d70b4b200059b848bfa17a641d0bbd9"
+    },
+    "joins/gate4-join-v2/verdict.json": {
+      "bytes": 13503,
+      "sha256": "04c37ad1a7dcb638f898b6df61ed198ece61824db2518a8631d1f897b601d0a4"
+    },
+    "joins/gate4-trunk-v3/p0-balanced_join_repaired.pads.json": {
+      "bytes": 7335,
+      "sha256": "1182db394e65ab6b1ea9899055199f3af0da6751c78dda4f237bc2d09bcf97a5"
+    },
+    "joins/gate4-trunk-v3/p1-balanced_join_repaired.pads.json": {
+      "bytes": 6968,
+      "sha256": "58d91f347c67341db6aab011cb1e71bf991abd8d199fe97eaa85f86240580578"
+    },
+    "joins/gate4-trunk-v3/summary.json": {
+      "bytes": 1337,
+      "sha256": "d90dfd0c5d3f501e293257368c3b3de974ee6d0f8b1a8eb1b418a25efb4882fd"
+    },
+    "joins/integrated.log": {
+      "bytes": 1505,
+      "sha256": "6bab7fe3c61bc158e4bea51cc1532905fa2ae40c9b6f1bfdb14464c7f7ee2708",
+      "units": [
+        "oth-ubuntu-1383227-1796524809"
+      ],
+      "exit_code": 0
+    },
+    "joins/launch.log": {
+      "bytes": 644,
+      "sha256": "42e3619355a02c1152a41f7739cf02e191bea0755f777c8dd59ed64a554a0354",
+      "units": [
+        "oth-ubuntu-1091753-1796524177"
+      ],
+      "exit_code": 0
+    },
+    "joins/launch2.log": {
+      "bytes": 642,
+      "sha256": "1b8fc6c610c08400ef9fc08093be82a8ebf52e8110957edb339e30da07146e70",
+      "units": [
+        "oth-ubuntu-1301817-1796524601"
+      ],
+      "exit_code": 0
+    },
+    "joins/m4/verdict.json": {
+      "bytes": 6534,
+      "sha256": "8386521d65c0dd32b16591c8965fc38fb09915c09cc2ee84c2a417836190d926"
+    },
+    "joins/m4-extra/summary.json": {
+      "bytes": 553,
+      "sha256": "33b574c2fe4af1ff5891848d567a96741042930965524809b581d02d5b6af00f"
+    },
+    "joins/m4-join-v2/verdict.json": {
+      "bytes": 13503,
+      "sha256": "5b6f1d1d61d4689862da5693e83208fed451f6efa948e393eaac88c7d3e7a7be"
+    },
+    "joins/m4-trunk-v3/p0-balanced_join_repaired.pads.json": {
+      "bytes": 7335,
+      "sha256": "1182db394e65ab6b1ea9899055199f3af0da6751c78dda4f237bc2d09bcf97a5"
+    },
+    "joins/m4-trunk-v3/p1-balanced_join_repaired.pads.json": {
+      "bytes": 6968,
+      "sha256": "58d91f347c67341db6aab011cb1e71bf991abd8d199fe97eaa85f86240580578"
+    },
+    "joins/m4-trunk-v3/summary.json": {
+      "bytes": 1337,
+      "sha256": "d90dfd0c5d3f501e293257368c3b3de974ee6d0f8b1a8eb1b418a25efb4882fd"
+    },
+    "joins/phase.log": {
+      "bytes": 773,
+      "sha256": "84322d8e256e20bf389125c2623675246872e93b596409c1bbaa0455d4817197",
+      "units": [
+        "oth-ubuntu-1246764-1796524500"
+      ],
+      "exit_code": 0
+    },
+    "joins/trunk.log": {
+      "bytes": 1061,
+      "sha256": "c43c46c08db35c027b210319e7dd11cb2a0064a4b8c402e28e15638d2468e26f",
+      "units": [
+        "oth-ubuntu-1180192-1796524373"
+      ],
+      "exit_code": 1
+    },
+    "joins/trunk2.log": {
+      "bytes": 2248,
+      "sha256": "ae9348a27d063627a9237c3078421baa2d6c5f7dade8675c7515e78d155ff50b",
+      "units": [
+        "oth-ubuntu-1215917-1796524442"
+      ],
+      "exit_code": 0
+    },
+    "joins/trunk3.log": {
+      "bytes": 2712,
+      "sha256": "be728c845263433811348b256c4229081b4e0d44cb5c520cdca23940ca5ea172",
+      "units": [
+        "oth-ubuntu-1274502-1796524562"
+      ],
+      "exit_code": 0
+    },
+    "path/base.json": {
+      "bytes": 277043,
+      "sha256": "843bc19ff3c964cb385c0535f604a7868386acebc20d8e968f53dd583ecebb09"
+    },
+    "path/job1.log": {
+      "bytes": 1063,
+      "sha256": "0e1fe05f84cc9cb0b9240f2f48062ea844dc12b46e0ab8ecb2bd066435709aad",
+      "units": [
+        "oth-ubuntu-1044758-1796524074"
+      ],
+      "exit_code": 1
+    },
+    "path/job2.log": {
+      "bytes": 1313,
+      "sha256": "489cc502b1898b191353eb8217d8044c23279285b66679e98f06201a74e0af65",
+      "units": [
+        "oth-ubuntu-1054698-1796524098"
+      ],
+      "exit_code": 1
+    },
+    "path/job3.log": {
+      "bytes": 1165,
+      "sha256": "942f0b230fa6eafecaa8b79c00012d472c5b82ca19c1f3b9112ce999dc8cccc3",
+      "units": [
+        "oth-ubuntu-1079691-1796524146"
+      ],
+      "exit_code": 0
+    },
+    "path/job4.log": {
+      "bytes": 1165,
+      "sha256": "993814f2305758d7afa36591aaeb67a148212feaac8a2f198b0145237513e83b",
+      "units": [
+        "oth-ubuntu-1113632-1796524218"
+      ],
+      "exit_code": 0
+    },
+    "path/m4.json": {
+      "bytes": 277043,
+      "sha256": "843bc19ff3c964cb385c0535f604a7868386acebc20d8e968f53dd583ecebb09"
+    },
+    "row/integrated.log": {
+      "bytes": 1276,
+      "sha256": "1e43d48f18924e0a2b7672b7ed5168efe13f528c6eb87b68255db82f19cede62",
+      "units": [
+        "oth-ubuntu-1211430-1796524437"
+      ],
+      "exit_code": 0
+    },
+    "row/integrated_base/candidate.json": {
+      "bytes": 257739,
+      "sha256": "690a6e896f5c3ff2ee4b1b6d828473d4203d422e84c89ca4193235acb99732d0"
+    },
+    "row/integrated_m4/candidate.json": {
+      "bytes": 257739,
+      "sha256": "8ae5d5e1c14e7ea3aaaa23ad185bc8fe49574cccffbe44c4ca5b19b6babc0492"
+    },
+    "row/job1.log": {
+      "bytes": 782,
+      "sha256": "0f6c2db00752729eaf3660228b3e8ac6b1bb0dae855c536cfec520d3424c7821",
+      "units": [
+        "oth-ubuntu-1141380-1796524271"
+      ],
+      "exit_code": 0
+    },
+    "row/sim.log": {
+      "bytes": 1102,
+      "sha256": "ada2226debfbb4c7cdc096a8be8303cc2ce8212bea266c9c44b402cba05e0483",
+      "units": [
+        "oth-ubuntu-1169593-1796524350"
+      ],
+      "exit_code": 0
+    }
+  }
+}
