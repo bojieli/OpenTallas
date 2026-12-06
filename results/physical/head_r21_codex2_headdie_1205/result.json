@@ -89,7 +89,11 @@
     "seam_lines_through_clock_cells": 0,
     "seams_sha256": "a69edacc51b11774fa6dadc23b3d6977035d30360f600b13adce40a4a5879e23",
     "inventory": "epyc9:/srv/opentallas-scratch2/claude/CODEX2-HEADDIE/full/tiles",
-    "master_runbook": "epyc9:/srv/opentallas-scratch2/claude/CODEX2-HEADDIE/full/RUN.md"
+    "master_runbook": "epyc9:/srv/opentallas-scratch2/claude/CODEX2-HEADDIE/full/RUN.md",
+    "replacement_workers": {
+      "1": "epyc10 oth-ubuntu-1924779-1796526322",
+      "3": "epyc10 oth-ubuntu-1924770-1796526322"
+    }
   },
   "first_full_route_tile": {
     "name": "t0_4",
@@ -119,5 +123,31 @@
     "track_translations_equal": true,
     "delta_from_replayed_edits": "Drops one M4 patch contained within existing metal of the same net.",
     "solver": "epyc9:/srv/opentallas-scratch2/claude/CODEX2-HEADDIE/full/eco"
+  },
+  "native_access_reroute_trial": {
+    "tile": "t0_2",
+    "input_router": 2,
+    "input_fresh": 8,
+    "input_shorts": 0,
+    "output_router_5_2_route_json": 0,
+    "output_fresh": 0,
+    "output_shorts": 0,
+    "output_scan_shapes": 132,
+    "design_is_routed": 1,
+    "shift_nm": 36,
+    "unit": "epyc10 oth-ubuntu-1657708-1796525583",
+    "directory": "epyc10:/srv/opentallas-scratch2/claude/CODEX2-HEADDIE/m3/reroute",
+    "selected_in_master": false
+  },
+  "post_eco_fresh_run": {
+    "unit": "epyc9 oth-ubuntu-3965200-1796523358",
+    "artifact": "candidate/fresh.rpt",
+    "completion_marker": "CHECK_DONE in candidate/fresh_dbu.log",
+    "box_dbu": [
+      8402700,
+      12602700,
+      9602700,
+      15002700
+    ]
   }
 }
