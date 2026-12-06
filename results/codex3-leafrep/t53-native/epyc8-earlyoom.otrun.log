@@ -1,0 +1,8 @@
+ot-run: epyc8          admits     0 GB (avail 156, reserve 0, fresh 0, peak 889.8, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 312/96 running 70 disk 1117 GB 
+ot-run: -> epyc8 (will queue: admits 0 GB < 56 GB)
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/b868597eeb0a (current; TOOLSTALE reference for the whole run)
+ot-heavy: request 56G is charged 10G (SIMPLE_PEAK: MemAvailable 154 - 48 headroom - 133 expected growth of 70 running [stage peaks 133 GB over 36 build procs] (x0) - 0 unstarted = -27 GB vs expected peak 10 GB of class 'route.sh' (p90 of its completed runs, else the request), admissible 0 GB); the cap stays 56G
+ot-heavy: waiting for memory on outgoing-giraffe: SIMPLE_PEAK: MemAvailable 154 - 48 headroom - 133 expected growth of 70 running [stage peaks 133 GB over 36 build procs] (x0) - 0 unstarted = -27 GB vs expected peak 10 GB of class 'route.sh' (p90 of its completed runs, else the request), admissible 0 GB
+ot-heavy: admitted on outgoing-giraffe as oth-ubuntu-1834664-1796570330 after 129 s
+ot-heavy: EARLYOOM on outgoing-giraffe at 2026-12-06T16:47:05+00:00: earlyoom SIGTERM pid 1933883 docker VmRSS 0.0 GiB (host mem avail 2.83 %, swap free 0.00 %); unit oth-ubuntu-1834664-1796570330, job exit 137.  Host-level kill, not this job's cap: the host was over-committed (see ot-heavy-reconcile --free inv_free_gb)
+ot-run: RAN on epyc8 (unit oth-ubuntu-1834664-1796570330): exit 137

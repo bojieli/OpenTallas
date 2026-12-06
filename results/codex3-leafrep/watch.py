@@ -13,6 +13,7 @@ ARMS = (
     ("epyc10", "frozen-t74"),
     ("epyc10", "focused-pa-t74"),
     ("epyc8", "t53-native"),
+    ("epyc9", "t53-retry"),
     ("epyc9", "trimmed-prehat"),
 )
 POST = "lanes/posts/CODEX3-LEAFREP.md"

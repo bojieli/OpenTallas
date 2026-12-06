@@ -1,0 +1,181 @@
+[
+  {
+    "master": "dsfd_su_t_rxsb",
+    "gds_path": "verified/dsfd_su_t_rxsb__83d5aff862ce.gds",
+    "gds_sha256": "904aa5694525531dc0796c6258590a980507edab387fe88d3b34e3134903f7b5",
+    "view_lef": "dsfd_su_t_rxsb.lef",
+    "view_lef_sha256": "83d5aff862cea7e07a99a49d2c4e45231a244882b70de62d6264e2b0d8153e30",
+    "source_odb_sha256": "c0261b8e5891f94ca746fe37808a85ee865d19c1c6e420e659d3b1c59061bb66",
+    "nested_empty": []
+  },
+  {
+    "master": "dsfd_su_t_rxsf",
+    "gds_path": "verified/dsfd_su_t_rxsf__7b62b079dd79.gds",
+    "gds_sha256": "a638242362b763b3a135ace124945f1bba71a724060c59bd46d687c2cc14100b",
+    "view_lef": "dsfd_su_t_rxsf.lef",
+    "view_lef_sha256": "7b62b079dd79ad683e20791dcd3ce5dad5e90254bd7b90f6434608cae49fd014",
+    "source_odb_sha256": "fd8a6e2aea5ef7b4c0af90fa8e6de586d5ec9e68ed6cad01ced77f5f0a25d934",
+    "nested_empty": []
+  },
+  {
+    "master": "ot_dsrom_su_hcpost_lane_pr",
+    "gds_path": "verified/ot_dsrom_su_hcpost_lane_pr__6d30752d8cca.gds",
+    "gds_sha256": "e7fbb2233e420244fc165a4699f27aa7654b4ff99f55d02c459d0ec090a5f451",
+    "view_lef": "ot_dsrom_su_hcpost_lane_pr.lef",
+    "view_lef_sha256": "6d30752d8cca3bd70a5f045cf5327ca4c2bc083cf3b21776251640b7e88764ec",
+    "source_odb_sha256": "ae9461d88bbb9cee88f01c74f3a1c0bf5fe5e130245dc7830a43b1689a249e44",
+    "nested_empty": [],
+    "signal_pins": {
+      "actual": 277,
+      "bound": 277,
+      "size_actual": [
+        114480,
+        114480
+      ],
+      "size_bound": [
+        114480,
+        114480
+      ],
+      "missing_pin": [],
+      "different_shape": [],
+      "without_landing": []
+    },
+    "pg": {
+      "VDD": {
+        "M5": {
+          "missing_dbu2": 0,
+          "opposite_dbu2": 0,
+          "bound_dbu2": 304871040
+        }
+      },
+      "VSS": {
+        "M5": {
+          "missing_dbu2": 0,
+          "opposite_dbu2": 0,
+          "bound_dbu2": 317658000
+        }
+      }
+    },
+    "uncovered_um2": {
+      "M1": 0.0,
+      "M2": 0.0,
+      "M3": 0.0,
+      "M4": 0.0,
+      "M5": 0.0
+    }
+  },
+  {
+    "master": "ot_s81sl_ve_m",
+    "gds_path": "verified/ot_s81sl_ve_m__d1253ccf9885.gds",
+    "gds_sha256": "7aebab300c1b84338d3e27f34514535ae6e50976004247cc146192e8508da149",
+    "view_lef": "ot_s81sl_ve_m_tpl.lef",
+    "view_lef_sha256": "d1253ccf988540e8ce501c584d745ebbb26de483e6fae81e03610bafa31da2b8",
+    "source_odb_sha256": "2e13f623b612f5ba9598ac806206cdfdf325c27c871a6de596a820c2183c3505",
+    "nested_empty": [],
+    "signal_pins": {
+      "actual": 1262,
+      "bound": 1262,
+      "size_actual": [
+        172800,
+        345600
+      ],
+      "size_bound": [
+        172800,
+        345600
+      ],
+      "missing_pin": [],
+      "different_shape": [],
+      "without_landing": []
+    },
+    "pg": {
+      "VDD": {
+        "M5": {
+          "missing_dbu2": 0,
+          "opposite_dbu2": 0,
+          "bound_dbu2": 1536537600
+        }
+      },
+      "VSS": {
+        "M5": {
+          "missing_dbu2": 0,
+          "opposite_dbu2": 0,
+          "bound_dbu2": 1536537600
+        }
+      }
+    },
+    "uncovered_um2": {
+      "M1": 0.0,
+      "M2": 0.0,
+      "M3": 0.0,
+      "M4": 0.0,
+      "M5": 0.0
+    }
+  },
+  {
+    "master": "ot_s81sl_ve_s",
+    "gds_path": "verified/ot_s81sl_ve_s__76b41f3caf7c.gds",
+    "gds_sha256": "6658d52ae989d5a8b605f153755d8d4132ff11b35fe0003026ec17e4f07be468",
+    "view_lef": "ot_s81sl_ve_s_tpl_w1728.lef",
+    "view_lef_sha256": "76b41f3caf7cd698b56b8a7a5544ffc19b3585123a8a7f2983ad1277b9388304",
+    "source_odb_sha256": "cb9be51d939d5be99af44de23b52ac13b1352e860358b4f4a8abad4a24b67cb5",
+    "nested_empty": [],
+    "compatibility": "candidates/compatible/ot_s81sl_ve_s/compatibility.json"
+  },
+  {
+    "master": "ot_s81sl_vn_a",
+    "gds_path": "verified/ot_s81sl_vn_a__7e1999201817.gds",
+    "gds_sha256": "a2a17df41494983539cede93aa3f67a464b2464fb749b98b1b60d34366f6ac17",
+    "view_lef": "ot_s81sl_vn_a_tpl.lef",
+    "view_lef_sha256": "7e1999201817af45e0c1e4071c0f0598527ee9562a506d34fec810768845e204",
+    "source_odb_sha256": "3dd80461ccd502d2b039ef1092ba84a8b3d94790d711b1902d9a569ba9030e53",
+    "nested_empty": [
+      "ot_sram_1r1w_128x256_m1_r2c2"
+    ],
+    "compatibility": "candidates/compatible/ot_s81sl_vn_a/compatibility.json"
+  },
+  {
+    "master": "ot_s81sl_vn_b",
+    "gds_path": "verified/ot_s81sl_vn_b__866dd8bcfc93.gds",
+    "gds_sha256": "e4737367342fd4dc935287ec6a26bd5f6772c74338d54f5188061947c2e24d42",
+    "view_lef": "ot_s81sl_vn_b_tpl.lef",
+    "view_lef_sha256": "866dd8bcfc9356653d65607fd90c899831d12277056dbe698b63ceaf3a4f8956",
+    "source_odb_sha256": "5f7472e812915fd747edc29a7709b2eea1c6e3941f0cd2633a0d047fec0bbcb9",
+    "nested_empty": [
+      "ot_sram_1r1w_128x256_m1_r2c2"
+    ],
+    "compatibility": "candidates/compatible/ot_s81sl_vn_b/compatibility.json"
+  },
+  {
+    "master": "ot_s81sl_vq",
+    "gds_path": "verified/ot_s81sl_vq__bcd1a6c6d1a9.gds",
+    "gds_sha256": "b349dda2864fee2f276f8a66ba509cb20021fd2fcd91a86d4393a615dbca22ac",
+    "view_lef": "ot_s81sl_vq_tpl.lef",
+    "view_lef_sha256": "bcd1a6c6d1a9780c106d1c7fcda6b1446e1187d6a73dc685eb83c7301d10c5ef",
+    "source_odb_sha256": "9e4df6ba54ba9220f59a4c60b856aa1d3aebfa9fc98c7b062b2fe69b5169fe45",
+    "nested_empty": [
+      "ot_sram_1r1w_128x256_m1_r2c2"
+    ],
+    "compatibility": "candidates/compatible/ot_s81sl_vq/compatibility.json"
+  },
+  {
+    "master": "ot_s81sl_vs",
+    "gds_path": "verified/ot_s81sl_vs__95545c1475d7.gds",
+    "gds_sha256": "1e666eaae29e6490e8991d513ef74930948b972d51e7c1d2a032d03331614120",
+    "view_lef": "ot_s81sl_vs.lef",
+    "view_lef_sha256": "95545c1475d73d0da43f0bdbd20fbf461a75915b92688e5c854fc5ebf53104e7",
+    "source_odb_sha256": "812b98c5fe770eb5d3af4df1775068771b4f253d83d5a9c8f5010ffda3b15a8e",
+    "nested_empty": []
+  },
+  {
+    "master": "ot_s81sl_vsw",
+    "gds_path": "verified/ot_s81sl_vsw__9296977acd62.gds",
+    "gds_sha256": "1f3ee19fa2c481a34453fb0f78fa8fcb7a3df226ab6625f9149c2b8b20728e90",
+    "view_lef": "ot_s81sl_vsw_tpl.lef",
+    "view_lef_sha256": "9296977acd62dcc2a0f8178db68b2105b3115919592c5f4527d5594f35627fd9",
+    "source_odb_sha256": "1b153a66d6971fdb5acb6d36cf6bdc2a1a0fe7a141160c20f3763a3f51b6ce75",
+    "nested_empty": [
+      "ot_sram_1r1w_128x256_m1_r2c2"
+    ],
+    "compatibility": "candidates/compatible/ot_s81sl_vsw/compatibility.json"
+  }
+]

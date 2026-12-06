@@ -1,0 +1,5 @@
+#!/bin/bash
+set -eu
+[[ $1 == run && $(id -u) -ne 0 ]]
+shift
+exec docker run --user "$(id -u):$(id -g)" --cpus="${THREADS:-8}" -e HOME=/tmp -w /out "$@"
