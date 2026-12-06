@@ -81,6 +81,11 @@ module qkd_ctrl_pc_sched_nc #(
     input  wire         obs_commit_valid,              // obs commit / native commit registers (+1 hclk vs core_s6)
     input  wire         native_commit_valid,
     input  wire         native_observer_fault
+`ifdef OT_LI_HBM_TIMEBASE
+    // LI-RESETORIGIN 12-06: forwarded HBM timebase (ot_li_tb_root / ot_li_tb_relay, rtl/lib/ot_li_timebase.sv): the
+    // same value on every tap of the die on every hclk edge, whatever the relay depth of the tap.
+    ,input wire [6:0]   li_tb
+`endif
 );
     localparam integer LW  = CVL + 1;              // column delay in front of the pcport
     wire hclk = pll_hbm;
@@ -97,6 +102,38 @@ module qkd_ctrl_pc_sched_nc #(
         localparam integer RP = ((gi * 118) / 32) % 118;
         assign dtab[gi] = 7'(RP + ((RP + gi) % 2) + (MUT == 1 ? 1 : 0));
     end endgenerate
+`ifdef OT_LI_HBM_TIMEBASE
+    // LI-RESETORIGIN 12-06 (verilog define OT_LI_HBM_TIMEBASE, opt-in, default OFF = the `else text, same netlist; adds
+    // the li_tb port).  The scheduler origin is no longer "dly(pc) edges after THIS leaf's hbm reset release".  The
+    // only state of the scheduler that depends on its origin is periodic with the per-bank refresh period (118 hclk
+    // edges, even): the row-slot parity (ot_qkd_static_kv_timing.phase) and the refresh counter (ref_c).  So the
+    // scheduler is released on the first edge, after the leaf's own release, on which the forwarded die timebase equals
+    // the PC's strap dly(pc): the same parity and refresh phase as a release at timebase 0 for ANY release edge of the
+    // leaf (at most 118 edges later than the counted strap).  The reset of this leaf then only has to arrive; its
+    // release edge may be multicycle / skewed.  f_early (traffic before hgo) is unchanged.
+    // OT_LI_HBM_TIMEBASE_MUT (bench only): 1 = origin one edge early, 2 = one edge late (parity flip + refresh phase
+    // shift), 3 = origin 59 edges off (odd half period: parity flip, refresh half a period off).
+    // Bench: tools/qwen_static_kv/run_li_hbm_timebase.sh.
+`ifdef OT_LI_HBM_TIMEBASE_MUT
+    localparam integer LI_TM = `OT_LI_HBM_TIMEBASE_MUT;
+`else
+    localparam integer LI_TM = 0;
+`endif
+    reg [6:0] dsel;
+    reg       hgo;
+    (* keep *) reg [6:0] tb_q;                        // pin flop
+    reg [1:0] h_up;                                   // the release as registered data (strap dsel captured by then)
+    always @(posedge hclk) begin pc_q <= pc; dsel <= dtab[pc_q]; tb_q <= li_tb; end
+    wire [6:0] tb_m = (LI_TM == 1) ? ((tb_q == 7'd117) ? 7'd0 : tb_q + 7'd1)
+                    : (LI_TM == 2) ? ((tb_q == 7'd0) ? 7'd117 : tb_q - 7'd1)
+                    : (LI_TM == 3) ? ((tb_q >= 7'd59) ? tb_q - 7'd59 : tb_q + 7'd59) : tb_q;
+    always @(posedge hclk or negedge h_rn)
+        if (!h_rn) begin h_up <= 2'b0; hgo <= 1'b0; end
+        else begin
+            h_up <= {h_up[0], 1'b1};
+            if (h_up[1] && tb_m == dsel) hgo <= 1'b1;
+        end
+`else
     reg [6:0] dsel, dcnt;
     reg       hgo;
     always @(posedge hclk) begin pc_q <= pc; dsel <= dtab[pc_q]; end
@@ -104,6 +141,7 @@ module qkd_ctrl_pc_sched_nc #(
         if (!h_rn) begin dcnt <= 7'd0; hgo <= 1'b0; end
         else if (dcnt == dsel) hgo <= 1'b1;
         else dcnt <= dcnt + 7'd1;
+`endif
 
     // ---- kc chain station --------------------------------------------------------------------------------------------
     wire        tc_v;
@@ -553,6 +591,9 @@ module qkd_ctrl_pc_host_static_nc #(
     // Registered observations only. A parent drain barrier must join BOTH
     // domains plus actual upstream quiet, front idle and return-ring idle.
     output wire idle_core,idle_hbm,output wire drain_fault_core,drain_fault_hbm
+`ifdef OT_LI_HBM_TIMEBASE
+    ,input wire [6:0] li_tb                           // forwarded HBM timebase -> u_sched (LI-RESETORIGIN 12-06)
+`endif
 );
 
     // ---- wires only: three hardened children ----------------------------------------------------------------------
@@ -583,7 +624,11 @@ module qkd_ctrl_pc_host_static_nc #(
         .pc_q(pc_q), .s_cr_o(s_cr), .c_v(c_v), .c_d(c_d), .c_context(c_context), .f_ecdc(f_ecdc),
         .physical_context(physical_context), .physical_col_sr(physical_col_sr), .expected_sr(expected_sr),
         .obs_commit_valid(obs_commit_valid), .native_commit_valid(native_commit_valid),
+`ifdef OT_LI_HBM_TIMEBASE
+        .native_observer_fault(native_observer_fault), .li_tb(li_tb));
+`else
         .native_observer_fault(native_observer_fault));
+`endif
     qkd_ctrl_pc_cdc_child #(.WDONE(WDONE),.PROFILE(PROFILE),.EVMUT(EVMUT),.STRAP_CDC(STRAP_CDC),.DRAIN_PIPE(DRAIN_PIPE)) u_cdc (
         .pll_hbm(pll_hbm_cdc), .hrst(hrst), .ck(ck), .rsi(rsi), .pc(pc), .pc_q(pc_q),
         .es(es), .er(er), .cfg_stack(cfg_stack),
