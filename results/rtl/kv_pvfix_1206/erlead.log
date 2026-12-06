@@ -1,0 +1,63 @@
+vport_EN_0_good expect=PASS :: KVPF_ERLEAD PASS D=15 R=91 LEAD=63 ADV=0 mut=0 checks=5856 words=3945 vport_fault_cycles=0
+vport_EN_0_mut1 expect=FAIL :: KVPF_ERLEAD FAIL D=15 R=91 LEAD=63 ADV=0 mut=1 badcfg=0 checks=5856 errors=5261 words=3945 erlead_fault_cycles=0 vport_fault_cycles=0
+vport_EN_0_mut2 expect=FAIL :: KVPF_ERLEAD FAIL D=15 R=91 LEAD=63 ADV=0 mut=2 badcfg=0 checks=5856 errors=5261 words=3945 erlead_fault_cycles=0 vport_fault_cycles=0
+vport_EN_1_good expect=PASS :: KVPF_ERLEAD PASS D=15 R=87 LEAD=100 ADV=0 mut=0 checks=5782 words=3846 vport_fault_cycles=0
+vport_EN_1_mut1 expect=FAIL :: KVPF_ERLEAD FAIL D=15 R=87 LEAD=100 ADV=0 mut=1 badcfg=0 checks=5782 errors=5121 words=3846 erlead_fault_cycles=0 vport_fault_cycles=0
+vport_EN_1_mut2 expect=FAIL :: KVPF_ERLEAD FAIL D=15 R=87 LEAD=100 ADV=0 mut=2 badcfg=0 checks=5782 errors=5123 words=3846 erlead_fault_cycles=0 vport_fault_cycles=0
+vport_EN_2_good expect=PASS :: KVPF_ERLEAD PASS D=15 R=85 LEAD=28 ADV=0 mut=0 checks=5926 words=4068 vport_fault_cycles=0
+vport_EN_2_mut1 expect=FAIL :: KVPF_ERLEAD FAIL D=15 R=85 LEAD=28 ADV=0 mut=1 badcfg=0 checks=5926 errors=5425 words=4068 erlead_fault_cycles=0 vport_fault_cycles=0
+vport_EN_2_mut2 expect=FAIL :: KVPF_ERLEAD FAIL D=15 R=85 LEAD=28 ADV=0 mut=2 badcfg=0 checks=5926 errors=5425 words=4068 erlead_fault_cycles=0 vport_fault_cycles=0
+vport_EN_3_good expect=PASS :: KVPF_ERLEAD PASS D=15 R=87 LEAD=129 ADV=25 mut=0 checks=5724 words=3684 vport_fault_cycles=0
+vport_EN_3_mut1 expect=FAIL :: KVPF_ERLEAD FAIL D=15 R=87 LEAD=129 ADV=25 mut=1 badcfg=0 checks=5724 errors=3673 words=3684 erlead_fault_cycles=5996 vport_fault_cycles=0
+vport_EN_3_mut2 expect=FAIL :: KVPF_ERLEAD FAIL D=15 R=87 LEAD=129 ADV=25 mut=2 badcfg=0 checks=5724 errors=4899 words=3684 erlead_fault_cycles=0 vport_fault_cycles=0
+vport_ES_0_good expect=PASS :: KVPF_ERLEAD PASS D=13 R=94 LEAD=49 ADV=0 mut=0 checks=5884 words=3984 vport_fault_cycles=0
+vport_ES_0_mut1 expect=FAIL :: KVPF_ERLEAD FAIL D=13 R=94 LEAD=49 ADV=0 mut=1 badcfg=0 checks=5884 errors=5313 words=3984 erlead_fault_cycles=0 vport_fault_cycles=0
+vport_ES_0_mut2 expect=FAIL :: KVPF_ERLEAD FAIL D=13 R=94 LEAD=49 ADV=0 mut=2 badcfg=0 checks=5884 errors=5313 words=3984 erlead_fault_cycles=0 vport_fault_cycles=0
+vport_ES_1_good expect=PASS :: KVPF_ERLEAD PASS D=15 R=87 LEAD=96 ADV=0 mut=0 checks=5790 words=3858 vport_fault_cycles=0
+vport_ES_1_mut1 expect=FAIL :: KVPF_ERLEAD FAIL D=15 R=87 LEAD=96 ADV=0 mut=1 badcfg=0 checks=5790 errors=5145 words=3858 erlead_fault_cycles=0 vport_fault_cycles=0
+vport_ES_1_mut2 expect=FAIL :: KVPF_ERLEAD FAIL D=15 R=87 LEAD=96 ADV=0 mut=2 badcfg=0 checks=5790 errors=5145 words=3858 erlead_fault_cycles=0 vport_fault_cycles=0
+vport_ES_2_good expect=PASS :: KVPF_ERLEAD PASS D=0 R=95 LEAD=14 ADV=0 mut=0 checks=5954 words=4125 vport_fault_cycles=0
+vport_ES_2_mut1 expect=FAIL :: KVPF_ERLEAD FAIL D=0 R=95 LEAD=14 ADV=0 mut=1 badcfg=0 checks=5954 errors=5501 words=4125 erlead_fault_cycles=0 vport_fault_cycles=0
+vport_ES_2_mut2 expect=FAIL :: KVPF_ERLEAD FAIL D=0 R=95 LEAD=14 ADV=0 mut=2 badcfg=0 checks=5954 errors=5501 words=4125 erlead_fault_cycles=0 vport_fault_cycles=0
+vport_ES_3_good expect=PASS :: KVPF_ERLEAD PASS D=15 R=87 LEAD=122 ADV=18 mut=0 checks=5738 words=3726 vport_fault_cycles=0
+vport_ES_3_mut1 expect=FAIL :: KVPF_ERLEAD FAIL D=15 R=87 LEAD=122 ADV=18 mut=1 badcfg=0 checks=5738 errors=3715 words=3726 erlead_fault_cycles=5996 vport_fault_cycles=0
+vport_ES_3_mut2 expect=FAIL :: KVPF_ERLEAD FAIL D=15 R=87 LEAD=122 ADV=18 mut=2 badcfg=0 checks=5738 errors=4955 words=3726 erlead_fault_cycles=0 vport_fault_cycles=0
+vport_WN_0_good expect=PASS :: KVPF_ERLEAD PASS D=15 R=90 LEAD=63 ADV=0 mut=0 checks=5856 words=3948 vport_fault_cycles=0
+vport_WN_0_mut1 expect=FAIL :: KVPF_ERLEAD FAIL D=15 R=90 LEAD=63 ADV=0 mut=1 badcfg=0 checks=5856 errors=5265 words=3948 erlead_fault_cycles=0 vport_fault_cycles=0
+vport_WN_0_mut2 expect=FAIL :: KVPF_ERLEAD FAIL D=15 R=90 LEAD=63 ADV=0 mut=2 badcfg=0 checks=5856 errors=5265 words=3948 erlead_fault_cycles=0 vport_fault_cycles=0
+vport_WN_1_good expect=PASS :: KVPF_ERLEAD PASS D=15 R=90 LEAD=90 ADV=0 mut=0 checks=5802 words=3867 vport_fault_cycles=0
+vport_WN_1_mut1 expect=FAIL :: KVPF_ERLEAD FAIL D=15 R=90 LEAD=90 ADV=0 mut=1 badcfg=0 checks=5802 errors=5157 words=3867 erlead_fault_cycles=0 vport_fault_cycles=0
+vport_WN_1_mut2 expect=FAIL :: KVPF_ERLEAD FAIL D=15 R=90 LEAD=90 ADV=0 mut=2 badcfg=0 checks=5802 errors=5157 words=3867 erlead_fault_cycles=0 vport_fault_cycles=0
+vport_WN_2_good expect=PASS :: KVPF_ERLEAD PASS D=15 R=83 LEAD=31 ADV=0 mut=0 checks=5920 words=4065 vport_fault_cycles=0
+vport_WN_2_mut1 expect=FAIL :: KVPF_ERLEAD FAIL D=15 R=83 LEAD=31 ADV=0 mut=1 badcfg=0 checks=5920 errors=5421 words=4065 erlead_fault_cycles=0 vport_fault_cycles=0
+vport_WN_2_mut2 expect=FAIL :: KVPF_ERLEAD FAIL D=15 R=83 LEAD=31 ADV=0 mut=2 badcfg=0 checks=5920 errors=5421 words=4065 erlead_fault_cycles=0 vport_fault_cycles=0
+vport_WN_3_good expect=PASS :: KVPF_ERLEAD PASS D=15 R=86 LEAD=125 ADV=22 mut=0 checks=5732 words=3708 vport_fault_cycles=0
+vport_WN_3_mut1 expect=FAIL :: KVPF_ERLEAD FAIL D=15 R=86 LEAD=125 ADV=22 mut=1 badcfg=0 checks=5732 errors=3697 words=3708 erlead_fault_cycles=5996 vport_fault_cycles=0
+vport_WN_3_mut2 expect=FAIL :: KVPF_ERLEAD FAIL D=15 R=86 LEAD=125 ADV=22 mut=2 badcfg=0 checks=5732 errors=4931 words=3708 erlead_fault_cycles=0 vport_fault_cycles=0
+vport_WS_0_good expect=PASS :: KVPF_ERLEAD PASS D=15 R=94 LEAD=65 ADV=0 mut=0 checks=5852 words=3930 vport_fault_cycles=0
+vport_WS_0_mut1 expect=FAIL :: KVPF_ERLEAD FAIL D=15 R=94 LEAD=65 ADV=0 mut=1 badcfg=0 checks=5852 errors=5241 words=3930 erlead_fault_cycles=0 vport_fault_cycles=0
+vport_WS_0_mut2 expect=FAIL :: KVPF_ERLEAD FAIL D=15 R=94 LEAD=65 ADV=0 mut=2 badcfg=0 checks=5852 errors=5241 words=3930 erlead_fault_cycles=0 vport_fault_cycles=0
+vport_WS_1_good expect=PASS :: KVPF_ERLEAD PASS D=15 R=90 LEAD=91 ADV=0 mut=0 checks=5800 words=3864 vport_fault_cycles=0
+vport_WS_1_mut1 expect=FAIL :: KVPF_ERLEAD FAIL D=15 R=90 LEAD=91 ADV=0 mut=1 badcfg=0 checks=5800 errors=5153 words=3864 erlead_fault_cycles=0 vport_fault_cycles=0
+vport_WS_1_mut2 expect=FAIL :: KVPF_ERLEAD FAIL D=15 R=90 LEAD=91 ADV=0 mut=2 badcfg=0 checks=5800 errors=5153 words=3864 erlead_fault_cycles=0 vport_fault_cycles=0
+vport_WS_2_good expect=PASS :: KVPF_ERLEAD PASS D=13 R=88 LEAD=23 ADV=0 mut=0 checks=5936 words=4080 vport_fault_cycles=0
+vport_WS_2_mut1 expect=FAIL :: KVPF_ERLEAD FAIL D=13 R=88 LEAD=23 ADV=0 mut=1 badcfg=0 checks=5936 errors=5441 words=4080 erlead_fault_cycles=0 vport_fault_cycles=0
+vport_WS_2_mut2 expect=FAIL :: KVPF_ERLEAD FAIL D=13 R=88 LEAD=23 ADV=0 mut=2 badcfg=0 checks=5936 errors=5441 words=4080 erlead_fault_cycles=0 vport_fault_cycles=0
+vport_WS_3_good expect=PASS :: KVPF_ERLEAD PASS D=15 R=86 LEAD=126 ADV=23 mut=0 checks=5730 words=3702 vport_fault_cycles=0
+vport_WS_3_mut1 expect=FAIL :: KVPF_ERLEAD FAIL D=15 R=86 LEAD=126 ADV=23 mut=1 badcfg=0 checks=5730 errors=3691 words=3702 erlead_fault_cycles=5996 vport_fault_cycles=0
+vport_WS_3_mut2 expect=FAIL :: KVPF_ERLEAD FAIL D=15 R=86 LEAD=126 ADV=23 mut=2 badcfg=0 checks=5730 errors=4923 words=3702 erlead_fault_cycles=0 vport_fault_cycles=0
+hub_EN_3 expect=PASS :: KVPF_ERLEAD PASS D=15 R=87 LEAD=169 ADV=93 mut=0 checks=5644 words=3360 vport_fault_cycles=0
+hub_EN_3_mut1 expect=FAIL :: KVPF_ERLEAD FAIL D=15 R=87 LEAD=169 ADV=93 mut=1 badcfg=0 checks=5644 errors=4481 words=3360 erlead_fault_cycles=0 vport_fault_cycles=0
+hub_EN_3_mut2 expect=FAIL :: KVPF_ERLEAD FAIL D=15 R=87 LEAD=169 ADV=93 mut=2 badcfg=0 checks=5644 errors=4481 words=3360 erlead_fault_cycles=0 vport_fault_cycles=0
+hub_ES_2 expect=PASS :: KVPF_ERLEAD PASS D=0 R=95 LEAD=54 ADV=66 mut=0 checks=5874 words=3807 vport_fault_cycles=0
+min_lead expect=PASS :: KVPF_ERLEAD PASS D=0 R=1 LEAD=1 ADV=0 mut=0 checks=5980 words=4446 vport_fault_cycles=0
+max_tap expect=PASS :: KVPF_ERLEAD PASS D=15 R=95 LEAD=1 ADV=0 mut=0 checks=5980 words=4119 vport_fault_cycles=0
+adv_only expect=PASS :: KVPF_ERLEAD PASS D=0 R=1 LEAD=40 ADV=37 mut=0 checks=5902 words=4218 vport_fault_cycles=0
+be_EN_0 expect=PASS :: KVPF_ERLEAD PASS D=15 R=91 LEAD=63 ADV=0 mut=0 checks=5856 words=3945 vport_fault_cycles=0
+be_EN_0_mut1 expect=FAIL :: KVPF_ERLEAD FAIL D=15 R=91 LEAD=63 ADV=0 mut=1 badcfg=0 checks=5856 errors=5261 words=3945 erlead_fault_cycles=0 vport_fault_cycles=0
+be_EN_0_mut2 expect=FAIL :: KVPF_ERLEAD FAIL D=15 R=91 LEAD=63 ADV=0 mut=2 badcfg=0 checks=5856 errors=5261 words=3945 erlead_fault_cycles=0 vport_fault_cycles=0
+be_ES_2 expect=PASS :: KVPF_ERLEAD PASS D=0 R=95 LEAD=14 ADV=0 mut=0 checks=5954 words=4125 vport_fault_cycles=0
+be_EN_3_dq40 expect=PASS :: KVPF_ERLEAD PASS D=40 R=87 LEAD=129 ADV=0 mut=0 checks=5724 words=3684 vport_fault_cycles=0
+be_EN_3_dq39 expect=FAIL :: KVPF_ERLEAD FAIL D=39 R=87 LEAD=129 ADV=0 mut=0 badcfg=0 checks=5724 errors=3675 words=3687 erlead_fault_cycles=0 vport_fault_cycles=5996
+badcfg_fault expect=FAIL :: KVPF_ERLEAD FAIL D=15 R=87 LEAD=100 ADV=0 mut=0 badcfg=1 checks=5782 errors=3690 words=3846 erlead_fault_cycles=5996 vport_fault_cycles=5990
+RESULT fail=0

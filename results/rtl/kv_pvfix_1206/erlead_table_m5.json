@@ -1,0 +1,326 @@
+{
+ "schema": "opentallas.kv_pv_erlead.v1",
+ "rule": "LEAD = E path - header - command, one per V port",
+ "ports": {
+  "vport_EN_0": {
+   "LEAD": 63,
+   "ADV": 0,
+   "tap": 45,
+   "DQ": 15,
+   "RT": 91,
+   "DQ_min_for_ADV0": 15,
+   "pr_pad": 16,
+   "halves": 64,
+   "read_vs_header": [
+    -3,
+    10,
+    17,
+    24,
+    31,
+    38,
+    45,
+    52
+   ]
+  },
+  "vport_EN_1": {
+   "LEAD": 100,
+   "ADV": 0,
+   "tap": 4,
+   "DQ": 15,
+   "RT": 87,
+   "DQ_min_for_ADV0": 15,
+   "pr_pad": 51,
+   "halves": 64,
+   "read_vs_header": [
+    34,
+    47,
+    54,
+    61,
+    68,
+    75,
+    82,
+    89
+   ]
+  },
+  "vport_EN_2": {
+   "LEAD": 28,
+   "ADV": 0,
+   "tap": 74,
+   "DQ": 15,
+   "RT": 85,
+   "DQ_min_for_ADV0": 15,
+   "pr_pad": 0,
+   "halves": 64,
+   "read_vs_header": [
+    -38,
+    -25,
+    -18,
+    -11,
+    -4,
+    3,
+    10,
+    17
+   ]
+  },
+  "vport_EN_3": {
+   "LEAD": 129,
+   "ADV": 25,
+   "tap": 0,
+   "DQ": 15,
+   "RT": 87,
+   "DQ_min_for_ADV0": 40,
+   "pr_pad": 87,
+   "halves": 64,
+   "read_vs_header": [
+    63,
+    76,
+    83,
+    90,
+    97,
+    104,
+    111,
+    118
+   ]
+  },
+  "vport_ES_0": {
+   "LEAD": 49,
+   "ADV": 0,
+   "tap": 60,
+   "DQ": 13,
+   "RT": 94,
+   "DQ_min_for_ADV0": 13,
+   "pr_pad": 16,
+   "halves": 64,
+   "read_vs_header": [
+    -10,
+    3,
+    10,
+    17,
+    24,
+    31,
+    38,
+    45
+   ]
+  },
+  "vport_ES_1": {
+   "LEAD": 96,
+   "ADV": 0,
+   "tap": 8,
+   "DQ": 15,
+   "RT": 87,
+   "DQ_min_for_ADV0": 15,
+   "pr_pad": 51,
+   "halves": 64,
+   "read_vs_header": [
+    37,
+    50,
+    57,
+    64,
+    71,
+    78,
+    85,
+    92
+   ]
+  },
+  "vport_ES_2": {
+   "LEAD": 14,
+   "ADV": 0,
+   "tap": 83,
+   "DQ": 0,
+   "RT": 95,
+   "DQ_min_for_ADV0": 0,
+   "pr_pad": 0,
+   "halves": 64,
+   "read_vs_header": [
+    -45,
+    -32,
+    -25,
+    -18,
+    -11,
+    -4,
+    3,
+    10
+   ]
+  },
+  "vport_ES_3": {
+   "LEAD": 122,
+   "ADV": 18,
+   "tap": 0,
+   "DQ": 15,
+   "RT": 87,
+   "DQ_min_for_ADV0": 33,
+   "pr_pad": 88,
+   "halves": 64,
+   "read_vs_header": [
+    63,
+    76,
+    83,
+    90,
+    97,
+    104,
+    111,
+    118
+   ]
+  },
+  "vport_WN_0": {
+   "LEAD": 63,
+   "ADV": 0,
+   "tap": 44,
+   "DQ": 15,
+   "RT": 90,
+   "DQ_min_for_ADV0": 15,
+   "pr_pad": 18,
+   "halves": 64,
+   "read_vs_header": [
+    5,
+    18,
+    25,
+    32,
+    39,
+    46,
+    53,
+    60
+   ]
+  },
+  "vport_WN_1": {
+   "LEAD": 90,
+   "ADV": 0,
+   "tap": 17,
+   "DQ": 15,
+   "RT": 90,
+   "DQ_min_for_ADV0": 15,
+   "pr_pad": 55,
+   "halves": 64,
+   "read_vs_header": [
+    32,
+    45,
+    52,
+    59,
+    66,
+    73,
+    80,
+    87
+   ]
+  },
+  "vport_WN_2": {
+   "LEAD": 31,
+   "ADV": 0,
+   "tap": 69,
+   "DQ": 15,
+   "RT": 83,
+   "DQ_min_for_ADV0": 15,
+   "pr_pad": 0,
+   "halves": 64,
+   "read_vs_header": [
+    -27,
+    -14,
+    -7,
+    0,
+    7,
+    14,
+    21,
+    28
+   ]
+  },
+  "vport_WN_3": {
+   "LEAD": 125,
+   "ADV": 22,
+   "tap": 0,
+   "DQ": 15,
+   "RT": 86,
+   "DQ_min_for_ADV0": 37,
+   "pr_pad": 91,
+   "halves": 64,
+   "read_vs_header": [
+    67,
+    80,
+    87,
+    94,
+    101,
+    108,
+    115,
+    122
+   ]
+  },
+  "vport_WS_0": {
+   "LEAD": 65,
+   "ADV": 0,
+   "tap": 46,
+   "DQ": 15,
+   "RT": 94,
+   "DQ_min_for_ADV0": 15,
+   "pr_pad": 18,
+   "halves": 64,
+   "read_vs_header": [
+    6,
+    19,
+    26,
+    33,
+    40,
+    47,
+    54,
+    61
+   ]
+  },
+  "vport_WS_1": {
+   "LEAD": 91,
+   "ADV": 0,
+   "tap": 16,
+   "DQ": 15,
+   "RT": 90,
+   "DQ_min_for_ADV0": 15,
+   "pr_pad": 55,
+   "halves": 64,
+   "read_vs_header": [
+    32,
+    45,
+    52,
+    59,
+    66,
+    73,
+    80,
+    87
+   ]
+  },
+  "vport_WS_2": {
+   "LEAD": 23,
+   "ADV": 0,
+   "tap": 80,
+   "DQ": 13,
+   "RT": 88,
+   "DQ_min_for_ADV0": 13,
+   "pr_pad": 0,
+   "halves": 64,
+   "read_vs_header": [
+    -36,
+    -23,
+    -16,
+    -9,
+    -2,
+    5,
+    12,
+    19
+   ]
+  },
+  "vport_WS_3": {
+   "LEAD": 126,
+   "ADV": 23,
+   "tap": 0,
+   "DQ": 15,
+   "RT": 86,
+   "DQ_min_for_ADV0": 38,
+   "pr_pad": 91,
+   "halves": 64,
+   "read_vs_header": [
+    67,
+    80,
+    87,
+    94,
+    101,
+    108,
+    115,
+    122
+   ]
+  }
+ }
+}
