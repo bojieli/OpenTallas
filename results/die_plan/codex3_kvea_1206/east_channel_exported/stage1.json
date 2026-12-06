@@ -1,0 +1,73 @@
+{
+  "design": "kv3_hgcol_ea",
+  "arm": "east_channel_shared_two_rank",
+  "period_ps": 833,
+  "stage_1": "routed_export_verified",
+  "stage_1_path": "epyc13:/srv/opentallas-scratch2/claude/CODEX3-KVEA/ea_east_channel_routed_export",
+  "export_sha256": {
+    "6_final.odb": "7a2fd26753c8159a1c48346f140d0443adaefe54fbd6a3a9b669235bc805b58a",
+    "6_final.def": "77f6d9d1ce17a44dad015079f19a22950dde19b87ccb68ca83795a4ffd0e2493",
+    "6_final.v": "59f558e907316e38e988de88821f14823c2bc124674915eb3b6f5f5cdbe5eee0",
+    "6_final.sdc": "16e6ccfb9cb290fa965bbeeb89f4e50969646de833534e9cb165179e8e1cb9aa",
+    "6_final.spef": "38a860a9c2bf64c0bcc453f8f511a584abc7a11b70b294faacd383aaf87a19bc",
+    "6_final.filled.gds": "9cb1e881f0f6d095c13c98dc9821d5d7198c4644fc05f123eb1fed21413be033",
+    "5_2_route.json": "1e3132c2e59158d5ba0a3d25266c303bcedd935c5c7695154e13c6d388f4d3e5",
+    "short_scan.json": "f3396909be150a0e40f70363b13fc30274b8c7033666838dbe8886b3a652fc27",
+    "gds_population.json": "3a46b12343bbe5852f19f7a302ae94e1c7da95a4a89fe2c4f1f86c30d1d33bf7",
+    "gds_inputs.sha256": "6aadcf00bb4613bc640d51e136e426538dc1a476e96b54b10ba6385594e6da7a"
+  },
+  "router_drc_errors": 0,
+  "all_layer_short_scan": {
+    "db": "/work/run/results/asap7/hc_kv3_hgcol_ea__319_68x1520_64/base/6_final.odb",
+    "shapes": 34413647,
+    "shorts": 0,
+    "by_layer": {},
+    "examples": [],
+    "net_pairs": 0
+  },
+  "fresh_drc": {
+    "markers": 204,
+    "rules": {
+      "Corner Spacing": 26,
+      "Lef58EolKeepOut": 123,
+      "Lef58SpacingEndOfLine": 22,
+      "Metal Spacing": 27,
+      "Min Width": 3,
+      "Short": 3
+    },
+    "short_markers": [
+      {
+        "sources": "net:net5948 inst:u_head2_e0",
+        "bbox": "(289.3930, 113.6990) - (289.4390, 113.7010) on Layer M4"
+      },
+      {
+        "sources": "inst:u_head2_e4 net:kvlkq_2223",
+        "bbox": "(109.6920, 656.6450) - (109.7160, 656.6990) on Layer M5"
+      },
+      {
+        "sources": "inst:u_head2_e4 net:kvlkq_2521",
+        "bbox": "(173.5790, 656.6450) - (173.5810, 656.6990) on Layer M5"
+      }
+    ]
+  },
+  "core_lineage": {
+    "e0": {
+      "odb_sha256": "77bf22569002fa5bcccceb030dafd6e65f53840b0eda3065e386ed66601a7914",
+      "gds_sha256": "5faac65cf8b92208cc97cf7b7338ca70651eafff15ab77d2e0c85b0a5f8c8b00",
+      "lef_sha256": "3161c991cebec74c46739ae2cf0b683069a197058e0167f1eec8a988e9cdffc7"
+    },
+    "e2": {
+      "odb_sha256": "2818b490504c3e6fabac8e7aab1491d954f11044042b9783c30bd813afacce38",
+      "gds_sha256": "b22091cc79d3aebe5a3e9bdd5ac6ac31c8a54853fa44855827fdc07c59c81833",
+      "lef_sha256": "ad774f5d732ec19769f4b994b502c4d35b1090b1d9d28e6ea27b198534e49734"
+    },
+    "e6": {
+      "odb_sha256": "37e42e905c9d9df5465a1fe65697af3788f0ef2e02cdaf811703a48210aef4dd",
+      "gds_sha256": "e448c7f6569e34e76e1aa907f1f62dc51ff9e710924b6da0cd781be3069906b7",
+      "lef_sha256": "4372cc7807029a1f64db6a73dee1ef4cd1d09cd63bdd2464bf28f5bb0e174981"
+    }
+  },
+  "router_and_fresh_unit": "oth-ubuntu-3121223-1796564116",
+  "short_scan_unit": "oth-ubuntu-114487-1796568723",
+  "equivalence": "PENDING"
+}

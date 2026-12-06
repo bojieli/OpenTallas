@@ -1,0 +1,5 @@
+TIMING all tt max worst_ps=-544.7045059008788 below_gate=929
+TIMING internal tt max worst_ps=-544.7045059008788 below_gate=463
+TIMING all ff min worst_ps=-334.38812963415114 below_gate=7696
+TIMING internal ff min worst_ps=-317.71288504898206 below_gate=4988
+ot-run: RAN on epyc13 (unit oth-ubuntu-510856-1796570357): exit 0
