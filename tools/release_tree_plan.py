@@ -2337,13 +2337,16 @@ def refresh(log=lambda *a: None, old=None):
             r_['legacy'] = is_legacy(r_, cutoff)
         recs, res['retired_records'] = split_retired(recs, retired_refs())
         recs, gone = split_revoked(recs, revoked_rows()); res['retired_records'] += gone
-        recs, gone = split_dnc(recs, dnc_rows()); res['retired_records'] += gone
+        recs, gone = split_dnc(recs, dnc_rows()); res['retired_records'] += gone; dnc_gone = gone
         mgd_file = pathlib.Path(__file__).resolve().parent.parent / merged_drc_gate.VERDICTS
         recs, gone = split_mgd(recs, merged_drc_gate.load_passed(mgd_file), merged_drc_gate.load_failed(mgd_file))
         res['retired_records'] += gone
         # OWNER 12-06: merged DRC is stage 3.  A tile record waiting only for its merged DRC still counts for stage-1 TILE credit (exported routing +
         # contract/LEF bind); a merged-DRC FAIL (real defect) stays out.
-        tile_recs = recs + [{k: v for k, v in g.items() if k != 'retired'} for g in gone if str(g.get('retired', '')).startswith('MERGED-DRC-PENDING')]
+        # a merged-DRC FAIL (hold row or FAIL verdict, class C-MERGED-DRC) is stage 3 as well (OWNER 12-06: nothing from stage 3 gates stage-1 credit); every
+        # other known defect (route short, unpowered macros, ...) still keeps the tile out
+        _mgd = lambda g: str(g.get('retired', '')).startswith(('MERGED-DRC-PENDING', 'KNOWN-DEFECT[C-MERGED-DRC]')) or g.get('known_defect') == 'C-MERGED-DRC'
+        tile_recs = recs + [{k: v for k, v in g.items() if k not in ('retired', 'known_defect')} for g in list(gone) + list(dnc_gone) if _mgd(g)]
         names = retired_names()
         res['signed_records'] = recs; res['scanned'] = scanned
         ledger = load_ledger()

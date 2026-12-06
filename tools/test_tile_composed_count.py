@@ -81,3 +81,16 @@ def test_tile_waiting_only_for_merged_drc_still_credits_stage_one():
     r["odb_sha"] = "ff" * 32
     kept, gone = R.split_mgd([r], set(), {"ff" * 32})                     # real merged-DRC FAIL of this database
     assert not [g for g in gone if str(g["retired"]).startswith("MERGED-DRC-PENDING")]
+
+
+def test_merged_drc_fail_of_a_tile_does_not_gate_stage_one_but_a_route_short_does():
+    """OWNER 12-06: merged DRC (stage 3), FAIL included, never gates stage-1 tile credit; a real route short still keeps the tile out"""
+    r = rec(REC1, "tile_a")
+    r["mgd_need"] = REC1
+    r["odb_sha"] = "ee" * 32
+    kept, gone = R.split_mgd([r], set(), {"ee" * 32})
+    assert not kept and gone[0]["retired"].startswith("KNOWN-DEFECT[C-MERGED-DRC]")
+    _mgd = lambda g: str(g.get("retired", "")).startswith(("MERGED-DRC-PENDING", "KNOWN-DEFECT[C-MERGED-DRC]")) or g.get("known_defect") == "C-MERGED-DRC"
+    assert [g for g in gone if _mgd(g)]
+    assert not _mgd(dict(retired="DO_NOT_COUNT x", known_defect="C-ROUTE-DRC-REAL"))
+    assert _mgd(dict(retired="DO_NOT_COUNT x", known_defect="C-MERGED-DRC"))
