@@ -458,7 +458,33 @@ def run(now=None, scan=None, commit=None, force=None):
         f.write(row + "\n")
     print(row)
     print("count_hourly: " + headline(row))
+    _tier_report(time.strftime("%Y-%m-%d %H:%M", time.localtime(now)))   # TIER-ROUTED 12-06: four counts beside, never inside, the headline
     return (commit or _commit)()
+
+
+def _tier_report(stamp):
+    """TIER-ROUTED 12-06 (OWNER): signed-off / routed / routed+drc / routed+timing per die -> lanes/ROUTED-TIER-RATE.tsv, printed beside the headline.
+    Runs the immutable deploy copy of tools/autopilot/routed_tier.py (coord/tools/tier-1206, git archive of main); reads only, never touches the
+    SIGN-RATE row, and any failure is only logged."""
+    tool = COORD / "tools" / "tier-1206" / "tools" / "autopilot" / "routed_tier.py"
+    if not tool.is_file():
+        return
+    try:
+        r = subprocess.run([sys.executable, "-I", str(tool), "--coord", str(COORD), "--rate-row", stamp,
+                            "--index", str(CACHE.with_name("agidock_archive_index.json")), "--cache", str(CACHE),
+                            "--write-unverified", str(COORD / "lanes" / "ROUTED-UNVERIFIED.tsv")],
+                           capture_output=True, text=True, timeout=900)
+        lines = r.stdout.splitlines()
+        print("count_hourly: tiers (records, separate from the headline): " + (lines[0] if lines else "none"))
+        for ln in lines[1:]:
+            if ln[:1].isalpha() and "signed_off=" in ln:
+                print("count_hourly:   " + ln)
+        if r.returncode:
+            print("count_hourly: tier report rc %d: %s" % (r.returncode, r.stderr[-300:]), file=sys.stderr)
+        else:
+            subprocess.run([str(COMMIT), "count hourly tiers (auto)", "lanes/ROUTED-TIER-RATE.tsv"], timeout=280, capture_output=True, text=True)
+    except Exception as e:  # noqa: BLE001 - reporting only
+        print("count_hourly: tier report skipped: %s" % e, file=sys.stderr)
 
 
 def _scan():
