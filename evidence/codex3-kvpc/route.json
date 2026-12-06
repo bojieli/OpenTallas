@@ -30,7 +30,8 @@
     "unit": "oth-ubuntu-2043140-1796547072",
     "path": "/srv/opentallas-scratch2/claude/CODEX3-KVPC/root_hold_clockfirst/kit/route.receipt",
     "recipe": "clockfirst.sh",
-    "change": "Use resistance-aware clock-first global routing from the hold-repaired clock-root checkpoint. Allow up to 24 congestion iterations and skip the incremental timing-repair route."
+    "change": "Use resistance-aware clock-first global routing from the hold-repaired clock-root checkpoint. Allow up to 24 congestion iterations and skip the incremental timing-repair route.",
+    "failure": "GRT-0183 on clknet_leaf_8_clk_t25 in the clock-only phase, after NDR demotion and restart."
   },
   "routed_sta": null,
   "routed_export": null,
@@ -54,5 +55,16 @@
     "failure": "DRT-0255 in optimization iteration 1, net307698, access-point layer index 6 of 8",
     "iteration_0_intermediate_drc": 80974,
     "final_router_drc": null
+  },
+  "clockcap12": {
+    "host": "epyc13",
+    "unit": "oth-ubuntu-2732563-1796548607",
+    "path": "/srv/opentallas-scratch2/claude/CODEX3-KVPC/root_hold_clockcap12/kit/route.receipt",
+    "clock_iterations": 12,
+    "signal_iterations": 24,
+    "source_grt_tcl_sha256": "034fdc06cb9ab351b72fa641edfbe17e43ccfcdf27633138d10d2325c24dd406",
+    "clock_cap_overlay_sha256": "a0461204bf362b106529f8446ec8e4695f38c7e9969ed4d608af0923a7b19a5f",
+    "image": "openroad/orfs:asap7lock-ot6",
+    "switch": "OT_DRT_TOP_WRONGWAY=1"
   }
 }

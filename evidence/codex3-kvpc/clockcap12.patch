@@ -1,0 +1,12 @@
+--- grt_clock_first.tcl
++++ grt_clock_first_cap12.tcl
+@@ -149,6 +149,9 @@
+     set clk [nets]
+     foreach n $clk { grt::add_net_to_route $n }
+     set a1 $args
++    # Stop the first phase before the observed NDR demotion and heap underflow at iteration 15.
++    lappend a1 -congestion_iterations 12
++    puts "CODEX3_KVPC clock-first congestion iterations 12; signal congestion iterations unchanged"
+     set i [lsearch -exact $a1 -congestion_report_file]
+     if {$i >= 0} { set a1 [lreplace $a1 [expr {$i + 1}] [expr {$i + 1}] "[file rootname [lindex $a1 [expr {$i + 1}]]]_clock_first.rpt"] }
+     set cap [expr {[llength [info commands ::utl::teeStringBegin]] && [llength [info commands ::utl::teeStringEnd]]}]
