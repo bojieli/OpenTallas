@@ -28,7 +28,8 @@ if {[info exists ::env(CR_VCLK)] && $::env(CR_VCLK) ne "" && [llength $virt]} {
     set din {}
     foreach p [all_inputs] { if {[get_full_name $p] ni $ckp} { lappend din $p } }
     if {[llength $din]} { set_input_delay -min -40 -clock [lindex $virt 0] $din }
-    if {[llength [all_outputs]]} { set_output_delay -min 0 -clock [lindex $virt 0] [all_outputs] }
+    set omin 0; if {[info exists ::env(CR_OUTMIN)] && $::env(CR_OUTMIN) ne ""} { set omin $::env(CR_OUTMIN) }   ;# kit's signoff.json corners.ff.overlay out_min
+    if {[llength [all_outputs]]} { set_output_delay -min $omin -clock [lindex $virt 0] [all_outputs] }
   }
 }
 set smax $::env(CR_SMAX); set K $::env(CR_K)
