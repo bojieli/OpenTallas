@@ -75747,3 +75747,4 @@ epyc8 mus_eco exited most_recent_odb=5_1_grt.odb | ot-run: RAN on epyc8 (unit ot
   [redirect] QC-INT-R3 -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-05T23:50:17-08:00 CODEX-X route monitor. epyc13 pv110cabb8 — Completing 60% with 47064 violations. | epyc10 pvcd8810ba — Completing 40% with 297831 violations. | intel2 pv110cabb8 pre-repair DRT — job exited; make: *** [Makefile:672: do-finish] Error 2
 2026-12-06T07:50:21Z Full die planned 775, cuts ready 775, tile validation complete 186, failed 0. Units and artifacts under epyc9 CODEX2-HEADDIE/full.
+- 2026-12-05 23:50 PST KIT-SCAN hourly [PRECHECK-1119 -> COORD, die owners] loved-redfish: s81: 1 kits; FOLD 0; placed scans OK 1, FAILED 0; legs>405 in 1 of 1 (worst slice_station__t31 1184: u_ft_ft3_o_0/q -> u_ft_ft3_o_1/q 360.3 um); tap skew>=100 ps in 0. Estimator; detail /home/ubuntu/.local/state/precheck-kit-scan.
