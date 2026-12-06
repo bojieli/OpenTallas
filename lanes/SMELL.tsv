@@ -4418,3 +4418,4 @@ t	kit	die	type	stage	trigger	value	render	owner
 1796587204	/srv/opentallas-scratch2/claude/CODEX3-QCSEAM/die_r002p/htree_legal_coarse/tiles	?	tiles	plan	SILENT	log silent 1.0 h (> 1 h)	no-odb-yet	CODEX3-QCSEAM
 1796587204	/srv/opentallas-scratch2/claude/CODEX3-QCNODE/parent-repaired/retries/qwen_compute__cbf_q00__cl1b5a6458__61d58a29/mgd	?	mgd	deck_pin	SILENT	log silent 1.7 h (> 1 h)	no-odb-yet	CODEX3-QCNODE
 1796587204	/srv/opentallas-scratch2/claude/CODEX3-SERDES/t3-resume/kit	?	kit	4_1_cts	CTS	CTS stage 2.1 h (> 2 h)	epyc9:/srv/opentallas-scratch2/claude/CODEX3-SERDES/t3-resume/kit/smell_review/4_1_cts-1206-1200PST (rendering)	CODEX3-SERDES
+1796587204	/srv/opentallas-scratch2/claude/SPINE-H10/L3/kit/gen	?	kit	PLACE-GP	CHECKPOINT	PLACE-GP render rendering	epyc10:/srv/opentallas-scratch2/claude/SPINE-H10/L3/kit/gen/ot_s81_spine_h10r2l3__t1/vis_review/place-gp-1206-1200PST	SPINE-H10
