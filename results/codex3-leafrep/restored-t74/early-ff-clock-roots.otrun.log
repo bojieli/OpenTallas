@@ -1,0 +1,6 @@
+ot-run: epyc10         admits     0 GB (avail 88, reserve 0, fresh 0, peak 343.9, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 363/96 running 95 disk 3925 GB 
+ot-run: -> epyc10 (will queue: admits 0 GB < 20 GB)
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch3/claude/rt-data/9336453a327c (current; TOOLSTALE reference for the whole run)
+ot-heavy: admitted on civil-redfish as oth-ubuntu-400623-1796596043 after 2 s
+EVIDENCE_OUTPUT=/srv/opentallas-scratch2/claude/CODEX3-LEAFREP/frozen-t74/evidence/hold_roots.POARiZdw
+ot-run: RAN on epyc10 (unit oth-ubuntu-400623-1796596043): exit 0
