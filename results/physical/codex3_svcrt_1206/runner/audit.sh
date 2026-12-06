@@ -6,18 +6,11 @@ out=$(realpath "$1"); img=$2; threads=$3
 [ -n "${OT_HEAVY_UNIT:-}" ] && [ "$(id -u)" = 1000 ]
 [ "$(command -v docker)" = "$route/bin/docker" ]
 kit="$out/kit"; base="$kit/run/results/asap7/dp_svc_hi_dsdv_svc_rs__t4/base"
-audit="$out/audit"; mkdir "$audit"
+audit="$out/audit"; mkdir -p "$audit"
 db=""
 for f in 6_final.odb 5_route.odb 5_2_route.odb; do if [[ -s "$base/$f" ]]; then db="$f";break;fi; done
 if [[ -n "$db" ]]; then
-    echo "$db" > "$audit/database"
-    ord=/OpenROAD-flow-scripts/tools/install/OpenROAD/bin/openroad
-    mounts=(-v "$base:/db:ro" -v "$audit:/audit" -v "$route/fresh.tcl:/fresh.tcl:ro" -v "$route/short_scan.py:/short_scan.py:ro")
-    dr=0
-    docker run --rm "${mounts[@]}" -e SVC_ROUTE_DB="/db/$db" "$img" "$ord" -threads "$threads" -no_init -exit /fresh.tcl > "$audit/fresh.log" 2>&1 || dr=$?
-    ss=0
-    docker run --rm "${mounts[@]}" -e SS_DB="/db/$db" -e SS_OUT=/audit/short_scan.json "$img" "$ord" -threads "$threads" -python -exit /short_scan.py > "$audit/short_scan.log" 2>&1 || ss=$?
-    printf '%s\n' "$dr" > "$audit/fresh.rc";printf '%s\n' "$ss" > "$audit/short_scan.rc"
+    bash "$route/audit-geometry.sh" "$out" "$img" "$threads" "$db"
 fi
 if [[ -s "$kit/merged_gds_drc/merged.gds" ]]; then
     mg=0
