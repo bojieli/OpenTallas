@@ -1,0 +1,13 @@
+{
+  "inputs": {
+    "/srv/opentallas-scratch2/claude/CODEX2-SVC/wt/tools/die_plan/gen_phys.py": "054f632a4c927ada27eb59d7d0a3f28e6b5f0efb6c282cd02cd77e754b849e26",
+    "/srv/opentallas-scratch2/claude/CODEX2-SVC/wt/tools/die_plan/svc_site_pack.cpp": "1e031708ee956b40a840fac9c0b4f85189fa032eba8774bd494318b094eb560f",
+    "/srv/opentallas-scratch2/claude/CODEX2-SVC/wt/tools/die_plan/svc_site_pack.tcl": "e821add1c0fff0dcaa0a9ea45633595855a0c01e3d5e761ebd03fa1746f768e3"
+  },
+  "outputs": {
+    "config.mk": "b498e64bfc3d037db3171e82943a514b94d9500364dda403e9916e4091c947b2",
+    "svc_pre_dpl_chain.tcl": "5b22cabd245af40c1b65aa4fa40ae64fce6fce2cdebed300ac8ed124eae61f9a",
+    "svc_site_pack.tcl": "e821add1c0fff0dcaa0a9ea45633595855a0c01e3d5e761ebd03fa1746f768e3",
+    "svc_site_pack.cpp": "1e031708ee956b40a840fac9c0b4f85189fa032eba8774bd494318b094eb560f"
+  }
+}
