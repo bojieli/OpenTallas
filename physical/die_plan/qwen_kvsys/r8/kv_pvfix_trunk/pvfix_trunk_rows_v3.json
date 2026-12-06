@@ -551,7 +551,7 @@
   ],
   "kv3_hub_C": [
    {
-    "inst": "u_pvS_u_RH_r0",
+    "inst": "pvS__u_RH_r0",
     "port": "a0",
     "bits": [
      0,
@@ -561,7 +561,7 @@
     "die_inst": "pvw_0__u_RH_r0"
    },
    {
-    "inst": "u_pvS_u_RH_r0",
+    "inst": "pvS__u_RH_r0",
     "port": "a0t",
     "bits": [
      0,
@@ -571,7 +571,7 @@
     "die_inst": "pvw_0__u_RH_r0"
    },
    {
-    "inst": "u_pvS_u_RH_r0",
+    "inst": "pvS__u_RH_r0",
     "port": "a0v",
     "bits": [
      0,
@@ -581,7 +581,7 @@
     "die_inst": "pvw_0__u_RH_r0"
    },
    {
-    "inst": "u_pvS_u_RH_r0",
+    "inst": "pvS__u_RH_r0",
     "port": "a1",
     "bits": [
      0,
@@ -591,7 +591,7 @@
     "die_inst": "pvw_0__u_RH_r0"
    },
    {
-    "inst": "u_pvS_u_RH_r0",
+    "inst": "pvS__u_RH_r0",
     "port": "a1t",
     "bits": [
      0,
@@ -601,7 +601,7 @@
     "die_inst": "pvw_0__u_RH_r0"
    },
    {
-    "inst": "u_pvS_u_RH_r0",
+    "inst": "pvS__u_RH_r0",
     "port": "a1v",
     "bits": [
      0,
@@ -611,7 +611,7 @@
     "die_inst": "pvw_0__u_RH_r0"
    },
    {
-    "inst": "u_pvS_u_RH_r0",
+    "inst": "pvS__u_RH_r0",
     "port": "b0",
     "bits": [
      0,
@@ -621,7 +621,7 @@
     "die_inst": "pvw_0__u_RH_r0"
    },
    {
-    "inst": "u_pvS_u_RH_r0",
+    "inst": "pvS__u_RH_r0",
     "port": "ep",
     "bits": [
      0,
@@ -631,7 +631,7 @@
     "die_inst": "pvw_0__u_RH_r0"
    },
    {
-    "inst": "u_pvN_u_RH_r0",
+    "inst": "pvN__u_RH_r0",
     "port": "a0",
     "bits": [
      0,
@@ -641,7 +641,7 @@
     "die_inst": "pvw_1__u_RH_r0"
    },
    {
-    "inst": "u_pvN_u_RH_r0",
+    "inst": "pvN__u_RH_r0",
     "port": "a0t",
     "bits": [
      0,
@@ -651,7 +651,7 @@
     "die_inst": "pvw_1__u_RH_r0"
    },
    {
-    "inst": "u_pvN_u_RH_r0",
+    "inst": "pvN__u_RH_r0",
     "port": "a0v",
     "bits": [
      0,
@@ -661,7 +661,7 @@
     "die_inst": "pvw_1__u_RH_r0"
    },
    {
-    "inst": "u_pvN_u_RH_r0",
+    "inst": "pvN__u_RH_r0",
     "port": "b0",
     "bits": [
      0,
@@ -671,7 +671,7 @@
     "die_inst": "pvw_1__u_RH_r0"
    },
    {
-    "inst": "u_pvN_u_RH_r0",
+    "inst": "pvN__u_RH_r0",
     "port": "b1",
     "bits": [
      0,
@@ -681,7 +681,7 @@
     "die_inst": "pvw_1__u_RH_r0"
    },
    {
-    "inst": "u_pvN_u_RH_r0",
+    "inst": "pvN__u_RH_r0",
     "port": "ep",
     "bits": [
      0,
@@ -1200,5 +1200,5 @@
    }
   ]
  },
- "note": "v2 12-06: pv-type leaf names use the plan form pv__u_T..; tA2 bound with u_pv_u_T.. failed EMIT matched no internal sink"
+ "note": "v3 12-06: hub_C leaves pvN__u_RH_r0 / pvS__u_RH_r0 (plan contents form); pv types pv__u_T.."
 }
