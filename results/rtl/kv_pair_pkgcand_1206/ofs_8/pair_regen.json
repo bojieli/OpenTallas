@@ -1,0 +1,127 @@
+{
+ "schema": "opentallas.kv.pair_regen.v1",
+ "bind": "/srv/opentallas-scratch2/claude/KV-DIEPLAN/merge5/m5/bind",
+ "installed": {},
+ "tools": "/srv/opentallas-scratch2/claude/KV-DIEPLAN-E/apply",
+ "recipe": "/srv/opentallas-scratch2/claude/KV-PAIR/cand/ofs_8/pins/pair_recipe.json",
+ "values": {
+  "KST": "97,97,95,95,95,77,77",
+  "HOST_REC_RT": 161,
+  "EMB_RT": 155,
+  "ZB_ADD": 97
+ },
+ "trigger": [
+  "seams"
+ ],
+ "pad": 162,
+ "F": 5,
+ "H": 1467195,
+ "aggregate_tok_s": 6543.1,
+ "image_changed": {
+  "D2D_ADM_LEN": [
+   1270,
+   1286
+  ],
+  "D2D_CAL_OFS": [
+   -2,
+   -8
+  ],
+  "D2D_FIRST_TOKEN": [
+   1346,
+   1362
+  ],
+  "D2D_TOKEN_PERIOD": [
+   293376,
+   293439
+  ],
+  "D2D_TXDP_C": [
+   251728397,
+   352391699
+  ],
+  "D2D_TXDP_K": [
+   60071337,
+   60728752
+  ]
+ },
+ "compute_cobind_required": true,
+ "period": {
+  "T_record": 293439,
+  "T": 293439,
+  "delta": 0,
+  "tok_s_record": 4089.4,
+  "tok_s": 4089.4
+ },
+ "verify": {
+  "facts": {
+   "F": 5,
+   "H": 1467195,
+   "T": 293439,
+   "link_token_period": 293439,
+   "record_image_period": 293439,
+   "compute_image_period": 293439
+  },
+  "link_check": {
+   "schema": "opentallas.qwen.kv_cross_die_link_check.v1",
+   "verdict": "PASS",
+   "findings": [],
+   "F": 5,
+   "H": 1467195,
+   "T": 293439,
+   "front": 1627,
+   "stage_instances": 288,
+   "dependent_commands": 2304,
+   "o_proj_min_margin": {
+    "edges": 40,
+    "issue": 2806,
+    "visible": 2766
+   },
+   "q_send": 599,
+   "attention_command": 607,
+   "o_proj_command": 2806,
+   "result_visible": 2766,
+   "link_messages": 21072,
+   "unit_windows": {
+    "su": 1504,
+    "me": 1216,
+    "emb": 8,
+    "cp.cmd": 4120,
+    "cp.start": 383
+   },
+   "emb_margin": 1899,
+   "ownership": [
+    291589,
+    296912
+   ],
+   "gap_words_equal": 144
+  }
+ },
+ "pair_record": {
+  "schema": "opentallas.kv.pair_image_txdp.v1",
+  "status": "CURRENT_BOUND_TRANSPORT_ONLY_FULL_PAIR_PROGRAMME_PENDING",
+  "D2D_TXDP_K": [
+   176,
+   165,
+   158,
+   3
+  ],
+  "D2D_TXDP_C": [
+   19,
+   18,
+   1,
+   21
+  ],
+  "sv_literal": "32'h039ea5b0",
+  "XDIE_SEAM_K": "97,97,95,95,95,77,77",
+  "XDIE_DIE_STAGES": "7,7,7,8,8,8/97,97,95,95,95,77,77",
+  "source": {
+   "kv": "KV-PAIR-REGEN: run_mu833.sh on /srv/opentallas-scratch2/claude/KV-DIEPLAN/merge5/m5/bind (KST 97,97,95,95,95,77,77 HRT 161 EMBRT 155 ZB_ADD 97 pad 162 T 293439).  QC must bind the SAME image.",
+   "qc": "Selected QC V2r10 C record18, CST 7,8,8,8,8,8, package K-C=-8",
+   "kv_prev": "KV-PLAN-R6 2026-11-22 KV-D28 seal: run_mu833.sh on the D28 strict bind (all rows in, after the one R8 refresh); KST 95,95,93,93,93,77,77 HRT 158 EMBRT 152 -> img_bnd D2D_TXDP_K 32'h039ba2ae. QC must bind the SAME image."
+  },
+  "formula": "KV byte0 = KS_TXS + codec2 + SK_TXP + pinreg2; byte1 = 2 + HOST_REC_RT + pinreg2 (HOST record port 2 + landed record_send_kind 86 out + record_tx_observed_v 67 back, kst.py --host-rt; TOK-KV-4 10-29); byte2 = 1 + EMB_RT + pinreg2 (embedding row port 2: landed d2d_kv.emb_tx_slot -> kvs_emb 83 out + kvs_emb row -> d2d_kv 62 back = 145; measured kvfn6-P slot 41592 -> row valid 41740 = 148, kst.py --emb-rt; KV-FN-7 10-31); byte3 unchanged",
+  "note": "Transport constants only. Both dies must bind the same subsequently qualified programme; oldv7/B48 image is not authority. TOK-KV-4 10-29: byte1 was 4 (HOST assumed next to d2d_kv); the bound KV first token epoch aborted at the first HOST record capture (new_fault bit 7, record 153 edges late). The pair calendar image must be compiled with D2D_HOST_STAGES=153 (run_mu833.sh HRT). KV-024 (DIE-KV-37-RC 10-29): K0 was 170 from bind5 seams (SK_TXP 78); the bind of record has SK_TXP 77 -> K0 169. regen_kv_2350.txdp now re-derives K, XDIE_SEAM_K and HOST_REC_RT from the bind and FAILS on any difference from this record. KV-FN-7 10-31: byte2 was 3 (kvs_emb assumed next to d2d_kv); the bound KV aborted at the first embedding row header slot kv 41597 (new_fault bit 7, far emb_words 0). The pair image must be compiled with D2D_EMB_STAGES=145 (run_mu833.sh EMBRT): K port-2 slots move 145 earlier, capture/write/compute arrival unchanged (emb_fill margin 970 -> 825).",
+  "HOST_REC_RT": 161,
+  "EMB_RT": 155
+ },
+ "verdict": "PASS"
+}

@@ -1,0 +1,174 @@
+{
+ "F0_abs": null,
+ "end_abs": null,
+ "calib": {
+  "L0": {
+   "q": 560,
+   "kvw": 637,
+   "vis": 2768,
+   "cpl": 2770,
+   "cs": -1638
+  },
+  "L": {
+   "q": 560,
+   "kvw": 637,
+   "vis": 2768,
+   "cpl": 2770,
+   "cs": -11
+  }
+ },
+ "users": {
+  "0": {
+   "compiled_attention_ops": 360,
+   "kv_attention_ops": 0,
+   "served": 0
+  },
+  "1": {
+   "compiled_attention_ops": 72,
+   "kv_attention_ops": 0,
+   "served": 0
+  },
+  "2": {
+   "compiled_attention_ops": 72,
+   "kv_attention_ops": 0,
+   "served": 0
+  },
+  "3": {
+   "compiled_attention_ops": 72,
+   "kv_attention_ops": 0,
+   "served": 0
+  }
+ },
+ "faults": {},
+ "kv_done": null,
+ "trace_missing": [
+  "first host launch"
+ ],
+ "d2d_link": {
+  "present": true,
+  "ok": false,
+  "why": [
+   "D2D master fault",
+   "consumer mismatch",
+   "KV frames lost",
+   "fewer than 10 token runs of frames"
+  ],
+  "c_sent": 0,
+  "k_sent": 2,
+  "c_got": 0,
+  "k_got": 0,
+  "c_chk": 0,
+  "k_chk": 0,
+  "c_bad": 2,
+  "k_bad": 1,
+  "c_inflight": 0,
+  "k_inflight": 0,
+  "k_status": 0,
+  "epb": 11,
+  "frames_per_token": {
+   "C": 1371,
+   "K": 1263
+  },
+  "txdp_c": "15011213",
+  "txdp_k": "039ea5b0",
+  "kv_minus_compute_master_cal_start": [
+   [
+    -8,
+    1
+   ]
+  ],
+  "master_faults": [
+   [
+    4265,
+    "C",
+    "fault",
+    "0",
+    "abort",
+    "1",
+    "endf",
+    "0",
+    "cause",
+    "00001000"
+   ],
+   [
+    5363,
+    "K",
+    "fault",
+    "0",
+    "abort",
+    "1",
+    "endf",
+    "0",
+    "cause",
+    "00000100"
+   ]
+  ],
+  "first_mismatch": [
+   [
+    4267,
+    "031a5a33a2"
+   ]
+  ]
+ },
+ "rec": {
+  "overrides_or_findings": [
+   "CONTROL: bound epoch path = 11 edges = KV relay 5 + package 1 + QC relay 5 (pair_profile package 0)",
+   "extra plusarg: +T11=/srv/opentallas-scratch2/claude/KV-PAIR/wt/results/rtl/kv_pair_pkgcand_1206/ofs_7/target11.hex +EPB=11"
+  ],
+  "user0_served": 0,
+  "user0_ops": 360,
+  "filler_served": {
+   "1": [
+    0,
+    72
+   ],
+   "2": [
+    0,
+    72
+   ],
+   "3": [
+    0,
+    72
+   ]
+  },
+  "first_faults": [
+   [
+    4265,
+    "compute D2D master fault",
+    "fault 0 abort 1 endf 0 cause 00001000"
+   ],
+   [
+    4267,
+    "D2D consumer: frame differs from the receiver compiled port / kind / beat",
+    "031a5a33a2"
+   ],
+   [
+    5363,
+    "KV D2D master fault",
+    "fault 0 abort 1 endf 0 cause 00000100"
+   ]
+  ],
+  "verdict": "INVALID-OVERRIDE",
+  "bench_verdict": "FAIL",
+  "scope": "user 0 control plane only; fillers are reported, not part of this verdict",
+  "checker_offsets": {
+   "L0": {
+    "q": 560,
+    "kvw": 637,
+    "vis": 2768,
+    "cpl": 2770,
+    "cs": -1638
+   },
+   "L": {
+    "q": 560,
+    "kvw": 637,
+    "vis": 2768,
+    "cpl": 2770,
+    "cs": -11
+   }
+  },
+  "vis_cpl_shift_from_record_result_visible": 28,
+  "self_calibrated_offsets": null,
+  "control": null
+ }
+}
