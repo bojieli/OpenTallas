@@ -9,7 +9,8 @@ b=asap7/dp_${top}/base
 base=$kit/run/results/$b
 metrics=$kit/run/logs/$b/5_2_route.json
 out=$PWD
-image=$(docker image inspect --format '{{.Id}}' openroad/orfs:asap7lock)
+image_tag=${3:-openroad/orfs:asap7lock}
+image=$(docker image inspect --format '{{.Id}}' "$image_tag")
 openroad=/OpenROAD-flow-scripts/tools/install/OpenROAD/bin/openroad
 export PYTHONDONTWRITEBYTECODE=1
 test -s "$base/5_2_route.odb"

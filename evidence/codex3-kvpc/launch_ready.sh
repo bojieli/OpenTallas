@@ -4,6 +4,7 @@ set -euo pipefail
 host=$1
 kit=$(realpath "$2")
 label=$3
+image_tag=${4:-openroad/orfs:asap7lock}
 case "$host" in epyc8|epyc9|epyc10|epyc13) ;; *) exit 2 ;; esac
 [[ "$label" =~ ^[a-zA-Z0-9_-]+$ ]]
 scripts=$(realpath "$(dirname "$0")")
@@ -35,7 +36,7 @@ launch() {
     ) 2>/dev/null || return 0
     nohup env OT_LANE=CODEX3-KVPC OT_RUN_NO_SCRATCH2=1 "$HOME/.local/bin/ot-run" \
         --hosts "$host" --dir "$out" --threads 8 --mem "$memory" --disk 20 \
-        -- bash "$scripts/verify.sh" "$mode" "$kit" > "$out/receipt" 2>&1 </dev/null &
+        -- bash "$scripts/verify.sh" "$mode" "$kit" "$image_tag" > "$out/receipt" 2>&1 </dev/null &
     printf '%s %s %s ot-run client %s. Receipt %s\n' "$host" "$label" "$mode" "$!" "$out/receipt"
 }
 

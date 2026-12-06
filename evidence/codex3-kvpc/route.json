@@ -33,5 +33,26 @@
     "change": "Use resistance-aware clock-first global routing from the hold-repaired clock-root checkpoint. Allow up to 24 congestion iterations and skip the incremental timing-repair route."
   },
   "routed_sta": null,
-  "routed_export": null
+  "routed_export": null,
+  "maze_replay": {
+    "host": "epyc10",
+    "unit": "oth-ubuntu-72660-1796547878",
+    "path": "/srv/opentallas-scratch2/claude/CODEX3-KVPC/maze_replay_ot6/kit/route.receipt",
+    "source_host": "epyc9",
+    "source_kit": "/srv/opentallas-scratch2/claude/CODEX2-KVPC/hold_route/router",
+    "odb_sha256": "3343d04fa2999a19b5e7dcb065e83af057224c47cbf1deeabf82ca0a91ee37de",
+    "stage_sdc_sha256": "b6973d4c133fba301bfa73a7969f49be775b319832a2e9d7124be4401cafc45c",
+    "guide_sha256": "736326045958cda0c497b2ca39d5b8221a464618e7d933cba571670556c9cc83",
+    "image_id": "sha256:0ccf995aeaef0424c9c636e39491c980f3a06d6deb0d4cf9c7afc5e2cc25bd6d",
+    "switch": "OT_DRT_TOP_WRONGWAY=1",
+    "recipe": "replay_ot6.sh"
+  },
+  "failed_escape_predecessor": {
+    "host": "epyc7",
+    "unit": "oth-ubuntu-3208205-1796528416",
+    "path": "/srv/opentallas-scratch2/claude/CODEX2-KVPC/escape_route/router/route.receipt",
+    "failure": "DRT-0255 in optimization iteration 1, net307698, access-point layer index 6 of 8",
+    "iteration_0_intermediate_drc": 80974,
+    "final_router_drc": null
+  }
 }
