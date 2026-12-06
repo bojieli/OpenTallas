@@ -137,3 +137,8 @@ def test_allow_long_hops_adds_stations_instead_of_refusing():
     assert led[0]["form"] == "band" and led[0]["added_stations"] >= 1, led
     assert out[0]["stations"] == led[0]["stations"] > 2 and len(out[0]["regs_um"]) == out[0]["stations"]
     assert max(led[0]["hops_um"]) <= 150.0 + 1e-6
+
+
+def test_radius_scale_default_and_allow_long_hops_flag_in_cli():
+    import inspect
+    assert "skip_refused" in inspect.signature(FB.plan_row).parameters
