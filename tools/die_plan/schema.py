@@ -1958,7 +1958,10 @@ SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["r
                        "side": {"enum": ["source", "sink"]},     # sink = a direct core-to-core wire (no relay on it)
                        "bits": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "integer", "minimum": 0}},
                        # RESET-RELAY-GEN-1530 11-21 (COORD): up to 16 (a reset release leg; rst_n held >= 64 clocks)
-                       "D": {"type": "integer", "minimum": 1, "maximum": 16}, "path_um": {"type": "number"},
+                       # KV-PVALIGN 12-06 (OWNER): up to 128.  The PV receiver alignment pads of the bound KV die need 74 (V, intra
+                       # partition vport -> bank halfword) and 115 (E, ASTK response -> bank) single-edge stages on one sink bit group;
+                       # bind emits one ot_dp_dly D=1 per stage, so this cap is the only gate (largest need plus margin).
+                       "D": {"type": "integer", "minimum": 1, "maximum": 128}, "path_um": {"type": "number"},
                        "stages_existing": {"type": "integer", "minimum": 0}, "note": {"type": "string"},
                        # wire_pipe core-pin ingress rows (KV-PCIN 11-29): the face bus whose leg the row stages
                        "ingress_bus": {"type": "string"},
