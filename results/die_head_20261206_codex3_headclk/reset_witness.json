@@ -1,0 +1,21 @@
+{
+  "source": "rst_root_n",
+  "cycles": 6,
+  "original_relays": [
+    "u_rrl_5",
+    "u_rrl_4",
+    "u_rrl_3",
+    "u_rrl_2",
+    "u_rrl_1",
+    "u_rrl_0"
+  ],
+  "candidate_relays": [
+    "u_rrl_125",
+    "u_rrl_124",
+    "u_rrl_120",
+    "u_rrl_94",
+    "u_rrl_72",
+    "u_rrl_71"
+  ],
+  "sink": "u_cland_origin_rst"
+}
