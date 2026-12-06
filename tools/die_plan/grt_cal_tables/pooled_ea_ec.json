@@ -1,0 +1,28 @@
+{
+ "schema": "opentallas.grt_cal.v1",
+ "name": "pooled",
+ "version": 1,
+ "edges_ff": [
+  5.0,
+  10.0,
+  20.0
+ ],
+ "wire_k": [
+  3.5245,
+  3.3222,
+  0.9194,
+  0.009
+ ],
+ "cell_k": [
+  0.0,
+  0.0,
+  0.1144,
+  0.5503
+ ],
+ "n_endpoints": 14129,
+ "train": [
+  "ea_d10C.G.tsv",
+  "ec1.G.tsv"
+ ],
+ "note": "slack_cal = slack_G - sum_s(wire_k[b]*wire_delay + cell_k[b]*driver_cell_delay); b = bucket of the stage GRT wire cap (fF)"
+}

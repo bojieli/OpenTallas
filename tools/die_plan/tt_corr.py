@@ -25,6 +25,7 @@ import statistics
 import sys
 
 SCHEMA = "opentallas.tt_corr.v1"
+GRT_TAG = "GRT-ESTIMATE (optimistic, NOT extracted)"  # same text as grt_cal.TAG_GRT
 
 
 def load(path):
@@ -202,6 +203,7 @@ def main(argv=None):
               f"top {a.top} matched {res.get('matched')} gap median {s.get('median')} p90 {s.get('p90')} "
               f"clock {res.get('split', {}).get('clock', {}).get('median')} wire {res.get('split', {}).get('wire', {}).get('median')} "
               f"cell {res.get('split', {}).get('cell', {}).get('median')} {res.get('why', '')}".rstrip())
+        print("OT_TT_CORR_BASIS both dumps are RC ESTIMATES, never extracted: " + GRT_TAG)
     elif a.cmd == "chain":
         if len(a.dumps) < 2:
             ap.error("chain needs two or more dumps")

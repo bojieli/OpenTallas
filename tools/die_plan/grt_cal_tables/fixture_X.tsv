@@ -1,0 +1,40 @@
+E	lkf_nk_head2_e2_g_front_1_u_front_e_in[0]$_DFF_P_/D	-157.170	1224.538	1067.368	416.600	807.938	365.519	442.419	12	a_be0_i[0]	setup	162.6902
+E	lkf_nk_head2_e0_g_front_0_u_front_e_in[0]$_DFF_P_/D	-157.119	1224.502	1067.383	416.600	807.902	365.482	442.420	12	a_be0_i[0]	setup	162.6902
+E	lkf_nk_head2_e2_g_front_1_u_front_e_in[9]$_DFF_P_/D	-135.410	1198.552	1063.143	416.600	781.952	356.176	425.776	12	a_be0_i[9]	setup	160.2382
+E	lkf_nk_head2_e0_g_front_0_u_front_e_in[9]$_DFF_P_/D	-135.400	1198.571	1063.171	416.600	781.971	356.195	425.776	12	a_be0_i[9]	setup	160.2382
+E	lkf_nk_head2_e2_g_front_1_u_front_e_in[15]$_DFF_P_/D	-128.378	1188.116	1059.738	416.600	771.516	342.962	428.554	12	a_be0_i[15]	setup	161.6431
+E	lkf_nk_head2_e0_g_front_0_u_front_e_in[15]$_DFF_P_/D	-128.195	1188.100	1059.905	416.600	771.500	342.946	428.554	12	a_be0_i[15]	setup	161.6431
+E	lkf_nk_head2_e2_g_front_1_u_front_e_in[10]$_DFF_P_/D	-110.808	1179.257	1068.449	416.600	762.657	345.545	417.112	12	a_be0_i[10]	setup	151.2481
+E	lkf_nk_head2_e0_g_front_0_u_front_e_in[10]$_DFF_P_/D	-110.293	1179.291	1068.998	416.600	762.691	345.579	417.112	12	a_be0_i[10]	setup	151.2481
+E	lkf_nk_head2_e0_g_front_0_u_front_e_in[8]$_DFF_P_/D	-108.705	1166.839	1058.134	416.600	750.239	332.630	417.609	12	a_be0_i[8]	setup	156.6717
+E	lkf_nk_head2_e2_g_front_1_u_front_e_in[8]$_DFF_P_/D	-108.477	1166.813	1058.335	416.600	750.213	332.603	417.610	12	a_be0_i[8]	setup	156.6717
+E	lkf_nk_head2_e0_g_front_0_u_front_e_in[4]$_DFF_P_/D	-108.426	1185.679	1077.252	416.600	769.079	317.054	452.025	13	a_be0_i[4]	setup	160.7668
+E	lkf_nk_head2_e2_g_front_1_u_front_e_in[4]$_DFF_P_/D	-108.344	1185.681	1077.337	416.600	769.081	317.056	452.025	13	a_be0_i[4]	setup	160.7668
+E	kvlk_2917/D	-90.644	1129.149	1038.504	362.734	766.415	348.644	417.771	9	lkf_nk_head2_e6_g_front_3_u_front_c_in[3]$_DFF_P_/QN	latch setup	162.0667
+E	lkf_nk_head2_e0_g_front_0_u_front_e_in[6]$_DFF_P_/D	-74.948	1138.736	1063.787	416.600	722.136	318.328	403.808	12	a_be0_i[6]	setup	140.4618
+E	lkf_nk_head2_e2_g_front_1_u_front_e_in[6]$_DFF_P_/D	-74.487	1138.719	1064.232	416.600	722.119	318.311	403.808	12	a_be0_i[6]	setup	140.4618
+E	lkf_nk_head2_e0_g_front_0_u_front_e_in[13]$_DFF_P_/D	-58.052	1116.687	1058.635	416.600	700.087	301.489	398.598	13	a_be0_i[13]	setup	140.1605
+E	lkf_nk_head2_e2_g_front_1_u_front_e_in[13]$_DFF_P_/D	-58.031	1116.656	1058.625	416.600	700.056	301.457	398.599	13	a_be0_i[13]	setup	140.1605
+E	kvlk_2916/D	-53.162	1095.693	1042.531	360.580	735.113	318.958	416.155	10	lkf_nk_head2_e6_g_front_3_u_front_c_in[2]$_DFF_P_/QN	latch setup	164.8836
+E	kvlk_2914/D	-40.173	1076.489	1036.316	362.390	714.099	287.917	426.182	9	lkf_nk_head2_e6_g_front_3_u_front_c_in[0]$_DFF_P_/QN	latch setup	151.5660
+E	lkf_nk_head2_e2_g_front_1_u_front_e_in[1]$_DFF_P_/D	-30.473	1098.594	1068.121	416.600	681.994	278.316	403.678	12	a_be0_i[1]	setup	130.8638
+E	lkf_nk_head2_e0_g_front_0_u_front_e_in[1]$_DFF_P_/D	-30.049	1098.505	1068.456	416.600	681.905	278.227	403.678	12	a_be0_i[1]	setup	130.8638
+E	kvlk_2915/D	-20.349	1062.681	1042.332	362.016	700.665	268.381	432.284	9	lkf_nk_head2_e6_g_front_3_u_front_c_in[1]$_DFF_P_/QN	latch setup	145.3991
+E	lkf_nk_head2_e0_g_front_0_u_front_e_in[11]$_DFF_P_/D	-17.114	1087.565	1070.451	416.600	670.965	274.692	396.273	12	a_be0_i[11]	setup	133.8076
+E	lkf_nk_head2_e2_g_front_1_u_front_e_in[11]$_DFF_P_/D	-17.078	1087.600	1070.522	416.600	671.000	274.727	396.273	12	a_be0_i[11]	setup	133.8076
+E	kvlk_1863/D	0.000	932.757	932.757	336.698	596.059	325.780	270.279	6	lkf_nk_head2_e2_g_front_1_u_front_row_in[11]$_DFF_P_/QN	latch setup	110.8126
+E	kvlk_2015/D	0.000	916.982	916.982	322.490	594.492	324.068	270.424	7	lkf_nk_head2_e2_g_front_1_u_front_row_in[26]$_DFF_P_/QN	latch setup	136.0508
+E	kvlk_2096/D	0.000	915.409	915.409	337.012	578.397	316.451	261.945	6	lkf_nk_head2_e2_g_front_1_u_front_row_in[9]$_DFF_P_/QN	latch setup	104.3531
+E	kvlk_2017/D	0.000	902.950	902.950	322.165	580.785	314.083	266.702	7	lkf_nk_head2_e2_g_front_1_u_front_row_in[28]$_DFF_P_/QN	latch setup	135.5147
+E	kvlk_2931/D	0.000	966.756	966.756	339.059	627.697	268.851	358.847	4	lkf_nk_head2_e6_g_front_3_u_front_e_in[7]$_DFF_P_/QN	latch setup	104.0749
+E	kvlk_1852/D	0.000	885.100	885.100	333.463	551.637	298.199	253.438	6	lkf_nk_head2_e2_g_front_1_u_front_row_in[10]$_DFF_P_/QN	latch setup	101.0262
+E	kvlk_2022/D	0.000	871.747	871.747	321.994	549.753	291.080	258.672	7	lkf_nk_head2_e2_g_front_1_u_front_row_in[32]$_DFF_P_/QN	latch setup	129.7842
+E	kvlk_2016/D	0.000	861.840	861.840	321.023	540.817	286.701	254.116	7	lkf_nk_head2_e2_g_front_1_u_front_row_in[27]$_DFF_P_/QN	latch setup	125.0947
+E	kvlk_2085/D	0.000	824.780	824.780	343.624	481.156	249.280	231.876	5	lkf_nk_head2_e2_g_front_1_u_front_row_in[8]$_DFF_P_/QN	latch setup	102.3974
+E	kvlk_2074/D	0.000	824.377	824.377	333.693	490.684	245.443	245.240	6	lkf_nk_head2_e2_g_front_1_u_front_row_in[7]$_DFF_P_/QN	latch setup	97.1311
+E	kvlk_1874/D	0.000	807.745	807.745	336.980	470.765	229.095	241.669	6	lkf_nk_head2_e2_g_front_1_u_front_row_in[12]$_DFF_P_/QN	latch setup	94.1256
+E	kvlk_2041/D	0.000	796.068	796.068	340.660	455.408	221.187	234.221	6	lkf_nk_head2_e2_g_front_1_u_front_row_in[4]$_DFF_P_/QN	latch setup	84.2914
+E	kvlk_2063/D	0.000	789.207	789.207	342.889	446.318	220.746	225.572	6	lkf_nk_head2_e2_g_front_1_u_front_row_in[6]$_DFF_P_/QN	latch setup	83.6248
+E	kvlk_2030/D	0.000	758.439	758.439	339.584	418.855	175.045	243.810	6	lkf_nk_head2_e2_g_front_1_u_front_row_in[3]$_DFF_P_/QN	latch setup	85.7286
+E	kvlk_1841/D	0.000	754.140	754.140	341.148	412.992	173.113	239.878	6	lkf_nk_head2_e2_g_front_1_u_front_row_in[0]$_DFF_P_/QN	latch setup	75.8806
+E	kvlk_1952/D	0.000	751.913	751.913	335.636	416.277	174.670	241.607	6	lkf_nk_head2_e2_g_front_1_u_front_row_in[1]$_DFF_P_/QN	latch setup	79.3059

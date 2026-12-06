@@ -1,0 +1,419 @@
+#tt_path_dump v1 endpoints 8015 n 4000
+E	lkf_nk_head2_e2_g_front_1_u_front_e_in[13]$_DFF_P_/D	-42.710	1110.446	1067.736	416.600	693.846	268.322	425.524	13	a_be0_i[13]	setup	156.8718
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[13]$_DFF_P_/D	1	a_be0_i[13]	0.8752	0.5343	1	1.973	0.000
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[13]$_DFF_P_/D	2	net23	1.8792	1.7607	2	1.056	24.429
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[13]$_DFF_P_/D	3	net48472	23.5788	1.2029	1	41.473	27.635
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[13]$_DFF_P_/D	4	net48471	25.7438	1.8324	2	53.384	49.931
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[13]$_DFF_P_/D	5	net48470	0.8294	1.2029	1	0.422	46.979
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[13]$_DFF_P_/D	6	net48469	10.7857	1.2029	1	13.600	21.887
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[13]$_DFF_P_/D	7	net48468	14.9408	1.2029	1	24.084	33.169
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[13]$_DFF_P_/D	8	net48467	11.9323	1.2029	1	16.267	39.430
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[13]$_DFF_P_/D	9	net48466	12.3806	1.2029	1	17.319	34.416
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[13]$_DFF_P_/D	10	net48465	19.2310	1.2029	1	37.765	37.099
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[13]$_DFF_P_/D	11	net48464	0.7394	1.7605	2	0.423	41.037
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[13]$_DFF_P_/D	12	net48463	18.5550	1.2029	1	35.416	23.782
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[13]$_DFF_P_/D	13	net48462	15.4006	1.1176	2	25.142	45.728
+E	lkf_nk_head2_e0_g_front_0_u_front_e_in[13]$_DFF_P_/D	-42.698	1110.467	1067.768	416.600	693.867	268.342	425.525	13	a_be0_i[13]	setup	156.8718
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[13]$_DFF_P_/D	1	a_be0_i[13]	0.8752	0.5343	1	1.973	0.000
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[13]$_DFF_P_/D	2	net23	1.8792	1.7607	2	1.056	24.429
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[13]$_DFF_P_/D	3	net48472	23.5788	1.2029	1	41.473	27.635
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[13]$_DFF_P_/D	4	net48471	25.7438	1.8324	2	53.384	49.931
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[13]$_DFF_P_/D	5	net48470	0.8294	1.2029	1	0.422	46.979
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[13]$_DFF_P_/D	6	net48469	10.7857	1.2029	1	13.600	21.887
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[13]$_DFF_P_/D	7	net48468	14.9408	1.2029	1	24.084	33.169
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[13]$_DFF_P_/D	8	net48467	11.9323	1.2029	1	16.267	39.430
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[13]$_DFF_P_/D	9	net48466	12.3806	1.2029	1	17.319	34.416
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[13]$_DFF_P_/D	10	net48465	19.2310	1.2029	1	37.765	37.099
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[13]$_DFF_P_/D	11	net48464	0.7394	1.7605	2	0.423	41.037
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[13]$_DFF_P_/D	12	net48463	18.5550	1.2029	1	35.416	23.782
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[13]$_DFF_P_/D	13	net48462	15.4006	1.1176	2	25.163	45.728
+E	lkf_nk_head2_e0_g_front_0_u_front_e_in[8]$_DFF_P_/D	-14.361	1079.129	1064.767	416.600	662.529	242.711	419.818	12	a_be0_i[8]	setup	157.4698
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[8]$_DFF_P_/D	1	a_be0_i[8]	0.8914	0.5343	1	2.001	0.000
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[8]$_DFF_P_/D	2	net33	9.3185	1.7607	2	9.515	33.640
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[8]$_DFF_P_/D	3	net46853	21.3701	1.2029	1	34.746	37.139
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[8]$_DFF_P_/D	4	net46852	11.2861	1.8324	2	12.421	44.873
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[8]$_DFF_P_/D	5	net46851	11.5744	1.2029	1	15.374	31.941
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[8]$_DFF_P_/D	6	net46850	15.5927	1.2029	1	25.695	34.420
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[8]$_DFF_P_/D	7	net46849	15.6808	1.2029	1	26.025	41.214
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[8]$_DFF_P_/D	8	net46848	9.4520	1.2029	1	11.159	39.717
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[8]$_DFF_P_/D	9	net46847	14.3966	1.2029	1	22.557	31.758
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[8]$_DFF_P_/D	10	net46846	17.4603	1.7605	2	33.585	38.813
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[8]$_DFF_P_/D	11	net46845	15.5585	1.2029	1	25.918	45.056
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[8]$_DFF_P_/D	12	net46844	14.8884	1.1176	2	23.714	41.246
+E	lkf_nk_head2_e2_g_front_1_u_front_e_in[8]$_DFF_P_/D	-14.278	1079.123	1064.845	416.600	662.523	242.705	419.818	12	a_be0_i[8]	setup	157.4698
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[8]$_DFF_P_/D	1	a_be0_i[8]	0.8914	0.5343	1	2.001	0.000
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[8]$_DFF_P_/D	2	net33	9.3185	1.7607	2	9.515	33.640
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[8]$_DFF_P_/D	3	net46853	21.3701	1.2029	1	34.746	37.139
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[8]$_DFF_P_/D	4	net46852	11.2861	1.8324	2	12.421	44.873
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[8]$_DFF_P_/D	5	net46851	11.5744	1.2029	1	15.374	31.941
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[8]$_DFF_P_/D	6	net46850	15.5927	1.2029	1	25.695	34.420
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[8]$_DFF_P_/D	7	net46849	15.6808	1.2029	1	26.025	41.214
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[8]$_DFF_P_/D	8	net46848	9.4520	1.2029	1	11.159	39.717
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[8]$_DFF_P_/D	9	net46847	14.3966	1.2029	1	22.557	31.758
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[8]$_DFF_P_/D	10	net46846	17.4603	1.7605	2	33.585	38.813
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[8]$_DFF_P_/D	11	net46845	15.5585	1.2029	1	25.918	45.056
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[8]$_DFF_P_/D	12	net46844	14.8884	1.1176	2	23.708	41.246
+E	lkf_nk_head2_e2_g_front_1_u_front_e_in[15]$_DFF_P_/D	-14.223	1082.135	1067.912	416.600	665.535	242.910	422.625	12	a_be0_i[15]	setup	157.6302
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[15]$_DFF_P_/D	1	a_be0_i[15]	0.9745	0.5343	1	2.129	0.000
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[15]$_DFF_P_/D	2	net25	10.3166	1.7607	2	11.275	34.791
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[15]$_DFF_P_/D	3	net47999	20.2237	1.2029	1	31.570	38.072
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[15]$_DFF_P_/D	4	net47998	11.9283	1.8324	2	13.562	43.604
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[15]$_DFF_P_/D	5	net47997	12.0849	1.2029	1	16.576	32.831
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[15]$_DFF_P_/D	6	net47996	15.2298	1.2029	1	24.868	35.305
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[15]$_DFF_P_/D	7	net47995	16.3659	1.2029	1	28.176	41.110
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[15]$_DFF_P_/D	8	net47994	9.6939	1.2029	1	11.605	40.783
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[15]$_DFF_P_/D	9	net47993	13.4750	1.2029	1	20.041	31.713
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[15]$_DFF_P_/D	10	net47992	19.6002	1.7605	2	40.970	37.206
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[15]$_DFF_P_/D	11	net47991	14.4060	1.2029	1	22.667	48.111
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[15]$_DFF_P_/D	12	net47990	13.3314	1.1176	2	19.472	39.100
+E	lkf_nk_head2_e0_g_front_0_u_front_e_in[15]$_DFF_P_/D	-14.137	1082.133	1067.996	416.600	665.533	242.909	422.624	12	a_be0_i[15]	setup	157.6302
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[15]$_DFF_P_/D	1	a_be0_i[15]	0.9745	0.5343	1	2.129	0.000
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[15]$_DFF_P_/D	2	net25	10.3166	1.7607	2	11.275	34.791
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[15]$_DFF_P_/D	3	net47999	20.2237	1.2029	1	31.570	38.072
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[15]$_DFF_P_/D	4	net47998	11.9283	1.8324	2	13.562	43.604
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[15]$_DFF_P_/D	5	net47997	12.0849	1.2029	1	16.576	32.831
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[15]$_DFF_P_/D	6	net47996	15.2298	1.2029	1	24.868	35.305
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[15]$_DFF_P_/D	7	net47995	16.3659	1.2029	1	28.176	41.110
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[15]$_DFF_P_/D	8	net47994	9.6939	1.2029	1	11.605	40.783
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[15]$_DFF_P_/D	9	net47993	13.4750	1.2029	1	20.041	31.713
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[15]$_DFF_P_/D	10	net47992	19.6002	1.7605	2	40.970	37.206
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[15]$_DFF_P_/D	11	net47991	14.4060	1.2029	1	22.667	48.111
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[15]$_DFF_P_/D	12	net47990	13.3314	1.1176	2	19.470	39.100
+E	lkf_nk_head2_e0_g_front_0_u_front_e_in[6]$_DFF_P_/D	-13.195	1081.466	1068.271	416.600	664.866	252.665	412.201	12	a_be0_i[6]	setup	155.6980
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[6]$_DFF_P_/D	1	a_be0_i[6]	0.8760	0.5343	1	1.973	0.000
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[6]$_DFF_P_/D	2	net31	2.3411	1.7607	2	1.102	25.264
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[6]$_DFF_P_/D	3	net47103	23.0673	1.2029	1	39.795	28.106
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[6]$_DFF_P_/D	4	net47102	16.2296	1.8324	2	22.761	48.576
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[6]$_DFF_P_/D	5	net47101	20.2667	1.2029	1	41.558	41.470
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[6]$_DFF_P_/D	6	net47100	14.8212	1.2029	1	23.695	48.499
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[6]$_DFF_P_/D	7	net47099	12.2890	1.2029	1	17.093	39.508
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[6]$_DFF_P_/D	8	net47098	12.3017	1.2029	1	17.136	34.949
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[6]$_DFF_P_/D	9	net47097	17.6705	1.2029	1	32.306	36.427
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[6]$_DFF_P_/D	10	net47096	4.9687	1.7605	2	4.576	41.115
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[6]$_DFF_P_/D	11	net47095	16.2992	1.2029	1	27.996	26.446
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[6]$_DFF_P_/D	12	net47094	14.5670	1.1176	2	22.674	41.843
+E	lkf_nk_head2_e2_g_front_1_u_front_e_in[6]$_DFF_P_/D	-12.947	1081.434	1068.487	416.600	664.834	252.633	412.201	12	a_be0_i[6]	setup	155.6980
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[6]$_DFF_P_/D	1	a_be0_i[6]	0.8760	0.5343	1	1.973	0.000
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[6]$_DFF_P_/D	2	net31	2.3411	1.7607	2	1.102	25.264
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[6]$_DFF_P_/D	3	net47103	23.0673	1.2029	1	39.795	28.106
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[6]$_DFF_P_/D	4	net47102	16.2296	1.8324	2	22.761	48.576
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[6]$_DFF_P_/D	5	net47101	20.2667	1.2029	1	41.558	41.470
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[6]$_DFF_P_/D	6	net47100	14.8212	1.2029	1	23.695	48.499
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[6]$_DFF_P_/D	7	net47099	12.2890	1.2029	1	17.093	39.508
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[6]$_DFF_P_/D	8	net47098	12.3017	1.2029	1	17.136	34.949
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[6]$_DFF_P_/D	9	net47097	17.6705	1.2029	1	32.306	36.427
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[6]$_DFF_P_/D	10	net47096	4.9687	1.7605	2	4.576	41.115
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[6]$_DFF_P_/D	11	net47095	16.2992	1.2029	1	27.996	26.446
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[6]$_DFF_P_/D	12	net47094	14.5670	1.1176	2	22.641	41.843
+E	lkf_nk_head2_e2_g_front_1_u_front_e_in[10]$_DFF_P_/D	-12.065	1084.390	1072.325	416.600	667.790	247.685	420.105	12	a_be0_i[10]	setup	154.9373
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[10]$_DFF_P_/D	1	a_be0_i[10]	0.9188	0.5343	1	2.007	0.000
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[10]$_DFF_P_/D	2	net20	7.4394	1.7607	2	6.469	31.995
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[10]$_DFF_P_/D	3	net49175	22.9616	1.2029	1	39.495	35.184
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[10]$_DFF_P_/D	4	net49174	11.4984	1.8324	2	12.828	47.090
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[10]$_DFF_P_/D	5	net49173	6.6274	1.2029	1	6.265	30.823
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[10]$_DFF_P_/D	6	net49172	18.0637	1.2029	1	33.643	27.891
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[10]$_DFF_P_/D	7	net49171	16.7076	1.2029	1	29.389	45.277
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[10]$_DFF_P_/D	8	net49170	9.5789	1.2029	1	11.365	41.340
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[10]$_DFF_P_/D	9	net49169	13.8091	1.2029	1	20.945	31.726
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[10]$_DFF_P_/D	10	net49168	20.8162	1.7605	2	45.665	38.284
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[10]$_DFF_P_/D	11	net49167	15.2533	1.2029	1	25.056	50.585
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[10]$_DFF_P_/D	12	net49166	11.2629	1.1176	2	14.558	39.911
+E	lkf_nk_head2_e0_g_front_0_u_front_e_in[10]$_DFF_P_/D	-11.861	1084.406	1072.545	416.600	667.806	247.701	420.105	12	a_be0_i[10]	setup	154.9373
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[10]$_DFF_P_/D	1	a_be0_i[10]	0.9188	0.5343	1	2.007	0.000
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[10]$_DFF_P_/D	2	net20	7.4394	1.7607	2	6.469	31.995
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[10]$_DFF_P_/D	3	net49175	22.9616	1.2029	1	39.495	35.184
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[10]$_DFF_P_/D	4	net49174	11.4984	1.8324	2	12.828	47.090
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[10]$_DFF_P_/D	5	net49173	6.6274	1.2029	1	6.265	30.823
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[10]$_DFF_P_/D	6	net49172	18.0637	1.2029	1	33.643	27.891
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[10]$_DFF_P_/D	7	net49171	16.7076	1.2029	1	29.389	45.277
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[10]$_DFF_P_/D	8	net49170	9.5789	1.2029	1	11.365	41.340
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[10]$_DFF_P_/D	9	net49169	13.8091	1.2029	1	20.945	31.726
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[10]$_DFF_P_/D	10	net49168	20.8162	1.7605	2	45.665	38.284
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[10]$_DFF_P_/D	11	net49167	15.2533	1.2029	1	25.056	50.585
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[10]$_DFF_P_/D	12	net49166	11.2629	1.1176	2	14.574	39.911
+E	lkf_nk_head2_e2_g_front_1_u_front_e_in[1]$_DFF_P_/D	-6.904	1077.781	1070.876	416.600	661.181	241.972	419.209	12	a_be0_i[1]	setup	155.8561
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[1]$_DFF_P_/D	1	a_be0_i[1]	1.0077	0.5343	1	2.177	0.000
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[1]$_DFF_P_/D	2	net26	8.7029	1.7607	2	8.483	33.261
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[1]$_DFF_P_/D	3	net47763	21.7721	1.2029	1	35.832	36.538
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[1]$_DFF_P_/D	4	net47762	11.8515	1.8324	2	13.404	45.552
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[1]$_DFF_P_/D	5	net47761	9.8338	1.2029	1	11.798	32.153
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[1]$_DFF_P_/D	6	net47760	16.3904	1.2029	1	28.367	32.572
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[1]$_DFF_P_/D	7	net47759	15.3507	1.2029	1	25.290	42.509
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[1]$_DFF_P_/D	8	net47758	10.6574	1.2029	1	13.400	39.756
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[1]$_DFF_P_/D	9	net47757	13.2386	1.2029	1	19.443	32.758
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[1]$_DFF_P_/D	10	net47756	20.4226	1.7605	2	44.393	37.023
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[1]$_DFF_P_/D	11	net47755	13.8976	1.2029	1	21.295	49.505
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[1]$_DFF_P_/D	12	net47754	12.7308	1.1176	2	18.090	37.582
+E	lkf_nk_head2_e0_g_front_0_u_front_e_in[1]$_DFF_P_/D	-6.628	1077.752	1071.124	416.600	661.152	241.943	419.209	12	a_be0_i[1]	setup	155.8561
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[1]$_DFF_P_/D	1	a_be0_i[1]	1.0077	0.5343	1	2.177	0.000
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[1]$_DFF_P_/D	2	net26	8.7029	1.7607	2	8.483	33.261
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[1]$_DFF_P_/D	3	net47763	21.7721	1.2029	1	35.832	36.538
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[1]$_DFF_P_/D	4	net47762	11.8515	1.8324	2	13.404	45.552
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[1]$_DFF_P_/D	5	net47761	9.8338	1.2029	1	11.798	32.153
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[1]$_DFF_P_/D	6	net47760	16.3904	1.2029	1	28.367	32.572
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[1]$_DFF_P_/D	7	net47759	15.3507	1.2029	1	25.290	42.509
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[1]$_DFF_P_/D	8	net47758	10.6574	1.2029	1	13.400	39.756
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[1]$_DFF_P_/D	9	net47757	13.2386	1.2029	1	19.443	32.758
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[1]$_DFF_P_/D	10	net47756	20.4226	1.7605	2	44.393	37.023
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[1]$_DFF_P_/D	11	net47755	13.8976	1.2029	1	21.295	49.505
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[1]$_DFF_P_/D	12	net47754	12.7308	1.1176	2	18.061	37.582
+E	lkf_nk_head2_e2_g_front_1_u_front_e_in[4]$_DFF_P_/D	-5.579	1086.291	1080.712	416.600	669.691	231.215	438.476	13	a_be0_i[4]	setup	153.8099
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[4]$_DFF_P_/D	1	a_be0_i[4]	0.9682	0.5343	1	2.116	0.000
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[4]$_DFF_P_/D	2	net29	10.4777	1.7607	2	11.512	34.990
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[4]$_DFF_P_/D	3	net47342	19.9396	1.2029	1	30.782	38.178
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[4]$_DFF_P_/D	4	net47341	13.5506	1.8324	2	16.798	43.370
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[4]$_DFF_P_/D	5	net47340	12.4559	1.2029	1	17.510	35.122
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[4]$_DFF_P_/D	6	net47339	14.3127	1.2029	1	22.317	35.746
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[4]$_DFF_P_/D	7	net47338	15.2726	1.2029	1	25.012	39.234
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[4]$_DFF_P_/D	8	net47337	10.0286	1.2029	1	12.201	39.421
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[4]$_DFF_P_/D	9	net47336	13.9699	1.2029	1	21.336	32.161
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[4]$_DFF_P_/D	10	net47335	18.9714	1.7605	2	38.953	37.815
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[4]$_DFF_P_/D	11	net47334	1.2009	1.2029	1	0.586	41.405
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[4]$_DFF_P_/D	12	net47333	15.1160	1.2029	1	24.494	22.730
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[4]$_DFF_P_/D	13	net47332	7.5458	1.1176	2	7.599	38.305
+E	lkf_nk_head2_e0_g_front_0_u_front_e_in[4]$_DFF_P_/D	-5.577	1086.290	1080.713	416.600	669.690	231.214	438.476	13	a_be0_i[4]	setup	153.8099
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[4]$_DFF_P_/D	1	a_be0_i[4]	0.9682	0.5343	1	2.116	0.000
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[4]$_DFF_P_/D	2	net29	10.4777	1.7607	2	11.512	34.990
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[4]$_DFF_P_/D	3	net47342	19.9396	1.2029	1	30.782	38.178
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[4]$_DFF_P_/D	4	net47341	13.5506	1.8324	2	16.798	43.370
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[4]$_DFF_P_/D	5	net47340	12.4559	1.2029	1	17.510	35.122
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[4]$_DFF_P_/D	6	net47339	14.3127	1.2029	1	22.317	35.746
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[4]$_DFF_P_/D	7	net47338	15.2726	1.2029	1	25.012	39.234
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[4]$_DFF_P_/D	8	net47337	10.0286	1.2029	1	12.201	39.421
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[4]$_DFF_P_/D	9	net47336	13.9699	1.2029	1	21.336	32.161
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[4]$_DFF_P_/D	10	net47335	18.9714	1.7605	2	38.953	37.815
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[4]$_DFF_P_/D	11	net47334	1.2009	1.2029	1	0.586	41.405
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[4]$_DFF_P_/D	12	net47333	15.1160	1.2029	1	24.494	22.730
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[4]$_DFF_P_/D	13	net47332	7.5458	1.1176	2	7.598	38.305
+E	lkf_nk_head2_e2_g_front_1_u_front_e_in[0]$_DFF_P_/D	-3.870	1073.069	1069.199	416.600	656.469	237.508	418.961	12	a_be0_i[0]	setup	156.1384
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[0]$_DFF_P_/D	1	a_be0_i[0]	1.0300	0.5343	1	2.215	0.000
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[0]$_DFF_P_/D	2	net19	8.8124	1.7607	2	8.723	33.359
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[0]$_DFF_P_/D	3	net49403	21.9809	1.2029	1	36.476	36.707
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[0]$_DFF_P_/D	4	net49402	12.3166	1.8324	2	14.354	45.690
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[0]$_DFF_P_/D	5	net49401	13.7529	1.2029	1	20.663	33.790
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[0]$_DFF_P_/D	6	net49400	15.2752	1.2029	1	25.008	38.107
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[0]$_DFF_P_/D	7	net49399	15.0387	1.2029	1	24.294	40.846
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[0]$_DFF_P_/D	8	net49398	9.5825	1.2029	1	11.377	38.956
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[0]$_DFF_P_/D	9	net49397	14.9274	1.2029	1	24.017	31.999
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[0]$_DFF_P_/D	10	net49396	12.3092	1.7605	2	18.369	39.083
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[0]$_DFF_P_/D	11	net49395	17.2159	1.2029	1	30.992	37.330
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[0]$_DFF_P_/D	12	net49394	13.8967	1.1176	2	21.020	43.094
+E	lkf_nk_head2_e0_g_front_0_u_front_e_in[0]$_DFF_P_/D	-3.763	1073.027	1069.263	416.600	656.427	237.466	418.961	12	a_be0_i[0]	setup	156.1384
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[0]$_DFF_P_/D	1	a_be0_i[0]	1.0300	0.5343	1	2.215	0.000
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[0]$_DFF_P_/D	2	net19	8.8124	1.7607	2	8.723	33.359
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[0]$_DFF_P_/D	3	net49403	21.9809	1.2029	1	36.476	36.707
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[0]$_DFF_P_/D	4	net49402	12.3166	1.8324	2	14.354	45.690
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[0]$_DFF_P_/D	5	net49401	13.7529	1.2029	1	20.663	33.790
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[0]$_DFF_P_/D	6	net49400	15.2752	1.2029	1	25.008	38.107
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[0]$_DFF_P_/D	7	net49399	15.0387	1.2029	1	24.294	40.846
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[0]$_DFF_P_/D	8	net49398	9.5825	1.2029	1	11.377	38.956
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[0]$_DFF_P_/D	9	net49397	14.9274	1.2029	1	24.017	31.999
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[0]$_DFF_P_/D	10	net49396	12.3092	1.7605	2	18.369	39.083
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[0]$_DFF_P_/D	11	net49395	17.2159	1.2029	1	30.992	37.330
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[0]$_DFF_P_/D	12	net49394	13.8967	1.1176	2	20.978	43.094
+E	lkf_nk_head2_e2_g_front_1_u_front_e_in[11]$_DFF_P_/D	-2.019	1075.151	1073.131	416.600	658.551	239.999	418.552	12	a_be0_i[11]	setup	154.7541
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[11]$_DFF_P_/D	1	a_be0_i[11]	0.8635	0.5343	1	1.959	0.000
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[11]$_DFF_P_/D	2	net21	9.3462	1.7607	2	9.535	33.911
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[11]$_DFF_P_/D	3	net48946	20.4337	1.2029	1	32.122	36.917
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[11]$_DFF_P_/D	4	net48945	12.1630	1.8324	2	13.900	43.853
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[11]$_DFF_P_/D	5	net48944	10.0957	1.2029	1	12.234	32.444
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[11]$_DFF_P_/D	6	net48943	16.6284	1.2029	1	29.096	32.903
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[11]$_DFF_P_/D	7	net48942	16.2271	1.2029	1	27.718	42.988
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[11]$_DFF_P_/D	8	net48941	9.8725	1.2029	1	11.946	40.662
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[11]$_DFF_P_/D	9	net48940	13.1211	1.2029	1	19.174	31.864
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[11]$_DFF_P_/D	10	net48939	21.4595	1.7605	2	48.277	37.084
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[11]$_DFF_P_/D	11	net48938	12.2093	1.2029	1	17.054	50.821
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[11]$_DFF_P_/D	12	net48937	12.3341	1.1176	2	16.984	35.106
+E	lkf_nk_head2_e0_g_front_0_u_front_e_in[11]$_DFF_P_/D	-1.987	1075.122	1073.135	416.600	658.522	239.970	418.552	12	a_be0_i[11]	setup	154.7541
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[11]$_DFF_P_/D	1	a_be0_i[11]	0.8635	0.5343	1	1.959	0.000
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[11]$_DFF_P_/D	2	net21	9.3462	1.7607	2	9.535	33.911
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[11]$_DFF_P_/D	3	net48946	20.4337	1.2029	1	32.122	36.917
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[11]$_DFF_P_/D	4	net48945	12.1630	1.8324	2	13.900	43.853
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[11]$_DFF_P_/D	5	net48944	10.0957	1.2029	1	12.234	32.444
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[11]$_DFF_P_/D	6	net48943	16.6284	1.2029	1	29.096	32.903
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[11]$_DFF_P_/D	7	net48942	16.2271	1.2029	1	27.718	42.988
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[11]$_DFF_P_/D	8	net48941	9.8725	1.2029	1	11.946	40.662
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[11]$_DFF_P_/D	9	net48940	13.1211	1.2029	1	19.174	31.864
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[11]$_DFF_P_/D	10	net48939	21.4595	1.7605	2	48.277	37.084
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[11]$_DFF_P_/D	11	net48938	12.2093	1.2029	1	17.054	50.821
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[11]$_DFF_P_/D	12	net48937	12.3341	1.1176	2	16.955	35.106
+E	lkf_nk_head2_e2_g_front_1_u_front_e_in[9]$_DFF_P_/D	-1.960	1073.077	1071.117	416.600	656.477	237.015	419.462	12	a_be0_i[9]	setup	155.5525
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[9]$_DFF_P_/D	1	a_be0_i[9]	1.0019	0.5343	1	2.168	0.000
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[9]$_DFF_P_/D	2	net34	9.1952	1.7607	2	9.215	33.715
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[9]$_DFF_P_/D	3	net46737	20.9490	1.2029	1	33.582	36.839
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[9]$_DFF_P_/D	4	net46736	11.8112	1.8324	2	13.316	44.522
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[9]$_DFF_P_/D	5	net46735	11.4502	1.2029	1	15.173	32.502
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[9]$_DFF_P_/D	6	net46734	15.8057	1.2029	1	26.440	34.499
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[9]$_DFF_P_/D	7	net46733	14.1654	1.2029	1	21.960	41.276
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[9]$_DFF_P_/D	8	net46732	12.2484	1.2029	1	17.036	38.227
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[9]$_DFF_P_/D	9	net46731	11.9216	1.2029	1	16.179	34.757
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[9]$_DFF_P_/D	10	net46730	18.8458	1.7605	2	38.332	35.154
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[9]$_DFF_P_/D	11	net46729	15.5973	1.2029	1	26.065	47.287
+S	lkf_nk_head2_e2_g_front_1_u_front_e_in[9]$_DFF_P_/D	12	net46728	12.5608	1.1176	2	17.549	40.684
+E	lkf_nk_head2_e0_g_front_0_u_front_e_in[9]$_DFF_P_/D	-1.953	1073.103	1071.150	416.600	656.503	237.041	419.462	12	a_be0_i[9]	setup	155.5525
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[9]$_DFF_P_/D	1	a_be0_i[9]	1.0019	0.5343	1	2.168	0.000
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[9]$_DFF_P_/D	2	net34	9.1952	1.7607	2	9.215	33.715
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[9]$_DFF_P_/D	3	net46737	20.9490	1.2029	1	33.582	36.839
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[9]$_DFF_P_/D	4	net46736	11.8112	1.8324	2	13.316	44.522
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[9]$_DFF_P_/D	5	net46735	11.4502	1.2029	1	15.173	32.502
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[9]$_DFF_P_/D	6	net46734	15.8057	1.2029	1	26.440	34.499
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[9]$_DFF_P_/D	7	net46733	14.1654	1.2029	1	21.960	41.276
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[9]$_DFF_P_/D	8	net46732	12.2484	1.2029	1	17.036	38.227
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[9]$_DFF_P_/D	9	net46731	11.9216	1.2029	1	16.179	34.757
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[9]$_DFF_P_/D	10	net46730	18.8458	1.7605	2	38.332	35.154
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[9]$_DFF_P_/D	11	net46729	15.5973	1.2029	1	26.065	47.287
+S	lkf_nk_head2_e0_g_front_0_u_front_e_in[9]$_DFF_P_/D	12	net46728	12.5608	1.1176	2	17.576	40.684
+E	kvlk_2917/D	0.000	903.209	903.209	364.465	538.744	194.285	344.459	9	lkf_nk_head2_e6_g_front_3_u_front_c_in[3]$_DFF_P_/QN	latch setup	124.9911
+S	kvlk_2917/D	1	_03578_	18.3965	1.2029	1	38.172	0.000
+S	kvlk_2917/D	2	net41953	12.4678	1.2029	1	17.479	48.988
+S	kvlk_2917/D	3	net41952	13.8244	1.2029	1	17.717	35.681
+S	kvlk_2917/D	4	net41951	5.6839	1.2029	1	4.921	33.214
+S	kvlk_2917/D	5	net41950	8.7198	1.2029	1	9.632	24.055
+S	kvlk_2917/D	6	net41949	22.4007	0.6199	1	47.200	32.158
+S	kvlk_2917/D	7	lkf_nk_head2_e6_g_front_3_u_front_c_in[3]	8.1872	2.3429	1	10.861	92.896
+S	kvlk_2917/D	8	net52202	18.7068	1.2029	1	28.422	39.941
+S	kvlk_2917/D	9	net40668	16.6040	0.5638	1	19.883	37.526
+E	kvlk_2914/D	0.000	901.432	901.432	363.344	538.088	186.009	352.078	9	lkf_nk_head2_e6_g_front_3_u_front_c_in[0]$_DFF_P_/QN	latch setup	124.8262
+S	kvlk_2914/D	1	_03575_	16.1656	1.2029	1	30.251	0.000
+S	kvlk_2914/D	2	net41968	12.7358	1.2029	1	18.611	45.312
+S	kvlk_2914/D	3	net41967	11.8492	1.2029	1	16.092	35.912
+S	kvlk_2914/D	4	net41966	12.2873	0.6296	1	13.250	33.798
+S	kvlk_2914/D	5	net41965	12.1581	1.2029	1	18.219	38.247
+S	kvlk_2914/D	6	net41964	16.6626	0.6199	1	23.515	37.721
+S	kvlk_2914/D	7	lkf_nk_head2_e6_g_front_3_u_front_c_in[0]	12.5364	1.2029	1	16.479	80.443
+S	kvlk_2914/D	8	net40674	6.6984	0.6296	1	4.598	42.008
+S	kvlk_2914/D	9	net40673	23.7328	0.5638	1	44.994	38.638
+E	kvlk_2915/D	0.000	899.130	899.130	364.004	535.126	176.049	359.077	9	lkf_nk_head2_e6_g_front_3_u_front_c_in[1]$_DFF_P_/QN	latch setup	121.2848
+S	kvlk_2915/D	1	_03576_	17.1712	1.2029	1	33.596	0.000
+S	kvlk_2915/D	2	net41963	12.1165	1.2029	1	16.661	46.913
+S	kvlk_2915/D	3	net41962	10.4506	1.2029	1	11.017	34.227
+S	kvlk_2915/D	4	net41961	9.5888	0.6296	1	7.526	29.878
+S	kvlk_2915/D	5	net41960	11.2192	1.2029	1	16.170	33.085
+S	kvlk_2915/D	6	net41959	18.9946	0.6199	1	34.885	37.270
+S	kvlk_2915/D	7	lkf_nk_head2_e6_g_front_3_u_front_c_in[1]	14.1433	0.6296	1	15.933	97.529
+S	kvlk_2915/D	8	net40672	6.0410	1.2029	1	5.773	49.917
+S	kvlk_2915/D	9	net40671	21.5596	0.5638	1	34.488	30.259
+E	kvlk_2916/D	0.000	897.437	897.437	363.532	533.905	185.428	348.477	10	lkf_nk_head2_e6_g_front_3_u_front_c_in[2]$_DFF_P_/QN	latch setup	130.6352
+S	kvlk_2916/D	1	_03577_	16.7183	1.2029	1	32.338	0.000
+S	kvlk_2916/D	2	net41958	11.7633	1.2029	1	15.978	46.086
+S	kvlk_2916/D	3	net41957	14.6689	1.2029	1	23.185	34.546
+S	kvlk_2916/D	4	net41956	12.3707	1.2029	1	16.974	38.468
+S	kvlk_2916/D	5	net41955	10.7910	1.2029	1	13.898	34.193
+S	kvlk_2916/D	6	net41954	16.2059	0.6199	1	22.817	32.943
+S	kvlk_2916/D	7	lkf_nk_head2_e6_g_front_3_u_front_c_in[2]	4.1361	2.3429	1	3.943	54.262
+S	kvlk_2916/D	8	net52203	18.7927	1.2029	1	28.540	32.116
+S	kvlk_2916/D	9	net40670	10.3202	0.6296	1	9.255	36.965
+S	kvlk_2916/D	10	net40669	14.8681	0.5638	1	18.500	38.899
+E	kvlk_1863/D	0.000	787.405	787.405	342.304	445.101	205.502	239.599	6	lkf_nk_head2_e2_g_front_1_u_front_row_in[11]$_DFF_P_/QN	latch setup	93.2684
+S	kvlk_1863/D	1	_04399_	8.0625	0.6296	1	7.225	0.000
+S	kvlk_1863/D	2	net42200	26.6309	0.6296	1	53.696	49.393
+S	kvlk_1863/D	3	net42199	1.3906	2.3419	1	1.187	54.372
+S	kvlk_1863/D	4	net52422	32.6817	2.3419	1	93.293	24.901
+S	kvlk_1863/D	5	net52421	23.4270	0.6199	1	49.854	70.775
+S	kvlk_1863/D	6	lkf_nk_head2_e2_g_front_1_u_front_row_in[11]	1.0757	0.5638	1	0.248	40.158
+E	kvlk_1874/D	0.000	786.909	786.909	342.085	444.824	203.493	241.331	6	lkf_nk_head2_e2_g_front_1_u_front_row_in[12]$_DFF_P_/QN	latch setup	94.3371
+S	kvlk_1874/D	1	_04400_	7.9394	0.6296	1	7.086	0.000
+S	kvlk_1874/D	2	net42186	24.4218	0.6296	1	45.787	48.225
+S	kvlk_1874/D	3	net42185	3.9631	2.3419	1	3.813	54.512
+S	kvlk_1874/D	4	net52426	34.1164	2.3419	1	98.805	27.578
+S	kvlk_1874/D	5	net52425	22.9138	0.6199	1	47.781	72.645
+S	kvlk_1874/D	6	lkf_nk_head2_e2_g_front_1_u_front_row_in[12]	0.9826	0.5638	1	0.220	38.372
+E	kvlk_1852/D	0.000	786.248	786.248	341.343	444.905	207.263	237.641	6	lkf_nk_head2_e2_g_front_1_u_front_row_in[10]$_DFF_P_/QN	latch setup	92.7168
+S	kvlk_1852/D	1	_04398_	7.4741	0.6296	1	6.350	0.000
+S	kvlk_1852/D	2	net42219	29.7096	0.6296	1	65.748	49.958
+S	kvlk_1852/D	3	net42218	0.2406	2.3419	1	0.288	56.486
+S	kvlk_1852/D	4	net52413	30.0809	2.3419	1	81.684	23.920
+S	kvlk_1852/D	5	net52412	24.1893	0.6199	1	52.932	66.779
+S	kvlk_1852/D	6	lkf_nk_head2_e2_g_front_1_u_front_row_in[10]	1.0223	0.5638	1	0.261	40.497
+E	kvlk_2096/D	0.000	747.416	747.416	339.563	407.853	179.524	228.329	6	lkf_nk_head2_e2_g_front_1_u_front_row_in[9]$_DFF_P_/QN	latch setup	87.0707
+S	kvlk_2096/D	1	_04397_	7.7451	0.6296	1	6.738	0.000
+S	kvlk_2096/D	2	net41974	32.1572	0.6296	1	75.978	51.686
+S	kvlk_2096/D	3	net41973	0.3626	2.3419	1	0.249	60.016
+S	kvlk_2096/D	4	net52638	21.2210	2.3419	1	42.332	24.000
+S	kvlk_2096/D	5	net52637	24.5282	0.6199	1	53.985	51.508
+S	kvlk_2096/D	6	lkf_nk_head2_e2_g_front_1_u_front_row_in[9]	1.0566	0.5638	1	0.242	41.120
+E	kvlk_2063/D	0.000	741.894	741.894	341.932	399.962	175.360	224.602	6	lkf_nk_head2_e2_g_front_1_u_front_row_in[6]$_DFF_P_/QN	latch setup	91.3981
+S	kvlk_2063/D	1	_04394_	9.4045	0.6296	1	9.288	0.000
+S	kvlk_2063/D	2	net42040	9.3264	2.3419	1	10.633	43.706
+S	kvlk_2063/D	3	net53589	28.7224	0.6296	1	55.788	35.273
+S	kvlk_2063/D	4	net42039	18.0895	2.3419	1	40.157	61.396
+S	kvlk_2063/D	5	net52574	25.5635	0.6199	1	59.433	51.891
+S	kvlk_2063/D	6	lkf_nk_head2_e2_g_front_1_u_front_row_in[6]	0.2918	0.5638	1	0.061	32.337
+E	kvlk_1952/D	0.000	736.860	736.860	341.177	395.683	152.788	242.895	6	lkf_nk_head2_e2_g_front_1_u_front_row_in[1]$_DFF_P_/QN	latch setup	87.8606
+S	kvlk_1952/D	1	_04389_	8.7724	0.6296	1	8.760	0.000
+S	kvlk_1952/D	2	net42148	9.2507	2.3419	1	10.560	42.915
+S	kvlk_1952/D	3	net53584	28.3373	0.6296	1	54.537	35.087
+S	kvlk_1952/D	4	net42147	15.3187	2.3419	1	28.969	61.635
+S	kvlk_1952/D	5	net52441	23.1284	0.6199	1	48.394	46.435
+S	kvlk_1952/D	6	lkf_nk_head2_e2_g_front_1_u_front_row_in[1]	3.0531	0.5638	1	1.567	56.822
+E	kvlk_2030/D	0.000	733.435	733.435	341.930	391.505	151.140	240.365	6	lkf_nk_head2_e2_g_front_1_u_front_row_in[3]$_DFF_P_/QN	latch setup	87.3793
+S	kvlk_2030/D	1	_04391_	8.9683	0.6296	1	8.454	0.000
+S	kvlk_2030/D	2	net42104	10.1719	2.3419	1	12.196	43.358
+S	kvlk_2030/D	3	net53586	29.0181	0.6296	1	56.903	36.516
+S	kvlk_2030/D	4	net42103	12.9220	2.3419	1	22.273	61.302
+S	kvlk_2030/D	5	net52499	23.5051	0.6199	1	49.987	43.217
+S	kvlk_2030/D	6	lkf_nk_head2_e2_g_front_1_u_front_row_in[3]	2.7939	0.5638	1	1.327	55.973
+E	kvlk_2041/D	0.000	734.336	734.336	342.751	391.585	165.997	225.588	6	lkf_nk_head2_e2_g_front_1_u_front_row_in[4]$_DFF_P_/QN	latch setup	89.1149
+S	kvlk_2041/D	1	_04392_	9.1666	0.6296	1	8.713	0.000
+S	kvlk_2041/D	2	net42082	8.6795	2.3419	1	9.573	42.852
+S	kvlk_2041/D	3	net53587	29.1682	0.6296	1	57.456	34.611
+S	kvlk_2041/D	4	net42081	15.9831	2.3419	1	31.876	63.167
+S	kvlk_2041/D	5	net52530	25.4890	0.6199	1	58.251	48.095
+S	kvlk_2041/D	6	lkf_nk_head2_e2_g_front_1_u_front_row_in[4]	0.6285	0.5638	1	0.128	36.864
+E	kvlk_2015/D	0.000	732.610	732.610	326.164	406.446	189.592	216.854	7	lkf_nk_head2_e2_g_front_1_u_front_row_in[26]$_DFF_P_/QN	latch setup	88.1332
+S	kvlk_2015/D	1	_04414_	1.4887	0.6296	1	0.503	0.000
+S	kvlk_2015/D	2	net42134	0.7476	0.6296	1	0.272	24.015
+S	kvlk_2015/D	3	net42133	0.5241	2.3419	1	0.550	19.769
+S	kvlk_2015/D	4	net52460	15.9705	2.3419	1	14.667	21.898
+S	kvlk_2015/D	5	net52459	58.5800	2.3419	1	167.707	35.107
+S	kvlk_2015/D	6	net52458	9.5774	0.6199	1	5.559	95.776
+S	kvlk_2015/D	7	lkf_nk_head2_e2_g_front_1_u_front_row_in[26]	1.2449	0.5638	1	0.335	20.288
+E	kvlk_1841/D	0.000	726.117	726.117	341.315	384.802	148.118	236.684	6	lkf_nk_head2_e2_g_front_1_u_front_row_in[0]$_DFF_P_/QN	latch setup	85.3498
+S	kvlk_1841/D	1	_04388_	7.9173	0.6296	1	6.578	0.000
+S	kvlk_1841/D	2	net42235	8.1873	2.3419	1	8.804	40.673
+S	kvlk_1841/D	3	net53582	28.8408	0.6296	1	56.416	33.886
+S	kvlk_1841/D	4	net42234	14.3735	2.3419	1	26.421	61.276
+S	kvlk_1841/D	5	net52406	23.1464	0.6199	1	48.459	45.169
+S	kvlk_1841/D	6	lkf_nk_head2_e2_g_front_1_u_front_row_in[0]	2.8845	0.5638	1	1.440	55.679
+E	kvlk_2022/D	0.000	720.189	720.189	325.531	394.658	183.076	211.582	7	lkf_nk_head2_e2_g_front_1_u_front_row_in[32]$_DFF_P_/QN	latch setup	84.8808
+S	kvlk_2022/D	1	_04420_	1.2799	0.6296	1	0.397	0.000
+S	kvlk_2022/D	2	net42120	1.3663	0.6296	1	0.418	24.594
+S	kvlk_2022/D	3	net42119	0.3546	2.3419	1	0.245	20.158
+S	kvlk_2022/D	4	net52479	13.9093	2.3419	1	11.795	21.553
+S	kvlk_2022/D	5	net52478	57.7818	2.3419	1	164.659	32.867
+S	kvlk_2022/D	6	net52477	9.4110	0.6199	1	5.332	94.659
+S	kvlk_2022/D	7	lkf_nk_head2_e2_g_front_1_u_front_row_in[32]	0.7779	0.5638	1	0.230	17.752
+E	kvlk_2017/D	0.000	718.667	718.667	324.795	393.872	182.249	211.623	7	lkf_nk_head2_e2_g_front_1_u_front_row_in[28]$_DFF_P_/QN	latch setup	86.4443
+S	kvlk_2017/D	1	_04416_	1.1352	0.6296	1	0.388	0.000
+S	kvlk_2017/D	2	net42130	0.7171	0.6296	1	0.262	23.406
+S	kvlk_2017/D	3	net42129	0.3657	2.3419	1	0.250	19.601
+S	kvlk_2017/D	4	net52466	16.0484	2.3419	1	14.950	21.622
+S	kvlk_2017/D	5	net52465	57.6855	2.3419	1	160.509	35.295
+S	kvlk_2017/D	6	net52464	9.6087	0.6199	1	5.635	93.240
+S	kvlk_2017/D	7	lkf_nk_head2_e2_g_front_1_u_front_row_in[28]	0.8837	0.5638	1	0.255	18.459
+E	kvlk_2074/D	0.000	717.933	717.933	339.708	378.225	151.426	226.799	6	lkf_nk_head2_e2_g_front_1_u_front_row_in[7]$_DFF_P_/QN	latch setup	86.7551
+S	kvlk_2074/D	1	_04395_	7.8584	0.6296	1	6.955	0.000
+S	kvlk_2074/D	2	net42018	8.3222	2.3419	1	8.972	40.911
+S	kvlk_2074/D	3	net53590	28.7845	0.6296	1	55.964	34.164
+S	kvlk_2074/D	4	net42017	20.1183	2.3419	1	45.892	63.071
+S	kvlk_2074/D	5	net52595	20.3728	0.6199	1	33.221	53.761
+S	kvlk_2074/D	6	lkf_nk_head2_e2_g_front_1_u_front_row_in[7]	1.2989	0.5638	1	0.422	34.893
+E	kvlk_2016/D	0.000	716.038	716.038	323.067	392.971	181.544	211.426	7	lkf_nk_head2_e2_g_front_1_u_front_row_in[27]$_DFF_P_/QN	latch setup	85.1339
+S	kvlk_2016/D	1	_04415_	1.0966	0.6296	1	0.365	0.000
+S	kvlk_2016/D	2	net42132	0.5097	0.6296	1	0.204	23.032
+S	kvlk_2016/D	3	net42131	0.4953	2.3419	1	0.550	19.496
+S	kvlk_2016/D	4	net52463	15.7670	2.3419	1	14.354	21.875
+S	kvlk_2016/D	5	net52462	56.7167	2.3419	1	160.197	34.708
+S	kvlk_2016/D	6	net52461	9.4914	0.6199	1	5.534	93.045
+S	kvlk_2016/D	7	lkf_nk_head2_e2_g_front_1_u_front_row_in[27]	1.0572	0.5638	1	0.340	19.272
+E	kvlk_2931/D	0.000	804.386	804.386	339.266	465.120	179.561	285.559	4	lkf_nk_head2_e6_g_front_3_u_front_e_in[7]$_DFF_P_/QN	latch setup	82.5796
+S	kvlk_2931/D	1	_03566_	10.3678	0.6296	1	11.699	0.000
+S	kvlk_2931/D	2	net41935	28.5696	0.6199	1	81.063	49.389
+S	kvlk_2931/D	3	lkf_nk_head2_e6_g_front_3_u_front_e_in[7]	22.6200	0.6296	1	50.527	166.242
+S	kvlk_2931/D	4	net40683	21.0222	0.5638	1	36.272	69.928
+E	kvlk_2085/D	0.000	711.482	711.482	341.599	369.883	160.125	209.758	5	lkf_nk_head2_e2_g_front_1_u_front_row_in[8]$_DFF_P_/QN	latch setup	81.5499
+S	kvlk_2085/D	1	_04396_	8.4981	0.6296	1	7.759	0.000
+S	kvlk_2085/D	2	net41996	33.9153	0.6296	1	83.947	53.462
+S	kvlk_2085/D	3	net41995	18.2854	2.3419	1	37.974	72.544
+S	kvlk_2085/D	4	net52616	19.5767	0.6199	1	30.032	50.460
+S	kvlk_2085/D	5	lkf_nk_head2_e2_g_front_1_u_front_row_in[8]	1.2744	0.5638	1	0.412	33.292
