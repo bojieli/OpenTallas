@@ -170,3 +170,12 @@ def test_rate_lines_keep_the_four_counts_apart():
     items = [c(rec(drc=0), clean=True), c(rec(drc=4))]
     (line,) = T.rate_lines(items, "2026-12-06 10:05")
     assert "signed_off=1 routed=2 routed_drc=1 routed_timing=2" in line and line.endswith("EXTRACTED")
+
+
+def test_cli_rate_row_appends_once_per_identical_counts(tmp_path, monkeypatch):
+    (tmp_path / "lanes").mkdir()
+    monkeypatch.setattr(T, "classify_all", lambda *a, **k: [c(rec(drc=0), clean=True)])
+    for _ in range(2):
+        assert T.main(["--coord", str(tmp_path), "--index", "x", "--cache", "y", "--rate-row", "2026-12-06 10:05"]) == 0
+    lines = (tmp_path / "lanes" / "ROUTED-TIER-RATE.tsv").read_text().splitlines()
+    assert len(lines) == 1 and "signed_off=1 routed=1" in lines[0]
