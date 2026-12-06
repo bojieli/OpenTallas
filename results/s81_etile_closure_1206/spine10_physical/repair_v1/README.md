@@ -12,5 +12,7 @@ M5 line-end markers and reports zero parent or unchecked markers.
 All 42 original signatures cleared. The residual census binds both new
 locations to one 1 nm trim of M5 RECT 1 on net65066. The follow-up is
 prepared in epyc13 CODEX3-COLREP/spine10_fixed_tip. The repaired ODB has
-ten freshly bound physical tap identities. Its extracted timing remains
-in the memory admission queue.
+ten freshly bound physical tap identities. EXTRACTED timing at 833 ps is +13.65 ps TT setup and +11.004489 ps
+worst internal FF hold, with zero negative internal endpoints. Both corners
+have ten measured arrival rows. The timing and path units ran on epyc9
+as oth-ubuntu-2081879-1796568016 and oth-ubuntu-2240323-1796568474.
