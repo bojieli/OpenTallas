@@ -130,6 +130,28 @@ def judge(rows_by, wid, start):
     return None
 
 
+LANE_OWNER = r'''
+# >>> lane_owner
+def proc_env(p):
+    return dict(e.split('=', 1) for e in open('/proc/%d/environ' % int(p), 'rb').read().decode('utf-8', 'replace').split('\0') if '=' in e)
+def lane_owner(pids, hub, read_env=None):
+    for p in pids:
+        try:
+            env = (read_env or proc_env)(p)
+        except (OSError, ValueError):
+            continue
+        if env.get('OT_LANE'):
+            return 'OT_LANE=' + env['OT_LANE']
+        tag = env.get('OT_HEAVY_TAG') or ''
+        if hub and tag.startswith('otrun-'):
+            h = tag[len('otrun-'):].rsplit('-', 2)[0]
+            if h and h != hub:
+                return 'ot-run client on ' + h
+    return ''
+# <<< lane_owner
+'''
+
+
 # ----------------------------------------------------------------- stop a kit's remote job (runs on the host, python3 -I -)
 STOP_KIT = r'''
 import json, os, subprocess, sys
@@ -167,24 +189,7 @@ if ids:
 # whose processes carry OT_LANE, or whose ot-run client tag (OT_HEAVY_TAG otrun-<host>-<pid>-<ms>) names a host other than the hub, is a lane
 # job -- reported as kept, never stopped, and its containers are left too.
 hub = a.get('hub') or ''
-# >>> lane_owner
-def proc_env(p):
-    return dict(e.split('=', 1) for e in open('/proc/%d/environ' % int(p), 'rb').read().decode('utf-8', 'replace').split('\0') if '=' in e)
-def lane_owner(pids, hub, read_env=None):
-    for p in pids:
-        try:
-            env = (read_env or proc_env)(p)
-        except (OSError, ValueError):
-            continue
-        if env.get('OT_LANE'):
-            return 'OT_LANE=' + env['OT_LANE']
-        tag = env.get('OT_HEAVY_TAG') or ''
-        if hub and tag.startswith('otrun-'):
-            h = tag[len('otrun-'):].rsplit('-', 2)[0]
-            if h and h != hub:
-                return 'ot-run client on ' + h
-    return ''
-# <<< lane_owner
+''' + LANE_OWNER + r'''
 def scope_pids(u):
     for root, dirs, files in os.walk('/sys/fs/cgroup/user.slice'):
         if os.path.basename(root) == u:
@@ -294,10 +299,12 @@ def stop_on_fleet(sh, hub, roots, hosts=None, dry=False):
 # root list.  This host script reads DATA = {"die|event|item": [[attempt, started_epoch, status], ...]} (kit_wave rows) and
 # stops, with ot-heavy-stop --unit (containers first), every scope that is older than ORPHAN_MIN_AGE_S and whose kit-wave path
 # names an attempt N for which a NEWER attempt of the same (die, event, item) STARTED AFTER the scope did.  A scope started
-# after the newer attempt (a lane resume), an attempt the state does not know, and everything outside kit-wave paths are left.
+# after the newer attempt, lane-owned jobs, explicit stage resumes, unknown attempts, and other paths are left.
 ORPHAN_SCAN = r'''
 import json, os, re, subprocess, sys, time
 a = json.loads(sys.argv[1]); dry = a.get('dry'); min_age = a.get('min_age', 1800); cap = a.get('cap', 40)
+hub = a.get('hub') or ''
+''' + LANE_OWNER + r'''
 rx = re.compile(r'/kit-wave/([^/\s]+)/([^/\s]+)/items/([^/\s]+)/attempt_(\d+)(?=[/\s]|$)')
 if not os.environ.get('XDG_RUNTIME_DIR'):
     os.environ['XDG_RUNTIME_DIR'] = '/run/user/%d' % os.getuid()
@@ -320,15 +327,21 @@ for u in units:
                 pass
             dirs[:] = []
     hit = None
+    explicit_resume = False
     for p in pids:
         try:
-            txt = open('/proc/%d/cmdline' % p).read().replace('\0', ' ') + ' ' + os.readlink('/proc/%d/cwd' % p)
+            argv = open('/proc/%d/cmdline' % p, 'rb').read().decode('utf-8', 'replace')
+            cwd = os.readlink('/proc/%d/cwd' % p)
         except OSError:
             continue
-        hit = rx.search(txt)
-        if hit:
+        cmd = argv.replace('\0', ' ')
+        hit = hit or rx.search(cmd + ' ' + cwd)
+        # The manual resume uses this fixed script name, including in its bash -c wrapper.
+        # A stage-1 backfill can also run as a standalone job after a manual route.
+        if re.search(r'/(?:run_kit_stage1\.sh|stage1_backfill\.py)(?=[\s\x27\x22]|$)', cmd):
+            explicit_resume = True
             break
-    if not hit:
+    if not hit or explicit_resume or lane_owner(pids, hub):
         continue
     die, ev, item, n = hit.group(1), hit.group(2), hit.group(3), int(hit.group(4))
     rows = a['rows'].get('%s|%s|%s' % (die, ev, item))
@@ -371,7 +384,7 @@ print(json.dumps({'orphans': out}))
 
 def orphan_scopes(sh, hub, rows, hosts=None, dry=False, min_age=1800, cap=40):
     """run ORPHAN_SCAN on every fleet host -> {host: {'orphans': [...]} or {'error': ...}}"""
-    args = json.dumps({'rows': rows, 'dry': bool(dry), 'min_age': min_age, 'cap': cap})
+    args = json.dumps({'rows': rows, 'dry': bool(dry), 'min_age': min_age, 'cap': cap, 'hub': os.uname().nodename})
 
     def one(h):
         # the args (every recent row) are sent on stdin with the script: they no longer fit argv (E2BIG once single-attempt rows were included)

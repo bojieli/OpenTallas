@@ -302,6 +302,16 @@ class Orphans(unittest.TestCase):
             orphans, calls = remote_run({"s81|D8i|dsdv": [newer]})
             self.assertEqual([orphan["unit"] for orphan in orphans], [unit])
             self.assertIn(stop, calls)
+            superseded = {"s81|D8i|dsdv": [newer]}
+            (proc / "environ").write_bytes(b"OT_LANE=FAM-RESTORE\0")
+            self.assertEqual(remote_run(superseded), ([], [calls[0]]))
+            (proc / "environ").unlink()
+            for manual in (
+                f"OT_STAGE=1 bash {scope_kit}/../run_kit_stage1.sh {scope_kit} route",
+                f"python3 -I /rt/autopilot/stage1_backfill.py run {scope_kit} --local",
+            ):
+                (proc / "cmdline").write_bytes(b"bash\0-c\0" + manual.encode())
+                self.assertEqual(remote_run(superseded), ([], [calls[0]]))
 
     def test_recent_rows_include_single_attempt_rows(self):
         now = time.time()
