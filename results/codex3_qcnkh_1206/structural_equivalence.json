@@ -1,0 +1,37 @@
+{
+ "added_masters": {
+  "HB4xp67_ASAP7_75t_R": 493
+ },
+ "after": "/in/after.odb",
+ "after_insts": 110363,
+ "before": "/in/before.odb",
+ "before_insts": 109870,
+ "counts": {
+  "added_buf": 493,
+  "common_cells": 35225,
+  "compared_pins": 81082,
+  "compared_ports": 1030
+ },
+ "declared": {},
+ "declared_examples": {},
+ "declared_groups": {},
+ "input_permutations": 0,
+ "load_s": [
+  14.0,
+  9.2
+ ],
+ "method": "driver identity after buffer/inverter/tie contraction; same-name instances same family; resizes allowed",
+ "mismatch_classes": {},
+ "mismatch_examples": [],
+ "mismatches": 0,
+ "rank_clock": {},
+ "rank_sources": 0,
+ "rank_sources_partial": 0,
+ "rank_sources_partial_examples": {},
+ "removed_masters": {},
+ "resized": 0,
+ "resized_top": {},
+ "schema": "opentallas.eco_struct_equiv.v1",
+ "verdict": "EQUIVALENT",
+ "wall_s": 2.0
+}

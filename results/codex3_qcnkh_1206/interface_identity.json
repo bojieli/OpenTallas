@@ -1,0 +1,17 @@
+{
+  "verdict": "PASS",
+  "design": "qfd_tile_nk_a0c",
+  "dbu_per_um": 1000,
+  "die": [
+    0,
+    0,
+    457920,
+    1157760
+  ],
+  "ports": 2586,
+  "physical_pin_rectangles": 3886,
+  "child_macro_placements": 19,
+  "before_sha256": "bfa23d1f3970648140f3965ea90a5e66bf21a652a1baa7d6842e063ca845d145",
+  "after_sha256": "5a5bf603105a363e4ee79b0a9c0c5fd989f344945d33cc6fee31bdd798385061",
+  "bound_lef_sha256": "6d45c28519e2a4422a5b9f4268c2d46d37aab1a2aab6d195f8488bf4f389804f"
+}
