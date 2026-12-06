@@ -250,6 +250,64 @@ def keyclash_dry(specs, meta, prior, plan_in, cwd, env, apply_rows, KC, row_id, 
         shutil.rmtree(work, ignore_errors=True)
 
 
+DRY_S = 900        # the dry apply is bounded (OT_ROW_GATE_PREFLIGHT_DRY_S).  M 12-06 leaf RA200: vpreg row 11 s, ft_band --grow row 170 s, whole pre-flight 330 s at host load 293
+
+
+def bounded(fn, seconds, what):
+    """run fn() in a child process group and return its result, or a WARN record when it is not done after `seconds` (the group is killed).
+    Heavy row scripts exist (leaf ft_band --grow: about 3 minutes), so the bound is minutes, not seconds."""
+    import pickle
+    import signal
+    r, w = os.pipe()
+    pid = os.fork()
+    if pid == 0:
+        try:
+            os.setsid()
+            os.close(r)
+            try:
+                res = fn()
+            except BaseException as e:               # noqa: BLE001
+                res = _c(what, "WARN", f"not checked ({type(e).__name__}: {str(e)[:200]}); the gate checks it after APPLY")
+            with os.fdopen(w, "wb") as f:
+                pickle.dump(res, f)
+        finally:
+            os._exit(0)
+    os.close(w)
+    import select
+    buf, t_end = b"", time.time() + seconds
+    with os.fdopen(r, "rb") as f:
+        while True:
+            left = t_end - time.time()
+            if left <= 0:
+                break
+            if select.select([f], [], [], min(left, 5))[0]:
+                chunk = os.read(f.fileno(), 1 << 16)
+                if not chunk:
+                    break
+                buf += chunk
+    done_ = False
+    try:
+        done_ = os.waitpid(pid, os.WNOHANG)[0] == pid
+    except ChildProcessError:
+        done_ = True
+    if not done_:
+        try:
+            os.killpg(pid, signal.SIGKILL)
+        except OSError:
+            pass
+        try:
+            os.waitpid(pid, 0)
+        except ChildProcessError:
+            pass
+    if buf:
+        try:
+            return pickle.loads(buf)
+        except Exception:                            # noqa: BLE001
+            pass
+    return _c(what, "WARN", f"rows not dry-applied within {int(seconds)} s (heavy row scripts): KEYCLASH / COMPOSEDROP are not pre-checked; the gate "
+                            "checks them after APPLY, and its fork is kept on NOT-READY (resume with the same --out)")
+
+
 def run(a, specs, src, rt, env, apply_rows, KC, roots=None, lane="row", tmp_root=None, drop_check=None, plan_in=None, cwd=None):
     """a = the parsed row_gate args.  -> the preflight record"""
     t0 = time.time()
@@ -267,9 +325,11 @@ def run(a, specs, src, rt, env, apply_rows, KC, roots=None, lane="row", tmp_root
         checks.append(imports_resolve([s["path"] for s in specs if s.get("kind") == "script"], rt))
     if all(c["verdict"] != "FAIL" for c in checks):
         penv = dict(env, OT_DIE_PLAN_TOOLS=str(Path(rt) / "tools/die_plan"), PYTHONDONTWRITEBYTECODE="1")
-        got = keyclash_dry(specs, meta, prior, plan_in or str(Path(src) / a.base), cwd, penv if not cwd else dict(env, PYTHONDONTWRITEBYTECODE="1"),
-                           apply_rows, KC, getattr(a, "row_id", None) or lane, getattr(a, "overrides", None), getattr(a, "drop_failed_rows", False),
-                           tmp_root, drop_check)
+        dry_s = float(env.get("OT_ROW_GATE_PREFLIGHT_DRY_S") or DRY_S)
+        got = bounded(lambda: keyclash_dry(specs, meta, prior, plan_in or str(Path(src) / a.base), cwd,
+                                           penv if not cwd else dict(env, PYTHONDONTWRITEBYTECODE="1"), apply_rows, KC,
+                                           getattr(a, "row_id", None) or lane, getattr(a, "overrides", None), getattr(a, "drop_failed_rows", False),
+                                           tmp_root, drop_check), dry_s, "keyclash")
         checks += got if isinstance(got, list) else [got]
     bad = [c for c in checks if c["verdict"] == "FAIL"]
     return {"schema": "row-gate-preflight.v1", "verdict": "FAIL" if bad else "PASS", "checks": checks, "seconds": round(time.time() - t0, 2),

@@ -252,3 +252,15 @@ def test_preflight_of_a_resumed_gate_applies_the_rows_in_its_kept_fork(tmp_path,
     assert RG.main(argv) == 0
     rec = json.loads((out / "PREFLIGHT.json").read_text())
     assert rec["on_fork"] is True and by(rec)["keyclash"]["verdict"] == "PASS" and by(rec)["composedrop"]["verdict"] == "PASS"
+
+
+def test_a_heavy_row_is_cut_off_and_reported_as_a_warning(tmp_path):
+    rt = full_rt(tmp_path)
+    row = tmp_path / "slow.py"
+    row.write_text("import time\ntime.sleep(60)\n")
+    a, src = gate_args(tmp_path, [f"script:{row}"])
+    import time
+    t0 = time.time()
+    rec = GPF.run(a, [RG.parse_spec(s) for s in a.row], src, rt, dict(os.environ, OT_ROW_GATE_PREFLIGHT_DRY_S="2"), RG.apply_rows, KC)
+    assert time.time() - t0 < 20 and rec["verdict"] == "PASS"
+    assert by(rec)["keyclash"]["verdict"] == "WARN" and "within 2 s" in by(rec)["keyclash"]["detail"]
