@@ -1,0 +1,32 @@
+{
+  "oq": {
+    "clock_input_terminal": "A",
+    "disconnected_clock_buffer_inputs": {
+      "pce_rck_r101_s0": 400,
+      "pce_rck_r57_s0": 51,
+      "pce_rck_r67_s0": 203,
+      "pce_rck_r70_s0": 399,
+      "pce_rck_r93_s0": 333,
+      "pce_rck_r99_s0": 398
+    },
+    "hardware_instance_clock_pins_unclocked": 1784,
+    "physical_trace_sha256": "ed33a3908e222284bbce1204542b220e65df8df1cc4ec8f48950755edba30ae3",
+    "source_host": "intel2",
+    "source_kit": "/srv/opentallas-scratch2/claude/SERDES-REP/kit_oq/gen/serdes__t1__clb45db5be/",
+    "stage": "5_1_grt",
+    "unconstrained_endpoints": 2112
+  },
+  "oqrf": {
+    "clock_input_terminal": "A",
+    "disconnected_clock_buffer_inputs": {
+      "pce_rck_r69_s0": 399,
+      "pce_rck_r70_s0": 398
+    },
+    "hardware_instance_clock_pins_unclocked": 797,
+    "physical_trace_sha256": "bd8b9c60eac79bc8e14bbaf1619750e643e2007e7f2173cc330f4c98cfb63a61",
+    "source_host": "intel2",
+    "source_kit": "/srv/opentallas-scratch2/claude/SERDES-REP/kit_oqrf/gen/serdes__t1__clb45db5be/",
+    "stage": "5_1_grt",
+    "unconstrained_endpoints": 1063
+  }
+}

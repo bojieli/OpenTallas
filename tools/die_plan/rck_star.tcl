@@ -47,9 +47,10 @@ if {[$rks_blk findInst pce_rck_r0_drv] eq "NULL"} {
   set rks_m [[ord::get_db] findMaster $::rks_cell]
   if {$rks_m eq "NULL"} { error "OT_RCK_STAR: no master $::rks_cell" }
   set rks_mw [$rks_m getWidth]
-  proc rks_place {inst x y} {
+  array unset rks_sink_sites
+  proc rks_place {inst src x y} {
     # the row band at or below y that spans the cell at x (rck_star.py only emits points inside a row), x on the site grid
-    global rks_rows rks_ys rks_u rks_mw
+    global rks_rows rks_ys rks_u rks_mw rks_sink_sites
     set X [expr {round($x * $rks_u)}]; set Y [expr {round($y * $rks_u)}]
     set i [lsearch -integer -sorted -bisect $rks_ys $Y]
     foreach j [list $i [expr {$i + 1}] [expr {$i - 1}] [expr {$i + 2}] [expr {$i - 2}]] {
@@ -58,10 +59,22 @@ if {[$rks_blk findInst pce_rck_r0_drv] eq "NULL"} {
       foreach r $rks_rows($yy) {
         lassign $r x0 x1 orient sw
         if {$X < $x0 || $X + $rks_mw > $x1} continue
-        $inst setOrient $orient
-        $inst setLocation [expr {$x0 + round(($X - $x0) / double($sw)) * $sw}] $yy
-        $inst setPlacementStatus PLACED
-        return
+        # CTS drops a coincident sink from a branch when s0 buffers share a
+        # pin location. Reserve the snapped site on this input net before CTS.
+        set site [expr {$x0 + round(($X - $x0) / double($sw)) * $sw}]
+        set dx 0
+        while {$site + $dx + $rks_mw <= $x1 || $site - $dx >= $x0} {
+          foreach sx [list [expr {$site + $dx}] [expr {$site - $dx}]] {
+            if {$sx < $x0 || $sx + $rks_mw > $x1} continue
+            if {[info exists rks_sink_sites($src,$sx,$yy)]} continue
+            set rks_sink_sites($src,$sx,$yy) 1
+            $inst setOrient $orient
+            $inst setLocation $sx $yy
+            $inst setPlacementStatus PLACED
+            return
+          }
+          incr dx $sw
+        }
       }
     }
     error "OT_RCK_STAR: no row at ($x, $y) for [$inst getName]"
@@ -71,7 +84,7 @@ if {[$rks_blk findInst pce_rck_r0_drv] eq "NULL"} {
     global rks_blk rks_m
     set i [odb::dbInst_create $rks_blk $rks_m $name]
     if {$i eq "NULL"} { error "OT_RCK_STAR: cannot create $name" }
-    rks_place $i $x $y
+    rks_place $i $src $x $y
     set in ""; set out ""
     foreach it [$i getITerms] {
       set mt [$it getMTerm]

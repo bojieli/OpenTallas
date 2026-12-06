@@ -1,0 +1,62 @@
+{
+ "filled": {
+  "ot_s81_kp4_dchn": "/core0/core_ot_s81_kp4_dchn.gds"
+ },
+ "hard_core_insts": [
+  {
+   "inst": "",
+   "master": "ot_s81_kp4_dchn",
+   "bbox": [
+    1300.32,
+    684.768,
+    1576.8,
+    823.008
+   ]
+  }
+ ],
+ "empty_allowed": [
+  {
+   "inst": "",
+   "master": "ot_sram_1r1w2c_64x546_m1",
+   "bbox": [
+    1.0,
+    1.0,
+    -1.0,
+    -1.0
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_s81_pma_txm",
+   "bbox": [
+    1.0,
+    1.0,
+    -1.0,
+    -1.0
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_s81_pma_rxm",
+   "bbox": [
+    1.0,
+    1.0,
+    -1.0,
+    -1.0
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_sram_1r1w_32x546_m1",
+   "bbox": [
+    1.0,
+    1.0,
+    -1.0,
+    -1.0
+   ]
+  }
+ ],
+ "missing": [],
+ "nested_empty": {},
+ "dbu": 0.00025
+}
