@@ -72,6 +72,7 @@ import kv_pair_regen as PR  # noqa: E402
 import latency_policy as LP  # noqa: E402
 import row_keyclash as KC  # noqa: E402
 import compose_drop_guard as CDG  # noqa: E402
+import gate_preflight as GPF  # noqa: E402
 
 SCHEMA = "row-ready.v1"
 MISSING = object()
@@ -422,6 +423,58 @@ def ot_delete(path, log):
         return subprocess.run([_tool(OT_DELETE), str(path)], stdout=lf, stderr=subprocess.STDOUT).returncode
 
 
+FORK_STATE = "GATE-FORK.json"
+
+
+def fork_key(src, manifest, base_sha, asbuilt_sha, row_shas):
+    """identity of a fork WITH its rows applied: the same source tree content, base plan, as-built and rows -> (key, data key without the rows)"""
+    data = hashlib.sha256(json.dumps([os.path.realpath(src), manifest, base_sha, asbuilt_sha]).encode()).hexdigest()[:16]
+    return hashlib.sha256(json.dumps([data, list(row_shas)]).encode()).hexdigest()[:16], data
+
+
+def fork_reuse(out, key, data_key, reuse_rows_changed=False):
+    """FLOW-RESUME 12-06 (COORD: "a gate that fails after rows applied resumes at the failed step, re-using the applied fork, instead of re-forking"):
+    may the fork left in OUT/tree by an earlier run of this gate be used again?  -> (use, why).  Same key = the same rows on the same data: every
+    step re-derives its files from them.  Same data with other rows only on --reuse-fork.  No state file = a fork from before this rule (used, as
+    before, and named unverified)."""
+    try:
+        st = json.loads((Path(out) / FORK_STATE).read_text())
+    except (OSError, ValueError):
+        return True, "unverified (no " + FORK_STATE + ": fork from an earlier runtime)"
+    if st.get("key") == key:
+        return True, f"same source, base, as-built and rows (key {key}); last run stopped at {st.get('failed_step') or st.get('step') or '?'}"
+    if st.get("data_key") == data_key and reuse_rows_changed:
+        return True, f"same source, base and as-built; rows changed and --reuse-fork given (data key {data_key})"
+    return False, ("rows changed since the fork was used (pass --reuse-fork to keep it)" if st.get("data_key") == data_key
+                   else "source tree, base plan or as-built changed")
+
+
+def fork_state_write(out, key, data_key, step, failed_step=None, why=None):
+    try:
+        (Path(out) / FORK_STATE).write_text(json.dumps(dict(key=key, data_key=data_key, step=step, failed_step=failed_step, why=why, t=utc()), indent=1) + "\n")
+    except OSError:
+        pass
+
+
+def adopt_fork(resume_dir, out, key, data_key, reuse_rows_changed, log=print):
+    """--resume-fork DIR: move the kept fork of an earlier gate dir into this one (a rename on the same file system; nothing is copied)"""
+    rd, out = Path(resume_dir).resolve(), Path(out)
+    if (out / "tree").exists() or not (rd / "tree").is_dir():
+        return False
+    use, why = fork_reuse(rd, key, data_key, reuse_rows_changed)
+    if not use or why.startswith("unverified"):
+        log(f"row_gate: --resume-fork {rd}: fork not adopted: {why}")
+        return False
+    try:
+        os.rename(rd / "tree", out / "tree")
+        shutil.copyfile(rd / FORK_STATE, out / FORK_STATE)
+    except OSError as e:
+        log(f"row_gate: --resume-fork {rd}: fork not adopted: {e}")
+        return False
+    log(f"row_gate: RESUME fork adopted from {rd} ({why})")
+    return True
+
+
 def rt_dir(rt=None):
     for c in ([rt] if rt else []) + [os.environ.get("OT_RT_CURRENT"), f"{SCRATCH}/rt/current", str(HERE.parents[1])]:
         if c and (Path(c) / "tools" / "die_plan").is_dir():
@@ -638,6 +691,14 @@ def gate(a):
         if not os.path.isfile(s["path"]):
             done("NOT", f"row missing: {s['path']}")
             return finish()
+    # FLOW-RESUME 12-06: an option file this process cannot see (inside the gate container: an undeclared input) stops the gate HERE, before the fork
+    for k in ("row_meta", "tap_manifest", "native_reset_receipt", "die_ctree"):
+        v = getattr(a, k, None)
+        if v and not os.path.exists(str(v)):
+            done("NOT", f"PREFLIGHT input not visible to the gate (--{k.replace('_', '-')} {v}): no fork made; inside the gate container only the "
+                        "source, the rt snapshot, the gate dir and declared inputs exist")
+            return finish()
+    fkey, fdata = fork_key(src, R["src_tree"].get("manifest"), R["base"]["sha256"], R["asbuilt"]["sha256"], [sha(s["path"]) for s in specs])
     r8_pin = {}
     if not a.no_r8:                                       # P-ROLL-R8-PIN-DROP: every path that re-derives R8 (ordinary fork, scoped or whole --cow)
         try:
@@ -669,6 +730,20 @@ def gate(a):
         except (OSError, ValueError) as e:
             done("NOT", str(e))
             return finish()
+    cow_mode = getattr(a, "cow", False)
+    if not cow_mode and getattr(a, "resume_fork", None):
+        adopt_fork(a.resume_fork, out, fkey, fdata, getattr(a, "reuse_fork", False))
+    if not cow_mode and tree.is_dir():
+        use, fwhy = fork_reuse(out, fkey, fdata, getattr(a, "reuse_fork", False))
+        if use:
+            R["fork_reused"] = fwhy
+            print(f"row_gate: RESUME fork reused, no new fork: {fwhy}", flush=True)
+        else:
+            print(f"row_gate: kept fork not reusable ({fwhy}): deleting it, forking again", flush=True)
+            ot_delete(tree, log)
+            if tree.exists():
+                done("NOT", f"stale fork {tree} could not be deleted ({fwhy})")
+                return finish()
     if not tree.is_dir():
         with open(log, "a") as lf:
             rc = subprocess.run([sys.executable, "-I", str(Path(rt) / "tools/fleet/ot-tree-fork"), str(src), str(tree), "--jobs", "32"],
@@ -681,6 +756,16 @@ def gate(a):
         return finish()
     LB = base_launch(src, rt, log)
     sec["fork"] = round(time.time() - t0, 1)
+    if not cow_mode:
+        fork_state_write(out, fkey, fdata, "fork")
+        _finish0 = finish
+
+        def finish():                                    # every later stop records the step it stopped at beside the fork it leaves
+            if verdict != "READY":
+                fork_state_write(out, fkey, fdata, "fork", failed_step=next((k for k in ("lat", "bind", "pre", "g0", "normalize", "apply") if k in sec), "apply"),
+                                 why="; ".join(why)[:400])
+                R["fork_kept_for_resume"] = str(tree)
+            return _finish0()
 
     # 2 APPLY
     t0 = time.time()
@@ -1067,8 +1152,11 @@ def gate(a):
     shutil.copy2(plan, out / "plan.json")
     R["plan"]["copy"] = str(out / "plan.json")
     copies = [out / "plan.json"]
-    R["tree_deleted"] = not a.keep_tree
-    if not a.keep_tree and not getattr(a, "cow", False) and (out / "bind").is_dir():
+    # FLOW-RESUME 12-06: a NOT-READY gate keeps its fork (rows applied): the next run with this --out, or --resume-fork OUT, starts at APPLY on it
+    # instead of forking again.  OT_ROW_GATE_KEEP_FAILED=0 restores the delete.  A READY gate deletes it as before.
+    keep_tree = a.keep_tree or (verdict != "READY" and not getattr(a, "cow", False) and os.environ.get("OT_ROW_GATE_KEEP_FAILED", "1") != "0")
+    R["tree_deleted"] = not keep_tree
+    if not keep_tree and not getattr(a, "cow", False) and (out / "bind").is_dir():
         # the fork / launch tree are deleted below: re-point the bind output's recorded paths so a bound PRE can still run (P-RUNTIME-MANIFEST)
         gone = [str(L)] + ([] if a.keep_fork else [str(tree)])
         R["bind_paths"] = relocate_bind_paths(out / "bind", gone, src, out / "bind_inputs")
@@ -1078,9 +1166,11 @@ def gate(a):
     R["plan"]["inputs_carried"] = carry_plan_inputs(plan, copies)
     rc = finish()                                         # ROW-READY first: the 50 GB fork delete is not on the reader's path
     add_report(fa, out, R.get("ledger_file"))             # the report-only run still reads the launch tree: wait here, after the verdict
-    if not a.keep_tree and not getattr(a, "cow", False):
+    if not keep_tree and not getattr(a, "cow", False):
         for p in (L, tree) if not a.keep_fork else (L,):
             ot_delete(p, log)
+    elif keep_tree and not a.keep_tree:
+        print(f"row_gate: NOT-READY: fork kept for resume ({tree}); run again with the same --out or --resume-fork {out}", flush=True)
     return rc
 
 
@@ -1224,6 +1314,9 @@ def _input_root(v):
     return str(d) if len(d.parts) >= 6 else str(q)
 
 
+OPTION_PATHS = ("row_meta", "prior_writes", "tap_manifest", "native_reset_receipt", "die_ctree", "resume_fork")
+
+
 def gate_inputs(a, environ=None):
     env = os.environ if environ is None else environ
     vals = []
@@ -1235,6 +1328,9 @@ def gate_inputs(a, environ=None):
         vals += [r.get("path"), r.get("base")] + re.findall(r"(?<![\w.-])/[\w.@+=/-]+", r.get("args") or "")
     vals += [str(kv).partition("=")[2] for kv in a.env or []]
     vals += [env.get(k) for k in ("OT_ROW_GATE_KW_JSON", "OT_BIND_YOSYS", "OT_TAPLOAD_MANIFEST")]
+    # FLOW-RESUME 12-06 (leaf gates: the row-meta file was not visible inside the gate container): every path an OPTION names is declared too
+    vals += [str(getattr(a, k)) for k in OPTION_PATHS if getattr(a, k, None)]
+    vals.append((getattr(a, "g0_baseline", None) or "").rpartition(":")[0] or None)
     out = []
     for v in vals:
         d = _input_root(v) if v else None
@@ -1324,6 +1420,55 @@ def gendry_pre_cmd(L, prel, base, asbuilt, bind_dir, out_json, base_tree=None):
     return cmd
 
 
+def localise_option_files(a, argv):
+    """the row-meta / prior-writes files are copied into the gate dir (OUT/inputs), which every gate container sees, and argv is re-pointed at the copies"""
+    out = Path(a.out).resolve()
+    for k in ("row_meta", "prior_writes"):
+        v = getattr(a, k, None)
+        if not v or not os.path.isfile(v) or os.path.realpath(v).startswith(str(out) + os.sep):
+            continue
+        dst = out / "inputs" / (k + ".json")
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(v, dst)
+        flag = "--" + k.replace("_", "-")
+        argv = [str(dst) if (i and argv[i - 1] == flag) else (f"{flag}={dst}" if x.startswith(flag + "=") else x) for i, x in enumerate(argv)]
+        setattr(a, k, str(dst))
+    return argv
+
+
+def preflight_stage(a, argv, environ=None):
+    """FLOW-RESUME 12-06: the gate pre-flight, once per gate, in the first process (before ot-run admission, the overlay and the fork).
+    -> (argv, rc): rc None = go on; 2 = pre-flight FAIL (OUT/PREFLIGHT.json, one line per failed check); 0 after --preflight-only PASS.
+    OT_ROW_GATE_PREFLIGHT=0 turns it off; a process that already runs inside the gate (ot-run job, cached action, overlay) does not repeat it."""
+    env = os.environ if environ is None else environ
+    only = getattr(a, "preflight_only", False)
+    if not only and (env.get("OT_ROW_GATE_PREFLIGHT", "1") == "0" or env.get(GATE_CACHED_ENV) or env.get("OT_ROW_GATE_PREFLIGHT_DONE")
+                     or COW.mounted(Path(a.out).resolve())):
+        return argv, None
+    out = Path(a.out).resolve()
+    out.mkdir(parents=True, exist_ok=True)
+    argv = localise_option_files(a, argv)
+    try:
+        specs = [parse_spec(s) for s in a.row]
+        rt = rt_dir(a.rt)
+    except (ValueError, SystemExit) as e:
+        print(f"ROW-GATE PREFLIGHT FAIL usage: {e}", flush=True)
+        return argv, 2
+    src = Path(a.src).resolve()
+    roots = [str(src), rt, str(out)] + gate_inputs(a, env) if a.cow else None
+    lane = a.lane or env.get("OT_LANE") or "row"
+    rec = GPF.run(a, specs, src, rt, dict(env, OT_LANE=lane), apply_rows, KC, roots=roots, lane=lane, tmp_root=str(out))
+    (out / "PREFLIGHT.json").write_text(json.dumps(rec, indent=1) + "\n")
+    for c in rec["checks"]:
+        if c["verdict"] != "PASS":
+            print(f"ROW-GATE PREFLIGHT {c['verdict']} {c['check']}: {c['detail']}", flush=True)
+    print(f"ROW-GATE PREFLIGHT {rec['verdict']} lane={lane} die={a.die} checks={len(rec['checks'])} seconds={rec['seconds']} -> {out / 'PREFLIGHT.json'}", flush=True)
+    if rec["verdict"] != "PASS":
+        return argv, 2
+    os.environ["OT_ROW_GATE_PREFLIGHT_DONE"] = "1"       # the re-exec under ot-run / the cached action inherit it
+    return argv, (0 if only else None)
+
+
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -1365,6 +1510,11 @@ def main(argv=None):
     g.add_argument("--r8-pin-pre", type=Path, help="source-relative pre-derive R8 table (required when the source R8 table is a deliberate pin)")
     g.add_argument("--r8-pin-pre-sha256", help="expected SHA-256 of the sealed pre-derive R8 table")
     g.add_argument("--r8-pin-extra", type=int, help="deliberate R8 pin extra cycles from the sealed main R8 table")
+    g.add_argument("--resume-fork", metavar="GATE_DIR", help="FLOW-RESUME: adopt the fork an earlier NOT-READY gate left in GATE_DIR/tree (same source, base, "
+                   "as-built and rows; a rename, nothing copied) instead of forking again")
+    g.add_argument("--reuse-fork", action="store_true", help="FLOW-RESUME: reuse a kept fork although the ROWS changed (source, base and as-built must match)")
+    g.add_argument("--preflight-only", action="store_true", help="FLOW-RESUME: run the seconds-long gate pre-flight (rt full, inputs visible, row meta, "
+                   "imports, KEYCLASH dry run), print it, exit 0 PASS / 2 FAIL; nothing is forked")
     g.add_argument("--keep-tree", action="store_true", help="keep the fork and the launch tree")
     g.add_argument("--keep-fork", action="store_true", help="keep the fork (the rolling compose publishes it), delete the launch tree")
     g.add_argument("--drop-failed-rows", action="store_true", help="a row that fails to apply is dropped (recorded), the rest go on")
@@ -1391,6 +1541,9 @@ def main(argv=None):
             g.error("--r8-pin-pre-sha256 requires a full lowercase SHA-256")
     if a.cow and (a.keep_tree or a.keep_fork):
         g.error("--cow cannot retain a materialized tree or fork")
+    argv, pf_rc = preflight_stage(a, argv)
+    if pf_rc is not None:
+        return pf_rc
     if cow_whole and (a.ledger or a.no_r8 or a.skip_normalize or a.drop_failed_rows):
         g.error("whole --cow requires the complete source gate and cannot stage a publication ledger")
     if not a.local and not under_ot_run():

@@ -11374,6 +11374,9 @@ K=$(cd "$1" && pwd); GOAL=${2:-route}; MEM=${3:-16}; CPUS=${4:-8}
 # the newest valid step (complete, passed, inputs not newer); OT_RESUME=0 opts out; any doubt = the full flow as before.  Refusal-free; no physical step  # KWRS-BEGIN
 # FLEET-OPS 11-25 (F-06): a kit whose physical/ holds a symlink into another lane's scratch tree is reported (1 h), then refused; OT_SEAL_GATE=0 disables
 if [ -f "$K/seal_gate.py" ]; then python3 -I "$K/seal_gate.py" "$K" run_kit >&2; [ $? = 4 ] && { echo "run_kit: SEAL-GATE refused (symlink into another scratch tree)" >&2; exit 4; }; fi
+# FLOW-RESUME 12-06 (COL-TILES ET01..ET04: rc 6 after CTS, the kit copy had no signoff_profile.py): the sign-off bundle is whole before the first physical step; a missing member is copied
+# from the run's rt snapshot, else the run stops here (exit 15, KIT_TOOLS_MISSING) instead of hours later; OT_TOOLCHECK=0 opts out
+if [ "${OT_TOOLCHECK:-1}" != 0 ] && [ -f "$K/kit_resume.py" ] && grep -q '"toolcheck"' "$K/kit_resume.py"; then python3 -I "$K/kit_resume.py" toolcheck "$K" >&2 || { [ $? = 15 ] && { echo "FAIL_PREFLOOR KIT_TOOLS_MISSING (sign-off bundle incomplete; see the line above)" | tee -a "$K/FAIL_PREFLOOR"; exit 15; }; }; fi
 if [ "${OT_RESUME:-1}" != 0 ] && [ ! -f "$K/.no_auto_resume" ] && [ -f "$K/kit_resume.py" ] && [ "$GOAL" != synth ] && ls "$K"/run/results/asap7/*/base/1_synth.odb >/dev/null 2>&1; then
   python3 -I "$K/kit_resume.py" auto "$K" "$GOAL" >&2 || true
 fi

@@ -433,11 +433,73 @@ def prepare_reviewed_place(kit, runner, goal, review):
 KIT_PLAN_FILE = "kit_plan.json"      # the plan this kit was generated from (kit_wave copies it at gen; kit_resume never counts it as an input)
 
 
+def kit_toolcheck(kit, run=subprocess.call):
+    """FLOW-RESUME 12-06: the kit's own (refreshed) kit_resume.py toolcheck: a sign-off bundle member signoff.py imports at module level and the kit
+    lacks is copied from the run's rt snapshot, for EVERY goal (the post-CTS gate imports signoff.py under cts / grt too).  -> 0, or 15 when one is
+    missing and cannot be found (KIT_TOOLS_MISSING printed); a kit_resume.py without the command = 0"""
+    tool = Path(kit) / "kit_resume.py"
+    try:
+        if not tool.is_file() or '"toolcheck"' not in tool.read_text(errors="replace"):
+            return 0
+    except OSError:
+        return 0
+    return 15 if run([sys.executable, "-I", str(tool), "toolcheck", str(kit)]) == 15 else 0
+
+
+def route_reuse_stale(kit, run=subprocess.run):
+    """FLOW-RESUME 12-06: after a runner that reused the detail route (resume.json route_reuse): '' or why the reused route is stale (routed again is
+    fine and reported as such by the tool; a CTS / GRT database rewritten UNDER the reused route is not).  K/.resume_from = route is written so the
+    next resume routes from the new GRT database"""
+    kit = Path(kit)
+    tool = kit / "kit_resume.py"
+    if not load(kit / "resume.json").get("route_reuse") or not tool.is_file():
+        return ""
+    try:
+        r = run([sys.executable, "-I", str(tool), "route-verify", str(kit)], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=600)
+    except (OSError, subprocess.SubprocessError):
+        return ""
+    if r.returncode != 4:
+        return ""
+    try:
+        bad = json.loads(r.stdout.split("KW_ROUTE_REUSE_VERIFY ", 1)[1].splitlines()[0]).get("bad") or []
+    except (IndexError, ValueError):
+        bad = ["route-verify exit 4"]
+    upstream = [b for b in bad if "rewritten under the reused route" in b]
+    if not upstream:
+        return ""                                      # the route itself was redone in this run: a fresh route, nothing stale
+    try:
+        (kit / ".resume_from").write_text("route\n")
+    except OSError:
+        pass
+    return "; ".join(upstream)
+
+
+def signoff_only_command(kit, out):
+    """the runner's own sign-off call (run_kit.sh tail) on the kit's existing final database: same image, corners and flow tag"""
+    kit = Path(kit)
+    image, tag = "openroad/orfs:asap7lock", ""
+    for name in ("orfs_image", "flow_tag"):
+        try:
+            line = (kit / name).read_text().splitlines()[0].strip()
+        except (OSError, IndexError):
+            line = ""
+        if name == "orfs_image" and line:
+            image = line
+        elif name == "flow_tag":
+            tag = line
+    image = os.environ.get("OT_KIT_ORFS_IMAGE") or image
+    return ([sys.executable, "-I", str(kit / "signoff.py"), "run", "--run-dir", str(kit / "run"), "--kit", str(kit), "--out", str(out),
+             "--image", image, "--corners", "tt,ff"] + (["--flow-tag", tag] if tag else []))
+
+
 def continue_kit(kit, runner, goal, mem, threads, run=subprocess.call, preflight=None, proof_only=False, lec=None,
                  late=True, eco_loop=late_eco, plan_dir=None, refresh=flow_refresh, so_tool=stage_signoff_tool,
-                 preflight_only=False, reviewed_place=None):
+                 preflight_only=False, reviewed_place=None, signoff_only=False, toolcheck=kit_toolcheck, reuse_check=route_reuse_stale):
     kit = Path(kit).resolve()
     started = time.time()
+    if signoff_only and goal in ("cts", "grt"):
+        print(f"SIGNOFF-ONLY refused: goal {goal} is a diagnostic, it has no sign-off", flush=True)
+        return 3
     prior = {str(p): (p.stat().st_mtime_ns, p.stat().st_size)
              for p in kit.glob("signoff*/signoff.json")}
     preflight = Path(preflight) if preflight else kit / "kit_preflight.py"
@@ -497,6 +559,9 @@ def continue_kit(kit, runner, goal, mem, threads, run=subprocess.call, preflight
             runner = alt
     if not proof_only and so_tool and goal not in ("cts", "grt"):
         so_tool(kit)
+    if not proof_only and toolcheck and toolcheck(kit, run) == 15:
+        print("KIT_TOOLS_MISSING: autopilot stopped before physical runner (every stage database is kept)", flush=True)
+        return 15
     command = ["bash", runner, str(kit), goal, str(mem), str(threads)]
     if not proof_only and reviewed_place is not None:
         try:
@@ -505,11 +570,18 @@ def continue_kit(kit, runner, goal, mem, threads, run=subprocess.call, preflight
             print(f"REVIEWED PLACE REFUSED: {exc}; physical runner not started", flush=True)
             return 3
         command = ["env", "OT_RESUME=0"] + command
-    rc = 0 if proof_only else run(command)
+    if signoff_only:
+        # FLOW-RESUME 12-06 (OWNER: "resumed from the failure point, rather than doing again from scratch"): the route and finish of this kit are done
+        # and the earlier sign-off step ended on a tool / infra cause.  No runner, no route: a NEW sign-off record on the existing final database
+        # (the same call as the runner's tail), then the gates and the routed LEC as always.  Earlier records stay where they are.
+        print(f"SIGNOFF-ONLY {kit}: physical runner not started; sign-off re-run on the existing routed database", flush=True)
+    rc = 0 if (proof_only or signoff_only) else run(command)
     if goal in ("cts", "grt"):
         return rc
     receipt = {"started": started, "runner_exit": rc, "goal": goal,
                "verdict": "INCOMPLETE", "proof_only": proof_only, "mem_gb": mem}
+    if signoff_only:
+        receipt["signoff_only"] = True
     out = kit / ("autopilot_chain_" + str(time.time_ns()) + ".json")
 
     def done(code, verdict, reason):
@@ -523,6 +595,13 @@ def continue_kit(kit, runner, goal, mem, threads, run=subprocess.call, preflight
 
     records = [p for p in kit.glob("signoff*/signoff.json")
                if proof_only or prior.get(str(p)) != (p.stat().st_mtime_ns, p.stat().st_size)]
+    if signoff_only:
+        records = []                                     # always a fresh record: the earlier one is the tool failure being resumed
+    stale = "" if (proof_only or signoff_only or not reuse_check) else reuse_check(kit)
+    if stale:
+        receipt["route_reuse_stale"] = stale
+        return done(1, "ROUTE_REUSE_STALE", "the reused detail route sits on a database this run rewrote (" + stale + "); "
+                    "K/.resume_from = route is set: the next resume routes again from the new GRT database")
     # KW-ECO-1 (OWNER 11-01 20:0x): a routed sign-off that fails only TIMING / DRV / small DRC is repaired on its own
     # routed DB (one ECO iteration on a real near miss, OWNER 11-07; eco_loop.py) BEFORE it is reported as a failure; sign-off + routed LEC unchanged.
     if records and not proof_only and rc in (0, 1) and late_eco_enabled(kit, late):
@@ -556,8 +635,10 @@ def continue_kit(kit, runner, goal, mem, threads, run=subprocess.call, preflight
         if len(bases) != 1 or not (kit / "signoff.py").is_file():
             return done(3, "SIGNOFF_MISSING", "no unique final ODB/SPEF and staged signoff tool")
         so = kit / ("signoff_autopilot_" + str(time.time_ns()))
-        code = run([sys.executable, str(kit / "signoff.py"), "run", "--base", str(bases[0]),
-                    "--kit", str(kit), "--out", str(so)])
+        code = run(signoff_only_command(kit, so) if signoff_only else
+                   [sys.executable, str(kit / "signoff.py"), "run", "--base", str(bases[0]), "--kit", str(kit), "--out", str(so)])
+        if signoff_only:
+            receipt["signoff_exit"] = code
         records = [so / "signoff.json"]
         if code and not records[0].is_file():
             return done(code, "SIGNOFF_MISSING", "signoff tool failed without a record")
@@ -610,6 +691,8 @@ def continue_kit(kit, runner, goal, mem, threads, run=subprocess.call, preflight
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--proof-only", action="store_true", help="resume proof of an existing signed route, never reroute")
+    ap.add_argument("--signoff-only", action="store_true",
+                    help="FLOW-RESUME: re-run the sign-off (then gates + routed LEC) on the kit's existing final database; no runner, never reroute")
     ap.add_argument("--preflight", help="separately staged shared tool, including its source helpers")
     ap.add_argument("--lec", help="separately staged current main lec.py (routed proof); default KIT/lec.py")
     ap.add_argument("--no-late-eco", action="store_true", help="KW-ECO-1 opt-out: no late-stage ECO loop on a NOT SIGNED route")
@@ -624,7 +707,8 @@ def main():
     ap.add_argument("threads", type=int)
     a = ap.parse_args()
     return continue_kit(a.kit, a.runner, a.goal, a.mem, a.threads, preflight=a.preflight, proof_only=a.proof_only, lec=a.lec,
-                        late=not a.no_late_eco, plan_dir=a.plan_dir, preflight_only=a.preflight_only, reviewed_place=a.reviewed_place)
+                        late=not a.no_late_eco, plan_dir=a.plan_dir, preflight_only=a.preflight_only, reviewed_place=a.reviewed_place,
+                        signoff_only=a.signoff_only)
 
 
 if __name__ == "__main__":

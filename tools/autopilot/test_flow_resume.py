@@ -1,0 +1,138 @@
+"""flow_resume: the decision and the kit preparation for a resume from the last good stage"""
+import json
+import os
+import shutil
+import sys
+import tempfile
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import flow_resume as FR  # noqa: E402
+import kit_resume as KR  # noqa: E402
+from test_kit_resume import BASE, LOGS, make_kit  # noqa: E402
+from test_kit_resume_route_reuse import routed_kit  # noqa: E402
+
+
+def final_kit(d, name="f"):
+    K = routed_kit(d, name)
+    t = (K / BASE / "5_2_route.odb").stat().st_mtime + 100
+    for n in ("6_final.odb", "6_final.spef"):
+        (K / BASE / n).write_text("final\n")
+        os.utime(K / BASE / n, (t, t))
+    return K
+
+
+def test_state_names_the_last_good_stage_and_the_next_one():
+    d = tempfile.mkdtemp()
+    try:
+        _, K = make_kit(d, "cts", upto="cts")
+        s = FR.kit_state(str(K))
+        assert (s["built"], s["last_good"], s["next"], s["routed"], s["final"]) == ("cts", "cts", "grt", False, False)
+        s = FR.kit_state(str(routed_kit(d, "r")))
+        assert (s["last_good"], s["next"], s["routed"]) == ("route", "finish", True)
+        K = final_kit(d)
+        s = FR.kit_state(str(K))
+        assert (s["last_good"], s["next"], s["final"]) == ("finish", "signoff", True)
+        (K / "signoff").mkdir()
+        (K / "signoff" / "signoff.json").write_text(json.dumps({"verdict": "SIGNED"}))
+        assert FR.kit_state(str(K))["next"] == ""
+        assert FR.kit_state(str(Path(d) / "nokit"))["exists"] is False
+    finally:
+        shutil.rmtree(d)
+
+
+def test_tool_failure_after_cts_resumes_from_grt_and_design_failure_does_not():
+    d = tempfile.mkdtemp()
+    try:
+        _, K = make_kit(d, "a", upto="cts")
+        (K / "FAIL_POSTCTS").write_text("FAIL_POSTCTS: signoff.py ModuleNotFoundError: No module named 'signoff_profile'\n")
+        p = FR.plan(str(K), "route", "", 6)
+        assert (p["action"], p["from"], p["mode"], p["cls"], p["reuse"]) == ("resume", "grt", "runner", "missing-module", ["synth", "floorplan", "place", "cts"])
+        _, K2 = make_kit(d, "b", upto="cts")
+        (K2 / "FAIL_POSTCTS").write_text("FAIL_POSTCTS FF structural hold gate: OT_HOLD_GATE FAIL worst -231\n")
+        p = FR.plan(str(K2), "route", "", 4)
+        assert p["action"] == "none" and p["origin"] == "design"
+        # a person's order overrides the refusal (the design was fixed by a knob): --resume-from
+        p = FR.plan(str(K2), "route", "", 4, start="cts", auto=False)
+        assert (p["action"], p["from"], p["reuse"]) == ("resume", "cts", ["synth", "floorplan", "place"])
+        assert FR.plan(str(K2), "route", "nothing recognisable", 1)["action"] == "none"       # unknown cause: no automatic resume
+    finally:
+        shutil.rmtree(d)
+
+
+def test_routed_kit_never_routes_again_and_final_kit_resumes_at_signoff():
+    d = tempfile.mkdtemp()
+    try:
+        K = routed_kit(d)
+        p = FR.plan(str(K), "route", "make: *** [do-finish] Error 247", 2, mem=48)
+        assert (p["action"], p["from"], p["mode"], p["cls"]) == ("resume", "finish", "runner", "mem-kill") and "route" in p["reuse"] and p["mem_gb"] == 72
+        K = final_kit(d)
+        p = FR.plan(str(K), "route", "signoff: NOT SIGNED: drc: no router receipt (5_2_route.json missing)", 1)
+        assert (p["action"], p["from"], p["mode"], p["cls"]) == ("resume", "signoff", "signoff-only", "receipt-missing")
+        cmd = FR.command(str(K), p, mem=48, threads=8)
+        assert "--signoff-only" in cmd and cmd[-3:] == ["route", "48", "8"] and cmd[2].endswith("signoff_chain.py")
+        assert FR.plan(str(K), "grt", "rc=137", 137)["action"] == "none"                       # goal grt is already reached
+    finally:
+        shutil.rmtree(d)
+
+
+def test_prepare_heals_archives_marks_writes_the_ledger_and_is_bounded(monkeypatch):
+    d = tempfile.mkdtemp()
+    try:
+        rt = Path(d) / "rt"
+        (rt / "current/tools/die_plan").mkdir(parents=True)
+        (rt / "current/tools/die_plan/signoff_profile.py").write_text("X = 1\n")
+        monkeypatch.setenv("OT_RT_ROOT", str(rt))
+        _, K = make_kit(d, "a", upto="cts")
+        (K / "signoff.py").write_text('import signoff_profile\nSIGNOFF_BUNDLE = ("signoff.py", "signoff_profile.py")\n')
+        (K / "FAIL_POSTCTS").write_text("FAIL_POSTCTS: signoff.py ModuleNotFoundError: No module named 'signoff_profile'\n")
+        before = {p.name: p.stat().st_mtime for p in (K / BASE).iterdir()}
+        rc, r = FR.prepare(str(K), "route", "", 6)
+        assert rc == 0 and r["record"]["healed"] == ["signoff_profile.py"] and r["record"]["marks_archived"] == ["FAIL_POSTCTS"]
+        assert (K / "signoff_profile.py").is_file() and not (K / "FAIL_POSTCTS").exists()
+        assert len(list((K / "fail_prev").glob("*/FAIL_POSTCTS"))) == 1                       # kept, not deleted
+        assert before == {p.name: p.stat().st_mtime for p in (K / BASE).iterdir()}            # no stage database touched
+        assert FR.command(str(K), r)[:2] == ["bash", str(K.parent / "run_kit.sh")]
+        # the kit's own in-place restart then starts at grt: the ledger and the archive are not kit inputs
+        rec = KR.auto_write(str(K), "route")
+        assert rec["start"] == "grt"
+        # the same cause comes back: one more automatic resume, then none
+        for i in range(3):
+            (K / "FAIL_POSTCTS").write_text("FAIL_POSTCTS: signoff.py ModuleNotFoundError: No module named 'x'\n")
+            rc, r = FR.prepare(str(K), "route", "", 6, now=1.8e9 + i * 10)
+        assert rc == 3 and "budget spent" in r["why"]
+        led = FR.ledger(str(K))
+        assert [x["action"] for x in led] == ["resume", "resume", "none", "none"] and all(x["cls"] == "missing-module" for x in led)
+        # a person's order is not bounded by the automatic budget
+        rc, r = FR.prepare(str(K), "route", "", 6, start="cts", auto=False, why="LANE X")
+        assert rc == 0 and (K / ".resume_from").read_text() == "cts\n" and FR.ledger(str(K))[-1]["auto"] is False
+        assert KR.auto_write(str(K), "route")["start"] == "cts"
+    finally:
+        shutil.rmtree(d)
+
+
+def test_prepare_stops_when_a_required_tool_cannot_be_found(monkeypatch):
+    d = tempfile.mkdtemp()
+    try:
+        monkeypatch.setenv("OT_RT_ROOT", str(Path(d) / "nort"))
+        _, K = make_kit(d, "a", upto="cts")
+        (K / "signoff.py").write_text('import signoff_profile\nSIGNOFF_BUNDLE = ("signoff.py", "signoff_profile.py")\n')
+        rc, r = FR.prepare(str(K), "route", "ModuleNotFoundError: No module named 'signoff_profile'", 6)
+        assert rc == 15 and "KIT_TOOLS_MISSING signoff_profile.py" in r["record"]["why"]
+    finally:
+        shutil.rmtree(d)
+
+
+def test_cli(capsys):
+    d = tempfile.mkdtemp()
+    try:
+        K = final_kit(d)
+        assert FR.main(["plan", str(K), "--from", "auto"]) == 0
+        out = capsys.readouterr().out
+        assert '"mode": "signoff-only"' in out
+        assert FR.main(["inspect", str(K)]) == 0 and '"next": "signoff"' in capsys.readouterr().out
+        assert FR.main(["prepare", str(K), "--from", "signoff", "--why", "test"]) == 0
+        assert "FLOW_RESUME_CMD" in capsys.readouterr().out
+    finally:
+        shutil.rmtree(d)

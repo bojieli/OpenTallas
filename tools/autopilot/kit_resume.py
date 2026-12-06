@@ -52,7 +52,7 @@ TEXT_MAX = 4 << 20                  # files scanned for references
 RUN_BIND_FILE = ".rt_pin_run.json"   # RUN-BIND stamp (kit_flow_refresh.RUN_BIND): rewritten at every stage, never a kit input
 IMAGE_FILES = ("orfs_image", "orfs_image.json")    # compared by image tag (image_scope), never as kit inputs
 NORM_EXT = (".tcl", ".py", ".sh", ".mk", ".sdc")  # files whose whole-line comments / blank lines carry no behaviour
-SKIP_TOP = {"run", "__pycache__", INPUTS_FILE, RESUME_FILE, ".keep", "resume_src", RUN_BIND_FILE, "kit_plan.json"}
+SKIP_TOP = {"run", "__pycache__", INPUTS_FILE, RESUME_FILE, ".keep", "resume_src", RUN_BIND_FILE, "kit_plan.json", ".resume_from", ".no_route_reuse", "fail_prev", "flow_resume.jsonl"}   # + FLOW-RESUME 12-06 controller files (never kit inputs)
 # P-STAGE-REFRESH-REWRITES-CONSUMED-INPUT (2.14, SHARED-LAUNCH 11-29): every top-level stamp the flow tooling rewrites at a stage is bookkeeping, never a
 # kit input (ot-tools-sync KIT_STAMP_RE: .rt_launch_ok, rt_pin*, kit_env_provenance.json, *stamp*).  RUN_BIND_FILE alone was named; the next stamp would
 # have refused every reviewed resume the same way.  Atomic-write temp names of a stamp (.<stamp>.<pid>) are covered too.
@@ -914,7 +914,7 @@ def decide(new, old, allow_nochange=False, latest_start=None):
 KWRS_MARKER = ".kwrs_done."           # run_kit.sh stage-resume step markers (/work/.kwrs_done.$PPID)
 
 
-AUTO_SKIP_RE = re.compile(r"(\.log|\.jsonl|\.tmp|\.new)$|^(FAIL_|DONE|PASS_|GATE_|\.kwrs|kwrs_|stale_reports/|stage_odb_|tools_rev|flow_refresh|KIT_FORK|\.kit_resume_inputs|resume_auto_none)")
+AUTO_SKIP_RE = re.compile(r"(\.log|\.jsonl|\.tmp|\.new)$|^(FAIL_|DONE|PASS_|GATE_|\.kwrs|kwrs_|stale_reports/|stage_odb_|tools_rev|flow_refresh|KIT_FORK|\.kit_resume_inputs|resume_auto_none|\.resume_from|\.no_route_reuse|fail_prev/|flow_resume)")
 INPUT_SHA_FILE = ".kit_resume_inputs.json"     # STAGE-PLATEAU 11-25: sha256 of every kit input at the time its mtime was <= the newest step end (content baseline)
 SHA_MAX = 8 << 20
 
@@ -933,6 +933,205 @@ def _load_baseline(K):
         return json.load(open(os.path.join(K, INPUT_SHA_FILE)))
     except (OSError, ValueError):
         return {}
+
+
+RT_ROOT = "/srv/opentallas-scratch2/claude/rt"
+TOOLS_MISSING = "KIT_TOOLS_MISSING"   # flow_fail class missing-module
+BUNDLE_RE = re.compile(r"^SIGNOFF_BUNDLE\s*=\s*\(([^)]*)\)", re.M | re.S)
+ROUTE_BINDING = ("route_bind.py", "route_digest.py", "route_geom.py", "route_rule.py", "post_edit_drc.py", "route_prehook.py")   # signoff.ROUTE_BINDING_BUNDLE: a run goes on without them
+
+
+def signoff_bundle_names(text):
+    """the SIGNOFF_BUNDLE a signoff.py declares, read from its text (never imported); () when it declares none (an older signoff.py)"""
+    m = BUNDLE_RE.search(text or "")
+    return tuple(re.findall(r"[\"']([\w.-]+)[\"']", m.group(1))) if m else ()
+
+
+def top_imports(text):
+    """module names a Python text imports unconditionally at module level (a missing one stops the tool at import, whatever it is asked to do)"""
+    import ast
+    try:
+        tree = ast.parse(text or "")
+    except (SyntaxError, ValueError):
+        return set(re.findall(r"^(?:import|from)\s+([A-Za-z_]\w*)", text or "", re.M))
+    out = set()
+    for node in tree.body:
+        if isinstance(node, ast.Import):
+            out |= {a.name.split(".")[0] for a in node.names}
+        elif isinstance(node, ast.ImportFrom) and node.module and not node.level:
+            out.add(node.module.split(".")[0])
+    return out
+
+
+def tool_sources(K, rt_root=None):
+    """dirs a missing kit tool may be copied from, in order: the rt snapshot this run is bound to, rt/current (tools/die_plan, then physical/common_flow)"""
+    rt_root = rt_root or os.environ.get("OT_RT_ROOT") or RT_ROOT
+    names = []
+    try:
+        with open(os.path.join(K, RUN_BIND_FILE)) as f:
+            b = str(json.load(f).get("sha12") or "")
+        if re.fullmatch(r"[0-9a-f]{12}", b):
+            names.append(b)
+    except (OSError, ValueError, AttributeError):
+        pass
+    names.append("current")
+    out = []
+    for n in names:
+        for sub in ("tools/die_plan", "physical/common_flow"):
+            d = os.path.join(rt_root, n, sub)
+            if os.path.isdir(d) and d not in out:
+                out.append(d)
+    return out
+
+
+def toolcheck(K, heal=True, rt_root=None):
+    """FLOW-RESUME 12-06 (OWNER: "a missing signoff_profile.py"; COL-TILES ET01..ET04 all ended rc 6 after CTS because a hand copy of the kit had dropped
+    signoff_profile.py): every member of the SIGNOFF_BUNDLE the kit's own signoff.py declares must be in the kit BEFORE the first physical step, not when
+    the post-CTS gate imports it hours later.  A missing member is copied from the run's rt snapshot (never replaces a file); what cannot be found is
+    reported.  Only a member signoff.py imports at module level is REQUIRED (missing = the tool cannot start); the others are imported where they are used,
+    so a kit that lacks one is healed when possible and otherwise only named (advisory: no new stop for a kit that runs today).
+    -> {missing: [required names still missing], advisory: [other names still missing], healed: [[name, source dir]], required: n}"""
+    out = {"missing": [], "advisory": [], "healed": [], "required": 0}
+    try:
+        with open(os.path.join(K, "signoff.py"), errors="replace") as f:
+            text = f.read()
+    except OSError:
+        return out                                       # a kit without signoff.py has no sign-off step to protect
+    need = signoff_bundle_names(text)
+    hard = {m + ".py" for m in top_imports(text)}
+    out["required"] = len([n for n in need if n in hard])
+    miss = [n for n in need if n not in ROUTE_BINDING and not os.path.isfile(os.path.join(K, n))]
+    srcs = tool_sources(K, rt_root) if (heal and miss) else []
+    for n in miss:
+        src = next((d for d in srcs if os.path.isfile(os.path.join(d, n))), None)
+        if src is None:
+            out["missing" if n in hard else "advisory"].append(n)
+            continue
+        tmp = os.path.join(K, f".{n}.heal.{os.getpid()}")
+        try:
+            shutil.copyfile(os.path.join(src, n), tmp)
+            os.replace(tmp, os.path.join(K, n))
+            out["healed"].append([n, src])
+        except OSError:
+            out["missing" if n in hard else "advisory"].append(n)
+    return out
+
+
+RESUME_FROM_FILE = ".resume_from"    # FLOW-RESUME 12-06: one word (floorplan place cts grt route): the in-place restart starts no later than this step
+ROUTE_OUT, ROUTE_LOG = "5_2_route.odb", "5_2_route.log"
+ROUTE_UPSTREAM = ("4_cts.odb", "5_1_grt.odb")
+ROUTE_DONE_STEP = "do-5_2_route"     # the kwrs_make.sh done-list line of the detail route
+
+
+def resume_cap(K, environ=None):
+    """FLOW-RESUME 12-06 (--resume-from STAGE): the step an operator / controller asked the restart to begin at, or None.  K/.resume_from wins over
+    OT_RESUME_FROM (a chain never passes OT_* through).  Only a build step caps the plan; finish / signoff / auto ask for the newest valid step"""
+    env = os.environ if environ is None else environ
+    try:
+        v = open(os.path.join(K, RESUME_FROM_FILE)).read().split()[0].strip().lower()
+    except (OSError, IndexError):
+        v = str(env.get("OT_RESUME_FROM") or "").strip().lower()
+    return v if v in IDX and v != "synth" else None
+
+
+def route_checkpoint(K, ck):
+    """FLOW-RESUME 12-06: the detail route of K/run as a reusable result.  OWNER: a flow that died on a tool / infra cause after the route (finish,
+    abstract, merged DRC, sign-off import error, a kill) resumes from the routed database; it is never routed again.  Reusable = 5_2_route.odb is
+    complete (non-empty, not older than 5_1_grt.odb), its log has no error line and was not appended after the database was written (a later route
+    attempt that died leaves a newer log).  -> {ok, why, end, id: [size, edge sha], upstream: {name: [size, mtime]}}"""
+    out = {"ok": False, "why": ""}
+    if not ck.get("base") or ck.get("upto") != "grt":
+        out["why"] = "checkpoint does not reach grt"
+        return out
+    B = os.path.join(K, ck["base"])
+    L = B.replace(os.sep + "results" + os.sep, os.sep + "logs" + os.sep, 1)
+    odb, log = os.path.join(B, ROUTE_OUT), os.path.join(L, ROUTE_LOG)
+    try:
+        st = os.stat(odb)
+    except OSError:
+        out["why"] = ROUTE_OUT + " missing"
+        return out
+    if st.st_size == 0:
+        out["why"] = ROUTE_OUT + " empty"
+        return out
+    up = {}
+    for n in ROUTE_UPSTREAM:
+        try:
+            u = os.stat(os.path.join(B, n))
+        except OSError:
+            out["why"] = n + " missing"
+            return out
+        up[n] = [u.st_size, u.st_mtime]
+        if u.st_mtime > st.st_mtime + 1:
+            out["why"] = f"{ROUTE_OUT} is older than {n} (routed from an earlier database)"
+            return out
+    try:
+        with open(log, errors="replace") as f:
+            txt = f.read()
+        lt = os.path.getmtime(log)
+    except OSError:
+        out["why"] = ROUTE_LOG + " missing"
+        return out
+    if ERR_LINE.search(txt):
+        out["why"] = ROUTE_LOG + " has an error line"
+        return out
+    if lt > st.st_mtime + 600:
+        out["why"] = ROUTE_LOG + " was written after the routed database (a later route attempt did not finish)"
+        return out
+    out.update(ok=True, end=st.st_mtime, id=[st.st_size, edge_sha(odb)], upstream=up)
+    return out
+
+
+def seed_route_done(K, rec):
+    """mark the detail route done for THIS resume.json (kwrs_make.sh reads K/.kwrs_done.r<cksum of resume.json>): the runner then skips do-5_2_route
+    and still runs fill, finish, abstract, the gates and the sign-off.  -> the done file or None"""
+    if not (rec or {}).get("route_reuse"):
+        return None
+    try:
+        with open(os.path.join(K, RESUME_FILE), "rb") as f:
+            ck = subprocess.run(["cksum"], stdin=f, capture_output=True, text=True, timeout=60).stdout.split()[0]
+    except (OSError, IndexError, subprocess.SubprocessError):
+        return None
+    d = os.path.join(K, KWRS_MARKER + "r" + ck)
+    try:
+        have = open(d).read().split("\n") if os.path.exists(d) else []
+        if ROUTE_DONE_STEP not in have:
+            with open(d, "a") as f:
+                f.write(ROUTE_DONE_STEP + "\n")
+    except OSError:
+        return None
+    return d
+
+
+def route_verify(K):
+    """after a run that reused the route: the routed database is the one the plan recorded and nothing upstream of it was rewritten (a CTS / GRT hook
+    that rewrote its database under a reused route makes the route stale).  -> [] or [reasons]; [] also when the plan reused no route"""
+    try:
+        rec = _load(os.path.join(K, RESUME_FILE))
+    except (OSError, ValueError):
+        return []
+    rr = rec.get("route_reuse")
+    if not rr:
+        return []
+    ck = checkpoint(K, rec.get("ck_id"))
+    if not ck.get("base"):
+        return ["no unique results dir"]
+    B = os.path.join(K, ck["base"])
+    bad = []
+    odb = os.path.join(B, ROUTE_OUT)
+    try:
+        if [os.path.getsize(odb), edge_sha(odb)] != list(rr["id"]):
+            bad.append(f"{ROUTE_OUT} is not the reused database (it was routed again or replaced)")
+    except OSError:
+        bad.append(ROUTE_OUT + " missing after the run")
+    for n, (size, mtime) in sorted((rr.get("upstream") or {}).items()):
+        try:
+            u = os.stat(os.path.join(B, n))
+        except OSError:
+            continue                     # pruned by the stage cap after the route: not a rewrite
+        if u.st_size != size or abs(u.st_mtime - mtime) > 1:
+            bad.append(f"{n} was rewritten under the reused route")
+    return bad
 
 
 def auto_plan(K, goal="route", now=None, why_out=None, prior=None):
@@ -1028,11 +1227,35 @@ def auto_plan(K, goal="route", now=None, why_out=None, prior=None):
         why_out["why"] = (f"checkpoint complete through {ck['upto']} but {locals().get('valid_why') or 'no step is valid'}")[:600]
         return None
     start = STEPS[IDX[valid] + 1]
+    cap = resume_cap(K)
+    if cap and IDX[cap] < IDX[start]:                    # --resume-from STAGE: redo from an earlier step than the newest valid one
+        start, valid = cap, STEPS[IDX[cap] - 1]
+        valid_why = f"--resume-from {cap} ({RESUME_FROM_FILE} / OT_RESUME_FROM)"
     if goal in IDX and IDX[goal] < IDX[start]:
         start = goal if goal != "synth" else None
         if start is None:
             return None
-    return {"schema": SCHEMA, "auto": True, "start": start, "reused_steps": list(STEPS[:IDX[valid] + 1]), "why": f"in-place restart: newest valid step {valid}" + (f" ({valid_why})" if locals().get("valid_why") else ""),
+    route_reuse = None
+    if start == "route" and goal in ("route", "finish") and cap != "route" and os.environ.get("OT_ROUTE_REUSE", "1") != "0" and not os.path.exists(os.path.join(K, ".no_route_reuse")):
+        rc_ = route_checkpoint(K, ck)
+        if rc_["ok"]:
+            newer = []
+            for rel, t in mt.items():
+                if stage.get(rel) in (None, GATE) or t <= rc_["end"] + 2:
+                    continue
+                try:
+                    if os.path.getsize(os.path.join(K, rel)) <= SHA_MAX and nb.get(rel) and _sha(os.path.join(K, rel)) == nb[rel]:
+                        continue
+                except OSError:
+                    pass
+                newer.append(rel)
+            if newer:
+                rc_ = {"ok": False, "why": "inputs newer than the routed database and changed or without a content baseline: " + ",".join(sorted(newer)[:6])}
+        if rc_["ok"]:
+            route_reuse = {"id": rc_["id"], "upstream": rc_["upstream"], "end": rc_["end"]}
+        why_out["route"] = rc_.get("why") or "routed database reused"
+    return {"schema": SCHEMA, "auto": True, "start": start, "reused_steps": list(STEPS[:IDX[valid] + 1]), "route_reuse": route_reuse, "resume_from": cap,
+            "why": f"in-place restart: newest valid step {valid}" + (f" ({valid_why})" if locals().get("valid_why") else "") + ("; detail route reused (5_2_route.odb complete: fill, finish, gates and sign-off run on it)" if route_reuse else ""),
             "source": {"host": os.uname().nodename, "kit": K, "attempt": None, "attempt_dir": K, "relay": False}, "links": [], "changed": [], "applied": time.time(), "applied_on": os.uname().nodename,
             "n_link": 0, "n_copy": 0, "bytes_link": 0, "bytes_copy": 0, "markers_dropped": [], "keep_created": False, "keep_path": None, "source_checkpoint": {}, "fingerprints": None,
             "input_sha": plan_sha, "ck_id": ck_identity(K, ck)}
@@ -1103,6 +1326,7 @@ def auto_write(K, goal="route"):
         rec = dict(prior)
         rec["source"] = dict(prior.get("source") or {}, host=os.uname().nodename, kit=K, attempt_dir=K)
         rec["why"] = "kept: recorded checkpoint and input content verified by sha (" + str(prior.get("why", ""))[:200] + ")"
+        rec["route_reuse"] = None
     if rec is None:
         # STAGE-PLATEAU 11-25: never silent.  The reason is printed (run_kit.sh shows KW_RESUME_AUTO) and kept in K/resume_auto_none.json.
         try:
@@ -1117,6 +1341,11 @@ def auto_write(K, goal="route"):
     with open(tmp, "w") as f:
         json.dump(rec, f, indent=1)
     os.replace(tmp, p)
+    if rec.get("route_reuse") and not seed_route_done(K, rec):
+        rec["route_reuse"] = None                        # no done list = the runner routes again: say so in the plan
+        with open(tmp, "w") as f:
+            json.dump(rec, f, indent=1)
+        os.replace(tmp, p)
     return rec
 
 
@@ -1315,6 +1544,12 @@ def main(argv):
     a.add_argument("goal", nargs="?", default="route")
     a = sub.add_parser("clean", help="drop stale .kwrs_done.* step markers (run after cp -al of a kit, before launch)")
     a.add_argument("kit")
+    a = sub.add_parser("toolcheck", help="FLOW-RESUME: every signoff bundle member the kit's signoff.py declares is in the kit (copied from the run's rt "
+                                         "snapshot when missing); exit 15 + a KIT_TOOLS_MISSING line when one cannot be found")
+    a.add_argument("kit")
+    a.add_argument("--no-heal", action="store_true")
+    a = sub.add_parser("route-verify", help="FLOW-RESUME: after a run that reused the detail route, exit 4 when the route was redone or a database under it was rewritten")
+    a.add_argument("kit")
     a = ap.parse_args(argv)
     if a.cmd == "grt-terminal-dpl":
         with open(a.log, errors="replace") as stream:
@@ -1342,10 +1577,23 @@ def main(argv):
         r = auto_write(os.path.abspath(a.kit), a.goal)
         if r is None:
             quarantine_stale_results(os.path.abspath(a.kit), a.goal)
-        print("KW_RESUME_AUTO " + (json.dumps({"start": r["start"], "reused": r["reused_steps"], "why": r["why"]}) if r else "none (full flow: nothing past synth is reusable, or the kit has a wave resume plan; reason in K/resume_auto_none.json)"), file=sys.stderr)
+        print("KW_RESUME_AUTO " + (json.dumps({"start": r["start"], "reused": r["reused_steps"] + (["route"] if r.get("route_reuse") else []), "why": r["why"]}) if r else "none (full flow: nothing past synth is reusable, or the kit has a wave resume plan; reason in K/resume_auto_none.json)"), file=sys.stderr)
     elif a.cmd == "verify":
         bad = verify(a.kit)
         print("KW_RESUME_VERIFY " + json.dumps({"ok": not bad, "bad": bad[:20]}))
+        return 4 if bad else 0
+    elif a.cmd == "toolcheck":
+        r = toolcheck(os.path.abspath(a.kit), heal=not a.no_heal)
+        if r["healed"]:
+            print("KIT_TOOLS_HEAL " + json.dumps(r["healed"]))
+        if r["missing"]:
+            print(f"{TOOLS_MISSING} {' '.join(r['missing'])}: the kit's signoff.py imports them (the post-CTS gate and the sign-off would stop on ModuleNotFoundError); "
+                  "copy them from rt/current/tools/die_plan (signoff.py bundle KIT) and start again: every stage database is kept")
+            return 15
+        print("KIT_TOOLS OK " + json.dumps({"required": r["required"], "healed": len(r["healed"]), "advisory_missing": r["advisory"]}))
+    elif a.cmd == "route-verify":
+        bad = route_verify(os.path.abspath(a.kit))
+        print("KW_ROUTE_REUSE_VERIFY " + json.dumps({"ok": not bad, "bad": bad}))
         return 4 if bad else 0
     elif a.cmd == "clean":
         print("KW_RESUME_CLEAN " + json.dumps({"removed": drop_markers(a.kit)}))

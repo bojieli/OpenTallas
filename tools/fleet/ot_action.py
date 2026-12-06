@@ -1363,6 +1363,38 @@ def object_fetcher(store, host=None):
     return fetch
 
 
+# FLOW-RESUME 12-06 (OWNER "cached failure replays"; LEAF-REG RA200 / RB100 gate attempt 2 replayed attempt 1's ModuleNotFoundError from the cache after
+# the tool copy was repaired): a non-zero exit whose output carries a TOOL failure is not a verdict.  It is never stored, and a stored entry that
+# carries one (written before this rule) is never replayed: the stage runs.  OT_ACTION_CACHE_TOOLFAIL=1 stores them as before.  = tools/autopilot/flow_fail.py classes missing-module / flow-script /
+# tool-crash / read-only / disk-full (this file is copied to hosts alone, so the signatures are repeated here; test_ot_action_toolfail keeps them equal).
+TOOL_FAIL_RE = re.compile(rb"Traceback \(most recent call last\)|ModuleNotFoundError|ImportError: |No module named |FileNotFoundError|"
+                          rb"No such file or directory|command not found|Segmentation fault|Signal (?:6|11) received|core dumped|"
+                          rb"Read-only file system|No space left on device|bwrap: |Permission denied|can't read \"|invalid command name \"")
+
+
+def tool_failure(*blobs):
+    """the first tool-failure line of a stage's stdout / stderr (bytes or str), or '' when it carries none"""
+    for b in blobs:
+        b = b.encode("utf-8", "replace") if isinstance(b, str) else (b or b"")
+        m = TOOL_FAIL_RE.search(b)
+        if m:
+            a_ = b.rfind(b"\n", 0, m.start()) + 1
+            z_ = b.find(b"\n", m.start())
+            return b[a_:z_ if z_ >= 0 else len(b)].decode("utf-8", "replace").strip()[:240]
+    return ""
+
+
+def entry_tool_failure(e, read_obj):
+    """'' or the tool-failure line a stored non-zero entry carries (its recorded stdout / stderr)"""
+    if not int(e.get("rc") or 0):
+        return ""
+    try:
+        std = json.loads(read_obj(e["stdout"]))
+    except Exception:                                   # noqa: BLE001 - unreadable record: materialise reports it
+        return ""
+    return tool_failure(std.get("stdout") or "", std.get("stderr") or "")
+
+
 def lookup(store, pk, roots, hc, W, peers=False, log=print, fetch_inputs=False):
     """-> (entry, read_obj, why_miss)"""
     entries = CAS.ac_entries(store, pk)
@@ -1370,6 +1402,11 @@ def lookup(store, pk, roots, hc, W, peers=False, log=print, fetch_inputs=False):
     for e in entries:
         r = check_entry(e, roots, hc, W, object_fetcher(store) if fetch_inputs else None)
         if r is None:
+            tf = entry_tool_failure(e, lambda s: CAS.read_object(store, s))
+            if tf:
+                log(f"OT-ACTION TOOLFAIL-ENTRY {e.get('eid', '')[:12]} rc {e.get('rc')}: the cached result was a tool failure, not a verdict ({tf}); not replayed")
+                why = why or "cached result was a tool failure (invalidated): " + tf
+                continue
             return e, (lambda s: CAS.read_object(store, s)), ""
         why = why or r
     if peers:
@@ -1600,7 +1637,8 @@ def main(argv=None):
                 CAS.log(store, dict(rec))
                 receipt(W, a.stage, rec)
                 return subprocess.run(cmd, cwd=cwd, env=stage_env(os.environ), stdin=subprocess.DEVNULL).returncode
-            if a.declared and a.sandbox != "on" and (rc not in cache_rc or (rc != 0 and not changed_files(W, pre))):
+            tfail = tool_failure(out, err) if (rc != 0 and not os.environ.get("OT_ACTION_CACHE_TOOLFAIL")) else ""
+            if a.declared and a.sandbox != "on" and (rc not in cache_rc or (rc != 0 and (tfail or not changed_files(W, pre)))):
                 if learned_f:
                     new = learn_missing(out + b"\n" + err, vis + [W, tmpdir], learned_f, W=W)
                     if new:
@@ -1612,8 +1650,10 @@ def main(argv=None):
                 CAS.log(store, dict(rec))
                 receipt(W, a.stage, rec)
                 return subprocess.run(cmd, cwd=cwd, env=stage_env(os.environ), stdin=subprocess.DEVNULL).returncode
-            if rc not in cache_rc or a.no_store:
-                rec.update(event="failed" if rc else "nostore", rc=rc, wall_s=round(wall, 1))
+            if tfail:
+                print(f"OT-ACTION TOOLFAIL {a.stage}: rc {rc} with a tool failure in its output ({tfail}): not a verdict, not cached", file=sys.stderr, flush=True)
+            if rc not in cache_rc or a.no_store or tfail:
+                rec.update(event="failed" if rc else "nostore", rc=rc, wall_s=round(wall, 1), **({"toolfail": tfail} if tfail else {}))
                 CAS.log(store, dict(rec))
                 receipt(W, a.stage, rec)
                 return rc

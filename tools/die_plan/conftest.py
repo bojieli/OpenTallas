@@ -46,3 +46,10 @@ def _pre_crash_warn_for_toy_plans(monkeypatch):
     judge the finding classes they build, so they run with the old WARN (OT_PRE_CRASH_WARN=1).  test_false_green_r2.py tests the
     promotion itself and passes env explicitly / removes the variable."""
     monkeypatch.setenv("OT_PRE_CRASH_WARN", "1")
+
+
+@pytest.fixture(autouse=True)
+def _row_gate_preflight_off(monkeypatch):
+    """FLOW-RESUME 12-06: row_gate.main() runs the gate pre-flight (gate_preflight.py) first; the row-gate unit tests drive main() with stub
+    rt / source trees, so it is off here.  test_gate_preflight.py turns it on (monkeypatch.delenv) and tests it against a full stub rt."""
+    monkeypatch.setenv("OT_ROW_GATE_PREFLIGHT", "0")

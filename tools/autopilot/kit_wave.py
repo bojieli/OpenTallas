@@ -79,7 +79,9 @@ if str(Path(__file__).resolve().parent) not in sys.path:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import plan_block_identity as BI
+import shutil
 import kit_resume as KR
+import flow_fail as FF                                  # FLOW-RESUME 12-06: tool / infra vs design, one classifier
 import kit_rtl_handoff as KRR
 import tool_skew as TS
 import rt_current as RC   # SHARED-CODE 11-28: tools_sha 'current' = rt/current
@@ -5093,9 +5095,26 @@ def classify(stage, text):
                 if not line or re.match(r"(?:Traceback|File |ot-run: RAN on)", line):
                     line = decisive_line(clean) or line
                 line = with_cause(line, clean)               # FLOW-OPS-0900: a causeless header carries its first cause
-                return cls, f"{why} @{stage}: {line[:300]}"
+                return flow_resume_class(cls, f"{why} @{stage}: {line[:300]}", stage, clean)
     dl = decisive_line(clean)
-    return "UNCLASSIFIED", f"unclassified failure @{stage} (see log)" + (f": {dl[:300]}" if dl else "")
+    return flow_resume_class("UNCLASSIFIED", f"unclassified failure @{stage} (see log)" + (f": {dl[:300]}" if dl else ""), stage, clean)
+
+
+FLOW_RESUME_WAVE_CLASSES = ("missing-module", "cached-fail", "receipt-missing", "tool-crash")
+
+
+def flow_resume_class(cls, reason, stage, text, environ=None):
+    """FLOW-RESUME 12-06 (OWNER: tool false failures resume from the failure point): a FLOW / UNCLASSIFIED end whose log is a tool failure the next
+    attempt cures by itself (a kit copy without a sign-off bundle member: the new attempt's gen stages it; a replayed cached failure; an incomplete
+    sign-off record; a tool crash) is INFRA: the wave relaunches it within infra_attempts and the stage resume reuses the databases of the dead
+    attempt.  A design verdict, and every class that needs a person first, keeps its class.  KW_FLOW_RESUME_CLASSIFY=0 turns it off."""
+    env = os.environ if environ is None else environ
+    if cls not in ("FLOW", "UNCLASSIFIED") or env.get("KW_FLOW_RESUME_CLASSIFY", "1") == "0":
+        return cls, reason
+    v = FF.classify(text)
+    if v.origin != "tool" or not v.auto or v.cls not in FLOW_RESUME_WAVE_CLASSES:
+        return cls, reason
+    return "INFRA", f"flow-resume {v.cls} (tool failure, fix {v.fix}; was {cls}) @{stage}: {v.line[:260]}"[:400]
 
 
 # ------------------------------------------------------------------------------------------------ AUTO-GEOM verdict
@@ -11392,13 +11411,15 @@ def stale_goal_mark_cmd(K):
     return f"python3 -I -c {shlex.quote(code)} {shlex.quote(K)}"
 
 
-def chain_refusal(p, goal):
-    """the autopilot admit_new refusal for a kit probe (PROBE_KIT), '' when the kit may continue"""
+def chain_refusal(p, goal, resume=None):
+    """the autopilot admit_new refusal for a kit probe (PROBE_KIT), '' when the kit may continue.  resume = a prepared flow_resume plan
+    (FLOW-RESUME 12-06): a routed kit whose attempt died on a tool / infra cause continues on its routed database ("make a fresh private
+    kit" was the route-again-from-scratch the owner ruled out); its FAIL marks were moved to K/fail_prev by the plan"""
     if not p.get("exists"):
         return "kit dir missing"
     if not p.get("config"):
         return "no config.mk"
-    if p.get("routed") or p.get("signoff_dirs"):
+    if (p.get("routed") or p.get("signoff_dirs")) and not (resume or {}).get("action") == "resume":
         return f"kit already routed / signed off ({', '.join((p.get('routed') or []) + (p.get('signoff_dirs') or []))}); make a fresh private kit"
     if p.get("fail_marks"):
         return f"kit carries {'+'.join(p['fail_marks'])} from an earlier run" + "".join(f" [{t}]" for t in (p.get("fail_text") or {}).values() if t)
@@ -11452,7 +11473,7 @@ def route_preflight_on(env=None):
     return v == "1" if (v is not None or env.get("PYTEST_CURRENT_TEST")) else True
 
 
-def chain_argv(sp, AP, kit, runner, goal, mem, thr, host, hub, bundle=None, avoid=(), review=None):
+def chain_argv(sp, AP, kit, runner, goal, mem, thr, host, hub, bundle=None, avoid=(), review=None, signoff_only=False):
     """the autopilot.submit argv for this kit (ot-run on the hub; the kit host first, spill alternatives after it: chain_hosts)"""
     argv = [sp.get("ot_run") or OT_RUN, "--mem", str(mem), "--threads", str(thr), "--dir", kit, "--stage", kit,
             "--hosts", ",".join(chain_hosts(sp, host, hub, avoid))] + list(AP.stage_disk_args()) + priority_args(sp)
@@ -11469,6 +11490,8 @@ def chain_argv(sp, AP, kit, runner, goal, mem, thr, host, hub, bundle=None, avoi
     if checkpoint and review.get("review_hub"):
         checkpoint.update(review_hub=review["review_hub"], request_id=review["request_id"])
     gate = ["--reviewed-place", json.dumps(checkpoint)] if checkpoint else []
+    if signoff_only:                                      # FLOW-RESUME: sign-off + gates + routed LEC on the existing final database, no runner
+        gate = ["--signoff-only"]
     return argv + ["--", "python3", "-c", AP.ADMISSION_BOOTSTRAP, enc] + ([] if AP.late_eco_on() else ["--no-late-eco"]) + gate + [runner, kit, goal, str(mem), str(thr)]
 
 
@@ -11510,8 +11533,56 @@ def chain_stage_wait(kit, stage, host, hub, proc, wait=subprocess.run, slice_s=N
                 return 2, txt
 
 
-def private_chain(sp, res, out, goal, run, fail, completed, popen=subprocess.Popen, wait=subprocess.run, sleep=time.sleep):
-    """FLOW-PRIVSPEC-R1 (item 7c): AUTO-GEOM PASS -> the wave stage chain to `goal` on the placed kit; -> rc, result.json updated"""
+RUN_ITEM_RESUME_FROM = None                               # FLOW-RESUME 12-06: `run-item --resume-from STAGE`
+CHAIN_TOOL_RESUMES = 2                                     # automatic resumes of one private chain after a tool / infra end (flow_resume's ledger bounds the kit)
+RESUME_FROM_CHOICES = ("auto", "floorplan", "place", "cts", "grt", "route", "finish", "signoff")
+
+
+def flow_resume_cmd(K, goal, rc=None, text="", start=None, why="", mem=None):
+    """the kit-host command that plans and prepares a resume of kit K (tools/autopilot/flow_resume.py prepare of THIS runtime: heal the tool bundle,
+    move the FAIL marks aside, write K/.resume_from, add the ledger line).  The dead attempt's log tail travels on stdin."""
+    tool = Path(__file__).resolve().parent / "flow_resume.py"
+    args = ["python3", "-I", str(tool), "prepare", K, "--goal", goal if goal in ("route", "finish", "cts", "grt") else "route", "--log", "/dev/stdin"]
+    if rc is not None:
+        args += ["--rc", str(int(rc))]
+    if start:
+        args += ["--from", start]
+    if mem:
+        args += ["--mem", str(int(mem))]
+    if why:
+        args += ["--why", why]
+    tail = re.sub(r"(?m)^KWFR_EOF$", "KWFR-EOF", strip_admission(text or "")[-8000:])
+    return " ".join(shlex.quote(a) for a in args) + " <<'KWFR_EOF'\n" + tail + "\nKWFR_EOF"
+
+
+def flow_resume_parse(text):
+    """the FLOW_RESUME_PREPARED record of a flow_resume_cmd answer, or None"""
+    got = [ln[len("FLOW_RESUME_PREPARED "):] for ln in (text or "").splitlines() if ln.startswith("FLOW_RESUME_PREPARED ")]
+    try:
+        d = json.loads(got[-1])
+    except (IndexError, ValueError):
+        return None
+    return d if isinstance(d, dict) else None
+
+
+def resume_from_prior(prior, goal, stage, now=None, default_goal="route"):
+    """`run-item --resume-from STAGE`: the result record a resumed private controller starts from, or (None, why) when the spec dir has nothing to
+    resume.  The record keeps the dead attempt's kit, review request and stage fingerprints; its verdict fields are reset (the caller copied the
+    old result.json to result.json.prev_<time> first: a failed verdict is never overwritten)."""
+    if not isinstance(prior, dict) or not str(prior.get("kit") or "").partition(":")[2]:
+        return None, ("no placed kit is recorded in result.json (the attempt ended before PLACE finished): run the spec without --resume-from; "
+                      "the kit's own in-place restart reuses its valid synth / floorplan databases")
+    if prior.get("verdict") == "SIGNED":
+        return None, "the attempt is SIGNED: nothing to resume"
+    res = {k: v for k, v in prior.items() if k not in ("tail", "errors", "chain_reason", "chain_rc", "fail_marks", "chain_receipt")}
+    res.update(stage="resume", verdict="FAIL", goal=goal or (prior.get("goal") if prior.get("goal") in GT.STAGE_GOALS else None) or default_goal, resumed_from=stage,
+               resumed_at=now_s() if now is None else now, prior_verdict=prior.get("verdict"), prior_stage=prior.get("stage"))
+    return res, ""
+
+
+def private_chain(sp, res, out, goal, run, fail, completed, popen=subprocess.Popen, wait=subprocess.run, sleep=time.sleep, resume=None):
+    """FLOW-PRIVSPEC-R1 (item 7c): AUTO-GEOM PASS -> the wave stage chain to `goal` on the placed kit; -> rc, result.json updated.
+    resume = a prepared flow_resume plan (run-item --resume-from): the chain continues the dead attempt's kit from its last good stage."""
     import autopilot as AP
     hub = sp["hub"]
     kh, _, K = str(res.get("kit") or "").partition(":")
@@ -11539,7 +11610,7 @@ def private_chain(sp, res, out, goal, run, fail, completed, popen=subprocess.Pop
             print("KW_CHAIN_GOAL_MARK CLEARED " + K + ": FAIL_PREFLOOR held only 'stage resume: goal X unsupported' (RESUME-GOAL-1122 "
                   "pre-36d0a6df8f6 marker, no flow step failed); moved aside, the chain continues", flush=True)
             p = dict(p, fail_marks=[], fail_text={})
-    why = chain_refusal(p, g)
+    why = chain_refusal(p, g, resume)
     if why:
         return fail("chain_admit", "KW_CHAIN refused (autopilot admission rules): " + why, f"{kh}:{K}")
     runner = p["runner"]
@@ -11555,6 +11626,8 @@ def private_chain(sp, res, out, goal, run, fail, completed, popen=subprocess.Pop
     (out / "result.json").write_text(json.dumps(res, indent=1))
     stages = CHAIN_STAGES.get(g, ("cts", "grt", "route"))
     rc, attempt, txt = 1, 0, ""
+    tool_resumes, mem_cap = 0, int(sp.get("route_mem_cap_gb") or 2 * mem)
+    signoff_only = (resume or {}).get("mode") == "signoff-only" and g not in ("cts", "grt")
     while True:
         attempt += 1
         try:                                             # FLOW-FLEET-R2: hosts that drain now are not spill targets (best effort)
@@ -11564,7 +11637,8 @@ def private_chain(sp, res, out, goal, run, fail, completed, popen=subprocess.Pop
             _avoid = set()
         if review and (decision := PPV.verdict(out, review)) != "GOOD":
             return PPV.wait(out, res, goal, f"exact placement review is {decision or 'pending'}", decision)
-        argv = chain_argv(sp, AP, K, runner, g, mem, thr, kh, hub, avoid=_avoid, **({"review": review} if review else {}))
+        argv = chain_argv(sp, AP, K, runner, g, mem, thr, kh, hub, avoid=_avoid, **({"review": review} if review else {}),
+                          **({"signoff_only": True} if signoff_only else {}))
         live = out / f"chain_a{attempt}.live.log"
         res["stage"] = "chain"
         print(f"KW_STAGE chain {now_s()} :: goal {g} attempt {attempt} on {kh} :: {' '.join(shlex.quote(a) for a in argv[:14])} ...", flush=True)
@@ -11598,6 +11672,27 @@ def private_chain(sp, res, out, goal, run, fail, completed, popen=subprocess.Pop
             print(f"KW_CHAIN_RETRY attempt {attempt + 1} in {CHAIN_RETRY_WAIT_S} s: " + ("signoff_chain deferred (rc 75)" if deferred else "ot-run NOT RUN (never admitted)"), flush=True)
             sleep(CHAIN_RETRY_WAIT_S)
             continue
+        # FLOW-RESUME 12-06 (OWNER: "resumed from the failure point, rather than doing again from scratch"): a chain that ended on a tool / infra
+        # cause (kill, ssh drop, a kit tool that was missing, an incomplete sign-off record) is prepared on the kit host and launched again; the
+        # runner's in-place restart starts at the last good stage database and a complete route is never routed again.  Bounded here and in
+        # the kit's ledger (flow_resume.jsonl); a design verdict is never resumed.  KW_FLOW_RESUME=0 turns it off.
+        if rc != 0 and tool_resumes < CHAIN_TOOL_RESUMES and os.environ.get("KW_FLOW_RESUME", "1") != "0" and FF.classify(strip_admission(txt), rc).resume:
+            _, ftxt = run(f"flow_resume_a{attempt}", remote(flow_resume_cmd(K, g, rc, txt, mem=mem, why=f"private chain attempt {attempt}")), idempotent=True)
+            fr = flow_resume_parse(ftxt)
+            if fr and fr.get("action") == "resume":
+                tool_resumes += 1
+                mem = min(int((fr.get("record") or {}).get("mem_gb") or mem), max(mem, mem_cap))
+                signoff_only = fr.get("mode") == "signoff-only" and g not in ("cts", "grt")
+                resume = fr
+                res.setdefault("flow_resume", []).append(fr.get("record"))
+                for st in list(completed):
+                    if completed[st] != 0:
+                        del completed[st]
+                print(f"KW_FLOW_RESUME {tool_resumes}/{CHAIN_TOOL_RESUMES} {fr.get('origin')} {fr.get('cls')}: resume from {fr.get('from')} ({fr.get('mode')}), "
+                      f"reusing {','.join(fr.get('reuse') or []) or 'nothing'}, mem {mem} GB :: {str(fr.get('line') or '')[:200]}", flush=True)
+                (out / "result.json").write_text(json.dumps(interim_record(res), indent=1))
+                continue
+            print("KW_FLOW_RESUME none: " + str((fr or {}).get("why") or "no answer from flow_resume.py on the kit host")[:400], flush=True)
         break
     _, rtxt = run("chain_receipt", remote(f"python3 -I - {shlex.quote(K)} <<'KWRCPT'\n{CHAIN_RECEIPT_PY}\nKWRCPT"), idempotent=True)
     got = [ln[len("KW_CHAIN_RECEIPT "):] for ln in (rtxt or "").splitlines() if ln.startswith("KW_CHAIN_RECEIPT ")]
@@ -12457,7 +12552,23 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
     prepare_publication = sp.get("publish_place_prepare") if sp.get("dry_gen") and not prepared else None
     out = Path(spec_path).absolute().parent
     prior = PPV.load(out / "result.json") if resume_reviewed else {}
-    if resume_reviewed:
+    resume_from = None if (resume_reviewed or prepared) else RUN_ITEM_RESUME_FROM
+    if resume_from:
+        # FLOW-RESUME 12-06: continue the dead attempt of this spec dir from its last good stage (or STAGE): no gen, no kit_rtl, no place
+        old = PPV.load(out / "result.json")
+        prior, why_not = resume_from_prior(old, RUN_ITEM_GOAL, resume_from, default_goal=chain_goal_of(sp, None))
+        if prior is None:
+            print(f"KW_RESUME_FROM not applicable: {why_not}", flush=True)
+            if isinstance(old, dict) and old.get("verdict") == "SIGNED":
+                return 0
+            resume_from, prior = None, {}
+        else:
+            keep = out / ("result.json.prev_" + time.strftime("%Y%m%d_%H%M%S", time.gmtime()))
+            shutil.copyfile(out / "result.json", keep)
+            print(f"KW_RESUME_FROM {resume_from}: continuing {prior['kit']} (was {prior.get('prior_verdict')} at {prior.get('prior_stage')}); "
+                  f"the earlier result is kept as {keep.name}", flush=True)
+            resume_reviewed = True                        # the build stages are skipped exactly as on a reviewed resume
+    if resume_reviewed and not resume_from:
         req = prior.get("visual_request") or {}
         if (prior.get("stage") != "visual_review" or prior.get("verdict") not in ("WAIT-VISUAL", "WAIT-FORM")
                 or req != PPV.load(out / PPV.REQUEST)
@@ -12526,7 +12637,7 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
     # and the worker booked KW_PLACE_LOST on a placed kit (QC sle_su_l1 V4 11-25: rc 0, 3_place.odb written)
     completed_stages = {}
     res = prior if resume_reviewed else {"stage": "start", "verdict": "FAIL", "die": sp["die"], "item": sp["item"], "t0": time.time()}
-    if resume_reviewed and chain_goal not in PPV.ROUTING_GOALS:
+    if resume_reviewed and not resume_from and chain_goal not in PPV.ROUTING_GOALS:
         return PPV.wait(out, res, prior["goal"], "independent launch gate still requires a place probe", blocked=True)
 
     G, hub, W, T = sp["gen_host"], sp["hub"], sp["work"], sp["item"]
@@ -12780,6 +12891,19 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
                 return PPV.wait(out, res, chain_goal, f"exact placement review is {decision or 'pending'}", decision)
         return private_chain(sp, res, out, chain_goal, run, fail, completed_stages)
 
+    if resume_from:
+        kh_, _, K_ = str(res.get("kit") or "").partition(":")
+        _, ftxt = run("flow_resume", remote_argv(kh_, hub, flow_resume_cmd(K_, chain_goal, start=resume_from, why=f"run-item --resume-from {resume_from}")),
+                      idempotent=True)
+        fr = flow_resume_parse(ftxt)
+        if not fr or fr.get("action") != "resume":
+            return fail("flow_resume", "KW_RESUME_FROM refused: " + str((fr or {}).get("why") or "no answer from flow_resume.py on the kit host\n" + (ftxt or "")[-1500:]),
+                        res.get("kit") or "")
+        res.setdefault("flow_resume", []).append(fr.get("record"))
+        print(f"KW_RESUME_FROM start {fr.get('from')} ({fr.get('mode')}), reusing {','.join(fr.get('reuse') or []) or 'nothing'}; "
+              f"healed {','.join((fr.get('record') or {}).get('healed') or []) or 'nothing'}; FAIL marks moved aside: "
+              f"{','.join((fr.get('record') or {}).get('marks_archived') or []) or 'none'}", flush=True)
+        return private_chain(sp, res, out, chain_goal, run, fail, completed_stages, resume=fr)
     if resume_reviewed:
         return reviewed_chain()
 
@@ -25673,6 +25797,11 @@ def main(argv=None):
     r = sub.add_parser("run-item")
     r.add_argument("spec")
     r.add_argument("--resume-reviewed", action="store_true", help="continue an exact held private placement without rebuilding it")
+    r.add_argument("--resume-from", choices=RESUME_FROM_CHOICES, metavar="STAGE",
+                   help="FLOW-RESUME 12-06: continue the dead attempt of this spec dir on its existing kit: no gen / kit_rtl / place; auto = from the last good "
+                        "stage database (a complete route is reused, a kit with a final database only re-runs the sign-off); floorplan..route = "
+                        "redo from that stage; finish / signoff = require that stage to be reachable.  The old result.json is kept as result.json.prev_<time>, "
+                        "FAIL_* marks move to KIT/fail_prev/, every stage database stays")
     r.add_argument("--from-publication", help="resume a prepared publication spec from its canonical PASS record")
     r.add_argument("--from-private-prepared", action="store_true",
                    help="continue a completed same-host reviewed station spec to its locked private stop")
@@ -25818,7 +25947,12 @@ def main(argv=None):
                 print("KW_PRIVATE_VISUAL refused: the prepared or held goal cannot be overridden", flush=True)
                 return 2
             RUN_ITEM_GOAL = a.goal
-            if a.resume_reviewed:
+            global RUN_ITEM_RESUME_FROM
+            if a.resume_from and (a.resume_reviewed or prepared):
+                print("KW_RESUME_FROM refused: --resume-from cannot be combined with --resume-reviewed or a prepared-place option", flush=True)
+                return 2
+            RUN_ITEM_RESUME_FROM = a.resume_from
+            if a.resume_reviewed or a.resume_from:
                 restore_launch_env(a.spec)
             elif not prepared and not os.environ.get("KW_DRIVER_FROM"):
                 save_launch_env(a.spec, a.goal)
@@ -25826,6 +25960,8 @@ def main(argv=None):
             argv = ["python3", str(drv), "run-item", a.spec] + (["--goal", a.goal] if a.goal else [])
             if a.resume_reviewed:
                 argv.append("--resume-reviewed")
+            if a.resume_from:
+                argv += ["--resume-from", a.resume_from]
             if a.from_publication:
                 argv += ["--from-publication", a.from_publication]
             if a.from_private_prepared:
