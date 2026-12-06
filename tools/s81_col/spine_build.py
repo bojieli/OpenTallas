@@ -69,8 +69,11 @@ def commands(kind, member, root, tmpl_kit, clocks=(), mkkind=None, tile_kit=None
     cut = [sys.executable, '-B', mk, MKKIND_KIND.get(kind, kind), p['kinds'], member]
     kit = [sys.executable, '-B', tk, '--work', p['work'], '--tmpl', tmpl_kit, '--kind', kind, '--tmpl-kind', TMPL.get(kind, DEFAULT_TMPL), '--out', p['kit']]
     for nm, x, y in edge_taps(clocks): kit += ['--edge-clock', '%s=%g,%g' % (nm, x, y)]
-    gen = ['python3', '-B', 'tools/die_plan/gen.py', 'phys', p['kit'] + '/mini_spine.json', '--types', p['module'], '--out', p['gen'],
-           '--kit-rtl', '%s=%s/rtlkit/files.f' % (p['module'], p['kit']), '--hold-ff-margin', '0', '--max-wire-um', '100', '--trial']
+    # genenv.sh (copied from the template by spine_tile_kit) is sourced in the same shell; the posthook then writes the tile-spec provenance
+    gen_py = ['python3', '-B', 'tools/die_plan/gen.py', 'phys', p['kit'] + '/mini_spine.json', '--types', p['module'], '--out', p['gen'],
+              '--rtl-root', '$OT_GEN_WT', '--kit-rtl', '%s=%s/rtlkit/files.f' % (p['module'], p['kit']), '--hold-ff-margin', '0', '--max-wire-um', '100', '--trial']
+    post = 'OT_SPINE_KIT=%s OT_SPINE_KIND=%s OT_SPINE_MEMBER=%s python3 -B %s' % (shlex.quote(p['kit']), kind, member, shlex.quote(os.path.join(HERE, 'spine_posthook.py')))
+    gen = ['bash', '-c', 'set -e; cd "$OT_GEN_WT"; . %s/genenv.sh; %s; %s' % (shlex.quote(p['kit']), ' '.join(gen_py), post)]
     return dict(cut=cut, kit=kit, gen=gen)
 
 
@@ -117,7 +120,7 @@ def main(argv=None):
     if subprocess.call(cmds['cut']): raise SystemExit('cut/proof failed')
     if not proof_ok(p['work']): raise SystemExit('recompose proof is not rc 0: %s/proof/cut-equivalence.json' % p['work'])
     if subprocess.call(cmds['kit']): raise SystemExit('spine_tile_kit failed')
-    if subprocess.call(cmds['gen'], cwd=os.environ.get('OT_GEN_WT', REPO)): raise SystemExit('gen.py phys failed')
+    if subprocess.call(cmds['gen'], env=dict(os.environ, OT_GEN_WT=os.environ.get('OT_GEN_WT', REPO))): raise SystemExit('gen.py phys failed')
     print('KIT READY', p['gen']); print(launch_line(root, kind)); return 0
 
 

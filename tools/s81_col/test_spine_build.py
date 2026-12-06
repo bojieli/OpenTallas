@@ -29,7 +29,7 @@ def test_commands_and_launch():
     assert c['cut'][-3:] == ['ot_s81_spine_h10r2', '/r/kinds', 'm']          # landing kinds are cut with the h10r2 layout
     assert c['kit'][c['kit'].index('--tmpl-kind') + 1] == 'ot_s81_spine_h10r2'
     assert c['kit'].count('--edge-clock') == 3 and 'fclk_in_cland_dn_0=360,216' in c['kit']
-    assert c['gen'][c['gen'].index('--types') + 1] == 'ot_s81_spine_h10r2l3__t1'
+    assert '--types ot_s81_spine_h10r2l3__t1' in c['gen'][-1] and 'genenv.sh' in c['gen'][-1] and 'spine_posthook.py' in c['gen'][-1]
     d = S.commands('ot_s81_spine_h9r1', 'm', '/r', '/r/tmpl')
     assert d['kit'][d['kit'].index('--tmpl-kind') + 1] == 'ot_s81_spine_h9r2' and '--edge-clock' not in d['kit']
     ln = S.launch_line('/r', 'ot_s81_spine_h9r1')
