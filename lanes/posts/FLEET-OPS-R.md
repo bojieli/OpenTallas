@@ -2464,3 +2464,4 @@
 - 2026-12-06 10:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc8: the automatic cleanup timer has not completed a pass for 138 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on epyc8
 - 2026-12-06 10:01 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc9: the automatic cleanup timer has not completed a pass for 137 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on epyc9
 - 2026-12-06 10:01 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc10: the automatic cleanup timer has not completed a pass for 134 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on epyc10
+- 2026-12-06 10:02 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc13: the automatic cleanup timer has not completed a pass for 138 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on epyc13
