@@ -15931,3 +15931,6 @@
   [redirect] S81-CRS4 -> XTAP2 (stood down; chain S81-CRS4 > XTAP2)
 - 2026-12-06 05:20 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> S81-DSDVDENS, SVC2; cc FP-CONVERGE-S81] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): S81 dsdv_slice_kv512_C__t1 PLACE-GP 143h50m epyc13:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/S81-DSDVDENS/dsdv_slice_kv512_C__t1_1130110304/gen/dsdv_slice_kv512_C__t1/vis_review/place-gp-1130-0515PST
   [redirect] S81-DSDVDENS -> SVC2 (stood down; chain S81-DSDVDENS > SVC2)
+- 2026-12-06 05:20 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> S81-ROWS-R2-LEAF, LEAF-VP2, COORD; cc FP-CONVERGE-S81] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): S81 ot_s81sl_leaf__t35 PLACE-GP 97h05m epyc13:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/866fe34574/private/S81-ROWS-R2-LEAF/ot_s81sl_leaf__t35_1202070518/gen/ot_s81sl_leaf__t35/vis_review/place-gp-1202-0400PST
+  [redirect] S81-ROWS-R2-LEAF -> COORD (chain end LEAF-VP2 is dead per LIVE-LANES.tsv; die integrator)
+  [redirect] S81-ROWS-R2-LEAF -> LEAF-VP2 (stood down; chain S81-ROWS-R2-LEAF > LEAF-VP2)
