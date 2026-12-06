@@ -104,5 +104,21 @@
     "client_pid": 2000079,
     "unit": "oth-ubuntu-2003018-1796557720",
     "image_id": "sha256:564af5a390ba03c19b6717262f34c674d66548fc9bfe022eec10c9f40aee9749"
+  },
+  "clockcap12_m9": {
+    "host": "epyc13",
+    "unit": "oth-ubuntu-780552-1796570880",
+    "path": "/srv/opentallas-scratch2/claude/CODEX3-KVPC/root_hold_clockcap12_m9/kit/route.receipt",
+    "base_recipe": "clockfirst.sh",
+    "config_overlay": "override export MAX_ROUTING_LAYER = M9",
+    "config_sha256": "aa667b402eb78b3672d7d14e843a877da8fbc5c6f1b0636cb38e00855da6898e",
+    "image_id": "sha256:0ccf995aeaef0424c9c636e39491c980f3a06d6deb0d4cf9c7afc5e2cc25bd6d",
+    "source_odb_sha256": "9f050cfa86c943f76b94e40edabc0bf45c21febfeb308cea41b52619c39fabac",
+    "basis": {
+      "label": "INTERMEDIATE_DRT",
+      "clockcap12_iteration": 5,
+      "total_markers": 357,
+      "m8_short_markers": 124
+    }
   }
 }
