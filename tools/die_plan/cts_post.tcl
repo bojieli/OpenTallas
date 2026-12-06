@@ -64,6 +64,8 @@ if {[file exists [file join $cp_dir latch_restore.tcl]]} { set ::ot_lr_tag post_
 # S81-SERDES 12-01 (opt-in OT_S81_CHN_CK_PAD=1): delay the u_dec.u_chn macro clock pin until its falling-edge lockups meet
 # timing (chn_ck_pad.tcl). After every clock balance pass (nothing re-balances the padded branch), before PG connect.
 if {[info exists ::env(OT_S81_CHN_CK_PAD)] && $::env(OT_S81_CHN_CK_PAD) eq "1"} { uplevel #0 [list source [file join $cp_dir chn_ck_pad.tcl]] }
+# XTAP2 12-05 (opt-in plan row hard_cores[].clk_pin_delay): delay cell on hard-core clock pins, after the balance passes
+if {[info exists ::env(OT_CORE_CK_DELAY)] && $::env(OT_CORE_CK_DELAY) eq "1"} { uplevel #0 [list source [file join $cp_dir core_ck_delay.tcl]] }
 # FLOW 2026-10-26 PG: every clock/pad/leaf cell created up to here gets its supplies before 4_1_cts.odb is written
 # (global_connect skips dont_touch cells: s8b ot_ms_* spine buffers), then a hard check (OT_PG_OPEN fails CTS).
 # TOOL-RESET T2b (COORD 506f8ff, default on with the reset tree): removal repair on the async group after CTS (rst_removal.tcl:

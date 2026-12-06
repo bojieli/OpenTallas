@@ -9985,6 +9985,7 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
     cfg += orpatch_lines()     # TOOL-ORPATCH 11-28, opt-in patched-image knobs (OT_GRT_NET_LAYERS, OT_GPL_TD_OVERFLOW)
     cfg += _multivt_cfg(kd)    # TOOL-MULTIVT 11-29, opt-in OT_MULTIVT=lvt|lvt+slvt (LVT/SLVT for STA + resizer; synth stays RVT)
     import router_tech_rules as _RTR; cfg += _RTR.stage(kd, _RTR.setting(tn))   # ROUTER-TECH 12-05 (WING-NM): deck M4.S.5/M5.S.5 PRL rule in the tech LEF; default prl on the S81 column wing kit only, opt-in elsewhere
+    import core_ck_delay as _CKD; cfg += _CKD.install(P.types[tn], kd)   # XTAP2 12-05, opt-in hard_cores[].clk_pin_delay (seam hold closed on the clock)
     cfg += orpatch_post_gpl_lines(cfg, kd)   # TOOL-ORPATCH O2 11-29, opt-in OT_EST_NET_LAYERS=1 (last: chains the kit's POST_GLOBAL_PLACE_TCL)
     (kd / "config.mk").write_text("\n".join(cfg) + "\n")
     if macros and hold_ff_margin is not None:

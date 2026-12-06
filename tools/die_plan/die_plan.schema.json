@@ -5493,6 +5493,24 @@
         "cells_basis": {
          "type": "string"
         },
+        "clk_pin_delay": {
+         "type": "object",
+         "required": [
+          "pin",
+          "cell"
+         ],
+         "additionalProperties": false,
+         "properties": {
+          "pin": {
+           "type": "string",
+           "minLength": 1
+          },
+          "cell": {
+           "type": "string",
+           "minLength": 1
+          }
+         }
+        },
         "core_latency": {
          "type": "object"
         },

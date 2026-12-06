@@ -2673,6 +2673,10 @@ SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["h
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["hard_cores"]["items"]["properties"]["params"] = {"type": "object", "minProperties": 1, "additionalProperties": {"type": ["integer", "string"]}}
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["hard_cores"]["items"]["properties"]["cells"] = {"type": "integer", "minimum": 0}
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["hard_cores"]["items"]["properties"]["cells_basis"] = {"type": "string"}
+# XTAP2 12-05 (opt-in): one delay cell on a hard-core clock pin after CTS (core_ck_delay.py)
+SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["hard_cores"]["items"]["properties"]["clk_pin_delay"] = {
+    "type": "object", "required": ["pin", "cell"], "additionalProperties": False,
+    "properties": {"pin": {"type": "string", "minLength": 1}, "cell": {"type": "string", "minLength": 1}}}
 # CORE-LAT-1 (DIE-QC-103 11-14): declared hard-core cycles {out:{bus:n}, in:{pin:n}, note}; tools/die_plan/core_latency.py
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["hard_cores"]["items"]["properties"]["core_latency"] = {"type": "object"}
 # CORE-LAT-2 (COORD 11-19): declared cycles in the type's own soft logic {out:{bus:n}, inst, note}; core_latency.soft_out_cycles
