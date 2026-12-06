@@ -5490,6 +5490,58 @@ def admit_first_ok(dst, mem, cmd, say=lambda m: None, run_ssh=None):
     return True
 
 
+def pick_fresher(mtimes, src, slack=2.0):
+    """SPILL-FRESH (FLEET-UTIL 12-06, ECTLK q2 died exit 127 on epyc8: the lane dir was spilled from epyc7's OLDER copy and lacked the newly written run_core_s1.sh):
+    {host: newest file mtime of the spilled roots, None when unknown} -> the host whose copy is newer than src's by more than slack seconds (the newest), else ''"""
+    base = mtimes.get(src)
+    if base is None:
+        return ""
+    best = max(((t, h) for h, t in mtimes.items() if h != src and t is not None), default=None)
+    return best[1] if best and best[0] > base + slack else ""
+
+
+def newest_mtime(host, roots, timeout=90):
+    """newest file mtime under the roots on host (None: host lacks them / timeout / error)"""
+    q = " ".join(shlex.quote(r) for r in roots)
+    try:
+        r = ssh_sh(host, f"for r in {q}; do [ -e \"$r\" ] || exit 3; done; find {q} -type f -printf '%T@\\n' 2>/dev/null | sort -n | tail -1", timeout=timeout)
+    except Exception:
+        return None
+    try:
+        return float(r.stdout.strip().splitlines()[-1]) if r.returncode == 0 and r.stdout.strip() else None
+    except ValueError:
+        return None
+
+
+def freshen_source(src, roots, say):
+    """bring src's copy of the spilled roots up to date from the host that holds the newest one (rsync -a --update, never --delete); a spill then copies current files.  Never fails the job."""
+    if os.environ.get("OT_RUN_NO_SPILL_FRESH") == "1":
+        return
+    try:
+        others = [h for h in HOSTS if h != src and h not in ("epyc2", "intel1")]      # terminated hosts are never asked
+        with cf.ThreadPoolExecutor(len(others) + 1) as ex:
+            ts = dict(zip([src] + others, ex.map(lambda h: newest_mtime(h, roots), [src] + others)))
+        fh = pick_fresher(ts, src)
+        if not fh:
+            return
+        say(f"ot-run: SPILL-FRESH: {fh} holds a newer copy of {', '.join(roots)} than {src} ({ts[fh] - ts[src]:.0f} s newer); updating {src} from it first")
+        for r in roots:
+            ssh_sh(fh, f"rsync -a --update -e 'ssh -o BatchMode=yes -o ControlPath=none' {shlex.quote(r.rstrip('/') + '/')} {src}:{shlex.quote(r.rstrip('/') + '/')} 2>&1 | tail -2", timeout=1800)
+    except Exception as e:     # noqa: BLE001  freshness is a best-effort improvement, the spill proceeds as before
+        say(f"ot-run: SPILL-FRESH skipped: {type(e).__name__}: {str(e)[:120]}")
+
+
+def missing_refs(cmd, roots, exists):
+    """files named in the job's command inside the spilled roots that do not exist (exists(path) -> bool): a missing script is refused before launch, not run as exit 127"""
+    out = []
+    for tok in cmd:
+        for m in re.findall(r"(/srv/[^\s'\";|&()<>:=,${}*?]+)", str(tok)):
+            m = m.rstrip("/")
+            if any(m == r.rstrip("/") or m.startswith(r.rstrip("/") + "/") for r in roots) and m.rsplit("/", 1)[-1].find(".") >= 0 and not exists(m):
+                out.append(m)
+    return sorted(set(out))
+
+
 def spill_run(src, dst, roots, size_gb, mem, cmd, d, max_wait, say, disk=None, *,
               source_only_paths=(), verify_copyback=None):
     """Stage inputs, run on the worker, and copy its outputs back before guarded release.
@@ -5509,6 +5561,7 @@ def spill_run(src, dst, roots, size_gb, mem, cmd, d, max_wait, say, disk=None, *
     if fits is False:            # lost the race for that disk since spill_plan looked: nothing copied, the caller places again
         say(f"ot-run: SPILL to {dst} not started, no room: {why}")
         return None
+    freshen_source(src, roots, say)                    # SPILL-FRESH: copy from current files, not from an older host copy
     try:
         for k in range(SPILL_COPY_TRIES):
             r = spill_copy_fwd(src, dst, roots, stamp, metadata_scope=d,
@@ -5528,6 +5581,12 @@ def spill_run(src, dst, roots, size_gb, mem, cmd, d, max_wait, say, disk=None, *
         log_signal(f"SPILL-COPY-FAILED {roots} {src} -> {dst} pid {os.getpid()}: {r.stderr.strip()[-160:]}")
         return None
     say(f"ot-run: SPILL: copied {r.sent} changed entries in {time.time() - t0:.0f} s; running on {dst}; written files go back to {src} after the run")
+    gone = missing_refs(cmd, roots, lambda q: ssh_sh(dst, f"test -e {shlex.quote(q)}", timeout=60).returncode == 0)
+    if gone:                                           # SPILL-FRESH: a script the command names is not on the target: refuse now with the reason (was: admitted, then exit 127)
+        say(f"ot-run: SPILL REFUSED: {len(gone)} file(s) named by the command are missing on {dst} after the copy ({', '.join(gone[:3])}); they are not on {src} either. NOT RUN.")
+        log_signal(f"SPILL-MISSING-REF {gone[:3]} {src} -> {dst} pid {os.getpid()}")
+        ssh_sh(dst, f"rm -f {stamp}", timeout=60)
+        return 78
     log_signal(f"SPILL {roots} {src} -> {dst} pid {os.getpid()}: {' '.join(cmd)[:200]}")
     pid = os.getpid()
     rec = dict(tag=tag, pid=pid, pid_start=_proc_start_ticks(pid), src=src, dst=dst, roots=roots,
