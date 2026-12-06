@@ -1,0 +1,70 @@
+{
+  "scope": "Four-state randomized functional comparison using the project behavioral head-eighths at co-timed clocks; circuit equivalence remains pending.",
+  "candidate_odb_sha256": "51e3dd105c43b51e9a245fa66c06e58866e964f5010bae50b6d224bc94d43ea2",
+  "reference_odb_sha256": "35b851a6850c739e8cb7613d1184cbcb63e889d06bc564d39c96743ac491115c",
+  "simulator_unit": "oth-ubuntu-2634488-1796528320",
+  "child_clock_audit_unit": "oth-ubuntu-2600023-1796528234",
+  "input_rank_cycles": 1,
+  "files": {
+    "before.v": "f30c4a5e7b9d4741a9edd0e5c3895c439be31fc1cceaecb71a29c4644a11f3e2",
+    "after.v": "853b3e89eb336daae4fedd28ffbdf1ed3061d303da424110bebcc6beda58d201",
+    "models.v": "074b3037d72b192fe5d4caa5c1b0214f6c674ad2ebfe0060b0b648f76a1a8eeb",
+    "stubs.sv": "c080e31140feacf2576ab6c06a9d823fe6be6448c55aaf935be459d82d85b0cd",
+    "ports.sv": "7cd3a8f6fc2675eb8e2a7baff5f75285c19d3f9e8aaa7b81d29b816127f43407",
+    "make_sim.py": "c6bb0da8c2a1c153192e31ee2dff5485f8e46a3dec71685f9fba253b40f88207",
+    "rank_sim.sh": "29db714c93bd1435bffdd25ea67b5a648fc4ca4ac471a85bfe0a1ea91558a7a8",
+    "compare.sv": "429e044a583e82521a78e1895cfcf4c7aadb5e36e828170a867cc83436e51340"
+  },
+  "experiments": {
+    "checked": [
+      "RANK_SIM cycles=80 bus_mismatches=0 unknown_bus_samples=0 changed_bus_samples=1341",
+      "RANK_SIM PASS"
+    ],
+    "bypass": [
+      "RANK_SIM cycles=80 bus_mismatches=800 unknown_bus_samples=0 changed_bus_samples=1341",
+      "RANK_SIM DETECTED"
+    ]
+  },
+  "children": [
+    {
+      "master": "kv3_head_eighth_e0",
+      "odb_sha256": "77bf22569002fa5bcccceb030dafd6e65f53840b0eda3065e386ed66601a7914",
+      "direct_instance_terminals": {
+        "g_front_0_u_front__clk[0]": 1,
+        "g_t_0_u_l8__clk[0]": 0,
+        "g_t_0_u_stin__clk[0]": 0,
+        "g_t_0_u_stk__clk[0]": 0,
+        "g_t_1_u_l8__clk[0]": 0,
+        "g_t_1_u_stin__clk[0]": 0,
+        "g_t_1_u_stk__clk[0]": 0,
+        "u_kt__clk[0]": 0
+      }
+    },
+    {
+      "master": "kv3_head_eighth_e2",
+      "odb_sha256": "2818b490504c3e6fabac8e7aab1491d954f11044042b9783c30bd813afacce38",
+      "direct_instance_terminals": {
+        "g_front_1_u_front__clk[0]": 1,
+        "g_t_4_u_l8__clk[0]": 0,
+        "g_t_4_u_stin__clk[0]": 0,
+        "g_t_4_u_stk__clk[0]": 0,
+        "g_t_5_u_l8__clk[0]": 0,
+        "g_t_5_u_stin__clk[0]": 0,
+        "g_t_5_u_stk__clk[0]": 0
+      }
+    },
+    {
+      "master": "kv3_head_eighth_e6",
+      "odb_sha256": "37e42e905c9d9df5465a1fe65697af3788f0ef2e02cdaf811703a48210aef4dd",
+      "direct_instance_terminals": {
+        "g_front_3_u_front__clk[0]": 1,
+        "g_t_12_u_l8__clk[0]": 0,
+        "g_t_12_u_stin__clk[0]": 0,
+        "g_t_12_u_stk__clk[0]": 0,
+        "g_t_13_u_l8__clk[0]": 0,
+        "g_t_13_u_stin__clk[0]": 0,
+        "g_t_13_u_stk__clk[0]": 0
+      }
+    }
+  ]
+}

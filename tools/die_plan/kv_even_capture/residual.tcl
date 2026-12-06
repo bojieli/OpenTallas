@@ -18,7 +18,13 @@ proc driver {net} {
     foreach t [$net getITerms] {if {[$t getIoType] eq "OUTPUT"} {return [$t getInst]}}
     error "no driver for [$net getName]"
 }
-set guard [expr {[file exists /work/headroom.ps] ? 6.0 : 0.0}]
+set guard 0.0
+if {[file exists /work/headroom.ps]} {
+    set settings [open /work/headroom.ps]
+    set guard [string trim [read $settings]]
+    close $settings
+}
+set sized [file exists /work/sized]
 if {$guard==0} {
     set name {lkf_nk_head2_e0_g_front_0_u_front_q_data_in[294]$_DFF_P_}
     set ff [dict get $byname $name]
@@ -38,9 +44,25 @@ if {$guard==0} {
     [$fast findITerm Y] connect $n
     $ck connect $n
     puts "RESIDUAL one clock stage removed for $name"
- }
+}
 set prefix [expr {$guard>0 ? "guard6" : "rank_final"}]
+if {$sized} {set prefix rankpad}
 set buf [[ord::get_db] findMaster BUFx2_ASAP7_75t_R]
+set hb [[ord::get_db] findMaster HB4xp67_ASAP7_75t_R]
+# In the fast Liberty, HB4 adds at least 33 ps at 5 ps slew and 0.36 fF.
+# The previous BUFx2 experiment measured 9.8--17.8 ps for near-hold pins.
+proc hold_cells {target} {
+    global sized hb buf
+    set cells {}
+    if {$sized} {
+        while {$target>10.0} {
+            lappend cells $hb
+            set target [expr {$target-33.0}]
+        }
+    }
+    if {$target>0.0} {lappend cells $buf}
+    return $cells
+}
 set f [open /work/min.tsv]
 set k 0
 while {[gets $f line]>=0} {
@@ -52,13 +74,17 @@ while {[gets $f line]>=0} {
     if {[[$i getMaster] isBlock]} {error "no standard-cell site at a hard pin"}
     set p [$i findITerm [string range $pin $pos+1 end]]
     if {$p eq "NULL" || [$p getIoType] ne "INPUT"} {error "missing pin $pin"}
-    set pre [odb::dbInst_create $b $buf ${prefix}_hold_[incr k]]
-    $pre setLocation {*}[$i getLocation]
-    $pre setPlacementStatus PLACED
-    set mid [odb::dbNet_create $b ${prefix}_data_$k]
-    [$pre findITerm A] connect [$p getNet]
-    [$pre findITerm Y] connect $mid
-    $p connect $mid
+    set prev [$p getNet]
+    foreach cell [hold_cells [expr {$guard-$slack}]] {
+        set pre [odb::dbInst_create $b $cell ${prefix}_hold_[incr k]]
+        $pre setLocation {*}[$i getLocation]
+        $pre setPlacementStatus PLACED
+        set mid [odb::dbNet_create $b ${prefix}_data_$k]
+        [$pre findITerm A] connect $prev
+        [$pre findITerm Y] connect $mid
+        set prev $mid
+    }
+    $p connect $prev
     puts "RESIDUAL hold $pin $slack"
 }
 close $f
