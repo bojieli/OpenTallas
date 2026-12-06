@@ -1,0 +1,1 @@
+- 2026-12-06 06:47 PST DONE [CODEX3-KVPVROW] ot-run oth-ubuntu-3642030-1796560137 on outgoing-giraffe: rc=0 after 10798 s, ended 14:47:45, log /srv/opentallas-scratch2/claude/CODEX3-KVPVROW/v12-a.otrun.log, cmd: --hosts epyc8 --no-spill --mem 120 --threads 16 --disk 60 --dir /srv/opentallas-scratch2/claude/CODEX3-KVPVROW -- bash /srv/opentallas-scrat
