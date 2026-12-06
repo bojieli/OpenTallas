@@ -10728,3 +10728,97 @@ Current handoff: handoff/claude_to_codex_1125_2005.md. Latest live paths, job ID
 - KV 99793e6e91e3 current. KV owner covers Hub Row6/C3b, native C3 failure follow-on, Porch/SD. PC, PV/CTS, HG/HGI split among their existing owners. Exact PC v3 old a3 waited at geom after paid place and a4 is actually active. Native PC-v1 nine reviewed BAD images share PCC/SRAM inlet overload. Fresh PV v3ne/v4n/v6e reviewed BAD. Token owns native DS frame alignment and QW C3 exact boot/PCC interfaces; HBM stays parked.
 - Main ad0166dfff23 count pipeline fix in native stock qualification since 04:38. Fleet d3d1cd6b98bf. Existing Hub owner recovers scratch through stock controls; at takeover intel1 46 GiB, epyc8 140, epyc10 270, no floor override. AGIdock free 3.4 TiB. Current census 499, any 630 prior to hourly stock refresh. No owner question at takeover.
 - Required exact rendered route review during takeover applied to both services using the two exact intel2 user-unit zzzzzz-codex-viewed-route-1203.conf drop-ins; no service restarted. Remove only these takeover additions at handback after preserving plan holds and standalone authorized settings.
+
+## CODEX active work, 2026-12-06 11:44 PST
+- S81 (S81-QUEUE / COL-DIEFRAME / LEAF-REG / SVC-ARRIVAL / PLATEAU-ECO). Current jobs: epyc8 COL-DIEFRAME START; epyc10 SVC-ARRIVAL reset; existing leaf and SerDes watchers. Next: Resolve two START and nine anchor findings, resume reset-aware SVC bind, follow signed t13 to equivalence.
+- HEAD (HEAD-DECKFIX2 / HEAD-HL8 / HEAD-SERDES). Current jobs: epyc9 HEAD-DECKFIX2 w2 recovery and stock tiles. Next: Six recovered tiles zero shorts; reroute t25_27 east clock-pin access and finish staged merged-deck assembly.
+- QC (QC-PUB / QC-SEAMS / STAGE1-PROFILE / MDRC-EMPTY). Current jobs: epyc8 QC-OWNER cbn cld7 saved CTS and r002t wave. Next: Stage-1 GRT patch isolates FF-only hold hook, resume saved CTS, continue successor physical forms and merge-DRC closure.
+- KV (KV-DIEPLAN / PV-GROW / PV-ELASTIC / KV-EA2 / KV-RESET). Current jobs: epyc10 PV-GROW g10xB5 and e2 preparation. Next: Fix earlier-writer overrides, frozen V-port receipt and split-tag integration. HG v3 placement BAD, structural strip/relay work continues.
+- TOKEN (TOKEN / FUND-LEAF / PAIR-ELASTIC / KV-PAIR2). Current jobs: epyc8 token projection, combined pair traces. Next: Advance the S81 gated projection and corrected KV whole-die pair gate; Qwen component 360/360 is scoped.
+- HBM (HBM-FORMS-1 / TOK-HBM). Current jobs: owner-parked; no new job. Next: Preserve collected evidence and leave the owner park in force.
+- Flow (KIT-WAVE-12 / STAGE1-PROFILE / REVIEW). Current jobs: 140 scanner failures, 7 absent placement kits on exact paths. Next: Publish scanner and relaunch exact affected rows; preserve real visual holds and diagnose deleted checkpoint recovery.
+- Fleet (FLEET-OPS-R / RETIRE-FIX / COUNT-INTEG). Current jobs: all five workers loaded; view restore queue. Next: Legacy cleanup alert explained by the active replacement sweep. Recover counted views and fix copy-only restore worker empty db error.
+- Merge (MERGE-QUEUE-1 / OT-TOOLS-SYNC / REDWATCH). Current jobs: rt/current 0b4201d1600c fleetwide, housekeep push active. Next: Replace two timing-racy fixtures, unblock scoped redwatch replay, publish tested fixes.
+
+Active queue index from the latest hub snapshot. Exact paths, active units and results are in each linked lane post and its automatic event log.
+
+- KV-EA2 | 2026-12-06 18:20 RESULT | lanes/posts/KV-EA2.md and lanes/posts-auto/KV-EA2.md
+- HEAD-DECKFIX2 | 2026-12-06 14:20 HOSTS | lanes/posts/HEAD-DECKFIX2.md and lanes/posts-auto/HEAD-DECKFIX2.md
+- DIECLK2 | 2026-12-06 13:10 RESULT | lanes/posts/DIECLK2.md and lanes/posts-auto/DIECLK2.md
+- FLOW-GUARD | 2026-12-06 11:29 ALERT | lanes/posts/FLOW-GUARD.md and lanes/posts-auto/FLOW-GUARD.md
+- SMELL-WATCH | 2026-12-06 11:21 SMELL | lanes/posts/SMELL-WATCH.md and lanes/posts-auto/SMELL-WATCH.md
+- OT-TOOLS-SYNC | 2026-12-06 11:21 NEEDS-ACTION | lanes/posts/OT-TOOLS-SYNC.md and lanes/posts-auto/OT-TOOLS-SYNC.md
+- CODEX-BINDRIDER | 2026-12-06 11:21 FINAL | lanes/posts/CODEX-BINDRIDER.md and lanes/posts-auto/CODEX-BINDRIDER.md
+- ECTLK-REHARDEN | 2026-12-06 11:20 DIED | lanes/posts/ECTLK-REHARDEN.md and lanes/posts-auto/ECTLK-REHARDEN.md
+- CODEX3-SERDES | 2026-12-06 11:19 STATE | lanes/posts/CODEX3-SERDES.md and lanes/posts-auto/CODEX3-SERDES.md
+- QC-PUB | 2026-12-06 11:19 STATE | lanes/posts/QC-PUB.md and lanes/posts-auto/QC-PUB.md
+- FAIL-ROUTE-1115 | 2026-12-06 11:18 NEEDS-ACTION | lanes/posts/FAIL-ROUTE-1115.md and lanes/posts-auto/FAIL-ROUTE-1115.md
+- CBC-RULES-1119 | 2026-12-06 11:17 HOURLY | lanes/posts/CBC-RULES-1119.md and lanes/posts-auto/CBC-RULES-1119.md
+- VIEW-CANARY | 2026-12-06 11:17 ALERT | lanes/posts/VIEW-CANARY.md and lanes/posts-auto/VIEW-CANARY.md
+- AUTO-CLEAN | 2026-12-06 11:17 ALERT | lanes/posts/AUTO-CLEAN.md and lanes/posts-auto/AUTO-CLEAN.md
+- lanes-wt | 2026-12-06 11:17 DIED | lanes/posts/lanes-wt.md and lanes/posts-auto/lanes-wt.md
+- NOPROG-WATCHDOG | 2026-12-06 11:15 NEEDS-LANE | lanes/posts/NOPROG-WATCHDOG.md and lanes/posts-auto/NOPROG-WATCHDOG.md
+- CODEX3-KVPC | 2026-12-06 11:15 STATE | lanes/posts/CODEX3-KVPC.md and lanes/posts-auto/CODEX3-KVPC.md
+- TABLE-AUTO | 2026-12-06 11:12 STATE | lanes/posts/TABLE-AUTO.md and lanes/posts-auto/TABLE-AUTO.md
+- QC-OWNER | 2026-12-06 11:12 DIED | lanes/posts/QC-OWNER.md and lanes/posts-auto/QC-OWNER.md
+- SPINE-H10 | 2026-12-06 11:11 WATCH | lanes/posts/SPINE-H10.md and lanes/posts-auto/SPINE-H10.md
+- PROGRESS-WATCH | 2026-12-06 11:11 ALERT | lanes/posts/PROGRESS-WATCH.md and lanes/posts-auto/PROGRESS-WATCH.md
+- CODEX3-COLHOLD | 2026-12-06 11:11 STATE | lanes/posts/CODEX3-COLHOLD.md and lanes/posts-auto/CODEX3-COLHOLD.md
+- CODEX3-SVCRT | 2026-12-06 11:10 MEASURED | lanes/posts/CODEX3-SVCRT.md and lanes/posts-auto/CODEX3-SVCRT.md
+- SERDES-ECO-STG | 2026-12-06 11:10 WATCH | lanes/posts/SERDES-ECO-STG.md and lanes/posts-auto/SERDES-ECO-STG.md
+- MERGE-QUEUE-1 | 2026-12-06 11:08 STATE | lanes/posts/MERGE-QUEUE-1.md and lanes/posts-auto/MERGE-QUEUE-1.md
+- DSDV-PG | 2026-12-06 11:07 AUTO-STATE | lanes/posts/DSDV-PG.md and lanes/posts-auto/DSDV-PG.md
+- CODEX2-LEAF74 | 2026-12-06 11:06 STATE | lanes/posts/CODEX2-LEAF74.md and lanes/posts-auto/CODEX2-LEAF74.md
+- SVC-ARRIVAL | 2026-12-06 11:05 DIED | lanes/posts/SVC-ARRIVAL.md and lanes/posts-auto/SVC-ARRIVAL.md
+- CODEX3-HICHAIN | 2026-12-06 11:05 DIED | lanes/posts/CODEX3-HICHAIN.md and lanes/posts-auto/CODEX3-HICHAIN.md
+- STAGE1-PROFILE | 2026-12-06 11:03 DIED | lanes/posts/STAGE1-PROFILE.md and lanes/posts-auto/STAGE1-PROFILE.md
+- PV-GROW | 2026-12-06 11:03 DIED | lanes/posts/PV-GROW.md and lanes/posts-auto/PV-GROW.md
+- UNCLASSIFIED | 2026-12-06 11:01 NEEDS-LANE | lanes/posts/UNCLASSIFIED.md and lanes/posts-auto/UNCLASSIFIED.md
+- PV-ELASTIC | 2026-12-06 11:01 DIED | lanes/posts/PV-ELASTIC.md and lanes/posts-auto/PV-ELASTIC.md
+- COL-DIEFRAME | 2026-12-06 10:58 DIED | lanes/posts/COL-DIEFRAME.md and lanes/posts-auto/COL-DIEFRAME.md
+- LEAF-VP2 | 2026-12-06 10:55 REPLICATION | lanes/posts/LEAF-VP2.md and lanes/posts-auto/LEAF-VP2.md
+- MERGE-QUEUE | 2026-12-06 10:53 STATE | lanes/posts/MERGE-QUEUE.md and lanes/posts-auto/MERGE-QUEUE.md
+- KV-DIEPLAN-S | 2026-12-06 10:53 DIED | lanes/posts/KV-DIEPLAN-S.md and lanes/posts-auto/KV-DIEPLAN-S.md
+- qwen_compute | 2026-12-06 10:50 KIT-WAVE | lanes/posts/qwen_compute.md and lanes/posts-auto/qwen_compute.md
+- s81 | 2026-12-06 10:50 KIT-WAVE | lanes/posts/s81.md and lanes/posts-auto/s81.md
+- s81_head | 2026-12-06 10:50 KIT-WAVE | lanes/posts/s81_head.md and lanes/posts-auto/s81_head.md
+- qwen_kvsys | 2026-12-06 10:50 KIT-WAVE | lanes/posts/qwen_kvsys.md and lanes/posts-auto/qwen_kvsys.md
+- KV-DIEPLAN-N | 2026-12-06 10:43 DIED | lanes/posts/KV-DIEPLAN-N.md and lanes/posts-auto/KV-DIEPLAN-N.md
+- LEAF-REG | 2026-12-06 10:42 DIED | lanes/posts/LEAF-REG.md and lanes/posts-auto/LEAF-REG.md
+- CODEX3-QCSEAM | 2026-12-06 10:39 DIED | lanes/posts/CODEX3-QCSEAM.md and lanes/posts-auto/CODEX3-QCSEAM.md
+- BIND-TOL | 2026-12-06 10:39 DONE | lanes/posts/BIND-TOL.md and lanes/posts-auto/BIND-TOL.md
+- KV-DIEPLAN-M | 2026-12-06 10:35 DIED | lanes/posts/KV-DIEPLAN-M.md and lanes/posts-auto/KV-DIEPLAN-M.md
+- PLATEAU-ACT | 2026-12-06 10:33 PLATEAU-ACT | lanes/posts/PLATEAU-ACT.md and lanes/posts-auto/PLATEAU-ACT.md
+- QC-RESIDUE | 2026-12-06 10:30 DIED | lanes/posts/QC-RESIDUE.md and lanes/posts-auto/QC-RESIDUE.md
+- KIT-WAVE | 2026-12-06 10:27 WAIT-STATE | lanes/posts/KIT-WAVE.md and lanes/posts-auto/KIT-WAVE.md
+- UNCOUNTED-SIGNED | 2026-12-06 10:25 NEEDS-ACTION | lanes/posts/UNCOUNTED-SIGNED.md and lanes/posts-auto/UNCOUNTED-SIGNED.md
+- PAIR-ELASTIC | 2026-12-06 10:25 STATE | lanes/posts/PAIR-ELASTIC.md and lanes/posts-auto/PAIR-ELASTIC.md
+- NOPROG-FIX-1115 | 2026-12-06 10:22 STATE | lanes/posts/NOPROG-FIX-1115.md and lanes/posts-auto/NOPROG-FIX-1115.md
+- HOUSEKEEP | 2026-12-06 10:21 UPDATE | lanes/posts/HOUSEKEEP.md and lanes/posts-auto/HOUSEKEEP.md
+- CODEX3-QCNODE | 2026-12-06 10:20 DIED | lanes/posts/CODEX3-QCNODE.md and lanes/posts-auto/CODEX3-QCNODE.md
+- FLEET-UTIL | 2026-12-06 10:15 DIED | lanes/posts/FLEET-UTIL.md and lanes/posts-auto/FLEET-UTIL.md
+- FLOW-HEALTH-1 | 2026-12-06 10:14 STATE | lanes/posts/FLOW-HEALTH-1.md and lanes/posts-auto/FLOW-HEALTH-1.md
+- KV-EC | 2026-12-06 10:12 RESULT | lanes/posts/KV-EC.md and lanes/posts-auto/KV-EC.md
+- CODEX3-TILES | 2026-12-06 10:07 DIED | lanes/posts/CODEX3-TILES.md and lanes/posts-auto/CODEX3-TILES.md
+- COL-FULLROUTE-WATCH | 2026-12-06 10:07 STATE | lanes/posts/COL-FULLROUTE-WATCH.md and lanes/posts-auto/COL-FULLROUTE-WATCH.md
+- FLEET-WATCH-1015 | 2026-12-06 10:00 NOTICE | lanes/posts/FLEET-WATCH-1015.md and lanes/posts-auto/FLEET-WATCH-1015.md
+- LATCH-FLOP | 2026-12-06 10:00 CLOSE | lanes/posts/LATCH-FLOP.md and lanes/posts-auto/LATCH-FLOP.md
+- TILES2 | 2026-12-06 09:54 DIED | lanes/posts/TILES2.md and lanes/posts-auto/TILES2.md
+- KV-PVALIGN | 2026-12-06 09:51 DIED | lanes/posts/KV-PVALIGN.md and lanes/posts-auto/KV-PVALIGN.md
+- S81-G2G-R4 | 2026-12-06 09:49 DIED | lanes/posts/S81-G2G-R4.md and lanes/posts-auto/S81-G2G-R4.md
+- SVC-ARRIVAL2 | 2026-12-06 09:37 STATE | lanes/posts/SVC-ARRIVAL2.md and lanes/posts-auto/SVC-ARRIVAL2.md
+- LI-ROMREAD | 2026-12-06 09:37 DIED | lanes/posts/LI-ROMREAD.md and lanes/posts-auto/LI-ROMREAD.md
+- KV-DIEPLAN | 2026-12-06 09:36 DIED | lanes/posts/KV-DIEPLAN.md and lanes/posts-auto/KV-DIEPLAN.md
+- FLOW-RESUME | 2026-12-06 09:34 DIED | lanes/posts/FLOW-RESUME.md and lanes/posts-auto/FLOW-RESUME.md
+- SVC-RTLSTAGES | 2026-12-06 09:27 PUSHED | lanes/posts/SVC-RTLSTAGES.md and lanes/posts-auto/SVC-RTLSTAGES.md
+- KV-DIEPLAN-R | 2026-12-06 09:21 DIED | lanes/posts/KV-DIEPLAN-R.md and lanes/posts-auto/KV-DIEPLAN-R.md
+- KV-DIEPLAN-J | 2026-12-06 09:20 DIED | lanes/posts/KV-DIEPLAN-J.md and lanes/posts-auto/KV-DIEPLAN-J.md
+- REPEAT-STOP | 2026-12-06 09:18 NEEDS-ACTION | lanes/posts/REPEAT-STOP.md and lanes/posts-auto/REPEAT-STOP.md
+- CODEX3-LEAFREP | 2026-12-06 09:07 DIED | lanes/posts/CODEX3-LEAFREP.md and lanes/posts-auto/CODEX3-LEAFREP.md
+- HEAD-DECKFIX | 2026-12-06 09:03 DIED | lanes/posts/HEAD-DECKFIX.md and lanes/posts-auto/HEAD-DECKFIX.md
+- QC-INTEGRATOR | 2026-12-06 09:02 DIED | lanes/posts/QC-INTEGRATOR.md and lanes/posts-auto/QC-INTEGRATOR.md
+- HOLD-OVERDUE | 2026-12-06 09:00 ALERT | lanes/posts/HOLD-OVERDUE.md and lanes/posts-auto/HOLD-OVERDUE.md
+- CODEX3-HEADCLK | 2026-12-06 09:00 DIED | lanes/posts/CODEX3-HEADCLK.md and lanes/posts-auto/CODEX3-HEADCLK.md
+- DIECLK | 2026-12-06 08:46 DIED | lanes/posts/DIECLK.md and lanes/posts-auto/DIECLK.md
+- COL-PLAN2 | 2026-12-06 08:39 DIED | lanes/posts/COL-PLAN2.md and lanes/posts-auto/COL-PLAN2.md
+- COUNT-INTEG-2 | 2026-12-06 08:31 DIED | lanes/posts/COUNT-INTEG-2.md and lanes/posts-auto/COUNT-INTEG-2.md
