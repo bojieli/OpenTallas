@@ -75,3 +75,20 @@ def test_main_dry_writes_runner_and_resume_from(tmp_path, capsys):
     assert (k / "config.mk").read_text() == "export OT_TOOLPLACE_CTS_REPAIR = 1\n"       # kit inputs untouched
     assert "STAGE1-RESUME DRY" in capsys.readouterr().out
     assert R.main([str(tmp_path)]) == 2
+
+
+def test_stage2_needs_the_stage1_record_then_runs_the_full_flow(tmp_path, capsys):
+    import gen_phys
+    import json
+    k = tmp_path / "out" / "kit"
+    k.mkdir(parents=True)
+    (k / "config.mk").write_text("x\n")
+    (k.parent / "run_kit.sh").write_text(gen_phys.RUN_KIT)
+    assert R.main([str(k), "--stage", "2"]) == 4 and "REFUSED" in capsys.readouterr().out
+    (k / "stage1").mkdir()
+    (k / "stage1" / "signoff.json").write_text(json.dumps(dict(profile="stage1", tier="NOT-ROUTED")))
+    assert R.main([str(k), "--stage", "2"]) == 4
+    (k / "stage1" / "signoff.json").write_text(json.dumps(dict(profile="stage1", tier="ROUTED")))
+    assert R.main([str(k), "--stage", "2"]) == 0
+    out = capsys.readouterr().out
+    assert "OT_STAGE=2 bash" in out and "stage1_backfill.py" not in out.split("STAGE1-RESUME DRY")[1] and (k / ".resume_from").read_text() == "cts\n"

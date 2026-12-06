@@ -17,6 +17,14 @@ What it does (config.mk and every other kit input stay byte-identical, so no pro
      The old unit is stopped INSIDE the new job, after admission, so the kit dir is never unattended and never run twice at once.
      The last step writes the stage-1 record (short scan + PG connectivity) with the current signoff.py and spools the tier ROUTED export.
 A kit generated since 12-06 already runs this way: it needs no resume tool, only a plain restart of its run_kit.sh.
+
+STAGE 2 (timing, after the stage-1 export; OWNER rule 1: never before it):
+    python3 -I stage1_resume.py KIT --stage 2 [--from cts] [--mem GB] [--launch]
+  runs the SAME runner with OT_STAGE=2: hold / setup repair, timing gates and the timing sign-off are back on, resumed in place from the
+  kit's CTS database (default --from cts: the repairs act on 4_cts / 5_1_grt, so GRT and the detail route are redone; the stage-1 routed
+  database in KIT/run is REPLACED, which is why the tool refuses until a stage-1 record with tier ROUTED exists in KIT/stage1*/, i.e.
+  the stage-1 result was recorded and spooled for export first; --force skips that check).  It is not a post-route ECO on the exported
+  database: that ECO pass does not exist in this tool.
 """
 import argparse
 import os
@@ -87,15 +95,29 @@ def stage1_runner(text):
     return text, missed, fatal
 
 
-def plan(kit, unit=None, mem=64, threads=16, goal="route", rt=None):
+def stage1_recorded(kit):
+    '''a stage-1 record with tier ROUTED exists in the kit (written and spooled before stage 2 may replace the routed database)'''
+    import glob
+    import json
+    for p in glob.glob(os.path.join(glob.escape(str(kit)), "stage1*", "signoff.json")):
+        try:
+            if json.load(open(p)).get("tier") == "ROUTED":
+                return p
+        except (OSError, ValueError):
+            pass
+    return None
+
+
+def plan(kit, unit=None, mem=64, threads=16, goal="route", rt=None, stage=1):
     kit = str(Path(kit).resolve())
     runner = os.path.join(os.path.dirname(kit), "run_kit_stage1.sh")
     rt = Path(rt) if rt else HERE.parent
     inner = []
     if unit:
         inner.append("python3 -I %s --unit %s || true" % (shlex.quote(str(rt / "fleet" / "ot-heavy-stop")), shlex.quote(unit)))
-    inner.append("OT_STAGE=1 bash %s %s %s %d %d; rc=$?" % (shlex.quote(runner), shlex.quote(kit), goal, mem, threads))
-    inner.append("[ $rc != 0 ] || SIGNOFF_DOCKER=docker python3 -I %s run %s --local" % (shlex.quote(str(rt / "autopilot" / "stage1_backfill.py")), shlex.quote(kit)))
+    inner.append("OT_STAGE=%d bash %s %s %s %d %d; rc=$?" % (stage, shlex.quote(runner), shlex.quote(kit), goal, mem, threads))
+    if stage == 1:
+        inner.append("[ $rc != 0 ] || SIGNOFF_DOCKER=docker python3 -I %s run %s --local" % (shlex.quote(str(rt / "autopilot" / "stage1_backfill.py")), shlex.quote(kit)))
     inner.append("exit $rc")
     cmd = ["python3", "-I", str(rt / "fleet" / "ot-run"), "--mem", str(mem), "--threads", str(threads), "--hosts", socket.gethostname().split(".")[0],
            "--dir", kit, "--", "bash", "-c", "; ".join(inner)]
@@ -111,6 +133,8 @@ def main(argv=None):
     ap.add_argument("--threads", type=int, default=16)
     ap.add_argument("--goal", default="route")
     ap.add_argument("--launch", action="store_true")
+    ap.add_argument("--stage", type=int, choices=(1, 2), default=1, help="2 = the timing pass (hold / setup repair + timing sign-off), after the stage-1 export")
+    ap.add_argument("--force", action="store_true", help="--stage 2 without a stage-1 ROUTED record in the kit")
     a = ap.parse_args(argv)
     kit = Path(a.kit).resolve()
     src = kit.parent / "run_kit.sh"
@@ -121,7 +145,13 @@ def main(argv=None):
     if fatal:
         print("STAGE1-RESUME REFUSED: this runner is too old for the stage-1 switch (missing: %s); regenerate the kit" % "; ".join(fatal))
         return 3
-    runner, cmd = plan(kit, a.unit, a.mem, a.threads, a.goal)
+    if a.stage == 2:
+        if not a.force and not stage1_recorded(kit):
+            print("STAGE1-RESUME REFUSED: --stage 2 replaces the routed database and %s has no stage-1 ROUTED record (stage1*/signoff.json); "
+                  "run stage 1 / stage1_backfill.py first, or --force" % kit)
+            return 4
+        a.start = a.start or "cts"
+    runner, cmd = plan(kit, a.unit, a.mem, a.threads, a.goal, stage=a.stage)
     Path(runner).write_text(text)
     for m in missed:
         print("STAGE1-RESUME note: step not in this runner (nothing to switch off): " + m)
