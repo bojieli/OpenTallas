@@ -162,6 +162,36 @@ def metadata_only_pass(rec):
     return True
 
 
+def routed_tier_pass(rec):
+    """TIER-ROUTED 12-06 (OWNER, narrowest path): True when a record that is NOT a clean sign-off (router DRC > 0 from 5_2_route.json) still meets
+    tier ROUTED: all-layer short scan of its own database = 0, macros powered (pg_connectivity / pg evidence), database hash bound (64 hex in
+    the short-scan report, equal to inputs.odb_sha256 when the record carries one).  Such a record is exported with tier ROUTED and its DRC
+    count, never as signed off (the counter's gates are untouched: the record's verdict stays NOT SIGNED and the INDEX source carries no
+    R-MINIMAL).  The same text runs on the build hosts (embedded in PROBE), so no percent formatting here."""
+    ch = rec.get("checks") or {}
+    def d(x):
+        return x if isinstance(x, dict) else {}
+    drc = d(ch.get("drc"))
+    n = drc.get("count")
+    if not isinstance(n, (int, float)) or isinstance(n, bool) or n <= 0 or "5_2_route" not in str(drc.get("source") or ""):
+        return False
+    ss = d(ch.get("short_scan")) or d(rec.get("short_scan"))
+    h = ss.get("odb_sha256")
+    ok_hex = lambda x: isinstance(x, str) and len(x) == 64 and all(c in "0123456789abcdef" for c in x)
+    if ss.get("verdict") != "PASS" or ss.get("shorts") != 0 or not ok_hex(h):
+        return False
+    own = d(rec.get("inputs")).get("odb_sha256")
+    if own is not None and own != h:
+        return False
+    pgc, pg = d(rec.get("pg_connectivity")) or d(ch.get("pg_connectivity")), d(ch.get("pg"))
+    if pgc:
+        if pgc.get("verdict") != "PASS" or pgc.get("macros_without_supply_pin") or pgc.get("open_macro_supply_iterms"):
+            return False
+    elif not (pg and pg.get("verdict") == "PASS" and not pg.get("open_terms")):
+        return False
+    return True
+
+
 def marker_defect(so):
     """OWNER 12-03: a DO_NOT_COUNT marker or a diagnostic receipt beside a sign-off no longer blocks by being there.  -> the marker text when it
     names a real defect (known defect, unpowered / open supply, power rail, proven LEC difference, short) or a canary copy; else ''.
@@ -205,7 +235,7 @@ def enqueue(signoff, rec=None, die=None, element=None, kind=None, spool=None):
         return None
     raw = open(signoff, 'rb').read()
     rec = rec if rec is not None else json.loads(raw)
-    if not (r_minimal_pass(rec) or metadata_only_pass(rec)):
+    if not (r_minimal_pass(rec) or metadata_only_pass(rec) or routed_tier_pass(rec)):
         return None
     sha = hashlib.sha256(raw).hexdigest()
     spool = spool or os.environ.get('OT_AUTO_EXPORT_SPOOL') or os.path.join(HOME, SPOOL_REL)
@@ -331,9 +361,10 @@ def unit(so, hint=None, counted=False):
     o = dict(signoff=so, record=hashlib.sha256(raw).hexdigest(), name=rec.get("name"), generated=rec.get("generated"),
              rec_host=rec.get("host"), profile=rec.get("profile"), verdict=rec.get("verdict"), hint=hint or {})
     by_rule = metadata_only_pass(rec)     # OWNER 11-29: passes the counting rule, verdict string is metadata
-    if not counted and not by_rule and not (rec.get("profile") == "minimal" and rec.get("verdict") == "SIGNED"):
+    tier = (not by_rule) and routed_tier_pass(rec)     # TIER-ROUTED 12-06: DRC-open but routed: exported as tier ROUTED, never as signed off
+    if not counted and not by_rule and not tier and not (rec.get("profile") == "minimal" and rec.get("verdict") == "SIGNED"):
         o["err"] = "not R-MINIMAL SIGNED"; return o
-    _why = "" if by_rule else r_minimal_measured(rec)
+    _why = "" if (by_rule or tier) else r_minimal_measured(rec)
     if _why:
         o["err"] = "R-MINIMAL measured: " + _why; return o     # SHARED-GATES 11-29 (2.25): never exported as signed
     if rec.get("host") and rec.get("host") != HN:
@@ -367,6 +398,10 @@ def unit(so, hint=None, counted=False):
     if not odb or not os.path.isfile(odb) or os.path.getsize(odb) < 1 << 20:
         o["err"] = "no routed DB %%s" %% odb; return o
     dbd, sod = os.path.dirname(os.path.realpath(odb)), os.path.dirname(so)
+    if tier:
+        if sha(odb, {})[0] != ((rec.get("checks") or {}).get("short_scan") or rec.get("short_scan") or {}).get("odb_sha256"):
+            o["err"] = "tier ROUTED: the short scan is of another database than the exported 6_final.odb"; return o
+        o["tier"] = "ROUTED"; o["drc_router"] = (rec.get("checks") or {}).get("drc", {}).get("count")
     VLIB = re.compile(r"_(tt|ff)\.lib$")
     files = [(dbd, f) for f in DB if os.path.isfile(os.path.join(dbd, f))]
     # VIEWS-DRC 11-30: the SDC and SPEF the record was timed with travel with it (signed units timed with the kit's constraint.sdc carried no SDC, so
@@ -616,7 +651,7 @@ elif mode == "rmspool":
             os.unlink(os.path.join(SPOOL, f))
     print("{}")
 ''' % dict(spool=SPOOL_REL)
-PROBE = PROBE.replace('#METADATA_ONLY_PASS#', inspect.getsource(timing_masked) + inspect.getsource(metadata_only_pass) + inspect.getsource(marker_defect), 1)
+PROBE = PROBE.replace('#METADATA_ONLY_PASS#', inspect.getsource(timing_masked) + inspect.getsource(metadata_only_pass) + inspect.getsource(routed_tier_pass) + inspect.getsource(marker_defect), 1)
 ROOTS = ['/srv/opentallas-scratch/claude', '/srv/opentallas-scratch2/claude', '/srv/opentallas-scratch3/claude']
 
 
@@ -1805,6 +1840,8 @@ def drain(a):
             u.get('lec_status') or '-', ' DRV %s informational (OWNER 12-01)' % u['drv_info'] if u.get('drv_info') else '',
             ' SUPERSEDES record %s of the same ODB (archived record not SIGNED; its unit and row are kept)' % ','.join(x[:12] for x in u['supersedes'])
             if u.get('supersedes') else ''))
+        if u.get('tier') == 'ROUTED':      # TIER-ROUTED 12-06: label the explorer row; no R-MINIMAL token, so the counter never reads it as a declared sign-off
+            u['src'] = u['src'].replace(' R-MINIMAL ', ' TIER-ROUTED[router DRC %s, NOT signed off] ' % u.get('drc_router'), 1)
         listed.append(u)
         if a.list_only:
             return

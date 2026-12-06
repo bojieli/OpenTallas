@@ -45,12 +45,38 @@ def test_both_flags_independent_and_label():
     assert flags(x) == (False, True, True, True) and x["tier"] == "ROUTED+DRC+TIMING" and x["label"] == "EXTRACTED"
 
 
+def test_signed_off_without_scan_is_routed_with_unverified_basis():
+    x = c(rec(scan=None), clean=True)
+    assert flags(x) == (True, True, True, True) and x["short_basis"] == "UNVERIFIED"
+    r = rec(scan=None)
+    r["policy"] = {"short_scan": "required"}
+    assert c(r, clean=True)["short_basis"] == "SIGNOFF-GATE"
+    assert c(rec(scan=None), scans={H: [H, "0", "x"]})["short_basis"] == "SIDECAR-SCAN"
+    assert c(rec())["short_basis"] == "RECORD-SCAN"
+    # the fallback is for signed-off records only, and never excuses a hashless / unexported / unpowered one
+    assert not c(rec(scan=None))["routed"]
+    assert not c(hashless_clean(), clean=True)["routed"]
+    assert not c(rec(scan=None, power="FAIL"), clean=True)["routed"]
+    assert not c(rec(scan=None), row=dict(ROW, status="NOT-EXPORTED"), clean=True)["routed"]
+
+
+def hashless(scan=True):
+    r = rec(db=None, scan=None if not scan else "PASS")
+    if scan:
+        r["checks"]["short_scan"].pop("odb_sha256")
+    return r
+
+
+def hashless_clean():
+    return hashless(scan=False)
+
+
 def test_signed_off_is_only_the_counters_verdict():
     x = c(rec(drc=0), clean=True)
     assert x["signed_off"] and x["tier"] == "SIGNED-OFF"
     assert not c(rec(drc=0))["signed_off"]          # tiers 1-3 never imply signed off
-    y = c(rec(scan=None), clean=True)               # counted clean without a scan stays signed off, just not ROUTED
-    assert y["signed_off"] and not y["routed"]
+    y = c(rec(scan=None), clean=True)
+    assert y["signed_off"] and y["short_basis"] == "UNVERIFIED"
 
 
 def test_port_only_hold_does_not_block_timing():
@@ -66,12 +92,6 @@ def test_internal_ff_negative_blocks_timing():
     r["checks"]["hold_ff"].update(port_only_needs_parent=True, verdict="PASS")
     r["internal_hold"] = {"wns_ps": -3.0}
     assert not c(r)["routed_timing"]
-
-
-def hashless():
-    r = rec(db=None)
-    r["checks"]["short_scan"].pop("odb_sha256")
-    return r
 
 
 def test_negative_hashless_record():

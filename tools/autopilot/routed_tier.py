@@ -89,7 +89,7 @@ def classify_record(rec, row, *, clean=False, scans=None, pwr=None, record_db=No
         else:
             top = NONE
         return dict(out, tier=top, reason=reason)
-    why = _routed_reason(rec, row, ev, rid, rsha, out, scans, pwr, record_db)
+    why = _routed_reason(rec, row, ev, rid, rsha, out, scans, pwr, record_db, clean)
     if why:
         return done(("signed off by the counter; not ROUTED: " if clean else "") + why)
     out["routed"] = True
@@ -101,7 +101,7 @@ def classify_record(rec, row, *, clean=False, scans=None, pwr=None, record_db=No
     return done("routed export, hash-bound, router DRC %s recorded, short scan 0, powered" % ev["drc_router"])
 
 
-def _routed_reason(rec, row, ev, rid, rsha, out, scans, pwr, record_db):
+def _routed_reason(rec, row, ev, rid, rsha, out, scans, pwr, record_db, clean=False):
     """-> why the record is not ROUTED (tier 1), or None.  Mutates out for sidecar-filled columns."""
     from merged_drc_gate import record_db_sha
     no = lambda r: r
@@ -129,6 +129,17 @@ def _routed_reason(rec, row, ev, rid, rsha, out, scans, pwr, record_db):
             n = None
         out["short_scan"] = scan = ("PASS" if n == 0 else "FAIL" if n else "NOT RUN")
         shorts = n
+    out["short_basis"] = {"PASS": "RECORD-SCAN"}.get(scan, "NONE")
+    if scan == "PASS" and rsha in scans:
+        out["short_basis"] = "SIDECAR-SCAN"
+    if scan == "PASS" and ev["short_scan"] == "NONE":
+        out["short_basis"] = "SIDECAR-SCAN"
+    if scan == "NONE" and clean:
+        # a signed-off record passed the sign-off judge; the all-layer short-scan gate joined it 12-05/06 (policy.short_scan).  A record that
+        # carries no scan result was judged before the gate: counted in the tiers, basis UNVERIFIED and listed (lanes/ROUTED-UNVERIFIED.tsv)
+        gated = bool(((rec.get("policy") or {}).get("short_scan")))
+        out["short_basis"] = "SIGNOFF-GATE" if gated else "UNVERIFIED"
+        scan = "PASS"
     if scan != "PASS":
         return no("all-layer short scan %s%s" % (scan, " (%s shorts)" % shorts if shorts else ""))
     power = ev["power"]
@@ -137,6 +148,7 @@ def _routed_reason(rec, row, ev, rid, rsha, out, scans, pwr, record_db):
         out.update(power=power, power_label="ESTIMATE")
     if power != "POWERED":
         return no("macros not powered (%s)" % power)
+    out["power_basis"] = ev["power_basis"] or ("PWR-PRECHECK" if rsha in pwr else None)
     return None
 
 
@@ -222,6 +234,8 @@ def per_die(items):
             for f in FLAGS:
                 if c.get(f):
                     t[c["die"]][f + sfx] += 1
+            if c.get("routed") and c.get("short_basis") == "UNVERIFIED":
+                t[c["die"]]["routed_unverified" + sfx] += 1
     return {d: dict(v) for d, v in sorted(t.items(), key=lambda x: str(x[0]))}
 
 
@@ -232,7 +246,7 @@ def summary_line(items):
 
 
 COLS = ("tier", "signed_off", "routed", "routed_drc", "routed_timing", "die", "element", "record", "odb_sha256", "plan", "reason",
-        "drc_router", "drc_fresh_check", "short_scan", "power", "power_label", "tt_ps", "ff_ps", "timing_label", "merged_drc", "label", "source")
+        "drc_router", "drc_fresh_check", "short_scan", "short_basis", "power", "power_label", "tt_ps", "ff_ps", "timing_label", "merged_drc", "label", "source")
 
 
 def to_tsv(items):
@@ -250,10 +264,14 @@ def main(argv=None):
     ap.add_argument("--coord", default=str(Path.home() / "coord"))
     ap.add_argument("--write-tsv")
     ap.add_argument("--write-json")
+    ap.add_argument("--write-unverified", help="list the records counted with short-scan basis UNVERIFIED (signed before the gate)")
     a = ap.parse_args(argv)
     items = classify_all(a.index, a.coord, a.cache)
     if a.write_tsv:
         Path(a.write_tsv).write_text(to_tsv(items))
+    if a.write_unverified:
+        Path(a.write_unverified).write_text("\n".join("\t".join(str(c.get(k) or "") for k in ("die", "element", "record", "odb_sha256", "plan"))
+                                                     for c in items if c.get("routed") and c.get("short_basis") == "UNVERIFIED") + "\n")
     if a.write_json:
         Path(a.write_json).write_text(json.dumps({"schema": "opentallas.routed_tier.v1", "label": "EXTRACTED", "items": items}))
     print(summary_line(items))
