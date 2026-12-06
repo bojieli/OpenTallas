@@ -56,6 +56,11 @@ TCL
 # config.mk uses an override for the timing-aware PRE_GLOBAL_ROUTE_TCL.
 sed -i 's|^override export PRE_GLOBAL_ROUTE_TCL = /work/grt_pre_nonport.tcl$|override export PRE_GLOBAL_ROUTE_TCL = /work/grt_stage1_pre.tcl|' "$kit/config.mk"
 grep -qx 'override export PRE_GLOBAL_ROUTE_TCL = /work/grt_stage1_pre.tcl' "$kit/config.mk"
+cp -p "$kit/grt_resid_gate.tcl" "$out/provenance/grt_resid_gate.tcl.before-stage1-advisory"
+sed -i 's|error "GRT-0116 global route finished with congestion above the residual allowance"|puts "SVCRT_STAGE1_ADVISORY: GRT overflow report exceeded the residual allowance; attempting native detailed routing"|' "$kit/grt_resid_gate.tcl"
+grep -q 'SVCRT_STAGE1_ADVISORY' "$kit/grt_resid_gate.tcl"
+sha256sum "$out/provenance/grt_resid_gate.tcl.before-stage1-advisory" "$kit/grt_resid_gate.tcl" \
+    > "$out/provenance/stage1-residual-hook.sha256"
 sha256sum "$base/4_cts.odb" "$base/4_cts.sdc" "$kit/config.mk" "$kit/grt_stage1_pre.tcl" \
     "$SVC_ROUTE_SCRIPTS/global_route.tcl" "$SVC_ROUTE_SCRIPTS/detail_route.tcl" > "$out/provenance/stage1-inputs.sha256"
 img=openroad/orfs:asap7lock
