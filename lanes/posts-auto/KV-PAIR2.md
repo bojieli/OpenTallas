@@ -1,0 +1,1 @@
+- 2026-12-06 06:49 PST DONE [KV-PAIR2] ot-run oth-ubuntu-1982697-1796568179 on civil-redfish: rc=0 after 431 s, ended 14:49:52, log /srv/opentallas-scratch2/claude/KV-PAIR2/R4.log, cmd: --priority die --mem 16 --threads 8 --dir /srv/opentallas-scratch2/claude/KV-PAIR2 --hosts epyc10 -- bash /srv/opentallas-scratch2/claude/KV
