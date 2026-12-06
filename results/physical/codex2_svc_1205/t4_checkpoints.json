@@ -1,0 +1,32 @@
+{
+  "host": "epyc8",
+  "lane_root": "/srv/opentallas-scratch2/claude/CODEX2-SVC",
+  "die": "S81",
+  "type": "svc_hi_dsdv_svc_rs__t4",
+  "clock_ps": 833,
+  "row3_arrival": "NOT-READY",
+  "inputs": {
+    "kit/run/results/asap7/dp_svc_hi_dsdv_svc_rs__t4/base/3_4_place_resized.odb": "ed20b342decc379ba86f2c0080d6142eb642f05c5fda69d273074f40abca2b81",
+    "kit/before_dpl.odb": "50940981ef76772d4d5e2aa4846f0b7ea4c80917231be443a539ad2ce028a095",
+    "fastseat/run/results/asap7/dp_svc_hi_dsdv_svc_rs__t4/base/2_floorplan.sdc": "922957943218b1d1c316515a029158d919f6e508f97201a21d07bbe249287147",
+    "fastseat/run/results/asap7/dp_svc_hi_dsdv_svc_rs__t4/base/3_5_place_dp.odb": "8294b0a76840960a3303ab97be848aeba83e4361e732ac983882a2b940a7792b"
+  },
+  "native_postplace": {
+    "legal": true,
+    "wns_ps": -300.11,
+    "tns_ps": -24769.51,
+    "wall_seconds": 975,
+    "station_hops": 5310,
+    "station_hops_over_405um": 300,
+    "station_path_max_um": 1659.9
+  },
+  "wirefit": {
+    "legal": true,
+    "moves": 485,
+    "records": [
+      "WIRE_TIMING before wns=-235.80015812004547 tns=-15668.451487807279 sx_wns=-235.80015812004547 sx_paths=61",
+      "WIRE_TIMING after wns=-228.56239214898847 tns=-12469.064053363563 sx_wns=1e8 sx_paths=0",
+      "WIRE_TIMING platform wns=-283.3463475180227 tns=-18744.089022539694 sx_wns=-42.52587188286453 sx_paths=128"
+    ]
+  }
+}

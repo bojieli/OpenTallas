@@ -1,0 +1,145 @@
+{
+  "type": "svc_hi_dsdv_svc_rs__t4",
+  "host": "epyc8",
+  "path": "/srv/opentallas-scratch2/claude/CODEX2-SVC/cland",
+  "clock_ps": 833,
+  "setup_corner": "TT",
+  "basis": "private row3 immediate pre-DPL ODB; source 2_floorplan.sdc; exact kit nomcap and setRC_rcx.tcl, estimate_parasitics -placement with ideal clocks",
+  "baseline_fstart_worst_ps": -86.175511515745,
+  "baseline_group_violations_below_minus42": 111,
+  "baseline_global_wns_ps": -234.74033921650346,
+  "baseline_global_tns_ps": -12604.281224697432,
+  "repower": {
+    "unit": "oth-ubuntu-2995271-1796523756",
+    "swaps": 37,
+    "grown": 13,
+    "fresh_rc_fstart_wns_ps": -49.32820838192366,
+    "remaining_group_violations": 18,
+    "functional_validation": {
+      "method": "TT/FF Liberty signal-pin functions, sequential clock edge and next-state checked pairwise. Wrong inverter and opposite-edge flop rejected.",
+      "unit": "oth-ubuntu-3794659-1796524392",
+      "pairs": 7,
+      "net_stdcell_area_change_um2": -0.20412
+    }
+  },
+  "repower_and_compact": {
+    "unit": "oth-ubuntu-3390680-1796524082",
+    "fraction": 0.3,
+    "moves": 436,
+    "max_manhattan_displacement_um": 93.42,
+    "fresh_rc_fstart_wns_ps": -22.289614687556785,
+    "global_wns_ps": -234.74033921650346,
+    "global_tns_ps": -4496.464996099041,
+    "remaining_group_violations": 0,
+    "other_violations_below_minus42": {
+      "reset_364": 32,
+      "cland_origin": 1
+    },
+    "protocol_change": "none; existing falling writers, same start and K. Only gates/FFs of identical function and physical locations change.",
+    "placement_qualification": "incremental legal seats for edited cells; whole input DB not yet legalized"
+  },
+  "rise_diagnostic": {
+    "unit": "oth-ubuntu-2670515-1796523511",
+    "fclk_writers": 17351,
+    "core_negedge_ffs_preserved": 9,
+    "TNS_ps": -4207.159526472531,
+    "WNS_ps": -234.74033921650346,
+    "remaining_group_violations": 0,
+    "qualification": "private diagnostic, requires K and timing window verification on original clock proof and actual rise-edge bind",
+    "rtl_bench": {
+      "unit": "oth-ubuntu-3543761-1796524193",
+      "source": "pinned row3 landing, meso FIFO and parent support RTL; 833 ps, launch offset 80 ps, phases 125/342/588/716 ps and three origin offsets",
+      "shape_results": {
+        "1883": {
+          "cases": 12,
+          "reference_window_pass_cases": 8,
+          "reference_fault_cases": 4,
+          "checked_ready_cycles": 1240,
+          "errors": 0,
+          "wrong_K_mismatch_or_fault": 1240
+        },
+        "1608": {
+          "cases": 12,
+          "reference_window_pass_cases": 8,
+          "reference_fault_cases": 4,
+          "checked_ready_cycles": 1240,
+          "errors": 0,
+          "wrong_K_mismatch_or_fault": 1240
+        },
+        "563": {
+          "cases": 12,
+          "reference_window_pass_cases": 8,
+          "reference_fault_cases": 4,
+          "checked_ready_cycles": 1240,
+          "errors": 0,
+          "wrong_K_mismatch_or_fault": 1240
+        },
+        "2": {
+          "cases": 12,
+          "reference_window_pass_cases": 12,
+          "reference_fault_cases": 0,
+          "checked_ready_cycles": 1860,
+          "errors": 310,
+          "wrong_K_mismatch_or_fault": 1860
+        }
+      },
+      "verdict": "uniform K+1 rejected: two 2-bit vid valid-window cases fault; no private bind adopted. Sampled nominal phases do not qualify actual die windows."
+    }
+  },
+  "evidence_sha256": {
+    "compact.tcl": "e4ed82ca710ab2aeebfa09c42906f3ebf555a93016bf4c15f6867a2e0b409bec",
+    "apply_fall.tcl": "9a0625746d4e38ae2c2edcc490246983b1f28604214b06cf1604beccc8f7c76b",
+    "fall_swaps.tsv": "524babbba9a595407f9bb83389757d49c5d572299aa40bf90ce35050d25554fa",
+    "compact_run.tcl": "0e6209982168fbc7b7540eaa566185fda37f1544184058bbd8527757102dc992",
+    "swap.tcl": "7b0812d3ae98a443dac17aa4070f1a43d5b7a7748c1c1239eec10549db91d780",
+    "load.tcl": "bae99431667072f27949323bde1bfd3ac613fbe45b8eb23dea34e9640eed9961",
+    "seat.tcl": "27dd8c56fae3b5f75385994030540efa81458e13b32f69c8e61bae787e7df2db",
+    "landing.sv": "ca91f7a877dcffaf115675598f6a28841201858279bc9bab80c95d2126d55ce0",
+    "compact_bounded.tcl": "201e6f2eb13cc9b86fa6c70a1babdbdffa0520dc3591369cb5be4cfa48741562",
+    "legal_bounded.tcl": "a856f402a48d20c67e3d5d85913d45022f7a33f396b27027eb89f753c182fe1d",
+    "legal_bounded/band.tsv": "17cf7584767e9120094bf8b3ce0235a0cf30de5ad1df418701c35e0b4be7b20f",
+    "equivalence.py": "418cd892e7aa8a8318610883f7e91eab0cce52e95fe88ba26ac5ffc7a1a4fe83",
+    "tb.sv": "c4b05dac2784191f7b2066e66a8375d50f6a35fdf00c4f8bc6a0e7f90d85ddad",
+    "bench4.sh": "c033e52e930aa06ca72902da3c3788b81dcaeb2b296513018256f50658e766e5",
+    "ring_bench_result.json": "42c81a487f0729d635a78888451d34c80d34458d131101d3f64f444714553a38"
+  },
+  "post_dpl_repair": {
+    "unit": "oth-ubuntu-3904461-1796524466",
+    "input": "../fastseat/run/results/asap7/dp_svc_hi_dsdv_svc_rs__t4/base/3_5_place_dp.odb",
+    "clock_ps": 833,
+    "corner": "TT",
+    "RC": "fresh kit placement estimate",
+    "fstart_worst_ps": -25.688007379513696,
+    "global_worst_ps": -235.80015812004547,
+    "tns_ps": -7490.285754927807,
+    "check_placement": "PASS",
+    "routed": false
+  },
+  "post_dpl_bounded_repair": {
+    "host": "epyc8",
+    "unit": "oth-ubuntu-3995590-1796524562",
+    "db": "legal_bounded/fall.odb",
+    "input": "../fastseat/run/results/asap7/dp_svc_hi_dsdv_svc_rs__t4/base/3_5_place_dp.odb",
+    "corner": "TT",
+    "clock_ps": 833,
+    "RC": "fresh estimate_parasitics -placement using kit setRC_rcx.tcl and nomcap libraries",
+    "fstart_worst_ps": -16.356804864858535,
+    "global_wns_ps": -235.80015812004547,
+    "global_tns_ps": -7306.080214481211,
+    "check_placement": "PASS",
+    "WEN_boxes": 472,
+    "outside_declared_band": 0,
+    "band_um": [
+      49.68,
+      272.16,
+      66.852,
+      871.56
+    ],
+    "moved_cells": 436,
+    "max_displacement_um": 93.15,
+    "cycle_change": 0,
+    "master_changes": 37,
+    "hold_FF": "not measured",
+    "routed": false
+  }
+}
