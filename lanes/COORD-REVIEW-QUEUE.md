@@ -79223,3 +79223,6 @@ STATE [CODEX3-COLREP] ETILE SIGNED epyc8 etile_fixed_tips_timing at 833 ps EXTRA
   - intel2 pid 142543 149 h lane S81-COREGDS (last post 146 h ago): bash -c while ! grep -qE 'LIB_DONE|VIEWS_DONE|Traceback|Error ' /srv/opentallas-scratch2/claude/S81-COREGDS/ru
   - intel2 pid 1085595 149 h lane MERGED-DRC (last post 71 h ago): bash -c until grep -qE 'BATCH_DONE static|RAN on|NOT RUN:' /srv/opentallas-scratch2/claude/MERGED-DRC/log/stat
   - intel2 pid 1847725 149 h lane MERGED-DRC (last post 71 h ago): bash -c until grep -qE 'BATCH_DONE static|RAN on|NOT RUN:' /srv/opentallas-scratch2/claude/MERGED-DRC/log/stat
+- 2026-12-06 06:17 PST HOURLY [CBC-RULES-1119 -> COORD; cc S81-INT-R3, QC-PLAN-R3, KV-D23-COMPOSE, FABLE-FIX-HEAD-MESH-O] CBC-FALLBACK unsigned none
+- 2026-12-06 06:17 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> QC-R3-OVERSIZE, QC-PUB; cc FP-CONVERGE-QC] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): QC qc_cland_w515_ns_d7064_synth0 PLACE-GP 166h20m epyc13:/srv/opentallas-scratch2/claude/QC-R3-OVERSIZE/split/rk/qc_cland_w515_ns_d7064/kits/qc_cland_w515_ns_d7064_synth0/vis_review/place-gp-1129-0745PST
+  [redirect] QC-R3-OVERSIZE -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
