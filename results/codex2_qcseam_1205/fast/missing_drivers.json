@@ -1,0 +1,57 @@
+[
+  {
+    "type": "sle_fw_v1__clf58b4dfb",
+    "port": "fclk_out_art_eo",
+    "source": "wire339300:Y"
+  },
+  {
+    "type": "sle_fw_v1__clf58b4dfb",
+    "port": "fclk_out_arv_eo",
+    "source": "wire339301:Y"
+  },
+  {
+    "type": "sle_fw_v1__clf58b4dfb",
+    "port": "fclk_out_x_st_a_fe_o",
+    "source": "wire339302:Y"
+  },
+  {
+    "type": "tt_ctlm",
+    "port": "fclk_out_cal_descriptor_obs",
+    "source": "wire48284:Y"
+  },
+  {
+    "type": "tt_ctlm",
+    "port": "fclk_out_cal_image_ready",
+    "source": "wire48285:Y"
+  },
+  {
+    "type": "tt_ctlm",
+    "port": "fclk_out_cal_program_obs",
+    "source": "wire48286:Y"
+  },
+  {
+    "type": "tt_ctlm",
+    "port": "fclk_out_native_pos__to_glue__sys_face__tt_native_pos",
+    "source": "wire48311:Y"
+  },
+  {
+    "type": "tt_ctlm",
+    "port": "fclk_out_native_pos__to_native59__native_position",
+    "source": "wire48312:Y"
+  },
+  {
+    "type": "tt_ctlm",
+    "port": "fclk_out_native_tok__to_glue__sys_face__tt_native_tok",
+    "source": "wire48313:Y"
+  },
+  {
+    "type": "tt_ctlm",
+    "port": "fclk_out_native_tok__to_native59__native_token",
+    "source": "wire48314:Y"
+  },
+  {
+    "type": "tt_ctlm",
+    "port": "fclk_out_program_obs",
+    "source": "wire48315:Y"
+  }
+]

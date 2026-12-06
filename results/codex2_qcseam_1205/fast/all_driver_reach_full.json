@@ -1,0 +1,144 @@
+[
+  {
+    "instance": "native59",
+    "port": "fclk_in_cal_program_obs_seq_program_obs_i",
+    "clocked_registers": 343,
+    "forwarded": [],
+    "target_register_counts": {
+      "coll_f4->native59/arst_n": 1,
+      "coll_f4->native59/start_i": 1,
+      "native59->coll_f4/cland_dn_fault_0": 1,
+      "native59->coll_f4/cland_dn_ready_0": 1
+    },
+    "intersections": {}
+  },
+  {
+    "instance": "native59",
+    "port": "fclk_in_cal_descriptor_obs_seq_descriptor_obs_i",
+    "clocked_registers": 315,
+    "forwarded": [],
+    "target_register_counts": {
+      "coll_f4->native59/arst_n": 1,
+      "coll_f4->native59/start_i": 1,
+      "native59->coll_f4/cland_dn_fault_0": 1,
+      "native59->coll_f4/cland_dn_ready_0": 1
+    },
+    "intersections": {}
+  },
+  {
+    "instance": "native59",
+    "port": "fclk_in_cal_image_ready_seq_cfg_image_ready_i",
+    "clocked_registers": 39,
+    "forwarded": [],
+    "target_register_counts": {
+      "coll_f4->native59/arst_n": 1,
+      "coll_f4->native59/start_i": 1,
+      "native59->coll_f4/cland_dn_fault_0": 1,
+      "native59->coll_f4/cland_dn_ready_0": 1
+    },
+    "intersections": {}
+  },
+  {
+    "instance": "native59",
+    "port": "fclk_in_native_pos_tt_native_pos_i",
+    "clocked_registers": 107,
+    "forwarded": [],
+    "target_register_counts": {
+      "coll_f4->native59/arst_n": 1,
+      "coll_f4->native59/start_i": 1,
+      "native59->coll_f4/cland_dn_fault_0": 1,
+      "native59->coll_f4/cland_dn_ready_0": 1
+    },
+    "intersections": {}
+  },
+  {
+    "instance": "native59",
+    "port": "fclk_in_native_position",
+    "clocked_registers": 107,
+    "forwarded": [],
+    "target_register_counts": {
+      "coll_f4->native59/arst_n": 1,
+      "coll_f4->native59/start_i": 1,
+      "native59->coll_f4/cland_dn_fault_0": 1,
+      "native59->coll_f4/cland_dn_ready_0": 1
+    },
+    "intersections": {}
+  },
+  {
+    "instance": "native59",
+    "port": "fclk_in_native_tok_tt_native_tok_i",
+    "clocked_registers": 107,
+    "forwarded": [],
+    "target_register_counts": {
+      "coll_f4->native59/arst_n": 1,
+      "coll_f4->native59/start_i": 1,
+      "native59->coll_f4/cland_dn_fault_0": 1,
+      "native59->coll_f4/cland_dn_ready_0": 1
+    },
+    "intersections": {}
+  },
+  {
+    "instance": "native59",
+    "port": "fclk_in_native_token",
+    "clocked_registers": 107,
+    "forwarded": [],
+    "target_register_counts": {
+      "coll_f4->native59/arst_n": 1,
+      "coll_f4->native59/start_i": 1,
+      "native59->coll_f4/cland_dn_fault_0": 1,
+      "native59->coll_f4/cland_dn_ready_0": 1
+    },
+    "intersections": {}
+  },
+  {
+    "instance": "native59",
+    "port": "fclk_in_program_obs_tt_program_obs_i",
+    "clocked_registers": 343,
+    "forwarded": [],
+    "target_register_counts": {
+      "coll_f4->native59/arst_n": 1,
+      "coll_f4->native59/start_i": 1,
+      "native59->coll_f4/cland_dn_fault_0": 1,
+      "native59->coll_f4/cland_dn_ready_0": 1
+    },
+    "intersections": {}
+  },
+  {
+    "instance": "sl_E4_su_l1",
+    "port": "fclk_in_x_st_a_fe_i",
+    "clocked_registers": 1083,
+    "forwarded": [],
+    "target_register_counts": {},
+    "intersections": {}
+  },
+  {
+    "instance": "sl_W0_fe",
+    "port": "fclk_in_art_ei",
+    "clocked_registers": 163,
+    "forwarded": [],
+    "target_register_counts": {
+      "sl_W0_fe->sl_E0_fw/arst_n": 1,
+      "sl_W0_fe->sl_E0_fw/start_i": 1,
+      "sl_W0_sc->sl_W0_fe/x_fw_i": 540,
+      "sl_W0_sc->sl_W0_fe/x_fw_p2_i": 539,
+      "sl_W0_sc->sl_W0_fe/x_st_a_i": 259,
+      "sl_W0_sc->sl_W0_fe/x_stm_i": 545
+    },
+    "intersections": {}
+  },
+  {
+    "instance": "sl_W0_fe",
+    "port": "fclk_in_arv_ei",
+    "clocked_registers": 39,
+    "forwarded": [],
+    "target_register_counts": {
+      "sl_W0_fe->sl_E0_fw/arst_n": 1,
+      "sl_W0_fe->sl_E0_fw/start_i": 1,
+      "sl_W0_sc->sl_W0_fe/x_fw_i": 540,
+      "sl_W0_sc->sl_W0_fe/x_fw_p2_i": 539,
+      "sl_W0_sc->sl_W0_fe/x_st_a_i": 259,
+      "sl_W0_sc->sl_W0_fe/x_stm_i": 545
+    },
+    "intersections": {}
+  }
+]
