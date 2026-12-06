@@ -537,6 +537,8 @@ module qkd_attn_cal_gen_r17 #(
  parameter integer D_RL=255,
  parameter integer F_DLY=127,
  parameter integer SERVICE_END=1777,
+ parameter integer PV_START_EXTRA=0,
+ parameter integer PV_RESULT_EXTRA=0, // positive opts into equal pair END FLOOR result ages
  parameter integer NV9=16,
  parameter integer STATUS_DELAY=0,   // KV-RETIRE: compiler-priced STATUS tail (end += STATUS_DELAY); service/result unchanged
  parameter integer ZB_ADD=0,         // DIE-KV-97 / KV-TRANSPORT-FIX 11-09: Z base later by the bound ASTK chain (last-EP arrival) + the
@@ -644,7 +646,7 @@ module qkd_attn_cal_gen_r17 #(
  end else begin
   f7<=f6;e7<=e6;lmax7<=lmax6;exp7<=exp6;hl7<=hl6;po0_7<=po0_6;po1_7<=po1_6;
   z7<=zb6+16'(zw6);
-  pvo7<=16'(adj6)-16'd64;
+  pvo7<=16'(adj6)-16'd64+16'(PV_START_EXTRA);
  end
  reg v8,f8;reg [15:0] e8;reg [15:0] lmax8,exp8,z8,hl8,hz8,hr8,hp8,pv8;reg [11:0] po0_8,po1_8;
  always @(posedge ck or negedge rst_n)if(!rst_n)v8<=0;else v8<=v7;
@@ -654,6 +656,8 @@ module qkd_attn_cal_gen_r17 #(
   f8<=f7;e8<=e7;lmax8<=lmax7;exp8<=exp7;z8<=z7;hl8<=hl7;po0_8<=po0_7;po1_8<=po1_7;
   hz8<=z7+16'd261;hr8<=z7+16'd342;hp8<=z7+16'd415;pv8<=z7+pvo7;
  end
+ wire [15:0] pv_p0=16'(po0_8)+16'(PV_RESULT_EXTRA);
+ wire [15:0] pv_p1=(PV_RESULT_EXTRA==0)?16'(po1_8):pv_p0;  // both controllers END FLOOR to pair 0
  reg f9;reg [15:0] e9;reg [175:0] cal9;reg [15:0] p09;reg [16:0] r9;
  (* keep = "true", dont_touch = "true" *) reg [NV9-1:0] v9c;
  always @(posedge ck or negedge rst_n)if(!rst_n)v9c<=0;else v9c<={NV9{v8}};
@@ -662,8 +666,8 @@ module qkd_attn_cal_gen_r17 #(
  end else begin
   f9<=f8;e9<=e8;
   r9<={1'b0,k_rl}-{1'b0,pv8};
-  p09<=16'(po0_8);
-  cal9<={k_rl-pv8,16'(po1_8),16'(po0_8),pv8,hp8,hr8,hz8,hl8,z8,lmax8,exp8};
+  p09<=pv_p0;
+  cal9<={k_rl-pv8,pv_p1,pv_p0,pv8,hp8,hr8,hz8,hl8,z8,lmax8,exp8};
  end
  // S10: held result, the capture split over the v9 copies (<= 32 flops each)
  always @(posedge ck or negedge rst_n)begin
@@ -709,7 +713,8 @@ endmodule
 // on pvfin's unchanged R slot.  0 cycles: no command, result, STATUS or retire age moves.  Legal while the hub export stays after
 // its rz_publish (PV_START + R - k + FR_OFS >= HUB_PUB + 3; R is stretched to the link slot, so the margin is hundreds of
 // edges) -- the hub io faults otherwise.  Law: FR_OFS = D(pvfst) - PV_LEAD - D(ahfr) - D(ahs) - 1 + FR_LEAD.
-module qkd_kvs_attn_r17 #(parameter integer MUT=0,parameter integer NIS=24,parameter integer RETIRE_STATIC=0,parameter integer STATUS_DELAY=0,parameter integer ZB_ADD=0,parameter integer FR_LEAD=0)(
+module qkd_kvs_attn_r17 #(parameter integer MUT=0,parameter integer NIS=24,parameter integer RETIRE_STATIC=0,parameter integer STATUS_DELAY=0,parameter integer ZB_ADD=0,parameter integer FR_LEAD=0,
+ parameter integer PV_START_EXTRA=0,parameter integer PV_RESULT_EXTRA=0,parameter integer SERVICE_END_OVERRIDE=1777)(
     input wire ck,
     input wire rst_n,
     input wire [0:0] ufs_WS,
@@ -787,7 +792,7 @@ module qkd_kvs_attn_r17 #(parameter integer MUT=0,parameter integer NIS=24,param
         .result_data(w_face__result_data), .result_epoch(w_face__result_epoch), .result_layer(w_face__result_layer),
         .result_done(w_face__result_done), .service_fault(w_face__service_fault), .result_reserved(), .busy(), .fault(), .age(),
         .prg_l(prg));
-    qkd_attn_cal_gen_r17 #(.G3S2(1), .RX_CMD(2), .TX_SHIFT(1), .SERVICE_END(1777), .D_QK(255), .D_RL(255), .F_DLY(127), .STATUS_DELAY(STATUS_DELAY), .ZB_ADD(ZB_ADD), .MUT(MUT))
+    qkd_attn_cal_gen_r17 #(.G3S2(1), .RX_CMD(2), .TX_SHIFT(1), .SERVICE_END(SERVICE_END_OVERRIDE), .PV_START_EXTRA(PV_START_EXTRA), .PV_RESULT_EXTRA(PV_RESULT_EXTRA), .D_QK(255), .D_RL(255), .F_DLY(127), .STATUS_DELAY(STATUS_DELAY), .ZB_ADD(ZB_ADD), .MUT(MUT))
         u_attn_cal (.ck(ck), .rst_n(rst_n), .cfg_cal({attn_cal__cfg_cal__0, attn_cal__cfg_cal__1, attn_cal__cfg_cal__2}),
         .go(attn_cal__go), .ctx_t(attn_cal__ctx_t), .epoch(attn__authority_epoch), .cal(w_attn_cal__cal), .rx_cmd(w_attn_cal__rx_cmd),
         .tx_first(w_attn_cal__tx_first), .end_age(w_attn_cal__end_age), .cal_epoch(), .done(), .valid(), .fault());

@@ -43,6 +43,7 @@
 // Every port is registered at the pin: inputs (start/context/epoch, arrival identities, column flags) one edge in,
 // outputs (V requests, command word, flags, out_age) one edge out. Internal age 'pa' counts from the registered start.
 module ot_qwen_tp8_pv_wide_ctl_tbf #(parameter integer FIRST_INPUT_AGE=255,parameter integer END_FLOOR=1,parameter integer RESET_PIN=0,parameter integer MUT=0,
+ parameter integer FIA_BIAS=0, // V request delay after the unshifted ASTK read tap; retain boot byte ABI
  parameter integer TRUNK_D=0,   // registered stages ctl cmd pin -> every tile's command pin (balanced, KVPLAN trunk)
  parameter integer FLAG_D=0     // registered stages every column flag pin -> this tile's col_valid / col_fault pins (balanced)
 )(
@@ -84,14 +85,15 @@ module ot_qwen_tp8_pv_wide_ctl_tbf #(parameter integer FIRST_INPUT_AGE=255,param
  reg[7:0] fia_q;reg[15:0] k_fi,k_fi1,k_qc,k_qn,k_fe,k_oa;reg fia_bad;
  (* keep="true",dont_touch="true" *) reg[NG-1:0] fbad_k;
  wire fia_bad_d=(MUT==2)?1'b0:(fia_q<8'd1||fia_q>8'(FIRST_INPUT_AGE));
+ wire [15:0] fia=16'(fia_q)+16'(FIA_BIAS);
  always @(posedge clk)begin
   fia_q<=cfg_fia;
-  k_fi<=16'(fia_q)+16'd1;                         // FIRSTI
-  k_fi1<=16'(fia_q)+16'd2;                        // FIRSTI + 1
-  k_qc<=16'(fia_q)+16'd2+((MUT==1)?16'd1:16'd0);  // qc = pa - 1 - FIRSTI
-  k_qn<=16'(fia_q);                               // qn = pa + 1 - FIRSTI
-  k_fe<=16'(fia_q);                               // FEED end: pa >= FIRSTI + nq - 1
-  k_oa<=16'(fia_q)+16'd1+16'd13+16'd73+16'(COL_LAT)+16'(TRUNK_D);   // 1 + FIRSTI - 1 + 13 + 73 + COL_LAT + TRUNK_D
+  k_fi<=fia+16'd1;                         // FIRSTI
+  k_fi1<=fia+16'd2;                        // FIRSTI + 1
+  k_qc<=fia+16'd2+((MUT==1)?16'd1:16'd0);  // qc = pa - 1 - FIRSTI
+  k_qn<=fia;                               // qn = pa + 1 - FIRSTI
+  k_fe<=fia;                               // FEED end: pa >= FIRSTI + nq - 1
+  k_oa<=fia+16'd1+16'd13+16'd73+16'(COL_LAT)+16'(TRUNK_D);   // 1 + FIRSTI - 1 + 13 + 73 + COL_LAT + TRUNK_D
   fia_bad<=fia_bad_d;
   fbad_k<={NG{fia_bad_d}};
  end

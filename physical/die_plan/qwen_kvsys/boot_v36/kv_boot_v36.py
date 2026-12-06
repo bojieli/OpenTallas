@@ -266,6 +266,16 @@ def prep(a):
     for k, v in P_asb.items():
         P_bnd[k], r = bound_value(v, path_members(G, k), k)
         prow.append(r)
+    receiver_compile = None
+    if a.pv_receiver_compile:
+        import hashlib
+        receiver_compile = json.loads(a.pv_receiver_compile.read_text())
+        if receiver_compile.get('schema') != 'opentallas.kv.pv_receiver_compile.v1':
+            raise ValueError('unknown PV receiver compile receipt')
+        if receiver_compile['input_sha256']['bind_groups'] != hashlib.sha256(Path(a.groups).read_bytes()).hexdigest():
+            raise ValueError('PV receiver compile receipt is stale for selected bind groups')
+        if a.pv_result_calendar:
+            raise ValueError('PV receiver compile already prices the result trunk')
     result_calendar = None
     result_trunk_extra = result_pin_extra = 0
     if a.pv_result_calendar:
@@ -320,6 +330,16 @@ def prep(a):
     for tag, P, rtab, k_rt in (('asbuilt', P_asb, rs, 80), ('bound', P_bnd, rs_bnd, None), ('bound_padded', P_pad, rs_bnd, None)):
         natural = max(8 + P[f'krq_{st}_{g}'] + P[f'krs_{st}_{g}'] for st in STACKS for g in range(8))
         ages = derive_ages(P, rtab, k_rt or natural)
+        if receiver_compile is not None and tag == 'bound_padded':
+            image = boot_words(ages['schedule'], ages['qk']['QK_ISSUE_AGE'])['ages']
+            rows = receiver_compile['receiver']
+            for port, phase in rows['vport'].items():
+                if image['vport'][port] != dict(DQ=phase['boot_dq'], RT=phase['boot_rt']):
+                    raise ValueError(f'PV receiver compile boot request age changed for {port}')
+            if image['attn']['F_DLY'] != receiver_compile['price']['actual_f_dly']:
+                raise ValueError('PV receiver compile face age changed')
+            ages['boot_ages'] = image
+            ages['pv']['receiver_compile'] = receiver_compile
         if result_calendar is not None and tag != 'asbuilt':
             ages['pv']['RESULT_TRUNK_EXTRA'] = result_trunk_extra
             ages['pv']['result_calendar'] = result_calendar
@@ -428,6 +448,8 @@ if __name__ == '__main__':
                    'PCC/PCF halves on their as-built bus')
     p.add_argument('--out', required=True)
     p.add_argument('--pv-result-calendar', type=Path, help='explicit landed result-trunk calendar; input ages stay unchanged')
+    p.add_argument('--pv-receiver-compile', type=Path,
+                   help='bind-keyed PV receiver launch and result calendar')
     c = sp.add_parser('compile')
     c.add_argument('--ages', required=True)
     c.add_argument('--rs', required=True)

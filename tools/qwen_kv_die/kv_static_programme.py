@@ -702,6 +702,13 @@ def profile(kind, ages=None):
                 pv_floor=PV_FLOOR,
                 # DIE-KV-97 11-09: the bound ZB_ADD of qkd_kvs_attn_fl (bind param_regen.json; run_mu833.sh exports it)
                 astk_zb_add=int(os.environ.get('OT_KV_ASTK_ZB_ADD', '0')))
+    receiver_compile = ages['pv'].get('receiver_compile')
+    if receiver_compile is not None:
+        rows = receiver_compile['receiver']
+        pr['v_rl'] += rows['v_issue_extra']
+        pr['pv_receiver_start_extra'] = rows['pv_start_extra']
+        pr['pv_receiver_pair_extra'] = rows['result_extra_after_pv_start']
+        pr['pv_receiver_service_end'] = receiver_compile['price']['candidate']['service_end']
     if CONTROLLER_CORE:
         # One clock tree; no reset-relative beat origin. SAME_CLOCK RTL retains
         # the transport pipeline, with its first destination edge one cycle later.
@@ -743,10 +750,28 @@ def rz_margin(pr):
     return AC.RZ_MARGIN if fr is None else max(AC.RZ_MARGIN, HUB_EXPORT_AFTER_PUB - fr)
 
 
+def receiver_attention_calendar(T, pr, service_end):
+    from tools.die_plan.kv_pv_receiver_compile import runtime_ages
+    c = runtime_ages(T, pr['d_qk'], pr['d_rl'], pr['astk_zb_add'],
+                     pr['pv_receiver_start_extra'], pr['pv_receiver_pair_extra'])
+    pv = c['PV_START']
+    r = max(c['P0'], c['HUB_PUB'] + rz_margin(pr) - pv)
+    if service_end is not None:
+        r_link = service_end - 48 - pr['f_dly'] - pv
+        if r_link < r:
+            raise ValueError(f'T={T}: native PV receiver service needs {pv + r + 48 + pr["f_dly"]} edges, link gives {service_end}')
+        r = r_link
+    c['R'] = r
+    AC.check(c)
+    return c
+
+
 def attention_calendar(T, pr, service_end=None):
     """attn_calendar.calendar_w16(T, head_g3s2=True) with the die's QK age shift (LMAX moves with the last consume)
     and V word latency shift (pair outputs move with RL); service_end stretches R so the last result beat lands on
     the link's fixed RESULT slot (static: a context-dependent service end would miss the compiled TX slot)."""
+    if 'pv_receiver_start_extra' in pr:
+        return receiver_attention_calendar(T, pr, service_end)
     lmax = AC.lmax_min(T) + pr['d_qk']
     c = AC.calendar(T, lmax=lmax, pv='w1')
     for f in ('LMAX', 'EXP', 'Z', 'HUB_LMAX', 'HUB_Z', 'HUB_RECIP', 'HUB_PUB'):
@@ -1234,6 +1259,9 @@ def compile_all(pr, epoch=0x0b0b, program_words=None, workdir=None, die_cfg_word
     tx_first = res[0]['cyc'] + LR.D2D_OUT - run_ev              # att_tx_slot of RESULT beat 0 at the programme
     tx_end = tx_first + 34 + status_delay
     service_end = tx_first - LR.RX_CMD - 2 + 31 - r16['tx_shift']   # r16: TX_SHIFT 1 -> tx_first 1751, SERVICE_END 1777
+    receiver_end = pr.get('pv_receiver_service_end')
+    if receiver_end is not None and receiver_end != service_end:
+        raise ValueError(f'PV receiver RTL service end {receiver_end} != compiled link window {service_end}')
     if res[-1]['cyc'] - res[0]['cyc'] != 31 or st[0]['cyc'] != res[0]['cyc'] + 33 + status_delay:   # static_ctl: STATUS at tx_first + 33
         raise ValueError('RESULT burst / STATUS not on consecutive link slots')
 

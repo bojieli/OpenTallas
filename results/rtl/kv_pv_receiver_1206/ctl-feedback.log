@@ -1,0 +1,10 @@
+ot-run: epyc10         admits   116 GB (avail 345, reserve 0, fresh 0, peak 368.7, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 258/96 running 54 disk 528 GB
+ot-run: -> epyc10
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch3/claude/rt-data/171a54152144 (current; TOOLSTALE reference for the whole run)
+ot-heavy: admitted on civil-redfish as oth-ubuntu-4133808-1796547656 after 1 s
+PASS go=396 result=513 ack=604 idle=607 age=489 params=90/91
+/srv/opentallas-scratch2/claude/CODEX3-KVPVFIX/wt/rtl/test/kv_pvalign_join/tb_controller.sv:35: $finish called at 506464000 (1fs)
+PASS go=403 result=520 ack=611 idle=614 age=496 params=90/91
+/srv/opentallas-scratch2/claude/CODEX3-KVPVFIX/wt/rtl/test/kv_pvalign_join/tb_controller.sv:35: $finish called at 512295000 (1fs)
+FATAL: /srv/opentallas-scratch2/claude/CODEX3-KVPVFIX/wt/rtl/test/kv_pvalign_join/tb_controller.sv:29: fault at 607, go=396 ack=605
+ot-run: RAN on epyc10 (unit oth-ubuntu-4133808-1796547656): exit 0

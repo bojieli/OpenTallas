@@ -39,7 +39,9 @@ set -a; . "$AS/kv_flags.env"; set +a
 [ -z "$task_cal_ofs" ] || export OT_KV_CAL_OFS=$task_cal_ofs
 export OT_KV_ROPE_OVL=$task_rope_ovl
 export OT_KV_RETIRE_SUCCESSOR=$AS/health_successor.json OT_KV_RETIRE_LOGICAL=1 PYTHONDONTWRITEBYTECODE=1
-PV_ARGS=(); [ -z "${OT_KV_PV_RESULT_CALENDAR:-}" ] || PV_ARGS=(--pv-result-calendar "$OT_KV_PV_RESULT_CALENDAR")
+PV_ARGS=()
+[ -z "${OT_KV_PV_RESULT_CALENDAR:-}" ] || PV_ARGS+=(--pv-result-calendar "$OT_KV_PV_RESULT_CALENDAR")
+[ -z "${OT_KV_PV_RECEIVER_COMPILE:-}" ] || PV_ARGS+=(--pv-receiver-compile "$OT_KV_PV_RECEIVER_COMPILE")
 # DIE-KV-97 11-09: the KV PC core split (DIE-KV-66 RF-KV3, plan_of_record kv67_1104) names its INNER rows by the PCC/PCF halves;
 # prep prices them on the as-built kvpc<->slg bus (repo-relative default, OT_KV_CORE_SPLITS overrides)
 CS=${OT_KV_CORE_SPLITS:-physical/die_plan/qwen_kvsys/plan_of_record/kv67_1104/core_splits.json}

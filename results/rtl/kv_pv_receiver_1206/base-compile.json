@@ -1,0 +1,196 @@
+{
+  "schema": "opentallas.kv.pv_receiver_compile.v1",
+  "input_sha256": {
+    "halves": "843bc19ff3c964cb385c0535f604a7868386acebc20d8e968f53dd583ecebb09",
+    "e_phase": "fd6b54035c165fbf897322e8859730233a11f444c6f33adf572e7d405bc17dd2",
+    "boot_ages": "8ec1352ee4d730509f00e5248537c35929bee6e84511430245867d83eb0a62a0",
+    "bind_groups": "a0fb07bd85e6254bb53c3a41cc943e98fd49130ac59a23b24688342ba69d2a27"
+  },
+  "receiver": {
+    "bank_take_extra": 123,
+    "pv_start_extra": 99,
+    "v_issue_extra": 24,
+    "common_result_extra": 222,
+    "result_extra_after_pv_start": 123,
+    "effective_first_input_age": {
+      "0": 250,
+      "1": 250
+    },
+    "vport": {
+      "vport_EN_0": {
+        "e_advance_from_retimed_v": 57,
+        "e_read_shift": 66,
+        "request_pin_to_e_output_delay": 70,
+        "v_request_extra": 24,
+        "boot_dq": 15,
+        "boot_rt": 86
+      },
+      "vport_EN_1": {
+        "e_advance_from_retimed_v": 94,
+        "e_read_shift": 29,
+        "request_pin_to_e_output_delay": 29,
+        "v_request_extra": 24,
+        "boot_dq": 15,
+        "boot_rt": 82
+      },
+      "vport_EN_2": {
+        "e_advance_from_retimed_v": 22,
+        "e_read_shift": 101,
+        "request_pin_to_e_output_delay": 101,
+        "v_request_extra": 24,
+        "boot_dq": 12,
+        "boot_rt": 85
+      },
+      "vport_EN_3": {
+        "e_advance_from_retimed_v": 123,
+        "e_read_shift": 0,
+        "request_pin_to_e_output_delay": 0,
+        "v_request_extra": 24,
+        "boot_dq": 15,
+        "boot_rt": 82
+      },
+      "vport_ES_0": {
+        "e_advance_from_retimed_v": 43,
+        "e_read_shift": 80,
+        "request_pin_to_e_output_delay": 84,
+        "v_request_extra": 24,
+        "boot_dq": 12,
+        "boot_rt": 89
+      },
+      "vport_ES_1": {
+        "e_advance_from_retimed_v": 90,
+        "e_read_shift": 33,
+        "request_pin_to_e_output_delay": 33,
+        "v_request_extra": 24,
+        "boot_dq": 15,
+        "boot_rt": 82
+      },
+      "vport_ES_2": {
+        "e_advance_from_retimed_v": 8,
+        "e_read_shift": 115,
+        "request_pin_to_e_output_delay": 107,
+        "v_request_extra": 24,
+        "boot_dq": 0,
+        "boot_rt": 89
+      },
+      "vport_ES_3": {
+        "e_advance_from_retimed_v": 116,
+        "e_read_shift": 7,
+        "request_pin_to_e_output_delay": 7,
+        "v_request_extra": 24,
+        "boot_dq": 15,
+        "boot_rt": 82
+      },
+      "vport_WN_0": {
+        "e_advance_from_retimed_v": 57,
+        "e_read_shift": 66,
+        "request_pin_to_e_output_delay": 69,
+        "v_request_extra": 24,
+        "boot_dq": 15,
+        "boot_rt": 85
+      },
+      "vport_WN_1": {
+        "e_advance_from_retimed_v": 84,
+        "e_read_shift": 39,
+        "request_pin_to_e_output_delay": 42,
+        "v_request_extra": 24,
+        "boot_dq": 15,
+        "boot_rt": 85
+      },
+      "vport_WN_2": {
+        "e_advance_from_retimed_v": 25,
+        "e_read_shift": 98,
+        "request_pin_to_e_output_delay": 96,
+        "v_request_extra": 24,
+        "boot_dq": 15,
+        "boot_rt": 80
+      },
+      "vport_WN_3": {
+        "e_advance_from_retimed_v": 119,
+        "e_read_shift": 4,
+        "request_pin_to_e_output_delay": 3,
+        "v_request_extra": 24,
+        "boot_dq": 15,
+        "boot_rt": 81
+      },
+      "vport_WS_0": {
+        "e_advance_from_retimed_v": 59,
+        "e_read_shift": 64,
+        "request_pin_to_e_output_delay": 71,
+        "v_request_extra": 24,
+        "boot_dq": 15,
+        "boot_rt": 89
+      },
+      "vport_WS_1": {
+        "e_advance_from_retimed_v": 85,
+        "e_read_shift": 38,
+        "request_pin_to_e_output_delay": 41,
+        "v_request_extra": 24,
+        "boot_dq": 15,
+        "boot_rt": 85
+      },
+      "vport_WS_2": {
+        "e_advance_from_retimed_v": 17,
+        "e_read_shift": 106,
+        "request_pin_to_e_output_delay": 104,
+        "v_request_extra": 24,
+        "boot_dq": 13,
+        "boot_rt": 82
+      },
+      "vport_WS_3": {
+        "e_advance_from_retimed_v": 120,
+        "e_read_shift": 3,
+        "request_pin_to_e_output_delay": 2,
+        "v_request_extra": 24,
+        "boot_dq": 15,
+        "boot_rt": 81
+      }
+    }
+  },
+  "price": {
+    "native_service_need": {
+      "edges": 2148,
+      "worst_context": 8192,
+      "v_go_extra": 213
+    },
+    "qualification": "native link and single-user period calculation; new bind/recompile/co-sim pending",
+    "clock_ps": 833,
+    "actual_f_dly": 55,
+    "old_model_f_dly": 1,
+    "link_inputs": {
+      "calendar_sha256": "1387c54b9ba9fd688eaf310a7f53f7cf1b6d75c1dee544c9e519f9a7f0739a2e",
+      "report_sha256": "5a9f1571ef7f6e4cf50d1f6d3617037730941e0464c55f4a689590683539f1e6",
+      "link_source_sha256": "5e8bfa016f887171ba51aa4cf1c532b15e936d26dc5a873bfa4621f999d1a53f",
+      "frame_source_sha256": "95dd52e9926ebd5520df3eee0e23601ac6bcce17c29abccf79c4ce3c7bb3c5ef",
+      "token_path_sha256": "c41710eef1c5f6708261e7b1e00ca1a66da14bdd01a00f4a5d556d40b62c24fd",
+      "link_phy": 5,
+      "cal_ofs": -8
+    },
+    "base": {
+      "pad": 152,
+      "service_end": 1817,
+      "raw_link_period": 293256,
+      "frame_period": 293439,
+      "tok_s": 4089.43596454459
+    },
+    "candidate": {
+      "pad": 483,
+      "service_end": 2148,
+      "raw_link_period": 293256,
+      "frame_period": 293439,
+      "tok_s": 4089.43596454459
+    }
+  },
+  "attention_parameters": {
+    "PV_START_EXTRA": 99,
+    "PV_RESULT_EXTRA": 123,
+    "SERVICE_END_OVERRIDE": 2148
+  },
+  "controller_parameters": {
+    "FIA_BIAS": 24
+  },
+  "pair_regen_env": {
+    "OT_KV_ATTN_SERVICE_PAD": 483,
+    "OT_KV_TOKEN_PERIOD": 293439
+  }
+}

@@ -1,0 +1,4 @@
+ot-heavy: admitted on civil-redfish as oth-ubuntu-4141950-1796547673 after 1 s
+KV_PV_RECEIVER_CALENDAR PASS contexts=8192 negative=8192 833ps
+KV_PV_RECEIVER_CALENDAR PASS contexts=8192 negative=8192 833ps
+ot-run: RAN on epyc10 (unit oth-ubuntu-4141950-1796547673): exit 0

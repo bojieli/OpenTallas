@@ -1,5 +1,5 @@
 `timescale 1ps/1fs
-module tb_controller #(parameter D=215,F=87);
+module tb_controller #(parameter D=215,F=87,FEEDBACK=F,FIA=20,BIAS=0);
     reg clk=0,rst_n=0,start=0;
     always #416.5 clk=~clk;
     wire [59:0] cmd;
@@ -7,8 +7,8 @@ module tb_controller #(parameter D=215,F=87);
     wire [15:0] age;
     // Pair 1 / context 1 generates no receive-side V/e traffic but runs the
     // production FSM through the complete bank and join schedule.
-    ot_qwen_tp8_pv_wide_ctl_tbf #(.RESET_PIN(1),.TRUNK_D(D),.FLAG_D(F)) ctl(
-        .clk(clk),.rst_n(rst_n),.cfg_fia(8'd20),.pair_id(1'b1),.start(start),
+    ot_qwen_tp8_pv_wide_ctl_tbf #(.RESET_PIN(1),.TRUNK_D(D),.FLAG_D(F),.FIA_BIAS(BIAS)) ctl(
+        .clk(clk),.rst_n(rst_n),.cfg_fia(8'(FIA)),.pair_id(1'b1),.start(start),
         .context_len(14'd1),.epoch(16'd1),.in_valid(8'd0),.in_t(112'd0),
         .in_epoch(128'd0),.col_valid({32{feedback}}),.col_fault(32'd0),.cmd(cmd),
         .fault(fault),.busy(busy),.out_age(age));
@@ -16,7 +16,7 @@ module tb_controller #(parameter D=215,F=87);
     ot_qwen_tp8_pv_join_t #(.RESET_PIN(1)) reducer(.clk(clk),.rst_n(rst_n),
         .ts0(1024'd0),.ts1(1024'd0),.ts2(1024'd0),.ts3(1024'd0),.sf(8'd0),.join_go(go),
         .y_valid(valid),.fault(join_fault));
-    ot_dp_dly #(.D(F)) flag_pipe(.clk(clk),.d(valid),.q(feedback));
+    ot_dp_dly #(.D(FEEDBACK)) flag_pipe(.clk(clk),.d(valid),.q(feedback));
     integer c,go_cycle=-1,out_cycle=-1,ack_cycle=-1,seen_busy=0;
     initial begin
         for(c=0;c<800;c=c+1) begin
