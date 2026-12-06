@@ -1,0 +1,24 @@
+{
+  "TT": {
+    "taps": 503,
+    "max_absolute_difference_ps": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "FF": {
+    "taps": 503,
+    "max_absolute_difference_ps": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  }
+}
