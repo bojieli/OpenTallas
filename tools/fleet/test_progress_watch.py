@@ -173,6 +173,30 @@ class Rules(unittest.TestCase):
             stuck = next(f for f in findings if f["cls"] == "STUCK-STATE")
             self.assertIn("3 current-plan row", stuck["text"])
 
+    def test_family_held_rows_are_not_stuck_and_are_named_in_the_blocker(self):
+        """S81-QUEUE 12-05: rows behind cfg family_hold are held on purpose; NO-PROGRESS names the family even when every item hold has a future eta"""
+        import json, tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            ap = Path(tmp) / "autopilot"
+            ap.mkdir()
+            fam = {"s81-columns": {"die": "s81", "match": ["col_*"], "exempt": ["col_rep*"], "since": 5}}
+            (ap / "kit_wave.json").write_text(json.dumps({"family_hold": fam, "dies": {"s81": {"hold_items": {"leaf": "owner=A eta=2026-11-20 09:00"}}}}))
+            (ap / "kit_wave_stages.tsv").write_text(
+                "die\titem\tstatus\tclass\tplan_current\tupdated\n"
+                + "".join(f"s81\t{i}\tCANCELLED\tSUPERSEDED\tyes\t2026-11-19 09:00\n" for i in ("col_a", "col_rep1", "free")))
+            state = P.load_state(tmp)
+            self.assertEqual(state["family_held"], {"s81": {"s81-columns": 1}})
+            findings = P.detect([], D(2026, 11, 19, 10, 30), state)
+            stuck = next(f for f in findings if f["cls"] == "STUCK-STATE")
+            self.assertIn("2 current-plan row", stuck["text"])
+            text = P.hold_blocker("s81", state, D(2026, 11, 19, 10, 30))
+            self.assertIn("1 current-plan row(s) behind family hold(s)", text)
+            self.assertIn("s81-columns 1", text)
+            (ap / "kit_wave_state.json").write_text(json.dumps({"family_hold_lifted": {"s81-columns": 5}}))
+            state = P.load_state(tmp)
+            self.assertNotIn("family_held", state)
+            self.assertEqual(P.hold_blocker("s81", state, D(2026, 11, 19, 10, 30)), "")
+
     def test_design_watchdog_cancellations_are_not_launch_candidates(self):
         import json, tempfile
         with tempfile.TemporaryDirectory() as tmp:
