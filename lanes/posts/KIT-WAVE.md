@@ -3305,3 +3305,6 @@
   [redirect] QC-INT-R3 -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-06 12:06 PST WAIT-STATE [KIT-WAVE -> KV-INT-R3, COORD] WAIT-FORM qwen_kvsys/kv3_hg_v3: missing a changed form fingerprint for qwen_kvsys/kv3_hg_v3, or a lanes/GEOM-REVIEW.md GOOD / OK / ISSUES-ACCEPT line for the rebuilt form; reviewer lane KV-INT-R3 (fallback INT-R3); reason: WAIT-FORM: exact kit epyc13:/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/items/kv3_hg_v3/gen/kv3_hg_v3 visual verdict BAD; rebuild on a changed form
   [redirect] KV-INT-R3 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-06 12:12 PST WAIT-STATE [KIT-WAVE -> HEAD-INT-R3, HEAD-INT-R4, COORD] WAIT-VISUAL s81_head/hd_st_n3_transit: missing lanes/GEOM-REVIEW.md GOOD / OK / ISSUES-ACCEPT verdict line for s81_head/hd_st_n3_transit; reviewer lane HEAD-INT-R3 (fallback INT-R3); reason: WAIT-VISUAL: view the placement and record a GEOM VERDICT with kit=epyc13:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w14a_1130/items/hd_st_n3_transit/attempt_2/gen/hd_st_n3_transit
+  [redirect] HEAD-INT-R3 -> COORD (chain end HEAD-INT-R4 is dead per LIVE-LANES.tsv; die integrator)
+  [redirect] HEAD-INT-R3 -> HEAD-INT-R4 (stood down; chain HEAD-INT-R3 > HEAD-INT-R4)
