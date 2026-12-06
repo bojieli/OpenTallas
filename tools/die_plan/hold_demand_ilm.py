@@ -5,6 +5,8 @@ for abutted partition -> partition seam bits whose receiver kit pads on its own 
 For a bit whose parent FF hold slack is below --need, the receiver kit's input min delay is set to what the parent
 actually delivers, in the kit's own reference:
     in_min' = port_arr_min - V - die_arrival(receiver) - margin          demand D = base - in_min'
+(when that is <= 0 the plan input min already covers the arrival and the parent still fails because the capture flop sits
+on a later tap than the receiver's vclk mean: D = margin - parent slack)
 port_arr_min: earliest data arrival at the receiver port in the parent (die clock source latency 0 + sender insertion +
 data); V: the FF virtual-clock latency the receiver's record was timed with (--vclk TYPE=PS: its pin-flop mean);
 base: the in_min the plan gives that port today.  With the same netlist the kit slack at in_min' equals the parent
@@ -67,7 +69,9 @@ def rows(bits, setup, types, vclk, base, need=0.0, margin=10.0, hb_ps=10.0, setu
         in_new = arr - vclk[dt] - (die_arrival or {}).get(di, 0.0) - margin
         D = base(dt, bus) - in_new
         if D <= 0:
-            skip["parent fails but the plan input min already covers the arrival (kit did not pad: re-harden)"] += 1
+            # the plan input min is already earlier than the parent arrival, yet the parent fails: the capture flop sits
+            # later than the receiver's vclk mean (its own tap tree), a port-only kit waiver.  Demand = the parent deficit.
+            skip["note: capture flop later than the kit vclk mean (demand = parent deficit + margin)"] += 1
             D = margin - h
         row = dict(pid=r["seam"], bit=bit, src_part=s[1], src_type=st, src_bus=s[2], dst_part=di, dst_type=dt,
                    dst_bus=bus, ff_hold_ps=h, demand_ps=round(D, 3), k=int(math.ceil(D / hb_ps - 1e-9)),

@@ -7,9 +7,9 @@
                                                     ILMs and OUT/stitch still present); -> RUN_DIR/bits_FF.tsv
     die_sta_bits.py sum  TSV... [--top N]           per (seam group): bits, violating bits, worst slack, arrivals
 
-Row: seam, dst pin, src pin, worst capture register, worst launch register (max/min fan-in by CK arrival), min slack
-and max slack at the destination port's leaf pins, data arrival at the port (min / max), capture CK arrival of the
-register behind the min-slack leaf pin, launch CK arrival.  No gate and no verdict: it is the input of per-bit repair
+Row: seam, dst pin, src pin, capture / launch register and CK arrival only where the leaf pin is the register's own
+pin (no fan-in / fan-out cone search: on a 500k-bit parent it dominated the run), min slack
+and max slack at the destination port's leaf pins, data arrival at the port (min / max).  No gate and no verdict: it is the input of per-bit repair
 (hold demand) and diagnosis.  The corner's constraints are exactly the run's (nothing is relaxed or added)."""
 import argparse
 import collections
@@ -25,8 +25,6 @@ BODY = r"""
 proc ot_prop {q p} { if {[catch {set x [get_property $q $p]}] || $x eq "" || [string match *INF* $x]} { return NA }; return $x }
 proc ot_pick {pins prop better} { set bv NA; set bq ""; foreach q $pins { set x [ot_prop $q $prop]; if {$x eq "NA"} { continue }
   if {$bv eq "NA" || [expr $x $better $bv]} { set bv $x; set bq $q } }; return [list $bv $bq] }
-proc ot_end {q fan} { if {[catch {set r [all_fanin -to $q -startpoints_only -flat]}] && $fan eq "in"} { return {} }
-  if {$fan eq "out" && [catch {set r [all_fanout -from $q -endpoints_only -flat]}]} { return {} }; return $r }
 set out [open $ot_bits_out w]
 puts $out [join $ot_cols \t]
 set t1 [clock milliseconds]
@@ -43,11 +41,9 @@ foreach g $OT_SEAMS { lassign $g gname bits
     set amax [lindex [ot_pick $lv arrival_max_rise >] 0]; set b2 [lindex [ot_pick $lv arrival_max_fall >] 0]
     if {$b2 ne "NA" && ($amax eq "NA" || $b2 > $amax)} { set amax $b2 }
     set creg ""; set cck NA; set c [ot_ckpin [get_full_name $q]]
-    if {$c ne ""} { set creg [get_full_name $q]; set cck [ot_ck $c] } else {
-      foreach e [ot_end $q out] { set n [get_full_name $e]; set c [ot_ckpin $n]; if {$c ne ""} { set creg $n; set cck [ot_ck $c]; break } } }
+    if {$c ne ""} { set creg [get_full_name $q]; set cck [ot_ck $c] }
     set lreg ""; set lmin NA; set lmax NA
     if {[llength $lo]} { set n [get_full_name [lindex $lo 0]]; set c [ot_ckpin $n]
-      if {$c eq ""} { foreach e [ot_end [lindex $lo 0] in] { set n [get_full_name $e]; set c [ot_ckpin $n]; if {$c ne ""} { break } } }
       if {$c ne ""} { set lreg [file dirname $n]; set lmin [ot_ckmin $c]; set lmax [ot_ck $c] } }
     puts $out [join [list $gname $d $s $smin $smax $amin $amax $creg $cck $lreg $lmin $lmax] \t] } }
 close $out

@@ -20,13 +20,15 @@ def setup(pin, s):
 def test_demand_is_the_measured_arrival_in_the_receiver_reference():
     got, skip, tight = I.rows([bit("rx/x_i[3]", -50, 190), bit("rx/arst_n", -20, 200, src="tx/rst_o_0[0]"),
                                bit("rx/x_i[4]", 5, 300), bit("rx/x_i[5]", -9, 100, cap="rx/u_bound.u_cland_x/q/D"),
-                               bit("rx/x_i[6]", -200, 20)],
-                              [setup("rx/x_i[3]", 600), setup("rx/arst_n", 700), setup("rx/x_i[6]", 100)],
+                               bit("rx/x_i[6]", -200, 20), bit("rx/x_i[7]", -30, 400)],
+                              [setup("rx/x_i[7]", 600), setup("rx/x_i[3]", 600), setup("rx/arst_n", 700), setup("rx/x_i[6]", 100)],
                               dict(tx="T", rx="R"), dict(R=300.0), lambda t, b: -85.0)
     d = {(r["dst_bus"], r["bit"]): r for r in got}
-    assert set(d) == {("x_i", 3), ("arst_n", -1)}
-    assert d[("x_i", 3)]["demand_ps"] == -85.0 - (190 - 300 - 10)            # 35 ps tighter than the plan -85
-    assert d[("arst_n", -1)]["demand_ps"] == -85.0 - (200 - 300 - 10)
+    assert set(d) == {("x_i", 3), ("x_i", 7), ("arst_n", -1)}
+    assert d[("x_i", 7)]["demand_ps"] == 40.0          # plan min already earlier than the arrival: parent deficit + margin
+    assert skip["note: capture flop later than the kit vclk mean (demand = parent deficit + margin)"] == 1
+    assert d[("x_i", 3)]["demand_ps"] == 35.0                    # 35 ps tighter than the plan -85
+    assert d[("arst_n", -1)]["demand_ps"] == 25.0
     assert [r["bit"] for r in tight] == [6] and skip["ring / forwarded-clock capture"] == 1
     dem, _n = H.harden(got, set())
     assert dem["inputs"]["R"]["x_i"]["3"][1] == 35.0 and "-1" in dem["inputs"]["R"]["arst_n"]
