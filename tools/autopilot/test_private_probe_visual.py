@@ -41,3 +41,24 @@ def test_probe_receipt_bound_to_attempt_and_idempotent(tmp_path, capsys):
 
 def test_probe_only_must_be_true_not_truthy():
     assert PPV.gated(dict(SPEC, probe_only="yes"), "grt") is True
+
+
+def test_held_placement_ok_strict_condition():
+    import kit_wave as KW
+    req = {"spec_sha256": "s", "kit": "k"}
+    good = {"stage": "visual_review", "verdict": "WAIT-VISUAL", "visual_request": req, "kit": "k", "goal": "route"}
+    assert KW.held_placement_ok(good, req, "s")
+    assert not KW.held_placement_ok(dict(good, stage="chain_probe"), req, "s")
+    assert not KW.held_placement_ok(good, req, "other")
+
+
+def test_resume_after_stage_rewrite_is_advisory_not_refused():
+    import kit_wave as KW
+    req = {"spec_sha256": "s", "kit": "k"}
+    rec = {"stage": "chain_probe", "verdict": "WAIT-VISUAL", "visual_request": req, "kit": "k", "goal": "route"}
+    refuse, note = KW.private_resume_gate(rec, req, "s", strict=False)
+    assert not refuse and "advisory" in note
+    assert KW.private_resume_gate(rec, req, "s", strict=True)[0]
+    assert KW.private_resume_gate(dict(rec, kit=""), req, "s", strict=False)[0]
+    assert KW.private_resume_gate(dict(rec, goal="place"), req, "s", strict=False)[0]
+    assert KW.private_resume_gate(dict(rec, stage="visual_review"), req, "s", strict=True) == (False, "")

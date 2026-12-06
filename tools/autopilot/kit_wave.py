@@ -12493,6 +12493,28 @@ def private_prepared_consumer(spec_path, from_floorplan=False):
     return spec, prepared
 
 
+def held_placement_ok(prior, request, spec_sha256):
+    """True when result.json is the exact WAIT-VISUAL/WAIT-FORM record of this spec's visual request (the strict resume condition)."""
+    req = prior.get("visual_request") or {}
+    return not (prior.get("stage") != "visual_review" or prior.get("verdict") not in ("WAIT-VISUAL", "WAIT-FORM")
+                or req != request or req.get("spec_sha256") != spec_sha256
+                or req.get("kit") != prior.get("kit") or prior.get("goal") not in PPV.ROUTING_GOALS)
+
+
+def private_resume_gate(prior, request, spec_sha256, strict=None):
+    """(refuse, note) for a private --resume-reviewed run.  OWNER rule 15 (COORD 12-06): a visual review never gates a route.  A resume whose
+    result.json is no longer the exact WAIT-VISUAL record (a later stage rewrote it, the spec was edited) continues when the record still names
+    its kit and a routing goal; OT_PRIVATE_VISUAL_STRICT=1 restores the old refusal."""
+    if held_placement_ok(prior, request, spec_sha256):
+        return False, ""
+    if strict is None:
+        strict = os.environ.get("OT_PRIVATE_VISUAL_STRICT") == "1"
+    if strict or not prior.get("kit") or prior.get("goal") not in PPV.ROUTING_GOALS:
+        return True, "KW_PRIVATE_VISUAL refused: no unchanged private spec with an exact held placement"
+    return False, ("KW_PRIVATE_VISUAL advisory: no exact held placement (stage %s verdict %s); resuming kit %s to goal %s (review never gates a route)"
+                   % (prior.get("stage"), prior.get("verdict"), prior.get("kit"), prior.get("goal")))
+
+
 def run_item(spec_path, resume_reviewed=False, from_publication=None, from_private_prepared=False,
              from_private_floorplan=False):
     """Keep one standard private controller per exact spec directory."""
@@ -12569,13 +12591,9 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
                   f"the earlier result is kept as {keep.name}", flush=True)
             resume_reviewed = True                        # the build stages are skipped exactly as on a reviewed resume
     if resume_reviewed and not resume_from:
-        req = prior.get("visual_request") or {}
-        if (prior.get("stage") != "visual_review" or prior.get("verdict") not in ("WAIT-VISUAL", "WAIT-FORM")
-                or req != PPV.load(out / PPV.REQUEST)
-                or req.get("spec_sha256") != hashlib.sha256(spec_bytes).hexdigest()
-                or req.get("kit") != prior.get("kit")
-                or prior.get("goal") not in PPV.ROUTING_GOALS):
-            print("KW_PRIVATE_VISUAL refused: no unchanged private spec with an exact held placement", flush=True)
+        refuse, note = private_resume_gate(prior, PPV.load(out / PPV.REQUEST), hashlib.sha256(spec_bytes).hexdigest())
+        print(note, flush=True) if note else None
+        if refuse:
             return 2
     reviewed_station = None
     station_stop = sp.get("reviewed_station_stop")
