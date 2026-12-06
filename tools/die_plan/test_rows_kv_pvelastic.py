@@ -155,7 +155,10 @@ def test_tags_emit_pieces_and_astk_sources(tmp_path):
         }},
     }))
     (tmp_path / "rtl/qkd_pv_el_etag.sv").write_text("module qkd_pv_el_etag; endmodule\n")
+    tagjoin = tmp_path / "rtl/qkd_pv_el_tagjoin.sv"
+    tagjoin.write_text("module qkd_pv_el_tagjoin; endmodule\n")
     assert run(tmp_path, d, "--tags", "on") == 0
+    assert (t / R.RTL_REL / tagjoin.name).read_bytes() == tagjoin.read_bytes()
     ab = json.loads((d / "asbuilt.json").read_text())
     doc = json.loads((t / ab["plan_cells"]).read_text())["types"]
     assert len(doc["kv3_pv_v12"]["riders"]) == 16

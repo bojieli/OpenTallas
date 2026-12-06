@@ -119,8 +119,9 @@ class PlanCells:
 
         self.riders = None
         if any("riders" in t for t in self.T.values()):
-            from bind_riders import Riders
+            from bind_riders import Riders, TAGJOIN
             self.riders = Riders(self)
+            self.tagjoin_source, _ = E.pick(idx, TAGJOIN, prefer)
 
     def cell_port(self, tn, inst, port, direction):
         from bind_riders import RiderError, RiderWidth
@@ -519,7 +520,13 @@ class PlanCells:
             _ptn = B.types[tn].get("split_of", tn)
             if not _P.types[_ptn].get("hard"):
                 inst_rst = {n: f"rst_n_t{k}" for n, k in _RT.leaf_cluster_inst_taps(_P, _ptn).items()}
+        def connect(port, expr, faults):
+            if port == "bank_fault" and faults:
+                expr = " | ".join([expr, *faults])
+            return f"        .{port}({expr})"
+
         icin = self._icpt_in_ports(pt)
+        riders = getattr(self, "riders", None)
         for inst, c in sorted(t["cells"].items()):
             mod = self.iface.get(c["module"])
             if mod is None:
@@ -527,26 +534,28 @@ class PlanCells:
             if inst in efs:
                 c = dict(c, params=dict(c.get("params", {}), AGE=efs[inst]["age_new"]))
             cs = []
+            joined, faults = riders.emit_tagjoins(p, inst, decl, body) if riders else ({}, [])
             for port, (d, _r) in mod.ports.items():
                 if d == "output":
                     cs.append(f"        .{port}({cw[(inst, port)]})")
                     continue
-                riders = getattr(self, "riders", None)
-                rider = riders.input_wires(p, "cell", inst, port) if riders else None
+                rider = joined.get(port)
+                if rider is None and riders:
+                    rider = riders.input_wires(p, "cell", inst, port)
                 if rider is not None:
-                    cs.append(f"        .{port}({_concat(rider)})")
+                    cs.append(connect(port, _concat(rider), faults))
                     continue
                 ents = c.get("conns", {}).get(port)
                 w = self.width(c["module"], port, c.get("params", {}))
                 if (inst, port) in icin:
                     decl.append(f"    wire [{(w or 1) - 1}:0] ic_{inst}__{port};  // plan intercept: {icin[(inst, port)]['inst']}.{icin[(inst, port)]['port']}")
-                    cs.append(f"        .{port}(ic_{inst}__{port})")
+                    cs.append(connect(port, f"ic_{inst}__{port}", faults))
                     continue
                 cd = self.celldrv[pt]
                 if not ents and w and all((inst, port, j) in cd for j in range(w)):
                     atoms = [cd[(inst, port, j)] for j in range(w)]       # named as a sink of another cell's output
                 elif not ents:
-                    cs.append(f"        .{port}({undriven(f'{inst}.{port}: no driver in conns')})")
+                    cs.append(connect(port, undriven(f"{inst}.{port}: no driver in conns"), faults))
                     continue
                 else:
                     atoms = [a for e in ents for a in self._atoms(pt, e)]
@@ -555,7 +564,9 @@ class PlanCells:
                 if inst in efs and port == "eq":
                     cs.append(f"        .{port}({_concat([efs[inst]['q'][j] for j in range(len(atoms))])})")
                     continue
-                cs.append(f"        .{port}({_concat([inst_rst[inst] if (inst in inst_rst and a[0] == 'net' and a[1] != 'clk') else render(a) for a in atoms])})")
+                expr = _concat([inst_rst[inst] if (inst in inst_rst and a[0] == "net" and a[1] != "clk")
+                                else render(a) for a in atoms])
+                cs.append(connect(port, expr, faults))
             ps = ", ".join(f".{k}({v})" for k, v in sorted(c.get("params", {}).items()))
             body.append(f"    // plan cell ({pt})\n    {c['module']}" + (f" #({ps})" if ps else "") +
                         f" u_{inst} (\n" + ",\n".join(cs) + "\n    );")

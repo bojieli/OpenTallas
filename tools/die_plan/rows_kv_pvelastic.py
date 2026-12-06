@@ -33,7 +33,10 @@ import shutil
 import sys
 from pathlib import Path
 
+from bind_riders import TAGJOIN
+
 DEFINE = "OT_KV_PV_ELASTIC"
+
 MODULE = "qkd_pv_el_front"
 CORE = "kv3_pv_pair"
 NOTE = "PV-ELASTIC front"
@@ -313,6 +316,8 @@ def main(argv):
             rtl = Path(opt("--rtl"))
             outputs = [(d / (m + ".sv"), rtl / (m + ".sv")) for m in
                        ((MODULE, ETAG) if tags == "on" else (MODULE,))]
+            if tags == "on" and (rtl / (TAGJOIN + ".sv")).is_file():
+                outputs.append((d / (TAGJOIN + ".sv"), rtl / (TAGJOIN + ".sv")))
             if tags == "on" and (rtl / Path(VPORT_RTL).name).is_file():
                 outputs.append((tree / VPORT_RTL, rtl / Path(VPORT_RTL).name))
             for f, source in outputs:

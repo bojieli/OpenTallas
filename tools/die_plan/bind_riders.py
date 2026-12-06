@@ -6,11 +6,15 @@ The source is on the data's leaf. For a source-side output intercept, source
 may specify {"intercept": true, "port": ...} to read the intercept cell.
 A piecewise source can specify "ports" keyed by the data output port and
 "group_width" in place of explicit source bits (one tag per data piece).
-A row with "split": true carries a copy on each sub-route and ANDs the
-arriving copies bitwise. All copies must reach the sink at the same depth.
+A row with "split": true carries a copy on each sub-route. All copies
+must reach the sink at the same depth. For a PV front valid pair, a tagjoin
+ANDs the arriving copies and reports any disagreement to bank_fault.
 """
 from collections import defaultdict
 from dataclasses import dataclass
+
+
+TAGJOIN = "qkd_pv_el_tagjoin"
 
 
 class RiderError(ValueError):
@@ -122,6 +126,7 @@ class Riders:
         self.outputs = defaultdict(dict)
         self.ports = defaultdict(dict)
         self.carried = {}
+        self.tagjoins = {}
 
     def resolve(self):
         B, pc = self.B, self.pc
@@ -159,6 +164,10 @@ class Riders:
                 self.complete.add((part, inst, port))
                 if kind == "inst":
                     self.leaf_inputs[name].add(port)
+        if any(target in self.complete for joins in self.tagjoins.values() for target in joins):
+            source = pc.tagjoin_source
+            if source not in B.extra_lib:
+                B.extra_lib.append(source)
         wired = defaultdict(set)
         for ports in self.outputs.values():
             for (kind, name, pin), _ in ports.values():
@@ -236,6 +245,15 @@ class Riders:
                 raise RiderError(f"target leaf input {sink['inst']}.{sink['port']} already exists in the data graph")
         target = (p, (kind, name), sink["port"])
         dst = span(sink, self.target_width(p, kind, name, sink["port"]))
+        tagjoin = (len(routes) > 1 and kind == "cell" and sink["port"] in ("pvt2", "pet2")
+                   and pc.T[pc.ptype(p)]["cells"][name]["module"] == "qkd_pv_el_front")
+        if tagjoin:
+            if len(dst) != 2 or dst.start % 2:
+                raise RiderWidth(f"{name}.{sink['port']}: split tag needs an aligned two-bit slice")
+            if len(routes) > 16:
+                raise RiderPath(f"{name}.{sink['port']}: {len(routes)} sub-routes exceed tagjoin N=16")
+            if pc.tagjoin_source is None:
+                raise RiderError(f"{name}.{sink['port']}: no RTL defines {TAGJOIN}")
         if not self.inputs.get(target, {}).keys().isdisjoint(dst):
             raise RiderError(f"{sink}: overlaps another rider")
         # Resolve the source piece across all routes from each driver. Validate
@@ -248,6 +266,8 @@ class Riders:
             sources[(sci, spn)] = self.source(source, sci, spn, sbits, dst, len(driver_bits) == 1)
         if "group_width" in source and len(indices) != source["group_width"]:
             raise RiderPath(f"sink is not a complete {source['group_width']}-bit piece")
+        if tagjoin:
+            self.tagjoins.setdefault((p, name), defaultdict(list))[target].append(dst.start)
         for (sci, spn, _, _), route in routes.items():
             port, key, w, src = sources[(sci, spn)]
             d, path, data_bits = route.desc, route.path, tuple(route.data_bits)
@@ -350,6 +370,28 @@ class Riders:
             return None
         bits = self.inputs[target]
         return [" & ".join(self.wire(*ref) for ref in bits[i]) for i in range(len(bits))]
+
+    def emit_tagjoins(self, p, name, decl, body):
+        """Emit a join per split valid pair in this front and collect its fault wires."""
+        from bind import _concat
+
+        inputs, faults = {}, []
+        for target, starts in sorted(self.tagjoins.get((p, name), {}).items()):
+            if target not in self.complete:
+                continue
+            port = target[2]
+            bits = self.inputs[target]
+            wires = self.input_wires(p, "cell", name, port)
+            for lo in sorted(starts):
+                stem = f"rider_join_{name}_{port}_{lo}"
+                tags = [self.wire(*ref) for pair in zip(bits[lo], bits[lo + 1]) for ref in pair]
+                decl.extend((f"    wire [1:0] {stem}_tag;", f"    wire {stem}_bad;"))
+                body.append(f"    {TAGJOIN} #(.N({len(bits[lo])})) u_{stem} ("
+                            f".tags({_concat(tags)}), .tag({stem}_tag), .bad({stem}_bad));")
+                wires[lo:lo + 2] = [f"{stem}_tag[0]", f"{stem}_tag[1]"]
+                faults.append(f"{stem}_bad")
+            inputs[port] = wires
+        return inputs, faults
 
     def wire(self, ci, pn, i):
         from bind import short_id
