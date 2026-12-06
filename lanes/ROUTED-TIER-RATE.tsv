@@ -56,3 +56,16 @@
 2026-12-06 07:37 qc signed_off_tile_composed=0 (types signed off by tile composition; no record of their own; not in the record counts)
 2026-12-06 07:37 kv signed_off_tile_composed=0 (types signed off by tile composition; no record of their own; not in the record counts)
 2026-12-06 07:37 hbm signed_off_tile_composed=0 (types signed off by tile composition; no record of their own; not in the record counts)
+2026-12-06 08:05 ? records=1315 signed_off=0 routed=0 routed_drc=0 routed_timing=0 routed_unverified=0 EXTRACTED
+2026-12-06 08:05 _ records=1 signed_off=0 routed=1 routed_drc=1 routed_timing=1 routed_unverified=0 EXTRACTED
+2026-12-06 08:05 audit records=15 signed_off=0 routed=0 routed_drc=0 routed_timing=0 routed_unverified=0 EXTRACTED
+2026-12-06 08:05 hbm records=108 signed_off=104 routed=99 routed_drc=99 routed_timing=99 routed_unverified=3 EXTRACTED
+2026-12-06 08:05 qwen_compute records=612 signed_off=520 routed=415 routed_drc=415 routed_timing=414 routed_unverified=18 EXTRACTED
+2026-12-06 08:05 qwen_kvsys records=164 signed_off=151 routed=103 routed_drc=103 routed_timing=103 routed_unverified=3 EXTRACTED
+2026-12-06 08:05 s81 records=465 signed_off=413 routed=353 routed_drc=353 routed_timing=344 routed_unverified=5 EXTRACTED
+2026-12-06 08:05 s81_head records=221 signed_off=197 routed=159 routed_drc=159 routed_timing=159 routed_unverified=1 EXTRACTED
+2026-12-06 08:05 s81 signed_off_tile_composed=0 (types signed off by tile composition; no record of their own; not in the record counts)
+2026-12-06 08:05 head signed_off_tile_composed=0 (types signed off by tile composition; no record of their own; not in the record counts)
+2026-12-06 08:05 qc signed_off_tile_composed=0 (types signed off by tile composition; no record of their own; not in the record counts)
+2026-12-06 08:05 kv signed_off_tile_composed=0 (types signed off by tile composition; no record of their own; not in the record counts)
+2026-12-06 08:05 hbm signed_off_tile_composed=0 (types signed off by tile composition; no record of their own; not in the record counts)
