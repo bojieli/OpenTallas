@@ -1,0 +1,1 @@
+- 2026-12-06 00:50 PST DIED [CODEX3-SVCRT] ot-run oth-ubuntu-1987171-1796546997 on mighty-parakeet: rc=14 after 10 s, ended 08:50:05, log /srv/opentallas-scratch2/claude/CODEX3-SVCRT/t4/launch-place.log, cmd: --hosts epyc13 --mem 48 --threads 8 --disk 45 --dir /srv/opentallas-scratch2/claude/CODEX3-SVCRT/t4 -- bash run-place.sh | class=SETUP cause=command could not start (rc 14)
