@@ -108,7 +108,7 @@ def count_headline():
         return sum(int(v) for _, v in items), (' (%s)' % ', '.join('%s %s' % (k, v) for k, v in items) if items else '')
     kd, dt = part('defer')
     nr, rt = part('retired')
-    return 'row %s: signed any plan %d | current plan %d | deferred re-sign %d%s | retired-plan %d%s' % (row[:16], anyn, cur, kd, dt, nr, rt)
+    return 'signed any plan %d | current plan %d | deferred re-sign %d%s | retired-plan %d%s' % (anyn, cur, kd, dt, nr, rt)
 
 
 def signed_type(item, stset):
@@ -200,6 +200,15 @@ def count_holds(path=None):
     return out
 
 
+def count_row_stamp():
+    """the time of the SIGN-RATE row the headline is read from: the die headers below it are of the (possibly newer) count cache"""
+    try:
+        rows = [l for l in open(os.path.join(COORD, 'lanes', 'SIGN-RATE.tsv')).read().splitlines() if re.match(r'^\d{4}-\d\d-\d\d \d\d:\d\d\s', l)]
+        return rows[-1][:16]
+    except (OSError, IndexError):
+        return '?'
+
+
 def die_holds():
     """{die: [hold_items patterns]} from the wave config; a held type waits for its die owner, whatever its last row says"""
     try:
@@ -273,7 +282,7 @@ def main(write=False):
     out = [BEGIN, '## FAILURES · unsigned cores and types by class (auto, %s)' % time.strftime('%Y-%m-%d %H:%M %Z')]
     hl = count_headline()
     if hl:
-        out.append('count_hourly: ' + hl)
+        out.append('count_hourly (row %s): %s' % (count_row_stamp(), hl))
     for die, tag in DIES:
         plan = next(p for k, p in cache['plans'].items() if PLAN_DIE.get(k.split('/')[0]) == die)
         designs = plan['designs']
