@@ -100,3 +100,48 @@ def test_spr_option(tmp_path):
     assert V.tree_check(tmp_path) == []                                           # SPR is only required when asked for
     with pytest.raises(ValueError, match="S81-VPW-SPR"):
         V.build(plan(), "t53", tree=tmp_path, spr=True)
+
+
+def test_npx_overlay_and_option(tmp_path):
+    import s81_vp_npx_overlay as X
+    import s81_vp_npx_lockstep as XL
+    base = N.patch(SEL.patch(raw()))
+    out = X.patch(base)
+    assert out.count("\n") == base.count("\n")
+    assert out.count("`ifdef OT_S81SL_VP_NPX") == X.SITES + 1
+    norm = lambda t: " ".join(t.replace("/* " + X.TAG + " */", "").split())                          # noqa: E731
+    assert norm(X.resolve(out, False)) == norm(base)                                                 # define absent = the source tokens
+    on = X.resolve(out, True)
+    assert "n_go_i <= e_nm || nr_done;" in on and "n_pre <= n_pre_i;" in on and "output reg           n_go, output reg [127:0] n_pre," in on
+    with pytest.raises(SystemExit, match="NPX_OVERLAY_TWICE"):
+        X.patch(out)
+    with pytest.raises(SystemExit, match="NPX_OVERLAY_NEEDS_NRREP"):
+        X.patch(SEL.patch(raw()))
+    f = XL.forms(out)
+    assert "n_go_i" in f["move"][0] and "n_go_i" not in f["move"][1] and "n_pre <= q1r;" in f["mutant"][0]
+    t = XL.tb(XL.LS.ports(out), 1)
+    assert t.count("_d !== ") == 6 and "if (lo_v_a !== lo_v_b)" in t
+    doc = V.build(plan(), "t53", spr=True, npx=True)
+    assert doc["ops"][0]["value"] == BASE + V.DEFINES + [V.SPR, V.NPX]
+    g = tmp_path / V.REL
+    g.parent.mkdir(parents=True)
+    g.write_text(base)
+    with pytest.raises(ValueError, match="S81-VP-NPX"):
+        V.build(plan(), "t53", tree=tmp_path, npx=True)
+    g.write_text(out)
+    assert V.build(plan(), "t53", tree=tmp_path, npx=True)["types"]
+
+
+def test_row_checks_the_launch_tree_by_default(tmp_path, monkeypatch):
+    """kit A t53 12-06: the gate ran in a tree without the overlays; the row now refuses there"""
+    p, o, r = tmp_path / "p.json", tmp_path / "o.json", tmp_path / "r.json"
+    p.write_text(json.dumps(plan()))
+    f = tmp_path / "tree" / V.REL
+    f.parent.mkdir(parents=True)
+    f.write_text(SEL.patch(raw()))                                               # SELREP only: no NRREP overlay
+    monkeypatch.chdir(tmp_path / "tree")
+    assert V.main(["row", str(p), str(o), str(r), "--types", "t53"]) == 2
+    assert "S81-VP-NRREP" in json.loads(r.read_text())["why"]
+    f.write_text(N.patch(SEL.patch(raw())))
+    assert V.main(["row", str(p), str(o), str(r), "--types", "t53"]) == 0
+    assert json.loads(r.read_text())["tree_checked"] == str(tmp_path / "tree")
