@@ -4269,3 +4269,4 @@ OPS-WRITEUP: 2026-12-06 09:13 PST 09:13 hourly: 640 any / 509 current (+0 / +0 v
 OPS-WRITEUP: 2026-12-06 10:13 PST 10:13 hourly: 640 any / 508 current (+0 / -1 vs 09:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12
 OPS-WRITEUP: 2026-12-06 11:05 PST 11:05 hourly: 640 any / 508 current (+0 / +0 vs 10:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12
 CODEX: 2026-12-06 11:35 PST took over S81, HEAD, QC, KV, TOKEN, fleet, publish, and review lanes on intel2. HBM owner park continues. Shared wave identified 140 obsolete selfcontained scanner failures and a localization regression to fix.
+CODEX: 2026-12-06 11:52 PST HEAD six routed tiles recovered; QC GRT adapter fix landed and canary live; S81 START/reset successors, KV grown split/elastic, and TOKEN full gates running; restore queue drained; 132 exact scanner retries staged for the promoted runtime.
