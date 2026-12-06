@@ -287,7 +287,7 @@ def _stream_alive(d, cdoc):
 
 def stream_files(d, tn):
     """BIND-STREAM-SNAP 11-24 (COORD, S81 c8s: KIT-SNAP inputs changed while the snapshot was built, the strict bind still writes
-    its OUT).  For a bind OUT whose bind still runs (native_topology.d/_context.json, no bind_report.json at least as new):
+    its OUT). For a bind OUT with a stream context and no final report for that run:
     {rel: path} = the files fixed before the stream started (elab / head outputs, mtime < _context.json; rtl/ and the stream
     dir left out) + _context.json + type tn's own record(s) (tn.json, else its split variants tn__*.json) + every file a record
     hashes, each checked against its record sha256.  A record that is not final=true or of another run / context -> StoreError.
@@ -297,14 +297,23 @@ def stream_files(d, tn):
         return None
     ct = os.stat(ctx).st_mtime
     rep = os.path.join(d, "bind_report.json")
-    if os.path.isfile(rep) and os.stat(rep).st_mtime >= ct:
-        return None                                   # the bind ended: its OUT is final, taken whole
+    has_report = os.path.isfile(rep)
+    if has_report and os.stat(rep).st_mtime >= ct:
+        return None                                   # legacy bind outputs may lack an end marker
     csha = sha256_file(ctx)
     cdoc = jload(ctx)
+    sd = os.path.join(d, STREAM_DIR)
+    if has_report and cdoc.get("run_id"):
+        # Content-store blobs can give the final report a timestamp older than the context.
+        try:
+            ended = jload(os.path.join(sd, "_ended"))
+        except (OSError, ValueError):
+            ended = {}
+        if isinstance(ended, dict) and ended.get("run_id") == cdoc["run_id"]:
+            return None
     why = _stream_alive(d, cdoc)
     if why:
         raise StoreError(f"KIT-SNAP BIND_STREAM {tn}: {why}")
-    sd = os.path.join(d, STREAM_DIR)
     names = [f"{tn}.json"] if os.path.isfile(os.path.join(sd, f"{tn}.json")) else sorted(
         n for n in os.listdir(sd) if n.startswith(tn + "__") and n.endswith(".json"))
     if not names:

@@ -165,6 +165,25 @@ class StreamSnap(unittest.TestCase):
         man = json.load(open(os.path.join(self.snap()["dir"], "MANIFEST.json")))
         self.assertIn(os.path.join(self.o, "rtl/s81p_tb.sv"), man["files"])
 
+    def test_archived_final_report_uses_the_current_run_end_marker(self):
+        stale = time.time() - 900
+        os.utime(os.path.join(self.o, "native_topology.d/_heartbeat"), (stale, stale))
+        report = put(os.path.join(self.o, "bind_report.json"), "{}")
+        os.utime(report, (stale, stale))
+        marker = os.path.join(self.o, "native_topology.d/_ended")
+        for content in ('{"run_id": "r0"}', '{}', '[]', 'invalid'):
+            with self.subTest(content=content):
+                put(marker, content)
+                with self.assertRaisesRegex(KS.StoreError, "heartbeat"):
+                    KS.stream_files(self.o, "ta")
+        put(marker, '{"run_id": "r1"}')
+        self.assertIsNone(KS.stream_files(self.o, "ta"))
+        man = json.load(open(os.path.join(self.snap()["dir"], "MANIFEST.json")))
+        self.assertIn(os.path.join(self.o, "rtl/s81p_tb.sv"), man["files"])
+        os.unlink(report)
+        with self.assertRaisesRegex(KS.StoreError, "heartbeat"):
+            KS.stream_files(self.o, "ta")
+
     def test_kit_wave_sets_stream_type_only_in_stream_mode(self):
         KW = SourceFileLoader("kw_stream_snap", str(HERE / "kit_wave.py")).load_module()
         sp = {"item": "ta", "kind": "type", "kit_rtl": {"mode": "bind", "bind_out": self.o}}
