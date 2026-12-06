@@ -1620,3 +1620,6 @@
   NO-PROGRESS epyc7 t46_override.gen 5_2_route stage 22.0 h job 22.5 h: drt_violations best 296411 last 296411 rows 7 window-gain 1.9%; stagnant 6.5 h; last event 0.2 h ago, log write 0.0 h ago (753 lines)
   NO-PROGRESS epyc8 CODEX-AJ 3_5_place_dp stage 12.1 h job 14.6 h: no new meaningful log line for 12.1 h; last: [INFO DPL-1101] Legalizing using diamond search.
   NO-PROGRESS epyc10 inputs run stage 7.2 h job 7.2 h: no new meaningful log line for 7.0 h; last: [INFO DRT-0187] Start routing data preparation.
+- 2026-12-06 04:22 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-06 04:22 PST: 183 running jobs, PROGRESSING 167, PLATEAU 8, SLOW 6, NO-PROGRESS 2 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv; hosts without report ['intel1', 'epyc2']
+  NO-PROGRESS epyc8 CODEX-AJ 3_5_place_dp stage 13.1 h job 15.6 h: no new meaningful log line for 13.1 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 inputs run stage 8.2 h job 8.2 h: no new meaningful log line for 8.0 h; last: [INFO DRT-0187] Start routing data preparation.
