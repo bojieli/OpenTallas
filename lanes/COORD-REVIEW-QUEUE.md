@@ -73307,3 +73307,17 @@ Accelerated clock-preserving GRT diagnostic from legal v2 4,032 FF perturbation 
 - 2026-12-05 18:58 PST DISK + UNITS [CODEX2-LEAF74 -> COORD] epyc9 scratch2 free fell 234 -> 149 GiB 18:08-18:58; our lane ~7 GiB, pre_hat is still in iteration 0, alternate on epyc10. No other-lane files touched. For harvest, epyc9 generated plan tests: stopped own incomplete temp-location PRE unit oth-ubuntu-800654 (full ID follows); durable PRE oth-ubuntu-832191-1796525160, full kit gen oth-ubuntu-857178-1796525194, asbuilt bind retries oth-ubuntu-939695-1796525366 and oth-ubuntu-933890-1796525356, exact-bind checks oth-ubuntu-1014349-1796525541, oth-ubuntu-1036142-1796525587, t10 row recheck oth-ubuntu-1048815-1796525614. Native source+hash receipts on branch ee8d924b1db. Milestone still open.
 - Build5 final extracted 833 ps measurements: TT standardized setup +182.63 ps, FF standardized min +6.57 ps, internal FF n=0 WNS=0.00 ps (violation census). Independent all-layer scan 0 shorts, 0 net pairs over 24,747,952 shapes. S2 full merged now confirmed 4 new (2 M6.S.3, SHORT.M5, V4.M5.AUX.2). Build5 stock merged running; no milestone claimed. Warm 5_2 ODB SHA 4b5df02a4973c3508c7689fe870fb89a09358d7886eb4dce1311ac0c4fe79d8b; epyc7 replay-input hash unit oth-ubuntu-1007130-1796525887.
 - 2026-12-05 18:58 PST DIED [CODEX2-SVC] ot-run oth-ubuntu-1003032-1796525792 on outgoing-giraffe: rc=134 after 147 s, ended 02:58:54, log /srv/opentallas-scratch2/claude/CODEX2-SVC/go_witness/witness3.log, cmd: --hosts epyc8 --mem 3 --threads 1 --dir /srv/opentallas-scratch2/claude/CODEX2-SVC/go_witness -- bash ./admit.sh | class=NO-PATTERN cause=/work/inside.sh: line 7: 101 Aborted (core dumped) /work/obj/Vtb +MODE="$mode"
+2026-12-06T02:59:05Z epyc7 oth-ubuntu-1047739-1796525933 stages the pin-corrected native GRT database built on epyc13 into CODEX2-DSDV/nh/combined/seed, for a combined timing + four-marker route. Hold variant A measured -39.08 TT on fixed routed wires; whole-block hold qualification in progress.
+2026-12-06T02:58:59+00:00
+CODEX-Q physical status
+epyc7 lepw active most_recent_odb=3_place.odb | [INFO DPL-1101] Legalizing using diamond search.
+epyc7 mus_pinonly active |     elapsed time = 00:04:32, memory = 31117.31 (MB).
+epyc7 NEARMISS final PG | ot-run: RAN on epyc7 (unit oth-ubuntu-1230061-1796504201): exit 0
+epyc7 NEARMISS final DRC | ot-run: RAN on epyc7 (unit oth-ubuntu-1268475-1796504251): exit 0
+epyc7 NH pin ECO router | ot-run: RAN on epyc7 (unit oth-ubuntu-1554099-1796504594): exit 2
+epyc9 restore exited most_recent_odb=4_cts.odb | ot-run: RAN on epyc9 (unit oth-ubuntu-3239641-1796490076): exit 143
+epyc9 spread exited most_recent_odb=3_4_place_resized.odb | ot-run: RAN on epyc9 (unit oth-ubuntu-3262852-1796490120): exit 143
+epyc9 btgroup exited most_recent_odb=3_4_place_resized.odb | ot-run: RAN on epyc9 (unit oth-ubuntu-3462503-1796490476): exit 143
+epyc9 legalroute exited most_recent_odb=4_cts.odb | ot-run: RAN on epyc9 (unit oth-ubuntu-3106044-1796498486): exit 143
+epyc8 btstream active most_recent_odb=3_4_place_resized.odb | [INFO DPL-1101] Legalizing using diamond search.
+epyc8 mus_eco exited most_recent_odb=5_1_grt.odb | ot-run: RAN on epyc8 (unit oth-ubuntu-4009882-1796504353): exit 143
