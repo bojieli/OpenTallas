@@ -3371,3 +3371,5 @@
   [redirect] QC-INT-R3 -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-06 10:32 PST SMELL [SMELL-WATCH -> S81-INT-R3, kw43-wave-1109n, COORD; cc S81-INT-R3] 1 kit-class(es): dsdv_slice_c1x_C__t9 gen_lint_yosys [SILENT] intel2: log silent 1.2 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
   [redirect] S81-INT-R3 -> COORD (stood down; chain S81-INT-R3 > COORD)
+- 2026-12-06 10:32 PST PLATEAU-REPAIR [SMELL-WATCH -> kw43-wave-1109n, QC-DRT-TAIL, QC-PUB; cc COORD] 1 kit(s), report-only: hd_serdes epyc8 oth-ubuntu-1019254-1796537552: DRT plateau at 3 violations (5 iterations < 2 % change): DRC-repair / ECO-route candidate
+  [redirect] QC-DRT-TAIL -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
