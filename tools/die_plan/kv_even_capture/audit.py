@@ -24,6 +24,8 @@ def snapshot(filename, ingress):
     inventory = {}
     inputs = set()
     transparent = {}
+    rank_clocks = {}
+    guards = {}
     for port in block.getBTerms():
         name = port.getName()
         net = port.getNet().getName()
@@ -40,7 +42,8 @@ def snapshot(filename, ingress):
             nonblock_area += m.getWidth() * m.getHeight()
         master = m.getName()
         new_ff = ingress and name.startswith("ingress_ff_")
-        if not (new_ff or unary(master)):
+        lockup = ingress and name.startswith("rankhold_")
+        if not (new_ff or lockup or unary(master)):
             inventory[name] = master
         pins = {}
         for pin in cell.getITerms():
@@ -49,7 +52,7 @@ def snapshot(filename, ingress):
             term = pin.getMTerm().getName()
             net = pin.getNet()
             if net is None:
-                if not (new_ff or unary(master)) and pin.getIoType() == "INPUT":
+                if not (new_ff or lockup or unary(master)) and pin.getIoType() == "INPUT":
                     endpoints[(name, term)] = None
                 continue
             net = net.getName()
@@ -57,14 +60,24 @@ def snapshot(filename, ingress):
                 if net in drivers:
                     raise ValueError(f"multiple drivers at {net}")
                 drivers[net] = (name, term)
-            elif pin.getIoType() == "INPUT" and not (new_ff or unary(master)):
+            elif pin.getIoType() == "INPUT" and not (new_ff or lockup or unary(master)):
                 endpoints[(name, term)] = net
             pins[term] = net
         if new_ff:
             assert master == "DFFHQNx1_ASAP7_75t_R"
             transparent[name] = (pins["D"], 1, 1)
+            rank_clocks[name] = pins["CLK"]
+        elif lockup:
+            assert master == "DLLx1_ASAP7_75t_R"
+            guards[name] = pins["D"], pins["CLK"]
+            transparent[name] = (pins["D"], 0, 0)
         elif unary(master) and "A" in pins:
             transparent[name] = (pins["A"], int(master.startswith("INV")), 0)
+
+    for name, (data, clock) in guards.items():
+        launch, pin = drivers[data]
+        if pin != "QN" or rank_clocks.get(launch) != clock:
+            raise ValueError(f"{name} must guard its own rising-edge launch register")
 
     @functools.lru_cache(None)
     def source(net):
