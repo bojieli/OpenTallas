@@ -1,0 +1,78 @@
+#!/usr/bin/env python3
+"""Generate an S81 leaf row with a full, grown feed-through perimeter."""
+
+import argparse
+import copy
+import json
+import math
+from pathlib import Path
+import re
+import sys
+
+TOOLS = Path(__file__).resolve().parent
+if not (TOOLS / "schema.py").is_file():
+    TOOLS = Path.cwd() / "tools/die_plan"
+sys.path[:0] = [str(TOOLS), str(TOOLS.parents[1])]
+
+import ft_band
+import leaf_grow
+import schema
+
+WIDTH_UM = 120.0
+
+
+def apply(raw, types, width=WIDTH_UM, path=None):
+    """Grow each side independently and emit explicit station sites."""
+    if not math.isfinite(width) or width <= 2:
+        raise ValueError("band width must be finite and greater than 2 um")
+    names = [
+        name
+        for name, leaf in raw["partition_types"].items()
+        if re.search(types, name) and leaf.get("ft_slots") and not leaf.get("hard")
+    ]
+    if not names:
+        raise ValueError(f"no feed-through leaf matches {types!r}")
+    candidate = copy.deepcopy(raw)
+    report = {}
+    for name in names:
+        leaf = candidate["partition_types"][name]
+        before = leaf["outline_um"]
+        mode = leaf_grow.FT_MODE[0]
+        try:
+            leaf_grow.FT_MODE[0] = True
+            growth = ft_band.grow(leaf, width)
+        finally:
+            leaf_grow.FT_MODE[0] = mode
+        if ft_band.usable_sides(leaf, width) != ft_band.SIDES:
+            raise ValueError(f"{name}: insufficient perimeter depth after growth")
+        leaf["ft_band"]["allow_long_hops"] = True
+        report[name] = {"before_um": before, "outline_um": leaf["outline_um"], "growth_um": growth}
+    leaf_grow.retap_plan(candidate, path, names)
+    model = schema.Plan(candidate, path)
+    for name in names:
+        slots, ledger = ft_band.band_type(model, name, model.types[name])
+        refused = [f"{row['slot']}: {row['reason']}" for row in ledger if row["form"] != "band"]
+        if refused:
+            raise ValueError(f"{name}: " + ", ".join(refused))
+        leaf = candidate["partition_types"][name]
+        leaf["ft_slots"] = slots
+        del leaf["ft_band"]
+        report[name]["slots"] = ledger
+    return candidate, report
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("plan", type=Path)
+    parser.add_argument("out", type=Path)
+    parser.add_argument("report", type=Path)
+    parser.add_argument("--types", required=True)
+    parser.add_argument("--width", type=float, default=WIDTH_UM)
+    args = parser.parse_args()
+    candidate, report = apply(json.loads(args.plan.read_text()), args.types, args.width, args.plan)
+    args.out.write_text(json.dumps(candidate, separators=(",", ":")) + "\n")
+    args.report.write_text(json.dumps(report, indent=2) + "\n")
+
+
+if __name__ == "__main__":
+    main()
