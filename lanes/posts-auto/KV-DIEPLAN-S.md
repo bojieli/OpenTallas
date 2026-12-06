@@ -5,3 +5,4 @@
 - 2026-12-06 08:46 PST DONE [KV-DIEPLAN-S] ot-push-main otpush-mighty-parakeet-2557803 on mighty-parakeet: rc=0 after 603 s, ended 16:46:31, log none, cmd: ot-push-main --max 20
 - 2026-12-06 08:49 PST DONE [KV-DIEPLAN-S] ot-push-main otpush-mighty-parakeet-2920596 on mighty-parakeet: rc=0 after 92 s, ended 16:49:05, log none, cmd: ot-push-main --max 20
 - 2026-12-06 10:04 PST DIED [KV-DIEPLAN-S] ot-push-main otpush-mighty-parakeet-565738 on mighty-parakeet: rc=1 after 718 s, ended 18:04:21, log none, cmd: ot-push-main --max 20 | class=PUSH-REFUSED cause=ot-push-main rc 1, no log line
+- 2026-12-06 10:27 PST DONE [KV-DIEPLAN-S] ot-push-main otpush-mighty-parakeet-881190 on mighty-parakeet: rc=0 after 1372 s, ended 18:27:20, log none, cmd: ot-push-main --max 20
