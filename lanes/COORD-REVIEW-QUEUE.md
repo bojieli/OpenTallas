@@ -83047,3 +83047,44 @@ STATE CODEX3-QCSEAM | epyc8 die_r002p/helper unit oth-ubuntu-2406872-1796580030 
   [redirect] KVT-PVRELAY -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-06 10:17 PST HOURLY [CBC-RULES-1119 -> COORD; cc S81-INT-R3, QC-PLAN-R3, KV-D23-COMPOSE, FABLE-FIX-HEAD-MESH-O] CBC-FALLBACK unsigned KV 1 types; CBC-FALLBACK (r713: >= 2 failed design fix rounds -> close-by-construction form; die owner folds tools/die_plan/cbc_pass.py rows into the next event): KV kv3_hgi_v3: 1 unsigned (kv3_hgi_v3), events KV-A5t9-g6v6r3-c2100m-refloor-1204/5974a7f6,event28w_c/23eb28ca,event28w_c/68809641
 - 2026-12-06 10:17 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc13: the automatic cleanup timer has not completed a pass for 153 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on epyc13
+- 2026-12-06 10:17 PST ORPHAN-WATCH 92 process(es) older than the age limit, ppid 1, lane silent > 12 h on the hub (REPORT ONLY, nothing killed):
+  - epyc7 pid 3529193 612 h lane die-hbm-97-channels (last post never) [HBM/skyhum: parked, never touch]: bash -c cd /srv/opentallas-scratch2/claude/die-hbm-97-channels/repo; while pgrep -f "git fetch -q --depth 1 hu
+  - epyc8 pid 430363 588 h lane explorer-2 (last post never): /srv/opentallas-scratch2/claude/explorer-2-work/rt/venv/bin/python -I design_dev_server.py --port 8767
+  - epyc8 pid 2521826 580 h lane vl3-svcstn (last post never): bash -c mkdir -p /srv/opentallas-scratch2/claude/s88 && scp -q -o ControlPath=none epyc2:/srv/opentallas-scrat
+  - epyc8 pid 501642 537 h lane explorer-2-work (last post never): /srv/opentallas-scratch2/claude/explorer-2-work/rt/venv/bin/python -I design_dev_server.py --port 8791 --bind 
+  - intel2 pid 3852421 474 h lane tools-converge (last post never): python3 -u /srv/opentallas-scratch2/claude/tools-converge/failure_context_1116/watch_HG1A_PGR1_D3_gen_review_h
+  - intel2 pid 2929757 470 h lane kv-hub-wo (last post 412 h ago): bash -c until grep -q "RAN on" ~/tmp/kv-hub-wo-proof.out && ssh epyc10 "test -s /srv/opentallas-scratch2/claud
+  - intel2 pid 2497142 316 h lane s81-leaf-j9 (last post 305 h ago): bash /srv/opentallas-scratch2/claude/s81-leaf-j9/lec_chain.sh
+  - epyc8 pid 1522613 266 h lane QC-DRT-TAIL (last post 251 h ago): bash -c cat > /srv/opentallas-scratch2/claude/QC-DRT-TAIL/replay_fe/probe.tcl; cd /srv/opentallas-scratch2/cla
+  - epyc10 pid 1805520 254 h lane QC-HC0-GROW (last post 249 h ago): bash -c cd /srv/opentallas-scratch2/claude/QC-HC0-GROW/outB6; sleep 60; until grep -q G0_DONE g0.log 2>/dev/nu
+  - epyc10 pid 3211864 241 h lane QC-INT-R2-SUC (last post 230 h ago): bash -c until grep -q "ot-run: RAN" /srv/opentallas-scratch2/claude/QC-INT-R2-SUC/w/gate.otrun.log; do sleep 3
+  - epyc10 pid 3326488 240 h lane QC-INT-R2-SUC (last post 230 h ago): bash -c until grep -q "ot-run: RAN" /srv/opentallas-scratch2/claude/QC-INT-R2-SUC/w/run4.log; do sleep 5; done
+  - epyc10 pid 3683219 240 h lane QC-INT-R2-TOOLS (last post 232 h ago): bash -c cd /srv/opentallas-scratch2/claude/QC-INT-R2-TOOLS/wt && until grep -q "^rc=" /srv/opentallas-scratch2
+  - epyc7 pid 3831635 240 h lane HEAD-INT-R2 (last post 222 h ago): bash -c until ! pgrep -u ubuntu -f "ot-push-main --dry-run" >/dev/null; do sleep 5; done; tail -25 /srv/openta
+  - epyc10 pid 2244009 238 h lane QC-INT-R2-SUC (last post 230 h ago): bash -c cd /srv/opentallas-scratch2/claude/QC-INT-R2-SUC/w; until grep -q "^bind(pinned R8)" suc_gate10.otrun.
+  - epyc10 pid 2293318 237 h lane QC-INT-R2-SUC (last post 230 h ago): bash -c cd /srv/opentallas-scratch2/claude/QC-INT-R2-SUC/w && nohup ot-run --hosts epyc10 --mem 64 --threads 1
+  - epyc10 pid 4024556 236 h lane QC-INT-R2-SUC (last post 230 h ago): bash -c cd /srv/opentallas-scratch2/claude/QC-INT-R2-SUC/w; until grep -q "DONE8\|rror" driver8.log; do sleep 
+  - epyc10 pid 4074900 236 h lane QC-INT-R2-SUC (last post 230 h ago): bash -c cd /srv/opentallas-scratch2/claude/QC-INT-R2-SUC/w; until grep -q "GATE_READY\|rror\|Trace" driver9.lo
+  - epyc8 pid 2038860 216 h lane QC-R3-STA (last post 210 h ago): bash -c while [ ! -f /srv/opentallas-scratch2/claude/QC-R3-STA/wt3/AGENTS.md ]; do sleep 15; done; tail -2 /sr
+  - epyc8 pid 2753988 216 h lane kv-int-r3 (last post 112 h ago): bash -c until grep -q "ot-run: RAN\|NOT RUN" /srv/opentallas-scratch2/claude/kv-int-r3/hub/build_r23.otrun.log
+  - epyc8 pid 2773202 216 h lane kv-int-r3 (last post 112 h ago): bash -c until grep -q "ot-run: RAN\|NOT RUN" /srv/opentallas-scratch2/claude/kv-int-r3/hub/build_r23.otrun.log
+  - epyc8 pid 1711434 180 h lane kv-int-r3 (last post 112 h ago): bash -c until grep -q "RAN on" /srv/opentallas-scratch2/claude/kv-int-r3/pcin/fork8.out; do sleep 10; done; ta
+  - epyc8 pid 1728094 180 h lane kv-int-r3 (last post 112 h ago): bash -c until grep -q "RAN on" /srv/opentallas-scratch2/claude/kv-int-r3/pcin/fork8.out; do sleep 15; done; ta
+  - epyc7 pid 2944724 180 h lane kv-int-r3 (last post 112 h ago): bash -c cd /srv/opentallas-scratch2/claude/kv-int-r3/sysc; until grep -q "RAN on" gates.otrun.log; do sleep 20
+  - epyc8 pid 2736192 180 h lane kv-int-r3 (last post 112 h ago): bash -c until grep -q "RAN on" /srv/opentallas-scratch2/claude/kv-int-r3/pcin/fork8.out; do sleep 20; done; ta
+  - epyc9 pid 3171231 177 h lane TOOL-CLKSKEW (last post 150 h ago): bash -c C=/srv/opentallas-scratch2/claude/TOOL-CLKSKEW/out; until grep -q "RAN on\|REFUSED" $C/t12.otrun2.out 
+  - epyc8 pid 2837579 177 h lane kv-int-r3 (last post 112 h ago): bash -c cd /srv/opentallas-scratch2/claude/kv-int-r3/pcin; until grep -q "RAN on" leg_raw.out; do sleep 15; do
+  - epyc8 pid 2878014 177 h lane kv-int-r3 (last post 112 h ago): bash -c cd /srv/opentallas-scratch2/claude/kv-int-r3/pcin; until grep -q "POSTBIND_DONE\|NOT RUN" p1_raw.out; 
+  - epyc8 pid 2936622 177 h lane kv-int-r3 (last post 112 h ago): bash -c cd /srv/opentallas-scratch2/claude/kv-int-r3/pcin; until grep -q "POSTBIND_DONE\|NOT RUN" p1_raw.out; 
+  - epyc8 pid 191694 176 h lane kv-int-r3 (last post 112 h ago): bash -c cd /srv/opentallas-scratch2/claude/kv-int-r3/pcin; until grep -q "PRE_RC=" pre_start2b.out; do sleep 3
+  - epyc8 pid 197521 176 h lane kv-int-r3 (last post 112 h ago): bash -c cd /srv/opentallas-scratch2/claude/kv-int-r3/pcin; until grep -q "^PRE_RC=" pre_start2b.out; do sleep 
+  - epyc7 pid 2479715 173 h lane kv-int-r3 (last post 112 h ago): bash -c cd /srv/opentallas-scratch2/claude/kv-int-r3/sysc; until grep -q "RAN on" gates_rlyiF.otrun.log && gre
+  - epyc8 pid 568858 158 h lane kv-int-r3 (last post 112 h ago): bash -c while pgrep -f 'ot-tree-fork.*landreach/trees/lr1' >/dev/null; do sleep 15; done; ls -a /srv/opentalla
+  - epyc8 pid 3598829 157 h lane TOOL-REGDUP (last post 156 h ago): bash -c cd /srv/opentallas-scratch2/claude/TOOL-REGDUP/fix; until grep -qE "ot-run: (RAN|NOT)" serdes.otrun; d
+  - epyc9 pid 815442 155 h lane PATHCENSUS-QC-HEAD (last post 154 h ago): bash -c until ! pgrep -u ubuntu -f 'basetemp=/srv/opentallas-scratch2/claude/PATHCENSUS-QC-HEAD/pt' >/dev/null
+  - intel2 pid 2503750 153 h lane MERGED-DRC (last post 75 h ago): bash -c until grep -qE 'BATCH_DONE static|NOT RUN:|RAN on|admitted' /srv/opentallas-scratch2/claude/MERGED-DRC
+  - intel2 pid 2620941 153 h lane MERGED-DRC (last post 75 h ago): bash -c until grep -qE 'BATCH_DONE static|NOT RUN:|RAN on|ot-heavy: admitted' /srv/opentallas-scratch2/claude/
+  - intel2 pid 2989191 153 h lane MERGED-DRC (last post 75 h ago): bash -c until grep -qE 'BATCH_DONE static|NOT RUN:|RAN on|ot-heavy: admitted' /srv/opentallas-scratch2/claude/
+  - intel2 pid 142543 153 h lane S81-COREGDS (last post 150 h ago): bash -c while ! grep -qE 'LIB_DONE|VIEWS_DONE|Traceback|Error ' /srv/opentallas-scratch2/claude/S81-COREGDS/ru
+  - intel2 pid 1085595 153 h lane MERGED-DRC (last post 75 h ago): bash -c until grep -qE 'BATCH_DONE static|RAN on|NOT RUN:' /srv/opentallas-scratch2/claude/MERGED-DRC/log/stat
+  - intel2 pid 1847725 153 h lane MERGED-DRC (last post 75 h ago): bash -c until grep -qE 'BATCH_DONE static|RAN on|NOT RUN:' /srv/opentallas-scratch2/claude/MERGED-DRC/log/stat
