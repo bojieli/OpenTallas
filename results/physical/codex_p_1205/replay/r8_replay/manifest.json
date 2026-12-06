@@ -1,0 +1,20 @@
+{
+  "physical/die_plan/qwen_kvsys/plan_of_record/r8_a5t9_hub_banks_1125_ace5b3.json": {
+    "base": "77e09507aa9b1af528d467a7d93fdf6d813532fce6738f08798de286e443365f",
+    "result": "4187563a09ff62f2df3bf182a6bdc496b25c2fa8176d8f8a5e4bdaa13148510c",
+    "patch": "r8_a5t9_hub_banks_1125_ace5b3.zst"
+  },
+  "physical/die_plan/qwen_kvsys/plan_of_record/inputs/vport_k3f_semantic_trial_r2_1123_ace5b3.json": {
+    "base": "ca767175810ee24e4d4a258d54bde42a3484d16651ba24108724d7938cf65812",
+    "result": "ca767175810ee24e4d4a258d54bde42a3484d16651ba24108724d7938cf65812"
+  },
+  "physical/die_plan/qwen_kvsys/plan_of_record/inputs/pv_col_pads_ffkpv_ace5b3.json": {
+    "base": "99ce6339f8c8916c1469534ad49034873e4b5ec71451b081bcaa465fe9ddc0e6",
+    "result": "99ce6339f8c8916c1469534ad49034873e4b5ec71451b081bcaa465fe9ddc0e6"
+  },
+  "physical/die_plan/qwen_kvsys/plan_of_record/inputs/pv_v_pads_ffkpv_ace5b3.json": {
+    "base": "8bbd8de523f936a2be299baac414899e8cd4b6fc03167215b1065a8fa2a9ee39",
+    "result": "76f0f9a63de797525e0fad4d83c8166333131d239c0c919187cd9f974e2e33c1",
+    "patch": "pv_v_pads_ffkpv_ace5b3.zst"
+  }
+}

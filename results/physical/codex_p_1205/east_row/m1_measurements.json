@@ -1,0 +1,518 @@
+{
+  "m1_plan": "c4831ba76411480476e139e099a6af66f628bc09feb442457a5ff699b395bee0",
+  "east_row": {
+    "plan": "b6c6ef37374c842952505f57f72d036b9cb986e1a4d1dc9f327056e8c477aef3",
+    "sidecar": "02149ca65b0f575c99ecfa9216064937e67b094073082bc3af0224cac71acfa8",
+    "g0": {
+      "verdict": "PASS",
+      "errors": 0,
+      "pending_view": 0,
+      "warnings": 5334,
+      "partitions": 175,
+      "type_completeness": {
+        "types": 93,
+        "clean": 12,
+        "die_level": {},
+        "g3_eligible": [
+          "kv3_hroot",
+          "kv3_hub_C",
+          "kv3_hub_Wi",
+          "kv3_io_cor",
+          "kv3_io_cor_v1",
+          "kv3_io_ft",
+          "kv3_io_ft_v1",
+          "kv3_phy",
+          "kv3_phy_v1",
+          "kv3_sys_SD",
+          "kv3_sys_SD_v1",
+          "kv3_sys_c"
+        ],
+        "by_type": {
+          "kv3_hg": {
+            "hard_cores": 8
+          },
+          "kv3_hg_v1__r889141819": {
+            "hard_cores": 9
+          },
+          "kv3_hg_v1__r88f4bfb40": {
+            "hard_cores": 9
+          },
+          "kv3_hg_v1__r8dffc461a": {
+            "hard_cores": 9
+          },
+          "kv3_hg_v1p2": {
+            "hard_cores": 9
+          },
+          "kv3_hg_v1p3__r81da466fe": {
+            "hard_cores": 9
+          },
+          "kv3_hg_v1p3__r838481cd7": {
+            "hard_cores": 9
+          },
+          "kv3_hg_v1p3__r8c662a835": {
+            "hard_cores": 9
+          },
+          "kv3_hg_v1p4": {
+            "hard_cores": 9
+          },
+          "kv3_hg_v1p5": {
+            "hard_cores": 9
+          },
+          "kv3_hg_v1p6": {
+            "hard_cores": 9
+          },
+          "kv3_hg_v3": {
+            "hard_cores": 8,
+            "complete:internal_station": 1
+          },
+          "kv3_hgi": {
+            "complete:internal_station": 2
+          },
+          "kv3_hgi_v1__cl141fc26e": {
+            "hard_cores": 7,
+            "complete:internal_station": 2
+          },
+          "kv3_hgi_v1__cl42bc8b12": {
+            "hard_cores": 7,
+            "complete:internal_station": 2
+          },
+          "kv3_hgi_v2__cl2862d491": {
+            "hard_cores": 7,
+            "complete:internal_station": 3
+          },
+          "kv3_hgi_v2__cle0015330": {
+            "hard_cores": 7,
+            "complete:internal_station": 2
+          },
+          "kv3_hgi_v3": {
+            "hard_cores": 7,
+            "complete:internal_station": 2
+          },
+          "kv3_hgi_v4": {
+            "hard_cores": 7,
+            "complete:internal_station": 2
+          },
+          "kv3_hgi_v5": {
+            "hard_cores": 7
+          },
+          "kv3_hgi_v6": {
+            "hard_cores": 7,
+            "complete:internal_station": 1
+          },
+          "kv3_hgi_v7": {
+            "hard_cores": 7
+          },
+          "kv3_hgi_v8": {
+            "hard_cores": 7
+          },
+          "kv3_hub_Ei": {
+            "hard_cores": 2
+          },
+          "kv3_hub_Eo": {
+            "hard_cores": 22,
+            "complete:internal_station": 1
+          },
+          "kv3_hub_Wo": {
+            "hard_cores": 16,
+            "complete:internal_station": 1
+          },
+          "kv3_pc__cl254f2e73__r872e39b5a": {
+            "hard_cores": 8
+          },
+          "kv3_pc__cl254f2e73__r8b421e514": {
+            "hard_cores": 8
+          },
+          "kv3_pc__cl5a95b461__r85c02c25c": {
+            "hard_cores": 8
+          },
+          "kv3_pc__cl5a95b461__r882954158": {
+            "hard_cores": 8
+          },
+          "kv3_pc_v1__cl23f6a148": {
+            "hard_cores": 8
+          },
+          "kv3_pc_v1__cl4ea58a5c__r828e1c2a5": {
+            "hard_cores": 8
+          },
+          "kv3_pc_v1__cl4ea58a5c__r84d0332e1": {
+            "hard_cores": 8
+          },
+          "kv3_pc_v1__cl4ea58a5c__r877307f5d": {
+            "hard_cores": 8
+          },
+          "kv3_pc_v1__cl4ea58a5c__r884969661": {
+            "hard_cores": 8
+          },
+          "kv3_pc_v1__cl4ea58a5c__r8afe1e027": {
+            "hard_cores": 8
+          },
+          "kv3_pc_v1__cl4ea58a5c__r8c9cba7ae": {
+            "hard_cores": 8
+          },
+          "kv3_pc_v1__cl4ea58a5c__r8ef700d7c": {
+            "hard_cores": 8
+          },
+          "kv3_pc_v1__cl7f648944__r817e6c402": {
+            "hard_cores": 8
+          },
+          "kv3_pc_v1__cl7f648944__r825eb3cd0": {
+            "hard_cores": 8
+          },
+          "kv3_pc_v1__cl7f648944__r8422a4b86": {
+            "hard_cores": 8
+          },
+          "kv3_pc_v1__cl7f648944__r87bd89c1f": {
+            "hard_cores": 8
+          },
+          "kv3_pc_v1__cl7f648944__r8898d69cf": {
+            "hard_cores": 8
+          },
+          "kv3_pc_v1__cl7f648944__r8b2213035": {
+            "hard_cores": 8
+          },
+          "kv3_pc_v1__cl7f648944__r8c6505067": {
+            "hard_cores": 8
+          },
+          "kv3_pc_v1__cl7f648944__r8d9b5d53e": {
+            "hard_cores": 8
+          },
+          "kv3_pc_v1__cl7f648944__r8e08b358d": {
+            "hard_cores": 8
+          },
+          "kv3_pc_v1__cl7f648944__r8e7d31598": {
+            "hard_cores": 8
+          },
+          "kv3_pc_v1__cl7f648944__r8f64f1de3": {
+            "hard_cores": 8
+          },
+          "kv3_pc_v3": {
+            "hard_cores": 8
+          },
+          "kv3_pv": {
+            "hard_cores": 4,
+            "complete:internal_station": 4
+          },
+          "kv3_pv_v1": {
+            "hard_cores": 4,
+            "complete:internal_station": 9
+          },
+          "kv3_pv_v12": {
+            "hard_cores": 4,
+            "complete:internal_station": 3
+          },
+          "kv3_pv_v12e": {
+            "hard_cores": 4,
+            "complete:internal_station": 3
+          },
+          "kv3_pv_v1e": {
+            "hard_cores": 4,
+            "complete:internal_station": 4
+          },
+          "kv3_pv_v1n": {
+            "hard_cores": 8,
+            "core_faces": 6
+          },
+          "kv3_pv_v2": {
+            "hard_cores": 4,
+            "complete:internal_station": 2
+          },
+          "kv3_pv_v2e": {
+            "hard_cores": 4
+          },
+          "kv3_pv_v2n": {
+            "hard_cores": 4,
+            "core_faces": 2,
+            "complete:internal_station": 3
+          },
+          "kv3_pv_v2ne": {
+            "hard_cores": 4,
+            "complete:internal_station": 1
+          },
+          "kv3_pv_v3": {
+            "hard_cores": 4,
+            "complete:internal_station": 4
+          },
+          "kv3_pv_v3e": {
+            "hard_cores": 4,
+            "complete:internal_station": 4
+          },
+          "kv3_pv_v3n": {
+            "hard_cores": 5,
+            "core_faces": 6,
+            "complete:internal_station": 4
+          },
+          "kv3_pv_v3ne": {
+            "hard_cores": 4,
+            "complete:internal_station": 4
+          },
+          "kv3_pv_v4": {
+            "hard_cores": 4,
+            "complete:internal_station": 1
+          },
+          "kv3_pv_v4e": {
+            "hard_cores": 4,
+            "complete:internal_station": 1
+          },
+          "kv3_pv_v4n": {
+            "hard_cores": 4,
+            "core_faces": 6,
+            "complete:internal_station": 1
+          },
+          "kv3_pv_v4ne": {
+            "hard_cores": 4,
+            "complete:internal_station": 1
+          },
+          "kv3_pv_v5": {
+            "hard_cores": 4,
+            "complete:internal_station": 4
+          },
+          "kv3_pv_v5e": {
+            "hard_cores": 4,
+            "complete:internal_station": 6
+          },
+          "kv3_pv_v5n": {
+            "hard_cores": 5,
+            "core_faces": 2,
+            "complete:internal_station": 5
+          },
+          "kv3_pv_v5ne": {
+            "hard_cores": 12,
+            "complete:internal_station": 5
+          },
+          "kv3_pv_v6": {
+            "hard_cores": 4,
+            "complete:internal_station": 2
+          },
+          "kv3_pv_v6e": {
+            "hard_cores": 4,
+            "complete:internal_station": 2
+          },
+          "kv3_pv_v6n": {
+            "hard_cores": 4,
+            "core_faces": 1,
+            "complete:internal_station": 1
+          },
+          "kv3_pv_v6ne": {
+            "hard_cores": 4,
+            "complete:internal_station": 3
+          },
+          "kv3_pv_v7": {
+            "hard_cores": 4,
+            "complete:internal_station": 4
+          },
+          "kv3_pv_v7e": {
+            "hard_cores": 4,
+            "complete:internal_station": 1
+          },
+          "kv3_pv_v8": {
+            "hard_cores": 4,
+            "complete:internal_station": 3
+          },
+          "kv3_pv_v8e": {
+            "hard_cores": 5,
+            "complete:internal_station": 2
+          },
+          "kv3_pve": {
+            "hard_cores": 4,
+            "complete:internal_station": 2
+          }
+        }
+      },
+      "report_sha256": "2712ab66021a3f8d7419daa1517e2c36c7d3b397697f4807eec198d13e34ce71"
+    }
+  },
+  "m1_reset_only": {
+    "plan": "f334999480d55d245f56f935cd7e4b6b173da5b9c8527baec71c981f2b9b15d7",
+    "before": {
+      "kv3_hgi": {
+        "error": "kv3_hgi: original cland_reset_ft0_i D=rst_rl_197 != literal predecessor rst_rl_164"
+      },
+      "kv3_hgi_v1__cl141fc26e": {
+        "error": "kv3_hgi_v1__cl141fc26e: original cland_reset_ft0_i D=rst_rl_101 != literal predecessor rst_rl_281"
+      },
+      "kv3_hgi_v1__cl42bc8b12": {
+        "error": "kv3_hgi_v1__cl42bc8b12: original rst_rl_116 D=rst_rl_115 != literal predecessor rst_rl_307"
+      },
+      "kv3_hgi_v2__cl2862d491": {
+        "error": "kv3_hgi_v2__cl2862d491: original rst_rl_392 D=rst_rl_391 != literal predecessor rst_rl_392"
+      },
+      "kv3_hgi_v2__cle0015330": {
+        "error": "kv3_hgi_v2__cle0015330: original rst_rl_290 D=rst_rl_289 != literal predecessor rst_rl_366"
+      },
+      "kv3_hgi_v3": {
+        "error": "kv3_hgi_v3: origin reset phase/equation differs: rst_n_t44 != rst_n_t40"
+      },
+      "kv3_hgi_v4": {
+        "error": "kv3_hgi_v4: origin reset phase/equation differs: rst_n_t14 != rst_n_t15"
+      },
+      "kv3_hgi_v5": {
+        "branches": 29,
+        "flops": 115,
+        "origin": "rst_n_t90",
+        "selection": "legacy"
+      },
+      "kv3_hgi_v6": {
+        "error": "kv3_hgi_v6: origin reset phase/equation differs: rst_n_t54 != rst_n_t35"
+      },
+      "kv3_hgi_v7": {
+        "error": "kv3_hgi_v7: origin reset phase/equation differs: rst_n_t29 != rst_n_t20"
+      },
+      "kv3_hgi_v8": {
+        "branches": 30,
+        "flops": 146,
+        "origin": "rst_n_t80",
+        "selection": "legacy"
+      }
+    },
+    "after": {
+      "kv3_hgi": {
+        "branches": 6,
+        "flops": 21,
+        "origin": "cland_reset_ft0_i",
+        "selection": "plan"
+      },
+      "kv3_hgi_v1__cl141fc26e": {
+        "branches": 6,
+        "flops": 20,
+        "origin": "cland_reset_ft0_i",
+        "selection": "plan"
+      },
+      "kv3_hgi_v1__cl42bc8b12": {
+        "branches": 6,
+        "flops": 21,
+        "origin": "cland_reset_ft0_i",
+        "selection": "plan"
+      },
+      "kv3_hgi_v2__cl2862d491": {
+        "branches": 7,
+        "flops": 38,
+        "origin": "cland_reset_ft0_i",
+        "selection": "plan"
+      },
+      "kv3_hgi_v2__cle0015330": {
+        "branches": 7,
+        "flops": 38,
+        "origin": "cland_reset_ft0_i",
+        "selection": "plan"
+      },
+      "kv3_hgi_v3": {
+        "branches": 29,
+        "flops": 104,
+        "origin": "rst_n_t3",
+        "selection": "plan"
+      },
+      "kv3_hgi_v4": {
+        "branches": 28,
+        "flops": 102,
+        "origin": "rst_n_t14",
+        "selection": "plan"
+      },
+      "kv3_hgi_v5": {
+        "branches": 29,
+        "flops": 115,
+        "origin": "rst_n_t90",
+        "selection": "plan"
+      },
+      "kv3_hgi_v6": {
+        "branches": 29,
+        "flops": 106,
+        "origin": "rst_n_t54",
+        "selection": "plan"
+      },
+      "kv3_hgi_v7": {
+        "branches": 28,
+        "flops": 110,
+        "origin": "rst_n_t5",
+        "selection": "plan"
+      },
+      "kv3_hgi_v8": {
+        "branches": 30,
+        "flops": 146,
+        "origin": "rst_n_t80",
+        "selection": "plan"
+      }
+    },
+    "branches": {
+      "kv3_hgi": {
+        "target": "cland_reset_ft0_i",
+        "branches": 6,
+        "stages": 21,
+        "maxhop": 399.931,
+        "unresolved": []
+      },
+      "kv3_hgi_v1__cl141fc26e": {
+        "target": "cland_reset_ft0_i",
+        "branches": 6,
+        "stages": 20,
+        "maxhop": 388.8,
+        "unresolved": []
+      },
+      "kv3_hgi_v1__cl42bc8b12": {
+        "target": "cland_reset_ft0_i",
+        "branches": 6,
+        "stages": 21,
+        "maxhop": 388.8,
+        "unresolved": []
+      },
+      "kv3_hgi_v2__cl2862d491": {
+        "target": "cland_reset_ft0_i",
+        "branches": 7,
+        "stages": 38,
+        "maxhop": 351.78,
+        "unresolved": []
+      },
+      "kv3_hgi_v2__cle0015330": {
+        "target": "cland_reset_ft0_i",
+        "branches": 7,
+        "stages": 38,
+        "maxhop": 351.78,
+        "unresolved": []
+      },
+      "kv3_hgi_v3": {
+        "target": "rst_n_t3",
+        "branches": 29,
+        "stages": 104,
+        "maxhop": 388.8,
+        "unresolved": []
+      },
+      "kv3_hgi_v4": {
+        "target": "rst_n_t14",
+        "branches": 28,
+        "stages": 102,
+        "maxhop": 389.91,
+        "unresolved": []
+      },
+      "kv3_hgi_v5": {
+        "target": "rst_n_t90",
+        "branches": 29,
+        "stages": 115,
+        "maxhop": 297.255,
+        "unresolved": []
+      },
+      "kv3_hgi_v6": {
+        "target": "rst_n_t54",
+        "branches": 29,
+        "stages": 106,
+        "maxhop": 388.8,
+        "unresolved": []
+      },
+      "kv3_hgi_v7": {
+        "target": "rst_n_t5",
+        "branches": 28,
+        "stages": 110,
+        "maxhop": 398.003,
+        "unresolved": []
+      },
+      "kv3_hgi_v8": {
+        "target": "rst_n_t80",
+        "branches": 30,
+        "stages": 146,
+        "maxhop": 300.0,
+        "unresolved": []
+      }
+    },
+    "registered_START_sources": 46,
+    "kind": "static native RawBranches validation on the solved HGI cone",
+    "full_m2_bind": false
+  }
+}

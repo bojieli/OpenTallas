@@ -2543,6 +2543,8 @@ _CKPROPS["reset_tree_anchor"] = {
             "type": "object", "additionalProperties": False, "required": ["depth", "xy"],
             "properties": {"depth": {"type": "integer", "minimum": 0},
                            "xy": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"}}}}}}}
+# Registered count origin selected from input-ring resets by clock_landings.
+_CKPROPS["landing_origin_raw"] = {"type": "string", "pattern": r"^[A-Za-z_][A-Za-z0-9_]*$"}
 _CKPROPS["landing_raw_branches"] = {
     "type": "array", "minItems": 1, "items": {
         "type": "object", "additionalProperties": False,

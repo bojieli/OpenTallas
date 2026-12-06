@@ -1,0 +1,42 @@
+{
+ "placement": "west-ingress reset control",
+ "plan_sha256": "3ca892c5abcfd67432fcee6e65e976fb17f3a7b52f72f15046682a3a5841e2d9",
+ "strict_bind": {
+  "schema": "opentallas.bind_errors_all.v1",
+  "verdict": "PASS",
+  "n_errors": 0,
+  "by_class": {},
+  "by_type": {},
+  "errors": []
+ },
+ "types": 93,
+ "partitions": 175,
+ "lane_asbuilt": {
+  "lanes": 2746,
+  "passed": 2746,
+  "failed": 0,
+  "unobserved": 0,
+  "delta": {},
+  "classes": {},
+  "verdict": "PASS",
+  "internal_pipe": {
+   "sink_bits": 334875,
+   "cycles": 577141,
+   "digest": "c0a2da3e4b8f9c63",
+   "ack": null
+  }
+ },
+ "bound_summary": {
+  "partitions": 175,
+  "types": 93,
+  "crossings": 2908,
+  "crossing_bits": 486472,
+  "errors": 0,
+  "unbound": 0,
+  "tied": 0,
+  "undriven": 0,
+  "multiply_bound": 0,
+  "straps": 3094,
+  "plan_driven": 1935
+ }
+}
