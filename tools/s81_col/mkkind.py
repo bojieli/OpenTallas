@@ -19,6 +19,7 @@ P={ # file stem prefix, name prefix, ETILE indices, BF index, BF station index
  'ot_s81_spine_h10r1':dict(pfx='u_u_',ks=[6,7,8,9],bf=10,st=6),   # COL-TILES 12-06: ETILE clusters e6..e9, BFTILE-A e10 + station t6 (second BF cluster e5 stays in the spine remainder)
  'ot_s81_spine_h10r2':dict(pfx='u_u_',ks=[11,12,13,14],bf=15,st=9),
  'ot_s81_spine_h9r0c':dict(pfx='u_u_r0_u_',ks=[0,1,2,3],bf=4,st=2),
+ 'ot_s81_spine_h9r0d':dict(pfx='u_u_',ks=[0,1,2,3],bf=4,st=2),   # TILES2-BFT 12-06: h9_r0_p3 / p6 regions name their clusters u_u_e0.. (no r0_u_ infix)
  'ot_s81_spine_h9r0a':dict(pfx='u_u_r0_u_',ks=[0,1,2,3],bf=4,st=2),
  'ot_s81_spine_h9r0b1':dict(pfx='u_u_r0_u_',ks=[0,1,2,3],bf=4,st=2),
  'ot_s81_spine_h9r0b2':dict(pfx='u_u_r0_u_',ks=[0,1,2,3],bf=4,st=2),
@@ -38,6 +39,7 @@ if _nflop:
 open(W+'/kitrtl/'+os.path.basename(sv),'w').write(_txt)
 print('behavioural flops replaced by ot_h9r0_aff instances:',_nflop)
 for f in ('qs_out.json','lef_outputs.json','check_cut_equivalence.py'): shutil.copy(T+'/'+f if f!='check_cut_equivalence.py' else T+'/proof/'+f,W+'/'+f)
+os.chmod(W+'/check_cut_equivalence.py',0o644)   # TILES2-BFT 12-06: the template comes from a read-only rt snapshot; the proof step rewrites its copy
 pfx=P['pfx']; OLD='col_h9_r2__t1__clce45cab5__pvfd79e8b6_bound'
 def sub(s): return s.replace(OLD,stem)
 par=sub(open(T+'/parse.py').read())

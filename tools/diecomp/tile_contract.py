@@ -101,3 +101,27 @@ def etile_contract(variant):
     _, interior, port = ETILE_VARIANTS[variant]
     return hashlib.sha256(json.dumps({"tile": "ot_s81_etile", "variant": variant, "interior_hash": interior, "port_hash": port,
                                       "source": "REDESIGN-COL-H10 unique_blocks.tsv"}, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+# TILES2-BFT 12-06: BFTILE forms of the families without a signed BFTILE (h9_r1, h9_r0_p1..p6).  Measured on the CURRENT strict bind (G2g 33aebeb712, kit-store snap 9e39e5ef): tools/s81_col/mkkind.py
+# + bftile_cut.py cut of the BFTILE (13 hard cores + owned relays) of 11 sampled regions, recompose proof rc 0 with mutation rejection on each, then bftile_wrap.py emitted the kit form
+# (proof rc 0 again).  cut_class = sha256 of the emitted tile text with instance / net names and numbers normalised; the census forms (REDESIGN-COL-H10 unique_blocks.tsv BF00 BF02 BF03
+# BF04) are reproduced exactly: h9_r1 (BF00) 2 netlists, h9_r0_p1/p4/p5 (BF02) 4, h9_r0_p3/p6 (BF03) 3, h9_r0_p2 (BF04) 2.  The other pv of a cl group are ASSUMED equal (census statement).
+BFTILE_CUT_FORMS = {
+    "h9_r1": dict(cut_class="8e7b82be8f453ca16586734d9668911893c6195a0db00da5f6ba252b37dc8a84", census="BF00", prefixes=("col_h9_r1__",)),
+    "h9_r0_a": dict(cut_class="c6403ac2cbd50f5d8132eea8301cfbf91514ec1804ad9b1d57ecd7057551317b", census="BF02", prefixes=("col_h9_r0_p1__", "col_h9_r0_p4__", "col_h9_r0_p5__")),
+    "h9_r0_b": dict(cut_class="d1178ce6f6d634df94ebba1259019312971e68bd1cbfaeb3395d9c76de99f2fd", census="BF03", prefixes=("col_h9_r0_p3__", "col_h9_r0_p6__")),
+    "h9_r0_c": dict(cut_class="60f0bdb9c8f02878a531bc808245f61b20559b2d03a17b06439504af21f15977", census="BF04", prefixes=("col_h9_r0_p2__",)),
+}
+
+
+def bftile_cut_contract(form):
+    return hashlib.sha256(json.dumps({"tile": "ot_s81_bftile", "form": form, "cut_class": BFTILE_CUT_FORMS[form]["cut_class"]}, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+def bftile_cut_form_of(type_name):
+    """-> form name of a column type name measured into a BFTILE cut form, else None"""
+    for form, f in BFTILE_CUT_FORMS.items():
+        if type_name.startswith(f["prefixes"]): return form
+    return None
+

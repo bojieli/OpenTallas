@@ -8,7 +8,10 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import tile_contract as T  # noqa: E402
 
 LEF_H9R2 = "46578105a036d379a3e4e781fa34203def344f217878fa65184c17e1fc426673"   # CODEX2-BFT export e813e6db3769909a ot_s81_bftile__t1.lef
-FORMS = {"col_h9_r2__": ("h9_r2", LEF_H9R2), "col_h10_r2__": ("h10_r2", None)}
+LEF_H10R2 = "73931c1a9674997b9b898ef4842092d155329a5a14355ffbcbc3f73578cc9803"   # TILES2 12-06: epyc13 export_gen2/f7a4a852d1e8bea4 ot_s81_bftile__t1.lef (CODEX3-COLREP bft10_repair_export, signoff.json 9aa71f42...)
+FORMS = {"col_h9_r2__": ("h9_r2", LEF_H9R2), "col_h10_r2__": ("h10_r2", LEF_H10R2)}
+# TILES2-BFT 12-06: LEF sha256 of the exported stage-1 record of each BFTILE cut form (tile_contract.BFTILE_CUT_FORMS); a form without an export stays null (null never credits)
+LEF_BFTILE_CUT = {}
 
 
 LEF_ET00 = "8c8d9ae9f48e865bb8d404a3d19d70b3fdfc0e204ebdbef80aa97c9391a14f66"   # export_gen2/48c0486f7501b832 ot_s81_etile__t1.lef
@@ -43,7 +46,20 @@ def apply(doc):
                 for t in v["tiles"]:
                     if t["module"] == "ot_s81_bftile":
                         t["contract"] = T.contract_of("ot_s81_bftile", form, T.FORMS["ot_s81_bftile"][form]); t["lef_sha256"] = lef; n += 1
+    n += apply_bftile_cut_forms(doc)
     apply_spines(doc)
+    return n
+
+
+def apply_bftile_cut_forms(doc):
+    """TILES2-BFT 12-06: contract (cut class of the emitted tile, tile_contract.BFTILE_CUT_FORMS) and the exported LEF sha, if any, of the ot_s81_bftile tile of every h9_r1 / h9_r0_p* type.  -> tiles set"""
+    n = 0
+    for k, v in doc["types"].items():
+        form = T.bftile_cut_form_of(k)
+        if not form: continue
+        for t in v["tiles"]:
+            if t["module"] == "ot_s81_bftile":
+                t["contract"] = T.bftile_cut_contract(form); t["lef_sha256"] = LEF_BFTILE_CUT.get(form); t["form"] = form; n += 1
     return n
 
 

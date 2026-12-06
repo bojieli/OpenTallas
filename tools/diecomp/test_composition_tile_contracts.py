@@ -14,7 +14,9 @@ def test_committed_composition_carries_the_contracts():
         for t in v["tiles"]:
             if t["module"] != "ot_s81_bftile": continue
             if k.startswith("col_h9_r2__"): assert (t["contract"], t["lef_sha256"]) == (h9, C.LEF_H9R2), k
-            if k.startswith("col_h10_r2__"): assert t["contract"] == h10 and t["lef_sha256"] is None, k
+            if k.startswith("col_h10_r2__"): assert t["contract"] == h10 and t["lef_sha256"] == C.LEF_H10R2, k
+            f = T.bftile_cut_form_of(k)
+            if f: assert t["contract"] == T.bftile_cut_contract(f) and t["lef_sha256"] == C.LEF_BFTILE_CUT.get(f), k
 
 
 def test_forms_differ_and_apply_is_idempotent():
@@ -75,3 +77,16 @@ def test_etile_lef_shas_come_from_exported_variant_records_only():
     vs = {v["module"]: v for v in d["types"]["col_h9_r0_p2__x"]["tiles"][0]["variants"]}
     assert vs["ot_s81_etile__t4"]["lef_sha256"] == C.LEF_ETILE["ET03"] and len(C.LEF_ETILE["ET03"]) == 64
     assert set(C.LEF_ETILE) <= {"ET00", "ET01", "ET02", "ET03", "ET04"}
+
+
+def test_bftile_cut_forms_cover_the_132_types_with_four_distinct_contracts():
+    assert len({T.bftile_cut_contract(f) for f in T.BFTILE_CUT_FORMS}) == 4 == len({v["cut_class"] for v in T.BFTILE_CUT_FORMS.values()})
+    assert T.bftile_cut_form_of("col_h9_r1__t1__cl49d7a23e__pv047ea3b3") == "h9_r1" and T.bftile_cut_form_of("col_h9_r0_p6__t1__pv0012ba28") == "h9_r0_b"
+    assert T.bftile_cut_form_of("col_h9_r2__t1__x") is None and T.bftile_cut_form_of("col_h10_r2__t1__x") is None
+    for c in (T.bftile_cut_contract(f) for f in T.BFTILE_CUT_FORMS): assert c not in {T.contract_of("ot_s81_bftile", f, T.FORMS["ot_s81_bftile"][f]) for f in T.FORMS["ot_s81_bftile"]}
+    d = {"types": {"col_h9_r1__t1__a": {"tiles": [{"module": "ot_s81_bftile", "count": 1, "contract": None, "lef_sha256": None}]},
+                   "col_h9_r2__t1__a": {"tiles": [{"module": "ot_s81_bftile", "count": 1, "contract": None, "lef_sha256": None}]}}}
+    assert C.apply_bftile_cut_forms(d) == 1 and d["types"]["col_h9_r2__t1__a"]["tiles"][0]["contract"] is None
+    t = d["types"]["col_h9_r1__t1__a"]["tiles"][0]
+    assert t["contract"] == T.bftile_cut_contract("h9_r1") and t["lef_sha256"] is None and t["form"] == "h9_r1"
+    a = json.dumps(d); C.apply_bftile_cut_forms(d); assert json.dumps(d) == a
