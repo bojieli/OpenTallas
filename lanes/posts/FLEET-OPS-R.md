@@ -2544,3 +2544,4 @@
 - 2026-12-06 13:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc9: the automatic cleanup timer has not completed a pass for 317 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on epyc9
 - 2026-12-06 13:01 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc10: the automatic cleanup timer has not completed a pass for 313 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on epyc10
 - 2026-12-06 13:01 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc13: the automatic cleanup timer has not completed a pass for 318 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on epyc13
+- 2026-12-06 13:05 PST HOST-REPORT 2026-12-06 13:05 | tolera L59.84/112 units0 free1678G | loved- L518.67/96 units123 free5099G | outgoi L316.20/96 units104 free3237G | renewe L251.26/96 units71 free5153G | civil- L369.78/96 units84 free4099G | mighty L255.74/96 units97 free1303G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
