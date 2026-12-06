@@ -17,3 +17,17 @@ The combined ECO completed native detailed route on epyc13 in unit `oth-ubuntu-3
 The exact database has router DRC 0 and antenna violations 0. Fresh native DRC found 68 advisory markers. The independent all-layer short scan found zero short pairs over 7,764,952 shapes. All 12 physical core tap roots match their declared clock keys on the candidate. The final routed timing and fully populated merged verdict are separate gates.
 
 The re-extracted combined route returns +46.13 ps TT setup and +5.49 ps at the worst core-clock FF hold path. The +2.20 ps worst all-path FF result starts at the `arst_n` input. The complete FF census records zero negative internal endpoints. Each of the 30 original hold endpoints is now at least +29.537539 ps FF, with a minimum TT setup or recovery slack of +578.186035 ps. The two exact routed tap-arrival tables each contain 12 rows.
+
+## Fixed signal caps
+
+The full five-master deck on the first combined route reported eight line-end
+markers. It found no new parent or unchecked markers. All 153 parent-to-child
+same-pin contacts were independently witnessed.
+
+The follow-up froze the four corrected signal nets alongside 447 clock nets.
+It completed native DRT with zero router DRC and zero antenna net violations.
+Its exact routed ODB SHA-256 is
+`9226be9fadc30e957f8e1773ca9c37c595547d1deb939490badc2e621d66d334`.
+A separate all-layer scan found zero shorts on 7,764,952 shapes. OpenDB
+confirmed all four corrected rectangles and all 12 physical tap roots on this
+exact ODB. Full merged DRC and extracted timing for the follow-up are pending.
