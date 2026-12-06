@@ -11,6 +11,7 @@ from pathlib import Path
 LANE = Path("/srv/opentallas-scratch2/claude/CODEX3-LEAFREP")
 ARMS = (
     ("epyc10", "frozen-t74"),
+    ("epyc10", "early-rcx-t74"),
     ("epyc10", "focused-pa-t74"),
     ("epyc9", "t53-retry"),
     ("epyc10", "t60-native"),
@@ -18,7 +19,7 @@ ARMS = (
 )
 POST = "lanes/posts/CODEX3-LEAFREP.md"
 MILESTONES = "lanes/posts/MILESTONES.md"
-STAGE_PREFIXES = ("reroute", "finish", "clock_def", "stage1", "timing", "stage2", "fresh", "short", "merged", "resume_verified", "export")
+STAGE_PREFIXES = ("reroute", "finish", "extract", "clock_def", "stage1", "timing", "stage2", "fresh", "short", "merged", "resume_verified", "export")
 
 
 def digest_state(path):
@@ -34,7 +35,7 @@ def digest_state(path):
             if re.search(r"optimization iteration|Completing \d+%|Complete \d+ (?:unique inst patterns|groups)|\[ERROR", line):
                 progress.append(line.strip())
     manifest_path = path / "stage1/manifest.json"
-    manifest = json.loads(manifest_path.read_text()) if manifest_path.exists() else None
+    manifest = json.loads(manifest_path.read_text()) if manifest_path.exists() and path.name != "early-rcx-t74" else None
     timing = None
     if re.search(r"^ot-run: RAN on .*exit 0$", logs.get("stage2", ""), re.M):
         log = logs["stage2"]
