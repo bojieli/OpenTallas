@@ -2433,3 +2433,4 @@
   [redirect] FLEET-OPS-R5 -> COORD (chain end FLEET-OPS-R7 is dead per LIVE-LANES.tsv; die integrator)
   [redirect] FLEET-OPS-R5 -> FLEET-OPS-R7 (stood down; chain FLEET-OPS-R5 > FLEET-OPS-R7)
 - 2026-12-06 07:36 PST NEEDS-ACTION [OT-TOOLS-SYNC -> LI-SVCJOIN] rt/current replay FAILED on main 31d214712c99, current stays b868597eeb0a (attempt 1/3): tools/autopilot/test_publish_gate.py::Gate::test_good_tree_passes_and_applies, tools/autopilot/test_publish_gate.py::test_inline_static_reads_bound_param_checker_from_candidate
+- 2026-12-06 07:39 PST NEEDS-ACTION [OT-TOOLS-SYNC -> SERDES-ECO-STG] rt/current replay FAILED on main 1b02bd47f72b, current stays b868597eeb0a (attempt 1/3): tools/autopilot/test_publish_gate.py::Gate::test_good_tree_passes_and_applies, tools/autopilot/test_publish_gate.py::test_inline_static_reads_bound_param_checker_from_candidate
