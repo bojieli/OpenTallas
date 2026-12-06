@@ -25,6 +25,7 @@ if {[string match hybrid-* $::env(PREFIX)]} {
     read_spef /work/retained.spef
     report_parasitic_annotation
 }
+if {[info exists ::env(SPEF)] && [file exists /work/routed_taps.tcl]} {source /work/routed_taps.tcl}
 set mode [expr {$::env(CORNER) eq "tt" ? "max" : "min"}]
 set cut [expr {$mode eq "max" ? -42 : 0}]
 foreach {tag options} [list all {} internal [list -from [get_clocks clk] -to [get_clocks clk]]] {

@@ -1,0 +1,68 @@
+{
+  "design": "kv3_hgcol_ea",
+  "period_ps": 833,
+  "candidate": "Two positive-edge input ranks cut from routed reference distribution arrivals",
+  "source_commit": "a81ee82826c44cf4745c180a1897c60f30a49488",
+  "latency_delta_cycles": 2,
+  "latency_delta_ps": 1666,
+  "throughput": "The inserted ranks accept one sample per cycle; static parent calendar binding is pending.",
+  "connectivity_audit": {
+    "original_cells": 47275,
+    "candidate_cells": 47275,
+    "base_nonblock_area_um2": 7931.03886,
+    "candidate_nonblock_area_um2": 13175.55234,
+    "added_area_um2": 5244.5134800000005,
+    "rank_flops_by_clock": {
+      "clk_t3": 6765,
+      "clk_t2": 1619,
+      "clk_t1": 2233,
+      "clk": 2607
+    },
+    "inventory_equal": true,
+    "endpoints": {
+      "same cycle": 25324,
+      "input rank": 7444
+    },
+    "mismatches": 0,
+    "examples": []
+  },
+  "predecessor_functional_check": "RANK_SIM cycles=80 bus_mismatches=0 unknown_bus_samples=0 changed_bus_samples=1341\nRANK_SIM PASS\ncompare.sv:431: $finish called at 1122000 (1ps)",
+  "predecessor_negative_control": "MISMATCH fk_e1_0_o cycle 32\nMISMATCH fk_e1_1_o cycle 32\nMISMATCH fk_e3_0_o cycle 32\nMISMATCH fk_e3_1_o cycle 32\nMISMATCH fk_e5_0_o cycle 32\nRANK_SIM cycles=80 bus_mismatches=800 unknown_bus_samples=0 changed_bus_samples=1341\nRANK_SIM DETECTED\ncompare.sv:431: $finish called at 1122000 (1ps)",
+  "input_hashes": {
+    "run/results/asap7/hc_kv3_hgcol_ea__319_68x1520_64/base/5_1_grt.odb": "fc49e8fffdbeb8f2ed5b477b68ebf09b23522d367b0a54abccb4a28913cc0dee",
+    "run/results/asap7/hc_kv3_hgcol_ea__319_68x1520_64/base/5_1_grt.sdc": "d1c2e23e03a84fe1cd3d49d511930dd9140b9f65be979a89d0d4927d7b3c7b7c",
+    "input-placement.odb": "0729571cdfecb84c567c9c6f895aeb8a8415b6c7b595514277110a9d2708e595",
+    "macros/corr2_e0.lef": "3161c991cebec74c46739ae2cf0b683069a197058e0167f1eec8a988e9cdffc7",
+    "macros/corr2_e2.lef": "ad774f5d732ec19769f4b994b502c4d35b1090b1d9d28e6ea27b198534e49734",
+    "macros/corr2_e6.lef": "4372cc7807029a1f64db6a73dee1ef4cd1d09cd63bdd2464bf28f5bb0e174981",
+    "macros/kv3_head_eighth_e0.corridor.json": "62d16ce7a0b1973cd2ba10f4cc6c0e1c49776920f83a0bd04ab6968ec92f9a66",
+    "macros/kv3_head_eighth_e0.gds": "5faac65cf8b92208cc97cf7b7338ca70651eafff15ab77d2e0c85b0a5f8c8b00",
+    "macros/kv3_head_eighth_e0.gds.json": "3ca2da48a6d57cc03923e58f465b2dfe02be60a6cbb97d84d6c2f61ec10ccb22",
+    "macros/kv3_head_eighth_e0.lef": "3161c991cebec74c46739ae2cf0b683069a197058e0167f1eec8a988e9cdffc7",
+    "macros/kv3_head_eighth_e0_ff.lib": "7227f5fb0f9e6e2aebf99ca21fd63ee583b44941b4aa1fd60b5ef0f8aec4c04a",
+    "macros/kv3_head_eighth_e0_tt.lib": "37255f5c41178d1d8ca3047f03119538d3ed0722a200451eda7e99bbdb0ed18c",
+    "macros/kv3_head_eighth_e2.corridor.json": "d9beda7203769f9e4c43b2111456ecb19e96c7c9422c3825ab37cfca0c5b9e77",
+    "macros/kv3_head_eighth_e2.gds": "b22091cc79d3aebe5a3e9bdd5ac6ac31c8a54853fa44855827fdc07c59c81833",
+    "macros/kv3_head_eighth_e2.gds.json": "a5f9ad1f9d3b374b5a2e5628d6569b2ef573284ebb2d5ecf1d9192a7f3743d0c",
+    "macros/kv3_head_eighth_e2.lef": "ad774f5d732ec19769f4b994b502c4d35b1090b1d9d28e6ea27b198534e49734",
+    "macros/kv3_head_eighth_e2_ff.lib": "ab2c9aadbb6d1e96d097c92eb9ec55e5c2cc868dbce42237cd0c019052815688",
+    "macros/kv3_head_eighth_e2_tt.lib": "97cba41e66c138e92382be9fb0c146d5dd1bd10f3ae1b45126378819d83bff11",
+    "macros/kv3_head_eighth_e6.corridor.json": "2cd229c400ac46690a2b6d13e387706cbf9b162544a0bcefc9779a0a1c383c47",
+    "macros/kv3_head_eighth_e6.gds": "e448c7f6569e34e76e1aa907f1f62dc51ff9e710924b6da0cd781be3069906b7",
+    "macros/kv3_head_eighth_e6.gds.json": "5fff60bbea430ca383e27cbeae2513d2cad1204fa9b76c2fefd3722517a70eb1",
+    "macros/kv3_head_eighth_e6.lef": "4372cc7807029a1f64db6a73dee1ef4cd1d09cd63bdd2464bf28f5bb0e174981",
+    "macros/kv3_head_eighth_e6_ff.lib": "671a6b94c3d02ab02402d131e3e3ea764a069750d6e6e1009fcea39ff70d4dba",
+    "macros/kv3_head_eighth_e6_tt.lib": "6f45cc088ccde4b447eab22eda7a0cc0f15391cb7f38adca2ebaf0faa9b7a509"
+  },
+  "input_hosts": [
+    "/srv/opentallas-scratch2/claude/CODEX2-KVEVEN/two_rank/cor-grt.odb",
+    "/srv/opentallas-scratch2/claude/KV-EA2/lr"
+  ],
+  "run": {
+    "host": "epyc13",
+    "path": "/srv/opentallas-scratch2/claude/CODEX3-KVEA/two_rank",
+    "unit": "oth-ubuntu-2013195-1796547030",
+    "status_at_commit": "DETAIL_ROUTE_ACTIVE"
+  },
+  "equivalence": "PENDING"
+}
