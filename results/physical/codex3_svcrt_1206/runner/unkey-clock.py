@@ -61,6 +61,11 @@ cfg = (raw_kit / "config.mk").read_text()
 cfg, edits = re.subn(r"(?m)^export OT_TAP_WINDOW = 114\.0000$", "export OT_TAP_WINDOW = 141.0000", cfg)
 assert edits == 1
 (out / "config.mk").write_text(cfg)
+lctx = json.loads((raw_kit / "sdc_lint.json").read_text())
+lctx.pop("tap_window_port_ps")
+lctx.pop("tap_window_in_ps")
+lctx["tap_window_ps"] = type_width
+(out / "sdc_lint.json").write_text(json.dumps(lctx, indent=1) + "\n")
 (out / "receipt.json").write_text(json.dumps({
     "method": "Pinned native generator replay, then type-wide window without inherited per-port rows",
     "width_ps": type_width,

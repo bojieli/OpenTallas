@@ -1,0 +1,8 @@
+{
+  "gate": "SVC_ARRIVAL",
+  "adoption_admissible": true,
+  "detail": "UNDETERMINED: misaligned nodes 0, torn words 0; ROOT_GO_UNPROVEN",
+  "bind_record_sha256": "9c34f94884816b420879a525bc09685008d8e7dadd459cc62b411ee47b391e47",
+  "plan_sha256": "1dcaf966182279e711bae039c35307eff7941fd0ffa25a38c806426312354d05",
+  "full_row_gate": "not rerun by this check"
+}

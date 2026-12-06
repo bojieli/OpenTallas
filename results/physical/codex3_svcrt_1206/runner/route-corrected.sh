@@ -26,32 +26,54 @@ cfg["gen_env"]["OT_S81_SVC_SITE_PACK"]="1"
 (route/"inputs-with-overlay.json").write_text(json.dumps(cfg,indent=2)+"\n")
 assert digest(route/"inputs/candidate-plan.json")==gen["plan_sha256"]
 assert digest(kit/"rtl/s81p_svc_hi_dsdv_svc_rs__t4_bound.sv")==gen["bound_wrapper"]
-assert digest(kit/"constraint.sdc")==gen["sdc_sha256"]
+original_sdc = kit.parent/"provenance/constraint.sdc.generated"
+assert digest(original_sdc if original_sdc.is_file() else kit/"constraint.sdc")==gen["sdc_sha256"]
+overlay = json.loads((route/"unkeyed/receipt.json").read_text())
+for name, checksum in overlay["files"].items():
+    assert digest(route/"unkeyed"/name) == checksum, name
+original_synth_sdc = kit.parent/"provenance/1_synth.sdc.generated"
 record={
     "host": socket.gethostname(), "synth_unit": "oth-ubuntu-2023659-1796547048",
     "plan_sha256": gen["plan_sha256"], "rtl_sha256":gen["bound_wrapper"],
     "input_sdc_sha256":gen["sdc_sha256"],
-    "checkpoints":{name:digest(base/name) for name in ["1_synth.odb","1_synth.sdc","1_2_yosys.v"]},
+    "checkpoints":{name:digest(base/name) for name in ["1_synth.odb","1_2_yosys.v"]},
+    "original_synth_sdc_sha256":digest(original_synth_sdc if original_synth_sdc.is_file() else base/"1_synth.sdc"),
+    "route_sdc_sha256":overlay["files"]["constraint.sdc"],
     "equivalence":"PENDING",
 }
 (kit.parent/"input.json").write_text(json.dumps(record,indent=2)+"\n")
+plan = json.loads((route/"inputs/candidate-plan.json").read_bytes())
+kind = "svc_hi_dsdv_svc_rs__t4"
+old = plan["clock"]["tap_window"]["per_port_ps"].pop(kind)
+assert len(old)==overlay["removed_keyed_rows"]
+assert plan["clock"]["tap_window"]["per_type_ps"][kind]==overlay["width_ps"]
+actual_plan = kit/"kit_plan.json"
+if not actual_plan.is_file() or json.loads(actual_plan.read_bytes()) != plan:
+    tmp = kit.parent/"provenance/private-clock-contract.tmp.json"
+    tmp.write_text(json.dumps(plan,separators=(",",":")))
+    tmp.replace(actual_plan)
 PY
-ln "$route/inputs/candidate-plan.json" "$kit/kit_plan.json"
-ln "$route/bind_svc_arrival.json" "$kit/row_readiness.json"
-cp -p "$rt/tools/autopilot/env_provenance.py" "$kit/env_provenance.py"
-cp -p "$rt/tools/autopilot/kit_resume.py" "$kit/kit_resume.py"
-for name in config.mk constraint.sdc pre_cts.tcl; do
-    cp -p "$kit/$name" "$out/provenance/$name.generated"
+[[ -e "$kit/row_readiness.json" ]] || ln "$route/bind_svc_arrival.json" "$kit/row_readiness.json"
+for name in env_provenance.py kit_resume.py; do
+    if [[ -f "$kit/$name" ]]; then
+        cmp "$rt/tools/autopilot/$name" "$kit/$name"
+    else
+        cp -p "$rt/tools/autopilot/$name" "$kit/$name"
+    fi
+done
+for name in config.mk constraint.sdc pre_cts.tcl sdc_lint.json; do
+    [[ -e "$out/provenance/$name.generated" ]] || cp -p "$kit/$name" "$out/provenance/$name.generated"
     cp "$route/unkeyed/$name" "$kit/$name"
 done
-cp -p "$base/1_synth.sdc" "$out/provenance/1_synth.sdc.generated"
+[[ -e "$out/provenance/1_synth.sdc.generated" ]] || cp -p "$base/1_synth.sdc" "$out/provenance/1_synth.sdc.generated"
 # ORFS floorplan consumes the synthesis-stage SDC. The corrected SDC is
 # self-contained and loads against the same synthesized port/net inventory.
 cp "$kit/constraint.sdc" "$base/1_synth.sdc"
 cp -p "$route/unkeyed/receipt.json" "$out/provenance/clock-window.json"
 python3 -I "$route/provenance.py" "$route/spec/spec.json" "$kit" "$route/inputs-with-overlay.json"
 python3 -I "$kit/env_provenance.py" check "$kit"
-python3 -I "$kit/kit_preflight.py" "$kit" --plan "$kit/kit_plan.json" --contract --out "$out/provenance/contract_preflight.json"
+preflight=$(mktemp -d "$out/provenance/contract.XXXXXX")/contract_preflight.json
+python3 -I "$kit/kit_preflight.py" "$kit" --plan "$kit/kit_plan.json" --contract --out "$preflight"
 for core in dsdv_svc_sx_hrow ot_s81_su_smc ot_s81_su_smd_fold2 ot_s81_su_sml_fold2 ot_s81_su_smr; do
     python3 -I "$route/install-view.py" "$kit" "$core" >> "$out/provenance/logic-view-shas.txt"
 done
