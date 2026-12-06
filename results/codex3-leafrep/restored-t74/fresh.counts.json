@@ -1,0 +1,16 @@
+{
+  "router_drc_errors": 0,
+  "fresh_total": 1315,
+  "fresh_by_class": {
+    "Metal Spacing": 170,
+    "Corner Spacing": 184,
+    "Min Width": 36,
+    "Lef58EolKeepOut": 764,
+    "Lef58SpacingEndOfLine": 161
+  },
+  "odb": "/srv/opentallas-scratch2/claude/CODEX3-LEAFREP/frozen-fresh/kit/run/results/asap7/dp_ot_s81sl_leaf__t74/base/6_final.odb",
+  "odb_sha256": "3b207b16572aecbf5c19bc2de425c3eb8f61e27e3c0251974cce3973ab7b7fb0",
+  "router_metrics": "/srv/opentallas-scratch2/claude/CODEX3-LEAFREP/frozen-fresh/kit/run/logs/asap7/dp_ot_s81sl_leaf__t74/base/5_2_route.json",
+  "router_metrics_sha256": "85badd028cd8017f7b33851e1517ec99fd2533f5dc9a4543ce31b004326de766",
+  "fresh_rpt_sha256": "ab22f1c07095d0403e43fcaac6510531eddb222c98626409cb0f0cb810f0a644"
+}
