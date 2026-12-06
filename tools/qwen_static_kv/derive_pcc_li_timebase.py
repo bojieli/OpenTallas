@@ -2,7 +2,7 @@
 """LI-RESETORIGIN 12-06: derive a qkd_kvs_pcc core kit with OT_LI_HBM_TIMEBASE (li_tb[7:0]) from the archived signed kit.
    derive_pcc.py BASE_KIT OUT_KIT MAIN_WT
 Edits only the copy: kit RTL (port carried top -> u_leaf -> u_pc -> u_pce -> u_path -> u_ctrl -> u_sched, strap block
-from main), ot_li_timebase.sv added, io.tcl / pins.json +8 N-face M5 pins, config.mk define + file."""
+from main, one plain pin flop at the face), io.tcl / pins.json +8 N-face M5 pins, config.mk define."""
 import json, re, shutil, sys
 from pathlib import Path
 base, out, wt = map(Path, sys.argv[1:4])
@@ -50,14 +50,14 @@ edit('qkd_kvs_tiles_hroot_ff_k_hl_mu_ba_n32_pj_nc32__leaf.sv', f_leaf)
 def f_top(s):
     s = one(s, "module qkd_kvs_pcc (\n", "module qkd_kvs_pcc (\n`ifdef OT_LI_HBM_TIMEBASE\n    input wire [7:0] li_tb,   // forwarded timebase (P 144), N face\n`endif\n", 'top port')
     return one(s, "    qkd_kvs_pcc__leaf u_leaf (\n        .pcf_x(pcf_x_d),\n",
-               "`ifdef OT_LI_HBM_TIMEBASE\n    // one forwarding relay at the pin (the bus may only be registered by ot_li_tb_relay: + 1 mod 144 per stage)\n"
-               "    wire [7:0] li_tb_r;\n    (* keep_hierarchy *) ot_li_tb_relay #(.P(144), .W(8)) u_ltb_pin (.clk(ck[0]), .d(li_tb), .q(li_tb_r));\n`endif\n"
+               "`ifdef OT_LI_HBM_TIMEBASE\n    // face rule (core_preflight 'shared'): every input pin lands on its own flop, no logic.  So the pin stage is a PLAIN\n"
+               "    // flop, not a forwarding relay; it is the same single stage in every pcc instance (like the scheduler's tb_q),\n"
+               "    // i.e. a constant of the die timebase origin, not a per-tap difference.  Relays outside the macro stay ot_li_tb_relay.\n"
+               "    (* keep *) reg [7:0] li_tb_r;\n    always @(posedge ck[0]) li_tb_r <= li_tb;\n`endif\n"
                "    qkd_kvs_pcc__leaf u_leaf (\n`ifdef OT_LI_HBM_TIMEBASE\n        .li_tb(li_tb_r),\n`endif\n        .pcf_x(pcf_x_d),\n", 'top conn')
 edit('qkd_kvs_pcc.sv', f_top)
-shutil.copyfile(wt / 'rtl/lib/ot_li_timebase.sv', out / 'rtl/ot_li_timebase.sv')
 c = (out / 'config.mk').read_text()
 c = one(c, "export VERILOG_DEFINES = -DSYNTHESIS\n", "export VERILOG_DEFINES = -DSYNTHESIS -DOT_LI_HBM_TIMEBASE\n", 'define')
-c = one(c, "export VERILOG_FILES = /work/rtl/qkd_kvs_pcc.sv ", "export VERILOG_FILES = /work/rtl/qkd_kvs_pcc.sv /work/rtl/ot_li_timebase.sv ", 'files')
 (out / 'config.mk').write_text(c)
 pins = json.loads((out / 'pins.json').read_text()); io = (out / 'io.tcl').read_text()
 nx = sorted(p['x'] for p in pins if p['face'] == 'N')
