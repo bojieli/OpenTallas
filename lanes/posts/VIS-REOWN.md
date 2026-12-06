@@ -16430,3 +16430,5 @@
 - 2026-12-06 09:19 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> QC-PUB-R6, QC-PUB-R7, QC-PUB; cc FP-CONVERGE-QC] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): QC coll_core PLACE-GP 52h20m intel2:/srv/opentallas-scratch2/claude/QC-PUB-R6/coll_v4_route_1203/gen/coll_core/vis_review/place-gp-1204-0445PST
   [redirect] QC-PUB-R6 -> QC-PUB (chain end QC-PUB-R7 is dead per LIVE-LANES.tsv; die integrator)
   [redirect] QC-PUB-R6 -> QC-PUB-R7 (stood down; chain QC-PUB-R6 > QC-PUB-R7)
+- 2026-12-06 09:20 PST REVIEW NEEDED [VIS-REOWN -> kw43-wave-1109n, FP-CONVERGE-QC, QC-PUB; cc STAGE-PLATEAU] Landed render(s) with no verdict after 30 min. Please spawn your own Fable/Opus review now and append the verdict row to lanes/VIS-QUEUE.tsv (same kit + checkpoint): QC slw_fe_v1__clfe325744__cl08d14f0d PLACE-GP render intel2:/srv/opentallas-scratch2/claude/noprog-review/vis_review/dpkit-slw_fe_v1__clfe325744__cl08d14f0d--place-gp-1206-0845PST (34 min)
+  [redirect] FP-CONVERGE-QC -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)

@@ -82143,3 +82143,5 @@ FAILED [AUTOPILOT 67bbb7cb84a9] 2026-12-06 09:18:17 PST AUTOPILOT -> KIT-WAVE-12
   [redirect] QC-PUB-R6 -> QC-PUB (chain end QC-PUB-R7 is dead per LIVE-LANES.tsv; die integrator)
   [redirect] QC-PUB-R6 -> QC-PUB-R7 (stood down; chain QC-PUB-R6 > QC-PUB-R7)
 - 2026-12-06T09:19:40-08:00 CODEX-W pvc25aad1b no stage log | ot-run: interrupted (signal 15 from pid 4116574 (python3 -I -u - --apply; parent 4116556 (sshd-session: ubuntu@notty))); the admitted unit oth-ubuntu-3943676-1796491166 on epyc8 was STOPPED with its client (ot-heavy-stop: 2 scope(s) stopped): NOT COMPLETED | epyc8:/dev/shm/CODEX-W/accepted
+- 2026-12-06 09:20 PST REVIEW NEEDED [VIS-REOWN -> kw43-wave-1109n, FP-CONVERGE-QC, QC-PUB; cc STAGE-PLATEAU] Landed render(s) with no verdict after 30 min. Please spawn your own Fable/Opus review now and append the verdict row to lanes/VIS-QUEUE.tsv (same kit + checkpoint): QC slw_fe_v1__clfe325744__cl08d14f0d PLACE-GP render intel2:/srv/opentallas-scratch2/claude/noprog-review/vis_review/dpkit-slw_fe_v1__clfe325744__cl08d14f0d--place-gp-1206-0845PST (34 min)
+  [redirect] FP-CONVERGE-QC -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
