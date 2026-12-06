@@ -1,0 +1,1 @@
+- 2026-12-06 01:00 PST DONE [COL-PLAN2] ot-run oth-ubuntu-2974075-1796546531 on outgoing-giraffe: rc=0 after 1089 s, ended 09:00:14, log /srv/opentallas-scratch2/claude/COL-PLAN/r3/spec/kit_rtl.live.log, cmd: --mem 16 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/COL-PLAN2/col_h9_r2__t1_
