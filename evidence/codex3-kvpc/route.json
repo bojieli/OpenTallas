@@ -119,6 +119,28 @@
       "clockcap12_iteration": 5,
       "total_markers": 357,
       "m8_short_markers": 124
+    },
+    "reported_maximum": "M8",
+    "status": "STOPPED_OWNED_UNIT",
+    "cause": "The resumed CTS database retains its floorplan layer ceiling until set_routing_layers runs in the global-route hook.",
+    "replacement": {
+      "host": "epyc13",
+      "unit": "oth-ubuntu-1107347-1796571777",
+      "receipt": "/srv/opentallas-scratch2/claude/CODEX3-KVPC/root_hold_clockcap12_m9_odb/kit/route.receipt",
+      "hook_delta": "set_routing_layers -signal M2-M9",
+      "observed_loaded_db_maximum": 9
     }
+  },
+  "g3_early_native_ot6": {
+    "host": "epyc9",
+    "receipt": "/srv/opentallas-scratch2/claude/CODEX3-KVPC/g3_early_native_ot6/kit/route.receipt",
+    "client_pid": 3379921,
+    "predecessor_unit": "oth-ubuntu-2188521-1796496178",
+    "predecessor_stop": "Exit 6 at legacy post-GRT TT/FF policy",
+    "source_stage": "5_1_grt",
+    "odb_sha256": "9cb5c49c85d01d67244a5991804f65d8b587c5462983fb36ba04cc63d3bc3504",
+    "sdc_sha256": "5f5a8f3b6691a63b7822845732667c8a8fca424f6f61dee088ba90b4937f2315",
+    "guide_sha256": "15bfa119dc7eeb5ffe3bde5c5de528a971a61038a5221b8f755c2f2ec1bcbe03",
+    "recipe": "replay_ot6.sh"
   }
 }
