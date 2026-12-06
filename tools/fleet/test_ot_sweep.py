@@ -14,6 +14,7 @@ def mk(root):
 
 def test_sweep_deletes_all_but_running_and_infra(monkeypatch, tmp_path):
     monkeypatch.setenv("OT_GUARD_LEGACY", "0")
+    monkeypatch.setattr(G, "RECENT_MIN", 0)
     monkeypatch.setattr(G, "container_mount_text", lambda timeout=8: "")
     root = str(tmp_path / "srv" / "x" / "y" / "claude")
     os.makedirs(root); mk(root)
@@ -33,6 +34,7 @@ def test_sweep_records_before_delete(monkeypatch, tmp_path):
     seen = []
     monkeypatch.setattr(PX, "record", lambda p: seen.append(p))
     monkeypatch.setenv("OT_GUARD_LEGACY", "0")
+    monkeypatch.setattr(G, "RECENT_MIN", 0)
     monkeypatch.setattr(G, "container_mount_text", lambda timeout=8: "")
     monkeypatch.setattr(G, "live_text", lambda *a, **k: "")
     root = str(tmp_path / "srv" / "x" / "y" / "claude")

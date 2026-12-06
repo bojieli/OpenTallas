@@ -796,6 +796,38 @@ def container_mount_text(timeout=8):
         return ""
 
 
+SEALED_MARKERS = (".fork.json", "sealed.json", "SHA256SUMS")      # a tree root (or any ancestor below the lane dir) holding one is a sealed source / reference tree
+RECENT_MIN = float(os.environ.get("OT_GUARD_RECENT_MIN", "15"))
+
+
+def sealed_refusal(t):
+    """COORD 12-06 safety: never delete a sealed-source tree or anything inside one.  Markers: .fork.json, sealed.json, SHA256SUMS at the tree root (checked on t
+    and every ancestor below /srv/<scratch>/claude/<lane>), plus any path through tree_mat/source_*."""
+    if "/tree_mat/source_" in t + "/":
+        return "inside tree_mat/source_* (sealed source)"
+    parts = t.split("/")
+    for n in range(len(parts), 4, -1):          # t itself .. the lane dir (/srv/<scratch>/claude/<lane> = 5 parts incl. leading '')
+        d = "/".join(parts[:n])
+        for m in SEALED_MARKERS:
+            if os.path.isfile(os.path.join(d, m)) and d != "/".join(parts[:4]):
+                return "sealed source tree (%s holds %s)" % (d, m)
+    return None
+
+
+def recent_write_refusal(t, minutes=None, timeout=60):
+    """blind-spot insurance (not an age rule): a file under t written in the last 15 min means a job we mis-see is still writing; an idle dir passes after 15 min"""
+    mins = RECENT_MIN if minutes is None else minutes
+    if mins <= 0:
+        return None
+    try:
+        r = subprocess.run(["find", t, "-mmin", "-%g" % mins, "-print", "-quit"], capture_output=True, text=True, timeout=timeout)
+        if r.stdout.strip():
+            return "written in the last %g min: %s" % (mins, r.stdout.strip()[:200])
+    except Exception:  # noqa: BLE001
+        return None
+    return None
+
+
 def canon_text(text):
     """alias forms of one scratch root (opentallas-scratch, -scratch2, -scratch3) are the same path: the 12-06 P3-OVERFLOW run dir was deleted while running
     because a live path in one alias form never matched the target in another"""
@@ -828,13 +860,16 @@ def refuse(target, protected=None, ptext=None, why_list=None, current=None, allo
         return "symlink or realpath differs"
     if len([x for x in t.split("/") if x]) < 5:
         return "too shallow to be a job folder"
+    sr_ = sealed_refusal(t)
+    if sr_:
+        return sr_
     pt = canon_text((live_text() if ptext is None else ptext) + "\n" + container_mount_text())
     if names_path(pt, t) or names_path(pt, canon(ab)):
         return "a running process or container uses it"
     ld = live_dir_above(pt, t)
     if ld:
         return "inside a directory a running process or container uses: " + ld
-    return None
+    return recent_write_refusal(t)
 
 
 def refuse_legacy(target, protected=None, ptext=None, why_list=None, current=None, allow=None, trimmed_dirs=None):

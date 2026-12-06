@@ -5,7 +5,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ot_delete_guard as G
 
 
-def _env(monkeypatch, mounts=""):
+def _env(monkeypatch, mounts="", recent=0):
+    monkeypatch.setattr(G, "RECENT_MIN", recent)
     monkeypatch.setenv("OT_GUARD_LEGACY", "0")
     monkeypatch.setattr(G, "container_mount_text", lambda timeout=8: mounts)
 
@@ -16,11 +17,19 @@ def _dir(tmp_path):
     return d
 
 
+def _old(path):
+    for dp, dn, fn in os.walk(path):
+        for n in dn + fn:
+            os.utime(os.path.join(dp, n), (1, 1))
+    os.utime(path, (1, 1))
+
+
 def test_idle_dirs_with_every_old_keep_marker_are_allowed(monkeypatch, tmp_path):
     _env(monkeypatch)
     d = _dir(tmp_path)
     (d / ".keep").write_text("")
     (d / "signoff.json").write_text('{"verdict": "SIGNED"}')
+    _old(d)
     assert G.refuse(str(d), ptext="") is None
 
 
@@ -53,3 +62,16 @@ def test_ancestor_mount_and_alias_forms_protect(monkeypatch, tmp_path):
     # alias: live text names the scratch form, canon_text folds it
     assert G.canon_text("/srv/opentallas-scratch/claude/L/x /srv/opentallas-scratch3/claude/L/y") == "/srv/opentallas-scratch2/claude/L/x /srv/opentallas-scratch2/claude/L/y"
     assert G.refuse(t, ptext="") is None
+
+
+def test_recent_write_and_sealed_markers(monkeypatch, tmp_path):
+    _env(monkeypatch, recent=15)
+    d = _dir(tmp_path)
+    (d / "log").write_text("x")
+    assert "written in the last" in G.refuse(str(d), ptext="")           # fresh file: a job we mis-see
+    _old(d)
+    assert G.refuse(str(d), ptext="") is None                            # idle after 15 min
+    (tmp_path / "a" / "b" / "kit-wave" / "s81").joinpath(".fork.json").write_text("{}")
+    _old(tmp_path / "a")
+    assert "sealed" in (G.refuse(str(d), ptext="") or "")                # marker on an ancestor below the lane dir
+    assert "tree_mat/source_" in G.sealed_refusal("/srv/opentallas-scratch2/claude/L/tree_mat/source_x/f")
