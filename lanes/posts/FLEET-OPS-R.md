@@ -2439,3 +2439,4 @@
 - 2026-12-06 07:47 PST NEEDS-ACTION [OT-TOOLS-SYNC -> RTX-PULL] rt/current replay FAILED on main 841c342bdc5b, current stays b868597eeb0a (attempt 1/3): tools/autopilot/test_publish_gate.py::test_inline_static_reads_bound_param_checker_from_candidate, tools/autopilot/test_publish_gate.py::Gate::test_good_tree_passes_and_applies
 - 2026-12-06 07:49 PST STATE [OT-TOOLS-SYNC] replay ok after 15 failures: main e87ba3c4742a passes (earlier failing: e40c7c4735bf, f7a8b9d7893b, a1e27413f398, 31d214712c99, 1b02bd47f72b, 508e688b7205, 841c342bdc5b)
 - 2026-12-06 07:54 PST STATE tools sync recovered after 30 min (rt/current e87ba3c4742a)
+- 2026-12-06 08:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc13: the automatic cleanup timer has not completed a pass for ever (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on epyc13
