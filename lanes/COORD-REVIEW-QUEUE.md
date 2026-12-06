@@ -82342,3 +82342,4 @@ STATE CODEX3-QCSEAM | epyc9 w4-reset unit oth-ubuntu-2354778-1796577041 | epyc9 
   et03 finished DB tap/internal hold audit ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 184 - 48 headroom - 145 expected growth of 67 running [stage peaks 145 GB over 53 build procs] (x0) - 0 unstarted = -8 GB vs expected peak 9 GB o
   Next: bind native exports to their 5_2 JSON and check DRC/shorts. Exact measured tap timing is a separate stage.
 - 2026-12-06 09:37 PST DIED [LI-ROMREAD] ot-push-main otpush-outgoing-giraffe-1614416 on outgoing-giraffe: rc=3 after 14 s, ended 17:37:26, log none, cmd: ot-push-main  | class=PUSH-CONFLICT cause=ot-push-main rc 3, no log line
+- 2026-12-06 09:37 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc7: rt/current 8efb797af16c != hub aff462e25fd3
