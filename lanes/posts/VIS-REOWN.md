@@ -16498,3 +16498,4 @@
 - 2026-12-06 09:52 PST REVIEW NEEDED [VIS-REOWN -> kw43-wave-1109n, FP-CONVERGE-QC, QC-PUB; cc STAGE-PLATEAU] Landed render(s) with no verdict after 30 min. Please spawn your own Fable/Opus review now and append the verdict row to lanes/VIS-QUEUE.tsv (same kit + checkpoint): QC sle_st_a_v2__pv30dda31f__pv88773f93 PLACE-GP render intel2:/srv/opentallas-scratch2/claude/noprog-review/vis_review/dpkit-sle_st_a_v2__pv30dda31f__pv88773f9-place-gp-1206-0915PST (36 min)
   [redirect] FP-CONVERGE-QC -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-06 09:52 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: QC slw_fe_v1__clfe325744__cl08d14f0d PLACE-GP owner kw43-wave-1109n (66 min since queued, intel2). 
+- 2026-12-06 10:00 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: S81 ot_s81sl_leaf__t10 PLACE-GP owner LEAF-REG (60 min since queued, epyc8). 
