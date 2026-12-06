@@ -1,0 +1,86 @@
+{
+  "source": "/srv/opentallas-scratch2/claude/K2/s_kv3_pv_v2/work/gen/kv3_pv_v2/run/reports/asap7/dp_kv3_pv_v2/base/congestion.rpt",
+  "sum_2d_marker_excess": 11284,
+  "direction": {
+    "Horizontal": 7116,
+    "Vertical": 4168
+  },
+  "capacity": {
+    "positive": 6829,
+    "zero": 4455
+  },
+  "macros": {
+    "outside": 5495,
+    "u_bound.u_pvg0_p3": 2036,
+    "u_bound.u_pvg0_p1": 1997,
+    "u_bound.u_pvg2_p0": 704,
+    "u_bound.u_pvg2_p2": 48,
+    "u_bound.u_pdram_0.g_b\\[0\\].u_m": 791,
+    "u_bound.u_pv_u_g2_j": 26,
+    "u_bound.u_pvg2_p3": 3,
+    "u_bound.u_pdram_3.g_b\\[0\\].u_m": 4,
+    "u_bound.u_pv_u_g0_j": 180
+  },
+  "top_50um_bins": [
+    [
+      "1000,1500",
+      1714
+    ],
+    [
+      "1000,200",
+      1555
+    ],
+    [
+      "400,650",
+      1384
+    ],
+    [
+      "150,800",
+      858
+    ],
+    [
+      "0,400",
+      791
+    ],
+    [
+      "200,800",
+      423
+    ],
+    [
+      "450,650",
+      399
+    ],
+    [
+      "0,450",
+      381
+    ],
+    [
+      "350,450",
+      324
+    ],
+    [
+      "950,1500",
+      322
+    ],
+    [
+      "700,800",
+      280
+    ],
+    [
+      "0,350",
+      240
+    ],
+    [
+      "450,600",
+      190
+    ],
+    [
+      "150,750",
+      187
+    ],
+    [
+      "750,800",
+      185
+    ]
+  ]
+}
