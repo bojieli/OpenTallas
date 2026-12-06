@@ -65,6 +65,8 @@ TCL
 # config.mk uses an override for the timing-aware PRE_GLOBAL_ROUTE_TCL.
 sed -i 's|^override export PRE_GLOBAL_ROUTE_TCL = /work/grt_pre_nonport.tcl$|override export PRE_GLOBAL_ROUTE_TCL = /work/grt_stage1_pre.tcl|' "$kit/config.mk"
 grep -qx 'override export PRE_GLOBAL_ROUTE_TCL = /work/grt_stage1_pre.tcl' "$kit/config.mk"
+# Native flow.sh's EXIT trap waits for this GUI even after a successful GRT/DRT write.
+printf '\nexport OT_LAYOUT_RENDER = 0\n' >> "$kit/config.mk"
 cp -p "$kit/grt_resid_gate.tcl" "$out/provenance/grt_resid_gate.tcl.before-stage1-advisory"
 sed -i 's|error "GRT-0116 global route finished with congestion above the residual allowance"|puts "SVCRT_STAGE1_ADVISORY: GRT overflow report exceeded the residual allowance; attempting native detailed routing"|' "$kit/grt_resid_gate.tcl"
 grep -q 'SVCRT_STAGE1_ADVISORY' "$kit/grt_resid_gate.tcl"
