@@ -1,0 +1,4281 @@
+{
+ "schema": "opentallas.kit_preflight.v2",
+ "kit": "/srv/opentallas-scratch2/claude/CODEX2-QCSUC/spread/clear/gen/coll_core",
+ "contract": [
+  "corner_modes",
+  "ff_binding",
+  "clock_pin_geometry",
+  "rc_calibration",
+  "duplicate_modules",
+  "keep_hook",
+  "pins_canonical",
+  "mesh_vias",
+  "macro_channels",
+  "clock_entry_clear",
+  "island_macro_clear",
+  "macro_pin_grid",
+  "reserved_macro_pin_access",
+  "macro_instances"
+ ],
+ "contract_binding": false,
+ "contract_advisory": {
+  "corner_modes": {
+   "verdict": "PASS",
+   "errors": [],
+   "n_errors": 0,
+   "info": {
+    "applies": true,
+    "corners": [],
+    "per_mode": false,
+    "hooks": [
+     "abut_nets.tcl",
+     "cell_census.tcl",
+     "clock_taps.tcl",
+     "constraint.sdc",
+     "core_final_repair.tcl",
+     "core_input_anchor.tcl",
+     "core_input_chain.tcl",
+     "core_input_q_reseat.tcl",
+     "core_out_land.tcl",
+     "cts_post.tcl",
+     "cts_post_report.tcl",
+     "cts_repair_protect.tcl",
+     "cts_tap_centroid.tcl",
+     "face_flops.tcl",
+     "face_flops_release.tcl",
+     "face_keep.tcl",
+     "face_keep_release.tcl",
+     "fp_recovery_off.tcl",
+     "ft_bit_sites.tcl",
+     "ft_hop_maxwire.tcl",
+     "ft_polarity_local.tcl",
+     "fwdclk_balance.tcl",
+     "gp_noconverge_gate.tcl",
+     "grt_clock_first.tcl",
+     "grt_layers.tcl",
+     "grt_maxwire.tcl",
+     "grt_nonport_hold.tcl",
+     "grt_post.tcl",
+     "grt_pre.tcl",
+     "grt_pre_nonport.tcl",
+     "hold_cap.tcl",
+     "hold_guard_grt.tcl",
+     "hold_pad_hb4.tcl",
+     "hold_repair_pre.tcl",
+     "hold_same_leaf.tcl",
+     "hold_sdc_guard.tcl",
+     "istations.tcl",
+     "landing_export_check.tcl",
+     "landing_exports.tcl",
+     "landing_placement.tcl",
+     "latch_restore.tcl",
+     "latch_restore_post_floorplan.tcl",
+     "latch_restore_post_resize.tcl",
+     "leaf_affinity.tcl",
+     "macro_cross_check.tcl",
+     "macro_halo_carve.tcl",
+     "macro_place.tcl",
+     "multivt_platform.tcl",
+     "native_cell_cap.tcl",
+     "obs_gcell_cap.tcl",
+     "ot_keep_regs.tcl",
+     "ot_pin_regs.tcl",
+     "ot_rst_copies.tcl",
+     "pad_chain_site.tcl",
+     "pdn.tcl",
+     "pg_cell_keepout.tcl",
+     "pg_connect.tcl",
+     "pg_pair_cap.tcl",
+     "pg_pin_check.tcl",
+     "pg_pin_check_hook.tcl",
+     "pg_rail_check.tcl",
+     "pg_rail_check_hook.tcl",
+     "pg_track_truth.tcl",
+     "place_wire_ratio.tcl",
+     "post_dpl_stnreach_chain.tcl",
+     "post_pdn.tcl",
+     "pre_cts.tcl",
+     "pre_floorplan_type.tcl",
+     "prects_estimate.tcl",
+     "rc_wire_cal.tcl",
+     "rck_balance.tcl",
+     "relay_mid.tcl",
+     "repair_bound.tcl",
+     "reset_chain_hold.tcl",
+     "reset_taps.tcl",
+     "reset_tree.tcl",
+     "rst_removal.tcl",
+     "rst_tree.tcl",
+     "setRC_rcx.tcl",
+     "sstn_m5_block.tcl",
+     "stage_balance.tcl",
+     "stn_reach.tcl",
+     "stn_reach_dpl.tcl",
+     "subtree_balance.tcl",
+     "tail_copy_anchor.tcl",
+     "tap_assign_apply.tcl",
+     "tap_balance.tcl",
+     "tap_balance_grt.tcl",
+     "tap_chain_affinity.tcl",
+     "tap_insertion.tcl",
+     "tap_landing_seam.tcl",
+     "tap_pair_affinity.tcl",
+     "tap_pair_plan.tcl",
+     "tap_relay_cohort.tcl",
+     "tap_reset_affinity.tcl",
+     "tap_reset_split.tcl",
+     "vclk_corner.tcl"
+    ]
+   }
+  },
+  "ff_binding": {
+   "verdict": "PASS",
+   "errors": [],
+   "n_errors": 0,
+   "info": {
+    "applies": true,
+    "values": {
+     "OT_VCLK_TT": 250.0,
+     "OT_VCLK_FF": 202.5,
+     "sdc_lint_insertion_ps": 250.0,
+     "sdc_lint_insertion_ff_ps": 202.5,
+     "clock_binding_tt": 250.0,
+     "clock_binding_ff": 202.5
+    }
+   }
+  },
+  "clock_pin_geometry": {
+   "verdict": "PASS",
+   "errors": [],
+   "n_errors": 0,
+   "info": {
+    "applies": true,
+    "kind": "partition",
+    "clock_ports": [
+     "clk",
+     "clk_c0",
+     "clk_c1",
+     "clk_c2",
+     "clk_c3",
+     "clk_c4",
+     "clk_c5",
+     "clk_c6",
+     "clk_c7",
+     "clk_t1",
+     "clk_t10",
+     "clk_t100",
+     "clk_t101",
+     "clk_t102",
+     "clk_t103",
+     "clk_t104",
+     "clk_t105",
+     "clk_t106",
+     "clk_t107",
+     "clk_t108",
+     "clk_t109",
+     "clk_t11",
+     "clk_t110",
+     "clk_t111",
+     "clk_t112",
+     "clk_t113",
+     "clk_t114",
+     "clk_t115",
+     "clk_t116",
+     "clk_t117",
+     "clk_t118",
+     "clk_t119",
+     "clk_t12",
+     "clk_t120",
+     "clk_t121",
+     "clk_t122",
+     "clk_t123",
+     "clk_t124",
+     "clk_t125",
+     "clk_t126",
+     "clk_t127",
+     "clk_t128",
+     "clk_t129",
+     "clk_t13",
+     "clk_t130",
+     "clk_t131",
+     "clk_t132",
+     "clk_t133",
+     "clk_t134",
+     "clk_t135",
+     "clk_t136",
+     "clk_t137",
+     "clk_t138",
+     "clk_t139",
+     "clk_t14",
+     "clk_t140",
+     "clk_t141",
+     "clk_t142",
+     "clk_t143",
+     "clk_t144",
+     "clk_t145",
+     "clk_t146",
+     "clk_t147",
+     "clk_t148",
+     "clk_t149",
+     "clk_t15",
+     "clk_t150",
+     "clk_t151",
+     "clk_t152",
+     "clk_t153",
+     "clk_t154",
+     "clk_t155",
+     "clk_t156",
+     "clk_t157",
+     "clk_t158",
+     "clk_t159",
+     "clk_t16",
+     "clk_t160",
+     "clk_t161",
+     "clk_t162",
+     "clk_t163",
+     "clk_t164",
+     "clk_t165",
+     "clk_t166",
+     "clk_t167",
+     "clk_t168",
+     "clk_t169",
+     "clk_t17",
+     "clk_t170",
+     "clk_t171",
+     "clk_t172",
+     "clk_t173",
+     "clk_t174",
+     "clk_t175",
+     "clk_t176",
+     "clk_t177",
+     "clk_t178",
+     "clk_t179",
+     "clk_t18",
+     "clk_t180",
+     "clk_t181",
+     "clk_t182",
+     "clk_t183",
+     "clk_t184",
+     "clk_t185",
+     "clk_t186",
+     "clk_t187",
+     "clk_t188",
+     "clk_t189",
+     "clk_t19",
+     "clk_t190",
+     "clk_t191",
+     "clk_t192",
+     "clk_t193",
+     "clk_t194",
+     "clk_t195",
+     "clk_t196",
+     "clk_t197",
+     "clk_t198",
+     "clk_t199",
+     "clk_t2",
+     "clk_t20",
+     "clk_t200",
+     "clk_t201",
+     "clk_t202",
+     "clk_t203",
+     "clk_t204",
+     "clk_t205",
+     "clk_t206",
+     "clk_t207",
+     "clk_t208",
+     "clk_t209",
+     "clk_t21",
+     "clk_t210",
+     "clk_t211",
+     "clk_t212",
+     "clk_t213",
+     "clk_t214",
+     "clk_t215",
+     "clk_t216",
+     "clk_t217",
+     "clk_t218",
+     "clk_t219",
+     "clk_t22",
+     "clk_t220",
+     "clk_t221",
+     "clk_t222",
+     "clk_t223",
+     "clk_t224",
+     "clk_t225",
+     "clk_t226",
+     "clk_t227",
+     "clk_t228",
+     "clk_t229",
+     "clk_t23",
+     "clk_t230",
+     "clk_t231",
+     "clk_t232",
+     "clk_t233",
+     "clk_t234",
+     "clk_t235",
+     "clk_t236",
+     "clk_t237",
+     "clk_t238",
+     "clk_t239",
+     "clk_t24",
+     "clk_t240",
+     "clk_t241",
+     "clk_t242",
+     "clk_t243",
+     "clk_t244",
+     "clk_t245",
+     "clk_t246",
+     "clk_t247",
+     "clk_t25",
+     "clk_t26",
+     "clk_t27",
+     "clk_t28",
+     "clk_t29",
+     "clk_t3",
+     "clk_t30",
+     "clk_t31",
+     "clk_t32",
+     "clk_t33",
+     "clk_t34",
+     "clk_t35",
+     "clk_t36",
+     "clk_t37",
+     "clk_t38",
+     "clk_t39",
+     "clk_t4",
+     "clk_t40",
+     "clk_t41",
+     "clk_t42",
+     "clk_t43",
+     "clk_t44",
+     "clk_t45",
+     "clk_t46",
+     "clk_t47",
+     "clk_t48",
+     "clk_t49",
+     "clk_t5",
+     "clk_t50",
+     "clk_t51",
+     "clk_t52",
+     "clk_t53",
+     "clk_t54",
+     "clk_t55",
+     "clk_t56",
+     "clk_t57",
+     "clk_t58",
+     "clk_t59",
+     "clk_t6",
+     "clk_t60",
+     "clk_t61",
+     "clk_t62",
+     "clk_t63",
+     "clk_t64",
+     "clk_t65",
+     "clk_t66",
+     "clk_t67",
+     "clk_t68",
+     "clk_t69",
+     "clk_t7",
+     "clk_t70",
+     "clk_t71",
+     "clk_t72",
+     "clk_t73",
+     "clk_t74",
+     "clk_t75",
+     "clk_t76",
+     "clk_t77",
+     "clk_t78",
+     "clk_t79",
+     "clk_t8",
+     "clk_t80",
+     "clk_t81",
+     "clk_t82",
+     "clk_t83",
+     "clk_t84",
+     "clk_t85",
+     "clk_t86",
+     "clk_t87",
+     "clk_t88",
+     "clk_t89",
+     "clk_t9",
+     "clk_t90",
+     "clk_t91",
+     "clk_t92",
+     "clk_t93",
+     "clk_t94",
+     "clk_t95",
+     "clk_t96",
+     "clk_t97",
+     "clk_t98",
+     "clk_t99",
+     "fclk_in_cland_dn_0",
+     "fclk_in_flt_n_i",
+     "fclk_in_flt_s_i",
+     "fclk_in_flt_u_i",
+     "fclk_in_fltv_n_i",
+     "fclk_in_fltv_s_i",
+     "fclk_in_io_collective__cmd_mode",
+     "fclk_in_io_collective__cmd_tag",
+     "fclk_in_io_collective__cmd_v",
+     "fclk_in_io_collective__cmd_words",
+     "fclk_in_io_collective__in_data",
+     "fclk_in_io_collective__in_last",
+     "fclk_in_io_collective__in_mode",
+     "fclk_in_io_collective__in_tag",
+     "fclk_in_io_collective__in_valid",
+     "fclk_in_rec_rx_s0_i",
+     "fclk_in_rec_rx_s1_i",
+     "fclk_in_rec_rx_s2_i",
+     "fclk_in_shr_p_rx_i",
+     "fclk_in_shr_r_rx_i"
+    ],
+    "placements": {
+     "clk": 1,
+     "clk_t1": 1,
+     "clk_t2": 1,
+     "clk_t3": 1,
+     "clk_t4": 1,
+     "clk_t5": 1,
+     "clk_t6": 1,
+     "clk_t7": 1,
+     "clk_t8": 1,
+     "clk_t9": 1,
+     "clk_t10": 1,
+     "clk_t11": 1,
+     "clk_t12": 1,
+     "clk_t13": 1,
+     "clk_t14": 1,
+     "clk_t15": 1,
+     "clk_t16": 1,
+     "clk_t17": 1,
+     "clk_t18": 1,
+     "clk_t19": 1,
+     "clk_t20": 1,
+     "clk_t21": 1,
+     "clk_t22": 1,
+     "clk_t23": 1,
+     "clk_t24": 1,
+     "clk_t25": 1,
+     "clk_t26": 1,
+     "clk_t27": 1,
+     "clk_t28": 1,
+     "clk_t29": 1,
+     "clk_t30": 1,
+     "clk_t31": 1,
+     "clk_t32": 1,
+     "clk_t33": 1,
+     "clk_t34": 1,
+     "clk_t35": 1,
+     "clk_t36": 1,
+     "clk_t37": 1,
+     "clk_t38": 1,
+     "clk_t39": 1,
+     "clk_t40": 1,
+     "clk_t41": 1,
+     "clk_t42": 1,
+     "clk_t43": 1,
+     "clk_t44": 1,
+     "clk_t45": 1,
+     "clk_t46": 1,
+     "clk_t47": 1,
+     "clk_t48": 1,
+     "clk_t49": 1,
+     "clk_t50": 1,
+     "clk_t51": 1,
+     "clk_t52": 1,
+     "clk_t53": 1,
+     "clk_t54": 1,
+     "clk_t55": 1,
+     "clk_t56": 1,
+     "clk_t57": 1,
+     "clk_t58": 1,
+     "clk_t59": 1,
+     "clk_t60": 1,
+     "clk_t61": 1,
+     "clk_t62": 1,
+     "clk_t63": 1,
+     "clk_t64": 1,
+     "clk_t65": 1,
+     "clk_t66": 1,
+     "clk_t67": 1,
+     "clk_t68": 1,
+     "clk_t69": 1,
+     "clk_t70": 1,
+     "clk_t71": 1,
+     "clk_t72": 1,
+     "clk_t73": 1,
+     "clk_t74": 1,
+     "clk_t75": 1,
+     "clk_t76": 1,
+     "clk_t77": 1,
+     "clk_t78": 1,
+     "clk_t79": 1,
+     "clk_t80": 1,
+     "clk_t81": 1,
+     "clk_t82": 1,
+     "clk_t83": 1,
+     "clk_t84": 1,
+     "clk_t85": 1,
+     "clk_t86": 1,
+     "clk_t87": 1,
+     "clk_t88": 1,
+     "clk_t89": 1,
+     "clk_t90": 1,
+     "clk_t91": 1,
+     "clk_t92": 1,
+     "clk_t93": 1,
+     "clk_t94": 1,
+     "clk_t95": 1,
+     "clk_t96": 1,
+     "clk_t97": 1,
+     "clk_t98": 1,
+     "clk_t99": 1,
+     "clk_t100": 1,
+     "clk_t101": 1,
+     "clk_t102": 1,
+     "clk_t103": 1,
+     "clk_t104": 1,
+     "clk_t105": 1,
+     "clk_t106": 1,
+     "clk_t107": 1,
+     "clk_t108": 1,
+     "clk_t109": 1,
+     "clk_t110": 1,
+     "clk_t111": 1,
+     "clk_t112": 1,
+     "clk_t113": 1,
+     "clk_t114": 1,
+     "clk_t115": 1,
+     "clk_t116": 1,
+     "clk_t117": 1,
+     "clk_t118": 1,
+     "clk_t119": 1,
+     "clk_t120": 1,
+     "clk_t121": 1,
+     "clk_t122": 1,
+     "clk_t123": 1,
+     "clk_t124": 1,
+     "clk_t125": 1,
+     "clk_t126": 1,
+     "clk_t127": 1,
+     "clk_t128": 1,
+     "clk_t129": 1,
+     "clk_t130": 1,
+     "clk_t131": 1,
+     "clk_t132": 1,
+     "clk_t133": 1,
+     "clk_t134": 1,
+     "clk_t135": 1,
+     "clk_t136": 1,
+     "clk_t137": 1,
+     "clk_t138": 1,
+     "clk_t139": 1,
+     "clk_t140": 1,
+     "clk_t141": 1,
+     "clk_t142": 1,
+     "clk_t143": 1,
+     "clk_t144": 1,
+     "clk_t145": 1,
+     "clk_t146": 1,
+     "clk_t147": 1,
+     "clk_t148": 1,
+     "clk_t149": 1,
+     "clk_t150": 1,
+     "clk_t151": 1,
+     "clk_t152": 1,
+     "clk_t153": 1,
+     "clk_t154": 1,
+     "clk_t155": 1,
+     "clk_t156": 1,
+     "clk_t157": 1,
+     "clk_t158": 1,
+     "clk_t159": 1,
+     "clk_t160": 1,
+     "clk_t161": 1,
+     "clk_t162": 1,
+     "clk_t163": 1,
+     "clk_t164": 1,
+     "clk_t165": 1,
+     "clk_t166": 1,
+     "clk_t167": 1,
+     "clk_t168": 1,
+     "clk_t169": 1,
+     "clk_t170": 1,
+     "clk_t171": 1,
+     "clk_t172": 1,
+     "clk_t173": 1,
+     "clk_t174": 1,
+     "clk_t175": 1,
+     "clk_t176": 1,
+     "clk_t177": 1,
+     "clk_t178": 1,
+     "clk_t179": 1,
+     "clk_t180": 1,
+     "clk_t181": 1,
+     "clk_t182": 1,
+     "clk_t183": 1,
+     "clk_t184": 1,
+     "clk_t185": 1,
+     "clk_t186": 1,
+     "clk_t187": 1,
+     "clk_t188": 1,
+     "clk_t189": 1,
+     "clk_t190": 1,
+     "clk_t191": 1,
+     "clk_t192": 1,
+     "clk_t193": 1,
+     "clk_t194": 1,
+     "clk_t195": 1,
+     "clk_t196": 1,
+     "clk_t197": 1,
+     "clk_t198": 1,
+     "clk_t199": 1,
+     "clk_t200": 1,
+     "clk_t201": 1,
+     "clk_t202": 1,
+     "clk_t203": 1,
+     "clk_t204": 1,
+     "clk_t205": 1,
+     "clk_t206": 1,
+     "clk_t207": 1,
+     "clk_t208": 1,
+     "clk_t209": 1,
+     "clk_t210": 1,
+     "clk_t211": 1,
+     "clk_t212": 1,
+     "clk_t213": 1,
+     "clk_t214": 1,
+     "clk_t215": 1,
+     "clk_t216": 1,
+     "clk_t217": 1,
+     "clk_t218": 1,
+     "clk_t219": 1,
+     "clk_t220": 1,
+     "clk_t221": 1,
+     "clk_t222": 1,
+     "clk_t223": 1,
+     "clk_t224": 1,
+     "clk_t225": 1,
+     "clk_t226": 1,
+     "clk_t227": 1,
+     "clk_t228": 1,
+     "clk_t229": 1,
+     "clk_t230": 1,
+     "clk_t231": 1,
+     "clk_t232": 1,
+     "clk_t233": 1,
+     "clk_t234": 1,
+     "clk_t235": 1,
+     "clk_t236": 1,
+     "clk_t237": 1,
+     "clk_t238": 1,
+     "clk_t239": 1,
+     "clk_t240": 1,
+     "clk_t241": 1,
+     "clk_t242": 1,
+     "clk_t243": 1,
+     "clk_t244": 1,
+     "clk_t245": 1,
+     "clk_t246": 1,
+     "clk_t247": 1,
+     "clk_c0": 1,
+     "clk_c1": 1,
+     "clk_c2": 1,
+     "clk_c3": 1,
+     "clk_c4": 1,
+     "clk_c5": 1,
+     "clk_c6": 1,
+     "clk_c7": 1,
+     "fclk_in_flt_n_i": 1,
+     "fclk_in_flt_s_i": 1,
+     "fclk_in_flt_u_i": 1,
+     "fclk_in_fltv_n_i": 1,
+     "fclk_in_fltv_s_i": 1,
+     "fclk_in_io_collective__cmd_mode": 1,
+     "fclk_in_io_collective__cmd_tag": 1,
+     "fclk_in_io_collective__cmd_v": 1,
+     "fclk_in_io_collective__cmd_words": 1,
+     "fclk_in_io_collective__in_data": 1,
+     "fclk_in_io_collective__in_last": 1,
+     "fclk_in_io_collective__in_mode": 1,
+     "fclk_in_io_collective__in_tag": 1,
+     "fclk_in_io_collective__in_valid": 1,
+     "fclk_in_rec_rx_s0_i": 1,
+     "fclk_in_rec_rx_s1_i": 1,
+     "fclk_in_rec_rx_s2_i": 1,
+     "fclk_in_shr_p_rx_i": 1,
+     "fclk_in_shr_r_rx_i": 1,
+     "fclk_in_cland_dn_0": 1
+    },
+    "entries": [
+     [
+      "io.tcl",
+      "clk",
+      448.224,
+      793.824
+     ],
+     [
+      "io.tcl",
+      "clk_t1",
+      286.176,
+      17.312
+     ],
+     [
+      "io.tcl",
+      "clk_t2",
+      318.624,
+      17.312
+     ],
+     [
+      "io.tcl",
+      "clk_t3",
+      361.824,
+      17.312
+     ],
+     [
+      "io.tcl",
+      "clk_t4",
+      415.776,
+      17.312
+     ],
+     [
+      "io.tcl",
+      "clk_t5",
+      167.392,
+      26.976
+     ],
+     [
+      "io.tcl",
+      "clk_t6",
+      199.776,
+      26.976
+     ],
+     [
+      "io.tcl",
+      "clk_t7",
+      232.224,
+      26.976
+     ],
+     [
+      "io.tcl",
+      "clk_t8",
+      469.792,
+      26.976
+     ],
+     [
+      "io.tcl",
+      "clk_t9",
+      48.608,
+      37.792
+     ],
+     [
+      "io.tcl",
+      "clk_t10",
+      80.992,
+      37.792
+     ],
+     [
+      "io.tcl",
+      "clk_t11",
+      135.008,
+      37.792
+     ],
+     [
+      "io.tcl",
+      "clk_t12",
+      145.824,
+      37.792
+     ],
+     [
+      "io.tcl",
+      "clk_t13",
+      199.776,
+      37.792
+     ],
+     [
+      "io.tcl",
+      "clk_t14",
+      253.792,
+      37.792
+     ],
+     [
+      "io.tcl",
+      "clk_t15",
+      70.176,
+      48.608
+     ],
+     [
+      "io.tcl",
+      "clk_t16",
+      242.976,
+      48.608
+     ],
+     [
+      "io.tcl",
+      "clk_t17",
+      286.176,
+      48.608
+     ],
+     [
+      "io.tcl",
+      "clk_t18",
+      318.624,
+      48.608
+     ],
+     [
+      "io.tcl",
+      "clk_t19",
+      351.008,
+      48.608
+     ],
+     [
+      "io.tcl",
+      "clk_t20",
+      264.608,
+      59.424
+     ],
+     [
+      "io.tcl",
+      "clk_t21",
+      329.376,
+      59.424
+     ],
+     [
+      "io.tcl",
+      "clk_t22",
+      70.176,
+      70.176
+     ],
+     [
+      "io.tcl",
+      "clk_t23",
+      232.224,
+      70.176
+     ],
+     [
+      "io.tcl",
+      "clk_t24",
+      253.792,
+      77.728
+     ],
+     [
+      "io.tcl",
+      "clk_t25",
+      48.608,
+      80.992
+     ],
+     [
+      "io.tcl",
+      "clk_t26",
+      80.992,
+      91.808
+     ],
+     [
+      "io.tcl",
+      "clk_t27",
+      290.976,
+      91.808
+     ],
+     [
+      "io.tcl",
+      "clk_t28",
+      59.424,
+      102.624
+     ],
+     [
+      "io.tcl",
+      "clk_t29",
+      296.992,
+      102.624
+     ],
+     [
+      "io.tcl",
+      "clk_t30",
+      94.56,
+      145.824
+     ],
+     [
+      "io.tcl",
+      "clk_t31",
+      17.76,
+      167.392
+     ],
+     [
+      "io.tcl",
+      "clk_t32",
+      113.376,
+      189.024
+     ],
+     [
+      "io.tcl",
+      "clk_t33",
+      189.024,
+      189.024
+     ],
+     [
+      "io.tcl",
+      "clk_t34",
+      284.64,
+      189.024
+     ],
+     [
+      "io.tcl",
+      "clk_t35",
+      48.608,
+      199.776
+     ],
+     [
+      "io.tcl",
+      "clk_t36",
+      253.792,
+      210.592
+     ],
+     [
+      "io.tcl",
+      "clk_t37",
+      48.608,
+      221.408
+     ],
+     [
+      "io.tcl",
+      "clk_t38",
+      17.76,
+      242.976
+     ],
+     [
+      "io.tcl",
+      "clk_t39",
+      26.976,
+      275.424
+     ],
+     [
+      "io.tcl",
+      "clk_t40",
+      59.424,
+      296.992
+     ],
+     [
+      "io.tcl",
+      "clk_t41",
+      189.024,
+      296.992
+     ],
+     [
+      "io.tcl",
+      "clk_t42",
+      26.976,
+      307.808
+     ],
+     [
+      "io.tcl",
+      "clk_t43",
+      253.792,
+      307.808
+     ],
+     [
+      "io.tcl",
+      "clk_t44",
+      26.976,
+      329.376
+     ],
+     [
+      "io.tcl",
+      "clk_t45",
+      37.792,
+      329.376
+     ],
+     [
+      "io.tcl",
+      "clk_t46",
+      26.976,
+      351.008
+     ],
+     [
+      "io.tcl",
+      "clk_t47",
+      37.792,
+      361.824
+     ],
+     [
+      "io.tcl",
+      "clk_t48",
+      456.416,
+      361.824
+     ],
+     [
+      "io.tcl",
+      "clk_t49",
+      17.76,
+      372.576
+     ],
+     [
+      "io.tcl",
+      "clk_t50",
+      37.792,
+      383.392
+     ],
+     [
+      "io.tcl",
+      "clk_t51",
+      113.376,
+      405.024
+     ],
+     [
+      "io.tcl",
+      "clk_t52",
+      210.592,
+      414.688
+     ],
+     [
+      "io.tcl",
+      "clk_t53",
+      307.808,
+      415.776
+     ],
+     [
+      "io.tcl",
+      "clk_t54",
+      17.76,
+      426.592
+     ],
+     [
+      "io.tcl",
+      "clk_t55",
+      275.424,
+      437.408
+     ],
+     [
+      "io.tcl",
+      "clk_t56",
+      51.36,
+      448.224
+     ],
+     [
+      "io.tcl",
+      "clk_t57",
+      17.76,
+      469.792
+     ],
+     [
+      "io.tcl",
+      "clk_t58",
+      48.608,
+      480.608
+     ],
+     [
+      "io.tcl",
+      "clk_t59",
+      37.792,
+      523.808
+     ],
+     [
+      "io.tcl",
+      "clk_t60",
+      59.424,
+      523.808
+     ],
+     [
+      "io.tcl",
+      "clk_t61",
+      113.376,
+      523.808
+     ],
+     [
+      "io.tcl",
+      "clk_t62",
+      221.408,
+      523.808
+     ],
+     [
+      "io.tcl",
+      "clk_t63",
+      253.792,
+      534.624
+     ],
+     [
+      "io.tcl",
+      "clk_t64",
+      469.792,
+      534.624
+     ],
+     [
+      "io.tcl",
+      "clk_t65",
+      48.608,
+      545.376
+     ],
+     [
+      "io.tcl",
+      "clk_t66",
+      264.608,
+      556.192
+     ],
+     [
+      "io.tcl",
+      "clk_t67",
+      473.696,
+      610.208
+     ],
+     [
+      "io.tcl",
+      "clk_t68",
+      51.36,
+      631.776
+     ],
+     [
+      "io.tcl",
+      "clk_t69",
+      253.792,
+      631.776
+     ],
+     [
+      "io.tcl",
+      "clk_t70",
+      458.976,
+      674.976
+     ],
+     [
+      "io.tcl",
+      "clk_t71",
+      135.008,
+      728.992
+     ],
+     [
+      "io.tcl",
+      "clk_t72",
+      286.176,
+      728.992
+     ],
+     [
+      "io.tcl",
+      "clk_t73",
+      70.176,
+      739.808
+     ],
+     [
+      "io.tcl",
+      "clk_t74",
+      189.024,
+      739.808
+     ],
+     [
+      "io.tcl",
+      "clk_t75",
+      232.224,
+      750.624
+     ],
+     [
+      "io.tcl",
+      "clk_t76",
+      458.976,
+      750.624
+     ],
+     [
+      "io.tcl",
+      "clk_t77",
+      102.624,
+      761.376
+     ],
+     [
+      "io.tcl",
+      "clk_t78",
+      296.992,
+      761.376
+     ],
+     [
+      "io.tcl",
+      "clk_t79",
+      145.824,
+      804.576
+     ],
+     [
+      "io.tcl",
+      "clk_t80",
+      48.608,
+      815.392
+     ],
+     [
+      "io.tcl",
+      "clk_t81",
+      242.976,
+      826.208
+     ],
+     [
+      "io.tcl",
+      "clk_t82",
+      286.176,
+      826.208
+     ],
+     [
+      "io.tcl",
+      "clk_t83",
+      361.824,
+      858.592
+     ],
+     [
+      "io.tcl",
+      "clk_t84",
+      437.408,
+      858.592
+     ],
+     [
+      "io.tcl",
+      "clk_t85",
+      156.576,
+      868.32
+     ],
+     [
+      "io.tcl",
+      "clk_t86",
+      232.8,
+      880.224
+     ],
+     [
+      "io.tcl",
+      "clk_t87",
+      34.08,
+      890.976
+     ],
+     [
+      "io.tcl",
+      "clk_t88",
+      232.224,
+      901.792
+     ],
+     [
+      "io.tcl",
+      "clk_t89",
+      437.408,
+      923.424
+     ],
+     [
+      "io.tcl",
+      "clk_t90",
+      437.408,
+      966.624
+     ],
+     [
+      "io.tcl",
+      "clk_t91",
+      296.992,
+      980.64
+     ],
+     [
+      "io.tcl",
+      "clk_t92",
+      232.224,
+      988.192
+     ],
+     [
+      "io.tcl",
+      "clk_t93",
+      428.384,
+      999.008
+     ],
+     [
+      "io.tcl",
+      "clk_t94",
+      34.08,
+      1009.824
+     ],
+     [
+      "io.tcl",
+      "clk_t95",
+      229.664,
+      1009.824
+     ],
+     [
+      "io.tcl",
+      "clk_t96",
+      232.224,
+      1031.392
+     ],
+     [
+      "io.tcl",
+      "clk_t97",
+      437.408,
+      1031.392
+     ],
+     [
+      "io.tcl",
+      "clk_t98",
+      26.976,
+      1063.776
+     ],
+     [
+      "io.tcl",
+      "clk_t99",
+      232.224,
+      1085.408
+     ],
+     [
+      "io.tcl",
+      "clk_t100",
+      713.312,
+      1085.408
+     ],
+     [
+      "io.tcl",
+      "clk_t101",
+      405.024,
+      1097.248
+     ],
+     [
+      "io.tcl",
+      "clk_t102",
+      569.76,
+      1279.776
+     ],
+     [
+      "io.tcl",
+      "clk_t103",
+      216.48,
+      1301.408
+     ],
+     [
+      "io.tcl",
+      "clk_t104",
+      394.208,
+      1326.304
+     ],
+     [
+      "io.tcl",
+      "clk_t105",
+      216.48,
+      1333.792
+     ],
+     [
+      "io.tcl",
+      "clk_t106",
+      275.424,
+      1344.608
+     ],
+     [
+      "io.tcl",
+      "clk_t107",
+      221.408,
+      1387.808
+     ],
+     [
+      "io.tcl",
+      "clk_t108",
+      275.424,
+      1420.192
+     ],
+     [
+      "io.tcl",
+      "clk_t109",
+      383.392,
+      1420.192
+     ],
+     [
+      "io.tcl",
+      "clk_t110",
+      296.992,
+      1431.008
+     ],
+     [
+      "io.tcl",
+      "clk_t111",
+      340.192,
+      1431.008
+     ],
+     [
+      "io.tcl",
+      "clk_t112",
+      221.408,
+      1441.824
+     ],
+     [
+      "io.tcl",
+      "clk_t113",
+      318.624,
+      1441.824
+     ],
+     [
+      "io.tcl",
+      "clk_t114",
+      361.824,
+      1441.824
+     ],
+     [
+      "io.tcl",
+      "clk_t115",
+      383.392,
+      1441.824
+     ],
+     [
+      "io.tcl",
+      "clk_t116",
+      275.424,
+      1463.392
+     ],
+     [
+      "io.tcl",
+      "clk_t117",
+      232.224,
+      1506.592
+     ],
+     [
+      "io.tcl",
+      "clk_t118",
+      26.976,
+      1549.792
+     ],
+     [
+      "io.tcl",
+      "clk_t119",
+      80.992,
+      1549.792
+     ],
+     [
+      "io.tcl",
+      "clk_t120",
+      59.424,
+      1560.608
+     ],
+     [
+      "io.tcl",
+      "clk_t121",
+      113.376,
+      1560.608
+     ],
+     [
+      "io.tcl",
+      "clk_t122",
+      135.008,
+      1560.608
+     ],
+     [
+      "io.tcl",
+      "clk_t123",
+      275.424,
+      1560.608
+     ],
+     [
+      "io.tcl",
+      "clk_t124",
+      26.976,
+      1571.424
+     ],
+     [
+      "io.tcl",
+      "clk_t125",
+      91.808,
+      1571.424
+     ],
+     [
+      "io.tcl",
+      "clk_t126",
+      232.224,
+      1571.424
+     ],
+     [
+      "io.tcl",
+      "clk_t127",
+      189.024,
+      1572.512
+     ],
+     [
+      "io.tcl",
+      "clk_t128",
+      448.224,
+      1572.512
+     ],
+     [
+      "io.tcl",
+      "clk_t129",
+      242.976,
+      513.056
+     ],
+     [
+      "io.tcl",
+      "clk_t130",
+      394.72,
+      1578.464
+     ],
+     [
+      "io.tcl",
+      "clk_t131",
+      262.048,
+      618.464
+     ],
+     [
+      "io.tcl",
+      "clk_t132",
+      322.4,
+      1097.248
+     ],
+     [
+      "io.tcl",
+      "clk_t133",
+      42.72,
+      631.136
+     ],
+     [
+      "io.tcl",
+      "clk_t134",
+      47.008,
+      46.432
+     ],
+     [
+      "io.tcl",
+      "clk_t135",
+      463.776,
+      478.56
+     ],
+     [
+      "io.tcl",
+      "clk_t136",
+      250.08,
+      642.976
+     ],
+     [
+      "io.tcl",
+      "clk_t137",
+      563.04,
+      179.808
+     ],
+     [
+      "io.tcl",
+      "clk_t138",
+      57.248,
+      78.432
+     ],
+     [
+      "io.tcl",
+      "clk_t139",
+      236.32,
+      1113.056
+     ],
+     [
+      "io.tcl",
+      "clk_t140",
+      251.104,
+      1131.68
+     ],
+     [
+      "io.tcl",
+      "clk_t141",
+      285.92,
+      1550.496
+     ],
+     [
+      "io.tcl",
+      "clk_t142",
+      39.584,
+      681.056
+     ],
+     [
+      "io.tcl",
+      "clk_t143",
+      300.0,
+      1326.304
+     ],
+     [
+      "io.tcl",
+      "clk_t144",
+      31.328,
+      126.496
+     ],
+     [
+      "io.tcl",
+      "clk_t145",
+      47.008,
+      93.856
+     ],
+     [
+      "io.tcl",
+      "clk_t146",
+      53.216,
+      60.064
+     ],
+     [
+      "io.tcl",
+      "clk_t147",
+      473.696,
+      556.576
+     ],
+     [
+      "io.tcl",
+      "clk_t148",
+      245.344,
+      694.56
+     ],
+     [
+      "io.tcl",
+      "clk_t149",
+      259.68,
+      594.528
+     ],
+     [
+      "io.tcl",
+      "clk_t150",
+      29.728,
+      576.032
+     ],
+     [
+      "io.tcl",
+      "clk_t151",
+      517.92,
+      1072.992
+     ],
+     [
+      "io.tcl",
+      "clk_t152",
+      249.632,
+      1244.32
+     ],
+     [
+      "io.tcl",
+      "clk_t153",
+      250.016,
+      1182.048
+     ],
+     [
+      "io.tcl",
+      "clk_t154",
+      252.32,
+      198.56
+     ],
+     [
+      "io.tcl",
+      "clk_t155",
+      168.992,
+      980.64
+     ],
+     [
+      "io.tcl",
+      "clk_t156",
+      429.536,
+      440.608
+     ],
+     [
+      "io.tcl",
+      "clk_t157",
+      20.512,
+      111.136
+     ],
+     [
+      "io.tcl",
+      "clk_t158",
+      379.68,
+      725.856
+     ],
+     [
+      "io.tcl",
+      "clk_t159",
+      383.072,
+      773.984
+     ],
+     [
+      "io.tcl",
+      "clk_t160",
+      535.072,
+      129.76
+     ],
+     [
+      "io.tcl",
+      "clk_t161",
+      497.312,
+      1133.344
+     ],
+     [
+      "io.tcl",
+      "clk_t162",
+      42.528,
+      1558.048
+     ],
+     [
+      "io.tcl",
+      "clk_t163",
+      25.44,
+      290.144
+     ],
+     [
+      "io.tcl",
+      "clk_t164",
+      240.992,
+      752.736
+     ],
+     [
+      "io.tcl",
+      "clk_t165",
+      463.776,
+      487.264
+     ],
+     [
+      "io.tcl",
+      "clk_t166",
+      277.344,
+      1473.504
+     ],
+     [
+      "io.tcl",
+      "clk_t167",
+      277.536,
+      824.16
+     ],
+     [
+      "io.tcl",
+      "clk_t168",
+      277.216,
+      178.784
+     ],
+     [
+      "io.tcl",
+      "clk_t169",
+      478.944,
+      1376.416
+     ],
+     [
+      "io.tcl",
+      "clk_t170",
+      310.56,
+      1427.232
+     ],
+     [
+      "io.tcl",
+      "clk_t171",
+      768.48,
+      1559.584
+     ],
+     [
+      "io.tcl",
+      "clk_t172",
+      519.968,
+      1000.608
+     ],
+     [
+      "io.tcl",
+      "clk_t173",
+      164.704,
+      185.056
+     ],
+     [
+      "io.tcl",
+      "clk_t174",
+      242.592,
+      524.192
+     ],
+     [
+      "io.tcl",
+      "clk_t175",
+      340.32,
+      1439.648
+     ],
+     [
+      "io.tcl",
+      "clk_t176",
+      247.84,
+      971.616
+     ],
+     [
+      "io.tcl",
+      "clk_t177",
+      250.016,
+      980.256
+     ],
+     [
+      "io.tcl",
+      "clk_t178",
+      353.056,
+      728.416
+     ],
+     [
+      "io.tcl",
+      "clk_t179",
+      456.416,
+      698.656
+     ],
+     [
+      "io.tcl",
+      "clk_t180",
+      16.8,
+      1542.304
+     ],
+     [
+      "io.tcl",
+      "clk_t181",
+      221.92,
+      1545.888
+     ],
+     [
+      "io.tcl",
+      "clk_t182",
+      67.488,
+      88.032
+     ],
+     [
+      "io.tcl",
+      "clk_t183",
+      319.136,
+      1081.184
+     ],
+     [
+      "io.tcl",
+      "clk_t184",
+      173.664,
+      39.264
+     ],
+     [
+      "io.tcl",
+      "clk_t185",
+      48.224,
+      401.888
+     ],
+     [
+      "io.tcl",
+      "clk_t186",
+      38.048,
+      605.984
+     ],
+     [
+      "io.tcl",
+      "clk_t187",
+      239.456,
+      400.544
+     ],
+     [
+      "io.tcl",
+      "clk_t188",
+      62.752,
+      60.064
+     ],
+     [
+      "io.tcl",
+      "clk_t189",
+      282.08,
+      1541.856
+     ],
+     [
+      "io.tcl",
+      "clk_t190",
+      426.208,
+      868.32
+     ],
+     [
+      "io.tcl",
+      "clk_t191",
+      38.368,
+      817.44
+     ],
+     [
+      "io.tcl",
+      "clk_t192",
+      36.704,
+      303.904
+     ],
+     [
+      "io.tcl",
+      "clk_t193",
+      55.648,
+      47.904
+     ],
+     [
+      "io.tcl",
+      "clk_t194",
+      114.976,
+      1546.72
+     ],
+     [
+      "io.tcl",
+      "clk_t195",
+      501.856,
+      1516.192
+     ],
+     [
+      "io.tcl",
+      "clk_t196",
+      25.056,
+      672.288
+     ],
+     [
+      "io.tcl",
+      "clk_t197",
+      246.752,
+      666.912
+     ],
+     [
+      "io.tcl",
+      "clk_t198",
+      107.488,
+      966.624
+     ],
+     [
+      "io.tcl",
+      "clk_t199",
+      16.8,
+      1550.944
+     ],
+     [
+      "io.tcl",
+      "clk_t200",
+      43.744,
+      208.416
+     ],
+     [
+      "io.tcl",
+      "clk_t201",
+      123.744,
+      29.536
+     ],
+     [
+      "io.tcl",
+      "clk_t202",
+      373.6,
+      1444.384
+     ],
+     [
+      "io.tcl",
+      "clk_t203",
+      242.592,
+      618.464
+     ],
+     [
+      "io.tcl",
+      "clk_t204",
+      251.68,
+      565.216
+     ],
+     [
+      "io.tcl",
+      "clk_t205",
+      768.48,
+      1114.528
+     ],
+     [
+      "io.tcl",
+      "clk_t206",
+      446.816,
+      771.616
+     ],
+     [
+      "io.tcl",
+      "clk_t207",
+      297.568,
+      1445.536
+     ],
+     [
+      "io.tcl",
+      "clk_t208",
+      473.76,
+      594.976
+     ],
+     [
+      "io.tcl",
+      "clk_t209",
+      473.696,
+      565.216
+     ],
+     [
+      "io.tcl",
+      "clk_t210",
+      243.744,
+      224.224
+     ],
+     [
+      "io.tcl",
+      "clk_t211",
+      280.288,
+      1234.016
+     ],
+     [
+      "io.tcl",
+      "clk_t212",
+      545.952,
+      179.808
+     ],
+     [
+      "io.tcl",
+      "clk_t213",
+      52.32,
+      534.496
+     ],
+     [
+      "io.tcl",
+      "clk_t214",
+      29.728,
+      816.608
+     ],
+     [
+      "io.tcl",
+      "clk_t215",
+      743.52,
+      548.256
+     ],
+     [
+      "io.tcl",
+      "clk_t216",
+      42.656,
+      264.736
+     ],
+     [
+      "io.tcl",
+      "clk_t217",
+      212.704,
+      518.24
+     ],
+     [
+      "io.tcl",
+      "clk_t218",
+      34.08,
+      486.688
+     ],
+     [
+      "io.tcl",
+      "clk_t219",
+      470.368,
+      1000.608
+     ],
+     [
+      "io.tcl",
+      "clk_t220",
+      459.232,
+      215.328
+     ],
+     [
+      "io.tcl",
+      "clk_t221",
+      481.056,
+      176.992
+     ],
+     [
+      "io.tcl",
+      "clk_t222",
+      500.448,
+      179.808
+     ],
+     [
+      "io.tcl",
+      "clk_t223",
+      523.296,
+      179.808
+     ],
+     [
+      "io.tcl",
+      "clk_t224",
+      61.536,
+      1550.752
+     ],
+     [
+      "io.tcl",
+      "clk_t225",
+      419.552,
+      422.688
+     ],
+     [
+      "io.tcl",
+      "clk_t226",
+      287.712,
+      1349.472
+     ],
+     [
+      "io.tcl",
+      "clk_t227",
+      31.328,
+      102.496
+     ],
+     [
+      "io.tcl",
+      "clk_t228",
+      309.984,
+      819.168
+     ],
+     [
+      "io.tcl",
+      "clk_t229",
+      199.2,
+      868.32
+     ],
+     [
+      "io.tcl",
+      "clk_t230",
+      266.784,
+      1551.264
+     ],
+     [
+      "io.tcl",
+      "clk_t231",
+      37.344,
+      170.144
+     ],
+     [
+      "io.tcl",
+      "clk_t232",
+      210.08,
+      1097.248
+     ],
+     [
+      "io.tcl",
+      "clk_t233",
+      214.048,
+      42.528
+     ],
+     [
+      "io.tcl",
+      "clk_t234",
+      449.76,
+      1326.304
+     ],
+     [
+      "io.tcl",
+      "clk_t235",
+      497.312,
+      1223.264
+     ],
+     [
+      "io.tcl",
+      "clk_t236",
+      17.824,
+      344.096
+     ],
+     [
+      "io.tcl",
+      "clk_t237",
+      185.248,
+      771.616
+     ],
+     [
+      "io.tcl",
+      "clk_t238",
+      280.096,
+      1157.344
+     ],
+     [
+      "io.tcl",
+      "clk_t239",
+      144.096,
+      1572.512
+     ],
+     [
+      "io.tcl",
+      "clk_t240",
+      17.76,
+      258.528
+     ],
+     [
+      "io.tcl",
+      "clk_t241",
+      321.312,
+      1450.464
+     ],
+     [
+      "io.tcl",
+      "clk_t242",
+      33.184,
+      631.136
+     ],
+     [
+      "io.tcl",
+      "clk_t243",
+      266.08,
+      629.088
+     ],
+     [
+      "io.tcl",
+      "clk_t244",
+      179.872,
+      980.64
+     ],
+     [
+      "io.tcl",
+      "clk_t245",
+      34.08,
+      982.112
+     ],
+     [
+      "io.tcl",
+      "clk_t246",
+      246.752,
+      296.416
+     ],
+     [
+      "io.tcl",
+      "clk_t247",
+      94.496,
+      112.16
+     ],
+     [
+      "io.tcl",
+      "clk_c0",
+      104.16,
+      1105.952
+     ],
+     [
+      "io.tcl",
+      "clk_c1",
+      298.592,
+      1105.952
+     ],
+     [
+      "io.tcl",
+      "clk_c2",
+      501.6,
+      1123.232
+     ],
+     [
+      "io.tcl",
+      "clk_c3",
+      501.6,
+      1339.232
+     ],
+     [
+      "io.tcl",
+      "clk_c4",
+      588.0,
+      682.592
+     ],
+     [
+      "io.tcl",
+      "clk_c5",
+      588.0,
+      466.592
+     ],
+     [
+      "io.tcl",
+      "clk_c6",
+      588.0,
+      250.592
+     ],
+     [
+      "io.tcl",
+      "clk_c7",
+      104.16,
+      1322.08
+     ],
+     [
+      "io.tcl",
+      "fclk_in_flt_n_i",
+      255.392,
+      1587.104
+     ],
+     [
+      "io.tcl",
+      "fclk_in_flt_s_i",
+      465.888,
+      2.656
+     ],
+     [
+      "io.tcl",
+      "fclk_in_flt_u_i",
+      2.144,
+      4.96
+     ],
+     [
+      "io.tcl",
+      "fclk_in_fltv_n_i",
+      257.696,
+      1587.104
+     ],
+     [
+      "io.tcl",
+      "fclk_in_fltv_s_i",
+      469.792,
+      2.656
+     ],
+     [
+      "io.tcl",
+      "fclk_in_io_collective__cmd_mode",
+      273.696,
+      1587.104
+     ],
+     [
+      "io.tcl",
+      "fclk_in_io_collective__cmd_tag",
+      268.896,
+      1587.104
+     ],
+     [
+      "io.tcl",
+      "fclk_in_io_collective__cmd_v",
+      264.608,
+      1587.104
+     ],
+     [
+      "io.tcl",
+      "fclk_in_io_collective__cmd_words",
+      261.6,
+      1587.104
+     ],
+     [
+      "io.tcl",
+      "fclk_in_io_collective__in_data",
+      339.744,
+      1587.104
+     ],
+     [
+      "io.tcl",
+      "fclk_in_io_collective__in_last",
+      285.6,
+      1587.104
+     ],
+     [
+      "io.tcl",
+      "fclk_in_io_collective__in_mode",
+      283.616,
+      1587.104
+     ],
+     [
+      "io.tcl",
+      "fclk_in_io_collective__in_tag",
+      279.264,
+      1587.104
+     ],
+     [
+      "io.tcl",
+      "fclk_in_io_collective__in_valid",
+      274.976,
+      1587.104
+     ],
+     [
+      "io.tcl",
+      "fclk_in_rec_rx_s0_i",
+      81.44,
+      1587.104
+     ],
+     [
+      "io.tcl",
+      "fclk_in_rec_rx_s1_i",
+      61.536,
+      2.656
+     ],
+     [
+      "io.tcl",
+      "fclk_in_rec_rx_s2_i",
+      176.608,
+      2.656
+     ],
+     [
+      "io.tcl",
+      "fclk_in_shr_p_rx_i",
+      2.144,
+      108.384
+     ],
+     [
+      "io.tcl",
+      "fclk_in_shr_r_rx_i",
+      2.144,
+      512.928
+     ],
+     [
+      "io.tcl",
+      "fclk_in_cland_dn_0",
+      2.144,
+      251.68
+     ]
+    ],
+    "entry_layers": [
+     [
+      "io.tcl",
+      "clk",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t1",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t2",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t3",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t4",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t5",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t6",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t7",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t8",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t9",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t10",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t11",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t12",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t13",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t14",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t15",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t16",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t17",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t18",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t19",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t20",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t21",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t22",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t23",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t24",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t25",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t26",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t27",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t28",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t29",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t30",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t31",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t32",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t33",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t34",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t35",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t36",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t37",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t38",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t39",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t40",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t41",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t42",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t43",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t44",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t45",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t46",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t47",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t48",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t49",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t50",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t51",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t52",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t53",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t54",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t55",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t56",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t57",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t58",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t59",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t60",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t61",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t62",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t63",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t64",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t65",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t66",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t67",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t68",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t69",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t70",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t71",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t72",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t73",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t74",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t75",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t76",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t77",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t78",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t79",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t80",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t81",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t82",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t83",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t84",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t85",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t86",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t87",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t88",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t89",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t90",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t91",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t92",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t93",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t94",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t95",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t96",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t97",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t98",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t99",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t100",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t101",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t102",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t103",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t104",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t105",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t106",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t107",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t108",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t109",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t110",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t111",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t112",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t113",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t114",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t115",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t116",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t117",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t118",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t119",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t120",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t121",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t122",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t123",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t124",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t125",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t126",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t127",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t128",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t129",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t130",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t131",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t132",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t133",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t134",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t135",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t136",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t137",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t138",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t139",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t140",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t141",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t142",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t143",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t144",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t145",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t146",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t147",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t148",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t149",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t150",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t151",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t152",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t153",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t154",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t155",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t156",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t157",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t158",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t159",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t160",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t161",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t162",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t163",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t164",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t165",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t166",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t167",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t168",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t169",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t170",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t171",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t172",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t173",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t174",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t175",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t176",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t177",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t178",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t179",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t180",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t181",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t182",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t183",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t184",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t185",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t186",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t187",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t188",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t189",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t190",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t191",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t192",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t193",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t194",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t195",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t196",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t197",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t198",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t199",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t200",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t201",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t202",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t203",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t204",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t205",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t206",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t207",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t208",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t209",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t210",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t211",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t212",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t213",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t214",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t215",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t216",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t217",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t218",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t219",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t220",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t221",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t222",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t223",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t224",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t225",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t226",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t227",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t228",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t229",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t230",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t231",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t232",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t233",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t234",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t235",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t236",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t237",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t238",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t239",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t240",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t241",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t242",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t243",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t244",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t245",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t246",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_t247",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_c0",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_c1",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_c2",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_c3",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_c4",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_c5",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_c6",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "clk_c7",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "fclk_in_flt_n_i",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "fclk_in_flt_s_i",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "fclk_in_flt_u_i",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "fclk_in_fltv_n_i",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "fclk_in_fltv_s_i",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "fclk_in_io_collective__cmd_mode",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "fclk_in_io_collective__cmd_tag",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "fclk_in_io_collective__cmd_v",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "fclk_in_io_collective__cmd_words",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "fclk_in_io_collective__in_data",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "fclk_in_io_collective__in_last",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "fclk_in_io_collective__in_mode",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "fclk_in_io_collective__in_tag",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "fclk_in_io_collective__in_valid",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "fclk_in_rec_rx_s0_i",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "fclk_in_rec_rx_s1_i",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "fclk_in_rec_rx_s2_i",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "fclk_in_shr_p_rx_i",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "fclk_in_shr_r_rx_i",
+      "M7",
+      "M7"
+     ],
+     [
+      "io.tcl",
+      "fclk_in_cland_dn_0",
+      "M7",
+      "M7"
+     ]
+    ],
+    "rule": "12.7 M7 on-ramp at plan tap"
+   }
+  },
+  "rc_calibration": {
+   "verdict": "PASS",
+   "errors": [],
+   "n_errors": 0,
+   "info": {
+    "applies": true,
+    "files": [
+     "setRC_rcx.tcl"
+    ],
+    "records": {
+     "setRC_rcx.tcl": {
+      "signal": "set_wire_rc -signal = RCX unit R/C fit on SIGNAL nets >= 5 um, 4 designs (FLOW-RC-1 2026-10-27); GRT basis shares the per-layer table",
+      "clock": "set_layer_rc per layer = clock-sink arrival fit (FLOW 2026-10-25, rc_calib.json); set_wire_rc -clock unchanged"
+     }
+    }
+   }
+  },
+  "keep_hook": {
+   "verdict": "PASS",
+   "errors": [],
+   "n_errors": 0,
+   "info": {
+    "applies": true,
+    "keep_attrs": 180,
+    "named_keep_modules": [],
+    "paramod_renamed": []
+   }
+  },
+  "pins_canonical": {
+   "verdict": "PASS",
+   "errors": [],
+   "n_errors": 0,
+   "info": {
+    "applies": true,
+    "kit_canon": "bc271f5767cd2a7bd8ee0d9c37f754adf046bdbbadd1f8e1249fca4a119e515a",
+    "recorded": "bc271f5767cd2a7bd8ee0d9c37f754adf046bdbbadd1f8e1249fca4a119e515a",
+    "plan_file": "/srv/opentallas-scratch2/claude/CODEX2-QCSUC/spread/clear/gen/coll_core/plan_pins.json",
+    "plan_canon": "bc271f5767cd2a7bd8ee0d9c37f754adf046bdbbadd1f8e1249fca4a119e515a",
+    "slice": false,
+    "plan_place_canon": "bc271f5767cd2a7bd8ee0d9c37f754adf046bdbbadd1f8e1249fca4a119e515a"
+   }
+  },
+  "mesh_vias": {
+   "verdict": "NA",
+   "errors": [],
+   "n_errors": 0,
+   "info": {
+    "applies": false,
+    "reason": "no clock-mesh inputs in the kit"
+   }
+  },
+  "macro_channels": {
+   "verdict": "PASS",
+   "errors": [],
+   "n_errors": 0,
+   "info": {
+    "applies": true,
+    "macros": 29,
+    "columns": 2,
+    "min_channel_um": 10.8,
+    "min_channel_note": "10.8 um = 2x4.32 halo + 8 rows, HBM-MU-QUAD-6 ASK pending COORD ruling"
+   }
+  },
+  "clock_entry_clear": {
+   "verdict": "PASS",
+   "errors": [],
+   "n_errors": 0,
+   "info": {
+    "applies": true,
+    "entries": 276,
+    "macros": 29,
+    "core_tap_via_stack_over_macro": [
+     "clk_c0 over ot_coll_fold_slice#21 (macro metal <= M5, entry M7)",
+     "clk_c1 over ot_coll_fold_slice#22 (macro metal <= M5, entry M7)",
+     "clk_c4 over ot_coll_fold_slice#25 (macro metal <= M5, entry M7)",
+     "clk_c5 over ot_coll_fold_slice#26 (macro metal <= M5, entry M7)",
+     "clk_c6 over ot_coll_fold_slice#27 (macro metal <= M5, entry M7)",
+     "clk_c7 over ot_coll_fold_slice#28 (macro metal <= M5, entry M7)"
+    ]
+   }
+  },
+  "island_macro_clear": {
+   "verdict": "NA",
+   "errors": [],
+   "n_errors": 0,
+   "info": {
+    "applies": false,
+    "reason": "no island reservations"
+   }
+  },
+  "macro_pin_grid": {
+   "verdict": "PASS",
+   "errors": [],
+   "n_errors": 0,
+   "info": {
+    "applies": true,
+    "macros": 29,
+    "pins": 33245,
+    "tracks": "make_tracks.tcl",
+    "worst_off_nm": 0.0
+   }
+  },
+  "reserved_macro_pin_access": {
+   "verdict": "NA",
+   "errors": [],
+   "n_errors": 0,
+   "info": {
+    "applies": false
+   }
+  }
+ },
+ "macro_geometry": {
+  "verdict": "PASS",
+  "checks": {
+   "macro_channels": "PASS",
+   "clock_entry_clear": "PASS",
+   "macro_pin_grid": "PASS",
+   "reserved_macro_pin_access": "NA"
+  }
+ },
+ "verdict": "PASS",
+ "verdict_scope": "blocking_checks",
+ "checks": {
+  "staged_tools": {
+   "verdict": "PASS",
+   "errors": []
+  },
+  "staged_inputs": {
+   "verdict": "PASS",
+   "errors": []
+  },
+  "sdc_and_ff_binding": {
+   "verdict": "PASS",
+   "errors": []
+  },
+  "retired_grt_stop": {
+   "verdict": "PASS",
+   "errors": []
+  },
+  "col_view_eol": {
+   "verdict": "PASS",
+   "errors": []
+  },
+  "hook_sources": {
+   "verdict": "PASS",
+   "errors": []
+  },
+  "yosys_cast_forms": {
+   "verdict": "PASS",
+   "errors": []
+  },
+  "module_closure": {
+   "verdict": "PASS",
+   "errors": []
+  },
+  "reset_tree_coherence": {
+   "verdict": "PASS",
+   "errors": []
+  },
+  "plan_pins_source": {
+   "verdict": "PASS",
+   "errors": []
+  },
+  "cland_band_legal_site": {
+   "verdict": "PASS",
+   "errors": []
+  },
+  "cell_budget": {
+   "verdict": "PASS",
+   "errors": [],
+   "estimate": {
+    "schema": "opentallas.cap_estimate.v1",
+    "rule": "R-CAP",
+    "synth": 263375,
+    "pins": 6882,
+    "macros": 29,
+    "outline_um": [
+     786.24,
+     1589.76
+    ],
+    "port_buffers": 6882,
+    "wire_buffers": 52552,
+    "place": 322809,
+    "cts": 329588,
+    "grt": 348704,
+    "tap_endcap": 102785,
+    "instances_place": 425594,
+    "band": 0.25,
+    "budget": {
+     "synth": 280000,
+     "place": 400000,
+     "cts": 420000,
+     "grt": 460000,
+     "target": 250000
+    },
+    "util_place": 0.0339,
+    "area_mm2": 1.25,
+    "mem_gb": 37,
+    "verdict": "NEAR",
+    "synth_basis": "measured synth (native_cell_count.json stdcells)"
+   }
+  },
+  "ring_ff": {
+   "verdict": "PASS",
+   "errors": []
+  },
+  "core_tap_reach": {
+   "verdict": "PASS",
+   "errors": [],
+   "advisory": []
+  },
+  "macro_pg_connect": {
+   "verdict": "PASS",
+   "errors": [],
+   "advisory": []
+  },
+  "no_bc_corner": {
+   "verdict": "PASS",
+   "errors": [],
+   "advisory": [
+    "config.mk CORNERS has no bc corner (unset) and no abstract step passes CORNERS=tc bc: generate_abstract writes <mod>_typ.lib only, the signed view will lack <mod>_ff.lib (INCOMPLETE)"
+   ]
+  },
+  "duplicate_modules": {
+   "verdict": "PASS",
+   "errors": [],
+   "n_errors": 0,
+   "info": {
+    "applies": true,
+    "modules": 86,
+    "files": 25
+   }
+  },
+  "macro_instances": {
+   "verdict": "PASS",
+   "errors": [],
+   "n_errors": 0,
+   "info": {
+    "applies": true,
+    "placed": 29,
+    "resolved": 29
+   }
+  }
+ },
+ "issues": [],
+ "deferred": [
+  "RTL elaboration/SELRANGE",
+  "synthesis face/fanout/port binding/LEC",
+  "placed and routed PG",
+  "TT setup / FF hold",
+  "routed LEC"
+ ]
+}
