@@ -1,16 +1,4 @@
 time	host	lane	mode	targets	rc	waited_s	timeout	ended
-2026-11-29 02:05:52	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qc_2100_combined_77f2_1126/private/REVIEW-NOW-QC/sle_su_l1__cl5ea486db_1129003047/gen/sle_su_l1__cl5ea486db:cts	124	1811	yes	-
-2026-11-29 02:06:53	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qc_2100_combined_77f2_1126/private/REVIEW-NOW-QC/sle_su_l1__cl5ea486db_1129003047/gen/sle_su_l1__cl5ea486db:cts	124	61	yes	-
-2026-11-29 02:15:03	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qc_2100_combined_77f2_1126/private/REVIEW-NOW-QC/cbx_q10__cl89936551_1129003733/gen/cbx_q10__cl89936551:cts	124	1810	yes	-
-2026-11-29 02:16:04	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qc_2100_combined_77f2_1126/private/REVIEW-NOW-QC/cbx_q10__cl89936551_1129003733/gen/cbx_q10__cl89936551:cts	124	60	yes	-
-2026-11-29 02:16:27	tolerant-swine	REVIEW-NOW-KV	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100d-1126/private/REVIEW-NOW-KV/kv3_hgi_v1__cl42bc8b12_1129002538/gen/kv3_hgi_v1__cl42bc8b12:cts	0	1568	no	-
-2026-11-29 02:17:18	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qc_2100_combined_77f2_1126/private/REVIEW-NOW-QC/tt_ctlm_1128230728/gen/tt_ctlm:grt	124	1847	yes	-
-2026-11-29 02:18:56	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qc_2100_combined_77f2_1126/private/REVIEW-NOW-QC/coll_core_1129003341/gen/coll_core:cts	124	1847	yes	-
-2026-11-29 02:18:57	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qc_2100_combined_77f2_1126/private/REVIEW-NOW-QC/slw_fw_v3_1129003055/gen/slw_fw_v3:cts	124	1847	yes	-
-2026-11-29 02:18:58	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qc_2100_combined_77f2_1126/private/REVIEW-NOW-QC/coll_core_1129003341/gen/coll_core:cts	124	2	yes	-
-2026-11-29 02:18:58	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qc_2100_combined_77f2_1126/private/REVIEW-NOW-QC/slw_fw_v3_1129003055/gen/slw_fw_v3:cts	124	1	yes	-
-2026-11-29 02:24:49	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w12_1126/private/REVIEW-NOW-HEAD/hd_st_k5_1128223458/gen/hd_st_k5:route	124	1847	yes	-
-2026-11-29 02:25:51	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w12_1126/private/REVIEW-NOW-HEAD/hd_st_turn_1128223526/gen/hd_st_turn:route	124	1847	yes	-
 2026-11-29 02:46:27	tolerant-swine	REVIEW-NOW-KV	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100d-1126/private/REVIEW-NOW-KV/kv3_hgi_v4_1129002516/gen/kv3_hgi_v4:cts	124	1809	yes	-
 2026-11-29 02:48:05	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qc_2100_combined_77f2_1126/private/REVIEW-NOW-QC/tt_ctlm_1128230728/gen/tt_ctlm:grt	124	1846	yes	-
 2026-11-29 02:51:22	tolerant-swine	REVIEW-NOW-KV	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100d-1126/private/REVIEW-NOW-KV/kv3_pv_v2n_1129002350/gen/kv3_pv_v2n:cts	124	1812	yes	-
@@ -7023,8 +7011,17 @@ time	host	lane	mode	targets	rc	waited_s	timeout	ended
 2026-12-06 01:55:46	tolerant-swine	HEAD-WEST	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w14a_1130/private/HEAD-WEST/hd_lep0N_w_1204183458/gen/hd_lep0N_w:grt	124	1853	yes	-
 2026-12-06 01:55:48	tolerant-swine	QC-RESIDUE	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002p_1204/private/QC-RESIDUE/slw_su_c__cl19bb38ef_1205091859/gen/slw_su_c__cl19bb38ef:route	124	1817	yes	-
 2026-12-06 02:01:40	outgoing-giraffe	S81-COL-REP	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-COL-REP/col_h9_r2__t1__clce45cab5__pvdc7d4221_1205101036/gen/col_h9_r2__t1__clce45cab5__pvdc7d4221:route	0	785	no	-
+2026-12-06 02:01:52	tolerant-swine	S81-G2G-R4	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/485bc8164f/private/S81-NNFD-R3/col_h10_r0_p1__t1__cl574cc59d__pvd7af8531_1203072433/gen/col_h10_r0_p1__t1__cl574cc59d__pvd7af8531:route	124	1817	yes	-
+2026-12-06 02:01:54	tolerant-swine	DSDV	kit	/srv/opentallas-scratch2/claude/DSDV/d1/kit/gen/dsdv_slice_c1x_C__t9:cts	124	1851	yes	-
 2026-12-06 02:03:23	renewed-glider	CODEX-B3	kit	/srv/opentallas-scratch2/claude/CODEX-B3/rdx/exact/production/gen/ot_s81sl_leaf__t74:cts	124	1811	yes	-
+2026-12-06 02:05:22	tolerant-swine	QC-RESIDUE	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002p_1204/private/QC-RESIDUE/sle_su_c_1205093553/gen/sle_su_c:route	124	1818	yes	-
+2026-12-06 02:06:23	tolerant-swine	QC-RESIDUE	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002p_1204/private/QC-RESIDUE/sle_su_c_1205093553/gen/sle_su_c:route	124	61	yes	-
+2026-12-06 02:09:32	tolerant-swine	QC-RESIDUE	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002p_1204/private/QC-RESIDUE/sle_ctl__cla4f6f12f_1205095521/gen/sle_ctl__cla4f6f12f:grt	124	1816	yes	-
+2026-12-06 02:13:53	tolerant-swine	HEAD-CTL-SHIFT	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w14a_1130/private/HEAD-CTL-SHIFT/hd_lep0N_h_v4a0/gen/hd_lep0N_h:grt	124	1821	yes	-
+2026-12-06 02:21:21	tolerant-swine	QC-RESIDUE	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002p_1204/private/QC-RESIDUE/slw_su_c__cl92142dac_1205091940/gen/slw_su_c__cl92142dac:route	124	1817	yes	-
 2026-12-06 02:24:33	renewed-glider	CODEX-B3	kit	/srv/opentallas-scratch2/claude/CODEX-B3/rdx/exact/production/gen/ot_s81sl_leaf__t74:cts	0	1270	no	-
+2026-12-06 02:26:04	tolerant-swine	QC-RESIDUE	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002p_1204/private/QC-RESIDUE/slw_su_c__cl19bb38ef_1205091859/gen/slw_su_c__cl19bb38ef:route	124	1816	yes	-
+2026-12-06 02:26:37	tolerant-swine	HEAD-WEST	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w14a_1130/private/HEAD-WEST/hd_lep0N_w_1204183458/gen/hd_lep0N_w:grt	124	1851	yes	-
 2026-12-06 02:54:53	renewed-glider	CODEX-B3	kit	/srv/opentallas-scratch2/claude/CODEX-B3/rdx/exact/production/gen/ot_s81sl_leaf__t74:grt	124	1820	yes	-
 2026-12-06 03:14:13	renewed-glider	-	status	oth-ubuntu-1286547-1796526156	0	0	no	-
 2026-12-06 03:19:02	outgoing-giraffe	-	status	oth-ubuntu-1122296-1796525918	0	10	no	-
@@ -7077,3 +7074,6 @@ time	host	lane	mode	targets	rc	waited_s	timeout	ended
 2026-12-06 09:35:37	renewed-glider	CODEX-B3	kit	/srv/opentallas-scratch2/claude/CODEX-B3/rdx/exact/production/gen/ot_s81sl_leaf__t74:route	124	1816	yes	-
 2026-12-06 09:41:36	renewed-glider	-	kit	/srv/opentallas-scratch/claude/HEAD-HL8/hd_lep0N_w_hl10/gen/hd_lep0N_w:cts	1	242	no	-
 2026-12-06 09:44:26	outgoing-giraffe	SVC-ARCH	kit	/srv/opentallas-scratch2/claude/SVC-ARCH/row3/probe/kit-wave/kit/gen/svc_hi_dsdv_svc_rs__t4:cts	124	1815	yes	-
+2026-12-06 10:05:55	renewed-glider	CODEX-B3	kit	/srv/opentallas-scratch2/claude/CODEX-B3/rdx/exact/production/gen/ot_s81sl_leaf__t74:route	124	1817	yes	-
+2026-12-06 10:14:43	outgoing-giraffe	SVC-ARCH	kit	/srv/opentallas-scratch2/claude/SVC-ARCH/row3/probe/kit-wave/kit/gen/svc_hi_dsdv_svc_rs__t4:cts	124	1817	yes	-
+2026-12-06 10:26:11	renewed-glider	-	kit	/srv/opentallas-scratch/claude/HEAD-HL8/hd_lep0N_h_hl10/gen/hd_lep0N_h:cts	124	1816	yes	-
