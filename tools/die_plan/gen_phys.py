@@ -3284,14 +3284,20 @@ def _orient_rect_r(r, w, h, o):
     return xs[0], ys[0], xs[1], ys[1]
 
 
-def lef_interior_pins(path, layer="M5", edge=PG_CUT_EDGE_UM):
+def lef_interior_pins(path, layer="M5", edge=PG_CUT_EDGE_UM, *, selected_pin=None):
     """([(pin, (x0, y0, x1, y1))], (w, h)): macro-frame rects of SIGNAL/CLOCK pins on `layer` at least `edge` from
     every macro edge (the in-core island pins), and the macro SIZE."""
     text = Path(path).read_text(errors="replace")
     w, h = map(float, re.search(r"SIZE\s+([-\d.]+)\s+BY\s+([-\d.]+)", text).groups())
     out = []
-    for m in re.finditer(r"\n\s*PIN\s+(\S+)(.*?)\n\s*END\s+\1\b", text, re.S):
-        name, body = m.groups()
+    if selected_pin is None:
+        blocks = (m.groups() for m in re.finditer(r"\n\s*PIN\s+(\S+)(.*?)\n\s*END\s+\1\b", text, re.S))
+    else:
+        import pinband_site
+        # Targeted clock entry cuts need one pin. The legacy broad scanner
+        # backtracks through every bus pin whose name ends in a bracket.
+        blocks = ((name, body) for name, body in pinband_site.pin_blocks(text) if name == selected_pin)
+    for name, body in blocks:
         u = re.search(r"USE\s+(\w+)", body)
         if (u.group(1) if u else "SIGNAL") not in ("SIGNAL", "CLOCK"):
             continue
@@ -3324,11 +3330,9 @@ def pg_island_cuts(P, tn, root=None):
             continue
         if island and "pg_island_cut" not in t and inst not in hard and inst not in selected:
             continue
-        pins, (w, h) = lef_interior_pins(C.resolve(lef, root))
-        if not island:
-            pins = [(pin, r) for pin, r in pins if pin == selected[inst]]
-            if not pins:
-                raise ValueError(f"{tn}.{inst}: actual clock entry has no interior M5 target pin")
+        pins, (w, h) = lef_interior_pins(C.resolve(lef, root), selected_pin=None if island else selected[inst])
+        if not island and not pins:
+            raise ValueError(f"{tn}.{inst}: actual clock entry has no interior M5 target pin")
         for pin, r in pins:
             x0, y0, x1, y1 = _orient_rect_r(r, w, h, o)
             cuts.append((inst, pin, (round(x0 + ox - PG_CUT_MARGIN_UM, 4), round(y0 + oy - PG_CUT_SPACE_UM, 4),

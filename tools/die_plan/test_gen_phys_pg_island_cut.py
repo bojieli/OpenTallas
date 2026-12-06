@@ -71,6 +71,14 @@ def test_lef_interior_pins_only_interior_signal_m5():
     assert pins == [("rst_n", (5.0, 3.0, 5.192, 3.192)), ("clk", (12.0, 6.0, 12.192, 6.192))]
 
 
+def test_clock_entry_scan_selects_exact_pin_after_bus_pin(tmp_path):
+    lef = tmp_path / "core.lef"
+    lef.write_text(LEF.replace("rst_n", "bus[0]"))
+    assert gen_phys.lef_interior_pins(lef, selected_pin="clk") == (
+        [("clk", (12.0, 6.0, 12.192, 6.192))], (20.0, 10.0),
+    )
+
+
 def test_orient_rect_r():
     r = (5.0, 3.0, 5.192, 3.192)
     assert gen_phys._orient_rect_r(r, 20, 10, "R0") == r
