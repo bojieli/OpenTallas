@@ -520,6 +520,42 @@ def signoff_only_command(kit, out):
              "--image", image, "--corners", "tt,ff"] + (["--flow-tag", tag] if tag else []))
 
 
+def stage1_kit(kit, environ=None):
+    """STAGE1-PROFILE 12-06: the kit was generated for stage 1 (K/stage, written by gen_phys; run_kit.sh then routes without timing repair and
+    writes K/stage1*/signoff.json instead of the timing sign-off).  env OT_STAGE = 2 | 3 or K/stage = 2 | 3 is the full chain.  A kit from
+    before the profile has no K/stage and keeps the full chain."""
+    v = str((os.environ if environ is None else environ).get("OT_STAGE") or "").strip()
+    try:
+        f = (Path(kit) / "stage").read_text().split()[0]
+    except (OSError, IndexError):
+        return False
+    return (v or f) not in ("2", "3")
+
+
+def stage1_finish(kit, started, receipt, done, run=subprocess.call):
+    """the chain end of a stage-1 kit: the runner's stage-1 record, else (a runner that stopped before it) one made here from the routed
+    database by the same call.  ROUTED = exit 0; no timing sign-off, no routed LEC (stage 2 / 3)."""
+    kit = Path(kit)
+    recs = [p for p in kit.glob("stage1*/signoff.json") if p.stat().st_mtime >= started - 2]
+    if not recs:
+        bases = [p.parent for p in kit.glob("run/results/asap7/*/base/6_final.odb")]
+        if len(bases) != 1 or not (kit / "signoff.py").is_file():
+            return done(3, "ROUTE_MISSING", "stage 1: no unique routed 6_final.odb and staged signoff tool")
+        so = kit / ("stage1_autopilot_" + str(time.time_ns()))
+        code = run([sys.executable, str(kit / "signoff.py"), "stage1", "--base", str(bases[0]), "--kit", str(kit), "--out", str(so)])
+        receipt["stage1_exit"] = code
+        recs = [so / "signoff.json"]
+        if not recs[0].is_file():
+            return done(code or 3, "STAGE1_RECORD_MISSING", "stage 1: the short scan + PG record tool wrote no record")
+    so = max(recs, key=lambda p: p.stat().st_mtime)
+    rec = load(so)
+    receipt.update(stage=1, profile="stage1", signoff=str(so), tier=rec.get("tier"))
+    if rec.get("tier") == "ROUTED":
+        return done(0, "ROUTED", "stage 1 complete: detail route, short scan 0, PG connectivity PASS, record spooled for the tier ROUTED export; "
+                    "timing is stage 2, LEC / merged DRC stage 3 (not run)")
+    return done(1, "NOT_ROUTED", "stage 1: " + "; ".join(str(r) for r in (rec.get("reasons") or [])[:4]))
+
+
 def continue_kit(kit, runner, goal, mem, threads, run=subprocess.call, preflight=None, proof_only=False, lec=None,
                  late=True, eco_loop=late_eco, plan_dir=None, refresh=flow_refresh, so_tool=stage_signoff_tool,
                  preflight_only=False, reviewed_place=None, signoff_only=False, toolcheck=kit_toolcheck, reuse_check=route_reuse_stale):
@@ -654,6 +690,8 @@ def continue_kit(kit, runner, goal, mem, threads, run=subprocess.call, preflight
         rc, pending_parent = 0, False
     if rc and not pending_parent:
         return done(rc, "RUNNER_FAIL", "physical runner did not complete")
+    if not records and not proof_only and not signoff_only and stage1_kit(kit):
+        return stage1_finish(kit, started, receipt, done, run)          # STAGE1-PROFILE: route + record + export; nothing later gates it
     if proof_only and not records:
         return done(3, "SIGNOFF_MISSING", "proof-only requires an existing physical signoff record")
     if not records:

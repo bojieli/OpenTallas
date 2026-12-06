@@ -11439,11 +11439,11 @@ fi
 # plan-derived keys and the spec's declared A/B keys.  A refusal check only (exit 14, FAIL_PREFLOOR ENV-PROVENANCE); a placed kit only warns.
 if [ "$GOAL" != synth ] && [ -f "$K/env_provenance.py" ]; then
   EPV=$(python3 -I "$K/env_provenance.py" check "$K" 2>&1); EPR=$?; echo "$EPV" >&2
-  if [ $EPR = 14 ]; then echo "FAIL_PREFLOOR $(echo "$EPV" | grep -m1 'ENV-PROVENANCE FAIL' | cut -c1-500)" | tee -a "$K/FAIL_PREFLOOR"; exit 14; fi
+  if [ $EPR = 14 ]; then case "${OT_STAGE:-$(head -1 "$K/stage" 2>/dev/null)}" in 2|3) echo "FAIL_PREFLOOR $(echo "$EPV" | grep -m1 'ENV-PROVENANCE FAIL' | cut -c1-500)" | tee -a "$K/FAIL_PREFLOOR"; exit 14;; *) echo "STAGE1-ADVISORY ENV-PROVENANCE: $(echo "$EPV" | grep -m1 'ENV-PROVENANCE FAIL' | cut -c1-300) (provenance record is paperwork: not a stop in stage 1; OT_STAGE=2 restores it)" | tee -a "$K/STAGE1_ADVISORY.log" >&2;; esac; fi
 elif [ "$GOAL" != synth ] && [ "${K#*/kit-wave/}" = "$K" ] && [ -f "${OT_RT_TOOLS:-/srv/opentallas-scratch2/claude/rt/current/tools}/autopilot/env_provenance.py" ]; then
   # FLOW-OPS-0900 (FABLE-FLOW-0745 g): a kit with no checker copy that is not a kit-wave attempt (gen_phys run by hand) is judged by the rt copy
   EPV=$(python3 -I "${OT_RT_TOOLS:-/srv/opentallas-scratch2/claude/rt/current/tools}/autopilot/env_provenance.py" check "$K" 2>&1); EPR=$?; echo "$EPV" >&2
-  if [ $EPR = 14 ]; then echo "FAIL_PREFLOOR $(echo "$EPV" | grep -m1 'ENV-PROVENANCE FAIL' | cut -c1-500)" | tee -a "$K/FAIL_PREFLOOR"; exit 14; fi
+  if [ $EPR = 14 ]; then case "${OT_STAGE:-$(head -1 "$K/stage" 2>/dev/null)}" in 2|3) echo "FAIL_PREFLOOR $(echo "$EPV" | grep -m1 'ENV-PROVENANCE FAIL' | cut -c1-500)" | tee -a "$K/FAIL_PREFLOOR"; exit 14;; *) echo "STAGE1-ADVISORY ENV-PROVENANCE: $(echo "$EPV" | grep -m1 'ENV-PROVENANCE FAIL' | cut -c1-300) (provenance record is paperwork: not a stop in stage 1; OT_STAGE=2 restores it)" | tee -a "$K/STAGE1_ADVISORY.log" >&2;; esac; fi
 fi
 # KWRS-END
 if [ -f "$K/signed_parent_source.json" ]; then
@@ -11872,7 +11872,7 @@ docker run --rm --name "$NAME" --cpus="$CPUS" --memory="${MEM}g" --memory-swap="
   if [ \$rc = 0 ] && [ -z \"\$OT_S1\" ] && [ -f /work/lec.py ] && { [ -f /work/lec_async.on ] || [ -f /work/lec_async.identity ]; } && [ ! -f /work/lec_async.ready ]; then if [ -f /work/lec_preplace.off ]; then printf '1\\necho LEC_PREPLACE_DROPPED R-MINIMAL\\n' > /work/lec_async.ready; else printf '1\\npython3 -I /work/lec.py /work --netlist %s --out /work/lec > /work/lec_run.log 2>&1\\n' \$LN > /work/lec_async.ready; fi; echo 'LEC_ASYNC: pre-route LEC runs beside the flow (lec_async.log)'; fi; \
   if [ \$rc = 0 ] && [ -z \"\$OT_S1\" ] && [ -f /work/lec.py ] && [ ! -f /work/lec_preplace.off ] && [ ! -f /work/lec_async.on ] && [ ! -f /work/lec_async.identity ]; then python3 -I /work/lec.py /work --netlist \$LN --out /work/lec > /work/lec_run.log 2>&1; lr=\$?; tail -1 /work/lec_run.log; \
     if [ \$lr = 1 ]; then echo 'FAIL_PREFLOOR LEC NOT EQUIVALENT (lec/lec.json)' | tee -a /work/FAIL_PREFLOOR; rc=5; elif [ \$lr != 0 ]; then echo \"LEC WARNING (exit \$lr): not proved, recorded in lec/lec.json; the flow continues\"; fi; fi; \
-  if [ \$rc = 0 ] && [ -f /work/hop_census.on ] && { [ $GOAL = cts ] || [ $GOAL = grt ] || [ $GOAL = route ] || [ $GOAL = finish ]; }; then \$M place; rc=\$?; \
+  if [ \$rc = 0 ] && [ -z \"\$OT_S1\" ] && [ -f /work/hop_census.on ] && { [ $GOAL = cts ] || [ $GOAL = grt ] || [ $GOAL = route ] || [ $GOAL = finish ]; }; then \$M place; rc=\$?; \
     if [ \$rc = 0 ]; then PO=\$(ls /work/run/results/asap7/*/base/3_place.odb 2>/dev/null | head -1); GATE=1 ODB=\$PO TAG='$NAME' OUT=/work/hop_census.json openroad -python -exit /work/hop_census.py > /work/hop_census.log 2>&1; hc=\$?; grep -h -E '^HOPSUM|^OT_HOP_CENSUS' /work/hop_census.log; \
       if [ \$hc != 0 ] && ! grep -q warn /work/hop_census.on; then echo 'FAIL_POSTPLACE hop census (GENBUG-5.2: zero-logic hops over reach / across a hard core, see hop_census.log)' | tee -a \$( [ -f /work/probe_through.on ] && echo /work/PROBE_STOPS.log || echo /work/FAIL_POSTCTS); [ -f /work/probe_through.on ] || rc=6; fi; fi; fi; \
   if [ \$rc = 0 ] && [ -z \"\$OT_S1\" ] && [ -f /work/postplace_setup_stop.on ] && [ -f /work/postplace_setup_stop.py ] && { [ $GOAL = cts ] || [ $GOAL = grt ] || [ $GOAL = route ] || [ $GOAL = finish ]; }; then \$M place; rc=\$?; \
@@ -12000,13 +12000,13 @@ if [ $rc != 0 ] && ! ls "$K"/FAIL_* >/dev/null 2>&1; then
   echo "FAIL_route ${FE:-make exit $rc (see run_$GOAL.log)}" | tee -a "$K/FAIL_route"
 fi
 # Route success alone is not sign-off. Preserve previous failed verdicts.
-if [ $rc = 0 ] && [ -n "$S1" ] && { [ $GOAL = route ] || [ $GOAL = finish ]; }; then
-  # STAGE1-PROFILE: the stage-1 record (router DRC count, all-layer short scan, PG connectivity, database sha256) + export spool; never changes rc
-  S1O="$K/stage1"; [ ! -e "$S1O/signoff.json" ] || S1O="$K/stage1_$(date +%Y%m%d_%H%M%S)_$$"
-  SIGNOFF_DOCKER=${SIGNOFF_DOCKER:-docker} python3 -I "$K/signoff.py" stage1 --run-dir "$K/run" --kit "$K" --out "$S1O" --image "$IMAGE" > "$S1O.log" 2>&1
-  grep -E '^STAGE1|^AUTO_EXPORT|^  - ' "$S1O.log" | head -12
-fi
-if [ $rc = 0 ] && [ -z "$S1" ] && { [ $GOAL = route ] || [ $GOAL = finish ]; }; then
+if [ $rc = 0 ] && { [ $GOAL = route ] || [ $GOAL = finish ]; }; then
+  # STAGE1-PROFILE 12-06: stage 1 writes the stage-1 record (router DRC count, all-layer short scan, PG connectivity, database sha256) and spools
+  # the tier ROUTED export instead of the timing sign-off (stage 2); never changes rc
+  if [ -n "$S1" ]; then S1O="$K/stage1"; [ ! -e "$S1O/signoff.json" ] || S1O="$K/stage1_$(date +%Y%m%d_%H%M%S)_$$"
+    SIGNOFF_DOCKER=${SIGNOFF_DOCKER:-docker} python3 -I "$K/signoff.py" stage1 --run-dir "$K/run" --kit "$K" --out "$S1O" --image "$IMAGE" > "$S1O.log" 2>&1
+    grep -E '^STAGE1|^AUTO_EXPORT|^  - ' "$S1O.log" | head -12
+  else
   SO="$K/signoff"; [ ! -e "$SO/signoff.json" ] || SO="$K/signoff_$(date +%Y%m%d_%H%M%S)_$$"
   # KW-FIX-32 11-07 (COORD 19:0x, FLOW-CHILD-ETM-CONTEXT at sign-off, DIE-HBM-89 q_spb2 vE): signoff.py runs on the
   # host and counts an unexpanded child ETM only with the parent flow tag; give it the GRT gate's FT (env, else
@@ -12014,6 +12014,7 @@ if [ $rc = 0 ] && [ -z "$S1" ] && { [ $GOAL = route ] || [ $GOAL = finish ]; }; 
   SIGNOFF_DOCKER=${SIGNOFF_DOCKER:-docker} python3 -I "$K/signoff.py" run --run-dir "$K/run" --kit "$K" \
     --out "$SO" --image "$IMAGE" --corners tt,ff ${FT:+--flow-tag "$FT"} > "$SO.log" 2>&1
   grep -E '^SIGNOFF|^  - ' "$SO.log" | head -12
+  fi
 fi
 exit $rc
 """

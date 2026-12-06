@@ -37,6 +37,7 @@ PAPERWORK = {
     "COMPOSEDROP": "compose-drop bookkeeping; the bind is the authority",
     "TYPE_DEFINE_NOEFFECT": "a define without effect is a lint finding",
     "RESET_RELAY_RECORD": "recorded reset relay name is a timing / paperwork record",
+    "ENV-EFFECT": "a requested knob that did not reach config.mk; the stage-1 runner ignores the hold / setup repair knobs anyway",
     "LEC": "equivalence is stage 3",
     "HOLD_GATE": "hold is stage 2",
     "SETUP_GATE": "setup timing is stage 2",

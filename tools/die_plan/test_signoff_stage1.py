@@ -72,7 +72,7 @@ def test_run_kit_stage_switch():
     assert subprocess.run(["bash", "-n"], input=rk, capture_output=True, text=True).returncode == 0
     assert 'S1=1; ST=$(head -1 "$K/stage" 2>/dev/null); ST=${OT_STAGE:-${ST:-1}}; case "$ST" in 2|3) S1=;; esac' in rk
     assert '-e OT_S1="$S1"' in rk and "$M grt SKIP_INCREMENTAL_REPAIR=1" in rk.replace("\\", "")
-    assert '"$K/signoff.py" stage1 --run-dir "$K/run" --kit "$K" --out "$S1O"' in rk
+    assert '"$K/signoff.py" stage1 --run-dir "$K/run" --kit "$K" --out "$S1O"' in rk and '  if [ -n "$S1" ]; then S1O="$K/stage1"' in rk
     flat = rk.replace("\\", "")
     for step in ("/work/hold_gate.tcl", "/work/pregrt_ff_hold.tcl", "legacy_gate.py /work grt", "python3 -I /work/merged_gds_drc.py kit", "bash /work/lec_async.sh wait",
                  "print-OT_HOLD_FF_MARGIN"):
@@ -102,3 +102,26 @@ def test_stage_switch_default_is_stage1(tmp_path):
     assert _switch("2", None, tmp_path) == "[]"
     assert _switch("1", "2", tmp_path) == "[1]"        # env wins
     assert _switch("junk", None, tmp_path) == "[1]"
+
+
+def test_env_provenance_and_triage_never_stop_stage1(tmp_path):
+    rk = gen_phys.RUN_KIT
+    lines = [x for x in rk.splitlines() if "if [ $EPR = 14 ]" in x]
+    assert len(lines) == 2 and all("STAGE1-ADVISORY ENV-PROVENANCE" in x and "2|3) echo \"FAIL_PREFLOOR" in x for x in lines)
+    k = tmp_path / "k"
+    k.mkdir()
+    def go(stage):
+        env = {"PATH": "/usr/bin:/bin", "K": str(k), "EPR": "14", "EPV": "ENV-PROVENANCE FAIL: OT_X changed"}
+        if stage:
+            env["OT_STAGE"] = stage
+        return subprocess.run(["bash", "-c", lines[0].strip() + "; echo WENT-ON"], env=env, capture_output=True, text=True)
+    r = go(None)
+    assert r.returncode == 0 and "WENT-ON" in r.stdout and "STAGE1-ADVISORY ENV-PROVENANCE" in r.stderr and not (k / "FAIL_PREFLOOR").exists()
+    r = go("2")
+    assert r.returncode == 14 and (k / "FAIL_PREFLOOR").exists()
+    flat = rk.replace("\\", "")
+    for step in ("SETUP_TRIAGE pre-route setup estimate", "/work/hop_census.py", "/work/postplace_setup_stop.py --log"):
+        ls = flat.splitlines()
+        i = next(n for n, x in enumerate(ls) if step in x)
+        blk = "\n".join(ls[max(0, i - 12):i + 1])
+        assert '[ -z "$OT_S1" ]' in blk or '[ -n "$HM" ]' in blk, step       # the triage runs only with a hold margin, which stage 1 never sets

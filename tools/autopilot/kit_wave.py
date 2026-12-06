@@ -297,6 +297,7 @@ for root, dirs, files in os.walk(K):
             a = m.rstrip("/")
             if a.startswith(K.rstrip("/")) or a.startswith(W.rstrip("/")): continue
             if re.search(r"[*?\[]", a) or re.fullmatch(r"/(?:srv|home)/[^/]+(?:/claude)?", a) or a.rstrip("/").endswith("/claude"): continue   # globs / roots of the script's own search, not files
+            if re.fullmatch(r"/srv/[^/]+/claude/rt(?:/.*)?", a): continue   # STAGE1-PROFILE 12-06 (LEAF-REG t13 / t3: kit_resume.py RT_ROOT -> IMPOSSIBLE BIGDIR): the fleet runtime root and its snapshots are the tools every host has, never a kit input to copy in
             if MODE != "copy":
                 rows.append((os.path.relpath(p, K), "OUTSIDE", a)); continue
             r = copy_in(a)
@@ -11376,6 +11377,26 @@ CHAIN_NOT_RUN_RETRIES = 2                                # ot-run answered NOT R
 CHAIN_RETRY_WAIT_S = 120
 CHAIN_STAGES = GT.CHAIN_STAGES
 CHAIN_ENV_KEEP = ("OT_LANE", "OT_HUB_NAME", "OT_STATUS_DIR", "OT_WAIT_LEDGER", "OT_RUN_PLAN_OK")
+STAGE1_SPOOL_PY = r'''
+import hashlib, json, os, socket, sys, time
+a = json.loads(sys.argv[1]); out = {}
+try:
+    raw = open(a["signoff"], "rb").read(); rec = json.loads(raw)
+    if rec.get("profile") == "stage1" and rec.get("tier") == "ROUTED":
+        sha = hashlib.sha256(raw).hexdigest()
+        sp = a.get("spool") or os.path.expanduser("~/.local/state/ot-auto-export/spool")
+        os.makedirs(sp, exist_ok=True)
+        row = dict(schema="opentallas.auto_export.spool.v1", signoff=os.path.realpath(a["signoff"]), record=sha, host=socket.gethostname(),
+                   name=rec.get("name"), generated=rec.get("generated"), queued=time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+                   die=a.get("die"), element=a.get("element"), kind=None, via="stage1")
+        p = os.path.join(sp, sha[:16] + ".json"); t = p + ".tmp%d" % os.getpid()
+        open(t, "w").write(json.dumps(row)); os.replace(t, p); out["queued"] = p
+    else:
+        out["error"] = "not a stage-1 ROUTED record (%s/%s)" % (rec.get("profile"), rec.get("tier"))
+except Exception as e:
+    out["error"] = "%s: %s" % (type(e).__name__, str(e)[:160])
+print("AP_JSON " + json.dumps(out))
+'''
 CHAIN_RECEIPT_PY = r'''
 import glob, json, os, sys
 K = sys.argv[1]; out = {}
@@ -11735,6 +11756,24 @@ def private_chain(sp, res, out, goal, run, fail, completed, popen=subprocess.Pop
             print("KW_AUTO_EXPORT " + (export.get("queued") or "not queued: " + str(export.get("error") or "?")), flush=True)
         (out / "result.json").write_text(json.dumps(res, indent=1))
         print(f"KW_CHAIN SIGNED {sp['die']}/{sp['item']} on {kh}:{K}", flush=True)
+        return 0
+    if rc == 0 and chain.get("verdict") == "ROUTED":
+        # STAGE1-PROFILE 12-06 (OWNER rule 1: stage 1 = exported detailed routing only): the kit routed and wrote its stage-1 record (router DRC
+        # count, short scan 0, PG PASS).  A result, never SIGNED: no provenance / count record; the record is spooled for the tier ROUTED export
+        # on the kit host (the sealed runner's HOME is read-only, so signoff.py stage1 may not have spooled it itself).
+        res.update(stage="route", verdict="ROUTED", tier="ROUTED", evidence=f"{kh}:{chain.get('signoff') or K}")
+        if chain.get("signoff") and os.environ.get("OT_AUTO_EXPORT", "1") != "0":
+            args = {"signoff": chain["signoff"], "die": sp["die"], "element": sp["item"], "spool": os.environ.get("OT_AUTO_EXPORT_SPOOL")}
+            try:
+                _, etxt = run("stage1_export", remote(f"python3 -I - {shlex.quote(json.dumps(args))} <<'KWS1'\n{STAGE1_SPOOL_PY}\nKWS1"), timeout=120, idempotent=True)
+                rows = [line[8:] for line in (etxt or "").splitlines() if line.startswith("AP_JSON ")]
+                export = json.loads(rows[-1]) if rows else {"error": "build host returned no export receipt"}
+            except Exception as e:                         # noqa: BLE001 - the export never changes the result
+                export = {"error": f"{type(e).__name__}: {e}"[:200]}
+            res["auto_export"] = export
+            print("KW_AUTO_EXPORT " + (export.get("queued") or "not queued: " + str(export.get("error") or "?")), flush=True)
+        (out / "result.json").write_text(json.dumps(res, indent=1))
+        print(f"KW_CHAIN ROUTED (stage 1) {sp['die']}/{sp['item']} on {kh}:{K}", flush=True)
         return 0
     stage = failed_stage or ("signoff" if chain.get("verdict") in ("NOT_SIGNED", "SIGNOFF_MISSING") else
                              "lec" if str(chain.get("verdict") or "").startswith("LEC") else "chain")
@@ -14230,6 +14269,14 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
     if kit_rtl_arg:
         gl = kit_rtl_closure_cmd(W, src, "relocate", chain=False, guard=True) + gl
     _ee = env_effect_refusal(sp, run, remote, K)
+    if _ee:                                              # STAGE1-PROFILE 12-06: in stage 1 the runner ignores the hold / setup knobs of config.mk; a knob that did not reach it is a line, not a refusal
+        try:
+            sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "die_plan"))
+            import stage_profile as _STG
+            if _STG.advisory("ENV-EFFECT", _ee, out=sys.stdout):
+                _ee = ""
+        except ImportError:
+            pass
     if _ee:                                              # LAUNCH-GUARD 11-23 (COORD): a requested OT_* knob that did not reach the kit's effective config.mk
         print(f"KW_STAGE env_effect {now_s()} :: LAUNCH-REFUSED {sp['die']}/{T}: ENV-EFFECT {_ee}", flush=True)
         return fail("env_effect", f"LAUNCH-REFUSED (kit not routed): ENV-EFFECT {_ee}", f"{G}:{K}/config.mk")

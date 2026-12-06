@@ -1135,6 +1135,11 @@ if gl:
 out["goal"] = goal
 chain_records = glob.glob(os.path.join(K, "autopilot_chain*.json"))
 out["chain"] = jl(max(chain_records, key=os.path.getmtime)) if chain_records else None
+s1_records = [p for p in glob.glob(os.path.join(K, "stage1*", "signoff.json")) if os.path.getmtime(p) >= since]
+if s1_records:      # STAGE1-PROFILE 12-06: the stage-1 record (route + short scan + PG), written instead of the timing sign-off
+    s1 = jl(max(s1_records, key=os.path.getmtime)) or {}
+    out["stage1"] = {"path": max(s1_records, key=os.path.getmtime), "tier": s1.get("tier"), "reasons": (s1.get("reasons") or [])[:4],
+                     "drc": ((s1.get("checks") or {}).get("drc") or {}).get("count")}
 cts = [p for p in glob.glob(os.path.join(K, "run", "results", "asap7", "*", "base", "4_cts.odb")) if os.path.getmtime(p) >= since]
 if cts: out["cts_odb"] = max(cts, key=os.path.getmtime)
 grt = [p for p in glob.glob(os.path.join(K, "run", "results", "asap7", "*", "base", "5_1_grt.odb")) if os.path.getmtime(p) >= since]
@@ -1617,6 +1622,13 @@ def classify(c, client):
     if client.get("preflight_fail"):
         return "STRUCTURAL", "preflight", client["preflight_fail"]
     so = c.get("signoff")
+    s1 = c.get("stage1")
+    if isinstance(s1, dict) and not so and c.get("goal") != "grt":
+        # STAGE1-PROFILE 12-06 (OWNER rule 1): a stage-1 kit ends at its routed record; no timing sign-off exists and none is missing.
+        # ROUTED = the existing routed-not-signed class (review.tsv, terminal, never resubmitted as infra); timing is stage 2.
+        if s1.get("tier") == "ROUTED":
+            return "NEAR-MISS", "routed", f"STAGE1 ROUTED (router DRC {s1.get('drc')}, short scan 0, PG PASS; tier ROUTED export; timing is stage 2): {s1.get('path')}"
+        return "STRUCTURAL", "routed-not-signed", "STAGE1 NOT-ROUTED: " + "; ".join(str(r) for r in (s1.get("reasons") or []))[:400]
     if c.get("goal") == "grt" and (so or c.get("route_odb")):
         return "STRUCTURAL", "diagnostic-overrun", "GRT-only runner produced detailed-route/signoff output; no release scope"
     if so and SP.is_minimal():
