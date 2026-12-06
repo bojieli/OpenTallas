@@ -1,4 +1,4 @@
-module qkd_ectlk_reference #(parameter integer QK_ISSUE_AGE = 37, parameter integer RESPONSE_LAT = 26, parameter integer HXK = 13) (
+module qkd_ectlk_reference #(parameter integer QK_ISSUE_AGE = 37, parameter integer RESPONSE_LAT = 26, parameter integer HXK = 19) (
 
     input wire [15:0] rsp_epoch,
     input wire [5:0] rsp_layer,
@@ -66,7 +66,7 @@ module qkd_ectlk_reference #(parameter integer QK_ISSUE_AGE = 37, parameter inte
 endmodule
 
 
-module qkd_ectlk_q0 #(parameter integer QK_ISSUE_AGE = 37, parameter integer RESPONSE_LAT = 26, parameter integer HXK = 13) (
+module qkd_ectlk_q0 #(parameter integer QK_ISSUE_AGE = 37, parameter integer RESPONSE_LAT = 26, parameter integer HXK = 19) (
     input wire [0:0] ck,
     input wire [15:0] rsp_epoch,
     input wire [5:0] rsp_layer,
@@ -2752,7 +2752,7 @@ module qkd_ectlk_q0 #(parameter integer QK_ISSUE_AGE = 37, parameter integer RES
     );
 endmodule
 
-module qkd_ectlk_q1 #(parameter integer QK_ISSUE_AGE = 37, parameter integer RESPONSE_LAT = 26, parameter integer HXK = 13) (
+module qkd_ectlk_q1 #(parameter integer QK_ISSUE_AGE = 37, parameter integer RESPONSE_LAT = 26, parameter integer HXK = 19) (
     input wire [0:0] ck,
     input wire [0:0] rst_n,
     input wire [282:0] si,
@@ -5593,7 +5593,7 @@ module qkd_ectlk_q1 #(parameter integer QK_ISSUE_AGE = 37, parameter integer RES
     );
 endmodule
 
-module qkd_ectlk_q2 #(parameter integer QK_ISSUE_AGE = 37, parameter integer RESPONSE_LAT = 26, parameter integer HXK = 13) (
+module qkd_ectlk_q2 #(parameter integer QK_ISSUE_AGE = 37, parameter integer RESPONSE_LAT = 26, parameter integer HXK = 19) (
     input wire [0:0] ck,
     input wire [0:0] rst_n,
     input wire [14:0] si,
@@ -8437,7 +8437,7 @@ module qkd_ectlk_q2 #(parameter integer QK_ISSUE_AGE = 37, parameter integer RES
     );
 endmodule
 
-module qkd_ectlk_q3 #(parameter integer QK_ISSUE_AGE = 37, parameter integer RESPONSE_LAT = 26, parameter integer HXK = 13) (
+module qkd_ectlk_q3 #(parameter integer QK_ISSUE_AGE = 37, parameter integer RESPONSE_LAT = 26, parameter integer HXK = 19) (
     input wire [0:0] ck,
     input wire [0:0] rst_n,
     input wire [536:0] si,

@@ -26,7 +26,7 @@ module qkd_ectl3_kiss_st_cols #(
     // the values the hardened qkd_ectlk_q0..q3 views of record were built at (one pair, edited only with a new signed set)
     localparam integer CORE_QK = 37;
     localparam integer CORE_RL = 26;
-    localparam integer CORE_HXK = 13;
+    localparam integer CORE_HXK = 19;
     generate
         if (HXK != CORE_HXK || MUT != 0 || QK_ISSUE_AGE != CORE_QK || RESPONSE_LAT != CORE_RL) begin : g_param_mismatch
             qkd_ectl3_kiss_st_cols__columns_built_for_other_params u_param_mismatch ();
