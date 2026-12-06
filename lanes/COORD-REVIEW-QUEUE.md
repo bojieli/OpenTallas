@@ -82214,3 +82214,6 @@ epyc9: codex3-headclk-clock-region5-e9.service,codex3-headclk-r-capacity-drt-e9.
 epyc10: ok
 epyc13: codex3-headclk-r-cugr-ff-e13.service,codex3-headclk-r-cugr-ff-merged6-e13.service,codex3-headclk-r-cugr-ff-stage1-e13.service,codex3-headclk-r-cugr-ff-timing6-e13.service,ot-autoclean.service
 - 2026-12-06 09:25 PST DIED [FLOW-RESUME] ot-push-main otpush-tolerant-swine-4087834 on tolerant-swine: rc=4 after 688 s, ended 09:25:27, log /srv/opentallas-scratch2/claude/FLOW-RESUME/push6.out, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=TESTS FAILED rc=2; nothing pushed | ot-push-main: rc 4: TESTS FAILED rc=2; nothing pushed
+- 2026-12-06 09:25 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> S81-ROWS-R2-LEAF, LEAF-VP2, COORD; cc FP-CONVERGE-S81] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): S81 ot_s81sl_leaf__t35 PLACE-GP 101h05m epyc13:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/866fe34574/private/S81-ROWS-R2-LEAF/ot_s81sl_leaf__t35_1202070518/gen/ot_s81sl_leaf__t35/vis_review/place-gp-1202-0400PST
+  [redirect] S81-ROWS-R2-LEAF -> COORD (chain end LEAF-VP2 is dead per LIVE-LANES.tsv; die integrator)
+  [redirect] S81-ROWS-R2-LEAF -> LEAF-VP2 (stood down; chain S81-ROWS-R2-LEAF > LEAF-VP2)
