@@ -478,7 +478,20 @@ class DropOverlay(Base):
         self.assertNotIn("tools/die_plan/b.py", nm["overlay"])
 
 
+class _NoRefuse:
+    """the delete guard refuses anything written in the last 15 min; these tests build their trees seconds ago"""
+    @staticmethod
+    def refuse(path):
+        return ""
+
+
 class Retire(Base):
+    def setUp(self):
+        super().setUp()
+        p = mock.patch.object(SM, "_guard", lambda: _NoRefuse)
+        p.start()
+        self.addCleanup(p.stop)
+
     def test_older_dn_deleted_unless_referenced_or_in_use_base_kept(self):
         d = self.t + "/trees"
         os.makedirs(d)
