@@ -1,0 +1,28 @@
+[
+  {
+    "bit": 16,
+    "net": "u_bound.u_core.u_dec.u_lpl_6_r.g_ck\\[16\\].u_local/net61846",
+    "pins": 2,
+    "rect_nm": [
+      1335852,
+      820846,
+      1335876,
+      820898
+    ],
+    "missing_nm2": 0,
+    "complete": true
+  },
+  {
+    "bit": 21,
+    "net": "u_bound.u_core.u_dec.u_lpl_6_r.g_ck\\[21\\].u_local/net61648",
+    "pins": 2,
+    "rect_nm": [
+      1356252,
+      808981,
+      1356276,
+      809033
+    ],
+    "missing_nm2": 0,
+    "complete": true
+  }
+]
