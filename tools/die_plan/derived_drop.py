@@ -101,7 +101,9 @@ def name_refs(t):
     def walk(o, path):
         items = o.items() if isinstance(o, dict) else enumerate(o) if isinstance(o, list) else ()
         for k, v in items:
-            if k in SKIP_KEYS:
+            # The archived native graph defines names in its own RTL hierarchy.
+            # Gen verifies all its nodes and edges against the original bound source.
+            if k in SKIP_KEYS or (path == "clock/landing_contract" and k == "bound_native_reset"):
                 continue
             if isinstance(v, str) and (RELAY.match(v) or TAP.match(v)):
                 out[f"{path}/{k}"] = v

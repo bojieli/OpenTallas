@@ -1,0 +1,90 @@
+{
+ "tree": "/srv/opentallas-scratch2/claude/CODEX2-LEAF74/native-row/source",
+ "plan": "/srv/opentallas-scratch2/claude/CODEX2-LEAF74/native-row/final-t74.full.json",
+ "plan_sha256": "575e53111476069748a4be18221ded337e7cdebdb2e0c955054529d3f966eb26",
+ "result": "FAIL",
+ "findings": [
+  "FAIL SEATMATCH-UNCHECKED not checked: FileNotFoundError: [Errno 2] No such file or directory: '/srv/opentallas-scratch2/claude/BLK-S81-LPADRST/v2_1201/gate/bind/plan_gate_pre.json'",
+  "FAIL DERIVEDNAME ot_s81sl_leaf__t74: 235 of 1386 referenced relay / tap name(s) not emitted by the type's current reset tree / tap table (clock/landing_contract/bound_native_reset/tree/relays/103/q = rst_rl_103; clock/landing_contract/bound_native_reset/tree/relays/104/d = rst_rl_103; clock/landing_contract/bound_native_reset/tree/relays/107/q = rst_rl_107; clock/landing_contract/bound_native_reset/tree/relays/108/d = rst_rl_107); run landing_remap --resets anchor (TREE's tools)"
+ ],
+ "advisories": [],
+ "passes": [
+  "PASS START-SETTLE root_settle_cycles 1245 >= ready bound 1222; boot_budget raw_reset_release_max_cycles 331 == plan max release 331; sidecar /srv/opentallas-scratch2/claude/CODEX2-LEAF74/native-row/source/physical/die_plan/s81/plan_of_record/native_bind/c10b_r11_rstreach2_landing_1128settle1245.json"
+ ],
+ "pre_record": {
+  "record": "PRE-RECORD-1125",
+  "passes": [
+   "PASS START-SETTLE root_settle_cycles 1245 >= ready bound 1222; boot_budget raw_reset_release_max_cycles 331 == plan max release 331; sidecar /srv/opentallas-scratch2/claude/CODEX2-LEAF74/native-row/source/physical/die_plan/s81/plan_of_record/native_bind/c10b_r11_rstreach2_landing_1128settle1245.json"
+  ],
+  "levels": "9c2e293d3cbc",
+  "tree": "/srv/opentallas-scratch2/claude/CODEX2-LEAF74/native-row/source",
+  "plan": "/srv/opentallas-scratch2/claude/CODEX2-LEAF74/native-row/final-t74.full.json",
+  "plan_sha256": "575e53111476069748a4be18221ded337e7cdebdb2e0c955054529d3f966eb26",
+  "asbuilt": "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2e_leafv2_1201/physical/die_plan/s81/plan_of_record/native_bind/asbuilt_c10b_r11_rstreach2_1129landties.json",
+  "asbuilt_sha256": "9e4211590364af1daf0df83b8a7d33e9b6c0e9ab458ace7242bc02cacaff4c7a",
+  "baseline": "/srv/opentallas-scratch2/claude/BLK-S81-LPADRST/v2_1201/gate/plan.json",
+  "baseline_sha256": "bcde5907366e2bc9af03f009f164bf7146b20f91312ee46eb3abd61ca99642b2",
+  "types": [
+   "ot_s81sl_leaf__t74"
+  ],
+  "skip": [
+   "ABSPATH",
+   "ABSTRACT-BLANKET-OBS",
+   "ADVISORY",
+   "DEPTH",
+   "FENCEGEOM",
+   "FTSITE",
+   "HALOCORNER",
+   "INOUTLINE",
+   "LATPKG",
+   "R8BOUND",
+   "R8STALE",
+   "ROWS",
+   "RSTNAMES",
+   "RSTPIN",
+   "RSTREACH",
+   "SOFTREACH",
+   "STALETABLE",
+   "STNINV",
+   "STNXREF",
+   "STRAPREACH",
+   "TAPREACH",
+   "TOOLSTALE",
+   "TREEPRE"
+  ],
+  "tools": "/srv/opentallas-scratch2/claude/CODEX2-LEAF74/wt/tools/die_plan",
+  "result": "FAIL",
+  "fails": [
+   "FAIL SEATMATCH-UNCHECKED not checked: FileNotFoundError: [Errno 2] No such file or directory: '/srv/opentallas-scratch2/claude/BLK-S81-LPADRST/v2_1201/gate/bind/plan_gate_pre.json'",
+   "FAIL DERIVEDNAME ot_s81sl_leaf__t74: 235 of 1386 referenced relay / tap name(s) not emitted by the type's current reset tree / tap table (clock/landing_contract/bound_native_reset/tree/relays/103/q = rst_rl_103; clock/landing_contract/bound_native_reset/tree/relays/104/d = rst_rl_103; clock/landing_contract/bound_native_reset/tree/relays/107/q = rst_rl_107; clock/landing_contract/bound_native_reset/tree/relays/108/d = rst_rl_107); run landing_remap --resets anchor (TREE's tools)"
+  ],
+  "warns": [
+   "WARN SCHEMA-JSON-STALE /srv/opentallas-scratch2/claude/CODEX2-LEAF74/native-row/source/tools/die_plan/die_plan.schema.json differs from the dump of /srv/opentallas-scratch2/claude/CODEX2-LEAF74/native-row/source/tools/die_plan/schema.py (re-dump: python3 -I tools/die_plan/schema.py dump-schema)",
+   "WARN GEOM-INHERITED 3 station/relay sites lie over other hard cores (tolerated: adopted plans carry them; --baseline-plan refuses new ones, --strict-cores all)",
+   "WARN LANDREMAP-ADVISORY ot_s81sl_leaf__t74: 2 stale landing reset reference(s) are re-picked by the bind itself (reset_tree_anchor / LOCAL-RESET-RAW-1; GATE-AGREE-R1), no landing_remap needed",
+   "WARN MONLEG-REACH-SRC-SUMMARY 1 sources on 1 types over 405 um (0 over 900, max 438); fix: rows_s81_monleg.py PLAN_IN PLAN_OUT --src, then rows_s81_monleg_src.py for the rest",
+   "WARN GENDRY-SUMMARY 1 changed type(s) generated dry (1 kit-RTL from the bound RTL), 0 kit-RTL classified not generated, 0 failed; wave kit_rtl mode bind (default for die s81 (kit_wave.json not readable here; every live wave die runs kit_rtl bind/script)); clock-landing /srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2e_leafv2_1201/physical/die_plan/s81/plan_of_record/native_bind/c10b_r11_rstreach2_landing_1128settle1245.json (as-built clock_landing_table (as the wave))",
+   "WARN RELAYSINK 65 relay_depth row(s) on generated inbound lane-pad inputs: strict bind requires each named pad and applies its input stages",
+   "WARN ENTRYFOOT ot_s81sl_leaf__t74: 1 early core tap(s) did not follow their moved hard core since the baseline (clk_c2 u_lf.u_vn.u_b.clk: core moved (+0,-120.96) tap moved (+0.44,-120.984)); shift each tap xy by its core's delta",
+   "WARN DERIVEDNAME ot_s81sl_leaf__t74: 1 referenced relay name(s) gone from the tree that the bind re-picks / re-solves itself (e.g. clock/landing_local_resets/1/raw = rst_rl_277)"
+  ],
+  "advisories": 0,
+  "seconds": 1584,
+  "time": 1796530012,
+  "reset_forms": {
+   "ot_s81sl_leaf__t74": "24f2bfa23f3ba0da3bc81879e3b4703328727e821658ee9f1e4b4c0d211f66c0"
+  },
+  "crash_warn": false
+ },
+ "reset_forms": {
+  "ot_s81sl_leaf__t74": "24f2bfa23f3ba0da3bc81879e3b4703328727e821658ee9f1e4b4c0d211f66c0"
+ },
+ "reset_receipt": {
+  "resign_required": [],
+  "no_receipt": []
+ },
+ "base": "/srv/opentallas-scratch2/claude/BLK-S81-LPADRST/v2_1201/gate/plan.json",
+ "inherited": [],
+ "gone": [],
+ "changed": []
+}

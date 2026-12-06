@@ -2544,7 +2544,10 @@ def seat_bind_is_of_plan(plan, bind_dir):
     """True when the finished bind in bind_dir was made from this plan file (sha256 in bind_report / provenance, else the same path)"""
     sha = hashlib.sha256(Path(plan).read_bytes()).hexdigest()
     for n in ("provenance_bind.json", "plan_gate_pre.json", "bind_report.json"):
-        d = _load(Path(bind_dir) / n)
+        try:
+            d = _load(Path(bind_dir) / n)
+        except FileNotFoundError:
+            continue
         if not isinstance(d, dict):
             continue
         txt = json.dumps({k: v for k, v in d.items() if k in ("provenance", "plan", "plan_sha256", "sha256", "plan_sha")})

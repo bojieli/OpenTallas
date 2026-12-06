@@ -1713,6 +1713,17 @@ SCHEMA = {
 # status hops are checked by landing_contract.py; default plans are unchanged.
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["clock"]["properties"]["landing_contract"] = {
     "type": "object", "properties": {
+        "bound_native_reset": {
+            "type": "object", "description": "Immutable native reset graph and source RTL identity when the landing collectors use a distinct physical tree.",
+            "additionalProperties": False, "required": ["schema", "plan_type", "tree", "tree_sha256", "bound_rtl_sha256"],
+            "properties": {
+                "schema": {"const": "opentallas.bound_reset_source.v1"},
+                "plan_type": {"type": "string", "minLength": 1},
+                "tree": {"type": "object", "minProperties": 1},
+                "tree_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+                "bound_rtl_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            },
+        },
         "bands": {"type": "object", "additionalProperties": {"type": "object", "properties": {
             "pinslot_profile": {"type": "object", "additionalProperties": False,
                 "required": ["inset_um", "guard_east_um", "guard_seats_um"],

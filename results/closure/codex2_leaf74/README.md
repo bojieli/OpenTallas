@@ -57,3 +57,7 @@ The station preparation command emits the native-bank and bus placement Tcl and 
 For t74, all 51 emitted RTL files match the measured kit byte-for-byte. Source preparation confirmed both two-stage bus chains. The six-file physical placement comparison found the same 730 native-bank, 189 feedthrough-bit and three clock-pin differences reported by the plan comparison. All other compared calls and pin shapes match. The 833 ps clock and report-only stage-balance setting appear in the emitted kit. See `materialized-t74-receipt.json` and `materialized-t74-geometry.json`.
 
 The optional post-hold GRT repair and the input hashes verified on both route hosts are in [margin45](margin45/README.md).
+
+The generic t10 invocation produced a 43-file native-bound kit with 956 reset relays, 959 hierarchy paths and both planned two-stage bus chains. Its source census passed, its emitted SDC sets 833 ps, and its stage balancer reports only. See `materialized-t10-receipt.json`.
+
+The initial PRE run on the receipt-pinned t74 source passed GENDRY. DERIVEDNAME misclassified 235 references inside the 695-relay native graph as external references to the landing collector graph, and SEATMATCH stopped at an absent optional bind-provenance file. The original findings are preserved in `pre-receipt-pinned.json`. The updated checker distinguishes native graph definitions from external references, while physical generation verifies every native edge and path against the source RTL. SEATMATCH now continues to the remaining provenance records when an optional file is absent.

@@ -1,0 +1,126 @@
+{
+  "t10": {
+    "type": "ot_s81sl_leaf__t10",
+    "plan_sha256": "c8f87b3f1e0f33e42750d41bbcbf2940d427424961cc0a86023ccf2ffc4777f2",
+    "kit_directory": "/srv/opentallas-scratch2/claude/CODEX2-LEAF74/native-row/source-verified-t10-kit/ot_s81sl_leaf__t10",
+    "bound_files": 43,
+    "bind_receipt_sha256": "815ae8f2cf7d0e3199b9fbf9ee482844a8307559306a54c84613ea976b583714",
+    "bound_top_sha256": "0451498aedf1b8f0f0760353aeed15b55ef1cf1e39a0d0d8a186b6ab5cd7bc67",
+    "bound_reset": {
+      "file": "bound_reset.json",
+      "tree_sha256": "6f0a91fda7c043f3ecc4a22fba64e8d37332dfaa7430d1b07f86e73ef86e0787",
+      "source": "tree used by this bound RTL emission"
+    },
+    "native_relays": 956,
+    "native_hierarchy_paths": 959,
+    "physical_nodes": 958,
+    "native_reset_authority": "captured bound tree + exact native RTL hierarchy/port topology",
+    "emitted_sha256": {
+      "macro_place.tcl": "2179adbfa068b1faeb1d509f3e7372250005d4a3b202d1619f01e99370f951bb",
+      "constraint.sdc": "ae6dc90562461ce4fb5e23a9d8b9fe2c2205f441ef0f0a9cada5791ac0019f31",
+      "io.tcl": "7a2761a148989243b78e361952e59c5f3c78952928e149c6e83c4a278518550c",
+      "istations.tcl": "803b28c6c929ea9c200c7b6d2c26b4badd39908d0dd48cf0db49cebc0255a459",
+      "landing_placement.tcl": "87f75e64fdad545020392020f432e66af75e0598ba2a253a7c0bcf2298fe8959",
+      "ft_bit_sites.tcl": "75e155ebc8a723021234f737baf246bdae2cc1e7273a856bcb050ceaa6ea842e",
+      "ft_stations.txt": "e76ad7ec4994924cb6915a1b90d7aab8595d5ab0e9bf99515d000b649defe032",
+      "config.mk": "ee0dd6aced5e908859afe3c782163aaa2e03f6aaea70aaaa23c5c0821f138f8f",
+      "../run_kit.sh": "89439332b6305c58f12d1ba688291a47e5ab4004da7d9135ebe33b6d86bf8123",
+      "bound_native_reset.json": "c18bdb1130882cb635134ae881ddf5bf6e0287367aaf95a7d0cbf052fee4e1f3"
+    },
+    "source_rtl_hashes": {
+      "/srv/opentallas-scratch2/claude/CODEX2-LEAF74/native-row/exact-generated-t10-bind/s81p_ot_s81sl_leaf__t10.sv": "0451498aedf1b8f0f0760353aeed15b55ef1cf1e39a0d0d8a186b6ab5cd7bc67",
+      "/srv/opentallas-scratch2/claude/CODEX2-LEAF74/native-row/exact-generated-t10-bind/s81p_ot_s81sl_leaf__t10_bound.sv": "cc1dc0dec6496af27f4035a2170dd3a78f8afdc4e5c2c066a5d6b10258644fb8",
+      "/srv/opentallas-scratch2/claude/BLK-S81-LPADRST/v2_1201/gate/bind/rtl/bind_cells.sv": "c42ea46cf8b5a7f0b06a3328eb39bfd3f6fb2d1c1a76215edb1731a48c204fa3",
+      "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2e_leafv2_1201/rtl/lib/ot_reset_sync.sv": "607e5cbb71e4912c3ac966fa555b1be83bf5f0346b41b69411e46a641c4e326a",
+      "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2e_leafv2_1201/physical/asap7_memory_macros_v2/ot_sram_1r1w_512x128_m4_r0c0/ot_sram_1r1w_512x128_m4_r0c0_bb.v": "ce382bf1c109f86423635ae7636660e27fef257eaba67364728c6a07f52bc81f",
+      "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2e_leafv2_1201/rtl/dsrom_sys/s81_dv/slice/ot_s81sl_vsw.sv": "ce67481f393f22c05f3fc4ffbe2eee06e35bceb0039b1974b72f633bc36573f8",
+      "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2e_leafv2_1201/rtl/dsrom_sys/s81_suhc/hier/ot_s81_su_sw.sv": "6ce300eb50ee9c39fb46c6d10987045c09b1d17f476c9c9328b3ab199a33c531",
+      "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2e_leafv2_1201/physical/asap7_memory_macros_v2/ot_sram_1r1w_128x256_m1_r2c2/ot_sram_1r1w_128x256_m1_r2c2_bb.v": "9352069d59a398f6946d3971477dcc989306f1351c9c205cea9d68b183728c2c",
+      "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2e_leafv2_1201/rtl/hdc/ot_hdc_sfu.sv": "b5b81d32cd4c5d56b5c8f19796a1763e565cf475980eef1d37377e198b0ba2ce",
+      "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2e_leafv2_1201/rtl/hdc/ot_hdc_fastfp_lat_f12.sv": "fca42d0f525ee4183afaadc9cebafa894a9b5abbab32d93a5991bc7b906b24b1",
+      "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2e_leafv2_1201/rtl/hdc/ot_hdc_fp32_mul_lat.sv": "8165ec2905ae85c84c193853549dd91bb44b16fdd55ec1bf6ae39aaaf47acde1",
+      "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2e_leafv2_1201/rtl/hdc/ot_hdc_fp32_add_lat.sv": "4ce896e46dfbb559c2b15b3aa0abd04b2f62dd0e1973a9e60dd0154d42ab3c51",
+      "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2e_leafv2_1201/rtl/hdc/ot_hdc_fastfp.sv": "d275d61a0f0cf5f45cdc6a89793bf8b858dad2d538f9368e2c75a189efee1db1",
+      "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2e_leafv2_1201/rtl/hdc/ot_hdc_prefix.sv": "98f2492a22012ffbaae49ac8405c2af693e16cb7bcdfafc5eb66db7943240587",
+      "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2e_leafv2_1201/rtl/hdc/ot_hdc_fp32_f12.sv": "076d6ac311d801ec9e2e9fa88b758c9a8764715f1e688f6eaac8442e7da6f414",
+      "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2e_leafv2_1201/rtl/hdc/ot_hdc_delay.sv": "6eba4602d80a0020b8af7666579f445ec04caaa6f50fc589f1c70168fbc7450f",
+      "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2e_leafv2_1201/rtl/hdc/v41x/ot_dsrom_su_f12.sv": "a84ea9b65def9cc7e6594168d5fa8dcb8c0672aea3079f9ef80ec6daba949389",
+      "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2e_leafv2_1201/rtl/hdc/v41x/ot_dsrom_su_add6.sv": "f779ce2b94b227a14202985b868f6de927340c815142f0ff00c3054a22b98007",
+      "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2e_leafv2_1201/rtl/lib/ot_rst_relay.sv": "0071a3d067e72da7a450dd265aa8390b968f0228491ed2245fe8947b499264c5",
+      "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2e_leafv2_1201/rtl/hdc/v41x/ot_dsrom_su_swiglu.sv": "3b1749f5d4c5bdea21ffe08ccf534aaf83fe693a372ad9d0c2340a0a6340452f",
+      "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2e_leafv2_1201/rtl/dsrom_sys/s81_dv/slice/ot_s81sl_vq.sv": "e10f5dcbf08f914bff340ce7a13652e115c89fd892a4678f49a8d2641599b943",
+      "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2e_leafv2_1201/rtl/dsrom_sys/s81_dv/slice/ot_s81sl_aq12x.sv": "fcc40a8ec540332b4500f0adfade6578b5a05aa504c7729ac60df2158c62a73d",
+      "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2e_leafv2_1201/rtl/hdc/v41x/ot_dsrom_aq12.sv": "eb24a7e820ea7afaf1ced280fa5352ec38a6e55b75bfdc40839b456ce49153c8",
+      "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2e_leafv2_1201/rtl/dsrom_sys/s81_dv/slice/ot_s81sl_vp.sv": "f34ffd60b924d11d688ea8548e8015d251e68f23aa9eabc1ee34e82588f12d5e",
+      "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2e_leafv2_1201/rtl/dsrom_sys/s81_dv/slice/ot_s81sl_vn.sv": "9454dcf2c8aa856384a69f7a16a4bd3f500b7e010b31068d0b1096ef35bf17c1",
+      "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2e_leafv2_1201/rtl/hdc/v41x/ot_dsrom_su_norm.sv": "37e3183895811029ce57358148d19aa0d9181f893e3cf0e8dbed81a15161fa27",
+      "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2e_leafv2_1201/rtl/hdc/v41x/ot_dsrom_fp32_add_l6.sv": "b9b633cd35f09bfa5ab05aa9312e73922412e0891e8b5e063912c2709b6d05bd",
+      "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2e_leafv2_1201/rtl/dsrom_sys/s81_dv/eng/ot_s81sl_ve.sv": "23117c41391ddf1c76a1ab3d042b60edd910b3392929af7b37486f7177ffd5bf",
+      "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2e_leafv2_1201/rtl/dsrom_sys/s81_dv/eng/ot_s81sl_ve_fp.sv": "4c4e5c42b1363b5cdb737d168ae48300be4caba140ce45f0b784b2b60abceee0",
+      "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2e_leafv2_1201/physical/die_plan/s81/bind/source_modules/portfix178/ot_s81sl_slice.sv": "f53cd548865c1f16299e35f3cd529705e780423219b777d891e4e9fedb95f65c",
+      "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2e_leafv2_1201/rtl/common/ot_dp_clk_landing_ca.sv": "ca91f7a877dcffaf115675598f6a28841201858279bc9bab80c95d2126d55ce0",
+      "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2e_leafv2_1201/rtl/common/ot_dp_clk_landing.sv": "80f7e8c310b37cc8f1a70355d6be61b8e92399c29c7b633d3560837b709e750a",
+      "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2e_leafv2_1201/rtl/common/ot_meso_fifo.sv": "64ee0ec0fddfc68a049c0bdf8adb241a54cfb323ae3dc23fbb41231b0bf2e297",
+      "/srv/opentallas-scratch2/claude/BLK-S81-LPADRST/v2_1201/gate/bind/rtl/native_glue/ot_bind_native_24076fd5ce13e3ea617f1ab3.sv": "ba866f3b17d987fd8b03950f97caaeceb72d99fac6474d12a0338226071a9e54",
+      "/srv/opentallas-scratch2/claude/BLK-S81-LPADRST/v2_1201/gate/bind/rtl/native_glue/ot_bind_native_319a0d1b9721503ed2462315.sv": "bbb5c6ea628144aaaa0de002201acd83d3d1dc44ec2a04a5fd587c0b13b1ff4f",
+      "/srv/opentallas-scratch2/claude/BLK-S81-LPADRST/v2_1201/gate/bind/rtl/native_glue/ot_bind_native_39b9e3fe1cd7efcfcfd3db16.sv": "63972658c769243da3fe6e37f0de713a78da340aed8c10092d79876b96e64918",
+      "/srv/opentallas-scratch2/claude/BLK-S81-LPADRST/v2_1201/gate/bind/rtl/native_glue/ot_bind_native_442ac0130787276840af0197.sv": "d567e8054e4ab5a5cd9b928de5c5273103bc102862c5d884ba5e6372059eb90c",
+      "/srv/opentallas-scratch2/claude/BLK-S81-LPADRST/v2_1201/gate/bind/rtl/native_glue/ot_bind_native_49fc5dcabb3fa2213db57616.sv": "915558fdb7cad6d50694c88a38fb54f2d3bba28aa33ec9ffe79f4c6b02d9998d",
+      "/srv/opentallas-scratch2/claude/BLK-S81-LPADRST/v2_1201/gate/bind/rtl/native_glue/ot_bind_native_50cbf650117b18109931fc8d.sv": "01755a2f29d606d4178c4081808aa080d1e87b0f0e4582342d127f2420625023",
+      "/srv/opentallas-scratch2/claude/BLK-S81-LPADRST/v2_1201/gate/bind/rtl/native_glue/ot_bind_native_65880f83d3582120795cb765.sv": "0b516b5324d1e93a2a9a7e6ab2645342d1267211e94be15a5227289f2ecc6274",
+      "/srv/opentallas-scratch2/claude/BLK-S81-LPADRST/v2_1201/gate/bind/rtl/native_glue/ot_bind_native_775a930c14e15dd48d984174.sv": "5535581b376a2a2ff546695a7a77bd98423597870bee4de20f3450c257e39cd3",
+      "/srv/opentallas-scratch2/claude/BLK-S81-LPADRST/v2_1201/gate/bind/rtl/native_glue/ot_bind_native_ace0ac3bb6e2b00ea5fa48a9.sv": "5f0162fb47715fd543477c8ab239c6dbc6e3e1d893230970f6ea234d878c2eca",
+      "/srv/opentallas-scratch2/claude/BLK-S81-LPADRST/v2_1201/gate/bind/rtl/native_glue/ot_bind_native_c18d1495d394abd5b1326b60.sv": "c3b8fd9106779e0e42b8479a2499bc3906e4acb0ba7c05b5a9334b6bcc4383e7"
+    },
+    "clock_constraints": [
+      "create_clock -name clk -period 833.0000 [get_ports {clk clk_t1 clk_t2 clk_t3 clk_t4 clk_t5 clk_t6 clk_t7 clk_t8 clk_t9 clk_t10 clk_t11 clk_t12 clk_t13 clk_t14 clk_t15 clk_t16 clk_t17 clk_t18 clk_t19 clk_t20 clk_t21 clk_t22 clk_t23 clk_t24 clk_t25 clk_t26 clk_t27 clk_t28 clk_t29 clk_t30 clk_t31 clk_t32 clk_t33 clk_t34 clk_t35 clk_t36 clk_t37 clk_t38 clk_t39 clk_t40 clk_t41 clk_t42 clk_t43 clk_t44 clk_t45 clk_t46 clk_t47 clk_t48 clk_t49 clk_t50 clk_t51 clk_t52 clk_t53 clk_t54 clk_t55 clk_t56 clk_t57 clk_t58 clk_t59 clk_t60 clk_t61 clk_t62 clk_t63 clk_t64 clk_t65 clk_t66 clk_t67 clk_t68 clk_t69 clk_t70 clk_t71 clk_t72 clk_t73 clk_t74 clk_t75 clk_t76 clk_t77 clk_t78 clk_t79 clk_t80 clk_t81 clk_t82 clk_t83 clk_t84 clk_t85 clk_t86 clk_t87 clk_t88 clk_t89 clk_t90 clk_t91 clk_t92 clk_t93 clk_t94 clk_t95 clk_t96 clk_t97 clk_t98 clk_t99 clk_t100 clk_t101 clk_t102 clk_t103 clk_c0 clk_c1 clk_c2 clk_c3 clk_c4 clk_c5 clk_c6 clk_c7 clk_c8 clk_c9 clk_c10 clk_c11 clk_c12 clk_c13 clk_c14 clk_c15 clk_c16 clk_c17 clk_c18 clk_c19 clk_c20 clk_c21 clk_c22 clk_c23}]",
+      "create_clock -name fclk_in_ft0_i -period 833.0000 [get_ports fclk_in_ft0_i]",
+      "create_clock -name fclk_in_ft1_i -period 833.0000 [get_ports fclk_in_ft1_i]"
+    ],
+    "stage_balance_mode": [
+      "report"
+    ],
+    "station_census": {
+      "source_sha256": "cc1dc0dec6496af27f4035a2170dd3a78f8afdc4e5c2c066a5d6b10258644fb8",
+      "raw_expected": 0,
+      "raw_emitted": 0,
+      "planned_bus_stages": {
+        "bus:leafup_o0": 2,
+        "bus:leafdn_i0": 2
+      },
+      "emitted_bus_stages": {
+        "bus:leafup_o0": [
+          "u_ist_leafup_o0_0",
+          "u_ist_leafup_o0_1"
+        ],
+        "bus:leafdn_i0": [
+          "u_lpad_leafdn_i0.r[0]",
+          "u_lpad_leafdn_i0.r[1]"
+        ]
+      },
+      "required_instances": [
+        {
+          "inst": "u_ist_leafup_o0_0",
+          "master": "ot_dp_st",
+          "kind": "bus:leafup_o0"
+        },
+        {
+          "inst": "u_ist_leafup_o0_1",
+          "master": "ot_dp_st",
+          "kind": "bus:leafup_o0"
+        },
+        {
+          "inst": "u_lpad_leafdn_i0",
+          "master": "ot_dp_dly",
+          "parameters": {
+            "W": 596,
+            "D": 2
+          },
+          "register_bits": 1192,
+          "kind": "bus:leafdn_i0"
+        }
+      ],
+      "problems": []
+    }
+  }
+}

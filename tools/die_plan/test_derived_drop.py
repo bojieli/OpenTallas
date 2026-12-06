@@ -439,3 +439,23 @@ def test_rrdrv_raw_branch_roles_and_no_broadcast_not_judged():
     assert out == ([], []), out
     out = D.rrdrv_type("rr", _rr_type(raws), RR(bc=False), _rr_hops(raws))
     assert out == ([], []), out
+
+
+def test_native_reset_graph_defines_separate_names():
+    clock = {"landing_contract": {"bound_native_reset": {"tree": {"relays": [{"d": "rst_rl_103"}]}},
+                                 "sibling_reference": "rst_rl_104"}}
+    assert D.name_refs({"clock": clock}) == {"clock/landing_contract/sibling_reference": "rst_rl_104"}
+
+
+def test_missing_optional_bind_pre_receipt_still_checks_other_provenance(tmp_path):
+    import hashlib
+    import json
+
+    plan = tmp_path / "selected.json"
+    plan.write_text("{}")
+    source_hash = hashlib.sha256(plan.read_bytes()).hexdigest()
+    report = tmp_path / "bind_report.json"
+    report.write_text(json.dumps({"plan_sha256": source_hash}))
+    assert G.seat_bind_is_of_plan(plan, tmp_path)
+    report.write_text(json.dumps({"plan_sha256": "0" * 64}))
+    assert not G.seat_bind_is_of_plan(plan, tmp_path)
