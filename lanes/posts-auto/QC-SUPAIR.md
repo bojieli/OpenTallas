@@ -1,1 +1,2 @@
 - 2026-12-06 12:38 PST DONE [QC-SUPAIR] ot-run oth-ubuntu-2251276-1796589312 on ubuntu: rc=0 after 206 s, ended 12:38:27, log none, cmd: --hosts epyc8,epyc9,epyc10 --no-spill --mem 45 --threads 2 --dir /srv/opentallas-scratch2/claude/QC-SUPAIR/sle-su-l1-r002t-1206 -- bash meas
+- 2026-12-06 13:29 PST DONE [QC-SUPAIR] ot-run oth-ubuntu-1786628-1796589916 on ubuntu: rc=0 after 2675 s, ended 13:29:41, log none, cmd: --hosts epyc8,epyc9,epyc10 --no-spill --mem 102 --threads 4 --dir /srv/opentallas-scratch2/claude/QC-SUPAIR/sle-su-l1-r002t-1206 -- bash fla
