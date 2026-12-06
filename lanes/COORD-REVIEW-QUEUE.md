@@ -77589,3 +77589,18 @@ ET02/ET03/ET04: NOT STARTED. They need region netlists of other families (h9_r0_
 - 2026-12-06 11:10 PST RESULT+RUN [KV-EA2 -> COORD, KV-LAG, KV-REFLOOR] mid-run +1 rank arm (epyc13 /srv/opentallas-scratch2/claude/KV-EA2/mid): MID_RANK 3060 ports, 6444 rank groups, 6525 cut pins. GRT ESTIMATE (not extracted; GRT is optimistic ~2x+ on ea): nominal TT worst -89.0, 1 below -42 (kvlk_254 -> e0 q_data_in[294]; port->rank hop worst only -28.7 vs extracted -236.9 on lr). Internal FF without guards -257.4 / 3449 neg; after 3120 rankhold DLL guards -157.6 / 314; after 1014 BUFx2 pads on 314 endpoints -41.8 / 29 (estimate). Now detail route on CORRIDOR2 views (e0 3161c991cebe, e2 ad774f5d732e, e6 4372cc780702, rebound by swapMaster in pre_detail): epyc13 /srv/opentallas-scratch2/claude/KV-EA2/md, ot-run detail.sh. Next: router count, fresh drt::check_drc, extracted STA, then second hold pass. Rank count +1.
 - 2026-12-06 02:57 PST OQ transplant detail route on epyc8 see transplant/router.unit.log. waiting for upstream OQ DRT seed or transplant router log.
 - 2026-12-06 02:58 PST DIED [CODEX3-QCSUC] ot-run oth-ubuntu-442118-1796552330 on renewed-glider: rc=2 after 2394 s, ended 10:58:38, log /srv/opentallas-scratch2/claude/CODEX3-QCSUC/station/rebalanced_signoff.launch, cmd: --hosts epyc9 --no-spill --dir /srv/opentallas-scratch2/claude/CODEX3-QCSUC/station --mem 56 --threads 8 -- bash measured_signoff.sh rebalan | class=DESIGN-FAIL cause=- hold_ff: FAIL WNS -50.95 ps < 0
+- 2026-12-06 02:58 PST t13 combined on epyc9: export ot-run: RAN on epyc9 (unit oth-ubuntu-595715-1796552930): exit 1. 5_2_route.json {'detailedroute__route__drc_errors': 0}
+- 2026-12-06 02:59 PST CODEX3-QCSUC full parent clock-tree-derived baseline regional cut epyc13 oth-ubuntu-408077-1796554059 DRT 0 and OpenRCX, ODB fdd8c23493d2, EXTRACTED TT/FF 77 matching tap rows. High regional slew remains at b9458/A, TT 411.66 ps and FF 425.78 ps vs 320 ps. This is the unpadded comparison route. The independently routed hold-pad v2 remains the timing-passing candidate.
+2026-12-06T10:59:12+00:00
+CODEX-Q physical status
+epyc7 lepw active most_recent_odb=4_cts.odb | [INFO GRT-0088] Layer M8      Track-Pitch = 0.0800  line-2-Via Pitch: 0.0800
+epyc7 mus_pinonly active | [INFO PSM-0040] All shapes on net VDD are connected. router=0 fresh_final=1923
+epyc7 NEARMISS final PG | ot-run: RAN on epyc7 (unit oth-ubuntu-1230061-1796504201): exit 0
+epyc7 NEARMISS final DRC | ot-run: RAN on epyc7 (unit oth-ubuntu-1268475-1796504251): exit 0
+epyc7 NH pin ECO router | ot-run: RAN on epyc7 (unit oth-ubuntu-1554099-1796504594): exit 2
+epyc9 restore exited most_recent_odb=4_cts.odb | ot-run: RAN on epyc9 (unit oth-ubuntu-3239641-1796490076): exit 143
+epyc9 spread exited most_recent_odb=3_4_place_resized.odb | ot-run: RAN on epyc9 (unit oth-ubuntu-3262852-1796490120): exit 143
+epyc9 btgroup exited most_recent_odb=3_4_place_resized.odb | ot-run: RAN on epyc9 (unit oth-ubuntu-3462503-1796490476): exit 143
+epyc9 legalroute exited most_recent_odb=4_cts.odb | ot-run: RAN on epyc9 (unit oth-ubuntu-3106044-1796498486): exit 143
+epyc8 btstream active most_recent_odb=3_place.odb | [WARNING STA-0450] virtual clock vclk can not be propagated.
+epyc8 mus_eco exited most_recent_odb=5_1_grt.odb | ot-run: RAN on epyc8 (unit oth-ubuntu-4009882-1796504353): exit 143
