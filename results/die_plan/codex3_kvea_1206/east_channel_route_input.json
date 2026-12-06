@@ -1,0 +1,14 @@
+{
+  "design": "kv3_hgcol_ea",
+  "period_ps": 833,
+  "latency_delta_cycles": 2,
+  "host": "epyc13",
+  "unit": "oth-ubuntu-3121223-1796564116",
+  "path": "/srv/opentallas-scratch2/claude/CODEX3-KVEA/east_channel",
+  "odb_sha256": "d6a41a80c960f0843a9c5f59b7c0fb4d8fef643628bfc8ea860a0560905497d5",
+  "grt_estimate_overflow": 2,
+  "guide_nets": 67983,
+  "first_pass_intermediate_drt_markers": 21711,
+  "status_at_commit": "DETAIL_ROUTE_ACTIVE",
+  "timing": "PENDING_EXTRACTED"
+}

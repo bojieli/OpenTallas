@@ -1,0 +1,52 @@
+{
+  "route_iteration": 5,
+  "status": "INTERMEDIATE_DRT_ONLY",
+  "report": "run/reports/asap7/hc_kv3_hgcol_ea__319_68x1520_64/base/5_route_drc.rpt-5.rpt",
+  "report_sha256": "bb84dff64605244b25f15810043ed9c2dacbe09fbaa6856dee78c72c0a1ebd58",
+  "markers": 3352,
+  "rules": {
+    "Short": 1434,
+    "Lef58EolKeepOut": 1039,
+    "Metal Spacing": 347,
+    "Lef58CutSpacingTable": 274,
+    "Lef58SpacingEndOfLine": 220,
+    "Cut Short": 38
+  },
+  "layers": {
+    "M3": 946,
+    "M4": 622,
+    "M5": 559,
+    "M2": 519,
+    "M7": 215,
+    "M6": 172,
+    "V4": 103,
+    "V3": 98,
+    "V6": 65,
+    "V2": 25,
+    "V5": 21,
+    "M1": 7
+  },
+  "top_25um_bins_xy_lower_left": {
+    "275,600": 1396,
+    "50,600": 962,
+    "50,575": 565,
+    "250,600": 268,
+    "275,575": 146,
+    "225,600": 11,
+    "200,600": 3,
+    "50,375": 1
+  },
+  "original_three_east_bins": 1810,
+  "top_25um_short_bins_xy_lower_left": {
+    "275,600": 584,
+    "50,600": 414,
+    "50,575": 247,
+    "250,600": 123,
+    "275,575": 61,
+    "200,600": 3,
+    "225,600": 2
+  },
+  "marker_macro_instances": {
+    "u_head2_e2": 33
+  }
+}
