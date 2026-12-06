@@ -16,3 +16,5 @@
 - 2026-12-06 11:03 PST DIED [STAGE1-PROFILE] ot-push-main otpush-tolerant-swine-3974851 on tolerant-swine: rc=4 after 462 s, ended 11:03:10, log /srv/opentallas-scratch2/claude/STAGE1-PROFILE/push_wave2.log, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=TESTS FAILED rc=2; nothing pushed | ot-push-main: rc 4: TESTS FAILED rc=2; nothing pushed
 - 2026-12-06 11:04 PST DONE [STAGE1-PROFILE] ot-push-main otpush-tolerant-swine-4120168 on tolerant-swine: rc=0 after 415 s, ended 11:04:11, log /srv/opentallas-scratch2/claude/STAGE1-PROFILE/push5.out, cmd: ot-push-main 
 - 2026-12-06 11:04 PST DONE [STAGE1-PROFILE] ot-push-main otpush-tolerant-swine-446530 on tolerant-swine: rc=0 after 71 s, ended 11:04:45, log none, cmd: ot-push-main 
+- 2026-12-06 11:43 PST DONE [STAGE1-PROFILE] ot-push-main otpush-tolerant-swine-1855972 on tolerant-swine: rc=0 after 109 s, ended 11:43:19, log none, cmd: ot-push-main 
+- 2026-12-06 11:52 PST DONE [STAGE1-PROFILE] ot-push-main otpush-tolerant-swine-1772179 on tolerant-swine: rc=0 after 831 s, ended 11:52:24, log none, cmd: ot-push-main 
