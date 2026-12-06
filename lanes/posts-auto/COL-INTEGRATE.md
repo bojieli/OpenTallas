@@ -1,0 +1,1 @@
+- 2026-12-06 10:30 PST DONE [COL-INTEGRATE] ot-run oth-ubuntu-3891807-1796580902 on loved-redfish: rc=0 after 938 s, ended 18:30:33, log /srv/opentallas-scratch2/claude/COL-INTEGRATE/prebase.otlog, cmd: --hosts epyc7 --dir /srv/opentallas-scratch2/claude/COL-INTEGRATE/prebase --mem 40 --threads 8 --priority plan --plan-job g0 -- bash /srv/op
