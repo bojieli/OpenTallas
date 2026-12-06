@@ -27,6 +27,8 @@ print(count)
 PY
 )
 
+printf 'ROUTER %s %s final DRC %s\n' "$host" "$label" "$drc"
+
 launch() {
     local mode=$1 memory=$2 out=$lane/qualified/$label/$1
     mkdir -p "$out"
@@ -44,7 +46,7 @@ if [[ ! -s "$kit/run/logs/$b/6_report.json" ]] && ! grep -q 'ot-run: RAN.*exit 0
     printf 'WAIT %s %s, final RCX/export stage still active\n' "$host" "$label"
     exit 0
 fi
-if [[ -s "$base/6_final.odb" ]]; then
+if [[ "$drc" == 0 && -s "$base/6_final.odb" ]]; then
     launch route 64
 fi
 if [[ -s "$base/6_final.spef" && -s "$base/6_final.odb" && -s "$base/6_final.v" && -s "$base/6_final.sdc" ]]; then
