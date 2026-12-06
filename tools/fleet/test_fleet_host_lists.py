@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-NEED = {"epyc2", "epyc7", "epyc8", "epyc9", "intel1"}
+NEED = {"epyc7", "epyc8", "epyc9", "epyc10", "epyc13"}
 RETIRED = {"epyc3", "epyc4", "epyc5", "epyc6"}      # epyc4 terminated 11-13
 
 

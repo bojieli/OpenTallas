@@ -599,6 +599,9 @@ count=$(( count + 1 ))
 echo "$count" > "$TICKS"
 if [[ "$ADVANCE" == yes ]]; then
     printf '33:50 %s\n' "$count"
+    if [[ "$count" -ge 4 ]]; then
+        printf 'done\n' > "$RELEASE"
+    fi
 else
     printf '33:50 1\n'
 fi
@@ -606,7 +609,9 @@ fi
     ssh.chmod(0o755)
     log = tmp_path / "client log"
     log.write_text("ot-heavy: admitted on key-cardinal as oth-ubuntu-231-12345 after 0 s\n")
-    env = dict(os.environ, PATH=f"{tmp_path}:{os.environ['PATH']}", TICKS=str(tmp_path / "ticks"),
+    release = tmp_path / "release"
+    os.mkfifo(release)
+    env = dict(os.environ, RELEASE=str(release), PATH=f"{tmp_path}:{os.environ['PATH']}", TICKS=str(tmp_path / "ticks"),
                CLOCK=str(tmp_path / "clock"), ADVANCE="yes" if cpu_advances else "no")
     monkeypatch.setattr(PA, "BIND_NO_PROGRESS_S", 120)
     poll = PA.postbind_wait_sh({"copy": "/other host/design", "host": "epyc8"}, log)
@@ -617,12 +622,15 @@ fi
         echo "$t"
     }
     sleep() { /bin/sleep 0.05; }
-    /bin/sleep 0.65 &
+    # Keep the launcher alive until SSH observes progress or the watchdog stops it.
+    exec 8<>"$RELEASE"
+    read -r -t 30 line <&8 &
     """ + poll
-    result = subprocess.run(["bash", "-c", bash], capture_output=True, text=True, env=env, timeout=5)
+    result = subprocess.run(["bash", "-c", bash], capture_output=True, text=True, env=env, timeout=35)
     assert (tmp_path / "ticks").is_file(), (result.stderr, poll)
     if cpu_advances:
         assert result.returncode == 0, result.stderr
+        assert int((tmp_path / "ticks").read_text()) >= 4
         assert "BIND-NO-PROGRESS" not in log.read_text()
     else:
         assert result.returncode != 0

@@ -2,6 +2,7 @@
 commit + uncommitted CODEX-LOG/HANDOFF lines made the ff-only pull fail silently) + the LOOP-GAPS banner.
     python3 -m pytest -q tools/autopilot/test_hub_git_sync.py"""
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -65,9 +66,29 @@ class HubSync(unittest.TestCase):
         self.git(self.other, "commit", "-qam", "other " + line)
         self.git(self.other, "push", "-q", "origin", B)
 
-    def sync(self):
+    def sync(self, **overrides):
         env = dict(os.environ, HUB_SYNC_COORD=str(self.hub), HUB_SYNC_REPO=str(self.r / "none"))
+        env.update(overrides)
         return subprocess.run(["bash", str(SCRIPT), "coord"], capture_output=True, text=True, env=env)
+
+    def test_git_does_not_inherit_coord_lock(self):
+        git_bin = self.r / "bin"
+        git_bin.mkdir()
+        git = git_bin / "git"
+        git.write_text('''#!/bin/bash
+if [[ -e /proc/$$/fd/9 ]]; then
+    echo "Git inherited the coord lock" >&2
+    exit 90
+fi
+[[ $("$REAL_GIT" config --get gc.auto) == 0 ]] || exit 91
+[[ $("$REAL_GIT" config --get maintenance.auto) == false ]] || exit 92
+exec "$REAL_GIT" "$@"
+''')
+        git.chmod(0o755)
+        self.append(self.hub, "lanes/X.md", "hub post")
+        r = self.sync(PATH=f"{git_bin}{os.pathsep}{os.environ['PATH']}", REAL_GIT=shutil.which("git"))
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("hub post", self.remote_file("lanes/X.md"))
 
     def remote_file(self, rel):
         return self.git(self.hub, "show", f"origin/{B}:{rel}")
@@ -161,18 +182,22 @@ class HubSync(unittest.TestCase):
     def test_lane_post_and_owners_sweep_table_are_committed(self):
         # HUB-DIRTY-1122: lanes/posts/<LANE>.md and lanes/OWNERS-SWEEP.tsv left dirty in the hub tree failed the sync 04:26-05:5x
         self.git(self.other, "pull", "-q", "--no-rebase", "origin", B)
-        (self.other / "lanes/posts").mkdir(parents=True, exist_ok=True)
-        (self.other / "lanes/posts/L.md").write_text("p1\n")
+        posts = ("lanes/posts/L.md", "lanes/posts-auto/L.md")
+        for post in posts:
+            (self.other / post).parent.mkdir(parents=True, exist_ok=True)
+            (self.other / post).write_text("p1\n")
         (self.other / "lanes/OWNERS-SWEEP.tsv").write_text("a\n")
-        self.git(self.other, "add", "lanes/posts/L.md", "lanes/OWNERS-SWEEP.tsv")
+        self.git(self.other, "add", *posts, "lanes/OWNERS-SWEEP.tsv")
         self.git(self.other, "commit", "-qm", "posts")
         self.git(self.other, "push", "-q", "origin", B)
         self.assertEqual(self.sync().returncode, 0)
-        self.append(self.hub, "lanes/posts/L.md", "p2")
+        for post in posts:
+            self.append(self.hub, post, "p2")
         (self.hub / "lanes/OWNERS-SWEEP.tsv").write_text("a\nb\n")
         r = self.sync()
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        self.assertIn("p2", self.remote_file("lanes/posts/L.md"))
+        for post in posts:
+            self.assertIn("p2", self.remote_file(post))
         self.assertEqual(self.remote_file("lanes/OWNERS-SWEEP.tsv"), "a\nb\n")
 
     def test_any_lane_tsv_left_dirty_is_committed(self):

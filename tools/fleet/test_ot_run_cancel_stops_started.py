@@ -7,21 +7,21 @@ RUN.HEAD_STOP = "/nonexistent/ot-heavy-stop"   # HEADSTOP-1124: these tests pin 
 
 
 def test_targets_are_the_clients_own_tag_never_the_lane_dir():
-    hit = {111: (["--mem", "48", "--hosts", "epyc2,epyc7", "--dir", "/srv/x/lane", "--", "bash", "bind.sh"], "/srv/x/lane"),
-           222: (["--mem", "48", "--hosts", "epyc2", "--dir", "/srv/x/lane", "--", "bash", "proof.sh"], "/srv/x/lane")}
+    hit = {111: (["--mem", "48", "--hosts", "epyc13,epyc7", "--dir", "/srv/x/lane", "--", "bash", "bind.sh"], "/srv/x/lane"),
+           222: (["--mem", "48", "--hosts", "epyc13", "--dir", "/srv/x/lane", "--", "bash", "proof.sh"], "/srv/x/lane")}
     got = RUN.stop_targets({111: hit[111]}, "bind", ["epyc8"], node="hub")
-    assert got == [("epyc2", "otrun-hub-111-", 111), ("epyc7", "otrun-hub-111-", 111)]      # nothing names /srv/x/lane or pid 222: the proof kit is not matched
+    assert got == [("epyc13", "otrun-hub-111-", 111), ("epyc7", "otrun-hub-111-", 111)]      # nothing names /srv/x/lane or pid 222: the proof kit is not matched
     assert all("lane" not in t for _, t, _p in got)
 
 
 def test_stop_started_runs_ot_heavy_stop_over_ssh():
     calls = []
-    RUN.stop_started([("epyc2", "/x/kit one", 1)], run=lambda cmd, **k: (calls.append(cmd), types.SimpleNamespace(stdout="ot-heavy-stop: 1 scope(s) stopped\n", stderr=""))[1])
-    assert calls[0][-2] == "epyc2" and calls[0][-1] == "ot-heavy-stop --match '/x/kit one'"
+    RUN.stop_started([("epyc13", "/x/kit one", 1)], run=lambda cmd, **k: (calls.append(cmd), types.SimpleNamespace(stdout="ot-heavy-stop: 1 scope(s) stopped\n", stderr=""))[1])
+    assert calls[0][-2] == "epyc13" and calls[0][-1] == "ot-heavy-stop --match '/x/kit one'"
 
 
 def test_a_prefix_matching_two_clients_is_refused_without_all(monkeypatch, capsys):
-    cl = {1: (["--hosts", "epyc2", "--dir", "/srv/x/lane", "--", "bash", "bind_a.sh"], "/srv/x/lane"), 2: (["--hosts", "epyc2", "--dir", "/srv/x/lane", "--", "bash", "bind_b.sh"], "/srv/x/lane")}
+    cl = {1: (["--hosts", "epyc13", "--dir", "/srv/x/lane", "--", "bash", "bind_a.sh"], "/srv/x/lane"), 2: (["--hosts", "epyc13", "--dir", "/srv/x/lane", "--", "bash", "bind_b.sh"], "/srv/x/lane")}
     monkeypatch.setattr(RUN, "clients", lambda: cl)
     killed = []
     monkeypatch.setattr(RUN.os, "kill", lambda p, s: killed.append(p))
@@ -63,7 +63,7 @@ def test_the_container_stop_command_selects_only_the_named_job(tmp_path):
 
 
 def test_a_moved_job_is_found_and_stopped_on_the_host_where_it_runs(capsys):
-    """CANCEL-MOVED-1120 (CANCEL-UNSIGNABLE-1120: REHOST / spill moved 7 of 11 jobs off the client's --hosts): the client named epyc2, the container runs on epyc9; the fleet pass stops it there and confirms"""
+    """CANCEL-MOVED-1120 (CANCEL-UNSIGNABLE-1120: REHOST / spill moved 7 of 11 jobs off the client's --hosts): the client named epyc13, the container runs on epyc9; the fleet pass stops it there and confirms"""
     calls = []
 
     def run(cmd, **k):
@@ -75,17 +75,17 @@ def test_a_moved_job_is_found_and_stopped_on_the_host_where_it_runs(capsys):
         else:
             out = "ot-heavy-stop: 0 scope(s) stopped\n"
         return types.SimpleNamespace(stdout=out, stderr="")
-    got = RUN.stop_started([("epyc2", "otrun-hub-555-", 555)], run=run, path="/srv/x/items/t7/attempt_3/gen/t7", fleet=["epyc2", "intel1", "epyc9", "epyc10"])
+    got = RUN.stop_started([("epyc13", "otrun-hub-555-", 555)], run=run, path="/srv/x/items/t7/attempt_3/gen/t7", fleet=["epyc13", "epyc8", "epyc9", "epyc10"])
     out = capsys.readouterr().out
     assert ("epyc9", "containers stopped: dpkit-moved-7") in got
     assert "epyc9 (moved job, not in the client's --hosts): containers stopped: dpkit-moved-7" in out
     stop_hosts = [c[-2] for c in calls if c[0] == "ssh" and "docker stop" in c[-1]]
-    assert stop_hosts == ["epyc2", "intel1", "epyc9", "epyc10"]            # client host first, then every other fleet host once; the client host is not asked twice
+    assert stop_hosts == ["epyc13", "epyc8", "epyc9", "epyc10"]            # client host first, then every other fleet host once; the client host is not asked twice
     assert "no running container" not in out
 
 
 def test_nothing_anywhere_is_said_and_a_container_that_survives_is_reported(capsys):
-    RUN.stop_started([("epyc2", "otrun-hub-555-", 555)], fleet=["epyc2", "epyc9"], path=None,
+    RUN.stop_started([("epyc13", "otrun-hub-555-", 555)], fleet=["epyc13", "epyc9"], path=None,
                      run=lambda cmd, **k: types.SimpleNamespace(stdout="containers stopped: none\n" if "docker stop" in cmd[-1] else "x\n", stderr=""))
     assert "no running container of this job found on any fleet host" in capsys.readouterr().out
     cmd = RUN.container_stop_cmd("otrun-hub-555-", "/srv/x/k")
@@ -95,13 +95,13 @@ def test_nothing_anywhere_is_said_and_a_container_that_survives_is_reported(caps
 def test_cancel_passes_the_whole_fleet_and_the_local_host_runs_without_ssh(monkeypatch):
     seen = {}
     orig = RUN.stop_started
-    monkeypatch.setattr(RUN, "clients", lambda: {9: (["--hosts", "epyc2", "--dir", "/srv/x/lane", "--", "bash", "k.sh"], "/srv/x/lane")})
+    monkeypatch.setattr(RUN, "clients", lambda: {9: (["--hosts", "epyc13", "--dir", "/srv/x/lane", "--", "bash", "k.sh"], "/srv/x/lane")})
     monkeypatch.setattr(RUN.os, "kill", lambda p, s: None)
     monkeypatch.setattr(RUN, "log_signal", lambda m: None)
     monkeypatch.setattr(RUN, "stop_started", lambda t, **k: seen.update(k))
     assert RUN.cancel("k.sh", False) == 0 and seen["fleet"] == list(RUN.HOSTS) and "localhost" in seen["fleet"]
     calls = []
-    orig([("epyc2", "otrun-hub-1-", 1)], fleet=["localhost"], run=lambda cmd, **k: (calls.append(cmd), types.SimpleNamespace(stdout="containers stopped: none\n", stderr=""))[1])
+    orig([("epyc13", "otrun-hub-1-", 1)], fleet=["localhost"], run=lambda cmd, **k: (calls.append(cmd), types.SimpleNamespace(stdout="containers stopped: none\n", stderr=""))[1])
     assert any(c[0] == "bash" and "docker stop" in c[-1] for c in calls)                   # localhost: direct, no ssh
 
 

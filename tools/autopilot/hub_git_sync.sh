@@ -31,6 +31,12 @@
 set -uo pipefail
 C=${HUB_SYNC_COORD:-$HOME/coord}; R=${HUB_SYNC_REPO:-$HOME/OpenTallas}; B=${HUB_SYNC_BRANCH:-coord/state}
 URL=git@github.com:bojieli/OpenTallas.git
+# Only this shell owns .coord.lock. Detached Git maintenance used to inherit fd 9
+# from ExecStartPre and keep the hub locked after the sync had exited.
+export GIT_CONFIG_COUNT=$(( ${GIT_CONFIG_COUNT:-0} + 2 ))
+export "GIT_CONFIG_KEY_$((GIT_CONFIG_COUNT-2))=gc.auto" "GIT_CONFIG_VALUE_$((GIT_CONFIG_COUNT-2))=0"
+export "GIT_CONFIG_KEY_$((GIT_CONFIG_COUNT-1))=maintenance.auto" "GIT_CONFIG_VALUE_$((GIT_CONFIG_COUNT-1))=false"
+git() { command git "$@" 9>&-; }
 # COORD-COMMIT-SPEED-1 11-13: lanes/handoff/<LANE>.md is lane-appended text like lanes/*.md; three dirty handoffs made the sync
 # FAIL 07:05-08:22 ("non-log local edits") while the autopilot read a stale checkout.
 # FLOW-HEALTH-2 11-19: a lane that appends to a root <LANE>-FIX-*.md in the hub tree (FABLE-FIX-QC.md, HUB-SYNC-FAILED 11:48-18:xx) is an append log too
@@ -38,7 +44,8 @@ URL=git@github.com:bojieli/OpenTallas.git
 # HUB-DIRTY-1122 (FABLE-FLOW-0600 X1): HUB-SYNC-FAILED 04:26-05:5x on lanes/OWNERS-SWEEP.tsv (an owners_sweep.py run with its default
 # --out) and lanes/posts/<LANE>.md (post.sh appends, then commits; a post left between the two, or a lane appending by hand); both are lane
 # text the hub may commit, and the failure line now names each refused file's mtime and any process holding it open
-APPEND_RE='^(HANDOFF\.md|CODEX-LOG\.md|CODEX-HANDOFF\.md|lanes/[^/]+\.md|lanes/posts/[^/]+\.md|lanes/[A-Za-z0-9._-]+\.tsv|lanes/handoff/[^/]+\.(md|json)|lanes/SIGN-RATE\.tsv|[A-Za-z0-9._]+-FIX-[A-Za-z0-9._-]+\.md|autopilot/(queue|resolved|auto_resign)\.tsv)$'
+# TABLE-HYGIENE 12-05: automated posts use the same append semantics under lanes/posts-auto/.
+APPEND_RE='^(HANDOFF\.md|CODEX-LOG\.md|CODEX-HANDOFF\.md|lanes/[^/]+\.md|lanes/posts(-auto)?/[^/]+\.md|lanes/[A-Za-z0-9._-]+\.tsv|lanes/handoff/[^/]+\.(md|json)|lanes/SIGN-RATE\.tsv|[A-Za-z0-9._]+-FIX-[A-Za-z0-9._-]+\.md|autopilot/(queue|resolved|auto_resign)\.tsv)$'
 # FLOW-HEALTH-1 11-15 (FABLE-FLOW-2000 d): lanes/NOPROG*.tsv, FLOW-HEALTH.tsv, STALE.tsv, VISUAL-QUEUE.tsv are rewritten on the hub by timers that commit them
 # themselves; a dirty copy between the write and the commit raised HUB-SYNC-FAILED 494 times (19:02-20:22), so they are generated files too
 GENERATED_RE='^(RELEASE_TREE\.md|lanes/(NOPROG|NOPROG-ACTIONS|FLOW-HEALTH|STALE|VISUAL-QUEUE)\.tsv|lanes/NOPROG-TABLE\.md)$'
@@ -113,7 +120,7 @@ fleet_alert() {   # HUB-SYNC-FAILED older than FLEET_AFTER_MIN: ONE FLEET line i
     "$(date '+%Y-%m-%d %H:%M %Z')" "$(hostname)" "$age" "$since" "$1" >> lanes/COORD-REVIEW-QUEUE.md
   : > "$mk"
   git commit -q -m "hub $(hostname): FLEET line, HUB-SYNC-FAILED ${age} min" -- lanes/COORD-REVIEW-QUEUE.md >/dev/null 2>&1 \
-    && timeout 60 git push -q origin "HEAD:$B" >/dev/null 2>&1 || true
+    && timeout 60 git push -q origin "HEAD:$B" >/dev/null 2>&1 9>&- || true
 }
 dedupe_latest() {   # HANDOFF.md: ONE "DIE-CI LATEST:" line (die_ci_cron.sh replaces it in place); $1 = the line to keep
   [ -f HANDOFF.md ] || return 0

@@ -25,12 +25,12 @@ class Epyc2S3(unittest.TestCase):
 
     def test_second_roots(self):
         self.assertEqual(m.ROOT_SCRATCH_ROOTS, ())
-        self.assertEqual(m.second_roots('epyc2'), (S3,))
+        self.assertEqual(m.second_roots('epyc7'), (S3,))
         self.assertEqual(m.second_roots('epyc7'), (S3,))
         self.assertEqual(m.second_roots('nohost'), ())
 
     def test_epyc2_full_scratch2_admits_on_scratch3(self):
-        row = m.scratch_disk({'disk_gb': 7}, self.D, probe(7, 2000), host='epyc2')
+        row = m.scratch_disk({'disk_gb': 7}, self.D, probe(7, 2000), host='epyc7')
         self.assertEqual(row['scratch_disk'], S3)
         self.assertTrue(row['scratch_second'])
         self.assertEqual(m.host_refusal(row), '')
@@ -41,11 +41,11 @@ class Epyc2S3(unittest.TestCase):
         self.assertIn('scratch disk', m.host_refusal(row))
 
     def test_epyc2_scratch2_ok_stays(self):
-        row = m.scratch_disk({'disk_gb': 400}, self.D, probe(400, 2000), host='epyc2')
+        row = m.scratch_disk({'disk_gb': 400}, self.D, probe(400, 2000), host='epyc7')
         self.assertEqual(row['scratch_disk'], '/srv/opentallas-scratch2')
 
     def test_env_script_lists_scratch3_for_epyc2_only(self):
-        self.assertIn(' ' + S3 + ' ', m.scratch_env('epyc2').split('case')[1].split('esac')[0])
+        self.assertIn(' ' + S3 + ' ', m.scratch_env('epyc7').split('case')[1].split('esac')[0])
         self.assertNotIn(' ' + S3 + ' ', m.scratch_env('nohost').split('case')[1].split('esac')[0])
 
 

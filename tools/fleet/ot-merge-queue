@@ -1138,8 +1138,10 @@ WIDE_MAX = int(os.environ.get("MQ_GATE_WIDE_MAX", "4000"))     # widen a missing
 def widen_dirs(wt, paths, tops=None):
     """MQ-PACK-FIX 11-17: dirs to add to the sparse tree for sources a run reported missing, so ONE retry finds the rest
     (TOKEN-R gate 4918810761: dsfd_cfifo_crs.sv, then dsfd_bf_col.sv, ... one file per round ran out of rounds).
-    A path under a WHOLE_TOPS top (rtl/) -> that whole top; any other path -> its 2-level dir (physical/asap7_memory_macros_v2)
-    when that holds <= WIDE_MAX files (never physical/die_plan scale), else just its parent dir."""
+    A WHOLE_TOPS path selects its whole top. For results/arch fixtures, use the study vehicle
+    so generated sibling directories (e.g. frame/return_plan and frame/src) arrive together.
+    Other paths use the two-level directory. Fall back to the file's parent when the chosen
+    directory exceeds WIDE_MAX."""
     tops = WHOLE_TOPS if tops is None else tops
     out = set()
     for x in paths:
@@ -1150,10 +1152,11 @@ def widen_dirs(wt, paths, tops=None):
         par = os.path.dirname(x)
         if not par:
             continue
-        wide = "/".join(parts[:2]) if len(parts) > 2 else par
+        depth = 4 if parts[:2] == ["results", "arch"] else 2
+        wide = "/".join(parts[:depth]) if len(parts) > depth else par
         if wide != par:
             r = git("ls-tree", "-r", "--name-only", "HEAD", wide, cwd=wt, check=False)
-            if r.returncode == 0 and 0 < len(r.stdout.split("\n")) <= WIDE_MAX:
+            if r.returncode == 0 and 0 < len(r.stdout.splitlines()) <= WIDE_MAX:
                 out.add(wide)
                 continue
         out.add(par)

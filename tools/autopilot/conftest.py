@@ -7,6 +7,14 @@ import flow_guard
 
 
 @pytest.fixture(autouse=True)
+def _isolated_hub_home(monkeypatch, tmp_path):
+    """Wave tests use the fixture's hub, never the live ~/coord checkout."""
+    home = tmp_path / "isolated-home"
+    monkeypatch.setenv("HOME", str(home))
+    (home / "coord" / "lanes").mkdir(parents=True)
+
+
+@pytest.fixture(autouse=True)
 def _legacy_stops_default(monkeypatch, request):
     if request.module.__name__ in ("test_stops_default",):
         return

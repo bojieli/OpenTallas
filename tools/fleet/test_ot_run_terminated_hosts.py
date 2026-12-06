@@ -11,7 +11,7 @@ _l.exec_module(R)
 def test_terminated_list_matches_host_caps():
     sys.path.insert(0, str(Path(__file__).parent))
     import host_caps
-    assert R.TERMINATED_HOSTS == host_caps.TERMINATED_HOSTS == ("epyc11", "epyc12")
+    assert R.TERMINATED_HOSTS == host_caps.TERMINATED_HOSTS == ("epyc1", "epyc2", "epyc3", "epyc4", "epyc5", "epyc6", "epyc11", "epyc12", "intel1")
 
 
 def test_default_die_prefer_is_live_hosts_only():
