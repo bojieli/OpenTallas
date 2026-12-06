@@ -2,3 +2,4 @@
 - 2026-12-06 12:30 PST DONE [FLEET-OPS-R] ot-push-main otpush-outgoing-giraffe-1240723 on outgoing-giraffe: rc=0 after 2150 s, ended 20:30:49, log none, cmd: ot-push-main 
 - 2026-12-06 12:46 PST DONE [FLEET-OPS-R] ot-push-main otpush-outgoing-giraffe-2978677 on outgoing-giraffe: rc=0 after 133 s, ended 20:46:27, log none, cmd: ot-push-main 
 - 2026-12-06 13:55 PST DONE [FLEET-OPS-R] ot-push-main otpush-outgoing-giraffe-1569930 on outgoing-giraffe: rc=0 after 66 s, ended 21:55:52, log none, cmd: ot-push-main 
+- 2026-12-06 14:16 PST DIED [FLEET-OPS-R] ot-push-main otpush-outgoing-giraffe-2405446 on outgoing-giraffe: rc=4 after 61 s, ended 22:16:56, log none, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
