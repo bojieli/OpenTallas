@@ -352,3 +352,16 @@ class DecoupleTwo(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_changed_scoped_bind_generator_releases_only_early_preflight(monkeypatch):
+    def parts(*args, **kwargs):
+        return {"v": 2, "noenv": "same-topology", "bind_generators": "new-generators", "env": {}}
+
+    monkeypatch.setattr(KW, "input_parts", parts)
+    row = {"item": "serdes__t3"}
+    old = {"input_parts": {"v": 2, "noenv": "same-topology", "env": {}}}
+    assert not KW.so_same_input({}, "s81", row, dict(old, stage="preflight"))
+    assert KW.so_same_input({}, "s81", row, dict(old, stage="place"))
+    old["input_parts"]["bind_generators"] = "new-generators"
+    assert KW.so_same_input({}, "s81", row, dict(old, stage="preflight"))

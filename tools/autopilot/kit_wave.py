@@ -21497,6 +21497,9 @@ def so_same_input(cfg, die, r, rec):
         fam = stage_family(stage)
         if not now:
             return False
+        if stage in ("preflight", "preflight_route") and now.get("bind_generators"):
+            if now["bind_generators"] != ip.get("bind_generators"):
+                return False
         if now.get("noenv") != ip["noenv"]:
             # FABLE-FLOW-2355 C: the merged src OVERLAY moves with every signed child view of the die (it changed between ticks), so one whole-hash compare never matched and a deterministic place
             # failure reran in 71 min.  A flow-stage (place / route / cts ...) failure compares the components it consumes: block, src, snapshot, bind_context, views; the overlay alone is no release.
@@ -21649,8 +21652,19 @@ def input_parts(cfg, die, item, block_sha=None):
             # Runtime promotions still affect the stages that refresh flow files.
             families = dict(families, gen=pin, bind=pin, kit=pin)
             stages = {**stages, **dict.fromkeys((*BIND_STAGES, "gen"), pin)}
-        return {"v": 2, "noenv": hashlib.sha1(json.dumps(body, sort_keys=True, default=str).encode()).hexdigest()[:20],
-                "env": env, "fam": families, "stg": stages, "pc": pc, "rf": guard_digests()}
+        parts = {"v": 2, "noenv": hashlib.sha1(json.dumps(body, sort_keys=True, default=str).encode()).hexdigest()[:20],
+                 "env": env, "fam": families, "stg": stages, "pc": pc, "rf": guard_digests()}
+        base = d.get("kit_rtl") or {}
+        override = ((d.get("item_inputs") or {}).get(item) or {}).get("kit_rtl") or {}
+        selected = override.get("bind_out")
+        if selected and selected != base.get("bind_out") and override.get("mode", base.get("mode")) == "bind":
+            # A scoped rebind can fix generated preflight inputs while preserving
+            # both native topology and as-built hashes. Track its actual producer.
+            stamp = load_bind_stamp(cfg, die, str(selected)) or {}
+            if stamp.get("generators"):
+                relevant = {"generators": stamp["generators"], "features": stamp.get("features")}
+                parts["bind_generators"] = hashlib.sha1(json.dumps(relevant, sort_keys=True).encode()).hexdigest()
+        return parts
     except Exception:
         return {}
 
