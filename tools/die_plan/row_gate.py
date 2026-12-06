@@ -69,6 +69,7 @@ sys.path.insert(0, str(HERE))
 import row_normalize as RN  # noqa: E402
 import row_gate_cow as COW  # noqa: E402
 import kv_pair_regen as PR  # noqa: E402
+import latency_policy as LP  # noqa: E402
 import row_keyclash as KC  # noqa: E402
 import compose_drop_guard as CDG  # noqa: E402
 
@@ -462,7 +463,8 @@ def bind_summary(bind_dir):
         k = str(x).split()[0] if str(x).split() else "?"
         cl[k] = cl.get(k, 0) + 1
     return dict(report=True, errors=len(e), classes=cl, first=[str(x)[:240] for x in e[:12]],
-                advisories=[str(x)[:240] for x in (r.get("advisories") or [])[:12]])
+                advisories=[str(x)[:240] for x in (r.get("advisories") or [])[:12]], n_advisories=r.get("n_advisories", len(r.get("advisories") or [])),
+                advisory_by_class=r.get("advisory_by_class") or {})
 
 
 def r8_only(rep):
@@ -1018,8 +1020,9 @@ def gate(a):
         R["bind"] = dict(rc=cr["bind"], **br, dir=str(out / "bind"), log=str(out / "logs/bind.log"))
         if cr["bind"] or not br["report"] or br["errors"]:
             done("NOT", f"strict bind rc {cr['bind']} errors {br['errors']} {br['classes']}")
-        if lat_last and br.get("advisories"):
-            R["latency_last"]["bind_advisories"] = br["advisories"]
+        if br.get("advisories"):
+            R.setdefault("latency_last", dict(enabled=lat_last, mode="advisory"))["bind_advisories"] = br["advisories"]
+            R["latency_last"]["bind_n_advisories"] = br.get("n_advisories")
             print(f"row_gate: WARN latency-last advisory (not blocking): {len(br['advisories'])} bind advisory(ies): {br['advisories'][0][:200]}", flush=True)
     if "bind" in cr and not cr["bind"] and cr["bind_report"].get("report") and not cr["bind_report"].get("errors"):
         # GENDRY-AT-GATE: dry-generate every changed type, kit-RTL ones included, from THIS gate's finished bind
@@ -1043,10 +1046,10 @@ def gate(a):
         nf = sm.get("failed")
         R["latency"] = dict(rc=cr["lat"], fail=nf, passed=sm.get("passed"), unobserved=sm.get("unobserved"), verdict=sm.get("verdict"),
                             scope=sm.get("scope"), json=str(out / "latency.json"))
-        block, adv = latency_decision(lat_last, cr["lat"], nf, R["latency"])
+        block, adv = latency_decision(lat_last or not LP.strict(), cr["lat"], nf, R["latency"])
         if adv:
             R["latency"]["advisory"] = adv
-            R["latency_last"]["latency_advisory"] = adv
+            R.setdefault("latency_last", dict(enabled=lat_last, mode="advisory (default; OT_LATENCY_STRICT=1 blocks)"))["latency_advisory"] = adv
             print(f"row_gate: WARN latency-last advisory (not blocking): {adv}", flush=True)
         if block:
             done("NOT", block)
@@ -1057,8 +1060,8 @@ def gate(a):
                                                      out / "bind" if "bind" in cr else None, sha(plan))
         if refuse:
             done("NOT", refuse)
-    if lat_last and cow_whole and not whole_latency_complete(cr.get("lat"), R.get("latency", {})):
-        R["latency_last"]["whole_cow_latency_incomplete"] = "advisory only: the whole copy-on-write gate does not need a complete die LAT receipt"
+    if (lat_last or not LP.strict()) and cow_whole and not whole_latency_complete(cr.get("lat"), R.get("latency", {})):
+        R.setdefault("latency_last", dict(enabled=lat_last, mode="advisory"))["whole_cow_latency_incomplete"] = "advisory only: the whole copy-on-write gate does not need a complete die LAT receipt"
     elif cow_whole and not whole_latency_complete(cr.get("lat"), R.get("latency", {})):
         done("NOT", "whole copy-on-write gate requires a complete die LAT receipt with zero unobserved lanes")
     shutil.copy2(plan, out / "plan.json")

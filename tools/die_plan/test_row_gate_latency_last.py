@@ -22,7 +22,7 @@ OTHER_ERRORS = [
 
 def test_default_is_unchanged_without_the_flag():
     ap_args = RG.main.__code__.co_consts
-    assert "--latency-last" in ap_args
+    assert "--latency-last" in ap_args           # the function takes the mode; the gate passes (flag or not OT_LATENCY_STRICT)
     # LAT: an unobserved / failed / INTERNAL_PIPE_UNACKED receipt blocks by default
     for rc, nf in ((1, 3), (2, 0), (0, 2)):
         block, adv = RG.latency_decision(False, rc, nf, {"verdict": "FAIL", "unobserved": 4})
@@ -48,36 +48,68 @@ def test_whole_cow_complete_receipt_rule_stays_for_the_default():
     assert not RG.whole_latency_complete(5, {"scope": "die", "verdict": "PASS", "unobserved": 1, "fail": 0})
 
 
-def test_bind_downgrades_only_the_stale_pair_image_class():
-    on, off = {"OT_BIND_LATENCY_LAST": "1"}, {}
-    assert B.latency_last_advisory(STALE, on)
-    assert not B.latency_last_advisory(STALE, off)                       # default: still an error
-    assert not B.latency_last_advisory(STALE, {"OT_BIND_LATENCY_LAST": "0"})
-    for e in OTHER_ERRORS:                                               # mutants: every other class stays blocking with the flag
-        assert not B.latency_last_advisory(e, on), e
+LATENCY = [
+    "LANE_ASBUILT q0->q1: delivered 7 != latency table 5 (+2; src 1)",           # off by N
+    "LANE_ASBUILT_TOTAL 3 of 40 lanes deliver off the latency table",
+    "LANE_LATENCY l1: ft slot stations 3 != latency table 4", "LANE_CYCLES l2: bound 5 != latency table cycles 4",
+    "ALIGN_GROUP t/g: partition p: 4 bits must have one stage count, got {1: 3, 2: 1}", "ALIGN_BUDGET t/g: partition p: depth 9 > max_total 8",
+    "LF_CS_DEPTH t c1: plan 3 stage(s) (deepest row), bound RTL 2", "LF_CS_DEPTH t cs: 2 planned vn_a->vn_b c_s station(s), no RTL realises them",
+    "FIXED_LATENCY_MISMATCH a (m) P: hook regenerated as-built + core pin", "FIXED_LATENCY_MISALIGNED a (m): ports", "R8_UNLANDED the bind adds stages",
+    "R8_STALE t: no such sink", "R8_STALE_TOTAL 3 member(s) / 5 bit(s): x", "R8_UNCOVERED p.q[0] <- s[1]: crossing bit not in the r8 table",
+    STALE, "PARAM_REGEN kv_regen.py: K round trips differ per frame"]
+BLOCKING = [
+    "EMIT u_x: cannot emit bound type", "UNBOUND u_a.p: unbound input", "UNDRIVEN u_a.q: undriven", "MULTIPLY_BOUND u_a.r: multiply bound",
+    "WIDTH_MISMATCH u_a.d: 8 vs 9 bits", "PLAN_LEAF_PARAMS a.b: plan 1 != param_regen hook 2", "R8_TABLE f: die x != plan die y",
+    "ALIGN_GROUP_DECL t/g: unknown keys ['x']", "LF_CS_DEPTH t: not a plan type", "LF_CS_DEPTH t: no bound module file in rtl",
+    "PARAM_REGEN u_s.WREG: not a parameter of the leaf", "PARAM_REGEN u_s: no such leaf", "TIED p[0] = 1",
+    "PARAM_REGEN kv_pv_col_regen_d24.py: pair image x is NOT stale"]
+
+
+def test_policy_classes_default_advisory_strict_blocks():
+    import latency_policy as LP
+    for e in LATENCY:
+        assert LP.is_advisory(e, {}), e
+        assert not LP.is_advisory(e, {"OT_LATENCY_STRICT": "1"}), e
+    for e in BLOCKING:                                                    # mutants: every other class stays blocking
+        assert not LP.is_advisory(e, {}), e
+        assert not LP.is_advisory(e, {"OT_LATENCY_STRICT": "1"}), e
+    assert LP.is_advisory(STALE, {"OT_LATENCY_STRICT": "1", "OT_BIND_LATENCY_LAST": "1"})   # --latency-last keeps its one class under strict
+
+
+def test_bind_error_list_routes_latency_to_advisories(monkeypatch):
+    monkeypatch.delenv("OT_LATENCY_STRICT", raising=False)
+    errs = B.AdvisoryErrors()
+    errs.append("LANE_ASBUILT l: delivered 7 != latency table 5 (+2)")       # off by N
+    errs.extend(["R8_STALE x: y", "EMIT u: bad"])
+    errs += ["R8_UNCOVERED p", "UNBOUND a"]
+    assert list(errs) == ["EMIT u: bad", "UNBOUND a"] and len(errs.advisories) == 3
+    monkeypatch.setenv("OT_LATENCY_STRICT", "1")
+    s = B.AdvisoryErrors(["LANE_ASBUILT l: delivered 7 != latency table 5", "R8_STALE x"])
+    assert len(s) == 2 and s.advisories == []
+    monkeypatch.delenv("OT_LATENCY_STRICT")
+    eq = B.AdvisoryErrors()                                                    # equal lanes: nothing recorded at all
+    assert list(eq) == [] and eq.advisories == []
 
 
 def _binder(tmp_path, msg):
     hook = tmp_path / "hook.py"
     hook.write_text(f"def regen(ctx):\n    raise RuntimeError({msg!r})\n")
-    me = types.SimpleNamespace(ab={"param_regen": {"file": str(hook)}}, base=str(tmp_path), errors=[], advisories=[], warns=[],
-                               plan_leaf_params=lambda: ({}, {}))
-    return me
+    return types.SimpleNamespace(ab={"param_regen": {"file": str(hook)}}, base=str(tmp_path), errors=B.AdvisoryErrors(), warns=[],
+                                 plan_leaf_params=lambda: ({}, {}))
 
 
-@pytest.mark.parametrize("flag", ["0", "1"])
-def test_regen_params_hook_error_routing(tmp_path, monkeypatch, flag):
-    monkeypatch.setenv("OT_BIND_LATENCY_LAST", flag)
-    stale_body = STALE.split(": ", 1)[1]
-    me = _binder(tmp_path, stale_body)
+@pytest.mark.parametrize("strict", ["0", "1"])
+def test_regen_params_hook_error_routing(tmp_path, monkeypatch, strict):
+    monkeypatch.setenv("OT_LATENCY_STRICT", strict)
+    me = _binder(tmp_path, STALE.split(": ", 1)[1])
     B.Binder.regen_params(me)
-    if flag == "1":
-        assert me.errors == [] and len(me.advisories) == 1 and "stale for this bind" in me.advisories[0]
+    if strict == "0":
+        assert list(me.errors) == [] and len(me.errors.advisories) == 1 and "stale for this bind" in me.errors.advisories[0]
     else:
-        assert len(me.errors) == 1 and me.advisories == []
-    me = _binder(tmp_path, "K round trips differ per frame")          # another PARAM_REGEN: blocking either way
+        assert len(me.errors) == 1 and me.errors.advisories == []
+    me = _binder(tmp_path, "some other regen failure")                    # any other PARAM_REGEN: blocking either way
     B.Binder.regen_params(me)
-    assert len(me.errors) == 1 and me.advisories == []
+    assert len(me.errors) == 1 and me.errors.advisories == []
 
 
 def test_write_all_errors_records_the_advisory(tmp_path):

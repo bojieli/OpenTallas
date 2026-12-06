@@ -206,7 +206,8 @@ def test_r8_prepass_derives_the_table_the_full_bind_needs(tmp_path, monkeypatch)
 
 
 # ------------------------------------------------------------------ R8-FAIL-FAST: a strict bind stops after the head on a stale R8 table
-def test_strict_bind_stops_after_head_on_stale_r8_table(tmp_path):
+def test_strict_bind_stops_after_head_on_stale_r8_table(tmp_path, monkeypatch):
+    monkeypatch.setenv("OT_LATENCY_STRICT", "1")      # OWNER 12-06: latency is advisory by default; this asserts the hard-fail mode
     import test_bind as TB
     if not TB.HAVE_YOSYS:
         pytest.skip("no Yosys")

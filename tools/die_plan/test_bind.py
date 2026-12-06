@@ -358,10 +358,11 @@ def test_bus_groups(tmp_path):
     assert g["aligned_landed"] and bg["summary"]["landing_groups"] >= 2
 
 
-def test_align_groups_equal_depth(tmp_path):
+def test_align_groups_equal_depth(tmp_path, monkeypatch):
     """BIND-EQDEPTH 11-23: plan latency.align_groups is a hard bind gate.  A0.u_b.o reaches A1 on a0y (3 cycles) and S
     on a0s (2): one output lane a stage short of the others = ALIGN_GROUP; A1 (2 + 2) passes; S's d0/d1 pass; the
     in+out budget refuses an overrun; a stale member is a declaration error."""
+    monkeypatch.setenv("OT_LATENCY_STRICT", "1")      # OWNER 12-06: latency is advisory by default; this asserts the hard-fail mode
     def edit(p):
         p["latency"]["align_groups"] = {
             "o": {"type": "ta", "sources": ["u_b.o"]},
@@ -380,6 +381,27 @@ def test_align_groups_equal_depth(tmp_path):
     assert "ALIGN_BUDGET ts/d: partition S: depth 2 + o 3 = 5 > max_total 3" in errs
     assert any(e.startswith("ALIGN_GROUP_DECL ta/stale") for e in errs)
     assert ag["summary"]["verdict"] == "FAIL"
+
+
+def test_align_groups_off_by_n_is_advisory_by_default(tmp_path, monkeypatch):
+    """OWNER 12-06 (latency is advisory): the same off-by-N align groups are ADVISORIES in bind_report.json / bind_errors_all.json;
+    the declaration error (stale member) stays a blocking error."""
+    monkeypatch.delenv("OT_LATENCY_STRICT", raising=False)
+
+    def edit(p):
+        p["latency"]["align_groups"] = {
+            "o": {"type": "ta", "sources": ["u_b.o"]},
+            "d": {"type": "ts", "sinks": ["snk.d0", "snk.d1[7:0]"], "max_total": 3, "max_total_with": "o"},
+            "stale": {"type": "ta", "sinks": ["u_b.gone"]}}
+    out = tmp_path / "o"
+    run(plan_copy(tmp_path, "die_plan_lanes.json", edit), out, "elab", "bind")
+    rep = report(out)
+    assert any(e.startswith("ALIGN_GROUP_DECL ta/stale") for e in rep["errors"])
+    assert not any(e.startswith(("ALIGN_GROUP ", "ALIGN_BUDGET")) for e in rep["errors"])
+    adv = rep["advisories"]
+    assert any(e.startswith("ALIGN_GROUP ta/o: partition A0") for e in adv) and any(e.startswith("ALIGN_BUDGET ts/d") for e in adv)
+    allj = json.loads((out / "bind_errors_all.json").read_text())
+    assert allj["n_advisories"] == len(adv) and allj["advisory_by_class"].get("ALIGN_GROUP", 0) >= 1
 
 
 def test_param_regen_and_land_exclude(tmp_path):
@@ -455,11 +477,12 @@ def _split_d0(p):
             b["width"] = 16
 
 
-def test_land_r8(tmp_path):
+def test_land_r8(tmp_path, monkeypatch):
     """asbuilt.land_align = r8 (COORD 16:58 R8 SOURCE OF TRUTH): the pads come from PLAN-TOOL3's r8 landing table
     (PLANDIR/r8/<die>_r8_landing.json made by r8.py from this bind's bus_groups.json), realised after the in flop:
     snk.d0 lands at one depth, the r8 G0 check passes on the bound bus groups, the proof holds; a table made for
     another bind (wrong bound depth) is R8_STALE"""
+    monkeypatch.setenv("OT_LATENCY_STRICT", "1")      # OWNER 12-06: latency is advisory by default; this asserts the hard-fail mode
     import r8 as R8
     out0 = tmp_path / "o0"
     assert run(plan_copy(tmp_path, "die_plan_lanes.json", _split_d0), out0, "elab", "bind") == 0

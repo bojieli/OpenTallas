@@ -110,8 +110,11 @@ def test_cli_exit_codes(tmp_path):
     assert json.loads((tmp_path / "o.json").read_text())["summary"]["verdict"] == "PASS"
     p.write_text(json.dumps(plan(cycles=3)))
     r = subprocess.run([sys.executable, str(HERE / "gen_lane_latcheck.py"), str(p), "--rtl", str(d)],
-                       capture_output=True, text=True)
-    assert r.returncode == 4 and "LANE_ASBUILT L:" in r.stdout
+                       capture_output=True, text=True, env=dict(os.environ, OT_LATENCY_STRICT="1"))
+    assert r.returncode == 4 and "LANE_ASBUILT L:" in r.stdout          # strict mode: the old hard fail
+    r = subprocess.run([sys.executable, str(HERE / "gen_lane_latcheck.py"), str(p), "--rtl", str(d)],
+                       capture_output=True, text=True, env={k: v for k, v in os.environ.items() if k != "OT_LATENCY_STRICT"})
+    assert r.returncode == 0 and "LANE_ASBUILT L:" in r.stdout and "LANE_ASBUILT_MODE advisory" in r.stdout    # default: advisory
 
 
 def test_head_gen_cohort(tmp_path):

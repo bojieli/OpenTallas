@@ -16,8 +16,11 @@ def test_both_shapes(tmp_path):
     assert L.latency_totals(probe)["passed"] == 5
 
 
-def test_not_full_pass_and_missing_fields_name_the_file(tmp_path):
+def test_not_full_pass_and_missing_fields_name_the_file(tmp_path, monkeypatch):
+    monkeypatch.setenv("OT_LATENCY_STRICT", "1")
     with pytest.raises(ValueError, match="not a full PASS"):
         L.latency_totals(w(tmp_path, {"passed": 5, "fail": 0, "unobserved": 1917, "verdict": "INCOMPLETE"}), 1922)
+    monkeypatch.delenv("OT_LATENCY_STRICT")
+    assert L.latency_totals(w(tmp_path, {"passed": 5, "fail": 0, "unobserved": 1917, "verdict": "INCOMPLETE"}), 1922)["unobserved"] == 1917   # advisory
     with pytest.raises(ValueError, match="no passed/failed/verdict"):
         L.latency_totals(w(tmp_path, {"lanes": []}))

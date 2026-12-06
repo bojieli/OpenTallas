@@ -383,6 +383,9 @@ def main(argv=None):
               f"built {r['delivered'] - r['unbuilt_stations']} "
               f"({r['src_type']}.{r['bus_out']} -> {r['dst_type']}.{r['bus_in']})")
     print("LANE_ASBUILT", json.dumps({k: v for k, v in sm.items() if k != "modules"}))
+    if not LAL.LP.strict():                    # OWNER 12-06: latency is advisory (OT_LATENCY_STRICT=1 restores rc 4 / 5)
+        print(f"LANE_ASBUILT_MODE advisory: {len(errs)} off-table lane(s), {sm['unobserved']} unobserved, never failures")
+        return 0
     return 4 if errs else 5 if sm["unobserved"] else 0
 
 

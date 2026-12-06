@@ -1,5 +1,6 @@
 """LATCHECK-1 11-12: as-built lane latency (bound RTL + predicted kit stations + landing + receiver pad) == table."""
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -168,7 +169,15 @@ class Cli(unittest.TestCase):
     def test_cli_off_bind(self):
         with tempfile.TemporaryDirectory() as t:
             bd, pl = self.bind_dir(Path(t), 9)
-            self.assertEqual(LAL.main([bd, pl, "--tsv", t + "/o.tsv"]), 4)
+            old = os.environ.pop("OT_LATENCY_STRICT", None)
+            try:
+                self.assertEqual(LAL.main([bd, pl, "--tsv", t + "/o.tsv"]), 0)          # default: off-table lane is advisory (rc 0)
+                os.environ["OT_LATENCY_STRICT"] = "1"
+                self.assertEqual(LAL.main([bd, pl, "--tsv", t + "/o.tsv"]), 4)          # OT_LATENCY_STRICT=1: the old hard fail
+            finally:
+                os.environ.pop("OT_LATENCY_STRICT", None)
+                if old is not None:
+                    os.environ["OT_LATENCY_STRICT"] = old
             self.assertIn("DOUBLE_PAD", Path(t + "/o.tsv").read_text())
             self.assertEqual(LAL.main([bd, pl, "--asbuilt", t + "/ab_off.json", "--pricing", "on"]), 0)
 

@@ -35,7 +35,7 @@ case "$MODE" in
   lat)
     [ -d "$EXTRA" ] || { echo "INFRA-INPUT-MISSING bind dir $EXTRA"; echo "DIE_RC 97"; exit 0; }
     python3 -I -B tools/die_plan/lane_asbuilt_latency.py "$EXTRA" "$(P "$PLAN")" --asbuilt "$(P "$AB")" --tsv "$W/latcheck.tsv" --json "$W/latcheck.json" > "$W/tool.log" 2>&1; rc=$?
-    grep -q '"verdict": *"FAIL"' "$W/tool.log" && echo "FAIL LATCHECK lane_asbuilt verdict FAIL" ;;
+    [ "${OT_LATENCY_STRICT:-0}" = 1 ] && grep -q '"verdict": *"FAIL"' "$W/tool.log" && echo "FAIL LATCHECK lane_asbuilt verdict FAIL" ;;
   *) echo "usage: die_compat.sh pre|g0|lat ..."; echo "DIE_RC 2"; exit 0 ;;
 esac
 if [ "$MODE" = g0 ] && [ -s "$W/g0/g0_report.json" ]; then        # one FAIL line per G0 error, classed by its check name

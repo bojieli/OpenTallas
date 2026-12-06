@@ -56,6 +56,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import bind_elab as E  # noqa: E402
+import latency_policy as LP  # noqa: E402
 import bind_position_bank as PB  # noqa: E402
 import bind_pad_tail_split as TS  # noqa: E402
 import bind_intra_stations as IS  # noqa: E402
@@ -238,6 +239,30 @@ class R8Renumber:
 
 class BindError(Exception):
     pass
+
+
+class AdvisoryErrors(list):
+    """B.errors: a latency-derived message (latency_policy.is_advisory) goes to .advisories instead of the error list (OWNER 12-06:
+    latency is advisory; OT_LATENCY_STRICT=1 restores the hard errors).  Every append / extend / += site is covered."""
+
+    def __init__(self, it=()):
+        super().__init__()
+        self.advisories = []
+        self.extend(it)
+
+    def append(self, e):
+        if LP.is_advisory(e):
+            self.advisories.append(str(e))
+        else:
+            super().append(e)
+
+    def extend(self, it):
+        for e in it:
+            self.append(e)
+
+    def __iadd__(self, it):
+        self.extend(it)
+        return self
 
 
 class BindErrors(BindError):
@@ -1353,8 +1378,8 @@ class Binder:
                     leaf = self.sub_core_leaf_of(h)
                     if leaf and h.get("parent_id_straps") and "parent_id_leaf" not in h:
                         h["parent_id_leaf"] = leaf
-        self.errors, self.warns = [], []
-        self.advisories = []                      # LATENCY-LAST: downgraded latency-derived errors (OT_BIND_LATENCY_LAST=1)
+        self.errors, self.warns = AdvisoryErrors(), []
+        self.advisories = self.errors.advisories      # LATENCY-ADVISORY: latency-derived findings (latency_policy), never errors unless OT_LATENCY_STRICT=1
         import reset_boot_contract
         try:
             self.reset_boot_contract = reset_boot_contract.check_binding(plan, self.base)
@@ -3362,11 +3387,7 @@ class Binder:
                     r = mod.regen(self)
                 except Exception as e:      # the hook names the inconsistency (e.g. asymmetric relay legs)
                     msg = f"PARAM_REGEN {f.name}: {e}"
-                    if latency_last_advisory(msg):
-                        self.advisories.append(msg)
-                        print(f"bind: WARN LATENCY_LAST advisory (not an error): {msg[:300]}", flush=True)
-                    else:
-                        self.errors.append(msg)
+                    self.errors.append(msg)                  # AdvisoryErrors routes the stale pair image / K round trips classes
                     return
             finally:
                 sys.path[:] = saved_path
@@ -6344,7 +6365,8 @@ class Binder:
                               undriven=c.get("undriven", 0), multiply_bound=c.get("multi_driven", 0),
                               straps=c.get("strap", 0), plan_driven=c.get("plan_driven", 0)),
                    errors=self.errors[:2000], n_errors=len(self.errors), warnings=self.warns[:500],
-                   advisories=list(getattr(self, "advisories", []))[:200])
+                   advisories=list(getattr(self, "advisories", []))[:5000], n_advisories=len(getattr(self, "advisories", [])),
+                   advisory_by_class=_count_cls(getattr(self, "advisories", [])))
         if self.R.internal_primitive_constants:
             rep["internal_primitive_literals"] = c.get("internal_primitive_literals", 0)
         if getattr(self, "glue_moved", None):
@@ -7047,14 +7069,18 @@ def error_records(errors, types=()):
 
 
 LATENCY_LAST_ENV = "OT_BIND_LATENCY_LAST"
-_LL_STALE = re.compile(r"^PARAM_REGEN \S+: pair image \S+ is stale for this bind")
 
 
-def latency_last_advisory(msg, environ=None):
-    """LATENCY-LAST (OWNER 12-06: the latency calendar is done last): with OT_BIND_LATENCY_LAST=1 exactly ONE error class, the
-    PARAM_REGEN 'pair image ... is stale for this bind' of the pair hook, is an advisory.  Every other message stays an error."""
-    env = os.environ if environ is None else environ
-    return env.get(LATENCY_LAST_ENV) == "1" and bool(_LL_STALE.match(str(msg)))
+def latency_last_advisory(msg, environ=None):   # kept: the old single-class API (now the whole latency policy)
+    return LP.is_advisory(msg, environ)
+
+
+def _count_cls(msgs):
+    c = {}
+    for m in msgs:
+        k = LP.klass(m)
+        c[k] = c.get(k, 0) + 1
+    return c
 
 
 def write_all_errors(out, errors, types=(), advisories=()):
@@ -7068,7 +7094,11 @@ def write_all_errors(out, errors, types=(), advisories=()):
     _fresh_write_text(Path(out) / "bind_errors_all.json", json.dumps(dict(
         schema="opentallas.bind_errors_all.v1", verdict="FAIL" if recs else "PASS", n_errors=len(recs),
         by_class=by_cls, by_type=by_type, errors=recs,
-        advisories=[dict(cls="PARAM_REGEN", advisory=True, error=str(x)) for x in advisories]), indent=1) + "\n")
+        advisories=[dict(cls=LP.klass(x), advisory=True, error=str(x)) for x in advisories],
+        n_advisories=len(advisories), advisory_by_class=_count_cls(advisories)), indent=1) + "\n")
+    if advisories:
+        print(f"BIND_LATENCY_ADVISORY {len(advisories)} advisory finding(s) (latency is advisory; OT_LATENCY_STRICT=1 makes them errors); classes "
+              + ", ".join(f"{k}={v}" for k, v in sorted(_count_cls(advisories).items())) + f"; full list {Path(out) / 'bind_errors_all.json'}")
     if recs:
         print(f"BIND_ALL_ERRORS {len(recs)} error(s) on {len(by_type)} type(s); classes "
               + ", ".join(f"{k}={v}" for k, v in sorted(by_cls.items())) + f"; full list {Path(out) / 'bind_errors_all.json'}")
@@ -7484,6 +7514,9 @@ def cmd_bind(a):
             print(f"bind: BIND_STREAM withdrew {len(_wd)} streamed types named by bind errors: {_wd[:20]}", flush=True)
     except Exception as exc:
         print(f"bind: WARN BIND_STREAM finish: {type(exc).__name__}: {exc}", flush=True)
+    rep["advisories"] = list(B.advisories)[:5000]                 # LATENCY-ADVISORY: the checks above ran after rep was first built
+    rep["n_advisories"] = len(B.advisories)
+    rep["advisory_by_class"] = _count_cls(B.advisories)
     _fresh_write_text(out / "bind_report.json", json.dumps(_stamp_plan(rep), indent=1))
     try:                                     # BIND-STREAM-ENDED 11-25: the end marker a kit-store snapshot keeps (blob mtimes do not)
         import bind_stream

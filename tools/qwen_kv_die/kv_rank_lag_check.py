@@ -11,7 +11,7 @@ BASE / NEW are run_mu833.sh output dirs (cmp_mu833/report.json, compile.env).  C
   env         NEW compile.env carries OT_KV_RANK_DECLARED naming TABLE iff R != 0
   HXK         (optional) the bound die netlist's ECTL HXK(n) values all == hxk-base + R   (hardened ECTLK tile parameter)
 Exit 0 = every consumer moved as declared, 1 = a consumer was missed (the failing consumers are listed)."""
-import json, re, sys
+import json, os, re, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import kv_rank_lag
@@ -58,4 +58,7 @@ if __name__ == '__main__':
             i = a.index(k); opt[k] = a[i + 1]; del a[i:i + 2]
     bad, facts = check(a[0], a[1], a[2], opt.get('--die-netlist'), int(opt['--hxk-base']) if '--hxk-base' in opt else None)
     print(json.dumps(dict(verdict='FAIL' if bad else 'PASS', failures=bad, facts=facts), indent=1))
-    sys.exit(1 if bad else 0)
+    strict = os.environ.get('OT_LATENCY_STRICT') == '1'     # OWNER 12-06: rank-lag is advisory; OT_LATENCY_STRICT=1 restores the exit code
+    if bad and not strict:
+        print('ADVISORY (OT_LATENCY_STRICT=1 makes this fail): ' + '; '.join(bad), file=sys.stderr)
+    sys.exit(1 if bad and strict else 0)
