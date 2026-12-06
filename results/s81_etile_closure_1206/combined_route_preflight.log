@@ -1,0 +1,7 @@
+ot-heavy: admitted on mighty-parakeet as oth-ubuntu-3021868-1796549301 after 2 s
+ETILE_CUT_KEEPOUT 4 exact child cuts at 4 markers
+SEAM seam trim: 1 RECT patch tips pulled back on 1 nets (0 on clock nets skipped)
+OT_CLK_FREEZE ON clock nets 447 (with wire 447, re-encoded FIXED 447) instances 4898 (placement -> LOCKED: 4886 were movable) dont_touch nets + 433 clock-tree cells
+SEAM seam trim: 4 RECT patch tips pulled back on 4 nets (0 on clock nets skipped)
+[INFO GRT-0018] Total wirelength: 569 um
+[INFO GRT-0014] Routed nets: 68

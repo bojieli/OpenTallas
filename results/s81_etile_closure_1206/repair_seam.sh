@@ -7,6 +7,12 @@ seam=$(realpath "$2")
 name=$3
 [[ $odb = "$root"/* && $seam = "$root"/* && "$name" =~ ^[a-zA-Z0-9_-]+$ ]]
 out=$root/$name
+hold_nets=()
+if [ $# -eq 4 ]; then
+  selected=$(realpath "$4")
+  [[ $selected = "$root"/* && -s $selected ]]
+  hold_nets=(-v "$selected:/hold_nets:ro")
+fi
 mkdir -p "$out"
 # Preserve the upstream source intact and record which geometry was consumed.
 sha256sum "$odb" "$seam/obs.json" "$seam/obs.tcl" > "$out/inputs.sha256"
@@ -44,7 +50,7 @@ end = tcl.index("# SEAM-TIP-FINAL",start)
 (out/"trim.tcl").write_text(tcl[start:end])
 PY
 python3 jobs/cut_obstructions.py etile_seed/run/results/asap7/dp_ot_s81_etile__t1/base/6_final.def "$root/cut_views/macros" "$seam/obs.json" "$out"
-docker run --rm --network none --user "$(id -u):$(id -g)" \
+docker run --rm --network none -e OT_ETILE_CLOCK_TRIM "${hold_nets[@]}" --user "$(id -u):$(id -g)" \
   -v "$odb:/seed.odb:ro" -v "$out:/out" -v "$root/etile_seed:/work:ro" -v "$root/etile_seed/nomcap:/nomcap:ro" \
   -v "$root/jobs:/job:ro" -v "$root/source/tools/die_plan:/tool:ro" -v "$root/hold_eco/ins/libs.txt:/libs.txt:ro" \
   --entrypoint /OpenROAD-flow-scripts/tools/install/OpenROAD/bin/openroad openroad/orfs:asap7lock \

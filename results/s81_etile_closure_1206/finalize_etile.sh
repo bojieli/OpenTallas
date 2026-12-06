@@ -27,6 +27,7 @@ cat > "$final/export.tcl" <<'TCL'
 read_db /base/6_final.odb
 if {![design_is_routed]} {error "Export source is unrouted"}
 write_verilog /base/6_final.v
+write_abstract_lef -bloat_factor 0 /base/ot_s81_etile__t1.lef
 set_thread_count 8
 source /OpenROAD-flow-scripts/flow/platforms/asap7/setRC.tcl
 extract_parasitics -ext_model_file /OpenROAD-flow-scripts/flow/platforms/asap7/rcx_patterns.rules
@@ -44,7 +45,13 @@ chmod +x "$final/docker_user"
 docker run --rm --network none --user "$(id -u):$(id -g)" -v "$base:/base" -v "$final/export.tcl:/export.tcl:ro" \
   --entrypoint /OpenROAD-flow-scripts/tools/install/OpenROAD/bin/openroad openroad/orfs:asap7lock -no_init -threads 8 -exit /export.tcl
 sha256sum "$base"/6_final.{odb,def,v,sdc,spef} "$logs/5_2_route.json" > "$final/routed_export.sha256"
-OT_AUTO_EXPORT=0 python3 -I source/tools/die_plan/signoff.py run --docker "$final/docker_user" \
+OT_AUTO_EXPORT=0 OT_MDRC_HARD_CORES='^ot_v41_rom_elem_' python3 -I source/tools/die_plan/signoff.py run --docker "$final/docker_user" \
   --run-dir "$final/run" --kit "$final" --out "$final/signoff" --image openroad/orfs:asap7lock \
   --corners tt,ff --flow-tag "$(cat "$final/flow_tag")" || test -s "$final/signoff/signoff.json"
 sha256sum -c "$final/routed_export.sha256"
+for c in tt ff; do
+  if [ -s "$final/signoff/$c/etm_$c.lib" ]; then
+    ln "$final/signoff/$c/etm_$c.lib" "$base/ot_s81_etile__t1_$c.lib"
+  fi
+done
+sha256sum "$base"/ot_s81_etile__t1*.{lef,lib} > "$final/parent_views.sha256"
