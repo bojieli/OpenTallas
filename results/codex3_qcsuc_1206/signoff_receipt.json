@@ -1,0 +1,32 @@
+{
+  "verdict": "SIGNED",
+  "profile": "minimal",
+  "profile_gates": {
+    "drc": "PASS",
+    "setup_tt": "PASS",
+    "hold_ff": "PASS",
+    "fwd_pads": "PASS"
+  },
+  "internal_hold": {
+    "schema": "opentallas.internal_ff_hold.v1",
+    "complete": true,
+    "wns_ps": 0.0,
+    "violators": 0,
+    "source": "corners.ff.std_min_start.core_wns (complete internal census)",
+    "reason": null
+  },
+  "die_period_ps": 833.0,
+  "child_clock_witness": {
+    "status": "FAILED",
+    "error": "tt: pair/root count mismatch",
+    "qualification": "NOT_ASSERTED"
+  },
+  "signoff_sha256": "f80d992d8d9522cdddc0e68fa1710103aa6aa55cbf0033d54b9f13ebed5afc8c",
+  "station_odb_sha256": "05f36f4a78d076696398f969ac9d7793d2f4a625d6637953f63063797a1b4419",
+  "router_drc": 0,
+  "router_drc_source": "5_2_route.json",
+  "tt_setup_ps": 29.43,
+  "ff_raw_hold_ps": -206.34,
+  "pg_connectivity": "PASS",
+  "measured_clock_odb": "2e6ae5962c4dafd4cddc02376e4787c31fb9995b6a4764e0428ec7236c4a67bf"
+}

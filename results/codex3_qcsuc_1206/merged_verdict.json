@@ -1,0 +1,57 @@
+{
+ "verdict": "PASS",
+ "problems": [],
+ "mode": "flat-windows-location-v1",
+ "new_hardcore": 0,
+ "gating_categories": {},
+ "new_parent": 0,
+ "new_unchecked": 0,
+ "merged_markers": 933724,
+ "hard_cores": [
+  "qfd_qc_su_lane_w_l4",
+  "qfd_qc_su_lane_w_l5",
+  "qfd_qc_su_lane_w_l6",
+  "qfd_qc_su_lane_w_l7"
+ ],
+ "empty_allowed": [],
+ "parent_def": "/srv/opentallas-scratch2/claude/CODEX3-QCSUC/station/run/results/asap7/dp_sle_su_l1__cl5ea486db/base/6_final.def",
+ "parent_def_sha256": "eb91c82f642000082199f4ec6b485be498427fe8571d5e9853edd01e6dcfd22d",
+ "allow_empty": "^ot_sram_1r1w2c_128x64_m1$",
+ "halo_um": 1.0,
+ "deck": "beol",
+ "cores": [
+  "qfd_qc_su_lane_w_l4",
+  "qfd_qc_su_lane_w_l5",
+  "qfd_qc_su_lane_w_l6",
+  "qfd_qc_su_lane_w_l7"
+ ],
+ "tool_sha256": "90c77baa6d9264a0058db1d084e2ab741dbfcac63e698d8ca9ebc6d02b072f40",
+ "core_sha256": {
+  "qfd_qc_su_lane_w_l4": "1c6e75a90604e45cc64c5e92118cf99092094e1d1a1bf7ea818bc8b826799913",
+  "qfd_qc_su_lane_w_l5": "41eedc4174d7b7d5d1c9a00c128038db32830cc65f3e58eecd444bbff9f0f3b6",
+  "qfd_qc_su_lane_w_l6": "d6469591678eb217824262570835886bfc331f0babc81be1581e7cffd4591536",
+  "qfd_qc_su_lane_w_l7": "f9ade1e88429288ceb723e9e2a9ea145df53ee984a715834a7025e2ecc1c075f"
+ },
+ "core_db_sha256": {
+  "qfd_qc_su_lane_w_l4": null,
+  "qfd_qc_su_lane_w_l5": null,
+  "qfd_qc_su_lane_w_l6": null,
+  "qfd_qc_su_lane_w_l7": null
+ },
+ "deck_sha256": "d8b963c69872510159604162dd0c0585d97ea58e51940b2cabffed20fdd50ea9",
+ "nested_logic_checked": true,
+ "nested_empty_cells": {
+  "qfd_qc_su_lane_w_l4": [
+   "ot_sram_1r1w2c_128x64_m1"
+  ],
+  "qfd_qc_su_lane_w_l5": [
+   "ot_sram_1r1w2c_128x64_m1"
+  ],
+  "qfd_qc_su_lane_w_l6": [
+   "ot_sram_1r1w2c_128x64_m1"
+  ],
+  "qfd_qc_su_lane_w_l7": [
+   "ot_sram_1r1w2c_128x64_m1"
+  ]
+ }
+}
