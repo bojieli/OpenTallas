@@ -1,0 +1,168 @@
+{
+  "coverage_basis": "Static parent instance census with verified ten logic GDS layouts; five nested and two direct SRAM occurrences have no known layout. Actual merged-parent deck results belong to the routed-parent run.",
+  "directory": "/srv/opentallas-scratch2/claude/CODEX2-LEAF74/core-pack",
+  "files": {
+    "core_map.json": "5c2f455d413c386adbb85698fd796ac36f2f598b44291e697c598a0bf98dcbb1",
+    "core_receipts.json": "32219cb525b97bdb1380c69af3f240c6ab633e3886c0e648853ad12ef19448f6",
+    "landing/b3/landing.json": "27cccb86d660be15d07d0b2d3aef7f88eda344a26e29c229ea87788e9321a4e2",
+    "landing/check.py": "acbef3d8d1b2f26770b9d7d74f9ce7374dc4c4d08c41fd655239f96c5a3b069c",
+    "witness_map.json": "920e43380512b3b3c742bc4078a76699c7ce83a709c11e9dd535e5fc332d2b26"
+  },
+  "geometry_receipt": [
+    {
+      "bound_signal_pins": 131,
+      "completely_identical": 0,
+      "master": "dsfd_su_t_rxsb",
+      "pg": {
+        "VDD": {
+          "M5": {
+            "bound_dbu2": 474400800,
+            "missing_dbu2": 0,
+            "opposite_dbu2": 0
+          }
+        },
+        "VSS": {
+          "M5": {
+            "bound_dbu2": 490318320,
+            "missing_dbu2": 0,
+            "opposite_dbu2": 0
+          }
+        }
+      },
+      "same_outline": true,
+      "without_geometric_landing": [],
+      "without_matching_name": []
+    },
+    {
+      "bound_signal_pins": 131,
+      "completely_identical": 130,
+      "master": "dsfd_su_t_rxsf",
+      "pg": {
+        "VDD": {
+          "M5": {
+            "bound_dbu2": 474400800,
+            "missing_dbu2": 0,
+            "opposite_dbu2": 0
+          }
+        },
+        "VSS": {
+          "M5": {
+            "bound_dbu2": 490318320,
+            "missing_dbu2": 0,
+            "opposite_dbu2": 0
+          }
+        }
+      },
+      "same_outline": true,
+      "without_geometric_landing": [],
+      "without_matching_name": []
+    },
+    {
+      "bound_signal_pins": 2536,
+      "completely_identical": 2536,
+      "master": "ot_s81sl_vs",
+      "pg": {
+        "VDD": {
+          "M5": {
+            "bound_dbu2": 748651680,
+            "missing_dbu2": 0,
+            "opposite_dbu2": 0
+          }
+        },
+        "VSS": {
+          "M5": {
+            "bound_dbu2": 748779360,
+            "missing_dbu2": 0,
+            "opposite_dbu2": 0
+          }
+        }
+      },
+      "same_outline": true,
+      "without_geometric_landing": [],
+      "without_matching_name": []
+    }
+  ],
+  "host": "epyc9",
+  "nested_sram_per_child": {
+    "dsfd_su_t_rxsb__ax_c0261b8e58": {},
+    "dsfd_su_t_rxsf": {},
+    "ot_dsrom_su_hcpost_lane_pr": {},
+    "ot_s81sl_ve_m": {},
+    "ot_s81sl_ve_s": {},
+    "ot_s81sl_vn_a": {
+      "ot_sram_1r1w_128x256_m1_r2c2": 1
+    },
+    "ot_s81sl_vn_b": {
+      "ot_sram_1r1w_128x256_m1_r2c2": 1
+    },
+    "ot_s81sl_vq": {
+      "ot_sram_1r1w_128x256_m1_r2c2": 1
+    },
+    "ot_s81sl_vs": {},
+    "ot_s81sl_vsw": {
+      "ot_sram_1r1w_128x256_m1_r2c2": 2
+    }
+  },
+  "parent_macro_instances": {
+    "dsfd_su_t_rxsb": 1,
+    "dsfd_su_t_rxsf": 1,
+    "ot_dsrom_su_hcpost_lane_pr": 16,
+    "ot_s81sl_ve_m": 1,
+    "ot_s81sl_ve_s": 1,
+    "ot_s81sl_vn_a": 1,
+    "ot_s81sl_vn_b": 1,
+    "ot_s81sl_vq": 1,
+    "ot_s81sl_vs": 1,
+    "ot_s81sl_vsw": 1,
+    "ot_sram_1r1w_512x128_m4_r0c0": 2
+  },
+  "routed_control": {
+    "counts": {
+      "PARENT_TOUCHES_SIGNED_PIN": 229,
+      "PARENT_TOUCHES_SIGNED_PIN_NET": 33
+    },
+    "counts_by_contact": {
+      "AREA": 257,
+      "EDGE": 5
+    },
+    "input_odb_sha256": "5573141af85af7bed37fac0630ac4eac28bff2516279c199a380c3361e57d5a3",
+    "notes": "Earlier CODEX-B3 route diagnostic used to validate checker. t74 b0gap route results are separate."
+  },
+  "sram_search": {
+    "directories_scanned": {
+      "intel2_epyc7_epyc8_epyc9_epyc10_epyc13": [
+        "COREGDS-PACK",
+        "CODEX-AG",
+        "MDRC-EMPTY",
+        "count-archive-2"
+      ],
+      "localhost": [
+        "~/signed-export-1114",
+        "~/closed_archive",
+        "~/mdrc-core-store"
+      ]
+    },
+    "emitted_files": [
+      ".json",
+      ".lef",
+      ".v",
+      "_bb.v",
+      "_ff.lib",
+      "_ss.lib",
+      "_tt.lib"
+    ],
+    "matching_gds_or_routed_odb": 0,
+    "memory_packages_at_commit": "c90382b467fa87e75891be6597d3d02b7fdd17bc",
+    "package": "physical/asap7_memory_macros_v2/<exact master>"
+  },
+  "unfilled_logic_occurrences": 0,
+  "unfilled_sram_occurrences": {
+    "ot_sram_1r1w_128x256_m1_r2c2": 5,
+    "ot_sram_1r1w_512x128_m4_r0c0": 2
+  },
+  "units": {
+    "core_generation": "oth-ubuntu-3873990-1796523243",
+    "core_geometry": "oth-ubuntu-4079723-1796523542",
+    "routed_b3_control_on_epyc10": "oth-ubuntu-919041-1796523737"
+  }
+}
