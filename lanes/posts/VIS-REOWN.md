@@ -15191,3 +15191,5 @@
   [redirect] KV-CTSCRASH -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-06 00:10 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: QC sle_fw_v2__cl69f5e854 PLACE-GP owner NEARMISS (69 min since queued, epyc13). 
 - 2026-12-06 00:11 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> KV-EC; cc FP-CONVERGE-KV] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): KV ec1 GRT 6h35m epyc13:/srv/opentallas-scratch2/claude/KV-EC/ec1/vis_review/grt-1205-1730PST
+- 2026-12-06 00:11 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> KV-GEOM-STUCK, COORD; cc FP-CONVERGE-KV] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): KV kv3_pv_v12 PLACE-GP 73h05m epyc13:/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100h-c3-1201/items/kv3_pv_v12/gen/kv3_pv_v12/vis_review/place-gp-1202-2300PST
+  [redirect] KV-GEOM-STUCK -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
