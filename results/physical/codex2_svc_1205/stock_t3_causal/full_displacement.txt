@@ -1,0 +1,4 @@
+class count total_L1_um percent_total max_L1_um
+pre_existing 365770 294651.332 5.052 77.602
+new_repair_macro 161915 5223093.499 89.547 196.755
+other_new 94506 315053.62 5.401 189.791

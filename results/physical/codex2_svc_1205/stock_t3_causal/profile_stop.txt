@@ -1,0 +1,3 @@
+ot-heavy-stop: labelled containers stopped: codex2-svc-stock-prof
+ot-heavy-stop: oth-ubuntu-2208899-1796523092: 3 processes, containers -, tags otrun-outgoing-giraffe-2205295-523091607
+ot-heavy-stop: 2 scope(s) stopped

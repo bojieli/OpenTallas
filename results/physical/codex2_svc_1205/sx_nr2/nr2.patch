@@ -1,0 +1,289 @@
+diff --git a/rtl/dsrom_sys/s81_dv/svc_rs/dsdv_svc_sx.sv b/rtl/dsrom_sys/s81_dv/svc_rs/dsdv_svc_sx.sv
+index 2118024dd44..b688da42843 100644
+--- a/rtl/dsrom_sys/s81_dv/svc_rs/dsdv_svc_sx.sv
++++ b/rtl/dsrom_sys/s81_dv/svc_rs/dsdv_svc_sx.sv
+@@ -33,7 +33,12 @@
+ // ---------------------------------------------------------------------------------------------------------------------
+ module dsdv_svc_sx #(
+     parameter integer MUT = 0,
+-    parameter integer NR = 1,              // relay stations per hop half (IN: NR, OUT: NR + 1)
++    // Relay stations per hop half (IN: NR, OUT: NR + 1). Match both service ROM generators' --nr.
++`ifdef OT_SVC_SX_NR
++    parameter integer NR = `OT_SVC_SX_NR,
++`else
++    parameter integer NR = 1,
++`endif
+     parameter integer FX = 5,
+     parameter integer F12 = 1,
+     // S81-P9-FACE (10-23): gather / scatter face masks (bit f = face N / E / S / W; svc_rs_faces.py from the role ROM).
+diff --git a/tools/die_plan/svc_arrival_check.py b/tools/die_plan/svc_arrival_check.py
+index 018cb9c07b6..a2a45e81846 100644
+--- a/tools/die_plan/svc_arrival_check.py
++++ b/tools/die_plan/svc_arrival_check.py
+@@ -13,7 +13,7 @@ What blocks (die s81; SVC-SCHED/GATE2 12-04):
+    refuse adoption; it means svc functional sign-off / count is not proven (record field functional_signoff_ok).
+  * any other event: report only.
+ Not checked here: the P.V / return-tree windows (rs_pvslot*), the compiler dates, equal latency inside the attention
+-engines of the two cores, and added stages inside the dn / sx paths of a core (INTERNAL_HOP and FX are constants).
++engines of the two cores, and changes to the GO path or hard adder latency (INTERNAL_HOP and FX are constants).
+ 
+ The score exchange (dsdv_svc_sx / dsdv_svc_sx_hrow) is a static schedule: a node adds operand a + operand b when they
+ arrive and latches a sticky fault when a_v != b_v (dsdv_svc_sx_hrow.sv "wire mis").  Derivation of the arrival law
+@@ -21,13 +21,13 @@ arrive and latches a sticky fault when a_v != b_v (dsdv_svc_sx_hrow.sv "wire mis
+  * GO / stream hop, parent cs -> child cs: dsdv_svc_rs.sv cs (centre register) -> o0 -> o1 (g_do) | between the two
+    slice wrappers | p0 -> p1 (g_di) -> child cs = 5 edges INSIDE the slices.
+  * Score hop, source operand register -> next operand register: dsdv_svc_sx_hrow.sv go_f register -> dsdv_svc_sx.sv OUT
+-   stations A, B (NR + 1 = 2) | between the wrappers | IN station C (NR = 1) -> hrow pin flop gc = 5 edges inside.  Each
++   stations (source NR + 1) | between the wrappers | IN stations (sink NR) -> hrow pin flop gc = 3 + source NR + sink NR. Each
+    dsfd_dvrly_276 station is one ot_s81_rly flop (rtl/dsrom_sys/s81_glue/dsfd_rly_masters_dv276.sv).
+  * Between the wrappers.  As-built die (die_j6_h8_gp1076.v) puts dsdv_svc_busland_* (ot_s81_land D 4, strap k = 2) on
+    every svc lane; ot_s81_land.sv: latency from the last relay to o is E + 1 edges, E = k + R0 - G, i.e. 3 -- that is
+    bus_groups' asbuilt_stages 3.  The bound die has no busland (partitions keep o0/o1/p0/p1 and instantiate
+-   dsdv_svc_sx with NR 1); the lane's landed_stages (partition face flops + lane stages / landing, = LATCHECK
+-   "delivered") is everything between the wrappers.  So hop = 5 + landed_stages.  (--baseline asbuilt prints the other
++   dsdv_svc_sx with NR 1 in the original build); the lane's landed_stages (partition face flops + lane stages / landing, = LATCHECK
++   "delivered") is everything between the wrappers.  Score links add landed_stages to their bound intrinsic hop.  (--baseline asbuilt prints the other
+    reading, hop = 5 + landed - asbuilt, for comparison only.)  The ROM's RS_HOP is what the generated gd values assume
+    (5; 8 for the OT_SVC_GROUP72 ROM); it is not added to the physical hop.
+  * Adder: FX = 5, output follows operand a (hrow u_v vdly); the next go register takes it like any other source.
+@@ -137,7 +137,7 @@ class Sources:
+             if not f.is_file():
+                 continue
+             raw = f.read_text(errors="replace")
+-            if not re.search(r"^\s*module\s+(dsdv_svc_(rs|att)|dv_die)", raw, re.M):
++            if not re.search(r"^\s*module\s+(dsdv_svc_(rs|att|sx)|dv_die)", raw, re.M):
+                 continue
+             if re.search(r"^\s*module\s+dv_die\b", raw, re.M):
+                 self.die_text, self.die_file = raw, f
+@@ -210,6 +210,25 @@ def local_params(body, defines):
+     return out
+ 
+ 
++def sx_relay_depth(src, core):
++    """Resolve the actual SX instance parameter before falling back to its bound module default."""
++    body = src.mods[core][1]
++    instances = list(inst_re(r"dsdv_svc_sx").finditer(body))
++    need(len(instances) == 1, f"{core}: cannot identify one dsdv_svc_sx instance")
++    params = instances[0].group(2) or ""
++    if re.search(r"\.NR\b", params):
++        override = re.search(r"\.NR\s*\(\s*([^()]+)\s*\)", params)
++        need(override, f"{core}: cannot evaluate explicit SX NR in {params}")
++        depth = int_expr(override.group(1), src.defines, local_params(body, src.defines))
++    else:
++        need("dsdv_svc_sx" in src.mods, f"{core}: bound dsdv_svc_sx module missing")
++        default = re.search(r"parameter\s+integer\s+NR\s*=\s*([^,]+),", src.mods["dsdv_svc_sx"][1])
++        need(default, f"{core}: cannot determine the SX default NR")
++        depth = int_expr(default.group(1), src.defines)
++    need(depth in (1, 2), f"{core}: unsupported SX NR {depth}")
++    return depth
++
++
+ def cut_of(src, mtype):
+     """(core module, att module, attention-side registers each way)"""
+     core, body, att, chain = core_of(src, mtype)
+@@ -366,8 +385,9 @@ def read_lanes(bg, links):
+ 
+ # ------------------------------------------------------------------ arrival
+ class Model:
+-    def __init__(self, roles, lane, cut, sin, sout, e_off=0):
++    def __init__(self, roles, lane, cut, sin, sout, e_off=0, sx_nr=None):
+         self.rs, self.sx, self.lane, self.cut, self.sin, self.sout = roles["rs"], roles["sx"], lane, cut, sin, sout
++        self.sx_nr = dict.fromkeys(range(16), 1) if sx_nr is None else sx_nr
+         self.e_off = e_off
+         self._cs = {}
+ 
+@@ -404,7 +424,8 @@ class Model:
+         c = (self.sx[n] >> (6 + 3 * ((f + 2) % 4))) & 7
+         t, terms, e = self.out(n, c, depth + 1)
+         st = self.lane("sg", n, u)
+-        return t + INTERNAL_HOP + st, terms + [f"sg {n:02d}>{u:02d} {INTERNAL_HOP}+{st}"], e
++        hop = 3 + self.sx_nr[n] + self.sx_nr[u]
++        return t + hop + st, terms + [f"sg {n:02d}>{u:02d} {hop}+{st}"], e
+ 
+     def out(self, n, c, depth):
+         if c == 6:
+@@ -433,7 +454,7 @@ class Model:
+         c = (self.sx[n] >> (24 + 3 * ((f + 2) % 4))) & 7
+         need(1 <= c <= 6, f"sx role: no scatter source {n}->{s}")
+         t = self.scatter_in(n, c - 1, depth + 1) if c <= 4 else self.node_lane(n, depth + 1)
+-        return t + INTERNAL_HOP + self.lane("ss", n, s)
++        return t + 3 + self.sx_nr[n] + self.sx_nr[s] + self.lane("ss", n, s)
+ 
+     def node_lane(self, s, depth=0):
+         ss = (self.sx[s] >> 19) & 7
+@@ -529,7 +550,7 @@ def run(bind, tree, baseline="bound", e_off=None, use_go_file=True):
+     cores, cut, sin, sout = {}, {}, {}, {}
+     for s in range(16):
+         core, att, depth = cut_of(src, types[s])
+-        cores[s] = dict(type=types[s], core=core, att=att, cut_d=depth)
++        cores[s] = dict(type=types[s], core=core, att=att, cut_d=depth, sx_nr=sx_relay_depth(src, core))
+         cut[s] = depth
+         for way, d in (("in", sin), ("out", sout)):
+             st = seams.get((s, way))
+@@ -541,7 +562,7 @@ def run(bind, tree, baseline="bound", e_off=None, use_go_file=True):
+     gof = bind / "svc_go_arrival.json"
+     if use_go_file and e_off is None and gof.is_file():
+         e_off, src_off = int(json.loads(gof.read_text())["e_minus_w"]), str(gof)
+-    m = Model(roles, lane, cut, sin, sout, e_off or 0)
++    m = Model(roles, lane, cut, sin, sout, e_off or 0, {s: c["sx_nr"] for s, c in cores.items()})
+     nodes = m.nodes()
+     errors, undet = [], []
+     for n in nodes:
+diff --git a/tools/die_plan/test_svc_arrival_check.py b/tools/die_plan/test_svc_arrival_check.py
+index fc0edbbfe57..767e0c53175 100644
+--- a/tools/die_plan/test_svc_arrival_check.py
++++ b/tools/die_plan/test_svc_arrival_check.py
+@@ -2,6 +2,8 @@
+ import hashlib
+ import json
+ import re
++import subprocess
++import sys
+ from pathlib import Path
+ 
+ import pytest
+@@ -12,10 +14,14 @@ TREE = Path(__file__).resolve().parents[2]
+ ROMS = TREE / "rtl/dsrom_sys/s81_dv/svc_rs"
+ 
+ CORES = """
++module dsdv_svc_sx #(parameter integer NR = 1, parameter integer FX = 5) ();
++endmodule
+ module dsdv_svc_rs_c ();
++    dsdv_svc_sx u_sx ();
+     dsdv_svc_att #(.H(8)) u_att (.clk(ck));
+ endmodule
+ module dsdv_svc_rs_c_hi ();
++    dsdv_svc_sx u_sx ();
+     dsdv_svc_att_cut #(.H(8)) u_att (.clk(ck));
+ endmodule
+ module dsdv_svc_att_cut ();
+@@ -103,6 +109,38 @@ def test_aligned_control(tmp_path):
+     assert len(rep["nodes"]) == 15 and all(n["diff"] == 0 for n in rep["nodes"])
+ 
+ 
++def test_sx_override_with_stale_rom(tmp_path):
++    d = make(tmp_path)
++    p = d / "cores.sv"
++    p.write_text(p.read_text().replace("dsdv_svc_sx u_sx", "dsdv_svc_sx #(.NR(2)) u_sx"))
++    rc, rep = run(d, go_offset=0)
++    assert rc == 1 and bad(rep)
++    assert all(c["sx_nr"] == 2 for c in rep["slices"].values())
++
++
++def test_unknown_sx_override_refuses_arrival(tmp_path):
++    d = make(tmp_path)
++    cores = d / "cores.sv"
++    cores.write_text(cores.read_text().replace("dsdv_svc_sx u_sx", "dsdv_svc_sx #(.NR(func(2))) u_sx"))
++    rc, rep = run(d, go_offset=0)
++    assert rc == 2 and not rep["adoption_ok"]
++    assert "explicit SX NR" in rep["undetermined"][0]["reason"]
++
++
++def test_two_stage_score_uses_regenerated_rom(tmp_path):
++    d = make(tmp_path)
++    scripts = TREE / "tools/s81_dv/svc_rs"
++    for script, args in (("svc_rs_embed.py", ["--heads", "8"]), ("svc_rs_tree.py", [])):
++        subprocess.run([sys.executable, str(scripts / script), "--nr", "2", "--out", str(d), *args], check=True)
++    cores = d / "cores.sv"
++    cores.write_text(cores.read_text().replace("integer NR = 1", "integer NR = `OT_SVC_SX_NR"))
++    ys = d / "asbuilt.ys"
++    ys.write_text(f"-I{d} -DOT_SVC_SX_NR=2 " + ys.read_text())
++    rc, rep = run(d, go_offset=0)
++    assert rc == 0 and all(c["sx_nr"] == 2 for c in rep["slices"].values())
++    assert len(rep["nodes"]) == 15 and not bad(rep)
++
++
+ def test_root_undetermined_without_go_offset(tmp_path):
+     rc, rep = run(make(tmp_path))
+     assert rc == 2 and [u["sid"] for u in rep["undetermined"]] == [9]
+@@ -299,7 +337,7 @@ def with_core(d):
+     kr = ("`define OT_SVC_CUT_KA 4\n`define OT_SVC_CUT_KR 5\n"
+           "module dsdv_svc_rs_c_hi ();\n    localparam integer CUT_KA = `OT_SVC_CUT_KA;\n"
+           "    localparam integer CUT_KR = `OT_SVC_CUT_KR;\n    for (g = 1; g <= CUT_KR; g++) begin : g_cutr end\n"
+-          "    dsdv_svc_att_cut #(.H(8), .CUT_D(1 + CUT_KA)) u_att (.clk(ck));\nendmodule\n"
++          "    dsdv_svc_sx u_sx ();\n    dsdv_svc_att_cut #(.H(8), .CUT_D(1 + CUT_KA)) u_att (.clk(ck));\nendmodule\n"
+           "`undef OT_SVC_CUT_KA\n`undef OT_SVC_CUT_KR\n")
+     cores = re.sub(r"module dsdv_svc_rs_c_hi \(\);.*?endmodule\n", lambda m: kr, cores, flags=re.S)
+     cores = cores.replace("module dsdv_svc_att_cut ();", "module dsdv_svc_att_cut #(parameter integer CUT_D = 1) ();")
+diff --git a/tools/s81_dv/svc_rs/svc_rs_tree.py b/tools/s81_dv/svc_rs/svc_rs_tree.py
+index 4c2d81043d3..565efadfd43 100644
+--- a/tools/s81_dv/svc_rs/svc_rs_tree.py
++++ b/tools/s81_dv/svc_rs/svc_rs_tree.py
+@@ -64,9 +64,9 @@ def path_to_entry(par, rc):
+     return out
+ 
+ 
+-def schedule(lat=None):
++def schedule(lat=None, nr=1):
+     """-> (embed result, par, depth, per-slice terms, TMAX, UMAX, OFFMAX)"""
+-    base = E.roles(E.balanced(0, 15), E.NODE, 1, 5, LINK_EXTRA, lat)
++    base = E.roles(E.balanced(0, 15), E.NODE, nr, 5, LINK_EXTRA, lat)
+     par, depth = tree()
+     offmax = max(base['roles'][s].get('off', 0) for s in range(16))
+     t = {}
+@@ -94,7 +94,7 @@ def pv_check(slots, own_t, words=PVW):
+     assert all(x[1] <= y[0] for x, y in zip(spans, spans[1:])), f'P.V windows overlap: {spans}'
+ 
+ 
+-def scatter_lat(lat):
++def scatter_lat(lat, nr=1):
+     """root -> leaf scatter link latency per tile (links only: the reversed gather paths)."""
+     rootk, pos, edges, paths = E.build(E.balanced(0, 15), E.NODE)
+     up = {ch: (par, path) for (ch, par, _), path in zip(edges, paths)}
+@@ -105,7 +105,7 @@ def scatter_lat(lat):
+             n, path = up[n]
+             for c, f in path:
+                 a = E.sid(c); b = a + E.FACE_STEP[f]
+-                tot += HOP + E.edge_delta(lat, 'scatter', b, a)
++                tot += HOP + 2 * (nr - 1) + E.edge_delta(lat, 'scatter', b, a)
+         out[E.sid(E.LEAF[tile])] = tot
+     return out
+ 
+@@ -141,10 +141,10 @@ def render_tail(es, base, dmax, offmax, rows, allq):
+     return (params + [''] + pface + q) if LINK_EXTRA else (pface + params + q)
+ 
+ 
+-def compiler_terms(lat):
++def compiler_terms(lat, nr=1):
+     """the path sums a compiled (job-global) date has to cover; svc dates of the uniform tree + (live - uniform)"""
+-    base, par, depth, t, tmax, umax, offmax = schedule(lat)
+-    sc = scatter_lat(lat)
++    base, par, depth, t, tmax, umax, offmax = schedule(lat, nr)
++    sc = scatter_lat(lat, nr)
+     pr = lambda a, b: HOP + E.edge_delta(lat, 'pr', a, b)
+     # P frame: fold root rsv_09 -> its entry on the return lanes (E: 09 -> 11; W: 09 -> 07 P face -> 05)
+     pframe = {'E': pr(9, 11), 'W': pr(9, 7) + pr(7, 5)}
+@@ -165,12 +165,13 @@ def main(argv=None):
+     ap = argparse.ArgumentParser()
+     ap.add_argument('--lat', help='svc_sched_lat.json of a bound plan (or env OT_SVC_SCHED_LAT); needs --out')
+     ap.add_argument('--out', help='write every output into this directory instead of the tree')
++    ap.add_argument('--nr', type=int, choices=(1, 2), default=1, help='score relay stations per hop half')
+     ap.add_argument('--allq', action='store_true', help='no-op: the OT_SVC_ALLQ block is always emitted')
+     a = ap.parse_args(argv)
+     lat = E.load_lat(a.lat)
+     if lat is not None and not a.out: raise SystemExit('a plan-specific ROM needs --out (it never replaces the tree headers)')
+     root = os.path.join(os.path.dirname(__file__), '..', '..', '..')
+-    base, par, depth, t, tmax, umax, offmax = schedule(lat)
++    base, par, depth, t, tmax, umax, offmax = schedule(lat, a.nr)
+     dmax = max(depth.values())
+     ch = {E.sid(rc): 0 for rc in depth}
+     for rc, (p, f) in par.items():
+@@ -239,14 +240,16 @@ def main(argv=None):
+                                    tp_entry_root='score exchange gather 05 -> 07, 11 -> 09; scatter 09 -> 11, 07 -> 05'),
+                    slices={s: rows[s] for s in range(16)},
+                    pvslot={f'st{st}_s{s}': v for (st, s), v in sorted(pvslot.items())})
++    if a.nr != 1:
++        rec.update(sx_nr=a.nr, sx_hop=HOP + 2 * (a.nr - 1))
+     if lat is not None:
+-        sc, sc0 = scatter_lat(lat), scatter_lat(None)
++        sc, sc0 = scatter_lat(lat, a.nr), scatter_lat(None)
+         base0, _, _, t0, tmax0, umax0, offmax0 = schedule(None)
+         he = lat['host_entry']
+         skew = he['E']['q'] - he['W']['q']
+         for s in range(16):
+             rec['slices'][s].update(t[s], scatter=sc[s], pvslot_all=allq[s])
+-        now, uni = compiler_terms(lat), compiler_terms(None)
++        now, uni = compiler_terms(lat, a.nr), compiler_terms(None)
+         for sid in range(16):
+             rec['slices'][sid]['t_status'] = now['t_status'][sid]
+         rec['compiler'] = dict(

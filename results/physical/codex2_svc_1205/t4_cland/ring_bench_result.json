@@ -1,0 +1,34 @@
+{
+  "1883": {
+    "cases": 12,
+    "reference_window_pass_cases": 8,
+    "reference_fault_cases": 4,
+    "checked_ready_cycles": 1240,
+    "errors": 0,
+    "wrong_K_mismatch_or_fault": 1240
+  },
+  "1608": {
+    "cases": 12,
+    "reference_window_pass_cases": 8,
+    "reference_fault_cases": 4,
+    "checked_ready_cycles": 1240,
+    "errors": 0,
+    "wrong_K_mismatch_or_fault": 1240
+  },
+  "563": {
+    "cases": 12,
+    "reference_window_pass_cases": 8,
+    "reference_fault_cases": 4,
+    "checked_ready_cycles": 1240,
+    "errors": 0,
+    "wrong_K_mismatch_or_fault": 1240
+  },
+  "2": {
+    "cases": 12,
+    "reference_window_pass_cases": 12,
+    "reference_fault_cases": 0,
+    "checked_ready_cycles": 1860,
+    "errors": 310,
+    "wrong_K_mismatch_or_fault": 1860
+  }
+}

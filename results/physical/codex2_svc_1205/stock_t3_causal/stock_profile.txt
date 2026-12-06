@@ -1,0 +1,3 @@
+dpl_stack_samples 87 first 1796524434 last 1796524823
+frames_on_sampled_stacks {'dpl::Opendp::detailedPlacement': 87, 'dpl::Opendp::diamondDPL': 86, 'dpl::Opendp::place': 80, 'dpl::Opendp::diamondMove': 79, 'dpl::Opendp::diamondSearch': 79, 'dpl::Opendp::canBePlaced': 15, 'dpl::Opendp::checkPixels': 10, 'dpl::Opendp::initGrid': 3, 'dpl::Opendp::groupInitPixels': 2, 'dpl::Opendp::checkRegionOverlap': 2, 'dpl::Opendp::importDb': 1, 'dpl::Opendp::createNetwork': 1}
+diamondSearch_leaf {'dpl::Opendp::diamondSearch': 55, 'std::Hashtable': 9, 'dpl::Opendp::checkPixels': 4, 'dpl::Grid::gridEndY': 3, 'odb::dbInst::getMaster': 3, 'dpl::Opendp::canBePlaced': 2, 'dpl::Grid::gridYToDbu': 1, 'dpl::Opendp::checkRegionOverlap': 1, 'odb::dbMaster::getSite': 1}

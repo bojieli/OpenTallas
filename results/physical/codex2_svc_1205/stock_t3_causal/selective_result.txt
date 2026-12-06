@@ -1,0 +1,5 @@
+Total Placement Failures:          0
+[INFO DPL-0500] Runtime: 285.94s
+WARM_DPL_MS 286837
+WARM_LEGAL
+ot-run: RAN on epyc8 (unit oth-ubuntu-3878681-1796524448): exit 0

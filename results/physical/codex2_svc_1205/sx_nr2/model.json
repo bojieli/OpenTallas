@@ -1,0 +1,66 @@
+{
+  "input": "../arrival/candidate-lat.json",
+  "base": {
+    "hop": 5,
+    "t_root": 91,
+    "offsets": [
+      16,
+      29,
+      26,
+      18,
+      15,
+      7,
+      0,
+      15,
+      37,
+      27,
+      29,
+      17,
+      37,
+      27,
+      25,
+      16
+    ],
+    "compiler": {
+      "pv_pin": 121,
+      "p_frame": 154,
+      "score_tap": 158,
+      "status_after_pv": 0
+    }
+  },
+  "candidate": {
+    "hop": 7,
+    "t_root": 103,
+    "offsets": [
+      18,
+      33,
+      30,
+      20,
+      17,
+      7,
+      0,
+      17,
+      43,
+      31,
+      33,
+      19,
+      43,
+      31,
+      29,
+      18
+    ],
+    "compiler": {
+      "pv_pin": 127,
+      "p_frame": 166,
+      "score_tap": 182,
+      "status_after_pv": 0
+    }
+  },
+  "delta_compiler": {
+    "pv_pin": 6,
+    "p_frame": 12,
+    "score_tap": 24,
+    "status_after_pv": 0
+  },
+  "hrow_functional_role_words_unchanged": true
+}
