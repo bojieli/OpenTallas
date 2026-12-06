@@ -1,0 +1,10 @@
+{
+  "total": 233,
+  "types": {
+    "Metal Spacing": 38,
+    "Corner Spacing": 39,
+    "Lef58EolKeepOut": 136,
+    "Lef58SpacingEndOfLine": 15,
+    "Min Width": 5
+  }
+}

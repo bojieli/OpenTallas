@@ -1,0 +1,54 @@
+{
+  "sha256": {
+    "signed.lef": "2e7e7adc15fccf93bdbbb29afc9f89c9e2a9c4deee20833115ad300f47f169c0",
+    "measured.lef": "2e7e7adc15fccf93bdbbb29afc9f89c9e2a9c4deee20833115ad300f47f169c0"
+  },
+  "macro_frame": {
+    "signed": {
+      "MACRO": [
+        "ot_qwen_tile_node"
+      ],
+      "FOREIGN": [
+        "ot_qwen_tile_node",
+        "0",
+        "0"
+      ],
+      "CLASS": [
+        "BLOCK"
+      ],
+      "SIZE": [
+        "47.52",
+        "BY",
+        "432"
+      ]
+    },
+    "rebuilt": {
+      "MACRO": [
+        "ot_qwen_tile_node"
+      ],
+      "FOREIGN": [
+        "ot_qwen_tile_node",
+        "0",
+        "0"
+      ],
+      "CLASS": [
+        "BLOCK"
+      ],
+      "SIZE": [
+        "47.52",
+        "BY",
+        "432"
+      ]
+    }
+  },
+  "agreement": {
+    "header": true,
+    "macro": true,
+    "obs": true
+  },
+  "signal_count": 2567,
+  "pg_count": 2,
+  "signal_mismatches": [],
+  "pg_mismatches": [],
+  "exact_view_geometry": true
+}
