@@ -72905,3 +72905,16 @@ t13 round 2 (epyc9 CLK-REBAL/ad_serdes__t13, route running): remove the 18 delay
 - 2026-12-05 18:28 PST ALERT [HOLD-OVERDUE -> KV-PUB, QC-PUB, COORD] holds past their ETA: qwen_compute/coll_core [owner QC-PUB]; qwen_compute/coll_s [owner QC-PUB]; qwen_compute/coll_ucie [owner QC-PUB]; qwen_compute/phy_serdes_b [owner QC-PUB]; qwen_compute/sle_fe_v2 [owner QC-PUB]; qwen_compute/sle_hc1__cl22c1ff36__pve230954c [owner QC-PUB]; qwen_compute/sle_hc1__cl7d360508__pv77c16c8a [owner QC-PUB]; qwen_compute/slw_hc2__cl6bcaba89 [owner QC-PUB]; qwen_compute/slw_sc_v2 [owner QC-PUB]; qwen_kvsys/kv3_hub_C [owner KV-PUB]; qwen_kvsys/kv3_hub_Wo [owner KV-PUB] -- set a new eta= or delete the key (kit_wave_edit)
 - 18:29 PST. Signed child pin-only box addition shrinks the four 47 nm M5 EOL markers to four point markers; not a fix by itself. Same-net ownership including duplicate OBS under check epyc9 oth-ubuntu-247454-1796524086; M4 binding debug epyc9 oth-ubuntu-232825-1796524057. OQRF corrected clocks timing estimate via original guides epyc8 TT oth-ubuntu-3430990-1796524103 and FF oth-ubuntu-3442005-1796524108.
 - 2026-12-05 18:28 PST DIED [CODEX2-QCSUC] ot-run oth-ubuntu-3784074-1796523134 on renewed-glider: rc=136 after 999 s, ended 02:28:50, log /srv/opentallas-scratch2/claude/CODEX2-QCSUC/holdinc/launch.log, cmd: --hosts epyc9 --no-spill --dir /srv/opentallas-scratch2/claude/CODEX2-QCSUC/holdinc --mem 48 --threads 16 -- bash /srv/opentallas-scratch2/c | class=DESIGN-FAIL cause=OT_OBS_GCELL sliver gcells cut 4087 of 53226 partly covered (pin-exempt 5535, tap pins in reserved rects 0); s
+2026-12-06T02:28:58+00:00
+CODEX-Q physical status
+epyc7 lepw active most_recent_odb=3_place.odb | [INFO DPL-1101] Legalizing using diamond search.
+epyc7 mus_pinonly active | [INFO DRT-0195] Start 3rd optimization iteration.
+epyc7 NEARMISS final PG | ot-run: RAN on epyc7 (unit oth-ubuntu-1230061-1796504201): exit 0
+epyc7 NEARMISS final DRC | ot-run: RAN on epyc7 (unit oth-ubuntu-1268475-1796504251): exit 0
+epyc7 NH pin ECO router | ot-run: RAN on epyc7 (unit oth-ubuntu-1554099-1796504594): exit 2
+epyc9 restore exited most_recent_odb=4_cts.odb | ot-run: RAN on epyc9 (unit oth-ubuntu-3239641-1796490076): exit 143
+epyc9 spread exited most_recent_odb=3_4_place_resized.odb | ot-run: RAN on epyc9 (unit oth-ubuntu-3262852-1796490120): exit 143
+epyc9 btgroup exited most_recent_odb=3_4_place_resized.odb | ot-run: RAN on epyc9 (unit oth-ubuntu-3462503-1796490476): exit 143
+epyc9 legalroute exited most_recent_odb=4_cts.odb | ot-run: RAN on epyc9 (unit oth-ubuntu-3106044-1796498486): exit 143
+epyc8 btstream active most_recent_odb=3_4_place_resized.odb | [INFO DPL-1101] Legalizing using diamond search.
+epyc8 mus_eco exited most_recent_odb=5_1_grt.odb | ot-run: RAN on epyc8 (unit oth-ubuntu-4009882-1796504353): exit 143
