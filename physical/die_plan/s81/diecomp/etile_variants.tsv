@@ -1,0 +1,505 @@
+type	variant	count	basis
+col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97	ET01	4	census family total / types
+col_h10_r0_p1__t1__cl574cc59d__pv67036687	ET01	4	census family total / types
+col_h10_r0_p1__t1__cl574cc59d__pvb095fa2f	ET01	4	census family total / types
+col_h10_r0_p1__t1__cl574cc59d__pvd7af8531	ET01	4	census family total / types
+col_h10_r0_p1__t1__cl574cc59d__pvf60ac9dc	ET01	4	census family total / types
+col_h10_r0_p1__t1__cl911743eb	ET01	4	census family total / types
+col_h10_r0_p4__t1__pv07945c1e	ET00	2	census family total / types
+col_h10_r0_p4__t1__pv07945c1e	ET01	1	census family total / types
+col_h10_r0_p4__t1__pv07945c1e	ET03	1	census family total / types
+col_h10_r0_p4__t1__pv5b623e07	ET00	2	census family total / types
+col_h10_r0_p4__t1__pv5b623e07	ET01	1	census family total / types
+col_h10_r0_p4__t1__pv5b623e07	ET03	1	census family total / types
+col_h10_r0_p4__t1__pvc9270d09	ET00	2	census family total / types
+col_h10_r0_p4__t1__pvc9270d09	ET01	1	census family total / types
+col_h10_r0_p4__t1__pvc9270d09	ET03	1	census family total / types
+col_h10_r0_p4__t1__pvcc166a6d	ET00	2	census family total / types
+col_h10_r0_p4__t1__pvcc166a6d	ET01	1	census family total / types
+col_h10_r0_p4__t1__pvcc166a6d	ET03	1	census family total / types
+col_h10_r0_p4__t1__pvd11cc58b	ET00	2	census family total / types
+col_h10_r0_p4__t1__pvd11cc58b	ET01	1	census family total / types
+col_h10_r0_p4__t1__pvd11cc58b	ET03	1	census family total / types
+col_h10_r0_p4__t1__pvd8c0565f	ET00	2	census family total / types
+col_h10_r0_p4__t1__pvd8c0565f	ET01	1	census family total / types
+col_h10_r0_p4__t1__pvd8c0565f	ET03	1	census family total / types
+col_h9_r0_p1__t1__pv697f40c9	ET00	1	census family total / types
+col_h9_r0_p1__t1__pv697f40c9	ET01	2	census family total / types
+col_h9_r0_p1__t1__pv697f40c9	ET02	1	census family total / types
+col_h9_r0_p1__t1__pv8c197f8e	ET00	1	census family total / types
+col_h9_r0_p1__t1__pv8c197f8e	ET01	2	census family total / types
+col_h9_r0_p1__t1__pv8c197f8e	ET02	1	census family total / types
+col_h9_r0_p1__t1__pva2e3974f	ET00	1	census family total / types
+col_h9_r0_p1__t1__pva2e3974f	ET01	2	census family total / types
+col_h9_r0_p1__t1__pva2e3974f	ET02	1	census family total / types
+col_h9_r0_p1__t1__pvb3e2a60a	ET00	1	census family total / types
+col_h9_r0_p1__t1__pvb3e2a60a	ET01	2	census family total / types
+col_h9_r0_p1__t1__pvb3e2a60a	ET02	1	census family total / types
+col_h9_r0_p1__t1__pvb49c16c8	ET00	1	census family total / types
+col_h9_r0_p1__t1__pvb49c16c8	ET01	2	census family total / types
+col_h9_r0_p1__t1__pvb49c16c8	ET02	1	census family total / types
+col_h9_r0_p1__t1__pvf9acce4c	ET00	1	census family total / types
+col_h9_r0_p1__t1__pvf9acce4c	ET01	2	census family total / types
+col_h9_r0_p1__t1__pvf9acce4c	ET02	1	census family total / types
+col_h9_r0_p2__t1__cl0045af7b__pv622a6f97	ET00	1	census family total / types (cl-group split)
+col_h9_r0_p2__t1__cl0045af7b__pv622a6f97	ET01	2	census family total / types (cl-group split)
+col_h9_r0_p2__t1__cl0045af7b__pv622a6f97	ET03	1	census family total / types (cl-group split)
+col_h9_r0_p2__t1__cl0045af7b__pv6882e5ea	ET00	1	census family total / types (cl-group split)
+col_h9_r0_p2__t1__cl0045af7b__pv6882e5ea	ET01	2	census family total / types (cl-group split)
+col_h9_r0_p2__t1__cl0045af7b__pv6882e5ea	ET03	1	census family total / types (cl-group split)
+col_h9_r0_p2__t1__cl0045af7b__pva2793873	ET00	1	census family total / types (cl-group split)
+col_h9_r0_p2__t1__cl0045af7b__pva2793873	ET01	2	census family total / types (cl-group split)
+col_h9_r0_p2__t1__cl0045af7b__pva2793873	ET03	1	census family total / types (cl-group split)
+col_h9_r0_p2__t1__cl0045af7b__pvd86cb19a	ET00	1	census family total / types (cl-group split)
+col_h9_r0_p2__t1__cl0045af7b__pvd86cb19a	ET01	2	census family total / types (cl-group split)
+col_h9_r0_p2__t1__cl0045af7b__pvd86cb19a	ET03	1	census family total / types (cl-group split)
+col_h9_r0_p2__t1__cl0045af7b__pve183b536	ET00	1	census family total / types (cl-group split)
+col_h9_r0_p2__t1__cl0045af7b__pve183b536	ET01	2	census family total / types (cl-group split)
+col_h9_r0_p2__t1__cl0045af7b__pve183b536	ET03	1	census family total / types (cl-group split)
+col_h9_r0_p2__t1__cl9f71e63d__pv11b73b67	ET00	1	census family total / types (cl-group split)
+col_h9_r0_p2__t1__cl9f71e63d__pv11b73b67	ET01	2	census family total / types (cl-group split)
+col_h9_r0_p2__t1__cl9f71e63d__pv11b73b67	ET02	1	census family total / types (cl-group split)
+col_h9_r0_p2__t1__cl9f71e63d__pv2744f675	ET00	1	census family total / types (cl-group split)
+col_h9_r0_p2__t1__cl9f71e63d__pv2744f675	ET01	2	census family total / types (cl-group split)
+col_h9_r0_p2__t1__cl9f71e63d__pv2744f675	ET02	1	census family total / types (cl-group split)
+col_h9_r0_p2__t1__cl9f71e63d__pv291547b4	ET00	1	census family total / types (cl-group split)
+col_h9_r0_p2__t1__cl9f71e63d__pv291547b4	ET01	2	census family total / types (cl-group split)
+col_h9_r0_p2__t1__cl9f71e63d__pv291547b4	ET02	1	census family total / types (cl-group split)
+col_h9_r0_p2__t1__cl9f71e63d__pv5752c4ff	ET00	1	census family total / types (cl-group split)
+col_h9_r0_p2__t1__cl9f71e63d__pv5752c4ff	ET01	2	census family total / types (cl-group split)
+col_h9_r0_p2__t1__cl9f71e63d__pv5752c4ff	ET02	1	census family total / types (cl-group split)
+col_h9_r0_p2__t1__cl9f71e63d__pva4376595	ET00	1	census family total / types (cl-group split)
+col_h9_r0_p2__t1__cl9f71e63d__pva4376595	ET01	2	census family total / types (cl-group split)
+col_h9_r0_p2__t1__cl9f71e63d__pva4376595	ET02	1	census family total / types (cl-group split)
+col_h9_r0_p2__t1__cl9f71e63d__pvabc9823e	ET00	1	census family total / types (cl-group split)
+col_h9_r0_p2__t1__cl9f71e63d__pvabc9823e	ET01	2	census family total / types (cl-group split)
+col_h9_r0_p2__t1__cl9f71e63d__pvabc9823e	ET02	1	census family total / types (cl-group split)
+col_h9_r0_p2__t1__cl9f71e63d__pvef55eb84	ET00	1	census family total / types (cl-group split)
+col_h9_r0_p2__t1__cl9f71e63d__pvef55eb84	ET01	2	census family total / types (cl-group split)
+col_h9_r0_p2__t1__cl9f71e63d__pvef55eb84	ET02	1	census family total / types (cl-group split)
+col_h9_r0_p3__t1__cl0cd90c0e__pv110cabb8	ET00	1	census family total / types
+col_h9_r0_p3__t1__cl0cd90c0e__pv110cabb8	ET01	2	census family total / types
+col_h9_r0_p3__t1__cl0cd90c0e__pv110cabb8	ET02	1	census family total / types
+col_h9_r0_p3__t1__cl0cd90c0e__pv13474472	ET00	1	census family total / types
+col_h9_r0_p3__t1__cl0cd90c0e__pv13474472	ET01	2	census family total / types
+col_h9_r0_p3__t1__cl0cd90c0e__pv13474472	ET02	1	census family total / types
+col_h9_r0_p3__t1__cl0cd90c0e__pv4cfde03b	ET00	1	census family total / types
+col_h9_r0_p3__t1__cl0cd90c0e__pv4cfde03b	ET01	2	census family total / types
+col_h9_r0_p3__t1__cl0cd90c0e__pv4cfde03b	ET02	1	census family total / types
+col_h9_r0_p3__t1__cl0cd90c0e__pv5b02e93b	ET00	1	census family total / types
+col_h9_r0_p3__t1__cl0cd90c0e__pv5b02e93b	ET01	2	census family total / types
+col_h9_r0_p3__t1__cl0cd90c0e__pv5b02e93b	ET02	1	census family total / types
+col_h9_r0_p3__t1__cl0cd90c0e__pv8d734760	ET00	1	census family total / types
+col_h9_r0_p3__t1__cl0cd90c0e__pv8d734760	ET01	2	census family total / types
+col_h9_r0_p3__t1__cl0cd90c0e__pv8d734760	ET02	1	census family total / types
+col_h9_r0_p3__t1__cl0cd90c0e__pvcb7f0079	ET00	1	census family total / types
+col_h9_r0_p3__t1__cl0cd90c0e__pvcb7f0079	ET01	2	census family total / types
+col_h9_r0_p3__t1__cl0cd90c0e__pvcb7f0079	ET02	1	census family total / types
+col_h9_r0_p3__t1__cl31d0dc4b	ET00	1	census family total / types
+col_h9_r0_p3__t1__cl31d0dc4b	ET01	2	census family total / types
+col_h9_r0_p3__t1__cl31d0dc4b	ET02	1	census family total / types
+col_h9_r0_p3__t1__cl8ce97bcb__pv1489a898	ET00	1	census family total / types
+col_h9_r0_p3__t1__cl8ce97bcb__pv1489a898	ET01	2	census family total / types
+col_h9_r0_p3__t1__cl8ce97bcb__pv1489a898	ET02	1	census family total / types
+col_h9_r0_p3__t1__cl8ce97bcb__pv625eef47	ET00	1	census family total / types
+col_h9_r0_p3__t1__cl8ce97bcb__pv625eef47	ET01	2	census family total / types
+col_h9_r0_p3__t1__cl8ce97bcb__pv625eef47	ET02	1	census family total / types
+col_h9_r0_p3__t1__cl8ce97bcb__pvc11684b5	ET00	1	census family total / types
+col_h9_r0_p3__t1__cl8ce97bcb__pvc11684b5	ET01	2	census family total / types
+col_h9_r0_p3__t1__cl8ce97bcb__pvc11684b5	ET02	1	census family total / types
+col_h9_r0_p3__t1__cl8ce97bcb__pvcd8810ba	ET00	1	census family total / types
+col_h9_r0_p3__t1__cl8ce97bcb__pvcd8810ba	ET01	2	census family total / types
+col_h9_r0_p3__t1__cl8ce97bcb__pvcd8810ba	ET02	1	census family total / types
+col_h9_r0_p3__t1__cl8ce97bcb__pvd2159f4a	ET00	1	census family total / types
+col_h9_r0_p3__t1__cl8ce97bcb__pvd2159f4a	ET01	2	census family total / types
+col_h9_r0_p3__t1__cl8ce97bcb__pvd2159f4a	ET02	1	census family total / types
+col_h9_r0_p4__t1__cl8ef405e8__pv70731479	ET00	1	census family total / types
+col_h9_r0_p4__t1__cl8ef405e8__pv70731479	ET01	2	census family total / types
+col_h9_r0_p4__t1__cl8ef405e8__pv70731479	ET02	1	census family total / types
+col_h9_r0_p4__t1__cl8ef405e8__pv775e5cef	ET00	1	census family total / types
+col_h9_r0_p4__t1__cl8ef405e8__pv775e5cef	ET01	2	census family total / types
+col_h9_r0_p4__t1__cl8ef405e8__pv775e5cef	ET02	1	census family total / types
+col_h9_r0_p4__t1__cl8ef405e8__pv89bf360c	ET00	1	census family total / types
+col_h9_r0_p4__t1__cl8ef405e8__pv89bf360c	ET01	2	census family total / types
+col_h9_r0_p4__t1__cl8ef405e8__pv89bf360c	ET02	1	census family total / types
+col_h9_r0_p4__t1__cl8ef405e8__pv91095415	ET00	1	census family total / types
+col_h9_r0_p4__t1__cl8ef405e8__pv91095415	ET01	2	census family total / types
+col_h9_r0_p4__t1__cl8ef405e8__pv91095415	ET02	1	census family total / types
+col_h9_r0_p4__t1__clcb2fbfe8__pv3544fb31	ET00	1	census family total / types
+col_h9_r0_p4__t1__clcb2fbfe8__pv3544fb31	ET01	2	census family total / types
+col_h9_r0_p4__t1__clcb2fbfe8__pv3544fb31	ET02	1	census family total / types
+col_h9_r0_p4__t1__clcb2fbfe8__pvec137455	ET00	1	census family total / types
+col_h9_r0_p4__t1__clcb2fbfe8__pvec137455	ET01	2	census family total / types
+col_h9_r0_p4__t1__clcb2fbfe8__pvec137455	ET02	1	census family total / types
+col_h9_r0_p5__t1__pv35382794	ET00	1	census family total / types
+col_h9_r0_p5__t1__pv35382794	ET01	2	census family total / types
+col_h9_r0_p5__t1__pv35382794	ET02	1	census family total / types
+col_h9_r0_p5__t1__pv5c8f2166	ET00	1	census family total / types
+col_h9_r0_p5__t1__pv5c8f2166	ET01	2	census family total / types
+col_h9_r0_p5__t1__pv5c8f2166	ET02	1	census family total / types
+col_h9_r0_p5__t1__pv8995e794	ET00	1	census family total / types
+col_h9_r0_p5__t1__pv8995e794	ET01	2	census family total / types
+col_h9_r0_p5__t1__pv8995e794	ET02	1	census family total / types
+col_h9_r0_p5__t1__pvb22875c0	ET00	1	census family total / types
+col_h9_r0_p5__t1__pvb22875c0	ET01	2	census family total / types
+col_h9_r0_p5__t1__pvb22875c0	ET02	1	census family total / types
+col_h9_r0_p5__t1__pvbca8d846	ET00	1	census family total / types
+col_h9_r0_p5__t1__pvbca8d846	ET01	2	census family total / types
+col_h9_r0_p5__t1__pvbca8d846	ET02	1	census family total / types
+col_h9_r0_p5__t1__pvc1b82625	ET00	1	census family total / types
+col_h9_r0_p5__t1__pvc1b82625	ET01	2	census family total / types
+col_h9_r0_p5__t1__pvc1b82625	ET02	1	census family total / types
+col_h9_r0_p5__t1__pvc6e5797f	ET00	1	census family total / types
+col_h9_r0_p5__t1__pvc6e5797f	ET01	2	census family total / types
+col_h9_r0_p5__t1__pvc6e5797f	ET02	1	census family total / types
+col_h9_r0_p5__t1__pvc93af856	ET00	1	census family total / types
+col_h9_r0_p5__t1__pvc93af856	ET01	2	census family total / types
+col_h9_r0_p5__t1__pvc93af856	ET02	1	census family total / types
+col_h9_r0_p5__t1__pveda1ecc9	ET00	1	census family total / types
+col_h9_r0_p5__t1__pveda1ecc9	ET01	2	census family total / types
+col_h9_r0_p5__t1__pveda1ecc9	ET02	1	census family total / types
+col_h9_r0_p5__t1__pvee6f8140	ET00	1	census family total / types
+col_h9_r0_p5__t1__pvee6f8140	ET01	2	census family total / types
+col_h9_r0_p5__t1__pvee6f8140	ET02	1	census family total / types
+col_h9_r0_p5__t1__pvf71da13a	ET00	1	census family total / types
+col_h9_r0_p5__t1__pvf71da13a	ET01	2	census family total / types
+col_h9_r0_p5__t1__pvf71da13a	ET02	1	census family total / types
+col_h9_r0_p5__t1__pvf731e6ec	ET00	1	census family total / types
+col_h9_r0_p5__t1__pvf731e6ec	ET01	2	census family total / types
+col_h9_r0_p5__t1__pvf731e6ec	ET02	1	census family total / types
+col_h9_r0_p6__t1__pv0012ba28	ET00	1	census family total / types
+col_h9_r0_p6__t1__pv0012ba28	ET01	2	census family total / types
+col_h9_r0_p6__t1__pv0012ba28	ET02	1	census family total / types
+col_h9_r0_p6__t1__pv082a7609	ET00	1	census family total / types
+col_h9_r0_p6__t1__pv082a7609	ET01	2	census family total / types
+col_h9_r0_p6__t1__pv082a7609	ET02	1	census family total / types
+col_h9_r0_p6__t1__pv6398a5b7	ET00	1	census family total / types
+col_h9_r0_p6__t1__pv6398a5b7	ET01	2	census family total / types
+col_h9_r0_p6__t1__pv6398a5b7	ET02	1	census family total / types
+col_h9_r0_p6__t1__pv7808008f	ET00	1	census family total / types
+col_h9_r0_p6__t1__pv7808008f	ET01	2	census family total / types
+col_h9_r0_p6__t1__pv7808008f	ET02	1	census family total / types
+col_h9_r0_p6__t1__pv8241ebb8	ET00	1	census family total / types
+col_h9_r0_p6__t1__pv8241ebb8	ET01	2	census family total / types
+col_h9_r0_p6__t1__pv8241ebb8	ET02	1	census family total / types
+col_h9_r0_p6__t1__pv87853a7e	ET00	1	census family total / types
+col_h9_r0_p6__t1__pv87853a7e	ET01	2	census family total / types
+col_h9_r0_p6__t1__pv87853a7e	ET02	1	census family total / types
+col_h9_r0_p6__t1__pv8d617470	ET00	1	census family total / types
+col_h9_r0_p6__t1__pv8d617470	ET01	2	census family total / types
+col_h9_r0_p6__t1__pv8d617470	ET02	1	census family total / types
+col_h9_r0_p6__t1__pv9da72aa7	ET00	1	census family total / types
+col_h9_r0_p6__t1__pv9da72aa7	ET01	2	census family total / types
+col_h9_r0_p6__t1__pv9da72aa7	ET02	1	census family total / types
+col_h9_r0_p6__t1__pvb38a9d6c	ET00	1	census family total / types
+col_h9_r0_p6__t1__pvb38a9d6c	ET01	2	census family total / types
+col_h9_r0_p6__t1__pvb38a9d6c	ET02	1	census family total / types
+col_h9_r0_p6__t1__pvbdbd69f2	ET00	1	census family total / types
+col_h9_r0_p6__t1__pvbdbd69f2	ET01	2	census family total / types
+col_h9_r0_p6__t1__pvbdbd69f2	ET02	1	census family total / types
+col_h9_r0_p6__t1__pvde240d6d	ET00	1	census family total / types
+col_h9_r0_p6__t1__pvde240d6d	ET01	2	census family total / types
+col_h9_r0_p6__t1__pvde240d6d	ET02	1	census family total / types
+col_h9_r0_p6__t1__pvea45abf3	ET00	1	census family total / types
+col_h9_r0_p6__t1__pvea45abf3	ET01	2	census family total / types
+col_h9_r0_p6__t1__pvea45abf3	ET02	1	census family total / types
+col_h9_r1__t1__cl49d7a23e__pv047ea3b3	ET00	3	census family total / types
+col_h9_r1__t1__cl49d7a23e__pv047ea3b3	ET01	1	census family total / types
+col_h9_r1__t1__cl49d7a23e__pv0a45e191	ET00	3	census family total / types
+col_h9_r1__t1__cl49d7a23e__pv0a45e191	ET01	1	census family total / types
+col_h9_r1__t1__cl49d7a23e__pv0bab1162	ET00	3	census family total / types
+col_h9_r1__t1__cl49d7a23e__pv0bab1162	ET01	1	census family total / types
+col_h9_r1__t1__cl49d7a23e__pv0bdbc3f3	ET00	3	census family total / types
+col_h9_r1__t1__cl49d7a23e__pv0bdbc3f3	ET01	1	census family total / types
+col_h9_r1__t1__cl49d7a23e__pv11c696bc	ET00	3	census family total / types
+col_h9_r1__t1__cl49d7a23e__pv11c696bc	ET01	1	census family total / types
+col_h9_r1__t1__cl49d7a23e__pv11dcdcd2	ET00	3	census family total / types
+col_h9_r1__t1__cl49d7a23e__pv11dcdcd2	ET01	1	census family total / types
+col_h9_r1__t1__cl49d7a23e__pv152ea348	ET00	3	census family total / types
+col_h9_r1__t1__cl49d7a23e__pv152ea348	ET01	1	census family total / types
+col_h9_r1__t1__cl49d7a23e__pv15cef3f7	ET00	3	census family total / types
+col_h9_r1__t1__cl49d7a23e__pv15cef3f7	ET01	1	census family total / types
+col_h9_r1__t1__cl49d7a23e__pv1c15776f	ET00	3	census family total / types
+col_h9_r1__t1__cl49d7a23e__pv1c15776f	ET01	1	census family total / types
+col_h9_r1__t1__cl49d7a23e__pv2cabd9a9	ET00	3	census family total / types
+col_h9_r1__t1__cl49d7a23e__pv2cabd9a9	ET01	1	census family total / types
+col_h9_r1__t1__cl49d7a23e__pv2ec9c8a9	ET00	3	census family total / types
+col_h9_r1__t1__cl49d7a23e__pv2ec9c8a9	ET01	1	census family total / types
+col_h9_r1__t1__cl49d7a23e__pv2f96c04f	ET00	3	census family total / types
+col_h9_r1__t1__cl49d7a23e__pv2f96c04f	ET01	1	census family total / types
+col_h9_r1__t1__cl49d7a23e__pv36da905c	ET00	3	census family total / types
+col_h9_r1__t1__cl49d7a23e__pv36da905c	ET01	1	census family total / types
+col_h9_r1__t1__cl49d7a23e__pv3a0a8b60	ET00	3	census family total / types
+col_h9_r1__t1__cl49d7a23e__pv3a0a8b60	ET01	1	census family total / types
+col_h9_r1__t1__cl49d7a23e__pv4108910d	ET00	3	census family total / types
+col_h9_r1__t1__cl49d7a23e__pv4108910d	ET01	1	census family total / types
+col_h9_r1__t1__cl49d7a23e__pv4593e8e5	ET00	3	census family total / types
+col_h9_r1__t1__cl49d7a23e__pv4593e8e5	ET01	1	census family total / types
+col_h9_r1__t1__cl49d7a23e__pv461b5256	ET00	3	census family total / types
+col_h9_r1__t1__cl49d7a23e__pv461b5256	ET01	1	census family total / types
+col_h9_r1__t1__cl49d7a23e__pv47efee8f	ET00	3	census family total / types
+col_h9_r1__t1__cl49d7a23e__pv47efee8f	ET01	1	census family total / types
+col_h9_r1__t1__cl49d7a23e__pv49636389	ET00	3	census family total / types
+col_h9_r1__t1__cl49d7a23e__pv49636389	ET01	1	census family total / types
+col_h9_r1__t1__cl49d7a23e__pv49f0ba38	ET00	3	census family total / types
+col_h9_r1__t1__cl49d7a23e__pv49f0ba38	ET01	1	census family total / types
+col_h9_r1__t1__cl49d7a23e__pv4bd36c74	ET00	3	census family total / types
+col_h9_r1__t1__cl49d7a23e__pv4bd36c74	ET01	1	census family total / types
+col_h9_r1__t1__cl49d7a23e__pv4ef1b59c	ET00	3	census family total / types
+col_h9_r1__t1__cl49d7a23e__pv4ef1b59c	ET01	1	census family total / types
+col_h9_r1__t1__cl49d7a23e__pv534ef85e	ET00	3	census family total / types
+col_h9_r1__t1__cl49d7a23e__pv534ef85e	ET01	1	census family total / types
+col_h9_r1__t1__cl49d7a23e__pv58f6356d	ET00	3	census family total / types
+col_h9_r1__t1__cl49d7a23e__pv58f6356d	ET01	1	census family total / types
+col_h9_r1__t1__cl49d7a23e__pv5bdf9f51	ET00	3	census family total / types
+col_h9_r1__t1__cl49d7a23e__pv5bdf9f51	ET01	1	census family total / types
+col_h9_r1__t1__cl49d7a23e__pv5ffbfb8b	ET00	3	census family total / types
+col_h9_r1__t1__cl49d7a23e__pv5ffbfb8b	ET01	1	census family total / types
+col_h9_r1__t1__cl49d7a23e__pv62bca836	ET00	3	census family total / types
+col_h9_r1__t1__cl49d7a23e__pv62bca836	ET01	1	census family total / types
+col_h9_r1__t1__cl49d7a23e__pv637e5d47	ET00	3	census family total / types
+col_h9_r1__t1__cl49d7a23e__pv637e5d47	ET01	1	census family total / types
+col_h9_r1__t1__cl49d7a23e__pv6c1e320a	ET00	3	census family total / types
+col_h9_r1__t1__cl49d7a23e__pv6c1e320a	ET01	1	census family total / types
+col_h9_r1__t1__cl49d7a23e__pv70f04488	ET00	3	census family total / types
+col_h9_r1__t1__cl49d7a23e__pv70f04488	ET01	1	census family total / types
+col_h9_r1__t1__cl49d7a23e__pv7466df46	ET00	3	census family total / types
+col_h9_r1__t1__cl49d7a23e__pv7466df46	ET01	1	census family total / types
+col_h9_r1__t1__cl49d7a23e__pv87d52780	ET00	3	census family total / types
+col_h9_r1__t1__cl49d7a23e__pv87d52780	ET01	1	census family total / types
+col_h9_r1__t1__cl49d7a23e__pv88891f20	ET00	3	census family total / types
+col_h9_r1__t1__cl49d7a23e__pv88891f20	ET01	1	census family total / types
+col_h9_r1__t1__cl49d7a23e__pv8aaf8508	ET00	3	census family total / types
+col_h9_r1__t1__cl49d7a23e__pv8aaf8508	ET01	1	census family total / types
+col_h9_r1__t1__cl49d7a23e__pv8ea75ee5	ET00	3	census family total / types
+col_h9_r1__t1__cl49d7a23e__pv8ea75ee5	ET01	1	census family total / types
+col_h9_r1__t1__cl49d7a23e__pv9a5bd576	ET00	3	census family total / types
+col_h9_r1__t1__cl49d7a23e__pv9a5bd576	ET01	1	census family total / types
+col_h9_r1__t1__cl49d7a23e__pv9c5966b7	ET00	3	census family total / types
+col_h9_r1__t1__cl49d7a23e__pv9c5966b7	ET01	1	census family total / types
+col_h9_r1__t1__cl49d7a23e__pva2370bfd	ET00	3	census family total / types
+col_h9_r1__t1__cl49d7a23e__pva2370bfd	ET01	1	census family total / types
+col_h9_r1__t1__cl49d7a23e__pva7e46565	ET00	3	census family total / types
+col_h9_r1__t1__cl49d7a23e__pva7e46565	ET01	1	census family total / types
+col_h9_r1__t1__cl49d7a23e__pvac06e607	ET00	3	census family total / types
+col_h9_r1__t1__cl49d7a23e__pvac06e607	ET01	1	census family total / types
+col_h9_r1__t1__cl49d7a23e__pvadb6c679	ET00	3	census family total / types
+col_h9_r1__t1__cl49d7a23e__pvadb6c679	ET01	1	census family total / types
+col_h9_r1__t1__cl49d7a23e__pvadbd1880	ET00	3	census family total / types
+col_h9_r1__t1__cl49d7a23e__pvadbd1880	ET01	1	census family total / types
+col_h9_r1__t1__cl49d7a23e__pvafa6f454	ET00	3	census family total / types
+col_h9_r1__t1__cl49d7a23e__pvafa6f454	ET01	1	census family total / types
+col_h9_r1__t1__cl49d7a23e__pvb2dac3cf	ET00	3	census family total / types
+col_h9_r1__t1__cl49d7a23e__pvb2dac3cf	ET01	1	census family total / types
+col_h9_r1__t1__cl49d7a23e__pvbb600efe	ET00	3	census family total / types
+col_h9_r1__t1__cl49d7a23e__pvbb600efe	ET01	1	census family total / types
+col_h9_r1__t1__cl49d7a23e__pvc22584f3	ET00	3	census family total / types
+col_h9_r1__t1__cl49d7a23e__pvc22584f3	ET01	1	census family total / types
+col_h9_r1__t1__cl49d7a23e__pvc25aad1b	ET00	3	census family total / types
+col_h9_r1__t1__cl49d7a23e__pvc25aad1b	ET01	1	census family total / types
+col_h9_r1__t1__cl49d7a23e__pvc382fb14	ET00	3	census family total / types
+col_h9_r1__t1__cl49d7a23e__pvc382fb14	ET01	1	census family total / types
+col_h9_r1__t1__cl49d7a23e__pvcb813ee7	ET00	3	census family total / types
+col_h9_r1__t1__cl49d7a23e__pvcb813ee7	ET01	1	census family total / types
+col_h9_r1__t1__cl49d7a23e__pve273b259	ET00	3	census family total / types
+col_h9_r1__t1__cl49d7a23e__pve273b259	ET01	1	census family total / types
+col_h9_r1__t1__cl49d7a23e__pve3f8a86c	ET00	3	census family total / types
+col_h9_r1__t1__cl49d7a23e__pve3f8a86c	ET01	1	census family total / types
+col_h9_r1__t1__cl49d7a23e__pvebe696ff	ET00	3	census family total / types
+col_h9_r1__t1__cl49d7a23e__pvebe696ff	ET01	1	census family total / types
+col_h9_r1__t1__cl49d7a23e__pvf0f1ccb2	ET00	3	census family total / types
+col_h9_r1__t1__cl49d7a23e__pvf0f1ccb2	ET01	1	census family total / types
+col_h9_r1__t1__cl49d7a23e__pvfed9fee6	ET00	3	census family total / types
+col_h9_r1__t1__cl49d7a23e__pvfed9fee6	ET01	1	census family total / types
+col_h9_r1__t1__clf32cde8d__pv387d6579	ET00	3	census family total / types
+col_h9_r1__t1__clf32cde8d__pv387d6579	ET01	1	census family total / types
+col_h9_r1__t1__clf32cde8d__pv3b9ba75c	ET00	3	census family total / types
+col_h9_r1__t1__clf32cde8d__pv3b9ba75c	ET01	1	census family total / types
+col_h9_r1__t1__clf32cde8d__pv48cfde67	ET00	3	census family total / types
+col_h9_r1__t1__clf32cde8d__pv48cfde67	ET01	1	census family total / types
+col_h9_r1__t1__clf32cde8d__pv63f488e9	ET00	3	census family total / types
+col_h9_r1__t1__clf32cde8d__pv63f488e9	ET01	1	census family total / types
+col_h9_r1__t1__clf32cde8d__pvd9381c1d	ET00	3	census family total / types
+col_h9_r1__t1__clf32cde8d__pvd9381c1d	ET01	1	census family total / types
+col_h9_r1__t1__clf32cde8d__pvee46d7b8	ET00	3	census family total / types
+col_h9_r1__t1__clf32cde8d__pvee46d7b8	ET01	1	census family total / types
+col_h9_r2__t1__cl774acf45__pv11b6518d	ET00	3	census family total / types
+col_h9_r2__t1__cl774acf45__pv11b6518d	ET01	1	census family total / types
+col_h9_r2__t1__cl774acf45__pv858fb2ba	ET00	3	census family total / types
+col_h9_r2__t1__cl774acf45__pv858fb2ba	ET01	1	census family total / types
+col_h9_r2__t1__cl774acf45__pve3ab90e7	ET00	3	census family total / types
+col_h9_r2__t1__cl774acf45__pve3ab90e7	ET01	1	census family total / types
+col_h9_r2__t1__cl774acf45__pvea45273b	ET00	3	census family total / types
+col_h9_r2__t1__cl774acf45__pvea45273b	ET01	1	census family total / types
+col_h9_r2__t1__cl774acf45__pvf8d9f9e5	ET00	3	census family total / types
+col_h9_r2__t1__cl774acf45__pvf8d9f9e5	ET01	1	census family total / types
+col_h9_r2__t1__cl87f3ff59	ET00	3	census family total / types
+col_h9_r2__t1__cl87f3ff59	ET01	1	census family total / types
+col_h9_r2__t1__clb8d86cd5__pv6a2b031b	ET00	3	census family total / types
+col_h9_r2__t1__clb8d86cd5__pv6a2b031b	ET01	1	census family total / types
+col_h9_r2__t1__clb8d86cd5__pv8d57997d	ET00	3	census family total / types
+col_h9_r2__t1__clb8d86cd5__pv8d57997d	ET01	1	census family total / types
+col_h9_r2__t1__clb8d86cd5__pv982ec12c	ET00	3	census family total / types
+col_h9_r2__t1__clb8d86cd5__pv982ec12c	ET01	1	census family total / types
+col_h9_r2__t1__clb8d86cd5__pvb2cd22a7	ET00	3	census family total / types
+col_h9_r2__t1__clb8d86cd5__pvb2cd22a7	ET01	1	census family total / types
+col_h9_r2__t1__clb8d86cd5__pvf0595d0f	ET00	3	census family total / types
+col_h9_r2__t1__clb8d86cd5__pvf0595d0f	ET01	1	census family total / types
+col_h9_r2__t1__clb8d86cd5__pvf1445dce	ET00	3	census family total / types
+col_h9_r2__t1__clb8d86cd5__pvf1445dce	ET01	1	census family total / types
+col_h9_r2__t1__clc9ad8f7e__pv45d0c698	ET00	3	census family total / types
+col_h9_r2__t1__clc9ad8f7e__pv45d0c698	ET01	1	census family total / types
+col_h9_r2__t1__clc9ad8f7e__pv81a5dbf4	ET00	3	census family total / types
+col_h9_r2__t1__clc9ad8f7e__pv81a5dbf4	ET01	1	census family total / types
+col_h9_r2__t1__clc9ad8f7e__pvcf44b14c	ET00	3	census family total / types
+col_h9_r2__t1__clc9ad8f7e__pvcf44b14c	ET01	1	census family total / types
+col_h9_r2__t1__clc9ad8f7e__pvf079625b	ET00	3	census family total / types
+col_h9_r2__t1__clc9ad8f7e__pvf079625b	ET01	1	census family total / types
+col_h9_r2__t1__clc9ad8f7e__pvfef7c177	ET00	3	census family total / types
+col_h9_r2__t1__clc9ad8f7e__pvfef7c177	ET01	1	census family total / types
+col_h9_r2__t1__clce45cab5__pv06a1adf6	ET00	3	census family total / types
+col_h9_r2__t1__clce45cab5__pv06a1adf6	ET01	1	census family total / types
+col_h9_r2__t1__clce45cab5__pv09b9967e	ET00	3	census family total / types
+col_h9_r2__t1__clce45cab5__pv09b9967e	ET01	1	census family total / types
+col_h9_r2__t1__clce45cab5__pv14626557	ET00	3	census family total / types
+col_h9_r2__t1__clce45cab5__pv14626557	ET01	1	census family total / types
+col_h9_r2__t1__clce45cab5__pv1aac64f0	ET00	3	census family total / types
+col_h9_r2__t1__clce45cab5__pv1aac64f0	ET01	1	census family total / types
+col_h9_r2__t1__clce45cab5__pv22267ca0	ET00	3	census family total / types
+col_h9_r2__t1__clce45cab5__pv22267ca0	ET01	1	census family total / types
+col_h9_r2__t1__clce45cab5__pv2833ee2b	ET00	3	census family total / types
+col_h9_r2__t1__clce45cab5__pv2833ee2b	ET01	1	census family total / types
+col_h9_r2__t1__clce45cab5__pv2f87774f	ET00	3	census family total / types
+col_h9_r2__t1__clce45cab5__pv2f87774f	ET01	1	census family total / types
+col_h9_r2__t1__clce45cab5__pv31e47bd5	ET00	3	census family total / types
+col_h9_r2__t1__clce45cab5__pv31e47bd5	ET01	1	census family total / types
+col_h9_r2__t1__clce45cab5__pv37074264	ET00	3	census family total / types
+col_h9_r2__t1__clce45cab5__pv37074264	ET01	1	census family total / types
+col_h9_r2__t1__clce45cab5__pv40e9fb5a	ET00	3	census family total / types
+col_h9_r2__t1__clce45cab5__pv40e9fb5a	ET01	1	census family total / types
+col_h9_r2__t1__clce45cab5__pv467913cc	ET00	3	census family total / types
+col_h9_r2__t1__clce45cab5__pv467913cc	ET01	1	census family total / types
+col_h9_r2__t1__clce45cab5__pv4754d912	ET00	3	census family total / types
+col_h9_r2__t1__clce45cab5__pv4754d912	ET01	1	census family total / types
+col_h9_r2__t1__clce45cab5__pv4937edd4	ET00	3	census family total / types
+col_h9_r2__t1__clce45cab5__pv4937edd4	ET01	1	census family total / types
+col_h9_r2__t1__clce45cab5__pv6827937d	ET00	3	census family total / types
+col_h9_r2__t1__clce45cab5__pv6827937d	ET01	1	census family total / types
+col_h9_r2__t1__clce45cab5__pv7a260fc0	ET00	3	census family total / types
+col_h9_r2__t1__clce45cab5__pv7a260fc0	ET01	1	census family total / types
+col_h9_r2__t1__clce45cab5__pv7b8853b5	ET00	3	census family total / types
+col_h9_r2__t1__clce45cab5__pv7b8853b5	ET01	1	census family total / types
+col_h9_r2__t1__clce45cab5__pv7c30fd4e	ET00	3	census family total / types
+col_h9_r2__t1__clce45cab5__pv7c30fd4e	ET01	1	census family total / types
+col_h9_r2__t1__clce45cab5__pv843b0fff	ET00	3	census family total / types
+col_h9_r2__t1__clce45cab5__pv843b0fff	ET01	1	census family total / types
+col_h9_r2__t1__clce45cab5__pv8b5a5980	ET00	3	census family total / types
+col_h9_r2__t1__clce45cab5__pv8b5a5980	ET01	1	census family total / types
+col_h9_r2__t1__clce45cab5__pv9a22736e	ET00	3	census family total / types
+col_h9_r2__t1__clce45cab5__pv9a22736e	ET01	1	census family total / types
+col_h9_r2__t1__clce45cab5__pv9cc104a8	ET00	3	census family total / types
+col_h9_r2__t1__clce45cab5__pv9cc104a8	ET01	1	census family total / types
+col_h9_r2__t1__clce45cab5__pv9e92407b	ET00	3	census family total / types
+col_h9_r2__t1__clce45cab5__pv9e92407b	ET01	1	census family total / types
+col_h9_r2__t1__clce45cab5__pva119e808	ET00	3	census family total / types
+col_h9_r2__t1__clce45cab5__pva119e808	ET01	1	census family total / types
+col_h9_r2__t1__clce45cab5__pva8c07948	ET00	3	census family total / types
+col_h9_r2__t1__clce45cab5__pva8c07948	ET01	1	census family total / types
+col_h9_r2__t1__clce45cab5__pvaa9a1324	ET00	3	census family total / types
+col_h9_r2__t1__clce45cab5__pvaa9a1324	ET01	1	census family total / types
+col_h9_r2__t1__clce45cab5__pvb11188eb	ET00	3	census family total / types
+col_h9_r2__t1__clce45cab5__pvb11188eb	ET01	1	census family total / types
+col_h9_r2__t1__clce45cab5__pvb3258867	ET00	3	census family total / types
+col_h9_r2__t1__clce45cab5__pvb3258867	ET01	1	census family total / types
+col_h9_r2__t1__clce45cab5__pvb3f647ea	ET00	3	census family total / types
+col_h9_r2__t1__clce45cab5__pvb3f647ea	ET01	1	census family total / types
+col_h9_r2__t1__clce45cab5__pvb6ec679e	ET00	3	census family total / types
+col_h9_r2__t1__clce45cab5__pvb6ec679e	ET01	1	census family total / types
+col_h9_r2__t1__clce45cab5__pvb7e88dd2	ET00	3	census family total / types
+col_h9_r2__t1__clce45cab5__pvb7e88dd2	ET01	1	census family total / types
+col_h9_r2__t1__clce45cab5__pvc6132d1e	ET00	3	census family total / types
+col_h9_r2__t1__clce45cab5__pvc6132d1e	ET01	1	census family total / types
+col_h9_r2__t1__clce45cab5__pvcd1d9f5f	ET00	3	census family total / types
+col_h9_r2__t1__clce45cab5__pvcd1d9f5f	ET01	1	census family total / types
+col_h9_r2__t1__clce45cab5__pvd2454d1a	ET00	3	census family total / types
+col_h9_r2__t1__clce45cab5__pvd2454d1a	ET01	1	census family total / types
+col_h9_r2__t1__clce45cab5__pvd60e699f	ET00	3	census family total / types
+col_h9_r2__t1__clce45cab5__pvd60e699f	ET01	1	census family total / types
+col_h9_r2__t1__clce45cab5__pvdc7d4221	ET00	3	census family total / types
+col_h9_r2__t1__clce45cab5__pvdc7d4221	ET01	1	census family total / types
+col_h9_r2__t1__clce45cab5__pve0486b40	ET00	3	census family total / types
+col_h9_r2__t1__clce45cab5__pve0486b40	ET01	1	census family total / types
+col_h9_r2__t1__clce45cab5__pve0bffaf8	ET00	3	census family total / types
+col_h9_r2__t1__clce45cab5__pve0bffaf8	ET01	1	census family total / types
+col_h9_r2__t1__clce45cab5__pve171243a	ET00	3	census family total / types
+col_h9_r2__t1__clce45cab5__pve171243a	ET01	1	census family total / types
+col_h9_r2__t1__clce45cab5__pvf390b1f5	ET00	3	census family total / types
+col_h9_r2__t1__clce45cab5__pvf390b1f5	ET01	1	census family total / types
+col_h9_r2__t1__clce45cab5__pvf57acd2b	ET00	3	census family total / types
+col_h9_r2__t1__clce45cab5__pvf57acd2b	ET01	1	census family total / types
+col_h9_r2__t1__clce45cab5__pvf9c773d5	ET00	3	census family total / types
+col_h9_r2__t1__clce45cab5__pvf9c773d5	ET01	1	census family total / types
+col_h9_r2__t1__clce45cab5__pvfb42a1ad	ET00	3	census family total / types
+col_h9_r2__t1__clce45cab5__pvfb42a1ad	ET01	1	census family total / types
+col_h9_r2__t1__clce45cab5__pvfd79e8b6	ET00	3	census family total / types
+col_h9_r2__t1__clce45cab5__pvfd79e8b6	ET01	1	census family total / types
+col_h10_r1__t1__cl95b37463__pv0713a75a	ET00	2	census: ET00 25 = 11x2 + 3, ET02 22 = 11x2
+col_h10_r1__t1__cl95b37463__pv0713a75a	ET02	2	census: ET00 25 = 11x2 + 3, ET02 22 = 11x2
+col_h10_r1__t1__cl95b37463__pv1a6ec9c2	ET00	2	census: ET00 25 = 11x2 + 3, ET02 22 = 11x2
+col_h10_r1__t1__cl95b37463__pv1a6ec9c2	ET02	2	census: ET00 25 = 11x2 + 3, ET02 22 = 11x2
+col_h10_r1__t1__cl95b37463__pv69c7e9a6	ET00	2	census: ET00 25 = 11x2 + 3, ET02 22 = 11x2
+col_h10_r1__t1__cl95b37463__pv69c7e9a6	ET02	2	census: ET00 25 = 11x2 + 3, ET02 22 = 11x2
+col_h10_r1__t1__cl95b37463__pv6a7ae122	ET00	2	census: ET00 25 = 11x2 + 3, ET02 22 = 11x2
+col_h10_r1__t1__cl95b37463__pv6a7ae122	ET02	2	census: ET00 25 = 11x2 + 3, ET02 22 = 11x2
+col_h10_r1__t1__cl95b37463__pv74ebbc00	ET00	2	census: ET00 25 = 11x2 + 3, ET02 22 = 11x2
+col_h10_r1__t1__cl95b37463__pv74ebbc00	ET02	2	census: ET00 25 = 11x2 + 3, ET02 22 = 11x2
+col_h10_r1__t1__cl95b37463__pv799da6f8	ET00	2	census: ET00 25 = 11x2 + 3, ET02 22 = 11x2
+col_h10_r1__t1__cl95b37463__pv799da6f8	ET02	2	census: ET00 25 = 11x2 + 3, ET02 22 = 11x2
+col_h10_r1__t1__cl95b37463__pv86f5e3b9	ET00	2	census: ET00 25 = 11x2 + 3, ET02 22 = 11x2
+col_h10_r1__t1__cl95b37463__pv86f5e3b9	ET02	2	census: ET00 25 = 11x2 + 3, ET02 22 = 11x2
+col_h10_r1__t1__cl95b37463__pva3a8bfd1	ET00	2	census: ET00 25 = 11x2 + 3, ET02 22 = 11x2
+col_h10_r1__t1__cl95b37463__pva3a8bfd1	ET02	2	census: ET00 25 = 11x2 + 3, ET02 22 = 11x2
+col_h10_r1__t1__cl95b37463__pvce76611c	ET00	2	census: ET00 25 = 11x2 + 3, ET02 22 = 11x2
+col_h10_r1__t1__cl95b37463__pvce76611c	ET02	2	census: ET00 25 = 11x2 + 3, ET02 22 = 11x2
+col_h10_r1__t1__cl95b37463__pve28d14fa	ET00	2	census: ET00 25 = 11x2 + 3, ET02 22 = 11x2
+col_h10_r1__t1__cl95b37463__pve28d14fa	ET02	2	census: ET00 25 = 11x2 + 3, ET02 22 = 11x2
+col_h10_r1__t1__cl95b37463__pvf724da2a	ET00	2	census: ET00 25 = 11x2 + 3, ET02 22 = 11x2
+col_h10_r1__t1__cl95b37463__pvf724da2a	ET02	2	census: ET00 25 = 11x2 + 3, ET02 22 = 11x2
+col_h10_r1__t1__cld01bb4ae	ET00	3	census: ET04 only in group cld01bb4ae (1 instance); ET00 25 = 11x2 + 3
+col_h10_r1__t1__cld01bb4ae	ET04	1	census: ET04 only in group cld01bb4ae (1 instance); ET00 25 = 11x2 + 3
+col_h10_r2__t1__cl1f5d6c2a__pv0c1de895	ET00	1	ASSUMED 1/1/2 per type: census lists 11/11/22 = 44 of 48 instances (one type not read)
+col_h10_r2__t1__cl1f5d6c2a__pv0c1de895	ET01	1	ASSUMED 1/1/2 per type: census lists 11/11/22 = 44 of 48 instances (one type not read)
+col_h10_r2__t1__cl1f5d6c2a__pv0c1de895	ET02	2	ASSUMED 1/1/2 per type: census lists 11/11/22 = 44 of 48 instances (one type not read)
+col_h10_r2__t1__cl1f5d6c2a__pv16277ca6	ET00	1	ASSUMED 1/1/2 per type: census lists 11/11/22 = 44 of 48 instances (one type not read)
+col_h10_r2__t1__cl1f5d6c2a__pv16277ca6	ET01	1	ASSUMED 1/1/2 per type: census lists 11/11/22 = 44 of 48 instances (one type not read)
+col_h10_r2__t1__cl1f5d6c2a__pv16277ca6	ET02	2	ASSUMED 1/1/2 per type: census lists 11/11/22 = 44 of 48 instances (one type not read)
+col_h10_r2__t1__cl1f5d6c2a__pv418d3dc0	ET00	1	ASSUMED 1/1/2 per type: census lists 11/11/22 = 44 of 48 instances (one type not read)
+col_h10_r2__t1__cl1f5d6c2a__pv418d3dc0	ET01	1	ASSUMED 1/1/2 per type: census lists 11/11/22 = 44 of 48 instances (one type not read)
+col_h10_r2__t1__cl1f5d6c2a__pv418d3dc0	ET02	2	ASSUMED 1/1/2 per type: census lists 11/11/22 = 44 of 48 instances (one type not read)
+col_h10_r2__t1__cl1f5d6c2a__pvcd889288	ET00	1	ASSUMED 1/1/2 per type: census lists 11/11/22 = 44 of 48 instances (one type not read)
+col_h10_r2__t1__cl1f5d6c2a__pvcd889288	ET01	1	ASSUMED 1/1/2 per type: census lists 11/11/22 = 44 of 48 instances (one type not read)
+col_h10_r2__t1__cl1f5d6c2a__pvcd889288	ET02	2	ASSUMED 1/1/2 per type: census lists 11/11/22 = 44 of 48 instances (one type not read)
+col_h10_r2__t1__cl1f5d6c2a__pvec003743	ET00	1	ASSUMED 1/1/2 per type: census lists 11/11/22 = 44 of 48 instances (one type not read)
+col_h10_r2__t1__cl1f5d6c2a__pvec003743	ET01	1	ASSUMED 1/1/2 per type: census lists 11/11/22 = 44 of 48 instances (one type not read)
+col_h10_r2__t1__cl1f5d6c2a__pvec003743	ET02	2	ASSUMED 1/1/2 per type: census lists 11/11/22 = 44 of 48 instances (one type not read)
+col_h10_r2__t1__cl1f5d6c2a__pvf1512c16	ET00	1	ASSUMED 1/1/2 per type: census lists 11/11/22 = 44 of 48 instances (one type not read)
+col_h10_r2__t1__cl1f5d6c2a__pvf1512c16	ET01	1	ASSUMED 1/1/2 per type: census lists 11/11/22 = 44 of 48 instances (one type not read)
+col_h10_r2__t1__cl1f5d6c2a__pvf1512c16	ET02	2	ASSUMED 1/1/2 per type: census lists 11/11/22 = 44 of 48 instances (one type not read)
+col_h10_r2__t1__cl8b686b3e	ET00	1	ASSUMED 1/1/2 per type: census lists 11/11/22 = 44 of 48 instances (one type not read)
+col_h10_r2__t1__cl8b686b3e	ET01	1	ASSUMED 1/1/2 per type: census lists 11/11/22 = 44 of 48 instances (one type not read)
+col_h10_r2__t1__cl8b686b3e	ET02	2	ASSUMED 1/1/2 per type: census lists 11/11/22 = 44 of 48 instances (one type not read)
+col_h10_r2__t1__cl99efd374__pv1619ecc6	ET00	1	ASSUMED 1/1/2 per type: census lists 11/11/22 = 44 of 48 instances (one type not read)
+col_h10_r2__t1__cl99efd374__pv1619ecc6	ET01	1	ASSUMED 1/1/2 per type: census lists 11/11/22 = 44 of 48 instances (one type not read)
+col_h10_r2__t1__cl99efd374__pv1619ecc6	ET02	2	ASSUMED 1/1/2 per type: census lists 11/11/22 = 44 of 48 instances (one type not read)
+col_h10_r2__t1__cl99efd374__pv4c1f67ff	ET00	1	ASSUMED 1/1/2 per type: census lists 11/11/22 = 44 of 48 instances (one type not read)
+col_h10_r2__t1__cl99efd374__pv4c1f67ff	ET01	1	ASSUMED 1/1/2 per type: census lists 11/11/22 = 44 of 48 instances (one type not read)
+col_h10_r2__t1__cl99efd374__pv4c1f67ff	ET02	2	ASSUMED 1/1/2 per type: census lists 11/11/22 = 44 of 48 instances (one type not read)
+col_h10_r2__t1__cl99efd374__pv7a8a5452	ET00	1	ASSUMED 1/1/2 per type: census lists 11/11/22 = 44 of 48 instances (one type not read)
+col_h10_r2__t1__cl99efd374__pv7a8a5452	ET01	1	ASSUMED 1/1/2 per type: census lists 11/11/22 = 44 of 48 instances (one type not read)
+col_h10_r2__t1__cl99efd374__pv7a8a5452	ET02	2	ASSUMED 1/1/2 per type: census lists 11/11/22 = 44 of 48 instances (one type not read)
+col_h10_r2__t1__cl99efd374__pv9ae398c2	ET00	1	ASSUMED 1/1/2 per type: census lists 11/11/22 = 44 of 48 instances (one type not read)
+col_h10_r2__t1__cl99efd374__pv9ae398c2	ET01	1	ASSUMED 1/1/2 per type: census lists 11/11/22 = 44 of 48 instances (one type not read)
+col_h10_r2__t1__cl99efd374__pv9ae398c2	ET02	2	ASSUMED 1/1/2 per type: census lists 11/11/22 = 44 of 48 instances (one type not read)
+col_h10_r2__t1__clac068e56	ET00	1	ASSUMED 1/1/2 per type: census lists 11/11/22 = 44 of 48 instances (one type not read)
+col_h10_r2__t1__clac068e56	ET01	1	ASSUMED 1/1/2 per type: census lists 11/11/22 = 44 of 48 instances (one type not read)
+col_h10_r2__t1__clac068e56	ET02	2	ASSUMED 1/1/2 per type: census lists 11/11/22 = 44 of 48 instances (one type not read)

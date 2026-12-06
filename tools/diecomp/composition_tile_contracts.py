@@ -11,6 +11,24 @@ LEF_H9R2 = "46578105a036d379a3e4e781fa34203def344f217878fa65184c17e1fc426673"   
 FORMS = {"col_h9_r2__": ("h9_r2", LEF_H9R2), "col_h10_r2__": ("h10_r2", None)}
 
 
+LEF_ET00 = "8c8d9ae9f48e865bb8d404a3d19d70b3fdfc0e204ebdbef80aa97c9391a14f66"   # export_gen2/48c0486f7501b832 ot_s81_etile__t1.lef
+
+
+def apply_etile(doc, rows):
+    """rows = [(type, variant, count)] from etile_variants.tsv: every type's ot_s81_etile tile gets variants [{module, count, contract, lef_sha256}]"""
+    by = {}
+    for t, v, c in rows: by.setdefault(t, []).append((v, int(c)))
+    n = 0
+    for k, v in doc["types"].items():
+        if k not in by: continue
+        for t in v["tiles"]:
+            if t["module"] == "ot_s81_etile":
+                t["variants"] = [dict(module=T.ETILE_VARIANTS[x][0], count=c, contract=T.etile_contract(x), lef_sha256=LEF_ET00 if x == "ET00" else None) for x, c in sorted(by[k])]
+                assert sum(c for _, c in by[k]) == t["count"], k
+                n += 1
+    return n
+
+
 def apply(doc):
     n = 0
     for k, v in doc["types"].items():
@@ -44,4 +62,7 @@ def apply_spines(doc):
 
 if __name__ == "__main__":
     d = json.load(open(sys.argv[1])); n = apply(d)
+    if len(sys.argv) > 2:
+        import csv
+        n += apply_etile(d, [(r["type"], r["variant"], r["count"]) for r in csv.DictReader(open(sys.argv[2]), delimiter="\t")])
     open(sys.argv[1], "w").write(json.dumps(d, indent=1) + "\n"); print("bftile tiles set:", n, "spine tiles with a contract:", sum(1 for v in d["types"].values() for x in v["tiles"] if x["module"] in T.SPINE_FORMS and x["contract"]))

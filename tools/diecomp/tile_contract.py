@@ -85,3 +85,19 @@ if __name__ == "__main__":
         print(spine_contract_of(t, f, SPINE_FORMS[t][f]["cut_class"]) if t in SPINE_FORMS else contract_of(t, f, FORMS[t][f]))
     else:
         print(hashlib.sha256(open(sys.argv[3], "rb").read()).hexdigest())
+
+
+ETILE_VARIANTS = {   # REDESIGN-COL-H10 unique_blocks.tsv: census id -> (record module name, interior_hash, port_hash)
+    "ET00": ("ot_s81_etile__t1", "85d4219e4d88b336", "393d75d421424d5e"),
+    "ET01": ("ot_s81_etile__t2", "f2f1dc57bf30f6a2", "bcc4c4627ce26fbe"),
+    "ET02": ("ot_s81_etile__t3", "1b6777829fb83b84", "c5f09baf7723c6ad"),
+    "ET03": ("ot_s81_etile__t4", "0f32e9d2bdfc3855", "d9e7de2a28f55ca2"),
+    "ET04": ("ot_s81_etile__t5", "efa322c358dfcae4", "d61ef6301783103b"),
+}
+
+
+def etile_contract(variant):
+    """sha256 of the canonical census identity of one ETILE design (same json as lanes/TILE-CONTRACTS.tsv ET00 row)"""
+    _, interior, port = ETILE_VARIANTS[variant]
+    return hashlib.sha256(json.dumps({"tile": "ot_s81_etile", "variant": variant, "interior_hash": interior, "port_hash": port,
+                                      "source": "REDESIGN-COL-H10 unique_blocks.tsv"}, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
