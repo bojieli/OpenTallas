@@ -2406,3 +2406,4 @@
 - 2026-12-05 21:58 PST STATE tools sync recovered after 3 min (rt/current 9270597a017e)
 - 2026-12-05 22:01 PST STATE [OT-TOOLS-SYNC] replay ok after 1 failures: main 9f2a00cc7a93 passes (earlier failing: 9f2a00cc7a93)
 - 2026-12-05 22:05 PST HOST-REPORT 2026-12-05 22:05 | tolera L131.60/112 units0 free172G | loved- L206.96/96 units47 free162G | outgoi L195.73/96 units39 free154G | renewe L221.73/96 units35 free223G | civil- L208.31/96 units26 free364G | mighty L64.46/96 units20 free230G | HOST-CAPS 2 flagged: intel1:unread epyc2:unread | TOOL-COPY ok
+- 2026-12-05 22:30 PST NEEDS-ACTION [OT-TOOLS-SYNC -> HEAD-HL9] rt/current replay FAILED on main e07021ce17ec, current stays 9f2a00cc7a93 (attempt 1/3): tools/autopilot/test_publish_apply.py::test_bind_first_observes_remote_scope_and_still_stops_stalled_launch[False]
