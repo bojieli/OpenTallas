@@ -1,89 +1,128 @@
-lane	die	classes	agent	last_post	status	integrator	evidence
-KV-PC-STRUCT	KV	KV PC structure	-	2026-12-06 07:15	live	COORD	post 2026-12-06 07:15
-QC-PUB	QC	live QC publisher; holds the re-sign-defer rows; QC notices of dead lanes land here	-	2026-12-06 09:02	live	QC-PUB	post 2026-12-06 09:02
-VIS-REOWN	ALL	render census, VIS-CAUSES	a8d3b2a5bc9130a3e	2026-12-06 09:06	live	COORD	post 2026-12-06 09:06
-AUTO-EXPORT	ALL	signed export	a89c6782f26cfd184	2026-12-06 09:00	live	COORD	post 2026-12-06 09:00
-CODEX2-HEADDIE			-	2026-12-06 08:50	live	COORD	post 2026-12-06 08:50
-CODEX2-LEAF74			-	2026-12-06 09:05	live	COORD	post 2026-12-06 09:05
-CODEX2-QCSUC			-	2026-12-06 07:38	live	COORD	post 2026-12-06 07:38
-CODEX2-SERDES			-	2026-12-06 08:16	live	COORD	post 2026-12-06 08:16
-CODEX3-COLHOLD			-	2026-12-06 08:51	live	COORD	post 2026-12-06 08:51
-CODEX3-COLREP			-	2026-12-06 07:14	live	COORD	post 2026-12-06 07:14
-CODEX3-HEADCLK			-	2026-12-06 09:06	live	COORD	post 2026-12-06 09:06
-CODEX3-HICHAIN			-	2026-12-06 09:00	live	COORD	post 2026-12-06 09:00
-CODEX3-KVEA			-	2026-12-06 07:57	live	COORD	post 2026-12-06 07:57
-CODEX3-KVPC			-	2026-12-06 09:01	live	COORD	post 2026-12-06 09:01
-CODEX3-KVPVROW			-	2026-12-06 07:09	live	COORD	post 2026-12-06 07:09
-CODEX3-LEAFREP			-	2026-12-06 09:06	live	COORD	post 2026-12-06 09:06
-CODEX3-QCNODE			-	2026-12-06 08:59	live	COORD	post 2026-12-06 08:59
-CODEX3-QCSEAM			-	2026-12-06 09:04	live	COORD	post 2026-12-06 09:04
-CODEX3-SERDES			-	2026-12-06 08:59	live	COORD	post 2026-12-06 08:59
-CODEX3-SVCRT			-	2026-12-06 09:04	live	COORD	post 2026-12-06 09:04
-CODEX3-TILES			-	2026-12-06 08:22	live	COORD	post 2026-12-06 08:22
-COL-DIEFRAME			-	2026-12-06 09:05	live	COORD	post 2026-12-06 09:05
-COL-PLAN2			-	2026-12-06 09:10	live	COORD	post 2026-12-06 09:10
-COUNT-INTEG-2			-	2026-12-06 08:31	live	COORD	post 2026-12-06 08:31
-DIECLK			-	2026-12-06 08:46	live	COORD	post 2026-12-06 08:46
-DIECLK2			-	2026-12-06 09:10	live	COORD	post 2026-12-06 09:10
-DSDV-PG			-	2026-12-06 08:37	live	COORD	post 2026-12-06 08:37
-ECTLK-REHARDEN			-	2026-12-06 08:52	live	COORD	post 2026-12-06 08:52
-FAIL-ROUTE-1115			-	2026-12-06 08:59	live	COORD	post 2026-12-06 08:59
-FLEET-OPS-R	FLEET		-	2026-12-06 09:05	live	COORD	post 2026-12-06 09:05
-FLEET-UTIL	FLEET		-	2026-12-06 08:56	live	COORD	post 2026-12-06 08:56
-FLEET-WATCH-1015	FLEET		-	2026-12-06 08:16	live	COORD	post 2026-12-06 08:16
-FLOW-RESUME			-	2026-12-06 08:24	live	COORD	post 2026-12-06 08:24
-HEAD-DECKFIX	HEAD		-	2026-12-06 09:03	live	COORD	post 2026-12-06 09:03
-HEAD-DECKFIX2	HEAD		-	2026-12-06 09:02	live	COORD	post 2026-12-06 09:02
-HEAD-HL8	HEAD		-	2026-12-06 08:11	live	COORD	post 2026-12-06 08:11
-HICHAIN-DESIGN			-	2026-12-06 07:45	live	COORD	post 2026-12-06 07:45
-HOST-WATCH			-	2026-12-06 08:57	live	COORD	post 2026-12-06 08:57
-HOURLY-WRITEUP			-	2026-12-06 08:09	live	COORD	post 2026-12-06 08:09
-KIT-WAVE			-	2026-12-06 08:40	live	COORD	post 2026-12-06 08:40
-KV-DIEPLAN-J	KV		-	2026-12-06 08:49	live	COORD	post 2026-12-06 08:49
-KV-DIEPLAN-M	KV		-	2026-12-06 07:31	live	COORD	post 2026-12-06 07:31
-KV-DIEPLAN-R	KV		-	2026-12-06 08:01	live	COORD	post 2026-12-06 08:01
-KV-DIEPLAN-S	KV		-	2026-12-06 08:49	live	COORD	post 2026-12-06 08:49
-KV-DIEPLAN	KV		-	2026-12-06 07:39	live	COORD	post 2026-12-06 07:39
-KV-EA2	KV		-	2026-12-06 09:00	live	COORD	post 2026-12-06 09:00
-KV-EC	KV		-	2026-12-06 07:37	live	COORD	post 2026-12-06 07:37
-KV-PAIR2	KV		-	2026-12-06 07:15	live	COORD	post 2026-12-06 07:15
-KV-PC-HUB	KV		-	2026-12-06 08:09	live	COORD	post 2026-12-06 08:09
-KV-PVALIGN-G	KV		-	2026-12-06 08:10	live	COORD	post 2026-12-06 08:10
-KV-PVALIGN	KV		-	2026-12-06 07:11	live	COORD	post 2026-12-06 07:11
-KV-PVFIX	KV		-	2026-12-06 08:50	live	COORD	post 2026-12-06 08:50
-KV-REFLOOR	KV		-	2026-12-06 08:10	live	COORD	post 2026-12-06 08:10
-KV-RESET	KV		-	2026-12-06 08:43	live	COORD	post 2026-12-06 08:43
-LAUNCH-RECONCILE			-	2026-12-06 07:23	live	COORD	post 2026-12-06 07:23
-LEAF-REG			-	2026-12-06 09:15	live	COORD	post 2026-12-06 09:15
-LEC-NEW			-	2026-12-06 07:11	live	COORD	post 2026-12-06 07:11
-LI-AUDIT			-	2026-12-06 07:40	live	COORD	post 2026-12-06 07:40
-LI-RESETORIGIN			-	2026-12-06 09:10	live	COORD	post 2026-12-06 09:10
-MERGED-DRC			-	2026-12-03 07:28	live	COORD	running ot-run job
-MILESTONES			-	2026-12-06 09:06	live	COORD	post 2026-12-06 09:06
-NOPROG-FIX-1115			-	2026-12-06 08:22	live	COORD	post 2026-12-06 08:22
-NOPROG-WATCHDOG			-	2026-12-06 09:00	live	COORD	post 2026-12-06 09:00
-OPS-WRITEUP			-	2026-12-06 08:12	live	COORD	post 2026-12-06 08:12
-PAIR-ELASTIC			-	2026-12-06 09:04	live	COORD	post 2026-12-06 09:04
-PARENT-HOLD-BUF			-	2026-12-06 07:35	live	COORD	post 2026-12-06 07:35
-PARK-STALE			-	2026-12-06 07:17	live	COORD	post 2026-12-06 07:17
-PRECHECK-1119			-	2026-12-06 08:39	live	COORD	post 2026-12-06 08:39
-PV-ELASTIC-KITS-wt			-	2026-12-06 08:07	live	COORD	post 2026-12-06 08:07
-PV-ELASTIC			-	2026-12-06 08:50	live	COORD	post 2026-12-06 08:50
-QC-INTEGRATOR	QC		-	2026-12-06 09:02	live	QC-PUB	post 2026-12-06 09:02
-REDESIGN-COL			-	2026-12-05 16:50	live	COORD	running ot-run job
-RETIRE-FIX			-	2026-12-06 08:19	live	COORD	post 2026-12-06 08:19
-RTLSTAGES			-	2026-12-06 08:01	live	COORD	post 2026-12-06 08:01
-SERDES-CENSUS			-	2026-12-06 07:24	live	COORD	post 2026-12-06 07:24
-SERDES-ECO-STG			-	2026-12-06 09:05	live	COORD	post 2026-12-06 09:05
-SMELL-WATCH			-	2026-12-06 09:02	live	COORD	post 2026-12-06 09:02
-SPINE-H10			-	2026-12-06 08:42	live	COORD	post 2026-12-06 08:42
-SVC-ARRIVAL			-	2026-12-06 09:03	live	COORD	post 2026-12-06 09:03
-SVC-RTLSTAGES			-	2026-12-06 08:20	live	COORD	post 2026-12-06 08:20
-SVC2			-	2026-12-06 08:07	live	COORD	post 2026-12-06 08:07
-TABLE-AUTO			-	2026-12-06 08:12	live	COORD	post 2026-12-06 08:12
-TILES2			-	2026-12-06 09:10	live	COORD	post 2026-12-06 09:10
-XTAP2			-	2026-12-06 08:22	live	COORD	post 2026-12-06 08:22
-explorer-store-r1			-	2026-12-05 23:01	live	COORD	running ot-run job
-kw43-wave-1109n			-	2026-11-27 17:18	live	COORD	running ot-run job
-moved			-	2026-12-06 07:23	live	COORD	post 2026-12-06 07:23
-rtqual3-wt			-	2026-12-06 08:09	live	COORD	post 2026-12-06 08:09
+lane	agent	post	last_update	status	post_bytes
+AUTO-EXPORT	a89c6782f26cfd184	/home/ubuntu/coord/lanes/posts/AUTO-EXPORT.md	2026-12-06 09:46	LIVE-AGENT	437251
+BFWING-ROUTE	a0d6b4f46d87f280e	/home/ubuntu/coord/lanes/posts/BFWING-ROUTE.md	2026-12-05 10:10	LIVE-AGENT	1722
+BIND-TOL	-	/home/ubuntu/coord/lanes/posts/BIND-TOL.md	2026-12-06 09:45	POST-ACTIVE (no agent id on record; owner unverified)	342
+BLOCKER-CENSUS	-	/home/ubuntu/coord/lanes/posts/BLOCKER-CENSUS.md	2026-12-06 07:06	POST-ACTIVE (no agent id on record; owner unverified)	39693
+CBC-RULES-1119	-	/home/ubuntu/coord/lanes/posts/CBC-RULES-1119.md	2026-12-06 09:17	POST-ACTIVE (no agent id on record; owner unverified)	194316
+CLK-REBAL	a701eb4aa8e3d5039	/home/ubuntu/coord/lanes/posts/CLK-REBAL.md	2026-12-06 07:06	LIVE-AGENT	8043
+CODEX-AC	-	/home/ubuntu/coord/lanes/posts/CODEX-AC.md	2026-12-06 09:38	POST-ACTIVE (no agent id on record; owner unverified)	34697
+CODEX-BINDRIDER	codex:BINDRIDER	/home/ubuntu/coord/lanes/posts/CODEX-BINDRIDER.md	2026-12-06 09:42	LIVE-CODEX	246
+CODEX-G3	-	/home/ubuntu/coord/lanes/posts/CODEX-G3.md	2026-12-06 09:29	POST-ACTIVE (no agent id on record; owner unverified)	44593
+CODEX-Q	-	/home/ubuntu/coord/lanes/posts/CODEX-Q.md	2026-12-06 08:14	POST-ACTIVE (no agent id on record; owner unverified)	77034
+CODEX-R	-	/home/ubuntu/coord/lanes/posts/CODEX-R.md	2026-12-06 09:40	POST-ACTIVE (no agent id on record; owner unverified)	17182
+CODEX-W	-	/home/ubuntu/coord/lanes/posts/CODEX-W.md	2026-12-06 09:49	POST-ACTIVE (no agent id on record; owner unverified)	21868
+CODEX-X	-	/home/ubuntu/coord/lanes/posts/CODEX-X.md	2026-12-06 09:51	POST-ACTIVE (no agent id on record; owner unverified)	23210
+CODEX2-HEADDIE	-	/home/ubuntu/coord/lanes/posts/CODEX2-HEADDIE.md	2026-12-06 09:51	DEAD (codex race ended, no process)	12592
+CODEX2-KVPV	-	/home/ubuntu/coord/lanes/posts/CODEX2-KVPV.md	2026-12-06 06:53	DEAD (codex race ended, no process)	67055
+CODEX2-LEAF74	-	/home/ubuntu/coord/lanes/posts/CODEX2-LEAF74.md	2026-12-06 09:36	DEAD (codex race ended, no process)	74384
+CODEX2-QCSUC	-	/home/ubuntu/coord/lanes/posts/CODEX2-QCSUC.md	2026-12-06 07:38	DEAD (codex race ended, no process)	12472
+CODEX2-SERDES	-	/home/ubuntu/coord/lanes/posts/CODEX2-SERDES.md	2026-12-06 09:27	DEAD (codex race ended, no process)	39513
+CODEX3-BINDRIDER	codex:BINDRIDER	-		LIVE-CODEX	-1
+CODEX3-COLHOLD	codex:COLHOLD	/home/ubuntu/coord/lanes/posts/CODEX3-COLHOLD.md	2026-12-06 09:51	LIVE-CODEX	17842
+CODEX3-COLREP	-	/home/ubuntu/coord/lanes/posts/CODEX3-COLREP.md	2026-12-06 07:14	DEAD (codex race ended, no process)	24950
+CODEX3-HEADCLK	codex:HEADCLK	/home/ubuntu/coord/lanes/posts/CODEX3-HEADCLK.md	2026-12-06 09:45	LIVE-CODEX	1112
+CODEX3-HICHAIN	codex:HICHAIN	/home/ubuntu/coord/lanes/posts/CODEX3-HICHAIN.md	2026-12-06 09:51	LIVE-CODEX	10798
+CODEX3-KVEA	-	/home/ubuntu/coord/lanes/posts/CODEX3-KVEA.md	2026-12-06 07:57	DEAD (codex race ended, no process)	36598
+CODEX3-KVPC	codex:KVPC	/home/ubuntu/coord/lanes/posts/CODEX3-KVPC.md	2026-12-06 09:41	LIVE-CODEX	25370
+CODEX3-KVPVROW	-	/home/ubuntu/coord/lanes/posts/CODEX3-KVPVROW.md	2026-12-06 07:09	DEAD (codex race ended, no process)	2560
+CODEX3-LEAFREP	codex:LEAFREP	/home/ubuntu/coord/lanes/posts/CODEX3-LEAFREP.md	2026-12-06 09:52	LIVE-CODEX	36882
+CODEX3-QCNODE	codex:QCNODE	/home/ubuntu/coord/lanes/posts/CODEX3-QCNODE.md	2026-12-06 09:47	LIVE-CODEX	16405
+CODEX3-QCSEAM	codex:QCSEAM	/home/ubuntu/coord/lanes/posts/CODEX3-QCSEAM.md	2026-12-06 09:47	LIVE-CODEX	633
+CODEX3-SERDES	codex:SERDES	/home/ubuntu/coord/lanes/posts/CODEX3-SERDES.md	2026-12-06 09:51	LIVE-CODEX	30078
+CODEX3-SVCRT	codex:SVCRT	/home/ubuntu/coord/lanes/posts/CODEX3-SVCRT.md	2026-12-06 09:45	LIVE-CODEX	35100
+CODEX3-TILES	-	/home/ubuntu/coord/lanes/posts/CODEX3-TILES.md	2026-12-06 09:36	DEAD (codex race ended, no process)	20384
+COL-BFT	a23a32de5a50a4f2d	/home/ubuntu/coord/lanes/posts/COL-BFT.md	2026-12-05 18:53	LIVE-AGENT (ZERO-BYTE POST: owner must post)	0
+COL-DIEFRAME	-	/home/ubuntu/coord/lanes/posts/COL-DIEFRAME.md	2026-12-06 09:43	POST-ACTIVE (no agent id on record; owner unverified)	12565
+COL-INTEGRATE	-	/home/ubuntu/coord/lanes/posts/COL-INTEGRATE.md	2026-12-06 09:45	POST-ACTIVE (no agent id on record; owner unverified)	7809
+COL-PLAN	-	/home/ubuntu/coord/lanes/posts/COL-PLAN.md	2026-12-06 09:51	POST-ACTIVE (no agent id on record; owner unverified)	4246
+COL-PLAN2	-	/home/ubuntu/coord/lanes/posts/COL-PLAN2.md	2026-12-06 09:47	POST-ACTIVE (no agent id on record; owner unverified)	29781
+COL-TILES	-	/home/ubuntu/coord/lanes/posts/COL-TILES.md	2026-12-06 07:49	POST-ACTIVE (no agent id on record; owner unverified)	35211
+COUNT-INTEG-2	-	/home/ubuntu/coord/lanes/posts/COUNT-INTEG-2.md	2026-12-06 08:31	POST-ACTIVE (no agent id on record; owner unverified)	19967
+DIECLK	-	/home/ubuntu/coord/lanes/posts/DIECLK.md	2026-12-06 08:46	POST-ACTIVE (no agent id on record; owner unverified)	18141
+DIECLK2	-	/home/ubuntu/coord/lanes/posts/DIECLK2.md	2026-12-06 09:51	POST-ACTIVE (no agent id on record; owner unverified)	6171
+DSDV-PG	-	/home/ubuntu/coord/lanes/posts/DSDV-PG.md	2026-12-06 09:37	POST-ACTIVE (no agent id on record; owner unverified)	21853
+ECTLK-REHARDEN	-	/home/ubuntu/coord/lanes/posts/ECTLK-REHARDEN.md	2026-12-06 09:46	POST-ACTIVE (no agent id on record; owner unverified)	6262
+EXPORT-RESCUE	-	/home/ubuntu/coord/lanes/posts/EXPORT-RESCUE.md	2026-12-06 09:48	POST-ACTIVE (no agent id on record; owner unverified)	2780
+FAIL-ROUTE-1115	-	/home/ubuntu/coord/lanes/posts/FAIL-ROUTE-1115.md	2026-12-06 09:49	POST-ACTIVE (no agent id on record; owner unverified)	487126
+FLEET-OPS-R	-	/home/ubuntu/coord/lanes/posts/FLEET-OPS-R.md	2026-12-06 09:52	POST-ACTIVE (no agent id on record; owner unverified)	1126591
+FLEET-UTIL	-	/home/ubuntu/coord/lanes/posts/FLEET-UTIL.md	2026-12-06 09:28	POST-ACTIVE (no agent id on record; owner unverified)	14118
+FLEET-WATCH-1015	-	/home/ubuntu/coord/lanes/posts/FLEET-WATCH-1015.md	2026-12-06 08:16	POST-ACTIVE (no agent id on record; owner unverified)	602220
+FLOW-RESUME	-	/home/ubuntu/coord/lanes/posts/FLOW-RESUME.md	2026-12-06 09:45	POST-ACTIVE (no agent id on record; owner unverified)	18521
+HEAD-DECKFIX	-	/home/ubuntu/coord/lanes/posts/HEAD-DECKFIX.md	2026-12-06 09:11	POST-ACTIVE (no agent id on record; owner unverified)	4325
+HEAD-DECKFIX2	-	/home/ubuntu/coord/lanes/posts/HEAD-DECKFIX2.md	2026-12-06 09:40	POST-ACTIVE (no agent id on record; owner unverified)	7053
+HEAD-HL8	-	/home/ubuntu/coord/lanes/posts/HEAD-HL8.md	2026-12-06 08:11	POST-ACTIVE (no agent id on record; owner unverified)	5763
+HEAD-WEST2	-	/home/ubuntu/coord/lanes/posts/HEAD-WEST2.md	2026-12-06 07:58	POST-ACTIVE (no agent id on record; owner unverified)	5321
+HICHAIN-DESIGN	-	/home/ubuntu/coord/lanes/posts/HICHAIN-DESIGN.md	2026-12-06 07:45	POST-ACTIVE (no agent id on record; owner unverified)	2450
+HOST-WATCH	-	/home/ubuntu/coord/lanes/posts/HOST-WATCH.md	2026-12-06 09:45	POST-ACTIVE (no agent id on record; owner unverified)	55253
+HOURLY-WRITEUP	-	/home/ubuntu/coord/lanes/posts/HOURLY-WRITEUP.md	2026-12-06 09:09	POST-ACTIVE (no agent id on record; owner unverified)	151329
+KIT-WAVE	-	/home/ubuntu/coord/lanes/posts/KIT-WAVE.md	2026-12-06 09:18	POST-ACTIVE (no agent id on record; owner unverified)	1712039
+KV-DIEPLAN	ab3290c339b984a29	/home/ubuntu/coord/lanes/posts/KV-DIEPLAN.md	2026-12-06 09:36	LIVE-AGENT	45985
+KV-DIEPLAN-J	-	/home/ubuntu/coord/lanes/posts/KV-DIEPLAN-J.md	2026-12-06 09:20	NOT-A-LANE (zero-byte post: work-dir name)	0
+KV-DIEPLAN-M	-	/home/ubuntu/coord/lanes/posts/KV-DIEPLAN-M.md	2026-12-06 09:44	NOT-A-LANE (zero-byte post: work-dir name)	0
+KV-DIEPLAN-R	-	/home/ubuntu/coord/lanes/posts/KV-DIEPLAN-R.md	2026-12-06 09:22	NOT-A-LANE (zero-byte post: work-dir name)	0
+KV-DIEPLAN-S	-	/home/ubuntu/coord/lanes/posts/KV-DIEPLAN-S.md	2026-12-06 08:49	NOT-A-LANE (zero-byte post: work-dir name)	0
+KV-EA2	-	/home/ubuntu/coord/lanes/posts/KV-EA2.md	2026-12-06 06:40	STALE-POST (>3h, agent unverified)	10311
+KV-EC	-	/home/ubuntu/coord/lanes/posts/KV-EC.md	2026-12-06 09:43	POST-ACTIVE (no agent id on record; owner unverified)	32228
+KV-PAIR2	-	/home/ubuntu/coord/lanes/posts/KV-PAIR2.md	2026-12-06 07:15	NOT-A-LANE (zero-byte post: work-dir name)	0
+KV-PC-HUB	a1790b0b836bcd5ca	/home/ubuntu/coord/lanes/posts/KV-PC-HUB.md	2026-12-06 08:09	LIVE-AGENT	2563
+KV-PC-STRUCT	-	/home/ubuntu/coord/lanes/posts/KV-PC-STRUCT.md	2026-12-06 07:15	NOT-A-LANE (zero-byte post: work-dir name)	0
+KV-PVALIGN	-	/home/ubuntu/coord/lanes/posts/KV-PVALIGN.md	2026-12-06 09:51	POST-ACTIVE (no agent id on record; owner unverified)	28719
+KV-PVALIGN-G	-	/home/ubuntu/coord/lanes/posts/KV-PVALIGN-G.md	2026-12-06 08:10	NOT-A-LANE (zero-byte post: work-dir name)	0
+KV-PVFIX	-	/home/ubuntu/coord/lanes/posts/KV-PVFIX.md	2026-12-06 08:38	POST-ACTIVE (no agent id on record; owner unverified)	25158
+KV-REFLOOR	-	/home/ubuntu/coord/lanes/posts/KV-REFLOOR.md	2026-12-06 07:55	POST-ACTIVE (no agent id on record; owner unverified)	14636
+KV-RESET	-	/home/ubuntu/coord/lanes/posts/KV-RESET.md	2026-12-06 08:54	POST-ACTIVE (no agent id on record; owner unverified)	4534
+LATCH-FLOP	af53a4839e0fe179e	/home/ubuntu/coord/lanes/posts/LATCH-FLOP.md	2026-12-05 03:20	LIVE-AGENT (ZERO-BYTE POST: owner must post)	0
+LAUNCH-RECONCILE	-	/home/ubuntu/coord/lanes/posts/LAUNCH-RECONCILE.md	2026-12-06 07:23	POST-ACTIVE (no agent id on record; owner unverified)	4226
+LEAF-REG	-	/home/ubuntu/coord/lanes/posts/LEAF-REG.md	2026-12-06 09:51	POST-ACTIVE (no agent id on record; owner unverified)	35433
+LEC-NEW	-	/home/ubuntu/coord/lanes/posts/LEC-NEW.md	2026-12-06 07:11	POST-ACTIVE (no agent id on record; owner unverified)	3425
+LI-AUDIT	-	/home/ubuntu/coord/lanes/posts/LI-AUDIT.md	2026-12-06 07:22	POST-ACTIVE (no agent id on record; owner unverified)	22450
+LI-IMPL-A	-	/home/ubuntu/coord/lanes/posts/LI-IMPL-A.md	2026-12-06 09:46	POST-ACTIVE (no agent id on record; owner unverified)	9759
+LI-LEAFJOIN	-	/home/ubuntu/coord/lanes/posts/LI-LEAFJOIN.md	2026-12-06 07:31	POST-ACTIVE (no agent id on record; owner unverified)	1449
+LI-RESETORIGIN	-	/home/ubuntu/coord/lanes/posts/LI-RESETORIGIN.md	2026-12-06 09:09	POST-ACTIVE (no agent id on record; owner unverified)	21737
+LI-ROMREAD	-	/home/ubuntu/coord/lanes/posts/LI-ROMREAD.md	2026-12-06 09:39	POST-ACTIVE (no agent id on record; owner unverified)	7042
+LI-SVCJOIN	-	/home/ubuntu/coord/lanes/posts/LI-SVCJOIN.md	2026-12-06 07:33	POST-ACTIVE (no agent id on record; owner unverified)	1235
+MDRC-ABSTRACT	a332cd70922eddbc1	/home/ubuntu/coord/lanes/posts/MDRC-ABSTRACT.md	2026-12-05 09:50	LIVE-AGENT (ZERO-BYTE POST: owner must post)	0
+MERGED-DRC	-	/home/ubuntu/coord/lanes/posts/MERGED-DRC.md	2026-12-03 07:28	DEAD? (post >12h old)	2249
+MILESTONES	-	/home/ubuntu/coord/lanes/posts/MILESTONES.md	2026-12-06 09:52	POST-ACTIVE (no agent id on record; owner unverified)	217195
+MULTICYCLE-ROWS	-	/home/ubuntu/coord/lanes/posts/MULTICYCLE-ROWS.md	2026-12-06 07:00	POST-ACTIVE (no agent id on record; owner unverified)	4812
+NEARMISS	a573a8d6f155b2406	/home/ubuntu/coord/lanes/posts/NEARMISS.md	2026-12-06 04:55	LIVE-AGENT	30039
+NOPROG-FIX-1115	-	/home/ubuntu/coord/lanes/posts/NOPROG-FIX-1115.md	2026-12-06 09:22	POST-ACTIVE (no agent id on record; owner unverified)	349342
+NOPROG-WATCHDOG	-	/home/ubuntu/coord/lanes/posts/NOPROG-WATCHDOG.md	2026-12-06 09:30	POST-ACTIVE (no agent id on record; owner unverified)	139444
+OPS-WRITEUP	-	/home/ubuntu/coord/lanes/posts/OPS-WRITEUP.md	2026-12-06 09:13	POST-ACTIVE (no agent id on record; owner unverified)	63554
+ORPHAN-WATCH	-	/home/ubuntu/coord/lanes/posts/ORPHAN-WATCH.md	2026-12-06 08:17	POST-ACTIVE (no agent id on record; owner unverified)	1079590
+P3-OVERFLOW	-	/home/ubuntu/coord/lanes/posts/P3-OVERFLOW.md	2026-12-06 08:13	POST-ACTIVE (no agent id on record; owner unverified)	3593
+PAIR-ELASTIC	-	/home/ubuntu/coord/lanes/posts/PAIR-ELASTIC.md	2026-12-06 09:38	POST-ACTIVE (no agent id on record; owner unverified)	9681
+PARENT-HOLD-BUF	-	/home/ubuntu/coord/lanes/posts/PARENT-HOLD-BUF.md	2026-12-06 07:35	NOT-A-LANE (zero-byte post: work-dir name)	0
+PARK-STALE	-	/home/ubuntu/coord/lanes/posts/PARK-STALE.md	2026-12-06 09:17	POST-ACTIVE (no agent id on record; owner unverified)	55805
+PRECHECK-1119	-	/home/ubuntu/coord/lanes/posts/PRECHECK-1119.md	2026-12-06 09:41	POST-ACTIVE (no agent id on record; owner unverified)	573777
+PV-ELASTIC	-	/home/ubuntu/coord/lanes/posts/PV-ELASTIC.md	2026-12-06 09:51	POST-ACTIVE (no agent id on record; owner unverified)	26066
+PV-ELASTIC-KITS-wt	-	/home/ubuntu/coord/lanes/posts/PV-ELASTIC-KITS-wt.md	2026-12-06 08:07	NOT-A-LANE (zero-byte post: work-dir name)	0
+PV-GROW	-	/home/ubuntu/coord/lanes/posts/PV-GROW.md	2026-12-06 09:48	POST-ACTIVE (no agent id on record; owner unverified)	1067
+QC-INTEGRATOR	-	/home/ubuntu/coord/lanes/posts/QC-INTEGRATOR.md	2026-12-06 09:02	POST-ACTIVE (no agent id on record; owner unverified)	17701
+QC-PUB	-	/home/ubuntu/coord/lanes/posts/QC-PUB.md	2026-12-06 09:02	POST-ACTIVE (no agent id on record; owner unverified)	22728
+QC-SUPAIR	-	/home/ubuntu/coord/lanes/posts/QC-SUPAIR.md	2026-12-06 07:38	POST-ACTIVE (no agent id on record; owner unverified)	896
+REDESIGN-COL	-	/home/ubuntu/coord/lanes/posts/REDESIGN-COL.md	2026-12-05 18:57	DEAD? (post >12h old)	80862
+RETIRE-FIX	-	/home/ubuntu/coord/lanes/posts/RETIRE-FIX.md	2026-12-06 09:29	POST-ACTIVE (no agent id on record; owner unverified)	7283
+REVIEW-R11-1206	-	/home/ubuntu/coord/lanes/posts/REVIEW-R11-1206.md	2026-12-06 09:38	POST-ACTIVE (no agent id on record; owner unverified)	25917
+ROUTE-PRECHECK	-	/home/ubuntu/coord/lanes/posts/ROUTE-PRECHECK.md	2026-12-06 06:57	POST-ACTIVE (no agent id on record; owner unverified)	2871
+RT-QUAL-R3	a452cd6f293b9fdda	-		LIVE-AGENT	-1
+RTLSTAGES	-	/home/ubuntu/coord/lanes/posts/RTLSTAGES.md	2026-12-06 09:44	NOT-A-LANE (zero-byte post: work-dir name)	0
+S81-COL-REP	a699e6e72f6f26965	/home/ubuntu/coord/lanes/posts/S81-COL-REP.md	2026-12-05 09:04	LIVE-AGENT	3905
+S81-G2G-R4	-	/home/ubuntu/coord/lanes/posts/S81-G2G-R4.md	2026-12-06 09:49	POST-ACTIVE (no agent id on record; owner unverified)	9047
+SERDES-CENSUS	-	/home/ubuntu/coord/lanes/posts/SERDES-CENSUS.md	2026-12-06 07:24	POST-ACTIVE (no agent id on record; owner unverified)	11035
+SERDES-ECO-STG	-	/home/ubuntu/coord/lanes/posts/SERDES-ECO-STG.md	2026-12-06 09:33	POST-ACTIVE (no agent id on record; owner unverified)	24945
+SMELL-WATCH	-	/home/ubuntu/coord/lanes/posts/SMELL-WATCH.md	2026-12-06 09:46	POST-ACTIVE (no agent id on record; owner unverified)	2012897
+SPINE-H10	-	/home/ubuntu/coord/lanes/posts/SPINE-H10.md	2026-12-06 09:48	POST-ACTIVE (no agent id on record; owner unverified)	26901
+STAGE1-PROFILE	-	/home/ubuntu/coord/lanes/posts/STAGE1-PROFILE.md	2026-12-06 09:44	POST-ACTIVE (no agent id on record; owner unverified)	251
+SVC-ARRIVAL	-	/home/ubuntu/coord/lanes/posts/SVC-ARRIVAL.md	2026-12-06 09:49	POST-ACTIVE (no agent id on record; owner unverified)	51171
+SVC-RTLSTAGES	-	/home/ubuntu/coord/lanes/posts/SVC-RTLSTAGES.md	2026-12-06 09:45	POST-ACTIVE (no agent id on record; owner unverified)	5641
+SVC2	-	/home/ubuntu/coord/lanes/posts/SVC2.md	2026-12-06 08:07	POST-ACTIVE (no agent id on record; owner unverified)	15290
+TABLE-AUTO	-	/home/ubuntu/coord/lanes/posts/TABLE-AUTO.md	2026-12-06 09:12	POST-ACTIVE (no agent id on record; owner unverified)	11108
+TILES2	-	/home/ubuntu/coord/lanes/posts/TILES2.md	2026-12-06 09:45	POST-ACTIVE (no agent id on record; owner unverified)	9632
+UNIT-FAIL	-	/home/ubuntu/coord/lanes/posts/UNIT-FAIL.md	2026-12-06 09:25	POST-ACTIVE (no agent id on record; owner unverified)	652
+VIS-REOWN	a8d3b2a5bc9130a3e	/home/ubuntu/coord/lanes/posts/VIS-REOWN.md	2026-12-06 09:52	LIVE-AGENT	8017714
+XTAP2	-	/home/ubuntu/coord/lanes/posts/XTAP2.md	2026-12-06 08:22	POST-ACTIVE (no agent id on record; owner unverified)	16075
+explorer-store-r1	-	/home/ubuntu/coord/lanes/posts/explorer-store-r1.md	2026-12-05 23:01	STALE-POST (>3h, agent unverified)	5172
+kw43-wave-1109n	-	/home/ubuntu/coord/lanes/posts/kw43-wave-1109n.md	2026-11-27 17:18	NOT-A-LANE (zero-byte post: work-dir name)	0
+moved	-	/home/ubuntu/coord/lanes/posts/moved.md	2026-12-06 07:23	NOT-A-LANE (zero-byte post: work-dir name)	0
+rtqual3-wt	-	/home/ubuntu/coord/lanes/posts/rtqual3-wt.md	2026-12-06 08:09	NOT-A-LANE (zero-byte post: work-dir name)	0
