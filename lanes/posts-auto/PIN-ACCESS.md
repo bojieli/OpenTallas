@@ -1,0 +1,1 @@
+- 2026-12-06 00:42 PST DONE [PIN-ACCESS] ot-run oth-ubuntu-1678196-1796545929 on mighty-parakeet: rc=0 after 603 s, ended 08:42:09, log /srv/opentallas-scratch2/claude/PIN-ACCESS/t1/run.out, cmd: --mem 40 --threads 8 --hosts epyc13 --dir /srv/opentallas-scratch/claude/PIN-ACCESS/t1 -- ./run.sh
