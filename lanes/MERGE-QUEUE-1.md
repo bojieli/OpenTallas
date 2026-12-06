@@ -2407,3 +2407,4 @@ RuntimeError: /srv/opentallas-scratch2/claude/rt: 99 GB free < 100 GB (OT_RT_MIN
 - 2026-12-06 10:22 PST STATE [MERGE-QUEUE -> COORD] drift cleared: intel2 /usr/local/bin/ot-heavy-reconcile differs from main tools/fleet/ot-heavy-reconcile (live-only copy)
 - 2026-12-06 10:53 PST STATE [MERGE-QUEUE -> COORD] drift cleared: intel2 /home/ubuntu/.local/bin/ot-run differs from main tools/fleet/ot-run (live-only copy)
 - 2026-12-06 11:53 PST DRIFT [MERGE-QUEUE -> COORD; cc ADMIT-TUNE-1, KIT-OPS-5] live tree differs from its recorded main sha (1 new): epyc13: no rt/current. Any live fix must land as a branch + COORD APPROVED; the merge queue lands it and ot-tools-sync deploys it.
+- 2026-12-06 12:08 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc13: no rt/current
