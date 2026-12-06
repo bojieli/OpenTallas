@@ -73233,3 +73233,5 @@ epyc13 stored GCELL database counter diagnostic oth-ubuntu-1192190-1796524871. M
 - 2026-12-06T02:51:08+00:00 epyc7 oth-ubuntu-627190-1796525465 /srv/opentallas-scratch2/claude/CODEX2-BFT/build5/timing.otrun.log
 - v2 isolated eight-clock fixture router, independent ODB DRC readback and all-layer supply/signal scan admitted on epyc13 under oth-ubuntu-1331240-1796525469. Durable clock-access/launch-route.log; waits for completed exact CTS DEF export.
 Native tap-aware v2 ODB legalizer + all Q/D arc check epyc9 oth-ubuntu-983825-1796525465; seam-seat-probe2. Both rows still use original latency.
+- epyc10 oth-ubuntu-1619214-1796525487 fullcheck/vt_provisional/win, stock BEOL on completed actual windows while others are still clipping; per-window lock and SHA receipts prevent duplicate runs.
+- 2026-12-05 18:51 PST DIED [CODEX2-SVC] ot-run oth-ubuntu-1593421-1796525378 on civil-redfish: rc=139 after 129 s, ended 02:51:42, log /srv/opentallas-scratch2/claude/CODEX2-SVC/r100_spur/driver.log, cmd: --no-spill --hosts epyc10 --mem 20 --threads 4 --dir /srv/opentallas-scratch2/claude/CODEX2-SVC/r100_spur -- bash run.sh | class=CRASH-SEGV cause=SIGSEGV (rc 139)
