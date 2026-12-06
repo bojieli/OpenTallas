@@ -1,0 +1,149 @@
+{
+  "unique_warnings": 11,
+  "drivers": [
+    {
+      "master": "sle_fw_v1__clf58b4dfb",
+      "instance": "sl_E0_fw",
+      "port": "fclk_out_art_eo",
+      "missing_cell": "wire339300",
+      "sinks": [
+        [
+          "sl_W0_fe",
+          "fclk_in_art_ei"
+        ]
+      ],
+      "directly_matching_target_groups": []
+    },
+    {
+      "master": "sle_fw_v1__clf58b4dfb",
+      "instance": "sl_E0_fw",
+      "port": "fclk_out_arv_eo",
+      "missing_cell": "wire339301",
+      "sinks": [
+        [
+          "sl_W0_fe",
+          "fclk_in_arv_ei"
+        ]
+      ],
+      "directly_matching_target_groups": []
+    },
+    {
+      "master": "sle_fw_v1__clf58b4dfb",
+      "instance": "sl_E4_fw",
+      "port": "fclk_out_x_st_a_fe_o",
+      "missing_cell": "wire339302",
+      "sinks": [
+        [
+          "sl_E4_su_l1",
+          "fclk_in_x_st_a_fe_i"
+        ]
+      ],
+      "directly_matching_target_groups": []
+    },
+    {
+      "master": "tt_ctlm",
+      "instance": "tt_ctlm",
+      "port": "fclk_out_cal_descriptor_obs",
+      "missing_cell": "wire48284",
+      "sinks": [
+        [
+          "native59",
+          "fclk_in_cal_descriptor_obs_seq_descriptor_obs_i"
+        ]
+      ],
+      "directly_matching_target_groups": []
+    },
+    {
+      "master": "tt_ctlm",
+      "instance": "tt_ctlm",
+      "port": "fclk_out_cal_image_ready",
+      "missing_cell": "wire48285",
+      "sinks": [
+        [
+          "native59",
+          "fclk_in_cal_image_ready_seq_cfg_image_ready_i"
+        ]
+      ],
+      "directly_matching_target_groups": []
+    },
+    {
+      "master": "tt_ctlm",
+      "instance": "tt_ctlm",
+      "port": "fclk_out_cal_program_obs",
+      "missing_cell": "wire48286",
+      "sinks": [
+        [
+          "native59",
+          "fclk_in_cal_program_obs_seq_program_obs_i"
+        ]
+      ],
+      "directly_matching_target_groups": []
+    },
+    {
+      "master": "tt_ctlm",
+      "instance": "tt_ctlm",
+      "port": "fclk_out_native_pos__to_glue__sys_face__tt_native_pos",
+      "missing_cell": "wire48311",
+      "sinks": [
+        [
+          "native59",
+          "fclk_in_native_pos_tt_native_pos_i"
+        ]
+      ],
+      "directly_matching_target_groups": []
+    },
+    {
+      "master": "tt_ctlm",
+      "instance": "tt_ctlm",
+      "port": "fclk_out_native_pos__to_native59__native_position",
+      "missing_cell": "wire48312",
+      "sinks": [
+        [
+          "native59",
+          "fclk_in_native_position"
+        ]
+      ],
+      "directly_matching_target_groups": []
+    },
+    {
+      "master": "tt_ctlm",
+      "instance": "tt_ctlm",
+      "port": "fclk_out_native_tok__to_glue__sys_face__tt_native_tok",
+      "missing_cell": "wire48313",
+      "sinks": [
+        [
+          "native59",
+          "fclk_in_native_tok_tt_native_tok_i"
+        ]
+      ],
+      "directly_matching_target_groups": []
+    },
+    {
+      "master": "tt_ctlm",
+      "instance": "tt_ctlm",
+      "port": "fclk_out_native_tok__to_native59__native_token",
+      "missing_cell": "wire48314",
+      "sinks": [
+        [
+          "native59",
+          "fclk_in_native_token"
+        ]
+      ],
+      "directly_matching_target_groups": []
+    },
+    {
+      "master": "tt_ctlm",
+      "instance": "tt_ctlm",
+      "port": "fclk_out_program_obs",
+      "missing_cell": "wire48315",
+      "sinks": [
+        [
+          "native59",
+          "fclk_in_program_obs_tt_program_obs_i"
+        ]
+      ],
+      "directly_matching_target_groups": []
+    }
+  ],
+  "direct_matches": []
+}

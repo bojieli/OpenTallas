@@ -1,0 +1,58 @@
+{
+  "period_ps": 833.0,
+  "setup_uncertainty_ps": 0.0,
+  "hold_uncertainty_ps": 25.0,
+  "scope": "ESTIMATE \u2014 propagated static ILM parent with modeled die wires and unrouted ECO cells",
+  "tree_netlist_sha256": "11668344bd91cd0a567fe1286c346b0d2f80bb857a11a3e98fbe1ce07f98d73a",
+  "tree_spef_sha256": "23628e473a677ec8d8a07fcd3e34c7ca8c312b0b9faf3ef71938918b9d9f9658",
+  "integrated_top_sha256": "66c98418972ed49bde01f4565c884be76a0847358af7204611ed0db384b4070a",
+  "stitched_spef_sha256": "d18b0839c53927bcca7573fd2855f4a0ba98610f887285ae4d8aa6df1b4a417d",
+  "corners": {
+    "TT": {
+      "groups": 125,
+      "bits": 50491,
+      "misses": 0,
+      "sha256": "f845937100a6ae453ba86db1fc70f0604e0317d74b7febf2f930f024a96250ed",
+      "worst": {
+        "group": "sl_W5_st_b->sl_W5_hc2/arst_n",
+        "dst_pin": "sl_W5_hc2/arst_n",
+        "src_pin": "sl_W5_st_b/rst_o_1[0]",
+        "check": "max",
+        "slack_ps": "-19.308998",
+        "leaf": "sl_W5_hc2/input378/A"
+      },
+      "witnesses": {
+        "count": 125,
+        "status": {
+          "PASS": 125
+        },
+        "sha256": "a389bf74e031d76e7910992cf93e4df1d319ceadaaa15f70e65cbb97a7c2afec",
+        "max_cppr_ps": 0.0,
+        "max_slack_difference_ps": 0.0
+      }
+    },
+    "FF": {
+      "groups": 125,
+      "bits": 50491,
+      "misses": 0,
+      "sha256": "430b10659bf2cc1f40535eac3dc04fa7b9ce826897081c3ee1bebf69f31265b9",
+      "worst": {
+        "group": "coll_f4->sl_W5_fw/cland_fstart_in_hr_wi",
+        "dst_pin": "sl_W5_fw/cland_fstart_in_hr_wi[0]",
+        "src_pin": "coll_f4/cland_fstart_out_hr_hr_wi_o[0]",
+        "check": "min",
+        "slack_ps": "3.774758",
+        "leaf": "sl_W5_fw/wire417580/A"
+      },
+      "witnesses": {
+        "count": 125,
+        "status": {
+          "PASS": 125
+        },
+        "sha256": "63b43b514a3c97be80d8770dcae38cd0547fbc668404972e6e2effc2431a0f80",
+        "max_cppr_ps": 0.0,
+        "max_slack_difference_ps": 0.0
+      }
+    }
+  }
+}

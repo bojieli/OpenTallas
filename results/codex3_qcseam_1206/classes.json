@@ -1,0 +1,100 @@
+{
+  "Feedthrough": {
+    "TT": {
+      "groups": 12,
+      "bits": 5524,
+      "worst_ps": 413.123749,
+      "group": "sl_W4_hc0->sl_W4_st_a/cws0_i"
+    },
+    "FF": {
+      "groups": 12,
+      "bits": 5524,
+      "worst_ps": 118.199677,
+      "group": "sl_W4_sc->sl_W4_fe/x_fw_st_b_i"
+    }
+  },
+  "Input bank": {
+    "TT": {
+      "groups": 48,
+      "bits": 38511,
+      "worst_ps": 202.900803,
+      "group": "sl_E1_st_b->sl_E1_hc3/b_hw_i"
+    },
+    "FF": {
+      "groups": 48,
+      "bits": 38511,
+      "worst_ps": 42.781776,
+      "group": "sl_E1_st_b->sl_E1_hc3/b_hw_i"
+    }
+  },
+  "Landed data/control": {
+    "TT": {
+      "groups": 5,
+      "bits": 978,
+      "worst_ps": 14.28635,
+      "group": "coll_f4->sl_W5_fw/hr_wi"
+    },
+    "FF": {
+      "groups": 5,
+      "bits": 978,
+      "worst_ps": 3.774758,
+      "group": "coll_f4->sl_W5_fw/cland_fstart_in_hr_wi"
+    }
+  },
+  "Landing monitor": {
+    "TT": {
+      "groups": 13,
+      "bits": 13,
+      "worst_ps": 125.321091,
+      "group": "native59->coll_f4/cland_dn_fault_0"
+    },
+    "FF": {
+      "groups": 13,
+      "bits": 13,
+      "worst_ps": 21.349144,
+      "group": "native59->coll_f4/cland_dn_fault_0"
+    }
+  },
+  "Reset": {
+    "TT": {
+      "groups": 20,
+      "bits": 20,
+      "worst_ps": -19.308998,
+      "group": "sl_W5_st_b->sl_W5_hc2/arst_n"
+    },
+    "FF": {
+      "groups": 20,
+      "bits": 20,
+      "worst_ps": 42.779114,
+      "group": "sl_W4_st_b->sl_W4_hc2/arst_n"
+    }
+  },
+  "SC to STM setup": {
+    "TT": {
+      "groups": 10,
+      "bits": 5428,
+      "worst_ps": 193.720596,
+      "group": "sl_E2_sc->sl_E2_stm/x_fe_i"
+    },
+    "FF": {
+      "groups": 10,
+      "bits": 5428,
+      "worst_ps": 88.491882,
+      "group": "sl_W1_sc->sl_W1_stm/x_fe_p1_i"
+    }
+  },
+  "Start": {
+    "TT": {
+      "groups": 17,
+      "bits": 17,
+      "worst_ps": -15.218937,
+      "group": "sl_W5_st_b->sl_W5_hc2/start_i"
+    },
+    "FF": {
+      "groups": 17,
+      "bits": 17,
+      "worst_ps": 72.883034,
+      "group": "sl_W2_st_b->sl_W2_hc2/start_i"
+    }
+  }
+}
