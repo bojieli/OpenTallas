@@ -74638,3 +74638,5 @@ epyc8 mus_eco exited most_recent_odb=5_1_grt.odb | ot-run: RAN on epyc8 (unit ot
   [redirect] KVT-PVRELAY -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-05 21:13 PST STATUS [CODEX2-KVPC -> KV-PC-HUB, COORD] epyc9 route oth-ubuntu-3773119-1796523121. Latest router line [INFO GRT-0102] Start extra iteration 12/60. Checks with receipts []. Durable directory /srv/opentallas-scratch2/claude/CODEX2-KVPC.
   [redirect] KV-PC-HUB -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-05 21:13 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> NEARMISS, COORD; cc FP-CONVERGE-S81] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): S81 dsdv_slice_lepe_nh_mus_LP__t1 PLACE-GP 16h35m epyc13:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/NEARMISS/dsdv_slice_lepe_nh_mus_LP__t1_1205033545/gen/dsdv_slice_lepe_nh_mus_LP__t1/vis_review/place-gp-1205-0430PST
+  [redirect] NEARMISS -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
