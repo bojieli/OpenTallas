@@ -30,6 +30,34 @@ class Shim(unittest.TestCase):
         self.assertEqual(self.run_('run', 'img', mem=''), ['run', 'img'])
 
 
+class ThreadCap(unittest.TestCase):
+    """THREADCAP_1206: --cpus=min(declared, max(4, ceil(cores x 1.5 / (running + 1)))) for a type-level container; die / crit / explicit --cpus untouched"""
+    def setUp(self):
+        self.d = Path(tempfile.mkdtemp())
+        self.fake = self.d / 'fake'
+        self.fake.write_text('#!/bin/bash\nif [ "$1" = ps ]; then for i in $(seq ${FAKE_RUNNING:-0}); do echo c$i; done; exit 0; fi\nprintf "%s\\n" "$@"\n'); self.fake.chmod(0o755)
+        self.sh = self.d / 'docker'; self.sh.write_text(SHIM.read_text().replace('REAL=/usr/bin/docker', f'REAL={self.fake}')); self.sh.chmod(0o755)
+
+    def run_(self, *a, running=40, threads='16', **env):
+        e = dict(os.environ, OT_HEAVY_DOCKER_TRAP='0', OT_HEAVY_MEM_GB='12', OT_HEAVY_NPROC='96', FAKE_RUNNING=str(running), **env)
+        e.pop('OT_HEAVY_THREADS', None)
+        if threads: e['OT_HEAVY_THREADS'] = threads
+        return subprocess.run([str(self.sh), *a], capture_output=True, text=True, env=e).stdout.split('\n')[:-1]
+
+    def test_busy_host_caps_to_four(self):
+        self.assertIn('--cpus=4', self.run_('run', 'img'))                     # 96 x 1.5 / 41 = 3.5 -> floor of 4
+    def test_quiet_host_keeps_the_declared_threads(self):
+        self.assertIn('--cpus=16', self.run_('run', 'img', running=3))        # 144 / 4 = 36 -> min(declared 16)
+    def test_middle(self):
+        self.assertIn('--cpus=8', self.run_('run', 'img', running=17))        # 144 / 18 = 8
+    def test_not_applied(self):
+        self.assertFalse([x for x in self.run_('run', 'img', threads='') if x.startswith('--cpus')])                 # no declared threads
+        self.assertFalse([x for x in self.run_('run', 'img', OT_HEAVY_PRIO='die') if x.startswith('--cpus')])       # die class
+        self.assertFalse([x for x in self.run_('run', 'img', OT_HEAVY_CPU='crit') if x.startswith('--cpus')])       # crit
+        self.assertFalse([x for x in self.run_('run', 'img', OT_HEAVY_THREAD_CAP='0') if x.startswith('--cpus')])   # switched off
+        out = self.run_('run', '--cpus', '2', 'img'); self.assertEqual([x for x in out if x.startswith('--cpus') or x == '2'], ['--cpus', '2'])   # explicit kept
+
+
 class Trap(unittest.TestCase):
     """ORPHANSTOP_1114: TERM to the shim stops the named container; normal exit passes the client's status through"""
     def setUp(self):
