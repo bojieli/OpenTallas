@@ -1,6 +1,19 @@
 # Insert a synchronous input rank through unary trees; every original input sink
 # receives its original value one clock later, including the seam feedthroughs.
+set incremental [file exists /work/incremental-rank]
+if {$incremental} {foreach lib $::env(LIBS) {read_liberty $lib}}
 read_db /work/input.odb
+if {$incremental} {
+    read_sdc /work/constraint.sdc
+    set_clock_uncertainty 0 -setup [all_clocks]
+    foreach {a b} {clk vclk vclk clk} {set_clock_uncertainty -from [get_clocks $a] -to [get_clocks $b] -setup 0}
+    set_propagated_clock [get_clocks clk]
+    source /work/setRC_rcx.tcl
+    set_routing_layers -signal M2-M7 -clock M4-M7
+    set_macro_extension 0
+    set_global_routing_layer_adjustment M4-M7 0
+    global_route -allow_congestion -start_incremental
+}
 set b [ord::get_db_block]
 set unit [$b getDbUnitsPerMicron]
 set dff [[ord::get_db] findMaster DFFHQNx1_ASAP7_75t_R]
@@ -65,9 +78,10 @@ proc downstream {p} {
     return [$o getNet]
 }
 set clocks {clk clk_t1 clk_t2 clk_t3 clk_c1 clk_c2 clk_c3 clk_c4}
+set two [file exists /work/two-rank]
 set unskew 0
 foreach inst [$b getInsts] {
-    if {![string match lkf_* [$inst getName]]} continue
+    if {$two || ![string match lkf_* [$inst getName]]} continue
     set clk [$inst findITerm CLK]
     if {$clk eq "NULL"} continue
     set net [$clk getNet]
@@ -84,6 +98,9 @@ foreach inst [$b getInsts] {
     incr unskew
 }
 puts "INGRESS prior second-skew capture pins restored=$unskew"
+if {$two} {
+    source /work/two_cut.tcl
+} else {
 set cuts {}
 set originals {}
 set inputs 0
@@ -127,6 +144,8 @@ foreach port [$b getBTerms] {
         }
     }
 }
+}
+set rank_outputs {}
 set count 0
 set extra {}
 set branch_load {}
@@ -136,6 +155,7 @@ set clockbuf [[ord::get_db] findMaster BUFx16f_ASAP7_75t_R]
 puts "INGRESS cuts=[dict size $cuts] terminals=[dict size $originals] existing_leaves=[llength $leaves]"
 foreach key [dict keys $cuts] {
     lassign $key oldnet
+    if {$two && [string match rank:* $oldnet]} {set oldnet [dict get $rank_outputs $oldnet]}
     set group [dict get $cuts $key]
     lassign [lindex $group 0] first fx fy
     set best Inf
@@ -176,9 +196,11 @@ foreach key [dict keys $cuts] {
     [$ff findITerm QN] connect $qn
     [$buf findITerm A] connect $qn
     [$buf findITerm Y] connect $q
+    if {$two} {dict set rank_outputs "rank:[dict get $cut_number $key]" $q}
     foreach item $group {
         lassign $item p
-        if {[$p getNet] ne $oldnet} {error "inconsistent cut at [$p getName]"}
+        if {$p eq ""} continue
+        if {[$p getNet] ne [dict get $originals $p]} {error "inconsistent cut at [$p getName]"}
         $p connect $q
     }
 }
@@ -189,3 +211,9 @@ source /work/pg_connect.tcl
 ot_pg_connect_all ingress
 ot_pg_require_bound ingress
 write_db /work/cor.odb
+
+if {$incremental} {
+    global_route -allow_congestion -end_incremental -verbose -congestion_report_file /work/incremental-congestion.rpt
+    write_guides /work/cor.guide
+    write_db /work/cor-grt.odb
+}

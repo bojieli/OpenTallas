@@ -111,6 +111,8 @@ def snapshot(filename, ingress):
 
 def main():
     ingress = os.environ["VARIANT"] == "ingress"
+    requested_ranks = int(os.environ.get("EXPECTED_RANKS", "1" if ingress else "0"))
+    assert requested_ranks in ({1, 2} if ingress else {0})
     before, sources, inputs, old_area, _ = snapshot("/work/input.odb", False)
     after, changed, _, area, clock_counts = snapshot("/work/cor.odb", ingress)
     mismatches = []
@@ -119,7 +121,7 @@ def main():
     for end in sources.keys() | changed.keys():
         root, parity, ranks = sources.get(end, (("missing", ""), 0, 0))
         delayed = ingress and root[0] == "port" and root[1] in data_inputs
-        expected = root, parity, ranks + int(delayed)
+        expected = root, parity, ranks + (requested_ranks if delayed else 0)
         if changed.get(end) != expected:
             mismatches.append((end, expected, changed.get(end)))
         classes["input rank" if delayed else "same cycle"] += 1

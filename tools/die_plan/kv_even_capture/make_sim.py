@@ -4,6 +4,9 @@ import re
 from pathlib import Path
 
 ports = re.findall(r"^\s*(input|output)\s+wire\s+(?:\[(\d+):0\]\s+)?(\w+)", Path("ports.sv").read_text(), re.M)
+rank_file = Path("input_rank_cycles")
+ranks = int(rank_file.read_text()) if rank_file.exists() else 1
+assert ranks in (1, 2)
 clocks = {"clk", "clk_t1", "clk_t2", "clk_t3", "clk_c1", "clk_c2", "clk_c3", "clk_c4"}
 inputs = [(p, int(n or 0) + 1) for kind, n, p in ports if kind == "input" and p not in clocks]
 outputs = [(p, int(n or 0) + 1) for kind, n, p in ports if kind == "output"]
@@ -43,6 +46,8 @@ lines = ["`timescale 1ns/1ps", "module TAPCELL_ASAP7_75t_R(); endmodule", "modul
          "wire bypass=$test$plusargs(\"bypass\");", "always #5 clk=~clk;"]
 for p, w in inputs:
     lines += [f"reg [{w-1}:0] {p}=0, delayed_{p}=0;", f"always @(posedge clk) delayed_{p}<={p};"]
+    if ranks == 2:
+        lines += [f"reg [{w-1}:0] second_{p}=0;", f"always @(posedge clk) second_{p}<=delayed_{p};"]
 for p, w in outputs:
     lines.append(f"wire [{w-1}:0] gold_{p}, gate_{p};")
     lines.append(f"reg [{w-1}:0] last_{p};")
@@ -53,9 +58,10 @@ for version, prefix in (("before", "gold"), ("after", "gate")):
     Path(version + ".sim.v").write_text(renamed)
     conns = [f".{p}(clk)" for p in sorted(clocks)]
     for p, _ in inputs:
-        v = p if version == "after" else "delayed_" + p
+        v = p if version == "after" else ("delayed_" if ranks == 1 else "second_") + p
         if p == "a_bt_i" and version == "before":
-            v = f"bypass ? {p} : {v}"
+            early = p if ranks == 1 else "delayed_" + p
+            v = f"bypass ? {early} : {v}"
         conns.append(f".{p}({v})")
     conns.extend(f".{p}({prefix}_{p})" for p, _ in outputs)
     lines.append(f"kv_{version} {prefix} (\n" + ",\n".join(conns) + ");")

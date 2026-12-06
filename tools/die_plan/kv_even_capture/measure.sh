@@ -5,9 +5,11 @@ setup_ps=${2:-0}
 case "$setup_ps" in 0|60) ;; *) exit 2 ;; esac
 case "$1" in
   placement) db=/work/cor.odb; args=() ;;
+  two) db=/work/input.odb; args=() ;;
   residual) db=/work/source.odb; args=() ;;
   rankclock) db=/work/rank.odb; args=() ;;
-  grt|profile) db=/work/cor-grt.odb; args=() ;;
+  grt|profile|hybrid) db=/work/cor-grt.odb; args=() ;;
+  extractedprofile) db=/work/native.odb; args=(-e SPEF=/work/native.spef) ;;
   final) base=/work/run/results/asap7/hc_kv3_hgcol_ea__319_68x1520_64/base
          db=$base/6_final.odb; args=(-e SPEF="$base/6_final.spef") ;;
   *) exit 2 ;;
@@ -33,13 +35,14 @@ for CORNER in tt ff; do
   done
   [[ -n $LIBS ]]
   export LIBS CORNER
+  if [[ $PREFIX == two-* ]]; then exec openroad -threads 6 -exit /work/retime.tcl; fi
   if [[ $PREFIX == residual-* ]]; then
     exec openroad -threads 6 -exit /work/residual.tcl
   fi
   if [[ $PREFIX == rankclock-* ]]; then
     exec openroad -threads 6 -exit /work/rank_clock.tcl
   fi
-  if [[ $PREFIX == profile-* ]]; then
+  if [[ $PREFIX == profile-* || $PREFIX == extractedprofile-* ]]; then
     exec openroad -threads 6 -exit /work/profile.tcl
   fi
   openroad -threads 6 -exit /work/measure.tcl > "/work/$PREFIX-$CORNER.log" 2>&1

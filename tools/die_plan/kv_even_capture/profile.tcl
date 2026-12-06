@@ -1,16 +1,21 @@
 # Save actual TT GRT signal arrivals on the combinational input distribution trees.
 # Output keys use the ODB spelling for exact reuse by the rank generator.
 foreach lib $::env(LIBS) {read_liberty $lib}
-read_db /work/cor-grt.odb
+read_db $::env(DB)
 read_sdc /work/constraint.sdc
 set_propagated_clock [get_clocks clk]
 source /work/setRC_rcx.tcl
-set_routing_layers -signal M2-M7 -clock M4-M7
-set_macro_extension 0
-set_global_routing_layer_adjustment M4-M7 0
-global_route -allow_congestion -start_incremental
-global_route -allow_congestion -end_incremental
-estimate_parasitics -global_routing
+if {[info exists ::env(SPEF)]} {
+    read_spef $::env(SPEF)
+} else {
+    set_routing_layers -signal M2-M7 -clock M4-M7
+    set_macro_extension 0
+    set_global_routing_layer_adjustment M4-M7 0
+    global_route -allow_congestion -start_incremental
+    global_route -allow_congestion -end_incremental
+    estimate_parasitics -global_routing
+}
+report_worst_slack -max
 set b [ord::get_db_block]
 set want {}
 foreach port [$b getBTerms] {
