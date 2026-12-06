@@ -1,4 +1,9 @@
 // Candidate physical pin capture proof. Reference slice is unchanged; only its declared boot input is delayed one edge.
+// HISTORY FORM (LI-RESETORIGIN 12-06): this bench proves the 10-15 wrapper = qkd_host_pc_slice_die #(.PINCAP(0), .ESPIN(0))
+// (boot chain one edge a slot).  Q-KVFIX 0130 (796108742a1, 10-17) made PINCAP = 1 the default (every pin captured, boot chain
+// two edges a slot) and added its own bench tb_host_pc_slice_die_pinreg / run_host_slice_pinreg_bench.sh; this bench kept
+// instantiating the default and failed from that commit on (12,387 'boot capture age' mismatches).  The DUT is now pinned to
+// the form this bench describes; the die-bindable default is checked by the pinreg bench.
 `timescale 1ns/1ps
 // qwen-split/kvsys die lead r7 2026-10-15: bench of the die-v1.4 slice wrapper qkd_host_pc_slice_die (one stack, 32 slots
 // in PHYSICAL slot order, lpc = the landing strip's logical PC of each slot, kv_strips: lpc = 8 q + G(i)).
@@ -33,7 +38,7 @@ module tb_host_pc_slice_die_pin_capture;
    .boot_go(bg_k),.lpc(lpc_of(k)),.fi(rf[k*291+:291]),.fo(rf[(k+1)*291+:291]),.ci(rc[(k+1)*32+:32]),.co(rc[k*32+:32]),.ai(ra[(k+1)*32+:32]),.ao(ra[k*32+:32]),.fault_i(rfl[k+1]),.fault_o(rfl[k]),
    .land_es(land_es[k*288+:288]),.land_er(r_land_er[k*261+:261]),.ctrl_es(r_ctrl_es[k*288+:288]),.ctrl_er(ctrl_er[k*261+:261]),
    .ctrl_completion_v(cmp_v[k]),.ctrl_completion_we(cmp_we[k]),.all_ack(r_ack[k]),.boot_done(r_bd[k]),.boot_ok(r_bo[k]),.boot_fault(r_bf[k]));
-  qkd_host_pc_slice_die #(.MUT(`ifdef OT_SLICE_BOOT_MUT 2 `elsif OT_SLICE_DIE_MUT 1 `else 0 `endif)) u_dut(.ck(ck),
+  qkd_host_pc_slice_die #(.PINCAP(0),.ESPIN(0),.MUT(`ifdef OT_SLICE_BOOT_MUT 2 `elsif OT_SLICE_DIE_MUT 1 `else 0 `endif)) u_dut(.ck(ck),
    .host_rst_n(rst_n),.hbm_rst_n(hbm_rst_n),.lpc(lpc_of(k)),.bgi(dbg[k]),.bgo(dbg[k+1]),
    .fi(df[k*291+:291]),.fo(df[(k+1)*291+:291]),.ci(dc[(k+1)*32+:32]),.co(dc[k*32+:32]),.ai(da[(k+1)*32+:32]),.ao(da[k*32+:32]),.fault_i(dfl[k+1]),.fault_o(dfl[k]),
    .land_es(land_es[k*288+:288]),.land_er(d_land_er[k*261+:261]),.ctrl_es(d_ctrl_es[k*288+:288]),.ctrl_er(ctrl_er[k*261+:261]),
