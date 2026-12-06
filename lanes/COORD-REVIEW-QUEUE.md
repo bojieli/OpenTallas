@@ -72180,3 +72180,5 @@ epyc9 btgroup exited most_recent_odb=3_4_place_resized.odb | ot-run: RAN on epyc
 epyc9 legalroute exited most_recent_odb=4_cts.odb | ot-run: RAN on epyc9 (unit oth-ubuntu-3106044-1796498486): exit 143
 epyc8 btstream active most_recent_odb=3_4_place_resized.odb | [INFO DPL-1101] Legalizing using diamond search.
 epyc8 mus_eco exited most_recent_odb=5_1_grt.odb | ot-run: RAN on epyc8 (unit oth-ubuntu-4009882-1796504353): exit 143
+- 2026-12-05 17:29 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> QC-R3-OVERSIZE, QC-PUB; cc FP-CONVERGE-QC] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): QC qc_cland_w515_ns_d7064_synth0 PLACE-GP 153h20m epyc13:/srv/opentallas-scratch2/claude/QC-R3-OVERSIZE/split/rk/qc_cland_w515_ns_d7064/kits/qc_cland_w515_ns_d7064_synth0/vis_review/place-gp-1129-0745PST
+  [redirect] QC-R3-OVERSIZE -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
