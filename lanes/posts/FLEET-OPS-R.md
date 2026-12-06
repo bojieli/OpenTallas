@@ -2405,3 +2405,4 @@
 - 2026-12-05 21:55 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays a173e5a9dc5f: exit 6 (see /home/ubuntu/merge-queue/log)
 - 2026-12-05 21:58 PST STATE tools sync recovered after 3 min (rt/current 9270597a017e)
 - 2026-12-05 22:01 PST STATE [OT-TOOLS-SYNC] replay ok after 1 failures: main 9f2a00cc7a93 passes (earlier failing: 9f2a00cc7a93)
+- 2026-12-05 22:05 PST HOST-REPORT 2026-12-05 22:05 | tolera L131.60/112 units0 free172G | loved- L206.96/96 units47 free162G | outgoi L195.73/96 units39 free154G | renewe L221.73/96 units35 free223G | civil- L208.31/96 units26 free364G | mighty L64.46/96 units20 free230G | HOST-CAPS 2 flagged: intel1:unread epyc2:unread | TOOL-COPY ok
