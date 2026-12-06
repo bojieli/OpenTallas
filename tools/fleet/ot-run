@@ -2058,8 +2058,12 @@ def choose_selftest():
         globals()["die_running"] = lambda h: 3
         two = {"ot-epyc5": disk(4000), "ot-epyc8": disk(523)}
         okc = sorted(drop_low_disk(two, True, 60)) == ["ot-epyc5", "ot-epyc8"]          # 523 - 3 x 60 = 343 >= 60
+        # FLEET-UTIL 12-06 (2dd530ee1c0, OWNER: disk never blocks work): reservations are worst case, a host admits while
+        # reservations + this job <= DISK_OVERCOMMIT (1.5) x real free.  8 x 60 + 60 = 540 <= 784: admitted; 13 x 60 + 60 = 840 > 784: not
         globals()["die_running"] = lambda h: 8
-        okc = okc and sorted(drop_low_disk(two, True, 60)) == ["ot-epyc5"]              # 523 - 480 < 60; 4000 not counted
+        okc = okc and sorted(drop_low_disk(two, True, 60)) == ["ot-epyc5", "ot-epyc8"]
+        globals()["die_running"] = lambda h: 13
+        okc = okc and sorted(drop_low_disk(two, True, 60)) == ["ot-epyc5"]              # 840 > 1.5 x 523; 4000 >= 2000: not counted
         okc = okc and sorted(drop_low_disk(two, False, 60)) == ["ot-epyc5", "ot-epyc8"]  # tile work: place() checks --disk
         globals()["die_running"] = lambda h: None
         okc = okc and sorted(drop_low_disk({"ot-epyc8": disk(523)}, True, 60)) == ["ot-epyc8"]   # unknown count: disk alone
@@ -2231,6 +2235,10 @@ def sender(pid):
 
 # FLOW-RESUME 12-06: a remote command that ends on SIGTERM / SIGKILL (143 / 137) sends the host's newest kill-ledger lines back; the client prints the
 # one of ITS unit (who, why, when), so the DIED post and the classifier see the stopper instead of "cancelled or unit stopped"
+# FLOW-RESUME 12-06 (1,612 DIED posts with no evidence: the command wrote its output to its own log in the work dir, the client saw nothing): on a
+# non-zero exit the remote shell sends the last lines of the newest *.log the job wrote under its work dir (depth 3, modified since the job started)
+EVIDENCE_TAIL_SH = ('if [ $rc != 0 ]; then _ef=$(find . -maxdepth 3 -name "*.log" -mmin -$((SECONDS/60+2)) -printf "%T@ %p\\n" 2>/dev/null | sort -n | tail -1 | cut -d" " -f2-); '
+                    'if [ -n "$_ef" ]; then tail -n 6 "$_ef" 2>/dev/null | cut -c1-300 | sed "s|^|OT-RUN-EVIDENCE $_ef: |" >&2; fi; fi;')
 KILL_LEDGER_TAIL_SH = ('if [ $rc = 143 ] || [ $rc = 137 ]; then sleep 1; tail -n 12 ~/.local/state/ot-kill-ledger.jsonl 2>/dev/null | sed "s/^/OT-KILL-LEDGER /" >&2; fi;')
 
 
@@ -3220,7 +3228,7 @@ def run(host, mem, cmd, d=None, max_wait=None, env="", quiet=False, quiet_notrun
     workdir_guard = (f"test -d {shlex.quote(d)} || {{ echo OT_RUN_NOCD {tag} >&2; exit 96; }}; " if d else "")
     remote = scratch_env(host) + workdir_guard + scratch_place_sh(d, cmd, tag=tag, host=host) \
         + (f"cd {shlex.quote(d)} || {{ echo OT_RUN_NOCD {tag} >&2; exit 96; }}; " if d else "") \
-        + ((EVENT and EVM.rt_pin_sh(tag, EVENT[0])) or rt_pin_sh(tag)) + inner + f'; rc=$?; {KILL_LEDGER_TAIL_SH} echo "OT_RUN_EXIT {tag} $rc" >&2; exit $rc'
+        + ((EVENT and EVM.rt_pin_sh(tag, EVENT[0])) or rt_pin_sh(tag)) + inner + f'; rc=$?; {KILL_LEDGER_TAIL_SH} {EVIDENCE_TAIL_SH} echo "OT_RUN_EXIT {tag} $rc" >&2; exit $rc'
     p = subprocess.Popen(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", "-o", "ServerAliveInterval=30", "-o", "ServerAliveCountMax=6", host, remote], stderr=subprocess.PIPE)
     state = dict(started=False, rc=None, nocd=False, unit="?", refused=None, connfail=False)
     LAST_RUN["connfail"] = False
@@ -3274,6 +3282,15 @@ def run(host, mem, cmd, d=None, max_wait=None, env="", quiet=False, quiet_notrun
                 say(f"ot-run: OT-KILL unit {state['unit']} stopped by {_k.get('who')} ({_k.get('tool')}, class {_k.get('cls')}): {_k.get('why')} "
                     f"at {_k.get('t')}; caller {str(_k.get('caller'))[:160]}")
                 state["killed_by"] = _k
+                if _OTS:
+                    _OTS.update(getattr(_OTS, "CURRENT", None), killed_by=f"{_k.get('who')} ({_k.get('tool')}, class {_k.get('cls')}): {_k.get('why')}")
+            continue
+        if ln.startswith("OT-RUN-EVIDENCE "):              # the job's own newest log, last lines (non-zero exit only)
+            state.setdefault("evidence", []).append(ln[len("OT-RUN-EVIDENCE "):].rstrip()[:320])
+            if _OTS:
+                _OTS.update(getattr(_OTS, "CURRENT", None), evidence="\n".join(state["evidence"][-6:]))
+            if not quiet:
+                sys.stderr.write(ln)
             continue
         if tag in ln and "OT_RUN_EXIT" in ln:
             try:

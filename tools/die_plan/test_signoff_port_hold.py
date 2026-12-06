@@ -35,22 +35,24 @@ def test_all_port_start_violators_need_parent(tmp_path):
     (tmp_path / "budget.json").write_text(json.dumps(dict(die="hbm", type="ot_hgi_gq_aq_tile",
                                                           io_hold=dict(plan_sha256="p1"))))
     r = signoff.evaluate(rec_with("port 1 other 0 reg 0 trunc 0 err 0", ports="a", kit=tmp_path, ff_hold=-4.0))
-    assert r["local_verdict"] == "SIGNED" and r["verdict"] == "LOCAL_PASS_NEEDS_PARENT", r["reasons"]
+    # PARENT-HOLD-BUF (OWNER 12-06, io_hold_qualification ea1fc32862e): port-start hold is the parent's mechanical job (parent_hold_buf.py); the
+    # obligation stays on record (CONTRACT, release_qualified False) and never withholds SIGNED
+    assert r["local_verdict"] == "SIGNED" and r["verdict"] == "SIGNED" and r["release_qualified"] is False, r["reasons"]
     h = r["checks"]["hold_ff"]
     assert h["verdict"] == "PASS" and h["local_raw_verdict"] == "FAIL" and h["port_only_needs_parent"]
     assert h["wns_ps"] == -4.0 and h["port_start_ports"] == ["a"]
     pol = r["io_hold"]
     assert pol["input_ports"] == ["a"] and pol["die"] == "hbm" and pol["receiver_type"] == "ot_hgi_gq_aq_tile"
     assert pol["plan_sha256"] == "p1" and pol["mode"] == "sender_min" and pol["basis"] == "ff_hold_port_start_only"
-    assert r["checks"]["io_hold_parent"]["required"] and r["checks"]["io_hold_parent"]["verdict"] == "NOT RUN"
-    assert r["parent_qualification"]["status"] == "NEEDS_PARENT"
-    assert all(x.startswith("io_hold_parent") for x in r["reasons"])
-    # the auto re-sign counts it (needs_parent_only + every required gate PASS)
-    assert resign.needs_parent_only(r)
+    assert not r["checks"]["io_hold_parent"]["required"] and r["checks"]["io_hold_parent"]["verdict"] == "NOT RUN"
+    assert r["parent_qualification"]["status"] == "CONTRACT" and r["parent_qualification"]["blocks_closure"] is False
+    assert not r["reasons"]
+    # SIGNED outright: no re-sign needed, every required gate PASS
+    assert not resign.needs_parent_only(r)
     assert all(v == "PASS" for v in resign.signoff_gates(r).values())
     # re-evaluating the stored record is stable
     again = signoff.evaluate(json.loads(json.dumps(r)))
-    assert again["verdict"] == "LOCAL_PASS_NEEDS_PARENT" and again["io_hold"]["input_ports"] == ["a"]
+    assert again["verdict"] == "SIGNED" and again["io_hold"]["input_ports"] == ["a"]
 
 
 def test_one_register_start_violator_stays_fail():
@@ -102,16 +104,17 @@ def rec_with_oports(census, ports="", oports="ft0_o", **kw):
 def test_output_port_only_hold_needs_parent():
     # S81-TYPES-5 11-07 slice_station t47: one violator, register -> output port ft0_o against out_min
     r = signoff.evaluate(rec_with_oports("port 0 other 0 reg 0 trunc 0 err 0 oport 1", ff_hold=-4.09))
-    assert r["verdict"] == "LOCAL_PASS_NEEDS_PARENT", r["reasons"]
+    assert r["verdict"] == "SIGNED" and r["parent_qualification"]["status"] == "CONTRACT", r["reasons"]     # PARENT-HOLD-BUF 12-06
     h = r["checks"]["hold_ff"]
     assert h["port_only_needs_parent"] and h["output_port_hold_ports"] == ["ft0_o"] and h["port_start_ports"] == []
     assert r["io_hold"]["output_port_hold_ports"] == ["ft0_o"]
-    assert resign.needs_parent_only(r)
+    assert not resign.needs_parent_only(r)
 
 
 def test_mixed_input_output_port_hold_needs_parent():
     r = signoff.evaluate(rec_with_oports("port 1 other 0 reg 0 trunc 0 err 0 oport 1", ports="ft6_i", ff_hold=-4.0))
-    assert r["verdict"] == "LOCAL_PASS_NEEDS_PARENT" and r["io_hold"]["input_ports"] == ["ft6_i"]
+    assert r["verdict"] == "SIGNED" and r["io_hold"]["input_ports"] == ["ft6_i"]           # PARENT-HOLD-BUF 12-06: the contract is on record
+    assert r["parent_qualification"]["status"] == "CONTRACT"
 
 
 def test_output_port_with_register_violator_stays_fail():

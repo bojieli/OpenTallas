@@ -154,7 +154,7 @@ def test_wing_at_the_minimum_tree_path_is_a_port_miss_with_the_window(tmp_path):
     assert ref["tree_min_ps"] == 296.7 and ref["tree_max_ps"] == 358.6 and not ref["hold"]["empty"]
     assert "309.5 to 383.2 ps after the macro clock pin" in h["hard_reference_note"]
     assert r["io_hold"]["input_ports"] == ["d_i"] and r["checks"]["io_hold_parent"]["verdict"] == "NOT RUN"
-    assert r["parent_qualification"]["status"] == "NEEDS_PARENT"
+    assert r["parent_qualification"]["status"] == "CONTRACT"       # PARENT-HOLD-BUF (OWNER 12-06): the parent's mechanical job, never withholds SIGNED
     assert r["checks"]["setup_tt"]["hard_macro_reference"]["setup"]["window_after_pin_ps"][1] == pytest.approx(296.7 + 301.63)
 
 

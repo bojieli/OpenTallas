@@ -1274,7 +1274,11 @@ def flow_resume_pass(rows, now=None, launch=None, state_dir=None):
     now = now or time.time()
     sd = state_dir or STATE_DIR
     here = os.path.dirname(os.path.abspath(__file__))
-    for p_ in (here, os.path.join(os.path.dirname(here), "fleet")):
+    rt_ = os.environ.get("NOPROG_RT") or "/srv/opentallas-scratch2/claude/rt/current/tools"
+    cands = [here, os.path.join(os.path.dirname(here), "fleet")]
+    if not os.path.isfile(os.path.join(here, "flow_resume.py")):     # the deployed pair (~/.local/lib/noprog) has no siblings: use the runtime snapshot
+        cands = [os.path.join(rt_, "autopilot"), os.path.join(rt_, "fleet")] + cands
+    for p_ in reversed(cands):
         if p_ not in sys.path:
             sys.path.insert(0, p_)
     import flow_resume as FR

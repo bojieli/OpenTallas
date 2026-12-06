@@ -135,7 +135,15 @@ def test_merged_gds_gate_required_only_for_exact_views(tmp_path):
     (kit / "macros").mkdir(parents=True)
     assert MG.gate_check(kit) is None                                # no views at all
     (kit / "macros" / "core.lef").write_text(blanket())
-    assert not MG.needs_gate(kit / "macros" / "core.lef") and MG.gate_check(kit) is None
+    # KIT-BIND 12-06 (merged_gds_drc.kit_plan): a hard LOGIC core takes the gate with a blanket view too; without a core GDS for these LEF
+    # bytes the answer is NOT RUN (never judged as an empty cell).  Generated memories stay outside the gate.
+    assert not MG.needs_gate(kit / "macros" / "core.lef")
+    g0 = MG.gate_check(kit)
+    assert g0["verdict"] == "NOT RUN" and g0["no_core_gds"] == ["core.lef"]
+    mem = tmp_path / "memkit"
+    (mem / "macros").mkdir(parents=True)
+    (mem / "macros" / "ot_sram_1r1w2c_64x546_m1.lef").write_text(blanket().replace("MACRO core", "MACRO ot_sram_1r1w2c_64x546_m1").replace("END core", "END ot_sram_1r1w2c_64x546_m1"))
+    assert MG.gate_check(mem) is None                                # a generated memory: no merged-DRC gate
     assert AE.form(b, d, kit / "macros" / "core.lef") == 0          # the exact form: the parent may route over the core
     assert MG.needs_gate(kit / "macros" / "core.lef")
     g = MG.gate_check(kit)
@@ -153,7 +161,10 @@ def test_merged_gds_gate_required_only_for_exact_views(tmp_path):
     verdict.write_text(json.dumps({"verdict": "PASS", "mode": MG.FLAT_MODE, "new_hardcore": 0, "parent_def_sha256": hashlib.sha256(b"DEF").hexdigest(),
                                    "deck_sha256": MG.PINNED_BEOL_DECK_SHA256, "deck": "beol", "halo_um": 1.0, "allow_empty": "core",
                                    "tool_sha256": MG.tool_sha256(), "core_sha256": {}}))
-    assert MG.gate_check(kit)["verdict"] == "PASS"
+    # CORRIDOR-GATE 12-05: this kit has no core GDS for the gated view, so even a fully bound PASS is NOT RUN (the core would have been
+    # judged as an empty cell).  The bound PASS with a core layout is covered by test_merged_report_only / test_corridor_gate_merged.
+    g = MG.gate_check(kit)
+    assert g["verdict"] == "NOT RUN" and g["no_core_gds"] == ["core.lef"]
     verdict.write_text(json.dumps({"verdict": "ERROR"}))
     assert MG.gate_check(kit)["verdict"] == "NOT RUN"
     kp = MG.kit_plan(kit)

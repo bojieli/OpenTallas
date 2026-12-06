@@ -223,10 +223,28 @@ def classify_log(rc, cmd="", log=None, secs=0, refusal=None):
     return cls, cause
 
 
-def label(rc, cmd="", log=None, secs=0, refusal=None):
-    """' | class=X cause=...' suffix for a DIED post; never raises"""
+NO_EVIDENCE_CLASSES = ("NO-LOG", "NO-PATTERN", "UNCLASSIFIED")
+
+
+def label(rc, cmd="", log=None, secs=0, refusal=None, evidence=None, killed_by=None):
+    """' | class=X cause=...' suffix for a DIED post; never raises.
+    FLOW-RESUME 12-06 (M: 1,612 of 5,957 DIED posts carried no evidence: no log, or a log with only the launcher's lines): `evidence` = the last
+    lines of the newest log the job wrote in its own work dir (sent back by the ot-run remote shell on a non-zero exit), `killed_by` = the kill
+    ledger line of the unit.  A death the client's own log cannot classify is classified from the evidence; both are appended to the post."""
     try:
         cls, cause = classify_log(rc, cmd, log, secs, refusal)
-        return " | class=%s cause=%s" % (cls, cause)
+        ev = " ".join(str(evidence or "").split())[:400]
+        if ev and (cls in NO_EVIDENCE_CLASSES or cls.startswith("NO-LOG")):
+            c2, cause2 = classify(rc, cmd, str(evidence), secs)
+            if not (c2 in NO_EVIDENCE_CLASSES or c2.startswith("NO-LOG")):
+                cls, cause = c2, cause2
+            else:
+                cause = "%s; job log tail: %s" % (cause, ev[:240])
+        out = " | class=%s cause=%s" % (cls, cause)
+        if killed_by:
+            out += " | killer=%s" % " ".join(str(killed_by).split())[:300]
+        if ev and ev[:60] not in out:
+            out += " | evidence=%s" % ev[:300]
+        return out
     except Exception as e:      # a classifier bug must not lose the DIED post
         return " | class=NO-PATTERN cause=classifier error %s" % type(e).__name__

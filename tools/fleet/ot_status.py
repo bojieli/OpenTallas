@@ -152,7 +152,11 @@ def post_text(rec):
     if died:
         try:
             import ot_deathclass      # FLOW-DEATHCLASS-R1: class + one-line cause on every DIED post
-            tail = ot_deathclass.label(rec.get("rc"), rec.get("cmd", ""), rec.get("log"), secs, refusal=rec.get("refusal"))
+            try:
+                tail = ot_deathclass.label(rec.get("rc"), rec.get("cmd", ""), rec.get("log"), secs, refusal=rec.get("refusal"),
+                                           evidence=rec.get("evidence"), killed_by=rec.get("killed_by"))
+            except TypeError:           # an older ot_deathclass beside this file
+                tail = ot_deathclass.label(rec.get("rc"), rec.get("cmd", ""), rec.get("log"), secs, refusal=rec.get("refusal"))
             # P-DEATH-UNCLASSIFIED (COORD 2.13): a gate's own NOT-READY verdict and an expected-fail arm are states, not deaths
             _cls = tail.split("class=", 1)[-1].split(" ", 1)[0]
             if _cls == "STATE-NOT-DEATH":

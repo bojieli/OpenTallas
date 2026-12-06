@@ -39,6 +39,13 @@ def test_approved_stage_deploy_refreshes_only_an_existing_action_watchdog(tmp_pa
     assert not action.exists()
     action.write_text("# stale\n")
     action.chmod(0o755)
+    # FLEET-HEALTH 12-05 (58ed9846f1a): an action copy NEWER than the runtime promotion is a hand install and is kept ...
+    monkeypatch.setattr(NS, "promotion_time", lambda: 0)
+    assert NS.push_and_scan("epyc7") == ("epyc7", [])
+    assert action.read_text() == "# stale\n"
+    # ... one older than the promotion is refreshed with the approved runtime bytes
+    import time
+    monkeypatch.setattr(NS, "promotion_time", lambda: int(time.time()) + 3600)
     assert NS.push_and_scan("epyc7") == ("epyc7", [])
     assert action.read_text() == "# approved\n"
     old_inode = action.stat().st_ino
