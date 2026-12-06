@@ -92,6 +92,11 @@ foreach port [$b getBTerms] {
 }
 set count 0
 set extra {}
+set branch_load {}
+set branch_net {}
+set branch_count 0
+set clockbuf [[ord::get_db] findMaster BUFx16f_ASAP7_75t_R]
+puts "INGRESS cuts=[dict size $cuts] terminals=[dict size $originals] existing_leaves=[llength $leaves]"
 foreach key [dict keys $cuts] {
     lassign $key oldnet
     set group [dict get $cuts $key]
@@ -102,12 +107,27 @@ foreach key [dict keys $cuts] {
         lassign $row leaf lx ly initial
         set added 0
         if {[dict exists $extra $leaf]} {set added [dict get $extra $leaf]}
-        if {$added>=10 || $initial+$added>=32} continue
-        set score [expr {abs($lx-$fx)+abs($ly-$fy)+3000*$added+500*$initial}]
+        
+        set score [expr {abs($lx-$fx)+abs($ly-$fy)+5000*$added+500*$initial}]
         if {$score<$best} {set best $score; set clock $leaf}
     }
     if {$clock eq ""} {error "clock leaf capacity exhausted"}
-    dict incr extra $clock
+    set tile [list $clock [expr {$fx/60000}] [expr {$fy/60000}]]
+    if {![dict exists $branch_load $tile] || [dict get $branch_load $tile]>=12} {
+        incr branch_count
+        set branch [odb::dbInst_create $b $clockbuf ingress_clock_$branch_count]
+        $branch setPlacementStatus PLACED
+        $branch setLocation $fx $fy
+        set wire [odb::dbNet_create $b ingress_clock_net_$branch_count]
+        $wire setSigType CLOCK
+        [$branch findITerm A] connect $clock
+        [$branch findITerm Y] connect $wire
+        dict set branch_net $tile $wire
+        dict set branch_load $tile 0
+        dict incr extra $clock
+    }
+    set clock [dict get $branch_net $tile]
+    dict incr branch_load $tile
     incr count
     set ff [odb::dbInst_create $b $dff ingress_ff_$count]
     set buf [odb::dbInst_create $b $inv ingress_pol_$count]
@@ -125,7 +145,7 @@ foreach key [dict keys $cuts] {
         $p connect $q
     }
 }
-puts "INGRESS inputs=$inputs register_groups=$count cut_pins=[dict size $originals] clock_leaves=[dict size $extra]"
+puts "INGRESS inputs=$inputs register_groups=$count cut_pins=[dict size $originals] original_drivers=[dict size $extra] new_leaves=$branch_count"
 detailed_placement -max_displacement {200 60}
 check_placement
 source /work/pg_connect.tcl
