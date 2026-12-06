@@ -1,1 +1,2 @@
 - 2026-12-05 18:36 PST DONE [CODEX2-QCNODE] ot-run oth-ubuntu-838552-1796523416 on ubuntu: rc=0 after 1164 s, ended 18:36:03, log none, cmd: --hosts epyc13 --mem 28 --threads 6 --dir /srv/opentallas-scratch2/claude/CODEX2-QCNODE/core-qual -- bash timing.sh baseline
+- 2026-12-05 19:12 PST DONE [CODEX2-QCNODE] ot-run oth-ubuntu-767073-1796523200 on ubuntu: rc=0 after 3576 s, ended 19:12:42, log none, cmd: --hosts epyc13 --mem 36 --threads 8 --dir /srv/opentallas-scratch2/claude/CODEX2-QCNODE/core-qual -- bash measure.sh
