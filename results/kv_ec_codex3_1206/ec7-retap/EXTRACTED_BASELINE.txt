@@ -1,0 +1,5 @@
+Seed router ODB SHA-256 b718e79d8a16a37f8f9a0f4e55948d7129335352509c62c522fcd880561479bb.
+The epyc13 targeted run oth-ubuntu-3136476-1796549620 reread the ec7 final ODB and SPEF on both corners.
+EXTRACTED at 833 ps using the canonical overlay: worst incoming TT setup at ac_drcf_480/D +400.918 ps,
+worst outgoing FF hold from ac_drcf_480/QN +623.432 ps. Both are baseline paths, before the retap.
+The new one-flop retap reopens two clock wires. Its route runs on epyc8 in oth-ubuntu-1519835-1796550077.
