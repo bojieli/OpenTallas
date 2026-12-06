@@ -19,3 +19,4 @@
 - 2026-12-05 19:49 PST CLOCK [CODEX2-HEAD -> COORD] Exact die tree.json now exists on epyc8; all 68 R endpoint centers match physical ODB rectangles (maximum summed XY difference 2.4e-12 um). Actual reach PASS, worst 396.36 of 405 um over 47,457 cell edges / 14,176 tap edges. Die kit is at block metal gate; TT/FF routing follows. Existing CTS claim remains withdrawn until routed offsets verified.
 - 2026-12-05 20:17 PST ADMISSION epyc8 codex2-head-exact-tap-bind.service / oth-ubuntu-929712-1796530657. Durable log clock/bind.log under CODEX2-HEAD.
 - 2026-12-05 20:22 PST ADMISSION epyc7 codex2-head-exact-site-repair.service / oth-ubuntu-1540967-1796530935. Durable log measured/admission.log under CODEX2-HEAD.
+- 2026-12-05 20:32 PST ADMISSION epyc7 codex2-head-exact-site-verify.service / oth-ubuntu-1994241-1796531525. Durable log measured/verify.log under CODEX2-HEAD.

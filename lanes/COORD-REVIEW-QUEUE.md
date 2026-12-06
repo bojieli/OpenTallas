@@ -74430,3 +74430,5 @@ epyc8 mus_eco exited most_recent_odb=5_1_grt.odb | ot-run: RAN on epyc8 (unit ot
   ALL-LAYER SHORT SCAN (odb_short_scan, database mode): parent 51,665,522 shapes 0 net/net shorts (4094 net-vs-own-macro-pin OBS overlaps = the 4094 stitched pins, judged by merged DRC); cores l0 73345c3587, l1 bcadfa7b9d, l2 913431e201, l3 ba4c386c8b: 0 shorts each (19.3 M shapes each).
   FLAT timing of this generation is CODEX-AO (TT +8.77 / FF +4.05, 190111 registers, stitched), not repeated by me.
   STILL RUNNING: my fresh drt::check_drc on the parent 6_final.odb (CODEX-AF / CODEX-AO measured 521 markers on the same ODB sha next to router 0) and merged_drc_record.py with the four real cores.
+- 2026-12-05 20:32 PST epyc13 /srv/opentallas-scratch2/claude/CODEX2-KVPC/checks/guided.receipt: OT_TT_SETUP_REPAIR measure TT setup wns -275.01 tns -2955.81 with global-route RC
+- 2026-12-05 20:32 PST DRT-END-EARLY epyc13 2693619 oth-ubuntu-2692787-1796511656: 7 violations, route ends after the running iteration; launch failed: [Errno 2] No such file or directory: '/home/ubuntu/.local/bin/eco_handoff_waiter.sh'
