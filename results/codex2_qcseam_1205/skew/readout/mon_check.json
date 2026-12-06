@@ -1,0 +1,28 @@
+{
+  "TT": {
+    "groups": 7,
+    "bits": 980,
+    "actual_checked_rows": 1960,
+    "max_abs_delta_ps": 0,
+    "per_bit_leaf_equal": true,
+    "existing_native_tsv_equal": false,
+    "all_native_endpoint_and_delay_rows_equal": true,
+    "endpoint_differences": [],
+    "fast_ms": 2540,
+    "native_ms": 26580,
+    "bit_dump_sha256": "f2a6c862bdc43494d2d1443f3faea04fe189a765ebbc076b50681c2d71c1a178"
+  },
+  "FF": {
+    "groups": 7,
+    "bits": 980,
+    "actual_checked_rows": 1960,
+    "max_abs_delta_ps": 0,
+    "per_bit_leaf_equal": true,
+    "existing_native_tsv_equal": false,
+    "all_native_endpoint_and_delay_rows_equal": true,
+    "endpoint_differences": [],
+    "fast_ms": 3710,
+    "native_ms": 36851,
+    "bit_dump_sha256": "2be3d68942dc577066038bc8743f80934713da56da9698a61523b3f273847fac"
+  }
+}

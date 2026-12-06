@@ -1,0 +1,258 @@
+{
+  "FF": [
+    {
+      "group": "native59->coll_f4/cland_dn_fault_0",
+      "mm": "max",
+      "delta_ps": 0.0,
+      "paths_equal": true,
+      "endpoints_equal": true,
+      "reference": "1175.519",
+      "reduced": "1175.519"
+    },
+    {
+      "group": "native59->coll_f4/cland_dn_fault_0",
+      "mm": "min",
+      "delta_ps": 0.0,
+      "paths_equal": true,
+      "endpoints_equal": true,
+      "reference": "-469.622",
+      "reduced": "-469.622"
+    },
+    {
+      "group": "native59->coll_f4/cland_dn_ready_0",
+      "mm": "max",
+      "delta_ps": 0.0,
+      "paths_equal": true,
+      "endpoints_equal": true,
+      "reference": "1179.961",
+      "reduced": "1179.961"
+    },
+    {
+      "group": "native59->coll_f4/cland_dn_ready_0",
+      "mm": "min",
+      "delta_ps": 0.0,
+      "paths_equal": true,
+      "endpoints_equal": true,
+      "reference": "-431.815",
+      "reduced": "-431.815"
+    },
+    {
+      "group": "sl_W3_st_b->sl_W2_st_a/cland_dn_fault_0",
+      "mm": "max",
+      "delta_ps": 0.0,
+      "paths_equal": true,
+      "endpoints_equal": true,
+      "reference": "611.844",
+      "reduced": "611.844"
+    },
+    {
+      "group": "sl_W3_st_b->sl_W2_st_a/cland_dn_fault_0",
+      "mm": "min",
+      "delta_ps": 0.0,
+      "paths_equal": true,
+      "endpoints_equal": true,
+      "reference": "132.764",
+      "reduced": "132.764"
+    },
+    {
+      "group": "sl_W3_st_b->sl_W2_st_a/cland_dn_ready_0",
+      "mm": "max",
+      "delta_ps": 0.0,
+      "paths_equal": true,
+      "endpoints_equal": true,
+      "reference": "619.080",
+      "reduced": "619.080"
+    },
+    {
+      "group": "sl_W3_st_b->sl_W2_st_a/cland_dn_ready_0",
+      "mm": "min",
+      "delta_ps": 0.0,
+      "paths_equal": true,
+      "endpoints_equal": true,
+      "reference": "122.903",
+      "reduced": "122.903"
+    },
+    {
+      "group": "coll_f4->sl_W5_fw/cland_fstart_in_hr_wi",
+      "mm": "max",
+      "delta_ps": 0.0,
+      "paths_equal": true,
+      "endpoints_equal": true,
+      "reference": "2031.097",
+      "reduced": "2031.097"
+    },
+    {
+      "group": "coll_f4->sl_W5_fw/cland_fstart_in_hr_wi",
+      "mm": "min",
+      "delta_ps": 0.0,
+      "paths_equal": true,
+      "endpoints_equal": true,
+      "reference": "-1323.313",
+      "reduced": "-1323.313"
+    },
+    {
+      "group": "coll_f4->sl_W5_fw/dr_wi",
+      "mm": "max",
+      "delta_ps": 0.0,
+      "paths_equal": true,
+      "endpoints_equal": true,
+      "reference": "1906.185",
+      "reduced": "1906.185"
+    },
+    {
+      "group": "coll_f4->sl_W5_fw/dr_wi",
+      "mm": "min",
+      "delta_ps": 0.0,
+      "paths_equal": true,
+      "endpoints_equal": true,
+      "reference": "-1304.797",
+      "reduced": "-1304.797"
+    },
+    {
+      "group": "coll_f4->sl_W5_fw/hr_wi",
+      "mm": "max",
+      "delta_ps": 0.0,
+      "paths_equal": true,
+      "endpoints_equal": true,
+      "reference": "1910.669",
+      "reduced": "1910.669"
+    },
+    {
+      "group": "coll_f4->sl_W5_fw/hr_wi",
+      "mm": "min",
+      "delta_ps": 0.0,
+      "paths_equal": true,
+      "endpoints_equal": true,
+      "reference": "-1312.923",
+      "reduced": "-1312.923"
+    }
+  ],
+  "TT": [
+    {
+      "group": "native59->coll_f4/cland_dn_fault_0",
+      "mm": "max",
+      "delta_ps": 0.0,
+      "paths_equal": true,
+      "endpoints_equal": true,
+      "reference": "1125.849",
+      "reduced": "1125.849"
+    },
+    {
+      "group": "native59->coll_f4/cland_dn_fault_0",
+      "mm": "min",
+      "delta_ps": 0.0,
+      "paths_equal": true,
+      "endpoints_equal": true,
+      "reference": "-473.923",
+      "reduced": "-473.923"
+    },
+    {
+      "group": "native59->coll_f4/cland_dn_ready_0",
+      "mm": "max",
+      "delta_ps": 0.0,
+      "paths_equal": true,
+      "endpoints_equal": true,
+      "reference": "1136.485",
+      "reduced": "1136.485"
+    },
+    {
+      "group": "native59->coll_f4/cland_dn_ready_0",
+      "mm": "min",
+      "delta_ps": 0.0,
+      "paths_equal": true,
+      "endpoints_equal": true,
+      "reference": "-417.842",
+      "reduced": "-417.842"
+    },
+    {
+      "group": "sl_W3_st_b->sl_W2_st_a/cland_dn_fault_0",
+      "mm": "max",
+      "delta_ps": 0.0,
+      "paths_equal": true,
+      "endpoints_equal": true,
+      "reference": "501.866",
+      "reduced": "501.866"
+    },
+    {
+      "group": "sl_W3_st_b->sl_W2_st_a/cland_dn_fault_0",
+      "mm": "min",
+      "delta_ps": 0.0,
+      "paths_equal": true,
+      "endpoints_equal": true,
+      "reference": "204.445",
+      "reduced": "204.445"
+    },
+    {
+      "group": "sl_W3_st_b->sl_W2_st_a/cland_dn_ready_0",
+      "mm": "max",
+      "delta_ps": 0.0,
+      "paths_equal": true,
+      "endpoints_equal": true,
+      "reference": "512.429",
+      "reduced": "512.429"
+    },
+    {
+      "group": "sl_W3_st_b->sl_W2_st_a/cland_dn_ready_0",
+      "mm": "min",
+      "delta_ps": 0.0,
+      "paths_equal": true,
+      "endpoints_equal": true,
+      "reference": "189.528",
+      "reduced": "189.528"
+    },
+    {
+      "group": "coll_f4->sl_W5_fw/cland_fstart_in_hr_wi",
+      "mm": "max",
+      "delta_ps": 0.0,
+      "paths_equal": true,
+      "endpoints_equal": true,
+      "reference": "2111.873",
+      "reduced": "2111.873"
+    },
+    {
+      "group": "coll_f4->sl_W5_fw/cland_fstart_in_hr_wi",
+      "mm": "min",
+      "delta_ps": 0.0,
+      "paths_equal": true,
+      "endpoints_equal": true,
+      "reference": "-1447.765",
+      "reduced": "-1447.765"
+    },
+    {
+      "group": "coll_f4->sl_W5_fw/dr_wi",
+      "mm": "max",
+      "delta_ps": 0.0,
+      "paths_equal": true,
+      "endpoints_equal": true,
+      "reference": "1980.358",
+      "reduced": "1980.358"
+    },
+    {
+      "group": "coll_f4->sl_W5_fw/dr_wi",
+      "mm": "min",
+      "delta_ps": 0.0,
+      "paths_equal": true,
+      "endpoints_equal": true,
+      "reference": "-1461.362",
+      "reduced": "-1461.362"
+    },
+    {
+      "group": "coll_f4->sl_W5_fw/hr_wi",
+      "mm": "max",
+      "delta_ps": 0.0,
+      "paths_equal": true,
+      "endpoints_equal": true,
+      "reference": "1942.846",
+      "reduced": "1942.846"
+    },
+    {
+      "group": "coll_f4->sl_W5_fw/hr_wi",
+      "mm": "min",
+      "delta_ps": 0.0,
+      "paths_equal": true,
+      "endpoints_equal": true,
+      "reference": "-1443.761",
+      "reduced": "-1443.761"
+    }
+  ]
+}
