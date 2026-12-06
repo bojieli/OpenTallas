@@ -1,0 +1,6 @@
+ot-run: epyc9          admits     0 GB (avail 197, reserve 0, fresh 0, peak 59.4, headroom 0, waiters 4/152 GB, oldest 0.0 h) load 170/96 running 43 disk 236 GB 
+ot-run: -> epyc9 (will queue: admits 0 GB < 4 GB)
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/87852ad73f28 (current; TOOLSTALE reference for the whole run)
+ot-heavy: admitted on renewed-glider as oth-ubuntu-1311940-1796565891 after 2 s
+DEF_LINES 14737938 MATCHED_TRIMS 3 UNEXPECTED 0
+ot-run: RAN on epyc9 (unit oth-ubuntu-1311940-1796565891): exit 0
