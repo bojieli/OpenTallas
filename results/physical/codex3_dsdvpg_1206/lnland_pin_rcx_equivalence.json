@@ -1,0 +1,11 @@
+{
+  "verdict": "PASS",
+  "changed_def_pin_rectangles": 1,
+  "modified_pin": "ck_k",
+  "normalized_spef_sha256": [
+    "1aea21e71aac30dbccf710a379ee278a436e8bc6dd6539c044ddd9b092a1627a",
+    "1aea21e71aac30dbccf710a379ee278a436e8bc6dd6539c044ddd9b092a1627a"
+  ],
+  "non_date_spef_line_differences": 0,
+  "examples": []
+}

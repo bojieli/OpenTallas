@@ -1,0 +1,18 @@
+{
+  "port": "ck_k",
+  "layer": "M5",
+  "old_rect_dbu": [
+    56148,
+    0,
+    56196,
+    480
+  ],
+  "new_rect_dbu": [
+    56160,
+    0,
+    56184,
+    480
+  ],
+  "source_wire_operands": 55,
+  "source_wire_identical": true
+}

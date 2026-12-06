@@ -23,3 +23,9 @@ SVC2's lepw_mu_C balancer repair measured **ESTIMATE** TT -97.57 ps at legal pla
 DSDV-PG independently measured floorplan macro PG reach on lepw_mu_C t1, c1x_C t9 and c1x_C t3. The first two each passed with 47/47 macros and 4,893/4,893 supply pin shapes. That result establishes the jog procedure for these three layouts. The other 13 C types need their own kit measurements. Whole-database supply binding needs its own census even after macro reach passes. The native NH route had 1,490 open standard-cell supply terminals alongside its 29/29 macro reach pass.
 
 DSDV-PG's lepw_mu_C control measured **ESTIMATE** TT -79.36 ps after CTS repair with placement RC. All 16 endpoints below -42 ps belonged to the half-cycle ring-router interface in that check. Its repair experiments should reach detail route and RCX before the region or margin change is lifted to another type.
+
+## NH clock landing evidence
+
+The zero-router-DRC NH native route used a 24 nm parent M5 clock wire and a matching narrowed LEF abstract for the landing macro. Each original child GDS still had a 48 nm `ck_k` boundary pin box, which created two M5.AUX.3 markers at each of the two placed landing interfaces. The standalone width extension removed the bends in local replay and introduced V4.M5.AUX.2 and M5.S.1 markers.
+
+The private child repair matches the existing 24 nm child route and the parent abstract by narrowing the one `ck_k` M5 pin rectangle. It preserved the whole routed child DEF outside that rectangle. Independent child RCX produced identical SPEF except for the date. The regenerated child GDS removed the four seam bends and two inherited child V4.M5.AUX.2 markers across the paired local clips, with zero added markers. Use the repaired child layout and its exact view together in the full merged check.
