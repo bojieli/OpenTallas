@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """rows_kv_pvelastic.py PLAN_IN PLAN_OUT REPORT --asbuilt REL [--types RE] [--depth N] [--edepth N] [--table T.json]
-                        [--rtl DIR] [--defines 0|1] [--tags fail|open]                       (PV-ELASTIC-PLAN 12-06)
+                        [--bounds B.json [--bind base|m4]] [--rtl DIR] [--defines 0|1] [--tags fail|open]   (PV-ELASTIC-PLAN 12-06)
 
 Plan row of the ELASTIC P.V receiver (rtl/qwen_sys/kv_pv_elastic_20261206, define OT_KV_PV_ELASTIC; design and benches:
 PV-ELASTIC STATUS1-2).  Per selected pv type (default every kv3_pv* type) and per hardened bank pair (hard_cores[] of
@@ -15,6 +15,9 @@ The plan file itself changes only by (2).  (1) edits as-built-side files of the 
 directory named tree or launch; anything else is refused): a copy of the plan_cells file (the as-built json is
 re-pointed to it) and, with --rtl, the front RTL.  Idempotent.  DEPTH / EDEPTH are per instance: --table
 {"<type>": {"<cell>": {"DEPTH": n, "EDEPTH": n}}} overrides --depth / --edepth (defaults 256 / 0 = DEPTH).
+--bounds = PV-ELASTIC's per-bank bound table {"base"|"m4": {"native_composite_<partition>_pvg<G>_p<P>.s<S>": {"spread": n}}}
+(--bind picks the key, default base): DEPTH = the smallest power of two >= spread + 2 (at least 8), the largest over the
+partitions of the type; a bank the table lacks or a spread over 254 is an error.  --table still overrides per cell.
 
 NOT EXPRESSED (no plan / bind form today; the report lists them under not_expressed, and without --tags open the script
 FAILS CLOSED, rc 1, writing nothing but the report):
@@ -74,6 +77,31 @@ def banks(plan, sel, errors):
             rows += [(int(m[1]), int(m[2]), s) for s in (0, 1)]
         if rows:
             out[tn] = rows
+    return out
+
+
+def bounds_table(plan, B, bounds, errors):
+    """{type: {cell: {DEPTH}}} from the per-bank bound table (one bind's dict)"""
+    parts = {}
+    for p in plan.get("partitions", []):
+        parts.setdefault(p["type"], []).append(p["name"])
+    out = {}
+    for tn, rows in B.items():
+        for g, p, s in rows:
+            # the as-built leaf keeps the name of the unsplit partition (pv_N_7 for the split piece pv_N_7e)
+            keys = [next((k for k in (f"native_composite_{n}_pvg{g}_p{p}.s{s}" for n in (pn, re.sub(r"(?<=\d)e$", "", pn))) if k in bounds),
+                         f"native_composite_{pn}_pvg{g}_p{p}.s{s}") for pn in parts.get(tn, [])]
+            sp = [bounds[k]["spread"] for k in keys if k in bounds]
+            if not keys or len(sp) != len(keys):
+                errors.append(f"{tn}: bound table lacks {[k for k in keys if k not in bounds] or 'a partition of the type'}")
+                continue
+            need, d = max(sp) + 2, 8
+            while d < need:
+                d *= 2
+            if d > 256:
+                errors.append(f"{tn}.el_g{g}_p{p}_s{s}: spread {max(sp)} needs DEPTH {d} > 256")
+                continue
+            out.setdefault(tn, {})[f"el_g{g}_p{p}_s{s}"] = dict(DEPTH=d)
     return out
 
 
@@ -190,7 +218,13 @@ def main(argv):
     if not rep["errors"]:
         src = tree / ab["plan_cells"]
         doc = json.loads(src.read_text())
-        table = json.loads(Path(opt("--table")).read_text()) if opt("--table") else None
+        table = {}
+        if opt("--bounds"):
+            table = bounds_table(plan, B, json.loads(Path(opt("--bounds")).read_text())[opt("--bind", "base")], rep["errors"])
+        if opt("--table"):
+            for tn, cs in json.loads(Path(opt("--table")).read_text()).items():
+                for c, par in cs.items():
+                    table.setdefault(tn, {}).setdefault(c, {}).update(par)
         rep["flops_static"] = apply_cells(doc, plan, B, int(opt("--depth", "256")), int(opt("--edepth", "0")), table, rep["errors"])
     if not rep["errors"]:
         dst = src if src.name.endswith("_pvelastic.json") else src.with_name(src.stem + "_pvelastic.json")

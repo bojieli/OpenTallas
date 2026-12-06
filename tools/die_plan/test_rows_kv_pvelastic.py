@@ -119,3 +119,23 @@ def test_fails_closed(tmp_path):
         assert False
     except SystemExit as e:
         assert "refusing" in str(e)
+
+
+def test_bounds_table_gives_per_bank_depth(tmp_path):
+    t, d = tree(tmp_path)
+    bn = {f"native_composite_pv_N_7e_pvg1_p2.s{s}": {"spread": sp} for s, sp in ((0, 58), (1, 126))}
+    b = tmp_path / "bounds.json"
+    b.write_text(json.dumps({"base": bn, "m4": {}}))
+    args = ("--tags", "open", "--types", "^kv3_pv_v12e$", "--bounds", str(b))
+    assert run(tmp_path, d, *args) == 0
+    doc = json.loads((t / json.loads((d / "asbuilt.json").read_text())["plan_cells"]).read_text())
+    c = doc["types"]["kv3_pv_v12e"]["cells"]
+    assert c["el_g1_p2_s0"]["params"]["DEPTH"] == 64 and c["el_g1_p2_s1"]["params"]["DEPTH"] == 128
+    assert run(tmp_path, d, *args, "--bind", "m4") == 1                    # a bank the table lacks: refused
+    errs = []
+    R.bounds_table(plan(), {"kv3_pv_v12e": [(1, 2, 0)]}, {"native_composite_pv_N_7e_pvg1_p2.s0": {"spread": 255}}, errs)
+    assert errs and "> 256" in errs[0]
+    assert R.bounds_table(plan(), {"kv3_pv_v12e": [(1, 2, 0)]}, {"native_composite_pv_N_7_pvg1_p2.s0": {"spread": 30}}, []) == \
+        {"kv3_pv_v12e": {"el_g1_p2_s0": {"DEPTH": 32}}}                    # split piece: as-built name of the unsplit partition
+    assert R.bounds_table(plan(), {"kv3_pv_v12e": [(1, 2, 0)]}, {"native_composite_pv_N_7e_pvg1_p2.s0": {"spread": 1}}, []) == \
+        {"kv3_pv_v12e": {"el_g1_p2_s0": {"DEPTH": 8}}}
